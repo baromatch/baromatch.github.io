@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmwjbtsc6001ai2y6x5sic2ot@baromatch.fr
+DTSTAMP:20261128T233831Z
+SEQUENCE:1
+DTSTART:20261212T194500Z
+DTEND:20261212T214500Z
+SUMMARY:Nice – Lens
+DESCRIPTION:Ligue 1 · OGC Nice – RC Lens\nCoup d’envoi samedi 12 déce
+ mbre à 20:45\, heure de Paris.\nLa page du match : https://baromatch.fr/
+ matchs/nice-lens-2026-12-12/
+URL:https://baromatch.fr/matchs/nice-lens-2026-12-12/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

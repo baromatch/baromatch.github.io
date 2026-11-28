@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmwjbtsak0016i2y60k8jadr9@baromatch.fr
+DTSTAMP:20261128T233831Z
+SEQUENCE:1
+DTSTART:20261212T194500Z
+DTEND:20261212T214500Z
+SUMMARY:Angers – Strasbourg
+DESCRIPTION:Ligue 1 · Angers SCO – RC Strasbourg Alsace\nCoup d’envoi 
+ samedi 12 décembre à 20:45\, heure de Paris.\nLa page du match : https:
+ //baromatch.fr/matchs/angers-strasbourg-2026-12-12/
+URL:https://baromatch.fr/matchs/angers-strasbourg-2026-12-12/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

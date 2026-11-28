@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmwjbts8r0014i2y6292ks9vq@baromatch.fr
+DTSTAMP:20261128T233831Z
+SEQUENCE:0
+DTSTART:20261212T173000Z
+DTEND:20261212T193000Z
+SUMMARY:Man City – Chelsea
+DESCRIPTION:Premier League · Manchester City – Chelsea FC\nCoup d’envo
+ i samedi 12 décembre à 18:30\, heure de Paris.\nLa page du match : http
+ s://baromatch.fr/matchs/man-city-chelsea-2026-12-12/
+URL:https://baromatch.fr/matchs/man-city-chelsea-2026-12-12/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

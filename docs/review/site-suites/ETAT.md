@@ -5,8 +5,24 @@ moment). Public repository: nothing private here, only `contact@baromatch.fr` as
 
 ## Reprendre ici
 
-**Paused by the maestro on Sun 29 Nov, 04:05 Paris (quota pacing, not a problem with the work).** Everything is pushed
-on `claude/site-suites`. Nothing is in a PR; nothing changed on the site yet (only this folder).
+**Paused by the maestro on Sun 29 Nov, about 03:33 Paris (quota pacing, not a problem with the work); restart on its
+message.** Everything is pushed on `claude/site-suites`. Nothing is in a PR; nothing changed on the site yet (only this
+folder).
+
+**The owner's orders of 29 Nov, 03:30 Paris (through the maestro), binding at the restart:**
+- Everything finished today. Small, finished PRs one after another; « prête #N — fusionnable : oui » to the maestro as
+  soon as each is ready, never batched, with the before/after captures at 390 and 1440 px for the owner's go. Last
+  « prête »: 21:00 Paris. After the last PR, keep working on the next most valuable item until 23:00, pushing after
+  each step, this state exact.
+- Every visible change passes the « waouh » bar: every page must make people want the app.
+- Lessons: merge `main` right before « prête »; check a going-live with marks unique to the new version; never a sticky
+  bar over a button. Write any new lesson here.
+- 4 cores and 15 GB shared by all agents: one full suite or one Lighthouse at a time (or the kernel kills processes).
+- Never paid credits: `isUsingOverage` true in `get_session` → stop at once, push, tell the maestro. At 95 % of the
+  week: push, this state, tell the maestro, then short steps, pushing after each.
+- Consequence for the plan: PR 1 splits in two small PRs, the match page first (the bigger win for the fan from
+  Google), then the bottom bar's edge; one on `claude/site-suites`, the other on `claude/site-suites-2` (the only two
+  branches allowed; a branch is reused after its PR is merged).
 
 Done so far:
 1. The mission folder: this state, the audit brief (« audit-consignes », with the rules given to the reviewers word for

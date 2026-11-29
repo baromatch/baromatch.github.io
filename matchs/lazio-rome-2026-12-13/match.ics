@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmwjbtsdd001ei2y6y3sr6rim@baromatch.fr
+DTSTAMP:20261129T174617Z
+SEQUENCE:0
+DTSTART:20261213T113000Z
+DTEND:20261213T133000Z
+SUMMARY:Lazio – Rome
+DESCRIPTION:Serie A · SS Lazio – AS Roma\nCoup d’envoi dimanche 13 dé
+ cembre à 12:30\, heure de Paris.\nLa page du match : https://baromatch.f
+ r/matchs/lazio-rome-2026-12-13/
+URL:https://baromatch.fr/matchs/lazio-rome-2026-12-13/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

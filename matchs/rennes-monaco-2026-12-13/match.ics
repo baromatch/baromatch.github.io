@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmwjbtsen001ii2y6h5mucde4@baromatch.fr
+DTSTAMP:20261129T174617Z
+SEQUENCE:1
+DTSTART:20261213T161500Z
+DTEND:20261213T181500Z
+SUMMARY:Rennes – Monaco
+DESCRIPTION:Ligue 1 · Stade Rennais FC – AS Monaco\nCoup d’envoi diman
+ che 13 décembre à 17:15\, heure de Paris.\nLa page du match : https://b
+ aromatch.fr/matchs/rennes-monaco-2026-12-13/
+URL:https://baromatch.fr/matchs/rennes-monaco-2026-12-13/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

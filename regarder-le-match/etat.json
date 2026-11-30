@@ -337,15 +337,6 @@
    "indexable": false,
    "bars": []
   },
-  "/en/matches/chelsea-man-united-2026-10-31/": {
-   "type": "match-en",
-   "cle": "chelsea-man-united-2026-10-31",
-   "date": "2026-10-31T12:30:00.000Z",
-   "empreinte": "vSRJUWmPePauARFnab5OcA",
-   "change": "2026-11-29",
-   "indexable": false,
-   "bars": []
-  },
   "/en/matches/crystal-palace-hull-city-2026-11-29/": {
    "type": "match-en",
    "cle": "crystal-palace-hull-city-2026-11-29",
@@ -780,7 +771,7 @@
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "IjP5hE7PcmlHwexMcalgHA",
+   "empreinte": "Ut5dRUJuhDk82xKFpn64Yg",
    "change": "2026-11-30",
    "indexable": false,
    "bars": []
@@ -1298,36 +1289,6 @@
    "change": "2026-11-27",
    "indexable": false
   },
-  "/matchs/barca-deportivo-alaves-2026-10-31/": {
-   "type": "match",
-   "cle": "barca-deportivo-alaves-2026-10-31",
-   "date": "2026-10-31T20:00:00.000Z",
-   "empreinte": "GXakjzpqLGlg9qykCjN7zw",
-   "change": "2026-11-30",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "barca-deportivo-alaves-2026-10-31",
-    "ids": [
-     "cmv6e5jxk0025ryqjov71pp1p"
-    ],
-    "debut": "2026-10-31T20:00:00.000Z",
-    "heureConfirmee": true,
-    "competition": "LaLiga",
-    "domicile": {
-     "cle": "barca",
-     "court": "Barça",
-     "nom": "FC Barcelona",
-     "slug": "fc-barcelona"
-    },
-    "exterieur": {
-     "cle": "deportivo-alaves",
-     "court": "Deportivo Alavés",
-     "nom": "Deportivo Alavés",
-     "slug": "deportivo-alaves"
-    }
-   }
-  },
   "/matchs/barca-man-city-2026-12-08/": {
    "type": "match",
    "cle": "barca-man-city-2026-12-08",
@@ -1371,36 +1332,6 @@
    "empreinte": "tyCHJ-1Fvl0rTRmB2SHR-A",
    "change": "2026-11-25",
    "indexable": false
-  },
-  "/matchs/bayern-dortmund-2026-10-31/": {
-   "type": "match",
-   "cle": "bayern-dortmund-2026-10-31",
-   "date": "2026-10-31T17:30:00.000Z",
-   "empreinte": "877DmFxfI-7Hm5khnV0DyQ",
-   "change": "2026-11-30",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "bayern-dortmund-2026-10-31",
-    "ids": [
-     "cmv6e5jud001vryqjg1ftnofd"
-    ],
-    "debut": "2026-10-31T17:30:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Bundesliga",
-    "domicile": {
-     "cle": "bayern",
-     "court": "Bayern",
-     "nom": "FC Bayern München",
-     "slug": "fc-bayern-munchen"
-    },
-    "exterieur": {
-     "cle": "dortmund",
-     "court": "Dortmund",
-     "nom": "Borussia Dortmund",
-     "slug": "borussia-dortmund"
-    }
-   }
   },
   "/matchs/bayern-slavia-praha-2026-12-08/": {
    "type": "match",
@@ -1741,36 +1672,6 @@
      "court": "Liverpool",
      "nom": "Liverpool FC",
      "slug": "liverpool-fc"
-    }
-   }
-  },
-  "/matchs/chelsea-man-united-2026-10-31/": {
-   "type": "match",
-   "cle": "chelsea-man-united-2026-10-31",
-   "date": "2026-10-31T12:30:00.000Z",
-   "empreinte": "2A-3d_DxYZkQsuCLnPaFeg",
-   "change": "2026-11-29",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "chelsea-man-united-2026-10-31",
-    "ids": [
-     "cmv6e5jre001nryqjhxfxhvya"
-    ],
-    "debut": "2026-10-31T12:30:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Premier League",
-    "domicile": {
-     "cle": "chelsea",
-     "court": "Chelsea",
-     "nom": "Chelsea FC",
-     "slug": "chelsea-fc"
-    },
-    "exterieur": {
-     "cle": "man-united",
-     "court": "Man United",
-     "nom": "Manchester United",
-     "slug": "manchester-united"
     }
    }
   },
@@ -3036,36 +2937,6 @@
     }
    }
   },
-  "/matchs/levante-atletico-2026-10-31/": {
-   "type": "match",
-   "cle": "levante-atletico-2026-10-31",
-   "date": "2026-10-31T13:00:00.000Z",
-   "empreinte": "vaGeeRfegLmk2A2uOMdrNQ",
-   "change": "2026-11-29",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "levante-atletico-2026-10-31",
-    "ids": [
-     "cmv6e5js3001pryqjp1pab0mv"
-    ],
-    "debut": "2026-10-31T13:00:00.000Z",
-    "heureConfirmee": true,
-    "competition": "LaLiga",
-    "domicile": {
-     "cle": "levante",
-     "court": "Levante",
-     "nom": "Levante UD",
-     "slug": "levante-ud"
-    },
-    "exterieur": {
-     "cle": "atletico",
-     "court": "Atlético",
-     "nom": "Atlético de Madrid",
-     "slug": "atletico-de-madrid"
-    }
-   }
-  },
   "/matchs/levante-elche-2026-11-23/": {
    "type": "match",
    "cle": "levante-elche-2026-11-23",
@@ -3153,36 +3024,6 @@
      "court": "OM",
      "nom": "Olympique de Marseille",
      "slug": "olympique-de-marseille"
-    }
-   }
-  },
-  "/matchs/leverkusen-stuttgart-2026-10-31/": {
-   "type": "match",
-   "cle": "leverkusen-stuttgart-2026-10-31",
-   "date": "2026-10-31T14:30:00.000Z",
-   "empreinte": "lKmLAWoVDcoD-dSlY7fvBg",
-   "change": "2026-11-30",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "leverkusen-stuttgart-2026-10-31",
-    "ids": [
-     "cmv6e5jsr001rryqjyirci7ve"
-    ],
-    "debut": "2026-10-31T14:30:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Bundesliga",
-    "domicile": {
-     "cle": "leverkusen",
-     "court": "Leverkusen",
-     "nom": "Bayer 04 Leverkusen",
-     "slug": "bayer-04-leverkusen"
-    },
-    "exterieur": {
-     "cle": "stuttgart",
-     "court": "Stuttgart",
-     "nom": "VfB Stuttgart",
-     "slug": "vfb-stuttgart"
     }
    }
   },
@@ -3349,36 +3190,6 @@
    "empreinte": "4GydlpW8naxj8ii2UP6aKA",
    "change": "2026-11-25",
    "indexable": false
-  },
-  "/matchs/lorient-brest-2026-10-31/": {
-   "type": "match",
-   "cle": "lorient-brest-2026-10-31",
-   "date": "2026-10-31T19:45:00.000Z",
-   "empreinte": "2eZfETGYI_y5quKfF5Vmtg",
-   "change": "2026-11-29",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "lorient-brest-2026-10-31",
-    "ids": [
-     "cmv6e5jvo001zryqj0nn1gker"
-    ],
-    "debut": "2026-10-31T19:45:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Ligue 1",
-    "domicile": {
-     "cle": "lorient",
-     "court": "Lorient",
-     "nom": "FC Lorient",
-     "slug": "fc-lorient"
-    },
-    "exterieur": {
-     "cle": "brest",
-     "court": "Brest",
-     "nom": "Stade Brestois 29",
-     "slug": "stade-brestois-29"
-    }
-   }
   },
   "/matchs/lorient-lille-2026-12-13/": {
    "type": "match",
@@ -3631,36 +3442,6 @@
    "empreinte": "UrHsEPRZjcEFpehCNmjouw",
    "change": "2026-11-25",
    "indexable": false
-  },
-  "/matchs/milan-inter-2026-10-31/": {
-   "type": "match",
-   "cle": "milan-inter-2026-10-31",
-   "date": "2026-10-31T19:45:00.000Z",
-   "empreinte": "xw_u9fiuj_0POuQO48xsyQ",
-   "change": "2026-11-29",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "milan-inter-2026-10-31",
-    "ids": [
-     "cmv6e5jwx0023ryqjczed1i2v"
-    ],
-    "debut": "2026-10-31T19:45:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Serie A",
-    "domicile": {
-     "cle": "milan",
-     "court": "Milan",
-     "nom": "AC Milan",
-     "slug": "ac-milan"
-    },
-    "exterieur": {
-     "cle": "inter",
-     "court": "Inter",
-     "nom": "FC Internazionale Milano",
-     "slug": "fc-internazionale-milano"
-    }
-   }
   },
   "/matchs/monaco-auxerre-2026-11-21/": {
    "type": "match",
@@ -3960,36 +3741,6 @@
     }
    }
   },
-  "/matchs/nice-rennes-2026-10-31/": {
-   "type": "match",
-   "cle": "nice-rennes-2026-10-31",
-   "date": "2026-10-31T16:15:00.000Z",
-   "empreinte": "w0fu1wWOBUbZcy8L1xjQBw",
-   "change": "2026-11-30",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "nice-rennes-2026-10-31",
-    "ids": [
-     "cmv6e5jtm001tryqjjh7k07oq"
-    ],
-    "debut": "2026-10-31T16:15:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Ligue 1",
-    "domicile": {
-     "cle": "nice",
-     "court": "Nice",
-     "nom": "OGC Nice",
-     "slug": "ogc-nice"
-    },
-    "exterieur": {
-     "cle": "rennes",
-     "court": "Rennes",
-     "nom": "Stade Rennais FC",
-     "slug": "stade-rennais-fc"
-    }
-   }
-  },
   "/matchs/nice-troyes-2026-11-28/": {
    "type": "match",
    "cle": "nice-troyes-2026-11-28",
@@ -4077,36 +3828,6 @@
      "court": "Chelsea",
      "nom": "Chelsea FC",
      "slug": "chelsea-fc"
-    }
-   }
-  },
-  "/matchs/ol-angers-2026-10-31/": {
-   "type": "match",
-   "cle": "ol-angers-2026-10-31",
-   "date": "2026-10-31T19:45:00.000Z",
-   "empreinte": "DsoTDPgtc9bt_zih46z5LA",
-   "change": "2026-11-30",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "ol-angers-2026-10-31",
-    "ids": [
-     "cmv6e5jw90021ryqj9dneojj6"
-    ],
-    "debut": "2026-10-31T19:45:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Ligue 1",
-    "domicile": {
-     "cle": "ol",
-     "court": "OL",
-     "nom": "Olympique Lyonnais",
-     "slug": "olympique-lyonnais"
-    },
-    "exterieur": {
-     "cle": "angers",
-     "court": "Angers",
-     "nom": "Angers SCO",
-     "slug": "angers-sco"
     }
    }
   },
@@ -5299,36 +5020,6 @@
      "court": "Le Havre",
      "nom": "Le Havre AC",
      "slug": "le-havre-ac"
-    }
-   }
-  },
-  "/matchs/troyes-le-mans-2026-10-31/": {
-   "type": "match",
-   "cle": "troyes-le-mans-2026-10-31",
-   "date": "2026-10-31T19:45:00.000Z",
-   "empreinte": "xkz0OW7TEyS588_zNqbcAg",
-   "change": "2026-11-29",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "troyes-le-mans-2026-10-31",
-    "ids": [
-     "cmv6e5jv2001xryqji904wews"
-    ],
-    "debut": "2026-10-31T19:45:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Ligue 1",
-    "domicile": {
-     "cle": "troyes",
-     "court": "Troyes",
-     "nom": "ESTAC Troyes",
-     "slug": "estac-troyes"
-    },
-    "exterieur": {
-     "cle": "le-mans",
-     "court": "Le Mans",
-     "nom": "Le Mans FC",
-     "slug": "le-mans-fc"
     }
    }
   },

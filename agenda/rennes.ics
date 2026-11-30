@@ -11,20 +11,6 @@ X-WR-CALDESC:Rennes : les matchs au programme de Baromatch (Ligue 1 et Lig
 X-PUBLISHED-TTL:PT6H
 REFRESH-INTERVAL;VALUE=DURATION:PT6H
 BEGIN:VEVENT
-UID:cmvxrane2001qz71oiv2obms6@baromatch.fr
-DTSTAMP:20261115T184844Z
-SEQUENCE:1
-DTSTART:20261129T161500Z
-DTEND:20261129T181500Z
-SUMMARY:Toulouse – Rennes
-DESCRIPTION:Ligue 1 · Toulouse FC – Stade Rennais FC\nCoup d’envoi dim
- anche 29 novembre à 17:15\, heure de Paris.\nLa page du match : https://
- baromatch.fr/matchs/toulouse-rennes-2026-11-29/
-URL:https://baromatch.fr/matchs/toulouse-rennes-2026-11-29/
-STATUS:CONFIRMED
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
 UID:cmwjbts5a000ui2y6gc05ojhw@baromatch.fr
 DTSTAMP:20261127T014226Z
 SEQUENCE:1

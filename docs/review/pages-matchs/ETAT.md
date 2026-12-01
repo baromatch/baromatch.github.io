@@ -49,11 +49,14 @@ pages refaites, la suite entière trois fois, Lighthouse et les budgets, les cap
 
 ## En cours (1er décembre, 11 h 25 à Paris)
 
-- Le jury de trois tourne sur les captures des deux pistes à leur deuxième commit (les trois profils du point 4
-  ci-dessous). La page du choix est commencée dans ce dossier (`CHOIX`), à compléter avec ses notes et sa
-  recommandation, puis « pistes prêtes » au maestro.
-- Les deux constructeurs font encore des tours de critique sur leurs copies locales : à leur fin, recopier leurs
-  fichiers dans `pistes/` et refaire les captures.
+- Le jury de trois a rendu ses notes (moyennes : A 6,0, B 7,1) : les trois recommandent B « La salle », avec trois
+  corrections (le dessin dit vrai : salle vide, écran éteint, pas de « ta place » tant qu’aucun bar ne diffuse le match ;
+  au téléphone, le match avant le dessin ; le meilleur de A : l’heure en très grands chiffres aux deux-points des
+  couleurs des clubs, les cartes de « Ce soir », les actions rangées). La page du choix est faite (`CHOIX`, ce dossier) ;
+  « pistes prêtes » envoyé au maestro. On attend le choix du propriétaire (ou la recommandation du jury, 30 minutes
+  après qu’il l’a montrée).
+- A « L’affiche » est finie (cinq tours, recopiée dans `pistes/affiche/`, avec sa note). B « La salle » fait encore un
+  tour de critique sur sa copie locale : à sa fin, la recopier dans `pistes/salle/`.
 
 ## Reprendre ici
 

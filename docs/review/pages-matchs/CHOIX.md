@@ -25,7 +25,31 @@ du fond, et ta place qui t’attend. Toujours marqué « Exemple : une salle des
 
 ## Le jury (trois fans, à froid, sans rien savoir du projet)
 
-_À remplir avec les notes du jury._
+Un supporter du PSG qui regarde au bar avec ses potes, une supportrice de l’OL qui lit en texte agrandi, un directeur
+artistique fan de l’OM. Notes sur 10, la moyenne des trois :
+
+| Critère | A « L’affiche » | B « La salle » |
+|---|:-:|:-:|
+| Plaisir et jeu | 5,7 | 8 |
+| Lisible par tous | 7 | 5,7 |
+| Idée neuve | 5 | 8 |
+| On sait quoi faire | 7 | 5,7 |
+| Envie d’y aller ensemble | 4,7 | 8 |
+| Le métier (dessin, lettres, couleurs) | 7 | 7 |
+| On s’arrête pour admirer | 5,7 | 7,5 |
+| **Moyenne** | **6,0** | **7,1** |
+
+**Les trois recommandent B**, « la seule qui donne envie d’y aller à plusieurs, et qui a une idée à elle ». A est
+claire mais froide, et son disque de l’OL (rouge et blanc) se lit comme Monaco. B a trois défauts, les mêmes pour les
+trois, que la construction corrige :
+
+1. **Le dessin doit dire vrai** : tant qu’aucun bar ne diffuse le match, la salle est vide, l’écran éteint, sans « ta
+   place » (comme B le fait déjà sur « Ce soir » sans match).
+2. **Au téléphone, le match d’abord** : le nom, l’heure en très grands chiffres, le jour, « pas encore de bar » ou « 2
+   bars le diffusent » ; la salle juste après.
+3. **Le meilleur de A** : les heures en grands chiffres et les cartes de « Ce soir », les actions bien rangées.
+
+Corrigée, ils la voient à 8 sur 10 ; la construction vise 9.
 
 ## Déjà réglé, quelle que soit la piste
 
@@ -39,6 +63,6 @@ _À remplir avec les notes du jury._
 
 ## Tes réponses
 
-1. **A ou B ?** _La recommandation du jury, à remplir._
+1. **A ou B ?** Recommandé (le jury, unanime) : **B, « La salle »**, avec ses trois corrections.
 2. **La carte de Paris « Démo »** quitte la page d’un match tant qu’aucun bar n’est publié (elle ne dit rien de vrai
    sur ce match) ; elle revient d’elle-même avec le premier vrai bar. Recommandé : oui.

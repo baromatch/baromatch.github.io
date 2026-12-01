@@ -1,9 +1,9 @@
 // L’affiche à l’écran : chaque match a la sienne, comme les clubs en impriment les jours de match. Les couleurs des deux
 // clubs en grand, l’heure du coup d’envoi en très grands chiffres, le jour et la compétition en mots, sur le papier du
 // jour. Ici, ses dessins, tous décoratifs (aria-hidden : le nom des clubs est écrit à côté) :
-// - disques(domicile, exterieur) : l’affiche d’un match, deux grands disques qui se touchent au milieu, chacun coupé en
+// - rencontre(domicile, exterieur) : l’affiche d’un match, deux grands disques qui se touchent au milieu, chacun coupé en
 //   diagonale à ses deux couleurs (la principale dehors, en haut ; la seconde vers l’autre club) ;
-// - disque(club) : le disque seul d’un club (son affichette, sur l’agenda) ;
+// - pastille(club) : le disque seul d’un club, à ses deux couleurs (sa petite affiche, sur l’agenda) ;
 // - bande(domicile, exterieur) : l’écharpe d’un match, moitié aux couleurs de l’un, moitié aux couleurs de l’autre (les
 //   petites affiches : les prochains matchs, « Ce soir », la page d’un bar) ;
 // - deuxPoints(domicile, exterieur) : les deux points de l’heure, l’un à la couleur de chaque club.
@@ -53,10 +53,10 @@ const coupe = (cx, cy, r, [principale, seconde], sens) => {
 };
 
 // L’affiche d’un match : les deux disques, domicile à gauche, extérieur à droite, qui se touchent au milieu.
-export const disques = (domicile, exterieur) => `${ouvrir('une__disques', '0 0 404 204')}${coupe(102, 102, 100, couleursDe(domicile), 1)}${coupe(302, 102, 100, couleursDe(exterieur), -1)}</svg>`;
+export const rencontre = (domicile, exterieur) => `${ouvrir('une__disques', '0 0 404 204')}${coupe(102, 102, 100, couleursDe(domicile), 1)}${coupe(302, 102, 100, couleursDe(exterieur), -1)}</svg>`;
 
-// Le disque d’un club, seul.
-export const disque = (club, classe = 'disque') => `${ouvrir(classe, '0 0 52 52')}${coupe(26, 26, 25, couleursDe(club), 1)}</svg>`;
+// Le disque d’un club, seul : sa pastille.
+export const pastille = (club, classe = 'pastille') => `${ouvrir(classe, '0 0 52 52')}${coupe(26, 26, 25, couleursDe(club), 1)}</svg>`;
 
 // L’écharpe d’un match : la principale du club de gauche, sa seconde, puis la seconde et la principale de l’autre : les
 // deux secondes se rencontrent au milieu, comme sur l’affiche. Étirée sur toute la largeur de sa petite affiche.
@@ -108,7 +108,7 @@ export const heureDeLAffiche = (match, textes, classe = 'une__heure') => {
 export const afficheDuMatch = (match, { textes, promesse = false, notes = '', suite = '' }) => {
   const nom = nomCourt(match);
   return `<div class="une${palier(nom)}${match.statut ? ' une--statut' : ''}">
-<div class="une__dessin">${disques(match.domicile, match.exterieur)}</div>
+<div class="une__dessin">${rencontre(match.domicile, match.exterieur)}</div>
 <header class="regarder-tete une__tete">
   <h1 class="une__titre"><span class="une__match">${e(match.domicile.court)}\u00A0– ${e(match.exterieur.court)}</span>${promesse ? `<span class="visuellement-cache"> : </span><span class="une__promesse">${e(textes.une.promesse)}</span>` : ''}</h1>
   <p class="une__noms">${e(match.domicile.nom)} – ${e(match.exterieur.nom)}</p>

@@ -24,7 +24,7 @@ import { DOSSIER_GENERATEUR } from './contenu.mjs';
 import { DUREE_MATCH_MS, HEURE_MS, JOUR_MS } from './donnees.mjs';
 import { empreinte } from './etat.mjs';
 import { appel, fil, insecables, page } from './gabarits.mjs';
-import { disque } from './une.mjs';
+import { pastille } from './une.mjs';
 import { heureDeParis, jourDeParis, jourEnLettres } from './heure.mjs';
 import { echapperTexte, ecrireLeFichier, instantUtc, jourIcal, lendemain } from './ical.mjs';
 import { adresseDe, cheminDuMatch, filDAriane, pageWeb } from './jsonld.mjs';
@@ -138,7 +138,7 @@ export const fabriquerLaPageAgenda = ({ donnees, contenu, cadre, avecPresse = fa
     const aVenir = n ? remplir(n > 1 ? t.aVenirPluriel : t.aVenir, { n }) : t.aucunAVenir;
     const adresse = adresseDe(cheminDuCalendrier(club.cle));
     return `    <li class="regarder-carte affiche-club" id="${ancreDuClub(club.cle)}">
-      ${disque(club, 'disque affiche-club__disque')}
+      ${pastille(club, 'pastille affiche-club__pastille')}
       <h3 class="regarder-carte__nom affiche-club__nom">${e(club.court)}</h3>
       <p class="regarder-carte__lieu">${club.nom && club.nom !== club.court ? `${e(club.nom)} · ` : ''}${e(aVenir)}</p>
 ${n ? `      <ul class="affiche-club__matchs">

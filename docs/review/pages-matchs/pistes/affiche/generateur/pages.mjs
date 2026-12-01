@@ -64,6 +64,8 @@ export const titre = (...candidats) => choisir(candidats, TITRE_MIN, TITRE_MAX, 
 export const description = (...candidats) => choisir(candidats, DESCRIPTION_MIN, DESCRIPTION_MAX, ' Les bars qui diffusent le match, sur Baromatch.');
 
 const nomCourt = (m) => `${m.domicile.court} – ${m.exterieur.court}`;
+// « à Paris », « au Havre », « au Mans », « aux Sables-d’Olonne ».
+const aLaVille = (nom) => (/^Les /.test(nom) ? `aux ${nom.slice(4)}` : /^Le /.test(nom) ? `au ${nom.slice(3)}` : `à ${nom}`);
 const quandCourt = (m) => (m.heureConfirmee ? `${jourEnLettres(m.debut)} à ${heureDeParis(m.debut)}` : `${jourEnLettres(m.debut)}, heure à confirmer`);
 
 // « 2 bars à Paris, 1 bar à Lyon », chaque décompte un lien vers la page de sa ville.
@@ -177,10 +179,10 @@ export const fabriquerLesPages = ({
     const enTete = (suite) => afficheDuMatch(match, { textes, promesse: ouRegarder, notes, suite });
     // Les actions calmes, groupées sous le verdict : l’agenda (le fichier du match, l’agenda de ses clubs), puis le bloc
     // « Partager » (gabarits.mjs le pose à la place du repère).
-    const actions = `<div class="une__actions">
+    const actions = `<div class="une__actions"><div class="une__tuiles">
   ${blocDuMatch(match, { clubsSuivis, fichier: evenement })}
   ${REPERE_DU_PARTAGE}
-</div>`;
+</div></div>`;
     if (passe || !vivant) {
       // Le match est passé (ou n’est plus au programme) : la page le dit, sans score, et renvoie vers la suite.
       const suivant = prochains[0];
@@ -248,7 +250,7 @@ ${quartiers.map(({ arrondissement, elements }) => `${arrondissement ? `  <h4 cla
       : n
         ? `<section class="une__verdict une__verdict--oui" aria-labelledby="titre-verdict">
   <h2 id="titre-verdict">${e(n > 1 ? remplir(textes.une.desBars, { n }) : textes.une.unBar)}</h2>
-  <p>${e(remplir(textes.une.villes, { villes: capitale(enumerer(villesDuMatch.map((v) => `à ${v}`))) }))} <a href="#titre-bars">${e(textes.une.adresses)}</a></p>
+  <p>${e(remplir(textes.une.villes, { villes: capitale(enumerer(villesDuMatch.map(aLaVille))) }))} <a href="#titre-bars">${e(textes.une.adresses)}</a></p>
 ${places}  ${appel(marque, textes)}
 </section>`
         : `<section class="une__verdict" aria-labelledby="titre-verdict">
@@ -573,7 +575,7 @@ ${ce ? `<section class="une-bar__atouts" aria-labelledby="titre-atouts">
 ${listeSoirees}
   ${appel(marque, textes)}
 </section>
-<div class="une__actions une__actions--deux">${REPERE_DU_PARTAGE}</div>
+<div class="une__actions"><div class="une__tuiles une__tuiles--deux">${REPERE_DU_PARTAGE}</div></div>
 ${codeDuBadge(bar, textes, apercu, afficheDuBar ? afficheDuBar(bar) : '')}`,
     });
   }

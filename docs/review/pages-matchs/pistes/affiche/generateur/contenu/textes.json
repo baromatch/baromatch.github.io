@@ -238,8 +238,6 @@
     "villes": "{villes}.",
     "adresses": "Voir les adresses",
     "sansBar": "Dès qu’un bar annonce ce match sur Baromatch, il s’affiche ici.",
-    "heureAConfirmer": "Heure à confirmer",
-    "actions": "Garder le match",
-    "plan": "Sur le plan de Paris"
+    "heureAConfirmer": "Heure à confirmer"
   }
 }

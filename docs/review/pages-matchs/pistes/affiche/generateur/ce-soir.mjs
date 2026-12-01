@@ -171,7 +171,7 @@ ${matchs.map(matchDuSoir).join('\n')}
     </li>`).join('\n')}
   </ol>
 </section>`
-    : `<section class="regarder-section regarder-ce-soir" aria-labelledby="titre-rien">
+    : `<section class="regarder-section une-soir__rien" aria-labelledby="titre-rien">
   <h2 id="titre-rien">${e(fini ? t.fini : t.rien)}</h2>
   <p>${e(fini ? t.finiSuite : t.rienSuite)}</p>
 </section>`;
@@ -276,7 +276,7 @@ ${villes.map((v) => `    ${ligneDeListe(e(remplir(textes.ville.titre, { ville: v
   <p class="regarder-chapeau">${e(sansAucunBar ? textes.premiersBars.ceSoirChapeau : avecBars.length ? t.chapeau : aVenirAvecBars.length ? t.chapeauProchainsSoirs : t.chapeauSansBar)}</p>
 </header>
 ${sectionDuSoir}
-${planDuSoir}${sansAucunBar ? `${enAttenteDesBars(marque, textes, { note: true })}\n` : `${appel(marque, textes)}\n`}<div class="une__actions une__actions--deux">${REPERE_DU_PARTAGE}</div>
+${planDuSoir}${sansAucunBar ? `${enAttenteDesBars(marque, textes, { note: true })}\n` : `${appel(marque, textes)}\n`}<div class="une__actions"><div class="une__tuiles une__tuiles--deux">${REPERE_DU_PARTAGE}</div></div>
 ${sectionSoirsAuBar}${sectionProchains}
 ${sectionVilles}
 ${commentCaMarche(textes, marque)}`,

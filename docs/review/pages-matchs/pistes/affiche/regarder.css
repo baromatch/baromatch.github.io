@@ -306,12 +306,9 @@
 .jour :is(.partage__bouton, .regarder-agenda__bouton) { border-color: var(--champ-bord); }
 .jour .regarder-bars-pro__bouton { box-shadow: inset 0 0 0 1px var(--champ-bord); }
 @media (forced-colors: active) { .regarder :is(.capsule, .attente__bouton) { border: 1px solid; } }
-/* ---------- L’affiche (generateur/une.mjs) : la page d’un match, « Ce soir », un bar, l’agenda. Sur le papier : les
-   disques des clubs, l’heure en très grands chiffres, le jour ; puis le verdict et la seule action ambre. Les tailles
-   suivent la largeur (cqi, vw) sans dépasser leur taille en rem : au texte agrandi, rien ne sort de l’écran. ---------- */
+/* ---------- L’affiche (generateur/une.mjs). Tailles en cqi ou vw, plafonnées en rem : rien ne sort de l’écran. ---------- */
 .regarder-langue:has(+ .regarder-fil) { float: right; margin-left: 16px; }
-/* Au téléphone, le fil raccourci à l’écran : ni la page où l’on est (son titre est dessous), ni l’accueil quand une étape
-   les sépare (le logo y mène). Ses données structurées restent entières. */
+/* Le fil raccourci au téléphone : ni la page (son titre suit), ni l’accueil (le logo y mène). */
 @media (max-width: 719.98px) {
   .regarder-fil :is([aria-current], li:first-child:not(:nth-last-child(-n+2))) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .regarder-fil li:first-child:not(:nth-last-child(-n+2)) + li::before { display: none; }
@@ -336,78 +333,85 @@
 .une__jour { margin-top: 8px; color: var(--texte-doux); font-size: 1.25rem; font-weight: 600; line-height: 1.25; text-wrap: balance; }
 .une__jour strong { color: var(--texte); font-weight: 750; }
 .une .regarder-note { margin-top: 10px; }
-/* Reporté ou annulé : l’heure barrée, le statut en tampon d’encre. */
 .une--statut .une__heure { color: var(--texte-doux); text-decoration: line-through 0.06em; }
 .une__statut strong { display: table; margin: 4px auto 6px; padding: 2px 12px; border: 3px solid; border-radius: 6px; color: var(--texte); font-size: 1.375rem; font-weight: 800; transform: rotate(-2deg); }
 .une__verdict, .une > .regarder-premiers { margin: 18px 0 0; padding: 14px 0 0; border-top: 3px solid var(--texte); }
 .une__verdict h2, .une > .regarder-premiers h2 { margin: 0; font-size: 1.25rem; font-weight: 800; line-height: 1.2; text-wrap: balance; }
-/* Le point du verdict : plein quand il y a des bars, vide sinon. */
-.une__verdict h2::before, .une > .regarder-premiers h2::before, .affichette__bars::before { content: ""; display: inline-block; width: 0.55em; height: 0.55em; margin-right: 0.35em; border: 2px solid; border-radius: 50%; }
+/* Le point : plein avec des bars, vide sans. */
+.une__verdict h2::before, .une > .regarder-premiers h2::before, .une-soir ~ .regarder-premiers h2::before, .affichette__bars::before { content: ""; display: inline-block; width: 0.55em; height: 0.55em; margin-right: 0.35em; border: 2px solid; border-radius: 50%; }
 .une__verdict--oui h2::before, .affichette__bars:has(a)::before { background: currentColor; }
 .une__verdict p, .une > .regarder-premiers > p { margin: 6px auto 0; max-width: 34rem; color: var(--texte-doux); text-wrap: balance; }
 .une__verdict p a { display: inline-block; padding: 10px 0; font-weight: 650; }
 .une .regarder-appel { align-items: center; margin-top: 12px; }
 .une .regarder-appel p { text-wrap: balance; }
 .une .regarder-bars-pro { text-align: left; }
-/* Sans bar : l’action juste sous le verdict, l’explication ensuite. */
+/* Sans bar : l’action sous le verdict. */
 .une > .regarder-premiers { display: flex; flex-direction: column; align-items: center; }
 .une > .regarder-premiers > :not(h2, .regarder-appel) { order: 1; }
-/* Les actions calmes : des tuiles égales (l’agenda, le partage, le lien), puis l’agenda des clubs. */
-.une__actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 28px; padding: 16px 0; border-block: 1px solid var(--trait); }
-.une__actions--deux { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.une__actions .regarder-agenda { display: contents; }
-.une__actions .partage { display: grid; grid-column: span 2; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-columns: subgrid; gap: 8px; margin: 0; }
-.une__actions .partage__place { min-width: 0; }
-.une__actions .partage__place > * { place-self: stretch; }
-.une__actions :is(.regarder-agenda__bouton, .partage__bouton, .partage__lien) { position: relative; display: block; width: 100%; min-height: 76px; padding: 42px 8px 10px; border: 1px solid var(--champ-bord); border-radius: 14px; background: var(--carte); box-shadow: none; color: var(--texte); font-size: 0.875rem; font-weight: 650; line-height: 1.25; text-align: center; text-decoration: none; white-space: normal; }
-.une__actions :is(.regarder-agenda__bouton, .partage__bouton, .partage__lien)::before { content: ""; position: absolute; top: 12px; left: calc(50% - 12px); width: 24px; height: 24px; background: currentColor; mask: var(--icone) center / contain no-repeat; }
-.une__actions :is(.regarder-agenda__bouton, .partage__bouton, .partage__lien):hover { background: var(--fond-releve); color: var(--texte); }
-.une__actions .regarder-agenda__bouton { --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M3 10h18M8 3v4m8-4v4'/%3E%3C/svg%3E"); }
-.une__actions :is(.partage__natif, .partage__whatsapp) { --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6'/%3E%3C/svg%3E"); }
-.une__actions :is(.partage__copier, .partage__lien) { --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1m2 5a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1'/%3E%3C/svg%3E"); }
-.une__actions .partage__lien { color: var(--texte-doux); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.une__actions .regarder-agenda__clubs { grid-column: 1 / -1; order: 1; margin: 4px 0 0; text-align: center; }
-.une__actions .partage__statut { grid-column: 1 / -1; margin: 0; text-align: center; }
+/* Les actions calmes : des tuiles égales, en liste quand la place manque (texte agrandi). */
+.une__actions { container-type: inline-size; margin-top: 28px; padding: 16px 0; border-block: 1px solid var(--trait); }
+.une__tuiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.une__tuiles--deux { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.une__tuiles .regarder-agenda { display: contents; }
+.une__tuiles .partage { display: grid; grid-column: span 2; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-columns: subgrid; justify-items: stretch; gap: 8px; margin: 0; }
+.une__tuiles :is(.partage__place, .partage__place > *) { min-width: 0; }
+.une__tuiles .partage__place > * { place-self: stretch; }
+.une__tuiles :is(.regarder-agenda__bouton, .partage__place > *) { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; width: 100%; min-height: 76px; padding: 42px 8px 10px; border: 1px solid var(--champ-bord); border-radius: 14px; background: var(--carte); box-shadow: none; color: var(--texte); font-size: 0.875rem; font-weight: 650; line-height: 1.25; text-align: center; text-decoration: none; white-space: normal; }
+.une__tuiles :is(.regarder-agenda__bouton, .partage__place > *)::before { content: ""; position: absolute; top: 12px; left: calc(50% - 12px); width: 24px; height: 24px; background: currentColor; mask: var(--icone) center / contain no-repeat; }
+.une__tuiles :is(.regarder-agenda__bouton, .partage__place > *):hover { background: var(--fond-releve); color: var(--texte); }
+.une__tuiles .regarder-agenda__bouton { --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M3 10h18M8 3v4m8-4v4'/%3E%3C/svg%3E"); }
+.une__tuiles :is(.partage__natif, .partage__whatsapp) { --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6'/%3E%3C/svg%3E"); }
+.une__tuiles :is(.partage__copier, .partage__lien) { --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1m2 5a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1'/%3E%3C/svg%3E"); }
+.une__tuiles .partage__lien { display: block; color: var(--texte-doux); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.une__tuiles .regarder-agenda__clubs { grid-column: 1 / -1; order: 1; margin: 4px 0 0; text-align: center; }
+.une__tuiles .partage__statut { grid-column: 1 / -1; margin: 0; text-align: center; }
+@container (width < 19rem) {
+  .une__tuiles, .une__tuiles .partage { grid-template-columns: minmax(0, 1fr); grid-column: auto; }
+  .une__tuiles :is(.regarder-agenda__bouton, .partage__place > *) { align-items: flex-start; min-height: 48px; padding: 12px 12px 12px 48px; text-align: left; }
+  .une__tuiles :is(.regarder-agenda__bouton, .partage__place > *)::before { top: calc(50% - 12px); left: 14px; }
+}
 .une__bars .regarder-ville { margin-top: 28px; font-size: 1.75rem; font-weight: 800; letter-spacing: -0.01em; }
 .une__bars .regarder-ville:first-child { margin-top: 8px; }
 .une__bars .regarder-carte__nom { font-size: 1.375rem; font-weight: 800; }
 .une__bars .soir { margin-top: 32px; }
 .une__bars .soir--fixe .soir__grille { grid-template-columns: minmax(0, 1fr); }
-/* « Comment ça marche », court, sous l’affiche : quatre petites colonnes numérotées. */
+/* « Comment ça marche », court. */
 .une ~ .regarder-section .regarder-etapes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: 16px 20px; padding: 0; list-style: none; counter-reset: etape; }
 .une ~ .regarder-section .regarder-etapes li { margin: 0; padding-top: 10px; border-top: 2px solid var(--texte); font-size: 0.9375rem; line-height: 1.4; counter-increment: etape; }
 .une ~ .regarder-section .regarder-etapes li::before { content: counter(etape); display: block; margin-bottom: 4px; color: var(--texte); font-size: 1.75rem; font-weight: 800; line-height: 1; }
-/* Les petites affiches : l’écharpe du match, l’heure, le nom, le jour et la compétition, les bars. */
+/* Les petites affiches. */
 .affichettes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
-.affichette { position: relative; display: flex; flex-direction: column; padding: 0 16px 14px; border-radius: 6px; background: var(--carte); box-shadow: 0 0 0 1px var(--verre-bord), var(--ombre-carte); }
+.affichette { position: relative; display: flex; flex-direction: column; padding: 0 16px 14px; scroll-margin-top: 24px; border-radius: 6px; background: var(--carte); box-shadow: 0 0 0 1px var(--verre-bord), var(--ombre-carte); }
 .affichette:has(a:focus-visible) { outline: 2px solid var(--focus); outline-offset: 3px; }
 .affichette .bande { order: -2; display: block; width: calc(100% + 32px); max-width: none; height: 10px; margin: 0 -16px; border-radius: 6px 6px 0 0; }
 .affichette__quand { order: -1; margin: 12px 0 0; }
 .affichette__heure { font-size: 2.125rem; letter-spacing: -0.02em; }
 .affichette__heure--a-confirmer { font-size: 1.125rem; line-height: 1.25; }
 .affichette__nom { margin: 6px 0 0; font-size: 1.0625rem; font-weight: 750; line-height: 1.25; }
-.affichette__nom a { color: var(--texte); text-decoration: none; }
+.affichette__nom a { display: inline-block; margin: -12px 0; padding: 12px 0; color: var(--texte); text-decoration: none; }
 .affichette__nom a::after { content: ""; position: absolute; inset: 0; }
 .affichette__nom a:focus-visible { outline: 0; }
 .affichette:hover .affichette__nom a { text-decoration: underline; }
 .affichette__infos { margin: 4px 0 0; color: var(--texte-doux); font-size: 0.9375rem; }
 .affichette__bars { margin: 6px 0 0; font-size: 0.9375rem; }
-.affichette__bars a { position: relative; z-index: 1; display: inline-block; padding: 10px 0; }
+.affichette__bars a { position: relative; z-index: 1; display: inline-block; padding: 11px 0; }
 .affichette .regarder-offre { margin-top: 10px; }
-/* L’affiche du soir : le jour en grand, puis les matchs rangés par heure du coup d’envoi. */
+/* L’affiche du soir. */
 .regarder-tete.une-soir { padding: 10px 0 18px; border-bottom: 3px solid var(--texte); }
 .une-soir__titre { margin: 0; font-size: 1.375rem; font-weight: 750; line-height: 1.2; }
 .une-soir__jour { margin: 6px 0 12px; font-size: min(4.5rem, 18vw); }
+.une-soir__rien h2 { font-size: 1.75rem; font-weight: 800; }
+.une-soir__rien p { margin: 0; color: var(--texte-doux); }
 .horaires, .horaire__matchs { margin: 0; padding: 0; list-style: none; }
 .horaire { display: grid; gap: 6px 24px; padding: 20px 0; border-top: 1px solid var(--trait); }
 .horaire:first-child { padding-top: 0; border-top: 0; }
-.horaire__heure { margin: 0; font-size: 3.5rem; }
+.horaire__heure { margin: 0; font-size: 3.5rem; line-height: 1.15; }
 .horaire__matchs { display: grid; gap: 28px; }
 .horaire__match .bande { display: block; width: 100%; max-width: none; height: 12px; border-radius: 3px; }
 .horaire__nom { margin: 8px 0 0; font-size: 1.5rem; font-weight: 800; line-height: 1.15; }
-.horaire__nom a { display: inline-block; padding: 8px 0; color: var(--texte); }
+.horaire__nom a { display: inline-block; padding: 9px 0; color: var(--texte); }
 .horaire__infos { margin: 0 0 12px; color: var(--texte-doux); }
-/* L’affiche d’un bar : son nom en grand (aucun logo), son quartier, son adresse, ce qu’il dit de lui. */
+/* L’affiche d’un bar (aucun logo). */
 .une-bar { margin-top: 4px; padding-bottom: 24px; border-bottom: 3px solid var(--texte); }
 .regarder-tete.une-bar__tete { padding: 0; border: 0; }
 .une-bar__quartier { margin: 0; font-size: 1.125rem; font-weight: 750; }
@@ -418,11 +422,11 @@
 .une-bar__atouts .regarder-atouts { margin: 0; gap: 8px; }
 .une-bar__atouts .regarder-atouts li { padding: 4px 14px; border: 2px solid var(--texte); border-radius: 999px; color: var(--texte); font-size: 1rem; font-weight: 700; }
 .une-bar__soirees .regarder-appel { margin-top: 24px; }
-/* L’agenda : son titre en affiche, puis chaque club, sa petite affiche. */
+/* L’agenda : chaque club, sa petite affiche. */
 .une-agenda .une-bar__nom { margin-bottom: 16px; }
 .affiches-clubs { grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
 .affiche-club { display: flex; flex-direction: column; align-items: flex-start; padding-top: 20px; }
-.affiche-club__disque { width: 72px; height: 72px; margin-bottom: 10px; }
+.affiche-club__pastille { width: 72px; height: 72px; margin-bottom: 10px; }
 .affiche-club .affiche-club__nom { margin: 0; font-size: 1.75rem; font-weight: 800; line-height: 1.1; }
 .affiche-club__matchs { width: 100%; margin: 12px 0 0; padding: 0; list-style: none; font-size: 0.9375rem; }
 .affiche-club__matchs li { padding: 6px 0; border-top: 1px solid var(--trait); }
@@ -431,9 +435,9 @@
 @media (min-width: 720px) {
   .horaire { grid-template-columns: 10rem minmax(0, 1fr); }
   .une-soir__jour { font-size: min(6rem, 11vw); }
-  .une__actions--deux { grid-template-columns: repeat(2, minmax(0, 11rem)); }
+  .une__tuiles--deux { grid-template-columns: repeat(2, minmax(0, 11rem)); }
 }
-/* Sur un grand écran : les disques à gauche, le reste à droite ; les bars à gauche, le plan de Paris à droite. */
+/* Grand écran : les disques à gauche, le texte à droite ; les bars, puis le plan. */
 @media (min-width: 60em) {
   .une { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 10fr); grid-template-rows: auto 1fr; column-gap: clamp(40px, 5vw, 88px); align-items: start; margin-top: 8px; text-align: left; }
   .une__dessin { grid-row: 1 / 3; align-self: center; width: 100%; max-width: none; }
@@ -447,8 +451,8 @@
   .une__heure { font-size: min(10rem, 15cqi); }
   .une__verdict p, .une > .regarder-premiers > p, .une__statut strong { margin-left: 0; }
   .une .regarder-appel, .une > .regarder-premiers { align-items: flex-start; }
-  .une__actions { grid-template-columns: repeat(3, minmax(0, 11rem)); }
-  .une__actions .regarder-agenda__clubs { text-align: left; }
+  .une__tuiles { grid-template-columns: repeat(3, minmax(0, 11rem)); }
+  .une__tuiles .regarder-agenda__clubs { text-align: left; }
   .une__bars:has(> .soir) { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 48px; align-items: start; }
   .une__bars > :not(.une__liste, .soir) { grid-column: 1 / -1; }
   .une__bars > .soir { position: sticky; top: 16px; margin-top: 0; }

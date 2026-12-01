@@ -109,6 +109,31 @@ const lesCommuns = (I) => `<path id="${I}j" class="sl-jambes" d="${reduire('M2.4
   + `<radialGradient id="${I}c"><stop offset="0" stop-color="#FFF4DC" stop-opacity=".95"/><stop offset=".45" stop-color="#FFF1D2" stop-opacity=".4"/><stop offset="1" stop-color="#FFF1D2" stop-opacity="0"/></radialGradient>`
   + `<radialGradient id="${I}o"><stop offset="0" stop-color="#0A0B10" stop-opacity=".3"/><stop offset=".6" stop-color="#0A0B10" stop-opacity=".1"/><stop offset="1" stop-color="#0A0B10" stop-opacity="0"/></radialGradient>`;
 
+// L’heure sur l’écran du fond, en chiffres d’afficheur (sept segments) : un dessin, pas un texte (rien à lire pour un
+// lecteur d’écran ni pour un robot ; l’heure est écrite en mots à côté du dessin). x centré sur 0, y le haut des chiffres.
+const SEGMENTS = { 0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg' };
+const chiffresDeLEcran = (heure, haut) => {
+  const [w, h, t] = [2, 3.4, 0.5];
+  const morceaux = { a: [0, 0, w, t], b: [w - t, 0, t, h / 2], c: [w - t, h / 2, t, h / 2], d: [0, h - t, w, t], e: [0, h / 2, t, h / 2], f: [0, 0, t, h / 2], g: [0, (h - t) / 2, w, t] };
+  const pas = w + 0.6;
+  const largeur = [...heure].reduce((l, c) => l + (c === ':' ? 1.2 : pas), -0.6);
+  let x = -largeur / 2;
+  let d = '';
+  for (const c of heure) {
+    if (c === ':') {
+      d += `M${f(x + 0.2)} ${f(haut + 0.8)}h.5v.5h-.5zM${f(x + 0.2)} ${f(haut + 2.1)}h.5v.5h-.5z`;
+      x += 1.2;
+      continue;
+    }
+    for (const s of SEGMENTS[c] ?? '') {
+      const [sx, sy, sw, sh] = morceaux[s];
+      d += `M${f(x + sx)} ${f(haut + sy)}h${f(sw)}v${f(sh)}h${f(-sw)}z`;
+    }
+    x += pas;
+  }
+  return d;
+};
+
 // ---------- La salle ----------
 
 // config :
@@ -123,7 +148,8 @@ const lesCommuns = (I) => `<path id="${I}j" class="sl-jambes" d="${reduire('M2.4
 export const dessinerLaSalle = (config) => {
   const {
     U, V, H, tables = [], debout = [], ecrans = [], camps = [TENUE_NEUTRE], toi = null, son = false, terrasse = false,
-    graine = 1, remplissage = 0.82, supporters = 2, libelle = TEXTES_DE_LA_SALLE.taPlace, I = 's', campDe = () => 0, echarpes = [],
+    graine = 1, remplissage = 0.82, supporters = 2, libelle = TEXTES_DE_LA_SALLE.taPlace, I = 'sl', campDe = () => 0, echarpes = [],
+    echarpesAuComptoir = false,
   } = config;
   const tirer = hasard(graine);
   const marge = 7;
@@ -151,12 +177,13 @@ export const dessinerLaSalle = (config) => {
       + poly([p(U, 0), p(fin, 0), p(fin, 0, 0.3), p(U, 0, 0.3)], 'class="sl-plinthe"');
   }
   dessin += poly(murD, 'class="sl-mur-d"') + poly(murG, 'class="sl-mur-g"') + poly(sol, 'class="sl-sol"')
+    + `<path class="sl-lames" d="${Array.from({ length: Math.floor(V / 0.7) }, (_, k) => `M${pt(p(0, (k + 1) * 0.7))}L${pt(p(U, (k + 1) * 0.7))}`).join('')}"/>`
     + poly([p(0, 0), p(U, 0), p(U, 0, 0.16), p(0, 0, 0.16)], 'class="sl-plinthe"');
 
   // La lumière : des appliques au blanc chaud, leur lueur qui reste sur les murs, des flaques de lumière au sol.
   // Pas d’applique sur un écran : celles du mur du comptoir s’effacent quand il porte des écrans.
   const ecransAGauche = ecrans.some((ec) => ec.mur === 'g');
-  const lieux = (echarpes.length ? [[0.35, 0], [U - 0.35, 0], [0, V - 0.35]] : [[U * 0.14, 0], [U * 0.9, 0], ...(ecransAGauche ? [] : [[0, V * 0.28], [0, V * 0.76]])])
+  const lieux = (echarpes.length && !echarpesAuComptoir ? [[0.35, 0], [U - 0.35, 0], [0, V - 0.35]] : [[U * 0.14, 0], [U * 0.9, 0], ...(ecransAGauche ? [] : [[0, V * 0.2], [0, V * 0.84]])])
     .map(([u, v]) => p(u, v, H * 0.74));
   dessin += `<clipPath id="${I}m"><path d="${contour(murD)}"/><path d="${contour(murG)}"/></clipPath><clipPath id="${I}l"><path d="${contour(sol)}"/></clipPath>`
     + `<g clip-path="url(#${I}l)" class="sl-flaques">${[[U * 0.25, V * 0.5], [U * 0.72, V * 0.42], [U * 0.5, V * 0.95]].map(([u, v]) => {
@@ -183,15 +210,15 @@ export const dessinerLaSalle = (config) => {
     const [x, y] = auMur(ec, 0, (z0 + z1) / 2);
     return `matrix(${f(A / 10)} ${f((ec.mur === 'd' ? B : -B) / 10)} 0 ${f(C / 10)} ${f(x)} ${f(y)})`;
   };
-  const disque = (t, cx, r) => `<circle class="sl-disque" cx="${cx}" cy="-1.4" r="${r}" fill="${t.c1}"/><path d="M${cx} ${f(-1.15 - r)}a${f(r - 0.25)} ${f(r - 0.25)} 0 0 1 0 ${f(2 * r - 0.5)}z" fill="${t.c2}"/>`;
+  const disque = (t, cx, r) => `<circle class="sl-disque" cx="${cx}" cy="-2.3" r="${r}" fill="${t.c1}"/><path d="M${cx} ${f(-2.05 - r)}a${f(r - 0.25)} ${f(r - 0.25)} 0 0 1 0 ${f(2 * r - 0.5)}z" fill="${t.c2}"/>`;
   dessin += ecrans.map((ec) => {
     const coins = [auMur(ec, -ec.largeur / 2, z0), auMur(ec, ec.largeur / 2, z0), auMur(ec, ec.largeur / 2, z1), auMur(ec, -ec.largeur / 2, z1)];
     const cadre = poly(coins, `class="sl-ecran${ec.a && ec.b ? '' : ' sl-ecran--eteint'}"`);
     if (!(ec.a && ec.b)) return cadre;
     const l = ec.largeur * 10;
-    const r = f(Math.min(3.6, l * 0.12));
+    const r = f(Math.min(3.1, l * 0.11));
     return `${cadre}<g transform="${repere(ec)}">${disque(ec.a, f(-l * 0.27), r)}${disque(ec.b, f(l * 0.27), r)}`
-      + `${ec.heure ? `<text class="sl-heure" y="${f(r + 3)}" text-anchor="middle">${e(ec.heure)}</text>` : ''}<path class="sl-vs" d="M-1.5-1.4h3"/></g>`;
+      + `${ec.heure ? `<path class="sl-heure" d="${chiffresDeLEcran(ec.heure, 1.6)}"/>` : ''}<path class="sl-vs" d="M-1.5-2.3h3"/></g>`;
   }).join('');
   // Le son : deux enceintes de part et d’autre du premier écran.
   if (son && ecrans.length) {
@@ -218,7 +245,7 @@ export const dessinerLaSalle = (config) => {
   // Les écharpes, tendues au mur (le fond, puis au-dessus du comptoir), en rangs : chacune dans le plan de son mur (en
   // dixièmes d’unité), ses blocs de couleurs, sa troisième couleur en filet, ses franges, un rien de travers.
   if (echarpes.length) {
-    const auFond = Math.ceil(echarpes.length * (U / (U + V)));
+    const auFond = echarpesAuComptoir ? 0 : Math.ceil(echarpes.length * (U / (U + V)));
     const murs = [{ mur: 'd', liste: echarpes.slice(0, auFond), long: U }, { mur: 'g', liste: echarpes.slice(auFond), long: V }];
     let n = 0;
     for (const { mur, liste, long } of murs) {
@@ -320,7 +347,7 @@ export const dessinerLaSalle = (config) => {
 // La salle d’un match : vingt-quatre places autour de cinq tables et au comptoir, l’écran du fond qui montre ce match,
 // et ta place devant lui. À gauche les gens du club qui reçoit, à droite ceux du club qui se déplace, un voisin sur
 // cinq de l’autre camp ; au comptoir, les deux camps côte à côte, et un supporter de chaque camp tend son écharpe.
-export const salleDuMatch = (match, { heure = null, I = 's' } = {}) => {
+export const salleDuMatch = (match, { heure = null, I = 'sl' } = {}) => {
   const a = tenueDe(match.domicile);
   const b = tenueDe(match.exterieur);
   const U = 8.6;
@@ -337,6 +364,8 @@ export const salleDuMatch = (match, { heure = null, I = 's' } = {}) => {
       return tirer() < 0.2 ? 1 - cote : cote;
     },
     toi: [6.2, 1.4],
+    echarpes: [a, b],
+    echarpesAuComptoir: true,
     graine: hachage(match.slug),
   });
 };
@@ -358,7 +387,7 @@ const ecranLePlusProche = (q, ecrans) => ecrans.map((ec, i) => {
 // La salle du soir (« Ce soir ») : un écran par match de ce soir (jusqu’à quatre), chacun avec ses deux disques et son
 // heure ; devant chaque écran, les gens aux couleurs de son match. Sans match ce soir, les écrans sont éteints et la
 // salle attend, à moitié vide, en encre et papier.
-export const salleDuSoir = (matchs, { heureDe = () => null, I = 's', graine = 1 } = {}) => {
+export const salleDuSoir = (matchs, { heureDe = () => null, I = 'sl', graine = 1 } = {}) => {
   const liste = matchs.slice(0, 4);
   const U = 9.6;
   const V = 5.8;
@@ -385,7 +414,7 @@ export const salleDuSoir = (matchs, { heureDe = () => null, I = 's', graine = 1 
 // La salle d’un bar, d’après ce qu’il dit de lui : autant d’écrans qu’il en annonce (de un à quatre ; tous montrent son
 // prochain match), le son (deux enceintes), une terrasse, des places debout ; les deux camps mêlés s’il les accueille.
 // Sans prochain match, ses écrans sont éteints et la salle attend, en encre et papier.
-export const salleDuBar = (bar, prochain, { heure = null, I = 's' } = {}) => {
+export const salleDuBar = (bar, prochain, { heure = null, I = 'sl' } = {}) => {
   const atouts = bar.atouts ?? {};
   const n = Math.min(4, Math.max(1, Number.isInteger(atouts.screens) ? atouts.screens : 1));
   const U = 8.4;
@@ -420,7 +449,7 @@ export const salleDuBar = (bar, prochain, { heure = null, I = 's' } = {}) => {
 
 // Le mur des écharpes (l’agenda) : la salle, un soir sans match (les écrans laissent la place), et l’écharpe de chaque
 // club suivi tendue au mur, à ses couleurs (celles de son insigne), dans l’ordre de la page ; quelques habitués.
-export const murDesEcharpes = (clubs, { I = 's' } = {}) => dessinerLaSalle({
+export const murDesEcharpes = (clubs, { I = 'sl' } = {}) => dessinerLaSalle({
   U: 7.8, V: 4.6, H: 2.7, I, graine: 7,
   tables: [[3.4, 2.4], [5.8, 2.6]],
   debout: [[1.45, 1.6], [1.45, 2.9]],

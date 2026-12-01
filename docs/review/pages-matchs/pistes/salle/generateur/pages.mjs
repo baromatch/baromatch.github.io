@@ -250,7 +250,7 @@ ${quartiers.map(({ arrondissement, elements }) => `${arrondissement ? `  <h4 cla
     const villesDesBars = [...new Set(soirees.map((s) => s.bar.ville.nom))];
     const verdict = soirees.length && !match.statut
       ? `  <div class="regarder-verdict">
-    <p class="regarder-verdict__phrase">${e(remplir(soirees.length > 1 ? TS.verdictPlusieurs : TS.verdictUn, { bars: accorder(soirees.length, 'bar') }))}${villesDesBars.length === 1 ? e(` à ${villesDesBars[0]}`) : ''}</p>
+    <p class="regarder-verdict__phrase">${e(remplir(TS.verdict[`${soirees.length > 1 ? 'desBars' : 'unBar'}${villesDesBars.length === 1 ? 'UneVille' : ''}`], { bars: accorder(soirees.length, 'bar'), ville: villesDesBars[0] }))}</p>
 ${villesDesBars.length > 1 ? `    <p class="regarder-compte">${barsParVille(soirees)}</p>\n` : ''}    ${appel(marque, textes, { note: false })}
   </div>
 `
@@ -275,7 +275,10 @@ ${notes}${verdict}</header>`;
   ${tuTiensUnBar(textes)}
 </section>`;
     const salle = figureDeLaSalle(salleDuMatch(match, { heure: match.heureConfirmee && !match.statut ? heureDeParis(match.debut) : null }), TS.legendeMatch);
-    const une = `<div class="une une--match">
+    // Un nom de match très long (deux noms de clubs entiers) prend une taille de titre plus petite ; un match reporté ou
+    // annulé barre son heure.
+    const memeNom = `${match.domicile.nom} – ${match.exterieur.nom}` === nom;
+    const une = `<div class="une une--match${nom.length > 22 ? ' une--long' : ''}${match.statut ? ' une--statut' : ''}${memeNom ? ' une--meme-nom' : ''}">
 ${salle}
 <div class="une__texte">
 ${uneTete}

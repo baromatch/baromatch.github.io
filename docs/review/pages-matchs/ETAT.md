@@ -47,16 +47,18 @@ pages refaites, la suite entière trois fois, Lighthouse et les budgets, les cap
   - Règle commune : sur la page d’un match, la carte de Paris n’apparaît qu’avec de vrais bars (plus de carte « Démo »
     tant qu’aucun bar n’est publié). À faire valider par le propriétaire dans la page du choix.
 
-## En cours (1er décembre, 11 h 25 à Paris)
+## En cours (1er décembre, 11 h 40 à Paris)
 
-- Le jury de trois a rendu ses notes (moyennes : A 6,0, B 7,1) : les trois recommandent B « La salle », avec trois
-  corrections (le dessin dit vrai : salle vide, écran éteint, pas de « ta place » tant qu’aucun bar ne diffuse le match ;
-  au téléphone, le match avant le dessin ; le meilleur de A : l’heure en très grands chiffres aux deux-points des
-  couleurs des clubs, les cartes de « Ce soir », les actions rangées). La page du choix est faite (`CHOIX`, ce dossier) ;
-  « pistes prêtes » envoyé au maestro. On attend le choix du propriétaire (ou la recommandation du jury, 30 minutes
-  après qu’il l’a montrée).
-- A « L’affiche » est finie (cinq tours, recopiée dans `pistes/affiche/`, avec sa note). B « La salle » fait encore un
-  tour de critique sur sa copie locale : à sa fin, la recopier dans `pistes/salle/`.
+- **Le choix est fait** (carte blanche du propriétaire, par le maestro) : **B « La salle »**, avec les trois corrections
+  du jury (sans bar, la salle vide et l’écran éteint ; au téléphone, le match avant le dessin ; l’heure en très grands
+  chiffres et les cartes de « Ce soir » reprises de A) ; **la carte « Démo » quitte les pages de match** tant qu’aucun
+  bar n’est publié.
+- **La PR du bandeau du bas est ouverte : #60** (prête, depuis `main` à jour ; le maestro la relit et la fusionne
+  aujourd’hui). Aucune Action à lancer après sa fusion (les pages générées lisent `/styles.css`). Jusqu’à sa fusion,
+  ne pousser sur la branche que ce dossier de relecture (ETAT, copie de B) ; après sa fusion, la construction de B
+  forme une nouvelle PR depuis la même branche (fusionner `main` d’abord).
+- Le constructeur de B applique les trois corrections sur sa copie locale ; à chaque commit, la recopier dans
+  `pistes/salle/` (ce dossier) et pousser.
 
 ## Reprendre ici
 

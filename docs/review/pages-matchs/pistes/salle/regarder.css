@@ -324,61 +324,100 @@
 }
 .une { clear: both; }
 .salle { margin: 2px 0 0; }
-.salle__dessin { width: 100%; height: auto; max-height: 29svh; }
+.salle__dessin { width: 100%; height: auto; max-height: 31svh; }
 .salle__legende { margin: 0; color: var(--texte-discret); font-size: 0.75rem; line-height: 1.35; text-align: center; }
 .une .regarder-tete { padding: 12px 0 0; border: 0; text-align: center; }
 .une .regarder-titre { max-width: none; margin: 0; }
-.une .regarder-chapeau { margin-inline: auto; }
-.une .partage { justify-items: center; }
-.une--match .regarder-tete { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); column-gap: 14px; align-items: center; }
+.une .regarder-chapeau { margin-inline: auto; font-size: 1rem; }
+.une .regarder-quand { margin-top: 8px; }
+.une .regarder-note { text-align: center; }
+.une--match .regarder-tete { display: grid; grid-template-columns: minmax(min-content, 1fr) auto minmax(min-content, 1fr); column-gap: 10px; align-items: center; }
 .une--match .regarder-tete > * { grid-column: 1 / -1; }
 .une--match .regarder-insignes { display: contents; }
+.une--match .regarder-insignes > * { max-width: none; }
 .une--match .regarder-insignes > :first-child { grid-area: 4 / 1; justify-self: end; }
 .une--match .regarder-insignes > :last-child { grid-area: 4 / 3; justify-self: start; }
 .une--match .regarder-surtitre { grid-row: 1; margin: 0 0 2px; }
 .une--match .regarder-titre { grid-row: 2; font-size: clamp(2.5rem, 12vw, 4.25rem); line-height: 0.98; }
+.une--long .regarder-titre { font-size: clamp(1.875rem, 8.5vw, 3rem); }
 .regarder-titre__suite { display: block; margin-top: 4px; font-size: 0.4em; font-stretch: 100%; font-weight: 700; letter-spacing: -0.01em; font-variation-settings: "opsz" 24; }
 .regarder-titre__suite::first-letter { text-transform: uppercase; }
 .une--match .regarder-affiche { grid-row: 3; margin: 4px 0 0; font-size: 0.9375rem; }
+.une--meme-nom .regarder-affiche { display: none; }
 .une--match .regarder-quand { grid-area: 4 / 2; margin: 10px 0 4px; font-size: 1rem; }
 .une--match .regarder-quand time { display: block; }
 .regarder-quand__jour { display: block; color: var(--texte-doux); font-size: 0.9375rem; font-weight: 700; }
 .une .regarder-quand__sep { display: none; }
 .regarder-quand__heure { display: block; font-size: min(3.875rem, 17.5vw); font-weight: 760; font-stretch: 85%; line-height: 0.95; letter-spacing: -0.035em; font-variation-settings: "opsz" 72; }
 .regarder-quand__heure--a-confirmer { margin-top: 4px; font-size: 1.375rem; font-stretch: 100%; letter-spacing: 0; }
-.une .regarder-quand { margin-top: 8px; }
-.une .regarder-note { text-align: center; }
-.regarder-ecran { margin: 14px 0 0; color: var(--texte-doux); }
+.une--statut .regarder-quand__heure { color: var(--texte-discret); text-decoration: line-through; text-decoration-thickness: 0.06em; }
 .regarder-verdict { margin: 14px 0 0; text-align: center; }
 .regarder-verdict__phrase, .une .regarder-verdict h2, .une .regarder-premiers h2, .une .regarder-vide { margin: 0; font-size: 1.3125rem; font-weight: 750; line-height: 1.25; letter-spacing: -0.01em; }
 .une .regarder-verdict h2:has(+ .regarder-vide) { margin: 0 0 2px; color: var(--texte-discret); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; }
+.une .regarder-verdict .regarder-compte { margin: 0; }
 .une .regarder-premiers { margin-top: 14px; text-align: center; }
 .une .regarder-premiers h2 + p { margin: 4px auto 0; max-width: 34rem; color: var(--texte-doux); font-size: 0.9375rem; line-height: 1.45; }
 .une .regarder-appel { align-items: stretch; margin-top: 12px; }
 .une .regarder-appel .capsule { width: 100%; }
 .une .regarder-appel p { max-width: none; font-size: 0.875rem; }
-.une .regarder-verdict .regarder-compte { margin: 0; }
 .une .regarder-bars-pro { margin-top: 14px; text-align: left; }
+/* Le texte agrandi sur un petit écran : les deux insignes côte à côte, l'heure dessous, sur toute la largeur. */
+.une__texte { container-type: inline-size; }
+@container (max-width: 17.5rem) {
+  .une--match .regarder-tete { grid-template-columns: 1fr 1fr; }
+  .une--match .regarder-insignes > :last-child { grid-area: 4 / 2; }
+  .une--match .regarder-quand { grid-area: 5 / 1 / 6 / 3; }
+}
+/* Les actions secondaires, calmes : l'agenda et le partage sur une rangée (la page d'un match), le partage seul ailleurs. */
 .regarder-actions .regarder-agenda { flex-wrap: wrap; justify-content: center; gap: 8px; margin: 20px 0 0; padding-top: 16px; border-top: 1px solid var(--trait); }
-.regarder-actions .partage { display: contents; }
-.regarder-actions .partage__lien { max-width: 10rem; font-size: 0.8125rem; }
-.regarder-actions :is(.regarder-agenda__bouton, .partage__bouton) { padding: 0.3em 12px; font-size: 0.8125rem; box-shadow: none; }
+.regarder-actions .partage { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; }
+.une__texte > .partage { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
+.une :is(.regarder-agenda__bouton, .partage__bouton) { padding: 0.3em 12px; font-size: 0.8125rem; box-shadow: none; }
+.une .partage__lien { max-width: min(10rem, 100vw - 2 * var(--gouttiere)); font-size: 0.8125rem; }
 .regarder-actions :is(.regarder-agenda__clubs, .partage__statut) { flex: 1 1 100%; text-align: center; }
 .regarder-actions .regarder-agenda__clubs { font-size: 0.875rem; }
+/* La page d'un bar : son prochain match, sur l'écran du fond. */
+.regarder-ecran { margin: 14px 0 0; color: var(--texte-doux); }
+.regarder-ecran__titre { display: block; color: var(--texte-discret); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; }
+.regarder-ecran a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 0; font-size: 1.1875rem; }
+.regarder-ecran time { display: block; font-weight: 650; color: var(--texte); }
+@media (max-height: 780px) and (max-width: 959.98px) { .salle__dessin { max-height: 25svh; } }
 @media (min-width: 960px) {
   .une { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 40px; align-items: center; margin-top: 4px; }
   .salle__dessin { max-height: 70svh; }
   .une .regarder-tete { padding-top: 0; }
+  .regarder-quand__heure { font-size: 4.75rem; }
+  .une--match .regarder-insignes > * { width: 68px; height: 68px; }
 }
-/* Le dessin : la maquette de l'accueil, ses couleurs fixes ici, celles des clubs dans la page. */
+/* Sous la une : le plan d'un match sans ses étapes, « Comment ça marche » en quatre cases, les clubs de l'agenda en grille. */
+.regarder-bars .etape__n { display: none; }
+.regarder-comment .regarder-etapes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 0; list-style: none; counter-reset: etape; }
+.regarder-comment .regarder-etapes li { margin: 0; padding: 12px 14px 14px; border-radius: 14px; background: var(--fond-releve); font-size: 0.875rem; line-height: 1.45; counter-increment: etape; }
+.regarder-comment .regarder-etapes li::before { content: counter(etape); display: block; margin-bottom: 4px; color: var(--texte-discret); font-size: 0.8125rem; font-weight: 750; }
+.regarder-comment .regarder-etapes strong { margin-bottom: 2px; font-size: 0.9375rem; line-height: 1.3; }
+@media (min-width: 720px) { .regarder-comment .regarder-etapes { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.regarder-clubs .regarder-cartes { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: 10px; }
+.regarder-clubs .regarder-carte { display: flex; flex-direction: column; align-items: center; padding: 16px 12px 10px; text-align: center; }
+.regarder-clubs .regarder-carte__nom { flex-direction: column; gap: 6px; font-size: 1.125rem; }
+.regarder-clubs .regarder-carte__nom .insigne { width: 44px; height: 44px; }
+.regarder-clubs .regarder-carte__lieu { font-size: 0.8125rem; line-height: 1.4; }
+.regarder-clubs .regarder-agenda { justify-content: center; margin-top: 10px; }
+.regarder-clubs .regarder-agenda__adresse { margin-top: auto; padding-top: 4px; font-size: 0.6875rem; }
+.regarder-clubs .regarder-agenda__adresse a { display: inline-flex; align-items: center; min-height: 44px; padding: 4px 0; }
+/* Le dessin : la maquette de l'accueil ; ses couleurs fixes ici, celles des clubs dans la page (attributs SVG). */
 .sl-sol { fill: #A57A55; }
+.sl-lames { fill: none; stroke: rgba(74, 46, 28, 0.16); stroke-width: 0.6; }
 .sl-mur-d { fill: #5B3A2E; }
 .sl-mur-g { fill: #472C23; }
+.sl-lambris { fill: #4A2F25; }
 .sl-plinthe { fill: #3A241C; }
 .sl-porte { fill: #3C261E; }
 .sl-socle-d { fill: #5E3F2B; }
 .sl-socle-g { fill: #74503A; }
 .sl-trottoir { fill: #CFC6B8; }
+.sl-facade { fill: #D8C8AE; }
+.sl-store { fill: #F4ECD9; }
+.sl-store-raie { fill: #2E3A52; }
 .sl-lampe { fill: #FFF8E8; stroke: rgba(10, 11, 16, 0.25); stroke-width: 0.5; }
 .sl-flaques { opacity: 0.55; }
 .sl-comptoir-dessus { fill: #C99766; }
@@ -394,44 +433,18 @@
 .t4 { --tete: #4A3226; }
 .sl-jambes { fill: #3A3B48; }
 .sl-bras { fill: none; stroke-width: 1.6; stroke-linecap: round; }
+.sl-echarpe { stroke: rgba(10, 11, 16, 0.25); stroke-width: 0.3; }
 .sl-frange { fill: none; stroke: #F4ECD9; stroke-width: 0.5; }
 .sl-ecran { fill: #15161D; stroke: #0A0B10; stroke-width: 1; }
 .sl-ecran--eteint { fill: #24252E; }
 .sl-disque { stroke: rgba(255, 255, 255, 0.75); stroke-width: 0.5; }
-.sl-heure { fill: #FFF8E8; font-size: 4.6px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.sl-heure { fill: #FFF8E8; }
 .sl-vs { stroke: rgba(255, 255, 255, 0.5); stroke-width: 0.5; }
 .sl-enceinte { fill: #1E1F27; }
 .sl-membrane { fill: none; stroke: #5A5C68; stroke-width: 0.8; }
-.sl-store { fill: #F4ECD9; }
-.sl-store-raie { fill: #2E3A52; }
 .sl-toi-anneau { fill: none; stroke: var(--ambre); stroke-width: 1.6; stroke-dasharray: 2.6 1.7; }
 .sl-toi-chaise { fill: var(--ambre); stroke: #7A4300; stroke-width: 0.6; }
 .sl-toi-trait { stroke: #FAF7F1; stroke-width: 1; }
 .sl-toi-etiquette { fill: #FAF7F1; }
 .sl-toi-texte { fill: #0A0B10; font-size: 7.2px; font-weight: 700; }
 @media (forced-colors: active) { .salle__dessin { forced-color-adjust: none; } }
-.regarder-bars .etape__n { display: none; }
-.sl-facade { fill: #D8C8AE; }
-.sl-echarpe { stroke: rgba(10, 11, 16, 0.25); stroke-width: 0.3; }
-.sl-lambris { fill: #4A2F25; }
-.une .regarder-chapeau { font-size: 1rem; }
-.une__texte > .partage { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
-.une :is(.partage__bouton, .partage__lien) { font-size: 0.8125rem; }
-.une .partage__bouton { padding: 0.3em 12px; box-shadow: none; }
-.une .partage__lien { max-width: 9rem; }
-.regarder-ecran__titre { display: block; color: var(--texte-discret); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; }
-.regarder-ecran a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 0; font-size: 1.1875rem; }
-.regarder-ecran time { display: block; font-weight: 650; color: var(--texte); }
-.regarder-comment .regarder-etapes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 0; list-style: none; counter-reset: etape; }
-.regarder-comment .regarder-etapes li { margin: 0; padding: 12px 14px 14px; border-radius: 14px; background: var(--fond-releve); font-size: 0.875rem; line-height: 1.45; counter-increment: etape; }
-.regarder-comment .regarder-etapes li::before { content: counter(etape); display: block; margin-bottom: 4px; color: var(--texte-discret); font-size: 0.8125rem; font-weight: 750; }
-.regarder-comment .regarder-etapes strong { margin-bottom: 2px; font-size: 0.9375rem; line-height: 1.3; }
-@media (min-width: 720px) { .regarder-comment .regarder-etapes { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (max-height: 780px) and (max-width: 959.98px) { .salle__dessin { max-height: 25svh; } }
-.regarder-clubs .regarder-cartes { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: 10px; }
-.regarder-clubs .regarder-carte { display: flex; flex-direction: column; align-items: center; padding: 16px 12px 10px; text-align: center; }
-.regarder-clubs .regarder-carte__nom { flex-direction: column; gap: 6px; font-size: 1.125rem; }
-.regarder-clubs .regarder-carte__nom .insigne { width: 44px; height: 44px; }
-.regarder-clubs .regarder-carte__lieu { font-size: 0.8125rem; line-height: 1.4; }
-.regarder-clubs .regarder-agenda { justify-content: center; margin-top: 10px; }
-.regarder-clubs .regarder-agenda__adresse { margin-top: auto; padding-top: 4px; font-size: 0.6875rem; }

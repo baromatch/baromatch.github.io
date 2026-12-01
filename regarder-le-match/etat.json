@@ -4769,36 +4769,6 @@
     }
    }
   },
-  "/matchs/strasbourg-auxerre-2026-11-01/": {
-   "type": "match",
-   "cle": "strasbourg-auxerre-2026-11-01",
-   "date": "2026-11-01T14:00:00.000Z",
-   "empreinte": "2I7RTqECD8rUSuwoZ2Tkhg",
-   "change": "2026-11-29",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "strasbourg-auxerre-2026-11-01",
-    "ids": [
-     "cmv6e5jye0027ryqjnwjxlrnx"
-    ],
-    "debut": "2026-11-01T14:00:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Ligue 1",
-    "domicile": {
-     "cle": "strasbourg",
-     "court": "Strasbourg",
-     "nom": "RC Strasbourg Alsace",
-     "slug": "rc-strasbourg-alsace"
-    },
-    "exterieur": {
-     "cle": "auxerre",
-     "court": "Auxerre",
-     "nom": "AJ Auxerre",
-     "slug": "aj-auxerre"
-    }
-   }
-  },
   "/matchs/strasbourg-brest-2026-11-21/": {
    "type": "match",
    "cle": "strasbourg-brest-2026-11-21",

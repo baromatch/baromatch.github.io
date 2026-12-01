@@ -11,31 +11,32 @@ innovation, interaction, impact social, visuels) et sur « s’arrêter et admir
 
 ## Reprendre ici
 
-**1er décembre, 11 h 35.** **Les deux pistes sont finies**, copiées en entier dans `pistes/a/` et `pistes/b/`. Le
-dossier du jury est complet dans `jury/` (ce dossier) : `consigne.md` (pour chaque juré), `preuves.md`, les images. Le
-jury est lancé. Pour lancer le jury :
-trois agents à froid, chacun avec un personnage de `pistes.md`, la consigne et le chemin du dossier, rien d’autre.
-**1er décembre, 11 h 27.** **La piste B est finie** (copiée en entier dans `pistes/b/` : patch, 24 captures, note ;
-Lighthouse téléphone 99/100/100/100, CLS 0, page anglaise identique au pixel). La piste A est en cours (sa page, sa
-feuille et son script copiés dans `pistes/a/`, pas encore de captures). **1er décembre, 10 h 50.** Le propriétaire veut la page en ligne aujourd’hui, une fois terminée (message du maestro,
-10 h 36). Le quota de ce compte s’épuise vers 11 h 15 : la suite se fera sur un autre compte, à partir d’ici.
+**1er décembre, 11 h 45. Pistes prêtes : la page CHOIX (ce dossier) attend la réponse du propriétaire**, par le
+maestro (« pistes prêtes » envoyé). Le jury est unanime pour **A, « La salle s’allume »** (51, 54 et 51 sur 70, contre
+45, 48 et 43 pour B), avec deux idées de B : le billet des conditions (les trois jurés) et le nom du bar tapé, qui
+s’écrit dans la démo et attend dans le formulaire (deux sur trois). Leurs verdicts : `jury/verdict-….md`.
 
-- **En cours** : les deux pistes se construisent, chacune dans sa copie du site (branches locales `piste-a` et
-  `piste-b`, parties de `main`), d’après `cahier.md` et `pistes.md` (dans ce dossier). Si la session s’arrête avant
-  qu’elles soient finies, ce qu’elles ont déjà fait est copié dans `pistes/a/` et `pistes/b/` (dans ce dossier) : un
-  patch texte (`piste.patch.txt`), leurs fichiers binaires, leurs captures et leur note.
-- **Pour reprendre une piste** : depuis la racine du dépôt, `git worktree add ../piste-a -b piste-a main`, puis dans
-  `../piste-a` : `git apply` du fichier `pistes/a/piste.patch.txt` de ce dossier, les fichiers de `pistes/a/fichiers/`
-  copiés à leur place, et des liens vers `node_modules` (racine et `generateur/images`). Puis relancer son constructeur
-  avec `cahier.md` et la section de la piste dans `pistes.md`, en lui disant ce qui manque (sa note le dit).
-- **Ensuite** : des captures identiques des deux pistes (téléphone 390 × 844 et ordinateur 1440 × 900, premier écran
-  et suite, la police chargée, la soirée jouée), un seul dossier de preuves court pour le jury, les trois jurés à froid
-  (consigne et personnages dans `pistes.md`), puis la page CHOIX pour le propriétaire (français simple, images côte à
-  côte, la recommandation du jury), et le message « pistes prêtes » au maestro, en anglais, avec son chemin.
-- **Puis** : la piste choisie construite, tests d’abord ; relecture à froid et relecture « trois visiteurs » au
-  téléphone ; `main` fusionné ; la suite entière trois fois ; les tests touchés trois fois ; Lighthouse au téléphone ;
-  captures avant et après (390 et 1440 px, texte à 200 %) ; une PR en brouillon vers `main`, « prête #N — fusionnable :
-  oui ». Le maestro relit à froid, fusionne et vérifie en ligne.
+- **Ensuite, à la réponse du maestro** (ou 30 minutes après qu’il a montré la page, la recommandation du jury) :
+  construire la piste choisie sur cette branche, tests d’abord. Pour A : partir de `pistes/a/piste.patch.txt`
+  (appliqué sur `main` : il ne touche que `pour-les-bars.html`, `pour-les-bars.css` et `pour-les-bars.js`), puis
+  corriger ce que le jury a vu, dans l’ordre :
+  1. au téléphone, les vrais écrans illisibles (la Console « Ce soir » et « Historique » réduites) : des écrans qui se
+     lisent (recadrés sur ce qui compte, ou les écrans étroits) ;
+  2. la salle trop chargée (cinq états qui ne se distinguent que par la couleur, des clients minuscules, une réglette
+     trop fine pour le pouce, trois heures en 8 secondes) : moins d’états, des formes et des mots, plus grand ;
+  3. des chiffres qui se contredisent d’un écran à l’autre (35 places ouvertes et la fiche « il en reste 7 » ; le pass
+     « 1 personne » et la porte « 3 personnes » ; la porte « 3 arrivés ce soir » et la Console « 23 ») : ne pas présenter
+     ces écrans comme la même soirée, ou ne montrer que ceux qui s’accordent ;
+  4. la page plus courte (12 écrans au téléphone) ; « ton équipe compte d’un toucher » dit sans en faire une corvée ;
+  5. les idées de B : le billet des conditions (`pistes/b/`), le nom du bar tapé dans la démo puis dans « Nom du bar » ;
+  6. le budget : 202 Ko transférés au premier chargement au téléphone (limite 180 : une image des « temps » chargée
+     trop tôt) et le JS à 68 941 octets (limite du test : 67 Ko, soit 68 608 octets).
+  Puis réécrire les tests de la page (`tests/pour-les-bars.spec.mjs`, `tests/pour-les-bars-jour.spec.mjs` et les
+  autres qui la lisent : feuille du patron, budget de vitesse, texte agrandi, bandeau du bas…) ; relecture à froid et
+  relecture « trois visiteurs » au téléphone ; `main` fusionné ; la suite entière trois fois ; les tests touchés trois
+  fois ; Lighthouse au téléphone (l’« avant » est plus bas) ; captures avant et après (390 et 1440 px, texte à 200 %) ;
+  une PR en brouillon vers `main`, « prête #N — fusionnable : oui ». Le maestro relit à froid, fusionne et vérifie en
+  ligne. Le propriétaire veut la page en ligne aujourd’hui.
 
 ## Fait
 
@@ -45,6 +46,8 @@ feuille et son script copiés dans `pistes/a/`, pas encore de captures). **1er d
 - [x] Lighthouse au téléphone de la page d’aujourd’hui (l’« avant », médiane de trois passages, servie comme GitHub
   Pages) : vitesse 99, accessibilité 100, bonnes pratiques 100, SEO 100, LCP 2,10 s, FCP 1,35 s, TBT 0, CLS 0, 315 Kio.
 - [x] Les planches côte à côte pour la page CHOIX (`captures/choix-…`).
+- [x] Le jury, trois patrons à froid (Karim, Claire, Thomas) : A à l’unanimité ; leurs verdicts dans `jury/`.
+- [x] La page CHOIX pour le propriétaire, et « pistes prêtes » envoyé au maestro (11 h 45).
 - [x] Les deux constructeurs lancés (10 h 33), avec deux précisions ensuite : le titre h1 du fondateur gardé mot pour
   mot ; `styles.css` et `generateur/` pas touchés, HTML brut visé sous 73 000 octets, le mouvement de la marque.
 

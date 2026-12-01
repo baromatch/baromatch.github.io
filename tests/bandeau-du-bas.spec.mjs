@@ -31,6 +31,7 @@ import { attendreLaPageFinie } from './outils/attente.mjs';
 import { racine } from './outils/environnement.mjs';
 import { couperLAPI } from './outils/invitation.mjs';
 import { fichierDe, PAGES } from './outils/pages.mjs';
+import { lirePng } from './outils/pixels-peints.mjs';
 import { demarrerServeur } from './outils/serveur.mjs';
 import { construireLeSiteDExemple } from './outils/site-genere.mjs';
 
@@ -87,6 +88,13 @@ test.afterAll(async () => {
 // images plus tard (le passage du rang au bandeau suit le défilement), et la boîte d’un élément (une case cachée se
 // voit par son étiquette).
 const OUTILS = () => {
+  // Le fondu posé au-dessus du bandeau (le ::after de .menu, fixe) : sa boîte dans l’écran quand il se voit, sinon null.
+  window.fonduDuBandeau = () => {
+    const s = getComputedStyle(document.querySelector('.menu'), '::after');
+    if (['none', 'normal'].includes(s.content) || s.display === 'none' || s.position !== 'fixed' || parseFloat(s.opacity) < 0.01) return null;
+    const bas = innerHeight - parseFloat(s.bottom);
+    return { haut: bas - parseFloat(s.height), bas, opacite: parseFloat(s.opacity) };
+  };
   window.bandeauDuBas = async () => {
     await new Promise((suite) => { requestAnimationFrame(() => requestAnimationFrame(suite)); });
     const liste = document.querySelector('.menu__liste');
@@ -94,9 +102,12 @@ const OUTILS = () => {
     const r = liste.getBoundingClientRect();
     // Le bas de ses entrées : au-dessus de la zone basse (la barre des gestes de l’iPhone ne couvre aucune entrée).
     const entrees = Math.max(...[...liste.querySelectorAll('.menu__lien')].map((a) => a.getBoundingClientRect().bottom));
-    // Son haut : celui de la bande de papier de 3 px posée au-dessus de son trait (box-shadow), qui couvre aussi.
+    // Son haut : celui de la bande de papier de 3 px posée au-dessus de son trait (box-shadow), qui couvre aussi ; et,
+    // plus haut encore, celui du fondu qui efface ce qui va passer dessous : ce qu’il couvre n’est plus tout à fait lisible.
     const fixe = s.position === 'fixed';
-    return { fixe, visible: s.visibility !== 'hidden', haut: r.top - (fixe ? 3 : 0), bas: r.bottom, entrees, ecran: innerHeight };
+    const fondu = window.fonduDuBandeau();
+    const papier = r.top - (fixe ? 3 : 0);
+    return { fixe, visible: s.visibility !== 'hidden', haut: fixe && fondu ? Math.min(papier, fondu.haut) : papier, papier, fondu, bas: r.bottom, entrees, ecran: innerHeight };
   };
   window.boiteDuBandeau = (e) => {
     const cible = e.getBoundingClientRect().width < 2 ? (e.closest('label') ?? e.parentElement) : e;
@@ -544,4 +555,129 @@ test('aucune page ne demande viewport-fit=cover, et le bandeau ne se règle sur 
   expect(bloc).not.toMatch(/\d(?:s|d|l)?vh\b/);
   expect(bloc).toContain('bottom: 0; padding: 0 max(8px, 50vw - 16rem) max(4px, var(--zone-basse));');
   expect(css).toContain('--zone-basse: env(safe-area-inset-bottom, 0px);');
+});
+
+// ---------- Le bord du bandeau : ce qui passe dessous s’efface, sans bande claire sur la nuit ----------
+
+// La relecture de l’en-tête (27 novembre) : au téléphone, une ligne de texte qui passait sous le bord du bandeau s’y
+// lisait coupée net, la moitié haute de ses lettres au-dessus du trait. Un fondu de la couleur de la page, posé juste
+// au-dessus du bandeau, efface ce qui va passer dessous. Il ne paraît qu’avec le bandeau (ni à l’arrivée, ni quand un
+// champ le fait rentrer dans son rang, ni sur la boutique avec une sélection), et le pied de nuit passe devant lui :
+// jamais de bande claire sur la nuit. Lu au pixel, sur ce que le navigateur peint.
+const LINEAIRE = Array.from({ length: 256 }, (_, i) => {
+  const c = i / 255;
+  return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+});
+const luminanceDe = ([r, v, b]) => 0.2126 * LINEAIRE[r] + 0.7152 * LINEAIRE[v] + 0.0722 * LINEAIRE[b];
+const rapportDe = (x, y) => {
+  const [claire, sombre] = [luminanceDe(x), luminanceDe(y)].sort((m, n) => n - m);
+  return (claire + 0.05) / (sombre + 0.05);
+};
+// « rgb(250, 247, 241) » → [250, 247, 241].
+const canaux = (css) => css.match(/[\d.]+/g).slice(0, 3).map((c) => Math.round(Number(c)));
+// Le pire contraste, contre une couleur, des pixels peints dans une bande de l’écran (en px CSS).
+const pireContraste = async (onglet, { x0, x1, y0, y1 }, couleur) => {
+  const image = lirePng(await onglet.screenshot({ clip: { x: x0, y: y0, width: x1 - x0, height: y1 - y0 } }));
+  let pire = 1;
+  for (let i = 0; i < image.pixels.length; i += 4) pire = Math.max(pire, rapportDe([image.pixels[i], image.pixels[i + 1], image.pixels[i + 2]], couleur));
+  return Math.round(pire * 100) / 100;
+};
+// Une ligne de texte du contenu, sous l’écran, posée à cheval sur le haut du bandeau (le haut de sa bande de papier) :
+// la page défile pour que le milieu de la ligne soit là. Rend sa boîte, ou null si aucune ne peut y être posée.
+const poserUneLigneSurLeBord = (onglet, papier) => onglet.evaluate(async (bord) => {
+  const maximum = document.documentElement.scrollHeight - innerHeight;
+  const marcheur = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+  for (let texte = marcheur.nextNode(); texte; texte = marcheur.nextNode()) {
+    const element = texte.parentElement;
+    if (!texte.textContent.trim() || !element || element.closest('svg, .partage, .visuellement-cache, [hidden], button, summary, label')) continue;
+    if (!element.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+    const plage = document.createRange();
+    plage.selectNodeContents(texte);
+    const rect = [...plage.getClientRects()].find((r) => r.width >= 120 && r.height >= 12 && r.height <= 64);
+    if (!rect || rect.top < innerHeight) continue;
+    const cible = scrollY + (rect.top + rect.bottom) / 2 - bord;
+    if (cible < 0 || cible > maximum) continue;
+    window.scrollTo({ top: cible, behavior: 'instant' });
+    await new Promise((suite) => { requestAnimationFrame(() => requestAnimationFrame(suite)); });
+    const r = [...plage.getClientRects()].find((x) => x.width >= 120 && x.height >= 12 && x.height <= 64);
+    return { gauche: Math.max(0, r.left), droite: Math.min(innerWidth, r.right), haut: r.top, bas: r.bottom, quoi: texte.textContent.trim().slice(0, 30) };
+  }
+  return null;
+}, papier);
+
+const PAGES_DU_BORD = [['l’accueil', '/', false], ['À propos', '/a-propos.html', false], ['les CGU (la nuit)', '/cgu.html', false],
+  ['la page d’un match', '/matchs/psg-ol-2026-10-25/', true], ['« Ce soir »', '/ce-soir/', true]];
+for (const cas of [{ largeur: 390, hauteur: 844, texte: 100 }, { largeur: 390, hauteur: 844, texte: 200 }, { largeur: 360, hauteur: 640, texte: 100 }]) {
+  for (const [nom, chemin, genere] of PAGES_DU_BORD) {
+    test(`${nom}, ${cas.largeur} × ${cas.hauteur}, texte à ${cas.texte} % : une ligne qui passe sous le bord du bandeau s’efface, elle ne s’y lit pas coupée`, async ({ page: onglet }) => {
+      await ouvrir(onglet, genere ? `${site.serveur.adresse}${chemin}` : chemin, cas);
+      expect(await onglet.evaluate(() => window.fonduDuBandeau()), 'à l’arrivée, pas de fondu').toBeNull();
+      expect(await sortirLeRang(onglet), 'la page est assez longue').toBe(true);
+      const bandeau = await lireLeBandeau(onglet);
+      expect(bandeau.fixe, 'le bandeau du bas').toBe(true);
+      expect(bandeau.fondu, 'le fondu, avec le bandeau').not.toBeNull();
+      // Le fondu touche le bandeau : rien ne passe, net, entre les deux.
+      expect(bandeau.fondu.bas, 'le bas du fondu, sur la bande de papier du bandeau').toBeGreaterThanOrEqual(bandeau.papier - 0.5);
+      expect(bandeau.papier - bandeau.fondu.haut, 'la hauteur du fondu au-dessus du bandeau').toBeGreaterThanOrEqual(12);
+      const couleur = canaux(await onglet.evaluate(() => getComputedStyle(document.querySelector('.menu__liste')).backgroundColor));
+      const ligne = await poserUneLigneSurLeBord(onglet, bandeau.papier);
+      expect(ligne, 'une ligne de texte posée sur le bord du bandeau').not.toBeNull();
+      const pose = await lireLeBandeau(onglet);
+      expect(pose.fixe).toBe(true);
+      // Les 5 px juste au-dessus de la bande de papier : la ligne s’y efface dans la couleur de la page.
+      const auBord = await pireContraste(onglet, { x0: ligne.gauche, x1: ligne.droite, y0: pose.papier - 5, y1: pose.papier }, couleur);
+      expect(auBord, `« ${ligne.quoi} », juste au-dessus du bandeau : effacée (au plus 2:1 contre la page)`).toBeLessThanOrEqual(2);
+      // Témoin : la même ligne, remontée au-dessus du fondu, se lit (la mesure regarde bien des lettres).
+      const monte = Math.ceil(pose.papier - pose.haut + (ligne.bas - ligne.haut) + 8);
+      await onglet.evaluate((d) => window.scrollBy({ top: d, behavior: 'instant' }), monte);
+      await onglet.evaluate(() => new Promise((suite) => { requestAnimationFrame(() => requestAnimationFrame(suite)); }));
+      const lue = await pireContraste(onglet, { x0: ligne.gauche, x1: ligne.droite, y0: Math.max(0, ligne.haut - monte), y1: ligne.bas - monte }, couleur);
+      expect(lue, `« ${ligne.quoi} », au-dessus du fondu : lisible`).toBeGreaterThanOrEqual(4.5);
+    });
+  }
+}
+
+for (const [nom, chemin, genere] of PAGES_DU_BORD.filter(([, c]) => c !== '/cgu.html')) {
+  for (const texte of [100, 200]) {
+    test(`${nom}, 390 × 844, texte à ${texte} %, tout en bas : le pied de nuit passe devant le fondu (aucune bande claire)`, async ({ page: onglet }) => {
+      await ouvrir(onglet, genere ? `${site.serveur.adresse}${chemin}` : chemin, { largeur: 390, hauteur: 844, texte });
+      await onglet.evaluate(async () => {
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+        await new Promise((suite) => { requestAnimationFrame(() => requestAnimationFrame(suite)); });
+      });
+      const bandeau = await lireLeBandeau(onglet);
+      expect(bandeau.fixe, 'le bandeau du bas').toBe(true);
+      const { nuit, haut } = await onglet.evaluate(() => {
+        const r = document.querySelector('.pied').getBoundingClientRect();
+        return { nuit: getComputedStyle(document.querySelector('.pied')).backgroundColor, haut: r.top };
+      });
+      // La bande au-dessus du bandeau est dans le pied (sa marge du bas) : le texte caché, elle n’est que de la nuit.
+      expect(haut, 'le pied, sous le bord du bandeau').toBeLessThan(bandeau.papier - 48);
+      await onglet.evaluate(() => {
+        const cache = new CSSStyleSheet();
+        cache.replaceSync('*, *::before, *::after, *::marker { color: transparent !important; -webkit-text-fill-color: transparent !important; text-decoration: none !important; text-shadow: none !important; }');
+        document.adoptedStyleSheets = [...document.adoptedStyleSheets, cache];
+      });
+      const bande = await pireContraste(onglet, { x0: 0, x1: 390, y0: bandeau.papier - 40, y1: bandeau.papier }, canaux(nuit));
+      expect(bande, 'au-dessus du bandeau, sur le pied : la nuit seule').toBeLessThanOrEqual(1.1);
+    });
+  }
+}
+
+test('le fondu suit le bandeau : un champ texte qui le fait rentrer dans son rang le retire aussi, et la boutique avec une sélection n’en a pas', async ({ page: onglet }) => {
+  await ouvrir(onglet, '/', { largeur: 390, hauteur: 844, texte: 100 });
+  await sortirLeRang(onglet);
+  expect((await lireLeBandeau(onglet)).fondu, 'avec le bandeau').not.toBeNull();
+  await onglet.locator('#attente-mail').focus();
+  const avecChamp = await lireLeBandeau(onglet);
+  expect(avecChamp.fixe, 'le champ texte : le bandeau dans son rang').toBe(false);
+  expect(avecChamp.fondu, 'et pas de fondu').toBeNull();
+  await onglet.goto('/boutique.html');
+  await onglet.evaluate(() => localStorage.setItem('baromatch-boutique-v1', JSON.stringify([{ id: 'casquette', couleur: 'nuit', taille: null, quantite: 1 }])));
+  await ouvrir(onglet, '/boutique.html', { largeur: 390, hauteur: 844, texte: 100 });
+  await expect(onglet.locator('body')).toHaveClass(/avec-barre/);
+  await sortirLeRang(onglet);
+  const boutique = await lireLeBandeau(onglet);
+  expect(boutique.fixe, 'la boutique avec une sélection : pas de bandeau').toBe(false);
+  expect(boutique.fondu, 'ni de fondu').toBeNull();
 });

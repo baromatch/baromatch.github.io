@@ -564,19 +564,26 @@ a:hover{ color: var(--goutte); }
 }
 @supports (animation-timeline: view()) {
 @media screen and (min-width: 22.5em) and (max-width: 44.99em) and (min-height: 25em) {
-/* Le bandeau prend --bandeau + la zone basse (4 px au moins) + 4 px (son trait et sa bande de papier) : 10 px d’air
-   au moins au-dessus de lui pour ce qui prend le focus, 42 px pour la fin du pied. */
-html{ scroll-padding-bottom: calc(var(--bandeau) + var(--zone-basse) + 18px); }
-.pied{ padding-bottom: calc(40px + var(--bandeau) + var(--zone-basse) + 10px); }
+/* Le bandeau prend --bandeau + la zone basse (4 px au moins) + 4 px (son trait et sa bande de papier), et le fondu
+   --fondu au-dessus de lui : 10 px d’air au moins au-dessus des deux pour ce qui prend le focus, 42 px au-dessus du
+   bandeau pour la fin du pied. */
+:root{ --fondu: 1.25rem; }
+html{ scroll-padding-bottom: calc(var(--bandeau) + max(4px, var(--zone-basse)) + var(--fondu) + 14px); }
+.pied{ position: relative; z-index: 6; padding-bottom: calc(40px + var(--bandeau) + var(--zone-basse) + 10px); }
 .menu{ view-timeline: --menu block; }
 .menu__liste{ animation: bandeau-du-bas linear both; animation-timeline: --menu; animation-range: exit 0% exit 100%; }
-body.avec-barre .menu__liste{ animation: none; }
+/* Le fondu : ce qui va passer sous le bord du bandeau s’y efface dans la couleur de la page, au lieu de s’y lire coupé.
+   Il part de derrière le bandeau (rien de net ne passe entre les deux, même quand le texte agrandi rend le bandeau plus
+   bas que --bandeau), sous lui ; le pied de nuit passe devant lui (jamais de bande claire sur la nuit). Il ne paraît
+   qu’avec le bandeau, et part avec lui. */
+.menu::after{ content: ""; position: fixed; z-index: 5; left: 0; right: 0; bottom: calc(max(4px, var(--zone-basse)) + 4px); height: calc(var(--bandeau) + var(--fondu)); background: linear-gradient(to bottom, transparent, var(--fond, var(--nuit)) var(--fondu)); pointer-events: none; opacity: 0; animation: fondu-du-bandeau linear both; animation-timeline: --menu; animation-range: exit 0% exit 100%; }
+body.avec-barre .menu__liste, body.avec-barre .menu::after{ animation: none; }
 }
 }
 @supports (animation-timeline: view()) and selector(:has(*)) {
 @media screen and (min-width: 22.5em) and (max-width: 44.99em) and (min-height: 25em) {
-body:has(:is(form :focus, input:focus, textarea:focus, select:focus):not([type="radio"])) .menu__liste{ animation: none; }
-html:has(form:target, section:target form) .menu__liste{ animation: none; }
+body:has(:is(form :focus, input:focus, textarea:focus, select:focus):not([type="radio"])) .menu__liste, body:has(:is(form :focus, input:focus, textarea:focus, select:focus):not([type="radio"])) .menu::after{ animation: none; }
+html:has(form:target, section:target form) .menu__liste, html:has(form:target, section:target form) .menu::after{ animation: none; }
 html:has(form:target, section:target form){ scroll-padding-bottom: auto; }
 html:has(form:target, section:target form) .pied{ padding-bottom: 40px; }
 }
@@ -589,6 +596,11 @@ html:has(form:target, section:target form) .pied{ padding-bottom: 40px; }
   /* Tant que le rang sort de l’écran, il garde ses valeurs de rang : rien ne grandit ni ne bouge pendant le défilement. */
   0%, 99.9% { position: static; padding: 0; border-top: 0 none transparent; background: transparent; box-shadow: inset 0 -1px 0 var(--trait); }
   100% { position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; padding: 0 max(8px, 50vw - 16rem) max(4px, var(--zone-basse)); border-top: 1px solid var(--menu-bord); background: var(--fond, var(--nuit)); box-shadow: 0 -3px 0 var(--fond, var(--nuit)); --graisse-du-menu: 550; }
+}
+/* Le fondu au-dessus du bandeau : il paraît d’un coup avec lui. */
+@keyframes fondu-du-bandeau {
+  0%, 99.9% { opacity: 0; }
+  100% { opacity: 1; }
 }
 /* Le contraste élevé de Windows : la page où l’on est soulignée (le contour reste au focus), les pilules des clubs */
 @media (forced-colors: active) {

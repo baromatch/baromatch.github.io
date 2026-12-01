@@ -77,54 +77,30 @@ pages refaites, la suite entière trois fois, Lighthouse et les budgets, les cap
 
 ## Reprendre ici
 
+Fait : le bandeau du bas (PR #60), les deux pistes, le jury, le choix du propriétaire (B corrigée, sans carte
+« Démo »), B corrigée sur une copie locale, recopiée ici. La suite, dans l’ordre :
+
 1. Sur une machine neuve : `npm ci --ignore-scripts`, puis la même commande dans le dossier des images du générateur.
-   L’API publique n’est pas joignable depuis ces machines (le réseau la refuse) : les pages se regardent sur le scénario
-   inventé (bars de démonstration, `construireLeSiteDExemple` de `tests/outils/site-genere.mjs`) et sur la copie
-   enregistrée (aucun bar : source `capture:` du dossier des données de test, heure de la capture), comme les tests.
-   Les pages publiées seront refaites par l’Action « Pages des matchs » après la fusion : le dire au maestro.
-2. **La PR du bandeau du bas d’abord** (le maestro l’a demandé) : la branche ne contient encore que ce correctif.
-   Fusionner `main` (jamais de rebase ; le conflit possible est le plan du site, garder les deux côtés), lancer la suite
-   entière trois fois (`npx playwright test --trace off`, environ 20 minutes chacune, une seule à la fois), les captures
-   (ce dossier en a une planche ; ajouter 1440 px et le texte à 200 %), puis ouvrir la PR en brouillon vers `main`
-   (« Bandeau du bas : ce qui passe sous son bord s’efface »), CI « verifier » verte, puis « prête #N — fusionnable :
-   oui » au maestro. Tant que cette PR n’est pas fusionnée, ne rien pousser d’autre sur la branche (travailler les pages
-   sur une copie locale) ; une fois fusionnée, les commits des pages forment une nouvelle PR.
-3. **Les pistes** : refaire les deux copies de travail (`git worktree add` depuis `main`, puis copier `pistes/affiche/`
-   et `pistes/salle/` par-dessus), construire les deux sites d’exemple de chacune, prendre les mêmes captures pour les
-   deux (téléphone 390 × 844 à l’échelle 2 : le premier écran du match sans bar et avec deux bars, de « Ce soir » avec et
-   sans bar, du bar Le Zinc des Amis et de l’agenda ; la page du match avec bars écran par écran ; ordinateur 1440 × 900 ;
-   le premier écran flouté à 12 px ; le texte à 200 %). Un dernier tour de critique de chaque piste peut se faire avant
-   (chaque constructeur avait des consignes : idée, ce qu’on doit voir, règles dures ; elles sont résumées ci-dessus et
-   dans la section « Les règles des pistes »).
-4. **Le jury de trois, à froid** (trois agents, modèle et effort imposés par le compte : opus, max), sur un seul fichier
-   de preuves court (les planches des deux pistes et celle d’aujourd’hui) : chacun note A et B de 0 à 10 sur plaisir et
-   jeu, inclusivité, innovation, interaction, impact social, visuels et graphisme, « s’arrêter et admirer » ; fait le test
-   des 3 secondes ; donne les trois plus gros défauts de chaque piste, ce qu’il prendrait à l’autre, et sa
-   recommandation. Trois profils de fan : 27 ans, supporter du PSG, regarde au bar avec ses potes, cherche dans le métro
-   une heure avant ; 41 ans, supportrice de l’OL à Paris, texte agrandi, attentive au vrai et au lisible ; 34 ans,
-   directeur artistique, fan de l’OM, l’œil du métier.
-5. **La page du choix** pour le propriétaire (dans ce dossier, une page, en français simple, les images côte à côte,
-   la recommandation du jury, et une question : la carte « Démo » retirée des pages de match tant qu’aucun bar n’est
-   publié). Puis « pistes prêtes » au maestro avec son chemin, et attendre : le maestro répond avec le choix du
-   propriétaire, ou la recommandation du jury 30 minutes après l’avoir montrée.
-6. **Si le choix est B (la recommandation du jury)**, la consigne du constructeur, à partir de `pistes/salle/` copié
-   sur la branche : (a) le dessin dit vrai : un match qu’aucun bar ne diffuse a une salle vide (chaises vides, lumières
-   basses), l’écran éteint, sans « ta place » ; avec de vrais bars, la salle pleine et « ta place » ; toujours la
-   légende « Exemple », courte, lisible (13 px au moins, 4,5:1) ; (b) au téléphone, le match d’abord : la ligne du fil
-   (avec « English »), la compétition, le h1, l’heure du coup d’envoi en très grands chiffres avec ses deux-points aux
-   couleurs des deux clubs (repris de `generateur/une.mjs` de la piste A), le jour en gras, le verdict (« 2 bars le
-   diffusent » ou « Pas encore de bar pour ce match ») et la seule action ambre, puis la salle, plus petite ; sur
-   ordinateur, l’info et la salle côte à côte ; au texte à 200 %, la salle passe sous l’info et ne pousse rien hors de
-   l’écran ; (c) de A : les cartes de « Ce soir » (l’heure en grand, la bande aux couleurs des clubs) et les trois
-   actions (agenda, partager, copier le lien) en tuiles à icône sur un seul rang, après le verdict ; (d) une seule
-   façon de dessiner un club par page (l’insigne), « Comment ça marche » pareil partout. Viser 9 : un nouveau tour de
-   jury à froid sur la version corrigée avant la PR.
-7. **Construire la piste choisie**, tests d’abord : les tests qui épinglent le balisage changé se mettent à jour pour
-   dire la nouvelle page, jamais pour la relâcher (la carte des contraintes des tests est résumée dans « Les pièges des
-   tests ») ; les pages en anglais suivent ; le défaut 2 (« English » et le fil d’Ariane) réglé dans la page ; une
-   relecture à froid ; la suite entière trois fois, les fichiers touchés trois fois ; Lighthouse avant et après au
-   téléphone ; les captures avant et après ; la relecture « trois visiteurs » ; PR en brouillon « prête #N — fusionnable :
-   oui ». Puis, s’il reste du temps : la page Presse.
+   L’API publique n’est pas joignable depuis ces machines : regarder les pages sur le scénario inventé (bars de
+   démonstration) et sur la copie enregistrée (aucun bar), comme les tests ; l’Action « Pages des matchs » refait les
+   pages publiées après chaque fusion qui touche le générateur.
+2. **PR #60, le bandeau du bas** : ouverte, prête ; le prochain maestro la relit à froid, la fusionne, la regarde en
+   ligne. Tant qu’elle n’est pas fusionnée, ne pousser sur la branche que ce dossier de relecture.
+3. **Après la fusion de #60, construire B pour de vrai** sur la même branche (une nouvelle PR) : fusionner `main` ;
+   copier `pistes/salle/` (ce dossier, sans sa note) sur la racine du dépôt ; puis, tests d’abord :
+   - mettre à jour les tests qui décrivent l’ancienne page, pour qu’ils disent la nouvelle sans rien relâcher (le
+     constructeur de B les a listés dans sa note : agenda, paris-ce-soir, ce-soir, generateur, partage, insignes,
+     finitions, pages-generees-jour), et en écrire pour ce qui est nouveau (la salle vide sans vrai bar ; le match dans
+     le premier écran à 390 × 844 ; « English » et le fil sur une ligne ; aucune carte « Démo » sur la page d’un match
+     sans bar ; une seule action ambre) ;
+   - finir ce qui reste à B (la section « Ce qui reste à B » ci-dessus) et faire suivre les pages en anglais ;
+   - une relecture à froid du code et des pages, puis un nouveau tour de jury à froid (viser 9 sur chaque critère) ;
+   - la suite entière trois fois, les fichiers touchés trois fois ; Lighthouse au téléphone avant et après (servi
+     compressé, trois passages ; avant : 99 sur un match et « Ce soir », 100 sur un bar et l’agenda) ; les budgets ;
+     les captures avant et après (téléphone 390 et ordinateur 1440, texte à 200 %) ; la relecture « trois visiteurs » ;
+   - retirer `pistes/` de ce dossier (garder les captures) ; PR « prête #N — fusionnable : oui » au maestro.
+4. Puis, s’il reste du temps : la page Presse (un passage compressé ici donne 99, LCP 2,26 s : trois passages au calme
+   avant de conclure qu’il y a quelque chose à gagner).
 
 ## Les règles des pistes (résumé des consignes des constructeurs)
 

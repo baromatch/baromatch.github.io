@@ -1,0 +1,20 @@
+La page anglaise /en/for-bars/ avant et après la piste B : captures pleine page (Chromium, deviceScaleFactor 1,
+police chargée, pour-les-bars.css arrivée, 2,5 s après le chargement), à 390 × 844 et 1440 × 900, mouvement normal
+et réduit. Avant : la copie de travail telle que partie de main (avant toute modification). Après : la piste B.
+Empreinte sha256 de chaque PNG.
+
+en-390-no-preference.png
+  avant : d5b280c2484c9c0e3f3bea6903a9ec8942e8e71ea4060f68f51bfb5e1fb0b022
+  après : d5b280c2484c9c0e3f3bea6903a9ec8942e8e71ea4060f68f51bfb5e1fb0b022  identique
+en-390-reduce.png
+  avant : c5a7e01b6dbd994a6b341c8b8c500fab621b698ce7209df9ac8dea1fe4a6b8a9
+  après : c5a7e01b6dbd994a6b341c8b8c500fab621b698ce7209df9ac8dea1fe4a6b8a9  identique
+en-1440-no-preference.png
+  avant : aaaf0a256ae617dd3a84d77d50cf882ec4015be1ad69423568563156db8e7b13
+  après : aaaf0a256ae617dd3a84d77d50cf882ec4015be1ad69423568563156db8e7b13  identique
+en-1440-reduce.png
+  avant : 2a3b5c771cb0e071f503b2794877c8833226e6bf12a2e957378e69008f4dcea0
+  après : 2a3b5c771cb0e071f503b2794877c8833226e6bf12a2e957378e69008f4dcea0  identique
+
+Résultat : les quatre captures sont identiques au pixel près (mêmes octets).
+Le HTML de la page anglaise n’a pas été touché (git diff main -- en/ : vide).

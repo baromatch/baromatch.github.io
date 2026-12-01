@@ -1,3 +1,223 @@
+diff --git a/pour-les-bars.css b/pour-les-bars.css
+--- a/pour-les-bars.css
++++ b/pour-les-bars.css
+@@ -47,57 +47,6 @@
+ .lumiere::before{ transform: translate3d(0, calc(var(--h) * -4vmax), 0); animation: pb-allumer 900ms ease-out; }
+ .lumiere::after{ transform: translate3d(0, calc(var(--h) * -7vmax), 0); animation: pb-allumer 1400ms ease-out; }
+ }
+-/* ---------- Ta salle, ce soir : la scène ---------- */
+-/* La boîte de la scène (.salle, sa hauteur) et la légende sont dans le style de la page, et le sol y est caché : la
+-   scène se dessine ici, quand ce fichier arrive, sans rien pousser (elle est aria-hidden : les chiffres, le récit et
+-   la légende disent la même chose en mots). Une perspective CSS, aucune bibliothèque : le sol est incliné (rotateX,
+-   rotateZ), le mur se lève (rotateX -90°), les sièges sortent du sol selon leur état (translateZ). Les pastilles de la
+-   légende, à leur place dès le premier affichage, prennent ici les couleurs des sièges, en même temps qu’eux. À 17:00
+-   (le script pas encore là), les sièges qui seront pris sont en ligne. */
+-.salle{ overflow-x: clip; perspective: 1100px; perspective-origin: 50% 10%; }
+-.salle__sol{ visibility: visible; position: absolute; left: 50%; top: 50%; width: 440px; height: 300px; margin: -150px 0 0 -220px; border-radius: 26px; transform-style: preserve-3d; transform: scale(0.55) rotateX(56deg) rotateZ(-30deg); background: radial-gradient(120% 90% at 30% 20%, rgba(255, 177, 61, 0.12), transparent 60%), linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.025)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 0 80px rgba(0, 0, 0, 0.55); }
+-@media (min-width: 360px) {
+-.salle__sol{ transform: scale(0.6) rotateX(56deg) rotateZ(-30deg); }
+-}
+-@media (min-width: 420px) {
+-.salle__sol{ transform: scale(0.7) rotateX(56deg) rotateZ(-30deg); }
+-}
+-@media (min-width: 720px) {
+-.salle__sol{ transform: scale(0.98) rotateX(56deg) rotateZ(-30deg); }
+-}
+-@media (min-width: 1100px) {
+-.salle__sol{ transform: scale(0.74) rotateX(56deg) rotateZ(-30deg); }
+-}
+-.salle__mur{ position: absolute; left: 0; right: 0; top: 0; height: 74px; border-radius: 16px 16px 0 0; transform-origin: 50% 0; transform: rotateX(-90deg); background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.08)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+-.salle__ecran{ position: absolute; left: 110px; width: 220px; top: 10px; height: 54px; border-radius: 8px; display: grid; place-items: center; background: linear-gradient(110deg, #0F8B7E, #241D3A 52%, #3A3FA8); box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.12), 0 0 60px rgba(255, 255, 255, 0.16); color: rgba(255, 255, 255, 0.92); font-size: 24px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+-.salle__comptoir{ position: absolute; right: 16px; top: 54px; bottom: 22px; width: 22px; border-radius: 11px; transform: translateZ(12px); background: linear-gradient(180deg, rgba(255, 177, 61, 0.4), rgba(255, 177, 61, 0.12)); box-shadow: inset 0 0 0 1px rgba(255, 177, 61, 0.5), 0 0 34px rgba(255, 177, 61, 0.22); }
+-.salle__porte{ position: absolute; left: -2px; bottom: 28px; width: 5px; height: 54px; border-radius: 3px; background: rgba(255, 255, 255, 0.7); box-shadow: 0 0 16px rgba(255, 255, 255, 0.5); }
+-.salle__tables{ position: absolute; left: 28px; right: 62px; top: 56px; bottom: 18px; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(4, 1fr); transform-style: preserve-3d; }
+-.salle__tables b{ position: relative; transform-style: preserve-3d; }
+-.salle__tables b::before{ content: ""; position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: rgba(255, 255, 255, 0.07); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); }
+-.salle i{ position: absolute; left: 50%; top: 50%; width: 15px; height: 15px; margin: -7.5px 0 0 -7.5px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.24); transform: translateZ(1px); }
+-.salle__tables i:nth-child(1){ translate: -19px 0; }
+-.salle__tables i:nth-child(2){ translate: 19px 0; }
+-.salle__tables i:nth-child(3){ translate: 0 -17px; }
+-.salle__tables i:nth-child(4){ translate: 0 17px; }
+-.salle i[data-e=e], .salle-soir__legende i[data-e=e]{ box-shadow: inset 0 0 0 1.5px rgba(255, 177, 61, 0.9); background: rgba(255, 177, 61, 0.12); }
+-.salle i[data-e=g], .salle-soir__legende i[data-e=g]{ box-shadow: inset 0 0 0 1.5px var(--ambre); background: linear-gradient(0deg, var(--ambre) 0 52%, rgba(255, 177, 61, 0.14) 52%); }
+-.salle i[data-e=g]{ transform: translateZ(6px); }
+-.salle i[data-e=a], .salle-soir__legende i[data-e=a]{ background: radial-gradient(circle at 38% 32%, var(--goutte), var(--ambre) 46%, var(--ambre-fonce)); box-shadow: 0 0 0 2px #7EE2B0, 0 0 16px rgba(255, 177, 61, 0.85); }
+-.salle i[data-e=a]{ transform: translateZ(13px); }
+-.salle i[data-e=s], .salle-soir__legende i[data-e=s]{ background: radial-gradient(circle at 38% 32%, #FFFFFF, #C9CEDE 70%); box-shadow: 0 0 12px rgba(255, 255, 255, 0.32); }
+-.salle i[data-e=s]{ transform: translateZ(9px); }
+-.salle-soir__legende i[data-e=l]{ box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.34); }
+-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+-.salle-soir:not([data-vivant]) .salle i:is([data-e=a], [data-e=g]){ box-shadow: inset 0 0 0 1.5px rgba(255, 177, 61, 0.9); background: rgba(255, 177, 61, 0.12); transform: translateZ(1px); }
+-.salle-soir:not([data-vivant]) .salle i[data-e=s]{ box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.24); background: none; transform: translateZ(1px); }
+-}
+-@keyframes pb-salle { from { opacity: 0; translate: 0 18px; } }
+-@media (prefers-reduced-motion: no-preference) {
+-/* Sur la boîte de la scène, pas sur le sol : une opacité en cours sur le sol l’aplatirait (plus de mur, plus de relief). */
+-.salle{ animation: pb-salle 800ms var(--sortie-douce) backwards; }
+-.salle i{ transition: transform 700ms cubic-bezier(0.22, 1.3, 0.42, 1), background 400ms ease-out, box-shadow 400ms ease-out; }
+-}
+ /* Les survols de ce qu’on voit en arrivant (le style de la page n’a que les états au repos). */
+ .capsule--verre:hover{ background: rgba(255, 255, 255, 0.15); color: var(--texte); }
+ .lien-fleche:hover, .lien-fan:hover{ color: var(--ambre); text-decoration-color: currentColor; }
+@@ -111,16 +60,6 @@
+    sont dans styles.css : l’accueil les montre aussi. */
+ /* Un morceau de la Console : un panneau de nuit, ses propres coins. */
+ /* Deux téléphones côte à côte, un peu décalés ; deux pages de la Console l’une sous l’autre. */
+-/* ---------- Ce que Baromatch fait pour ton bar : quatre moments, et l’offre du soir ---------- */
+-.moment{ display: grid; gap: 28px; align-items: center; }
+-@media (min-width: 960px) {
+-.moment{ grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 64px; }
+-}
+-.moment__liste{ display: grid; gap: 12px; margin: 16px 0 0; }
+-.moment__liste li{ position: relative; padding-left: 22px; color: var(--texte-doux); }
+-.moment__liste li::before{ content: ""; position: absolute; left: 2px; top: 0.62em; width: 8px; height: 8px; border-radius: 50%; background: var(--texte-discret); }
+-.moment__liste strong{ color: var(--texte); font-weight: 700; }
+-/* Au bout de chaque moment, le même chemin vers le formulaire : un lien, pas un bouton (l’ambre reste aux trois boutons). */
+ /* ---------- Comment ça marche : trois étapes ---------- */
+ .marche__etapes{ display: grid; gap: 14px; margin: 36px 0 0; }
+ @media (min-width: 900px) {
+@@ -149,13 +88,6 @@
+    liens du bas, qui sont l’action du fan et du partenaire. */
+ .conditions__liste a, .marche .chapo a, .questions a{ color: var(--texte-doux); text-decoration: underline; text-decoration-color: rgba(247, 247, 249, 0.4); text-underline-offset: 0.2em; }
+ .conditions__liste a:hover, .marche .chapo a:hover, .questions a:hover{ color: var(--texte); text-decoration-color: currentColor; }
+-/* ---------- Ce que tu vois des fans ---------- */
+-.regard .titre-section{ max-width: 10.68em; }
+-/* 20ch en Bricolage, comme .titre-section (styles.css) */
+-.regard__liste{ margin: 0; padding: 0; list-style: none; }
+-.regard__liste li{ display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-top: 1px solid var(--trait); color: var(--texte-doux); font-size: 1rem; }
+-.regard__liste svg{ width: 20px; height: 20px; margin-top: 3px; color: var(--texte-discret); }
+-.regard__liste strong{ color: var(--texte); font-weight: 600; }
+ /* ---------- Propose ton bar : le formulaire ---------- */
+ /* Les champs reprennent .panier__etiquette et .panier__champ de la boutique (52 px, fond de nuit, rayon 14) ; leur
+    grille, les marges, le piège à robots et le bord des champs sont dans le style de la page : le formulaire y prend
+@@ -325,7 +257,124 @@
+ .jour .conditions__liste li{ background: var(--carte); box-shadow: inset 0 0 0 1px var(--trait); color: #2A2D38; }
+ .jour .conditions__liste li strong{ color: var(--texte); }
+ .jour .pour-bars .ouverture-bars__texte, .jour .pour-bars .chapo, .jour .pour-bars .moment__liste, .jour .pour-bars .marche p, .jour .pour-bars .regard li{ color: #2A2D38; }
+-/* Téléphone : les écrans de la Console et de l'appli défilent de côté au lieu de s'empiler. */
+-@media (max-width: 959px) {
+-.moment{ gap: 16px; }
++/* ---------- La salle s’allume (pour-les-bars.html seule : <main class="pour-bars allumage">) ---------- */
++/* La soirée qui se joue. Chaque place est un <use> ; le script change son dessin (#pl, #pe, #pg, #pa, #ps, et #t… au
++   comptoir) avec l’heure, et pose data-a sur la place qu’il vient de changer : seule celle-là reçoit une durée, et son
++   nouveau dessin entre en coulant (l’anneau s’allume, la lueur se verse, la silhouette se pose), jamais en glissant.
++   Les règles des dessins sont des classes seules (.anneau, .lueur, .verse, .pose, .plein) : les sélecteurs ne passent
++   pas dans l’arbre d’un <use>, seules les propriétés héritées (--duree, --plein, --anneau) y entrent. Aucune autre
++   page n’a ces classes. Au premier affichage, et sans script, rien ne bouge : --duree vaut 0. */
++.anneau{ animation: pb-allume var(--duree, 0s) var(--sortie-douce) both; transform-box: fill-box; transform-origin: center; }
++.lueur{ animation: pb-verse calc(var(--duree, 0s) * 1.8) var(--sortie-douce) both; transform-box: fill-box; transform-origin: center; }
++.verse{ animation: pb-fondu var(--duree, 0s) ease-out both; }
++.pose{ animation: pb-pose var(--duree, 0s) var(--sortie-douce) both; transform-box: fill-box; transform-origin: 50% 100%; }
++.allumage use[data-a]{ --duree: 560ms; }
++@keyframes pb-allume { from { opacity: 0; transform: scale(0.5); } }
++@keyframes pb-verse { from { opacity: 0; transform: scale(0.25); } }
++@keyframes pb-fondu { from { opacity: 0; } }
++@keyframes pb-pose { from { opacity: 0; transform: scale(0.84); } }
++/* À la porte, le téléphone s’éclaire à chaque arrivée validée. */
++.porte.vu{ animation: pb-porte 900ms ease-out; }
++@keyframes pb-porte { 30% { opacity: 1; } }
++/* Avec « réduire les animations » : de courts fondus, sans échelle. */
++@media (prefers-reduced-motion: reduce) {
++.allumage use[data-a]{ --duree: 200ms; }
++@keyframes pb-allume { from { opacity: 0; } }
++@keyframes pb-verse { from { opacity: 0; } }
++@keyframes pb-pose { from { opacity: 0; } }
++.porte.vu{ animation: none; }
++}
++.salle__lecture:hover, .salle__places button:hover{ background: rgba(255, 255, 255, 0.18); }
++/* ---------- Ta soirée, en quatre temps : les vrais écrans ---------- */
++.temps{ padding-top: 72px; padding-bottom: 32px; }
++@media (min-width: 720px) {
++.temps{ padding-top: 128px; padding-bottom: 64px; }
++}
++.temps__liste{ position: relative; margin-top: 40px; }
++/* Le fil de la soirée : une ligne fine, un point par heure. */
++.temps__temps{ position: relative; display: grid; gap: 22px; padding: 0 0 56px 28px; }
++.temps__temps::before{ content: ""; position: absolute; left: 4px; top: 10px; bottom: 0; width: 1px; background: var(--trait); }
++.temps__temps:last-child::before{ display: none; }
++.temps__texte{ position: relative; }
++.temps__texte::before{ content: ""; position: absolute; left: -28px; top: 13px; width: 9px; height: 9px; border-radius: 50%; background: var(--texte); }
++.temps__texte > p:first-child{ margin: 0; font-size: 2.5rem; font-weight: 800; font-stretch: 80%; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
++.temps__temps--lendemain .temps__texte > p:first-child{ font-size: 1.75rem; line-height: 1.43; }
++.temps h3{ margin: 10px 0 0; font-size: 1.375rem; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; }
++.temps__texte p:last-child{ max-width: 30rem; margin: 8px 0 0; color: #2a2d38; }
++/* Les cadres de verre : le téléphone, la Console. L’étiquette « Écran de démonstration » (.exemple, styles.css) est
++   posée sur le bord du cadre, au-dessus de l’écran, jamais dessus. */
++.cadre{ justify-self: start; background: #15171f; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 26px 50px -24px rgba(10, 11, 16, 0.55); }
++.cadre img{ display: block; width: 100%; }
++.cadre--telephone{ width: min(236px, 100%); padding: 8px; border-radius: 36px; }
++.cadre--telephone img{ border-radius: 28px; }
++.cadre--panneau{ width: min(300px, 100%); padding: 16px 8px 8px; border-radius: 26px; }
++.cadre--panneau img{ border-radius: 18px; }
++.cadre--console{ width: 100%; max-width: 640px; padding: 16px 6px 6px; border-radius: 20px; }
++.cadre--console img{ border-radius: 12px; }
++.allumage .cadre .exemple{ top: -16px; left: 22px; }
++@media (min-width: 1100px) {
++.temps__temps{ grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); column-gap: 64px; align-items: center; padding-bottom: 88px; }
++.temps__texte > p:first-child{ font-size: 3.5rem; }
++.temps__temps--lendemain .temps__texte > p:first-child{ font-size: 2.25rem; line-height: 1.56; }
++.temps h3{ font-size: 1.75rem; }
++.cadre{ justify-self: center; }
++.cadre--telephone{ width: 264px; }
++.cadre--panneau{ width: 340px; }
++}
++/* ---------- Les conditions, en clair ---------- */
++.accord, .demarrer{ padding-top: 72px; padding-bottom: 16px; }
++@media (min-width: 720px) {
++.accord, .demarrer{ padding-top: 120px; }
++}
++.accord__promesses{ display: grid; gap: 28px; margin-top: 36px; }
++.accord__promesses li{ padding-top: 18px; border-top: 2px solid var(--texte); color: #2a2d38; }
++.accord__promesses strong{ display: block; margin-bottom: 10px; color: var(--texte); font-size: clamp(1.625rem, 6.4vw, 2.25rem); font-weight: 800; font-stretch: 86%; line-height: 1.02; letter-spacing: -0.02em; }
++.accord__reste{ display: grid; margin-top: 44px; border-top: 1px solid var(--trait); }
++.accord__reste li{ padding: 14px 0; border-bottom: 1px solid var(--trait); color: #2a2d38; font-size: 0.9375rem; line-height: 1.5; }
++.accord__reste strong{ color: var(--texte); }
++.accord__reste a, .demarrer__etat a{ color: var(--texte); text-decoration: underline; text-decoration-color: rgba(10, 11, 16, 0.4); text-underline-offset: 0.2em; }
++.accord__mention{ display: block; margin-top: 4px; color: var(--texte-discret); font-size: 0.875rem; }
++@media (min-width: 900px) {
++.accord__promesses{ grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-top: 56px; }
++.accord__reste{ grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; }
++}
++/* ---------- Pour démarrer : trois étapes ---------- */
++.demarrer__etapes{ display: grid; gap: 26px; margin-top: 36px; counter-reset: etape; }
++.demarrer__etapes li{ position: relative; padding-left: 60px; counter-increment: etape; color: #2a2d38; }
++.demarrer__etapes li::before{ content: counter(etape); content: counter(etape) / ""; position: absolute; left: 0; top: -4px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--nuit); color: #f7f7f9; font-size: 1.125rem; font-weight: 800; font-variant-numeric: tabular-nums; }
++.demarrer__etapes h3{ margin: 0; color: var(--texte); font-size: 1.375rem; font-weight: 800; line-height: 1.15; }
++.demarrer__etapes p{ margin: 6px 0 0; }
++.demarrer__etat{ max-width: 44rem; margin: 40px 0 0; color: var(--texte-discret); font-size: 0.9375rem; }
++@media (min-width: 900px) {
++.demarrer__etapes{ grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-top: 52px; }
++.demarrer__etapes li{ padding: 64px 0 0; }
++}
++/* ---------- Les questions, et le chemin e-mail sans script ---------- */
++/* Hors du premier écran : leurs règles arrivent avec cette feuille (sans script, le <noscript> de la tête la charge
++   avant l’affichage). */
++@media (min-width: 960px) {
++.allumage .questions{ display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 64px; align-items: start; }
++.allumage .questions__entete{ position: sticky; top: 32px; }
++}
++.allumage .questions__liste{ margin-top: 28px; border-top: 1px solid var(--trait); }
++@media (min-width: 960px) {
++.allumage .questions__liste{ margin-top: 0; }
++}
++.allumage .questions details{ border-bottom: 1px solid var(--trait); }
++.allumage .questions summary{ display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 60px; padding: 14px 0; font-size: 1.0625rem; font-weight: 700; line-height: 1.3; list-style: none; cursor: pointer; transition: color 150ms ease-out; }
++@media (min-width: 720px) {
++.allumage .questions summary{ font-size: 1.125rem; }
++}
++.allumage .questions summary::-webkit-details-marker{ display: none; }
++.allumage .questions summary svg{ flex: none; width: 20px; height: 20px; color: var(--texte-doux); transition: transform 200ms var(--sortie-douce); }
++.allumage .questions details[open] summary svg{ transform: rotate(45deg); }
++.allumage .questions details p{ max-width: 40rem; margin: -2px 0 20px; color: #2a2d38; }
++@media (prefers-reduced-motion: reduce) {
++.allumage .questions summary, .allumage .questions summary svg{ transition: none; }
+ }
++.allumage .sans-js{ padding-top: 16px; }
++.allumage .sans-js .sans-js__titre{ margin: 0; color: var(--texte); font-size: 1.375rem; font-weight: 800; line-height: 1.2; }
++.allumage .sans-js p{ margin: 10px 0 0; color: var(--texte-doux); }
++.allumage .sans-js ul{ margin: 8px 0 0; padding-left: 1.2em; color: var(--texte-doux); list-style: disc; }
++.allumage .sans-js li{ margin: 4px 0; }
++.allumage .sans-js .capsule{ margin-top: 20px; }
 diff --git a/pour-les-bars.html b/pour-les-bars.html
 --- a/pour-les-bars.html
 +++ b/pour-les-bars.html
@@ -6,11 +226,11 @@ diff --git a/pour-les-bars.html b/pour-les-bars.html
  <meta name="viewport" content="width=device-width, initial-scale=1">
  <!-- La politique, règle par règle : tests/pour-les-bars.spec.mjs (POLITIQUE), qui donne aussi l’empreinte du style. -->
 -<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-4lzN7A7BYQWHq3O0Dkux1IYgDixuC8138FzwB9Lkdk8='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
-+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-aEIKlaO5cp3qI9hwJSNTD7iGOH94eHzh4/tELa7WnCk='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
++<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-o8pJCPu84zmciZryArxrrQ+wEZtjc3vo/lfykUgoB6s='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
  <title>Les soirs de match, ton bar sur Baromatch — Pour les bars</title>
  <meta name="description" content="Baromatch montre ton bar aux fans qui cherchent où regarder le match et garde leurs places. Gratuit pendant le lancement. Propose ton bar.">
  <meta name="robots" content="max-image-preview:large">
-@@ -19,193 +19,124 @@
+@@ -19,193 +19,106 @@
  <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
  <link rel="stylesheet" href="/styles.css">
  <style>
@@ -210,7 +430,7 @@ diff --git a/pour-les-bars.html b/pour-les-bars.html
 +:where(.allumage ul,.allumage ol){margin:0;padding:0;list-style:none}
 +.etiquette{display:flex;align-items:center;gap:10px;margin:0 0 14px;color:var(--texte-doux);font-size:.8125rem;font-weight:700;line-height:1;letter-spacing:.08em}
 +.etiquette svg{flex:none;width:24px;height:24px}
-+.chapo{max-width:38rem;margin:16px 0 0;color:var(--texte-doux);font-size:1.0625rem}
++.chapo{max-width:38rem;margin:16px 0 0;color:#2a2d38;font-size:1.0625rem}
 +@media(min-width:720px){.chapo{font-size:1.125rem}}
 +.capsule,.pour-bars .panier__envoyer{transition:transform 150ms ease-out,background-color 150ms ease-out}
 +.capsule{gap:10px}
@@ -219,33 +439,33 @@ diff --git a/pour-les-bars.html b/pour-les-bars.html
 +.capsule--verre{background:var(--verre-fort);color:var(--texte);box-shadow:inset 0 0 0 1px var(--verre-bord-fort)}
 +.ouverture-bars{padding-top:6px;padding-bottom:56px}
 +@media(min-width:720px){.ouverture-bars{padding-top:36px;padding-bottom:96px}}
-+@media(min-width:1100px){.ouverture-bars{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:52px;align-items:center;min-height:calc(100svh - 100px);padding-top:8px;padding-bottom:40px}}
-+.ouverture-bars__texte-bloc{display:flex;flex-direction:column;align-items:flex-start}
-+.ouverture-bars__titre{margin:0;font-weight:800;font-stretch:82%;font-variation-settings:"opsz" 96;font-size:clamp(2.625rem,12.4vw,5rem);line-height:.92;letter-spacing:-.03em}
++@media(min-width:1100px){.ouverture-bars{display:grid;grid-template-columns:minmax(0,11fr) minmax(0,13fr);column-gap:52px;align-items:center;min-height:calc(100svh - 100px);padding-top:8px;padding-bottom:40px}}
++.ouverture-bars__texte-bloc{display:flex;flex-direction:column;align-items:flex-start;container-type:inline-size}
++.ouverture-bars__titre{margin:0;font-weight:800;font-stretch:80%;font-variation-settings:"opsz" 96;font-size:clamp(2.625rem,12.4vw,5rem);line-height:.92;letter-spacing:-.03em}
 +.ouverture-bars__titre span{display:block}
-+@media(min-width:1100px){.ouverture-bars__titre{font-size:min(4.375rem,4.55vw)}}
++@media(min-width:1100px){.ouverture-bars__titre{font-size:min(4.5rem,13.2cqi)}}
 +@media(max-width:359px){.ouverture-bars__titre{font-size:clamp(2rem,12.4vw,5rem)}}
-+.ouverture-bars__valeur{margin:14px 0 0;font-size:clamp(1.375rem,6vw,2.125rem);font-weight:800;font-stretch:88%;line-height:1.06;letter-spacing:-.015em}
-+.ouverture-bars__texte{max-width:33rem;margin:10px 0 0;color:var(--texte-doux);font-size:1.0625rem;line-height:1.45}
++.ouverture-bars__valeur{margin:14px 0 0;text-wrap:balance;font-size:clamp(1.375rem,6vw,2.125rem);font-weight:800;font-stretch:88%;line-height:1.06;letter-spacing:-.015em}
++.ouverture-bars__texte{max-width:33rem;margin:10px 0 0;color:#2a2d38;font-size:1.0625rem;line-height:1.45}
 +@media(min-width:720px){.ouverture-bars__texte{font-size:1.1875rem}}
 +.ouverture-bars__prix{margin:14px 0 0;font-weight:800;line-height:1.3}
 +.actions{display:flex;flex-wrap:wrap;align-items:center;gap:0 22px;margin-top:14px}
-+.lien-affiche{display:inline-flex;align-items:center;min-height:44px;color:var(--texte);font-weight:650;text-decoration:underline;text-decoration-color:rgba(10,11,16,.4);text-underline-offset:.2em}
++.lien-affiche{display:inline-flex;align-items:center;min-height:44px;text-wrap:balance;color:var(--texte);font-weight:650;text-decoration:underline;text-decoration-color:rgba(10,11,16,.4);text-underline-offset:.2em}
 +.ouverture-bars__etat{max-width:34rem;margin:4px 0 0;color:var(--texte-doux);font-size:.9375rem;line-height:1.45}
 +.ouverture-bars__delai{margin:14px 0 0;font-size:.9375rem;font-weight:700;line-height:1.35}
 +.ouverture-bars__anglais{margin-top:2px;font-weight:600}
-+.ouverture-bars__anglais a{display:inline-flex;align-items:center;min-height:44px}
-+@media(max-width:719px){.ouverture-bars__anglais a{min-height:0;padding:12px 0}}
++.ouverture-bars__anglais a{padding:12px 0}
 +.salle-soir{position:relative;margin:36px 0 0;padding:16px 16px 18px;border-radius:28px;color:var(--texte)}
 +@media(min-width:720px){.salle-soir{padding:20px 24px 22px}}
 +@media(min-width:1100px){.salle-soir{margin:0}}
-+.jour .salle-soir{clip-path:none;background:radial-gradient(70% 42% at 6% 0,rgba(15,139,126,.26),transparent 72%),radial-gradient(70% 42% at 96% 2%,rgba(58,63,168,.34),transparent 72%),radial-gradient(80% 50% at 50% 100%,rgba(255,177,61,.07),transparent 70%),var(--nuit);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 30px 60px -28px rgba(10,11,16,.6)}
++.jour .salle-soir{clip-path:none;background:radial-gradient(70% 42% at 6% 0,rgba(15,139,126,.26),transparent 72%),radial-gradient(70% 42% at 96% 2%,rgba(58,63,168,.34),transparent 72%),var(--nuit);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 30px 60px -28px rgba(10,11,16,.6)}
 +.salle__tete{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}
 +.salle__titre{display:flex;align-items:center;gap:8px;margin:0;font-size:.9375rem;font-weight:700;line-height:1.2}
 +.salle__demo{display:inline-flex;align-items:center;min-height:22px;padding:0 9px;border-radius:999px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.36);font-size:.75rem;font-weight:700}
 +.salle__heure{margin:0;font-size:2.25rem;font-weight:800;font-stretch:84%;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 +.salle__scene{display:block;width:calc(100% + 16px);max-width:none;height:auto;margin:-2px -8px 0}
 +.salle__recit{display:grid;margin:8px 0 0;font-size:1.0625rem;font-weight:600;line-height:1.35}
++@media(min-width:1100px){.salle__recit{font-size:1rem}}
 +.salle__recit>span{grid-area:1/1}
 +.salle__gabarit{visibility:hidden}
 +.salle__chiffres{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:6px 0 0;color:var(--texte-doux);font-size:.9375rem}
@@ -260,9 +480,9 @@ diff --git a/pour-les-bars.html b/pour-les-bars.html
 +.salle__lecture,.salle__places button{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.24);color:var(--texte);font:inherit;font-size:1.375rem;font-weight:700;line-height:1;cursor:pointer}
 +.salle__lecture svg{width:18px;height:18px;fill:currentColor}
 +.salle__commandes [disabled]{opacity:.5;cursor:default}
-+.salle__curseur{display:flex;flex:1 1 180px;align-items:center;gap:10px;min-height:44px;color:var(--texte-doux);font-size:.875rem}
++.salle__curseur{display:flex;flex:1 1 150px;align-items:center;gap:10px;min-height:44px;color:var(--texte-doux);font-size:.875rem}
 +.salle__curseur input{flex:1;min-width:0;height:44px;margin:0;accent-color:#f7f7f9}
-+.salle__places{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;color:var(--texte-doux);font-size:.875rem;line-height:1.2}
++.salle__places{display:flex;align-items:center;gap:8px;color:var(--texte-doux);font-size:.8125rem;line-height:1.2}
 +.salle__places output{min-width:2ch;color:var(--texte);font-size:1.25rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
 +.salle__legende{display:flex;flex-wrap:wrap;gap:4px 14px;margin:14px 0 0;color:var(--texte-doux);font-size:.8125rem}
 +.salle__legende li{display:inline-flex;align-items:center;gap:6px}
@@ -272,14 +492,14 @@ diff --git a/pour-les-bars.html b/pour-les-bars.html
 +.l-a{background:linear-gradient(120deg,#c6731b,#ffd48a);box-shadow:0 0 0 1.5px #0a0b10,0 0 0 3px #7ee2b0}
 +.l-s{background:linear-gradient(120deg,#5d6580,#d6dbe8)}
 +.l-l{background:#4a3627;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
++.cadre{position:relative;margin:0}
 +.salle__note{margin:8px 0 0;color:var(--texte-discret);font-size:.8125rem;line-height:1.45}
 +@media(min-width:960px){.contact{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:64px;align-items:start}}
-+.carte-formulaire{container-type:inline-size;margin-top:36px;padding:8px 20px 24px;border-radius:28px;background:#12141B;box-shadow:inset 0 0 0 1px var(--verre-bord),var(--verre-reflet)}
++.carte-formulaire{container-type:inline-size;margin-top:36px;padding:8px 20px 24px;border-radius:28px;background:var(--carte);box-shadow:inset 0 0 0 1px var(--verre-bord),var(--ombre-carte)}
 +@media(min-width:720px){.carte-formulaire{padding:16px 32px 32px}}
 +@media(min-width:960px){.carte-formulaire{margin-top:0}}
 +.formulaire__ailleurs{margin:16px 0 0;color:var(--texte-discret);font-size:.9375rem}
 +.formulaire__ailleurs a{padding:13px 0;color:var(--texte-doux)}
-+.formulaire .panier__champ{border-color:rgba(255,255,255,.34)}
 +.formulaire__confidentialite{margin:0 0 0 40px;font-size:.9375rem}
 +.formulaire__confidentialite a{display:inline-flex;align-items:center;min-height:44px;color:var(--texte-doux)}
 +.formulaire__grille{display:grid;column-gap:16px}
@@ -295,34 +515,16 @@ diff --git a/pour-les-bars.html b/pour-les-bars.html
 +.formulaire .panier__envoyer[hidden]{display:none}
 +.formulaire[data-attente]{visibility:hidden}
 +.panier__envoyer svg{display:none;flex:none;width:24px;height:24px}
-+.sans-js{padding-top:16px}
-+.sans-js .sans-js__titre{margin:0;color:var(--texte);font-size:1.375rem;font-weight:800;line-height:1.2}
-+.sans-js p{margin:10px 0 0;color:var(--texte-doux)}
-+.sans-js ul{margin:8px 0 0;padding-left:1.2em;color:var(--texte-doux);list-style:disc}
-+.sans-js li{margin:4px 0}
-+.sans-js .capsule{margin-top:20px}
 +.questions,.contact{padding-top:56px;padding-bottom:56px;border-top:1px solid var(--trait)}
 +@media(min-width:720px){.questions,.contact{padding-top:104px;padding-bottom:112px}}
-+@media(min-width:960px){.questions{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:64px;align-items:start}.questions__entete{position:sticky;top:32px}}
-+.questions__liste{margin-top:28px;border-top:1px solid var(--trait)}
-+@media(min-width:960px){.questions__liste{margin-top:0}}
-+.questions details{border-bottom:1px solid var(--trait)}
-+.questions summary{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:60px;padding:14px 0;font-size:1.0625rem;font-weight:700;line-height:1.3;list-style:none;cursor:pointer;transition:color 150ms ease-out}
-+@media(min-width:720px){.questions summary{font-size:1.125rem}}
-+.questions summary::-webkit-details-marker{display:none}
-+.questions summary svg{flex:none;width:20px;height:20px;color:var(--texte-doux);transition:transform 200ms var(--sortie-douce)}
-+.questions details[open] summary svg{transform:rotate(45deg)}
-+.questions details p{max-width:40rem;margin:-2px 0 20px;color:var(--texte-doux)}
-+@media(prefers-reduced-motion:reduce){.capsule,.pour-bars .panier__envoyer,.questions summary,.questions summary svg{transition:none}}
-+.jour .pour-bars{--ombre-scene:0 8px 24px rgba(10,11,16,.26)}
-+.jour .carte-formulaire{background:var(--carte);box-shadow:inset 0 0 0 1px var(--verre-bord),var(--ombre-carte)}
++@media(prefers-reduced-motion:reduce){.capsule,.pour-bars .panier__envoyer{transition:none}}
 +.jour .formulaire .panier__champ{border-color:var(--champ-bord);background:var(--carte) padding-box}
 +.jour .formulaire .panier__accord input{accent-color:var(--texte)}
 +.jour #pb-verre stop{stop-color:#0A0B10}
  </style>
  <noscript><link rel="stylesheet" href="/pour-les-bars.css"></noscript>
  <meta property="og:type" content="website">
-@@ -256,93 +187,106 @@ textarea.panier__champ { height: auto; min-height: 100px; padding: 13px 16px; li
+@@ -256,98 +169,109 @@ textarea.panier__champ { height: auto; min-height: 100px; padding: 13px 16px; li
  </nav>
  </header>
  <!-- entete:fin -->
@@ -331,38 +533,43 @@ diff --git a/pour-les-bars.html b/pour-les-bars.html
  
 -<main id="contenu" class="pour-bars">
 -  <div class="lumiere" aria-hidden="true"></div>
-+<main id="contenu" class="pour-bars allumage">
-   <section class="ouverture-bars page" aria-labelledby="titre">
-     <div class="ouverture-bars__texte-bloc">
+-  <section class="ouverture-bars page" aria-labelledby="titre">
+-    <div class="ouverture-bars__texte-bloc">
 -      <p class="etiquette"><svg viewBox="0 0 200 200" aria-hidden="true" focusable="false"><g clip-path="url(#pb-bol)"><use href="#pb-vague"/></g><use href="#pb-contour"/><path d="M22.9 72 A82 82 0 0 1 53 32.8" fill="none" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="5" stroke-linecap="round"/><circle cx="77" cy="105" r="6" fill="#FFF3DA"/></svg>Pour les bars</p>
-+      <p class="etiquette"><svg viewBox="0 0 200 200" aria-hidden="true" focusable="false"><g clip-path="url(#pb-bol)"><use href="#pb-vague"/></g><use href="#pb-contour"/></svg>Pour les bars</p>
-       <h1 class="ouverture-bars__titre" id="titre"><span>Les soirs de match,</span> <span>ton bar sur Baromatch.</span></h1>
-       <p class="ouverture-bars__valeur">Sache qui vient avant le coup d’envoi.</p>
+-      <h1 class="ouverture-bars__titre" id="titre"><span>Les soirs de match,</span> <span>ton bar sur Baromatch.</span></h1>
+-      <p class="ouverture-bars__valeur">Sache qui vient avant le coup d’envoi.</p>
 -      <p class="ouverture-bars__texte">Tu ouvres des places sur Baromatch. Le reste de ta salle reste à toi, et le soir même tu vois qui est là.</p>
-+      <p class="ouverture-bars__texte">Sur l’appli, les fans gardent leur place dans ton bar. Tu choisis combien de places tu ouvres&nbsp;: le reste de ta salle reste à toi.</p>
-       <p class="ouverture-bars__prix">Gratuit pendant le lancement, sans engagement.</p>
+-      <p class="ouverture-bars__prix">Gratuit pendant le lancement, sans engagement.</p>
 -      <p class="ouverture-bars__etat">Les fans ne réservent pas encore&nbsp;: on prépare l’ouverture avec les premiers bars.</p>
-       <div class="actions">
-         <a class="capsule" href="#proposer">Proposer mon bar</a>
-         <a class="lien-affiche" href="/matchs/affiche/">Affiche gratuite pour ton comptoir, sans compte</a>
-       </div>
-+      <p class="ouverture-bars__etat">Les fans ne réservent pas encore&nbsp;: on prépare l’ouverture avec les premiers bars.</p>
-       <p class="ouverture-bars__delai">Réponse sous 48&nbsp;h, par une personne.</p>
+-      <div class="actions">
+-        <a class="capsule" href="#proposer">Proposer mon bar</a>
+-        <a class="lien-affiche" href="/matchs/affiche/">Affiche gratuite pour ton comptoir, sans compte</a>
+-      </div>
+-      <p class="ouverture-bars__delai">Réponse sous 48&nbsp;h, par une personne.</p>
 -      <p class="ouverture-bars__delai" lang="en">Running a pub in Paris? <a href="/en/for-bars/" hreflang="en">This page is also in English.</a></p>
-+      <p class="ouverture-bars__delai ouverture-bars__anglais" lang="en">Running a pub in Paris? <a href="/en/for-bars/" hreflang="en">This page is also in English.</a></p>
-     </div>
+-    </div>
++<main id="contenu" class="pour-bars allumage">
++<section class="ouverture-bars page" aria-labelledby="titre">
++<div class="ouverture-bars__texte-bloc">
++<p class="etiquette"><svg viewBox="0 0 200 200" aria-hidden="true" focusable="false"><g clip-path="url(#pb-bol)"><use href="#pb-vague"/></g><use href="#pb-contour"/></svg>Pour les bars</p>
++<h1 class="ouverture-bars__titre" id="titre"><span>Les soirs de match,</span> <span>ton bar sur Baromatch.</span></h1>
++<p class="ouverture-bars__valeur">Sache qui vient avant le coup d’envoi.</p>
++<p class="ouverture-bars__texte">Sur l’appli, les fans gardent leur place dans ton bar. Tu choisis combien de places tu ouvres&nbsp;: le reste de ta salle reste à toi.</p>
++<p class="ouverture-bars__prix">Gratuit pendant le lancement, sans engagement.</p>
++<div class="actions">
++<a class="capsule" href="#proposer">Proposer mon bar</a>
++<a class="lien-affiche" href="/matchs/affiche/">Affiche gratuite pour ton comptoir, sans compte</a>
++</div>
++<p class="ouverture-bars__etat">Les fans ne réservent pas encore&nbsp;: on prépare l’ouverture avec les premiers bars.</p>
++<p class="ouverture-bars__delai">Réponse sous 48&nbsp;h, par une personne.</p>
++<p class="ouverture-bars__delai ouverture-bars__anglais" lang="en">Running a pub in Paris? <a href="/en/for-bars/" hreflang="en">This page is also in English.</a></p>
++</div>
  
-     <figure class="salle-soir nuit" aria-labelledby="salle-titre">
+-    <figure class="salle-soir nuit" aria-labelledby="salle-titre">
 -      <div class="salle-soir__tete">
 -        <p class="salle-soir__titre" id="salle-titre">Ta salle, ce soir <span class="salle-soir__exemple">Démo</span></p>
 -        <div class="salle-soir__montre"><p class="salle-soir__heure"><span class="v21">21:00</span><span class="v17">17:00</span></p><small class="salle-soir__horloge">heure de la démo</small></div>
-+      <div class="salle">
-+        <div class="salle__tete">
-+          <p class="salle__titre" id="salle-titre">Ta salle, ce soir <span class="salle__demo">Démo</span></p>
-+          <p class="salle__heure"><span class="v21">21:00</span><span class="v18">18:00</span></p>
-+        </div>
-+<svg class="salle__scene" viewBox="16 2 678 533" aria-hidden="true" focusable="false"><defs><linearGradient id="sM" x2="0" y2="1"><stop offset="0" stop-color="#262b40"/><stop offset="1" stop-color="#191c2b"/></linearGradient><linearGradient id="sM2" x2="0" y2="1"><stop offset="0" stop-color="#1f2335"/><stop offset="1" stop-color="#141725"/></linearGradient><pattern id="sPl" width="3.1" height=".6" patternUnits="userSpaceOnUse"><path fill="#3b2617" d="M0 0h3.1v.3H0z"/><path fill="#33200f" d="M0 .3h3.1v.3H0z"/><path stroke="#1a0f07" stroke-width=".025" d="M0 .3h3.1M0 .6h3.1M1.05 0v.3M2.5.3v.3"/></pattern><pattern id="sLa" width=".8" height="1" patternUnits="userSpaceOnUse"><path fill="#2a1b12" d="M0 0h.8v1H0z"/><path stroke="#1a110b" stroke-width=".04" d="M.02 0v1"/><path stroke="#46301f" stroke-width=".02" d="M.07 0v1"/></pattern><radialGradient id="sLum"><stop offset="0" stop-color="#c9fff0" stop-opacity="0.5"/><stop offset="0.4" stop-color="#7fd6c4" stop-opacity="0.16"/><stop offset="1" stop-color="#7fd6c4" stop-opacity="0"/></radialGradient><radialGradient id="sChaud"><stop offset="0" stop-color="#ffb13d" stop-opacity="0.5"/><stop offset="0.5" stop-color="#ff9a2e" stop-opacity="0.14"/><stop offset="1" stop-color="#ff9a2e" stop-opacity="0"/></radialGradient><radialGradient id="sOmb"><stop offset="0" stop-color="#000" stop-opacity="0.6"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><radialGradient id="sHalo"><stop offset="0" stop-color="#ffd27a" stop-opacity="1"/><stop offset="0.3" stop-color="#ffb13d" stop-opacity="0.5"/><stop offset="1" stop-color="#ffb13d" stop-opacity="0"/></radialGradient><radialGradient id="sAmb" cx=".42" cy=".35" r=".7"><stop offset="0" stop-color="#fff0c8"/><stop offset="0.4" stop-color="#ffc25a"/><stop offset="1" stop-color="#e0860f"/></radialGradient><linearGradient id="sOr" x2="1" y2="0.35"><stop offset="0" stop-color="#b8681a"/><stop offset="0.5" stop-color="#ffbb4f"/><stop offset="1" stop-color="#ffe8b8"/></linearGradient><linearGradient id="sAr" x2="1" y2="0.35"><stop offset="0" stop-color="#4f5670"/><stop offset="0.6" stop-color="#99a1b8"/><stop offset="1" stop-color="#d6dbe8"/></linearGradient><linearGradient id="sBo" x2="1" y2="1"><stop offset="0" stop-color="#7a5638"/><stop offset="0.5" stop-color="#4a3322"/><stop offset="1" stop-color="#33282a"/></linearGradient><linearGradient id="sFl" x2="1" y2="0"><stop offset="0" stop-color="#1c120b"/><stop offset="0.7" stop-color="#36261b"/><stop offset="1" stop-color="#4a3c36"/></linearGradient><linearGradient id="sTr" x2="0" y2="1"><stop offset="0" stop-color="#070b18"/><stop offset="1" stop-color="#1a2c50"/></linearGradient><linearGradient id="sPe" x2="0" y2="1"><stop offset="0" stop-color="#21744b"/><stop offset="1" stop-color="#46b673"/></linearGradient><linearGradient id="sRe" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.2"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="sVi" x2="0" y2="1"><stop offset="0" stop-color="#0b1730"/><stop offset="0.7" stop-color="#1d3459"/><stop offset="1" stop-color="#2b4670"/></linearGradient><radialGradient id="sVert"><stop offset="0" stop-color="#7ee2b0" stop-opacity="0.9"/><stop offset="1" stop-color="#7ee2b0" stop-opacity="0"/></radialGradient><radialGradient id="sLam"><stop offset="0" stop-color="#ffd27a" stop-opacity="0.55"/><stop offset="1" stop-color="#ffb13d" stop-opacity="0"/></radialGradient><pattern id="sFo" width="3.4" height="2.6" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".75" fill="#fff" fill-opacity=".22"/><circle cx="2.6" cy="2.1" r=".6" fill="#ffd9a0" fill-opacity=".18"/></pattern><symbol id="sTe" viewBox="0 0 160 90" preserveAspectRatio="none"><path fill="url(#sTr)" d="M0 0h160v90H0z"/><path fill="url(#sFo)" d="M0 5h160v22H0z"/><path fill="url(#sPe)" d="M12 30h136l34 60H-22z"/><path fill="#000" fill-opacity=".1" d="M12 30H25.6L-1.6 90H-22ZM39.2 30H52.8L39.2 90H18.8ZM66.4 30H80L80 90H59.6ZM93.6 30H107.2L120.8 90H100.4ZM120.8 30H134.4L161.6 90H141.2Z"/><g fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.1"><path d="M12 30h136l34 60M12 30-22 90M80 30v60"/><ellipse cx="80" cy="55" rx="19" ry="8"/><path d="M-6 39h20l-9 26H-22M166 39h-20l9 26h28"/></g><path fill="url(#sRe)" d="M0 0h160v90H0z"/></symbol><g id="sTa"><ellipse rx="27" ry="13.5" fill="url(#sOmb)"/><ellipse rx="7" ry="3.5" fill="#120c08"/><path fill="#22180f" d="M-1.6-24.6h3.2V0h-3.2z"/><ellipse cy="-22.9" rx="20.4" ry="10.2" fill="#1e140c"/><ellipse cy="-24.6" rx="20.4" ry="10.2" fill="url(#sBo)"/><path fill="none" stroke="#c4fff1" stroke-opacity=".35" stroke-width="1.1" d="M5-34.5a20.4 10.2 0 0 1 15.4 9.9"/></g><g id="sPo"><ellipse cy="14.4" rx="11" ry="5.5" fill="url(#sOmb)"/><ellipse cy="14.4" rx="5.4" ry="2.7" fill="#120c08"/><path fill="#1d1712" d="M-1 2h2v12.4h-2z"/><path fill="url(#sFl)" d="M-8.2 0v2.4a8.2 4.1 0 0 0 16.4 0V0z"/></g><g id="sTb"><ellipse cy="25.4" rx="11" ry="5.5" fill="url(#sOmb)"/><ellipse cy="25.4" rx="6" ry="3" fill="#120c08"/><path fill="#1d1712" d="M-1.1 2h2.2v23.4h-2.2z"/><ellipse cy="17" rx="5.5" ry="2.7" fill="none" stroke="#585966" stroke-width="1"/><path fill="url(#sFl)" d="M-8.2 0v2.6a8.2 4.1 0 0 0 16.4 0V0z"/></g><g id="sL"><ellipse rx="8.2" ry="4.1" fill="#4a3627"/><path fill="none" stroke="#8a6a52" stroke-opacity=".6" stroke-width=".8" d="M-8.2 0a8.2 4.1 0 0 1 16.4 0"/></g><g id="sE"><use href="#sL"/><ellipse class="anneau" rx="11.4" ry="5.7" fill="none" stroke="#ffb13d" stroke-opacity=".35" stroke-width="4.4"/><ellipse class="anneau" rx="11.4" ry="5.7" fill="none" stroke="#ffc35c" stroke-width="1.5"/></g><g id="sG"><ellipse class="plein lueur" rx="27" ry="13.5" fill="url(#sHalo)"/><use href="#sL"/><ellipse class="plein verse" rx="8.2" ry="4.1" fill="url(#sAmb)"/><ellipse class="avant" rx="11.4" ry="5.7" fill="none" stroke="#ffc35c" stroke-width="1.5" opacity="0"/></g><g id="sA"><ellipse class="plein lueur" rx="27" ry="13.5" fill="url(#sHalo)"/><use href="#sL"/><ellipse class="plein" rx="10.6" ry="5.3" fill="none" stroke="#7ee2b0" stroke-width="1.4"/><g class="plein pose"><path fill="url(#sOr)" d="M-6 1.6C-6.4-4.6-4.9-10.6 0-10.8c4.9.2 6.4 6.2 6 12.4-3.6 2-8.4 2-12 0z"/><circle cy="-14.8" r="4.3" fill="url(#sOr)"/></g><ellipse class="avant" rx="11.4" ry="5.7" fill="none" stroke="#ffc35c" stroke-width="1.5" opacity="0"/></g><g id="sS"><use href="#sL"/><g class="plein pose"><path fill="url(#sAr)" d="M-6 1.6C-6.4-4.6-4.9-10.6 0-10.8c4.9.2 6.4 6.2 6 12.4-3.6 2-8.4 2-12 0z"/><circle cy="-14.8" r="4.3" fill="url(#sAr)"/></g></g><g id="pl"><use href="#sPo"/><use href="#sL"/></g><g id="pe"><use href="#sPo"/><use href="#sE"/></g><g id="pg"><use href="#sPo"/><use href="#sG"/></g><g id="pa"><use href="#sPo"/><use href="#sA"/></g><g id="ps"><use href="#sPo"/><use href="#sS"/></g><g id="tl"><use href="#sTb"/><use href="#sL"/></g><g id="te"><use href="#sTb"/><use href="#sE"/></g><g id="tg"><use href="#sTb"/><use href="#sG"/></g><g id="ta"><use href="#sTb"/><use href="#sA"/></g><g id="ts"><use href="#sTb"/><use href="#sS"/></g></defs><ellipse cx="409.2" cy="498.9" rx="267" ry="22" fill="url(#sOmb)"/><path fill="#1a110b" d="M679.1 352.8L409.2 487.8L409.2 504.9L679.1 370Z"/><path fill="#2a1a10" d="M30.1 298.2L409.2 487.8L409.2 504.9L30.1 315.4Z"/><g transform="matrix(28 14 0 34.29 300 170)"><path fill="url(#sM2)" d="M0 -4h13.3v4h-13.3z"/><path fill="url(#sLa)" d="M0 -1h13.3v1h-13.3z"/><path fill="#6b4a31" d="M0 -1.05h13.3v0.06h-13.3z"/></g><g transform="matrix(28 -14 0 34.29 300 170)"><path fill="url(#sM)" d="M-9.4 -4h9.4v4h-9.4z"/><path fill="url(#sLa)" d="M-9.4 -1h9.4v1h-9.4z"/><path fill="#6b4a31" d="M-9.4 -1.05h9.4v0.06h-9.4z"/></g><path fill="#363c55" d="M300 26.1L679.1 215.7L672.4 219L300 32.8L36.8 164.4L30.1 161.1Z"/><path fill="#20253a" d="M679.1 215.7L672.4 219L672.4 373.3L679.1 370Z"/><path fill="#2c3247" d="M30.1 161.1L36.8 164.4L36.8 318.7L30.1 315.4Z"/><g transform="matrix(28 14 -28 14 300 170)"><path fill="url(#sPl)" d="M0 0h13.3v9.4h-13.3z"/><ellipse cx="7.4" cy="4.6" rx="7.5" ry="5.6" fill="url(#sChaud)" opacity=".55"/><ellipse cx="6.4" cy="1.8" rx="5.4" ry="3.8" fill="url(#sLum)"/><ellipse cx="11.3" cy="1.4" rx="2.6" ry="2" fill="url(#sLum)" opacity=".7"/><ellipse cx="2" cy="3.55" rx="1.9" ry="3.6" fill="url(#sChaud)"/><ellipse cx="1.3" cy="8.45" rx="1.8" ry="1.4" fill="url(#sChaud)" opacity=".6"/><path fill="#3a1d14" d="M0.1 7.75h1v1.4h-1z"/><path fill="none" stroke="#5c3524" stroke-width=".04" d="M0.16 7.81h0.88v1.28h-0.88z"/><path fill="#000" fill-opacity=".28" d="M0 9.4h13.3V7.8C9 8.5 4 8.5 0 7.8z"/></g><path fill="none" stroke="#8a6343" stroke-width="1" stroke-opacity=".7" d="M30.1 298.2L409.2 487.8L679.1 352.8"/><g transform="matrix(28 14 0 34.29 300 170)"><path fill="#2a1d14" d="M0.55 -3.55h2.5v2.45h-2.5z"/><path fill="url(#sVi)" d="M0.67 -3.43h2.26v2.21h-2.26z"/><circle cx="2.3" cy="-2.95" r=".55" fill="url(#sLam)"/><path fill="#0a1222" d="M0.67 -1.62h2.26v0.4h-2.26z"/><path fill="url(#sRe)" d="M0.67 -3.43h2.26v2.21h-2.26z"/><path stroke="#2a1d14" stroke-width=".07" d="M1.8-3.43v2.21M.67-2.3h2.26"/><ellipse cx="6.4" cy="-2.5" rx="4.4" ry="2.6" fill="url(#sLum)"/><ellipse cx="11.3" cy="-2.7" rx="2.5" ry="1.6" fill="url(#sLum)" opacity=".75"/><path fill="#05060a" d="M4.12 -3.8h4.56v2.64h-4.56z"/><use href="#sTe" x="4.2" y="-3.72" width="4.4" height="2.48"/><path fill="#05060a" d="M10.02 -3.43h2.56v1.51h-2.56z"/><use href="#sTe" x="10.1" y="-3.35" width="2.4" height="1.35"/></g><g transform="matrix(28 -14 0 34.29 300 170)"><ellipse cx="-3.55" cy="-1.7" rx="3.4" ry="1.5" fill="url(#sChaud)"/><ellipse cx="-1.75" cy="-2.55" rx=".75" ry=".9" fill="url(#sChaud)"/><path fill="#a87b45" d="M-1.91-2.5h.32l-.05.2h-.22z"/><ellipse cx="-1.75" cy="-2.5" rx=".16" ry=".04" fill="#ffe2a6"/><ellipse cx="-5.35" cy="-2.55" rx=".75" ry=".9" fill="url(#sChaud)"/><path fill="#a87b45" d="M-5.51-2.5h.32l-.05.2h-.22z"/><ellipse cx="-5.35" cy="-2.5" rx=".16" ry=".04" fill="#ffe2a6"/><path fill="#2e1e14" d="M-9.22 -2.7h1.62v2.7h-1.62z"/><path fill="url(#sVi)" d="M-9.08 -2.56h1.34v2.3h-1.34z"/><circle cx="-8.75" cy="-2.15" r=".42" fill="url(#sLam)"/><path fill="url(#sRe)" d="M-9.08 -2.56h1.34v2.3h-1.34z"/><path fill="#3e2a1c" d="M-9.08 -1.2h1.34v0.07h-1.34z"/><path fill="#d2ad70" d="M-7.92 -1.5h0.06v0.42h-0.06z"/><g transform="translate(-3.55 -3.05)"><circle r=".52" fill="#2b3043"/><circle r=".45" fill="#efe8d8"/><circle r=".37" fill="none" stroke="#3a3d4a" stroke-width=".08" stroke-dasharray=".026 .1677"/><path id="sAh" d="M0 .04v-.25" stroke="#1b1d27" stroke-width=".07" stroke-linecap="round" transform="rotate(270)"/><path id="sAm" d="M0 .07v-.36" stroke="#1b1d27" stroke-width=".04" stroke-linecap="round"/><circle r=".045" fill="#b4441f"/></g></g><path fill="none" stroke="#ffb13d" stroke-opacity=".16" stroke-width="10" d="M305.6 39.8Q341.9 76.7 378.1 76Q414.4 113 450.6 112.3Q486.9 149.3 523.2 148.5Q559.4 185.5 595.7 184.8Q631.9 221.8 668.2 221.1M293 40.5Q261.7 75 230.4 71.8Q199 106.3 167.7 103.1Q136.4 137.6 105 134.4Q73.7 169 42.4 165.8"/><path fill="none" stroke="#0d0e14" stroke-width=".9" d="M305.6 39.8Q341.9 76.7 378.1 76Q414.4 113 450.6 112.3Q486.9 149.3 523.2 148.5Q559.4 185.5 595.7 184.8Q631.9 221.8 668.2 221.1M293 40.5Q261.7 75 230.4 71.8Q199 106.3 167.7 103.1Q136.4 137.6 105 134.4Q73.7 169 42.4 165.8"/><path fill="none" stroke="#ffe2a6" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="0 13" d="M305.6 39.8Q341.9 76.7 378.1 76Q414.4 113 450.6 112.3Q486.9 149.3 523.2 148.5Q559.4 185.5 595.7 184.8Q631.9 221.8 668.2 221.1M293 40.5Q261.7 75 230.4 71.8Q199 106.3 167.7 103.1Q136.4 137.6 105 134.4Q73.7 169 42.4 165.8"/><path fill="url(#sChaud)" d="M312.6 200.1L337.8 221.1L203.4 288.3L161.4 275.7Z" opacity=".9"/><path fill="#2b1c12" d="M312.6 200.1L161.4 275.7L161.4 238.7L312.6 163.1Z"/><path fill="none" stroke="#3b281b" stroke-width="1.2" d="M300.8 201.9L280.1 212.2L280.1 187.5L300.8 177.2Z"/><path fill="none" stroke="#3b281b" stroke-width="1.2" d="M275.6 214.5L254.9 224.8L254.9 200.1L275.6 189.8Z"/><path fill="none" stroke="#3b281b" stroke-width="1.2" d="M250.4 227.1L229.7 237.4L229.7 212.7L250.4 202.4Z"/><path fill="none" stroke="#3b281b" stroke-width="1.2" d="M225.2 239.7L204.5 250L204.5 225.3L225.2 215Z"/><path fill="none" stroke="#3b281b" stroke-width="1.2" d="M200 252.3L179.3 262.6L179.3 237.9L200 227.6Z"/><path fill="none" stroke="#3b281b" stroke-width="1.2" d="M174.8 264.9L154.1 275.2L154.1 250.5L174.8 240.2Z"/><path fill="#1d130c" d="M137.6 263.8L161.4 275.7L161.4 238.7L137.6 226.8Z"/><path stroke="#ffd58a" stroke-opacity=".4" stroke-width="6" d="M313.7 168.8L162.5 244.4"/><path stroke="#ffc35c" stroke-width="1.8" d="M313.2 167.5L162 243.1"/><path fill="#4b3424" d="M289.6 149.3L317.6 163.3L162 241.2L134 227.2Z"/><path fill="#8a6342" d="M317.6 163.3L162 241.2L162 243.6L317.6 165.7Z"/><path fill="#5a402c" d="M134 227.2L162 241.2L162 243.6L134 229.6Z"/><use href="#ta" x="319.6" y="188"/><use href="#ta" x="300" y="197.8"/><use href="#ta" x="280.4" y="207.6"/><use href="#ps" x="312.3" y="227.6"/><use href="#ps" x="349.3" y="227.6"/><use href="#tl" x="260.8" y="217.4"/><use href="#sTa" x="330.8" y="251.2"/><use href="#ts" x="241.2" y="227.2"/><use href="#ps" x="349.3" y="246"/><use href="#ps" x="312.3" y="246"/><use href="#ts" x="221.6" y="237"/><use href="#pa" x="360.5" y="251.6"/><use href="#pa" x="397.4" y="251.6"/><use href="#ts" x="202" y="246.8"/><use href="#pa" x="247.9" y="259.8"/><use href="#pa" x="284.9" y="259.8"/><ellipse cx="119.4" cy="274.3" rx="16" ry="8" fill="url(#sOmb)"/><path fill="#5a3626" d="M111.4 256.3h16l-2 17a6 3 0 0 1-12 0z"/><ellipse cx="119.4" cy="256.3" rx="8" ry="3" fill="#2b1a12"/><g fill="#2f6e52"><ellipse cx="112.4" cy="244.3" rx="5" ry="12" transform="rotate(-28 112.4 244.3)"/><ellipse cx="125.4" cy="242.3" rx="5" ry="12" transform="rotate(26 125.4 242.3)"/></g><ellipse cx="119.4" cy="238.3" rx="5" ry="14" fill="#48966d"/><use href="#sTa" x="379" y="275.3"/><use href="#ts" x="182.4" y="256.6"/><use href="#sTa" x="266.4" y="283.4"/><use href="#pa" x="397.4" y="270.1"/><use href="#pa" x="360.5" y="270.1"/><use href="#pl" x="408.6" y="275.7"/><use href="#pl" x="445.6" y="275.7"/><use href="#pa" x="284.9" y="278.2"/><use href="#pa" x="247.9" y="278.2"/><use href="#pl" x="296.1" y="283.8"/><use href="#pl" x="333" y="283.8"/><use href="#sTa" x="427.1" y="299.4"/><use href="#ps" x="183.5" y="292"/><use href="#ps" x="220.5" y="292"/><use href="#sTa" x="314.6" y="307.5"/><ellipse cx="104" cy="308.6" rx="13" ry="6.5" fill="url(#sOmb)"/><path fill="#1d2232" d="M99 308.6l.6-21h8.8l.6 21z"/><path fill="#353c56" d="M97.2 291.6c0-12 2.8-15.5 6.8-15.5s6.8 3.5 6.8 15.5z"/><circle cx="104" cy="271.6" r="4.8" fill="#cdd2e0"/><circle class="porte" cx="109.5" cy="285.6" r="22" fill="url(#sVert)" opacity=".55"/><path fill="#eafff5" d="M107.2 282.1h4.6v7.4h-4.6z"/><use href="#pl" x="445.6" y="294.2"/><use href="#pl" x="408.6" y="294.2"/><use href="#pa" x="456.8" y="299.8"/><use href="#pa" x="493.8" y="299.8"/><use href="#sTa" x="202" y="315.6"/><use href="#pl" x="333" y="302.3"/><use href="#pl" x="296.1" y="302.3"/><use href="#pe" x="344.2" y="307.9"/><use href="#pe" x="381.2" y="307.9"/><use href="#sTa" x="475.3" y="323.4"/><use href="#ps" x="220.5" y="310.4"/><use href="#ps" x="183.5" y="310.4"/><use href="#pa" x="231.7" y="316"/><use href="#pa" x="268.6" y="316"/><use href="#sTa" x="362.7" y="331.6"/><use href="#pa" x="493.8" y="318.3"/><use href="#pa" x="456.8" y="318.3"/><use href="#ps" x="505" y="323.9"/><use href="#ps" x="541.9" y="323.9"/><use href="#sTa" x="250.2" y="339.7"/><use href="#pe" x="381.2" y="326.4"/><use href="#pe" x="344.2" y="326.4"/><use href="#ps" x="392.4" y="332"/><use href="#ps" x="429.4" y="332"/><use href="#sTa" x="523.4" y="347.5"/><use href="#pa" x="268.6" y="334.5"/><use href="#pa" x="231.7" y="334.5"/><use href="#pl" x="279.8" y="340.1"/><use href="#pl" x="316.8" y="340.1"/><use href="#sTa" x="410.9" y="355.6"/><use href="#pl" x="541.9" y="342.4"/><use href="#pl" x="505" y="342.4"/><use href="#pg" x="553.1" y="348"/><use href="#pg" x="590.1" y="348"/><use href="#sTa" x="298.3" y="363.8"/><use href="#ps" x="429.4" y="350.5"/><use href="#ps" x="392.4" y="350.5"/><use href="#pa" x="440.6" y="356.1"/><use href="#pa" x="477.5" y="356.1"/><use href="#sTa" x="571.6" y="371.6"/><use href="#pl" x="316.8" y="358.6"/><use href="#pl" x="279.8" y="358.6"/><use href="#pg" x="328" y="364.2"/><use href="#pg" x="365" y="364.2"/><use href="#sTa" x="459" y="379.7"/><use href="#pg" x="590.1" y="366.4"/><use href="#pe" x="553.1" y="366.4"/><use href="#sTa" x="346.5" y="387.8"/><use href="#pa" x="477.5" y="374.6"/><use href="#pa" x="440.6" y="374.6"/><use href="#pl" x="488.7" y="380.2"/><use href="#pl" x="525.7" y="380.2"/><use href="#pg" x="365" y="382.7"/><use href="#pg" x="328" y="382.7"/><use href="#pl" x="376.2" y="388.3"/><use href="#pl" x="413.1" y="388.3"/><use href="#sTa" x="507.2" y="403.8"/><use href="#sTa" x="394.6" y="411.9"/><use href="#pl" x="525.7" y="398.6"/><use href="#pl" x="488.7" y="398.6"/><use href="#pl" x="413.1" y="406.8"/><use href="#pl" x="376.2" y="406.8"/><use href="#pl" x="424.3" y="412.4"/><use href="#pl" x="461.3" y="412.4"/><use href="#sTa" x="442.8" y="436"/><use href="#pl" x="461.3" y="430.8"/><use href="#pl" x="424.3" y="430.8"/></svg>
-       </div>
+-      </div>
 -      <p class="salle-soir__recit"><span class="salle-soir__gabarit" aria-hidden="true">19:00 · La porte valide les arrivées d’un scan. Ceux qui entrent sans l’appli se comptent d’un toucher.</span><span class="v21">21:00 · Coup d’envoi. Tu sais qui est là, et qui est encore attendu.</span><span class="v17">17:00 · Tu ouvres 35 places sur Baromatch. Les 45 autres restent à toi.</span></p>
 -      <div class="salle" aria-hidden="true"><div class="salle__sol"><span class="salle__mur"><span class="salle__ecran">21:00</span></span><span class="salle__comptoir"></span><span class="salle__porte"></span><span class="salle__tables"><b><i data-e=a></i><i data-e=s></i><i data-e=g></i><i data-e=a></i></b><b><i data-e=l></i><i data-e=e></i><i data-e=s></i><i data-e=s></i></b><b><i data-e=s></i><i data-e=a></i><i data-e=a></i><i data-e=l></i></b><b><i data-e=a></i><i data-e=g></i><i data-e=s></i><i data-e=l></i></b><b><i data-e=g></i><i data-e=a></i><i data-e=a></i><i data-e=l></i></b><b><i data-e=s></i><i data-e=s></i><i data-e=s></i><i data-e=a></i></b><b><i data-e=a></i><i data-e=l></i><i data-e=a></i><i data-e=a></i></b><b><i data-e=s></i><i data-e=l></i><i data-e=a></i><i data-e=e></i></b><b><i data-e=l></i><i data-e=s></i><i data-e=a></i><i data-e=s></i></b><b><i data-e=l></i><i data-e=g></i><i data-e=l></i><i data-e=a></i></b><b><i data-e=l></i><i data-e=l></i><i data-e=l></i><i data-e=a></i></b><b><i data-e=a></i><i data-e=l></i><i data-e=l></i><i data-e=l></i></b><b><i data-e=l></i><i data-e=l></i><i data-e=e></i><i data-e=a></i></b><b><i data-e=s></i><i data-e=a></i><i data-e=l></i><i data-e=l></i></b><b><i data-e=g></i><i data-e=l></i><i data-e=a></i><i data-e=s></i></b><b><i data-e=l></i><i data-e=s></i><i data-e=l></i><i data-e=s></i></b><b><i data-e=l></i><i data-e=e></i><i data-e=l></i><i data-e=l></i></b><b><i data-e=e></i><i data-e=l></i><i data-e=s></i><i data-e=a></i></b><b><i data-e=a></i><i data-e=a></i><i data-e=l></i><i data-e=a></i></b><b><i data-e=g></i><i data-e=s></i><i data-e=g></i><i data-e=s></i></b></span></div></div>
 -      <ul class="kpis">
@@ -375,30 +582,40 @@ diff --git a/pour-les-bars.html b/pour-les-bars.html
 -      <div class="salle-soir__commandes">
 -        <div class="pas" id="salle-places"><button class="pas__bouton" type="button" data-pas="-5" disabled aria-label="5 places en ligne de moins">−</button><output class="pas__valeur" id="salle-quota" aria-live="polite"><span>35</span><span class="visuellement-cache"> places sur Baromatch</span></output><button class="pas__bouton pas__bouton--plus" type="button" data-pas="5" disabled aria-label="5 places en ligne de plus">+</button><span class="pas__nom" aria-hidden="true">places sur<br>Baromatch</span></div>
 -        <div class="lecture" id="salle-lecture"><button class="lecture__bouton" id="salle-jouer" type="button" disabled aria-label="Rejouer la soirée"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M7 4.5v15l12-7.5z"/></svg></button><label class="lecture__heure"><span>L’heure</span><input id="salle-curseur" type="range" min="0" max="270" step="5" value="240" aria-valuetext="21:00" disabled></label></div>
-+      <p class="salle__recit"><span class="salle__gabarit" aria-hidden="true">La porte valide les arrivées d’un scan. Ceux qui entrent sans l’appli se comptent d’un toucher.</span><span class="v21">Coup d’envoi. Tu sais qui est là, et qui est encore attendu.</span><span class="v18">Tu ouvres 35 places sur Baromatch. Les 45 autres restent à toi.</span></p>
-+      <p class="salle__chiffres"><span class="salle__arrives"><b class="v21">23</b><b class="v18">0</b> <span class="v21">arrivés</span><span class="v18">arrivé</span></span> <span class="salle__point" aria-hidden="true">·</span> <span class="salle__attendus"><b class="v21">7</b><b class="v18">0</b> encore <span class="v21">attendus</span><span class="v18">attendu</span></span></p>
-+      <div class="salle__commandes">
-+        <button class="salle__lecture" id="salle-jouer" type="button" disabled aria-label="Rejouer la soirée"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l12-7.5z"/></svg></button>
-+        <label class="salle__curseur"><span>L’heure</span><input id="salle-heure" type="range" min="0" max="180" step="5" value="180" aria-valuetext="21:00" disabled></label>
-+        <div class="salle__places" role="group" aria-labelledby="salle-places-nom"><button type="button" data-pas="-5" disabled aria-label="5 places de moins sur Baromatch">−</button><output id="salle-quota" aria-live="polite">35</output><button type="button" data-pas="5" disabled aria-label="5 places de plus sur Baromatch">+</button><span id="salle-places-nom">places sur Baromatch</span></div>
-       </div>
+-      </div>
 -      <ul class="salle-soir__legende">
 -        <li><i data-e=e></i>place en ligne</li>
 -        <li><i data-e=g></i>place gardée</li>
 -        <li><i data-e=a></i>arrivé, validé à la porte</li>
 -        <li><i data-e=s></i>sans réservation</li>
 -        <li><i data-e=l></i>le reste de ta salle</li>
-+      <ul class="salle__legende">
-+        <li><i class="l-e"></i>en ligne</li>
-+        <li><i class="l-g"></i>gardée</li>
-+        <li><i class="l-a"></i>arrivé, validé à la porte</li>
-+        <li><i class="l-s"></i>sans réservation</li>
-+        <li><i class="l-l"></i>le reste de ta salle</li>
-       </ul>
+-      </ul>
 -      <figcaption class="legende">Exemple, pas un résultat promis. Les chiffres d’une soirée de démonstration&nbsp;: 80 places dans la salle, 35 sur Baromatch au départ, un coup d’envoi à 21:00.</figcaption>
-+      <figcaption class="salle__note">Exemple, pas un résultat promis. Une soirée de démonstration&nbsp;: 80 places, 35 sur Baromatch au départ, coup d’envoi à 21:00. <span class="visuellement-cache" id="salle-mots">À 21:00&nbsp;: 41 personnes dans le bar sur 80 places. 30 places gardées sur Baromatch&nbsp;: 23 arrivés, validés à la porte, et 7 encore attendus. 18 entrés sans réservation. 5 places encore en ligne.</span></figcaption>
-     </figure>
-   </section>
+-    </figure>
+-  </section>
++<figure class="salle-soir nuit" aria-labelledby="salle-titre">
++<div class="salle__tete">
++<p class="salle__titre" id="salle-titre">Ta salle, ce soir <span class="salle__demo">Démo</span></p>
++<p class="salle__heure"><span class="v21">21:00</span><span class="v18">18:00</span></p>
++</div>
++<svg class="salle__scene" viewBox="16 2 678 533" aria-hidden="true"><defs><linearGradient id="sM" x2="0" y2="1"><stop stop-color="#262b40"/><stop offset="1" stop-color="#191c2b"/></linearGradient><linearGradient id="sN" x2="0" y2="1"><stop stop-color="#1f2335"/><stop offset="1" stop-color="#141725"/></linearGradient><pattern id="sP" width="3.1" height=".6" patternUnits="userSpaceOnUse"><path fill="#3b2617" d="M0 0h3.1v.3H0z"/><path fill="#33200f" d="M0 .3h3.1v.3H0z"/><path stroke="#1a0f07" stroke-width=".025" d="M0 .3h3.1M0 .6h3.1M1.05 0v.3M2.5.3v.3"/></pattern><pattern id="sQ" width=".8" height="1" patternUnits="userSpaceOnUse"><path fill="#2a1b12" d="M0 0h.8v1H0z"/><path stroke="#46301f" stroke-width=".03" d="M.05 0v1"/></pattern><radialGradient id="sL"><stop stop-color="#c9fff080"/><stop offset="0.4" stop-color="#7fd6c429"/><stop offset="1" stop-color="#7fd6c400"/></radialGradient><radialGradient id="sC"><stop stop-color="#ffb13d80"/><stop offset="0.5" stop-color="#ff9a2e24"/><stop offset="1" stop-color="#ff9a2e00"/></radialGradient><radialGradient id="sO"><stop stop-color="#00000099"/><stop offset="1" stop-color="#00000000"/></radialGradient><radialGradient id="sH"><stop stop-color="#ffd27aff"/><stop offset="0.3" stop-color="#ffb13d80"/><stop offset="1" stop-color="#ffb13d00"/></radialGradient><radialGradient id="sA" cx=".42" cy=".35" r=".7"><stop stop-color="#fff0c8"/><stop offset="0.4" stop-color="#ffc25a"/><stop offset="1" stop-color="#e0860f"/></radialGradient><linearGradient id="sG" x2="1" y2="0.35"><stop stop-color="#b8681a"/><stop offset="0.5" stop-color="#ffbb4f"/><stop offset="1" stop-color="#ffe8b8"/></linearGradient><linearGradient id="sS" x2="1" y2="0.35"><stop stop-color="#3f4660"/><stop offset="0.6" stop-color="#7d86a0"/><stop offset="1" stop-color="#bcc3d6"/></linearGradient><linearGradient id="sB" x2="1" y2="1"><stop stop-color="#7a5638"/><stop offset="0.5" stop-color="#4a3322"/><stop offset="1" stop-color="#33282a"/></linearGradient><linearGradient id="sE" x2="0" y2="1"><stop stop-color="#21744b"/><stop offset="1" stop-color="#46b673"/></linearGradient><linearGradient id="sR" x2="1" y2="1"><stop stop-color="#ffffff33"/><stop offset="0.5" stop-color="#ffffff00"/></linearGradient><linearGradient id="sV" x2="0" y2="1"><stop stop-color="#0b1730"/><stop offset="0.7" stop-color="#1d3459"/><stop offset="1" stop-color="#2b4670"/></linearGradient><radialGradient id="sW"><stop stop-color="#7ee2b0e6"/><stop offset="1" stop-color="#7ee2b000"/></radialGradient><radialGradient id="sK"><stop stop-color="#ffd27a8c"/><stop offset="1" stop-color="#ffb13d00"/></radialGradient><symbol id="sX" viewBox="0 0 160 90" preserveAspectRatio="none"><path fill="#0f1b36" d="M0 0h160v90H0z"/><path fill="url(#sE)" d="M12 30h136l34 60H-22z"/><path fill-opacity=".1" d="M12 30H26L-2 90H-22ZM39 30H53L39 90H19ZM66 30H80L80 90H60ZM94 30H107L121 90H100ZM121 30H134L162 90H141Z"/><g fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.1"><path d="M12 30h136l34 60M12 30-22 90M80 30v60"/><ellipse cx="80" cy="55" rx="19" ry="8"/><path d="M-6 39h20l-9 26H-22M166 39h-20l9 26h28"/></g><path fill="url(#sR)" d="M0 0h160v90H0z"/></symbol><path id="sY" fill="none" d="M306 40Q342 77 378 76Q414 113 451 112Q487 149 523 149Q559 186 596 185Q632 222 668 221M293 40Q262 75 230 72Q199 106 168 103Q136 138 105 134Q74 169 42 166"/><g id="sZ"><ellipse rx="27" ry="13.5" fill="url(#sO)"/><ellipse rx="7" ry="3.5" fill="#120c08"/><path fill="#22180f" d="M-1.6-24.6h3.2V0h-3.2z"/><ellipse cy="-22.9" rx="20.4" ry="10.2" fill="#1e140c"/><ellipse cy="-24.6" rx="20.4" ry="10.2" fill="url(#sB)"/><path fill="none" stroke="#c4fff1" stroke-opacity=".35" stroke-width="1.1" d="M5-34.5a20.4 10.2 0 0 1 15.4 9.9"/><ellipse cy="-25.5" rx="9" ry="4.5" fill="url(#sK)"/><path fill="#fff1cf" d="M-1.3-26h2.6v-4.2h-2.6z"/></g><g id="s1"><ellipse cy="14.4" rx="11" ry="5.5" fill="url(#sO)"/><ellipse cy="14.4" rx="5.4" ry="2.7" fill="#120c08"/><path fill="#1d1712" d="M-1 2h2v12.4h-2z"/><path fill="#2e2019" d="M-8.2 0v2.4a8.2 4.1 0 0 0 16.4 0V0z"/></g><g id="s2"><ellipse cy="25.4" rx="11" ry="5.5" fill="url(#sO)"/><ellipse cy="25.4" rx="6" ry="3" fill="#120c08"/><path fill="#1d1712" d="M-1.1 2h2.2v23.4h-2.2z"/><ellipse cy="17" rx="5.5" ry="2.7" fill="none" stroke="#585966"/><path fill="#2e2019" d="M-8.2 0v2.6a8.2 4.1 0 0 0 16.4 0V0z"/></g><g id="s3"><ellipse rx="8.2" ry="4.1" fill="#4a3627"/><path fill="none" stroke="#8a6a52" stroke-opacity=".6" stroke-width=".8" d="M-8.2 0a8.2 4.1 0 0 1 16.4 0"/></g><g id="s4"><use href="#s3"/><g class="anneau" fill="none"><ellipse rx="11.4" ry="5.7" stroke="#ffb13d" stroke-opacity=".35" stroke-width="4.4"/><ellipse rx="11.4" ry="5.7" stroke="#ffc35c" stroke-width="1.5"/></g></g><g id="s5"><ellipse class="plein lueur" rx="27" ry="13.5" fill="url(#sH)"/><use href="#s3"/><ellipse class="plein verse" rx="8.2" ry="4.1" fill="url(#sA)"/></g><g id="s6"><ellipse class="plein" rx="27" ry="13.5" fill="url(#sH)"/><use href="#s3"/><ellipse class="plein verse" rx="10.6" ry="5.3" fill="none" stroke="#7ee2b0" stroke-width="1.4"/><g class="plein pose"><g transform="scale(1.08)"><path fill="url(#sG)" d="M-6 1.6C-6.4-4.6-4.9-10.6 0-10.8c4.9.2 6.4 6.2 6 12.4-3.6 2-8.4 2-12 0z"/><circle cy="-14.8" r="4.3" fill="url(#sG)"/></g></g></g><g id="s7"><use href="#s3"/><g class="plein pose"><g transform="scale(1.08)"><path fill="url(#sS)" d="M-6 1.6C-6.4-4.6-4.9-10.6 0-10.8c4.9.2 6.4 6.2 6 12.4-3.6 2-8.4 2-12 0z"/><circle cy="-14.8" r="4.3" fill="url(#sS)"/></g></g></g><g id="pl"><use href="#s1"/><use href="#s3"/></g><g id="pe"><use href="#s1"/><use href="#s4"/></g><g id="pg"><use href="#s1"/><use href="#s5"/></g><g id="pa"><use href="#s1"/><use href="#s6"/></g><g id="ps"><use href="#s1"/><use href="#s7"/></g><g id="tl"><use href="#s2"/><use href="#s3"/></g><g id="te"><use href="#s2"/><use href="#s4"/></g><g id="tg"><use href="#s2"/><use href="#s5"/></g><g id="ta"><use href="#s2"/><use href="#s6"/></g><g id="ts"><use href="#s2"/><use href="#s7"/></g></defs><ellipse cx="409" cy="499" rx="267" ry="22" fill="url(#sO)"/><path fill="#1a110b" d="M679 353L409 488L409 505L679 370Z"/><path fill="#2a1a10" d="M30 298L409 488L409 505L30 315Z"/><g transform="matrix(28 14 0 34.29 300 170)"><path fill="url(#sN)" d="M0 -4h13.3v4h-13.3z"/><path fill="url(#sQ)" d="M0 -1h13.3v1h-13.3z"/><path fill="#6b4a31" d="M0 -1.05h13.3v0.06h-13.3z"/></g><g transform="matrix(28 -14 0 34.29 300 170)"><path fill="url(#sM)" d="M-9.4 -4h9.4v4h-9.4z"/><path fill="url(#sQ)" d="M-9.4 -1h9.4v1h-9.4z"/><path fill="#6b4a31" d="M-9.4 -1.05h9.4v0.06h-9.4z"/></g><path fill="#363c55" d="M300 26L679 216L672 219L300 33L37 164L30 161Z"/><path fill="#20253a" d="M679 216L672 219L672 373L679 370Z"/><path fill="#2c3247" d="M30 161L37 164L37 319L30 315Z"/><g transform="matrix(28 14 -28 14 300 170)"><path fill="url(#sP)" d="M0 0h13.3v9.4h-13.3z"/><ellipse cx="7.4" cy="4.6" rx="7.5" ry="5.6" fill="url(#sC)" opacity=".55"/><ellipse cx="6.4" cy="1.8" rx="5.4" ry="3.8" fill="url(#sL)"/><ellipse cx="11.3" cy="1.4" rx="2.6" ry="2" fill="url(#sL)" opacity=".7"/><ellipse cx="2" cy="3.55" rx="1.9" ry="3.6" fill="url(#sC)"/><ellipse cx="1.3" cy="8.45" rx="1.8" ry="1.4" fill="url(#sC)" opacity=".6"/><path fill="#3a1d14" d="M0.1 7.75h1v1.4h-1z"/><path fill-opacity=".28" d="M0 9.4h13.3V7.8C9 8.5 4 8.5 0 7.8z"/></g><path fill="none" stroke="#8a6343" stroke-opacity=".7" d="M30 298L409 488L679 353"/><g transform="matrix(28 14 0 34.29 300 170)"><path fill="#2a1d14" d="M0.55 -3.55h2.5v2.45h-2.5z"/><path fill="url(#sV)" d="M0.67 -3.43h2.26v2.21h-2.26z"/><circle cx="2.3" cy="-2.95" r=".55" fill="url(#sK)"/><path fill="url(#sR)" d="M0.67 -3.43h2.26v2.21h-2.26z"/><path stroke="#2a1d14" stroke-width=".07" d="M1.8-3.43v2.21M.67-2.3h2.26"/><ellipse cx="6.4" cy="-2.5" rx="4.4" ry="2.6" fill="url(#sL)"/><ellipse cx="11.3" cy="-2.7" rx="2.5" ry="1.6" fill="url(#sL)" opacity=".75"/><path fill="#05060a" d="M4.12 -3.8h4.56v2.64h-4.56z"/><use href="#sX" x="4.2" y="-3.72" width="4.4" height="2.48"/><path fill="#05060a" d="M10.02 -3.43h2.56v1.51h-2.56z"/><use href="#sX" x="10.1" y="-3.35" width="2.4" height="1.35"/></g><g transform="matrix(28 -14 0 34.29 300 170)"><ellipse cx="-3.55" cy="-1.7" rx="3.4" ry="1.5" fill="url(#sC)"/><ellipse cx="-1.75" cy="-2.55" rx=".75" ry=".9" fill="url(#sC)"/><path fill="#a87b45" d="M-1.91-2.5h.32l-.05.2h-.22z"/><ellipse cx="-1.75" cy="-2.5" rx=".16" ry=".04" fill="#ffe2a6"/><ellipse cx="-5.35" cy="-2.55" rx=".75" ry=".9" fill="url(#sC)"/><path fill="#a87b45" d="M-5.51-2.5h.32l-.05.2h-.22z"/><ellipse cx="-5.35" cy="-2.5" rx=".16" ry=".04" fill="#ffe2a6"/><path fill="#2e1e14" d="M-9.22 -2.7h1.62v2.7h-1.62z"/><path fill="url(#sV)" d="M-9.08 -2.56h1.34v2.3h-1.34z"/><circle cx="-8.75" cy="-2.15" r=".42" fill="url(#sK)"/><path fill="url(#sR)" d="M-9.08 -2.56h1.34v2.3h-1.34z"/><path fill="#3e2a1c" d="M-9.08 -1.2h1.34v0.07h-1.34z"/><path fill="#d2ad70" d="M-7.92 -1.5h0.06v0.42h-0.06z"/><g transform="translate(-3.55 -3.05)" stroke="#1b1d27" stroke-linecap="round"><circle r=".52" fill="#2b3043" stroke="none"/><circle r=".45" fill="#efe8d8" stroke="none"/><circle r=".37" fill="none" stroke="#3a3d4a" stroke-width=".08" stroke-dasharray=".026 .1677" stroke-linecap="butt"/><path class="v21" id="sAh" d="M0 .04v-.25" stroke-width=".07" transform="rotate(270)"/><path class="v18" d="M0 .04v-.25" stroke-width=".07" transform="rotate(180)"/><path id="sAm" d="M0 .07v-.36" stroke-width=".04"/><circle r=".045" fill="#b4441f" stroke="none"/></g></g><use href="#sY" stroke="#ffb13d" stroke-opacity=".16" stroke-width="10"/><use href="#sY" stroke="#0d0e14" stroke-width=".9"/><use href="#sY" stroke="#ffe2a6" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="0 13"/><path fill="#2b1c12" d="M313 200L161 276L161 239L313 163Z"/><path fill="#1d130c" d="M138 264L161 276L161 239L138 227Z"/><path stroke="#ffc35c" stroke-width="2" d="M313 167L162 243"/><path fill="#4b3424" d="M290 149L318 163L162 241L134 227Z"/><path fill="#8a6342" d="M318 163L162 241L162 244L318 166Z"/><use href="#ta" x="320" y="188"/><use href="#ta" x="300" y="198"/><use href="#ta" x="280" y="208"/><use href="#ps" x="312" y="228"/><use href="#ps" x="349" y="228"/><use href="#tl" x="261" y="217"/><use href="#sZ" x="331" y="251"/><use href="#ts" x="241" y="227"/><use href="#ps" x="349" y="246"/><use href="#ps" x="312" y="246"/><use href="#ts" x="222" y="237"/><use href="#pa" x="360" y="252"/><use href="#pa" x="397" y="252"/><use href="#ts" x="202" y="247"/><use href="#pa" x="248" y="260"/><use href="#pa" x="285" y="260"/><ellipse cx="119" cy="274" rx="16" ry="8" fill="url(#sO)"/><path fill="#5a3626" d="M111 256h16l-2 17a6 3 0 0 1-12 0z"/><ellipse cx="119" cy="256" rx="8" ry="3" fill="#2b1a12"/><path fill="#2f6e52" d="M116 255c-9-4-12-14-10-23 7 4 11 13 10 23zm6 0c9-4 12-14 10-23-7 4-11 13-10 23z"/><path fill="#48966d" d="M119 255c-6-8-6-21 0-30 6 9 6 22 0 30z"/><use href="#sZ" x="379" y="275"/><use href="#ts" x="182" y="257"/><use href="#sZ" x="266" y="283"/><use href="#pa" x="397" y="270"/><use href="#pa" x="360" y="270"/><use href="#pl" x="409" y="276"/><use href="#pl" x="446" y="276"/><use href="#pa" x="285" y="278"/><use href="#pa" x="248" y="278"/><use href="#pl" x="296" y="284"/><use href="#pl" x="333" y="284"/><use href="#sZ" x="427" y="299"/><use href="#ps" x="184" y="292"/><use href="#ps" x="220" y="292"/><use href="#sZ" x="315" y="307"/><ellipse cx="104" cy="309" rx="13" ry="6.5" fill="url(#sO)"/><path fill="#1d2232" d="M99 309l.6-21h8.8l.6 21z"/><path fill="#353c56" d="M97.2 292c0-12 2.8-15.5 6.8-15.5s6.8 3.5 6.8 15.5z"/><circle cx="104" cy="272" r="4.8" fill="#cdd2e0"/><circle class="porte" cx="109.5" cy="286" r="22" fill="url(#sW)" opacity=".55"/><path fill="#eafff5" d="M107.2 282.5h4.6v7.4h-4.6z"/><use href="#pl" x="446" y="294"/><use href="#pl" x="409" y="294"/><use href="#pa" x="457" y="300"/><use href="#pa" x="494" y="300"/><use href="#sZ" x="202" y="316"/><use href="#pl" x="333" y="302"/><use href="#pl" x="296" y="302"/><use href="#pe" x="344" y="308"/><use href="#pe" x="381" y="308"/><use href="#sZ" x="475" y="323"/><use href="#ps" x="220" y="310"/><use href="#ps" x="184" y="310"/><use href="#pa" x="232" y="316"/><use href="#pa" x="269" y="316"/><use href="#sZ" x="363" y="332"/><use href="#pa" x="494" y="318"/><use href="#pa" x="457" y="318"/><use href="#ps" x="505" y="324"/><use href="#ps" x="542" y="324"/><use href="#sZ" x="250" y="340"/><use href="#pe" x="381" y="326"/><use href="#pe" x="344" y="326"/><use href="#ps" x="392" y="332"/><use href="#ps" x="429" y="332"/><use href="#sZ" x="523" y="348"/><use href="#pa" x="269" y="335"/><use href="#pa" x="232" y="335"/><use href="#pl" x="280" y="340"/><use href="#pl" x="317" y="340"/><use href="#sZ" x="411" y="356"/><use href="#pl" x="542" y="342"/><use href="#pl" x="505" y="342"/><use href="#pg" x="553" y="348"/><use href="#pg" x="590" y="348"/><use href="#sZ" x="298" y="364"/><use href="#ps" x="429" y="350"/><use href="#ps" x="392" y="350"/><use href="#pa" x="441" y="356"/><use href="#pa" x="478" y="356"/><use href="#sZ" x="572" y="372"/><use href="#pl" x="317" y="359"/><use href="#pl" x="280" y="359"/><use href="#pg" x="328" y="364"/><use href="#pg" x="365" y="364"/><use href="#sZ" x="459" y="380"/><use href="#pg" x="590" y="366"/><use href="#pe" x="553" y="366"/><use href="#sZ" x="346" y="388"/><use href="#pa" x="478" y="375"/><use href="#pa" x="441" y="375"/><use href="#pl" x="489" y="380"/><use href="#pl" x="526" y="380"/><use href="#pg" x="365" y="383"/><use href="#pg" x="328" y="383"/><use href="#pl" x="376" y="388"/><use href="#pl" x="413" y="388"/><use href="#sZ" x="507" y="404"/><use href="#sZ" x="395" y="412"/><use href="#pl" x="526" y="399"/><use href="#pl" x="489" y="399"/><use href="#pl" x="413" y="407"/><use href="#pl" x="376" y="407"/><use href="#pl" x="424" y="412"/><use href="#pl" x="461" y="412"/><use href="#sZ" x="443" y="436"/><use href="#pl" x="461" y="431"/><use href="#pl" x="424" y="431"/></svg>
++<p class="salle__recit"><span class="salle__gabarit" aria-hidden="true">La porte valide les arrivées d’un scan. Les autres entrent aussi.</span><span class="v21">Coup d’envoi. Tu sais qui est là, et qui est encore attendu.</span><span class="v18">Tu ouvres 35 places sur Baromatch. Les 45 autres restent à toi.</span></p>
++<p class="salle__chiffres"><span class="salle__arrives"><b class="v21">23</b><b class="v18">0</b> <span class="v21">arrivés</span><span class="v18">arrivé</span></span> <span class="salle__point" aria-hidden="true">·</span> <span class="salle__attendus"><b class="v21">7</b><b class="v18">0</b> encore <span class="v21">attendus</span><span class="v18">attendu</span></span></p>
++<div class="salle__commandes">
++<button class="salle__lecture" id="salle-jouer" type="button" disabled aria-label="Rejouer la soirée"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l12-7.5z"/></svg></button>
++<label class="salle__curseur"><span>L’heure</span><input id="salle-heure" type="range" min="0" max="180" step="5" value="180" aria-valuetext="21:00" disabled></label>
++<div class="salle__places" role="group" aria-labelledby="salle-places-nom"><button type="button" data-pas="-5" disabled aria-label="5 places de moins sur Baromatch">−</button><output id="salle-quota" aria-live="polite">35</output><button type="button" data-pas="5" disabled aria-label="5 places de plus sur Baromatch">+</button><span id="salle-places-nom">places sur<br> Baromatch</span></div>
++</div>
++<ul class="salle__legende">
++<li><i class="l-e"></i>en ligne</li>
++<li><i class="l-g"></i>gardée</li>
++<li><i class="l-a"></i>arrivé, validé à la porte</li>
++<li><i class="l-s"></i>sans réservation</li>
++<li><i class="l-l"></i>le reste de ta salle</li>
++</ul>
++<figcaption class="salle__note">Exemple, pas un résultat promis. Une soirée de démonstration&nbsp;: 80 places, 35 sur Baromatch au départ, coup d’envoi à 21:00. <span class="visuellement-cache" id="salle-mots">À 21:00&nbsp;: 41 personnes dans le bar sur 80 places. 30 places gardées sur Baromatch&nbsp;: 23 arrivés, validés à la porte, et 7 encore attendus. 18 entrés sans réservation. 5 places encore en ligne.</span></figcaption>
++</figure>
++</section>
  
 -  <section class="conditions bloc page" aria-labelledby="titre-conditions">
 -    <h2 class="titre-section" id="titre-conditions">Les conditions</h2>
@@ -406,51 +623,40 @@ diff --git a/pour-les-bars.html b/pour-les-bars.html
 -      <li><strong>Gratuit pendant le lancement.</strong> Si ça devient payant, on te propose un tarif&nbsp;: tu acceptes, ou tu arrêtes.</li>
 -      <li><strong>Sans engagement.</strong> Tu arrêtes quand tu veux.</li>
 -      <li><strong>Gratuit pour tes clients.</strong> Ce qu’ils prennent au bar, ils le paient au bar. Sans l’appli, ils entrent comme d’habitude.</li>
-+  <section class="temps page" id="soiree" aria-labelledby="titre-temps">
-+    <div class="temps__entete">
-+      <h2 class="titre-section" id="titre-temps">Ta soirée, en quatre temps</h2>
-+      <p class="chapo">Les vrais écrans de Baromatch, sur la soirée de démonstration.</p>
-+    </div>
-+    <div class="temps__liste">
-+      <div class="temps__temps" data-temps="1">
-+        <div class="temps__texte"><p class="temps__heure">17:00</p><h3 class="temps__titre">Tu ouvres tes places dans la Console.</h3><p>Combien, et jusqu’à quand une place est gardée. Le reste de ta salle reste à toi.</p></div>
-+        <figure class="cadre cadre--panneau"><img src="/img/bars/console-programme-reglages-360.webp" srcset="/img/bars/console-programme-reglages-360.webp 360w, /img/bars/console-programme-reglages-720.webp 720w" sizes="(min-width: 1100px) 330px, 280px" width="360" height="538" loading="lazy" decoding="async" alt="La Console, les réglages d’un match&nbsp;: 35 places sur Baromatch sur 80 dans la salle, les réservations ouvertes 4&nbsp;h avant, les places gardées jusqu’à 30&nbsp;min après le coup d’envoi."><figcaption class="exemple">Écran de démonstration</figcaption></figure>
-+      </div>
-+      <div class="temps__temps" data-temps="2">
-+        <div class="temps__texte"><p class="temps__heure">18:30</p><h3 class="temps__titre">Les fans gardent leur place dans l’appli.</h3><p>Le fan choisit son match, voit les bars qui le diffusent, et trouve le tien.</p></div>
-+        <figure class="cadre cadre--telephone"><img src="/img/appli/bar-300.webp" srcset="/img/appli/bar-300.webp 300w, /img/appli/bar-600.webp 600w" sizes="(min-width: 1100px) 260px, 220px" width="300" height="649" loading="lazy" decoding="async" alt="L’appli Baromatch, la fiche d’un bar&nbsp;: La Lucarne Lunaire, ses écrans, l’ambiance du soir et le bouton «&nbsp;Prendre ma place&nbsp;»."><figcaption class="exemple">Écran de démonstration</figcaption></figure>
-+      </div>
-+      <div class="temps__temps" data-temps="3">
-+        <div class="temps__texte"><p class="temps__heure">20:40</p><h3 class="temps__titre">Un retard&nbsp;? Tu le sais.</h3><p>Le fan prévient, ta Console l’affiche. Une place gardée pour quelqu’un qui ne vient pas est libérée à l’heure que tu choisis.</p></div>
-+        <figure class="cadre cadre--console"><img src="/img/bars/console-ce-soir-640.webp" srcset="/img/bars/console-ce-soir-640.webp 640w, /img/bars/console-ce-soir-1280.webp 1280w" sizes="(min-width: 1100px) 600px, calc(100vw - 32px)" width="640" height="326" loading="lazy" decoding="async" alt="La Console, ce soir à La Lucarne Lunaire&nbsp;: 41 dans le bar sur 80, 23 arrivés avec Baromatch, 7 encore attendus, 18 sans réservation, 5 places encore en ligne, et «&nbsp;1 en retard · vers 21:20&nbsp;»."><figcaption class="exemple">Écran de démonstration</figcaption></figure>
-+      </div>
-+      <div class="temps__temps" data-temps="4">
-+        <div class="temps__texte"><p class="temps__heure">20:54</p><h3 class="temps__titre">À la porte, un scan&nbsp;: «&nbsp;C’est bon&nbsp;».</h3><p>Sans l’appli, on entre comme d’habitude&nbsp;: ton équipe compte d’un toucher, «&nbsp;Sans réservation&nbsp;».</p></div>
-+        <figure class="cadre cadre--telephone"><img src="/img/bars/porte-c-est-bon-300.webp" srcset="/img/bars/porte-c-est-bon-300.webp 300w, /img/bars/porte-c-est-bon-600.webp 600w" sizes="(min-width: 1100px) 260px, 220px" width="300" height="649" loading="lazy" decoding="async" alt="L’appli de la porte, après un scan&nbsp;: «&nbsp;C’est bon&nbsp;», plume.r, 3 personnes."><figcaption class="exemple">Écran de démonstration</figcaption></figure>
-+      </div>
-+      <div class="temps__temps temps__temps--lendemain" data-temps="5">
-+        <div class="temps__texte"><p class="temps__heure">Le lendemain</p><h3 class="temps__titre">L’Historique fait les comptes.</h3><p>Réservations, arrivées, absents&nbsp;: des totaux, jamais l’e-mail d’un fan.</p></div>
-+        <figure class="cadre cadre--console"><img src="/img/bars/console-historique-640.webp" srcset="/img/bars/console-historique-640.webp 640w, /img/bars/console-historique-1280.webp 1280w" sizes="(min-width: 1100px) 600px, calc(100vw - 32px)" width="640" height="346" loading="lazy" decoding="async" alt="La Console, l’Historique de septembre&nbsp;: 7 soirées diffusées, 179 réservations, 155 arrivées validées, 13&nbsp;% d’absents, et quand les fans arrivent autour du coup d’envoi."><figcaption class="exemple">Écran de démonstration</figcaption></figure>
-+      </div>
-+    </div>
-+  </section>
-+
-+  <section class="accord page" aria-labelledby="titre-accord">
-+    <h2 class="titre-section" id="titre-accord">Les conditions, en clair</h2>
-+    <ul class="accord__promesses">
-+      <li><strong>Gratuit pendant le lancement, sans engagement.</strong> Aucun paiement tant que tu n’as pas accepté un tarif, et tu arrêtes quand tu veux.</li>
-       <li><strong>Rien sans ton accord.</strong> Sur ce site, ton bar n’apparaît qu’avec ton accord écrit.</li>
+-      <li><strong>Rien sans ton accord.</strong> Sur ce site, ton bar n’apparaît qu’avec ton accord écrit.</li>
 -      <li><strong>Ce que tu ne vois jamais&nbsp;:</strong> l’e-mail d’un fan. À la porte, un pseudo et un nombre&nbsp;; l’Historique ne garde que des totaux.</li>
-+      <li><strong>Tu gardes la main sur ta salle.</strong> Tu choisis combien de places tu ouvres, et tes matchs. Le reste de ta salle reste à toi.</li>
-+    </ul>
-+    <ul class="accord__reste">
-+      <li><strong>Gratuit pour tes clients.</strong> Ce qu’ils prennent au bar, ils le paient au bar.</li>
-+      <li><strong>Tu ne vois jamais l’e-mail d’un fan.</strong> À la porte, un pseudo et un nombre&nbsp;; l’Historique ne garde que des totaux.</li>
-       <li><strong>Aucun bar ne paie pour passer devant un autre.</strong> Sur ce site, les bars sont rangés par ville, par arrondissement, puis par nom. <a href="/comment-on-choisit-les-bars.html">Comment on choisit les bars</a></li>
+-      <li><strong>Aucun bar ne paie pour passer devant un autre.</strong> Sur ce site, les bars sont rangés par ville, par arrondissement, puis par nom. <a href="/comment-on-choisit-les-bars.html">Comment on choisit les bars</a></li>
 -      <li><strong>Une offre du soir, si tu veux.</strong> Un titre, un prix, et c’est toi qui la sers. <span class="conditions__mention">Sous une offre qui parle d’alcool, l’appli affiche&nbsp;: «&nbsp;L’abus d’alcool est dangereux pour la santé, à consommer avec modération.&nbsp;»</span></li>
-+      <li><strong>Une offre du soir, si tu veux.</strong> Un titre, un prix, et c’est toi qui la sers. <span class="accord__mention">Sous une offre qui parle d’alcool, l’appli affiche&nbsp;: «&nbsp;L’abus d’alcool est dangereux pour la santé, à consommer avec modération.&nbsp;»</span></li>
-     </ul>
-   </section>
+-    </ul>
+-  </section>
++<section class="temps page" aria-labelledby="titre-temps">
++<div class="temps__entete">
++<h2 class="titre-section" id="titre-temps">Ta soirée, en quatre temps</h2>
++<p class="chapo">Les vrais écrans de Baromatch, sur la soirée de démonstration.</p>
++</div>
++<div class="temps__liste">
++<div class="temps__temps">
++<div class="temps__texte"><p>17:00</p><h3>Tu ouvres tes places dans la Console.</h3><p>Combien, et jusqu’à quand une place est gardée. Le reste de ta salle reste à toi.</p></div>
++<figure class="cadre cadre--panneau"><img src="/img/bars/console-programme-reglages-360.webp" srcset="/img/bars/console-programme-reglages-360.webp 360w, /img/bars/console-programme-reglages-720.webp 720w" sizes="(min-width: 1100px) 330px, 280px" width="360" height="538" loading="lazy" alt="La Console, réglages d’un match&nbsp;: 35 places sur Baromatch sur 80, réservations ouvertes 4&nbsp;h avant, places gardées jusqu’à 30&nbsp;min après le coup d’envoi."><figcaption class="exemple">Écran de démonstration</figcaption></figure>
++</div>
++<div class="temps__temps">
++<div class="temps__texte"><p>18:30</p><h3>Les fans gardent leur place dans l’appli.</h3><p>Le fan choisit son match, voit les bars qui le diffusent, et trouve le tien.</p></div>
++<figure class="cadre cadre--telephone"><img src="/img/appli/bar-300.webp" srcset="/img/appli/bar-300.webp 300w, /img/appli/bar-600.webp 600w" sizes="(min-width: 1100px) 260px, 220px" width="300" height="649" loading="lazy" alt="L’appli, la fiche d’un bar&nbsp;: La Lucarne Lunaire, ses écrans, l’ambiance du soir, «&nbsp;Prendre ma place&nbsp;»."><figcaption class="exemple">Écran de démonstration</figcaption></figure>
++</div>
++<div class="temps__temps">
++<div class="temps__texte"><p>20:40</p><h3>Un retard&nbsp;? Tu le sais.</h3><p>Le fan prévient, ta Console l’affiche. Une place gardée pour quelqu’un qui ne vient pas est libérée à l’heure que tu choisis.</p></div>
++<figure class="cadre cadre--console"><img src="/img/bars/console-ce-soir-640.webp" srcset="/img/bars/console-ce-soir-640.webp 640w, /img/bars/console-ce-soir-1280.webp 1280w" sizes="(min-width: 1100px) 600px, calc(100vw - 32px)" width="640" height="326" loading="lazy" alt="La Console, ce soir&nbsp;: 41 dans le bar sur 80, 23 arrivés avec Baromatch, 7 encore attendus, 18 sans réservation, «&nbsp;1 en retard · vers 21:20&nbsp;»."><figcaption class="exemple">Écran de démonstration</figcaption></figure>
++</div>
++<div class="temps__temps">
++<div class="temps__texte"><p>20:54</p><h3>À la porte, un scan&nbsp;: «&nbsp;C’est bon&nbsp;».</h3><p>Sans l’appli, on entre comme d’habitude&nbsp;: ton équipe compte d’un toucher, «&nbsp;Sans réservation&nbsp;».</p></div>
++<figure class="cadre cadre--telephone"><img src="/img/bars/porte-c-est-bon-300.webp" srcset="/img/bars/porte-c-est-bon-300.webp 300w, /img/bars/porte-c-est-bon-600.webp 600w" sizes="(min-width: 1100px) 260px, 220px" width="300" height="649" loading="lazy" alt="L’appli de la porte, après un scan&nbsp;: «&nbsp;C’est bon&nbsp;», plume.r, 3 personnes."><figcaption class="exemple">Écran de démonstration</figcaption></figure>
++</div>
++<div class="temps__temps temps__temps--lendemain">
++<div class="temps__texte"><p>Le lendemain</p><h3>L’Historique fait les comptes.</h3><p>Réservations, arrivées, absents&nbsp;: des totaux, jamais l’e-mail d’un fan.</p></div>
++<figure class="cadre cadre--console"><img src="/img/bars/console-historique-640.webp" srcset="/img/bars/console-historique-640.webp 640w, /img/bars/console-historique-1280.webp 1280w" sizes="(min-width: 1100px) 600px, calc(100vw - 32px)" width="640" height="346" loading="lazy" alt="L’Historique de septembre&nbsp;: 7 soirées, 179 réservations, 155 arrivées validées, 13&nbsp;% d’absents."><figcaption class="exemple">Écran de démonstration</figcaption></figure>
++</div>
++</div>
++</section>
  
 -  <section class="marche bloc page" id="comment" aria-labelledby="titre-marche">
 -    <h2 class="titre-section" id="titre-marche">Pour démarrer</h2>
@@ -474,36 +680,434 @@ diff --git a/pour-les-bars.html b/pour-les-bars.html
 -    </ol>
 -    <p class="chapo marche__resume">Sur l’appli Baromatch, les fans qui cherchent où voir le match trouvent ton bar et gardent leur place. Le fan choisit son match et voit les bars qui le diffusent. Tu choisis combien de places tu ouvres, et tes matchs. L’appli tourne déjà en test sur iPhone et Android. Elle arrive bientôt sur les stores, d’abord à Paris. Baromatch cherche ses premiers bars à Paris.</p>
 -    <p class="chapo marche__story">Pour ton Instagram, sans attendre&nbsp;: <a href="/matchs/affiche/#story">la story des matchs de la semaine</a>, à télécharger. Elle est gratuite, même sans Baromatch.</p>
-+  <section class="demarrer page" id="comment" aria-labelledby="titre-demarrer">
-+      <h2 class="titre-section" id="titre-demarrer">Pour démarrer</h2>
-+      <ol class="demarrer__etapes">
-+        <li><h3>Tu nous écris</h3><p>Une minute, quatre champs&nbsp;: ton bar, ton prénom, ton e-mail, ton quartier.</p></li>
-+        <li><h3>On te répond</h3><p>Une personne, par e-mail. On regarde ensemble ta salle, tes écrans, les matchs que tu diffuses, et ce qu’il te faut pour la porte.</p></li>
-+        <li><h3>Tu ouvres ta première soirée</h3><p>Si on avance ensemble, on crée ton bar et ton compte patron. Tu règles ta salle dans la Console et tu choisis tes matchs&nbsp;; on t’explique comment installer l’appli de la porte.</p></li>
-+      </ol>
-+      <p class="demarrer__etat">L’appli tourne déjà en test sur iPhone et Android. Elle arrive bientôt sur les stores, d’abord à Paris. Baromatch cherche ses premiers bars à Paris. Pour ton Instagram, sans attendre&nbsp;: <a href="/matchs/affiche/#story">la story des matchs de la semaine</a>, gratuite, même sans Baromatch.</p>
-   </section>
+-  </section>
++<section class="accord page" aria-labelledby="titre-accord">
++<h2 class="titre-section" id="titre-accord">Les conditions, en clair</h2>
++<ul class="accord__promesses">
++<li><strong>Gratuit pendant le lancement, sans engagement.</strong> Aucun paiement tant que tu n’as pas accepté un tarif, et tu arrêtes quand tu veux.</li>
++<li><strong>Rien sans ton accord.</strong> Sur ce site, ton bar n’apparaît qu’avec ton accord écrit.</li>
++<li><strong>Tu gardes la main sur ta salle.</strong> Tu choisis combien de places tu ouvres, et tes matchs. Le reste de ta salle reste à toi.</li>
++</ul>
++<ul class="accord__reste">
++<li><strong>Gratuit pour tes clients.</strong> Ce qu’ils prennent au bar, ils le paient au bar.</li>
++<li><strong>Tu ne vois jamais l’e-mail d’un fan.</strong> À la porte, un pseudo et un nombre&nbsp;; l’Historique ne garde que des totaux.</li>
++<li><strong>Aucun bar ne paie pour passer devant un autre.</strong> Sur ce site, les bars sont rangés par ville, par arrondissement, puis par nom. <a href="/comment-on-choisit-les-bars.html">Comment on choisit les bars</a></li>
++<li><strong>Une offre du soir, si tu veux.</strong> Un titre, un prix, et c’est toi qui la sers. <span class="accord__mention">Sous une offre qui parle d’alcool, l’appli affiche&nbsp;: «&nbsp;L’abus d’alcool est dangereux pour la santé, à consommer avec modération.&nbsp;»</span></li>
++</ul>
++</section>
  
 -  <section class="questions bloc page" aria-labelledby="titre-questions">
-+  <section class="questions page" aria-labelledby="titre-questions">
-     <div class="questions__entete">
-       <h2 class="titre-section" id="titre-questions">Les questions des bars</h2>
-       <p class="chapo">Une autre question&nbsp;? Pose-la dans ta demande, ou écris à <a href="mailto:contact@baromatch.fr">contact@baromatch.fr</a>.</p>
-@@ -371,7 +315,7 @@ textarea.panier__champ { height: auto; min-height: 100px; padding: 13px 16px; li
+-    <div class="questions__entete">
+-      <h2 class="titre-section" id="titre-questions">Les questions des bars</h2>
+-      <p class="chapo">Une autre question&nbsp;? Pose-la dans ta demande, ou écris à <a href="mailto:contact@baromatch.fr">contact@baromatch.fr</a>.</p>
+-    </div>
+-    <div class="questions__liste">
++<section class="demarrer page" aria-labelledby="titre-demarrer">
++<h2 class="titre-section" id="titre-demarrer">Pour démarrer</h2>
++<ol class="demarrer__etapes">
++<li><h3>Tu nous écris</h3><p>Une minute, quatre champs&nbsp;: ton bar, ton prénom, ton e-mail, ton quartier.</p></li>
++<li><h3>On te répond</h3><p>Une personne, par e-mail. On regarde ensemble ta salle, tes écrans, les matchs que tu diffuses, et ce qu’il te faut pour la porte.</p></li>
++<li><h3>Tu ouvres ta première soirée</h3><p>Si on avance ensemble, on crée ton bar et ton compte patron. Tu règles ta salle dans la Console et tu choisis tes matchs&nbsp;; on t’explique comment installer l’appli de la porte.</p></li>
++</ol>
++<p class="demarrer__etat">L’appli tourne déjà en test sur iPhone et Android. Elle arrive bientôt sur les stores, d’abord à Paris. Baromatch cherche ses premiers bars à Paris. Pour ton Instagram, sans attendre&nbsp;: <a href="/matchs/affiche/#story">la story des matchs de la semaine</a>, gratuite, même sans Baromatch.</p>
++</section>
++
++<section class="questions page" aria-labelledby="titre-questions">
++<div class="questions__entete">
++<h2 class="titre-section" id="titre-questions">Les questions des bars</h2>
++<p class="chapo">Une autre question&nbsp;? Pose-la dans ta demande, ou écris à <a href="mailto:contact@baromatch.fr">contact@baromatch.fr</a>.</p>
++</div>
++<div class="questions__liste">
+       <details open>
+         <summary>Combien ça coûte&nbsp;?<svg aria-hidden="true" focusable="false"><use href="#pb-plus"/></svg></summary>
+         <p>Pour ton bar&nbsp;: gratuit pendant le lancement, sans engagement. Aucun paiement tant que tu n’as pas accepté un tarif, et tu arrêtes quand tu veux. Pour tes clients, Baromatch est gratuit&nbsp;: ce qu’ils prennent au bar, ils le paient au bar.</p>
+@@ -369,14 +293,14 @@ textarea.panier__champ { height: auto; min-height: 100px; padding: 13px 16px; li
+         <p>Celles des fans&nbsp;: tu ne vois jamais leur e-mail, et ton Historique ne garde que des totaux. Ce que tu écris dans le formulaire sert seulement à te répondre&nbsp;: tout est expliqué dans la page <a href="/confidentialite.html#bars">confidentialité</a>.</p>
+       </details>
      </div>
-   </section>
+-  </section>
++</section>
  
 -  <section class="contact bloc page" id="proposer" aria-labelledby="titre-contact">
-+  <section class="contact page" id="proposer" aria-labelledby="titre-contact">
-     <div class="contact__intro">
-       <h2 class="titre-section" id="titre-contact">Propose ton bar</h2>
-       <p class="chapo">Pas de compte à créer&nbsp;: une personne lit chaque demande et te répond sous 48&nbsp;h.</p>
-@@ -436,8 +380,6 @@ textarea.panier__champ { height: auto; min-height: 100px; padding: 13px 16px; li
+-    <div class="contact__intro">
+-      <h2 class="titre-section" id="titre-contact">Propose ton bar</h2>
+-      <p class="chapo">Pas de compte à créer&nbsp;: une personne lit chaque demande et te répond sous 48&nbsp;h.</p>
+-    </div>
+-    <div class="carte-formulaire">
++<section class="contact page" id="proposer" aria-labelledby="titre-contact">
++<div class="contact__intro">
++<h2 class="titre-section" id="titre-contact">Propose ton bar</h2>
++<p class="chapo">Pas de compte à créer&nbsp;: une personne lit chaque demande et te répond sous 48&nbsp;h.</p>
++</div>
++<div class="carte-formulaire">
+       <form class="formulaire" id="demande" novalidate hidden>
+         <div class="resume" id="demande-resume" role="group" tabindex="-1" aria-labelledby="demande-resume-titre" hidden>
+           <p class="resume__titre" id="demande-resume-titre"></p>
+@@ -434,10 +358,8 @@ textarea.panier__champ { height: auto; min-height: 100px; padding: 13px 16px; li
+         <a class="capsule" href="mailto:contact@baromatch.fr?subject=Demande%20d%E2%80%99un%20bar&amp;body=Bar%20%3A%20%0D%0APr%C3%A9nom%20%3A%20%0D%0AE-mail%20%3A%20%0D%0AQuartier%20%3A%20"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Écrire à Baromatch</a>
+       </div>
        <p class="formulaire__ailleurs">Tu préfères l’e-mail&nbsp;? <a href="mailto:contact@baromatch.fr">contact@baromatch.fr</a>. Tu nous as déjà écrit&nbsp;? Pas besoin de recommencer&nbsp;: on te répond.</p>
-     </div>
-   </section>
+-    </div>
+-  </section>
 -
 -  
++</div>
++</section>
  </main>
  <!-- pied:debut -->
  <footer class="pied page">
+diff --git a/pour-les-bars.js b/pour-les-bars.js
+--- a/pour-les-bars.js
++++ b/pour-les-bars.js
+@@ -1007,20 +1007,19 @@
+   afficheMur = Date.now();
+ })();
+ 
+-/* Ta salle, ce soir (l’ouverture de la page) : 80 places qui se remplissent de 17:00 au coup d’envoi, puis les places
+-   gardées libérées à 21:30. Les sièges sont dans le HTML, dans leur état de 21:00 ; avec ce script et sans « réduire
+-   les animations », la page montre d’abord 17:00 (son style, @media (scripting: enabled)), et ce script joue la soirée
+-   en 8 s quand la scène est à l’écran : en pause quand elle en sort, reprise quand elle revient, une seule fois. Il
+-   branche aussi les boutons, présents et inactifs dès le HTML : les places sur Baromatch (− et +), l’heure (le curseur)
+-   et lecture ou pause ; dès qu’on y touche, la soirée ne se joue plus d’elle-même. Avec « réduire les animations », la
+-   salle reste à 21:00, et « Rejouer » avance d’un moment à l’autre, d’un coup, toutes les 1,6 s. Un navigateur qui ne
+-   connaît pas @media (scripting) a montré 21:00 : la salle y reste jusqu’à ce que la soirée se joue, depuis 17:00.
++/* La salle s’allume (l’ouverture de pour-les-bars.html) : la soirée de démonstration, de 18:00 au coup d’envoi, sur
++   les 80 places de la scène (le SVG de la page). Les places sont dans le HTML dans leur état de 21:00 ; avec ce script
++   et sans « réduire les animations », la page montre d’abord la salle vide (son style, @media (scripting: enabled)),
++   et ce script joue la soirée en 8 s quand la scène est à l’écran : en pause quand elle en sort, reprise quand elle
++   revient, une seule fois. Une place change en changeant de dessin (#pl, #pe, #pg, #pa, #ps : son href ; #t… au
++   comptoir) ; data-a lui donne sa durée d’entrée (pour-les-bars.css). Le script branche aussi les boutons, présents et
++   inactifs dès le HTML : lecture ou pause, l’heure (le curseur), les places sur Baromatch (− et +) ; dès qu’on y
++   touche, la soirée ne se joue plus d’elle-même. Avec « réduire les animations », la salle reste à 21:00, et la
++   lecture va d’un moment au suivant, d’un court fondu, toutes les 1,6 s.
+    Les chiffres sont ceux de la page Ce soir de la Console de démonstration : à 21:00, 80 places, 35 sur Baromatch,
+-   30 gardées, 23 arrivés, 7 encore attendus, 18 sans réservation, 5 encore en ligne. Après le coup d’envoi, plus
+-   personne ne réserve, mais la Console compte toujours les places en ligne pas prises : la page aussi. Trois
+-   retardataires arrivent avant 21:20 ; à 21:30, une place gardée dont l’arrivée n’est pas validée est libérée et
+-   comptée absente, et ne repart pas en ligne. Comme la Console, les mots des chiffres passent au singulier à 0 et 1.
+-   Et la lumière du match (.lumiere) : sa force (--h) monte à mesure qu’on descend dans la page. */
++   30 gardées, 23 arrivés, 7 encore attendus, 18 sans réservation, 5 encore en ligne. Comme la Console, les mots des
++   chiffres passent au singulier à 0 et 1. Et la lumière du match (.lumiere, la page anglaise) : sa force (--h) monte
++   à mesure qu’on descend dans la page. */
+ (function () {
+   "use strict";
+ 
+@@ -1041,165 +1040,196 @@
+   }
+ 
+   var figure = document.querySelector(".salle-soir");
+-  if (!figure) return;
+-  var sieges = figure.querySelectorAll(".salle__tables i");
+-  if (sieges.length !== 80) return;
++  var scene = figure && figure.querySelector(".salle__scene");
++  if (!scene) return;
++  var lieux = scene.querySelectorAll("use[href^='#p'], use[href^='#t']");
++  if (lieux.length !== 80) return;
+   var calme = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+ 
+-  // L’ordre de la soirée : un tirage fixe (Park-Miller, graine 11), le même qui a écrit les sièges du HTML.
+-  var graine = 11;
+-  var tirage = [];
+-  for (var n = 0; n < 80; n += 1) {
+-    graine = (graine * 16807) % 2147483647;
+-    tirage.push([graine, n]);
+-  }
+-  tirage.sort(function (a, b) { return a[0] - b[0]; });
+-  var ordre = tirage.map(function (t) { return sieges[t[1]]; });
++  // Le groupe de chaque place, dans l’ordre du dessin (une lettre : a à r, les 18 tables, rang par rang depuis l’écran ;
++  // s et t, le comptoir), puis l’ordre des groupes : qui passe sur Baromatch, qui est gardé (et arrive), qui s’assoit
++  // sans réservation. Le dessin de la scène est fait avec les mêmes.
++  var G = "sssaastaatbbtggtbbccgghhmmccddhhiimmnnddeeiijjnnooeeffjjkkooppffkkllppqqllqqrrrr";
++  var ordre = function (lettres) {
++    var r = [];
++    for (var k = 0; k < lettres.length; k += 1) r[lettres.charCodeAt(k) - 97] = k;
++    return function (a, b) { return r[G.charCodeAt(a) - 97] - r[G.charCodeAt(b) - 97] || a - b; };
++  };
++  var parBaro = [];
++  for (var n = 0; n < 80; n += 1) parBaro.push(n);
++  parBaro.sort(ordre("bdfgiknpsrlacehjmoqt"));
++  var parGarde = ordre("gndskbpfirlacehjmoqt");
++  var parSans = ordre("amtjeqchlorsbdfgiknp");
+ 
+-  var CAPACITE = 80;
+-  var ENVOI = 240; // les minutes depuis 17:00 : 21:00
+-  var FIN = 270;   // 21:30, l’heure où les places gardées sont libérées
++  var ENVOI = 180;      // les minutes depuis 18:00 : le coup d’envoi, 21:00
+   var DUREE_MS = 8000;
++  // L’heure ne court pas d’un pas égal : 18:00 à 18:20 en 1,8 s (les places s’allument), 19:00 à 3,6 s, 20:55 à 7 s.
++  var REPERES = [[0, 0], [1800, 20], [3600, 60], [7000, 175], [DUREE_MS, ENVOI]];
++  var MOMENTS = [25, 60, 120, ENVOI]; // sans mouvement : d’un moment au suivant
+   var PAUSE = "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z";
+   var LECTURE = "M7 4.5v15l12-7.5z";
+   var quota = 35;
+-  // 17:00 d’abord, si la page l’a montré (son style, @media (scripting: enabled)) et ne l’a pas déjà remplacé par
+-  // 21:00 (l’amorce le fait quand ce script tarde plus de 12 s) ; sinon 21:00, jusqu’à la lecture.
+-  var a17h = !calme && !figure.hasAttribute("data-vivant")
+-    && Boolean(window.matchMedia && window.matchMedia("(scripting: enabled)").matches);
+-  var minute = a17h ? 0 : ENVOI;
+-  var seule = !calme;          // la soirée se joue d’elle-même, tant qu’on ne touche à rien
+-  var depuisLeDebut = !a17h;   // le premier « Rejouer » (ou la première lecture) repart de 17:00
++
++  var $ = function (selecteur) { return figure.querySelector(selecteur); };
++  var lieu = {
++    heure: $(".salle__heure .v21"),
++    recit: $(".salle__recit .v21"),
++    arrives: $(".salle__arrives b.v21"),
++    arrivesMot: $(".salle__arrives span.v21"),
++    attendus: $(".salle__attendus b.v21"),
++    attendusMot: $(".salle__attendus span.v21"),
++    mots: $("#salle-mots"),
++    quota: $("#salle-quota"),
++    curseur: $("#salle-heure"),
++    jouer: $("#salle-jouer"),
++    aiguilleH: scene.querySelector("#sAh"),
++    aiguilleM: scene.querySelector("#sAm"),
++    porte: scene.querySelector(".porte"),
++  };
++  var icone = lieu.jouer.querySelector("path");
+ 
+   var lisse = function (t, a, b) {
+-    var u = Math.min(1, Math.max(0, (t - a) / (b - a)));
+-    return u * u * (3 - 2 * u);
++    var v = Math.min(1, Math.max(0, (t - a) / (b - a)));
++    return v * v * (3 - 2 * v);
+   };
+   var heure = function (m) {
+-    var total = 17 * 60 + m;
+-    var h = Math.floor(total / 60);
++    var total = 18 * 60 + Math.floor(m);
+     var mn = total % 60;
+-    return (h < 10 ? "0" : "") + h + ":" + (mn < 10 ? "0" : "") + mn;
++    return Math.floor(total / 60) + ":" + (mn < 10 ? "0" : "") + mn;
+   };
+-  var RECITS = [
+-    [0, function (q) { return "17:00 · Tu ouvres " + q + " places sur Baromatch. Les " + (CAPACITE - q) + " autres restent à toi."; }],
+-    [60, function () { return "18:00 · Les fans gardent leur place. Tu vois qui vient, et à combien."; }],
+-    [120, function () { return "19:00 · La porte valide les arrivées d’un scan. Ceux qui entrent sans l’appli se comptent d’un toucher."; }],
+-    [ENVOI, function () { return "21:00 · Coup d’envoi. Tu sais qui est là, et qui est encore attendu."; }],
+-    [FIN, function () { return "21:30 · Les places gardées sont libérées : une arrivée pas validée compte absente."; }],
+-  ];
+-
+-  var dans = function (selecteur) { return figure.querySelector(selecteur + " .v21"); };
+-  var chiffres = figure.querySelectorAll(".kpi b .v21");
+-  // Le mot qui s’accorde avec un chiffre (data-mot), au pluriel puis au singulier (0 et 1), comme dans la Console ;
+-  // null : invariable. À 17:00, avant ce script, la page a déjà ses mots au singulier (les .v17).
+-  var MOTS = [null, ["arrivés", "arrivé"], ["attendus", "attendu"], null, ["places", "place"]];
+-  var tuiles = figure.querySelectorAll(".kpi");
+-  var surQuota = figure.querySelectorAll(".kpi small")[1];
+-  var lieux = {
+-    heure: dans(".salle-soir__heure"),
+-    recit: dans(".salle-soir__recit"),
+-    ecran: figure.querySelector(".salle__ecran"),
+-    quota: figure.querySelector("#salle-quota span"),
+-    curseur: figure.querySelector("#salle-curseur"),
+-    jouer: figure.querySelector("#salle-jouer"),
++  var compte = function (nombre, un, plusieurs) { return nombre + " " + (nombre > 1 ? plusieurs : un); };
++  var ecrire = function (element, texte) { if (element.textContent !== texte) element.textContent = texte; };
++  var recit = function (m) {
++    if (m >= ENVOI) return "Coup d’envoi. Tu sais qui est là, et qui est encore attendu.";
++    if (m >= 60) return "La porte valide les arrivées d’un scan. Les autres entrent aussi.";
++    if (m >= 25) return "Les fans gardent leur place. Tu vois qui vient, et à combien.";
++    return "Tu ouvres " + quota + " places sur Baromatch. Les " + (80 - quota) + " autres restent à toi.";
+   };
+-  var icone = lieux.jouer.querySelector("path");
+ 
++  var minute = ENVOI;
++  var arrivesAvant = -1;
++  var lecture = null;
+   var dessiner = function () {
+-    var ouvert = minute <= ENVOI;
+-    var prisFin = Math.round(quota * 30 / 35);
+-    var arrivesFin = Math.round(prisFin * 23 / 30);
+-    var tard = Math.round((prisFin - arrivesFin) * 3 / 7);
+-    var pris = Math.round(lisse(minute, 0, 225) * prisFin);
+-    var arrives = ouvert ? Math.round(lisse(minute, 110, ENVOI) * arrivesFin)
+-      : arrivesFin + Math.round(Math.min(1, (minute - ENVOI) / 20) * tard);
+-    var liberes = minute >= FIN ? prisFin - arrivesFin - tard : 0;
+-    var sans = Math.round(lisse(minute, 90, ENVOI) * Math.min(18, CAPACITE - quota));
+-    ordre.forEach(function (siege, i) {
+-      var e;
+-      if (i < quota) e = i < arrives ? "a" : i < pris - liberes ? "g" : i < pris ? "l" : "e";
+-      else e = i - quota < sans ? "s" : "l";
+-      if (siege.getAttribute("data-e") !== e) siege.setAttribute("data-e", e);
++    var m = Math.floor(minute);
++    var pris = Math.round(lisse(m, 4, 165) * Math.round(quota * 30 / 35));
++    var arrives = Math.round(lisse(m, 55, 178) * Math.round(Math.round(quota * 30 / 35) * 23 / 30));
++    var sans = Math.round(lisse(m, 70, 180) * Math.min(18, 80 - quota));
++    var etat = [];
++    var baro = parBaro.slice(0, quota);
++    baro.slice().sort(parGarde).forEach(function (p, h) {
++      etat[p] = h < arrives ? "a" : h < pris ? "g" : m >= baro.indexOf(p) / 4 ? "e" : "l";
+     });
+-    var valeurs = [arrives + sans, arrives, pris - liberes - arrives, sans, quota - pris];
+-    for (var k = 0; k < chiffres.length; k += 1) {
+-      chiffres[k].textContent = String(valeurs[k]);
+-      var mot = MOTS[k] && tuiles[k].querySelector("[data-mot]");
+-      if (mot) mot.textContent = MOTS[k][valeurs[k] <= 1 ? 1 : 0];
++    parBaro.slice(quota).sort(parSans).forEach(function (p, s) { etat[p] = s < sans ? "s" : "l"; });
++    for (var k = 0; k < 80; k += 1) {
++      var avant = lieux[k].getAttribute("href");
++      var voulu = avant.slice(0, 2) + etat[k];
++      if (avant === voulu) continue;
++      lieux[k].setAttribute("href", voulu);
++      lieux[k].setAttribute("data-a", "");
++    }
++    // À la porte, le téléphone s’éclaire quand une arrivée de plus est validée.
++    if (lecture && !calme && arrives > arrivesAvant && arrivesAvant >= 0 && lieu.porte) {
++      lieu.porte.classList.remove("vu");
++      lieu.porte.getBoundingClientRect();
++      lieu.porte.classList.add("vu");
+     }
+-    if (surQuota) surQuota.textContent = "/" + quota;
+-    var recit = "";
+-    RECITS.forEach(function (r) { if (minute >= r[0]) recit = r[1](quota); });
+-    lieux.recit.textContent = recit;
+-    lieux.heure.textContent = heure(minute);
+-    lieux.ecran.textContent = heure(Math.min(minute, ENVOI));
+-    if (lieux.quota.textContent !== String(quota)) lieux.quota.textContent = String(quota);
+-    lieux.curseur.value = String(minute);
+-    lieux.curseur.setAttribute("aria-valuetext", heure(minute));
++    arrivesAvant = arrives;
++    var texte = recit(m);
++    if (lieu.recit.textContent !== texte) {
++      lieu.recit.textContent = texte;
++      if (lecture && lieu.recit.animate) lieu.recit.animate([{ opacity: 0 }, { opacity: 1 }], { duration: calme ? 200 : 420, easing: "ease-out" });
++    }
++    var h = heure(m);
++    ecrire(lieu.heure, h);
++    ecrire(lieu.arrives, String(arrives));
++    ecrire(lieu.arrivesMot, arrives > 1 ? "arrivés" : "arrivé");
++    ecrire(lieu.attendus, String(pris - arrives));
++    ecrire(lieu.attendusMot, pris - arrives > 1 ? "attendus" : "attendu");
++    ecrire(lieu.quota, String(quota));
++    ecrire(lieu.mots, "À " + h + " : " + compte(arrives + sans, "personne", "personnes") + " dans le bar sur 80 places. "
++      + compte(pris, "place gardée", "places gardées") + " sur Baromatch : " + compte(arrives, "arrivé, validé", "arrivés, validés")
++      + " à la porte, et " + compte(pris - arrives, "encore attendu", "encore attendus") + ". " + compte(sans, "entré", "entrés")
++      + " sans réservation. " + compte(quota - pris, "place encore en ligne", "places encore en ligne") + ".");
++    lieu.curseur.value = String(m);
++    lieu.curseur.setAttribute("aria-valuetext", h);
++    // L’horloge du mur : l’heure de 18:00 (en bas) à 21:00 (à gauche), la minute fait trois tours.
++    lieu.aiguilleH.setAttribute("transform", "rotate(" + (180 + minute / 2).toFixed(1) + ")");
++    lieu.aiguilleM.setAttribute("transform", "rotate(" + ((minute % 60) * 6).toFixed(1) + ")");
+   };
+ 
+-  // La lecture : de l’heure où l’on est jusqu’à 21:30. Sans mouvement, d’un moment de la soirée au suivant.
+-  var lecture = null;
+-  var bouton = function (enCours) {
+-    icone.setAttribute("d", enCours ? PAUSE : LECTURE);
+-    lieux.jouer.setAttribute("aria-label", enCours ? "Mettre la soirée en pause"
+-      : minute > 0 && minute < FIN && !depuisLeDebut ? "Reprendre la soirée" : "Rejouer la soirée");
++  // La lecture : de l’heure où l’on est jusqu’au coup d’envoi. Sans mouvement, d’un moment de la soirée au suivant.
++  var aLHeure = function (t) {
++    for (var k = 1; k < REPERES.length; k += 1) {
++      var a = REPERES[k - 1], b = REPERES[k];
++      if (t <= b[0]) return a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]);
++    }
++    return ENVOI;
++  };
++  var auTemps = function (m) {
++    for (var k = 1; k < REPERES.length; k += 1) {
++      var a = REPERES[k - 1], b = REPERES[k];
++      if (m <= b[1]) return a[0] + (b[0] - a[0]) * (m - a[1]) / (b[1] - a[1]);
++    }
++    return DUREE_MS;
++  };
++  var bouton = function () {
++    icone.setAttribute("d", lecture ? PAUSE : LECTURE);
++    lieu.jouer.setAttribute("aria-label", lecture ? "Mettre la soirée en pause"
++      : minute > 0 && minute < ENVOI ? "Reprendre la soirée" : "Rejouer la soirée");
+   };
+   var arreter = function () {
+     if (!lecture) return;
+     window.cancelAnimationFrame(lecture.image);
+     window.clearTimeout(lecture.pas);
+     lecture = null;
+-    bouton(false);
++    bouton();
+   };
+   var jouer = function () {
+-    arreter();
+-    if (minute >= FIN || depuisLeDebut) minute = 0;
+-    depuisLeDebut = false;
++    if (minute >= ENVOI) minute = 0;
+     lecture = { image: 0, pas: 0 };
+-    bouton(true);
++    bouton();
+     dessiner();
+     if (calme) {
+       var suivant = function () {
+-        minute = RECITS.map(function (r) { return r[0]; }).filter(function (m) { return m > minute; })[0];
++        minute = MOMENTS.filter(function (m) { return m > minute; })[0];
+         dessiner();
+-        if (minute >= FIN) arreter();
++        if (minute >= ENVOI) arreter();
+         else lecture.pas = window.setTimeout(suivant, 1600);
+       };
+       lecture.pas = window.setTimeout(suivant, 1600);
+       return;
+     }
+-    var depart = minute;
+-    var t0 = null;
++    var debut = null;
++    var depuis = auTemps(minute);
+     var image = function (t) {
+-      if (t0 === null) t0 = t;
+-      minute = Math.min(FIN, Math.round(depart + (t - t0) / DUREE_MS * FIN));
++      if (debut === null) debut = t - depuis;
++      minute = Math.min(ENVOI, aLHeure(t - debut));
+       dessiner();
+-      if (minute >= FIN) arreter();
++      if (minute >= ENVOI) arreter();
+       else lecture.image = window.requestAnimationFrame(image);
+     };
+     lecture.image = window.requestAnimationFrame(image);
+   };
+ 
+-  // Les places sur Baromatch changent la salle, pas l’heure ; le curseur choisit l’heure, et la lecture repart de là.
++  // 18:00 d’abord, si la page l’a montré (son style, @media (scripting: enabled)) et ne l’a pas déjà remplacé par 21:00
++  // (l’amorce le fait quand ce script tarde plus de 12 s) ; sinon 21:00, jusqu’à la lecture.
++  var seule = !calme;
++  if (seule && !figure.hasAttribute("data-vivant") && window.matchMedia && window.matchMedia("(scripting: enabled)").matches) minute = 0;
+   figure.querySelectorAll("[data-pas]").forEach(function (b) {
+     b.addEventListener("click", function () {
+       seule = false;
+       quota = Math.max(10, Math.min(60, quota + Number(b.getAttribute("data-pas"))));
+       dessiner();
+-      if (!lecture) bouton(false);
+     });
+   });
+-  lieux.curseur.addEventListener("input", function () {
++  lieu.curseur.addEventListener("input", function () {
+     arreter();
+     seule = false;
+-    depuisLeDebut = false;
+-    minute = Number(lieux.curseur.value);
++    minute = Number(lieu.curseur.value);
+     dessiner();
+-    bouton(false);
++    bouton();
+   });
+-  lieux.jouer.addEventListener("click", function () {
++  lieu.jouer.addEventListener("click", function () {
+     seule = false;
+     if (lecture) arreter();
+     else jouer();
+@@ -1207,12 +1237,14 @@
+ 
+   dessiner();
+   figure.setAttribute("data-vivant", "");
+-  figure.querySelectorAll(".salle-soir__commandes [disabled]").forEach(function (e) { e.disabled = false; });
+-  if (!seule || typeof window.IntersectionObserver !== "function") return;
++  figure.querySelectorAll(".salle__commandes [disabled]").forEach(function (e) { e.disabled = false; });
++  bouton();
++  if (!seule || minute >= ENVOI) return;
++  if (typeof window.IntersectionObserver !== "function") return jouer();
+   new window.IntersectionObserver(function (entrees) {
+     if (!seule) return;
+     var visible = entrees.some(function (entree) { return entree.isIntersecting; });
+-    if (visible && !lecture && minute < FIN) jouer();
++    if (visible && !lecture && minute < ENVOI) jouer();
+     else if (!visible && lecture) arreter();
+-  }, { threshold: 0.5 }).observe(figure.querySelector(".salle"));
++  }, { threshold: 0.5 }).observe(scene);
+ })();

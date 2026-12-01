@@ -1,7 +1,80 @@
+diff --git a/pour-les-bars-amorce.js b/pour-les-bars-amorce.js
+--- a/pour-les-bars-amorce.js
++++ b/pour-les-bars-amorce.js
+@@ -49,15 +49,16 @@
+   var formulaire = document.getElementById("demande");
+   var secours = document.getElementById("demande-secours");
+ 
+-  // Le formulaire n’est pas venu : sa place revient au chemin e-mail. Rien à faire s’il est déjà affiché. Et « Ta
+-  // salle, ce soir », que la page montre à 17:00 en attendant le script, montre son état de 21:00, comme sans JavaScript.
++  // Le formulaire n’est pas venu : sa place revient au chemin e-mail. Rien à faire s’il est déjà affiché. Et les
++  // écrans de « Le même soir » (la page française), que la page n’affiche qu’à l’approche de leur section, par le
++  // script, s’affichent tout de suite, comme sans JavaScript.
+   function rendreLaPlace() {
+-    var salle = document.querySelector(".salle-soir");
+-    if (salle && !salle.hasAttribute("data-vivant")) salle.setAttribute("data-vivant", "");
+     if (!formulaire || !formulaire.hasAttribute("data-attente")) return;
+     formulaire.hidden = true;
+     formulaire.removeAttribute("data-attente");
+     if (secours) secours.hidden = false;
++    var soir = document.querySelector(".soir");
++    if (soir) soir.classList.add("est-proche");
+   }
+ 
+   if (formulaire) {
 diff --git a/pour-les-bars.css b/pour-les-bars.css
 --- a/pour-les-bars.css
 +++ b/pour-les-bars.css
-@@ -47,57 +47,6 @@
+@@ -1,36 +1,16 @@
+-/* Baromatch — la page « Pour les bars » (pour-les-bars.html), et elle seule : les autres pages ne chargent pas ce
+-   fichier. Ce qu’on ne voit qu’en descendant (les conditions, les quatre moments et leurs écrans, pour démarrer, ce
+-   que tu vois des fans) et le formulaire, qui ne s’affiche qu’avec son script.
+-   pour-les-bars-amorce.js demande ce fichier une fois le premier écran affiché (aussitôt en arrivant sur une ancre) ;
+-   sans JavaScript, le <noscript> de la tête le charge. Il vient après styles.css et le style de la page, dont il reprend
+-   les jetons (:root, dont le verre et l’ombre des écrans) et les classes (.titre-section, .boutique-promesses, la bande
+-   ambre .bars, .bouton-nuit, la capsule et, pour le formulaire, .panier__etiquette, .panier__champ, .panier__accord,
+-   .panier__envoyer). Aucune règle ici ne touche une autre page. Deux règles de la marque y reviennent : l’ambre est
+-   réservé aux actions (et à la lumière du bar), et jamais de spinner (une attente se dit par un verre qui se remplit).
++/* Baromatch — « Pour les bars » : la page anglaise (/en/for-bars/) et la page française (pour-les-bars.html), et elles
++   seules : les autres pages ne chargent pas ce fichier. pour-les-bars-amorce.js le demande une fois le premier écran
++   affiché (aussitôt en arrivant sur une ancre) ; sans JavaScript, le <noscript> de la tête le charge. Il vient après
++   styles.css et le style de chaque page, dont il reprend les jetons (:root, le verre) et les classes (.titre-section,
++   la capsule, et pour le formulaire .panier__etiquette, .panier__champ, .panier__accord, .panier__envoyer).
++   Tout ce qui suit, jusqu’au bloc « Ton bar, dans l’appli », sert la page anglaise telle qu’elle est (la lumière du
++   match, les conditions, les trois étapes, le formulaire et ses messages, le jour) ; la page française n’en garde que
++   le formulaire, ses messages et les questions. Le dernier bloc est à la page française seule (<main class="pour-bars
++   ton-bar">) : la page anglaise ne porte pas cette classe. Deux règles de la marque : l’ambre est réservé aux actions
++   (et, dans les écrans, à « sa place »), et jamais de spinner (une attente se dit par un verre qui se remplit).
+ 
+-   Le style de la page (dans la tête de pour-les-bars.html, sans autre commentaire qu’un renvoi ici, pour tenir dans
+-   peu d’allers-retours) : tout ce qu’on voit en arrivant, du téléphone au très grand écran, puis la carte du formulaire
+-   et les questions, qu’on voit en arrivant par #proposer. Une règle qui touche ce qu’on voit en arrivant va là, pas ici.
+-   Ce qu’il faut savoir de ses règles :
+-   - la lumière du match (.lumiere) : sa boîte fixe, derrière la page ; ses halos sont ici ;
+-   - à 1100 px et plus, l’ouverture prend au moins toute la hauteur de l’écran : rien de ce qui la suit n’est à l’écran
+-     en arrivant, et ces sections ont leurs règles ici ;
+-   - ta salle, ce soir (.salle-soir) : le titre, l’heure, le récit, la boîte de la scène, les chiffres, les boutons et
+-     la légende. Les textes sont dans leur état de 21:00 dès le HTML ; avec un script et sans « réduire les
+-     animations », ils s’affichent d’abord à 17:00 (@media (scripting: enabled)), puis pour-les-bars.js remplit la
+-     salle jusqu’au coup d’envoi la première fois qu’on la voit ; avec « réduire les animations » ou sans script, elle
+-     reste à 21:00. Les boutons sont dans le HTML, inactifs tant que le script ne les a pas branchés (rien n’apparaît ni
+-     ne bouge à son arrivée). La scène elle-même (le sol, le mur, les sièges) est ici ;
+-   - à côté de « Pour les bars », le lien du fan arrivé ici par erreur (sa marge négative lui donne 44 px à toucher
+-     sans grandir la ligne) ; sous la phrase d’ouverture, la ligne d’état ; sous les boutons, la phrase du prix ;
+-   - la carte du formulaire (opaque : la lumière ne passe pas sous les champs) et la mise en page du formulaire
+-     (grille, marges, bord des champs, piège à robots, petit verre du bouton caché, lien Confidentialité sous la case,
+-     bouton d’envoi effacé par son attribut hidden) : pour-les-bars-amorce.js lui fait prendre sa place, invisible
+-     (data-attente), dès que la page est lue, et il apparaît là avec son script, sans rien pousser et sans attendre ce
+-     fichier. Sans JavaScript, ou si le formulaire ne vient pas, il reste caché et le chemin e-mail (.sans-js,
+-     #demande-secours) est en haut de la carte ;
+-   - les questions, qu’on voit au-dessus de la carte en arrivant par #proposer ;
+-   - le jour (<html class="jour">) : ce que ce fichier peint en dur pour la nuit, repris en clair dans son dernier bloc. */
++   Le style de chaque page (dans sa tête) a tout ce qu’on voit en arrivant, et la carte du formulaire et les questions,
++   qu’on voit en arrivant par #proposer. Une règle qui touche ce qu’on voit en arrivant va là, pas ici. */
+ /* La lumière du match : une boîte fixe derrière la page (sa place est dans le style de la page), et ici ses halos, des
+    dégradés radiaux sans flou. ::before, les deux clubs inventés des écrans de démonstration (Alvène, sarcelle, en haut à
+    gauche ; Orvèle, indigo, en haut à droite) ; ::after, l’ambre du bar, en bas. Leur force suit --h, que
+@@ -47,57 +27,6 @@
  .lumiere::before{ transform: translate3d(0, calc(var(--h) * -4vmax), 0); animation: pb-allumer 900ms ease-out; }
  .lumiere::after{ transform: translate3d(0, calc(var(--h) * -7vmax), 0); animation: pb-allumer 1400ms ease-out; }
  }
@@ -59,7 +132,7 @@ diff --git a/pour-les-bars.css b/pour-les-bars.css
  /* Les survols de ce qu’on voit en arrivant (le style de la page n’a que les états au repos). */
  .capsule--verre:hover{ background: rgba(255, 255, 255, 0.15); color: var(--texte); }
  .lien-fleche:hover, .lien-fan:hover{ color: var(--ambre); text-decoration-color: currentColor; }
-@@ -106,21 +55,6 @@
+@@ -106,21 +35,6 @@
  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
  .lien-fleche:hover svg{ transform: translateY(2px); }
  }
@@ -81,7 +154,7 @@ diff --git a/pour-les-bars.css b/pour-les-bars.css
  /* ---------- Comment ça marche : trois étapes ---------- */
  .marche__etapes{ display: grid; gap: 14px; margin: 36px 0 0; }
  @media (min-width: 900px) {
-@@ -149,13 +83,6 @@
+@@ -149,13 +63,6 @@
     liens du bas, qui sont l’action du fan et du partenaire. */
  .conditions__liste a, .marche .chapo a, .questions a{ color: var(--texte-doux); text-decoration: underline; text-decoration-color: rgba(247, 247, 249, 0.4); text-underline-offset: 0.2em; }
  .conditions__liste a:hover, .marche .chapo a:hover, .questions a:hover{ color: var(--texte); text-decoration-color: currentColor; }
@@ -95,7 +168,7 @@ diff --git a/pour-les-bars.css b/pour-les-bars.css
  /* ---------- Propose ton bar : le formulaire ---------- */
  /* Les champs reprennent .panier__etiquette et .panier__champ de la boutique (52 px, fond de nuit, rayon 14) ; leur
     grille, les marges, le piège à robots et le bord des champs sont dans le style de la page : le formulaire y prend
-@@ -303,7 +230,7 @@
+@@ -303,7 +210,7 @@
  .jour .lumiere{ opacity: 0.14; }
  /* Les cartes sont blanches sur le crème : un filet et l’ombre douce de l’accueil (--ombre-carte), à la place du reflet de verre,
     qui est blanc sur du blanc. */
@@ -104,7 +177,7 @@ diff --git a/pour-les-bars.css b/pour-les-bars.css
  /* Le numéro d’une étape : un disque de nuit, son chiffre clair (il suivait --texte, du bleu nuit sur du bleu nuit). */
  .jour .marche__numero span{ color: #F7F7F9; box-shadow: none; }
  /* Les liens dans le texte : le même souligné, en bleu nuit. */
-@@ -324,8 +251,145 @@
+@@ -324,8 +231,164 @@
  /* Les conditions : un bloc plat et clair, sans lueur ni verre (les conditions en mots, une par ligne). */
  .jour .conditions__liste li{ background: var(--carte); box-shadow: inset 0 0 0 1px var(--trait); color: #2A2D38; }
  .jour .conditions__liste li strong{ color: var(--texte); }
@@ -133,13 +206,23 @@ diff --git a/pour-les-bars.css b/pour-les-bars.css
 +.soir__tete{ grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: 48px; }
 +}
 +.soir__chapo{ max-width: 20rem; margin: 0; color: var(--texte-doux); font-size: 1.125rem; line-height: 1.45; }
-+/* Au téléphone, les trois moments sur une rangée, collés en haut de l’écran tant que la section est là. */
-+.moments{ position: sticky; top: 10px; z-index: 4; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; width: 100%; min-width: 0; margin: 32px 0 0; padding: 5px; border: 0; border-radius: 28px; background: var(--fond-releve); box-shadow: inset 0 0 0 1px var(--trait), 0 10px 24px -16px rgba(10, 11, 16, 0.4); }
++/* Le choix des trois moments. Au téléphone, c’est la charnière : entre l’écran du fan (au-dessus) et le tien (en dessous),
++   les deux à portée de pouce ; l’ordre du HTML ne change pas (le choix vient avant les écrans). */
++.moments{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; width: 100%; min-width: 0; margin: 32px 0 0; padding: 5px; border: 0; border-radius: 28px; background: var(--fond-releve); box-shadow: inset 0 0 0 1px var(--trait); }
 +@media (min-width: 720px){
 +.moments{ display: flex; width: fit-content; max-width: 100%; margin: 40px auto 0; }
 +}
 +@media (min-width: 960px){
-+.moments{ position: static; margin-top: 32px; }
++.moments{ margin-top: 32px; }
++}
++@media (max-width: 959px){
++.ton-bar .soir{ display: flex; flex-direction: column; }
++.soir .soir__scene{ display: contents; }
++.soir__scene > .soir__cote:first-child{ order: 1; margin-top: 36px; }
++.moments{ order: 2; margin-top: 40px; }
++.soir__phrases{ order: 3; }
++.soir__cote--toi{ order: 4; }
++.soir__note{ order: 5; }
 +}
 +.moments label{ position: relative; isolation: isolate; display: grid; place-items: center; min-height: 52px; padding: 6px 4px; border-radius: 23px; color: var(--texte-doux); font-size: 0.875rem; font-weight: 700; font-stretch: 92%; line-height: 1.15; text-align: center; text-wrap: balance; cursor: pointer; }
 +@media (min-width: 720px){
@@ -165,7 +248,7 @@ diff --git a/pour-les-bars.css b/pour-les-bars.css
 +.soir__scene{ grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: stretch; margin-top: 34px; }
 +}
 +.soir__cote{ display: flex; flex-direction: column; align-items: center; gap: 24px; min-width: 0; margin: 0; }
-+.soir__cote + .soir__cote{ margin-top: 44px; padding-top: 44px; border-top: 1px solid var(--trait); }
++.soir__cote + .soir__cote{ margin-top: 36px; }
 +@media (min-width: 960px){
 +.soir__cote{ padding: 4px 24px 0; }
 +.soir__cote + .soir__cote{ margin-top: 0; padding-top: 4px; border-top: 0; border-left: 1px solid var(--trait); }
@@ -176,6 +259,8 @@ diff --git a/pour-les-bars.css b/pour-les-bars.css
 +.soir .tel{ --tel: 256px; }
 +}
 +.tel__ecran.pile{ display: grid; }
++/* Sur un vrai écran, l’îlot plus petit et plus haut : il ne couvre rien de ce que l’écran montre. */
++.tel--photo .tel__ecran::before{ top: 1.5cqw; left: 37cqw; width: 26cqw; height: 6.6cqw; }
 +.pile{ display: grid; align-items: start; justify-items: center; width: 100%; }
 +@media (min-width: 960px){
 +.pile{ flex: 1; align-items: center; }
@@ -183,7 +268,13 @@ diff --git a/pour-les-bars.css b/pour-les-bars.css
 +.pile > *, .tel__ecran.pile > img{ grid-area: 1 / 1; }
 +/* Les cadres de la Console : le même bord de métal que le téléphone, la même vitre. */
 +.cadre{ border: 3px solid transparent; border-radius: 24px; padding: 8px; background: linear-gradient(#0B0C10, #0B0C10) padding-box, linear-gradient(145deg, #D3D6DC, #60646E 9%, #2A2C33 28%, #1B1C21 55%, #3C3F48 80%, #B4B8C1) border-box; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 1px 1px rgba(10, 11, 16, 0.2), 0 14px 26px -10px rgba(10, 11, 16, 0.3), 0 44px 80px -28px rgba(10, 11, 16, 0.45); }
-+.cadre > img{ display: block; width: 100%; border-radius: 14px; }
++.cadre__ecran{ overflow: hidden; border-radius: 14px; background: #0A0B10; }
++.cadre--panneau .cadre__ecran{ aspect-ratio: 360 / 538; }
++.cadre--console .cadre__ecran{ aspect-ratio: 640 / 326; }
++.cadre__ecran img{ display: block; width: 100%; height: 100%; }
++/* Dans cette section, une ombre plus courte : elle ne tombe pas sur la légende qui suit (le contraste du texte gris). */
++.soir .tel__coque, .soir .cadre{ box-shadow: inset 0 0 0 0.35cqw rgba(255, 255, 255, 0.07), 0 1px 1px rgba(10, 11, 16, 0.2), 0 12px 22px -10px rgba(10, 11, 16, 0.3), 0 30px 50px -26px rgba(10, 11, 16, 0.4); }
++.soir .cadre{ box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 1px 1px rgba(10, 11, 16, 0.2), 0 12px 22px -10px rgba(10, 11, 16, 0.3), 0 30px 50px -26px rgba(10, 11, 16, 0.4); }
 +.cadre .exemple{ left: 22px; top: -13px; }
 +.cadre--panneau{ width: min(300px, 100%); }
 +.cadre--console{ width: 100%; }
@@ -191,9 +282,10 @@ diff --git a/pour-les-bars.css b/pour-les-bars.css
 +.cadre--panneau{ width: 368px; }
 +.cadre--console{ width: min(620px, 100%); }
 +}
-+/* La loupe : le haut de la même page « Ce soir », en grand (les chiffres se lisent au téléphone). */
-+.loupe{ position: relative; overflow: hidden; width: 94%; margin: -18px auto 0; aspect-ratio: 460 / 160; border: 3px solid #FFFFFF; border-radius: 16px; background: #0A0B10; box-shadow: 0 18px 36px -14px rgba(10, 11, 16, 0.5); }
-+.loupe img{ display: block; width: calc(1280 / 460 * 100%); max-width: none; margin: calc(-122 / 460 * 100%) 0 0 calc(-88 / 460 * 100%); }
++/* La loupe : le haut de la même page « Ce soir », à sa taille réelle (object-fit: none : un pixel de l’image pour un
++   pixel de la page), là où sont les chiffres ; ils se lisent au téléphone. */
++.loupe{ position: relative; overflow: hidden; width: 94%; height: 164px; margin: -18px auto 0; border: 3px solid #FFFFFF; border-radius: 16px; background: #0A0B10; box-shadow: 0 18px 36px -14px rgba(10, 11, 16, 0.5); }
++.loupe img{ display: block; width: 100%; height: 158px; object-fit: none; object-position: -88px -122px; }
 +@media (min-width: 960px){
 +.loupe{ width: 86%; margin-top: -26px; }
 +}
@@ -262,11 +354,11 @@ diff --git a/pour-les-bars.html b/pour-les-bars.html
  <meta name="viewport" content="width=device-width, initial-scale=1">
  <!-- La politique, règle par règle : tests/pour-les-bars.spec.mjs (POLITIQUE), qui donne aussi l’empreinte du style. -->
 -<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-4lzN7A7BYQWHq3O0Dkux1IYgDixuC8138FzwB9Lkdk8='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
-+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-+okOqa/OcarK2IEEtg+5lvqUDxOtu75Rjs3etmnNIG4='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
++<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-keDVmbPqDEpYT/j79QsMD9k3kJ9u40B+AF6xIv/CNx8='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
  <title>Les soirs de match, ton bar sur Baromatch — Pour les bars</title>
  <meta name="description" content="Baromatch montre ton bar aux fans qui cherchent où regarder le match et garde leurs places. Gratuit pendant le lancement. Propose ton bar.">
  <meta name="robots" content="max-image-preview:large">
-@@ -19,193 +19,159 @@
+@@ -19,193 +19,163 @@
  <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
  <link rel="stylesheet" href="/styles.css">
  <style>
@@ -318,7 +410,7 @@ diff --git a/pour-les-bars.html b/pour-les-bars.html
 +.essai__nom{ flex: 1 1 11rem; }
 +.essai__arr{ flex: 0 1 8rem; min-width: 8rem; }
 +.essai label{ display: block; margin: 0 0 6px; color: var(--texte-doux); font-size: 0.875rem; font-weight: 650; line-height: 1.3; }
-+.essai__champ{ display: block; width: 100%; height: 52px; margin: 0; padding: 0 14px; border: 1px solid var(--champ-bord); border-radius: 14px; background: var(--carte); color: var(--texte); font: inherit; font-size: 1.125rem; font-weight: 700; box-shadow: 0 10px 24px -14px rgba(10, 11, 16, 0.35); }
++.essai__champ{ display: block; width: 100%; height: 52px; margin: 0; padding: 0 14px; border: 1px solid var(--champ-bord); border-radius: 14px; background: var(--carte); color: var(--texte); font: inherit; font-size: 1.125rem; font-weight: 700; }
 +select.essai__champ{ appearance: none; padding-right: 30px; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 20px) 23px, calc(100% - 15px) 23px; background-size: 5px 5px; background-repeat: no-repeat; cursor: pointer; }
 +.essai__aide{ flex: 1 1 100%; margin: 0; color: var(--texte-discret); font-size: 0.875rem; line-height: 1.4; }
 +@media (scripting: none){ .essai{ display: none; } }
@@ -339,6 +431,10 @@ diff --git a/pour-les-bars.html b/pour-les-bars.html
 +.tel__ecran::after{ content: ""; position: absolute; z-index: 3; inset: 0; background: linear-gradient(122deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03) 26%, rgba(255, 255, 255, 0) 40%); pointer-events: none; }
 +.tel__ecran img{ display: block; width: 100%; height: 100%; }
 +.cadre{ position: relative; }
++/* Les écrans de « Le même soir » ne s’affichent (et ne se chargent) qu’à l’approche de leur section (est-proche,
++   pour-les-bars.js) : au premier affichage, rien d’autre que la page ne part. Leur place est gardée. Sans script, ils
++   sont là, paresseux. */
++@media (scripting: enabled){ .soir:not(.est-proche) img{ display: none; } }
  
 -.capsule, .pour-bars .panier__envoyer, .pour-bars .bouton-nuit { transition: transform 150ms ease-out, background-color 150ms ease-out; }
 -.capsule { gap: 10px; }
@@ -358,7 +454,7 @@ diff --git a/pour-les-bars.html b/pour-les-bars.html
 +.fiche__haut{ display: flex; justify-content: space-between; margin: 4.1cqw -1cqw 0; }
 +.fiche__haut i{ display: grid; place-items: center; width: 11cqw; height: 11cqw; border-radius: 50%; background: rgba(255, 255, 255, 0.09); box-shadow: inset 0 0 0 0.25cqw rgba(255, 255, 255, 0.2); }
 +.fiche__haut svg{ width: 4.6cqw; height: 4.6cqw; }
-+.fiche__lieu{ margin-top: 10cqw; overflow: hidden; color: rgba(247, 247, 249, 0.8); font-size: 3.65cqw; font-weight: 550; white-space: nowrap; text-overflow: ellipsis; }
++.fiche__lieu{ margin-top: 10cqw; overflow: hidden; color: rgba(247, 247, 249, 0.9); font-size: 3.65cqw; font-weight: 550; white-space: nowrap; text-overflow: ellipsis; }
 +.fiche__nom{ max-height: 33cqw; margin-top: 2.4cqw; overflow: hidden; font-size: 13.4cqw; font-weight: 780; line-height: 0.92; letter-spacing: -0.028em; overflow-wrap: anywhere; }
 +/* Pendant qu’on tape, un curseur fixe au bout du nom : c’est là que ça s’écrit. */
 +.ob:has(#essai-nom:focus) .fiche__nom::after{ content: ""; display: inline-block; width: 0.07em; height: 0.78em; margin-left: 0.05em; border-radius: 0.04em; background: #FFB13D; vertical-align: -0.02em; }
@@ -443,7 +539,7 @@ diff --git a/pour-les-bars.html b/pour-les-bars.html
 +  .ob__prix{ margin-top: 22px; font-size: 1.125rem; }
 +  .ob__actions{ margin-top: 18px; }
 +  .ob__etat{ margin-top: 18px; }
-+  .ob__objet{ --tel: clamp(240px, calc((100svh - 330px) / 2.08), 290px); gap: 24px; margin-top: 14px; }
++  .ob__objet{ --tel: clamp(240px, calc((100svh - 304px) / 2.08), 296px); width: 384px; gap: 22px; margin-top: 14px; }
 +  .essai{ order: 2; }
  }
 -.salle { position: relative; height: 196px; margin: 4px -8px 0; }
@@ -604,7 +700,7 @@ diff --git a/pour-les-bars.html b/pour-les-bars.html
  </style>
  <noscript><link rel="stylesheet" href="/pour-les-bars.css"></noscript>
  <meta property="og:type" content="website">
-@@ -256,90 +222,145 @@ textarea.panier__champ { height: auto; min-height: 100px; padding: 13px 16px; li
+@@ -256,90 +226,145 @@ textarea.panier__champ { height: auto; min-height: 100px; padding: 13px 16px; li
  </nav>
  </header>
  <!-- entete:fin -->
@@ -704,7 +800,7 @@ diff --git a/pour-les-bars.html b/pour-les-bars.html
 +  <section class="soir page" id="soir" aria-labelledby="titre-soir">
 +    <div class="soir__tete">
 +      <h2 class="titre-section" id="titre-soir">Le même soir, deux écrans</h2>
-+      <p class="soir__chapo">À gauche, ce que voit le fan. À droite, ce que tu vois.</p>
++      <p class="soir__chapo">D’un côté, ce que voit le fan. De l’autre, ce que tu vois. Choisis le moment&nbsp;: les deux changent ensemble.</p>
 +    </div>
 +    <fieldset class="moments">
 +      <legend class="visuellement-cache">Le moment de la soirée</legend>
@@ -734,7 +830,7 @@ diff --git a/pour-les-bars.html b/pour-les-bars.html
 +        <div class="pile">
 +          <div class="cadre cadre--panneau" data-m="1">
 +            <span class="exemple">Écran de démonstration</span>
-+            <img src="/img/bars/console-programme-reglages-360.webp" srcset="/img/bars/console-programme-reglages-360.webp 360w, /img/bars/console-programme-reglages-720.webp 720w" sizes="(min-width: 960px) 372px, 300px" width="360" height="538" loading="lazy" alt="La Console, pour le match Alvène – Orvèle&nbsp;: 35 places sur Baromatch sur 80 dans la salle, quand ouvrir les réservations, et jusqu’à quand garder les places.">
++            <div class="cadre__ecran"><img src="/img/bars/console-programme-reglages-360.webp" srcset="/img/bars/console-programme-reglages-360.webp 360w, /img/bars/console-programme-reglages-720.webp 720w" sizes="(min-width: 960px) 372px, 300px" width="360" height="538" loading="lazy" alt="La Console, pour le match Alvène – Orvèle&nbsp;: 35 places sur Baromatch sur 80 dans la salle, quand ouvrir les réservations, et jusqu’à quand garder les places."></div>
 +          </div>
 +          <div class="tel tel--photo" data-m="2">
 +            <span class="exemple">Écran de démonstration</span>
@@ -742,7 +838,7 @@ diff --git a/pour-les-bars.html b/pour-les-bars.html
 +          </div>
 +          <div class="cadre cadre--console" data-m="3">
 +            <span class="exemple">Écran de démonstration</span>
-+            <img src="/img/bars/console-ce-soir-640.webp" srcset="/img/bars/console-ce-soir-640.webp 640w, /img/bars/console-ce-soir-1280.webp 1280w" sizes="(min-width: 960px) 640px, calc(100vw - 52px)" width="640" height="326" loading="lazy" alt="La Console, « Ce soir à La Lucarne Lunaire », à 20:55&nbsp;: 41 personnes sur 80 dans le bar, 23 arrivés avec Baromatch, 7 encore attendus, 18 sans réservation, 5 places encore en ligne sur 35, et 1 en retard, vers 21:20.">
++            <div class="cadre__ecran"><img src="/img/bars/console-ce-soir-640.webp" srcset="/img/bars/console-ce-soir-640.webp 640w, /img/bars/console-ce-soir-1280.webp 1280w" sizes="(min-width: 960px) 640px, calc(100vw - 52px)" width="640" height="326" loading="lazy" alt="La Console, « Ce soir à La Lucarne Lunaire », à 20:55&nbsp;: 41 personnes sur 80 dans le bar, 23 arrivés avec Baromatch, 7 encore attendus, 18 sans réservation, 5 places encore en ligne sur 35, et 1 en retard, vers 21:20."></div>
 +            <div class="loupe" aria-hidden="true"><img src="/img/bars/console-ce-soir-1280.webp" width="1280" height="651" loading="lazy" alt=""></div>
 +          </div>
 +        </div>
@@ -815,7 +911,7 @@ diff --git a/pour-les-bars.html b/pour-les-bars.html
 +    <h2 class="titre-section" id="titre-demarrer">Pour démarrer</h2>
 +    <ol class="etapes">
 +      <li><p class="etapes__quand">Une minute</p><h3>Tu nous écris</h3><p>Ton bar, ton prénom, ton e-mail, ton quartier&nbsp;: quatre champs, en bas de cette page.</p></li>
-+      <li><p class="etapes__quand">Sous 48&nbsp;h</p><h3>Une personne te répond</h3><p>Par e-mail. On regarde ensemble ta salle, tes écrans, les matchs que tu diffuses, et ce qu’il te faut pour la porte.</p></li>
++      <li><p class="etapes__quand">Par e-mail</p><h3>Une personne te répond</h3><p>On regarde ensemble ta salle, tes écrans, les matchs que tu diffuses, et ce qu’il te faut pour la porte.</p></li>
 +      <li><p class="etapes__quand">Ta première soirée</p><h3>Tu ouvres tes places</h3><p>Si on avance ensemble, on crée ton bar et ton compte patron. Tu règles ta salle dans la Console, tu choisis tes matchs, et on t’explique l’appli de la porte.</p></li>
      </ol>
 -    <p class="chapo marche__resume">Sur l’appli Baromatch, les fans qui cherchent où voir le match trouvent ton bar et gardent leur place. Le fan choisit son match et voit les bars qui le diffusent. Tu choisis combien de places tu ouvres, et tes matchs. L’appli tourne déjà en test sur iPhone et Android. Elle arrive bientôt sur les stores, d’abord à Paris. Baromatch cherche ses premiers bars à Paris.</p>
@@ -824,7 +920,7 @@ diff --git a/pour-les-bars.html b/pour-les-bars.html
    </section>
  
    <section class="questions bloc page" aria-labelledby="titre-questions">
-@@ -436,8 +457,6 @@ textarea.panier__champ { height: auto; min-height: 100px; padding: 13px 16px; li
+@@ -436,8 +461,6 @@ textarea.panier__champ { height: auto; min-height: 100px; padding: 13px 16px; li
        <p class="formulaire__ailleurs">Tu préfères l’e-mail&nbsp;? <a href="mailto:contact@baromatch.fr">contact@baromatch.fr</a>. Tu nous as déjà écrit&nbsp;? Pas besoin de recommencer&nbsp;: on te répond.</p>
      </div>
    </section>
@@ -846,7 +942,7 @@ diff --git a/pour-les-bars.js b/pour-les-bars.js
  
  (function () {
    "use strict";
-@@ -1007,20 +1008,17 @@
+@@ -1007,20 +1008,18 @@
    afficheMur = Date.now();
  })();
  
@@ -873,12 +969,13 @@ diff --git a/pour-les-bars.js b/pour-les-bars.js
 +     lui-même ; l’événement « input » qui suit le range dans le brouillon du formulaire, comme une saisie. Un nom tapé,
 +     « Proposer mon bar » mène au formulaire et donne la main au premier champ encore vide. À côté du formulaire
 +     (ordinateur), une copie de la fiche suit le champ « Nom du bar », qu’il soit écrit ici ou là.
-+   « Le même soir, deux écrans » n’a pas besoin de script : ses trois moments sont des boutons radio, et
-+   pour-les-bars.css montre le moment choisi (:has(:checked)). */
++   « Le même soir, deux écrans » : ses trois moments sont des boutons radio, et pour-les-bars.css montre le moment
++   choisi (:has(:checked)), sans script ; le script n’y fait qu’une chose, afficher ses écrans quand la section approche
++   (est-proche) : ils ne partent pas avec la page. */
  (function () {
    "use strict";
  
-@@ -1040,179 +1038,112 @@
+@@ -1040,179 +1039,129 @@
      eclairer();
    }
  
@@ -969,29 +1066,20 @@ diff --git a/pour-les-bars.js b/pour-les-bars.js
 -      chiffres[k].textContent = String(valeurs[k]);
 -      var mot = MOTS[k] && tuiles[k].querySelector("[data-mot]");
 -      if (mot) mot.textContent = MOTS[k][valeurs[k] <= 1 ? 1 : 0];
-+  var essai = document.getElementById("essai-nom");
-+  var nom = document.getElementById("fiche-nom");
-+  if (!essai || !nom) return;
-+  var arr = document.getElementById("essai-arr");
-+  var ficheArr = document.getElementById("fiche-arr");
-+  var champBar = document.getElementById("demande-bar");
-+  var champVille = document.getElementById("demande-ville");
-+  var DEFAUT = nom.textContent;
-+  var TAILLES = 6;
-+  var noms = [nom];
-+  var lieux = [ficheArr];
-+  var ecrit = { bar: "", ville: "" }; // ce que l’essai a mis dans le formulaire, et rien d’autre
-+  var arrChoisi = false;
-+
-+  // La plus grande taille où le nom tient : deux lignes pour les deux premières, trois ensuite ; la dernière sinon.
-+  // Tout est en cqw dans le téléphone : la taille trouvée vaut pour la copie près du formulaire.
-+  function ajuster() {
-+    for (var t = 1; t <= TAILLES; t += 1) {
-+      if (t === 1) nom.removeAttribute("data-taille");
-+      else nom.setAttribute("data-taille", String(t));
-+      var style = window.getComputedStyle(nom);
-+      var ligne = parseFloat(style.lineHeight) || parseFloat(style.fontSize) || 1;
-+      if (Math.round(nom.scrollHeight / ligne) <= (t <= 2 ? 2 : 3)) break;
++  // « Le même soir » : ses écrans s’affichent, et se chargent, quand la section approche (600 px avant).
++  var soir = document.querySelector(".soir");
++  if (soir) {
++    if (!("IntersectionObserver" in window)) soir.classList.add("est-proche");
++    else {
++      var guetteur = new IntersectionObserver(function (vues) {
++        for (var v = 0; v < vues.length; v += 1) {
++          if (!vues[v].isIntersecting) continue;
++          soir.classList.add("est-proche");
++          guetteur.disconnect();
++          return;
++        }
++      }, { rootMargin: "600px 0px" });
++      guetteur.observe(soir);
      }
 -    if (surQuota) surQuota.textContent = "/" + quota;
 -    var recit = "";
@@ -1003,7 +1091,8 @@ diff --git a/pour-les-bars.js b/pour-les-bars.js
 -    lieux.curseur.value = String(minute);
 -    lieux.curseur.setAttribute("aria-valuetext", heure(minute));
 -  };
--
++  }
+ 
 -  // La lecture : de l’heure où l’on est jusqu’à 21:30. Sans mouvement, d’un moment de la soirée au suivant.
 -  var lecture = null;
 -  var bouton = function (enCours) {
@@ -1034,9 +1123,29 @@ diff --git a/pour-les-bars.js b/pour-les-bars.js
 -      };
 -      lecture.pas = window.setTimeout(suivant, 1600);
 -      return;
-+    for (var i = 1; i < noms.length; i += 1) {
-+      if (nom.hasAttribute("data-taille")) noms[i].setAttribute("data-taille", nom.getAttribute("data-taille"));
-+      else noms[i].removeAttribute("data-taille");
++  var essai = document.getElementById("essai-nom");
++  var nom = document.getElementById("fiche-nom");
++  if (!essai || !nom) return;
++  var arr = document.getElementById("essai-arr");
++  var ficheArr = document.getElementById("fiche-arr");
++  var champBar = document.getElementById("demande-bar");
++  var champVille = document.getElementById("demande-ville");
++  var DEFAUT = nom.textContent;
++  var TAILLES = 6;
++  var noms = [nom];
++  var lieux = [ficheArr];
++  var ecrit = { bar: "", ville: "" }; // ce que l’essai a mis dans le formulaire, et rien d’autre
++  var arrChoisi = false;
++
++  // La plus grande taille où le nom tient : deux lignes pour les deux premières, trois ensuite ; la dernière sinon.
++  // Tout est en cqw dans le téléphone : la taille trouvée vaut pour la copie près du formulaire.
++  function ajuster() {
++    for (var t = 1; t <= TAILLES; t += 1) {
++      if (t === 1) nom.removeAttribute("data-taille");
++      else nom.setAttribute("data-taille", String(t));
++      var style = window.getComputedStyle(nom);
++      var ligne = parseFloat(style.lineHeight) || parseFloat(style.fontSize) || 1;
++      if (Math.round(nom.scrollHeight / ligne) <= (t <= 2 ? 2 : 3)) break;
      }
 -    var depart = minute;
 -    var t0 = null;
@@ -1049,20 +1158,15 @@ diff --git a/pour-les-bars.js b/pour-les-bars.js
 -    };
 -    lecture.image = window.requestAnimationFrame(image);
 -  };
++    for (var i = 1; i < noms.length; i += 1) {
++      if (nom.hasAttribute("data-taille")) noms[i].setAttribute("data-taille", nom.getAttribute("data-taille"));
++      else noms[i].removeAttribute("data-taille");
++    }
 +  }
 +
 +  function ecrire(valeur) {
 +    for (var i = 0; i < noms.length; i += 1) noms[i].textContent = valeur || DEFAUT;
 +    ajuster();
-+  }
-+
-+  function versLaDemande(champ, cle, valeur) {
-+    if (!champ || (champ.value !== "" && champ.value !== ecrit[cle])) return;
-+    valeur = valeur.slice(0, champ.maxLength > 0 ? champ.maxLength : valeur.length);
-+    if (champ.value === valeur) return;
-+    champ.value = valeur;
-+    ecrit[cle] = valeur;
-+    champ.dispatchEvent(new Event("input", { bubbles: true }));
 +  }
  
 -  // Les places sur Baromatch changent la salle, pas l’heure ; le curseur choisit l’heure, et la lecture repart de là.
@@ -1072,6 +1176,15 @@ diff --git a/pour-les-bars.js b/pour-les-bars.js
 -      quota = Math.max(10, Math.min(60, quota + Number(b.getAttribute("data-pas"))));
 -      dessiner();
 -      if (!lecture) bouton(false);
++  function versLaDemande(champ, cle, valeur) {
++    if (!champ || (champ.value !== "" && champ.value !== ecrit[cle])) return;
++    valeur = valeur.slice(0, champ.maxLength > 0 ? champ.maxLength : valeur.length);
++    if (champ.value === valeur) return;
++    champ.value = valeur;
++    ecrit[cle] = valeur;
++    champ.dispatchEvent(new Event("input", { bubbles: true }));
++  }
++
 +  function tape() {
 +    return essai.value.replace(/\s+/g, " ").trim();
 +  }

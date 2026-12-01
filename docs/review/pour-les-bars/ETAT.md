@@ -72,3 +72,16 @@ montre), puis par la fusion du maestro.
 - Le formulaire, son script et la page anglaise (/en/for-bars/, qui partage la feuille et le script) restent
   intacts ; l’en-tête et le pied de page ne sont pas à cette mission.
 - Mise en ligne : seulement sur le oui du propriétaire, par le maestro.
+
+## Notes de la première session (1er décembre, 10 h 20 – 11 h 50)
+
+- **Ce qui a coûté le plus** : les deux constructeurs (environ 50 minutes chacun, la plus grosse part du travail), puis
+  les trois jurés (6 à 10 minutes chacun, en parallèle).
+- **Ce qui a mal tourné** : le guide du site n’était pas lisible d’ici (le maestro l’a transmis) ; la piste A a dépassé
+  le budget de transfert au téléphone et n’a pas relancé Lighthouse ; les vrais écrans montrés ensemble se
+  contredisent dans leurs chiffres (vu par les trois jurés, pas par moi avant eux) ; un message de commit a annoncé
+  525 tests au lieu de 523 (corrigé dans le suivant) ; un nom de fichier en capitales écrit dans cet état a été refusé
+  par le test des documents publics (corrigé avant l’envoi).
+- **À faire autrement** : donner aux constructeurs, dès le départ, le contrôle des budgets de `tests/budget-vitesse.spec.mjs`
+  à lancer eux-mêmes, et la règle « aucun écran ne contredit un autre » ; pour la piste choisie, lancer la relecture
+  « trois visiteurs » sur la page servie, pas seulement sur captures.

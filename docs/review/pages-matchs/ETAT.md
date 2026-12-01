@@ -40,6 +40,10 @@ pages refaites, la suite entière trois fois, Lighthouse et les budgets, les cap
   - **B « La salle »** : chaque page de match a sa salle dessinée (celle de l’accueil, en plus petit), les gens aux
     couleurs des deux vrais clubs, l’écran du fond montre le match ; « Ce soir », un écran par match ; un bar, sa salle
     d’après ce qu’il dit de lui. Module nouveau : `generateur/salle.mjs`, textes `generateur/contenu/salle.json`.
+  - Les captures des deux pistes à leur deuxième commit, et celles d’aujourd’hui, mêmes pages, mêmes réglages :
+    `captures/<avant|affiche|salle>-1-premiers-ecrans.jpg`, `-2-defilement-match.jpg`, `-3-ordinateur.jpg`,
+    `-4-regard-plisse.jpg` (ce dossier). Les deux pistes règlent déjà le défaut 2 : le fil d’une ligne, « English » sur
+    la même ligne, le match nommé dans le premier écran.
   - Règle commune : sur la page d’un match, la carte de Paris n’apparaît qu’avec de vrais bars (plus de carte « Démo »
     tant qu’aucun bar n’est publié). À faire valider par le propriétaire dans la page du choix.
 

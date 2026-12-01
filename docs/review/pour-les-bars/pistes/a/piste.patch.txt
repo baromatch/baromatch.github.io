@@ -641,7 +641,7 @@ diff --git a/pour-les-bars.html b/pour-les-bars.html
 +<li><i class="l-s"></i>sans réservation</li>
 +<li><i class="l-l"></i>le reste de ta salle</li>
 +</ul>
-+<figcaption class="salle__note">Exemple, pas un résultat promis. Une soirée de démonstration&nbsp;: 80 places, 35 sur Baromatch au départ, coup d’envoi à 21:00. <span class="visuellement-cache" id="salle-mots">À 21:00&nbsp;: 41 personnes dans le bar sur 80 places. 30 places gardées sur Baromatch&nbsp;: 23 arrivés, validés à la porte, et 7 encore attendus. 18 entrés sans réservation. 5 places encore en ligne.</span></figcaption>
++<figcaption class="salle__note">Exemple, pas un résultat promis&nbsp;: une soirée de démonstration, 80 places. <span class="visuellement-cache" id="salle-mots">À 21:00&nbsp;: 41 personnes dans le bar sur 80 places. 30 places gardées sur Baromatch&nbsp;: 23 arrivés, validés à la porte, et 7 encore attendus. 18 entrés sans réservation. 5 places encore en ligne.</span></figcaption>
 +</figure>
 +</section>
  
@@ -664,7 +664,7 @@ diff --git a/pour-les-bars.html b/pour-les-bars.html
 +</div>
 +<div class="temps__liste">
 +<div class="temps__temps">
-+<div class="temps__texte"><p>17:00</p><h3>Tu ouvres tes places dans la Console.</h3><p>Combien, et jusqu’à quand une place est gardée. Le reste de ta salle reste à toi.</p></div>
++<div class="temps__texte"><p>17:00</p><h3>Tu ouvres tes places dans la Console.</h3><p>Combien, et jusqu’à quand une place est gardée.</p></div>
 +<figure class="cadre cadre--panneau"><img src="/img/bars/console-programme-reglages-360.webp" srcset="/img/bars/console-programme-reglages-360.webp 360w, /img/bars/console-programme-reglages-720.webp 720w" sizes="(min-width: 1100px) 330px, 280px" width="360" height="538" loading="lazy" alt="La Console, réglages d’un match&nbsp;: 35 places sur Baromatch sur 80, réservations ouvertes 4&nbsp;h avant, places gardées jusqu’à 30&nbsp;min après le coup d’envoi."><figcaption class="exemple">Écran de démonstration</figcaption></figure>
 +</div>
 +<div class="temps__temps">
@@ -714,12 +714,12 @@ diff --git a/pour-les-bars.html b/pour-les-bars.html
 +<ul class="accord__promesses">
 +<li><strong>Gratuit pendant le lancement, sans engagement.</strong> Aucun paiement tant que tu n’as pas accepté un tarif, et tu arrêtes quand tu veux.</li>
 +<li><strong>Rien sans ton accord.</strong> Sur ce site, ton bar n’apparaît qu’avec ton accord écrit.</li>
-+<li><strong>Tu gardes la main sur ta salle.</strong> Tu choisis combien de places tu ouvres, et tes matchs. Le reste de ta salle reste à toi.</li>
++<li><strong>Tu gardes la main sur ta salle.</strong> Tu choisis combien de places tu ouvres, et tes matchs.</li>
 +</ul>
 +<ul class="accord__reste">
 +<li><strong>Gratuit pour tes clients.</strong> Ce qu’ils prennent au bar, ils le paient au bar.</li>
 +<li><strong>Tu ne vois jamais l’e-mail d’un fan.</strong> À la porte, un pseudo et un nombre&nbsp;; l’Historique ne garde que des totaux.</li>
-+<li><strong>Aucun bar ne paie pour passer devant un autre.</strong> Sur ce site, les bars sont rangés par ville, par arrondissement, puis par nom. <a href="/comment-on-choisit-les-bars.html">Comment on choisit les bars</a></li>
++<li><strong>Aucun bar ne paie pour passer devant un autre.</strong> Sur ce site, ils sont rangés par ville, par arrondissement, puis par nom. <a href="/comment-on-choisit-les-bars.html">Comment on choisit les bars</a></li>
 +<li><strong>Une offre du soir, si tu veux.</strong> Un titre, un prix, et c’est toi qui la sers. <span class="accord__mention">Sous une offre qui parle d’alcool, l’appli affiche&nbsp;: «&nbsp;L’abus d’alcool est dangereux pour la santé, à consommer avec modération.&nbsp;»</span></li>
 +</ul>
 +</section>
@@ -733,11 +733,11 @@ diff --git a/pour-les-bars.html b/pour-les-bars.html
 +<section class="demarrer page" aria-labelledby="titre-demarrer">
 +<h2 class="titre-section" id="titre-demarrer">Pour démarrer</h2>
 +<ol class="demarrer__etapes">
-+<li><h3>Tu nous écris</h3><p>Une minute, quatre champs&nbsp;: ton bar, ton prénom, ton e-mail, ton quartier.</p></li>
-+<li><h3>On te répond</h3><p>Une personne, par e-mail. On regarde ensemble ta salle, tes écrans, les matchs que tu diffuses, et ce qu’il te faut pour la porte.</p></li>
-+<li><h3>Tu ouvres ta première soirée</h3><p>Si on avance ensemble, on crée ton bar et ton compte patron. Tu règles ta salle dans la Console et tu choisis tes matchs&nbsp;; on t’explique comment installer l’appli de la porte.</p></li>
++<li><h3>Tu nous écris</h3><p>Une minute, quatre champs, en bas de cette page.</p></li>
++<li><h3>On te répond</h3><p>Une personne, par e-mail. On regarde ensemble ta salle, tes écrans, tes matchs, la porte.</p></li>
++<li><h3>Tu ouvres ta première soirée</h3><p>Si on avance ensemble, on crée ton bar et ton compte patron. Tu règles ta salle et tes matchs dans la Console&nbsp;; on t’explique l’appli de la porte.</p></li>
 +</ol>
-+<p class="demarrer__etat">L’appli tourne déjà en test sur iPhone et Android. Elle arrive bientôt sur les stores, d’abord à Paris. Baromatch cherche ses premiers bars à Paris. Pour ton Instagram, sans attendre&nbsp;: <a href="/matchs/affiche/#story">la story des matchs de la semaine</a>, gratuite, même sans Baromatch.</p>
++<p class="demarrer__etat">L’appli tourne déjà en test sur iPhone et Android. Elle arrive bientôt sur les stores, d’abord à Paris. Baromatch cherche ses premiers bars à Paris. Pour ton Instagram&nbsp;: <a href="/matchs/affiche/#story">la story des matchs de la semaine</a>, même sans Baromatch.</p>
 +</section>
 +
 +<section class="questions page" aria-labelledby="titre-questions">

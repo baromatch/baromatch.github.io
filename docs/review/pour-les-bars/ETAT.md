@@ -11,13 +11,16 @@ innovation, interaction, impact social, visuels) et sur « s’arrêter et admir
 
 ## Reprendre ici
 
-**1er décembre, 11 h 45. Pistes prêtes : la page CHOIX (ce dossier) attend la réponse du propriétaire**, par le
-maestro (« pistes prêtes » envoyé). Le jury est unanime pour **A, « La salle s’allume »** (51, 54 et 51 sur 70, contre
-45, 48 et 43 pour B), avec deux idées de B : le billet des conditions (les trois jurés) et le nom du bar tapé, qui
-s’écrit dans la démo et attend dans le formulaire (deux sur trois). Leurs verdicts : `jury/verdict-….md`.
+**1er décembre, 11 h 47. Décision (carte blanche du propriétaire, par le maestro, 11 h 44) : A, « La salle
+s’allume », avec les deux idées de B (le billet des conditions ; le nom du bar tapé, qui remplit d’avance le
+formulaire), puis les corrections prévues** (des écrans de démonstration lisibles au téléphone, une salle plus simple
+et plus grande, des chiffres qui s’accordent d’un écran à l’autre, une page plus courte, le transfert sous 180 Ko).
+Le quota de ce compte s’arrête : **la construction se fait dans une session neuve, qui a ce dépôt**, d’après
+`construire.md` (ce dossier) et le point de départ `pistes/a/piste.patch.txt`. Cette page est le lien des e-mails du
+propriétaire aux bars : elle ne part en ligne qu’après qu’il l’a vue sur un téléphone (le prochain maestro la lui
+montre), puis par la fusion du maestro.
 
-- **Ensuite, à la réponse du maestro** (ou 30 minutes après qu’il a montré la page, la recommandation du jury) :
-  construire la piste choisie sur cette branche, tests d’abord, d’après `construire.md` (ce dossier). Pour A : partir de `pistes/a/piste.patch.txt`
+- **Ensuite** : construire la piste choisie sur cette branche, tests d’abord, d’après `construire.md` (ce dossier). Pour A : partir de `pistes/a/piste.patch.txt`
   (appliqué sur `main` : il ne touche que `pour-les-bars.html`, `pour-les-bars.css` et `pour-les-bars.js`), puis
   corriger ce que le jury a vu, dans l’ordre :
   1. au téléphone, les vrais écrans illisibles (la Console « Ce soir » et « Historique » réduites) : des écrans qui se
@@ -48,6 +51,8 @@ s’écrit dans la démo et attend dans le formulaire (deux sur trois). Leurs ve
 - [x] Les planches côte à côte pour la page CHOIX (`captures/choix-…`).
 - [x] Le jury, trois patrons à froid (Karim, Claire, Thomas) : A à l’unanimité ; leurs verdicts dans `jury/`.
 - [x] La page CHOIX pour le propriétaire, et « pistes prêtes » envoyé au maestro (11 h 45).
+- [x] La réponse (11 h 44) : A, avec le billet des conditions et le nom du bar tapé de B ; la consigne du
+  constructeur écrite (`construire.md`).
 - [x] Les deux constructeurs lancés (10 h 33), avec deux précisions ensuite : le titre h1 du fondateur gardé mot pour
   mot ; `styles.css` et `generateur/` pas touchés, HTML brut visé sous 73 000 octets, le mouvement de la marque.
 

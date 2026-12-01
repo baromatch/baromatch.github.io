@@ -1,5 +1,8 @@
 # « Pour les bars » : deux pistes, ton choix
 
+**Décidé le 1er décembre à 11 h 44** (carte blanche donnée au maestro) : **A, avec les deux idées de B**. La page se
+construit, puis te sera montrée sur un téléphone avant toute mise en ligne.
+
 **Ce qu’on cherche** : un patron qui ouvre la page sur son téléphone comprend en dix secondes ce que Baromatch lui
 apporte un soir de match, et comment commencer. Les deux pistes disent les mêmes choses vraies (gratuit pendant le
 lancement, sans engagement, une personne répond sous 48 h, les fans ne réservent pas encore) et gardent ton titre.

@@ -149,7 +149,7 @@ export const dessinerLaSalle = (config) => {
   const {
     U, V, H, tables = [], debout = [], ecrans = [], camps = [TENUE_NEUTRE], toi = null, son = false, terrasse = false,
     graine = 1, remplissage = 0.82, supporters = 2, libelle = TEXTES_DE_LA_SALLE.taPlace, I = 'sl', campDe = () => 0, echarpes = [],
-    echarpesAuComptoir = false,
+    echarpesAuComptoir = false, vide = false,
   } = config;
   const tirer = hasard(graine);
   const marge = 7;
@@ -190,7 +190,7 @@ export const dessinerLaSalle = (config) => {
       const [x, y] = p(u, v);
       return `<ellipse cx="${f(x)}" cy="${f(y)}" rx="44" ry="22" fill="url(#${I}c)"/>`;
     }).join('')}</g>`
-    + `<g clip-path="url(#${I}m)">${lieux.map(([x, y]) => `<ellipse cx="${f(x)}" cy="${f(y + 4)}" rx="38" ry="30" fill="url(#${I}c)"/>`).join('')}`;
+    + `<g clip-path="url(#${I}m)"><g class="sl-lueurs">${lieux.map(([x, y]) => `<ellipse cx="${f(x)}" cy="${f(y + 4)}" rx="38" ry="30" fill="url(#${I}c)"/>`).join('')}</g>`;
   // La lumière de chaque écran allumé sur son mur : la couleur vive de chaque club, de son côté.
   const allumes = ecrans.map((ec, i) => ({ ...ec, i })).filter((ec) => ec.a && ec.b);
   const z0 = H * 0.42;
@@ -288,7 +288,7 @@ export const dessinerLaSalle = (config) => {
   for (const [u, v] of debout) places.push({ u, v, debout: true });
   const leTiens = toi ? places.findIndex((q) => q.table && Math.abs(q.u - toi[0]) < 0.01 && Math.abs(q.v - toi[1]) < 0.01) : -1;
   for (const [i, q] of places.entries()) {
-    q.present = q.debout || tirer() < remplissage;
+    q.present = !vide && (q.debout || tirer() < remplissage);
     q.camp = campDe(q, tirer);
     q.teinte = 1 + Math.floor(tirer() * 4);
     if (i === leTiens) { q.present = false; q.toi = true; }
@@ -309,6 +309,7 @@ export const dessinerLaSalle = (config) => {
     const [x, y] = p(q.u, q.v, q.debout ? 0 : 0.5);
     const gens = (dy, ref) => `<use href="#${I}${ref}" x="${f(x - 5.5)}" y="${f(y - dy)}" class="t${q.teinte}"/>`;
     if (!q.debout) return `<use href="#${I}s" x="${f(x)}" y="${f(y)}"/>${q.present ? gens(14.4, q.camp) : ''}`;
+    if (!q.present) return '';
     return `<use href="#${I}j" x="${f(x - 5.5)}" y="${f(y - 9.2)}"/>${gens(24.2, q.supporter ? `e${q.camp}` : q.camp)}`;
   };
   // De l’arrière vers l’avant : tables et places triées par profondeur (u + v).
@@ -339,7 +340,7 @@ export const dessinerLaSalle = (config) => {
   const halo = (id, couleur) => `<radialGradient id="${I}h${id}"><stop offset="0" stop-color="${couleur}" stop-opacity=".34"/><stop offset="1" stop-color="${couleur}" stop-opacity="0"/></radialGradient>`;
   const degrades = !allumes.length ? '' : lueursDesClubs ? halo('a', lueurDe(allumes[0].a)) + halo('b', lueurDe(allumes[0].b)) : halo('', '#CFE0F5');
   const defs = `<defs>${lesCommuns(I)}${camps.map((t, k) => leCamp(I, t, k, k < supporters && debout.length > 0)).join('')}${degrades}</defs>`;
-  return `<svg class="salle__dessin" viewBox="0 0 ${f(largeurVue)} ${f(hauteurVue)}" width="${Math.round(largeurVue)}" height="${Math.round(hauteurVue)}" aria-hidden="true" focusable="false">${defs}${dessin}</svg>`;
+  return `<svg class="salle__dessin${vide ? ' salle__dessin--vide' : ''}" viewBox="0 0 ${f(largeurVue)} ${f(hauteurVue)}" width="${Math.round(largeurVue)}" height="${Math.round(hauteurVue)}" aria-hidden="true" focusable="false">${defs}${dessin}</svg>`;
 };
 
 // ---------- Les salles des pages ----------
@@ -347,7 +348,10 @@ export const dessinerLaSalle = (config) => {
 // La salle d’un match : vingt-quatre places autour de cinq tables et au comptoir, l’écran du fond qui montre ce match,
 // et ta place devant lui. À gauche les gens du club qui reçoit, à droite ceux du club qui se déplace, un voisin sur
 // cinq de l’autre camp ; au comptoir, les deux camps côte à côte, et un supporter de chaque camp tend son écharpe.
-export const salleDuMatch = (match, { heure = null, I = 'sl' } = {}) => {
+// Le dessin dit vrai : sans vrai bar qui le diffuse, la salle est vide (chaises vides, lumières basses, écran éteint, sans
+// « ta place » ni gens) ; pleine seulement quand de vrais bars le diffusent (plein).
+export const salleDuMatch = (match, { heure = null, plein = false, I = 'sl' } = {}) => {
+  if (!plein) return salleVide(I, hachage(match.slug));
   const a = tenueDe(match.domicile);
   const b = tenueDe(match.exterieur);
   const U = 8.6;
@@ -388,7 +392,9 @@ const ecranLePlusProche = (q, ecrans) => ecrans.map((ec, i) => {
 // heure ; devant chaque écran, les gens aux couleurs de son match. Sans match ce soir, les écrans sont éteints et la
 // salle attend, à moitié vide, en encre et papier.
 export const salleDuSoir = (matchs, { heureDe = () => null, I = 'sl', graine = 1 } = {}) => {
-  const liste = matchs.slice(0, 4);
+  // Le dessin dit vrai : seuls les matchs que de vrais bars diffusent passent à l’écran ; sans eux, la salle vide.
+  const liste = matchs.filter((m) => m.soirees?.length).slice(0, 4);
+  if (!liste.length) return salleVide(I, graine);
   const U = 9.6;
   const V = 5.8;
   const ecrans = (placerLesEcrans(Math.max(1, liste.length), U, V)).map((ec, i) => (liste[i]
@@ -420,6 +426,7 @@ export const salleDuBar = (bar, prochain, { heure = null, I = 'sl' } = {}) => {
   const U = 8.4;
   const V = 5.6;
   const match = prochain?.match ?? null;
+  if (!match) return salleVide(I, hachage(bar.slug));
   const a = match ? tenueDe(match.domicile) : null;
   const b = match ? tenueDe(match.exterieur) : null;
   const ecrans = placerLesEcrans(n, U, V).map((ec) => (match ? { ...ec, a, b, heure } : ec));
@@ -456,4 +463,12 @@ export const murDesEcharpes = (clubs, { I = 'sl' } = {}) => dessinerLaSalle({
   echarpes: clubs.slice(0, 24).map(tenueDe),
   remplissage: 0.5,
   supporters: 0,
+});
+
+// La salle vide : les tables et leurs chaises, le comptoir, l’écran éteint, les lumières basses ; personne.
+const salleVide = (I, graine) => dessinerLaSalle({
+  U: 8.6, V: 5.4, H: 2.8, I, graine, vide: true, supporters: 0,
+  tables: [[3.2, 1.9], [5.7, 1.9], [3.4, 4.1], [5.9, 4.1], [7.7, 3.0]],
+  debout: [[1.45, 1.2]],
+  ecrans: [{ mur: 'd', centre: 4.6, largeur: 3.4 }],
 });

@@ -61,8 +61,19 @@ pages refaites, la suite entière trois fois, Lighthouse et les budgets, les cap
   Jusqu’à sa fusion, ne pousser sur la branche que ce dossier de relecture (ETAT, copie de B) ; après sa fusion, la
   construction de B forme une nouvelle PR depuis la même branche (fusionner `main` d’abord, puis copier
   `pistes/salle/` sur la racine).
-- Le constructeur de B applique les trois corrections sur sa copie locale ; à chaque commit, la recopier dans
-  `pistes/salle/` (ce dossier) et pousser.
+- **B corrigée est faite** (douze commits sur la copie locale, recopiés dans `pistes/salle/` avec sa note, captures
+  `captures/salle-corrigee-*`). La salle dit vrai (vide, écran éteint, lumières basses sans vrai bar ; pleine avec
+  « ta place » seulement avec de vrais bars ; même règle sur « Ce soir » et un bar sans soirée) ; légende « Exemple : une
+  salle dessinée. » en 13 px, 9,9:1. Au téléphone, le match d’abord : fil et « English » sur une ligne, insignes,
+  compétition, h1, l’heure en très grands chiffres (deux-points aux couleurs des clubs, filet d’encre si pâle), le jour
+  en gras, le verdict à pastille, la seule action ambre, trois tuiles à icône sur un rang ; la salle après. Sur
+  ordinateur côte à côte ; à 200 %, la salle sous l’info. « Ce soir » en cartes (bande aux couleurs, heure en grand),
+  « Comment ça marche » en quatre cases partout. Poids d’un match (brut / compressé) : 66,4 / 16,9 Ko → 75,7 / 19,0 ;
+  `regarder.css` 13,4 → 27,0 Ko ; `plan.css` n’est plus chargé sans vrai bar à Paris.
+- **Ce qui reste à B** (vu sur les captures, à faire dans la construction) : sur « Ce soir », la salle passe encore
+  avant les cartes des matchs (le match d’abord, là aussi) ; la page d’un bar garde les anciens boutons de partage
+  (les tuiles à icône, comme sur le match) ; la petite ligne « · » orpheline dans la carte d’un match avec bars sur
+  « Ce soir » ; Lighthouse à remesurer ; aucun test relancé après les corrections.
 
 ## Reprendre ici
 

@@ -274,18 +274,18 @@ ${notes}${verdict}</header>`;
   ${appel(marque, textes)}
   ${tuTiensUnBar(textes)}
 </section>`;
-    const salle = figureDeLaSalle(salleDuMatch(match, { heure: match.heureConfirmee && !match.statut ? heureDeParis(match.debut) : null }), TS.legendeMatch);
+    const salle = figureDeLaSalle(salleDuMatch(match, { heure: match.heureConfirmee && !match.statut ? heureDeParis(match.debut) : null, plein: soirees.length > 0 && !match.statut }), TS.legendeMatch);
     // Un nom de match très long (deux noms de clubs entiers) prend une taille de titre plus petite ; un match reporté ou
     // annulé barre son heure.
     const memeNom = `${match.domicile.nom} – ${match.exterieur.nom}` === nom;
-    const une = `<div class="une une--match${nom.length > 22 ? ' une--long' : ''}${match.statut ? ' une--statut' : ''}${memeNom ? ' une--meme-nom' : ''}">
-${salle}
+    const une = `<div class="une une--match${nom.length > 22 ? ' une--long' : ''}${match.statut ? ' une--statut' : ''}${memeNom ? ' une--meme-nom' : ''}${soirees.length && !match.statut ? ' une--oui' : ''}">
 <div class="une__texte">
 ${uneTete}
 ${sectionVerdict ? `${sectionVerdict}\n` : ''}<div class="regarder-actions">
   ${blocDuMatch(match, { clubsSuivis, fichier: evenement, entre: PLACE_DU_PARTAGE })}
 </div>
 </div>
+${salle}
 </div>`;
     const sectionBars = soirees.length
       ? `<section class="regarder-section regarder-bars" aria-labelledby="titre-bars">
@@ -587,7 +587,6 @@ ${places.trimEnd()}`
       ],
       corps: `${fil(etapes)}
 <div class="une une--bar">
-${figureDeLaSalle(salleDuBar(bar, prochaine, { heure: prochaine?.match.heureConfirmee ? heureDeParis(prochaine.match.debut) : null }), dessinables.length ? remplir(TS.legendeBar, { atouts: dessinables.join(', ') }) : TS.legendeBarSansRien)}
 <div class="une__texte">
 <header class="regarder-tete">
   <p class="regarder-surtitre">${e(bar.quartier)}</p>
@@ -595,6 +594,7 @@ ${figureDeLaSalle(salleDuBar(bar, prochaine, { heure: prochaine?.match.heureConf
   <p class="regarder-affiche">${e(bar.adresse)}</p>
 ${prochaine ? `  <p class="regarder-ecran"><span class="regarder-ecran__titre">${e(TS.ecranProchain)}</span> <a href="#${ancreDeLaSoiree(prochaine.match)}">${insignesDuMatch(prochaine.match)}<span>${e(nomCourt(prochaine.match))}</span></a> ${quand(prochaine.match, { majuscule: true })}</p>\n` : ''}</header>
 </div>
+${figureDeLaSalle(salleDuBar(bar, prochaine, { heure: prochaine?.match.heureConfirmee ? heureDeParis(prochaine.match.debut) : null }), dessinables.length ? remplir(TS.legendeBar, { atouts: dessinables.join(', ') }) : TS.legendeBarSansRien)}
 </div>
 ${ce ? `<section class="regarder-section" aria-labelledby="titre-atouts">
   <h2 id="titre-atouts">${e(textes.bar.titreAtouts)}</h2>

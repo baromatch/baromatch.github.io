@@ -157,7 +157,6 @@ export const fabriquerLaPageAgenda = ({ donnees, contenu, cadre, avecPresse = fa
     jsonld: [pageWeb({ chemin, titre: t.titre, description: t.description }), filDAriane(etapes)],
     corps: `${fil(etapes)}
 <div class="une une--agenda">
-${figureDeLaSalle(murDesEcharpes(resume.clubs), TEXTES_DE_LA_SALLE.legendeAgenda)}
 <div class="une__texte">
 <header class="regarder-tete">
   <h1 class="regarder-titre">${e(t.titrePage)}</h1>
@@ -166,6 +165,7 @@ ${figureDeLaSalle(murDesEcharpes(resume.clubs), TEXTES_DE_LA_SALLE.legendeAgenda
   <p class="regarder-chapeau">${e(contenuDesAgendas)}</p>
 </header>
 </div>
+${figureDeLaSalle(murDesEcharpes(resume.clubs), TEXTES_DE_LA_SALLE.legendeAgenda)}
 </div>
 <section class="regarder-section regarder-clubs" aria-labelledby="titre-clubs">
   <h2 id="titre-clubs">${e(t.titreClubs)}</h2>

@@ -324,70 +324,77 @@
 }
 .une { clear: both; }
 .salle { margin: 2px 0 0; }
-.salle__dessin { width: 100%; height: auto; max-height: 31svh; }
-.salle__legende { margin: 0; color: var(--texte-discret); font-size: 0.75rem; line-height: 1.35; text-align: center; }
+.salle__dessin { width: 100%; height: auto; max-height: 44svh; }
+.salle__legende { margin: 0; color: var(--texte-doux); font-size: 0.8125rem; line-height: 1.35; text-align: center; }
+.salle__dessin--vide :is(.sl-lueurs, .sl-flaques) { opacity: 0.22; }
 .une .regarder-tete { padding: 12px 0 0; border: 0; text-align: center; }
 .une .regarder-titre { max-width: none; margin: 0; }
 .une .regarder-chapeau { margin-inline: auto; font-size: 1rem; }
 .une .regarder-quand { margin-top: 8px; }
 .une .regarder-note { text-align: center; }
-.une--match .regarder-tete { display: grid; grid-template-columns: minmax(min-content, 1fr) auto minmax(min-content, 1fr); column-gap: 10px; align-items: center; }
-.une--match .regarder-tete > * { grid-column: 1 / -1; }
-.une--match .regarder-insignes { display: contents; }
-.une--match .regarder-insignes > * { max-width: none; }
-.une--match .regarder-insignes > :first-child { grid-area: 4 / 1; justify-self: end; }
-.une--match .regarder-insignes > :last-child { grid-area: 4 / 3; justify-self: start; }
-.une--match .regarder-surtitre { grid-row: 1; margin: 0 0 2px; }
-.une--match .regarder-titre { grid-row: 2; font-size: clamp(2.5rem, 12vw, 4.25rem); line-height: 0.98; }
+.une--match .regarder-insignes { justify-content: center; gap: 10px; margin: 0 0 8px; }
+.une--match .regarder-insignes > * { width: 44px; height: 44px; }
+.une--match .regarder-surtitre { margin: 0 0 2px; }
+.une--match .regarder-titre { font-size: clamp(2.5rem, 12vw, 4.25rem); line-height: 0.98; }
 .une--long .regarder-titre { font-size: clamp(1.875rem, 8.5vw, 3rem); }
 .regarder-titre__suite { display: block; margin-top: 4px; font-size: 0.4em; font-stretch: 100%; font-weight: 700; letter-spacing: -0.01em; font-variation-settings: "opsz" 24; }
 .regarder-titre__suite::first-letter { text-transform: uppercase; }
-.une--match .regarder-affiche { grid-row: 3; margin: 4px 0 0; font-size: 0.9375rem; }
+.une--match .regarder-affiche { margin: 4px 0 0; font-size: 0.9375rem; }
 .une--meme-nom .regarder-affiche { display: none; }
-.une--match .regarder-quand { grid-area: 4 / 2; margin: 10px 0 4px; font-size: 1rem; }
+.une--match .regarder-quand { margin: 6px 0 0; font-size: 1rem; }
 .une--match .regarder-quand time { display: block; }
-.regarder-quand__jour { display: block; color: var(--texte-doux); font-size: 0.9375rem; font-weight: 700; }
-.une .regarder-quand__sep { display: none; }
-.regarder-quand__heure { display: block; font-size: min(3.875rem, 17.5vw); font-weight: 760; font-stretch: 85%; line-height: 0.95; letter-spacing: -0.035em; font-variation-settings: "opsz" 72; }
-.regarder-quand__heure--a-confirmer { margin-top: 4px; font-size: 1.375rem; font-stretch: 100%; letter-spacing: 0; }
+.regarder-quand__heure { display: block; font-size: min(7rem, 27vw); font-weight: 800; font-stretch: 88%; line-height: 0.92; letter-spacing: -0.03em; font-variation-settings: "opsz" 72; white-space: nowrap; }
+.regarder-quand__deux-points { display: inline-block; }
+.regarder-quand__points { display: inline-block; width: 0.2em; height: 0.64em; margin: 0 0.02em; vertical-align: -0.02em; }
+.regarder-quand__heure--a-confirmer { margin-top: 4px; font-size: 1.75rem; font-stretch: 100%; letter-spacing: -0.01em; white-space: normal; }
 .une--statut .regarder-quand__heure { color: var(--texte-discret); text-decoration: line-through; text-decoration-thickness: 0.06em; }
+.regarder-quand__jour { display: block; margin-top: 4px; color: var(--texte); font-size: 1.25rem; font-weight: 750; }
+.une .regarder-quand__sep { display: none; }
 .regarder-verdict { margin: 14px 0 0; text-align: center; }
 .regarder-verdict__phrase, .une .regarder-verdict h2, .une .regarder-premiers h2, .une .regarder-vide { margin: 0; font-size: 1.3125rem; font-weight: 750; line-height: 1.25; letter-spacing: -0.01em; }
 .une .regarder-verdict h2:has(+ .regarder-vide) { margin: 0 0 2px; color: var(--texte-discret); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; }
 .une .regarder-verdict .regarder-compte { margin: 0; }
+.regarder-verdict__phrase::before, .une .regarder-premiers h2::before, .une .regarder-vide::before { content: ""; display: inline-block; width: 0.55em; height: 0.55em; margin-right: 0.35em; border: 2px solid; border-radius: 50%; vertical-align: 0.02em; }
+.une--oui .regarder-verdict__phrase::before { background: currentColor; }
 .une .regarder-premiers { margin-top: 14px; text-align: center; }
 .une .regarder-premiers h2 + p { margin: 4px auto 0; max-width: 34rem; color: var(--texte-doux); font-size: 0.9375rem; line-height: 1.45; }
 .une .regarder-appel { align-items: stretch; margin-top: 12px; }
 .une .regarder-appel .capsule { width: 100%; }
 .une .regarder-appel p { max-width: none; font-size: 0.875rem; }
 .une .regarder-bars-pro { margin-top: 14px; text-align: left; }
-/* Le texte agrandi sur un petit écran : les deux insignes côte à côte, l'heure dessous, sur toute la largeur. */
-.une__texte { container-type: inline-size; }
-@container (max-width: 17.5rem) {
-  .une--match .regarder-tete { grid-template-columns: 1fr 1fr; }
-  .une--match .regarder-insignes > :last-child { grid-area: 4 / 2; }
-  .une--match .regarder-quand { grid-area: 5 / 1 / 6 / 3; }
-}
-/* Les actions secondaires, calmes : l'agenda et le partage sur une rangée (la page d'un match), le partage seul ailleurs. */
-.regarder-actions .regarder-agenda { flex-wrap: wrap; justify-content: center; gap: 8px; margin: 20px 0 0; padding-top: 16px; border-top: 1px solid var(--trait); }
-.regarder-actions .partage { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; }
-.une__texte > .partage { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
-.une :is(.regarder-agenda__bouton, .partage__bouton) { padding: 0.3em 12px; font-size: 0.8125rem; box-shadow: none; }
-.une .partage__lien { max-width: min(10rem, 100vw - 2 * var(--gouttiere)); font-size: 0.8125rem; }
-.regarder-actions :is(.regarder-agenda__clubs, .partage__statut) { flex: 1 1 100%; text-align: center; }
-.regarder-actions .regarder-agenda__clubs { font-size: 0.875rem; }
+/* Les actions, calmes : des tuiles égales à icône, sur un rang, après le verdict (la page d'un match) ; ailleurs, le
+   partage seul, en pilules. */
+.regarder-actions .regarder-agenda { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 18px 0 0; }
+.regarder-actions .regarder-agenda:not(:has(.regarder-agenda__bouton)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.regarder-actions .partage { display: grid; grid-column: span 2; grid-template-columns: subgrid; gap: 8px; margin: 0; }
+.regarder-actions :is(.partage__place, .partage__place > *) { min-width: 0; }
+.regarder-actions .partage__place > * { place-self: stretch; }
+.regarder-actions :is(.regarder-agenda__bouton, .partage__place > *) { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; width: 100%; max-width: none; min-height: 76px; padding: 40px 6px 10px; border: 1px solid var(--champ-bord); border-radius: 14px; background: var(--carte); box-shadow: none; color: var(--texte); font-size: 0.8125rem; font-weight: 650; line-height: 1.25; text-align: center; text-decoration: none; white-space: normal; }
+.regarder-actions :is(.regarder-agenda__bouton, .partage__place > *)::before { content: ""; position: absolute; top: 12px; left: calc(50% - 11px); width: 22px; height: 22px; background: currentColor; mask: var(--icone) center / contain no-repeat; }
+.regarder-actions :is(.regarder-agenda__bouton, .partage__place > *):hover { background: var(--fond-releve); color: var(--texte); }
+.regarder-actions .regarder-agenda__bouton { --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M3 10h18M8 3v4m8-4v4'/%3E%3C/svg%3E"); }
+.regarder-actions :is(.partage__natif, .partage__whatsapp) { --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6'/%3E%3C/svg%3E"); }
+.regarder-actions :is(.partage__copier, .partage__lien) { --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1m2 5a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1'/%3E%3C/svg%3E"); }
+.regarder-actions .partage__lien { display: block; padding-inline: 8px; color: var(--texte-doux); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.regarder-actions .regarder-agenda__clubs { grid-column: 1 / -1; margin: 4px 0 0; font-size: 0.875rem; text-align: center; }
+.regarder-actions .partage__statut { grid-column: 1 / -1; margin: 0; text-align: center; }
+.une__texte > .partage, .regarder-partage-soir .partage { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
+:is(.une__texte, .regarder-partage-soir) > .partage .partage__bouton { padding: 0.3em 12px; font-size: 0.8125rem; box-shadow: none; }
+:is(.une__texte, .regarder-partage-soir) > .partage .partage__lien { max-width: min(10rem, 100vw - 2 * var(--gouttiere)); font-size: 0.8125rem; }
 /* La page d'un bar : son prochain match, sur l'écran du fond. */
 .regarder-ecran { margin: 14px 0 0; color: var(--texte-doux); }
 .regarder-ecran__titre { display: block; color: var(--texte-discret); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; }
 .regarder-ecran a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 0; font-size: 1.1875rem; }
 .regarder-ecran time { display: block; font-weight: 650; color: var(--texte); }
 @media (max-height: 780px) and (max-width: 959.98px) { .salle__dessin { max-height: 25svh; } }
-@media (min-width: 960px) {
+.une > .salle { margin-top: 18px; }
+@media (min-width: 60em) {
   .une { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 40px; align-items: center; margin-top: 4px; }
+  .une > .salle { grid-area: 1 / 1; margin: 0; }
+  .une > .une__texte { grid-area: 1 / 2; }
   .salle__dessin { max-height: 70svh; }
   .une .regarder-tete { padding-top: 0; }
-  .regarder-quand__heure { font-size: 4.75rem; }
-  .une--match .regarder-insignes > * { width: 68px; height: 68px; }
+  .regarder-quand__heure { font-size: 7.5rem; }
 }
 /* Sous la une : le plan d'un match sans ses étapes, « Comment ça marche » en quatre cases, les clubs de l'agenda en grille. */
 .regarder-bars .etape__n { display: none; }
@@ -448,3 +455,14 @@
 .sl-toi-etiquette { fill: #FAF7F1; }
 .sl-toi-texte { fill: #0A0B10; font-size: 7.2px; font-weight: 700; }
 @media (forced-colors: active) { .salle__dessin { forced-color-adjust: none; } }
+/* « Ce soir » : chaque match en carte, sa bande aux couleurs des deux clubs, l'heure en grands chiffres. */
+.cartes-soir { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.carte-soir, .regarder-soir { padding: 0 16px 14px; border-radius: 14px; background: var(--carte); box-shadow: 0 0 0 1px var(--verre-bord), var(--ombre-carte); overflow: hidden; }
+.regarder-soir + .regarder-soir { margin-top: 16px; padding-top: 0; border-top: 0; }
+.bande-match { display: block; width: calc(100% + 32px); max-width: none; height: 10px; margin: 0 -16px 12px; }
+.carte-soir p { margin: 0; }
+.carte-soir__heure, .regarder-soir__quand time { font-size: 2.125rem; font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.carte-soir__nom { margin: 2px 0 0; font-size: 1.1875rem; font-weight: 750; line-height: 1.25; }
+.carte-soir__nom a { display: inline-block; padding: 10px 0; color: var(--texte); }
+.carte-soir__infos { color: var(--texte-doux); font-size: 0.9375rem; }
+.regarder-soir__quand time { color: var(--texte); }

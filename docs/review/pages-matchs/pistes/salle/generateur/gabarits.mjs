@@ -10,7 +10,7 @@ import { jourEnLettres, quandEnLettres, heureDeParis } from './heure.mjs';
 import { adresseDe, ancreDeLaSoiree, blocJsonLd, cheminDuBar, cheminDuMatch, cheminDeLaVille, debutDe, IMAGE } from './jsonld.mjs';
 import { baliseDeLaMesure, lireLaMesure, politiqueAvecLaMesure } from './mesure.mjs';
 import { blocPartager, SCRIPT_DU_PARTAGE } from './partage.mjs';
-import { identifiantsUniques, insigne, paireDInsignes, TAILLES } from './insigne.mjs';
+import { dessinDe, identifiantsUniques, insigne, paireDInsignes, TAILLES } from './insigne.mjs';
 
 // form-action : la liste d’attente des pages de ville part vers Formspree, sans JavaScript (attente.mjs).
 export const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action https://formspree.io";
@@ -129,7 +129,36 @@ export const quand = (match, { heureSeule = false, majuscule = false } = {}) => 
 
 // Le jour et l’heure d’un match en tête de sa page : le même texte (« Dimanche 25 octobre · 20:45 »), en trois morceaux
 // que la page pose en tableau d’affichage (le jour au-dessus, l’heure en grand, entre les deux insignes).
-export const quandEnGrand = (match) => `<time datetime="${debutDe(match)}"><span class="regarder-quand__jour">${e(capitale(jourEnLettres(match.debut)))}</span><span class="regarder-quand__sep"> · </span><span class="regarder-quand__heure${match.heureConfirmee ? '' : ' regarder-quand__heure--a-confirmer'}">${e(match.heureConfirmee ? heureDeParis(match.debut) : 'heure à confirmer')}</span></time>`;
+// L’heure en très grands chiffres, ses deux points aux couleurs des deux clubs (en haut celui qui reçoit) : le « : » reste
+// écrit, caché à l’œil. Une couleur trop pâle sur le papier prend un filet d’encre. Le jour en gras juste dessous.
+const luminance = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+  .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((l, c, i) => l + c * [0.2126, 0.7152, 0.0722][i], 0);
+const pale = (hex) => !/^#[0-9a-f]{6}$/i.test(hex) || 0.98 / (luminance(hex) + 0.05) < 1.6;
+const couleurVive = (club) => {
+  const d = dessinDe(club);
+  const [a, b] = d.bandes ? [d.bandes.bands[0], d.bandes.bands.at(-1)] : [d.fiche.colours.primary, d.fiche.colours.secondary];
+  return pale(a) && !pale(b) ? b : a;
+};
+const deuxPoints = (match) => `<svg class="regarder-quand__points" viewBox="0 0 20 64" aria-hidden="true" focusable="false">${[[22, couleurVive(match.domicile)], [55, couleurVive(match.exterieur)]]
+  .map(([cy, c]) => `<circle cx="10" cy="${cy}" r="8" fill="${c}"${pale(c) ? ' stroke="#0A0B10" stroke-opacity=".5" stroke-width="1.5"' : ''}/>`).join('')}</svg>`;
+// La bande d’un match, aux couleurs des deux clubs (celles de leurs insignes) : celui qui reçoit à gauche, l’autre à droite.
+export const bandeDuMatch = (match) => {
+  const couleurs = (club) => {
+    const d = dessinDe(club);
+    return d.bandes ? [d.bandes.bands[0], d.bandes.bands.at(-1)] : [d.fiche.colours.primary, d.fiche.colours.secondary];
+  };
+  const [a, b] = couleurs(match.domicile);
+  const [c, d] = couleurs(match.exterieur);
+  return `<svg class="bande-match" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true" focusable="false">${[[0, 38, a], [38, 12, b], [50, 12, d], [62, 38, c]].map(([x, l, f]) => `<rect x="${x}" width="${l}" height="6" fill="${f}"/>`).join('')}</svg>`;
+};
+
+export const quandEnGrand = (match) => {
+  const [heures, minutes] = heureDeParis(match.debut).split(':');
+  const heure = match.heureConfirmee
+    ? `<span class="regarder-quand__heure">${heures}<span class="regarder-quand__deux-points"><span class="visuellement-cache">:</span>${deuxPoints(match)}</span>${minutes}</span>`
+    : '<span class="regarder-quand__heure regarder-quand__heure--a-confirmer">heure à confirmer</span>';
+  return `<time datetime="${debutDe(match)}">${heure}<span class="regarder-quand__sep"> · </span><span class="regarder-quand__jour">${e(capitale(jourEnLettres(match.debut)))}</span></time>`;
+};
 
 // La salle dessinée d’une page (salle.mjs) et sa légende, qui dit toujours que c’est un dessin.
 export const figureDeLaSalle = (dessin, legende) => `<figure class="salle">
@@ -192,8 +221,8 @@ export const appel = (marque, textes, { note = true, sansBar = false } = {}) => 
 };
 
 // Tant que l’appli n’est pas ouverte, au futur (« Quand l’appli ouvre, tu pourras… ») : rien n’est promis aujourd’hui.
-// court : en quatre cases (la page d’un match, « Ce soir »).
-export const commentCaMarche = (textes, marque, { court = false } = {}) => {
+// En quatre cases, pareil sur toutes les pages.
+export const commentCaMarche = (textes, marque, { court = true } = {}) => {
   const { intro, etapes } = textes.commentCaMarche[marque.appli?.ouverte ? 'ouverte' : 'fermee'];
   return `<section class="regarder-section${court ? ' regarder-comment' : ''}" aria-labelledby="titre-comment">
   <h2 id="titre-comment">${e(textes.commentCaMarche.titre)}</h2>

@@ -18,7 +18,7 @@ import { DUREE_MATCH_MS, HEURE_MS } from './donnees.mjs';
 import { heureDeParis, heureDuJour, jourDeParis, jourEnLettres } from './heure.mjs';
 import { accorder, capitale, echapper as e, enumerer } from './texte.mjs';
 import { adresseDe, ancreDeLaSoiree, cheminDuBar, cheminDuMatch, filDAriane, pageWeb } from './jsonld.mjs';
-import { appel, carteDuBar, commentCaMarche, enAttenteDesBars, figureDeLaSalle, fil, insignesDuMatch, ligneDeListe, ligneDeMatch, page, quand, SCRIPT_DES_PLACES, tuTiensUnBar } from './gabarits.mjs';
+import { appel, bandeDuMatch, carteDuBar, commentCaMarche, enAttenteDesBars, figureDeLaSalle, fil, insignesDuMatch, ligneDeListe, ligneDeMatch, page, PLACE_DU_PARTAGE, quand, SCRIPT_DES_PLACES, tuTiensUnBar } from './gabarits.mjs';
 import { barsParVille, description, titre } from './pages.mjs';
 import { carteDessinable, imageDeLaCarte, lignesDeLaCarte } from './partage.mjs';
 import { FEUILLE_DU_PLAN, planDeParis } from './plan.mjs';
@@ -133,15 +133,18 @@ export const fabriquerCeSoir = ({ donnees, contenu, cadre, avecPresse = false, p
   const parLieu = (a, b) => a.bar.ville.nom.localeCompare(b.bar.ville.nom, 'fr')
     || (a.bar.arrondissement?.numero ?? 0) - (b.bar.arrondissement?.numero ?? 0) || a.bar.nom.localeCompare(b.bar.nom, 'fr');
   const blocDuMatch = (m) => `  <div class="regarder-soir">
+    ${bandeDuMatch(m)}
     <h3 class="regarder-soir__match">${lien(m)}</h3>
     <p class="regarder-soir__quand">${coupDEnvoi(m)} · ${e(m.competition)} · ${e(compteParVille(m.soirees))}</p>
     <ul class="regarder-cartes">
       ${[...m.soirees].sort(parLieu).map((s) => carteDuBar(s.bar, textes, { soiree: s, niveau: 4, places: placesDe(s) })).join('\n      ')}
     </ul>
   </div>`;
-  const ligneDuSoir = (m) => `    ${ligneDeListe(e(nomCourt(m)), aUnePage(m) ? cheminDuMatch(m) : null, `${coupDEnvoi(m)} · ${e(m.competition)}${m.statut
+  // Un match du soir en carte : la bande aux couleurs des deux clubs, l’heure en grands chiffres, le nom (vers sa page),
+  // la compétition, et ses bars (ou « pas encore de bar », ou son statut).
+  const ligneDuSoir = (m) => `    <li class="carte-soir">${bandeDuMatch(m)}<p class="carte-soir__heure">${coupDEnvoi(m)}</p><h3 class="carte-soir__nom">${lien(m)}</h3><p class="carte-soir__infos">${e(m.competition)}${m.statut
     ? ` · <strong>${e(textes.match[m.statut])}</strong>`
-    : sansAucunBar ? '' : ` · <span class="regarder-compte">${e(textes.semaine.pasDeBar)}</span>`}`, insignesDuMatch(m))}`;
+    : sansAucunBar ? '' : ` · <span class="regarder-compte">${e(textes.semaine.pasDeBar)}</span>`}</p></li>`;
 
   // ---------- Les sections ----------
   const sectionDuSoir = avecBars.length
@@ -151,7 +154,7 @@ ${avecBars.map(blocDuMatch).join('\n')}
 </section>${autres.length ? `
 <section class="regarder-section" aria-labelledby="titre-autres">
   <h2 id="titre-autres">${e(moment.autres)}</h2>
-  <ul class="regarder-matchs">
+  <ul class="cartes-soir">
 ${autres.map(ligneDuSoir).join('\n')}
   </ul>
 </section>` : ''}`
@@ -160,7 +163,7 @@ ${autres.map(ligneDuSoir).join('\n')}
   <h2 id="titre-matchs">${e(sansAucunBar ? textes.premiersBars.auProgramme : moment.matchs)}</h2>
 ${ceSoir.some((m) => !m.statut) && !sansAucunBar ? `  <p class="regarder-vide">${e(moment.sansBar)}</p>
   ${tuTiensUnBar(textes)}
-` : ''}  <ul class="regarder-matchs">
+` : ''}  <ul class="cartes-soir">
 ${ceSoir.map(ligneDuSoir).join('\n')}
   </ul>
 </section>`
@@ -271,7 +274,6 @@ ${villes.map((v) => `    ${ligneDeListe(e(remplir(textes.ville.titre, { ville: v
     jsonld: [pageWeb({ type: 'CollectionPage', chemin, titre: titrePage, description: desc }), filDAriane(etapes), ...listes.filter((l) => l.numberOfItems > 0)],
     corps: `${fil(etapes)}
 <div class="une une--soir">
-${salle}
 <div class="une__texte">
 <header class="regarder-tete">
   <h1 class="regarder-titre">${e(titreDuSoir)}</h1>
@@ -279,8 +281,10 @@ ${salle}
   <p class="regarder-chapeau">${e(sansAucunBar ? textes.premiersBars.ceSoirChapeau : avecBars.length ? t.chapeau : aVenirAvecBars.length ? t.chapeauProchainsSoirs : t.chapeauSansBar)}</p>
 </header>
 </div>
+${salle}
 </div>
 ${planDuSoir}${sectionDuSoir}
+<div class="regarder-partage-soir">${PLACE_DU_PARTAGE}</div>
 ${sansAucunBar ? `${enAttenteDesBars(marque, textes)}\n` : ''}${sectionSoirsAuBar}${sectionProchains}
 ${sectionVilles}
 ${appel(marque, textes, { sansBar: sansAucunBar })}

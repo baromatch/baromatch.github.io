@@ -90,7 +90,19 @@ pages refaites, la suite entière trois fois, Lighthouse et les budgets, les cap
    la recommandation du jury, et une question : la carte « Démo » retirée des pages de match tant qu’aucun bar n’est
    publié). Puis « pistes prêtes » au maestro avec son chemin, et attendre : le maestro répond avec le choix du
    propriétaire, ou la recommandation du jury 30 minutes après l’avoir montrée.
-6. **Construire la piste choisie**, tests d’abord : les tests qui épinglent le balisage changé se mettent à jour pour
+6. **Si le choix est B (la recommandation du jury)**, la consigne du constructeur, à partir de `pistes/salle/` copié
+   sur la branche : (a) le dessin dit vrai : un match qu’aucun bar ne diffuse a une salle vide (chaises vides, lumières
+   basses), l’écran éteint, sans « ta place » ; avec de vrais bars, la salle pleine et « ta place » ; toujours la
+   légende « Exemple », courte, lisible (13 px au moins, 4,5:1) ; (b) au téléphone, le match d’abord : la ligne du fil
+   (avec « English »), la compétition, le h1, l’heure du coup d’envoi en très grands chiffres avec ses deux-points aux
+   couleurs des deux clubs (repris de `generateur/une.mjs` de la piste A), le jour en gras, le verdict (« 2 bars le
+   diffusent » ou « Pas encore de bar pour ce match ») et la seule action ambre, puis la salle, plus petite ; sur
+   ordinateur, l’info et la salle côte à côte ; au texte à 200 %, la salle passe sous l’info et ne pousse rien hors de
+   l’écran ; (c) de A : les cartes de « Ce soir » (l’heure en grand, la bande aux couleurs des clubs) et les trois
+   actions (agenda, partager, copier le lien) en tuiles à icône sur un seul rang, après le verdict ; (d) une seule
+   façon de dessiner un club par page (l’insigne), « Comment ça marche » pareil partout. Viser 9 : un nouveau tour de
+   jury à froid sur la version corrigée avant la PR.
+7. **Construire la piste choisie**, tests d’abord : les tests qui épinglent le balisage changé se mettent à jour pour
    dire la nouvelle page, jamais pour la relâcher (la carte des contraintes des tests est résumée dans « Les pièges des
    tests ») ; les pages en anglais suivent ; le défaut 2 (« English » et le fil d’Ariane) réglé dans la page ; une
    relecture à froid ; la suite entière trois fois, les fichiers touchés trois fois ; Lighthouse avant et après au

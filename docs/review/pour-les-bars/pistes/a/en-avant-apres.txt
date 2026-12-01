@@ -1,0 +1,24 @@
+La page anglaise /en/for-bars/ avant et après la piste A : empreintes sha256 des captures (Chromium, deviceScaleFactor 1, police et pour-les-bars.css chargées).
+Avant = branche main, avant toute modification ; après = la copie piste-a, ce commit.
+
+Mouvement réduit :
+  390px premier écran : 4173bcf2dad66a1d2723c48f80498ab4bb1dc8513533e9caf11e23f17f663b1e (en-avant-390.png)
+  390px premier écran : 4173bcf2dad66a1d2723c48f80498ab4bb1dc8513533e9caf11e23f17f663b1e (en-apres-390.png)
+  390px page entière : c5a7e01b6dbd994a6b341c8b8c500fab621b698ce7209df9ac8dea1fe4a6b8a9 (en-avant-390-plein.png)
+  390px page entière : c5a7e01b6dbd994a6b341c8b8c500fab621b698ce7209df9ac8dea1fe4a6b8a9 (en-apres-390-plein.png)
+  1440px premier écran : e5b501797fef084ef13f82a16c9322758ba193ac83635700f6a79106bd4dc234 (en-avant-1440.png)
+  1440px premier écran : e5b501797fef084ef13f82a16c9322758ba193ac83635700f6a79106bd4dc234 (en-apres-1440.png)
+  1440px page entière : 2a3b5c771cb0e071f503b2794877c8833226e6bf12a2e957378e69008f4dcea0 (en-avant-1440-plein.png)
+  1440px page entière : 2a3b5c771cb0e071f503b2794877c8833226e6bf12a2e957378e69008f4dcea0 (en-apres-1440-plein.png)
+
+Avec les animations :
+  390px premier écran : c939d4020e169894de4769d1017a994da71f1637ab699be6bb9ef99fd077d32d (en-anime-avant-390.png)
+  390px premier écran : c939d4020e169894de4769d1017a994da71f1637ab699be6bb9ef99fd077d32d (en-anime-apres-390.png)
+  390px page entière : d5b280c2484c9c0e3f3bea6903a9ec8942e8e71ea4060f68f51bfb5e1fb0b022 (en-anime-avant-390-plein.png)
+  390px page entière : d5b280c2484c9c0e3f3bea6903a9ec8942e8e71ea4060f68f51bfb5e1fb0b022 (en-anime-apres-390-plein.png)
+  1440px premier écran : 223d7b7d069c5283a46e6b84ea2126ed41bbc71bda7138dd5d1a68a7ab339666 (en-anime-avant-1440.png)
+  1440px premier écran : 223d7b7d069c5283a46e6b84ea2126ed41bbc71bda7138dd5d1a68a7ab339666 (en-anime-apres-1440.png)
+  1440px page entière : aaaf0a256ae617dd3a84d77d50cf882ec4015be1ad69423568563156db8e7b13 (en-anime-avant-1440-plein.png)
+  1440px page entière : aaaf0a256ae617dd3a84d77d50cf882ec4015be1ad69423568563156db8e7b13 (en-anime-apres-1440-plein.png)
+
+Résultat : les 8 paires sont identiques, au pixel (390 et 1440 px, premier écran et page entière).

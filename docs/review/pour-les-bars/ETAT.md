@@ -11,9 +11,9 @@ innovation, interaction, impact social, visuels) et sur « s’arrêter et admir
 
 ## Reprendre ici
 
-**1er décembre, 11 h 32.** Le dossier du jury est dans `jury/` (ce dossier) : `consigne.md` (pour chaque juré),
-`preuves.md` (la piste B et la page d’aujourd’hui sont prêtes, la piste A « à compléter » avec ses captures, prises
-comme celles de B : téléphone 390 × 844 et ordinateur 1440 × 900, la soirée jouée), les images. Pour lancer le jury :
+**1er décembre, 11 h 35.** **Les deux pistes sont finies**, copiées en entier dans `pistes/a/` et `pistes/b/`. Le
+dossier du jury est complet dans `jury/` (ce dossier) : `consigne.md` (pour chaque juré), `preuves.md`, les images. Le
+jury est lancé. Pour lancer le jury :
 trois agents à froid, chacun avec un personnage de `pistes.md`, la consigne et le chemin du dossier, rien d’autre.
 **1er décembre, 11 h 27.** **La piste B est finie** (copiée en entier dans `pistes/b/` : patch, 24 captures, note ;
 Lighthouse téléphone 99/100/100/100, CLS 0, page anglaise identique au pixel). La piste A est en cours (sa page, sa

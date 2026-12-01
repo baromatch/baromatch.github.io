@@ -11,7 +11,20 @@ questions) ; elles diffèrent par ce qu’elles montrent et comment. Captures à
 
 ## Piste A
 
-À compléter.
+- **Ce qu’on voit** : en haut, le titre, « Sache qui vient avant le coup d’envoi. », une ligne sur ce que font les fans
+  et ce que le patron garde, le prix en gras, le bouton « Proposer mon bar ». À côté (au téléphone, juste dessous), une
+  salle de bar dessinée, de nuit, vue de trois quarts (écrans, comptoir, porte, 80 places), étiquetée « Démo ».
+- **Ce qui bouge** : quand la salle arrive à l’écran, l’heure avance seule de 18:00 à 21:00 en 8 secondes, une fois :
+  les places ouvertes sur Baromatch s’allument, les places gardées se remplissent d’ambre, les fans arrivent, la porte
+  les valide ; une phrase et deux chiffres par moment. Le patron peut mettre en pause, faire glisser l’heure, changer
+  ses places (− 35 +). Plus bas, « Ta soirée, en quatre temps » : cinq vrais écrans de démonstration à leur heure (sur
+  ordinateur, un cadre reste à l’écran et change d’écran en descendant).
+- **Ensuite** : les conditions (trois promesses en grand, le reste en liste serrée), trois étapes pour démarrer, cinq
+  questions, le formulaire. Longueur au téléphone : environ 12 écrans.
+
+Images : `a/01-telephone-premier-ecran.png`, puis `a/02` à `a/07` (la suite au téléphone ; la salle est prise en cours
+de soirée), `a/08-ordinateur-premier-ecran.png`, `a/09-moment-salle-19h40.png` (la salle à 19:40),
+`a/10-ordinateur-quatre-temps.png` (le premier des quatre temps, sur ordinateur).
 
 ## Piste B
 

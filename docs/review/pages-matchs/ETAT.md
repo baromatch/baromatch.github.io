@@ -53,10 +53,14 @@ pages refaites, la suite entière trois fois, Lighthouse et les budgets, les cap
   du jury (sans bar, la salle vide et l’écran éteint ; au téléphone, le match avant le dessin ; l’heure en très grands
   chiffres et les cartes de « Ce soir » reprises de A) ; **la carte « Démo » quitte les pages de match** tant qu’aucun
   bar n’est publié.
-- **La PR du bandeau du bas est ouverte : #60** (prête, depuis `main` à jour ; le maestro la relit et la fusionne
-  aujourd’hui). Aucune Action à lancer après sa fusion (les pages générées lisent `/styles.css`). Jusqu’à sa fusion,
-  ne pousser sur la branche que ce dossier de relecture (ETAT, copie de B) ; après sa fusion, la construction de B
-  forme une nouvelle PR depuis la même branche (fusionner `main` d’abord).
+- **La PR du bandeau du bas est ouverte : #60** (prête, pas en brouillon, depuis `main` à jour ; la tête est le
+  dernier commit de la branche, la CI « verifier » tourne sur chaque tête). Le maestro de ce matin ne joint pas le
+  dépôt du site : **le prochain maestro** (sur une session qui a ce dépôt) la relit à froid, la fusionne, regarde la
+  page en ligne au téléphone. Aucune Action à lancer pour elle (les pages générées lisent `/styles.css`), mais la
+  lancer ne gêne pas. Lighthouse avant et après dans sa description : rien ne bouge (99 sur un match et sur « Ce soir »).
+  Jusqu’à sa fusion, ne pousser sur la branche que ce dossier de relecture (ETAT, copie de B) ; après sa fusion, la
+  construction de B forme une nouvelle PR depuis la même branche (fusionner `main` d’abord, puis copier
+  `pistes/salle/` sur la racine).
 - Le constructeur de B applique les trois corrections sur sa copie locale ; à chaque commit, la recopier dans
   `pistes/salle/` (ce dossier) et pousser.
 

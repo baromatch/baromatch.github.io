@@ -90,7 +90,7 @@ diff --git a/pour-les-bars.css b/pour-les-bars.css
  /* ---------- Propose ton bar : le formulaire ---------- */
  /* Les champs reprennent .panier__etiquette et .panier__champ de la boutique (52 px, fond de nuit, rayon 14) ; leur
     grille, les marges, le piège à robots et le bord des champs sont dans le style de la page : le formulaire y prend
-@@ -325,7 +257,124 @@
+@@ -325,7 +257,152 @@
  .jour .conditions__liste li{ background: var(--carte); box-shadow: inset 0 0 0 1px var(--trait); color: #2A2D38; }
  .jour .conditions__liste li strong{ color: var(--texte); }
  .jour .pour-bars .ouverture-bars__texte, .jour .pour-bars .chapo, .jour .pour-bars .moment__liste, .jour .pour-bars .marche p, .jour .pour-bars .regard li{ color: #2A2D38; }
@@ -211,13 +211,41 @@ diff --git a/pour-les-bars.css b/pour-les-bars.css
 +.allumage .questions details p{ max-width: 40rem; margin: -2px 0 20px; color: #2a2d38; }
 +@media (prefers-reduced-motion: reduce) {
 +.allumage .questions summary, .allumage .questions summary svg{ transition: none; }
- }
++}
 +.allumage .sans-js{ padding-top: 16px; }
 +.allumage .sans-js .sans-js__titre{ margin: 0; color: var(--texte); font-size: 1.375rem; font-weight: 800; line-height: 1.2; }
 +.allumage .sans-js p{ margin: 10px 0 0; color: var(--texte-doux); }
 +.allumage .sans-js ul{ margin: 8px 0 0; padding-left: 1.2em; color: var(--texte-doux); list-style: disc; }
 +.allumage .sans-js li{ margin: 4px 0; }
 +.allumage .sans-js .capsule{ margin-top: 20px; }
++/* ---------- Ta soirée, en quatre temps, sur ordinateur : un cadre qui reste à l’écran ---------- */
++/* Avec le script (data-suivi), dès 1100 px : les temps défilent à gauche, leurs écrans sont posés l’un sur l’autre dans
++   la colonne de droite, collés au milieu de l’écran, et seul celui du temps qu’on lit se montre (data-actif, un fondu).
++   Sans script, et au téléphone : chaque temps garde son écran sous son texte. */
++@media (min-width: 1100px) {
++.temps[data-suivi] .temps__liste{ display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); column-gap: 72px; }
++.temps[data-suivi] .temps__temps{ display: contents; }
++.temps[data-suivi] .temps__temps::before{ display: none; }
++.temps[data-suivi] .temps__texte{ grid-column: 1; display: flex; flex-direction: column; justify-content: center; min-height: 52vh; padding-left: 28px; border-left: 1px solid var(--trait); }
++.temps[data-suivi] .temps__temps:first-child .temps__texte{ min-height: 40vh; justify-content: flex-start; padding-top: 8vh; }
++.temps[data-suivi] .temps__temps:last-child .temps__texte{ min-height: 44vh; justify-content: flex-start; }
++.temps[data-suivi] .temps__texte::before{ top: auto; left: -5px; }
++.temps[data-suivi] .temps__temps:first-child .temps__texte::before{ top: calc(8vh + 13px); }
++.temps[data-suivi] .temps__texte > *{ transition: opacity 400ms ease; }
++.temps[data-suivi] .temps__temps:not([data-actif]) .temps__texte > *{ opacity: 0.72; }
++.temps[data-suivi] .cadre{ grid-column: 2; grid-row: 1 / span 5; align-self: start; position: sticky; top: calc(50vh - 290px); opacity: 0; transition: opacity 500ms ease; }
++.temps[data-suivi] .cadre--panneau{ top: calc(50vh - 270px); }
++.temps[data-suivi] .cadre--console{ top: calc(50vh - 180px); }
++.temps[data-suivi] [data-actif] .cadre{ opacity: 1; }
++.temps[data-suivi] .temps__temps:nth-child(1) .temps__texte{ grid-row: 1; }
++.temps[data-suivi] .temps__temps:nth-child(2) .temps__texte{ grid-row: 2; }
++.temps[data-suivi] .temps__temps:nth-child(3) .temps__texte{ grid-row: 3; }
++.temps[data-suivi] .temps__temps:nth-child(4) .temps__texte{ grid-row: 4; }
++.temps[data-suivi] .temps__temps:nth-child(5) .temps__texte{ grid-row: 5; }
++}
++@media (min-width: 1100px) and (prefers-reduced-motion: reduce) {
++.temps[data-suivi] .cadre, .temps[data-suivi] .temps__texte > *{ transition-duration: 200ms; }
+ }
 diff --git a/pour-les-bars.html b/pour-les-bars.html
 --- a/pour-les-bars.html
 +++ b/pour-les-bars.html
@@ -957,6 +985,12 @@ diff --git a/pour-les-bars.js b/pour-les-bars.js
 +      lieu.porte.classList.remove("vu");
 +      lieu.porte.getBoundingClientRect();
 +      lieu.porte.classList.add("vu");
++    }
++    arrivesAvant = arrives;
++    var texte = recit(m);
++    if (lieu.recit.textContent !== texte) {
++      lieu.recit.textContent = texte;
++      if (lecture && lieu.recit.animate) lieu.recit.animate([{ opacity: 0 }, { opacity: 1 }], { duration: calme ? 200 : 420, easing: "ease-out" });
      }
 -    if (surQuota) surQuota.textContent = "/" + quota;
 -    var recit = "";
@@ -967,12 +1001,6 @@ diff --git a/pour-les-bars.js b/pour-les-bars.js
 -    if (lieux.quota.textContent !== String(quota)) lieux.quota.textContent = String(quota);
 -    lieux.curseur.value = String(minute);
 -    lieux.curseur.setAttribute("aria-valuetext", heure(minute));
-+    arrivesAvant = arrives;
-+    var texte = recit(m);
-+    if (lieu.recit.textContent !== texte) {
-+      lieu.recit.textContent = texte;
-+      if (lecture && lieu.recit.animate) lieu.recit.animate([{ opacity: 0 }, { opacity: 1 }], { duration: calme ? 200 : 420, easing: "ease-out" });
-+    }
 +    var h = heure(m);
 +    ecrire(lieu.heure, h);
 +    ecrire(lieu.arrives, String(arrives));
@@ -1092,7 +1120,7 @@ diff --git a/pour-les-bars.js b/pour-les-bars.js
      seule = false;
      if (lecture) arreter();
      else jouer();
-@@ -1207,12 +1237,14 @@
+@@ -1207,12 +1237,35 @@
  
    dessiner();
    figure.setAttribute("data-vivant", "");
@@ -1110,4 +1138,25 @@ diff --git a/pour-les-bars.js b/pour-les-bars.js
      else if (!visible && lecture) arreter();
 -  }, { threshold: 0.5 }).observe(figure.querySelector(".salle"));
 +  }, { threshold: 0.5 }).observe(scene);
++})();
++
++/* Ta soirée, en quatre temps : sur ordinateur (dès 1100 px, pour-les-bars.css), le cadre reste à l’écran et montre
++   l’écran du temps qui passe au milieu de l’écran (data-actif) ; ailleurs, et sans ce script, chaque temps garde le sien. */
++(function () {
++  "use strict";
++  var temps = document.querySelector(".temps");
++  if (!temps || typeof window.IntersectionObserver !== "function") return;
++  var blocs = temps.querySelectorAll(".temps__temps");
++  var montrer = function (bloc) {
++    blocs.forEach(function (b) {
++      if (b === bloc) b.setAttribute("data-actif", "");
++      else b.removeAttribute("data-actif");
++    });
++  };
++  montrer(blocs[0]);
++  var suivi = new window.IntersectionObserver(function (entrees) {
++    entrees.forEach(function (entree) { if (entree.isIntersecting) montrer(entree.target.parentNode); });
++  }, { rootMargin: "-50% 0px -50% 0px" });
++  temps.querySelectorAll(".temps__texte").forEach(function (texte) { suivi.observe(texte); });
++  temps.setAttribute("data-suivi", "");
  })();

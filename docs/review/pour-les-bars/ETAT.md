@@ -11,9 +11,9 @@ innovation, interaction, impact social, visuels) et sur « s’arrêter et admir
 
 ## Reprendre ici
 
-**1er décembre, 11 h 20.** Le travail en cours des deux pistes est copié dans `pistes/a/` et `pistes/b/` : A, la page,
-sa feuille et son script (pas encore de captures) ; B, la page, sa feuille, son script et l’amorce, avec ses premières
-captures. **1er décembre, 10 h 50.** Le propriétaire veut la page en ligne aujourd’hui, une fois terminée (message du maestro,
+**1er décembre, 11 h 27.** **La piste B est finie** (copiée en entier dans `pistes/b/` : patch, 24 captures, note ;
+Lighthouse téléphone 99/100/100/100, CLS 0, page anglaise identique au pixel). La piste A est en cours (sa page, sa
+feuille et son script copiés dans `pistes/a/`, pas encore de captures). **1er décembre, 10 h 50.** Le propriétaire veut la page en ligne aujourd’hui, une fois terminée (message du maestro,
 10 h 36). Le quota de ce compte s’épuise vers 11 h 15 : la suite se fera sur un autre compte, à partir d’ici.
 
 - **En cours** : les deux pistes se construisent, chacune dans sa copie du site (branches locales `piste-a` et

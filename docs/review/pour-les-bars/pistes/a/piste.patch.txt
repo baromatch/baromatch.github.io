@@ -1,0 +1,509 @@
+diff --git a/pour-les-bars.html b/pour-les-bars.html
+--- a/pour-les-bars.html
++++ b/pour-les-bars.html
+@@ -4,7 +4,7 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <!-- La politique, règle par règle : tests/pour-les-bars.spec.mjs (POLITIQUE), qui donne aussi l’empreinte du style. -->
+-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-4lzN7A7BYQWHq3O0Dkux1IYgDixuC8138FzwB9Lkdk8='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
++<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-aEIKlaO5cp3qI9hwJSNTD7iGOH94eHzh4/tELa7WnCk='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
+ <title>Les soirs de match, ton bar sur Baromatch — Pour les bars</title>
+ <meta name="description" content="Baromatch montre ton bar aux fans qui cherchent où regarder le match et garde leurs places. Gratuit pendant le lancement. Propose ton bar.">
+ <meta name="robots" content="max-image-preview:large">
+@@ -19,193 +19,124 @@
+ <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+ <link rel="stylesheet" href="/styles.css">
+ <style>
+-/* Premier écran et arrivée par #proposer ; le reste, et les commentaires, dans pour-les-bars.css (le HTML compressé tient en 40 000 octets). */
+-.pour-bars { position: relative; }
+-.pour-bars p, .pour-bars li, .pour-bars figcaption, .pour-bars summary { text-wrap: pretty; }
+-.pour-bars h1, .pour-bars h2, .pour-bars h3 { text-wrap: balance; }
+-.pour-bars [id] { scroll-margin-top: 16px; }
+-:where(main svg:not([class])) { width: 1.25em; height: 1.25em; }
+-:where(main img) { height: auto; }
+-:where(.marche__etapes, .regard__liste, .moment__liste, .conditions__liste, .kpis, .salle-soir__legende) { padding: 0; list-style: none; }
+-
+-.lumiere { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+-
+-.bloc { padding-top: 48px; padding-bottom: 56px; border-top: 1px solid var(--trait); }
+-@media (min-width: 720px) { .bloc { padding-top: 104px; padding-bottom: 112px; } }
+-
+-.etiquette { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; color: var(--texte-doux); font-size: 0.8125rem; font-weight: 700; line-height: 1; letter-spacing: 0.08em; }
+-.etiquette svg { flex: none; width: 24px; height: 24px; }
+-.chapo { max-width: 38rem; margin: 18px 0 0; color: var(--texte-doux); font-size: 1.0625rem; }
+-@media (min-width: 720px) { .chapo { font-size: 1.125rem; } }
+-
+-.capsule, .pour-bars .panier__envoyer, .pour-bars .bouton-nuit { transition: transform 150ms ease-out, background-color 150ms ease-out; }
+-.capsule { gap: 10px; }
+-.capsule svg { flex: none; width: 20px; height: 20px; }
+-@media (prefers-reduced-motion: no-preference) {
+-  .capsule:active, .pour-bars .panier__envoyer:not([aria-disabled="true"]):active, .pour-bars .bouton-nuit:active { transform: scale(0.96); }
+-}
+-.capsule--verre { background: var(--verre-fort); color: var(--texte); box-shadow: inset 0 0 0 1px var(--verre-bord-fort); }
+-
+-.lien-fleche { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--texte); font-weight: 600; text-decoration: underline; text-decoration-color: rgba(247, 247, 249, 0.4); text-underline-offset: 0.22em; }
+-.lien-fleche svg { width: 18px; height: 18px; transition: transform 150ms ease-out; }
+-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin-top: 28px; }
+-/* Au téléphone, le bouton reste entier dans le premier écran (393 × 659, 360 × 640), sous le menu. */
+-@media (max-width: 719px) {
+-  .ouverture-bars.page { padding-top: 8px; }
+-  .ouverture-bars .ouverture-bars__haut { margin-bottom: 8px; }
+-  .ouverture-bars .ouverture-bars__texte { margin-top: 16px; }
+-  .ouverture-bars .ouverture-bars__etat { margin-top: 8px; }
+-  .ouverture-bars .actions { margin-top: 10px; }
+-}
+-
+-.legende { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 16px 0 0; color: var(--texte-discret); font-size: 0.875rem; line-height: 1.45; }
+-main figure { position: relative; }
+-
+-.ouverture-bars { padding-top: 12px; padding-bottom: 56px; }
+-@media (min-width: 720px) { .ouverture-bars { padding-top: 48px; padding-bottom: 96px; } }
+-@media (min-width: 1100px) { .ouverture-bars { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 56px; align-items: center; min-height: 100svh; padding-top: 32px; } }
+-.ouverture-bars__titre { margin: 0; font-weight: 800; font-stretch: 82%; font-variation-settings: "opsz" 96; font-size: clamp(2.625rem, 13.4vw, 5.5rem); line-height: 0.92; letter-spacing: -0.03em; }
+-.ouverture-bars__titre span { display: block; }
+-@media (min-width: 1100px) { .ouverture-bars__titre { font-size: min(5rem, 6.6vw); } }
+-/* Sous 360 px, à 200 %, « Baromatch. » tient sur sa ligne. */
+-@media (max-width: 359px) { .ouverture-bars__titre { font-size: clamp(2rem, 13.4vw, 5.5rem); } }
+-.ouverture-bars__texte { max-width: 36rem; margin: 22px 0 0; color: var(--texte-doux); font-size: 1.125rem; }
+-@media (min-width: 720px) { .ouverture-bars__texte { font-size: 1.25rem; } }
+-.ouverture-bars__haut { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; margin: 0 0 18px; }
+-.ouverture-bars__haut .etiquette { margin: 0; }
+-.lien-fan { display: inline-flex; align-items: center; min-height: 44px; margin: -10px 0; color: var(--texte-doux); font-size: 0.875rem; font-weight: 600; text-decoration: underline; text-decoration-color: rgba(247, 247, 249, 0.4); text-underline-offset: 0.22em; }
+-.ouverture-bars__etat { max-width: 36rem; margin: 16px 0 0; color: var(--texte-doux); font-size: 0.9375rem; line-height: 1.5; }
+-.ouverture-bars__etat strong { color: var(--texte); font-weight: 700; }
+-.ouverture-bars__prix { max-width: 36rem; margin: 10px 0 0; color: var(--texte); font-size: 1.0625rem; font-weight: 700; line-height: 1.3; }
+-.ouverture-bars .boutique-promesses { gap: 6px 20px; margin-top: 22px; }
+-.ouverture-bars .boutique-promesses li { padding: 0; border: 0; background: none; }
+-.ouverture-bars .boutique-promesses li::before { content: "✓"; margin-right: 8px; color: var(--texte-discret); }
+-
+-/* Ta salle, ce soir : 80 places vues en 3D (les sièges sont dans le HTML, dans leur état de 21:00) */
+-.salle-soir { container-type: inline-size; margin: 44px 0 0; padding: 18px 16px 16px; border-radius: 28px; background: rgba(10, 11, 16, 0.55); box-shadow: inset 0 0 0 1px var(--verre-bord), var(--verre-reflet), var(--ombre-scene); }
+-@media (min-width: 720px) { .salle-soir { padding: 22px 24px 20px; } }
+-@media (min-width: 1100px) { .salle-soir { margin: 0; } }
+-.salle-soir__tete { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px; }
+-.salle-soir__titre { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; font-size: 1.125rem; font-weight: 800; line-height: 1.2; }
+-.salle-soir__exemple { display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32); color: var(--texte); font-size: 0.75rem; font-weight: 700; }
+-.salle-soir__heure { margin: 0; font-size: 2rem; font-weight: 800; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+-.salle-soir__recit { display: grid; margin: 10px 0 0; color: var(--texte-doux); font-size: 0.9375rem; line-height: 1.45; }
+-.salle-soir__recit > span { grid-area: 1 / 1; }
+-.salle-soir__gabarit { visibility: hidden; }
+-.v17 { display: none; }
+-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+-  .salle-soir:not([data-vivant]) .v21 { display: none; }
+-  .salle-soir:not([data-vivant]) .v17 { display: inline; }
+-}
+-.salle { position: relative; height: 196px; margin: 4px -8px 0; }
+-@media (min-width: 420px) { .salle { height: 224px; } }
+-@media (min-width: 720px) { .salle { height: 300px; } }
+-@media (min-width: 1100px) { .salle { height: 236px; } }
+-.salle__sol { visibility: hidden; }
+-
+-.kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 6px 0 0; }
+-.kpi { grid-column: span 2; min-height: calc(4.4em + 23px); padding: 10px 10px 9px; border-radius: 16px; background: var(--verre); box-shadow: inset 0 0 0 1px var(--verre-bord), var(--verre-reflet); color: var(--texte-doux); font-size: 0.75rem; line-height: 1.2; }
+-.kpi:nth-child(n+4) { grid-column: span 3; }
+-@media (min-width: 720px) and (max-width: 1099px) { .kpis { grid-template-columns: repeat(5, minmax(0, 1fr)); } .kpi, .kpi:nth-child(n+4) { grid-column: auto; } }
+-@container (max-width: 19em) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kpi, .kpi:nth-child(n+4) { grid-column: auto; } }
+-@container (max-width: 16em) { .kpis { grid-template-columns: minmax(0, 1fr); } }
+-.kpi b { display: block; margin-bottom: 4px; color: var(--texte); font-size: 1.5rem; font-weight: 800; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+-.kpi small { color: var(--texte-discret); font-size: 0.8125rem; font-weight: 700; }
+-.kpi--ok b { color: #7EE2B0; }
+-.kpi--attendus b { color: #FFD08A; }
+-
+-.salle-soir__commandes { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 12px 0 0; }
+-/* Un rayon fixe : sur deux lignes (texte agrandi), pas d’ovale. */
+-.pas { display: inline-flex; flex-wrap: wrap; max-width: 100%; align-items: center; gap: 10px; padding: 4px 14px 4px 4px; border-radius: 28px; background: var(--verre); box-shadow: inset 0 0 0 1px var(--verre-bord); }
+-.pas__bouton, .lecture__bouton { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--verre-fort); box-shadow: inset 0 0 0 1px var(--verre-bord-fort); color: var(--texte); font: inherit; font-size: 1.375rem; font-weight: 800; line-height: 1; cursor: pointer; }
+-.pas__bouton:disabled, .lecture__bouton:disabled, .lecture__heure input:disabled { opacity: 0.45; cursor: default; }
+-.pas__valeur { min-width: 2.4ch; text-align: center; font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+-.pas__nom { color: var(--texte-doux); font-size: 0.8125rem; line-height: 1.15; }
+-.lecture { display: inline-flex; flex-wrap: wrap; max-width: 100%; align-items: center; gap: 10px; }
+-.lecture__bouton svg { width: 18px; height: 18px; }
+-.lecture__heure { display: inline-flex; flex-wrap: wrap; max-width: 100%; align-items: center; gap: 10px; min-height: 44px; color: var(--texte-doux); font-size: 0.875rem; }
+-.lecture__heure input { width: 140px; max-width: 100%; height: 44px; margin: 0; accent-color: var(--ambre); }
+-.salle-soir__legende { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 12px 0 0; color: var(--texte-doux); font-size: 0.8125rem; }
+-.salle-soir__legende li { display: inline-flex; align-items: center; gap: 6px; }
+-.salle-soir__legende i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; }
+-.salle-soir .legende { margin-top: 10px; font-size: 0.8125rem; }
+-
+-.insecable { white-space: nowrap; }
+-
+-@media (min-width: 960px) { .contact { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; align-items: start; } }
+-.carte-formulaire { container-type: inline-size; margin-top: 36px; padding: 8px 20px 24px; border-radius: 28px; background: #12141B; box-shadow: inset 0 0 0 1px var(--verre-bord), var(--verre-reflet); }
+-@media (min-width: 720px) { .carte-formulaire { padding: 16px 32px 32px; } }
+-@media (min-width: 960px) { .carte-formulaire { margin-top: 0; } }
+-.formulaire__ailleurs { margin: 16px 0 0; color: var(--texte-discret); font-size: 0.9375rem; }
+-.formulaire__ailleurs a { padding: 13px 0; color: var(--texte-doux); }
+-.formulaire .panier__champ { border-color: rgba(255, 255, 255, 0.34); }
+-.formulaire__confidentialite { margin: 0 0 0 40px; font-size: 0.9375rem; }
+-.formulaire__confidentialite a { display: inline-flex; align-items: center; min-height: 44px; color: var(--texte-doux); }
+-.formulaire__grille { display: grid; column-gap: 16px; }
+-@container (min-width: 520px) { .formulaire__grille { grid-template-columns: repeat(2, minmax(0, 1fr)); } .champ--large { grid-column: 1 / -1; } }
+-.champ { min-width: 0; }
+-textarea.panier__champ { height: auto; min-height: 100px; padding: 13px 16px; line-height: 1.45; resize: vertical; }
+-.champ__indice { margin: 8px 0 0; color: var(--texte-discret); font-size: 0.875rem; line-height: 1.4; }
+-.formulaire .panier__accord { align-items: center; gap: 12px; min-height: 44px; margin: 22px 0 0; }
+-.formulaire .panier__accord input { width: 28px; height: 28px; margin: 0; }
+-.formulaire .panier__accord span { padding-block: 6px; }
+-.formulaire__piege { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+-.formulaire .panier__envoyer { margin-top: 20px; }
+-.formulaire .panier__envoyer[hidden] { display: none; }
+-.formulaire[data-attente] { visibility: hidden; }
+-.panier__envoyer svg { display: none; flex: none; width: 24px; height: 24px; }
+-.sans-js { padding-top: 16px; }
+-.sans-js .sans-js__titre { margin: 0; color: var(--texte); font-size: 1.375rem; font-weight: 800; line-height: 1.2; }
+-.sans-js p { margin: 10px 0 0; color: var(--texte-doux); }
+-.sans-js ul { margin: 8px 0 0; padding-left: 1.2em; color: var(--texte-doux); }
+-.sans-js li { margin: 4px 0; }
+-.sans-js .capsule { margin-top: 20px; }
+-
+-@media (min-width: 960px) { .questions { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 64px; align-items: start; } .questions__entete { position: sticky; top: 32px; } }
+-.questions__liste { margin-top: 28px; border-top: 1px solid var(--trait); }
+-@media (min-width: 960px) { .questions__liste { margin-top: 0; } }
+-.questions details { border-bottom: 1px solid var(--trait); }
+-.questions summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 60px; padding: 14px 0; font-size: 1.0625rem; font-weight: 700; line-height: 1.3; list-style: none; cursor: pointer; transition: color 150ms ease-out; }
+-@media (min-width: 720px) { .questions summary { font-size: 1.125rem; } }
+-.questions summary::-webkit-details-marker { display: none; }
+-.questions summary svg { flex: none; width: 20px; height: 20px; color: var(--texte-doux); transition: transform 200ms var(--sortie-douce); }
+-.questions details[open] summary svg { transform: rotate(45deg); }
+-.questions details p { max-width: 40rem; margin: -2px 0 20px; color: var(--texte-doux); }
+-
+-@media (prefers-reduced-motion: reduce) {
+-  .capsule, .pour-bars .panier__envoyer, .pour-bars .bouton-nuit, .lien-fleche svg { transition: none; }
+-  .questions summary, .questions summary svg { transition: none; }
+-}
+-
+-/* Le jour (<html class="jour">, styles.css) : ce que le premier écran et #proposer peignent en dur, en clair. La salle
+-   reste une carte de nuit : sa classe « nuit » lui rend les couleurs de la nuit, sans la bande pleine largeur des sections
+-   de nuit (clip-path), sur un fond plein où le teal et l’indigo des deux clubs reviennent en haut. La carte du
+-   formulaire devient blanche, ses champs bordés à 3:1. Le contour du petit verre (devant « Pour les bars », puis dans le bouton
+-   d’envoi et le merci), blanc translucide dans les définitions de la page, passe au bleu nuit, comme celui du logo. Le reste du
+-   jour est dans pour-les-bars.css. */
+-/* L’ombre des cadres d’écran est courte : celle de la nuit (0 24px 60px) tombait sur la première ligne de leur légende, et le gris
+-   #5C5F6B y passait sous 4,5:1 (4,1:1 à 390 px, au pixel). tests/pour-les-bars-jour.spec.mjs le mesure sur ce qui est peint. */
+-.jour .pour-bars { --ombre-scene: 0 8px 24px rgba(10, 11, 16, 0.26); }
+-.jour .lien-fleche, .jour .lien-fan { text-decoration-color: rgba(10, 11, 16, 0.4); }
+-.jour .salle-soir { clip-path: none; background: radial-gradient(circle 26rem at 0% 0%, rgba(15, 139, 126, 0.2), transparent 70%), radial-gradient(circle 26rem at 100% 0%, rgba(58, 63, 168, 0.26), transparent 70%), var(--nuit); }
+-.jour .carte-formulaire { background: var(--carte); box-shadow: inset 0 0 0 1px var(--verre-bord), var(--ombre-carte); }
+-.jour .formulaire .panier__champ { border-color: var(--champ-bord); background: var(--carte) padding-box; }
+-.jour .formulaire .panier__accord input { accent-color: var(--texte); }
+-.jour #pb-verre stop { stop-color: #0A0B10; }
+-
+-/* En haut, dans l’ordre d’un patron pressé : ce que Baromatch fait pour lui en deux lignes, gratuit et sans engagement, le bouton et l’affiche, la réponse sous 48 h, puis « Où on en est » (les fans ne réservent pas encore). */
+-.ouverture-bars__texte-bloc { display: flex; flex-direction: column; align-items: flex-start; }
+-.ouverture-bars__titre { order: 1; }
+-.ouverture-bars__valeur { order: 2; max-width: 36rem; margin: 12px 0 0; font-size: 1.375rem; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; }
+-.ouverture-bars__texte { order: 2; margin-top: 8px; font-size: 1.0625rem; }
+-.ouverture-bars__prix { order: 3; margin-top: 14px; font-weight: 800; line-height: 1.25; }
+-.ouverture-bars .actions { order: 4; margin-top: 14px; }
+-.ouverture-bars__delai { order: 5; max-width: 36rem; margin: 6px 0 0; color: var(--texte); font-size: 1rem; font-weight: 700; line-height: 1.3; }
+-.ouverture-bars__etat { order: 6; margin-top: 16px; }
+-.lien-affiche { display: inline-flex; align-items: center; min-height: 44px; color: var(--texte); font-weight: 650; text-decoration: underline; text-decoration-color: rgba(10, 11, 16, 0.4); text-underline-offset: 0.2em; }
+-.salle-soir__montre { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+-.salle-soir__horloge { color: var(--texte-doux); font-size: 0.75rem; font-weight: 600; letter-spacing: 0; }
+-@media (max-width: 719px) { .ouverture-bars .ouverture-bars__texte, .ouverture-bars .ouverture-bars__etat { margin-top: 8px; } .ouverture-bars .actions { margin-top: 10px; } }
++.pour-bars{position:relative}
++.pour-bars p,.pour-bars li,.pour-bars figcaption,.pour-bars summary{text-wrap:pretty}
++.pour-bars h1,.pour-bars h2,.pour-bars h3{text-wrap:balance}
++.pour-bars [id]{scroll-margin-top:16px}
++:where(main svg:not([class])){width:1.25em;height:1.25em}
++:where(main img){height:auto}
++:where(.allumage ul,.allumage ol){margin:0;padding:0;list-style:none}
++.etiquette{display:flex;align-items:center;gap:10px;margin:0 0 14px;color:var(--texte-doux);font-size:.8125rem;font-weight:700;line-height:1;letter-spacing:.08em}
++.etiquette svg{flex:none;width:24px;height:24px}
++.chapo{max-width:38rem;margin:16px 0 0;color:var(--texte-doux);font-size:1.0625rem}
++@media(min-width:720px){.chapo{font-size:1.125rem}}
++.capsule,.pour-bars .panier__envoyer{transition:transform 150ms ease-out,background-color 150ms ease-out}
++.capsule{gap:10px}
++.capsule svg{flex:none;width:20px;height:20px}
++@media(prefers-reduced-motion:no-preference){.capsule:active,.pour-bars .panier__envoyer:not([aria-disabled="true"]):active{transform:scale(.96)}}
++.capsule--verre{background:var(--verre-fort);color:var(--texte);box-shadow:inset 0 0 0 1px var(--verre-bord-fort)}
++.ouverture-bars{padding-top:6px;padding-bottom:56px}
++@media(min-width:720px){.ouverture-bars{padding-top:36px;padding-bottom:96px}}
++@media(min-width:1100px){.ouverture-bars{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:52px;align-items:center;min-height:calc(100svh - 100px);padding-top:8px;padding-bottom:40px}}
++.ouverture-bars__texte-bloc{display:flex;flex-direction:column;align-items:flex-start}
++.ouverture-bars__titre{margin:0;font-weight:800;font-stretch:82%;font-variation-settings:"opsz" 96;font-size:clamp(2.625rem,12.4vw,5rem);line-height:.92;letter-spacing:-.03em}
++.ouverture-bars__titre span{display:block}
++@media(min-width:1100px){.ouverture-bars__titre{font-size:min(4.375rem,4.55vw)}}
++@media(max-width:359px){.ouverture-bars__titre{font-size:clamp(2rem,12.4vw,5rem)}}
++.ouverture-bars__valeur{margin:14px 0 0;font-size:clamp(1.375rem,6vw,2.125rem);font-weight:800;font-stretch:88%;line-height:1.06;letter-spacing:-.015em}
++.ouverture-bars__texte{max-width:33rem;margin:10px 0 0;color:var(--texte-doux);font-size:1.0625rem;line-height:1.45}
++@media(min-width:720px){.ouverture-bars__texte{font-size:1.1875rem}}
++.ouverture-bars__prix{margin:14px 0 0;font-weight:800;line-height:1.3}
++.actions{display:flex;flex-wrap:wrap;align-items:center;gap:0 22px;margin-top:14px}
++.lien-affiche{display:inline-flex;align-items:center;min-height:44px;color:var(--texte);font-weight:650;text-decoration:underline;text-decoration-color:rgba(10,11,16,.4);text-underline-offset:.2em}
++.ouverture-bars__etat{max-width:34rem;margin:4px 0 0;color:var(--texte-doux);font-size:.9375rem;line-height:1.45}
++.ouverture-bars__delai{margin:14px 0 0;font-size:.9375rem;font-weight:700;line-height:1.35}
++.ouverture-bars__anglais{margin-top:2px;font-weight:600}
++.ouverture-bars__anglais a{display:inline-flex;align-items:center;min-height:44px}
++@media(max-width:719px){.ouverture-bars__anglais a{min-height:0;padding:12px 0}}
++.salle-soir{position:relative;margin:36px 0 0;padding:16px 16px 18px;border-radius:28px;color:var(--texte)}
++@media(min-width:720px){.salle-soir{padding:20px 24px 22px}}
++@media(min-width:1100px){.salle-soir{margin:0}}
++.jour .salle-soir{clip-path:none;background:radial-gradient(70% 42% at 6% 0,rgba(15,139,126,.26),transparent 72%),radial-gradient(70% 42% at 96% 2%,rgba(58,63,168,.34),transparent 72%),radial-gradient(80% 50% at 50% 100%,rgba(255,177,61,.07),transparent 70%),var(--nuit);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 30px 60px -28px rgba(10,11,16,.6)}
++.salle__tete{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}
++.salle__titre{display:flex;align-items:center;gap:8px;margin:0;font-size:.9375rem;font-weight:700;line-height:1.2}
++.salle__demo{display:inline-flex;align-items:center;min-height:22px;padding:0 9px;border-radius:999px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.36);font-size:.75rem;font-weight:700}
++.salle__heure{margin:0;font-size:2.25rem;font-weight:800;font-stretch:84%;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
++.salle__scene{display:block;width:calc(100% + 16px);max-width:none;height:auto;margin:-2px -8px 0}
++.salle__recit{display:grid;margin:8px 0 0;font-size:1.0625rem;font-weight:600;line-height:1.35}
++.salle__recit>span{grid-area:1/1}
++.salle__gabarit{visibility:hidden}
++.salle__chiffres{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:6px 0 0;color:var(--texte-doux);font-size:.9375rem}
++.salle__chiffres b{color:var(--texte);font-size:1.25rem;font-weight:800;font-variant-numeric:tabular-nums}
++.salle__arrives b{color:#7ee2b0}
++.salle__attendus b{color:#ffd08a}
++.v18{display:none}
++.plein{opacity:var(--plein,1)}
++.anneau{opacity:var(--anneau,1)}
++@media(scripting:enabled) and (prefers-reduced-motion:no-preference){.salle-soir:not([data-vivant]){--plein:0;--anneau:0}.salle-soir:not([data-vivant]) .v21{display:none}.salle-soir:not([data-vivant]) .v18{display:inline}}
++.salle__commandes{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:14px 0 0}
++.salle__lecture,.salle__places button{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.24);color:var(--texte);font:inherit;font-size:1.375rem;font-weight:700;line-height:1;cursor:pointer}
++.salle__lecture svg{width:18px;height:18px;fill:currentColor}
++.salle__commandes [disabled]{opacity:.5;cursor:default}
++.salle__curseur{display:flex;flex:1 1 180px;align-items:center;gap:10px;min-height:44px;color:var(--texte-doux);font-size:.875rem}
++.salle__curseur input{flex:1;min-width:0;height:44px;margin:0;accent-color:#f7f7f9}
++.salle__places{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;color:var(--texte-doux);font-size:.875rem;line-height:1.2}
++.salle__places output{min-width:2ch;color:var(--texte);font-size:1.25rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
++.salle__legende{display:flex;flex-wrap:wrap;gap:4px 14px;margin:14px 0 0;color:var(--texte-doux);font-size:.8125rem}
++.salle__legende li{display:inline-flex;align-items:center;gap:6px}
++.salle__legende i{flex:none;width:11px;height:11px;border-radius:50%}
++.l-e{box-shadow:inset 0 0 0 1.5px #ffc35c}
++.l-g{background:radial-gradient(circle at 40% 35%,#fff0c8,#ffb13d 55%,#d97a0c);box-shadow:0 0 6px rgba(255,177,61,.8)}
++.l-a{background:linear-gradient(120deg,#c6731b,#ffd48a);box-shadow:0 0 0 1.5px #0a0b10,0 0 0 3px #7ee2b0}
++.l-s{background:linear-gradient(120deg,#5d6580,#d6dbe8)}
++.l-l{background:#4a3627;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
++.salle__note{margin:8px 0 0;color:var(--texte-discret);font-size:.8125rem;line-height:1.45}
++@media(min-width:960px){.contact{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:64px;align-items:start}}
++.carte-formulaire{container-type:inline-size;margin-top:36px;padding:8px 20px 24px;border-radius:28px;background:#12141B;box-shadow:inset 0 0 0 1px var(--verre-bord),var(--verre-reflet)}
++@media(min-width:720px){.carte-formulaire{padding:16px 32px 32px}}
++@media(min-width:960px){.carte-formulaire{margin-top:0}}
++.formulaire__ailleurs{margin:16px 0 0;color:var(--texte-discret);font-size:.9375rem}
++.formulaire__ailleurs a{padding:13px 0;color:var(--texte-doux)}
++.formulaire .panier__champ{border-color:rgba(255,255,255,.34)}
++.formulaire__confidentialite{margin:0 0 0 40px;font-size:.9375rem}
++.formulaire__confidentialite a{display:inline-flex;align-items:center;min-height:44px;color:var(--texte-doux)}
++.formulaire__grille{display:grid;column-gap:16px}
++@container (min-width:520px){.formulaire__grille{grid-template-columns:repeat(2,minmax(0,1fr))}.champ--large{grid-column:1/-1}}
++.champ{min-width:0}
++textarea.panier__champ{height:auto;min-height:100px;padding:13px 16px;line-height:1.45;resize:vertical}
++.champ__indice{margin:8px 0 0;color:var(--texte-discret);font-size:.875rem;line-height:1.4}
++.formulaire .panier__accord{align-items:center;gap:12px;min-height:44px;margin:22px 0 0}
++.formulaire .panier__accord input{width:28px;height:28px;margin:0}
++.formulaire .panier__accord span{padding-block:6px}
++.formulaire__piege{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
++.formulaire .panier__envoyer{margin-top:20px}
++.formulaire .panier__envoyer[hidden]{display:none}
++.formulaire[data-attente]{visibility:hidden}
++.panier__envoyer svg{display:none;flex:none;width:24px;height:24px}
++.sans-js{padding-top:16px}
++.sans-js .sans-js__titre{margin:0;color:var(--texte);font-size:1.375rem;font-weight:800;line-height:1.2}
++.sans-js p{margin:10px 0 0;color:var(--texte-doux)}
++.sans-js ul{margin:8px 0 0;padding-left:1.2em;color:var(--texte-doux);list-style:disc}
++.sans-js li{margin:4px 0}
++.sans-js .capsule{margin-top:20px}
++.questions,.contact{padding-top:56px;padding-bottom:56px;border-top:1px solid var(--trait)}
++@media(min-width:720px){.questions,.contact{padding-top:104px;padding-bottom:112px}}
++@media(min-width:960px){.questions{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:64px;align-items:start}.questions__entete{position:sticky;top:32px}}
++.questions__liste{margin-top:28px;border-top:1px solid var(--trait)}
++@media(min-width:960px){.questions__liste{margin-top:0}}
++.questions details{border-bottom:1px solid var(--trait)}
++.questions summary{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:60px;padding:14px 0;font-size:1.0625rem;font-weight:700;line-height:1.3;list-style:none;cursor:pointer;transition:color 150ms ease-out}
++@media(min-width:720px){.questions summary{font-size:1.125rem}}
++.questions summary::-webkit-details-marker{display:none}
++.questions summary svg{flex:none;width:20px;height:20px;color:var(--texte-doux);transition:transform 200ms var(--sortie-douce)}
++.questions details[open] summary svg{transform:rotate(45deg)}
++.questions details p{max-width:40rem;margin:-2px 0 20px;color:var(--texte-doux)}
++@media(prefers-reduced-motion:reduce){.capsule,.pour-bars .panier__envoyer,.questions summary,.questions summary svg{transition:none}}
++.jour .pour-bars{--ombre-scene:0 8px 24px rgba(10,11,16,.26)}
++.jour .carte-formulaire{background:var(--carte);box-shadow:inset 0 0 0 1px var(--verre-bord),var(--ombre-carte)}
++.jour .formulaire .panier__champ{border-color:var(--champ-bord);background:var(--carte) padding-box}
++.jour .formulaire .panier__accord input{accent-color:var(--texte)}
++.jour #pb-verre stop{stop-color:#0A0B10}
+ </style>
+ <noscript><link rel="stylesheet" href="/pour-les-bars.css"></noscript>
+ <meta property="og:type" content="website">
+@@ -256,93 +187,106 @@ textarea.panier__champ { height: auto; min-height: 100px; padding: 13px 16px; li
+ </nav>
+ </header>
+ <!-- entete:fin -->
+-<svg class="visuellement-cache" aria-hidden="true" focusable="false"><defs><linearGradient id="pb-verre" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.96"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0.52"/></linearGradient><linearGradient id="pb-ambre" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD58A"/><stop offset="0.38" stop-color="#FFB13D"/><stop offset="1" stop-color="#D97A0C"/></linearGradient><clipPath id="pb-bol"><circle cx="100" cy="100" r="67"/></clipPath><path id="pb-vague" d="M-200 108 q35 -6 70 0 t70 0 t70 0 t70 0 t70 0 t70 0 t70 0 t70 0 V260 H-200 Z" fill="url(#pb-ambre)"/><path id="pb-contour" d="M68.3 28.7 A78 78 0 1 0 131.7 28.7" fill="none" stroke="url(#pb-verre)" stroke-width="24" stroke-linecap="round"/><symbol id="pb-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol><symbol id="pb-coche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="pb-croix" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10M17 7 7 17"/></symbol></defs></svg>
++<svg class="visuellement-cache" aria-hidden="true" focusable="false"><defs><linearGradient id="pb-verre" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.96"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0.52"/></linearGradient><linearGradient id="pb-ambre" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD58A"/><stop offset="0.38" stop-color="#FFB13D"/><stop offset="1" stop-color="#D97A0C"/></linearGradient><clipPath id="pb-bol"><circle cx="100" cy="100" r="67"/></clipPath><path id="pb-vague" d="M-200 108 q35 -6 70 0 t70 0 t70 0 t70 0 t70 0 t70 0 t70 0 t70 0 V260 H-200 Z" fill="url(#pb-ambre)"/><path id="pb-contour" d="M68.3 28.7 A78 78 0 1 0 131.7 28.7" fill="none" stroke="url(#pb-verre)" stroke-width="24" stroke-linecap="round"/><symbol id="pb-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol></defs></svg>
+ 
+-<main id="contenu" class="pour-bars">
+-  <div class="lumiere" aria-hidden="true"></div>
++<main id="contenu" class="pour-bars allumage">
+   <section class="ouverture-bars page" aria-labelledby="titre">
+     <div class="ouverture-bars__texte-bloc">
+-      <p class="etiquette"><svg viewBox="0 0 200 200" aria-hidden="true" focusable="false"><g clip-path="url(#pb-bol)"><use href="#pb-vague"/></g><use href="#pb-contour"/><path d="M22.9 72 A82 82 0 0 1 53 32.8" fill="none" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="5" stroke-linecap="round"/><circle cx="77" cy="105" r="6" fill="#FFF3DA"/></svg>Pour les bars</p>
++      <p class="etiquette"><svg viewBox="0 0 200 200" aria-hidden="true" focusable="false"><g clip-path="url(#pb-bol)"><use href="#pb-vague"/></g><use href="#pb-contour"/></svg>Pour les bars</p>
+       <h1 class="ouverture-bars__titre" id="titre"><span>Les soirs de match,</span> <span>ton bar sur Baromatch.</span></h1>
+       <p class="ouverture-bars__valeur">Sache qui vient avant le coup d’envoi.</p>
+-      <p class="ouverture-bars__texte">Tu ouvres des places sur Baromatch. Le reste de ta salle reste à toi, et le soir même tu vois qui est là.</p>
++      <p class="ouverture-bars__texte">Sur l’appli, les fans gardent leur place dans ton bar. Tu choisis combien de places tu ouvres&nbsp;: le reste de ta salle reste à toi.</p>
+       <p class="ouverture-bars__prix">Gratuit pendant le lancement, sans engagement.</p>
+-      <p class="ouverture-bars__etat">Les fans ne réservent pas encore&nbsp;: on prépare l’ouverture avec les premiers bars.</p>
+       <div class="actions">
+         <a class="capsule" href="#proposer">Proposer mon bar</a>
+         <a class="lien-affiche" href="/matchs/affiche/">Affiche gratuite pour ton comptoir, sans compte</a>
+       </div>
++      <p class="ouverture-bars__etat">Les fans ne réservent pas encore&nbsp;: on prépare l’ouverture avec les premiers bars.</p>
+       <p class="ouverture-bars__delai">Réponse sous 48&nbsp;h, par une personne.</p>
+-      <p class="ouverture-bars__delai" lang="en">Running a pub in Paris? <a href="/en/for-bars/" hreflang="en">This page is also in English.</a></p>
++      <p class="ouverture-bars__delai ouverture-bars__anglais" lang="en">Running a pub in Paris? <a href="/en/for-bars/" hreflang="en">This page is also in English.</a></p>
+     </div>
+ 
+     <figure class="salle-soir nuit" aria-labelledby="salle-titre">
+-      <div class="salle-soir__tete">
+-        <p class="salle-soir__titre" id="salle-titre">Ta salle, ce soir <span class="salle-soir__exemple">Démo</span></p>
+-        <div class="salle-soir__montre"><p class="salle-soir__heure"><span class="v21">21:00</span><span class="v17">17:00</span></p><small class="salle-soir__horloge">heure de la démo</small></div>
++      <div class="salle">
++        <div class="salle__tete">
++          <p class="salle__titre" id="salle-titre">Ta salle, ce soir <span class="salle__demo">Démo</span></p>
++          <p class="salle__heure"><span class="v21">21:00</span><span class="v18">18:00</span></p>
++        </div>
++<svg class="salle__scene" viewBox="16 2 678 533" aria-hidden="true" focusable="false"><defs><linearGradient id="sM" x2="0" y2="1"><stop offset="0" stop-color="#262b40"/><stop offset="1" stop-color="#191c2b"/></linearGradient><linearGradient id="sM2" x2="0" y2="1"><stop offset="0" stop-color="#1f2335"/><stop offset="1" stop-color="#141725"/></linearGradient><pattern id="sPl" width="3.1" height=".6" patternUnits="userSpaceOnUse"><path fill="#3b2617" d="M0 0h3.1v.3H0z"/><path fill="#33200f" d="M0 .3h3.1v.3H0z"/><path stroke="#1a0f07" stroke-width=".025" d="M0 .3h3.1M0 .6h3.1M1.05 0v.3M2.5.3v.3"/></pattern><pattern id="sLa" width=".8" height="1" patternUnits="userSpaceOnUse"><path fill="#2a1b12" d="M0 0h.8v1H0z"/><path stroke="#1a110b" stroke-width=".04" d="M.02 0v1"/><path stroke="#46301f" stroke-width=".02" d="M.07 0v1"/></pattern><radialGradient id="sLum"><stop offset="0" stop-color="#c9fff0" stop-opacity="0.5"/><stop offset="0.4" stop-color="#7fd6c4" stop-opacity="0.16"/><stop offset="1" stop-color="#7fd6c4" stop-opacity="0"/></radialGradient><radialGradient id="sChaud"><stop offset="0" stop-color="#ffb13d" stop-opacity="0.5"/><stop offset="0.5" stop-color="#ff9a2e" stop-opacity="0.14"/><stop offset="1" stop-color="#ff9a2e" stop-opacity="0"/></radialGradient><radialGradient id="sOmb"><stop offset="0" stop-color="#000" stop-opacity="0.6"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><radialGradient id="sHalo"><stop offset="0" stop-color="#ffd27a" stop-opacity="1"/><stop offset="0.3" stop-color="#ffb13d" stop-opacity="0.5"/><stop offset="1" stop-color="#ffb13d" stop-opacity="0"/></radialGradient><radialGradient id="sAmb" cx=".42" cy=".35" r=".7"><stop offset="0" stop-color="#fff0c8"/><stop offset="0.4" stop-color="#ffc25a"/><stop offset="1" stop-color="#e0860f"/></radialGradient><linearGradient id="sOr" x2="1" y2="0.35"><stop offset="0" stop-color="#b8681a"/><stop offset="0.5" stop-color="#ffbb4f"/><stop offset="1" stop-color="#ffe8b8"/></linearGradient><linearGradient id="sAr" x2="1" y2="0.35"><stop offset="0" stop-color="#4f5670"/><stop offset="0.6" stop-color="#99a1b8"/><stop offset="1" stop-color="#d6dbe8"/></linearGradient><linearGradient id="sBo" x2="1" y2="1"><stop offset="0" stop-color="#7a5638"/><stop offset="0.5" stop-color="#4a3322"/><stop offset="1" stop-color="#33282a"/></linearGradient><linearGradient id="sFl" x2="1" y2="0"><stop offset="0" stop-color="#1c120b"/><stop offset="0.7" stop-color="#36261b"/><stop offset="1" stop-color="#4a3c36"/></linearGradient><linearGradient id="sTr" x2="0" y2="1"><stop offset="0" stop-color="#070b18"/><stop offset="1" stop-color="#1a2c50"/></linearGradient><linearGradient id="sPe" x2="0" y2="1"><stop offset="0" stop-color="#21744b"/><stop offset="1" stop-color="#46b673"/></linearGradient><linearGradient id="sRe" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.2"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="sVi" x2="0" y2="1"><stop offset="0" stop-color="#0b1730"/><stop offset="0.7" stop-color="#1d3459"/><stop offset="1" stop-color="#2b4670"/></linearGradient><radialGradient id="sVert"><stop offset="0" stop-color="#7ee2b0" stop-opacity="0.9"/><stop offset="1" stop-color="#7ee2b0" stop-opacity="0"/></radialGradient><radialGradient id="sLam"><stop offset="0" stop-color="#ffd27a" stop-opacity="0.55"/><stop offset="1" stop-color="#ffb13d" stop-opacity="0"/></radialGradient><pattern id="sFo" width="3.4" height="2.6" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".75" fill="#fff" fill-opacity=".22"/><circle cx="2.6" cy="2.1" r=".6" fill="#ffd9a0" fill-opacity=".18"/></pattern><symbol id="sTe" viewBox="0 0 160 90" preserveAspectRatio="none"><path fill="url(#sTr)" d="M0 0h160v90H0z"/><path fill="url(#sFo)" d="M0 5h160v22H0z"/><path fill="url(#sPe)" d="M12 30h136l34 60H-22z"/><path fill="#000" fill-opacity=".1" d="M12 30H25.6L-1.6 90H-22ZM39.2 30H52.8L39.2 90H18.8ZM66.4 30H80L80 90H59.6ZM93.6 30H107.2L120.8 90H100.4ZM120.8 30H134.4L161.6 90H141.2Z"/><g fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.1"><path d="M12 30h136l34 60M12 30-22 90M80 30v60"/><ellipse cx="80" cy="55" rx="19" ry="8"/><path d="M-6 39h20l-9 26H-22M166 39h-20l9 26h28"/></g><path fill="url(#sRe)" d="M0 0h160v90H0z"/></symbol><g id="sTa"><ellipse rx="27" ry="13.5" fill="url(#sOmb)"/><ellipse rx="7" ry="3.5" fill="#120c08"/><path fill="#22180f" d="M-1.6-24.6h3.2V0h-3.2z"/><ellipse cy="-22.9" rx="20.4" ry="10.2" fill="#1e140c"/><ellipse cy="-24.6" rx="20.4" ry="10.2" fill="url(#sBo)"/><path fill="none" stroke="#c4fff1" stroke-opacity=".35" stroke-width="1.1" d="M5-34.5a20.4 10.2 0 0 1 15.4 9.9"/></g><g id="sPo"><ellipse cy="14.4" rx="11" ry="5.5" fill="url(#sOmb)"/><ellipse cy="14.4" rx="5.4" ry="2.7" fill="#120c08"/><path fill="#1d1712" d="M-1 2h2v12.4h-2z"/><path fill="url(#sFl)" d="M-8.2 0v2.4a8.2 4.1 0 0 0 16.4 0V0z"/></g><g id="sTb"><ellipse cy="25.4" rx="11" ry="5.5" fill="url(#sOmb)"/><ellipse cy="25.4" rx="6" ry="3" fill="#120c08"/><path fill="#1d1712" d="M-1.1 2h2.2v23.4h-2.2z"/><ellipse cy="17" rx="5.5" ry="2.7" fill="none" stroke="#585966" stroke-width="1"/><path fill="url(#sFl)" d="M-8.2 0v2.6a8.2 4.1 0 0 0 16.4 0V0z"/></g><g id="sL"><ellipse rx="8.2" ry="4.1" fill="#4a3627"/><path fill="none" stroke="#8a6a52" stroke-opacity=".6" stroke-width=".8" d="M-8.2 0a8.2 4.1 0 0 1 16.4 0"/></g><g id="sE"><use href="#sL"/><ellipse class="anneau" rx="11.4" ry="5.7" fill="none" stroke="#ffb13d" stroke-opacity=".35" stroke-width="4.4"/><ellipse class="anneau" rx="11.4" ry="5.7" fill="none" stroke="#ffc35c" stroke-width="1.5"/></g><g id="sG"><ellipse class="plein lueur" rx="27" ry="13.5" fill="url(#sHalo)"/><use href="#sL"/><ellipse class="plein verse" rx="8.2" ry="4.1" fill="url(#sAmb)"/><ellipse class="avant" rx="11.4" ry="5.7" fill="none" stroke="#ffc35c" stroke-width="1.5" opacity="0"/></g><g id="sA"><ellipse class="plein lueur" rx="27" ry="13.5" fill="url(#sHalo)"/><use href="#sL"/><ellipse class="plein" rx="10.6" ry="5.3" fill="none" stroke="#7ee2b0" stroke-width="1.4"/><g class="plein pose"><path fill="url(#sOr)" d="M-6 1.6C-6.4-4.6-4.9-10.6 0-10.8c4.9.2 6.4 6.2 6 12.4-3.6 2-8.4 2-12 0z"/><circle cy="-14.8" r="4.3" fill="url(#sOr)"/></g><ellipse class="avant" rx="11.4" ry="5.7" fill="none" stroke="#ffc35c" stroke-width="1.5" opacity="0"/></g><g id="sS"><use href="#sL"/><g class="plein pose"><path fill="url(#sAr)" d="M-6 1.6C-6.4-4.6-4.9-10.6 0-10.8c4.9.2 6.4 6.2 6 12.4-3.6 2-8.4 2-12 0z"/><circle cy="-14.8" r="4.3" fill="url(#sAr)"/></g></g><g id="pl"><use href="#sPo"/><use href="#sL"/></g><g id="pe"><use href="#sPo"/><use href="#sE"/></g><g id="pg"><use href="#sPo"/><use href="#sG"/></g><g id="pa"><use href="#sPo"/><use href="#sA"/></g><g id="ps"><use href="#sPo"/><use href="#sS"/></g><g id="tl"><use href="#sTb"/><use href="#sL"/></g><g id="te"><use href="#sTb"/><use href="#sE"/></g><g id="tg"><use href="#sTb"/><use href="#sG"/></g><g id="ta"><use href="#sTb"/><use href="#sA"/></g><g id="ts"><use href="#sTb"/><use href="#sS"/></g></defs><ellipse cx="409.2" cy="498.9" rx="267" ry="22" fill="url(#sOmb)"/><path fill="#1a110b" d="M679.1 352.8L409.2 487.8L409.2 504.9L679.1 370Z"/><path fill="#2a1a10" d="M30.1 298.2L409.2 487.8L409.2 504.9L30.1 315.4Z"/><g transform="matrix(28 14 0 34.29 300 170)"><path fill="url(#sM2)" d="M0 -4h13.3v4h-13.3z"/><path fill="url(#sLa)" d="M0 -1h13.3v1h-13.3z"/><path fill="#6b4a31" d="M0 -1.05h13.3v0.06h-13.3z"/></g><g transform="matrix(28 -14 0 34.29 300 170)"><path fill="url(#sM)" d="M-9.4 -4h9.4v4h-9.4z"/><path fill="url(#sLa)" d="M-9.4 -1h9.4v1h-9.4z"/><path fill="#6b4a31" d="M-9.4 -1.05h9.4v0.06h-9.4z"/></g><path fill="#363c55" d="M300 26.1L679.1 215.7L672.4 219L300 32.8L36.8 164.4L30.1 161.1Z"/><path fill="#20253a" d="M679.1 215.7L672.4 219L672.4 373.3L679.1 370Z"/><path fill="#2c3247" d="M30.1 161.1L36.8 164.4L36.8 318.7L30.1 315.4Z"/><g transform="matrix(28 14 -28 14 300 170)"><path fill="url(#sPl)" d="M0 0h13.3v9.4h-13.3z"/><ellipse cx="7.4" cy="4.6" rx="7.5" ry="5.6" fill="url(#sChaud)" opacity=".55"/><ellipse cx="6.4" cy="1.8" rx="5.4" ry="3.8" fill="url(#sLum)"/><ellipse cx="11.3" cy="1.4" rx="2.6" ry="2" fill="url(#sLum)" opacity=".7"/><ellipse cx="2" cy="3.55" rx="1.9" ry="3.6" fill="url(#sChaud)"/><ellipse cx="1.3" cy="8.45" rx="1.8" ry="1.4" fill="url(#sChaud)" opacity=".6"/><path fill="#3a1d14" d="M0.1 7.75h1v1.4h-1z"/><path fill="none" stroke="#5c3524" stroke-width=".04" d="M0.16 7.81h0.88v1.28h-0.88z"/><path fill="#000" fill-opacity=".28" d="M0 9.4h13.3V7.8C9 8.5 4 8.5 0 7.8z"/></g><path fill="none" stroke="#8a6343" stroke-width="1" stroke-opacity=".7" d="M30.1 298.2L409.2 487.8L679.1 352.8"/><g transform="matrix(28 14 0 34.29 300 170)"><path fill="#2a1d14" d="M0.55 -3.55h2.5v2.45h-2.5z"/><path fill="url(#sVi)" d="M0.67 -3.43h2.26v2.21h-2.26z"/><circle cx="2.3" cy="-2.95" r=".55" fill="url(#sLam)"/><path fill="#0a1222" d="M0.67 -1.62h2.26v0.4h-2.26z"/><path fill="url(#sRe)" d="M0.67 -3.43h2.26v2.21h-2.26z"/><path stroke="#2a1d14" stroke-width=".07" d="M1.8-3.43v2.21M.67-2.3h2.26"/><ellipse cx="6.4" cy="-2.5" rx="4.4" ry="2.6" fill="url(#sLum)"/><ellipse cx="11.3" cy="-2.7" rx="2.5" ry="1.6" fill="url(#sLum)" opacity=".75"/><path fill="#05060a" d="M4.12 -3.8h4.56v2.64h-4.56z"/><use href="#sTe" x="4.2" y="-3.72" width="4.4" height="2.48"/><path fill="#05060a" d="M10.02 -3.43h2.56v1.51h-2.56z"/><use href="#sTe" x="10.1" y="-3.35" width="2.4" height="1.35"/></g><g transform="matrix(28 -14 0 34.29 300 170)"><ellipse cx="-3.55" cy="-1.7" rx="3.4" ry="1.5" fill="url(#sChaud)"/><ellipse cx="-1.75" cy="-2.55" rx=".75" ry=".9" fill="url(#sChaud)"/><path fill="#a87b45" d="M-1.91-2.5h.32l-.05.2h-.22z"/><ellipse cx="-1.75" cy="-2.5" rx=".16" ry=".04" fill="#ffe2a6"/><ellipse cx="-5.35" cy="-2.55" rx=".75" ry=".9" fill="url(#sChaud)"/><path fill="#a87b45" d="M-5.51-2.5h.32l-.05.2h-.22z"/><ellipse cx="-5.35" cy="-2.5" rx=".16" ry=".04" fill="#ffe2a6"/><path fill="#2e1e14" d="M-9.22 -2.7h1.62v2.7h-1.62z"/><path fill="url(#sVi)" d="M-9.08 -2.56h1.34v2.3h-1.34z"/><circle cx="-8.75" cy="-2.15" r=".42" fill="url(#sLam)"/><path fill="url(#sRe)" d="M-9.08 -2.56h1.34v2.3h-1.34z"/><path fill="#3e2a1c" d="M-9.08 -1.2h1.34v0.07h-1.34z"/><path fill="#d2ad70" d="M-7.92 -1.5h0.06v0.42h-0.06z"/><g transform="translate(-3.55 -3.05)"><circle r=".52" fill="#2b3043"/><circle r=".45" fill="#efe8d8"/><circle r=".37" fill="none" stroke="#3a3d4a" stroke-width=".08" stroke-dasharray=".026 .1677"/><path id="sAh" d="M0 .04v-.25" stroke="#1b1d27" stroke-width=".07" stroke-linecap="round" transform="rotate(270)"/><path id="sAm" d="M0 .07v-.36" stroke="#1b1d27" stroke-width=".04" stroke-linecap="round"/><circle r=".045" fill="#b4441f"/></g></g><path fill="none" stroke="#ffb13d" stroke-opacity=".16" stroke-width="10" d="M305.6 39.8Q341.9 76.7 378.1 76Q414.4 113 450.6 112.3Q486.9 149.3 523.2 148.5Q559.4 185.5 595.7 184.8Q631.9 221.8 668.2 221.1M293 40.5Q261.7 75 230.4 71.8Q199 106.3 167.7 103.1Q136.4 137.6 105 134.4Q73.7 169 42.4 165.8"/><path fill="none" stroke="#0d0e14" stroke-width=".9" d="M305.6 39.8Q341.9 76.7 378.1 76Q414.4 113 450.6 112.3Q486.9 149.3 523.2 148.5Q559.4 185.5 595.7 184.8Q631.9 221.8 668.2 221.1M293 40.5Q261.7 75 230.4 71.8Q199 106.3 167.7 103.1Q136.4 137.6 105 134.4Q73.7 169 42.4 165.8"/><path fill="none" stroke="#ffe2a6" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="0 13" d="M305.6 39.8Q341.9 76.7 378.1 76Q414.4 113 450.6 112.3Q486.9 149.3 523.2 148.5Q559.4 185.5 595.7 184.8Q631.9 221.8 668.2 221.1M293 40.5Q261.7 75 230.4 71.8Q199 106.3 167.7 103.1Q136.4 137.6 105 134.4Q73.7 169 42.4 165.8"/><path fill="url(#sChaud)" d="M312.6 200.1L337.8 221.1L203.4 288.3L161.4 275.7Z" opacity=".9"/><path fill="#2b1c12" d="M312.6 200.1L161.4 275.7L161.4 238.7L312.6 163.1Z"/><path fill="none" stroke="#3b281b" stroke-width="1.2" d="M300.8 201.9L280.1 212.2L280.1 187.5L300.8 177.2Z"/><path fill="none" stroke="#3b281b" stroke-width="1.2" d="M275.6 214.5L254.9 224.8L254.9 200.1L275.6 189.8Z"/><path fill="none" stroke="#3b281b" stroke-width="1.2" d="M250.4 227.1L229.7 237.4L229.7 212.7L250.4 202.4Z"/><path fill="none" stroke="#3b281b" stroke-width="1.2" d="M225.2 239.7L204.5 250L204.5 225.3L225.2 215Z"/><path fill="none" stroke="#3b281b" stroke-width="1.2" d="M200 252.3L179.3 262.6L179.3 237.9L200 227.6Z"/><path fill="none" stroke="#3b281b" stroke-width="1.2" d="M174.8 264.9L154.1 275.2L154.1 250.5L174.8 240.2Z"/><path fill="#1d130c" d="M137.6 263.8L161.4 275.7L161.4 238.7L137.6 226.8Z"/><path stroke="#ffd58a" stroke-opacity=".4" stroke-width="6" d="M313.7 168.8L162.5 244.4"/><path stroke="#ffc35c" stroke-width="1.8" d="M313.2 167.5L162 243.1"/><path fill="#4b3424" d="M289.6 149.3L317.6 163.3L162 241.2L134 227.2Z"/><path fill="#8a6342" d="M317.6 163.3L162 241.2L162 243.6L317.6 165.7Z"/><path fill="#5a402c" d="M134 227.2L162 241.2L162 243.6L134 229.6Z"/><use href="#ta" x="319.6" y="188"/><use href="#ta" x="300" y="197.8"/><use href="#ta" x="280.4" y="207.6"/><use href="#ps" x="312.3" y="227.6"/><use href="#ps" x="349.3" y="227.6"/><use href="#tl" x="260.8" y="217.4"/><use href="#sTa" x="330.8" y="251.2"/><use href="#ts" x="241.2" y="227.2"/><use href="#ps" x="349.3" y="246"/><use href="#ps" x="312.3" y="246"/><use href="#ts" x="221.6" y="237"/><use href="#pa" x="360.5" y="251.6"/><use href="#pa" x="397.4" y="251.6"/><use href="#ts" x="202" y="246.8"/><use href="#pa" x="247.9" y="259.8"/><use href="#pa" x="284.9" y="259.8"/><ellipse cx="119.4" cy="274.3" rx="16" ry="8" fill="url(#sOmb)"/><path fill="#5a3626" d="M111.4 256.3h16l-2 17a6 3 0 0 1-12 0z"/><ellipse cx="119.4" cy="256.3" rx="8" ry="3" fill="#2b1a12"/><g fill="#2f6e52"><ellipse cx="112.4" cy="244.3" rx="5" ry="12" transform="rotate(-28 112.4 244.3)"/><ellipse cx="125.4" cy="242.3" rx="5" ry="12" transform="rotate(26 125.4 242.3)"/></g><ellipse cx="119.4" cy="238.3" rx="5" ry="14" fill="#48966d"/><use href="#sTa" x="379" y="275.3"/><use href="#ts" x="182.4" y="256.6"/><use href="#sTa" x="266.4" y="283.4"/><use href="#pa" x="397.4" y="270.1"/><use href="#pa" x="360.5" y="270.1"/><use href="#pl" x="408.6" y="275.7"/><use href="#pl" x="445.6" y="275.7"/><use href="#pa" x="284.9" y="278.2"/><use href="#pa" x="247.9" y="278.2"/><use href="#pl" x="296.1" y="283.8"/><use href="#pl" x="333" y="283.8"/><use href="#sTa" x="427.1" y="299.4"/><use href="#ps" x="183.5" y="292"/><use href="#ps" x="220.5" y="292"/><use href="#sTa" x="314.6" y="307.5"/><ellipse cx="104" cy="308.6" rx="13" ry="6.5" fill="url(#sOmb)"/><path fill="#1d2232" d="M99 308.6l.6-21h8.8l.6 21z"/><path fill="#353c56" d="M97.2 291.6c0-12 2.8-15.5 6.8-15.5s6.8 3.5 6.8 15.5z"/><circle cx="104" cy="271.6" r="4.8" fill="#cdd2e0"/><circle class="porte" cx="109.5" cy="285.6" r="22" fill="url(#sVert)" opacity=".55"/><path fill="#eafff5" d="M107.2 282.1h4.6v7.4h-4.6z"/><use href="#pl" x="445.6" y="294.2"/><use href="#pl" x="408.6" y="294.2"/><use href="#pa" x="456.8" y="299.8"/><use href="#pa" x="493.8" y="299.8"/><use href="#sTa" x="202" y="315.6"/><use href="#pl" x="333" y="302.3"/><use href="#pl" x="296.1" y="302.3"/><use href="#pe" x="344.2" y="307.9"/><use href="#pe" x="381.2" y="307.9"/><use href="#sTa" x="475.3" y="323.4"/><use href="#ps" x="220.5" y="310.4"/><use href="#ps" x="183.5" y="310.4"/><use href="#pa" x="231.7" y="316"/><use href="#pa" x="268.6" y="316"/><use href="#sTa" x="362.7" y="331.6"/><use href="#pa" x="493.8" y="318.3"/><use href="#pa" x="456.8" y="318.3"/><use href="#ps" x="505" y="323.9"/><use href="#ps" x="541.9" y="323.9"/><use href="#sTa" x="250.2" y="339.7"/><use href="#pe" x="381.2" y="326.4"/><use href="#pe" x="344.2" y="326.4"/><use href="#ps" x="392.4" y="332"/><use href="#ps" x="429.4" y="332"/><use href="#sTa" x="523.4" y="347.5"/><use href="#pa" x="268.6" y="334.5"/><use href="#pa" x="231.7" y="334.5"/><use href="#pl" x="279.8" y="340.1"/><use href="#pl" x="316.8" y="340.1"/><use href="#sTa" x="410.9" y="355.6"/><use href="#pl" x="541.9" y="342.4"/><use href="#pl" x="505" y="342.4"/><use href="#pg" x="553.1" y="348"/><use href="#pg" x="590.1" y="348"/><use href="#sTa" x="298.3" y="363.8"/><use href="#ps" x="429.4" y="350.5"/><use href="#ps" x="392.4" y="350.5"/><use href="#pa" x="440.6" y="356.1"/><use href="#pa" x="477.5" y="356.1"/><use href="#sTa" x="571.6" y="371.6"/><use href="#pl" x="316.8" y="358.6"/><use href="#pl" x="279.8" y="358.6"/><use href="#pg" x="328" y="364.2"/><use href="#pg" x="365" y="364.2"/><use href="#sTa" x="459" y="379.7"/><use href="#pg" x="590.1" y="366.4"/><use href="#pe" x="553.1" y="366.4"/><use href="#sTa" x="346.5" y="387.8"/><use href="#pa" x="477.5" y="374.6"/><use href="#pa" x="440.6" y="374.6"/><use href="#pl" x="488.7" y="380.2"/><use href="#pl" x="525.7" y="380.2"/><use href="#pg" x="365" y="382.7"/><use href="#pg" x="328" y="382.7"/><use href="#pl" x="376.2" y="388.3"/><use href="#pl" x="413.1" y="388.3"/><use href="#sTa" x="507.2" y="403.8"/><use href="#sTa" x="394.6" y="411.9"/><use href="#pl" x="525.7" y="398.6"/><use href="#pl" x="488.7" y="398.6"/><use href="#pl" x="413.1" y="406.8"/><use href="#pl" x="376.2" y="406.8"/><use href="#pl" x="424.3" y="412.4"/><use href="#pl" x="461.3" y="412.4"/><use href="#sTa" x="442.8" y="436"/><use href="#pl" x="461.3" y="430.8"/><use href="#pl" x="424.3" y="430.8"/></svg>
+       </div>
+-      <p class="salle-soir__recit"><span class="salle-soir__gabarit" aria-hidden="true">19:00 · La porte valide les arrivées d’un scan. Ceux qui entrent sans l’appli se comptent d’un toucher.</span><span class="v21">21:00 · Coup d’envoi. Tu sais qui est là, et qui est encore attendu.</span><span class="v17">17:00 · Tu ouvres 35 places sur Baromatch. Les 45 autres restent à toi.</span></p>
+-      <div class="salle" aria-hidden="true"><div class="salle__sol"><span class="salle__mur"><span class="salle__ecran">21:00</span></span><span class="salle__comptoir"></span><span class="salle__porte"></span><span class="salle__tables"><b><i data-e=a></i><i data-e=s></i><i data-e=g></i><i data-e=a></i></b><b><i data-e=l></i><i data-e=e></i><i data-e=s></i><i data-e=s></i></b><b><i data-e=s></i><i data-e=a></i><i data-e=a></i><i data-e=l></i></b><b><i data-e=a></i><i data-e=g></i><i data-e=s></i><i data-e=l></i></b><b><i data-e=g></i><i data-e=a></i><i data-e=a></i><i data-e=l></i></b><b><i data-e=s></i><i data-e=s></i><i data-e=s></i><i data-e=a></i></b><b><i data-e=a></i><i data-e=l></i><i data-e=a></i><i data-e=a></i></b><b><i data-e=s></i><i data-e=l></i><i data-e=a></i><i data-e=e></i></b><b><i data-e=l></i><i data-e=s></i><i data-e=a></i><i data-e=s></i></b><b><i data-e=l></i><i data-e=g></i><i data-e=l></i><i data-e=a></i></b><b><i data-e=l></i><i data-e=l></i><i data-e=l></i><i data-e=a></i></b><b><i data-e=a></i><i data-e=l></i><i data-e=l></i><i data-e=l></i></b><b><i data-e=l></i><i data-e=l></i><i data-e=e></i><i data-e=a></i></b><b><i data-e=s></i><i data-e=a></i><i data-e=l></i><i data-e=l></i></b><b><i data-e=g></i><i data-e=l></i><i data-e=a></i><i data-e=s></i></b><b><i data-e=l></i><i data-e=s></i><i data-e=l></i><i data-e=s></i></b><b><i data-e=l></i><i data-e=e></i><i data-e=l></i><i data-e=l></i></b><b><i data-e=e></i><i data-e=l></i><i data-e=s></i><i data-e=a></i></b><b><i data-e=a></i><i data-e=a></i><i data-e=l></i><i data-e=a></i></b><b><i data-e=g></i><i data-e=s></i><i data-e=g></i><i data-e=s></i></b></span></div></div>
+-      <ul class="kpis">
+-        <li class="kpi"><b><span class="v21">41</span><span class="v17">0</span><small>/80</small></b> dans le bar</li>
+-        <li class="kpi kpi--ok"><b><span class="v21">23</span><span class="v17">0</span></b> <span class="v21" data-mot>arrivés</span><span class="v17">arrivé</span> avec Baromatch</li>
+-        <li class="kpi kpi--attendus"><b><span class="v21">7</span><span class="v17">0</span></b> encore <span class="v21" data-mot>attendus</span><span class="v17">attendu</span></li>
+-        <li class="kpi"><b><span class="v21">18</span><span class="v17">0</span></b> sans réservation</li>
+-        <li class="kpi"><b><span class="v21">5</span><span class="v17">35</span><small>/35</small></b> <span class="v21" data-mot>places</span><span class="v17">places</span> encore en ligne</li>
+-      </ul>
+-      <div class="salle-soir__commandes">
+-        <div class="pas" id="salle-places"><button class="pas__bouton" type="button" data-pas="-5" disabled aria-label="5 places en ligne de moins">−</button><output class="pas__valeur" id="salle-quota" aria-live="polite"><span>35</span><span class="visuellement-cache"> places sur Baromatch</span></output><button class="pas__bouton pas__bouton--plus" type="button" data-pas="5" disabled aria-label="5 places en ligne de plus">+</button><span class="pas__nom" aria-hidden="true">places sur<br>Baromatch</span></div>
+-        <div class="lecture" id="salle-lecture"><button class="lecture__bouton" id="salle-jouer" type="button" disabled aria-label="Rejouer la soirée"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M7 4.5v15l12-7.5z"/></svg></button><label class="lecture__heure"><span>L’heure</span><input id="salle-curseur" type="range" min="0" max="270" step="5" value="240" aria-valuetext="21:00" disabled></label></div>
++      <p class="salle__recit"><span class="salle__gabarit" aria-hidden="true">La porte valide les arrivées d’un scan. Ceux qui entrent sans l’appli se comptent d’un toucher.</span><span class="v21">Coup d’envoi. Tu sais qui est là, et qui est encore attendu.</span><span class="v18">Tu ouvres 35 places sur Baromatch. Les 45 autres restent à toi.</span></p>
++      <p class="salle__chiffres"><span class="salle__arrives"><b class="v21">23</b><b class="v18">0</b> <span class="v21">arrivés</span><span class="v18">arrivé</span></span> <span class="salle__point" aria-hidden="true">·</span> <span class="salle__attendus"><b class="v21">7</b><b class="v18">0</b> encore <span class="v21">attendus</span><span class="v18">attendu</span></span></p>
++      <div class="salle__commandes">
++        <button class="salle__lecture" id="salle-jouer" type="button" disabled aria-label="Rejouer la soirée"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l12-7.5z"/></svg></button>
++        <label class="salle__curseur"><span>L’heure</span><input id="salle-heure" type="range" min="0" max="180" step="5" value="180" aria-valuetext="21:00" disabled></label>
++        <div class="salle__places" role="group" aria-labelledby="salle-places-nom"><button type="button" data-pas="-5" disabled aria-label="5 places de moins sur Baromatch">−</button><output id="salle-quota" aria-live="polite">35</output><button type="button" data-pas="5" disabled aria-label="5 places de plus sur Baromatch">+</button><span id="salle-places-nom">places sur Baromatch</span></div>
+       </div>
+-      <ul class="salle-soir__legende">
+-        <li><i data-e=e></i>place en ligne</li>
+-        <li><i data-e=g></i>place gardée</li>
+-        <li><i data-e=a></i>arrivé, validé à la porte</li>
+-        <li><i data-e=s></i>sans réservation</li>
+-        <li><i data-e=l></i>le reste de ta salle</li>
++      <ul class="salle__legende">
++        <li><i class="l-e"></i>en ligne</li>
++        <li><i class="l-g"></i>gardée</li>
++        <li><i class="l-a"></i>arrivé, validé à la porte</li>
++        <li><i class="l-s"></i>sans réservation</li>
++        <li><i class="l-l"></i>le reste de ta salle</li>
+       </ul>
+-      <figcaption class="legende">Exemple, pas un résultat promis. Les chiffres d’une soirée de démonstration&nbsp;: 80 places dans la salle, 35 sur Baromatch au départ, un coup d’envoi à 21:00.</figcaption>
++      <figcaption class="salle__note">Exemple, pas un résultat promis. Une soirée de démonstration&nbsp;: 80 places, 35 sur Baromatch au départ, coup d’envoi à 21:00. <span class="visuellement-cache" id="salle-mots">À 21:00&nbsp;: 41 personnes dans le bar sur 80 places. 30 places gardées sur Baromatch&nbsp;: 23 arrivés, validés à la porte, et 7 encore attendus. 18 entrés sans réservation. 5 places encore en ligne.</span></figcaption>
+     </figure>
+   </section>
+ 
+-  <section class="conditions bloc page" aria-labelledby="titre-conditions">
+-    <h2 class="titre-section" id="titre-conditions">Les conditions</h2>
+-    <ul class="conditions__liste">
+-      <li><strong>Gratuit pendant le lancement.</strong> Si ça devient payant, on te propose un tarif&nbsp;: tu acceptes, ou tu arrêtes.</li>
+-      <li><strong>Sans engagement.</strong> Tu arrêtes quand tu veux.</li>
+-      <li><strong>Gratuit pour tes clients.</strong> Ce qu’ils prennent au bar, ils le paient au bar. Sans l’appli, ils entrent comme d’habitude.</li>
++  <section class="temps page" id="soiree" aria-labelledby="titre-temps">
++    <div class="temps__entete">
++      <h2 class="titre-section" id="titre-temps">Ta soirée, en quatre temps</h2>
++      <p class="chapo">Les vrais écrans de Baromatch, sur la soirée de démonstration.</p>
++    </div>
++    <div class="temps__liste">
++      <div class="temps__temps" data-temps="1">
++        <div class="temps__texte"><p class="temps__heure">17:00</p><h3 class="temps__titre">Tu ouvres tes places dans la Console.</h3><p>Combien, et jusqu’à quand une place est gardée. Le reste de ta salle reste à toi.</p></div>
++        <figure class="cadre cadre--panneau"><img src="/img/bars/console-programme-reglages-360.webp" srcset="/img/bars/console-programme-reglages-360.webp 360w, /img/bars/console-programme-reglages-720.webp 720w" sizes="(min-width: 1100px) 330px, 280px" width="360" height="538" loading="lazy" decoding="async" alt="La Console, les réglages d’un match&nbsp;: 35 places sur Baromatch sur 80 dans la salle, les réservations ouvertes 4&nbsp;h avant, les places gardées jusqu’à 30&nbsp;min après le coup d’envoi."><figcaption class="exemple">Écran de démonstration</figcaption></figure>
++      </div>
++      <div class="temps__temps" data-temps="2">
++        <div class="temps__texte"><p class="temps__heure">18:30</p><h3 class="temps__titre">Les fans gardent leur place dans l’appli.</h3><p>Le fan choisit son match, voit les bars qui le diffusent, et trouve le tien.</p></div>
++        <figure class="cadre cadre--telephone"><img src="/img/appli/bar-300.webp" srcset="/img/appli/bar-300.webp 300w, /img/appli/bar-600.webp 600w" sizes="(min-width: 1100px) 260px, 220px" width="300" height="649" loading="lazy" decoding="async" alt="L’appli Baromatch, la fiche d’un bar&nbsp;: La Lucarne Lunaire, ses écrans, l’ambiance du soir et le bouton «&nbsp;Prendre ma place&nbsp;»."><figcaption class="exemple">Écran de démonstration</figcaption></figure>
++      </div>
++      <div class="temps__temps" data-temps="3">
++        <div class="temps__texte"><p class="temps__heure">20:40</p><h3 class="temps__titre">Un retard&nbsp;? Tu le sais.</h3><p>Le fan prévient, ta Console l’affiche. Une place gardée pour quelqu’un qui ne vient pas est libérée à l’heure que tu choisis.</p></div>
++        <figure class="cadre cadre--console"><img src="/img/bars/console-ce-soir-640.webp" srcset="/img/bars/console-ce-soir-640.webp 640w, /img/bars/console-ce-soir-1280.webp 1280w" sizes="(min-width: 1100px) 600px, calc(100vw - 32px)" width="640" height="326" loading="lazy" decoding="async" alt="La Console, ce soir à La Lucarne Lunaire&nbsp;: 41 dans le bar sur 80, 23 arrivés avec Baromatch, 7 encore attendus, 18 sans réservation, 5 places encore en ligne, et «&nbsp;1 en retard · vers 21:20&nbsp;»."><figcaption class="exemple">Écran de démonstration</figcaption></figure>
++      </div>
++      <div class="temps__temps" data-temps="4">
++        <div class="temps__texte"><p class="temps__heure">20:54</p><h3 class="temps__titre">À la porte, un scan&nbsp;: «&nbsp;C’est bon&nbsp;».</h3><p>Sans l’appli, on entre comme d’habitude&nbsp;: ton équipe compte d’un toucher, «&nbsp;Sans réservation&nbsp;».</p></div>
++        <figure class="cadre cadre--telephone"><img src="/img/bars/porte-c-est-bon-300.webp" srcset="/img/bars/porte-c-est-bon-300.webp 300w, /img/bars/porte-c-est-bon-600.webp 600w" sizes="(min-width: 1100px) 260px, 220px" width="300" height="649" loading="lazy" decoding="async" alt="L’appli de la porte, après un scan&nbsp;: «&nbsp;C’est bon&nbsp;», plume.r, 3 personnes."><figcaption class="exemple">Écran de démonstration</figcaption></figure>
++      </div>
++      <div class="temps__temps temps__temps--lendemain" data-temps="5">
++        <div class="temps__texte"><p class="temps__heure">Le lendemain</p><h3 class="temps__titre">L’Historique fait les comptes.</h3><p>Réservations, arrivées, absents&nbsp;: des totaux, jamais l’e-mail d’un fan.</p></div>
++        <figure class="cadre cadre--console"><img src="/img/bars/console-historique-640.webp" srcset="/img/bars/console-historique-640.webp 640w, /img/bars/console-historique-1280.webp 1280w" sizes="(min-width: 1100px) 600px, calc(100vw - 32px)" width="640" height="346" loading="lazy" decoding="async" alt="La Console, l’Historique de septembre&nbsp;: 7 soirées diffusées, 179 réservations, 155 arrivées validées, 13&nbsp;% d’absents, et quand les fans arrivent autour du coup d’envoi."><figcaption class="exemple">Écran de démonstration</figcaption></figure>
++      </div>
++    </div>
++  </section>
++
++  <section class="accord page" aria-labelledby="titre-accord">
++    <h2 class="titre-section" id="titre-accord">Les conditions, en clair</h2>
++    <ul class="accord__promesses">
++      <li><strong>Gratuit pendant le lancement, sans engagement.</strong> Aucun paiement tant que tu n’as pas accepté un tarif, et tu arrêtes quand tu veux.</li>
+       <li><strong>Rien sans ton accord.</strong> Sur ce site, ton bar n’apparaît qu’avec ton accord écrit.</li>
+-      <li><strong>Ce que tu ne vois jamais&nbsp;:</strong> l’e-mail d’un fan. À la porte, un pseudo et un nombre&nbsp;; l’Historique ne garde que des totaux.</li>
++      <li><strong>Tu gardes la main sur ta salle.</strong> Tu choisis combien de places tu ouvres, et tes matchs. Le reste de ta salle reste à toi.</li>
++    </ul>
++    <ul class="accord__reste">
++      <li><strong>Gratuit pour tes clients.</strong> Ce qu’ils prennent au bar, ils le paient au bar.</li>
++      <li><strong>Tu ne vois jamais l’e-mail d’un fan.</strong> À la porte, un pseudo et un nombre&nbsp;; l’Historique ne garde que des totaux.</li>
+       <li><strong>Aucun bar ne paie pour passer devant un autre.</strong> Sur ce site, les bars sont rangés par ville, par arrondissement, puis par nom. <a href="/comment-on-choisit-les-bars.html">Comment on choisit les bars</a></li>
+-      <li><strong>Une offre du soir, si tu veux.</strong> Un titre, un prix, et c’est toi qui la sers. <span class="conditions__mention">Sous une offre qui parle d’alcool, l’appli affiche&nbsp;: «&nbsp;L’abus d’alcool est dangereux pour la santé, à consommer avec modération.&nbsp;»</span></li>
++      <li><strong>Une offre du soir, si tu veux.</strong> Un titre, un prix, et c’est toi qui la sers. <span class="accord__mention">Sous une offre qui parle d’alcool, l’appli affiche&nbsp;: «&nbsp;L’abus d’alcool est dangereux pour la santé, à consommer avec modération.&nbsp;»</span></li>
+     </ul>
+   </section>
+ 
+-  <section class="marche bloc page" id="comment" aria-labelledby="titre-marche">
+-    <h2 class="titre-section" id="titre-marche">Pour démarrer</h2>
+-    <p class="chapo">Trois étapes, et pas d’inscription en ligne&nbsp;: une personne s’occupe de ton bar avec toi.</p>
+-    <ol class="marche__etapes">
+-      <li class="marche__etape">
+-        <p class="marche__numero"><span>1</span></p>
+-        <h3 class="marche__titre">Tu nous écris</h3>
+-        <p>Ton bar, ton prénom, ton e-mail, ton quartier&nbsp;: une minute, avec le formulaire en bas de cette page.</p>
+-      </li>
+-      <li class="marche__etape">
+-        <p class="marche__numero"><span>2</span></p>
+-        <h3 class="marche__titre">On te répond</h3>
+-        <p>Par e-mail. On regarde ensemble ta salle, tes écrans, les matchs que tu diffuses, et ce qu’il te faut pour la porte.</p>
+-      </li>
+-      <li class="marche__etape">
+-        <p class="marche__numero"><span>3</span></p>
+-        <h3 class="marche__titre">Tu ouvres ta première soirée</h3>
+-        <p>Si on avance ensemble, on crée ton bar et ton compte patron. Tu règles ta salle dans la Console et tu choisis tes matchs. On t’explique comment installer l’appli de la porte. À la porte&nbsp;: le pseudo et le nombre de personnes. Après, l’Historique fait les comptes&nbsp;: réservations, arrivées, absents.</p>
+-      </li>
+-    </ol>
+-    <p class="chapo marche__resume">Sur l’appli Baromatch, les fans qui cherchent où voir le match trouvent ton bar et gardent leur place. Le fan choisit son match et voit les bars qui le diffusent. Tu choisis combien de places tu ouvres, et tes matchs. L’appli tourne déjà en test sur iPhone et Android. Elle arrive bientôt sur les stores, d’abord à Paris. Baromatch cherche ses premiers bars à Paris.</p>
+-    <p class="chapo marche__story">Pour ton Instagram, sans attendre&nbsp;: <a href="/matchs/affiche/#story">la story des matchs de la semaine</a>, à télécharger. Elle est gratuite, même sans Baromatch.</p>
++  <section class="demarrer page" id="comment" aria-labelledby="titre-demarrer">
++      <h2 class="titre-section" id="titre-demarrer">Pour démarrer</h2>
++      <ol class="demarrer__etapes">
++        <li><h3>Tu nous écris</h3><p>Une minute, quatre champs&nbsp;: ton bar, ton prénom, ton e-mail, ton quartier.</p></li>
++        <li><h3>On te répond</h3><p>Une personne, par e-mail. On regarde ensemble ta salle, tes écrans, les matchs que tu diffuses, et ce qu’il te faut pour la porte.</p></li>
++        <li><h3>Tu ouvres ta première soirée</h3><p>Si on avance ensemble, on crée ton bar et ton compte patron. Tu règles ta salle dans la Console et tu choisis tes matchs&nbsp;; on t’explique comment installer l’appli de la porte.</p></li>
++      </ol>
++      <p class="demarrer__etat">L’appli tourne déjà en test sur iPhone et Android. Elle arrive bientôt sur les stores, d’abord à Paris. Baromatch cherche ses premiers bars à Paris. Pour ton Instagram, sans attendre&nbsp;: <a href="/matchs/affiche/#story">la story des matchs de la semaine</a>, gratuite, même sans Baromatch.</p>
+   </section>
+ 
+-  <section class="questions bloc page" aria-labelledby="titre-questions">
++  <section class="questions page" aria-labelledby="titre-questions">
+     <div class="questions__entete">
+       <h2 class="titre-section" id="titre-questions">Les questions des bars</h2>
+       <p class="chapo">Une autre question&nbsp;? Pose-la dans ta demande, ou écris à <a href="mailto:contact@baromatch.fr">contact@baromatch.fr</a>.</p>
+@@ -371,7 +315,7 @@ textarea.panier__champ { height: auto; min-height: 100px; padding: 13px 16px; li
+     </div>
+   </section>
+ 
+-  <section class="contact bloc page" id="proposer" aria-labelledby="titre-contact">
++  <section class="contact page" id="proposer" aria-labelledby="titre-contact">
+     <div class="contact__intro">
+       <h2 class="titre-section" id="titre-contact">Propose ton bar</h2>
+       <p class="chapo">Pas de compte à créer&nbsp;: une personne lit chaque demande et te répond sous 48&nbsp;h.</p>
+@@ -436,8 +380,6 @@ textarea.panier__champ { height: auto; min-height: 100px; padding: 13px 16px; li
+       <p class="formulaire__ailleurs">Tu préfères l’e-mail&nbsp;? <a href="mailto:contact@baromatch.fr">contact@baromatch.fr</a>. Tu nous as déjà écrit&nbsp;? Pas besoin de recommencer&nbsp;: on te répond.</p>
+     </div>
+   </section>
+-
+-  
+ </main>
+ <!-- pied:debut -->
+ <footer class="pied page">

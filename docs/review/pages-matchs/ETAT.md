@@ -150,3 +150,18 @@ transfert au plus 148 Ko, images au plus 4 Ko, 8 requêtes (9 pour un bar).
   tests sans les faire échouer : les garder, ou mettre les tests à jour.
 - Les cartes `.regarder-carte` doivent être blanches dès le premier affichage ; l’ambre seulement en fond sous
   `.capsule` et `.attente__bouton`.
+
+## Ce qui a coûté, ce qui a raté, ce que je ferais autrement (1er décembre, midi)
+
+- **Ce qui a coûté le plus** : les deux constructeurs des pistes (une heure chacun, le plus gros de la dépense), puis la
+  carte des contraintes des tests (un explorateur, long mais utile : elle évite de casser ou d’affaiblir des tests en
+  silence), puis le jury de trois (environ six minutes chacun). La machine : une suite de 1031 tests (7 minutes).
+- **Ce qui a raté** : (1) le constructeur de B a refait ses captures dans le dossier de preuves que le jury lisait : les
+  planches de B ont disparu, les jurés ont jugé B sur ses captures brutes (plus récentes que celles de A) ; (2) chaque
+  envoi de documents sur la branche a arrêté la CI en cours (un envoi nouveau arrête celle d’avant) ; (3) le flou du
+  « regard plissé » était mal cadré (la page en petit dans un cadre blanc) ; (4) le skill du site (le maestro l’a recopié) et l’API
+  publique ne sont pas joignables d’ici ; (5) pas de branche à part pour la PR du bandeau : elle porte aussi ce dossier.
+- **Ce que je ferais autrement** : un dossier de captures à chaque constructeur, et les preuves du jury figées (copiées)
+  avant de le lancer ; le jury après la fin des constructeurs, pas pendant ; grouper les envois de documents quand la
+  CI tourne ; vérifier une capture floutée avant de la donner ; demander tôt une seconde branche quand une PR à part est
+  probable.

@@ -42,6 +42,9 @@ feuille et son script copiés dans `pistes/a/`, pas encore de captures). **1er d
 - [x] Lu : les tests de la page (contenu, formulaire, jour), le budget de vitesse, la politique de sécurité, la police,
   les documents publics, la CI « Vérifications » ; captures « avant » à 390 px et 1440 px.
 - [x] Le cahier des charges commun (`cahier.md`) et les consignes des pistes et du jury (`pistes.md`), dans ce dossier.
+- [x] Lighthouse au téléphone de la page d’aujourd’hui (l’« avant », médiane de trois passages, servie comme GitHub
+  Pages) : vitesse 99, accessibilité 100, bonnes pratiques 100, SEO 100, LCP 2,10 s, FCP 1,35 s, TBT 0, CLS 0, 315 Kio.
+- [x] Les planches côte à côte pour la page CHOIX (`captures/choix-…`).
 - [x] Les deux constructeurs lancés (10 h 33), avec deux précisions ensuite : le titre h1 du fondateur gardé mot pour
   mot ; `styles.css` et `generateur/` pas touchés, HTML brut visé sous 73 000 octets, le mouvement de la marque.
 

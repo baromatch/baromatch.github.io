@@ -47,6 +47,14 @@ pages refaites, la suite entière trois fois, Lighthouse et les budgets, les cap
   - Règle commune : sur la page d’un match, la carte de Paris n’apparaît qu’avec de vrais bars (plus de carte « Démo »
     tant qu’aucun bar n’est publié). À faire valider par le propriétaire dans la page du choix.
 
+## En cours (1er décembre, 11 h 25 à Paris)
+
+- Le jury de trois tourne sur les captures des deux pistes à leur deuxième commit (les trois profils du point 4
+  ci-dessous). La page du choix est commencée dans ce dossier (`CHOIX`), à compléter avec ses notes et sa
+  recommandation, puis « pistes prêtes » au maestro.
+- Les deux constructeurs font encore des tours de critique sur leurs copies locales : à leur fin, recopier leurs
+  fichiers dans `pistes/` et refaire les captures.
+
 ## Reprendre ici
 
 1. Sur une machine neuve : `npm ci --ignore-scripts`, puis la même commande dans le dossier des images du générateur.

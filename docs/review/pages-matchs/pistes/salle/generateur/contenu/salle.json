@@ -1,0 +1,14 @@
+{
+  "_lisezMoi": "Les mots de la salle dessinée des pages générées (generateur/salle.mjs) : la page d’un match, « Ce soir », la page d’un bar, l’agenda. La salle est toujours un dessin : sa légende le dit, et elle ne fait jamais croire qu’un bar diffuse le match. Ce qu’elle montre est écrit en mots à côté. {atouts} : ce que le bar dit de lui et que le dessin montre (« 3 écrans, le son du match, une terrasse »).",
+  "taPlace": "ta place",
+  "legendeMatch": "Exemple : une salle dessinée, pas un vrai bar.",
+  "legendeSoir": "Exemple : une salle dessinée, un écran par match du jour. Pas un vrai bar.",
+  "legendeSoirVide": "Exemple : une salle dessinée, pas un vrai bar.",
+  "legendeBar": "Dessin d’après ce que le bar dit de lui ({atouts}), pas une photo.",
+  "legendeBarSansRien": "Une salle dessinée, pas une photo du bar.",
+  "legendeAgenda": "Les écharpes des clubs, dessinées aux couleurs de leurs insignes.",
+  "ecranProchain": "Sur l’écran du fond :",
+  "verdictUn": "{bars} le diffuse sur Baromatch",
+  "verdictPlusieurs": "{bars} le diffusent sur Baromatch",
+  "legendeSoirQuatre": "Exemple : une salle dessinée, les quatre premiers matchs du jour à l’écran. Pas un vrai bar."
+}

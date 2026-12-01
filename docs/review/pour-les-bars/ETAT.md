@@ -17,7 +17,7 @@ maestro (« pistes prêtes » envoyé). Le jury est unanime pour **A, « La sall
 s’écrit dans la démo et attend dans le formulaire (deux sur trois). Leurs verdicts : `jury/verdict-….md`.
 
 - **Ensuite, à la réponse du maestro** (ou 30 minutes après qu’il a montré la page, la recommandation du jury) :
-  construire la piste choisie sur cette branche, tests d’abord. Pour A : partir de `pistes/a/piste.patch.txt`
+  construire la piste choisie sur cette branche, tests d’abord, d’après `construire.md` (ce dossier). Pour A : partir de `pistes/a/piste.patch.txt`
   (appliqué sur `main` : il ne touche que `pour-les-bars.html`, `pour-les-bars.css` et `pour-les-bars.js`), puis
   corriger ce que le jury a vu, dans l’ordre :
   1. au téléphone, les vrais écrans illisibles (la Console « Ce soir » et « Historique » réduites) : des écrans qui se

@@ -210,16 +210,16 @@
   "/ce-soir/": {
    "type": "ce-soir",
    "cle": "ce-soir",
-   "empreinte": "G2KxacYJowcSo7bl9nvB7w",
-   "change": "2026-12-01",
+   "empreinte": "8uy_3E_fX_YvHFfDXjA-tQ",
+   "change": "2026-12-02",
    "indexable": false,
    "bars": []
   },
   "/ce-soir/partage.png": {
    "type": "partage",
    "cle": "ce-soir",
-   "empreinte": "9lO_3gUyNSQtGawWxjzE9w",
-   "change": "2026-12-01",
+   "empreinte": "mHm1AsaF-PiORtFGfYE0_A",
+   "change": "2026-12-02",
    "indexable": false
   },
   "/en/": {
@@ -469,15 +469,6 @@
    "date": "2026-11-25T20:00:00.000Z",
    "empreinte": "a6-Mq73CMc0Za0kn45RYqg",
    "change": "2026-11-29",
-   "indexable": false,
-   "bars": []
-  },
-  "/en/matches/liverpool-arsenal-2026-11-01/": {
-   "type": "match-en",
-   "cle": "liverpool-arsenal-2026-11-01",
-   "date": "2026-11-01T16:30:00.000Z",
-   "empreinte": "4lRw7WcwP_xJHKFJscN6Jw",
-   "change": "2026-11-30",
    "indexable": false,
    "bars": []
   },
@@ -771,8 +762,8 @@
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "e7bryh1QidF7tSOBlsA2EQ",
-   "change": "2026-12-01",
+   "empreinte": "0Co647SVltdZc4TwATvtpg",
+   "change": "2026-12-02",
    "indexable": false,
    "bars": []
   },
@@ -839,38 +830,38 @@
   "/matchs/affiche/": {
    "type": "affiche",
    "cle": "affiche",
-   "empreinte": "vHcWC8JRww0KleRHT44wyg",
-   "change": "2026-12-01",
-   "indexable": false,
+   "empreinte": "WImkMIIsDJh4_vsw6bGjXA",
+   "change": "2026-12-02",
+   "indexable": true,
    "bars": []
   },
   "/matchs/affiche/partage.png": {
    "type": "partage",
    "cle": "affiche",
-   "empreinte": "gCQhh-dRZWoO4m41FzOEOw",
-   "change": "2026-12-01",
+   "empreinte": "DYsSTqLuSIKQ3cPLC_8Ayg",
+   "change": "2026-12-02",
    "indexable": false
   },
   "/matchs/affiche/pour-le-patron/": {
    "type": "affiche-patron",
    "cle": "pour-le-patron",
-   "empreinte": "ZnOVa2OIzHlOugMxv2seJA",
-   "change": "2026-12-01",
+   "empreinte": "9PrDwLHIgw1s8Y1H4b8ETQ",
+   "change": "2026-12-02",
    "indexable": false,
    "bars": []
   },
   "/matchs/affiche/story-apercu.png": {
    "type": "story",
    "cle": "affiche-apercu",
-   "empreinte": "CYPEgq18oerSqBNYStUgaQ",
-   "change": "2026-12-01",
+   "empreinte": "40JUbagQzZHaCBajRC4Nbw",
+   "change": "2026-12-02",
    "indexable": false
   },
   "/matchs/affiche/story.png": {
    "type": "story",
    "cle": "affiche",
-   "empreinte": "_jJB_oW2p2M12mN_fyRJ7Q",
-   "change": "2026-12-01",
+   "empreinte": "wg6uauC6ApT2ghj-8S9VmA",
+   "change": "2026-12-02",
    "indexable": false
   },
   "/matchs/angers-lens-2026-11-28/": {
@@ -2461,36 +2452,6 @@
     }
    }
   },
-  "/matchs/juventus-naples-2026-11-01/": {
-   "type": "match",
-   "cle": "juventus-naples-2026-11-01",
-   "date": "2026-11-01T19:45:00.000Z",
-   "empreinte": "KtLBhsV4JVkAGl-GLRutDA",
-   "change": "2026-11-30",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "juventus-naples-2026-11-01",
-    "ids": [
-     "cmv6e5k0w002fryqj0vgfp9p8"
-    ],
-    "debut": "2026-11-01T19:45:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Serie A",
-    "domicile": {
-     "cle": "juventus",
-     "court": "Juventus",
-     "nom": "Juventus FC",
-     "slug": "juventus-fc"
-    },
-    "exterieur": {
-     "cle": "naples",
-     "court": "Naples",
-     "nom": "SSC Napoli",
-     "slug": "ssc-napoli"
-    }
-   }
-  },
   "/matchs/lazio-atalanta-2026-12-06/": {
    "type": "match",
    "cle": "lazio-atalanta-2026-12-06",
@@ -3084,36 +3045,6 @@
      "court": "OL",
      "nom": "Olympique Lyonnais",
      "slug": "olympique-lyonnais"
-    }
-   }
-  },
-  "/matchs/liverpool-arsenal-2026-11-01/": {
-   "type": "match",
-   "cle": "liverpool-arsenal-2026-11-01",
-   "date": "2026-11-01T16:30:00.000Z",
-   "empreinte": "sNIoMQPpflgADClK2cibJA",
-   "change": "2026-11-30",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "liverpool-arsenal-2026-11-01",
-    "ids": [
-     "cmv6e5jzn002bryqjigxtweeh"
-    ],
-    "debut": "2026-11-01T16:30:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Premier League",
-    "domicile": {
-     "cle": "liverpool",
-     "court": "Liverpool",
-     "nom": "Liverpool FC",
-     "slug": "liverpool-fc"
-    },
-    "exterieur": {
-     "cle": "arsenal",
-     "court": "Arsenal",
-     "nom": "Arsenal FC",
-     "slug": "arsenal-fc"
     }
    }
   },
@@ -4083,36 +4014,6 @@
     }
    }
   },
-  "/matchs/om-toulouse-2026-11-01/": {
-   "type": "match",
-   "cle": "om-toulouse-2026-11-01",
-   "date": "2026-11-01T19:45:00.000Z",
-   "empreinte": "W82dX5BnuMfS77SaTPseiA",
-   "change": "2026-11-30",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "om-toulouse-2026-11-01",
-    "ids": [
-     "cmv6e5k09002dryqjbeqv604m"
-    ],
-    "debut": "2026-11-01T19:45:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Ligue 1",
-    "domicile": {
-     "cle": "om",
-     "court": "OM",
-     "nom": "Olympique de Marseille",
-     "slug": "olympique-de-marseille"
-    },
-    "exterieur": {
-     "cle": "toulouse",
-     "court": "Toulouse",
-     "nom": "Toulouse FC",
-     "slug": "toulouse-fc"
-    }
-   }
-  },
   "/matchs/paderborn-07-schalke-04-2026-11-28/": {
    "type": "match",
    "cle": "paderborn-07-schalke-04-2026-11-28",
@@ -4170,36 +4071,6 @@
      "court": "Angers",
      "nom": "Angers SCO",
      "slug": "angers-sco"
-    }
-   }
-  },
-  "/matchs/paris-fc-monaco-2026-11-01/": {
-   "type": "match",
-   "cle": "paris-fc-monaco-2026-11-01",
-   "date": "2026-11-01T16:15:00.000Z",
-   "empreinte": "eC-YkbcqPdqEJLYuiz-YTw",
-   "change": "2026-11-30",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "paris-fc-monaco-2026-11-01",
-    "ids": [
-     "cmv6e5jyz0029ryqj5d7aps9v"
-    ],
-    "debut": "2026-11-01T16:15:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Ligue 1",
-    "domicile": {
-     "cle": "paris-fc",
-     "court": "Paris FC",
-     "nom": "Paris FC",
-     "slug": "paris-fc"
-    },
-    "exterieur": {
-     "cle": "monaco",
-     "court": "Monaco",
-     "nom": "AS Monaco",
-     "slug": "as-monaco"
     }
    }
   },
@@ -6064,7 +5935,7 @@
   }
  },
  "accueil": {
-  "empreinte": "sdWdcjLBBbqvcZdQ1D8W7g",
-  "change": "2026-12-01"
+  "empreinte": "nlDUyCQZwTQHHcr4ZnEHog",
+  "change": "2026-12-02"
  }
 }

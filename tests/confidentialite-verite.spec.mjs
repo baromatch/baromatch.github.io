@@ -399,8 +399,13 @@ test('la page Confidentialité : « Ta semaine » (ce qu’on garde, pourquoi, q
   expect(base).toContain('le programme de la semaine de ton club (« Ta semaine ») : ton accord. Ce choix est coupé tant que tu ne l’allumes pas.');
   const notifs = normaliser(await page.locator('#notifications + ul').innerText());
   expect(notifs).toContain('« Ta semaine » : le lundi soir, Baromatch peut t’envoyer le programme de la semaine de ton club.');
-  expect(notifs).toContain('« Ta semaine », coupé tant que tu ne l’allumes pas');
-  expect(notifs).toContain('La notification nomme ton club, ses jours de match (ou, pour un seul match, le match, le jour, l’heure et la chaîne) et dit combien de bars à Paris les montrent.');
+  expect(notifs).toContain('« Ma semaine de foot » (« Ta semaine »), coupé tant que tu ne l’allumes pas');
+  expect(notifs).toContain('dans Les matchs (« Oui, chaque lundi »), sur Ce soir (« Recevoir ma semaine le lundi ») ou en allumant « Ma semaine de foot » dans Réglages. C’est coupé au départ, et c’est ton accord. Pour ne plus la recevoir, coupe « Ma semaine de foot » dans Réglages : ton accord est retiré.');
+  expect(notifs).not.toContain('coupe « Ta semaine » dans Réglages');
+  expect(notifs).not.toContain('allumé « Ta semaine » dans Réglages');
+  expect(normaliser(await page.locator('#apple').innerText())).toContain('(le bar, le match ou la semaine concernés)');
+  expect(normaliser(await page.locator('#droits ~ ul').first().innerText())).toContain('(le match de ton club, ta semaine, les messages de Baromatch,');
+  expect(notifs).toContain('La notification nomme toujours ton club ; elle donne le match et son jour, l’heure et la chaîne quand on les connaît, et, quand des bars ont publié, combien le montrent à Paris.');
   expect(normaliser(await page.locator('#apple').innerText())).toContain('celles des matchs de ton club et de « Ta semaine » nomment ton club');
   expect(normaliser(await page.locator('#suppression ~ ul').first().innerText())).toContain('« Ta semaine » : la semaine où le programme de ton club t’a été envoyé, et le nombre de matchs annoncés, sont effacés tout de suite.');
 });

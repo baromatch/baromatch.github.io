@@ -136,7 +136,7 @@ test('la page Confidentialité : sur iPhone, les notifications de notre serveur 
   await expect(page.locator('#notifications + ul > li').nth(2)).toHaveAttribute('id', 'apple');
   await expect(page.locator('#notifications + ul > li').nth(1).locator('a[href="#apple"]')).toHaveCount(1);
   const apple = normaliser(await page.locator('#apple').innerText());
-  expect(apple).toContain('pour chaque notification de notre serveur, le jeton de notifications de ton iPhone, le titre et le texte de la notification (celle des matchs de ton club nomme ton club)');
+  expect(apple).toContain('pour chaque notification de notre serveur, le jeton de notifications de ton iPhone, le titre et le texte de la notification (celles des matchs de ton club et de « Ta semaine » nomment ton club)');
   expect(apple).toContain('Jamais ton adresse mail, ton pseudo ni l’identifiant de ton compte.');
   expect(apple).toContain('Apple garde une notification le temps qu’elle arrive sur ton iPhone, 12 heures au plus.');
   expect(apple).toContain('Pour un téléphone Android, rien ne part chez Apple.');
@@ -400,5 +400,7 @@ test('la page Confidentialité : « Ta semaine » (ce qu’on garde, pourquoi, q
   const notifs = normaliser(await page.locator('#notifications + ul').innerText());
   expect(notifs).toContain('« Ta semaine » : le lundi soir, Baromatch peut t’envoyer le programme de la semaine de ton club.');
   expect(notifs).toContain('« Ta semaine », coupé tant que tu ne l’allumes pas');
+  expect(notifs).toContain('La notification nomme ton club, ses jours de match (ou, pour un seul match, le match, le jour, l’heure et la chaîne) et dit combien de bars à Paris les montrent.');
+  expect(normaliser(await page.locator('#apple').innerText())).toContain('celles des matchs de ton club et de « Ta semaine » nomment ton club');
   expect(normaliser(await page.locator('#suppression ~ ul').first().innerText())).toContain('« Ta semaine » : la semaine où le programme de ton club t’a été envoyé, et le nombre de matchs annoncés, sont effacés tout de suite.');
 });

@@ -14,7 +14,7 @@ Branche : `claude/site-confidentialite-ta-semaine` (PR de la ligne « Ta semaine
 
 ## Reste
 - Le propriétaire valide le texte, puis le maestro demande son oui avant de fusionner (la page publiée est la politique : rien ne part en ligne avant).
-- À vérifier côté appli avant publication de l'appli : la notification « Ta semaine » nomme-t-elle le club ? Si oui, la ligne « Ce qu'Apple reçoit » (« celle des matchs de ton club nomme ton club ») doit la citer aussi.
+- Fait : « Ce qu'Apple reçoit » cite « Ta semaine » (la notification nomme le club, d'après la PR #664).
 - Le dépôt de l'appli n'a pas pu être attaché (refusé) : la ligne vient du texte de la mission, non relue contre le runbook (étape 25).
 
 ## Autres PR

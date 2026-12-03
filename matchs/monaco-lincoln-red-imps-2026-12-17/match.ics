@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmwjbtsgf001oi2y692pp5s8r@baromatch.fr
+DTSTAMP:20261203T212819Z
+SEQUENCE:1
+DTSTART:20261217T200000Z
+DTEND:20261217T220000Z
+SUMMARY:Monaco – Lincoln Red Imps
+DESCRIPTION:Ligue Conférence · AS Monaco – Lincoln Red Imps FC\nCoup d
+ ’envoi jeudi 17 décembre à 21:00\, heure de Paris.\nLa page du match 
+ : https://baromatch.fr/matchs/monaco-lincoln-red-imps-2026-12-17/
+URL:https://baromatch.fr/matchs/monaco-lincoln-red-imps-2026-12-17/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

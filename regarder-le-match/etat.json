@@ -100,8 +100,8 @@
   "/agenda/monaco.ics": {
    "type": "calendrier",
    "cle": "monaco",
-   "empreinte": "yZ8GUDw99gR3kZMzlXfmBg",
-   "change": "2026-11-30",
+   "empreinte": "s_OtpMasv2bUj3914sN3rA",
+   "change": "2026-12-03",
    "indexable": false,
    "memoire": {
     "court": "Monaco",
@@ -225,16 +225,16 @@
   "/en/": {
    "type": "guide-en",
    "cle": "paris",
-   "empreinte": "uIz9HDy_2VUnYeX-990N5A",
-   "change": "2026-11-30",
+   "empreinte": "-6F2TfYq_TBpRfcdWTx6xg",
+   "change": "2026-12-03",
    "indexable": false,
    "bars": []
   },
   "/en/champions-league/": {
    "type": "guide-en",
    "cle": "champions-league",
-   "empreinte": "r1QiKYgXxdTMHpqXhYAfPA",
-   "change": "2026-11-27",
+   "empreinte": "iMZeLhEmJX4baV57Aj3eYg",
+   "change": "2026-12-03",
    "indexable": false,
    "bars": []
   },
@@ -292,15 +292,6 @@
    "indexable": false,
    "bars": []
   },
-  "/en/matches/bodo-glimt-lille-2026-11-03/": {
-   "type": "match-en",
-   "cle": "bodo-glimt-lille-2026-11-03",
-   "date": "2026-11-03T20:00:00.000Z",
-   "empreinte": "MeBx1QCdsgvZb2IM9Cn6YA",
-   "change": "2026-11-29",
-   "indexable": false,
-   "bars": []
-  },
   "/en/matches/brentford-everton-2026-11-23/": {
    "type": "match-en",
    "cle": "brentford-everton-2026-11-23",
@@ -314,8 +305,8 @@
    "type": "match-en",
    "cle": "brighton-hove-albion-monaco-2026-12-10",
    "date": "2026-12-10T20:00:00.000Z",
-   "empreinte": "IgZysggJt3raOZb745TA3g",
-   "change": "2026-11-27",
+   "empreinte": "Ox0jCiDmlO54P--Jou0piA",
+   "change": "2026-12-03",
    "indexable": false,
    "bars": []
   },
@@ -535,6 +526,15 @@
    "indexable": false,
    "bars": []
   },
+  "/en/matches/monaco-lincoln-red-imps-2026-12-17/": {
+   "type": "match-en",
+   "cle": "monaco-lincoln-red-imps-2026-12-17",
+   "date": "2026-12-17T20:00:00.000Z",
+   "empreinte": "zbOUaS6FPLtS1P1sBZXj4A",
+   "change": "2026-12-03",
+   "indexable": false,
+   "bars": []
+  },
   "/en/matches/monaco-nordsjaelland-2026-11-05/": {
    "type": "match-en",
    "cle": "monaco-nordsjaelland-2026-11-05",
@@ -733,15 +733,6 @@
    "indexable": false,
    "bars": []
   },
-  "/en/matches/villarreal-psg-2026-11-03/": {
-   "type": "match-en",
-   "cle": "villarreal-psg-2026-11-03",
-   "date": "2026-11-03T20:00:00.000Z",
-   "empreinte": "HuLDKbBfpT-Ylye01hft7w",
-   "change": "2026-11-29",
-   "indexable": false,
-   "bars": []
-  },
   "/en/premier-league/": {
    "type": "guide-en",
    "cle": "premier-league",
@@ -753,7 +744,7 @@
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "zKUILAz1fxpsi3KTW3XfuA",
+   "empreinte": "W4Ik57ZI_7KKNJNZVJz_Ow",
    "change": "2026-12-03",
    "indexable": false,
    "bars": []
@@ -1389,36 +1380,6 @@
     }
    }
   },
-  "/matchs/bodo-glimt-lille-2026-11-03/": {
-   "type": "match",
-   "cle": "bodo-glimt-lille-2026-11-03",
-   "date": "2026-11-03T20:00:00.000Z",
-   "empreinte": "IiDh0rJnI-FHDcdGT6OClw",
-   "change": "2026-11-29",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "bodo-glimt-lille-2026-11-03",
-    "ids": [
-     "cmv6e5k2p002jryqjyhm5jlup"
-    ],
-    "debut": "2026-11-03T20:00:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Ligue des champions",
-    "domicile": {
-     "cle": "bodo-glimt",
-     "court": "Bodø/Glimt",
-     "nom": "FK Bodø/Glimt",
-     "slug": "fk-bod-glimt"
-    },
-    "exterieur": {
-     "cle": "lille",
-     "court": "Lille",
-     "nom": "LOSC Lille",
-     "slug": "losc-lille"
-    }
-   }
-  },
   "/matchs/brentford-everton-2026-11-23/": {
    "type": "match",
    "cle": "brentford-everton-2026-11-23",
@@ -1557,8 +1518,8 @@
    "type": "match",
    "cle": "brighton-hove-albion-monaco-2026-12-10",
    "date": "2026-12-10T20:00:00.000Z",
-   "empreinte": "WFGRrrICI6eDScBi5LwRsw",
-   "change": "2026-11-29",
+   "empreinte": "oHGNOWLg8kfBkJjPfuPbwA",
+   "change": "2026-12-03",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -1676,8 +1637,8 @@
   "/matchs/club/monaco/": {
    "type": "club",
    "cle": "monaco",
-   "empreinte": "acB8m-t28c1gPtz8-pDmtg",
-   "change": "2026-11-30",
+   "empreinte": "dgaEnjHqFCdmhla5YHOY6w",
+   "change": "2026-12-03",
    "indexable": true,
    "bars": []
   },
@@ -1778,8 +1739,8 @@
   "/matchs/competition/ligue-conference/": {
    "type": "competition",
    "cle": "ligue-conference",
-   "empreinte": "Z-HTpaVelnwq7rm2Jq6-hw",
-   "change": "2026-11-28",
+   "empreinte": "zQX4JkQfEcB3qF13YoTHow",
+   "change": "2026-12-03",
    "indexable": true,
    "bars": []
   },
@@ -3395,6 +3356,50 @@
     }
    }
   },
+  "/matchs/monaco-lincoln-red-imps-2026-12-17/": {
+   "type": "match",
+   "cle": "monaco-lincoln-red-imps-2026-12-17",
+   "date": "2026-12-17T20:00:00.000Z",
+   "empreinte": "NKBegMQCzM5I8f-XiLWWvg",
+   "change": "2026-12-03",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "monaco-lincoln-red-imps-2026-12-17",
+    "ids": [
+     "cmwjbtsgf001oi2y692pp5s8r"
+    ],
+    "debut": "2026-12-17T20:00:00.000Z",
+    "heureConfirmee": true,
+    "competition": "Ligue Conférence",
+    "domicile": {
+     "cle": "monaco",
+     "court": "Monaco",
+     "nom": "AS Monaco",
+     "slug": "as-monaco"
+    },
+    "exterieur": {
+     "cle": "lincoln-red-imps",
+     "court": "Lincoln Red Imps",
+     "nom": "Lincoln Red Imps FC",
+     "slug": "lincoln-red-imps-fc"
+    }
+   }
+  },
+  "/matchs/monaco-lincoln-red-imps-2026-12-17/match.ics": {
+   "type": "evenement",
+   "cle": "monaco-lincoln-red-imps-2026-12-17",
+   "empreinte": "IyTiDx19iqr7brFEKTzXYw",
+   "change": "2026-12-03",
+   "indexable": false
+  },
+  "/matchs/monaco-lincoln-red-imps-2026-12-17/partage.png": {
+   "type": "partage",
+   "cle": "monaco-lincoln-red-imps-2026-12-17",
+   "empreinte": "Bk3inUs1UnFEFQS6uljI0A",
+   "change": "2026-12-03",
+   "indexable": false
+  },
   "/matchs/monaco-nordsjaelland-2026-11-05/": {
    "type": "match",
    "cle": "monaco-nordsjaelland-2026-11-05",
@@ -4367,8 +4372,8 @@
    "type": "match",
    "cle": "rennes-monaco-2026-12-13",
    "date": "2026-12-13T16:15:00.000Z",
-   "empreinte": "w6Qh42JV1TKYTk6UxO4-dQ",
-   "change": "2026-11-29",
+   "empreinte": "Gphlnkq8gfXN25_OZqE1eQ",
+   "change": "2026-12-03",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4912,36 +4917,6 @@
      "court": "Bologna 1909",
      "nom": "Bologna FC 1909",
      "slug": "bologna-fc-1909"
-    }
-   }
-  },
-  "/matchs/villarreal-psg-2026-11-03/": {
-   "type": "match",
-   "cle": "villarreal-psg-2026-11-03",
-   "date": "2026-11-03T20:00:00.000Z",
-   "empreinte": "Bf--R9J9JZIMB1cUadWZ1Q",
-   "change": "2026-11-29",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "villarreal-psg-2026-11-03",
-    "ids": [
-     "cmv6e5k3c002lryqjrdiqxy7e"
-    ],
-    "debut": "2026-11-03T20:00:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Ligue des champions",
-    "domicile": {
-     "cle": "villarreal",
-     "court": "Villarreal",
-     "nom": "Villarreal CF",
-     "slug": "villarreal-cf"
-    },
-    "exterieur": {
-     "cle": "psg",
-     "court": "PSG",
-     "nom": "Paris Saint-Germain",
-     "slug": "paris-saint-germain"
     }
    }
   },
@@ -5692,9 +5667,9 @@
     "court": "Lincoln Red Imps",
     "nom": "Lincoln Red Imps FC"
    },
-   "empreinte": "Dll6RlxCT1wlqVyB46_ZTw",
-   "sequence": 0,
-   "modifie": "2026-11-16T21:58:24Z"
+   "empreinte": "t4gc8JkXqIefAbfyYxDhbw",
+   "sequence": 1,
+   "modifie": "2026-12-03T21:28:19Z"
   },
   "cmwjbtsnv0028i2y6zt58n4pu@baromatch.fr": {
    "ids": [

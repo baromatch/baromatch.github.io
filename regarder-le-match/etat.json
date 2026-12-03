@@ -210,16 +210,16 @@
   "/ce-soir/": {
    "type": "ce-soir",
    "cle": "ce-soir",
-   "empreinte": "8uy_3E_fX_YvHFfDXjA-tQ",
-   "change": "2026-12-02",
+   "empreinte": "ulrBhdnbwu9urD3UXmYn6Q",
+   "change": "2026-12-03",
    "indexable": false,
    "bars": []
   },
   "/ce-soir/partage.png": {
    "type": "partage",
    "cle": "ce-soir",
-   "empreinte": "mHm1AsaF-PiORtFGfYE0_A",
-   "change": "2026-12-02",
+   "empreinte": "wx5_lkUHnDjuxBDJ_ZdL6A",
+   "change": "2026-12-03",
    "indexable": false
   },
   "/en/": {
@@ -553,15 +553,6 @@
    "indexable": false,
    "bars": []
   },
-  "/en/matches/newcastle-everton-2026-11-02/": {
-   "type": "match-en",
-   "cle": "newcastle-everton-2026-11-02",
-   "date": "2026-11-02T20:00:00.000Z",
-   "empreinte": "0UBlArp4odA1_G0nX2OI9Q",
-   "change": "2026-11-29",
-   "indexable": false,
-   "bars": []
-  },
   "/en/matches/nice-psg-2026-11-21/": {
    "type": "match-en",
    "cle": "nice-psg-2026-11-21",
@@ -762,8 +753,8 @@
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "9yuaEVowPWmZBAmWrs3hLg",
-   "change": "2026-12-02",
+   "empreinte": "zKUILAz1fxpsi3KTW3XfuA",
+   "change": "2026-12-03",
    "indexable": false,
    "bars": []
   },
@@ -830,38 +821,38 @@
   "/matchs/affiche/": {
    "type": "affiche",
    "cle": "affiche",
-   "empreinte": "WImkMIIsDJh4_vsw6bGjXA",
-   "change": "2026-12-02",
+   "empreinte": "8R8oaaMbJLHYJgCqkmyEew",
+   "change": "2026-12-03",
    "indexable": true,
    "bars": []
   },
   "/matchs/affiche/partage.png": {
    "type": "partage",
    "cle": "affiche",
-   "empreinte": "DYsSTqLuSIKQ3cPLC_8Ayg",
-   "change": "2026-12-02",
+   "empreinte": "0wncAqCtGEfypmHyYjcWIw",
+   "change": "2026-12-03",
    "indexable": false
   },
   "/matchs/affiche/pour-le-patron/": {
    "type": "affiche-patron",
    "cle": "pour-le-patron",
-   "empreinte": "9PrDwLHIgw1s8Y1H4b8ETQ",
-   "change": "2026-12-02",
+   "empreinte": "f6huR1zNw6RbuvuDwGVMCw",
+   "change": "2026-12-03",
    "indexable": false,
    "bars": []
   },
   "/matchs/affiche/story-apercu.png": {
    "type": "story",
    "cle": "affiche-apercu",
-   "empreinte": "40JUbagQzZHaCBajRC4Nbw",
-   "change": "2026-12-02",
+   "empreinte": "aRDXoI7IfceIlubfq_4n3w",
+   "change": "2026-12-03",
    "indexable": false
   },
   "/matchs/affiche/story.png": {
    "type": "story",
    "cle": "affiche",
-   "empreinte": "wg6uauC6ApT2ghj-8S9VmA",
-   "change": "2026-12-02",
+   "empreinte": "ZJZpqURxt6jH_uu3yKY0lQ",
+   "change": "2026-12-03",
    "indexable": false
   },
   "/matchs/angers-lens-2026-11-28/": {
@@ -3568,36 +3559,6 @@
     }
    }
   },
-  "/matchs/newcastle-everton-2026-11-02/": {
-   "type": "match",
-   "cle": "newcastle-everton-2026-11-02",
-   "date": "2026-11-02T20:00:00.000Z",
-   "empreinte": "kZE-45dQ2KP9E9r5STc7fA",
-   "change": "2026-11-29",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "newcastle-everton-2026-11-02",
-    "ids": [
-     "cmv6e5k1s002hryqj2vuxwdgo"
-    ],
-    "debut": "2026-11-02T20:00:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Premier League",
-    "domicile": {
-     "cle": "newcastle",
-     "court": "Newcastle",
-     "nom": "Newcastle United FC",
-     "slug": "newcastle-united-fc"
-    },
-    "exterieur": {
-     "cle": "everton",
-     "court": "Everton",
-     "nom": "Everton FC",
-     "slug": "everton-fc"
-    }
-   }
-  },
   "/matchs/nice-lens-2026-12-12/": {
    "type": "match",
    "cle": "nice-lens-2026-12-12",
@@ -5935,7 +5896,7 @@
   }
  },
  "accueil": {
-  "empreinte": "nlDUyCQZwTQHHcr4ZnEHog",
-  "change": "2026-12-02"
+  "empreinte": "XgJsWOFzQZUKdQEMIHz3pQ",
+  "change": "2026-12-03"
  }
 }

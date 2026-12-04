@@ -436,15 +436,6 @@
    "indexable": false,
    "bars": []
   },
-  "/en/matches/lens-como-1907-2026-11-04/": {
-   "type": "match-en",
-   "cle": "lens-como-1907-2026-11-04",
-   "date": "2026-11-04T20:00:00.000Z",
-   "empreinte": "A-1YH58iCYUbqOu19hvlkA",
-   "change": "2026-11-30",
-   "indexable": false,
-   "bars": []
-  },
   "/en/matches/leverkusen-om-2026-11-05/": {
    "type": "match-en",
    "cle": "leverkusen-om-2026-11-05",
@@ -744,7 +735,7 @@
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "SD3snoNJPXWOWPjM8OICng",
+   "empreinte": "IIz7ECG0r6yTG5jRQq36XQ",
    "change": "2026-12-04",
    "indexable": false,
    "bars": []
@@ -2759,36 +2750,6 @@
    "empreinte": "OJTK5WqjX9YUo8QBS3vmCQ",
    "change": "2026-11-25",
    "indexable": false
-  },
-  "/matchs/lens-como-1907-2026-11-04/": {
-   "type": "match",
-   "cle": "lens-como-1907-2026-11-04",
-   "date": "2026-11-04T20:00:00.000Z",
-   "empreinte": "_y2q_jPW5Biq2Q1pn2MRxg",
-   "change": "2026-11-30",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "lens-como-1907-2026-11-04",
-    "ids": [
-     "cmv6e5k3x002nryqjla3z0k0p"
-    ],
-    "debut": "2026-11-04T20:00:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Ligue des champions",
-    "domicile": {
-     "cle": "lens",
-     "court": "Lens",
-     "nom": "RC Lens",
-     "slug": "rc-lens"
-    },
-    "exterieur": {
-     "cle": "como-1907",
-     "court": "Como 1907",
-     "nom": "Como 1907",
-     "slug": "como-1907"
-    }
-   }
   },
   "/matchs/lens-om-2026-11-08/": {
    "type": "match",

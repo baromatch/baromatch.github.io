@@ -1,7 +1,5 @@
-/* L'accueil « La salle » : le jour du site (son papier, son encre), et une seule image qui raconte : la salle d'un bar,
-   qui reste à l'écran pendant qu'on descend et se remplit à mesure que la soirée avance, de 18:42 au coup d'envoi.
-   Rien ne bouge que transform et opacity ; la page est complète sans script (état de 20:15, sous-bock retourné). L'ambre
-   est réservé à l'action du visiteur et à sa place : le bouton de la liste d'attente, le geste « Maintiens », sa place. */
+/* L'accueil « La salle » : le jour du site et une seule image, la salle d'un bar qui se remplit de 18:42 au coup d'envoi.
+   Seuls transform et opacity bougent ; complète sans script. L'ambre : l'action du visiteur et sa place. */
 
 /* La soirée : la salle reste, les moments passent. */
 .veillee{
@@ -25,9 +23,8 @@
 .veillee[data-etat="1842"] .h1842, .veillee[data-etat="1930"] .h1930, .veillee[data-etat="2015"] .h2015, .veillee[data-etat="2055"] .h2055, .veillee[data-etat="2100"] .h2100{ display: inline; }
 body:not(.js) .salle__heure{ display: none; }
 .salle__legende{ margin: 0; font-size: 0.75rem; line-height: 1.4; color: var(--texte-discret); text-align: right; }
-/* Au téléphone, la salle colle en haut : ce qui reçoit le focus, ou une ancre, s'arrête sous elle (WCAG 2.4.11). Elle
-   ne colle plus sous 641 px de haut, ni quand elle prendrait plus du tiers de l'écran (texte agrandi : salle.js pose
-   « salle-libre » après la première image). */
+/* Au téléphone, la salle colle en haut : le focus ou une ancre s'arrête sous elle (WCAG 2.4.11). Pas collée sous 641 px de
+   haut, ni au-delà du tiers de l'écran (« salle-libre », posé par salle.js). */
 @media (max-width: 959.98px) and (min-height: 641px){
   html:not(.salle-libre){ scroll-padding-top: calc(28svh + 2.2rem + 14px); }
   /* La barre du menu passe en bas quand elle sort par le haut de l'écran : cette marge ne la concerne pas. */
@@ -35,8 +32,8 @@ body:not(.js) .salle__heure{ display: none; }
   html:not(.salle-libre) .veillee .attente{ scroll-margin-top: 12px; }
 }
 @media (max-height: 640px){ .salle{ position: static; } }
-/* Au téléphone, en haut de page, la salle (le héros) est plus grande et se pose à sa taille de lecture en défilant
-   (transform lié au défilement, place réservée : rien ne saute). Écran trop étroit pour elle, ou « réduire » : sa taille. */
+/* Au téléphone, en haut de page, la salle est plus grande et se pose à sa taille en défilant (place réservée : rien ne
+   saute). Écran trop étroit, ou « réduire » : sa taille. */
 @media (max-width: 959.98px) and (min-height: 641px) and (min-aspect-ratio: 9/20) and (prefers-reduced-motion: no-preference){
   @supports (animation-timeline: scroll()){
     .veillee{ --pose-en-plus: 7svh; }
@@ -108,9 +105,8 @@ body:not(.js) .salle__heure{ display: none; }
 .s-veilleuse{ opacity: 0; }
 .s-coule{ opacity: 0; }
 .s-contre{ opacity: 0; }
-/* Ta place : en pointillé tant qu'elle n'est pas gardée, à l'ambre et cerclée d'ambre quand tu l'as gardée, cochée quand
-   tu es arrivé. À 20:55 et 21:00 sans geste, elle s'efface (un trait léger, sans fond) : elle n'est jamais le point le
-   plus clair d'une salle sombre. */
+/* Ta place : en pointillé, à l'ambre cerclé quand gardée, cochée à l'arrivée. À 20:55 et 21:00 elle s'efface, jamais le point
+   le plus clair d'une salle sombre. */
 .toi{ fill: rgba(255, 255, 255, 0.85); stroke: var(--texte); stroke-width: 1.2; stroke-dasharray: 2.4 1.8; }
 .veillee:is([data-etat="2055"], [data-etat="2100"]) .toi{ fill: none; stroke: #F4ECD9; stroke-opacity: 0.5; }
 .toi-plein{ fill: var(--ambre); stroke: var(--goutte); stroke-width: 0.8; opacity: 0; }
@@ -128,8 +124,8 @@ body:not(.js) .salle__heure{ display: none; }
 .veillee[data-etat="2055"] :is(.s1, .s2, .s3, .s4),
 .veillee[data-etat="2100"] :is(.s1, .s2, .s3, .s4),
 body:not(.js) :is(.s1, .s2, .s3){ opacity: 1; transform: none; }
-/* Les lumières : de 18:42 à 20:15 la salle est pleine de lumière chaude ; elle baisse à 20:55, et au coup d'envoi l'écran
-   du fond s'allume aux couleurs des deux clubs, sa lumière coule sur le sol et découpe les silhouettes. */
+/* Les lumières : pleines et chaudes de 18:42 à 20:15, baissées à 20:55 ; au coup d'envoi l'écran du fond s'allume aux couleurs
+   des deux clubs. */
 .veillee[data-etat="2055"] .s-nuits{ opacity: 0.22; }
 .veillee[data-etat="2100"] .s-nuits{ opacity: 0.84; }
 .veillee[data-etat="2100"] .s-veilleuse{ opacity: 0.6; }

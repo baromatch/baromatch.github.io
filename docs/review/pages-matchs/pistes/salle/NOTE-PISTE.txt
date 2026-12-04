@@ -1,0 +1,19 @@
+Piste B « La salle » (choisie) — branche locale piste-salle, 12 commits, rien de poussé.
+Fait : generateur/salle.mjs dessine la salle (SVG en ligne, 7 à 10 Ko, 2 à 2,5 Ko compressés) aux couleurs des clubs
+(insigne.mjs ; club inconnu en encre et papier). Elle dit vrai : pleine avec « ta place » seulement si de vrais bars
+diffusent le match, sinon vide, éteinte, sans gens (idem « Ce soir », bar sans soirée). Légende « Exemple : une salle
+dessinée. » (13 px). Page d'un match : fil court + « English » sur une ligne, puis le match d'abord (insignes,
+compétition, h1, heure en très grands chiffres aux deux-points aux couleurs des clubs, jour en gras, verdict à
+pastille ● / ○, seule action ambre, trois tuiles à icône), la salle après ; côte à côte dès 60 em. Plan de Paris
+seulement avec de vrais bars de Paris. « Ce soir » : salle du soir (un écran par match diffusé), matchs en cartes
+(bande aux couleurs des clubs), partage après. Bar : sa salle d'après ses atouts. Agenda : mur des écharpes, clubs en
+grille. « Comment ça marche » en quatre cases partout. Textes dans generateur/contenu/salle.json.
+Manque : pas eu le temps de repasser les tests en entier après les corrections du jury ; cartes de « Ce soir » à
+peaufiner (une ligne « · » orpheline possible), Lighthouse non remesuré après (avant : 95 à 97 en local sans gzip).
+Tests sans doute impactés (par choix) : agenda.spec (bloc agenda hors de l'en-tête ; un dessin sur agenda/),
+paris-ce-soir.spec (plus de plan de démo), ce-soir.spec (« Exemple », partage après les matchs, matchs en cartes),
+generateur.spec 605 et 829 (h1 avec un <span> : le texte reste « PSG – OL : où regarder le match »), partage.spec 651
+(tuiles côte à côte), insignes.spec (l'en-tête d'un match), finitions.spec (.regarder-quand : heure puis jour),
+pages-generees-jour (à revérifier : 200 % à 320 px, mots coupés).
+Poids : page d'un match (HTML, brut/gzip) scénario 66,4/16,9 Ko -> 75,7/19,0 ; capture 74,6/18,1 -> 72,6/17,1.
+CSS : regarder.css 13,4 -> 27,0 Ko (+13,6) ; plan.css (27 Ko) n'est plus chargé sans vrai bar à Paris.

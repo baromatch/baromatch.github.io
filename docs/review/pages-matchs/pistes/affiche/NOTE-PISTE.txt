@@ -1,0 +1,16 @@
+Piste A « L’affiche » — branche locale piste-affiche, 5 commits sur main du 30 novembre (rien de poussé).
+Fait : generateur/une.mjs dessine l’affiche en SVG décoratif, couleurs en attributs : la « rencontre » (deux disques coupés en diagonale aux deux couleurs des clubs, qui se touchent au milieu), l’écharpe d’un match, la pastille d’un club, les deux points de l’heure aux couleurs des clubs ; filet d’encre pour un club pâle, encre et papier pour un club inconnu.
+Page d’un match : fil court sur une ligne avec « English » ; l’affiche (h1, noms entiers, heure en très grands chiffres, jour, compétition) ; verdict en une phrase et la seule action ambre, dans le premier écran 390 × 844 (et 360, 412) ; actions calmes en tuiles (en liste au texte agrandi) ; bars, puis plan de Paris seulement avec de vrais bars à Paris ; prochains matchs en petites affiches ; « Comment ça marche » court. Reporté ou annulé : heure barrée, tampon. Bureau : disques à gauche, texte à droite ; bars et plan côte à côte.
+« Ce soir » : le jour en grand, les matchs rangés par heure (écharpe, nom, compétition, bars), les jours suivants en petites affiches, un seul bouton ambre, plan seulement pour les matchs qui ont de vrais bars à Paris. Bar : son nom en grand, quartier, adresse, atouts en tampons, soirées en petites affiches. Agenda : chaque club une petite affiche (pastille, nom, trois prochains matchs, « S’abonner »).
+Manque : les pages voisines (semaine, villes, clubs, anglais) gardent l’ancien style ; le plan garde sa liste de bars par arrondissement (doublon assumé) ; Lighthouse mesuré sur un serveur sans gzip seulement (page d’un match 96 au téléphone, comme avant ; accessibilité 100, CLS 0).
+Poids (octets, gzip entre parenthèses) : page d’un match avec bars 66 369 → 45 296 (16 871 → 12 773) ; sans bar 74 626 → 37 404 (18 123 → 9 845) ; « Ce soir » 70 460 → 40 326 ; bar 42 625 → 35 625 ; agenda 51 359 → 39 539.
+CSS ajouté : regarder.css 13 374 → 27 248 (+13,9 Ko ; gzip 2 673 → 6 124) ; aucune feuille, image, police ni script de plus. CSS de la page d’un match avec plan : 104 320 octets pour un budget de 106 496.
+Verts après corrections : pages-generees-jour (329 au premier passage ; cibles 44 px, contraste peint, mots coupés repris 80/80), partage (le bloc de 320 à 1280 px, texte 100 à 200 %), budget-vitesse, le garde-fou « plus aucun ancien disque ».
+Tests qui échoueront sans doute, la structure ayant changé exprès :
+- ce-soir.spec (8) : HTML exact de l’ancien « Ce soir » (h1 regarder-titre, p regarder-quand, lignes regarder-matchs avec insignes).
+- insignes.spec (6) : insignes de 58 px en tête du match, paire de 30 px devant chaque ligne de match, insigne dans l’agenda ; ici disques, écharpes et pastilles, demandés par la piste.
+- paris-ce-soir.spec (6) : plan de démo sans bar et « Ta place » sur la page d’un match, retirés par la règle commune.
+- partage.spec (2) : le bloc juste sous la tête et ses boutons l’un sous l’autre ; ici des tuiles côte à côte, plus bas.
+- agenda.spec (3) : balisage exact des cartes de l’agenda et du bloc agenda dans la tête du match.
+- pages-generees-jour.spec (1) : le test des survols cherche .regarder-soir__match a, qui n’existe plus.
+- sans doute generateur.spec (HTML exact de la tête d’un match, plan sur une page sans bar) et finitions.spec (texte de .regarder-quand).

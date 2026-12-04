@@ -136,7 +136,7 @@ test('la page Confidentialité : sur iPhone, les notifications de notre serveur 
   await expect(page.locator('#notifications + ul > li').nth(2)).toHaveAttribute('id', 'apple');
   await expect(page.locator('#notifications + ul > li').nth(1).locator('a[href="#apple"]')).toHaveCount(1);
   const apple = normaliser(await page.locator('#apple').innerText());
-  expect(apple).toContain('pour chaque notification de notre serveur, le jeton de notifications de ton iPhone, le titre et le texte de la notification (celle des matchs de ton club nomme ton club)');
+  expect(apple).toContain('pour chaque notification de notre serveur, le jeton de notifications de ton iPhone, le titre et le texte de la notification (celles des matchs de ton club et de « Ta semaine » nomment ton club)');
   expect(apple).toContain('Jamais ton adresse mail, ton pseudo ni l’identifiant de ton compte.');
   expect(apple).toContain('Apple garde une notification le temps qu’elle arrive sur ton iPhone, 12 heures au plus.');
   expect(apple).toContain('Pour un téléphone Android, rien ne part chez Apple.');
@@ -147,7 +147,7 @@ test('la page Confidentialité : sur iPhone, les notifications de notre serveur 
   const durees = (await page.locator('#combien-de-temps ~ ul').first().locator('> li').allInnerTexts()).map(normaliser);
   expect(durees).toContain('Les notifications de notre serveur chez Apple, pour un iPhone : le temps qu’elles arrivent, 12 heures au plus.');
   const choix = normaliser(await page.locator('#notifications + ul > li', { hasText: 'Tes choix, dans Réglages' }).innerText());
-  expect(choix).toContain('Sur Android, ces quatre-là n’arrivent pas encore : les notifications de notre serveur n’y sont pas encore allumées.');
+  expect(choix).toContain('Sur Android, ces cinq-là n’arrivent pas encore : les notifications de notre serveur n’y sont pas encore allumées.');
   expect(choix).not.toContain('pour l’instant');
   // Apple n’est nommé que là : la ligne des notifications du serveur, ce qu’Apple reçoit, ses prestataires, sa durée.
   const ailleurs = await page.locator('main').evaluate((main) => {
@@ -309,7 +309,7 @@ test('la page Confidentialité : les personnes que tu bloques, et l’invitation
   expect(normaliser(await page.locator('#suppression ~ ul').first().innerText())).toContain('Les blocages que tu as faits, et ceux qui visaient ton compte, sont supprimés.');
   expect(normaliser(await page.locator('main').innerText())).toContain('Dans l’appli, la même invitation montre aussi les pseudos, seulement à une personne connectée');
   expect(tablee).toContain('Une personne bloquée par quelqu’un de la tablée ne peut pas la rejoindre, et, connectée, ne voit pas qui y est');
-  await expect(page.locator('.document__date')).toHaveText('Mise à jour le 25 novembre 2026');
+  await expect(page.locator('.document__date')).toHaveText('Mise à jour le 2 décembre 2026');
 });
 
 test('la page « Supprimer ton compte » : les blocages partent tout de suite, dans les deux sens', async ({ page }) => {
@@ -349,7 +349,7 @@ test('la page Confidentialité : les décisions de modération, leurs durées, e
   expect(suppression).toContain('Les décisions de modération qui te concernent restent 12 mois après la décision');
   expect(suppression).toContain('Sauf si l’équipe a fermé ton compte : pas avant 12 mois après la fermeture.');
   expect(normaliser(await page.locator('main').innerText())).toContain('Si ton compte est fermé (banni), tu ne peux plus te connecter, mais tu gardes tous tes droits. Écris-nous depuis l’adresse de ton compte, et on fait l’export ou la suppression pour toi. Un compte fermé est effacé au bout de 37 jours');
-  await expect(page.locator('.document__date')).toHaveText('Mise à jour le 25 novembre 2026');
+  await expect(page.locator('.document__date')).toHaveText('Mise à jour le 2 décembre 2026');
 });
 
 // « Tolérance zéro » : les mails de décision de modération y renvoient (cgu.html#respect), avec le blocage.
@@ -388,4 +388,24 @@ test('la page « Supprimer ton compte » : les décisions de modération restent
   const decisions = normaliser(await page.locator('main li', { hasText: 'Les décisions de modération qui te concernent' }).innerText());
   expect(decisions).toContain('s’il y en a : elles restent 12 mois après la décision, avec une empreinte de ton adresse mail, rattachées à ton compte vidé, puis elles sont effacées');
   await expect(page.locator('main li', { hasText: /^Pour l’instant/ })).toHaveText('Pour l’instant, les totaux des bars et les traces de sécurité sont gardés sans durée fixée.');
+});
+
+// « Ta semaine » : le push du lundi soir est un accord, coupé au départ, et la page dit ce qu’on garde, pourquoi et jusqu’à quand.
+test('la page Confidentialité : « Ta semaine » (ce qu’on garde, pourquoi, quand c’est effacé)', async ({ page }) => {
+  await page.goto('/confidentialite.html');
+  const durees = (await page.locator('#combien-de-temps ~ ul').first().locator('> li').allInnerTexts()).map(normaliser);
+  expect(durees).toContain('« Ta semaine » : Baromatch garde la semaine où il t’a envoyé le programme de ton club et le nombre de matchs annoncés, pour ne l’envoyer qu’une fois par semaine ; effacé 30 jours après, ou avec ton compte.');
+  const base = normaliser(await page.locator('#pourquoi + p + ul').innerText());
+  expect(base).toContain('le programme de la semaine de ton club (« Ta semaine ») : ton accord. Ce choix est coupé tant que tu ne l’allumes pas.');
+  const notifs = normaliser(await page.locator('#notifications + ul').innerText());
+  expect(notifs).toContain('« Ta semaine » : le lundi soir, Baromatch peut t’envoyer le programme de la semaine de ton club.');
+  expect(notifs).toContain('« Ma semaine de foot » (« Ta semaine »), coupé tant que tu ne l’allumes pas');
+  expect(notifs).toContain('dans Les matchs (« Oui, chaque lundi »), sur Ce soir (« Recevoir ma semaine le lundi ») ou en allumant « Ma semaine de foot » dans Réglages. C’est coupé au départ, et c’est ton accord. Pour ne plus la recevoir, coupe « Ma semaine de foot » dans Réglages : ton accord est retiré.');
+  expect(notifs).not.toContain('coupe « Ta semaine » dans Réglages');
+  expect(notifs).not.toContain('allumé « Ta semaine » dans Réglages');
+  expect(normaliser(await page.locator('#apple').innerText())).toContain('(le bar, le match ou la semaine concernés)');
+  expect(normaliser(await page.locator('#droits ~ ul').first().innerText())).toContain('(le match de ton club, ta semaine, les messages de Baromatch,');
+  expect(notifs).toContain('La notification nomme toujours ton club et ses jours de match ; pour un seul match, elle peut aussi donner le match, l’heure et la chaîne, quand on les connaît. Quand des bars ont publié, elle dit combien les montrent à Paris.');
+  expect(normaliser(await page.locator('#apple').innerText())).toContain('celles des matchs de ton club et de « Ta semaine » nomment ton club');
+  expect(normaliser(await page.locator('#suppression ~ ul').first().innerText())).toContain('« Ta semaine » : la semaine où le programme de ton club t’a été envoyé, et le nombre de matchs annoncés, sont effacés tout de suite.');
 });

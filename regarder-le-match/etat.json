@@ -225,8 +225,8 @@
   "/en/": {
    "type": "guide-en",
    "cle": "paris",
-   "empreinte": "-6F2TfYq_TBpRfcdWTx6xg",
-   "change": "2026-12-03",
+   "empreinte": "moiYdGnuUYnIM-tJkgpstA",
+   "change": "2026-12-05",
    "indexable": false,
    "bars": []
   },
@@ -436,15 +436,6 @@
    "indexable": false,
    "bars": []
   },
-  "/en/matches/leverkusen-om-2026-11-05/": {
-   "type": "match-en",
-   "cle": "leverkusen-om-2026-11-05",
-   "date": "2026-11-05T20:00:00.000Z",
-   "empreinte": "sEMMbkMDApJLnki1shnSvw",
-   "change": "2026-11-30",
-   "indexable": false,
-   "bars": []
-  },
   "/en/matches/lille-bayern-2026-11-25/": {
    "type": "match-en",
    "cle": "lille-bayern-2026-11-25",
@@ -467,8 +458,17 @@
    "type": "match-en",
    "cle": "liverpool-porto-2026-12-09",
    "date": "2026-12-09T20:00:00.000Z",
-   "empreinte": "SHP4O4nFxJPrN2L8VQ00Pg",
-   "change": "2026-11-27",
+   "empreinte": "Dc5Wd-JwlqGUthlGsMhmXg",
+   "change": "2026-12-05",
+   "indexable": false,
+   "bars": []
+  },
+  "/en/matches/liverpool-tottenham-2026-12-19/": {
+   "type": "match-en",
+   "cle": "liverpool-tottenham-2026-12-19",
+   "date": "2026-12-19T17:30:00.000Z",
+   "empreinte": "xPxPIW-G0-ZRozcLe8rdJA",
+   "change": "2026-12-05",
    "indexable": false,
    "bars": []
   },
@@ -523,15 +523,6 @@
    "date": "2026-12-17T20:00:00.000Z",
    "empreinte": "zbOUaS6FPLtS1P1sBZXj4A",
    "change": "2026-12-03",
-   "indexable": false,
-   "bars": []
-  },
-  "/en/matches/monaco-nordsjaelland-2026-11-05/": {
-   "type": "match-en",
-   "cle": "monaco-nordsjaelland-2026-11-05",
-   "date": "2026-11-05T20:00:00.000Z",
-   "empreinte": "0eBsVGKhr65KD07Jyy_NhQ",
-   "change": "2026-11-30",
    "indexable": false,
    "bars": []
   },
@@ -652,30 +643,12 @@
    "indexable": false,
    "bars": []
   },
-  "/en/matches/real-sociedad-ol-2026-11-05/": {
-   "type": "match-en",
-   "cle": "real-sociedad-ol-2026-11-05",
-   "date": "2026-11-05T17:45:00.000Z",
-   "empreinte": "Ojm8nfZnzjcO6J4A7hDoLQ",
-   "change": "2026-11-30",
-   "indexable": false,
-   "bars": []
-  },
   "/en/matches/rennes-dinamo-2026-12-10/": {
    "type": "match-en",
    "cle": "rennes-dinamo-2026-12-10",
    "date": "2026-12-10T17:45:00.000Z",
    "empreinte": "xCZDdMgUzp2v8AbmcPvCTQ",
    "change": "2026-11-27",
-   "indexable": false,
-   "bars": []
-  },
-  "/en/matches/rennes-olympiacos-2026-11-05/": {
-   "type": "match-en",
-   "cle": "rennes-olympiacos-2026-11-05",
-   "date": "2026-11-05T17:45:00.000Z",
-   "empreinte": "5O0LyWliPMgcwZfYgS6PVg",
-   "change": "2026-11-30",
    "indexable": false,
    "bars": []
   },
@@ -719,23 +692,23 @@
    "type": "match-en",
    "cle": "sunderland-tottenham-2026-11-29",
    "date": "2026-11-29T14:05:00.000Z",
-   "empreinte": "3qKwi6l7BkUVZW5xXEAYkg",
-   "change": "2026-11-29",
+   "empreinte": "6piQWX5pP0V_uFJ3uADS8Q",
+   "change": "2026-12-05",
    "indexable": false,
    "bars": []
   },
   "/en/premier-league/": {
    "type": "guide-en",
    "cle": "premier-league",
-   "empreinte": "dRbF7iMPxeo_0cnza5Kr8w",
-   "change": "2026-11-30",
+   "empreinte": "LGb7UzCcO-Sjl_Ggz6j_rA",
+   "change": "2026-12-05",
    "indexable": false,
    "bars": []
   },
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "jFqlX6oHpFkD15qMexNCXg",
+   "empreinte": "SjjYBahIX3EGB093cdr7Wg",
    "change": "2026-12-05",
    "indexable": false,
    "bars": []
@@ -1677,8 +1650,8 @@
    "type": "match",
    "cle": "como-1907-juventus-2026-11-29",
    "date": "2026-11-29T19:45:00.000Z",
-   "empreinte": "2RXryzsneNlIfdsefZeXLQ",
-   "change": "2026-11-30",
+   "empreinte": "SKQfmdcyHBVGiSb7zpAmTg",
+   "change": "2026-12-05",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -1754,16 +1727,16 @@
   "/matchs/competition/premier-league/": {
    "type": "competition",
    "cle": "premier-league",
-   "empreinte": "p1RF1jVpOLigRph7Al-Gqw",
-   "change": "2026-11-30",
+   "empreinte": "S2oKmXrzgkOSe81WA1P0zA",
+   "change": "2026-12-05",
    "indexable": true,
    "bars": []
   },
   "/matchs/competition/serie-a/": {
    "type": "competition",
    "cle": "serie-a",
-   "empreinte": "0zu0EgHXvEgRlve_Cj-M9A",
-   "change": "2026-11-30",
+   "empreinte": "wNW4E9OXyEfaYQnVpincdw",
+   "change": "2026-12-05",
    "indexable": true,
    "bars": []
   },
@@ -2009,8 +1982,8 @@
    "type": "match",
    "cle": "fiorentina-juventus-2026-11-08",
    "date": "2026-11-08T19:45:00.000Z",
-   "empreinte": "wBTqIskafGF4BdBP4XJyNA",
-   "change": "2026-11-30",
+   "empreinte": "N1JlrD-Nny0GUBu20uF4lA",
+   "change": "2026-12-05",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -2443,8 +2416,8 @@
    "type": "match",
    "cle": "lazio-rome-2026-12-13",
    "date": "2026-12-13T11:30:00.000Z",
-   "empreinte": "KGJfwjp6uHhf2PKsywgw0Q",
-   "change": "2026-11-29",
+   "empreinte": "xVqpT1qa8jGXN3WJRmyViQ",
+   "change": "2026-12-05",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -2871,36 +2844,6 @@
     }
    }
   },
-  "/matchs/leverkusen-om-2026-11-05/": {
-   "type": "match",
-   "cle": "leverkusen-om-2026-11-05",
-   "date": "2026-11-05T20:00:00.000Z",
-   "empreinte": "7l2wgfDNE4dX2CqzoGYgnA",
-   "change": "2026-11-30",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "leverkusen-om-2026-11-05",
-    "ids": [
-     "cmv6e5k6h002vryqjzqg0vgjr"
-    ],
-    "debut": "2026-11-05T20:00:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Ligue Europa",
-    "domicile": {
-     "cle": "leverkusen",
-     "court": "Leverkusen",
-     "nom": "Bayer 04 Leverkusen",
-     "slug": "bayer-04-leverkusen"
-    },
-    "exterieur": {
-     "cle": "om",
-     "court": "OM",
-     "nom": "Olympique de Marseille",
-     "slug": "olympique-de-marseille"
-    }
-   }
-  },
   "/matchs/lille-bayern-2026-11-25/": {
    "type": "match",
    "cle": "lille-bayern-2026-11-25",
@@ -2995,8 +2938,8 @@
    "type": "match",
    "cle": "liverpool-porto-2026-12-09",
    "date": "2026-12-09T20:00:00.000Z",
-   "empreinte": "iwQOGQL1X_ajvTcbtls5NQ",
-   "change": "2026-11-27",
+   "empreinte": "S7sq7ZCiKcwhiwwkXHT68w",
+   "change": "2026-12-05",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -3033,6 +2976,50 @@
    "cle": "liverpool-porto-2026-12-09",
    "empreinte": "4GydlpW8naxj8ii2UP6aKA",
    "change": "2026-11-25",
+   "indexable": false
+  },
+  "/matchs/liverpool-tottenham-2026-12-19/": {
+   "type": "match",
+   "cle": "liverpool-tottenham-2026-12-19",
+   "date": "2026-12-19T17:30:00.000Z",
+   "empreinte": "QPaOiYWCsrDN3dAsSGXw0w",
+   "change": "2026-12-05",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "liverpool-tottenham-2026-12-19",
+    "ids": [
+     "cmwjbtsh0001qi2y654gmcttt"
+    ],
+    "debut": "2026-12-19T17:30:00.000Z",
+    "heureConfirmee": true,
+    "competition": "Premier League",
+    "domicile": {
+     "cle": "liverpool",
+     "court": "Liverpool",
+     "nom": "Liverpool FC",
+     "slug": "liverpool-fc"
+    },
+    "exterieur": {
+     "cle": "tottenham",
+     "court": "Tottenham",
+     "nom": "Tottenham Hotspur",
+     "slug": "tottenham-hotspur"
+    }
+   }
+  },
+  "/matchs/liverpool-tottenham-2026-12-19/match.ics": {
+   "type": "evenement",
+   "cle": "liverpool-tottenham-2026-12-19",
+   "empreinte": "CqTZlNC-evrg_n1qaA2qhA",
+   "change": "2026-12-05",
+   "indexable": false
+  },
+  "/matchs/liverpool-tottenham-2026-12-19/partage.png": {
+   "type": "partage",
+   "cle": "liverpool-tottenham-2026-12-19",
+   "empreinte": "OMdHzJikw6ESgBL12YaRLQ",
+   "change": "2026-12-05",
    "indexable": false
   },
   "/matchs/lorient-lille-2026-12-13/": {
@@ -3360,36 +3347,6 @@
    "empreinte": "Bk3inUs1UnFEFQS6uljI0A",
    "change": "2026-12-03",
    "indexable": false
-  },
-  "/matchs/monaco-nordsjaelland-2026-11-05/": {
-   "type": "match",
-   "cle": "monaco-nordsjaelland-2026-11-05",
-   "date": "2026-11-05T20:00:00.000Z",
-   "empreinte": "oKbquFyYnAxqjTchl-CGaA",
-   "change": "2026-11-30",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "monaco-nordsjaelland-2026-11-05",
-    "ids": [
-     "cmv6e5k5v002tryqjcmpz58cc"
-    ],
-    "debut": "2026-11-05T20:00:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Ligue Conférence",
-    "domicile": {
-     "cle": "monaco",
-     "court": "Monaco",
-     "nom": "AS Monaco",
-     "slug": "as-monaco"
-    },
-    "exterieur": {
-     "cle": "nordsjaelland",
-     "court": "Nordsjælland",
-     "nom": "FC Nordsjælland",
-     "slug": "fc-nordsj-lland"
-    }
-   }
   },
   "/matchs/monza-fiorentina-2026-11-23/": {
    "type": "match",
@@ -4225,36 +4182,6 @@
     }
    }
   },
-  "/matchs/real-sociedad-ol-2026-11-05/": {
-   "type": "match",
-   "cle": "real-sociedad-ol-2026-11-05",
-   "date": "2026-11-05T17:45:00.000Z",
-   "empreinte": "bO7f_25QlPMyQ8rHx0UVgA",
-   "change": "2026-11-30",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "real-sociedad-ol-2026-11-05",
-    "ids": [
-     "cmv6e5k4j002pryqj5q3fdms7"
-    ],
-    "debut": "2026-11-05T17:45:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Ligue Europa",
-    "domicile": {
-     "cle": "real-sociedad",
-     "court": "Real Sociedad",
-     "nom": "Real Sociedad de Fútbol",
-     "slug": "real-sociedad-de-futbol"
-    },
-    "exterieur": {
-     "cle": "ol",
-     "court": "OL",
-     "nom": "Olympique Lyonnais",
-     "slug": "olympique-lyonnais"
-    }
-   }
-  },
   "/matchs/rennes-dinamo-2026-12-10/": {
    "type": "match",
    "cle": "rennes-dinamo-2026-12-10",
@@ -4373,35 +4300,49 @@
    "change": "2026-11-29",
    "indexable": false
   },
-  "/matchs/rennes-olympiacos-2026-11-05/": {
+  "/matchs/rome-juventus-2026-12-19/": {
    "type": "match",
-   "cle": "rennes-olympiacos-2026-11-05",
-   "date": "2026-11-05T17:45:00.000Z",
-   "empreinte": "8LidaeO97umtWHrp_wpplw",
-   "change": "2026-11-30",
+   "cle": "rome-juventus-2026-12-19",
+   "date": "2026-12-19T19:45:00.000Z",
+   "empreinte": "-HoiLSvMfCGuMohTamzr9A",
+   "change": "2026-12-05",
    "indexable": false,
    "bars": [],
    "memoire": {
-    "slug": "rennes-olympiacos-2026-11-05",
+    "slug": "rome-juventus-2026-12-19",
     "ids": [
-     "cmv6e5k58002rryqjqgy3wyyo"
+     "cmwjbtshm001si2y6crftnsr1"
     ],
-    "debut": "2026-11-05T17:45:00.000Z",
+    "debut": "2026-12-19T19:45:00.000Z",
     "heureConfirmee": true,
-    "competition": "Ligue Europa",
+    "competition": "Serie A",
     "domicile": {
-     "cle": "rennes",
-     "court": "Rennes",
-     "nom": "Stade Rennais FC",
-     "slug": "stade-rennais-fc"
+     "cle": "rome",
+     "court": "Rome",
+     "nom": "AS Roma",
+     "slug": "as-roma"
     },
     "exterieur": {
-     "cle": "olympiacos",
-     "court": "Olympiacos",
-     "nom": "Olympiacos FC",
-     "slug": "olympiacos-fc"
+     "cle": "juventus",
+     "court": "Juventus",
+     "nom": "Juventus FC",
+     "slug": "juventus-fc"
     }
    }
+  },
+  "/matchs/rome-juventus-2026-12-19/match.ics": {
+   "type": "evenement",
+   "cle": "rome-juventus-2026-12-19",
+   "empreinte": "1MTPgu2K7l_Q1g_xt2GEfA",
+   "change": "2026-12-05",
+   "indexable": false
+  },
+  "/matchs/rome-juventus-2026-12-19/partage.png": {
+   "type": "partage",
+   "cle": "rome-juventus-2026-12-19",
+   "empreinte": "5hzo6LpPz8GAMfVc_BLI0g",
+   "change": "2026-12-05",
+   "indexable": false
   },
   "/matchs/rome-monza-2026-11-29/": {
    "type": "match",
@@ -4437,8 +4378,8 @@
    "type": "match",
    "cle": "rome-sporting-clube-de-portugal-2026-12-08",
    "date": "2026-12-08T20:00:00.000Z",
-   "empreinte": "KoWYxZ1oSg98Aq7jCPt8Xw",
-   "change": "2026-11-29",
+   "empreinte": "APLgj7pFWQOlPVfjEWr4Gg",
+   "change": "2026-12-05",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4675,8 +4616,8 @@
    "type": "match",
    "cle": "sunderland-tottenham-2026-11-29",
    "date": "2026-11-29T14:05:00.000Z",
-   "empreinte": "Bb9oY_Y53CNX497K85b1Jg",
-   "change": "2026-11-29",
+   "empreinte": "Q5ddhYRRGtU3OVrLkOKXqg",
+   "change": "2026-12-05",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -5631,6 +5572,50 @@
    "empreinte": "t4gc8JkXqIefAbfyYxDhbw",
    "sequence": 1,
    "modifie": "2026-12-03T21:28:19Z"
+  },
+  "cmwjbtsh0001qi2y654gmcttt@baromatch.fr": {
+   "ids": [
+    "cmwjbtsh0001qi2y654gmcttt"
+   ],
+   "slug": "liverpool-tottenham-2026-12-19",
+   "debut": "2026-12-19T17:30:00.000Z",
+   "heureConfirmee": true,
+   "competition": "Premier League",
+   "domicile": {
+    "cle": "liverpool",
+    "court": "Liverpool",
+    "nom": "Liverpool FC"
+   },
+   "exterieur": {
+    "cle": "tottenham",
+    "court": "Tottenham",
+    "nom": "Tottenham Hotspur"
+   },
+   "empreinte": "n0KJup7tKg5BiTEjMPq_GQ",
+   "sequence": 0,
+   "modifie": "2026-12-05T20:25:48Z"
+  },
+  "cmwjbtshm001si2y6crftnsr1@baromatch.fr": {
+   "ids": [
+    "cmwjbtshm001si2y6crftnsr1"
+   ],
+   "slug": "rome-juventus-2026-12-19",
+   "debut": "2026-12-19T19:45:00.000Z",
+   "heureConfirmee": true,
+   "competition": "Serie A",
+   "domicile": {
+    "cle": "rome",
+    "court": "Rome",
+    "nom": "AS Roma"
+   },
+   "exterieur": {
+    "cle": "juventus",
+    "court": "Juventus",
+    "nom": "Juventus FC"
+   },
+   "empreinte": "_NuAMhwbKNz1AjgpGVMGqA",
+   "sequence": 0,
+   "modifie": "2026-12-05T20:25:48Z"
   },
   "cmwjbtsnv0028i2y6zt58n4pu@baromatch.fr": {
    "ids": [

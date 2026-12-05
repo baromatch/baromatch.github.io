@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmwjbtshm001si2y6crftnsr1@baromatch.fr
+DTSTAMP:20261205T202548Z
+SEQUENCE:0
+DTSTART:20261219T194500Z
+DTEND:20261219T214500Z
+SUMMARY:Rome – Juventus
+DESCRIPTION:Serie A · AS Roma – Juventus FC\nCoup d’envoi samedi 19 d
+ écembre à 20:45\, heure de Paris.\nLa page du match : https://baromatch
+ .fr/matchs/rome-juventus-2026-12-19/
+URL:https://baromatch.fr/matchs/rome-juventus-2026-12-19/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

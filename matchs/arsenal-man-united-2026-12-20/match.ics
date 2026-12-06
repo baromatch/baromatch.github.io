@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmwjbtsi9001ui2y6ojxygdxt@baromatch.fr
+DTSTAMP:20261206T202702Z
+SEQUENCE:0
+DTSTART:20261220T163000Z
+DTEND:20261220T183000Z
+SUMMARY:Arsenal – Man United
+DESCRIPTION:Premier League · Arsenal FC – Manchester United\nCoup d’en
+ voi dimanche 20 décembre à 17:30\, heure de Paris.\nLa page du match : 
+ https://baromatch.fr/matchs/arsenal-man-united-2026-12-20/
+URL:https://baromatch.fr/matchs/arsenal-man-united-2026-12-20/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

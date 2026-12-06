@@ -210,7 +210,7 @@
   "/ce-soir/": {
    "type": "ce-soir",
    "cle": "ce-soir",
-   "empreinte": "G53zjMSSJRIP-S0hRRY_xg",
+   "empreinte": "uE0IzGIYmC3L3XtUyt8ugA",
    "change": "2026-12-06",
    "indexable": false,
    "bars": []
@@ -225,8 +225,8 @@
   "/en/": {
    "type": "guide-en",
    "cle": "paris",
-   "empreinte": "moiYdGnuUYnIM-tJkgpstA",
-   "change": "2026-12-05",
+   "empreinte": "QGL6an60hT_ub-WTOa4z_Q",
+   "change": "2026-12-06",
    "indexable": false,
    "bars": []
   },
@@ -256,12 +256,21 @@
    "indexable": false,
    "bars": []
   },
+  "/en/matches/arsenal-man-united-2026-12-20/": {
+   "type": "match-en",
+   "cle": "arsenal-man-united-2026-12-20",
+   "date": "2026-12-20T16:30:00.000Z",
+   "empreinte": "g1fQGRmfUUxCWaff3oetVg",
+   "change": "2026-12-06",
+   "indexable": false,
+   "bars": []
+  },
   "/en/matches/arsenal-real-madrid-2026-12-09/": {
    "type": "match-en",
    "cle": "arsenal-real-madrid-2026-12-09",
    "date": "2026-12-09T20:00:00.000Z",
-   "empreinte": "CMfnH6BrY7LEnzalg6010Q",
-   "change": "2026-11-27",
+   "empreinte": "S4LxTFuo_XVeoK3YdVlm5A",
+   "change": "2026-12-06",
    "indexable": false,
    "bars": []
   },
@@ -512,8 +521,8 @@
    "type": "match-en",
    "cle": "man-united-leipzig-2026-12-08",
    "date": "2026-12-08T20:00:00.000Z",
-   "empreinte": "NtffmU6q7__cVezgGxuGTA",
-   "change": "2026-11-27",
+   "empreinte": "F-xCd1vVJu87eaChnmeyQQ",
+   "change": "2026-12-06",
    "indexable": false,
    "bars": []
   },
@@ -700,15 +709,15 @@
   "/en/premier-league/": {
    "type": "guide-en",
    "cle": "premier-league",
-   "empreinte": "LGb7UzCcO-Sjl_Ggz6j_rA",
-   "change": "2026-12-05",
+   "empreinte": "6HvZ6eGByUeF9vXr6D3jkQ",
+   "change": "2026-12-06",
    "indexable": false,
    "bars": []
   },
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "AUeZlSpjNVfew-fV9e40Jw",
+   "empreinte": "LnZOznNSUyURUKeBQ71nPQ",
    "change": "2026-12-06",
    "indexable": false,
    "bars": []
@@ -776,7 +785,7 @@
   "/matchs/affiche/": {
    "type": "affiche",
    "cle": "affiche",
-   "empreinte": "DQ0-dT_tcQ76B_5nu_3zjw",
+   "empreinte": "3AiLG_qHEEBOWxKrtDxItA",
    "change": "2026-12-06",
    "indexable": true,
    "bars": []
@@ -799,14 +808,14 @@
   "/matchs/affiche/story-apercu.png": {
    "type": "story",
    "cle": "affiche-apercu",
-   "empreinte": "VNZRIPzaurbIOZ06C7Q2Mw",
+   "empreinte": "S2igEFj_t5dvKpSCMC7euw",
    "change": "2026-12-06",
    "indexable": false
   },
   "/matchs/affiche/story.png": {
    "type": "story",
    "cle": "affiche",
-   "empreinte": "E7Z9t1evMqXYrpAdGl1vbA",
+   "empreinte": "qWqbqMErS-Pwq0IJ8OtElA",
    "change": "2026-12-06",
    "indexable": false
   },
@@ -974,12 +983,56 @@
     }
    }
   },
+  "/matchs/arsenal-man-united-2026-12-20/": {
+   "type": "match",
+   "cle": "arsenal-man-united-2026-12-20",
+   "date": "2026-12-20T16:30:00.000Z",
+   "empreinte": "oo-aSS_i-Ni8E2a_r9JGRw",
+   "change": "2026-12-06",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "arsenal-man-united-2026-12-20",
+    "ids": [
+     "cmwjbtsi9001ui2y6ojxygdxt"
+    ],
+    "debut": "2026-12-20T16:30:00.000Z",
+    "heureConfirmee": true,
+    "competition": "Premier League",
+    "domicile": {
+     "cle": "arsenal",
+     "court": "Arsenal",
+     "nom": "Arsenal FC",
+     "slug": "arsenal-fc"
+    },
+    "exterieur": {
+     "cle": "man-united",
+     "court": "Man United",
+     "nom": "Manchester United",
+     "slug": "manchester-united"
+    }
+   }
+  },
+  "/matchs/arsenal-man-united-2026-12-20/match.ics": {
+   "type": "evenement",
+   "cle": "arsenal-man-united-2026-12-20",
+   "empreinte": "5CXYWaSucWJrdWF1gM17MA",
+   "change": "2026-12-06",
+   "indexable": false
+  },
+  "/matchs/arsenal-man-united-2026-12-20/partage.png": {
+   "type": "partage",
+   "cle": "arsenal-man-united-2026-12-20",
+   "empreinte": "2G5xDW6CHh4M4QZu3yoFhw",
+   "change": "2026-12-06",
+   "indexable": false
+  },
   "/matchs/arsenal-real-madrid-2026-12-09/": {
    "type": "match",
    "cle": "arsenal-real-madrid-2026-12-09",
    "date": "2026-12-09T20:00:00.000Z",
-   "empreinte": "a0R4y-nu-I7IJ2qW6H_dLw",
-   "change": "2026-11-27",
+   "empreinte": "J6WvqVseXCkLJtz82jLM2Q",
+   "change": "2026-12-06",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -1066,8 +1119,8 @@
    "type": "match",
    "cle": "atalanta-inter-2026-11-22",
    "date": "2026-11-22T19:45:00.000Z",
-   "empreinte": "JUXUZ77bsSz1CYCrcg5w9Q",
-   "change": "2026-11-29",
+   "empreinte": "ULZk_TUXPiFTEVu0w7cHMw",
+   "change": "2026-12-06",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -1091,6 +1144,50 @@
      "slug": "fc-internazionale-milano"
     }
    }
+  },
+  "/matchs/atalanta-naples-2026-12-20/": {
+   "type": "match",
+   "cle": "atalanta-naples-2026-12-20",
+   "date": "2026-12-20T19:45:00.000Z",
+   "empreinte": "OynKnQTMw1O7W7HxjU2QXA",
+   "change": "2026-12-06",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "atalanta-naples-2026-12-20",
+    "ids": [
+     "cmwjbtsiv001wi2y6g02ackg1"
+    ],
+    "debut": "2026-12-20T19:45:00.000Z",
+    "heureConfirmee": true,
+    "competition": "Serie A",
+    "domicile": {
+     "cle": "atalanta",
+     "court": "Atalanta",
+     "nom": "Atalanta BC",
+     "slug": "atalanta-bc"
+    },
+    "exterieur": {
+     "cle": "naples",
+     "court": "Naples",
+     "nom": "SSC Napoli",
+     "slug": "ssc-napoli"
+    }
+   }
+  },
+  "/matchs/atalanta-naples-2026-12-20/match.ics": {
+   "type": "evenement",
+   "cle": "atalanta-naples-2026-12-20",
+   "empreinte": "xAdLY0V6LxjguWsS3MkpDg",
+   "change": "2026-12-06",
+   "indexable": false
+  },
+  "/matchs/atalanta-naples-2026-12-20/partage.png": {
+   "type": "partage",
+   "cle": "atalanta-naples-2026-12-20",
+   "empreinte": "lR-lgnblVpX9hs6Hv3bHxA",
+   "change": "2026-12-06",
+   "indexable": false
   },
   "/matchs/atletico-barca-2026-11-08/": {
    "type": "match",
@@ -1727,16 +1824,16 @@
   "/matchs/competition/premier-league/": {
    "type": "competition",
    "cle": "premier-league",
-   "empreinte": "S2oKmXrzgkOSe81WA1P0zA",
-   "change": "2026-12-05",
+   "empreinte": "SguddD0W2-Unp47bBYk_Tw",
+   "change": "2026-12-06",
    "indexable": true,
    "bars": []
   },
   "/matchs/competition/serie-a/": {
    "type": "competition",
    "cle": "serie-a",
-   "empreinte": "wNW4E9OXyEfaYQnVpincdw",
-   "change": "2026-12-05",
+   "empreinte": "RDI2ZbddNapt8eFq8ShOmQ",
+   "change": "2026-12-06",
    "indexable": true,
    "bars": []
   },
@@ -2372,8 +2469,8 @@
    "type": "match",
    "cle": "lazio-atalanta-2026-12-06",
    "date": "2026-12-06T14:00:00.000Z",
-   "empreinte": "AtYB4Saj8nKM6tHSDaGhJA",
-   "change": "2026-11-29",
+   "empreinte": "y-OD2nDmzwwXE4IkxXkj3Q",
+   "change": "2026-12-06",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -2397,20 +2494,6 @@
      "slug": "atalanta-bc"
     }
    }
-  },
-  "/matchs/lazio-atalanta-2026-12-06/match.ics": {
-   "type": "evenement",
-   "cle": "lazio-atalanta-2026-12-06",
-   "empreinte": "AxOjVYDxVuW6hjxUaCybRQ",
-   "change": "2026-11-22",
-   "indexable": false
-  },
-  "/matchs/lazio-atalanta-2026-12-06/partage.png": {
-   "type": "partage",
-   "cle": "lazio-atalanta-2026-12-06",
-   "empreinte": "QKnFvaSU1GPQEZMYaaAcnA",
-   "change": "2026-11-22",
-   "indexable": false
   },
   "/matchs/lazio-rome-2026-12-13/": {
    "type": "match",
@@ -3234,8 +3317,8 @@
    "type": "match",
    "cle": "man-united-leipzig-2026-12-08",
    "date": "2026-12-08T20:00:00.000Z",
-   "empreinte": "DtRPqeW2bTrzyNeS2Hux1A",
-   "change": "2026-11-27",
+   "empreinte": "rjmTcSCVsItkA9rbgT-0gQ",
+   "change": "2026-12-06",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -3382,8 +3465,8 @@
    "type": "match",
    "cle": "naples-lazio-2026-11-08",
    "date": "2026-11-08T11:30:00.000Z",
-   "empreinte": "i4QkejTs4yQXvp6R19IF4w",
-   "change": "2026-11-29",
+   "empreinte": "0gno3pb2yL1w1u4t1ZPulA",
+   "change": "2026-12-06",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -3412,8 +3495,8 @@
    "type": "match",
    "cle": "naples-milan-2026-12-13",
    "date": "2026-12-13T19:45:00.000Z",
-   "empreinte": "1KBCBhP2uj99zroG6pxF2w",
-   "change": "2026-11-30",
+   "empreinte": "iCHwLwXtXvrhqK3MgkBiAA",
+   "change": "2026-12-06",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4672,36 +4755,6 @@
     }
    }
   },
-  "/matchs/toulouse-strasbourg-2026-11-06/": {
-   "type": "match",
-   "cle": "toulouse-strasbourg-2026-11-06",
-   "date": "2026-11-06T19:45:00.000Z",
-   "empreinte": "qDPhsEKP8gUCKJ6L1YDOmQ",
-   "change": "2026-11-30",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "toulouse-strasbourg-2026-11-06",
-    "ids": [
-     "cmv6e5k74002xryqjgmm23efs"
-    ],
-    "debut": "2026-11-06T19:45:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Ligue 1",
-    "domicile": {
-     "cle": "toulouse",
-     "court": "Toulouse",
-     "nom": "Toulouse FC",
-     "slug": "toulouse-fc"
-    },
-    "exterieur": {
-     "cle": "strasbourg",
-     "court": "Strasbourg",
-     "nom": "RC Strasbourg Alsace",
-     "slug": "rc-strasbourg-alsace"
-    }
-   }
-  },
   "/matchs/troyes-le-havre-2026-11-20/": {
    "type": "match",
    "cle": "troyes-le-havre-2026-11-20",
@@ -4935,28 +4988,6 @@
  },
  "adresses": {},
  "evenements": {
-  "cmvxranga001yz71oga4rbjgx@baromatch.fr": {
-   "ids": [
-    "cmvxranga001yz71oga4rbjgx"
-   ],
-   "slug": "lazio-atalanta-2026-12-06",
-   "debut": "2026-12-06T14:00:00.000Z",
-   "heureConfirmee": true,
-   "competition": "Serie A",
-   "domicile": {
-    "cle": "lazio",
-    "court": "Lazio",
-    "nom": "SS Lazio"
-   },
-   "exterieur": {
-    "cle": "atalanta",
-    "court": "Atalanta",
-    "nom": "Atalanta BC"
-   },
-   "empreinte": "m9txYB-9f1bmMiVzI1TkWQ",
-   "sequence": 0,
-   "modifie": "2026-11-22T19:33:24Z"
-  },
   "cmwjbtrxs0006i2y6to4iz08b@baromatch.fr": {
    "ids": [
     "cmwjbtrxs0006i2y6to4iz08b"
@@ -5617,6 +5648,50 @@
    "sequence": 0,
    "modifie": "2026-12-05T20:25:48Z"
   },
+  "cmwjbtsi9001ui2y6ojxygdxt@baromatch.fr": {
+   "ids": [
+    "cmwjbtsi9001ui2y6ojxygdxt"
+   ],
+   "slug": "arsenal-man-united-2026-12-20",
+   "debut": "2026-12-20T16:30:00.000Z",
+   "heureConfirmee": true,
+   "competition": "Premier League",
+   "domicile": {
+    "cle": "arsenal",
+    "court": "Arsenal",
+    "nom": "Arsenal FC"
+   },
+   "exterieur": {
+    "cle": "man-united",
+    "court": "Man United",
+    "nom": "Manchester United"
+   },
+   "empreinte": "7eA0qLMmtSl15MgSRLYG-Q",
+   "sequence": 0,
+   "modifie": "2026-12-06T20:27:02Z"
+  },
+  "cmwjbtsiv001wi2y6g02ackg1@baromatch.fr": {
+   "ids": [
+    "cmwjbtsiv001wi2y6g02ackg1"
+   ],
+   "slug": "atalanta-naples-2026-12-20",
+   "debut": "2026-12-20T19:45:00.000Z",
+   "heureConfirmee": true,
+   "competition": "Serie A",
+   "domicile": {
+    "cle": "atalanta",
+    "court": "Atalanta",
+    "nom": "Atalanta BC"
+   },
+   "exterieur": {
+    "cle": "naples",
+    "court": "Naples",
+    "nom": "SSC Napoli"
+   },
+   "empreinte": "CTcb1R9xu_Bu3em59NBVXg",
+   "sequence": 0,
+   "modifie": "2026-12-06T20:27:02Z"
+  },
   "cmwjbtsnv0028i2y6zt58n4pu@baromatch.fr": {
    "ids": [
     "cmwjbtsnv0028i2y6zt58n4pu"
@@ -5817,7 +5892,7 @@
   }
  },
  "accueil": {
-  "empreinte": "mG1p7oubdCz7dvrkj6Cskg",
+  "empreinte": "Lvv1ePbDioSd2c7nA2AoGQ",
   "change": "2026-12-06"
  }
 }

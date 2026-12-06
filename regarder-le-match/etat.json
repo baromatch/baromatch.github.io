@@ -210,16 +210,16 @@
   "/ce-soir/": {
    "type": "ce-soir",
    "cle": "ce-soir",
-   "empreinte": "7FH3F3C7mkbAeNpf3TbJJA",
-   "change": "2026-12-05",
+   "empreinte": "G53zjMSSJRIP-S0hRRY_xg",
+   "change": "2026-12-06",
    "indexable": false,
    "bars": []
   },
   "/ce-soir/partage.png": {
    "type": "partage",
    "cle": "ce-soir",
-   "empreinte": "cCAODaaQMbPq41KZYCAQCw",
-   "change": "2026-12-05",
+   "empreinte": "nlNA8BZW2vRDLDKWgLEzVw",
+   "change": "2026-12-06",
    "indexable": false
   },
   "/en/": {
@@ -708,8 +708,8 @@
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "SjjYBahIX3EGB093cdr7Wg",
-   "change": "2026-12-05",
+   "empreinte": "AUeZlSpjNVfew-fV9e40Jw",
+   "change": "2026-12-06",
    "indexable": false,
    "bars": []
   },
@@ -776,38 +776,38 @@
   "/matchs/affiche/": {
    "type": "affiche",
    "cle": "affiche",
-   "empreinte": "Lur991LNZo8eFE-tzuFO_Q",
-   "change": "2026-12-05",
+   "empreinte": "DQ0-dT_tcQ76B_5nu_3zjw",
+   "change": "2026-12-06",
    "indexable": true,
    "bars": []
   },
   "/matchs/affiche/partage.png": {
    "type": "partage",
    "cle": "affiche",
-   "empreinte": "slOuxK4k0gwGs_c-bBNROw",
-   "change": "2026-12-05",
+   "empreinte": "1OCXUi5S7rzd-sjg45Y3ew",
+   "change": "2026-12-06",
    "indexable": false
   },
   "/matchs/affiche/pour-le-patron/": {
    "type": "affiche-patron",
    "cle": "pour-le-patron",
-   "empreinte": "SGvJ7UYL4WtKoH0mUmaxww",
-   "change": "2026-12-05",
+   "empreinte": "-m-2tNKPPZbEtOzsQmr1VQ",
+   "change": "2026-12-06",
    "indexable": false,
    "bars": []
   },
   "/matchs/affiche/story-apercu.png": {
    "type": "story",
    "cle": "affiche-apercu",
-   "empreinte": "PWjRLZ5EcMsFRsBA4DCsWA",
-   "change": "2026-12-05",
+   "empreinte": "VNZRIPzaurbIOZ06C7Q2Mw",
+   "change": "2026-12-06",
    "indexable": false
   },
   "/matchs/affiche/story.png": {
    "type": "story",
    "cle": "affiche",
-   "empreinte": "2vRK8WMDRr-VomWWaKzjtw",
-   "change": "2026-12-05",
+   "empreinte": "E7Z9t1evMqXYrpAdGl1vbA",
+   "change": "2026-12-06",
    "indexable": false
   },
   "/matchs/angers-lens-2026-11-28/": {
@@ -5817,7 +5817,7 @@
   }
  },
  "accueil": {
-  "empreinte": "zA4B5PvVIbfaKlyHs8s28g",
-  "change": "2026-12-05"
+  "empreinte": "mG1p7oubdCz7dvrkj6Cskg",
+  "change": "2026-12-06"
  }
 }

@@ -368,7 +368,7 @@ test.describe('sans JavaScript', () => {
     await page.goto(LIEN);
     const aide = page.locator('.perdu__sans-js');
     await expect(aide).toBeVisible();
-    await expect(aide).toHaveText('Tu as ouvert le lien d’une tablée ? Il faut JavaScript pour afficher l’invitation. Sans lui, demande le bar et l’heure à la personne qui t’invite.');
+    await expect(aide).toHaveText('Tu as ouvert le lien d’une tablée ? Il faut JavaScript pour afficher l’invitation ou voter. Sans lui, demande le bar et l’heure à la personne qui t’invite.');
     await expect(page.locator('a', { hasText: 'Revenir à l’accueil' })).toBeVisible();
   });
 });

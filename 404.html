@@ -8,13 +8,14 @@
      d’un style en ligne change son empreinte : tests/politique-de-securite.spec.mjs donne la nouvelle. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4hoE9uQJTU1ey5e7mE2VI4l5wxgPvSL0oS0yNkKKlwA='; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>Page introuvable — Baromatch</title>
-<meta name="description" content="Le bar, le match, l’heure et les places qui restent à la table. Ouvre le lien, même sans l’appli.">
+<meta name="description" content="Vote pour le bar où voir le match, ou retrouve ta table : le bar, l’heure, les places. Ouvre le lien, même sans l’appli.">
 <meta name="theme-color" content="#0A0B10">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/tablee-vote.css">
 <script>/* Le lien d’une tablée (/t/‹code›) passe par cette page : voir /tablee.js. L’API ne répond qu’à l’origine exacte
    https://baromatch.fr : depuis www ou http, on y renvoie d’abord, même chemin (comme pour-les-bars-amorce.js), et
    tablee.js ne demande rien (data-renvoi). Une retouche de ce script change son empreinte dans script-src. */
@@ -33,7 +34,7 @@
 <meta property="og:locale" content="fr_FR">
 <meta property="og:site_name" content="Baromatch">
 <meta property="og:title" content="Une tablée t’attend — Baromatch">
-<meta property="og:description" content="Le bar, le match, l’heure et les places qui restent à la table. Ouvre le lien, même sans l’appli.">
+<meta property="og:description" content="Vote pour le bar où voir le match, ou retrouve ta table : le bar, l’heure, les places. Ouvre le lien, même sans l’appli.">
 <meta property="og:image" content="https://baromatch.fr/img/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -69,7 +70,7 @@
     <h1 class="titre-section perdu__titre">Cette page n’existe pas.</h1>
     <p>Le lien est peut-être incomplet ou ancien. Les matchs et les bars, eux, sont juste ici.</p>
     <!-- Sans JavaScript, le lien d’une tablée (/t/‹code›) arrive ici aussi : la page dit ce qu’il reste à faire. -->
-    <noscript><p class="perdu__sans-js">Tu as ouvert le lien d’une tablée&nbsp;? Il faut JavaScript pour afficher l’invitation. Sans lui, demande le bar et l’heure à la personne qui t’invite.</p></noscript>
+    <noscript><p class="perdu__sans-js">Tu as ouvert le lien d’une tablée&nbsp;? Il faut JavaScript pour afficher l’invitation ou voter. Sans lui, demande le bar et l’heure à la personne qui t’invite.</p></noscript>
     <!-- GitHub Pages sert cette page à n’importe quelle adresse inconnue, même profonde : chaque lien part de la racine
          (« /ce-soir/ », jamais « ce-soir/ »). Une ville de generateur/contenu/villes.json s’ajoute ici aussi
          (tests/page-introuvable.spec.mjs le vérifie). -->
@@ -102,6 +103,17 @@
     <p class="tablee__etat" id="tablee-etat" role="status"></p>
     <p class="tablee__definition" id="tablee-definition">Une tablée, c’est un groupe de potes qui regarde le match ensemble, à la même table.</p>
     <button class="tablee__reessayer" id="tablee-reessayer" type="button" hidden>Réessayer</button>
+    <!-- « On va où ? » : le vote d’une tablée, que tablee.js montre quand le lien est celui d’un vote en cours (le serveur
+         répond 409 VOTE_EN_COURS à l’invitation). Les bars, le texte et le décompte viennent du serveur et se posent avec
+         textContent, jamais innerHTML. Aucun nom : le serveur ne compte que des votes. -->
+    <div class="tablee__vote" id="tablee-vote" hidden>
+      <p class="tablee__vote-match" id="tablee-vote-match"></p>
+      <ul class="tablee__vote-liste" id="tablee-vote-liste"></ul>
+      <p class="tablee__vote-message" id="tablee-vote-message" role="status"></p>
+      <p class="tablee__vote-total" id="tablee-vote-total"></p>
+      <p class="tablee__vote-fin" id="tablee-vote-fin"></p>
+      <p class="tablee__vote-prive">Sans compte&nbsp;: ton choix est lié à un code tiré au hasard par ton navigateur, jamais à ton nom. <a href="/confidentialite.html#on-va-ou">Ce que ça garde</a></p>
+    </div>
     <dl class="tablee__carte" id="tablee-carte" hidden>
       <div class="tablee__ligne"><dt>Le bar</dt><dd id="tablee-bar"></dd></div>
       <div class="tablee__ligne"><dt>Le match</dt><dd id="tablee-match"></dd></div>

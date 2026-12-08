@@ -45,7 +45,7 @@ const CLES_INTERDITES = ['offers', 'aggregateRating', 'review', 'downloadUrl', '
 const CLES_APPLI = ['@type', '@id', 'name', 'description', 'applicationCategory', 'inLanguage', 'publisher'];
 const TABLEE = {
   titre: 'Une tablée t’attend — Baromatch',
-  description: 'Le bar, le match, l’heure et les places qui restent à la table. Ouvre le lien, même sans l’appli.',
+  description: 'Vote pour le bar où voir le match, ou retrouve ta table : le bar, l’heure, les places. Ouvre le lien, même sans l’appli.',
 };
 
 // Tout ce que la tête et le corps disent aux robots, lu dans la page servie.

@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1qz003eqxcbt537e024@baromatch.fr
+DTSTAMP:20261208T181600Z
+SEQUENCE:0
+DTSTART:20261219T143000Z
+DTEND:20261219T163000Z
+SUMMARY:1. Mainz 05 – 1. Köln
+DESCRIPTION:Bundesliga · 1. FSV Mainz 05 – 1. FC Köln\nCoup d’envoi s
+ amedi 19 décembre à 15:30\, heure de Paris.\nLa page du match : https:/
+ /baromatch.fr/matchs/1-mainz-05-1-koln-2026-12-19/
+URL:https://baromatch.fr/matchs/1-mainz-05-1-koln-2026-12-19/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

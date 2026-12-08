@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1mb000nqxcb5zmklcaj@baromatch.fr
+DTSTAMP:20261208T181600Z
+SEQUENCE:0
+DTSTART:20261221T200000Z
+DTEND:20261221T220000Z
+SUMMARY:Chelsea – Aston Villa
+DESCRIPTION:Premier League · Chelsea FC – Aston Villa\nCoup d’envoi lu
+ ndi 21 décembre à 21:00\, heure de Paris.\nLa page du match : https://b
+ aromatch.fr/matchs/chelsea-aston-villa-2026-12-21/
+URL:https://baromatch.fr/matchs/chelsea-aston-villa-2026-12-21/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

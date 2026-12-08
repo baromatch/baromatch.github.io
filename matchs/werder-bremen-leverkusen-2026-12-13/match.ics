@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1qi002sqxcbjdf7ucg8@baromatch.fr
+DTSTAMP:20261208T181600Z
+SEQUENCE:0
+DTSTART:20261213T183000Z
+DTEND:20261213T203000Z
+SUMMARY:Werder Bremen – Leverkusen
+DESCRIPTION:Bundesliga · SV Werder Bremen – Bayer 04 Leverkusen\nCoup d
+ ’envoi dimanche 13 décembre à 19:30\, heure de Paris.\nLa page du matc
+ h : https://baromatch.fr/matchs/werder-bremen-leverkusen-2026-12-13/
+URL:https://baromatch.fr/matchs/werder-bremen-leverkusen-2026-12-13/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

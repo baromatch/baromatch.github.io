@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1rh0048qxcb0x0erq5i@baromatch.fr
+DTSTAMP:20261208T181600Z
+SEQUENCE:0
+DTSTART:20261220T143000Z
+DTEND:20261220T163000Z
+SUMMARY:Fribourg – Stuttgart
+DESCRIPTION:Bundesliga · SC Freiburg – VfB Stuttgart\nCoup d’envoi dim
+ anche 20 décembre à 15:30\, heure de Paris.\nLa page du match : https:/
+ /baromatch.fr/matchs/fribourg-stuttgart-2026-12-20/
+URL:https://baromatch.fr/matchs/fribourg-stuttgart-2026-12-20/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

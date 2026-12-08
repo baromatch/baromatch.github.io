@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1qj002uqxcbbtzvqmg7@baromatch.fr
+DTSTAMP:20261208T181600Z
+SEQUENCE:0
+DTSTART:20261213T190000Z
+DTEND:20261213T210000Z
+SUMMARY:Crystal Palace – Man United
+DESCRIPTION:Premier League · Crystal Palace FC – Manchester United\nCoup
+  d’envoi dimanche 13 décembre à 20:00\, heure de Paris.\nLa page du ma
+ tch : https://baromatch.fr/matchs/crystal-palace-man-united-2026-12-13/
+URL:https://baromatch.fr/matchs/crystal-palace-man-united-2026-12-13/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1rc0040qxcbdy79ps7d@baromatch.fr
+DTSTAMP:20261208T181600Z
+SEQUENCE:0
+DTSTART:20261220T130000Z
+DTEND:20261220T150000Z
+SUMMARY:Rayo Vallecano – Málaga
+DESCRIPTION:LaLiga · Rayo Vallecano – Málaga CF\nCoup d’envoi dimanch
+ e 20 décembre à 14:00\, heure de Paris.\nLa page du match : https://bar
+ omatch.fr/matchs/rayo-vallecano-malaga-2026-12-20/
+URL:https://baromatch.fr/matchs/rayo-vallecano-malaga-2026-12-20/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

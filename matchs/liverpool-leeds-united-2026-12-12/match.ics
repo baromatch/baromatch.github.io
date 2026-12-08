@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1q1001wqxcbz9vpeoif@baromatch.fr
+DTSTAMP:20261208T181600Z
+SEQUENCE:0
+DTSTART:20261212T150000Z
+DTEND:20261212T170000Z
+SUMMARY:Liverpool – Leeds United
+DESCRIPTION:Premier League · Liverpool FC – Leeds United FC\nCoup d’en
+ voi samedi 12 décembre à 16:00\, heure de Paris.\nLa page du match : ht
+ tps://baromatch.fr/matchs/liverpool-leeds-united-2026-12-12/
+URL:https://baromatch.fr/matchs/liverpool-leeds-united-2026-12-12/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1qq0034qxcboonmf13m@baromatch.fr
+DTSTAMP:20261208T181600Z
+SEQUENCE:0
+DTSTART:20261218T173000Z
+DTEND:20261218T193000Z
+SUMMARY:Frosinone Calcio – Lazio
+DESCRIPTION:Serie A · Frosinone Calcio – SS Lazio\nCoup d’envoi vendre
+ di 18 décembre à 18:30\, heure de Paris.\nLa page du match : https://ba
+ romatch.fr/matchs/frosinone-calcio-lazio-2026-12-18/
+URL:https://baromatch.fr/matchs/frosinone-calcio-lazio-2026-12-18/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

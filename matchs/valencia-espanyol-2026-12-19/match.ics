@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1r6003qqxcbz77yil2a@baromatch.fr
+DTSTAMP:20261208T181600Z
+SEQUENCE:0
+DTSTART:20261219T151500Z
+DTEND:20261219T171500Z
+SUMMARY:Valencia – Espanyol
+DESCRIPTION:LaLiga · Valencia CF – RCD Espanyol de Barcelona\nCoup d’e
+ nvoi samedi 19 décembre à 16:15\, heure de Paris.\nLa page du match : h
+ ttps://baromatch.fr/matchs/valencia-espanyol-2026-12-19/
+URL:https://baromatch.fr/matchs/valencia-espanyol-2026-12-19/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1q30020qxcba83i0ebe@baromatch.fr
+DTSTAMP:20261208T181600Z
+SEQUENCE:0
+DTSTART:20261212T173000Z
+DTEND:20261212T193000Z
+SUMMARY:Borussia Mönchengladbach – Francfort
+DESCRIPTION:Bundesliga · Borussia Mönchengladbach – Eintracht Frankfurt
+ \nCoup d’envoi samedi 12 décembre à 18:30\, heure de Paris.\nLa page d
+ u match : https://baromatch.fr/matchs/borussia-monchengladbach-francfort-
+ 2026-12-12/
+URL:https://baromatch.fr/matchs/borussia-monchengladbach-francfort-2026-12-
+ 12/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

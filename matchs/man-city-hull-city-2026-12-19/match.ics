@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1r4003mqxcb8pdtfvu5@baromatch.fr
+DTSTAMP:20261208T181600Z
+SEQUENCE:0
+DTSTART:20261219T150000Z
+DTEND:20261219T170000Z
+SUMMARY:Man City – Hull City
+DESCRIPTION:Premier League · Manchester City – Hull City AFC\nCoup d’e
+ nvoi samedi 19 décembre à 16:00\, heure de Paris.\nLa page du match : h
+ ttps://baromatch.fr/matchs/man-city-hull-city-2026-12-19/
+URL:https://baromatch.fr/matchs/man-city-hull-city-2026-12-19/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

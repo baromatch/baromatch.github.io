@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1qm002yqxcba9w17h6a@baromatch.fr
+DTSTAMP:20261208T181600Z
+SEQUENCE:0
+DTSTART:20261214T194500Z
+DTEND:20261214T214500Z
+SUMMARY:Juventus – Monza
+DESCRIPTION:Serie A · Juventus FC – AC Monza\nCoup d’envoi lundi 14 d
+ écembre à 20:45\, heure de Paris.\nLa page du match : https://baromatch
+ .fr/matchs/juventus-monza-2026-12-14/
+URL:https://baromatch.fr/matchs/juventus-monza-2026-12-14/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

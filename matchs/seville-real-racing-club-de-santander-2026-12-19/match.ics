@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1qw003aqxcbi9boyae6@baromatch.fr
+DTSTAMP:20261208T181600Z
+SEQUENCE:0
+DTSTART:20261219T130000Z
+DTEND:20261219T150000Z
+SUMMARY:Séville – Real Racing Club de Santander
+DESCRIPTION:LaLiga · Sevilla FC – Real Racing Club de Santander\nCoup d
+ ’envoi samedi 19 décembre à 14:00\, heure de Paris.\nLa page du match
+  : https://baromatch.fr/matchs/seville-real-racing-club-de-santander-2026
+ -12-19/
+URL:https://baromatch.fr/matchs/seville-real-racing-club-de-santander-2026-
+ 12-19/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

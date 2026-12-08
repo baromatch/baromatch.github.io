@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1pr001cqxcbk1wulyxk@baromatch.fr
+DTSTAMP:20261208T181600Z
+SEQUENCE:0
+DTSTART:20261211T193000Z
+DTEND:20261211T213000Z
+SUMMARY:Hamburger – Schalke 04
+DESCRIPTION:Bundesliga · Hamburger SV – FC Schalke 04\nCoup d’envoi ve
+ ndredi 11 décembre à 20:30\, heure de Paris.\nLa page du match : https:
+ //baromatch.fr/matchs/hamburger-schalke-04-2026-12-11/
+URL:https://baromatch.fr/matchs/hamburger-schalke-04-2026-12-11/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1qy003cqxcbetre0tgp@baromatch.fr
+DTSTAMP:20261208T181600Z
+SEQUENCE:0
+DTSTART:20261219T140000Z
+DTEND:20261219T160000Z
+SUMMARY:Sassuolo Calcio – Parma Calcio 1913
+DESCRIPTION:Serie A · US Sassuolo Calcio – Parma Calcio 1913\nCoup d’e
+ nvoi samedi 19 décembre à 15:00\, heure de Paris.\nLa page du match : h
+ ttps://baromatch.fr/matchs/sassuolo-calcio-parma-calcio-1913-2026-12-19/
+URL:https://baromatch.fr/matchs/sassuolo-calcio-parma-calcio-1913-2026-12-1
+ 9/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

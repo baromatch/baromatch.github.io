@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1rj004cqxcb8lc84n6t@baromatch.fr
+DTSTAMP:20261208T181600Z
+SEQUENCE:0
+DTSTART:20261220T163000Z
+DTEND:20261220T183000Z
+SUMMARY:1. Union Berlin – Hoffenheim
+DESCRIPTION:Bundesliga · 1. FC Union Berlin – TSG Hoffenheim\nCoup d’e
+ nvoi dimanche 20 décembre à 17:30\, heure de Paris.\nLa page du match :
+  https://baromatch.fr/matchs/1-union-berlin-hoffenheim-2026-12-20/
+URL:https://baromatch.fr/matchs/1-union-berlin-hoffenheim-2026-12-20/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

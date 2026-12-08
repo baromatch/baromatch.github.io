@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1rm004iqxcb51ujha4g@baromatch.fr
+DTSTAMP:20261208T181600Z
+SEQUENCE:0
+DTSTART:20261220T183000Z
+DTEND:20261220T203000Z
+SUMMARY:Schalke 04 – Borussia Mönchengladbach
+DESCRIPTION:Bundesliga · FC Schalke 04 – Borussia Mönchengladbach\nCoup
+  d’envoi dimanche 20 décembre à 19:30\, heure de Paris.\nLa page du ma
+ tch : https://baromatch.fr/matchs/schalke-04-borussia-monchengladbach-202
+ 6-12-20/
+URL:https://baromatch.fr/matchs/schalke-04-borussia-monchengladbach-2026-12
+ -20/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

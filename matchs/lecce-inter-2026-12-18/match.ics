@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy21m00foqxcb2c34dz8j@baromatch.fr
+DTSTAMP:20261208T181600Z
+SEQUENCE:0
+DTSTART:20261218T194500Z
+DTEND:20261218T214500Z
+SUMMARY:Lecce – Inter
+DESCRIPTION:Serie A · US Lecce – FC Internazionale Milano\nCoup d’envo
+ i vendredi 18 décembre à 20:45\, heure de Paris.\nLa page du match : ht
+ tps://baromatch.fr/matchs/lecce-inter-2026-12-18/
+URL:https://baromatch.fr/matchs/lecce-inter-2026-12-18/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

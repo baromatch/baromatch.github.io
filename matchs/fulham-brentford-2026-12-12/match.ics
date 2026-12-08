@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1pz001sqxcb4kraoyst@baromatch.fr
+DTSTAMP:20261208T181600Z
+SEQUENCE:0
+DTSTART:20261212T150000Z
+DTEND:20261212T170000Z
+SUMMARY:Fulham – Brentford
+DESCRIPTION:Premier League · Fulham FC – Brentford FC\nCoup d’envoi sa
+ medi 12 décembre à 16:00\, heure de Paris.\nLa page du match : https://
+ baromatch.fr/matchs/fulham-brentford-2026-12-12/
+URL:https://baromatch.fr/matchs/fulham-brentford-2026-12-12/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

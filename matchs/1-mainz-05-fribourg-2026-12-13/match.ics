@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1qc002gqxcbytfyt7x5@baromatch.fr
+DTSTAMP:20261208T181600Z
+SEQUENCE:0
+DTSTART:20261213T143000Z
+DTEND:20261213T163000Z
+SUMMARY:1. Mainz 05 – Fribourg
+DESCRIPTION:Bundesliga · 1. FSV Mainz 05 – SC Freiburg\nCoup d’envoi d
+ imanche 13 décembre à 15:30\, heure de Paris.\nLa page du match : https
+ ://baromatch.fr/matchs/1-mainz-05-fribourg-2026-12-13/
+URL:https://baromatch.fr/matchs/1-mainz-05-fribourg-2026-12-13/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

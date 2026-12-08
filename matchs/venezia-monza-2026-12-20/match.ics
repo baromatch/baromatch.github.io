@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1rg0046qxcboux3f16v@baromatch.fr
+DTSTAMP:20261208T181600Z
+SEQUENCE:0
+DTSTART:20261220T140000Z
+DTEND:20261220T160000Z
+SUMMARY:Venezia – Monza
+DESCRIPTION:Serie A · Venezia FC – AC Monza\nCoup d’envoi dimanche 20 
+ décembre à 15:00\, heure de Paris.\nLa page du match : https://baromatc
+ h.fr/matchs/venezia-monza-2026-12-20/
+URL:https://baromatch.fr/matchs/venezia-monza-2026-12-20/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

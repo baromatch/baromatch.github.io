@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1m20009qxcbe1mahrml@baromatch.fr
+DTSTAMP:20261208T181600Z
+SEQUENCE:0
+DTSTART:20261213T130000Z
+DTEND:20261213T150000Z
+SUMMARY:Atlético – Valencia
+DESCRIPTION:LaLiga · Atlético de Madrid – Valencia CF\nCoup d’envoi d
+ imanche 13 décembre à 14:00\, heure de Paris.\nLa page du match : https
+ ://baromatch.fr/matchs/atletico-valencia-2026-12-13/
+URL:https://baromatch.fr/matchs/atletico-valencia-2026-12-13/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1qf002mqxcb0r50uk9g@baromatch.fr
+DTSTAMP:20261208T181600Z
+SEQUENCE:0
+DTSTART:20261213T163000Z
+DTEND:20261213T183000Z
+SUMMARY:Coventry City – Aston Villa
+DESCRIPTION:Premier League · Coventry City FC – Aston Villa\nCoup d’en
+ voi dimanche 13 décembre à 17:30\, heure de Paris.\nLa page du match : 
+ https://baromatch.fr/matchs/coventry-city-aston-villa-2026-12-13/
+URL:https://baromatch.fr/matchs/coventry-city-aston-villa-2026-12-13/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

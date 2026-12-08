@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1ra003wqxcb6v1khay7@baromatch.fr
+DTSTAMP:20261208T181600Z
+SEQUENCE:0
+DTSTART:20261219T200000Z
+DTEND:20261219T220000Z
+SUMMARY:Barça – Real Sociedad
+DESCRIPTION:LaLiga · FC Barcelona – Real Sociedad de Fútbol\nCoup d’e
+ nvoi samedi 19 décembre à 21:00\, heure de Paris.\nLa page du match : h
+ ttps://baromatch.fr/matchs/barca-real-sociedad-2026-12-19/
+URL:https://baromatch.fr/matchs/barca-real-sociedad-2026-12-19/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

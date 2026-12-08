@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1qt0038qxcbxeujbyq0@baromatch.fr
+DTSTAMP:20261208T181600Z
+SEQUENCE:0
+DTSTART:20261219T123000Z
+DTEND:20261219T143000Z
+SUMMARY:Brentford – Newcastle
+DESCRIPTION:Premier League · Brentford FC – Newcastle United FC\nCoup d
+ ’envoi samedi 19 décembre à 13:30\, heure de Paris.\nLa page du match
+  : https://baromatch.fr/matchs/brentford-newcastle-2026-12-19/
+URL:https://baromatch.fr/matchs/brentford-newcastle-2026-12-19/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1py001qqxcbbkqd2zu9@baromatch.fr
+DTSTAMP:20261208T181600Z
+SEQUENCE:0
+DTSTART:20261212T143000Z
+DTEND:20261212T163000Z
+SUMMARY:Stuttgart – 1. Union Berlin
+DESCRIPTION:Bundesliga · VfB Stuttgart – 1. FC Union Berlin\nCoup d’en
+ voi samedi 12 décembre à 15:30\, heure de Paris.\nLa page du match : ht
+ tps://baromatch.fr/matchs/stuttgart-1-union-berlin-2026-12-12/
+URL:https://baromatch.fr/matchs/stuttgart-1-union-berlin-2026-12-12/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

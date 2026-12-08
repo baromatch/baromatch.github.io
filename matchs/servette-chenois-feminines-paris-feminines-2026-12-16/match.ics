@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1m8000hqxcb32a77w3c@baromatch.fr
+DTSTAMP:20261208T181600Z
+SEQUENCE:0
+DTSTART:20261216T200000Z
+DTEND:20261216T220000Z
+SUMMARY:Servette Chênois féminines – Paris féminines
+DESCRIPTION:Ligue des champions féminine · Servette FC Chênois féminine
+ s – Paris FC féminines\nCoup d’envoi mercredi 16 décembre à 21:00\,
+  heure de Paris.\nLa page du match : https://baromatch.fr/matchs/servette
+ -chenois-feminines-paris-feminines-2026-12-16/
+URL:https://baromatch.fr/matchs/servette-chenois-feminines-paris-feminines-
+ 2026-12-16/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

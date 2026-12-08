@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1qb002eqxcbxwsc1wjy@baromatch.fr
+DTSTAMP:20261208T181600Z
+SEQUENCE:0
+DTSTART:20261213T140000Z
+DTEND:20261213T160000Z
+SUMMARY:Inter – Torino
+DESCRIPTION:Serie A · FC Internazionale Milano – Torino FC\nCoup d’env
+ oi dimanche 13 décembre à 15:00\, heure de Paris.\nLa page du match : h
+ ttps://baromatch.fr/matchs/inter-torino-2026-12-13/
+URL:https://baromatch.fr/matchs/inter-torino-2026-12-13/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

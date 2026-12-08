@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1qa002cqxcb6nnx7db4@baromatch.fr
+DTSTAMP:20261208T181600Z
+SEQUENCE:0
+DTSTART:20261213T140000Z
+DTEND:20261213T160000Z
+SUMMARY:Sunderland – Nottingham Forest
+DESCRIPTION:Premier League · Sunderland AFC – Nottingham Forest FC\nCoup
+  d’envoi dimanche 13 décembre à 15:00\, heure de Paris.\nLa page du ma
+ tch : https://baromatch.fr/matchs/sunderland-nottingham-forest-2026-12-13
+ /
+URL:https://baromatch.fr/matchs/sunderland-nottingham-forest-2026-12-13/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

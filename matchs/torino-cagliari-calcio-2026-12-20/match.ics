@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy21o00fqqxcbgdpyutkr@baromatch.fr
+DTSTAMP:20261208T181600Z
+SEQUENCE:0
+DTSTART:20261220T140000Z
+DTEND:20261220T160000Z
+SUMMARY:Torino – Cagliari Calcio
+DESCRIPTION:Serie A · Torino FC – Cagliari Calcio\nCoup d’envoi dimanc
+ he 20 décembre à 15:00\, heure de Paris.\nLa page du match : https://ba
+ romatch.fr/matchs/torino-cagliari-calcio-2026-12-20/
+URL:https://baromatch.fr/matchs/torino-cagliari-calcio-2026-12-20/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

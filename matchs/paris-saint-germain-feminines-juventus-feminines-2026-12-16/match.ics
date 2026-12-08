@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1m7000fqxcb7nsaeqlh@baromatch.fr
+DTSTAMP:20261208T181600Z
+SEQUENCE:0
+DTSTART:20261216T200000Z
+DTEND:20261216T220000Z
+SUMMARY:Paris Saint-Germain féminines – Juventus féminines
+DESCRIPTION:Ligue des champions féminine · Paris Saint-Germain féminines
+  – Juventus FC féminines\nCoup d’envoi mercredi 16 décembre à 21:00
+ \, heure de Paris.\nLa page du match : https://baromatch.fr/matchs/paris-
+ saint-germain-feminines-juventus-feminines-2026-12-16/
+URL:https://baromatch.fr/matchs/paris-saint-germain-feminines-juventus-femi
+ nines-2026-12-16/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

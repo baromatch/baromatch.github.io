@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1m4000bqxcb71063wrx@baromatch.fr
+DTSTAMP:20261208T181600Z
+SEQUENCE:0
+DTSTART:20261213T200000Z
+DTEND:20261213T220000Z
+SUMMARY:Real Madrid – Osasuna
+DESCRIPTION:LaLiga · Real Madrid C.F. – CA Osasuna\nCoup d’envoi diman
+ che 13 décembre à 21:00\, heure de Paris.\nLa page du match : https://b
+ aromatch.fr/matchs/real-madrid-osasuna-2026-12-13/
+URL:https://baromatch.fr/matchs/real-madrid-osasuna-2026-12-13/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

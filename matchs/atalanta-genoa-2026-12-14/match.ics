@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1qk002wqxcbtyo0dmep@baromatch.fr
+DTSTAMP:20261208T181600Z
+SEQUENCE:0
+DTSTART:20261214T173000Z
+DTEND:20261214T193000Z
+SUMMARY:Atalanta – Genoa
+DESCRIPTION:Serie A · Atalanta BC – Genoa CFC\nCoup d’envoi lundi 14 d
+ écembre à 18:30\, heure de Paris.\nLa page du match : https://baromatch
+ .fr/matchs/atalanta-genoa-2026-12-14/
+URL:https://baromatch.fr/matchs/atalanta-genoa-2026-12-14/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

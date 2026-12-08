@@ -4,10 +4,10 @@ PRODID:-//Baromatch//Ton club dans ton agenda//FR
 CALSCALE:GREGORIAN
 X-WR-CALNAME:Strasbourg · Baromatch
 X-WR-CALDESC:Strasbourg : les matchs au programme de Baromatch (Ligue 1)\,
-  à l’heure de Paris\, pour l’instant jusqu’au dimanche 3 janvier. P
- as de Coupe de France ni de match amical pour l’instant. Un match report
- é ou annulé reste sept jours\, marqué comme tel. https://baromatch.fr/a
- genda/
+  à l’heure de Paris\, pour l’instant jusqu’au dimanche 31 janvier. 
+ Pas de Coupe de France ni de match amical pour l’instant. Un match repor
+ té ou annulé reste sept jours\, marqué comme tel. https://baromatch.fr/
+ agenda/
 X-PUBLISHED-TTL:PT6H
 REFRESH-INTERVAL;VALUE=DURATION:PT6H
 BEGIN:VEVENT
@@ -33,6 +33,42 @@ DTEND:20270103T181500Z
 SUMMARY:Lille – Strasbourg
 DESCRIPTION:Ligue 1 · LOSC Lille – RC Strasbourg Alsace\nCoup d’envoi 
  dimanche 3 janvier à 17:15\, heure de Paris.
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cmxeoy1v000a6qxcbq2dfhmyt@baromatch.fr
+DTSTAMP:20261208T181600Z
+SEQUENCE:0
+DTSTART:20270116T194500Z
+DTEND:20270116T214500Z
+SUMMARY:Strasbourg – Le Mans
+DESCRIPTION:Ligue 1 · RC Strasbourg Alsace – Le Mans FC\nCoup d’envoi 
+ samedi 16 janvier à 20:45\, heure de Paris.
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cmxeoy1x100d4qxcbpggmp160@baromatch.fr
+DTSTAMP:20261208T181600Z
+SEQUENCE:0
+DTSTART:20270124T194500Z
+DTEND:20270124T214500Z
+SUMMARY:Strasbourg – OL
+DESCRIPTION:Ligue 1 · RC Strasbourg Alsace – Olympique Lyonnais\nCoup d
+ ’envoi dimanche 24 janvier à 20:45\, heure de Paris.
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cmxeoy1xt00ecqxcbn0vt9p4v@baromatch.fr
+DTSTAMP:20261208T181600Z
+SEQUENCE:0
+DTSTART:20270129T194500Z
+DTEND:20270129T214500Z
+SUMMARY:Brest – Strasbourg
+DESCRIPTION:Ligue 1 · Stade Brestois 29 – RC Strasbourg Alsace\nCoup d
+ ’envoi vendredi 29 janvier à 20:45\, heure de Paris.
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT

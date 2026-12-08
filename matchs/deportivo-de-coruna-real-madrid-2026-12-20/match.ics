@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1rn004kqxcby6344tqm@baromatch.fr
+DTSTAMP:20261208T181600Z
+SEQUENCE:0
+DTSTART:20261220T200000Z
+DTEND:20261220T220000Z
+SUMMARY:Deportivo de Coruña – Real Madrid
+DESCRIPTION:LaLiga · RC Deportivo de A Coruña – Real Madrid C.F.\nCoup 
+ d’envoi dimanche 20 décembre à 21:00\, heure de Paris.\nLa page du mat
+ ch : https://baromatch.fr/matchs/deportivo-de-coruna-real-madrid-2026-12-
+ 20/
+URL:https://baromatch.fr/matchs/deportivo-de-coruna-real-madrid-2026-12-20/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

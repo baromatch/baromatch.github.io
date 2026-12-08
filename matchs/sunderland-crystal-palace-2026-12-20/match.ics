@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1rf0044qxcb6b1uuurb@baromatch.fr
+DTSTAMP:20261208T181600Z
+SEQUENCE:0
+DTSTART:20261220T140000Z
+DTEND:20261220T160000Z
+SUMMARY:Sunderland – Crystal Palace
+DESCRIPTION:Premier League · Sunderland AFC – Crystal Palace FC\nCoup d
+ ’envoi dimanche 20 décembre à 15:00\, heure de Paris.\nLa page du matc
+ h : https://baromatch.fr/matchs/sunderland-crystal-palace-2026-12-20/
+URL:https://baromatch.fr/matchs/sunderland-crystal-palace-2026-12-20/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

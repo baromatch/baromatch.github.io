@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1r7003sqxcbhexongt6@baromatch.fr
+DTSTAMP:20261208T181600Z
+SEQUENCE:0
+DTSTART:20261219T170000Z
+DTEND:20261219T190000Z
+SUMMARY:Milan – Como 1907
+DESCRIPTION:Serie A · AC Milan – Como 1907\nCoup d’envoi samedi 19 dé
+ cembre à 18:00\, heure de Paris.\nLa page du match : https://baromatch.f
+ r/matchs/milan-como-1907-2026-12-19/
+URL:https://baromatch.fr/matchs/milan-como-1907-2026-12-19/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

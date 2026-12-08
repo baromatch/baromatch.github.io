@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1ro004mqxcbk6m8vc4u@baromatch.fr
+DTSTAMP:20261208T181600Z
+SEQUENCE:0
+DTSTART:20261221T200000Z
+DTEND:20261221T220000Z
+SUMMARY:Athletic Club – Betis
+DESCRIPTION:LaLiga · Athletic Club – Real Betis Balompié\nCoup d’envo
+ i lundi 21 décembre à 21:00\, heure de Paris.\nLa page du match : https
+ ://baromatch.fr/matchs/athletic-club-betis-2026-12-21/
+URL:https://baromatch.fr/matchs/athletic-club-betis-2026-12-21/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

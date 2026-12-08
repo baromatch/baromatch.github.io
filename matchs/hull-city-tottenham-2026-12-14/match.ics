@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1qp0032qxcb1pn7t5se@baromatch.fr
+DTSTAMP:20261208T181600Z
+SEQUENCE:0
+DTSTART:20261214T200000Z
+DTEND:20261214T220000Z
+SUMMARY:Hull City – Tottenham
+DESCRIPTION:Premier League · Hull City AFC – Tottenham Hotspur\nCoup d
+ ’envoi lundi 14 décembre à 21:00\, heure de Paris.\nLa page du match 
+ : https://baromatch.fr/matchs/hull-city-tottenham-2026-12-14/
+URL:https://baromatch.fr/matchs/hull-city-tottenham-2026-12-14/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

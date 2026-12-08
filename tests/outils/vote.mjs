@@ -1,5 +1,5 @@
-// Le vote « On va où ? » d’une tablée, dans la forme où le serveur le renvoie (GET et POST /api/tablee/‹code›/vote, API_NEEDS_V2
-// § 66), et un faux serveur pour la page /t/‹code› : l’invitation du lien (409 « VOTE_EN_COURS » tant que le vote est ouvert),
+// Le vote « On va où ? » d’une tablée, dans la forme où le serveur le renvoie (GET et POST /api/tablee/‹code›/vote,
+// contrat du serveur), et un faux serveur pour la page /t/‹code› : l’invitation du lien (409 « VOTE_EN_COURS » tant que le vote est ouvert),
 // la lecture du vote et le bulletin. Aucun test n’appelle l’API de production.
 // Le serveur n’envoie aucun nom : le test « aucun nom » en ajoute exprès, que la page doit ignorer.
 import { API_TABLEE, enTetesCors } from './invitation.mjs';
@@ -48,7 +48,7 @@ const reponseDe = async (route, r) => {
 };
 
 // Le faux serveur. Une réponse : { statut, corps }, 'silence' (jamais), 'coupure' (échec réseau), ou une fonction qui la rend.
-//   invitation : GET /api/tablee/‹code›        (VOTE_EN_COURS par défaut)
+//   invitation : GET /api/tablee/‹code›        (VOTE_EN_COURS par défaut ; une liste : une par appel, la dernière se répète)
 //   lectures   : GET /api/tablee/‹code›/vote   (une par appel, la dernière se répète)
 //   bulletins  : POST /api/tablee/‹code›/vote  (une par appel, la dernière se répète ; par défaut : le vote avec le choix)
 // Il rend le journal des demandes : { invitations, lectures, bulletins } (chaque bulletin : { corps, entetes, adresse }).
@@ -79,7 +79,7 @@ export const simulerLeVote = async (page, { invitation = VOTE_EN_COURS, lectures
       return servir(route, choisir(lectures, journal.lectures.length - 1));
     }
     journal.invitations.push(requete);
-    return servir(route, invitation);
+    return servir(route, Array.isArray(invitation) ? choisir(invitation, journal.invitations.length - 1) : invitation);
   });
   return journal;
 };

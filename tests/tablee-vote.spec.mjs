@@ -1,5 +1,5 @@
 // « On va où ? » sur la page d’un lien de tablée (/t/‹code›, servie par 404.html et tablee.js) : un ami sans l’appli ouvre le
-// lien du groupe WhatsApp et vote en deux appuis, sans compte et sans nom (API_NEEDS_V2 § 66, demande 1). La page lit
+// lien du groupe WhatsApp et vote en deux appuis, sans compte et sans nom. La page lit
 // l’invitation, voit « VOTE_EN_COURS », lit le vote (2 ou 3 bars, leurs votes, leurs places, la fin), vote par un code tiré au
 // hasard par le navigateur, relit toutes les 30 s, et dit la fin : table gardée, sans place, annulé. Vote éteint, code inconnu,
 // serveur muet : une page claire, jamais cassée. L’invitation d’une tablée reste celle de tests/tablee.spec.mjs.
@@ -36,15 +36,15 @@ test('un lien de vote : le match, les 3 bars dans l’ordre de l’hôte avec le
   await expect(bars).toHaveCount(3);
   const lignes = await bars.evaluateAll((l) => l.map((b) => b.innerText.replace(/\s+/g, ' ').trim()));
   expect(lignes).toEqual([
-    'Le Comptoir 12 rue Oberkampf, 75011 Paris 12 places sur l’appli Assez de place pour la table 2 votes',
+    'Le Comptoir 12 rue Oberkampf, 75011 Paris 12 places en ligne Assez de place pour la table 2 votes',
     'Chez Lulu 8 rue de la Roquette, 75011 Paris Presque complet Pas assez de place pour toute la table 1 vote',
     'La Cantine 8 rue de la Roquette, 75011 Paris Complet Aucun vote',
   ]);
   await expect(page.locator('#tablee-vote-total')).toHaveText('3 personnes ont voté.');
-  await expect(page.locator('#tablee-vote-fin')).toHaveText('Le vote se ferme à 18 h 12, dans 42 min.');
+  await expect(page.locator('#tablee-vote-fin')).toHaveText('Le vote se ferme au plus tard à 18 h 12, dans 42 min.');
   // Rien d’une tablée qui n’existe pas encore : ni carte, ni « Tu n’as pas l’appli ? », ni la définition.
   for (const id of ['#tablee-carte', '#tablee-venir', '#tablee-definition', '#tablee-reessayer']) await expect(page.locator(id)).toBeHidden();
-  await expect(page.locator('.tablee__vote-prive')).toHaveText('Sans compte et sans nom : ton choix est lié à un code tiré au hasard par ton navigateur, jamais à ton nom. Ce que ça garde');
+  await expect(page.locator('.tablee__vote-prive')).toHaveText('Sans compte : ton choix est lié à un code tiré au hasard par ton navigateur, jamais à ton nom. Ce que ça garde');
   await expect(page.locator('.tablee__vote-prive a')).toHaveAttribute('href', '/confidentialite.html#on-va-ou');
   await expect(page.getByRole('link', { name: 'Me prévenir au lancement' })).toBeVisible();
   // Lire ne garde rien : pas de code tiré, rien dans le stockage, tant qu’on ne vote pas.
@@ -155,7 +155,7 @@ test('aucun nom : le serveur n’en envoie pas, et la page n’en montre aucun m
 // Les refus du serveur, dits avec les mots de la page (jamais le « reason »).
 for (const cas of [
   { nom: 'bar hors vote (400 REQUETE_INVALIDE)', reponse: { statut: 400, corps: { reason: 'REQUETE_INVALIDE' } }, dit: 'Ce bar ne fait pas partie du vote.' },
-  { nom: 'vote complet (409 VOTE_COMPLET)', reponse: { statut: 409, corps: { reason: 'VOTE_COMPLET' } }, dit: 'Le vote est complet. Le choix revient aux autres.' },
+  { nom: 'vote complet (409 VOTE_COMPLET)', reponse: { statut: 409, corps: { reason: 'VOTE_COMPLET' } }, dit: 'Le vote est complet : il y a déjà autant de votes que de places à la table.' },
   { nom: 'trop de demandes (429)', reponse: { statut: 429, corps: { reason: 'THROTTLED' } }, dit: 'Trop de demandes. Réessaie dans une minute.' },
   { nom: 'panne du serveur (500)', reponse: { statut: 500 }, dit: 'Ton vote n’est pas parti. Réessaie dans un moment.' },
   { nom: 'coupure du réseau', reponse: 'coupure', dit: 'Ton vote n’est pas parti. Réessaie dans un moment.' },
@@ -199,8 +199,19 @@ test('un code refusé deux fois : la page n’insiste pas, elle dit que le vote 
   expect(journal.bulletins).toHaveLength(2);
 });
 
-// Relire toutes les 30 s (le navigateur n’a pas de socket) tant que le vote est ouvert ou en cours de clôture ; s’arrêter à la fin.
+// Relire toutes les 30 s (la page ne reçoit rien toute seule) tant que le vote est ouvert ou en cours de clôture ; s’arrêter à la fin.
 const horloge = (page) => arreterLHorlogeA(page, MAINTENANT.getTime() + 1000);
+
+// Fait avancer l’horloge arrêtée, par petits pas, jusqu’à ce que le faux serveur ait reçu la n-ième lecture et que la page ait
+// eu le temps d’en traiter la réponse (sinon le pas suivant partirait avant que la page n’ait programmé sa relecture).
+const jusqua = async (page, journal, n) => {
+  for (let pas = 0; pas < 400 && journal.lectures.length < n; pas++) {
+    await page.clock.runFor(5_000);
+    await page.waitForTimeout(20);
+  }
+  expect(journal.lectures.length).toBe(n);
+  await page.waitForTimeout(150);
+};
 
 test('le vote se relit toutes les 30 s : les compteurs et le décompte suivent, le bouton touché garde le focus', async ({ page }) => {
   await horloge(page);
@@ -220,10 +231,10 @@ test('le vote se relit toutes les 30 s : les compteurs et le décompte suivent, 
   await expect(barre(page, 'Chez Lulu')).toContainText('3 votes');
   await expect(page.locator('#tablee-vote-total')).toHaveText('5 personnes ont voté.');
   // 30 s de plus : 41 min 29 s restent, dites « dans 42 min » (arrondi vers le haut, jamais « 0 » avant la fin).
-  await expect(page.locator('#tablee-vote-fin')).toHaveText('Le vote se ferme à 18 h 12, dans 42 min.');
+  await expect(page.locator('#tablee-vote-fin')).toHaveText('Le vote se ferme au plus tard à 18 h 12, dans 42 min.');
   expect(journal.lectures).toHaveLength(2);
   await page.clock.runFor(30_000);
-  await expect(page.locator('#tablee-vote-fin')).toHaveText('Le vote se ferme à 18 h 12, dans 41 min.');
+  await expect(page.locator('#tablee-vote-fin')).toHaveText('Le vote se ferme au plus tard à 18 h 12, dans 41 min.');
   expect(journal.lectures).toHaveLength(3);
   // Les boutons ne sont pas refaits : le focus du clavier est resté sur celui qu’il tenait.
   expect(await page.evaluate(() => document.activeElement.textContent)).toContain('Chez Lulu');
@@ -236,10 +247,10 @@ test('une relecture qui échoue laisse le vote affiché ; la suivante réussit',
   });
   await page.goto(LIEN);
   await expect(page.locator('.tablee__vote-bar')).toHaveCount(3);
-  await page.clock.runFor(30_000);
+  await jusqua(page, journal, 2);
   await expect(page.locator('.tablee__vote-bar')).toHaveCount(3);
   await expect(page.locator('#tablee-reessayer')).toBeHidden();
-  await page.clock.runFor(30_000);
+  await jusqua(page, journal, 3);
   await expect(barre(page, 'La Cantine')).toContainText('1 vote');
   expect(journal.lectures).toHaveLength(3);
 });
@@ -289,10 +300,94 @@ test('une table gardée sans bar que la page connaisse : « C’est réglé. »,
   await expect(page.locator('#tablee-etat')).toHaveText('La table est gardée. Demande le bar à la personne qui t’invite.');
 });
 
+test('la table gardée : le même lien répond l’invitation de la tablée, que la page montre (le bar, l’heure, les places)', async ({ page }) => {
+  await horloge(page);
+  const journal = await simulerLeVote(page, {
+    invitation: [VOTE_EN_COURS, { statut: 200, corps: INVITATION }],
+    lectures: [{ statut: 200, corps: LE_VOTE() }, { statut: 200, corps: LE_VOTE({ state: 'KEPT', outcome: { barId: 'bar_comptoir' } }) }],
+  });
+  await page.goto(LIEN);
+  await expect(page.locator('.tablee__vote-bar')).toHaveCount(3);
+  await page.clock.runFor(30_000);
+  await expect(page.locator('#tablee-titre')).toHaveText('Une place t’attend.');
+  await expect(page.locator('#tablee-etat')).toHaveText('Il reste 3 places à la table.');
+  await expect(page.locator('#tablee-heure')).toHaveText('Ce soir, coup d’envoi à 21 hArrivée prévue à 20 h 30');
+  await expect(page.locator('#tablee-vote')).toBeHidden();
+  expect(journal.invitations).toHaveLength(2);
+  await page.clock.runFor(120_000);
+  expect(journal.lectures).toHaveLength(2);
+});
+
+test('la table gardée dont l’invitation est pleine : « La table est pleine. », jamais une place promise', async ({ page }) => {
+  await horloge(page);
+  await simulerLeVote(page, {
+    invitation: [VOTE_EN_COURS, { statut: 200, corps: { ...INVITATION, open: 0, full: true } }],
+    lectures: [{ statut: 200, corps: LE_VOTE() }, { statut: 200, corps: LE_VOTE({ state: 'KEPT', outcome: { barId: 'bar_comptoir' } }) }],
+  });
+  await page.goto(LIEN);
+  await expect(page.locator('.tablee__vote-bar')).toHaveCount(3);
+  await page.clock.runFor(30_000);
+  await expect(page.locator('#tablee-titre')).toHaveText('La table est pleine.');
+});
+
+// Une relecture refusée : trop de demandes ou panne passagère, le vote reste ; le vote qui n’existe plus, pas de boutons vivants.
+test('une relecture refusée par 429 ou 500 laisse le vote affiché et réessaie', async ({ page }) => {
+  await horloge(page);
+  const journal = await simulerLeVote(page, { lectures: [{ statut: 200, corps: LE_VOTE() }, { statut: 429 }, { statut: 500 }, { statut: 200, corps: LE_VOTE({ totalVotes: 9 }) }] });
+  await page.goto(LIEN);
+  await expect(page.locator('.tablee__vote-bar')).toHaveCount(3);
+  for (let n = 2; n <= 4; n++) {
+    await jusqua(page, journal, n);
+    await expect(page.locator('.tablee__vote-bar')).toHaveCount(3);
+  }
+  await expect(page.locator('#tablee-vote-total')).toHaveText('9 personnes ont voté.');
+  expect(journal.lectures).toHaveLength(4);
+});
+
+test('une relecture qui répond 410 : plus de boutons vivants ni de relecture, la panne', async ({ page }) => {
+  await horloge(page);
+  const journal = await simulerLeVote(page, { lectures: [{ statut: 200, corps: LE_VOTE() }, { statut: 410 }] });
+  await page.goto(LIEN);
+  await expect(page.locator('.tablee__vote-bar')).toHaveCount(3);
+  await page.clock.runFor(30_000);
+  await expect(page.locator('#tablee-etat')).toHaveText(PANNE_DU_VOTE);
+  await expect(page.locator('#tablee-vote')).toBeHidden();
+  await page.clock.runFor(120_000);
+  expect(journal.lectures).toHaveLength(2);
+});
+
+// Les réponses arrivent dans le désordre : une lecture plus ancienne que celle déjà montrée n’écrit plus rien.
+test('une lecture partie avant un vote et arrivée après lui ne fait pas revenir les compteurs en arrière', async ({ page }) => {
+  const lenteEtVieille = () => new Promise((suite) => setTimeout(() => suite({ statut: 200, corps: LE_VOTE() }), 700));
+  const journal = await ouvrir(page, { lectures: [{ statut: 200, corps: LE_VOTE() }, lenteEtVieille] });
+  await expect(page.locator('.tablee__vote-bar')).toHaveCount(3);
+  // L’onglet revient : une lecture part, lente ; le vote part ensuite et revient d’abord.
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect.poll(() => journal.lectures.length).toBe(2);
+  await barre(page, 'Le Comptoir').click();
+  await expect(barre(page, 'Le Comptoir')).toContainText('3 votes');
+  await page.waitForTimeout(1_000);
+  await expect(barre(page, 'Le Comptoir')).toContainText('3 votes');
+  await expect(barre(page, 'Le Comptoir')).toContainText('Ton choix');
+  await expect(page.locator('#tablee-vote-total')).toHaveText('4 personnes ont voté.');
+});
+
+test('un deuxième appui pendant que le premier vote part : « Un instant », un seul bulletin ; ensuite le vote se change', async ({ page }) => {
+  const lent = (corps) => new Promise((suite) => setTimeout(() => suite({ statut: 200, corps: APRES_UN_VOTE(LE_VOTE(), corps.barId) }), 600));
+  const journal = await ouvrir(page, { bulletins: [lent] });
+  await barre(page, 'Le Comptoir').click();
+  await barre(page, 'Chez Lulu').click();
+  await expect(page.locator('#tablee-vote-message')).toHaveText('Un instant : ton vote part.');
+  await expect(barre(page, 'Le Comptoir')).toHaveAttribute('aria-pressed', 'true');
+  expect(journal.bulletins).toHaveLength(1);
+  await barre(page, 'Chez Lulu').click();
+  await expect.poll(() => journal.bulletins.length).toBe(2);
+});
+
 // Un vote fini sans table : le lien répond 410 (« LIEN_EXPIRE »), la page lit alors le vote pour dire pourquoi.
 for (const cas of [
-  { nom: 'sans place (NO_PLACE)', etat: 'NO_PLACE', titre: 'Aucune table n’a pu être gardée.', dit: 'Aucun des bars n’avait la place pour toute la table. Demande à la personne qui t’invite : elle peut encore choisir un bar.' },
-  { nom: 'annulé (CANCELLED)', etat: 'CANCELLED', titre: 'Le vote est annulé.', dit: 'La personne qui l’avait lancé l’a arrêté. Demande-lui où vous allez.' },
+  { nom: 'sans place (NO_PLACE)', etat: 'NO_PLACE', titre: 'Aucune table n’a pu être gardée.', dit: 'Aucun des bars n’avait la place pour toute la table. Demande à la personne qui t’invite où vous allez.' },
+  { nom: 'annulé (CANCELLED)', etat: 'CANCELLED', titre: 'Le vote est annulé.', dit: 'Le vote a été arrêté. Demande à la personne qui t’invite où vous allez.' },
 ]) {
   test(`un vote ${cas.nom} : « ${cas.titre} », rien d’autre que « Me prévenir au lancement »`, async ({ page }) => {
     const journal = await ouvrir(page, { invitation: { statut: 410, corps: { reason: 'LIEN_EXPIRE' } }, lectures: [{ statut: 200, corps: LE_VOTE({ state: cas.etat }) }] });
@@ -354,6 +449,8 @@ test('un serveur muet 8 s en lisant le vote : la panne ; « Réessayer » relit 
   await horloge(page);
   const journal = await simulerLeVote(page, { lectures: ['silence', { statut: 200, corps: LE_VOTE() }] });
   await page.goto(LIEN);
+  // Le minuteur de 8 s part avec la lecture du vote : on attend qu’elle soit partie avant de faire avancer l’horloge.
+  await expect.poll(() => journal.lectures.length).toBe(1);
   await page.clock.runFor(7_900);
   await expect(page.locator('#tablee-etat')).toHaveText('On regarde l’invitation…');
   await page.clock.runFor(200);
@@ -467,7 +564,7 @@ test.describe('la page Confidentialité', () => {
     const vote = normaliser(await page.locator('#on-va-ou').evaluate((h) => { let t = ''; for (let e = h.nextElementSibling; e && e.tagName !== 'H3'; e = e.nextElementSibling) t += ` ${e.innerText}`; return t; }));
     expect(vote).toContain('sans compte et sans nom');
     expect(vote).toContain('ce code et le bar que tu as choisi, dans son stockage local');
-    expect(vote.toLowerCase()).toContain('si tu effaces les données du site dans ton navigateur, il les oublie');
+    expect(vote).toContain('Ton navigateur les garde jusqu’à ce que tu effaces les données du site.');
     expect(vote).not.toMatch(/!/);
     // Le lien de la page de vote arrive ici, à cette ancre.
     await expect(page.locator('#on-va-ou')).toHaveCount(1);

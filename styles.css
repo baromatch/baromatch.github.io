@@ -947,42 +947,6 @@ html:has(form:target, section:target form) .pied{ padding-bottom: 40px; }
 .tablee__ouvrir .tablee__ouvrir-lien{ margin-top: 10px; text-decoration: none; }
 .tablee__bouton{ margin-top: 20px; }
 .tablee__appli:has(> [hidden]){ margin-top: 12px; padding-top: 0; border-top: 0; text-align: center; }
-/* « On va où ? » : le vote d’une tablée. Un bouton par bar, pleine largeur ; le bar choisi prend l’ambre (le choix de qui regarde). */
-.tablee__vote{ margin-top: 24px; text-align: left; }
-.tablee__vote[hidden]{ display: none; }
-.tablee .tablee__vote-match{ margin: 0; max-width: none; color: var(--texte-doux); }
-.tablee .tablee__vote-match strong{ display: block; color: var(--texte); font-size: 1.125rem; line-height: 1.3; overflow-wrap: anywhere; }
-.tablee__vote-liste{ list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 12px; }
-.tablee__vote-bar{
-  display: grid;
-  gap: 4px;
-  width: 100%;
-  min-height: 44px;
-  padding: 16px 20px;
-  border: 1px solid var(--trait);
-  border-radius: 20px;
-  background: var(--nuit-releve);
-  color: var(--texte);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.tablee__vote-bar:hover{ background: var(--verre-fort); }
-.tablee__vote-bar[aria-pressed="true"]{ border-color: var(--ambre); box-shadow: inset 0 0 0 1px var(--ambre); }
-.tablee__vote-bar[aria-disabled="true"]{ cursor: default; }
-.tablee__vote-bar[aria-disabled="true"]:hover{ background: var(--nuit-releve); }
-.tablee__vote-bar span{ display: block; overflow-wrap: anywhere; }
-.tablee__vote-bar span[hidden]{ display: none; }
-.tablee__vote-nom{ font-size: 1.125rem; font-weight: 700; line-height: 1.3; }
-.tablee__vote-adresse, .tablee__vote-places, .tablee__vote-assez{ color: var(--texte-doux); font-size: 1rem; }
-.tablee__vote-pied{ display: flex !important; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin-top: 4px; font-weight: 700; }
-.tablee__vote-choix{ color: var(--ambre); }
-.tablee .tablee__vote-message{ margin: 16px 0 0; max-width: none; color: var(--texte); font-weight: 600; }
-.tablee .tablee__vote-message:empty{ display: none; }
-.tablee .tablee__vote-total{ margin: 16px 0 0; max-width: none; color: var(--texte-doux); }
-.tablee .tablee__vote-fin{ margin: 4px 0 0; max-width: none; color: var(--texte-doux); }
-.tablee .tablee__vote-total[hidden], .tablee .tablee__vote-fin[hidden]{ display: none; }
-.tablee .tablee__vote-prive{ margin: 16px 0 0; max-width: none; color: var(--texte-discret); font-size: 0.9375rem; }
 :root.jour{
   --fond: #FAF7F1;
   --fond-releve: #F3EEE5;

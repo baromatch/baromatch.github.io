@@ -42,7 +42,7 @@
   var ANDROID = /Android/i.test(navigator.userAgent || "");
   var PAQUET = "fr.baromatch.app";
   var SANS_L_APPLI = "https://baromatch.fr/testeurs-android.html";
-  // « On va où ? » : le vote se relit toutes les 30 secondes (le navigateur n’a pas de socket) tant qu’il est ouvert ou
+  // « On va où ? » : le vote se relit de 30 s en 30 s (la page ne reçoit rien toute seule) tant qu’il est ouvert ou
   // en cours de clôture. Le code de celui qui vote : 22 à 64 caractères de base64url, tirés au hasard par ce navigateur
   // (24 octets ici : 192 bits). La clé du stockage local nomme le code du lien : un code par vote, jamais le même d’un vote
   // à l’autre.
@@ -219,12 +219,20 @@
     ddHeure.parentNode.hidden = !coup;
   }
 
-  function afficher(invitation) {
+  function champsDeLInvitation(invitation) {
     var bar = invitation && invitation.bar;
     var nomBar = bar && texte(bar.name);
     var match = nomDuMatch(invitation && invitation.match);
     var coup = date(invitation && invitation.kickoffAt);
-    if (!nomBar || !match || !coup) return indisponible();
+    return nomBar && match && coup ? { nomBar: nomBar, match: match, coup: coup } : null;
+  }
+
+  function afficher(invitation) {
+    var champs = champsDeLInvitation(invitation);
+    if (!champs) return indisponible();
+    var nomBar = champs.nomBar;
+    var match = champs.match;
+    var coup = champs.coup;
 
     remplirLaCarte(texte(invitation.bar.address), invitation.arrivalTime ? date(invitation.arrivalTime) : null, nomBar, match, coup);
     var libres = typeof invitation.open === "number" ? invitation.open : null;
@@ -406,7 +414,7 @@
     if (b.places === "NO_ONLINE_PLACES") return ["Sans place en ligne"];
     if (b.places === "ALMOST_FULL") return ["Presque complet", assez("Assez de place pour la table", "Pas assez de place pour toute la table")];
     if (b.places === "AVAILABLE") {
-      return [b.restantes ? pluriel(b.restantes, "place sur l’appli", "places sur l’appli") : "Des places sur l’appli", assez("Assez de place pour la table", "Pas assez de place pour toute la table")];
+      return [b.restantes ? pluriel(b.restantes, "place en ligne", "places en ligne") : "Des places en ligne", assez("Assez de place pour la table", "Pas assez de place pour toute la table")];
     }
     return [];
   }
@@ -422,7 +430,7 @@
   // « dans 42 min », « dans 1 h 15 » : le temps qui reste, lu sur l’horloge du téléphone ; l’heure de fin, elle, vient du serveur.
   function dirLeReste(fin) {
     var minutes = Math.ceil((fin.getTime() - Date.now()) / 60000);
-    if (minutes <= 0) return "à l’instant";
+    if (minutes <= 0) return "";
     if (minutes < 60) return "dans " + minutes + " min";
     var reste = minutes % 60;
     return "dans " + Math.floor(minutes / 60) + " h" + (reste ? " " + reste : "");
@@ -489,7 +497,7 @@
 
   var leVote = null;        // le dernier vote lu (réduit), tant que la page est sur « vote »
   var minuteurDuVote = null;
-  var envoiEnCours = false;
+  var envoiTour = 0;        // le tour de la page dont un bulletin est parti sans réponse (0 : aucun)
 
   function arreterLeVote() {
     clearTimeout(minuteurDuVote);
@@ -508,12 +516,30 @@
     aller("panne", "Une tablée t’attend.", "Le vote ne s’affiche pas pour l’instant. Réessaie dans un moment, ou demande le bar à la personne qui t’invite.");
   }
 
+  // Chaque lecture et chaque bulletin prend un numéro à son départ : la réponse d’une lecture plus ancienne que celle déjà
+  // montrée n’écrit plus rien (le vote ne revient pas en arrière, un vote fini ne se rouvre pas).
+  var ordreParti = 0;
+  var ordreMontre = 0;
+
+  function perimee(ordre) {
+    if (ordre < ordreMontre) return true;
+    ordreMontre = ordre;
+    return false;
+  }
+
   function lireLeVote(code, tour, relecture) {
+    var ordre = ++ordreParti;
     demander("GET", "/tablee/" + encodeURIComponent(code) + "/vote").then(function (reponse) {
       if (tour !== tourCourant) return;
       proteger(function () {
         if (reponse.statut === 404) return inconnu();
-        if (reponse.statut !== 200) return relecture ? programmerLaRelecture(code, tour) : indisponibleDuVote();
+        if (reponse.statut !== 200) {
+          // Trop de demandes ou une panne passagère : le vote reste affiché, la relecture suivante réessaie. Tout autre refus
+          // (le vote n’existe plus) ne laisse pas des boutons vivants : la panne.
+          if (relecture && (reponse.statut === 429 || reponse.statut >= 500)) return programmerLaRelecture(code, tour);
+          return indisponibleDuVote();
+        }
+        if (perimee(ordre)) return;
         montrerLeVote(code, tour, reponse.corps);
       });
     }, function () {
@@ -540,17 +566,19 @@
   }
 
   function aucuneTable() {
-    aller("fermee", "Aucune table n’a pu être gardée.", "Aucun des bars n’avait la place pour toute la table. Demande à la personne qui t’invite : elle peut encore choisir un bar.");
+    aller("fermee", "Aucune table n’a pu être gardée.", "Aucun des bars n’avait la place pour toute la table. Demande à la personne qui t’invite où vous allez.");
   }
 
   function voteAnnule() {
-    aller("fermee", "Le vote est annulé.", "La personne qui l’avait lancé l’a arrêté. Demande-lui où vous allez.");
+    aller("fermee", "Le vote est annulé.", "Le vote a été arrêté. Demande à la personne qui t’invite où vous allez.");
   }
 
   function majDuDecompte() {
     if (!leVote) return;
     var ouvert = leVote.etat === "OPEN" && leVote.fin;
-    fixer(voteFin, ouvert ? "Le vote se ferme à " + heures(leVote.fin) + ", " + dirLeReste(leVote.fin) + "." : "");
+    // L’hôte peut finir le vote plus tôt (« On y va ») : l’heure est celle du plus tard.
+    var reste = ouvert ? dirLeReste(leVote.fin) : "";
+    fixer(voteFin, !ouvert ? "" : reste ? "Le vote se ferme au plus tard à " + heures(leVote.fin) + ", " + reste + "." : "Le vote est sur le point de se fermer.");
   }
 
   function programmerLaRelecture(code, tour) {
@@ -558,7 +586,7 @@
     minuteurDuVote = setTimeout(function () {
       if (tour !== tourCourant || !leVote) return;
       // Un onglet caché ne relit pas : il relira dès qu’il revient (ecouterLeRetour).
-      if (document.hidden) return programmerLaRelecture(code, tour);
+      if (document.hidden || envoiTour === tour) return programmerLaRelecture(code, tour);
       lireLeVote(code, tour, true);
     }, PAS_DU_VOTE_MS);
   }
@@ -567,7 +595,8 @@
     var lu = lireLeFormat(brut);
     if (!lu) return indisponibleDuVote();
 
-    if (lu.etat === "KEPT") return montrerLaTableGardee(lu);
+    if (lu.etat === "KEPT" || lu.etat === "NO_PLACE" || lu.etat === "CANCELLED") arreterLeVote();
+    if (lu.etat === "KEPT") return chercherLInvitationGardee(code, tour, lu);
     if (lu.etat === "NO_PLACE") return aucuneTable();
     if (lu.etat === "CANCELLED") return voteAnnule();
     if (lu.etat !== "OPEN" && lu.etat !== "CLOSING") return indisponibleDuVote();
@@ -590,8 +619,21 @@
     programmerLaRelecture(code, tour);
   }
 
-  // Le vote est fini et la table gardée : la carte du bar choisi, et ce que dit déjà le lien d’une invitation. (Le même
-  // lien, rouvert, répond désormais l’invitation de la tablée.)
+  // Le vote est fini et la table gardée : le même lien répond désormais l’invitation de la tablée (le bar, l’heure, les
+  // places qui restent), que la page montre comme à l’ouverture d’un lien de tablée. Si elle ne se lit pas encore, la carte du
+  // bar choisi, faite du vote lui-même.
+  function chercherLInvitationGardee(code, tour, lu) {
+    demander("GET", "/tablee/" + encodeURIComponent(code)).then(function (reponse) {
+      if (tour !== tourCourant) return;
+      proteger(function () {
+        if (reponse.statut === 200 && champsDeLInvitation(reponse.corps)) return afficher(reponse.corps);
+        montrerLaTableGardee(lu);
+      });
+    }, function () {
+      if (tour === tourCourant) proteger(function () { montrerLaTableGardee(lu); });
+    });
+  }
+
   function montrerLaTableGardee(lu) {
     var choisi = lu.gardee ? barDuVote(lu, lu.gardee) : null;
     if (!choisi) {
@@ -609,7 +651,8 @@
 
   function voter(code, barId) {
     var lu = leVote;
-    if (!lu || envoiEnCours) return;
+    if (!lu) return;
+    if (envoiTour === tourCourant) return dire("Un instant : ton vote part.");
     if (lu.etat !== "OPEN") return dire("Le vote est fini.");
     var bar = barDuVote(lu, barId);
     if (!bar) return dire("Ce bar ne fait pas partie du vote.");
@@ -621,25 +664,26 @@
     }
     // Noté avant l’envoi : si la réponse se perd, le même code revotera le même bulletin au lieu d’en ouvrir un second.
     ecrireLaMemoire(code, { jeton: memoire.jeton, choix: memoire.choix });
-    envoiEnCours = true;
-    envoyerLeVote(code, tourCourant, bar, memoire.jeton, false);
+    envoiTour = tourCourant;
+    envoyerLeVote(code, tourCourant, bar, memoire.jeton, false, ++ordreParti);
   }
 
-  function envoyerLeVote(code, tour, bar, jeton, secondeFois) {
+  function envoyerLeVote(code, tour, bar, jeton, secondeFois, ordre) {
     demander("POST", "/tablee/" + encodeURIComponent(code) + "/vote", { barId: bar.id, voterToken: jeton }).then(function (reponse) {
-      if (tour !== tourCourant) { envoiEnCours = false; return; }
+      if (tour !== tourCourant) return;
       var raison = reponse.corps && reponse.corps.reason;
       // Le code refusé comme mal formé : un code neuf, une seule fois (un bug de la page, jamais dit à celui qui vote).
       if (reponse.statut === 400 && raison === "JETON_INVALIDE" && !secondeFois) {
         var neuf = tirerUnJeton();
         if (neuf) {
           ecrireLaMemoire(code, { jeton: neuf, choix: null });
-          return envoyerLeVote(code, tour, bar, neuf, true);
+          return envoyerLeVote(code, tour, bar, neuf, true, ordre);
         }
       }
-      envoiEnCours = false;
+      if (envoiTour === tour) envoiTour = 0;
       proteger(function () {
         if (reponse.statut === 200) {
+          if (perimee(ordre)) return;
           var apres = lireLeFormat(reponse.corps);
           if (!apres) return dire("Ton vote est parti, mais la page ne sait pas l’afficher. Recharge-la.");
           var choisi = barDuVote(apres, apres.choix) ? apres.choix : bar.id;
@@ -654,20 +698,20 @@
           dire("Le vote est fini.");
           return lireLeVote(code, tour, true);
         }
-        if (reponse.statut === 409 && raison === "VOTE_COMPLET") return dire("Le vote est complet. Le choix revient aux autres.");
+        if (reponse.statut === 409 && raison === "VOTE_COMPLET") return dire("Le vote est complet : il y a déjà autant de votes que de places à la table.");
         if (reponse.statut === 400 && raison === "REQUETE_INVALIDE") return dire("Ce bar ne fait pas partie du vote.");
         if (reponse.statut === 429) return dire("Trop de demandes. Réessaie dans une minute.");
         dire("Ton vote n’est pas parti. Réessaie dans un moment.");
       });
     }, function () {
-      envoiEnCours = false;
+      if (envoiTour === tour) envoiTour = 0;
       if (tour === tourCourant) dire("Ton vote n’est pas parti. Réessaie dans un moment.");
     });
   }
 
   // Un onglet qui revient (le téléphone se rallume, on revient de WhatsApp) relit le vote tout de suite plutôt que d’attendre.
   document.addEventListener("visibilitychange", function () {
-    if (document.hidden || !leVote) return;
+    if (document.hidden || !leVote || envoiTour === tourCourant) return;
     clearTimeout(minuteurDuVote);
     lireLeVote(code, tourCourant, true);
   });

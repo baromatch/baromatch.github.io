@@ -210,16 +210,16 @@
   "/ce-soir/": {
    "type": "ce-soir",
    "cle": "ce-soir",
-   "empreinte": "5_tU6jL5GfGd7IY6riNyhQ",
-   "change": "2026-12-07",
+   "empreinte": "30WNFdOk8w1kimDRD5_ONg",
+   "change": "2026-12-08",
    "indexable": false,
    "bars": []
   },
   "/ce-soir/partage.png": {
    "type": "partage",
    "cle": "ce-soir",
-   "empreinte": "T_bAyIcbNV_s5VZpBiQgJA",
-   "change": "2026-12-07",
+   "empreinte": "Jwq_VDwrJCilXoltpm7ndQ",
+   "change": "2026-12-08",
    "indexable": false
   },
   "/en/": {
@@ -634,15 +634,6 @@
    "indexable": false,
    "bars": []
   },
-  "/en/matches/psg-troyes-2026-11-07/": {
-   "type": "match-en",
-   "cle": "psg-troyes-2026-11-07",
-   "date": "2026-11-07T19:45:00.000Z",
-   "empreinte": "ZHRliJ-rbjNYV-rha2XcsA",
-   "change": "2026-11-29",
-   "indexable": false,
-   "bars": []
-  },
   "/en/matches/real-madrid-eindhoven-2026-11-24/": {
    "type": "match-en",
    "cle": "real-madrid-eindhoven-2026-11-24",
@@ -717,8 +708,8 @@
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "Dx6x3J6DEP2pr-M8OLA3iA",
-   "change": "2026-12-07",
+   "empreinte": "eNC1Iu8RIlsULUAgQY3X6w",
+   "change": "2026-12-08",
    "indexable": false,
    "bars": []
   },
@@ -785,23 +776,23 @@
   "/matchs/affiche/": {
    "type": "affiche",
    "cle": "affiche",
-   "empreinte": "_NuxdbH-kttxmoCELdegWw",
-   "change": "2026-12-07",
+   "empreinte": "-fSKPouGcP_lAd6HfCwaZA",
+   "change": "2026-12-08",
    "indexable": true,
    "bars": []
   },
   "/matchs/affiche/partage.png": {
    "type": "partage",
    "cle": "affiche",
-   "empreinte": "Y7XGECCELv1FLzvzs7Ancg",
-   "change": "2026-12-07",
+   "empreinte": "IX2qFc0hlq7xJuaGCoZvfA",
+   "change": "2026-12-08",
    "indexable": false
   },
   "/matchs/affiche/pour-le-patron/": {
    "type": "affiche-patron",
    "cle": "pour-le-patron",
-   "empreinte": "dMp6qwCZ7t1jcnpPfpZ7yw",
-   "change": "2026-12-07",
+   "empreinte": "FtCTvMKpwliiFk9PLo6w1w",
+   "change": "2026-12-08",
    "indexable": false,
    "bars": []
   },
@@ -1246,36 +1237,6 @@
      "court": "OM",
      "nom": "Olympique de Marseille",
      "slug": "olympique-de-marseille"
-    }
-   }
-  },
-  "/matchs/auxerre-paris-fc-2026-11-07/": {
-   "type": "match",
-   "cle": "auxerre-paris-fc-2026-11-07",
-   "date": "2026-11-07T16:15:00.000Z",
-   "empreinte": "RYR2NZj5jG-y1-4_v32LZg",
-   "change": "2026-11-29",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "auxerre-paris-fc-2026-11-07",
-    "ids": [
-     "cmv6e5k7s002zryqjmqat0nt8"
-    ],
-    "debut": "2026-11-07T16:15:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Ligue 1",
-    "domicile": {
-     "cle": "auxerre",
-     "court": "Auxerre",
-     "nom": "AJ Auxerre",
-     "slug": "aj-auxerre"
-    },
-    "exterieur": {
-     "cle": "paris-fc",
-     "court": "Paris FC",
-     "nom": "Paris FC",
-     "slug": "paris-fc"
     }
    }
   },
@@ -4175,36 +4136,6 @@
     }
    }
   },
-  "/matchs/psg-troyes-2026-11-07/": {
-   "type": "match",
-   "cle": "psg-troyes-2026-11-07",
-   "date": "2026-11-07T19:45:00.000Z",
-   "empreinte": "2XIH8pP5xGmv6tfiHbeSyQ",
-   "change": "2026-11-29",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "psg-troyes-2026-11-07",
-    "ids": [
-     "cmv6e5k8g0031ryqjcvt3ifw9"
-    ],
-    "debut": "2026-11-07T19:45:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Ligue 1",
-    "domicile": {
-     "cle": "psg",
-     "court": "PSG",
-     "nom": "Paris Saint-Germain",
-     "slug": "paris-saint-germain"
-    },
-    "exterieur": {
-     "cle": "troyes",
-     "court": "Troyes",
-     "nom": "ESTAC Troyes",
-     "slug": "estac-troyes"
-    }
-   }
-  },
   "/matchs/real-madrid-deportivo-alaves-2026-11-28/": {
    "type": "match",
    "cle": "real-madrid-deportivo-alaves-2026-11-28",
@@ -4812,36 +4743,6 @@
      "court": "Fiorentina",
      "nom": "ACF Fiorentina",
      "slug": "acf-fiorentina"
-    }
-   }
-  },
-  "/matchs/valencia-real-madrid-2026-11-07/": {
-   "type": "match",
-   "cle": "valencia-real-madrid-2026-11-07",
-   "date": "2026-11-07T20:00:00.000Z",
-   "empreinte": "TeP5odTGVQKg_7Fx7gEnpA",
-   "change": "2026-11-29",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "valencia-real-madrid-2026-11-07",
-    "ids": [
-     "cmvxrada30002fkaxczfjnsxs"
-    ],
-    "debut": "2026-11-07T20:00:00.000Z",
-    "heureConfirmee": true,
-    "competition": "LaLiga",
-    "domicile": {
-     "cle": "valencia",
-     "court": "Valencia",
-     "nom": "Valencia CF",
-     "slug": "valencia-cf"
-    },
-    "exterieur": {
-     "cle": "real-madrid",
-     "court": "Real Madrid",
-     "nom": "Real Madrid C.F.",
-     "slug": "real-madrid-c-f"
     }
    }
   },
@@ -5892,7 +5793,7 @@
   }
  },
  "accueil": {
-  "empreinte": "Lh3USmuFeO4yzdCdOX5PJg",
-  "change": "2026-12-07"
+  "empreinte": "1LYLU-8xrUTD5RQvjXWptw",
+  "change": "2026-12-08"
  }
 }

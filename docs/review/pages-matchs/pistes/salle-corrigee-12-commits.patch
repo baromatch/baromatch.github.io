@@ -1,0 +1,2269 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 1 Dec 2026 10:07:19 +0000
+Subject: [PATCH 01/12] =?UTF-8?q?La=20salle=20:=20chaque=20page=20de=20mat?=
+ =?UTF-8?q?ch=20a=20sa=20salle=20dessin=C3=A9e,=20aux=20couleurs=20de=20se?=
+ =?UTF-8?q?s=20deux=20clubs?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+La une de la page d'un match : une ligne courte (le fil raccourci au téléphone, la langue
+sur la même ligne), la salle du match (generateur/salle.mjs : les gens aux couleurs des deux
+clubs, l'écran du fond qui montre les deux disques et l'heure, ta place à l'ambre), le match en
+tableau d'affichage (l'heure en grand entre les deux insignes), le verdict en une phrase et la
+seule action ambre ; l'agenda et le partage groupés dessous. Le plan de Paris seulement avec de
+vrais bars de Paris. « Ce soir » a la salle du soir (un écran par match), la page d'un bar sa
+salle d'après ce qu'il dit de lui, l'agenda le mur des écharpes des clubs.
+
+Vérifié : les deux sites d'exemple se construisent sans page refusée ; captures 390 et 1440.
+---
+ generateur/agenda.mjs         |  15 +-
+ generateur/ce-soir.mjs        |  18 +-
+ generateur/contenu/salle.json |  14 ++
+ generateur/gabarits.mjs       |  34 ++-
+ generateur/pages.mjs          |  75 ++++--
+ generateur/plan.mjs           |   5 +-
+ generateur/salle.mjs          | 430 ++++++++++++++++++++++++++++++++++
+ regarder.css                  | 109 +++++++++
+ 8 files changed, 669 insertions(+), 31 deletions(-)
+ create mode 100644 generateur/contenu/salle.json
+ create mode 100644 generateur/salle.mjs
+
+diff --git a/generateur/agenda.mjs b/generateur/agenda.mjs
+--- a/generateur/agenda.mjs
++++ b/generateur/agenda.mjs
+@@ -23,12 +23,13 @@ import path from 'node:path';
+ import { DOSSIER_GENERATEUR } from './contenu.mjs';
+ import { DUREE_MATCH_MS, HEURE_MS, JOUR_MS } from './donnees.mjs';
+ import { empreinte } from './etat.mjs';
+-import { appel, fil, FOND_DES_PAGES, insecables, page } from './gabarits.mjs';
++import { appel, figureDeLaSalle, fil, FOND_DES_PAGES, insecables, page } from './gabarits.mjs';
+ import { insigne, TAILLES } from './insigne.mjs';
+ import { heureDeParis, jourDeParis, jourEnLettres } from './heure.mjs';
+ import { echapperTexte, ecrireLeFichier, instantUtc, jourIcal, lendemain } from './ical.mjs';
+ import { adresseDe, cheminDuMatch, filDAriane, pageWeb } from './jsonld.mjs';
+ import { accorder, echapper as e, enumerer, nettoyer } from './texte.mjs';
++import { murDesEcharpes, TEXTES_DE_LA_SALLE } from './salle.mjs';
+ 
+ export const TEXTES = JSON.parse(readFileSync(path.join(DOSSIER_GENERATEUR, 'contenu', 'agenda.json'), 'utf8'));
+ export const CHEMIN_AGENDA = '/agenda/';
+@@ -103,14 +104,15 @@ export const resumerLesAgendas = (donnees) => {
+ // Sous le jour et l’heure du match : « Ajouter à mon agenda » (son fichier, quand il en a un), et l’agenda de chacun de
+ // ses clubs de Ligue 1 (sinon, la page agenda/). Des liens, rien qui dépende de JavaScript ; chaque club, une capsule de
+ // 44 px (regarder.css), sans virgule entre elles.
+-export const blocDuMatch = (match, { clubsSuivis, fichier }) => {
++// entre : ce qui se range entre le bouton et l’agenda des clubs (le bloc « Partager », sur la page d’un match).
++export const blocDuMatch = (match, { clubsSuivis, fichier, entre = '' }) => {
+   const t = TEXTES.match;
+   const clubs = [match.domicile, match.exterieur].filter((c) => clubsSuivis.has(c.cle));
+   const suite = clubs.length
+     ? `<p class="regarder-agenda__clubs">${e(t.suis)} ${clubs.map((c) => `<a href="${CHEMIN_AGENDA}#${ancreDuClub(c.cle)}">${e(c.court)}</a>`).join(' ')}</p>`
+     : `<p class="regarder-agenda__clubs"><a href="${CHEMIN_AGENDA}">${e(TEXTES.lien)}</a></p>`;
+   return `<div class="regarder-agenda">
+-    ${fichier ? `<a class="regarder-agenda__bouton" href="${cheminDuFichierDuMatch(match)}" type="text/calendar">${e(t.ajouter)}</a>\n    ` : ''}${suite}
++    ${fichier ? `<a class="regarder-agenda__bouton" href="${cheminDuFichierDuMatch(match)}" type="text/calendar">${e(t.ajouter)}</a>\n    ` : ''}${entre ? `${entre}\n    ` : ''}${suite}
+   </div>`;
+ };
+ 
+@@ -154,13 +156,18 @@ export const fabriquerLaPageAgenda = ({ donnees, contenu, cadre, avecPresse = fa
+     type: 'agenda', cle: 'agenda', date: null, chemin, indexable: donnees.bars.length >= BARS_POUR_L_AGENDA || resume.horizon !== null, titre: t.titre, description: t.description, barsNommes: [],
+     jsonld: [pageWeb({ chemin, titre: t.titre, description: t.description }), filDAriane(etapes)],
+     corps: `${fil(etapes)}
++<div class="une une--agenda">
++${figureDeLaSalle(murDesEcharpes(resume.clubs), TEXTES_DE_LA_SALLE.legendeAgenda)}
++<div class="une__texte">
+ <header class="regarder-tete">
+   <h1 class="regarder-titre">${e(t.titrePage)}</h1>
+   <p class="regarder-chapeau">${e(t.chapeau)}</p>
+   <p class="regarder-chapeau">${e(t.suit)}</p>
+   <p class="regarder-chapeau">${e(contenuDesAgendas)}</p>
+ </header>
+-<section class="regarder-section" aria-labelledby="titre-clubs">
++</div>
++</div>
++<section class="regarder-section regarder-clubs" aria-labelledby="titre-clubs">
+   <h2 id="titre-clubs">${e(t.titreClubs)}</h2>
+ ${resume.clubs.length ? `  <p>${e(t.mode)}</p>
+   <ul class="regarder-cartes">
+diff --git a/generateur/ce-soir.mjs b/generateur/ce-soir.mjs
+--- a/generateur/ce-soir.mjs
++++ b/generateur/ce-soir.mjs
+@@ -18,10 +18,11 @@ import { DUREE_MATCH_MS, HEURE_MS } from './donnees.mjs';
+ import { heureDeParis, heureDuJour, jourDeParis, jourEnLettres } from './heure.mjs';
+ import { accorder, capitale, echapper as e, enumerer } from './texte.mjs';
+ import { adresseDe, ancreDeLaSoiree, cheminDuBar, cheminDuMatch, filDAriane, pageWeb } from './jsonld.mjs';
+-import { appel, carteDuBar, commentCaMarche, enAttenteDesBars, fil, insignesDuMatch, ligneDeListe, ligneDeMatch, page, quand, SCRIPT_DES_PLACES, tuTiensUnBar } from './gabarits.mjs';
++import { appel, carteDuBar, commentCaMarche, enAttenteDesBars, figureDeLaSalle, fil, insignesDuMatch, ligneDeListe, ligneDeMatch, page, quand, SCRIPT_DES_PLACES, tuTiensUnBar } from './gabarits.mjs';
+ import { barsParVille, description, titre } from './pages.mjs';
+ import { carteDessinable, imageDeLaCarte, lignesDeLaCarte } from './partage.mjs';
+ import { FEUILLE_DU_PLAN, planDeParis } from './plan.mjs';
++import { hachage, salleDuSoir, TEXTES_DE_LA_SALLE } from './salle.mjs';
+ 
+ // La vie d’une page « Ce soir » : l’écart le plus long entre deux passages qui refont les pages (celui des 3 heures,
+ // pages-des-matchs.yml).
+@@ -254,18 +255,31 @@ ${villes.map((v) => `    ${ligneDeListe(e(remplir(textes.ville.titre, { ville: v
+   // page qui nomme des bars : refusée au passage où l’un d’eux est retiré, sa version précédente ne reste pas (refus.mjs).
+   const barsNommes = [...new Set([...soirees, ...soirsAuBar.flatMap(nommeesDu)].map((s) => s.bar.id))].sort();
+   const programme = ceSoir.filter((m) => !m.statut);
+-  const planDuSoir = programme.length ? `${planDeParis({ matchs: programme, donnees, marque, chemin, maintenant, jour: moment.moment, guide: true, script: false, aUnePage })}\n` : '';
++  // Le plan de Paris : seulement pour les matchs que de vrais bars de Paris diffusent (sans eux, il ne dirait rien de vrai).
++  const avecParis = programme.filter((m) => m.soirees.some((s) => s.bar.ville?.cle === 'paris' && s.bar.arrondissement));
++  const planDuSoir = avecParis.length ? `${planDeParis({ matchs: avecParis, donnees, marque, chemin, maintenant, jour: moment.moment, guide: true, script: false, aUnePage })}\n` : '';
++  // La salle du soir : un écran par match du jour (jusqu’à quatre), chacun avec ses deux disques et son heure.
++  const TS = TEXTES_DE_LA_SALLE;
++  const salle = figureDeLaSalle(
++    salleDuSoir(programme, { heureDe: (m) => (m.heureConfirmee ? heureDeParis(m.debut) : null), graine: hachage(aujourdhui) }),
++    programme.length > 4 ? TS.legendeSoirQuatre : programme.length ? TS.legendeSoir : TS.legendeSoirVide,
++  );
+   const p = {
+     type: 'ce-soir', cle: 'ce-soir', date: null, chemin, indexable, titre: titrePage, description: desc, partage, barsNommes,
+     scripts: [...(soirees.some((s) => placesDe(s)?.jusqua) ? [SCRIPT_DES_PLACES] : [])],
+     feuilles: planDuSoir ? [FEUILLE_DU_PLAN] : [],
+     jsonld: [pageWeb({ type: 'CollectionPage', chemin, titre: titrePage, description: desc }), filDAriane(etapes), ...listes.filter((l) => l.numberOfItems > 0)],
+     corps: `${fil(etapes)}
++<div class="une une--soir">
++${salle}
++<div class="une__texte">
+ <header class="regarder-tete">
+   <h1 class="regarder-titre">${e(titreDuSoir)}</h1>
+   <p class="regarder-quand">${e(capitale(jour))}</p>
+   <p class="regarder-chapeau">${e(sansAucunBar ? textes.premiersBars.ceSoirChapeau : avecBars.length ? t.chapeau : aVenirAvecBars.length ? t.chapeauProchainsSoirs : t.chapeauSansBar)}</p>
+ </header>
++</div>
++</div>
+ ${planDuSoir}${sectionDuSoir}
+ ${sansAucunBar ? `${enAttenteDesBars(marque, textes)}\n` : ''}${sectionSoirsAuBar}${sectionProchains}
+ ${sectionVilles}
+diff --git a/generateur/contenu/salle.json b/generateur/contenu/salle.json
+new file mode 100644
+--- /dev/null
++++ b/generateur/contenu/salle.json
+@@ -0,0 +1,14 @@
++{
++  "_lisezMoi": "Les mots de la salle dessinée des pages générées (generateur/salle.mjs) : la page d’un match, « Ce soir », la page d’un bar, l’agenda. La salle est toujours un dessin : sa légende le dit, et elle ne fait jamais croire qu’un bar diffuse le match. Ce qu’elle montre est écrit en mots à côté. {atouts} : ce que le bar dit de lui et que le dessin montre (« 3 écrans, le son du match, une terrasse »).",
++  "taPlace": "ta place",
++  "legendeMatch": "Exemple : une salle dessinée, pas un vrai bar.",
++  "legendeSoir": "Exemple : une salle dessinée, un écran par match du jour. Pas un vrai bar.",
++  "legendeSoirVide": "Exemple : une salle dessinée, pas un vrai bar.",
++  "legendeBar": "Dessin d’après ce que le bar dit de lui ({atouts}), pas une photo.",
++  "legendeBarSansRien": "Une salle dessinée, pas une photo du bar.",
++  "legendeAgenda": "Les écharpes des clubs, dessinées aux couleurs de leurs insignes.",
++  "ecranProchain": "Sur l’écran du fond :",
++  "verdictUn": "{bars} le diffuse sur Baromatch",
++  "verdictPlusieurs": "{bars} le diffusent sur Baromatch",
++  "legendeSoirQuatre": "Exemple : une salle dessinée, les quatre premiers matchs du jour à l’écran. Pas un vrai bar."
++}
+diff --git a/generateur/gabarits.mjs b/generateur/gabarits.mjs
+--- a/generateur/gabarits.mjs
++++ b/generateur/gabarits.mjs
+@@ -68,10 +68,16 @@ ${partage ? `${SCRIPT_DU_PARTAGE}\n` : ''}${scripts.map((script) => `${script}\n
+ export { insecables };
+ 
+ // Une page qui se partage (partage) : le bloc « Partager » juste sous sa tête (la première <header> du corps), avec ses
+-// textes (textesDuPartage : ceux d’une page en anglais ; sinon ceux de partage.json).
+-const avecLePartage = (corps, { partage, titre, chemin, textesDuPartage }) => (partage
+-  ? corps.replace(/<header class="regarder-tete">[\s\S]*?<\/header>/, (enTete) => `${enTete}\n${blocPartager({ titre, chemin }, textesDuPartage)}`)
+-  : corps);
++// textes (textesDuPartage : ceux d’une page en anglais ; sinon ceux de partage.json). La page d’un match le range avec
++// ses autres actions, à sa place (PLACE_DU_PARTAGE).
++export const PLACE_DU_PARTAGE = '<!-- partage -->';
++const avecLePartage = (corps, { partage, titre, chemin, textesDuPartage }) => {
++  if (!partage) return corps.replace(PLACE_DU_PARTAGE, '');
++  const bloc = blocPartager({ titre, chemin }, textesDuPartage);
++  return corps.includes(PLACE_DU_PARTAGE)
++    ? corps.replace(PLACE_DU_PARTAGE, () => bloc)
++    : corps.replace(/<header class="regarder-tete">[\s\S]*?<\/header>/, (enTete) => `${enTete}\n${bloc}`);
++};
+ 
+ // L’en-tête et le pied de page : ceux de cadre.mjs, avec « Préviens-moi » (vers la liste d’attente de la page quand elle
+ // en a une), sauf sur les affiches, les pages en anglais et
+@@ -121,6 +127,16 @@ export const quand = (match, { heureSeule = false, majuscule = false } = {}) =>
+   return `<time datetime="${debutDe(match)}">${e(majuscule ? capitale(texte) : texte)}</time>`;
+ };
+ 
++// Le jour et l’heure d’un match en tête de sa page : le même texte (« Dimanche 25 octobre · 20:45 »), en trois morceaux
++// que la page pose en tableau d’affichage (le jour au-dessus, l’heure en grand, entre les deux insignes).
++export const quandEnGrand = (match) => `<time datetime="${debutDe(match)}"><span class="regarder-quand__jour">${e(capitale(jourEnLettres(match.debut)))}</span><span class="regarder-quand__sep"> · </span><span class="regarder-quand__heure${match.heureConfirmee ? '' : ' regarder-quand__heure--a-confirmer'}">${e(match.heureConfirmee ? heureDeParis(match.debut) : 'heure à confirmer')}</span></time>`;
++
++// La salle dessinée d’une page (salle.mjs) et sa légende, qui dit toujours que c’est un dessin.
++export const figureDeLaSalle = (dessin, legende) => `<figure class="salle">
++${dessin}
++<figcaption class="salle__legende">${e(legende)}</figcaption>
++</figure>`;
++
+ const prix = (centimes) => {
+   const euros = Math.floor(centimes / 100);
+   const reste = centimes % 100;
+@@ -143,14 +159,18 @@ export const offre = (o, textes) => {
+       </div>`;
+ };
+ 
+-// Ce que le bar dit de lui, et rien de plus.
+-export const atouts = (bar, textes) => {
++// Ce que le bar dit de lui, et rien de plus : en mots (cles : ceux qu’on garde, après le nombre d’écrans), puis en liste.
++export const atoutsEnMots = (bar, textes, cles = ['sound', 'bothCamps', 'outdoor', 'food', 'standing']) => {
+   const t = textes.atouts;
+   const liste = [];
+   if (Number.isInteger(bar.atouts.screens) && bar.atouts.screens > 0) {
+     liste.push((bar.atouts.screens > 1 ? t.screensPluriel : t.screens).replace('{n}', bar.atouts.screens));
+   }
+-  for (const cle of ['sound', 'bothCamps', 'outdoor', 'food', 'standing']) if (bar.atouts[cle] === true) liste.push(t[cle]);
++  for (const cle of ['sound', 'bothCamps', 'outdoor', 'food', 'standing']) if (cles.includes(cle) && bar.atouts[cle] === true) liste.push(t[cle]);
++  return liste;
++};
++export const atouts = (bar, textes) => {
++  const liste = atoutsEnMots(bar, textes);
+   return liste.length ? `<ul class="regarder-atouts">${liste.map((a) => `<li>${e(a)}</li>`).join('')}</ul>` : '';
+ };
+ 
+diff --git a/generateur/pages.mjs b/generateur/pages.mjs
+--- a/generateur/pages.mjs
++++ b/generateur/pages.mjs
+@@ -15,9 +15,10 @@ import {
+ import { aSonFichier, blocDuMatch, clubsDeLigue1, lienVersLAgenda } from './agenda.mjs';
+ import { lignesDuBadge } from './badge.mjs';
+ import { listeDAttente } from './attente.mjs';
+-import { appel, carteDuBar, commentCaMarche, enAttenteDesBars, fil, insignesDeLEnTete, insignesDuMatch, ligneDeListe, ligneDeMatch, offre, page, quand, statutDuMatch, tuTiensUnBar, atouts } from './gabarits.mjs';
++import { appel, atoutsEnMots, carteDuBar, commentCaMarche, enAttenteDesBars, figureDeLaSalle, fil, insignesDeLEnTete, insignesDuMatch, ligneDeListe, ligneDeMatch, offre, page, PLACE_DU_PARTAGE, quand, quandEnGrand, statutDuMatch, tuTiensUnBar, atouts } from './gabarits.mjs';
+ import { carteDessinable, imageDeLaCarte, lignesDeLaCarte } from './partage.mjs';
+ import { FEUILLE_DU_PLAN, planDeParis } from './plan.mjs';
++import { salleDuBar, salleDuMatch, TEXTES_DE_LA_SALLE } from './salle.mjs';
+ import { clubAvecBars, competitionAvecBars, lienDeLaCompetition, lienDuClub, sectionDesPagesSuivies } from './suivre.mjs';
+ 
+ export const FENETRE_MS = 14 * JOUR_MS;
+@@ -171,12 +172,13 @@ export const fabriquerLesPages = ({
+     // jour dans le titre de la page. Comme les pages des clubs et des compétitions (suivre.mjs, barsDe).
+     const ouRegarder = !passe && vivant && !match.statut && soirees.length > 0;
+     const promesse = ouRegarder ? ' : où regarder le match' : '';
++    const notes = `${match.heureConfirmee || passe ? '' : `  <p class="regarder-note">${e(textes.match.heureAConfirmer)}</p>\n`}${match.statut ? `  <p class="regarder-note"><strong>${e(textes.match[match.statut])}.</strong>${soirees.length ? ` ${e(textes.match.statutSuite)}` : ''}</p>\n` : ''}`;
+     const enTete = `<header class="regarder-tete">
+ ${insignesDeLEnTete(match.domicile, match.exterieur)}  <p class="regarder-surtitre">${e(match.competition)}</p>
+   <h1 class="regarder-titre">${e(nom)}${promesse}</h1>
+   <p class="regarder-affiche">${e(match.domicile.nom)} – ${e(match.exterieur.nom)}</p>
+   <p class="regarder-quand">${quand(match, { majuscule: true })}</p>
+-${match.heureConfirmee || passe ? '' : `  <p class="regarder-note">${e(textes.match.heureAConfirmer)}</p>\n`}${match.statut ? `  <p class="regarder-note"><strong>${e(textes.match[match.statut])}.</strong>${soirees.length ? ` ${e(textes.match.statutSuite)}` : ''}</p>\n` : ''}  ${blocDuMatch(match, { clubsSuivis, fichier: evenement })}
++${notes}  ${blocDuMatch(match, { clubsSuivis, fichier: evenement })}
+ </header>`;
+ 
+     if (passe || !vivant) {
+@@ -239,21 +241,55 @@ ${enTete}
+ ${quartiers.map(({ arrondissement, elements }) => `${arrondissement ? `  <h4 class="regarder-quartier">${e(arrondissement.libelle)}</h4>\n` : ''}  <ul class="regarder-cartes">
+     ${elements.map((s) => carteDuBar(s.bar, textes, { soiree: s, niveau: arrondissement ? 5 : 4 })).join('\n    ')}
+   </ul>`).join('\n')}`).join('\n');
+-    const sectionBars = sansAucunBar
++    // La une de la page : la salle du match (un dessin, légendé comme tel), puis le match (son nom, l’heure en grand entre
++    // les deux insignes, le jour, la compétition), le verdict en une phrase et la seule action ambre ; les autres actions
++    // (l’agenda, le partage) groupées dessous. Les bars viennent après, en cartes ; le plan de Paris seulement avec de
++    // vrais bars à Paris (sans bar publié, il ne dirait rien de vrai sur ce match).
++    const TS = TEXTES_DE_LA_SALLE;
++    const parisiens = soirees.filter((s) => s.bar.ville?.cle === 'paris' && s.bar.arrondissement);
++    const villesDesBars = [...new Set(soirees.map((s) => s.bar.ville.nom))];
++    const verdict = soirees.length && !match.statut
++      ? `  <div class="regarder-verdict">
++    <p class="regarder-verdict__phrase">${e(remplir(soirees.length > 1 ? TS.verdictPlusieurs : TS.verdictUn, { bars: accorder(soirees.length, 'bar') }))}${villesDesBars.length === 1 ? e(` à ${villesDesBars[0]}`) : ''}</p>
++${villesDesBars.length > 1 ? `    <p class="regarder-compte">${barsParVille(soirees)}</p>\n` : ''}    ${appel(marque, textes, { note: false })}
++  </div>
++`
++      : '';
++    const uneTete = `<header class="regarder-tete">
++${insignesDeLEnTete(match.domicile, match.exterieur)}  <p class="regarder-surtitre">${e(match.competition)}</p>
++  <h1 class="regarder-titre">${e(nom)}${promesse ? `<span class="regarder-titre__suite"><span class="visuellement-cache">${e(promesse.slice(0, 3))}</span>${e(promesse.slice(3))}</span>` : ''}</h1>
++  <p class="regarder-affiche">${e(match.domicile.nom)} – ${e(match.exterieur.nom)}</p>
++  <p class="regarder-quand">${quandEnGrand(match)}</p>
++${notes}${verdict}</header>`;
++    const sectionVerdict = sansAucunBar
+       ? enAttenteDesBars(marque, textes, { match })
+       : soirees.length
+-      ? `<section class="regarder-section" aria-labelledby="titre-bars">
+-  <h2 id="titre-bars">${e(textes.match.titreBars)}</h2>
+-  <p class="regarder-compte">${barsParVille(soirees)}</p>
+-${listeDesSoirees}
+-${places}  ${appel(marque, textes)}
+-</section>`
+-      : `<section class="regarder-section" aria-labelledby="titre-bars">
++        ? (match.statut ? `<section class="regarder-section regarder-verdict" aria-labelledby="titre-statut">
++  <h2 id="titre-statut" class="visuellement-cache">${e(textes.match[match.statut])}</h2>
++  ${appel(marque, textes, { note: false })}
++</section>` : '')
++        : `<section class="regarder-section regarder-verdict" aria-labelledby="titre-bars">
+   <h2 id="titre-bars">${e(textes.match.titreBars)}</h2>
+   <p class="regarder-vide">${e(textes.match.sansBar)}.</p>
+-  ${tuTiensUnBar(textes)}
+   ${appel(marque, textes)}
++  ${tuTiensUnBar(textes)}
+ </section>`;
++    const salle = figureDeLaSalle(salleDuMatch(match, { heure: match.heureConfirmee && !match.statut ? heureDeParis(match.debut) : null }), TS.legendeMatch);
++    const une = `<div class="une une--match">
++${salle}
++<div class="une__texte">
++${uneTete}
++${sectionVerdict ? `${sectionVerdict}\n` : ''}<div class="regarder-actions">
++  ${blocDuMatch(match, { clubsSuivis, fichier: evenement, entre: PLACE_DU_PARTAGE })}
++</div>
++</div>
++</div>`;
++    const sectionBars = soirees.length
++      ? `<section class="regarder-section regarder-bars" aria-labelledby="titre-bars">
++  <h2 id="titre-bars">${e(textes.match.titreBars)}</h2>
++${listeDesSoirees}
++${places}${!match.statut && parisiens.length ? `${planDeParis({ matchs: [match], donnees, marque, chemin, maintenant, fixe: true, script: false, aUnePage: () => false, essai: false, niveau: 'h3' })}\n` : ''}</section>`
++      : '';
+     // Le SportsEvent du match : seulement avec un stade connu (jsonld.mjs, evenementDuMatch) ; aujourd’hui, jamais.
+     const sportif = evenementDuMatch(match);
+     const clubs = `${match.domicile.court} et ${match.exterieur.court}`;
+@@ -267,13 +303,12 @@ ${prochains.slice(0, 6).map((m) => `    ${ligneDeMatch(m, { avecPage: aUnePage(m
+     ajouter({
+       // Reporté ou annulé : la page reste lisible (pas de noindex forcé si des bars l’annonçaient), hors du plan du site.
+       type: 'match', cle: match.slug, date: memoire.debut, memoire, chemin, indexable, horsPlan: Boolean(match.statut), titre: titrePage, description: desc,
+-      barsNommes: soirees.map((s) => s.bar.id), evenement: evenement ? match : null, feuilles: [FEUILLE_DU_PLAN],
++      barsNommes: soirees.map((s) => s.bar.id), evenement: evenement ? match : null, feuilles: sectionBars.includes('<div class="soir ') ? [FEUILLE_DU_PLAN] : [],
+       partage: { sorte: 'match', match, soirees, maintenant },
+       jsonld: [pageWeb({ chemin, titre: titrePage, description: desc, ...(sportif ? { mainEntity: { '@id': adresseDuMatch(match) } } : {}) }), filDAriane(etapes), ...(sportif ? [sportif] : []), ...soirees.map((s) => evenementDeLaSoiree(s, contenu, { matchDansLaPage: Boolean(sportif) }))],
+       corps: `${fil(etapes)}
+-${enTete}
+-${match.statut ? '' : `${planDeParis({ matchs: [match], donnees, marque, chemin, maintenant, fixe: true, script: false, aUnePage: () => false })}\n`}${sectionBars}
+-${sectionProchains}
++${une}
++${sectionBars ? `${sectionBars}\n` : ''}${sectionProchains}
+ ${commentCaMarche(textes, marque)}`,
+     });
+   }
+@@ -533,6 +568,9 @@ ${soirees.map((s) => `    <li class="regarder-carte" id="${ancreDeLaSoiree(s.mat
+ ${places.trimEnd()}`
+       : `  <p>${e(textes.bar.sansSoiree)}</p>`;
+     const ce = atouts(bar, textes);
++    // Ce que la salle dessinée montre de ce que le bar dit de lui (pas « de quoi manger » : rien d’une assiette n’y est).
++    const TS = TEXTES_DE_LA_SALLE;
++    const dessinables = atoutsEnMots(bar, textes, ['sound', 'outdoor', 'standing', 'bothCamps']).map((a) => a[0].toLocaleLowerCase('fr-FR') + a.slice(1));
+     const { apercu } = lignesDuBadge({ bar, soiree: prochaine ?? null, maintenant, marque, textes });
+     ajouter({
+       type: 'bar', cle: bar.slug, date: null, chemin, indexable, titre: titrePage, description: desc, bar, soirees, barsNommes: [bar.id],
+@@ -545,11 +583,16 @@ ${places.trimEnd()}`
+         ...soirees.map((s) => evenementDeLaSoiree(s, contenu)),
+       ],
+       corps: `${fil(etapes)}
++<div class="une une--bar">
++${figureDeLaSalle(salleDuBar(bar, prochaine, { heure: prochaine?.match.heureConfirmee ? heureDeParis(prochaine.match.debut) : null }), dessinables.length ? remplir(TS.legendeBar, { atouts: dessinables.join(', ') }) : TS.legendeBarSansRien)}
++<div class="une__texte">
+ <header class="regarder-tete">
+   <p class="regarder-surtitre">${e(bar.quartier)}</p>
+   <h1 class="regarder-titre">${e(bar.nom)}</h1>
+   <p class="regarder-affiche">${e(bar.adresse)}</p>
+-</header>
++${prochaine ? `  <p class="regarder-ecran"><span class="regarder-ecran__titre">${e(TS.ecranProchain)}</span> <a href="#${ancreDeLaSoiree(prochaine.match)}">${insignesDuMatch(prochaine.match)}<span>${e(nomCourt(prochaine.match))}</span></a> ${quand(prochaine.match, { majuscule: true })}</p>\n` : ''}</header>
++</div>
++</div>
+ ${ce ? `<section class="regarder-section" aria-labelledby="titre-atouts">
+   <h2 id="titre-atouts">${e(textes.bar.titreAtouts)}</h2>
+   ${ce}
+diff --git a/generateur/plan.mjs b/generateur/plan.mjs
+--- a/generateur/plan.mjs
++++ b/generateur/plan.mjs
+@@ -180,7 +180,8 @@ ${liste}${hors}${page}
+ // « aujourd’hui » ou le jour écrit ; guide : la page « Ce soir » (programme de haut en bas) ; fixe : la page d’un match
+ // (un seul, sans programme à choisir). aUnePage(match) : le match a sa page. script : la page charge plan.js (l’accueil) ;
+ // sans lui (« Ce soir », la page d’un match), ni heure qui avance, ni état d’horloge, ni geste : un lien vers la liste d’attente.
+-export const planDeParis = ({ matchs, donnees, marque, chemin, maintenant, jour = 'ce soir', guide = false, fixe = false, script = true, aUnePage = () => true, niveau = 'h2' }) => {
++// essai : le geste « Ta place » à l’essai, sous le plan (la page d’un match n’en a pas : sa salle dessinée a ta place).
++export const planDeParis = ({ matchs, donnees, marque, chemin, maintenant, jour = 'ce soir', guide = false, fixe = false, script = true, aUnePage = () => true, niveau = 'h2', essai: avecLEssai = true }) => {
+   const T = TEXTES_DU_PLAN;
+   const liste = matchs.slice(0, MATCHS_MAX);
+   if (!liste.length) return '';
+@@ -209,7 +210,7 @@ export const planDeParis = ({ matchs, donnees, marque, chemin, maintenant, jour
+   const etape2 = `<div class="soir__tete">${titre(2, 'soir-etape2', T.etape2, T.etape2Suite)}</div>`;
+   const scenes = liste.map((m, i) => scene(m, i + 1, { donnees, T, avecPage: aUnePage(m) && !fixe, fixe, script })).join('\n');
+   const racine = chemin === '/' ? '' : '/';
+-  const essai = marque.appli?.ouverte ? '' : `<div class="essai-place">${titre(3, 'soir-etape3', T.etape3, '')}
++  const essai = marque.appli?.ouverte || !avecLEssai ? '' : `<div class="essai-place">${titre(3, 'soir-etape3', T.etape3, '')}
+ <p class="essai-place__texte">${e(T.essai.texte)}</p>
+ <div class="tenir">
+ ${script
+diff --git a/generateur/salle.mjs b/generateur/salle.mjs
+new file mode 100644
+--- /dev/null
++++ b/generateur/salle.mjs
+@@ -0,0 +1,430 @@
++// La salle dessinée des pages générées : la maquette de l’accueil (generateur/outils/salle.mjs), en axonométrie, posée
++// sur le papier (murs sombres et chauds, plancher de bois, appliques au blanc chaud, un socle et une ombre douce), plus
++// petite, plus légère (une dizaine de Ko au plus), et aux couleurs du jour :
++// - la page d’un match : les gens portent les couleurs des deux clubs du match (le maillot et son motif, l’écharpe : des
++//   couleurs, jamais un écusson), l’écran du fond montre ce match (les deux disques et l’heure), et une place t’attend ;
++// - « Ce soir » : un écran par match du soir (jusqu’à quatre), chacun avec ses deux disques et son heure, et devant
++//   chaque écran les couleurs de son match ;
++// - la page d’un bar : autant d’écrans qu’il en déclare (jusqu’à quatre), le son et la terrasse s’il les annonce, et
++//   ses écrans qui montrent son prochain match ;
++// - l’agenda : le mur des écharpes, une par club.
++// Les couleurs d’un club sont celles de son insigne (insigne.mjs, dessinDe) ; un club que l’appli ne connaît pas porte
++// l’encre et le papier de son insigne neutre : jamais une couleur devinée. Rien d’un verre, d’une bouteille ni d’une
++// boisson : le comptoir est un plan de bois, des gens y sont debout. L’ambre n’est qu’à « ta place ». Le dessin est
++// décoratif (aria-hidden) : ce qu’il montre est écrit en mots à côté, et sa légende dit que c’est un dessin. Aucun style
++// en ligne : les couleurs propres à la page sont des attributs SVG, les autres viennent de regarder.css (.sl-…).
++// Le même dessin à chaque passage pour les mêmes données : le hasard (qui s’assoit où) vient d’une graine tirée du match.
++import { readFileSync } from 'node:fs';
++import path from 'node:path';
++import { DOSSIER_GENERATEUR } from './contenu.mjs';
++import { dessinDe } from './insigne.mjs';
++import { echapper as e } from './texte.mjs';
++
++export const TEXTES_DE_LA_SALLE = JSON.parse(readFileSync(path.join(DOSSIER_GENERATEUR, 'contenu', 'salle.json'), 'utf8'));
++
++// La projection de l’accueil : une unité au sol (A, B), une unité de hauteur (C).
++const A = 15.5;
++const B = 8.9;
++const C = 17;
++const f = (n) => Number(n.toFixed(1));
++const pt = ([x, y]) => `${f(x)} ${f(y)}`;
++const poly = (pts, attrs) => `<path d="M${pts.map(pt).join('L')}Z" ${attrs}/>`;
++const contour = (pts) => `M${pts.map(pt).join('L')}Z`;
++
++export const hachage = (texte) => {
++  let h = 2166136261;
++  for (const c of String(texte)) h = Math.imul(h ^ c.codePointAt(0), 16777619) >>> 0;
++  return h;
++};
++const hasard = (graine) => {
++  let x = graine % 233280;
++  return () => ((x = (x * 9301 + 49297) % 233280) / 233280);
++};
++
++// ---------- Les couleurs d’un club ----------
++
++// La tenue d’un club : son maillot (c1), sa seconde couleur (c2 : l’écharpe et le motif), la troisième s’il en a une,
++// et le motif du maillot de son insigne. Une sélection : les bandes de son drapeau. Un club que l’appli ne connaît pas :
++// l’encre et le papier de son insigne neutre.
++export const tenueDe = (club) => {
++  const d = dessinDe(club);
++  if (d.bandes) {
++    const bandes = d.bandes.bands;
++    return { c1: bandes[0], c2: bandes.at(-1), c3: null, motif: 'solid' };
++  }
++  const { colours = {}, pattern = 'solid' } = d.fiche;
++  return { c1: colours.primary ?? '#1B1D27', c2: colours.secondary ?? '#E9DFC8', c3: colours.tertiary ?? null, motif: pattern };
++};
++// Les gens d’une salle sans match : l’encre et le papier.
++export const TENUE_NEUTRE = { c1: '#1B1D27', c2: '#E9DFC8', c3: null, motif: 'solid' };
++
++// La lumière qu’un écran jette d’un club : sa couleur la plus vive (ni presque blanche, ni presque noire) ; à défaut,
++// la lumière froide d’un écran.
++const lueurDe = (t) => [t.c1, t.c2, t.c3].filter((c) => /^#[0-9a-f]{6}$/i.test(c ?? '')).map((c) => {
++  const [r, g, b] = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255);
++  const max = Math.max(r, g, b);
++  const min = Math.min(r, g, b);
++  const clarte = (max + min) / 2;
++  return { c, clarte, vivacite: max === min ? 0 : (max - min) / (1 - Math.abs(max + min - 1)) };
++}).filter((x) => x.vivacite > 0.35 && x.clarte > 0.18 && x.clarte < 0.85).sort((x, y) => y.vivacite - x.vivacite)[0]?.c ?? '#CFE0F5';
++
++// ---------- Les gens ----------
++
++// Un corps dessiné sur 12 × 17 (assis : le maillot, son motif, l’écharpe, la tête), posé dans la salle à 11/12 : les
++// tracés sont réduits une fois pour toutes, chaque personne n’est qu’un <use> et sa position.
++const K = 11 / 12;
++const reduire = (d) => d.replace(/-?\d*\.?\d+/g, (n) => String(f(Number(n) * K)));
++const CORPS = reduire('M.8 17C.8 11.2 3 8.6 6 8.6s5.2 2.6 5.2 8.4z');
++const ECHARPE = reduire('M3 9.1C4 10.7 8 10.7 9 9.1l.7 1.3C8.4 12.1 3.6 12.1 2.3 10.4z');
++const MOTIFS = {
++  stripes: 'M2.2 8h1.5v9H2.2zM5.25 8h1.5v9h-1.5zM8.3 8h1.5v9H8.3z',
++  pinstripes: 'M2.7 8h.6v9h-.6zM4.7 8h.6v9h-.6zM6.7 8h.6v9h-.6zM8.7 8h.6v9h-.6z',
++  hoops: 'M0 11.3h12v1.6H0zM0 14.5h12v1.6H0z',
++  band: 'M4.9 8h2.2v9H4.9z',
++  sleeves: 'M0 8h2.9v9H0zM9.1 8H12v9H9.1z',
++  halves: 'M6 8h6v9H6z',
++  diagonal: 'M0 17L12 9.4V17z',
++  bar: 'M0 11.6h12v2.3H0z',
++};
++const BORDURE_DE_LA_BANDE = reduire('M4.4 8h.5v9h-.5zM7.1 8h.5v9h-.5z');
++const TETE = `<circle class="sl-tete" cx="${f(6 * K)}" cy="${f(4.3 * K)}" r="${f(3.3 * K)}"/>`;
++
++// Les définitions d’un camp (k) : le corps (I + k), et le supporter qui tend son écharpe à bout de bras (I + 'e' + k).
++const leCamp = (I, t, k, avecLeSupporter) => {
++  const motif = MOTIFS[t.motif] ? reduire(MOTIFS[t.motif]) : '';
++  const echarpe = t.c2.toUpperCase() === t.c1.toUpperCase() ? '#E9DFC8' : t.c2;
++  // Le corps, l’écharpe et la tête sont communs (lesCommuns) : un camp n’y met que ses couleurs.
++  const corps = `<use href="#${I}C" fill="${t.c1}"/>${motif ? `<path d="${motif}" fill="${t.c2}" clip-path="url(#${I}k)"/>` : ''}`
++    + `${t.motif === 'band' && t.c3 ? `<path d="${BORDURE_DE_LA_BANDE}" fill="${t.c3}" clip-path="url(#${I}k)"/>` : ''}<use href="#${I}E" fill="${echarpe}"/><use href="#${I}T"/>`;
++  const tendue = avecLeSupporter
++    ? `<g id="${I}e${k}"><path class="sl-bras" d="${reduire('M3 10.3L1-3M9 10.3L11-3')}" stroke="${t.c1}"/><path d="${reduire('M-3.4-5.4h18.8v2.7H-3.4z')}" fill="${t.c1}"/>`
++      + `<path d="${reduire('M-1.1-5.4h2.3v2.7h-2.3zM3.5-5.4h2.3v2.7H3.5zM8.1-5.4h2.3v2.7H8.1zM12.7-5.4h2.3v2.7h-2.3z')}" fill="${echarpe}"/><use href="#${I}${k}"/></g>`
++    : '';
++  return `<g id="${I}${k}">${corps}</g>${tendue}`;
++};
++
++const lesCommuns = (I) => `<path id="${I}j" class="sl-jambes" d="${reduire('M2.4 0h3v10h-3zM6.6 0h3v10h-3z')}"/>`
++  + `<ellipse id="${I}s" class="sl-chaise" rx="4.6" ry="2.8"/>`
++  + `<path id="${I}C" class="sl-corps" d="${CORPS}"/><path id="${I}E" d="${ECHARPE}"/>${TETE.replace('<circle', `<circle id="${I}T"`)}<clipPath id="${I}k"><path d="${CORPS}"/></clipPath>`
++  + `<radialGradient id="${I}c"><stop offset="0" stop-color="#FFF4DC" stop-opacity=".95"/><stop offset=".45" stop-color="#FFF1D2" stop-opacity=".4"/><stop offset="1" stop-color="#FFF1D2" stop-opacity="0"/></radialGradient>`
++  + `<radialGradient id="${I}o"><stop offset="0" stop-color="#0A0B10" stop-opacity=".3"/><stop offset=".6" stop-color="#0A0B10" stop-opacity=".1"/><stop offset="1" stop-color="#0A0B10" stop-opacity="0"/></radialGradient>`;
++
++// ---------- La salle ----------
++
++// config :
++// - U, V, H : la salle (au sol : U le long du mur du fond, V le long du mur du comptoir) et sa hauteur ;
++// - tables : leurs centres [u, v], quatre chaises chacune ; debout : les places debout devant le comptoir [u, v] ;
++// - ecrans : [{ mur: 'd' (le mur du fond) ou 'g' (au-dessus du comptoir), centre, largeur, a, b (les tenues des deux
++//   clubs), heure (ou rien) }] ; un écran sans club est éteint ;
++// - camps : les tenues des gens ; campDe(place, tirer) : l’indice de la tenue d’une place ;
++// - toi : la chaise qui t’attend [u, v] (une chaise de table), ou rien ; libelle : son étiquette ;
++// - son, terrasse : ce que le bar dit de lui ; graine : le hasard ; remplissage : la part des chaises prises ;
++//   supporters : combien tendent leur écharpe (un par camp, au comptoir) ; I : le préfixe des identifiants.
++export const dessinerLaSalle = (config) => {
++  const {
++    U, V, H, tables = [], debout = [], ecrans = [], camps = [TENUE_NEUTRE], toi = null, son = false, terrasse = false,
++    graine = 1, remplissage = 0.82, supporters = 2, libelle = TEXTES_DE_LA_SALLE.taPlace, I = 's', campDe = () => 0, echarpes = [],
++  } = config;
++  const tirer = hasard(graine);
++  const marge = 7;
++  const enPlus = terrasse ? 2.4 : 0;
++  const OX = V * A + marge;
++  const OY = H * C + 9;
++  const p = (u, v, z = 0) => [OX + (u - v) * A, OY + (u + v) * B - z * C];
++  const largeurVue = (U + enPlus + V) * A + 2 * marge;
++  const hauteurVue = OY + (U + enPlus + V) * B + 9;
++
++  // Le socle et l’ombre : la salle posée sur le papier comme une maquette.
++  const EP = 0.3;
++  const [ox, oy] = p((U + enPlus) * 0.55, V * 0.6);
++  const murD = [p(0, 0), p(U, 0), p(U, 0, H), p(0, 0, H)];
++  const murG = [p(0, 0), p(0, V), p(0, V, H), p(0, 0, H)];
++  const sol = [p(0, 0), p(U, 0), p(U, V), p(0, V)];
++  const fin = U + enPlus;
++  let dessin = `<ellipse cx="${f(ox)}" cy="${f(oy + 6)}" rx="${f((fin + V) * 8.6)}" ry="${f((fin + V) * 3.5)}" fill="url(#${I}o)"/>`
++    + poly([p(fin, 0), p(fin, V), p(fin, V, -EP), p(fin, 0, -EP)], 'class="sl-socle-d"')
++    + poly([p(0, V), p(fin, V), p(fin, V, -EP), p(0, V, -EP)], 'class="sl-socle-g"');
++  // La terrasse : le trottoir devant la porte, au bout du mur du fond.
++  if (terrasse) {
++    dessin += poly([p(U, 0), p(fin, 0), p(fin, V), p(U, V)], 'class="sl-trottoir"')
++      + poly([p(U, 0), p(fin, 0), p(fin, 0, H), p(U, 0, H)], 'class="sl-facade"')
++      + poly([p(U, 0), p(fin, 0), p(fin, 0, 0.3), p(U, 0, 0.3)], 'class="sl-plinthe"');
++  }
++  dessin += poly(murD, 'class="sl-mur-d"') + poly(murG, 'class="sl-mur-g"') + poly(sol, 'class="sl-sol"')
++    + poly([p(0, 0), p(U, 0), p(U, 0, 0.16), p(0, 0, 0.16)], 'class="sl-plinthe"');
++
++  // La lumière : des appliques au blanc chaud, leur lueur qui reste sur les murs, des flaques de lumière au sol.
++  // Pas d’applique sur un écran : celles du mur du comptoir s’effacent quand il porte des écrans.
++  const ecransAGauche = ecrans.some((ec) => ec.mur === 'g');
++  const lieux = (echarpes.length ? [[0.35, 0], [U - 0.35, 0], [0, V - 0.35]] : [[U * 0.14, 0], [U * 0.9, 0], ...(ecransAGauche ? [] : [[0, V * 0.28], [0, V * 0.76]])])
++    .map(([u, v]) => p(u, v, H * 0.74));
++  dessin += `<clipPath id="${I}m"><path d="${contour(murD)}"/><path d="${contour(murG)}"/></clipPath><clipPath id="${I}l"><path d="${contour(sol)}"/></clipPath>`
++    + `<g clip-path="url(#${I}l)" class="sl-flaques">${[[U * 0.25, V * 0.5], [U * 0.72, V * 0.42], [U * 0.5, V * 0.95]].map(([u, v]) => {
++      const [x, y] = p(u, v);
++      return `<ellipse cx="${f(x)}" cy="${f(y)}" rx="44" ry="22" fill="url(#${I}c)"/>`;
++    }).join('')}</g>`
++    + `<g clip-path="url(#${I}m)">${lieux.map(([x, y]) => `<ellipse cx="${f(x)}" cy="${f(y + 4)}" rx="38" ry="30" fill="url(#${I}c)"/>`).join('')}`;
++  // La lumière de chaque écran allumé sur son mur : la couleur vive de chaque club, de son côté.
++  const allumes = ecrans.map((ec, i) => ({ ...ec, i })).filter((ec) => ec.a && ec.b);
++  const z0 = H * 0.42;
++  const z1 = H * 0.86;
++  const auMur = (ec, x, z) => (ec.mur === 'd' ? p(ec.centre + x, 0, z) : p(0, ec.centre - x, z));
++  const lueursDesClubs = allumes.length === 1;
++  dessin += allumes.map((ec) => [[-0.5, 'a'], [0.5, 'b']].map(([x, cote]) => {
++    const [hx, hy] = auMur(ec, x * ec.largeur * 0.6, (z0 + z1) / 2);
++    return `<ellipse cx="${f(hx)}" cy="${f(hy)}" rx="${f(ec.largeur * 9)}" ry="${f(H * 7)}" fill="url(#${I}h${lueursDesClubs ? cote : ''})"/>`;
++  }).join('')).join('') + '</g>';
++  dessin += lieux.map(([x, y]) => `<rect class="sl-lampe" x="${f(x - 2)}" y="${f(y - 3)}" width="4" height="6" rx="1.6"/>`).join('');
++  dessin += poly([p(U - 1.5, 0), p(U - 0.5, 0), p(U - 0.5, 0, 2.05), p(U - 1.5, 0, 2.05)], 'class="sl-porte"');
++
++  // Les écrans : chacun montre son match, dessiné dans le plan de son mur (le repère du mur : x le long du mur, en
++  // dixièmes d’unité, y vers le bas) : les deux disques, chacun à ses deux couleurs, et l’heure entre eux.
++  const repere = (ec) => {
++    const [x, y] = auMur(ec, 0, (z0 + z1) / 2);
++    return `matrix(${f(A / 10)} ${f((ec.mur === 'd' ? B : -B) / 10)} 0 ${f(C / 10)} ${f(x)} ${f(y)})`;
++  };
++  const disque = (t, cx, r) => `<circle class="sl-disque" cx="${cx}" cy="-1.4" r="${r}" fill="${t.c1}"/><path d="M${cx} ${f(-1.15 - r)}a${f(r - 0.25)} ${f(r - 0.25)} 0 0 1 0 ${f(2 * r - 0.5)}z" fill="${t.c2}"/>`;
++  dessin += ecrans.map((ec) => {
++    const coins = [auMur(ec, -ec.largeur / 2, z0), auMur(ec, ec.largeur / 2, z0), auMur(ec, ec.largeur / 2, z1), auMur(ec, -ec.largeur / 2, z1)];
++    const cadre = poly(coins, `class="sl-ecran${ec.a && ec.b ? '' : ' sl-ecran--eteint'}"`);
++    if (!(ec.a && ec.b)) return cadre;
++    const l = ec.largeur * 10;
++    const r = f(Math.min(3.6, l * 0.12));
++    return `${cadre}<g transform="${repere(ec)}">${disque(ec.a, f(-l * 0.27), r)}${disque(ec.b, f(l * 0.27), r)}`
++      + `${ec.heure ? `<text class="sl-heure" y="${f(r + 3)}" text-anchor="middle">${e(ec.heure)}</text>` : ''}<path class="sl-vs" d="M-1.5-1.4h3"/></g>`;
++  }).join('');
++  // Le son : deux enceintes de part et d’autre du premier écran.
++  if (son && ecrans.length) {
++    const ec = ecrans[0];
++    dessin += [-1, 1].map((cote) => {
++      const x = cote * (ec.largeur / 2 + 0.42);
++      const coins = [auMur(ec, x - 0.19, z0 + 0.12), auMur(ec, x + 0.19, z0 + 0.12), auMur(ec, x + 0.19, z1 - 0.04), auMur(ec, x - 0.19, z1 - 0.04)];
++      const [mx, my] = auMur(ec, x, z0 + 0.42);
++      return `${poly(coins, 'class="sl-enceinte"')}<ellipse class="sl-membrane" cx="${f(mx)}" cy="${f(my)}" rx="2" ry="2.3"/>`;
++    }).join('');
++  }
++  // La lumière des écrans au sol, devant eux.
++  if (allumes.length) {
++    dessin += `<linearGradient id="${I}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E4EDFA" stop-opacity=".55"/><stop offset="1" stop-color="#E4EDFA" stop-opacity="0"/></linearGradient>`
++      + `<g clip-path="url(#${I}l)" class="sl-coulee">${allumes.map((ec) => {
++        const d = ec.largeur / 2;
++        const pts = ec.mur === 'd'
++          ? [p(ec.centre - d, 0), p(ec.centre + d, 0), p(ec.centre + d + 0.8, V * 0.6), p(ec.centre - d - 0.8, V * 0.6)]
++          : [p(0, ec.centre + d), p(0, ec.centre - d), p(U * 0.4, ec.centre - d - 0.8), p(U * 0.4, ec.centre + d + 0.8)];
++        return poly(pts, `fill="url(#${I}f)"`);
++      }).join('')}</g>`;
++  }
++
++  // Les écharpes, tendues au mur (le fond, puis au-dessus du comptoir), en rangs : chacune dans le plan de son mur (en
++  // dixièmes d’unité), ses blocs de couleurs, sa troisième couleur en filet, ses franges, un rien de travers.
++  if (echarpes.length) {
++    const auFond = Math.ceil(echarpes.length * (U / (U + V)));
++    const murs = [{ mur: 'd', liste: echarpes.slice(0, auFond), long: U }, { mur: 'g', liste: echarpes.slice(auFond), long: V }];
++    let n = 0;
++    for (const { mur, liste, long } of murs) {
++      const rangs = Math.max(1, Math.min(3, Math.ceil(liste.length / Math.max(1, Math.floor((long - 0.9) / 2.2)))));
++      const parRang = Math.ceil(liste.length / rangs);
++      const pas = (long - 1.1) / Math.max(1, parRang);
++      const longueur = Math.min(21, pas * 10 * 0.88);
++      dessin += liste.map((t, i) => {
++        const rang = Math.floor(i / parRang);
++        const k = i % parRang;
++        const decale = rang % 2 && rangs > 1 ? pas * 0.3 : 0;
++        const le = 0.55 + k * pas + pas / 2 + decale;
++        const z = H * (0.86 - rang * 0.19);
++        const [x, y] = mur === 'd' ? p(le, 0, z) : p(0, long - le, z);
++        const pente = ((n += 1) * 37) % 7 - 3;
++        const l = longueur / 6;
++        const debut = f(-longueur / 2);
++        return `<g transform="matrix(${f(A / 10)} ${f((mur === 'd' ? B : -B) / 10)} 0 ${f(C / 10)} ${f(x)} ${f(y)}) rotate(${pente})"><path class="sl-echarpe" d="M${debut} -2.1h${f(longueur)}v4.2h${f(-longueur)}z" fill="${t.c1}"/>`
++          + `<path d="${[1, 3, 5].map((b) => `M${f(-longueur / 2 + b * l)} -2.1h${f(l)}v4.2h${f(-l)}z`).join('')}" fill="${t.c2.toUpperCase() === t.c1.toUpperCase() ? '#E9DFC8' : t.c2}"/>`
++          + `${t.c3 ? `<path d="M${debut} -.4h${f(longueur)}v.8h${f(-longueur)}z" fill="${t.c3}"/>` : ''}<path class="sl-frange" d="M${debut} -1.5h-1.3M${debut} 0h-1.3M${debut} 1.5h-1.3M${f(longueur / 2)} -1.5h1.3M${f(longueur / 2)} 0h1.3M${f(longueur / 2)} 1.5h1.3"/></g>`;
++      }).join('');
++    }
++  }
++
++  // Le comptoir, le long du mur de gauche : un plan de bois, rien dessus.
++  if (debout.length) {
++    const v0 = 0.7;
++    const v1 = V - 0.8;
++    dessin += poly([p(0.22, v0, 1.02), p(0.9, v0, 1.02), p(0.9, v1, 1.02), p(0.22, v1, 1.02)], 'class="sl-comptoir-dessus"')
++      + poly([p(0.9, v0, 0), p(0.9, v1, 0), p(0.9, v1, 1.02), p(0.9, v0, 1.02)], 'class="sl-comptoir-face"')
++      + poly([p(0.22, v1, 0), p(0.9, v1, 0), p(0.9, v1, 1.02), p(0.22, v1, 1.02)], 'class="sl-comptoir-bout"');
++  }
++
++  // Les places : quatre chaises par table (dehors aussi), puis le comptoir. Chacun a son camp et la teinte de sa tête.
++  const toutesLesTables = [...tables, ...(terrasse ? [[U + 1.25, 1.5], [U + 1.25, V - 1.6]] : [])];
++  const places = [];
++  for (const [u, v] of toutesLesTables) {
++    for (const [du, dv] of [[-0.5, -0.5], [-0.5, 0.5], [0.5, -0.5], [0.5, 0.5]]) places.push({ u: u + du, v: v + dv, table: [u, v] });
++  }
++  for (const [u, v] of debout) places.push({ u, v, debout: true });
++  const leTiens = toi ? places.findIndex((q) => q.table && Math.abs(q.u - toi[0]) < 0.01 && Math.abs(q.v - toi[1]) < 0.01) : -1;
++  for (const [i, q] of places.entries()) {
++    q.present = q.debout || tirer() < remplissage;
++    q.camp = campDe(q, tirer);
++    q.teinte = 1 + Math.floor(tirer() * 4);
++    if (i === leTiens) { q.present = false; q.toi = true; }
++  }
++  // Les supporters, au comptoir : le premier debout de chacun des premiers camps tend son écharpe.
++  const leurCamp = new Set();
++  for (const q of places.filter((x) => x.debout)) {
++    if (leurCamp.size >= supporters || leurCamp.has(q.camp) || q.camp > 1) continue;
++    q.supporter = true;
++    leurCamp.add(q.camp);
++  }
++  const table = ([u, v]) => {
++    const [x, y] = p(u, v, 0.78);
++    return `<ellipse class="sl-table" cx="${f(x)}" cy="${f(y)}" rx="9.6" ry="5.5"/><path class="sl-pied" d="M${f(x)} ${f(y)}v13.3"/>`;
++  };
++  const place = (q) => {
++    if (q.toi) return '';
++    const [x, y] = p(q.u, q.v, q.debout ? 0 : 0.5);
++    const gens = (dy, ref) => `<use href="#${I}${ref}" x="${f(x - 5.5)}" y="${f(y - dy)}" class="t${q.teinte}"/>`;
++    if (!q.debout) return `<use href="#${I}s" x="${f(x)}" y="${f(y)}"/>${q.present ? gens(14.4, q.camp) : ''}`;
++    return `<use href="#${I}j" x="${f(x - 5.5)}" y="${f(y - 9.2)}"/>${gens(24.2, q.supporter ? `e${q.camp}` : q.camp)}`;
++  };
++  // De l’arrière vers l’avant : tables et places triées par profondeur (u + v).
++  dessin += [
++    ...toutesLesTables.map((t) => ({ prof: t[0] + t[1], svg: table(t) })),
++    ...places.map((q) => ({ prof: q.u + q.v + (q.table ? (q.u + q.v < q.table[0] + q.table[1] ? -0.4 : 0.4) : 0.2), svg: place(q) })),
++  ].sort((a, b) => a.prof - b.prof).map((o) => o.svg).join('');
++
++  // Le store de la terrasse, rayé, au-dessus du trottoir.
++  if (terrasse) {
++    const u0 = U + 0.1;
++    const pas = (fin - 0.1 - u0) / 6;
++    dessin += poly([p(u0, 0, 2.3), p(fin - 0.1, 0, 2.3), p(fin - 0.1, 1.1, 1.8), p(u0, 1.1, 1.8)], 'class="sl-store"')
++      + `<path class="sl-store-raie" d="${[0, 2, 4].map((k) => contour([p(u0 + k * pas, 0, 2.3), p(u0 + (k + 1) * pas, 0, 2.3), p(u0 + (k + 1) * pas, 1.1, 1.8), p(u0 + k * pas, 1.1, 1.8)])).join('')}"/>`;
++  }
++
++  // Ta place : une chaise de plus, la seule à l’ambre, en pointillé, et son étiquette de papier.
++  if (leTiens >= 0) {
++    const q = places[leTiens];
++    const [tx, ty] = p(q.u, q.v, 0.5);
++    const largeur = f(libelle.length * 4.4 + 10);
++    const [lx, ly] = [tx + 8, ty - 22];
++    dessin += `<g class="sl-toi"><ellipse class="sl-toi-anneau" cx="${f(tx)}" cy="${f(ty)}" rx="9.4" ry="5.7"/><ellipse class="sl-toi-chaise" cx="${f(tx)}" cy="${f(ty)}" rx="5.4" ry="3.3"/>`
++      + `<path class="sl-toi-trait" d="M${f(tx + 2)} ${f(ty - 4.5)}L${f(lx + 3)} ${f(ly + 5)}"/><rect class="sl-toi-etiquette" x="${f(lx - 4)}" y="${f(ly - 7)}" width="${largeur}" height="12.5" rx="6.2"/>`
++      + `<text class="sl-toi-texte" x="${f(lx - 4 + largeur / 2)}" y="${f(ly + 2)}" text-anchor="middle">${e(libelle)}</text></g>`;
++  }
++
++  const halo = (id, couleur) => `<radialGradient id="${I}h${id}"><stop offset="0" stop-color="${couleur}" stop-opacity=".34"/><stop offset="1" stop-color="${couleur}" stop-opacity="0"/></radialGradient>`;
++  const degrades = !allumes.length ? '' : lueursDesClubs ? halo('a', lueurDe(allumes[0].a)) + halo('b', lueurDe(allumes[0].b)) : halo('', '#CFE0F5');
++  const defs = `<defs>${lesCommuns(I)}${camps.map((t, k) => leCamp(I, t, k, k < supporters && debout.length > 0)).join('')}${degrades}</defs>`;
++  return `<svg class="salle__dessin" viewBox="0 0 ${f(largeurVue)} ${f(hauteurVue)}" width="${Math.round(largeurVue)}" height="${Math.round(hauteurVue)}" aria-hidden="true" focusable="false">${defs}${dessin}</svg>`;
++};
++
++// ---------- Les salles des pages ----------
++
++// La salle d’un match : vingt-quatre places autour de cinq tables et au comptoir, l’écran du fond qui montre ce match,
++// et ta place devant lui. À gauche les gens du club qui reçoit, à droite ceux du club qui se déplace, un voisin sur
++// cinq de l’autre camp ; au comptoir, les deux camps côte à côte, et un supporter de chaque camp tend son écharpe.
++export const salleDuMatch = (match, { heure = null, I = 's' } = {}) => {
++  const a = tenueDe(match.domicile);
++  const b = tenueDe(match.exterieur);
++  const U = 8.6;
++  let rang = 0;
++  return dessinerLaSalle({
++    U, V: 5.4, H: 2.8, I,
++    tables: [[3.2, 1.9], [5.7, 1.9], [3.4, 4.1], [5.9, 4.1], [7.7, 3.0]],
++    debout: [[1.45, 1.2], [1.45, 2.15], [1.45, 3.1], [1.45, 4.05]],
++    ecrans: [{ mur: 'd', centre: 4.6, largeur: 3.4, a, b, heure }],
++    camps: [a, b],
++    campDe: (q, tirer) => {
++      if (q.debout) return (rang += 1) % 2 ? 0 : 1;
++      const cote = q.u < U * 0.5 ? 0 : 1;
++      return tirer() < 0.2 ? 1 - cote : cote;
++    },
++    toi: [6.2, 1.4],
++    graine: hachage(match.slug),
++  });
++};
++
++// Les écrans d’une salle : un, deux ou trois et quatre (les deux derniers au-dessus du comptoir), à leur place.
++const placerLesEcrans = (n, U, V) => [
++  [],
++  [{ mur: 'd', centre: U * 0.52, largeur: 3.4 }],
++  [{ mur: 'd', centre: U * 0.31, largeur: 2.6 }, { mur: 'd', centre: U * 0.67, largeur: 2.6 }],
++  [{ mur: 'd', centre: U * 0.31, largeur: 2.6 }, { mur: 'd', centre: U * 0.67, largeur: 2.6 }, { mur: 'g', centre: V * 0.48, largeur: 2.4 }],
++  [{ mur: 'd', centre: U * 0.31, largeur: 2.6 }, { mur: 'd', centre: U * 0.67, largeur: 2.6 }, { mur: 'g', centre: V * 0.7, largeur: 2 }, { mur: 'g', centre: V * 0.3, largeur: 2 }],
++][n];
++// L’écran le plus proche d’une place, et de quel côté de lui elle est.
++const ecranLePlusProche = (q, ecrans) => ecrans.map((ec, i) => {
++  const [eu, ev] = ec.mur === 'd' ? [ec.centre, 0] : [0, ec.centre];
++  return { i, d: (q.u - eu) ** 2 + (q.v - ev) ** 2 * 0.7, gauche: ec.mur === 'd' ? q.u < ec.centre : q.v > ec.centre };
++}).sort((x, y) => x.d - y.d)[0];
++
++// La salle du soir (« Ce soir ») : un écran par match de ce soir (jusqu’à quatre), chacun avec ses deux disques et son
++// heure ; devant chaque écran, les gens aux couleurs de son match. Sans match ce soir, les écrans sont éteints et la
++// salle attend, à moitié vide, en encre et papier.
++export const salleDuSoir = (matchs, { heureDe = () => null, I = 's', graine = 1 } = {}) => {
++  const liste = matchs.slice(0, 4);
++  const U = 9.6;
++  const V = 5.8;
++  const ecrans = (placerLesEcrans(Math.max(1, liste.length), U, V)).map((ec, i) => (liste[i]
++    ? { ...ec, a: tenueDe(liste[i].domicile), b: tenueDe(liste[i].exterieur), heure: heureDe(liste[i]) }
++    : ec));
++  const camps = liste.length ? ecrans.flatMap((ec) => [ec.a, ec.b]) : [TENUE_NEUTRE];
++  return dessinerLaSalle({
++    U, V, H: 2.9, I, graine,
++    tables: [[3.0, 1.9], [5.4, 1.9], [7.8, 2.0], [3.2, 4.2], [5.8, 4.3], [8.1, 4.4]],
++    debout: [[1.45, 1.2], [1.45, 2.2], [1.45, 3.2], [1.45, 4.2]],
++    ecrans, camps,
++    remplissage: liste.length ? 0.8 : 0.4,
++    supporters: liste.length ? 2 : 0,
++    campDe: (q, tirer) => {
++      if (!liste.length) return 0;
++      const { i, gauche } = ecranLePlusProche(q, ecrans);
++      const cote = gauche ? 0 : 1;
++      return 2 * i + (tirer() < 0.2 ? 1 - cote : cote);
++    },
++  });
++};
++
++// La salle d’un bar, d’après ce qu’il dit de lui : autant d’écrans qu’il en annonce (de un à quatre ; tous montrent son
++// prochain match), le son (deux enceintes), une terrasse, des places debout ; les deux camps mêlés s’il les accueille.
++// Sans prochain match, ses écrans sont éteints et la salle attend, en encre et papier.
++export const salleDuBar = (bar, prochain, { heure = null, I = 's' } = {}) => {
++  const atouts = bar.atouts ?? {};
++  const n = Math.min(4, Math.max(1, Number.isInteger(atouts.screens) ? atouts.screens : 1));
++  const U = 8.4;
++  const V = 5.6;
++  const match = prochain?.match ?? null;
++  const a = match ? tenueDe(match.domicile) : null;
++  const b = match ? tenueDe(match.exterieur) : null;
++  const ecrans = placerLesEcrans(n, U, V).map((ec) => (match ? { ...ec, a, b, heure } : ec));
++  const debout = atouts.standing === true
++    ? [[1.45, 1.1], [1.45, 1.9], [1.45, 2.7], [1.45, 3.5], [1.45, 4.3]]
++    : [[1.45, 1.4], [1.45, 2.6], [1.45, 3.8]];
++  const melange = atouts.bothCamps === true ? 0.45 : 0.2;
++  let rang = 0;
++  return dessinerLaSalle({
++    U, V, H: 2.8, I, graine: hachage(`${bar.slug}|${match?.slug ?? ''}`),
++    tables: [[3.3, 1.9], [5.7, 1.9], [3.5, 4.1], [6.0, 4.1]],
++    debout, ecrans,
++    camps: match ? [a, b] : [TENUE_NEUTRE],
++    son: atouts.sound === true,
++    terrasse: atouts.outdoor === true,
++    remplissage: match ? 0.75 : 0.4,
++    supporters: match ? 2 : 0,
++    toi: match ? [6.5, 3.6] : null,
++    campDe: (q, tirer) => {
++      if (!match) return 0;
++      if (q.debout) return (rang += 1) % 2 ? 0 : 1;
++      const cote = q.u < U * 0.5 ? 0 : 1;
++      return tirer() < melange ? 1 - cote : cote;
++    },
++  });
++};
++
++// Le mur des écharpes (l’agenda) : la salle, un soir sans match (les écrans laissent la place), et l’écharpe de chaque
++// club suivi tendue au mur, à ses couleurs (celles de son insigne), dans l’ordre de la page ; quelques habitués.
++export const murDesEcharpes = (clubs, { I = 's' } = {}) => dessinerLaSalle({
++  U: 7.8, V: 4.6, H: 2.7, I, graine: 7,
++  tables: [[3.4, 2.4], [5.8, 2.6]],
++  debout: [[1.45, 1.6], [1.45, 2.9]],
++  echarpes: clubs.slice(0, 24).map(tenueDe),
++  remplissage: 0.5,
++  supporters: 0,
++});
+diff --git a/regarder.css b/regarder.css
+--- a/regarder.css
++++ b/regarder.css
+@@ -313,3 +313,112 @@
+ .jour :is(.partage__bouton, .regarder-agenda__bouton) { border-color: var(--champ-bord); }
+ .jour .regarder-bars-pro__bouton { box-shadow: inset 0 0 0 1px var(--champ-bord); }
+ @media (forced-colors: active) { .regarder :is(.capsule, .attente__bouton) { border: 1px solid; } }
++/* La une des pages générées (generateur/salle.mjs) : une ligne courte (le fil et la langue), la salle dessinée, puis
++   le texte ; sur la page d'un match, le match en tableau d'affichage, le verdict et la seule action ambre. Sur
++   ordinateur, la salle grande et le texte à côté. */
++.regarder-langue { float: right; margin: 0 0 0 16px; }
++.regarder-fil { display: flow-root; }
++@media (max-width: 719.98px) {
++  .regarder-fil li:not(:nth-last-child(2)) { display: none; }
++  .regarder-fil li:nth-last-child(2)::before { content: ""; width: 7px; height: 7px; margin: 0 10px 0 3px; border: solid var(--texte); border-width: 0 0 2px 2px; transform: rotate(45deg); }
++}
++.une { clear: both; }
++.salle { margin: 2px 0 0; }
++.salle__dessin { width: 100%; height: auto; max-height: 29svh; }
++.salle__legende { margin: 0; color: var(--texte-discret); font-size: 0.75rem; line-height: 1.35; text-align: center; }
++.une .regarder-tete { padding: 12px 0 0; border: 0; text-align: center; }
++.une .regarder-titre { max-width: none; margin: 0; }
++.une .regarder-chapeau { margin-inline: auto; }
++.une .partage { justify-items: center; }
++.une--match .regarder-tete { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); column-gap: 14px; align-items: center; }
++.une--match .regarder-tete > * { grid-column: 1 / -1; }
++.une--match .regarder-insignes { display: contents; }
++.une--match .regarder-insignes > :first-child { grid-area: 4 / 1; justify-self: end; }
++.une--match .regarder-insignes > :last-child { grid-area: 4 / 3; justify-self: start; }
++.une--match .regarder-surtitre { grid-row: 1; margin: 0 0 2px; }
++.une--match .regarder-titre { grid-row: 2; font-size: clamp(2.5rem, 12vw, 4.25rem); line-height: 0.98; }
++.regarder-titre__suite { display: block; margin-top: 4px; font-size: 0.4em; font-stretch: 100%; font-weight: 700; letter-spacing: -0.01em; font-variation-settings: "opsz" 24; }
++.regarder-titre__suite::first-letter { text-transform: uppercase; }
++.une--match .regarder-affiche { grid-row: 3; margin: 4px 0 0; font-size: 0.9375rem; }
++.une--match .regarder-quand { grid-area: 4 / 2; margin: 10px 0 4px; font-size: 1rem; }
++.une--match .regarder-quand time { display: block; }
++.regarder-quand__jour { display: block; color: var(--texte-doux); font-size: 0.9375rem; font-weight: 700; }
++.une .regarder-quand__sep { display: none; }
++.regarder-quand__heure { display: block; font-size: min(4.25rem, 19vw); font-weight: 780; font-stretch: 85%; line-height: 0.95; letter-spacing: -0.035em; font-variation-settings: "opsz" 72; }
++.regarder-quand__heure--a-confirmer { margin-top: 4px; font-size: 1.375rem; font-stretch: 100%; letter-spacing: 0; }
++.une .regarder-quand { margin-top: 8px; }
++.une .regarder-note { text-align: center; }
++.regarder-ecran { margin: 14px 0 0; color: var(--texte-doux); }
++.regarder-verdict { margin: 14px 0 0; text-align: center; }
++.regarder-verdict__phrase, .une .regarder-verdict h2, .une .regarder-premiers h2, .une .regarder-vide { margin: 0; font-size: 1.3125rem; font-weight: 750; line-height: 1.25; letter-spacing: -0.01em; }
++.une .regarder-verdict h2:has(+ .regarder-vide) { margin: 0 0 2px; color: var(--texte-discret); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; }
++.une .regarder-premiers { margin-top: 14px; text-align: center; }
++.une .regarder-premiers h2 + p { margin: 4px auto 0; max-width: 34rem; color: var(--texte-doux); font-size: 0.9375rem; line-height: 1.45; }
++.une .regarder-appel { align-items: stretch; margin-top: 12px; }
++.une .regarder-appel .capsule { width: 100%; }
++.une .regarder-appel p { max-width: none; font-size: 0.875rem; }
++.une .regarder-verdict .regarder-compte { margin: 0; }
++.une .regarder-bars-pro { margin-top: 14px; text-align: left; }
++.regarder-actions .regarder-agenda { flex-wrap: wrap; justify-content: center; gap: 8px; margin: 20px 0 0; padding-top: 16px; border-top: 1px solid var(--trait); }
++.regarder-actions .partage { display: contents; }
++.regarder-actions .partage__lien { max-width: 10rem; font-size: 0.8125rem; }
++.regarder-actions :is(.regarder-agenda__bouton, .partage__bouton) { padding: 0.3em 12px; font-size: 0.8125rem; box-shadow: none; }
++.regarder-actions :is(.regarder-agenda__clubs, .partage__statut) { flex: 1 1 100%; text-align: center; }
++.regarder-actions .regarder-agenda__clubs { font-size: 0.875rem; }
++@media (min-width: 960px) {
++  .une { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 40px; align-items: center; margin-top: 4px; }
++  .salle__dessin { max-height: 70svh; }
++  .une .regarder-tete { padding-top: 0; }
++}
++/* Le dessin : la maquette de l'accueil, ses couleurs fixes ici, celles des clubs dans la page. */
++.sl-sol { fill: #A57A55; }
++.sl-mur-d { fill: #5B3A2E; }
++.sl-mur-g { fill: #472C23; }
++.sl-plinthe { fill: #3A241C; }
++.sl-porte { fill: #3C261E; }
++.sl-socle-d { fill: #5E3F2B; }
++.sl-socle-g { fill: #74503A; }
++.sl-trottoir { fill: #CFC6B8; }
++.sl-lampe { fill: #FFF8E8; stroke: rgba(10, 11, 16, 0.25); stroke-width: 0.5; }
++.sl-flaques { opacity: 0.55; }
++.sl-comptoir-dessus { fill: #C99766; }
++.sl-comptoir-face { fill: #7E5234; }
++.sl-comptoir-bout { fill: #6A4329; }
++.sl-table { fill: #FFF; stroke: rgba(10, 11, 16, 0.28); stroke-width: 0.8; }
++.sl-pied { stroke: rgba(10, 11, 16, 0.35); stroke-width: 1.2; }
++.sl-chaise { fill: rgba(255, 255, 255, 0.55); stroke: rgba(10, 11, 16, 0.4); stroke-width: 0.9; }
++.sl-corps { stroke: rgba(10, 11, 16, 0.3); stroke-width: 0.5; }
++.sl-tete { fill: var(--tete, #7A5238); }
++.t1 { --tete: #2E2723; }
++.t3 { --tete: #C69C7B; }
++.t4 { --tete: #4A3226; }
++.sl-jambes { fill: #3A3B48; }
++.sl-bras { fill: none; stroke-width: 1.6; stroke-linecap: round; }
++.sl-frange { fill: none; stroke: #F4ECD9; stroke-width: 0.5; }
++.sl-ecran { fill: #15161D; stroke: #0A0B10; stroke-width: 1; }
++.sl-ecran--eteint { fill: #24252E; }
++.sl-disque { stroke: rgba(255, 255, 255, 0.75); stroke-width: 0.5; }
++.sl-heure { fill: #FFF8E8; font-size: 4.6px; font-weight: 750; font-variant-numeric: tabular-nums; }
++.sl-vs { stroke: rgba(255, 255, 255, 0.5); stroke-width: 0.5; }
++.sl-enceinte { fill: #1E1F27; }
++.sl-membrane { fill: none; stroke: #5A5C68; stroke-width: 0.8; }
++.sl-store { fill: #F4ECD9; }
++.sl-store-raie { fill: #2E3A52; }
++.sl-toi-anneau { fill: none; stroke: var(--ambre); stroke-width: 1.6; stroke-dasharray: 2.6 1.7; }
++.sl-toi-chaise { fill: var(--ambre); stroke: #7A4300; stroke-width: 0.6; }
++.sl-toi-trait { stroke: #FAF7F1; stroke-width: 1; }
++.sl-toi-etiquette { fill: #FAF7F1; }
++.sl-toi-texte { fill: #0A0B10; font-size: 7.2px; font-weight: 700; }
++@media (forced-colors: active) { .salle__dessin { forced-color-adjust: none; } }
++.regarder-bars .etape__n { display: none; }
++.sl-facade { fill: #D8C8AE; }
++.sl-echarpe { stroke: rgba(10, 11, 16, 0.25); stroke-width: 0.3; }
++.sl-lambris { fill: #4A2F25; }
++.une .regarder-chapeau { font-size: 1rem; }
++.une .partage { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
++.une :is(.partage__bouton, .partage__lien) { font-size: 0.8125rem; }
++.une .partage__bouton { padding: 0.3em 12px; box-shadow: none; }
++.une .partage__lien { max-width: 9rem; }
++.regarder-ecran__titre { display: block; color: var(--texte-discret); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; }
++.regarder-ecran a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 0; font-size: 1.1875rem; }
++.regarder-ecran time { display: block; font-weight: 650; color: var(--texte); }
+-- 
+2.43.0
+
+
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 1 Dec 2026 10:11:10 +0000
+Subject: [PATCH 02/12] =?UTF-8?q?La=20salle=20:=20actions=20group=C3=A9es,?=
+ =?UTF-8?q?=20=C2=AB=20Comment=20=C3=A7a=20marche=20=C2=BB=20en=20quatre?=
+ =?UTF-8?q?=20cases,=20les=20clubs=20de=20l'agenda=20en=20grille?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Les actions secondaires d'un match (agenda, partage) sur une rangée calme ; le plan d'un match
+s'appelle « Sur le plan de Paris » ; « Comment ça marche » en quatre cases sur la page d'un match
+et « Ce soir » ; les clubs de l'agenda en grille (disque, nom, matchs à venir, S'abonner) ; la
+salle plus basse sur un petit écran ; l'heure un peu moins lourde (le regard plissé).
+
+Vérifié : captures 360, 390, 412 et 1440, sans JavaScript ; les deux sites d'exemple se construisent.
+---
+ generateur/ce-soir.mjs       |  2 +-
+ generateur/contenu/plan.json |  5 +++--
+ generateur/gabarits.mjs      |  5 +++--
+ generateur/pages.mjs         |  2 +-
+ generateur/plan.mjs          |  3 ++-
+ regarder.css                 | 17 +++++++++++++++--
+ 6 files changed, 25 insertions(+), 9 deletions(-)
+
+diff --git a/generateur/ce-soir.mjs b/generateur/ce-soir.mjs
+--- a/generateur/ce-soir.mjs
++++ b/generateur/ce-soir.mjs
+@@ -284,7 +284,7 @@ ${planDuSoir}${sectionDuSoir}
+ ${sansAucunBar ? `${enAttenteDesBars(marque, textes)}\n` : ''}${sectionSoirsAuBar}${sectionProchains}
+ ${sectionVilles}
+ ${appel(marque, textes, { sansBar: sansAucunBar })}
+-${commentCaMarche(textes, marque)}`,
++${commentCaMarche(textes, marque, { court: true })}`,
+   };
+   return { ...p, carte, ...(image ? { imageDePartage: image } : {}), contenu: page({ cadre, marque, avecPresse, ...p, image }) };
+ };
+diff --git a/generateur/contenu/plan.json b/generateur/contenu/plan.json
+--- a/generateur/contenu/plan.json
++++ b/generateur/contenu/plan.json
+@@ -61,5 +61,6 @@
+     "titre": "Maintiens à l’essai",
+     "texte": "Le geste de l’appli : tu maintiens, le verre monte, ta place est gardée."
+   },
+-  "programme": "Le programme du soir, à faire défiler"
+-}
+\ No newline at end of file
++  "programme": "Le programme du soir, à faire défiler",
++  "etape2Match": "Sur le plan de Paris"
++}
+diff --git a/generateur/gabarits.mjs b/generateur/gabarits.mjs
+--- a/generateur/gabarits.mjs
++++ b/generateur/gabarits.mjs
+@@ -192,9 +192,10 @@ export const appel = (marque, textes, { note = true, sansBar = false } = {}) =>
+ };
+ 
+ // Tant que l’appli n’est pas ouverte, au futur (« Quand l’appli ouvre, tu pourras… ») : rien n’est promis aujourd’hui.
+-export const commentCaMarche = (textes, marque) => {
++// court : en quatre cases (la page d’un match, « Ce soir »).
++export const commentCaMarche = (textes, marque, { court = false } = {}) => {
+   const { intro, etapes } = textes.commentCaMarche[marque.appli?.ouverte ? 'ouverte' : 'fermee'];
+-  return `<section class="regarder-section" aria-labelledby="titre-comment">
++  return `<section class="regarder-section${court ? ' regarder-comment' : ''}" aria-labelledby="titre-comment">
+   <h2 id="titre-comment">${e(textes.commentCaMarche.titre)}</h2>
+ ${intro ? `  <p>${e(intro)}</p>\n` : ''}  <ol class="regarder-etapes">
+ ${etapes.map((etape) => `    <li><strong>${e(etape.titre)}</strong> ${e(etape.texte)}</li>`).join('\n')}
+diff --git a/generateur/pages.mjs b/generateur/pages.mjs
+--- a/generateur/pages.mjs
++++ b/generateur/pages.mjs
+@@ -309,7 +309,7 @@ ${prochains.slice(0, 6).map((m) => `    ${ligneDeMatch(m, { avecPage: aUnePage(m
+       corps: `${fil(etapes)}
+ ${une}
+ ${sectionBars ? `${sectionBars}\n` : ''}${sectionProchains}
+-${commentCaMarche(textes, marque)}`,
++${commentCaMarche(textes, marque, { court: true })}`,
+     });
+   }
+ 
+diff --git a/generateur/plan.mjs b/generateur/plan.mjs
+--- a/generateur/plan.mjs
++++ b/generateur/plan.mjs
+@@ -207,7 +207,8 @@ export const planDeParis = ({ matchs, donnees, marque, chemin, maintenant, jour
+   const etape1 = fixe ? '' : `${titre(1, 'soir-etape1', T.etape1, remplir(T.etape1Suite, { moment: jour }))}\n`;
+   const programme = fixe ? '' : `${radios}\n<div class="guide" role="radiogroup" aria-labelledby="soir-etape1"><div class="guide__rail" tabindex="0" role="group" aria-label="${e(T.programme)}">\n${colonnes}\n</div></div>\n`;
+   const fixeRadio = fixe ? `<input class="prog__radio" type="radio" name="match" id="m-1" data-i="1" value="${e(liste[0].slug)}" checked hidden>\n` : '';
+-  const etape2 = `<div class="soir__tete">${titre(2, 'soir-etape2', T.etape2, T.etape2Suite)}</div>`;
++  // La page d’un match (fixe, sans l’essai) : le plan sous ses bars, « Sur le plan de Paris ».
++  const etape2 = `<div class="soir__tete">${fixe && !avecLEssai ? titre(2, 'soir-etape2', T.etape2Match, '') : titre(2, 'soir-etape2', T.etape2, T.etape2Suite)}</div>`;
+   const scenes = liste.map((m, i) => scene(m, i + 1, { donnees, T, avecPage: aUnePage(m) && !fixe, fixe, script })).join('\n');
+   const racine = chemin === '/' ? '' : '/';
+   const essai = marque.appli?.ouverte || !avecLEssai ? '' : `<div class="essai-place">${titre(3, 'soir-etape3', T.etape3, '')}
+diff --git a/regarder.css b/regarder.css
+--- a/regarder.css
++++ b/regarder.css
+@@ -344,7 +344,7 @@
+ .une--match .regarder-quand time { display: block; }
+ .regarder-quand__jour { display: block; color: var(--texte-doux); font-size: 0.9375rem; font-weight: 700; }
+ .une .regarder-quand__sep { display: none; }
+-.regarder-quand__heure { display: block; font-size: min(4.25rem, 19vw); font-weight: 780; font-stretch: 85%; line-height: 0.95; letter-spacing: -0.035em; font-variation-settings: "opsz" 72; }
++.regarder-quand__heure { display: block; font-size: min(3.875rem, 17.5vw); font-weight: 760; font-stretch: 85%; line-height: 0.95; letter-spacing: -0.035em; font-variation-settings: "opsz" 72; }
+ .regarder-quand__heure--a-confirmer { margin-top: 4px; font-size: 1.375rem; font-stretch: 100%; letter-spacing: 0; }
+ .une .regarder-quand { margin-top: 8px; }
+ .une .regarder-note { text-align: center; }
+@@ -415,10 +415,23 @@
+ .sl-echarpe { stroke: rgba(10, 11, 16, 0.25); stroke-width: 0.3; }
+ .sl-lambris { fill: #4A2F25; }
+ .une .regarder-chapeau { font-size: 1rem; }
+-.une .partage { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
++.une__texte > .partage { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
+ .une :is(.partage__bouton, .partage__lien) { font-size: 0.8125rem; }
+ .une .partage__bouton { padding: 0.3em 12px; box-shadow: none; }
+ .une .partage__lien { max-width: 9rem; }
+ .regarder-ecran__titre { display: block; color: var(--texte-discret); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; }
+ .regarder-ecran a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 0; font-size: 1.1875rem; }
+ .regarder-ecran time { display: block; font-weight: 650; color: var(--texte); }
++.regarder-comment .regarder-etapes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 0; list-style: none; counter-reset: etape; }
++.regarder-comment .regarder-etapes li { margin: 0; padding: 12px 14px 14px; border-radius: 14px; background: var(--fond-releve); font-size: 0.875rem; line-height: 1.45; counter-increment: etape; }
++.regarder-comment .regarder-etapes li::before { content: counter(etape); display: block; margin-bottom: 4px; color: var(--texte-discret); font-size: 0.8125rem; font-weight: 750; }
++.regarder-comment .regarder-etapes strong { margin-bottom: 2px; font-size: 0.9375rem; line-height: 1.3; }
++@media (min-width: 720px) { .regarder-comment .regarder-etapes { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
++@media (max-height: 780px) and (max-width: 959.98px) { .salle__dessin { max-height: 25svh; } }
++.regarder-clubs .regarder-cartes { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: 10px; }
++.regarder-clubs .regarder-carte { display: flex; flex-direction: column; align-items: center; padding: 16px 12px 10px; text-align: center; }
++.regarder-clubs .regarder-carte__nom { flex-direction: column; gap: 6px; font-size: 1.125rem; }
++.regarder-clubs .regarder-carte__nom .insigne { width: 44px; height: 44px; }
++.regarder-clubs .regarder-carte__lieu { font-size: 0.8125rem; line-height: 1.4; }
++.regarder-clubs .regarder-agenda { justify-content: center; margin-top: 10px; }
++.regarder-clubs .regarder-agenda__adresse { margin-top: auto; padding-top: 4px; font-size: 0.6875rem; }
+-- 
+2.43.0
+
+
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 1 Dec 2026 10:14:44 +0000
+Subject: [PATCH 03/12] =?UTF-8?q?La=20salle=20:=20les=20=C3=A9charpes=20de?=
+ =?UTF-8?q?s=20deux=20clubs=20au-dessus=20du=20comptoir,=20le=20plancher,?=
+ =?UTF-8?q?=20les=20cas=20limites?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+La salle d'un match gagne le plancher en lames et l'écharpe de chaque club tendue au-dessus du
+comptoir. Un nom de match très long prend un titre plus petit ; un match reporté ou annulé barre
+son heure ; le nom complet ne se répète pas quand il est le même que le titre. L'adresse d'un
+agenda est une cible de 44 px ; sur ordinateur, le tableau d'affichage est plus grand.
+
+Vérifié : aucun débordement de 320 à 1440 px ni à 200 %, titres dans l'ordre, aucune cible de
+moins de 44 px dans mes pages ; un site d'essai (drapeaux, club inconnu, match reporté, nom long,
+cinq matchs le soir) se construit et se lit.
+---
+ generateur/pages.mjs | 5 ++++-
+ generateur/salle.mjs | 8 ++++++--
+ regarder.css         | 7 +++++++
+ 3 files changed, 17 insertions(+), 3 deletions(-)
+
+diff --git a/generateur/pages.mjs b/generateur/pages.mjs
+--- a/generateur/pages.mjs
++++ b/generateur/pages.mjs
+@@ -275,7 +275,10 @@ ${notes}${verdict}</header>`;
+   ${tuTiensUnBar(textes)}
+ </section>`;
+     const salle = figureDeLaSalle(salleDuMatch(match, { heure: match.heureConfirmee && !match.statut ? heureDeParis(match.debut) : null }), TS.legendeMatch);
+-    const une = `<div class="une une--match">
++    // Un nom de match très long (deux noms de clubs entiers) prend une taille de titre plus petite ; un match reporté ou
++    // annulé barre son heure.
++    const memeNom = `${match.domicile.nom} – ${match.exterieur.nom}` === nom;
++    const une = `<div class="une une--match${nom.length > 22 ? ' une--long' : ''}${match.statut ? ' une--statut' : ''}${memeNom ? ' une--meme-nom' : ''}">
+ ${salle}
+ <div class="une__texte">
+ ${uneTete}
+diff --git a/generateur/salle.mjs b/generateur/salle.mjs
+--- a/generateur/salle.mjs
++++ b/generateur/salle.mjs
+@@ -124,6 +124,7 @@ export const dessinerLaSalle = (config) => {
+   const {
+     U, V, H, tables = [], debout = [], ecrans = [], camps = [TENUE_NEUTRE], toi = null, son = false, terrasse = false,
+     graine = 1, remplissage = 0.82, supporters = 2, libelle = TEXTES_DE_LA_SALLE.taPlace, I = 's', campDe = () => 0, echarpes = [],
++    echarpesAuComptoir = false,
+   } = config;
+   const tirer = hasard(graine);
+   const marge = 7;
+@@ -151,12 +152,13 @@ export const dessinerLaSalle = (config) => {
+       + poly([p(U, 0), p(fin, 0), p(fin, 0, 0.3), p(U, 0, 0.3)], 'class="sl-plinthe"');
+   }
+   dessin += poly(murD, 'class="sl-mur-d"') + poly(murG, 'class="sl-mur-g"') + poly(sol, 'class="sl-sol"')
++    + `<path class="sl-lames" d="${Array.from({ length: Math.floor(V / 0.7) }, (_, k) => `M${pt(p(0, (k + 1) * 0.7))}L${pt(p(U, (k + 1) * 0.7))}`).join('')}"/>`
+     + poly([p(0, 0), p(U, 0), p(U, 0, 0.16), p(0, 0, 0.16)], 'class="sl-plinthe"');
+ 
+   // La lumière : des appliques au blanc chaud, leur lueur qui reste sur les murs, des flaques de lumière au sol.
+   // Pas d’applique sur un écran : celles du mur du comptoir s’effacent quand il porte des écrans.
+   const ecransAGauche = ecrans.some((ec) => ec.mur === 'g');
+-  const lieux = (echarpes.length ? [[0.35, 0], [U - 0.35, 0], [0, V - 0.35]] : [[U * 0.14, 0], [U * 0.9, 0], ...(ecransAGauche ? [] : [[0, V * 0.28], [0, V * 0.76]])])
++  const lieux = (echarpes.length && !echarpesAuComptoir ? [[0.35, 0], [U - 0.35, 0], [0, V - 0.35]] : [[U * 0.14, 0], [U * 0.9, 0], ...(ecransAGauche ? [] : [[0, V * 0.2], [0, V * 0.84]])])
+     .map(([u, v]) => p(u, v, H * 0.74));
+   dessin += `<clipPath id="${I}m"><path d="${contour(murD)}"/><path d="${contour(murG)}"/></clipPath><clipPath id="${I}l"><path d="${contour(sol)}"/></clipPath>`
+     + `<g clip-path="url(#${I}l)" class="sl-flaques">${[[U * 0.25, V * 0.5], [U * 0.72, V * 0.42], [U * 0.5, V * 0.95]].map(([u, v]) => {
+@@ -218,7 +220,7 @@ export const dessinerLaSalle = (config) => {
+   // Les écharpes, tendues au mur (le fond, puis au-dessus du comptoir), en rangs : chacune dans le plan de son mur (en
+   // dixièmes d’unité), ses blocs de couleurs, sa troisième couleur en filet, ses franges, un rien de travers.
+   if (echarpes.length) {
+-    const auFond = Math.ceil(echarpes.length * (U / (U + V)));
++    const auFond = echarpesAuComptoir ? 0 : Math.ceil(echarpes.length * (U / (U + V)));
+     const murs = [{ mur: 'd', liste: echarpes.slice(0, auFond), long: U }, { mur: 'g', liste: echarpes.slice(auFond), long: V }];
+     let n = 0;
+     for (const { mur, liste, long } of murs) {
+@@ -337,6 +339,8 @@ export const salleDuMatch = (match, { heure = null, I = 's' } = {}) => {
+       return tirer() < 0.2 ? 1 - cote : cote;
+     },
+     toi: [6.2, 1.4],
++    echarpes: [a, b],
++    echarpesAuComptoir: true,
+     graine: hachage(match.slug),
+   });
+ };
+diff --git a/regarder.css b/regarder.css
+--- a/regarder.css
++++ b/regarder.css
+@@ -369,6 +369,8 @@
+   .une { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 40px; align-items: center; margin-top: 4px; }
+   .salle__dessin { max-height: 70svh; }
+   .une .regarder-tete { padding-top: 0; }
++  .regarder-quand__heure { font-size: 4.75rem; }
++  .une--match .regarder-insignes > * { width: 68px; height: 68px; }
+ }
+ /* Le dessin : la maquette de l'accueil, ses couleurs fixes ici, celles des clubs dans la page. */
+ .sl-sol { fill: #A57A55; }
+@@ -435,3 +437,8 @@
+ .regarder-clubs .regarder-carte__lieu { font-size: 0.8125rem; line-height: 1.4; }
+ .regarder-clubs .regarder-agenda { justify-content: center; margin-top: 10px; }
+ .regarder-clubs .regarder-agenda__adresse { margin-top: auto; padding-top: 4px; font-size: 0.6875rem; }
++.une--long .regarder-titre { font-size: clamp(1.875rem, 8.5vw, 3rem); }
++.une--statut .regarder-quand__heure { color: var(--texte-discret); text-decoration: line-through; text-decoration-thickness: 0.06em; }
++.sl-lames { fill: none; stroke: rgba(74, 46, 28, 0.16); stroke-width: 0.6; }
++.une--meme-nom .regarder-affiche { display: none; }
++.regarder-clubs .regarder-agenda__adresse a { display: inline-flex; align-items: center; min-height: 44px; padding: 4px 0; }
+-- 
+2.43.0
+
+
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 1 Dec 2026 10:16:31 +0000
+Subject: [PATCH 04/12] =?UTF-8?q?La=20salle=20:=20un=20verdict=20vrai=20(?=
+ =?UTF-8?q?=C2=AB=202=20bars=20le=20diffusent=20sur=20Baromatch,=20=C3=A0?=
+ =?UTF-8?q?=20Paris=20=C2=BB),=20la=20salle=20un=20peu=20plus=20grande=20a?=
+ =?UTF-8?q?u=20t=C3=A9l=C3=A9phone?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Le verdict d'un match dit toujours « sur Baromatch », et la ville quand les bars sont dans une
+seule (ses textes dans generateur/contenu/salle.json) ; la salle prend 31 % de la hauteur au
+téléphone : le bouton ambre reste dans le premier écran.
+
+Vérifié : Lille – Lens (des bars sur le site, aucun pour ce match), OL – Angers (heure à confirmer)
+et PSG – OL tiennent dans 390 × 844, bouton ambre compris ; les pages des clubs, de la semaine,
+d'une ville et en anglais restent intactes.
+---
+ generateur/contenu/salle.json | 10 +++++++---
+ generateur/pages.mjs          |  2 +-
+ regarder.css                  |  2 +-
+ 3 files changed, 9 insertions(+), 5 deletions(-)
+
+diff --git a/generateur/contenu/salle.json b/generateur/contenu/salle.json
+--- a/generateur/contenu/salle.json
++++ b/generateur/contenu/salle.json
+@@ -8,7 +8,11 @@
+   "legendeBarSansRien": "Une salle dessinée, pas une photo du bar.",
+   "legendeAgenda": "Les écharpes des clubs, dessinées aux couleurs de leurs insignes.",
+   "ecranProchain": "Sur l’écran du fond :",
+-  "verdictUn": "{bars} le diffuse sur Baromatch",
+-  "verdictPlusieurs": "{bars} le diffusent sur Baromatch",
+-  "legendeSoirQuatre": "Exemple : une salle dessinée, les quatre premiers matchs du jour à l’écran. Pas un vrai bar."
++  "legendeSoirQuatre": "Exemple : une salle dessinée, les quatre premiers matchs du jour à l’écran. Pas un vrai bar.",
++  "verdict": {
++    "unBar": "{bars} le diffuse sur Baromatch",
++    "desBars": "{bars} le diffusent sur Baromatch",
++    "unBarUneVille": "{bars} le diffuse sur Baromatch, à {ville}",
++    "desBarsUneVille": "{bars} le diffusent sur Baromatch, à {ville}"
++  }
+ }
+diff --git a/generateur/pages.mjs b/generateur/pages.mjs
+--- a/generateur/pages.mjs
++++ b/generateur/pages.mjs
+@@ -250,7 +250,7 @@ ${quartiers.map(({ arrondissement, elements }) => `${arrondissement ? `  <h4 cla
+     const villesDesBars = [...new Set(soirees.map((s) => s.bar.ville.nom))];
+     const verdict = soirees.length && !match.statut
+       ? `  <div class="regarder-verdict">
+-    <p class="regarder-verdict__phrase">${e(remplir(soirees.length > 1 ? TS.verdictPlusieurs : TS.verdictUn, { bars: accorder(soirees.length, 'bar') }))}${villesDesBars.length === 1 ? e(` à ${villesDesBars[0]}`) : ''}</p>
++    <p class="regarder-verdict__phrase">${e(remplir(TS.verdict[`${soirees.length > 1 ? 'desBars' : 'unBar'}${villesDesBars.length === 1 ? 'UneVille' : ''}`], { bars: accorder(soirees.length, 'bar'), ville: villesDesBars[0] }))}</p>
+ ${villesDesBars.length > 1 ? `    <p class="regarder-compte">${barsParVille(soirees)}</p>\n` : ''}    ${appel(marque, textes, { note: false })}
+   </div>
+ `
+diff --git a/regarder.css b/regarder.css
+--- a/regarder.css
++++ b/regarder.css
+@@ -324,7 +324,7 @@
+ }
+ .une { clear: both; }
+ .salle { margin: 2px 0 0; }
+-.salle__dessin { width: 100%; height: auto; max-height: 29svh; }
++.salle__dessin { width: 100%; height: auto; max-height: 31svh; }
+ .salle__legende { margin: 0; color: var(--texte-discret); font-size: 0.75rem; line-height: 1.35; text-align: center; }
+ .une .regarder-tete { padding: 12px 0 0; border: 0; text-align: center; }
+ .une .regarder-titre { max-width: none; margin: 0; }
+-- 
+2.43.0
+
+
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 1 Dec 2026 10:19:16 +0000
+Subject: [PATCH 05/12] =?UTF-8?q?La=20salle=20:=20la=20feuille=20de=20la?=
+ =?UTF-8?q?=20une=20rang=C3=A9e=20en=20groupes,=20sans=20r=C3=A8gle=20en?=
+ =?UTF-8?q?=20double?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Les règles de la une, des actions, de la page d'un bar, des quatre cases et de la grille des
+clubs, puis les couleurs du dessin : rangées, commentées, une règle morte retirée.
+
+Vérifié : les premiers écrans d'un match, de « Ce soir », d'un bar et de l'agenda inchangés à
+390 px ; les deux sites d'exemple se construisent.
+---
+ regarder.css | 80 +++++++++++++++++++++++++---------------------------
+ 1 file changed, 39 insertions(+), 41 deletions(-)
+
+diff --git a/regarder.css b/regarder.css
+--- a/regarder.css
++++ b/regarder.css
+@@ -328,8 +328,9 @@
+ .salle__legende { margin: 0; color: var(--texte-discret); font-size: 0.75rem; line-height: 1.35; text-align: center; }
+ .une .regarder-tete { padding: 12px 0 0; border: 0; text-align: center; }
+ .une .regarder-titre { max-width: none; margin: 0; }
+-.une .regarder-chapeau { margin-inline: auto; }
+-.une .partage { justify-items: center; }
++.une .regarder-chapeau { margin-inline: auto; font-size: 1rem; }
++.une .regarder-quand { margin-top: 8px; }
++.une .regarder-note { text-align: center; }
+ .une--match .regarder-tete { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); column-gap: 14px; align-items: center; }
+ .une--match .regarder-tete > * { grid-column: 1 / -1; }
+ .une--match .regarder-insignes { display: contents; }
+@@ -337,34 +338,42 @@
+ .une--match .regarder-insignes > :last-child { grid-area: 4 / 3; justify-self: start; }
+ .une--match .regarder-surtitre { grid-row: 1; margin: 0 0 2px; }
+ .une--match .regarder-titre { grid-row: 2; font-size: clamp(2.5rem, 12vw, 4.25rem); line-height: 0.98; }
++.une--long .regarder-titre { font-size: clamp(1.875rem, 8.5vw, 3rem); }
+ .regarder-titre__suite { display: block; margin-top: 4px; font-size: 0.4em; font-stretch: 100%; font-weight: 700; letter-spacing: -0.01em; font-variation-settings: "opsz" 24; }
+ .regarder-titre__suite::first-letter { text-transform: uppercase; }
+ .une--match .regarder-affiche { grid-row: 3; margin: 4px 0 0; font-size: 0.9375rem; }
++.une--meme-nom .regarder-affiche { display: none; }
+ .une--match .regarder-quand { grid-area: 4 / 2; margin: 10px 0 4px; font-size: 1rem; }
+ .une--match .regarder-quand time { display: block; }
+ .regarder-quand__jour { display: block; color: var(--texte-doux); font-size: 0.9375rem; font-weight: 700; }
+ .une .regarder-quand__sep { display: none; }
+ .regarder-quand__heure { display: block; font-size: min(3.875rem, 17.5vw); font-weight: 760; font-stretch: 85%; line-height: 0.95; letter-spacing: -0.035em; font-variation-settings: "opsz" 72; }
+ .regarder-quand__heure--a-confirmer { margin-top: 4px; font-size: 1.375rem; font-stretch: 100%; letter-spacing: 0; }
+-.une .regarder-quand { margin-top: 8px; }
+-.une .regarder-note { text-align: center; }
+-.regarder-ecran { margin: 14px 0 0; color: var(--texte-doux); }
++.une--statut .regarder-quand__heure { color: var(--texte-discret); text-decoration: line-through; text-decoration-thickness: 0.06em; }
+ .regarder-verdict { margin: 14px 0 0; text-align: center; }
+ .regarder-verdict__phrase, .une .regarder-verdict h2, .une .regarder-premiers h2, .une .regarder-vide { margin: 0; font-size: 1.3125rem; font-weight: 750; line-height: 1.25; letter-spacing: -0.01em; }
+ .une .regarder-verdict h2:has(+ .regarder-vide) { margin: 0 0 2px; color: var(--texte-discret); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; }
++.une .regarder-verdict .regarder-compte { margin: 0; }
+ .une .regarder-premiers { margin-top: 14px; text-align: center; }
+ .une .regarder-premiers h2 + p { margin: 4px auto 0; max-width: 34rem; color: var(--texte-doux); font-size: 0.9375rem; line-height: 1.45; }
+ .une .regarder-appel { align-items: stretch; margin-top: 12px; }
+ .une .regarder-appel .capsule { width: 100%; }
+ .une .regarder-appel p { max-width: none; font-size: 0.875rem; }
+-.une .regarder-verdict .regarder-compte { margin: 0; }
+ .une .regarder-bars-pro { margin-top: 14px; text-align: left; }
++/* Les actions secondaires, calmes : l'agenda et le partage sur une rangée (la page d'un match), le partage seul ailleurs. */
+ .regarder-actions .regarder-agenda { flex-wrap: wrap; justify-content: center; gap: 8px; margin: 20px 0 0; padding-top: 16px; border-top: 1px solid var(--trait); }
+ .regarder-actions .partage { display: contents; }
+-.regarder-actions .partage__lien { max-width: 10rem; font-size: 0.8125rem; }
+-.regarder-actions :is(.regarder-agenda__bouton, .partage__bouton) { padding: 0.3em 12px; font-size: 0.8125rem; box-shadow: none; }
++.une__texte > .partage { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
++.une :is(.regarder-agenda__bouton, .partage__bouton) { padding: 0.3em 12px; font-size: 0.8125rem; box-shadow: none; }
++.une .partage__lien { max-width: 10rem; font-size: 0.8125rem; }
+ .regarder-actions :is(.regarder-agenda__clubs, .partage__statut) { flex: 1 1 100%; text-align: center; }
+ .regarder-actions .regarder-agenda__clubs { font-size: 0.875rem; }
++/* La page d'un bar : son prochain match, sur l'écran du fond. */
++.regarder-ecran { margin: 14px 0 0; color: var(--texte-doux); }
++.regarder-ecran__titre { display: block; color: var(--texte-discret); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; }
++.regarder-ecran a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 0; font-size: 1.1875rem; }
++.regarder-ecran time { display: block; font-weight: 650; color: var(--texte); }
++@media (max-height: 780px) and (max-width: 959.98px) { .salle__dessin { max-height: 25svh; } }
+ @media (min-width: 960px) {
+   .une { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 40px; align-items: center; margin-top: 4px; }
+   .salle__dessin { max-height: 70svh; }
+@@ -372,15 +381,35 @@
+   .regarder-quand__heure { font-size: 4.75rem; }
+   .une--match .regarder-insignes > * { width: 68px; height: 68px; }
+ }
+-/* Le dessin : la maquette de l'accueil, ses couleurs fixes ici, celles des clubs dans la page. */
++/* Sous la une : le plan d'un match sans ses étapes, « Comment ça marche » en quatre cases, les clubs de l'agenda en grille. */
++.regarder-bars .etape__n { display: none; }
++.regarder-comment .regarder-etapes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 0; list-style: none; counter-reset: etape; }
++.regarder-comment .regarder-etapes li { margin: 0; padding: 12px 14px 14px; border-radius: 14px; background: var(--fond-releve); font-size: 0.875rem; line-height: 1.45; counter-increment: etape; }
++.regarder-comment .regarder-etapes li::before { content: counter(etape); display: block; margin-bottom: 4px; color: var(--texte-discret); font-size: 0.8125rem; font-weight: 750; }
++.regarder-comment .regarder-etapes strong { margin-bottom: 2px; font-size: 0.9375rem; line-height: 1.3; }
++@media (min-width: 720px) { .regarder-comment .regarder-etapes { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
++.regarder-clubs .regarder-cartes { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: 10px; }
++.regarder-clubs .regarder-carte { display: flex; flex-direction: column; align-items: center; padding: 16px 12px 10px; text-align: center; }
++.regarder-clubs .regarder-carte__nom { flex-direction: column; gap: 6px; font-size: 1.125rem; }
++.regarder-clubs .regarder-carte__nom .insigne { width: 44px; height: 44px; }
++.regarder-clubs .regarder-carte__lieu { font-size: 0.8125rem; line-height: 1.4; }
++.regarder-clubs .regarder-agenda { justify-content: center; margin-top: 10px; }
++.regarder-clubs .regarder-agenda__adresse { margin-top: auto; padding-top: 4px; font-size: 0.6875rem; }
++.regarder-clubs .regarder-agenda__adresse a { display: inline-flex; align-items: center; min-height: 44px; padding: 4px 0; }
++/* Le dessin : la maquette de l'accueil ; ses couleurs fixes ici, celles des clubs dans la page (attributs SVG). */
+ .sl-sol { fill: #A57A55; }
++.sl-lames { fill: none; stroke: rgba(74, 46, 28, 0.16); stroke-width: 0.6; }
+ .sl-mur-d { fill: #5B3A2E; }
+ .sl-mur-g { fill: #472C23; }
++.sl-lambris { fill: #4A2F25; }
+ .sl-plinthe { fill: #3A241C; }
+ .sl-porte { fill: #3C261E; }
+ .sl-socle-d { fill: #5E3F2B; }
+ .sl-socle-g { fill: #74503A; }
+ .sl-trottoir { fill: #CFC6B8; }
++.sl-facade { fill: #D8C8AE; }
++.sl-store { fill: #F4ECD9; }
++.sl-store-raie { fill: #2E3A52; }
+ .sl-lampe { fill: #FFF8E8; stroke: rgba(10, 11, 16, 0.25); stroke-width: 0.5; }
+ .sl-flaques { opacity: 0.55; }
+ .sl-comptoir-dessus { fill: #C99766; }
+@@ -396,6 +425,7 @@
+ .t4 { --tete: #4A3226; }
+ .sl-jambes { fill: #3A3B48; }
+ .sl-bras { fill: none; stroke-width: 1.6; stroke-linecap: round; }
++.sl-echarpe { stroke: rgba(10, 11, 16, 0.25); stroke-width: 0.3; }
+ .sl-frange { fill: none; stroke: #F4ECD9; stroke-width: 0.5; }
+ .sl-ecran { fill: #15161D; stroke: #0A0B10; stroke-width: 1; }
+ .sl-ecran--eteint { fill: #24252E; }
+@@ -404,41 +434,9 @@
+ .sl-vs { stroke: rgba(255, 255, 255, 0.5); stroke-width: 0.5; }
+ .sl-enceinte { fill: #1E1F27; }
+ .sl-membrane { fill: none; stroke: #5A5C68; stroke-width: 0.8; }
+-.sl-store { fill: #F4ECD9; }
+-.sl-store-raie { fill: #2E3A52; }
+ .sl-toi-anneau { fill: none; stroke: var(--ambre); stroke-width: 1.6; stroke-dasharray: 2.6 1.7; }
+ .sl-toi-chaise { fill: var(--ambre); stroke: #7A4300; stroke-width: 0.6; }
+ .sl-toi-trait { stroke: #FAF7F1; stroke-width: 1; }
+ .sl-toi-etiquette { fill: #FAF7F1; }
+ .sl-toi-texte { fill: #0A0B10; font-size: 7.2px; font-weight: 700; }
+ @media (forced-colors: active) { .salle__dessin { forced-color-adjust: none; } }
+-.regarder-bars .etape__n { display: none; }
+-.sl-facade { fill: #D8C8AE; }
+-.sl-echarpe { stroke: rgba(10, 11, 16, 0.25); stroke-width: 0.3; }
+-.sl-lambris { fill: #4A2F25; }
+-.une .regarder-chapeau { font-size: 1rem; }
+-.une__texte > .partage { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
+-.une :is(.partage__bouton, .partage__lien) { font-size: 0.8125rem; }
+-.une .partage__bouton { padding: 0.3em 12px; box-shadow: none; }
+-.une .partage__lien { max-width: 9rem; }
+-.regarder-ecran__titre { display: block; color: var(--texte-discret); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; }
+-.regarder-ecran a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 0; font-size: 1.1875rem; }
+-.regarder-ecran time { display: block; font-weight: 650; color: var(--texte); }
+-.regarder-comment .regarder-etapes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 0; list-style: none; counter-reset: etape; }
+-.regarder-comment .regarder-etapes li { margin: 0; padding: 12px 14px 14px; border-radius: 14px; background: var(--fond-releve); font-size: 0.875rem; line-height: 1.45; counter-increment: etape; }
+-.regarder-comment .regarder-etapes li::before { content: counter(etape); display: block; margin-bottom: 4px; color: var(--texte-discret); font-size: 0.8125rem; font-weight: 750; }
+-.regarder-comment .regarder-etapes strong { margin-bottom: 2px; font-size: 0.9375rem; line-height: 1.3; }
+-@media (min-width: 720px) { .regarder-comment .regarder-etapes { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+-@media (max-height: 780px) and (max-width: 959.98px) { .salle__dessin { max-height: 25svh; } }
+-.regarder-clubs .regarder-cartes { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: 10px; }
+-.regarder-clubs .regarder-carte { display: flex; flex-direction: column; align-items: center; padding: 16px 12px 10px; text-align: center; }
+-.regarder-clubs .regarder-carte__nom { flex-direction: column; gap: 6px; font-size: 1.125rem; }
+-.regarder-clubs .regarder-carte__nom .insigne { width: 44px; height: 44px; }
+-.regarder-clubs .regarder-carte__lieu { font-size: 0.8125rem; line-height: 1.4; }
+-.regarder-clubs .regarder-agenda { justify-content: center; margin-top: 10px; }
+-.regarder-clubs .regarder-agenda__adresse { margin-top: auto; padding-top: 4px; font-size: 0.6875rem; }
+-.une--long .regarder-titre { font-size: clamp(1.875rem, 8.5vw, 3rem); }
+-.une--statut .regarder-quand__heure { color: var(--texte-discret); text-decoration: line-through; text-decoration-thickness: 0.06em; }
+-.sl-lames { fill: none; stroke: rgba(74, 46, 28, 0.16); stroke-width: 0.6; }
+-.une--meme-nom .regarder-affiche { display: none; }
+-.regarder-clubs .regarder-agenda__adresse a { display: inline-flex; align-items: center; min-height: 44px; padding: 4px 0; }
+-- 
+2.43.0
+
+
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 1 Dec 2026 10:20:00 +0000
+Subject: [PATCH 06/12] =?UTF-8?q?La=20salle=20:=20des=20identifiants=20?=
+ =?UTF-8?q?=C3=A0=20elle=20(sl=E2=80=A6)=20dans=20chaque=20page?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Le préfixe des identifiants du dessin passe de « s » à « sl » : rien d'autre de la page ne peut
+les porter.
+
+Vérifié : aucun identifiant en double sur un match, « Ce soir », un bar et l'agenda ; chaque salle
+fait de 7,4 à 9,8 Ko (2 à 2,5 Ko compressés), sans style en ligne.
+---
+ generateur/salle.mjs | 10 +++++-----
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/generateur/salle.mjs b/generateur/salle.mjs
+--- a/generateur/salle.mjs
++++ b/generateur/salle.mjs
+@@ -123,7 +123,7 @@ const lesCommuns = (I) => `<path id="${I}j" class="sl-jambes" d="${reduire('M2.4
+ export const dessinerLaSalle = (config) => {
+   const {
+     U, V, H, tables = [], debout = [], ecrans = [], camps = [TENUE_NEUTRE], toi = null, son = false, terrasse = false,
+-    graine = 1, remplissage = 0.82, supporters = 2, libelle = TEXTES_DE_LA_SALLE.taPlace, I = 's', campDe = () => 0, echarpes = [],
++    graine = 1, remplissage = 0.82, supporters = 2, libelle = TEXTES_DE_LA_SALLE.taPlace, I = 'sl', campDe = () => 0, echarpes = [],
+     echarpesAuComptoir = false,
+   } = config;
+   const tirer = hasard(graine);
+@@ -322,7 +322,7 @@ export const dessinerLaSalle = (config) => {
+ // La salle d’un match : vingt-quatre places autour de cinq tables et au comptoir, l’écran du fond qui montre ce match,
+ // et ta place devant lui. À gauche les gens du club qui reçoit, à droite ceux du club qui se déplace, un voisin sur
+ // cinq de l’autre camp ; au comptoir, les deux camps côte à côte, et un supporter de chaque camp tend son écharpe.
+-export const salleDuMatch = (match, { heure = null, I = 's' } = {}) => {
++export const salleDuMatch = (match, { heure = null, I = 'sl' } = {}) => {
+   const a = tenueDe(match.domicile);
+   const b = tenueDe(match.exterieur);
+   const U = 8.6;
+@@ -362,7 +362,7 @@ const ecranLePlusProche = (q, ecrans) => ecrans.map((ec, i) => {
+ // La salle du soir (« Ce soir ») : un écran par match de ce soir (jusqu’à quatre), chacun avec ses deux disques et son
+ // heure ; devant chaque écran, les gens aux couleurs de son match. Sans match ce soir, les écrans sont éteints et la
+ // salle attend, à moitié vide, en encre et papier.
+-export const salleDuSoir = (matchs, { heureDe = () => null, I = 's', graine = 1 } = {}) => {
++export const salleDuSoir = (matchs, { heureDe = () => null, I = 'sl', graine = 1 } = {}) => {
+   const liste = matchs.slice(0, 4);
+   const U = 9.6;
+   const V = 5.8;
+@@ -389,7 +389,7 @@ export const salleDuSoir = (matchs, { heureDe = () => null, I = 's', graine = 1
+ // La salle d’un bar, d’après ce qu’il dit de lui : autant d’écrans qu’il en annonce (de un à quatre ; tous montrent son
+ // prochain match), le son (deux enceintes), une terrasse, des places debout ; les deux camps mêlés s’il les accueille.
+ // Sans prochain match, ses écrans sont éteints et la salle attend, en encre et papier.
+-export const salleDuBar = (bar, prochain, { heure = null, I = 's' } = {}) => {
++export const salleDuBar = (bar, prochain, { heure = null, I = 'sl' } = {}) => {
+   const atouts = bar.atouts ?? {};
+   const n = Math.min(4, Math.max(1, Number.isInteger(atouts.screens) ? atouts.screens : 1));
+   const U = 8.4;
+@@ -424,7 +424,7 @@ export const salleDuBar = (bar, prochain, { heure = null, I = 's' } = {}) => {
+ 
+ // Le mur des écharpes (l’agenda) : la salle, un soir sans match (les écrans laissent la place), et l’écharpe de chaque
+ // club suivi tendue au mur, à ses couleurs (celles de son insigne), dans l’ordre de la page ; quelques habitués.
+-export const murDesEcharpes = (clubs, { I = 's' } = {}) => dessinerLaSalle({
++export const murDesEcharpes = (clubs, { I = 'sl' } = {}) => dessinerLaSalle({
+   U: 7.8, V: 4.6, H: 2.7, I, graine: 7,
+   tables: [[3.4, 2.4], [5.8, 2.6]],
+   debout: [[1.45, 1.6], [1.45, 2.9]],
+-- 
+2.43.0
+
+
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 1 Dec 2026 10:32:51 +0000
+Subject: [PATCH 07/12] =?UTF-8?q?La=20salle=20:=20l'heure=20de=20l'=C3=A9c?=
+ =?UTF-8?q?ran=20en=20chiffres=20d'afficheur,=20le=20tableau=20d'affichage?=
+ =?UTF-8?q?=20qui=20se=20replie,=20le=20partage=20dans=20sa=20colonne?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+L'heure sur l'écran du fond est un dessin (sept segments) et non un texte penché : aucun mot
+« coupé » pour qui lit la page, rien à lire pour un lecteur d'écran. Le texte agrandi sur un petit
+écran replie le tableau d'affichage (les deux insignes côte à côte, l'heure dessous) ; les insignes
+gardent leurs 58 px ; le bloc « Partager » reste un bloc (dans sa colonne) parmi les actions, son
+adresse ne dépasse pas l'écran. Les légendes disent « Une salle dessinée…, pas un vrai bar ».
+
+Vérifié : à 320 px et 200 %, rien ne sort de l'écran (un match avec et sans bar, heure à confirmer,
+nom long, reporté, « Ce soir », un bar, l'agenda) ; à 390 px le tableau reste sur une ligne.
+---
+ generateur/contenu/salle.json |  8 ++++----
+ generateur/salle.mjs          | 31 ++++++++++++++++++++++++++++---
+ regarder.css                  | 16 ++++++++++++----
+ 3 files changed, 44 insertions(+), 11 deletions(-)
+
+diff --git a/generateur/contenu/salle.json b/generateur/contenu/salle.json
+--- a/generateur/contenu/salle.json
++++ b/generateur/contenu/salle.json
+@@ -1,14 +1,14 @@
+ {
+   "_lisezMoi": "Les mots de la salle dessinée des pages générées (generateur/salle.mjs) : la page d’un match, « Ce soir », la page d’un bar, l’agenda. La salle est toujours un dessin : sa légende le dit, et elle ne fait jamais croire qu’un bar diffuse le match. Ce qu’elle montre est écrit en mots à côté. {atouts} : ce que le bar dit de lui et que le dessin montre (« 3 écrans, le son du match, une terrasse »).",
+   "taPlace": "ta place",
+-  "legendeMatch": "Exemple : une salle dessinée, pas un vrai bar.",
+-  "legendeSoir": "Exemple : une salle dessinée, un écran par match du jour. Pas un vrai bar.",
+-  "legendeSoirVide": "Exemple : une salle dessinée, pas un vrai bar.",
++  "legendeMatch": "Une salle dessinée aux couleurs du match, pas un vrai bar.",
++  "legendeSoir": "Une salle dessinée, un écran par match du jour : pas un vrai bar.",
++  "legendeSoirVide": "Une salle dessinée, pas un vrai bar.",
+   "legendeBar": "Dessin d’après ce que le bar dit de lui ({atouts}), pas une photo.",
+   "legendeBarSansRien": "Une salle dessinée, pas une photo du bar.",
+   "legendeAgenda": "Les écharpes des clubs, dessinées aux couleurs de leurs insignes.",
+   "ecranProchain": "Sur l’écran du fond :",
+-  "legendeSoirQuatre": "Exemple : une salle dessinée, les quatre premiers matchs du jour à l’écran. Pas un vrai bar.",
++  "legendeSoirQuatre": "Une salle dessinée, les quatre premiers matchs du jour à l’écran : pas un vrai bar.",
+   "verdict": {
+     "unBar": "{bars} le diffuse sur Baromatch",
+     "desBars": "{bars} le diffusent sur Baromatch",
+diff --git a/generateur/salle.mjs b/generateur/salle.mjs
+--- a/generateur/salle.mjs
++++ b/generateur/salle.mjs
+@@ -109,6 +109,31 @@ const lesCommuns = (I) => `<path id="${I}j" class="sl-jambes" d="${reduire('M2.4
+   + `<radialGradient id="${I}c"><stop offset="0" stop-color="#FFF4DC" stop-opacity=".95"/><stop offset=".45" stop-color="#FFF1D2" stop-opacity=".4"/><stop offset="1" stop-color="#FFF1D2" stop-opacity="0"/></radialGradient>`
+   + `<radialGradient id="${I}o"><stop offset="0" stop-color="#0A0B10" stop-opacity=".3"/><stop offset=".6" stop-color="#0A0B10" stop-opacity=".1"/><stop offset="1" stop-color="#0A0B10" stop-opacity="0"/></radialGradient>`;
+ 
++// L’heure sur l’écran du fond, en chiffres d’afficheur (sept segments) : un dessin, pas un texte (rien à lire pour un
++// lecteur d’écran ni pour un robot ; l’heure est écrite en mots à côté du dessin). x centré sur 0, y le haut des chiffres.
++const SEGMENTS = { 0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg' };
++const chiffresDeLEcran = (heure, haut) => {
++  const [w, h, t] = [2, 3.4, 0.5];
++  const morceaux = { a: [0, 0, w, t], b: [w - t, 0, t, h / 2], c: [w - t, h / 2, t, h / 2], d: [0, h - t, w, t], e: [0, h / 2, t, h / 2], f: [0, 0, t, h / 2], g: [0, (h - t) / 2, w, t] };
++  const pas = w + 0.6;
++  const largeur = [...heure].reduce((l, c) => l + (c === ':' ? 1.2 : pas), -0.6);
++  let x = -largeur / 2;
++  let d = '';
++  for (const c of heure) {
++    if (c === ':') {
++      d += `M${f(x + 0.2)} ${f(haut + 0.8)}h.5v.5h-.5zM${f(x + 0.2)} ${f(haut + 2.1)}h.5v.5h-.5z`;
++      x += 1.2;
++      continue;
++    }
++    for (const s of SEGMENTS[c] ?? '') {
++      const [sx, sy, sw, sh] = morceaux[s];
++      d += `M${f(x + sx)} ${f(haut + sy)}h${f(sw)}v${f(sh)}h${f(-sw)}z`;
++    }
++    x += pas;
++  }
++  return d;
++};
++
+ // ---------- La salle ----------
+ 
+ // config :
+@@ -185,15 +210,15 @@ export const dessinerLaSalle = (config) => {
+     const [x, y] = auMur(ec, 0, (z0 + z1) / 2);
+     return `matrix(${f(A / 10)} ${f((ec.mur === 'd' ? B : -B) / 10)} 0 ${f(C / 10)} ${f(x)} ${f(y)})`;
+   };
+-  const disque = (t, cx, r) => `<circle class="sl-disque" cx="${cx}" cy="-1.4" r="${r}" fill="${t.c1}"/><path d="M${cx} ${f(-1.15 - r)}a${f(r - 0.25)} ${f(r - 0.25)} 0 0 1 0 ${f(2 * r - 0.5)}z" fill="${t.c2}"/>`;
++  const disque = (t, cx, r) => `<circle class="sl-disque" cx="${cx}" cy="-2.3" r="${r}" fill="${t.c1}"/><path d="M${cx} ${f(-2.05 - r)}a${f(r - 0.25)} ${f(r - 0.25)} 0 0 1 0 ${f(2 * r - 0.5)}z" fill="${t.c2}"/>`;
+   dessin += ecrans.map((ec) => {
+     const coins = [auMur(ec, -ec.largeur / 2, z0), auMur(ec, ec.largeur / 2, z0), auMur(ec, ec.largeur / 2, z1), auMur(ec, -ec.largeur / 2, z1)];
+     const cadre = poly(coins, `class="sl-ecran${ec.a && ec.b ? '' : ' sl-ecran--eteint'}"`);
+     if (!(ec.a && ec.b)) return cadre;
+     const l = ec.largeur * 10;
+-    const r = f(Math.min(3.6, l * 0.12));
++    const r = f(Math.min(3.1, l * 0.11));
+     return `${cadre}<g transform="${repere(ec)}">${disque(ec.a, f(-l * 0.27), r)}${disque(ec.b, f(l * 0.27), r)}`
+-      + `${ec.heure ? `<text class="sl-heure" y="${f(r + 3)}" text-anchor="middle">${e(ec.heure)}</text>` : ''}<path class="sl-vs" d="M-1.5-1.4h3"/></g>`;
++      + `${ec.heure ? `<path class="sl-heure" d="${chiffresDeLEcran(ec.heure, 1.6)}"/>` : ''}<path class="sl-vs" d="M-1.5-2.3h3"/></g>`;
+   }).join('');
+   // Le son : deux enceintes de part et d’autre du premier écran.
+   if (son && ecrans.length) {
+diff --git a/regarder.css b/regarder.css
+--- a/regarder.css
++++ b/regarder.css
+@@ -331,9 +331,10 @@
+ .une .regarder-chapeau { margin-inline: auto; font-size: 1rem; }
+ .une .regarder-quand { margin-top: 8px; }
+ .une .regarder-note { text-align: center; }
+-.une--match .regarder-tete { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); column-gap: 14px; align-items: center; }
++.une--match .regarder-tete { display: grid; grid-template-columns: minmax(min-content, 1fr) auto minmax(min-content, 1fr); column-gap: 10px; align-items: center; }
+ .une--match .regarder-tete > * { grid-column: 1 / -1; }
+ .une--match .regarder-insignes { display: contents; }
++.une--match .regarder-insignes > * { max-width: none; }
+ .une--match .regarder-insignes > :first-child { grid-area: 4 / 1; justify-self: end; }
+ .une--match .regarder-insignes > :last-child { grid-area: 4 / 3; justify-self: start; }
+ .une--match .regarder-surtitre { grid-row: 1; margin: 0 0 2px; }
+@@ -360,12 +361,19 @@
+ .une .regarder-appel .capsule { width: 100%; }
+ .une .regarder-appel p { max-width: none; font-size: 0.875rem; }
+ .une .regarder-bars-pro { margin-top: 14px; text-align: left; }
++/* Le texte agrandi sur un petit écran : les deux insignes côte à côte, l'heure dessous, sur toute la largeur. */
++.une__texte { container-type: inline-size; }
++@container (max-width: 17.5rem) {
++  .une--match .regarder-tete { grid-template-columns: 1fr 1fr; }
++  .une--match .regarder-insignes > :last-child { grid-area: 4 / 2; }
++  .une--match .regarder-quand { grid-area: 5 / 1 / 6 / 3; }
++}
+ /* Les actions secondaires, calmes : l'agenda et le partage sur une rangée (la page d'un match), le partage seul ailleurs. */
+ .regarder-actions .regarder-agenda { flex-wrap: wrap; justify-content: center; gap: 8px; margin: 20px 0 0; padding-top: 16px; border-top: 1px solid var(--trait); }
+-.regarder-actions .partage { display: contents; }
++.regarder-actions .partage { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; }
+ .une__texte > .partage { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
+ .une :is(.regarder-agenda__bouton, .partage__bouton) { padding: 0.3em 12px; font-size: 0.8125rem; box-shadow: none; }
+-.une .partage__lien { max-width: 10rem; font-size: 0.8125rem; }
++.une .partage__lien { max-width: min(10rem, 100vw - 2 * var(--gouttiere)); font-size: 0.8125rem; }
+ .regarder-actions :is(.regarder-agenda__clubs, .partage__statut) { flex: 1 1 100%; text-align: center; }
+ .regarder-actions .regarder-agenda__clubs { font-size: 0.875rem; }
+ /* La page d'un bar : son prochain match, sur l'écran du fond. */
+@@ -430,7 +438,7 @@
+ .sl-ecran { fill: #15161D; stroke: #0A0B10; stroke-width: 1; }
+ .sl-ecran--eteint { fill: #24252E; }
+ .sl-disque { stroke: rgba(255, 255, 255, 0.75); stroke-width: 0.5; }
+-.sl-heure { fill: #FFF8E8; font-size: 4.6px; font-weight: 750; font-variant-numeric: tabular-nums; }
++.sl-heure { fill: #FFF8E8; }
+ .sl-vs { stroke: rgba(255, 255, 255, 0.5); stroke-width: 0.5; }
+ .sl-enceinte { fill: #1E1F27; }
+ .sl-membrane { fill: none; stroke: #5A5C68; stroke-width: 0.8; }
+-- 
+2.43.0
+
+
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 1 Dec 2026 10:35:56 +0000
+Subject: [PATCH 08/12] La salle dit vrai : vide sans vrai bar, pleine
+ seulement quand de vrais bars diffusent le match
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Un match qu'aucun vrai bar ne diffuse : la salle est vide (chaises vides, lumières basses, écran
+éteint, ni gens ni « ta place ») ; avec de vrais bars, la salle pleine et ta place. De même sur
+« Ce soir » (seuls les matchs diffusés passent à l'écran) et sur la page d'un bar sans soirée
+annoncée. La légende : « Exemple : une salle dessinée. », 13 px, couleur du texte doux (9,9:1).
+
+Vérifié : Lille – Lens (aucun bar) vide et éteinte, PSG – OL (deux bars) pleine ; les deux sites
+d'exemple se construisent sans page refusée.
+---
+ generateur/contenu/salle.json | 12 ++++++------
+ generateur/pages.mjs          |  2 +-
+ generateur/salle.mjs          | 27 +++++++++++++++++++++------
+ regarder.css                  |  3 ++-
+ 4 files changed, 30 insertions(+), 14 deletions(-)
+
+diff --git a/generateur/contenu/salle.json b/generateur/contenu/salle.json
+--- a/generateur/contenu/salle.json
++++ b/generateur/contenu/salle.json
+@@ -1,14 +1,14 @@
+ {
+   "_lisezMoi": "Les mots de la salle dessinée des pages générées (generateur/salle.mjs) : la page d’un match, « Ce soir », la page d’un bar, l’agenda. La salle est toujours un dessin : sa légende le dit, et elle ne fait jamais croire qu’un bar diffuse le match. Ce qu’elle montre est écrit en mots à côté. {atouts} : ce que le bar dit de lui et que le dessin montre (« 3 écrans, le son du match, une terrasse »).",
+   "taPlace": "ta place",
+-  "legendeMatch": "Une salle dessinée aux couleurs du match, pas un vrai bar.",
+-  "legendeSoir": "Une salle dessinée, un écran par match du jour : pas un vrai bar.",
+-  "legendeSoirVide": "Une salle dessinée, pas un vrai bar.",
+-  "legendeBar": "Dessin d’après ce que le bar dit de lui ({atouts}), pas une photo.",
+-  "legendeBarSansRien": "Une salle dessinée, pas une photo du bar.",
++  "legendeMatch": "Exemple : une salle dessinée.",
++  "legendeSoir": "Exemple : une salle dessinée.",
++  "legendeSoirVide": "Exemple : une salle dessinée.",
++  "legendeBar": "Exemple : une salle dessinée d’après ce que le bar dit de lui ({atouts}).",
++  "legendeBarSansRien": "Exemple : une salle dessinée.",
+   "legendeAgenda": "Les écharpes des clubs, dessinées aux couleurs de leurs insignes.",
+   "ecranProchain": "Sur l’écran du fond :",
+-  "legendeSoirQuatre": "Une salle dessinée, les quatre premiers matchs du jour à l’écran : pas un vrai bar.",
++  "legendeSoirQuatre": "Exemple : une salle dessinée.",
+   "verdict": {
+     "unBar": "{bars} le diffuse sur Baromatch",
+     "desBars": "{bars} le diffusent sur Baromatch",
+diff --git a/generateur/pages.mjs b/generateur/pages.mjs
+--- a/generateur/pages.mjs
++++ b/generateur/pages.mjs
+@@ -274,7 +274,7 @@ ${notes}${verdict}</header>`;
+   ${appel(marque, textes)}
+   ${tuTiensUnBar(textes)}
+ </section>`;
+-    const salle = figureDeLaSalle(salleDuMatch(match, { heure: match.heureConfirmee && !match.statut ? heureDeParis(match.debut) : null }), TS.legendeMatch);
++    const salle = figureDeLaSalle(salleDuMatch(match, { heure: match.heureConfirmee && !match.statut ? heureDeParis(match.debut) : null, plein: soirees.length > 0 && !match.statut }), TS.legendeMatch);
+     // Un nom de match très long (deux noms de clubs entiers) prend une taille de titre plus petite ; un match reporté ou
+     // annulé barre son heure.
+     const memeNom = `${match.domicile.nom} – ${match.exterieur.nom}` === nom;
+diff --git a/generateur/salle.mjs b/generateur/salle.mjs
+--- a/generateur/salle.mjs
++++ b/generateur/salle.mjs
+@@ -149,7 +149,7 @@ export const dessinerLaSalle = (config) => {
+   const {
+     U, V, H, tables = [], debout = [], ecrans = [], camps = [TENUE_NEUTRE], toi = null, son = false, terrasse = false,
+     graine = 1, remplissage = 0.82, supporters = 2, libelle = TEXTES_DE_LA_SALLE.taPlace, I = 'sl', campDe = () => 0, echarpes = [],
+-    echarpesAuComptoir = false,
++    echarpesAuComptoir = false, vide = false,
+   } = config;
+   const tirer = hasard(graine);
+   const marge = 7;
+@@ -190,7 +190,7 @@ export const dessinerLaSalle = (config) => {
+       const [x, y] = p(u, v);
+       return `<ellipse cx="${f(x)}" cy="${f(y)}" rx="44" ry="22" fill="url(#${I}c)"/>`;
+     }).join('')}</g>`
+-    + `<g clip-path="url(#${I}m)">${lieux.map(([x, y]) => `<ellipse cx="${f(x)}" cy="${f(y + 4)}" rx="38" ry="30" fill="url(#${I}c)"/>`).join('')}`;
++    + `<g clip-path="url(#${I}m)"><g class="sl-lueurs">${lieux.map(([x, y]) => `<ellipse cx="${f(x)}" cy="${f(y + 4)}" rx="38" ry="30" fill="url(#${I}c)"/>`).join('')}</g>`;
+   // La lumière de chaque écran allumé sur son mur : la couleur vive de chaque club, de son côté.
+   const allumes = ecrans.map((ec, i) => ({ ...ec, i })).filter((ec) => ec.a && ec.b);
+   const z0 = H * 0.42;
+@@ -288,7 +288,7 @@ export const dessinerLaSalle = (config) => {
+   for (const [u, v] of debout) places.push({ u, v, debout: true });
+   const leTiens = toi ? places.findIndex((q) => q.table && Math.abs(q.u - toi[0]) < 0.01 && Math.abs(q.v - toi[1]) < 0.01) : -1;
+   for (const [i, q] of places.entries()) {
+-    q.present = q.debout || tirer() < remplissage;
++    q.present = !vide && (q.debout || tirer() < remplissage);
+     q.camp = campDe(q, tirer);
+     q.teinte = 1 + Math.floor(tirer() * 4);
+     if (i === leTiens) { q.present = false; q.toi = true; }
+@@ -309,6 +309,7 @@ export const dessinerLaSalle = (config) => {
+     const [x, y] = p(q.u, q.v, q.debout ? 0 : 0.5);
+     const gens = (dy, ref) => `<use href="#${I}${ref}" x="${f(x - 5.5)}" y="${f(y - dy)}" class="t${q.teinte}"/>`;
+     if (!q.debout) return `<use href="#${I}s" x="${f(x)}" y="${f(y)}"/>${q.present ? gens(14.4, q.camp) : ''}`;
++    if (!q.present) return '';
+     return `<use href="#${I}j" x="${f(x - 5.5)}" y="${f(y - 9.2)}"/>${gens(24.2, q.supporter ? `e${q.camp}` : q.camp)}`;
+   };
+   // De l’arrière vers l’avant : tables et places triées par profondeur (u + v).
+@@ -339,7 +340,7 @@ export const dessinerLaSalle = (config) => {
+   const halo = (id, couleur) => `<radialGradient id="${I}h${id}"><stop offset="0" stop-color="${couleur}" stop-opacity=".34"/><stop offset="1" stop-color="${couleur}" stop-opacity="0"/></radialGradient>`;
+   const degrades = !allumes.length ? '' : lueursDesClubs ? halo('a', lueurDe(allumes[0].a)) + halo('b', lueurDe(allumes[0].b)) : halo('', '#CFE0F5');
+   const defs = `<defs>${lesCommuns(I)}${camps.map((t, k) => leCamp(I, t, k, k < supporters && debout.length > 0)).join('')}${degrades}</defs>`;
+-  return `<svg class="salle__dessin" viewBox="0 0 ${f(largeurVue)} ${f(hauteurVue)}" width="${Math.round(largeurVue)}" height="${Math.round(hauteurVue)}" aria-hidden="true" focusable="false">${defs}${dessin}</svg>`;
++  return `<svg class="salle__dessin${vide ? ' salle__dessin--vide' : ''}" viewBox="0 0 ${f(largeurVue)} ${f(hauteurVue)}" width="${Math.round(largeurVue)}" height="${Math.round(hauteurVue)}" aria-hidden="true" focusable="false">${defs}${dessin}</svg>`;
+ };
+ 
+ // ---------- Les salles des pages ----------
+@@ -347,7 +348,10 @@ export const dessinerLaSalle = (config) => {
+ // La salle d’un match : vingt-quatre places autour de cinq tables et au comptoir, l’écran du fond qui montre ce match,
+ // et ta place devant lui. À gauche les gens du club qui reçoit, à droite ceux du club qui se déplace, un voisin sur
+ // cinq de l’autre camp ; au comptoir, les deux camps côte à côte, et un supporter de chaque camp tend son écharpe.
+-export const salleDuMatch = (match, { heure = null, I = 'sl' } = {}) => {
++// Le dessin dit vrai : sans vrai bar qui le diffuse, la salle est vide (chaises vides, lumières basses, écran éteint, sans
++// « ta place » ni gens) ; pleine seulement quand de vrais bars le diffusent (plein).
++export const salleDuMatch = (match, { heure = null, plein = false, I = 'sl' } = {}) => {
++  if (!plein) return salleVide(I, hachage(match.slug));
+   const a = tenueDe(match.domicile);
+   const b = tenueDe(match.exterieur);
+   const U = 8.6;
+@@ -388,7 +392,9 @@ const ecranLePlusProche = (q, ecrans) => ecrans.map((ec, i) => {
+ // heure ; devant chaque écran, les gens aux couleurs de son match. Sans match ce soir, les écrans sont éteints et la
+ // salle attend, à moitié vide, en encre et papier.
+ export const salleDuSoir = (matchs, { heureDe = () => null, I = 'sl', graine = 1 } = {}) => {
+-  const liste = matchs.slice(0, 4);
++  // Le dessin dit vrai : seuls les matchs que de vrais bars diffusent passent à l’écran ; sans eux, la salle vide.
++  const liste = matchs.filter((m) => m.soirees?.length).slice(0, 4);
++  if (!liste.length) return salleVide(I, graine);
+   const U = 9.6;
+   const V = 5.8;
+   const ecrans = (placerLesEcrans(Math.max(1, liste.length), U, V)).map((ec, i) => (liste[i]
+@@ -420,6 +426,7 @@ export const salleDuBar = (bar, prochain, { heure = null, I = 'sl' } = {}) => {
+   const U = 8.4;
+   const V = 5.6;
+   const match = prochain?.match ?? null;
++  if (!match) return salleVide(I, hachage(bar.slug));
+   const a = match ? tenueDe(match.domicile) : null;
+   const b = match ? tenueDe(match.exterieur) : null;
+   const ecrans = placerLesEcrans(n, U, V).map((ec) => (match ? { ...ec, a, b, heure } : ec));
+@@ -457,3 +464,11 @@ export const murDesEcharpes = (clubs, { I = 'sl' } = {}) => dessinerLaSalle({
+   remplissage: 0.5,
+   supporters: 0,
+ });
++
++// La salle vide : les tables et leurs chaises, le comptoir, l’écran éteint, les lumières basses ; personne.
++const salleVide = (I, graine) => dessinerLaSalle({
++  U: 8.6, V: 5.4, H: 2.8, I, graine, vide: true, supporters: 0,
++  tables: [[3.2, 1.9], [5.7, 1.9], [3.4, 4.1], [5.9, 4.1], [7.7, 3.0]],
++  debout: [[1.45, 1.2]],
++  ecrans: [{ mur: 'd', centre: 4.6, largeur: 3.4 }],
++});
+diff --git a/regarder.css b/regarder.css
+--- a/regarder.css
++++ b/regarder.css
+@@ -325,7 +325,8 @@
+ .une { clear: both; }
+ .salle { margin: 2px 0 0; }
+ .salle__dessin { width: 100%; height: auto; max-height: 31svh; }
+-.salle__legende { margin: 0; color: var(--texte-discret); font-size: 0.75rem; line-height: 1.35; text-align: center; }
++.salle__legende { margin: 0; color: var(--texte-doux); font-size: 0.8125rem; line-height: 1.35; text-align: center; }
++.salle__dessin--vide :is(.sl-lueurs, .sl-flaques) { opacity: 0.22; }
+ .une .regarder-tete { padding: 12px 0 0; border: 0; text-align: center; }
+ .une .regarder-titre { max-width: none; margin: 0; }
+ .une .regarder-chapeau { margin-inline: auto; font-size: 1rem; }
+-- 
+2.43.0
+
+
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 1 Dec 2026 10:38:10 +0000
+Subject: [PATCH 09/12] =?UTF-8?q?Le=20match=20d'abord=20:=20l'heure=20en?=
+ =?UTF-8?q?=20tr=C3=A8s=20grands=20chiffres,=20le=20verdict=20=C3=A0=20pas?=
+ =?UTF-8?q?tille,=20les=20actions=20en=20tuiles,=20la=20salle=20apr=C3=A8s?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Au téléphone, la une dit le match avant de le dessiner : les deux insignes, la compétition, le h1,
+l'heure en très grands chiffres (ses deux-points aux couleurs des deux clubs, en attributs SVG, un
+filet d'encre pour une couleur pâle), le jour en gras dessous, le verdict en une phrase avec sa
+pastille (● des bars, ○ pas encore) et la seule action ambre ; puis l'agenda, le partage et la
+copie du lien en trois tuiles à icône sur un rang ; la salle vient après, plus petite. Sur
+ordinateur (60 em et plus), la salle à gauche, l'info à droite ; au texte agrandi, la salle passe
+sous l'info. Même ordre sur « Ce soir », un bar et l'agenda ; le partage de « Ce soir » après ses
+matchs.
+
+Vérifié : PSG – OL (deux bars, et sans bar) tient dans 390 × 844, bouton ambre et tuiles compris ;
+à 1440 px l'info et la salle côte à côte ; les deux sites d'exemple se construisent.
+---
+ generateur/agenda.mjs   |  2 +-
+ generateur/ce-soir.mjs  |  5 +--
+ generateur/gabarits.mjs | 22 +++++++++++--
+ generateur/pages.mjs    |  6 ++--
+ regarder.css            | 72 ++++++++++++++++++++++-------------------
+ 5 files changed, 66 insertions(+), 41 deletions(-)
+
+diff --git a/generateur/agenda.mjs b/generateur/agenda.mjs
+--- a/generateur/agenda.mjs
++++ b/generateur/agenda.mjs
+@@ -157,7 +157,6 @@ export const fabriquerLaPageAgenda = ({ donnees, contenu, cadre, avecPresse = fa
+     jsonld: [pageWeb({ chemin, titre: t.titre, description: t.description }), filDAriane(etapes)],
+     corps: `${fil(etapes)}
+ <div class="une une--agenda">
+-${figureDeLaSalle(murDesEcharpes(resume.clubs), TEXTES_DE_LA_SALLE.legendeAgenda)}
+ <div class="une__texte">
+ <header class="regarder-tete">
+   <h1 class="regarder-titre">${e(t.titrePage)}</h1>
+@@ -166,6 +165,7 @@ ${figureDeLaSalle(murDesEcharpes(resume.clubs), TEXTES_DE_LA_SALLE.legendeAgenda
+   <p class="regarder-chapeau">${e(contenuDesAgendas)}</p>
+ </header>
+ </div>
++${figureDeLaSalle(murDesEcharpes(resume.clubs), TEXTES_DE_LA_SALLE.legendeAgenda)}
+ </div>
+ <section class="regarder-section regarder-clubs" aria-labelledby="titre-clubs">
+   <h2 id="titre-clubs">${e(t.titreClubs)}</h2>
+diff --git a/generateur/ce-soir.mjs b/generateur/ce-soir.mjs
+--- a/generateur/ce-soir.mjs
++++ b/generateur/ce-soir.mjs
+@@ -18,7 +18,7 @@ import { DUREE_MATCH_MS, HEURE_MS } from './donnees.mjs';
+ import { heureDeParis, heureDuJour, jourDeParis, jourEnLettres } from './heure.mjs';
+ import { accorder, capitale, echapper as e, enumerer } from './texte.mjs';
+ import { adresseDe, ancreDeLaSoiree, cheminDuBar, cheminDuMatch, filDAriane, pageWeb } from './jsonld.mjs';
+-import { appel, carteDuBar, commentCaMarche, enAttenteDesBars, figureDeLaSalle, fil, insignesDuMatch, ligneDeListe, ligneDeMatch, page, quand, SCRIPT_DES_PLACES, tuTiensUnBar } from './gabarits.mjs';
++import { appel, carteDuBar, commentCaMarche, enAttenteDesBars, figureDeLaSalle, fil, insignesDuMatch, ligneDeListe, ligneDeMatch, page, PLACE_DU_PARTAGE, quand, SCRIPT_DES_PLACES, tuTiensUnBar } from './gabarits.mjs';
+ import { barsParVille, description, titre } from './pages.mjs';
+ import { carteDessinable, imageDeLaCarte, lignesDeLaCarte } from './partage.mjs';
+ import { FEUILLE_DU_PLAN, planDeParis } from './plan.mjs';
+@@ -271,7 +271,6 @@ ${villes.map((v) => `    ${ligneDeListe(e(remplir(textes.ville.titre, { ville: v
+     jsonld: [pageWeb({ type: 'CollectionPage', chemin, titre: titrePage, description: desc }), filDAriane(etapes), ...listes.filter((l) => l.numberOfItems > 0)],
+     corps: `${fil(etapes)}
+ <div class="une une--soir">
+-${salle}
+ <div class="une__texte">
+ <header class="regarder-tete">
+   <h1 class="regarder-titre">${e(titreDuSoir)}</h1>
+@@ -279,8 +278,10 @@ ${salle}
+   <p class="regarder-chapeau">${e(sansAucunBar ? textes.premiersBars.ceSoirChapeau : avecBars.length ? t.chapeau : aVenirAvecBars.length ? t.chapeauProchainsSoirs : t.chapeauSansBar)}</p>
+ </header>
+ </div>
++${salle}
+ </div>
+ ${planDuSoir}${sectionDuSoir}
++${PLACE_DU_PARTAGE}
+ ${sansAucunBar ? `${enAttenteDesBars(marque, textes)}\n` : ''}${sectionSoirsAuBar}${sectionProchains}
+ ${sectionVilles}
+ ${appel(marque, textes, { sansBar: sansAucunBar })}
+diff --git a/generateur/gabarits.mjs b/generateur/gabarits.mjs
+--- a/generateur/gabarits.mjs
++++ b/generateur/gabarits.mjs
+@@ -10,7 +10,7 @@ import { jourEnLettres, quandEnLettres, heureDeParis } from './heure.mjs';
+ import { adresseDe, ancreDeLaSoiree, blocJsonLd, cheminDuBar, cheminDuMatch, cheminDeLaVille, debutDe, IMAGE } from './jsonld.mjs';
+ import { baliseDeLaMesure, lireLaMesure, politiqueAvecLaMesure } from './mesure.mjs';
+ import { blocPartager, SCRIPT_DU_PARTAGE } from './partage.mjs';
+-import { identifiantsUniques, insigne, paireDInsignes, TAILLES } from './insigne.mjs';
++import { dessinDe, identifiantsUniques, insigne, paireDInsignes, TAILLES } from './insigne.mjs';
+ 
+ // form-action : la liste d’attente des pages de ville part vers Formspree, sans JavaScript (attente.mjs).
+ export const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action https://formspree.io";
+@@ -129,7 +129,25 @@ export const quand = (match, { heureSeule = false, majuscule = false } = {}) =>
+ 
+ // Le jour et l’heure d’un match en tête de sa page : le même texte (« Dimanche 25 octobre · 20:45 »), en trois morceaux
+ // que la page pose en tableau d’affichage (le jour au-dessus, l’heure en grand, entre les deux insignes).
+-export const quandEnGrand = (match) => `<time datetime="${debutDe(match)}"><span class="regarder-quand__jour">${e(capitale(jourEnLettres(match.debut)))}</span><span class="regarder-quand__sep"> · </span><span class="regarder-quand__heure${match.heureConfirmee ? '' : ' regarder-quand__heure--a-confirmer'}">${e(match.heureConfirmee ? heureDeParis(match.debut) : 'heure à confirmer')}</span></time>`;
++// L’heure en très grands chiffres, ses deux points aux couleurs des deux clubs (en haut celui qui reçoit) : le « : » reste
++// écrit, caché à l’œil. Une couleur trop pâle sur le papier prend un filet d’encre. Le jour en gras juste dessous.
++const luminance = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
++  .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((l, c, i) => l + c * [0.2126, 0.7152, 0.0722][i], 0);
++const pale = (hex) => !/^#[0-9a-f]{6}$/i.test(hex) || 0.98 / (luminance(hex) + 0.05) < 1.6;
++const couleurVive = (club) => {
++  const d = dessinDe(club);
++  const [a, b] = d.bandes ? [d.bandes.bands[0], d.bandes.bands.at(-1)] : [d.fiche.colours.primary, d.fiche.colours.secondary];
++  return pale(a) && !pale(b) ? b : a;
++};
++const deuxPoints = (match) => `<svg class="regarder-quand__points" viewBox="0 0 20 64" aria-hidden="true" focusable="false">${[[22, couleurVive(match.domicile)], [55, couleurVive(match.exterieur)]]
++  .map(([cy, c]) => `<circle cx="10" cy="${cy}" r="8" fill="${c}"${pale(c) ? ' stroke="#0A0B10" stroke-opacity=".5" stroke-width="1.5"' : ''}/>`).join('')}</svg>`;
++export const quandEnGrand = (match) => {
++  const [heures, minutes] = heureDeParis(match.debut).split(':');
++  const heure = match.heureConfirmee
++    ? `<span class="regarder-quand__heure">${heures}<span class="regarder-quand__deux-points"><span class="visuellement-cache">:</span>${deuxPoints(match)}</span>${minutes}</span>`
++    : '<span class="regarder-quand__heure regarder-quand__heure--a-confirmer">heure à confirmer</span>';
++  return `<time datetime="${debutDe(match)}">${heure}<span class="regarder-quand__sep"> · </span><span class="regarder-quand__jour">${e(capitale(jourEnLettres(match.debut)))}</span></time>`;
++};
+ 
+ // La salle dessinée d’une page (salle.mjs) et sa légende, qui dit toujours que c’est un dessin.
+ export const figureDeLaSalle = (dessin, legende) => `<figure class="salle">
+diff --git a/generateur/pages.mjs b/generateur/pages.mjs
+--- a/generateur/pages.mjs
++++ b/generateur/pages.mjs
+@@ -278,14 +278,14 @@ ${notes}${verdict}</header>`;
+     // Un nom de match très long (deux noms de clubs entiers) prend une taille de titre plus petite ; un match reporté ou
+     // annulé barre son heure.
+     const memeNom = `${match.domicile.nom} – ${match.exterieur.nom}` === nom;
+-    const une = `<div class="une une--match${nom.length > 22 ? ' une--long' : ''}${match.statut ? ' une--statut' : ''}${memeNom ? ' une--meme-nom' : ''}">
+-${salle}
++    const une = `<div class="une une--match${nom.length > 22 ? ' une--long' : ''}${match.statut ? ' une--statut' : ''}${memeNom ? ' une--meme-nom' : ''}${soirees.length && !match.statut ? ' une--oui' : ''}">
+ <div class="une__texte">
+ ${uneTete}
+ ${sectionVerdict ? `${sectionVerdict}\n` : ''}<div class="regarder-actions">
+   ${blocDuMatch(match, { clubsSuivis, fichier: evenement, entre: PLACE_DU_PARTAGE })}
+ </div>
+ </div>
++${salle}
+ </div>`;
+     const sectionBars = soirees.length
+       ? `<section class="regarder-section regarder-bars" aria-labelledby="titre-bars">
+@@ -587,7 +587,6 @@ ${places.trimEnd()}`
+       ],
+       corps: `${fil(etapes)}
+ <div class="une une--bar">
+-${figureDeLaSalle(salleDuBar(bar, prochaine, { heure: prochaine?.match.heureConfirmee ? heureDeParis(prochaine.match.debut) : null }), dessinables.length ? remplir(TS.legendeBar, { atouts: dessinables.join(', ') }) : TS.legendeBarSansRien)}
+ <div class="une__texte">
+ <header class="regarder-tete">
+   <p class="regarder-surtitre">${e(bar.quartier)}</p>
+@@ -595,6 +594,7 @@ ${figureDeLaSalle(salleDuBar(bar, prochaine, { heure: prochaine?.match.heureConf
+   <p class="regarder-affiche">${e(bar.adresse)}</p>
+ ${prochaine ? `  <p class="regarder-ecran"><span class="regarder-ecran__titre">${e(TS.ecranProchain)}</span> <a href="#${ancreDeLaSoiree(prochaine.match)}">${insignesDuMatch(prochaine.match)}<span>${e(nomCourt(prochaine.match))}</span></a> ${quand(prochaine.match, { majuscule: true })}</p>\n` : ''}</header>
+ </div>
++${figureDeLaSalle(salleDuBar(bar, prochaine, { heure: prochaine?.match.heureConfirmee ? heureDeParis(prochaine.match.debut) : null }), dessinables.length ? remplir(TS.legendeBar, { atouts: dessinables.join(', ') }) : TS.legendeBarSansRien)}
+ </div>
+ ${ce ? `<section class="regarder-section" aria-labelledby="titre-atouts">
+   <h2 id="titre-atouts">${e(textes.bar.titreAtouts)}</h2>
+diff --git a/regarder.css b/regarder.css
+--- a/regarder.css
++++ b/regarder.css
+@@ -324,7 +324,7 @@
+ }
+ .une { clear: both; }
+ .salle { margin: 2px 0 0; }
+-.salle__dessin { width: 100%; height: auto; max-height: 31svh; }
++.salle__dessin { width: 100%; height: auto; max-height: 27svh; }
+ .salle__legende { margin: 0; color: var(--texte-doux); font-size: 0.8125rem; line-height: 1.35; text-align: center; }
+ .salle__dessin--vide :is(.sl-lueurs, .sl-flaques) { opacity: 0.22; }
+ .une .regarder-tete { padding: 12px 0 0; border: 0; text-align: center; }
+@@ -332,63 +332,69 @@
+ .une .regarder-chapeau { margin-inline: auto; font-size: 1rem; }
+ .une .regarder-quand { margin-top: 8px; }
+ .une .regarder-note { text-align: center; }
+-.une--match .regarder-tete { display: grid; grid-template-columns: minmax(min-content, 1fr) auto minmax(min-content, 1fr); column-gap: 10px; align-items: center; }
+-.une--match .regarder-tete > * { grid-column: 1 / -1; }
+-.une--match .regarder-insignes { display: contents; }
+-.une--match .regarder-insignes > * { max-width: none; }
+-.une--match .regarder-insignes > :first-child { grid-area: 4 / 1; justify-self: end; }
+-.une--match .regarder-insignes > :last-child { grid-area: 4 / 3; justify-self: start; }
+-.une--match .regarder-surtitre { grid-row: 1; margin: 0 0 2px; }
+-.une--match .regarder-titre { grid-row: 2; font-size: clamp(2.5rem, 12vw, 4.25rem); line-height: 0.98; }
++.une--match .regarder-insignes { justify-content: center; gap: 10px; margin: 0 0 8px; }
++.une--match .regarder-insignes > * { width: 44px; height: 44px; }
++.une--match .regarder-surtitre { margin: 0 0 2px; }
++.une--match .regarder-titre { font-size: clamp(2.5rem, 12vw, 4.25rem); line-height: 0.98; }
+ .une--long .regarder-titre { font-size: clamp(1.875rem, 8.5vw, 3rem); }
+ .regarder-titre__suite { display: block; margin-top: 4px; font-size: 0.4em; font-stretch: 100%; font-weight: 700; letter-spacing: -0.01em; font-variation-settings: "opsz" 24; }
+ .regarder-titre__suite::first-letter { text-transform: uppercase; }
+-.une--match .regarder-affiche { grid-row: 3; margin: 4px 0 0; font-size: 0.9375rem; }
++.une--match .regarder-affiche { margin: 4px 0 0; font-size: 0.9375rem; }
+ .une--meme-nom .regarder-affiche { display: none; }
+-.une--match .regarder-quand { grid-area: 4 / 2; margin: 10px 0 4px; font-size: 1rem; }
++.une--match .regarder-quand { margin: 6px 0 0; font-size: 1rem; }
+ .une--match .regarder-quand time { display: block; }
+-.regarder-quand__jour { display: block; color: var(--texte-doux); font-size: 0.9375rem; font-weight: 700; }
+-.une .regarder-quand__sep { display: none; }
+-.regarder-quand__heure { display: block; font-size: min(3.875rem, 17.5vw); font-weight: 760; font-stretch: 85%; line-height: 0.95; letter-spacing: -0.035em; font-variation-settings: "opsz" 72; }
+-.regarder-quand__heure--a-confirmer { margin-top: 4px; font-size: 1.375rem; font-stretch: 100%; letter-spacing: 0; }
++.regarder-quand__heure { display: block; font-size: min(7rem, 27vw); font-weight: 800; font-stretch: 88%; line-height: 0.92; letter-spacing: -0.03em; font-variation-settings: "opsz" 72; white-space: nowrap; }
++.regarder-quand__deux-points { display: inline-block; }
++.regarder-quand__points { display: inline-block; width: 0.2em; height: 0.64em; margin: 0 0.02em; vertical-align: -0.02em; }
++.regarder-quand__heure--a-confirmer { margin-top: 4px; font-size: 1.75rem; font-stretch: 100%; letter-spacing: -0.01em; white-space: normal; }
+ .une--statut .regarder-quand__heure { color: var(--texte-discret); text-decoration: line-through; text-decoration-thickness: 0.06em; }
++.regarder-quand__jour { display: block; margin-top: 4px; color: var(--texte); font-size: 1.25rem; font-weight: 750; }
++.une .regarder-quand__sep { display: none; }
+ .regarder-verdict { margin: 14px 0 0; text-align: center; }
+ .regarder-verdict__phrase, .une .regarder-verdict h2, .une .regarder-premiers h2, .une .regarder-vide { margin: 0; font-size: 1.3125rem; font-weight: 750; line-height: 1.25; letter-spacing: -0.01em; }
+ .une .regarder-verdict h2:has(+ .regarder-vide) { margin: 0 0 2px; color: var(--texte-discret); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; }
+ .une .regarder-verdict .regarder-compte { margin: 0; }
++.regarder-verdict__phrase::before, .une .regarder-premiers h2::before, .une .regarder-vide::before { content: ""; display: inline-block; width: 0.55em; height: 0.55em; margin-right: 0.35em; border: 2px solid; border-radius: 50%; vertical-align: 0.02em; }
++.une--oui .regarder-verdict__phrase::before { background: currentColor; }
+ .une .regarder-premiers { margin-top: 14px; text-align: center; }
+ .une .regarder-premiers h2 + p { margin: 4px auto 0; max-width: 34rem; color: var(--texte-doux); font-size: 0.9375rem; line-height: 1.45; }
+ .une .regarder-appel { align-items: stretch; margin-top: 12px; }
+ .une .regarder-appel .capsule { width: 100%; }
+ .une .regarder-appel p { max-width: none; font-size: 0.875rem; }
+ .une .regarder-bars-pro { margin-top: 14px; text-align: left; }
+-/* Le texte agrandi sur un petit écran : les deux insignes côte à côte, l'heure dessous, sur toute la largeur. */
+-.une__texte { container-type: inline-size; }
+-@container (max-width: 17.5rem) {
+-  .une--match .regarder-tete { grid-template-columns: 1fr 1fr; }
+-  .une--match .regarder-insignes > :last-child { grid-area: 4 / 2; }
+-  .une--match .regarder-quand { grid-area: 5 / 1 / 6 / 3; }
+-}
+-/* Les actions secondaires, calmes : l'agenda et le partage sur une rangée (la page d'un match), le partage seul ailleurs. */
+-.regarder-actions .regarder-agenda { flex-wrap: wrap; justify-content: center; gap: 8px; margin: 20px 0 0; padding-top: 16px; border-top: 1px solid var(--trait); }
+-.regarder-actions .partage { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; }
+-.une__texte > .partage { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
+-.une :is(.regarder-agenda__bouton, .partage__bouton) { padding: 0.3em 12px; font-size: 0.8125rem; box-shadow: none; }
+-.une .partage__lien { max-width: min(10rem, 100vw - 2 * var(--gouttiere)); font-size: 0.8125rem; }
+-.regarder-actions :is(.regarder-agenda__clubs, .partage__statut) { flex: 1 1 100%; text-align: center; }
+-.regarder-actions .regarder-agenda__clubs { font-size: 0.875rem; }
++/* Les actions, calmes : des tuiles égales à icône, sur un rang, après le verdict (la page d'un match) ; ailleurs, le
++   partage seul, en pilules. */
++.regarder-actions .regarder-agenda { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 18px 0 0; }
++.regarder-actions .regarder-agenda:not(:has(.regarder-agenda__bouton)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
++.regarder-actions .partage { display: grid; grid-column: span 2; grid-template-columns: subgrid; gap: 8px; margin: 0; }
++.regarder-actions :is(.partage__place, .partage__place > *) { min-width: 0; }
++.regarder-actions .partage__place > * { place-self: stretch; }
++.regarder-actions :is(.regarder-agenda__bouton, .partage__place > *) { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; width: 100%; max-width: none; min-height: 76px; padding: 40px 6px 10px; border: 1px solid var(--champ-bord); border-radius: 14px; background: var(--carte); box-shadow: none; color: var(--texte); font-size: 0.8125rem; font-weight: 650; line-height: 1.25; text-align: center; text-decoration: none; white-space: normal; }
++.regarder-actions :is(.regarder-agenda__bouton, .partage__place > *)::before { content: ""; position: absolute; top: 12px; left: calc(50% - 11px); width: 22px; height: 22px; background: currentColor; mask: var(--icone) center / contain no-repeat; }
++.regarder-actions :is(.regarder-agenda__bouton, .partage__place > *):hover { background: var(--fond-releve); color: var(--texte); }
++.regarder-actions .regarder-agenda__bouton { --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M3 10h18M8 3v4m8-4v4'/%3E%3C/svg%3E"); }
++.regarder-actions :is(.partage__natif, .partage__whatsapp) { --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6'/%3E%3C/svg%3E"); }
++.regarder-actions :is(.partage__copier, .partage__lien) { --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1m2 5a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1'/%3E%3C/svg%3E"); }
++.regarder-actions .partage__lien { display: block; padding-inline: 8px; color: var(--texte-doux); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
++.regarder-actions .regarder-agenda__clubs { grid-column: 1 / -1; margin: 4px 0 0; font-size: 0.875rem; text-align: center; }
++.regarder-actions .partage__statut { grid-column: 1 / -1; margin: 0; text-align: center; }
++.une__texte > .partage, .regarder-partage-soir .partage { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
++:is(.une__texte, .regarder-partage-soir) > .partage .partage__bouton { padding: 0.3em 12px; font-size: 0.8125rem; box-shadow: none; }
++:is(.une__texte, .regarder-partage-soir) > .partage .partage__lien { max-width: min(10rem, 100vw - 2 * var(--gouttiere)); font-size: 0.8125rem; }
+ /* La page d'un bar : son prochain match, sur l'écran du fond. */
+ .regarder-ecran { margin: 14px 0 0; color: var(--texte-doux); }
+ .regarder-ecran__titre { display: block; color: var(--texte-discret); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; }
+ .regarder-ecran a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 0; font-size: 1.1875rem; }
+ .regarder-ecran time { display: block; font-weight: 650; color: var(--texte); }
+ @media (max-height: 780px) and (max-width: 959.98px) { .salle__dessin { max-height: 25svh; } }
+-@media (min-width: 960px) {
++.une > .salle { margin-top: 18px; }
++@media (min-width: 60em) {
+   .une { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 40px; align-items: center; margin-top: 4px; }
++  .une > .salle { grid-area: 1 / 1; margin: 0; }
++  .une > .une__texte { grid-area: 1 / 2; }
+   .salle__dessin { max-height: 70svh; }
+   .une .regarder-tete { padding-top: 0; }
+-  .regarder-quand__heure { font-size: 4.75rem; }
+-  .une--match .regarder-insignes > * { width: 68px; height: 68px; }
++  .regarder-quand__heure { font-size: 7.5rem; }
+ }
+ /* Sous la une : le plan d'un match sans ses étapes, « Comment ça marche » en quatre cases, les clubs de l'agenda en grille. */
+ .regarder-bars .etape__n { display: none; }
+-- 
+2.43.0
+
+
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 1 Dec 2026 10:38:27 +0000
+Subject: [PATCH 10/12] =?UTF-8?q?=C2=AB=20Comment=20=C3=A7a=20marche=20?=
+ =?UTF-8?q?=C2=BB=20pareil=20partout=20:=20en=20quatre=20cases=20sur=20tou?=
+ =?UTF-8?q?tes=20les=20pages=20g=C3=A9n=C3=A9r=C3=A9es?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Vérifié : les deux sites d'exemple se construisent sans page refusée ; la semaine, une ville et
+un club montrent les mêmes quatre cases que la page d'un match.
+---
+ generateur/gabarits.mjs | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/generateur/gabarits.mjs b/generateur/gabarits.mjs
+--- a/generateur/gabarits.mjs
++++ b/generateur/gabarits.mjs
+@@ -210,8 +210,8 @@ export const appel = (marque, textes, { note = true, sansBar = false } = {}) =>
+ };
+ 
+ // Tant que l’appli n’est pas ouverte, au futur (« Quand l’appli ouvre, tu pourras… ») : rien n’est promis aujourd’hui.
+-// court : en quatre cases (la page d’un match, « Ce soir »).
+-export const commentCaMarche = (textes, marque, { court = false } = {}) => {
++// En quatre cases, pareil sur toutes les pages.
++export const commentCaMarche = (textes, marque, { court = true } = {}) => {
+   const { intro, etapes } = textes.commentCaMarche[marque.appli?.ouverte ? 'ouverte' : 'fermee'];
+   return `<section class="regarder-section${court ? ' regarder-comment' : ''}" aria-labelledby="titre-comment">
+   <h2 id="titre-comment">${e(textes.commentCaMarche.titre)}</h2>
+-- 
+2.43.0
+
+
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 1 Dec 2026 10:39:26 +0000
+Subject: [PATCH 11/12] =?UTF-8?q?=C2=AB=20Ce=20soir=20=C2=BB=20:=20chaque?=
+ =?UTF-8?q?=20match=20en=20carte=20(sa=20bande=20aux=20couleurs=20des=20de?=
+ =?UTF-8?q?ux=20clubs,=20l'heure=20en=20grands=20chiffres),=20le=20partage?=
+ =?UTF-8?q?=20apr=C3=A8s=20les=20matchs?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Les matchs du soir, avec ou sans bar, en cartes : la bande aux couleurs des insignes des deux
+clubs, l'heure en grand, le nom vers sa page, la compétition, ses bars. Le bloc « Partager » vient
+après les matchs du soir, en pilules calmes.
+
+Vérifié : « Ce soir » du scénario (Brest – Nice, un bar à Lyon) et d'un soir à cinq matchs sans bar ;
+les deux sites d'exemple se construisent sans page refusée.
+---
+ generateur/ce-soir.mjs  | 15 +++++++++------
+ generateur/gabarits.mjs | 11 +++++++++++
+ regarder.css            | 11 +++++++++++
+ 3 files changed, 31 insertions(+), 6 deletions(-)
+
+diff --git a/generateur/ce-soir.mjs b/generateur/ce-soir.mjs
+--- a/generateur/ce-soir.mjs
++++ b/generateur/ce-soir.mjs
+@@ -18,7 +18,7 @@ import { DUREE_MATCH_MS, HEURE_MS } from './donnees.mjs';
+ import { heureDeParis, heureDuJour, jourDeParis, jourEnLettres } from './heure.mjs';
+ import { accorder, capitale, echapper as e, enumerer } from './texte.mjs';
+ import { adresseDe, ancreDeLaSoiree, cheminDuBar, cheminDuMatch, filDAriane, pageWeb } from './jsonld.mjs';
+-import { appel, carteDuBar, commentCaMarche, enAttenteDesBars, figureDeLaSalle, fil, insignesDuMatch, ligneDeListe, ligneDeMatch, page, PLACE_DU_PARTAGE, quand, SCRIPT_DES_PLACES, tuTiensUnBar } from './gabarits.mjs';
++import { appel, bandeDuMatch, carteDuBar, commentCaMarche, enAttenteDesBars, figureDeLaSalle, fil, insignesDuMatch, ligneDeListe, ligneDeMatch, page, PLACE_DU_PARTAGE, quand, SCRIPT_DES_PLACES, tuTiensUnBar } from './gabarits.mjs';
+ import { barsParVille, description, titre } from './pages.mjs';
+ import { carteDessinable, imageDeLaCarte, lignesDeLaCarte } from './partage.mjs';
+ import { FEUILLE_DU_PLAN, planDeParis } from './plan.mjs';
+@@ -133,15 +133,18 @@ export const fabriquerCeSoir = ({ donnees, contenu, cadre, avecPresse = false, p
+   const parLieu = (a, b) => a.bar.ville.nom.localeCompare(b.bar.ville.nom, 'fr')
+     || (a.bar.arrondissement?.numero ?? 0) - (b.bar.arrondissement?.numero ?? 0) || a.bar.nom.localeCompare(b.bar.nom, 'fr');
+   const blocDuMatch = (m) => `  <div class="regarder-soir">
++    ${bandeDuMatch(m)}
+     <h3 class="regarder-soir__match">${lien(m)}</h3>
+     <p class="regarder-soir__quand">${coupDEnvoi(m)} · ${e(m.competition)} · ${e(compteParVille(m.soirees))}</p>
+     <ul class="regarder-cartes">
+       ${[...m.soirees].sort(parLieu).map((s) => carteDuBar(s.bar, textes, { soiree: s, niveau: 4, places: placesDe(s) })).join('\n      ')}
+     </ul>
+   </div>`;
+-  const ligneDuSoir = (m) => `    ${ligneDeListe(e(nomCourt(m)), aUnePage(m) ? cheminDuMatch(m) : null, `${coupDEnvoi(m)} · ${e(m.competition)}${m.statut
++  // Un match du soir en carte : la bande aux couleurs des deux clubs, l’heure en grands chiffres, le nom (vers sa page),
++  // la compétition, et ses bars (ou « pas encore de bar », ou son statut).
++  const ligneDuSoir = (m) => `    <li class="carte-soir">${bandeDuMatch(m)}<p class="carte-soir__heure">${coupDEnvoi(m)}</p><h3 class="carte-soir__nom">${lien(m)}</h3><p class="carte-soir__infos">${e(m.competition)}${m.statut
+     ? ` · <strong>${e(textes.match[m.statut])}</strong>`
+-    : sansAucunBar ? '' : ` · <span class="regarder-compte">${e(textes.semaine.pasDeBar)}</span>`}`, insignesDuMatch(m))}`;
++    : sansAucunBar ? '' : ` · <span class="regarder-compte">${e(textes.semaine.pasDeBar)}</span>`}</p></li>`;
+ 
+   // ---------- Les sections ----------
+   const sectionDuSoir = avecBars.length
+@@ -151,7 +154,7 @@ ${avecBars.map(blocDuMatch).join('\n')}
+ </section>${autres.length ? `
+ <section class="regarder-section" aria-labelledby="titre-autres">
+   <h2 id="titre-autres">${e(moment.autres)}</h2>
+-  <ul class="regarder-matchs">
++  <ul class="cartes-soir">
+ ${autres.map(ligneDuSoir).join('\n')}
+   </ul>
+ </section>` : ''}`
+@@ -160,7 +163,7 @@ ${autres.map(ligneDuSoir).join('\n')}
+   <h2 id="titre-matchs">${e(sansAucunBar ? textes.premiersBars.auProgramme : moment.matchs)}</h2>
+ ${ceSoir.some((m) => !m.statut) && !sansAucunBar ? `  <p class="regarder-vide">${e(moment.sansBar)}</p>
+   ${tuTiensUnBar(textes)}
+-` : ''}  <ul class="regarder-matchs">
++` : ''}  <ul class="cartes-soir">
+ ${ceSoir.map(ligneDuSoir).join('\n')}
+   </ul>
+ </section>`
+@@ -281,7 +284,7 @@ ${villes.map((v) => `    ${ligneDeListe(e(remplir(textes.ville.titre, { ville: v
+ ${salle}
+ </div>
+ ${planDuSoir}${sectionDuSoir}
+-${PLACE_DU_PARTAGE}
++<div class="regarder-partage-soir">${PLACE_DU_PARTAGE}</div>
+ ${sansAucunBar ? `${enAttenteDesBars(marque, textes)}\n` : ''}${sectionSoirsAuBar}${sectionProchains}
+ ${sectionVilles}
+ ${appel(marque, textes, { sansBar: sansAucunBar })}
+diff --git a/generateur/gabarits.mjs b/generateur/gabarits.mjs
+--- a/generateur/gabarits.mjs
++++ b/generateur/gabarits.mjs
+@@ -141,6 +141,17 @@ const couleurVive = (club) => {
+ };
+ const deuxPoints = (match) => `<svg class="regarder-quand__points" viewBox="0 0 20 64" aria-hidden="true" focusable="false">${[[22, couleurVive(match.domicile)], [55, couleurVive(match.exterieur)]]
+   .map(([cy, c]) => `<circle cx="10" cy="${cy}" r="8" fill="${c}"${pale(c) ? ' stroke="#0A0B10" stroke-opacity=".5" stroke-width="1.5"' : ''}/>`).join('')}</svg>`;
++// La bande d’un match, aux couleurs des deux clubs (celles de leurs insignes) : celui qui reçoit à gauche, l’autre à droite.
++export const bandeDuMatch = (match) => {
++  const couleurs = (club) => {
++    const d = dessinDe(club);
++    return d.bandes ? [d.bandes.bands[0], d.bandes.bands.at(-1)] : [d.fiche.colours.primary, d.fiche.colours.secondary];
++  };
++  const [a, b] = couleurs(match.domicile);
++  const [c, d] = couleurs(match.exterieur);
++  return `<svg class="bande-match" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true" focusable="false">${[[0, 38, a], [38, 12, b], [50, 12, d], [62, 38, c]].map(([x, l, f]) => `<rect x="${x}" width="${l}" height="6" fill="${f}"/>`).join('')}</svg>`;
++};
++
+ export const quandEnGrand = (match) => {
+   const [heures, minutes] = heureDeParis(match.debut).split(':');
+   const heure = match.heureConfirmee
+diff --git a/regarder.css b/regarder.css
+--- a/regarder.css
++++ b/regarder.css
+@@ -455,3 +455,14 @@
+ .sl-toi-etiquette { fill: #FAF7F1; }
+ .sl-toi-texte { fill: #0A0B10; font-size: 7.2px; font-weight: 700; }
+ @media (forced-colors: active) { .salle__dessin { forced-color-adjust: none; } }
++/* « Ce soir » : chaque match en carte, sa bande aux couleurs des deux clubs, l'heure en grands chiffres. */
++.cartes-soir { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
++.carte-soir, .regarder-soir { padding: 0 16px 14px; border-radius: 14px; background: var(--carte); box-shadow: 0 0 0 1px var(--verre-bord), var(--ombre-carte); overflow: hidden; }
++.regarder-soir + .regarder-soir { margin-top: 16px; padding-top: 0; border-top: 0; }
++.bande-match { display: block; width: calc(100% + 32px); max-width: none; height: 10px; margin: 0 -16px 12px; }
++.carte-soir p { margin: 0; }
++.carte-soir__heure, .regarder-soir__quand time { font-size: 2.125rem; font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
++.carte-soir__nom { margin: 2px 0 0; font-size: 1.1875rem; font-weight: 750; line-height: 1.25; }
++.carte-soir__nom a { display: inline-block; padding: 10px 0; color: var(--texte); }
++.carte-soir__infos { color: var(--texte-doux); font-size: 0.9375rem; }
++.regarder-soir__quand time { color: var(--texte); }
+-- 
+2.43.0
+
+
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 1 Dec 2026 10:39:45 +0000
+Subject: [PATCH 12/12] =?UTF-8?q?La=20salle=20plus=20grande=20au=20t=C3=A9?=
+ =?UTF-8?q?l=C3=A9phone,=20maintenant=20qu'elle=20vient=20apr=C3=A8s=20le?=
+ =?UTF-8?q?=20match=20:=20les=20gens=20n'y=20sont=20plus=20des=20points?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Vérifié : à 320 px et 200 %, rien ne sort de l'écran (un match avec et sans bar, heure à confirmer,
+« Ce soir », un bar, l'agenda) ; les deux sites d'exemple se construisent.
+---
+ regarder.css | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/regarder.css b/regarder.css
+--- a/regarder.css
++++ b/regarder.css
+@@ -324,7 +324,7 @@
+ }
+ .une { clear: both; }
+ .salle { margin: 2px 0 0; }
+-.salle__dessin { width: 100%; height: auto; max-height: 27svh; }
++.salle__dessin { width: 100%; height: auto; max-height: 44svh; }
+ .salle__legende { margin: 0; color: var(--texte-doux); font-size: 0.8125rem; line-height: 1.35; text-align: center; }
+ .salle__dessin--vide :is(.sl-lueurs, .sl-flaques) { opacity: 0.22; }
+ .une .regarder-tete { padding: 12px 0 0; border: 0; text-align: center; }
+-- 
+2.43.0
+

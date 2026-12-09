@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmwjbtsji001yi2y68k7380rx@baromatch.fr
+DTSTAMP:20261209T034605Z
+SEQUENCE:0
+DTSTART:20261222T200000Z
+DTEND:20261222T220000Z
+SUMMARY:Inter – Lazio
+DESCRIPTION:Supercoupe d’Italie · FC Internazionale Milano – SS Lazio\
+ nCoup d’envoi mardi 22 décembre à 21:00\, heure de Paris.\nLa page du 
+ match : https://baromatch.fr/matchs/inter-lazio-2026-12-22/
+URL:https://baromatch.fr/matchs/inter-lazio-2026-12-22/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

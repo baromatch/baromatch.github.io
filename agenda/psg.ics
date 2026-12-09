@@ -11,20 +11,6 @@ X-WR-CALDESC:PSG : les matchs au programme de Baromatch (Ligue 1 et Ligue
 X-PUBLISHED-TTL:PT6H
 REFRESH-INTERVAL;VALUE=DURATION:PT6H
 BEGIN:VEVENT
-UID:cmwjbtryy0008i2y6kjno8xu3@baromatch.fr
-DTSTAMP:20261124T235229Z
-SEQUENCE:1
-DTSTART:20261208T200000Z
-DTEND:20261208T220000Z
-SUMMARY:Aston Villa – PSG
-DESCRIPTION:Ligue des champions · Aston Villa – Paris Saint-Germain\nCou
- p d’envoi mardi 8 décembre à 21:00\, heure de Paris.\nLa page du match
-  : https://baromatch.fr/matchs/aston-villa-psg-2026-12-08/
-URL:https://baromatch.fr/matchs/aston-villa-psg-2026-12-08/
-STATUS:CONFIRMED
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
 UID:cmwjbts7z0012i2y60nujcwiz@baromatch.fr
 DTSTAMP:20261128T233831Z
 SEQUENCE:1

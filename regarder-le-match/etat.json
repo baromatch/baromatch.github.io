@@ -4,8 +4,8 @@
   "/agenda/": {
    "type": "agenda",
    "cle": "agenda",
-   "empreinte": "ktczFXPK0cOwHycmwev7lQ",
-   "change": "2026-12-08",
+   "empreinte": "DdSxH-Lyt2fdxsFYNpS7Bg",
+   "change": "2026-12-09",
    "indexable": true,
    "bars": []
   },
@@ -155,8 +155,8 @@
   "/agenda/psg.ics": {
    "type": "calendrier",
    "cle": "psg",
-   "empreinte": "YQqcADFuAy9N8u0jQFrHHQ",
-   "change": "2026-12-08",
+   "empreinte": "ExarXwSA9olonX1CdmwHFQ",
+   "change": "2026-12-09",
    "indexable": false,
    "memoire": {
     "court": "PSG",
@@ -210,31 +210,31 @@
   "/ce-soir/": {
    "type": "ce-soir",
    "cle": "ce-soir",
-   "empreinte": "gzGkPpcORMBKmBzeIMhSMQ",
-   "change": "2026-12-08",
+   "empreinte": "4AQvK02VkEkOAxGFAelveQ",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": []
   },
   "/ce-soir/partage.png": {
    "type": "partage",
    "cle": "ce-soir",
-   "empreinte": "Y-pNU1MrOuVIFm9FMN_L_g",
-   "change": "2026-12-08",
+   "empreinte": "j6e8GzGw2dKFMWPKJk8Ekg",
+   "change": "2026-12-09",
    "indexable": false
   },
   "/en/": {
    "type": "guide-en",
    "cle": "paris",
-   "empreinte": "K7Y-FrfrZYCym1dwmXs8Fw",
-   "change": "2026-12-08",
+   "empreinte": "ciHkQg2fiCt4fUwRERbB1g",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": []
   },
   "/en/champions-league/": {
    "type": "guide-en",
    "cle": "champions-league",
-   "empreinte": "CpLhEWwhmHcrNFVE__qgZw",
-   "change": "2026-12-08",
+   "empreinte": "dGc5XIzDJ1QPUaZbMlQuow",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": []
   },
@@ -260,8 +260,8 @@
    "type": "match-en",
    "cle": "arsenal-man-city-2026-11-29",
    "date": "2026-11-29T16:30:00.000Z",
-   "empreinte": "B2EY-E5xFE0Dvl55FXyWVA",
-   "change": "2026-11-30",
+   "empreinte": "1rmiV_gcQiHXI-d60Fm86A",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": []
   },
@@ -287,8 +287,8 @@
    "type": "match-en",
    "cle": "aston-villa-psg-2026-12-08",
    "date": "2026-12-08T20:00:00.000Z",
-   "empreinte": "F77O32BJDYksscKKNqI_Fw",
-   "change": "2026-12-08",
+   "empreinte": "GUyUxJUsHyjx3gfKHxnchA",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": []
   },
@@ -296,8 +296,8 @@
    "type": "match-en",
    "cle": "athens-galatasaray-2026-12-08",
    "date": "2026-12-08T20:00:00.000Z",
-   "empreinte": "y6nejIY3aXQObTEUXaqcUA",
-   "change": "2026-12-08",
+   "empreinte": "78a0vyFUtJhDKk88xQKA3A",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": []
   },
@@ -305,8 +305,8 @@
    "type": "match-en",
    "cle": "barca-man-city-2026-12-08",
    "date": "2026-12-08T20:00:00.000Z",
-   "empreinte": "ZMQ8X98J1HixF0cfwl_Nxw",
-   "change": "2026-12-08",
+   "empreinte": "bta7pGpE1m7aUkygaUCe7w",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": []
   },
@@ -314,8 +314,8 @@
    "type": "match-en",
    "cle": "bayern-slavia-praha-2026-12-08",
    "date": "2026-12-08T20:00:00.000Z",
-   "empreinte": "N4aR0qK3xh_XLsva3chEIw",
-   "change": "2026-12-08",
+   "empreinte": "YBBefPC6UIcMorBxFQXYZg",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": []
   },
@@ -395,8 +395,8 @@
    "type": "match-en",
    "cle": "bruges-liverpool-2026-11-25",
    "date": "2026-11-25T20:00:00.000Z",
-   "empreinte": "Wl6EZXlbftcvuprfTCKIzQ",
-   "change": "2026-12-08",
+   "empreinte": "4oTjjoivaBIdgoGt0YBZgw",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": []
   },
@@ -485,8 +485,8 @@
    "type": "match-en",
    "cle": "galatasaray-aston-villa-2026-11-24",
    "date": "2026-11-24T17:45:00.000Z",
-   "empreinte": "bLeB8iUeNRdxDC_YUZYL5A",
-   "change": "2026-11-29",
+   "empreinte": "aD5l2qhvEzTk-svqPMZKzg",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": []
   },
@@ -521,8 +521,8 @@
    "type": "match-en",
    "cle": "ipswich-town-aston-villa-2026-11-28",
    "date": "2026-11-28T17:30:00.000Z",
-   "empreinte": "E7fdNy4_7MsUtrrUcnuVIw",
-   "change": "2026-11-29",
+   "empreinte": "7q8ZbOl1l8DlfYt0Afo5KA",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": []
   },
@@ -566,8 +566,8 @@
    "type": "match-en",
    "cle": "leipzig-lens-2026-11-24",
    "date": "2026-11-24T20:00:00.000Z",
-   "empreinte": "cPh6ZLdprwUxPrxpXRp2bg",
-   "change": "2026-11-29",
+   "empreinte": "Il9LebmjfgPxILiQr5Updw",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": []
   },
@@ -584,8 +584,8 @@
    "type": "match-en",
    "cle": "lille-bayern-2026-11-25",
    "date": "2026-11-25T20:00:00.000Z",
-   "empreinte": "a6-Mq73CMc0Za0kn45RYqg",
-   "change": "2026-11-29",
+   "empreinte": "gGcIN7S1l-pRupjPP4BLLw",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": []
   },
@@ -602,8 +602,8 @@
    "type": "match-en",
    "cle": "liverpool-man-united-2026-11-22",
    "date": "2026-11-22T16:30:00.000Z",
-   "empreinte": "bQ0wWcCr6fvaV2G-ub8org",
-   "change": "2026-11-29",
+   "empreinte": "H0j3uEEjPj_pygbzLALLng",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": []
   },
@@ -647,8 +647,8 @@
    "type": "match-en",
    "cle": "man-city-naples-2026-11-24",
    "date": "2026-11-24T20:00:00.000Z",
-   "empreinte": "hLGtivsOKjY1enQH7g4QWA",
-   "change": "2026-11-30",
+   "empreinte": "8LCT7WWOd2q6e6YSoyrzaQ",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": []
   },
@@ -656,8 +656,8 @@
    "type": "match-en",
    "cle": "man-united-brentford-2026-11-28",
    "date": "2026-11-28T15:00:00.000Z",
-   "empreinte": "YA_xxsq7UEJerXluzzkiUg",
-   "change": "2026-11-29",
+   "empreinte": "8gXTbGE47Lpa5skG9z8oJg",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": []
   },
@@ -665,8 +665,8 @@
    "type": "match-en",
    "cle": "man-united-leipzig-2026-12-08",
    "date": "2026-12-08T20:00:00.000Z",
-   "empreinte": "0B0lokSxJOK6EW_ViYVH6w",
-   "change": "2026-12-08",
+   "empreinte": "LcX4PK7ZXxsQZ-E_L04Dsg",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": []
   },
@@ -683,8 +683,8 @@
    "type": "match-en",
    "cle": "naples-bruges-2026-12-08",
    "date": "2026-12-08T20:00:00.000Z",
-   "empreinte": "Gb91oDKtiKa_w1kp-BrB5A",
-   "change": "2026-12-08",
+   "empreinte": "RCNJ8PoInyZpNGw0j1Tt9A",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": []
   },
@@ -701,8 +701,8 @@
    "type": "match-en",
    "cle": "nice-psg-2026-11-21",
    "date": "2026-11-21T16:15:00.000Z",
-   "empreinte": "i1Cc2tiQln3tOBylSfCD3A",
-   "change": "2026-11-29",
+   "empreinte": "zZH0co7FBfqQFRWDgAsQ_A",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": []
   },
@@ -773,8 +773,8 @@
    "type": "match-en",
    "cle": "psg-lorient-2026-11-28",
    "date": "2026-11-28T19:45:00.000Z",
-   "empreinte": "lWe-aFc7P_ba0uPaZ_b1hQ",
-   "change": "2026-11-29",
+   "empreinte": "qzee2BNstLpgIJZbJeNzng",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": []
   },
@@ -791,8 +791,8 @@
    "type": "match-en",
    "cle": "psg-rome-2026-11-25",
    "date": "2026-11-25T20:00:00.000Z",
-   "empreinte": "wx59yfkQJn_MccNhPWUfgw",
-   "change": "2026-11-30",
+   "empreinte": "u6_--v6j42Izy6eM2SWeDg",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": []
   },
@@ -818,8 +818,8 @@
    "type": "match-en",
    "cle": "rome-sporting-clube-de-portugal-2026-12-08",
    "date": "2026-12-08T20:00:00.000Z",
-   "empreinte": "TsYfRXQetj2AEPNcYBy8Yw",
-   "change": "2026-12-08",
+   "empreinte": "NJUvuUILdkvooX5Y0228zA",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": []
   },
@@ -827,8 +827,8 @@
    "type": "match-en",
    "cle": "sabah-barca-2026-11-25",
    "date": "2026-11-25T17:45:00.000Z",
-   "empreinte": "BI3sNZwQ1ih3oBqxRHkApQ",
-   "change": "2026-12-08",
+   "empreinte": "mtKRSDt6kt8QMsE-w1q-Ug",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": []
   },
@@ -845,8 +845,8 @@
    "type": "match-en",
    "cle": "sporting-clube-de-portugal-man-united-2026-11-25",
    "date": "2026-11-25T20:00:00.000Z",
-   "empreinte": "rnODOBtqSZsa75UPQXtBCw",
-   "change": "2026-11-29",
+   "empreinte": "exzav32RMWLaTC0Y8iQWcQ",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": []
   },
@@ -890,8 +890,8 @@
    "type": "match-en",
    "cle": "viking-feyenoord-2026-12-08",
    "date": "2026-12-08T17:45:00.000Z",
-   "empreinte": "DfATkXI-a096gyFrsRj9BA",
-   "change": "2026-12-08",
+   "empreinte": "eErx_mBrbCRPCvvKLs8bng",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": []
   },
@@ -899,8 +899,8 @@
    "type": "match-en",
    "cle": "villarreal-sabah-2026-12-08",
    "date": "2026-12-08T17:45:00.000Z",
-   "empreinte": "XAAwAKek0Gqy0AdlLmUu2A",
-   "change": "2026-12-08",
+   "empreinte": "eMp-MVe9nD9x_TvA_Q1_Dw",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": []
   },
@@ -915,8 +915,8 @@
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "r1wTw-P-vEH1U5u7-Roa1Q",
-   "change": "2026-12-08",
+   "empreinte": "aMDZFTLCbbl4XrLDCxF6BQ",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": []
   },
@@ -1159,38 +1159,38 @@
   "/matchs/affiche/": {
    "type": "affiche",
    "cle": "affiche",
-   "empreinte": "YWL831MfbEESpbIX8eNROQ",
-   "change": "2026-12-08",
+   "empreinte": "ljMO6aYVcasPL3uNC7xghQ",
+   "change": "2026-12-09",
    "indexable": true,
    "bars": []
   },
   "/matchs/affiche/partage.png": {
    "type": "partage",
    "cle": "affiche",
-   "empreinte": "IX2qFc0hlq7xJuaGCoZvfA",
-   "change": "2026-12-08",
+   "empreinte": "YWBFPlmkCQer2DLEeHYTBw",
+   "change": "2026-12-09",
    "indexable": false
   },
   "/matchs/affiche/pour-le-patron/": {
    "type": "affiche-patron",
    "cle": "pour-le-patron",
-   "empreinte": "FtCTvMKpwliiFk9PLo6w1w",
-   "change": "2026-12-08",
+   "empreinte": "VvvhzgPZR_KFZ6bv7od-6A",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": []
   },
   "/matchs/affiche/story-apercu.png": {
    "type": "story",
    "cle": "affiche-apercu",
-   "empreinte": "qDItFbfVSK8l7V68uUboyw",
-   "change": "2026-12-08",
+   "empreinte": "KBTUVPbtqMKAeJRn-i8UlQ",
+   "change": "2026-12-09",
    "indexable": false
   },
   "/matchs/affiche/story.png": {
    "type": "story",
    "cle": "affiche",
-   "empreinte": "G4wDj1dfci7dMrnMMue_QQ",
-   "change": "2026-12-08",
+   "empreinte": "yRcoV678u5mTJlrUcHmq_Q",
+   "change": "2026-12-09",
    "indexable": false
   },
   "/matchs/angers-lens-2026-11-28/": {
@@ -1345,8 +1345,8 @@
    "type": "match",
    "cle": "arsenal-man-city-2026-11-29",
    "date": "2026-11-29T16:30:00.000Z",
-   "empreinte": "b3KdNYvQU3H14zzXHL2DZg",
-   "change": "2026-11-30",
+   "empreinte": "J1PFkd7aX2Rts6yME0UN1w",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -1463,8 +1463,8 @@
    "type": "match",
    "cle": "aston-villa-psg-2026-12-08",
    "date": "2026-12-08T20:00:00.000Z",
-   "empreinte": "-Kq80ly990gWU5JaUBr_ZA",
-   "change": "2026-12-08",
+   "empreinte": "MkD9E_FpqnMR0NJTINOtJg",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -1488,20 +1488,6 @@
      "slug": "paris-saint-germain"
     }
    }
-  },
-  "/matchs/aston-villa-psg-2026-12-08/match.ics": {
-   "type": "evenement",
-   "cle": "aston-villa-psg-2026-12-08",
-   "empreinte": "wqPufLyiL_pITj14cMJijw",
-   "change": "2026-11-25",
-   "indexable": false
-  },
-  "/matchs/aston-villa-psg-2026-12-08/partage.png": {
-   "type": "partage",
-   "cle": "aston-villa-psg-2026-12-08",
-   "empreinte": "wkj6Bc-lUtYpu4aK0j8rFg",
-   "change": "2026-11-25",
-   "indexable": false
   },
   "/matchs/atalanta-genoa-2026-12-14/": {
    "type": "match",
@@ -1625,8 +1611,8 @@
    "type": "match",
    "cle": "athens-galatasaray-2026-12-08",
    "date": "2026-12-08T20:00:00.000Z",
-   "empreinte": "Xs1qS95jHFDF9RlGvu2FyA",
-   "change": "2026-12-08",
+   "empreinte": "hM74n9brtzCNg3JkY5cKGA",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -1650,20 +1636,6 @@
      "slug": "galatasaray-a-s"
     }
    }
-  },
-  "/matchs/athens-galatasaray-2026-12-08/match.ics": {
-   "type": "evenement",
-   "cle": "athens-galatasaray-2026-12-08",
-   "empreinte": "AB73FNW3Rcr4LazRSVeRPw",
-   "change": "2026-12-08",
-   "indexable": false
-  },
-  "/matchs/athens-galatasaray-2026-12-08/partage.png": {
-   "type": "partage",
-   "cle": "athens-galatasaray-2026-12-08",
-   "empreinte": "sRshsnlxHdiPYl5yHlFVvQ",
-   "change": "2026-12-08",
-   "indexable": false
   },
   "/matchs/athletic-club-betis-2026-12-21/": {
    "type": "match",
@@ -1708,36 +1680,6 @@
    "empreinte": "-kvEtBbjeBL-iBwxvZZqhQ",
    "change": "2026-12-08",
    "indexable": false
-  },
-  "/matchs/atletico-barca-2026-11-08/": {
-   "type": "match",
-   "cle": "atletico-barca-2026-11-08",
-   "date": "2026-11-08T20:00:00.000Z",
-   "empreinte": "_hlyCe1zpjLszZakbdxFbA",
-   "change": "2026-11-30",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "atletico-barca-2026-11-08",
-    "ids": [
-     "cmvxradb80004fkax7q9nmdru"
-    ],
-    "debut": "2026-11-08T20:00:00.000Z",
-    "heureConfirmee": true,
-    "competition": "LaLiga",
-    "domicile": {
-     "cle": "atletico",
-     "court": "Atlético",
-     "nom": "Atlético de Madrid",
-     "slug": "atletico-de-madrid"
-    },
-    "exterieur": {
-     "cle": "barca",
-     "court": "Barça",
-     "nom": "FC Barcelona",
-     "slug": "fc-barcelona"
-    }
-   }
   },
   "/matchs/atletico-valencia-2026-12-13/": {
    "type": "match",
@@ -1905,8 +1847,8 @@
    "type": "match",
    "cle": "barca-man-city-2026-12-08",
    "date": "2026-12-08T20:00:00.000Z",
-   "empreinte": "TgApZuqJ0-a-jcjEYDvgeA",
-   "change": "2026-12-08",
+   "empreinte": "K3auKv-mEZXJIfnFjDlJWw",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -1930,20 +1872,6 @@
      "slug": "manchester-city"
     }
    }
-  },
-  "/matchs/barca-man-city-2026-12-08/match.ics": {
-   "type": "evenement",
-   "cle": "barca-man-city-2026-12-08",
-   "empreinte": "3EZ51Eu91MdJBiLVrDL1pw",
-   "change": "2026-11-25",
-   "indexable": false
-  },
-  "/matchs/barca-man-city-2026-12-08/partage.png": {
-   "type": "partage",
-   "cle": "barca-man-city-2026-12-08",
-   "empreinte": "tyCHJ-1Fvl0rTRmB2SHR-A",
-   "change": "2026-11-25",
-   "indexable": false
   },
   "/matchs/barca-real-sociedad-2026-12-19/": {
    "type": "match",
@@ -1993,8 +1921,8 @@
    "type": "match",
    "cle": "bayern-slavia-praha-2026-12-08",
    "date": "2026-12-08T20:00:00.000Z",
-   "empreinte": "sGcLfEt8H9M8ozGsWAwf3A",
-   "change": "2026-12-08",
+   "empreinte": "LA-Wirq145c5FL8lq1aJhQ",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -2018,20 +1946,6 @@
      "slug": "sk-slavia-praha"
     }
    }
-  },
-  "/matchs/bayern-slavia-praha-2026-12-08/match.ics": {
-   "type": "evenement",
-   "cle": "bayern-slavia-praha-2026-12-08",
-   "empreinte": "YLc5VuW8SMvOBfSu-suN3Q",
-   "change": "2026-11-25",
-   "indexable": false
-  },
-  "/matchs/bayern-slavia-praha-2026-12-08/partage.png": {
-   "type": "partage",
-   "cle": "bayern-slavia-praha-2026-12-08",
-   "empreinte": "OJ2EKCbHqNSXALH9Zx1nHg",
-   "change": "2026-11-25",
-   "indexable": false
   },
   "/matchs/bayern-werder-bremen-2026-12-18/": {
    "type": "match",
@@ -2597,8 +2511,8 @@
    "type": "match",
    "cle": "bruges-liverpool-2026-11-25",
    "date": "2026-11-25T20:00:00.000Z",
-   "empreinte": "n0DGahDGHjJBpnoJ_fVwKQ",
-   "change": "2026-12-08",
+   "empreinte": "Ga2jOu-btordv9DKHhtDXQ",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -2806,8 +2720,8 @@
   "/matchs/club/psg/": {
    "type": "club",
    "cle": "psg",
-   "empreinte": "NfImmlweReeKA_niuj2rvw",
-   "change": "2026-12-08",
+   "empreinte": "iEOtlewTk98_ZFhFMWfdZQ",
+   "change": "2026-12-09",
    "indexable": true,
    "bars": []
   },
@@ -2928,8 +2842,8 @@
   "/matchs/competition/ligue-des-champions/": {
    "type": "competition",
    "cle": "ligue-des-champions",
-   "empreinte": "1wRABDdSINFw5CFObIpQyA",
-   "change": "2026-12-08",
+   "empreinte": "Mfd281BH_v43Yd2iK9reng",
+   "change": "2026-12-09",
    "indexable": true,
    "bars": []
   },
@@ -3167,8 +3081,8 @@
    "type": "match",
    "cle": "deportivo-de-coruna-barca-2026-11-29",
    "date": "2026-11-29T15:15:00.000Z",
-   "empreinte": "k9bLHgNUk7dNzo-vrIYCiw",
-   "change": "2026-11-30",
+   "empreinte": "c5eh4cGkfMxRt4ytol1fsA",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -3285,8 +3199,8 @@
    "type": "match",
    "cle": "dortmund-inter-2026-12-09",
    "date": "2026-12-09T20:00:00.000Z",
-   "empreinte": "zO_rQ0jqp--I-UJwtLj6hg",
-   "change": "2026-12-08",
+   "empreinte": "zegnofhq4MYwokC8veIXyQ",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -3591,36 +3505,6 @@
    "change": "2026-12-08",
    "indexable": false
   },
-  "/matchs/fiorentina-juventus-2026-11-08/": {
-   "type": "match",
-   "cle": "fiorentina-juventus-2026-11-08",
-   "date": "2026-11-08T19:45:00.000Z",
-   "empreinte": "jFSp2sQTQPtnHIcSFtNjnA",
-   "change": "2026-12-08",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "fiorentina-juventus-2026-11-08",
-    "ids": [
-     "cmv6e5key003jryqjof83woju"
-    ],
-    "debut": "2026-11-08T19:45:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Serie A",
-    "domicile": {
-     "cle": "fiorentina",
-     "court": "Fiorentina",
-     "nom": "ACF Fiorentina",
-     "slug": "acf-fiorentina"
-    },
-    "exterieur": {
-     "cle": "juventus",
-     "court": "Juventus",
-     "nom": "Juventus FC",
-     "slug": "juventus-fc"
-    }
-   }
-  },
   "/matchs/france-turquie-2026-11-15/": {
    "type": "match",
    "cle": "france-turquie-2026-11-15",
@@ -3655,8 +3539,8 @@
    "type": "match",
    "cle": "fribourg-leipzig-2026-11-29",
    "date": "2026-11-29T14:30:00.000Z",
-   "empreinte": "xrLq2DYFPjJPZ8Q0kisl0g",
-   "change": "2026-11-29",
+   "empreinte": "jnuRwXkD2xA2tDKkXAPE4Q",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -3729,8 +3613,8 @@
    "type": "match",
    "cle": "frosinone-calcio-lazio-2026-12-18",
    "date": "2026-12-18T17:30:00.000Z",
-   "empreinte": "_h9iqn3qeDchpIrBXqOwYw",
-   "change": "2026-12-08",
+   "empreinte": "CekHawkYR1Wr_O5TdHb90A",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -3877,8 +3761,8 @@
    "type": "match",
    "cle": "galatasaray-aston-villa-2026-11-24",
    "date": "2026-11-24T17:45:00.000Z",
-   "empreinte": "8yGiHmtaLxrQylkA1D5kTQ",
-   "change": "2026-11-29",
+   "empreinte": "4d4sy1u_OSK6vBcbHjj22w",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -3951,8 +3835,8 @@
    "type": "match",
    "cle": "hamburger-bayern-2026-11-28",
    "date": "2026-11-28T14:30:00.000Z",
-   "empreinte": "JIkTybKbXM34UjynuhnQKw",
-   "change": "2026-11-29",
+   "empreinte": "HYmEhPFgEVz7DvbryaDtEA",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4199,6 +4083,50 @@
     }
    }
   },
+  "/matchs/inter-lazio-2026-12-22/": {
+   "type": "match",
+   "cle": "inter-lazio-2026-12-22",
+   "date": "2026-12-22T20:00:00.000Z",
+   "empreinte": "d6PEbDYPwfxdIc23hrJv-w",
+   "change": "2026-12-09",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "inter-lazio-2026-12-22",
+    "ids": [
+     "cmwjbtsji001yi2y68k7380rx"
+    ],
+    "debut": "2026-12-22T20:00:00.000Z",
+    "heureConfirmee": true,
+    "competition": "Supercoupe d’Italie",
+    "domicile": {
+     "cle": "inter",
+     "court": "Inter",
+     "nom": "FC Internazionale Milano",
+     "slug": "fc-internazionale-milano"
+    },
+    "exterieur": {
+     "cle": "lazio",
+     "court": "Lazio",
+     "nom": "SS Lazio",
+     "slug": "ss-lazio"
+    }
+   }
+  },
+  "/matchs/inter-lazio-2026-12-22/match.ics": {
+   "type": "evenement",
+   "cle": "inter-lazio-2026-12-22",
+   "empreinte": "mNjzyTwuyeVIdkT3Ti5Qsg",
+   "change": "2026-12-09",
+   "indexable": false
+  },
+  "/matchs/inter-lazio-2026-12-22/partage.png": {
+   "type": "partage",
+   "cle": "inter-lazio-2026-12-22",
+   "empreinte": "GWbfRt8Q6_iCUwy0C-iJrQ",
+   "change": "2026-12-09",
+   "indexable": false
+  },
   "/matchs/inter-stuttgart-2026-11-25/": {
    "type": "match",
    "cle": "inter-stuttgart-2026-11-25",
@@ -4233,8 +4161,8 @@
    "type": "match",
    "cle": "inter-torino-2026-12-13",
    "date": "2026-12-13T14:00:00.000Z",
-   "empreinte": "cBz2F34XHuGJ5EB4EHINew",
-   "change": "2026-12-08",
+   "empreinte": "47kqplZho2HYni7bnonZ-g",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4277,8 +4205,8 @@
    "type": "match",
    "cle": "ipswich-town-aston-villa-2026-11-28",
    "date": "2026-11-28T17:30:00.000Z",
-   "empreinte": "vNK0yxNcucqJ5-kMYrbByg",
-   "change": "2026-11-29",
+   "empreinte": "Y_W7Wg0BjP2ShHxrYqdNEA",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4499,8 +4427,8 @@
    "type": "match",
    "cle": "lazio-rome-2026-12-13",
    "date": "2026-12-13T11:30:00.000Z",
-   "empreinte": "-_pD3UIcm_Rm-PocrhCiIw",
-   "change": "2026-12-08",
+   "empreinte": "tkfz_6DEUM51rKuwCFxPng",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4647,8 +4575,8 @@
    "type": "match",
    "cle": "lecce-inter-2026-12-18",
    "date": "2026-12-18T19:45:00.000Z",
-   "empreinte": "sASRUq3Y62XHhIF24awXyw",
-   "change": "2026-12-08",
+   "empreinte": "KhtDdyvQwS3BBbQLRD3XBA",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4853,8 +4781,8 @@
    "type": "match",
    "cle": "leipzig-lens-2026-11-24",
    "date": "2026-11-24T20:00:00.000Z",
-   "empreinte": "0ox64916lQ_pF768NeumXw",
-   "change": "2026-11-29",
+   "empreinte": "8V42YBehdxXroFx0SCbRSg",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4922,36 +4850,6 @@
    "empreinte": "OJTK5WqjX9YUo8QBS3vmCQ",
    "change": "2026-11-25",
    "indexable": false
-  },
-  "/matchs/lens-om-2026-11-08/": {
-   "type": "match",
-   "cle": "lens-om-2026-11-08",
-   "date": "2026-11-08T19:45:00.000Z",
-   "empreinte": "Tt_0XqkiQPr5K77GE6KLqA",
-   "change": "2026-11-29",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "lens-om-2026-11-08",
-    "ids": [
-     "cmv6e5kec003hryqjnewytbk7"
-    ],
-    "debut": "2026-11-08T19:45:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Ligue 1",
-    "domicile": {
-     "cle": "lens",
-     "court": "Lens",
-     "nom": "RC Lens",
-     "slug": "rc-lens"
-    },
-    "exterieur": {
-     "cle": "om",
-     "court": "OM",
-     "nom": "Olympique de Marseille",
-     "slug": "olympique-de-marseille"
-    }
-   }
   },
   "/matchs/lens-toulouse-2026-11-21/": {
    "type": "match",
@@ -5135,8 +5033,8 @@
    "type": "match",
    "cle": "lille-bayern-2026-11-25",
    "date": "2026-11-25T20:00:00.000Z",
-   "empreinte": "D4VgOBVLWqlMoM62Yzdf0A",
-   "change": "2026-11-29",
+   "empreinte": "JmUAX6pExn_FeefjfJLHVQ",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -5239,8 +5137,8 @@
    "type": "match",
    "cle": "liverpool-man-united-2026-11-22",
    "date": "2026-11-22T16:30:00.000Z",
-   "empreinte": "LO2tw7s0i1pNbubdlMyJsA",
-   "change": "2026-11-29",
+   "empreinte": "Xu4dlnC6VsW2Cwy72DnPZA",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -5607,8 +5505,8 @@
    "type": "match",
    "cle": "man-city-naples-2026-11-24",
    "date": "2026-11-24T20:00:00.000Z",
-   "empreinte": "kP-trzNIqKzutKn-v27jZg",
-   "change": "2026-11-30",
+   "empreinte": "XDvTQWeisn-Mjs4_I5bdmw",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -5637,8 +5535,8 @@
    "type": "match",
    "cle": "man-united-brentford-2026-11-28",
    "date": "2026-11-28T15:00:00.000Z",
-   "empreinte": "VclFcx5q5nasRNFgglHDRg",
-   "change": "2026-11-29",
+   "empreinte": "2ZOjXZL5vBnala-v2s9Scg",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -5667,8 +5565,8 @@
    "type": "match",
    "cle": "man-united-leipzig-2026-12-08",
    "date": "2026-12-08T20:00:00.000Z",
-   "empreinte": "aBqzjvyBtVad2p-w28YtQA",
-   "change": "2026-12-08",
+   "empreinte": "WXd8rbGjmiZeBhp1_xo2-w",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -5692,20 +5590,6 @@
      "slug": "rb-leipzig"
     }
    }
-  },
-  "/matchs/man-united-leipzig-2026-12-08/match.ics": {
-   "type": "evenement",
-   "cle": "man-united-leipzig-2026-12-08",
-   "empreinte": "3tRJHVRQg_qlFsG5OBfcWA",
-   "change": "2026-11-25",
-   "indexable": false
-  },
-  "/matchs/man-united-leipzig-2026-12-08/partage.png": {
-   "type": "partage",
-   "cle": "man-united-leipzig-2026-12-08",
-   "empreinte": "UrHsEPRZjcEFpehCNmjouw",
-   "change": "2026-11-25",
-   "indexable": false
   },
   "/matchs/milan-como-1907-2026-12-19/": {
    "type": "match",
@@ -5859,8 +5743,8 @@
    "type": "match",
    "cle": "naples-bruges-2026-12-08",
    "date": "2026-12-08T20:00:00.000Z",
-   "empreinte": "5K37jOYVRIYG7MQ3hDzGUQ",
-   "change": "2026-12-08",
+   "empreinte": "Pyo1NKKmaPaTrq24KnJgkw",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -5884,20 +5768,6 @@
      "slug": "club-brugge-kv"
     }
    }
-  },
-  "/matchs/naples-bruges-2026-12-08/match.ics": {
-   "type": "evenement",
-   "cle": "naples-bruges-2026-12-08",
-   "empreinte": "NTtSNY141pHXtTyZetYBMA",
-   "change": "2026-12-08",
-   "indexable": false
-  },
-  "/matchs/naples-bruges-2026-12-08/partage.png": {
-   "type": "partage",
-   "cle": "naples-bruges-2026-12-08",
-   "empreinte": "azwviSoMEsk5mBRt4ZEc6Q",
-   "change": "2026-12-08",
-   "indexable": false
   },
   "/matchs/naples-milan-2026-12-13/": {
    "type": "match",
@@ -6021,8 +5891,8 @@
    "type": "match",
    "cle": "nice-psg-2026-11-21",
    "date": "2026-11-21T16:15:00.000Z",
-   "empreinte": "zckRMOoxWpC-4Qj7Uzgh_g",
-   "change": "2026-11-29",
+   "empreinte": "rq0fT4ooyp-DuIvYI08mWA",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -6703,8 +6573,8 @@
    "type": "match",
    "cle": "psg-lorient-2026-11-28",
    "date": "2026-11-28T19:45:00.000Z",
-   "empreinte": "4rkwELPEOqYklKm1e0lAaA",
-   "change": "2026-11-29",
+   "empreinte": "2Dpoqz99mxJreoxMgILHEg",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -6777,8 +6647,8 @@
    "type": "match",
    "cle": "psg-rome-2026-11-25",
    "date": "2026-11-25T20:00:00.000Z",
-   "empreinte": "wvWUDAYOD1CbkNfTn-xEpQ",
-   "change": "2026-11-30",
+   "empreinte": "y4ZB7csG5Z85lb8sUnnzFg",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -7131,8 +7001,8 @@
    "type": "match",
    "cle": "rome-monza-2026-11-29",
    "date": "2026-11-29T17:00:00.000Z",
-   "empreinte": "GCu8Gaq24U3HztXaTIC5oA",
-   "change": "2026-11-30",
+   "empreinte": "ejNxhe3ZJ3EjAc9OTu7A_Q",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -7161,8 +7031,8 @@
    "type": "match",
    "cle": "rome-sporting-clube-de-portugal-2026-12-08",
    "date": "2026-12-08T20:00:00.000Z",
-   "empreinte": "cYCx7cLxgU-5JPrmeQE-9g",
-   "change": "2026-12-08",
+   "empreinte": "L5aXQVqa1-FWDfa_Uxu2IQ",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -7187,26 +7057,12 @@
     }
    }
   },
-  "/matchs/rome-sporting-clube-de-portugal-2026-12-08/match.ics": {
-   "type": "evenement",
-   "cle": "rome-sporting-clube-de-portugal-2026-12-08",
-   "empreinte": "a6uOmLM_de6eXBrnQqslBA",
-   "change": "2026-11-25",
-   "indexable": false
-  },
-  "/matchs/rome-sporting-clube-de-portugal-2026-12-08/partage.png": {
-   "type": "partage",
-   "cle": "rome-sporting-clube-de-portugal-2026-12-08",
-   "empreinte": "_WZe9oBCfoLg0DFMgTRzyQ",
-   "change": "2026-11-25",
-   "indexable": false
-  },
   "/matchs/sabah-barca-2026-11-25/": {
    "type": "match",
    "cle": "sabah-barca-2026-11-25",
    "date": "2026-11-25T17:45:00.000Z",
-   "empreinte": "isxMBBIUHHslPRm8dNQefA",
-   "change": "2026-12-08",
+   "empreinte": "MeUTA3oSe6TKvRie-IwfRQ",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -7235,8 +7091,8 @@
    "type": "match",
    "cle": "sassuolo-calcio-naples-2026-11-29",
    "date": "2026-11-29T14:00:00.000Z",
-   "empreinte": "Yi7k7l25ibLyb2MqycyCEQ",
-   "change": "2026-12-08",
+   "empreinte": "XIfwJUqHZsNVRGkiT2wP2g",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -7485,8 +7341,8 @@
    "type": "match",
    "cle": "sporting-clube-de-portugal-man-united-2026-11-25",
    "date": "2026-11-25T20:00:00.000Z",
-   "empreinte": "cR6RLAarwq9EBYHVTvfv4g",
-   "change": "2026-11-29",
+   "empreinte": "M5qJlqbR18_VTyIj03e2gw",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -8077,8 +7933,8 @@
    "type": "match",
    "cle": "viking-feyenoord-2026-12-08",
    "date": "2026-12-08T17:45:00.000Z",
-   "empreinte": "m0FnC6NfXYJSaNOF5OrhDQ",
-   "change": "2026-12-08",
+   "empreinte": "LetZEA2QxxagPsS9ARnBcg",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -8102,13 +7958,6 @@
      "slug": "feyenoord"
     }
    }
-  },
-  "/matchs/viking-feyenoord-2026-12-08/partage.png": {
-   "type": "partage",
-   "cle": "viking-feyenoord-2026-12-08",
-   "empreinte": "Cif1FeSlzzxIpK8cAA8tLg",
-   "change": "2026-12-08",
-   "indexable": false
   },
   "/matchs/villarreal-rayo-vallecano-2026-12-12/": {
    "type": "match",
@@ -8158,8 +8007,8 @@
    "type": "match",
    "cle": "villarreal-sabah-2026-12-08",
    "date": "2026-12-08T17:45:00.000Z",
-   "empreinte": "R5B6jk389vVOoTr2lrMu9Q",
-   "change": "2026-12-08",
+   "empreinte": "_In0PW9Xithv5IhviIYx0Q",
+   "change": "2026-12-09",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -8183,13 +8032,6 @@
      "slug": "sabah-fc"
     }
    }
-  },
-  "/matchs/villarreal-sabah-2026-12-08/partage.png": {
-   "type": "partage",
-   "cle": "villarreal-sabah-2026-12-08",
-   "empreinte": "x-8edHNhzpG9j6OBGGO8uQ",
-   "change": "2026-12-08",
-   "indexable": false
   },
   "/matchs/werder-bremen-borussia-monchengladbach-2026-11-27/": {
    "type": "match",
@@ -8348,116 +8190,6 @@
  },
  "adresses": {},
  "evenements": {
-  "cmwjbtrxs0006i2y6to4iz08b@baromatch.fr": {
-   "ids": [
-    "cmwjbtrxs0006i2y6to4iz08b"
-   ],
-   "slug": "rome-sporting-clube-de-portugal-2026-12-08",
-   "debut": "2026-12-08T20:00:00.000Z",
-   "heureConfirmee": true,
-   "competition": "Ligue des champions",
-   "domicile": {
-    "cle": "rome",
-    "court": "Rome",
-    "nom": "AS Roma"
-   },
-   "exterieur": {
-    "cle": "sporting-clube-de-portugal",
-    "court": "Sporting Clube de Portugal",
-    "nom": "Sporting Clube de Portugal"
-   },
-   "empreinte": "8mY2brMiEXePxKIVhxIEwg",
-   "sequence": 0,
-   "modifie": "2026-11-24T23:52:29Z"
-  },
-  "cmwjbtryy0008i2y6kjno8xu3@baromatch.fr": {
-   "ids": [
-    "cmwjbtryy0008i2y6kjno8xu3"
-   ],
-   "slug": "aston-villa-psg-2026-12-08",
-   "debut": "2026-12-08T20:00:00.000Z",
-   "heureConfirmee": true,
-   "competition": "Ligue des champions",
-   "domicile": {
-    "cle": "aston-villa",
-    "court": "Aston Villa",
-    "nom": "Aston Villa"
-   },
-   "exterieur": {
-    "cle": "psg",
-    "court": "PSG",
-    "nom": "Paris Saint-Germain"
-   },
-   "empreinte": "UYWCfhxl3nRZBXFiWskXQA",
-   "sequence": 1,
-   "modifie": "2026-11-24T23:52:29Z"
-  },
-  "cmwjbtrzs000ai2y6f2tbc7ia@baromatch.fr": {
-   "ids": [
-    "cmwjbtrzs000ai2y6f2tbc7ia"
-   ],
-   "slug": "barca-man-city-2026-12-08",
-   "debut": "2026-12-08T20:00:00.000Z",
-   "heureConfirmee": true,
-   "competition": "Ligue des champions",
-   "domicile": {
-    "cle": "barca",
-    "court": "Barça",
-    "nom": "FC Barcelona"
-   },
-   "exterieur": {
-    "cle": "man-city",
-    "court": "Man City",
-    "nom": "Manchester City"
-   },
-   "empreinte": "cd65xxHZSAnQZB3Qpxa1bg",
-   "sequence": 0,
-   "modifie": "2026-11-24T23:52:29Z"
-  },
-  "cmwjbts0c000ci2y6mpe3f8gb@baromatch.fr": {
-   "ids": [
-    "cmwjbts0c000ci2y6mpe3f8gb"
-   ],
-   "slug": "bayern-slavia-praha-2026-12-08",
-   "debut": "2026-12-08T20:00:00.000Z",
-   "heureConfirmee": true,
-   "competition": "Ligue des champions",
-   "domicile": {
-    "cle": "bayern",
-    "court": "Bayern",
-    "nom": "FC Bayern München"
-   },
-   "exterieur": {
-    "cle": "slavia-praha",
-    "court": "Slavia Praha",
-    "nom": "SK Slavia Praha"
-   },
-   "empreinte": "qWgdkTW_-QitrLbF6m93Cw",
-   "sequence": 0,
-   "modifie": "2026-11-24T23:52:29Z"
-  },
-  "cmwjbts0x000ei2y6st9cl3mn@baromatch.fr": {
-   "ids": [
-    "cmwjbts0x000ei2y6st9cl3mn"
-   ],
-   "slug": "man-united-leipzig-2026-12-08",
-   "debut": "2026-12-08T20:00:00.000Z",
-   "heureConfirmee": true,
-   "competition": "Ligue des champions",
-   "domicile": {
-    "cle": "man-united",
-    "court": "Man United",
-    "nom": "Manchester United"
-   },
-   "exterieur": {
-    "cle": "leipzig",
-    "court": "Leipzig",
-    "nom": "RB Leipzig"
-   },
-   "empreinte": "ylTdJKr4lf33t72W1bz-BQ",
-   "sequence": 0,
-   "modifie": "2026-11-24T23:52:29Z"
-  },
   "cmwjbts1h000gi2y64xhverg6@baromatch.fr": {
    "ids": [
     "cmwjbts1h000gi2y64xhverg6"
@@ -9052,6 +8784,28 @@
    "sequence": 0,
    "modifie": "2026-12-06T20:27:02Z"
   },
+  "cmwjbtsji001yi2y68k7380rx@baromatch.fr": {
+   "ids": [
+    "cmwjbtsji001yi2y68k7380rx"
+   ],
+   "slug": "inter-lazio-2026-12-22",
+   "debut": "2026-12-22T20:00:00.000Z",
+   "heureConfirmee": true,
+   "competition": "Supercoupe d’Italie",
+   "domicile": {
+    "cle": "inter",
+    "court": "Inter",
+    "nom": "FC Internazionale Milano"
+   },
+   "exterieur": {
+    "cle": "lazio",
+    "court": "Lazio",
+    "nom": "SS Lazio"
+   },
+   "empreinte": "e5pyvTq8Plgui9NS_AcNiQ",
+   "sequence": 0,
+   "modifie": "2026-12-09T03:46:05Z"
+  },
   "cmwjbtsnv0028i2y6zt58n4pu@baromatch.fr": {
    "ids": [
     "cmwjbtsnv0028i2y6zt58n4pu"
@@ -9423,50 +9177,6 @@
     "nom": "Aston Villa"
    },
    "empreinte": "EThFoKWuZqj3V5BPu6sZag",
-   "sequence": 0,
-   "modifie": "2026-12-08T18:16:00Z"
-  },
-  "cmxeoy1pm0012qxcb61f9oqcy@baromatch.fr": {
-   "ids": [
-    "cmxeoy1pm0012qxcb61f9oqcy"
-   ],
-   "slug": "athens-galatasaray-2026-12-08",
-   "debut": "2026-12-08T20:00:00.000Z",
-   "heureConfirmee": true,
-   "competition": "Ligue des champions",
-   "domicile": {
-    "cle": "athens",
-    "court": "Athens",
-    "nom": "AEK Athens FC"
-   },
-   "exterieur": {
-    "cle": "galatasaray",
-    "court": "Galatasaray",
-    "nom": "Galatasaray A.Ş."
-   },
-   "empreinte": "_YHx4OW3r8OBa_sH03OgPA",
-   "sequence": 0,
-   "modifie": "2026-12-08T18:16:00Z"
-  },
-  "cmxeoy1pn0014qxcbx9r2co0r@baromatch.fr": {
-   "ids": [
-    "cmxeoy1pn0014qxcbx9r2co0r"
-   ],
-   "slug": "naples-bruges-2026-12-08",
-   "debut": "2026-12-08T20:00:00.000Z",
-   "heureConfirmee": true,
-   "competition": "Ligue des champions",
-   "domicile": {
-    "cle": "naples",
-    "court": "Naples",
-    "nom": "SSC Napoli"
-   },
-   "exterieur": {
-    "cle": "bruges",
-    "court": "Bruges",
-    "nom": "Club Brugge KV"
-   },
-   "empreinte": "7EFYf2vt_Yz7SM9BHM5g_w",
    "sequence": 0,
    "modifie": "2026-12-08T18:16:00Z"
   },
@@ -11782,7 +11492,7 @@
   }
  },
  "accueil": {
-  "empreinte": "6vOO_c5buvXlOkySmu_dPA",
-  "change": "2026-12-08"
+  "empreinte": "XU3MlD7wxQtt-p3A6358iw",
+  "change": "2026-12-09"
  }
 }

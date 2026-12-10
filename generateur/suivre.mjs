@@ -88,7 +88,7 @@ export const fabriquerLesPagesSuivies = ({ donnees, contenu, cadre, avecPresse =
   const aVenir = donnees.matchs.filter(enCoursOuAVenir).sort((a, b) => a.debut - b.debut || a.slug.localeCompare(b.slug));
   const avecPage = new Set(pages.filter((p) => p.type === 'match' && p.partage).map((p) => p.cle));
   const accueil = { nom: textes.fil.accueil, chemin: '/' };
-  const semaine = { nom: textes.fil.matchs, chemin: '/matchs/' };
+  const semaine = { nom: textes.fil.semaine, chemin: '/matchs/' };
   const ligue1 = new Set(clubsDeLigue1(donnees.matchs).map((c) => c.cle));
   const sortie = [];
   // Les villes où Baromatch a de vrais bars publiés.

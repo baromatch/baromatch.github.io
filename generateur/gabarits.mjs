@@ -197,18 +197,19 @@ export const tuTiensUnBar = (textes) => `<div class="regarder-bars-pro">
 // reporté ou annulé, qu’aucun bar n’annoncera, garde le fait seul. note : la phrase sous l’appel, sur les pages qui
 // n’ont pas d’autre appel (un match, un club, une compétition) ; sur la semaine et « Ce soir », l’appel seul, sa note
 // est en bas de page. Le jour du premier bar publié, les pages reprennent seules leurs bars : rien à changer à la main.
-// guide : sur la page d’un match qui se joue, et sur « Ce soir » (ce-soir.mjs), une ligne mène au guide « Comment trouver
-// un bar qui diffuse le match ». Pas sur les pages des clubs et des compétitions, indexables : le guide est dans leur pied,
-// et le test des 60 % garde leurs textes distincts.
+// guide : sur la page d’un match qui se joue, sur « Ce soir » (ce-soir.mjs) et sur la semaine, une ligne mène au guide
+// « Comment trouver un bar qui diffuse le match », sous l’appel (le bouton reste la première action du bloc). Pas sur
+// les pages des clubs et des compétitions, indexables : le guide est dans leur pied, et le test des 60 % garde leurs
+// textes distincts. Pas sur les pages en anglais : le guide n’existe qu’en français.
 export const enAttenteDesBars = (marque, textes, { match = null, note = Boolean(match), guide = Boolean(match) && !match.statut } = {}) => {
   const t = textes.premiersBars;
   const [titre, texte] = !match ? [t.titre, t.matchs] : match.statut ? [t.titre, t.seul] : [t.titreMatch, t.match];
   return `<section class="regarder-section regarder-premiers" aria-labelledby="titre-premiers">
   <h2 id="titre-premiers">${e(titre)}</h2>
   <p>${e(texte)}</p>
+  ${appel(marque, textes, { note, sansBar: true })}
 ${guide ? `  <p class="regarder-premiers__guide">${e(t.enAttendant)} <a href="/trouver-un-bar-qui-diffuse-le-match.html">${e(t.guide)}</a>.</p>
-` : ''}  ${appel(marque, textes, { note, sansBar: true })}
-  <p class="regarder-premiers__bars"><strong>${e(textes.match.tuTiensUnBar)}</strong> <a href="/pour-les-bars.html#proposer">${e(textes.match.proposerMonBar)}</a></p>
+` : ''}  <p class="regarder-premiers__bars"><strong>${e(textes.match.tuTiensUnBar)}</strong> <a href="/pour-les-bars.html#proposer">${e(textes.match.proposerMonBar)}</a></p>
 </section>`;
 };
 

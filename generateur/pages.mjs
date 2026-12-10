@@ -120,8 +120,8 @@ export const fabriquerLesPages = ({
     pages.push({ ...p, carte, ...(image ? { imageDePartage: image } : {}), contenu: page({ ...commun, ...p, image }) });
   };
   const accueil = { nom: textes.fil.accueil, chemin: '/' };
-  // Dans le fil d’une page de match, la semaine porte le mot du menu (« La semaine ») : au téléphone, le fil tient sur la
-  // ligne du lien « English ».
+  // Dans le fil d’une page, la semaine porte le mot du menu (« La semaine ») : au téléphone, le fil d’une page de match
+  // tient sur la ligne du lien « English ». Sur sa propre page, la semaine garde son titre (« Les matchs de la semaine »).
   const laSemaine = { nom: textes.fil.semaine, chemin: '/matchs/' };
   const lesVilles = { nom: textes.fil.villes, chemin: '/regarder-le-match/' };
   // « Les places qui restent sont dans l’appli » : seulement quand l’appli est ouverte (sinon, aucune place promise).
@@ -324,7 +324,7 @@ ${commentCaMarche(textes, marque)}`,
   <h1 class="regarder-titre">${e(sansAucunBar ? textes.premiersBars.semaine : textes.semaine.titre)}</h1>
   <p class="regarder-chapeau">${e(sansAucunBar ? textes.premiersBars.semaineChapeau : textes.semaine.chapeau)}</p>
 </header>
-${sansAucunBar ? `${enAttenteDesBars(marque, textes)}\n` : ''}<section class="regarder-section regarder-ce-soir" aria-labelledby="titre-ce-soir">
+${sansAucunBar ? `${enAttenteDesBars(marque, textes, { guide: true })}\n` : ''}<section class="regarder-section regarder-ce-soir" aria-labelledby="titre-ce-soir">
   <h2 id="titre-ce-soir">${e(titreDuJour)}</h2>
 ${ceSoir.length ? `  <ul class="regarder-matchs">\n${ceSoir.map(ligne).join('\n')}\n  </ul>` : `  <p>${e(rienDuJour)}</p>`}${ceSoir.length || !sansAucunBar ? `
   <p class="regarder-suite"><a href="/ce-soir/">${e(lienCeSoir)}</a></p>` : ''}

@@ -178,7 +178,7 @@ export const fabriquerLAfficheOuverte = ({ donnees, contenu, cadre, avecPresse =
   const f = TEXTES_DES_AFFICHES.feuille;
   const chemin = CHEMIN_DE_L_AFFICHE;
   const matchs = matchsDeLAffiche(donnees);
-  const etapes = [{ nom: contenu.textes.fil.accueil, chemin: '/' }, { nom: contenu.textes.fil.matchs, chemin: '/matchs/' }, { nom: t.fil, chemin }];
+  const etapes = [{ nom: contenu.textes.fil.accueil, chemin: '/' }, { nom: contenu.textes.fil.semaine, chemin: '/matchs/' }, { nom: t.fil, chemin }];
   // La story de la même semaine : seulement avec le rendu des images (images) et au moins un match à montrer.
   const nomDuJour = (jour) => {
     const [nom, numero] = jourEnLettres(midiDe(jour)).split(' ');

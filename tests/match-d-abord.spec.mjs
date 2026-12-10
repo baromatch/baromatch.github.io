@@ -6,10 +6,14 @@
 //   sur une ligne ; son dernier pas, le nom du match, reste dans la page pour un lecteur d’écran, et se voit sur
 //   ordinateur ; les données structurées du fil gardent ses trois pas ;
 // - avec le texte à 200 %, rien ne sort de l’écran et le lien de langue ne chevauche pas le fil.
+// Sur la page anglaise d’un match, « Version française », plus long, garde sa ligne au-dessus du fil (à côté, le fil
+// passerait sur trois lignes) ; le fil y est court aussi. La page de Paris, qui a aussi sa jumelle, prend « English » sur
+// la ligne de son fil.
 // Sans bar publié (aujourd’hui), le bloc « Pas encore de bar pour ce match » mène au guide « Comment trouver un bar qui
-// diffuse le match », dans sa phrase (le point qui suit le lien reste sur sa ligne) ; « Ce soir » aussi. Les pages des
-// clubs et des compétitions, indexables, n’ont pas cette ligne (le test des 60 % garde leurs textes distincts), ni un
-// match reporté ou annulé, qu’aucun bar n’annoncera.
+// diffuse le match », sous le bouton de l’appel, dans sa phrase (le point qui suit le lien reste sur sa ligne) ;
+// « Ce soir » et la semaine aussi. Les pages des clubs et des compétitions, indexables, n’ont pas cette ligne (le test
+// des 60 % garde leurs textes distincts), ni un match reporté ou annulé, qu’aucun bar n’annoncera, ni les pages en
+// anglais (le guide n’existe qu’en français).
 // Mesuré sur la copie enregistrée des listes publiques (aucun bar publié), comme les pages en ligne aujourd’hui.
 import { test, expect } from '@playwright/test';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -98,14 +102,18 @@ for (const taille of TELEPHONES) {
   }
 }
 
-test('sur ordinateur, le fil d’une page de match se voit en entier, « English » sur sa ligne', async ({ page: onglet }) => {
-  await onglet.setViewportSize(ORDINATEUR);
-  for (const match of MATCHS) {
+test('dès 560 px et sur ordinateur, le fil d’une page de match se voit en entier, « English » sur sa ligne', async ({ page: onglet }) => {
+  for (const taille of [{ width: 560, height: 800 }, { width: 768, height: 1024 }, ORDINATEUR]) for (const match of MATCHS) {
+    await onglet.setViewportSize(taille);
     await onglet.goto(`${site.serveur.adresse}${match.chemin}`);
     const haut = await lireLeHaut(onglet);
-    expect(haut.pas.filter((p) => p.largeur > 1).map((p) => p.texte), match.nom).toEqual(['Accueil', 'La semaine', match.nom]);
-    expect(haut.liste.hauteur, match.nom).toBeLessThanOrEqual(UNE_LIGNE);
-    if (match.jumelle) expect(Math.abs(haut.langue.haut - haut.liste.haut), match.nom).toBeLessThanOrEqual(2);
+    const ou = `${match.nom} à ${taille.width} px`;
+    expect(haut.pas.filter((p) => p.largeur > 1).map((p) => p.texte), ou).toEqual(['Accueil', 'La semaine', match.nom]);
+    expect(haut.liste.hauteur, ou).toBeLessThanOrEqual(UNE_LIGNE);
+    if (match.jumelle) {
+      expect(Math.abs(haut.langue.haut - haut.liste.haut), ou).toBeLessThanOrEqual(2);
+      expect(haut.langue.gauche, ou).toBeGreaterThanOrEqual(haut.liste.droite);
+    }
   }
 });
 
@@ -128,6 +136,34 @@ for (const largeur of [320, 390]) {
   });
 }
 
+// La page anglaise d’un match : « Version française » sur sa ligne, au-dessus du fil ; le fil court aussi (le nom du
+// match est le titre) ; deux lignes au plus.
+for (const taille of TELEPHONES) {
+  test(`la page anglaise d’un match à ${taille.width} px : le fil s’arrête au parent, « Version française » au-dessus`, async ({ page: onglet }) => {
+    await onglet.setViewportSize(taille);
+    for (const [chemin, parent] of [['/en/matches/newcastle-aston-villa-2026-10-17/', 'Premier League'], ['/en/matches/psg-barca-2026-10-20/', 'Champions League']]) {
+      await onglet.goto(`${site.serveur.adresse}${chemin}`);
+      const haut = await lireLeHaut(onglet);
+      expect(haut.pas.filter((p) => p.largeur > 1).map((p) => p.texte), chemin).toEqual(['Baromatch', 'Football in Paris', parent]);
+      await expect(onglet.locator('.regarder-fil li[aria-current="page"]'), chemin).toHaveText(/ v /);
+      expect(haut.langue.bas, `${chemin} : le lien sur sa ligne, au-dessus du fil`).toBeLessThanOrEqual(haut.liste.haut + 1);
+      expect(haut.liste.hauteur, `${chemin} : deux lignes au plus`).toBeLessThanOrEqual(2 * UNE_LIGNE);
+    }
+  });
+}
+
+test('la page de Paris prend « English » sur la ligne de son fil, au téléphone comme sur ordinateur', async ({ page: onglet }) => {
+  for (const taille of [...TELEPHONES, ORDINATEUR]) {
+    await onglet.setViewportSize(taille);
+    await onglet.goto(`${site.serveur.adresse}/regarder-le-match/paris/`);
+    const haut = await lireLeHaut(onglet);
+    expect(haut.pas.filter((p) => p.largeur > 1).map((p) => p.texte), `${taille.width} px`).toEqual(['Accueil', 'Les villes', 'Paris']);
+    expect(Math.abs(haut.langue.haut - haut.liste.haut), `${taille.width} px`).toBeLessThanOrEqual(2);
+    expect(haut.langue.gauche, `${taille.width} px`).toBeGreaterThanOrEqual(haut.liste.droite);
+    expect(haut.liste.hauteur, `${taille.width} px`).toBeLessThanOrEqual(UNE_LIGNE);
+  }
+});
+
 test('les données structurées du fil d’une page de match gardent ses trois pas, avec « La semaine »', async ({ page: onglet }) => {
   const match = MATCHS[0];
   await onglet.goto(`${site.serveur.adresse}${match.chemin}`);
@@ -148,10 +184,15 @@ const lireLaPhraseDuGuide = (onglet) => onglet.evaluate((guide) => {
   const plage = document.createRange();
   plage.setStart(suite, 0);
   plage.setEnd(suite, 1);
-  return { texte: lien.textContent.trim(), phrase: lien.parentElement.textContent.replace(/\s+/g, ' ').trim(), finDuLien: fin.top, point: plage.getBoundingClientRect().top };
+  const bouton = document.querySelector('.regarder-premiers .capsule');
+  return {
+    texte: lien.textContent.trim(), phrase: lien.parentElement.textContent.replace(/\s+/g, ' ').trim(), finDuLien: fin.top, point: plage.getBoundingClientRect().top,
+    // Le bouton de l’appel d’abord, la ligne du guide dessous.
+    basDuBouton: bouton.getBoundingClientRect().bottom, hautDeLaLigne: lien.parentElement.getBoundingClientRect().top,
+  };
 }, GUIDE);
 
-for (const chemin of [MATCHS[0].chemin, MATCHS[2].chemin, '/ce-soir/']) {
+for (const chemin of [MATCHS[0].chemin, MATCHS[2].chemin, '/ce-soir/', '/matchs/']) {
   test(`${chemin} sans bar publié : « Pas encore de bar » mène au guide, dans sa phrase`, async ({ page: onglet }) => {
     for (const [largeur, pourcent] of [[320, 100], [390, 100], [1440, 100], [320, 200], [390, 200]]) {
       await onglet.setViewportSize({ width: largeur, height: 800 });
@@ -161,11 +202,12 @@ for (const chemin of [MATCHS[0].chemin, MATCHS[2].chemin, '/ce-soir/']) {
       expect(phrase, `${largeur} px, ${pourcent} % : le lien du guide`).not.toBeNull();
       expect(phrase.phrase).toBe('En attendant : comment trouver un bar qui diffuse le match.');
       expect(Math.abs(phrase.point - phrase.finDuLien), `${largeur} px, ${pourcent} % : le point reste sur la ligne du lien`).toBeLessThanOrEqual(2);
+      expect(phrase.hautDeLaLigne, `${largeur} px, ${pourcent} % : la ligne du guide sous le bouton de l’appel`).toBeGreaterThanOrEqual(phrase.basDuBouton);
     }
   });
 }
 
-for (const chemin of ['/matchs/club/psg/', '/matchs/competition/ligue-1/', '/matchs/']) {
+for (const chemin of ['/matchs/club/psg/', '/matchs/competition/ligue-1/']) {
   test(`${chemin} : le bloc « Pas encore de bar » reste sans la ligne du guide`, async ({ page: onglet }) => {
     await onglet.goto(`${site.serveur.adresse}${chemin}`);
     await expect(onglet.locator('.regarder-premiers')).toHaveCount(1);

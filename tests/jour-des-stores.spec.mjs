@@ -20,6 +20,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { racine } from './outils/environnement.mjs';
+import { fuites } from './outils/fuites.mjs';
 import { pagesEcritesALaMain } from '../generateur/mesure.mjs';
 
 const IPHONE = 'https://apps.apple.com/fr/app/id0000000000';
@@ -156,7 +157,7 @@ test('1. avec marque.json tel qu’il est, la commande ne change aucun octet, et
 // ---------- 2. Ouverte, avec deux adresses inventées ----------
 
 test('2. ouverte : plus rien d’avant, un lien en texte vers chaque store, des données structurées justes', () => {
-  const { apres } = ouvrir(OUVERTE);
+  const { avant, apres } = ouvrir(OUVERTE);
   // Plus rien ne dit « bientôt », « en test », « coming soon », ni « Préviens-moi quand Baromatch arrive ».
   expect(FICHIERS.flatMap((f) => restesDAvant(f, apres[f]))).toEqual([]);
   // marque.json : la description dit les stores, et seulement elle a changé (l’état de l’appli mis à part).
@@ -191,6 +192,11 @@ test('2. ouverte : plus rien d’avant, un lien en texte vers chaque store, des 
   expect(accueil.match(/class="[^"]*(?:capsule|attente__bouton)/g)).toHaveLength(2);
   const description = accueil.match(/<meta name="description" content="([^"]*)"/)[1];
   expect(description.length).toBeLessThanOrEqual(155);
+  // Les adresses des stores ne ressemblent à rien d’interne à l’appli (tests/documents-publics.spec.mjs lit chaque
+  // fichier publié) : ouverte, aucun fichier n’y trouve plus que fermée.
+  const trouve = (fichier, contenu) => fuites(fichier, contenu).map((f) => f.replace(/ \(lignes [^)]*\)$/, ''));
+  for (const f of FICHIERS) expect(trouve(f, apres[f]), f).toEqual(trouve(f, avant[f]));
+  expect(fuites('marque.json', '"android": "https://play.google.com/store/apps/details?id=fr.baromatch.app"')).toEqual([]);
   // La tablée : sans l’appli sur Android, la fiche de Google Play.
   expect(apres['tablee.js']).toContain(`var SANS_L_APPLI = "${ANDROID}";`);
   expect(liensVers(apres['404.html'], '/#attente')).toEqual([]);

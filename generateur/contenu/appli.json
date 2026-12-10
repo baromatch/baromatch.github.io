@@ -71,13 +71,29 @@
         "<p class=\"attente__note\" id=\"attente-usage\">On t’écrit seulement quand Baromatch ouvre dans ta ville, et pour les premiers tests. <a href=\"/confidentialite.html#liste-attente\">Ce qu’on garde, et combien de temps</a>.</p>",
         "</form>"
       ],
-      "ouverte": [
-        "<div class=\"attente\" id=\"attente\">",
-        "<p class=\"attente__etiquette\">Télécharge l’appli</p>",
-        "<div class=\"magasins\">{boutons:capsule}</div>",
-        "<p class=\"attente__note\">Pour les 18&nbsp;ans et plus. Elle commence à Paris.</p>",
-        "</div>"
-      ]
+      "ouverte": {
+        "iphone": [
+          "<div class=\"attente\" id=\"attente\">",
+          "<p class=\"attente__etiquette\">Télécharge l’appli</p>",
+          "<div class=\"magasins magasins--ambre\">{boutons:capsule}</div>",
+          "<p class=\"attente__note\">Pour les 18&nbsp;ans et plus. Elle commence à Paris. Tu as un téléphone Android&nbsp;? <a href=\"/testeurs-android.html\">Deviens testeur</a>.</p>",
+          "</div>"
+        ],
+        "android": [
+          "<div class=\"attente\" id=\"attente\">",
+          "<p class=\"attente__etiquette\">Télécharge l’appli</p>",
+          "<div class=\"magasins magasins--ambre\">{boutons:capsule}</div>",
+          "<p class=\"attente__note\">Pour les 18&nbsp;ans et plus. Elle commence à Paris.</p>",
+          "</div>"
+        ],
+        "les deux": [
+          "<div class=\"attente\" id=\"attente\">",
+          "<p class=\"attente__etiquette\">Télécharge l’appli</p>",
+          "<div class=\"magasins magasins--ambre\">{boutons:capsule}</div>",
+          "<p class=\"attente__note\">Pour les 18&nbsp;ans et plus. Elle commence à Paris.</p>",
+          "</div>"
+        ]
+      }
     },
     {
       "nom": "l’accueil : 20:55, « Tu y es »",
@@ -117,10 +133,11 @@
       "pages": [
         "a-propos.html"
       ],
-      "fermee": "<p>Tu as un téléphone Android&nbsp;? <a href=\"/testeurs-android.html\">Deviens testeur</a>.</p>",
+      "bloc": "apropos-testeur",
+      "fermee": "          <p>Tu as un téléphone Android&nbsp;? <a href=\"/testeurs-android.html\">Deviens testeur</a>.</p>",
       "ouverte": {
-        "android": "<p>Elle est gratuite, pour les 18&nbsp;ans et plus.</p>",
-        "les deux": "<p>Elle est gratuite, pour les 18&nbsp;ans et plus.</p>"
+        "android": "",
+        "les deux": ""
       }
     },
     {
@@ -132,10 +149,20 @@
         "<p>L’appli arrive bientôt sur l’App Store et Google Play. Laisse ton adresse&nbsp;: on te prévient le jour où elle y est.</p>",
         "          <p class=\"apropos__action\"><a class=\"apropos__bouton\" href=\"/#attente\">Me prévenir</a></p>"
       ],
-      "ouverte": [
-        "<p>L’appli est ouverte au public. Télécharge-la, elle est gratuite.</p>",
-        "          <div class=\"magasins apropos__action\">{boutons:apropos__bouton}</div>"
-      ]
+      "ouverte": {
+        "iphone": [
+          "<p>L’appli est ouverte au public sur iPhone. Télécharge-la, elle est gratuite.</p>",
+          "          <div class=\"magasins apropos__action\">{boutons:apropos__bouton}</div>"
+        ],
+        "android": [
+          "<p>L’appli est ouverte au public sur Android. Télécharge-la, elle est gratuite.</p>",
+          "          <div class=\"magasins apropos__action\">{boutons:apropos__bouton}</div>"
+        ],
+        "les deux": [
+          "<p>L’appli est ouverte au public. Télécharge-la, elle est gratuite.</p>",
+          "          <div class=\"magasins apropos__action\">{boutons:apropos__bouton}</div>"
+        ]
+      }
     },
     {
       "nom": "Presse : le film",
@@ -227,7 +254,7 @@
         "404.html"
       ],
       "fermee": "<a class=\"tablee__bouton\" href=\"/#attente\">Me prévenir au lancement</a>",
-      "ouverte": "<div class=\"magasins\">{boutons:tablee__bouton}</div>"
+      "ouverte": "<div class=\"magasins magasins--ambre\">{boutons:tablee__bouton}</div>"
     },
     {
       "nom": "la tablée : sans l’appli, sur Android",
@@ -350,14 +377,14 @@
           "",
           "  <h2 id=\"installer\">Installer l’appli</h2>",
           "  <p>Elle est gratuite, pour les 18&nbsp;ans et plus.</p>",
-          "  <div class=\"magasins\">{boutons:capsule}</div>"
+          "  <div class=\"magasins magasins--ambre\">{boutons:capsule}</div>"
         ],
         "les deux": [
           "  <p class=\"document__chapeau\">Le test fermé de Baromatch sur Google Play est fini&nbsp;: merci à chaque testeur. L’appli est maintenant ouverte au public.</p>",
           "",
           "  <h2 id=\"installer\">Installer l’appli</h2>",
           "  <p>Elle est gratuite, pour les 18&nbsp;ans et plus.</p>",
-          "  <div class=\"magasins\">{boutons:capsule}</div>"
+          "  <div class=\"magasins magasins--ambre\">{boutons:capsule}</div>"
         ]
       }
     },

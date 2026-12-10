@@ -222,7 +222,7 @@ export const fichierDansLEtat = (contenu, fichier, etat, { phrases, autres = [] 
   for (const phrase of phrases) {
     const ici = trouver(contenu, fichier, phrase, zones);
     if (!ici.length) {
-      throw new Error(`${fichier} : « ${phrase.nom} » est introuvable, ni fermé ni ouvert${phrase.bloc ? ` (entre ${reperesDuBloc(phrase.bloc).debut} et ${reperesDuBloc(phrase.bloc).fin})` : ''}. Si la page a changé, recopie son texte d’aujourd’hui dans « fermee » (generateur/contenu/appli.json), mot pour mot.`);
+      throw new Error(`${fichier} : « ${phrase.nom} » est introuvable, ni fermé ni ouvert${phrase.bloc ? ` (entre ${reperesDuBloc(phrase.bloc).debut} et ${reperesDuBloc(phrase.bloc).fin})` : ''}. Si la page a changé, recopie son texte dans « fermee » (generateur/contenu/appli.json), mot pour mot ; si elle dit déjà le texte du jour des stores, dans « ouverte ».`);
     }
     trouves.push(...ici);
   }

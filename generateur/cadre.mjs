@@ -79,6 +79,9 @@ ${entree('/a-propos.html', m.aPropos)}
 // L’appli ouverte au public (marque.json) : chaque page dit « Réserve ta place dans l’appli » ; le cadre ne dit alors
 // plus « Préviens-moi quand Baromatch arrive » (ni l’en-tête, ni le pied), en attendant les mots du propriétaire.
 const appliOuverte = (marque) => Boolean(marque?.appli?.ouverte);
+// Le jour où l’appli est sur Google Play, le test Android est fini : le pied ne propose plus d’y entrer (la page reste,
+// elle dit que le test est fini).
+const androidOuvert = (marque) => appliOuverte(marque) && typeof marque.appli.android === 'string' && marque.appli.android.trim() !== '';
 // Les pages du générateur portent « Préviens-moi », sauf les affiches à imprimer et la feuille du patron (/affiche/),
 // qui servent au patron d’un bar, et les pages en anglais (/en/), qui ont leur liste d’attente en anglais ; et aucune,
 // l’appli ouverte.
@@ -110,8 +113,7 @@ export const pied = (cadre, { marque, chemin = '', avecPresse = true, langue = '
 <div class="pied__contact">
 <ul>
 ${appliOuverte(marque) ? '' : `<li>${lien('/#attente', e(t.attente), chemin, 'pied__action')}</li>\n`}<li>${lien('/pour-les-bars.html#proposer', e(t.proposer), chemin, 'pied__action')}</li>
-<li>${lien('/testeurs-android.html', e(t.testeur), chemin)}</li>
-</ul>
+${androidOuvert(marque) ? '' : `<li>${lien('/testeurs-android.html', e(t.testeur), chemin)}</li>\n`}</ul>
 <p>${avecPresse ? lien('/presse.html', e(t.contact), chemin) : e(t.contact)}\u00A0: <a href="mailto:${e(marque.contact)}">${e(marque.contact).replace('@', '@<wbr>')}</a></p>${x ? `
 <p><a href="${e(x)}" rel="me noopener">X\u00A0: @${e(x.replace(/\/+$/, '').split('/').pop())}</a></p>` : ''}
 </div>

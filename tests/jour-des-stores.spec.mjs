@@ -187,8 +187,10 @@ test('2. ouverte : plus rien d’avant, un lien en texte vers chaque store, des 
   const accueil = apres['index.html'];
   expect(accueil).not.toMatch(/<form\b/);
   expect(accueil).toContain('<div class="attente" id="attente">');
-  // Les boutons ambre de la page : un par store, côte à côte, et non plus celui de la liste d’attente.
-  expect(accueil.match(/<div class="magasins"><a class="capsule" href="[^"]+">Sur l’App Store<\/a><a class="capsule" href="[^"]+">Sur Google Play<\/a><\/div>/g)).toHaveLength(1);
+  // Un bouton par store, côte à côte, et non plus celui de la liste d’attente ; un seul en ambre à l’écran, celui du
+  // store du visiteur (.magasins--ambre, styles.css : le test « un seul bouton ambre » plus bas).
+  expect(accueil.match(/<div class="magasins magasins--ambre"><a class="capsule" href="[^"]+">Sur l’App Store<\/a><a class="capsule" href="[^"]+">Sur Google Play<\/a><\/div>/g)).toHaveLength(1);
+  for (const f of ['404.html', 'testeurs-android.html']) expect(apres[f].match(/<div class="magasins magasins--ambre">/g), f).toHaveLength(1);
   expect(accueil.match(/class="[^"]*(?:capsule|attente__bouton)/g)).toHaveLength(2);
   const description = accueil.match(/<meta name="description" content="([^"]*)"/)[1];
   expect(description.length).toBeLessThanOrEqual(155);
@@ -242,13 +244,30 @@ test('4. l’App Store seul : seul l’App Store est nommé, et le test Android 
   expect(apres['tablee.js']).toContain('var SANS_L_APPLI = "https://baromatch.fr/testeurs-android.html";');
   expect(visible(apres['404.html'])).toContain('Tu as un téléphone Android ? Deviens testeur pour installer l’appli avant tout le monde.');
   expect(JSON.parse(apres['marque.json']).description).toMatch(/ À télécharger sur l’App Store, pour commencer à Paris\.$/);
+  // L’accueil n’oublie pas les fans sur Android : le test continue, la page y mène, comme le pied de chaque page.
+  expect(liensVers(apres['index.html'], '/testeurs-android.html')).toContain('Deviens testeur');
+  expect(visible(apres['index.html'])).toContain('Elle commence à Paris. Tu as un téléphone Android ? Deviens testeur');
+  for (const f of FICHIERS.filter((x) => x.endsWith('.html') && apres[x].includes('<footer'))) {
+    expect(apres[f].split('<footer')[1], `${f} : le pied`).toContain('href="/testeurs-android.html"');
+  }
+  expect(visible(apres['a-propos.html'])).toContain('L’appli est ouverte au public sur iPhone. Télécharge-la, elle est gratuite.');
+  expect(visible(apres['a-propos.html'])).toContain('Tu as un téléphone Android ? Deviens testeur');
 });
 
 // ---------- 5. La page des testeurs Android ----------
 
 test('5. les testeurs Android, Google Play ouvert : plus de formulaire, un lien vers Google Play', () => {
   for (const appli of [OUVERTE, SEULEMENT_ANDROID]) {
-    const page = ouvrir(appli).apres['testeurs-android.html'];
+    const { apres } = ouvrir(appli);
+    const page = apres['testeurs-android.html'];
+    // Le test est fini : aucun pied ne propose plus d’y entrer (celui des pages du générateur vient de la même fonction,
+    // generateur/cadre.mjs). À propos ne le propose plus non plus, et ne redit pas « gratuite » ni « 18 ans ».
+    for (const f of FICHIERS.filter((x) => x.endsWith('.html'))) {
+      expect(apres[f].split('<footer')[1] ?? '', `${f} : le pied`).not.toContain('/testeurs-android.html');
+    }
+    const apropos = visible(apres['a-propos.html']);
+    expect(apropos).not.toContain('Deviens testeur');
+    expect(apropos.split('18 ans').length - 1, 'À propos : « 18 ans », une fois').toBe(1);
     expect(page).not.toMatch(/<form\b|<input\b|<button\b/);
     expect(page).toContain('<h1>Le test Android est fini</h1>');
     expect(page).toContain('<title>Le test Android de Baromatch est fini</title>');
@@ -261,6 +280,31 @@ test('5. les testeurs Android, Google Play ouvert : plus de formulaire, un lien 
     expect(decoder(meta).length).toBeGreaterThanOrEqual(70);
     expect(decoder(meta).length).toBeLessThanOrEqual(155);
   }
+});
+
+// ---------- Un seul bouton ambre ----------
+
+test('un seul bouton ambre : Google Play, l’App Store sur iPhone et iPad ; un store seul reste ambre', async ({ page }) => {
+  // Les deux rangées que les textes ouverts écrivent (accueil, testeurs, tablée), avec la feuille du site.
+  await page.setContent(`<!doctype html><html class="jour" lang="fr"><body>
+<div class="magasins magasins--ambre"><a class="capsule" href="#iphone">Sur l’App Store</a><a class="capsule" href="#android">Sur Google Play</a></div>
+<div class="magasins magasins--ambre"><a class="tablee__bouton" href="#iphone">Sur l’App Store</a></div>
+</body></html>`);
+  await page.addStyleTag({ path: path.join(racine, 'styles.css') });
+  const ambre = await page.evaluate(() => {
+    const essai = document.createElement('i');
+    essai.style.color = getComputedStyle(document.documentElement).getPropertyValue('--ambre');
+    document.body.append(essai);
+    return getComputedStyle(essai).color;
+  });
+  const fonds = await page.locator('.magasins a').evaluateAll((liens) => liens.map((a) => getComputedStyle(a).backgroundColor));
+  // Chromium n’est ni un iPhone ni un iPad : Google Play en ambre, l’App Store en verre ; seul, l’App Store en ambre.
+  expect(fonds[0], 'l’App Store, à côté de Google Play').not.toBe(ambre);
+  expect(fonds.slice(1), 'Google Play à côté de l’App Store, puis un store seul').toEqual([ambre, ambre]);
+  // Sur iPhone et iPad, l’inverse : la règle que seuls leurs navigateurs lisent.
+  const feuille = readFileSync(path.join(racine, 'styles.css'), 'utf8');
+  expect(feuille).toContain('@supports (-webkit-touch-callout: none){\n.magasins--ambre > a:not(:last-child){ background: var(--ambre);');
+  expect(feuille).toContain('.magasins--ambre > a:not(:first-child){ background: var(--verre-fort);');
 });
 
 // ---------- Ce que la commande refuse ----------

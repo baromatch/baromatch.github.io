@@ -24,7 +24,9 @@ jobs:
   verifier:
     # Ubuntu 24.04, pas « ubuntu-latest » qui change de version : la clé du cache de ffmpeg nomme cette version.
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    # 45 minutes : des tests lisent chaque page publiée, et le robot en publie de plus en plus (260 pages de match le
+    # 10 décembre). La suite prenait ici de 22 à 24 minutes début décembre ; le 10 décembre, de 23 à plus de 30.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
         with:

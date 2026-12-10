@@ -126,7 +126,8 @@ export const fabriquerLesPagesAnglaises = ({ donnees, contenu, cadre, avecPresse
   // ---------- Les morceaux ----------
   const accueil = { nom: t.fil.accueil, chemin: '/' };
   const paris = { nom: t.fil.paris, chemin: CHEMINS_EN.paris };
-  const fil = (etapes) => `<nav class="regarder-fil" aria-label="${e(t.fil.ariane)}">
+  // court : la page d’un match, comme en français (gabarits.mjs, fil).
+  const fil = (etapes, { court = false } = {}) => `<nav class="regarder-fil${court ? ' regarder-fil--court' : ''}" aria-label="${e(t.fil.ariane)}">
   <ol>
 ${etapes.map((etape, i) => (i === etapes.length - 1
     ? `    <li aria-current="page">${e(etape.nom)}</li>`
@@ -267,7 +268,7 @@ ${vivant && match.heureConfirmee ? `  <p class="regarder-note">${e(remplir(t.qua
       ajouter({
         type: 'match-en', cle: match.slug, jumelle: fr.chemin, date: new Date(match.debut).toISOString(), chemin, indexable: false, titre: titrePage, description: desc,
         jsonld: [pageWeb({ chemin, titre: titrePage, description: desc, inLanguage: 'en' }), filDAriane(etapes)],
-        corps: `${fil(etapes)}
+        corps: `${fil(etapes, { court: true })}
 ${enTete}
 <section class="regarder-section regarder-passe" aria-labelledby="titre-passe">
   <h2 id="titre-passe">${e(etat)}</h2>
@@ -308,7 +309,7 @@ ${prochains.slice(0, 6).map((m) => `    ${ligneDuMatch(m, `${temps(m, { majuscul
       type: 'match-en', cle: match.slug, jumelle: fr.chemin, date: new Date(match.debut).toISOString(), chemin, indexable, horsPlan: Boolean(match.statut),
       titre: titrePage, description: desc, barsNommes: bars.map((b) => b.id), partage: true, image,
       jsonld: [pageWeb({ chemin, titre: titrePage, description: desc, inLanguage: 'en' }), filDAriane(etapes), ...(bars.length ? [listeDesBars(t.match.titreBars, bars)] : [])],
-      corps: `${fil(etapes)}
+      corps: `${fil(etapes, { court: true })}
 ${enTete}
 ${sectionBars}
 ${sectionProchains}

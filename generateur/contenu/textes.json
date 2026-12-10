@@ -79,6 +79,7 @@
   "fil": {
     "accueil": "Accueil",
     "matchs": "Les matchs de la semaine",
+    "semaine": "La semaine",
     "villes": "Les villes"
   },
   "atouts": {
@@ -108,12 +109,14 @@
     "statutSuite": "Vérifie auprès du bar avant de te déplacer."
   },
   "premiersBars": {
-    "_lisezMoi": "Tant qu’aucun bar n’est publié sur Baromatch : le bloc « Pas encore de bar » sous la tête des pages des matchs (la semaine, chaque match, chaque club et chaque compétition ; sur « Ce soir », juste sous les matchs du soir), et des titres de la semaine et de « Ce soir » qui ne promettent aucun bar. Le jour où le premier bar est publié, les pages reprennent seules leurs titres « où regarder » et montrent leurs bars. Les titres des pages d’un match, d’un club et d’une compétition, eux, disent « où regarder » dès que la page montre un vrai bar, et « quand » sinon.",
+    "_lisezMoi": "Tant qu’aucun bar n’est publié sur Baromatch : le bloc « Pas encore de bar » sous la tête des pages des matchs (la semaine, chaque match, chaque club et chaque compétition ; sur « Ce soir », juste sous les matchs du soir), et des titres de la semaine et de « Ce soir » qui ne promettent aucun bar. Sur la page d’un match qui se joue et sur « Ce soir », une ligne mène au guide « Comment trouver un bar qui diffuse le match » (enAttendant, guide). Le jour où le premier bar est publié, les pages reprennent seules leurs titres « où regarder » et montrent leurs bars. Les titres des pages d’un match, d’un club et d’une compétition, eux, disent « où regarder » dès que la page montre un vrai bar, et « quand » sinon.",
     "titre": "Pas encore de bar sur Baromatch",
     "titreMatch": "Pas encore de bar pour ce match",
     "match": "Baromatch cherche ses premiers bars à Paris. Dès qu’un bar annonce ce match, il s’affiche ici.",
     "matchs": "Baromatch cherche ses premiers bars à Paris. Dès qu’un bar annonce un match, il s’affiche ici.",
     "seul": "Baromatch cherche ses premiers bars à Paris.",
+    "enAttendant": "En attendant :",
+    "guide": "comment trouver un bar qui diffuse le match",
     "semaine": "Les matchs de la semaine",
     "semaineChapeau": "Sept jours de foot, à l’heure de Paris.",
     "ceSoir": "Les matchs de ce soir",

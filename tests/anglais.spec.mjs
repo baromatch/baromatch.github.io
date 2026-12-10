@@ -99,7 +99,8 @@ test.describe('le scénario : de vrais bars à Paris et à Lyon', () => {
       expect(meta(p.contenu, 'og:title'), p.chemin).toEqual([p.titre]);
       expect(p.contenu).toContain('<a class="lien-evitement" href="#contenu">Skip to content</a>');
       expect(p.contenu).toContain('<header class="entete page" lang="fr">');
-      expect(p.contenu).toContain('<nav class="regarder-fil" aria-label="Breadcrumb">');
+      // La page d’un match a le fil court (au téléphone, il s’arrête au parent : regarder.css) ; les autres, le fil entier.
+      expect(p.contenu, p.chemin).toContain(`<nav class="regarder-fil${p.type === 'match-en' ? ' regarder-fil--court' : ''}" aria-label="Breadcrumb">`);
       const [page] = graphe(p);
       expect(page.inLanguage, p.chemin).toBe('en');
       const [fil] = graphe(p).filter((n) => n['@type'] === 'BreadcrumbList');

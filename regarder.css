@@ -20,6 +20,14 @@
 .regarder-fil a { display: inline; min-width: 44px; padding: 11px 0; color: var(--texte-doux); }
 .regarder-fil a:hover { color: var(--goutte); }
 .regarder-fil [aria-current] { color: var(--texte-doux); }
+/* Au téléphone, le fil d’une page de match s’arrête au parent : le nom du match est le titre, juste dessous. Le dernier
+   pas reste lu par un lecteur d’écran (gabarits.mjs, fil). */
+@media (max-width: 559.98px) {
+  .regarder-fil--court [aria-current] {
+    position: absolute; width: 1px; height: 1px; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+}
 .regarder-tete { padding: 16px 0 28px; border-bottom: 1px solid var(--trait); }
 .regarder-surtitre {
   margin: 0 0 10px;
@@ -181,6 +189,8 @@
 }
 .regarder-appel .capsule { max-width: 100%; padding: 12px 24px; line-height: 1.25; text-align: center; text-wrap: balance; }
 .regarder-appel p { margin: 0; max-width: 40ch; color: var(--texte-doux); font-size: 0.9375rem; }
+/* Le lien du guide reste dans sa phrase (en ligne, sans boîte) : le point qui le suit ne part jamais seul à la ligne. */
+.regarder-premiers__guide { margin: 12px 0 0; }
 .regarder-premiers .regarder-appel { margin-top: 16px; }
 .regarder-premiers__bars { margin: 12px 0 0; color: var(--texte-doux); }
 .regarder-premiers__bars strong { color: var(--texte); }
@@ -300,7 +310,10 @@
 .regarder-agenda__adresse a { display: inline-block; padding: 11px 0; color: var(--texte-doux); }
 .regarder-carte .regarder-agenda { margin-top: 12px; }
 .regarder-tete .regarder-chapeau + .regarder-chapeau { margin-top: 8px; }
-.regarder-langue { margin: 0; text-align: right; }
+/* Le lien vers la jumelle dans l’autre langue (« English », anglais.mjs) se pose à droite, sur la ligne du fil d’Ariane,
+   au lieu de prendre une ligne à lui seul au-dessus du match ; ce qui suit le fil repasse dessous. */
+.regarder-langue { float: right; margin: 0 0 0 16px; }
+.regarder-fil + * { clear: both; }
 .regarder-langue a { display: inline-block; min-width: 44px; padding: 10px 0; font-weight: 650; }
 .regarder-carte .regarder-carte__suite { margin-top: 10px; color: var(--texte-doux); font-size: 0.9375rem; }
 .regarder-carte__suite a { display: inline-block; padding: 11px 0; font-weight: 650; }

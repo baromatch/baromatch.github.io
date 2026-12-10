@@ -14,7 +14,11 @@
         "testeurs-android.html"
       ],
       "fermee": "En test sur iPhone et Android, bientôt sur les stores.",
-      "ouverte": "{Magasins:texte}, d’abord à Paris."
+      "ouverte": {
+        "iphone": "À télécharger {magasins:texte}, pour commencer à Paris.",
+        "android": "À télécharger {magasins:texte}, pour commencer à Paris.",
+        "les deux": "À télécharger {magasins:texte}, d’abord à Paris."
+      }
     },
     {
       "nom": "l’accueil : sa description",

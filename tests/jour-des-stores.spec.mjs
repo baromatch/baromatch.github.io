@@ -162,7 +162,7 @@ test('2. ouverte : plus rien d’avant, un lien en texte vers chaque store, des 
   expect(FICHIERS.flatMap((f) => restesDAvant(f, apres[f]))).toEqual([]);
   // marque.json : la description dit les stores, et seulement elle a changé (l’état de l’appli mis à part).
   const marque = JSON.parse(apres['marque.json']);
-  expect(marque.description).toMatch(/ Sur l’App Store et sur Google Play, d’abord à Paris\.$/);
+  expect(marque.description).toMatch(/ À télécharger sur l’App Store et sur Google Play, d’abord à Paris\.$/);
   // Un lien en texte vers chaque store, sur chaque page qui dit où en est l’appli ; jamais un badge ni un logo.
   for (const f of AVEC_LES_LIENS) {
     // « Me prévenir » : la liste d’attente de l’appli (la boutique garde le sien, pour son ouverture à elle).
@@ -228,7 +228,7 @@ test('4. Google Play seul : seul Google Play est nommé, et rien de daté sur l�
   const nommes = FICHIERS.filter((f) => /App Store|apps\.apple\.com/.test(f.endsWith('.json') ? JSON.parse(apres[f]).description : apres[f]));
   expect(nommes, 'l’App Store nommé').toEqual([]);
   for (const f of AVEC_LES_LIENS) expect(liensVers(apres[f], ANDROID).length, f).toBeGreaterThan(0);
-  expect(JSON.parse(apres['marque.json']).description).toMatch(/ Sur Google Play, d’abord à Paris\.$/);
+  expect(JSON.parse(apres['marque.json']).description).toMatch(/ À télécharger sur Google Play, pour commencer à Paris\.$/);
 });
 
 test('4. l’App Store seul : seul l’App Store est nommé, et le test Android continue', () => {
@@ -241,7 +241,7 @@ test('4. l’App Store seul : seul l’App Store est nommé, et le test Android 
   expect(liensVers(apres['testeurs-android.html'], IPHONE)).toEqual(['sur l’App Store']);
   expect(apres['tablee.js']).toContain('var SANS_L_APPLI = "https://baromatch.fr/testeurs-android.html";');
   expect(visible(apres['404.html'])).toContain('Tu as un téléphone Android ? Deviens testeur pour installer l’appli avant tout le monde.');
-  expect(JSON.parse(apres['marque.json']).description).toMatch(/ Sur l’App Store, d’abord à Paris\.$/);
+  expect(JSON.parse(apres['marque.json']).description).toMatch(/ À télécharger sur l’App Store, pour commencer à Paris\.$/);
 });
 
 // ---------- 5. La page des testeurs Android ----------

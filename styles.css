@@ -947,6 +947,9 @@ html:has(form:target, section:target form) .pied{ padding-bottom: 40px; }
 .tablee__ouvrir .tablee__ouvrir-lien{ margin-top: 10px; text-decoration: none; }
 .tablee__bouton{ margin-top: 20px; }
 .tablee__appli:has(> [hidden]){ margin-top: 12px; padding-top: 0; border-top: 0; text-align: center; }
+/* Le jour des stores (generateur/contenu/appli.json) : un lien en texte par store, côte à côte ou l’un sous l’autre. */
+.magasins{ display: flex; flex-wrap: wrap; gap: 10px; }
+.magasins > a{ flex: 1 1 auto; }
 :root.jour{
   --fond: #FAF7F1;
   --fond-releve: #F3EEE5;

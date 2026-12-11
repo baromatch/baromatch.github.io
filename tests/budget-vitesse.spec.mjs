@@ -157,9 +157,12 @@ const SEMAINE_PLEINE = path.join(racine, 'tests', 'donnees', 'semaine-pleine.jso
 // dans le champ, la veilleuse du comptoir) : accueil.css de 14,5 à 19,0 Ko, index.html de 86,7 à 87,8 Ko (le dessin ; Ko de 1 024 octets).
 // Mesuré (Ko) : 7 requêtes, 141 transférés (149 la semaine pleine), JS 10,7, CSS 67,7. Seuils du CSS de 63 à 68, du
 // transfert de 140 à 142 (148 à 150) ; JS inchangé. Servi compressé comme GitHub Pages : 150 Ko (main : 176).
+// 10 décembre 2026, le jour des stores (un lien par store, un seul en ambre selon le téléphone, inutilisés tant que
+// l’appli est en test) : styles.css de 50 901 à 51 568 octets ; le CSS de l’accueil de 68,20 à 68,85 Ko. Seuil du CSS de
+// 68 à 69 ; le reste inchangé. Le plafond du site (180 Ko au premier chargement de l’accueil) tient.
 const PAGES = [
-  { nom: 'accueil', chemin: '/', budget: { requetes: 7, transfere: 142, js: 11, css: 68, images: 0 } },
-  { nom: 'accueil, une semaine pleine (25 matchs)', chemin: '/', semainePleine: true, budget: { requetes: 7, transfere: 150, js: 11, css: 68, images: 0 } },
+  { nom: 'accueil', chemin: '/', budget: { requetes: 7, transfere: 142, js: 11, css: 69, images: 0 } },
+  { nom: 'accueil, une semaine pleine (25 matchs)', chemin: '/', semainePleine: true, budget: { requetes: 7, transfere: 150, js: 11, css: 69, images: 0 } },
   { nom: 'page fixe (CGU)', chemin: '/cgu.html', budget: { requetes: 6, transfere: 143, js: 0, css: 87, images: 0 } },
   { nom: 'le guide (trouver un bar)', chemin: '/trouver-un-bar-qui-diffuse-le-match.html', budget: { requetes: 6, transfere: 143, js: 0, css: 87, images: 0 } },
   { nom: 'À propos', chemin: '/a-propos.html', budget: { requetes: 8, transfere: 176, js: 0, css: 99, images: 42 } },

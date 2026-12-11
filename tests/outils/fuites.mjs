@@ -8,8 +8,10 @@ import { createHash } from 'node:crypto';
 // ---------- (a) Les formes d’un renvoi au dépôt privé ----------
 
 export const FORMES = [
-  // Un chemin de l’appli : ses dossiers de code, de réglages, d’outils ou de documents.
-  { cle: 'chemin', motif: /\b(?:apps|packages|docs|src|config|prisma|scripts)\/[\w.@-]/ },
+  // Un chemin de l’appli : ses dossiers de code, de réglages, d’outils ou de documents. Sauf l’adresse de la fiche d’une
+  // appli sur Google Play (play.google.com/store/…), qui a la même forme : celle de Baromatch, le jour où elle y est
+  // (marque.json), le site l’écrit dans ses pages.
+  { cle: 'chemin', motif: /(?<!play\.google\.com\/store\/)\b(?:apps|packages|docs|src|config|prisma|scripts)\/[\w.@-]/ },
   // L’extension d’un fichier de son code (TypeScript) ou de sa base (schéma).
   { cle: 'extension', motif: /\.(?:tsx?|prisma)\b/ },
   // Une branche, ou une référence à une branche distante.

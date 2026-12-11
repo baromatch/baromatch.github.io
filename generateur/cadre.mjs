@@ -12,6 +12,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { appliquerLEtatDeLAppli, MAGASINS } from './appli.mjs';
 import { DOSSIER_GENERATEUR, RACINE } from './contenu.mjs';
 import { insigne } from './insigne.mjs';
 import { pagesEcritesALaMain } from './mesure.mjs';
@@ -78,6 +79,9 @@ ${entree('/a-propos.html', m.aPropos)}
 // L’appli ouverte au public (marque.json) : chaque page dit « Réserve ta place dans l’appli » ; le cadre ne dit alors
 // plus « Préviens-moi quand Baromatch arrive » (ni l’en-tête, ni le pied), en attendant les mots du propriétaire.
 const appliOuverte = (marque) => Boolean(marque?.appli?.ouverte);
+// Le jour où l’appli est sur Google Play, le test Android est fini : le pied ne propose plus d’y entrer (la page reste,
+// elle dit que le test est fini).
+const androidOuvert = (marque) => appliOuverte(marque) && typeof marque.appli.android === 'string' && marque.appli.android.trim() !== '';
 // Les pages du générateur portent « Préviens-moi », sauf les affiches à imprimer et la feuille du patron (/affiche/),
 // qui servent au patron d’un bar, et les pages en anglais (/en/), qui ont leur liste d’attente en anglais ; et aucune,
 // l’appli ouverte.
@@ -109,8 +113,7 @@ export const pied = (cadre, { marque, chemin = '', avecPresse = true, langue = '
 <div class="pied__contact">
 <ul>
 ${appliOuverte(marque) ? '' : `<li>${lien('/#attente', e(t.attente), chemin, 'pied__action')}</li>\n`}<li>${lien('/pour-les-bars.html#proposer', e(t.proposer), chemin, 'pied__action')}</li>
-<li>${lien('/testeurs-android.html', e(t.testeur), chemin)}</li>
-</ul>
+${androidOuvert(marque) ? '' : `<li>${lien('/testeurs-android.html', e(t.testeur), chemin)}</li>\n`}</ul>
 <p>${avecPresse ? lien('/presse.html', e(t.contact), chemin) : e(t.contact)}\u00A0: <a href="mailto:${e(marque.contact)}">${e(marque.contact).replace('@', '@<wbr>')}</a></p>${x ? `
 <p><a href="${e(x)}" rel="me noopener">X\u00A0: @${e(x.replace(/\/+$/, '').split('/').pop())}</a></p>` : ''}
 </div>
@@ -211,12 +214,28 @@ export const ecrireLeCadre = ({ racine = RACINE, verifier = false } = {}) => {
   return changees.map((c) => c.fichier);
 };
 
+// « npm run cadre » : d’abord ce que les pages disent de l’appli (generateur/appli.mjs : leurs phrases, llms.txt, la
+// description de marque.json), puis le cadre de chaque page ; les deux suivent marque.json, d’un seul geste.
+// --verifier : n’écrit rien, et échoue si une page n’est plus à jour. --racine=‹dossier› : une copie du site plutôt que
+// ce dépôt (tests/jour-des-stores.spec.mjs).
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const verifier = process.argv.includes('--verifier');
-  const changees = ecrireLeCadre({ verifier });
-  if (verifier && changees.length) {
-    console.error(`Le cadre de ces pages n’est plus celui de generateur/cadre.mjs : ${changees.join(', ')}. Lance « npm run cadre ».`);
-    process.exit(1);
+  const options = Object.fromEntries(process.argv.slice(2).map((a) => a.replace(/^--/, '').split(/=(.*)/s).slice(0, 2)));
+  const verifier = 'verifier' in options;
+  const racine = path.resolve(options.racine ?? RACINE);
+  try {
+    const { etat, changes } = appliquerLEtatDeLAppli({ racine, verifier });
+    const changees = ecrireLeCadre({ racine, verifier });
+    const appli = etat.ouverte ? `l’appli ${MAGASINS.filter((m) => etat.liens[m.cle]).map((m) => `sur ${m.nom}`).join(' et ')}` : 'l’appli pas encore sur les stores';
+    if (verifier && (changes.length || changees.length)) {
+      if (changes.length) console.error(`Ces fichiers ne disent pas ce que dit marque.json (${appli}) : ${changes.join(', ')}. Lance « npm run cadre ».`);
+      if (changees.length) console.error(`Le cadre de ces pages n’est plus celui de generateur/cadre.mjs : ${changees.join(', ')}. Lance « npm run cadre ».`);
+      process.exitCode = 1;
+    } else {
+      console.log(changes.length ? `Phrases de l’appli réécrites (${appli}) : ${changes.join(', ')}` : `Les phrases de l’appli sont à jour (${appli}).`);
+      console.log(changees.length ? `Cadre réécrit : ${changees.join(', ')}` : 'Le cadre de chaque page est à jour.');
+    }
+  } catch (erreur) {
+    console.error(erreur.message);
+    process.exitCode = 1;
   }
-  console.log(changees.length ? `Cadre réécrit : ${changees.join(', ')}` : 'Le cadre de chaque page est à jour.');
 }

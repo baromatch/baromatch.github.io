@@ -1,0 +1,479 @@
+{
+  "_lisezMoi": "Ce que les pages écrites à la main disent de l’appli, le jour des stores comme avant : ces textes suivent marque.json (« appli »), et « npm run cadre » les écrit. Tant que « ouverte » vaut false, chaque page dit le texte « fermee », celui d’aujourd’hui. Le jour où l’appli est sur les stores (« ouverte » : true, et l’adresse de la fiche de chaque store ouvert), elle dit le texte « ouverte », qui ne nomme que les stores dont l’adresse est remplie. Remettre « ouverte » à false et relancer la commande rend le texte d’aujourd’hui, à l’octet près. « pages » : les fichiers où le texte se trouve (une page, llms.txt, marque.json, tablee.js), dans le texte de la page, son titre, ses balises du haut ou ses données structurées. « fermee » est recopié mot pour mot de la page : une phrase retouchée dans une page doit l’être ici aussi, sinon la commande s’arrête sans rien écrire et dit laquelle. « bloc » : le texte est entre deux repères de la page, <!-- appli:‹nom›:debut --> et <!-- appli:‹nom›:fin -->, et rien ne s’y écrit à la main. « brut » : le texte est écrit tel quel (des données structurées, un script). Un texte sur plusieurs lignes s’écrit en liste, une ligne par élément. Un « ouverte » donné par store (« iphone », « android », « les deux ») ne vaut que dans ce cas : sans le sien, le texte reste fermé (le test Android continue tant que Google Play n’est pas ouvert). Les mots à remplacer : {magasins} devient « sur l’App Store et sur Google Play » (seulement les stores ouverts, un lien sur chacun là où la page peut en avoir un) ; {Magasins} avec une majuscule ; {magasins:ou} avec « ou » ; {magasins:texte} sans lien. {stores} en est l’anglais (« on the App Store and on Google Play »). {boutons} met un bouton par store (« Sur l’App Store »), {boutons:classe} avec cette classe. {lien:android} est l’adresse de Google Play. « &nbsp; » est l’espace insécable (avant « : ? ; » et dans « »). Des liens en texte, jamais un badge ni un logo de store. Ni date, ni chiffre, ni « disponible partout » : seulement ce qui est vrai le jour où l’appli est sur les stores. tests/jour-des-stores.spec.mjs construit chaque page ouverte sur une copie du site, avec deux adresses inventées.",
+  "phrases": [
+    {
+      "nom": "la fin de la description",
+      "pages": [
+        "marque.json",
+        "llms.txt",
+        "index.html",
+        "a-propos.html",
+        "presse.html",
+        "comment-on-choisit-les-bars.html",
+        "trouver-un-bar-qui-diffuse-le-match.html",
+        "testeurs-android.html"
+      ],
+      "fermee": "En test sur iPhone et Android, bientôt sur les stores.",
+      "ouverte": {
+        "iphone": "À télécharger {magasins:texte}, pour commencer à Paris.",
+        "android": "À télécharger {magasins:texte}, pour commencer à Paris.",
+        "les deux": "À télécharger {magasins:texte}, d’abord à Paris."
+      }
+    },
+    {
+      "nom": "l’accueil : sa description",
+      "pages": [
+        "index.html"
+      ],
+      "fermee": "retrouve ta soirée dans ton album. Baromatch arrive bientôt.",
+      "ouverte": "retrouve ta soirée dans ton album. {Magasins}."
+    },
+    {
+      "nom": "l’accueil : le chapô de 18:42",
+      "pages": [
+        "index.html"
+      ],
+      "fermee": "trouve un bar qui diffuse ton match et garde ta place. Elle arrive bientôt&nbsp;: laisse ton mail, on te prévient.</p>",
+      "ouverte": "trouve un bar qui diffuse ton match et garde ta place.</p>"
+    },
+    {
+      "nom": "l’accueil : la liste d’attente, ou les stores",
+      "pages": [
+        "index.html"
+      ],
+      "bloc": "accueil",
+      "fermee": [
+        "<form class=\"attente\" id=\"attente\" action=\"https://formspree.io/f/mqpeedoj\" method=\"POST\" data-attente novalidate>",
+        "<fieldset class=\"attente__villes\" aria-describedby=\"attente-usage\">",
+        "<legend>Ta ville</legend>",
+        "<div class=\"attente__options\">",
+        "<label class=\"attente__ville\" for=\"attente-ville-0\"><input id=\"attente-ville-0\" type=\"radio\" name=\"ville\" value=\"Paris\" checked><span>Paris</span></label>",
+        "<label class=\"attente__ville\" for=\"attente-ville-1\"><input id=\"attente-ville-1\" type=\"radio\" name=\"ville\" value=\"Lyon\"><span>Lyon</span></label>",
+        "<label class=\"attente__ville\" for=\"attente-ville-2\"><input id=\"attente-ville-2\" type=\"radio\" name=\"ville\" value=\"Marseille\"><span>Marseille</span></label>",
+        "<label class=\"attente__ville\" for=\"attente-ville-3\"><input id=\"attente-ville-3\" type=\"radio\" name=\"ville\" value=\"Lille\"><span>Lille</span></label>",
+        "<label class=\"attente__ville\" for=\"attente-ville-4\"><input id=\"attente-ville-4\" type=\"radio\" name=\"ville\" value=\"Autre\"><span>Autre</span></label>",
+        "</div>",
+        "</fieldset>",
+        "<p class=\"attente__date\" data-ville=\"Lyon\">Pas de date pour Lyon. On t’écrit seulement si Baromatch y arrive.</p>",
+        "<p class=\"attente__date\" data-ville=\"Marseille\">Pas de date pour Marseille. On t’écrit seulement si Baromatch y arrive.</p>",
+        "<p class=\"attente__date\" data-ville=\"Lille\">Pas de date pour Lille. On t’écrit seulement si Baromatch y arrive.</p>",
+        "<p class=\"attente__date\" data-ville=\"Autre\">Pas de date pour les autres villes. On t’écrit seulement si Baromatch ouvre dans une nouvelle ville.</p>",
+        "<label class=\"attente__etiquette\" for=\"attente-mail\">Préviens-moi quand Baromatch arrive</label>",
+        "<div class=\"attente__ligne\">",
+        "<input class=\"attente__champ\" id=\"attente-mail\" name=\"email\" type=\"email\" inputmode=\"email\" autocomplete=\"email\" placeholder=\"ton@adresse.fr\" required aria-describedby=\"attente-retour\">",
+        "<button class=\"attente__bouton\" type=\"submit\">Me prévenir</button>",
+        "</div>",
+        "<div class=\"attente__piege\" aria-hidden=\"true\"><label for=\"attente-piege\">Laisse ce champ vide</label><input id=\"attente-piege\" type=\"text\" name=\"_gotcha\" tabindex=\"-1\" autocomplete=\"off\"></div>",
+        "<input type=\"hidden\" name=\"_subject\" value=\"Nouvelle inscription à la liste d’attente Baromatch\">",
+        "<p class=\"attente__retour\" id=\"attente-retour\" role=\"status\" aria-live=\"polite\"></p>",
+        "<button class=\"attente__corriger\" id=\"attente-corriger\" type=\"button\" hidden>Corriger l’adresse</button>",
+        "<p class=\"attente__plateformes\">L’appli tourne déjà en test sur iPhone et Android. Elle arrive bientôt sur l’App Store et Google Play, d’abord à Paris.</p>",
+        "<p class=\"attente__note\" id=\"attente-usage\">On t’écrit seulement quand Baromatch ouvre dans ta ville, et pour les premiers tests. <a href=\"/confidentialite.html#liste-attente\">Ce qu’on garde, et combien de temps</a>.</p>",
+        "</form>"
+      ],
+      "ouverte": {
+        "iphone": [
+          "<div class=\"attente\" id=\"attente\">",
+          "<p class=\"attente__etiquette\">Télécharge l’appli</p>",
+          "<div class=\"magasins magasins--ambre\">{boutons:capsule}</div>",
+          "<p class=\"attente__note\">Pour les 18&nbsp;ans et plus. Elle commence à Paris. Tu as un téléphone Android&nbsp;? <a href=\"/testeurs-android.html\">Deviens testeur</a>.</p>",
+          "</div>"
+        ],
+        "android": [
+          "<div class=\"attente\" id=\"attente\">",
+          "<p class=\"attente__etiquette\">Télécharge l’appli</p>",
+          "<div class=\"magasins magasins--ambre\">{boutons:capsule}</div>",
+          "<p class=\"attente__note\">Pour les 18&nbsp;ans et plus. Elle commence à Paris.</p>",
+          "</div>"
+        ],
+        "les deux": [
+          "<div class=\"attente\" id=\"attente\">",
+          "<p class=\"attente__etiquette\">Télécharge l’appli</p>",
+          "<div class=\"magasins magasins--ambre\">{boutons:capsule}</div>",
+          "<p class=\"attente__note\">Pour les 18&nbsp;ans et plus. Elle commence à Paris.</p>",
+          "</div>"
+        ]
+      }
+    },
+    {
+      "nom": "l’accueil : 20:55, « Tu y es »",
+      "pages": [
+        "index.html"
+      ],
+      "fermee": "L’appli arrive bientôt sur l’App Store et Google Play, d’abord à Paris.",
+      "ouverte": "L’appli est {magasins}. Elle commence à Paris."
+    },
+    {
+      "nom": "aujourd’hui (À propos, Presse)",
+      "pages": [
+        "a-propos.html",
+        "presse.html"
+      ],
+      "fermee": "L’appli tourne déjà en test sur iPhone et Android. Elle arrive bientôt sur l’App Store et Google Play, d’abord à Paris.",
+      "ouverte": "L’appli est {magasins}. Elle commence à Paris."
+    },
+    {
+      "nom": "À propos : « Tu es fan », en haut",
+      "pages": [
+        "a-propos.html"
+      ],
+      "fermee": "<span class=\"apropos__quoi\">Me prévenir</span>",
+      "ouverte": "<span class=\"apropos__quoi\">Télécharger l’appli</span>"
+    },
+    {
+      "nom": "À propos : les écrans",
+      "pages": [
+        "a-propos.html"
+      ],
+      "fermee": "les pseudos et les chiffres sont inventés. Les fans ne réservent pas encore&nbsp;: on prépare l’ouverture avec les premiers bars.</p>",
+      "ouverte": "les pseudos et les chiffres sont inventés.</p>"
+    },
+    {
+      "nom": "À propos : devenir testeur",
+      "pages": [
+        "a-propos.html"
+      ],
+      "bloc": "apropos-testeur",
+      "fermee": "          <p>Tu as un téléphone Android&nbsp;? <a href=\"/testeurs-android.html\">Deviens testeur</a>.</p>",
+      "ouverte": {
+        "android": "",
+        "les deux": ""
+      }
+    },
+    {
+      "nom": "À propos : « Tu es fan », en bas",
+      "pages": [
+        "a-propos.html"
+      ],
+      "fermee": [
+        "<p>L’appli arrive bientôt sur l’App Store et Google Play. Laisse ton adresse&nbsp;: on te prévient le jour où elle y est.</p>",
+        "          <p class=\"apropos__action\"><a class=\"apropos__bouton\" href=\"/#attente\">Me prévenir</a></p>"
+      ],
+      "ouverte": {
+        "iphone": [
+          "<p>L’appli est ouverte au public sur iPhone. Télécharge-la, elle est gratuite.</p>",
+          "          <div class=\"magasins apropos__action\">{boutons:apropos__bouton}</div>"
+        ],
+        "android": [
+          "<p>L’appli est ouverte au public sur Android. Télécharge-la, elle est gratuite.</p>",
+          "          <div class=\"magasins apropos__action\">{boutons:apropos__bouton}</div>"
+        ],
+        "les deux": [
+          "<p>L’appli est ouverte au public. Télécharge-la, elle est gratuite.</p>",
+          "          <div class=\"magasins apropos__action\">{boutons:apropos__bouton}</div>"
+        ]
+      }
+    },
+    {
+      "nom": "Presse : le film",
+      "pages": [
+        "presse.html"
+      ],
+      "fermee": "Ses bars, ses clubs, ses pseudos et ses chiffres sont inventés.</p>",
+      "ouverte": "Ses bars, ses clubs, ses pseudos et ses chiffres sont inventés. Il date d’avant l’ouverture de l’appli.</p>"
+    },
+    {
+      "nom": "Pour les bars : où on en est",
+      "pages": [
+        "pour-les-bars.html"
+      ],
+      "fermee": "<p class=\"ouverture-bars__etat\">Les fans ne réservent pas encore&nbsp;: on prépare l’ouverture avec les premiers bars.</p>",
+      "ouverte": "<p class=\"ouverture-bars__etat\">L’appli est ouverte aux fans, {magasins:texte}.</p>"
+    },
+    {
+      "nom": "Pour les bars : comment ça marche",
+      "pages": [
+        "pour-les-bars.html"
+      ],
+      "fermee": "L’appli tourne déjà en test sur iPhone et Android. Elle arrive bientôt sur les stores, d’abord à Paris.",
+      "ouverte": "L’appli est {magasins}."
+    },
+    {
+      "nom": "Pour les bars : « Mes clients doivent télécharger une appli ? »",
+      "pages": [
+        "pour-les-bars.html"
+      ],
+      "fermee": "l’appli Baromatch, gratuite, sur iPhone et Android, bientôt sur l’App Store et Google Play.",
+      "ouverte": "l’appli Baromatch, gratuite, {magasins}."
+    },
+    {
+      "nom": "Pour les bars : après l’envoi",
+      "pages": [
+        "pour-les-bars.html"
+      ],
+      "fermee": "Dis aussi à tes habitués de <a href=\"/#attente\">laisser leur <span class=\"insecable\">e-mail</span> pour être prévenus du lancement</a>.",
+      "ouverte": "Dis aussi à tes habitués de télécharger l’appli, {magasins:ou}."
+    },
+    {
+      "nom": "For bars : where things stand",
+      "pages": [
+        "en/for-bars/index.html"
+      ],
+      "fermee": "<p class=\"ouverture-bars__etat\">Fans can’t book yet: we’re preparing the opening with the first bars.</p>",
+      "ouverte": "<p class=\"ouverture-bars__etat\">The app is open to fans, {stores:text}.</p>"
+    },
+    {
+      "nom": "For bars : how it works",
+      "pages": [
+        "en/for-bars/index.html"
+      ],
+      "fermee": "The app is already in testing on iPhone and Android and will be on the App Store and Google Play soon, starting in Paris.",
+      "ouverte": "The app is {stores}."
+    },
+    {
+      "nom": "For bars : « Do my customers have to download an app? »",
+      "pages": [
+        "en/for-bars/index.html"
+      ],
+      "fermee": "the free Baromatch app, on iPhone and Android, coming soon to the App Store and Google Play.",
+      "ouverte": "the free Baromatch app, {stores}."
+    },
+    {
+      "nom": "la tablée : l’appli",
+      "pages": [
+        "404.html"
+      ],
+      "fermee": "L’appli tourne déjà en test sur iPhone et Android. Elle arrive bientôt sur l’App Store et Google Play, d’abord à Paris.",
+      "ouverte": "L’appli est {magasins:texte}. Elle commence à Paris."
+    },
+    {
+      "nom": "la tablée : devenir testeur",
+      "pages": [
+        "404.html"
+      ],
+      "fermee": "Tu as un téléphone Android&nbsp;? <a href=\"/testeurs-android.html\">Deviens testeur</a> pour installer l’appli avant tout le monde. Sinon, laisse ton adresse&nbsp;: on te prévient au lancement.",
+      "ouverte": {
+        "iphone": "Tu as un téléphone Android&nbsp;? <a href=\"/testeurs-android.html\">Deviens testeur</a> pour installer l’appli avant tout le monde.",
+        "android": "Elle est gratuite, pour les 18&nbsp;ans et plus.",
+        "les deux": "Elle est gratuite, pour les 18&nbsp;ans et plus."
+      }
+    },
+    {
+      "nom": "la tablée : le bouton",
+      "pages": [
+        "404.html"
+      ],
+      "fermee": "<a class=\"tablee__bouton\" href=\"/#attente\">Me prévenir au lancement</a>",
+      "ouverte": "<div class=\"magasins magasins--ambre\">{boutons:tablee__bouton}</div>"
+    },
+    {
+      "nom": "la tablée : sans l’appli, sur Android",
+      "pages": [
+        "tablee.js"
+      ],
+      "brut": true,
+      "fermee": "var SANS_L_APPLI = \"https://baromatch.fr/testeurs-android.html\";",
+      "ouverte": {
+        "android": "var SANS_L_APPLI = \"{lien:android}\";",
+        "les deux": "var SANS_L_APPLI = \"{lien:android}\";"
+      }
+    },
+    {
+      "nom": "le test Android : le titre",
+      "pages": [
+        "testeurs-android.html"
+      ],
+      "fermee": "Deviens testeur Android de Baromatch",
+      "ouverte": {
+        "android": "Le test Android de Baromatch est fini",
+        "les deux": "Le test Android de Baromatch est fini"
+      }
+    },
+    {
+      "nom": "le test Android : la description",
+      "pages": [
+        "testeurs-android.html"
+      ],
+      "fermee": "Teste Baromatch sur Android avant son ouverture : qui peut s’inscrire, ce que font les testeurs pendant au moins 14 jours, le formulaire. Rien n’est payé.",
+      "ouverte": {
+        "android": "Le test fermé de Baromatch sur Android est fini&nbsp;: l’appli est sur Google Play. Ce que deviennent les données des testeurs, et comment les effacer.",
+        "les deux": "Le test fermé de Baromatch sur Android est fini&nbsp;: l’appli est sur Google Play. Ce que deviennent les données des testeurs, et comment les effacer."
+      }
+    },
+    {
+      "nom": "le test Android : le fil d’Ariane",
+      "pages": [
+        "testeurs-android.html"
+      ],
+      "brut": true,
+      "fermee": "\"name\": \"Deviens testeur Android\", \"item\"",
+      "ouverte": {
+        "android": "\"name\": \"Le test Android est fini\", \"item\"",
+        "les deux": "\"name\": \"Le test Android est fini\", \"item\""
+      }
+    },
+    {
+      "nom": "le test Android : le grand titre",
+      "pages": [
+        "testeurs-android.html"
+      ],
+      "fermee": "<h1>Deviens testeur Android</h1>",
+      "ouverte": {
+        "android": "<h1>Le test Android est fini</h1>",
+        "les deux": "<h1>Le test Android est fini</h1>"
+      }
+    },
+    {
+      "nom": "le test Android : son déroulé et son formulaire",
+      "pages": [
+        "testeurs-android.html"
+      ],
+      "bloc": "testeurs",
+      "fermee": [
+        "  <p class=\"document__chapeau\">Baromatch cherche des testeurs Android pour son test fermé sur Google Play. Tu installes l’appli avant son ouverture au public, tu t’en sers, et tu nous dis ce qui marche et ce qui coince. Rien n’est payé.</p>",
+        "",
+        "  <h2 id=\"qui\">Qui peut s’inscrire</h2>",
+        "  <ul>",
+        "    <li><strong>Tu as 18&nbsp;ans ou plus.</strong> Baromatch est réservé aux adultes&nbsp;: les soirées se passent dans des bars.</li>",
+        "    <li><strong>Tu as un téléphone Android.</strong> Ce test-là se passe sur Google Play.</li>",
+        "    <li><strong>Tu as un compte Google,</strong> celui avec lequel tu utilises Google Play sur ce téléphone.</li>",
+        "  </ul>",
+        "  <p>Pas besoin d’habiter Paris pour t’inscrire. Mais les bars de l’appli sont à Paris, pour commencer&nbsp;: ailleurs, tu n’en trouveras pas près de chez toi.</p>",
+        "",
+        "  <h2 id=\"comment\">Comment se passe le test</h2>",
+        "  <ol>",
+        "    <li>Tu remplis <a href=\"#inscription\">le formulaire</a>, plus bas.</li>",
+        "    <li>On ajoute ton adresse Gmail, à la main, à la liste des testeurs de Baromatch sur Google Play, puis on t’écrit à cette adresse avec le lien du test.</li>",
+        "    <li>Sur ton téléphone Android, tu ouvres ce lien, tu acceptes de devenir testeur, puis tu installes Baromatch depuis Google Play.</li>",
+        "    <li>Tu gardes l’appli et tu t’en sers pendant au moins 14&nbsp;jours d’affilée&nbsp;: Google demande que les testeurs restent inscrits au test sans interruption pendant au moins 14&nbsp;jours avant que Baromatch puisse demander à ouvrir l’appli au public sur Google Play.</li>",
+        "    <li>Tu nous dis ce que tu en penses&nbsp;: ce qui marche, ce qui bloque, ce qui manque. Par mail, à <a href=\"mailto:contact@baromatch.fr\">contact@<wbr>baromatch.fr</a>, quand tu veux.</li>",
+        "  </ol>",
+        "",
+        "  <h2 id=\"ce-que-tu-y-gagnes\">Ce que tu y gagnes</h2>",
+        "  <ul>",
+        "    <li>Tu te sers de Baromatch avant son ouverture au public.</li>",
+        "    <li>Tes retours nous aident à corriger l’appli avant qu’elle ouvre au public.</li>",
+        "  </ul>",
+        "",
+        "  <h2 id=\"a-savoir\">Ce qu’il faut savoir</h2>",
+        "  <ul>",
+        "    <li><strong>Rien n’est payé&nbsp;:</strong> tu ne paies rien, et tu n’es pas payé non plus. Aucun cadeau ni aucune récompense ne sont promis en échange du test.</li>",
+        "    <li><strong>C’est une version de test&nbsp;:</strong> elle peut avoir des bugs, et changer pendant le test.</li>",
+        "    <li><strong>Les bars arrivent un par un&nbsp;:</strong> pendant le test, il peut n’y en avoir aucun près de chez toi.</li>",
+        "    <li><strong>Tu peux quitter le test quand tu veux.</strong> Tu peux le faire toi-même depuis le lien du test, ou nous écrire.</li>",
+        "  </ul>",
+        "",
+        "  <h2 id=\"inscription\">T’inscrire au test</h2>",
+        "  <form class=\"inscription\" id=\"inscription-testeur\" action=\"https://formspree.io/f/mqpeedoj\" method=\"POST\">",
+        "    <label class=\"inscription__etiquette\" for=\"testeur-prenom\">Ton prénom ou ton pseudo</label>",
+        "    <input class=\"inscription__champ\" id=\"testeur-prenom\" name=\"prenom\" type=\"text\" autocomplete=\"nickname\" maxlength=\"40\" required>",
+        "    <label class=\"inscription__etiquette\" for=\"testeur-mail\">L’adresse Gmail de ton compte Google Play</label>",
+        "    <input class=\"inscription__champ\" id=\"testeur-mail\" name=\"email\" type=\"email\" inputmode=\"email\" autocomplete=\"email\" placeholder=\"prenom@gmail.com\" maxlength=\"120\" required aria-describedby=\"testeur-mail-aide\">",
+        "    <p class=\"inscription__aide\" id=\"testeur-mail-aide\">Celle du compte Google de ton téléphone Android, souvent en @gmail.com&nbsp;: le lien du test ne marche qu’avec elle.</p>",
+        "    <label class=\"inscription__etiquette\" for=\"testeur-ville\">Ta ville</label>",
+        "    <input class=\"inscription__champ\" id=\"testeur-ville\" name=\"ville\" type=\"text\" autocomplete=\"address-level2\" maxlength=\"60\" required>",
+        "    <label class=\"inscription__accord\" for=\"testeur-majeur\"><input id=\"testeur-majeur\" name=\"majeur\" type=\"checkbox\" value=\"oui\" required> <span>J’ai 18&nbsp;ans ou plus.</span></label>",
+        "    <div class=\"attente__piege\" aria-hidden=\"true\"><label for=\"testeur-piege\">Laisse ce champ vide</label><input id=\"testeur-piege\" type=\"text\" name=\"_gotcha\" tabindex=\"-1\" autocomplete=\"off\"></div>",
+        "    <input type=\"hidden\" name=\"_subject\" value=\"Nouvelle inscription au test Android de Baromatch\">",
+        "    <input type=\"hidden\" name=\"type\" value=\"testeur-android\">",
+        "    <p class=\"inscription__note\" id=\"testeur-usage\">En t’inscrivant, tu acceptes que Baromatch garde ton prénom ou ton pseudo, ton adresse Gmail et ta ville pour le test, et donne ton adresse Gmail à Google pour t’ajouter aux testeurs sur Google Play. <a href=\"/confidentialite.html#testeurs-android\">Ce qu’on garde, et combien de temps</a>.</p>",
+        "    <button class=\"inscription__bouton\" type=\"submit\" aria-describedby=\"testeur-usage\">M’inscrire au test</button>",
+        "    <p class=\"inscription__note\">Après l’envoi, Formspree, le service qui reçoit les inscriptions, affiche sa propre page de confirmation.</p>",
+        "  </form>"
+      ],
+      "ouverte": {
+        "android": [
+          "  <p class=\"document__chapeau\">Le test fermé de Baromatch sur Google Play est fini&nbsp;: merci à chaque testeur. L’appli est maintenant ouverte au public.</p>",
+          "",
+          "  <h2 id=\"installer\">Installer l’appli</h2>",
+          "  <p>Elle est gratuite, pour les 18&nbsp;ans et plus.</p>",
+          "  <div class=\"magasins magasins--ambre\">{boutons:capsule}</div>"
+        ],
+        "les deux": [
+          "  <p class=\"document__chapeau\">Le test fermé de Baromatch sur Google Play est fini&nbsp;: merci à chaque testeur. L’appli est maintenant ouverte au public.</p>",
+          "",
+          "  <h2 id=\"installer\">Installer l’appli</h2>",
+          "  <p>Elle est gratuite, pour les 18&nbsp;ans et plus.</p>",
+          "  <div class=\"magasins magasins--ambre\">{boutons:capsule}</div>"
+        ]
+      }
+    },
+    {
+      "nom": "le test Android : la dernière ligne",
+      "pages": [
+        "testeurs-android.html"
+      ],
+      "fermee": [
+        "<p>Pour qu’on efface tes données et qu’on te retire du test, écris à <a href=\"mailto:contact@baromatch.fr\">contact@<wbr>baromatch.fr</a> depuis l’adresse inscrite.</p>",
+        "  <p>Tu n’as pas Android, ou tu veux seulement être prévenu à l’ouverture&nbsp;? Laisse ton adresse sur <a href=\"/#attente\">l’accueil</a>.</p>"
+      ],
+      "ouverte": {
+        "iphone": [
+          "<p>Pour qu’on efface tes données et qu’on te retire du test, écris à <a href=\"mailto:contact@baromatch.fr\">contact@<wbr>baromatch.fr</a> depuis l’adresse inscrite.</p>",
+          "  <p>Tu as un iPhone&nbsp;? Baromatch est {magasins}.</p>"
+        ],
+        "android": [
+          "<p>Pour qu’on efface tes données et qu’on te retire du test, écris à <a href=\"mailto:contact@baromatch.fr\">contact@<wbr>baromatch.fr</a> depuis l’adresse inscrite.</p>"
+        ],
+        "les deux": [
+          "<p>Pour qu’on efface tes données et qu’on te retire du test, écris à <a href=\"mailto:contact@baromatch.fr\">contact@<wbr>baromatch.fr</a> depuis l’adresse inscrite.</p>"
+        ]
+      }
+    },
+    {
+      "nom": "le guide : son titre",
+      "pages": [
+        "trouver-un-bar-qui-diffuse-le-match.html"
+      ],
+      "fermee": "<h2 id=\"baromatch\">Ce que Baromatch fera pour toi</h2>",
+      "ouverte": "<h2 id=\"baromatch\">Ce que Baromatch fait pour toi</h2>"
+    },
+    {
+      "nom": "le guide : ce que fait l’appli",
+      "pages": [
+        "trouver-un-bar-qui-diffuse-le-match.html"
+      ],
+      "fermee": [
+        " Elle n’y est pas encore&nbsp;: on ne peut pas encore y garder de place.</p>",
+        "  <p>Quand l’appli ouvre, tu pourras&nbsp;: voir les bars qui diffusent ton match et les places qui leur restent, garder ta place gratuitement pour toi ou pour la bande, jusqu’à 8&nbsp;personnes, et montrer ton pass en arrivant. Pour être prévenu, laisse ton adresse sur <a href=\"/#attente\">l’accueil</a>.</p>"
+      ],
+      "ouverte": [
+        "</p>",
+        "  <p>Avec l’appli, tu vois les bars qui diffusent ton match et les places qui leur restent, tu gardes ta place gratuitement pour toi ou pour la bande, jusqu’à 8&nbsp;personnes, et tu montres ton pass en arrivant. Télécharge-la {magasins:ou}.</p>"
+      ]
+    },
+    {
+      "nom": "la boutique : son ouverture",
+      "pages": [
+        "boutique.html"
+      ],
+      "fermee": "La boutique ouvre avec l’application. Choisis tes pièces dès maintenant",
+      "ouverte": "La boutique n’est pas encore ouverte. Choisis tes pièces dès maintenant"
+    },
+    {
+      "nom": "la boutique : « Quand ouvre la boutique ? »",
+      "pages": [
+        "boutique.html"
+      ],
+      "fermee": "Pas de date pour l’instant&nbsp;: la boutique ouvre avec le lancement de l’appli à Paris. Tu seras parmi les premiers prévenus.",
+      "ouverte": "Pas de date pour l’instant&nbsp;: tu seras parmi les premiers prévenus."
+    },
+    {
+      "nom": "llms.txt : où en est l’appli",
+      "pages": [
+        "llms.txt"
+      ],
+      "fermee": "L’appli tourne déjà en test sur iPhone et Android. Elle arrive bientôt sur l’App Store et Google Play, d’abord à Paris : le public ne peut pas encore réserver de place dans l’appli. La liste d’attente est sur l’accueil du site et sur chaque page de ville.",
+      "ouverte": "L’appli est {magasins}, d’abord à Paris : on y garde sa place dans les bars qui en ouvrent sur Baromatch."
+    },
+    {
+      "nom": "llms.txt : l’accueil",
+      "pages": [
+        "llms.txt"
+      ],
+      "fermee": "et la liste d’attente pour être prévenu à l’ouverture.",
+      "ouverte": "et les liens de l’appli {magasins}."
+    },
+    {
+      "nom": "llms.txt : le test Android",
+      "pages": [
+        "llms.txt"
+      ],
+      "fermee": "- [Deviens testeur Android](https://baromatch.fr/testeurs-android.html): le test fermé de l’appli sur Google Play : qui peut s’inscrire (18 ans ou plus, un téléphone Android, un compte Google), ce que font les testeurs (rester inscrits au moins 14 jours d’affilée, s’en servir, donner leurs retours), et le formulaire. Rien n’est payé.",
+      "ouverte": {
+        "android": "- [Le test Android de Baromatch](https://baromatch.fr/testeurs-android.html): le test fermé de l’appli sur Google Play est fini ; ce que deviennent les données des testeurs.",
+        "les deux": "- [Le test Android de Baromatch](https://baromatch.fr/testeurs-android.html): le test fermé de l’appli sur Google Play est fini ; ce que deviennent les données des testeurs."
+      }
+    }
+  ]
+}

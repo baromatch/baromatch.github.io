@@ -825,7 +825,7 @@ html:has(form:target, section:target form) .pied{ padding-bottom: 40px; }
 }
 .vitrine-accueil__bouton{ margin-top: 30px; }
 .vitrine-accueil__bouton:hover, .inscription__bouton:hover, .boutique-produit__ajouter:hover, .boutique-barre__bouton:hover, .panier__envoyer:hover, .tablee__bouton:hover, .capsule:hover{ background: #FFC163; color: var(--nuit); }
-.vitrine-accueil__bouton--verre{ background: var(--verre-fort); color: var(--texte); box-shadow: inset 0 0 0 1px var(--verre-bord-fort); }
+.vitrine-accueil__bouton--verre, .magasins--ambre > a:not(:last-child){ background: var(--verre-fort); color: var(--texte); box-shadow: inset 0 0 0 1px var(--verre-bord-fort); }
 .vitrine-accueil__bouton--verre:hover{ background: rgba(255, 255, 255, 0.15); color: var(--texte); }
 .panier__envoyer[disabled]{ opacity: 0.55; cursor: not-allowed; }
 .panier .panier__envoyer[aria-disabled="true"], .panier .panier__envoyer[aria-disabled="true"]:hover{ background: var(--ambre); opacity: 0.55; cursor: progress; }
@@ -947,6 +947,14 @@ html:has(form:target, section:target form) .pied{ padding-bottom: 40px; }
 .tablee__ouvrir .tablee__ouvrir-lien{ margin-top: 10px; text-decoration: none; }
 .tablee__bouton{ margin-top: 20px; }
 .tablee__appli:has(> [hidden]){ margin-top: 12px; padding-top: 0; border-top: 0; text-align: center; }
+/* Le jour des stores (generateur/contenu/appli.json) : un lien par store, un seul en ambre, celui du visiteur : Google
+   Play, ou l’App Store sur iPhone et iPad (seuls à lire -webkit-touch-callout) ; l’autre en verre, comme plus haut. */
+.magasins{ display: flex; flex-wrap: wrap; gap: 10px; }
+.magasins > a{ flex: 1 1 14em; }
+@supports (-webkit-touch-callout: none){
+.magasins--ambre > a:not(:last-child){ background: var(--ambre); box-shadow: none; color: var(--nuit); }
+.magasins--ambre > a:not(:first-child){ background: var(--verre-fort); box-shadow: inset 0 0 0 1px var(--verre-bord-fort); color: var(--texte); }
+}
 :root.jour{
   --fond: #FAF7F1;
   --fond-releve: #F3EEE5;

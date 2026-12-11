@@ -94,9 +94,9 @@
   <!-- La page d’une tablée, dans l’ordre où un fan sans l’appli en a besoin : ce qu’est une tablée, l’invitation,
        « tu peux venir sans l’appli », puis comment avoir l’appli. Aucun pseudo, ni de l’hôte ni de la tablée.
        tablee.js montre ou cache chaque bloc selon l’état (en attente, ouverte, pleine, lien mort, panne), et
-       « Ouvrir dans l’appli » sur Android seulement ; s’il ne se charge pas, l’appli et « Me prévenir au lancement »
-       restent là. Le jour où l’appli est sur Google Play (marque.json, « appli »), le bloc de l’appli le dit aussi,
-       et SANS_L_APPLI de tablee.js mène à sa fiche. -->
+       « Ouvrir dans l’appli » sur Android seulement ; s’il ne se charge pas, le bloc de l’appli reste là. Le jour
+       des stores (marque.json, « appli »), « npm run cadre » y écrit les liens des stores au lieu de « Me prévenir au
+       lancement », et, Google Play ouvert, mène SANS_L_APPLI de tablee.js à sa fiche (generateur/contenu/appli.json). -->
   <div class="tablee" id="tablee">
     <p class="tablee__sur">La tablée</p>
     <h1 class="titre-section tablee__titre" id="tablee-titre" tabindex="-1">Une tablée t’attend.</h1>

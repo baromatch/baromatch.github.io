@@ -4,8 +4,8 @@
   "/agenda/": {
    "type": "agenda",
    "cle": "agenda",
-   "empreinte": "FWBX2dNYG6sBJDP9PgIWNw",
-   "change": "2026-12-10",
+   "empreinte": "lfUXvl4s7RIzd63GlwYWkg",
+   "change": "2026-12-11",
    "indexable": true,
    "bars": []
   },
@@ -100,8 +100,8 @@
   "/agenda/monaco.ics": {
    "type": "calendrier",
    "cle": "monaco",
-   "empreinte": "rmQ1RqbHeabwYFgdiEevbw",
-   "change": "2026-12-08",
+   "empreinte": "bgoYnPtvO3t-mSP1aHsmNA",
+   "change": "2026-12-11",
    "indexable": false,
    "memoire": {
     "court": "Monaco",
@@ -122,8 +122,8 @@
   "/agenda/ol.ics": {
    "type": "calendrier",
    "cle": "ol",
-   "empreinte": "RIcSHpnTdLMIU6CIYAH1zw",
-   "change": "2026-12-08",
+   "empreinte": "CVibYzJolNSq2Hk7OIV6lQ",
+   "change": "2026-12-11",
    "indexable": false,
    "memoire": {
     "court": "OL",
@@ -133,8 +133,8 @@
   "/agenda/om.ics": {
    "type": "calendrier",
    "cle": "om",
-   "empreinte": "1D6TjR058xQsK8dMgqPsAQ",
-   "change": "2026-12-08",
+   "empreinte": "tD576sZAUAI6H6Gcs7EkEA",
+   "change": "2026-12-11",
    "indexable": false,
    "memoire": {
     "court": "OM",
@@ -166,8 +166,8 @@
   "/agenda/rennes.ics": {
    "type": "calendrier",
    "cle": "rennes",
-   "empreinte": "Ucnw-5uEgpDSWw2Fde4VIQ",
-   "change": "2026-12-08",
+   "empreinte": "hZDwunt5CiOo3iD_EoEMKw",
+   "change": "2026-12-11",
    "indexable": false,
    "memoire": {
     "court": "Rennes",
@@ -210,31 +210,31 @@
   "/ce-soir/": {
    "type": "ce-soir",
    "cle": "ce-soir",
-   "empreinte": "KWC5MiXAeDXBPsqiLG3VGA",
-   "change": "2026-12-10",
+   "empreinte": "ZT8LwBazb30mzs3LZkaqPA",
+   "change": "2026-12-11",
    "indexable": false,
    "bars": []
   },
   "/ce-soir/partage.png": {
    "type": "partage",
    "cle": "ce-soir",
-   "empreinte": "uqkSb8aIrnIpU0Y92ugIiA",
-   "change": "2026-12-10",
+   "empreinte": "7yowwjEFwhZHxwMSbCdpQg",
+   "change": "2026-12-11",
    "indexable": false
   },
   "/en/": {
    "type": "guide-en",
    "cle": "paris",
-   "empreinte": "2WBjIvHFCT5jBfwwRvC4PQ",
-   "change": "2026-12-10",
+   "empreinte": "mLc8Xoiy7Hzef-rxCNkk-Q",
+   "change": "2026-12-11",
    "indexable": false,
    "bars": []
   },
   "/en/champions-league/": {
    "type": "guide-en",
    "cle": "champions-league",
-   "empreinte": "QLNyX8iUohhOrNT-YV_2iA",
-   "change": "2026-12-10",
+   "empreinte": "_jm8BUxzmmCKuVaWl6q8Fg",
+   "change": "2026-12-11",
    "indexable": false,
    "bars": []
   },
@@ -377,8 +377,8 @@
    "type": "match-en",
    "cle": "brighton-hove-albion-monaco-2026-12-10",
    "date": "2026-12-10T20:00:00.000Z",
-   "empreinte": "6C1AuXq85MzXywdPYauFFw",
-   "change": "2026-12-08",
+   "empreinte": "XCd3Zbj12aro84ZcJtz38A",
+   "change": "2026-12-11",
    "indexable": false,
    "bars": []
   },
@@ -386,8 +386,8 @@
    "type": "match-en",
    "cle": "brighton-hove-albion-newcastle-2026-11-29",
    "date": "2026-11-29T14:05:00.000Z",
-   "empreinte": "PzjPJes8lLxphLKY92lJzQ",
-   "change": "2026-11-29",
+   "empreinte": "Ga9zZ5Uqo8vUTI5KLeWJjA",
+   "change": "2026-12-11",
    "indexable": false,
    "bars": []
   },
@@ -494,8 +494,8 @@
    "type": "match-en",
    "cle": "heart-of-midlothian-monaco-2026-11-26",
    "date": "2026-11-26T17:45:00.000Z",
-   "empreinte": "LQsuJVP-L4H-3hUmXVOrmg",
-   "change": "2026-11-30",
+   "empreinte": "4zi5ztQ7Rp4axr8lj7XTLA",
+   "change": "2026-12-11",
    "indexable": false,
    "bars": []
   },
@@ -710,8 +710,8 @@
    "type": "match-en",
    "cle": "nijmegen-rennes-2026-11-26",
    "date": "2026-11-26T20:00:00.000Z",
-   "empreinte": "YAMoOMqCXH1-S_WYliDumA",
-   "change": "2026-11-30",
+   "empreinte": "dT5KafYvn0lxFLHSDLR8ag",
+   "change": "2026-12-11",
    "indexable": false,
    "bars": []
   },
@@ -737,8 +737,8 @@
    "type": "match-en",
    "cle": "ol-lillestrom-2026-11-26",
    "date": "2026-11-26T20:00:00.000Z",
-   "empreinte": "n5eK-_puvB4ffLOwpXS7FQ",
-   "change": "2026-11-30",
+   "empreinte": "Lrht0vN_YrTd9gqm8XvXhA",
+   "change": "2026-12-11",
    "indexable": false,
    "bars": []
   },
@@ -746,8 +746,8 @@
    "type": "match-en",
    "cle": "ol-royale-union-saint-gilloise-2026-12-10",
    "date": "2026-12-10T20:00:00.000Z",
-   "empreinte": "UpEEH90551eQC1P8HJpZRg",
-   "change": "2026-12-08",
+   "empreinte": "42byFQaEsU-2VBvYiQhsCA",
+   "change": "2026-12-11",
    "indexable": false,
    "bars": []
   },
@@ -755,8 +755,8 @@
    "type": "match-en",
    "cle": "om-celta-de-vigo-2026-12-10",
    "date": "2026-12-10T17:45:00.000Z",
-   "empreinte": "VPBAYA6JsF7G6qUQeqm-ng",
-   "change": "2026-12-08",
+   "empreinte": "fZP2Mpcx3iDg-x3olomDQQ",
+   "change": "2026-12-11",
    "indexable": false,
    "bars": []
   },
@@ -764,8 +764,8 @@
    "type": "match-en",
    "cle": "om-levski-sofia-2026-11-26",
    "date": "2026-11-26T17:45:00.000Z",
-   "empreinte": "5jtfgfKsrXr4vTGGUAddTA",
-   "change": "2026-11-29",
+   "empreinte": "1j8J8yU0NHSHRkZegHUD8g",
+   "change": "2026-12-11",
    "indexable": false,
    "bars": []
   },
@@ -809,8 +809,8 @@
    "type": "match-en",
    "cle": "rennes-dinamo-2026-12-10",
    "date": "2026-12-10T17:45:00.000Z",
-   "empreinte": "upKVJ2hHyqqN5SkwdNe-EA",
-   "change": "2026-12-08",
+   "empreinte": "7rJJ3yKVJNm5qPbjUCxHCw",
+   "change": "2026-12-11",
    "indexable": false,
    "bars": []
   },
@@ -915,8 +915,8 @@
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "MhlsUoFIKWxAJi5Qp2RHzw",
-   "change": "2026-12-10",
+   "empreinte": "uBwXW8kn5UHs75_aqu-KqA",
+   "change": "2026-12-11",
    "indexable": false,
    "bars": []
   },
@@ -1159,38 +1159,38 @@
   "/matchs/affiche/": {
    "type": "affiche",
    "cle": "affiche",
-   "empreinte": "UlXwB-1rs4pBF6LByOFiow",
-   "change": "2026-12-10",
+   "empreinte": "A9slaxKXhriPynQTXRB_Bg",
+   "change": "2026-12-11",
    "indexable": true,
    "bars": []
   },
   "/matchs/affiche/partage.png": {
    "type": "partage",
    "cle": "affiche",
-   "empreinte": "S_312vb_oWbLAMLNR0YR1Q",
-   "change": "2026-12-10",
+   "empreinte": "8MfjSJ1KS5vdDxY0_hL-gA",
+   "change": "2026-12-11",
    "indexable": false
   },
   "/matchs/affiche/pour-le-patron/": {
    "type": "affiche-patron",
    "cle": "pour-le-patron",
-   "empreinte": "oVgOX-uFx2T0ip2F28_COw",
-   "change": "2026-12-10",
+   "empreinte": "NYjnEZIAMzHwHlPiopymPQ",
+   "change": "2026-12-11",
    "indexable": false,
    "bars": []
   },
   "/matchs/affiche/story-apercu.png": {
    "type": "story",
    "cle": "affiche-apercu",
-   "empreinte": "QjFxTNgHUuqpQK1fO3b-3A",
-   "change": "2026-12-10",
+   "empreinte": "OQsNWUl1weO3qtD8JUbVAA",
+   "change": "2026-12-11",
    "indexable": false
   },
   "/matchs/affiche/story.png": {
    "type": "story",
    "cle": "affiche",
-   "empreinte": "2mMj-FK0mC_pNkGSKi6AiA",
-   "change": "2026-12-10",
+   "empreinte": "SVmM_fHn_WgrpyZL_Zln9w",
+   "change": "2026-12-11",
    "indexable": false
   },
   "/matchs/angers-lens-2026-11-28/": {
@@ -1759,8 +1759,8 @@
    "type": "match",
    "cle": "auxerre-om-2026-11-29",
    "date": "2026-11-29T14:00:00.000Z",
-   "empreinte": "4rA1GHagxSG2mp0aqWhT5A",
-   "change": "2026-11-29",
+   "empreinte": "9OCggRfT_g3Gk3Xrv65fpg",
+   "change": "2026-12-11",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -2409,8 +2409,8 @@
    "type": "match",
    "cle": "brighton-hove-albion-monaco-2026-12-10",
    "date": "2026-12-10T20:00:00.000Z",
-   "empreinte": "tYhTvSC3ueScMq7RBhaiMA",
-   "change": "2026-12-08",
+   "empreinte": "X0XbD56BC9NV_TERf3wKxA",
+   "change": "2026-12-11",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -2435,26 +2435,12 @@
     }
    }
   },
-  "/matchs/brighton-hove-albion-monaco-2026-12-10/match.ics": {
-   "type": "evenement",
-   "cle": "brighton-hove-albion-monaco-2026-12-10",
-   "empreinte": "ByrbKw9I8iWyKPWoaUzzJA",
-   "change": "2026-11-27",
-   "indexable": false
-  },
-  "/matchs/brighton-hove-albion-monaco-2026-12-10/partage.png": {
-   "type": "partage",
-   "cle": "brighton-hove-albion-monaco-2026-12-10",
-   "empreinte": "XFfM4uBn-nSVNr8GIMhpXg",
-   "change": "2026-11-27",
-   "indexable": false
-  },
   "/matchs/brighton-hove-albion-newcastle-2026-11-29/": {
    "type": "match",
    "cle": "brighton-hove-albion-newcastle-2026-11-29",
    "date": "2026-11-29T14:05:00.000Z",
-   "empreinte": "Ykv1jPkM7XiB43nC4UUM-A",
-   "change": "2026-11-29",
+   "empreinte": "c6pAH77QqoHuT-FUC60mGA",
+   "change": "2026-12-11",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -2660,8 +2646,8 @@
   "/matchs/club/monaco/": {
    "type": "club",
    "cle": "monaco",
-   "empreinte": "2IDphXJDw6knG0gxqYpWow",
-   "change": "2026-12-08",
+   "empreinte": "hWBmJ6Cpbb2Oolj4YbYErQ",
+   "change": "2026-12-11",
    "indexable": true,
    "bars": []
   },
@@ -2676,16 +2662,16 @@
   "/matchs/club/ol/": {
    "type": "club",
    "cle": "ol",
-   "empreinte": "oCT7WZIjAX4rWdcXXFQyYA",
-   "change": "2026-12-08",
+   "empreinte": "ordDFOT1mksPpuUDkujU_Q",
+   "change": "2026-12-11",
    "indexable": true,
    "bars": []
   },
   "/matchs/club/om/": {
    "type": "club",
    "cle": "om",
-   "empreinte": "0OsApO__cHwcGLGG_xrnbA",
-   "change": "2026-12-08",
+   "empreinte": "pq40-8Bz-mcSMx7HR2L48Q",
+   "change": "2026-12-11",
    "indexable": true,
    "bars": []
   },
@@ -2700,8 +2686,8 @@
   "/matchs/club/rennes/": {
    "type": "club",
    "cle": "rennes",
-   "empreinte": "thK6vmZTegeTdYg-nlCo5w",
-   "change": "2026-12-08",
+   "empreinte": "vqyAHccioibVJfp80I-akw",
+   "change": "2026-12-11",
    "indexable": true,
    "bars": []
   },
@@ -2806,9 +2792,9 @@
   "/matchs/competition/ligue-conference/": {
    "type": "competition",
    "cle": "ligue-conference",
-   "empreinte": "zQX4JkQfEcB3qF13YoTHow",
-   "change": "2026-12-03",
-   "indexable": true,
+   "empreinte": "5hThplsl4nGkl5g6GqfUbg",
+   "change": "2026-12-11",
+   "indexable": false,
    "bars": []
   },
   "/matchs/competition/ligue-des-champions/": {
@@ -2822,8 +2808,8 @@
   "/matchs/competition/ligue-europa/": {
    "type": "competition",
    "cle": "ligue-europa",
-   "empreinte": "DiFV9IhgTVI-u6_kxksYpA",
-   "change": "2026-12-08",
+   "empreinte": "1dKq6Ag9FfUIDM_WykwofQ",
+   "change": "2026-12-11",
    "indexable": true,
    "bars": []
   },
@@ -3853,8 +3839,8 @@
    "type": "match",
    "cle": "heart-of-midlothian-monaco-2026-11-26",
    "date": "2026-11-26T17:45:00.000Z",
-   "empreinte": "jWDRZwv0KwkUmF_0UX9-Hg",
-   "change": "2026-11-30",
+   "empreinte": "xCMP__GfNvSBQLsHiH8w7g",
+   "change": "2026-12-11",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4979,8 +4965,8 @@
    "type": "match",
    "cle": "lille-ol-2026-11-21",
    "date": "2026-11-21T19:45:00.000Z",
-   "empreinte": "zbzjiTvO5bYSMMXzkCZoqg",
-   "change": "2026-12-10",
+   "empreinte": "rDEFc_4qFmhvXNZzBXnAkA",
+   "change": "2026-12-11",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -5201,8 +5187,8 @@
    "type": "match",
    "cle": "lorient-rennes-2026-11-22",
    "date": "2026-11-22T16:15:00.000Z",
-   "empreinte": "G844-6pPGCAadoZfivw3OQ",
-   "change": "2026-11-30",
+   "empreinte": "YUd6r6ScM1sW8X16H3I_uA",
+   "change": "2026-12-11",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -5541,8 +5527,8 @@
    "type": "match",
    "cle": "monaco-auxerre-2026-11-21",
    "date": "2026-11-21T19:45:00.000Z",
-   "empreinte": "2kOp-kgdu-aHnyXC4ml4sg",
-   "change": "2026-11-30",
+   "empreinte": "FQrQ-KnfEwNEKvn0qsi8iA",
+   "change": "2026-12-11",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -5853,8 +5839,8 @@
    "type": "match",
    "cle": "nijmegen-rennes-2026-11-26",
    "date": "2026-11-26T20:00:00.000Z",
-   "empreinte": "24_5ZG5TymBbQVsP6NQppA",
-   "change": "2026-11-30",
+   "empreinte": "U_wb8EYTBME1zamohGZeyw",
+   "change": "2026-12-11",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -5957,8 +5943,8 @@
    "type": "match",
    "cle": "ol-lillestrom-2026-11-26",
    "date": "2026-11-26T20:00:00.000Z",
-   "empreinte": "PpIN6I2g65p0-I3Jjb0WDQ",
-   "change": "2026-11-30",
+   "empreinte": "NFCru1ADhYTEcykpLCuToA",
+   "change": "2026-12-11",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -5987,8 +5973,8 @@
    "type": "match",
    "cle": "ol-monaco-2026-11-29",
    "date": "2026-11-29T19:45:00.000Z",
-   "empreinte": "znMyuAVpMqPniTMabYk1Dw",
-   "change": "2026-11-30",
+   "empreinte": "XSRC1QRsdxEFbpAUWbkIog",
+   "change": "2026-12-11",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -6061,8 +6047,8 @@
    "type": "match",
    "cle": "ol-royale-union-saint-gilloise-2026-12-10",
    "date": "2026-12-10T20:00:00.000Z",
-   "empreinte": "PBQoS7Mk6eLHbSvIvxFWoA",
-   "change": "2026-12-08",
+   "empreinte": "Gh37zUbdB-8e8kFpX1fiPg",
+   "change": "2026-12-11",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -6087,26 +6073,12 @@
     }
    }
   },
-  "/matchs/ol-royale-union-saint-gilloise-2026-12-10/match.ics": {
-   "type": "evenement",
-   "cle": "ol-royale-union-saint-gilloise-2026-12-10",
-   "empreinte": "zzN-3sF7QYFUEMsaJd3igQ",
-   "change": "2026-11-27",
-   "indexable": false
-  },
-  "/matchs/ol-royale-union-saint-gilloise-2026-12-10/partage.png": {
-   "type": "partage",
-   "cle": "ol-royale-union-saint-gilloise-2026-12-10",
-   "empreinte": "FMTOCRvkzBmMRx4W0VrnHw",
-   "change": "2026-11-27",
-   "indexable": false
-  },
   "/matchs/om-celta-de-vigo-2026-12-10/": {
    "type": "match",
    "cle": "om-celta-de-vigo-2026-12-10",
    "date": "2026-12-10T17:45:00.000Z",
-   "empreinte": "vovELfCoxEGU1Qb7t2k28w",
-   "change": "2026-12-08",
+   "empreinte": "luoj08bM0Pybau4G6edKAg",
+   "change": "2026-12-11",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -6131,26 +6103,12 @@
     }
    }
   },
-  "/matchs/om-celta-de-vigo-2026-12-10/match.ics": {
-   "type": "evenement",
-   "cle": "om-celta-de-vigo-2026-12-10",
-   "empreinte": "DZS382Ho4IyDsBF3O12b6A",
-   "change": "2026-11-27",
-   "indexable": false
-  },
-  "/matchs/om-celta-de-vigo-2026-12-10/partage.png": {
-   "type": "partage",
-   "cle": "om-celta-de-vigo-2026-12-10",
-   "empreinte": "IVY2RUpHS_SlaiGh7I_8jg",
-   "change": "2026-11-27",
-   "indexable": false
-  },
   "/matchs/om-le-mans-2026-11-22/": {
    "type": "match",
    "cle": "om-le-mans-2026-11-22",
    "date": "2026-11-22T19:45:00.000Z",
-   "empreinte": "sb1XiBa_mvvSyhLZmLyjpg",
-   "change": "2026-11-29",
+   "empreinte": "UXZV4DCRst51aJQ37_Tlhg",
+   "change": "2026-12-11",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -6179,8 +6137,8 @@
    "type": "match",
    "cle": "om-levski-sofia-2026-11-26",
    "date": "2026-11-26T17:45:00.000Z",
-   "empreinte": "3MA1lGumqt5dfn-jR51JKQ",
-   "change": "2026-11-29",
+   "empreinte": "CdvY5M7MKi7PbQcti6cBeQ",
+   "change": "2026-12-11",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -6771,8 +6729,8 @@
    "type": "match",
    "cle": "rennes-dinamo-2026-12-10",
    "date": "2026-12-10T17:45:00.000Z",
-   "empreinte": "2Q8talNO5F0YllqcwNIa_A",
-   "change": "2026-12-08",
+   "empreinte": "Z7xrYs7N0t0b0fMIh-8GIA",
+   "change": "2026-12-11",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -6796,20 +6754,6 @@
      "slug": "gnk-dinamo"
     }
    }
-  },
-  "/matchs/rennes-dinamo-2026-12-10/match.ics": {
-   "type": "evenement",
-   "cle": "rennes-dinamo-2026-12-10",
-   "empreinte": "fOCpx-yaFc76sfodbfHW8A",
-   "change": "2026-11-27",
-   "indexable": false
-  },
-  "/matchs/rennes-dinamo-2026-12-10/partage.png": {
-   "type": "partage",
-   "cle": "rennes-dinamo-2026-12-10",
-   "empreinte": "qL3zqpsDK2T4gP_axXsXNA",
-   "change": "2026-11-27",
-   "indexable": false
   },
   "/matchs/rennes-monaco-2026-12-13/": {
    "type": "match",
@@ -7555,8 +7499,8 @@
    "type": "match",
    "cle": "toulouse-rennes-2026-11-29",
    "date": "2026-11-29T16:15:00.000Z",
-   "empreinte": "ZTXn7jNi31TlkEWNrXSH1w",
-   "change": "2026-11-30",
+   "empreinte": "t3DA8Sgu3sRbx13Z4LOtHw",
+   "change": "2026-12-11",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -8064,94 +8008,6 @@
  },
  "adresses": {},
  "evenements": {
-  "cmwjbts4q000si2y6cap15p3d@baromatch.fr": {
-   "ids": [
-    "cmwjbts4q000si2y6cap15p3d"
-   ],
-   "slug": "om-celta-de-vigo-2026-12-10",
-   "debut": "2026-12-10T17:45:00.000Z",
-   "heureConfirmee": true,
-   "competition": "Ligue Europa",
-   "domicile": {
-    "cle": "om",
-    "court": "OM",
-    "nom": "Olympique de Marseille"
-   },
-   "exterieur": {
-    "cle": "celta-de-vigo",
-    "court": "Celta de Vigo",
-    "nom": "RC Celta de Vigo"
-   },
-   "empreinte": "dD-TNCFsTqDfQTOrFuAXPQ",
-   "sequence": 1,
-   "modifie": "2026-11-27T01:42:26Z"
-  },
-  "cmwjbts5a000ui2y6gc05ojhw@baromatch.fr": {
-   "ids": [
-    "cmwjbts5a000ui2y6gc05ojhw"
-   ],
-   "slug": "rennes-dinamo-2026-12-10",
-   "debut": "2026-12-10T17:45:00.000Z",
-   "heureConfirmee": true,
-   "competition": "Ligue Europa",
-   "domicile": {
-    "cle": "rennes",
-    "court": "Rennes",
-    "nom": "Stade Rennais FC"
-   },
-   "exterieur": {
-    "cle": "dinamo",
-    "court": "Dinamo",
-    "nom": "GNK Dinamo"
-   },
-   "empreinte": "9t4dR_QmMYUACG2DTfxGWg",
-   "sequence": 1,
-   "modifie": "2026-11-27T01:42:26Z"
-  },
-  "cmwjbts5v000wi2y6bbopa3ol@baromatch.fr": {
-   "ids": [
-    "cmwjbts5v000wi2y6bbopa3ol"
-   ],
-   "slug": "brighton-hove-albion-monaco-2026-12-10",
-   "debut": "2026-12-10T20:00:00.000Z",
-   "heureConfirmee": true,
-   "competition": "Ligue Conférence",
-   "domicile": {
-    "cle": "brighton-hove-albion",
-    "court": "Brighton & Hove Albion",
-    "nom": "Brighton & Hove Albion"
-   },
-   "exterieur": {
-    "cle": "monaco",
-    "court": "Monaco",
-    "nom": "AS Monaco"
-   },
-   "empreinte": "zr2b8VPG50eqpcygmXPECg",
-   "sequence": 1,
-   "modifie": "2026-11-27T01:42:26Z"
-  },
-  "cmwjbts6g000yi2y6pvgz5sin@baromatch.fr": {
-   "ids": [
-    "cmwjbts6g000yi2y6pvgz5sin"
-   ],
-   "slug": "ol-royale-union-saint-gilloise-2026-12-10",
-   "debut": "2026-12-10T20:00:00.000Z",
-   "heureConfirmee": true,
-   "competition": "Ligue Europa",
-   "domicile": {
-    "cle": "ol",
-    "court": "OL",
-    "nom": "Olympique Lyonnais"
-   },
-   "exterieur": {
-    "cle": "royale-union-saint-gilloise",
-    "court": "Royale Union Saint-Gilloise",
-    "nom": "Royale Union Saint-Gilloise"
-   },
-   "empreinte": "WC2ykMdESwjkULSJoldOHg",
-   "sequence": 1,
-   "modifie": "2026-11-27T01:42:26Z"
-  },
   "cmwjbts780010i2y6c3wmzsww@baromatch.fr": {
    "ids": [
     "cmwjbts780010i2y6c3wmzsww"
@@ -11168,7 +11024,7 @@
   }
  },
  "accueil": {
-  "empreinte": "hpFHfcPqtUV5d3DmwLPZWw",
-  "change": "2026-12-10"
+  "empreinte": "oaK0C_6k7YduMO7FVmQqAw",
+  "change": "2026-12-11"
  }
 }

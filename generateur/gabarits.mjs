@@ -212,17 +212,20 @@ export const tuTiensUnBar = (textes) => `<div class="regarder-bars-pro">
 // les pages des clubs et des compétitions, indexables : le guide est dans leur pied, et le test des 60 % garde leurs
 // textes distincts. Pas sur les pages en anglais : le guide n’existe qu’en français.
 // bars : les bars publiés, sur la page d’un match et sur « Ce soir » : l’appel des fans y est la liste d’attente sur
-// place (appelSurPlace) ; sans eux (la semaine, un club, une compétition), le lien vers celle de l’accueil.
+// place (appelSurPlace), et la ligne des bars passe avant elle, juste sous « Baromatch cherche ses premiers bars »
+// (après le formulaire, elle tomberait à un écran plus bas) ; sans eux (la semaine, un club, une compétition), le lien
+// vers celle de l’accueil, et la ligne des bars en dernier.
 export const enAttenteDesBars = (marque, textes, { match = null, note = Boolean(match), guide = Boolean(match) && !match.statut, bars = null } = {}) => {
   const t = textes.premiersBars;
   const [titre, texte] = !match ? [t.titre, t.matchs] : match.statut ? [t.titre, t.seul] : [t.titreMatch, t.match];
+  const ligneDesBars = `  <p class="regarder-premiers__bars"><strong>${e(textes.match.tuTiensUnBar)}</strong> <a href="/pour-les-bars.html#proposer">${e(textes.match.proposerMonBar)}</a></p>\n`;
+  const surPlace = Boolean(bars) && !marque.appli?.ouverte;
   return `<section class="regarder-section regarder-premiers" aria-labelledby="titre-premiers">
   <h2 id="titre-premiers">${e(titre)}</h2>
   <p>${e(texte)}</p>
-  ${bars ? appelSurPlace(marque, textes, { bars, note, sansBar: true }) : appel(marque, textes, { note, sansBar: true })}
+${surPlace ? ligneDesBars : ''}  ${bars ? appelSurPlace(marque, textes, { bars, note, sansBar: true }) : appel(marque, textes, { note, sansBar: true })}
 ${guide ? `  <p class="regarder-premiers__guide">${e(t.enAttendant)} <a href="/trouver-un-bar-qui-diffuse-le-match.html">${e(t.guide)}</a>.</p>
-` : ''}  <p class="regarder-premiers__bars"><strong>${e(textes.match.tuTiensUnBar)}</strong> <a href="/pour-les-bars.html#proposer">${e(textes.match.proposerMonBar)}</a></p>
-</section>`;
+` : ''}${surPlace ? '' : ligneDesBars}</section>`;
 };
 
 // Le fichier qui, sur « Ce soir », remplace la phrase des places une fois passée l’heure qu’elle porte (places.js).

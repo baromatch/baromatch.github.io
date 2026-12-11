@@ -2,7 +2,8 @@
 // de l’accueil (index.html), sans JavaScript. Le navigateur vérifie l’adresse (required, type="email") et l’envoie droit à Formspree, avec la ville
 // choisie dans une liste fixe (aucun champ libre) : l’adresse mail et la ville, rien d’autre. Formspree affiche
 // ensuite sa propre page de remerciement (la redirection vers le site est réservée à ses offres payantes, et se règle
-// dans son tableau de bord : aucun champ « _next »). La phrase sous la ville suit le choix, sans script (:has, dans
+// dans son tableau de bord : aucun champ « _next ») : une ligne sous le bouton le dit avant l’envoi (envoi). La phrase
+// sous la ville suit le choix, sans script (:has, dans
 // styles.css). tests/liste-attente-villes.spec.mjs vérifie que ce formulaire et celui de l’accueil disent la même chose.
 import { echapper as e } from './texte.mjs';
 
@@ -34,11 +35,11 @@ const phraseDeLaVille = (ville, textes, clesAvecBars) => {
 // villes qui ont au moins un bar ; ouverte : l’appli est ouverte au public. niveau : 2, sa propre section, sous un h2
 // (une page de ville ; « Ce soir » quand il n’est pas dans le bloc « Pas encore de bar ») ; 3, un bloc sous un h3, dans
 // la section qui l’appelle (la page d’un match, le bloc « Pas encore de bar » de « Ce soir »). Une seule fois par page :
-// ses identifiants (id="attente", attente-mail…) sont ceux de l’accueil.
-export const listeDAttente = ({ cle, nom, textes, clesAvecBars, ouverte, niveau = 2 }) => {
+// ses identifiants (id="attente", attente-mail…) sont ceux de l’accueil. titre : un autre titre que celui de la ville.
+export const listeDAttente = ({ cle, nom, textes, clesAvecBars, ouverte, niveau = 2, titre: autreTitre = null }) => {
   const t = textes.attente;
   const choisie = villeDeLaListe(cle);
-  const titre = remplir(cle === 'paris' || clesAvecBars.has(cle) ? t.titreOuvre : t.titreArrive, { ville: nom });
+  const titre = autreTitre ?? remplir(cle === 'paris' || clesAvecBars.has(cle) ? t.titreOuvre : t.titreArrive, { ville: nom });
   const options = VILLES_DE_LA_LISTE.map((v, i) => `        <label class="attente__ville" for="attente-ville-${i}"><input id="attente-ville-${i}" type="radio" name="ville" value="${v.valeur}"${v === choisie ? ' checked' : ''}><span>${e(v.valeur)}</span></label>`);
   const phrases = VILLES_DE_LA_LISTE.map((v) => [v, phraseDeLaVille(v, t, clesAvecBars)]).filter(([, phrase]) => phrase)
     .map(([v, phrase]) => `    <p class="attente__date" data-ville="${v.valeur}">${e(phrase)}</p>`);
@@ -60,6 +61,7 @@ ${phrases.join('\n')}${phrases.length ? '\n' : ''}    <label class="attente__eti
       <input class="attente__champ" id="attente-mail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="ton@adresse.fr" required>
       <button class="attente__bouton" type="submit">${e(t.bouton)}</button>
     </div>
+    <p class="attente__envoi">${e(t.envoi)}</p>
     <div class="attente__piege" aria-hidden="true"><label for="attente-piege">Laisse ce champ vide</label><input id="attente-piege" type="text" name="_gotcha" tabindex="-1" autocomplete="off"></div>
     <input type="hidden" name="_subject" value="${e(t.sujet)}">
 ${ouverte ? '' : `    <p class="attente__plateformes">${e(t.plateformes)}</p>\n`}    <p class="attente__note" id="attente-usage">${e(t.note)} <a href="/confidentialite.html#liste-attente">${e(t.lienNote)}</a>.</p>
@@ -67,9 +69,10 @@ ${ouverte ? '' : `    <p class="attente__plateformes">${e(t.plateformes)}</p>\n`
 ${fermer}`;
 };
 
-// Sur la page d’un match et sur « Ce soir », que le fan ouvre sans avoir choisi de ville : la liste de Paris, où
-// Baromatch arrive d’abord (Paris choisi d’avance, comme sur l’accueil), et les quatre autres choix.
+// Sur la page d’un match et sur « Ce soir », que le fan ouvre sans avoir choisi de ville : Paris, où Baromatch arrive
+// d’abord, choisi d’avance (comme sur l’accueil), les quatre autres choix, et un titre sans ville, celui de l’accueil
+// et de « Préviens-moi » (un fan de l’OL ne lit pas « à Paris » sur la page de son match).
 export const listeDAttenteDeParis = ({ textes, clesAvecBars, ouverte, niveau }) => {
   const paris = villeDeLaListe('paris');
-  return listeDAttente({ cle: paris.cle, nom: paris.valeur, textes, clesAvecBars, ouverte, niveau });
+  return listeDAttente({ cle: paris.cle, nom: paris.valeur, textes, clesAvecBars, ouverte, niveau, titre: textes.attente.titreSansVille });
 };

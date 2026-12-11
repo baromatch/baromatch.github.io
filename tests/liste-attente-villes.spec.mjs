@@ -203,8 +203,10 @@ test.describe('les pages de ville', () => {
       // Le champ piège et l’objet du mail, ceux de l’accueil.
       for (const champ of [/<input id="attente-piege"[^>]*>/, /<input type="hidden" name="_subject"[^>]*>/]) expect(html.match(champ)?.[0]).toBe(ACCUEIL.match(champ)?.[0]);
       expect(html).toContain(i === 0 ? '<h2 id="titre-attente">Préviens-moi quand l’appli arrive à Paris</h2>' : `<h2 id="titre-attente">Préviens-moi quand Baromatch arrive à ${VILLES[i]}</h2>`);
-      // Le navigateur vérifie l’adresse : aucun script n’est là pour le faire.
+      // Le navigateur vérifie l’adresse : aucun script n’est là pour le faire. L’envoi part chez Formspree, qui affiche sa
+      // page : la ligne sous le bouton le dit.
       expect(html).toMatch(/<input class="attente__champ" id="attente-mail" name="email" type="email"[^>]* required>/);
+      expect(html).toContain('<p class="attente__envoi">L’inscription part chez Formspree, notre prestataire aux États-Unis, qui affiche ensuite sa propre page de confirmation.</p>');
       expect(html).not.toMatch(/<form[^>]*novalidate/);
       expect(html).toContain('form-action https://formspree.io');
     }

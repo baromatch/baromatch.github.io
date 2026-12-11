@@ -750,7 +750,10 @@ test.describe('les pages', () => {
       // La phrase de l’appel : sur les pages qui n’ont pas d’autre appel (un club, une compétition) ; le formulaire a la sienne.
       expect(bloc.includes(insecables(contenu.textes.appel.fermee.note)), p.chemin).toBe(['club', 'competition'].includes(p.type));
       expect(texteVisible(p.contenu).match(surPlace ? /arrive bientôt sur l’App Store et Google Play, d’abord à Paris/g : /arrive bientôt sur l’App Store et Google Play. Laisse ton adresse/g), p.chemin).toHaveLength(1);
-      expect(bloc.indexOf(appelDesFans), p.chemin).toBeLessThan(bloc.indexOf('<a href="/pour-les-bars.html#proposer">Proposer mon bar</a>'));
+      // La ligne des bars : sous le bouton de l’appel ; avant la liste sur place, qui la pousserait un écran plus bas.
+      const lienDesBars = bloc.indexOf('<a href="/pour-les-bars.html#proposer">Proposer mon bar</a>');
+      if (surPlace) expect(lienDesBars, p.chemin).toBeLessThan(bloc.indexOf(appelDesFans));
+      else expect(bloc.indexOf(appelDesFans), p.chemin).toBeLessThan(lienDesBars);
       const main = p.contenu.split('<main')[1];
       expect(main.indexOf(bloc), p.chemin).toBeGreaterThan(main.indexOf('<header class="regarder-tete">'));
       if (p.type === 'ce-soir') expect(main.indexOf(bloc), p.chemin).toBe(main.indexOf('</section>', main.indexOf('id="titre-matchs"')) + '</section>\n'.length);

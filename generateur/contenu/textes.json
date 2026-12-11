@@ -15,8 +15,10 @@
   "attente": {
     "titreArrive": "Préviens-moi quand Baromatch arrive à {ville}",
     "titreOuvre": "Préviens-moi quand l’appli arrive à {ville}",
+    "titreSansVille": "Préviens-moi quand Baromatch arrive",
     "etiquette": "Ton adresse mail",
     "bouton": "Me prévenir",
+    "envoi": "L’inscription part chez Formspree, notre prestataire aux États-Unis, qui affiche ensuite sa propre page de confirmation.",
     "villes": "Ta ville",
     "pasDeDate": "Pas de date pour {ville}. On t’écrit seulement si Baromatch y arrive.",
     "pasDeDateAutre": "Pas de date pour les autres villes. On t’écrit seulement si Baromatch ouvre dans une nouvelle ville.",

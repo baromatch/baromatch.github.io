@@ -200,6 +200,8 @@
 .regarder-attente--bloc { margin-top: 20px; }
 .regarder-attente--bloc h3 { margin: 0 0 12px; font-size: 1.1875rem; font-weight: 700; line-height: 1.25; text-wrap: balance; }
 .regarder-attente--bloc + .regarder-premiers__guide { margin-top: 20px; }
+/* Sans script, l’envoi part chez Formspree, qui affiche sa page : la ligne sous le bouton le dit avant. */
+.attente__envoi { margin: 10px 4px 0; color: var(--texte-doux); font-size: 0.875rem; }
 .attente__vie-privee { max-width: 40rem; margin: 14px 0 0; padding-left: 1.2em; color: var(--texte-doux); font-size: 0.875rem; }
 .attente__vie-privee li { margin: 0 0 4px; }
 .attente__vie-privee strong { color: var(--texte); }

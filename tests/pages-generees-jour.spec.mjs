@@ -291,7 +291,7 @@ test.describe('les bords des champs et des choix sur le clair', () => {
 // Chaque bouton et chaque lien survolé : son texte reste à 4,5:1 sur le fond survolé ; un bouton (une capsule) montre
 // le survol par son fond ou sa couleur, sans devenir blanc sur blanc.
 const SURVOLS = [
-  { chemin: '/matchs/lille-lens-2026-10-26/', boutons: ['.regarder-bars-pro__bouton', '.partage__bouton:visible', '.regarder-agenda__bouton', '.regarder-agenda__clubs a', '.capsule'], liens: ['.regarder-fil a', '.regarder-suite a'] },
+  { chemin: '/matchs/lille-lens-2026-10-26/', boutons: ['.regarder-bars-pro__bouton', '.partage__bouton:visible', '.regarder-agenda__bouton', '.regarder-agenda__clubs a', '.attente__bouton'], liens: ['.attente__note a', '.regarder-fil a', '.regarder-suite a'] },
   { chemin: '/matchs/psg-ol-2026-10-25/', liens: ['.regarder-carte__nom a', '.regarder-ville a', '.regarder-langue a', '.regarder-compte a'] },
   { chemin: '/ce-soir/', liens: ['.regarder-soir__match a', '.regarder-carte__nom a', '.regarder-suite a'] },
   { chemin: '/agenda/', boutons: ['.regarder-agenda__bouton'], liens: ['.regarder-agenda__adresse a', '.regarder-retour a'] },

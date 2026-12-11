@@ -4,7 +4,11 @@
 // - un seul formulaire par page, qui envoie à la même adresse que celui de l’accueil, et rien de plus (l’adresse, la
 //   ville, le champ piège et l’objet du mail) ;
 // - aucun script, aucun cookie, aucune requête vers un autre site de plus : sans JavaScript, le navigateur vérifie
-//   l’adresse et l’envoie lui-même ;
+//   l’adresse et l’envoie lui-même, et une ligne sous le bouton dit que l’inscription part chez Formspree, qui affiche
+//   sa propre page ;
+// - un titre sans ville (« Préviens-moi quand Baromatch arrive ») : la page d’un match n’est pas celle d’une ville ;
+// - la ligne des bars (« Tu tiens un bar ? ») reste juste sous « Baromatch cherche ses premiers bars », avant le
+//   formulaire ;
 // - « Préviens-moi » (l’en-tête) et « Garder ta place dans l’appli » (le plan) mènent à ce formulaire, sur la page ;
 // - les pages des clubs et des compétitions, indexables, et la semaine gardent le lien (le test des 60 %,
 //   tests/suivre.spec.mjs, et ici les pages des matchs indexables quand des bars sont publiés) ;
@@ -64,11 +68,14 @@ test('la page d’un match et « Ce soir » : un seul formulaire, celui des page
       for (const champ of champsCaches) expect(p.contenu.match(champ)?.[0], cle).toBe(ACCUEIL.match(champ)?.[0]);
       // Paris choisi d’avance, comme sur l’accueil : Baromatch y arrive d’abord.
       expect([...p.contenu.matchAll(/name="ville" value="(\w+)" checked/g)].map((m) => m[1]), cle).toEqual(['Paris']);
-      // Sous un h3 dans la section qui l’appelle ; sous un h2, en section à lui, en bas de « Ce soir » quand des bars sont publiés.
-      expect(p.contenu, cle).toMatch(/<h([23]) id="titre-attente">Préviens-moi quand l’appli arrive à Paris<\/h\1>/);
+      // Sous un h3 dans la section qui l’appelle ; sous un h2, en section à lui, en bas de « Ce soir » quand des bars sont
+      // publiés. Le titre de l’accueil et de « Préviens-moi », sans ville.
+      expect(p.contenu, cle).toMatch(/<h([23]) id="titre-attente">Préviens-moi quand Baromatch arrive<\/h\1>/);
       // Ce que le formulaire envoie : la ville, l’adresse, le champ piège et l’objet du mail. Rien d’autre.
       const formulaire = p.contenu.match(/<form\b[\s\S]*?<\/form>/)[0];
       expect([...new Set([...formulaire.matchAll(/\sname="([^"]+)"/g)].map((m) => m[1]))].sort(), cle).toEqual(['_gotcha', '_subject', 'email', 'ville']);
+      // Avant d’envoyer, le fan sait que l’inscription part chez Formspree, et qu’il verra sa page.
+      expect(texteVisible(formulaire), cle).toContain('L’inscription part chez Formspree, notre prestataire aux États-Unis, qui affiche ensuite sa propre page de confirmation.');
       // Le navigateur vérifie l’adresse : aucun script n’est là pour le faire.
       expect(formulaire, cle).toMatch(/<input class="attente__champ" id="attente-mail" name="email" type="email"[^>]* required>/);
       expect(formulaire, cle).not.toMatch(/novalidate|data-attente/);
@@ -86,13 +93,15 @@ test('la page d’un match et « Ce soir » : un seul formulaire, celui des page
   }
 });
 
-test('le formulaire prend la place de l’appel : sous « Pas encore de bar », avant le guide et la ligne des bars', () => {
+test('le formulaire prend la place de l’appel : sous « Pas encore de bar » et la ligne des bars, avant le guide', () => {
   for (const p of pagesOuLeFanArrive(sites.capture.pages)) {
     const bloc = p.contenu.match(/<section class="regarder-section regarder-premiers"[\s\S]*?<\/section>/)?.[0] ?? '';
     expect(bloc, p.chemin).toContain('<form class="attente" id="attente"');
     expect(bloc, p.chemin).not.toContain('class="capsule"');
-    expect(bloc.indexOf('<p>Baromatch cherche ses premiers bars'), p.chemin).toBeLessThan(bloc.indexOf('<h3 id="titre-attente">'));
-    expect(bloc.indexOf('</form>'), p.chemin).toBeLessThan(bloc.indexOf('<a href="/pour-les-bars.html#proposer">'));
+    // Le fait, la ligne des bars (juste sous « cherche ses premiers bars »), puis la liste d’attente.
+    expect(bloc.indexOf('<p>Baromatch cherche ses premiers bars'), p.chemin).toBeLessThan(bloc.indexOf('<a href="/pour-les-bars.html#proposer">'));
+    expect(bloc.indexOf('<a href="/pour-les-bars.html#proposer">'), p.chemin).toBeLessThan(bloc.indexOf('<h3 id="titre-attente">'));
+    expect(bloc.match(/Proposer mon bar/g), p.chemin).toHaveLength(1);
     if (bloc.includes('regarder-premiers__guide')) expect(bloc.indexOf('</form>'), p.chemin).toBeLessThan(bloc.indexOf('regarder-premiers__guide'));
     // Une seule fois la phrase de l’appli en test, celle du formulaire (plus la note de l’ancien appel).
     expect(texteVisible(p.contenu).match(/arrive bientôt sur l’App Store et Google Play/g), p.chemin).toHaveLength(1);
@@ -103,7 +112,7 @@ test('le formulaire prend la place de l’appel : sous « Pas encore de bar », 
   const bars = match.contenu.match(/<section class="regarder-section" aria-labelledby="titre-bars">[\s\S]*?<\/section>/)[0];
   expect(bars.indexOf('regarder-carte__nom')).toBeLessThan(bars.indexOf('<form class="attente" id="attente"'));
   const ceSoir = sites.scenario.pages.find((p) => p.type === 'ce-soir');
-  expect(ceSoir.contenu).toContain('<section class="regarder-section regarder-attente" aria-labelledby="titre-attente">\n  <h2 id="titre-attente">Préviens-moi quand l’appli arrive à Paris</h2>');
+  expect(ceSoir.contenu).toContain('<section class="regarder-section regarder-attente" aria-labelledby="titre-attente">\n  <h2 id="titre-attente">Préviens-moi quand Baromatch arrive</h2>');
   expect(principal(ceSoir).indexOf('id="titre-attente"')).toBeLessThan(principal(ceSoir).indexOf('id="titre-comment"'));
 });
 

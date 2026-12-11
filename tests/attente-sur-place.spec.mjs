@@ -75,7 +75,7 @@ test('la page d’un match et « Ce soir » : un seul formulaire, celui des page
       const formulaire = p.contenu.match(/<form\b[\s\S]*?<\/form>/)[0];
       expect([...new Set([...formulaire.matchAll(/\sname="([^"]+)"/g)].map((m) => m[1]))].sort(), cle).toEqual(['_gotcha', '_subject', 'email', 'ville']);
       // Avant d’envoyer, le fan sait que l’inscription part chez Formspree, et qu’il verra sa page.
-      expect(texteVisible(formulaire), cle).toContain('L’inscription part chez Formspree, notre prestataire aux États-Unis, qui affiche ensuite sa propre page de confirmation.');
+      expect(texteVisible(`<body>${formulaire}</body>`), cle).toContain('L’inscription part chez Formspree, notre prestataire aux États-Unis, qui affiche ensuite sa propre page de confirmation.');
       // Le navigateur vérifie l’adresse : aucun script n’est là pour le faire.
       expect(formulaire, cle).toMatch(/<input class="attente__champ" id="attente-mail" name="email" type="email"[^>]* required>/);
       expect(formulaire, cle).not.toMatch(/novalidate|data-attente/);

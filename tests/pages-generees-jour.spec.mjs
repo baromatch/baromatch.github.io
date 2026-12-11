@@ -629,8 +629,9 @@ test.describe('en couleurs forcées', () => {
     test(`à ${largeur} px : l’appel des fans et « Me prévenir » gardent un bord`, async ({ page: onglet }) => {
       await onglet.emulateMedia({ forcedColors: 'active' });
       const bords = [];
-      // L’appel des fans d’un match ; « Me prévenir », la liste d’attente d’une ville sans bar.
-      for (const [type, selecteur] of [[TYPES.find((t) => t.nom === 'un match avec un bar inventé'), 'main .capsule'], [TYPES.find((t) => t.site === 'sansBar' && t.chemin === '/regarder-le-match/paris/'), 'main .attente__bouton']]) {
+      // L’appel ambre de la semaine (le lien vers la liste de l’accueil) ; « Me prévenir », la liste d’attente sur la page
+      // d’un match (tests/attente-sur-place.spec.mjs) et sur celle d’une ville sans bar.
+      for (const [type, selecteur] of [[TYPES.find((t) => t.nom === 'la semaine'), 'main .regarder-appel .capsule'], [TYPES.find((t) => t.nom === 'un match avec un bar inventé'), 'main .attente__bouton'], [TYPES.find((t) => t.site === 'sansBar' && t.chemin === '/regarder-le-match/paris/'), 'main .attente__bouton']]) {
         await onglet.setViewportSize({ width: largeur, height: 900 });
         await onglet.goto(adresseDe(type));
         await expect(onglet.locator(selecteur)).toHaveCount(1);

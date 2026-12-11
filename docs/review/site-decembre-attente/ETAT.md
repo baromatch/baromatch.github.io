@@ -29,13 +29,24 @@ Ce que le maestro ajoute :
 
 ## Fait
 
-- Lu : le plan, le skill du site, `generateur/attente.mjs`, le gabarit (`gabarits.mjs`, `pages.mjs`, `ce-soir.mjs`,
-  `plan.mjs`), la Confidentialité, et les tests qui lisent ces blocs.
-- L’adresse d’envoi de l’accueil (`index.html`) et celle des pages de ville (`ENVOI_DE_LA_LISTE`) sont la même :
-  `https://formspree.io/f/mqpeedoj`. La politique de sécurité des pages générées permet déjà cet envoi
-  (`form-action https://formspree.io`) : rien à ouvrir de plus.
+- Le formulaire des pages de ville est sur la page de chaque match à venir et sur « Ce soir », une seule fois, tant
+  que l’appli n’est pas ouverte : dans le bloc « Pas encore de bar » (sous la ligne des bars), ou, avec des bars
+  publiés, sous les bars d’un match et en bas de « Ce soir ». Même adresse d’envoi que l’accueil
+  (`https://formspree.io/f/mqpeedoj`), mêmes champs, aucun script, aucun cookie. Titre sans ville (« Préviens-moi
+  quand Baromatch arrive »), Paris choisi d’avance. « Préviens-moi » et le plan y mènent. Les clubs, les compétitions et
+  la semaine gardent le lien.
+- La Confidentialité nomme ces pages, datée du 11 décembre 2026 (et le plan du site) ; la correction d’une adresse
+  n’est dite « remplacée » que depuis l’accueil. Une ligne sous le bouton des formulaires sans script dit que
+  l’inscription part chez Formspree. `llms.txt` et sa source (`generateur/contenu/appli.json`) le disent aussi.
+- Tests : `tests/attente-sur-place.spec.mjs` (11 tests ; sur la base de la branche, 6 échouent et 5 gardes-fous
+  passent), et les tests qui attendaient l’ancien bouton.
+- Relecture à froid (données personnelles et loi d’abord, puis les trois visiteurs) : faite ; ses points corrigés,
+  sauf ceux qui reviennent au propriétaire (voir la PR).
+- Captures avant et après, dans ce dossier (le bloc à 390 et 1440 px et au texte à 200 %, la page entière au
+  téléphone, la page de Paris).
 
 ## Reprendre ici
 
-Construire, dans cet ordre : le test (qui échoue sur `main`), le formulaire sur la page d’un match et sur « Ce soir »,
-la phrase datée de la Confidentialité, les pages refaites, la suite, les captures, la relecture à froid, la PR.
+La suite complète trois fois de suite, Lighthouse avant et après (`npm run lighthouse:exemples`), puis la PR en
+brouillon vers `main` (« prête #N — fusionnable : oui » une fois tout vert). Les pages en ligne seront refaites par le
+robot « Pages des matchs » après la fusion (l’API n’est pas joignable d’ici).

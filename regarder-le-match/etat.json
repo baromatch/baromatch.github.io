@@ -4,8 +4,8 @@
   "/agenda/": {
    "type": "agenda",
    "cle": "agenda",
-   "empreinte": "lfUXvl4s7RIzd63GlwYWkg",
-   "change": "2026-12-11",
+   "empreinte": "U1NkJuvywJ7_krBLGj2c5Q",
+   "change": "2026-12-12",
    "indexable": true,
    "bars": []
   },
@@ -23,8 +23,8 @@
   "/agenda/auxerre.ics": {
    "type": "calendrier",
    "cle": "auxerre",
-   "empreinte": "rcY_xXr4ICwRvJRR8nufPg",
-   "change": "2026-12-08",
+   "empreinte": "Y5qsiduoGqjxLEHct_TAng",
+   "change": "2026-12-12",
    "indexable": false,
    "memoire": {
     "court": "Auxerre",
@@ -188,8 +188,8 @@
   "/agenda/toulouse.ics": {
    "type": "calendrier",
    "cle": "toulouse",
-   "empreinte": "l6d9JAAK8evGBosqnMfMmw",
-   "change": "2026-12-08",
+   "empreinte": "pothJ9DlZ7_MzL_6Pj4kZA",
+   "change": "2026-12-12",
    "indexable": false,
    "memoire": {
     "court": "Toulouse",
@@ -210,16 +210,16 @@
   "/ce-soir/": {
    "type": "ce-soir",
    "cle": "ce-soir",
-   "empreinte": "U9b6-zGKWQ07lGGhH0NJsg",
-   "change": "2026-12-11",
+   "empreinte": "vwDJzZ4GyJ_0MKxYoMSwxQ",
+   "change": "2026-12-12",
    "indexable": false,
    "bars": []
   },
   "/ce-soir/partage.png": {
    "type": "partage",
    "cle": "ce-soir",
-   "empreinte": "7yowwjEFwhZHxwMSbCdpQg",
-   "change": "2026-12-11",
+   "empreinte": "OklKtPba0PTPPvlrQysFrw",
+   "change": "2026-12-12",
    "indexable": false
   },
   "/en/": {
@@ -915,8 +915,8 @@
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "us8JSg6iCdfPtGeqZB7eiA",
-   "change": "2026-12-11",
+   "empreinte": "1A0VpppBncAxSFEpN2wHXg",
+   "change": "2026-12-12",
    "indexable": false,
    "bars": []
   },
@@ -1159,38 +1159,38 @@
   "/matchs/affiche/": {
    "type": "affiche",
    "cle": "affiche",
-   "empreinte": "9d8V3R95HGjuJ6iiQ_eMWg",
-   "change": "2026-12-11",
+   "empreinte": "TBs-UCkg8We995ZBT0heUw",
+   "change": "2026-12-12",
    "indexable": true,
    "bars": []
   },
   "/matchs/affiche/partage.png": {
    "type": "partage",
    "cle": "affiche",
-   "empreinte": "8MfjSJ1KS5vdDxY0_hL-gA",
-   "change": "2026-12-11",
+   "empreinte": "hyMT_QsWWlb3MpO0Y53ZtA",
+   "change": "2026-12-12",
    "indexable": false
   },
   "/matchs/affiche/pour-le-patron/": {
    "type": "affiche-patron",
    "cle": "pour-le-patron",
-   "empreinte": "e76UWcW67VRxf23s-6duTw",
-   "change": "2026-12-11",
+   "empreinte": "WF5Yav1t0QPsacfDu2puNw",
+   "change": "2026-12-12",
    "indexable": false,
    "bars": []
   },
   "/matchs/affiche/story-apercu.png": {
    "type": "story",
    "cle": "affiche-apercu",
-   "empreinte": "OQsNWUl1weO3qtD8JUbVAA",
-   "change": "2026-12-11",
+   "empreinte": "JWtJA2obpkjduiczJOYPYg",
+   "change": "2026-12-12",
    "indexable": false
   },
   "/matchs/affiche/story.png": {
    "type": "story",
    "cle": "affiche",
-   "empreinte": "SVmM_fHn_WgrpyZL_Zln9w",
-   "change": "2026-12-11",
+   "empreinte": "0ToFXfUC31yR7uQxhGcB4Q",
+   "change": "2026-12-12",
    "indexable": false
   },
   "/matchs/angers-lens-2026-11-28/": {
@@ -1759,8 +1759,8 @@
    "type": "match",
    "cle": "auxerre-om-2026-11-29",
    "date": "2026-11-29T14:00:00.000Z",
-   "empreinte": "oWBkqZvr8qTA68u_LmIRbg",
-   "change": "2026-12-11",
+   "empreinte": "UCCigctBBp43PaTYLito9w",
+   "change": "2026-12-12",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -1789,8 +1789,8 @@
    "type": "match",
    "cle": "auxerre-toulouse-2026-12-11",
    "date": "2026-12-11T19:45:00.000Z",
-   "empreinte": "mLS3FDOtjmpunKDAF9o7KA",
-   "change": "2026-12-11",
+   "empreinte": "Z6-4nRZ4Z59EuTx2SyyMRA",
+   "change": "2026-12-12",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -1814,20 +1814,6 @@
      "slug": "toulouse-fc"
     }
    }
-  },
-  "/matchs/auxerre-toulouse-2026-12-11/match.ics": {
-   "type": "evenement",
-   "cle": "auxerre-toulouse-2026-12-11",
-   "empreinte": "eqyEKdT22tvfW0dt6W9HTg",
-   "change": "2026-11-27",
-   "indexable": false
-  },
-  "/matchs/auxerre-toulouse-2026-12-11/partage.png": {
-   "type": "partage",
-   "cle": "auxerre-toulouse-2026-12-11",
-   "empreinte": "0YjX-NHEiZ7bf5gYfWWvtA",
-   "change": "2026-11-27",
-   "indexable": false
   },
   "/matchs/barca-man-city-2026-12-08/": {
    "type": "match",
@@ -2768,24 +2754,24 @@
   "/matchs/competition/bundesliga/": {
    "type": "competition",
    "cle": "bundesliga",
-   "empreinte": "PvVmnOE6cCqFUdRKJNYWCQ",
-   "change": "2026-12-11",
+   "empreinte": "ejLoZqvyxOsbe1kuba8DEQ",
+   "change": "2026-12-12",
    "indexable": true,
    "bars": []
   },
   "/matchs/competition/liga/": {
    "type": "competition",
    "cle": "liga",
-   "empreinte": "CXVHXUifpR_72JV8_5gTqw",
-   "change": "2026-12-11",
+   "empreinte": "uHDdUKcJe2aCS-VUDAU6Hg",
+   "change": "2026-12-12",
    "indexable": true,
    "bars": []
   },
   "/matchs/competition/ligue-1/": {
    "type": "competition",
    "cle": "ligue-1",
-   "empreinte": "mzKTrKxqlkbM4Xrhy64hDQ",
-   "change": "2026-12-11",
+   "empreinte": "WKfKeyAmZ8zxbab4pryf0A",
+   "change": "2026-12-12",
    "indexable": true,
    "bars": []
   },
@@ -2824,8 +2810,8 @@
   "/matchs/competition/serie-a/": {
    "type": "competition",
    "cle": "serie-a",
-   "empreinte": "vzYnh90DFQPlRZDCQzG4Qw",
-   "change": "2026-12-11",
+   "empreinte": "HXQYgEeHNcPVoRi6IqVo0A",
+   "change": "2026-12-12",
    "indexable": true,
    "bars": []
   },
@@ -3247,8 +3233,8 @@
    "type": "match",
    "cle": "elche-atletico-2026-11-28",
    "date": "2026-11-28T17:30:00.000Z",
-   "empreinte": "nSzzMP0O0G5iGoHoNdwNYw",
-   "change": "2026-12-11",
+   "empreinte": "1ZPYJ6mRtL9mgCMDH40Tcg",
+   "change": "2026-12-12",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -3277,8 +3263,8 @@
    "type": "match",
    "cle": "elche-seville-2026-12-11",
    "date": "2026-12-11T20:00:00.000Z",
-   "empreinte": "lXqd9B7SRJaS1sj5GK7_tg",
-   "change": "2026-12-11",
+   "empreinte": "AJLEbwyWgm2GeR6L_sG41A",
+   "change": "2026-12-12",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -3302,20 +3288,6 @@
      "slug": "sevilla-fc"
     }
    }
-  },
-  "/matchs/elche-seville-2026-12-11/match.ics": {
-   "type": "evenement",
-   "cle": "elche-seville-2026-12-11",
-   "empreinte": "ny_r50dz7YYn5EeGIQ-RhA",
-   "change": "2026-12-08",
-   "indexable": false
-  },
-  "/matchs/elche-seville-2026-12-11/partage.png": {
-   "type": "partage",
-   "cle": "elche-seville-2026-12-11",
-   "empreinte": "GXcDGhza81JY7BNWikGOEw",
-   "change": "2026-12-08",
-   "indexable": false
   },
   "/matchs/espanyol-celta-de-vigo-2026-12-14/": {
    "type": "match",
@@ -3587,8 +3559,8 @@
    "type": "match",
    "cle": "frosinone-calcio-parma-calcio-1913-2026-11-28",
    "date": "2026-11-28T14:00:00.000Z",
-   "empreinte": "iLXXt5-5SEnNtqIaFx_Acg",
-   "change": "2026-12-11",
+   "empreinte": "EKvzdB1bpyUUS1zsKFONRQ",
+   "change": "2026-12-12",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -3765,8 +3737,8 @@
    "type": "match",
    "cle": "hamburger-bayern-2026-11-28",
    "date": "2026-11-28T14:30:00.000Z",
-   "empreinte": "vdkzMbKXzZaNhNJN1UcPSw",
-   "change": "2026-12-11",
+   "empreinte": "0bfahKHW3tueoaaSMv7I6g",
+   "change": "2026-12-12",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -3795,8 +3767,8 @@
    "type": "match",
    "cle": "hamburger-schalke-04-2026-12-11",
    "date": "2026-12-11T19:30:00.000Z",
-   "empreinte": "0qHWyJNl9o-1Rm-2mxa1uA",
-   "change": "2026-12-11",
+   "empreinte": "f98PXfj8bvoOsReKBt1n9w",
+   "change": "2026-12-12",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -3820,20 +3792,6 @@
      "slug": "fc-schalke-04"
     }
    }
-  },
-  "/matchs/hamburger-schalke-04-2026-12-11/match.ics": {
-   "type": "evenement",
-   "cle": "hamburger-schalke-04-2026-12-11",
-   "empreinte": "SjwxqTQapYZzUluqSVMRjA",
-   "change": "2026-12-08",
-   "indexable": false
-  },
-  "/matchs/hamburger-schalke-04-2026-12-11/partage.png": {
-   "type": "partage",
-   "cle": "hamburger-schalke-04-2026-12-11",
-   "empreinte": "4oGvVYALYg3scjzvc7EsUA",
-   "change": "2026-12-08",
-   "indexable": false
   },
   "/matchs/heart-of-midlothian-monaco-2026-11-26/": {
    "type": "match",
@@ -4757,8 +4715,8 @@
    "type": "match",
    "cle": "lens-toulouse-2026-11-21",
    "date": "2026-11-21T19:45:00.000Z",
-   "empreinte": "GFfeZPc1KGNwT0Z2ihYLhg",
-   "change": "2026-12-11",
+   "empreinte": "l6WBGl2GslIBAVZjK3UxxA",
+   "change": "2026-12-12",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4831,8 +4789,8 @@
    "type": "match",
    "cle": "levante-elche-2026-11-23",
    "date": "2026-11-23T20:00:00.000Z",
-   "empreinte": "gS-7eTGmaq0Kpe1GA6FKzw",
-   "change": "2026-12-11",
+   "empreinte": "qVXaK5YpDjhnEbAbIAYR1A",
+   "change": "2026-12-12",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -5527,8 +5485,8 @@
    "type": "match",
    "cle": "monaco-auxerre-2026-11-21",
    "date": "2026-11-21T19:45:00.000Z",
-   "empreinte": "EzKUkLlQwb123HA4N18Bew",
-   "change": "2026-12-11",
+   "empreinte": "x7MnObb0_E9PQ0_hjk7ZIQ",
+   "change": "2026-12-12",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -6255,8 +6213,8 @@
    "type": "match",
    "cle": "paderborn-07-schalke-04-2026-11-28",
    "date": "2026-11-28T14:30:00.000Z",
-   "empreinte": "svGRboLnk2vfP8Ekbk5Wow",
-   "change": "2026-12-11",
+   "empreinte": "hdQ9EKRgD4adY5giXIVxNw",
+   "change": "2026-12-12",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -7499,8 +7457,8 @@
    "type": "match",
    "cle": "toulouse-rennes-2026-11-29",
    "date": "2026-11-29T16:15:00.000Z",
-   "empreinte": "0oYUocjlBWCgHdEluBhMAA",
-   "change": "2026-12-11",
+   "empreinte": "HevJzNkqxbnGuEe_Zs2SRg",
+   "change": "2026-12-12",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -7559,8 +7517,8 @@
    "type": "match",
    "cle": "udinese-calcio-fiorentina-2026-11-29",
    "date": "2026-11-29T11:30:00.000Z",
-   "empreinte": "KY8yqXKi-YnsE7Xd8OtajA",
-   "change": "2026-12-11",
+   "empreinte": "4Pg0nk1_Sm298c314LpgzQ",
+   "change": "2026-12-12",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -7589,8 +7547,8 @@
    "type": "match",
    "cle": "udinese-calcio-frosinone-calcio-2026-12-11",
    "date": "2026-12-11T19:45:00.000Z",
-   "empreinte": "3SFXpYMGEnRGFGdq6o2xNw",
-   "change": "2026-12-11",
+   "empreinte": "UB3AAhT5EUiRg7DGFIyd3Q",
+   "change": "2026-12-12",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -7614,20 +7572,6 @@
      "slug": "frosinone-calcio"
     }
    }
-  },
-  "/matchs/udinese-calcio-frosinone-calcio-2026-12-11/match.ics": {
-   "type": "evenement",
-   "cle": "udinese-calcio-frosinone-calcio-2026-12-11",
-   "empreinte": "LW9_fYh6CAbG0tOg1VMD_A",
-   "change": "2026-12-08",
-   "indexable": false
-  },
-  "/matchs/udinese-calcio-frosinone-calcio-2026-12-11/partage.png": {
-   "type": "partage",
-   "cle": "udinese-calcio-frosinone-calcio-2026-12-11",
-   "empreinte": "jnA9SfBUASJq-KA-0wavwg",
-   "change": "2026-12-08",
-   "indexable": false
   },
   "/matchs/valencia-espanyol-2026-12-19/": {
    "type": "match",
@@ -8008,28 +7952,6 @@
  },
  "adresses": {},
  "evenements": {
-  "cmwjbts780010i2y6c3wmzsww@baromatch.fr": {
-   "ids": [
-    "cmwjbts780010i2y6c3wmzsww"
-   ],
-   "slug": "auxerre-toulouse-2026-12-11",
-   "debut": "2026-12-11T19:45:00.000Z",
-   "heureConfirmee": true,
-   "competition": "Ligue 1",
-   "domicile": {
-    "cle": "auxerre",
-    "court": "Auxerre",
-    "nom": "AJ Auxerre"
-   },
-   "exterieur": {
-    "cle": "toulouse",
-    "court": "Toulouse",
-    "nom": "Toulouse FC"
-   },
-   "empreinte": "Jrt-cPpxMxEA0jhZq_BN2g",
-   "sequence": 1,
-   "modifie": "2026-11-27T20:24:49Z"
-  },
   "cmwjbts7z0012i2y60nujcwiz@baromatch.fr": {
    "ids": [
     "cmwjbts7z0012i2y60nujcwiz"
@@ -8775,72 +8697,6 @@
     "nom": "Aston Villa"
    },
    "empreinte": "EThFoKWuZqj3V5BPu6sZag",
-   "sequence": 0,
-   "modifie": "2026-12-08T18:16:00Z"
-  },
-  "cmxeoy1pr001cqxcbk1wulyxk@baromatch.fr": {
-   "ids": [
-    "cmxeoy1pr001cqxcbk1wulyxk"
-   ],
-   "slug": "hamburger-schalke-04-2026-12-11",
-   "debut": "2026-12-11T19:30:00.000Z",
-   "heureConfirmee": true,
-   "competition": "Bundesliga",
-   "domicile": {
-    "cle": "hamburger",
-    "court": "Hamburger",
-    "nom": "Hamburger SV"
-   },
-   "exterieur": {
-    "cle": "schalke-04",
-    "court": "Schalke 04",
-    "nom": "FC Schalke 04"
-   },
-   "empreinte": "IGiWvs-DEDDDV8O1l4BkYg",
-   "sequence": 0,
-   "modifie": "2026-12-08T18:16:00Z"
-  },
-  "cmxeoy1ps001eqxcbrasxhmv3@baromatch.fr": {
-   "ids": [
-    "cmxeoy1ps001eqxcbrasxhmv3"
-   ],
-   "slug": "udinese-calcio-frosinone-calcio-2026-12-11",
-   "debut": "2026-12-11T19:45:00.000Z",
-   "heureConfirmee": true,
-   "competition": "Serie A",
-   "domicile": {
-    "cle": "udinese-calcio",
-    "court": "Udinese Calcio",
-    "nom": "Udinese Calcio"
-   },
-   "exterieur": {
-    "cle": "frosinone-calcio",
-    "court": "Frosinone Calcio",
-    "nom": "Frosinone Calcio"
-   },
-   "empreinte": "YEhVV90vtIGfWVgSkhlXXQ",
-   "sequence": 0,
-   "modifie": "2026-12-08T18:16:00Z"
-  },
-  "cmxeoy1pt001gqxcbvy0i7lf5@baromatch.fr": {
-   "ids": [
-    "cmxeoy1pt001gqxcbvy0i7lf5"
-   ],
-   "slug": "elche-seville-2026-12-11",
-   "debut": "2026-12-11T20:00:00.000Z",
-   "heureConfirmee": true,
-   "competition": "LaLiga",
-   "domicile": {
-    "cle": "elche",
-    "court": "Elche",
-    "nom": "Elche CF"
-   },
-   "exterieur": {
-    "cle": "seville",
-    "court": "Séville",
-    "nom": "Sevilla FC"
-   },
-   "empreinte": "hUBj52FJpGV17-YLx3VmDg",
    "sequence": 0,
    "modifie": "2026-12-08T18:16:00Z"
   },
@@ -11024,7 +10880,7 @@
   }
  },
  "accueil": {
-  "empreinte": "oaK0C_6k7YduMO7FVmQqAw",
-  "change": "2026-12-11"
+  "empreinte": "-vswNb3cx8auc4z-xS56_Q",
+  "change": "2026-12-12"
  }
 }

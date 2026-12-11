@@ -80,7 +80,7 @@ export const fabriquerLaFeuilleDuPatron = ({ donnees, contenu, cadre, avecPresse
   }
   const chemin = CHEMIN_DE_LA_FEUILLE_DU_PATRON;
   const etapes = [
-    { nom: textes.fil.accueil, chemin: '/' }, { nom: textes.fil.matchs, chemin: '/matchs/' },
+    { nom: textes.fil.accueil, chemin: '/' }, { nom: textes.fil.semaine, chemin: '/matchs/' },
     { nom: TEXTES_DES_AFFICHES.ouverte.fil, chemin: CHEMIN_DE_L_AFFICHE }, { nom: T.fil, chemin },
   ];
   const svg = svgDuQr(qr.matrice(ADRESSE_DU_QR_DU_PATRON), { etiquette: T.feuille.qr });

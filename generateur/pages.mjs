@@ -120,7 +120,9 @@ export const fabriquerLesPages = ({
     pages.push({ ...p, carte, ...(image ? { imageDePartage: image } : {}), contenu: page({ ...commun, ...p, image }) });
   };
   const accueil = { nom: textes.fil.accueil, chemin: '/' };
-  const semaine = { nom: textes.fil.matchs, chemin: '/matchs/' };
+  // Dans le fil d’une page, la semaine porte le mot du menu (« La semaine ») : au téléphone, le fil d’une page de match
+  // tient sur la ligne du lien « English ». Sur sa propre page, la semaine garde son titre (« Les matchs de la semaine »).
+  const laSemaine = { nom: textes.fil.semaine, chemin: '/matchs/' };
   const lesVilles = { nom: textes.fil.villes, chemin: '/regarder-le-match/' };
   // « Les places qui restent sont dans l’appli » : seulement quand l’appli est ouverte (sinon, aucune place promise).
   const places = marque.appli?.ouverte ? `  <p class="regarder-note">${e(textes.places)}</p>\n` : '';
@@ -157,7 +159,7 @@ export const fabriquerLesPages = ({
   for (const match of [...avecPage, ...disparus]) {
     const chemin = cheminDuMatch(match);
     const nom = nomCourt(match);
-    const etapes = [accueil, semaine, { nom, chemin }];
+    const etapes = [accueil, laSemaine, { nom, chemin }];
     const vivant = donnees.matchs.includes(match);
     const passe = !enCoursOuAVenir(match);
     const soirees = vivant ? match.soirees.filter(() => !passe) : [];
@@ -197,7 +199,7 @@ ${match.heureConfirmee || passe ? '' : `  <p class="regarder-note">${e(textes.ma
       ajouter({
         type: 'match', cle: match.slug, date: memoire.debut, memoire, chemin, indexable: false, titre: titrePage, description: desc,
         jsonld: [pageWeb({ chemin, titre: titrePage, description: desc }), filDAriane(etapes)],
-        corps: `${fil(etapes)}
+        corps: `${fil(etapes, { court: true })}
 ${enTete}
 <section class="regarder-section regarder-passe" aria-labelledby="titre-passe">
   <h2 id="titre-passe">${e(passe ? textes.match.passe : textes.match.plusAnnonce)}</h2>
@@ -270,7 +272,7 @@ ${prochains.slice(0, 6).map((m) => `    ${ligneDeMatch(m, { avecPage: aUnePage(m
       barsNommes: soirees.map((s) => s.bar.id), evenement: evenement ? match : null, feuilles: [FEUILLE_DU_PLAN],
       partage: { sorte: 'match', match, soirees, maintenant },
       jsonld: [pageWeb({ chemin, titre: titrePage, description: desc, ...(sportif ? { mainEntity: { '@id': adresseDuMatch(match) } } : {}) }), filDAriane(etapes), ...(sportif ? [sportif] : []), ...soirees.map((s) => evenementDeLaSoiree(s, contenu, { matchDansLaPage: Boolean(sportif) }))],
-      corps: `${fil(etapes)}
+      corps: `${fil(etapes, { court: true })}
 ${enTete}
 ${match.statut ? '' : `${planDeParis({ matchs: [match], donnees, marque, chemin, maintenant, fixe: true, script: false, aUnePage: () => false })}\n`}${sectionBars}
 ${sectionProchains}
@@ -322,7 +324,7 @@ ${commentCaMarche(textes, marque)}`,
   <h1 class="regarder-titre">${e(sansAucunBar ? textes.premiersBars.semaine : textes.semaine.titre)}</h1>
   <p class="regarder-chapeau">${e(sansAucunBar ? textes.premiersBars.semaineChapeau : textes.semaine.chapeau)}</p>
 </header>
-${sansAucunBar ? `${enAttenteDesBars(marque, textes)}\n` : ''}<section class="regarder-section regarder-ce-soir" aria-labelledby="titre-ce-soir">
+${sansAucunBar ? `${enAttenteDesBars(marque, textes, { guide: true })}\n` : ''}<section class="regarder-section regarder-ce-soir" aria-labelledby="titre-ce-soir">
   <h2 id="titre-ce-soir">${e(titreDuJour)}</h2>
 ${ceSoir.length ? `  <ul class="regarder-matchs">\n${ceSoir.map(ligne).join('\n')}\n  </ul>` : `  <p>${e(rienDuJour)}</p>`}${ceSoir.length || !sansAucunBar ? `
   <p class="regarder-suite"><a href="/ce-soir/">${e(lienCeSoir)}</a></p>` : ''}

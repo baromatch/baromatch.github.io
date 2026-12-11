@@ -326,10 +326,10 @@ test.describe('« Vérifications » : les tests du site sur GitHub', () => {
     expect(sansCommentaires).toMatch(/ {6}- uses: actions\/checkout@v7\n {8}with:\n {10}persist-credentials: false\n/);
   });
 
-  test('ce qu’elle lance : les installations exactes sans script, Chromium de Playwright, ffmpeg, puis tous les tests, en 30 minutes au plus', () => {
+  test('ce qu’elle lance : les installations exactes sans script, Chromium de Playwright, ffmpeg, puis tous les tests, en 45 minutes au plus', () => {
     const travaux = sansCommentaires.split('\njobs:\n')[1];
     expect([...travaux.matchAll(/^ {2}[a-z-]+:$/gm)].map((m) => m[0].trim())).toEqual(['verifier:']);
-    expect(travaux).toContain('    runs-on: ubuntu-24.04\n    timeout-minutes: 30\n');
+    expect(travaux).toContain('    runs-on: ubuntu-24.04\n    timeout-minutes: 45\n');
     expect(travaux).toContain('node-version: 22');
     expect([...travaux.matchAll(/run: (.*)/g)].map((m) => m[1])).toEqual([
       'npm ci --ignore-scripts --no-audit --no-fund',

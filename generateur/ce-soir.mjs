@@ -267,7 +267,7 @@ ${villes.map((v) => `    ${ligneDeListe(e(remplir(textes.ville.titre, { ville: v
   <p class="regarder-chapeau">${e(sansAucunBar ? textes.premiersBars.ceSoirChapeau : avecBars.length ? t.chapeau : aVenirAvecBars.length ? t.chapeauProchainsSoirs : t.chapeauSansBar)}</p>
 </header>
 ${planDuSoir}${sectionDuSoir}
-${sansAucunBar ? `${enAttenteDesBars(marque, textes)}\n` : ''}${sectionSoirsAuBar}${sectionProchains}
+${sansAucunBar ? `${enAttenteDesBars(marque, textes, { guide: true })}\n` : ''}${sectionSoirsAuBar}${sectionProchains}
 ${sectionVilles}
 ${appel(marque, textes, { sansBar: sansAucunBar })}
 ${commentCaMarche(textes, marque)}`,

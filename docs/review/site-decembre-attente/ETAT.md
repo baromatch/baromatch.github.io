@@ -45,8 +45,12 @@ Ce que le maestro ajoute :
 - Captures avant et après, dans ce dossier (le bloc à 390 et 1440 px et au texte à 200 %, la page entière au
   téléphone, la page de Paris).
 
+- La suite complète, trois fois de suite sur la tête testée : 3 861 passés à chaque fois ; les vérifications de GitHub
+  vertes. Lighthouse sur les pages générées du scénario, avant et après : rien ne bouge (le détail est dans la PR).
+- La PR #65, en brouillon vers `main`, « prête » pour le maestro.
+
 ## Reprendre ici
 
-La suite complète trois fois de suite, Lighthouse avant et après (`npm run lighthouse:exemples`), puis la PR en
-brouillon vers `main` (« prête #N — fusionnable : oui » une fois tout vert). Les pages en ligne seront refaites par le
-robot « Pages des matchs » après la fusion (l’API n’est pas joignable d’ici).
+Rien à construire. Restent au propriétaire : la place dans la formule Formspree (avant la fusion), et la date de la
+Confidentialité si la fusion n’a pas lieu le 11 décembre. Après la fusion : lancer « Pages des matchs » à la main (ou
+attendre son passage), puis ouvrir une page de match et « Ce soir » au téléphone.

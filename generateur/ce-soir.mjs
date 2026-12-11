@@ -18,7 +18,7 @@ import { DUREE_MATCH_MS, HEURE_MS } from './donnees.mjs';
 import { heureDeParis, heureDuJour, jourDeParis, jourEnLettres } from './heure.mjs';
 import { accorder, capitale, echapper as e, enumerer } from './texte.mjs';
 import { adresseDe, ancreDeLaSoiree, cheminDuBar, cheminDuMatch, filDAriane, pageWeb } from './jsonld.mjs';
-import { appel, carteDuBar, commentCaMarche, enAttenteDesBars, fil, insignesDuMatch, ligneDeListe, ligneDeMatch, page, quand, SCRIPT_DES_PLACES, tuTiensUnBar } from './gabarits.mjs';
+import { appel, appelSurPlace, carteDuBar, commentCaMarche, enAttenteDesBars, fil, insignesDuMatch, ligneDeListe, ligneDeMatch, page, quand, SCRIPT_DES_PLACES, tuTiensUnBar } from './gabarits.mjs';
 import { barsParVille, description, titre } from './pages.mjs';
 import { carteDessinable, imageDeLaCarte, lignesDeLaCarte } from './partage.mjs';
 import { FEUILLE_DU_PLAN, planDeParis } from './plan.mjs';
@@ -254,7 +254,13 @@ ${villes.map((v) => `    ${ligneDeListe(e(remplir(textes.ville.titre, { ville: v
   // page qui nomme des bars : refusée au passage où l’un d’eux est retiré, sa version précédente ne reste pas (refus.mjs).
   const barsNommes = [...new Set([...soirees, ...soirsAuBar.flatMap(nommeesDu)].map((s) => s.bar.id))].sort();
   const programme = ceSoir.filter((m) => !m.statut);
-  const planDuSoir = programme.length ? `${planDeParis({ matchs: programme, donnees, marque, chemin, maintenant, jour: moment.moment, guide: true, script: false, aUnePage })}\n` : '';
+  const planDuSoir = programme.length ? `${planDeParis({ matchs: programme, donnees, marque, chemin, maintenant, jour: moment.moment, guide: true, script: false, aUnePage, attente: '#attente' })}\n` : '';
+  // L’appel des fans, une fois : tant que l’appli n’est pas ouverte, la liste d’attente sur place (appelSurPlace), dans
+  // le bloc « Pas encore de bar » quand aucun bar n’est publié, sinon en bas de la page, à la place de l’appel.
+  const fermee = !marque.appli?.ouverte;
+  const appelDuBas = fermee
+    ? (sansAucunBar ? '' : `${appelSurPlace(marque, textes, { bars: donnees.bars, niveau: 2 })}\n`)
+    : `${appel(marque, textes, { sansBar: sansAucunBar })}\n`;
   const p = {
     type: 'ce-soir', cle: 'ce-soir', date: null, chemin, indexable, titre: titrePage, description: desc, partage, barsNommes,
     scripts: [...(soirees.some((s) => placesDe(s)?.jusqua) ? [SCRIPT_DES_PLACES] : [])],
@@ -267,10 +273,9 @@ ${villes.map((v) => `    ${ligneDeListe(e(remplir(textes.ville.titre, { ville: v
   <p class="regarder-chapeau">${e(sansAucunBar ? textes.premiersBars.ceSoirChapeau : avecBars.length ? t.chapeau : aVenirAvecBars.length ? t.chapeauProchainsSoirs : t.chapeauSansBar)}</p>
 </header>
 ${planDuSoir}${sectionDuSoir}
-${sansAucunBar ? `${enAttenteDesBars(marque, textes, { guide: true })}\n` : ''}${sectionSoirsAuBar}${sectionProchains}
+${sansAucunBar ? `${enAttenteDesBars(marque, textes, { guide: true, bars: donnees.bars })}\n` : ''}${sectionSoirsAuBar}${sectionProchains}
 ${sectionVilles}
-${appel(marque, textes, { sansBar: sansAucunBar })}
-${commentCaMarche(textes, marque)}`,
+${appelDuBas}${commentCaMarche(textes, marque)}`,
   };
   return { ...p, carte, ...(image ? { imageDePartage: image } : {}), contenu: page({ cadre, marque, avecPresse, ...p, image }) };
 };

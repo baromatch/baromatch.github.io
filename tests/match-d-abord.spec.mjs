@@ -184,7 +184,8 @@ const lireLaPhraseDuGuide = (onglet) => onglet.evaluate((guide) => {
   const plage = document.createRange();
   plage.setStart(suite, 0);
   plage.setEnd(suite, 1);
-  const bouton = document.querySelector('.regarder-premiers .capsule');
+  // L’appel : le bouton vers la liste de l’accueil (la semaine), ou la liste d’attente sur place (un match, « Ce soir »).
+  const bouton = document.querySelector('.regarder-premiers :is(.capsule, .regarder-attente)');
   return {
     texte: lien.textContent.trim(), phrase: lien.parentElement.textContent.replace(/\s+/g, ' ').trim(), finDuLien: fin.top, point: plage.getBoundingClientRect().top,
     // Le bouton de l’appel d’abord, la ligne du guide dessous.

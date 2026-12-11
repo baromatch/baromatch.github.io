@@ -15,7 +15,7 @@ import {
 import { aSonFichier, blocDuMatch, clubsDeLigue1, lienVersLAgenda } from './agenda.mjs';
 import { lignesDuBadge } from './badge.mjs';
 import { listeDAttente } from './attente.mjs';
-import { appel, carteDuBar, commentCaMarche, enAttenteDesBars, fil, insignesDeLEnTete, insignesDuMatch, ligneDeListe, ligneDeMatch, offre, page, quand, statutDuMatch, tuTiensUnBar, atouts } from './gabarits.mjs';
+import { appel, appelSurPlace, carteDuBar, commentCaMarche, enAttenteDesBars, fil, insignesDeLEnTete, insignesDuMatch, ligneDeListe, ligneDeMatch, offre, page, quand, statutDuMatch, tuTiensUnBar, atouts } from './gabarits.mjs';
 import { carteDessinable, imageDeLaCarte, lignesDeLaCarte } from './partage.mjs';
 import { FEUILLE_DU_PLAN, planDeParis } from './plan.mjs';
 import { clubAvecBars, competitionAvecBars, lienDeLaCompetition, lienDuClub, sectionDesPagesSuivies } from './suivre.mjs';
@@ -241,20 +241,21 @@ ${enTete}
 ${quartiers.map(({ arrondissement, elements }) => `${arrondissement ? `  <h4 class="regarder-quartier">${e(arrondissement.libelle)}</h4>\n` : ''}  <ul class="regarder-cartes">
     ${elements.map((s) => carteDuBar(s.bar, textes, { soiree: s, niveau: arrondissement ? 5 : 4 })).join('\n    ')}
   </ul>`).join('\n')}`).join('\n');
+    // L’appel des fans : la liste d’attente sur place tant que l’appli n’est pas ouverte (appelSurPlace), une fois.
     const sectionBars = sansAucunBar
-      ? enAttenteDesBars(marque, textes, { match })
+      ? enAttenteDesBars(marque, textes, { match, bars: donnees.bars })
       : soirees.length
       ? `<section class="regarder-section" aria-labelledby="titre-bars">
   <h2 id="titre-bars">${e(textes.match.titreBars)}</h2>
   <p class="regarder-compte">${barsParVille(soirees)}</p>
 ${listeDesSoirees}
-${places}  ${appel(marque, textes)}
+${places}  ${appelSurPlace(marque, textes, { bars: donnees.bars })}
 </section>`
       : `<section class="regarder-section" aria-labelledby="titre-bars">
   <h2 id="titre-bars">${e(textes.match.titreBars)}</h2>
   <p class="regarder-vide">${e(textes.match.sansBar)}.</p>
   ${tuTiensUnBar(textes)}
-  ${appel(marque, textes)}
+  ${appelSurPlace(marque, textes, { bars: donnees.bars })}
 </section>`;
     // Le SportsEvent du match : seulement avec un stade connu (jsonld.mjs, evenementDuMatch) ; aujourd’hui, jamais.
     const sportif = evenementDuMatch(match);
@@ -274,7 +275,7 @@ ${prochains.slice(0, 6).map((m) => `    ${ligneDeMatch(m, { avecPage: aUnePage(m
       jsonld: [pageWeb({ chemin, titre: titrePage, description: desc, ...(sportif ? { mainEntity: { '@id': adresseDuMatch(match) } } : {}) }), filDAriane(etapes), ...(sportif ? [sportif] : []), ...soirees.map((s) => evenementDeLaSoiree(s, contenu, { matchDansLaPage: Boolean(sportif) }))],
       corps: `${fil(etapes, { court: true })}
 ${enTete}
-${match.statut ? '' : `${planDeParis({ matchs: [match], donnees, marque, chemin, maintenant, fixe: true, script: false, aUnePage: () => false })}\n`}${sectionBars}
+${match.statut ? '' : `${planDeParis({ matchs: [match], donnees, marque, chemin, maintenant, fixe: true, script: false, aUnePage: () => false, attente: '#attente' })}\n`}${sectionBars}
 ${sectionProchains}
 ${commentCaMarche(textes, marque)}`,
     });

@@ -4,6 +4,7 @@
 // partage.js, qui l’enrichit sans rien changer au reste ; la page « Ce soir », quand elle dit des places, charge
 // places.js, qui remplace leur nombre par une phrase sans nombre une fois la page périmée ; et la mesure d’audience,
 // quand marque.json l’active, charge /mesure.js (mesure.mjs). Chaque texte venu des données est échappé.
+import { listeDAttenteDeParis } from './attente.mjs';
 import { cibleDeLAction, entete, pageDuGenerateurAvecLAction, pied } from './cadre.mjs';
 import { accorder, capitale, echapper as e, insecables } from './texte.mjs';
 import { jourEnLettres, quandEnLettres, heureDeParis } from './heure.mjs';
@@ -173,6 +174,15 @@ export const appel = (marque, textes, { note = true, sansBar = false } = {}) => 
 </div>`;
 };
 
+// L’appel des fans sur la page d’un match et sur « Ce soir », là où ils arrivent : tant que l’appli n’est pas ouverte,
+// la liste d’attente sur place (le formulaire des pages de ville, Paris choisi d’avance : attente.mjs), au lieu d’un
+// lien vers celle de l’accueil ; une fois l’appli ouverte, les magasins (appel, avec ses options). bars : les bars
+// publiés (une ville qui n’en a aucun a sa phrase « pas de date »). niveau : 3 dans la section qui l’appelle (sous un
+// h3), 2 en section à lui (sous un h2). Une seule fois par page.
+export const appelSurPlace = (marque, textes, { bars, niveau = 3, ...options }) => (marque.appli?.ouverte
+  ? appel(marque, textes, options)
+  : listeDAttenteDeParis({ textes, clesAvecBars: new Set(bars.map((b) => b.ville.cle)), ouverte: false, niveau }));
+
 // Tant que l’appli n’est pas ouverte, au futur (« Quand l’appli ouvre, tu pourras… ») : rien n’est promis aujourd’hui.
 export const commentCaMarche = (textes, marque) => {
   const { intro, etapes } = textes.commentCaMarche[marque.appli?.ouverte ? 'ouverte' : 'fermee'];
@@ -201,13 +211,15 @@ export const tuTiensUnBar = (textes) => `<div class="regarder-bars-pro">
 // « Comment trouver un bar qui diffuse le match », sous l’appel (le bouton reste la première action du bloc). Pas sur
 // les pages des clubs et des compétitions, indexables : le guide est dans leur pied, et le test des 60 % garde leurs
 // textes distincts. Pas sur les pages en anglais : le guide n’existe qu’en français.
-export const enAttenteDesBars = (marque, textes, { match = null, note = Boolean(match), guide = Boolean(match) && !match.statut } = {}) => {
+// bars : les bars publiés, sur la page d’un match et sur « Ce soir » : l’appel des fans y est la liste d’attente sur
+// place (appelSurPlace) ; sans eux (la semaine, un club, une compétition), le lien vers celle de l’accueil.
+export const enAttenteDesBars = (marque, textes, { match = null, note = Boolean(match), guide = Boolean(match) && !match.statut, bars = null } = {}) => {
   const t = textes.premiersBars;
   const [titre, texte] = !match ? [t.titre, t.matchs] : match.statut ? [t.titre, t.seul] : [t.titreMatch, t.match];
   return `<section class="regarder-section regarder-premiers" aria-labelledby="titre-premiers">
   <h2 id="titre-premiers">${e(titre)}</h2>
   <p>${e(texte)}</p>
-  ${appel(marque, textes, { note, sansBar: true })}
+  ${bars ? appelSurPlace(marque, textes, { bars, note, sansBar: true }) : appel(marque, textes, { note, sansBar: true })}
 ${guide ? `  <p class="regarder-premiers__guide">${e(t.enAttendant)} <a href="/trouver-un-bar-qui-diffuse-le-match.html">${e(t.guide)}</a>.</p>
 ` : ''}  <p class="regarder-premiers__bars"><strong>${e(textes.match.tuTiensUnBar)}</strong> <a href="/pour-les-bars.html#proposer">${e(textes.match.proposerMonBar)}</a></p>
 </section>`;

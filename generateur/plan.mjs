@@ -180,7 +180,9 @@ ${liste}${hors}${page}
 // « aujourd’hui » ou le jour écrit ; guide : la page « Ce soir » (programme de haut en bas) ; fixe : la page d’un match
 // (un seul, sans programme à choisir). aUnePage(match) : le match a sa page. script : la page charge plan.js (l’accueil) ;
 // sans lui (« Ce soir », la page d’un match), ni heure qui avance, ni état d’horloge, ni geste : un lien vers la liste d’attente.
-export const planDeParis = ({ matchs, donnees, marque, chemin, maintenant, jour = 'ce soir', guide = false, fixe = false, script = true, aUnePage = () => true, niveau = 'h2' }) => {
+// attente : où mène ce lien, quand la page a sa propre liste d’attente (« #attente » : la page d’un match, « Ce soir ») ;
+// sinon, celle de l’accueil.
+export const planDeParis = ({ matchs, donnees, marque, chemin, maintenant, jour = 'ce soir', guide = false, fixe = false, script = true, aUnePage = () => true, niveau = 'h2', attente = null }) => {
   const T = TEXTES_DU_PLAN;
   const liste = matchs.slice(0, MATCHS_MAX);
   if (!liste.length) return '';
@@ -209,14 +211,15 @@ export const planDeParis = ({ matchs, donnees, marque, chemin, maintenant, jour 
   const etape2 = `<div class="soir__tete">${titre(2, 'soir-etape2', T.etape2, T.etape2Suite)}</div>`;
   const scenes = liste.map((m, i) => scene(m, i + 1, { donnees, T, avecPage: aUnePage(m) && !fixe, fixe, script })).join('\n');
   const racine = chemin === '/' ? '' : '/';
+  const versLaListe = attente ?? `${racine}#attente`;
   const essai = marque.appli?.ouverte ? '' : `<div class="essai-place">${titre(3, 'soir-etape3', T.etape3, '')}
 <p class="essai-place__texte">${e(T.essai.texte)}</p>
 <div class="tenir">
 ${script
-    ? `<a class="tenir__btn" href="${racine}#attente" data-hold><span class="tenir__liq" aria-hidden="true"></span><span class="tenir__txt">${e(T.fiche.tenir)}</span><span class="tenir__ok" aria-hidden="true">${e(T.fiche.ok)}</span></a>
+    ? `<a class="tenir__btn" href="${versLaListe}" data-hold><span class="tenir__liq" aria-hidden="true"></span><span class="tenir__txt">${e(T.fiche.tenir)}</span><span class="tenir__ok" aria-hidden="true">${e(T.fiche.ok)}</span></a>
 <p class="tenir__note">${e(T.fiche.demo)}</p>
-<p class="tenir__suite" role="status" data-attente="${racine}#attente"></p>`
-    : `<a class="tenir__btn" href="${racine}#attente"><span class="tenir__txt">${e(T.fiche.tenirSansScript)}</span></a>
+<p class="tenir__suite" role="status" data-attente="${versLaListe}"></p>`
+    : `<a class="tenir__btn" href="${versLaListe}"><span class="tenir__txt">${e(T.fiche.tenirSansScript)}</span></a>
 <p class="tenir__note">${e(T.fiche.demo)}</p>`}
 </div>
 </div>

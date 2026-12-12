@@ -30,11 +30,13 @@ test('les règles : « L’essentiel » dit combien de temps la place est gardé
 });
 
 // La correction d’une adresse dit seulement laquelle elle remplace : le propriétaire n’a pas dit qu’il effacerait
-// l’ancienne (question encore ouverte), la page ne le promet donc pas. Le champ « remplace » ne fait que l’informer.
+// l’ancienne (question encore ouverte), la page ne le promet donc pas. Le champ « remplace » ne fait que l’informer, et
+// seul le script de l’accueil l’envoie : depuis une autre page (sans script), la nouvelle inscription s’ajoute à la
+// première, et l’ancienne part sur demande, comme toute inscription (« Sortir de la liste »).
 test('confidentialité : une adresse corrigée dit laquelle elle remplace, sans promettre d’effacer l’ancienne', async ({ page }) => {
   await page.goto('/confidentialite.html');
   const texte = normaliser(await page.locator('main').innerText());
-  expect(texte).toContain('Si tu corriges ton adresse ou ta ville juste après l’inscription, la nouvelle inscription dit quelle adresse elle remplace.');
+  expect(texte).toContain('Si tu corriges ton adresse ou ta ville juste après l’inscription, depuis l’accueil, la nouvelle inscription dit quelle adresse elle remplace. Depuis une autre page, elle s’ajoute à la première : pour retirer l’ancienne, écris-nous.');
   expect(texte).toContain('Si tu corriges ton adresse juste après l’envoi, le nouvel envoi dit quelle adresse il remplace.');
   expect(texte).not.toMatch(/efface(r)? l’ancienne/);
 });

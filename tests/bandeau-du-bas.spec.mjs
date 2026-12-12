@@ -394,7 +394,8 @@ for (const cas of CAS) {
 
 // ---------- L’arrivée par un lien vers un formulaire ----------
 
-// « Préviens-moi » (/#attente, ou #attente sur une page de ville) et « Proposer mon bar » (/pour-les-bars.html#proposer)
+// « Préviens-moi » (/#attente, ou #attente sur une page de ville, la page d’un match et « Ce soir ») et « Proposer mon
+// bar » (/pour-les-bars.html#proposer)
 // mènent à un formulaire, que le navigateur amène lui-même en haut de l’écran. Avec le texte agrandi dès le chargement
 // (un font-size sur <html>, le cas le plus dur), la page défile alors plus bas que le rang, qui deviendrait le bandeau
 // du bas, par-dessus le champ ou le bouton. Arrivé ainsi, le rang reste sous le logo : aucun champ ni bouton du
@@ -403,6 +404,9 @@ const ARRIVEES_PAR_UN_LIEN = [
   { adresse: '/#attente', genere: false, boites: ['#attente-mail', '.attente__bouton'] },
   { adresse: '/pour-les-bars.html#proposer', genere: false, boites: ['#demande-bar'] },
   { adresse: '/regarder-le-match/paris/#attente', genere: true, boites: ['#attente-mail', '.attente__bouton'] },
+  // La liste d’attente sur place (tests/attente-sur-place.spec.mjs) : sous les bars d’un match ; en bas de « Ce soir ».
+  { adresse: '/matchs/psg-ol-2026-10-25/#attente', genere: true, boites: ['#attente-mail', '.attente__bouton'] },
+  { adresse: '/ce-soir/#attente', genere: true, boites: ['#attente-mail', '.attente__bouton'] },
 ];
 for (const [largeur, hauteur] of [[360, 560], [375, 548], [390, 664], [430, 739]]) {
   for (const texte of [125, 200]) {

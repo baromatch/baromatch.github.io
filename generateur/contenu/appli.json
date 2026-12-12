@@ -453,7 +453,7 @@
       "pages": [
         "llms.txt"
       ],
-      "fermee": "L’appli tourne déjà en test sur iPhone et Android. Elle arrive bientôt sur l’App Store et Google Play, d’abord à Paris : le public ne peut pas encore réserver de place dans l’appli. La liste d’attente est sur l’accueil du site et sur chaque page de ville.",
+      "fermee": "L’appli tourne déjà en test sur iPhone et Android. Elle arrive bientôt sur l’App Store et Google Play, d’abord à Paris : le public ne peut pas encore réserver de place dans l’appli. La liste d’attente est sur l’accueil du site, sur chaque page de ville, sur la page de chaque match à venir et sur « Ce soir ».",
       "ouverte": "L’appli est {magasins}, d’abord à Paris : on y garde sa place dans les bars qui en ouvrent sur Baromatch."
     },
     {

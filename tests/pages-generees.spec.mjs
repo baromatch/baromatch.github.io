@@ -295,7 +295,9 @@ test.describe('sans aucun bar publié', () => {
   for (const chemin of ['/matchs/', '/ce-soir/', '/matchs/psg-barca-2026-10-20/', '/matchs/club/psg/', '/matchs/competition/ligue-1/']) {
     test(`${chemin} : « Pas encore de bar », sans violation d’axe ni débordement, ses liens sur 44 px, et à 200 %`, async ({ page: onglet }) => {
       const bloc = onglet.locator('.regarder-premiers');
-      const liens = bloc.locator('a.capsule, .regarder-premiers__bars a');
+      // L’appel des fans (le bouton vers la liste de l’accueil, ou « Me prévenir » de la liste sur place : la page d’un
+      // match, « Ce soir ») et la ligne des bars.
+      const liens = bloc.locator('a.capsule, .attente__bouton, .regarder-premiers__bars a');
       for (const largeur of [360, 1280]) {
         await onglet.setViewportSize({ width: largeur, height: 800 });
         await onglet.goto(`${serveurSansBar.adresse}${chemin}`);

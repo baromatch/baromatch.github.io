@@ -203,8 +203,10 @@ test.describe('les pages de ville', () => {
       // Le champ piège et l’objet du mail, ceux de l’accueil.
       for (const champ of [/<input id="attente-piege"[^>]*>/, /<input type="hidden" name="_subject"[^>]*>/]) expect(html.match(champ)?.[0]).toBe(ACCUEIL.match(champ)?.[0]);
       expect(html).toContain(i === 0 ? '<h2 id="titre-attente">Préviens-moi quand l’appli arrive à Paris</h2>' : `<h2 id="titre-attente">Préviens-moi quand Baromatch arrive à ${VILLES[i]}</h2>`);
-      // Le navigateur vérifie l’adresse : aucun script n’est là pour le faire.
+      // Le navigateur vérifie l’adresse : aucun script n’est là pour le faire. L’envoi part chez Formspree, qui affiche sa
+      // page : la ligne sous le bouton le dit.
       expect(html).toMatch(/<input class="attente__champ" id="attente-mail" name="email" type="email"[^>]* required>/);
+      expect(html).toContain('<p class="attente__envoi">L’inscription part chez Formspree, notre prestataire aux États-Unis, qui affiche ensuite sa propre page de confirmation.</p>');
       expect(html).not.toMatch(/<form[^>]*novalidate/);
       expect(html).toContain('form-action https://formspree.io');
     }
@@ -350,11 +352,12 @@ test('la confidentialité dit ce qu’on garde (l’adresse et la ville), pourqu
   expect(texte).toContain('te prévenir quand Baromatch ouvre dans ta ville');
   expect(texte).toContain('Pour Lyon, Marseille, Lille ou une autre ville, qui n’ont pas de date : jusqu’à l’ouverture de Baromatch dans cette ville, et 12 mois au plus après ton inscription.');
   expect(texte).toContain('Les inscriptions (ton adresse et ta ville) passent par Formspree');
-  // Le formulaire des pages de ville et des pages en anglais part sans JavaScript : la page qui suit est celle de Formspree.
-  expect(texte).toContain('Depuis une page de ville ou une page en anglais, l’inscription part directement chez Formspree, qui affiche ensuite sa propre page de confirmation.');
+  // Le formulaire des pages de ville, des pages en anglais, de la page d’un match et de « Ce soir » (depuis le
+  // 11 décembre 2026, tests/attente-sur-place.spec.mjs) part sans JavaScript : la page qui suit est celle de Formspree.
+  expect(texte).toContain('Depuis une page de ville, une page en anglais, la page d’un match ou la page « Ce soir », l’inscription part directement chez Formspree, qui affiche ensuite sa propre page de confirmation.');
   await expect(section.locator('a[href="mailto:contact@baromatch.fr"]')).toHaveCount(1);
   expect(texte).not.toContain('rien d’autre.');
   // La date de la page, et celle du plan du site.
-  await expect(page.locator('.document__date')).toHaveText('Mise à jour le 8 décembre 2026');
-  expect(readFileSync(path.join(racine, 'sitemap.xml'), 'utf8')).toContain('<url><loc>https://baromatch.fr/confidentialite.html</loc><lastmod>2026-12-08</lastmod></url>');
+  await expect(page.locator('.document__date')).toHaveText('Mise à jour le 11 décembre 2026');
+  expect(readFileSync(path.join(racine, 'sitemap.xml'), 'utf8')).toContain('<url><loc>https://baromatch.fr/confidentialite.html</loc><lastmod>2026-12-11</lastmod></url>');
 });

@@ -291,7 +291,7 @@ test.describe('les bords des champs et des choix sur le clair', () => {
 // Chaque bouton et chaque lien survolé : son texte reste à 4,5:1 sur le fond survolé ; un bouton (une capsule) montre
 // le survol par son fond ou sa couleur, sans devenir blanc sur blanc.
 const SURVOLS = [
-  { chemin: '/matchs/lille-lens-2026-10-26/', boutons: ['.regarder-bars-pro__bouton', '.partage__bouton:visible', '.regarder-agenda__bouton', '.regarder-agenda__clubs a', '.capsule'], liens: ['.regarder-fil a', '.regarder-suite a'] },
+  { chemin: '/matchs/lille-lens-2026-10-26/', boutons: ['.regarder-bars-pro__bouton', '.partage__bouton:visible', '.regarder-agenda__bouton', '.regarder-agenda__clubs a', '.attente__bouton'], liens: ['.attente__note a', '.regarder-fil a', '.regarder-suite a'] },
   { chemin: '/matchs/psg-ol-2026-10-25/', liens: ['.regarder-carte__nom a', '.regarder-ville a', '.regarder-langue a', '.regarder-compte a'] },
   { chemin: '/ce-soir/', liens: ['.regarder-soir__match a', '.regarder-carte__nom a', '.regarder-suite a'] },
   { chemin: '/agenda/', boutons: ['.regarder-agenda__bouton'], liens: ['.regarder-agenda__adresse a', '.regarder-retour a'] },
@@ -629,8 +629,9 @@ test.describe('en couleurs forcées', () => {
     test(`à ${largeur} px : l’appel des fans et « Me prévenir » gardent un bord`, async ({ page: onglet }) => {
       await onglet.emulateMedia({ forcedColors: 'active' });
       const bords = [];
-      // L’appel des fans d’un match ; « Me prévenir », la liste d’attente d’une ville sans bar.
-      for (const [type, selecteur] of [[TYPES.find((t) => t.nom === 'un match avec un bar inventé'), 'main .capsule'], [TYPES.find((t) => t.site === 'sansBar' && t.chemin === '/regarder-le-match/paris/'), 'main .attente__bouton']]) {
+      // L’appel ambre de la semaine (le lien vers la liste de l’accueil) ; « Me prévenir », la liste d’attente sur la page
+      // d’un match (tests/attente-sur-place.spec.mjs) et sur celle d’une ville sans bar.
+      for (const [type, selecteur] of [[TYPES.find((t) => t.nom === 'la semaine'), 'main .regarder-appel .capsule'], [TYPES.find((t) => t.nom === 'un match avec un bar inventé'), 'main .attente__bouton'], [TYPES.find((t) => t.site === 'sansBar' && t.chemin === '/regarder-le-match/paris/'), 'main .attente__bouton']]) {
         await onglet.setViewportSize({ width: largeur, height: 900 });
         await onglet.goto(adresseDe(type));
         await expect(onglet.locator(selecteur)).toHaveCount(1);

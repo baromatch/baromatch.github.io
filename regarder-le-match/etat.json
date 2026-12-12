@@ -210,7 +210,7 @@
   "/ce-soir/": {
    "type": "ce-soir",
    "cle": "ce-soir",
-   "empreinte": "vwDJzZ4GyJ_0MKxYoMSwxQ",
+   "empreinte": "wDLCWDxXpfGDp1RYsoMAlw",
    "change": "2026-12-12",
    "indexable": false,
    "bars": []
@@ -225,8 +225,8 @@
   "/en/": {
    "type": "guide-en",
    "cle": "paris",
-   "empreinte": "mLc8Xoiy7Hzef-rxCNkk-Q",
-   "change": "2026-12-11",
+   "empreinte": "BfdLsKIDv0rgwtnTx8uhFw",
+   "change": "2026-12-12",
    "indexable": false,
    "bars": []
   },
@@ -280,6 +280,15 @@
    "date": "2026-12-09T20:00:00.000Z",
    "empreinte": "8MnCFmwPK194unMHS8HqlQ",
    "change": "2026-12-11",
+   "indexable": false,
+   "bars": []
+  },
+  "/en/matches/aston-villa-leeds-united-2026-12-26/": {
+   "type": "match-en",
+   "cle": "aston-villa-leeds-united-2026-12-26",
+   "date": "2026-12-26T12:30:00.000Z",
+   "empreinte": "yBexsm33_bFTZbPBVWXIHQ",
+   "change": "2026-12-12",
    "indexable": false,
    "bars": []
   },
@@ -404,8 +413,8 @@
    "type": "match-en",
    "cle": "chelsea-aston-villa-2026-12-21",
    "date": "2026-12-21T20:00:00.000Z",
-   "empreinte": "23AQi6XdLxu6O-xfMzNIOw",
-   "change": "2026-12-11",
+   "empreinte": "DnbY57FjJIjbR7g4bhAr9w",
+   "change": "2026-12-12",
    "indexable": false,
    "bars": []
   },
@@ -413,8 +422,8 @@
    "type": "match-en",
    "cle": "coventry-city-aston-villa-2026-12-13",
    "date": "2026-12-13T16:30:00.000Z",
-   "empreinte": "-DgEKYh0J3hYGNpYayUWFA",
-   "change": "2026-12-11",
+   "empreinte": "PttoM_5x5Mt3J5_OMLVSNQ",
+   "change": "2026-12-12",
    "indexable": false,
    "bars": []
   },
@@ -557,8 +566,8 @@
    "type": "match-en",
    "cle": "leeds-united-fulham-2026-12-19",
    "date": "2026-12-19T15:00:00.000Z",
-   "empreinte": "Ww43q3S7WgfYyoiDqALrtA",
-   "change": "2026-12-11",
+   "empreinte": "C_-NV-yukA57xhRB-BrHKg",
+   "change": "2026-12-12",
    "indexable": false,
    "bars": []
   },
@@ -593,8 +602,8 @@
    "type": "match-en",
    "cle": "liverpool-leeds-united-2026-12-12",
    "date": "2026-12-12T15:00:00.000Z",
-   "empreinte": "eevfvPXWVGuHeezfbiVkeA",
-   "change": "2026-12-11",
+   "empreinte": "bVAXmWyWsFNesEdxrUigDA",
+   "change": "2026-12-12",
    "indexable": false,
    "bars": []
   },
@@ -907,15 +916,15 @@
   "/en/premier-league/": {
    "type": "guide-en",
    "cle": "premier-league",
-   "empreinte": "izc-ad19hVDRDoD7bV8AGA",
-   "change": "2026-12-08",
+   "empreinte": "603kqv_A3ip5D9jib3lSUA",
+   "change": "2026-12-12",
    "indexable": false,
    "bars": []
   },
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "1A0VpppBncAxSFEpN2wHXg",
+   "empreinte": "9JVpjm5YQszw1nG2W0YMeA",
    "change": "2026-12-12",
    "indexable": false,
    "bars": []
@@ -954,8 +963,8 @@
    "type": "match",
    "cle": "1-koln-leipzig-2026-12-12",
    "date": "2026-12-12T14:30:00.000Z",
-   "empreinte": "P7WuvFtmrUNHfRy1u7osaw",
-   "change": "2026-12-11",
+   "empreinte": "LbtGjcNva3b8UBjKD0Bzdg",
+   "change": "2026-12-12",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -979,13 +988,6 @@
      "slug": "rb-leipzig"
     }
    }
-  },
-  "/matchs/1-koln-leipzig-2026-12-12/match.ics": {
-   "type": "evenement",
-   "cle": "1-koln-leipzig-2026-12-12",
-   "empreinte": "4_9zFoJ1Jmbtfloli7Xdjg",
-   "change": "2026-12-08",
-   "indexable": false
   },
   "/matchs/1-koln-leipzig-2026-12-12/partage.png": {
    "type": "partage",
@@ -1444,6 +1446,50 @@
      "slug": "real-madrid-c-f"
     }
    }
+  },
+  "/matchs/aston-villa-leeds-united-2026-12-26/": {
+   "type": "match",
+   "cle": "aston-villa-leeds-united-2026-12-26",
+   "date": "2026-12-26T12:30:00.000Z",
+   "empreinte": "Bpbik6fVXVdVbZAz0BeYFw",
+   "change": "2026-12-12",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "aston-villa-leeds-united-2026-12-26",
+    "ids": [
+     "cmxeoy1rp004oqxcb55oz5kik"
+    ],
+    "debut": "2026-12-26T12:30:00.000Z",
+    "heureConfirmee": true,
+    "competition": "Premier League",
+    "domicile": {
+     "cle": "aston-villa",
+     "court": "Aston Villa",
+     "nom": "Aston Villa",
+     "slug": "aston-villa"
+    },
+    "exterieur": {
+     "cle": "leeds-united",
+     "court": "Leeds United",
+     "nom": "Leeds United FC",
+     "slug": "leeds-united-fc"
+    }
+   }
+  },
+  "/matchs/aston-villa-leeds-united-2026-12-26/match.ics": {
+   "type": "evenement",
+   "cle": "aston-villa-leeds-united-2026-12-26",
+   "empreinte": "mTHIlmq0G_OiTclsP94J6w",
+   "change": "2026-12-12",
+   "indexable": false
+  },
+  "/matchs/aston-villa-leeds-united-2026-12-26/partage.png": {
+   "type": "partage",
+   "cle": "aston-villa-leeds-united-2026-12-26",
+   "empreinte": "jGQk-yhax4H8NuycfNjKBA",
+   "change": "2026-12-12",
+   "indexable": false
   },
   "/matchs/aston-villa-psg-2026-12-08/": {
    "type": "match",
@@ -2485,8 +2531,8 @@
    "type": "match",
    "cle": "cagliari-calcio-venezia-2026-12-12",
    "date": "2026-12-12T14:00:00.000Z",
-   "empreinte": "mBfz7Yilt95ri8hCuoXGMg",
-   "change": "2026-12-11",
+   "empreinte": "NrMzkfILR7vCqkJRMhzOlg",
+   "change": "2026-12-12",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -2510,13 +2556,6 @@
      "slug": "venezia-fc"
     }
    }
-  },
-  "/matchs/cagliari-calcio-venezia-2026-12-12/match.ics": {
-   "type": "evenement",
-   "cle": "cagliari-calcio-venezia-2026-12-12",
-   "empreinte": "vxilOHNqHCQyu-zi_syuDw",
-   "change": "2026-12-08",
-   "indexable": false
   },
   "/matchs/cagliari-calcio-venezia-2026-12-12/partage.png": {
    "type": "partage",
@@ -2573,8 +2612,8 @@
    "type": "match",
    "cle": "chelsea-aston-villa-2026-12-21",
    "date": "2026-12-21T20:00:00.000Z",
-   "empreinte": "7Fg-rgbm8ueAtllDnRhc4Q",
-   "change": "2026-12-11",
+   "empreinte": "Z3hex0jG6BINrzoDk1Xxvg",
+   "change": "2026-12-12",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -2802,8 +2841,8 @@
   "/matchs/competition/premier-league/": {
    "type": "competition",
    "cle": "premier-league",
-   "empreinte": "Pqd_Efao_LCAtUd6LdCL7g",
-   "change": "2026-12-11",
+   "empreinte": "s_pcFefmXq6kR_f-8SHuig",
+   "change": "2026-12-12",
    "indexable": true,
    "bars": []
   },
@@ -2819,8 +2858,8 @@
    "type": "match",
    "cle": "coventry-city-aston-villa-2026-12-13",
    "date": "2026-12-13T16:30:00.000Z",
-   "empreinte": "-7fJQF955LCejvXmduTW8Q",
-   "change": "2026-12-11",
+   "empreinte": "T4F2EHVcoYZOjqkUPsJRDw",
+   "change": "2026-12-12",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -3099,8 +3138,8 @@
    "type": "match",
    "cle": "dortmund-augsburg-2026-12-12",
    "date": "2026-12-12T14:30:00.000Z",
-   "empreinte": "K2muF9x7H5BLsfqn6tATGQ",
-   "change": "2026-12-11",
+   "empreinte": "Y23qXOJIB4-ratGlULh0tQ",
+   "change": "2026-12-12",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -3124,13 +3163,6 @@
      "slug": "fc-augsburg"
     }
    }
-  },
-  "/matchs/dortmund-augsburg-2026-12-12/match.ics": {
-   "type": "evenement",
-   "cle": "dortmund-augsburg-2026-12-12",
-   "empreinte": "Lbv3C7ZUfy9wOqJVRckyhA",
-   "change": "2026-12-08",
-   "indexable": false
   },
   "/matchs/dortmund-augsburg-2026-12-12/partage.png": {
    "type": "partage",
@@ -4567,8 +4599,8 @@
    "type": "match",
    "cle": "leeds-united-fulham-2026-12-19",
    "date": "2026-12-19T15:00:00.000Z",
-   "empreinte": "FOMClUnKY1ZB-tBs6Oj7_g",
-   "change": "2026-12-11",
+   "empreinte": "Drxjd81DKEbiWvP0okNcxw",
+   "change": "2026-12-12",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4745,8 +4777,8 @@
    "type": "match",
    "cle": "levante-deportivo-alaves-2026-12-12",
    "date": "2026-12-12T13:00:00.000Z",
-   "empreinte": "rYvZTNQdH-XNaqrf8vpaPw",
-   "change": "2026-12-11",
+   "empreinte": "nQxK7PS4sKXwTni4E__gCw",
+   "change": "2026-12-12",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4770,13 +4802,6 @@
      "slug": "deportivo-alaves"
     }
    }
-  },
-  "/matchs/levante-deportivo-alaves-2026-12-12/match.ics": {
-   "type": "evenement",
-   "cle": "levante-deportivo-alaves-2026-12-12",
-   "empreinte": "OSqXt7d_w6mgW95e3162sA",
-   "change": "2026-12-08",
-   "indexable": false
   },
   "/matchs/levante-deportivo-alaves-2026-12-12/partage.png": {
    "type": "partage",
@@ -4953,8 +4978,8 @@
    "type": "match",
    "cle": "liverpool-leeds-united-2026-12-12",
    "date": "2026-12-12T15:00:00.000Z",
-   "empreinte": "ID-RtfyzH2wQUXq2FyPwpQ",
-   "change": "2026-12-11",
+   "empreinte": "jNQZ9dhZpLyBIzQJjulQOA",
+   "change": "2026-12-12",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -6169,8 +6194,8 @@
    "type": "match",
    "cle": "paderborn-07-07-elversberg-2026-12-12",
    "date": "2026-12-12T14:30:00.000Z",
-   "empreinte": "vDCePQCPZBldcBsJYfkuvA",
-   "change": "2026-12-11",
+   "empreinte": "rLkLwCUzmbQcKeNm6NpEYg",
+   "change": "2026-12-12",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -6194,13 +6219,6 @@
      "slug": "sv-07-elversberg"
     }
    }
-  },
-  "/matchs/paderborn-07-07-elversberg-2026-12-12/match.ics": {
-   "type": "evenement",
-   "cle": "paderborn-07-07-elversberg-2026-12-12",
-   "empreinte": "wKnNw54VV_neJJfK4Oylfw",
-   "change": "2026-12-08",
-   "indexable": false
   },
   "/matchs/paderborn-07-07-elversberg-2026-12-12/partage.png": {
    "type": "partage",
@@ -7191,8 +7209,8 @@
    "type": "match",
    "cle": "stuttgart-1-union-berlin-2026-12-12",
    "date": "2026-12-12T14:30:00.000Z",
-   "empreinte": "O9DVUtLL2hDRiPywbnI-5g",
-   "change": "2026-12-11",
+   "empreinte": "Nw-mM1QSwKa1cWjHYcuupg",
+   "change": "2026-12-12",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -7216,13 +7234,6 @@
      "slug": "1-fc-union-berlin"
     }
    }
-  },
-  "/matchs/stuttgart-1-union-berlin-2026-12-12/match.ics": {
-   "type": "evenement",
-   "cle": "stuttgart-1-union-berlin-2026-12-12",
-   "empreinte": "KUGr9r1FxQCjBwhxAk7qug",
-   "change": "2026-12-08",
-   "indexable": false
   },
   "/matchs/stuttgart-1-union-berlin-2026-12-12/partage.png": {
    "type": "partage",
@@ -8700,116 +8711,6 @@
    "sequence": 0,
    "modifie": "2026-12-08T18:16:00Z"
   },
-  "cmxeoy1pv001iqxcbvfu65xm5@baromatch.fr": {
-   "ids": [
-    "cmxeoy1pv001iqxcbvfu65xm5"
-   ],
-   "slug": "levante-deportivo-alaves-2026-12-12",
-   "debut": "2026-12-12T13:00:00.000Z",
-   "heureConfirmee": true,
-   "competition": "LaLiga",
-   "domicile": {
-    "cle": "levante",
-    "court": "Levante",
-    "nom": "Levante UD"
-   },
-   "exterieur": {
-    "cle": "deportivo-alaves",
-    "court": "Deportivo Alavés",
-    "nom": "Deportivo Alavés"
-   },
-   "empreinte": "M6B-z7feKEEsFbakfWHkjA",
-   "sequence": 0,
-   "modifie": "2026-12-08T18:16:00Z"
-  },
-  "cmxeoy1pv001kqxcbmcd1wdpa@baromatch.fr": {
-   "ids": [
-    "cmxeoy1pv001kqxcbmcd1wdpa"
-   ],
-   "slug": "1-koln-leipzig-2026-12-12",
-   "debut": "2026-12-12T14:30:00.000Z",
-   "heureConfirmee": true,
-   "competition": "Bundesliga",
-   "domicile": {
-    "cle": "1-koln",
-    "court": "1. Köln",
-    "nom": "1. FC Köln"
-   },
-   "exterieur": {
-    "cle": "leipzig",
-    "court": "Leipzig",
-    "nom": "RB Leipzig"
-   },
-   "empreinte": "c5WTF64AO-TWIiiI4jliVA",
-   "sequence": 0,
-   "modifie": "2026-12-08T18:16:00Z"
-  },
-  "cmxeoy1px001mqxcbkjui9gq4@baromatch.fr": {
-   "ids": [
-    "cmxeoy1px001mqxcbkjui9gq4"
-   ],
-   "slug": "dortmund-augsburg-2026-12-12",
-   "debut": "2026-12-12T14:30:00.000Z",
-   "heureConfirmee": true,
-   "competition": "Bundesliga",
-   "domicile": {
-    "cle": "dortmund",
-    "court": "Dortmund",
-    "nom": "Borussia Dortmund"
-   },
-   "exterieur": {
-    "cle": "augsburg",
-    "court": "Augsburg",
-    "nom": "FC Augsburg"
-   },
-   "empreinte": "XGE0fsMO1adg8fh0pzIuUw",
-   "sequence": 0,
-   "modifie": "2026-12-08T18:16:00Z"
-  },
-  "cmxeoy1py001oqxcbdwq56af5@baromatch.fr": {
-   "ids": [
-    "cmxeoy1py001oqxcbdwq56af5"
-   ],
-   "slug": "paderborn-07-07-elversberg-2026-12-12",
-   "debut": "2026-12-12T14:30:00.000Z",
-   "heureConfirmee": true,
-   "competition": "Bundesliga",
-   "domicile": {
-    "cle": "paderborn-07",
-    "court": "Paderborn 07",
-    "nom": "SC Paderborn 07"
-   },
-   "exterieur": {
-    "cle": "07-elversberg",
-    "court": "07 Elversberg",
-    "nom": "SV 07 Elversberg"
-   },
-   "empreinte": "9mxVh76BoZO0knQjpKdxDQ",
-   "sequence": 0,
-   "modifie": "2026-12-08T18:16:00Z"
-  },
-  "cmxeoy1py001qqxcbbkqd2zu9@baromatch.fr": {
-   "ids": [
-    "cmxeoy1py001qqxcbbkqd2zu9"
-   ],
-   "slug": "stuttgart-1-union-berlin-2026-12-12",
-   "debut": "2026-12-12T14:30:00.000Z",
-   "heureConfirmee": true,
-   "competition": "Bundesliga",
-   "domicile": {
-    "cle": "stuttgart",
-    "court": "Stuttgart",
-    "nom": "VfB Stuttgart"
-   },
-   "exterieur": {
-    "cle": "1-union-berlin",
-    "court": "1. Union Berlin",
-    "nom": "1. FC Union Berlin"
-   },
-   "empreinte": "EXiH-FmrKtYdN7cS6dGRRg",
-   "sequence": 0,
-   "modifie": "2026-12-08T18:16:00Z"
-  },
   "cmxeoy1pz001sqxcb4kraoyst@baromatch.fr": {
    "ids": [
     "cmxeoy1pz001sqxcb4kraoyst"
@@ -9954,6 +9855,28 @@
    "sequence": 0,
    "modifie": "2026-12-08T18:16:00Z"
   },
+  "cmxeoy1rp004oqxcb55oz5kik@baromatch.fr": {
+   "ids": [
+    "cmxeoy1rp004oqxcb55oz5kik"
+   ],
+   "slug": "aston-villa-leeds-united-2026-12-26",
+   "debut": "2026-12-26T12:30:00.000Z",
+   "heureConfirmee": true,
+   "competition": "Premier League",
+   "domicile": {
+    "cle": "aston-villa",
+    "court": "Aston Villa",
+    "nom": "Aston Villa"
+   },
+   "exterieur": {
+    "cle": "leeds-united",
+    "court": "Leeds United",
+    "nom": "Leeds United FC"
+   },
+   "empreinte": "qSpxsizyBTdWo2JRR5nRJA",
+   "sequence": 0,
+   "modifie": "2026-12-12T14:45:05Z"
+  },
   "cmxeoy1ui009aqxcbbzvvieor@baromatch.fr": {
    "ids": [
     "cmxeoy1ui009aqxcbbzvvieor"
@@ -10743,28 +10666,6 @@
     "nom": "LOSC Lille"
    },
    "empreinte": "ogsj3cpqiXoDk8RhHBsWig",
-   "sequence": 0,
-   "modifie": "2026-12-08T18:16:00Z"
-  },
-  "cmxeoy21k00fkqxcb8fp56uzj@baromatch.fr": {
-   "ids": [
-    "cmxeoy21k00fkqxcb8fp56uzj"
-   ],
-   "slug": "cagliari-calcio-venezia-2026-12-12",
-   "debut": "2026-12-12T14:00:00.000Z",
-   "heureConfirmee": true,
-   "competition": "Serie A",
-   "domicile": {
-    "cle": "cagliari-calcio",
-    "court": "Cagliari Calcio",
-    "nom": "Cagliari Calcio"
-   },
-   "exterieur": {
-    "cle": "venezia",
-    "court": "Venezia",
-    "nom": "Venezia FC"
-   },
-   "empreinte": "pMSxy0-Q_3GkgABNCQN92A",
    "sequence": 0,
    "modifie": "2026-12-08T18:16:00Z"
   },

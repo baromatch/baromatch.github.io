@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1s00050qxcb0kjb8u3e@baromatch.fr
+DTSTAMP:20261213T212650Z
+SEQUENCE:0
+DTSTART:20261227T140000Z
+DTEND:20261227T160000Z
+SUMMARY:Coventry City – Chelsea
+DESCRIPTION:Premier League · Coventry City FC – Chelsea FC\nCoup d’env
+ oi dimanche 27 décembre à 15:00\, heure de Paris.\nLa page du match : h
+ ttps://baromatch.fr/matchs/coventry-city-chelsea-2026-12-27/
+URL:https://baromatch.fr/matchs/coventry-city-chelsea-2026-12-27/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

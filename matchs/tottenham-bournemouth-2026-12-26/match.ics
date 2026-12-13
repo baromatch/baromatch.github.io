@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1ru004wqxcbqsx9urbj@baromatch.fr
+DTSTAMP:20261213T055625Z
+SEQUENCE:0
+DTSTART:20261226T150000Z
+DTEND:20261226T170000Z
+SUMMARY:Tottenham – Bournemouth
+DESCRIPTION:Premier League · Tottenham Hotspur – AFC Bournemouth\nCoup d
+ ’envoi samedi 26 décembre à 16:00\, heure de Paris.\nLa page du match
+  : https://baromatch.fr/matchs/tottenham-bournemouth-2026-12-26/
+URL:https://baromatch.fr/matchs/tottenham-bournemouth-2026-12-26/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1rv004yqxcbbj9khhzl@baromatch.fr
+DTSTAMP:20261213T055625Z
+SEQUENCE:0
+DTSTART:20261226T173000Z
+DTEND:20261226T193000Z
+SUMMARY:Hull City – Liverpool
+DESCRIPTION:Premier League · Hull City AFC – Liverpool FC\nCoup d’envo
+ i samedi 26 décembre à 18:30\, heure de Paris.\nLa page du match : http
+ s://baromatch.fr/matchs/hull-city-liverpool-2026-12-26/
+URL:https://baromatch.fr/matchs/hull-city-liverpool-2026-12-26/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

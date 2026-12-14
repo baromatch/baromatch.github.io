@@ -729,9 +729,11 @@ test.describe('les pages', () => {
     const blocDe = (p) => p.contenu.match(/<section class="regarder-section regarder-premiers" aria-labelledby="titre-premiers">[\s\S]*?<\/section>/)?.[0];
     // La semaine, ce soir, chaque match à venir (ceux qui se partagent), chaque club et chaque compétition : le bloc, une
     // fois, juste sous la tête (et le bloc « Partager »), avant toute autre section, sauf sur « Ce soir », où il suit les
-    // matchs de ce soir ; le fait, ce que la page attend, l’appel des fans (avec sa note sur la page d’un match, qui n’a
-    // pas d’autre appel), puis la ligne des bars, vers le formulaire de leur page. Aucune ligne ne répète « Pas encore de
-    // bar », aucune carte des bars.
+    // matchs de ce soir ; le fait, ce que la page attend, l’appel des fans, puis la ligne des bars, vers le formulaire de
+    // leur page. L’appel : sur la page d’un match et sur « Ce soir », la liste d’attente sur place (le formulaire des pages
+    // de ville, tests/attente-sur-place.spec.mjs) ; sur la semaine, un club, une compétition, le lien vers celle de
+    // l’accueil, avec sa note sur un club et une compétition, qui n’ont pas d’autre appel. Aucune ligne ne répète « Pas
+    // encore de bar », aucune carte des bars.
     const famille = vide.pages.filter((p) => ['semaine', 'ce-soir', 'club', 'competition'].includes(p.type) || (p.type === 'match' && p.partage));
     expect(famille.map((p) => p.type)).toEqual(expect.arrayContaining(['semaine', 'ce-soir', 'match', 'club', 'competition']));
     expect(famille.length).toBeGreaterThan(20);
@@ -741,11 +743,17 @@ test.describe('les pages', () => {
       expect(p.contenu.match(/id="titre-premiers"/g), p.chemin).toHaveLength(1);
       expect(bloc, p.chemin).toContain(p.type === 'match'
         ? `<h2 id="titre-premiers">${t.titreMatch}</h2>\n  <p>${t.match}</p>` : `<h2 id="titre-premiers">${t.titre}</h2>\n  <p>${t.matchs}</p>`);
-      expect(bloc.indexOf('<a class="capsule" href="/#attente">'), p.chemin).toBeGreaterThan(-1);
-      // La phrase de l’appel : sur les pages qui n’ont pas d’autre appel (un match, un club, une compétition).
-      expect(bloc.includes(insecables(contenu.textes.appel.fermee.note)), p.chemin).toBe(['match', 'club', 'competition'].includes(p.type));
-      expect(texteVisible(p.contenu).match(/arrive bientôt sur l’App Store et Google Play. Laisse ton adresse/g), p.chemin).toHaveLength(1);
-      expect(bloc.indexOf('<a class="capsule"'), p.chemin).toBeLessThan(bloc.indexOf('<a href="/pour-les-bars.html#proposer">Proposer mon bar</a>'));
+      const surPlace = ['match', 'ce-soir'].includes(p.type);
+      const appelDesFans = surPlace ? '<form class="attente" id="attente"' : '<a class="capsule" href="/#attente">';
+      expect(bloc.indexOf(appelDesFans), p.chemin).toBeGreaterThan(-1);
+      expect(bloc.includes('<a class="capsule"'), p.chemin).toBe(!surPlace);
+      // La phrase de l’appel : sur les pages qui n’ont pas d’autre appel (un club, une compétition) ; le formulaire a la sienne.
+      expect(bloc.includes(insecables(contenu.textes.appel.fermee.note)), p.chemin).toBe(['club', 'competition'].includes(p.type));
+      expect(texteVisible(p.contenu).match(surPlace ? /arrive bientôt sur l’App Store et Google Play, d’abord à Paris/g : /arrive bientôt sur l’App Store et Google Play. Laisse ton adresse/g), p.chemin).toHaveLength(1);
+      // La ligne des bars : sous le bouton de l’appel ; avant la liste sur place, qui la pousserait un écran plus bas.
+      const lienDesBars = bloc.indexOf('<a href="/pour-les-bars.html#proposer">Proposer mon bar</a>');
+      if (surPlace) expect(lienDesBars, p.chemin).toBeLessThan(bloc.indexOf(appelDesFans));
+      else expect(bloc.indexOf(appelDesFans), p.chemin).toBeLessThan(lienDesBars);
       const main = p.contenu.split('<main')[1];
       expect(main.indexOf(bloc), p.chemin).toBeGreaterThan(main.indexOf('<header class="regarder-tete">'));
       if (p.type === 'ce-soir') expect(main.indexOf(bloc), p.chemin).toBe(main.indexOf('</section>', main.indexOf('id="titre-matchs"')) + '</section>\n'.length);

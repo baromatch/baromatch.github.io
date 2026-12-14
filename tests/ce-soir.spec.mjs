@@ -130,9 +130,11 @@ test('un jour sans vrai bar : noindex, les matchs du jour et les suivants vers l
   expect(p.contenu).toContain('<h1 class="regarder-titre">Les matchs de ce soir</h1>');
   const premiers = sectionDe(p, 'titre-premiers');
   expect(premiers).toMatch(/^id="titre-premiers">Pas encore de bar sur Baromatch<\/h2>\n {2}<p>Baromatch cherche ses premiers bars à Paris\. Dès qu’un bar annonce un match, il s’affiche ici\.<\/p>/);
-  // L’appel seul : sa note est en bas de la page, avec le second appel.
+  // L’appel des fans : la liste d’attente sur place, le formulaire des pages de ville (tests/attente-sur-place.spec.mjs),
+  // à la place du lien vers celle de l’accueil ; ni note, ni second appel en bas de la page.
   expect(premiers).not.toContain(sansBarPublie.textes.appel.fermee.note);
-  expect(premiers).toContain('<a class="capsule" href="/#attente">');
+  expect(premiers).toContain('<form class="attente" id="attente" action="https://formspree.io/f/mqpeedoj" method="POST">');
+  expect(premiers).not.toContain('class="capsule"');
   expect(premiers).toContain(insecables('<p class="regarder-premiers__bars"><strong>Tu tiens un bar ?</strong> <a href="/pour-les-bars.html#proposer">Proposer mon bar</a></p>'));
   const corps = p.contenu.split('<main')[1];
   expect(corps.indexOf('id="titre-premiers"')).toBeGreaterThan(corps.indexOf('id="titre-matchs"'));
@@ -151,7 +153,8 @@ test('un jour sans vrai bar : noindex, les matchs du jour et les suivants vers l
   // Sans un seul bar, la section des villes ne parle pas de leurs bars.
   expect(villes).toContain(`<p>${sansBarPublie.textes.premiersBars.villesSuite}</p>`);
   expect(villes).not.toMatch(/bars|regarder-compte/);
-  expect(p.contenu).toContain('<a class="capsule" href="/#attente">');
+  expect(p.contenu.match(/<form\b/g)).toHaveLength(1);
+  expect(p.contenu.split('<main')[1].split('</main>')[0]).not.toContain('href="/#attente"');
   expect(p.description).toBe('Vendredi 23 octobre : 1 match aujourd’hui, à l’heure de Paris. Pas encore de bar pour le voir sur Baromatch : les prochains matchs et les villes.');
   // Le chapeau ne promet pas les bars de chaque match : aucun ne les diffuse.
   expect(p.contenu).toContain(`<p class="regarder-chapeau">${sansBarPublie.textes.premiersBars.ceSoirChapeau}</p>`);
@@ -312,12 +315,12 @@ test('un jour sans aucun match : une page utile (les prochains matchs, les ville
   expect(sansInsignes(prochains)).toContain('<h3 class="regarder-jour">Vendredi 16 octobre</h3>\n  <ul class="regarder-matchs">\n    <li><a class="regarder-matchs__match" href="/matchs/le-mans-toulouse-2026-10-16/">Le Mans – Toulouse</a> <span class="regarder-matchs__infos"><time datetime="2026-10-16T20:45:00+02:00">20:45</time>');
   expect((prochains.match(/<li>/g) ?? []).length).toBe(8);
   expect(sectionDe(p, 'titre-villes')).toContain('<a class="regarder-matchs__match" href="/regarder-le-match/paris/">');
-  expect(p.contenu).toContain('<a class="capsule" href="/#attente">');
+  expect(p.contenu.match(/<form\b/g)).toHaveLength(1);
   // Aucun vrai bar : ni la description ni le chapeau ne parlent des bars qui diffusent les prochains matchs.
   expect(p.description).toBe('Jeudi 15 octobre : pas de match annoncé ce soir. Les prochains, à l’heure de Paris, et les villes, sur Baromatch.');
   expect(p.contenu).toContain(`<p class="regarder-chapeau">${contenu.textes.premiersBars.ceSoirChapeau}</p>`);
   // « Pas de match ce soir » d’abord, puis « Pas encore de bar sur Baromatch », et l’appel des fans.
-  expect(sectionDe(p, 'titre-premiers')).toContain('<a class="capsule" href="/#attente">');
+  expect(sectionDe(p, 'titre-premiers')).toContain('<form class="attente" id="attente"');
   const corps = p.contenu.split('<main')[1];
   expect(corps.indexOf('id="titre-rien"')).toBeLessThan(corps.indexOf('id="titre-premiers"'));
   // Rien n’annonce ce soir : l’ItemList suit les prochains matchs, vers leurs pages.

@@ -201,7 +201,8 @@ test.describe('« Ce soir » servi : le plan allumé sans plan.js', () => {
       expect(vu).toEqual({ fond: 'rgba(0, 0, 0, 0)', point: 'rgb(255, 177, 61)', souligne: 'underline' });
       const lien = onglet.locator('.essai-place .tenir__btn');
       await expect(lien).toHaveText('Garder ta place dans l’appli');
-      await expect(lien).toHaveAttribute('href', '/#attente');
+      // La liste d’attente de la page elle-même (tests/attente-sur-place.spec.mjs), plus celle de l’accueil.
+      await expect(lien).toHaveAttribute('href', '#attente');
       await contexte.close();
     });
   }

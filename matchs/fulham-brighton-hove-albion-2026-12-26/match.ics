@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1rr004sqxcbz3u8ehw4@baromatch.fr
+DTSTAMP:20261213T055625Z
+SEQUENCE:0
+DTSTART:20261226T150000Z
+DTEND:20261226T170000Z
+SUMMARY:Fulham – Brighton & Hove Albion
+DESCRIPTION:Premier League · Fulham FC – Brighton & Hove Albion\nCoup d
+ ’envoi samedi 26 décembre à 16:00\, heure de Paris.\nLa page du match
+  : https://baromatch.fr/matchs/fulham-brighton-hove-albion-2026-12-26/
+URL:https://baromatch.fr/matchs/fulham-brighton-hove-albion-2026-12-26/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

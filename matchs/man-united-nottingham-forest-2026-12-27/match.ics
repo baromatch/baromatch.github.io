@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1s10052qxcbgcbuxbl4@baromatch.fr
+DTSTAMP:20261213T212650Z
+SEQUENCE:0
+DTSTART:20261227T163000Z
+DTEND:20261227T183000Z
+SUMMARY:Man United – Nottingham Forest
+DESCRIPTION:Premier League · Manchester United – Nottingham Forest FC\nC
+ oup d’envoi dimanche 27 décembre à 17:30\, heure de Paris.\nLa page du
+  match : https://baromatch.fr/matchs/man-united-nottingham-forest-2026-12
+ -27/
+URL:https://baromatch.fr/matchs/man-united-nottingham-forest-2026-12-27/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

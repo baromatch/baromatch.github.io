@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1s30054qxcbdvmm9dl3@baromatch.fr
+DTSTAMP:20261213T212650Z
+SEQUENCE:0
+DTSTART:20261227T190000Z
+DTEND:20261227T210000Z
+SUMMARY:Crystal Palace – Arsenal
+DESCRIPTION:Premier League · Crystal Palace FC – Arsenal FC\nCoup d’en
+ voi dimanche 27 décembre à 20:00\, heure de Paris.\nLa page du match : 
+ https://baromatch.fr/matchs/crystal-palace-arsenal-2026-12-27/
+URL:https://baromatch.fr/matchs/crystal-palace-arsenal-2026-12-27/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

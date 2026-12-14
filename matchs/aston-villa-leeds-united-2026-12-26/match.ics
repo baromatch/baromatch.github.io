@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1rp004oqxcb55oz5kik@baromatch.fr
+DTSTAMP:20261212T144505Z
+SEQUENCE:0
+DTSTART:20261226T123000Z
+DTEND:20261226T143000Z
+SUMMARY:Aston Villa – Leeds United
+DESCRIPTION:Premier League · Aston Villa – Leeds United FC\nCoup d’env
+ oi samedi 26 décembre à 13:30\, heure de Paris.\nLa page du match : htt
+ ps://baromatch.fr/matchs/aston-villa-leeds-united-2026-12-26/
+URL:https://baromatch.fr/matchs/aston-villa-leeds-united-2026-12-26/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

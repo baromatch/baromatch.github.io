@@ -160,9 +160,12 @@ const SEMAINE_PLEINE = path.join(racine, 'tests', 'donnees', 'semaine-pleine.jso
 // 10 décembre 2026, le jour des stores (un lien par store, un seul en ambre selon le téléphone, inutilisés tant que
 // l’appli est en test) : styles.css de 50 901 à 51 568 octets ; le CSS de l’accueil de 68,20 à 68,85 Ko. Seuil du CSS de
 // 68 à 69 ; le reste inchangé. Le plafond du site (180 Ko au premier chargement de l’accueil) tient.
+// 15 décembre 2026, le passage d’une page à l’autre (le cadre commun : @view-transition, le logo qui reste) : styles.css de
+// 51 568 à 52 393 octets ; le CSS de l’accueil de 68,85 à 69,66 Ko. Seuil du CSS de l’accueil de 69 à 70 ; les autres pages
+// tiennent leurs seuils.
 const PAGES = [
-  { nom: 'accueil', chemin: '/', budget: { requetes: 7, transfere: 142, js: 11, css: 69, images: 0 } },
-  { nom: 'accueil, une semaine pleine (25 matchs)', chemin: '/', semainePleine: true, budget: { requetes: 7, transfere: 150, js: 11, css: 69, images: 0 } },
+  { nom: 'accueil', chemin: '/', budget: { requetes: 7, transfere: 142, js: 11, css: 70, images: 0 } },
+  { nom: 'accueil, une semaine pleine (25 matchs)', chemin: '/', semainePleine: true, budget: { requetes: 7, transfere: 150, js: 11, css: 70, images: 0 } },
   { nom: 'page fixe (CGU)', chemin: '/cgu.html', budget: { requetes: 6, transfere: 143, js: 0, css: 87, images: 0 } },
   { nom: 'le guide (trouver un bar)', chemin: '/trouver-un-bar-qui-diffuse-le-match.html', budget: { requetes: 6, transfere: 143, js: 0, css: 87, images: 0 } },
   { nom: 'À propos', chemin: '/a-propos.html', budget: { requetes: 8, transfere: 176, js: 0, css: 99, images: 42 } },

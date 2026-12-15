@@ -1073,3 +1073,14 @@ html:has(form:target, section:target form) .pied{ padding-bottom: 40px; }
 }
 .carte-match__voir{ display: inline-flex; align-items: center; min-height: 44px; margin: 6px 0 10px; padding: 0 18px; border-radius: 999px; background: var(--ambre); color: var(--nuit); font-weight: 700; text-decoration: none; }
 :is(.carte-match__voir, .semaine__voir):hover{ background: #FFC163; color: var(--nuit); }
+/* D’une page à l’autre (le cadre commun) : la page suivante se pose à la place de l’autre, d’un fondu qui monte de
+   quelques pixels ; le logo reste où il est. Navigateurs récents (Chrome, Edge, Safari 18.2 et plus) ; ailleurs, la
+   navigation habituelle. Rien avec « réduire les animations ». Seulement l’opacité et le transform des deux images. */
+@media (prefers-reduced-motion: no-preference) {
+@view-transition { navigation: auto; }
+.entete__logo{ view-transition-name: logo; }
+::view-transition-old(root){ animation: 150ms cubic-bezier(0.4, 0, 1, 1) both passage-sortie; }
+::view-transition-new(root){ animation: 340ms var(--sortie-douce) 40ms both passage-entree; }
+}
+@keyframes passage-sortie { to { opacity: 0; } }
+@keyframes passage-entree { from { opacity: 0; transform: translateY(12px); } }

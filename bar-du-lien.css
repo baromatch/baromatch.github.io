@@ -13,7 +13,7 @@
 .est-bar:not([data-bar]) .bar-lien__titre, .est-bar:not([data-bar]) .bar-lien__etat{ visibility: hidden; animation: bar-lien-secours 0s linear 5s forwards; }
 @keyframes bar-lien-secours{ to{ visibility: visible; } }
 
-.bar-lien{ max-width: 40rem; margin: 0 auto; font-variant-numeric: tabular-nums; }
+.bar-lien{ max-width: 56rem; margin: 0 auto; font-variant-numeric: tabular-nums; }
 .bar-lien [hidden]{ display: none; }
 .bar-lien p{ margin: 0; max-width: none; }
 .bar-lien .bar-lien__sur{ margin: 0 0 14px; color: var(--texte-doux); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; }

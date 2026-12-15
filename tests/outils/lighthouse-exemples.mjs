@@ -6,7 +6,7 @@
 // l’accueil pour comparer.
 // Usage : npm run lighthouse:exemples [-- <port>]   (4275 par défaut)
 // Écrit un JSON par mesure et resume.md dans lighthouse/exemples/, que git ignore. La commande échoue (code 1) si une
-// note est sous 95.
+// note est sous 95 ; pour une page en noindex exprès, si un audit de référencement échoue, hors du noindex lui-même.
 import { execFile } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -29,13 +29,17 @@ const PAGES = [
   { chemin: '/matchs/affiche/', nom: 'affiche' },
   { chemin: '/matchs/club/psg/', nom: 'club-psg' },
   { chemin: '/matchs/competition/ligue-1/', nom: 'competition-ligue-1' },
-  { chemin: '/matchs/club/le-havre/', nom: 'club-hors-liste-le-havre' },
-  { chemin: '/regarder-le-match/paris/11e/', nom: 'arrondissement-11e' },
+  // Deux pages en noindex exprès (noindex) : un club hors de la liste, un arrondissement d’un seul bar.
+  { chemin: '/matchs/club/le-havre/', nom: 'club-hors-liste-le-havre', noindex: true },
+  { chemin: '/regarder-le-match/paris/11e/', nom: 'arrondissement-11e', noindex: true },
   { chemin: '/en/matches/psg-barca-2026-10-24/', nom: 'match-en-anglais' },
   { chemin: '/', nom: 'accueil' },
 ];
 const binaire = path.join(racine, 'node_modules', 'lighthouse', 'cli', 'index.js');
 const jsonDe = (page, appareil) => path.join(sortie, `${page.nom}.${appareil.nom}.json`);
+// Les audits de référencement qui échouent, hors du noindex (is-crawlable).
+const fautesDeReferencement = (rapport) => (rapport.categories.seo?.auditRefs ?? [])
+  .filter((a) => a.weight > 0 && a.id !== 'is-crawlable' && Number.isFinite(rapport.audits[a.id]?.score) && rapport.audits[a.id].score < 1).map((a) => a.id);
 
 const principal = async () => {
   mkdirSync(sortie, { recursive: true });
@@ -55,13 +59,19 @@ const principal = async () => {
   }
   const resultats = PAGES.flatMap((page) => APPAREILS.map((appareil) => {
     const rapport = JSON.parse(readFileSync(jsonDe(page, appareil), 'utf8'));
-    return { page: page.nom, appareil: appareil.nom, notes: Object.fromEntries(CATEGORIES.map((c) => [c, Math.round((rapport.categories[c]?.score ?? 0) * 100)])) };
+    return {
+      page: page.nom, appareil: appareil.nom, noindex: Boolean(page.noindex), fautes: fautesDeReferencement(rapport),
+      notes: Object.fromEntries(CATEGORIES.map((c) => [c, Math.round((rapport.categories[c]?.score ?? 0) * 100)])),
+    };
   }));
   const lignes = ['| Page | Appareil | Performance | Accessibilité | Bonnes pratiques | SEO |', '|---|---|---|---|---|---|',
     ...resultats.map((r) => `| ${r.page} | ${r.appareil} | ${CATEGORIES.map((c) => r.notes[c]).join(' | ')} |`)];
   writeFileSync(path.join(sortie, 'resume.md'), `${lignes.join('\n')}\n`);
   for (const r of resultats) console.log(`${r.page} · ${r.appareil} · P ${r.notes.performance} · A ${r.notes.accessibility} · BP ${r.notes['best-practices']} · SEO ${r.notes.seo}`);
-  const echecs = resultats.flatMap((r) => CATEGORIES.filter((c) => r.notes[c] < SEUIL).map((c) => `${r.page} · ${r.appareil} · ${c} ${r.notes[c]}`));
+  // Une page en noindex exprès : Lighthouse compte le noindex comme une faute de référencement ; il ne doit y en avoir
+  // aucune autre.
+  const echecs = resultats.flatMap((r) => CATEGORIES.filter((c) => (c === 'seo' && r.noindex ? r.fautes.length > 0 : r.notes[c] < SEUIL))
+    .map((c) => `${r.page} · ${r.appareil} · ${c} ${r.notes[c]}${c === 'seo' && r.noindex ? ` (${r.fautes.join(', ')})` : ''}`));
   if (echecs.length) {
     console.error(`Sous ${SEUIL} :\n${echecs.join('\n')}`);
     process.exitCode = 1;

@@ -15,7 +15,7 @@ dossier. Rien n’est en ligne : le maestro du compte principal fusionne, jamais
    La demande suit le même chemin : le script de tête de `404.html` marque la page `est-demande` (et `jour`, le thème
    des pages des bars) sur `/d/…` ; un bloc `#demande` dans `404.html` ; `demande.js` (nouveau) lit
    `GET /api/public/bar-requests/:code` sur l’hôte de l’API que lit déjà `tablee.js` (même `connect-src`) ;
-   `demande.css` (nouveau). Aucun stockage, aucune mesure, aucun cookie, aucune adresse de page envoyée ; le texte du
+   son style dans la page, sous son empreinte (`style-src`), comme celui du premier écran de « Pour les bars ». Aucun stockage, aucune mesure, aucun cookie, aucune adresse de page envoyée ; le texte du
    serveur posé par `textContent`. États : en attente, ouverte, prise, retirée, terminée, lien inconnu, panne (serveur
    muet 8 s, coupure, réponse qui ne suit pas le contrat, route absente tant que le serveur n’est pas en ligne).
    Chaque état garde « Baromatch, en vingt secondes » et « Proposer mon bar », vers le formulaire de « Pour les bars ».
@@ -28,8 +28,9 @@ dossier. Rien n’est en ligne : le maestro du compte principal fusionne, jamais
 ## Fait
 
 - Le brief (premier commit, tel quel), puis remplacé par sa version publique : voir « Trouvé en chemin ».
-- (b) `404.html` (script de tête et son empreinte, bloc `#demande`, ligne sans JavaScript pour le patron),
-  `demande.js`, `demande.css`, `tests/demande.spec.mjs` (16 tests : chaque état, le code lu sans casse ni espaces, un
+- (b) `404.html` (script de tête et son empreinte, style de la demande et son empreinte, bloc `#demande`, ligne sans
+  JavaScript pour le patron), `demande.js`, `tests/demande.spec.mjs` (16 tests : chaque état, aucun décalage mesuré
+  pendant que la demande arrive, le code lu sans casse ni espaces, un
   code mal formé qui ne demande rien, l’heure à Paris et l’heure seulement prévue, le texte du serveur jamais lu comme
   du HTML, rien de gardé, axe aux deux tailles, texte à 200 %, cibles de 44 px, www et http renvoyés vers
   https://baromatch.fr). Une exception écrite et comptée dans `tests/documents-publics.spec.mjs` : le champ qui dit
@@ -50,6 +51,11 @@ dossier. Rien n’est en ligne : le maestro du compte principal fusionne, jamais
   17,8 Ko compressés (plafond 40 000). Trois tests suivent la nouvelle place : l’ordre des sections
   (`pour-les-bars.spec.mjs`), le lien de la story (`affiche-story.spec.mjs`), les deux liens de l’affiche avant le
   formulaire (`affiche.spec.mjs`).
+
+- Vitesse (Lighthouse au téléphone, cette machine, avant → après) : « Pour les bars » 99/100/100/100 → 99/100/100/100,
+  CLS 0, LCP 2 105 → 2 106 ms ; la page introuvable (qui sert aussi la tablée et la demande) 98 → 98, LCP 2 257 →
+  2 257 ms, CLS 0. Une première version avec une feuille de style à part la faisait passer à 97 (+145 ms, une requête
+  bloquante de plus) : le style de la demande est donc dans la page.
 
 ## Trouvé en chemin
 

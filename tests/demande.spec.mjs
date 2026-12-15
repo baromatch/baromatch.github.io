@@ -222,6 +222,27 @@ test('serveur muet : la page attend 8 s en le disant, sans rien montrer d’autr
   await expect(page.locator('#demande-etat')).toHaveText(PANNE);
 });
 
+test('rien ne bouge : la carte et la suite arrivent sous le titre sans déplacer ce qu’on voyait (aucun décalage mesuré)', async ({ page }) => {
+  // Le serveur répond en 600 ms : la page a eu le temps de s’afficher en attente.
+  await page.clock.setFixedTime(MAINTENANT);
+  await page.route(API_DEMANDE, async (route) => {
+    await new Promise((suite) => setTimeout(suite, 600));
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(demande()), headers: await enTetesCors(route.request()) });
+  });
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.addInitScript(() => {
+    window.decalages = 0;
+    new PerformanceObserver((liste) => {
+      for (const e of liste.getEntries()) if (!e.hadRecentInput) window.decalages += e.value;
+    }).observe({ type: 'layout-shift', buffered: true });
+  });
+  await page.goto(LIEN);
+  await expect(page.locator('#demande-etat')).toHaveText('On ouvre la demande…');
+  await expect(page.locator('#demande-carte')).toBeVisible();
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => window.decalages)).toBe(0);
+});
+
 test('rien n’est gardé, personne n’est suivi : ni stockage ni cookie, une demande sans cookie ni adresse de la page', async ({ page, context }) => {
   const demandes = await ouvrir(page, LIEN, { statut: 200, corps: demande() });
   await expect(page.locator('#demande-carte')).toBeVisible();

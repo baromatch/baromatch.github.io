@@ -335,3 +335,23 @@
 .jour :is(.partage__bouton, .regarder-agenda__bouton) { border-color: var(--champ-bord); }
 .jour .regarder-bars-pro__bouton { box-shadow: inset 0 0 0 1px var(--champ-bord); }
 @media (forced-colors: active) { .regarder :is(.capsule, .attente__bouton) { border: 1px solid; } }
+/* Les arrondissements d’une ville (quartiers.mjs) : vingt pastilles de 44 px, chacune vers sa page, avec son nombre de
+   bars quand il en a ; celle de la page où l’on est, bordée d’encre. */
+.regarder-arrondissements { display: flex; flex-wrap: wrap; gap: 4px 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+.regarder-arrondissements a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 48px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--champ-bord);
+  border-radius: 999px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+.regarder-arrondissements a[aria-current] { border-color: var(--texte); box-shadow: inset 0 0 0 1px var(--texte); }
+.regarder-arrondissements__compte { color: var(--texte-doux); font-weight: 400; }
+.jour .regarder-arrondissements a:hover { background: var(--fond-releve); }

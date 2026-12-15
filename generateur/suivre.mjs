@@ -1,18 +1,20 @@
-// Les pages « Où regarder les matchs de … dans un bar » : une par club suivi (/matchs/club/<club>/) et une par
-// compétition (/matchs/competition/<compétition>/), en français, de la liste de contenu/suivre.json et d’elle seule (les
-// clubs les plus suivis en France, les championnats et les coupes d’Europe des données) : jamais une page par club des
-// données. Chacune est faite des vraies données du passage : les matchs à venir (la compétition, le jour et l’heure de
-// Paris, vers leur page quand ils en ont une), les vrais bars publiés qui en diffusent un (le nom vers sa page, sa
-// prochaine soirée), et ce que le site sait faire pour ce club (son agenda, la page de sa ville, le guide). Aucune
-// chaîne : les données n’en donnent pas, la page le dit. Aucune offre de bar, aucun score.
+// Les pages « Où regarder les matchs de … » : une par club (/matchs/club/<club>/) et une par compétition
+// (/matchs/competition/<compétition>/), en français. Les compétitions sont celles de contenu/suivre.json ; les clubs,
+// chaque club de ces compétitions (clubs.mjs dit lesquels, leur nom et leur « de ») : ceux de la liste de suivre.json
+// (les clubs les plus suivis en France) et tous les autres. Chacune est faite des vraies données du passage : les
+// matchs à venir (la compétition, le jour et l’heure de Paris, vers leur page quand ils en ont une), les vrais bars
+// publiés qui en diffusent un (le nom vers sa page, son arrondissement vers le sien, sa prochaine soirée), et ce que le
+// site sait faire pour ce club (son agenda, la page de sa ville, le guide). Aucune chaîne : les données n’en donnent
+// pas, la page le dit. Aucune offre de bar, aucun score.
 // L’index : une page avec au moins 2 matchs à venir au programme (ni reportés ni annulés, MATCHS_POUR_L_INDEX) est
-// indexable, même sans vrai bar, comme l’affiche de la semaine : elle répond à une vraie question (quand joue ce club,
-// à quelle heure, et où le voir) avec des données vraies, et elle le dit quand aucun bar ne diffuse encore ses matchs.
-// Son titre dit « où » seulement si elle montre au moins un vrai bar publié (« Où regarder les matchs du PSG dans un
-// bar », ce que les fans cherchent) ; sans bar, « quand » (« Matchs du PSG : quand les regarder »). Les liens vers elle
-// suivent la même règle (« Les matchs du PSG et où les voir », ou « Les matchs du PSG »). Rien à changer à la main : le
-// passage qui publie un bar pour un de ses matchs lui rend son « où ». En dessous de 2 matchs, la page reste à son
-// adresse (aucun lien ne meurt), en noindex, et le dit.
+// indexable, même sans vrai bar, pour une compétition et pour un club de la liste, comme l’affiche de la semaine : elle
+// répond à une vraie question (quand joue ce club, à quelle heure, et où le voir) avec des données vraies, et elle le
+// dit quand aucun bar ne diffuse encore ses matchs. Un autre club n’y entre qu’avec un vrai bar (clubs.mjs).
+// Son titre dit « où » seulement si elle montre au moins un vrai bar publié (« Où regarder les matchs du PSG à Paris »
+// avec un bar de Paris, « … dans un bar » avec des bars d’ailleurs seulement) ; sans bar, « quand » (« Matchs du PSG :
+// quand les regarder »). Les liens vers elle suivent la même règle (« Les matchs du PSG et où les voir », ou « Les
+// matchs du PSG »). Rien à changer à la main : le passage qui publie un bar pour un de ses matchs lui rend son « où ».
+// En dessous de 2 matchs, la page reste à son adresse (aucun lien ne meurt), en noindex, et le dit.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { DESCRIPTION_MAX, DESCRIPTION_MIN, TITRE_MAX } from './bornes.mjs';
@@ -20,8 +22,10 @@ import { cheminDuCalendrier, clubsDeLigue1, lienVersLAgenda, webcalDe } from './
 import { DOSSIER_GENERATEUR } from './contenu.mjs';
 import { DUREE_MATCH_MS } from './donnees.mjs';
 import { appel, enAttenteDesBars, fil, insignesDeLEnTete, ligneDeListe, ligneDeMatch, page, quand, statutDuMatch, tuTiensUnBar } from './gabarits.mjs';
+import { clubsDesPages, memoireDuClub } from './clubs.mjs';
 import { heureDeParis, jourEnLettres } from './heure.mjs';
 import { adresseDe, cheminDeLaVille, cheminDuBar, cheminDuMatch, filDAriane, listeDesBars, pageWeb } from './jsonld.mjs';
+import { cheminDeLArrondissement } from './quartiers.mjs';
 import { accorder, capitale, echapper as e, enumerer } from './texte.mjs';
 
 export const TEXTES_SUIVRE = JSON.parse(readFileSync(path.join(DOSSIER_GENERATEUR, 'contenu', 'suivre.json'), 'utf8'));
@@ -52,10 +56,11 @@ const matchsDeLaCompetition = (nom, aVenir) => aVenir.filter((m) => m.competitio
 export const clubAvecBars = (cle, aVenir) => barsDe(matchsDuClub(cle, aVenir)).length > 0;
 export const competitionAvecBars = (nom, aVenir) => barsDe(matchsDeLaCompetition(nom, aVenir)).length > 0;
 
-// Le lien vers la page d’un club suivi, ou de la compétition d’un match (pages.mjs : la page d’un match y mène).
+// Le lien vers la page d’un club (club : son entrée de clubsDesPages ; rien, pour un club sans page : pas de lien), ou
+// de la compétition d’un match (pages.mjs : la page d’un match y mène).
 // avecBars : la page montre un vrai bar (clubAvecBars, competitionAvecBars) ; le lien dit alors « et où les voir ».
-export const lienDuClub = (cle, t = TEXTES_SUIVRE, { avecBars = false } = {}) => (t.clubs[cle]
-  ? `<a href="${cheminDuClub(cle)}">${e(remplir(avecBars ? t.lienDuClub : t.lienDuClubSansBar, { de: t.clubs[cle].de }))}</a>` : null);
+export const lienDuClub = (club, t = TEXTES_SUIVRE, { avecBars = false } = {}) => (club
+  ? `<a href="${cheminDuClub(club.cle)}">${e(remplir(avecBars ? t.lienDuClub : t.lienDuClubSansBar, { de: club.de }))}</a>` : null);
 export const lienDeLaCompetition = (nom, t = TEXTES_SUIVRE, { avecBars = false } = {}) => (t.competitions[nom]
   ? `<a href="${cheminDeLaCompetition(t.competitions[nom].cle)}">${e(remplir(avecBars ? t.lienDeLaCompetition : t.lienDeLaCompetitionSansBar, { nom: t.competitions[nom].nom }))}</a>` : null);
 
@@ -80,9 +85,11 @@ ${competitionsSuivies(t).map(([nom, c]) => `    ${ligneDeListe(e(nom), cheminDeL
 };
 
 // pages : celles du passage (les pages de matchs : un match qui a la sienne y mène).
-export const fabriquerLesPagesSuivies = ({ donnees, contenu, cadre, avecPresse = false, pages = [] }) => {
+// anciens : ce que l’état garde (etat.mjs, anciensDe) ; ses clubs gardent leur page (clubs.mjs).
+export const fabriquerLesPagesSuivies = ({ donnees, contenu, cadre, avecPresse = false, pages = [], anciens = {} }) => {
   const t = contenu.suivre ?? TEXTES_SUIVRE;
   const { marque, textes, villes = {}, clubs = {} } = contenu;
+  const clubsAvecPage = clubsDesPages({ matchs: donnees.matchs, maintenant: donnees.maintenant, suivre: t, clubs, anciens: anciens.clubs ?? [] });
   const { maintenant } = donnees;
   const enCoursOuAVenir = (m) => m.debut + DUREE_MATCH_MS > maintenant;
   const aVenir = donnees.matchs.filter(enCoursOuAVenir).sort((a, b) => a.debut - b.debut || a.slug.localeCompare(b.slug));
@@ -104,10 +111,15 @@ export const fabriquerLesPagesSuivies = ({ donnees, contenu, cadre, avecPresse =
   const etatDuMatch = (m) => statutDuMatch(m, textes) || (sansAucunBar ? ''
     : ` · <span class="regarder-compte">${m.soirees.length ? e(accorder(m.soirees.length, 'bar')) : e(textes.semaine.pasDeBar)}</span>`);
   const ligne = (m) => `    ${ligneDeMatch(m, { avecPage: avecPage.has(m.slug), suite: etatDuMatch(m) })}`;
+  // Le quartier d’un bar, vers la page de son arrondissement quand il en a une (quartiers.mjs).
+  const lieuDuBar = (bar) => {
+    const chemin = bar.arrondissement ? cheminDeLArrondissement(bar.ville.cle, bar.arrondissement.numero) : null;
+    return chemin ? `<a href="${chemin}">${e(bar.quartier)}</a>` : e(bar.quartier);
+  };
   // de : « du PSG », « de la Ligue 1 ».
   const carte = (s, de) => `    <li class="regarder-carte">
       <h3 class="regarder-carte__nom"><a href="${cheminDuBar(s.bar)}">${e(s.bar.nom)}</a></h3>
-      <p class="regarder-carte__lieu">${e(s.bar.quartier)} · ${e(s.bar.adresse)}</p>
+      <p class="regarder-carte__lieu">${lieuDuBar(s.bar)} · ${e(s.bar.adresse)}</p>
       <p class="regarder-carte__suite">${e(remplir(t.prochaineSoiree, { de }))} ${avecPage.has(s.match.slug) ? `<a href="${cheminDuMatch(s.match)}">${e(nomCourt(s.match))}</a>` : e(nomCourt(s.match))}, ${quand(s.match)}.</p>
     </li>`;
   const sectionBars = (soirees, de) => (sansAucunBar ? '' : `<section class="regarder-section" aria-labelledby="titre-bars">
@@ -159,18 +171,24 @@ ${guide}  <p>${e(t.chaine)}</p>
   };
 
   // ---------- Les clubs ----------
-  for (const [cle, club] of clubsSuivis(t)) {
+  // Chaque club des compétitions suivies (clubs.mjs) : son nom (« PSG », « Brentford FC »), son nom complet
+  // (« Paris Saint-Germain », pour ses données structurées et son insigne), son « de » et s’il est de la liste.
+  for (const club of clubsAvecPage.values()) {
+    const { cle } = club;
     const chemin = cheminDuClub(cle);
-    const connu = clubs[cle] ?? {};
-    const court = connu.court ?? cle;
-    // Le nom complet du club, tel que les données le donnent (« Paris Saint-Germain »), sinon son nom court.
-    const nomComplet = donnees.matchs.flatMap((m) => [m.domicile, m.exterieur]).find((c) => c.cle === cle)?.nom || court;
+    const court = club.nom;
+    const { nomComplet } = club;
     const matchs = aVenir.filter((m) => m.domicile.cle === cle || m.exterieur.cle === cle);
     const joues = matchs.filter((m) => !m.statut);
-    const indexable = joues.length >= MATCHS_POUR_L_INDEX;
     const soirees = barsDe(matchs);
-    const h1 = remplir(soirees.length ? t.titre : t.titreSansBar, { de: club.de });
-    const titrePage = titreDe(h1);
+    // Un club de la liste entre dans l’index avec ses matchs, même sans bar ; un autre, seulement avec un vrai bar.
+    const indexable = joues.length >= MATCHS_POUR_L_INDEX && (club.suivi || soirees.length > 0);
+    // « à Paris » seulement avec un vrai bar de Paris ; des bars d’ailleurs seulement : « dans un bar ».
+    const aParis = soirees.some((s) => s.bar.ville.cle === 'paris');
+    const h1 = remplir(soirees.length ? (aParis ? t.titreParis : t.titre) : t.titreSansBar, { de: club.de });
+    // Un nom très long (« Real Racing Club de Santander ») : le titre de la page prend la forme courte, puis le nom seul.
+    const titrePage = [titreDe(h1), titreDe(remplir(soirees.length ? t.titreCourt : t.titreCourtSansBar, { nom: court })), titreDe(court)]
+      .find((x) => x.length <= TITRE_MAX) ?? `${court.slice(0, TITRE_MAX - 1).trimEnd()}…`;
     const prochain = joues[0];
     const desc = prochain
       ? description(
@@ -190,6 +208,7 @@ ${guide}  <p>${e(t.chaine)}</p>
     const competitions = [...new Set(matchs.map((m) => m.competition))].map((nom) => lienDeLaCompetition(nom, t, { avecBars: competitionAvecBars(nom, aVenir) })).filter(Boolean);
     ajouter({
       type: 'club', cle, date: null, chemin, indexable, titre: titrePage, description: desc, barsNommes: soirees.map((s) => s.bar.id),
+      memoire: memoireDuClub(club),
       jsonld: [
         pageWeb({ type: 'CollectionPage', chemin, titre: titrePage, description: desc, about: { '@type': 'SportsTeam', name: nomComplet, sport: 'Football' } }),
         filDAriane(etapes),
@@ -198,7 +217,7 @@ ${guide}  <p>${e(t.chaine)}</p>
       ],
       corps: `${fil(etapes)}
 <header class="regarder-tete">
-${insignesDeLEnTete({ cle, nom: nomComplet })}  <p class="regarder-surtitre">${e(t.surtitreClub)}</p>
+${insignesDeLEnTete({ cle, nom: nomComplet, ...(club.slug ? { slug: club.slug } : {}) })}  <p class="regarder-surtitre">${e(t.surtitreClub)}</p>
   <h1 class="regarder-titre">${e(h1)}</h1>
   <p class="regarder-chapeau">${e(chapeau(t.chapeauClub, joues, soirees))}</p>
 ${prochain ? `  <p class="regarder-quand">${e(remplir(t.prochain, { match: `${prochain.domicile.nom} – ${prochain.exterieur.nom}`, quand: quandCourt(prochain), competition: prochain.competition, lieu: prochain.domicile.cle === cle ? t.domicile : t.exterieur }))}</p>\n` : ''}</header>
@@ -221,12 +240,13 @@ ${sectionBars(soirees, club.de)}${agenda}${sectionTrouver(club.ville)}
       ? remplir(soirees.length ? t.descriptionCompetition : t.descriptionCompetitionSansBar, { n: capitale(accorder(joues.length, 'match', 'matchs')), nom: competition.nom, bars: nBars(soirees), diffuse: soirees.length > 1 ? 'diffusent' : 'diffuse' })
       : remplir(t.descriptionCompetitionSansMatch, { nom: competition.nom });
     const etapes = [accueil, semaine, { nom, chemin }];
-    // Les clubs suivis de cette compétition, vers leur page.
-    const suivis = clubsSuivis(t).filter(([cle]) => matchs.some((m) => m.domicile.cle === cle || m.exterieur.cle === cle));
-    const sectionClubs = suivis.length ? `<section class="regarder-section" aria-labelledby="titre-clubs">
+    // Les clubs de cette compétition qui ont leur page (clubs.mjs), dans l’ordre de leur nom, chacun vers la sienne.
+    const lesClubs = [...new Set(matchs.flatMap((m) => [m.domicile.cle, m.exterieur.cle]))].map((cle) => clubsAvecPage.get(cle)).filter(Boolean)
+      .sort((a, b) => a.nom.localeCompare(b.nom, 'fr') || a.cle.localeCompare(b.cle));
+    const sectionClubs = lesClubs.length ? `<section class="regarder-section" aria-labelledby="titre-clubs">
   <h2 id="titre-clubs">${e(remplir(t.titreClubs, { nom: competition.nom }))}</h2>
   <ul class="regarder-matchs">
-${suivis.map(([cle]) => `    ${ligneDeListe(e(clubs[cle]?.court ?? cle), cheminDuClub(cle), e(remplir(t.clubDeLaCompetition, { n: aVenirDe(joues.filter((m) => m.domicile.cle === cle || m.exterieur.cle === cle).length, t), nom })))}`).join('\n')}
+${lesClubs.map((c) => `    ${ligneDeListe(e(c.nom), cheminDuClub(c.cle), e(remplir(t.clubDeLaCompetition, { n: aVenirDe(joues.filter((m) => m.domicile.cle === c.cle || m.exterieur.cle === c.cle).length, t), nom })))}`).join('\n')}
   </ul>
 </section>\n` : '';
     ajouter({

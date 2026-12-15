@@ -1,6 +1,7 @@
 // Toutes les pages d’un passage, en mémoire, avant toute écriture : la semaine (/matchs/), une page par match des
-// 14 prochains jours (/matchs/<slug>/), les villes (/regarder-le-match/ et une page par ville), une page par vrai bar
-// (/bar/<slug>/). Les pages déjà publiées restent : un match passé garde la sienne 30 jours après son coup d’envoi
+// 14 prochains jours (/matchs/<slug>/), les villes (/regarder-le-match/ et une page par ville), une page par
+// arrondissement de Paris (/regarder-le-match/paris/11e/ : quartiers.mjs, ses règles d’index comprises), une page par
+// vrai bar (/bar/<slug>/). Les pages déjà publiées restent : un match passé garde la sienne 30 jours après son coup d’envoi
 // (« Ce match est passé », sans score, vers le prochain match d’un des deux clubs), un bar qui n’est plus là aussi
 // (vers sa ville). Chaque page dit si elle est indexable ; les règles sont ici, et seulement ici. Chaque page dit aussi
 // quels bars elle nomme (barsNommes, gardé dans l’état) : une page refusée qui nommerait un bar retiré ne reste pas.
@@ -18,7 +19,9 @@ import { listeDAttente } from './attente.mjs';
 import { appel, appelSurPlace, carteDuBar, commentCaMarche, enAttenteDesBars, fil, insignesDeLEnTete, insignesDuMatch, ligneDeListe, ligneDeMatch, offre, page, quand, statutDuMatch, tuTiensUnBar, atouts } from './gabarits.mjs';
 import { carteDessinable, imageDeLaCarte, lignesDeLaCarte } from './partage.mjs';
 import { FEUILLE_DU_PLAN, planDeParis } from './plan.mjs';
-import { clubAvecBars, competitionAvecBars, lienDeLaCompetition, lienDuClub, sectionDesPagesSuivies } from './suivre.mjs';
+import { cheminDeLArrondissement, lienVersLArrondissement, pagesDesArrondissements, sectionDesArrondissements } from './quartiers.mjs';
+import { clubsDesPages } from './clubs.mjs';
+import { TEXTES_SUIVRE, clubAvecBars, competitionAvecBars, lienDeLaCompetition, lienDuClub, sectionDesPagesSuivies } from './suivre.mjs';
 
 export const FENETRE_MS = 14 * JOUR_MS;
 export const SEMAINE_JOURS = 7;
@@ -147,11 +150,12 @@ export const fabriquerLesPages = ({
       && [m.domicile.cle, m.exterieur.cle].some((cle) => cle === match.domicile.cle || cle === match.exterieur.cle))
     .sort((a, b) => a.debut - b.debut);
 
-  // Les pages des clubs suivis et de la compétition d’un match (suivre.mjs) : « Les matchs du PSG et où les voir » si
-  // la page du PSG montre un vrai bar, sinon « Les matchs du PSG ».
+  // Les pages des deux clubs (chacun qui en a une : clubs.mjs) et de la compétition d’un match (suivre.mjs) : « Les
+  // matchs du PSG et où les voir » si la page du PSG montre un vrai bar, sinon « Les matchs du PSG ».
   const aVenir = donnees.matchs.filter(enCoursOuAVenir);
-  const suivis = (match) => [lienDuClub(match.domicile.cle, undefined, { avecBars: clubAvecBars(match.domicile.cle, aVenir) }),
-    lienDuClub(match.exterieur.cle, undefined, { avecBars: clubAvecBars(match.exterieur.cle, aVenir) }),
+  const clubsAvecPage = clubsDesPages({ matchs: donnees.matchs, maintenant, suivre: contenu.suivre ?? TEXTES_SUIVRE, clubs: contenu.clubs, anciens: anciens.clubs ?? [] });
+  const suivis = (match) => [lienDuClub(clubsAvecPage.get(match.domicile.cle), undefined, { avecBars: clubAvecBars(match.domicile.cle, aVenir) }),
+    lienDuClub(clubsAvecPage.get(match.exterieur.cle), undefined, { avecBars: clubAvecBars(match.exterieur.cle, aVenir) }),
     lienDeLaCompetition(match.competition, undefined, { avecBars: competitionAvecBars(match.competition, aVenir) })]
     .filter(Boolean).map((lien) => `\n  <p class="regarder-suite">${lien}</p>`).join('');
 
@@ -365,9 +369,16 @@ ${commentCaMarche(textes, marque)}`,
     if (!ville.guide) avertissements.push(`Ville sans guide : ${ville.nom} (${accorder(ville.bars.length, 'bar')}). Son guide s’écrit dans generateur/contenu/villes.json.`);
   }
 
+  // Le nom d’un arrondissement (« Paris 11e »), vers sa page quand sa ville a les siennes (quartiers.mjs).
+  const versLArrondissement = (arrondissement, ville) => {
+    const versSaPage = cheminDeLArrondissement(ville.cle, arrondissement.numero);
+    return versSaPage ? `<a href="${versSaPage}">${e(arrondissement.libelle)}</a>` : e(arrondissement.libelle);
+  };
   for (const ville of villes.values()) {
     const chemin = cheminDeLaVille(ville);
     const etapes = [accueil, lesVilles, { nom: ville.nom, chemin }];
+    // Ses arrondissements, chacun vers sa page (Paris : quartiers.mjs ; rien pour une autre ville).
+    const sectionArrondissements = sectionDesArrondissements({ donnees, ville });
     const nomVille = ville.nom;
     // « Bars foot à … » seulement quand la ville en a sur Baromatch ; sans, la question de la page, son h1.
     const titrePage = ville.bars.length
@@ -387,7 +398,7 @@ ${commentCaMarche(textes, marque)}`,
     const sectionBars = ville.bars.length
       ? `<section class="regarder-section" aria-labelledby="titre-bars">
   <h2 id="titre-bars">${e(remplir(textes.ville.titreBars, { ville: nomVille }))}</h2>
-${groupes.flatMap((g) => g.quartiers).map(({ arrondissement, elements }) => `${arrondissement ? `  <h3 class="regarder-quartier" id="${arrondissement.ancre}">${e(arrondissement.libelle)}</h3>\n` : ''}  <ul class="regarder-cartes">
+${groupes.flatMap((g) => g.quartiers).map(({ arrondissement, elements }) => `${arrondissement ? `  <h3 class="regarder-quartier" id="${arrondissement.ancre}">${versLArrondissement(arrondissement, ville)}</h3>\n` : ''}  <ul class="regarder-cartes">
     ${elements.map((b) => carteDuBar(b, textes, { niveau: arrondissement ? 4 : 3 })).join('\n    ')}
   </ul>`).join('\n')}
 </section>`
@@ -451,13 +462,19 @@ ${faq.map(({ question, reponse }) => `  <details>
   <p class="regarder-chapeau">${e(ville.guide ? ville.guide.accroche : resume)}</p>
 </header>
 ${sectionBars}
-${sectionSoirees}
+${sectionArrondissements ? `${sectionArrondissements}\n` : ''}${sectionSoirees}
 ${sectionGuide}
 ${!marque.appli?.ouverte || !ville.bars.length ? listeDAttente({ cle: ville.cle, nom: nomVille, textes, clesAvecBars, ouverte: marque.appli?.ouverte }) : appel(marque, textes)}
 ${commentCaMarche(textes, marque)}
 ${sectionFaq}
 <p class="regarder-retour"><a href="/regarder-le-match/">${e(textes.ville.toutesLesVilles)}</a></p>`,
     });
+  }
+
+  // ---------- Les arrondissements ----------
+  // Une page par arrondissement des villes qui ont les leurs (quartiers.mjs : Paris), après la page de leur ville.
+  for (const ville of villes.values()) {
+    for (const p of pagesDesArrondissements({ donnees, contenu, ville, debut: [accueil, lesVilles], aUnePage })) ajouter(p);
   }
 
   // ---------- L’index des villes ----------
@@ -560,7 +577,7 @@ ${ce ? `<section class="regarder-section" aria-labelledby="titre-atouts">
   <h2 id="titre-soirees">${e(textes.bar.titreSoirees)}</h2>
 ${listeSoirees}
   ${appel(marque, textes)}
-</section>
+${lienVersLArrondissement(bar) ? `  ${lienVersLArrondissement(bar)}\n` : ''}</section>
 ${codeDuBadge(bar, textes, apercu, afficheDuBar ? afficheDuBar(bar) : '')}`,
     });
   }

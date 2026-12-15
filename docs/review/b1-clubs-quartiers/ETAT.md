@@ -45,15 +45,40 @@ formulaire.
 ## Les écarts au brief
 
 - **Le brief recopié** : mot pour mot, sauf les renvois au dépôt privé de l’appli, remplacés entre crochets. Ce dépôt
-  est public, et `tests/documents-publics.spec.mjs` les refuse (le même test relit ce fichier). La critique note qu’il
-  garde des détails de fonctionnement (le budget en points et en dollars, le second compte) : rien de secret ni de
-  personnel ; au maestro de dire s’il les veut hors du dépôt public.
+  est public, et `tests/documents-publics.spec.mjs` les refuse (le même test relit ce fichier). La critique notait qu’il
+  gardait des détails de fonctionnement : sur décision du maestro adjoint (15 déc.), la première phrase ne garde que la
+  mission et « Budget: 3 points; stop at 4.5 » (ni le compte, ni qui l’a lancée, ni le réglage de la session, ni la
+  valeur d’un point). La PR demande une fusion par squash, qui garde la première copie du brief hors de `main` ; les
+  commits de la PR restent lisibles sur GitHub.
 - **Des fichiers hors de la liste du brief**, qu’aucune autre mission ne tient : `generateur/suivre.mjs`,
   `contenu/suivre.json`, `contenu/clubs.json` (les formes « de »), `etat.mjs` (la mémoire des clubs), `site.mjs` (une
   ligne), `construire.mjs` (le total de la prudence), `regarder.css` (les pastilles), l’audit du référencement (un ajout
   daté). `gabarits.mjs` n’est pas touché ; la mission B2 ne touche aucun de ces fichiers (vérifié sur sa branche).
 - **Pour le maestro** : la ligne du skill du site « 8 clubs and 8 competitions, not one more » ne décrit plus le
-  générateur : « 8 clubs in the index without a bar; every club of the 8 competitions has its page, noindex ».
+  générateur (voir la décision c ci-dessous).
+
+## Les décisions du 15 décembre
+
+- **Question 1 (chaque page de club dans Google).** Décidé par le maestro adjoint, par délégation du propriétaire (15 déc.) : pas maintenant. Une autre page de club n’entrera dans Google
+  que par une PR à part, après le premier bar publié, et seulement si elle montre un vrai bar publié qui diffuse un de
+  ses matchs et au moins 2 matchs à venir ; cette PR passe le test des 60 % au pire cas sur toutes les pages indexables.
+- **Question 2 (« Préviens-moi » sur les pages des clubs, des compétitions et des arrondissements).** Décidé par le maestro adjoint, par délégation du propriétaire (15 déc.) : oui, dans une
+  petite PR à part, après #66, #67 et la PR B13 du site ; Confidentialité liste ces pages dans la même PR. Cette mission
+  ne la commence pas : le maestro adjoint la lance une fois #66 fusionnée. `confidentialite.html` appartient à la
+  mission B13 (branche `claude/b13-confidentialite-demandes`) jusqu’à sa fusion.
+- **Les choix de B1.** Décidé par le maestro adjoint, par délégation du propriétaire (15 déc.) : les choix de B1 sont gardés (une page d’arrondissement entre dans Google dès 2 bars
+  publiés ; la page d’un club hors des huit reste en noindex et disparaît 120 jours après son dernier match, comme une
+  page de match passée (I8) ; le titre « Où regarder … à Paris » seulement avec un vrai bar).
+- **a. L’ordre des fusions du site.** Décidé par le maestro adjoint, par délégation du propriétaire (15 déc.) : #66, puis #67, puis B13 (la page Confidentialité), puis la petite PR du
+  formulaire ; au plus une PR du site ouverte à la fois modifie `confidentialite.html` ; aucune fusion et aucun passage
+  du robot lancé à la main pendant un match (aucun le mardi 15 décembre ; le mercredi 16, aucun à partir de 21 h).
+- **b. Le robot « Pages des matchs ».** Décidé par le maestro adjoint, par délégation du propriétaire (15 déc.) : il n’a plus tourné depuis le lundi 14 décembre à 15 h 53 (ses passages
+  programmés sont manqués) : le maestro du compte principal le lance à la main aujourd’hui (jamais une mission), et
+  n’ouvre la PR d’une ligne sur son fichier de l’Action que si aucun passage programmé n’apparaît d’ici le jeudi
+  17 décembre à 11 h.
+- **c. Le skill du site.** Décidé par le maestro adjoint, par délégation du propriétaire (15 déc.) : pour le maestro, dans le skill du site (côté appli, `baromatch-site`) : remplacer « 8 clubs and 8
+  competitions, not one more » par « 8 clubs and 8 competitions in the index (with 2 upcoming matches); every other
+  club of those competitions has its page, noindex until a decision opens it; no « club × city » page ».
 
 ## Fait
 
@@ -96,13 +121,9 @@ au départ, aucun signal d’alerte ensuite.
 
 ## Reprendre ici
 
-Rien à construire : la PR #66 est prête. Restent au propriétaire les deux questions de la PR (l’index des clubs hors de
-la liste ; le formulaire « Préviens-moi » sur ces pages). Pour le maestro : le robot « Pages des matchs » n’a plus
-tourné depuis le 14 décembre à 15 h 53 (aucun passage programmé depuis, d’après les Actions) ; la ligne du skill du
-site sur les « 8 clubs » ; le brief recopié dans ce dépôt public. Si `main` bouge avant la fusion : le fusionner dans la
-branche (jamais de rebase), refaire les pages (`node generateur/construire.mjs --images=exiger`), relancer la suite.
-La suite préparée : si le propriétaire dit oui à la question 1, une PR qui ouvre à Google les pages des clubs hors de
-la liste qui ont un vrai bar, avec le test des 60 % sur toutes ces pages dans le pire cas ; s’il dit oui à la question
-2, une PR qui met le formulaire sur place et ajoute ces pages à la phrase de la Confidentialité ; quand la page de la
-mission B2 (« la demande au bar ») sera en ligne, son lien dans le bloc « Pas encore de bar » des clubs et des
-arrondissements.
+Rien à construire : la PR #66 est prête, les deux questions du propriétaire sont décidées (ci-dessus) et la PR le dit.
+À la fusion : un squash. Si `main` bouge avant : le fusionner dans la branche (jamais de rebase), refaire les pages
+(`node generateur/construire.mjs --images=exiger`), relancer les suites touchées. La suite préparée : la petite PR du
+formulaire « Préviens-moi » (après #66, #67 et B13, lancée par le maestro adjoint) ; la PR qui ouvrira à Google une page
+de club hors des huit (après le premier bar publié, test des 60 % au pire cas) ; quand la page de la mission B2 (« la
+demande au bar ») sera en ligne, son lien dans le bloc « Pas encore de bar » des clubs et des arrondissements.

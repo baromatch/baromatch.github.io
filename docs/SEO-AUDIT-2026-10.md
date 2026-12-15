@@ -166,6 +166,10 @@ Ce qui a changé depuis l’audit, et ce qui tient toujours :
   des 60 % porte aussi sur deux arrondissements indexables, dans le pire cas (leurs bars annoncent les mêmes soirées).
 - **T1** : avec un vrai bar de Paris, le titre d’une page de club dit « Où regarder les matchs du PSG à Paris » ; avec
   des bars d’ailleurs seulement, « … dans un bar » ; sans bar, toujours « quand ».
+- **Toutes les pages de club dans Google ?** Décidé par le maestro adjoint, par délégation du propriétaire
+  (15 déc.) : pas maintenant. Une autre page de club n’entrera dans Google que par une PR à part, après le premier bar
+  publié, et seulement si elle montre un vrai bar publié qui diffuse un de ses matchs et au moins 2 matchs à venir ;
+  cette PR passe le test des 60 % au pire cas sur toutes les pages indexables.
 - **Le plan du site** ne reçoit que les pages indexables, comme avant : aucune nouvelle page tant qu’aucun bar n’est
   publié. La prudence du passage (« jamais plus de la moitié des pages supprimées d’un coup ») ne compte pas ces pages
   dans son total, pour garder le même seuil sur les pages des matchs.

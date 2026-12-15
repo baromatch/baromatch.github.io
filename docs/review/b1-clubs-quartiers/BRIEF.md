@@ -1,13 +1,17 @@
 # Le brief de la mission B1 : les pages des clubs et des quartiers
 
-Recopié du brief de la mission, mot pour mot, sauf ce que ce dépôt public ne publie pas : les renvois au dépôt privé
-où vit l’appli (son nom, ses branches, ses chemins et ses documents, les identifiants de commit, le signe de section,
-deux mots de la liste du test). Chacun est remplacé par un mot entre crochets. Ce dépôt est public et
-`tests/documents-publics.spec.mjs` les refuse ; le brief entier reste dans la session de la mission, chez le maestro.
+Recopié du brief de la mission, mot pour mot, sauf ce que ce dépôt public ne publie pas :
+- les renvois au dépôt privé où vit l’appli (son nom, ses branches, ses chemins et ses documents, les identifiants de
+  commit, le signe de section, deux mots de la liste du test) : chacun est remplacé par un mot entre crochets
+  (`tests/documents-publics.spec.mjs` les refuse) ;
+- les détails de fonctionnement de la première phrase (qui a lancé la mission, depuis quel compte, le réglage de la
+  session, la valeur d’un point), retirés le 15 décembre sur décision du maestro adjoint.
+
+Le brief entier reste dans la session de la mission, chez le maestro.
 
 ---
 
-You are the chief of mission B1 « Site : pages des clubs et des quartiers » for Baromatch, on the owner's other account. The deputy maestro of this account launches you on Tue 15 Dec 2026 around 05 h 40 (Paris), from the section « Pour l'autre compte (15 déc.) » of the main account's état du jour ([l’état du jour, sur la branche du maestro du 14 déc., dans le dépôt privé], [commit]; reviewed by the Monday maestro at 15 h 13: valid as is). The main account's maestro wrote the brief below; the deputy only added the « Deputy » lines. Setting: default model, effort max. Budget: 3 points (1 point ≈ 30 $ of your session's `total_cost_usd`); stop at 4.5.
+You are the chief of mission B1 « Site : pages des clubs et des quartiers » for Baromatch. Budget: 3 points; stop at 4.5.
 
 **Deputy.**
 - Repo `baromatch/baromatch.github.io` (the site, baromatch.fr), your branch `claude/b1-clubs-quartiers`, started from `main` at [le commit du 14 déc.] (14 Dec, the « Pages des matchs » robot's 15 h 53 update). Your PR is a draft to `main`. The robot « Pages des matchs » runs on each push to `main` that touches `generateur/**`: you never push to `main` and never run the robot; before you write « prête », merge `main` into your branch (never rebase, never force push) and rerun the checks.

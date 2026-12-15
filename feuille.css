@@ -18,7 +18,7 @@
   --trait: rgba(255, 255, 255, 0.1); --focus: var(--ambre); --encre-volet: #F2ECE1;
   color-scheme: dark; position: relative; isolation: isolate; overflow: hidden; color: var(--texte);
   border-radius: 20px;
-  /* La lumière chaude vient d'en haut à gauche (ADN § 4) ; le verre garde son bord et son reflet, même sans transparence. */
+  /* La lumière chaude vient d'en haut à gauche ; le verre garde son bord et son reflet, même sans transparence. */
   background: radial-gradient(120% 70% at 0% 0%, rgba(255, 214, 160, 0.1), rgba(255, 214, 160, 0) 60%), linear-gradient(180deg, #161821, var(--nuit) 9rem) var(--nuit);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.06), 0 2px 3px rgba(10, 11, 16, 0.32), 0 30px 50px -28px rgba(70, 38, 4, 0.55);
 }
@@ -28,8 +28,8 @@
 .tableau__halos{ position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; opacity: 0.5; pointer-events: none; }
 .tableau{ padding: 14px 16px 16px; }
 .tableau__tete{ display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; padding-bottom: 10px; border-bottom: 1px solid var(--trait); }
-.tableau__quand, .tableau__lieu{ margin: 0; font-size: 0.75rem; font-weight: 720; line-height: 1.3; letter-spacing: 0.1em; text-transform: uppercase; }
-.tableau__lieu{ color: var(--texte-discret); font-weight: 650; letter-spacing: 0.08em; }
+.tableau__quand, .tableau__lieu{ margin: 0; font-size: 0.875rem; font-weight: 720; line-height: 1.3; letter-spacing: 0.02em; }
+.tableau__lieu{ color: var(--texte-discret); font-weight: 650; }
 .tableau__corps{ display: grid; gap: 12px; padding-top: 14px; }
 .tableau__heure{ container-type: inline-size; min-width: 0; }
 .tableau__reste{ margin: 10px 0 0; font-size: 1.25rem; font-weight: 650; line-height: 1.25; font-variant-numeric: tabular-nums; text-wrap: balance; }
@@ -124,7 +124,7 @@
 .sept{ position: relative; display: grid; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--trait); color: var(--texte); text-decoration: none; }
 .sept__jours{ display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .sept__jour{ display: grid; justify-items: center; align-content: end; gap: 4px; min-width: 0; padding: 8px 2px 10px; border-radius: 8px; background: linear-gradient(180deg, #1D2029, #12141A); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); color: var(--texte-doux); }
-.sept__nom{ order: -1; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.sept__nom{ order: -1; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.02em; }
 .sept__pile{ display: none; width: 22px; height: auto; overflow: visible; }
 .sept__sol{ fill: rgba(255, 255, 255, 0.28); }
 .sept__n{ color: var(--texte); font-size: 1.25rem; font-weight: 760; font-stretch: 86%; line-height: 1; font-variant-numeric: tabular-nums; }
@@ -166,7 +166,7 @@ html.avec-bandeau{ scroll-padding-top: 76px; }
 @supports (animation-timeline: view()){
   @media screen and (min-width: 22.5em) and (max-width: 44.99em) and (min-height: 25em){
     .bandeau{ top: auto; bottom: 0; }
-    .bandeau__barre{ padding: 6px max(8px, 50vw - 16rem) calc(var(--bandeau) + max(4px, var(--zone-basse)) + 7px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14); transform: translateY(100%); }
+    .bandeau__barre{ padding: 6px max(16px, 50vw - 16rem) calc(var(--bandeau) + max(4px, var(--zone-basse)) + 7px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14); transform: translateY(100%); }
     html.avec-bandeau{ scroll-padding-top: auto; scroll-padding-bottom: calc(var(--bandeau) + max(4px, var(--zone-basse)) + var(--fondu) + 78px); }
     html.avec-bandeau .pied{ padding-bottom: calc(40px + var(--bandeau) + var(--zone-basse) + 74px); }
   }

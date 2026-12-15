@@ -50,9 +50,10 @@ const NUIT = {
 };
 const OFFRE = { title: 'Menu du match', priceCents: 1200, until: '2026-12-15T21:00:00.000Z', hasAlcohol: true };
 
-// Une soirée, avec ses écarts ; la série numérote : la première est celle du contrat (match_lens_lille).
+// Une soirée, avec ses écarts ; la série numérote chaque soirée et son match : la première est celle du contrat
+// (match_lens_lille), les suivantes match_n2, match_n3… (nuit() porte toujours le match du contrat : la série le remplace).
 const nuit = (plus = {}) => ({ ...NUIT, ...plus });
-const serie = (...soirees) => soirees.map((s, i) => ({ ...s, id: `night_${i + 1}`, matchId: s.matchId ?? (i === 0 ? NUIT.matchId : `match_n${i + 1}`) }));
+const serie = (...soirees) => soirees.map((s, i) => ({ ...s, id: `night_${i + 1}`, matchId: i === 0 ? NUIT.matchId : `match_n${i + 1}` }));
 const reponse = (nights = serie(nuit()), bar = BAR) => ({ bar, nights });
 
 // L’API simulée : une réponse par appel, dans l’ordre (la dernière se répète). Une réponse : { statut, corps },

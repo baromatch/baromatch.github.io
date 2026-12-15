@@ -7,7 +7,7 @@
      que tablee.js et demande.js lisent (même hôte que API dans ces deux scripts) ; l’empreinte du script de tête, et celle
      du style de la demande (dans la page : une feuille de plus retarderait le premier affichage de chaque lien). Une retouche d’un script ou
      d’un style en ligne change son empreinte : tests/politique-de-securite.spec.mjs donne la nouvelle. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-faaWJIm87Wz9P+4dCKxBxmLhkgzkGC6v8/1ZQK6/qUk='; style-src 'self' 'sha256-dZrCRAoFaj9bS8Vg+ZVUYGVxDcf6lkKNYYRl6vBZSfM='; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-k6VezSpL369tmtMOTkUp5zuSBiwta91BSsiNsfElGwU='; style-src 'self' 'sha256-dZrCRAoFaj9bS8Vg+ZVUYGVxDcf6lkKNYYRl6vBZSfM='; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>Page introuvable — Baromatch</title>
 <meta name="description" content="Le match, le bar, l’heure et la bande : ouvre le lien, même sans l’appli.">
 <meta name="theme-color" content="#0A0B10">
@@ -17,6 +17,7 @@
 <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/tablee-vote.css">
+<link rel="stylesheet" href="/bar-du-lien.css">
 <style>/* La page d’une demande de bande (/d/‹code›, demande.js) : au jour ; hors d’une demande, rien ne s’affiche. */
 .demande{ display: none; }
 .est-demande .perdu__introuvable, .est-demande .perdu > .verre{ display: none; }
@@ -58,16 +59,21 @@
 <script>/* Le lien d’une tablée (/t/‹code›, voir /tablee.js) et celui d’une demande de bande à un bar (/d/‹code›, voir
    /demande.js) passent par cette page. La demande, faite pour un patron, prend le thème des pages des bars (jour). L’API
    ne répond qu’à l’origine exacte https://baromatch.fr : depuis www ou http, on y renvoie d’abord, même chemin (comme
-   pour-les-bars-amorce.js), et ces scripts ne demandent rien (data-renvoi). Une retouche de ce script change son
-   empreinte dans script-src. */
+   pour-les-bars-amorce.js), et ces scripts ne demandent rien (data-renvoi). Le lien d’un bar (/b/‹nom›) aussi, au jour :
+   son script, /bar-du-lien.js, ne se charge que là. Une retouche de ce script change son empreinte dans script-src. */
 (function () {
   var racine = document.documentElement;
   var hote = location.hostname.replace(/\.$/, "").toLowerCase();
   if (/^\/t\//.test(location.pathname)) racine.classList.add("est-tablee");
   if (/^\/d\//.test(location.pathname)) racine.classList.add("est-demande", "jour");
+  if (/^\/b\//.test(location.pathname)) racine.classList.add("est-bar", "jour");
   if ((hote === "baromatch.fr" || /\.baromatch\.fr$/.test(hote)) && location.origin !== "https://baromatch.fr") {
     racine.setAttribute("data-renvoi", "");
     location.replace("https://baromatch.fr" + location.pathname + location.search + location.hash);
+  } else if (racine.classList.contains("est-bar")) {
+    var script = document.createElement("script");
+    script.src = "/bar-du-lien.js";
+    document.head.appendChild(script);
   }
 })();
 </script>
@@ -117,6 +123,7 @@
     <!-- Sans JavaScript, le lien d’une tablée (/t/‹code›) arrive ici aussi : la page dit ce qu’il reste à faire. -->
     <noscript><p class="perdu__sans-js">Tu as ouvert le lien d’une tablée&nbsp;? Il faut JavaScript pour afficher l’invitation ou voter. Sans lui, demande le bar et l’heure à la personne qui t’invite.</p></noscript>
     <noscript><p>Une bande t’a envoyé ce lien pour venir dans ton bar&nbsp;? Sa demande s’affiche avec JavaScript. Sans lui, tout est sur <a href="/pour-les-bars.html">la page des bars</a>.</p></noscript>
+    <noscript><p>Tu as ouvert le lien d’un bar&nbsp;? Ses matchs s’affichent avec JavaScript.</p></noscript>
     <!-- GitHub Pages sert cette page à n’importe quelle adresse inconnue, même profonde : chaque lien part de la racine
          (« /ce-soir/ », jamais « ce-soir/ »). Une ville de generateur/contenu/villes.json s’ajoute ici aussi
          (tests/page-introuvable.spec.mjs le vérifie). -->
@@ -218,6 +225,14 @@
         <a class="demande__plus" href="/pour-les-bars.html" rel="noreferrer">Tout sur Baromatch pour les bars</a>
       </section>
     </div>
+  </div>
+  <!-- La page d’un bar (/b/‹nom›) : le lien qu’un bar colle dans un groupe de supporters, puis le QR de son affiche.
+       bar-du-lien.js y écrit le bar, ses soirées, ses places et son offre ; sans lui, bar-du-lien.css montre cette
+       phrase au bout de 5 s. Aucune personne : rien n’est gardé, personne n’est suivi. -->
+  <div class="bar-lien" id="bar-lien" hidden>
+    <p class="bar-lien__sur">Sur Baromatch</p>
+    <h1 class="titre-section bar-lien__titre" id="bar-lien-titre" tabindex="-1">Impossible de lire la page du bar.</h1>
+    <p class="bar-lien__etat" id="bar-lien-etat" role="status">Recharge la page pour réessayer.</p>
   </div>
 </main>
 <!-- pied:debut -->

@@ -37,7 +37,7 @@ const DEMANDE = {
     away: { slug: 'om', canonicalName: 'Olympique de Marseille', kind: 'CLUB', countryCode: 'FR' },
   },
   bandSize: 8,
-  barName: 'Le Comptoir du Canal',
+  barName: 'Les Copains du Canal',
   barArea: 'rue de Lancry',
   zoneLabel: 'Paris 10e',
   claimed: false,
@@ -86,7 +86,7 @@ const POINTS = [
 const PROPOSER = 'Propose ton bar en une minute, avec le formulaire de la page des bars. Une personne de Baromatch te répond sous 48 h.';
 const SI_OUVERTE = 'Une fois ta soirée publiée sur Baromatch, la bande y garde ses places. En attendant, tu peux répondre directement à la personne qui t’a envoyé ce lien.';
 const SUITE = (titrePrendre, ouverte) => ['Baromatch, en vingt secondes', ...POINTS, titrePrendre, PROPOSER, ...(ouverte ? [SI_OUVERTE] : []), 'Proposer mon bar', 'Tout sur Baromatch pour les bars'];
-const CARTE = ['Le match', 'PSG – OMJeudi 17 décembre, coup d’envoi à 21 h', 'La bande', '8 personnes', 'Le bar', 'Le Comptoir du Canalrue de Lancry, Paris 10e', 'Le code', 'K7M2 P8QX'];
+const CARTE = ['Le match', 'PSG – OMJeudi 17 décembre, coup d’envoi à 21 h', 'La bande', '8 personnes', 'Le bar', 'Les Copains du Canalrue de Lancry, Paris 10e', 'Le code', 'K7M2 P8QX'];
 
 test('demande ouverte : la carte, Baromatch en vingt secondes, puis « Prendre la demande » vers le formulaire des bars', async ({ page }) => {
   const demandes = await ouvrir(page, LIEN, { statut: 200, corps: demande() });
@@ -236,7 +236,7 @@ test('rien n’est gardé, personne n’est suivi : ni stockage ni cookie, une d
 });
 
 test('accessibilité (WCAG A et AA), au téléphone puis en grand, avec le texte à 200 % sans débordement', async ({ page }) => {
-  await ouvrir(page, LIEN, { statut: 200, corps: demande({ barName: 'La Taverne des Supporters du Faubourg', barArea: '128 rue du Faubourg-Saint-Antoine' }) });
+  await ouvrir(page, LIEN, { statut: 200, corps: demande({ barName: 'Le Grand Comptoir des Supporters d’Alvène', barArea: '128 rue du Faubourg-Saint-Antoine' }) });
   await expect(page.locator('#demande-carte')).toBeVisible();
   expect(await violationsAxe(page)).toEqual([]);
   await page.setViewportSize({ width: 1280, height: 800 });

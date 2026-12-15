@@ -20,9 +20,10 @@ const QUI_VOIT = 'Toute personne qui a le lien d’une de tes demandes à un bar
 const SECTION = [
   'Si tu es connecté, tu peux envoyer une demande à un bar qui n’est pas encore sur Baromatch, pour y voir un match avec ta bande. '
     + 'On garde le match, combien vous êtes, et le bar tel que tu le nommes : son nom et, si tu les donnes, sa rue ou son quartier, '
-    + 'tels que tu les tapes, et son arrondissement si le code postal ou la rue que tu donnes en nomme un. '
+    + 'tels que tu les tapes, et son arrondissement si le code postal, la rue ou le quartier que tu donnes en nomme un. '
     + 'On garde aussi où en est ta demande, le bar qui la prend, les dates et ton compte. '
-    + 'Ta demande compte en plus comme un « Je veux le voir » pour ce match.',
+    + 'Ta demande compte en plus comme un « Je veux le voir » pour ce match, avec ta bande et l’arrondissement du bar si on l’a, '
+    + 'à la place de ceux que tu avais déjà donnés ; il reste si tu retires ta demande.',
   'Baromatch n’écrit jamais au bar : c’est toi qui lui envoies le lien de ta demande.',
   'Qui la voit : toute personne qui a son lien (ou son code) voit le match, son heure, combien vous êtes, le bar tel que tu l’as nommé '
     + '(son nom, et sa rue, son quartier ou son arrondissement si on les a) et où en est la demande '
@@ -41,11 +42,13 @@ const SUPPRESSION = 'Tes sessions, tes jetons de notifications, les matchs que t
 // Le site : la page d’une demande, juste après le vote « On va où ? ».
 const PAGE_DEMANDE = 'Quand tu ouvres le lien d’une demande (baromatch.fr/d/…), la page lit la demande sur notre serveur, sans cookie, '
   + 'et ne garde rien sur ton appareil. Elle montre ce que dit « Tes demandes aux bars », sans aucun pseudo.';
-// « Les demandes des bars » : la ligne validée de l’effacement automatique (l’inscription d’un bar par lui-même), sous son
-// propre titre, après la liste du formulaire (dont le texte, validé, reste tel quel : confidentialite-bars.spec.mjs).
+// L’inscription d’un bar par lui-même : la ligne validée de l’effacement automatique, sous son propre titre, juste après
+// « Les demandes des bars » (le formulaire, dont le texte validé reste tel quel : confidentialite-bars.spec.mjs). Une
+// correction : l’inscription jamais confirmée est effacée une à deux heures après ses 15 minutes (l’effacement passe une
+// fois par heure, et efface ce qui a fini depuis plus d’une heure), et non « dans l’heure ».
 const INSCRIPTION_TITRE = 'Si ton bar s’inscrit tout seul';
 const INSCRIPTION = 'Quand ton bar s’inscrit tout seul, ce que tu tapes (le nom et l’adresse du bar, son SIRET, ton prénom, ton e-mail '
-  + 'et ton téléphone) attend 15 minutes le code envoyé à ton e-mail, puis est effacé dans l’heure si tu ne l’as pas donné. '
+  + 'et ton téléphone) attend 15 minutes le code envoyé à ton e-mail, puis est effacé une à deux heures plus tard si tu ne l’as pas donné. '
   + 'Une fois ton bar inscrit, son SIRET, ton prénom et ton téléphone restent avec sa demande d’inscription, '
   + 'pour que Baromatch vérifie le bar : effacés avec ton compte, ou au bout de 12 mois.';
 
@@ -120,13 +123,18 @@ test('le site : la page d’une demande, après le vote « On va où ? » et ava
   await expect(page.locator('#page-demande + p a')).toHaveAttribute('href', '#demandes-aux-bars');
 });
 
-test('« Les demandes des bars » : l’inscription d’un bar par lui-même, sous son titre, après la liste du formulaire', async ({ page }) => {
+test('l’inscription d’un bar par lui-même : sous son propre titre, juste après « Les demandes des bars », sans lien', async ({ page }) => {
   await page.goto(PAGE);
-  // Le formulaire d’abord (son introduction et sa liste, inchangées), puis l’inscription, puis la section suivante.
-  expect(await suite(page, 'h2#bars')).toEqual(['P', 'UL', 'H3#inscription-du-bar', 'P']);
-  await expect(page.locator('h3#inscription-du-bar')).toHaveText(INSCRIPTION_TITRE);
+  // « Les demandes des bars » garde son introduction et sa liste, et rien d’autre ; puis l’inscription, un paragraphe ;
+  // puis « Les bars que nous contactons ».
+  expect(await suite(page, 'h2#bars')).toEqual(['P', 'UL']);
+  await expect(page.locator('h2#inscription-du-bar')).toHaveText(INSCRIPTION_TITRE);
+  const titres = await page.locator('main h2').evaluateAll((h) => h.map((e) => e.id));
+  expect(titres.indexOf('inscription-du-bar')).toBe(titres.indexOf('bars') + 1);
+  expect(titres.indexOf('bars-contactes')).toBe(titres.indexOf('inscription-du-bar') + 1);
+  expect(await suite(page, 'h2#inscription-du-bar')).toEqual(['P']);
   expect(normaliser(await page.locator('#inscription-du-bar + p').textContent())).toBe(INSCRIPTION);
-  await expect(page.locator('h2#bars ~ h2').first()).toHaveAttribute('id', 'bars-contactes');
+  await expect(page.locator('#inscription-du-bar + p a')).toHaveCount(0);
 });
 
 test('les espaces insécables : avant « : » et « ; », dans les guillemets, entre un nombre et son unité', async ({ page }) => {

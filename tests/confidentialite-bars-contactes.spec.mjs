@@ -15,11 +15,12 @@ const POINTS = [
   'Tes droits : voir, corriger ou effacer ces données, à la même adresse. Si tu estimes que tes droits ne sont pas respectés, tu peux saisir la CNIL sur cnil.fr.',
 ];
 
-test('la section des bars contactés dit le texte validé, entre les demandes des bars et « Tes droits »', async ({ page }) => {
+test('la section des bars contactés dit le texte validé, après les demandes des bars et l’inscription d’un bar, avant « Tes droits »', async ({ page }) => {
   await page.goto('/confidentialite.html#bars-contactes');
   await expect(page.locator('h2#bars-contactes')).toHaveText('Les bars que nous contactons');
   const ordre = await page.locator('main h2').evaluateAll((h) => h.map((e) => e.id));
-  expect(ordre.indexOf('bars-contactes')).toBe(ordre.indexOf('bars') + 1);
+  expect(ordre.indexOf('inscription-du-bar')).toBe(ordre.indexOf('bars') + 1);
+  expect(ordre.indexOf('bars-contactes')).toBe(ordre.indexOf('inscription-du-bar') + 1);
   expect(ordre.indexOf('droits')).toBe(ordre.indexOf('bars-contactes') + 1);
   const points = (await page.locator('#bars-contactes + p + ul > li').allTextContents()).map(normaliser);
   expect(points).toEqual(POINTS);

@@ -57,7 +57,8 @@ export const prevenirIndexNow = async (adresses, { reglages = reglagesIndexNow()
 // envoyer des pages. Rien n’a été envoyé et la dernière publication est déjà celle de ce commit : rien à faire
 // (« deja »). Sinon (une publication précédente ratée, par exemple), la publication est demandée, puis suivie à
 // l’adresse que la demande renvoie (pas « latest », qui peut être l’ancienne) jusqu’à celle de ce commit : « publie »,
-// ou « en cours » après 10 minutes. Une publication en erreur est une erreur.
+// ou « en cours » après 10 minutes. Une publication en erreur est une erreur, sauf si c’est la suivie qui a été
+// annulée et remplacée : la dernière publication du même commit décide.
 export const publierLesPages = async ({
   depot, jeton, commit, envoye, appeler = fetch, attendre = (ms) => new Promise((resoudre) => setTimeout(resoudre, ms)),
   attenteMax = ATTENTE_MAX_MS, journal = console.log,
@@ -77,7 +78,7 @@ export const publierLesPages = async ({
   }
   const demande = await appeler(`${GITHUB}/repos/${depot}/pages/builds`, { method: 'POST', headers: entetes });
   if (!demande.ok) throw new Error(`GitHub Pages refuse la demande de publication (${demande.status}) : ${await demande.text()}`);
-  const { url: suivie } = await demande.json();
+  let { url: suivie } = await demande.json();
   journal('Publication demandée à GitHub Pages.');
   const debut = Date.now();
   let attendu = 0;
@@ -91,7 +92,24 @@ export const publierLesPages = async ({
       journal('Les pages sont en ligne.');
       return 'publie';
     }
-    if (publication.status === 'errored') throw new Error(`La publication a échoué : ${publication.error?.message ?? 'sans détail'}`);
+    if (publication.status === 'errored') {
+      // Une publication annulée puis remplacée par la suivante (deux envois rapprochés) finit en erreur alors que celle
+      // du même commit se fait : on relit la dernière publication. Celle du commit est en ligne, ou en cours (on la
+      // suit, dans le même temps d’attente), ou en erreur aussi (une vraie panne). Sinon l’erreur reste l’erreur.
+      const derniere = suivie === `${GITHUB}/repos/${depot}/pages/builds/latest` ? null : await lire(`${GITHUB}/repos/${depot}/pages/builds/latest`);
+      if (derniere && (!commit || derniere.commit === commit)) {
+        if (derniere.status === 'built') {
+          journal('Les pages sont en ligne.');
+          return 'publie';
+        }
+        if (derniere.status !== 'errored') {
+          suivie = `${GITHUB}/repos/${depot}/pages/builds/latest`;
+          continue;
+        }
+        throw new Error(`La publication a échoué : ${derniere.error?.message ?? 'sans détail'}`);
+      }
+      throw new Error(`La publication a échoué : ${publication.error?.message ?? 'sans détail'}`);
+    }
   }
   journal('La publication n’est pas finie après 10 minutes : elle continue sans nous, IndexNow attendra le prochain passage.');
   return 'en cours';

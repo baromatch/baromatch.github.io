@@ -353,7 +353,8 @@ a:hover{ color: var(--goutte); }
   font-weight: 600;
   color: var(--texte-doux);
 }
-.attente__ville input:checked + span{ border-color: var(--ambre); background: rgba(255, 177, 61, 0.12); color: var(--texte); }
+/* La ville choisie : une puce blanche au texte de nuit, jamais ambre (un choix n’est ni l’action ni la place). */
+.attente__ville input:checked + span{ border-color: var(--blanc-nuit); background: var(--blanc-nuit); color: var(--nuit); }
 .attente__ville input:checked + span::before{
   content: "";
   width: 9px;
@@ -1025,7 +1026,8 @@ html:has(form:target, section:target form) .pied{ padding-bottom: 40px; }
 .jour .attente__champ{ background: transparent; }
 }
 .jour .attente__ville span{ background: var(--carte); }
-.jour .attente__ville input:checked + span{ border-color: var(--texte); background: rgba(255, 177, 61, 0.24); }
+.jour .attente__ville span{ box-shadow: none; }
+.jour .attente__ville input:checked + span{ padding: 0 calc(max(8px, 0.57em) - 1px); border: 2px solid var(--nuit); background: #FFFFFF; color: var(--nuit); }
 .jour .film__cadre{ box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 24px 60px -24px rgba(10, 11, 16, 0.22); }
 .jour .bars{ background: var(--carte); border-block: 1px solid var(--trait); }
 .jour .exemple{ color: #F7F7F9; }

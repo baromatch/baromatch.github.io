@@ -7,9 +7,9 @@
      que tablee.js et demande.js lisent (même hôte que API dans ces deux scripts) ; l’empreinte du script de tête, et celle
      du style de la demande (dans la page : une feuille de plus retarderait le premier affichage de chaque lien). Une retouche d’un script ou
      d’un style en ligne change son empreinte : tests/politique-de-securite.spec.mjs donne la nouvelle. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-faaWJIm87Wz9P+4dCKxBxmLhkgzkGC6v8/1ZQK6/qUk='; style-src 'self' 'sha256-ymJHpZpcGQHMj7DiCFkThkATtZqUUm36Va02bdEpf+s='; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-faaWJIm87Wz9P+4dCKxBxmLhkgzkGC6v8/1ZQK6/qUk='; style-src 'self' 'sha256-dZrCRAoFaj9bS8Vg+ZVUYGVxDcf6lkKNYYRl6vBZSfM='; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>Page introuvable — Baromatch</title>
-<meta name="description" content="Vote pour le bar où voir le match, ou retrouve ta table : le bar, l’heure, les places. Ouvre le lien, même sans l’appli.">
+<meta name="description" content="Le match, le bar, l’heure et la bande : ouvre le lien, même sans l’appli.">
 <meta name="theme-color" content="#0A0B10">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
@@ -25,45 +25,23 @@
 @supports (height: 100svh){
 .est-demande .perdu{ min-height: 100svh; }
 }
-.est-demande:not([data-demande]) .demande__etat:empty{ display: block; min-height: 1lh; }
+.est-demande:not([data-demande]) .demande__etat:empty{ min-height: 1lh; }
 .est-demande:not([data-demande]) .demande__suite{ visibility: hidden; animation: demande-secours 0s linear 5s forwards; }
 @keyframes demande-secours{ to{ visibility: visible; } }
 .demande{ max-width: 34rem; margin: 0 auto; }
 .demande p{ margin: 0; max-width: none; color: var(--texte-doux); }
-.demande .demande__sur{ margin: 0 0 14px; color: var(--texte-doux); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; }
+.demande .demande__sur{ margin: 0 0 14px; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; }
 .demande .demande__titre{ margin: 0; max-width: none; font-size: clamp(2.25rem, 8vw, 3.25rem); overflow-wrap: anywhere; }
 .demande .demande__etat{ margin-top: 16px; }
-.demande .demande__etat:empty{ display: none; }
-.demande__carte{
-  margin: 28px 0 0;
-  padding: 4px 20px;
-  border: 1px solid var(--trait);
-  border-radius: 24px;
-  background: var(--carte);
-  box-shadow: var(--ombre-carte);
-}
-.demande__carte[hidden], .demande [hidden]{ display: none; }
+.demande__carte{ margin: 28px 0 0; padding: 4px 20px; border: 1px solid var(--trait); border-radius: 24px; background: var(--carte); box-shadow: var(--ombre-carte); }
+.demande [hidden]{ display: none; }
 .demande__ligne{ padding: 14px 0; border-bottom: 1px solid var(--trait); }
 .demande__ligne:last-child{ border-bottom: 0; }
 .demande__carte dt{ color: var(--texte-discret); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; }
 .demande__carte dd{ margin: 4px 0 0; font-size: 1.125rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
 .demande__carte dd span{ display: block; margin-top: 2px; color: var(--texte-doux); font-size: 1rem; font-weight: 500; }
-#demande-code{ font-variant-numeric: tabular-nums; letter-spacing: 0.06em; }
-.demande__reessayer{
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  margin-top: 20px;
-  padding: 0 24px;
-  border: 1px solid var(--verre-bord-fort);
-  border-radius: 999px;
-  background: var(--verre);
-  color: var(--texte);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
+.demande__reessayer{ display: inline-flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 20px; padding: 0 24px; border: 1px solid var(--verre-bord-fort); border-radius: 999px; background: var(--verre); color: var(--texte); font: inherit; font-weight: 700; cursor: pointer; }
+.demande .demande__repondre{ margin-top: 20px; color: var(--texte); font-weight: 600; }
 .demande__bloc{ margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--trait); }
 .demande__bloc h2{ margin: 0 0 10px; font-size: 1.25rem; line-height: 1.25; }
 .demande__bloc p + p{ margin-top: 8px; }
@@ -93,14 +71,15 @@
   }
 })();
 </script>
-<!-- Les aperçus d’un lien de tablée (WhatsApp, iMessage…) lisent ces balises sans lancer tablee.js. Le lien d’une demande de bande
-     (/d/‹code›, demande.js) passe par la même page, donc par le même aperçu : des mots qui parleraient aussi au patron sont une
-     décision du propriétaire, posée dans la PR de la demande. Pas d’adresse canonique : cette page répond à toutes les adresses inconnues. -->
+<!-- Les aperçus d’un lien (WhatsApp, iMessage…) lisent ces balises sans lancer de script : les mêmes mots pour chaque lien que
+     sert cette page, l’invitation d’une tablée, son vote, et la demande d’une bande au patron d’un bar (/d/‹code›, demande.js) ;
+     chacun doit être vrai pour chacun (« Une tablée t’attend » : la table du fan, ou la bande qui attend la réponse du bar). Pas
+     d’adresse canonique : cette page répond à toutes les adresses inconnues. -->
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:site_name" content="Baromatch">
 <meta property="og:title" content="Une tablée t’attend — Baromatch">
-<meta property="og:description" content="Vote pour le bar où voir le match, ou retrouve ta table : le bar, l’heure, les places. Ouvre le lien, même sans l’appli.">
+<meta property="og:description" content="Le match, le bar, l’heure et la bande : ouvre le lien, même sans l’appli.">
 <meta property="og:image" content="https://baromatch.fr/img/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -204,13 +183,13 @@
     </div>
   </div>
   <!-- La page d’une demande de bande (/d/‹code›) : un fan l’envoie au patron d’un bar qui n’est pas encore sur Baromatch.
-       Dans l’ordre où le patron en a besoin : la demande (le match, la bande, le bar qu’elle a nommé, le code), Baromatch
-       en vingt secondes, puis le chemin pour la prendre, le formulaire de « Pour les bars ». demande.js montre ou cache
-       chaque bloc selon l’état (en attente, ouverte, prise, retirée, terminée, lien inconnu, panne) ; sans lui, tout
-       reste là, sauf la carte. Aucune personne : ni le pseudo du fan, ni son nom ; rien n’est gardé, personne n’est
-       suivi, et les liens partent sans l’adresse de la page, qui porte le code (rel="noreferrer"). Chaque phrase sur
-       Baromatch est déjà dite par « Pour les bars » (gratuit pendant le lancement, réponse sous 48 h, le reste de la salle
-       au bar) : rien de plus n’est promis ici. -->
+       Dans l’ordre où le patron en a besoin : la demande (le match, la bande, le bar qu’elle a nommé) et son premier
+       geste (répondre à la personne qui organise), Baromatch en vingt secondes, puis « Proposer mon bar », vers le
+       formulaire de « Pour les bars ». demande.js montre ou cache chaque bloc selon l’état (en attente, ouverte, prise,
+       retirée, terminée, lien inconnu, panne) ; sans lui, tout reste là, sauf la carte. Aucune personne : ni le pseudo du
+       fan, ni son nom ; rien n’est gardé, personne n’est suivi, et les liens partent sans l’adresse de la page, qui porte
+       le code (rel="noreferrer"). Chaque phrase sur Baromatch est déjà dite par « Pour les bars » ; celle de l’appli en
+       test est réécrite le jour des stores (generateur/contenu/appli.json). -->
   <div class="demande" id="demande">
     <p class="demande__sur">Pour ton bar</p>
     <h1 class="titre-section demande__titre" id="demande-titre" tabindex="-1">Une bande veut venir chez toi.</h1>
@@ -219,22 +198,22 @@
       <div class="demande__ligne"><dt>Le match</dt><dd id="demande-match"></dd></div>
       <div class="demande__ligne"><dt>La bande</dt><dd id="demande-taille"></dd></div>
       <div class="demande__ligne"><dt>Le bar</dt><dd id="demande-bar"></dd></div>
-      <div class="demande__ligne"><dt>Le code</dt><dd id="demande-code"></dd></div>
     </dl>
     <button class="demande__reessayer" id="demande-reessayer" type="button" hidden>Réessayer</button>
     <div class="demande__suite" id="demande-suite">
+      <p class="demande__repondre" id="demande-si-ouverte" hidden>Pour cette soirée, réponds directement à la personne qui t’a envoyé ce lien&nbsp;: c’est elle qui organise.</p>
       <section class="demande__bloc" aria-labelledby="demande-baromatch-titre">
         <h2 id="demande-baromatch-titre">Baromatch, en vingt secondes</h2>
         <ul class="demande__points">
           <li>Les fans y trouvent un bar qui diffuse leur match, et y gardent leur place.</li>
           <li>Tu choisis tes matchs et combien de places tu ouvres. Le reste de ta salle reste à toi.</li>
           <li>Le soir même, tu vois qui arrive. Gratuit pendant le lancement, sans engagement.</li>
+          <li>L’appli est en test sur iPhone et Android&nbsp;: elle arrive bientôt sur les stores, d’abord à Paris.</li>
         </ul>
       </section>
       <section class="demande__bloc" aria-labelledby="demande-prendre-titre">
-        <h2 id="demande-prendre-titre">Prendre la demande</h2>
+        <h2 id="demande-prendre-titre">Ton bar sur Baromatch</h2>
         <p>Propose ton bar en une minute, avec le formulaire de la page des bars. Une personne de Baromatch te répond sous 48&nbsp;h.</p>
-        <p id="demande-si-ouverte" hidden>Une fois ta soirée publiée sur Baromatch, la bande y garde ses places. En attendant, tu peux répondre directement à la personne qui t’a envoyé ce lien.</p>
         <a class="capsule demande__bouton" href="/pour-les-bars.html#proposer" rel="noreferrer">Proposer mon bar</a>
         <a class="demande__plus" href="/pour-les-bars.html" rel="noreferrer">Tout sur Baromatch pour les bars</a>
       </section>

@@ -5,8 +5,9 @@ Mis à jour après chaque pas poussé (la session peut s’arrêter d’un coup)
 dossier. Rien n’est en ligne : le maestro du compte principal fusionne, jamais cette session. Budget 2,5 points, arrêt
 à 3,75. Ce dépôt est public : ni ce fichier ni la PR ne disent rien d’interne à l’appli (où vit son code, ses branches, ses documents).
 
-**Reprendre ici** : (b), (a) et (c) sont faits et vérifiés ; suivent les captures, la critique à froid, la fusion de
-`main` dans la branche, les suites touchées trois fois, puis la PR. Lire « Le plan », puis « Fait ».
+**Reprendre ici** : (b), (a), (c), les captures et la critique à froid (et ses corrections) sont faits ; suivent la suite
+entière une fois, la fusion de `main` dans la branche s’il a bougé, les suites touchées trois fois de suite, puis la PR
+(brouillon, « prête #N — fusionnable : oui » en première ligne). Lire « Le plan », puis « Fait ».
 
 ## Le plan (décidé le 15 déc., après lecture du code)
 
@@ -57,6 +58,27 @@ dossier. Rien n’est en ligne : le maestro du compte principal fusionne, jamais
   2 257 ms, CLS 0. Une première version avec une feuille de style à part la faisait passer à 97 (+145 ms, une requête
   bloquante de plus) : le style de la demande est donc dans la page.
 
+- **Critique à froid** (`critique-confiance`, 15 déc., verdict GO_WITH_FIXES), et ce qui en est fait :
+  1. (bloquant) l’aperçu d’un lien `/d/` disait « Vote pour le bar… » au patron : la description de la page devient
+     « Le match, le bar, l’heure et la bande : ouvre le lien, même sans l’appli. », vraie pour la tablée, son vote et la
+     demande ; le titre « Une tablée t’attend » reste (vrai pour le fan comme pour le patron, qu’une bande attend).
+     Fait, et posé au propriétaire (« Pour le propriétaire »). Tests de l’aperçu (seo, tablee-vote) suivis.
+  2. l’appli en test n’était pas dite : quatrième point « L’appli est en test sur iPhone et Android : elle arrive bientôt
+     sur les stores, d’abord à Paris. », réécrit le jour des stores (`generateur/contenu/appli.json`). Fait.
+  3. « Prendre la demande » menait à un formulaire qui ne porte pas le code : le titre est « Ton bar sur Baromatch » dans
+     chaque état ; « réponds directement à la personne qui t’a envoyé ce lien » passe en premier ; la phrase « la bande
+     y garde ses places » sort ; le code n’est plus montré (rien ne s’en sert côté bar). `signupOpen` : voir « La suite ».
+  4. (a) ne tient que tant qu’aucun bar n’est publié : écrit pour B1 ci-dessous ; le test lit les matchs qui se jouent
+     dans les données des pages, plus dans le bloc du gabarit, et lit un match reporté ou annulé. Fait.
+  5. les pages des matchs ne sont pas réécrites ici : dit tel quel dans la PR (le robot les réécrit à la fusion).
+  6. le test des décalages comptait sur 600 ms : le serveur simulé attend que le test le libère. Fait.
+  7. un état « constructor », « toString » ou « __proto__ », une bande de 13 : panne. Fait, testé.
+  8. la phrase d’état disparaissait quand la demande s’ouvrait : elle dit « La bande attend ta réponse. ». Fait.
+  9. l’insécable avant « : » ; « La bande l’a retirée. ». Fait.
+  10. le code en capitales : sans objet (le code n’est plus montré).
+  11. `mesure.js` compterait une visite de `/d/` comme « /404 » le jour où la mesure est allumée : voir « La suite ».
+  12. la Confidentialité ne dit pas ce que voit qui a le lien d’une demande : posé au propriétaire.
+
 ## Trouvé en chemin
 
 - **Le brief tel quel ne peut pas vivre dans ce dépôt public** : il dit où vit le code de l’appli, ses branches et ses
@@ -73,9 +95,24 @@ dossier. Rien n’est en ligne : le maestro du compte principal fusionne, jamais
 
 - **`generateur/pages.mjs` (B1)** : le jour où un bar est publié, la page d’un match ne passe plus par le bloc « Pas
   encore de bar ». Pour que la question reste sur chaque page de match : dans le cas « des bars pour ce match » (après
-  la liste des bars), ajouter `${tuTiensUnBar(textes, { ceMatch: true })}` ; dans le cas « pas de bar pour ce match »,
-  remplacer `tuTiensUnBar(textes)` par `tuTiensUnBar(textes, { ceMatch: true })`. Rien à faire tant qu’aucun bar n’est
-  publié (aujourd’hui).
+  la liste des bars), ajouter `${tuTiensUnBar(textes, { ceMatch: !match.statut })}` ; dans le cas « pas de bar pour ce
+  match », remplacer `tuTiensUnBar(textes)` par `tuTiensUnBar(textes, { ceMatch: !match.statut })` ; puis un test avec
+  le scénario des bars publiés. Rien à faire tant qu’aucun bar n’est publié (aujourd’hui).
+
+## La suite préparée
+
+- **L’inscription autonome d’un bar sur le site**, avant que le propriétaire ouvre l’interrupteur côté serveur : le
+  formulaire (le bar, l’adresse choisie dans la recherche d’adresse, le numéro SIRET, le téléphone, le prénom, l’e-mail,
+  le code reçu, le mot de passe), le code de la demande porté tout seul depuis `/d/<code>`, la page de la demande qui y
+  mène quand le serveur dit l’inscription ouverte (`signupOpen`), la Confidentialité (nouvelles données : décision du
+  propriétaire), une critique de confiance. Fichiers : une page nouvelle, `demande.js`, `confidentialite.html`.
+- **`mesure.js`** (le jour où la mesure est allumée) : compter une visite de `/d/` comme « /d/ », jamais avec le code,
+  comme « /t/ » pour la tablée ; aujourd’hui la mesure est éteinte.
+- **Les pages des matchs en anglais** : la même question (« Does your bar show this match? »), vers `/en/for-bars/`
+  (`generateur/anglais.mjs`).
+- **Les vérifications communes** (accessibilité aux trois tailles, texte à 200 %, cibles, liens) : y ajouter `/d/<code>`
+  à côté de `/t/<code>` (`tests/outils/pages.mjs`, et les tests qui mettent `/t/` à part).
+- **La carte de la demande** sur « Pour les bars », quand les totaux du serveur existent (aucun chiffre avant).
 
 ## Pour le propriétaire
 
@@ -83,5 +120,11 @@ dossier. Rien n’est en ligne : le maestro du compte principal fusionne, jamais
   l’aperçu d’un lien `/d/…` montre donc les mots de la tablée (« Une tablée t’attend — Baromatch », puis « Vote pour
   le bar où voir le match, ou retrouve ta table… »). Le titre parle aussi au patron ; la phrase non. Proposition, à
   ton choix : « Le match, le bar, l’heure et la bande : tout est dans le lien. Ouvre-le, même sans l’appli. »
-  (commune aux deux liens). Recommandation : oui, car tant qu’aucun bar n’est sur Baromatch il n’y a pas de vote
-  possible, et le lien le plus envoyé sera celui d’une demande à un bar. Rien n’est changé sans ton accord.
+  (commune aux deux liens). C’est la version de cette PR, après la critique à froid (l’ancienne phrase était fausse
+  pour un patron). Recommandation : la garder, car tant qu’aucun bar n’est sur Baromatch il n’y a pas de vote possible,
+  et le lien le plus envoyé sera celui d’une demande à un bar. Si tu préfères l’ancienne, c’est une ligne à remettre.
+- **La page Confidentialité.** Elle dit ce que voit qui a le lien d’une tablée, pas encore celui d’une demande. Phrase
+  proposée, à côté de celle de la tablée : « Toute personne qui a le lien d’une demande de bande voit le match, son
+  heure, le nombre de personnes de la bande et le bar tel que le fan l’a nommé (son nom, sa rue ou son quartier), sans
+  aucun pseudo ni nom de fan. » Recommandation : oui, avant que l’appli envoie ses premiers liens. Rien n’est changé
+  sans ton accord (la page est au maestro).

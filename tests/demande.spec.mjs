@@ -82,17 +82,23 @@ const POINTS = [
   'Les fans y trouvent un bar qui diffuse leur match, et y gardent leur place.',
   'Tu choisis tes matchs et combien de places tu ouvres. Le reste de ta salle reste à toi.',
   'Le soir même, tu vois qui arrive. Gratuit pendant le lancement, sans engagement.',
+  // Réécrite le jour des stores (generateur/contenu/appli.json, « la demande d’une bande : l’appli »).
+  'L’appli est en test sur iPhone et Android : elle arrive bientôt sur les stores, d’abord à Paris.',
 ];
 const PROPOSER = 'Propose ton bar en une minute, avec le formulaire de la page des bars. Une personne de Baromatch te répond sous 48 h.';
-const SI_OUVERTE = 'Une fois ta soirée publiée sur Baromatch, la bande y garde ses places. En attendant, tu peux répondre directement à la personne qui t’a envoyé ce lien.';
-const SUITE = (titrePrendre, ouverte) => ['Baromatch, en vingt secondes', ...POINTS, titrePrendre, PROPOSER, ...(ouverte ? [SI_OUVERTE] : []), 'Proposer mon bar', 'Tout sur Baromatch pour les bars'];
-const CARTE = ['Le match', 'PSG – OMJeudi 17 décembre, coup d’envoi à 21 h', 'La bande', '8 personnes', 'Le bar', 'Les Copains du Canalrue de Lancry, Paris 10e', 'Le code', 'K7M2 P8QX'];
+// Le premier geste du patron, seulement quand la demande est ouverte : répondre à qui organise.
+const REPONDRE = 'Pour cette soirée, réponds directement à la personne qui t’a envoyé ce lien : c’est elle qui organise.';
+const SUITE = (ouverte) => [...(ouverte ? [REPONDRE] : []), 'Baromatch, en vingt secondes', ...POINTS, 'Ton bar sur Baromatch', PROPOSER, 'Proposer mon bar', 'Tout sur Baromatch pour les bars'];
+// La carte : le match et son heure, la bande, le bar tel que le fan l’a nommé. Le code n’y est pas : rien ne s’en sert
+// encore côté bar.
+const CARTE = ['Le match', 'PSG – OMJeudi 17 décembre, coup d’envoi à 21 h', 'La bande', '8 personnes', 'Le bar', 'Les Copains du Canalrue de Lancry, Paris 10e'];
 
-test('demande ouverte : la carte, Baromatch en vingt secondes, puis « Prendre la demande » vers le formulaire des bars', async ({ page }) => {
+test('demande ouverte : la carte, répondre à qui organise, Baromatch en vingt secondes, puis « Proposer mon bar » vers le formulaire des bars', async ({ page }) => {
   const demandes = await ouvrir(page, LIEN, { statut: 200, corps: demande() });
   await expect(page.locator('#demande-carte')).toBeVisible();
   await expect(page).toHaveTitle('Une bande veut venir chez toi pour PSG – OM — Baromatch');
-  expect(await visibles(page)).toEqual(['Pour ton bar', 'Une bande veut venir chez toi.', ...CARTE, ...SUITE('Prendre la demande', true)]);
+  expect(await visibles(page)).toEqual(['Pour ton bar', 'Une bande veut venir chez toi.', 'La bande attend ta réponse.', ...CARTE, ...SUITE(true)]);
+  await expect(page.locator('#demande')).not.toContainText('K7M2');
   // Le seul bouton ambre de la page mène au formulaire de « Pour les bars », sans l’adresse de la page (elle porte le code).
   const bouton = page.locator('#demande .capsule');
   await expect(bouton).toHaveCount(1);
@@ -111,7 +117,7 @@ test('demande ouverte : la carte, Baromatch en vingt secondes, puis « Prendre l
 test('le code se lit sans casse, sans espaces ni tirets, avec ou sans « / » final ; un code mal formé ne demande rien', async ({ page }) => {
   for (const lien of ['/d/K7M2P8QX', '/d/K7M2%20P8QX/', '/d/k7m2-p8qx']) {
     const demandes = await ouvrir(page, lien, { statut: 200, corps: demande() });
-    await expect(page.locator('#demande-code')).toHaveText('K7M2 P8QX');
+    await expect(page.locator('#demande-carte')).toBeVisible();
     expect(demandes.map((d) => new URL(d.url()).pathname)).toEqual(['/api/public/bar-requests/k7m2p8qx']);
     await page.unrouteAll({ behavior: 'ignoreErrors' });
   }
@@ -129,7 +135,9 @@ test('code inconnu du serveur : « Ce lien ne mène à aucune demande », puis l
   await expect(page.locator('#demande-titre')).toHaveText('Ce lien ne mène à aucune demande.');
   await expect(page).toHaveTitle('Ce lien ne mène à aucune demande — Baromatch');
   expect(await visibles(page)).toEqual(['Pour ton bar', 'Ce lien ne mène à aucune demande.',
-    'Il est peut-être incomplet : vérifie-le avec la personne qui te l’a envoyé.', ...SUITE('Ton bar sur Baromatch', false)]);
+    'Il est peut-être incomplet : vérifie-le avec la personne qui te l’a envoyé.', ...SUITE(false)]);
+  // L’espace insécable avant « : », comme partout sur le site (visibles la lit comme une espace).
+  expect(await page.locator('#demande-etat').evaluate((e) => e.textContent)).toBe('Il est peut-être incomplet\u00a0: vérifie-le avec la personne qui te l’a envoyé.');
 });
 
 test('la demande prise, retirée, ou dont le match a commencé : la carte, l’état, puis le même chemin vers le formulaire', async ({ page }) => {
@@ -137,14 +145,14 @@ test('la demande prise, retirée, ou dont le match a commencé : la carte, l’�
     [{ state: 'CLAIMED', claimed: true }, 'Cette demande est déjà prise.', 'Un bar l’a prise sur Baromatch.'],
     // Un serveur qui dirait encore OPEN avec claimed vrai : prise aussi.
     [{ state: 'OPEN', claimed: true }, 'Cette demande est déjà prise.', 'Un bar l’a prise sur Baromatch.'],
-    [{ state: 'CANCELLED' }, 'Cette demande a été retirée.', 'La bande a changé ses plans pour ce match.'],
+    [{ state: 'CANCELLED' }, 'Cette demande a été retirée.', 'La bande l’a retirée.'],
     [{ state: 'ENDED', claimed: true }, 'Le match a commencé.', 'Cette demande est close. D’autres soirs de match arrivent.'],
   ];
   for (const [plus, titre, etat] of cas) {
     await ouvrir(page, LIEN, { statut: 200, corps: demande(plus) });
     await expect(page.locator('#demande-titre')).toHaveText(titre);
     await expect(page).toHaveTitle(`${titre.replace(/\.$/, '')} — Baromatch`);
-    expect(await visibles(page)).toEqual(['Pour ton bar', titre, etat, ...CARTE, ...SUITE('Ton bar sur Baromatch', false)]);
+    expect(await visibles(page)).toEqual(['Pour ton bar', titre, etat, ...CARTE, ...SUITE(false)]);
     await page.unrouteAll({ behavior: 'ignoreErrors' });
   }
 });
@@ -181,6 +189,13 @@ test('une réponse qui ne suit pas le contrat est une panne, jamais une carte à
     { statut: 200, corps: demande({ bandSize: 0 }) },
     { statut: 200, corps: demande({ bandSize: '8' }) },
     { statut: 200, corps: demande({ state: 'ARCHIVED' }) },
+    // Des noms que tout objet JavaScript connaît : jamais un état.
+    { statut: 200, corps: demande({ state: 'constructor' }) },
+    { statut: 200, corps: demande({ state: 'toString' }) },
+    { statut: 200, corps: demande({ state: '__proto__' }) },
+    // Une bande de 2 à 12 (le contrat).
+    { statut: 200, corps: demande({ bandSize: 13 }) },
+    { statut: 200, corps: demande({ bandSize: 1 }) },
     { statut: 200, corps: demande({ match: null }) },
     { statut: 200, corps: demande({ match: match({ title: '', home: null }) }) },
     { statut: 200, corps: 'pas du JSON' },
@@ -202,7 +217,7 @@ test('une réponse qui ne suit pas le contrat est une panne, jamais une carte à
 test('panne : « Réessayer » relit la demande, et la carte arrive ; la page dit d’abord qu’elle cherche', async ({ page }) => {
   const demandes = await ouvrir(page, LIEN, 'coupure', { statut: 200, corps: demande() });
   await expect(page.locator('#demande-etat')).toHaveText(PANNE);
-  expect(await visibles(page)).toEqual(['Pour ton bar', 'Une bande veut venir chez toi.', PANNE, 'Réessayer', ...SUITE('Ton bar sur Baromatch', false)]);
+  expect(await visibles(page)).toEqual(['Pour ton bar', 'Une bande veut venir chez toi.', PANNE, 'Réessayer', ...SUITE(false)]);
   await page.locator('#demande-reessayer').click();
   await expect(page.locator('#demande-carte')).toBeVisible();
   await expect(page.locator('#demande-reessayer')).toBeHidden();
@@ -223,10 +238,12 @@ test('serveur muet : la page attend 8 s en le disant, sans rien montrer d’autr
 });
 
 test('rien ne bouge : la carte et la suite arrivent sous le titre sans déplacer ce qu’on voyait (aucun décalage mesuré)', async ({ page }) => {
-  // Le serveur répond en 600 ms : la page a eu le temps de s’afficher en attente.
+  // Le serveur ne répond qu’une fois la page vue en attente : le test le libère lui-même, sans compter sur une durée.
   await page.clock.setFixedTime(MAINTENANT);
+  let liberer;
+  const tenue = new Promise((suite) => { liberer = suite; });
   await page.route(API_DEMANDE, async (route) => {
-    await new Promise((suite) => setTimeout(suite, 600));
+    await tenue;
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(demande()), headers: await enTetesCors(route.request()) });
   });
   await page.setViewportSize({ width: 360, height: 740 });
@@ -238,8 +255,10 @@ test('rien ne bouge : la carte et la suite arrivent sous le titre sans déplacer
   });
   await page.goto(LIEN);
   await expect(page.locator('#demande-etat')).toHaveText('On ouvre la demande…');
+  liberer();
   await expect(page.locator('#demande-carte')).toBeVisible();
-  await page.waitForTimeout(300);
+  // Deux images de plus : un décalage se compte à l’image où il a lieu.
+  await page.evaluate(() => new Promise((suite) => requestAnimationFrame(() => requestAnimationFrame(suite))));
   expect(await page.evaluate(() => window.decalages)).toBe(0);
 });
 

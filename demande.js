@@ -2,8 +2,9 @@
    Un fan veut regarder un match avec sa bande dans un bar qui n’est pas encore sur Baromatch. L’appli enregistre sa
    demande sur le serveur et lui donne un lien, qu’il envoie lui-même au bar (WhatsApp, Instagram, ou un QR montré au
    comptoir) : Baromatch n’écrit jamais au bar. Ce lien ouvre cette page, pour le patron : la demande (le match, l’heure,
-   combien ils sont, le bar qu’ils ont nommé, le code), Baromatch en vingt secondes, puis le chemin pour la prendre : le
-   formulaire de « Pour les bars ». La forme de la réponse est celle du contrat du serveur (version 1, 14 décembre 2026).
+   combien ils sont, le bar qu’ils ont nommé) et son premier geste, répondre à la personne qui organise ; Baromatch en
+   vingt secondes ; puis « Proposer mon bar », vers le formulaire de « Pour les bars ». Le code n’est pas montré : rien
+   ne s’en sert encore côté bar (le formulaire ne le porte pas). La forme de la réponse est celle du contrat du serveur (version 1, 14 décembre 2026).
    GitHub Pages n’a pas de routes : toute adresse inconnue reçoit 404.html, dont le script de tête marque la page
    « est-demande » (et « jour », le thème des pages des bars) quand l’adresse commence par /d/ ; depuis www ou http, il
    renvoie d’abord vers https://baromatch.fr, même chemin (la page est alors marquée « data-renvoi » et ce script ne
@@ -15,8 +16,10 @@
 
    Les états : en attente, ouverte, prise (un bar l’a prise), retirée (la bande l’a retirée), terminée (le match a
    commencé), inconnue (code mal formé, ou inconnu du serveur) et panne (serveur muet au-delà de DELAI_MS, coupure,
-   réponse illisible, ou route absente tant que le serveur de la demande n’est pas en ligne : « Réessayer »). Chaque état
-   garde « Baromatch, en vingt secondes » et le chemin vers le formulaire des bars. */
+   réponse qui ne suit pas le contrat, ou route absente tant que le serveur de la demande n’est pas en ligne :
+   « Réessayer »). Chaque état garde « Baromatch, en vingt secondes » et le chemin vers le formulaire des bars. « signupOpen »
+   (l’inscription autonome d’un bar) n’est pas lu : le site n’a pas encore son formulaire ; le jour où il l’a, la page y
+   mène quand le serveur dit qu’elle est ouverte. */
 
 (function () {
   var racine = document.documentElement;
@@ -43,14 +46,14 @@
   var carte = document.getElementById("demande-carte");
   var reessayer = document.getElementById("demande-reessayer");
   var suite = document.getElementById("demande-suite");
-  var prendreTitre = document.getElementById("demande-prendre-titre");
   var siOuverte = document.getElementById("demande-si-ouverte");
+  var NBSP = "\u00a0";
 
   // Ce que chaque état montre. En attente : le titre et la phrase d’état seulement ; la suite (Baromatch, le chemin vers
   // le formulaire), visible dans le HTML pour qui n’a pas ce script, sort de la page le temps de la lecture et revient
-  // avec la carte, sous elle : rien de ce qu’on voyait ne bouge. Le titre de l’onglet dit la même chose que celui de la
-  // page, sans son point (WCAG 2.4.2). « Prendre la demande » seulement quand elle est ouverte ; sinon le même chemin
-  // s’appelle « Ton bar sur Baromatch ».
+  // avec la carte, sous elle : rien de ce qu’on voyait ne bouge. La phrase d’état a un texte dans chaque état (un lecteur
+  // d’écran entend que la demande s’est ouverte). Le titre de l’onglet dit la même chose que celui de la page, sans son
+  // point (WCAG 2.4.2). « Réponds à la personne qui t’a envoyé ce lien » seulement quand la demande est ouverte.
   function aller(nom, texteTitre, texteEtat, titreDeLOnglet) {
     racine.setAttribute("data-demande", nom);
     titre.textContent = texteTitre;
@@ -60,7 +63,6 @@
     reessayer.hidden = nom !== "panne";
     suite.hidden = nom === "attente";
     siOuverte.hidden = nom !== "ouverte";
-    prendreTitre.textContent = nom === "ouverte" ? "Prendre la demande" : "Ton bar sur Baromatch";
   }
 
   function attendre() {
@@ -68,7 +70,7 @@
   }
 
   function inconnue() {
-    aller("inconnue", "Ce lien ne mène à aucune demande.", "Il est peut-être incomplet : vérifie-le avec la personne qui te l’a envoyé.");
+    aller("inconnue", "Ce lien ne mène à aucune demande.", "Il est peut-être incomplet" + NBSP + ": vérifie-le avec la personne qui te l’a envoyé.");
   }
 
   function indisponible() {
@@ -160,16 +162,15 @@
     }
   }
 
-  // La réponse, lue telle que le contrat la décrit ; une réponse qui ne la suit pas est une panne, jamais une carte à
-  // moitié vide. Le code affiché, « K7M2 P8QX », est celui qu’on se dit au comptoir.
-  function lire(corps, code) {
+  // La réponse, lue telle que le contrat la décrit (un état connu, une bande de 2 à 12) ; une réponse qui ne la suit pas
+  // est une panne, jamais une carte à moitié vide ni un état deviné.
+  function lire(corps) {
     if (!corps || typeof corps !== "object" || !corps.match || typeof corps.match !== "object") return null;
-    var nom = ETATS[corps.state];
+    var nom = Object.prototype.hasOwnProperty.call(ETATS, corps.state) ? ETATS[corps.state] : null;
     var match = nomDuMatch(corps.match);
     var bar = texte(corps.barName);
     var taille = corps.bandSize;
-    if (!nom || !match || !bar || typeof taille !== "number" || taille !== Math.floor(taille) || taille < 2) return null;
-    var lu = CODE.test(texte(corps.code).toLowerCase()) ? texte(corps.code).toLowerCase() : code;
+    if (!nom || !match || !bar || typeof taille !== "number" || taille !== Math.floor(taille) || taille < 2 || taille > 12) return null;
     return {
       etat: nom === "ouverte" && corps.claimed === true ? "prise" : nom,
       match: match,
@@ -177,7 +178,6 @@
       taille: taille,
       bar: bar,
       ou: [texte(corps.barArea), texte(corps.zoneLabel)].filter(Boolean).join(", "),
-      code: (lu.slice(0, 4) + " " + lu.slice(4)).toUpperCase(),
     };
   }
 
@@ -185,13 +185,12 @@
     remplir("demande-match", lu.match, lu.quand);
     remplir("demande-taille", lu.taille + " personnes");
     remplir("demande-bar", lu.bar, lu.ou);
-    remplir("demande-code", lu.code);
     if (lu.etat === "ouverte") {
-      aller("ouverte", "Une bande veut venir chez toi.", "", "Une bande veut venir chez toi pour " + lu.match);
+      aller("ouverte", "Une bande veut venir chez toi.", "La bande attend ta réponse.", "Une bande veut venir chez toi pour " + lu.match);
     } else if (lu.etat === "prise") {
       aller("prise", "Cette demande est déjà prise.", "Un bar l’a prise sur Baromatch.");
     } else if (lu.etat === "retiree") {
-      aller("retiree", "Cette demande a été retirée.", "La bande a changé ses plans pour ce match.");
+      aller("retiree", "Cette demande a été retirée.", "La bande l’a retirée.");
     } else {
       aller("terminee", "Le match a commencé.", "Cette demande est close. D’autres soirs de match arrivent.");
     }
@@ -228,7 +227,7 @@
       try {
         var raison = reponse.corps && reponse.corps.reason;
         if (reponse.statut === 404 && raison === "DEMANDE_INTROUVABLE") return inconnue();
-        var lu = reponse.statut === 200 ? lire(reponse.corps, code) : null;
+        var lu = reponse.statut === 200 ? lire(reponse.corps) : null;
         if (!lu) return indisponible();
         afficher(lu);
       } catch (erreur) {

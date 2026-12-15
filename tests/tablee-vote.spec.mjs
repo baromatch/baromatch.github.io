@@ -540,14 +540,16 @@ test('le vote qui arrive après une demi-seconde ne fait pas sauter la page', as
 
 // ---------- Ce que la page dit en dehors du vote ----------
 
-test('la page d’un lien annonce le vote dans son aperçu (WhatsApp lit ces balises sans lancer le script)', async ({ page }) => {
+// Depuis le 15 décembre 2026, la même page sert aussi la demande d’une bande au patron d’un bar (/d/‹code›) : l’aperçu dit
+// ce qui est vrai pour chacun de ces liens, sans annoncer le vote, qu’un patron ne verrait pas.
+test('la page d’un lien a un aperçu vrai pour chaque lien qu’elle sert (WhatsApp lit ces balises sans lancer le script)', async ({ page }) => {
   await simulerLeVote(page, {});
   await page.goto(LIEN);
   const lu = await page.evaluate(() => ({
     description: document.querySelector('meta[name="description"]').content,
     og: document.querySelector('meta[property="og:description"]').content,
   }));
-  expect(lu.description).toBe('Vote pour le bar où voir le match, ou retrouve ta table : le bar, l’heure, les places. Ouvre le lien, même sans l’appli.');
+  expect(lu.description).toBe('Le match, le bar, l’heure et la bande : ouvre le lien, même sans l’appli.');
   expect(lu.og).toBe(lu.description);
 });
 

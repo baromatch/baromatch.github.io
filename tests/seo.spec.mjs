@@ -45,7 +45,9 @@ const CLES_INTERDITES = ['offers', 'aggregateRating', 'review', 'downloadUrl', '
 const CLES_APPLI = ['@type', '@id', 'name', 'description', 'applicationCategory', 'inLanguage', 'publisher'];
 const TABLEE = {
   titre: 'Une tablée t’attend — Baromatch',
-  description: 'Vote pour le bar où voir le match, ou retrouve ta table : le bar, l’heure, les places. Ouvre le lien, même sans l’appli.',
+  // Depuis le 15 décembre 2026 : des mots vrais pour chaque lien que sert la page (la tablée, son vote, la demande d’une
+  // bande au patron d’un bar, /d/‹code›).
+  description: 'Le match, le bar, l’heure et la bande : ouvre le lien, même sans l’appli.',
 };
 
 // Tout ce que la tête et le corps disent aux robots, lu dans la page servie.

@@ -6,10 +6,12 @@
 // soir », la semaine, les clubs et les compétitions ne parlent pas de « ce match ». Avec des bars publiés, la carte de
 // verre (tuTiensUnBar, ceMatch) dit la même chose ; la page d’un match l’appellera (generateur/pages.mjs).
 import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { racine } from './outils/environnement.mjs';
 import { CAPTURE, MAINTENANT_DE_LA_CAPTURE } from './outils/site-genere.mjs';
 import { chargerLeContenu } from '../generateur/contenu.mjs';
-import { AJOUTE_TON_BAR, ajouteTonBar, insecables, tuTiensUnBar } from '../generateur/gabarits.mjs';
+import { AJOUTE_TON_BAR, ajouteTonBar, enAttenteDesBars, insecables, tuTiensUnBar } from '../generateur/gabarits.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
 
 const LIGNE = insecables('<p class="regarder-premiers__bars"><strong>Ton bar diffuse ce match ?</strong> <a href="/pour-les-bars.html">Ajoute-le gratuitement</a></p>');
@@ -23,8 +25,12 @@ test.beforeAll(async () => {
   site = await construireEnMemoire({ source: `capture:${CAPTURE}`, maintenant: MAINTENANT_DE_LA_CAPTURE, racine, contenu: chargerLeContenu(racine) });
 });
 
+// Les matchs qui se jouent encore, ni reportés ni annulés, lus dans ce que le générateur sait de chaque page (une page de
+// match qui se partage : à venir ou en cours ; horsPlan : reporté ou annulé), pas dans le bloc que le gabarit écrit.
+const seJoue = (p) => p.type === 'match' && Boolean(p.partage) && !p.horsPlan;
+
 test('chaque match qui se joue : la ligne, une fois, sous « Baromatch cherche ses premiers bars », avant la liste d’attente', () => {
-  const matchs = site.pages.filter((p) => p.type === 'match' && principal(p).includes('<h2 id="titre-premiers">Pas encore de bar pour ce match</h2>'));
+  const matchs = site.pages.filter(seJoue);
   expect(matchs.length).toBeGreaterThan(5);
   for (const p of matchs) {
     const corps = principal(p);
@@ -36,12 +42,30 @@ test('chaque match qui se joue : la ligne, une fois, sous « Baromatch cherche s
 });
 
 test('chaque page de match du site a la ligne, sauf un match reporté, annulé ou passé', () => {
-  for (const p of site.pages.filter((page) => page.type === 'match')) {
+  const pages = site.pages.filter((page) => page.type === 'match');
+  expect(pages.filter(seJoue).length).toBeGreaterThan(0);
+  for (const p of pages) {
     const corps = principal(p);
-    const vivant = corps.includes('<h2 id="titre-premiers">Pas encore de bar pour ce match</h2>');
+    const vivant = seJoue(p);
     expect(corps.includes(LIGNE), p.chemin).toBe(vivant);
     // Reporté ou annulé : la ligne d’avant. Passé : la page renvoie vers le match suivant, sans bloc des bars.
     if (!vivant && corps.includes('regarder-premiers')) expect(corps, p.chemin).toContain(ANCIENNE);
+  }
+});
+
+// La capture n’a ni match reporté ni match annulé : le bloc se lit ici avec un match de la capture, tel quel puis avec
+// chaque statut.
+test('un match reporté ou annulé garde « Tu tiens un bar ? Proposer mon bar » ; un match sans statut a la ligne', () => {
+  const contenu = chargerLeContenu(racine);
+  const marque = JSON.parse(readFileSync(path.join(racine, 'marque.json'), 'utf8'));
+  const page = site.pages.find(seJoue);
+  const match = page.partage.match;
+  const bloc = (m) => insecables(enAttenteDesBars(marque, contenu.textes, { match: m, bars: [] }));
+  expect(bloc(match)).toContain(LIGNE);
+  for (const statut of ['reporte', 'annule']) {
+    expect(contenu.textes.match[statut], statut).toBeTruthy();
+    expect(bloc({ ...match, statut }), statut).toContain(ANCIENNE);
+    expect(bloc({ ...match, statut }), statut).not.toContain('Ton bar diffuse ce match');
   }
 });
 

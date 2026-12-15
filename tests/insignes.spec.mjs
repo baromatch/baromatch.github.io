@@ -694,7 +694,7 @@ test.describe('plus aucun ancien disque, et jamais un écusson', () => {
       expect(rappel).not.toMatch(/<image|<text|<title|style=/);
     }
     // La liste : chaque match a ses deux disques, puis le nom écrit.
-    for (const ligne of planches.match(/<a class="match"[\s\S]*?<\/a>/g) ?? []) expect(ligne).toMatch(/<span class="match__nom">[^<]+ – [^<]+<\/span>/);
+    for (const ligne of planches.match(/<a class="match"[\s\S]*?<\/a>/g) ?? []) expect(ligne.replace(/<span class="insecable">([^<]*)<\/span>/g, '$1')).toMatch(/<span class="match__nom">[^<]+ – [^<]+<\/span>/);
     // Hors du bloc, aucun insigne écrit à la main, sauf les clubs du pied de page, le cadre de toutes les pages
     // (generateur/cadre.mjs, tests/cadre.spec.mjs), un insigne par club.
     const horsDuBloc = accueil.split(REPERES.debut)[0] + accueil.split(REPERES.fin)[1];

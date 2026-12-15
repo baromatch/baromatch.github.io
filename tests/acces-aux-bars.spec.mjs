@@ -33,11 +33,11 @@ test.describe('le moment « bars » de l’accueil, au coup d’envoi', () => {
     await expect(page.locator('section#bars a')).toHaveCount(1);
   });
 
-  test('il ferme la page : après l’inscription, les matchs, le geste et le sous-bock', async ({ page }) => {
+  test('il ferme la page : après le tableau de ce soir, l’inscription, la salle et le sous-bock', async ({ page }) => {
     await page.goto('/');
-    const ordre = await page.$$eval('main .moment', (sections) => sections.map((s) => s.dataset.heure));
-    expect(ordre).toEqual(['1842', '1930', '2015', '2055', '2100']);
-    expect(await page.$eval('main .moment:last-child', (s) => s.id)).toBe('bars');
+    const ordre = await page.$$eval('main > section', (sections) => sections.map((s) => s.id || s.className.split(' ')[0]));
+    expect(ordre).toEqual(['ce-soir', 'garde', 'album', 'bars']);
+    expect(await page.$eval('main > :last-child', (s) => s.id)).toBe('bars');
   });
 
   test('aucune phrase du moment ne promet ce que Baromatch ne tient pas', async ({ page }) => {

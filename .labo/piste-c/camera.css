@@ -1,0 +1,264 @@
+/* Baromatch, piste C : « la caméra ». Une seule soirée, une seule salle, un plan par public : le fan à l'entrée,
+   le patron derrière son comptoir, la rue devant la devanture. Ce fichier est le système commun (jetons, en-tête de
+   nuit, décor en vraie perspective CSS, lumière, texte, verre, mouvement) ; chaque page pose sa caméra dans le sien.
+   Seuls transform et opacity bougent. Sans animation, chaque plan est complet et éclairé. */
+
+/* ---------- Les jetons de la nuit ---------- */
+.nuit-c, .entete{
+  --texte: #F7F7F9;
+  --texte-doux: rgba(247, 247, 249, 0.8);
+  --texte-discret: rgba(247, 247, 249, 0.64);
+  --trait: rgba(255, 255, 255, 0.12);
+  --champ-bord: rgba(255, 255, 255, 0.36);
+  --erreur: #FF9C8A;
+  --goutte: #FFF3DA;
+  --focus: var(--ambre);
+  --menu-bord: rgba(255, 255, 255, 0.3);
+  --menu-survol: rgba(255, 255, 255, 0.1);
+  --fond: #0A0B10;
+  --carte: rgba(255, 255, 255, 0.06);
+  /* La lumière de la salle : le tungstène des appliques ; l'écran du fond, aux couleurs des deux clubs. */
+  --tungstene: #FFE3B3;
+  --alv: #0F8B7E; --alv2: #FF7F66; --orv: #3A3FA8; --orv2: #C6E45A;
+  /* Le verre : une plaque sombre qui prend la lumière de la salle par son bord haut. */
+  --verre-c: rgba(15, 17, 26, 0.6);
+  --verre-c-bord: rgba(255, 255, 255, 0.13);
+  --verre-c-reflet: inset 0 1px 0 rgba(255, 227, 179, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  /* Le pas : 8 px. Les rayons : le verre 20, les champs en pilule, les étiquettes 4. */
+  --r-verre: 20px;
+  --r-tag: 4px;
+  color-scheme: dark;
+  color: var(--texte);
+}
+.nuit-c{ background: var(--nuit); }
+:where(.nuit-c) a{ color: var(--texte); }
+:where(.nuit-c) a:hover{ color: var(--tungstene); }
+
+/* ---------- L'en-tête, posé sur le plan (son balisage ne change pas) ---------- */
+.entete{ position: absolute; top: 0; left: 0; right: 0; z-index: 20; }
+.jour .entete .entete__logo path[stroke="#FFFFFF"]{ display: inline; }
+.jour .entete #en-verre stop{ stop-color: #FFFFFF; }
+.entete a{ color: var(--texte); }
+.entete .menu__liste{ box-shadow: inset 0 -1px 0 var(--trait); }
+@media (min-width: 60em){ .entete .menu__liste{ box-shadow: none; } }
+.entete :focus-visible{ outline-color: var(--ambre); }
+
+/* La hauteur de l'en-tête au téléphone (109 px) et à l'ordinateur (80 px) ; camera.js la relit (texte agrandi). */
+:root{ --h-entete: 6.8125rem; }
+@media (min-width: 60em){ :root{ --h-entete: 5rem; } }
+
+/* La scène et le texte dans la même case : la scène (collée en haut quand le travelling joue), le texte posé dessus. */
+.cine{ display: grid; overflow-x: clip; }
+.cine > .plan, .cine > .cine__flux{ grid-area: 1 / 1; min-width: 0; }
+.cine > .plan{ align-self: start; z-index: 0; }
+.cine__flux{ position: relative; z-index: 1; }
+
+/* ---------- Le plan : une scène collée en haut, en vraie perspective ----------
+   Le monde a son origine au point de fuite (--cx, --hz) : x vers la droite, y vers le bas, z vers toi.
+   --e : la hauteur de l'œil au-dessus du sol ; --h : la hauteur de la salle ; --w : sa demi-largeur ;
+   --d : la profondeur du mur du fond ; --n : jusqu'où le sol et les murs viennent vers toi. */
+.plan{
+  --P: 700px; --cx: 50%; --hz: 28%;
+  --w: 300px; --e: 250px; --h: 560px; --d: 1300px; --n: 650px;
+  position: relative;
+  height: 100svh;
+  min-height: 540px;
+  overflow: clip;
+  background: var(--nuit);
+  perspective: var(--P);
+  perspective-origin: var(--cx) var(--hz);
+  contain: paint;
+}
+.plan__regard, .plan__travelling, .plan__pose{ position: absolute; inset: 0; transform-style: preserve-3d; }
+/* will-change : Chromium calcule alors les tuiles visibles de chaque plan depuis le bon point de fuite. */
+.monde{ position: absolute; left: var(--cx); top: var(--hz); width: 0; height: 0; transform-style: preserve-3d; will-change: transform; }
+.monde .p, .monde .o{ position: absolute; left: 0; top: 0; max-width: none; backface-visibility: visible; }
+
+/* Les grands plans de la salle. */
+.sol{
+  width: calc(2 * var(--w)); height: calc(var(--n) + var(--d));
+  transform-origin: 0 0;
+  transform: translate3d(calc(-1 * var(--w)), var(--e), var(--n)) rotateX(-90deg);
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 214, 160, 0.05) 0 1px, transparent 1px 46px),
+    repeating-linear-gradient(90deg, #1E1611 0 46px, #191210 46px 92px, #21170F 92px 138px);
+}
+.plafond{
+  width: calc(2 * var(--w)); height: calc(var(--n) + var(--d));
+  transform-origin: 0 0;
+  transform: translate3d(calc(-1 * var(--w)), calc(var(--e) - var(--h)), var(--n)) rotateX(-90deg);
+  background: repeating-linear-gradient(0deg, #0B0C11 0 120px, #0E0F15 120px 132px);
+}
+.fond{
+  width: calc(2 * var(--w)); height: var(--h);
+  transform: translate3d(calc(-1 * var(--w)), calc(var(--e) - var(--h)), calc(-1 * var(--d)));
+}
+.mur{
+  width: calc(var(--n) + var(--d)); height: var(--h);
+  transform-origin: 0 0;
+}
+.mur--g{ transform: translate3d(calc(-1 * var(--w)), calc(var(--e) - var(--h)), var(--n)) rotateY(90deg); }
+.mur--d{ transform: translate3d(var(--w), calc(var(--e) - var(--h)), var(--n)) rotateY(90deg); }
+/* Les murs : le plâtre sombre en haut, le lambris de bois en bas (1,10 m), une baguette de laiton entre les deux. */
+.fond, .mur{
+  --lambris: 154px;
+  background:
+    linear-gradient(to top, #160F0B 0, #1B130E var(--lambris), #6B4E2E var(--lambris), #6B4E2E calc(var(--lambris) + 2px), transparent calc(var(--lambris) + 2px)),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.22) 0 2px, transparent 2px 64px),
+    linear-gradient(to bottom, #0E1016 0, #151821 70%, #17181F 100%);
+  background-size: 100% 100%, 100% var(--lambris), 100% 100%;
+  background-position: 0 0, 0 100%, 0 0;
+  background-repeat: no-repeat;
+}
+
+/* ---------- La lumière ---------- */
+/* Une applique : son laiton, son ampoule, et le cône chaud qu'elle pose sur le mur, vers le haut et vers le bas. */
+.applique{ position: absolute; width: 0; height: 0; }
+.applique::before{
+  content: ""; position: absolute; left: -130px; top: -210px; width: 260px; height: 400px;
+  background: radial-gradient(closest-side, rgba(255, 214, 150, 0.5), rgba(255, 196, 120, 0.16) 55%, rgba(255, 190, 110, 0));
+}
+.applique::after{
+  content: ""; position: absolute; left: -7px; top: -10px; width: 14px; height: 20px; border-radius: 7px 7px 3px 3px;
+  background: radial-gradient(circle at 50% 35%, #FFFBF0 0 30%, #FFD996 55%, #8A6234 100%);
+  box-shadow: 0 0 18px 6px rgba(255, 214, 150, 0.55), 0 0 60px 18px rgba(255, 190, 110, 0.22);
+}
+/* Une flaque : la lumière posée au sol. */
+.flaque{ position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 205, 140, 0.42), rgba(255, 190, 120, 0.14) 55%, rgba(255, 190, 120, 0)); }
+/* La suspension : un abat-jour au bout de son fil, et son cône chaud. */
+.suspension::before{ content: ""; position: absolute; left: 50%; bottom: 100%; width: 2px; height: 2000px; margin-left: -1px; background: #050507; }
+.suspension{ border-radius: 50% 50% 6px 6px / 90% 90% 6px 6px; background: linear-gradient(#3A2A1C, #1A120B); box-shadow: inset 0 -3px 0 rgba(255, 220, 160, 0.8); }
+.suspension::after{ content: ""; position: absolute; left: 50%; top: 100%; width: 260%; height: 900%; transform: translateX(-50%); background: radial-gradient(60% 100% at 50% 0, rgba(255, 214, 150, 0.32), rgba(255, 200, 130, 0.08) 60%, rgba(255, 200, 130, 0) 100%); clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%); }
+
+/* L'écran du fond : l'avant-match aux couleurs des deux clubs inventés (jamais un vrai match, jamais un logo). */
+.ecran{ position: absolute; border-radius: 6px; background: #05060A; box-shadow: 0 0 0 5px #08090D, 0 0 0 6px #2A2C33; }
+.ecran svg{ display: block; width: 100%; height: 100%; border-radius: 3px; }
+.lueur-ecran{ position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgba(96, 196, 190, 0.38), rgba(90, 100, 210, 0.2) 55%, rgba(80, 90, 200, 0)); }
+.e-a{ fill: var(--alv); } .e-a2{ fill: var(--alv2); } .e-b{ fill: var(--orv); } .e-b2{ fill: var(--orv2); }
+.e-voile{ fill: #05060A; opacity: 0.62; }
+.e-ligne{ fill: none; stroke: #FFFFFF; stroke-opacity: 0.85; }
+.e-texte{ fill: #FFFFFF; font-weight: 760; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.e-petit{ fill: rgba(255, 255, 255, 0.82); font-weight: 650; letter-spacing: 0.06em; }
+.e-reflet{ fill: url(#c-reflet); }
+
+/* Le comptoir : sa face de bois, son plateau, et le filet de lumière chaude sous le plateau. */
+.comptoir-face{
+  height: 150px; transform-origin: 0 0;
+  background:
+    linear-gradient(to bottom, rgba(255, 205, 140, 0.55) 0, rgba(255, 190, 120, 0.12) 6px, transparent 30px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.28) 0 2px, transparent 2px 38px),
+    linear-gradient(to bottom, #3B2617, #24170E);
+}
+.comptoir-dessus{ transform-origin: 0 0; background: linear-gradient(90deg, #2E1D11, #5B3D24 80%, #8A6036); }
+.comptoir-bout{ background: linear-gradient(to bottom, #4A3020, #22160D); }
+
+/* ---------- Les gens : des silhouettes de dos, sans visage, aux couleurs des clubs, que l'écran découpe ---------- */
+.planche-c{ position: absolute; width: 0; height: 0; overflow: hidden; }
+.alv{ --corps: #0B2B29; --ech: #E8735C; --ech2: #0E6A61; --rim: url(#c-rim-a); }
+.orv{ --corps: #171A40; --ech: #B9D455; --ech2: #2D3285; --rim: url(#c-rim-b); }
+.chaud{ --rim: url(#c-rim-c); }
+.c-corps{ fill: color-mix(in oklab, var(--corps), #07080C var(--brume, 0%)); }
+.c-echarpe{ fill: color-mix(in oklab, var(--ech), #07080C calc(var(--brume, 0%) + 18%)); }
+.c-echarpe2{ fill: color-mix(in oklab, var(--ech2), #07080C calc(var(--brume, 0%) + 10%)); }
+.c-tete{ fill: color-mix(in oklab, #120F0D, #07080C var(--brume, 0%)); }
+.c-jambes{ fill: #121318; }
+.c-rim{ fill: none; stroke: var(--rim); stroke-width: 2.2; stroke-linejoin: round; opacity: calc(1 - var(--brume, 0%) / 100%); }
+.c-chaise, .c-pied{ fill: color-mix(in oklab, #2A1B10, #07080C var(--brume, 0%)); }
+.c-socle{ fill: #0E0B09; }
+.c-plateau{ fill: color-mix(in oklab, #4E3522, #07080C var(--brume, 0%)); }
+.c-plateau-bord{ fill: #170F09; }
+.o svg, svg.o{ overflow: visible; }
+
+/* ---------- Les voiles posés sur le plan (deux dimensions, devant la scène) ---------- */
+.plan__chaleur, .plan__voile{ position: absolute; inset: 0; pointer-events: none; }
+.plan__chaleur{
+  background:
+    radial-gradient(70% 40% at var(--cx) calc(var(--hz) + 10%), rgba(255, 176, 96, 0.2), rgba(255, 176, 96, 0) 70%),
+    linear-gradient(rgba(255, 150, 70, 0.07), rgba(255, 150, 70, 0.07));
+  mix-blend-mode: screen;
+  opacity: 0;
+}
+
+/* ---------- L'heure du plan : une petite horloge à rouleau (le rouleau suit le défilement) ---------- */
+.plan__haut{
+  position: absolute; z-index: 3; left: var(--gouttiere); right: var(--gouttiere); top: calc(var(--h-entete, 110px) + 10px);
+  display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px; pointer-events: none;
+}
+.horloge{
+  margin: 0; padding: 5px 9px 4px; border-radius: var(--r-tag); background: rgba(10, 11, 16, 0.62);
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px;
+  color: var(--texte); line-height: 1; pointer-events: none;
+}
+.horloge__fenetre{ display: block; height: 1.1em; overflow: hidden; font-size: 1.5rem; font-weight: 720; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.horloge__rouleau{ display: grid; }
+.horloge__rouleau span{ display: block; height: 1.1em; line-height: 1.1; }
+.horloge__envoi{ color: var(--texte-discret); font-size: 0.75rem; font-weight: 650; letter-spacing: 0.02em; }
+.plan__legende{
+  margin: 4px 0 0; padding: 3px 7px; border-radius: var(--r-tag);
+  background: rgba(10, 11, 16, 0.7); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  color: var(--texte-doux); font-size: 0.75rem; font-weight: 650; line-height: 1.3; letter-spacing: 0.01em;
+}
+
+@media (min-width: 60em){
+  .plan__haut{ top: calc(var(--h-entete) + 24px); left: max(var(--gouttiere), calc((100% - var(--page)) / 2)); right: max(var(--gouttiere), calc((100% - var(--page)) / 2)); }
+  .horloge__fenetre{ font-size: 2rem; }
+}
+
+/* ---------- Le texte : une seule échelle pour les trois plans ---------- */
+.titre-c{
+  margin: 0;
+  font-size: clamp(2.875rem, 1.1rem + 8.2vw, 6.25rem);
+  font-weight: 800; font-stretch: 86%; font-variation-settings: "opsz" 72;
+  line-height: 0.9; letter-spacing: -0.035em;
+  color: var(--texte);
+  text-shadow: 0 2px 28px rgba(5, 6, 10, 0.55);
+}
+.titre-c span{ display: block; }
+.titre-c{ width: fit-content; max-width: 100%; }
+.titre-c .lumiere-c{ color: var(--tungstene); }
+.titre2-c{ margin: 0; font-size: clamp(2rem, 1.25rem + 3.2vw, 3.5rem); font-weight: 800; font-stretch: 88%; font-variation-settings: "opsz" 60; line-height: 0.95; letter-spacing: -0.03em; text-wrap: balance; }
+.chapo-c{ margin: 16px 0 0; max-width: 31rem; color: var(--texte-doux); font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem); line-height: 1.42; text-wrap: pretty; }
+.surtitre-c{ display: flex; align-items: flex-start; gap: 10px; margin: 0 0 16px; color: var(--texte-doux); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.surtitre-c::before{ content: ""; flex: none; width: 24px; height: 1px; margin-top: 0.68em; background: currentColor; opacity: 0.7; }
+
+/* L'action principale : la seule en ambre de l'écran. Les autres sont au trait ou en texte. */
+.action-c{
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 52px; padding: 0 24px; border-radius: 999px;
+  background: var(--ambre); color: var(--nuit);
+  font-weight: 720; text-decoration: none; text-align: center;
+}
+.action-c:hover{ background: #FFC163; color: var(--nuit); }
+.action-c:focus-visible{ outline: 2px solid var(--texte); outline-offset: 3px; }
+.trait-c{ display: inline-flex; align-items: center; min-height: 44px; color: var(--texte); font-weight: 650; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.4); text-decoration-thickness: 1.5px; text-underline-offset: 0.25em; }
+.trait-c:hover{ color: var(--tungstene); text-decoration-color: currentColor; }
+
+/* Le verre : une plaque sombre, floutée, qui prend la lumière de la salle par le haut. */
+.verre-c{
+  position: relative;
+  border-radius: var(--r-verre);
+  background: var(--verre-c);
+  box-shadow: var(--verre-c-reflet);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  backdrop-filter: blur(18px) saturate(1.35);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){
+  .verre-c{ background: rgba(15, 17, 26, 0.92); }
+}
+
+/* ---------- Le mouvement : quatre signatures, les mêmes sur les trois plans ----------
+   1. L'allumage : les appliques s'allument l'une après l'autre (opacity), en moins de 2 s, une fois.
+   2. La pose : la caméra avance d'un pas et se pose (transform), courbe « poser ».
+   3. Le travelling : au défilement, la caméra avance, l'heure tourne, la lumière chauffe (transform, opacity).
+   4. Le regard : à l'ordinateur, le pointeur déplace la caméra de 12 px au plus (camera.js ou piste.js). */
+@keyframes allumage{ from{ opacity: 0; } to{ opacity: 1; } }
+@keyframes pose{ from{ transform: translateZ(-90px); } to{ transform: none; } }
+@keyframes chauffe{ from{ opacity: 0; } to{ opacity: 1; } }
+@keyframes travelling{ to{ transform: translate3d(var(--glisse, 0px), 0, var(--avance, 400px)); } }
+@keyframes rouleau{ 0%, 12%{ transform: none; } 22%, 34%{ transform: translateY(-1.1em); } 44%, 56%{ transform: translateY(-2.2em); } 66%, 76%{ transform: translateY(-3.3em); } 86%, 100%{ transform: translateY(-4.4em); } }
+@keyframes eteint{ to{ opacity: 0; } }
+
+@media (prefers-reduced-motion: no-preference){
+  .plan__pose{ animation: pose 1.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .applique, .flaque--a, .suspension{ animation: allumage 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: var(--t, 0.1s); }
+}

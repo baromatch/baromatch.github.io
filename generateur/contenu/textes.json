@@ -232,6 +232,7 @@
     "barsPlusieurs": "{n} de ces matchs ont déjà un bar sur Baromatch. Chaque match a sa page.",
     "rien": "Aucun match annoncé pour l’instant. Les prochains arrivent dans la semaine.",
     "rienLien": "Voir la semaine",
+    "rienQuand": "La semaine",
     "tous": "Tous les matchs de ce soir",
     "tousSemaine": "Tous les matchs de la semaine",
     "semaineTitre": "La semaine : {matchs}",

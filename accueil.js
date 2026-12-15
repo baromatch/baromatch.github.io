@@ -25,7 +25,9 @@ var envoi = reste && Date.parse(reste.getAttribute("data-coup-d-envoi")), fin = 
 var n = reste ? +reste.getAttribute("data-n") || 1 : 0, meme = tableau && $(".rangees--meme-heure", tableau);
 var quand = tableau && $("[data-quand]", tableau), dit = tableau && $("[data-dit]", tableau);
 var bandeau = $("[data-bandeau]"), bTexte = bandeau && $("[data-bandeau-texte]", bandeau), bHeure = bandeau && $("[data-bandeau-heure]", bandeau);
-var minuteur = 0;
+var minuteur = 0, action = bandeau && $("[data-bandeau-action]", bandeau), envoyer = $("#attente [type=submit]");
+/* Le mot du bouton du bandeau : celui de l’action de la page (la liste d’attente, ou les stores le jour où l’appli y est). */
+texte(action, envoyer ? envoyer.textContent : "Télécharger l’appli");
 function mini(chiffres) {
   if (!bHeure) return;
   bHeure.textContent = "";

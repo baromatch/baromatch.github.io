@@ -4,23 +4,41 @@
 // bars. Ce fichier vérifie la page : sa vérité à toute heure (avec et sans script), ses volets qui tombent une fois, son
 // bandeau replié (une seule action ambre, un seul bloc fixe au téléphone), son geste, son sous-bock, et ses mots.
 // Le bloc du robot lui-même : tests/accueil-semaine.spec.mjs et tests/accueil-bloc.spec.mjs.
-// Les heures se lisent dans le bloc écrit (data-coup-d-envoi, data-fin) : le robot réécrit l’accueil toutes les trois
-// heures, les tests suivent son prochain coup d’envoi, quel qu’il soit.
+// Les heures : l’accueil que le générateur écrit pour une semaine inventée (tests/donnees/semaine-pleine.json, le
+// samedi 31 octobre 2026 à 8 h), servi à la place de index.html ; ses coups d’envoi se lisent dans son bloc
+// (data-coup-d-envoi, data-fin). La structure de la page, elle, se lit dans index.html.
 import { test, expect } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { REPERES } from '../generateur/accueil.mjs';
 import { racine } from './outils/environnement.mjs';
+import { construireLeSiteDExemple } from './outils/site-genere.mjs';
 
 const ACCUEIL = readFileSync(path.join(racine, 'index.html'), 'utf8');
 const normaliser = (texte) => texte.replace(/\s+/g, ' ').trim();
-const ENVOI = Date.parse(/data-coup-d-envoi="([^"]+)"/.exec(ACCUEIL)?.[1] ?? '');
-const FIN = Date.parse(/data-fin="([^"]+)"/.exec(ACCUEIL)?.[1] ?? '');
-const HEURE = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }).format(ENVOI || 0);
 const MINUTE = 60_000;
+let EXEMPLE = '';
+let ENVOI = 0;
+let FIN = 0;
+let HEURE = '';
+test.beforeAll(async () => {
+  const dossier = mkdtempSync(path.join(tmpdir(), 'accueil-'));
+  try {
+    await construireLeSiteDExemple(dossier, { source: `scenario:${path.join(racine, 'tests', 'donnees', 'semaine-pleine.json')}`, maintenant: Date.parse('2026-10-31T07:00:00Z'), rendu: null });
+    EXEMPLE = readFileSync(path.join(dossier, 'index.html'), 'utf8');
+  } finally {
+    rmSync(dossier, { recursive: true, force: true });
+  }
+  ENVOI = Date.parse(/data-coup-d-envoi="([^"]+)"/.exec(EXEMPLE)[1]);
+  FIN = Date.parse(/data-fin="([^"]+)"/.exec(EXEMPLE)[1]);
+  HEURE = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }).format(ENVOI);
+});
+const servirLExemple = (cible) => cible.route((adresse) => adresse.pathname === '/', (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: EXEMPLE }));
 const ouvrir = async (page, { largeur = 390, hauteur = 844, quand, reduit = false } = {}) => {
   if (reduit) await page.emulateMedia({ reducedMotion: 'reduce' });
   if (quand !== undefined) await page.clock.install({ time: new Date(quand) });
+  await servirLExemple(page);
   await page.setViewportSize({ width: largeur, height: hauteur });
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready);
@@ -68,11 +86,10 @@ test.describe('la page', () => {
 });
 
 test.describe('le tableau dit vrai à toute heure', () => {
-  test.skip(!ENVOI || !FIN, 'le robot n’a écrit aucun match à venir : le tableau dit « Aucun match annoncé »');
-
   test('sans script : l’heure en chiffres, le jour en toutes lettres, les matchs et la phrase des bars, à 390 et 1440 px', async ({ browser }) => {
     for (const largeur of [390, 1440]) {
       const contexte = await browser.newContext({ javaScriptEnabled: false, viewport: { width: largeur, height: 900 } });
+      await servirLExemple(contexte);
       const page = await contexte.newPage();
       await page.goto('/');
       const chiffres = await page.locator('.volets b').allInnerTexts();
@@ -143,7 +160,6 @@ test.describe('le tableau dit vrai à toute heure', () => {
 });
 
 test.describe('le bandeau : le tableau replié', () => {
-  test.skip(!ENVOI, 'pas de coup d’envoi à dire');
   const etat = (page) => page.evaluate(() => {
     const b = document.querySelector('[data-bandeau]');
     const barre = b.querySelector('.bandeau__barre').getBoundingClientRect();
@@ -180,7 +196,7 @@ test.describe('le bandeau : le tableau replié', () => {
         expect(e.bas).toBeCloseTo(hauteur, 0);
         const menu = await page.locator('.menu__liste').boundingBox();
         expect(menu.y + menu.height).toBeCloseTo(hauteur, 0);
-        const bouton = await page.locator('.bandeau .capsule').boundingBox();
+        const bouton = await page.locator('.bandeau__action').boundingBox();
         expect(bouton.y + bouton.height).toBeLessThanOrEqual(menu.y + 1);
       } else {
         expect(e.haut).toBe(0);
@@ -193,9 +209,9 @@ test.describe('le bandeau : le tableau replié', () => {
     await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
     await page.evaluate(() => document.querySelector('#titre-garde').scrollIntoView());
     await page.waitForTimeout(320);
-    const bouton = await page.locator('.bandeau .capsule').boundingBox();
+    const bouton = await page.locator('.bandeau__action').boundingBox();
     expect(bouton.x + bouton.width).toBeLessThanOrEqual(374);
-    expect(await page.locator('.bandeau .capsule').evaluate((a) => a.scrollWidth <= a.clientWidth + 1)).toBe(true);
+    expect(await page.locator('.bandeau__action').evaluate((a) => a.scrollWidth <= a.clientWidth + 1)).toBe(true);
   });
 
   test('un champ du formulaire a le focus : le bandeau se replie (rien ne flotte sur le clavier)', async ({ page }) => {
@@ -283,7 +299,7 @@ test.describe('les mots et les couleurs', () => {
   });
 
   test('texte à 200 % : aucun mot coupé dans les noms de clubs et les titres, aucune page qui défile de côté', async ({ page }) => {
-    await ouvrir(page, { quand: ENVOI ? ENVOI - 138 * MINUTE : undefined });
+    await ouvrir(page, { quand: ENVOI - 138 * MINUTE });
     await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
     const coupes = await page.evaluate(() => {
       const mots = [];

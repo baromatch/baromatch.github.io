@@ -11,6 +11,9 @@ import { API_PRODUCTION, enTetesCors } from './outils/invitation.mjs';
 import { violationsAxe } from './outils/axe.mjs';
 import { lireLesDebordements } from './outils/debordements.mjs';
 import { racine } from './outils/environnement.mjs';
+import { contenuDuScenario, MAINTENANT_DU_SCENARIO, SCENARIO } from './outils/site-genere.mjs';
+import { lireLaSource } from '../generateur/sources.mjs';
+import { nomInterdit, preparer } from '../generateur/donnees.mjs';
 
 const API_BAR = /api-production-8ce4\.up\.railway\.app\/api\/public\/bars\//;
 const HOTE_API = 'https://api-production-8ce4.up.railway.app';
@@ -95,33 +98,38 @@ const lireLeTexte = (locator) => locator.evaluate((e) => e.textContent.replace(/
 const soiree = (page, i) => page.locator('li.bar-lien__soiree').nth(i);
 const SOIREES = 'li.bar-lien__soiree';
 
-// Les soirées de chaque état des places, dans l’ordre.
+// Les soirées de chaque état des places, dans l’ordre, telles que le serveur les envoie : une soirée sans place
+// donnée à l’appli (NO_ONLINE_PLACES) arrive aussi épuisée (isSoldOut) et fermée ; des places pas encore ouvertes
+// (quelques heures avant le match) et des places fermées par le bar arrivent pareil (reservationsOpen faux).
 const SOIREES_DES_PLACES = serie(
   nuit({ placesState: 'AVAILABLE', remainingPlatformSeats: 35 }),
   nuit({ placesState: 'ALMOST_FULL', remainingPlatformSeats: 1 }),
   nuit({ placesState: 'AVAILABLE', remainingPlatformSeats: 0 }),
-  nuit({ placesState: 'FULL', remainingPlatformSeats: 0 }),
+  nuit({ placesState: 'FULL', remainingPlatformSeats: 0, isSoldOut: true }),
   nuit({ placesState: 'AVAILABLE', remainingPlatformSeats: 5, isSoldOut: true }),
-  nuit({ placesState: 'NO_ONLINE_PLACES', remainingPlatformSeats: null }),
+  nuit({ placesState: 'NO_ONLINE_PLACES', remainingPlatformSeats: null, isSoldOut: true, reservationsOpen: false }),
   nuit({ placesState: 'AVAILABLE', remainingPlatformSeats: 12, reservationsOpen: false }),
   // Le coup d’envoi confirmé est passé (ce matin, 8 h à Paris) : le match a commencé.
   nuit({ startAt: '2026-12-15T07:00:00.000Z', placesState: 'AVAILABLE', remainingPlatformSeats: 12 }),
+  nuit({ placesState: 'FULL', remainingPlatformSeats: 0, isSoldOut: true, reservationsOpen: false }),
 );
 
-test('les places de chaque soirée, dans l’ordre de la réponse : le nombre, « Complet », « à l’entrée », « fermées », « a commencé », et le lien vers l’appli seulement quand on peut garder une place', async ({ page }) => {
+test('les places de chaque soirée, dans l’ordre de la réponse : le nombre, « Complet », « pas de place à garder », « a commencé », et le lien vers l’appli seulement quand on peut garder une place', async ({ page }) => {
   const demandes = await ouvrir(page, LIEN, OK(reponse(SOIREES_DES_PLACES)));
   await attendreLeBar(page);
-  await expect(page.locator(SOIREES)).toHaveCount(8);
+  await expect(page.locator(SOIREES)).toHaveCount(9);
   const attendu = [
     ['35 places sur l’appli', true],
     ['1 place sur l’appli', true],
     ['0 place sur l’appli', false],
     ['Complet sur l’appli', false],
     ['Complet sur l’appli', false],
-    // L’espace insécable avant « : », comme partout sur le site ; aucun chiffre.
-    ['Pas de place à garder sur l’appli : ça se joue à l’entrée.', false],
-    ['Places fermées sur l’appli', false],
+    // Aucune place donnée à l’appli : dit tel quel, jamais « Complet », et aucun chiffre.
+    ['Pas de place à garder sur l’appli.', false],
+    // Pas encore ouvertes, ou fermées : vrai dans les deux cas, sans le nombre.
+    ['Pas de place à garder sur l’appli pour l’instant.', false],
     ['Le match a commencé.', false],
+    ['Complet sur l’appli', false],
   ];
   for (const [i, [ligne, lien]] of attendu.entries()) {
     const carte = soiree(page, i);
@@ -129,6 +137,7 @@ test('les places de chaque soirée, dans l’ordre de la réponse : le nombre, �
     await expect(carte.locator('a.bar-lien__garder'), `soirée ${i + 1}`).toHaveCount(lien ? 1 : 0);
   }
   expect(await lireLeTexte(soiree(page, 5).locator('.bar-lien__places'))).not.toMatch(/\d/);
+  expect(await lire(soiree(page, 6))).not.toContain('12');
   // Le lien : l’appli, sur la fiche du bar et du match, rien d’autre (ni paramètre, ni identifiant de plus).
   const garder = soiree(page, 0).locator('a.bar-lien__garder');
   await expect(garder).toHaveText('Garder ma place dans l’appli');
@@ -155,6 +164,8 @@ test('le jour et l’heure : « Ce soir », « Aujourd’hui », « Demain », u
     nuit({ startAt: '2026-12-15T20:00:00.000Z' }),
     nuit({ startAt: '2026-12-15T12:30:00.000Z' }),
     nuit({ startAt: '2026-12-16T19:45:00.000Z' }),
+    // Ce soir à une heure qui n’est que prévue : « Aujourd’hui », jamais « Ce soir » tiré d’une heure provisoire.
+    nuit({ startAt: '2026-12-15T20:00:00.000Z', [STATUT]: 'TBA' }),
   );
   await ouvrir(page, LIEN, OK(reponse(nights)));
   await attendreLeBar(page);
@@ -166,43 +177,58 @@ test('le jour et l’heure : « Ce soir », « Aujourd’hui », « Demain », u
     'Ce soir, coup d’envoi à 21 h',
     'Aujourd’hui, coup d’envoi à 13 h 30',
     'Demain, coup d’envoi à 20 h 45',
+    'Aujourd’hui, horaire à confirmer',
   ]);
   // L’heure n’est nulle part dans une carte à confirmer.
-  for (const i of [1, 2]) {
+  for (const i of [1, 2, 6]) {
     expect(await lire(soiree(page, i)), `soirée ${i + 1}`).not.toMatch(/21\s*h/);
   }
 });
 
-test('Loi Evin : une offre où l’alcool est possible est suivie, juste dessous, de la mention ; un titre qui parle d’alcool, de verre ou de score n’est jamais montré', async ({ page }) => {
+test('Loi Evin : le titre d’une offre ne se montre que si le bar l’a dite sans alcool et que la règle des pages des matchs le publie ; sinon « Une offre du bar dans l’appli », avec la mention juste dessous dès que l’alcool est possible', async ({ page }) => {
+  const offre = (title, hasAlcohol, priceCents = null) => ({ title, priceCents, until: null, hasAlcohol });
   const nights = serie(
+    // L’alcool est possible (le bar n’a pas dit « sans alcool ») : jamais le titre, même sans mot d’alcool.
     nuit({ offer: OFFRE }),
-    nuit({ offer: { title: 'Pinte à 5 €', priceCents: null, until: null, hasAlcohol: true } }),
-    nuit({ offer: { title: '2 pour 1 sur la carte', priceCents: null, until: null, hasAlcohol: true } }),
-    nuit({ offer: { title: 'Devine le score', priceCents: null, until: null, hasAlcohol: false } }),
-    nuit({ offer: { title: 'Menu enfant', priceCents: 800, until: null, hasAlcohol: false } }),
-    // Le filtre du site voit un verre, même quand le serveur dit sans alcool.
-    nuit({ offer: { title: 'Verre de jus', priceCents: null, until: null, hasAlcohol: false } }),
+    nuit({ offer: offre('Pinte à 5 €', true) }),
+    nuit({ offer: offre('2 pour 1 sur la carte', true) }),
+    // Sans alcool, mais ce que le site n’écrit pas : le score, un verre, une remise, un prix barré, un « ! ».
+    nuit({ offer: offre('Devine le score', false) }),
+    nuit({ offer: offre('Menu enfant', false, 800) }),
+    nuit({ offer: offre('Verre de jus', false) }),
+    nuit({ offer: { ...OFFRE, hasAlcohol: false } }),
+    nuit({ offer: offre('Boisson réduite', false) }),
+    nuit({ offer: offre('Promotion sur toute la carte', false) }),
+    nuit({ offer: offre('La carte -2 €', false) }),
+    nuit({ offer: offre('Menu au lieu de 15 €', false) }),
+    nuit({ offer: offre('Menu du match !', false) }),
     nuit({ offer: null }),
     // L’offre est finie (ce matin, 9 h à Paris) : rien à montrer.
     nuit({ offer: { ...OFFRE, until: '2026-12-15T08:00:00.000Z' } }),
   );
   await ouvrir(page, LIEN, OK(reponse(nights)));
   await attendreLeBar(page);
-  await expect(page.locator(SOIREES)).toHaveCount(8);
+  await expect(page.locator(SOIREES)).toHaveCount(14);
 
   // [texte de l’offre, la mention est dessous]
   const attendu = [
-    ['L’offre du bar Menu du match · 12 € · jusqu’à 22 h', true],
+    [OFFRE_VOILEE, true],
     [OFFRE_VOILEE, true],
     [OFFRE_VOILEE, true],
     [OFFRE_VOILEE, false],
     ['L’offre du bar Menu enfant · 8 €', false],
     [OFFRE_VOILEE, false],
+    ['L’offre du bar Menu du match · 12 € · jusqu’à 22 h', false],
+    [OFFRE_VOILEE, false],
+    [OFFRE_VOILEE, false],
+    [OFFRE_VOILEE, false],
+    [OFFRE_VOILEE, false],
+    [OFFRE_VOILEE, false],
   ];
   for (const [i, [texte, mention]] of attendu.entries()) {
-    const offre = soiree(page, i).locator('.bar-lien__offre');
-    await expect(offre, `soirée ${i + 1}`).toHaveCount(1);
-    const ligne = offre.locator('.bar-lien__offre-texte');
+    const bloc = soiree(page, i).locator('.bar-lien__offre');
+    await expect(bloc, `soirée ${i + 1}`).toHaveCount(1);
+    const ligne = bloc.locator('.bar-lien__offre-texte');
     expect(await lire(ligne), `soirée ${i + 1}`).toBe(texte);
     const suivant = await ligne.evaluate((e) => {
       const s = e.nextElementSibling;
@@ -210,19 +236,81 @@ test('Loi Evin : une offre où l’alcool est possible est suivie, juste dessous
     });
     if (mention) {
       expect(suivant, `soirée ${i + 1}`).toEqual({ balise: 'p', classe: expect.stringMatching(/\bbar-lien__mention\b/), texte: MENTION });
-      await expect(offre.locator('p.bar-lien__mention'), `soirée ${i + 1}`).toBeVisible();
+      await expect(bloc.locator('p.bar-lien__mention'), `soirée ${i + 1}`).toBeVisible();
     } else {
-      await expect(offre.locator('.bar-lien__mention'), `soirée ${i + 1}`).toHaveCount(0);
+      await expect(bloc.locator('.bar-lien__mention'), `soirée ${i + 1}`).toHaveCount(0);
     }
   }
   // Sans offre, ou une offre finie : pas de bloc d’offre.
-  await expect(soiree(page, 6).locator('.bar-lien__offre')).toHaveCount(0);
-  await expect(soiree(page, 7).locator('.bar-lien__offre')).toHaveCount(0);
+  await expect(soiree(page, 12).locator('.bar-lien__offre')).toHaveCount(0);
+  await expect(soiree(page, 13).locator('.bar-lien__offre')).toHaveCount(0);
   // Ce que le bar a écrit d’une offre voilée ne se lit nulle part dans la page.
   const bloc = await lire(page.locator('#bar-lien'));
-  for (const mot of ['Pinte', '2 pour 1', 'Devine', 'Verre de jus']) expect(bloc, mot).not.toContain(mot);
+  for (const mot of ['Pinte', '2 pour 1', 'Devine', 'Verre de jus', 'réduite', 'Promotion', '-2', 'au lieu de', '!']) expect(bloc, mot).not.toContain(mot);
+  // « Menu du match » ne se lit qu’une fois : dit sans alcool ; dit avec, il est voilé.
+  expect(bloc.split('Menu du match')).toHaveLength(2);
   // Une mention par offre où l’alcool est possible : trois.
   await expect(page.locator('p.bar-lien__mention')).toHaveCount(3);
+});
+
+// La règle des titres est celle des pages des matchs (generateur/donnees.mjs, offreDe), recopiée dans bar-du-lien.js :
+// pour chaque titre, dit sans alcool, la page montre le titre exactement quand le générateur le publie, et jamais un
+// titre avec « ! » ou « % » (que le site n’écrit pas).
+const TITRES = [
+  'Menu enfant', 'Burger frites', 'Planche de charcuterie', 'Café gourmand', 'Formule du midi', 'Croque-monsieur',
+  'Assiette du supporter', 'Frites maison', 'Jus de pomme pressé', 'Limonade artisanale', 'Thé glacé maison',
+  'Pinte de bière blonde sans alcool', 'Mousse au chocolat', 'Carton jaune : dessert offert', 'Demi-tarif sur les frites',
+  'Boisson du match', 'Boisson réduite', 'Rafraîchissement réduit', 'Réduction sur la carte', 'Promotion sur toute la carte',
+  'La carte -2 €', 'Menu au lieu de 15 €', 'Menu -20 %', 'Moitié prix à la mi-temps', 'Un dessert offert', 'Cadeau du patron',
+  'Happy hour', 'Tournée générale', 'Open bar', 'À volonté', 'Un verre par but', '2 pour 1', 'Devine le score',
+  'Pinte', 'b1ère', 'Spritz', 'Apéro du match', 'Verre de jus', 'Mojito sans alcool', 'Burger + 🍺', 'Menu du match !',
+  'Soirée dégustation', 'Hot-dog et soda',
+];
+
+const avecLaRegleDuGenerateur = async () => {
+  const brut = await lireLaSource(`scenario:${SCENARIO}`);
+  const soiree = brut.matchNights.find((n) => n.id === 'n-comptoir-barca');
+  const contenu = contenuDuScenario();
+  return (title, priceCents) => {
+    soiree.offer = { title, priceCents, until: null, hasAlcohol: false };
+    const o = preparer(brut, { maintenant: MAINTENANT_DU_SCENARIO, ...contenu }).soirees.find((s) => s.id === 'n-comptoir-barca').offre;
+    return o && !o.dansLAppli ? o.titre : null;
+  };
+};
+
+test('la règle des titres est celle des pages des matchs : titre par titre, la page montre exactement ce que le générateur publie (sans « ! » ni « % »)', async ({ page }) => {
+  const publie = await avecLaRegleDuGenerateur();
+  const cas = TITRES.flatMap((t) => [[t, null], [t, 500]]);
+  const nights = serie(...cas.map(([title, priceCents]) => nuit({ offer: { title, priceCents, until: null, hasAlcohol: false } })));
+  await ouvrir(page, LIEN, OK(reponse(nights)));
+  await attendreLeBar(page);
+  await expect(page.locator(SOIREES)).toHaveCount(cas.length);
+  const lus = await page.locator('.bar-lien__offre-texte').evaluateAll((ps) => ps.map((p) => p.textContent.replace(/[ \t\r\n]+/g, ' ').trim()));
+  const attendus = cas.map(([title, priceCents]) => {
+    const titre = publie(title, priceCents);
+    if (!titre || /[!%]/.test(titre)) return OFFRE_VOILEE;
+    return `L’offre du bar ${[titre, priceCents ? '5 €' : null].filter(Boolean).join(' · ')}`;
+  });
+  expect(lus).toEqual(attendus);
+  // La règle montre bien des titres, et en voile bien d’autres : le test compare deux listes qui ne sont pas vides.
+  expect(attendus.filter((a) => a !== OFFRE_VOILEE).length).toBeGreaterThan(10);
+  expect(attendus.filter((a) => a === OFFRE_VOILEE).length).toBeGreaterThan(40);
+  await expect(page.locator('p.bar-lien__mention')).toHaveCount(0);
+});
+
+test('un bar dont le nom pousse à boire n’est jamais nommé (comme sur les pages des matchs) : « Les matchs de ce bar »', async ({ page }) => {
+  for (const nom of ['Happy Hour Café', 'L’Open Bar', 'Au Bar à Volonté', 'La Tournée des Grands Ducs', 'Le Onze', 'Chez Momo', 'Le Comptoir du Match']) {
+    await ouvrir(page, LIEN, OK(reponse(serie(nuit()), { ...BAR, name: nom })));
+    await attendreLeBar(page);
+    const refuse = nomInterdit(nom) !== null;
+    const titre = refuse ? 'Les matchs de ce bar' : nom;
+    await expect(page.locator('#bar-lien-titre'), nom).toHaveText(titre);
+    await expect(page, nom).toHaveTitle(`${titre} — Baromatch`);
+    if (refuse) expect(await lire(page.locator('#bar-lien')), nom).not.toContain(nom);
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+  }
+  expect(nomInterdit('Happy Hour Café')).not.toBeNull();
+  expect(nomInterdit('Le Onze')).toBeNull();
 });
 
 test('un bar sans soirée : son nom, son adresse et « Aucune soirée annoncée pour l’instant. »', async ({ page }) => {
@@ -368,12 +456,14 @@ test('les autres liens ne changent pas : la tablée, la demande de bande et les 
   await expect(page.locator('#bar-lien')).toBeHidden();
   await expect(page.locator('html')).not.toHaveClass(/\best-bar\b/);
   await expect(page.locator('script[src="/bar-du-lien.js"]')).toHaveCount(0);
+  await expect(page.locator('link[href="/bar-du-lien.css"]')).toHaveCount(0);
 
   await page.goto('/d/k7m2p8qx');
   await expect(page.locator('#demande')).toBeVisible();
   await expect(page.locator('#bar-lien')).toBeHidden();
   await expect(page.locator('html')).not.toHaveClass(/\best-bar\b/);
   await expect(page.locator('script[src="/bar-du-lien.js"]')).toHaveCount(0);
+  await expect(page.locator('link[href="/bar-du-lien.css"]')).toHaveCount(0);
 
   // « /b » seul, « /bar/… » et une adresse quelconque : la page introuvable.
   for (const lien of ['/une-page-qui-n-existe-pas', '/b', '/bar/le-onze']) {
@@ -382,6 +472,7 @@ test('les autres liens ne changent pas : la tablée, la demande de bande et les 
     await expect(page.locator('#bar-lien'), lien).toBeHidden();
     await expect(page.locator('html'), lien).not.toHaveClass(/\best-bar\b/);
     await expect(page.locator('script[src="/bar-du-lien.js"]'), lien).toHaveCount(0);
+    await expect(page.locator('link[href="/bar-du-lien.css"]'), lien).toHaveCount(0);
   }
 });
 
@@ -421,6 +512,35 @@ test.describe('la ligne des stores suit marque.json', () => {
   });
 });
 
+test('chaque état se dit au lecteur d’écran : une seule zone d’annonce, cachée à l’écran, qui dit le titre et la suite', async ({ page }) => {
+  const cas = [
+    [OK(reponse(serie(nuit()))), 'Le Onze. 1 soirée annoncée.'],
+    [OK(reponse(serie(nuit(), nuit()))), 'Le Onze. 2 soirées annoncées.'],
+    [OK(reponse([])), 'Le Onze. Aucune soirée annoncée pour l’instant.'],
+    [INTROUVABLE, `${INCONNU} ${INCONNU_ETAT}`],
+    [RETIRE_REPONSE, RETIRE],
+    ['coupure', `${PANNE} ${PANNE_ETAT}`],
+  ];
+  for (const [r, annonce] of cas) {
+    await ouvrir(page, LIEN, r);
+    await expect(page.locator('html')).not.toHaveAttribute('data-bar', 'attente');
+    await expect(page.locator('#bar-lien-annonce'), annonce).toHaveText(annonce);
+    await expect(page.locator('#bar-lien-annonce')).toHaveAttribute('role', 'status');
+    await expect(page.locator('#bar-lien-annonce')).toHaveClass(/\bvisuellement-cache\b/);
+    // Une seule zone d’annonce dans le bloc : la phrase d’état visible ne parle pas en double.
+    await expect(page.locator('#bar-lien [role="status"]')).toHaveCount(1);
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+  }
+});
+
+test('marque.json ne se lit pas : la page ne dit rien des stores (ni « bientôt », ni bouton)', async ({ page }) => {
+  await page.route('**/marque.json', (route) => route.abort());
+  await ouvrir(page, LIEN, OK());
+  await attendreLeBar(page);
+  await expect(page.locator('#bar-lien-appli')).toBeHidden();
+  expect(await lire(page.locator('#bar-lien'))).not.toContain('bientôt');
+});
+
 test('rien n’est gardé, personne n’est suivi : ni stockage ni cookie, une demande sans cookie ni adresse de la page, aucun tiers', async ({ page, context, baseURL }) => {
   const adresses = [];
   page.on('request', (requete) => adresses.push(requete.url()));
@@ -440,6 +560,8 @@ test('rien n’est gardé, personne n’est suivi : ni stockage ni cookie, une d
   // Les scripts de la page : le sien, la tablée et la demande.
   const scripts = await page.locator('script[src]').evaluateAll((s) => s.map((e) => e.getAttribute('src')));
   expect([...scripts].sort()).toEqual(['/bar-du-lien.js', '/demande.js', '/tablee.js']);
+  // Et sa feuille, chargée par le script de tête sur /b/ seulement.
+  await expect(page.locator('link[rel="stylesheet"][href="/bar-du-lien.css"]')).toHaveCount(1);
 });
 
 test('le texte du serveur reste du texte : un nom de bar qui ressemble à du HTML s’affiche tel quel, sans rien ajouter à la page', async ({ page }) => {

@@ -5,19 +5,21 @@
    l’offre du bar), « Garder ma place dans l’appli » pour chaque soirée où une place se garde, puis où trouver l’appli.
    La place se garde dans l’appli, jamais ici : ni formulaire, ni compte, ni adresse demandée.
    GitHub Pages n’a pas de routes : toute adresse inconnue reçoit 404.html, dont le script de tête marque la page
-   « est-bar » (et « jour », le thème des pages des bars) quand l’adresse commence par /b/, puis charge ce script ;
-   depuis www ou http, il renvoie d’abord vers https://baromatch.fr, même chemin, sans le charger. Ce script lit le nom
-   du lien, demande la page publique du bar (GET /api/public/bars/‹nom›, que le serveur ne permet que depuis l’origine
-   exacte https://baromatch.fr) et l’affiche. La page garde le statut 404 de 404.html : un aperçu de lien montre la
-   carte générale du site, et les moteurs de recherche la laissent de côté (la page indexée d’un bar publié est
-   /bar/‹nom›/, que le générateur écrit).
+   « est-bar » (et « jour », le thème des pages des bars) quand l’adresse commence par /b/, puis charge cette feuille et
+   ce script ; depuis www ou http, il renvoie d’abord vers https://baromatch.fr, même chemin, sans rien charger. Ce
+   script lit le nom du lien, demande la page publique du bar (GET /api/public/bars/‹nom›, que le serveur ne permet que
+   depuis l’origine exacte https://baromatch.fr) et l’affiche. La page garde le statut 404 de 404.html : un aperçu de
+   lien montre la carte générale du site, et les moteurs de recherche la laissent de côté (la page indexée d’un bar
+   publié est /bar/‹nom›/, que le générateur écrit).
 
-   Loi Evin. Le titre d’une offre ne s’affiche que si le filtre des pages des matchs (generateur/alcool.mjs, chargé ici
-   tel quel) n’y lit aucun alcool, rien qui pousse à boire, aucun prix sur une boisson sans nom, aucun caractère qu’il
-   ne connaît pas, et si le titre ne dit rien de ce qu’aucune page du site ne dit (JAMAIS) ; sinon, à sa place, « Une
-   offre du bar dans l’appli ». Dès que le bar n’a pas dit l’offre sans alcool, la mention « L’abus d’alcool… » est
-   juste dessous, en clair, sous le titre comme sous la ligne qui le remplace. Sans le filtre (il ne se charge pas),
-   aucun titre ne s’affiche. La page n’ajoute aucun mot à elle sur une boisson.
+   Loi Evin : la règle des pages des matchs (generateur/donnees.mjs, offreDe), à l’identique. Le titre d’une offre ne
+   s’affiche que si le bar l’a dite sans alcool, que le filtre du site (generateur/alcool.mjs, chargé ici tel quel) n’y
+   lit ni alcool, ni ce qui pousse à boire, ni prix sur une boisson sans nom, ni caractère qu’il ne connaît pas, et que
+   le titre ne parle ni de remise, ni de gratuité, ni du score (ceQueLeSiteNEcritPas, copié du générateur : les tests
+   comparent les deux) ; ni « ! », ni « % ». Sinon, à sa place, « Une offre du bar dans l’appli », et, dès que le
+   bar ne l’a pas dite sans alcool, la mention « L’abus d’alcool… » juste dessous, en clair. Sans le filtre (il ne se
+   charge pas), aucun titre ne s’affiche. Un bar dont le nom pousse à boire (« Happy Hour Café ») n’est jamais nommé :
+   les pages des matchs l’écartent, celle-ci montre ses soirées sous « Les matchs de ce bar ».
 
    Les places, seulement telles que la réponse les donne : un nombre (singulier à 0 et 1), « Complet sur l’appli »,
    jamais un pourcentage, jamais un nombre qu’elle ne porte pas ; « Garder ma place dans l’appli » seulement quand une
@@ -28,8 +30,9 @@
    Les états (data-bar sur <html>) : attente, bar (avec ou sans soirée), inconnu (un nom qui ne peut pas en être un, ou
    que le serveur ne connaît pas), retire (un lien que Baromatch a retiré : rien du bar, ni nom, ni adresse, ni
    soirée, ni lien vers un autre bar) et panne (pas de réponse en DELAI_MS, une coupure, une limite du serveur, une
-   réponse qui ne suit pas le contrat : « Réessayer »). La ligne de l’appli suit marque.json, lu ici : tant que l’appli
-   n’est pas ouverte, « L’appli arrive bientôt sur Google Play. », sans bouton.
+   réponse qui ne suit pas le contrat : « Réessayer »). Chaque état se dit aussi à un lecteur d’écran (#bar-lien-annonce).
+   La ligne de l’appli suit marque.json, lu ici : tant que l’appli n’est pas ouverte, « L’appli arrive bientôt sur
+   Google Play. », sans bouton ; si marque.json ne se lit pas, rien.
    Ni stockage, ni cookie, ni mesure : rien n’est gardé, personne n’est suivi, aucun lien ne porte d’identifiant. Le
    texte du serveur se pose avec textContent, jamais innerHTML. */
 
@@ -47,18 +50,65 @@
   var DELAI_MS = 8000;
   // Le filtre des offres a sa propre attente : au-delà, chaque titre reste voilé.
   var DELAI_DU_FILTRE_MS = 4000;
-  // Dès cette heure (de Paris), un match du jour se dit « Ce soir » plutôt que « Aujourd’hui » (comme demande.js).
+  // Dès cette heure (de Paris), un match du jour à l’heure confirmée se dit « Ce soir » plutôt que « Aujourd’hui ».
   var HEURE_DU_SOIR = 18;
   var NBSP = " ";
   var MENTION = "L’abus d’alcool est dangereux pour la santé, à consommer avec modération.";
-  // Ce qu’aucune page du site ne dit, même si une offre de bar l’écrit (les mots interdits de generateur/donnees.mjs),
-  // et le « ! » et le « % » que le site n’écrit pas.
-  var JAMAIS = /happy[\s-]*hours?|tournées?|verres? offerts?|\bscores?\b|[!%]/i;
   // Les insignes : la taille d’une paire de la liste des matchs (30 px), sur le fond clair du jour.
   var TAILLE = 30;
   var FOND = "light";
   var ANNEAU_DU_DRAPEAU = "rgba(20,21,31,0.6)";
   var COULEUR = /^#[0-9a-fA-F]{3,8}$/;
+
+  // ---------- Ce que le site n’écrit pas (copié de generateur/donnees.mjs et generateur/texte.mjs, à l’identique) ----------
+  // generateur/donnees.mjs lit aussi le disque (node:crypto) : un navigateur ne peut pas le charger. Ses règles sont donc
+  // recopiées ici, mot pour mot ; tests/page-du-bar.spec.mjs compare ce que la page montre à ce que le générateur
+  // publie, titre par titre et nom par nom.
+
+  // Les lettres que la décomposition Unicode ne sépare pas de leur accent (ø, æ, ß…).
+  var LETTRES = { ø: "o", Ø: "O", æ: "ae", Æ: "AE", œ: "oe", Œ: "OE", ß: "ss", ł: "l", Ł: "L", đ: "d", Đ: "D", ı: "i" };
+  function pourComparer(texte) {
+    return String(texte == null ? "" : texte)
+      .replace(/[øØæÆœŒßłŁđĐı]/g, function (lettre) { return LETTRES[lettre]; })
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "")
+      .toLowerCase();
+  }
+  // Les caractères de contrôle et invisibles retirés : aucun mot ne se cache derrière l’un d’eux (« happy​hour »).
+  function nettoyer(texte) {
+    return String(texte == null ? "" : texte)
+      .replace(/[\t\n\v\f\r\u0085]+/g, " ")
+      .replace(/[\p{Cc}\p{Cf}]/gu, "")
+      .replace(/ {2,}/g, " ")
+      .trim();
+  }
+  var BOISSON = /\b(?:bieres?|pintes?|demis?|verres?|shots?|shooters?|cocktails?|vins?|champagnes?|alcools?|boissons?|consos?|consommations?|aperos?|aperitifs?|spritz|mojitos?|pastis|ricard|whisky|vodka|rhum|tequila|gin|cidres?|pressions?|bouteilles?|seaux?|pichets?|mousses?|binouzes?|kirs?|punch)\b/;
+  var GRATUIT = /\b(?:offert|gratuit|cadeau)|\boffr(?:ons|ez)\b|\b(?:t|vous)['’\s]+offr/;
+  var REMISE = /-\s*\d+(?:[.,]\d+)?\s*(?:%|pour\s*cent\b)|\d+(?:[.,]\d+)?\s*(?:%|pour\s*cent\b)\s*(?:de\s+)?(?:remise|reduction|rabais|moins|off|sur)\b|\ba\s+\d+(?:[.,]\d+)?\s*(?:%|pour\s*cent\b)|(?:^|[\s(])-\s*\d+(?:[.,]\d+)?\s*(?:€|euros?\b)|\bmoitie prix\b|\ba moitie\b|\bdemi[\s-]*tarif\b|\breduite?s?\b|\breductions?\b|\bremises?\b|\brabais\b|\bpromos?\b|\bpromotions?\b|\bau lieu de\b|\bhalf[\s-]*price\b/;
+  var POUSSE_A_BOIRE = [
+    /\ba volonte\b/, /\ba gogo\b/, /\billimitee?s?\b/, /\bopen[\s-]*bars?\b/, /\b(?:\d+|deux|trois|quatre)\s*(?:pour|=)\s*(?:\d+|une?|deux|trois)\b/,
+    /\bpour le prix d['’\s]*une?\b/, /\bachete\w*\s*,?\s*(?:\d+|une?|deux)\s+offert/, /\bhappy[\s-]*hours?\b/, /\btournees?\b/,
+    /\b(?:a|pour) chaque but/, /\bpar but\b/,
+  ];
+  // Ce qu’aucune page du site ne dit, même si une offre de bar l’écrit (MOTS_INTERDITS du générateur), et le « ! » et
+  // le « % » que le site n’écrit pas.
+  var MOTS_INTERDITS = /happy[\s-]*hours?|tournées?|verres? offerts?|\bscores?\b/i;
+  var JAMAIS = /[!%]/;
+
+  // Ce qui pousse à boire, dans un texte sans accents ni capitales : un motif, ou la gratuité ou la remise près d’une boisson.
+  function pousseABoire(texte) {
+    for (var i = 0; i < POUSSE_A_BOIRE.length; i += 1) if (POUSSE_A_BOIRE[i].test(texte)) return true;
+    return (GRATUIT.test(texte) || REMISE.test(texte)) && BOISSON.test(texte);
+  }
+  // Ce qui pousse à boire, une remise ou une gratuité (le site ne sait pas sur quoi elle porte), le score.
+  function ceQueLeSiteNEcritPas(titre) {
+    var texte = pourComparer(nettoyer(titre));
+    return pousseABoire(texte) || GRATUIT.test(texte) || REMISE.test(texte) || /\bscores?\b/.test(texte);
+  }
+  // Le nom d’un bar que les pages des matchs écartent (« Happy Hour Café », « L’Open Bar »).
+  function nomQuiPousseABoire(nom) {
+    return pousseABoire(pourComparer(nettoyer(nom)));
+  }
 
   // ---------- Le nom du lien ----------
 
@@ -219,15 +269,15 @@
     return [d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()];
   }
 
-  // « Ce soir », « Aujourd’hui », « Demain », sinon « Jeudi 17 décembre » ; puis le coup d’envoi s’il est confirmé,
-  // sinon « horaire à confirmer », jamais l’heure prévue.
+  // « Ce soir » (seulement d’une heure confirmée), « Aujourd’hui », « Demain », sinon « Jeudi 17 décembre » ; puis le
+  // coup d’envoi s’il est confirmé, sinon « horaire à confirmer », jamais l’heure prévue.
   function quand(instant, confirmee, maintenant) {
     var coup = new Date(instant);
     var aujourdhui = dateAParis(new Date(maintenant));
     var jourDuMatch = dateAParis(coup);
     var leJour;
     if (memeJour(jourDuMatch, aujourdhui)) {
-      leJour = Number(heureMinute.format(coup).match(/\d+/)[0]) >= HEURE_DU_SOIR ? "Ce soir" : "Aujourd’hui";
+      leJour = confirmee && Number(heureMinute.format(coup).match(/\d+/)[0]) >= HEURE_DU_SOIR ? "Ce soir" : "Aujourd’hui";
     } else if (memeJour(jourDuMatch, lendemain(aujourdhui))) {
       leJour = "Demain";
     } else {
@@ -239,12 +289,14 @@
 
   // ---------- Les places, telles que la réponse les donne ----------
 
-  // La ligne des places d’une soirée (vide quand il n’y a rien de sûr à dire) et si une place s’y garde.
+  // La ligne des places d’une soirée (vide quand il n’y a rien de sûr à dire) et si une place s’y garde. Une soirée sans
+  // place sur l’appli arrive aussi « complète » (aucune place en ligne) : elle se dit avant. Les places fermées comme
+  // celles qui n’ouvrent que plus tard (quelques heures avant le match) se disent « pour l’instant ».
   function placesDe(soiree, maintenant) {
     if (soiree.confirmee && soiree.debut <= maintenant) return { ligne: "Le match a commencé.", garder: false };
+    if (soiree.places === "NO_ONLINE_PLACES") return { ligne: "Pas de place à garder sur l’appli.", garder: false };
     if (soiree.places === "FULL" || soiree.complet) return { ligne: "Complet sur l’appli", garder: false };
-    if (soiree.places === "NO_ONLINE_PLACES") return { ligne: "Pas de place à garder sur l’appli" + NBSP + ": ça se joue à l’entrée.", garder: false };
-    if (!soiree.ouvertes) return { ligne: "Places fermées sur l’appli", garder: false };
+    if (!soiree.ouvertes) return { ligne: "Pas de place à garder sur l’appli pour l’instant.", garder: false };
     if (soiree.places !== "AVAILABLE" && soiree.places !== "ALMOST_FULL") return { ligne: "", garder: false };
     if (soiree.restantes === null) return { ligne: "", garder: true };
     return { ligne: soiree.restantes + (soiree.restantes > 1 ? " places" : " place") + " sur l’appli", garder: soiree.restantes > 0 };
@@ -254,19 +306,18 @@
 
   var filtreEnCours = null;
 
-  // Le filtre des pages des matchs, tel quel : ses cinq lectures (generateur/alcool.mjs) et son nettoyage du texte
-  // (generateur/texte.mjs). null s’il ne se charge pas à temps : alors aucun titre ne s’affiche.
+  // Les cinq lectures du filtre des pages des matchs (generateur/alcool.mjs), telles quelles. null s’il ne se charge pas
+  // à temps : alors aucun titre ne s’affiche.
   function chargerLeFiltre() {
     if (!filtreEnCours) {
       filtreEnCours = Promise.race([
-        Promise.all([import("/generateur/alcool.mjs"), import("/generateur/texte.mjs")]).then(function (modules) {
+        import("/generateur/alcool.mjs").then(function (module) {
           var filtre = {
-            motDAlcool: modules[0].motDAlcool,
-            incitationABoire: modules[0].incitationABoire,
-            boissonAvecUnPrix: modules[0].boissonAvecUnPrix,
-            caractereNonPermis: modules[0].caractereNonPermis,
-            prixOffert: modules[0].prixOffert,
-            nettoyer: modules[1].nettoyer,
+            motDAlcool: module.motDAlcool,
+            incitationABoire: module.incitationABoire,
+            boissonAvecUnPrix: module.boissonAvecUnPrix,
+            caractereNonPermis: module.caractereNonPermis,
+            prixOffert: module.prixOffert,
           };
           for (var cle in filtre) if (typeof filtre[cle] !== "function") return null;
           return filtre;
@@ -280,15 +331,14 @@
     return filtreEnCours;
   }
 
-  // Le titre tel que le bar l’a écrit, si le filtre n’y trouve rien ; sinon null. Le texte tel qu’écrit (un retour à la
-  // ligne finit une boisson) et nettoyé (un caractère invisible ne coupe pas un mot), comme le générateur le lit.
-  function titreSur(offre, filtre) {
-    if (!filtre) return null;
-    var titre = filtre.nettoyer(offre.titre).normalize("NFC");
-    if (!titre || JAMAIS.test(titre)) return null;
-    var trouve = filtre.motDAlcool(offre.titre) !== null || filtre.motDAlcool(titre) !== null
-      || filtre.boissonAvecUnPrix(titre, offre.prix) !== null || filtre.caractereNonPermis(titre) !== null
-      || filtre.incitationABoire(titre) !== null || filtre.prixOffert(offre.prix) !== null;
+  // Le titre tel que le bar l’a écrit, s’il se publie selon la règle des pages des matchs (offreDe) ; sinon null. Le texte
+  // tel qu’écrit (un retour à la ligne finit une boisson) et nettoyé (un caractère invisible ne coupe pas un mot).
+  function titreSur(offre, titre, filtre) {
+    if (offre.alcool !== false || !filtre) return null;
+    if (ceQueLeSiteNEcritPas(titre) || MOTS_INTERDITS.test(titre) || JAMAIS.test(titre)) return null;
+    var trouve = filtre.incitationABoire(titre) !== null || filtre.prixOffert(offre.prix) !== null
+      || filtre.motDAlcool(offre.titre) !== null || filtre.motDAlcool(titre) !== null
+      || filtre.boissonAvecUnPrix(titre, offre.prix) !== null || filtre.caractereNonPermis(titre) !== null;
     return trouve ? null : titre;
   }
 
@@ -299,13 +349,15 @@
   }
 
   function blocDeLOffre(offre, filtre, maintenant) {
-    if (!offre || !texte(offre.titre) || (offre.fin !== null && offre.fin <= maintenant)) return null;
+    if (!offre) return null;
+    var titre = nettoyer(offre.titre).normalize("NFC");
+    if (!titre || (offre.fin !== null && offre.fin <= maintenant)) return null;
     var bloc = creer("div", "bar-lien__offre");
     var ligne = creer("p", "bar-lien__offre-texte");
-    var titre = titreSur(offre, filtre);
-    if (titre) {
+    var sur = titreSur(offre, titre, filtre);
+    if (sur) {
       ligne.appendChild(creer("span", "bar-lien__offre-etiquette", null, "L’offre du bar"));
-      var suite = [titre];
+      var suite = [sur];
       if (offre.prix !== null && offre.prix > 0) suite.push(prix(offre.prix));
       if (offre.fin !== null) suite.push("jusqu’à " + heures(new Date(offre.fin)));
       ligne.appendChild(document.createTextNode(" " + suite.join(" · ")));
@@ -423,18 +475,19 @@
   // ---------- L’appli et ses stores (marque.json) ----------
 
   // Les stores ouverts, dans l’ordre des pages des matchs (Android, puis iPhone) : [texte, adresse]. Aucun tant que
-  // l’appli n’est pas ouverte, ou si marque.json ne se lit pas.
+  // l’appli n’est pas ouverte ; null si marque.json ne se lit pas (la page n’en dit alors rien).
   function lireLesStores() {
-    if (typeof fetch !== "function") return Promise.resolve([]);
+    if (typeof fetch !== "function") return Promise.resolve(null);
     return fetch("/marque.json", { credentials: "same-origin" }).then(function (reponse) {
       return reponse.ok ? reponse.json() : null;
     }).then(function (marque) {
       var appli = marque && typeof marque === "object" ? marque.appli : null;
-      if (!appli || appli.ouverte !== true) return [];
+      if (!appli || typeof appli !== "object") return null;
+      if (appli.ouverte !== true) return [];
       return [["Sur Google Play", appli.android], ["Sur l’App Store", appli.iphone]].filter(function (store) {
         return typeof store[1] === "string" && /^https:\/\/[^\s"]+$/.test(store[1]);
       });
-    }).catch(function () { return []; });
+    }).catch(function () { return null; });
   }
 
   // ---------- La page ----------
@@ -454,7 +507,7 @@
   var tourCourant = 0;
 
   // Les blocs que la page n’a pas dans 404.html : l’adresse sous le titre, « Réessayer » sous la phrase d’état, les
-  // soirées, puis l’appli.
+  // soirées, l’appli, et la phrase que le lecteur d’écran entend à chaque état (role=status, cachée à l’écran).
   function construire(bloc) {
     var titre = document.getElementById("bar-lien-titre");
     var etat = document.getElementById("bar-lien-etat");
@@ -468,15 +521,17 @@
     soirees.appendChild(liste);
     soirees.appendChild(vide);
     var appli = creer("div", "bar-lien__appli", { id: "bar-lien-appli", hidden: true });
+    var annonce = creer("p", "visuellement-cache", { id: "bar-lien-annonce", role: "status" });
     bloc.appendChild(reessayer);
     bloc.appendChild(soirees);
     bloc.appendChild(appli);
-    return { titre: titre, etat: etat, adresse: adresse, reessayer: reessayer, soirees: soirees, liste: liste, vide: vide, appli: appli };
+    bloc.appendChild(annonce);
+    return { titre: titre, etat: etat, adresse: adresse, reessayer: reessayer, soirees: soirees, liste: liste, vide: vide, appli: appli, annonce: annonce };
   }
 
-  // Ce que chaque état montre. Le titre de l’onglet dit la même chose que celui de la page, sans son point (WCAG 2.4.2).
-  // En attente, rien sous le titre : ce qui arrive ensuite ne déplace rien de ce qu’on voyait.
-  function aller(nom, titre, phrase, onglet) {
+  // Ce que chaque état montre, et ce qu’il dit au lecteur d’écran. Le titre de l’onglet dit la même chose que celui de la
+  // page, sans son point (WCAG 2.4.2). En attente, rien sous le titre : ce qui arrive ensuite ne déplace rien.
+  function aller(nom, titre, phrase, onglet, annonce) {
     racine.setAttribute("data-bar", nom);
     el.titre.textContent = titre;
     document.title = onglet + " — Baromatch";
@@ -484,25 +539,28 @@
     el.reessayer.hidden = nom !== "panne";
     el.adresse.hidden = nom !== "bar" || !el.adresse.textContent;
     el.soirees.hidden = nom !== "bar";
-    el.appli.hidden = nom === "attente";
+    el.appli.hidden = nom === "attente" || !el.appli.firstChild;
+    el.annonce.textContent = annonce;
   }
 
   function attendre() {
-    aller("attente", "On ouvre la page du bar…", "", "La page du bar");
+    aller("attente", "On ouvre la page du bar…", "", "La page du bar", "On ouvre la page du bar…");
   }
 
   function inconnu() {
-    aller("inconnu", "Ce lien ne mène à aucun bar.", "Il est peut-être incomplet ou mal recopié.", "Ce lien ne mène à aucun bar");
+    aller("inconnu", "Ce lien ne mène à aucun bar.", "Il est peut-être incomplet ou mal recopié.", "Ce lien ne mène à aucun bar",
+      "Ce lien ne mène à aucun bar. Il est peut-être incomplet ou mal recopié.");
   }
 
   function retire() {
     el.adresse.textContent = "";
     el.liste.textContent = "";
-    aller("retire", "Ce lien n’existe plus.", "", "Ce lien n’existe plus");
+    aller("retire", "Ce lien n’existe plus.", "", "Ce lien n’existe plus", "Ce lien n’existe plus.");
   }
 
   function panne() {
-    aller("panne", "Impossible de lire la page du bar.", "Réessaie dans un moment.", "Impossible de lire la page du bar");
+    aller("panne", "Impossible de lire la page du bar.", "Réessaie dans un moment.", "Impossible de lire la page du bar",
+      "Impossible de lire la page du bar. Réessaie dans un moment.");
   }
 
   function carteDeLaSoiree(soiree, idDuBar, filtre, maintenant, ambre) {
@@ -530,6 +588,8 @@
 
   function afficherLeBar(page, filtre, tour) {
     var maintenant = Date.now();
+    // Un nom que les pages des matchs écartent (il pousse à boire) n’est écrit nulle part.
+    var titre = nomQuiPousseABoire(page.nom) ? "Les matchs de ce bar" : page.nom;
     el.adresse.textContent = page.adresse;
     el.liste.textContent = "";
     var ambre = true;
@@ -542,26 +602,31 @@
     });
     el.liste.hidden = !page.soirees.length;
     el.vide.hidden = page.soirees.length > 0;
-    aller("bar", page.nom, "", page.nom);
+    var nombre = page.soirees.length;
+    aller("bar", titre, "", titre, titre + ". " + (nombre
+      ? nombre + (nombre > 1 ? " soirées annoncées." : " soirée annoncée.")
+      : "Aucune soirée annoncée pour l’instant."));
     if (paires.length) poserLesInsignes(paires, tour);
   }
 
   function afficherLesStores(stores) {
     el.appli.textContent = "";
-    if (!stores.length) {
+    if (stores && !stores.length) {
       el.appli.appendChild(creer("p", "bar-lien__bientot", null, "L’appli arrive bientôt sur Google Play."));
-      return;
+    } else if (stores) {
+      el.appli.appendChild(creer("p", null, null, "Pas encore l’appli" + NBSP + "?"));
+      var liens = creer("div", "bar-lien__stores");
+      stores.forEach(function (store) {
+        liens.appendChild(creer("a", "bar-lien__store", { href: store[1], rel: "noreferrer" }, store[0]));
+      });
+      el.appli.appendChild(liens);
     }
-    el.appli.appendChild(creer("p", null, null, "Pas encore l’appli" + NBSP + "?"));
-    var liens = creer("div", "bar-lien__stores");
-    stores.forEach(function (store) {
-      liens.appendChild(creer("a", "bar-lien__store", { href: store[1], rel: "noreferrer" }, store[0]));
-    });
-    el.appli.appendChild(liens);
+    el.appli.hidden = racine.getAttribute("data-bar") === "attente" || !el.appli.firstChild;
   }
 
   // Une lecture à la fois : chacune (au départ, après « Réessayer ») a son numéro, et la réponse d’une lecture dépassée
-  // n’écrit plus rien. Une page avec une offre attend son filtre avant de s’afficher : rien ne bouge ensuite.
+  // n’écrit plus rien. Une page dont une offre est dite sans alcool attend le filtre avant de s’afficher : rien ne bouge
+  // ensuite.
   function charger(lecture) {
     var tour = ++tourCourant;
     attendre();
@@ -570,8 +635,8 @@
       if (resultat.etat === "inconnu") return inconnu();
       if (resultat.etat === "retire") return retire();
       if (resultat.etat !== "bar") return panne();
-      var avecOffre = resultat.page.soirees.some(function (soiree) { return soiree.offre; });
-      return (avecOffre ? chargerLeFiltre() : Promise.resolve(null)).then(function (filtre) {
+      var aLire = resultat.page.soirees.some(function (soiree) { return soiree.offre && soiree.offre.alcool === false; });
+      return (aLire ? chargerLeFiltre() : Promise.resolve(null)).then(function (filtre) {
         if (tour === tourCourant) afficherLeBar(resultat.page, filtre, tour);
       });
     }).catch(function () {

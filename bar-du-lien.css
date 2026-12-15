@@ -1,7 +1,7 @@
 /* La page d’un bar (/b/‹nom›, servie par 404.html, écrite par bar-du-lien.js) : au jour, comme la demande d’une bande
    (/d/) et la page d’un bar des pages des matchs (/bar/‹nom›/, regarder.css), dont elle reprend les cartes, l’offre et
-   les insignes. 404.html charge cette feuille à toute adresse inconnue : chaque règle ne vaut que sous .est-bar, que le
-   script de tête ne pose que sur /b/. Les valeurs viennent des jetons de styles.css. */
+   les insignes. Le script de tête de 404.html ne la charge que sur /b/, avant le premier affichage ; chaque règle reste
+   sous .est-bar ou .bar-lien. Les valeurs viennent des jetons de styles.css. */
 
 .est-bar .perdu__introuvable, .est-bar .perdu > .verre{ display: none; }
 .est-bar .bar-lien{ display: block; }

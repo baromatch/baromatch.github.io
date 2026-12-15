@@ -48,7 +48,7 @@ const PARTIE_POINTS = [
     + 'merci », ou écrit à la même adresse. On ne lui écrit plus. On garde alors seulement son nom et la date, '
     + 'pour ne plus jamais lui écrire.',
   'Qui y a accès : uniquement Baromatch, et l’hébergeur de notre boîte mail, où arrivent les mails (voir « Nos '
-    + 'prestataires »). La liste des capitaines n’est publiée nulle part. Rien n’est vendu ni loué.',
+    + 'prestataires », plus haut). La liste des capitaines n’est publiée nulle part. Rien n’est vendu ni loué.',
   'Tes droits : voir, corriger ou effacer ces données, à la même adresse. Si tu estimes que tes droits ne '
     + 'sont pas respectés, tu peux saisir la CNIL sur cnil.fr.',
 ];
@@ -92,7 +92,9 @@ test.describe('Confidentialité : les capitaines et les associations que nous co
   test('ses liens : l’appel aux capitaines, contact@baromatch.fr et la CNIL ; ni WhatsApp ni mot d’alcool', async ({ page }) => {
     await page.goto(CONFIDENTIALITE);
     const liens = await page.locator(`h2#${ANCRE} + p a, h2#${ANCRE} + p + ul a`).evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-    expect(liens).toEqual([APPEL, 'mailto:contact@baromatch.fr', '#prestataires', 'https://www.cnil.fr']);
+    // « Nos prestataires » est nommé sans lien : tests/confidentialite-bars.spec.mjs compte le seul lien vers eux après la
+    // section des bars (#bars ~ ul), et reste tel qu’il est.
+    expect(liens).toEqual([APPEL, 'mailto:contact@baromatch.fr', 'https://www.cnil.fr']);
     const texte = normaliser(await page.locator(`h2#${ANCRE} + p`).innerText() + ' ' + await page.locator(`h2#${ANCRE} + p + ul`).innerText());
     expect(texte).not.toMatch(/whatsapp|!/i);
     expect(motDAlcool(texte)).toBeNull();

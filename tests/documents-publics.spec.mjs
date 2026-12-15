@@ -120,6 +120,31 @@ test('la liste des fichiers publiés vient de git, et ce fichier en fait partie'
   expect(FICHIERS.filter((fichier) => BINAIRE.test(fichier) || ECARTES.has(fichier))).toEqual([]);
 });
 
+// Le dossier de relecture des missions (sous le dossier des documents) : leurs notes de travail (briefs, états, budgets, plans) ne sont
+// pas faites pour être lues par les visiteurs, or GitHub Pages sert chaque fichier de main (.nojekyll). Aucun fichier,
+// binaire compris (les captures y étaient en grand nombre), n’y est suivi ni sur le point de l’être. L’état d’une
+// mission vit dans le corps de sa PR, jamais dans l’arbre du site. Son chemin est écrit en morceaux, comme les autres.
+const NOTES_DE_MISSION = ['d', 'ocs/review'].join('');
+const TOUS_LES_FICHIERS = [...new Set(execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'],
+  { cwd: racine, encoding: 'utf8' }).split('\0'))].filter((fichier) => fichier && existsSync(path.join(racine, fichier)));
+const estUneNoteDeMission = (fichier) => {
+  const chemin = fichier.toLowerCase();
+  return chemin === NOTES_DE_MISSION || chemin.startsWith(`${NOTES_DE_MISSION}/`);
+};
+
+test('aucune note de mission (le dossier de relecture) n’est dans l’arbre publié', () => {
+  expect(TOUS_LES_FICHIERS.filter(estUneNoteDeMission)).toEqual([]);
+});
+
+test('la recherche des notes de mission trouve le dossier, quelle que soit la casse, et lui seul', () => {
+  for (const fichier of [`${NOTES_DE_MISSION}/b2/note.m${'d'}`, `${NOTES_DE_MISSION}/x/capture.jpg`, `${NOTES_DE_MISSION.toUpperCase()}/x/note.txt`]) {
+    expect(estUneNoteDeMission(fichier), fichier).toBe(true);
+  }
+  for (const fichier of ['index.html', 'tests/documents-publics.spec.mjs', `${NOTES_DE_MISSION}-autre/x.txt`, `x/${NOTES_DE_MISSION}/y.txt`]) {
+    expect(estUneNoteDeMission(fichier), fichier).toBe(false);
+  }
+});
+
 test('chaque exception vise un fichier publié, et un motif ou une empreinte de ce fichier', () => {
   const cles = [...FORMES, ...PROTECTIONS].map(({ cle }) => cle).concat(EMPREINTES.map(([n, e]) => `empreinte ${n}:${e}`), NOMS.map((nom) => `nom ${nom}`));
   for (const [fichier, cle, nombre] of EXCEPTIONS) {

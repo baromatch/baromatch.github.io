@@ -398,12 +398,15 @@ test('la semaine (/matchs/) mène à l’affiche de ses matchs, par un lien seul
 
 // Sans « Partager mon badge » (retiré tant qu’aucun bar n’est publié : tests/badge.spec.mjs), le lien de l’affiche est en
 // haut de la page, à côté de « Proposer mon bar » : ce qu’un bar peut faire tout de suite, sans compte, même avant de
-// nous écrire. Après l’envoi, « C’est envoyé. » y renvoie aussi (tests/pour-les-bars.spec.mjs) : avant le formulaire,
-// le lien n’est qu’une fois.
-test('la page des bars mène à l’affiche de la semaine, une fois avant le formulaire, à côté de « Proposer mon bar » en haut de page', () => {
+// nous écrire. Après l’envoi, « C’est envoyé. » y renvoie aussi (tests/pour-les-bars.spec.mjs). Avant le formulaire, le
+// lien est deux fois depuis le 15 décembre 2026 : ce raccourci du haut de page, puis la pièce « L’affiche de la semaine »
+// du kit du soir de match, qui dit ce qu’elle est (tests/affiche-story.spec.mjs).
+test('la page des bars mène à l’affiche de la semaine, en haut de page à côté de « Proposer mon bar », puis dans le kit', () => {
   const html = readFileSync(path.join(racine, 'pour-les-bars.html'), 'utf8');
   const lien = '<a class="lien-affiche" href="/matchs/affiche/">Affiche gratuite pour ton comptoir, sans compte</a>';
-  expect(html.slice(0, html.indexOf('id="proposer"')).split('href="/matchs/affiche/"')).toHaveLength(2);
+  const avant = html.slice(0, html.indexOf('id="proposer"'));
+  expect(avant.split('href="/matchs/affiche/"')).toHaveLength(3);
+  expect(avant.indexOf(lien)).toBeLessThan(avant.indexOf('<a class="kit__lien" href="/matchs/affiche/">Imprimer l’affiche</a>'));
   expect(html).toContain(`<a class="capsule" href="#proposer">Proposer mon bar</a>\n        ${lien}`);
   expect(html.indexOf(lien)).toBeLessThan(html.indexOf('id="titre-marche"'));
 });

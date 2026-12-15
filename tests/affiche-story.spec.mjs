@@ -396,15 +396,20 @@ test('sans le rendu des images (images false) : la page de l’affiche n’a ni 
   expect(p.contenu.split('<main')[1]).not.toMatch(/<img\b/);
 });
 
-test('la page des bars mène à la story, une fois, vers l’ancre de la page de l’affiche, dans « Pour démarrer » ; la page reste sous ses 73 000 octets', () => {
+// Depuis le 15 décembre 2026 (mission B2), la story est une pièce du « kit du soir de match », la section qui suit
+// « Pour démarrer » : son lien y a quitté la dernière phrase de « Pour démarrer ».
+test('la page des bars mène à la story, une fois, vers l’ancre de la page de l’affiche, dans le kit du soir de match ; la page reste sous ses 73 000 octets', () => {
   const html = readFileSync(path.join(racine, 'pour-les-bars.html'), 'utf8');
-  const phrase = '<p class="chapo marche__story">Pour ton Instagram, sans attendre\u00A0: <a href="/matchs/affiche/#story">la story des matchs de la semaine</a>, à télécharger. Elle est gratuite, même sans Baromatch.</p>'.replace('\u00A0', '&nbsp;');
-  expect(html).toContain(phrase);
+  const lien = '<a class="kit__lien" href="/matchs/affiche/#story">Télécharger la story</a>';
+  expect(html).toContain(lien);
   expect(html.split('href="/matchs/affiche/#story"')).toHaveLength(2);
-  // Dans « Pour démarrer », après son résumé, avant les questions ; et l’affiche à imprimer garde son seul lien d’avant le formulaire.
-  expect(html.indexOf('class="chapo marche__resume"')).toBeLessThan(html.indexOf(phrase));
-  expect(html.indexOf(phrase)).toBeLessThan(html.indexOf('aria-labelledby="titre-questions"'));
-  expect(html.slice(0, html.indexOf('id="proposer"')).split('href="/matchs/affiche/"')).toHaveLength(2);
+  expect(html).not.toContain('marche__story');
+  // Dans le kit, après « Pour démarrer », avant les questions ; avant le formulaire, l’affiche à imprimer a deux liens :
+  // le raccourci du haut de page et sa pièce du kit (tests/affiche.spec.mjs).
+  expect(html.indexOf('id="titre-marche"')).toBeLessThan(html.indexOf('id="titre-kit"'));
+  expect(html.indexOf('id="titre-kit"')).toBeLessThan(html.indexOf(lien));
+  expect(html.indexOf(lien)).toBeLessThan(html.indexOf('aria-labelledby="titre-questions"'));
+  expect(html.slice(0, html.indexOf('id="proposer"')).split('href="/matchs/affiche/"')).toHaveLength(3);
   expect(Buffer.byteLength(html)).toBeLessThan(73_000);
   // L’adresse de la page des bars ne bouge pas : son canonique est toujours le sien.
   expect(html).toContain('<link rel="canonical" href="https://baromatch.fr/pour-les-bars.html">');

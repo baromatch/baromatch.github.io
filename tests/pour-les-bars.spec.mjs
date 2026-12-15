@@ -168,7 +168,8 @@ test.describe('ce que la page dit', () => {
 
   // Après la relecture « trois visiteurs » (28 octobre 2026) : les conditions d’abord, puis ce que ça change, comment
   // démarrer, ce que tu vois des fans, les questions et le formulaire. La soirée se raconte une fois, dans la salle.
-  test('les sections dans l’ordre : ouverture (la valeur, ta salle, ce soir en démo), les conditions, pour démarrer, questions, formulaire', async ({ page }) => {
+  // Depuis le 15 décembre 2026, le kit du soir de match (gratuit, sans compte) suit « Pour démarrer ».
+  test('les sections dans l’ordre : ouverture (la valeur, ta salle, ce soir en démo), les conditions, pour démarrer, le kit, questions, formulaire', async ({ page }) => {
     await page.goto(PAGE);
     const sections = await page.$$eval('main > section', (liste) => liste.map((s) => ({
       id: s.id,
@@ -178,12 +179,14 @@ test.describe('ce que la page dit', () => {
       'Les soirs de match, ton bar sur Baromatch.',
       'Les conditions',
       'Pour démarrer',
+      'Ton kit du soir de match',
       'Les questions des bars',
       'Propose ton bar',
     ];
     expect(sections.map((s) => s.titre).filter((t) => ATTENDUES.includes(t))).toEqual(ATTENDUES);
     expect(sections.find((s) => s.titre === 'Pour démarrer').id).toBe('comment');
-    expect(sections.map((s) => s.titre)).toHaveLength(5);
+    expect(sections.find((s) => s.titre === 'Ton kit du soir de match').id).toBe('kit');
+    expect(sections.map((s) => s.titre)).toHaveLength(6);
     // La soirée n’est plus racontée une deuxième fois heure par heure.
     await expect(page.locator('.horaire')).toHaveCount(0);
     expect(sections.find((s) => s.titre === 'Propose ton bar').id).toBe('proposer');

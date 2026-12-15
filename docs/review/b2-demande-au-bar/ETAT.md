@@ -5,8 +5,8 @@ Mis à jour après chaque pas poussé (la session peut s’arrêter d’un coup)
 dossier. Rien n’est en ligne : le maestro du compte principal fusionne, jamais cette session. Budget 2,5 points, arrêt
 à 3,75. Ce dépôt est public : ni ce fichier ni la PR ne disent rien d’interne à l’appli (où vit son code, ses branches, ses documents).
 
-**Reprendre ici** : (b) la page `/d/<code>` et (a) la ligne des pages des matchs sont faites et vérifiées ; suivent
-(c) le kit sur « Pour les bars », puis les captures, la critique à froid et la PR. Lire « Le plan », puis « Fait ».
+**Reprendre ici** : (b), (a) et (c) sont faits et vérifiés ; suivent les captures, la critique à froid, la fusion de
+`main` dans la branche, les suites touchées trois fois, puis la PR. Lire « Le plan », puis « Fait ».
 
 ## Le plan (décidé le 15 déc., après lecture du code)
 
@@ -42,6 +42,14 @@ dossier. Rien n’est en ligne : le maestro du compte principal fusionne, jamais
   `tests/ajoute-ton-bar.spec.mjs` (4 tests) ; `tests/attente-sur-place.spec.mjs` suit la nouvelle ligne.
   Les pages générées ne sont pas réécrites ici : l’hôte de l’API est refusé par cette machine, et le robot « Pages des
   matchs » les réécrit seul à la fusion (elle touche le générateur) ; les réécrire ici heurterait aussi celles de B1.
+
+- (c) `pour-les-bars.html` : une section « Ton kit du soir de match » après « Pour démarrer » : l’affiche de la
+  semaine (cocher, imprimer, le QR code de baromatch.fr en bas), la story Instagram (le lien quitte la dernière phrase de
+  « Pour démarrer »), et ce qu’un bar publié reçoit déjà (sa page, son affiche à son nom, son badge). Style dans
+  `pour-les-bars.css` (chargé après le premier affichage). La page passe de 66 885 à 68 321 octets (plafond 73 000),
+  17,8 Ko compressés (plafond 40 000). Trois tests suivent la nouvelle place : l’ordre des sections
+  (`pour-les-bars.spec.mjs`), le lien de la story (`affiche-story.spec.mjs`), les deux liens de l’affiche avant le
+  formulaire (`affiche.spec.mjs`).
 
 ## Trouvé en chemin
 

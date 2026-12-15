@@ -6,7 +6,8 @@ ce qui est interne à l’appli, est dans ce dossier. Rien n’est en ligne : le
 cette session. Budget 1 point, arrêt à 1,5. Ce dépôt est public : ni ce fichier ni la PR ne disent rien d’interne à
 l’appli.
 
-**Reprendre ici** : le brief et cet état sont poussés ; ensuite la PR en brouillon, puis (h), (i) et la question 3.
+**Reprendre ici** : PR #69 ouverte en brouillon ; la question 3 poussée ; (h), (i) et `tests/capitaines.spec.mjs` écrits,
+les suites touchées en cours ; ensuite la critique à froid, trois tours, les captures.
 
 ## Le plan
 
@@ -27,7 +28,12 @@ l’appli.
 
 ## Fait
 
-- Le brief, dans sa version publique, et cet état.
+- Le brief, dans sa version publique, et cet état ; la PR #69 en brouillon vers `main`.
+- Question 3 : « le nom du bar et sa rue ou son quartier » dans « Combien de temps », épinglé (rouge avant, vert après).
+- (h) `#capitaines-et-associations`, juste après « Les bars que nous contactons », et (i) `capitaines.html` (le texte
+  décidé, mot pour mot ; une espace insécable avant le tiret de l’objet). Les mots de (h) ajustés par le rédacteur
+  (phrases plus courtes, « tu » dans les durées ; rien d’ajouté ni de retiré). Nouveau test `tests/capitaines.spec.mjs` :
+  rouge avant (10 sur 11), vert après (11).
 
 ## Coût
 

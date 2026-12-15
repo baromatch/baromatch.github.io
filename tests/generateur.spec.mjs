@@ -1841,6 +1841,47 @@ test.describe('l’Action « Pages des matchs » et IndexNow', () => {
     expect(action).toContain("if: steps.envoi.outputs.envoye == 'oui' && steps.publication.outputs.publie == 'oui'\n        continue-on-error: true\n        run: node generateur/publier.mjs indexnow");
   });
 
+  test('la publication : une publication suivie annulée puis remplacée n’est pas un échec si la dernière du commit est en ligne', async () => {
+    const DEPOT = 'proprietaire/site';
+    const LATEST = `https://api.github.com/repos/${DEPOT}/pages/builds/latest`;
+    const SUIVIE = `https://api.github.com/repos/${DEPOT}/pages/builds/4242`;
+    const fauxGitHub = (reponses) => {
+      const appels = [];
+      const appeler = async (adresse, options = {}) => {
+        appels.push(`${options.method ?? 'GET'} ${adresse}`);
+        const liste = reponses[`${options.method ?? 'GET'} ${adresse}`] ?? [];
+        const corps = liste.length > 1 ? liste.shift() : liste[0];
+        return { ok: Boolean(corps), status: corps ? 200 : 404, json: async () => corps, text: async () => '' };
+      };
+      return { appels, appeler };
+    };
+    const journal = [];
+    const commun = { depot: DEPOT, jeton: 'x', attendre: async () => {}, journal: (ligne) => journal.push(ligne), commit: 'ccc', envoye: true };
+    const demande = { [`POST https://api.github.com/repos/${DEPOT}/pages/builds`]: [{ url: SUIVIE, status: 'queued' }] };
+    const annulee = { status: 'errored', commit: 'ccc', error: { message: 'Build cancelled' } };
+
+    // Le 15 décembre : la publication suivie est annulée (remplacée par la suivante), la dernière du commit est en ligne.
+    let gh = fauxGitHub({ ...demande, [`GET ${SUIVIE}`]: [annulee], [`GET ${LATEST}`]: [{ status: 'built', commit: 'ccc' }] });
+    expect(await publierLesPages({ ...commun, ...gh })).toBe('publie');
+    expect(journal).toContain('Les pages sont en ligne.');
+
+    // Une vraie panne : la dernière publication du commit est en erreur aussi, le message d’aujourd’hui.
+    gh = fauxGitHub({ ...demande, [`GET ${SUIVIE}`]: [annulee], [`GET ${LATEST}`]: [{ status: 'errored', commit: 'ccc', error: { message: 'vraie panne' } }] });
+    await expect(publierLesPages({ ...commun, ...gh })).rejects.toThrow('La publication a échoué : vraie panne');
+    // La dernière publication n’est pas celle du commit : l’erreur de la publication suivie reste une erreur.
+    gh = fauxGitHub({ ...demande, [`GET ${SUIVIE}`]: [annulee], [`GET ${LATEST}`]: [{ status: 'built', commit: 'vieux' }] });
+    await expect(publierLesPages({ ...commun, ...gh })).rejects.toThrow('La publication a échoué : Build cancelled');
+
+    // La dernière du commit est encore en cours : le robot attend, puis elle est en ligne.
+    gh = fauxGitHub({ ...demande, [`GET ${SUIVIE}`]: [annulee], [`GET ${LATEST}`]: [{ status: 'building', commit: 'ccc' }, { status: 'building', commit: 'ccc' }, { status: 'built', commit: 'ccc' }] });
+    expect(await publierLesPages({ ...commun, ...gh })).toBe('publie');
+    expect(gh.appels.filter((a) => a === `GET ${LATEST}`)).toHaveLength(3);
+    // Jamais finie : « en cours », dans la même limite de temps qu’aujourd’hui (40 pauses de 15 s pour 10 minutes).
+    gh = fauxGitHub({ ...demande, [`GET ${SUIVIE}`]: [annulee], [`GET ${LATEST}`]: [{ status: 'building', commit: 'ccc' }] });
+    expect(await publierLesPages({ ...commun, ...gh })).toBe('en cours');
+    expect(gh.appels.length).toBeLessThanOrEqual(2 + 40);
+  });
+
   test('IndexNow : la clé servie à la racine, seulement les adresses du site, une erreur qui n’arrête rien', async () => {
     const reglages = reglagesIndexNow();
     expect(reglages.cle).toMatch(/^[a-zA-Z0-9-]{8,128}$/);

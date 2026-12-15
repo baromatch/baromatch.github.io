@@ -71,7 +71,11 @@ formulaire.
   les deux nouvelles pages, performance 99 et 100, accessibilité 100, et pour seule faute de référencement leur
   noindex voulu.
 - Les captures pour le propriétaire, dans `captures/`.
-- La PR #66, en brouillon vers `main`.
+- La suite complète sur la tête testée : 4 056 passés, aucun échec (24 min) ; puis les suites touchées (`clubs`,
+  `quartiers`, `suivre`, `generateur`, `maillage`, `mesure`, `llms`, `budget-vitesse`, `pages-generees`,
+  `pages-generees-jour`, `axe-trois-tailles`, `documents-publics`) deux fois de plus de suite : 1 473 passés à chaque
+  fois. `main` n’a pas bougé depuis le départ de la branche : rien à fusionner.
+- La PR #66, en brouillon vers `main`, « prête » pour le maestro.
 
 ## Coût
 
@@ -92,7 +96,13 @@ au départ, aucun signal d’alerte ensuite.
 
 ## Reprendre ici
 
-Le code, les tests, les pages refaites, les captures et les corrections de la critique sont poussés (PR #66). Reste :
-Lighthouse relancé avec la nouvelle règle du noindex, la fusion de `main` si elle a bougé (puis
-`node generateur/construire.mjs --images=exiger`), la suite complète une fois et les suites touchées trois fois, puis
-la première ligne de la PR (« prête #66 — fusionnable : oui ») et le rapport.
+Rien à construire : la PR #66 est prête. Restent au propriétaire les deux questions de la PR (l’index des clubs hors de
+la liste ; le formulaire « Préviens-moi » sur ces pages). Pour le maestro : le robot « Pages des matchs » n’a plus
+tourné depuis le 14 décembre à 15 h 53 (aucun passage programmé depuis, d’après les Actions) ; la ligne du skill du
+site sur les « 8 clubs » ; le brief recopié dans ce dépôt public. Si `main` bouge avant la fusion : le fusionner dans la
+branche (jamais de rebase), refaire les pages (`node generateur/construire.mjs --images=exiger`), relancer la suite.
+La suite préparée : si le propriétaire dit oui à la question 1, une PR qui ouvre à Google les pages des clubs hors de
+la liste qui ont un vrai bar, avec le test des 60 % sur toutes ces pages dans le pire cas ; s’il dit oui à la question
+2, une PR qui met le formulaire sur place et ajoute ces pages à la phrase de la Confidentialité ; quand la page de la
+mission B2 (« la demande au bar ») sera en ligne, son lien dans le bloc « Pas encore de bar » des clubs et des
+arrondissements.

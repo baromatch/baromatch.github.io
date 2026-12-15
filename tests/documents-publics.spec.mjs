@@ -41,13 +41,7 @@ const PLAN_DU_SITE = ['d', 'ocs/NIVEAU_SUPERIEUR_SITE_2026-10.m', 'd'].join('');
 const LIENS_ANDROID = ['d', 'ocs/ANDROID-OUVRIR-L-APPLI.m', 'd'].join('');
 const PLAN_SITE_V2 = ['d', 'ocs/SITE_V2_2026-10.m', 'd'].join('');
 const DOCUMENTS_DU_SITE = [AUDIT_SEO, A_FAIRE_SEO, PLAN_DU_SITE, LIENS_ANDROID, PLAN_SITE_V2];
-// Le dossier de relecture des PR (un sous-dossier par page) : l’état de la mission, les textes à faire valider au
-// propriétaire, les captures. Leur chemin est permis (comme celui des documents du site) ; leur texte est vérifié
-// comme celui de tout autre fichier.
-const RELECTURE = ['d', 'ocs/review/'].join('');
-// La note juridique de la page des bars en anglais (son chemin, en morceaux, comme ceux des documents du site).
-const NOTE_JURIDIQUE = [RELECTURE, 'for', '-bars', '-en', '/juridique', '.m', 'd'].join('');
-const permisDansDocs = (fichier) => DOCUMENTS_DU_SITE.includes(fichier) || fichier.startsWith(RELECTURE);
+const permisDansDocs = (fichier) => DOCUMENTS_DU_SITE.includes(fichier);
 
 // Le texte que le visiteur lit exprès, et ses copies mot pour mot dans les tests. [fichier, motif, nombre] : le motif y
 // est permis exactement ce nombre de fois. Une occurrence de plus est une fuite ; une de moins, une exception à retirer.
@@ -77,11 +71,6 @@ const EXCEPTIONS = [
   ['tests/for-bars-en.spec.mjs', 'seuil', 4],
   ['tests/for-bars-en.spec.mjs', 'reseau', 3],
   ['tests/for-bars-en.spec.mjs', 'rejeu', 1],
-  // La note pour le propriétaire (le dossier de relecture de la page) : ces deux sections, en anglais et en français,
-  // côte à côte, telles que la page et la Confidentialité les publient.
-  [NOTE_JURIDIQUE, 'seuil', 2],
-  [NOTE_JURIDIQUE, 'reseau', 3],
-  [NOTE_JURIDIQUE, 'rejeu', 1],
   // Le numéro de pass, tel que les règles de l’appli et la page de confidentialité le décrivent au fan : une
   // formulation retenue par empreinte, permise là où le visiteur la lit.
   ['cgu.html', 'empreinte 4:JZkyjmaxHcw', 1],
@@ -121,6 +110,31 @@ test('la liste des fichiers publiés vient de git, et ce fichier en fait partie'
     expect(FICHIERS).toContain(attendu);
   }
   expect(FICHIERS.filter((fichier) => BINAIRE.test(fichier) || ECARTES.has(fichier))).toEqual([]);
+});
+
+// Le dossier de relecture des missions (sous le dossier des documents) : leurs notes de travail (briefs, états, budgets, plans) ne sont
+// pas faites pour être lues par les visiteurs, or GitHub Pages sert chaque fichier de main (.nojekyll). Aucun fichier,
+// binaire compris (les captures y étaient en grand nombre), n’y est suivi ni sur le point de l’être. L’état d’une
+// mission vit dans le corps de sa PR, jamais dans l’arbre du site. Son chemin est écrit en morceaux, comme les autres.
+const NOTES_DE_MISSION = ['d', 'ocs/review'].join('');
+const TOUS_LES_FICHIERS = [...new Set(execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'],
+  { cwd: racine, encoding: 'utf8' }).split('\0'))].filter((fichier) => fichier && existsSync(path.join(racine, fichier)));
+const estUneNoteDeMission = (fichier) => {
+  const chemin = fichier.toLowerCase();
+  return chemin === NOTES_DE_MISSION || chemin.startsWith(`${NOTES_DE_MISSION}/`);
+};
+
+test('aucune note de mission (le dossier de relecture) n’est dans l’arbre publié', () => {
+  expect(TOUS_LES_FICHIERS.filter(estUneNoteDeMission)).toEqual([]);
+});
+
+test('la recherche des notes de mission trouve le dossier, quelle que soit la casse, et lui seul', () => {
+  for (const fichier of [`${NOTES_DE_MISSION}/b2/note.m${'d'}`, `${NOTES_DE_MISSION}/x/capture.jpg`, `${NOTES_DE_MISSION.toUpperCase()}/x/note.txt`]) {
+    expect(estUneNoteDeMission(fichier), fichier).toBe(true);
+  }
+  for (const fichier of ['index.html', 'tests/documents-publics.spec.mjs', `${NOTES_DE_MISSION}-autre/x.txt`, `x/${NOTES_DE_MISSION}/y.txt`]) {
+    expect(estUneNoteDeMission(fichier), fichier).toBe(false);
+  }
 });
 
 test('chaque exception vise un fichier publié, et un motif ou une empreinte de ce fichier', () => {

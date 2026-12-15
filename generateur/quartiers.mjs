@@ -1,8 +1,8 @@
 // Les pages des arrondissements (/regarder-le-match/paris/11e/) : une par arrondissement des villes de
 // contenu/quartiers.json (Paris, ses vingt arrondissements), faites des vraies données du passage :
 // - les bars publiés de l’arrondissement (bars-publies.json : chacun avec son accord écrit), chacun avec sa carte ;
-// - les matchs de la semaine (les sept jours de Paris, comme /matchs/) : d’abord ceux que ces bars diffusent, chacun
-//   avec son bar, puis les premiers des autres (MATCHS_MAX), chacun vers sa page ;
+// - la semaine (les sept jours de Paris, comme /matchs/) : les soirées de ces bars, chacune avec son bar ; sans bar,
+//   les premiers matchs à venir (MATCHS_MAX), chacun vers sa page ; et toujours le lien vers la semaine entière ;
 // - sans bar, la page le dit, sans rien inventer : aucun bar posé, aucun chiffre, et l’invitation de toutes les pages
 //   des matchs (la liste d’attente de l’appli, « Tu tiens un bar ? ») ; quand d’autres arrondissements ont des bars,
 //   leurs pastilles le disent, juste en dessous ;
@@ -111,11 +111,17 @@ export const pagesDesArrondissements = ({ donnees, contenu, ville, debut = [], a
     const v = {
       arr, ville: ville.nom, bars: accorder(bars.length, 'bar'), diffuse: plusieurs ? 'diffusent' : 'diffuse',
       adresses: plusieurs ? 'leurs adresses' : 'son adresse', soirees: plusieurs ? 'leurs soirées' : 'ses soirées',
+      qui: plusieurs ? 'qu’ils annoncent' : 'qu’il annonce',
     };
     const h1 = remplir(t.titre, v);
     const titrePage = avecLaMarque(bars.length ? remplir(t.titreAvecBars, v) : h1);
     const desc = bars.length ? premiere(remplir(t.description, v), remplir(t.descriptionCourte, v)) : remplir(t.descriptionSansBar, v);
-    const chapeau = sansAucunBar ? remplir(t.chapeauSansAucunBar, v) : bars.length ? capitale(remplir(t.chapeauAvecBars, v)) : remplir(t.chapeauSansBar, v);
+    // La semaine : les soirées des bars de l’arrondissement ; sans bar, les premiers matchs à venir.
+    const soirees = bars.flatMap((b) => b.soirees).filter((s) => dansLaSemaine(s.match)).sort(parHeure);
+    // Ce que la tête dit, toujours vrai : « Les arrondissements qui ont les leurs » seulement s’il y en a.
+    const chapeau = bars.length
+      ? capitale(remplir(soirees.length ? t.chapeauAvecBars : t.chapeauAvecBarsSansSoiree, v))
+      : remplir(!sansAucunBar && parNumero.size ? t.chapeauSansBar : t.chapeauSansAucunBar, v);
     const etapes = [...debut, { nom: ville.nom, chemin: cheminDeLaVille(ville) }, { nom: arr, chemin }];
 
     // Les bars de l’arrondissement (sans aucun bar publié sur Baromatch, le bloc « Pas encore de bar » le dit à sa place).
@@ -128,20 +134,19 @@ ${bars.length ? `  <ul class="regarder-cartes">
   ${appel(marque, textes, { sansBar: !bars.length })}
 </section>\n`;
 
-    // La semaine : les soirées des bars de l’arrondissement, puis les premiers des autres matchs.
-    const soirees = bars.flatMap((b) => b.soirees).filter((s) => dansLaSemaine(s.match)).sort(parHeure);
-    const montres = new Set(soirees.map((s) => s.match.slug));
-    const autres = laSemaine.filter((m) => !montres.has(m.slug)).slice(0, MATCHS_MAX);
+    // Avec des bars, leurs soirées seulement (la semaine entière est sur /matchs/ : deux arrondissements indexables ne
+    // partagent pas la même liste) ; sans bar, les premiers matchs à venir.
+    const autres = bars.length ? [] : laSemaine.slice(0, MATCHS_MAX);
     const ligneDeSoiree = (s) => `    ${ligneDeListe(e(nomCourt(s.match)), aUnePage(s.match) ? cheminDuMatch(s.match) : null,
       `${quand(s.match, { majuscule: true })} · ${e(s.match.competition)}${statutDuMatch(s.match, textes)} · <a href="${cheminDuBar(s.bar)}#${ancreDeLaSoiree(s.match)}">${e(s.bar.nom)}</a>`,
       insignesDuMatch(s.match))}`;
     const ligneDAutre = (m) => `    ${ligneDeMatch(m, { avecPage: aUnePage(m), suite: statutDuMatch(m, textes) })}`;
     const listeDesAutres = autres.length ? `  <ul class="regarder-matchs">\n${autres.map(ligneDAutre).join('\n')}\n  </ul>` : '';
     const sectionSemaine = `<section class="regarder-section" aria-labelledby="titre-semaine">
-  <h2 id="titre-semaine">${e(remplir(soirees.length ? t.titreSemaineAvecBars : t.titreSemaine, v))}</h2>
-${soirees.length ? `  <ul class="regarder-matchs">
-${soirees.map(ligneDeSoiree).join('\n')}
-  </ul>${autres.length ? `\n  <h3 class="regarder-jour">${e(t.autresMatchs)}</h3>\n${listeDesAutres}` : ''}` : listeDesAutres || `  <p>${e(t.sansMatch)}</p>`}
+  <h2 id="titre-semaine">${e(remplir(bars.length ? t.titreSemaineAvecBars : t.titreSemaine, v))}</h2>
+${bars.length
+    ? (soirees.length ? `  <ul class="regarder-matchs">\n${soirees.map(ligneDeSoiree).join('\n')}\n  </ul>` : `  <p>${e(remplir(t.sansSoiree, v))}</p>`)
+    : listeDesAutres || `  <p>${e(t.sansMatch)}</p>`}
   <p class="regarder-suite"><a href="/matchs/">${e(t.tousLesMatchs)}</a></p>
 </section>`;
 

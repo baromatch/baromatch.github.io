@@ -336,7 +336,8 @@
 .jour .regarder-bars-pro__bouton { box-shadow: inset 0 0 0 1px var(--champ-bord); }
 @media (forced-colors: active) { .regarder :is(.capsule, .attente__bouton) { border: 1px solid; } }
 /* Les arrondissements d’une ville (quartiers.mjs) : vingt pastilles de 44 px au moins, chacune vers sa page, avec son
-   nombre de bars quand il en a ; celle de la page où l’on est, bordée d’encre. Un arrondi de 12 px sous 14 px de marge,
+   nombre de bars quand il en a ; celle de la page où l’on est, bordée d’encre sur 2 px (une bordure, que les couleurs
+   forcées gardent). Un arrondi de 12 px sous 14 px de marge,
    et une marge en haut et en bas : texte à 200 %, la pastille grandit avec lui, et son bord ne passe jamais sous une
    lettre (le contraste peint, tests/pages-generees-jour.spec.mjs). */
 .regarder-arrondissements { display: flex; flex-wrap: wrap; gap: 4px 8px; margin: 12px 0 0; padding: 0; list-style: none; }
@@ -354,6 +355,6 @@
   font-variant-numeric: tabular-nums;
   text-decoration: none;
 }
-.regarder-arrondissements a[aria-current] { border-color: var(--texte); box-shadow: inset 0 0 0 1px var(--texte); }
+.regarder-arrondissements a[aria-current] { padding: 5px 13px; border: 2px solid var(--texte); }
 .regarder-arrondissements__compte { color: var(--texte-doux); font-weight: 400; }
 .jour .regarder-arrondissements a:hover { background: var(--fond-releve); }

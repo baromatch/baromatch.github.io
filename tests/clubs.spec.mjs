@@ -2,10 +2,11 @@
 // /matchs/club/<club>/, et pas seulement les huit clubs de la liste. Sur la copie enregistrée des listes publiques
 // (aucun bar publié : la réalité d’aujourd’hui) et sur le scénario inventé (de vrais bars) :
 // - une page pour chaque club d’un match à venir d’une compétition suivie, jamais pour une sélection nationale ;
-// - un club de la liste entre dans l’index avec 2 matchs à venir, un autre seulement quand un vrai bar diffuse un de ses
-//   matchs ; sans bar, la page dit « quand », avec un bar de Paris « où regarder … à Paris » ;
+// - seul un club de la liste entre dans l’index (avec 2 matchs à venir) ; sans bar, la page dit « quand », avec un bar
+//   de Paris « où regarder … à Paris » ;
 // - son nom (« d’Arsenal », « du Havre », « de l’Inter »), son insigne à ses couleurs (jamais une image d’écusson) ;
-// - la page d’un club reste quand il n’a plus de match (l’état la garde), en noindex, et le dit ;
+// - la page d’un club reste quand il n’a plus de match (l’état la garde, 120 jours après son dernier match), en
+//   noindex, et le dit ;
 // - les pages des matchs et des compétitions mènent à chaque club qui a sa page.
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
@@ -49,6 +50,26 @@ test('« de » suit la règle du français : l’article, la voyelle, jamais dev
   expect(deDuNom('Leipzig')).toBe('de Leipzig');
   expect(deDuNom('Levante UD')).toBe('de Levante UD');
   expect(deDuNom('Lens')).toBe('de Lens');
+  // Un sigle, un numéro ou un mot qui prend l’article, en tête du nom complet d’un club que clubs.json ne connaît pas.
+  expect(deDuNom('FC Porto')).toBe('du FC Porto');
+  expect(deDuNom('PSV Eindhoven')).toBe('du PSV Eindhoven');
+  expect(deDuNom('SK Sturm Graz')).toBe('du SK Sturm Graz');
+  expect(deDuNom('ŠK Slovan Bratislava')).toBe('du ŠK Slovan Bratislava');
+  expect(deDuNom('LASK')).toBe('du LASK');
+  expect(deDuNom('US Lecce')).toBe('de l’US Lecce');
+  expect(deDuNom('AC Monza')).toBe('de l’AC Monza');
+  expect(deDuNom('AEK Athens FC')).toBe('de l’AEK Athens FC');
+  expect(deDuNom('AFC Bournemouth')).toBe('de l’AFC Bournemouth');
+  expect(deDuNom('1. FC Köln')).toBe('du FC Köln');
+  expect(deDuNom('1. FSV Mainz 05')).toBe('du FSV Mainz 05');
+  expect(deDuNom('Rayo Vallecano')).toBe('du Rayo Vallecano');
+  expect(deDuNom('Sporting Clube de Portugal')).toBe('du Sporting Clube de Portugal');
+  expect(deDuNom('Borussia Mönchengladbach')).toBe('du Borussia Mönchengladbach');
+  expect(deDuNom('Hamburger SV')).toBe('du Hamburger SV');
+  expect(deDuNom('Athletic Club')).toBe('de l’Athletic Club');
+  expect(deDuNom('Olympiacos FC')).toBe('de l’Olympiacos FC');
+  expect(deDuNom('Brentford FC')).toBe('de Brentford FC');
+  expect(deDuNom('Ipswich Town FC')).toBe('d’Ipswich Town FC');
 });
 
 test('une page pour chaque club d’un match à venir d’une compétition suivie, et pour les huit de la liste, aucune autre', async () => {
@@ -60,7 +81,8 @@ test('une page pour chaque club d’un match à venir d’une compétition suivi
   }
   const chemins = capture.pages.filter((p) => p.type === 'club').map((p) => p.chemin).sort();
   expect(chemins).toEqual([...attendus].map(cheminDuClub).sort());
-  expect(chemins.length).toBeGreaterThan(40);
+  // La copie d’octobre : les huit clubs de la liste et 52 autres.
+  expect(chemins).toHaveLength(60);
   for (const site of [capture, scenario]) expect(site.refusees.filter((p) => p.type === 'club'), 'aucune page de club refusée').toEqual([]);
   // Les matchs de la liste publique qui ne sont pas d’une compétition suivie (la Ligue des champions sous son nom
   // anglais, dans la copie) ne donnent aucune page à leurs clubs quand ils n’en ont pas d’autre.
@@ -83,6 +105,22 @@ test('jamais une sélection nationale, ni un club sans adresse', () => {
   expect(pages.get('brentford')).toMatchObject({ nom: 'Brentford FC', de: 'de Brentford FC', suivi: false, ville: 'paris', slug: 'brentford-fc' });
 });
 
+test('un club que l’état garde, sans match : sa page reste 120 jours après son dernier match connu, puis disparaît', () => {
+  const maintenant = Date.parse('2026-11-10T12:00:00Z');
+  const suivre = { clubs: {}, competitions: { 'Ligue 1': {} } };
+  const jours = (n) => new Date(maintenant - n * 86_400_000).toISOString();
+  const pages = clubsDesPages({
+    matchs: [], maintenant, suivre,
+    anciens: [
+      { cle: 'recent-fc', nom: 'Récent FC', nomComplet: 'Récent FC', dernierMatch: jours(119) },
+      { cle: 'ancien-fc', nom: 'Ancien FC', nomComplet: 'Ancien FC', dernierMatch: jours(121) },
+      { cle: 'sans-date', nom: 'Sans Date FC', nomComplet: 'Sans Date FC' },
+    ],
+  });
+  expect([...pages.keys()]).toEqual(['recent-fc']);
+  expect(pages.get('recent-fc').dernierMatch).toBe(Date.parse(jours(119)));
+});
+
 test('aujourd’hui, sans aucun bar publié : les huit clubs de la liste dans l’index, les autres hors de l’index, et tous disent « quand »', () => {
   const clubs = capture.pages.filter((p) => p.type === 'club');
   for (const p of clubs) {
@@ -102,17 +140,19 @@ test('aujourd’hui, sans aucun bar publié : les huit clubs de la liste dans l�
   expect(h1De(pageDe(capture, '/matchs/club/inter/'))).toBe(fine('Matchs de l’Inter : quand les regarder'));
   expect(h1De(pageDe(capture, '/matchs/club/leipzig/'))).toBe(fine('Matchs de Leipzig : quand les regarder'));
   // Un club que clubs.json ne connaît pas garde le nom complet que lui donne l’appli.
-  expect(h1De(pageDe(capture, '/matchs/club/sturm-graz/'))).toBe(fine('Matchs de SK Sturm Graz : quand les regarder'));
+  expect(h1De(pageDe(capture, '/matchs/club/sturm-graz/'))).toBe(fine('Matchs du SK Sturm Graz : quand les regarder'));
 });
 
-test('un club hors de la liste entre dans l’index quand un vrai bar diffuse ses matchs, et son titre dit alors où', () => {
+test('un club hors de la liste reste hors de l’index, même avec un vrai bar ; son titre dit alors où', () => {
   // Le Havre : deux matchs à venir, diffusés par un bar de Paris (le 10e) et un bar de Rennes.
   const havre = pageDe(scenario, '/matchs/club/le-havre/');
-  expect(havre.indexable).toBe(true);
+  expect(havre.indexable).toBe(false);
+  expect(robotsDe(havre)).toBe('noindex');
   expect(havre.titre).toBe('Où regarder les matchs du Havre à Paris — Baromatch');
   expect(havre.contenu).toContain('<a href="/bar/le-comptoir-du-canal-paris-10/">Le Comptoir du Canal</a>');
-  // Son arrondissement mène à la page de l’arrondissement.
-  expect(havre.contenu).toContain('<a href="/regarder-le-match/paris/10e/">Paris 10e</a> · 5 Quai de Valmy, 75010 Paris');
+  expect(havre.contenu).toContain('<p class="regarder-carte__lieu">Paris 10e · 5 Quai de Valmy, 75010 Paris</p>');
+  // Avec un bar publié, aucune page de club hors de la liste n’est indexable.
+  expect(scenario.pages.filter((p) => p.type === 'club' && p.indexable).map((p) => p.cle).sort()).toEqual(['nice', 'ol', 'om', 'psg']);
   // Des bars d’ailleurs seulement : « dans un bar », jamais « à Paris ».
   expect(pageDe(scenario, '/matchs/club/nice/').titre).toBe('Où regarder les matchs de Nice dans un bar — Baromatch');
   // Un seul match à venir, même avec un bar : hors de l’index.
@@ -133,14 +173,17 @@ test('un club, c’est son insigne à ses deux couleurs : aucune image, aucun é
 });
 
 test('la page d’un club reste quand il n’a plus de match au programme : en noindex, et elle le dit', async () => {
-  const precedent = { pages: { '/matchs/club/exemple-fc/': { type: 'club', cle: 'exemple-fc', memoire: { nom: 'Exemple FC', nomComplet: 'Exemple FC' } } } };
+  const dernierMatch = new Date(MAINTENANT_DE_LA_CAPTURE - 10 * 86_400_000).toISOString();
+  const precedent = { pages: { '/matchs/club/exemple-fc/': { type: 'club', cle: 'exemple-fc', memoire: { nom: 'Exemple FC', nomComplet: 'Exemple FC', dernierMatch } } } };
   const anciens = anciensDe(precedent);
-  expect(anciens.clubs).toEqual([{ cle: 'exemple-fc', nom: 'Exemple FC', nomComplet: 'Exemple FC' }]);
+  expect(anciens.clubs).toEqual([{ cle: 'exemple-fc', nom: 'Exemple FC', nomComplet: 'Exemple FC', dernierMatch }]);
   const site = await construireEnMemoire({ source: `capture:${CAPTURE}`, maintenant: MAINTENANT_DE_LA_CAPTURE, racine, contenu: chargerLeContenu(racine), anciens: { matchs: [], bars: [], ...anciens } });
   const p = pageDe(site, '/matchs/club/exemple-fc/');
   expect(p.indexable).toBe(false);
   expect(p.contenu).toContain(TEXTES_SUIVRE.chapeauSansMatch);
-  expect(p.memoire).toEqual({ nom: 'Exemple FC', nomComplet: 'Exemple FC' });
+  expect(p.memoire).toEqual({ nom: 'Exemple FC', nomComplet: 'Exemple FC', dernierMatch });
+  // La mémoire d’un club porte toujours la date de son dernier match connu.
+  expect(pageDe(capture, '/matchs/club/arsenal/').memoire.dernierMatch).toMatch(/^2026-/);
   // Les pages des clubs gardent leur mémoire dans l’état, pour le passage suivant.
   expect(pageDe(capture, '/matchs/club/arsenal/').memoire).toMatchObject({ nom: 'Arsenal' });
 });

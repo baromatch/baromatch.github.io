@@ -3,13 +3,13 @@
 // chaque club de ces compétitions (clubs.mjs dit lesquels, leur nom et leur « de ») : ceux de la liste de suivre.json
 // (les clubs les plus suivis en France) et tous les autres. Chacune est faite des vraies données du passage : les
 // matchs à venir (la compétition, le jour et l’heure de Paris, vers leur page quand ils en ont une), les vrais bars
-// publiés qui en diffusent un (le nom vers sa page, son arrondissement vers le sien, sa prochaine soirée), et ce que le
+// publiés qui en diffusent un (le nom vers sa page, sa prochaine soirée), et ce que le
 // site sait faire pour ce club (son agenda, la page de sa ville, le guide). Aucune chaîne : les données n’en donnent
 // pas, la page le dit. Aucune offre de bar, aucun score.
 // L’index : une page avec au moins 2 matchs à venir au programme (ni reportés ni annulés, MATCHS_POUR_L_INDEX) est
 // indexable, même sans vrai bar, pour une compétition et pour un club de la liste, comme l’affiche de la semaine : elle
 // répond à une vraie question (quand joue ce club, à quelle heure, et où le voir) avec des données vraies, et elle le
-// dit quand aucun bar ne diffuse encore ses matchs. Un autre club n’y entre qu’avec un vrai bar (clubs.mjs).
+// dit quand aucun bar ne diffuse encore ses matchs. Un autre club reste hors de l’index (clubs.mjs).
 // Son titre dit « où » seulement si elle montre au moins un vrai bar publié (« Où regarder les matchs du PSG à Paris »
 // avec un bar de Paris, « … dans un bar » avec des bars d’ailleurs seulement) ; sans bar, « quand » (« Matchs du PSG :
 // quand les regarder »). Les liens vers elle suivent la même règle (« Les matchs du PSG et où les voir », ou « Les
@@ -25,7 +25,6 @@ import { appel, enAttenteDesBars, fil, insignesDeLEnTete, ligneDeListe, ligneDeM
 import { clubsDesPages, memoireDuClub } from './clubs.mjs';
 import { heureDeParis, jourEnLettres } from './heure.mjs';
 import { adresseDe, cheminDeLaVille, cheminDuBar, cheminDuMatch, filDAriane, listeDesBars, pageWeb } from './jsonld.mjs';
-import { cheminDeLArrondissement } from './quartiers.mjs';
 import { accorder, capitale, echapper as e, enumerer } from './texte.mjs';
 
 export const TEXTES_SUIVRE = JSON.parse(readFileSync(path.join(DOSSIER_GENERATEUR, 'contenu', 'suivre.json'), 'utf8'));
@@ -111,15 +110,10 @@ export const fabriquerLesPagesSuivies = ({ donnees, contenu, cadre, avecPresse =
   const etatDuMatch = (m) => statutDuMatch(m, textes) || (sansAucunBar ? ''
     : ` · <span class="regarder-compte">${m.soirees.length ? e(accorder(m.soirees.length, 'bar')) : e(textes.semaine.pasDeBar)}</span>`);
   const ligne = (m) => `    ${ligneDeMatch(m, { avecPage: avecPage.has(m.slug), suite: etatDuMatch(m) })}`;
-  // Le quartier d’un bar, vers la page de son arrondissement quand il en a une (quartiers.mjs).
-  const lieuDuBar = (bar) => {
-    const chemin = bar.arrondissement ? cheminDeLArrondissement(bar.ville.cle, bar.arrondissement.numero) : null;
-    return chemin ? `<a href="${chemin}">${e(bar.quartier)}</a>` : e(bar.quartier);
-  };
   // de : « du PSG », « de la Ligue 1 ».
   const carte = (s, de) => `    <li class="regarder-carte">
       <h3 class="regarder-carte__nom"><a href="${cheminDuBar(s.bar)}">${e(s.bar.nom)}</a></h3>
-      <p class="regarder-carte__lieu">${lieuDuBar(s.bar)} · ${e(s.bar.adresse)}</p>
+      <p class="regarder-carte__lieu">${e(s.bar.quartier)} · ${e(s.bar.adresse)}</p>
       <p class="regarder-carte__suite">${e(remplir(t.prochaineSoiree, { de }))} ${avecPage.has(s.match.slug) ? `<a href="${cheminDuMatch(s.match)}">${e(nomCourt(s.match))}</a>` : e(nomCourt(s.match))}, ${quand(s.match)}.</p>
     </li>`;
   const sectionBars = (soirees, de) => (sansAucunBar ? '' : `<section class="regarder-section" aria-labelledby="titre-bars">
@@ -181,8 +175,8 @@ ${guide}  <p>${e(t.chaine)}</p>
     const matchs = aVenir.filter((m) => m.domicile.cle === cle || m.exterieur.cle === cle);
     const joues = matchs.filter((m) => !m.statut);
     const soirees = barsDe(matchs);
-    // Un club de la liste entre dans l’index avec ses matchs, même sans bar ; un autre, seulement avec un vrai bar.
-    const indexable = joues.length >= MATCHS_POUR_L_INDEX && (club.suivi || soirees.length > 0);
+    // Seul un club de la liste entre dans l’index (clubs.mjs) : avec ses matchs, même sans bar.
+    const indexable = club.suivi && joues.length >= MATCHS_POUR_L_INDEX;
     // « à Paris » seulement avec un vrai bar de Paris ; des bars d’ailleurs seulement : « dans un bar ».
     const aParis = soirees.some((s) => s.bar.ville.cle === 'paris');
     const h1 = remplir(soirees.length ? (aParis ? t.titreParis : t.titre) : t.titreSansBar, { de: club.de });

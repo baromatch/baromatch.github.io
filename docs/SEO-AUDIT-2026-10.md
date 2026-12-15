@@ -150,3 +150,22 @@ suffit, et les tests vérifient la nouvelle page.
 - Les pages de matchs en direct : l’API des listes publiques ne répond pas depuis la machine de travail. Les pages des
   clubs et des compétitions du dépôt ont été faites des matchs déjà publiés (l’état du dépôt) ; l’Action les refait
   des vraies listes à son premier passage après la fusion.
+
+## Ajout du 15 décembre 2026 : une page par club, une par arrondissement
+
+Ce qui a changé depuis l’audit, et ce qui tient toujours :
+
+- **Chaque club des huit compétitions a sa page** (`/matchs/club/<club>/`), et plus seulement les huit clubs de la
+  liste : 116 avec les listes du 15 décembre. **Le garde-fou S1 tient pour l’index** : seuls les huit clubs de la liste y
+  entrent sans bar (2 matchs à venir) ; les autres pages de club restent en noindex, même avec un bar, tant que le
+  propriétaire n’en décide pas autrement. Une page de club hors de la liste reste 120 jours après le dernier match du
+  club (la trêve d’été), en noindex, puis disparaît, comme la page d’un match passé (I8).
+- **Chaque arrondissement de Paris a sa page** (`/regarder-le-match/paris/11e/`). Elle n’entre dans l’index qu’à partir
+  de deux bars publiés dans l’arrondissement (un seul bar : sa fiche, pas un choix), et son titre ne dit « Bars foot »
+  qu’avec un vrai bar. Avec des bars, elle ne montre que leurs soirées (la semaine entière est sur `/matchs/`) : le test
+  des 60 % porte aussi sur deux arrondissements indexables, dans le pire cas (leurs bars annoncent les mêmes soirées).
+- **T1** : avec un vrai bar de Paris, le titre d’une page de club dit « Où regarder les matchs du PSG à Paris » ; avec
+  des bars d’ailleurs seulement, « … dans un bar » ; sans bar, toujours « quand ».
+- **Le plan du site** ne reçoit que les pages indexables, comme avant : aucune nouvelle page tant qu’aucun bar n’est
+  publié. La prudence du passage (« jamais plus de la moitié des pages supprimées d’un coup ») ne compte pas ces pages
+  dans son total, pour garder le même seuil sur les pages des matchs.

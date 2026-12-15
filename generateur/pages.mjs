@@ -19,7 +19,7 @@ import { listeDAttente } from './attente.mjs';
 import { appel, appelSurPlace, carteDuBar, commentCaMarche, enAttenteDesBars, fil, insignesDeLEnTete, insignesDuMatch, ligneDeListe, ligneDeMatch, offre, page, quand, statutDuMatch, tuTiensUnBar, atouts } from './gabarits.mjs';
 import { carteDessinable, imageDeLaCarte, lignesDeLaCarte } from './partage.mjs';
 import { FEUILLE_DU_PLAN, planDeParis } from './plan.mjs';
-import { cheminDeLArrondissement, lienVersLArrondissement, pagesDesArrondissements, sectionDesArrondissements } from './quartiers.mjs';
+import { lienVersLArrondissement, pagesDesArrondissements, sectionDesArrondissements } from './quartiers.mjs';
 import { clubsDesPages } from './clubs.mjs';
 import { TEXTES_SUIVRE, clubAvecBars, competitionAvecBars, lienDeLaCompetition, lienDuClub, sectionDesPagesSuivies } from './suivre.mjs';
 
@@ -369,11 +369,6 @@ ${commentCaMarche(textes, marque)}`,
     if (!ville.guide) avertissements.push(`Ville sans guide : ${ville.nom} (${accorder(ville.bars.length, 'bar')}). Son guide s’écrit dans generateur/contenu/villes.json.`);
   }
 
-  // Le nom d’un arrondissement (« Paris 11e »), vers sa page quand sa ville a les siennes (quartiers.mjs).
-  const versLArrondissement = (arrondissement, ville) => {
-    const versSaPage = cheminDeLArrondissement(ville.cle, arrondissement.numero);
-    return versSaPage ? `<a href="${versSaPage}">${e(arrondissement.libelle)}</a>` : e(arrondissement.libelle);
-  };
   for (const ville of villes.values()) {
     const chemin = cheminDeLaVille(ville);
     const etapes = [accueil, lesVilles, { nom: ville.nom, chemin }];
@@ -398,7 +393,7 @@ ${commentCaMarche(textes, marque)}`,
     const sectionBars = ville.bars.length
       ? `<section class="regarder-section" aria-labelledby="titre-bars">
   <h2 id="titre-bars">${e(remplir(textes.ville.titreBars, { ville: nomVille }))}</h2>
-${groupes.flatMap((g) => g.quartiers).map(({ arrondissement, elements }) => `${arrondissement ? `  <h3 class="regarder-quartier" id="${arrondissement.ancre}">${versLArrondissement(arrondissement, ville)}</h3>\n` : ''}  <ul class="regarder-cartes">
+${groupes.flatMap((g) => g.quartiers).map(({ arrondissement, elements }) => `${arrondissement ? `  <h3 class="regarder-quartier" id="${arrondissement.ancre}">${e(arrondissement.libelle)}</h3>\n` : ''}  <ul class="regarder-cartes">
     ${elements.map((b) => carteDuBar(b, textes, { niveau: arrondissement ? 4 : 3 })).join('\n    ')}
   </ul>`).join('\n')}
 </section>`

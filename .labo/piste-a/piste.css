@@ -1,0 +1,412 @@
+/* Piste A — « Le sous-bock qui te suit ». Un studio de nuit au premier écran de chaque page : un seul objet, éclairé
+   comme une photo de produit, et de très grands titres. Puis le jour (le papier du site). L'objet ne reste pas au
+   studio : en descendant, il se lève, se retourne, rapetisse et se range en bas à droite, et sa face montre toujours
+   l'étape suivante (un raccourci tactile ; chaque raccourci double un vrai lien de la page).
+   Le mouvement : transform et opacity seulement (et visibility, d'un coup, quand une face est de chant). Courbe
+   « poser » : cubic-bezier(0.2, 0.8, 0.2, 1). Sans défilement lié (navigateur ancien, « réduire les animations »),
+   l'objet reste posé au studio, face visible, et la page est complète. */
+
+/* ------------------------------------------------------------------------------------------------ Les jetons ---- */
+.studio-a{
+  --poser: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --camp-a: #0F8B7E; --camp-a2: #FF7F66; --camp-b: #3A3FA8; --camp-b2: #C6E45A;
+  --carton: #F4EDDD; --medaillon: #F7F1E4; --dos: #EFE6D2;
+  --tranche: linear-gradient(96deg, #9E8F70 0%, #CFC2A3 18%, #EFE7D5 46%, #E2D7BD 68%, #AC9D7D 100%);
+  /* Le studio : la nuit de l'appli, une lumière blanche chaude venue d'en haut à gauche. */
+  --lumiere: 255, 236, 206;
+}
+/* La nuit tient l'en-tête (pleine largeur, sans clip-path : le bandeau du bas en sort) et le studio ; le reste est le jour. */
+.studio-a .entete{ position: relative; }
+.studio-a .entete::before{ content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; margin-left: -50vw; background: var(--nuit); }
+.studio-a .studio, .studio-a .entete{
+  --texte: #F7F7F9; --texte-doux: rgba(247, 247, 249, 0.76); --texte-discret: rgba(247, 247, 249, 0.62);
+  --trait: rgba(255, 255, 255, 0.12); --erreur: #FF9C8A; --goutte: #FFF3DA; --focus: var(--ambre);
+  --champ-bord: rgba(255, 255, 255, 0.42); --carte: #14161E; --fond: var(--nuit); --fond-releve: #151722;
+  --verre: rgba(255, 255, 255, 0.07); --verre-fort: rgba(255, 255, 255, 0.1); --verre-bord: rgba(255, 255, 255, 0.16);
+  --verre-bord-fort: rgba(255, 255, 255, 0.26); --menu-bord: rgba(255, 255, 255, 0.36); --menu-survol: rgba(255, 255, 255, 0.1);
+  --ombre-carte: 0 1px 0 rgba(255, 255, 255, 0.06) inset;
+  color-scheme: dark; color: var(--texte);
+}
+/* L'en-tête passe la nuit avec le studio : le logo en blanc, son reflet rendu. Le bandeau du bas (au téléphone) reste
+   de nuit, comme la barre de l'appli ; sans fondu au-dessus de lui. */
+.studio-a #en-verre stop{ stop-color: #FFFFFF; }
+.studio-a .entete__logo path[stroke="#FFFFFF"]{ display: inline; }
+.studio-a .menu::after{ display: none; }
+@media (prefers-reduced-motion: no-preference){ html:has(.studio-a){ scroll-behavior: smooth; } }
+
+/* La géométrie de l'objet. --d : son diamètre au studio ; --sb-haut et --sb-h : la place qu'il prend en haut du
+   studio (le rail le pose au même endroit) ; --coin-s : sa taille rangée, en part de --d. */
+.scene-a{
+  --d: min(74vw, 300px); --sb-h: calc(var(--d) * 0.6); --sb-haut: 14px;
+  --pose-x: 57deg; --pose-z: -14deg; --coin-pose-x: 12deg; --coin-pose-z: -6deg;
+  --coin-s: 0.37; --coin-x: 12px; --coin-y: calc(var(--bandeau, 0px) + max(4px, var(--zone-basse, 0px)) + 14px);
+  --course: 46svh;
+  position: relative;
+}
+@media (min-width: 960px){
+  .scene-a{ --d: 480px; --sb-h: 320px; --sb-haut: 190px; --coin-s: 0.36; --coin-x: 28px; --coin-y: 28px; --course: 50svh; }
+  .scene-a--bars, .scene-a--presse{ --d: 440px; --sb-h: 290px; --sb-haut: 150px; --coin-s: 0.36; }
+}
+
+/* ------------------------------------------------------------------------------------------------ Le studio ---- */
+/* Un fond sans fin, noir : une flaque de lumière chaude sous l'objet, un halo à peine plus clair au-dessus. */
+.studio{
+  position: relative; overflow-x: clip;
+  background:
+    radial-gradient(ellipse calc(var(--d) * 0.86) calc(var(--d) * 0.3) at 50% calc(var(--sb-haut) + var(--sb-h) * 0.62), rgba(var(--lumiere), 0.42), rgba(var(--lumiere), 0.13) 52%, rgba(var(--lumiere), 0) 100%),
+    radial-gradient(ellipse calc(var(--d) * 1.5) calc(var(--d) * 0.9) at 50% calc(var(--sb-haut) + var(--sb-h) * 0.5), rgba(var(--lumiere), 0.07), rgba(var(--lumiere), 0) 70%),
+    var(--nuit);
+  padding: var(--sb-haut) 0 44px;
+}
+.studio__grille{ max-width: calc(var(--page) + 2 * var(--gouttiere)); margin: 0 auto; padding: 0 var(--gouttiere); }
+/* La place de l'objet : il est dans le rail (au-dessus de la page), posé exactement ici. Dessous, sa légende :
+   « Exemple » et « Retourner », une rangée qui passe à la ligne quand le texte grandit. */
+.studio__objet{ position: relative; width: var(--d); max-width: 100%; margin: 0 auto 8px; padding-top: var(--sb-h); }
+.studio__legende{ display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 18px; }
+.studio .studio__exemple{ margin: 0; display: flex; align-items: center; min-height: 44px; color: var(--texte-discret); font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.01em; }
+/* Toucher l'objet le retourne : un vrai bouton, sans script (details/summary) ; tout l'objet est sa cible. */
+.retourner__bouton{ display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 6px; border-radius: 10px; color: var(--texte-doux); font-size: 0.8125rem; font-weight: 650; list-style: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.retourner__bouton::-webkit-details-marker{ display: none; }
+.retourner__bouton::before{ content: ""; position: absolute; left: 0; right: 0; top: 0; height: var(--sb-h); border-radius: 50%; }
+.retourner__bouton svg{ width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.retourner__bouton:hover{ color: var(--texte); }
+.retourner__bouton:focus-visible{ outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.studio .studio__heure{ margin: 0; }
+.studio__heure a{ display: inline-flex; align-items: center; gap: 10px; min-height: 44px; max-width: 100%; color: var(--texte); font-size: 0.9375rem; font-weight: 650; line-height: 1.3; text-decoration: none; font-variant-numeric: tabular-nums; }
+.studio__heure a span:first-child{ text-decoration: underline; text-decoration-color: rgba(247, 247, 249, 0.4); text-decoration-thickness: 1.5px; text-underline-offset: 0.28em; }
+.studio__heure a:hover span:first-child{ text-decoration-color: currentColor; }
+.studio__fleche{ flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--verre-bord-fort); }
+.studio__fleche svg{ width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.studio .studio__surtitre{ margin: 0; color: var(--texte-discret); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; }
+
+/* Les très grands titres : une seule taille d'affiche, serrée, en trois temps. */
+.studio .studio__titre{ margin: 6px 0 0; font-size: clamp(3.25rem, 2.2rem + 5vw, 7rem); line-height: 0.86; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; letter-spacing: -0.035em; color: var(--texte); }
+.studio .studio__titre--bars, .studio .studio__titre--presse{ font-size: clamp(2.625rem, 1.75rem + 4vw, 5.5rem); line-height: 0.9; }
+.studio .studio__valeur{ margin: 14px 0 0; max-width: 22em; font-size: 1.3125rem; font-weight: 750; line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; }
+.studio .studio__chapo{ margin: 14px 0 0; max-width: 30rem; color: var(--texte-doux); font-size: 1.0625rem; line-height: 1.45; text-wrap: pretty; }
+.studio .studio__chapo strong{ color: var(--texte); font-weight: 700; }
+.studio .studio__note{ margin: 10px 0 0; max-width: 34rem; color: var(--texte-discret); font-size: 0.875rem; line-height: 1.45; }
+.studio .studio__note a{ color: var(--texte-doux); text-decoration-color: rgba(247, 247, 249, 0.4); }
+.studio .studio__actions{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; margin: 18px 0 0; padding: 0; list-style: none; }
+.studio__actions li{ display: flex; }
+.studio .capsule{ min-height: 52px; padding: 0 22px; border-radius: 12px; }
+.studio__lien{ display: inline-flex; align-items: center; min-height: 44px; color: var(--texte); font-weight: 650; text-decoration-color: rgba(247, 247, 249, 0.4); text-underline-offset: 0.22em; }
+.studio__bouton{ display: inline-flex; align-items: center; min-height: 52px; padding: 0 20px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px var(--champ-bord); color: var(--texte); font-weight: 700; text-decoration: none; }
+.studio__bouton:hover{ background: var(--verre-fort); color: var(--texte); }
+
+/* Le formulaire de la liste d'attente, de nuit : un champ et son bouton dans une même plaque ; les villes en touches. */
+.studio__attente{ margin-top: 16px; }
+.studio .attente{ max-width: 30rem; margin: 0; container-type: inline-size; scroll-margin-top: 12px; }
+.studio .attente__villes{ margin: 0; padding: 0; border: 0; }
+.studio .attente__villes legend{ margin: 0 0 6px; padding: 0; color: var(--texte-doux); font-size: 0.875rem; font-weight: 650; }
+.studio .attente__options{ gap: 6px; }
+.studio .attente__ville span{ min-height: 44px; padding: 0 10px; border-radius: 10px; border-color: rgba(255, 255, 255, 0.3); font-size: 0.8125rem; }
+.studio .attente__ville input:checked + span::before{ margin-right: 6px; }
+.studio .attente__ville input:checked + span{ border-color: var(--texte); background: rgba(255, 177, 61, 0.18); color: var(--texte); }
+.studio .attente__etiquette{ margin: 12px 0 6px 2px; font-size: 0.9375rem; }
+.studio .attente__plateformes, .studio .attente__note{ margin: 10px 2px 0; font-size: 0.8125rem; color: var(--texte-discret); }
+@container (min-width: 19rem){
+  .studio .attente__ligne{ flex-direction: row; gap: 0; padding: 5px; border-radius: 14px; background: var(--carte); border: 1px solid var(--champ-bord); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset; }
+  .studio .attente__ligne .attente__champ{ height: 46px; min-width: 0; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; }
+  .studio .attente__ligne .attente__champ:focus-visible{ outline: none; }
+  .studio .attente__ligne:has(.attente__champ:focus-visible){ outline: 2px solid var(--focus); outline-offset: 2px; }
+  .studio .attente__ligne:has(.attente__champ[aria-invalid="true"]){ padding: 4px; border: 2px solid var(--erreur); }
+  .studio .attente__ligne .attente__bouton{ flex: none; height: 46px; padding: 0 18px; border-radius: 10px; }
+}
+@container (min-width: 19rem){ @media (forced-colors: active){
+  .studio .attente__ligne:has(.attente__champ[aria-invalid="true"]){ padding: 3px; border: 3px dashed CanvasText; }
+} }
+
+/* Le sommaire de la presse, de nuit. */
+.studio .presse__sommaire{ grid-area: auto; grid-column: 1; margin-top: 22px; }
+.studio .presse__sommaire a{ min-height: 44px; border-radius: 10px; border-color: rgba(255, 255, 255, 0.3); background: transparent; color: var(--texte); }
+.studio .presse__sommaire a:hover{ background: var(--verre-fort); }
+
+@media (min-width: 960px){
+  .studio{ min-height: calc(100svh - 80px); padding: 0 0 56px; }
+  .studio__grille{ display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 48px; align-content: start; padding-top: 64px; }
+  .studio__grille > *{ grid-column: 1; }
+  .studio__objet{ grid-column: 2; grid-row: 1 / span 8; align-self: start; margin: calc(var(--sb-haut) - 64px) auto 0; }
+  .studio{ background:
+    radial-gradient(ellipse calc(var(--d) * 0.9) calc(var(--d) * 0.28) at var(--cx-page) calc(var(--sb-haut) + var(--sb-h) * 0.64), rgba(var(--lumiere), 0.4), rgba(var(--lumiere), 0.12) 52%, rgba(var(--lumiere), 0) 100%),
+    radial-gradient(ellipse calc(var(--d) * 1.5) calc(var(--d) * 1.1) at var(--cx-page) calc(var(--sb-haut) + var(--sb-h) * 0.45), rgba(var(--lumiere), 0.08), rgba(var(--lumiere), 0) 70%),
+    var(--nuit); }
+  .studio .studio__heure{ margin-top: 4px; }
+  .studio .studio__chapo{ font-size: 1.25rem; margin-top: 20px; }
+  .studio__attente{ margin-top: 22px; }
+  .studio .studio__valeur{ font-size: 1.625rem; margin-top: 20px; }
+  .studio--bars, .studio--presse{ min-height: 0; padding-bottom: 88px; }
+}
+/* Le centre de la colonne de l'objet, dans la largeur de la page (le rail fait le même calcul). */
+.scene-a{ --cw: min(100% - 2 * var(--gouttiere), var(--page)); --cx-page: calc((100% - var(--cw)) / 2 + (var(--cw) - 48px) * 7 / 12 + 48px + (var(--cw) - 48px) * 5 / 24); }
+
+/* --------------------------------------------------------------------------------------------- Le sous-bock ---- */
+/* Le rail couvre la page principale ; sa vue (haute d'un écran) colle en haut pendant qu'on descend. L'objet y est posé
+   à la place que le studio lui garde. Décor : rien n'y reçoit le doigt, sauf la face, raccourci de l'étape suivante. */
+/* overflow-x: clip, pas hidden : ni conteneur de défilement (la vue colle encore), ni débordement de côté (au téléphone,
+   une ombre 3D qui dépasse élargirait la page) ; en hauteur, rien n'est coupé (la chute part d'au-dessus). */
+.rail{ position: absolute; inset: 0; z-index: 20; pointer-events: none; overflow-x: clip; }
+.rail__vue{ position: relative; height: 100svh; container-type: size; }
+.sb{
+  position: absolute; width: var(--d); height: var(--d);
+  --hx: 50cqw; --hy: calc(var(--sb-haut) + var(--sb-h) / 2);
+  left: calc(var(--hx) - var(--d) / 2); top: calc(var(--hy) - var(--d) / 2);
+  --dx: calc(100cqw - var(--coin-x) - var(--d) * var(--coin-s) / 2 - var(--hx));
+  --dy: calc(100cqh - var(--coin-y) - var(--d) * var(--coin-s) / 2 - var(--hy));
+  --pas: calc(var(--d) * 0.0034);
+  font-size: calc(var(--d) / 10);
+  perspective: calc(var(--d) * 3.4);
+  perspective-origin: 50% 40%;
+}
+@media (min-width: 960px){
+  .sb{ --hx: calc((100cqw - min(100cqw - 2 * var(--gouttiere), var(--page))) / 2 + (min(100cqw - 2 * var(--gouttiere), var(--page)) - 48px) * 7 / 12 + 48px + (min(100cqw - 2 * var(--gouttiere), var(--page)) - 48px) * 5 / 24); }
+}
+.sb :is(.sb__chute, .sb__tilt, .sb__pose, .sb__vol, .sb__tour, .sb__geste, .sb__disque){ position: absolute; inset: 0; transform-style: preserve-3d; }
+.sb__tilt{ transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+.sb__pose{ transform: rotateX(var(--pose-x)) rotateZ(var(--pose-z)); }
+.sb__geste{ transition: transform 820ms var(--poser); }
+.scene-a:has(.retourner[open]) .sb__geste{ transform: rotateY(180deg); }
+
+/* L'épaisseur : dix couches de carton, un millimètre et demi chacune à l'échelle. */
+.sb__tranche{ position: absolute; inset: 0; border-radius: 50%; background: var(--tranche); }
+.sb__tranche:nth-child(1){ transform: translateZ(calc(var(--pas) * -1)); }
+.sb__tranche:nth-child(2){ transform: translateZ(calc(var(--pas) * -2)); }
+.sb__tranche:nth-child(3){ transform: translateZ(calc(var(--pas) * -3)); }
+.sb__tranche:nth-child(4){ transform: translateZ(calc(var(--pas) * -4)); }
+.sb__tranche:nth-child(5){ transform: translateZ(calc(var(--pas) * -5)); }
+.sb__tranche:nth-child(6){ transform: translateZ(calc(var(--pas) * -6)); }
+.sb__tranche:nth-child(7){ transform: translateZ(calc(var(--pas) * -7)); }
+.sb__tranche:nth-child(8){ transform: translateZ(calc(var(--pas) * -8)); }
+.sb__tranche:nth-child(9){ transform: translateZ(calc(var(--pas) * -9)); }
+.sb__tranche:nth-child(10){ transform: translateZ(calc(var(--pas) * -10)); background: linear-gradient(96deg, #8A7C60, #BDB092 46%, #968869); }
+
+.sb__face{ position: absolute; inset: 0; border-radius: 50%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.sb__face--b{ transform: translateZ(calc(var(--pas) * -11)) rotateY(180deg); }
+.sb__art{ position: absolute; inset: 0; width: 100%; height: 100%; }
+/* La lumière du studio sur le carton : un reflet chaud en haut à gauche, un peu d'ombre en bas à droite. */
+.sb__face::after{ content: ""; position: absolute; inset: 0; z-index: 4; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 26% 20%, rgba(255, 250, 238, 0.34), rgba(255, 250, 238, 0.1) 30%, rgba(255, 250, 238, 0) 52%), linear-gradient(135deg, rgba(0, 0, 0, 0) 55%, rgba(30, 20, 8, 0.16)); }
+.sb__face--b::after{ background: radial-gradient(circle at 74% 20%, rgba(255, 250, 238, 0.3), rgba(255, 250, 238, 0) 50%), linear-gradient(225deg, rgba(0, 0, 0, 0) 55%, rgba(30, 20, 8, 0.14)); }
+
+/* L'impression. */
+.sb-carton{ fill: var(--carton); }
+.sb-c1{ fill: var(--c1, var(--camp-a)); }
+.sb-c2{ fill: var(--c2, var(--camp-b)); }
+.sb-c1b{ fill: var(--c1b, var(--camp-a2)); }
+.sb-c2b{ fill: var(--c2b, var(--camp-b2)); }
+.sb-bord{ fill: none; stroke: rgba(10, 11, 16, 0.14); stroke-width: 0.6; }
+.sb-point{ fill: var(--carton); }
+.sb-tour{ fill: var(--carton); font-size: 8.2px; font-weight: 750; letter-spacing: 0.08em; font-stretch: 88%; }
+.sb-medaillon{ fill: var(--medaillon); }
+.sb-dos{ fill: var(--dos); }
+.sb-arc1, .sb-arc2{ fill: none; stroke-width: 4.5; stroke-linecap: round; }
+.sb-arc1{ stroke: var(--c1, var(--camp-a)); }
+.sb-arc2{ stroke: var(--c2, var(--camp-b)); }
+.sb-marque, .sb-adresse{ fill: #3D404D; font-size: 7.4px; font-weight: 750; letter-spacing: 0.16em; }
+.sb-adresse{ letter-spacing: 0.04em; font-weight: 650; }
+
+/* La face : l'étape suivante, une par moment de la page ; la plus récente est dessus. */
+.sb__phase{ position: absolute; left: 19%; top: 19%; width: 62%; height: 62%; border-radius: 50%; display: grid; place-content: center; justify-items: center; align-content: center; gap: 0.1em; background: var(--medaillon); color: var(--nuit); text-align: center; text-decoration: none; line-height: 1; font-variant-numeric: tabular-nums; z-index: 1; }
+.sb__phase--b{ left: 15%; top: 15%; width: 70%; height: 70%; background: var(--dos); }
+.sb__phase--1{ z-index: 2; }
+.sb__phase--0{ z-index: 3; }
+a.sb__phase{ pointer-events: auto; color: var(--nuit); }
+.sb__phase small{ font-size: 0.42em; font-weight: 750; letter-spacing: 0.14em; text-transform: uppercase; }
+.sb__phase em{ font-style: normal; }
+.sb__heure{ font-size: 1.86em; font-weight: 800; font-stretch: 86%; letter-spacing: -0.035em; line-height: 0.92; }
+.sb__dans{ font-size: 0.5em; font-weight: 700; letter-spacing: 0.01em; }
+.sb__mot{ font-size: 1.04em; font-weight: 800; font-stretch: 84%; line-height: 0.95; letter-spacing: -0.02em; }
+.sb__mot--grand{ font-size: 1.42em; }
+.sb__mot--souvenir{ font-size: 1.36em; margin: -0.02em 0 0.06em; }
+.sb__fleche{ width: 0.56em; height: 0.56em; margin-top: 0.16em; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.sb__dans--fleche{ display: inline-flex; align-items: center; gap: 0.25em; }
+.sb__dans--fleche .sb__fleche{ width: 1.1em; height: 1.1em; margin: 0; }
+.sb__date{ display: grid; align-items: center; max-width: 7.6em; min-height: 2.4em; font-size: 0.4em; font-weight: 650; line-height: 1.2; }
+.sb__numero{ margin-top: 0.42em; font-size: 0.36em; font-weight: 750; letter-spacing: 0.12em; text-transform: uppercase; }
+.sb__sans, .sb__avec{ display: grid; justify-items: center; gap: 0.12em; }
+.sb__avec{ display: none; }
+.heure-a .sb__avec{ display: grid; }
+.heure-a .sb__sans{ display: none; }
+.sb__place{ display: grid; justify-items: center; align-content: center; gap: 0.3em; width: 4.4em; height: 4.4em; border-radius: 50%; border: 0.05em dashed rgba(10, 11, 16, 0.5); }
+
+/* L'ombre posée sous l'objet : noire au studio, chaude sur le papier ; les deux couleurs des camps débordent un peu. */
+.sb__ombre{ position: absolute; inset: 0; transform: translateZ(calc(var(--pas) * -11.5)); }
+.sb__ombre::before{ content: ""; position: absolute; inset: -9% -7% -11% -7%; border-radius: 50%;
+  background:
+    radial-gradient(closest-side at 30% 52%, rgba(15, 139, 126, 0.32), rgba(15, 139, 126, 0)),
+    radial-gradient(closest-side at 72% 52%, rgba(58, 63, 168, 0.36), rgba(58, 63, 168, 0)),
+    radial-gradient(closest-side at 54% 56%, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.5) 64%, rgba(0, 0, 0, 0)); }
+
+/* ---------------------------------------------------------------------------------------------- Le mouvement ---- */
+/* L'arrivée, une fois, après le premier affichage : il tombe d'un peu plus haut et se pose (rebond léger), son ombre se
+   resserre. 1,15 s. */
+@media (prefers-reduced-motion: no-preference){
+  .sb__chute{ animation: sb-chute 1150ms var(--poser) 160ms both; }
+  .sb__ombre::before{ animation: sb-ombre-chute 1150ms var(--poser) 160ms both; }
+}
+@keyframes sb-chute{
+  0%{ transform: translate3d(0, calc(var(--d) * -0.34), calc(var(--d) * 0.22)) rotateZ(16deg) rotateX(-10deg); }
+  64%{ transform: translate3d(0, 0, 0) rotateZ(0deg) rotateX(0deg); animation-timing-function: cubic-bezier(0.25, 0.6, 0.45, 1); }
+  79%{ transform: translate3d(0, calc(var(--d) * -0.03), calc(var(--d) * 0.012)) rotateZ(-1.2deg) rotateX(2deg); animation-timing-function: cubic-bezier(0.5, 0, 0.6, 1); }
+  100%{ transform: translate3d(0, 0, 0) rotateZ(0deg) rotateX(0deg); }
+}
+@keyframes sb-ombre-chute{
+  0%{ transform: scale(1.8); opacity: 0.12; }
+  64%{ transform: scale(1); opacity: 1; animation-timing-function: cubic-bezier(0.25, 0.6, 0.45, 1); }
+  79%{ transform: scale(1.05); opacity: 0.86; animation-timing-function: cubic-bezier(0.5, 0, 0.6, 1); }
+  100%{ transform: scale(1); opacity: 1; }
+}
+
+/* Le compagnon. En descendant d'un demi-écran : il se lève, se retourne (de chant à mi-course, c'est là que sa face
+   change), rapetisse et se range en bas à droite, presque de face. Lié au défilement : rien ne bouge de lui-même. */
+@supports (animation-timeline: scroll()){
+  @media (prefers-reduced-motion: no-preference){
+    .rail__vue{ position: sticky; top: 0; }
+    .sb, .sb__pose, .sb__vol, .sb__tour--1, .sb__ombre, .sb__phase--0{ animation-timeline: scroll(root); animation-range: 0 var(--course); animation-fill-mode: both; animation-duration: 1ms; }
+    .sb{ animation-name: sb-trajet; animation-timing-function: linear; }
+    .sb__pose{ animation-name: sb-pose; animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
+    .sb__vol{ animation-name: sb-vol; animation-timing-function: linear; }
+    .sb__tour--1{ animation-name: sb-tour-1; animation-timing-function: linear; }
+    .sb__ombre{ animation-name: sb-ombre; animation-timing-function: linear; }
+    .sb__phase--0{ animation-name: sb-cache-1; animation-timing-function: linear; }
+    /* L'accueil : à « Garde ta place », il se retourne encore et montre la dernière étape. */
+    .scene-a--accueil{ timeline-scope: --garde; }
+    .scene-a--accueil #garde{ view-timeline: --garde block; }
+    .scene-a--accueil .sb__tour--2, .scene-a--accueil .sb__phase--1{ animation-timeline: --garde; animation-range: entry 62% entry 92%; animation-fill-mode: both; animation-duration: 1ms; animation-timing-function: linear; }
+    .scene-a--accueil .sb__tour--2{ animation-name: sb-tour-2; }
+    .scene-a--accueil .sb__phase--1{ animation-name: sb-cache-2; }
+    /* Pour les bars et la presse : arrivé à ce qu'il annonce (le formulaire, le contact), il s'efface. */
+    .scene-a--bars, .scene-a--presse{ timeline-scope: --cible; }
+    .scene-a--bars #proposer, .scene-a--presse #contact{ view-timeline: --cible block; }
+    .scene-a--bars .sb, .scene-a--presse .sb{ animation-name: sb-trajet, sb-sortie; animation-timeline: scroll(root), --cible; animation-range: 0 var(--course), entry 0% entry 70%; animation-timing-function: linear; }
+  }
+}
+@keyframes sb-trajet{
+  0%{ transform: translate(0, 0) scale(1); animation-timing-function: cubic-bezier(0.2, 0.6, 0.35, 1); }
+  30%{ transform: translate(calc(var(--dx) * 0.42), calc(var(--hy) * -0.3)) scale(calc(var(--coin-s) + (1 - var(--coin-s)) * 0.42)); animation-timing-function: cubic-bezier(0.55, 0, 0.3, 1); }
+  100%{ transform: translate(var(--dx), var(--dy)) scale(var(--coin-s)); }
+}
+@keyframes sb-pose{ 0%{ transform: rotateX(var(--pose-x)) rotateZ(var(--pose-z)); } 100%{ transform: rotateX(var(--coin-pose-x)) rotateZ(var(--coin-pose-z)); } }
+@keyframes sb-vol{ 0%{ transform: translateZ(0); } 20%{ transform: translateZ(calc(var(--d) * 0.3)); } 100%{ transform: translateZ(calc(var(--d) * 0.02)); } }
+@keyframes sb-tour-1{ 0%, 5%{ transform: rotateY(0deg); } 19%{ transform: rotateY(90deg); } 33%, 100%{ transform: rotateY(180deg); } }
+@keyframes sb-cache-1{ 0%, 19%{ visibility: visible; } 19.2%, 100%{ visibility: hidden; } }
+@keyframes sb-ombre{ 0%{ transform: translateZ(calc(var(--pas) * -11.5)); opacity: 1; } 20%{ opacity: 0.25; } 100%{ transform: translate3d(calc(var(--d) * 0.03), calc(var(--d) * 0.07), calc(var(--d) * -0.26)); opacity: 0.42; } }
+@keyframes sb-tour-2{ 0%{ transform: rotateY(0deg); } 50%{ transform: rotateY(90deg); } 100%{ transform: rotateY(180deg); } }
+@keyframes sb-cache-2{ 0%, 50%{ visibility: visible; } 50.2%, 100%{ visibility: hidden; } }
+@keyframes sb-sortie{ 0%{ opacity: 1; scale: 1; visibility: visible; } 100%{ opacity: 0; scale: 0.6; visibility: hidden; } }
+
+/* ------------------------------------------------------------------------------------------- Le jour (accueil) ---- */
+.jour-a{ position: relative; overflow-x: clip; background: var(--fond); color: var(--texte); }
+.jour-a + .jour-a{ border-top: 1px solid var(--trait); }
+.surtitre-a{ margin: 0 0 12px; color: var(--texte-discret); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; }
+.titre-a{ margin: 0; font-size: clamp(2.5rem, 1.75rem + 3.4vw, 4.5rem); line-height: 0.92; font-weight: 800; font-stretch: 80%; font-variation-settings: "opsz" 96; letter-spacing: -0.03em; text-wrap: balance; }
+.chapo-a{ margin: 14px 0 0; max-width: 34rem; color: var(--texte-doux); font-size: 1.0625rem; line-height: 1.45; text-wrap: pretty; }
+.choisir__grille, .garde__grille, .fin-a__grille{ max-width: calc(var(--page) + 2 * var(--gouttiere)); margin: 0 auto; padding: 56px var(--gouttiere) 64px; }
+@media (min-width: 960px){
+  .choisir__grille{ display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); column-gap: 64px; align-items: start; padding-top: 96px; padding-bottom: 104px; }
+  .garde__grille, .fin-a__grille{ display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); column-gap: 64px; align-items: end; padding-top: 96px; padding-bottom: 104px; }
+  .garde .maintien{ margin: 0 0 6px; }
+  .fin-a__texte .chapo-a{ margin-top: 0; }
+  .chapo-a{ font-size: 1.1875rem; }
+}
+
+/* Le bloc du robot, restylé : chaque match est un petit sous-bock à venir (en pointillé : pas encore le tien). */
+.planche{ position: absolute; width: 0; height: 0; overflow: hidden; }
+.choisir .chapo{ margin: 14px 0 0; max-width: 34rem; color: var(--texte-doux); font-size: 1rem; line-height: 1.45; }
+.soir{ list-style: none; margin: 22px 0 0; padding: 0; border-top: 1px solid var(--trait); }
+.match{ display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; grid-template-areas: "paire heure fleche" "paire nom fleche"; column-gap: 16px; row-gap: 3px; align-items: center; min-height: 84px; padding: 12px 0; border-bottom: 1px solid var(--trait); color: var(--texte); text-decoration: none; }
+.match::after{ content: "→"; content: "→" / ""; grid-area: fleche; color: var(--texte-discret); font-size: 1.125rem; font-weight: 600; line-height: 1; transition: transform 200ms var(--poser); }
+.match:hover::after{ transform: translateX(3px); color: var(--texte); }
+.match__heure{ grid-area: heure; align-self: end; font-size: 1.0625rem; font-weight: 800; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.match__nom{ grid-area: nom; align-self: start; min-width: 0; font-weight: 600; line-height: 1.25; }
+.match:hover .match__nom{ text-decoration: underline; text-underline-offset: 0.18em; }
+.match__paire{ grid-area: paire; position: relative; display: block; width: 58px; height: 58px; border-radius: 50%;
+  background: radial-gradient(circle, var(--medaillon) 0 60%, #EADFC7 61% 100%);
+  box-shadow: 0 2.5px 0 -0.5px #CDBE9C, 0 9px 14px -8px rgba(84, 58, 28, 0.42);
+  transform: perspective(260px) rotateX(14deg); }
+.match__paire::before{ content: ""; position: absolute; inset: 3px; border-radius: 50%; border: 1.5px dashed rgba(10, 11, 16, 0.34); }
+.match__paire .insigne{ position: absolute; top: 14px; width: 30px; height: 30px; }
+.match__paire .insigne:first-child{ left: 6px; }
+.match__paire .insigne:last-child{ right: 6px; }
+.sept{ display: grid; gap: 6px; margin-top: 24px; padding: 12px 0; color: var(--texte); text-decoration: none; }
+.sept__jours{ display: grid; grid-template-columns: repeat(auto-fit, minmax(2.4em, 1fr)); align-items: end; gap: 10px 6px; max-width: 24rem; font-size: 0.75rem; }
+.sept__jour{ display: grid; justify-items: center; gap: 2px; color: var(--texte-discret); }
+.sept__pile{ width: 24px; height: auto; }
+.sept__sol{ fill: var(--champ-bord); }
+.sept__n{ font-weight: 700; color: var(--texte-doux); }
+.sept__texte{ display: grid; margin-top: 6px; }
+.sept__texte b{ font-weight: 750; }
+.sept__lien{ font-size: 0.9375rem; color: var(--texte-doux); text-decoration: underline; text-underline-offset: 0.2em; }
+.sept:hover .sept__lien{ color: var(--texte); }
+
+/* L'album : un éventail de sous-bocks posés sur le papier, qui s'ouvre en arrivant. Le dernier, le n° 05, montre sa
+   face ; à côté, la place du n° 06, vide : celle de ce soir. */
+.album{ --a-d: 118px; margin: 52px 0 0; view-timeline: --album block; }
+.album__scene{ position: relative; height: 236px; perspective: 1000px; perspective-origin: 50% 10%; }
+.album__eventail{ position: absolute; left: 50%; top: 26px; width: 0; height: 0; margin: 0; padding: 0; list-style: none; transform-style: preserve-3d; transform: translateX(12px) rotateX(24deg); }
+.album__sb{ position: absolute; left: calc(var(--a-d) / -2); top: 0; width: var(--a-d); height: var(--a-d); font-size: calc(var(--a-d) / 10); transform-origin: 50% 230%; transform-style: preserve-3d; transform: rotate(var(--angle)) translateZ(var(--z)); }
+.album__sb svg{ position: absolute; inset: 0; width: 100%; height: 100%; }
+.album__ep{ position: absolute; inset: 0; border-radius: 50%; background: var(--tranche); transform: translateZ(calc(var(--a-d) * -0.035)); }
+.album__sb::after{ content: ""; position: absolute; inset: 4% -2% -8% 6%; border-radius: 50%; transform: translateZ(calc(var(--a-d) * -0.06)); background: radial-gradient(closest-side, rgba(84, 58, 28, 0.28), rgba(84, 58, 28, 0.1) 72%, rgba(84, 58, 28, 0)); }
+.album__med{ position: absolute; left: 19%; top: 19%; width: 62%; height: 62%; border-radius: 50%; display: grid; place-content: center; justify-items: center; gap: 0.08em; background: var(--medaillon); color: var(--nuit); line-height: 1; font-variant-numeric: tabular-nums; transform: translateZ(0.5px); }
+.album__med small{ font-size: 0.46em; font-weight: 750; letter-spacing: 0.08em; }
+.album__med b{ font-size: 1.62em; font-weight: 800; font-stretch: 86%; letter-spacing: -0.03em; }
+.album__sb--1{ --angle: -40deg; --z: 1px; --c1: #23487A; --c1b: #EFC15A; --c2: #B4473A; --c2b: #F3EDE0; }
+.album__sb--2{ --angle: -28deg; --z: 2px; --c1: #2F6B45; --c1b: #E4D58A; --c2: #6B2D5C; --c2b: #EFA6C1; }
+.album__sb--3{ --angle: -16deg; --z: 3px; --c1: #D2733F; --c1b: #2E3A59; --c2: #3D6D8F; --c2b: #EFE3C8; }
+.album__sb--4{ --angle: -4deg; --z: 4px; --c1: #5B4A8B; --c1b: #E7C34C; --c2: #2B3140; --c2b: #8FD3C7; }
+.album__sb--5{ --angle: 8deg; --z: 5px; --c1: var(--camp-a); --c1b: var(--camp-a2); --c2: var(--camp-b); --c2b: var(--camp-b2); }
+.album__sb--vide{ --angle: 33deg; --z: 0px; border-radius: 50%; background: var(--fond); box-shadow: inset 0 0 0 1px rgba(10, 11, 16, 0.18); }
+.album__sb--vide::before{ content: ""; position: absolute; inset: 6%; border-radius: 50%; border: 1.5px dashed rgba(10, 11, 16, 0.5); }
+.album__sb--vide::after{ display: none; }
+.album__sb--vide .album__med{ left: 30%; background: transparent; justify-items: center; }
+.album__sb--vide .album__med b{ font-size: 1em; letter-spacing: -0.01em; }
+.album__legende{ max-width: 30rem; }
+.album__titre{ margin: 6px 0 0; font-size: 1.5rem; font-weight: 800; font-stretch: 86%; letter-spacing: -0.015em; line-height: 1.1; }
+.album .album__legende p{ margin: 8px 0 0; color: var(--texte-doux); font-size: 1rem; line-height: 1.45; }
+.album .album__legende .album__exemple{ color: var(--texte-discret); font-size: 0.875rem; }
+@supports (animation-timeline: view()){
+  @media (prefers-reduced-motion: no-preference){
+    .album__sb{ animation: album-ouvre linear both; animation-timeline: --album; animation-range: entry 5% entry 95%; }
+  }
+}
+@keyframes album-ouvre{ from{ transform: rotate(calc(var(--angle) * 0.12 + 8deg)) translateZ(var(--z)); } }
+@media (min-width: 960px){
+  .album{ --a-d: 168px; margin-top: 18px; }
+  .album__scene{ height: 330px; }
+  .album__eventail{ top: 40px; transform: translateX(16px) rotateX(24deg); }
+}
+
+/* Garde ta place : le geste, comme dans l'appli (démo). */
+.maintien{ margin-top: 26px; display: grid; gap: 8px; max-width: 26rem; }
+.tenir{ position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; min-height: 58px; padding: 0 20px; border-radius: 14px; border: 1.5px solid var(--texte); background: var(--carte); color: var(--texte); font: inherit; font-weight: 750; font-size: 1.0625rem; cursor: pointer; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: transform 160ms var(--poser); }
+.tenir:active{ transform: scale(0.985); }
+.tenir__niveau{ position: absolute; inset: 0; background: var(--ambre); transform: scaleX(0); transform-origin: left center; transition: transform 380ms var(--poser); }
+.tenir.se-remplit .tenir__niveau{ transform: scaleX(1); transition: transform 1400ms linear; }
+.tenir.plein .tenir__niveau{ transform: scaleX(1); }
+.tenir.plein{ border-color: var(--ambre); }
+.tenir__mot{ position: relative; color: var(--nuit); }
+.maintien__aide{ margin: 0; font-size: 0.875rem; color: var(--texte-discret); }
+.maintien__statut{ margin: 0; min-height: 1.5em; font-weight: 700; }
+.maintien__sans{ display: none; }
+body:not(.js) .tenir{ cursor: default; opacity: 0.6; }
+body:not(.js) .maintien__avec{ display: none; }
+body:not(.js) .maintien__sans{ display: inline; }
+.fin-a__action{ margin: 24px 0 0; }
+.bouton-trait-a{ display: inline-flex; align-items: center; min-height: 52px; padding: 0 22px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px var(--texte); color: var(--texte); font-weight: 700; text-decoration: none; }
+.bouton-trait-a:hover{ background: var(--texte); color: var(--fond); }
+
+/* ------------------------------------------------------------------------------------------ Bars et presse ---- */
+.scene-a--presse{ max-width: none; margin-inline: 0; }
+.salle-a{ padding-top: 56px; padding-bottom: 8px; }
+.salle-a .salle-soir{ margin: 0; }
+@media (min-width: 960px){ .salle-a{ padding-top: 96px; } }
+
+/* ------------------------------------------------------------------------------------------------- Le repli ---- */
+@media (prefers-reduced-motion: reduce){
+  .sb__geste, .tenir, .tenir__niveau, .tenir.se-remplit .tenir__niveau{ transition: none; }
+}
+@media (forced-colors: active){
+  .sb, .album__eventail, .match__paire{ forced-color-adjust: none; }
+}

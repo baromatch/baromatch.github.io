@@ -3,31 +3,28 @@
 This repository is public, and GitHub Pages serves every file in it: no file may say anything internal to the app
 (where its code lives, its branches, its documents, its server's internals; `tests/documents-publics.spec.mjs` refuses
 them). The brief asked for its whole text, word for word, in this folder, « as B2's »; that text names all of these, so
-it stays in the session's launch message, which the maestros hold, and this file keeps its substance, every such
-reference removed, as B2's does. Unlike B2's branch, no commit of this branch ever held the whole text.
+it stays in the session's launch message, which the maestro holds, and this file keeps its substance, every such
+reference removed, as B2's does: the mission, its rules and its budget in points.
 Nothing else is changed: the wording below is the brief's own.
 
-**Launch.** Tue 15 Dec 2026, about 10 h 55 (Paris), by the deputy maestro of the owner's other account, from the main
-account's second wave for that account: B10 to B17 together, then B18, B24 and B19 once two server PRs of the main
-account are merged (both were merged that morning). That morning the owner asked to launch at once every B mission
-still waiting, and gave the deputy carte blanche to decide in his place what this account's missions ask him.
+**Launch.** Tue 15 Dec 2026, about 10 h 55 (Paris), with the second wave of B missions: B10 to B17 together, then B18,
+B24 and B19. That morning the owner asked to launch at once every B mission still waiting, and gave the maestro carte
+blanche to decide in his place what these missions ask him.
 
-**Deputy lines (setup).**
+**Setup.**
 - Start: the live `main` head of `baromatch/baromatch.github.io` at launch. Draft PR to `main`, opened with the first
   commit. Before « prête », merge `main` into the branch if it moved (never a rebase, never a force push). The site's
   open PRs #66 (B1) and #67 (B2) own their files.
 - First commit: this brief, in this folder (the site's review folder, as B2's); then keep the mission's state here
   (log, cost, « Reprendre ici »).
-- Setting: the chief runs on the default model at max effort, as the wave asks; each post (`constructeur`, `critique`,
-  `verificateur`, …) runs as its agent file says.
 - The app's open PRs that the rules do not name, and the wave's other missions launched with this one (B10 to B19 and
   B24): never touch their files either. List every open PR's files at the start and again before « prête » (the app's,
   and the site's too when the site is touched); a need on a file another PR owns goes in the mission's state.
 - Send no message to any other session and create no session. What the owner must decide goes in plain French in the
-  PR under « Pour le propriétaire », one recommendation per question: the deputy decides in his place (carte blanche)
+  PR under « Pour le propriétaire », one recommendation per question: the maestro decides in his place (carte blanche)
   and answers.
 - The server's retention steps 26 and 27 are merged: their « Policy line to add » is in the app's release. B2's
-  sentence: the deputy is deciding B2's Confidentialité question under the owner's carte blanche and will say in a
+  sentence: the maestro is deciding B2's Confidentialité question under the owner's carte blanche and will say in a
   message whether its words change and which PR carries them; until then, build on B2's mission state as it stands.
 
 **Rules for every B mission.** Read first: the app's rules, the golden rules of the missions, the vision, the named

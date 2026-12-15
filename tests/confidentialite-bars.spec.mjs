@@ -113,16 +113,22 @@ test.describe('la page Confidentialité dit, mot pour mot, le texte attendu sur 
       + 'Si tu estimes que tes droits ne sont pas respectés, tu peux saisir la CNIL sur cnil.fr.',
   };
 
+  // Le texte du formulaire va de <h2 id="bars"> au titre de l’inscription d’un bar par lui-même (<h3
+  // id="inscription-du-bar">, mot pour mot dans confidentialite-demandes.spec.mjs), ou au <h2> suivant. `apres` : ce qui
+  // suit le texte du formulaire jusqu’au <h2> suivant, balise#id.
   async function lireLesBars(page) {
     await page.goto('/confidentialite.html#bars');
     return page.evaluate(() => {
       const net = (texte) => texte.replace(/[ \t\r\n]+/g, ' ').trim();
+      const fin = (e) => !e || e.tagName === 'H2' || e.id === 'inscription-du-bar';
       const points = {};
       const paragraphes = [];
       const liens = [];
       const brut = [];
       const balises = [];
-      for (let e = document.getElementById('bars').nextElementSibling; e && e.tagName !== 'H2'; e = e.nextElementSibling) {
+      const apres = [];
+      let e = document.getElementById('bars').nextElementSibling;
+      for (; !fin(e); e = e.nextElementSibling) {
         brut.push(e.textContent);
         balises.push(e.tagName);
         if (e.tagName === 'P') paragraphes.push(net(e.textContent.replace(/ /g, ' ')));
@@ -133,19 +139,22 @@ test.describe('la page Confidentialité dit, mot pour mot, le texte attendu sur 
           points[titre] = net(li.textContent.slice(gras.textContent.length).replace(/ /g, ' '));
         }
       }
-      return { points, paragraphes, balises, liens, brut: brut.join('\n'), texte: net(brut.join(' ').replace(/ /g, ' ')) };
+      for (; e && e.tagName !== 'H2'; e = e.nextElementSibling) apres.push(e.tagName + (e.id ? `#${e.id}` : ''));
+      return { points, paragraphes, balises, liens, apres, brut: brut.join('\n'), texte: net(brut.join(' ').replace(/ /g, ' ')) };
     });
   }
 
   test('la section a l’introduction et les points attendus, dans l’ordre, et rien d’autre : le texte entier est celui attendu', async ({ page }) => {
-    const { points, paragraphes, balises, texte } = await lireLesBars(page);
+    const { points, paragraphes, balises, apres, texte } = await lireLesBars(page);
     expect(paragraphes).toEqual([INTRO]);
     expect(Object.keys(points)).toEqual(Object.keys(POINTS));
     // Chaque point mot pour mot : en cas d’écart, la différence se lit point par point.
     expect(points).toEqual(POINTS);
-    // Entre <h2 id="bars"> et le <h2> suivant : un paragraphe, une liste, et tout leur texte. Un <h3>, un <div> ou une
-    // phrase de plus, où que ce soit dans la section, fait échouer ce test.
+    // Entre <h2 id="bars"> et le titre de l’inscription d’un bar par lui-même : un paragraphe, une liste, et tout leur
+    // texte. Puis ce titre et son paragraphe seulement (mot pour mot dans confidentialite-demandes.spec.mjs), jusqu’au
+    // <h2> suivant. Un autre <h3>, un <div> ou une phrase de plus, où que ce soit dans la section, fait échouer ce test.
     expect(balises).toEqual(['P', 'UL']);
+    expect(apres).toEqual(['H3#inscription-du-bar', 'P']);
     expect(texte).toBe([INTRO, ...Object.entries(POINTS).map(([titre, attendu]) => `${titre} : ${attendu}`)].join(' '));
   });
 

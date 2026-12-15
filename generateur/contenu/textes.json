@@ -99,6 +99,8 @@
     "tuTiensUnBar": "Tu tiens un bar ?",
     "tuTiensUnBarSuite": "Baromatch cherche ses premiers bars à Paris.",
     "proposerMonBar": "Proposer mon bar",
+    "tonBarDiffuse": "Ton bar diffuse ce match ?",
+    "ajouteLeGratuitement": "Ajoute-le gratuitement",
     "prochains": "{clubs} : leurs prochains matchs",
     "aucunProchain": "Pas d’autre match annoncé pour l’instant.",
     "passe": "Ce match est passé",

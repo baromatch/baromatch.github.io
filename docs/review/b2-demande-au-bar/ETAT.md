@@ -5,9 +5,8 @@ Mis à jour après chaque pas poussé (la session peut s’arrêter d’un coup)
 dossier. Rien n’est en ligne : le maestro du compte principal fusionne, jamais cette session. Budget 2,5 points, arrêt
 à 3,75. Ce dépôt est public : ni ce fichier ni la PR ne disent rien d’interne à l’appli (où vit son code, ses branches, ses documents).
 
-**Reprendre ici** : (b) la page `/d/<code>` est faite et vérifiée (ses tests, et les suites qui lisent la page
-introuvable) ; suivent (a) la ligne des pages des matchs, puis (c) le kit sur « Pour les bars », puis la critique à
-froid et la PR. Lire « Le plan », puis « Fait ».
+**Reprendre ici** : (b) la page `/d/<code>` et (a) la ligne des pages des matchs sont faites et vérifiées ; suivent
+(c) le kit sur « Pour les bars », puis les captures, la critique à froid et la PR. Lire « Le plan », puis « Fait ».
 
 ## Le plan (décidé le 15 déc., après lecture du code)
 
@@ -36,6 +35,14 @@ froid et la PR. Lire « Le plan », puis « Fait ».
   https://baromatch.fr). Une exception écrite et comptée dans `tests/documents-publics.spec.mjs` : le champ qui dit
   qu’une heure n’est que prévue, lu une fois par `demande.js`, comme le générateur le lit déjà.
 
+- (a) `generateur/gabarits.mjs` : sur la page d’un match qui se joue, la ligne du bloc « Pas encore de bar » devient
+  « Ton bar diffuse ce match ? Ajoute-le gratuitement », vers le haut de « Pour les bars » (`ajouteTonBar`) ; un match
+  reporté ou annulé garde « Tu tiens un bar ? Proposer mon bar ». `tuTiensUnBar(textes, { ceMatch: true })` donne la
+  même chose en carte de verre, pour le jour où des bars sont publiés. Deux textes dans `generateur/contenu/textes.json`.
+  `tests/ajoute-ton-bar.spec.mjs` (4 tests) ; `tests/attente-sur-place.spec.mjs` suit la nouvelle ligne.
+  Les pages générées ne sont pas réécrites ici : l’hôte de l’API est refusé par cette machine, et le robot « Pages des
+  matchs » les réécrit seul à la fusion (elle touche le générateur) ; les réécrire ici heurterait aussi celles de B1.
+
 ## Trouvé en chemin
 
 - **Le brief tel quel ne peut pas vivre dans ce dépôt public** : il dit où vit le code de l’appli, ses branches et ses
@@ -50,7 +57,11 @@ froid et la PR. Lire « Le plan », puis « Fait ».
 
 ## Besoins dans les fichiers des autres (à ne pas toucher ici)
 
-- (à compléter avec (a))
+- **`generateur/pages.mjs` (B1)** : le jour où un bar est publié, la page d’un match ne passe plus par le bloc « Pas
+  encore de bar ». Pour que la question reste sur chaque page de match : dans le cas « des bars pour ce match » (après
+  la liste des bars), ajouter `${tuTiensUnBar(textes, { ceMatch: true })}` ; dans le cas « pas de bar pour ce match »,
+  remplacer `tuTiensUnBar(textes)` par `tuTiensUnBar(textes, { ceMatch: true })`. Rien à faire tant qu’aucun bar n’est
+  publié (aujourd’hui).
 
 ## Pour le propriétaire
 

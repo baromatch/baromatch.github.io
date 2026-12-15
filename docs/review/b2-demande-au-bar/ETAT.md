@@ -5,12 +5,14 @@ Mis à jour après chaque pas poussé (la session peut s’arrêter d’un coup)
 dossier. Rien n’est en ligne : le maestro du compte principal fusionne, jamais cette session. Budget 2,5 points, arrêt
 à 3,75. Ce dépôt est public : ni ce fichier ni la PR ne disent rien d’interne à l’appli (où vit son code, ses branches, ses documents).
 
-**Reprendre ici** : tout est fait ; la PR est la #67 (brouillon vers `main`). Si les vérifications de GitHub
-(« Vérifications ») de sa tête sont vertes et que sa description commence par « prête #67 — fusionnable : oui », la
-mission est finie : rien d’autre à faire ici, le maestro fusionne (en un seul commit, voir « Trouvé en chemin »). Sinon :
-lire l’échec dans l’Action de la tête de la PR, le corriger sur cette branche, relancer les suites touchées trois fois de suite
-(les 17 fichiers sont dans « Preuves »), pousser, puis écrire cette première ligne. Avant d’écrire « prête » : si `main` a bougé, le fusionner dans la branche (jamais de rebase) et
-relancer les vérifications.
+**Reprendre ici** : tout est fait ; la PR est la #67 (brouillon vers `main`, première ligne « prête #67 — fusionnable :
+oui », les « Vérifications » de GitHub vertes sur sa tête). Les décisions du maestro adjoint (15 déc.) sont reportées
+dans « Pour le propriétaire » et « Pour le maestro ». Il reste une étape, plus tard : quand #66 et le prochain passage
+du robot sont sur `main`, fusionner `main` dans la branche (jamais de rebase), relancer les 17 suites touchées trois
+fois de suite (la liste est dans « Preuves »), pousser, attendre les « Vérifications » vertes, puis garder la première
+ligne de la PR si elle est encore vraie. La fusion de #67 suit l’ordre décidé (« Pour le maestro »), jamais pendant un
+match. Si une vérification échoue : lire l’échec dans l’Action de la tête, le corriger sur cette branche, et refaire
+ces étapes.
 
 ## Le plan (décidé le 15 déc., après lecture du code)
 
@@ -117,8 +119,8 @@ Le coût exact (`total_cost_usd`) ne se lit qu’à la fin du tour de la session
 - **Le brief tel quel ne peut pas vivre dans ce dépôt public** : il dit où vit le code de l’appli, ses branches et ses
   documents, et `tests/documents-publics.spec.mjs` le refuse. Le fichier du brief garde sa substance, sans ces
   renvois. Le premier commit de la branche, poussé avant que la vérification ne le montre, porte le texte entier :
-  pour le maestro, fusionner la PR en un seul commit (« squash ») pour qu’il n’entre pas dans l’histoire de `main`,
-  puis supprimer la branche.
+  pour le maestro, fusionner la PR en un seul commit (« squash ») pour qu’il n’entre pas dans l’histoire de `main`
+  (les commits de la PR restent lisibles sur GitHub).
 - **Sept vérifications échouent aussi sur `main` propre**, sans les outils d’images : `cadre.spec.mjs` (« Préviens-moi »
   dans l’en-tête), `grammaire.spec.mjs` (trois), `mesure.spec.mjs` (trois). Cause : l’encodeur des QR codes de
   `generateur/images` n’était pas installé ici ; l’Action l’installe. Installé (`npm ci --ignore-scripts` dans
@@ -150,14 +152,33 @@ Le coût exact (`total_cost_usd`) ne se lit qu’à la fin du tour de la session
 ## Pour le propriétaire
 
 - **L’aperçu d’un lien de demande sur WhatsApp.** GitHub Pages sert la même page aux liens de tablée et de demande :
-  l’aperçu d’un lien `/d/…` montre donc les mots de la tablée (« Une tablée t’attend — Baromatch », puis « Vote pour
-  le bar où voir le match, ou retrouve ta table… »). Le titre parle aussi au patron ; la phrase non. Proposition, à
-  ton choix : « Le match, le bar, l’heure et la bande : tout est dans le lien. Ouvre-le, même sans l’appli. »
-  (commune aux deux liens). C’est la version de cette PR, après la critique à froid (l’ancienne phrase était fausse
-  pour un patron). Recommandation : la garder, car tant qu’aucun bar n’est sur Baromatch il n’y a pas de vote possible,
-  et le lien le plus envoyé sera celui d’une demande à un bar. Si tu préfères l’ancienne, c’est une ligne à remettre.
-- **La page Confidentialité.** Elle dit ce que voit qui a le lien d’une tablée, pas encore celui d’une demande. Phrase
-  proposée, à côté de celle de la tablée : « Toute personne qui a le lien d’une demande de bande voit le match, son
-  heure, le nombre de personnes de la bande et le bar tel que le fan l’a nommé (son nom, sa rue ou son quartier), sans
-  aucun pseudo ni nom de fan. » Recommandation : oui, avant que l’appli envoie ses premiers liens. Rien n’est changé
-  sans ton accord (la page est au maestro).
+  l’aperçu d’un lien `/d/…` montrait donc les mots de la tablée (« Une tablée t’attend — Baromatch », puis « Vote pour
+  le bar où voir le match, ou retrouve ta table… »). Le titre parle aussi au patron ; la phrase non. Cette PR met,
+  pour les deux liens : « Le match, le bar, l’heure et la bande : ouvre le lien, même sans l’appli. » (après la
+  critique à froid : l’ancienne phrase était fausse pour un patron). Recommandation : la garder.
+  **Décidé par le maestro adjoint, par délégation du propriétaire (15 déc.) : on garde la nouvelle phrase et le titre.**
+- **La page Confidentialité.** Elle dit ce que voit qui a le lien d’une tablée, pas encore celui d’une demande.
+  **Décidé par le maestro adjoint, par délégation du propriétaire (15 déc.) : oui, par la PR B13 du site, qui tient la page Confidentialité ; phrase complétée (l’arrondissement, l’état
+  de la demande, la durée du lien) ; aucun changement de `confidentialite.html` dans #67.** La phrase complétée :
+  « Toute personne qui a son lien (ou son code) voit le match, son heure, combien vous êtes, le bar tel que tu l’as
+  nommé (son nom, et sa rue, son quartier ou son arrondissement si on les a) et où en est la demande (ouverte, prise
+  par un bar sans dire lequel, retirée, ou close au coup d’envoi) ; jamais ton pseudo ni ton nom. Effacée 30 jours
+  après le match, ou tout de suite si tu supprimes ton compte ; jusque-là, son lien peut encore la montrer, même
+  retirée ou après le coup d’envoi. »
+- **Les choix de B2.** Décidé par le maestro adjoint, par délégation du propriétaire (15 déc.) : les choix de B2 sont gardés (le code n’est pas affiché ; « signupOpen » n’est pas lu tant
+  que l’inscription seule des bars est fermée ; « en test… bientôt sur les stores, d’abord à Paris », réécrite le jour
+  des stores par generateur/contenu/appli.json ; « Ton bar diffuse ce match ? Ajoute-le gratuitement » ; « Une
+  personne de Baromatch te répond sous 48 h »).
+- **Pour plus tard.** Le code revient sur la page /d/ avec la mission B25, après la fusion de #67 et quand B24 (la
+  Console qui prend une demande par son code) est prête. La lecture de signupOpen attend le formulaire d’inscription
+  des bars sur le site, après le besoin 110 et l’ouverture par le propriétaire.
+
+## Pour le maestro
+
+- **Décidé par le maestro adjoint, par délégation du propriétaire (15 déc.)** : l’ordre des fusions du site : #66, puis #67, puis B13, puis une petite PR du formulaire de B1 ; une seule
+  PR ouverte du site à la fois touche `confidentialite.html` ; aucune fusion pendant un match (le mercredi 16 déc.,
+  aucune à partir de 21 h). Avant de demander sa fusion, #67 fusionne `main` (jamais de rebase) une fois #66 et le
+  prochain passage du robot sur `main`, puis relance ses suites touchées trois fois de suite. Aucun fichier n’est
+  commun à #66 et #67 (vérifié le 15 déc. : 264 fichiers pour #66, aucun des nôtres).
+- Fusionner #67 en un seul commit (« squash ») : la première copie du brief, dans le premier commit de la branche,
+  reste ainsi hors de `main` ; les commits de la PR restent lisibles sur GitHub.

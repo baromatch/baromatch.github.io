@@ -5,11 +5,9 @@ This repository is public, and GitHub Pages serves every file in it: no file may
 them). The brief this mission received asked for its whole text in this folder; that text names all of these, so it
 stays in the session's launch message, which the maestros hold, and this file keeps its substance, every such
 reference removed.
-Nothing else is changed: the wording below is the brief's own.
+Apart from what is removed, the wording below is the brief’s own.
 
-**Launch.** Tue 15 Dec 2026, about 05 h 40 (Paris), by the deputy maestro of the owner's other account, from the main
-account's plan for that account (reviewed and corrected for B2 by the Monday maestro, 14 Dec, 15 h 13). Default model,
-effort max. Budget: 2.5 points (1 point ≈ 30 $ of the session's cost); stop at 3.75.
+**Launch.** Tue 15 Dec 2026, about 05 h 40 (Paris). Budget: 2.5 points; stop at 3.75.
 
 **Deputy.**
 - Repo `baromatch/baromatch.github.io` (the site, baromatch.fr), branch `claude/b2-demande-au-bar`, started from `main`

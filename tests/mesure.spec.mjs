@@ -263,7 +263,7 @@ test.describe('les pages générées', () => {
     expect(avec.refusees).toEqual([]);
     expect(avec.pages.length).toBe(sans.pages.length);
     // Toutes les sortes de pages : les affiches (la feuille du patron comprise), l’agenda et les pages en anglais.
-    expect(new Set(avec.pages.map((p) => p.type))).toEqual(new Set(['match', 'semaine', 'villes', 'ville', 'bar', 'ce-soir', 'agenda', 'affiche', 'affiche-bar', 'affiche-patron', 'match-en', 'guide-en', 'club', 'competition']));
+    expect(new Set(avec.pages.map((p) => p.type))).toEqual(new Set(['match', 'semaine', 'villes', 'ville', 'bar', 'ce-soir', 'agenda', 'affiche', 'affiche-bar', 'affiche-patron', 'match-en', 'guide-en', 'club', 'competition', 'arrondissement']));
     for (const p of avec.pages) {
       expect(p.contenu.split('<script src="/mesure.js"').length - 1, p.chemin).toBe(1);
       expect(p.contenu, p.chemin).toContain(`${baliseDeLaMesure(ACTIVE)}\n<script type="application/ld+json">`);

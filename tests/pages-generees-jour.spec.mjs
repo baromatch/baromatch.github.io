@@ -36,6 +36,8 @@ const TYPES = [
   { nom: 'ce soir', chemin: '/ce-soir/', partage: true },
   { nom: 'l’agenda', chemin: '/agenda/' },
   { nom: 'un club', chemin: '/matchs/club/psg/' },
+  { nom: 'un club hors de la liste', chemin: '/matchs/club/le-havre/' },
+  { nom: 'un arrondissement', chemin: '/regarder-le-match/paris/11e/' },
   { nom: 'une compétition', chemin: '/matchs/competition/ligue-1/' },
   { nom: 'une ville', chemin: '/regarder-le-match/paris/', partage: true },
   { nom: 'la liste des villes', chemin: '/regarder-le-match/' },
@@ -48,6 +50,7 @@ const TYPES = [
   { nom: 'un match en anglais', chemin: '/en/matches/psg-barca-2026-10-24/', partage: true },
   { nom: 'une ligue en anglais', chemin: '/en/premier-league/', partage: true },
   { nom: 'sans bar publié, la semaine', chemin: '/matchs/', site: 'sansBar' },
+  { nom: 'sans bar publié, un arrondissement', chemin: '/regarder-le-match/paris/11e/', site: 'sansBar' },
   { nom: 'sans bar publié, un match', chemin: '/matchs/psg-barca-2026-10-20/', site: 'sansBar', partage: true },
   { nom: 'sans bar publié, une ville et sa liste d’attente', chemin: '/regarder-le-match/paris/', site: 'sansBar', partage: true, etat: (onglet) => onglet.locator('.attente__ville', { hasText: 'Lyon' }).click() },
 ];

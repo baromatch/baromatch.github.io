@@ -229,6 +229,14 @@
       "ouverte": "the free Baromatch app, {stores}."
     },
     {
+      "nom": "la demande d’une bande : l’appli",
+      "pages": [
+        "404.html"
+      ],
+      "fermee": "L’appli est en test sur iPhone et Android&nbsp;: elle arrive bientôt sur les stores, d’abord à Paris.",
+      "ouverte": "L’appli est {magasins:texte}, d’abord à Paris."
+    },
+    {
       "nom": "la tablée : l’appli",
       "pages": [
         "404.html"

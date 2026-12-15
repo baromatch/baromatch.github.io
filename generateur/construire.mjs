@@ -38,6 +38,9 @@ const SEUIL_DE_PRUDENCE = 10;
 // Au-delà de ce nombre de bars publiés (ou de matchs à venir déjà publiés), en perdre plus de la moitié d’un coup
 // arrête le passage : une liste tronquée ne fait pas basculer le site. En dessous (deux bars), rien ne bloque.
 const SEUIL_DES_LISTES = 4;
+// Les sortes de pages hors du total de la prudence (ci-dessous) : les clubs (clubs.mjs) et les arrondissements
+// (quartiers.mjs).
+const HORS_DU_COMPTE = new Set(['club', 'arrondissement']);
 
 // Ce que l’état connaissait (les bars publiés, les matchs à venir, s’il y avait des soirées) face aux listes reçues :
 // les raisons de refuser le passage, vides si tout va bien.
@@ -147,9 +150,12 @@ export const construire = async ({
   const agendas = fabriquerLesAgendas({ donnees: site.donnees, pages: [...site.pages, ...site.refusees], precedent, maintenant });
   fichiers.push(...agendas.fichiers);
 
-  // La prudence : jamais plus de la moitié des pages publiées supprimées d’un coup.
+  // La prudence : jamais plus de la moitié des pages publiées supprimées d’un coup. Les pages des clubs et des
+  // arrondissements (HORS_DU_COMPTE) ne comptent pas dans le total : plus d’une centaine, qui restent des mois ou
+  // toujours, elles laisseraient passer sous le seuil la perte de toutes les pages des matchs ; leur suppression, elle,
+  // compte, comme celle de toute page.
   const nouveaux = new Set([...fichiers.map((f) => f.chemin), ...gardees.map((g) => g.chemin)]);
-  const anciennesPages = Object.keys(precedent.pages ?? {}).filter((chemin) => chemin.endsWith('/'));
+  const anciennesPages = Object.entries(precedent.pages ?? {}).filter(([chemin, p]) => chemin.endsWith('/') && !HORS_DU_COMPTE.has(p?.type)).map(([chemin]) => chemin);
   const supprimees = Object.keys(precedent.pages ?? {}).filter((chemin) => !nouveaux.has(chemin));
   const pagesSupprimees = supprimees.filter((chemin) => chemin.endsWith('/'));
   if (!accepterLesSuppressions && anciennesPages.length >= SEUIL_DE_PRUDENCE && pagesSupprimees.length > anciennesPages.length / 2) {

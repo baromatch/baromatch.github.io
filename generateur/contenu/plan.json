@@ -46,7 +46,8 @@
     "suiteAilleurs": "Place gardée, en démo. Pour de vrai, l’appli arrive bientôt : <a href=\"/#attente\">préviens-moi</a>.",
     "partage": "Envoie-le à ta bande",
     "partageTexte": "On regarde le match ici ?",
-    "voirLeBar": "La page du bar"
+    "voirLeBar": "La page du bar",
+    "barsDuQuartier": "Les bars du {arr}"
   },
   "liste": {
     "titre": "Les bars qui passent le match, par arrondissement",

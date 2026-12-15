@@ -5,9 +5,12 @@ Mis à jour après chaque pas poussé (la session peut s’arrêter d’un coup)
 dossier. Rien n’est en ligne : le maestro du compte principal fusionne, jamais cette session. Budget 2,5 points, arrêt
 à 3,75. Ce dépôt est public : ni ce fichier ni la PR ne disent rien d’interne à l’appli (où vit son code, ses branches, ses documents).
 
-**Reprendre ici** : (b), (a), (c), les captures et la critique à froid (et ses corrections) sont faits ; suivent la suite
-entière une fois, la fusion de `main` dans la branche s’il a bougé, les suites touchées trois fois de suite, puis la PR
-(brouillon, « prête #N — fusionnable : oui » en première ligne). Lire « Le plan », puis « Fait ».
+**Reprendre ici** : tout est fait ; la PR est la #67 (brouillon vers `main`). Si les vérifications de GitHub
+(« Vérifications ») de sa tête sont vertes et que sa description commence par « prête #67 — fusionnable : oui », la
+mission est finie : rien d’autre à faire ici, le maestro fusionne (en un seul commit, voir « Trouvé en chemin »). Sinon :
+lire l’échec dans l’Action de la tête de la PR, le corriger sur cette branche, relancer les suites touchées trois fois de suite
+(les 17 fichiers sont dans « Preuves »), pousser, puis écrire cette première ligne. Avant d’écrire « prête » : si `main` a bougé, le fusionner dans la branche (jamais de rebase) et
+relancer les vérifications.
 
 ## Le plan (décidé le 15 déc., après lecture du code)
 
@@ -78,6 +81,36 @@ entière une fois, la fusion de `main` dans la branche s’il a bougé, les suit
   10. le code en capitales : sans objet (le code n’est plus montré).
   11. `mesure.js` compterait une visite de `/d/` comme « /404 » le jour où la mesure est allumée : voir « La suite ».
   12. la Confidentialité ne dit pas ce que voit qui a le lien d’une demande : posé au propriétaire.
+
+## Preuves
+
+- Les suites touchées, trois fois de suite, sans échec ni test instable : 1 411 passés à chaque tour (4,1 min chacun),
+  sur ces 17 fichiers : `tests/demande.spec.mjs`, `ajoute-ton-bar`, `attente-sur-place`, `affiche-story`, `affiche`,
+  `pour-les-bars`, `pour-les-bars-jour`, `pour-les-bars-formulaire`, `seo`, `tablee`, `tablee-vote`,
+  `page-introuvable`, `politique-de-securite`, `jour-des-stores`, `documents-publics`, `cadre`, `budget-vitesse`.
+- La suite entière (3 872 tests) : les « Vérifications » de GitHub sur la tête de la PR.
+- Lighthouse au téléphone : voir (b) et (c) plus haut ; captures dans ce dossier (API simulée).
+- Avant chaque relance : `generateur/images` installé comme le fait l’Action (`npm ci --ignore-scripts`).
+
+## Coût
+
+Le coût exact (`total_cost_usd`) ne se lit qu’à la fin du tour de la session, qui n’en a qu’un : estimé à environ 1,5 à
+2 points sur 2,5 (arrêt à 3,75). Quota de la semaine relevé à 0,05. Les étapes les plus chères : la critique à froid
+(un agent, effort maximal) et les lots de tests.
+
+## Leçons
+
+- Un brief demandait d’être recopié tel quel dans un dépôt public : le site refuse tout renvoi interne à l’appli. Règle
+  proposée : le brief d’une mission du site est écrit « sans ce qui est interne à l’appli » (le dossier de relecture
+  est public et vérifié).
+- Une même page sert tous les liens `/x/<code>` : son aperçu doit être vrai pour chacun. Règle proposée : un nouveau
+  type de lien met à jour l’aperçu commun et ses tests.
+- Une feuille de style de plus sur la page introuvable coûtait un point de Lighthouse. Règle proposée : les pages des
+  liens écrivent leur style dans la page, sous son empreinte.
+- Un test des décalages comptait sur 600 ms de temps réel. Règle proposée : le serveur simulé attend que le test le
+  libère.
+- `cadre`, `grammaire` et `mesure` échouent ici sans `generateur/images`. Règle proposée : l’installer comme l’Action
+  avant la suite entière.
 
 ## Trouvé en chemin
 

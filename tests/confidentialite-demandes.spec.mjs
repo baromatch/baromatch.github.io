@@ -33,8 +33,10 @@ const SECTION = [
     + 'jusque-là, son lien peut encore la montrer, même retirée ou après le coup d’envoi. Elle est dans le fichier de tes données.',
 ];
 // « Combien de temps » : la ligne validée de l’effacement automatique (la demande), juste après le vote « On va où ? ».
+// « ou son quartier » ajouté le 15 décembre 2026 (décidé par le maestro adjoint, par délégation du propriétaire), comme
+// le disent la section « Tes demandes aux bars » et le serveur.
 const DUREE = 'Les demandes que tu envoies à un bar qui n’est pas encore sur Baromatch (le match, combien vous êtes, le nom du bar '
-  + 'et sa rue tels que tu les tapes) : le bar les lit avec le lien que tu lui envoies, sans ton nom ni ton pseudo. '
+  + 'et sa rue ou son quartier tels que tu les tapes) : le bar les lit avec le lien que tu lui envoies, sans ton nom ni ton pseudo. '
   + 'Effacées 30 jours après le match, ou avec ton compte.';
 // « Quand tu supprimes ton compte », « Tout de suite » : les demandes partent avec le reste.
 const SUPPRESSION = 'Tes sessions, tes jetons de notifications, les matchs que tu voulais voir, tes demandes aux bars, ta liste d’attente, '

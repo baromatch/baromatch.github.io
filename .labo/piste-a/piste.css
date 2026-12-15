@@ -316,7 +316,7 @@ a.sb__phase{ pointer-events: auto; color: var(--nuit); }
 .choisir .chapo{ margin: 14px 0 0; max-width: 34rem; color: var(--texte-doux); font-size: 1rem; line-height: 1.45; }
 .soir{ list-style: none; margin: 22px 0 0; padding: 0; border-top: 1px solid var(--trait); }
 .match{ display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; grid-template-areas: "paire heure fleche" "paire nom fleche"; column-gap: 16px; row-gap: 3px; align-items: center; min-height: 84px; padding: 12px 0; border-bottom: 1px solid var(--trait); color: var(--texte); text-decoration: none; }
-.match::after{ content: "→"; content: "→" / ""; grid-area: fleche; color: var(--texte-discret); font-size: 1.125rem; font-weight: 600; line-height: 1; transition: transform 200ms var(--poser); }
+.match::after{ content: "›"; content: "›" / ""; grid-area: fleche; color: var(--texte-discret); font-size: 1.5rem; font-weight: 600; line-height: 1; transition: transform 200ms var(--poser); }
 .match:hover::after{ transform: translateX(3px); color: var(--texte); }
 .match__heure{ grid-area: heure; align-self: end; font-size: 1.0625rem; font-weight: 800; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
 .match__nom{ grid-area: nom; align-self: start; min-width: 0; font-weight: 600; line-height: 1.25; }

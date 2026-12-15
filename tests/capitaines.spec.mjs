@@ -30,14 +30,16 @@ const PARTIE_POINTS = [
   'Ce qu’on garde : ta candidature de capitaine, le mail que tu envoies à contact@baromatch.fr (ton adresse '
     + 'mail, ton prénom ou ton pseudo, ton club, « J’ai 18 ans ou plus » et « Je vis à Paris ou pas loin »), '
     + 'puis nos échanges. Si tu deviens capitaine, ton club et ton prénom ou ton pseudo, dans notre liste des '
-    + 'capitaines, qui reste privée. Pour une association de supporters, son nom et ses réponses.',
+    + 'capitaines, qui reste privée. Pour une association de supporters, son nom, l’adresse de contact qu’elle '
+    + 'publie, le nom et l’adresse mail de la personne qui nous répond, et ses réponses.',
   'D’où ça vient : de toi, par mail. Pour une association, de ses pages publiques (son site, ses réseaux), '
     + 'où on trouve comment la joindre, puis de ses réponses.',
   'Pourquoi : te répondre et organiser les capitaines. Pour une association, lui présenter Baromatch et '
     + 'l’appel aux capitaines. Rien d’autre.',
   'Sur quelle base : notre intérêt légitime à répondre aux fans qui se proposent, à organiser les capitaines '
-    + 'et à présenter Baromatch aux associations de supporters. Tu peux t’y opposer à tout moment (voir « Pour '
-    + 'refuser »).',
+    + 'et à présenter Baromatch aux associations de supporters. On n’écrit à une association qu’à l’adresse de '
+    + 'contact qu’elle publie elle-même, et seulement au sujet de ses soirs de match. Tu peux t’y opposer à tout '
+    + 'moment (voir « Pour refuser »).',
   'Combien de temps : tant que tu es capitaine, puis 3 mois au plus. Si tu n’es pas retenu, 3 mois après '
     + 'notre réponse. Pour une association, 3 mois après le dernier message. Ensuite, on efface nous-mêmes. '
     + 'Toujours plus tôt si tu le demandes.',
@@ -45,8 +47,8 @@ const PARTIE_POINTS = [
     + 'tout moment : écris à contact@baromatch.fr. Une association qui ne veut plus de nos messages répond « non '
     + 'merci », ou écrit à la même adresse. On ne lui écrit plus. On garde alors seulement son nom et la date, '
     + 'pour ne plus jamais lui écrire.',
-  'Qui y a accès : uniquement Baromatch. La liste des capitaines n’est publiée nulle part. Rien n’est vendu '
-    + 'ni loué.',
+  'Qui y a accès : uniquement Baromatch, et l’hébergeur de notre boîte mail, où arrivent les mails (voir « Nos '
+    + 'prestataires »). La liste des capitaines n’est publiée nulle part. Rien n’est vendu ni loué.',
   'Tes droits : voir, corriger ou effacer ces données, à la même adresse. Si tu estimes que tes droits ne '
     + 'sont pas respectés, tu peux saisir la CNIL sur cnil.fr.',
 ];
@@ -90,11 +92,23 @@ test.describe('Confidentialité : les capitaines et les associations que nous co
   test('ses liens : l’appel aux capitaines, contact@baromatch.fr et la CNIL ; ni WhatsApp ni mot d’alcool', async ({ page }) => {
     await page.goto(CONFIDENTIALITE);
     const liens = await page.locator(`h2#${ANCRE} + p a, h2#${ANCRE} + p + ul a`).evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-    expect(liens).toEqual([APPEL, 'mailto:contact@baromatch.fr', 'https://www.cnil.fr']);
+    expect(liens).toEqual([APPEL, 'mailto:contact@baromatch.fr', '#prestataires', 'https://www.cnil.fr']);
     const texte = normaliser(await page.locator(`h2#${ANCRE} + p`).innerText() + ' ' + await page.locator(`h2#${ANCRE} + p + ul`).innerText());
     expect(texte).not.toMatch(/whatsapp|!/i);
     expect(motDAlcool(texte)).toBeNull();
   });
+});
+
+test('le haut de la page et « Ce qui est obligatoire » parlent aussi des capitaines et des associations', async ({ page }) => {
+  await page.goto(CONFIDENTIALITE);
+  const intro = page.locator('main > h1 ~ p:not(.document__date)').first();
+  expect(normaliser(await intro.innerText())).toContain('et ce que deviennent les demandes des bars, et les données des bars, '
+    + 'des capitaines et des associations que nous contactons.');
+  expect(await intro.locator('a').evaluateAll((as) => as.map((a) => a.getAttribute('href'))))
+    .toEqual(expect.arrayContaining(['#bars-contactes', `#${ANCRE}`]));
+  const obligatoire = (await page.locator('h2:text-is("Ce qui est obligatoire, ce qui ne l’est pas") + ul > li').allTextContents()).map(normaliser);
+  expect(obligatoire).toContain('Pour te proposer comme capitaine : ton prénom ou ton pseudo, ton club, et que tu as 18 ans ou plus '
+    + 'et vis à Paris ou pas loin.');
 });
 
 // ---------- L’appel aux capitaines ----------
@@ -182,6 +196,17 @@ test.describe('l’appel aux capitaines', () => {
     const corps = normaliser(await page.locator('main').innerText()).replace(/sous-bock/g, '');
     expect(motDAlcool(corps)).toBeNull();
     expect(motDAlcool(`${await page.title()} ${await page.locator('meta[name="description"]').getAttribute('content')}`)).toBeNull();
+  });
+
+  test('le jour des stores : ce que la page dit de l’appli est dans appli.json, mot pour mot, et « npm run cadre » le réécrit', () => {
+    const { phrases } = JSON.parse(lire('generateur/contenu/appli.json'));
+    const siennes = phrases.filter((p) => p.pages.includes('capitaines.html'));
+    expect(siennes.map((p) => p.fermee)).toEqual([
+      'L’appli est en test sur iPhone et Android, et arrive bientôt sur les stores, d’abord à Paris.',
+      '<p>Quand l’appli ouvre, tu choisis le bar,',
+    ]);
+    const html = lire('capitaines.html');
+    for (const p of siennes) expect(html.split(p.fermee).length - 1, p.nom).toBe(1);
   });
 
   test('une page française du site : son cadre, le plan du site, la liste des pages des tests communs', () => {

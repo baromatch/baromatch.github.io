@@ -1,5 +1,5 @@
-// Les pages « Où regarder les matchs de … dans un bar » (generateur/suivre.mjs) : une par club et par compétition de
-// contenu/suivre.json, faites des vraies données. Sur le scénario inventé (de vrais bars) et sur la copie enregistrée
+// Les pages « Où regarder les matchs de … » (generateur/suivre.mjs) : une par club et par compétition de
+// contenu/suivre.json (les autres clubs ont aussi la leur : tests/clubs.spec.mjs), faites des vraies données. Sur le scénario inventé (de vrais bars) et sur la copie enregistrée
 // des listes publiques (aucun bar publié : la réalité d’aujourd’hui) :
 // - indexable avec au moins 2 matchs à venir, noindex en dessous, et la page le dit ;
 // - un titre qui ne promet un bar que si la page en montre un ;
@@ -40,9 +40,11 @@ const pageDe = (site, chemin) => {
   return trouvee;
 };
 
-test('une page par club et par compétition de la liste, et aucune autre', () => {
+test('une page par compétition de la liste, et aucune autre ; une page pour chaque club de la liste (les autres : tests/clubs.spec.mjs)', () => {
   for (const site of [scenario, capture]) {
-    expect(site.pages.filter((p) => ['club', 'competition'].includes(p.type)).map((p) => p.chemin).sort()).toEqual([...CHEMINS].sort());
+    expect(site.pages.filter((p) => p.type === 'competition').map((p) => p.chemin).sort()).toEqual(COMPETITIONS.map(cheminDeLaCompetition).sort());
+    const clubs = site.pages.filter((p) => p.type === 'club').map((p) => p.chemin);
+    for (const chemin of CLUBS.map(cheminDuClub)) expect(clubs, chemin).toContain(chemin);
     expect(site.refusees.filter((p) => ['club', 'competition'].includes(p.type))).toEqual([]);
   }
 });
@@ -51,8 +53,9 @@ test('un club avec des matchs à venir et de vrais bars : indexable, ses matchs 
   const psg = pageDe(scenario, '/matchs/club/psg/');
   expect(psg.indexable).toBe(true);
   expect(robotsDe(psg)).toBe('max-image-preview:large');
-  expect(psg.titre).toBe('Où regarder les matchs du PSG dans un bar — Baromatch');
-  expect(psg.contenu).toContain('<h1 class="regarder-titre">Où regarder les matchs du PSG dans un bar</h1>');
+  // Un vrai bar de Paris diffuse ses matchs : « à Paris ».
+  expect(psg.titre).toBe('Où regarder les matchs du PSG à Paris — Baromatch');
+  expect(psg.contenu).toContain('<h1 class="regarder-titre">Où regarder les matchs du PSG à Paris</h1>');
   expect(psg.description).toBe('4 matchs du PSG au programme, à l’heure de Paris, et 3 bars qui en diffusent sur Baromatch. Le prochain : PSG – Barça, samedi 24 octobre à 21:00.');
   expect(sansInsignes(psg.contenu)).toContain('<a class="regarder-matchs__match" href="/matchs/psg-ol-2026-10-25/">PSG – OL</a>');
   expect(psg.contenu).toContain(fine('Le prochain : Paris Saint-Germain – FC Barcelona, samedi 24 octobre à 21:00, Ligue des champions, à domicile.'));

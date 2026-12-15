@@ -5,7 +5,8 @@
 // compris celles qu’il écrira plus tard :
 // - aucun lien interne vers une page ou une ancre qui n’existe pas ;
 // - chaque page générée se rejoint par des liens depuis l’accueil, sauf celles qui ne restent que pour les anciens liens
-//   (un match passé, en français comme en anglais, un bar parti, une page neutre), en noindex ;
+//   (un match passé, en français comme en anglais, un bar parti, une page neutre, un club hors de la liste sans match
+//   au programme), en noindex ;
 // - un match et ses bars se lient dans les deux sens, comme un bar et sa ville, une ville et ses matchs ; chaque ville
 //   mène à « Ce soir » ; la semaine mène à chaque match à venir qui a sa page ; l’index des villes, à chaque ville ;
 // - le plan du site et IndexNow ne donnent que des pages indexables (et chaque page indexable est dans le plan, sauf
@@ -22,6 +23,7 @@ import { chargerLeContenu } from '../generateur/contenu.mjs';
 import { construire } from '../generateur/construire.mjs';
 import { DUREE_MATCH_MS, JOUR_MS } from '../generateur/donnees.mjs';
 import { estPermis, fichierDuChemin } from '../generateur/etat.mjs';
+import { TEXTES_SUIVRE } from '../generateur/suivre.mjs';
 
 const ORIGINE = 'https://baromatch.fr';
 
@@ -116,7 +118,10 @@ for (const site of SITES) {
     // Une page qui ne reste que pour les anciens liens : un match passé (ou qui n’est plus au programme), en français
     // comme en anglais, un bar parti, une page neutre. Elle dit noindex, et rien ne la cherche à la rejoindre. Un match
     // à venir a sa section des bars, ou, tant qu’aucun bar n’est publié, « Pas encore de bar » à sa place.
+    // La page d’un club hors de la liste qui n’a plus de match au programme reste aussi pour les anciens liens (clubs.mjs),
+    // en noindex, quelques mois.
     const pourLesAnciensLiens = (p) => p.repli || (p.type === 'bar' && p.memoire?.disparu)
+      || (p.type === 'club' && !p.indexable && pages.get(p.chemin)?.includes(TEXTES_SUIVRE.chapeauSansMatch))
       || (['match', 'match-en'].includes(p.type) && (Date.parse(p.memoire?.debut ?? p.date) + DUREE_MATCH_MS <= maintenant || !/id="titre-(?:bars|premiers)"/.test(pages.get(p.chemin))));
 
     test('les pages en anglais, agenda/ et les affiches sont parmi les pages vérifiées', () => {

@@ -841,7 +841,7 @@ test.describe('les pages', () => {
     // Avec un vrai bar : « où regarder », ce que cherchent les fans.
     expect(pageDe('/matchs/psg-ol-2026-10-25/').titre).toBe('PSG – OL, 25 octobre : où regarder le match — Baromatch');
     expect(h1De(pageDe('/matchs/psg-ol-2026-10-25/'))).toBe(insecables('PSG – OL : où regarder le match'));
-    expect(pageDe('/matchs/club/psg/').titre).toBe('Où regarder les matchs du PSG dans un bar — Baromatch');
+    expect(pageDe('/matchs/club/psg/').titre).toBe('Où regarder les matchs du PSG à Paris — Baromatch');
     expect(pageDe('/matchs/competition/ligue-1/').titre).toBe('Où regarder la Ligue 1 dans un bar — Baromatch');
     // Sans bar : « quand » ; pour un match, le match et son jour.
     expect(pageDe('/matchs/lille-lens-2026-10-26/').titre).toBe('Lille – Lens, lundi 26 octobre — Baromatch');
@@ -861,7 +861,7 @@ test.describe('les pages', () => {
     expect(deLAnnule('/matchs/psg-barca-2026-10-24/').barsNommes.length).toBeGreaterThan(0);
     expect(deLAnnule('/matchs/psg-barca-2026-10-24/').titre).toBe('PSG – Barça, samedi 24 octobre — Baromatch');
     expect(deLAnnule('/matchs/competition/ligue-des-champions/').titre).toBe('Ligue des champions : quand regarder les matchs — Baromatch');
-    expect(deLAnnule('/matchs/club/psg/').titre).toBe('Où regarder les matchs du PSG dans un bar — Baromatch');
+    expect(deLAnnule('/matchs/club/psg/').titre).toBe('Où regarder les matchs du PSG à Paris — Baromatch');
     expect(deLAnnule('/matchs/club/psg/').contenu).toContain('<a href="/matchs/competition/ligue-des-champions/">Les matchs de la Ligue des champions</a>');
     expect(deLAnnule('/matchs/club/psg/').contenu).toContain('<a href="/matchs/competition/ligue-1/">Les matchs de la Ligue 1 et où les voir</a>');
     // Chaque page de match à venir, de club et de compétition, du scénario (avec et sans match annulé) comme de l’état
@@ -1618,9 +1618,10 @@ test.describe('d’un passage à l’autre', () => {
     const etatAvant = lire(sortie, 'regarder-le-match/etat.json');
     // Les pages du scénario : 21 en français (8 matchs, la semaine, 5 villes et leur index, 5 bars, « Ce soir »),
     // la page agenda/, 7 affiches à imprimer (celle de la semaine, une par vrai bar publié, la feuille du patron), 6 pages
-    // en anglais (3 guides, 3 matchs) et 16 pages de clubs et de compétitions : 51, et les 60 vieux matchs, 111 (51 vieux
-    // matchs n’en feraient pas plus de la moitié).
-    await expect(passer(sortie, '2026-10-23T09:00:00Z')).rejects.toThrow(/supprimerait 60 des 111 pages publiées : rien n’est écrit/);
+    // en anglais (3 guides, 3 matchs) et 8 pages de compétitions : 43, et les 60 vieux matchs, 103 (51 vieux matchs n’en
+    // feraient pas plus de la moitié). Les pages des clubs (13) et des arrondissements (20) ne comptent pas dans le
+    // total : elles ne partent qu’après des mois, ou jamais, et feraient passer la perte des matchs sous le seuil.
+    await expect(passer(sortie, '2026-10-23T09:00:00Z')).rejects.toThrow(/supprimerait 60 des 103 pages publiées : rien n’est écrit/);
     expect(lire(sortie, 'regarder-le-match/etat.json')).toBe(etatAvant);
     // Voulu : relancé en le disant, le passage les supprime.
     await passer(sortie, '2026-10-23T09:00:00Z', { accepterLesSuppressions: true });

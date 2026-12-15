@@ -1,0 +1,62 @@
+# B2 — « Ajoute ton bar » et la demande d’une bande : où en est la mission
+
+Mis à jour après chaque pas poussé (la session peut s’arrêter d’un coup). Branche `claude/b2-demande-au-bar`, partie de
+`main` le 14 décembre 2026 (le passage des pages de 15 h 53). Le brief, sans ce qui est interne à l’appli, est dans ce
+dossier. Rien n’est en ligne : le maestro du compte principal fusionne, jamais cette session. Budget 2,5 points, arrêt
+à 3,75. Ce dépôt est public : ni ce fichier ni la PR ne disent rien d’interne à l’appli (où vit son code, ses branches, ses documents).
+
+**Reprendre ici** : (b) la page `/d/<code>` est faite et vérifiée (ses tests, et les suites qui lisent la page
+introuvable) ; suivent (a) la ligne des pages des matchs, puis (c) le kit sur « Pour les bars », puis la critique à
+froid et la PR. Lire « Le plan », puis « Fait ».
+
+## Le plan (décidé le 15 déc., après lecture du code)
+
+1. **(b) La page `https://baromatch.fr/d/<code>`** (le contrat du serveur, version 1 du 14 déc.). GitHub Pages n’a pas
+   de routes : toute adresse inconnue reçoit `404.html`, qui sert déjà les liens de tablée (`/t/<code>`, `tablee.js`).
+   La demande suit le même chemin : le script de tête de `404.html` marque la page `est-demande` (et `jour`, le thème
+   des pages des bars) sur `/d/…` ; un bloc `#demande` dans `404.html` ; `demande.js` (nouveau) lit
+   `GET /api/public/bar-requests/:code` sur l’hôte de l’API que lit déjà `tablee.js` (même `connect-src`) ;
+   `demande.css` (nouveau). Aucun stockage, aucune mesure, aucun cookie, aucune adresse de page envoyée ; le texte du
+   serveur posé par `textContent`. États : en attente, ouverte, prise, retirée, terminée, lien inconnu, panne (serveur
+   muet 8 s, coupure, réponse qui ne suit pas le contrat, route absente tant que le serveur n’est pas en ligne).
+   Chaque état garde « Baromatch, en vingt secondes » et « Proposer mon bar », vers le formulaire de « Pour les bars ».
+2. **(a) « Ton bar diffuse ce match ? Ajoute-le gratuitement »** vers « Pour les bars », sur la page de chaque match.
+   Aujourd’hui aucun bar n’est publié : chaque page de match passe par `enAttenteDesBars` (`gabarits.mjs`, à B2).
+3. **(c) Le kit gratuit, tel qu’il existe**, sur « Pour les bars » : l’affiche de la semaine et la story Instagram
+   (pour tous les bars, sans compte), puis ce qu’un bar publié reçoit déjà (son affiche, son badge).
+4. Tests (réponses du serveur simulées, jamais le vrai serveur), suites touchées trois fois, critique à froid, PR.
+
+## Fait
+
+- Le brief (premier commit, tel quel), puis remplacé par sa version publique : voir « Trouvé en chemin ».
+- (b) `404.html` (script de tête et son empreinte, bloc `#demande`, ligne sans JavaScript pour le patron),
+  `demande.js`, `demande.css`, `tests/demande.spec.mjs` (16 tests : chaque état, le code lu sans casse ni espaces, un
+  code mal formé qui ne demande rien, l’heure à Paris et l’heure seulement prévue, le texte du serveur jamais lu comme
+  du HTML, rien de gardé, axe aux deux tailles, texte à 200 %, cibles de 44 px, www et http renvoyés vers
+  https://baromatch.fr). Une exception écrite et comptée dans `tests/documents-publics.spec.mjs` : le champ qui dit
+  qu’une heure n’est que prévue, lu une fois par `demande.js`, comme le générateur le lit déjà.
+
+## Trouvé en chemin
+
+- **Le brief tel quel ne peut pas vivre dans ce dépôt public** : il dit où vit le code de l’appli, ses branches et ses
+  documents, et `tests/documents-publics.spec.mjs` le refuse. Le fichier du brief garde sa substance, sans ces
+  renvois. Le premier commit de la branche, poussé avant que la vérification ne le montre, porte le texte entier :
+  pour le maestro, fusionner la PR en un seul commit (« squash ») pour qu’il n’entre pas dans l’histoire de `main`,
+  puis supprimer la branche.
+- **Sept vérifications échouent aussi sur `main` propre**, sans les outils d’images : `cadre.spec.mjs` (« Préviens-moi »
+  dans l’en-tête), `grammaire.spec.mjs` (trois), `mesure.spec.mjs` (trois). Cause : l’encodeur des QR codes de
+  `generateur/images` n’était pas installé ici ; l’Action l’installe. Installé (`npm ci --ignore-scripts` dans
+  `generateur/images`, comme l’Action) avant de relancer.
+
+## Besoins dans les fichiers des autres (à ne pas toucher ici)
+
+- (à compléter avec (a))
+
+## Pour le propriétaire
+
+- **L’aperçu d’un lien de demande sur WhatsApp.** GitHub Pages sert la même page aux liens de tablée et de demande :
+  l’aperçu d’un lien `/d/…` montre donc les mots de la tablée (« Une tablée t’attend — Baromatch », puis « Vote pour
+  le bar où voir le match, ou retrouve ta table… »). Le titre parle aussi au patron ; la phrase non. Proposition, à
+  ton choix : « Le match, le bar, l’heure et la bande : tout est dans le lien. Ouvre-le, même sans l’appli. »
+  (commune aux deux liens). Recommandation : oui, car tant qu’aucun bar n’est sur Baromatch il n’y a pas de vote
+  possible, et le lien le plus envoyé sera celui d’une demande à un bar. Rien n’est changé sans ton accord.

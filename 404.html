@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Politique de sécurité (GitHub Pages ne permet pas d’en-tête) : seulement les fichiers du site ; l’API Baromatch,
-     que tablee.js lit (même hôte que API dans tablee.js) ; l’empreinte du script de tête. Une retouche d’un script ou
+     que tablee.js et demande.js lisent (même hôte que API dans ces deux scripts) ; l’empreinte du script de tête. Une retouche d’un script ou
      d’un style en ligne change son empreinte : tests/politique-de-securite.spec.mjs donne la nouvelle. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4hoE9uQJTU1ey5e7mE2VI4l5wxgPvSL0oS0yNkKKlwA='; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-faaWJIm87Wz9P+4dCKxBxmLhkgzkGC6v8/1ZQK6/qUk='; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>Page introuvable — Baromatch</title>
 <meta name="description" content="Vote pour le bar où voir le match, ou retrouve ta table : le bar, l’heure, les places. Ouvre le lien, même sans l’appli.">
 <meta name="theme-color" content="#0A0B10">
@@ -16,20 +16,26 @@
 <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/tablee-vote.css">
-<script>/* Le lien d’une tablée (/t/‹code›) passe par cette page : voir /tablee.js. L’API ne répond qu’à l’origine exacte
-   https://baromatch.fr : depuis www ou http, on y renvoie d’abord, même chemin (comme pour-les-bars-amorce.js), et
-   tablee.js ne demande rien (data-renvoi). Une retouche de ce script change son empreinte dans script-src. */
+<link rel="stylesheet" href="/demande.css">
+<script>/* Le lien d’une tablée (/t/‹code›, voir /tablee.js) et celui d’une demande de bande à un bar (/d/‹code›, voir
+   /demande.js) passent par cette page. La demande, faite pour un patron, prend le thème des pages des bars (jour). L’API
+   ne répond qu’à l’origine exacte https://baromatch.fr : depuis www ou http, on y renvoie d’abord, même chemin (comme
+   pour-les-bars-amorce.js), et ces scripts ne demandent rien (data-renvoi). Une retouche de ce script change son
+   empreinte dans script-src. */
 (function () {
   var racine = document.documentElement;
   var hote = location.hostname.replace(/\.$/, "").toLowerCase();
   if (/^\/t\//.test(location.pathname)) racine.classList.add("est-tablee");
+  if (/^\/d\//.test(location.pathname)) racine.classList.add("est-demande", "jour");
   if ((hote === "baromatch.fr" || /\.baromatch\.fr$/.test(hote)) && location.origin !== "https://baromatch.fr") {
     racine.setAttribute("data-renvoi", "");
     location.replace("https://baromatch.fr" + location.pathname + location.search + location.hash);
   }
 })();
 </script>
-<!-- Les aperçus d’un lien de tablée (WhatsApp, iMessage…) lisent ces balises sans lancer tablee.js. Pas d’adresse canonique : cette page répond à toutes les adresses inconnues. -->
+<!-- Les aperçus d’un lien de tablée (WhatsApp, iMessage…) lisent ces balises sans lancer tablee.js. Le lien d’une demande de bande
+     (/d/‹code›, demande.js) passe par la même page, donc par le même aperçu : des mots qui parleraient aussi au patron sont une
+     décision du propriétaire, posée dans la PR de la demande. Pas d’adresse canonique : cette page répond à toutes les adresses inconnues. -->
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:site_name" content="Baromatch">
@@ -71,6 +77,7 @@
     <p>Le lien est peut-être incomplet ou ancien. Les matchs et les bars, eux, sont juste ici.</p>
     <!-- Sans JavaScript, le lien d’une tablée (/t/‹code›) arrive ici aussi : la page dit ce qu’il reste à faire. -->
     <noscript><p class="perdu__sans-js">Tu as ouvert le lien d’une tablée&nbsp;? Il faut JavaScript pour afficher l’invitation ou voter. Sans lui, demande le bar et l’heure à la personne qui t’invite.</p></noscript>
+    <noscript><p>Une bande t’a envoyé ce lien pour venir dans ton bar&nbsp;? Sa demande s’affiche avec JavaScript. Sans lui, tout est sur <a href="/pour-les-bars.html">la page des bars</a>.</p></noscript>
     <!-- GitHub Pages sert cette page à n’importe quelle adresse inconnue, même profonde : chaque lien part de la racine
          (« /ce-soir/ », jamais « ce-soir/ »). Une ville de generateur/contenu/villes.json s’ajoute ici aussi
          (tests/page-introuvable.spec.mjs le vérifie). -->
@@ -134,6 +141,43 @@
         <p>Tu as un téléphone Android&nbsp;? <a href="/testeurs-android.html">Deviens testeur</a> pour installer l’appli avant tout le monde. Sinon, laisse ton adresse&nbsp;: on te prévient au lancement.</p>
       </div>
       <a class="tablee__bouton" href="/#attente">Me prévenir au lancement</a>
+    </div>
+  </div>
+  <!-- La page d’une demande de bande (/d/‹code›) : un fan l’envoie au patron d’un bar qui n’est pas encore sur Baromatch.
+       Dans l’ordre où le patron en a besoin : la demande (le match, la bande, le bar qu’elle a nommé, le code), Baromatch
+       en vingt secondes, puis le chemin pour la prendre, le formulaire de « Pour les bars ». demande.js montre ou cache
+       chaque bloc selon l’état (en attente, ouverte, prise, retirée, terminée, lien inconnu, panne) ; sans lui, tout
+       reste là, sauf la carte. Aucune personne : ni le pseudo du fan, ni son nom ; rien n’est gardé, personne n’est
+       suivi, et les liens partent sans l’adresse de la page, qui porte le code (rel="noreferrer"). Chaque phrase sur
+       Baromatch est déjà dite par « Pour les bars » (gratuit pendant le lancement, réponse sous 48 h, le reste de la salle
+       au bar) : rien de plus n’est promis ici. -->
+  <div class="demande" id="demande">
+    <p class="demande__sur">Pour ton bar</p>
+    <h1 class="titre-section demande__titre" id="demande-titre" tabindex="-1">Une bande veut venir chez toi.</h1>
+    <p class="demande__etat" id="demande-etat" role="status"></p>
+    <dl class="demande__carte" id="demande-carte" hidden>
+      <div class="demande__ligne"><dt>Le match</dt><dd id="demande-match"></dd></div>
+      <div class="demande__ligne"><dt>La bande</dt><dd id="demande-taille"></dd></div>
+      <div class="demande__ligne"><dt>Le bar</dt><dd id="demande-bar"></dd></div>
+      <div class="demande__ligne"><dt>Le code</dt><dd id="demande-code"></dd></div>
+    </dl>
+    <button class="demande__reessayer" id="demande-reessayer" type="button" hidden>Réessayer</button>
+    <div class="demande__suite" id="demande-suite">
+      <section class="demande__bloc" aria-labelledby="demande-baromatch-titre">
+        <h2 id="demande-baromatch-titre">Baromatch, en vingt secondes</h2>
+        <ul class="demande__points">
+          <li>Les fans y trouvent un bar qui diffuse leur match, et y gardent leur place.</li>
+          <li>Tu choisis tes matchs et combien de places tu ouvres. Le reste de ta salle reste à toi.</li>
+          <li>Le soir même, tu vois qui arrive. Gratuit pendant le lancement, sans engagement.</li>
+        </ul>
+      </section>
+      <section class="demande__bloc" aria-labelledby="demande-prendre-titre">
+        <h2 id="demande-prendre-titre">Prendre la demande</h2>
+        <p>Propose ton bar en une minute, avec le formulaire de la page des bars. Une personne de Baromatch te répond sous 48&nbsp;h.</p>
+        <p id="demande-si-ouverte" hidden>Une fois ta soirée publiée sur Baromatch, la bande y garde ses places. En attendant, tu peux répondre directement à la personne qui t’a envoyé ce lien.</p>
+        <a class="capsule demande__bouton" href="/pour-les-bars.html#proposer" rel="noreferrer">Proposer mon bar</a>
+        <a class="demande__plus" href="/pour-les-bars.html" rel="noreferrer">Tout sur Baromatch pour les bars</a>
+      </section>
     </div>
   </div>
 </main>
@@ -226,5 +270,6 @@
 </footer>
 <!-- pied:fin -->
 <script src="/tablee.js" defer></script>
+<script src="/demande.js" defer></script>
 </body>
 </html>

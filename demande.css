@@ -1,0 +1,63 @@
+/* La page d’une demande de bande (/d/‹code›) : 404.html, demande.js. Au jour, comme « Pour les bars » (le script de tête
+   de 404.html pose « jour » avec « est-demande ») ; seulement les jetons de styles.css, et l’ambre pour le seul bouton
+   de la page. Hors d’une demande, ce bloc ne s’affiche pas. */
+.demande{ display: none; }
+.est-demande .perdu__introuvable, .est-demande .perdu > .verre{ display: none; }
+.est-demande .demande{ display: block; }
+.est-demande .perdu{ min-height: 100vh; text-align: left; }
+@supports (height: 100svh){
+.est-demande .perdu{ min-height: 100svh; }
+}
+/* Avant demande.js : la ligne d’état garde sa place, et la suite reste invisible (elle prend sa place, rien ne bouge
+   quand elle paraît). Si le script ne vient pas, la suite paraît quand même au bout de 5 s. */
+.est-demande:not([data-demande]) .demande__etat:empty{ display: block; min-height: 1lh; }
+.est-demande:not([data-demande]) .demande__suite{ visibility: hidden; animation: demande-secours 0s linear 5s forwards; }
+@keyframes demande-secours{ to{ visibility: visible; } }
+.demande{ max-width: 34rem; margin: 0 auto; }
+.demande p{ margin: 0; max-width: none; color: var(--texte-doux); }
+.demande .demande__sur{ margin: 0 0 14px; color: var(--texte-doux); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; }
+.demande .demande__titre{ margin: 0; max-width: none; font-size: clamp(2.25rem, 8vw, 3.25rem); overflow-wrap: anywhere; }
+.demande .demande__etat{ margin-top: 16px; }
+.demande .demande__etat:empty{ display: none; }
+.demande__carte{
+  margin: 28px 0 0;
+  padding: 4px 20px;
+  border: 1px solid var(--trait);
+  border-radius: 24px;
+  background: var(--carte);
+  box-shadow: var(--ombre-carte);
+}
+.demande__carte[hidden], .demande [hidden]{ display: none; }
+.demande__ligne{ padding: 14px 0; border-bottom: 1px solid var(--trait); }
+.demande__ligne:last-child{ border-bottom: 0; }
+.demande__carte dt{ color: var(--texte-discret); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; }
+.demande__carte dd{ margin: 4px 0 0; font-size: 1.125rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.demande__carte dd span{ display: block; margin-top: 2px; color: var(--texte-doux); font-size: 1rem; font-weight: 500; }
+#demande-code{ font-variant-numeric: tabular-nums; letter-spacing: 0.06em; }
+.demande__reessayer{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  margin-top: 20px;
+  padding: 0 24px;
+  border: 1px solid var(--verre-bord-fort);
+  border-radius: 999px;
+  background: var(--verre);
+  color: var(--texte);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.demande__bloc{ margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--trait); }
+.demande__bloc h2{ margin: 0 0 10px; font-size: 1.25rem; line-height: 1.25; }
+.demande__bloc p + p{ margin-top: 8px; }
+.demande__points{ margin: 0; padding-left: 1.25em; color: var(--texte-doux); }
+.demande__points li + li{ margin-top: 6px; }
+.demande__points li::marker{ color: var(--texte-discret); }
+.demande .demande__bouton{ display: flex; width: 100%; margin-top: 20px; }
+.demande__plus{ display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; font-weight: 600; }
+@media (min-width: 640px){
+.demande .demande__bouton{ display: inline-flex; width: auto; }
+.demande__plus{ margin: 20px 0 0 16px; }
+}

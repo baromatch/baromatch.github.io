@@ -6,20 +6,18 @@ partie de `main` le 15 décembre 2026 à 10 h 55 (Paris) : la tête en ligne à 
 dossier. Rien n’est en ligne : le maestro fusionne, jamais cette session. Budget 1 point, arrêt à 1,5. Ce dépôt est
 public : ni ce fichier ni la PR ne disent rien d’interne à l’appli (où vit son code, ses branches, ses documents).
 
-**Reprendre ici** : le texte est fini, critiqué à froid et corrigé ; les suites touchées tournent trois fois de suite.
-Il reste, dans cet ordre :
-1. **Le dernier commit, la date**, le jour même de la fusion de cette PR, et seulement une fois #66 (B1), puis #67 (B2),
-   fusionnées (l’ordre décidé : #66, #67, cette PR, puis celle du formulaire d’inscription) : fusionner `main` dans la
-   branche (jamais de rebase ni de force push), puis mettre ce jour-là partout : « Mise à jour le … » en haut de
-   `confidentialite.html` ; le `lastmod` de `confidentialite.html` dans `sitemap.xml` ; les assertions de date de
+**Reprendre ici** : la mission est finie pour son périmètre : « prête #68 — fusionnable : oui ». `main` est fusionnée
+dans la branche (après #66 et #67) et la date est celle du 15 décembre. Il reste :
+1. **Si la fusion n’a pas lieu le 15 décembre** : ce jour-là, fusionner `main` dans la branche (jamais de rebase ni de
+   force push), puis mettre la date du jour dans ces sept lignes : « Mise à jour le … » en haut de `confidentialite.html` ;
+   le `lastmod` de `confidentialite.html` dans `sitemap.xml` ; les assertions de date de
    `tests/confidentialite-verite.spec.mjs` (deux), `tests/liste-attente-villes.spec.mjs` (la date affichée et la ligne
    du plan du site) et `tests/tablee-vote.spec.mjs` (une). Relancer ces trois tests, `confiance` (la date affichée doit
-   être le `lastmod`) et `confidentialite-demandes`, trois fois de suite. Tant que #66 et #67 ne sont pas fusionnées :
-   rien à faire ici, la PR le dit.
+   être le `lastmod`), `mesure` et `confidentialite-demandes`, trois fois de suite.
 2. **(h) et (i)**, ajoutés par le maestro le 15 décembre à 11 h 20 : voir « La suite préparée ». Cette session a passé
-   400 000 jetons de contexte : une session neuve les fait, dans cette PR ou dans une deuxième PR partie de la tête de
-   cette branche, pour que tout soit en ligne ensemble.
-3. Les réponses aux questions de « Pour le propriétaire » (dans la PR).
+   400 000 jetons de contexte : une session neuve les fait, dans une deuxième PR partie de la tête de cette branche, pour
+   que tout soit en ligne ensemble.
+3. Les réponses aux quatre questions de « Pour le propriétaire » (dans la PR).
 
 ## Le plan
 
@@ -40,8 +38,9 @@ Il reste, dans cet ordre :
 3. Un nouveau test, `tests/confidentialite-demandes.spec.mjs`, qui épingle ces phrases mot pour mot, chacune à sa place.
    Fait.
 4. La critique à froid (`critique-confiance`), ses corrections en une poussée, puis les suites touchées trois fois de
-   suite (heure de Paris et UTC). La critique et ses corrections : faites. Les trois tours : en cours.
-5. Le dernier commit (la date) : voir « Reprendre ici ».
+   suite (heure de Paris et UTC). Fait.
+5. Le dernier commit (la date), une fois #66 puis #67 fusionnées (à 11 h 32 et 11 h 59) : `main` fusionnée dans la
+   branche, puis le 15 décembre partout. Fait.
 
 ## Les PR ouvertes au départ (15 décembre, 10 h 57)
 
@@ -88,7 +87,13 @@ Il reste, dans cet ordre :
   jamais la personne) ; ce que lit le bar qui la prend (jamais la personne, ni le nom ou la rue tapés), jusqu’à 3 heures
   après le coup d’envoi, sauf demande retirée ; une demande retirée ou close se lit encore par son lien jusqu’à son
   effacement, 30 jours après le match ; l’export et l’effacement du compte ; la page `/d/` sans cookie ni stockage.
-- (à venir : les trois tours des suites touchées)
+- Après les corrections de la critique : les 37 fichiers de tests qui lisent la page (ou toutes les pages), trois fois de
+  suite (Paris, UTC, Paris) : 2 700 passés à chaque tour, aucun échec, aucun test instable.
+- Après la fusion de `main` (#66, #67, les pages de 12 h) et la date : les mêmes 37 fichiers, trois fois de suite (Paris,
+  UTC, Paris) : 2 836 passés à chaque tour, aucun échec, aucun test instable ; les « Vérifications » de GitHub (la suite
+  entière) en succès sur la tête de ce code, deux fois (l’envoi et la PR).
+- Les captures de ce dossier : « Tes demandes aux bars », « La page d’une demande » et « Si ton bar s’inscrit tout seul »,
+  au téléphone (390 px), à l’ordinateur (1 440 px) et au téléphone avec le texte à 200 %.
 
 ## Coût
 
@@ -98,7 +103,11 @@ payant.
 | Étape | Points (cumul) |
 |---|---|
 | Lecture, PR ouvertes, premier commit, les lignes et leurs tests (fin du premier tour, 11 h 12) | environ 0,5 |
-| La critique à froid (un agent, effort maximal) et ses corrections | (à la fin du tour) |
+| La critique à froid (un agent, effort maximal) et ses corrections | environ 0,8 |
+| La fusion de `main`, la date, les trois tours, l’état final | environ 0,85 |
+
+Les étapes les plus chères : la critique à froid (un agent, effort maximal) et la lecture du départ. Quota de la semaine
+relevé à 0,63, sans usage payant.
 
 ## Trouvé en chemin
 

@@ -1,4 +1,5 @@
-// axe (WCAG 2.0, 2.1 et 2.2, niveaux A et AA) sur l’accueil, « Ce soir », la page d’un match et « Pour les bars », aux trois
+// axe (WCAG 2.0, 2.1 et 2.2, niveaux A et AA) sur l’accueil, « Ce soir », la page d’un match, « Pour les bars », la page d’un
+// arrondissement et celle d’un club hors de la liste, aux trois
 // tailles de la refonte : 390 × 664 (un téléphone sous les barres du navigateur), 390 × 844 et 1440 × 900. Les pages du
 // générateur viennent du site d’exemple (le scénario inventé) : l’accueil y a sa carte du prochain match, ouverte aussi.
 import { test, expect } from '@playwright/test';
@@ -20,7 +21,7 @@ const portLibre = () => new Promise((resoudre) => {
   });
 });
 const TAILLES = [[390, 664], [390, 844], [1440, 900]];
-const PAGES = ['/', '/ce-soir/', '/matchs/psg-ol-2026-10-25/', '/pour-les-bars.html'];
+const PAGES = ['/', '/ce-soir/', '/matchs/psg-ol-2026-10-25/', '/pour-les-bars.html', '/regarder-le-match/paris/11e/', '/matchs/club/le-havre/'];
 
 const site = {};
 test.beforeAll(async () => {

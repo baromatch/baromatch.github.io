@@ -17,6 +17,7 @@ Les faits, pour ne pas se tromper :
 - Baromatch ne vend pas d’alcool.
 - Les clubs et les compétitions sont nommés en texte ; chaque club a aussi son insigne Baromatch, celui de l’appli : ses couleurs, le motif de son maillot et un code de trois lettres tiré d’un lieu du club, le plus souvent sa ville. Une sélection nationale a les bandes de son drapeau ; un club que l’appli ne connaît pas encore, un insigne neutre avec les premières lettres de son nom. Baromatch n’affiche ni écusson, ni logo de club, de compétition ou de chaîne.
 - Les pages des matchs et des villes sont refaites plusieurs fois par jour à partir de ce que les bars annoncent dans l’appli, à l’heure de Paris. Seuls les bars inscrits y figurent : aucun bar, aucun avis, aucune note n’est inventé.
+- Chaque club des huit compétitions que suit le site (Ligue 1, Ligue des champions, Ligue Europa, Ligue Conférence, Premier League, LaLiga, Serie A, Bundesliga) a sa page, faite de ses vrais matchs à venir, à l’heure de Paris (baromatch.fr/matchs/club/…), et chaque arrondissement de Paris a la sienne (baromatch.fr/regarder-le-match/paris/11e/…). Les bars partenaires y figurent dès qu’ils annoncent un match, jamais avant.
 - Un bar n’apparaît sur le site qu’avec son accord écrit. Les matchs viennent des calendriers officiels des compétitions ; les places, c’est le bar qui les règle, dans sa Console.
 - Site : https://baromatch.fr/ · Contact : contact@baromatch.fr · X : https://x.com/baromatchapp
 
@@ -49,6 +50,7 @@ Les faits, pour ne pas se tromper :
 - [Les matchs de LaLiga](https://baromatch.fr/matchs/competition/liga/): les prochains matchs de LaLiga, à l’heure de Paris, et, dès qu’un bar les annonce, les bars qui les diffusent sur Baromatch.
 - [Les matchs de la Serie A](https://baromatch.fr/matchs/competition/serie-a/): les prochains matchs de Serie A, à l’heure de Paris, et, dès qu’un bar les annonce, les bars qui les diffusent sur Baromatch.
 - [Les matchs de la Bundesliga](https://baromatch.fr/matchs/competition/bundesliga/): les prochains matchs de Bundesliga, à l’heure de Paris, et, dès qu’un bar les annonce, les bars qui les diffusent sur Baromatch.
+- [Paris, arrondissement par arrondissement](https://baromatch.fr/regarder-le-match/paris/#arrondissements): une page par arrondissement, du 1er au 20e : ses bars partenaires sur Baromatch, leurs soirées de la semaine et les prochains matchs, à l’heure de Paris.
 - [Les villes où regarder le match](https://baromatch.fr/regarder-le-match/): ville par ville, ce qu’il faut savoir avant d’y aller et, dès qu’un bar s’y annonce, les bars qui diffusent les matchs.
 - [Ton club dans ton agenda](https://baromatch.fr/agenda/): les matchs d’un club de Ligue 1 dans l’agenda du téléphone, à l’heure de Paris : un abonnement par club, qui suit chaque changement d’horaire.
 - [Where to watch football in Paris](https://baromatch.fr/en/): les pages en anglais, pour qui vient voir un match à Paris : les bars de Paris sur Baromatch, la Premier League et la Ligue des champions.

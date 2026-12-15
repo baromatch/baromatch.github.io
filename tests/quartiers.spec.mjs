@@ -5,7 +5,7 @@
 // - sans bar, la page le dit et invite (la liste d’attente, « Tu tiens un bar ? »), en noindex, sans « Bars foot » ;
 // - avec ses bars : leurs cartes, leurs soirées de la semaine en tête, chacune vers le bar ;
 // - l’index à partir de deux bars publiés dans l’arrondissement, et deux pages indexables qui ne se ressemblent pas ;
-// - la page de Paris, celle d’un bar et les pages des clubs mènent aux arrondissements.
+// - la page de Paris, celle d’un bar, les pages des clubs et le plan de Paris mènent aux arrondissements.
 import { test, expect } from '@playwright/test';
 import { racine } from './outils/environnement.mjs';
 import { CAPTURE, MAINTENANT_DE_LA_CAPTURE, MAINTENANT_DU_SCENARIO, SCENARIO, contenuDuScenario, PUBLIES_DU_SCENARIO } from './outils/site-genere.mjs';
@@ -120,10 +120,13 @@ test('à partir de deux bars publiés, l’arrondissement entre dans l’index, 
 
 test('la page de Paris, celle d’un bar et la page d’un club mènent aux arrondissements', () => {
   const paris = pageDe(scenario, '/regarder-le-match/paris/');
-  expect(paris.contenu).toContain('<h2 id="arrondissements">Paris, arrondissement par arrondissement</h2>');
+  expect(paris.contenu).toContain('<h2 id="arrondissements">Paris, quartier par quartier</h2>');
   for (const chemin of CHEMINS) expect(paris.contenu, chemin).toContain(`href="${chemin}"`);
   expect(paris.contenu).toContain('<h3 class="regarder-quartier" id="paris-11"><a href="/regarder-le-match/paris/11e/">Paris 11e</a></h3>');
   expect(pageDe(scenario, '/bar/le-zinc-des-amis-paris-11/').contenu).toContain('<p class="regarder-suite"><a href="/regarder-le-match/paris/11e/">Les bars du 11e sur Baromatch</a></p>');
+  // Sur le plan de Paris d’un match, la fiche d’un vrai bar mène à son arrondissement.
+  const plan = pageDe(scenario, '/matchs/psg-ol-2026-10-25/').contenu.split('<ol class="bars">')[1].split('</ol>')[0];
+  expect(plan).toContain('<p class="bar__page"><a class="lien" href="/regarder-le-match/paris/11e/">Les bars du 11e</a></p>');
   // Lyon n’a pas de pages d’arrondissement : ni pastilles, ni lien.
   const lyon = pageDe(scenario, '/regarder-le-match/lyon/');
   expect(lyon.contenu).not.toContain('regarder-arrondissements');

@@ -20,6 +20,7 @@ import { heureDeParis } from './heure.mjs';
 import { cheminDuBar, cheminDuMatch, debutDe } from './jsonld.mjs';
 import { accorder, echapper as e, enumerer } from './texte.mjs';
 import { dessinDe, paireDInsignes } from './insigne.mjs';
+import { cheminDeLArrondissement } from './quartiers.mjs';
 
 const lire = (fichier) => JSON.parse(readFileSync(path.join(DOSSIER_GENERATEUR, 'contenu', fichier), 'utf8'));
 export const GEO = lire('plan-paris.json');
@@ -115,10 +116,13 @@ const pin = (b, i, k) => {
 const ligneDuBar = (b, k, T) => {
   const atouts = atoutsDe(b.bar).map((a) => `<li>${e(a)}</li>`).join('');
   const lien = b.bar.slug ? `<p class="bar__page"><a class="lien" href="${cheminDuBar(b.bar)}">${e(T.fiche.voirLeBar)}</a></p>\n` : '';
+  // Les autres bars de son arrondissement, sur la page de l’arrondissement (quartiers.mjs).
+  const versLArrondissement = cheminDeLArrondissement(b.bar.ville.cle, b.arr);
+  const quartier = versLArrondissement ? `<p class="bar__page"><a class="lien" href="${versLArrondissement}">${e(remplir(T.fiche.barsDuQuartier, { arr: arr(b.arr) }))}</a></p>\n` : '';
   return `<li class="bar" id="b${k}-${b.id}" data-arr="${b.arr}">
 <a class="bar__ligne" href="#b${k}-${b.id}" data-b="${k}-${b.id}">${jauge('jauge bar__jauge')}<span class="bar__nom">${e(b.nom)}</span><span class="bar__arr">${arr(b.arr)}</span><span class="bar__statut">${e(b.bar.quartier)}</span></a>
 <div class="bar__fiche">
-${atouts ? `<ul class="bar__atouts">${atouts}</ul>\n` : ''}${lien}<p class="bar__partage"><a class="lien" href="https://wa.me/?text=${encodeURIComponent(`${T.fiche.partageTexte} ${b.nom}`)}" rel="noopener">${e(T.fiche.partage)}</a></p>
+${atouts ? `<ul class="bar__atouts">${atouts}</ul>\n` : ''}${lien}${quartier}<p class="bar__partage"><a class="lien" href="https://wa.me/?text=${encodeURIComponent(`${T.fiche.partageTexte} ${b.nom}`)}" rel="noopener">${e(T.fiche.partage)}</a></p>
 </div>
 </li>`;
 };

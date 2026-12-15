@@ -46,13 +46,15 @@ const PAGE_DEMANDE = 'Quand tu ouvres le lien d’une demande (baromatch.fr/d/�
   + 'et ne garde rien sur ton appareil. Elle montre ce que dit « Tes demandes aux bars », sans aucun pseudo.';
 // L’inscription d’un bar par lui-même : la ligne validée de l’effacement automatique, sous son propre titre, juste après
 // « Les demandes des bars » (le formulaire, dont le texte validé reste tel quel : confidentialite-bars.spec.mjs). Une
-// correction : l’inscription jamais confirmée est effacée une à deux heures après ses 15 minutes (l’effacement passe une
-// fois par heure, et efface ce qui a fini depuis plus d’une heure), et non « dans l’heure ».
+// correction : l’inscription jamais confirmée n’est pas effacée « dans l’heure » (voir le délai ci-dessous).
 const INSCRIPTION_TITRE = 'Si ton bar s’inscrit tout seul';
+// Le délai, lu dans le code du serveur le 15 décembre 2026 : l’effacement passe une fois par heure (à son premier
+// passage de l’heure, un passage toutes les 10 minutes) et efface ce qui a fini depuis plus d’une heure, soit entre une
+// heure et deux heures dix après les 15 minutes ; la phrase est celle de l’effacement automatique, mot pour mot.
 // « Pas encore ouverte. » en tête (relecture à froid du 15 décembre 2026) : l’inscription en ligne d’un bar est fermée
 // aujourd’hui, aucun formulaire, et « Pour les bars » dit « pas d’inscription en ligne ».
 const INSCRIPTION = 'Pas encore ouverte. Quand ton bar s’inscrit tout seul, ce que tu tapes (le nom et l’adresse du bar, son SIRET, ton prénom, ton e-mail '
-  + 'et ton téléphone) attend 15 minutes le code envoyé à ton e-mail, puis est effacé une à deux heures plus tard si tu ne l’as pas donné. '
+  + 'et ton téléphone) attend 15 minutes le code envoyé à ton e-mail, puis est effacé entre une heure et deux heures dix plus tard si tu ne l’as pas donné. '
   + 'Une fois ton bar inscrit, son SIRET, ton prénom et ton téléphone restent avec sa demande d’inscription, '
   + 'pour que Baromatch vérifie le bar : effacés avec ton compte, ou au bout de 12 mois.';
 

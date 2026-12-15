@@ -98,10 +98,14 @@ test('le formulaire prend la place de l’appel : sous « Pas encore de bar » e
     const bloc = p.contenu.match(/<section class="regarder-section regarder-premiers"[\s\S]*?<\/section>/)?.[0] ?? '';
     expect(bloc, p.chemin).toContain('<form class="attente" id="attente"');
     expect(bloc, p.chemin).not.toContain('class="capsule"');
-    // Le fait, la ligne des bars (juste sous « cherche ses premiers bars »), puis la liste d’attente.
-    expect(bloc.indexOf('<p>Baromatch cherche ses premiers bars'), p.chemin).toBeLessThan(bloc.indexOf('<a href="/pour-les-bars.html#proposer">'));
-    expect(bloc.indexOf('<a href="/pour-les-bars.html#proposer">'), p.chemin).toBeLessThan(bloc.indexOf('<h3 id="titre-attente">'));
-    expect(bloc.match(/Proposer mon bar/g), p.chemin).toHaveLength(1);
+    // Le fait, la ligne des bars (juste sous « cherche ses premiers bars »), puis la liste d’attente. La ligne des bars :
+    // sur la page d’un match qui se joue, « Ton bar diffuse ce match ? Ajoute-le gratuitement », vers le haut de « Pour
+    // les bars » ; sur « Ce soir » et la page d’un match reporté ou annulé, « Tu tiens un bar ? Proposer mon bar ».
+    const ceMatch = bloc.includes('<h2 id="titre-premiers">Pas encore de bar pour ce match</h2>');
+    const lien = ceMatch ? '<a href="/pour-les-bars.html">Ajoute-le gratuitement</a>' : '<a href="/pour-les-bars.html#proposer">Proposer mon bar</a>';
+    expect(bloc.indexOf('<p>Baromatch cherche ses premiers bars'), p.chemin).toBeLessThan(bloc.indexOf(lien));
+    expect(bloc.indexOf(lien), p.chemin).toBeLessThan(bloc.indexOf('<h3 id="titre-attente">'));
+    expect(bloc.match(/Proposer mon bar|Ajoute-le gratuitement/g), p.chemin).toEqual([ceMatch ? 'Ajoute-le gratuitement' : 'Proposer mon bar']);
     if (bloc.includes('regarder-premiers__guide')) expect(bloc.indexOf('</form>'), p.chemin).toBeLessThan(bloc.indexOf('regarder-premiers__guide'));
     // Une seule fois la phrase de l’appli en test, celle du formulaire (plus la note de l’ancien appel).
     expect(texteVisible(p.contenu).match(/arrive bientôt sur l’App Store et Google Play/g), p.chemin).toHaveLength(1);

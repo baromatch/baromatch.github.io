@@ -329,3 +329,13 @@
 @media (max-width: 959px) {
 .moment{ gap: 16px; }
 }
+/* Le kit du soir de match : trois pièces, en colonne au téléphone, côte à côte en grand ; des cartes de verre comme les
+   étapes de « Pour démarrer », un lien souligné de 44 px par pièce (l’ambre reste à « Proposer mon bar »). */
+.kit__liste{ display: grid; gap: 14px; margin: 32px 0 0; padding: 0; list-style: none; }
+@media (min-width: 900px){
+.kit__liste{ grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+}
+.kit__piece{ display: flex; flex-direction: column; padding: 22px 22px 18px; border-radius: 24px; background: var(--verre); box-shadow: inset 0 0 0 1px var(--verre-bord), var(--verre-reflet); }
+.kit__titre{ margin: 0; font-size: 1.25rem; font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; }
+.kit__piece p{ margin: 10px 0 0; color: var(--texte-doux); font-size: 1rem; }
+.kit__lien{ display: inline-flex; align-self: flex-start; align-items: center; min-height: 44px; margin-top: auto; padding-top: 8px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }

@@ -46,19 +46,20 @@ for (const chemin of PAGES) {
       await attendreLaPageFinie(page);
       expect(await violationsAxe(page)).toEqual([]);
       if (chemin === '/') {
-        // La salle à 20:15 (ta place gardée, au geste) puis au coup d’envoi (les lumières baissées) : sans violation axe non plus.
+        // Ta place gardée (au geste), puis le bandeau replié et le sous-bock retourné : sans violation axe non plus.
         await page.locator('[data-maintiens]').click();
-        await expect(page.locator('[data-statut]')).toHaveText('Place gardée. Ton rond ambre est dans la salle.');
+        await expect(page.locator('[data-statut]')).toHaveText('Place gardée. Démo : rien n’est réservé.');
         expect(await violationsAxe(page)).toEqual([]);
+        await page.locator('.sousbock__retourner').click();
         await page.locator('#bars').scrollIntoViewIfNeeded();
-        await expect(page.locator('.veillee')).toHaveAttribute('data-etat', '2100');
+        await expect(page.locator('.sousbock__tour')).toHaveAttribute('open', '');
         expect(await violationsAxe(page)).toEqual([]);
       }
     });
   }
 }
 
-// Le plus petit téléphone (320 px), texte à 100 puis à 200 % : l’accueil, la salle au repos, ta place gardée puis le coup d’envoi, sans violation axe.
+// Le plus petit téléphone (320 px), texte à 100 puis à 200 % : l’accueil, ta place gardée, le sous-bock retourné, sans violation axe.
 for (const pourcent of [100, 200]) {
   test(`/ à 320 × 700, texte à ${pourcent} % : aucune violation axe`, async ({ page }) => {
     await couperLAPI(page);
@@ -71,10 +72,11 @@ for (const pourcent of [100, 200]) {
     await page.evaluate((p) => { document.documentElement.style.fontSize = `${p}%`; }, pourcent);
     expect(await violationsAxe(page)).toEqual([]);
     await page.locator('[data-maintiens]').click();
-    await expect(page.locator('[data-statut]')).toHaveText('Place gardée. Ton rond ambre est dans la salle.');
+    await expect(page.locator('[data-statut]')).toHaveText('Place gardée. Démo : rien n’est réservé.');
     expect(await violationsAxe(page)).toEqual([]);
+    await page.locator('.sousbock__retourner').click();
     await page.locator('#bars').scrollIntoViewIfNeeded();
-    await expect(page.locator('.veillee')).toHaveAttribute('data-etat', '2100');
+    await expect(page.locator('.sousbock__tour')).toHaveAttribute('open', '');
     expect(await violationsAxe(page)).toEqual([]);
   });
 }

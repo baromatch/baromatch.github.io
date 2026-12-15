@@ -420,7 +420,7 @@ test('robots.txt : les outils de vérification hors de l’index, le site et ses
   const fermes = [...fichiersSous('tests'), '/package.json', '/package-lock.json', '/playwright.config.mjs'];
   expect(fermes.filter((chemin) => permis(chemin))).toEqual([]);
   const ouverts = [
-    ...INDEXABLES.map((p) => p.chemin), '/t/abcdefghjkmn', '/.well-known/assetlinks.json', '/styles.css', '/main.js', '/salle.js', '/places.js',
+    ...INDEXABLES.map((p) => p.chemin), '/t/abcdefghjkmn', '/.well-known/assetlinks.json', '/styles.css', '/main.js', '/feuille.js', '/accueil.js', '/places.js',
     '/tablee.js', '/boutique.js', '/boutique.css', '/fonts/bricolage-grotesque.woff2', '/img/og-image.jpg', '/favicon.svg', '/favicon.ico',
     '/apple-touch-icon.png', '/sitemap.xml', '/pour-les-bars.css', '/pour-les-bars.js', '/pour-les-bars-amorce.js',
     '/img/og-bars-2026-10.jpg', ...fichiersSous('img/bars'), '/llms.txt', ...fichiersSous('presse'), ...fichiersSous('badge'),
@@ -429,30 +429,29 @@ test('robots.txt : les outils de vérification hors de l’index, le site et ses
 });
 
 test.describe('l’ouverture de l’accueil', () => {
-  test('le titre et la phrase d’ouverture sont peints d’emblée : aucune animation ne les retient', async ({ page: onglet }) => {
+  test('le titre et la phrase d’ouverture sont peints d’emblée : aucune animation ne les retient ; seuls les volets du tableau tombent, une fois', async ({ page: onglet }) => {
     await onglet.goto('/');
     const lu = await onglet.evaluate(() => ({
-      titre: [...document.querySelectorAll('.moment--ouverture h1, .moment--ouverture .chapo')].flatMap((e) => e.getAnimations({ subtree: true })).length,
-      opacite: getComputedStyle(document.querySelector('.moment--ouverture .chapo')).opacity,
-      decoupes: [...document.querySelectorAll('.moment--ouverture h1 span')].map((x) => getComputedStyle(x).clipPath),
-      transformes: [...document.querySelectorAll('.moment--ouverture h1, .moment--ouverture h1 span')].map((x) => getComputedStyle(x).transform),
+      titre: [...document.querySelectorAll('.accueil__titre, .promesse__texte')].flatMap((e) => e.getAnimations({ subtree: true })).length,
+      opacite: getComputedStyle(document.querySelector('.promesse__texte')).opacity,
+      transformes: [...document.querySelectorAll('.accueil__titre, .accueil__titre span')].map((x) => getComputedStyle(x).transform),
+      autres: document.getAnimations().filter((a) => !/^volet-/.test(a.animationName)).length,
     }));
-    expect(lu).toEqual({ titre: 0, opacite: '1', decoupes: ['none', 'none', 'none'], transformes: ['none', 'none', 'none', 'none'] });
-    // La page ne joue aucune animation par elle-même : la salle change d’état par transition, quand un moment entre à l’écran.
-    await onglet.waitForTimeout(800);
-    expect(await onglet.evaluate(() => document.getAnimations().length)).toBe(0);
+    expect(lu).toEqual({ titre: 0, opacite: '1', transformes: ['none', 'none', 'none', 'none'], autres: 0 });
+    // Les volets tombent une fois, puis plus rien ne bouge de lui-même.
+    await onglet.waitForTimeout(1300);
+    expect(await onglet.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length)).toBe(0);
   });
 
-  test('avec « réduire les animations », tout est là d’emblée : aucune animation, le sous-bock face visible dès qu’on y arrive, la salle change sans fondu', async ({ page: onglet }) => {
+  test('avec « réduire les animations », tout est là d’emblée : aucune animation, les volets posés, le sous-bock et ta place sans fondu', async ({ page: onglet }) => {
     await onglet.emulateMedia({ reducedMotion: 'reduce' });
     await onglet.goto('/');
     const lu = await onglet.evaluate(() => ({
       animations: document.getAnimations().length,
-      decoupes: [...document.querySelectorAll('.moment--ouverture h1 span')].map((x) => getComputedStyle(x).clipPath),
-      opacite: getComputedStyle(document.querySelector('.moment--ouverture .chapo')).opacity,
-      fondus: [...document.querySelectorAll('.gens, .s-nuits, .sousbock__tour')].every((e) => parseFloat(getComputedStyle(e).transitionDuration) === 0),
+      opacite: getComputedStyle(document.querySelector('.promesse__texte')).opacity,
+      fondus: [...document.querySelectorAll('.sousbock__face, .sousbock__dos, .salle-soir__place > *, .bandeau__barre')].every((e) => parseFloat(getComputedStyle(e).transitionDuration) === 0),
     }));
-    expect(lu).toEqual({ animations: 0, decoupes: ['none', 'none', 'none'], opacite: '1', fondus: true });
+    expect(lu).toEqual({ animations: 0, opacite: '1', fondus: true });
   });
 });
 

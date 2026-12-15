@@ -419,6 +419,22 @@
       }
     },
     {
+      "nom": "l’appel aux capitaines : où en est l’appli",
+      "pages": [
+        "capitaines.html"
+      ],
+      "fermee": "L’appli est en test sur iPhone et Android, et arrive bientôt sur les stores, d’abord à Paris.",
+      "ouverte": "L’appli est {magasins}, d’abord à Paris."
+    },
+    {
+      "nom": "l’appel aux capitaines : quand l’appli ouvre",
+      "pages": [
+        "capitaines.html"
+      ],
+      "fermee": "<p>Quand l’appli ouvre, tu choisis le bar,",
+      "ouverte": "<p>Dans l’appli, tu choisis le bar,"
+    },
+    {
       "nom": "le guide : son titre",
       "pages": [
         "trouver-un-bar-qui-diffuse-le-match.html"

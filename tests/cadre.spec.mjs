@@ -42,7 +42,7 @@ const MENU = ['/ce-soir/', '/matchs/', '/pour-les-bars.html', '/a-propos.html'];
 const AMBRE = 'rgb(255, 177, 61)';
 // Les pages écrites à la main qui portent « Préviens-moi » (décidé le 29 octobre, et l’accueil depuis le plan « Paris, ce
 // soir » : son formulaire est plus bas) ; les autres n’en ont pas : « Pour les bars », les pages légales, la page introuvable.
-const AVEC_L_ACTION = ['/', '/a-propos.html', '/presse.html', '/comment-on-choisit-les-bars.html', '/trouver-un-bar-qui-diffuse-le-match.html', '/testeurs-android.html', '/boutique.html'];
+const AVEC_L_ACTION = ['/', '/a-propos.html', '/presse.html', '/comment-on-choisit-les-bars.html', '/trouver-un-bar-qui-diffuse-le-match.html', '/testeurs-android.html', '/boutique.html', '/capitaines.html'];
 
 // Le scénario inventé, en mémoire, avec l’encodeur des QR codes (les affiches à imprimer et la feuille du patron).
 const { qr } = chargerLeQr();

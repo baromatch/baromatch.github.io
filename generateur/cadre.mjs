@@ -159,6 +159,7 @@ export const PAGES_DU_CADRE = [
   { fichier: 'comment-on-choisit-les-bars.html', chemin: '/comment-on-choisit-les-bars.html', action: true },
   { fichier: 'trouver-un-bar-qui-diffuse-le-match.html', chemin: '/trouver-un-bar-qui-diffuse-le-match.html', action: true },
   { fichier: 'testeurs-android.html', chemin: '/testeurs-android.html', action: true },
+  { fichier: 'capitaines.html', chemin: '/capitaines.html', action: true },
   { fichier: 'boutique.html', chemin: '/boutique.html', action: true },
   // La page des bars en anglais, écrite à la main dans en/ (que le générateur écrit pour le reste) : l’en-tête et le pied en
   // français, avec leur ligne en anglais (langue: 'en', comme les pages en anglais du générateur).

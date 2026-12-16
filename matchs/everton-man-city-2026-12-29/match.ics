@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmwjbtsl80022i2y6ebep5ks1@baromatch.fr
+DTSTAMP:20261216T055446Z
+SEQUENCE:0
+DTSTART:20261229T201500Z
+DTEND:20261229T221500Z
+SUMMARY:Everton – Man City
+DESCRIPTION:Premier League · Everton FC – Manchester City\nCoup d’envo
+ i mardi 29 décembre à 21:15\, heure de Paris.\nLa page du match : https
+ ://baromatch.fr/matchs/everton-man-city-2026-12-29/
+URL:https://baromatch.fr/matchs/everton-man-city-2026-12-29/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

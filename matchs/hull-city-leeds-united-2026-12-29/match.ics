@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1s40056qxcboth6xfm8@baromatch.fr
+DTSTAMP:20261216T055446Z
+SEQUENCE:0
+DTSTART:20261229T193000Z
+DTEND:20261229T213000Z
+SUMMARY:Hull City – Leeds United
+DESCRIPTION:Premier League · Hull City AFC – Leeds United FC\nCoup d’e
+ nvoi mardi 29 décembre à 20:30\, heure de Paris.\nLa page du match : ht
+ tps://baromatch.fr/matchs/hull-city-leeds-united-2026-12-29/
+URL:https://baromatch.fr/matchs/hull-city-leeds-united-2026-12-29/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

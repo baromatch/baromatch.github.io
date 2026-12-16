@@ -84,6 +84,9 @@ const EXCEPTIONS = [
   // jamais dire « coup d’envoi à 21 h » d’une heure qui n’est que prévue : une fois, là où demande.js le lit ; ses tests
   // l’écrivent en morceaux.
   ['demande.js', 'nom eS2Fi_z4niw', 1],
+  // La page d’un bar (/b/‹nom›) le lit aussi, dans la page publique du bar : « horaire à confirmer », jamais l’heure
+  // prévue d’un match ; une fois, là où bar-du-lien.js le lit ; ses tests l’écrivent en morceaux.
+  ['bar-du-lien.js', 'nom eS2Fi_z4niw', 1],
   // Le drapeau de Chromium qui le fait passer à côté de l’intermédiaire réseau de la machine de test, pour joindre le
   // serveur local à la place de baromatch.fr (Lighthouse avec la mesure d’audience) : rien sur le serveur de l’appli.
   ['tests/outils/lighthouse-mesure.mjs', 'reseau', 1],

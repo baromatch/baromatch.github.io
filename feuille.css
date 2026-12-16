@@ -162,6 +162,8 @@
 .bandeau__action:hover{ background: #FFC163; }
 @container (max-width: 22rem){ .bandeau__texte{ display: none; } }
 @container (max-width: 14rem){ .bandeau__heure{ display: none; } .bandeau .capsule, .bandeau__action{ flex: 1 1 auto; } }
+/* Un bouton de bandeau dont le texte est long (« Écrire pour la presse ») passe à la ligne au lieu de sortir de l’écran (320 px, texte à 200 %). */
+@container (max-width: 14rem){ .bandeau__action{ min-width: 0; white-space: normal; text-align: center; } }
 html.avec-bandeau{ scroll-padding-top: 76px; }
 /* Au téléphone, quand le bandeau du bas est posé (styles.css), le bandeau se pose sur lui : une seule bande fixe, la
    nuit au-dessus du menu ; ce qu'on amène en bas de l'écran s'arrête au-dessus des deux. */

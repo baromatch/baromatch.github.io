@@ -132,3 +132,51 @@ test ». Demande à Claude de mettre le mois à jour (ou de l’écrire autremen
 Dis-le à Claude : il faut changer marque.json (« ouverte » et le lien Google Play), et les phrases « en test » de
 l’accueil, d’À propos, de la page Presse et de llms.txt, toutes ensemble, le même jour. Pas avant : le site ne dit
 que ce qui est vrai aujourd’hui.
+
+---
+
+## 8. Ajout du 16 décembre 2026 : ce que l’audit de décembre te demande
+
+Le détail est dans l’audit de décembre (à côté de ce document). Trois choses ne se font que par toi. Les deux premières
+sont gratuites.
+
+### 8.1. Décider de la mesure d’audience (2 minutes pour décider, 15 minutes pour l’allumer, gratuit)
+
+Aujourd’hui, rien ne compte les visites : c’est la décision du 25 novembre. Sans chiffres, on ne saura pas quelle page
+amène du monde, ni combien de personnes touchent « Préviens-moi » ou envoient la demande d’un bar. GoatCounter compte sans
+cookie, sans identifiant, et la page Confidentialité le dit déjà, prêt à être publié. **Ma recommandation : oui**, une fois que
+la branche des films et la PR des pages générées sont publiées (pour que tous les gestes soient comptés dès le premier jour).
+Si tu dis non, il n’y a rien à faire.
+
+Si tu dis oui :
+
+1. Écris à GoatCounter pour demander l’accord de sous-traitance (le contrat qui encadre ce qu’il fait des visites pour toi) et
+   garde la réponse.
+2. Dans ton compte GoatCounter, dans « Data collection », coche seulement « Referrer » et « Sessions » ; laisse « Individual
+   pageviews » décoché ; mets « Data retention in days » à 730 ; mets le tableau de bord en « Only logged in users ».
+3. Demande à Claude de remplir « mesure.code » dans `marque.json` avec le code de ton compte (ce qui est avant
+   « .goatcounter.com »). Au passage suivant de l’Action, chaque page compte et la page Confidentialité le dit, datée du jour.
+   Pour l’arrêter : vider ce code.
+
+### 8.2. Search Console, tout de suite (20 minutes, gratuit)
+
+C’est la partie 1 de ce document : le domaine, puis le plan du site. L’audit de décembre n’a **aucun chiffre de recherche réel**
+(« non mesuré ») : Search Console est le seul endroit où on les verra. Une fois le domaine validé :
+
+1. Menu « Pages » : note combien de pages sont indexées (le plan du site en annonce 31).
+2. Cherche dans « Pages » si une adresse qui commence par `/.labo/` est indexée : dis-le à Claude, ce sont des pages de travail
+   qui ne doivent pas être dans Google.
+3. Menu « Signaux Web essentiels » : note si c’est vert, en ligne le site mesure 100 de vitesse sur téléphone.
+
+### 8.3. Les premiers bars (pas de prix, ton temps)
+
+C’est la partie qui change tout ce soir-là : aujourd’hui, aucune des 11 recherches d’un fan (« où voir PSG OM dans un bar à
+Paris », « bar pour voir le match ce soir », « bar foot Paris ») n’a de page qui y réponde dans Google, parce que les pages
+« match », « Ce soir », ville et arrondissement n’entrent dans Google qu’avec un bar publié. Un bar publié ouvre « Ce soir », la
+semaine et sa ville ; deux bars dans un arrondissement ouvrent la page de l’arrondissement ; deux bars qui diffusent un match
+ouvrent la page du match. Chaque bar a besoin de son accord écrit.
+
+### 8.4. Une question sur laquelle je te recommande de ne rien changer
+
+Ouvrir « Ce soir » à Google sans bar : non. Sans bar, la page ressemble à un programme de télévision ; elle s’ouvrira toute seule
+avec le premier bar publié.

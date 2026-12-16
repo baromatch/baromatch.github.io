@@ -40,7 +40,9 @@ const A_FAIRE_SEO = ['d', 'ocs/SEO-A-FAIRE-PAR-SKANDER.m', 'd'].join('');
 const PLAN_DU_SITE = ['d', 'ocs/NIVEAU_SUPERIEUR_SITE_2026-10.m', 'd'].join('');
 const LIENS_ANDROID = ['d', 'ocs/ANDROID-OUVRIR-L-APPLI.m', 'd'].join('');
 const PLAN_SITE_V2 = ['d', 'ocs/SITE_V2_2026-10.m', 'd'].join('');
-const DOCUMENTS_DU_SITE = [AUDIT_SEO, A_FAIRE_SEO, PLAN_DU_SITE, LIENS_ANDROID, PLAN_SITE_V2];
+const AUDIT_SEO_DECEMBRE = ['d', 'ocs/SEO-AUDIT-2026-12.m', 'd'].join('');
+const BARRE_A_DEPASSER = ['d', 'ocs/BARRE_A_DEPASSER_2026-12.m', 'd'].join('');
+const DOCUMENTS_DU_SITE = [AUDIT_SEO, AUDIT_SEO_DECEMBRE, A_FAIRE_SEO, PLAN_DU_SITE, LIENS_ANDROID, PLAN_SITE_V2, BARRE_A_DEPASSER];
 const permisDansDocs = (fichier) => DOCUMENTS_DU_SITE.includes(fichier);
 
 // Le texte que le visiteur lit exprès, et ses copies mot pour mot dans les tests. [fichier, motif, nombre] : le motif y

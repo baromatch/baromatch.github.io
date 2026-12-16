@@ -99,9 +99,9 @@
 .fiche__ligne--chiffre .volets { --l: 1.8rem; --jeu: 4px; padding: 0; }
 .fiche__ligne--chiffre dd > span:last-child { max-width: 22rem; }
 .fiche__dit { display: block; }
-.fiche__adresse { display: flex; align-items: center; min-height: 40px; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; overflow-wrap: anywhere; }
+.fiche__adresse { display: flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; overflow-wrap: anywhere; }
 .fiche__boutons { display: grid; grid-template-columns: fit-content(100%); gap: 8px; margin-top: 2px; }
-.fiche .capsule, .fiche .presse__bouton { min-height: 46px; padding-block: 6px; }
+.fiche .capsule, .fiche .presse__bouton { min-height: 44px; padding-block: 6px; }
 .fiche .capsule { background: var(--ambre); color: var(--nuit); }
 .fiche .presse__bouton { background: transparent; border-color: rgba(255, 255, 255, 0.6); color: var(--texte); }
 .fiche .presse__bouton:hover { background: rgba(255, 255, 255, 0.1); color: var(--texte); }

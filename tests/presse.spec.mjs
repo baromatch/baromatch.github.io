@@ -341,8 +341,7 @@ for (const [largeur, hauteur] of [[390, 844], [1440, 900]]) {
     await page.setViewportSize({ width: largeur, height: hauteur });
     await page.goto(PAGE);
     for (const selecteur of ['.fiche__adresse', '.fiche__kit-lien', '.fiche__nest-pas', '.fiche .capsule']) await expect(page.locator(selecteur), selecteur).toBeInViewport({ ratio: 1 });
-    expect((await page.locator('.fiche__adresse').boundingBox()).height).toBeGreaterThanOrEqual(40);
-    expect(await page.locator('.fiche__adresse').evaluate((a) => Math.max(a.getBoundingClientRect().height, parseFloat(getComputedStyle(a).minHeight)))).toBeGreaterThanOrEqual(40);
+    expect((await page.locator('.fiche__adresse').boundingBox()).height).toBeGreaterThanOrEqual(44);
     expect(await page.evaluate(() => [...document.querySelectorAll('main a, main button')].filter((e) => getComputedStyle(e).backgroundColor === 'rgb(255, 177, 61)').length)).toBe(1);
     // Aucun cadre en pointillé nulle part.
     expect(await page.evaluate(() => [...document.querySelectorAll('main *')].filter((e) => /dashed|dotted/.test(`${getComputedStyle(e).borderStyle} ${getComputedStyle(e).outlineStyle}`)).length)).toBe(0);

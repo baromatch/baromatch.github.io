@@ -51,8 +51,8 @@ Rien n'a été simplifié pour le film.
 
 ## Les chiffres (garde du laboratoire, `node .labo/exception/outils/garde.mjs B accueil`)
 
-Chromium headless de la machine, rendu WebGL logiciel (SwiftShader) pour tout ce qui touche la scène. Résultat : 35
-tenus, 0 non tenus.
+Chromium headless de la machine, rendu WebGL logiciel (SwiftShader) pour tout ce qui touche la scène. Résultat : 37
+tenus, 0 non tenus (depuis l'étape 4, la garde contrôle aussi le CLS une fois la scène allumée et mesure le défilement).
 
 | Contrôle | B, premier écran | Seuil |
 |---|---|---|
@@ -68,7 +68,17 @@ tenus, 0 non tenus.
 | Échelle de dessin | écran à l'échelle 3 : toile à l'échelle 2 | Math.min(dpr, 2) |
 | Texte à 200 %, cibles 44 px, une ambre par vue, axe WCAG A et AA, « Me prévenir » au 7e arrêt du clavier | tenus | tous |
 
-Lighthouse téléphone (trois passages, médianes) : à l'étape 4.
+**Lighthouse téléphone** (trois passages, médianes ; réglages de `tests/outils/lighthouse.mjs` ; `node .labo/exception/outils/phare.mjs`, rapports hors du dépôt). Le serveur local ne compresse pas : « total » et « scripts » sont non compressés (la scène : 14 Ko compressés).
+
+| Page | Performance | Accessibilité | Plus gros affichage | Blocage | CLS | Total | Scripts |
+|---|---|---|---|---|---|---|---|
+| L'accueil d'aujourd'hui | 95 | 100 | 2 708 ms | 82 ms | 0 | 284,9 Ko | 14,8 Ko |
+| B, comme livrée | 99 | 100 | 1 954 ms | 0 ms | 0 | 210,9 Ko | 43,0 Ko |
+| B, 3D forcée en rendu logiciel | 69 | 100 | 1 953 ms | 5 416 ms | 0,020 (corrigé : 0) | 210,2 Ko | 42,4 Ko |
+
+« Comme livrée » : Lighthouse n'a pas de carte graphique ; la page lit le nom du rendu, voit un rendu logiciel et garde l'image fixe, comme pour un visiteur sans carte graphique. « 3D forcée » (`?preuve`) : ce qui coûte, c'est le blocage (total-blocking-time, puis interactive et max-potential-fid) ; chaque image de la scène attend le rendu logiciel sur le fil principal, temps que la simulation multiplie par 4. Sur un téléphone avec sa puce graphique, ce temps-là n'existe pas : à vérifier sur un vrai téléphone. La 3D est demandée vers 80 ms (observé, sans ralentissement).
+
+**Défilement** (une mesure, pas une barrière ; échelle 1, processeur ÷4, rendu logiciel, 3D allumée) : écart entre deux images, médiane 16,7 ms, 5 % les plus lents 33,4 ms ; la page ne fait encore qu'un écran et son pied.
 
 ## Le plan de recherche (l'accueil)
 
@@ -78,7 +88,7 @@ Lighthouse téléphone (trois passages, médianes) : à l'étape 4.
   passe, à Paris. En test sur iPhone et Android. »
 - **Un seul h1** : « Ton match passe où ce soir ? Ici. », en vrai texte dans le HTML ; la phrase qui suit dit le
   nom, l'appli et Paris ; la scène est décrite en mots (texte lu par les lecteurs d'écran), jamais dans une image seule.
-- **Liens internes** : les matchs, Pour les bars (au menu et par « J'ai un bar »), Presse, À propos, la liste d'attente
+- **Liens internes** : les matchs, Pour les bars (au menu et par « Proposer mon bar »), Presse, À propos, la liste d'attente
   (`/#attente`), la Confidentialité, les mentions légales.
 - **Données structurées** : à la mise en ligne, celles de l'accueil d'aujourd'hui restent telles quelles ; rien d'ajouté
   qui ne soit vrai. Le laboratoire n'en porte aucune (noindex).
@@ -87,13 +97,29 @@ Lighthouse téléphone (trois passages, médianes) : à l'étape 4.
 
 ## Les six critères, les dix règles, les trois secondes
 
-À l'étape 4 (critique à froid sur les deux premiers écrans).
+Une critique à froid (un poste à part, sur les captures du téléphone regardées d'abord seules, puis le code), avant ses corrections. Barre : 9 partout.
+
+| Plaisir | Interaction | Innovation | Visuel et graphisme | Inclusivité | Impact |
+|---|---|---|---|---|---|
+| 7 | 6 | 7 | 7 | 7 | 6 |
+
+Aucun 9 : la barre n'est pas atteinte.
+
+**Les dix règles** :
+1, tenue (13 mots) mais trop basse (corrigé : la phrase monte sous le titre) · 2, tenue · 3, tenue · 4, tenue · 5, tenue · 6, non tenue (le regard tourne autour de la ville, sans pas de la soirée) · 7, non tenue (Alvène et Orvèle n'étaient qu'une lueur ; corrigé : leur match et leurs insignes sous « Ici. » ; toujours aucun écran de l'appli) · 8, tenue · 9, non tenue (Lighthouse 69 avec la 3D forcée, CLS 0,020 ; comme livrée : 99, CLS 0) · 10, non tenue (« J'ai un bar » ; corrigé).
+
+**Les trois secondes** (ce que c'est / pour qui / quoi faire) :
+fan : juste, juste, juste · patron de bar : juste, juste, juste · marque : juste, absent, absent (voulu : aucune place de partenaire) · passant : absent, juste, juste (que c'est une appli ne se lisait que dans la phrase du bas ; corrigé : elle monte sous « Ici. »).
+
+**Corrigé après la critique** : le match que la vitrine passe (« Alvène – Orvèle · 21:00 », « Exemple », leurs insignes aux couleurs de la lueur) ; la phrase de l'appli sous le titre ; le contraste du texte sur les façades claires ; les flèches du clavier tournent le quartier (dit dans la description de la scène) ; « Proposer mon bar » ; « Exemple · scène imaginée, deux clubs inventés » ; la pause qui garde sa place (le CLS de 0,020 venait d'elle) ; la 3D qui refuse le rendu logiciel.
+
+**Pas corrigé** (budget de la mission, à reprendre) : le mouvement ne montre pas encore un pas de la soirée (la descente des toits jusqu'à la vitrine viendra avec le défilement) ; aucun écran de l'appli au premier écran.
 
 ## Ce qui est vrai, ce qui est « Exemple »
 
 - **Vrai** : Baromatch est une appli gratuite, en test sur iPhone et Android, d'abord à Paris ; elle sert à trouver un bar
   qui passe un match et à y garder une place ; « Me prévenir » mène à la vraie liste d'attente de l'accueil.
-- **Exemple** (dit à l'écran : « Exemple · un bar de Paris, deux clubs inventés ») : le quartier, le bar (anonyme,
+- **Exemple** (dit à l'écran : « Exemple · scène imaginée, deux clubs inventés ») : le quartier, le bar (anonyme,
   jamais nommé, sans adresse, le seul allumé aux couleurs d'un match : jamais un nuage de bars), sa salle, ses fans en
   silhouette, les passants, Alvène et Orvèle.
 - **Une question au propriétaire** : B garde tout l'accueil dans la nuit. C'est une proposition ; rien ne part en ligne

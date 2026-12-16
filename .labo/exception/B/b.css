@@ -107,3 +107,5 @@ html.tourne, html.tourne * { cursor: grabbing; user-select: none; }
 .ici__insignes svg + svg { margin-left: -6px; }
 .ici__ex { color: var(--texte-doux); font-size: 0.8125rem; font-weight: 600; }
 @media (prefers-reduced-transparency: reduce) { .ici__match { background: var(--nuit); } }
+/* La phrase qui dit l'appli monte sous le titre : un passant la lit dans les trois premières secondes. */
+.ici .ici__phrase { margin: 10px 0 0; }

@@ -18,7 +18,7 @@ lié de nulle part) ; rien n'est en ligne. État : le premier écran de l'accuei
   des fans de dos face à l'écran, deux clubs inventés (Alvène, Orvèle). Aucune photo, aucune boisson.
 - **La signature de mouvement.** « L'entrée » : la caméra passe le seuil au défilement, de la rue à ta table. À
   l'arrivée, une fois : la salle s'allume pour la soirée et la caméra glisse vers la vitrine (3 s), puis se pose.
-- **Trois lignes de sa voix.** « Ton match. Ton bar. Ce soir. » · « L'appli qui te trouve un bar qui passe ton match, et
+- **Trois lignes de sa voix.** « Ton match. Ton bar. Ce soir. » · « L'appli qui trouve un bar qui passe ton match, et
   t'y garde une place. » · « Garde ta place : maintiens le bouton. »
 
 ## La promesse, en une phrase
@@ -60,7 +60,17 @@ Chromium headless de la machine, rendu WebGL logiciel (SwiftShader) pour tout ce
 | Échelle de dessin | écran à l'échelle 3 : toile à l'échelle 2 | Math.min(dpr, 2) |
 | Texte à 200 %, cibles 44 px, une ambre par vue, axe WCAG A et AA | tenus | tous |
 
-Lighthouse téléphone (trois passages, médianes) : à l'étape 4.
+**Lighthouse téléphone** (trois passages, médianes ; réglages de `tests/outils/lighthouse.mjs` ; `node .labo/exception/outils/phare.mjs`, rapports hors du dépôt). Le serveur local ne compresse pas : « total » et « scripts » sont non compressés (la scène : 14 Ko compressés).
+
+| Page | Performance | Accessibilité | Plus gros affichage | Blocage | CLS | Total | Scripts |
+|---|---|---|---|---|---|---|---|
+| L'accueil d'aujourd'hui | 95 | 100 | 2 708 ms | 82 ms | 0 | 284,9 Ko | 14,8 Ko |
+| A, comme livrée | 100 | 100 | 1 805 ms | 0 ms | 0 | 185,9 Ko | 44,0 Ko |
+| A, 3D forcée en rendu logiciel | 70 | 100 | 1 803 ms | 2 744 ms | 0 | 185,2 Ko | 43,4 Ko |
+
+« Comme livrée » : Lighthouse n'a pas de carte graphique ; la page lit le nom du rendu, voit un rendu logiciel et garde l'image fixe, comme pour un visiteur sans carte graphique. « 3D forcée » (`?preuve`) : ce qui coûte, c'est le blocage (total-blocking-time, puis interactive et max-potential-fid) ; chaque image de la scène attend le rendu logiciel sur le fil principal, temps que la simulation multiplie par 4. Sur un téléphone avec sa puce graphique, ce temps-là n'existe pas : à vérifier sur un vrai téléphone. La 3D est demandée vers 80 ms (observé, sans ralentissement).
+
+**Défilement** (une mesure, pas une barrière ; échelle 1, processeur ÷4, rendu logiciel, 3D allumée) : écart entre deux images, médiane 16,8 ms, 5 % les plus lents 33,4 ms ; la page ne fait encore qu'un écran et son pied.
 
 ## Le plan de recherche (l'accueil)
 
@@ -80,11 +90,27 @@ Lighthouse téléphone (trois passages, médianes) : à l'étape 4.
 
 ## Les six critères, les dix règles, les trois secondes
 
-À l'étape 4 (critique à froid sur les deux premiers écrans).
+Une critique à froid (un poste à part, sur les captures du téléphone regardées d'abord seules, puis le code), avant ses corrections. Barre : 9 partout.
+
+| Plaisir | Interaction | Innovation | Visuel et graphisme | Inclusivité | Impact |
+|---|---|---|---|---|---|
+| 7 | 5 | 6 | 7 | 8 | 7 |
+
+Aucun 9 : la barre n'est pas atteinte.
+
+**Les dix règles** :
+1, non tenue d'un mot (15 mots ; corrigée : 14) · 2, tenue · 3, tenue · 4, non tenue (un saut à l'arrivée de la scène dans la bande : c'était le film, qui mêlait l'horloge du navigateur ; refait vraiment image par image, plus de saut) · 5, tenue · 6, tenue de peu (le pas de la soirée se voit peu) · 7, non tenue (aucun vrai écran de l'appli) · 8, tenue · 9, non tenue (Lighthouse 70 avec la 3D forcée ; comme livrée : 100) · 10, non tenue (« J'ai un bar » ; corrigé).
+
+**Les trois secondes** (ce que c'est / pour qui / quoi faire) :
+fan : juste, juste, juste · patron de bar : juste, juste, juste (par le lien) · marque : juste, absent, absent (voulu : aucune place de partenaire tant qu'il n'y a pas d'offre) · passant : juste, juste, juste.
+
+**Corrigé après la critique** : « Proposer mon bar » vers `/pour-les-bars.html#proposer`, comme l'accueil en ligne ; « Exemple · scène imaginée, deux clubs inventés » (« un bar de Paris » laissait croire à un vrai bar) ; un voile sombre sous le texte (les appliques ne passent plus sous les mots) ; la phrase en 14 mots ; les apostrophes typographiques ; le film ; la 3D qui refuse le rendu logiciel ; la pause qui garde sa place.
+
+**Pas corrigé** (budget de la mission, à reprendre) : au 1440, une lampe suspendue couvre le « 1 » de 21:00 et le « n » d'Alvène (monter l'écran ou déplacer la lampe) ; le quart bas du téléphone reste sombre (recadrer pour que la salle remplisse le tiers bas) ; aucun vrai écran de l'appli au premier écran (prévu au temps suivant, avec « Écran de démonstration »).
 
 ## Ce qui est vrai, ce qui est « Exemple »
 
 - **Vrai** : Baromatch est une appli gratuite, en test sur iPhone et Android, d'abord à Paris ; elle sert à trouver un bar
   qui passe un match et à y garder une place ; « Me prévenir » mène à la vraie liste d'attente de l'accueil.
-- **Exemple** (dit à l'écran : « Exemple · un bar de Paris, deux clubs inventés ») : la rue, le bar (anonyme, jamais
+- **Exemple** (dit à l'écran : « Exemple · scène imaginée, deux clubs inventés ») : la rue, le bar (anonyme, jamais
   nommé, sans adresse), sa salle, les fans, Alvène et Orvèle, la « Coupe des Faubourgs » et 21:00 sur l'écran.

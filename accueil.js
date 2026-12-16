@@ -111,4 +111,13 @@ if (bouton) {
   bouton.addEventListener("keydown", function (e) { if (touche(e) && !e.repeat) { e.preventDefault(); commencer(); } });
   bouton.addEventListener("keyup", function (e) { if (touche(e)) lacher(e); });
 }
+
+/* Films : après un geste, à un écran. */
+const vue = new IntersectionObserver(e => {
+  if (!e.some(x => x.isIntersecting)) return;
+  vue.disconnect();
+  const l = doc.createElement("link"), s = doc.createElement("script");
+  l.rel = "stylesheet"; l.href = "/films-3d.css"; s.src = "/films-3d.js"; doc.head.append(l, s);
+}, {rootMargin:"100% 0px"});
+["scroll","pointerdown"].forEach(t => addEventListener(t, () => doc.querySelectorAll("[data-film]").forEach(b => vue.observe(b)), {once:true}));
 })();

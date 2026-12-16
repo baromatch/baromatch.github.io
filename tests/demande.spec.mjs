@@ -88,9 +88,11 @@ const POINTS = [
 const PROPOSER = 'Propose ton bar en une minute, avec le formulaire de la page des bars. Une personne de Baromatch te répond sous 48 h.';
 // Le premier geste du patron, seulement quand la demande est ouverte : répondre à qui organise.
 const REPONDRE = 'Pour cette soirée, réponds directement à la personne qui t’a envoyé ce lien : c’est elle qui organise.';
-const SUITE = (ouverte) => [...(ouverte ? [REPONDRE] : []), 'Baromatch, en vingt secondes', ...POINTS, 'Ton bar sur Baromatch', PROPOSER, 'Proposer mon bar', 'Tout sur Baromatch pour les bars'];
-// La carte : le match et son heure, la bande, le bar tel que le fan l’a nommé. Le code n’y est pas : rien ne s’en sert
-// encore côté bar.
+// Seulement quand la demande est ouverte : le code, et où le taper dans la Console (tests/demande-code.spec.mjs).
+const CODE = ['Ton bar est déjà sur Baromatch ?', 'Dans ta Console, ouvre « Programme » : en haut, « Une bande t’a envoyé un code ? ». Tape ce code dans « Le code ou le lien ».', 'K7M2 P8QX'];
+const SUITE = (ouverte) => [...(ouverte ? [REPONDRE] : []), 'Baromatch, en vingt secondes', ...POINTS, ...(ouverte ? CODE : []), 'Ton bar sur Baromatch', PROPOSER, 'Proposer mon bar', 'Tout sur Baromatch pour les bars'];
+// La carte : le match et son heure, la bande, le bar tel que le fan l’a nommé. Le code est dans son bloc, sous la suite
+// (une demande ouverte seulement).
 const CARTE = ['Le match', 'PSG – OMJeudi 17 décembre, coup d’envoi à 21 h', 'La bande', '8 personnes', 'Le bar', 'Les Copains du Canalrue de Lancry, Paris 10e'];
 
 test('demande ouverte : la carte, répondre à qui organise, Baromatch en vingt secondes, puis « Proposer mon bar » vers le formulaire des bars', async ({ page }) => {
@@ -98,7 +100,7 @@ test('demande ouverte : la carte, répondre à qui organise, Baromatch en vingt 
   await expect(page.locator('#demande-carte')).toBeVisible();
   await expect(page).toHaveTitle('Une bande veut venir chez toi pour PSG – OM — Baromatch');
   expect(await visibles(page)).toEqual(['Pour ton bar', 'Une bande veut venir chez toi.', 'La bande attend ta réponse.', ...CARTE, ...SUITE(true)]);
-  await expect(page.locator('#demande')).not.toContainText('K7M2');
+  await expect(page.locator('#demande-code')).toContainText('K7M2');
   // Le seul bouton ambre de la page mène au formulaire de « Pour les bars », sans l’adresse de la page (elle porte le code).
   const bouton = page.locator('#demande .capsule');
   await expect(bouton).toHaveCount(1);

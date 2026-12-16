@@ -225,7 +225,7 @@ test.describe('le jour posé', () => {
         salle: { fond: salle.backgroundColor, texte: salle.color, decoupe: salle.clipPath, ombre: salle.boxShadow, classe: document.querySelector('.salle-soir').className },
         pied: style('.pied').backgroundColor,
         carte: style('.carte-formulaire').backgroundColor,
-        conditions: [...document.querySelectorAll('.conditions__liste li')].map((e) => getComputedStyle(e).backgroundColor),
+        conditions: [...document.querySelectorAll('.conditions__liste')].map((e) => getComputedStyle(e).backgroundColor),
         etapes: [...document.querySelectorAll('.marche__etape')].map((e) => getComputedStyle(e).backgroundColor),
       };
     });
@@ -243,7 +243,8 @@ test.describe('le jour posé', () => {
     expect(lu.pied).toBe(NUIT);
     // La carte du formulaire, les conditions et les trois étapes : des cartes blanches sur le crème.
     expect(lu.carte).toBe('rgb(255, 255, 255)');
-    expect(lu.conditions).toEqual(Array(7).fill('rgb(255, 255, 255)'));
+    // Les conditions sont un seul feuillet blanc (huit lignes), pas huit cartes.
+    expect(lu.conditions).toEqual(['rgb(255, 255, 255)']);
     expect(lu.etapes).toEqual(Array(3).fill('rgb(255, 255, 255)'));
   });
 
@@ -385,7 +386,7 @@ test.describe('le bord des champs, le focus', () => {
       const fond = lu.fonds.reverse().reduce((dessous, dessus) => poser(lireCouleur(dessus), dessous), { r: 255, v: 255, b: 255, a: 1 });
       return { ...lu, fond: `rgb(${Math.round(fond.r)}, ${Math.round(fond.v)}, ${Math.round(fond.b)})` };
     };
-    const SOMBRE = ['#salle-jouer', '#salle-places .pas__bouton--plus', '#salle-curseur', '.pied__plan a'];
+    const SOMBRE = ['#salle-jouer', '#salle-places .pas__bouton--plus', '.pied__plan a'];
     for (const selecteur of FOCUS_DU_CLAIR) {
       const lu = await lire(selecteur);
       expect(lu.visible, `${selecteur} : :focus-visible`).toBe(true);

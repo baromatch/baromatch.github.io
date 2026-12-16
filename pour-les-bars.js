@@ -1065,11 +1065,8 @@
   var quota = 35;
   // 17:00 d’abord, si la page l’a montré (son style, @media (scripting: enabled)) et ne l’a pas déjà remplacé par
   // 21:00 (l’amorce le fait quand ce script tarde plus de 12 s) ; sinon 21:00, jusqu’à la lecture.
-  var a17h = !calme && !figure.hasAttribute("data-vivant")
-    && Boolean(window.matchMedia && window.matchMedia("(scripting: enabled)").matches);
-  var minute = a17h ? 0 : ENVOI;
-  var seule = !calme;          // la soirée se joue d’elle-même, tant qu’on ne touche à rien
-  var depuisLeDebut = !a17h;   // le premier « Rejouer » (ou la première lecture) repart de 17:00
+  var minute = ENVOI;
+  var depuisLeDebut = true;    // le premier « Rejouer » (ou la première lecture) repart de 17:00
 
   var lisse = function (t, a, b) {
     var u = Math.min(1, Math.max(0, (t - a) / (b - a)));
@@ -1101,7 +1098,7 @@
     recit: dans(".salle-soir__recit"),
     ecran: figure.querySelector(".salle__ecran"),
     quota: figure.querySelector("#salle-quota span"),
-    curseur: figure.querySelector("#salle-curseur"),
+    reponse: figure.querySelector("#salle-reponse"),
     jouer: figure.querySelector("#salle-jouer"),
   };
   var icone = lieux.jouer.querySelector("path");
@@ -1135,8 +1132,6 @@
     lieux.heure.textContent = heure(minute);
     lieux.ecran.textContent = heure(Math.min(minute, ENVOI));
     if (lieux.quota.textContent !== String(quota)) lieux.quota.textContent = String(quota);
-    lieux.curseur.value = String(minute);
-    lieux.curseur.setAttribute("aria-valuetext", heure(minute));
   };
 
   // La lecture : de l’heure où l’on est jusqu’à 21:30. Sans mouvement, d’un moment de la soirée au suivant.
@@ -1185,22 +1180,13 @@
   // Les places sur Baromatch changent la salle, pas l’heure ; le curseur choisit l’heure, et la lecture repart de là.
   figure.querySelectorAll("[data-pas]").forEach(function (b) {
     b.addEventListener("click", function () {
-      seule = false;
       quota = Math.max(10, Math.min(60, quota + Number(b.getAttribute("data-pas"))));
       dessiner();
+      lieux.reponse.textContent = "Les " + (CAPACITE - quota) + " autres restent à toi.";
       if (!lecture) bouton(false);
     });
   });
-  lieux.curseur.addEventListener("input", function () {
-    arreter();
-    seule = false;
-    depuisLeDebut = false;
-    minute = Number(lieux.curseur.value);
-    dessiner();
-    bouton(false);
-  });
   lieux.jouer.addEventListener("click", function () {
-    seule = false;
     if (lecture) arreter();
     else jouer();
   });
@@ -1208,11 +1194,21 @@
   dessiner();
   figure.setAttribute("data-vivant", "");
   figure.querySelectorAll(".salle-soir__commandes [disabled]").forEach(function (e) { e.disabled = false; });
-  if (!seule || typeof window.IntersectionObserver !== "function") return;
-  new window.IntersectionObserver(function (entrees) {
-    if (!seule) return;
-    var visible = entrees.some(function (entree) { return entree.isIntersecting; });
-    if (visible && !lecture && minute < FIN) jouer();
-    else if (!visible && lecture) arreter();
-  }, { threshold: 0.5 }).observe(figure.querySelector(".salle"));
+})();
+
+/* Les heures du tableau de la soirée et l'affiche de démonstration : posées dans la page ; avec ce script, un « – » jusqu'à
+   ce que l'élément paraisse à l'écran, puis il tombe ou se coche une fois (pour-les-bars.css). */
+(function () {
+  "use strict";
+  var vus = document.querySelectorAll("[data-vu]");
+  if (!vus.length || typeof window.IntersectionObserver !== "function") return;
+  var observateur = new window.IntersectionObserver(function (entrees) {
+    entrees.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      e.target.classList.add("est-vu");
+      observateur.unobserve(e.target);
+    });
+  }, { threshold: 0.6 });
+  document.documentElement.setAttribute("data-vu-vivant", "");
+  [].forEach.call(vus, function (v) { observateur.observe(v); });
 })();

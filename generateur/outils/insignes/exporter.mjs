@@ -11,7 +11,9 @@
 //
 // Avant d’écrire quoi que ce soit, la copie doit :
 //  - n’avoir dans sa table que des champs de CHAMPS, chacun de sa forme ; un autre champ dans les sources, à n’importe
-//    quel niveau, ou une autre forme (une chaîne là où un nombre est attendu…), et rien n’est écrit ;
+//    quel niveau, ou une autre forme (une chaîne là où un nombre est attendu…), et rien n’est écrit. Un paramètre écrit
+//    « undefined » (une année, un stade que nulle source ne donne) n’a pas de champ ; les couleurs de l’insigne neutre
+//    reprises par leur nom (NEUTRAL_BADGE.colours) sont écrites en toutes lettres ; les sources sont réduites (SOURCE_DU_STADE) ;
 //  - dessiner exactement comme le paquet compilé de l’appli : chaque club, à chaque taille, sur chaque fond, dans
 //    chaque variante, avec le même code ;
 //  - si le fichier des empreintes des insignes est donné, redonner celles des insignes ;
@@ -23,6 +25,8 @@
 //    personne la relise et l’accepte (--accepter-chaines) ;
 //  - n’y avoir non plus aucun nom (variable, fonction, paramètre, clé, propriété) que la copie commitée n’a pas déjà : un
 //    nom nouveau arrête l’export de même, jusqu’à ce qu’on l’accepte (--accepter-noms).
+// Les détails que l’appli écrit au bord de l’insigne (noms de stades, de tribunes, de personnes) ne sont pas copiés :
+// leur module est remplacé par un module qui ne dessine rien (MODULES_REMPLACES).
 // Sinon rien n’est écrit, et la sortie dit pourquoi. Deux lancements sur les mêmes sources écrivent les mêmes octets.
 // Les nombres, eux, ne sont pas comparés à la copie commitée : un nombre changé dans les sources (une largeur, une
 // position) passe sans relecture, le dessin restant celui du paquet compilé de l’appli (ci-dessus).
@@ -73,23 +77,40 @@ const renommage = (nom) => (/^[A-Z][A-Z0-9_]*_FROM$/.test(nom) ? nom.replace(/_F
 const MOT = /^[a-z]+$/;
 const COULEUR = /^#[0-9A-Fa-f]{6}$/;
 const COULEURS = { primary: COULEUR, secondary: COULEUR, tertiary: COULEUR };
+// Les sources d’une fiche, réduites à ce que le dessin lit : le site d’une page (son adresse, sans le nom de la page) et
+// les coordonnées du stade qu’elle donne (le bord de l’insigne les écrit seulement quand une source les dit : facts.ts,
+// sourceOf, qui n’en lit que l’existence). Rien d’autre de ce que le lecteur a noté ne passe dans la copie.
+const SOURCE_DU_STADE = /^https:\/\/[a-z]+(?:\.[a-z]+)+ \(coordonnées du stade : «[^«»]*»(?: ; coordonnées du stade : «[^«»]*»)*\)$/;
+const PARTIE_DU_STADE = /(?:^|[(;])\s*coordonnées du stade\s*:\s*«([^«»]*)»/g;
+export const reduireUneSource = (texte) => {
+  const lue = /^(https:\/\/\S+)(.*)$/.exec(texte);
+  const coordonnees = lue ? [...lue[2].matchAll(PARTIE_DU_STADE)].map(([, citation]) => `coordonnées du stade : «${citation}»`) : [];
+  return coordonnees.length ? `${new URL(lue[1]).origin} (${coordonnees.join(' ; ')})` : null;
+};
 export const CHAMPS = {
   fiche: {
     slug: /^[a-z0-9-]+$/, code: /^[A-Z]{3}$/, pattern: MOT, colours: COULEURS, founded: 'nombre', geography: { lat: 'nombre', lon: 'nombre' },
     density: MOT, kern: { '*': 'nombre' }, nudge: { x: 'nombre', y: 'nombre' }, band: MOT, split: 'oui-non', letters: MOT, yearOnFace: 'oui-non',
+    noTrim: 'oui-non', shorts: { colour: COULEUR }, neutral: 'oui-non', sources: { liste: SOURCE_DU_STADE },
   },
   neutre: { slug: MOT, code: /^$/, colours: COULEURS, pattern: MOT, neutral: 'oui-non' },
 };
 // Le module de la table, une fois copié (ses types et la fonction « spec » disparaissent) : ses déclarations de tête,
 // exactement celles-ci ; une autre (une constante ajoutée, un import, une instruction), et rien n’est écrit.
-export const TETE_DE_LA_TABLE = ['NEUTRAL_BADGE', 'fallbackCode', 'fallbackBadgeSpec', 'CLUB_BADGE_SPECS', 'badgeSpecFor', 'CLUB_BADGE_SLUGS'];
+export const TETE_DE_LA_TABLE = ['NEUTRAL_BADGE', 'fallbackCode', 'fallbackBadgeSpec', 'CLUB_BADGE_SPECS', 'WOMENS_TEAM_SLUG_SUFFIX', 'clubSlugOfWomensTeam', 'ownBadgeSpec', 'badgeSpecFor', 'CLUB_BADGE_SLUGS'];
 // Dans les sources, une fiche est un appel « spec(…) » : ses paramètres sont lus dans la signature de la fonction, et
 // seuls ceux de CHAMPS.fiche sont pris (les autres, ce que l’appli sait en plus du club, sont laissés). Ses réglages en
 // plus (EN_PLUS, un objet) et sa géographie ont aussi des champs que le dessin ne lit pas, laissés de côté (LAISSES) :
 // tout autre champ, et rien n’est écrit.
 const EN_PLUS = 'extras';
-const REGLAGES = ['density', 'kern', 'nudge', 'band', 'split', 'letters', 'yearOnFace'];
-const LAISSES = { [EN_PLUS]: ['away'], geography: ['feature', 'angle', 'place'] };
+const REGLAGES = ['density', 'kern', 'nudge', 'band', 'split', 'letters', 'yearOnFace', 'noTrim', 'shorts', 'neutral'];
+const LAISSES = { [EN_PLUS]: ['away'], geography: ['feature', 'angle', 'place'], shorts: ['reason', 'source'] };
+
+// Les modules que la copie ne reprend pas : le site ne s’en sert pas, et leur texte n’est pas le sien (les détails que
+// l’appli écrit au bord de l’insigne : noms de stades, de tribunes, de personnes, surnoms, dont l’appli note elle-même
+// qu’un juriste doit les relire). À leur place, un module écrit ici, qui ne dessine rien : l’appli ne les lit que si
+// l’option « details » lui est donnée, et le site ne la donne jamais.
+export const MODULES_REMPLACES = { details: 'export function detailLine() {\n  return null;\n}\n' };
 
 // Le module du site qui importe la copie : le départ de l’ensemble des modules copiés.
 const IMPORTATEUR = path.join(SITE, 'generateur', 'insigne.mjs');
@@ -174,6 +195,12 @@ const verifierLeNoeud = (ts, factory, noeud, forme, ou, laisses = []) => {
     if (!ts.isStringLiteral(noeud) || !forme.test(noeud.text)) refuser(`${ou} : une chaîne de la forme ${forme} est attendue`);
     return noeud;
   }
+  if (forme?.liste) {
+    if (!ts.isArrayLiteralExpression(noeud) || !noeud.elements.every((e) => ts.isStringLiteral(e) || ts.isNoSubstitutionTemplateLiteral(e))) refuser(`${ou} : une liste de chaînes écrites telles quelles est attendue`);
+    const gardees = noeud.elements.map((e) => reduireUneSource(e.text)).filter((texte) => texte !== null);
+    if (!gardees.every((texte) => forme.liste.test(texte))) refuser(`${ou} : une source réduite n’a pas la forme attendue`);
+    return gardees.length ? factory.createArrayLiteralExpression(gardees.map((texte) => factory.createStringLiteral(texte)), false) : null;
+  }
   if (forme === 'nombre') {
     const chiffres = ts.isPrefixUnaryExpression(noeud) && noeud.operator === ts.SyntaxKind.MinusToken ? noeud.operand : noeud;
     if (!ts.isNumericLiteral(chiffres)) refuser(`${ou} : un nombre est attendu`);
@@ -193,7 +220,8 @@ const verifierLeNoeud = (ts, factory, noeud, forme, ou, laisses = []) => {
       if (laisses.includes(nom)) continue;
       refuser(`${ou} : le champ « ${nom} » n’est pas permis`);
     }
-    gardees.push(factory.createPropertyAssignment(propriete.name, verifierLeNoeud(ts, factory, propriete.initializer, sienne, `${ou}.${nom}`, LAISSES[nom])));
+    const valeur = verifierLeNoeud(ts, factory, propriete.initializer, sienne, `${ou}.${nom}`, LAISSES[nom]);
+    if (valeur !== null) gardees.push(factory.createPropertyAssignment(propriete.name, valeur));
   }
   return factory.createObjectLiteralExpression(gardees, false);
 };
@@ -215,6 +243,19 @@ const tableAllegee = (ts) => (contexte) => {
     }
     if (!parametres) refuser('specs : la fonction « spec » n’a pas été trouvée');
     if (!parametres.includes(EN_PLUS)) refuser(`specs : la fonction « spec » n’a pas de paramètre « ${EN_PLUS} »`);
+    // Les couleurs de l’insigne neutre, que quelques fiches reprennent (« NEUTRAL_BADGE.colours ») : écrites en toutes
+    // lettres dans la fiche, vérifiées comme les siennes ; aucune autre référence n’est permise.
+    let couleursNeutres = null;
+    for (const instruction of fichier.statements) {
+      if (!ts.isVariableStatement(instruction)) continue;
+      for (const declaration of instruction.declarationList.declarations) {
+        if (ts.isIdentifier(declaration.name) && declaration.name.text === 'NEUTRAL_BADGE' && declaration.initializer && ts.isObjectLiteralExpression(declaration.initializer)) {
+          couleursNeutres = declaration.initializer.properties.find((p) => ts.isPropertyAssignment(p) && nomDe(ts, p) === 'colours')?.initializer ?? null;
+        }
+      }
+    }
+    const valeurDe = (noeud) => (couleursNeutres && ts.isPropertyAccessExpression(noeud) && ts.isIdentifier(noeud.expression) && noeud.expression.text === 'NEUTRAL_BADGE'
+      && noeud.name.text === 'colours' ? couleursNeutres : noeud);
     let fiches = 0;
     let neutre = false;
     const visiter = (noeud) => {
@@ -229,8 +270,12 @@ const tableAllegee = (ts) => (contexte) => {
         fiches += 1;
         const valeurs = Object.fromEntries(parametres.map((p, i) => [p, noeud.arguments[i]]));
         const ou = `specs : la fiche ${valeurs.slug && ts.isStringLiteral(valeurs.slug) ? valeurs.slug.text : fiches}`;
-        const proprietes = parametres.filter((p) => valeurs[p] && Object.hasOwn(CHAMPS.fiche, p))
-          .map((p) => factory.createPropertyAssignment(p, verifierLeNoeud(ts, factory, valeurs[p], CHAMPS.fiche[p], `${ou}.${p}`, LAISSES[p])));
+        // Un paramètre écrit « undefined » (une année ou un stade qu’aucune source ne donne) n’a pas de champ dans la fiche,
+        // comme dans la fonction « spec » des sources.
+        const ecrit = (noeud) => noeud && !(ts.isIdentifier(noeud) && noeud.text === 'undefined');
+        const proprietes = parametres.filter((p) => ecrit(valeurs[p]) && Object.hasOwn(CHAMPS.fiche, p))
+          .map((p) => [p, verifierLeNoeud(ts, factory, valeurDe(valeurs[p]), CHAMPS.fiche[p], `${ou}.${p}`, LAISSES[p])])
+          .filter(([, valeur]) => valeur !== null).map(([p, valeur]) => factory.createPropertyAssignment(p, valeur));
         if (valeurs[EN_PLUS]) proprietes.push(...verifierLeNoeud(ts, factory, valeurs[EN_PLUS], reglages, `${ou}.${EN_PLUS}`, LAISSES[EN_PLUS]).properties);
         return factory.createObjectLiteralExpression(proprietes, false);
       }
@@ -243,7 +288,7 @@ const tableAllegee = (ts) => (contexte) => {
   };
 };
 
-const transpiler = (ts, fichier, source) => {
+export const transpiler = (ts, fichier, source) => {
   const nom = sansExtension(fichier);
   const { outputText, diagnostics = [] } = ts.transpileModule(source, {
     fileName: fichier,
@@ -362,6 +407,7 @@ const ecartsDe = (valeur, forme, ou) => {
   if (forme instanceof RegExp) return typeof valeur === 'string' && forme.test(valeur) ? [] : [ou];
   if (forme === 'nombre') return typeof valeur === 'number' && Number.isFinite(valeur) ? [] : [ou];
   if (forme === 'oui-non') return typeof valeur === 'boolean' ? [] : [ou];
+  if (forme.liste) return Array.isArray(valeur) && valeur.length && valeur.every((texte) => typeof texte === 'string' && forme.liste.test(texte)) ? [] : [ou];
   if (!valeur || typeof valeur !== 'object' || Object.getPrototypeOf(valeur) !== Object.prototype) return [ou];
   return Reflect.ownKeys(valeur).flatMap((cle) => {
     const sienne = typeof cle === 'string' ? formeDe(forme, cle) : undefined;
@@ -451,6 +497,25 @@ const importsDe = (ts, code, dossier) => ts.createSourceFile('module.mjs', code,
 const tableDesDrapeaux = (module) => Object.values(module).find((valeur) => valeur && typeof valeur === 'object' && Object.keys(valeur).length
   && Object.values(valeur).every((b) => b && typeof b.direction === 'string' && Array.isArray(b.bands)));
 
+// Le fichier des drapeaux lit une fonction de l’appli (IMPORTS_DES_DRAPEAUX) pour retrouver le pays d’un slug : ses données n’en
+// ont pas besoin. Elle est remplacée, dans le dossier de travail seulement, par une fonction qui refuse de servir ; tout
+// autre import (un autre paquet, un autre nom) arrête l’export.
+const IMPORTS_DES_DRAPEAUX = { '@irl/shared': ['clubSlugOfWomensTeam'] };
+const poserLesImportsDesDrapeaux = (ts, code, atelier) => {
+  const fichier = ts.createSourceFile('drapeaux-lus.mjs', code, ts.ScriptTarget.ES2020, true, ts.ScriptKind.JS);
+  for (const instruction of fichier.statements.filter(ts.isImportDeclaration)) {
+    const paquet = instruction.moduleSpecifier.text;
+    const permis = IMPORTS_DES_DRAPEAUX[paquet];
+    const noms = instruction.importClause?.namedBindings && ts.isNamedImports(instruction.importClause.namedBindings)
+      ? instruction.importClause.namedBindings.elements.map((e) => (e.propertyName ?? e.name).text) : null;
+    if (!permis || !noms || instruction.importClause.name || noms.some((nom) => !permis.includes(nom))) refuser(`--drapeaux : l’import de « ${paquet} » n’est pas permis`);
+    const dossier = path.join(atelier, 'node_modules', paquet);
+    mkdirSync(dossier, { recursive: true });
+    writeFileSync(path.join(dossier, 'package.json'), '{ "name": "paquet-remplace", "type": "module", "exports": "./index.mjs" }\n');
+    writeFileSync(path.join(dossier, 'index.mjs'), noms.map((nom) => `export const ${nom} = () => { throw new Error('${nom} : non lue par l’export'); };\n`).join(''));
+  }
+};
+
 // ---------- L’exportation ----------
 
 export const exporter = async ({ sources, typescript, sortie = SORTIE, donnees = DONNEES_DES_TESTS, accepterChaines = false, accepterNoms = false }) => {
@@ -468,6 +533,7 @@ export const exporter = async ({ sources, typescript, sortie = SORTIE, donnees =
       if (trouves.length) refuser(`${nom} : un commentaire est resté (${trouves[0]})`);
       transpiles.set(nom, { code, texte });
     }
+    for (const [nom, code] of Object.entries(MODULES_REMPLACES)) transpiles.set(nom, { code, texte: code });
     const copies = [];
     const aLire = importsDe(ts, readFileSync(IMPORTATEUR, 'utf8'), DOSSIER_DE_LA_COPIE);
     if (!aLire.length) refuser('generateur/insigne.mjs n’importe aucun module de la copie');
@@ -499,7 +565,9 @@ export const exporter = async ({ sources, typescript, sortie = SORTIE, donnees =
 
     // Les drapeaux : les données seulement, dans l’ordre de leur table, lues dans le module transpilé à part (jamais
     // copié), puis comparées à leur table, ordre des clés compris.
-    writeFileSync(path.join(atelier, 'drapeaux-lus.mjs'), transpiler(ts, lu.drapeaux.fichier, lu.drapeaux.texte));
+    const drapeauxLus = transpiler(ts, lu.drapeaux.fichier, lu.drapeaux.texte);
+    writeFileSync(path.join(atelier, 'drapeaux-lus.mjs'), drapeauxLus);
+    poserLesImportsDesDrapeaux(ts, drapeauxLus, atelier);
     const bandes = tableDesDrapeaux(await import(pathToFileURL(path.join(atelier, 'drapeaux-lus.mjs')).href));
     if (!bandes) refuser('--drapeaux : aucune table de bandes trouvée');
     const drapeaux = Object.fromEntries(Object.keys(bandes).map((code) => {

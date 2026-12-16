@@ -15,7 +15,7 @@ import { pathToFileURL } from 'node:url';
 import { blocDeLaSemaine, REPERES, TAILLE_DES_INSIGNES } from '../generateur/accueil.mjs';
 import { chargerLeContenu } from '../generateur/contenu.mjs';
 import { clubDe, indexerLesClubs } from '../generateur/donnees.mjs';
-import { chainesNouvelles, declarationsInconnues, ecartsDeLaTable, refusDesNouveautes, TETE_DE_LA_TABLE, USAGE } from '../generateur/outils/insignes/exporter.mjs';
+import { chainesNouvelles, chargerTypescript, declarationsInconnues, ecartsDeLaTable, MODULES_REMPLACES, reduireUneSource, refusDesNouveautes, TETE_DE_LA_TABLE, transpiler, USAGE } from '../generateur/outils/insignes/exporter.mjs';
 import { bandesDe, CLUBS_DE_DEMO, identifiantsUniques, insigne, insigneDeFiche, paireDInsignes, TAILLES } from '../generateur/insigne.mjs';
 import { svgDeLaCarte } from '../generateur/partage.mjs';
 import * as badge from '../generateur/insignes/badge.mjs';
@@ -92,7 +92,7 @@ test.describe('la copie du générateur de l’appli', () => {
     // La table copiée : ses déclarations de tête (en début de ligne dans le code copié), exactement celles de la liste.
     const table = readFileSync(path.join(COPIE, 'specs.mjs'), 'utf8');
     const tete = [...table.matchAll(/^(?:export )?(?:const|let|var|function|class) ([A-Za-z_$][\w$]*)/gm)].map(([, nom]) => nom);
-    expect(tete.sort()).toEqual([...TETE_DE_LA_TABLE].sort());
+    expect(declarationsInconnues(tete)).toEqual([]);
     expect(table).not.toMatch(/^import\b/m);
     // Une déclaration hors de la liste est refusée.
     expect(declarationsInconnues(TETE_DE_LA_TABLE)).toEqual([]);
@@ -229,6 +229,78 @@ test.describe('la copie du générateur de l’appli', () => {
     } finally {
       rmSync(dossier, { recursive: true, force: true });
     }
+  });
+
+  // Les deux réglages que la table de l’appli ajoute à une fiche : « noTrim » (un maillot uni sans son anneau : le dessin
+  // le lit) et « shorts » (le short habituel : seule sa couleur est gardée, la raison et la source restent dans l’appli).
+  // Mêmes champs pour « neutral » (un club sans couleur confirmée : le sous-bock d’encre à ses lettres).
+  test('l’exportation accepte noTrim, shorts et neutral dans une fiche, et refuse ce qui s’y ajouterait', () => {
+    const fiche = { slug: 'ssc-napoli', code: 'NAP', pattern: 'solid', colours: { primary: '#12A0D7', secondary: '#FFFFFF' }, noTrim: true, shorts: { colour: '#FFFFFF' } };
+    expect(ecartsDeLaTable({ NEUTRAL_BADGE: insignes.NEUTRAL_BADGE, CLUB_BADGE_SPECS: { 'ssc-napoli': fiche } })).toEqual([]);
+    const ecarts = (changement) => ecartsDeLaTable({ NEUTRAL_BADGE: insignes.NEUTRAL_BADGE, CLUB_BADGE_SPECS: { 'ssc-napoli': { ...fiche, ...changement } } });
+    expect(ecarts({ neutral: true })).toEqual([]);
+    expect(ecarts({ noTrim: 'oui' })).toEqual(['ssc-napoli.noTrim']);
+    expect(ecarts({ neutral: 1 })).toEqual(['ssc-napoli.neutral']);
+    expect(ecarts({ shorts: { colour: 'blanc' } })).toEqual(['ssc-napoli.shorts.colour']);
+    expect(ecarts({ shorts: { colour: '#FFFFFF', reason: 'à relire' } })).toEqual(['ssc-napoli.shorts.reason']);
+    expect(ecarts({ shorts: { colour: '#FFFFFF', source: 'https://example.org' } })).toEqual(['ssc-napoli.shorts.source']);
+    expect(ecarts({ sources: ['https://fr.wikipedia.org (coordonnées du stade : « 40° 49′ 41″ N, 14° 11′ 35″ E »)'] })).toEqual([]);
+    expect(ecarts({ sources: ['https://fr.wikipedia.org/wiki/Stade_Exemple (ville : « Naples »)'] })).toEqual(['ssc-napoli.sources']);
+    expect(ecarts({ sources: [] })).toEqual(['ssc-napoli.sources']);
+  });
+
+  // La table des sources de l’appli, lue comme l’exportation la lit : une copie de ses sources écrites comme dans
+  // l’appli (la fonction « spec », ses paramètres, des « undefined » là où aucune source ne donne l’année ou le stade, les
+  // couleurs de l’insigne neutre reprises par leur nom) passe, et la fiche copiée a ces champs, et seulement eux.
+  const TABLE_DES_SOURCES = (fiches) => `import type { BadgeSpec } from './badge';
+export const NEUTRAL_BADGE: BadgeSpec = { slug: 'neutral', code: '', colours: { primary: '#1B1D27', secondary: '#E9DFC8' }, pattern: 'solid', neutral: true };
+const spec = (slug: string, name: string, city: string, code: string, codeFrom: string, pattern: string, colours: BadgeSpec['colours'], patternReason: string, founded: number | undefined, geography: object | undefined, sources: readonly string[], extras: object = {}) => ({ slug, name, city, code, codeFrom, pattern, colours, patternReason, ...(founded === undefined ? {} : { founded }), ...(geography === undefined ? {} : { geography }), sources, ...extras });
+export const CLUB_BADGE_SPECS = Object.fromEntries([${fiches}].map((entry) => [entry.slug, entry]));
+`;
+  const NAPOLI = `spec('ssc-napoli', 'SSC Napoli', 'Naples', 'NAP', 'Naples', 'solid', { primary: '#12A0D7', secondary: '#FFFFFF' }, 'maillot azur', 1926, { lat: 40.828, lon: 14.193, feature: 'coast' }, ['https://fr.wikipedia.org/wiki/SSC_Naples (ville : « Naples » ; lu le 8 décembre 2026)', 'https://fr.wikipedia.org/wiki/Stade_Exemple (coordonnées du stade : « 40° 49′ 41″ N, 14° 11′ 35″ E » ; lu le 8 décembre 2026)', 'https://www.sscnapoli.it'], { noTrim: true, shorts: { colour: '#FFFFFF', reason: 'maillot azur, short blanc', source: 'https://en.wikipedia.org/wiki/SSC_Napoli' } })`;
+  const PONTARLIER = `spec('ca-pontarlier', 'CA Pontarlier', 'Pontarlier', 'PON', 'Pontarlier', 'solid', NEUTRAL_BADGE.colours, 'couleurs pas confirmées', undefined, undefined, ['https://fr.wikipedia.org/wiki/Club_athl%C3%A9tique_de_Pontarlier'], { neutral: true })`;
+  const copier = async (fiches) => {
+    const ts = chargerTypescript();
+    const code = transpiler(ts, 'specs.ts', TABLE_DES_SOURCES(fiches));
+    return import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
+  };
+
+  test('la table des sources de l’appli est copiée avec noTrim, shorts (sa couleur seule), neutral, les sources réduites aux coordonnées du stade, et sans champ « undefined »', async () => {
+    const copie = await copier(`${NAPOLI}, ${PONTARLIER}`);
+    expect(copie.CLUB_BADGE_SPECS['ssc-napoli']).toEqual({
+      slug: 'ssc-napoli', code: 'NAP', pattern: 'solid', colours: { primary: '#12A0D7', secondary: '#FFFFFF' }, founded: 1926, geography: { lat: 40.828, lon: 14.193 },
+      sources: ['https://fr.wikipedia.org (coordonnées du stade : « 40° 49′ 41″ N, 14° 11′ 35″ E »)'], noTrim: true, shorts: { colour: '#FFFFFF' },
+    });
+    // Un club dont l’année et le stade ne sont donnés par aucune source : ni année, ni géographie, ni source ; ses couleurs sont celles de l’insigne neutre.
+    expect(copie.CLUB_BADGE_SPECS['ca-pontarlier']).toEqual({ slug: 'ca-pontarlier', code: 'PON', pattern: 'solid', colours: { primary: '#1B1D27', secondary: '#E9DFC8' }, neutral: true });
+    expect(ecartsDeLaTable(copie)).toEqual([]);
+  });
+
+  test('l’exportation refuse une fiche des sources qui a un autre champ de short ou de réglage, ou une autre forme', async () => {
+    const ts = chargerTypescript();
+    const refuse = (fiche, message) => expect(() => transpiler(ts, 'specs.ts', TABLE_DES_SOURCES(fiche))).toThrow(message);
+    refuse(NAPOLI.replace("reason: 'maillot azur, short blanc'", "reason: 'maillot azur', note: 'à relire'"), /shorts : le champ « note » n’est pas permis/);
+    refuse(NAPOLI.replace("colour: '#FFFFFF', reason", "colour: 'blanc', reason"), /shorts\.colour : une chaîne de la forme/);
+    refuse(NAPOLI.replace('noTrim: true', "noTrim: 'oui'"), /noTrim : true ou false est attendu/);
+    refuse(PONTARLIER.replace('NEUTRAL_BADGE.colours', 'AUTRES_COULEURS.colours'), /colours : un objet écrit tel quel est attendu/);
+    refuse(PONTARLIER.replace('{ neutral: true }', '{ neutral: true, secret: 1 }'), /le champ « secret » n’est pas permis/);
+  });
+
+  // Ce que le dessin lit des sources : s’il en existe une qui donne les coordonnées du stade. L’adresse d’une page (son
+  // nom : un stade, parfois une personne) et ce que le lecteur en a noté en plus ne vont pas dans la copie.
+  test('une source est réduite à son site et aux coordonnées du stade qu’elle donne ; sans coordonnées, elle n’est pas copiée', () => {
+    expect(reduireUneSource('https://fr.wikipedia.org/wiki/Stade_San_Siro (coordonnées du stade : « 45° 28′ 41″ N, 9° 07′ 26″ E » ; lu le 27 novembre 2026)'))
+      .toBe('https://fr.wikipedia.org (coordonnées du stade : « 45° 28′ 41″ N, 9° 07′ 26″ E »)');
+    expect(reduireUneSource('https://en.wikipedia.org/w/index.php?title=GSP_Stadium&oldid=1381744873 (ville : « Nicosia » ; coordonnées du stade : « 35°6′52″N 33°21′46″E »)'))
+      .toBe('https://en.wikipedia.org (coordonnées du stade : « 35°6′52″N 33°21′46″E »)');
+    expect(reduireUneSource('https://fr.wikipedia.org/wiki/AC_Milan (ville : « Siège : Via Aldo Rossi, 8 20149 Milan » ; fondation : « Fondation : 16 décembre 1899 »)')).toBeNull();
+    expect(reduireUneSource('https://www.acmilan.com/en')).toBeNull();
+    expect(reduireUneSource('une note sans adresse (coordonnées du stade : « 45° 28′ 41″ N, 9° 07′ 26″ E »)')).toBeNull();
+  });
+
+  test('les modules que la copie ne reprend pas sont remplacés par un module qui ne dessine rien : les détails de l’appli (noms de stades, de tribunes, de personnes) ne sont pas copiés', () => {
+    expect(Object.keys(MODULES_REMPLACES)).toEqual(['details']);
+    expect(MODULES_REMPLACES.details).toBe('export function detailLine() {\n  return null;\n}\n');
   });
 });
 

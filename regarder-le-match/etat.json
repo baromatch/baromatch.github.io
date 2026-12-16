@@ -210,23 +210,23 @@
   "/ce-soir/": {
    "type": "ce-soir",
    "cle": "ce-soir",
-   "empreinte": "HTtHyyjJjvwOLjtAzJGuIQ",
-   "change": "2026-12-15",
+   "empreinte": "C1djhD0gnV2HVuHqjtRs-w",
+   "change": "2026-12-16",
    "indexable": false,
    "bars": []
   },
   "/ce-soir/partage.png": {
    "type": "partage",
    "cle": "ce-soir",
-   "empreinte": "L_HJuS_Yw5HaWwWSRcWh3w",
-   "change": "2026-12-15",
+   "empreinte": "LkfyQVlaV4Jgnahg1NLpzw",
+   "change": "2026-12-16",
    "indexable": false
   },
   "/en/": {
    "type": "guide-en",
    "cle": "paris",
-   "empreinte": "3hd5y-AD4-kqNLNB9rgrRw",
-   "change": "2026-12-15",
+   "empreinte": "zNlRVbZK1Qg-0Lm_blo3tg",
+   "change": "2026-12-16",
    "indexable": false,
    "bars": []
   },
@@ -287,8 +287,8 @@
    "type": "match-en",
    "cle": "aston-villa-leeds-united-2026-12-26",
    "date": "2026-12-26T12:30:00.000Z",
-   "empreinte": "yBexsm33_bFTZbPBVWXIHQ",
-   "change": "2026-12-12",
+   "empreinte": "MSZlqDPK-xFyiH-6B0G_1Q",
+   "change": "2026-12-16",
    "indexable": false,
    "bars": []
   },
@@ -377,8 +377,8 @@
    "type": "match-en",
    "cle": "brighton-hove-albion-ipswich-town-2026-12-20",
    "date": "2026-12-20T14:00:00.000Z",
-   "empreinte": "Ezw8EigJrOgn4tFAmdi_Hg",
-   "change": "2026-12-13",
+   "empreinte": "P3Lbk6P-zb7JbTbP6v1L0A",
+   "change": "2026-12-16",
    "indexable": false,
    "bars": []
   },
@@ -490,12 +490,21 @@
    "indexable": false,
    "bars": []
   },
+  "/en/matches/everton-man-city-2026-12-29/": {
+   "type": "match-en",
+   "cle": "everton-man-city-2026-12-29",
+   "date": "2026-12-29T20:15:00.000Z",
+   "empreinte": "TS-sjsf-vj078KMdmfuG8A",
+   "change": "2026-12-16",
+   "indexable": false,
+   "bars": []
+  },
   "/en/matches/everton-sunderland-2026-12-26/": {
    "type": "match-en",
    "cle": "everton-sunderland-2026-12-26",
    "date": "2026-12-26T15:00:00.000Z",
-   "empreinte": "pUIlWQ5E4qiP2P5EVzTGIQ",
-   "change": "2026-12-13",
+   "empreinte": "Owp_vHiC5Jw_2_WyESQtQQ",
+   "change": "2026-12-16",
    "indexable": false,
    "bars": []
   },
@@ -521,8 +530,8 @@
    "type": "match-en",
    "cle": "fulham-brighton-hove-albion-2026-12-26",
    "date": "2026-12-26T15:00:00.000Z",
-   "empreinte": "liwQSzy9O9H2UdJB2K8YfQ",
-   "change": "2026-12-13",
+   "empreinte": "uEkg2C8nyUzZAbERMFu6IA",
+   "change": "2026-12-16",
    "indexable": false,
    "bars": []
   },
@@ -544,12 +553,21 @@
    "indexable": false,
    "bars": []
   },
+  "/en/matches/hull-city-leeds-united-2026-12-29/": {
+   "type": "match-en",
+   "cle": "hull-city-leeds-united-2026-12-29",
+   "date": "2026-12-29T19:30:00.000Z",
+   "empreinte": "bCBBHEK5UqlO2_eAmhsEmw",
+   "change": "2026-12-16",
+   "indexable": false,
+   "bars": []
+  },
   "/en/matches/hull-city-liverpool-2026-12-26/": {
    "type": "match-en",
    "cle": "hull-city-liverpool-2026-12-26",
    "date": "2026-12-26T17:30:00.000Z",
-   "empreinte": "k2ViF7CtkTPg0SUsO7o-uw",
-   "change": "2026-12-13",
+   "empreinte": "p4i--kVpSJ_Ryehb3R3cRA",
+   "change": "2026-12-16",
    "indexable": false,
    "bars": []
   },
@@ -620,8 +638,8 @@
    "type": "match-en",
    "cle": "leeds-united-fulham-2026-12-19",
    "date": "2026-12-19T15:00:00.000Z",
-   "empreinte": "gEiYTVzZTIEvGmQMjX9ekw",
-   "change": "2026-12-13",
+   "empreinte": "8xaEmtwq7C9z7yWuKMpIWA",
+   "change": "2026-12-16",
    "indexable": false,
    "bars": []
   },
@@ -683,8 +701,8 @@
    "type": "match-en",
    "cle": "liverpool-tottenham-2026-12-19",
    "date": "2026-12-19T17:30:00.000Z",
-   "empreinte": "McnpCcxhAP9MYM3kn8G85g",
-   "change": "2026-12-13",
+   "empreinte": "fj0BJmZt221OSiMutTnijQ",
+   "change": "2026-12-16",
    "indexable": false,
    "bars": []
   },
@@ -701,8 +719,8 @@
    "type": "match-en",
    "cle": "man-city-hull-city-2026-12-19",
    "date": "2026-12-19T15:00:00.000Z",
-   "empreinte": "2CPSRye_yX6FCS5M-wnbqw",
-   "change": "2026-12-13",
+   "empreinte": "2VJePTPLlk6NzFN5CIMIFw",
+   "change": "2026-12-16",
    "indexable": false,
    "bars": []
   },
@@ -773,8 +791,8 @@
    "type": "match-en",
    "cle": "newcastle-man-city-2026-12-26",
    "date": "2026-12-26T20:00:00.000Z",
-   "empreinte": "i568Szz0vMbkTjPvKqwdVA",
-   "change": "2026-12-13",
+   "empreinte": "JNpIxJonOHyghEY9Jflo0A",
+   "change": "2026-12-16",
    "indexable": false,
    "bars": []
   },
@@ -809,8 +827,8 @@
    "type": "match-en",
    "cle": "nottingham-forest-everton-2026-12-19",
    "date": "2026-12-19T15:00:00.000Z",
-   "empreinte": "ls2zaG8gSMpsevu631lEmQ",
-   "change": "2026-12-13",
+   "empreinte": "7VYSqrOaSWOUdWkXAZG05A",
+   "change": "2026-12-16",
    "indexable": false,
    "bars": []
   },
@@ -971,8 +989,17 @@
    "type": "match-en",
    "cle": "tottenham-bournemouth-2026-12-26",
    "date": "2026-12-26T15:00:00.000Z",
-   "empreinte": "mnI762YSs2G-D5oCFkmZdA",
-   "change": "2026-12-13",
+   "empreinte": "yrjWf3D4CB4uea7hnHGBDA",
+   "change": "2026-12-16",
+   "indexable": false,
+   "bars": []
+  },
+  "/en/matches/tottenham-brighton-hove-albion-2026-12-29/": {
+   "type": "match-en",
+   "cle": "tottenham-brighton-hove-albion-2026-12-29",
+   "date": "2026-12-29T19:30:00.000Z",
+   "empreinte": "xRMgnjg_vo1P4O3wB4dYJQ",
+   "change": "2026-12-16",
    "indexable": false,
    "bars": []
   },
@@ -997,16 +1024,16 @@
   "/en/premier-league/": {
    "type": "guide-en",
    "cle": "premier-league",
-   "empreinte": "9F79sR_IEgKA7i_xDPZVkQ",
-   "change": "2026-12-15",
+   "empreinte": "UIfhyns8RJHayucyc1vaPw",
+   "change": "2026-12-16",
    "indexable": false,
    "bars": []
   },
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "cZSlKCMGPNWvQMGmuExGOA",
-   "change": "2026-12-15",
+   "empreinte": "waUmpVde1KF_iP_G4c1aqw",
+   "change": "2026-12-16",
    "indexable": false,
    "bars": []
   },
@@ -1221,38 +1248,38 @@
   "/matchs/affiche/": {
    "type": "affiche",
    "cle": "affiche",
-   "empreinte": "1viMVDRmwzOLOPF0Q5JJLg",
-   "change": "2026-12-15",
+   "empreinte": "hLfTRaosNTfWYBEH4MhQ8g",
+   "change": "2026-12-16",
    "indexable": true,
    "bars": []
   },
   "/matchs/affiche/partage.png": {
    "type": "partage",
    "cle": "affiche",
-   "empreinte": "TECUMbqAxsDpcqikdwXoMw",
-   "change": "2026-12-15",
+   "empreinte": "9kob94WXcBqBzlHlY1CFtg",
+   "change": "2026-12-16",
    "indexable": false
   },
   "/matchs/affiche/pour-le-patron/": {
    "type": "affiche-patron",
    "cle": "pour-le-patron",
-   "empreinte": "qC_CwzwGXp5THD9lM3682w",
-   "change": "2026-12-15",
+   "empreinte": "zcXsXghSRooDv2ZGx84HuA",
+   "change": "2026-12-16",
    "indexable": false,
    "bars": []
   },
   "/matchs/affiche/story-apercu.png": {
    "type": "story",
    "cle": "affiche-apercu",
-   "empreinte": "g-8H1dBt5uM1BxbNMeQCeg",
-   "change": "2026-12-15",
+   "empreinte": "trT3-iEutm8zFqRJF4Zaxg",
+   "change": "2026-12-16",
    "indexable": false
   },
   "/matchs/affiche/story.png": {
    "type": "story",
    "cle": "affiche",
-   "empreinte": "3z1GxS1RC00GqDazpaF9EA",
-   "change": "2026-12-15",
+   "empreinte": "iecHjTpu1PsVanRcPop1Eg",
+   "change": "2026-12-16",
    "indexable": false
   },
   "/matchs/angers-lens-2026-11-28/": {
@@ -1483,8 +1510,8 @@
    "type": "match",
    "cle": "aston-villa-leeds-united-2026-12-26",
    "date": "2026-12-26T12:30:00.000Z",
-   "empreinte": "PYtmWjsG8ur14b4aV0mkTg",
-   "change": "2026-12-15",
+   "empreinte": "vND53miI49mlLqNSG7G-QA",
+   "change": "2026-12-16",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -2345,8 +2372,8 @@
    "type": "match",
    "cle": "brighton-hove-albion-ipswich-town-2026-12-20",
    "date": "2026-12-20T14:00:00.000Z",
-   "empreinte": "TxcqI0cGN0pDkFtCTi5GXA",
-   "change": "2026-12-15",
+   "empreinte": "2y-zKDuBOHfG1GQBtdbcrw",
+   "change": "2026-12-16",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -2918,8 +2945,8 @@
   "/matchs/club/brighton-hove-albion/": {
    "type": "club",
    "cle": "brighton-hove-albion",
-   "empreinte": "X60zre73LpM5zqT8HoSYHQ",
-   "change": "2026-12-15",
+   "empreinte": "SIUa0IXEyoYJJwdli5ZjbQ",
+   "change": "2026-12-16",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -3128,8 +3155,8 @@
   "/matchs/club/everton/": {
    "type": "club",
    "cle": "everton",
-   "empreinte": "FseiYlCLeJkGCA71mQ-G1w",
-   "change": "2026-12-15",
+   "empreinte": "YKQBD4ryTx_3sUQnxxRS1Q",
+   "change": "2026-12-16",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -3310,8 +3337,8 @@
   "/matchs/club/hull-city/": {
    "type": "club",
    "cle": "hull-city",
-   "empreinte": "IDi0crAaINan5c88LCsl5Q",
-   "change": "2026-12-15",
+   "empreinte": "qNBFJ8GPx_IKqw8BZceJDg",
+   "change": "2026-12-16",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -3450,8 +3477,8 @@
   "/matchs/club/leeds-united/": {
    "type": "club",
    "cle": "leeds-united",
-   "empreinte": "PpDOZ1BGNpmZhQ3OrOTNjQ",
-   "change": "2026-12-15",
+   "empreinte": "dPjm_I7GhrPgikxljfuKNQ",
+   "change": "2026-12-16",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -3590,8 +3617,8 @@
   "/matchs/club/man-city/": {
    "type": "club",
    "cle": "man-city",
-   "empreinte": "vQrZYsen8NLNQ8RlIcCZug",
-   "change": "2026-12-15",
+   "empreinte": "tQGRP0GwhDGeO-gVhR5ExQ",
+   "change": "2026-12-16",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4094,8 +4121,8 @@
   "/matchs/club/tottenham/": {
    "type": "club",
    "cle": "tottenham",
-   "empreinte": "VrNvmSr1INuvRD8OJ-qJrQ",
-   "change": "2026-12-15",
+   "empreinte": "PhzGJxSBqUot5osLgqqsGQ",
+   "change": "2026-12-16",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4328,8 +4355,8 @@
   "/matchs/competition/premier-league/": {
    "type": "competition",
    "cle": "premier-league",
-   "empreinte": "vu_eDeFHTwnmkfpsOv9tGA",
-   "change": "2026-12-15",
+   "empreinte": "vpjCaCsYcd4UKWZPF-un3Q",
+   "change": "2026-12-16",
    "indexable": true,
    "bars": []
   },
@@ -4907,12 +4934,56 @@
     }
    }
   },
+  "/matchs/everton-man-city-2026-12-29/": {
+   "type": "match",
+   "cle": "everton-man-city-2026-12-29",
+   "date": "2026-12-29T20:15:00.000Z",
+   "empreinte": "FoSsbhFgXZDVLKIoVvEMbA",
+   "change": "2026-12-16",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "everton-man-city-2026-12-29",
+    "ids": [
+     "cmwjbtsl80022i2y6ebep5ks1"
+    ],
+    "debut": "2026-12-29T20:15:00.000Z",
+    "heureConfirmee": true,
+    "competition": "Premier League",
+    "domicile": {
+     "cle": "everton",
+     "court": "Everton",
+     "nom": "Everton FC",
+     "slug": "everton-fc"
+    },
+    "exterieur": {
+     "cle": "man-city",
+     "court": "Man City",
+     "nom": "Manchester City",
+     "slug": "manchester-city"
+    }
+   }
+  },
+  "/matchs/everton-man-city-2026-12-29/match.ics": {
+   "type": "evenement",
+   "cle": "everton-man-city-2026-12-29",
+   "empreinte": "xjRW7uL1s661JyR2nyZszw",
+   "change": "2026-12-16",
+   "indexable": false
+  },
+  "/matchs/everton-man-city-2026-12-29/partage.png": {
+   "type": "partage",
+   "cle": "everton-man-city-2026-12-29",
+   "empreinte": "WhANguhIUrAzzQVnY_nnDg",
+   "change": "2026-12-16",
+   "indexable": false
+  },
   "/matchs/everton-sunderland-2026-12-26/": {
    "type": "match",
    "cle": "everton-sunderland-2026-12-26",
    "date": "2026-12-26T15:00:00.000Z",
-   "empreinte": "-TlReBDMU-IjBnVqwBHhIg",
-   "change": "2026-12-15",
+   "empreinte": "kUc5jxk-uCTcU2saXik-SQ",
+   "change": "2026-12-16",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4994,36 +5065,6 @@
    "empreinte": "jq1xF5-KkjIDSajoxNHNaA",
    "change": "2026-12-08",
    "indexable": false
-  },
-  "/matchs/france-turquie-2026-11-15/": {
-   "type": "match",
-   "cle": "france-turquie-2026-11-15",
-   "date": "2026-11-15T19:45:00.000Z",
-   "empreinte": "uqS5EJQ4WkiXisHSg-EhjQ",
-   "change": "2026-12-11",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "france-turquie-2026-11-15",
-    "ids": [
-     "cmvxrat3q0008g7uu7qrhx99m"
-    ],
-    "debut": "2026-11-15T19:45:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Ligue des nations",
-    "domicile": {
-     "cle": "france",
-     "court": "France",
-     "nom": "France",
-     "slug": "nt-fr"
-    },
-    "exterieur": {
-     "cle": "turquie",
-     "court": "Turquie",
-     "nom": "Turquie",
-     "slug": "nt-tr"
-    }
-   }
   },
   "/matchs/fribourg-leipzig-2026-11-29/": {
    "type": "match",
@@ -5237,8 +5278,8 @@
    "type": "match",
    "cle": "fulham-brighton-hove-albion-2026-12-26",
    "date": "2026-12-26T15:00:00.000Z",
-   "empreinte": "vC274PDxZZ14QgXHLIcrXQ",
-   "change": "2026-12-15",
+   "empreinte": "2E62j8-ohdOtHK-_XzAxaA",
+   "change": "2026-12-16",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -5501,12 +5542,56 @@
     }
    }
   },
+  "/matchs/hull-city-leeds-united-2026-12-29/": {
+   "type": "match",
+   "cle": "hull-city-leeds-united-2026-12-29",
+   "date": "2026-12-29T19:30:00.000Z",
+   "empreinte": "2zI7Y0dt08yWFM-sV20JHw",
+   "change": "2026-12-16",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "hull-city-leeds-united-2026-12-29",
+    "ids": [
+     "cmxeoy1s40056qxcboth6xfm8"
+    ],
+    "debut": "2026-12-29T19:30:00.000Z",
+    "heureConfirmee": true,
+    "competition": "Premier League",
+    "domicile": {
+     "cle": "hull-city",
+     "court": "Hull City",
+     "nom": "Hull City AFC",
+     "slug": "hull-city-afc"
+    },
+    "exterieur": {
+     "cle": "leeds-united",
+     "court": "Leeds United",
+     "nom": "Leeds United FC",
+     "slug": "leeds-united-fc"
+    }
+   }
+  },
+  "/matchs/hull-city-leeds-united-2026-12-29/match.ics": {
+   "type": "evenement",
+   "cle": "hull-city-leeds-united-2026-12-29",
+   "empreinte": "_fOC0FiC9mj9Xhu3wW-e4Q",
+   "change": "2026-12-16",
+   "indexable": false
+  },
+  "/matchs/hull-city-leeds-united-2026-12-29/partage.png": {
+   "type": "partage",
+   "cle": "hull-city-leeds-united-2026-12-29",
+   "empreinte": "6EoZEThG0bIHBlI0yAIsQA",
+   "change": "2026-12-16",
+   "indexable": false
+  },
   "/matchs/hull-city-liverpool-2026-12-26/": {
    "type": "match",
    "cle": "hull-city-liverpool-2026-12-26",
    "date": "2026-12-26T17:30:00.000Z",
-   "empreinte": "j7gnhmLlbjBtWTTgyEgAOg",
-   "change": "2026-12-15",
+   "empreinte": "d884NBCPbNQhpIIgqw-LSw",
+   "change": "2026-12-16",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -6131,8 +6216,8 @@
    "type": "match",
    "cle": "leeds-united-fulham-2026-12-19",
    "date": "2026-12-19T15:00:00.000Z",
-   "empreinte": "cchxrHH8X35WyTqQHBCdqg",
-   "change": "2026-12-15",
+   "empreinte": "DvdnkjTebjuRJUmsLxsxTg",
+   "change": "2026-12-16",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -6593,8 +6678,8 @@
    "type": "match",
    "cle": "liverpool-tottenham-2026-12-19",
    "date": "2026-12-19T17:30:00.000Z",
-   "empreinte": "etqRA7ksG7DQL0nn8FTqeQ",
-   "change": "2026-12-15",
+   "empreinte": "DY-42zbu7SIKatlmjo9SuQ",
+   "change": "2026-12-16",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -6801,8 +6886,8 @@
    "type": "match",
    "cle": "man-city-hull-city-2026-12-19",
    "date": "2026-12-19T15:00:00.000Z",
-   "empreinte": "Ee7yu2L3tumKL_iZ1NCu0w",
-   "change": "2026-12-15",
+   "empreinte": "9QgP3Krx-BT4NNKjx-Z22w",
+   "change": "2026-12-16",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -7217,8 +7302,8 @@
    "type": "match",
    "cle": "newcastle-man-city-2026-12-26",
    "date": "2026-12-26T20:00:00.000Z",
-   "empreinte": "-ee497uDumvHNUCFlMpQgQ",
-   "change": "2026-12-15",
+   "empreinte": "vj03AW7gUMfsP-VcotMoZw",
+   "change": "2026-12-16",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -7411,8 +7496,8 @@
    "type": "match",
    "cle": "nottingham-forest-everton-2026-12-19",
    "date": "2026-12-19T15:00:00.000Z",
-   "empreinte": "MG-XX4n9dFMvsnH5KquyQQ",
-   "change": "2026-12-15",
+   "empreinte": "61m3r0Ygie2NV5Ytb800Kw",
+   "change": "2026-12-16",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -8885,8 +8970,8 @@
    "type": "match",
    "cle": "tottenham-bournemouth-2026-12-26",
    "date": "2026-12-26T15:00:00.000Z",
-   "empreinte": "HPfHPwh2B4pa21d3cLw1hQ",
-   "change": "2026-12-15",
+   "empreinte": "se4vJjkkPpsqUikShVZSzw",
+   "change": "2026-12-16",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -8923,6 +9008,50 @@
    "cle": "tottenham-bournemouth-2026-12-26",
    "empreinte": "jNqvvmV_fM4fu41AeCKdHQ",
    "change": "2026-12-13",
+   "indexable": false
+  },
+  "/matchs/tottenham-brighton-hove-albion-2026-12-29/": {
+   "type": "match",
+   "cle": "tottenham-brighton-hove-albion-2026-12-29",
+   "date": "2026-12-29T19:30:00.000Z",
+   "empreinte": "MW2fCvXsFXw4E8BiwMQe3g",
+   "change": "2026-12-16",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "tottenham-brighton-hove-albion-2026-12-29",
+    "ids": [
+     "cmxeoy1s60058qxcbmcdns4xh"
+    ],
+    "debut": "2026-12-29T19:30:00.000Z",
+    "heureConfirmee": true,
+    "competition": "Premier League",
+    "domicile": {
+     "cle": "tottenham",
+     "court": "Tottenham",
+     "nom": "Tottenham Hotspur",
+     "slug": "tottenham-hotspur"
+    },
+    "exterieur": {
+     "cle": "brighton-hove-albion",
+     "court": "Brighton & Hove Albion",
+     "nom": "Brighton & Hove Albion",
+     "slug": "brighton-hove-albion"
+    }
+   }
+  },
+  "/matchs/tottenham-brighton-hove-albion-2026-12-29/match.ics": {
+   "type": "evenement",
+   "cle": "tottenham-brighton-hove-albion-2026-12-29",
+   "empreinte": "a2chezBSwmwFvq6W3v3Www",
+   "change": "2026-12-16",
+   "indexable": false
+  },
+  "/matchs/tottenham-brighton-hove-albion-2026-12-29/partage.png": {
+   "type": "partage",
+   "cle": "tottenham-brighton-hove-albion-2026-12-29",
+   "empreinte": "PLWk81XzSMPmR-7IIr6VtA",
+   "change": "2026-12-16",
    "indexable": false
   },
   "/matchs/toulouse-rennes-2026-11-29/": {
@@ -9709,6 +9838,28 @@
    "empreinte": "JcRwzfSgjSVUHejIqTrEnQ",
    "sequence": 0,
    "modifie": "2026-12-13T05:56:25Z"
+  },
+  "cmwjbtsl80022i2y6ebep5ks1@baromatch.fr": {
+   "ids": [
+    "cmwjbtsl80022i2y6ebep5ks1"
+   ],
+   "slug": "everton-man-city-2026-12-29",
+   "debut": "2026-12-29T20:15:00.000Z",
+   "heureConfirmee": true,
+   "competition": "Premier League",
+   "domicile": {
+    "cle": "everton",
+    "court": "Everton",
+    "nom": "Everton FC"
+   },
+   "exterieur": {
+    "cle": "man-city",
+    "court": "Man City",
+    "nom": "Manchester City"
+   },
+   "empreinte": "YqrOsZ1xWBM--PrlS0Xh-w",
+   "sequence": 0,
+   "modifie": "2026-12-16T05:54:46Z"
   },
   "cmwjbtsnv0028i2y6zt58n4pu@baromatch.fr": {
    "ids": [
@@ -10854,6 +11005,50 @@
    "sequence": 0,
    "modifie": "2026-12-13T21:26:50Z"
   },
+  "cmxeoy1s40056qxcboth6xfm8@baromatch.fr": {
+   "ids": [
+    "cmxeoy1s40056qxcboth6xfm8"
+   ],
+   "slug": "hull-city-leeds-united-2026-12-29",
+   "debut": "2026-12-29T19:30:00.000Z",
+   "heureConfirmee": true,
+   "competition": "Premier League",
+   "domicile": {
+    "cle": "hull-city",
+    "court": "Hull City",
+    "nom": "Hull City AFC"
+   },
+   "exterieur": {
+    "cle": "leeds-united",
+    "court": "Leeds United",
+    "nom": "Leeds United FC"
+   },
+   "empreinte": "jo4HVmPhpnqKgUL0YL4r3Q",
+   "sequence": 0,
+   "modifie": "2026-12-16T05:54:46Z"
+  },
+  "cmxeoy1s60058qxcbmcdns4xh@baromatch.fr": {
+   "ids": [
+    "cmxeoy1s60058qxcbmcdns4xh"
+   ],
+   "slug": "tottenham-brighton-hove-albion-2026-12-29",
+   "debut": "2026-12-29T19:30:00.000Z",
+   "heureConfirmee": true,
+   "competition": "Premier League",
+   "domicile": {
+    "cle": "tottenham",
+    "court": "Tottenham",
+    "nom": "Tottenham Hotspur"
+   },
+   "exterieur": {
+    "cle": "brighton-hove-albion",
+    "court": "Brighton & Hove Albion",
+    "nom": "Brighton & Hove Albion"
+   },
+   "empreinte": "EnE-c1rQrgtQKhVhf7XVzw",
+   "sequence": 0,
+   "modifie": "2026-12-16T05:54:46Z"
+  },
   "cmxeoy1ui009aqxcbbzvvieor@baromatch.fr": {
    "ids": [
     "cmxeoy1ui009aqxcbbzvvieor"
@@ -11736,7 +11931,7 @@
   }
  },
  "accueil": {
-  "empreinte": "t3qnHRyS12Fofx_PUxjQZQ",
-  "change": "2026-12-15"
+  "empreinte": "0Rfgb9DhVg5MziaOMFIpzg",
+  "change": "2026-12-16"
  }
 }

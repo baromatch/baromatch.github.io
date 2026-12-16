@@ -38,7 +38,7 @@
 </picture>
 </div>
 
-<section class="temps temps--seuil" aria-labelledby="titre">
+<section class="temps temps--seuil" data-temps="rue" aria-labelledby="titre">
 <div class="seuil">
 <h1 class="seuil__titre" id="titre"><span>Ton match.</span> <span>Ton bar.</span> <span>Ce soir.</span></h1>
 <p class="seuil__phrase">L’appli qui trouve un bar qui passe ton match, et t’y garde une place.</p>
@@ -50,6 +50,39 @@
 <button class="bas__pause" type="button" data-pause hidden aria-pressed="false">Pause</button>
 </div>
 <p class="seuil__dit" data-dit>Exemple, en image : une rue de Paris à l’heure bleue. La vitrine d’un bar est allumée ; dedans, des fans d’Alvène et d’Orvèle, deux clubs inventés, attendent le coup d’envoi devant l’écran.</p>
+</section>
+<section class="temps temps--recit" aria-labelledby="t-match" data-temps="vitrine">
+<div class="recit">
+<p class="recit__etape">1 · Ton match</p>
+<h2 class="recit__titre" id="t-match">Choisis ton match.</h2>
+<p class="recit__texte">Chaque match a déjà sa page. Mercredi 16 décembre, par exemple : trois matchs à 21:00, dont Lyonnes – Häcken (féminines). La semaine : 61 matchs.</p>
+<p class="recit__lien"><a class="trait" href="/matchs/">Voir les matchs</a></p>
+</div>
+</section>
+<section class="temps temps--recit" aria-labelledby="t-bar" data-temps="salle">
+<div class="recit">
+<p class="recit__etape">2 · Le bar</p>
+<h2 class="recit__titre" id="t-bar">Le bar qui le passe.</h2>
+<p class="recit__texte">L’appli te montre les bars qui annoncent ton match. Baromatch cherche ses premiers bars à Paris : gratuit pendant le lancement.</p>
+<p class="recit__lien"><a class="trait" href="/pour-les-bars.html#proposer">Proposer mon bar</a></p>
+</div>
+</section>
+<section class="temps temps--recit" aria-labelledby="t-place" data-temps="table">
+<div class="recit">
+<p class="recit__etape">3 · Ta place</p>
+<h2 class="recit__titre" id="t-place">Garde ta place.</h2>
+<p class="recit__texte">Dans l’appli, ta place se garde d’un geste : maintiens le bouton. Ici, c’est un exemple.</p>
+<button class="maintiens" type="button" data-maintiens aria-describedby="maintiens-dit"><span>Maintiens pour garder ta place</span></button>
+<p class="recit__dit" id="maintiens-dit" aria-live="polite" data-maintiens-dit>Au clavier ou au lecteur d’écran, un appui suffit.</p>
+</div>
+</section>
+<section class="temps temps--recit" aria-labelledby="t-envoi" data-temps="envoi">
+<div class="recit">
+<p class="recit__etape">4 · Coup d’envoi</p>
+<h2 class="recit__titre" id="t-envoi">Plus qu’à vivre le match.</h2>
+<p class="recit__texte">Baromatch est gratuite, d’abord à Paris, en test sur iPhone et Android. Laisse ton mail : on te prévient.</p>
+<p class="recit__action"><a class="bouton" href="/#attente">Me prévenir</a></p>
+</div>
 </section>
 </div>
 </main>

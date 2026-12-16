@@ -99,3 +99,22 @@ a { color: inherit; }
 .seuil { position: relative; isolation: isolate; }
 .seuil::before { content: ''; position: absolute; z-index: -1; inset: -24px 0 -36px; background: radial-gradient(120% 90% at 30% 50%, rgba(10, 11, 16, 0.62), rgba(10, 11, 16, 0.38) 55%, rgba(10, 11, 16, 0) 80%); pointer-events: none; }
 .seuil__titre, .seuil__phrase { text-shadow: 0 1px 2px rgba(10, 11, 16, 0.85); }
+/* Le récit : quatre temps montent sur la scène, chacun dans un panneau sombre ; la caméra entre au même pas. */
+.temps--recit { justify-content: flex-end; padding: 0 16px 84px; }
+.recit { max-width: 30rem; padding: 20px 20px 22px; border: 1px solid var(--trait-nuit); border-radius: 22px; background: rgba(10, 11, 16, 0.82); }
+.recit__etape { margin: 0 0 6px; color: var(--texte-doux); font-size: 0.8125rem; font-weight: 600; }
+.recit__titre { margin: 0; font-size: clamp(2rem, 9vw, 3.25rem); font-weight: 800; line-height: 0.95; letter-spacing: -0.03em; }
+.recit__texte { margin: 10px 0 0; font-size: 1.0625rem; line-height: 1.4; }
+.recit__lien, .recit__action { margin: 14px 0 0; }
+.recit__dit { margin: 10px 0 0; color: var(--texte-doux); font-size: 0.875rem; }
+/* « Maintiens » : l'ambre est le geste ; la barre se remplit pendant qu'on tient. Une fois la place gardée, l'ambre passe à la lampe. */
+.maintiens { position: relative; overflow: hidden; margin-top: 16px; min-height: 52px; padding: 0 24px; border: 2px solid var(--ambre); border-radius: 999px; background: transparent; color: var(--texte); font: 800 1.0625rem/1 inherit; font-family: inherit; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
+.maintiens::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: var(--ambre); transform: scaleX(0); transform-origin: left; transition: transform 0.2s ease-out; }
+.maintiens.appuye::after { transform: scaleX(1); transition: transform 0.9s linear; }
+.maintiens--fait { border-color: var(--trait-nuit); cursor: default; }
+.maintiens--fait::after { display: none; }
+/* Hors du premier écran, la pause flotte en bas à droite tant que la scène est là. */
+.bas__pause--flotte { position: fixed; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 3; }
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) { .temps--recit { padding: 0 max(32px, 4vw) 56px; } }
+@media (prefers-reduced-transparency: reduce) { .recit { background: var(--nuit); } }
+@media (prefers-reduced-motion: reduce) { .maintiens::after { transition: none; } }

@@ -1,8 +1,8 @@
 # Direction A — « Entre. »
 
 Dossier du jury, à lire à froid. Tout ce qui est montré ici vit dans le laboratoire (`.labo/exception/A/`, noindex,
-lié de nulle part) ; rien n'est en ligne. État : le premier écran de l'accueil, sa scène 3D, son image fixe et sa garde
-(les autres temps de l'accueil, « Pour les bars » et la presse viennent ensuite).
+lié de nulle part) ; rien n'est en ligne. État : l'accueil, du premier écran jusqu'au coup d'envoi, sa scène 3D, ses images fixes et sa garde
+(le temps de jour, « Pour les bars » et la presse viennent ensuite).
 
 ## La fiche de marque
 
@@ -42,6 +42,29 @@ défilement, avance la scène de 1/30 s, prend la capture) ; il ne peut donc pas
 en temps réel, mesurée plus bas. Rendu WebGL logiciel. Rien n'a été simplifié pour le film.
 
 ![Bande de 8 images du film](../preuves/a-accueil-telephone-premier-ecran-bande.webp)
+
+**Tout le défilement de l'accueil** (étape 5, faite pour A seulement). Quatre temps montent sur la scène pendant que la
+caméra entre : « Choisis ton match » (les vrais matchs du mercredi 16 décembre, copiés de la page du jour avec leur
+date), « Le bar qui le passe » (« Baromatch cherche ses premiers bars à Paris : gratuit pendant le lancement »),
+« Garde ta place » (le bouton « Maintiens » : tenu 0,9 s, la place est gardée et l'ambre passe du bouton à la lampe de
+ta table ; au clavier ou au lecteur d'écran, un appui), « Coup d'envoi » (le match commence à l'écran, puis
+« Me prévenir »). Sans la 3D, l'image fixe suit le récit (la rue, la salle, ta table, le coup d'envoi). La pause flotte
+en bas à droite tant que la scène est à l'écran.
+
+- Téléphone 390 × 844, 25 s, de haut en bas : `../preuves/a-accueil-telephone-defilement.mp4`.
+- Ordinateur 1440 × 900, 25 s : `../preuves/a-accueil-ordinateur-defilement.mp4`.
+
+Les deux films sont faits comme le premier : Playwright à l'échelle 1, sans ralentissement, image par image, en rendu
+logiciel, rien de simplifié. Ils ne peuvent pas saccader et ne disent rien de la fluidité en temps réel ; la garde la
+mesure au défilement, processeur ÷4 : médiane 33,3 ms entre deux images, 5 % les plus lents 33,4 ms, sur 4,3 écrans
+(30 images par seconde en rendu logiciel ; à vérifier sur un vrai téléphone).
+
+![Bande de 8 images du défilement au téléphone](../preuves/a-accueil-telephone-defilement-bande.webp)
+
+![Bande de 8 images du défilement sur ordinateur](../preuves/a-accueil-ordinateur-defilement-bande.webp)
+
+Pas encore fait (faute de budget) : le temps de jour après la salle (l'album, le pont vers les bars), l'écran de
+l'appli marqué « Écran de démonstration ».
 
 ## Les chiffres (garde du laboratoire, `node .labo/exception/outils/garde.mjs A accueil`)
 

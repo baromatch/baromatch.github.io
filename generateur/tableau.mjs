@@ -11,12 +11,13 @@
 import { heureDeParis } from './heure.mjs';
 import { clubDuDisque, dessinDe } from './insigne.mjs';
 
-const LEGENDE_DE_L_HEURE = { fr: 'Heure de Paris', en: 'Kick-off' };
-// « Ce soir » : le tableau annonce le premier coup d’envoi de la soirée, pas un match en particulier.
-export const PREMIER_COUP_D_ENVOI = 'Premier coup d’envoi · heure de Paris';
+const LEGENDE_DE_L_HEURE = { fr: 'Heure de Paris', en: 'Kick-off · Paris time' };
+// « Ce soir » : le tableau annonce le prochain coup d’envoi de la soirée, pas un match en particulier.
+export const PROCHAIN_COUP_D_ENVOI = 'Prochain coup d’envoi · heure de Paris';
 
 // Un match que le tableau peut annoncer : une heure confirmée, pas de statut (ni reporté ni annulé), pas encore joué.
-export const tableauPossible = (match, { passe = false } = {}) => Boolean(match && match.heureConfirmee && !match.statut && !passe);
+// maintenant : l’instant du passage ; un match déjà commencé (la page est écrite pendant qu’il se joue) n’a plus de coup d’envoi à annoncer.
+export const tableauPossible = (match, { passe = false, maintenant = -Infinity } = {}) => Boolean(match && match.heureConfirmee && !match.statut && !passe && match.debut > maintenant);
 
 // Les volets : chaque chiffre est écrit en texte et dans data-n (tableau.css le fait tomber une fois).
 const volets = (heure) => {
@@ -49,15 +50,25 @@ const halos = (match) => {
   return `<svg class="tableau__halos" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs>${degrade('halo-a', a, 0.02, 0.04, 0.5)}${degrade('halo-b', b, 0.98, 0.98, 0.52)}</defs><rect width="100" height="100" fill="url(#halo-a)"/><rect width="100" height="100" fill="url(#halo-b)"/></svg>`;
 };
 
+// L’heure, dite par les volets, ne s’écrit pas une seconde fois à côté d’eux : elle reste dans la phrase pour les lecteurs
+// d’écran (les volets leur sont cachés), invisible. « Samedi 19 décembre · 18:30 », « …janvier à 20:45, Ligue 1… »,
+// « Sat 19 Dec, 6:30 pm (Paris time) ». Et la phrase ne se coupe pas devant un tiret, ni entre un nom et son nombre
+// (« Stade Brestois 29 – … »).
+const sansLHeure = (phrase, match, langue) => {
+  const motif = langue === 'en' ? /(?:, | at )?\d{1,2}:\d{2} [ap]m(?: \(Paris time\))?/ : new RegExp(`(?: · | à )${heureDeParis(match.debut)}`);
+  return phrase.replace(motif, (dit) => `<span class="visuellement-cache">${dit}</span>`)
+    .replace(/(\S) (\d{1,2})(?= – )/g, '$1\u00a0$2').replace(/ – /g, '\u00a0– ');
+};
+
 // Le tableau : phrase = le HTML de la phrase vraie de la page (il remplace le paragraphe « regarder-quand » de l’en-tête, qui
 // garde sa classe : la phrase est lue telle quelle) ; match = le match dont on annonce le coup d’envoi.
 export const tableau = ({ phrase, match, langue = 'fr', legende = LEGENDE_DE_L_HEURE[langue] }) => `  <div class="tableau panneau">
-${halos(match) ? `    ${halos(match)}\n` : ''}    <p class="regarder-quand">${phrase}</p>
+${halos(match) ? `    ${halos(match)}\n` : ''}    <p class="regarder-quand">${sansLHeure(phrase, match, langue)}</p>
     <div class="tableau__heure">${volets(heureDeParis(match.debut))}<p class="tableau__lieu">${legende}</p></div>
   </div>
 `;
 
 // La phrase vraie d’un en-tête : sur le tableau quand le match le permet, sinon sur le papier (le paragraphe d’avant).
-export const quandOuTableau = (phrase, match, { langue = 'fr', passe = false, legende } = {}) => (tableauPossible(match, { passe })
+export const quandOuTableau = (phrase, match, { langue = 'fr', passe = false, maintenant, legende } = {}) => (tableauPossible(match, { passe, maintenant })
   ? tableau({ phrase, match, langue, ...(legende ? { legende } : {}) })
   : `  <p class="regarder-quand">${phrase}</p>\n`);

@@ -247,7 +247,7 @@ ${etapes.map((etape) => `    <li><strong>${e(etape.titre)}</strong> ${e(etape.te
     const enTete = `<header class="regarder-tete">
 ${insignesDeLEnTete(match.domicile, match.exterieur)}  <p class="regarder-surtitre">${e(competition)}</p>
   <h1 class="regarder-titre">${e(vivant ? remplir(t.match.titreH1, { match: nom }) : nom)}</h1>
-${quandOuTableau(temps(match), match, { langue: 'en', passe: !vivant || passe })}${vivant && match.heureConfirmee ? `  <p class="regarder-note">${e(remplir(t.quand.royaumeUni, { heure: heureALAnglaise(match.debut, 'Europe/London') }))}</p>\n` : ''}${vivant && !match.heureConfirmee ? `  <p class="regarder-note">${e(t.match.heureAConfirmer)}</p>\n` : ''}${vivant && match.statut ? `  <p class="regarder-note"><strong>${e(t.match[match.statut])}.</strong> ${e(t.match.statutSuite)}</p>\n` : ''}${vivant && fr.evenement ? `  <div class="regarder-agenda">
+${quandOuTableau(temps(match), match, { langue: 'en', passe: !vivant || passe, maintenant })}${vivant && match.heureConfirmee ? `  <p class="regarder-note">${e(remplir(t.quand.royaumeUni, { heure: heureALAnglaise(match.debut, 'Europe/London') }))}</p>\n` : ''}${vivant && !match.heureConfirmee ? `  <p class="regarder-note">${e(t.match.heureAConfirmer)}</p>\n` : ''}${vivant && match.statut ? `  <p class="regarder-note"><strong>${e(t.match[match.statut])}.</strong> ${e(t.match.statutSuite)}</p>\n` : ''}${vivant && fr.evenement ? `  <div class="regarder-agenda">
     <a class="regarder-agenda__bouton" href="${cheminDuFichierDuMatch(match)}" type="text/calendar">${e(t.match.agenda)}</a>
   </div>\n` : ''}${vivant ? `${noteDeLAppli}\n` : ''}</header>`;
 

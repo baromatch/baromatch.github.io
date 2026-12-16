@@ -58,7 +58,8 @@ test('un club avec des matchs à venir et de vrais bars : indexable, ses matchs 
   expect(psg.contenu).toContain('<h1 class="regarder-titre">Où regarder les matchs du PSG à Paris</h1>');
   expect(psg.description).toBe('4 matchs du PSG au programme, à l’heure de Paris, et 3 bars qui en diffusent sur Baromatch. Le prochain : PSG – Barça, samedi 24 octobre à 21:00.');
   expect(sansInsignes(psg.contenu)).toContain('<a class="regarder-matchs__match" href="/matchs/psg-ol-2026-10-25/">PSG – OL</a>');
-  expect(psg.contenu).toContain(fine('Le prochain : Paris Saint-Germain – FC Barcelona, samedi 24 octobre à 21:00, Ligue des champions, à domicile.'));
+  // L’heure (21:00) est dite par les volets du tableau ; dans la phrase, elle reste pour les lecteurs d’écran, invisible.
+  expect(psg.contenu).toContain(fine('Le prochain : Paris Saint-Germain\u00a0– FC Barcelona, samedi 24 octobre<span class="visuellement-cache"> à 21:00</span>, Ligue des champions, à domicile.'));
   // Les vrais bars publiés seulement, et jamais leur offre (loi Evin) : leur nom, leur adresse, leur prochain match.
   expect(psg.contenu).toContain('<a href="/bar/le-zinc-des-amis-paris-11/">Le Zinc des Amis</a>');
   expect(psg.barsNommes.sort()).toEqual(['b-comptoir', 'b-gones', 'b-zinc']);

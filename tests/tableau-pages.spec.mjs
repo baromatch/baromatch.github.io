@@ -29,6 +29,8 @@ test.beforeAll(async () => {
     unMatch('t-provisoire', '27', PSG, OL, { heureProvisoire: true }),
     unMatch('t-reporte', '28', OL, PSG, { status: 'POSTPONED' }),
     unMatch('t-inconnu', '29', INCONNU, OL),
+    // Commencé il y a une heure (la page est écrite pendant qu’il se joue).
+    { ...unMatch('t-en-cours', '23', club('arsenal-fc', 'Arsenal FC'), club('everton-fc', 'Everton FC')), startAt: '2026-10-23T07:00:00.000Z', league: 'Premier League' },
   ];
   site = await construireEnMemoire({ brut, maintenant: MAINTENANT, racine });
 });
@@ -61,6 +63,13 @@ test.describe('quand il paraît', () => {
       expect(page.contenu, id).toContain('<p class="regarder-quand">');
     }
     expect(tableauPossible({ heureConfirmee: true, statut: null }, { passe: true })).toBe(false);
+    // Un match en cours : le coup d’envoi est passé, la page n’a plus de tableau pour lui.
+    const enCours = pageDuMatch('t-en-cours');
+    expect(enCours, 'sa page existe').toBeTruthy();
+    expect(enCours.contenu).not.toContain('class="tableau panneau"');
+    expect(enCours.contenu).toContain('<p class="regarder-quand">');
+    expect(tableauPossible({ heureConfirmee: true, statut: null, debut: MAINTENANT - 1 }, { maintenant: MAINTENANT })).toBe(false);
+    expect(tableauPossible({ heureConfirmee: true, statut: null, debut: MAINTENANT + 1 }, { maintenant: MAINTENANT })).toBe(true);
     expect(tableauPossible(undefined)).toBe(false);
   });
 
@@ -79,10 +88,28 @@ test.describe('quand il paraît', () => {
     const comp = site.pages.find((p) => p.chemin === '/matchs/competition/ligue-1/').contenu;
     expect(tableauDe(comp)).toMatch(/Le prochain match : |prochain/i);
     const ceSoir = site.pages.find((p) => p.chemin === '/ce-soir/').contenu;
-    expect(tableauDe(ceSoir)).toContain('Premier coup d’envoi · heure de Paris');
+    expect(tableauDe(ceSoir)).toContain('Prochain coup d’envoi · heure de Paris');
     const en = site.pages.find((p) => p.chemin === '/en/matches/psg-ol-2026-10-25/').contenu;
-    expect(tableauDe(en)).toContain('Kick-off');
+    expect(tableauDe(en)).toContain('Kick-off · Paris time');
     expect(tableauDe(en)).not.toMatch(/pub|pint|beer|drink|bar\b/i);
+  });
+
+  test('l’heure n’est écrite qu’une fois à l’œil (les volets) : dans la phrase, elle reste pour les lecteurs d’écran, invisible', () => {
+    let vues = 0;
+    for (const page of site.pages) {
+      const t = tableauDe(page.contenu);
+      if (!t) continue;
+      const phrase = t.match(/<p class="regarder-quand">([\s\S]*?)<\/p>/)[1];
+      const visible = phrase.replace(/<span class="visuellement-cache">[\s\S]*?<\/span>/g, '').replace(/<[^>]+>/g, '');
+      expect(visible, page.chemin).not.toMatch(/\d{1,2}:\d{2}/);
+      if (!/Ce soir|Mercredi 23 octobre/.test(phrase) && page.chemin !== '/ce-soir/') expect(phrase, page.chemin).toContain('visuellement-cache');
+      vues += 1;
+    }
+    expect(vues).toBeGreaterThan(5);
+    const match = tableauDe(pageDuMatch('m-psg-ol').contenu);
+    expect(match).toMatch(/<time datetime="[^"]+">Dimanche[\s\u00a0\u202f]25 octobre<span class="visuellement-cache">[\s\u00a0\u202f]·[\s\u00a0\u202f]20:45<\/span><\/time>/);
+    const en = tableauDe(site.pages.find((p) => p.chemin === '/en/matches/psg-ol-2026-10-25/').contenu);
+    expect(en).toMatch(/<span class="visuellement-cache">, \d{1,2}:\d{2} [ap]m \(Paris time\)<\/span>/);
   });
 
   test('aucune page n’a deux tableaux, et aucune ne charge une feuille de plus pour lui', () => {

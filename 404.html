@@ -7,7 +7,7 @@
      que tablee.js et demande.js lisent (même hôte que API dans ces deux scripts) ; l’empreinte du script de tête, et celle
      du style de la demande (dans la page : une feuille de plus retarderait le premier affichage de chaque lien). Une retouche d’un script ou
      d’un style en ligne change son empreinte : tests/politique-de-securite.spec.mjs donne la nouvelle. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-V/XW/WsnU+N7TqZ4qphxLkRTM8cRmoUYcTTS3TWwRFU='; style-src 'self' 'sha256-dZrCRAoFaj9bS8Vg+ZVUYGVxDcf6lkKNYYRl6vBZSfM='; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-V/XW/WsnU+N7TqZ4qphxLkRTM8cRmoUYcTTS3TWwRFU='; style-src 'self' 'sha256-96Kk7rG0tTtcG//YbkfdPTPKbdqfaD4rpJdWLitaGiE='; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>Page introuvable — Baromatch</title>
 <meta name="description" content="Le match, le bar, l’heure et la bande : ouvre le lien, même sans l’appli.">
 <meta name="theme-color" content="#0A0B10">
@@ -45,6 +45,8 @@
 .demande__bloc{ margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--trait); }
 .demande__bloc h2{ margin: 0 0 10px; font-size: 1.25rem; line-height: 1.25; }
 .demande__bloc p + p{ margin-top: 8px; }
+.demande .demande__code{ margin-top: 16px; padding: 14px 20px; border: 1px solid var(--trait); border-radius: 16px; background: var(--carte); color: var(--texte); font: 800 clamp(1.75rem, 9vw, 2.5rem)/1.25 ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; letter-spacing: 0.08em; text-align: center; overflow-wrap: normal; }
+.demande__groupe{ display: inline-block; white-space: nowrap; }
 .demande__points{ margin: 0; padding-left: 1.25em; color: var(--texte-doux); }
 .demande__points li + li{ margin-top: 6px; }
 .demande__points li::marker{ color: var(--texte-discret); }
@@ -196,9 +198,9 @@
   </div>
   <!-- La page d’une demande de bande (/d/‹code›) : un fan l’envoie au patron d’un bar qui n’est pas encore sur Baromatch.
        Dans l’ordre où le patron en a besoin : la demande (le match, la bande, le bar qu’elle a nommé) et son premier
-       geste (répondre à la personne qui organise), Baromatch en vingt secondes, puis « Proposer mon bar », vers le
-       formulaire de « Pour les bars ». demande.js montre ou cache chaque bloc selon l’état (en attente, ouverte, prise,
-       retirée, terminée, lien inconnu, panne) ; sans lui, tout reste là, sauf la carte. Aucune personne : ni le pseudo du
+       geste (répondre à la personne qui organise), Baromatch en vingt secondes, puis, pour une demande ouverte, le code et où
+       le taper dans la Console, puis « Proposer mon bar », vers le formulaire de « Pour les bars ». demande.js montre ou cache chaque bloc selon l’état (en attente, ouverte, prise,
+       retirée, terminée, lien inconnu, panne) ; sans lui, tout reste là, sauf la carte et le code. Aucune personne : ni le pseudo du
        fan, ni son nom ; rien n’est gardé, personne n’est suivi, et les liens partent sans l’adresse de la page, qui porte
        le code (rel="noreferrer"). Chaque phrase sur Baromatch est déjà dite par « Pour les bars » ; celle de l’appli en
        test est réécrite le jour des stores (generateur/contenu/appli.json). -->
@@ -222,6 +224,11 @@
           <li>Le soir même, tu vois qui arrive. Gratuit pendant le lancement, sans engagement.</li>
           <li>L’appli est en test sur iPhone et Android&nbsp;: elle arrive bientôt sur les stores, d’abord à Paris.</li>
         </ul>
+      </section>
+      <section class="demande__bloc" id="demande-pour-un-bar" aria-labelledby="demande-bar-present-titre" hidden>
+        <h2 id="demande-bar-present-titre">Ton bar est déjà sur Baromatch&nbsp;?</h2>
+        <p>Dans ta Console, ouvre «&nbsp;Programme&nbsp;»&nbsp;: en haut, «&nbsp;Une bande t’a envoyé un code&nbsp;?&nbsp;». Tape ce code dans «&nbsp;Le code ou le lien&nbsp;».</p>
+        <p class="demande__code" id="demande-code"></p>
       </section>
       <section class="demande__bloc" aria-labelledby="demande-prendre-titre">
         <h2 id="demande-prendre-titre">Ton bar sur Baromatch</h2>

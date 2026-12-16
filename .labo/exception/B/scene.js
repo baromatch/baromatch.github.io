@@ -514,6 +514,9 @@ export async function demarrer({ scene, avancee, pause, rester, affiche, preuve,
   const LP = new Float32Array(NL * 3), LC = new Float32Array(NL * 3), LK = new Float32Array(NL);
   const lum = (i, pos, col, k) => { LP.set(pos, i * 3); LC.set(col, i * 3); LK[i] = k; };
   const chaud = C('#FFD3A0');
+  // Le coup d'envoi, une fois, à l'arrivée : la vitrine attend sous la lumière chaude de sa salle, comme les fenêtres
+  // voisines ; à KO secondes (21:00 dans l'histoire), la lumière du match la remplace et l'onde part du bar.
+  const attente = chaud.map((v) => v * 0.28), KO = 0.9;
   const brume = C('#1A1F33'), expo = 1.6;
   const fond = brume.map((v) => { const x = v * expo; return Math.sqrt(Math.min(1, (x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14))); });
 
@@ -521,7 +524,9 @@ export async function demarrer({ scene, avancee, pause, rester, affiche, preuve,
     if (window.__scene) window.__scene.dessins++;
     const a = L / Ht, ch = a < 1 ? REGARDS.hauteur : REGARDS.largeur, r = regard(ch, p);
     // L'arrivée, une fois : le regard se pose (3 s) et une onde aux couleurs du match part du bar : ici.
-    const ar = lisse(0.5, 3.5, arriveeT), o = Math.min(1, Math.max(0, (arriveeT - 0.35) / 2.8));
+    const ar = lisse(0.5, 3.5, arriveeT), o = Math.min(1, Math.max(0, (arriveeT - KO) / 2.8));
+    // k : la lumière du match, de 0 (l'attente) à 1 (le match), allumée en un quart de seconde. L'image fixe : allumée.
+    const k = affiche ? 1 : lisse(KO, KO + 0.25, arriveeT), m0 = 0.14 + 0.86 * k;
     const az = (r.az + 2.5 * ar + 1.1 * Math.sin((t * Math.PI * 2) / 31) - glisse) * RAD, el = r.el * RAD, R0 = r.R * (1 - 0.045 * ar);
     const oeil = [CIBLE[0] + R0 * Math.cos(el) * Math.sin(az), CIBLE[1] + R0 * Math.sin(el), CIBLE[2] + R0 * Math.cos(el) * Math.cos(az)];
     let fov = r.fy * RAD, dx = r.dx, dy = r.dy;
@@ -530,10 +535,10 @@ export async function demarrer({ scene, avancee, pause, rester, affiche, preuve,
     Pm[8] = -dx; Pm[9] = -dy;
     const Vm = vue(oeil, CIBLE), VP = produit(Pm, Vm);
     const eclat = o > 0 && o < 1 ? 1 + 0.4 * (1 - o) * (1 - o) * lisse(0, 0.06, o) : 1;
-    const [gS0, gI0] = lumiereDuMatch(t), gS = gS0 * eclat, gI = gI0 * eclat;
-    const match = SARCELLE.map((v, i) => (v * gS + INDIGO[i] * gI) * 0.5);
-    lum(0, [-15.4, 2.0, -5.4], SARCELLE.map((v) => v * 9 * gS), 0.09);
-    lum(1, [-5.4, 2.0, -15.4], INDIGO.map((v) => v * 9 * gI), 0.09);
+    const [gS0, gI0] = lumiereDuMatch(t), gS = gS0 * eclat * m0, gI = gI0 * eclat * m0;
+    const match = SARCELLE.map((v, i) => (v * gS + INDIGO[i] * gI) * 0.5 + attente[i] * (1 - k));
+    lum(0, [-15.4, 2.0, -5.4], SARCELLE.map((v, i) => v * 9 * gS + chaud[i] * 2 * (1 - k)), 0.09);
+    lum(1, [-5.4, 2.0, -15.4], INDIGO.map((v, i) => v * 9 * gI + chaud[i] * 2 * (1 - k)), 0.09);
     lum(2, [-7.8, 1.7, -7.8], match.map((v) => v * 6), 0.12);
     for (let i = 3; i < NL; i++) { const [, x, z] = LAMPES[i - 3]; lum(i, [x, 4.3, z], chaud.map((v) => v * 2.2), 0.2); }
     gl.viewport(0, 0, toile.width, toile.height);
@@ -633,7 +638,7 @@ export async function demarrer({ scene, avancee, pause, rester, affiche, preuve,
   // nécessaire pour comprendre la page. Sur le texte et les liens, rien ne change.
   const zone = scene.parentElement;
   zone.addEventListener('pointerdown', (e) => {
-    if (fini || racine.dataset.scene !== 'vivante' || (e.pointerType === 'mouse' && e.button !== 0) || e.target.closest('a, button, h1, p')) return;
+    if (fini || racine.dataset.scene !== 'vivante' || (e.pointerType === 'mouse' && e.button !== 0) || e.target.closest('a, button, h1, p, figure')) return;
     tire = { id: e.pointerId, x: e.clientX }; repos = 0; racine.classList.add('tourne'); relancer();
   });
   addEventListener('pointermove', (e) => {

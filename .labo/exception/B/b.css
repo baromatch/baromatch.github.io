@@ -57,7 +57,7 @@ a { color: inherit; }
 /* Le premier écran : la question, la réponse de la ville, puis l'action. */
 .temps { position: relative; z-index: 1; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; touch-action: pan-y; }
 html[data-scene="vivante"] .temps { cursor: grab; }
-html[data-scene="vivante"] .temps :is(h1, p) { cursor: auto; }
+html[data-scene="vivante"] .temps :is(h1, p, figure) { cursor: auto; }
 html.tourne, html.tourne * { cursor: grabbing; user-select: none; }
 .ici { padding: calc(max(10px, env(safe-area-inset-top)) + var(--tete, 98px) + 2px) 20px 0; }
 .ici__titre { margin: 0; font-weight: 800; }
@@ -109,3 +109,20 @@ html.tourne, html.tourne * { cursor: grabbing; user-select: none; }
 @media (prefers-reduced-transparency: reduce) { .ici__match { background: var(--nuit); } }
 /* La phrase qui dit l'appli monte sous le titre : un passant la lit dans les trois premières secondes. */
 .ici .ici__phrase { margin: 10px 0 0; }
+
+/* L'appli, dans son cadre de verre (les règles du cadre du site, .exemple, .telephone, à l'échelle) : l'écran « Ce soir »
+   publié sur À propos. « Écran de démonstration » sur le bord du cadre, jamais sur l'écran (il finit où l'écran commence).
+   Au téléphone, petit, à droite sous le match, à côté du coin allumé ; sur ordinateur, à droite du coin allumé. */
+.appli { position: relative; align-self: flex-end; width: clamp(84px, 12.4svh, 112px); margin: 28px 16px 0 auto; }
+.exemple { position: absolute; top: -18px; right: -6px; z-index: 2; display: inline-flex; align-items: center; min-height: 24px; padding: 3px 10px; line-height: 1.2; white-space: nowrap; border-radius: 999px; background: var(--nuit); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32); color: var(--texte); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.02em; }
+.telephone { position: relative; padding: 6px; border-radius: 20px; background: #15171F; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 18px 48px rgba(0, 0, 0, 0.6); }
+.telephone__ecran { overflow: hidden; border-radius: 14px; background: var(--nuit); outline: 1px solid rgba(255, 255, 255, 0.1); outline-offset: -1px; }
+.telephone__ecran img { display: block; width: 100%; height: auto; }
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  .appli { position: absolute; top: 50%; right: max(48px, 4.5vw); width: clamp(168px, 24svh, 232px); margin: 0; transform: translateY(-46%); }
+  .appli .exemple { right: 18px; }
+  .telephone { border-radius: 28px; }
+  .telephone__ecran { border-radius: 22px; }
+  .ici { max-width: min(46rem, calc(100vw - 232px - 13vw)); }
+  .ici__pied { max-width: min(36rem, calc(100vw - 232px - 13vw)); }
+}

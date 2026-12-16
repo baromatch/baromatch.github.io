@@ -1,8 +1,8 @@
 # Direction B — « Ici. »
 
 Dossier du jury, à lire à froid. Tout ce qui est montré ici vit dans le laboratoire (`.labo/exception/B/`, noindex,
-lié de nulle part) ; rien n'est en ligne. État : le premier écran de l'accueil, sa scène 3D, son image fixe et sa garde
-(la descente des toits jusqu'à la vitrine, « Pour les bars » et la presse viennent ensuite).
+lié de nulle part) ; rien n'est en ligne. État : le premier écran de l'accueil (avec l'écran de l'appli dans son cadre et le coup d'envoi), sa scène 3D, son
+image fixe et sa garde. Pas encore faits : la descente des toits jusqu'à la vitrine, « Pour les bars », la presse.
 
 ## La fiche de marque
 
@@ -14,13 +14,21 @@ lié de nulle part) ; rien n'est en ligne. État : le premier écran de l'accuei
   en 600, 0,81 rem.
 - **Où paraît l'ambre.** Au premier écran, sur un seul objet : le bouton « Me prévenir ». La vitrine du bar n'est pas
   ambre : elle porte les couleurs du match (la sarcelle d'Alvène, l'indigo d'Orvèle). Les fenêtres des immeubles ont la
-  lumière chaude d'une maison, jamais l'ambre de la marque.
+  lumière chaude d'une maison, jamais l'ambre de la marque. L'écran de démonstration garde, à sa petite échelle, les
+  marques ambre de l'appli elle-même (« Changer », deux filtres, la jauge de chaque bar) ; aucun autre élément de la
+  page n'est ambre.
 - **Les images.** Une vraie scène 3D, de nuit, vue d'en haut comme une maquette éclairée : un carrefour de Paris, ses
   immeubles à pan coupé, toits de zinc, souches de cheminées, balcons filants, fenêtres allumées, lampadaires, passages
   piétons, passants. Une seule vitrine brille aux couleurs du match : le bar, anonyme, sans nom ni adresse. Aucune
-  photo, aucune boisson.
-- **La signature de mouvement.** « La ville répond » : à l'arrivée, une fois, une onde aux deux couleurs du match part
-  du bar sur le pavé et le regard se pose (3 s). Ensuite la vitrine vit au rythme d'une réalisation de match, des
+  photo, aucune boisson. Au premier écran, l'appli dans son cadre de verre : l'écran « Ce soir » publié sur À propos
+  (Alvène – Orvèle à 21:00, le même match d'exemple), « Écran de démonstration » sur le bord du cadre, jamais sur
+  l'écran. Au téléphone, 105 px de large, à droite sous le match, à côté du coin allumé ; sur ordinateur, 216 px, à
+  droite du coin allumé. Aucun autre écran, rien d'inventé.
+- **La signature de mouvement.** « La ville répond », au coup d'envoi : à l'arrivée, une fois, la vitrine attend
+  sous la lumière chaude de sa salle, comme les fenêtres voisines ; 0,9 s plus tard (21:00 dans l'histoire), la
+  lumière du match la remplace en un quart de seconde, avec un éclat, et une onde aux deux couleurs du match part du
+  bar sur le pavé pendant que le regard se pose (3 s). C'est dit en mots aux lecteurs d'écran ; la pause l'arrête
+  aussi ; l'image fixe montre la vitrine déjà allumée. Ensuite la vitrine vit au rythme d'une réalisation de match, des
   passants vont au bar (deux portent l'écharpe de leur club), quelques fenêtres s'allument et s'éteignent. On peut
   tourner un peu le quartier en glissant de côté ; il revient seul, doucement. Le défilement vertical reste natif.
 - **Trois lignes de sa voix.** « Ton match passe où ce soir ? Ici. » · « Baromatch, l'appli qui te trouve un bar qui
@@ -41,11 +49,16 @@ Ordinateur, 1440 px : ![Premier écran sur ordinateur](../preuves/b-accueil-1440
 
 Sans WebGL : `../preuves/b-accueil-390-sans-webgl.webp` (la même image fixe).
 
+Ces captures sont prises dans un écran de 390 × 844 sans barres de navigateur. Sur un vrai téléphone, les barres
+raccourcissent l'écran (environ 660 px de haut sur un iPhone de 390 px). Mesuré à 360 × 740 : le premier écran fait
+799 px ; « Me prévenir » reste visible, « Exemple » et Pause passent juste dessous (pas encore corrigé).
+
 **Le film du premier écran** (téléphone 390 × 844, 9 s) : `../preuves/b-accueil-telephone-premier-ecran.mp4`. Fait avec
 Playwright à l'échelle 1, sans ralentissement du processeur, image par image (30 images par seconde exactes : l'outil
 avance la scène de 1/30 s puis prend la capture ; en film, la boucle du navigateur ne tourne pas du tout) ; il ne peut
 donc pas saccader, et ne dit rien de la fluidité en temps réel, mesurée plus bas. Rendu WebGL logiciel (SwiftShader).
-Rien n'a été simplifié pour le film.
+Rien n'a été simplifié pour le film. Il montre le coup d'envoi : de 0 à 0,9 s la vitrine attend sous la lumière
+chaude de la salle, puis la lumière du match s'allume et l'onde part ; l'écran de l'appli reste immobile, à droite.
 
 ![Bande de 8 images du film](../preuves/b-accueil-telephone-premier-ecran-bande.webp)
 
@@ -56,19 +69,19 @@ tenus, 0 non tenus (depuis l'étape 4, la garde contrôle aussi le CLS une fois 
 
 | Contrôle | B, premier écran | Seuil |
 |---|---|---|
-| Poids au chargement, avant la 3D (texte en gzip, police comprise) | 157,0 Ko, 5 requêtes | 180 Ko |
+| Poids au chargement, avant la 3D (texte en gzip, police comprise) | 173,3 Ko, 6 requêtes (dont l'écran de l'appli, 15 Ko) | 180 Ko |
 | Scripts au chargement (non compressés) | 3,0 Ko | 16 Ko |
-| Poids de la 3D, scène comprise (compressé) | 14,2 Ko | à dire |
+| Poids de la 3D, scène comprise (compressé) | 14,8 Ko | à dire |
 | Image fixe (l'affiche, plus gros affichage) | 44,2 Ko au téléphone (780 × 1688), 75,3 Ko sur ordinateur (1600 × 1000) | dans le poids |
-| Plus gros affichage, 4G lente et processeur ÷4 émulés (médiane de 3) | 656 ms (l'accueil d'aujourd'hui : 1 552 ms, mesuré pareil) | pas plus lent qu'aujourd'hui |
+| Plus gros affichage, 4G lente et processeur ÷4 émulés (médiane de 3) | 736 ms (l'accueil d'aujourd'hui : 1 496 ms, mesuré pareil) | pas plus lent qu'aujourd'hui |
 | CLS | 0 | 0 |
-| Première seconde de la scène, échelle 1 | 49,2 images/s (rendu logiciel) | 30, sinon l'image fixe |
+| Première seconde de la scène, échelle 1 | 52,0 images/s (rendu logiciel) | 30, sinon l'image fixe |
 | Replis vers l'image fixe | mouvement réduit, économie de données, deviceMemory 2, sans WebGL, première seconde sous 30 images/s : tous tenus | tous |
 | Arrêts | pause au clavier, hors écran, onglet caché : 0 image en 1 s | 0 |
 | Échelle de dessin | écran à l'échelle 3 : toile à l'échelle 2 | Math.min(dpr, 2) |
 | Texte à 200 %, cibles 44 px, une ambre par vue, axe WCAG A et AA, « Me prévenir » au 7e arrêt du clavier | tenus | tous |
 
-**Lighthouse téléphone** (trois passages, médianes ; réglages de `tests/outils/lighthouse.mjs` ; `node .labo/exception/outils/phare.mjs`, rapports hors du dépôt). Le serveur local ne compresse pas : « total » et « scripts » sont non compressés (la scène : 14 Ko compressés).
+**Lighthouse téléphone** (trois passages, médianes ; réglages de `tests/outils/lighthouse.mjs` ; `node .labo/exception/outils/phare.mjs`, rapports hors du dépôt). Le serveur local ne compresse pas : « total » et « scripts » sont non compressés (la scène : 14 Ko compressés). Ces trois lignes datent d'avant l'écran de l'appli et le coup d'envoi : pas refaites depuis.
 
 | Page | Performance | Accessibilité | Plus gros affichage | Blocage | CLS | Total | Scripts |
 |---|---|---|---|---|---|---|---|
@@ -78,7 +91,7 @@ tenus, 0 non tenus (depuis l'étape 4, la garde contrôle aussi le CLS une fois 
 
 « Comme livrée » : Lighthouse n'a pas de carte graphique ; la page lit le nom du rendu, voit un rendu logiciel et garde l'image fixe, comme pour un visiteur sans carte graphique. « 3D forcée » (`?preuve`) : ce qui coûte, c'est le blocage (total-blocking-time, puis interactive et max-potential-fid) ; chaque image de la scène attend le rendu logiciel sur le fil principal, temps que la simulation multiplie par 4. Sur un téléphone avec sa puce graphique, ce temps-là n'existe pas : à vérifier sur un vrai téléphone. La 3D est demandée vers 80 ms (observé, sans ralentissement).
 
-**Défilement** (une mesure, pas une barrière ; échelle 1, processeur ÷4, rendu logiciel, 3D allumée) : écart entre deux images, médiane 16,7 ms, 5 % les plus lents 33,4 ms ; la page ne fait encore qu'un écran et son pied.
+**Défilement** (une mesure, pas une barrière ; échelle 1, processeur ÷4, rendu logiciel, 3D allumée) : écart entre deux images, médiane 16,7 ms, 5 % les plus lents 33,3 ms ; la page ne fait encore qu'un écran et son pied.
 
 ## Le plan de recherche (l'accueil)
 
@@ -106,14 +119,16 @@ Une critique à froid (un poste à part, sur les captures du téléphone regard�
 Aucun 9 : la barre n'est pas atteinte.
 
 **Les dix règles** :
-1, tenue (13 mots) mais trop basse (corrigé : la phrase monte sous le titre) · 2, tenue · 3, tenue · 4, tenue · 5, tenue · 6, non tenue (le regard tourne autour de la ville, sans pas de la soirée) · 7, non tenue (Alvène et Orvèle n'étaient qu'une lueur ; corrigé : leur match et leurs insignes sous « Ici. » ; toujours aucun écran de l'appli) · 8, tenue · 9, non tenue (Lighthouse 69 avec la 3D forcée, CLS 0,020 ; comme livrée : 99, CLS 0) · 10, non tenue (« J'ai un bar » ; corrigé).
+1, tenue (13 mots) mais trop basse (corrigé : la phrase monte sous le titre) · 2, tenue · 3, tenue · 4, tenue · 5, tenue · 6, non tenue (le regard tourne autour de la ville, sans pas de la soirée ; corrigé ensuite : le coup d'envoi) · 7, non tenue (Alvène et Orvèle n'étaient qu'une lueur ; corrigé : leur match et leurs insignes sous « Ici. » ; corrigé ensuite : l'écran « Ce soir » de l'appli dans son cadre) · 8, tenue · 9, non tenue (Lighthouse 69 avec la 3D forcée, CLS 0,020 ; comme livrée : 99, CLS 0) · 10, non tenue (« J'ai un bar » ; corrigé).
 
 **Les trois secondes** (ce que c'est / pour qui / quoi faire) :
 fan : juste, juste, juste · patron de bar : juste, juste, juste · marque : juste, absent, absent (voulu : aucune place de partenaire) · passant : absent, juste, juste (que c'est une appli ne se lisait que dans la phrase du bas ; corrigé : elle monte sous « Ici. »).
 
 **Corrigé après la critique** : le match que la vitrine passe (« Alvène – Orvèle · 21:00 », « Exemple », leurs insignes aux couleurs de la lueur) ; la phrase de l'appli sous le titre ; le contraste du texte sur les façades claires ; les flèches du clavier tournent le quartier (dit dans la description de la scène) ; « Proposer mon bar » ; « Exemple · scène imaginée, deux clubs inventés » ; la pause qui garde sa place (le CLS de 0,020 venait d'elle) ; la 3D qui refuse le rendu logiciel.
 
-**Pas corrigé** (budget de la mission, à reprendre) : le mouvement ne montre pas encore un pas de la soirée (la descente des toits jusqu'à la vitrine viendra avec le défilement) ; aucun écran de l'appli au premier écran.
+**Corrigé ensuite** (après cette critique, pas encore relu par une critique ; les notes ci-dessus datent d'avant) : le coup d'envoi (la vitrine passe de la lumière d'attente à celle du match, une fois, à l'arrivée) ; l'écran « Ce soir » de l'appli dans son cadre de verre, au premier écran.
+
+**Pas encore fait** : la descente des toits jusqu'à la vitrine (le défilement de l'accueil), « Pour les bars », la presse ; « Exemple » et Pause sous le premier écran d'un téléphone court.
 
 ## Ce qui est vrai, ce qui est « Exemple »
 
@@ -122,5 +137,8 @@ fan : juste, juste, juste · patron de bar : juste, juste, juste · marque : jus
 - **Exemple** (dit à l'écran : « Exemple · scène imaginée, deux clubs inventés ») : le quartier, le bar (anonyme,
   jamais nommé, sans adresse, le seul allumé aux couleurs d'un match : jamais un nuage de bars), sa salle, ses fans en
   silhouette, les passants, Alvène et Orvèle.
+- **Écran de démonstration** (dit sur le bord du cadre) : l'écran « Ce soir » de l'appli, tel que publié sur À propos.
+  Ses données sont celles de la démo de l'appli : Alvène – Orvèle à 21:00 en Coupe des Faubourgs, deux bars de démo aux
+  noms inventés et leurs places. Ces deux bars ne sont pas le bar de la scène, qui reste anonyme.
 - **Une question au propriétaire** : B garde tout l'accueil dans la nuit. C'est une proposition ; rien ne part en ligne
   sans son oui.

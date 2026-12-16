@@ -1008,13 +1008,10 @@
 })();
 
 /* Ta salle, ce soir (l’ouverture de la page) : 80 places qui se remplissent de 17:00 au coup d’envoi, puis les places
-   gardées libérées à 21:30. Les sièges sont dans le HTML, dans leur état de 21:00 ; avec ce script et sans « réduire
-   les animations », la page montre d’abord 17:00 (son style, @media (scripting: enabled)), et ce script joue la soirée
-   en 8 s quand la scène est à l’écran : en pause quand elle en sort, reprise quand elle revient, une seule fois. Il
-   branche aussi les boutons, présents et inactifs dès le HTML : les places sur Baromatch (− et +), l’heure (le curseur)
-   et lecture ou pause ; dès qu’on y touche, la soirée ne se joue plus d’elle-même. Avec « réduire les animations », la
-   salle reste à 21:00, et « Rejouer » avance d’un moment à l’autre, d’un coup, toutes les 1,6 s. Un navigateur qui ne
-   connaît pas @media (scripting) a montré 21:00 : la salle y reste jusqu’à ce que la soirée se joue, depuis 17:00.
+   gardées libérées à 21:30. Les sièges sont dans le HTML, dans leur état de 21:00, que ce script garde : la salle s’ouvre à
+   21:00 et ne se joue que si on le demande, de 17:00 à 21:30 en 8 s (« Rejouer »), avec sa pause. Il branche aussi les
+   boutons, présents et inactifs dès le HTML : les places sur Baromatch (− et +), l’heure (le curseur) et lecture ou
+   pause. Avec « réduire les animations », « Rejouer » avance d’un moment à l’autre, d’un coup, toutes les 1,6 s.
    Les chiffres sont ceux de la page Ce soir de la Console de démonstration : à 21:00, 80 places, 35 sur Baromatch,
    30 gardées, 23 arrivés, 7 encore attendus, 18 sans réservation, 5 encore en ligne. Après le coup d’envoi, plus
    personne ne réserve, mais la Console compte toujours les places en ligne pas prises : la page aussi. Trois
@@ -1063,8 +1060,7 @@
   var PAUSE = "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z";
   var LECTURE = "M7 4.5v15l12-7.5z";
   var quota = 35;
-  // 17:00 d’abord, si la page l’a montré (son style, @media (scripting: enabled)) et ne l’a pas déjà remplacé par
-  // 21:00 (l’amorce le fait quand ce script tarde plus de 12 s) ; sinon 21:00, jusqu’à la lecture.
+  // La salle s’ouvre à 21:00, comme le HTML ; rien ne se joue avant la lecture.
   var minute = ENVOI;
   var depuisLeDebut = true;    // le premier « Rejouer » (ou la première lecture) repart de 17:00
 

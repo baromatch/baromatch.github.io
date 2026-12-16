@@ -16,11 +16,10 @@
    - à 1100 px et plus, l’ouverture prend au moins toute la hauteur de l’écran : rien de ce qui la suit n’est à l’écran
      en arrivant, et ces sections ont leurs règles ici ;
    - ta salle, ce soir (.salle-soir, le tableau lui-même) : l’heure et les chiffres de la phrase, la boîte de la scène, les boutons et
-     la légende. Les textes sont dans leur état de 21:00 dès le HTML ; avec un script et sans « réduire les
-     animations », ils s’affichent d’abord à 17:00 (@media (scripting: enabled)), puis pour-les-bars.js remplit la
-     salle jusqu’au coup d’envoi la première fois qu’on la voit ; avec « réduire les animations » ou sans script, elle
-     reste à 21:00. Les boutons sont dans le HTML, inactifs tant que le script ne les a pas branchés (rien n’apparaît ni
-     ne bouge à son arrivée). La scène elle-même (le sol, le mur, les sièges) est ici ;
+     la légende. Les textes et les sièges sont dans leur état de 21:00 dès le HTML et la feuille, avec ou sans
+     script, avec ou sans « réduire les animations » ; la salle ne se joue que si on le demande (« Rejouer »,
+     pour-les-bars.js : de 17:00 au coup d’envoi). Les boutons sont dans le HTML, inactifs tant que le script ne les a
+     pas branchés (rien n’apparaît ni ne bouge à son arrivée). La scène elle-même (le sol, le mur, les sièges) est ici ;
    - à côté de « Pour les bars », le lien du fan arrivé ici par erreur (sa marge négative lui donne 44 px à toucher
      sans grandir la ligne) ; sous la phrase d’ouverture, la ligne d’état ; sous les boutons, la phrase du prix ;
    - la carte du formulaire (opaque : la lumière ne passe pas sous les champs) et la mise en page du formulaire
@@ -50,8 +49,8 @@
    scène se dessine ici, quand ce fichier arrive, sans rien pousser (elle est aria-hidden : les chiffres, le récit et
    la légende disent la même chose en mots). Une perspective CSS, aucune bibliothèque : le sol est incliné (rotateX,
    rotateZ), le mur se lève (rotateX -90°), les sièges sortent du sol selon leur état (translateZ). Les pastilles de la
-   légende, à leur place dès le premier affichage, prennent ici les couleurs des sièges, en même temps qu’eux. À 17:00
-   (le script pas encore là), les sièges qui seront pris sont en ligne. */
+   légende, à leur place dès le premier affichage, prennent ici les couleurs des sièges, en même temps qu’eux. Les sièges
+   sont à leur état de 21:00 d’emblée, avant comme après le script. */
 .salle{ overflow-x: clip; perspective: 1100px; perspective-origin: 50% 10%; }
 .salle__sol{ visibility: visible; position: absolute; left: 50%; top: 50%; width: 440px; height: 300px; margin: -150px 0 0 -220px; border-radius: 26px; transform-style: preserve-3d; transform: scale(0.55) rotateX(56deg) rotateZ(-30deg); background: radial-gradient(120% 90% at 30% 20%, rgba(255, 177, 61, 0.12), transparent 60%), linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.025)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 0 80px rgba(0, 0, 0, 0.55); }
 @media (min-width: 360px) {
@@ -86,10 +85,6 @@
 .salle i[data-e=s], .salle-soir__legende i[data-e=s]{ background: radial-gradient(circle at 38% 32%, #FFFFFF, #C9CEDE 70%); box-shadow: 0 0 12px rgba(255, 255, 255, 0.32); }
 .salle i[data-e=s]{ transform: translateZ(9px); }
 .salle-soir__legende i[data-e=l]{ box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.34); }
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-.salle-soir:not([data-vivant]) .salle i:is([data-e=a], [data-e=g]){ box-shadow: inset 0 0 0 1.5px rgba(255, 177, 61, 0.9); background: rgba(255, 177, 61, 0.12); transform: translateZ(1px); }
-.salle-soir:not([data-vivant]) .salle i[data-e=s]{ box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.24); background: none; transform: translateZ(1px); }
-}
 @keyframes pb-salle { from { opacity: 0; translate: 0 18px; } }
 @media (prefers-reduced-motion: no-preference) {
 /* Sur la boîte de la scène, pas sur le sol : une opacité en cours sur le sol l’aplatirait (plus de mur, plus de relief). */

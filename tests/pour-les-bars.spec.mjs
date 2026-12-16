@@ -1219,6 +1219,45 @@ test.describe('le mouvement', () => {
     await expect(page.locator('#salle-reponse')).toHaveText('Les 45 autres restent à toi.');
   });
 
+  // Tant que le script de la page n’est pas là (il met du temps, ou n’arrive pas), la salle a déjà son état de 21:00 :
+  // un siège pris, gardé, en ligne ou sans réservation porte le même aspect que la pastille de la légende de son état,
+  // et ne change pas tout seul quand le script arrive. (« l » est laissé de côté : sa pastille a un anneau plus
+  // marqué, exprès.)
+  test('avec le script de la page retenu, les sièges de la salle ont déjà l’aspect de leur état de 21:00, comme la légende', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    // Retient le script sans jamais lui répondre, ni en erreur : l’amorce ne le sait pas arrivé ni perdu.
+    let lacher;
+    const retenue = new Promise((resoudre) => { lacher = resoudre; });
+    await page.route('**/pour-les-bars.js', async (route) => { await retenue; await route.continue(); });
+    try {
+      await page.goto(PAGE);
+      await feuilleAppliquee(page);
+      await expect.poll(() => enCours(page)).toEqual([]);
+      const salle = page.locator('.salle-soir');
+      await expect(salle, 'le script n’est pas arrivé : la salle n’est pas « vivante »').not.toHaveAttribute('data-vivant', /.*/);
+      const aspects = await page.evaluate(() => {
+        const aspect = (e) => {
+          const s = getComputedStyle(e);
+          return `${s.backgroundImage} | ${s.backgroundColor} | ${s.boxShadow}`;
+        };
+        const sieges = {};
+        for (const etat of ['a', 'g', 'e', 's']) {
+          const siege = document.querySelector(`.salle__tables i[data-e=${etat}]`);
+          const pastille = document.querySelector(`.salle-soir__legende i[data-e=${etat}]`);
+          sieges[etat] = { siege: siege && aspect(siege), legende: pastille && aspect(pastille) };
+        }
+        return sieges;
+      });
+      for (const [etat, { siege, legende }] of Object.entries(aspects)) {
+        expect(siege, `état ${etat} : un siège existe`).toBeTruthy();
+        expect(siege, `état ${etat} : le siège a l’aspect de sa pastille de légende`).toBe(legende);
+      }
+      await expect(salle, 'toujours avant le script (lu dans les 12 s de l’amorce)').not.toHaveAttribute('data-vivant', /.*/);
+    } finally {
+      lacher();
+    }
+  });
+
   test('au téléphone, les places vont de 10 à 60 : la salle garde ses 80 places, et le mot passe au singulier', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto(PAGE);

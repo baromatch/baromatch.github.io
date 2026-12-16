@@ -1,0 +1,97 @@
+/* Direction A « Entre. » : la feuille du laboratoire. La nuit pour la scène (la rue, la salle), le jour pour ce qui se
+   lit ensuite. Une seule police, Bricolage Grotesque ; l'ambre pour l'action du visiteur et sa place, rien d'autre. */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("/fonts/bricolage-grotesque.woff2") format("woff2-variations"), url("/fonts/bricolage-grotesque.woff2") format("woff2");
+  font-weight: 200 800;
+  font-stretch: 75% 100%;
+  font-display: swap;
+}
+@font-face { font-family: "Bricolage repli"; src: local("Arial"), local("Liberation Sans"), local("Arimo"); font-weight: 100 599; size-adjust: 103.6%; ascent-override: 89.8%; descent-override: 26.1%; line-gap-override: 0%; }
+@font-face { font-family: "Bricolage repli"; src: local("Arial Bold"), local("Liberation Sans Bold"), local("Arimo Bold"); font-weight: 600 1000; size-adjust: 100.4%; ascent-override: 92.6%; descent-override: 26.9%; line-gap-override: 0%; }
+
+:root {
+  --nuit: #0A0B10;
+  --nuit-releve: #151722;
+  --ambre: #FFB13D;
+  --texte: #F7F7F9;
+  --texte-doux: rgba(247, 247, 249, 0.8);
+  --papier: #FAF7F1;
+  --encre: #0A0B10;
+  --encre-douce: #3D404D;
+  --trait-nuit: rgba(247, 247, 249, 0.34);
+  --poser: cubic-bezier(0.65, 0, 0.2, 1);
+  --verser: cubic-bezier(0.22, 1.3, 0.42, 1);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html {
+  background: var(--nuit);
+  color: var(--texte);
+  font-family: "Bricolage Grotesque", "Bricolage repli", system-ui, sans-serif;
+  font-size: 100%;
+  line-height: 1.45;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body { margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--texte); outline-offset: 3px; border-radius: 6px; }
+.evitement { position: absolute; left: 8px; top: -60px; z-index: 9; padding: 10px 14px; background: var(--texte); color: var(--nuit); border-radius: 8px; font-weight: 700; }
+.evitement:focus { top: 8px; }
+.visuellement-cache, .seuil__dit { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* L'en-tête : posé sur la scène, le mot-symbole de nuit, quatre entrées avec les mots du visiteur. */
+.tete { position: absolute; inset: 0 0 auto; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 20px; padding: max(10px, env(safe-area-inset-top)) 16px 0; }
+.tete__logo { display: inline-flex; align-items: center; min-height: 44px; padding: 2px 0; }
+.tete__logo svg { width: 132px; height: auto; display: block; }
+.tete__menu { display: flex; flex-wrap: wrap; gap: 0 2px; margin: 0 -8px; }
+.tete__menu a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; font-size: 0.875rem; font-weight: 600; text-decoration: none; color: var(--texte); }
+.tete__menu a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* Le parcours et sa scène collée. */
+.parcours { position: relative; }
+.scene { position: sticky; top: 0; height: 100vh; height: 100svh; margin-bottom: -100vh; margin-bottom: -100svh; overflow: hidden; z-index: 0; background: var(--nuit); }
+.scene__affiche img, .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Pendant l'essai d'une seconde, la toile est presque invisible (1 %) mais composée : la mesure compte tout. */
+.scene canvas { opacity: 0.01; transition: opacity 0.6s var(--poser); }
+.scene.vivante canvas { opacity: 1; }
+.scene::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(10, 11, 16, 0.78) 0%, rgba(10, 11, 16, 0.56) 34%, rgba(10, 11, 16, 0.12) 56%, rgba(10, 11, 16, 0) 74%, rgba(10, 11, 16, 0.5) 100%); }
+/* « Exemple » et la pause vivent dans la page (jamais collés par-dessus un texte), au pied de chaque temps. */
+.bas { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-top: auto; padding: 0 16px max(12px, env(safe-area-inset-bottom)); }
+.bas__exemple { margin: 0; padding: 5px 11px; border-radius: 999px; background: rgba(10, 11, 16, 0.72); color: var(--texte); font-size: 0.8125rem; font-weight: 600; }
+.bas__pause { min-width: 44px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--trait-nuit); background: rgba(10, 11, 16, 0.72); color: var(--texte); font: 600 0.9375rem/1 inherit; font-family: inherit; cursor: pointer; }
+.bas__pause[hidden] { display: none; }
+
+/* Les temps du parcours, par-dessus la scène. */
+.temps { position: relative; z-index: 1; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
+.seuil { padding: calc(max(10px, env(safe-area-inset-top)) + var(--tete, 98px) + 6px) 20px 28px; max-width: 46rem; }
+.seuil__titre { margin: 0 0 18px; font-size: clamp(3rem, 14.2vw, 7.25rem); font-weight: 800; line-height: 0.9; letter-spacing: -0.035em; }
+.seuil__titre span { display: block; }
+.seuil__phrase { margin: 0 0 22px; max-width: 21em; font-size: 1.1875rem; line-height: 1.38; font-weight: 500; text-wrap: pretty; }
+.seuil__action { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin: 0 0 14px; }
+.seuil__etat { margin: 0; font-size: 0.875rem; color: var(--texte-doux); }
+.bouton { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border-radius: 999px; background: var(--ambre); color: var(--nuit); font-size: 1.0625rem; font-weight: 800; letter-spacing: -0.01em; text-decoration: none; }
+.bouton:hover { background: #FFC266; }
+.trait { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+
+.pied { position: relative; z-index: 1; padding: 40px 20px 56px; background: var(--nuit); color: var(--texte-doux); font-size: 0.9375rem; }
+.pied__slogan { margin: 0 0 8px; color: var(--texte); font-weight: 800; font-size: 1.25rem; }
+.pied a { display: inline-flex; align-items: center; min-height: 44px; }
+
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  .tete { padding: 18px max(32px, 4vw) 0; }
+  .tete__logo svg { width: 150px; }
+  .seuil { padding: max(150px, 21vh) 0 40px max(40px, 5.5vw); max-width: 47rem; }
+  .seuil__titre { font-size: clamp(4.5rem, 7.6vw, 8.5rem); }
+  .seuil__phrase { font-size: 1.375rem; }
+  .scene::after { background: linear-gradient(90deg, rgba(10, 11, 16, 0.84) 0%, rgba(10, 11, 16, 0.6) 30%, rgba(10, 11, 16, 0.12) 52%, rgba(10, 11, 16, 0) 64%), linear-gradient(180deg, rgba(10, 11, 16, 0.5) 0%, rgba(10, 11, 16, 0) 22%, rgba(10, 11, 16, 0) 80%, rgba(10, 11, 16, 0.45) 100%); }
+  .bas { padding: 0 max(32px, 4vw) 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene canvas { transition: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .scene::after { background: linear-gradient(180deg, rgba(10, 11, 16, 0.9) 0%, rgba(10, 11, 16, 0.86) 52%, rgba(10, 11, 16, 0.2) 70%, rgba(10, 11, 16, 0.6) 100%); }
+  .bas__exemple, .bas__pause { background: var(--nuit); }
+}

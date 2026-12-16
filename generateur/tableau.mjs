@@ -11,7 +11,7 @@
 import { heureDeParis } from './heure.mjs';
 import { clubDuDisque, dessinDe } from './insigne.mjs';
 
-const HEURE_DE_PARIS = { fr: 'Heure de Paris', en: 'Paris time' };
+const LEGENDE_DE_L_HEURE = { fr: 'Heure de Paris', en: 'Kick-off' };
 // « Ce soir » : le tableau annonce le premier coup d’envoi de la soirée, pas un match en particulier.
 export const PREMIER_COUP_D_ENVOI = 'Premier coup d’envoi · heure de Paris';
 
@@ -51,7 +51,7 @@ const halos = (match) => {
 
 // Le tableau : phrase = le HTML de la phrase vraie de la page (il remplace le paragraphe « regarder-quand » de l’en-tête, qui
 // garde sa classe : la phrase est lue telle quelle) ; match = le match dont on annonce le coup d’envoi.
-export const tableau = ({ phrase, match, langue = 'fr', legende = HEURE_DE_PARIS[langue] }) => `  <div class="tableau panneau">
+export const tableau = ({ phrase, match, langue = 'fr', legende = LEGENDE_DE_L_HEURE[langue] }) => `  <div class="tableau panneau">
 ${halos(match) ? `    ${halos(match)}\n` : ''}    <p class="regarder-quand">${phrase}</p>
     <div class="tableau__heure">${volets(heureDeParis(match.debut))}<p class="tableau__lieu">${legende}</p></div>
   </div>

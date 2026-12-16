@@ -81,7 +81,7 @@ test.describe('quand il paraît', () => {
     const ceSoir = site.pages.find((p) => p.chemin === '/ce-soir/').contenu;
     expect(tableauDe(ceSoir)).toContain('Premier coup d’envoi · heure de Paris');
     const en = site.pages.find((p) => p.chemin === '/en/matches/psg-ol-2026-10-25/').contenu;
-    expect(tableauDe(en)).toContain('Paris time');
+    expect(tableauDe(en)).toContain('Kick-off');
     expect(tableauDe(en)).not.toMatch(/pub|pint|beer|drink|bar\b/i);
   });
 

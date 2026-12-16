@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1sd005kqxcb3cvsmcq0@baromatch.fr
+DTSTAMP:20261216T203401Z
+SEQUENCE:0
+DTSTART:20261230T201500Z
+DTEND:20261230T221500Z
+SUMMARY:Ipswich Town – Chelsea
+DESCRIPTION:Premier League · Ipswich Town FC – Chelsea FC\nCoup d’envo
+ i mercredi 30 décembre à 21:15\, heure de Paris.\nLa page du match : ht
+ tps://baromatch.fr/matchs/ipswich-town-chelsea-2026-12-30/
+URL:https://baromatch.fr/matchs/ipswich-town-chelsea-2026-12-30/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

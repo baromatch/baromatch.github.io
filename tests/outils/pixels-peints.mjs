@@ -79,9 +79,10 @@ const TEXTE_CACHE = `*, *::before, *::after, *::placeholder, *::marker {
 const lireLesLignes = (nuit) => {
   const lignes = [];
   // Ce qui est fixe et couvre la page (le bandeau du bas) : une ligne qu’il couvre ne se lit pas à cette position, elle
-  // se mesure à une autre (un décor fixe sans pointeur, derrière la page, ne couvre rien).
+  // se mesure à une autre (un décor fixe sans pointeur, derrière la page, ne couvre rien). Le bandeau de la feuille de match
+  // (.bandeau__barre, dans une boîte fixe sans pointeur) couvre, lui, quand il est là.
   const couvrants = [...document.querySelectorAll('body *')]
-    .filter((e) => getComputedStyle(e).position === 'fixed' && getComputedStyle(e).pointerEvents !== 'none' && e.checkVisibility())
+    .filter((e) => (getComputedStyle(e).position === 'fixed' && getComputedStyle(e).pointerEvents !== 'none' || e.matches('.bandeau__barre')) && e.checkVisibility())
     .map((e) => ({ e, r: e.getBoundingClientRect() }));
   const marcheur = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   let rang = 0;

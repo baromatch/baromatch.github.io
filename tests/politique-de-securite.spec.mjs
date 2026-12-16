@@ -85,7 +85,7 @@ const ecouter = async (onglet) => {
 };
 
 test.describe('rien ne viole la politique en parcourant les pages', () => {
-  test('l’accueil : la liste d’attente (refus, inscription, correction), la salle qui suit l’heure et le geste « Maintiens »', async ({ page }) => {
+  test('l’accueil : la liste d’attente (refus, inscription, correction), le geste « Maintiens » qui allume ta place, le sous-bock retourné', async ({ page }) => {
     const violations = await ecouter(page);
     await simulerFormspree(page);
     await page.goto('/');
@@ -97,9 +97,10 @@ test.describe('rien ne viole la politique en parcourant les pages', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.reload();
     await page.locator('[data-maintiens]').click();
-    await expect(page.locator('[data-statut]')).toHaveText('Place gardée. Ton rond ambre est dans la salle.');
+    await expect(page.locator('[data-statut]')).toHaveText('Place gardée. Démo : rien n’est réservé.');
+    await expect(page.locator('[data-salle]')).toHaveClass(/est-gardee/);
+    await page.locator('.sousbock__retourner').click();
     await page.locator('#bars').scrollIntoViewIfNeeded();
-    await expect(page.locator('.veillee')).toHaveAttribute('data-etat', '2100');
     expect(await violations()).toEqual([]);
   });
 

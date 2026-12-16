@@ -1,8 +1,9 @@
-// Le moment de 19:30, « Choisis ton match », que le générateur (generateur/accueil.mjs) écrit dans l’accueil : une phrase qui
-// dit le jour et ce qui est vrai des bars, les matchs du jour (leur heure, leurs deux insignes, le lien de leur page), puis la
-// semaine dessinée, sept jours en piles d’insignes, qui mène à tous les matchs. Ce fichier vérifie la logique du jour
-// (« Ce soir », « Aujourd’hui », « Demain », la date), la vérité sur les bars, la liste courte, la semaine, les insignes, et la
-// tenue de la page dans une semaine chargée (25 matchs, tests/donnees/semaine-pleine.json : un samedi de 10 matchs).
+// Le tableau de ce soir, que le générateur (generateur/accueil.mjs) écrit dans l’accueil : le jour en toutes lettres (vrai à
+// toute heure, même lu sans script), l’heure en volets, le nombre de matchs, la phrase vraie sur les bars, les trois
+// premiers matchs (leur heure, leurs disques, le lien de leur page), puis la semaine dessinée, sept jours en piles
+// d’insignes, qui mène à tous les matchs. Ce fichier vérifie la logique du jour, la vérité sur les bars, la liste courte, la
+// semaine, les insignes, et la tenue de la page dans une semaine chargée (25 matchs, tests/donnees/semaine-pleine.json).
+// Ce que le script dit selon l’heure du visiteur (« Ce soir », « Demain à 21:00 »…) : tests/accueil.spec.mjs.
 import { test, expect } from '@playwright/test';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -17,7 +18,10 @@ import { construireLeSiteDExemple } from './outils/site-genere.mjs';
 
 const SEMAINE_PLEINE = path.join(racine, 'tests', 'donnees', 'semaine-pleine.json');
 const normaliser = (texte) => texte.replace(/\s+/g, ' ').trim();
-const phrase = (bloc) => normaliser(bloc.match(/<p class="chapo" data-soir-phrase>([^<]*)<\/p>/)?.[1].replace(/&amp;/g, '&') ?? '');
+const phrase = (bloc) => normaliser(bloc.match(/<p class="[^"]*" data-soir-phrase>([^<]*)<\/p>/)?.[1].replace(/&amp;/g, '&') ?? '');
+// Le jour écrit en tête du tableau, et la ligne sous les volets.
+const quand = (bloc) => normaliser(bloc.match(/data-quand>([^<]*)</)?.[1] ?? '');
+const ligne = (bloc) => normaliser(bloc.match(/data-reste[^>]*>([^<]*)</)?.[1] ?? '');
 
 let site;
 test.beforeAll(async () => {
@@ -26,16 +30,23 @@ test.beforeAll(async () => {
 const bloc = (maintenant, donnees = site.donnees) => blocDeLaSemaine({ donnees, textes: site.contenu.textes, maintenant: Date.parse(maintenant) });
 
 test.describe('le jour, dit comme on le dit', () => {
-  test('« Ce soir » quand les matchs du jour sont du soir, « Aujourd’hui » quand le premier est avant 17 h, « Demain » quand rien ne reste, la date quand c’est plus loin', () => {
+  test('le jour s’écrit en toutes lettres (vrai à toute heure, même sans script) ; l’heure du premier match en volets ; le nombre de matchs dessous', () => {
     // Vendredi : deux matchs, à 19 h et 21 h 05 à Paris, à venir à 8 h comme à 19 h.
-    expect(phrase(bloc('2026-10-30T07:00:00Z'))).toMatch(/^Ce soir, vendredi 30 octobre : 2 matchs\. /);
-    expect(phrase(bloc('2026-10-30T17:00:00Z'))).toMatch(/^Ce soir, vendredi 30 octobre : 2 matchs\. /);
-    // Vendredi 21 h 30 : ils ont commencé, le prochain jour de matchs est demain (les dix du samedi).
-    expect(phrase(bloc('2026-10-30T20:30:00Z'))).toMatch(/^Demain, samedi 31 octobre : 10 matchs\. /);
-    // Samedi : le premier match est à 13 h 30, avant 17 h.
-    expect(phrase(bloc('2026-10-31T07:00:00Z'))).toMatch(/^Aujourd’hui, samedi 31 octobre : 10 matchs\. /);
+    const vendredi = bloc('2026-10-30T07:00:00Z');
+    expect(quand(vendredi)).toBe('Vendredi 30 octobre');
+    expect(quand(bloc('2026-10-30T17:00:00Z'))).toBe('Vendredi 30 octobre');
+    expect(ligne(vendredi)).toBe('2 matchs, le premier à 19:00');
+    expect(vendredi).toContain('<p class="volets" aria-hidden="true"><span class="volet"><b data-n="1">1</b></span><span class="volet"><b data-n="9">9</b></span><span class="volets__points"><i></i><i></i></span><span class="volet"><b data-n="0">0</b></span><span class="volet"><b data-n="0">0</b></span></p>');
+    expect(vendredi).toContain('data-coup-d-envoi="2026-10-30T19:00:00+01:00"');
+    // La phrase dite aux lecteurs d’écran (les volets sont muets).
+    expect(vendredi.replace(/\u00A0/g, ' ')).toContain('<p class="visuellement-cache" data-dit>Prochain coup d’envoi : vendredi 30 octobre à 19:00, heure de Paris. 2 matchs, le premier à 19:00.</p>');
+    // Vendredi 21 h 30 : ils ont commencé, le prochain jour de matchs est le samedi (les dix du samedi).
+    expect(quand(bloc('2026-10-30T20:30:00Z'))).toBe('Samedi 31 octobre');
+    expect(ligne(bloc('2026-10-30T20:30:00Z'))).toMatch(/^10 matchs/);
     const sansLesDeuxProchains = { ...site.donnees, matchs: site.donnees.matchs.filter((m) => !/^2026-11-0[1-4]/.test(new Date(m.debut).toISOString())) };
-    expect(phrase(bloc('2026-10-31T23:00:00Z', sansLesDeuxProchains))).toMatch(/^Jeudi 5 novembre : \d matchs?\. /);
+    expect(quand(bloc('2026-10-31T23:00:00Z', sansLesDeuxProchains))).toBe('Jeudi 5 novembre');
+    // La fin du soir : trois heures après le dernier coup d’envoi (accueil.js dit alors « Choisis ton match »).
+    expect(vendredi).toMatch(/data-fin="2026-10-31T00:05:00\+01:00"/);
   });
 
   test('un jour sans match à venir : les matchs du prochain jour qui en a ; aucun match à venir : une phrase vraie et un lien', () => {
@@ -45,7 +56,8 @@ test.describe('le jour, dit comme on le dit', () => {
     const rien = bloc('2026-12-30T10:00:00Z');
     expect(rien).toContain('Aucun match annoncé pour l’instant.');
     expect(rien).toContain('<a class="lien-trait" href="/matchs/">Voir la semaine</a>');
-    expect(rien).not.toContain('<ul class="soir">');
+    expect(rien).not.toContain('<ul class="soir');
+    expect(rien).toContain('volets--vide');
     expect(controlerLaSemaine(rien)).toEqual([]);
   });
 
@@ -80,7 +92,7 @@ test.describe('la vérité sur les bars', () => {
 });
 
 test.describe('la liste du jour', () => {
-  test('au plus six matchs, du premier au dernier, avec le lien de leur page, leur heure et leurs deux insignes ; le reste, un lien vers « Ce soir »', () => {
+  test('au plus trois matchs, du premier au dernier, avec le lien de leur page, leur heure et leurs deux insignes ; le reste, un lien vers « Ce soir »', () => {
     const b = bloc('2026-10-31T07:00:00Z');
     const lignes = [...b.matchAll(/<li><a class="match" href="([^"]+)"><time class="match__heure" datetime="([^"]+)">(\d\d:\d\d)<\/time><span class="match__paire">(<svg[\s\S]*?<\/svg>){2}<\/span><span class="match__nom">([^<]+)<\/span>/g)];
     expect(lignes).toHaveLength(MATCHS_DE_L_ACCUEIL);
@@ -88,8 +100,13 @@ test.describe('la liste du jour', () => {
     expect(heures).toEqual([...heures].sort());
     for (const [, lien] of lignes) expect(lien).toMatch(/^\/matchs\/[a-z0-9-]+-2026-10-31\/$/);
     expect(b).toContain('<p class="soir__suite"><a class="lien-trait" href="/ce-soir/">Tous les matchs de ce soir</a></p>');
-    // Un jour de deux matchs : pas de lien « Tous les matchs de ce soir » (la liste est complète).
-    expect(bloc('2026-10-30T07:00:00Z')).not.toContain('soir__suite');
+    // Un jour de deux matchs : pas de lien de fin de liste à l’ordinateur (la liste est complète). Au téléphone, le tableau ne
+    // garde que le premier match en vue (accueil.css) : la ligne vers « Ce soir » est écrite, en variante --telephone (masquée
+    // à l’ordinateur), et les deux matchs restent dans la page.
+    const deux = bloc('2026-10-30T07:00:00Z');
+    expect(deux).not.toContain('<p class="soir__suite">');
+    expect(deux).toContain('<p class="soir__suite soir__suite--telephone"><a class="lien-trait" href="/ce-soir/">Tous les matchs de ce soir</a></p>');
+    expect(deux.match(/<li><a class="match" /g)).toHaveLength(2);
     expect(bloc('2026-10-30T20:30:00Z')).toContain('href="/matchs/">Tous les matchs de la semaine');
   });
 
@@ -110,7 +127,7 @@ test.describe('la semaine dessinée', () => {
     const b = bloc('2026-10-30T07:00:00Z');
     const semaine = b.match(/<a class="sept" href="\/matchs\/">[\s\S]*?<\/a>/)[0].replace(/\u00A0/g, ' ');
     expect(b.match(/<a class="sept"/g)).toHaveLength(1);
-    const jours = [...semaine.matchAll(/<span class="sept__jour[^"]*">([\s\S]*?)<\/span><\/span>/g)];
+    const jours = [...semaine.matchAll(/<span class="sept__jour[^"]*" data-jour="\d{4}-\d\d-\d\d">([\s\S]*?)<\/span><\/span>/g)];
     expect(jours).toHaveLength(7);
     expect(semaine.match(/<span class="sept__nom">([^<]+)<\/span>/g).map((x) => x.replace(/<[^>]+>/g, ''))).toEqual(['ven', 'sam', 'dim', 'lun', 'mar', 'mer', 'jeu']);
     expect(semaine.match(/<span class="sept__n">(\d+)<\/span>/g).map((x) => Number(x.replace(/<[^>]+>/g, '')))).toEqual([2, 10, 5, 1, 2, 1, 4]);
@@ -157,6 +174,8 @@ test.describe('dans une semaine chargée (25 matchs, un samedi de 10)', () => {
   const ouvrir = async (page, largeur, hauteur = 844) => {
     await page.route((adresse) => adresse.pathname === '/', (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: page_ }));
     await page.setViewportSize({ width: largeur, height: hauteur });
+    // L’heure du visiteur : celle du site d’exemple (sinon le soir serait passé, et le tableau dirait « Choisis ton match »).
+    await page.clock.setFixedTime(new Date('2026-10-31T07:00:00Z'));
     await page.goto('/');
     await page.evaluate(() => document.fonts.ready);
   };
@@ -171,16 +190,19 @@ test.describe('dans une semaine chargée (25 matchs, un samedi de 10)', () => {
     });
   }
 
-  test('à 390 px : la liste de six matchs et la semaine tiennent en deux écrans au plus, et chaque ligne se touche du doigt (44 px)', async ({ page }) => {
+  test('à 390 px : le tableau (le premier match, la semaine) tient en un écran et demi au plus ; les trois lignes restent dans la page, la visible se touche du doigt (44 px)', async ({ page }) => {
     await ouvrir(page, 390);
     const mesure = await page.evaluate(() => {
-      const titre = document.querySelector('#titre-choisis').getBoundingClientRect();
+      const titre = document.querySelector('[data-tableau]').getBoundingClientRect();
       const fin = document.querySelector('.sept').getBoundingClientRect();
       return { bloc: fin.bottom - titre.top, lignes: [...document.querySelectorAll('.match')].map((e) => e.getBoundingClientRect().height), semaine: fin.height };
     });
-    expect(mesure.bloc).toBeLessThanOrEqual(2 * 844);
-    expect(mesure.lignes).toHaveLength(6);
-    for (const h of mesure.lignes) expect(h).toBeGreaterThanOrEqual(44);
+    expect(mesure.bloc).toBeLessThanOrEqual(1.5 * 844);
+    // Au téléphone (accueil.css), le tableau garde le premier match : les deux autres lignes restent dans la page (masquées), le
+    // lien « Tous les matchs de ce soir » mène au reste. Chaque ligne que le visiteur voit fait 44 px au moins.
+    expect(mesure.lignes).toHaveLength(3);
+    expect(mesure.lignes.filter((h) => h > 0)).toHaveLength(1);
+    for (const h of mesure.lignes.filter((x) => x > 0)) expect(h).toBeGreaterThanOrEqual(44);
     expect(mesure.semaine).toBeGreaterThanOrEqual(44);
     await expect(page.locator('.soir__suite a')).toHaveAttribute('href', '/ce-soir/');
   });
@@ -188,7 +210,7 @@ test.describe('dans une semaine chargée (25 matchs, un samedi de 10)', () => {
   test('les liens de la liste et le lien de la semaine mènent aux pages que le générateur écrit', async ({ page }) => {
     await ouvrir(page, 390);
     const liens = await page.$$eval('.match, .sept, .soir__suite a', (a) => a.map((l) => l.getAttribute('href')));
-    expect(liens).toHaveLength(8);
-    expect(liens.filter((l) => l.startsWith('/matchs/') && l !== '/matchs/')).toHaveLength(6);
+    expect(liens).toHaveLength(5);
+    expect(liens.filter((l) => l.startsWith('/matchs/') && l !== '/matchs/')).toHaveLength(3);
   });
 });

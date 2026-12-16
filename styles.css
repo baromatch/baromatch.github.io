@@ -353,7 +353,8 @@ a:hover{ color: var(--goutte); }
   font-weight: 600;
   color: var(--texte-doux);
 }
-.attente__ville input:checked + span{ border-color: var(--ambre); background: rgba(255, 177, 61, 0.12); color: var(--texte); }
+/* La ville choisie : une puce blanche au texte de nuit, jamais ambre (un choix n’est ni l’action ni la place). */
+.attente__ville input:checked + span{ border-color: var(--blanc-nuit); background: var(--blanc-nuit); color: var(--nuit); }
 .attente__ville input:checked + span::before{
   content: "";
   width: 9px;
@@ -596,6 +597,31 @@ html:has(form:target, section:target form) .pied{ padding-bottom: 40px; }
 @keyframes fondu-du-bandeau {
   0%, 99.9% { opacity: 0; }
   100% { opacity: 1; }
+}
+/* Le texte à 150 % et plus, au téléphone : le cadre se resserre. L’en-tête tient sur un rang (le logo et son action), les
+   quatre entrées sur un seul rang dessous, en quatre cases dont le mot passe sur deux lignes, jamais coupé ; une fois ce rang
+   sorti de l’écran, le bandeau du bas garde ce rang unique (au lieu de deux). À l’arrivée, rien n’est fixe (la règle du
+   propriétaire : le bandeau du bas ne cache jamais rien). --gros vaut 1 quand le texte de la page dépasse 144 % (1rem lu en
+   pixels : le réglage du navigateur comme un font-size posé sur <html>, que les media queries ne voient pas) ; un navigateur qui ne
+   sait pas diviser des longueurs garde 0 : rien ne change pour lui. Avec le vrai réglage du navigateur (moins de 22,5 em de
+   large), les entrées restent dans la page, sur un rang. */
+@property --rem-px { syntax: "<number>"; inherits: true; initial-value: 16; }
+@property --gros { syntax: "<number>"; inherits: true; initial-value: 0; }
+:root{ --rem-px: calc(1rem / 1px); --gros: clamp(0, calc((var(--rem-px) - 23) * 1000), 1); }
+@container style(--gros: 1) {
+@media screen and (max-width: 44.99em) {
+.menu__liste{ flex-wrap: nowrap; }
+.menu__liste > li, .menu__matchs > li{ flex: 1 1 0; }
+.menu__liste > .menu__groupe{ flex: 2 1 0; }
+.menu__matchs{ flex-wrap: nowrap; }
+.menu__lien{ min-height: 44px; padding: 6px 2px; font-size: min(0.6875rem, 6vw); line-height: 1.15; text-wrap: balance; overflow-wrap: normal; }
+.entete{ column-gap: 10px; }
+.entete__attente{ margin-top: 0; padding-inline-start: 6px; font-size: 0.75rem; }
+}
+@media screen and (min-width: 22.5em) and (max-width: 44.99em) {
+body{ --bandeau: max(2rem, 1.5813rem + 12px); }
+.menu__lien{ min-height: 2rem; }
+}
 }
 /* Le contraste élevé de Windows : la page où l’on est soulignée (le contour reste au focus), les pilules des clubs */
 @media (forced-colors: active) {
@@ -1025,7 +1051,8 @@ html:has(form:target, section:target form) .pied{ padding-bottom: 40px; }
 .jour .attente__champ{ background: transparent; }
 }
 .jour .attente__ville span{ background: var(--carte); }
-.jour .attente__ville input:checked + span{ border-color: var(--texte); background: rgba(255, 177, 61, 0.24); }
+.jour .attente__ville span{ box-shadow: none; }
+.jour .attente__ville input:checked + span{ border-color: var(--nuit); background: #FFFFFF; color: var(--nuit); box-shadow: inset 0 0 0 1px var(--nuit); }
 .jour .film__cadre{ box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 24px 60px -24px rgba(10, 11, 16, 0.22); }
 .jour .bars{ background: var(--carte); border-block: 1px solid var(--trait); }
 .jour .exemple{ color: #F7F7F9; }
@@ -1073,3 +1100,14 @@ html:has(form:target, section:target form) .pied{ padding-bottom: 40px; }
 }
 .carte-match__voir{ display: inline-flex; align-items: center; min-height: 44px; margin: 6px 0 10px; padding: 0 18px; border-radius: 999px; background: var(--ambre); color: var(--nuit); font-weight: 700; text-decoration: none; }
 :is(.carte-match__voir, .semaine__voir):hover{ background: #FFC163; color: var(--nuit); }
+/* D’une page à l’autre (le cadre commun) : la page suivante se pose à la place de l’autre, d’un fondu qui monte de
+   quelques pixels ; le logo reste où il est. Navigateurs récents (Chrome, Edge, Safari 18.2 et plus) ; ailleurs, la
+   navigation habituelle. Rien avec « réduire les animations ». Seulement l’opacité et le transform des deux images. */
+@media (prefers-reduced-motion: no-preference) {
+@view-transition { navigation: auto; }
+.entete__logo{ view-transition-name: logo; }
+::view-transition-old(root){ animation: 150ms cubic-bezier(0.4, 0, 1, 1) both passage-sortie; }
+::view-transition-new(root){ animation: 340ms var(--sortie-douce) 40ms both passage-entree; }
+}
+@keyframes passage-sortie { to { opacity: 0; } }
+@keyframes passage-entree { from { opacity: 0; transform: translateY(12px); } }

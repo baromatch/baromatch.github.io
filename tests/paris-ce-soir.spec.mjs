@@ -255,7 +255,7 @@ test.describe('l’accueil à 390 × 844', () => {
 
   test('chaque mention « Exemple » et « Démo » (la salle, le sous-bock, le geste) fait au moins 12 px, et son contraste est d’au moins 4,5:1', async ({ page }) => {
     await page.goto('/');
-    const etiquettes = await page.$$eval('.salle__legende, .sousbock figcaption, .maintien__aide', (liste) => liste.filter((e) => e.offsetParent !== null).map((e) => {
+    const etiquettes = await page.$$eval('.salle-soir figcaption, .sousbock figcaption, .maintien__aide', (liste) => liste.filter((e) => e.offsetParent !== null).map((e) => {
       const s = getComputedStyle(e);
       return { taille: parseFloat(s.fontSize), couleur: s.color, fond: getComputedStyle(document.body).backgroundColor };
     }));

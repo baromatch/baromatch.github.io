@@ -1,0 +1,177 @@
+/* La feuille de match : le seul objet de nuit des pages du jour (l'accueil, Pour les bars, Presse). Un tableau à volets
+   posé sur le papier, éclairé d'en haut à gauche, ses bords allumés aux couleurs du premier match ; en descendant, il se
+   replie en un bandeau fin (feuille.js) qui garde l'heure et la seule action de la page. Seuls transform et opacity
+   bougent ; « réduire les animations » montre l'état posé ; tout se lit sans script.
+   Le balisage, pour une page qui s'en sert :
+   - le tableau : <section class="tableau panneau" data-tableau> ; sa tête .tableau__tete (.tableau__quand,
+     .tableau__lieu) ; son corps .tableau__corps (.tableau__heure, puis .tableau__matchs ou ce que la page y met) ;
+   - les volets : <p class="volets" aria-hidden="true"><span class="volet"><b data-n="2">2</b></span>…
+     <span class="volets__points"><i></i><i></i></span>…</p> (le chiffre en texte ET dans data-n) ; la phrase dite à
+     côté, pour les lecteurs d'écran ; .volets--vide montre « – » ;
+   - les rangées : <ul class="rangees"><li><a class="match">… (une ligne de 48 px au moins) ;
+   - le bandeau : <aside class="bandeau" data-bandeau inert> .bandeau__barre > .bandeau__heure, .bandeau__texte, une
+     .capsule (la seule action de la page) ; le bouton de la page porte data-action : le bandeau ne paraît que quand le
+     tableau et ce bouton sont sortis de l'écran. Au téléphone, il s'accroche au-dessus du bandeau du bas. */
+
+.panneau{
+  --texte: #F7F7F9; --texte-doux: rgba(247, 247, 249, 0.8); --texte-discret: rgba(247, 247, 249, 0.66);
+  --trait: rgba(255, 255, 255, 0.1); --focus: var(--ambre); --encre-volet: #F2ECE1;
+  color-scheme: dark; position: relative; isolation: isolate; overflow: hidden; color: var(--texte);
+  border-radius: 20px;
+  /* La lumière chaude vient d'en haut à gauche ; le verre garde son bord et son reflet, même sans transparence. */
+  background: radial-gradient(120% 70% at 0% 0%, rgba(255, 214, 160, 0.1), rgba(255, 214, 160, 0) 60%), linear-gradient(180deg, #161821, var(--nuit) 9rem) var(--nuit);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.06), 0 2px 3px rgba(10, 11, 16, 0.32), 0 30px 50px -28px rgba(70, 38, 4, 0.55);
+}
+.panneau a{ color: var(--texte); }
+.panneau :focus-visible{ outline: 2px solid var(--ambre); outline-offset: 2px; }
+/* Les halos : les deux couleurs du premier match, en dégradé derrière tout (écrits par le générateur). */
+.tableau__halos{ position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; opacity: 0.5; pointer-events: none; }
+.tableau{ padding: 14px 16px 16px; }
+.tableau__tete{ display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; padding-bottom: 10px; border-bottom: 1px solid var(--trait); }
+.tableau__quand, .tableau__lieu{ margin: 0; font-size: 0.875rem; font-weight: 720; line-height: 1.3; letter-spacing: 0.02em; }
+.tableau__lieu{ color: var(--texte-discret); font-weight: 650; }
+.tableau__corps{ display: grid; gap: 12px; padding-top: 14px; }
+.tableau__heure{ container-type: inline-size; min-width: 0; }
+.tableau__reste{ margin: 10px 0 0; font-size: 1.25rem; font-weight: 650; line-height: 1.25; font-variant-numeric: tabular-nums; text-wrap: balance; }
+.tableau__reste b{ font-weight: 780; }
+.tableau__note{ margin: 8px 0 0; color: var(--texte-doux); font-size: 0.875rem; line-height: 1.4; text-wrap: pretty; }
+@media (min-width: 960px){
+  .tableau{ padding: 24px 0 32px; }
+  .tableau__tete{ margin: 0 32px; }
+  .tableau__reste{ margin-top: 16px; font-size: 1.625rem; }
+}
+
+/* Les volets : un carton noir en deux moitiés, éclairé d'en haut (la moitié haute plus claire), une charnière. Chaque
+   volet tombe une fois de « – » à son chiffre : la moitié haute du « – » bascule vers toi (une ombre passe sur la
+   moitié basse), puis la moitié basse du chiffre se pose. Le chiffre est écrit dans la page : sans animation (ou sans
+   la feuille de style des mouvements), il est là. */
+.volets{
+  --jeu: clamp(4px, 1.8cqi, 12px); --points: clamp(16px, 6.4cqi, 40px);
+  --l: min(calc((100cqi - 4 * var(--jeu) - var(--points)) / 4), 8.5rem); --h: calc(var(--l) * 1.3);
+  display: flex; align-items: center; gap: var(--jeu); margin: 0; padding: 0 2px;
+}
+.volet{
+  position: relative; z-index: 0; flex: none; width: var(--l); height: var(--h); border-radius: 6px; perspective: calc(var(--h) * 3.4);
+  color: var(--encre-volet); font-size: calc(var(--h) * 0.86); font-weight: 700; font-stretch: 80%; font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, #2C2F3B, #20232D calc(50% - 1px), #15171E calc(50% + 1px), #0E1016);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 14px -8px rgba(0, 0, 0, 0.9);
+}
+.volet b, .volet::before, .volet b::before, .volet b::after{ position: absolute; left: 0; right: 0; overflow: hidden; text-align: center; font-weight: inherit; }
+.volet b{ top: 0; bottom: 0; line-height: var(--h); perspective: calc(var(--h) * 3.4); }
+/* Les moitiés : la haute (le « – » qui tombe) et les basses (le « – » d'avant, le chiffre qui se pose). */
+.volet::before, .volet b::before, .volet b::after{ height: 50%; }
+.volet::before{ content: "–"; z-index: 3; top: 0; line-height: var(--h); border-radius: 6px 6px 0 0; background: linear-gradient(180deg, #2C2F3B, #20232D); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14); transform-origin: 50% 100%; }
+.volet b::before, .volet b::after{ top: 50%; line-height: 0; border-radius: 0 0 6px 6px; background: linear-gradient(180deg, #15171E, #0E1016); box-shadow: inset 0 2px 0 #040508; }
+.volet b::before{ content: "–"; }
+.volet b::after{ content: attr(data-n); transform-origin: 50% 0; }
+/* L'ombre de la moitié qui tombe, sur la moitié basse. */
+.volet::after{ content: ""; position: absolute; z-index: 2; left: 0; right: 0; top: 50%; height: 50%; border-radius: 0 0 6px 6px; background: linear-gradient(180deg, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.15)); opacity: 0; pointer-events: none; }
+.volets__points{ flex: none; display: grid; justify-items: center; gap: calc(var(--h) * 0.2); width: var(--points); }
+.volets__points i{ width: max(7px, calc(var(--h) * 0.1)); aspect-ratio: 1; border-radius: 50%; background: var(--encre-volet); box-shadow: 0 0 10px rgba(255, 236, 200, 0.35); }
+.volet:nth-child(1){ --t: 240ms; }
+.volet:nth-child(2){ --t: 330ms; }
+.volet:nth-child(4){ --t: 420ms; }
+.volet:nth-child(5){ --t: 510ms; }
+@media (prefers-reduced-motion: no-preference){
+  .volet::before{ animation: volet-tombe 170ms cubic-bezier(0.5, 0, 0.9, 0.5) var(--t) both; }
+  .volet::after{ animation: volet-ombre 550ms linear var(--t) both; }
+  .volet b::after{ animation: volet-pose 380ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--t) + 170ms) both; }
+}
+@keyframes volet-tombe{ from{ transform: rotateX(0deg); } to{ transform: rotateX(-90deg); visibility: hidden; } }
+@keyframes volet-ombre{ 0%{ opacity: 0; } 30%{ opacity: 1; } 100%{ opacity: 0; } }
+@keyframes volet-pose{ 0%{ transform: rotateX(90deg); } 70%{ transform: rotateX(-6deg); } 100%{ transform: rotateX(0deg); } }
+/* Posé : sans animation, le chiffre, sa charnière ; le « – » d'avant n'est plus là. */
+@media (prefers-reduced-motion: reduce){ .volet::before, .volet b::before, .volet::after{ display: none; } }
+/* Aucun chiffre vrai à montrer (le soir est passé, le robot n'a pas encore écrit le suivant) : des « – », posés. */
+.volets--vide .volet b::after{ display: none; }
+.volets--vide .volet::before, .volets--vide .volet b::before{ display: block; animation: none; }
+
+/* Les rangées : la feuille de match. Chaque match est un lien d'au moins 48 px ; un club, un disque à ses deux couleurs
+   (rien quand on ne les connaît pas : son nom seul). */
+.rangees{ margin: 0; padding: 0; list-style: none; }
+.rangees > li + li{ border-top: 1px solid var(--trait); }
+.panneau .match{
+  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "paire nom fleche" "paire bars fleche"; align-items: center; column-gap: 12px;
+  min-height: 52px; margin: 0 -8px; padding: 6px 8px; border-radius: 10px; color: var(--texte); text-decoration: none;
+}
+.panneau .match::before{ content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: rgba(255, 255, 255, 0.07); opacity: 0; transition: opacity 200ms var(--sortie-douce); }
+.panneau .match::after{ content: ""; grid-area: fleche; width: 8px; height: 8px; margin-right: 4px; border: solid var(--texte-discret); border-width: 2px 2px 0 0; transform: rotate(45deg); transition: transform 200ms var(--sortie-douce); }
+.panneau .match:hover::before, .panneau .match:focus-visible::before{ opacity: 1; }
+.panneau .match:hover::after, .panneau .match:focus-visible::after{ transform: translateX(3px) rotate(45deg); }
+.panneau .match__heure{ display: none; }
+.panneau .match__paire{ grid-area: paire; display: flex; min-width: 30px; }
+.panneau .match__paire .insigne{ width: 30px; height: 30px; flex: none; border-radius: 50%; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.55); }
+.panneau .match__paire .insigne + .insigne{ margin-left: -6px; }
+/* Un nom de club ne se coupe qu'entre deux mots. */
+.panneau .match__nom{ grid-area: nom; min-width: 0; font-size: 1rem; font-weight: 650; line-height: 1.25; overflow-wrap: normal; word-break: keep-all; hyphens: manual; text-wrap: pretty; }
+.panneau .match__bars{ grid-area: bars; color: var(--texte-discret); font-size: 0.875rem; }
+@media (min-width: 960px){
+  .panneau .match{ min-height: 60px; grid-template-columns: auto auto minmax(0, 1fr) auto; grid-template-areas: "heure paire nom fleche" ". paire bars fleche"; }
+  .panneau .rangees:not(.rangees--meme-heure) .match__heure{ display: block; grid-area: heure; color: var(--texte-doux); font-size: 0.875rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .panneau .match__paire{ min-width: 62px; }
+  .panneau .match__paire .insigne{ width: 34px; height: 34px; }
+  .panneau .match__nom{ font-size: 1.0625rem; }
+}
+/* Une ligne étroite (texte agrandi) : les disques au-dessus du nom. */
+@container (max-width: 17rem){ .panneau .match{ grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "paire fleche" "nom fleche" "bars fleche"; row-gap: 4px; } }
+.tableau__matchs{ min-width: 0; container-type: inline-size; }
+.panneau .soir__suite{ margin: 4px 0 0; }
+.panneau .lien-trait{ display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; }
+@media (prefers-reduced-motion: reduce){ .panneau .match::before, .panneau .match::after{ transition: none; } }
+
+/* La semaine en sept colonnes : le jour, sa pile de disques, son nombre de matchs. Un seul lien. */
+.planche{ position: absolute; width: 0; height: 0; overflow: hidden; }
+.sept{ position: relative; display: grid; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--trait); color: var(--texte); text-decoration: none; }
+.sept__jours{ display: grid; grid-template-columns: repeat(auto-fit, minmax(2rem, 1fr)); gap: 4px; }
+.sept__jour{ display: grid; justify-items: center; align-content: end; gap: 4px; min-width: 0; padding: 8px 2px 10px; border-radius: 8px; background: linear-gradient(180deg, #1D2029, #12141A); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); color: var(--texte-doux); }
+.sept__nom{ order: -1; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.02em; }
+.sept__pile{ display: none; width: 22px; height: auto; overflow: visible; }
+.sept__sol{ fill: rgba(255, 255, 255, 0.28); }
+.sept__n{ color: var(--texte); font-size: 1.25rem; font-weight: 760; font-stretch: 86%; line-height: 1; font-variant-numeric: tabular-nums; }
+.sept__jour--vide .sept__n{ color: var(--texte-discret); }
+.sept__jour.est-passe{ background: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); color: var(--texte-discret); }
+.sept__jour.est-aujourdhui{ background: linear-gradient(180deg, #2B2E39, #1A1C24); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.24); color: var(--texte); }
+.sept__texte{ display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; }
+.sept__texte b{ font-weight: 720; }
+.sept__lien{ color: var(--texte-doux); font-size: 0.875rem; font-weight: 600; text-decoration: underline; text-decoration-color: rgba(247, 247, 249, 0.4); text-underline-offset: 0.22em; }
+.sept:hover .sept__lien{ color: var(--texte); text-decoration-color: currentColor; }
+.sept:focus-visible{ outline: 2px solid var(--ambre); outline-offset: 4px; border-radius: 10px; }
+@media (min-width: 560px){ .sept__pile{ display: block; } .sept__jours{ gap: 6px; } .sept__n{ font-size: 1.5rem; } }
+@media (min-width: 960px){ .sept{ margin: 24px 32px 0; padding-top: 20px; } .sept__pile{ width: 26px; } }
+
+/* Le bandeau : le tableau replié, une barre de nuit opaque. Il se déplie en 240 ms quand un seuil est passé (jamais à
+   moitié), en haut à l'ordinateur ; au téléphone, collé au-dessus du bandeau du bas (un seul bloc fixe). */
+.bandeau{ position: fixed; z-index: 29; left: 0; right: 0; top: 0; pointer-events: none; visibility: hidden; transition: visibility 0s linear 240ms; }
+.bandeau.est-la{ visibility: visible; transition: none; }
+.bandeau__barre{
+  --texte: #F7F7F9; --texte-doux: rgba(247, 247, 249, 0.8); --focus: var(--ambre); color-scheme: dark;
+  pointer-events: auto; display: flex; align-items: center; gap: 12px; min-height: 60px;
+  padding: max(6px, env(safe-area-inset-top)) max(var(--gouttiere), calc(50% - var(--page) / 2)) 6px;
+  background: var(--nuit); color: var(--texte); container-type: inline-size;
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.14), 0 12px 20px -16px rgba(10, 11, 16, 0.9);
+  transform: translateY(-100%); opacity: 0;
+}
+.bandeau.est-la .bandeau__barre{ transform: none; opacity: 1; }
+@media (prefers-reduced-motion: no-preference){ .bandeau__barre{ transition: transform 240ms var(--sortie-douce), opacity 240ms var(--sortie-douce); } }
+.bandeau__heure{ display: flex; gap: 2px; align-items: center; flex: none; }
+.bandeau__heure .mini{ display: grid; place-items: center; width: 1.1em; height: 1.5em; border-radius: 3px; background: linear-gradient(180deg, #2C2F3B calc(50% - 0.5px), #040508 calc(50% - 0.5px) calc(50% + 0.5px), #15171E calc(50% + 0.5px)); color: var(--encre-volet, #F2ECE1); font-size: 0.9375rem; font-weight: 720; font-stretch: 80%; font-variant-numeric: tabular-nums; line-height: 1; }
+.bandeau__heure .mini--points{ width: 0.4em; background: none; }
+.bandeau__texte{ flex: 1 1 auto; min-width: 0; margin: 0; overflow: hidden; font-size: 0.875rem; font-weight: 680; line-height: 1.25; white-space: nowrap; text-overflow: ellipsis; }
+.bandeau .capsule, .bandeau__action{ flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; margin-left: auto; padding: 0 18px; border-radius: 999px; background: var(--ambre); color: var(--nuit); font-size: 0.875rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.bandeau .bandeau__action{ color: var(--nuit); }
+.bandeau__action:hover{ background: #FFC163; }
+@container (max-width: 22rem){ .bandeau__texte{ display: none; } }
+@container (max-width: 14rem){ .bandeau__heure{ display: none; } .bandeau .capsule, .bandeau__action{ flex: 1 1 auto; } }
+/* Un bouton de bandeau dont le texte est long (« Écrire pour la presse ») passe à la ligne au lieu de sortir de l’écran (320 px, texte à 200 %). */
+@container (max-width: 14rem){ .bandeau__action{ min-width: 0; white-space: normal; text-align: center; } }
+html.avec-bandeau{ scroll-padding-top: 76px; }
+/* Au téléphone, quand le bandeau du bas est posé (styles.css), le bandeau se pose sur lui : une seule bande fixe, la
+   nuit au-dessus du menu ; ce qu'on amène en bas de l'écran s'arrête au-dessus des deux. */
+@supports (animation-timeline: view()){
+  @media screen and (min-width: 22.5em) and (max-width: 44.99em) and (min-height: 25em){
+    .bandeau{ top: auto; bottom: 0; }
+    .bandeau__barre{ padding: 6px max(16px, 50vw - 16rem) calc(var(--bandeau) + max(4px, var(--zone-basse)) + 7px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14); transform: translateY(100%); }
+    html.avec-bandeau{ scroll-padding-top: auto; scroll-padding-bottom: calc(var(--bandeau) + max(4px, var(--zone-basse)) + var(--fondu) + 78px); }
+    html.avec-bandeau .pied{ padding-bottom: calc(40px + var(--bandeau) + var(--zone-basse) + 74px); }
+  }
+}

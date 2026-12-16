@@ -1,0 +1,113 @@
+/* Baromatch, piste C — « Presse et partenariats » : la rue, la nuit, devant la devanture. Le bar s'allume ; par la
+   vitrine, la même salle ; sur la façade, une place de partenaire, vide et dite comme telle. Cette page n'a aucun
+   script (sa politique l'interdit) : l'allumage et le travelling sont en CSS. Le système (camera.css) est chargé avant. */
+
+.plan--rue{ --hz: calc(16% + 7.4rem + 26px); --w: 1600px; --e: 230px; --d: 640px; --n: 450px; --avance: 420px; --glisse: 0px; }
+/* La rue : le trottoir d'en face (le nôtre, au premier plan), la chaussée mouillée, la bordure, le trottoir du bar. */
+.rue{
+  background:
+    linear-gradient(to bottom, #1C1C21 0, #1C1C21 140px, #0D0E12 146px, #101116 920px, #5A5A60 924px, #5A5A60 930px, #222227 934px, #26262C 100%),
+    #101116;
+  background-size: 100% 100%;
+}
+.rue::before{ content: ""; position: absolute; inset: 146px 0 calc(100% - 920px); background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 23px); }
+/* Le reflet de la vitrine sur la chaussée mouillée : des traînées chaudes qui viennent vers toi. */
+.reflet-vitrine{
+  position: absolute; left: calc(var(--w) - 190px); top: 360px; width: 420px; height: 600px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 214, 150, 0) 0 9px, rgba(255, 214, 150, 0.12) 9px 12px, rgba(255, 214, 150, 0) 12px 26px),
+    linear-gradient(to top, rgba(255, 196, 120, 0.34), rgba(255, 196, 120, 0.06) 70%, rgba(255, 196, 120, 0));
+  -webkit-mask-image: radial-gradient(50% 100% at 50% 100%, #000 40%, transparent);
+  mask-image: radial-gradient(50% 100% at 50% 100%, #000 40%, transparent);
+}
+.plan--rue .fl-lampe{ left: calc(var(--w) + 170px); top: 620px; width: 360px; height: 420px; --t: 0.05s; }
+
+/* La façade (un panneau découpé à la vitrine), la salle derrière la vitre (plus loin : elle glisse quand la caméra
+   avance), la vitre et l'affiche de la semaine, le réverbère. */
+.plan--rue .o{ transform: translate3d(var(--x), var(--e), var(--z)) translate(-50%, -100%); }
+.plan--rue .facade{ --x: -50px; --z: -640px; width: 1600px; height: 660px; transform: translate3d(var(--x), calc(var(--e) - 1px), var(--z)) translate(-50%, -100%); }
+/* La salle derrière la vitre est un calque du même panneau (sous le mur découpé) : quand la caméra avance, elle
+   grandit un peu moins vite que la façade, comme une salle plus loin. */
+.facade__mur{ position: absolute; inset: 0; width: 100%; height: 100%; }
+.dedans-cadre{ position: absolute; left: 610px; top: 220px; width: 520px; height: 440px; overflow: hidden; }
+.dedans{ width: 100%; height: 100%; transform-origin: 50% 45%; }
+.vitre{ position: absolute; left: 700px; top: 300px; width: 340px; height: 320px; background: linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.07) 38%, rgba(255, 255, 255, 0) 46%, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, 0.05) 66%, rgba(255, 255, 255, 0) 72%); }
+.reverbere{ --x: 360px; --z: -420px; width: 90px; height: 520px; }
+.r-fenetre{ fill: #3A2A1A; opacity: 0.9; }
+.r-porte{ fill: #C9935A; opacity: 0.55; }
+
+/* L'allumage de la devanture : l'enseigne, puis les deux lampes. Leurs lueurs sont de petits plans posés juste devant
+   la façade : rien ne bouge à l'intérieur du grand dessin de la façade, peint une seule fois. */
+.plan--rue{ --zf: -640px; }
+.plan--rue .facade{ --z: var(--zf); will-change: transform; }
+.lueur-f{ border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgba(255, 227, 179, 0.5), rgba(255, 201, 138, 0)); transform: translate3d(calc(-850px + var(--lx)), calc(var(--e) - 661px + var(--ly)), calc(var(--zf) + 4px)); }
+.lueur-enseigne{ --lx: 585px; --ly: 160px; width: 600px; height: 180px; }
+.lueur-f.l1{ --lx: 420px; --ly: 175px; width: 170px; height: 170px; }
+.lueur-f.l2{ --lx: 1190px; --ly: 175px; width: 170px; height: 170px; }
+/* Ici la caméra reste posée sur le trottoir : ni « pose » ni travelling (pendant un mouvement de caméra, Chromium perd
+   des tuiles du grand plan de la façade) ; la devanture s'allume, puis l'heure tourne et la lumière chauffe au défilement. */
+.plan--rue .plan__pose{ animation: none; }
+@media (prefers-reduced-motion: no-preference){
+  .lueur-enseigne{ animation: allumage 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.4s both; }
+  .lueur-f.l1{ animation: allumage 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) 0.7s both; }
+  .lueur-f.l2{ animation: allumage 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) 0.85s both; }
+  .reflet-vitrine{ animation: allumage 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s both; }
+}
+
+/* ---------- La page ---------- */
+/* La page Presse est un conteneur large comme le texte : la rue en sort, plein cadre. */
+.cine--rue{ width: 100vw; margin-inline: calc(50% - 50vw); }
+.cine--rue .plan--rue .plan__voile{
+  background:
+    linear-gradient(to bottom, rgba(10, 11, 16, 0.75) 0, rgba(10, 11, 16, 0) 17%),
+    linear-gradient(to top, rgba(10, 11, 16, 0.96) 0, rgba(10, 11, 16, 0.88) 36%, rgba(10, 11, 16, 0.45) 54%, rgba(10, 11, 16, 0) 64%),
+    radial-gradient(140% 95% at 50% 26%, rgba(0, 0, 0, 0) 52%, rgba(0, 0, 0, 0.5) 100%);
+}
+.ouverture-c{
+  display: flex; flex-direction: column; align-items: flex-start;
+  min-height: 100svh;
+  padding: max(calc(var(--h-entete) + 2rem), calc(16svh + 7.4rem + 150px)) var(--gouttiere) 24px;
+  max-width: calc(var(--page) + 2 * var(--gouttiere)); margin: 0 auto; width: 100%;
+}
+.ouverture-c .titre-c{ font-size: clamp(2.5rem, 0.6rem + 8vw, 5.5rem); }
+.ouverture-c .chapo-c{ margin-top: 12px; font-size: 1rem; max-width: 34rem; }
+.actions-c{ display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin: 16px 0 0; padding: 0; list-style: none; }
+.notes-c{ margin: 8px 0 0; color: var(--texte-doux); font-size: 0.9375rem; line-height: 1.4; }
+.notes-c a{ color: var(--texte); font-weight: 650; text-decoration: underline; text-underline-offset: 0.2em; }
+.etat-c{ margin: 10px 0 0; max-width: 34rem; color: var(--texte-discret); font-size: 0.8125rem; line-height: 1.45; }
+.sommaire-c{ margin-top: 14px; }
+.sommaire-c ul{ display: flex; flex-wrap: wrap; gap: 0 18px; margin: 0; padding: 0; list-style: none; }
+.sommaire-c a{ display: inline-flex; align-items: center; min-height: 44px; color: var(--texte-doux); font-size: 0.875rem; font-weight: 600; text-decoration: none; }
+.sommaire-c a:hover{ color: var(--tungstene); text-decoration: underline; text-underline-offset: 0.25em; }
+.texte-grand .ouverture-c{ padding-top: calc(var(--h-entete) + 9rem); }
+
+@supports (animation-timeline: scroll()){
+  @media (prefers-reduced-motion: no-preference){
+    .cine--rue > .plan{ position: sticky; top: 0; }
+    .plan--rue .plan__chaleur{ animation: chauffe linear both; animation-timeline: scroll(root); animation-range: 15svh 100svh; }
+    .plan--rue .horloge__rouleau{ animation: rouleau linear both; animation-timeline: scroll(root); animation-range: 0 95svh; }
+    .plan--rue .horloge__envoi{ animation: eteint linear both; animation-timeline: scroll(root); animation-range: 80svh 95svh; }
+  }
+}
+@media (max-width: 29.99em){ .plan--rue .horloge__envoi{ display: none; } }
+
+@media (min-width: 60em){
+  .plan--rue{ --cx: 62%; --hz: 42%; --w: 1600px; --e: 280px; --d: 330px; --n: 700px; --avance: 300px; }
+  .plan--rue{ --zf: -330px; }
+  .reverbere{ --z: -200px; --x: 520px; }
+  .reflet-vitrine{ top: 420px; }
+  .plan--rue .fl-lampe{ top: 520px; left: calc(var(--w) + 330px); }
+  .cine--rue .plan--rue .plan__voile{
+    background:
+      linear-gradient(to bottom, rgba(10, 11, 16, 0.7) 0, rgba(10, 11, 16, 0) 14%),
+      linear-gradient(to right, rgba(10, 11, 16, 0.94) 0, rgba(10, 11, 16, 0.86) 30%, rgba(10, 11, 16, 0.4) 46%, rgba(10, 11, 16, 0) 58%),
+      radial-gradient(120% 100% at 62% 40%, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.5) 100%);
+  }
+  .ouverture-c{ justify-content: center; padding-top: calc(var(--h-entete) + 3rem); padding-bottom: 40px; }
+  .ouverture-c > *{ max-width: 36rem; }
+  .ouverture-c .titre-c{ font-size: clamp(4rem, 1rem + 5vw, 5.75rem); }
+}
+
+/* La suite de la page n'est rendue (et ses captures de l'appli chargées) qu'à l'approche : le premier affichage reste
+   sous le budget. Sa hauteur est réservée, rien ne saute. */
+.presse__nuit{ content-visibility: auto; contain-intrinsic-size: auto 2400px; }

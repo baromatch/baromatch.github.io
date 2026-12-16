@@ -1,0 +1,136 @@
+/* Baromatch, piste C — « Pour les bars » : la même salle, vue de derrière le comptoir. Le patron voit sa salle se
+   remplir de 17:00 au coup d'envoi ; sa tablette, posée sur le comptoir, montre les places gardées (en ambre : la place
+   d'un fan). Le système (camera.css) est chargé avant ; la démo « Ta salle, ce soir » suit, intacte. */
+
+/* L'en-tête de cette page n'a pas « Préviens-moi » : 89 px au téléphone. */
+:root{ --h-entete: 5.5625rem; }
+@media (min-width: 60em){ :root{ --h-entete: 5rem; } }
+.plan--comptoir{ --hz: calc(11% + 7.4rem); --w: 330px; --e: 230px; --h: 520px; --d: 1150px; --avance: 330px; --glisse: 0px; }
+/* L'écran, à gauche du mur du fond ; la porte vitrée sur la rue, à droite. */
+.plan--comptoir .fond .ecran{ left: 36px; top: calc(var(--h) - var(--e) - 190px); width: 340px; height: 191px; }
+.plan--comptoir .lueur-ecran{ left: -130px; top: calc(var(--h) - var(--e) - 320px); width: 670px; height: 450px; }
+.porte{ position: absolute; left: calc(2 * var(--w) - 230px); top: calc(var(--h) - 300px); width: 150px; height: 300px; border-radius: 4px 4px 0 0; background: #24170E; box-shadow: inset 0 0 0 7px #2E1E12, inset 0 0 0 9px #6B4E2E; }
+.porte__rue{ position: absolute; inset: 14px 14px 110px; border-radius: 2px; background: radial-gradient(60% 50% at 30% 30%, rgba(255, 214, 150, 0.45), rgba(255, 214, 150, 0) 70%), linear-gradient(#18223A, #0B1020 70%, #141A2B); box-shadow: inset 0 0 0 2px #0A0B10; }
+.porte__rue::after{ content: ""; position: absolute; left: 50%; top: 18%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #FFF4DC; box-shadow: 0 0 12px 5px rgba(255, 214, 150, 0.6); }
+.plan--comptoir .fl-porte{ left: calc(2 * var(--w) - 300px); top: calc(var(--n) + var(--d) - 360px); width: 300px; height: 420px; background: radial-gradient(closest-side, rgba(110, 140, 210, 0.22), rgba(110, 140, 210, 0)); }
+.plan--comptoir .fond .ap-f1{ left: 410px; top: calc(var(--h) - var(--e) - 110px); --t: 0.15s; }
+.plan--comptoir .fond .ap-f2{ left: 640px; top: calc(var(--h) - var(--e) - 110px); --t: 0.3s; }
+.plan--comptoir .ap-g1{ left: calc(var(--n) + 900px); top: calc(var(--h) - var(--e) - 90px); --t: 0.45s; }
+.plan--comptoir .ap-d1{ left: calc(var(--n) + 820px); top: calc(var(--h) - var(--e) - 90px); --t: 0.6s; }
+.plan--comptoir .ap-g2{ left: calc(var(--n) + 420px); top: calc(var(--h) - var(--e) - 90px); --t: 0.75s; }
+.plan--comptoir .ap-d2{ left: calc(var(--n) + 360px); top: calc(var(--h) - var(--e) - 90px); --t: 0.9s; }
+.plan--comptoir .fl-ecran{ left: -60px; top: calc(var(--n) + var(--d) - 460px); width: 520px; height: 560px; background: radial-gradient(closest-side, rgba(110, 200, 200, 0.26), rgba(90, 100, 220, 0.1) 55%, rgba(90, 100, 220, 0)); }
+.plan--comptoir .fl-g1{ left: -120px; top: calc(var(--n) + 700px); width: 360px; height: 420px; --t: 0.45s; }
+.plan--comptoir .fl-d1{ left: calc(2 * var(--w) - 240px); top: calc(var(--n) + 620px); width: 360px; height: 420px; --t: 0.6s; }
+.plan--comptoir .fl-g2{ left: -120px; top: calc(var(--n) + 220px); width: 360px; height: 420px; --t: 0.75s; }
+.plan--comptoir .fl-d2{ left: calc(2 * var(--w) - 240px); top: calc(var(--n) + 160px); width: 360px; height: 420px; --t: 0.9s; }
+
+/* La salle, rang par rang : les tables sont là dès 17:00 ; les fans arrivent en descendant (.remplit). */
+.plan--comptoir .o{ transform: translate3d(var(--x), var(--e), var(--z)) translate(-50%, -100%); }
+.rb1{ --x: -50px; --z: -1000px; --brume: 34%; width: 560px; height: 180px; }
+.rb2a{ --x: -150px; --z: -770px; --brume: 24%; width: 240px; height: 180px; }
+.rb2b{ --x: 175px; --z: -740px; --brume: 24%; width: 240px; height: 180px; }
+.rb3a{ --x: -125px; --z: -520px; --brume: 12%; width: 240px; height: 180px; }
+.rb3b{ --x: 185px; --z: -500px; --brume: 12%; width: 240px; height: 180px; }
+.rb4a{ --x: -150px; --z: -280px; --brume: 2%; width: 240px; height: 180px; }
+.rb4b{ --x: 160px; --z: -260px; --brume: 2%; width: 240px; height: 180px; }
+.remplit{ opacity: 0; }
+
+/* Le comptoir, au premier plan : le plateau (son bord lointain prend la lumière de la salle) et le panneau côté patron. */
+.comptoir-top{
+  width: calc(2 * var(--w) - 2px); height: 150px; transform-origin: 0 0;
+  transform: translate3d(calc(1px - var(--w)), calc(var(--e) - 154px), 320px) rotateX(-90deg);
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 90px),
+    linear-gradient(to bottom, #20140B 0, #3A2616 70%, #8A6036 96%, #D9A266 100%);
+}
+.comptoir-panneau{
+  width: calc(2 * var(--w) - 2px); height: 148px;
+  transform: translate3d(calc(1px - var(--w)), calc(var(--e) - 152px), 320px);
+  background:
+    linear-gradient(to bottom, rgba(255, 196, 120, 0.22) 0, rgba(255, 196, 120, 0) 14px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.35) 0 3px, transparent 3px 120px),
+    radial-gradient(60% 120% at 62% 0, rgba(255, 190, 120, 0.12), rgba(255, 190, 120, 0) 70%),
+    linear-gradient(#24170D, #120B07);
+}
+/* La tablette du patron, à plat sur le comptoir : la carte de sa salle, les places gardées en ambre. */
+.tablette{
+  width: 128px; height: 88px; transform-origin: 50% 100%;
+  transform: translate3d(40px, calc(var(--e) - 155px - 88px), 300px) rotateX(90deg) rotateZ(-7deg);
+  filter: drop-shadow(0 0 10px rgba(255, 177, 61, 0.18));
+}
+.tablette svg{ width: 100%; height: 100%; }
+.t-place circle{ fill: none; stroke: rgba(247, 247, 249, 0.55); stroke-width: 1.4; }
+.t-gardee circle{ fill: var(--ambre); }
+
+/* ---------- La page ---------- */
+.cine--bars .plan--comptoir .plan__voile{
+  background:
+    linear-gradient(to bottom, rgba(10, 11, 16, 0.78) 0, rgba(10, 11, 16, 0) 17%),
+    linear-gradient(to top, rgba(10, 11, 16, 0.95) 0, rgba(10, 11, 16, 0.86) 34%, rgba(10, 11, 16, 0.4) 56%, rgba(10, 11, 16, 0) 66%),
+    radial-gradient(140% 95% at 50% 22%, rgba(0, 0, 0, 0) 52%, rgba(0, 0, 0, 0.5) 100%);
+}
+.ouverture-c{
+  display: flex; flex-direction: column; align-items: flex-start;
+  min-height: 100svh;
+  padding: max(calc(var(--h-entete) + 2rem), calc(11svh + 7.4rem + 150px)) var(--gouttiere) 24px;
+  max-width: calc(var(--page) + 2 * var(--gouttiere)); margin: 0 auto; width: 100%;
+}
+.ouverture-c .titre-c{ font-size: clamp(2.25rem, 0.5rem + 7.4vw, 4.375rem); }
+.ouverture-c .titre-c span{ text-wrap: balance; }
+.valeur-c{ margin: 14px 0 0; max-width: 24em; font-size: 1.1875rem; font-weight: 700; line-height: 1.3; }
+.ouverture-c .chapo-c{ margin-top: 6px; font-size: 1rem; }
+.actions-c{ display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin: 18px 0 0; }
+.notes-c{ margin: 12px 0 0; padding: 0; list-style: none; color: var(--texte-doux); font-size: 0.875rem; line-height: 1.4; }
+.notes-c li + li{ margin-top: 2px; }
+.notes-c b{ color: var(--texte); font-weight: 680; }
+.notes-c a{ color: var(--texte); text-decoration: underline; text-underline-offset: 0.2em; }
+.etat-c{ margin: 10px 0 0; color: var(--texte-discret); font-size: 0.8125rem; line-height: 1.4; }
+.console-c{ padding-top: 48px; padding-bottom: 8px; }
+.console-c .salle-soir{ max-width: 44rem; margin: 0 auto; }
+.texte-grand .ouverture-c{ padding-top: calc(var(--h-entete) + 9rem); }
+
+/* Le travelling : la caméra passe le comptoir et entre dans la salle ; les fans arrivent ; l'heure tourne ; la lumière chauffe. */
+@keyframes arrivent{ to{ opacity: 1; } }
+@supports (animation-timeline: scroll()){
+  @media (prefers-reduced-motion: no-preference){
+    .cine--bars > .plan{ position: sticky; top: 0; }
+    .plan--comptoir .plan__travelling{ animation: travelling linear both; animation-timeline: scroll(root); animation-range: 0 100svh; }
+    .plan--comptoir .plan__chaleur{ animation: chauffe linear both; animation-timeline: scroll(root); animation-range: 15svh 100svh; }
+    .plan--comptoir .horloge__rouleau{ animation: rouleau linear both; animation-timeline: scroll(root); animation-range: 0 95svh; }
+    .plan--comptoir .ecran__avant, .plan--comptoir .horloge__envoi{ animation: eteint linear both; animation-timeline: scroll(root); animation-range: 80svh 95svh; }
+    .remplit{ animation: arrivent linear both; animation-timeline: scroll(root); }
+    .r-a{ animation-range: 8svh 22svh; } .r-b{ animation-range: 22svh 38svh; } .r-c{ animation-range: 38svh 54svh; }
+    .r-d{ animation-range: 54svh 70svh; } .r-e{ animation-range: 70svh 86svh; }
+  }
+}
+@media (max-width: 29.99em){ .plan--comptoir .horloge__envoi{ display: none; } }
+
+@media (min-width: 60em){
+  .plan--comptoir{ --cx: 63%; --hz: 42%; --w: 680px; --e: 260px; --h: 700px; --d: 1500px; --n: 900px; --avance: 420px; }
+  .plan--comptoir .fond .ecran{ left: 110px; top: calc(var(--h) - var(--e) - 290px); width: 580px; height: 326px; }
+  .plan--comptoir .lueur-ecran{ left: -150px; top: calc(var(--h) - var(--e) - 500px); width: 1100px; height: 740px; }
+  .porte{ left: calc(2 * var(--w) - 400px); width: 210px; height: 380px; top: calc(var(--h) - 380px); }
+  .porte__rue{ inset: 18px 18px 140px; }
+  .plan--comptoir .fond .ap-f1{ left: 800px; top: calc(var(--h) - var(--e) - 160px); }
+  .plan--comptoir .fond .ap-f2{ left: 1300px; top: calc(var(--h) - var(--e) - 160px); }
+  .plan--comptoir .ap-g1, .plan--comptoir .ap-d1{ left: calc(var(--n) + 1150px); top: calc(var(--h) - var(--e) - 110px); }
+  .plan--comptoir .ap-g2, .plan--comptoir .ap-d2{ left: calc(var(--n) + 550px); top: calc(var(--h) - var(--e) - 110px); }
+  .plan--comptoir .fl-ecran{ left: 0; top: calc(var(--n) + var(--d) - 700px); width: 900px; height: 800px; }
+  .plan--comptoir .fl-porte{ left: calc(2 * var(--w) - 540px); width: 500px; height: 640px; top: calc(var(--n) + var(--d) - 600px); }
+  .rb1{ --x: -150px; --z: -1300px; width: 1000px; }
+  .rb2a{ --x: -330px; --z: -1050px; } .rb2b{ --x: 280px; --z: -1000px; }
+  .rb3a{ --x: -220px; --z: -760px; } .rb3b{ --x: 380px; --z: -720px; }
+  .rb4a{ --x: -60px; --z: -470px; } .rb4b{ --x: 460px; --z: -430px; }
+  .comptoir-top{ height: 190px; transform: translate3d(calc(1px - var(--w)), calc(var(--e) - 154px), 400px) rotateX(-90deg); }
+  .comptoir-panneau{ transform: translate3d(calc(1px - var(--w)), calc(var(--e) - 152px), 400px); }
+  .tablette{ width: 150px; height: 104px; transform: translate3d(120px, calc(var(--e) - 155px - 104px), 385px) rotateX(90deg) rotateZ(-9deg); }
+  .cine--bars .plan--comptoir .plan__voile{
+    background:
+      linear-gradient(to bottom, rgba(10, 11, 16, 0.7) 0, rgba(10, 11, 16, 0) 14%),
+      linear-gradient(to right, rgba(10, 11, 16, 0.94) 0, rgba(10, 11, 16, 0.86) 30%, rgba(10, 11, 16, 0.4) 46%, rgba(10, 11, 16, 0) 58%),
+      radial-gradient(120% 100% at 64% 34%, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.5) 100%);
+  }
+  .ouverture-c{ justify-content: center; padding-top: calc(var(--h-entete) + 4rem); padding-bottom: 48px; }
+  .ouverture-c > *{ max-width: 40rem; }
+}

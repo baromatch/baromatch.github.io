@@ -160,9 +160,20 @@ const SEMAINE_PLEINE = path.join(racine, 'tests', 'donnees', 'semaine-pleine.jso
 // 10 décembre 2026, le jour des stores (un lien par store, un seul en ambre selon le téléphone, inutilisés tant que
 // l’appli est en test) : styles.css de 50 901 à 51 568 octets ; le CSS de l’accueil de 68,20 à 68,85 Ko. Seuil du CSS de
 // 68 à 69 ; le reste inchangé. Le plafond du site (180 Ko au premier chargement de l’accueil) tient.
+// 15 décembre 2026, le passage d’une page à l’autre (le cadre commun : @view-transition, le logo qui reste) : styles.css de
+// 51 568 à 52 393 octets ; le CSS de l’accueil de 68,85 à 69,66 Ko. Seuil du CSS de l’accueil de 69 à 70 ; les autres pages
+// tiennent leurs seuils.
+// 16 décembre 2026, l’accueil « La feuille de match » (D1, verdict du jury du 15 décembre) : la feuille de match commune
+// (feuille.css 16,0 Ko, feuille.js 1,6 Ko, aussi pour « Pour les bars » et « Presse »), accueil.css de 18,9 à 10,6 Ko,
+// accueil.js 6,5 Ko à la place de salle.js 5,4 Ko ; index.html de 92,3 à 82,2 Ko. Mesuré (Ko) : 9 requêtes (deux fichiers
+// de plus), 145 transférés (152 la semaine pleine), JS 13,7, CSS 77,4. Seuils : 9 requêtes (10 avec la mesure), 147 (154)
+// transférés, JS 14 (21 avec la mesure), CSS 78. Les plafonds du site tiennent : 180 Ko au premier chargement, 16 Ko de JS.
+// 16 décembre 2026 (D1, phase 3) : styles.css gagne le cadre à 200 % (le bloc --gros : quatre cases sur un rang), 2,7 Ko ;
+// l’accueil mesure 80 Ko de CSS (146 transférés, JS 14) : le seuil de CSS de l’accueil passe de 78 à 81 Ko. Les plafonds du
+// site tiennent : 180 Ko au premier chargement, 16 Ko de JS.
 const PAGES = [
-  { nom: 'accueil', chemin: '/', budget: { requetes: 7, transfere: 142, js: 11, css: 69, images: 0 } },
-  { nom: 'accueil, une semaine pleine (25 matchs)', chemin: '/', semainePleine: true, budget: { requetes: 7, transfere: 150, js: 11, css: 69, images: 0 } },
+  { nom: 'accueil', chemin: '/', budget: { requetes: 9, transfere: 147, js: 14, css: 81, images: 0 } },
+  { nom: 'accueil, une semaine pleine (25 matchs)', chemin: '/', semainePleine: true, budget: { requetes: 9, transfere: 154, js: 14, css: 81, images: 0 } },
   { nom: 'page fixe (CGU)', chemin: '/cgu.html', budget: { requetes: 6, transfere: 143, js: 0, css: 87, images: 0 } },
   { nom: 'le guide (trouver un bar)', chemin: '/trouver-un-bar-qui-diffuse-le-match.html', budget: { requetes: 6, transfere: 143, js: 0, css: 87, images: 0 } },
   { nom: 'À propos', chemin: '/a-propos.html', budget: { requetes: 8, transfere: 176, js: 0, css: 99, images: 42 } },
@@ -254,10 +265,10 @@ test.afterAll(async () => {
   sites.length = 0;
 });
 
-test('la semaine pleine : le bloc de l’accueil ne porte que six matchs et sept piles de quatre insignes au plus, quel que soit le nombre de matchs de la semaine', () => {
+test('la semaine pleine : le tableau de l’accueil ne porte que trois matchs et sept piles de quatre insignes au plus, quel que soit le nombre de matchs de la semaine', () => {
   const accueil = readFileSync(path.join(sites[0].plein.dossier, 'index.html'), 'utf8');
   const bloc = accueil.split('<!-- semaine:debut -->')[1].split('<!-- semaine:fin -->')[0];
-  expect((bloc.match(/<a class="match"/g) ?? []).length).toBe(6);
+  expect((bloc.match(/<a class="match"/g) ?? []).length).toBe(3);
   expect((bloc.match(/<span class="sept__jour[ "]/g) ?? []).length).toBe(7);
   expect((bloc.match(/<use href="#p-[^"]+" x="2"/g) ?? []).length).toBeLessThanOrEqual(7 * 4);
   // Un seul petit dessin par club (30 px, comme la liste de l’appli), jamais un grand : la page reste légère.

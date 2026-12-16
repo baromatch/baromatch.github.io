@@ -131,7 +131,7 @@ const ZOOMS = [
 ];
 for (const { nom, largeur, hauteur, reglage } of ZOOMS) {
   for (const chemin of ['/', '/a-propos.html', '/cgu.html']) {
-    test(`${nom} (${largeur} × ${hauteur}), ${chemin} : les quatre entrées en deux rangs de deux`, async ({ page: onglet }) => {
+    test(`${nom} (${largeur} × ${hauteur}), ${chemin} : les quatre entrées ${reglage ? 'sur un seul rang' : 'en deux rangs de deux'}`, async ({ page: onglet }) => {
       if (reglage) await (await onglet.context().newCDPSession(onglet)).send('Page.setFontSizes', { fontSizes: { standard: reglage, fixed: 26 } });
       await ouvrir(onglet, chemin, largeur, hauteur);
       const lu = await lireLEntete(onglet);
@@ -139,7 +139,12 @@ for (const { nom, largeur, hauteur, reglage } of ZOOMS) {
       expect(lu.pageDefile, 'la page défile de côté').toBe(false);
       const menu = lu.liens.slice(-4);
       const rang = (a, b) => Math.abs(a.haut - b.haut) < 1;
-      expect(rang(menu[0], menu[1]) && rang(menu[2], menu[3]) && !rang(menu[0], menu[2]), `les rangs : ${menu.map((l) => `${l.texte} ${Math.round(l.haut)}`).join(', ')}`).toBe(true);
+      if (reglage) {
+        // Le texte à 200 % (MUST 9 du jury) : les quatre entrées sur un seul rang, en quatre cases (tests/cadre-texte-agrandi.spec.mjs).
+        expect(menu.every((l) => rang(l, menu[0])), `un seul rang : ${menu.map((l) => `${l.texte} ${Math.round(l.haut)}`).join(', ')}`).toBe(true);
+      } else {
+        expect(rang(menu[0], menu[1]) && rang(menu[2], menu[3]) && !rang(menu[0], menu[2]), `les rangs : ${menu.map((l) => `${l.texte} ${Math.round(l.haut)}`).join(', ')}`).toBe(true);
+      }
       const vu = await onglet.evaluate(() => {
         const coupes = [];
         for (const a of document.querySelectorAll('.menu__lien')) {
@@ -273,11 +278,15 @@ for (const largeur of [360, 375, 390, 412, 430, 576, 719]) {
       });
       expect(lus.filter((l) => l.menu > l.reserve + 0.5).map((l) => `${l.p} % : le rang (${l.liste.toFixed(1)} px) dépasse la place gardée (${l.reserve.toFixed(1)} px)`)).toEqual([]);
       if (secours) return;
-      const derniereLigne = Math.max(...lus.filter((l) => l.rangs === 1).map((l) => l.p));
+      // Dès 144 % (--gros, styles.css), les entrées sont quatre cases sur un rang à deux lignes : la place gardée y suit (plus
+      // bas, sans plus de 32 px perdus : à 576 px et plus, les mots tiennent sur une ligne mais la place en compte deux) ; l’analyse « une ligne » ne vaut que sous 144 %.
+      const derniereLigne = Math.max(...lus.filter((l) => l.rangs === 1 && l.p < 144).map((l) => l.p));
       expect(derniereLigne, 'le rang tient sur une ligne au texte normal').toBeGreaterThanOrEqual(110);
-      expect(lus.filter((l) => l.rangs === 1 && l.p <= derniereLigne - 4 && l.reserve - l.liste > 12)
+      expect(lus.filter((l) => l.p >= 150 && l.p <= 220 && l.reserve - l.liste > 32).map((l) => `${l.p} % : ${(l.reserve - l.liste).toFixed(1)} px perdus sous les cases`)).toEqual([]);
+      expect(lus.filter((l) => l.rangs === 1 && l.p < 144 && l.p <= derniereLigne - 4 && l.reserve - l.liste > 12)
         .map((l) => `${l.p} % : ${(l.reserve - l.liste).toFixed(1)} px vides sous le rang d’une ligne`)).toEqual([]);
-      for (const l of lus.filter((m) => m.p === 100 || m.p === 200)) expect(l.reserve - l.liste, `${l.p} % : place perdue`).toBeLessThanOrEqual(20);
+      // À 200 %, la place compte deux lignes de mot (jusqu’à 26 px de trop à 719 px, où les mots tiennent sur une ligne).
+      for (const l of lus.filter((m) => m.p === 100 || m.p === 200)) expect(l.reserve - l.liste, `${l.p} % : place perdue`).toBeLessThanOrEqual(l.p === 200 ? 28 : 20);
     });
   }
 }

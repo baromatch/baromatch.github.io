@@ -292,20 +292,39 @@ test.describe('les pages de ville', () => {
   }
 });
 
-// « Ta ville » se choisit d’abord, puis l’adresse et le bouton : dans l’ordre de lecture comme au clavier, sur l’accueil
-// et sur les pages de ville. La ville choisie se voit sans la couleur : une coche dessinée devant son nom.
-const verifierLOrdre = async (onglet, choisie) => {
-  expect(await onglet.locator('#attente').evaluate((f) => {
-    const avant = (a, b) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
-    const villes = f.querySelector('.attente__villes');
-    return [avant(villes, f.querySelector('.attente__etiquette')), avant(villes, f.querySelector('#attente-mail')), avant(villes, f.querySelector('button[type="submit"]'))];
-  })).toEqual([true, true, true]);
-  // Au clavier : la ville choisie, puis le champ de l’adresse, puis le bouton.
-  await onglet.getByRole('radio', { name: choisie }).focus();
-  await onglet.keyboard.press('Tab');
-  await expect(onglet.locator('#attente-mail')).toBeFocused();
-  await onglet.keyboard.press('Tab');
-  await expect(onglet.locator('#attente button[type="submit"]')).toBeFocused();
+// « Ta ville » se choisit d’abord, puis l’adresse et le bouton : dans l’ordre de lecture comme au clavier, sur les pages de
+// ville. Sur l’accueil au téléphone, c’est l’inverse, voulu (accueil.css : le bouton doit tenir dans le premier écran) :
+// l’adresse et le bouton d’abord, les villes dessous, et le clavier suit l’écran. Dans les deux cas, l’ordre du clavier est
+// celui de l’écran. La ville choisie se voit sans la couleur : une coche dessinée devant son nom.
+const verifierLOrdre = async (onglet, choisie, { villesEnDernier = false } = {}) => {
+  if (villesEnDernier) {
+    // À l’écran : le champ, puis le bouton (côte à côte ou l’un sous l’autre), puis les villes en dessous des deux.
+    const [champ, bouton, villes] = await onglet.locator('#attente').evaluate((f) => ['#attente-mail', 'button[type="submit"]', '.attente__villes'].map((s) => {
+      const r = f.querySelector(s).getBoundingClientRect();
+      return { haut: r.top, bas: r.bottom, gauche: r.left };
+    }));
+    expect(champ.haut < bouton.haut || (champ.haut === bouton.haut && champ.gauche < bouton.gauche), 'le champ avant le bouton').toBe(true);
+    expect(villes.haut, 'les villes sous le champ').toBeGreaterThanOrEqual(champ.bas);
+    expect(villes.haut, 'les villes sous le bouton').toBeGreaterThanOrEqual(bouton.bas);
+    // Au clavier, le même ordre : le champ de l’adresse, le bouton, puis la ville choisie.
+    await onglet.locator('#attente-mail').focus();
+    await onglet.keyboard.press('Tab');
+    await expect(onglet.locator('#attente button[type="submit"]')).toBeFocused();
+    await onglet.keyboard.press('Tab');
+    await expect(onglet.getByRole('radio', { name: choisie })).toBeFocused();
+  } else {
+    expect(await onglet.locator('#attente').evaluate((f) => {
+      const avant = (a, b) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+      const villes = f.querySelector('.attente__villes');
+      return [avant(villes, f.querySelector('.attente__etiquette')), avant(villes, f.querySelector('#attente-mail')), avant(villes, f.querySelector('button[type="submit"]'))];
+    })).toEqual([true, true, true]);
+    // Au clavier : la ville choisie, puis le champ de l’adresse, puis le bouton.
+    await onglet.getByRole('radio', { name: choisie }).focus();
+    await onglet.keyboard.press('Tab');
+    await expect(onglet.locator('#attente-mail')).toBeFocused();
+    await onglet.keyboard.press('Tab');
+    await expect(onglet.locator('#attente button[type="submit"]')).toBeFocused();
+  }
   // Une coche devant la ville choisie, aucune devant les autres.
   const coches = await onglet.locator('.attente__ville span').evaluateAll((puces) => puces.map((p) => {
     const avant = getComputedStyle(p, '::before');
@@ -333,10 +352,10 @@ test.describe('l’ordre du formulaire', () => {
   });
 
   for (const [chemin, choisie] of [['/', 'Paris'], ['/regarder-le-match/marseille/', 'Marseille']]) {
-    test(`${chemin} : « Ta ville » avant l’adresse et le bouton, au clavier aussi ; une coche sur la ville choisie`, async ({ page }) => {
+    test(`${chemin} : l’ordre de l’écran est celui du clavier (« Ta ville » avant l’adresse et le bouton, sauf sur l’accueil au téléphone) ; une coche sur la ville choisie`, async ({ page }) => {
       await page.setViewportSize({ width: 360, height: 800 });
       await page.goto(`${serveur.adresse}${chemin}`);
-      await verifierLOrdre(page, choisie);
+      await verifierLOrdre(page, choisie, { villesEnDernier: chemin === '/' });
       await page.getByRole('radio', { name: 'Lille' }).check();
       expect(await page.locator('.attente__ville span').evaluateAll((puces) => puces.map((p) => getComputedStyle(p, '::before').content !== 'none'))).toEqual(VILLES.map((v) => v === 'Lille'));
     });

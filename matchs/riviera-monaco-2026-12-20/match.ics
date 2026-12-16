@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxqc1srf001ibgp10m7krfhq@baromatch.fr
+DTSTAMP:20261216T170922Z
+SEQUENCE:0
+DTSTART:20261220T163000Z
+DTEND:20261220T183000Z
+SUMMARY:Riviera – Monaco
+DESCRIPTION:Coupe de France · Riviera FC – AS Monaco\nCoup d’envoi dim
+ anche 20 décembre à 17:30\, heure de Paris.\nLa page du match : https:/
+ /baromatch.fr/matchs/riviera-monaco-2026-12-20/
+URL:https://baromatch.fr/matchs/riviera-monaco-2026-12-20/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxqc1sr9001abgp1tqfc5oty@baromatch.fr
+DTSTAMP:20261216T170922Z
+SEQUENCE:0
+DTSTART:20261220T134500Z
+DTEND:20261220T154500Z
+SUMMARY:Paris FC – Sochaux-Montbéliard
+DESCRIPTION:Coupe de France · Paris FC – FC Sochaux-Montbéliard\nCoup d
+ ’envoi dimanche 20 décembre à 14:45\, heure de Paris.\nLa page du matc
+ h : https://baromatch.fr/matchs/paris-fc-sochaux-montbeliard-2026-12-20/
+URL:https://baromatch.fr/matchs/paris-fc-sochaux-montbeliard-2026-12-20/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

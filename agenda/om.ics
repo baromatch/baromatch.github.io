@@ -3,13 +3,27 @@ VERSION:2.0
 PRODID:-//Baromatch//Ton club dans ton agenda//FR
 CALSCALE:GREGORIAN
 X-WR-CALNAME:OM · Baromatch
-X-WR-CALDESC:OM : les matchs au programme de Baromatch (Ligue 1 et Ligue E
- uropa)\, à l’heure de Paris\, pour l’instant jusqu’au dimanche 31 j
- anvier. Pas de Coupe de France ni de match amical pour l’instant. Un mat
- ch reporté ou annulé reste sept jours\, marqué comme tel. https://barom
- atch.fr/agenda/
+X-WR-CALDESC:OM : les matchs au programme de Baromatch (Ligue 1\, Coupe de
+  France et Ligue Europa)\, à l’heure de Paris\, pour l’instant jusqu
+ ’au dimanche 31 janvier. Pas de match amical pour l’instant. Un match 
+ reporté ou annulé reste sept jours\, marqué comme tel. https://baromatc
+ h.fr/agenda/
 X-PUBLISHED-TTL:PT6H
 REFRESH-INTERVAL;VALUE=DURATION:PT6H
+BEGIN:VEVENT
+UID:cmxqc1src001ebgp15mryurry@baromatch.fr
+DTSTAMP:20261216T170922Z
+SEQUENCE:0
+DTSTART:20261220T134500Z
+DTEND:20261220T154500Z
+SUMMARY:Castanet – OM
+DESCRIPTION:Coupe de France · US Castanet – Olympique de Marseille\nCoup
+  d’envoi dimanche 20 décembre à 14:45\, heure de Paris.\nLa page du ma
+ tch : https://baromatch.fr/matchs/castanet-om-2026-12-20/
+URL:https://baromatch.fr/matchs/castanet-om-2026-12-20/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
 BEGIN:VEVENT
 UID:cmwjbtsnv0028i2y6zt58n4pu@baromatch.fr
 DTSTAMP:20261116T215824Z

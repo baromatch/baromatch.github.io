@@ -138,3 +138,6 @@ html.tourne, html.tourne * { cursor: grabbing; user-select: none; }
 .bas__pause--flotte { position: fixed; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 3; }
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) { .temps--recit { justify-content: center; padding: 0 0 0 max(40px, 5.5vw); } }
 @media (prefers-reduced-transparency: reduce) { .recit { background: var(--nuit); } }
+
+/* La pause flottante passe au-dessus des cartes des temps suivants. */
+.temps[data-temps="ici"] { z-index: 2; }

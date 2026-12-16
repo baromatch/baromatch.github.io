@@ -92,12 +92,12 @@ saccader, et ne disent rien de la fluidité en temps réel, mesurée par la gard
 
 ![Bande de 8 images, téléphone](../preuves/b-accueil-telephone-defilement-bande.webp)
 
-- Ordinateur 1440 × 900 : `../preuves/b-accueil-ordinateur-defilement.mp4` (2,2 Mo, réencodé en H.264 plus compressé pour tenir sous 4 Mo)
+- Ordinateur 1440 × 900 : `../preuves/b-accueil-ordinateur-defilement.mp4` (2,3 Mo, réencodé en H.264 plus compressé pour tenir sous 4 Mo)
 
 ![Bande de 8 images, ordinateur](../preuves/b-accueil-ordinateur-defilement-bande.webp)
 
 **La garde sur la page entière** : 37 tenus, 0 non tenus. Défilement (une mesure, pas une barrière ; échelle 1, processeur ÷4,
-rendu logiciel, 3D allumée) : médiane 16,7 ms, 5 % les plus lents 33,3 ms, 339 images, 4,3 écrans, scène vivante.
+rendu logiciel, 3D allumée) : médiane 16,7 ms, 5 % les plus lents 33,3 ms, 341 images, 4,3 écrans, scène vivante.
 
 ## Les chiffres (garde du laboratoire, `node .labo/exception/outils/garde.mjs B accueil`)
 
@@ -106,13 +106,13 @@ tenus, 0 non tenus (depuis l'étape 4, la garde contrôle aussi le CLS une fois 
 
 | Contrôle | B, premier écran | Seuil |
 |---|---|---|
-| Poids au chargement, avant la 3D (texte en gzip, police comprise) | 173,3 Ko, 6 requêtes (dont l'écran de l'appli, 15 Ko) | 180 Ko |
+| Poids au chargement, avant la 3D (texte en gzip, police comprise) | 174,8 Ko, 6 requêtes (dont l'écran de l'appli, 15 Ko) | 180 Ko |
 | Scripts au chargement (non compressés) | 4,4 Ko | 16 Ko |
-| Poids de la 3D, scène comprise (compressé) | 14,8 Ko | à dire |
+| Poids de la 3D, scène comprise (compressé) | 15,6 Ko (l'écran du match compris) | à dire |
 | Image fixe (l'affiche, plus gros affichage) | 44,2 Ko au téléphone (780 × 1688), 75,3 Ko sur ordinateur (1600 × 1000) | dans le poids |
-| Plus gros affichage, 4G lente et processeur ÷4 émulés (médiane de 3) | 736 ms (l'accueil d'aujourd'hui : 1 496 ms, mesuré pareil) | pas plus lent qu'aujourd'hui |
+| Plus gros affichage, 4G lente et processeur ÷4 émulés (médiane de 3) | 776 ms (l'accueil d'aujourd'hui : 1 496 ms, mesuré pareil) | pas plus lent qu'aujourd'hui |
 | CLS | 0 | 0 |
-| Première seconde de la scène, échelle 1 | 52,0 images/s (rendu logiciel) | 30, sinon l'image fixe |
+| Première seconde de la scène, échelle 1 | 53,0 images/s (rendu logiciel) | 30, sinon l'image fixe |
 | Replis vers l'image fixe | mouvement réduit, économie de données, deviceMemory 2, sans WebGL, première seconde sous 30 images/s : tous tenus | tous |
 | Arrêts | pause au clavier, hors écran, onglet caché : 0 image en 1 s | 0 |
 | Échelle de dessin | écran à l'échelle 3 : toile à l'échelle 2 | Math.min(dpr, 2) |
@@ -128,7 +128,7 @@ tenus, 0 non tenus (depuis l'étape 4, la garde contrôle aussi le CLS une fois 
 
 « Comme livrée » : Lighthouse n'a pas de carte graphique ; la page lit le nom du rendu, voit un rendu logiciel et garde l'image fixe, comme pour un visiteur sans carte graphique. « 3D forcée » (`?preuve`) : ce qui coûte, c'est le blocage (total-blocking-time, puis interactive et max-potential-fid) ; chaque image de la scène attend le rendu logiciel sur le fil principal, temps que la simulation multiplie par 4. Sur un téléphone avec sa puce graphique, ce temps-là n'existe pas : à vérifier sur un vrai téléphone. La 3D est demandée vers 80 ms (observé, sans ralentissement).
 
-**Défilement** (une mesure, pas une barrière ; échelle 1, processeur ÷4, rendu logiciel, 3D allumée) : toute la page, premier écran et quatre temps : médiane 16,7 ms, 5 % les plus lents 33,3 ms, 339 images, 4,3 écrans, scène vivante.
+**Défilement** (une mesure, pas une barrière ; échelle 1, processeur ÷4, rendu logiciel, 3D allumée) : toute la page, premier écran et quatre temps : médiane 16,7 ms, 5 % les plus lents 33,3 ms, 341 images, 4,3 écrans, scène vivante.
 
 ## Le plan de recherche (l'accueil)
 
@@ -163,9 +163,23 @@ fan : juste, juste, juste · patron de bar : juste, juste, juste · marque : jus
 
 **Corrigé après la critique** : le match que la vitrine passe (« Alvène – Orvèle · 21:00 », « Exemple », leurs insignes aux couleurs de la lueur) ; la phrase de l'appli sous le titre ; le contraste du texte sur les façades claires ; les flèches du clavier tournent le quartier (dit dans la description de la scène) ; « Proposer mon bar » ; « Exemple · scène imaginée, deux clubs inventés » ; la pause qui garde sa place (le CLS de 0,020 venait d'elle) ; la 3D qui refuse le rendu logiciel.
 
-**Corrigé ensuite** (après cette critique, pas encore relu par une critique ; les notes ci-dessus datent d'avant) : le coup d'envoi (la vitrine passe de la lumière d'attente à celle du match, une fois, à l'arrivée) ; l'écran « Ce soir » de l'appli dans son cadre de verre, au premier écran.
+**Corrigé ensuite** (après la première critique ; les notes ci-dessus datent d'avant) : le coup d'envoi (la vitrine passe de la lumière d'attente à celle du match, une fois, à l'arrivée) ; l'écran « Ce soir » de l'appli dans son cadre de verre, au premier écran.
 
-**Pas encore fait** : « Pour les bars », la presse ; le défilement n'a pas encore été relu par une critique à froid, et Lighthouse n'a pas été refait depuis ; « Exemple » et Pause sous le premier écran d'un téléphone court.
+**Critique à froid neuve, à la reprise** (un poste à part, qui n'a eu que les captures, les films, les bandes et ces fichiers, jamais le raisonnement de qui construit ; elle a vu tout le défilement). Barre : 9 partout.
+
+| Plaisir | Interaction | Innovation | Visuel et graphisme | Inclusivité | Impact |
+|---|---|---|---|---|---|
+| 7 | 6 | 7 | 6 | 6 | 7 |
+
+Aucun 9 : la barre n'est toujours pas atteinte.
+
+**Les dix règles** : 1, 3, 4, 7, 8 tenues · 2, tenue de peu (l'écran publié de l'appli garde ses propres marques ambre à côté de « Me prévenir ») · 5, tenue en partie · 6, non tenue à l'arrivée (l'écran du match restait vide, d'un cyan uni) · 9, **non tenue avec la scène** (Lighthouse bas quand la 3D tourne en rendu logiciel ; comme livrée, la page garde l'image fixe sans carte graphique) · 10, tenue.
+
+**Les trois secondes** (ce que c'est / pour qui / quoi faire) : fan, patron de bar, passant : juste, juste, juste · marque : juste, absent, absent (voulu).
+
+**Corrigé après elle** : l'écran du match n'est plus vide : la pelouse, ses lignes et les vingt-deux joueurs en place au coup d'envoi, sans score (scène et images fixes) ; la pause passait sous la carte du temps suivant, elle passe au-dessus.
+
+**Pas corrigé** (faute de budget ; c'est le défaut bloquant qu'elle a nommé, en partie seulement levé) : la salle reste nue (murs orange unis, sol bleu uni, fans sans matière, ni lampes ni écharpes) ; sur ordinateur, des formes noires de fenêtres balaient une image du défilement ; l'écran publié de l'appli nomme les bars de démonstration de l'appli. « Pour les bars » et la presse ne sont pas faits pour B ; « Exemple » et Pause tombent sous le premier écran d'un téléphone court (799 px de haut).
 
 ## Ce qui est vrai, ce qui est « Exemple »
 

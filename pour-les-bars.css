@@ -404,4 +404,3 @@
 .salle-soir__horloge { color: var(--texte-doux); font-size: 0.75rem; font-weight: 600; letter-spacing: 0; }
 /* Le bandeau : la ligne tient à côté du bouton ; sur un téléphone, la seconde moitié s'efface (jamais de texte qui passe sous le bouton). */
 @container (max-width: 34rem){ .bandeau__plus{ display: none; } }
-@container (max-width: 14rem){ .bandeau__action{ min-width: 0; white-space: normal; text-align: center; } }

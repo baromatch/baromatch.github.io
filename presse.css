@@ -288,5 +288,3 @@
   .presse__apercu, .presse__disque { forced-color-adjust: none; }
 }
 
-/* Le bandeau (feuille.css) : à 200 % sur 320 px, « Écrire pour la presse » passe à la ligne plutôt que de sortir de l’écran. */
-@container (max-width: 14rem) { .bandeau__action { min-width: 0; white-space: normal; text-align: center; } }

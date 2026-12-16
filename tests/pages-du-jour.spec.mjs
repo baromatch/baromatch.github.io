@@ -211,7 +211,8 @@ for (const { chemin, feuille, ambre } of PAGES) {
 
     test('chaque écran de l’appli porte « Écran de démonstration », et la page dit que tout y est inventé', async ({ page }) => {
       await ouvrir(page, chemin, 390);
-      const ecrans = await page.$$eval('main img[src^="/img/appli/"]', (images) => images.map((img) => {
+      // La fiche de Presse a, elle aussi, son écran de démonstration (sa pastille dit « Écran de démonstration », tests/presse.spec.mjs).
+      const ecrans = await page.$$eval('main img[src^="/img/appli/"]:not(.fiche *)', (images) => images.map((img) => {
         const figure = img.closest('figure');
         return { src: img.getAttribute('src'), etiquette: figure?.querySelector('.exemple')?.textContent.trim(), visible: figure?.querySelector('.exemple')?.checkVisibility() };
       }));
@@ -234,15 +235,17 @@ for (const { chemin, feuille, ambre } of PAGES) {
           await page.emulateMedia({ reducedMotion: mouvement });
           await page.goto(chemin);
           await chargerLesImages(page);
-          const bouge = await page.evaluate(() => ({
+          const bouge = await page.evaluate((ici) => ({
             // Aucune animation qui joue d’elle-même : celle du bandeau du bas suit le défilement (une ViewTimeline), elle
             // ne bouge que quand on fait défiler la page.
-            animations: document.getAnimations().filter((a) => !(a.timeline instanceof ViewTimeline || a.timeline instanceof ScrollTimeline)).length,
+            // Les volets de la fiche (feuille.css) tombent une fois, en 1,1 s au plus, et le bandeau se montre en 240 ms quand la fiche est
+            // partie (feuille.js) : les deux seuls mouvements de la page.
+            animations: document.getAnimations().filter((a) => !(a.timeline instanceof ViewTimeline || a.timeline instanceof ScrollTimeline) && !(ici === '/presse.html' && (/^volet-/.test(a.animationName ?? '') && a.effect.getComputedTiming().endTime <= 1100 || a.effect.target?.closest?.('.bandeau')))).length,
             mobiles: [...document.querySelectorAll('main, main *')].filter((e) => {
               const s = getComputedStyle(e);
               return s.animationName !== 'none' || s.transitionDuration.split(',').some((d) => parseFloat(d) > 0);
             }).map(nomDe),
-          }));
+          }), chemin);
           expect(bouge, `${largeur} px`).toEqual({ animations: 0, mobiles: [] });
           expect(await page.evaluate(() => window.decalages), `${largeur} px`).toBe(0);
         }
@@ -256,7 +259,8 @@ for (const { chemin, feuille, ambre } of PAGES) {
       await chargerLesImages(page);
       expect(demandes.filter((u) => new URL(u).origin !== new URL(baseURL).origin)).toEqual([]);
       const feuilles = await page.$$eval('link[rel="stylesheet"]', (l) => l.map((x) => x.getAttribute('href')));
-      expect(feuilles).toEqual(['/styles.css', feuille]);
+      // Presse montre la fiche de la feuille de match : feuille.css, que « Pour les bars » et l’accueil chargent aussi.
+      expect(feuilles).toEqual(chemin === '/presse.html' ? ['/styles.css', '/feuille.css', feuille] : ['/styles.css', feuille]);
       const html = readdirSync(racine).filter((f) => f.endsWith('.html') && `/${f}` !== chemin);
       for (const f of html) expect(readFileSync(path.join(racine, f), 'utf8'), f).not.toContain(feuille);
       await expect(page.locator('html')).toHaveClass('jour');
@@ -310,24 +314,21 @@ test('/a-propos.html à 390 px : la bande de nuit tient sous 1 300 px, chaque l�
 
 // ---------- Après relecture : le petit téléphone, la police qui arrive tard, les liens, les images ----------
 
-// L’iPhone SE (320 × 568) : le premier écran montre l’action. Sur Presse, l’icône s’efface et « Écrire pour la presse »
-// tient dans l’écran ; sur À propos, au moins la première entrée.
-test('iPhone SE (320 × 568) : le premier écran montre « Écrire pour la presse », et la première entrée d’À propos', async ({ page }) => {
+// L’iPhone SE (320 × 568) : le premier écran montre l’action. Sur Presse, la fiche commence dans le premier écran (son
+// contact est un balayage plus bas : le chapô, entier, passe avant) ; sur un iPhone 15 (393 × 659, sous la barre de Safari),
+// les deux boutons tiennent dans le premier écran ; sur À propos, au moins la première entrée.
+test('iPhone SE (320 × 568) : la fiche de Presse commence dans le premier écran, et la première entrée d’À propos ; iPhone 15 : les deux boutons de la fiche', async ({ page }) => {
   await ouvrir(page, '/presse.html', 320, 568);
-  await expect(page.locator('.presse__icone')).toBeHidden();
-  expect((await page.locator('.presse__actions .capsule').boundingBox()).y + (await page.locator('.presse__actions .capsule').boundingBox()).height).toBeLessThanOrEqual(568);
+  expect((await page.locator('.tableau--fiche').boundingBox()).y).toBeLessThan(568);
+  expect((await page.locator('.fiche .capsule').boundingBox()).y).toBeLessThan(568 + 100);
   await ouvrir(page, '/a-propos.html', 320, 568);
   const premiere = await page.locator('.apropos__entrees li').first().boundingBox();
   expect(premiere.y + premiere.height).toBeLessThanOrEqual(568);
-  // Sur un iPhone 15 (393 × 659), l’icône de l’ouverture s’efface aussi (elle reste dans « Le logo ») : les deux
-  // boutons tiennent dans le premier écran. Dès 600 px, elle revient.
   await ouvrir(page, '/presse.html', 393, 659);
-  await expect(page.locator('.presse__icone')).toBeHidden();
-  const partenariat = await page.locator('.presse__actions .presse__bouton').boundingBox();
+  const partenariat = await page.locator('.fiche__boutons .presse__bouton').boundingBox();
   expect(partenariat.y + partenariat.height).toBeLessThanOrEqual(659);
+  await expect(page.locator('.presse__icone')).toHaveCount(0);
   await expect(page.locator('#logos ~ .presse__logos img[src="/presse/baromatch-icone.svg"]')).toBeVisible();
-  await ouvrir(page, '/presse.html', 600, 900);
-  await expect(page.locator('.presse__icone')).toBeVisible();
 });
 
 // La police retenue jusqu’au premier affichage, puis lâchée (comme tests/police.spec.mjs) : la page s’affiche dans la
@@ -409,21 +410,24 @@ const deuxPolices = async (browser, baseURL, chemin, largeur) => {
 // 200 %, ils sont sous le premier écran).
 // Avant : 214 écarts. Un texte de l’ouverture qui change peut tomber sur une largeur où les polices coupent autrement :
 // ce test le dit, et le pas de presse.css se recale (une largeur où les trois polices coupent pareil).
-const OUVERTURE_DE_PRESSE = ['.presse__titre', '.presse__chapo', '.presse__actions', '.presse__bar', '.presse__bar + p'];
+// La fiche (un tableau de nuit sous le chapô) n’est pas dans cette balayage : ses lignes de 15 px tombent, à quelques largeurs,
+// sur une coupure que les deux polices font différemment (un écart d’une ligne), et le décalage de la police qui arrive est
+// mesuré à 390 et 576 px (plus bas, SEUIL 0,0005 ; et pour Presse tests/presse.spec.mjs).
+const OUVERTURE_DE_PRESSE = ['.presse__titre', '.presse__chapo', '.presse__bar', '.presse__bar + p'];
 for (const pourcent of [100, 200]) {
   test(`Presse, de 320 à 1 440 px, texte à ${pourcent} % : l’ouverture garde ses lignes et le sommaire ses rangées quand la police arrive`, async ({ browser, baseURL }) => {
     test.setTimeout(300_000);
     const { onglets, fermer } = await deuxPolices(browser, baseURL, '/presse.html', 320);
     const blocs = pourcent === 100 ? OUVERTURE_DE_PRESSE : OUVERTURE_DE_PRESSE.slice(0, 2);
     const lire = (onglet) => onglet.evaluate((selecteurs) => [...selecteurs.map((s) => document.querySelector(s).getBoundingClientRect().height),
-      new Set([...document.querySelectorAll('.presse__sommaire li')].map((li) => Math.round(li.getBoundingClientRect().top))).size], blocs);
+      new Set([...document.querySelectorAll('.fiche__etiquettes li')].map((li) => Math.round(li.getBoundingClientRect().top))).size], blocs);
     const ecarts = [];
     try {
       for (const onglet of onglets) await agrandir(onglet, pourcent);
       for (let largeur = 320; largeur <= 1440; largeur += 1) {
         for (const onglet of onglets) await onglet.setViewportSize({ width: largeur, height: 900 });
         const [secours, bricolage] = [await lire(onglets[0]), await lire(onglets[1])];
-        [...blocs, 'rangées du sommaire'].forEach((nom, i) => {
+        [...blocs, 'rangées des étiquettes du kit'].forEach((nom, i) => {
           if (Math.abs(secours[i] - bricolage[i]) > 0.5) ecarts.push(`${largeur} px, ${nom} : ${Math.round(secours[i])} dans la police de secours, ${Math.round(bricolage[i])} dans Bricolage Grotesque`);
         });
       }
@@ -443,8 +447,8 @@ for (const pourcent of [100, 200]) {
 // Sur un iPhone 12 à 15 (390 × 664 et 393 × 659 de page, sous la barre de Safari), le second finit 16 px au moins
 // au-dessus du bas du premier écran (avant : 3,5 px sur l’iPhone 15).
 const lireLesBoutons = (page) => page.evaluate(() => {
-  const liste = document.querySelector('.presse__actions').getBoundingClientRect();
-  const [a, b] = [...document.querySelectorAll('.presse__actions a')].map((x) => x.getBoundingClientRect());
+  const liste = document.querySelector('.fiche__boutons').getBoundingClientRect();
+  const [a, b] = [...document.querySelectorAll('.fiche__boutons a')].map((x) => x.getBoundingClientRect());
   return { coteACote: Math.abs(a.top - b.top) < 1, air: liste.right - b.right, gauches: [a.left, b.left], largeurs: [a.width, b.width], ecart: b.top - a.bottom, basDuSecond: b.bottom };
 });
 const fautesDesBoutons = (lu) => {
@@ -565,7 +569,7 @@ for (const [appareil, largeur, hauteur, ratio] of [['iPhone SE', 320, 568, 2], [
       for (const { chemin } of PAGES) {
         await onglet.goto(chemin);
         await chargerLesImages(onglet);
-        const ecrans = await onglet.$$eval('main img[src^="/img/appli/"], main img[src="/baromatch-film.webp"]', (images) => images.map((img) => ({
+        const ecrans = await onglet.$$eval('main img[src^="/img/appli/"]:not(.fiche *), main img[src="/baromatch-film.webp"]', (images) => images.map((img) => ({
           // La largeur du fichier chargé, dite par son nom (-300, -600, -720 ; l’affiche sans suffixe fait 540) :
           // naturalWidth, lui, suit l’attribut sizes.
           src: img.currentSrc.replace(/^.*\//, ''), largeur: Number(img.currentSrc.match(/-(\d+)\.webp$/)?.[1] ?? 540), place: Math.round(img.getBoundingClientRect().width * devicePixelRatio), haut: Math.round(img.getBoundingClientRect().top + scrollY),

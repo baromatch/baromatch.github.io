@@ -6,7 +6,7 @@
 <!-- Politique de sécurité (GitHub Pages ne permet pas d’en-tête) : seulement les fichiers du site, aucun script (les
      données structurées ne s’exécutent pas). Une retouche d’un script ou d’un style en ligne change son empreinte :
      tests/politique-de-securite.spec.mjs donne la nouvelle. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>Presse et partenariats : le kit de Baromatch</title>
 <meta name="description" content="Le kit de Baromatch, l’appli gratuite pour trouver un bar qui diffuse ton match à Paris : logos, écrans, affiche du film, texte à copier et contact.">
 <meta name="robots" content="max-image-preview:large">
@@ -17,6 +17,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/feuille.css">
 <link rel="stylesheet" href="/presse.css">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
@@ -36,7 +37,7 @@
  {"@type": "AboutPage", "@id": "https://baromatch.fr/presse.html#page", "url": "https://baromatch.fr/presse.html",
   "name": "Presse et partenariats : le kit de Baromatch",
   "description": "Le kit de Baromatch, l’appli gratuite pour trouver un bar qui diffuse ton match à Paris : logos, écrans, affiche du film, texte à copier et contact.",
-  "inLanguage": "fr-FR", "dateModified": "2026-11-01", "isPartOf": {"@id": "https://baromatch.fr/#site"}, "about": {"@id": "https://baromatch.fr/#organisation"},
+  "inLanguage": "fr-FR", "dateModified": "2026-12-16", "isPartOf": {"@id": "https://baromatch.fr/#site"}, "about": {"@id": "https://baromatch.fr/#organisation"},
   "breadcrumb": {"@id": "https://baromatch.fr/presse.html#fil"}},
  {"@type": "Organization", "@id": "https://baromatch.fr/#organisation", "name": "Baromatch", "url": "https://baromatch.fr/",
    "slogan": "Ton match. Ton bar. Ce soir.",
@@ -70,32 +71,62 @@
 </header>
 <!-- entete:fin -->
 
+<aside class="bandeau" aria-label="Écrire à Baromatch" data-bandeau inert>
+<div class="bandeau__barre">
+<p class="bandeau__texte">Presse et partenariats<span class="bandeau__plus"> · le fondateur te répond</span></p>
+<a class="bandeau__action" href="mailto:contact@baromatch.fr?subject=Presse%20%E2%80%93%20Baromatch">Écrire pour la presse</a>
+</div>
+</aside>
+
 <main id="contenu" class="presse">
   <section class="presse__ouverture page" aria-labelledby="titre">
     <div class="presse__ouverture-texte">
       <p class="surtitre">Presse et partenariats</p>
       <h1 class="presse__titre" id="titre">Tout pour parler de Baromatch</h1>
-      <p class="presse__chapo">Baromatch est une appli gratuite pour les fans de foot&nbsp;: choisir un match, trouver un bar qui le diffuse, garder sa place, puis garder la soirée en souvenir. En test sur iPhone et Android, bientôt sur les stores. Ici&nbsp;: le logo, les écrans, le film à regarder et un texte à copier.</p>
-      <ul class="presse__actions">
-        <li><a class="capsule" href="mailto:contact@baromatch.fr?subject=Presse%20%E2%80%93%20Baromatch">Écrire pour la presse</a></li>
-        <li><a class="presse__bouton" href="mailto:contact@baromatch.fr?subject=Partenariat%20%E2%80%93%20Baromatch">Écrire pour un partenariat</a></li>
-      </ul>
+      <p class="presse__chapo">Baromatch est une appli gratuite pour les fans de foot&nbsp;: choisir un match, trouver un bar qui le diffuse, garder sa place, puis garder la soirée en souvenir. En test sur iPhone et Android, bientôt sur les stores.</p>
+    </div>
+    <section class="tableau tableau--fiche panneau" id="fiche" data-tableau aria-labelledby="fiche-titre">
+      <div class="tableau__tete">
+        <h2 class="tableau__quand" id="fiche-titre">La fiche de Baromatch</h2>
+        <p class="tableau__lieu">Paris d’abord</p>
+      </div>
+      <dl class="fiche">
+        <div class="fiche__ligne">
+          <dt>Écrire</dt>
+          <dd><span class="fiche__dit">Le fondateur te répond.</span> <a class="fiche__adresse" href="mailto:contact@baromatch.fr">contact@<wbr>baromatch.fr</a>
+            <span class="fiche__boutons" data-action><a class="capsule" href="mailto:contact@baromatch.fr?subject=Presse%20%E2%80%93%20Baromatch">Écrire pour la presse</a><a class="presse__bouton" href="mailto:contact@baromatch.fr?subject=Partenariat%20%E2%80%93%20Baromatch">Écrire pour un partenariat</a></span></dd>
+        </div>
+        <div class="fiche__ligne">
+          <dt>Le kit</dt>
+          <dd><a class="fiche__kit-lien" href="#logos">Tout le kit, à télécharger</a></dd>
+        </div>
+        <div class="fiche__ligne">
+          <dt>Ce qu’il n’est pas</dt>
+          <dd><a class="fiche__nest-pas" href="#n-est-pas">Ni paris, ni alcool à gagner, ni écusson ni logo de compétition&nbsp;; aucun bar ne paie pour passer devant.</a></dd>
+        </div>
+        <div class="fiche__ligne fiche__ligne--chiffre">
+          <dt>Pour qui</dt>
+          <dd><span class="tableau__heure"><span class="volets" aria-hidden="true"><span class="volet"><b data-n="1">1</b></span><span class="volet"><b data-n="8">8</b></span></span></span> <span>L’appli est pour les fans de 18 ans et plus, et gratuite pour eux.</span></dd>
+        </div>
+        <div class="fiche__ligne">
+          <dt>À prendre</dt>
+          <dd>
+            <ul class="fiche__kit">
+              <li><a href="/presse/baromatch-logo-fond-clair.svg" download><img src="/presse/baromatch-logo-fond-clair.svg" width="1122" height="220" alt=""><span>Le logo<span class="visuellement-cache"> (SVG, à télécharger)</span></span></a></li>
+              <li><a href="/presse/ecran-ce-soir-demonstration.png" download><img src="/img/appli/ce-soir-300.webp" srcset="/img/appli/ce-soir-300.webp 300w, /img/appli/ce-soir-600.webp 600w" sizes="(min-width: 1000px) 196px, (min-width: 600px) 30vw, (max-width: 359px) 13rem, 44vw" width="300" height="649" loading="lazy" decoding="async" alt=""><span>Écran de démonstration<span class="visuellement-cache"> (PNG, à télécharger)</span></span></a></li>
+              <li><a href="#film"><span class="fiche__lecture" aria-hidden="true"></span><span>Le film<span class="visuellement-cache"> (à regarder, plus bas)</span></span></a></li>
+            </ul>
+            <ul class="fiche__etiquettes" aria-label="Le kit, section par section">
+              <li><a href="#logos">Logo</a></li><li><a href="#ecrans">Écrans</a></li><li><a href="#film">Film</a></li><li><a href="#partenariats">Partenariats</a></li><li><a href="#couleurs">Couleurs</a></li><li><a href="#texte">Texte</a></li>
+            </ul>
+          </dd>
+        </div>
+      </dl>
+    </section>
+    <div class="presse__ouverture-reste">
       <p class="presse__bar">Tu tiens un bar&nbsp;? <a href="/pour-les-bars.html#proposer">Proposer mon bar</a></p>
       <p>Les logos, les captures, l’affiche et le texte à copier de cette page peuvent être repris pour parler de Baromatch&nbsp;: les images sans les modifier, le texte sans en changer le sens.</p>
     </div>
-    <img class="presse__icone" src="/presse/baromatch-icone.svg" width="1024" height="1024" alt="">
-    <nav class="presse__sommaire" aria-label="Sur cette page">
-      <ul>
-        <li><a href="#logos">Logo</a></li>
-        <li><a href="#ecrans">Écrans</a></li>
-        <li><a href="#film">Film</a></li>
-        <li><a href="#partenariats">Partenariats</a></li>
-        <li><a href="#couleurs">Couleurs</a></li>
-        <li><a href="#texte">Texte</a></li>
-        <li><a href="#n-est-pas">Ce qu’il n’est pas</a></li>
-        <li><a href="#contact">Écrire</a></li>
-      </ul>
-    </nav>
   </section>
 
   <section class="presse__bloc page" aria-labelledby="logos">
@@ -271,7 +302,7 @@
     </figure>
   </section>
 
-  <section class="presse__bloc page" aria-labelledby="contact">
+  <section class="presse__bloc page" id="ecrire" aria-labelledby="contact" data-action>
     <h2 class="presse__titre-section" id="contact">Écrire à Baromatch</h2>
     <ul class="presse__ecrire">
       <li>
@@ -284,7 +315,7 @@
       </li>
     </ul>
     <p class="presse__secours">Ta messagerie ne s’ouvre pas&nbsp;? Écris à <span class="presse__adresse">contact@<wbr>baromatch.fr</span> avec l’objet «&nbsp;Presse – Baromatch&nbsp;» ou «&nbsp;Partenariat – Baromatch&nbsp;».</p>
-    <p class="document__date">Mise à jour le 1er novembre 2026</p>
+    <p class="document__date">Mise à jour le 16 décembre 2026</p>
   </section>
 </main>
 <!-- pied:debut -->
@@ -375,5 +406,6 @@
 </div>
 </footer>
 <!-- pied:fin -->
+<script src="/feuille.js" defer></script>
 </body>
 </html>

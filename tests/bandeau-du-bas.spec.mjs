@@ -169,7 +169,7 @@ const verifierLaPage = async (onglet, chemin, cas) => {
     let bas = 0;
     let quoi = '';
     for (const e of document.body.querySelectorAll('*')) {
-      if (e.matches('.pied, .menu, .menu *, .visuellement-cache, .visuellement-cache *, .lien-evitement, script, style, noscript, noscript *')) continue;
+      if (e.matches('.pied, .menu, .menu *, .bandeau, .bandeau *, .visuellement-cache, .visuellement-cache *, .lien-evitement, script, style, noscript, noscript *')) continue;
       const s = getComputedStyle(e);
       if (s.position === 'fixed' || s.visibility === 'hidden') continue;
       const r = e.getBoundingClientRect();

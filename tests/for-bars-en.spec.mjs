@@ -363,6 +363,38 @@ test.describe('what the page says', () => {
     expect(await page.locator('header.entete').getAttribute('lang')).toBe('fr');
     expect(await page.locator('footer.pied').getAttribute('lang')).toBe('fr');
   });
+
+  test('the tablet draws each place once: 23 arrived, 7 still expected, 18 without a booking, 5 still open on Baromatch in a look of their own, 27 for the rest of the room, and its label names each kind', async ({ page }) => {
+    await page.goto(PAGE);
+    const scene = page.locator('#evening .veillee__scene');
+    // A dotted path (stroke-dasharray "0 13") draws floor(length / 13) + 1 dots for each of its segments (h<length>).
+    const points = await scene.evaluate((svg) => {
+      const comptes = {};
+      for (const path of svg.querySelectorAll('path[stroke-dasharray="0 13"]')) {
+        const couleur = path.getAttribute('stroke');
+        const segments = [...path.getAttribute('d').matchAll(/M[\d.]+ [\d.]+h([\d.]+)/g)];
+        comptes[couleur] = (comptes[couleur] ?? 0) + segments.reduce((n, [, longueur]) => n + Math.floor(Number(longueur) / 13) + 1, 0);
+      }
+      return comptes;
+    });
+    const GRILLE = '#2C2F3B';
+    const ECRAN = '#12141B'; // the tablet’s screen: a path in it only hollows a dot into a ring
+    const { [GRILLE]: grille, [ECRAN]: creux = 0, '#7EE2B0': arrives, '#8E94E8': attendus, '#F7F7F9': sansReservation, ...autres } = points;
+    expect(grille, 'the grey grid under the places: 80').toBe(80);
+    expect(arrives, 'arrived with Baromatch').toBe(23);
+    expect(attendus, 'still expected').toBe(7);
+    expect(sansReservation, 'without a booking').toBe(18);
+    const [[couleurLibres, libres], ...reste] = Object.entries(autres);
+    expect(reste, 'one look of their own, no more').toEqual([]);
+    expect(libres, 'still open on Baromatch').toBe(5);
+    expect(creux === 0 || creux === libres, 'the ring’s hollow covers only those 5').toBe(true);
+    const [rouge, vert, bleu] = [1, 3, 5].map((i) => parseInt(couleurLibres.slice(i, i + 2), 16));
+    expect(Math.max(rouge, vert, bleu) - Math.min(rouge, vert, bleu), 'not grey').toBeGreaterThan(40);
+    expect(rouge > 200 && vert > 120 && vert < 215 && bleu < 110, 'not amber (the image has none)').toBe(false);
+    expect(grille - arrives - attendus - sansReservation - libres, 'the rest of the room').toBe(27);
+    const label = await scene.getAttribute('aria-label');
+    expect(label).toContain('those arrived with Baromatch, those still expected, those without a booking, those still open on Baromatch, and the rest of the room');
+  });
 });
 
 // ---------- Le résumé de la confidentialité ----------

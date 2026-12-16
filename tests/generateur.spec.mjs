@@ -1921,6 +1921,26 @@ test.describe('l’Action « Pages des matchs » et IndexNow', () => {
     expect(await publierLesPages({ ...commun, ...gh })).toBe('en cours');
     expect(gh.appels.length).toBeLessThanOrEqual(2 + 40);
     expect(gh.appels.some((a) => a === `GET ${LISTE}`)).toBe(true);
+
+    // Une publication « queued » du commit n’est pas finie : on la suit, puis elle est en ligne.
+    gh = fauxGitHub({ ...demande, [`GET ${LATEST}`]: [echec()], [`GET ${LISTE}`]: [[{ status: 'queued', commit: 'ccc' }, echec()], [{ status: 'built', commit: 'ccc' }, echec()]] });
+    expect(await publierLesPages({ ...commun, ...gh })).toBe('publie');
+    // La nouvelle publication du commit pas encore listée (la liste ne tient que l’ancienne d’un autre commit) : on
+    // attend ; dès qu’elle est en ligne, « publie ».
+    gh = fauxGitHub({ ...demande, [`GET ${LATEST}`]: [echec()], [`GET ${LISTE}`]: [[{ status: 'built', commit: 'vieux' }], [{ status: 'built', commit: 'ccc' }, echec()]] });
+    expect(await publierLesPages({ ...commun, ...gh })).toBe('publie');
+
+    // L’adresse suivie est celle d’une publication précise, annulée ; « latest » est du commit et en erreur aussi :
+    // la liste décide (une publication du commit en cours, puis en ligne).
+    const SUIVIE = `https://api.github.com/repos/${DEPOT}/pages/builds/4242`;
+    gh = fauxGitHub({
+      [`POST https://api.github.com/repos/${DEPOT}/pages/builds`]: [{ url: SUIVIE, status: 'queued' }],
+      [`GET ${SUIVIE}`]: [echec('Build cancelled')],
+      [`GET ${LATEST}`]: [echec('Build cancelled')],
+      [`GET ${LISTE}`]: [[echec('Build cancelled'), { status: 'building', commit: 'ccc' }], [{ status: 'built', commit: 'ccc' }, echec('Build cancelled')]],
+    });
+    expect(await publierLesPages({ ...commun, ...gh })).toBe('publie');
+    expect(gh.appels.filter((a) => a === `GET ${LISTE}`)).toHaveLength(2);
   });
 
   test('IndexNow : la clé servie à la racine, seulement les adresses du site, une erreur qui n’arrête rien', async () => {

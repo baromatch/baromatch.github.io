@@ -122,9 +122,9 @@ tenus, 0 non tenus (depuis l'étape 4, la garde contrôle aussi le CLS une fois 
 
 | Page | Performance | Accessibilité | Plus gros affichage | Blocage | CLS | Total | Scripts |
 |---|---|---|---|---|---|---|---|
-| L'accueil d'aujourd'hui | 95 | 100 | 2 708 ms | 82 ms | 0 | 284,9 Ko | 14,8 Ko |
-| B, comme livrée | 99 | 100 | 1 954 ms | 0 ms | 0 | 210,9 Ko | 43,0 Ko |
-| B, 3D forcée en rendu logiciel | 69 | 100 | 1 953 ms | 5 416 ms | 0,020 (corrigé : 0) | 210,2 Ko | 42,4 Ko |
+| L'accueil d'aujourd'hui | 95 | 100 | 2 710 ms | 0 ms | 0 | 287,1 Ko | 15,3 Ko |
+| B, comme livrée (l'accueil entier, à la fin de la reprise) | 99 | 100 | 2 032 ms | 0 ms | 0 | 238,8 Ko | 47,8 Ko |
+| B, 3D forcée en rendu logiciel (mesure d'avant la reprise, pas refaite) | 69 | 100 | 1 953 ms | 5 416 ms | 0,020 (corrigé : 0) | 210,2 Ko | 42,4 Ko |
 
 « Comme livrée » : Lighthouse n'a pas de carte graphique ; la page lit le nom du rendu, voit un rendu logiciel et garde l'image fixe, comme pour un visiteur sans carte graphique. « 3D forcée » (`?preuve`) : ce qui coûte, c'est le blocage (total-blocking-time, puis interactive et max-potential-fid) ; chaque image de la scène attend le rendu logiciel sur le fil principal, temps que la simulation multiplie par 4. Sur un téléphone avec sa puce graphique, ce temps-là n'existe pas : à vérifier sur un vrai téléphone. La 3D est demandée vers 80 ms (observé, sans ralentissement).
 

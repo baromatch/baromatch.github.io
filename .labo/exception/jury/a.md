@@ -2,7 +2,7 @@
 
 Dossier du jury, à lire à froid. Tout ce qui est montré ici vit dans le laboratoire (`.labo/exception/A/`, noindex,
 lié de nulle part) ; rien n'est en ligne. État : l'accueil, du premier écran jusqu'au coup d'envoi, sa scène 3D, ses images fixes et sa garde
-et le premier écran de « Pour les bars » (le temps de jour et la presse viennent ensuite).
+et le premier écran de « Pour les bars » (pas encore faits : le temps de jour de l'accueil, la presse, la page d'un match).
 
 ## La fiche de marque
 
@@ -87,9 +87,9 @@ Chromium headless de la machine, rendu WebGL logiciel (SwiftShader) pour tout ce
 
 | Page | Performance | Accessibilité | Plus gros affichage | Blocage | CLS | Total | Scripts |
 |---|---|---|---|---|---|---|---|
-| L'accueil d'aujourd'hui | 95 | 100 | 2 708 ms | 82 ms | 0 | 284,9 Ko | 14,8 Ko |
-| A, comme livrée | 100 | 100 | 1 805 ms | 0 ms | 0 | 185,9 Ko | 44,0 Ko |
-| A, 3D forcée en rendu logiciel | 70 | 100 | 1 803 ms | 2 744 ms | 0 | 185,2 Ko | 43,4 Ko |
+| L'accueil d'aujourd'hui | 95 | 100 | 2 710 ms | 0 ms | 0 | 287,1 Ko | 15,3 Ko |
+| A, comme livrée (l'accueil entier, à la fin de la reprise) | 100 | 100 | 1 878 ms | 0 ms | 0 | 210,9 Ko | 46,6 Ko |
+| A, 3D forcée en rendu logiciel (mesure d'avant la reprise, pas refaite) | 70 | 100 | 1 803 ms | 2 744 ms | 0 | 185,2 Ko | 43,4 Ko |
 
 « Comme livrée » : Lighthouse n'a pas de carte graphique ; la page lit le nom du rendu, voit un rendu logiciel et garde l'image fixe, comme pour un visiteur sans carte graphique. « 3D forcée » (`?preuve`) : ce qui coûte, c'est le blocage (total-blocking-time, puis interactive et max-potential-fid) ; chaque image de la scène attend le rendu logiciel sur le fil principal, temps que la simulation multiplie par 4. Sur un téléphone avec sa puce graphique, ce temps-là n'existe pas : à vérifier sur un vrai téléphone. La 3D est demandée vers 80 ms (observé, sans ralentissement).
 

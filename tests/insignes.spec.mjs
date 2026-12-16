@@ -252,11 +252,14 @@ test.describe('la copie du générateur de l’appli', () => {
     expect(insignes.badgeSpecFor('juventus-fc').code).toBe('JUV');
     expect(insignes.badgeSpecFor('borussia-dortmund').noTrim).toBe(true);
     expect(insignes.badgeSpecFor('nottingham-forest-fc').shorts).toEqual({ colour: '#FFFFFF' });
-    // Un nom de club n’est plus qu’un nom : jamais deux clubs sur le même code dans la table, sauf les clubs neutres, qui ont leurs lettres.
+    // Jamais deux clubs sur le même code dans la table ; les sigles déposés ne sont jamais le code d’un club : sa ville (PSG→PAR, OM→MAR, OL→LYO).
     const codes = insignes.CLUB_BADGE_SLUGS.map((slug) => insignes.badgeSpecFor(slug).code);
     expect(codes.every((code) => /^[A-Z]{3}$/.test(code))).toBe(true);
-    // Les sigles déposés ne sont jamais le code d’un club : sa ville (PSG→PAR, OM→MAR, OL→LYO).
-    for (const code of ['PSG', 'OM', 'OL', 'OLM']) expect(codes, code).not.toContain(code);
+    expect(new Set(codes).size).toBe(codes.length);
+    expect(insignes.badgeSpecFor('paris-saint-germain').code).toBe('PAR');
+    expect(insignes.badgeSpecFor('olympique-de-marseille').code).toBe('MAR');
+    expect(insignes.badgeSpecFor('olympique-lyonnais').code).toBe('LYO');
+    expect(codes).not.toContain('PSG');
   });
 
   test('la provenance dit quels modules l’exporteur a écrits lui-même : les détails de l’appli ne sont pas copiés', () => {
@@ -281,6 +284,7 @@ test.describe('la copie du générateur de l’appli', () => {
     expect(ecarts({ sources: ['https://fr.wikipedia.org (coordonnées du stade : « 40° 49′ 41″ N, 14° 11′ 35″ E »)'] })).toEqual([]);
     expect(ecarts({ sources: ['https://fr.wikipedia.org/wiki/Stade_Exemple (ville : « Naples »)'] })).toEqual(['ssc-napoli.sources']);
     expect(ecarts({ sources: [] })).toEqual(['ssc-napoli.sources']);
+    expect(ecarts({ sources: ['https://fr.wikipedia.org (coordonnées du stade : « Stade Exemple »)'] })).toEqual(['ssc-napoli.sources']);
   });
 
   // La table des sources de l’appli, lue comme l’exportation la lit : une copie de ses sources écrites comme dans
@@ -331,6 +335,9 @@ export const CLUB_BADGE_SPECS = Object.fromEntries([${fiches}].map((entry) => [e
       .toBe('https://en.wikipedia.org (coordonnées du stade : « 35°6′52″N 33°21′46″E »)');
     expect(reduireUneSource('https://fr.wikipedia.org/wiki/AC_Milan (ville : « Siège : Via Aldo Rossi, 8 20149 Milan » ; fondation : « Fondation : 16 décembre 1899 »)')).toBeNull();
     expect(reduireUneSource('https://www.acmilan.com/en')).toBeNull();
+    // Une citation qui n’est pas des coordonnées écrites comme une page les écrit n’est pas copiée (un nom, une note, une adresse), même dans la forme d’une source.
+    expect(reduireUneSource('https://fr.wikipedia.org/wiki/Page (coordonnées du stade : « Stade Exemple, rue de la Gare » ; lu le 8 décembre 2026)')).toBeNull();
+    expect(reduireUneSource('https://fr.wikipedia.org/wiki/Page (ville : « x ; coordonnées du stade : « 45° 28′ 41″ N, 9° 07′ 26″ E » » ; coordonnées du stade : « note à relire »)')).toBe('https://fr.wikipedia.org (coordonnées du stade : « 45° 28′ 41″ N, 9° 07′ 26″ E »)');
     expect(reduireUneSource('une note sans adresse (coordonnées du stade : « 45° 28′ 41″ N, 9° 07′ 26″ E »)')).toBeNull();
   });
 

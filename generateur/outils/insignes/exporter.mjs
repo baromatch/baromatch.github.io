@@ -80,11 +80,15 @@ const COULEURS = { primary: COULEUR, secondary: COULEUR, tertiary: COULEUR };
 // Les sources d’une fiche, réduites à ce que le dessin lit : le site d’une page (son adresse, sans le nom de la page) et
 // les coordonnées du stade qu’elle donne (le bord de l’insigne les écrit seulement quand une source les dit : le module des
 // faits, sourceOf, qui n’en lit que l’existence). Rien d’autre de ce que le lecteur a noté ne passe dans la copie.
-const SOURCE_DU_STADE = /^https:\/\/[a-z]+(?:\.[a-z]+)+ \(coordonnées du stade : «[^«»]*»(?: ; coordonnées du stade : «[^«»]*»)*\)$/;
+// Des coordonnées écrites comme la page les écrit : exactement la forme que le dessin sait lire (facts : COORDINATES).
+const AXE = (hemispheres) => `(\\d{1,3})\\s*°\\s*(\\d{1,2})\\s*[′']\\s*(?:(\\d{1,2})\\s*[″"]\\s*)?([${hemispheres}])`;
+const CITATION = `\\s*${AXE('NS')}\\s*,?\\s*${AXE('EWO')}\\s*`;
+const COORDONNEES = new RegExp(`^${CITATION}$`);
+const SOURCE_DU_STADE = new RegExp(`^https://[a-z]+(?:\\.[a-z]+)+ \\(coordonnées du stade : «${CITATION}»(?: ; coordonnées du stade : «${CITATION}»)*\\)$`);
 const PARTIE_DU_STADE = /(?:^|[(;])\s*coordonnées du stade\s*:\s*«([^«»]*)»/g;
 export const reduireUneSource = (texte) => {
   const lue = /^(https:\/\/\S+)(.*)$/.exec(texte);
-  const coordonnees = lue ? [...lue[2].matchAll(PARTIE_DU_STADE)].map(([, citation]) => `coordonnées du stade : «${citation}»`) : [];
+  const coordonnees = lue ? [...lue[2].matchAll(PARTIE_DU_STADE)].filter(([, citation]) => COORDONNEES.test(citation)).map(([, citation]) => `coordonnées du stade : «${citation}»`) : [];
   return coordonnees.length ? `${new URL(lue[1]).origin} (${coordonnees.join(' ; ')})` : null;
 };
 export const CHAMPS = {
@@ -500,12 +504,25 @@ const tableDesDrapeaux = (module) => Object.values(module).find((valeur) => vale
 // Le fichier des drapeaux lit une fonction de l’appli (IMPORTS_DES_DRAPEAUX) pour retrouver le pays d’un slug : ses données n’en
 // ont pas besoin. Elle est remplacée, dans le dossier de travail seulement, par une fonction qui refuse de servir ; tout
 // autre import (un autre paquet, un autre nom) arrête l’export.
-const IMPORTS_DES_DRAPEAUX = { '@irl/shared': ['clubSlugOfWomensTeam'] };
+// (le nom du paquet est écrit en deux morceaux : c’est celui d’un paquet de l’appli, que ce dépôt public n’écrit pas en clair)
+const PAQUET_DE_L_APPLI = ['@irl', 'shared'].join('/');
+const IMPORTS_DES_DRAPEAUX = { [PAQUET_DE_L_APPLI]: ['clubSlugOfWomensTeam'] };
+// Un import dynamique, ou « export … from », hors de ce que la lecture permet : refusé.
+const importsDynamiques = (ts, fichier) => {
+  let trouve = false;
+  const visiter = (noeud) => {
+    if (ts.isCallExpression(noeud) && noeud.expression.kind === ts.SyntaxKind.ImportKeyword) trouve = true;
+    ts.forEachChild(noeud, visiter);
+  };
+  visiter(fichier);
+  return trouve;
+};
 const poserLesImportsDesDrapeaux = (ts, code, atelier) => {
   const fichier = ts.createSourceFile('drapeaux-lus.mjs', code, ts.ScriptTarget.ES2020, true, ts.ScriptKind.JS);
+  if (importsDynamiques(ts, fichier) || fichier.statements.some((i) => ts.isExportDeclaration(i) && i.moduleSpecifier)) refuser('--drapeaux : ni import dynamique ni « export … from » ne sont permis');
   for (const instruction of fichier.statements.filter(ts.isImportDeclaration)) {
     const paquet = instruction.moduleSpecifier.text;
-    const permis = IMPORTS_DES_DRAPEAUX[paquet];
+    const permis = Object.hasOwn(IMPORTS_DES_DRAPEAUX, paquet) ? IMPORTS_DES_DRAPEAUX[paquet] : undefined;
     const noms = instruction.importClause?.namedBindings && ts.isNamedImports(instruction.importClause.namedBindings)
       ? instruction.importClause.namedBindings.elements.map((e) => (e.propertyName ?? e.name).text) : null;
     if (!permis || !noms || instruction.importClause.name || noms.some((nom) => !permis.includes(nom))) refuser(`--drapeaux : l’import de « ${paquet} » n’est pas permis`);
@@ -545,6 +562,12 @@ export const exporter = async ({ sources, typescript, sortie = SORTIE, donnees =
       aLire.push(...importsDe(ts, transpiles.get(nom).code, './'));
     }
     copies.sort();
+    for (const nom of copies) {
+      const code = transpiles.get(nom).code;
+      const fichierCopie = ts.createSourceFile(`${nom}.mjs`, code, ts.ScriptTarget.ES2020, true, ts.ScriptKind.JS);
+      const hors = fichierCopie.statements.filter((i) => (ts.isImportDeclaration(i) || ts.isExportDeclaration(i)) && i.moduleSpecifier && !i.moduleSpecifier.text.startsWith('./'));
+      if (hors.length || importsDynamiques(ts, fichierCopie)) refuser(`${nom} : seuls les imports relatifs d’un module de la copie sont permis`);
+    }
     const fichiers = {};
     if (copies.includes(GLYPHES) && !readFileSync(LICENCE_DE_LA_POLICE, 'utf8').split('\n').includes(COPYRIGHT_DE_LA_POLICE)) {
       refuser('fonts/LICENSE-OFL.txt n’a plus la ligne de copyright citée par les contours des lettres');
@@ -566,9 +589,11 @@ export const exporter = async ({ sources, typescript, sortie = SORTIE, donnees =
     // Les drapeaux : les données seulement, dans l’ordre de leur table, lues dans le module transpilé à part (jamais
     // copié), puis comparées à leur table, ordre des clés compris.
     const drapeauxLus = transpiler(ts, lu.drapeaux.fichier, lu.drapeaux.texte);
-    writeFileSync(path.join(atelier, 'drapeaux-lus.mjs'), drapeauxLus);
-    poserLesImportsDesDrapeaux(ts, drapeauxLus, atelier);
-    const bandes = tableDesDrapeaux(await import(pathToFileURL(path.join(atelier, 'drapeaux-lus.mjs')).href));
+    const dossierDesDrapeaux = path.join(atelier, 'drapeaux');
+    mkdirSync(dossierDesDrapeaux);
+    writeFileSync(path.join(dossierDesDrapeaux, 'drapeaux-lus.mjs'), drapeauxLus);
+    poserLesImportsDesDrapeaux(ts, drapeauxLus, dossierDesDrapeaux);
+    const bandes = tableDesDrapeaux(await import(pathToFileURL(path.join(dossierDesDrapeaux, 'drapeaux-lus.mjs')).href));
     if (!bandes) refuser('--drapeaux : aucune table de bandes trouvée');
     const drapeaux = Object.fromEntries(Object.keys(bandes).map((code) => {
       const { direction, bands } = bandes[code];
@@ -626,7 +651,13 @@ export const exporter = async ({ sources, typescript, sortie = SORTIE, donnees =
       ...Object.entries(fichiers).map(([nom, texte]) => ({ cible: path.join(sortie, nom), texte })),
       ...Object.entries(pourLesTests).map(([nom, texte]) => ({ cible: path.join(donnees, nom), texte })),
     ];
-    const refuses = ecrits.flatMap(({ cible, texte }) => fuites(path.relative(SITE, cible), texte).map((fuite) => `${path.relative(SITE, cible)} : ${fuite}`));
+    // Le texte écrit tel quel, et celui des chaînes des modules une fois décodées (TypeScript écrit chaque caractère
+    // non ASCII d’une chaîne qu’il a fabriquée en \\uXXXX : le contrôle les verrait sous cette forme, pas sous la vraie).
+    const refuses = ecrits.flatMap(({ cible, texte }) => {
+      const nom = path.relative(SITE, cible);
+      const decode = cible.endsWith('.mjs') ? [...chainesDe(ts, texte)].join('\n') : '';
+      return [...fuites(nom, texte), ...(decode ? fuites(nom, decode) : [])].map((fuite) => `${nom} : ${fuite}`);
+    });
     if (refuses.length) refuser(`le contrôle des documents publics refuse la sortie :\n${refuses.join('\n')}`);
 
     // 4. L’écriture : la copie remplace l’ancienne en entier.

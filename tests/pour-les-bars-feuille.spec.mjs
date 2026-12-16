@@ -80,7 +80,8 @@ test.describe('le tableau de la soirée du bar', () => {
     // Le comptoir : une image décrite, « Exemple », la tablette entière ; aucun texte sur l’image qui ne soit celui de la tablette.
     const comptoir = tableau.locator('svg[role="img"]');
     await expect(comptoir).toHaveAttribute('aria-label', /^Exemple : le comptoir d’un bar vu de derrière, et sa tablette/);
-    expect(await comptoir.evaluate((s) => [...s.querySelectorAll('text')].map((t) => t.textContent))).toEqual(['41', '23', '7', 'dans le bar', 'arrivés', 'attendus']);
+    // Aucun texte sur l’image (MUST 6) : les chiffres sont sur les volets et dans la phrase, pas sur la tablette.
+    expect(await comptoir.evaluate((s) => [...s.querySelectorAll('text')].map((t) => t.textContent))).toEqual([]);
     // « Écran de démonstration » au bord du cadre, jamais sur l’écran.
     await expect(tableau.locator('.veillee__note')).toContainText('Écran de démonstration');
     expect(`${await tableau.innerText()} ${await comptoir.getAttribute('aria-label')}`).not.toMatch(ALCOOL);

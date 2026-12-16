@@ -6,12 +6,11 @@
 // jour en toutes lettres, qui restent vrais même lus en retard.
 // Règle : pas d’heure confirmée et à venir, pas de tableau. Un match déjà joué, reporté, annulé ou à l’heure provisoire garde
 // son en-tête sur le papier, qui dit l’état en mots. Les halos ne s’allument que si les deux clubs ont un disque.
-// Les volets, les halos et leurs règles sont ceux de l’accueil (feuille.css), copiés dans tableau.css : cette feuille-là
-// n’est pas chargée par les pages générées.
+// Les volets, les halos et leurs règles sont ceux de l’accueil (feuille.css), copiés dans regarder.css (« Le tableau des pages
+// générées ») : feuille.css n’est pas chargée par les pages générées.
 import { heureDeParis } from './heure.mjs';
 import { clubDuDisque, dessinDe } from './insigne.mjs';
 
-export const FEUILLE_DU_TABLEAU = '/tableau.css';
 const HEURE_DE_PARIS = { fr: 'Heure de Paris', en: 'Paris time' };
 // « Ce soir » : le tableau annonce le premier coup d’envoi de la soirée, pas un match en particulier.
 export const PREMIER_COUP_D_ENVOI = 'Premier coup d’envoi · heure de Paris';

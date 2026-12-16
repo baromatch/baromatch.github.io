@@ -12,7 +12,6 @@ import { adresseDe, ancreDeLaSoiree, blocJsonLd, cheminDuBar, cheminDuMatch, che
 import { baliseDeLaMesure, lireLaMesure, politiqueAvecLaMesure } from './mesure.mjs';
 import { blocPartager, SCRIPT_DU_PARTAGE } from './partage.mjs';
 import { identifiantsUniques, insigne, paireDInsignes, TAILLES } from './insigne.mjs';
-import { FEUILLE_DU_TABLEAU } from './tableau.mjs';
 
 // form-action : la liste d’attente des pages de ville part vers Formspree, sans JavaScript (attente.mjs).
 export const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action https://formspree.io";
@@ -82,8 +81,6 @@ const avecLePartage = (corps, { partage, titre, chemin, textesDuPartage }) => (p
 // (identifiantsUniques).
 export const page = ({ cadre, marque, avecPresse, titre, description, chemin, indexable, jsonld, corps, image, partage, scripts, feuilles, langue = 'fr', textesDuPartage }) => {
   const contenu = avecLePartage(corps, { partage, titre, chemin, textesDuPartage });
-  // Le tableau de nuit (tableau.mjs) a sa feuille de style, chargée par les seules pages qui en ont un.
-  if (contenu.includes('<div class="tableau panneau">')) feuilles = [...(feuilles ?? []), FEUILLE_DU_TABLEAU];
   const action = pageDuGenerateurAvecLAction(chemin, marque);
   return identifiantsUniques(insecables(`${tete({ titre, description, chemin, indexable, jsonld, image, partage, scripts, feuilles, langue, mesure: lireLaMesure(marque) })}${entete(cadre, { chemin, action, cible: cibleDeLAction(contenu), langue })}
 

@@ -1,7 +1,7 @@
-// Le tableau des pages générées (generateur/tableau.mjs, tableau.css) : la feuille de match de l’accueil sur la page d’un
+// Le tableau des pages générées (generateur/tableau.mjs, regarder.css) : la feuille de match de l’accueil sur la page d’un
 // match, d’un club, d’une compétition et de « Ce soir », en français et en anglais. Il n’existe que pour une heure confirmée
 // et à venir ; ses halos que pour deux clubs dont on connaît les couleurs ; son texte tient 4,5:1 sur le pire halo de chaque
-// club ; sa feuille de style n’est chargée que par les pages qui l’ont.
+// club ; ses règles sont dans regarder.css, sans feuille de plus.
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -48,15 +48,16 @@ test.describe('quand il paraît', () => {
     expect(html.match(/class="regarder-quand"/g)).toHaveLength(1);
     // Les chiffres se lisent sans script : écrits dans la page, et dans data-n.
     expect(t.match(/<b data-n="(\d)">\1<\/b>/g)).toHaveLength(4);
-    expect(html).toContain('<link rel="stylesheet" href="/tableau.css">');
+    // Ses règles sont dans regarder.css, que la page charge déjà : pas de feuille de plus (un aller-retour de plus au chargement).
+    expect(html).not.toContain('/tableau.css');
+    expect(html).toContain('<link rel="stylesheet" href="/regarder.css">');
   });
 
-  test('l’heure provisoire, le match reporté : l’en-tête reste sur le papier, sans tableau ni feuille de style', () => {
+  test('l’heure provisoire, le match reporté : l’en-tête reste sur le papier, sans tableau', () => {
     for (const id of ['t-provisoire', 't-reporte']) {
       const page = pageDuMatch(id);
       expect(page, id).toBeTruthy();
       expect(page.contenu, id).not.toContain('class="tableau panneau"');
-      expect(page.contenu, id).not.toContain('/tableau.css');
       expect(page.contenu, id).toContain('<p class="regarder-quand">');
     }
     expect(tableauPossible({ heureConfirmee: true, statut: null }, { passe: true })).toBe(false);
@@ -84,11 +85,11 @@ test.describe('quand il paraît', () => {
     expect(tableauDe(en)).not.toMatch(/pub|pint|beer|drink|bar\b/i);
   });
 
-  test('aucune page n’a deux tableaux, et la feuille de style n’est chargée que par les pages qui en ont un', () => {
+  test('aucune page n’a deux tableaux, et aucune ne charge une feuille de plus pour lui', () => {
     for (const page of site.pages) {
       const n = (page.contenu.match(/class="tableau panneau"/g) ?? []).length;
       expect(n, page.chemin).toBeLessThanOrEqual(1);
-      expect(page.contenu.includes('href="/tableau.css"'), page.chemin).toBe(n === 1);
+      expect(page.contenu, page.chemin).not.toContain('tableau.css');
     }
   });
 
@@ -126,9 +127,11 @@ test.describe('lisible sur ses halos', () => {
   });
 });
 
-test.describe('sa feuille de style', () => {
-  const css = readFileSync(path.join(racine, 'tableau.css'), 'utf8');
-  test('légère (6,6 Ko au plus de CSS), sans « ! », sans couleur ambre, sans image ni @import', () => {
+test.describe('ses règles, dans regarder.css', () => {
+  const regarder = readFileSync(path.join(racine, 'regarder.css'), 'utf8');
+  const css = regarder.match(/\/\* ===== Le tableau des pages générées[\s\S]*?===== Fin du tableau ===== \*\//)?.[0] ?? '';
+  test('légères (7 Ko au plus de CSS), sans « !important », sans couleur ambre, sans image ni @import', () => {
+    expect(css.length).toBeGreaterThan(3000);
     expect(Buffer.byteLength(css)).toBeLessThan(7000);
     expect(css).not.toMatch(/!\s*important|@import|url\(|#FFB13D/i);
   });

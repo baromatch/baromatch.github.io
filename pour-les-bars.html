@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- La politique, règle par règle : tests/pour-les-bars.spec.mjs (POLITIQUE), qui donne aussi l’empreinte du style. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-KC2n6pUDWSVE6hk0i14ZZSFfoXs+C0AfMJRCehjSZ5w='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-Xll8HaIBqKR5grTe591Bmnd7ZwWK+r777IaeIdrAOLU='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>Les soirs de match, ton bar sur Baromatch — Pour les bars</title>
 <meta name="description" content="Baromatch montre ton bar aux fans qui cherchent où regarder le match et garde leurs places. Gratuit pendant le lancement. Propose ton bar.">
 <meta name="robots" content="max-image-preview:large">
@@ -139,7 +139,7 @@ textarea.panier__champ { height: auto; min-height: 100px; padding: 13px 16px; li
 .mini::before { content: "–"; position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; }
 .mini:nth-child(2) { --t: 90ms; } .mini:nth-child(4) { --t: 180ms; } .mini:nth-child(5) { --t: 270ms; }
 .veillee__comptoir { margin: 0; }
-.veillee__scene { display: block; width: 100%; height: 100%; }
+.veillee__comptoir svg { display: block; width: 100%; height: 100%; }
 .veillee__note { margin: 6px 0 0; font-size: 0.8125rem; }
 @container (max-width: 18rem) { .veillee__chiffre { flex-wrap: wrap; } .etape { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
 @media (max-width: 959px) {

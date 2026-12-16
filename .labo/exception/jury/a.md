@@ -56,26 +56,26 @@ en bas à droite tant que la scène est à l'écran.
 
 Les deux films sont faits comme le premier : Playwright à l'échelle 1, sans ralentissement, image par image, en rendu
 logiciel, rien de simplifié. Ils ne peuvent pas saccader et ne disent rien de la fluidité en temps réel ; la garde la
-mesure au défilement, processeur ÷4 : médiane 33,3 ms entre deux images, 5 % les plus lents 33,4 ms, sur 4,3 écrans
+mesure au défilement, processeur ÷4 : médiane 16,7 ms entre deux images, 5 % les plus lents 33,3 ms, sur 4,3 écrans
 (30 images par seconde en rendu logiciel ; à vérifier sur un vrai téléphone).
 
 ![Bande de 8 images du défilement au téléphone](../preuves/a-accueil-telephone-defilement-bande.webp)
 
 ![Bande de 8 images du défilement sur ordinateur](../preuves/a-accueil-ordinateur-defilement-bande.webp)
 
-Pas encore fait (faute de budget) : le temps de jour après la salle (l'album, le pont vers les bars), l'écran de
-l'appli marqué « Écran de démonstration ».
+Pas encore fait (faute de budget) : le temps de jour après la salle (l'album, le pont vers les bars). L'écran de
+l'appli marqué « Écran de démonstration » est fait : il est au premier écran (plus bas, « Corrigé à la reprise »).
 
 ## Les chiffres (garde du laboratoire, `node .labo/exception/outils/garde.mjs A accueil`)
 
 Chromium headless de la machine, rendu WebGL logiciel (SwiftShader) pour tout ce qui touche la scène.
 
-| Contrôle | A, premier écran | Seuil |
+| Contrôle | A, l'accueil entier | Seuil |
 |---|---|---|
-| Poids au chargement, avant la 3D (texte en gzip, police comprise) | 131,4 Ko, 5 requêtes | 180 Ko |
-| Scripts au chargement (non compressés) | 3,0 Ko | 16 Ko |
-| Poids de la 3D, scène comprise (compressé) | 14,1 Ko | à dire |
-| Plus gros affichage, 4G lente et processeur ÷4 émulés (médiane de 3) | 620 ms (l'accueil d'aujourd'hui : 1 512 ms, mesuré pareil) | pas plus lent qu'aujourd'hui |
+| Poids au chargement, avant la 3D (texte en gzip, police comprise) | 149,1 Ko, 6 requêtes (l'écran de l'appli compris) | 180 Ko |
+| Scripts au chargement (non compressés) | 5,5 Ko | 16 Ko |
+| Poids de la 3D, scène comprise (compressé) | 14,4 Ko | à dire |
+| Plus gros affichage, 4G lente et processeur ÷4 émulés (médiane de 3) | 784 ms (l'accueil d'aujourd'hui : 1 532 ms, mesuré pareil) | pas plus lent qu'aujourd'hui |
 | CLS | 0 | 0 |
 | Première seconde de la scène, échelle 1 | 49 images/s (rendu logiciel) | 30, sinon l'image fixe |
 | Replis vers l'image fixe | mouvement réduit, économie de données, deviceMemory 2, sans WebGL, première seconde sous 30 images/s : tous tenus | tous |
@@ -93,7 +93,7 @@ Chromium headless de la machine, rendu WebGL logiciel (SwiftShader) pour tout ce
 
 « Comme livrée » : Lighthouse n'a pas de carte graphique ; la page lit le nom du rendu, voit un rendu logiciel et garde l'image fixe, comme pour un visiteur sans carte graphique. « 3D forcée » (`?preuve`) : ce qui coûte, c'est le blocage (total-blocking-time, puis interactive et max-potential-fid) ; chaque image de la scène attend le rendu logiciel sur le fil principal, temps que la simulation multiplie par 4. Sur un téléphone avec sa puce graphique, ce temps-là n'existe pas : à vérifier sur un vrai téléphone. La 3D est demandée vers 80 ms (observé, sans ralentissement).
 
-**Défilement** (une mesure, pas une barrière ; échelle 1, processeur ÷4, rendu logiciel, 3D allumée) : écart entre deux images, médiane 16,8 ms, 5 % les plus lents 33,4 ms ; la page ne fait encore qu'un écran et son pied.
+**Défilement** (une mesure, pas une barrière ; échelle 1, processeur ÷4, rendu logiciel, 3D allumée) : écart entre deux images, médiane 16,7 ms, 5 % les plus lents 33,3 ms, 337 images sur 4,3 écrans (le seuil, les quatre temps, le pied).
 
 ## Le plan de recherche (l'accueil)
 
@@ -130,8 +130,8 @@ Le film du premier écran (téléphone, 9 s, image par image comme les autres) :
 
 ![Bande de 8 images](../preuves/a-bars-telephone-premier-ecran-bande.webp)
 
-- **Garde** (`node .labo/exception/outils/garde.mjs A bars`) : 38 tenus, 0 non tenus. 171,7 Ko au chargement (seuil
-  260), scripts 4,0 Ko (seuil 68), HTML 38 290 octets (seuil 73 000), plus gros affichage 1 200 ms contre 1 176 ms pour
+- **Garde** (`node .labo/exception/outils/garde.mjs A bars`) : 38 tenus, 0 non tenus. 171,8 Ko au chargement (seuil
+  260), scripts 4,0 Ko (seuil 68), HTML 38 308 octets (seuil 73 000), plus gros affichage 1 196 ms contre 1 192 ms pour
   la page d'aujourd'hui mesurée pareil (dans la marge de la garde), CLS 0, la 3D 14,4 Ko compressés.
 - **Référencement** : titre « Les soirs de match, ton bar sur Baromatch — Pour les bars » ; description « Baromatch
   montre ton bar aux fans qui cherchent où regarder le match et garde leurs places. Gratuit pendant le lancement.
@@ -168,6 +168,33 @@ fan : juste, juste, juste · patron de bar : juste, juste, juste (par le lien) �
 - **L'appli dans son verre, au premier écran.** L'écran « Ce soir » déjà publié sur le site (Alvène – Orvèle à 21:00),
   dans le téléphone de verre du site, « Écran de démonstration » sur le bord du cadre, jamais sur l'écran ; à droite
   de l'action au téléphone, en bas à droite sur ordinateur, sans rien cacher de l'écran du bar.
+
+**Critique à froid neuve, à la reprise** (un poste à part, qui n'a eu que les captures, les films, les bandes et ces
+fichiers, jamais le raisonnement de qui construit). Barre : 9 partout.
+
+| Plaisir | Interaction | Innovation | Visuel et graphisme | Inclusivité | Impact |
+|---|---|---|---|---|---|
+| 7 | 6 | 6 | 7 | 7 | 7 |
+
+Aucun 9 : la barre n'est toujours pas atteinte.
+
+**Les dix règles** : 1 à 8 tenues (6, le pas de la soirée, la plupart du temps) · 9, **non tenue avec la scène**
+(Lighthouse 70 quand la 3D tourne en rendu logiciel ; comme livrée, la page garde l'image fixe sans carte graphique) ·
+10, tenue à l'accueil, non tenue sur « Pour les bars » (le menu ne se lisait pas sur l'en-tête sombre ; corrigé).
+
+**Les trois secondes** (ce que c'est / pour qui / quoi faire) : fan, patron de bar, passant : juste, juste, juste ·
+marque : juste, absent, absent (voulu : aucune place de partenaire tant qu'il n'y a pas d'offre).
+
+**Corrigé après elle** : ce fichier (l'écran de l'appli est fait ; une seule mesure du défilement) ; la pause passait
+sous la carte du temps suivant, elle passe au-dessus ; au téléphone, une image presque noire avant le premier temps :
+le premier temps arrive au milieu de l'écran ; le menu de « Pour les bars » se lit ; la pause n'est plus coupée en bas
+du premier écran de « Pour les bars ».
+
+**Pas corrigé** (faute de budget) : sur ordinateur, le disque clair d'une lampe toute proche, en haut à droite de
+« Pour les bars » ; la bande de « Pour les bars » montre huit images presque pareilles (la caméra y bouge peu) ;
+l'écran de démonstration nomme les bars de démonstration de l'appli à côté du bar anonyme (il faudrait le recadrer
+sur la carte du match). Le titre « Les soirs de match, ton bar sur Baromatch. », jugé proche d'un nom à éviter, est
+gardé : c'est mot pour mot le titre de la page en ligne.
 
 ## Ce qui est vrai, ce qui est « Exemple »
 

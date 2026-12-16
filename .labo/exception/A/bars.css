@@ -163,7 +163,7 @@ textarea.panier__champ { height: auto; min-height: 100px; padding: 13px 16px; li
 .conditions__suite { margin: 8px 0 0; }
 .lien-calme { display: inline-flex; align-items: center; min-height: 44px; color: var(--texte); font-weight: 650; text-decoration: underline; text-underline-offset: 0.2em; }
 
-.ouverture-a { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: calc(100vh - 72px); min-height: calc(100svh - 72px); overflow: hidden; background: #0A0B10; color: #F4F1EA; }
+.ouverture-a { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: calc(100vh - 104px); min-height: calc(100svh - 104px); overflow: hidden; background: #0A0B10; color: #F4F1EA; }
 .ouverture-a .scene { position: absolute; inset: 0; z-index: -2; background: #0A0B10; }
 .ouverture-a .scene__affiche img, .ouverture-a .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .ouverture-a .scene canvas { opacity: 0.01; transition: opacity 0.6s ease; }
@@ -195,3 +195,6 @@ body, body * { hyphens: manual !important; overflow-wrap: normal !important; wor
 .tete__menu a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; font-size: 0.875rem; font-weight: 600; text-decoration: none; color: var(--texte); }
 .tete__menu a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .tete { background: #0A0B10; color: #F4F1EA; }
+
+/* Le menu se lit sur l'en-tête sombre. */
+.tete .tete__menu a { color: #F4F1EA; }

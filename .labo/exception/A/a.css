@@ -138,3 +138,9 @@ a { color: inherit; }
 }
 /* Sur ordinateur, l'action suit le texte de près : le voile s'arrête au bas du texte et ne passe jamais sur elle. */
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) { .seuil::before { inset: -24px 0 0; } }
+
+/* La pause flottante passe au-dessus des cartes des temps suivants. */
+.temps--seuil { z-index: 2; }
+/* Au téléphone, le premier temps arrive au milieu de l'écran : pas d'image presque noire entre le seuil et lui. */
+.temps--recit[data-temps="vitrine"] { justify-content: center; }
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) { .temps--recit[data-temps="vitrine"] { justify-content: flex-end; } }

@@ -14,12 +14,20 @@ export const arreterLHorloge = async (page, instant) => {
   await page.clock.pauseAt(instant);
 };
 
-// Le jour du bloc « Les matchs de la semaine » enregistré dans index.html (data-aujourdhui), que le générateur réécrit
-// à chaque passage. Un test qui lit l’accueil tel qu’il est se place ce jour-là (11 h UTC), avant d’ouvrir la page :
-// lue plus tard, main.js efface les jours passés, puis, une semaine après, la barre et ses cartes ; le test ne lirait
-// plus ce qu’il vise, et tomberait seul un jour, sans que rien n’ait changé. Les minuteurs tournent comme d’habitude
-// (setFixedTime). Un accueil sans semaine (aucun match annoncé) n’a pas de jour : l’horloge reste.
-export const JOUR_DE_L_ACCUEIL = readFileSync(path.join(racine, 'index.html'), 'utf8').match(/data-aujourdhui="(\d{4}-\d{2}-\d{2})"/)?.[1] ?? null;
-export const auJourDeLAccueil = async (page) => {
-  if (JOUR_DE_L_ACCUEIL) await page.clock.setFixedTime(new Date(`${JOUR_DE_L_ACCUEIL}T11:00:00Z`));
+// Le jour de l’accueil : celui de la première colonne de la semaine dessinée (.sept__jour, data-jour), que le générateur
+// écrit dans le bloc « Les matchs de la semaine » à chaque passage, même quand aucun match n’est annoncé. Un test qui lit
+// l’accueil tel qu’il est se place ce jour-là (11 h UTC), avant d’ouvrir la page : lue plus tard, main.js efface les jours
+// passés, puis, une semaine après, la barre et ses cartes ; le test ne lirait plus ce qu’il vise, et tomberait seul un jour,
+// sans que rien n’ait changé. Les minuteurs tournent comme d’habitude (setFixedTime). Sans ce jour, une erreur : jamais
+// une horloge qui reste à l’heure réelle sans le dire (c’est ce qui est arrivé quand l’ancien repère data-aujourdhui a
+// disparu de l’accueil).
+const JOUR = /class="sept__jour[^"]*" data-jour="(\d{4}-\d{2}-\d{2})"/;
+export const jourDeLAccueil = (html) => {
+  const jour = JOUR.exec(html)?.[1];
+  if (!jour) throw new Error('l’accueil ne porte aucun jour (.sept__jour[data-jour]) : l’horloge des tests ne sait pas où se placer');
+  return jour;
+};
+// Par défaut, l’index.html du dépôt ; une autre page (un accueil fixe, tests/outils/accueils-fixes.mjs) s’il est donné.
+export const auJourDeLAccueil = async (page, html = readFileSync(path.join(racine, 'index.html'), 'utf8')) => {
+  await page.clock.setFixedTime(new Date(`${jourDeLAccueil(html)}T11:00:00Z`));
 };

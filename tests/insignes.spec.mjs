@@ -295,13 +295,12 @@ test.describe('les insignes, posés comme l’appli les pose', () => {
       .toBe(`${ouverture('insigne', 160, 160, '0 0 200 200')}${sansRacine(REFERENCES['paris-saint-germain@160/night'])}</svg>`);
   });
 
-  test('un club que l’appli ne connaît pas : son insigne neutre, le carton d’encre et les trois premières lettres de son nom', () => {
+  test('un club que l’appli ne connaît pas : aucun disque, son nom seul (jamais le carton d’encre ni ses initiales)', () => {
     const pafos = { slug: 'pafos-fc', nom: 'Pafos FC' };
     expect(insignes.badgeSpecFor(pafos.slug)).toBeUndefined();
-    expect(insigne(pafos, { taille: 30, fond: 'light', maintenant: JEUDI })).toBe(`${ouverture('insigne', 30, 30, '0 0 200 200')}${sansRacine(REFERENCES['neutre:Pafos FC@30/light'])}</svg>`);
-    expect(insignes.fallbackBadgeSpec(pafos.nom).code).toBe('PAF');
-    // Aucune couleur devinée : le carton d’encre, quel que soit le club.
-    expect(insigne(pafos, { taille: 30, fond: 'night', maintenant: JEUDI })).toContain('fill="#1B1D27"');
+    expect(insigne(pafos, { taille: 30, fond: 'light', maintenant: JEUDI })).toBe('');
+    expect(insigne(pafos, { taille: 30, fond: 'night', maintenant: JEUDI })).toBe('');
+    expect(paireDInsignes(pafos, { slug: 'paris-saint-germain', nom: 'PSG' }, { fond: 'light', maintenant: JEUDI })).toBe('');
   });
 
   test('une sélection garde son drapeau : des bandes égales dans un disque, l’anneau blanc à 18 %, aucune lettre ; à côté d’un club, deux dessins à 4 px', () => {
@@ -316,8 +315,8 @@ test.describe('les insignes, posés comme l’appli les pose', () => {
     // Sur un fond clair (que l’appli ne connaît pas pour un drapeau), l’anneau est le filet d’encre des insignes clairs :
     // la bande blanche ne se perd pas dans le papier.
     expect(insigne({ slug: 'nt-fr', nom: 'France' }, { taille: 30, fond: 'light', maintenant: JEUDI })).toBe(france.replace('rgba(255,255,255,0.18)', 'rgba(20,21,31,0.6)'));
-    // Une sélection que la table ne connaît pas : l’insigne neutre de son nom, comme dans l’appli.
-    expect(insigne({ slug: 'nt-zz', nom: 'Zedland' }, { taille: 30, fond: 'light', maintenant: JEUDI })).toContain('fill="#1B1D27"');
+    // Une sélection que la table ne connaît pas : aucun disque, son nom seul.
+    expect(insigne({ slug: 'nt-zz', nom: 'Zedland' }, { taille: 30, fond: 'light', maintenant: JEUDI })).toBe('');
     const paire = paireDInsignes({ slug: 'nt-fr', nom: 'France' }, { slug: 'paris-saint-germain', nom: 'PSG' }, { fond: 'light', maintenant: JEUDI });
     expect(paire).toMatch(/^<span class="insignes insignes--drapeau" aria-hidden="true"><svg class="insigne" width="30" height="30" viewBox="0 0 30 30"[^>]*>.*<\/svg><svg class="insigne" width="30" height="30" viewBox="0 0 200 200"[^>]*>.*<\/svg><\/span>$/);
     expect(paire).toContain(sansRacine(REFERENCES['paris-saint-germain@30/light']));
@@ -376,9 +375,9 @@ test.describe('les pages générées : les insignes là où l’appli les montre
     // Le PSG à l’extérieur sur deux pages : sur chacune, le dessin de l’appli, ses identifiants tels quels.
     expect(tete('/matchs/le-havre-psg-2026-10-30/')).toContain(`${seul('paris-saint-germain@58/light')}</div>`);
     expect(tete('/matchs/real-madrid-psg-2026-11-03/')).toContain(`${seul('paris-saint-germain@58/light')}</div>`);
-    // Une sélection : son drapeau ; un club inconnu de l’appli : son insigne neutre.
+    // Une sélection : son drapeau ; un club inconnu de l’appli : aucun disque (son nom seul, pas l’autre disque tout seul).
     expect(tete('/matchs/france-italie-2026-11-01/')).toContain('<div class="regarder-insignes"><svg class="insigne" width="58" height="58" viewBox="0 0 58 58"');
-    expect(tete('/matchs/monaco-pafos-2026-11-04/')).toContain(`${ouverture('insigne', 58, 58, '0 0 200 200')}${sansRacine(REFERENCES['neutre:Pafos FC@58/light'])}</svg></div>`);
+    expect(tete('/matchs/monaco-pafos-2026-11-04/')).not.toContain('regarder-insignes');
     // La page en anglais d’un match, de même.
     expect(pageDe('/en/matches/le-havre-psg-2026-10-30/')).toContain(`${seul('paris-saint-germain@58/light')}</div>`);
   });
@@ -391,6 +390,8 @@ test.describe('les pages générées : les insignes là où l’appli les montre
       const liens = [...p.contenu.matchAll(/<a class="regarder-matchs__match" href="(\/(?:en\/)?match(?:s|es)\/[^"]+-20\d\d-\d\d-\d\d\/)">([\s\S]*?)<\/a>/g)];
       expect(liens.length, p.chemin).toBeGreaterThan(0);
       for (const [, adresse, dedans] of liens) {
+        // Une ligne dont un club n’a pas de disque (Pafos) : les deux noms seuls, aucune paire.
+        if (!/^<(?:svg class="insignes"|span class="insignes)/.test(dedans)) { expect(dedans, `${p.chemin} → ${adresse}`).toMatch(/^[^<]*Pafos[^<]*$/); continue; }
         expect(dedans, `${p.chemin} → ${adresse}`).toMatch(/^(?:<svg class="insignes" width="64" height="30" viewBox="0 0 426\.6666666666667 200" aria-hidden="true" focusable="false">[\s\S]*?<\/svg>|<span class="insignes insignes--drapeau" aria-hidden="true">(?:<svg class="insigne" width="30" height="30"[\s\S]*?<\/svg>){2}<\/span>)<span class="regarder-matchs__nom">[^<]+<\/span>$/);
       }
     }
@@ -531,7 +532,7 @@ test.describe('les pages générées : les insignes là où l’appli les montre
 
   test('le fond des insignes suit le thème de chaque page : <html class="jour"> donne le clair, sinon la nuit ; sur une affiche, le clair', async () => {
     // Le fond, lu sur des dessins connus : un club, l’insigne neutre, un drapeau, une paire.
-    for (const club of [{ slug: 'paris-saint-germain' }, { slug: 'pafos-fc', nom: 'Pafos FC' }, { slug: 'nt-fr', nom: 'France' }]) {
+    for (const club of [{ slug: 'paris-saint-germain' }, { slug: 'ogc-nice', nom: 'OGC Nice' }, { slug: 'nt-fr', nom: 'France' }]) {
       for (const taille of [30, 58]) for (const fond of ['light', 'night']) expect(fondDuDessin(insigne(club, { taille, fond })), `${club.slug}, ${taille}, ${fond}`).toBe(fond);
     }
     for (const fond of ['light', 'night']) expect(fondDuDessin(paireDInsignes({ slug: 'le-havre-ac' }, { slug: 'rc-lens' }, { fond }))).toBe(fond);

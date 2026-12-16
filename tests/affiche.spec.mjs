@@ -407,7 +407,7 @@ test('la page des bars mène à l’affiche de la semaine, en haut de page à c�
   const avant = html.slice(0, html.indexOf('id="proposer"'));
   expect(avant.split('href="/matchs/affiche/"')).toHaveLength(3);
   expect(avant.indexOf(lien)).toBeLessThan(avant.indexOf('<a class="kit__lien" href="/matchs/affiche/">Imprimer l’affiche</a>'));
-  expect(html).toContain(`<a class="capsule" href="#proposer">Proposer mon bar</a>\n        ${lien}`);
+  expect(html).toContain(`<a class="capsule" href="#proposer">Proposer mon bar</a>\n          ${lien}`);
   expect(html.indexOf(lien)).toBeLessThan(html.indexOf('id="titre-marche"'));
 });
 

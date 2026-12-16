@@ -3,13 +3,28 @@ VERSION:2.0
 PRODID:-//Baromatch//Ton club dans ton agenda//FR
 CALSCALE:GREGORIAN
 X-WR-CALNAME:PSG · Baromatch
-X-WR-CALDESC:PSG : les matchs au programme de Baromatch (Ligue 1 et Ligue 
- des champions)\, à l’heure de Paris\, pour l’instant jusqu’au diman
- che 31 janvier. Pas de Coupe de France ni de match amical pour l’instant
- . Un match reporté ou annulé reste sept jours\, marqué comme tel. https
- ://baromatch.fr/agenda/
+X-WR-CALDESC:PSG : les matchs au programme de Baromatch (Ligue 1\, Coupe d
+ e France et Ligue des champions)\, à l’heure de Paris\, pour l’instan
+ t jusqu’au dimanche 31 janvier. Pas de match amical pour l’instant. Un
+  match reporté ou annulé reste sept jours\, marqué comme tel. https://b
+ aromatch.fr/agenda/
 X-PUBLISHED-TTL:PT6H
 REFRESH-INTERVAL;VALUE=DURATION:PT6H
+BEGIN:VEVENT
+UID:cmxqc1sr60016bgp1pk2m6480@baromatch.fr
+DTSTAMP:20261216T170922Z
+SEQUENCE:0
+DTSTART:20261219T200000Z
+DTEND:20261219T220000Z
+SUMMARY:La Saint-Pierre de Milizac – PSG
+DESCRIPTION:Coupe de France · La Saint-Pierre de Milizac – Paris Saint-G
+ ermain\nCoup d’envoi samedi 19 décembre à 21:00\, heure de Paris.\nLa 
+ page du match : https://baromatch.fr/matchs/la-saint-pierre-de-milizac-ps
+ g-2026-12-19/
+URL:https://baromatch.fr/matchs/la-saint-pierre-de-milizac-psg-2026-12-19/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
 BEGIN:VEVENT
 UID:cmwjbtsux002si2y6rvhyxxk4@baromatch.fr
 DTSTAMP:20261116T215824Z

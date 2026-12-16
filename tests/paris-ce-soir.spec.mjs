@@ -261,7 +261,7 @@ test.describe('l’accueil à 390 × 844', () => {
       const s = getComputedStyle(e);
       return { taille: parseFloat(s.fontSize), couleur: s.color, fond: getComputedStyle(document.body).backgroundColor };
     }));
-    expect(etiquettes).toHaveLength(3);
+    expect(etiquettes).toHaveLength(5);
     const lum = (c) => {
       const [r, g, b] = c.match(/\d+(\.\d+)?/g).slice(0, 3).map((v) => { const x = Number(v) / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });
       return 0.2126 * r + 0.7152 * g + 0.0722 * b;

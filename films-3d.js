@@ -40,11 +40,19 @@ function netteProche(nom, t) {
   return (meilleure - 0.5) / fps;
 }
 
+/* Les mots de la boîte disent ce qu'on voit : avec « Réduire les animations », une image fixe, pas un film. */
+function dire(etat) {
+  var m = etat.cadre, a = m.getAttribute("data-mots") || m.getAttribute("aria-label");
+  m.setAttribute("data-mots", a);
+  m.setAttribute("aria-label", calme.matches ? a.replace("un film de sept secondes, sans son.", "une image fixe, tirée d’un film de sept secondes.") : a);
+}
+
 function monter(film) {
   var nom = film.getAttribute("data-film"), cadre = film.querySelector(".bobine__cadre");
   if (!nom || !cadre || film.hasAttribute("data-film-pret")) return;
   film.setAttribute("data-film-pret", "");
   var etat = { film: film, nom: nom, cadre: cadre, video: null, bouton: null, vu: false, arrete: false, lance: !eco };
+  dire(etat);
 
   /* L'image fixe : AVIF, sinon WebP. */
   var picture = el("picture", { "aria-hidden": "true" }, cadre);
@@ -97,7 +105,12 @@ function fabriquer(etat) {
 function jouer(etat) {
   var v = etat.video;
   if (!v || etat.arrete || !etat.vu || doc.hidden || calme.matches) return;
-  var p = v.play(); if (p && p.catch) p.catch(function () {});
+  var p = v.play();
+  if (p && p.catch) p.catch(function () { /* lecture refusée : le bouton dit « Relancer », un toucher suffit */
+    if (!etat.video) return;
+    etat.arrete = true; etat.film.classList.add("en-pause");
+    if (etat.bouton) etat.bouton.setAttribute("aria-label", "Relancer le film");
+  });
 }
 function arreter(etat) { if (etat.video) etat.video.pause(); }
 function regler(etat) { if (etat.vu && !etat.arrete && !doc.hidden) jouer(etat); else arreter(etat); }
@@ -132,7 +145,12 @@ function demonter(etat) {
   etat.arrete = false;
 }
 
-var tous = [].map.call(doc.querySelectorAll("[data-film]"), monter).filter(Boolean);
+var tous = [];
+/* Le code ne touche aux boîtes qu'une fois films-3d.css appliqué : l'image n'arrive jamais dans une boîte sans sa feuille. */
+var feuille = doc.querySelector('link[href="/films-3d.css"]');
+function pret(f) { if (!feuille || feuille.sheet) f(); else feuille.addEventListener("load", f); }
+pret(function () {
+tous = [].map.call(doc.querySelectorAll("[data-film]"), monter).filter(Boolean);
 if (window.IntersectionObserver) {
   var vue = new IntersectionObserver(function (entrees) {
     entrees.forEach(function (e) {
@@ -145,8 +163,10 @@ if (window.IntersectionObserver) {
   }, { threshold: 0.35 });
   tous.forEach(function (etat) { vue.observe(etat.film); });
 }
-doc.addEventListener("visibilitychange", function () { tous.forEach(function (etat) { if (etat.video) regler(etat); }); });
-calme.addEventListener("change", function () {
-  tous.forEach(function (etat) { if (calme.matches) demonter(etat); else suite(etat); });
 });
+doc.addEventListener("visibilitychange", function () { tous.forEach(function (etat) { if (etat.video) regler(etat); }); });
+function changement() {
+  tous.forEach(function (etat) { dire(etat); if (calme.matches) demonter(etat); else suite(etat); });
+}
+if (calme.addEventListener) calme.addEventListener("change", changement); else if (calme.addListener) calme.addListener(changement);
 })();

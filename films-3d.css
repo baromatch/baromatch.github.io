@@ -16,8 +16,10 @@
 .bobine__bouton:focus-visible{ outline: 2px solid var(--focus); outline-offset: 2px; }
 .bobine__icone{ display: block; width: 12px; height: 14px; border-left: 4px solid currentColor; border-right: 4px solid currentColor; box-sizing: border-box; }
 .bobine.en-pause .bobine__icone, .bobine.a-lancer .bobine__icone{ width: 0; height: 0; border-style: solid; border-width: 8px 0 8px 13px; border-color: transparent transparent transparent currentColor; margin-left: 3px; }
-/* À lancer d'un toucher : le bouton au milieu, plus grand. */
-.bobine.a-lancer .bobine__bouton{ right: auto; bottom: auto; top: 50%; left: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; }
-.bobine.a-lancer .bobine__icone{ border-width: 11px 0 11px 18px; margin-left: 4px; }
+/* À lancer d'un toucher : le même coin, un peu plus grand (jamais au milieu : l'image porte des mots). */
+.bobine.a-lancer .bobine__bouton{ width: 56px; height: 56px; }
+.bobine.a-lancer .bobine__icone{ border-width: 10px 0 10px 16px; margin-left: 4px; }
+/* Au téléphone, la bande du bas et le menu couvrent le bas de l'écran : le bouton est en haut. */
+@media (max-width: 959.98px){ .bobine__bouton{ top: 12px; bottom: auto; } }
 @media (prefers-reduced-motion: reduce){ .bobine__cadre video, .bobine__bouton{ display: none; } }
 @media (forced-colors: active){ .bobine__bouton{ border-color: ButtonText; background: ButtonFace; color: ButtonText; } }

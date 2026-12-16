@@ -237,7 +237,7 @@ test.describe('au téléphone (412 × 823)', () => {
     expect(await page.locator('[data-film] .bobine__bouton').count()).toBe(0);
     expect(desFilms(requetes).filter((p) => /\.(webm|mp4)$/.test(p))).toEqual([]);
     expect(desFilms(requetes).some((p) => /affiche\.avif$/.test(p))).toBe(true);
-    for (const { nom } of BOITES) expect(await page.locator(`[data-film="${nom}"] .bobine__cadre`).getAttribute('aria-label')).toMatch(/^Exemple : /);
+    for (const { nom } of BOITES) expect(await page.locator(`[data-film="${nom}"] .bobine__cadre`).getAttribute('aria-label')).toMatch(/^Exemple : une image fixe, tirée d’un film de sept secondes\./);
   });
 
   test('l’économie de données : l’image fixe, un bouton « Lancer le film », et le film seulement au toucher', async ({ page }) => {
@@ -271,5 +271,48 @@ test.describe('à l’ordinateur (1440 × 900)', () => {
     expect(salle.d, 'la salle avant le film').toBeLessThanOrEqual(film.g + 1);
     expect(album.d, 'le texte de l’album avant son film').toBeLessThanOrEqual(carre.g + 1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  });
+});
+
+test.describe('les finitions', () => {
+  test('l’image n’entre dans une boîte qu’une fois films-3d.css appliqué (feuille retenue : aucune image, aucune page plus large)', async ({ page }) => {
+    let lacher;
+    const retenue = new Promise((r) => { lacher = r; });
+    await page.route('**/films-3d.css', async (route) => { await retenue; await route.continue(); });
+    await ouvrir(page);
+    await verLeFilm(page, 'sous-bock-9x16');
+    await page.waitForFunction(() => !!document.querySelector('script[src="/films-3d.js"]'));
+    await page.waitForTimeout(1200);
+    expect(await page.locator('[data-film] img').count(), 'rien dans les boîtes tant que la feuille manque').toBe(0);
+    lacher();
+    await page.waitForFunction(() => document.querySelectorAll('[data-film] img').length === 2, null, { timeout: 15_000 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  });
+
+  test('un second toucher après le chargement ne rappelle ni la feuille ni le script', async ({ page }) => {
+    const requetes = await ouvrir(page);
+    await verLeFilm(page, 'sous-bock-9x16');
+    await page.waitForFunction(() => document.querySelectorAll('[data-film] img').length === 2, null, { timeout: 15_000 });
+    await page.mouse.click(10, 10);
+    await page.waitForTimeout(600);
+    expect(requetes.filter((p) => p === '/films-3d.js')).toHaveLength(1);
+    expect(requetes.filter((p) => p === '/films-3d.css')).toHaveLength(1);
+  });
+
+  test('au téléphone le bouton est en haut du film (la bande du bas ne le couvre pas) ; à l’ordinateur, en bas', async ({ page }) => {
+    await ouvrir(page);
+    await verLeFilm(page, 'sous-bock-9x16');
+    await page.waitForSelector('[data-film="sous-bock-9x16"] .bobine__bouton');
+    const haut = await page.evaluate(() => { const b = document.querySelector('[data-film="sous-bock-9x16"] .bobine__bouton').getBoundingClientRect(), f = document.querySelector('[data-film="sous-bock-9x16"] .bobine__boite').getBoundingClientRect(); return b.top - f.top; });
+    expect(haut).toBeLessThan(20);
+  });
+
+  test('en économie de données, le bouton « Lancer » reste dans le coin : il ne couvre pas les mots de l’image', async ({ page }) => {
+    await ouvrir(page, { eco: true });
+    await verLeFilm(page, 'album-1x1');
+    await page.waitForSelector('[data-film="album-1x1"] .bobine__bouton');
+    const c = await page.evaluate(() => { const b = document.querySelector('[data-film="album-1x1"] .bobine__bouton').getBoundingClientRect(), f = document.querySelector('[data-film="album-1x1"] .bobine__boite').getBoundingClientRect(); return { dx: (b.left + b.width / 2 - f.left) / f.width, dy: (b.top + b.height / 2 - f.top) / f.height }; });
+    expect(c.dx).toBeGreaterThan(0.7);
+    expect(c.dy).toBeLessThan(0.3);
   });
 });

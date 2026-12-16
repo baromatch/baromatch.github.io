@@ -112,10 +112,9 @@ if (bouton) {
   bouton.addEventListener("keyup", function (e) { if (touche(e)) lacher(e); });
 }
 
-/* Films : après un geste, à un écran. */
 const vue = new IntersectionObserver(e => {
   if (!e.some(x => x.isIntersecting)) return;
-  vue.disconnect();
+  vue.disconnect(); vue.observe = () => {};
   const l = doc.createElement("link"), s = doc.createElement("script");
   l.rel = "stylesheet"; l.href = "/films-3d.css"; s.src = "/films-3d.js"; doc.head.append(l, s);
 }, {rootMargin:"100% 0px"});

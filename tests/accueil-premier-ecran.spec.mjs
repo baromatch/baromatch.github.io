@@ -58,7 +58,7 @@ for (const cas of CAS) {
     expect(lu.pageDefile).toBe(false);
   });
 
-  test('sans script, le tableau garde ses trois matchs dans la page et le même premier écran', async ({ browser }) => {
+  test(`sans script, le tableau garde ${cas.matchs === 1 ? 'son match' : `ses ${cas.matchs} matchs`} dans la page et le même premier écran`, async ({ browser }) => {
     const contexte = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 }, locale: 'fr-FR', timezoneId: 'Europe/Paris' });
     await servirLAccueil(contexte, cas.page);
     const onglet = await contexte.newPage();
@@ -73,7 +73,7 @@ for (const cas of CAS) {
     await contexte.close();
   });
 
-  test('à 1440 × 900, tout le tableau se voit : les trois matchs, et pas le lien du téléphone', async ({ page: onglet }) => {
+  test(`à 1440 × 900, tout le tableau se voit : ${cas.matchs === 1 ? 'le match' : `les ${cas.matchs} matchs`}, et pas le lien du téléphone`, async ({ page: onglet }) => {
     await ouvrir(onglet, cas, 1440, 900);
     const lu = await onglet.evaluate(() => ({
       rangees: [...document.querySelectorAll('.tableau--accueil .rangees > li')].map((li) => li.getClientRects().length > 0),
@@ -114,5 +114,5 @@ test('l’horloge des tests trouve le jour de l’accueil du dépôt, et s’arr
   expect(jourDeLAccueil(accueil)).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   expect(() => jourDeLAccueil('<main><p>Aucune semaine</p></main>')).toThrow(/aucun jour/);
   // Le repère de l’ancien accueil (data-aujourdhui) ne suffit plus : un test ne doit pas redevenir muet sans le dire.
-  expect(() => jourDeLAccueil('<div data-aujourdhui="2026-12-16"></div>')).toThrow(/aucun jour/);
+  expect(() => jourDeLAccueil('<div data-aujourdhui="2020-01-01"></div>')).toThrow(/aucun jour/);
 });

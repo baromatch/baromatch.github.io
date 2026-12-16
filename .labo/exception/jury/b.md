@@ -92,7 +92,7 @@ saccader, et ne disent rien de la fluidité en temps réel, mesurée par la gard
 
 ![Bande de 8 images, téléphone](../preuves/b-accueil-telephone-defilement-bande.webp)
 
-- Ordinateur 1440 × 900 : `../preuves/b-accueil-ordinateur-defilement.mp4` (4,3 Mo)
+- Ordinateur 1440 × 900 : `../preuves/b-accueil-ordinateur-defilement.mp4` (2,2 Mo, réencodé en H.264 plus compressé pour tenir sous 4 Mo)
 
 ![Bande de 8 images, ordinateur](../preuves/b-accueil-ordinateur-defilement-bande.webp)
 
@@ -107,7 +107,7 @@ tenus, 0 non tenus (depuis l'étape 4, la garde contrôle aussi le CLS une fois 
 | Contrôle | B, premier écran | Seuil |
 |---|---|---|
 | Poids au chargement, avant la 3D (texte en gzip, police comprise) | 173,3 Ko, 6 requêtes (dont l'écran de l'appli, 15 Ko) | 180 Ko |
-| Scripts au chargement (non compressés) | 16 Ko | 16 Ko |
+| Scripts au chargement (non compressés) | 4,4 Ko | 16 Ko |
 | Poids de la 3D, scène comprise (compressé) | 14,8 Ko | à dire |
 | Image fixe (l'affiche, plus gros affichage) | 44,2 Ko au téléphone (780 × 1688), 75,3 Ko sur ordinateur (1600 × 1000) | dans le poids |
 | Plus gros affichage, 4G lente et processeur ÷4 émulés (médiane de 3) | 736 ms (l'accueil d'aujourd'hui : 1 496 ms, mesuré pareil) | pas plus lent qu'aujourd'hui |

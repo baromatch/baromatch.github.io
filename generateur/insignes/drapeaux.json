@@ -371,7 +371,7 @@
   "direction": "horizontal",
   "bands": [
    "#FFFFFF",
-   "#005DA4",
+   "#003DA5",
    "#ED1C24"
   ]
  },
@@ -460,6 +460,14 @@
    "#FCD116",
    "#003893",
    "#CE1126"
+  ]
+ },
+ "ve": {
+  "direction": "horizontal",
+  "bands": [
+   "#FFCC00",
+   "#00247D",
+   "#CF142B"
   ]
  },
  "cl": {

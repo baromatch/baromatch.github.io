@@ -78,8 +78,8 @@ const MOT = /^[a-z]+$/;
 const COULEUR = /^#[0-9A-Fa-f]{6}$/;
 const COULEURS = { primary: COULEUR, secondary: COULEUR, tertiary: COULEUR };
 // Les sources d’une fiche, réduites à ce que le dessin lit : le site d’une page (son adresse, sans le nom de la page) et
-// les coordonnées du stade qu’elle donne (le bord de l’insigne les écrit seulement quand une source les dit : facts.ts,
-// sourceOf, qui n’en lit que l’existence). Rien d’autre de ce que le lecteur a noté ne passe dans la copie.
+// les coordonnées du stade qu’elle donne (le bord de l’insigne les écrit seulement quand une source les dit : le module des
+// faits, sourceOf, qui n’en lit que l’existence). Rien d’autre de ce que le lecteur a noté ne passe dans la copie.
 const SOURCE_DU_STADE = /^https:\/\/[a-z]+(?:\.[a-z]+)+ \(coordonnées du stade : «[^«»]*»(?: ; coordonnées du stade : «[^«»]*»)*\)$/;
 const PARTIE_DU_STADE = /(?:^|[(;])\s*coordonnées du stade\s*:\s*«([^«»]*)»/g;
 export const reduireUneSource = (texte) => {

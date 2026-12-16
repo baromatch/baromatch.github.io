@@ -1,0 +1,75 @@
+/* La page d’un bar (/b/‹nom›, servie par 404.html, écrite par bar-du-lien.js) : au jour, comme la demande d’une bande
+   (/d/) et la page d’un bar des pages des matchs (/bar/‹nom›/, regarder.css), dont elle reprend les cartes, l’offre et
+   les insignes. Le script de tête de 404.html ne la charge que sur /b/, avant le premier affichage ; chaque règle reste
+   sous .est-bar ou .bar-lien. Les valeurs viennent des jetons de styles.css. */
+
+.est-bar .perdu__introuvable, .est-bar .perdu > .verre{ display: none; }
+.est-bar .bar-lien{ display: block; }
+.est-bar .perdu{ min-height: 100vh; text-align: left; }
+@supports (height: 100svh){
+.est-bar .perdu{ min-height: 100svh; }
+}
+/* Sans le script (il ne s’est pas chargé) : la phrase écrite dans 404.html, au bout de 5 s ; avant, rien de faux. */
+.est-bar:not([data-bar]) .bar-lien__titre, .est-bar:not([data-bar]) .bar-lien__etat{ visibility: hidden; animation: bar-lien-secours 0s linear 5s forwards; }
+@keyframes bar-lien-secours{ to{ visibility: visible; } }
+
+.bar-lien{ max-width: 56rem; margin: 0 auto; font-variant-numeric: tabular-nums; }
+.bar-lien [hidden]{ display: none; }
+.bar-lien p{ margin: 0; max-width: none; }
+.bar-lien .bar-lien__sur{ margin: 0 0 14px; color: var(--texte-doux); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; }
+.bar-lien .bar-lien__titre{ margin: 0; max-width: none; font-size: clamp(2.25rem, 8vw, 3.25rem); overflow-wrap: anywhere; }
+.bar-lien .bar-lien__adresse{ margin-top: 12px; color: var(--texte-doux); font-size: 1.125rem; overflow-wrap: anywhere; }
+.bar-lien .bar-lien__etat{ margin-top: 16px; color: var(--texte-doux); }
+.bar-lien .bar-lien__etat:empty{ margin-top: 0; }
+
+/* Les boutons : « Réessayer », un « Garder ma place » après le premier, les stores. En verre ; le premier « Garder ma
+   place » seul est ambre (.capsule, styles.css) : une seule action ambre par page. */
+.bar-lien__reessayer, .bar-lien__garder, .bar-lien__store{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 48px;
+  padding: 10px 24px;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+}
+.bar-lien__reessayer, .bar-lien__garder--verre, .bar-lien__store{ border: 1px solid var(--verre-bord-fort); background: var(--verre); color: var(--texte); cursor: pointer; }
+.bar-lien__reessayer:hover, .bar-lien__garder--verre:hover, .bar-lien__store:hover{ background: var(--fond-releve); color: var(--texte); }
+.bar-lien__reessayer{ margin-top: 20px; }
+
+.bar-lien__soirees{ margin-top: 36px; }
+.bar-lien__soirees h2{ margin: 0 0 16px; font-size: clamp(1.375rem, 4vw, 1.75rem); font-weight: 750; line-height: 1.2; letter-spacing: -0.01em; }
+.bar-lien__liste{ display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 720px){
+.bar-lien__liste{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.bar-lien__soiree{ display: flex; flex-direction: column; padding: 18px 20px; border: 1px solid var(--verre-bord); border-radius: 18px; background: var(--verre); box-shadow: var(--ombre-carte, var(--verre-reflet)); }
+.bar-lien__match{ display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 4px; font-size: 1.1875rem; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+/* La place de la paire d’insignes est gardée avant qu’ils arrivent : rien ne bouge quand ils se dessinent. */
+.bar-lien__insignes{ display: inline-flex; flex: none; gap: 4px; width: 64px; height: 30px; }
+.bar-lien__insignes svg{ display: block; flex: none; width: 30px; height: 30px; }
+.bar-lien .bar-lien__quand{ color: var(--texte-doux); font-size: 0.9375rem; }
+.bar-lien .bar-lien__places{ margin-top: 10px; font-weight: 650; }
+.bar-lien__offre{ margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--fond-releve, var(--verre-fort)); }
+.bar-lien__offre-etiquette{ display: block; margin-bottom: 2px; color: var(--texte-doux); font-size: 0.8125rem; font-weight: 600; }
+.bar-lien .bar-lien__offre-texte{ font-weight: 600; overflow-wrap: anywhere; }
+/* La mention Loi Evin, juste sous l’offre, en clair : lisible, jamais repliée. */
+.bar-lien .bar-lien__mention{ margin-top: 6px; color: var(--texte-doux); font-size: 0.875rem; line-height: 1.4; }
+.bar-lien__garder{ align-self: stretch; margin-top: 16px; }
+.bar-lien .bar-lien__vide{ color: var(--texte-doux); }
+
+.bar-lien__appli{ margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--trait); }
+.bar-lien .bar-lien__appli p{ color: var(--texte-doux); }
+.bar-lien__stores{ display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+
+@media (min-width: 720px){
+.bar-lien__garder{ align-self: flex-start; }
+}
+@media (forced-colors: active){
+.bar-lien__reessayer, .bar-lien__garder, .bar-lien__store{ border: 1px solid; }
+}

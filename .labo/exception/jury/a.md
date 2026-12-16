@@ -14,7 +14,7 @@ lié de nulle part) ; rien n'est en ligne. État : l'accueil, du premier écran 
 - **Où paraît l'ambre.** Au premier écran, sur un seul objet : le bouton « Me prévenir ». Plus bas, sur le bouton
   « Maintiens » puis sur la lampe de ta table une fois ta place gardée : l'ambre passe du geste à la place, jamais deux à
   la fois.
-- **Les images.** Une vraie scène 3D, de nuit : une rue de Paris à l'heure bleue, la vitrine d'un bar anonyme, sa salle,
+- **Les images.** Un écran de l'appli déjà publié, dans le téléphone de verre du site (« Écran de démonstration »). Une vraie scène 3D, de nuit : une rue de Paris à l'heure bleue, la vitrine d'un bar anonyme, sa salle,
   des fans de dos face à l'écran, deux clubs inventés (Alvène, Orvèle). Aucune photo, aucune boisson.
 - **La signature de mouvement.** « L'entrée » : la caméra passe le seuil au défilement, de la rue à ta table. À
   l'arrivée, une fois : la salle s'allume pour la soirée et la caméra glisse vers la vitrine (3 s), puis se pose.
@@ -129,11 +129,21 @@ fan : juste, juste, juste · patron de bar : juste, juste, juste (par le lien) �
 
 **Corrigé après la critique** : « Proposer mon bar » vers `/pour-les-bars.html#proposer`, comme l'accueil en ligne ; « Exemple · scène imaginée, deux clubs inventés » (« un bar de Paris » laissait croire à un vrai bar) ; un voile sombre sous le texte (les appliques ne passent plus sous les mots) ; la phrase en 14 mots ; les apostrophes typographiques ; le film ; la 3D qui refuse le rendu logiciel ; la pause qui garde sa place.
 
-**Pas corrigé** (budget de la mission, à reprendre) : au 1440, une lampe suspendue couvre le « 1 » de 21:00 et le « n » d'Alvène (monter l'écran ou déplacer la lampe) ; le quart bas du téléphone reste sombre (recadrer pour que la salle remplisse le tiers bas) ; aucun vrai écran de l'appli au premier écran (prévu au temps suivant, avec « Écran de démonstration »).
+**Corrigé à la reprise** (ce que la critique avait laissé) :
+
+- **Au 1440, « 21:00 » se lit en entier.** Ce n'était pas une lampe mais le montant de la vitrine : le regard part 60 cm
+  plus à gauche, et le montant tombe entre « 21:00 » et l'insigne d'Orvèle, à l'arrivée comme au repos (les lampes
+  suspendues ne touchent que le haut du cadre de l'écran).
+- **Au téléphone, le bas du premier écran porte l'action.** « Me prévenir », « Proposer mon bar » et l'état de l'appli
+  descendent sous le pouce ; la salle reste au milieu, entre le titre et l'action.
+- **L'appli dans son verre, au premier écran.** L'écran « Ce soir » déjà publié sur le site (Alvène – Orvèle à 21:00),
+  dans le téléphone de verre du site, « Écran de démonstration » sur le bord du cadre, jamais sur l'écran ; à droite
+  de l'action au téléphone, en bas à droite sur ordinateur, sans rien cacher de l'écran du bar.
 
 ## Ce qui est vrai, ce qui est « Exemple »
 
 - **Vrai** : Baromatch est une appli gratuite, en test sur iPhone et Android, d'abord à Paris ; elle sert à trouver un bar
   qui passe un match et à y garder une place ; « Me prévenir » mène à la vraie liste d'attente de l'accueil.
+- **Écran de démonstration** (dit sur le bord du cadre) : l'écran « Ce soir » de l'appli, tel que le site le publie déjà ; ses bars sont ceux des données de démonstration de l'appli.
 - **Exemple** (dit à l'écran : « Exemple · scène imaginée, deux clubs inventés ») : la rue, le bar (anonyme, jamais
   nommé, sans adresse), sa salle, les fans, Alvène et Orvèle, la « Coupe des Faubourgs » et 21:00 sur l'écran.

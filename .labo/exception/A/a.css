@@ -118,3 +118,23 @@ a { color: inherit; }
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) { .temps--recit { padding: 0 max(32px, 4vw) 56px; } }
 @media (prefers-reduced-transparency: reduce) { .recit { background: var(--nuit); } }
 @media (prefers-reduced-motion: reduce) { .maintiens::after { transition: none; } }
+/* Le pied du premier écran, au pouce : l'action, et l'appli dans son verre (« Écran de démonstration » sur le bord du
+   cadre, jamais sur l'écran). Le cadre reprend le téléphone de verre du site. */
+.seuil__bas { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 16px; margin-top: auto; padding: 0 20px 6px; }
+.seuil__appel { flex: 1 1 13rem; }
+.seuil__appel .seuil__etat { text-shadow: 0 1px 2px rgba(10, 11, 16, 0.85); }
+.appli { flex: 0 0 auto; margin: 0; }
+.appli__cadre { position: relative; width: 112px; }
+.exemple { position: relative; z-index: 2; display: flex; width: max-content; max-width: 100%; margin: 0 auto -6px; padding: 3px 8px; border-radius: 999px; background: var(--nuit); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32); color: var(--texte); font-size: 0.6875rem; font-weight: 700; line-height: 1.2; text-align: center; }
+.telephone { position: relative; padding: 6px; border-radius: 24px; background: #15171F; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 18px 40px rgba(0, 0, 0, 0.55); }
+.telephone__ecran { overflow: hidden; border-radius: 18px; background: var(--nuit); outline: 1px solid rgba(255, 255, 255, 0.1); outline-offset: -1px; }
+.telephone__ecran img { display: block; width: 100%; height: auto; }
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  .seuil__bas { position: static; display: block; margin-top: 0; padding: 0 0 0 max(40px, 5.5vw); }
+  .appli { position: absolute; right: max(32px, 4vw); bottom: 84px; z-index: 1; }
+  .appli__cadre { width: 150px; }
+  .telephone { border-radius: 30px; }
+  .telephone__ecran { border-radius: 24px; }
+}
+/* Sur ordinateur, l'action suit le texte de près : le voile s'arrête au bas du texte et ne passe jamais sur elle. */
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) { .seuil::before { inset: -24px 0 0; } }

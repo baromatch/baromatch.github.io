@@ -247,7 +247,8 @@ function devanture(a, b, ouvertures) {
   boite(c[0], c[1], c[2], L / 2 + 0.1, 0.45, 0.2, K.devanture, 0, ry, 'b');
 }
 function fan(x, z, k) {
-  tour([[0.17, 0], [0.21, 0.3], [0.2, 0.5], [0.1, 0.56], [0.1, 0.64], [0.085, 0.76], [0, 0.8]], 8, x, 0.45, z, k, 5);
+  // De dos : les épaules, le cou, puis une tête ronde plus large que le cou (une personne, jamais une bouteille).
+  tour([[0.17, 0], [0.23, 0.3], [0.22, 0.46], [0.07, 0.53], [0.075, 0.56], [0.105, 0.62], [0.11, 0.68], [0.09, 0.75], [0, 0.79]], 10, x, 0.45, z, k, 5);
 }
 function bar() {
   G = GP;
@@ -262,6 +263,8 @@ function bar() {
   }
   // Les fans, de dos, assis face à l'écran du fond.
   for (const [x, z] of [[-18.6, -8.7], [-17.6, -8.9], [-15.9, -8.6], [-14.6, -8.8], [-12.8, -9.4], [-8.7, -18.4], [-8.9, -17.1], [-8.6, -15.6], [-9.2, -14.2], [-10.4, -12.9]]) fan(x, z, K.fer);
+  // Et au milieu de la salle, face à l'écran : le regard les trouve en passant la porte.
+  for (const [x, z] of [[-15.1, -11.6], [-14.8, -12.5], [-15.5, -10.8], [-16.8, -12.9], [-17.2, -11.8]]) fan(x, z, K.fer);
   // L'écran, au mur du fond, vu de biais par les baies : il éclaire la salle.
   boite(-19.7, 2.4, -13.5, 0.05, 0.75, 1.3, [0.9, 0.9, 0.9], 3);
   const s = SARCELLE, i = INDIGO;
@@ -444,20 +447,22 @@ function produit(a, b) {
   for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; }
   return o;
 }
-// Le regard tourne autour du bar : [avancée, distance, élévation, azimut, ouverture verticale (degrés), décalage
-// d'objectif x, y], pour un écran en hauteur et un écran en largeur. a0 : la proportion de l'image fixe ; l'ouverture et
+// Le regard : [avancée, distance, élévation, azimut, ouverture verticale (degrés), décalage d'objectif x, y, point
+// regardé x, y, z], pour un écran en hauteur et un écran en largeur. Au défilement, il plonge des toits vers la vitrine,
+// passe la porte du pan coupé et s'arrête dans la salle, face à l'écran du match : son chemin ne passe que par le ciel,
+// la place et les rues, puis la porte. a0 : la proportion de l'image fixe ; l'ouverture et
 // le décalage suivent « object-fit: cover », pour que la scène tombe exactement sur l'image.
-const CIBLE = [-9.4, 1.8, -9.4];
+const CIBLE = [-9.4, 1.8, -9.4], RUE = [-9.6, 1.6, -9.6], SEUIL = [-19.7, 2, -13.5], ECRAN = [-19.7, 2.1, -13.5];
 const REGARDS = {
-  hauteur: { a0: 780 / 1688, k: [[0, 104, 40, 41, 34, -0.3, 0.13], [1, 70, 30, 41, 40, 0, 0]] },
-  largeur: { a0: 1.6, k: [[0, 112, 36, 40, 30, 0.3, 0.02], [1, 70, 28, 40, 40, 0, 0]] },
+  hauteur: { a0: 780 / 1688, k: [[0, 104, 40, 41, 34, -0.3, 0.13, ...CIBLE], [0.25, 62, 38, 47, 36, 0, 0.22, ...CIBLE], [0.5, 24, 15, 60, 40, 0, 0.22, ...RUE], [0.75, 17, 2.5, 67.5, 40, 0, 0.2, ...SEUIL], [1, 10, -5, 67.5, 44, 0, 0.22, ...ECRAN]] },
+  largeur: { a0: 1.6, k: [[0, 112, 36, 40, 30, 0.3, 0.02, ...CIBLE], [0.25, 66, 36, 46, 32, 0.32, 0.04, ...CIBLE], [0.5, 26, 14, 60, 38, 0.3, 0.04, ...RUE], [0.75, 18, 3, 67.5, 40, 0.3, 0.04, ...SEUIL], [1, 10.5, -5, 67.5, 46, 0.3, 0.02, ...ECRAN]] },
 };
 function regard(ch, p) {
   const k = ch.k;
   let i = 0;
   while (i < k.length - 2 && p > k[i + 1][0]) i++;
   const u = lisse(k[i][0], k[i + 1][0], p), v = (j) => k[i][j] + (k[i + 1][j] - k[i][j]) * u;
-  return { R: v(1), el: v(2), az: v(3), fy: v(4), dx: v(5), dy: v(6) };
+  return { R: v(1), el: v(2), az: v(3), fy: v(4), dx: v(5), dy: v(6), c: [v(7), v(8), v(9)] };
 }
 // La lumière du match : comme une réalisation, un plan environ toutes les 2,6 s change la part de chaque club et la force.
 function lumiereDuMatch(t) {
@@ -508,7 +513,7 @@ export async function demarrer({ scene, avancee, pause, rester, affiche, preuve,
   taille();
 
   // L'état vivant : le temps d'ambiance (gelé en pause), l'avancée lissée, l'arrivée, le quartier tourné à la main.
-  let t = 0, p = affiche ? ({ ici: 0 }[affiche] ?? 0) : avancee();
+  let t = 0, p = affiche ? ({ ici: 0, toits: 0.25, vitrine: 0.5, porte: 0.75, salle: 1 }[affiche] ?? 0) : avancee();
   let enPause = false, visible = true, raf = 0, dernier = 0, fini = false;
   let arriveeT = 0, glisse = 0, repos = 0, tire = null;
   const LP = new Float32Array(NL * 3), LC = new Float32Array(NL * 3), LK = new Float32Array(NL);
@@ -527,13 +532,15 @@ export async function demarrer({ scene, avancee, pause, rester, affiche, preuve,
     const ar = lisse(0.5, 3.5, arriveeT), o = Math.min(1, Math.max(0, (arriveeT - KO) / 2.8));
     // k : la lumière du match, de 0 (l'attente) à 1 (le match), allumée en un quart de seconde. L'image fixe : allumée.
     const k = affiche ? 1 : lisse(KO, KO + 0.25, arriveeT), m0 = 0.14 + 0.86 * k;
-    const az = (r.az + 2.5 * ar + 1.1 * Math.sin((t * Math.PI * 2) / 31) - glisse) * RAD, el = r.el * RAD, R0 = r.R * (1 - 0.045 * ar);
-    const oeil = [CIBLE[0] + R0 * Math.cos(el) * Math.sin(az), CIBLE[1] + R0 * Math.sin(el), CIBLE[2] + R0 * Math.cos(el) * Math.cos(az)];
+    // Vers la porte et dans la salle, le regard suit seul son chemin : ni balancement ni main, il ne frôle aucun mur.
+    const f = 1 - lisse(0.4, 0.7, p), c = r.c;
+    const az = (r.az + (2.5 * ar + 1.1 * Math.sin((t * Math.PI * 2) / 31) - glisse) * f) * RAD, el = r.el * RAD, R0 = r.R * (1 - 0.045 * ar * f);
+    const oeil = [c[0] + R0 * Math.cos(el) * Math.sin(az), c[1] + R0 * Math.sin(el), c[2] + R0 * Math.cos(el) * Math.cos(az)];
     let fov = r.fy * RAD, dx = r.dx, dy = r.dy;
     if (a > ch.a0) { fov = 2 * Math.atan(Math.tan(fov / 2) * (ch.a0 / a)); dy *= a / ch.a0; } else dx *= ch.a0 / a;
-    const Pm = perspective(fov, a, 10, 720);
+    const Pm = perspective(fov, a, Math.min(10, Math.max(0.4, R0 * 0.08)), 720);
     Pm[8] = -dx; Pm[9] = -dy;
-    const Vm = vue(oeil, CIBLE), VP = produit(Pm, Vm);
+    const Vm = vue(oeil, c), VP = produit(Pm, Vm);
     const eclat = o > 0 && o < 1 ? 1 + 0.4 * (1 - o) * (1 - o) * lisse(0, 0.06, o) : 1;
     const [gS0, gI0] = lumiereDuMatch(t), gS = gS0 * eclat * m0, gI = gI0 * eclat * m0;
     const match = SARCELLE.map((v, i) => (v * gS + INDIGO[i] * gI) * 0.5 + attente[i] * (1 - k));

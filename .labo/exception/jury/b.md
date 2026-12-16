@@ -1,8 +1,9 @@
 # Direction B — « Ici. »
 
 Dossier du jury, à lire à froid. Tout ce qui est montré ici vit dans le laboratoire (`.labo/exception/B/`, noindex,
-lié de nulle part) ; rien n'est en ligne. État : le premier écran de l'accueil (avec l'écran de l'appli dans son cadre et le coup d'envoi), sa scène 3D, son
-image fixe et sa garde. Pas encore faits : la descente des toits jusqu'à la vitrine, « Pour les bars », la presse.
+lié de nulle part) ; rien n'est en ligne. État : l'accueil entier. Le premier écran (l'écran de l'appli dans son cadre, le coup d'envoi), puis le défilement
+en quatre temps qui plonge des toits dans la salle du bar ; sa scène 3D, une image fixe par temps, ses films et sa garde.
+Pas encore faits : « Pour les bars », la presse.
 
 ## La fiche de marque
 
@@ -62,6 +63,42 @@ chaude de la salle, puis la lumière du match s'allume et l'onde part ; l'écran
 
 ![Bande de 8 images du film](../preuves/b-accueil-telephone-premier-ecran-bande.webp)
 
+## Le défilement de l'accueil
+
+Sous le premier écran, quatre temps, un écran chacun. La ville reste collée dessous et le regard descend avec la page,
+en vraie 3D écrite à la main : il plonge des toits vers la vitrine, passe la porte du pan coupé et s'arrête dans la
+salle. Son chemin ne passe que par le ciel, la place, les rues, puis la porte : il ne traverse aucun mur. Près de la
+porte et dans la salle, ni balancement ni main.
+
+1. **Ton match** · « Ton match a sa page. » Les toits se rapprochent du coin allumé. Un vrai match, copié du tableau
+   généré de l'accueil d'aujourd'hui avec sa date, et « Voir les matchs ».
+2. **La ville répond** · « Un bar le passe. » Le regard descend dans la rue, devant la seule vitrine allumée (jamais un
+   nuage de bars). « Baromatch cherche ses premiers bars à Paris : pour eux, c'est gratuit pendant le lancement », et
+   « Proposer mon bar ».
+3. **Ta place** · « Une place t'attend. » Sur le pas de la porte, la salle et son écran dans l'encadrement. B dit la
+   place en mots ; il n'a pas de geste « Maintiens » (celui de A) : aucune ambre dans cette vue.
+4. **Coup d'envoi** · « 21:00. Tu y es. » Dans la salle, la nuit : l'écran du match au mur du fond, des fans de dos.
+   « Me prévenir », seule ambre de la vue.
+
+Sans 3D, et avec « Réduire les animations », l'image fixe suit chaque temps (les toits, la vitrine, la porte, la
+salle). Chacune vient de la toile elle-même et ne se charge qu'à l'arrivée de son temps au milieu de l'écran, jamais
+avec la page (huit images, de 11 à 71 Ko). La pause flotte en bas à droite tant que la scène est à l'écran.
+
+**Les deux films** : Playwright à l'échelle 1, image par image (l'outil pose le défilement, avance la scène de 1/30 s,
+puis prend la capture ; la boucle du navigateur ne tourne pas), rendu WebGL logiciel. Ils ne peuvent donc pas
+saccader, et ne disent rien de la fluidité en temps réel, mesurée par la garde. 25 s, la page défile de 1 à 24 s.
+
+- Téléphone 390 × 844 : `../preuves/b-accueil-telephone-defilement.mp4` (1,6 Mo)
+
+![Bande de 8 images, téléphone](../preuves/b-accueil-telephone-defilement-bande.webp)
+
+- Ordinateur 1440 × 900 : `../preuves/b-accueil-ordinateur-defilement.mp4` (4,3 Mo)
+
+![Bande de 8 images, ordinateur](../preuves/b-accueil-ordinateur-defilement-bande.webp)
+
+**La garde sur la page entière** : 37 tenus, 0 non tenus. Défilement (une mesure, pas une barrière ; échelle 1, processeur ÷4,
+rendu logiciel, 3D allumée) : médiane 16,7 ms, 5 % les plus lents 33,3 ms, 339 images, 4,3 écrans, scène vivante.
+
 ## Les chiffres (garde du laboratoire, `node .labo/exception/outils/garde.mjs B accueil`)
 
 Chromium headless de la machine, rendu WebGL logiciel (SwiftShader) pour tout ce qui touche la scène. Résultat : 37
@@ -70,7 +107,7 @@ tenus, 0 non tenus (depuis l'étape 4, la garde contrôle aussi le CLS une fois 
 | Contrôle | B, premier écran | Seuil |
 |---|---|---|
 | Poids au chargement, avant la 3D (texte en gzip, police comprise) | 173,3 Ko, 6 requêtes (dont l'écran de l'appli, 15 Ko) | 180 Ko |
-| Scripts au chargement (non compressés) | 3,0 Ko | 16 Ko |
+| Scripts au chargement (non compressés) | 16 Ko | 16 Ko |
 | Poids de la 3D, scène comprise (compressé) | 14,8 Ko | à dire |
 | Image fixe (l'affiche, plus gros affichage) | 44,2 Ko au téléphone (780 × 1688), 75,3 Ko sur ordinateur (1600 × 1000) | dans le poids |
 | Plus gros affichage, 4G lente et processeur ÷4 émulés (médiane de 3) | 736 ms (l'accueil d'aujourd'hui : 1 496 ms, mesuré pareil) | pas plus lent qu'aujourd'hui |
@@ -91,7 +128,7 @@ tenus, 0 non tenus (depuis l'étape 4, la garde contrôle aussi le CLS une fois 
 
 « Comme livrée » : Lighthouse n'a pas de carte graphique ; la page lit le nom du rendu, voit un rendu logiciel et garde l'image fixe, comme pour un visiteur sans carte graphique. « 3D forcée » (`?preuve`) : ce qui coûte, c'est le blocage (total-blocking-time, puis interactive et max-potential-fid) ; chaque image de la scène attend le rendu logiciel sur le fil principal, temps que la simulation multiplie par 4. Sur un téléphone avec sa puce graphique, ce temps-là n'existe pas : à vérifier sur un vrai téléphone. La 3D est demandée vers 80 ms (observé, sans ralentissement).
 
-**Défilement** (une mesure, pas une barrière ; échelle 1, processeur ÷4, rendu logiciel, 3D allumée) : écart entre deux images, médiane 16,7 ms, 5 % les plus lents 33,3 ms ; la page ne fait encore qu'un écran et son pied.
+**Défilement** (une mesure, pas une barrière ; échelle 1, processeur ÷4, rendu logiciel, 3D allumée) : toute la page, premier écran et quatre temps : médiane 16,7 ms, 5 % les plus lents 33,3 ms, 339 images, 4,3 écrans, scène vivante.
 
 ## Le plan de recherche (l'accueil)
 
@@ -128,15 +165,17 @@ fan : juste, juste, juste · patron de bar : juste, juste, juste · marque : jus
 
 **Corrigé ensuite** (après cette critique, pas encore relu par une critique ; les notes ci-dessus datent d'avant) : le coup d'envoi (la vitrine passe de la lumière d'attente à celle du match, une fois, à l'arrivée) ; l'écran « Ce soir » de l'appli dans son cadre de verre, au premier écran.
 
-**Pas encore fait** : la descente des toits jusqu'à la vitrine (le défilement de l'accueil), « Pour les bars », la presse ; « Exemple » et Pause sous le premier écran d'un téléphone court.
+**Pas encore fait** : « Pour les bars », la presse ; le défilement n'a pas encore été relu par une critique à froid, et Lighthouse n'a pas été refait depuis ; « Exemple » et Pause sous le premier écran d'un téléphone court.
 
 ## Ce qui est vrai, ce qui est « Exemple »
 
 - **Vrai** : Baromatch est une appli gratuite, en test sur iPhone et Android, d'abord à Paris ; elle sert à trouver un bar
-  qui passe un match et à y garder une place ; « Me prévenir » mène à la vraie liste d'attente de l'accueil.
+  qui passe un match et à y garder une place ; « Me prévenir » mène à la vraie liste d'attente de l'accueil. Le match du
+  premier temps est vrai : copié du tableau généré de l'accueil d'aujourd'hui (jeudi 17 décembre, Monaco – Lincoln Red
+  Imps à 21:00 ; la semaine : 61 matchs), sans dire qu'un bar le passe.
 - **Exemple** (dit à l'écran : « Exemple · scène imaginée, deux clubs inventés ») : le quartier, le bar (anonyme,
   jamais nommé, sans adresse, le seul allumé aux couleurs d'un match : jamais un nuage de bars), sa salle, ses fans en
-  silhouette, les passants, Alvène et Orvèle.
+  silhouette, les passants, Alvène et Orvèle, et le chemin du regard jusqu'à l'écran de la salle.
 - **Écran de démonstration** (dit sur le bord du cadre) : l'écran « Ce soir » de l'appli, tel que publié sur À propos.
   Ses données sont celles de la démo de l'appli : Alvène – Orvèle à 21:00 en Coupe des Faubourgs, deux bars de démo aux
   noms inventés et leurs places. Ces deux bars ne sont pas le bar de la scène, qui reste anonyme.

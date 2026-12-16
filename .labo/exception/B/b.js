@@ -21,11 +21,33 @@ const raisonDeRester = () => {
   if (!('WebGLRenderingContext' in window)) return 'webgl';
   return '';
 };
+// Sans la 3D, l'image fixe suit le récit : chaque temps montre son plan (les toits, la vitrine, la porte, la salle).
+// L'image d'un temps ne se charge qu'à son arrivée au milieu de l'écran, jamais avec la page.
+const affiche = scene.querySelector('[data-affiche]');
+const plans = { ici: 'ici', match: 'toits', ville: 'vitrine', place: 'porte', envoi: 'salle' };
+let plan = 'ici', montre = 'ici';
+const montrer = () => {
+  if (racine.dataset.scene !== 'fixe' || plan === montre) return;
+  montre = plan;
+  for (const s of affiche.querySelectorAll('source')) s.srcset = `img/${plan}-1600x1000.webp`;
+  affiche.querySelector('img').src = `img/${plan}-780x1688.webp`;
+};
+const temps = new IntersectionObserver((liste) => {
+  for (const v of liste) if (v.isIntersecting) plan = plans[v.target.dataset.temps];
+  montrer();
+}, { rootMargin: '-50% 0px -50% 0px' });
+document.querySelectorAll('[data-temps]').forEach((t) => temps.observe(t));
 const rester = (raison) => {
   racine.dataset.scene = 'fixe';
   racine.dataset.raison = raison;
+  montrer();
 };
-// L’avancée du parcours, de 0 (les toits) à 1 (la vitrine du bar), lue au défilement.
+// La pause reste à portée : hors du premier écran, elle flotte en bas à droite tant que la scène est à l'écran.
+let iciVu = true, parcoursVu = true;
+const flotter = () => pause.classList.toggle('bas__pause--flotte', !iciVu && parcoursVu);
+new IntersectionObserver(([v]) => { iciVu = v.isIntersecting; flotter(); }).observe(document.querySelector('[data-temps="ici"]'));
+new IntersectionObserver(([v]) => { parcoursVu = v.isIntersecting; flotter(); }).observe(parcours);
+// L’avancée du parcours, de 0 (les toits) à 1 (la salle du bar, face à l’écran), lue au défilement.
 const avancee = () => {
   const r = parcours.getBoundingClientRect();
   const course = r.height - innerHeight;

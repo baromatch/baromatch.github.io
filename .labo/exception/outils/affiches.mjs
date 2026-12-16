@@ -22,7 +22,13 @@ const LISTES = {
     ['table', 390, 844, 2, 58], ['table', 1600, 1000, 1, 56],
     ['envoi', 390, 844, 2, 58], ['envoi', 1600, 1000, 1, 56],
   ],
-  B: [['ici', 390, 844, 2, 56], ['ici', 1600, 1000, 1, 54]],
+  B: [
+    ['ici', 390, 844, 2, 56], ['ici', 1600, 1000, 1, 54],
+    ['toits', 390, 844, 2, 56], ['toits', 1600, 1000, 1, 54],
+    ['vitrine', 390, 844, 2, 56], ['vitrine', 1600, 1000, 1, 54],
+    ['porte', 390, 844, 2, 56], ['porte', 1600, 1000, 1, 54],
+    ['salle', 390, 844, 2, 56], ['salle', 1600, 1000, 1, 54],
+  ],
 };
 const IMAGES = (LISTES[direction] ?? LISTES.A).filter(([nom]) => !seulement || seulement.split(',').includes(nom));
 

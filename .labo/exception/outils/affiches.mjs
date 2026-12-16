@@ -14,13 +14,17 @@ import { demarrerServeur } from '../../../tests/outils/serveur.mjs';
 const direction = process.argv[2] ?? 'A';
 const apercu = process.argv.includes('--apercu');
 const seulement = process.argv.find((a) => a.startsWith('--seulement='))?.split('=')[1];
-// [nom de l'avancée, largeur, hauteur, échelle, qualité WebP]
-const IMAGES = [
-  ['rue', 390, 844, 2, 58], ['rue', 1600, 1000, 1, 56],
-  ['salle', 390, 844, 2, 58], ['salle', 1600, 1000, 1, 56],
-  ['table', 390, 844, 2, 58], ['table', 1600, 1000, 1, 56],
-  ['envoi', 390, 844, 2, 58], ['envoi', 1600, 1000, 1, 56],
-].filter(([nom]) => !seulement || seulement.split(',').includes(nom));
+// [nom de l'avancée, largeur, hauteur, échelle, qualité WebP], par direction.
+const LISTES = {
+  A: [
+    ['rue', 390, 844, 2, 58], ['rue', 1600, 1000, 1, 56],
+    ['salle', 390, 844, 2, 58], ['salle', 1600, 1000, 1, 56],
+    ['table', 390, 844, 2, 58], ['table', 1600, 1000, 1, 56],
+    ['envoi', 390, 844, 2, 58], ['envoi', 1600, 1000, 1, 56],
+  ],
+  B: [['ici', 390, 844, 2, 56], ['ici', 1600, 1000, 1, 54]],
+};
+const IMAGES = (LISTES[direction] ?? LISTES.A).filter(([nom]) => !seulement || seulement.split(',').includes(nom));
 
 const port = 4231;
 const { adresse, arreter } = await demarrerServeur(port, -1);

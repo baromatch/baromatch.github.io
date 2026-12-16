@@ -89,7 +89,7 @@ if (bouton) {
     tenu = false; cl.remove("se-remplit"); cl.add("plein");
     if (salle) salle.classList.add("est-gardee");
     texte(statut, "Place gardée. Démo : rien n’est réservé.");
-    texte(mot, "Place gardée jusqu’à" + NB + "21:30");
+    texte(mot, "Place gardée (démo)");
   };
   var commencer = function () {
     if (tenu || cl.contains("plein")) return;

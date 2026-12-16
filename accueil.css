@@ -4,6 +4,7 @@
 :root.jour{ --camp-a: #0F8B7E; --camp-a2: #FF7F66; --camp-b: #3A3FA8; --camp-b2: #C6E45A; }
 .accueil{ max-width: calc(var(--page) + 2 * var(--gouttiere)); margin: 0 auto; padding: 0 var(--gouttiere); }
 .accueil__titre{ margin: 14px 0 0; font-size: clamp(2.375rem, 1.2rem + 4.2vw, 4.5rem); font-weight: 780; font-stretch: 88%; line-height: 0.98; letter-spacing: -0.02em; text-wrap: balance; }
+.accueil__titre > span{ display: inline-block; }
 .tableau--accueil{ margin-top: 16px; }
 .tableau--accueil .tableau__reste{ font-size: 1.375rem; }
 
@@ -52,15 +53,15 @@ body:not(.js) .maintien__sans{ display: inline; }
 .salle-soir__cadre{ overflow: hidden; aspect-ratio: 1; border-radius: 20px; background: var(--nuit); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 2px 3px rgba(10, 11, 16, 0.3), 0 30px 50px -28px rgba(70, 38, 4, 0.55); }
 .salle-soir__dessin{ display: block; width: 100%; height: 100%; }
 @media (min-width: 560px){ .salle-soir__cadre{ aspect-ratio: 16 / 10; } }
-.salle-soir__petit{ font-size: 9px; font-weight: 720; letter-spacing: 0.18em; fill: #F7F7F9; }
+.salle-soir__petit{ font-size: 9px; font-weight: 720; letter-spacing: 0.18em; fill: var(--blanc-nuit); }
 .salle-soir__clubs{ font-size: 10.5px; font-weight: 650; fill: rgba(247, 247, 249, 0.86); }
-.salle-soir__etiquette{ font-size: 16px; font-weight: 720; letter-spacing: 0.02em; fill: #F7F7F9; }
+.salle-soir__etiquette{ font-size: 16px; font-weight: 720; letter-spacing: 0.02em; fill: var(--blanc-nuit); }
 .salle-soir__cone-ambre, .salle-soir__anneau-ambre, .salle-soir__etiquette--ambre{ opacity: 0; }
 .salle-soir__etiquette--ambre{ fill: var(--ambre); }
 .salle-soir.est-gardee .salle-soir__cone-ambre, .salle-soir.est-gardee .salle-soir__anneau-ambre, .salle-soir.est-gardee .salle-soir__etiquette--ambre{ opacity: 1; }
 .salle-soir.est-gardee .salle-soir__cone, .salle-soir.est-gardee .salle-soir__anneau, .salle-soir.est-gardee .salle-soir__etiquette:not(.salle-soir__etiquette--ambre){ opacity: 0; }
 @media (prefers-reduced-motion: no-preference){ .salle-soir__place > *{ transition: opacity 600ms var(--sortie-douce); } }
-.salle-soir figcaption{ margin-top: 10px; color: var(--texte-discret); font-size: 0.875rem; line-height: 1.45; }
+.salle-soir figcaption{ margin-top: 22px; color: var(--texte-discret); font-size: 0.875rem; line-height: 1.45; }
 @media (prefers-reduced-motion: reduce){ .tenir, .tenir__niveau, .tenir.se-remplit .tenir__niveau{ transition: none; } }
 
 /* Le soir venu : le sous-bock, un disque de papier à l'anneau de deux couleurs, posé ; « Retourner » le retourne. */
@@ -87,10 +88,10 @@ body:not(.js) .maintien__sans{ display: inline; }
 .sb-anneau--b{ stroke: var(--camp-b); }
 .sb-filet{ fill: none; stroke: #CDBF9E; stroke-width: 1; }
 .sb-heure{ font-size: 30px; font-weight: 760; font-variant-numeric: tabular-nums; fill: var(--nuit); }
-.sb-clubs{ font-size: 12px; font-weight: 650; fill: #3D404D; }
-.sb-exemple{ font-size: 8px; font-weight: 720; letter-spacing: 0.18em; fill: #5C5F6B; }
+.sb-clubs{ font-size: 12px; font-weight: 650; fill: var(--texte-doux); }
+.sb-exemple{ font-size: 8px; font-weight: 720; letter-spacing: 0.18em; fill: var(--texte-discret); }
 .sb-dos-titre{ font-size: 17px; font-weight: 760; fill: var(--nuit); }
-.sb-dos-texte{ font-size: 10.5px; font-weight: 600; fill: #3D404D; }
+.sb-dos-texte{ font-size: 10.5px; font-weight: 600; fill: var(--texte-doux); }
 
 /* La porte des bars : un trait, pas une deuxième action pleine. */
 .pont{ display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 72px 0 64px; padding-top: 32px; border-top: 1px solid var(--trait); }

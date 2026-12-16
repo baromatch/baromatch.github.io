@@ -168,9 +168,12 @@ const SEMAINE_PLEINE = path.join(racine, 'tests', 'donnees', 'semaine-pleine.jso
 // accueil.js 6,5 Ko à la place de salle.js 5,4 Ko ; index.html de 92,3 à 82,2 Ko. Mesuré (Ko) : 9 requêtes (deux fichiers
 // de plus), 145 transférés (152 la semaine pleine), JS 13,7, CSS 77,4. Seuils : 9 requêtes (10 avec la mesure), 147 (154)
 // transférés, JS 14 (21 avec la mesure), CSS 78. Les plafonds du site tiennent : 180 Ko au premier chargement, 16 Ko de JS.
+// 16 décembre 2026 (D1, phase 3) : styles.css gagne le cadre à 200 % (le bloc --gros : quatre cases sur un rang), 2,7 Ko ;
+// l’accueil mesure 80 Ko de CSS (146 transférés, JS 14) : le seuil de CSS de l’accueil passe de 78 à 81 Ko. Les plafonds du
+// site tiennent : 180 Ko au premier chargement, 16 Ko de JS.
 const PAGES = [
-  { nom: 'accueil', chemin: '/', budget: { requetes: 9, transfere: 147, js: 14, css: 78, images: 0 } },
-  { nom: 'accueil, une semaine pleine (25 matchs)', chemin: '/', semainePleine: true, budget: { requetes: 9, transfere: 154, js: 14, css: 78, images: 0 } },
+  { nom: 'accueil', chemin: '/', budget: { requetes: 9, transfere: 147, js: 14, css: 81, images: 0 } },
+  { nom: 'accueil, une semaine pleine (25 matchs)', chemin: '/', semainePleine: true, budget: { requetes: 9, transfere: 154, js: 14, css: 81, images: 0 } },
   { nom: 'page fixe (CGU)', chemin: '/cgu.html', budget: { requetes: 6, transfere: 143, js: 0, css: 87, images: 0 } },
   { nom: 'le guide (trouver un bar)', chemin: '/trouver-un-bar-qui-diffuse-le-match.html', budget: { requetes: 6, transfere: 143, js: 0, css: 87, images: 0 } },
   { nom: 'À propos', chemin: '/a-propos.html', budget: { requetes: 8, transfere: 176, js: 0, css: 99, images: 42 } },

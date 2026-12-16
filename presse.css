@@ -291,3 +291,5 @@
 
 /* Une seule couleur de marque en vue : le point ambre de « Préviens-moi » s’efface ici, le bouton « Écrire pour la presse » reste le seul ambre (MUST 9). */
 .entete__attente::before{ display: none; }
+/* Au téléphone, le bandeau replié part d'un coup : un bouton qui glisse sous le bandeau du bas pendant 240 ms y reste « visible » (il couvrirait le menu). */
+@media screen and (min-width: 22.5em) and (max-width: 44.99em) and (min-height: 25em){ .bandeau:not(.est-la), .bandeau:not(.est-la) .bandeau__barre{ transition: none; } }

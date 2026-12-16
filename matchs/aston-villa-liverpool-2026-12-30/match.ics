@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmwjbtsm20024i2y628kmgh4d@baromatch.fr
+DTSTAMP:20261216T203401Z
+SEQUENCE:0
+DTSTART:20261230T201500Z
+DTEND:20261230T221500Z
+SUMMARY:Aston Villa – Liverpool
+DESCRIPTION:Premier League · Aston Villa – Liverpool FC\nCoup d’envoi 
+ mercredi 30 décembre à 21:15\, heure de Paris.\nLa page du match : http
+ s://baromatch.fr/matchs/aston-villa-liverpool-2026-12-30/
+URL:https://baromatch.fr/matchs/aston-villa-liverpool-2026-12-30/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

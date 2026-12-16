@@ -38,14 +38,12 @@
    avec elle. Ils ne bougent qu’avec le défilement, jamais d’eux-mêmes (hors leur allumage, moins de 1,5 s) ; avec
    « réduire les animations », seule leur force change. */
 .lumiere{ --h: 0.45; }
-.lumiere::before, .lumiere::after{ content: ""; position: absolute; inset: -6vmax; }
+.lumiere::before{ content: ""; position: absolute; inset: -6vmax; }
 .lumiere::before{ background: radial-gradient(circle 55vmax at 6vmax -1vmax, rgba(15, 139, 126, 0.55), transparent), radial-gradient(circle 50vmax at calc(100% - 4vmax) 6vmax, rgba(58, 63, 168, 0.6), transparent); opacity: calc(0.4 + 0.4 * var(--h)); }
-.lumiere::after{ background: radial-gradient(circle 50vmax at 66vmax calc(100% + 16vmax), rgba(255, 177, 61, 0.42), transparent); opacity: calc(0.15 + 0.5 * var(--h)); }
 @keyframes pb-allumer { from { opacity: 0; } }
 @media (prefers-reduced-motion: no-preference) {
-.lumiere::before, .lumiere::after{ will-change: transform, opacity; }
+.lumiere::before{ will-change: transform, opacity; }
 .lumiere::before{ transform: translate3d(0, calc(var(--h) * -4vmax), 0); animation: pb-allumer 900ms ease-out; }
-.lumiere::after{ transform: translate3d(0, calc(var(--h) * -7vmax), 0); animation: pb-allumer 1400ms ease-out; }
 }
 /* ---------- Ta salle, ce soir : la scène ---------- */
 /* La boîte de la scène (.salle, sa hauteur) et la légende sont dans le style de la page, et le sol y est caché : la
@@ -375,6 +373,7 @@
 /* La salle est dans le tableau : à droite des heures à l'ordinateur (sa boîte est dans le style de la page), sous elles au téléphone. */
 .salle-soir__legende{ color: var(--texte-doux); }
 .salle-soir__legende i{ border-radius: 50%; }
+@container tableau (max-width: 34rem){ .veillee__salle .salle__sol{ transform: scale(0.7) rotateX(56deg) rotateZ(-30deg); } }
 @container tableau (min-width: 34rem){ .veillee__salle .salle__sol{ transform: scale(0.44) rotateX(56deg) rotateZ(-30deg); } }
 @container tableau (min-width: 50rem){ .veillee__salle .salle__sol{ transform: scale(0.62) rotateX(56deg) rotateZ(-30deg); } }
 /* La phrase des chiffres garde la place de son état le plus long (21:00) : « Rejouer » ne pousse rien d'une ligne à l'autre. */

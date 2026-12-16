@@ -1321,7 +1321,7 @@ test.describe('le mouvement', () => {
     expect(await page.locator('.salle__sol').evaluate((sol) => [getComputedStyle(sol).transformStyle, getComputedStyle(sol).opacity, getComputedStyle(sol).animationName]))
       .toEqual(['preserve-3d', '1', 'none']);
     expect(await page.locator('.lumiere').evaluate((l) => [getComputedStyle(l, '::before').animationName, getComputedStyle(l, '::after').animationName]))
-      .toEqual(['pb-allumer', 'pb-allumer']);
+      .toEqual(['pb-allumer', 'none']); // la lueur ambre du bas (::after) est ôtée : un seul ambre par écran, celui du bouton
     await envoyerUneDemande(page);
     await expect(page.locator('#demande-envoyer')).toHaveAttribute('aria-disabled', 'true');
     expect(await enCours(page)).toContain('pb-monter');

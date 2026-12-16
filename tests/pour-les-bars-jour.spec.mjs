@@ -142,11 +142,11 @@ test.describe('le contraste de chaque texte sur le clair, mesuré', () => {
         infos.annotations.push({ type: 'contraste', description: decrireLesCouples(mesures) });
         expect(textesTropFaibles(mesures)).toEqual([]);
 
-        // Au repos, la lumière du match (des halos teal, indigo et ambre derrière la page) au plus fort : chaque couple,
+        // Au repos, la lumière du match (deux halos, teal et indigo, derrière la page ; le halo ambre est ôté le 16 décembre : un seul ambre par écran, celui du bouton) au plus fort : chaque couple,
         // posé sur le pire de ce qu’elle ajoute, tient encore 4,5:1.
         if (etat.nom !== 'au repos') return;
         const couches = await lireLaLumiere(page);
-        expect(couches, 'les halos de la lumière du match').toHaveLength(3);
+        expect(couches, 'les halos de la lumière du match : teal et indigo, aucun ambre').toHaveLength(2);
         const force = couches.reduce((somme, c) => somme + c.a, 0);
         // Un lavis : tous les halos ensemble ne teintent pas de 25 % ce qui est dessous.
         expect(force).toBeLessThan(0.25);

@@ -22,6 +22,7 @@ import { appel, appelSurPlace, carteDuBar, commentCaMarche, enAttenteDesBars, fi
 import { barsParVille, description, titre } from './pages.mjs';
 import { carteDessinable, imageDeLaCarte, lignesDeLaCarte } from './partage.mjs';
 import { FEUILLE_DU_PLAN, planDeParis } from './plan.mjs';
+import { PREMIER_COUP_D_ENVOI, quandOuTableau } from './tableau.mjs';
 
 // La vie d’une page « Ce soir » : l’écart le plus long entre deux passages qui refont les pages (celui des 3 heures,
 // pages-des-matchs.yml).
@@ -269,8 +270,7 @@ ${villes.map((v) => `    ${ligneDeListe(e(remplir(textes.ville.titre, { ville: v
     corps: `${fil(etapes)}
 <header class="regarder-tete">
   <h1 class="regarder-titre">${e(titreDuSoir)}</h1>
-  <p class="regarder-quand">${e(capitale(jour))}</p>
-  <p class="regarder-chapeau">${e(sansAucunBar ? textes.premiersBars.ceSoirChapeau : avecBars.length ? t.chapeau : aVenirAvecBars.length ? t.chapeauProchainsSoirs : t.chapeauSansBar)}</p>
+${quandOuTableau(e(capitale(jour)), programme.find((m) => m.debut > maintenant && m.heureConfirmee), { legende: PREMIER_COUP_D_ENVOI })}  <p class="regarder-chapeau">${e(sansAucunBar ? textes.premiersBars.ceSoirChapeau : avecBars.length ? t.chapeau : aVenirAvecBars.length ? t.chapeauProchainsSoirs : t.chapeauSansBar)}</p>
 </header>
 ${planDuSoir}${sectionDuSoir}
 ${sansAucunBar ? `${enAttenteDesBars(marque, textes, { guide: true, bars: donnees.bars })}\n` : ''}${sectionSoirsAuBar}${sectionProchains}

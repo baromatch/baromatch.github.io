@@ -1,0 +1,139 @@
+// Le tableau des pages générées (generateur/tableau.mjs, tableau.css) : la feuille de match de l’accueil sur la page d’un
+// match, d’un club, d’une compétition et de « Ce soir », en français et en anglais. Il n’existe que pour une heure confirmée
+// et à venir ; ses halos que pour deux clubs dont on connaît les couleurs ; son texte tient 4,5:1 sur le pire halo de chaque
+// club ; sa feuille de style n’est chargée que par les pages qui l’ont.
+import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { CLUB_BADGE_SLUGS, badgeSpecFor } from '../generateur/insignes/specs.mjs';
+import { couleurVive, quandOuTableau, tableau, tableauPossible } from '../generateur/tableau.mjs';
+import { construireEnMemoire } from '../generateur/site.mjs';
+import { racine } from './outils/environnement.mjs';
+
+const MAINTENANT = Date.parse('2026-10-23T08:00:00Z');
+const scenario = () => JSON.parse(readFileSync(path.join(racine, 'tests', 'donnees', 'scenario.json'), 'utf8'));
+const club = (slug, nom) => ({ slug, nom });
+const unMatch = (id, jour, domicile, exterieur, extra = {}) => ({
+  id, startAt: `2026-10-${jour}T18:30:00.000Z`, league: 'Ligue 1', homeTeam: domicile.nom, awayTeam: exterieur.nom,
+  homeClub: { slug: domicile.slug, canonicalName: domicile.nom }, awayClub: { slug: exterieur.slug, canonicalName: exterieur.nom }, ...extra,
+});
+const PSG = club('paris-saint-germain', 'Paris Saint-Germain');
+const OL = club('olympique-lyonnais', 'Olympique Lyonnais');
+const INCONNU = club('union-sportive-d-essai', 'Union Sportive d’Essai');
+
+let site;
+test.beforeAll(async () => {
+  const brut = scenario();
+  brut.matches = [
+    ...brut.matches,
+    unMatch('t-provisoire', '27', PSG, OL, { heureProvisoire: true }),
+    unMatch('t-reporte', '28', OL, PSG, { status: 'POSTPONED' }),
+    unMatch('t-inconnu', '29', INCONNU, OL),
+  ];
+  site = await construireEnMemoire({ brut, maintenant: MAINTENANT, racine });
+});
+const pageDuMatch = (id) => {
+  const m = site.donnees.matchs.find((x) => x.id === id);
+  return site.pages.find((p) => p.chemin === `/matchs/${m.slug}/`);
+};
+const tableauDe = (html) => html.match(/<div class="tableau panneau">[\s\S]*?\n  <\/div>\n/)?.[0] ?? '';
+
+test.describe('quand il paraît', () => {
+  test('un match à venir à l’heure confirmée : le tableau remplace la ligne du jour, qui garde sa classe et son texte', () => {
+    const html = pageDuMatch('m-psg-ol').contenu;
+    const t = tableauDe(html);
+    expect(t).toContain('<p class="regarder-quand"><time datetime="');
+    expect(t).toContain('<p class="volets" aria-hidden="true">');
+    expect(t).toContain('Heure de Paris');
+    expect(html.match(/class="regarder-quand"/g)).toHaveLength(1);
+    // Les chiffres se lisent sans script : écrits dans la page, et dans data-n.
+    expect(t.match(/<b data-n="(\d)">\1<\/b>/g)).toHaveLength(4);
+    expect(html).toContain('<link rel="stylesheet" href="/tableau.css">');
+  });
+
+  test('l’heure provisoire, le match reporté : l’en-tête reste sur le papier, sans tableau ni feuille de style', () => {
+    for (const id of ['t-provisoire', 't-reporte']) {
+      const page = pageDuMatch(id);
+      expect(page, id).toBeTruthy();
+      expect(page.contenu, id).not.toContain('class="tableau panneau"');
+      expect(page.contenu, id).not.toContain('/tableau.css');
+      expect(page.contenu, id).toContain('<p class="regarder-quand">');
+    }
+    expect(tableauPossible({ heureConfirmee: true, statut: null }, { passe: true })).toBe(false);
+    expect(tableauPossible(undefined)).toBe(false);
+  });
+
+  test('un club sans disque : le tableau (l’heure est vraie) sans halos ; deux clubs connus : les deux halos', () => {
+    const inconnu = tableauDe(pageDuMatch('t-inconnu').contenu);
+    expect(inconnu).toContain('class="volets"');
+    expect(inconnu).not.toContain('tableau__halos');
+    const connus = tableauDe(pageDuMatch('m-psg-ol').contenu);
+    expect(connus).toMatch(/<svg class="tableau__halos"[^>]*aria-hidden="true"/);
+    expect(connus.match(/<radialGradient/g)).toHaveLength(2);
+  });
+
+  test('le club, la compétition, « Ce soir » et la page anglaise du match : le tableau, la phrase de la page gardée', () => {
+    const club = site.pages.find((p) => p.chemin === '/matchs/club/psg/').contenu;
+    expect(tableauDe(club)).toMatch(/Le prochain[\s\u00a0\u202f]:/);
+    const comp = site.pages.find((p) => p.chemin === '/matchs/competition/ligue-1/').contenu;
+    expect(tableauDe(comp)).toMatch(/Le prochain match : |prochain/i);
+    const ceSoir = site.pages.find((p) => p.chemin === '/ce-soir/').contenu;
+    expect(tableauDe(ceSoir)).toContain('Premier coup d’envoi · heure de Paris');
+    const en = site.pages.find((p) => p.chemin === '/en/matches/psg-ol-2026-10-25/').contenu;
+    expect(tableauDe(en)).toContain('Paris time');
+    expect(tableauDe(en)).not.toMatch(/pub|pint|beer|drink|bar\b/i);
+  });
+
+  test('aucune page n’a deux tableaux, et la feuille de style n’est chargée que par les pages qui en ont un', () => {
+    for (const page of site.pages) {
+      const n = (page.contenu.match(/class="tableau panneau"/g) ?? []).length;
+      expect(n, page.chemin).toBeLessThanOrEqual(1);
+      expect(page.contenu.includes('href="/tableau.css"'), page.chemin).toBe(n === 1);
+    }
+  });
+
+  test('le tableau ne dit jamais « dans … », « ce soir » ni « demain » (aucun script ne le réécrit)', () => {
+    for (const page of site.pages) {
+      const t = tableauDe(page.contenu).replace(/<[^>]+>/g, ' ');
+      expect(t, page.chemin).not.toMatch(/\bdans \d|\bdemain\b|\bce soir\b|\btonight\b|\btomorrow\b/i);
+    }
+  });
+});
+
+test.describe('lisible sur ses halos', () => {
+  const luminance = ([r, g, b]) => [r, g, b].map((c) => { const x = c / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; })
+    .reduce((s, x, i) => s + x * [0.2126, 0.7152, 0.0722][i], 0);
+  const rapport = (a, b) => (Math.max(luminance(a), luminance(b)) + 0.05) / (Math.min(luminance(a), luminance(b)) + 0.05);
+  const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const sur = (couleur, alpha, fond) => couleur.map((c, i) => c * alpha + fond[i] * (1 - alpha));
+
+  test('chaque club du registre : sa couleur vive, au plus fort du halo (0,9 × 0,36), laisse au texte clair 4,5:1 (le texte de l’heure, à 80 %, aussi)', () => {
+    const clair = [247, 247, 249];
+    const discret = sur(clair, 0.8, [10, 11, 16]);
+    const fond = [22, 24, 33];
+    let essayes = 0;
+    for (const slug of CLUB_BADGE_SLUGS) {
+      const vive = couleurVive({ slug });
+      if (!vive) continue;
+      essayes += 1;
+      const pire = sur(hex(vive), 0.9 * 0.36, fond);
+      expect(rapport(clair, pire), `${slug} ${vive}`).toBeGreaterThanOrEqual(4.5);
+      expect(rapport(sur(clair, 0.8, pire), pire), `${slug} ${vive} (texte de l’heure)`).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(essayes).toBeGreaterThan(40);
+    expect(rapport(discret, fond)).toBeGreaterThan(4.5);
+    expect(badgeSpecFor('paris-saint-germain')).toBeTruthy();
+  });
+});
+
+test.describe('sa feuille de style', () => {
+  const css = readFileSync(path.join(racine, 'tableau.css'), 'utf8');
+  test('légère (6,6 Ko au plus de CSS), sans « ! », sans couleur ambre, sans image ni @import', () => {
+    expect(Buffer.byteLength(css)).toBeLessThan(7000);
+    expect(css).not.toMatch(/!\s*important|@import|url\(|#FFB13D/i);
+  });
+  test('quandOuTableau : le paragraphe d’avant quand le tableau n’est pas possible', () => {
+    expect(quandOuTableau('Samedi', { heureConfirmee: false })).toBe('  <p class="regarder-quand">Samedi</p>\n');
+    expect(tableau({ phrase: 'x', match: { debut: Date.parse('2026-10-24T18:30:00Z'), domicile: {}, exterieur: {} } })).toContain('2</b></span><span class="volet"><b data-n="0">0');
+  });
+});

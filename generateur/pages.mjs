@@ -21,6 +21,7 @@ import { carteDessinable, imageDeLaCarte, lignesDeLaCarte } from './partage.mjs'
 import { FEUILLE_DU_PLAN, planDeParis } from './plan.mjs';
 import { lienVersLArrondissement, pagesDesArrondissements, sectionDesArrondissements } from './quartiers.mjs';
 import { clubsDesPages } from './clubs.mjs';
+import { quandOuTableau } from './tableau.mjs';
 import { TEXTES_SUIVRE, clubAvecBars, competitionAvecBars, lienDeLaCompetition, lienDuClub, sectionDesPagesSuivies } from './suivre.mjs';
 
 export const FENETRE_MS = 14 * JOUR_MS;
@@ -181,8 +182,7 @@ export const fabriquerLesPages = ({
 ${insignesDeLEnTete(match.domicile, match.exterieur)}  <p class="regarder-surtitre">${e(match.competition)}</p>
   <h1 class="regarder-titre">${e(nom)}${promesse}</h1>
   <p class="regarder-affiche">${e(match.domicile.nom)} – ${e(match.exterieur.nom)}</p>
-  <p class="regarder-quand">${quand(match, { majuscule: true })}</p>
-${match.heureConfirmee || passe ? '' : `  <p class="regarder-note">${e(textes.match.heureAConfirmer)}</p>\n`}${match.statut ? `  <p class="regarder-note"><strong>${e(textes.match[match.statut])}.</strong>${soirees.length ? ` ${e(textes.match.statutSuite)}` : ''}</p>\n` : ''}  ${blocDuMatch(match, { clubsSuivis, fichier: evenement })}
+${quandOuTableau(quand(match, { majuscule: true }), match, { passe })}${match.heureConfirmee || passe ? '' : `  <p class="regarder-note">${e(textes.match.heureAConfirmer)}</p>\n`}${match.statut ? `  <p class="regarder-note"><strong>${e(textes.match[match.statut])}.</strong>${soirees.length ? ` ${e(textes.match.statutSuite)}` : ''}</p>\n` : ''}  ${blocDuMatch(match, { clubsSuivis, fichier: evenement })}
 </header>`;
 
     if (passe || !vivant) {

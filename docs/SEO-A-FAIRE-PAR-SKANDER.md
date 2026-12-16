@@ -141,7 +141,7 @@ Le détail est dans l’audit de décembre (à côté de ce document). Trois cho
 
 ### 8.1. Décider de la mesure d’audience (2 minutes pour décider, 15 minutes pour l’allumer, gratuit ou 💶 : à vérifier)
 
-Aujourd’hui, rien ne compte les visites : c’est la décision du 25 novembre. Sans chiffres, on ne saura pas quelle page
+Aujourd’hui, rien ne compte les visites : c’est une décision en vigueur. Sans chiffres, on ne saura pas quelle page
 amène du monde, ni combien de personnes touchent « Préviens-moi » ou envoient la demande d’un bar. GoatCounter compte sans
 cookie ni identifiant. La page Confidentialité a déjà son texte, prêt, à une phrase près que Claude ajoutera en même temps
 qu’il fera compter le lien « Proposer mon bar ». **Ma recommandation : oui**, une fois que la PR des films (#77), celle des pages

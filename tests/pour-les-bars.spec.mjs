@@ -675,7 +675,8 @@ test.describe('le premier écran d’abord', () => {
     .map(([e, b]) => {
       const haut = Math.max(b.top, 0);
       const bas = Math.min(b.bottom, window.innerHeight);
-      return `${e.tagName.toLowerCase()}.${e.getAttribute('class') ?? ''} ${Math.round(b.left)},${Math.round(haut)} ${Math.round(b.width)}×${Math.round(bas - haut)}`;
+      // « est-vu » : la classe que le script pose quand une heure du tableau paraît ; elle ne bouge aucune boîte.
+      return `${e.tagName.toLowerCase()}.${(e.getAttribute('class') ?? '').replace(' est-vu', '')} ${Math.round(b.left)},${Math.round(haut)} ${Math.round(b.width)}×${Math.round(bas - haut)}`;
     }));
   // Les boîtes qui ont bougé de plus de `tolerance` pixels entre deux relevés.
   const bougees = (avant, apres, tolerance) => {

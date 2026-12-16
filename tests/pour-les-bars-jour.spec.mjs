@@ -298,7 +298,7 @@ test.describe('le jour posé', () => {
   // script a tourné, sans attendre pour-les-bars.css. Sans eux, il paraîtrait le temps de cette feuille en bleu nuit sur du
   // bleu nuit (la carte et le fond des champs de la nuit, le texte du jour). Le petit verre devant « Pour les bars » aussi : son
   // contour est blanc (translucide) dans les définitions de la page, et blanc sur du crème ne se voit pas.
-  test('avant l’arrivée de pour-les-bars.css, la carte du formulaire est blanche, ses champs bordés, la salle de nuit, et le contour du petit verre bleu nuit', async ({ page }) => {
+  test('avant l’arrivée de pour-les-bars.css, la carte du formulaire est blanche, ses champs bordés, le tableau de la soirée de nuit, et le contour du petit verre bleu nuit', async ({ page }) => {
     let lacher;
     const retenue = new Promise((resoudre) => { lacher = resoudre; });
     await page.route('**/pour-les-bars.css', async (route) => { await retenue; await route.continue(); });
@@ -311,14 +311,15 @@ test.describe('le jour posé', () => {
       return {
         carte: style('.carte-formulaire').backgroundColor,
         champ: { fond: style('#demande-bar').backgroundColor, bord: style('#demande-bar').borderTopColor, texte: style('#demande-bar').color },
-        salle: style('.salle-soir').backgroundColor,
+        tableau: style('.tableau--bars').backgroundColor,
         souligne: style('.lien-affiche').textDecorationColor,
         contourDuVerre: [...document.querySelectorAll('#pb-verre stop')].map((arret) => getComputedStyle(arret).stopColor),
       };
     });
     expect(lu.carte).toBe('rgb(255, 255, 255)');
     expect(lu.champ).toEqual({ fond: 'rgb(255, 255, 255)', bord: 'rgba(10, 11, 16, 0.5)', texte: NUIT });
-    expect(lu.salle).toBe(NUIT);
+    // La salle de démonstration est sous le tableau : son style arrive avec la feuille. Le tableau, lui, est au premier écran.
+    expect(lu.tableau).toBe(NUIT);
     expect(lu.souligne).toBe('rgba(10, 11, 16, 0.4)');
     expect(lu.contourDuVerre, 'les deux arrêts du dégradé du contour').toEqual([NUIT, NUIT]);
     // Et peint : le petit verre du surtitre (24 px) a son contour sombre sur le crème, pas blanc ; son pixel le plus sombre

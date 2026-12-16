@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- La politique, règle par règle : tests/pour-les-bars.spec.mjs (POLITIQUE), qui donne aussi l’empreinte du style. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-yflrgmrCgpASOi8Vu6YGicXC4EB81hgtLtlDMJnJBjo='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-FJTXbNX8RKyhNLWktWKOPAQsJ4C9By5TgB9dTJstFfg='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>Les soirs de match, ton bar sur Baromatch — Pour les bars</title>
 <meta name="description" content="Baromatch montre ton bar aux fans qui cherchent où regarder le match et garde leurs places. Gratuit pendant le lancement. Propose ton bar.">
 <meta name="robots" content="max-image-preview:large">
@@ -20,7 +20,6 @@
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/feuille.css">
 <style>
-/* Premier écran et arrivée par #proposer ; le reste, et les commentaires, dans pour-les-bars.css (le HTML compressé tient en 40 000 octets). */
 .pour-bars { position: relative; }
 .pour-bars p, .pour-bars li, .pour-bars figcaption, .pour-bars summary { text-wrap: pretty; }
 .pour-bars h1, .pour-bars h2, .pour-bars h3 { text-wrap: balance; }
@@ -28,51 +27,28 @@
 :where(main svg:not([class])) { width: 1.25em; height: 1.25em; }
 :where(main img) { height: auto; }
 :where(.marche__etapes, .regard__liste, .moment__liste, .conditions__liste, .kpis, .salle-soir__legende) { padding: 0; list-style: none; }
-
 .lumiere { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-
 .bloc { padding-top: 48px; padding-bottom: 56px; border-top: 1px solid var(--trait); }
 @media (min-width: 720px) { .bloc { padding-top: 104px; padding-bottom: 112px; } }
-
 .etiquette { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; color: var(--texte-doux); font-size: 0.8125rem; font-weight: 700; line-height: 1; letter-spacing: 0.08em; }
 .etiquette svg { flex: none; width: 24px; height: 24px; }
 .chapo { max-width: 38rem; margin: 18px 0 0; color: var(--texte-doux); font-size: 1.0625rem; }
 @media (min-width: 720px) { .chapo { font-size: 1.125rem; } }
-
-.capsule, .pour-bars .panier__envoyer, .pour-bars .bouton-nuit { transition: transform 150ms ease-out, background-color 150ms ease-out; }
+.capsule, .pour-bars .panier__envoyer { transition: transform 150ms ease-out, background-color 150ms ease-out; }
 .capsule { gap: 10px; }
 .capsule svg { flex: none; width: 20px; height: 20px; }
 @media (prefers-reduced-motion: no-preference) {
-  .capsule:active, .pour-bars .panier__envoyer:not([aria-disabled="true"]):active, .pour-bars .bouton-nuit:active { transform: scale(0.96); }
+  .capsule:active, .pour-bars .panier__envoyer:not([aria-disabled="true"]):active:active { transform: scale(0.96); }
 }
 .capsule--verre { background: var(--verre-fort); color: var(--texte); box-shadow: inset 0 0 0 1px var(--verre-bord-fort); }
-
-.lien-fleche { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--texte); font-weight: 600; text-decoration: underline; text-decoration-color: rgba(247, 247, 249, 0.4); text-underline-offset: 0.22em; }
-.lien-fleche svg { width: 18px; height: 18px; transition: transform 150ms ease-out; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin-top: 28px; }
-
-.legende { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 16px 0 0; color: var(--texte-discret); font-size: 0.875rem; line-height: 1.45; }
 main figure { position: relative; }
-
 @media (min-width: 720px) { .ouverture-bars { padding-top: 48px; padding-bottom: 96px; } }
 @media (min-width: 1100px) { .ouverture-bars { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 56px; align-items: center; min-height: 100svh; padding-top: 32px; } }
 @media (min-width: 1100px) { .ouverture-bars__titre { font-size: min(5rem, 6.6vw); } }
 @media (max-width: 359px) { .ouverture-bars__titre { font-size: clamp(2rem, 13.4vw, 5.5rem); } }
 @media (min-width: 720px) { .ouverture-bars__texte { font-size: 1.25rem; } }
-
-/* Ta salle, ce soir : 80 places vues en 3D (les sièges sont dans le HTML, dans leur état de 21:00) */
-.salle-soir { container-type: inline-size; margin: 44px 0 0; padding: 18px 16px 16px; border-radius: 28px; background: rgba(10, 11, 16, 0.55); box-shadow: inset 0 0 0 1px var(--verre-bord), var(--verre-reflet), var(--ombre-scene); }
-@media (min-width: 720px) { .salle-soir { padding: 22px 24px 20px; } }
-@media (min-width: 1100px) { .salle-soir { margin: 0; } }
-.salle { position: relative; height: 196px; margin: 4px -8px 0; }
-@media (min-width: 420px) { .salle { height: 224px; } }
-@media (min-width: 720px) { .salle { height: 300px; } }
-@media (min-width: 1100px) { .salle { height: 236px; } }
-.salle__sol { visibility: hidden; }
-
-
 .insecable { white-space: nowrap; }
-
 @media (min-width: 960px) { .contact { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; align-items: start; } }
 .carte-formulaire { container-type: inline-size; margin-top: 36px; padding: 8px 20px 24px; border-radius: 28px; background: #12141B; box-shadow: inset 0 0 0 1px var(--verre-bord), var(--verre-reflet); }
 @media (min-width: 720px) { .carte-formulaire { padding: 16px 32px 32px; } }
@@ -101,7 +77,6 @@ textarea.panier__champ { height: auto; min-height: 100px; padding: 13px 16px; li
 .sans-js ul { margin: 8px 0 0; padding-left: 1.2em; color: var(--texte-doux); }
 .sans-js li { margin: 4px 0; }
 .sans-js .capsule { margin-top: 20px; }
-
 @media (min-width: 960px) { .questions { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 64px; align-items: start; } .questions__entete { position: sticky; top: 32px; } }
 .questions__liste { margin-top: 28px; border-top: 1px solid var(--trait); }
 @media (min-width: 960px) { .questions__liste { margin-top: 0; } }
@@ -112,44 +87,28 @@ textarea.panier__champ { height: auto; min-height: 100px; padding: 13px 16px; li
 .questions summary svg { flex: none; width: 20px; height: 20px; color: var(--texte-doux); transition: transform 200ms var(--sortie-douce); }
 .questions details[open] summary svg { transform: rotate(45deg); }
 .questions details p { max-width: 40rem; margin: -2px 0 20px; color: var(--texte-doux); }
-
 @media (prefers-reduced-motion: reduce) {
-  .capsule, .pour-bars .panier__envoyer, .pour-bars .bouton-nuit, .lien-fleche svg { transition: none; }
+  .capsule, .pour-bars .panier__envoyer { transition: none; }
   .questions summary, .questions summary svg { transition: none; }
 }
-
-/* Le jour (<html class="jour">, styles.css) : ce que le premier écran et #proposer peignent en dur, en clair. La salle
-   reste une carte de nuit : sa classe « nuit » lui rend les couleurs de la nuit, sans la bande pleine largeur des sections
-   de nuit (clip-path), sur un fond plein où le teal et l’indigo des deux clubs reviennent en haut. La carte du
-   formulaire devient blanche, ses champs bordés à 3:1. Le contour du petit verre (devant « Pour les bars », puis dans le bouton
-   d’envoi et le merci), blanc translucide dans les définitions de la page, passe au bleu nuit, comme celui du logo. Le reste du
-   jour est dans pour-les-bars.css. */
-/* L’ombre des cadres d’écran est courte : celle de la nuit (0 24px 60px) tombait sur la première ligne de leur légende, et le gris
-   #5C5F6B y passait sous 4,5:1 (4,1:1 à 390 px, au pixel). tests/pour-les-bars-jour.spec.mjs le mesure sur ce qui est peint. */
 .jour .pour-bars { --ombre-scene: 0 8px 24px rgba(10, 11, 16, 0.26); }
-.jour .lien-fleche, .jour .lien-fan { text-decoration-color: rgba(10, 11, 16, 0.4); }
-.jour .salle-soir { clip-path: none; background: radial-gradient(circle 26rem at 0% 0%, rgba(15, 139, 126, 0.2), transparent 70%), radial-gradient(circle 26rem at 100% 0%, rgba(58, 63, 168, 0.26), transparent 70%), var(--nuit); }
 .jour .carte-formulaire { background: var(--carte); box-shadow: inset 0 0 0 1px var(--verre-bord), var(--ombre-carte); }
 .jour .formulaire .panier__champ { border-color: var(--champ-bord); background: var(--carte) padding-box; }
 .jour .formulaire .panier__accord input { accent-color: var(--texte); }
 .jour #pb-verre stop { stop-color: #0A0B10; }
-
-/* L’ouverture : le titre sur toute la largeur, la promesse à gauche, le tableau de la soirée du bar à droite (dessous au téléphone). */
 .ouverture-bars { padding-top: 12px; padding-bottom: 40px; }
 @media (min-width: 720px) { .ouverture-bars { padding-top: 40px; padding-bottom: 72px; } }
 @media (min-width: 960px) {
   .ouverture-bars { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 48px; row-gap: 0; align-items: start; align-content: start; }
   .ouverture-bars__texte-bloc { display: contents; }
   .ouverture-bars .etiquette, .ouverture-bars__titre { grid-column: 1 / -1; }
-  .ouverture-bars__titre { margin-bottom: 24px; }
+  .ouverture-bars .ouverture-bars__titre { margin-bottom: 24px; }
   .ouverture-bars__promesse { grid-column: 1; grid-row: 3; }
   .ouverture-bars .tableau--bars { grid-column: 2; grid-row: 3; margin: 0; }
 }
-.ouverture-bars__titre { margin: 0; font-weight: 800; font-stretch: 88%; font-variation-settings: "opsz" 96; font-size: clamp(2.5rem, 12vw, 5rem); line-height: 0.98; letter-spacing: -0.02em; }
+.ouverture-bars__titre { margin: 0; font-weight: 800; font-stretch: 88%; font-variation-settings: "opsz" 96; font-size: min(12vw, 5rem); line-height: 0.98; letter-spacing: -0.02em; }
 @media (min-width: 720px) { .ouverture-bars__titre { font-size: min(5rem, 8vw); } }
 .ouverture-bars__titre span { display: block; }
-/* « Baromatch. » tient sur sa ligne sous 360 px à 200 %. */
-@media (max-width: 359px) { .ouverture-bars__titre { font-size: clamp(2rem, 12vw, 5rem); } }
 .ouverture-bars__valeur { max-width: 36rem; margin: 14px 0 0; font-size: 1.375rem; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; }
 .ouverture-bars__texte { max-width: 36rem; margin: 8px 0 0; color: var(--texte-doux); font-size: 1.0625rem; }
 .ouverture-bars .actions { margin-top: 16px; }
@@ -161,8 +120,6 @@ textarea.panier__champ { height: auto; min-height: 100px; padding: 13px 16px; li
 .ouverture-bars__confiance .ouverture-bars__delai { margin: 0; font-size: 0.9375rem; }
 .ouverture-bars__etat { max-width: 36rem; margin: 10px 0 0; color: var(--texte-doux); font-size: 0.9375rem; line-height: 1.5; }
 .ouverture-bars__etat strong { color: var(--texte); font-weight: 700; }
-
-/* Le tableau de la soirée du bar (feuille.css) ; le comptoir est derrière les heures au téléphone. */
 .tableau--bars { margin: 28px 0 0; }
 .tableau--bars .tableau__tete { align-items: center; }
 .veillee__exemple { display: inline-flex; align-items: center; min-height: 22px; margin-right: 6px; padding: 0 9px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4); color: var(--texte); font-size: 0.75rem; font-weight: 700; }
@@ -196,12 +153,21 @@ textarea.panier__champ { height: auto; min-height: 100px; padding: 13px 16px; li
   .veillee__comptoir { grid-column: 2; grid-row: 1 / span 2; overflow: hidden; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); }
   .veillee__note { margin: 6px 24px 0; }
 }
-/* Les heures : posées sans script ; avec lui, « – » jusqu’à ce qu’elles paraissent, puis chaque chiffre tombe une fois. */
 [data-vu-vivant] .etape:not(.est-vu) .mini b { opacity: 0; }
 [data-vu-vivant] .etape:not(.est-vu) .mini::before { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) { .etape.est-vu .mini b { animation: mini-pose 380ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--t, 0ms) both; } }
 @keyframes mini-pose { 0% { opacity: 0; transform: rotateX(90deg); } 70% { opacity: 1; transform: rotateX(-6deg); } 100% { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { [data-vu-vivant] .etape:not(.est-vu) .mini b { opacity: 1; } [data-vu-vivant] .etape:not(.est-vu) .mini::before { opacity: 0; } }
+.jour .salle-soir { clip-path: none; background: radial-gradient(circle 26rem at 0% 0%, rgba(15, 139, 126, 0.2), transparent 70%), radial-gradient(circle 26rem at 100% 0%, rgba(58, 63, 168, 0.26), transparent 70%), var(--nuit); }
+.salle { position: relative; height: 196px; margin: 4px -8px 0; }
+@media (min-width: 420px) { .salle { height: 224px; } }
+@media (min-width: 720px) { .salle { height: 300px; } }
+@media (min-width: 1100px) { .salle { height: 236px; } }
+.salle__sol { visibility: hidden; }
+.legende { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 16px 0 0; color: var(--texte-discret); font-size: 0.875rem; line-height: 1.45; }
+.salle-soir { container-type: inline-size; margin: 44px 0 0; padding: 18px 16px 16px; border-radius: 28px; background: rgba(10, 11, 16, 0.55); box-shadow: inset 0 0 0 1px var(--verre-bord), var(--verre-reflet), var(--ombre-scene); }
+@media (min-width: 720px) { .salle-soir { padding: 22px 24px 20px; } }
+@media (min-width: 1100px) { .salle-soir { margin: 0; } }
 </style>
 <noscript><link rel="stylesheet" href="/pour-les-bars.css"></noscript>
 <meta property="og:type" content="website">
@@ -299,7 +265,7 @@ textarea.panier__champ { height: auto; min-height: 100px; padding: 13px 16px; li
           <li class="etape" data-vu><p class="etape__heure" aria-hidden="true"><span class="mini"><b>2</b></span><span class="mini"><b>1</b></span><span class="mini mini--points">:</span><span class="mini"><b>0</b></span><span class="mini"><b>0</b></span></p><p><span class="visuellement-cache">21:00 · </span>Coup d’envoi. Tu sais qui est là, et qui est encore attendu.</p></li>
         </ol>
         <figure class="veillee__comptoir">
-          <svg class="soiree__scene" viewBox="0 0 320 240" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Exemple : le comptoir d’un bar vu de derrière, et sa tablette posée dessus. Elle montre les 80 places de la salle : celles arrivées avec Baromatch, celles encore attendues, celles sans réservation, et le reste de la salle."><defs><linearGradient id="cs-f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A1D28"/><stop offset="1" stop-color="#0A0B10"/></linearGradient><linearGradient id="cs-t" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0F8B7E" stop-opacity=".55"/><stop offset="1" stop-color="#3A3FA8" stop-opacity=".6"/></linearGradient><linearGradient id="cs-c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A3426"/><stop offset="1" stop-color="#1B130E"/></linearGradient><radialGradient id="cs-l"><stop offset="0" stop-color="#E9EEFF" stop-opacity=".5"/><stop offset="1" stop-color="#E9EEFF" stop-opacity="0"/></radialGradient></defs><rect width="320" height="240" fill="url(#cs-f)"/><rect x="22" y="14" width="150" height="62" rx="5" fill="url(#cs-t)"/><circle cx="76" cy="45" r="13" fill="#0F8B7E"/><circle cx="118" cy="45" r="13" fill="#3A3FA8"/><circle cx="232" cy="26" r="34" fill="url(#cs-l)"/><circle cx="286" cy="44" r="26" fill="url(#cs-l)"/><path d="M0 196h320v44H0z" fill="url(#cs-c)"/><path d="M0 196h320" stroke="#7A5A43" stroke-width="2"/><g transform="translate(78 30) rotate(-3 80 90)"><rect width="168" height="162" rx="12" fill="#0A0B10" stroke="#454A5C" stroke-width="3"/><rect x="7" y="7" width="154" height="148" rx="7" fill="#12141B"/><g font-family="Bricolage Grotesque,sans-serif" font-weight="800" fill="#F7F7F9" font-size="22"><text x="14" y="36">41</text><text x="68" y="36" fill="#7EE2B0">23</text><text x="118" y="36" fill="#FFD08A">7</text></g><g font-family="Bricolage Grotesque,sans-serif" font-weight="700" font-size="8" fill="#C9CCD6"><text x="14" y="48">dans le bar</text><text x="68" y="48">arrivés</text><text x="118" y="48">attendus</text></g><g transform="translate(0 -4)" fill="none" stroke-width="8" stroke-linecap="round"><path d="M14 68h117M14 80h117M14 92h117M14 104h117M14 116h117M14 128h117M14 140h117M14 152h117" stroke="#2C2F3B" stroke-dasharray="0 13"/><path d="M14 68h117M14 80h117M14 92h26" stroke="#7EE2B0" stroke-dasharray="0 13"/><path d="M53 92h78M14 104h52" stroke="#FFB13D" stroke-dasharray="0 13"/><path d="M79 104h52M14 116h117M14 128h26" stroke="#F7F7F9" stroke-dasharray="0 13"/></g></g></svg>
+          <svg class="soiree__scene" viewBox="0 0 320 240" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Exemple : le comptoir d’un bar vu de derrière, et sa tablette posée dessus. Elle montre les 80 places de la salle : celles arrivées avec Baromatch, celles encore attendues, celles sans réservation, et le reste de la salle."><defs><linearGradient id="cs-f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A1D28"/><stop offset="1" stop-color="#0A0B10"/></linearGradient><linearGradient id="cs-t" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0F8B7E" stop-opacity=".55"/><stop offset="1" stop-color="#3A3FA8" stop-opacity=".6"/></linearGradient><linearGradient id="cs-c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A3426"/><stop offset="1" stop-color="#1B130E"/></linearGradient><radialGradient id="cs-l"><stop offset="0" stop-color="#E9EEFF" stop-opacity=".5"/><stop offset="1" stop-color="#E9EEFF" stop-opacity="0"/></radialGradient></defs><rect width="320" height="240" fill="url(#cs-f)"/><rect x="22" y="14" width="150" height="62" rx="5" fill="url(#cs-t)"/><circle cx="76" cy="45" r="13" fill="#0F8B7E"/><circle cx="118" cy="45" r="13" fill="#3A3FA8"/><circle cx="232" cy="26" r="34" fill="url(#cs-l)"/><circle cx="286" cy="44" r="26" fill="url(#cs-l)"/><path d="M0 196h320v44H0z" fill="url(#cs-c)"/><path d="M0 196h320" stroke="#7A5A43" stroke-width="2"/><g transform="translate(78 30) rotate(-3 80 90)"><rect width="168" height="162" rx="12" fill="#0A0B10" stroke="#454A5C" stroke-width="3"/><rect x="7" y="7" width="154" height="148" rx="7" fill="#12141B"/><g font-family="Bricolage Grotesque,sans-serif" font-weight="800" fill="#F7F7F9" font-size="22"><text x="14" y="36">41</text><text x="68" y="36" fill="#7EE2B0">23</text><text x="118" y="36" fill="#FFD08A">7</text></g><g font-family="Bricolage Grotesque,sans-serif" font-weight="700" font-size="8" fill="#C9CCD6"><text x="14" y="48">dans le bar</text><text x="68" y="48">arrivés</text><text x="118" y="48">attendus</text></g><g transform="translate(0 -4)" fill="none" stroke-width="8" stroke-linecap="round"><path d="M14 68h117M14 80h117M14 92h117M14 104h117M14 116h117M14 128h117M14 140h117M14 152h117" stroke="#2C2F3B" stroke-dasharray="0 13"/><path d="M14 68h117M14 80h117M14 92h26" stroke="#7EE2B0" stroke-dasharray="0 13"/><path d="M53 92h78M14 104h52" stroke="#FFB13D" stroke-dasharray="0 13"/><path d="M79 104h52M14 116h117M14 128h26" stroke="#F7F7F9" stroke-dasharray="0 13"/></g></g></svg>
         </figure>
       </div>
       <p class="tableau__note veillee__note">Exemple, pas un résultat promis. Écran de démonstration&nbsp;: un bar et des clubs inventés.</p>

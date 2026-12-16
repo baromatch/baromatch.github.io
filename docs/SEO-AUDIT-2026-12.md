@@ -12,18 +12,19 @@ correctif et qui le fait.
    seul h1 corrects ; les 31 adresses du plan du site répondent 200 ; le http → https et le www → baromatch.fr redirigent
    (301) : le point I9 d’octobre est **vérifié**. En ligne, l’accueil fait 100 de vitesse sur téléphone, 1,7 s pour le plus
    gros élément, 156 Ko transférés.
-2. **Un fan qui cherche ce soir ne peut pas encore tomber sur Baromatch, et ce n’est pas une panne.** Les pages qui
-   répondent à « où voir PSG OM dans un bar à Paris », « bar pour voir le match ce soir », « bar foot Paris » ou à un
+2. **Sur le moteur testé, aucune de nos 11 recherches n’a montré baromatch.fr, et rien ne dit que ce soit une panne.** Les pages qui
+   répondraient le mieux à « où voir PSG OM dans un bar à Paris », « bar pour voir le match ce soir », « bar foot Paris » ou à un
    arrondissement (la page du match, « Ce soir », la ville, l’arrondissement) sont en noindex tant qu’aucun bar n’est publié, comme
-   la règle du site le veut. **Aucune de nos 11 recherches n’a montré baromatch.fr**, sur un seul moteur à une seule heure
-   (voir plus bas). Le levier est le premier bar publié, pas un réglage.
+   la règle du site le veut. C’est un seul moteur à une seule heure, pas Google (voir plus bas) ; l’indexation réelle est **non mesurée**.
+   Le levier le plus fort est le premier bar publié, pas un réglage.
 3. **Un défaut à corriger vite : `.labo/`.** Neuf pages de travail (trois pistes de l’accueil, de « Pour les bars » et de
-   « Presse ») sont servies en ligne, **sans noindex** et sans être fermées par `robots.txt` : Google peut les prendre pour des
-   doublons des vraies pages. À régler par S1 et le maestro (je n’y touche pas).
-4. **La mesure d’audience est prête, éteinte.** Rien n’est à écrire pour l’allumer, sauf deux gestes du propriétaire dans
-   `marque.json` ; sa décision renverse celle du 25 novembre (aucune mesure d’audience) : c’est la première de ses deux questions.
+   « Presse ») sont servies en ligne, **sans noindex** et sans être fermées par `robots.txt` : chacune a bien une adresse canonique vers la vraie page,
+   ce qui limite le risque de doublon, mais elles restent lisibles par Google. À régler par S1 (la mission du visuel, qui tient ce dossier) et le
+   coordinateur du dépôt ; je n’y touche pas.
+4. **La mesure d’audience est prête, éteinte.** Pour l’allumer : deux gestes chez GoatCounter, puis le code du compte
+   dans `marque.json` ; sa décision renverse celle du 25 novembre (aucune mesure d’audience) : c’est la première de ses deux questions.
 5. **Le plan** (plus bas) classe dix actions : trois sont au propriétaire (les premiers bars, Search Console et Bing, la mesure),
-   les autres attendent la branche des films, #74, #75 ou S1.
+   les autres attendent la PR #77 (les films), #74, #75 ou S1.
 
 ## Comment cet audit a été fait
 
@@ -42,7 +43,7 @@ correctif et qui le fait.
   `referencement.spec` rejoue le scénario de bars inventés (les pages générées, deux fois). Je n’ai donc pas re-parcouru ces
   contrôles : le script ne cherche que ce qu’aucun test ne voit (codes réels, redirections, fichiers servis, profondeur,
   orphelines).
-- **Un seul moteur** pour « ce que trouve un fan » : la recherche de l’outil, à 19 h, un soir de semaine. Ce n’est pas Google.
+- **Un seul moteur** pour « ce que trouve un fan » : un moteur de recherche (pas Google), à 19 h, un soir de semaine. Ce n’est pas Google.
 - **Hors de portée** : Search Console, Bing Webmaster Tools et tout outil réservé au propriétaire : **non mesuré** (impressions, clics,
   pages indexées, requêtes réelles, Signaux Web essentiels mesurés chez les visiteurs).
 
@@ -96,13 +97,13 @@ l’accueil) : 1 page à 0, 38 à 1, 203 à 2, 28 à 3 ; la plus profonde est un
 | E2 | `robots.txt` : 200, `text/plain`, ferme `/tests/`, `/generateur/`, `/docs/`, les fichiers d’outils et l’état ; ne ferme aucune page en noindex ni aucune page publiée ; indique le plan du site. `sitemap.xml` : 200, `application/xml`, **31 adresses, chacune avec `lastmod`, toutes en 200** ; ce sont exactement les 31 pages que l’exploration voit sans noindex. | Conforme. | Rien à faire (testé par `tests/seo.spec.mjs`). |
 | E3 | `/index.html` et `/a-propos` (sans `.html`) répondent 200 comme la page elle-même. | Deux adresses pour une page ; la balise canonique règle la question (comme I10). | Rien à faire. |
 | E4 | **Orphelines** (216) : 141 pages de matchs passés (noindex, gardées 30 jours avant de disparaître : I8), 1 de plus relue après un 503 (noindex), 63 pages de matchs en anglais (noindex, que seules les pages de matchs à venir relient), la page 404 (noindex), **9 pages de `.labo/`** et `tests/outils/story-baromatch.html`. | Les 205 premières : sans effet (noindex, voulu). | — |
-| E5 | **`.labo/` : 9 pages (`piste-a`, `piste-b`, `piste-c`, chacune avec `index.html`, `pour-les-bars.html`, `presse.html`) servies en 200, sans balise noindex, hors du plan du site, hors de `robots.txt`.** Elles sont des copies de l’accueil, de « Pour les bars » et de « Presse » : Google peut les trouver et les prendre pour des doublons. | **Fort tant que ces pages restent en ligne** (elles concurrencent les vraies pages pour les mêmes recherches). | Retirer le dossier du site, ou ajouter noindex à chaque page, à la fin du travail de S1, et ne pas les fermer par `robots.txt` (Google doit lire le noindex). **S1 et le maestro** ; plan seulement ici. |
+| E5 | **`.labo/` : 9 pages (`piste-a`, `piste-b`, `piste-c`, chacune avec `index.html`, `pour-les-bars.html`, `presse.html`) servies en 200, sans balise noindex, hors du plan du site, hors de `robots.txt`.** Elles sont des copies de l’accueil, de « Pour les bars » et de « Presse » : Chacune porte une adresse canonique vers la vraie page (accueil, « Pour les bars », « Presse »), ce qui limite le risque de doublon. | **Moyen** : Google peut lire et garder ces pages de travail, même si leur canonique le décourage. | Retirer le dossier du site, ou ajouter noindex à chaque page, à la fin du travail de S1, et ne pas les fermer par `robots.txt` (Google doit lire le noindex). **S1 et le coordinateur du dépôt** ; plan seulement ici. |
 | E6 | `tests/outils/story-baromatch.html` est servi (200, sans noindex) ; `robots.txt` ferme `/tests/`, donc Google ne peut pas lire un noindex dessus ; aucun lien n’y mène. | Faible. | Le retirer du dépôt, ou le sortir de `tests/` : mainteneur des outils. |
 | E7 | **Aucune page de bar publiée** : le dossier `/bar/` n’existe pas en ligne, ni `/b/<nom>` (404). | Voulu : aucun accord écrit. | Rien à faire ; le gabarit est mesuré sur l’exemple (V1, tableau A). |
 
 ## 3. Les recherches d’un soir de match, et la page qui doit répondre
 
-« Position » = place de baromatch.fr dans les 10 premiers résultats de la recherche de l’outil (11 recherches, une fois chacune,
+« Position » = place de baromatch.fr dans les 10 premiers résultats du moteur de recherche testé (11 recherches, une fois chacune,
 19 h, un seul moteur, pas Google). Dans chaque cas, la recherche renvoie 12 à 17 résultats : **baromatch.fr n’est dans aucun, à aucune
 place**. Une recherche `site:baromatch.fr` ne renvoie aucune page du domaine non plus (le moteur ignore l’opérateur : elle ne prouve rien sur
 l’index). Je ne dis pas qui répond à ces recherches.
@@ -123,7 +124,7 @@ l’index). Je ne dis pas qui répond à ces recherches.
 
 | # | Constat | Effet | Correctif · qui |
 |---|---|---|---|
-| R1 | Sur les 11 recherches, **aucune page indexable de Baromatch ne répond à la question d’un fan** : les réponses (match, « Ce soir », ville, arrondissement, page anglaise) sont en noindex tant qu’aucun bar n’est publié. | **Fort** : c’est la raison pour laquelle le site n’apporte pas encore de clients par la recherche. | Le **premier bar publié** (accord écrit) ouvre « Ce soir », la semaine, la ville ; un arrondissement à partir de 2 bars ; un match à partir de 2 bars qui le diffusent. **Propriétaire.** Rien ne remplace cela sans lever une règle du site (voir la question 2). |
+| R1 | Sur les 6 recherches de fans (match, club, « ce soir », arrondissement, « bar foot Paris », anglais), **aucune page indexable de Baromatch ne répond à la question d’un fan** : les réponses (match, « Ce soir », ville, arrondissement, page anglaise) sont en noindex tant qu’aucun bar n’est publié. | **Fort** : sans ces pages, la recherche d’un fan ne peut pas mener à une réponse du site (le trafic réel est **non mesuré**). | Le **premier bar publié** (accord écrit) ouvre « Ce soir », la semaine, la ville ; un arrondissement à partir de 2 bars ; un match à partir de 2 bars qui le diffusent. **Propriétaire.** Rien ne remplace cela sans lever une règle du site (voir la question 2). |
 | R2 | Une recherche « Baromatch » ne ramène pas le site ; **le nom ressemble à d’autres mots** (le moteur propose un nom proche). On ne peut pas savoir ici si le site est indexé du tout. | Moyen. | Search Console (le propriétaire) dit quelles pages sont indexées : **non mesuré**. Ensuite, des liens vers le site depuis des pages vraies (la liste du propriétaire, partie 5). |
 | R3 | « Diffuser les matchs dans mon bar » est, dans les résultats lus, une question de droits de diffusion. | Faible : une page « Pour les bars » ne doit pas y répondre. | Garder le texte actuel ; ne rien promettre sur les droits. |
 
@@ -148,7 +149,7 @@ Mesuré avec Chromium (téléphone, 390 × 844, texte à 100 %). « Action » = 
 | # | Constat | Effet | Correctif · qui |
 |---|---|---|---|
 | C1 | `/en/` n’a aucune action visible sans faire défiler (ni « Suggest your bar » ni « Notify me » n’est dans le premier écran). | Moyen quand elle sera indexable (un fan anglophone arrive sans rien à faire). | Ajouter l’action du bandeau comme sur les pages françaises : **après #75** (le générateur). |
-| C2 | Le h1 de l’accueil ne dit pas ce qu’est Baromatch (c’est une phrase de marque). Le titre et la description le disent, le premier écran non : l’appli, le bar, le match sont dans le texte sous le bloc. | Moyen pour « Baromatch » et « bar pour voir le match ». | Une ligne sous le h1 : « L’appli pour trouver un bar qui diffuse ton match, à Paris. » **Après la branche des films** (elle tient `index.html` et `accueil.*`). |
+| C2 | Le h1 de l’accueil ne dit pas ce qu’est Baromatch (c’est une phrase de marque). Le titre et la description le disent, le premier écran non : l’appli, le bar, le match sont dans le texte sous le bloc. | Moyen pour « Baromatch » et « bar pour voir le match ». | Une ligne sous le h1 : « L’appli pour trouver un bar qui diffuse ton match, à Paris. » **Après la PR #77 (les films)** (elle tient `index.html` et `accueil.*`). |
 | C3 | Page d’un match : aucun bouton plein au premier écran (déjà vu par l’audit de la PR #73), « Préviens-moi » du bandeau seul. | Moyen. | **Après #75**. |
 
 ## 5. La marque dans un résultat et dans un partage
@@ -194,7 +195,7 @@ renverse : **seul le propriétaire** décide.
 
 Rien n’est gardé sur le visiteur : ni identifiant, ni cookie, ni ce qu’il écrit. L’adresse IP et le navigateur arrivent chez GoatCounter
 avec la demande, comme avec toute demande sur internet (`generateur/contenu/mesure.json` le dit) ; GoatCounter n’en garde que des
-totaux. Un navigateur qui envoie « Do Not Track » ou « Global Privacy Control », ou une personne qui refuse la mesure sur la page
+totaux (et, 8 heures au plus en mémoire, de quoi ne compter qu’une fois la même visite). Un navigateur qui envoie « Do Not Track » ou « Global Privacy Control », ou une personne qui refuse la mesure sur la page
 Confidentialité, n’est pas comptée.
 
 **La preuve, par les tests du dépôt** : `npx playwright test tests/mesure.spec.mjs` → **26 passés** (deux exécutions vertes, 45 s).
@@ -204,7 +205,7 @@ ligne 520 (l’accueil : une inscription réussie compte, une adresse refusée p
 
 | # | Constat | Effet | Correctif · qui |
 |---|---|---|---|
-| M1 | **Les liens « Proposer mon bar » de l’accueil (celui de la section « Cette salle, c’est peut-être la tienne » et celui du pied de page) n’envoient rien.** Le geste `proposer-mon-bar` n’est compté que quand la demande part. | On ne saurait pas combien de visiteurs de l’accueil touchent le lien vers la demande des bars. | Ajouter `data-compter="lien-proposer-mon-bar"` (un nom **distinct** : `proposer-mon-bar` doit rester « demande envoyée » ; sinon le même nom compterait deux gestes). Lien de la section : **après la branche des films** (elle tient `index.html`). Pied de page : **après #75**, par la source de `npm run cadre`. Un test de la même PR vérifie l’attribut. |
+| M1 | **Les liens « Proposer mon bar » de l’accueil (celui de la section « Cette salle, c’est peut-être la tienne » et celui du pied de page) n’envoient rien.** Le geste `proposer-mon-bar` n’est compté que quand la demande part. | On ne saurait pas combien de visiteurs de l’accueil touchent le lien vers la demande des bars. | Ajouter `data-compter="lien-proposer-mon-bar"` (un nom **distinct** : `proposer-mon-bar` doit rester « demande envoyée » ; sinon le même nom compterait deux gestes). Lien de la section : **après la PR #77 (les films)** (elle tient `index.html`). Pied de page : **après #75**, par la source de `npm run cadre`. Un test de la même PR vérifie l’attribut. **Chaque lien compté arrive dans la même PR que le changement du texte de Confidentialité (M2), ou après lui** : sinon, mesure allumée, le site compterait un toucher que sa page Confidentialité ne dit pas. |
 | M2 | Ce toucher est un geste **nouveau** : le texte de Confidentialité dit aujourd’hui « quand tu touches un lien vers l’appli ou vers la liste d’attente » et « quand un bar envoie sa demande ». | Si on le compte, le texte doit le dire (sinon il n’est plus vrai). | Dans `generateur/contenu/mesure.json`, bloc « active », première puce : « …quand tu touches un lien vers l’appli, vers la liste d’attente ou vers la demande des bars, quand tu t’inscris à la liste d’attente ou quand un bar envoie sa demande… ». Le bloc « arretee » ne change pas. **Après #75** (qui tient les modules de `generateur/`). Je ne touche pas `confidentialite.html`. |
 
 **Ce que la page Confidentialité dirait, une fois allumée** (déjà écrit dans `mesure.json`, bloc « active ») : que le site compte ses
@@ -226,10 +227,10 @@ Je **ne remplis pas** le code et **ne touche pas** `confidentialite.html`.
 |---|---|---|---|
 | 1 | **Publier les premiers bars** (accord écrit) : ouvre à l’index « Ce soir », la semaine, la ville, les arrondissements (2 bars) et les pages de match (2 bars). | Fans : une page qui répond à « où voir le match ». Bars : être trouvés. Aujourd’hui aucune recherche n’est servie. | **Propriétaire**, dès le premier accord. |
 | 2 | **Search Console et Bing** : relier le domaine, envoyer `sitemap.xml`, demander l’indexation du guide, d’un club et d’une compétition. | Voir enfin impressions, clics, pages indexées (aujourd’hui **non mesuré**). | **Propriétaire**, 20 minutes, gratuit (liste ajoutée). |
-| 3 | **Retirer `.labo/` du site ou y mettre noindex** à la fin du travail de S1. | Pas de doublons de l’accueil et de « Pour les bars » dans Google. | **S1 et le maestro**. |
-| 4 | **Allumer la mesure** (question 1), puis ajouter `data-compter` aux liens « Proposer mon bar ». | Savoir quelles pages et quels gestes (« Préviens-moi », demande d’un bar) apportent du monde. | **Propriétaire** (décision) ; `data-compter` : après la branche des films (lien de la section) et après #75 (pied de page). |
-| 5 | **Une ligne sous le h1 de l’accueil** : « L’appli pour trouver un bar qui diffuse ton match, à Paris. » | Un passant qui connaît le nom comprend ; la recherche « bar pour voir le match » est servie. | **Après la branche des films** (PR #77). |
-| 6 | **Titre et description de « Pour les bars »** disent Paris et ce que le bar y gagne, sans chiffre inventé (et la question d’octobre sur le titre). | Bars : une recherche « diffuser les matchs dans mon bar » ou « attirer du monde … à Paris » voit ce que Baromatch fait. | **Après #74** (qui tient `pour-les-bars.*`). |
+| 3 | **Allumer la mesure** (question 1), puis ajouter `data-compter` aux liens « Proposer mon bar ». | Savoir quelles pages et quels gestes (« Préviens-moi », demande d’un bar) apportent du monde. | **Propriétaire** (décision) ; `data-compter` : après la PR #77 (les films) (lien de la section) et après #75 (pied de page). |
+| 4 | **Une ligne sous le h1 de l’accueil** : « L’appli pour trouver un bar qui diffuse ton match, à Paris. » | Un passant qui connaît le nom comprend ; la recherche « bar pour voir le match » est servie. | **Après la PR #77 (les films)** (PR #77). |
+| 5 | **Titre et description de « Pour les bars »** disent Paris et ce que le bar y gagne, sans chiffre inventé (et la question d’octobre sur le titre). | Bars : une recherche « diffuser les matchs dans mon bar » ou « attirer du monde … à Paris » voit ce que Baromatch fait. | **Après #74** (qui tient `pour-les-bars.*`). |
+| 6 | **Retirer `.labo/` du site ou y mettre noindex** à la fin du travail de S1. | Pas de pages de travail dans Google. | **S1 et le coordinateur du dépôt**. |
 | 7 | **Une action visible sur `/en/` et ses pages** (le bouton « Notify me » du bas, remonté au premier écran). | Un fan anglophone a quelque chose à faire dès qu’une page anglaise est indexable. | **Après #75** (générateur) ; `en/for-bars/` après #74. |
 | 8 | **Une carte de partage qui dit ce que fait Baromatch** (la phrase « bar qui diffuse ton match »), puis une carte par club. | Chaque partage sur WhatsApp ou sur X explique le lien. | **S1** (le visuel), puis le générateur après #75 ; le propriétaire voit avant. |
 | 9 | **L’icône à 48 px** dans `favicon.ico` (Google). | Une icône nette dans les résultats. | **S1** (logo), plan seulement. |
@@ -242,7 +243,7 @@ compétitions, noindex sous 2 matchs à venir, aucun titre qui promet un bar san
 ## 9. Questions au propriétaire (deux, chacune avec ma recommandation)
 
 1. **Allumer la mesure d’audience (GoatCounter, sans cookie) ?** Elle renverse la décision du 25 novembre. *Recommandation : oui, après la
-   publication de la branche des films et de #75, pour que les trois gestes soient comptés dès le premier jour ; avant, faire d’abord
+   publication de la PR #77 (les films) et de #75, et après la PR qui ajoute `lien-proposer-mon-bar` avec le texte de Confidentialité, pour que « Préviens-moi », l’inscription, la demande d’un bar et le toucher sur « Proposer mon bar » soient comptés dès le premier jour ; avant, faire d’abord
    Search Console, qui ne demande aucune décision.* Sinon : rien à faire, tout reste éteint.
 2. **Ouvrir « Ce soir » à l’index sans bar publié** (titre « Les matchs de ce soir », « quand » et non « où »), comme les pages de club ?
    Cela lèverait la règle I3 d’octobre. *Recommandation : non. Sans bar, cette page ressemble à un programme de télévision et ne répond pas

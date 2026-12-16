@@ -35,6 +35,7 @@ const FICHIERS = [...new Set(execFileSync('git', ['ls-files', '-z', '--cached', 
 // tout autre fichier, avec une exception : l’audit cite les pages de la documentation de Google, dont l’adresse a la
 // forme d’un chemin de documents (chacune comptée). Leurs noms sont écrits en morceaux, pour que ce fichier ne les
 // contienne pas.
+// Deux audits de référencement (octobre, décembre) et le document de la barre à dépasser (la mission de l’accueil exceptionnel).
 const AUDIT_SEO = ['d', 'ocs/SEO-AUDIT-2026-10.m', 'd'].join('');
 const A_FAIRE_SEO = ['d', 'ocs/SEO-A-FAIRE-PAR-SKANDER.m', 'd'].join('');
 const PLAN_DU_SITE = ['d', 'ocs/NIVEAU_SUPERIEUR_SITE_2026-10.m', 'd'].join('');

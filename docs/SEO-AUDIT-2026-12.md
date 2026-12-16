@@ -80,9 +80,9 @@ qui n’existe pas ne doit pas entrer dans l’index). Pas de Lighthouse sur cet
 
 | # | Constat | Effet | Correctif · qui |
 |---|---|---|---|
-| V1 | En ligne, toutes les pages mesurées tiennent la barre du site et les seuils « bons » de Google (plus gros élément ≤ 2,5 s, CLS 0, TBT ≤ 63 ms, accessibilité 100). | Aucun frein de vitesse pour un fan. | Rien à faire. |
-| V2 | En local sans compression, **quatre pages passent sous la barre** : l’accueil (95, 2,56 s), une page de match (96, 2,55 s), « Ce soir » (95, 2,71 s), `/en/` (95, 2,70 s). L’accueil pesait 98 et 2,2 s en octobre. La cause est visible : la page d’accueil fait 81 Ko de HTML brut (la semaine y est écrite), 106 Ko de police, trois feuilles de style qui bloquent l’affichage ; sans compression, tout arrive plus tard. | Moyen pour la barre du site, **faible pour un fan** (en ligne : 100 et 1,7 s). Le budget du dépôt (`tests/budget-vitesse.spec.mjs`) compte les octets transférés : il est vert. | Mesurer aussi en ligne avant chaque PR qui touche l’accueil. Le serveur local de `tests/outils/serveur.mjs` pourrait compresser comme GitHub Pages : question pour le mainteneur des outils (après #75). Rien de plus à faire. |
-| V3 | « Ce soir » et `/en/` sont les plus lourdes (306 et 303 Ko bruts) : la liste des matchs est écrite dans le HTML. | Faible tant que la liste reste à 3 à 60 lignes. | À surveiller après #75 (le générateur). |
+| V1 | En ligne, toutes les pages mesurées tiennent la barre du site et les seuils « bons » de Google (plus gros élément ≤ 2,5 s, CLS 0, TBT ≤ 52 ms, accessibilité 100). | Aucun frein de vitesse pour un fan. | Rien à faire. |
+| V2 | En local sans compression, **quatre pages passent sous la barre** : l’accueil (95, 2,56 s), une page de match (96, 2,55 s), « Ce soir » (95, 2,71 s), `/en/` (95, 2,70 s). L’audit d’octobre mesurait 98 à 99 et 2,1 à 2,4 s sur toutes les pages. La cause est visible : la page d’accueil fait 81 Ko de HTML brut (la semaine y est écrite), 105 Ko de police, trois feuilles de style qui bloquent l’affichage ; sans compression, tout arrive plus tard. | Moyen pour la barre du site, **faible pour un fan** (en ligne : 100 et 1,7 s). Le budget du dépôt (`tests/budget-vitesse.spec.mjs`) compte les octets transférés : il est vert. | Mesurer aussi en ligne avant chaque PR qui touche l’accueil. Le serveur local de `tests/outils/serveur.mjs` pourrait compresser comme GitHub Pages : question pour le mainteneur des outils (après #75). Rien de plus à faire. |
+| V3 | « Ce soir » et `/en/` sont les plus lourdes (306 et 303 Ko bruts) : la liste des matchs est écrite dans le HTML. | Faible tant que la liste reste courte. | À surveiller après #75 (le générateur). |
 
 ## 2. Ce que trouve un robot : le site en ligne
 
@@ -117,7 +117,7 @@ l’index). Je ne dis pas qui répond à ces recherches.
 | « diffuser les matchs dans mon bar » | `pour-les-bars.html` (indexable) | « Les soirs de match, ton bar sur Baromatch » ; Gratuit pendant le lancement ; demande de bar. | La recherche, dans les résultats lus, porte surtout sur les droits de diffusion : Baromatch ne les vend pas et ne doit pas les promettre. La page ne dit pas « Paris » dans son titre. | non trouvé |
 | « attirer du monde les soirs de match à Paris » | `pour-les-bars.html` | idem | Une phrase qui dit ce que le bar gagne, sans chiffre inventé (aucun bar publié). | non trouvé |
 | « Baromatch presse » | `presse.html` (indexable) | Titre « Presse et partenariats : le kit de Baromatch ». | — | non trouvé : la recherche renvoie des machines à presser |
-| « Baromatch partenariat » | `presse.html` | idem | « Aucune place de marque partenaire tant qu’il n’y a pas d’offre » (décision du propriétaire du 16 déc.) : la page ne promet pas de partenariat. | non trouvé |
+| « Baromatch partenariat » | `presse.html` | idem | Pas de place de marque partenaire tant qu’aucune offre n’existe (décision du propriétaire du 16 déc.) : la page ne doit rien promettre de plus. | non trouvé |
 | « Baromatch » | L’accueil | Titre « Baromatch — Trouve un bar qui diffuse ton match, à Paris » ; WebSite et Organization. | Rien d’autre ne dit que ce nom est le nôtre : le moteur propose d’autres noms proches. | non trouvé |
 | « where to watch the match in a Paris bar » | `/en/` (noindex) ; `/en/for-bars/` est indexable mais s’adresse aux bars | Titre « Where to watch football in Paris — Baromatch ». | Un bar à Paris ; aucune page anglaise indexable ne répond à un fan. | non trouvé |
 
@@ -134,7 +134,7 @@ Mesuré avec Chromium (téléphone, 390 × 844, texte à 100 %). « Action » = 
 
 | Page | h1 | Répond à la recherche ? | Action au premier écran |
 |---|---|---|---|
-| Accueil | « Ton match. Ton bar. Ce soir. » | En partie : dit le projet, pas le mot « bar pour voir le match ». Le bloc dessous répond (matchs du soir, compte à rebours). | **Oui** : « Préviens-moi » en haut et le champ « Me prévenir » à 790 px (sous la ligne de 844 px). |
+| Accueil | « Ton match. Ton bar. Ce soir. » | En partie : dit le projet, pas le mot « bar pour voir le match ». Le bloc dessous répond (matchs du soir, compte à rebours). | **Oui** : « Préviens-moi » en haut et le champ « Me prévenir » à 779 px (tout en bas du premier écran, qui fait 844 px). |
 | « Pour les bars » | « Les soirs de match, ton bar sur Baromatch. » | Oui pour un bar qui cherche un client ; pas de « Paris ». | **Oui** : « Proposer mon bar » à 499 px. |
 | Presse | « Tout pour parler de Baromatch » | Oui. | Contact, pas d’action de conversion ; « Proposer mon bar » à 586 px. |
 | Club (PSG) | « Matchs du PSG : quand les regarder » | Oui pour « quand » ; pas pour « où dans un bar ». | **Oui** : « L’appli arrive bientôt : préviens-moi » à 782 px, « Préviens-moi » en haut. |
@@ -147,7 +147,7 @@ Mesuré avec Chromium (téléphone, 390 × 844, texte à 100 %). « Action » = 
 
 | # | Constat | Effet | Correctif · qui |
 |---|---|---|---|
-| C1 | `/en/` n’a aucune action visible sans faire défiler (et aucune des deux n’est sous le premier écran). | Moyen quand elle sera indexable (un fan anglophone arrive sans rien à faire). | Ajouter l’action du bandeau comme sur les pages françaises : **après #75** (le générateur). |
+| C1 | `/en/` n’a aucune action visible sans faire défiler (ni « Suggest your bar » ni « Notify me » n’est dans le premier écran). | Moyen quand elle sera indexable (un fan anglophone arrive sans rien à faire). | Ajouter l’action du bandeau comme sur les pages françaises : **après #75** (le générateur). |
 | C2 | Le h1 de l’accueil ne dit pas ce qu’est Baromatch (c’est une phrase de marque). Le titre et la description le disent, le premier écran non : l’appli, le bar, le match sont dans le texte sous le bloc. | Moyen pour « Baromatch » et « bar pour voir le match ». | Une ligne sous le h1 : « L’appli pour trouver un bar qui diffuse ton match, à Paris. » **Après la branche des films** (elle tient `index.html` et `accueil.*`). |
 | C3 | Page d’un match : aucun bouton plein au premier écran (déjà vu par l’audit de la PR #73), « Préviens-moi » du bandeau seul. | Moyen. | **Après #75**. |
 
@@ -159,10 +159,10 @@ Mesuré avec Chromium (téléphone, 390 × 844, texte à 100 %). « Action » = 
 | Description de l’accueil | « Choisis le match de ce soir, trouve un bar qui le diffuse à Paris, garde ta place et retrouve ta soirée dans ton album. Baromatch arrive bientôt. » (145) | Oui, avec « arrive bientôt ». | Garder. |
 | Nom du site | `WebSite` : `name` « Baromatch », `og:site_name` « Baromatch » : identiques sur toutes les pages. Pas de `alternateName`. | Oui. | Rien à ajouter : un autre nom serait inventé. |
 | Icône (favicon) | `favicon.svg` (carré sombre, le logo), `favicon.ico` en 16 et 32 px, `apple-touch-icon.png` en 180 px. Google demande une icône dont la taille est un multiple de 48 px (48, 96, …) ; un SVG est accepté. | Lisible : un carré sombre avec le logo ambre. | Ajouter une icône de 48 px à `favicon.ico` : visible dans les résultats, **plan seulement** (jamais d’ambre ajouté). **Après le feu vert de S1** (icônes et logo). |
-| Aperçu de partage | `og:image` : une image de 1 200 × 630 (logo, « Ton match. Ton bar. Ce soir. », `baromatch.fr`) sur toutes les pages sauf les matchs (carte propre à chaque match), « Ce soir », la semaine et les villes. Texte alternatif : il décrit l’image. | On voit le nom et le slogan : **pas ce que fait l’appli** (aucune ligne « bar qui diffuse le match »). | Une image dont la phrase dit ce que fait l’appli : **plan seulement**, par S1 (le visuel), puis le propriétaire la voit avant tout changement. |
+| Aperçu de partage | `og:image` : une image de 1 200 × 630 (logo, « Ton match. Ton bar. Ce soir. », `baromatch.fr`) sur toutes les pages sauf les matchs (carte propre à chaque match), « Ce soir », l’affiche de la semaine et les villes. Texte alternatif : il décrit l’image. | On voit le nom et le slogan : **pas ce que fait l’appli** (aucune ligne « bar qui diffuse le match »). | Une image dont la phrase dit ce que fait l’appli : **plan seulement**, par S1 (le visuel), puis le propriétaire la voit avant tout changement. |
 | Aperçu d’un club ou d’une compétition | Même image que l’accueil. | Un fan qui partage la page du PSG voit le logo Baromatch, pas le club. | Une carte par club : après #75 (le générateur), jamais avec un écusson. |
 | Page « Pour les bars » | Carte propre (la Console, « Exemple »). | Oui : c’est une page pour bars. | Garder. |
-| `theme-color` | Crème `#FAF7F1` sur les pages du jour, sombre `#0A0B10` sur la boutique et le guide. | Cohérent avec la page. | Plan seulement. |
+| `theme-color` | Crème `#FAF7F1` sur les pages du jour, sombre `#0A0B10` sur la boutique, le guide et les pages d’information ou légales. | Cohérent avec la page. | Plan seulement. |
 
 ## 6. Données structurées, liens, images
 
@@ -182,11 +182,12 @@ clubs : CollectionPage, SportsTeam, ItemList), fil d’Ariane, liens internes, t
 vide, aucune page ne charge de compteur. La décision en vigueur du 25 novembre (« aucune mesure d’audience ») tient ; l’allumer la
 renverse : **seul le propriétaire** décide.
 
-**Ce qu’elle compterait** (rien d’autre) :
+**Ce qu’elle compterait** (rien de plus que ces gestes) :
 
 | Nom | Ce qui est compté |
 |---|---|
 | (la page) | une visite par page, sans rien après « ? » ; le site d’où l’on vient, réduit à son nom |
+| `appli-android`, `appli-iphone` | un toucher sur un lien vers un magasin d’applications (aucun lien n’existe tant que l’appli n’y est pas) |
 | `lien-liste-attente` | un toucher sur un lien vers la liste d’attente (« Préviens-moi ») |
 | `liste-attente` | une inscription **envoyée** (acceptée par le service du formulaire) |
 | `proposer-mon-bar` | une demande de bar **envoyée**, jamais un simple toucher |
@@ -203,7 +204,7 @@ ligne 520 (l’accueil : une inscription réussie compte, une adresse refusée p
 
 | # | Constat | Effet | Correctif · qui |
 |---|---|---|---|
-| M1 | **Les liens « Proposer mon bar » de l’accueil (en-tête et pied) n’envoient rien.** Le geste `proposer-mon-bar` n’est compté que quand la demande part. | On ne saurait pas combien de visiteurs de l’accueil touchent le lien vers la demande des bars. | Ajouter `data-compter="lien-proposer-mon-bar"` (un nom **distinct** : `proposer-mon-bar` doit rester « demande envoyée » ; sinon le même nom compterait deux gestes). En-tête : **après la branche des films** (elle tient `index.html`). Pied de page : **après #75**, par la source de `npm run cadre`. Un test de la même PR vérifie l’attribut. |
+| M1 | **Les liens « Proposer mon bar » de l’accueil (celui de la section « Cette salle, c’est peut-être la tienne » et celui du pied de page) n’envoient rien.** Le geste `proposer-mon-bar` n’est compté que quand la demande part. | On ne saurait pas combien de visiteurs de l’accueil touchent le lien vers la demande des bars. | Ajouter `data-compter="lien-proposer-mon-bar"` (un nom **distinct** : `proposer-mon-bar` doit rester « demande envoyée » ; sinon le même nom compterait deux gestes). Lien de la section : **après la branche des films** (elle tient `index.html`). Pied de page : **après #75**, par la source de `npm run cadre`. Un test de la même PR vérifie l’attribut. |
 | M2 | Ce toucher est un geste **nouveau** : le texte de Confidentialité dit aujourd’hui « quand tu touches un lien vers l’appli ou vers la liste d’attente » et « quand un bar envoie sa demande ». | Si on le compte, le texte doit le dire (sinon il n’est plus vrai). | Dans `generateur/contenu/mesure.json`, bloc « active », première puce : « …quand tu touches un lien vers l’appli, vers la liste d’attente ou vers la demande des bars, quand tu t’inscris à la liste d’attente ou quand un bar envoie sa demande… ». Le bloc « arretee » ne change pas. **Après #75** (qui tient les modules de `generateur/`). Je ne touche pas `confidentialite.html`. |
 
 **Ce que la page Confidentialité dirait, une fois allumée** (déjà écrit dans `mesure.json`, bloc « active ») : que le site compte ses
@@ -226,7 +227,7 @@ Je **ne remplis pas** le code et **ne touche pas** `confidentialite.html`.
 | 1 | **Publier les premiers bars** (accord écrit) : ouvre à l’index « Ce soir », la semaine, la ville, les arrondissements (2 bars) et les pages de match (2 bars). | Fans : une page qui répond à « où voir le match ». Bars : être trouvés. Aujourd’hui aucune recherche n’est servie. | **Propriétaire**, dès le premier accord. |
 | 2 | **Search Console et Bing** : relier le domaine, envoyer `sitemap.xml`, demander l’indexation du guide, d’un club et d’une compétition. | Voir enfin impressions, clics, pages indexées (aujourd’hui **non mesuré**). | **Propriétaire**, 20 minutes, gratuit (liste ajoutée). |
 | 3 | **Retirer `.labo/` du site ou y mettre noindex** à la fin du travail de S1. | Pas de doublons de l’accueil et de « Pour les bars » dans Google. | **S1 et le maestro**. |
-| 4 | **Allumer la mesure** (question 1), puis ajouter `data-compter` aux liens « Proposer mon bar ». | Savoir quelles pages et quels gestes (« Préviens-moi », demande d’un bar) apportent du monde. | **Propriétaire** (décision) ; `data-compter` : après la branche des films (en-tête) et après #75 (pied de page). |
+| 4 | **Allumer la mesure** (question 1), puis ajouter `data-compter` aux liens « Proposer mon bar ». | Savoir quelles pages et quels gestes (« Préviens-moi », demande d’un bar) apportent du monde. | **Propriétaire** (décision) ; `data-compter` : après la branche des films (lien de la section) et après #75 (pied de page). |
 | 5 | **Une ligne sous le h1 de l’accueil** : « L’appli pour trouver un bar qui diffuse ton match, à Paris. » | Un passant qui connaît le nom comprend ; la recherche « bar pour voir le match » est servie. | **Après la branche des films** (PR #77). |
 | 6 | **Titre et description de « Pour les bars »** disent Paris et ce que le bar y gagne, sans chiffre inventé (et la question d’octobre sur le titre). | Bars : une recherche « diffuser les matchs dans mon bar » ou « attirer du monde … à Paris » voit ce que Baromatch fait. | **Après #74** (qui tient `pour-les-bars.*`). |
 | 7 | **Une action visible sur `/en/` et ses pages** (le bouton « Notify me » du bas, remonté au premier écran). | Un fan anglophone a quelque chose à faire dès qu’une page anglaise est indexable. | **Après #75** (générateur) ; `en/for-bars/` après #74. |

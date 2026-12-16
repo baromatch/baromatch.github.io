@@ -142,8 +142,10 @@ export const svgDeLaStory = (story, { verre, largeur = LARGEUR_STORY }) => {
       if (m.heure) lignes.push(texte(m.heure, { x: colonnes.heure, y: y + 54, police: policeTexte, taille: 46, couleur: BLANC }));
       else lignes.push(texte(propre(story.aConfirmer, policeTexte), { x: colonnes.heure, y: y + 52, police: policeTexte, taille: 30, couleur: BLANC, opacite: 0.8 }));
       const haut = y + (LIGNE.hauteur - LIGNE.insigne) / 2;
-      const club = (c, x) => `<g transform="translate(${x} 0)">${insigne(c, { taille: LIGNE.insigne, fond: 'night' })}</g>`;
-      insignes.push(`<g class="story-insignes" transform="translate(${colonnes.insignes} ${haut})">${club(m.domicile, 0)}${club(m.exterieur, LIGNE.insigne + LIGNE.ecart)}</g>`);
+      const club = (c, x) => { const disque = insigne(c, { taille: LIGNE.insigne, fond: 'night' }); return disque && `<g transform="translate(${x} 0)">${disque}</g>`; };
+      // Un club sans disque connu : aucun disque sur la ligne (un seul ne dirait pas de quel club il est), les noms seuls.
+      const paire = [club(m.domicile, 0), club(m.exterieur, LIGNE.insigne + LIGNE.ecart)];
+      if (paire.every(Boolean)) insignes.push(`<g class="story-insignes" transform="translate(${colonnes.insignes} ${haut})">${paire.join('')}</g>`);
       const nom = ajuster(policeTexte, propre(m.nom, policeTexte), { max: 40, min: 30, place: DROITE - xNom });
       lignes.push(texte(nom.lignes[0], { x: xNom, y: y + 38, police: policeTexte, taille: nom.taille, couleur: BLANC }));
       const competition = raccourcir(policeTexte, propre(m.competition, policeTexte), 26, 0, DROITE - xNom);

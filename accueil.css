@@ -6,7 +6,7 @@
 .accueil__titre{ margin: 14px 0 0; font-size: clamp(2.375rem, 1.2rem + 4.2vw, 4.5rem); font-weight: 780; font-stretch: 88%; line-height: 0.98; letter-spacing: -0.02em; text-wrap: balance; }
 .accueil__titre > span{ display: inline-block; }
 .tableau--accueil{ margin-top:16px; }
-.tableau--accueil .tableau__reste{ font-size: 1.375rem; }
+.tableau--accueil .tableau__reste{ font-size: clamp(1rem, 4.4vw, 1.375rem); }
 
 /* L'étape suivante des fans, juste sous le tableau. */
 .promesse{ margin-top: 24px; }
@@ -104,9 +104,9 @@ body:not(.js) .bobine{display:none}
 
 /* Le tableau sans heure à dire (le soir est passé) : « Choisis ton match », puis la semaine. */
 .tableau--passe .rangees, .tableau--passe .soir__suite, .tableau--passe .tableau__note{ display: none; }
-/* Au téléphone, le tableau garde le premier match et la ligne vraie des bars, pour que le bouton de la page tienne dans le
-   premier écran : les autres rangées et les sept jours cèdent la place à une ligne qui mène au programme entier (/ce-soir/)
-   et à la semaine (le lien de la semaine reste, ses sept cases partent). À l'ordinateur, tout reste. */
+/* Au téléphone, le tableau garde le premier match et la ligne vraie des bars, pour que le bouton tienne dans le
+   premier écran (la ligne sous les volets, même « ont commencé », reste sur une ligne : 4,4vw) : les autres rangées et les
+   sept jours cèdent la place à un lien vers ce soir et la semaine. À l'ordinateur, tout reste. */
 .soir__suite--telephone{ display: none; }
 @media (max-width: 719px){
   .tableau--accueil .rangees > li:nth-child(n+2){ display: none; }

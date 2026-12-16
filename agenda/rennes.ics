@@ -3,13 +3,27 @@ VERSION:2.0
 PRODID:-//Baromatch//Ton club dans ton agenda//FR
 CALSCALE:GREGORIAN
 X-WR-CALNAME:Rennes · Baromatch
-X-WR-CALDESC:Rennes : les matchs au programme de Baromatch (Ligue 1 et Lig
- ue Europa)\, à l’heure de Paris\, pour l’instant jusqu’au dimanche 
- 31 janvier. Pas de Coupe de France ni de match amical pour l’instant. Un
-  match reporté ou annulé reste sept jours\, marqué comme tel. https://b
- aromatch.fr/agenda/
+X-WR-CALDESC:Rennes : les matchs au programme de Baromatch (Ligue 1\, Coup
+ e de France et Ligue Europa)\, à l’heure de Paris\, pour l’instant ju
+ squ’au dimanche 31 janvier. Pas de match amical pour l’instant. Un mat
+ ch reporté ou annulé reste sept jours\, marqué comme tel. https://barom
+ atch.fr/agenda/
 X-PUBLISHED-TTL:PT6H
 REFRESH-INTERVAL;VALUE=DURATION:PT6H
+BEGIN:VEVENT
+UID:cmxqc1sra001cbgp1yrr1o0rj@baromatch.fr
+DTSTAMP:20261216T170922Z
+SEQUENCE:0
+DTSTART:20261220T134500Z
+DTEND:20261220T154500Z
+SUMMARY:Sablé – Rennes
+DESCRIPTION:Coupe de France · Sablé FC – Stade Rennais FC\nCoup d’env
+ oi dimanche 20 décembre à 14:45\, heure de Paris.\nLa page du match : h
+ ttps://baromatch.fr/matchs/sable-rennes-2026-12-20/
+URL:https://baromatch.fr/matchs/sable-rennes-2026-12-20/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
 BEGIN:VEVENT
 UID:cmwjbtspn002ci2y614krdk1a@baromatch.fr
 DTSTAMP:20261116T215824Z

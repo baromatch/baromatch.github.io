@@ -476,6 +476,13 @@ export async function demarrer({ scene, avancee, pause, rester, affiche, preuve,
   // Sans multi-échantillonnage : un téléphone dessine déjà à l'échelle 2, et c'est le plus coûteux en rendu logiciel.
   const gl = toile.getContext('webgl', { antialias: false, alpha: false, depth: true, preserveDrawingBuffer: !!affiche, failIfMajorPerformanceCaveat: !(affiche || preuve) });
   if (!gl) { rester('webgl'); return null; }
+  // Un navigateur peut donner un contexte sans carte graphique (rendu logiciel, malgré failIfMajorPerformanceCaveat) :
+  // on lit le nom du rendu, et l'image fixe reste (« ?preuve » force la 3D pour mesurer).
+  if (!(affiche || preuve || film)) {
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    const rendu = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+    if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(rendu)) { gl.getExtension('WEBGL_lose_context')?.loseContext(); toile.remove(); rester('webgl'); return null; }
+  }
   graine = 11;
   construire();
   const pE = programme(gl, VS_ECLAIRE, FS_ECLAIRE, [['aP', 3], ['aN', 3], ['aC', 3], ['aM', 1]]);
@@ -637,6 +644,11 @@ export async function demarrer({ scene, avancee, pause, rester, affiche, preuve,
   const lacher = (e) => { if (tire && e.pointerId === tire.id) { tire = null; racine.classList.remove('tourne'); relancer(); } };
   addEventListener('pointerup', lacher);
   addEventListener('pointercancel', lacher);
+  // Au clavier, la même chose : les flèches gauche et droite tournent le quartier (sans prendre le focus à personne).
+  addEventListener('keydown', (e) => {
+    if (fini || !visible || racine.dataset.scene !== 'vivante' || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.target.closest?.('input, textarea, select')) return;
+    glisse = Math.max(-16, Math.min(16, glisse + (e.key === 'ArrowRight' ? 3 : -3))); repos = 0; relancer();
+  });
   // Le film des preuves : chaque image est demandée par l'outil (pas de 1/30 s), sans horloge ni essai.
   if (film) {
     racine.dataset.scene = 'vivante'; scene.classList.add('vivante'); pause.hidden = false;

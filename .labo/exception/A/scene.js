@@ -470,6 +470,13 @@ export async function demarrer({ scene, avancee, pause, rester, affiche, preuve,
   // Sans multi-échantillonnage : un téléphone dessine déjà à l'échelle 2, et c'est le plus coûteux en rendu logiciel.
   const gl = toile.getContext('webgl', { antialias: false, alpha: false, depth: true, preserveDrawingBuffer: !!affiche, failIfMajorPerformanceCaveat: !(affiche || preuve) });
   if (!gl) { rester('webgl'); return null; }
+  // Un navigateur peut donner un contexte sans carte graphique (rendu logiciel, malgré failIfMajorPerformanceCaveat) :
+  // on lit le nom du rendu, et l'image fixe reste (« ?preuve » force la 3D pour mesurer).
+  if (!(affiche || preuve || film)) {
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    const rendu = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+    if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(rendu)) { gl.getExtension('WEBGL_lose_context')?.loseContext(); toile.remove(); rester('webgl'); return null; }
+  }
   await Promise.race([document.fonts.load(`800 40px ${POLICE}`).catch(() => 0), new Promise((r) => setTimeout(r, 1500))]);
   graine = 7;
   construire();
@@ -602,7 +609,8 @@ export async function demarrer({ scene, avancee, pause, rester, affiche, preuve,
   // L'essai : la première seconde se dessine sous l'image fixe ; sous 30 images par seconde, l'image reste.
   const essai = { debut: 0, images: 0, fps: 0, dessins: 0 };
   window.__scene = essai;
-  const relancer = () => { if (!raf && !fini && visible && !document.hidden) { dernier = 0; raf = requestAnimationFrame(image); } };
+  // En film, seul l'outil fait avancer la scène : aucune boucle du navigateur ne s'y mêle.
+  const relancer = () => { if (!film && !raf && !fini && visible && !document.hidden) { dernier = 0; raf = requestAnimationFrame(image); } };
   function image(now) {
     raf = 0;
     if (fini) return;

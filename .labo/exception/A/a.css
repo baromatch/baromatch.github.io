@@ -61,7 +61,7 @@ a { color: inherit; }
 .bas { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-top: auto; padding: 0 16px max(12px, env(safe-area-inset-bottom)); }
 .bas__exemple { margin: 0; padding: 5px 11px; border-radius: 999px; background: rgba(10, 11, 16, 0.72); color: var(--texte); font-size: 0.8125rem; font-weight: 600; }
 .bas__pause { min-width: 44px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--trait-nuit); background: rgba(10, 11, 16, 0.72); color: var(--texte); font: 600 0.9375rem/1 inherit; font-family: inherit; cursor: pointer; }
-.bas__pause[hidden] { display: none; }
+.bas__pause[hidden] { display: inline-flex; visibility: hidden; } /* sa place est gardée : rien ne bouge quand elle paraît */
 
 /* Les temps du parcours, par-dessus la scène. */
 .temps { position: relative; z-index: 1; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
@@ -95,3 +95,7 @@ a { color: inherit; }
   .scene::after { background: linear-gradient(180deg, rgba(10, 11, 16, 0.9) 0%, rgba(10, 11, 16, 0.86) 52%, rgba(10, 11, 16, 0.2) 70%, rgba(10, 11, 16, 0.6) 100%); }
   .bas__exemple, .bas__pause { background: var(--nuit); }
 }
+/* Un voile sombre et doux derrière le texte : les appliques du mur ne passent plus sous les mots. */
+.seuil { position: relative; isolation: isolate; }
+.seuil::before { content: ''; position: absolute; z-index: -1; inset: -24px 0 -36px; background: radial-gradient(120% 90% at 30% 50%, rgba(10, 11, 16, 0.62), rgba(10, 11, 16, 0.38) 55%, rgba(10, 11, 16, 0) 80%); pointer-events: none; }
+.seuil__titre, .seuil__phrase { text-shadow: 0 1px 2px rgba(10, 11, 16, 0.85); }

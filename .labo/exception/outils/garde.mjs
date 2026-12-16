@@ -158,6 +158,9 @@ const lcpDe = async (url) => {
   if (e.scene === 'vivante') {
     const pause = page.locator('[data-pause]');
     note(await pause.isVisible(), 'bouton pause visible', await pause.textContent());
+    // La pause apparaît quand la scène s'allume : sa place est déjà gardée, rien ne bouge.
+    const clsVivante = await page.evaluate(() => window.__mesures.cls);
+    note(clsVivante === 0, 'CLS 0 une fois la scène allumée', clsVivante.toFixed(4));
     // Au clavier : Tab jusqu'au bouton, Entrée.
     let atteint = false;
     for (let i = 0; i < 30 && !atteint; i++) { await page.keyboard.press('Tab'); atteint = await page.evaluate(() => document.activeElement?.hasAttribute('data-pause')); }
@@ -181,6 +184,31 @@ const lcpDe = async (url) => {
     note(d2 - d1 <= 1, 'onglet caché : la scène s\'arrête', `${d2 - d1} images en 1 s`);
   }
   note(!erreurs.length, 'console sans erreur (?preuve)', erreurs.join(' | '));
+  await ctx.close();
+}
+
+// 2c bis. Le défilement, une mesure et non une barrière : échelle 1, processeur ÷4, la 3D allumée (?preuve), la page
+// descendue de haut en bas en 6 s ; l'écart entre deux images, médiane et 5 % les plus lents.
+{
+  const { ctx, page } = await ouvrir(`${adresse}${chemin}?preuve`, { echelle: 1 });
+  await attendreScene(page);
+  const cdp = await ctx.newCDPSession(page);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  const r = await page.evaluate(() => new Promise((fin) => {
+    const total = document.documentElement.scrollHeight - innerHeight;
+    const ecarts = [];
+    let avant = 0, debut = 0;
+    const pas = (t) => {
+      if (!debut) debut = t; else ecarts.push(t - avant);
+      avant = t;
+      const x = Math.min(1, (t - debut) / 6000);
+      scrollTo(0, total * x * x * (3 - 2 * x));
+      if (x < 1) requestAnimationFrame(pas);
+      else { ecarts.sort((a, b) => a - b); fin({ n: ecarts.length, med: ecarts[ecarts.length >> 1], lent: ecarts[Math.floor(ecarts.length * 0.95)], ecrans: total / innerHeight, scene: document.documentElement.dataset.scene, raison: document.documentElement.dataset.raison || '' }); }
+    };
+    requestAnimationFrame(pas);
+  }));
+  note(true, 'défilement : écart entre images (échelle 1, processeur ÷4, rendu logiciel)', `médiane ${r.med.toFixed(1)} ms, 5 % les plus lents ${r.lent.toFixed(1)} ms, ${r.n} images, ${r.ecrans.toFixed(1)} écrans, scène ${r.scene} ${r.raison}`, false);
   await ctx.close();
 }
 

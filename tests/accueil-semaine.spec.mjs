@@ -100,8 +100,13 @@ test.describe('la liste du jour', () => {
     expect(heures).toEqual([...heures].sort());
     for (const [, lien] of lignes) expect(lien).toMatch(/^\/matchs\/[a-z0-9-]+-2026-10-31\/$/);
     expect(b).toContain('<p class="soir__suite"><a class="lien-trait" href="/ce-soir/">Tous les matchs de ce soir</a></p>');
-    // Un jour de deux matchs : pas de lien « Tous les matchs de ce soir » (la liste est complète).
-    expect(bloc('2026-10-30T07:00:00Z')).not.toContain('soir__suite');
+    // Un jour de deux matchs : pas de lien de fin de liste à l’ordinateur (la liste est complète). Au téléphone, le tableau ne
+    // garde que le premier match en vue (accueil.css) : la ligne vers « Ce soir » est écrite, en variante --telephone (masquée
+    // à l’ordinateur), et les deux matchs restent dans la page.
+    const deux = bloc('2026-10-30T07:00:00Z');
+    expect(deux).not.toContain('<p class="soir__suite">');
+    expect(deux).toContain('<p class="soir__suite soir__suite--telephone"><a class="lien-trait" href="/ce-soir/">Tous les matchs de ce soir</a></p>');
+    expect(deux.match(/<li><a class="match" /g)).toHaveLength(2);
     expect(bloc('2026-10-30T20:30:00Z')).toContain('href="/matchs/">Tous les matchs de la semaine');
   });
 
@@ -185,7 +190,7 @@ test.describe('dans une semaine chargée (25 matchs, un samedi de 10)', () => {
     });
   }
 
-  test('à 390 px : le tableau (trois matchs, la semaine) tient en un écran et demi au plus, et chaque ligne se touche du doigt (44 px)', async ({ page }) => {
+  test('à 390 px : le tableau (le premier match, la semaine) tient en un écran et demi au plus ; les trois lignes restent dans la page, la visible se touche du doigt (44 px)', async ({ page }) => {
     await ouvrir(page, 390);
     const mesure = await page.evaluate(() => {
       const titre = document.querySelector('[data-tableau]').getBoundingClientRect();
@@ -193,8 +198,11 @@ test.describe('dans une semaine chargée (25 matchs, un samedi de 10)', () => {
       return { bloc: fin.bottom - titre.top, lignes: [...document.querySelectorAll('.match')].map((e) => e.getBoundingClientRect().height), semaine: fin.height };
     });
     expect(mesure.bloc).toBeLessThanOrEqual(1.5 * 844);
+    // Au téléphone (accueil.css), le tableau garde le premier match : les deux autres lignes restent dans la page (masquées), le
+    // lien « Tous les matchs de ce soir » mène au reste. Chaque ligne que le visiteur voit fait 44 px au moins.
     expect(mesure.lignes).toHaveLength(3);
-    for (const h of mesure.lignes) expect(h).toBeGreaterThanOrEqual(44);
+    expect(mesure.lignes.filter((h) => h > 0)).toHaveLength(1);
+    for (const h of mesure.lignes.filter((x) => x > 0)) expect(h).toBeGreaterThanOrEqual(44);
     expect(mesure.semaine).toBeGreaterThanOrEqual(44);
     await expect(page.locator('.soir__suite a')).toHaveAttribute('href', '/ce-soir/');
   });

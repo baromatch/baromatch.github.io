@@ -619,7 +619,8 @@ html:has(form:target, section:target form) .pied{ padding-bottom: 40px; }
 .entete__attente{ margin-top: 0; padding-inline-start: 6px; font-size: 0.75rem; }
 }
 @media screen and (min-width: 22.5em) and (max-width: 44.99em) {
-body{ --bandeau: calc(1.65rem + 17px); }
+body{ --bandeau: max(2rem, 1.5813rem + 12px); }
+.menu__lien{ min-height: 2rem; }
 }
 }
 /* Le contraste élevé de Windows : la page où l’on est soulignée (le contour reste au focus), les pilules des clubs */

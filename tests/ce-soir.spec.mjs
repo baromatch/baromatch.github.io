@@ -291,6 +291,9 @@ test('un match de ce soir reporté ou annulé : listé avec son statut, sans ses
   sansErreur(p);
   // Indexable : des vrais bars sont publiés, même si aucun ne montre un match ce soir.
   expect(p.indexable).toBe(true);
+  // Aucun match à annoncer sur le tableau : la ligne du jour reste, sur le papier, avec la date entière (jamais un paragraphe vide).
+  expect(p.contenu).toContain('<p class="regarder-quand">Vendredi 23 octobre</p>');
+  expect(p.contenu).not.toContain('<p class="regarder-quand"></p>');
   expect(p.contenu).not.toContain('id="titre-bars"');
   expect(sectionDe(p, 'titre-soirs')).toContain('/bar/le-zinc-des-amis-paris-11/#soiree-psg-barca-2026-10-24');
   const matchs = sectionDe(p, 'titre-matchs');

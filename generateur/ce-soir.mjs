@@ -264,8 +264,9 @@ ${villes.map((v) => `    ${ligneDeListe(e(remplir(textes.ville.titre, { ville: v
     : `${appel(marque, textes, { sansBar: sansAucunBar })}\n`;
   // Le tableau : le premier match encore à venir à l'écriture de la page. Sa phrase le nomme (ses deux clubs, comme dans la liste)
   // et porte son heure sous la forme que le tableau cache à l'œil (« · 21:00 ») : les volets sont cachés aux lecteurs d'écran.
+  // Aucun match à annoncer (tous commencés, reportés, à l'heure provisoire) : la ligne du jour, sur le papier.
   const premierAVenir = programme.find((m) => m.debut > maintenant && m.heureConfirmee);
-  const phraseDuTableau = premierAVenir ? `${capitale(jourEnLettres(premierAVenir.debut))} · ${nomCourt(premierAVenir)} · ${heureDeParis(premierAVenir.debut)}` : '';
+  const phraseDuTableau = premierAVenir ? `${capitale(jourEnLettres(premierAVenir.debut))} · ${nomCourt(premierAVenir)} · ${heureDeParis(premierAVenir.debut)}` : capitale(jour);
   const p = {
     type: 'ce-soir', cle: 'ce-soir', date: null, chemin, indexable, titre: titrePage, description: desc, partage, barsNommes,
     scripts: [...(soirees.some((s) => placesDe(s)?.jusqua) ? [SCRIPT_DES_PLACES] : [])],

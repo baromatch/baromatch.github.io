@@ -3,8 +3,9 @@
    demande sur le serveur et lui donne un lien, qu’il envoie lui-même au bar (WhatsApp, Instagram, ou un QR montré au
    comptoir) : Baromatch n’écrit jamais au bar. Ce lien ouvre cette page, pour le patron : la demande (le match, l’heure,
    combien ils sont, le bar qu’ils ont nommé) et son premier geste, répondre à la personne qui organise ; Baromatch en
-   vingt secondes ; puis « Proposer mon bar », vers le formulaire de « Pour les bars ». Le code n’est pas montré : rien
-   ne s’en sert encore côté bar (le formulaire ne le porte pas). La forme de la réponse est celle du contrat du serveur (version 1, 14 décembre 2026).
+   vingt secondes ; puis, pour un bar déjà sur Baromatch, le code de la demande, en grand (« K7M2 P8QX ») et où le taper
+   dans sa Console (« Programme », « Une bande t’a envoyé un code ? ») ; puis « Proposer mon bar », vers le formulaire de
+   « Pour les bars ». Le code ne se montre que pour une demande ouverte. La forme de la réponse est celle du contrat du serveur (version 1, 14 décembre 2026).
    GitHub Pages n’a pas de routes : toute adresse inconnue reçoit 404.html, dont le script de tête marque la page
    « est-demande » (et « jour », le thème des pages des bars) quand l’adresse commence par /d/ ; depuis www ou http, il
    renvoie d’abord vers https://baromatch.fr, même chemin (la page est alors marquée « data-renvoi » et ce script ne
@@ -47,6 +48,8 @@
   var reessayer = document.getElementById("demande-reessayer");
   var suite = document.getElementById("demande-suite");
   var siOuverte = document.getElementById("demande-si-ouverte");
+  var pourUnBar = document.getElementById("demande-pour-un-bar");
+  var codeEcrit = document.getElementById("demande-code");
   var NBSP = "\u00a0";
 
   // Ce que chaque état montre. En attente : le titre et la phrase d’état seulement ; la suite (Baromatch, le chemin vers
@@ -63,6 +66,22 @@
     reessayer.hidden = nom !== "panne";
     suite.hidden = nom === "attente";
     siOuverte.hidden = nom !== "ouverte";
+    // Le code ne se montre que pour une demande ouverte, et il s’efface partout ailleurs (« Réessayer » relit la demande).
+    pourUnBar.hidden = nom !== "ouverte";
+    if (nom !== "ouverte") codeEcrit.textContent = "";
+  }
+
+  // Le code, comme un bar le tape dans sa Console : en majuscules, par groupes de quatre (« K7M2 P8QX »). Chaque groupe est
+  // d’un seul tenant : à deux lignes (texte très agrandi), le saut tombe entre eux, jamais dans l’un d’eux.
+  function ecrireLeCode(code) {
+    codeEcrit.textContent = "";
+    [code.slice(0, 4), code.slice(4)].forEach(function (groupe, i) {
+      if (i) codeEcrit.appendChild(document.createTextNode(" "));
+      var span = document.createElement("span");
+      span.className = "demande__groupe";
+      span.textContent = groupe.toUpperCase();
+      codeEcrit.appendChild(span);
+    });
   }
 
   function attendre() {
@@ -181,11 +200,12 @@
     };
   }
 
-  function afficher(lu) {
+  function afficher(lu, code) {
     remplir("demande-match", lu.match, lu.quand);
     remplir("demande-taille", lu.taille + " personnes");
     remplir("demande-bar", lu.bar, lu.ou);
     if (lu.etat === "ouverte") {
+      ecrireLeCode(code);
       aller("ouverte", "Une bande veut venir chez toi.", "La bande attend ta réponse.", "Une bande veut venir chez toi pour " + lu.match);
     } else if (lu.etat === "prise") {
       aller("prise", "Cette demande est déjà prise.", "Un bar l’a prise sur Baromatch.");
@@ -229,7 +249,7 @@
         if (reponse.statut === 404 && raison === "DEMANDE_INTROUVABLE") return inconnue();
         var lu = reponse.statut === 200 ? lire(reponse.corps) : null;
         if (!lu) return indisponible();
-        afficher(lu);
+        afficher(lu, code);
       } catch (erreur) {
         indisponible();
         throw erreur;

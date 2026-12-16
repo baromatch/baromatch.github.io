@@ -200,6 +200,9 @@ test.describe('le contraste, mesuré sur ce que le navigateur peint', () => {
       await attendreLaPageFinie(page);
       await page.waitForLoadState('networkidle');
       await toutOuvrir(page);
+      // Les volets des étapes se retournent l’un après l’autre : on les pose tous et on attend la fin du dernier, pour ne pas photographier un volet à mi-chute.
+      await page.evaluate(() => document.querySelectorAll('.etape').forEach((e) => e.classList.add('est-vu')));
+      await page.waitForTimeout(1000);
       // Le bouton collé en bas du téléphone flotte sur la page : il est mesuré à part, pas sous les lignes de texte.
       await page.evaluate(() => document.getElementById('collant')?.remove());
       const mesures = await mesurerAuPixel(page, NUIT_DES_BARS);

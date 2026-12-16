@@ -1009,7 +1009,8 @@ test.describe('sans JavaScript', () => {
     await expect(page.locator('#demande')).toBeHidden();
     await verifierLeSecours(page);
     // Ce qu’un robot doit lire est dans le HTML, sans script.
-    await expect(page.locator('.salle-soir .kpi')).toHaveCount(5);
+    await expect(page.locator('.salle-soir .veillee__dit')).toHaveText('41 dans le bar à 21:00. 23 arrivés avec Baromatch, 18 sans réservation, 7 encore attendus.');
+    await expect(page.locator('.salle-soir [data-v]')).toHaveCount(4);
     await expect(page.locator('.marche__etape')).toHaveCount(3);
     await expect(page.locator('.conditions__liste li')).toHaveCount(8);
     await expect(page.locator('.conditions__liste li.fort')).toHaveCount(3);
@@ -1069,24 +1070,24 @@ test.describe('pas de défilement de côté', () => {
   }
 });
 
-// « Ta salle, ce soir » avec le texte agrandi (WCAG 1.4.4) : les mots des chiffres ne se coupent jamais au milieu, et
-// la salle ne saute pas pendant que la soirée se joue (le récit garde la hauteur du plus long, 19:00).
+// « Ta salle, ce soir », dans le tableau, avec le texte agrandi (WCAG 1.4.4) : les mots de la phrase des chiffres ne se
+// coupent jamais au milieu, et le tableau ne saute pas pendant que la soirée se joue.
 test.describe('ta salle, ce soir, au téléphone et avec le texte agrandi', () => {
   for (const [largeur, texte] of [[320, 100], [360, 100], [375, 100], [414, 100], [1280, 100], [320, 200], [414, 200]]) {
-    test(`à ${largeur} px, texte à ${texte} % : aucun mot des chiffres ne se coupe ; la salle garde sa hauteur de 21:00 à 21:30`, async ({ page }) => {
+    test(`à ${largeur} px, texte à ${texte} % : aucun mot des chiffres ne se coupe ; le tableau garde sa hauteur de 21:00 à 21:30`, async ({ page }) => {
       await page.setViewportSize({ width: largeur, height: 800 });
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.clock.install();
       await page.goto(PAGE);
       await pret(page);
       await page.evaluate((p) => { document.documentElement.style.fontSize = `${p}%`; }, texte);
-      // Chaque mot affiché des tuiles, hors chiffres : une seule ligne chacun.
-      const coupes = await page.$$eval('.kpi', (liste) => liste.flatMap((kpi) => {
+      // Chaque mot affiché de la phrase des chiffres : une seule ligne chacun.
+      const coupes = await page.$$eval('.veillee__dit', (liste) => liste.flatMap((kpi) => {
         const textes = [];
         const parcours = document.createTreeWalker(kpi, NodeFilter.SHOW_TEXT);
         while (parcours.nextNode()) {
           const noeud = parcours.currentNode;
-          if (!noeud.parentElement.closest('b') && noeud.parentElement.getClientRects().length) textes.push(noeud);
+          if (noeud.parentElement.getClientRects().length) textes.push(noeud);
         }
         return textes.flatMap((noeud) => [...noeud.nodeValue.matchAll(/\S+/g)].filter((mot) => {
           const morceau = document.createRange();
@@ -1096,7 +1097,7 @@ test.describe('ta salle, ce soir, au téléphone et avec le texte agrandi', () =
         }).map((mot) => mot[0]));
       }));
       expect(coupes, 'mots coupés').toEqual([]);
-      // Le récit et les chiffres (un mot qui passe au singulier) ne changent pas la hauteur de la salle : « Rejouer » avance
+      // La phrase et les chiffres (un mot qui passe au singulier) ne changent pas la hauteur du tableau : « Rejouer » avance
       // d’un moment à l’autre (sans mouvement, toutes les 1,6 s), l’horloge est la nôtre.
       const hauteur = () => page.locator('.salle-soir').evaluate((f) => Math.round(f.getBoundingClientRect().height));
       const hauteurs = [await hauteur()];
@@ -1130,7 +1131,7 @@ test.describe('le mouvement', () => {
     expect(await enCours(page)).toEqual([]);
   });
 
-  // Ta salle, ce soir : ce qu’elle montre (l’heure, le récit, les cinq chiffres, l’état des 80 sièges).
+  // Ta salle, ce soir, dans le tableau : ce qu’elle montre (l’heure, la phrase, ses quatre chiffres, les volets, la première heure, l’état des 80 sièges).
   const salle = (page) => page.evaluate(() => {
     const figure = document.querySelector('.salle-soir');
     const lire = (e) => e.innerText.replace(/\s+/g, ' ').trim();
@@ -1138,16 +1139,20 @@ test.describe('le mouvement', () => {
     figure.querySelectorAll('.salle__tables i').forEach((i) => { etats[i.dataset.e] = (etats[i.dataset.e] ?? 0) + 1; });
     return {
       heure: lire(figure.querySelector('.salle-soir__heure')),
-      recit: lire(figure.querySelector('.salle-soir__recit')),
-      chiffres: [...figure.querySelectorAll('.kpi b')].map(lire),
+      dit: lire(figure.querySelector('.veillee__dit')),
+      chiffres: [...figure.querySelectorAll('[data-v]')].map(lire),
+      volets: [...figure.querySelectorAll('.volet b')].map((b) => `${b.textContent}/${b.dataset.n}`).join(' '),
+      ouverte: lire(figure.querySelector('.etape p:last-child')),
       etats,
     };
   });
   // À 21:00, les chiffres de la page Ce soir de la Console de démonstration.
   const A_21_H = {
     heure: '21:00',
-    recit: '21:00 · Coup d’envoi. Tu sais qui est là, et qui est encore attendu.',
-    chiffres: ['41/80', '23', '7', '18', '5/35'],
+    dit: '41 dans le bar à 21:00. 23 arrivés avec Baromatch, 18 sans réservation, 7 encore attendus.',
+    chiffres: ['41', '23', '18', '7'],
+    volets: '4/4 1/1',
+    ouverte: '17:00 · Tu ouvres 35 places sur Baromatch. Les 45 autres restent à toi.',
     etats: { a: 23, g: 7, e: 5, s: 18, l: 27 },
   };
   // À 21:30 : 3 des 7 fans attendus sont arrivés, et les 4 autres places gardées sont libérées, comptées absentes,
@@ -1155,12 +1160,14 @@ test.describe('le mouvement', () => {
   // toujours les 5 places en ligne pas prises.
   const A_21_H_30 = {
     heure: '21:30',
-    recit: '21:30 · Les places gardées sont libérées : une arrivée pas validée compte absente.',
-    chiffres: ['44/80', '26', '0', '18', '5/35'],
+    dit: '44 dans le bar à 21:30. 26 arrivés avec Baromatch, 18 sans réservation, 0 encore attendu.',
+    chiffres: ['44', '26', '18', '0'],
+    volets: '4/4 4/4',
+    ouverte: '17:00 · Tu ouvres 35 places sur Baromatch. Les 45 autres restent à toi.',
     etats: { a: 26, e: 5, s: 18, l: 31 },
   };
   // Les mots des chiffres, comme dans la Console : au singulier à 0 et 1.
-  const mots = (page) => page.$$eval('.kpi', (liste) => liste.map((k) => k.innerText.replace(k.querySelector('b').innerText, '').replace(/\s+/g, ' ').trim()));
+  const mots = (page) => page.$$eval('[data-mot]', (liste) => liste.map((m) => m.textContent));
   const deuxImages = (page) => page.evaluate(() => new Promise((r) => { requestAnimationFrame(() => requestAnimationFrame(r)); }));
 
   // La salle s’ouvre sur ses chiffres pleins et nommés (21:00), sans se jouer d’elle-même : la soirée se joue au toucher,
@@ -1196,7 +1203,7 @@ test.describe('le mouvement', () => {
     await jouer.click();
     await expect.poll(async () => (await salle(page)).heure, { timeout: 15_000 }).toBe('21:30');
     expect(await salle(page)).toEqual(A_21_H_30);
-    expect(await mots(page)).toEqual(['dans le bar', 'arrivés avec Baromatch', 'encore attendu', 'sans réservation', 'places encore en ligne']);
+    expect(await mots(page)).toEqual(['arrivés', 'attendu']);
     const heures = await page.evaluate(() => window.heures);
     expect(heures.length, heures.join(' ')).toBeGreaterThan(10);
     expect([...heures].sort()).toEqual(heures);
@@ -1206,7 +1213,7 @@ test.describe('le mouvement', () => {
     await page.getByRole('button', { name: '5 places en ligne de plus' }).click();
     await expect(quota).toHaveText('40 places sur Baromatch');
     await expect(page.locator('#salle-reponse')).toHaveText('Les 40 autres restent à toi.');
-    expect((await salle(page)).chiffres[4]).toMatch(/\/40$/);
+    expect((await salle(page)).ouverte, 'la première heure suit les places ouvertes').toBe('17:00 · Tu ouvres 40 places sur Baromatch. Les 40 autres restent à toi.');
     await page.getByRole('button', { name: '5 places en ligne de moins' }).click();
     await expect(quota).toHaveText('35 places sur Baromatch');
     await expect(page.locator('#salle-reponse')).toHaveText('Les 45 autres restent à toi.');
@@ -1226,11 +1233,11 @@ test.describe('le mouvement', () => {
     await expect(page.locator('#salle-quota')).toHaveText('10 places sur Baromatch');
     await expect(page.locator('#salle-reponse')).toHaveText('Les 70 autres restent à toi.');
     expect(Object.values((await salle(page)).etats).reduce((a, b) => a + b, 0)).toBe(80);
-    // À 21:00 avec 10 places : 0 encore en ligne ; à 21:30, le mot au singulier se lit après « Rejouer ».
+    // Avec 10 places : à 21:30, le mot au singulier se lit après « Rejouer ».
     await page.locator('#salle-jouer').click();
     await expect.poll(async () => (await salle(page)).heure, { timeout: 15_000 }).toBe('21:30');
-    expect((await salle(page)).chiffres[4]).toBe('1/10');
-    expect((await mots(page))[4]).toBe('place encore en ligne');
+    expect((await salle(page)).ouverte).toBe('17:00 · Tu ouvres 10 places sur Baromatch. Les 70 autres restent à toi.');
+    expect(await mots(page), 'à 10 places, plus personne n’est attendu à 21:30 : le mot passe au singulier').toEqual(['arrivés', 'attendu']);
   });
 
   test('en mouvement réduit, et sans JavaScript, la salle est à 21:00 d’emblée ; sans mouvement, « Rejouer » avance d’un moment à l’autre, d’un coup', async ({ browser, baseURL }) => {

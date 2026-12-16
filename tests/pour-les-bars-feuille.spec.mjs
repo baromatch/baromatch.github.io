@@ -1,6 +1,6 @@
 // « Pour les bars » dans « La feuille de match » (la direction choisie le 15 décembre 2026) : un premier écran qui tient la
 // promesse, la confiance et le bouton ; le tableau de la soirée du bar (une valeur d’exemple sur des volets, trois heures
-// qui tombent quand on les atteint, le comptoir et sa tablette) ; le bandeau qui garde l’action quand le tableau et le
+// qui tombent quand on les atteint, la salle, qui est la soirée du tableau) ; le bandeau qui garde l’action quand le tableau et le
 // bouton sont partis ; les conditions en un seul feuillet ; l’affiche de démonstration. Le formulaire, ses états et la
 // salle de démonstration ont leurs propres fichiers (pour-les-bars-formulaire, pour-les-bars.spec).
 import { test, expect } from '@playwright/test';
@@ -52,15 +52,24 @@ test.describe('le premier écran : la promesse, la confiance, le bouton', () => 
     const bouton = await boite(page, '.ouverture-bars .actions .capsule');
     expect(bouton.haut).toBeLessThanOrEqual(600);
     const tableau = await boite(page, '.tableau--bars');
-    expect(tableau.hauteur, 'le tableau fait 360 px au plus').toBeLessThanOrEqual(360);
+    expect(tableau.hauteur, 'le tableau, salle comprise, fait 440 px au plus (il portait 360 px avant qu’il porte la salle)').toBeLessThanOrEqual(440);
     expect(tableau.haut).toBeLessThan(900);
-    // Dans les 900 premiers pixels, un seul exemple : la salle de démonstration, avec sa propre heure, est dessous.
-    expect((await boite(page, '.salle-soir')).haut).toBeGreaterThan(900);
+    expect(tableau.bas, 'le tableau entier se voit dans l’écran').toBeLessThanOrEqual(900);
+    // Une seule soirée d’exemple (MUST 6) : la salle de démonstration est DANS le tableau, avec son heure à lui ; il n’y a
+    // ni seconde carte, ni seconde heure, ni second titre, ni bloc de la salle sous le tableau.
+    expect(await page.locator('.salle-soir').count(), 'le tableau est la salle').toBe(1);
+    await expect(page.locator('.tableau--bars.salle-soir .salle')).toHaveCount(1);
+    await expect(page.locator('.salle-bloc, .salle-soir__tete, .salle-soir__titre, .kpis')).toHaveCount(0);
+    await expect(page.locator('main')).not.toContainText('Ta salle, ce soir');
+    expect(await page.locator('.salle-soir__heure').count(), 'une seule heure de démonstration').toBe(1);
+    // Pas de bande vide : le bas du tableau touche sa dernière ligne (la note), et le tableau n’est pas plus haut que la promesse de plus de 60 px.
+    const promesse = await boite(page, '.ouverture-bars__promesse');
+    expect(tableau.hauteur - promesse.hauteur, 'pas de bande vide à côté de la promesse').toBeLessThanOrEqual(60);
   });
 });
 
 test.describe('le tableau de la soirée du bar', () => {
-  test('un exemple dit comme tel : une valeur sur les volets, trois heures, un comptoir qui se décrit, rien à boire', async ({ page }) => {
+  test('un exemple dit comme tel : une valeur sur les volets, trois heures, la salle dedans, rien à boire', async ({ page }) => {
     await ouvrir(page, 1440, 900);
     const tableau = page.locator('.tableau--bars');
     await expect(tableau).toHaveAttribute('data-tableau', '');
@@ -68,7 +77,8 @@ test.describe('le tableau de la soirée du bar', () => {
     // Les volets portent le chiffre en texte et dans data-n, et se taisent pour les lecteurs d’écran : la phrase est dite à côté.
     expect(await tableau.locator('.volet b').evaluateAll((l) => l.map((b) => [b.textContent, b.dataset.n]))).toEqual([['4', '4'], ['1', '1']]);
     await expect(tableau.locator('.volets')).toHaveAttribute('aria-hidden', 'true');
-    await expect(tableau.locator('.veillee__dit')).toHaveText('41 dans le bar à 21:00, sur 80 places. 23 arrivés avec Baromatch, 7 encore attendus.');
+    // La salle s’ouvre sur des chiffres pleins et nommés, jamais « 0/80 · 0 · 0 » : les volets et la phrase disent la même chose.
+    await expect(tableau.locator('.veillee__dit')).toHaveText('41 dans le bar à 21:00. 23 arrivés avec Baromatch, 18 sans réservation, 7 encore attendus.');
     // Les trois heures de la soirée, dans l’ordre, chacune dite en texte pour les lecteurs d’écran.
     expect(await tableau.locator('.etape').evaluateAll((l) => l.map((e) => e.lastElementChild.textContent.replace(/\s+/g, ' ').trim()))).toEqual([
       '17:00 · Tu ouvres 35 places sur Baromatch. Les 45 autres restent à toi.',
@@ -77,14 +87,14 @@ test.describe('le tableau de la soirée du bar', () => {
     ]);
     // Les heures dessinées en volets ne sont pas lues deux fois.
     expect(await tableau.locator('.etape__heure').evaluateAll((l) => l.map((e) => e.getAttribute('aria-hidden')))).toEqual(['true', 'true', 'true']);
-    // Le comptoir : une image décrite, « Exemple », la tablette entière ; aucun texte sur l’image qui ne soit celui de la tablette.
-    const comptoir = tableau.locator('svg[role="img"]');
-    await expect(comptoir).toHaveAttribute('aria-label', /^Exemple : le comptoir d’un bar vu de derrière, et sa tablette/);
-    // Aucun texte sur l’image (MUST 6) : les chiffres sont sur les volets et dans la phrase, pas sur la tablette.
-    expect(await comptoir.evaluate((s) => [...s.querySelectorAll('text')].map((t) => t.textContent))).toEqual([]);
-    // « Écran de démonstration » au bord du cadre, jamais sur l’écran.
+    // La salle : l’image est dessinée en CSS (aria-hidden, sans texte qui ne soit l’heure de son écran) ; la légende des places
+    // dit ce que les ronds veulent dire ; « Écran de démonstration » au bord du cadre, jamais sur l’écran.
+    await expect(tableau.locator('.salle')).toHaveAttribute('aria-hidden', 'true');
+    await expect(tableau.locator('svg[role="img"]')).toHaveCount(0);
+    expect(await tableau.locator('.salle__tables i').count()).toBe(80);
+    await expect(tableau.locator('.salle-soir__legende li')).toHaveCount(5);
     await expect(tableau.locator('.veillee__note')).toContainText('Écran de démonstration');
-    expect(`${await tableau.innerText()} ${await comptoir.getAttribute('aria-label')}`).not.toMatch(ALCOOL);
+    expect(await tableau.innerText()).not.toMatch(ALCOOL);
   });
 
   test('avec un script, chaque heure est un « – » jusqu’à ce qu’elle paraisse, puis elle tombe une fois ; sans script ou en mouvement réduit, elle est posée', async ({ browser, baseURL, page }) => {

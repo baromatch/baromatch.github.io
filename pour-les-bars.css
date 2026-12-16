@@ -15,7 +15,7 @@
    - la lumière du match (.lumiere) : sa boîte fixe, derrière la page ; ses halos sont ici ;
    - à 1100 px et plus, l’ouverture prend au moins toute la hauteur de l’écran : rien de ce qui la suit n’est à l’écran
      en arrivant, et ces sections ont leurs règles ici ;
-   - ta salle, ce soir (.salle-soir) : le titre, l’heure, le récit, la boîte de la scène, les chiffres, les boutons et
+   - ta salle, ce soir (.salle-soir, le tableau lui-même) : l’heure et les chiffres de la phrase, la boîte de la scène, les boutons et
      la légende. Les textes sont dans leur état de 21:00 dès le HTML ; avec un script et sans « réduire les
      animations », ils s’affichent d’abord à 17:00 (@media (scripting: enabled)), puis pour-les-bars.js remplit la
      salle jusqu’au coup d’envoi la première fois qu’on la voit ; avec « réduire les animations » ou sans script, elle
@@ -341,11 +341,6 @@
 .kit__piece p{ margin: 10px 0 0; color: var(--texte-doux); font-size: 1rem; }
 .kit__lien{ display: inline-flex; align-self: flex-start; align-items: center; min-height: 44px; margin-top: auto; padding-top: 8px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
 
-/* ---------- La salle de démonstration, sous le tableau : son bloc à elle ---------- */
-.salle-bloc{ padding-top: 8px; padding-bottom: 56px; }
-@media (min-width: 720px){ .salle-bloc{ padding-bottom: 96px; } }
-.salle-bloc .salle-soir{ margin: 0 auto; max-width: 46rem; }
-.salle-soir__reponse{ margin: 10px 0 0; color: var(--texte-doux); font-size: 0.9375rem; line-height: 1.4; }
 /* ---------- Le kit : l'affiche de démonstration, son vrai geste (le match qu'on diffuse se coche, une fois) ---------- */
 .kit__scene{ display: grid; gap: 28px; margin-top: 32px; }
 .kit__scene .kit__liste{ margin: 0; }
@@ -365,44 +360,26 @@
 @media (prefers-reduced-motion: no-preference){ .affiche-demo.est-vu .affiche-demo__ligne:first-of-type u::after{ animation: coche 320ms cubic-bezier(0.2, 0.8, 0.2, 1) 500ms both; } }
 @keyframes coche{ from{ opacity: 0; transform: rotate(40deg) scale(0.4); } to{ opacity: 1; transform: rotate(40deg) scale(1); } }
 @media (prefers-reduced-motion: reduce){ [data-vu-vivant] .affiche-demo:not(.est-vu) .affiche-demo__ligne:first-of-type u::after{ opacity: 1; } }
-/* Le jour : la salle reste une carte de nuit, sur son fond plein. */
-.salle-soir__tete { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px; }
-.salle-soir__titre { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; font-size: 1.125rem; font-weight: 800; line-height: 1.2; }
-.salle-soir__exemple { display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32); color: var(--texte); font-size: 0.75rem; font-weight: 700; }
-.salle-soir__heure { margin: 0; font-size: 2rem; font-weight: 800; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.salle-soir__recit { display: grid; margin: 10px 0 0; color: var(--texte-doux); font-size: 0.9375rem; line-height: 1.45; }
-.salle-soir__recit > span { grid-area: 1 / 1; }
-.salle-soir__gabarit { visibility: hidden; }
-}
-.kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 6px 0 0; }
-.kpi { grid-column: span 2; min-height: calc(4.4em + 23px); padding: 10px 10px 9px; border-radius: 16px; background: var(--verre); box-shadow: inset 0 0 0 1px var(--verre-bord), var(--verre-reflet); color: var(--texte-doux); font-size: 0.75rem; line-height: 1.2; }
-.kpi:nth-child(n+4) { grid-column: span 3; }
-@media (min-width: 720px) and (max-width: 1099px) { .kpis { grid-template-columns: repeat(5, minmax(0, 1fr)); } .kpi, .kpi:nth-child(n+4) { grid-column: auto; } }
-@container (max-width: 19em) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kpi, .kpi:nth-child(n+4) { grid-column: auto; } }
-@container (max-width: 16em) { .kpis { grid-template-columns: minmax(0, 1fr); } }
-.kpi b { display: block; margin-bottom: 4px; color: var(--texte); font-size: 1.5rem; font-weight: 800; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.kpi small { color: var(--texte-discret); font-size: 0.8125rem; font-weight: 700; }
-.kpi--ok b { color: #7EE2B0; }
-.kpi--attendus b { color: #FFD08A; }
 
-.salle-soir__commandes { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 12px 0 0; }
 /* Un rayon fixe : sur deux lignes (texte agrandi), pas d’ovale. */
-.pas { display: inline-flex; flex-wrap: wrap; max-width: 100%; align-items: center; gap: 10px; padding: 4px 14px 4px 4px; border-radius: 28px; background: var(--verre); box-shadow: inset 0 0 0 1px var(--verre-bord); }
-.pas__bouton, .lecture__bouton { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--verre-fort); box-shadow: inset 0 0 0 1px var(--verre-bord-fort); color: var(--texte); font: inherit; font-size: 1.375rem; font-weight: 800; line-height: 1; cursor: pointer; }
+.pas { border-radius: 28px; background: var(--verre); box-shadow: inset 0 0 0 1px var(--verre-bord); }
+.pas__bouton, .lecture__bouton { padding: 0; border: 0; border-radius: 50%; background: var(--verre-fort); box-shadow: inset 0 0 0 1px var(--verre-bord-fort); color: var(--texte); font: inherit; font-size: 1.375rem; font-weight: 800; line-height: 1; cursor: pointer; }
 .pas__bouton:disabled, .lecture__bouton:disabled, .lecture__heure input:disabled { opacity: 0.45; cursor: default; }
-.pas__valeur { min-width: 2.4ch; text-align: center; font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-.pas__nom { color: var(--texte-doux); font-size: 0.8125rem; line-height: 1.15; }
-.lecture { display: inline-flex; flex-wrap: wrap; max-width: 100%; align-items: center; gap: 10px; }
-.lecture__bouton svg { width: 18px; height: 18px; }
+
 .lecture__heure { display: inline-flex; flex-wrap: wrap; max-width: 100%; align-items: center; gap: 10px; min-height: 44px; color: var(--texte-doux); font-size: 0.875rem; }
 .lecture__heure input { width: 140px; max-width: 100%; height: 44px; margin: 0; accent-color: var(--ambre); }
-.salle-soir__legende { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 12px 0 0; color: var(--texte-doux); font-size: 0.8125rem; }
-.salle-soir__legende li { display: inline-flex; align-items: center; gap: 6px; }
-.salle-soir__legende i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; }
-.salle-soir .legende { margin-top: 10px; font-size: 0.8125rem; }
-.salle-soir__montre { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-.salle-soir__horloge { color: var(--texte-doux); font-size: 0.75rem; font-weight: 600; letter-spacing: 0; }
 /* Le bandeau : la ligne tient à côté du bouton ; sur un téléphone, la seconde moitié s'efface (jamais de texte qui passe sous le bouton). */
 @container (max-width: 34rem){ .bandeau__plus{ display: none; } }
 /* Au téléphone, le bandeau replié part d'un coup : un bouton qui glisse sous le bandeau du bas pendant 240 ms y reste « visible » (il couvrirait le menu). */
 @media screen and (min-width: 22.5em) and (max-width: 44.99em) and (min-height: 25em){ .bandeau:not(.est-la), .bandeau:not(.est-la) .bandeau__barre{ transition: none; } }
+/* La salle est dans le tableau : à droite des heures à l'ordinateur (sa boîte est dans le style de la page), sous elles au téléphone. */
+.salle-soir__legende{ color: var(--texte-doux); }
+.salle-soir__legende i{ border-radius: 50%; }
+@container tableau (min-width: 34rem){ .veillee__salle .salle__sol{ transform: scale(0.44) rotateX(56deg) rotateZ(-30deg); } }
+@container tableau (min-width: 50rem){ .veillee__salle .salle__sol{ transform: scale(0.62) rotateX(56deg) rotateZ(-30deg); } }
+/* La phrase des chiffres garde la place de son état le plus long (21:00) : « Rejouer » ne pousse rien d'une ligne à l'autre. */
+.veillee__dits{ display: grid; }
+.veillee__dits > *{ grid-area: 1 / 1; }
+.veillee__dits::after{ content: attr(data-max); grid-area: 1 / 1; visibility: hidden; font-size: 0.9375rem; font-weight: 600; line-height: 1.35; font-variant-numeric: tabular-nums; }
+/* Le tableau est de nuit (le jour redéfinit le verre pour le clair) : ses boutons et sa légende gardent le verre de la nuit. */
+.tableau--bars{ --verre: rgba(255, 255, 255, 0.07); --verre-fort: rgba(255, 255, 255, 0.10); --verre-bord: rgba(255, 255, 255, 0.14); --verre-bord-fort: rgba(255, 255, 255, 0.22); }

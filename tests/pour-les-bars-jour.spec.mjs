@@ -236,9 +236,10 @@ test.describe('le jour posé', () => {
     expect(lu.couleurDeLaBarre).toBe('#FAF7F1');
     expect(lu.page).toBe(CREME);
     expect(lu.texte).toBe(NUIT);
-    // La salle : une carte de nuit, qui garde ses coins et ses ombres (la bande pleine largeur de « nuit » est faite pour
-    // les sections : une ombre étalée sur 100vmax et une découpe de 100vmax de chaque côté).
-    expect(lu.salle.classe).toContain('nuit');
+    // Le tableau, qui porte la salle (une seule soirée) : une carte de nuit, qui garde ses coins et ses ombres (la bande pleine
+    // largeur de « nuit » est faite pour les sections : une ombre étalée sur 100vmax et une découpe de 100vmax de chaque côté).
+    expect(lu.salle.classe).toContain('panneau');
+    expect(lu.salle.classe).not.toContain('nuit');
     expect(lu.salle.fond).toBe(NUIT);
     expect(lu.salle.texte).toBe('rgb(247, 247, 249)');
     expect(lu.salle.decoupe).toBe('none');

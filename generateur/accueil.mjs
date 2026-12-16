@@ -207,6 +207,10 @@ ${sem.html(p.id)}`);
   const ligne = (m) => `<li><a class="match" href="${cheminDuMatch(m)}"><time class="match__heure" datetime="${isoDeParis(m.debut)}">${heureDeParis(m.debut)}</time><span class="match__paire">${disque(p.id(m.domicile))}${disque(p.id(m.exterieur))}</span><span class="match__nom">${nomEntier(nomDe(m))}</span>${m.soirees.length ? `<span class="match__bars">${e(lesBars(m))}</span>` : ''}</a></li>`;
   const suite = duJour.length > visibles.length
     ? `\n<p class="soir__suite"><a class="lien-trait" href="${aujourdhui ? '/ce-soir/' : '/matchs/'}">${e(aujourdhui ? t.tous : t.tousSemaine)}</a></p>` : '';
+  // Au téléphone, le tableau garde le premier match (le bouton de la page doit tenir dans le premier écran) : la ligne qui
+  // mène au programme entier de ce soir remplace les autres (feuille masquée à l’ordinateur par accueil.css).
+  const programme = visibles.length > 1 && !suite
+    ? `\n<p class="soir__suite soir__suite--telephone"><a class="lien-trait" href="${aujourdhui ? '/ce-soir/' : '/matchs/'}">${e(aujourdhui ? t.tous : t.tousSemaine)}</a></p>` : '';
   return insecables(`${p.html}
 ${halos(premier)}
 <div class="tableau__tete"><p class="tableau__quand" data-quand>${e(jour)}</p><p class="tableau__lieu">Heure de Paris</p></div>
@@ -219,7 +223,7 @@ ${volets(heure)}
 <div class="tableau__matchs">
 <ul class="soir rangees${memeHeure ? ' rangees--meme-heure' : ''}">
 ${visibles.map(ligne).join('\n')}
-</ul>${suite}
+</ul>${suite}${programme}
 <p class="tableau__note" data-soir-phrase>${e(bars)}</p>
 </div>
 </div>

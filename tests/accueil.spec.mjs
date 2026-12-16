@@ -240,7 +240,7 @@ test.describe('le geste « Maintiens » allume ta place', () => {
 
   test('le texte, l’aide, une cible de 44 px ; à la souris, lâché à 1399 ms : « Trop tôt » ; tenu 1400 ms : ta place s’allume en ambre', async ({ page }) => {
     const bouton = await ouvrirLeGeste(page);
-    expect(normaliser(await bouton.innerText())).toBe('Maintiens · ta place jusqu’à 21:30');
+    expect(normaliser(await bouton.innerText())).toBe('Maintiens · ta place (démo)');
     expect((await bouton.boundingBox()).height).toBeGreaterThanOrEqual(44);
     expect((await place(page)).gardee).toBe(false);
     const r = await bouton.boundingBox();
@@ -255,7 +255,7 @@ test.describe('le geste « Maintiens » allume ta place', () => {
     await page.mouse.up();
     await expect(page.locator('[data-statut]')).toHaveText('Place gardée. Démo : rien n’est réservé.');
     expect((await place(page)).gardee).toBe(true);
-    await expect(bouton).toHaveText('Place gardée jusqu’à 21:30');
+    await expect(bouton).toHaveText('Place gardée (démo)');
   });
 
   test('au clavier, la barre d’espace tenue jusqu’au bout garde ta place ; « réduire les animations » : un appui suffit, sans fondu', async ({ page }) => {

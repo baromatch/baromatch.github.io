@@ -2,7 +2,7 @@
 
 Dossier du jury, à lire à froid. Tout ce qui est montré ici vit dans le laboratoire (`.labo/exception/A/`, noindex,
 lié de nulle part) ; rien n'est en ligne. État : l'accueil, du premier écran jusqu'au coup d'envoi, sa scène 3D, ses images fixes et sa garde
-(le temps de jour, « Pour les bars » et la presse viennent ensuite).
+et le premier écran de « Pour les bars » (le temps de jour et la presse viennent ensuite).
 
 ## La fiche de marque
 
@@ -110,6 +110,35 @@ Chromium headless de la machine, rendu WebGL logiciel (SwiftShader) pour tout ce
   (noindex).
 - **Vérifié contre l'audit SEO d'octobre** : texte réel dans le HTML, un h1, titre de 15 à 60 caractères, description de
   70 à 155, aucune promesse de bar, rien d'un autre site au chargement.
+
+## « Pour les bars » : le premier écran (`.labo/exception/A/pour-les-bars.html`)
+
+Repris de la version de travail de la page (PR #74), dont la suite est gardée telle quelle. Seul le premier écran change :
+la salle de A, la même que celle de l'accueil, vue de l'intérieur en vraie 3D (les fans de dos devant l'écran, Alvène –
+Orvèle à 21:00, les lampes qui s'allument pour la soirée), sous « Les soirs de match, ton bar sur Baromatch. » et une
+seule action ambre, « Proposer mon bar », vers le formulaire de la vraie page (le laboratoire n'envoie rien : son
+formulaire est remplacé par ce lien). L'en-tête est celui de A. Sans 3D, l'image fixe de la même salle.
+
+| Téléphone, 390 px | Texte à 200 % | Sans 3D (mouvement réduit) |
+|---|---|---|
+| ![Pour les bars, téléphone](../preuves/a-bars-390.webp) | ![Texte à 200 %](../preuves/a-bars-390-texte-200.webp) | ![Image fixe](../preuves/a-bars-390-mouvement-reduit.webp) |
+
+Ordinateur, 1440 px : ![Pour les bars, ordinateur](../preuves/a-bars-1440.webp)
+
+Le film du premier écran (téléphone, 9 s, image par image comme les autres) :
+`../preuves/a-bars-telephone-premier-ecran.mp4`.
+
+![Bande de 8 images](../preuves/a-bars-telephone-premier-ecran-bande.webp)
+
+- **Garde** (`node .labo/exception/outils/garde.mjs A bars`) : 38 tenus, 0 non tenus. 171,7 Ko au chargement (seuil
+  260), scripts 4,0 Ko (seuil 68), HTML 38 290 octets (seuil 73 000), plus gros affichage 1 200 ms contre 1 176 ms pour
+  la page d'aujourd'hui mesurée pareil (dans la marge de la garde), CLS 0, la 3D 14,4 Ko compressés.
+- **Référencement** : titre « Les soirs de match, ton bar sur Baromatch — Pour les bars » ; description « Baromatch
+  montre ton bar aux fans qui cherchent où regarder le match et garde leurs places. Gratuit pendant le lancement.
+  Propose ton bar. » ; un seul h1 ; liens internes : les matchs, Pour les bars, Presse, À propos, le formulaire de la
+  vraie page ; aucune donnée structurée au laboratoire.
+- **Pas encore** : sur ordinateur, une lampe suspendue toute proche fait un grand disque clair en haut à droite ; la
+  page de presse.
 
 ## Les six critères, les dix règles, les trois secondes
 

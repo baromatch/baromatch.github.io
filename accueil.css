@@ -101,6 +101,23 @@ body:not(.js) .maintien__sans{ display: inline; }
 
 /* Le tableau sans heure à dire (le soir est passé) : « Choisis ton match », puis la semaine. */
 .tableau--passe .rangees, .tableau--passe .soir__suite, .tableau--passe .tableau__note{ display: none; }
+/* Au téléphone, le tableau garde le premier match et la ligne vraie des bars, pour que le bouton de la page tienne dans le
+   premier écran : les autres rangées et les sept jours cèdent la place à une ligne qui mène au programme entier (/ce-soir/)
+   et à la semaine (le lien de la semaine reste, ses sept cases partent). À l'ordinateur, tout reste. */
+.soir__suite--telephone{ display: none; }
+@media (max-width: 719px){
+  .tableau--accueil .rangees > li:nth-child(n+2){ display: none; }
+  .tableau--accueil .soir__suite--telephone{ display: block; }
+  .tableau--accueil .sept__jours{ display: none; }
+  /* Le bouton avant le choix de la ville : l'adresse et le bouton d'abord, les villes dessous (la même liste, l'ordre du
+     clavier suit l'ordre de l'écran) ; la question est dite par la phrase au-dessus et par le champ. */
+  .promesse{ margin-top: 16px; }
+  .promesse .attente{ display: flex; flex-direction: column; reading-flow: flex-visual; }
+  .promesse .attente > .attente__villes{ order: 1; margin-top: 14px; }
+  .promesse .attente > .attente__piege, .promesse .attente > .attente__retour, .promesse .attente > .attente__corriger, .promesse .attente > .attente__plateformes, .promesse .attente > .attente__note{ order: 2; }
+  .promesse .attente__etiquette{ position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .promesse__texte{ font-size: 1rem; }
+}
 
 @media (min-width: 960px){
   .accueil{ display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; }

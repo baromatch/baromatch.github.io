@@ -611,6 +611,7 @@ export const exporter = async ({ sources, typescript, sortie = SORTIE, donnees =
       versionDeLAppli: lu.version,
       typescript: VERSION_DE_TYPESCRIPT,
       renommage: RENOMMAGE,
+      modulesRemplaces: Object.keys(MODULES_REMPLACES).map((nom) => `${nom}.mjs : un module écrit par l’exporteur, qui ne dessine rien (les détails de l’appli ne sont pas copiés)`),
       empreinteDesSources: sha256(JSON.stringify(copies.map((nom) => [nom, transpiles.get(nom).texte]))),
       empreinteDesDrapeaux: sha256(lu.drapeaux.texte),
       fichiers: Object.fromEntries(Object.keys(fichiers).filter((nom) => nom !== 'provenance.json').sort().map((nom) => [nom, sha256(fichiers[nom])])),

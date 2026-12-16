@@ -22,7 +22,7 @@ import { appel, appelSurPlace, carteDuBar, commentCaMarche, enAttenteDesBars, fi
 import { barsParVille, description, titre } from './pages.mjs';
 import { carteDessinable, imageDeLaCarte, lignesDeLaCarte } from './partage.mjs';
 import { FEUILLE_DU_PLAN, planDeParis } from './plan.mjs';
-import { PROCHAIN_COUP_D_ENVOI, quandOuTableau } from './tableau.mjs';
+import { COUP_D_ENVOI_DE_PARIS, quandOuTableau } from './tableau.mjs';
 
 // La vie d’une page « Ce soir » : l’écart le plus long entre deux passages qui refont les pages (celui des 3 heures,
 // pages-des-matchs.yml).
@@ -262,6 +262,10 @@ ${villes.map((v) => `    ${ligneDeListe(e(remplir(textes.ville.titre, { ville: v
   const appelDuBas = fermee
     ? (sansAucunBar ? '' : `${appelSurPlace(marque, textes, { bars: donnees.bars, niveau: 2 })}\n`)
     : `${appel(marque, textes, { sansBar: sansAucunBar })}\n`;
+  // Le tableau : le premier match encore à venir à l'écriture de la page. Sa phrase le nomme (ses deux clubs, comme dans la liste)
+  // et porte son heure sous la forme que le tableau cache à l'œil (« · 21:00 ») : les volets sont cachés aux lecteurs d'écran.
+  const premierAVenir = programme.find((m) => m.debut > maintenant && m.heureConfirmee);
+  const phraseDuTableau = premierAVenir ? `${capitale(jourEnLettres(premierAVenir.debut))} · ${nomCourt(premierAVenir)} · ${heureDeParis(premierAVenir.debut)}` : '';
   const p = {
     type: 'ce-soir', cle: 'ce-soir', date: null, chemin, indexable, titre: titrePage, description: desc, partage, barsNommes,
     scripts: [...(soirees.some((s) => placesDe(s)?.jusqua) ? [SCRIPT_DES_PLACES] : [])],
@@ -270,7 +274,7 @@ ${villes.map((v) => `    ${ligneDeListe(e(remplir(textes.ville.titre, { ville: v
     corps: `${fil(etapes)}
 <header class="regarder-tete">
   <h1 class="regarder-titre">${e(titreDuSoir)}</h1>
-${quandOuTableau(e(capitale(jour)), programme.find((m) => m.debut > maintenant && m.heureConfirmee), { maintenant, legende: PROCHAIN_COUP_D_ENVOI })}  <p class="regarder-chapeau">${e(sansAucunBar ? textes.premiersBars.ceSoirChapeau : avecBars.length ? t.chapeau : aVenirAvecBars.length ? t.chapeauProchainsSoirs : t.chapeauSansBar)}</p>
+${quandOuTableau(e(phraseDuTableau), premierAVenir, { maintenant, legende: COUP_D_ENVOI_DE_PARIS })}  <p class="regarder-chapeau">${e(sansAucunBar ? textes.premiersBars.ceSoirChapeau : avecBars.length ? t.chapeau : aVenirAvecBars.length ? t.chapeauProchainsSoirs : t.chapeauSansBar)}</p>
 </header>
 ${planDuSoir}${sectionDuSoir}
 ${sansAucunBar ? `${enAttenteDesBars(marque, textes, { guide: true, bars: donnees.bars })}\n` : ''}${sectionSoirsAuBar}${sectionProchains}

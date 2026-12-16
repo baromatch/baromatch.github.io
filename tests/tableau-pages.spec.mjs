@@ -88,7 +88,7 @@ test.describe('quand il paraît', () => {
     const comp = site.pages.find((p) => p.chemin === '/matchs/competition/ligue-1/').contenu;
     expect(tableauDe(comp)).toMatch(/Le prochain match : |prochain/i);
     const ceSoir = site.pages.find((p) => p.chemin === '/ce-soir/').contenu;
-    expect(tableauDe(ceSoir)).toContain('Prochain coup d’envoi · heure de Paris');
+    expect(tableauDe(ceSoir)).toContain('Coup d’envoi · heure de Paris');
     const en = site.pages.find((p) => p.chemin === '/en/matches/psg-ol-2026-10-25/').contenu;
     expect(tableauDe(en)).toContain('Kick-off · Paris time');
     expect(tableauDe(en)).not.toMatch(/pub|pint|beer|drink|bar\b/i);
@@ -102,7 +102,8 @@ test.describe('quand il paraît', () => {
       const phrase = t.match(/<p class="regarder-quand">([\s\S]*?)<\/p>/)[1];
       const visible = phrase.replace(/<span class="visuellement-cache">[\s\S]*?<\/span>/g, '').replace(/<[^>]+>/g, '');
       expect(visible, page.chemin).not.toMatch(/\d{1,2}:\d{2}/);
-      if (!/Ce soir|Mercredi 23 octobre/.test(phrase) && page.chemin !== '/ce-soir/') expect(phrase, page.chemin).toContain('visuellement-cache');
+      // Aucune exemption : les volets sont cachés aux lecteurs d’écran, la phrase de chaque tableau doit leur dire l’heure.
+      expect(phrase, page.chemin).toContain('visuellement-cache');
       vues += 1;
     }
     expect(vues).toBeGreaterThan(5);
@@ -110,6 +111,24 @@ test.describe('quand il paraît', () => {
     expect(match).toMatch(/<time datetime="[^"]+">Dimanche[\s\u00a0\u202f]25 octobre<span class="visuellement-cache">[\s\u00a0\u202f]·[\s\u00a0\u202f]20:45<\/span><\/time>/);
     const en = tableauDe(site.pages.find((p) => p.chemin === '/en/matches/psg-ol-2026-10-25/').contenu);
     expect(en).toMatch(/<span class="visuellement-cache">, \d{1,2}:\d{2} [ap]m \(Paris time\)<\/span>/);
+  });
+
+  test('« Ce soir » : un lecteur d’écran entend l’heure que montrent les volets, et la légende reste vraie à toute heure de lecture', () => {
+    const t = tableauDe(site.pages.find((p) => p.chemin === '/ce-soir/').contenu);
+    expect(t).toBeTruthy();
+    const volets = [...t.matchAll(/<b data-n="(\d)">/g)].map((x) => x[1]);
+    expect(volets).toHaveLength(4);
+    const heure = `${volets[0]}${volets[1]}:${volets[2]}${volets[3]}`;
+    const phrase = t.match(/<p class="regarder-quand">([\s\S]*?)<\/p>/)[1];
+    // Le texte accessible (le texte caché compris) porte l’heure des volets ; le texte vu, jamais.
+    expect(phrase.replace(/<[^>]+>/g, ''), 'texte accessible').toContain(heure);
+    expect(phrase.replace(/<span class="visuellement-cache">[\s\S]*?<\/span>/g, '').replace(/<[^>]+>/g, '')).not.toContain(heure);
+    // La phrase nomme le match que chronomètrent les volets (ses deux clubs, le même tiret qu’ailleurs).
+    const nommes = phrase.replace(/<[^>]+>/g, '').replace(/[\s\u00a0\u202f]/g, ' ');
+    const premier = site.donnees.matchs.filter((m) => !m.statut && m.heureConfirmee && m.debut > MAINTENANT).sort((a, b) => a.debut - b.debut)[0];
+    expect(nommes).toContain(`${premier.domicile.court} – ${premier.exterieur.court}`);
+    // Lue après ce coup d’envoi, la page ne parle pas d’un « prochain » match : la légende dit seulement l’heure.
+    expect(t).not.toMatch(/prochain/i);
   });
 
   test('aucune page n’a deux tableaux, et aucune ne charge une feuille de plus pour lui', () => {

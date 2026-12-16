@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxqc1srd001gbgp1a6rodcy1@baromatch.fr
+DTSTAMP:20261216T170922Z
+SEQUENCE:0
+DTSTART:20261220T134500Z
+DTEND:20261220T154500Z
+SUMMARY:Valenciennes – Lille
+DESCRIPTION:Coupe de France · Valenciennes FC – LOSC Lille\nCoup d’env
+ oi dimanche 20 décembre à 14:45\, heure de Paris.\nLa page du match : h
+ ttps://baromatch.fr/matchs/valenciennes-lille-2026-12-20/
+URL:https://baromatch.fr/matchs/valenciennes-lille-2026-12-20/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

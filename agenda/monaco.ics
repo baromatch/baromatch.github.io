@@ -3,11 +3,11 @@ VERSION:2.0
 PRODID:-//Baromatch//Ton club dans ton agenda//FR
 CALSCALE:GREGORIAN
 X-WR-CALNAME:Monaco · Baromatch
-X-WR-CALDESC:Monaco : les matchs au programme de Baromatch (Ligue 1 et Lig
- ue Conférence)\, à l’heure de Paris\, pour l’instant jusqu’au dima
- nche 31 janvier. Pas de Coupe de France ni de match amical pour l’instan
- t. Un match reporté ou annulé reste sept jours\, marqué comme tel. http
- s://baromatch.fr/agenda/
+X-WR-CALDESC:Monaco : les matchs au programme de Baromatch (Ligue 1\, Coup
+ e de France et Ligue Conférence)\, à l’heure de Paris\, pour l’insta
+ nt jusqu’au dimanche 31 janvier. Pas de match amical pour l’instant. U
+ n match reporté ou annulé reste sept jours\, marqué comme tel. https://
+ baromatch.fr/agenda/
 X-PUBLISHED-TTL:PT6H
 REFRESH-INTERVAL;VALUE=DURATION:PT6H
 BEGIN:VEVENT
@@ -21,6 +21,20 @@ DESCRIPTION:Ligue Conférence · AS Monaco – Lincoln Red Imps FC\nCoup d
  ’envoi jeudi 17 décembre à 21:00\, heure de Paris.\nLa page du match 
  : https://baromatch.fr/matchs/monaco-lincoln-red-imps-2026-12-17/
 URL:https://baromatch.fr/matchs/monaco-lincoln-red-imps-2026-12-17/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cmxqc1srf001ibgp10m7krfhq@baromatch.fr
+DTSTAMP:20261216T170922Z
+SEQUENCE:0
+DTSTART:20261220T163000Z
+DTEND:20261220T183000Z
+SUMMARY:Riviera – Monaco
+DESCRIPTION:Coupe de France · Riviera FC – AS Monaco\nCoup d’envoi dim
+ anche 20 décembre à 17:30\, heure de Paris.\nLa page du match : https:/
+ /baromatch.fr/matchs/riviera-monaco-2026-12-20/
+URL:https://baromatch.fr/matchs/riviera-monaco-2026-12-20/
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT

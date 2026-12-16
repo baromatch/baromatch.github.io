@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxqc1sqo000obgp1g7im2tqh@baromatch.fr
+DTSTAMP:20261216T170922Z
+SEQUENCE:0
+DTSTART:20261218T194500Z
+DTEND:20261218T214500Z
+SUMMARY:Versailles 78 – Nantes
+DESCRIPTION:Coupe de France · FC Versailles 78 – FC Nantes\nCoup d’env
+ oi vendredi 18 décembre à 20:45\, heure de Paris.\nLa page du match : h
+ ttps://baromatch.fr/matchs/versailles-78-nantes-2026-12-18/
+URL:https://baromatch.fr/matchs/versailles-78-nantes-2026-12-18/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

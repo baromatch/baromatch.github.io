@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxqc1srg001kbgp1cz5qzsw3@baromatch.fr
+DTSTAMP:20261216T170922Z
+SEQUENCE:0
+DTSTART:20261220T200000Z
+DTEND:20261220T220000Z
+SUMMARY:Reipertswiller – Lens
+DESCRIPTION:Coupe de France · US Reipertswiller – RC Lens\nCoup d’envo
+ i dimanche 20 décembre à 21:00\, heure de Paris.\nLa page du match : ht
+ tps://baromatch.fr/matchs/reipertswiller-lens-2026-12-20/
+URL:https://baromatch.fr/matchs/reipertswiller-lens-2026-12-20/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

@@ -1,6 +1,6 @@
 // La page d’une demande (/d/‹code›) montre le code à un bar déjà sur Baromatch : écrit en grand, par groupes de quatre comme
 // le contrat du serveur l’écrit (K7M2 P8QX), avec une ligne qui dit où le taper (la Console, « Programme », « Une bande
-// t’a envoyé un code ? »), juste avant « Proposer mon bar ». Seule une demande ouverte le montre : prise, retirée, terminée,
+// t’a envoyé un code ? », puis le champ « Le code ou le lien »), juste avant « Proposer mon bar ». Seule une demande ouverte le montre : prise, retirée, terminée,
 // inconnue, en panne ou en attente, la page n’a aucun code à taper. Le serveur est simulé (GET /api/public/bar-requests/‹code›) ;
 // rien n’est gardé, rien n’est mesuré, aucun tiers.
 import { test, expect } from '@playwright/test';
@@ -35,7 +35,7 @@ const INTROUVABLE = { statut: 404, corps: { ok: false, statusCode: 404, reason: 
 
 // Les mots de la Console (« Programme », « Une bande t’a envoyé un code ? »), tels que la Console les écrit.
 const TITRE = 'Ton bar est déjà sur Baromatch ?';
-const LIGNE = 'Dans ta Console, ouvre « Programme » et tape ce code dans « Une bande t’a envoyé un code ? ».';
+const LIGNE = 'Dans ta Console, ouvre « Programme » : en haut, « Une bande t’a envoyé un code ? ». Tape ce code dans « Le code ou le lien ».';
 const NBSP = ' ';
 
 const simuler = async (page, ...reponses) => {

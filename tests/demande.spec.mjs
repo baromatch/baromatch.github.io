@@ -89,7 +89,7 @@ const PROPOSER = 'Propose ton bar en une minute, avec le formulaire de la page d
 // Le premier geste du patron, seulement quand la demande est ouverte : répondre à qui organise.
 const REPONDRE = 'Pour cette soirée, réponds directement à la personne qui t’a envoyé ce lien : c’est elle qui organise.';
 // Seulement quand la demande est ouverte : le code, et où le taper dans la Console (tests/demande-code.spec.mjs).
-const CODE = ['Ton bar est déjà sur Baromatch ?', 'Dans ta Console, ouvre « Programme » et tape ce code dans « Une bande t’a envoyé un code ? ».', 'K7M2 P8QX'];
+const CODE = ['Ton bar est déjà sur Baromatch ?', 'Dans ta Console, ouvre « Programme » : en haut, « Une bande t’a envoyé un code ? ». Tape ce code dans « Le code ou le lien ».', 'K7M2 P8QX'];
 const SUITE = (ouverte) => [...(ouverte ? [REPONDRE] : []), 'Baromatch, en vingt secondes', ...POINTS, ...(ouverte ? CODE : []), 'Ton bar sur Baromatch', PROPOSER, 'Proposer mon bar', 'Tout sur Baromatch pour les bars'];
 // La carte : le match et son heure, la bande, le bar tel que le fan l’a nommé. Le code est dans son bloc, sous la suite
 // (une demande ouverte seulement).

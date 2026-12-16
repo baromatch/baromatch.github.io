@@ -54,7 +54,7 @@ test('une offre qui parle d’alcool : jamais affichée sur le site, la mention 
   const boire = normaliser(await page.locator('#refus + ul > li', { hasText: 'Ce qui pousse à boire.' }).textContent());
   expect(boire).toContain(`Sur ce site, une offre de bar qui parle d’alcool ne s’affiche jamais : la page dit seulement « ${TEXTES.offre.dansLAppli} ».`);
   // La règle, dite en entier (tests/mention-sous-l-offre.spec.mjs) : par défaut, et toujours si le texte nomme un alcool.
-  expect(boire).toContain(`Dans l’appli, une offre s’affiche avec, dessous : « ${MENTION_SANTE} » dès qu’elle peut contenir de l’alcool`);
+  expect(boire).toContain(`Dans l’appli, sous une offre, la mention « ${MENTION_SANTE} » s’affiche dès que l’offre peut contenir de l’alcool`);
   expect(boire).not.toContain('on écrit');
 });
 

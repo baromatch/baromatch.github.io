@@ -198,9 +198,9 @@
   </div>
   <!-- La page d’une demande de bande (/d/‹code›) : un fan l’envoie au patron d’un bar qui n’est pas encore sur Baromatch.
        Dans l’ordre où le patron en a besoin : la demande (le match, la bande, le bar qu’elle a nommé) et son premier
-       geste (répondre à la personne qui organise), Baromatch en vingt secondes, puis « Proposer mon bar », vers le
-       formulaire de « Pour les bars ». demande.js montre ou cache chaque bloc selon l’état (en attente, ouverte, prise,
-       retirée, terminée, lien inconnu, panne) ; sans lui, tout reste là, sauf la carte. Aucune personne : ni le pseudo du
+       geste (répondre à la personne qui organise), Baromatch en vingt secondes, puis, pour une demande ouverte, le code et où
+       le taper dans la Console, puis « Proposer mon bar », vers le formulaire de « Pour les bars ». demande.js montre ou cache chaque bloc selon l’état (en attente, ouverte, prise,
+       retirée, terminée, lien inconnu, panne) ; sans lui, tout reste là, sauf la carte et le code. Aucune personne : ni le pseudo du
        fan, ni son nom ; rien n’est gardé, personne n’est suivi, et les liens partent sans l’adresse de la page, qui porte
        le code (rel="noreferrer"). Chaque phrase sur Baromatch est déjà dite par « Pour les bars » ; celle de l’appli en
        test est réécrite le jour des stores (generateur/contenu/appli.json). -->
@@ -227,7 +227,7 @@
       </section>
       <section class="demande__bloc" id="demande-pour-un-bar" aria-labelledby="demande-bar-present-titre" hidden>
         <h2 id="demande-bar-present-titre">Ton bar est déjà sur Baromatch&nbsp;?</h2>
-        <p>Dans ta Console, ouvre «&nbsp;Programme&nbsp;» et tape ce code dans «&nbsp;Une bande t’a envoyé un code&nbsp;?&nbsp;».</p>
+        <p>Dans ta Console, ouvre «&nbsp;Programme&nbsp;»&nbsp;: en haut, «&nbsp;Une bande t’a envoyé un code&nbsp;?&nbsp;». Tape ce code dans «&nbsp;Le code ou le lien&nbsp;».</p>
         <p class="demande__code" id="demande-code"></p>
       </section>
       <section class="demande__bloc" aria-labelledby="demande-prendre-titre">

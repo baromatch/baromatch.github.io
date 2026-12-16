@@ -288,3 +288,6 @@
   .presse__apercu, .presse__disque { forced-color-adjust: none; }
 }
 
+
+/* Une seule couleur de marque en vue : le point ambre de « Préviens-moi » s’efface ici, le bouton « Écrire pour la presse » reste le seul ambre (MUST 9). */
+.entete__attente::before{ display: none; }

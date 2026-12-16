@@ -1202,10 +1202,18 @@
   "use strict";
   var vus = document.querySelectorAll("[data-vu]");
   if (!vus.length || typeof window.IntersectionObserver !== "function") return;
+  // Les étapes se retournent l’une après l’autre : chacune attend que la précédente ait fini de tomber.
+  var prochain = 0;
+  function poser(el) {
+    var maintenant = Date.now();
+    var quand = Math.max(maintenant, prochain);
+    prochain = quand + 450;
+    window.setTimeout(function () { el.classList.add("est-vu"); }, quand - maintenant);
+  }
   var observateur = new window.IntersectionObserver(function (entrees) {
     entrees.forEach(function (e) {
       if (!e.isIntersecting) return;
-      e.target.classList.add("est-vu");
+      poser(e.target);
       observateur.unobserve(e.target);
     });
   }, { threshold: 0.6 });

@@ -539,13 +539,13 @@ test.describe('what a busy owner reads without looking', () => {
     }
   });
 
-  test('each long word stays whole at 200 %: the words of the title and of the buttons are never split', async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 568 });
+  for (const largeur of [320, 360]) test(`each long word stays whole at 200 %, at ${largeur} px: the words of the title, of the buttons and of the bold commitments (« No commitment. ») are never split`, async ({ page }) => {
+    await page.setViewportSize({ width: largeur, height: 568 });
     await page.goto(PAGE);
     await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
     const coupes = await page.evaluate(() => {
       const trouves = [];
-      for (const bloc of document.querySelectorAll('h1 span, h2, h3, .capsule, .panier__envoyer, summary')) {
+      for (const bloc of document.querySelectorAll('h1 span, h2, h3, .capsule, .panier__envoyer, summary, .conditions__liste li.fort strong')) {
         const marcheur = document.createTreeWalker(bloc, NodeFilter.SHOW_TEXT);
         for (let n = marcheur.nextNode(); n; n = marcheur.nextNode()) {
           for (const mot of n.data.matchAll(/[^\s-]+/g)) {

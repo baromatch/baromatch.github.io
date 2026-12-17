@@ -130,7 +130,10 @@
 .conditions__liste li:first-child{ border-top: 0; }
 .conditions__liste li.fort{ padding: 22px; color: #2A2D38; font-size: 1.0625rem; }
 .conditions__liste strong{ display: block; margin-bottom: 4px; color: var(--texte); font-size: 1.125rem; font-weight: 800; line-height: 1.25; }
-.conditions__liste li.fort strong{ font-size: 1.375rem; line-height: 1.15; }
+/* Les trois engagements en gras prennent leur grande taille seulement quand l’élément est large en rem (10 rem de texte au moins) :
+   le texte agrandi (200 %) rétrécit cette largeur en rem, et « Sans engagement. » reste sur sa ligne, sans que son point tombe seul. */
+.conditions__liste li.fort{ container-type: inline-size; }
+@container (min-width: 10rem) { .conditions__liste li.fort strong{ font-size: 1.375rem; line-height: 1.15; } }
 @media (min-width: 720px) {
 .conditions__liste{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 48px; }
 .conditions__liste li{ grid-column: 1 / -1; padding: 18px 28px; }

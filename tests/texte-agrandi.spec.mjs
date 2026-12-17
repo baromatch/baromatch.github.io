@@ -98,7 +98,7 @@ for (const chemin of ['/pour-les-bars.html']) {
 // l’accueil et de « Pour les bars » reste sur une seule ligne, du petit téléphone à l’ordinateur (« peut-être » se coupait
 // au trait d’union à 390 et 1280 px).
 for (const [nom, chemin] of [['l’accueil', '/'], ['« Pour les bars »', '/pour-les-bars.html']]) for (const largeur of [320, 360, 390, 1280]) {
-  test(`${nom} à ${largeur} px, texte à 200 % : aucun mot d’un titre h1 ou h2 n’est coupé sur deux lignes`, async ({ page: onglet }) => {
+  test(`${nom} à ${largeur} px, texte à 200 % : aucun mot d’un titre h1 ou h2, ni des trois engagements en gras (« Sans engagement. »), n’est coupé sur deux lignes`, async ({ page: onglet }) => {
     await auJourDeLAccueil(onglet);
     await couperLAPI(onglet);
     await onglet.emulateMedia({ reducedMotion: 'reduce' });
@@ -109,7 +109,7 @@ for (const [nom, chemin] of [['l’accueil', '/'], ['« Pour les bars »', '/pou
     await onglet.evaluate(() => document.fonts.ready);
     await agrandir(onglet, 200);
     const lu = await onglet.evaluate(() => {
-      const titres = [...document.querySelectorAll('h1, h2')].filter((t) => t.checkVisibility() && !t.closest('.visuellement-cache'));
+      const titres = [...document.querySelectorAll('h1, h2, .conditions__liste li.fort strong')].filter((t) => t.checkVisibility() && !t.closest('.visuellement-cache'));
       const coupes = [];
       for (const titre of titres) {
         const marcheur = document.createTreeWalker(titre, NodeFilter.SHOW_TEXT);
@@ -118,7 +118,7 @@ for (const [nom, chemin] of [['l’accueil', '/'], ['« Pour les bars »', '/pou
             const plage = document.createRange();
             plage.setStart(n, mot.index);
             plage.setEnd(n, mot.index + mot[0].length);
-            if (new Set([...plage.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top))).size > 1) coupes.push(`#${titre.id} : « ${mot[0]} »`);
+            if (new Set([...plage.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top))).size > 1) coupes.push(`${titre.id ? `#${titre.id}` : titre.tagName.toLowerCase()} : « ${mot[0]} »`);
           }
         }
       }

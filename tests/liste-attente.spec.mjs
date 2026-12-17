@@ -26,9 +26,10 @@ const sInscrire = async (page, adresse = 'paul@exemple.fr') => {
 };
 
 // Le champ dit où l’on tape et ce qui ne va pas, pas seulement par la couleur d’un bord : au clavier, un contour de
-// 2 px (sur la pilule quand le bouton loge dans le champ : sur l’accueil dès 352 px d’écran, ailleurs dès 560 px ; le
-// champ n’a plus de bord) ; une adresse refusée, un bord de 2 px à la couleur de l’erreur, sans que le champ bouge.
-const pilule = (largeur) => largeur >= 352;
+// 2 px (sur la pilule quand le bouton loge dans le champ, dès 560 px d’écran, l’accueil de nuit compris depuis le 17
+// décembre 2026 ; le champ n’a plus de bord) ; une adresse refusée, un bord de 2 px à la couleur de l’erreur, sans que le
+// champ bouge.
+const pilule = (largeur) => largeur >= 560;
 for (const largeur of [320, 360, 1280]) {
   test(`à ${largeur} px : un contour au clavier, et un bord d’erreur quand l’adresse est refusée, sans rien déplacer`, async ({ page }) => {
     await simulerFormspree(page);
@@ -45,8 +46,8 @@ for (const largeur of [320, 360, 1280]) {
     const avant = await place();
     await sInscrire(page, 'paul@gmail');
     await expect(champ(page)).toHaveAttribute('aria-invalid', 'true');
-    // L’accueil est au jour (styles.css, .jour) : l’erreur y est rouge foncé (#B42318, 6:1 sur le crème) ; la nuit, #FF9C8A.
-    expect(await cadre.evaluate((e) => [getComputedStyle(e).borderTopColor, getComputedStyle(e).borderTopWidth])).toEqual(['rgb(180, 35, 24)', '2px']); // (le formulaire est dans le premier moment, au jour : le rouge foncé du jour)
+    // L’accueil est de nuit (le cadre sans la classe « jour ») : l’erreur y est #FF9C8A ; au jour, le rouge foncé #B42318.
+    expect(await cadre.evaluate((e) => [getComputedStyle(e).borderTopColor, getComputedStyle(e).borderTopWidth])).toEqual(['rgb(255, 156, 138)', '2px']);
     expect(await place()).toEqual(avant);
   });
 }

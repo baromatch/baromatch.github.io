@@ -85,7 +85,7 @@ const ecouter = async (onglet) => {
 };
 
 test.describe('rien ne viole la politique en parcourant les pages', () => {
-  test('l’accueil : la liste d’attente (refus, inscription, correction), le geste « Maintiens » qui allume ta place, le sous-bock retourné', async ({ page }) => {
+  test('l’accueil : la liste d’attente (refus, inscription, correction), le geste « Maintiens » qui garde ta place, la scène', async ({ page }) => {
     const violations = await ecouter(page);
     await simulerFormspree(page);
     await page.goto('/');
@@ -96,11 +96,14 @@ test.describe('rien ne viole la politique en parcourant les pages', () => {
     await page.locator('#attente-corriger').click();
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.reload();
-    await page.locator('[data-maintiens]').click();
-    await expect(page.locator('[data-statut]')).toHaveText('Place gardée. Démo : rien n’est réservé.');
-    await expect(page.locator('[data-salle]')).toHaveClass(/est-gardee/);
-    await page.locator('.sousbock__retourner').click();
+    await page.locator('[data-garde]').click();
+    await expect(page.locator('[data-garde-dit]')).toHaveText('Place gardée. Exemple : rien n’est réservé.');
     await page.locator('#bars').scrollIntoViewIfNeeded();
+    // La scène vivante (?film&preuve lève le refus du rendu logiciel) : son script et sa toile, sous la même politique.
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/?film&preuve');
+    await page.waitForFunction(() => document.documentElement.dataset.scene === 'vivante', null, { timeout: 20_000 });
+    await page.evaluate(() => { scrollTo(0, document.body.scrollHeight / 2); for (let i = 0; i < 30; i++) window.__filmer?.(1 / 30); });
     expect(await violations()).toEqual([]);
   });
 

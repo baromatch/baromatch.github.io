@@ -1,4 +1,4 @@
-// Les chemins qui mènent à « Pour les bars » depuis le reste du site : le moment « coup d’envoi » de l’accueil (en « tu »,
+// Les chemins qui mènent à « Pour les bars » depuis le reste du site : le moment « bars » de l’accueil (en « tu »,
 // avec son lien vers le formulaire de la page) et le lien des règles de l’appli, au texte qui dit où l’on
 // va (un lien interne descriptif aide aussi le référencement de la page).
 import { test, expect } from '@playwright/test';
@@ -6,58 +6,58 @@ import { MARQUE } from './outils/marque.mjs';
 
 const normaliser = (texte) => texte.replace(/\s+/g, ' ').trim();
 
-test.describe('le moment « bars » de l’accueil, au coup d’envoi', () => {
+// Sur l’accueil de nuit (depuis le 17 décembre 2026), le moment des bars est dans le récit, au temps « La ville répond » :
+// « Tu tiens un bar ? », sous la carte du fan.
+test.describe('le moment « bars » de l’accueil, au temps « La ville répond »', () => {
   test('il garde son ancre #bars et parle « tu », sans « vous »', async ({ page }) => {
-    await page.goto('/#bars');
-    const fin = page.locator('section#bars');
-    await expect(fin).toHaveCount(1);
-    await expect(fin).toHaveAttribute('aria-labelledby', 'titre-bars');
-    await expect(fin.locator('h2#titre-bars')).toHaveText('Cette salle, c’est peut-être la tienne');
-    const texte = normaliser(await fin.innerText());
+    await page.goto('/?fixe#bars');
+    const moment = page.locator('#bars');
+    await expect(moment).toHaveCount(1);
+    await expect(moment.locator('h3')).toHaveText('Tu tiens un bar ?');
+    const texte = normaliser(await moment.innerText());
     expect(texte).not.toMatch(/\b(vous|vos|votre)\b|(?<!-)\bnous\b/i);
-    // La phrase vraie de la page des bars, tant que l’appli n’est pas ouverte : aucun fan ne voit encore les soirées
-    // d’un bar sur Baromatch.
+    // La phrase vraie, tant que l’appli n’est pas ouverte : aucun fan ne voit encore les soirées d’un bar sur Baromatch.
     expect(MARQUE.appli.ouverte, 'l’appli est ouverte : relire la phrase du moment des bars').toBe(false);
     expect(texte).toContain('Baromatch cherche ses premiers bars à Paris');
-    // Les conditions de la page des bars, dans ses mots : un patron sait tout de suite ce que ça coûte.
-    expect(texte).toContain('Gratuit pendant le lancement, sans engagement.');
-    expect(texte).not.toMatch(/aux fans qui cherchent|qui a réservé|les fans te trouvent/i);
+    // La condition du lancement, telle que la page la dit : rien de plus.
+    expect(texte).toContain('Gratuit pendant le lancement.');
+    expect(texte).not.toMatch(/aux fans qui cherchent|qui a réservé|les fans te trouvent|te trouvent\b|Avant tout tarif/i);
   });
 
   test('« Proposer mon bar » mène droit au formulaire de la page Pour les bars, comme chaque « Proposer mon bar » du site', async ({ page }) => {
     await page.goto('/');
-    const lien = page.locator('section#bars a.bouton-trait');
+    const lien = page.locator('#bars a');
     await expect(lien).toHaveCount(1);
     await expect(lien).toHaveAttribute('href', '/pour-les-bars.html#proposer');
     await expect(lien).toHaveText('Proposer mon bar');
-    await expect(page.locator('section#bars a')).toHaveCount(1);
   });
 
-  test('il ferme la page : après le tableau de ce soir, l’inscription, la salle et le sous-bock', async ({ page }) => {
+  test('il est dans le récit, après ton match et avant ta place et le coup d’envoi', async ({ page }) => {
     await page.goto('/');
-    const ordre = await page.$$eval('main > section', (sections) => sections.map((s) => s.id || s.className.split(' ')[0]));
-    expect(ordre).toEqual(['ce-soir', 'garde', 'album', 'bars']);
-    expect(await page.$eval('main > :last-child', (s) => s.id)).toBe('bars');
+    const ordre = await page.$$eval('main [data-temps]', (temps) => temps.map((t) => t.dataset.temps));
+    expect(ordre).toEqual(['ici', 'match', 'ville', 'place', 'envoi']);
+    expect(await page.$eval('#bars', (b) => b.closest('[data-temps]').dataset.temps)).toBe('ville');
   });
 
   test('aucune phrase du moment ne promet ce que Baromatch ne tient pas', async ({ page }) => {
     await page.goto('/');
-    const texte = normaliser(await page.locator('section#bars .chapo').innerText());
+    const texte = normaliser(await page.locator('#bars .patron__texte').innerText());
     // Pas de chiffre, de prix, de partenaire cité ni de promesse de résultat : rien n’est encore mesuré. Seule la
     // condition du lancement, celle de la page des bars, dit « gratuit ».
     expect(texte).not.toMatch(/\d/);
-    expect(texte.replace('Gratuit pendant le lancement, sans engagement.', '')).not.toMatch(/€|gratuit|garanti|toujours|n°\s?1|plein/i);
+    expect(texte.replace('Gratuit pendant le lancement.', '')).not.toMatch(/€|gratuit|garanti|toujours|n°\s?1|plein/i);
     expect(texte).not.toContain('!');
   });
 
   for (const largeur of [320, 360, 1280]) {
     test(`à ${largeur} px : le titre, le texte et le lien tiennent dans le moment, le lien se touche du doigt`, async ({ page }) => {
       await page.setViewportSize({ width: largeur, height: 800 });
-      await page.goto('/');
+      await page.goto('/?fixe');
+      await page.locator('#bars').scrollIntoViewIfNeeded();
       const r = await page.evaluate(() => {
-        const moment = document.querySelector('section#bars');
+        const moment = document.querySelector('#bars');
         const cadre = moment.getBoundingClientRect();
-        const lien = moment.querySelector('a.bouton-trait');
+        const lien = moment.querySelector('a');
         const c = lien.getBoundingClientRect();
         return {
           lienDansLeMoment: c.left >= cadre.left && c.right <= cadre.right && c.bottom <= cadre.bottom,

@@ -230,7 +230,7 @@
     "aucunBar": "Aucun bar ne les annonce encore sur Baromatch : chaque match a déjà sa page.",
     "barsUn": "Un de ces matchs a déjà un bar sur Baromatch. Chaque match a sa page.",
     "barsPlusieurs": "{n} de ces matchs ont déjà un bar sur Baromatch. Chaque match a sa page.",
-    "rien": "Aucun match annoncé pour l’instant. Les prochains arrivent dans la semaine.",
+    "rien": "Aucun match annoncé pour l’instant.",
     "rienLien": "Voir la semaine",
     "rienQuand": "La semaine",
     "tous": "Tous les matchs de ce soir",

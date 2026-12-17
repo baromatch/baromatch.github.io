@@ -430,29 +430,40 @@ test('robots.txt : les outils de vérification hors de l’index, le site et ses
 });
 
 test.describe('l’ouverture de l’accueil', () => {
-  test('le titre et la phrase d’ouverture sont peints d’emblée : aucune animation ne les retient ; seuls les volets du tableau tombent, une fois', async ({ page: onglet }) => {
+  // L’accueil de nuit (17 décembre 2026) : la question, sa réponse et la phrase sont peintes d’emblée, sans animation ;
+  // seule la scène 3D, une fois prête, paraît en fondu (sa toile), et elle a son bouton Pause.
+  const horsScene = (a) => !(a.effect?.target instanceof HTMLCanvasElement);
+  test('le titre et la phrase d’ouverture sont peints d’emblée : aucune animation ne les retient ; rien d’autre que la scène ne bouge', async ({ page: onglet }) => {
     await onglet.goto('/');
-    const lu = await onglet.evaluate(() => ({
-      titre: [...document.querySelectorAll('.accueil__titre, .promesse__texte')].flatMap((e) => e.getAnimations({ subtree: true })).length,
-      opacite: getComputedStyle(document.querySelector('.promesse__texte')).opacity,
-      transformes: [...document.querySelectorAll('.accueil__titre, .accueil__titre span')].map((x) => getComputedStyle(x).transform),
-      autres: document.getAnimations().filter((a) => !/^volet-/.test(a.animationName)).length,
-    }));
-    expect(lu).toEqual({ titre: 0, opacite: '1', transformes: ['none', 'none', 'none', 'none'], autres: 0 });
-    // Les volets tombent une fois, puis plus rien ne bouge de lui-même.
+    const lire = () => onglet.evaluate((horsSceneTexte) => {
+      const horsScene = new Function(`return ${horsSceneTexte}`)();
+      return {
+        titre: [...document.querySelectorAll('.ici__titre, .ici__phrase')].flatMap((e) => e.getAnimations({ subtree: true })).length,
+        opacite: getComputedStyle(document.querySelector('.ici__phrase')).opacity,
+        transformes: [...document.querySelectorAll('.ici__titre, .ici__titre span')].map((x) => getComputedStyle(x).transform),
+        autres: document.getAnimations().filter(horsScene).filter((a) => a.playState === 'running').length,
+      };
+    }, horsScene.toString());
+    expect(await lire()).toEqual({ titre: 0, opacite: '1', transformes: ['none', 'none', 'none'], autres: 0 });
     await onglet.waitForTimeout(1300);
-    expect(await onglet.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length)).toBe(0);
+    expect(await lire()).toEqual({ titre: 0, opacite: '1', transformes: ['none', 'none', 'none'], autres: 0 });
   });
 
-  test('avec « réduire les animations », tout est là d’emblée : aucune animation, les volets posés, le sous-bock et ta place sans fondu', async ({ page: onglet }) => {
+  test('avec « réduire les animations », tout est là d’emblée : aucune animation, ni fondu de la scène, des pastilles ou de la place gardée', async ({ page: onglet }) => {
     await onglet.emulateMedia({ reducedMotion: 'reduce' });
     await onglet.goto('/');
     const lu = await onglet.evaluate(() => ({
       animations: document.getAnimations().length,
-      opacite: getComputedStyle(document.querySelector('.promesse__texte')).opacity,
-      fondus: [...document.querySelectorAll('.sousbock__face, .sousbock__dos, .salle-soir__place > *, .bandeau__barre')].every((e) => parseFloat(getComputedStyle(e).transitionDuration) === 0),
+      opacite: getComputedStyle(document.querySelector('.ici__phrase')).opacity,
+      scene: document.documentElement.dataset.scene,
     }));
-    expect(lu).toEqual({ animations: 0, opacite: '1', fondus: true });
+    expect(lu).toEqual({ animations: 0, opacite: '1', scene: 'fixe' });
+    await onglet.evaluate(() => scrollTo(0, document.querySelector('[data-temps="ville"]').getBoundingClientRect().top + scrollY));
+    await onglet.waitForTimeout(200);
+    const fondus = await onglet.evaluate(() => [...document.querySelectorAll('.ici__exemple, .temps__exemple, .garde')]
+      .map((e) => getComputedStyle(e).transitionDuration.split(',').every((d) => parseFloat(d) === 0)));
+    expect(fondus.every(Boolean), JSON.stringify(fondus)).toBe(true);
+    expect(await onglet.evaluate(() => document.getAnimations().length)).toBe(0);
   });
 });
 

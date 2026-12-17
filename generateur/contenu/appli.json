@@ -25,16 +25,24 @@
       "pages": [
         "index.html"
       ],
-      "fermee": "retrouve ta soirée dans ton album. Baromatch arrive bientôt.",
-      "ouverte": "retrouve ta soirée dans ton album. {Magasins}."
+      "fermee": "à Paris. En test sur iPhone et Android.",
+      "ouverte": "à Paris. {Magasins}."
     },
     {
-      "nom": "l’accueil : le chapô de 18:42",
+      "nom": "l’accueil : l’action du premier écran",
       "pages": [
         "index.html"
       ],
-      "fermee": "trouve un bar qui diffuse ton match et garde ta place. Elle arrive bientôt&nbsp;: laisse ton mail, on te prévient.</p>",
-      "ouverte": "trouve un bar qui diffuse ton match et garde ta place.</p>"
+      "fermee": "<a class=\"bouton\" href=\"#attente\">Me prévenir</a>",
+      "ouverte": "<a class=\"bouton\" href=\"#attente\">Télécharger l’appli</a>"
+    },
+    {
+      "nom": "l’accueil : l’état, sous l’action",
+      "pages": [
+        "index.html"
+      ],
+      "fermee": "Gratuite · d’abord à Paris · en test sur iPhone et Android</p>",
+      "ouverte": "Gratuite · d’abord à Paris · {magasins}</p>"
     },
     {
       "nom": "l’accueil : la liste d’attente, ou les stores",
@@ -58,7 +66,7 @@
         "<p class=\"attente__date\" data-ville=\"Marseille\">Pas de date pour Marseille. On t’écrit seulement si Baromatch y arrive.</p>",
         "<p class=\"attente__date\" data-ville=\"Lille\">Pas de date pour Lille. On t’écrit seulement si Baromatch y arrive.</p>",
         "<p class=\"attente__date\" data-ville=\"Autre\">Pas de date pour les autres villes. On t’écrit seulement si Baromatch ouvre dans une nouvelle ville.</p>",
-        "<label class=\"attente__etiquette\" for=\"attente-mail\">Préviens-moi quand Baromatch arrive</label>",
+        "<label class=\"attente__etiquette\" for=\"attente-mail\">Préviens-moi quand l’appli arrive dans ta ville</label>",
         "<div class=\"attente__ligne\">",
         "<input class=\"attente__champ\" id=\"attente-mail\" name=\"email\" type=\"email\" inputmode=\"email\" autocomplete=\"email\" placeholder=\"ton@adresse.fr\" required aria-describedby=\"attente-retour\">",
         "<button class=\"attente__bouton\" type=\"submit\">Me prévenir</button>",
@@ -94,14 +102,6 @@
           "</div>"
         ]
       }
-    },
-    {
-      "nom": "l’accueil : 20:55, « Tu y es »",
-      "pages": [
-        "index.html"
-      ],
-      "fermee": "L’appli arrive bientôt sur l’App Store et Google Play, d’abord à Paris.",
-      "ouverte": "L’appli est {magasins}. Elle commence à Paris."
     },
     {
       "nom": "aujourd’hui (À propos, Presse)",

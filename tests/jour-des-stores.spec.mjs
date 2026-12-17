@@ -327,10 +327,10 @@ test('la commande refuse, sans rien écrire, une adresse mal collée, une appli 
   const dossier = copierLeSite();
   poserLAppli(dossier, FERMEE);
   lancer(dossier);
-  writeFileSync(path.join(dossier, 'index.html'), lire(dossier, 'index.html').replace('Elle arrive bientôt&nbsp;: laisse ton mail', 'Elle arrive très bientôt&nbsp;: laisse ton mail'));
+  writeFileSync(path.join(dossier, 'index.html'), lire(dossier, 'index.html').replace('en test sur iPhone et Android</p>', 'en test sur iPhone et Android, bientôt</p>'));
   poserLAppli(dossier, OUVERTE);
   const avant = tout(dossier);
-  expect(() => lancer(dossier)).toThrow(/index\.html : « l’accueil : le chapô de 18:42 » est introuvable/);
+  expect(() => lancer(dossier)).toThrow(/index\.html : « l’accueil : l’état, sous l’action » est introuvable/);
   expect(FICHIERS.filter((f) => lire(dossier, f) !== avant[f])).toEqual([]);
 });
 

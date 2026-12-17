@@ -46,20 +46,18 @@ for (const chemin of PAGES) {
       await attendreLaPageFinie(page);
       expect(await violationsAxe(page)).toEqual([]);
       if (chemin === '/') {
-        // Ta place gardée (au geste), puis le bandeau replié et le sous-bock retourné : sans violation axe non plus.
-        await page.locator('[data-maintiens]').click();
-        await expect(page.locator('[data-statut]')).toHaveText('Place gardée. Démo : rien n’est réservé.');
+        // Ta place gardée (au geste), puis la liste d’attente au dernier temps : sans violation axe non plus.
+        await page.locator('[data-garde]').click();
+        await expect(page.locator('[data-garde-dit]')).toHaveText('Place gardée. Exemple : rien n’est réservé.');
         expect(await violationsAxe(page)).toEqual([]);
-        await page.locator('.sousbock__retourner').click();
-        await page.locator('#bars').scrollIntoViewIfNeeded();
-        await expect(page.locator('.sousbock__tour')).toHaveAttribute('open', '');
+        await page.locator('#attente').scrollIntoViewIfNeeded();
         expect(await violationsAxe(page)).toEqual([]);
       }
     });
   }
 }
 
-// Le plus petit téléphone (320 px), texte à 100 puis à 200 % : l’accueil, ta place gardée, le sous-bock retourné, sans violation axe.
+// Le plus petit téléphone (320 px), texte à 100 puis à 200 % : l’accueil, ta place gardée, la liste d’attente, sans violation axe.
 for (const pourcent of [100, 200]) {
   test(`/ à 320 × 700, texte à ${pourcent} % : aucune violation axe`, async ({ page }) => {
     await couperLAPI(page);
@@ -71,12 +69,10 @@ for (const pourcent of [100, 200]) {
     await attendreLaPageFinie(page);
     await page.evaluate((p) => { document.documentElement.style.fontSize = `${p}%`; }, pourcent);
     expect(await violationsAxe(page)).toEqual([]);
-    await page.locator('[data-maintiens]').click();
-    await expect(page.locator('[data-statut]')).toHaveText('Place gardée. Démo : rien n’est réservé.');
+    await page.locator('[data-garde]').click();
+    await expect(page.locator('[data-garde-dit]')).toHaveText('Place gardée. Exemple : rien n’est réservé.');
     expect(await violationsAxe(page)).toEqual([]);
-    await page.locator('.sousbock__retourner').click();
-    await page.locator('#bars').scrollIntoViewIfNeeded();
-    await expect(page.locator('.sousbock__tour')).toHaveAttribute('open', '');
+    await page.locator('#attente').scrollIntoViewIfNeeded();
     expect(await violationsAxe(page)).toEqual([]);
   });
 }

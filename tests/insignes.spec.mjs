@@ -370,8 +370,11 @@ test.describe('l’accueil', () => {
     const accueil = readFileSync(path.join(racine, 'index.html'), 'utf8');
     expect(accueil).not.toContain('id="d-alvene"');
     expect(accueil).not.toMatch(/<img[^>]*(ecusson|blason|logo-club)/i);
-    // Les deux clubs inventés de la salle sont des couleurs, dessinées par le style (tests/accueil.spec.mjs), jamais un fichier image.
-    expect(accueil).not.toMatch(/<img\b/);
+    // L’accueil de nuit (17 décembre 2026) n’a que deux images, ni écusson ni insigne : l’image fixe de la scène et l’écran
+    // de démonstration, tous deux dans img/accueil/ ; les deux clubs inventés n’y sont que des couleurs.
+    const images = accueil.match(/<img\b[^>]*>/g);
+    expect(images).toHaveLength(2);
+    for (const img of images) expect(img).toMatch(/ (?:data-)?src="\/img\/accueil\/(?:ici|ta-soiree)-[^"]+\.webp"/);
   });
 });
 

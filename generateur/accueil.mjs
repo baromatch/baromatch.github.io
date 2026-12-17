@@ -208,7 +208,7 @@ ${sem.html(p.id)}`);
   const suite = duJour.length > visibles.length
     ? `\n<p class="soir__suite"><a class="lien-trait" href="${aujourdhui ? '/ce-soir/' : '/matchs/'}">${e(aujourdhui ? t.tous : t.tousSemaine)}</a></p>` : '';
   // Au téléphone, le tableau garde le premier match (le bouton de la page doit tenir dans le premier écran) : la ligne qui
-  // mène au programme entier de ce soir remplace les autres (feuille masquée à l’ordinateur par accueil.css).
+  // mène au programme entier de ce soir remplace les autres (feuille masquée à l’ordinateur par accueil-nuit.css).
   const programme = visibles.length > 1 && !suite
     ? `\n<p class="soir__suite soir__suite--telephone"><a class="lien-trait" href="${aujourdhui ? '/ce-soir/' : '/matchs/'}">${e(aujourdhui ? t.tous : t.tousSemaine)}</a></p>` : '';
   return insecables(`${p.html}

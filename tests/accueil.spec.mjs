@@ -1,9 +1,10 @@
-// L’accueil « La feuille de match » (verdict du jury, 15 décembre 2026) : le titre, le tableau de nuit de ce soir que le
-// robot écrit (l’heure en volets, le jour, trois matchs, la phrase vraie sur les bars, la semaine), la liste d’attente,
-// la salle de « Garde ta place » (un plan fixe, maintenir allume ta place), le sous-bock du soir venu et la porte des
-// bars. Ce fichier vérifie la page : sa vérité à toute heure (avec et sans script), ses volets qui tombent une fois, son
-// bandeau replié (une seule action ambre, un seul bloc fixe au téléphone), son geste, son sous-bock, et ses mots.
-// Le bloc du robot lui-même : tests/accueil-semaine.spec.mjs et tests/accueil-bloc.spec.mjs.
+// L’accueil de nuit, « Ici. » : la question et sa réponse,
+// la ville vue d’en haut (une scène 3D d’exemple, son image fixe d’abord), le tableau de nuit du prochain coup d’envoi que
+// le robot écrit (le jour, l’heure, les matchs, la phrase vraie sur les bars, la semaine), puis le récit en quatre temps :
+// ton match, la ville répond (et les bars), ta place (l’écran de l’appli, « Maintiens »), le coup d’envoi et la liste
+// d’attente. Ce fichier vérifie la page : sa structure, sa vérité à toute heure (avec et sans script), et ses mots.
+// Le bloc du robot lui-même : tests/accueil-semaine.spec.mjs et tests/accueil-bloc.spec.mjs ; la scène, la pause, le
+// geste, le poids : tests/accueil-nuit.spec.mjs.
 // Les heures : l’accueil que le générateur écrit pour une semaine inventée (tests/donnees/semaine-pleine.json, le
 // samedi 31 octobre 2026 à 8 h), servi à la place de index.html ; ses coups d’envoi se lisent dans son bloc
 // (data-coup-d-envoi, data-fin). La structure de la page, elle, se lit dans index.html.
@@ -40,48 +41,51 @@ const ouvrir = async (page, { largeur = 390, hauteur = 844, quand, reduit = fals
   if (quand !== undefined) await page.clock.install({ time: new Date(quand) });
   await servirLExemple(page);
   await page.setViewportSize({ width: largeur, height: hauteur });
-  await page.goto('/');
+  await page.goto('/?fixe');
   await page.evaluate(() => document.fonts.ready);
 };
 const lire = (page, selecteur) => page.locator(selecteur).first().textContent().then(normaliser);
 
 test.describe('la page', () => {
-  test('un seul h1, puis le tableau (le bloc du robot entre ses repères), la liste d’attente, la salle, le sous-bock, la porte des bars', () => {
+  test('un seul h1, puis le tableau (le bloc du robot entre ses repères), le récit en quatre temps, la liste d’attente au dernier, les bars au deuxième', () => {
     expect(ACCUEIL.match(/<h1\b/g)).toHaveLength(1);
-    const ordre = ['id="titre"', 'data-tableau', REPERES.debut, REPERES.fin, 'class="promesse" data-action', 'id="attente"', 'id="titre-garde"', 'data-salle', 'id="titre-album"', 'id="bars"'];
+    const ordre = ['id="titre"', 'data-tableau', REPERES.debut, REPERES.fin, 'data-temps="match"', 'data-temps="ville"', 'id="bars"', 'data-temps="place"', 'data-garde', 'data-temps="envoi"', 'id="attente"'];
     const positions = ordre.map((m) => ACCUEIL.indexOf(m));
     for (const [i, p] of positions.entries()) expect(p, ordre[i]).toBeGreaterThan(0);
     expect([...positions].sort((a, b) => a - b)).toEqual(positions);
-    // Le pont des bars garde « Proposer mon bar », vers le formulaire de « Pour les bars » (l’adresse ne bouge pas).
-    expect(ACCUEIL).toContain('<a class="bouton-trait" href="/pour-les-bars.html#proposer">Proposer mon bar</a>');
-    expect(ACCUEIL).not.toContain('Le tableau du patron');
-    // Les feuilles et scripts de l’accueil : la feuille de match (commune), puis ceux de la page ; plus l’ancienne salle.
-    expect(ACCUEIL).toContain('<link rel="stylesheet" href="/feuille.css">');
-    for (const js of ['/main.js', '/feuille.js', '/accueil.js']) expect(ACCUEIL).toContain(`<script src="${js}" defer></script>`);
-    expect(ACCUEIL).not.toMatch(/salle\.js|data-heure="|class="veillee"/);
+    // Le titre, la question et sa réponse ; le slogan reste au pied, celui de chaque page.
+    expect(ACCUEIL).toContain('<h1 class="ici__titre" id="titre"><span class="ici__question">Ton match passe où ce soir&nbsp;?</span> <span class="ici__reponse">Ici.</span></h1>');
+    // Les actions : « Me prévenir » mène à la liste d’attente de la page, « Proposer mon bar » au formulaire de « Pour les bars ».
+    expect(ACCUEIL).toContain('<a class="bouton" href="#attente">Me prévenir</a>');
+    expect(ACCUEIL.match(/href="\/pour-les-bars\.html#proposer">Proposer mon bar<\/a>/g).length).toBeGreaterThanOrEqual(2);
+    // Les feuilles et scripts de la page : la feuille du site (le cadre, la liste d’attente), puis celle de la nuit ;
+    // l’amorce (module) et accueil.js. main.js ne vient qu’à l’approche du formulaire ; plus rien de l’accueil d’hier.
+    expect(ACCUEIL).toContain('<link rel="stylesheet" href="/styles.css">\n<link rel="stylesheet" href="/accueil-nuit.css">');
+    expect(ACCUEIL).toContain('<script src="/accueil-nuit.js" type="module"></script>\n<script src="/accueil.js" defer></script>');
+    expect(ACCUEIL).not.toMatch(/src="\/(main|feuille|film)\.js"|href="\/(feuille|accueil|films-3d)\.css"|data-bandeau|class="promesse"|salle\.js/);
   });
 
-  test('le titre a la taille d’un héros : 36 px au moins à 390 px, une seule couleur, ni dégradé ni voile sur le papier', async ({ page }) => {
+  test('le titre a la taille d’un héros : « Ici. » de 96 px au moins à 390 px, d’une seule couleur, sans dégradé', async ({ page }) => {
     await ouvrir(page);
-    const titre = await page.locator('#titre').evaluate((h) => { const s = getComputedStyle(h); return { taille: parseFloat(s.fontSize), fond: s.backgroundImage, couleur: s.color }; });
-    expect(titre.taille).toBeGreaterThanOrEqual(36);
+    const titre = await page.locator('.ici__reponse').evaluate((h) => { const s = getComputedStyle(h); return { taille: parseFloat(s.fontSize), fond: s.backgroundImage, couleur: s.color }; });
+    expect(titre.taille).toBeGreaterThanOrEqual(96);
     expect(titre.fond).toBe('none');
-    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundImage)).toBe('none');
-    expect(await page.locator('.lueur').count()).toBe(0);
+    expect(titre.couleur).toBe('rgb(247, 247, 249)');
   });
 
-  test('la vérité : « Exemple » sur la salle et sur le sous-bock, « Démo » sur le geste ; aucune image, aucun écusson, aucun mot qui pousse à boire', async ({ page }) => {
+  test('la vérité : « Exemple » sur chaque scène inventée, « Écran de démonstration » sur le bord du cadre, « Exemple » sur le geste ; aucun mot qui pousse à boire', async ({ page }) => {
     await ouvrir(page);
-    expect(await page.locator('.salle-soir__cadre').getAttribute('role')).toBe('img');
-    expect(await page.locator('.salle-soir__cadre').getAttribute('aria-label')).toMatch(/^Exemple : .*Alvène.*Orvèle.*ta place\.$/);
-    expect(await lire(page, '.salle-soir figcaption')).toMatch(/^Exemple : /);
-    expect(await lire(page, '#sousbock-legende')).toMatch(/^Exemple : .*clubs inventés/);
-    expect(await lire(page, '#maintien-aide')).toContain('Démo : rien n’est réservé.');
-    expect(ACCUEIL).not.toMatch(/<img\b/);
+    // La pastille du premier écran tient à la scène ; les deux clubs inventés sont dits à l’étape 2, où passe leur match.
+    expect(await page.locator('.ici__exemple').textContent()).toBe('Exemple · scène imaginée');
+    expect(await page.locator('.temps__exemple').allTextContents()).toEqual(['Exemple · scène imaginée', 'Exemple · scène imaginée, deux clubs inventés', 'Exemple · scène imaginée', 'Exemple · scène imaginée']);
+    expect(await lire(page, '.appli > .exemple')).toBe('Écran de démonstration');
+    expect(await lire(page, '[data-temps="place"] .recit__texte')).toContain('Ici, c’est un exemple.');
+    expect(normaliser(await page.locator('[data-scene-dit]').textContent())).toMatch(/^Exemple, en image : .*Alvène et d’Orvèle, deux clubs inventés/);
+    // Les seules images : l’image fixe de la scène (décorative, la scène est dite en mots) et l’écran de démonstration.
+    expect(ACCUEIL.match(/<img\b[^>]*>/g)).toHaveLength(2);
     const texte = normaliser(await page.locator('main').innerText());
     expect(texte).not.toMatch(/bière|pinte|verre offert|happy hour|tournée|apéro|!/i);
-    // La salle n’a ni verre, ni tireuse, ni bouteille, ni horloge : rien qu’un écran, des gens, une table vide.
-    expect(ACCUEIL.split('data-salle')[1].split('</figure>')[0]).not.toMatch(/verre|tireuse|bouteille|horloge|\d\d:\d\d/);
+    expect(ACCUEIL).not.toMatch(/Soir de Match/i);
   });
 });
 
@@ -141,161 +145,14 @@ test.describe('le tableau dit vrai à toute heure', () => {
     await expect(page.locator('.sept')).toBeVisible();
     expect(await lire(page, '[data-reste]')).not.toMatch(/ce soir/i);
   });
-
-  test('les volets tombent une fois, de « – » au chiffre, en 1,1 s au plus ; « réduire les animations » : posés, sans bascule', async ({ page }) => {
-    await ouvrir(page, { quand: ENVOI - 138 * MINUTE });
-    const fin = await page.evaluate(() => Math.max(...document.getAnimations().filter((a) => /^volet-/.test(a.animationName)).map((a) => {
-      const t = a.effect.getComputedTiming(); return t.delay + t.activeDuration;
-    })));
-    expect(fin).toBeGreaterThan(500);
-    expect(fin).toBeLessThanOrEqual(1100);
-    // Seuls transform et opacity bougent.
-    const proprietes = await page.evaluate(() => [...new Set(document.getAnimations().filter((a) => /^volet-/.test(a.animationName)).flatMap((a) => a.effect.getKeyframes().flatMap((k) => Object.keys(k))))].filter((p) => !['offset', 'computedOffset', 'easing', 'composite'].includes(p)).sort());
-    expect(proprietes.filter((p) => !['opacity', 'transform', 'visibility'].includes(p))).toEqual([]);
-    const calme = await page.context().newPage();
-    await ouvrir(calme, { quand: ENVOI - 138 * MINUTE, reduit: true });
-    expect(await calme.evaluate(() => document.getAnimations().filter((a) => /^volet-/.test(a.animationName)).length)).toBe(0);
-    expect(await calme.locator('.volet').first().evaluate((v) => getComputedStyle(v, '::before').display)).toBe('none');
-  });
-});
-
-test.describe('le bandeau : le tableau replié', () => {
-  const etat = (page) => page.evaluate(() => {
-    const b = document.querySelector('[data-bandeau]');
-    const barre = b.querySelector('.bandeau__barre').getBoundingClientRect();
-    const ambres = [...document.querySelectorAll('a, button')].filter((e) => {
-      const r = e.getBoundingClientRect(); const s = getComputedStyle(e);
-      return r.bottom > 0 && r.top < innerHeight && r.width && s.visibility !== 'hidden' && s.backgroundColor === 'rgb(255, 177, 61)' && Number(getComputedStyle(e.closest('.bandeau__barre') || e).opacity) > 0.5;
-    }).length;
-    return { la: b.classList.contains('est-la'), inerte: b.inert, opacite: Number(getComputedStyle(b.querySelector('.bandeau__barre')).opacity), haut: barre.top, bas: barre.bottom, ambres };
-  });
-
-  for (const [largeur, hauteur] of [[390, 844], [1440, 900]]) {
-    test(`à ${largeur} px : absent tant que le tableau ou le formulaire se voit ; ensuite, opaque, avec l’heure et « Me prévenir » ; jamais deux boutons ambre`, async ({ page }) => {
-      await ouvrir(page, { largeur, hauteur, quand: ENVOI - 138 * MINUTE });
-      expect((await etat(page)).la).toBe(false);
-      expect((await etat(page)).inerte).toBe(true);
-      // Chaque 120 px jusqu’à la fin de la liste d’attente, puis au-delà : au repos, opacité 0 ou 1, au plus un bouton ambre.
-      const bas = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
-      for (let y = 0; y <= Math.min(bas, 3200); y += 120) {
-        await page.evaluate((h) => window.scrollTo(0, h), y);
-        await page.waitForTimeout(320);
-        const e = await etat(page);
-        expect([0, 1], `opacité à ${y} px`).toContain(e.opacite);
-        expect(e.ambres, `boutons ambre à ${y} px`).toBeLessThanOrEqual(1);
-      }
-      await page.evaluate(() => document.querySelector('#titre-garde').scrollIntoView());
-      await page.waitForTimeout(320);
-      const e = await etat(page);
-      expect(e.la).toBe(true);
-      expect(e.inerte).toBe(false);
-      expect(await lire(page, '[data-bandeau-texte]')).toMatch(/^(Ce soir|Aujourd’hui) · dans 2 h 18$/);
-      expect((await page.locator('[data-bandeau-heure]').innerText()).replace(/\s/g, '')).toBe(HEURE);
-      if (largeur < 720) {
-        // Au téléphone, posé au bord et sur le bandeau du bas : un seul bloc fixe.
-        expect(e.bas).toBeCloseTo(hauteur, 0);
-        const menu = await page.locator('.menu__liste').boundingBox();
-        expect(menu.y + menu.height).toBeCloseTo(hauteur, 0);
-        const bouton = await page.locator('.bandeau__action').boundingBox();
-        expect(bouton.y + bouton.height).toBeLessThanOrEqual(menu.y + 1);
-      } else {
-        expect(e.haut).toBe(0);
-      }
-    });
-  }
-
-  test('texte à 200 % au téléphone : le bouton du bandeau tient dans l’écran (son bord droit à 374 px au plus)', async ({ page }) => {
-    await ouvrir(page, { quand: ENVOI - 138 * MINUTE });
-    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
-    await page.evaluate(() => document.querySelector('#titre-garde').scrollIntoView());
-    await page.waitForTimeout(320);
-    const bouton = await page.locator('.bandeau__action').boundingBox();
-    expect(bouton.x + bouton.width).toBeLessThanOrEqual(374);
-    expect(await page.locator('.bandeau__action').evaluate((a) => a.scrollWidth <= a.clientWidth + 1)).toBe(true);
-  });
-
-  test('un champ du formulaire a le focus : le bandeau se replie (rien ne flotte sur le clavier)', async ({ page }) => {
-    await ouvrir(page, { quand: ENVOI - 138 * MINUTE });
-    await page.evaluate(() => document.querySelector('#titre-garde').scrollIntoView());
-    await expect(page.locator('[data-bandeau]')).toHaveClass(/est-la/);
-    await page.locator('#attente-mail').focus();
-    await expect(page.locator('[data-bandeau]')).not.toHaveClass(/est-la/);
-  });
-});
-
-test.describe('le geste « Maintiens » allume ta place', () => {
-  const ouvrirLeGeste = async (page, reduit = false) => {
-    if (reduit) await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.clock.install();
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/');
-    await page.locator('[data-maintiens]').scrollIntoViewIfNeeded();
-    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
-    return page.locator('[data-maintiens]');
-  };
-  const place = (page) => page.evaluate(() => ({
-    gardee: document.querySelector('[data-salle]').classList.contains('est-gardee'),
-    cone: Number(getComputedStyle(document.querySelector('.salle-soir__cone-ambre')).opacity),
-  }));
-
-  test('le texte, l’aide, une cible de 44 px ; à la souris, lâché à 1399 ms : « Trop tôt » ; tenu 1400 ms : ta place s’allume en ambre', async ({ page }) => {
-    const bouton = await ouvrirLeGeste(page);
-    expect(normaliser(await bouton.innerText())).toBe('Maintiens · ta place (démo)');
-    expect((await bouton.boundingBox()).height).toBeGreaterThanOrEqual(44);
-    expect((await place(page)).gardee).toBe(false);
-    const r = await bouton.boundingBox();
-    await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
-    await page.mouse.down();
-    await page.clock.runFor(1399);
-    await page.mouse.up();
-    await expect(page.locator('[data-statut]')).toHaveText('Trop tôt. Maintiens jusqu’au bout.');
-    expect((await place(page)).gardee).toBe(false);
-    await page.mouse.down();
-    await page.clock.runFor(1400);
-    await page.mouse.up();
-    await expect(page.locator('[data-statut]')).toHaveText('Place gardée. Démo : rien n’est réservé.');
-    expect((await place(page)).gardee).toBe(true);
-    await expect(bouton).toHaveText('Place gardée (démo)');
-  });
-
-  test('au clavier, la barre d’espace tenue jusqu’au bout garde ta place ; « réduire les animations » : un appui suffit, sans fondu', async ({ page }) => {
-    const bouton = await ouvrirLeGeste(page);
-    await bouton.focus();
-    await page.keyboard.down(' ');
-    await page.clock.runFor(1400);
-    await page.keyboard.up(' ');
-    expect((await place(page)).gardee).toBe(true);
-    const calme = await page.context().newPage();
-    const autre = await ouvrirLeGeste(calme, true);
-    await autre.click();
-    expect(await place(calme)).toEqual({ gardee: true, cone: 1 });
-  });
-});
-
-test.describe('le sous-bock du soir venu', () => {
-  test('posé, face visible ; « Retourner » (details et summary) le retourne, au clavier et sans script ; son dos est dit en mots', async ({ browser }) => {
-    for (const script of [true, false]) {
-      const contexte = await browser.newContext({ javaScriptEnabled: script, viewport: { width: 390, height: 844 } });
-      const page = await contexte.newPage();
-      await page.goto('/');
-      const tour = page.locator('.sousbock__tour');
-      await expect(tour).not.toHaveAttribute('open', '');
-      await expect(page.locator('.sousbock__dit')).toBeHidden();
-      await page.locator('.sousbock__retourner').focus();
-      await page.keyboard.press('Enter');
-      await expect(tour).toHaveAttribute('open', '');
-      await expect(page.locator('.sousbock__dit')).toHaveText('Au dos : ta soirée, gardée dans ton album.');
-      expect(await page.locator('.sousbock__retourner').evaluate((s) => s.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);
-      await contexte.close();
-    }
-  });
 });
 
 test.describe('les mots et les couleurs', () => {
   test('la ville choisie est une puce blanche au texte de nuit, jamais ambre', async ({ page }) => {
     await ouvrir(page);
     const puce = await page.locator('.attente__ville input:checked + span').evaluate((s) => { const c = getComputedStyle(s); return [c.backgroundColor, c.color]; });
-    expect(puce).toEqual(['rgb(255, 255, 255)', 'rgb(10, 11, 16)']);
+    // Le blanc de la nuit (--blanc-nuit, #F7F7F9) : l’accueil est de nuit, comme les pages de ville.
+    expect(puce).toEqual(['rgb(247, 247, 249)', 'rgb(10, 11, 16)']);
   });
 
   test('texte à 200 % : aucun mot coupé dans les noms de clubs et les titres, aucune page qui défile de côté', async ({ page }) => {

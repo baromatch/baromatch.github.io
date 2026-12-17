@@ -110,7 +110,7 @@ const SEMAINE_PLEINE = path.join(racine, 'tests', 'donnees', 'semaine-pleine.jso
 // l’ancienne page Presse (de 72,5 à 69,8 Ko) : aucun autre seuil ne bouge.
 // 30 octobre 2026, après relecture d’À propos et Presse : main.js ouvre le texte du film quand on arrive par
 // /#film-texte (le lien de la page Presse) : de 18,3 à 18,7 Ko, le JS de l’accueil de 18 à 19 Ko.
-// Le même jour, À propos suit l’ordre du propriétaire : les écrans de l’appli viennent juste après « Pourquoi », à
+// Le même jour, À propos change d’ordre : les écrans de l’appli viennent juste après « Pourquoi », à
 // moins de 1 250 px du premier écran, où Chromium charge déjà les images paresseuses. Chaque écran se demande à la
 // largeur de son cadre au téléphone (152 px : le WebP de 300 px, 10 à 16 Ko). Mesuré (Ko) : 7 requêtes, 165
 // transférés, CSS 81, images 31 (deux écrans) ; seuils 8, 176, 0, 82, 42 (les trois écrans).
@@ -163,7 +163,7 @@ const SEMAINE_PLEINE = path.join(racine, 'tests', 'donnees', 'semaine-pleine.jso
 // 15 décembre 2026, le passage d’une page à l’autre (le cadre commun : @view-transition, le logo qui reste) : styles.css de
 // 51 568 à 52 393 octets ; le CSS de l’accueil de 68,85 à 69,66 Ko. Seuil du CSS de l’accueil de 69 à 70 ; les autres pages
 // tiennent leurs seuils.
-// 16 décembre 2026, l’accueil « La feuille de match » (D1, verdict du jury du 15 décembre) : la feuille de match commune
+// 16 décembre 2026, l’accueil « La feuille de match » (D1) : la feuille de match commune
 // (feuille.css 16,0 Ko, feuille.js 1,6 Ko, aussi pour « Pour les bars » et « Presse »), accueil.css de 18,9 à 10,6 Ko,
 // accueil.js 6,5 Ko à la place de salle.js 5,4 Ko ; index.html de 92,3 à 82,2 Ko. Mesuré (Ko) : 9 requêtes (deux fichiers
 // de plus), 145 transférés (152 la semaine pleine), JS 13,7, CSS 77,4. Seuils : 9 requêtes (10 avec la mesure), 147 (154)
@@ -175,9 +175,13 @@ const SEMAINE_PLEINE = path.join(racine, 'tests', 'donnees', 'semaine-pleine.jso
 // feuille.js (1,7 Ko), comme l’accueil. « Pour les bars » : 9 requêtes (8 avant ; mesuré 9, 172 Ko transférés, JS 67, CSS 103, 0 image),
 // car le tableau de la soirée est au premier écran à l’ordinateur ; le script du curseur de l’heure part (de quoi tenir sous 67 Ko
 // de JS avec feuille.js). Presse : JS 2 Ko pour le seul bandeau (0 avant ; mesuré 11 requêtes, 181 Ko, CSS 88, images 55).
+// 17 décembre 2026, l’accueil de nuit : le premier chargement, jusqu’à
+// l’événement « load », mesure 7 requêtes, 167 Ko transférés (173 la semaine pleine), JS 15, CSS 73, l’image fixe 24 ;
+// sous les plafonds du site, 180 Ko et 16 Ko de JS. La scène 3D (accueil-scene.js, 57 Ko, 21 Ko compressés, pour 60 au plus) et l’écran de démonstration
+// (32 Ko) ne partent qu’après : ils ont leur budget à eux (« apres »), et la page s’affiche entière sans eux.
 const PAGES = [
-  { nom: 'accueil', chemin: '/', budget: { requetes: 9, transfere: 147, js: 14, css: 81, images: 0 } },
-  { nom: 'accueil, une semaine pleine (25 matchs)', chemin: '/', semainePleine: true, budget: { requetes: 9, transfere: 154, js: 14, css: 81, images: 0 } },
+  { nom: 'accueil', chemin: '/', budget: { requetes: 7, transfere: 170, js: 16, css: 74, images: 25 }, apres: { requetes: 3, scene: 60, images: 33 } },
+  { nom: 'accueil, une semaine pleine (25 matchs)', chemin: '/', semainePleine: true, budget: { requetes: 7, transfere: 177, js: 16, css: 74, images: 25 }, apres: { requetes: 3, scene: 60, images: 33 } },
   { nom: 'page fixe (CGU)', chemin: '/cgu.html', budget: { requetes: 6, transfere: 143, js: 0, css: 87, images: 0 } },
   { nom: 'le guide (trouver un bar)', chemin: '/trouver-un-bar-qui-diffuse-le-match.html', budget: { requetes: 6, transfere: 143, js: 0, css: 87, images: 0 } },
   { nom: 'À propos', chemin: '/a-propos.html', budget: { requetes: 8, transfere: 176, js: 0, css: 99, images: 42 } },
@@ -223,18 +227,23 @@ const mesurer = async (browser, adresse) => {
   const onglet = await contexte.newPage();
   const lectures = [];
   const ratees = [];
+  // Ce qui part après l’événement « load » (la scène 3D de l’accueil) est rangé à part : son budget est le sien.
+  // L’heure de départ de chaque demande est comparée à celle de l’événement, lue dans la page (l’ordre des événements de
+  // Playwright ne le dit pas sûrement).
+  let finDuChargement = Infinity;
   onglet.on('requestfinished', (requete) => lectures.push((async () => {
     const reponse = await requete.response();
     const corps = reponse ? await reponse.body().catch(() => Buffer.alloc(0)) : Buffer.alloc(0);
     const texte = TEXTE.test(reponse?.headers()['content-type'] ?? '');
-    return { type: requete.resourceType(), adresse: requete.url(), octets: corps.length, transferes: texte ? gzipSync(corps).length : corps.length };
+    return { type: requete.resourceType(), adresse: requete.url(), octets: corps.length, transferes: texte ? gzipSync(corps).length : corps.length, depart: requete.timing().startTime };
   })()));
   onglet.on('requestfailed', (requete) => ratees.push(requete.url()));
   await onglet.goto(adresse, { waitUntil: 'load' });
   await onglet.waitForLoadState('networkidle');
+  finDuChargement = await onglet.evaluate(() => performance.timeOrigin + performance.getEntriesByType('navigation')[0].loadEventStart);
   const scripts = await onglet.evaluate(() => [...document.querySelectorAll('script[src]')]
     .filter((s) => !s.defer && !s.async && s.type !== 'module').map((s) => s.getAttribute('src')));
-  const ressources = await Promise.all(lectures);
+  const ressources = (await Promise.all(lectures)).map(({ depart, ...r }) => ({ ...r, apres: depart >= finDuChargement }));
   await contexte.close();
   return { ressources, ratees, scriptsBloquants: scripts };
 };
@@ -286,8 +295,19 @@ for (const [rang, { nom, marque, plus }] of MESURES.entries()) {
   for (const page of PAGES) {
     test(`${page.nom}, ${nom} : dans son budget sur un téléphone`, async ({ browser }) => {
       const origine = (page.semainePleine ? sites[rang].plein : sites[rang]).serveur.adresse;
-      const { ressources, ratees, scriptsBloquants } = await mesurer(browser, `${origine}${page.chemin}`);
+      const { ressources: toutes, ratees, scriptsBloquants } = await mesurer(browser, `${origine}${page.chemin}`);
       expect(ratees).toEqual([]);
+      // Une page qui a un budget « après le chargement » (l’accueil et sa scène) : le premier chargement d’un côté, la suite
+      // de l’autre, chacun dans le sien. Sans lui, tout compte dans le budget de la page.
+      const ressources = page.apres ? toutes.filter((r) => !r.apres) : toutes;
+      if (page.apres) {
+        const suite = toutes.filter((r) => r.apres);
+        // La scène 3D : son script, compressé (la règle écrite du budget de vitesse).
+        const deLaSuite = { requetes: suite.length, scene: Math.round(suite.filter((r) => r.type === 'script').reduce((t, r) => t + r.transferes, 0) / KO), images: Math.round(somme(suite, 'image') / KO) };
+        const trop = Object.entries(page.apres).filter(([cle, max]) => deLaSuite[cle] > max).map(([cle, max]) => `${cle} : ${deLaSuite[cle]} pour ${max} au plus`);
+        expect(trop, `après le chargement, mesuré ${JSON.stringify(deLaSuite)}`).toEqual([]);
+        expect(suite.filter((r) => new URL(r.adresse).origin !== origine).map((r) => r.adresse)).toEqual([]);
+      }
       const mesure = {
         requetes: ressources.length,
         transfere: Math.round(ressources.reduce((total, r) => total + r.transferes, 0) / KO),
@@ -307,4 +327,26 @@ for (const [rang, { nom, marque, plus }] of MESURES.entries()) {
       expect(scriptsBloquants).toEqual([]);
     });
   }
+}
+
+// La scène 3D de l’accueil ne se demande jamais avec « Réduire les animations », en économie de données ni sans WebGL
+// (la règle écrite du budget de vitesse) : l’image fixe reste, et rien d’autre ne part après « load ».
+for (const [nom, options, avant] of [
+  ['« Réduire les animations »', { reducedMotion: 'reduce' }, null],
+  ['l’économie de données', {}, () => { Object.defineProperty(navigator, 'connection', { value: { saveData: true }, configurable: true }); }],
+  ['un navigateur sans WebGL', {}, () => { delete window.WebGLRenderingContext; delete window.WebGL2RenderingContext; }],
+]) {
+  test(`l’accueil avec ${nom} : la scène 3D n’est jamais demandée, l’image fixe reste`, async ({ browser }) => {
+    const contexte = await browser.newContext({ viewport: { width: 412, height: 823 }, deviceScaleFactor: 1.75, isMobile: true, hasTouch: true, ...options });
+    if (avant) await contexte.addInitScript(avant);
+    const onglet = await contexte.newPage();
+    const demandes = [];
+    onglet.on('request', (r) => demandes.push(new URL(r.url()).pathname));
+    await onglet.goto(`${sites[0].serveur.adresse}/`, { waitUntil: 'load' });
+    await onglet.waitForLoadState('networkidle');
+    await onglet.waitForTimeout(1500);
+    expect(demandes).not.toContain('/accueil-scene.js');
+    expect(await onglet.evaluate(() => document.documentElement.dataset.scene)).toBe('fixe');
+    await contexte.close();
+  });
 }

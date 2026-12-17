@@ -39,11 +39,15 @@ test('avant l’ouverture, la page presse ne dit pas que des fans trouvent les b
   await expect(bars.locator('a')).toHaveAttribute('href', '/pour-les-bars.html');
 });
 
-test('la salle et le sous-bock de l’accueil disent qu’ils sont des exemples, aux clubs inventés', async ({ page }) => {
+test('la scène, l’écran de l’appli et le geste de l’accueil disent qu’ils sont des exemples, aux clubs inventés', async ({ page }) => {
   await page.goto('/');
-  expect(normaliser(await page.locator('.salle-soir[data-salle] figcaption').innerText())).toBe('Exemple : un bar et deux clubs inventés, Alvène et Orvèle.');
-  expect(normaliser(await page.locator('.sousbock__tour + figcaption').innerText())).toContain('Exemple : le sous-bock d’une soirée, aux couleurs de deux clubs inventés');
-  expect(normaliser(await page.locator('.maintien__aide').innerText())).toContain('Démo : rien n’est réservé.');
+  expect(normaliser(await page.locator('.ici__exemple').textContent())).toBe('Exemple · scène imaginée');
+  expect(normaliser(await page.locator('[data-temps="ville"] .temps__exemple').textContent())).toBe('Exemple · scène imaginée, deux clubs inventés');
+  expect(normaliser(await page.locator('[data-scene-dit]').textContent())).toMatch(/^Exemple, en image : .*Alvène et d’Orvèle, deux clubs inventés/);
+  expect(normaliser(await page.locator('.appli > .exemple').textContent())).toBe('Écran de démonstration');
+  expect(normaliser(await page.locator('[data-temps="place"] .recit__texte').textContent())).toContain('Ici, c’est un exemple.');
+  // (Sans script, comme tout ce fichier : le message du geste tenu, « Place gardée. Exemple : rien n’est réservé. », est
+  // vérifié avec le script dans tests/accueil-nuit.spec.mjs.)
   // La page de confiance le promet pour chaque capture de l’appli.
   await page.goto(CONFIANCE);
   expect(normaliser(await page.locator('#accord + ul').textContent())).toContain('utilisent des bars, des clubs, des pseudos et des chiffres inventés, et le disent');

@@ -235,17 +235,17 @@ for (const { chemin, feuille, ambre } of PAGES) {
           await page.emulateMedia({ reducedMotion: mouvement });
           await page.goto(chemin);
           await chargerLesImages(page);
-          const bouge = await page.evaluate((ici) => ({
+          const bouge = await page.evaluate(([ici, mouvementDemande]) => ({
             // Aucune animation qui joue d’elle-même : celle du bandeau du bas suit le défilement (une ViewTimeline), elle
             // ne bouge que quand on fait défiler la page.
             // Les volets de la fiche (feuille.css) tombent une fois, en 1,1 s au plus, et le bandeau se montre en 240 ms quand la fiche est
-            // partie (feuille.js) : les deux seuls mouvements de la page.
-            animations: document.getAnimations().filter((a) => !(a.timeline instanceof ViewTimeline || a.timeline instanceof ScrollTimeline) && !(ici === '/presse.html' && (/^volet-/.test(a.animationName ?? '') && a.effect.getComputedTiming().endTime <= 1100 || a.effect.target?.closest?.('.bandeau')))).length,
+            // partie (feuille.js) : les deux seuls mouvements de la page, et seulement quand on n’a pas demandé de les réduire.
+            animations: document.getAnimations().filter((a) => !(a.timeline instanceof ViewTimeline || a.timeline instanceof ScrollTimeline) && !(ici === '/presse.html' && mouvementDemande === 'no-preference' && (/^volet-/.test(a.animationName ?? '') && a.effect.getComputedTiming().endTime <= 1100 || a.effect.target?.closest?.('.bandeau')))).length,
             mobiles: [...document.querySelectorAll('main, main *')].filter((e) => {
               const s = getComputedStyle(e);
               return s.animationName !== 'none' || s.transitionDuration.split(',').some((d) => parseFloat(d) > 0);
             }).map(nomDe),
-          }), chemin);
+          }), [chemin, mouvement]);
           expect(bouge, `${largeur} px`).toEqual({ animations: 0, mobiles: [] });
           expect(await page.evaluate(() => window.decalages), `${largeur} px`).toBe(0);
         }

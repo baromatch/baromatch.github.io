@@ -132,3 +132,55 @@ test ». Demande à Claude de mettre le mois à jour (ou de l’écrire autremen
 Dis-le à Claude : il faut changer marque.json (« ouverte » et le lien Google Play), et les phrases « en test » de
 l’accueil, d’À propos, de la page Presse et de llms.txt, toutes ensemble, le même jour. Pas avant : le site ne dit
 que ce qui est vrai aujourd’hui.
+
+---
+
+## 8. Ajout du 16 décembre 2026 : ce que l’audit de décembre te demande
+
+Le détail est dans l’audit de décembre (à côté de ce document). Trois choses ne se font que par toi.
+
+### 8.1. Décider de la mesure d’audience (2 minutes pour décider, 15 minutes pour l’allumer, gratuit ou 💶 : à vérifier)
+
+Aujourd’hui, rien ne compte les visites : c’est une décision en vigueur. Sans chiffres, on ne saura pas quelle page
+amène du monde, ni combien de personnes touchent « Préviens-moi » ou envoient la demande d’un bar. GoatCounter compte sans
+cookie ni identifiant. La page Confidentialité a déjà son texte, prêt, à une phrase près que Claude ajoutera en même temps
+qu’il fera compter le lien « Proposer mon bar ». **Ma recommandation : oui**, une fois que la PR des films (#77), celle des pages
+générées (#75) et la petite PR qui compte le lien « Proposer mon bar » sont publiées, pour que tous les gestes soient comptés dès
+le premier jour. Si tu dis non, il n’y a rien à faire.
+
+**Le prix : à vérifier avant de dire oui.** GoatCounter est gratuit pour un usage non commercial ; Baromatch est un projet
+commercial, donc regarde sur le site de GoatCounter l’offre qui convient et son prix (💶 si c’est payant).
+
+Si tu dis oui :
+
+1. Écris à GoatCounter pour demander l’accord de sous-traitance (le contrat qui encadre ce qu’il fait des visites pour toi) et
+   garde la réponse.
+2. Dans ton compte GoatCounter, dans « Data collection », coche seulement « Referrer » et « Sessions » ; laisse « Individual
+   pageviews » décoché ; mets « Data retention in days » à 730 ; mets le tableau de bord en « Only logged in users ».
+3. Demande à Claude de remplir « mesure.code » dans `marque.json` avec le code de ton compte (ce qui est avant
+   « .goatcounter.com »). Au passage suivant de l’Action, chaque page compte et la page Confidentialité le dit, datée du jour.
+   Pour l’arrêter : vider ce code.
+
+### 8.2. Search Console, tout de suite (20 minutes, gratuit)
+
+C’est la partie 1 de ce document : le domaine, puis le plan du site. L’audit de décembre n’a **aucun chiffre de recherche réel**
+(« non mesuré ») : Search Console est le seul endroit où on les verra. Une fois le domaine validé :
+
+1. Menu « Pages » : note combien de pages sont indexées (le plan du site en annonçait 31 le 16 décembre ; ce nombre change avec les matchs).
+2. Cherche dans « Pages » si une adresse qui commence par `/.labo/` est indexée : dis-le à Claude, ce sont des pages de travail
+   qui ne doivent pas être dans Google.
+3. Menu « Signaux Web essentiels » : au début, il est normal qu’il dise « pas assez de données » (il compte de vrais visiteurs, et il
+   y en a peu) ; rien à faire. En laboratoire, le site mesure 100 de vitesse sur téléphone.
+
+### 8.3. Les premiers bars (pas de prix, ton temps)
+
+C’est ce qui change le plus : sur le moteur de recherche que j’ai essayé (pas Google, une seule fois), aucune des recherches d’un
+fan (« où voir PSG OM dans un bar à Paris », « bar pour voir le match ce soir », « bar foot Paris ») n’a montré Baromatch. Les pages
+qui répondraient le mieux (« match », « Ce soir », ville et arrondissement) n’entrent dans l’index qu’avec un bar publié. Un bar
+publié ouvre « Ce soir », la semaine et sa ville ; deux bars dans un arrondissement ouvrent la page de l’arrondissement ; deux bars qui
+diffusent un match ouvrent la page du match. Chaque bar a besoin de son accord écrit.
+
+### 8.4. Une question sur laquelle je te recommande de ne rien changer
+
+Ouvrir « Ce soir » à Google sans bar : non. Sans bar, la page ressemble à un programme de télévision ; elle s’ouvrira toute seule
+avec le premier bar publié.

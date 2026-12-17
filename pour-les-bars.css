@@ -147,6 +147,7 @@
 @media (min-width: 720px) { .conditions{ container: conditions / inline-size; } }
 @container conditions (max-width: 40.99rem) {
 .conditions .conditions__liste{ display: block; }
+.conditions .conditions__liste li{ padding: 16px 22px; }
 .conditions .conditions__liste li.fort{ padding: 22px; border-left: 0; border-top: 1px solid var(--trait); }
 .conditions .conditions__liste li.fort:first-child{ border-top: 0; }
 }

@@ -129,6 +129,28 @@ for (const [nom, chemin] of [['l’accueil', '/'], ['« Pour les bars »', '/pou
   });
 }
 
+// Les huit conditions de « Pour les bars » (et de sa jumelle anglaise), à 768 px, texte à 200 % : la section est étroite en
+// rem, les trois engagements en gras passent l’un sous l’autre, et les huit lignes commencent leur texte au même endroit
+// (les cinq autres gardaient le retrait du tableau large, 6 px plus à droite).
+for (const [nom, chemin] of [['« Pour les bars »', '/pour-les-bars.html'], ['« For bars »', '/en/for-bars/']]) {
+  test(`${nom} à 768 px, texte à 200 % : les huit conditions commencent leur texte au même endroit`, async ({ page: onglet }) => {
+    await onglet.emulateMedia({ reducedMotion: 'reduce' });
+    await onglet.setViewportSize({ width: 768, height: 900 });
+    await onglet.goto(chemin);
+    // La feuille de la page (pour-les-bars.css) arrive après le premier écran, sur la page française comme sur l’anglaise.
+    await onglet.waitForFunction(() => [...document.styleSheets].some((s) => (s.href ?? '').endsWith('/pour-les-bars.css') && s.cssRules.length > 0));
+    await onglet.evaluate(() => document.fonts.ready);
+    await agrandir(onglet, 200);
+    const departs = await onglet.evaluate(() => [...document.querySelector('.conditions__liste').children].map((li) => {
+      const zone = document.createRange();
+      zone.selectNodeContents(li);
+      return zone.getBoundingClientRect().left;
+    }));
+    expect(departs).toHaveLength(8);
+    for (const depart of departs) expect(Math.abs(depart - departs[0]), `départs : ${departs.join(', ')}`).toBeLessThanOrEqual(0.5);
+  });
+}
+
 // Le réglage des places de la salle, texte à 200 % sur un iPhone (393 px) : il passe sur deux lignes, et son fond arrondi
 // reste un rectangle aux coins arrondis. Avec un rayon de 999px, il devenait un ovale dont le bord traversait le
 // bouton « − » et le début de « places sur Baromatch ». Chaque bouton (un disque) est tout entier dans le fond, et chaque

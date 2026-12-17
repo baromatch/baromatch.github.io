@@ -26,7 +26,7 @@ html {
 #contenu, .bande { font-size: 1rem; line-height: 1.45; font-variation-settings: normal; }
 html { scroll-padding-top: 80px; } /* une ancre ne se pose jamais sous la bande de la pause */
 :where(#contenu) a, :where(#contenu) a:hover { color: inherit; }
-:focus-visible { outline: 3px solid var(--texte); outline-offset: 3px; border-radius: 6px; }
+:focus-visible:not(input) { outline: 3px solid var(--texte); outline-offset: 3px; border-radius: 6px; } /* le champ garde le contour du site (styles.css) */
 .ici__dit { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* L’en-tête du site, posé sur la ville, sans fond : il part avec la page (au téléphone, son rang revient en bas, comme
@@ -69,8 +69,10 @@ html.tourne, html.tourne * { cursor: grabbing; user-select: none; }
 .ici__exemple { display: inline-block; margin: 14px 0 0; padding: 5px 11px; border-radius: 999px; background: rgba(10, 11, 16, 0.72); color: var(--texte); font-size: 0.8125rem; font-weight: 600; }
 /* Une pastille à la vue : celle du temps qui tient le milieu de l’écran (accueil-nuit.js) ; sans script, toutes restent. */
 html.une-pastille :is(.ici__exemple, .temps__exemple) { opacity: 0; }
-html.une-pastille .temps--vu :is(.ici__exemple, .temps__exemple) { opacity: 1; transition: opacity 0.3s; }
-@media (prefers-reduced-motion: reduce) { html.une-pastille .temps--vu :is(.ici__exemple, .temps__exemple) { transition: none; } }
+html.une-pastille .temps--vu :is(.ici__exemple, .temps__exemple) { opacity: 1; }
+/* Le fondu, seulement une fois la page défilée : au premier écran, la pastille est là d’emblée. */
+html.defile.une-pastille .temps--vu :is(.ici__exemple, .temps__exemple) { transition: opacity 0.3s; }
+@media (prefers-reduced-motion: reduce) { html.defile.une-pastille .temps--vu :is(.ici__exemple, .temps__exemple) { transition: none; } }
 /* La pause, à une seule place : sur la ligne du logo, dans une bande de nuit opaque, fixe ; les cartes, l'écran de
    démonstration et son étiquette passent sous la bande, jamais sous la pause. La bande paraît dès que la scène vit (et,
    texte agrandi, pour porter « Exemple » au premier écran) ; le menu, lui, part avec la page. */
@@ -130,6 +132,9 @@ html.grand[data-scene="vivante"] .ici { padding-top: calc(2 * max(10px, env(safe
 .recit__texte { margin: 10px 0 0; font-size: 1.0625rem; line-height: 1.4; }
 .recit__lien, .recit__action { margin: 14px 0 0; }
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) { .temps--recit { justify-content: center; padding: 0 0 0 max(40px, 5.5vw); } }
+/* Le temps du formulaire part du haut : un message (refus, confirmation) allonge la carte vers le bas ; le champ ne bouge pas. */
+.temps--recit[data-temps="envoi"] { justify-content: flex-start; padding-top: max(84px, 12svh); }
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) { .temps--recit[data-temps="envoi"] { padding-top: max(110px, 16vh); } }
 @media (prefers-reduced-transparency: reduce) { .recit { background: var(--nuit); } }
 
 
@@ -155,6 +160,8 @@ html.grand[data-scene="vivante"] .ici { padding-top: calc(2 * max(10px, env(safe
 .match { display: flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; }
 .match__heure { font-weight: 700; font-variant-numeric: tabular-nums; }
 .match__paire { display: flex; flex: none; }
+/* Une fenêtre très étroite (un iPhone zoomé à 200 % : 195 px) : les insignes s’effacent, le nom des clubs garde la place. */
+@media (max-width: 259px) { .match__paire { display: none; } }
 .insigne { display: block; width: 26px; height: 26px; border-radius: 50%; }
 .insigne + .insigne { margin-left: -6px; }
 .match__nom { font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }

@@ -54,16 +54,14 @@ const PARTIE_POINTS = [
 ];
 
 test.describe('Confidentialité : les capitaines et les associations que nous contactons', () => {
-  test('la partie a son ancre stable, une fois, juste après « Les bars que nous contactons » et avant « Les bars fondateurs et le parrainage entre bars »', async ({ page }) => {
+  test('la partie a son ancre stable, une fois, juste après « Les bars que nous contactons » et avant « Tes droits »', async ({ page }) => {
     await page.goto(CONFIDENTIALITE);
     await expect(page.locator(`#${ANCRE}`)).toHaveCount(1);
     await expect(page.locator(`h2#${ANCRE}`)).toHaveText(PARTIE_TITRE);
     const titres = await page.locator('main > h2').evaluateAll((hs) => hs.map((h) => h.id));
     const i = titres.indexOf(ANCRE);
     expect(titres[i - 1]).toBe('bars-contactes');
-    // Depuis le 17 décembre 2026, « Les bars fondateurs et le parrainage entre bars » vient juste après, puis « Tes droits »
-    // (tests/confidentialite-fondateurs.spec.mjs).
-    expect(titres[i + 1]).toBe('bars-fondateurs');
+    expect(titres[i + 1]).toBe('droits');
   });
 
   test('son texte, mot pour mot : ce qu’on garde, d’où ça vient, pourquoi, la base, les durées, refuser, qui y a accès, les droits', async ({ page }) => {

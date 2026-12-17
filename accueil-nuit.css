@@ -32,7 +32,8 @@ html { scroll-padding-top: 80px; } /* une ancre ne se pose jamais sous la bande 
 /* L’en-tête du site, posé sur la ville, sans fond : il part avec la page (au téléphone, son rang revient en bas, comme
    sur chaque page). La pause a sa place à côté du logo (au téléphone) ou au bout de la ligne (à l’ordinateur), jamais sous
    « Préviens-moi » ni sous un mot du menu. */
-body > .entete { position: absolute; top: 0; left: 0; right: 0; z-index: 5; }
+body > .entete { position: absolute; top: 0; left: 0; right: 0; z-index: 5; pointer-events: none; }
+body > .entete > * { pointer-events: auto; }
 @media (min-width: 60em) { body > .entete { padding-right: calc(var(--gouttiere) + 116px); } }
 /* Le pied du site, sur sa nuit, passe devant la ville (collée jusqu’au bout du parcours) et sous l’en-tête, dont le rang
    du bas, au téléphone, reste devant tout. */
@@ -70,11 +71,12 @@ html.tourne, html.tourne * { cursor: grabbing; user-select: none; }
    démonstration et son étiquette passent sous la bande, jamais sous la pause. La bande paraît dès que la scène vit (et,
    texte agrandi, pour porter « Exemple » au premier écran) ; le menu, lui, part avec la page. */
 .bande { --ligne: max(10px, env(safe-area-inset-top)); position: fixed; inset: 0 0 auto; z-index: 4; display: none; align-items: center; justify-content: flex-end; gap: 10px; height: calc(var(--ligne) + 54px); padding: var(--ligne) 16px 10px; background: var(--nuit); }
-html[data-scene="vivante"] .bande, html.grand .bande { display: flex; }
-.bande__pause { min-width: 44px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--trait-nuit); background: var(--nuit); color: var(--texte); font: 600 0.9375rem/1 inherit; font-family: inherit; cursor: pointer; }
+html[data-scene="vivante"] .bande { display: flex; }
+.bande__pause { min-width: 44px; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--trait-nuit); background: var(--nuit); color: var(--texte); font: inherit; font-size: 0.9375rem; font-weight: 600; line-height: 1; cursor: pointer; }
 .bande__pause[hidden] { display: inline-flex; visibility: hidden; } /* sa place est gardée : rien ne bouge quand elle paraît */
 .bande__exemple { display: none; padding: 5px 11px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32); color: var(--texte); font-size: 0.8125rem; font-weight: 600; line-height: 1.2; }
-/* Texte agrandi : la phrase et « Me prévenir » mènent le premier écran ; « Exemple », court, se lit dans la bande. */
+/* Texte agrandi : la bande a sa propre ligne, au-dessus de l’en-tête (sa place est gardée, que la scène bouge ou non :
+   rien ne se décale quand elle paraît) ; « Exemple », court, s’y lit à côté de la pause. */
 html.grand .bande__exemple { display: inline-flex; }
 /* La place de la pause, la même du haut au bas de la page : au téléphone (l’en-tête sur deux rangs), juste après le
    logo, « Préviens-moi » gardant le bout de la ligne ; à l’ordinateur, au bout de la ligne, dans la place que l’en-tête
@@ -82,8 +84,11 @@ html.grand .bande__exemple { display: inline-flex; }
 .bande { --logo: 132px; }
 @media (max-width: 400px) { .bande { --logo: 120px; } }
 @media (min-width: 720px) { .bande { --logo: 156px; } }
-@media (max-width: 59.99em) { .bande { justify-content: flex-start; padding-left: calc(var(--gouttiere) + var(--logo) + 10px); } }
+@media (max-width: 59.99em) { .bande { justify-content: flex-start; padding-left: calc(var(--gouttiere) + var(--logo) + 6px); } }
 @media (min-width: 60em) { .bande { --ligne: 16px; height: 80px; padding-right: var(--gouttiere); } }
+html.grand .bande { --ligne: max(10px, env(safe-area-inset-top)); height: calc(var(--ligne) + 54px); justify-content: flex-end; padding: var(--ligne) var(--gouttiere) 10px; }
+html.grand body > .entete { top: calc(max(10px, env(safe-area-inset-top)) + 54px); }
+html.grand .ici { padding-top: calc(2 * max(10px, env(safe-area-inset-top)) + 54px + var(--tete, 98px) + 2px); }
 
 
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) {
@@ -130,11 +135,9 @@ html.grand .bande__exemple { display: inline-flex; }
 /* Un soir sans match, la veille d'un jour de matchs : la ligne de B dit « ce soir », le jour du bloc dit « Demain » ;
    le temps qui reste du bloc (« Demain à 21:00 ») redirait les deux, il se tait (b.js pose la classe). */
 .tableau--demain [data-reste] { display: none; }
-/* Le bloc sans aucun match à venir (il n'a plus de [data-reste]) : la ligne de B le dit, seule ; la phrase du bloc, vue et
-   dite, se tait (elle promet des matchs que les données ne garantissent pas). */
-.tableau__rien { display: none; }
-[data-tableau]:not(:has([data-reste])) .tableau__rien { display: block; }
-[data-tableau]:not(:has([data-reste])) :is(.tableau__note[data-soir-phrase], .visuellement-cache[data-dit]) { display: none; }
+/* Le soir passé, avant que le robot n’écrive le suivant (accueil.js pose la classe) : plus de matchs passés ni de phrase
+   sur leurs bars ; « Choisis ton match » et la semaine restent. */
+.tableau--passe .rangees, .tableau--passe .soir__suite, .tableau--passe .tableau__note { display: none; }
 .tableau__aucun { margin: 0 0 2px; font-weight: 700; }
 .tableau__quand, .tableau__note { margin: 0; color: var(--texte-doux); font-size: 0.8125rem; font-weight: 600; }
 .tableau__reste { margin: 1px 0 0; font-size: 1.0625rem; font-weight: 800; line-height: 1.3; font-variant-numeric: tabular-nums; }
@@ -168,6 +171,10 @@ html.grand .bande__exemple { display: inline-flex; }
 .telephone__ecran { overflow: hidden; aspect-ratio: 600 / 432; border-radius: 22px; background: var(--nuit); outline: 1px solid rgba(255, 255, 255, 0.1); outline-offset: -1px; }
 .telephone__ecran img { display: block; width: 100%; height: auto; margin-top: -48%; }
 .telephone__ecran img:not([src]) { visibility: hidden; }
+/* Texte agrandi (le cadre fait moins de 13 rem) : l’étiquette, plus large que le cadre, se pose au-dessus de lui, centrée, sur son bord (jamais sur
+   l’écran), et passe à la ligne s’il le faut. */
+.appli { container-type: inline-size; }
+@container (max-width: 13rem) { .appli > .exemple { position: relative; top: auto; right: auto; display: flex; width: fit-content; max-width: 100%; margin: 0 auto -8px; white-space: normal; text-align: center; } }
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) {
   .temps--place { justify-content: flex-end; }
   .temps--place .appli { position: absolute; top: 34px; right: max(48px, 6vw); width: 280px; }

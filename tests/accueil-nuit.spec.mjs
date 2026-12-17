@@ -1,0 +1,282 @@
+// L’accueil de nuit (« Ici. », index.html, accueil-nuit.css, accueil-nuit.js, accueil-scene.js) : ce que la garde du
+// laboratoire vérifiait (.labo/exception/outils/garde.mjs, jusqu’au 17 décembre 2026), et qui doit tenir chaque jour :
+// - le bloc du robot (generateur/accueil.mjs) dans la page, quatre jours : un match ce soir, demain, plus tard dans la
+//   semaine, aucun ; et la phrase du jour sans match, vraie ;
+// - l’image fixe d’abord (ses dimensions écrites), la 3D seulement après le premier affichage et le chargement, jamais avec
+//   « Réduire les animations » ni sans WebGL (l’image fixe, et aucune pause) ;
+// - « Maintiens » au pointeur (tenu 0,9 s) et au clavier (un appui) ;
+// - la pause : à l’écran tant que la scène bouge, jamais sur une carte, un lien, un bouton ni l’écran de démonstration, à
+//   390, 360 et 1440 px, texte à 100 et 200 % ;
+// - rien d’un autre site ; le premier chargement à 180 Ko au plus, ses scripts à 16 Ko au plus, aucun décalage (CLS 0) ;
+// - une seule ambre pleine par vue.
+// Le rendu WebGL de Chromium sans carte graphique est logiciel : la page le refuse d’elle-même ; « ?preuve » ne lève que ce
+// refus, et « ?film » saute l’essai de la première seconde, pour lire la mise en page de la scène vivante.
+import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { gzipSync } from 'node:zlib';
+import { accueilAvecLaSemaine, blocDeLaSemaine } from '../generateur/accueil.mjs';
+import { construireEnMemoire } from '../generateur/site.mjs';
+import { racine } from './outils/environnement.mjs';
+
+const KO = 1024;
+const AMBRE = 'rgb(255, 177, 61)';
+const INDEX = readFileSync(path.join(racine, 'index.html'), 'utf8');
+const SEMAINE_PLEINE = JSON.parse(readFileSync(path.join(racine, 'tests', 'donnees', 'semaine-pleine.json'), 'utf8'));
+const normaliser = (t) => t.replace(/\s+/g, ' ').trim();
+
+// L’accueil que le robot écrirait à l’instant « maintenant », avec les matchs gardés de la semaine pleine (25 matchs du
+// vendredi 30 octobre au jeudi 5 novembre 2026).
+const accueilDu = async (maintenant, garder = () => true) => {
+  const { _lisezMoi, ...liste } = SEMAINE_PLEINE;
+  const site = await construireEnMemoire({ brut: { ...liste, matches: SEMAINE_PLEINE.matches.filter(garder) }, maintenant, racine });
+  return accueilAvecLaSemaine(INDEX, blocDeLaSemaine({ donnees: site.donnees, textes: site.contenu.textes, maintenant }));
+};
+const servir = (page, html) => page.route((u) => u.pathname === '/', (r) => r.fulfill({ contentType: 'text/html; charset=utf-8', body: html }));
+const jourUTC = (m) => m.startAt.slice(0, 10);
+
+test.describe('le bloc du robot dans l’accueil de nuit', () => {
+  test('le soir sans aucun match : la phrase dit ce que les données savent, et ne promet rien', async () => {
+    const html = await accueilDu(Date.parse('2026-10-31T07:00:00Z'), () => false);
+    const bloc = html.split('<!-- semaine:debut -->')[1].split('<!-- semaine:fin -->')[0];
+    expect(normaliser(bloc.match(/data-soir-phrase>([^<]*)</)[1])).toBe('Aucun match annoncé pour l’instant.');
+    expect(normaliser(bloc.match(/data-dit>([^<]*)</)[1])).toBe('Aucun match annoncé pour l’instant.');
+    expect(bloc).not.toMatch(/arrivent|bientôt|prochains/);
+  });
+
+  // Les quatre jours : ce que le tableau dit, lu au téléphone et à l’ordinateur, sans débordement ; la ligne de la page
+  // (« Aucun match annoncé ce soir. ») seulement quand le prochain coup d’envoi n’est pas aujourd’hui.
+  const JOURS = [
+    { nom: 'des matchs ce soir', maintenant: Date.parse('2026-10-31T17:30:00Z'), garder: (m) => jourUTC(m) !== '2026-10-31' || m.startAt === '2026-10-31T19:45:00.000Z', quand: /^Ce soir · samedi 31 octobre$/, aucun: false, match: true },
+    { nom: 'le prochain demain', maintenant: Date.parse('2026-10-30T21:30:00Z'), garder: (m) => jourUTC(m) !== '2026-10-30', quand: /^Demain · samedi 31 octobre$/, aucun: true, match: true },
+    { nom: 'le prochain plus tard dans la semaine', maintenant: Date.parse('2026-10-31T07:00:00Z'), garder: (m) => !['2026-10-31', '2026-11-01'].includes(jourUTC(m)), quand: /lundi 2 novembre$/i, aucun: true, match: true },
+    { nom: 'aucun match', maintenant: Date.parse('2026-10-31T07:00:00Z'), garder: () => false, quand: /^La semaine$/, aucun: false, match: false },
+  ];
+  for (const jour of JOURS) {
+    for (const [largeur, hauteur] of [[390, 844], [1440, 900]]) {
+      test(`${jour.nom}, à ${largeur} px : le tableau le dit, sans débordement`, async ({ page }) => {
+        const html = await accueilDu(jour.maintenant, jour.garder);
+        await page.setViewportSize({ width: largeur, height: hauteur });
+        await page.clock.setFixedTime(jour.maintenant);
+        await servir(page, html);
+        await page.goto('/?fixe');
+        const tableau = page.locator('[data-tableau]');
+        await expect(tableau).toBeVisible();
+        await expect(tableau.locator('[data-quand]')).toHaveText(jour.quand);
+        await expect(tableau.locator('[data-aucun]')).toBeVisible({ visible: jour.aucun });
+        await expect(tableau.locator('a.match').first()).toBeVisible({ visible: jour.match });
+        if (!jour.match) await expect(tableau.locator('[data-soir-phrase]')).toHaveText('Aucun match annoncé pour l’instant.');
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+        const boite = await tableau.boundingBox();
+        expect(boite.x).toBeGreaterThanOrEqual(0);
+        expect(boite.x + boite.width).toBeLessThanOrEqual(largeur);
+      });
+    }
+  }
+});
+
+test.describe('l’image fixe, puis la 3D', () => {
+  test('l’image fixe est dans la page, ses dimensions écrites et préchargée ; la scène part après le chargement et le premier affichage', async ({ page }) => {
+    const img = INDEX.match(/<picture class="scene__affiche"[\s\S]*?<img ([^>]+)>/)[1];
+    expect(img).toMatch(/width="780" height="1688"/);
+    expect(INDEX).toMatch(/<link rel="preload" href="\/img\/accueil\/ici-780x1688\.webp" as="image"/);
+    await page.goto('/?preuve');
+    await page.waitForFunction(() => ['vivante', 'fixe'].includes(document.documentElement.dataset.scene), null, { timeout: 15_000 });
+    const t = await page.evaluate(() => {
+      const nav = performance.getEntriesByType('navigation')[0];
+      const scene = performance.getEntriesByType('resource').find((r) => r.name.endsWith('/accueil-scene.js'));
+      const fcp = performance.getEntriesByName('first-contentful-paint')[0];
+      return { scene: scene?.startTime ?? null, charge: nav.loadEventEnd, fcp: fcp?.startTime ?? null };
+    });
+    expect(t.scene, 'la scène est demandée').not.toBeNull();
+    expect(t.scene).toBeGreaterThanOrEqual(t.charge);
+    expect(t.scene).toBeGreaterThanOrEqual(t.fcp);
+  });
+
+  for (const [nom, options, raison] of [
+    ['« Réduire les animations »', { reducedMotion: 'reduce' }, 'mouvement'],
+    ['sans WebGL', { init: () => { delete window.WebGLRenderingContext; } }, 'webgl'],
+  ]) {
+    test(`${nom} : l’image fixe, aucune pause, la scène jamais demandée`, async ({ browser }) => {
+      const contexte = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: options.reducedMotion ?? 'no-preference' });
+      if (options.init) await contexte.addInitScript(options.init);
+      const page = await contexte.newPage();
+      const demandes = [];
+      page.on('request', (r) => demandes.push(new URL(r.url()).pathname));
+      await page.goto('/');
+      await page.waitForLoadState('networkidle');
+      expect(await page.evaluate(() => ({ ...document.documentElement.dataset }))).toMatchObject({ scene: 'fixe', raison });
+      const image = page.locator('.scene__affiche img');
+      await expect(image).toBeVisible();
+      expect(await image.evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
+      await expect(page.locator('[data-pause]')).toBeHidden();
+      expect(await page.locator('.bande').evaluate((b) => getComputedStyle(b).display)).toBe('none');
+      expect(demandes).not.toContain('/accueil-scene.js');
+      // Le récit suit, image par image : la salle au dernier temps.
+      await page.locator('[data-temps="envoi"] .recit').scrollIntoViewIfNeeded();
+      await page.evaluate(() => document.querySelector('[data-temps="envoi"]').scrollIntoView({ block: 'center' }));
+      await expect(image).toHaveAttribute('src', '/img/accueil/salle-780x1688.webp');
+      await contexte.close();
+    });
+  }
+});
+
+test.describe('« Maintiens » pour garder ta place (un exemple)', () => {
+  test('au pointeur : un appui bref ne garde rien, tenu 0,9 s la place est gardée', async ({ page }) => {
+    await page.goto('/?fixe');
+    const garde = page.locator('[data-garde]');
+    await garde.scrollIntoViewIfNeeded();
+    const b = await garde.boundingBox();
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(200);
+    await page.mouse.up();
+    await expect(garde).toHaveText('Maintiens pour garder ta place');
+    await page.mouse.down();
+    await page.waitForTimeout(1100);
+    await page.mouse.up();
+    await expect(garde).toHaveText('Place gardée');
+    await expect(garde).toHaveAttribute('aria-disabled', 'true');
+    await expect(page.locator('[data-garde-dit]')).toHaveText('Place gardée. Exemple : rien n’est réservé.');
+  });
+
+  for (const touche of ['Space', 'Enter']) {
+    test(`au clavier (${touche}) : un appui suffit`, async ({ page }) => {
+      await page.goto('/?fixe');
+      await page.locator('[data-garde]').focus();
+      await page.keyboard.press(touche);
+      await expect(page.locator('[data-garde]')).toHaveText('Place gardée');
+      await expect(page.locator('[data-garde-dit]')).toHaveText('Place gardée. Exemple : rien n’est réservé.');
+    });
+  }
+});
+
+// Sous la pause (une grille de sa boîte, la pause et ses enfants sautés), jamais le texte d’une carte, un lien, un bouton
+// ni le cadre de l’appli, tant que la scène bouge ; et la pause à l’écran tout ce temps.
+const sousLaPause = () => {
+  const p = document.querySelector('[data-pause]');
+  const pc = document.querySelector('[data-parcours]').getBoundingClientRect();
+  const bouge = document.documentElement.dataset.scene === 'vivante' && p.getAttribute('aria-pressed') !== 'true' && pc.bottom > 0 && pc.top < innerHeight;
+  if (!bouge) return { bouge };
+  const b = p.getBoundingClientRect();
+  if (p.hidden || getComputedStyle(p).visibility === 'hidden' || !b.width || b.top < 0 || b.bottom > innerHeight || b.left < 0 || b.right > innerWidth) return { bouge, faute: 'la scène bouge, la pause est hors de la vue' };
+  const fautes = new Set();
+  for (const fx of [0.1, 0.5, 0.9]) {
+    for (const fy of [0.15, 0.5, 0.85]) {
+      const dessous = document.elementsFromPoint(b.left + b.width * fx, b.top + b.height * fy).find((e) => !p.contains(e));
+      const k = dessous && dessous.closest('a, button, .appli, .recit, .tableau, .temps__exemple, p, h1, h2, h3, li, form');
+      if (k) fautes.add(`${k.tagName.toLowerCase()}${k.className ? `.${String(k.className).split(' ')[0]}` : ''}`);
+    }
+  }
+  // La pause répond au doigt : c’est elle, et pas l’en-tête posé au-dessus, qui reçoit le geste.
+  if (!p.contains(document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2))) fautes.add('la pause ne reçoit pas le geste');
+  return { bouge, faute: fautes.size ? [...fautes].join(', ') : '' };
+};
+test.describe('la pause, à une seule place', () => {
+  for (const [largeur, hauteur] of [[390, 844], [360, 740], [1440, 900]]) {
+    test(`à ${largeur} × ${hauteur}, texte à 100 et 200 % : à l’écran tant que la scène bouge, jamais sur une carte ni sur « Maintiens »`, async ({ page }) => {
+      test.slow();
+      await page.setViewportSize({ width: largeur, height: hauteur });
+      await page.goto('/?film&preuve');
+      await page.waitForFunction(() => document.documentElement.dataset.scene === 'vivante', null, { timeout: 20_000 });
+      const fautes = [];
+      let enMouvement = 0;
+      for (const taille of ['', '200%']) {
+        await page.evaluate((t) => { document.documentElement.style.fontSize = t; scrollTo(0, 0); }, taille);
+        await page.waitForTimeout(300);
+        const total = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+        for (let y = 0; ; y = Math.min(total, y + Math.floor(hauteur / 4))) {
+          await page.evaluate((yy) => scrollTo(0, yy), y);
+          await page.waitForTimeout(40);
+          const r = await page.evaluate(sousLaPause);
+          if (r.bouge) enMouvement += 1;
+          if (r.faute) fautes.push(`${taille || '100%'}, ${y} px : ${r.faute}`);
+          if (y >= total) break;
+        }
+      }
+      expect(fautes).toEqual([]);
+      expect(enMouvement).toBeGreaterThan(0);
+      // Contre-épreuve : la pause posée sur « Maintiens », la recherche l’y trouve.
+      await page.evaluate(() => {
+        document.documentElement.style.fontSize = '';
+        document.querySelector('[data-garde]').scrollIntoView({ block: 'center' });
+      });
+      await page.waitForTimeout(300);
+      await page.evaluate(() => { const r = document.querySelector('[data-garde]').getBoundingClientRect(); Object.assign(document.querySelector('[data-pause]').style, { position: 'fixed', left: `${r.left + 8}px`, top: `${r.top + 4}px` }); });
+      expect((await page.evaluate(sousLaPause)).faute).toMatch(/button/);
+    });
+  }
+});
+
+test.describe('le poids, les hôtes, la stabilité', () => {
+  test('au téléphone : rien d’un autre site, le premier chargement à 180 Ko au plus (texte en gzip), ses scripts à 16 Ko au plus, CLS 0', async ({ browser, baseURL }) => {
+    const contexte = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+    await contexte.addInitScript(() => {
+      window.__cls = 0;
+      new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: 'layout-shift', buffered: true });
+    });
+    const page = await contexte.newPage();
+    const origine = new URL(baseURL).origin;
+    const ailleurs = [];
+    const reponses = [];
+    let charge = false;
+    page.once('load', () => { charge = true; });
+    page.on('request', (r) => { if (new URL(r.url()).origin !== origine) ailleurs.push(r.url()); });
+    page.on('response', (r) => {
+      const avant = !charge;
+      reponses.push(r.body().then((corps) => {
+        const type = r.headers()['content-type'] ?? '';
+        return { adresse: r.url(), avant, type, brut: corps.length, transfert: /text|javascript|json|svg|css|html/.test(type) ? gzipSync(corps).length : corps.length };
+      }, () => null));
+    });
+    await page.goto('/', { waitUntil: 'load' });
+    await page.waitForTimeout(2500);
+    const lues = (await Promise.all(reponses)).filter(Boolean);
+    const avant = lues.filter((r) => r.avant);
+    const total = avant.reduce((s, r) => s + r.transfert, 0);
+    const scripts = avant.filter((r) => /javascript/.test(r.type)).reduce((s, r) => s + r.brut, 0);
+    expect(ailleurs).toEqual([]);
+    expect(total / KO, `transférés : ${avant.map((r) => `${new URL(r.adresse).pathname} ${(r.transfert / KO).toFixed(1)}`).join(', ')}`).toBeLessThanOrEqual(180);
+    expect(scripts / KO).toBeLessThanOrEqual(16);
+    expect(avant.map((r) => new URL(r.adresse).pathname)).not.toContain('/accueil-scene.js');
+    expect(avant.map((r) => new URL(r.adresse).pathname)).not.toContain('/main.js');
+    expect(await page.evaluate(() => window.__cls)).toBe(0);
+    // La politique de sécurité : les fichiers du site, et Formspree pour la liste d’attente, rien d’autre.
+    const csp = INDEX.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
+    expect(csp.match(/https?:\/\/[^\s;]+/g)).toEqual(['https://formspree.io', 'https://formspree.io']);
+    expect(csp).toMatch(/script-src 'self';/);
+    expect(csp).toMatch(/style-src 'self';/);
+    await contexte.close();
+  });
+
+  test('la scène et ses scripts : ni eval, ni WebAssembly, ni adresse d’un autre site', () => {
+    for (const fichier of ['accueil-nuit.js', 'accueil-scene.js']) {
+      const code = readFileSync(path.join(racine, fichier), 'utf8');
+      expect(code, fichier).not.toMatch(/\beval\s*\(|new Function|WebAssembly|https?:\/\/|hardwareConcurrency/);
+    }
+  });
+
+  test('une seule ambre pleine par demi-écran, du haut au bas de la page (téléphone et ordinateur)', async ({ page }) => {
+    for (const [largeur, hauteur] of [[390, 844], [1440, 900]]) {
+      await page.setViewportSize({ width: largeur, height: hauteur });
+      await page.goto('/?fixe');
+      const vues = await page.evaluate(async (ambre) => {
+        const sorties = [];
+        const H = innerHeight;
+        const total = document.documentElement.scrollHeight;
+        for (let y = 0; y < total; y += H * 0.5) {
+          scrollTo(0, y);
+          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+          sorties.push([...document.querySelectorAll('body *')].filter((el) => {
+            const r = el.getBoundingClientRect();
+            if (r.bottom <= 0 || r.top >= H || r.width === 0) return false;
+            const s = getComputedStyle(el);
+            return s.backgroundColor === ambre && s.visibility !== 'hidden' && s.opacity !== '0';
+          }).length);
+        }
+        return sorties;
+      }, AMBRE);
+      expect(Math.max(...vues), `à ${largeur} px, par demi-écran : ${vues.join(' ')}`).toBeLessThanOrEqual(1);
+    }
+  });
+});

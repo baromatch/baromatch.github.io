@@ -22,7 +22,8 @@ test.describe('le bloc, entre ses repères', () => {
     expect(controlerLaSemaine(dedans)).toEqual([]);
     // Le bloc est le corps du tableau de ce soir : sous son titre (écrit à la main), avant la liste d’attente.
     expect(ACCUEIL.indexOf(REPERES.debut)).toBeGreaterThan(ACCUEIL.indexOf('id="titre-tableau"'));
-    expect(ACCUEIL.indexOf(REPERES.fin)).toBeLessThan(ACCUEIL.indexOf('class="promesse"'));
+    expect(ACCUEIL.indexOf(REPERES.fin)).toBeLessThan(ACCUEIL.indexOf('<!-- appli:accueil:debut -->'));
+    expect(ACCUEIL.indexOf(REPERES.fin)).toBeLessThan(ACCUEIL.indexOf('id="attente"'));
     // Le programme du soir (« Le guide du soir ») est sur la page « Ce soir », pas sur l’accueil.
     expect(ACCUEIL).not.toContain('class="paris"');
   });

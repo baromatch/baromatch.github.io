@@ -32,14 +32,14 @@ for (const cas of CAS) {
     await ouvrir(onglet, cas, 390, 844);
     const lu = await onglet.evaluate(() => {
       const boite = (e) => { const r = e.getBoundingClientRect(); return { haut: r.top, bas: r.bottom }; };
-      const bouton = document.querySelector('.attente__bouton');
+      const bouton = document.querySelector('.ici__action .bouton');
       const ambres = [...document.querySelectorAll('a, button')].filter((e) => getComputedStyle(e).backgroundColor === 'rgb(255, 177, 61)' && e.getClientRects().length > 0 && e.getBoundingClientRect().top < innerHeight && e.getBoundingClientRect().bottom > 0).map((e) => e.textContent.trim());
       const fixes = [...document.querySelectorAll('body *')].filter((e) => getComputedStyle(e).position === 'fixed' && getComputedStyle(e).visibility !== 'hidden' && e.getClientRects().length > 0 && e.getBoundingClientRect().height > 0 && Number(getComputedStyle(e).opacity) > 0 && e.getBoundingClientRect().top < innerHeight).map((e) => e.className);
-      const rangees = [...document.querySelectorAll('.tableau--accueil .rangees > li')].map((li) => li.getClientRects().length > 0);
+      const rangees = [...document.querySelectorAll('[data-tableau] .rangees > li')].map((li) => li.getClientRects().length > 0);
       const bars = document.querySelector('.tableau__note');
       return {
         ecran: innerHeight, bouton: boite(bouton), ambres, fixes, rangees,
-        titre: boite(document.querySelector('.accueil__titre')), heure: boite(document.querySelector('.tableau__heure')),
+        titre: boite(document.querySelector('.ici__titre')), semaine: boite(document.querySelector('[data-tableau] .sept')), heure: boite(document.querySelector('.tableau__heure')),
         bars: boite(bars), barsTexte: bars.textContent.trim(),
         lien: (() => { const a = document.querySelector('.soir__suite--telephone a'); return a ? { texte: a.textContent.trim(), href: a.getAttribute('href'), affiche: a.getClientRects().length > 0 } : null; })(),
         pageDefile: document.documentElement.scrollWidth > document.documentElement.clientWidth,
@@ -54,7 +54,10 @@ for (const cas of CAS) {
     expect(lu.bars.bas, 'la ligne vraie des bars est dans le premier écran').toBeLessThan(lu.ecran);
     expect(lu.barsTexte).toMatch(/bar/);
     expect(lu.rangees, 'au téléphone, le premier match seul se voit, les autres sont dans la page').toEqual(cas.rangeesAuTelephone);
-    expect(lu.lien, 'le lien vers tous les matchs de ce soir (aucun quand le tableau n’a qu’un match)').toEqual(cas.lien);
+    // Le lien vers tous les matchs de ce soir reste dans la page (sans script, à l’ordinateur) ; au téléphone, l’accueil de
+    // nuit le laisse à la ligne de la semaine, qui mène à tous les matchs et se voit dans le premier écran.
+    expect(lu.lien, 'le lien vers tous les matchs de ce soir (aucun quand le tableau n’a qu’un match)').toEqual(cas.lien && { ...cas.lien, affiche: false });
+    expect(lu.semaine.bas, 'la ligne de la semaine, vers tous les matchs, dans le premier écran').toBeLessThanOrEqual(lu.ecran);
     expect(lu.pageDefile).toBe(false);
   });
 
@@ -64,8 +67,8 @@ for (const cas of CAS) {
     const onglet = await contexte.newPage();
     await onglet.goto('/');
     const lu = await onglet.evaluate(() => ({
-      lignes: document.querySelectorAll('.tableau--accueil .rangees > li').length,
-      bouton: document.querySelector('.attente__bouton').getBoundingClientRect().bottom,
+      lignes: document.querySelectorAll('[data-tableau] .rangees > li').length,
+      bouton: document.querySelector('.ici__action .bouton').getBoundingClientRect().bottom,
       ecran: innerHeight,
     }));
     expect(lu.lignes, 'les rangées sont dans la page').toBeGreaterThanOrEqual(cas.lignesSansScript);
@@ -76,21 +79,21 @@ for (const cas of CAS) {
   test(`à 1440 × 900, tout le tableau se voit : ${cas.matchs === 1 ? 'le match' : `les ${cas.matchs} matchs`}, et pas le lien du téléphone`, async ({ page: onglet }) => {
     await ouvrir(onglet, cas, 1440, 900);
     const lu = await onglet.evaluate(() => ({
-      rangees: [...document.querySelectorAll('.tableau--accueil .rangees > li')].map((li) => li.getClientRects().length > 0),
+      rangees: [...document.querySelectorAll('[data-tableau] .rangees > li')].map((li) => li.getClientRects().length > 0),
       lienTelephone: [...document.querySelectorAll('.soir__suite--telephone')].some((p) => p.getClientRects().length > 0),
-      jours: [...document.querySelectorAll('.sept__jour')].every((j) => j.getClientRects().length > 0),
+      semaine: document.querySelector('[data-tableau] .sept').getClientRects().length > 0,
     }));
     expect(lu.rangees, `les ${cas.matchs} matchs du tableau`).toHaveLength(Math.min(cas.matchs, 3));
     expect(lu.rangees.every(Boolean)).toBe(true);
     expect(lu.lienTelephone).toBe(false);
-    expect(lu.jours, 'les sept jours à l’ordinateur').toBe(true);
+    expect(lu.semaine, 'la ligne de la semaine, à l’ordinateur').toBe(true);
   });
 
   test('à 390 × 844, texte à 200 % : aucun mot coupé dans le tableau et la liste d’attente', async ({ page: onglet }) => {
     await ouvrir(onglet, cas, 390, 844, 200);
     const coupes = await onglet.evaluate(() => {
       const coupes = [];
-      for (const racine of document.querySelectorAll('.tableau--accueil, .promesse')) {
+      for (const racine of document.querySelectorAll('[data-tableau], #attente, .ici')) {
         const marcheur = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT);
         for (let n = marcheur.nextNode(); n; n = marcheur.nextNode()) {
           if (!n.parentElement || n.parentElement.closest('.visuellement-cache, [aria-hidden="true"]') || n.parentElement.getClientRects().length === 0) continue;

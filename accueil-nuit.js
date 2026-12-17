@@ -70,7 +70,9 @@ const lacher = () => { clearTimeout(tenue); bouton.classList.remove('appuye'); }
 bouton.addEventListener('pointerdown', (e) => {
   if (gardee || e.button > 0) return;
   bouton.setPointerCapture?.(e.pointerId); bouton.classList.add('appuye');
-  tenue = setTimeout(garder, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 900);
+  // « Réduire les animations » : un appui suffit, tout de suite (un délai nul serait annulé par le doigt qui se lève).
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { garder(); return; }
+  tenue = setTimeout(garder, 900);
 });
 ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((n) => bouton.addEventListener(n, lacher));
 bouton.addEventListener('click', (e) => { if (e.detail === 0) garder(); });

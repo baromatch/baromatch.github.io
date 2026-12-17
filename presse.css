@@ -1,6 +1,6 @@
 /* Presse et partenariats, « le kit sur la page » : la page est le kit. Le jour (styles.css), un seul bouton ambre,
    « Écrire pour la presse » ; toute autre action a un contour à 3,5:1 au moins. La nuit revient pour les écrans et le
-   film, sans lien ambre. Les deux couleurs se montrent en disques, pas en surfaces. Ni animation, ni script.
+   film, sans lien ambre. Les deux couleurs se montrent en disques, pas en surfaces. Ni animation ; le seul script est celui du bandeau (feuille.js).
    Les grands textes en rem et en vw, les grilles d’écrans en em : à 200 % sur 320 px, le plus long mot tient sur sa
    ligne. Les colonnes suivent la taille du texte : la page est un conteneur (« presse ») large comme le texte, ses
    seuils en rem (ceux d’avant en px divisés par 16). Chargée seulement par presse.html (tests/pages-du-jour.spec.mjs). */
@@ -13,17 +13,16 @@
 .presse__ouverture {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "icone" "texte" "sommaire";
+  grid-template-areas: "texte" "fiche" "reste";
   gap: 24px;
   padding-top: clamp(24px, 5vw, 64px);
   padding-bottom: var(--presse-air);
 }
 .presse__ouverture-texte { grid-area: texte; min-width: 0; container-type: inline-size; }
-.presse__icone { grid-area: icone; width: 76px; height: auto; border-radius: 18px; box-shadow: 0 14px 36px rgba(10, 11, 16, 0.22); }
-.presse__sommaire { grid-area: sommaire; }
+.presse__ouverture-reste { grid-area: reste; min-width: 0; container-type: inline-size; }
+.presse__ouverture-reste > p { max-width: 32rem; max-width: min(32rem, calc(round(down, 100% - .875rem, 1.3125rem) + .875rem)); margin-top: 12px; color: var(--texte-doux); text-wrap: pretty; }
 @container presse (min-width: 56.25rem) {
-  .presse__ouverture { grid-template-columns: minmax(0, 1fr) 260px; grid-template-areas: "texte icone" "sommaire icone"; column-gap: 72px; align-items: center; }
-  .presse__icone { width: 260px; justify-self: end; border-radius: 58px; box-shadow: 0 24px 60px rgba(10, 11, 16, 0.26); }
+  .presse__ouverture { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: auto 1fr; grid-template-areas: "texte fiche" "reste fiche"; gap: 0 56px; align-items: start; }
 }
 
 .presse__titre {
@@ -43,7 +42,7 @@
    capsules du sommaire assez larges dans les trois polices. */
 .presse__ouverture-texte > p { max-width: 32rem; max-width: min(32rem, calc(round(down, 100% - .9375rem, 1.3125rem) + .9375rem)); color: var(--texte-doux); text-wrap: pretty; }
 .presse__ouverture-texte > .surtitre { color: var(--texte-discret); }
-.presse__ouverture-texte > .presse__chapo { max-width: min(32rem, calc(round(down, 100% - 1rem, 1.5rem) + 1rem)); margin-top: 20px; color: var(--texte); font-size: 1.1875rem; }
+.presse__ouverture-texte > .presse__chapo { max-width: min(32rem, calc(round(down, 100% - .875rem, 1.5rem) + .875rem)); margin-top: 20px; color: var(--texte); font-size: 1.1875rem; }
 @media (min-width: 720px) { .presse__ouverture-texte > .presse__chapo { font-size: 1.3125rem; } }
 
 /* Les deux boutons l’un sous l’autre, de la largeur du plus grand ; côte à côte dès 36 rem (16 px d’air au moins). */
@@ -64,47 +63,87 @@
   text-decoration: none;
 }
 .presse__bouton:hover { background: var(--fond-releve); color: var(--texte); }
-.presse__ouverture-texte > .presse__bar { margin-top: 12px; }
+.presse__ouverture-reste > .presse__bar { margin-top: 12px; }
 /* Les droits du kit, sous les boutons : les deux boutons restent dans le premier écran d’un iPhone (SE compris). */
-.presse__ouverture-texte > .presse__bar + p { margin-top: 16px; }
+.presse__ouverture-reste > .presse__bar + p { margin-top: 16px; }
 
 /* Sous 600 px, l’icône s’efface (elle reste dans « Le logo ») : les deux boutons tiennent dans le premier écran d’un
    iPhone 15 ; sous 360 px, le texte se resserre : « Écrire pour la presse » tient dans celui d’un iPhone SE. */
 @media (max-width: 599px) {
-  .presse__icone { display: none; }
-  .presse__ouverture { grid-template-areas: "texte" "sommaire"; padding-top: 16px; }
+  .presse__ouverture { padding-top: 16px; gap: 16px; }
   .presse .presse__actions { margin-top: 20px; }
 }
 @media (max-width: 359px) {
   .presse__ouverture { padding-top: 16px; }
   .presse__titre { font-size: 1.875rem; }
   .presse__ouverture-texte > .presse__chapo { margin-top: 12px; font-size: 1rem; line-height: 1.5; }
-  .presse__ouverture-texte > .presse__bar + p { font-size: 0.9375rem; }
+  .presse__ouverture-reste > .presse__bar + p { font-size: 0.9375rem; }
   /* La question et son lien l’un sous l’autre : le lien ne glisse pas de côté quand la police arrive (CLS 0 à 320 px). */
-  .presse__ouverture-texte > .presse__bar { display: grid; justify-items: start; }
+  .presse__ouverture-reste > .presse__bar { display: grid; justify-items: start; }
   .presse .presse__actions { margin-top: 14px; }
 }
-/* Sur cette page : huit entrées, des capsules à 44 px, cernées à 3,6:1. */
-.presse__sommaire ul { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
-.presse__sommaire li { display: flex; min-width: min(5.8rem, 100%); }
-.presse__sommaire li:nth-child(4) { min-width: min(8.4rem, 100%); }
-.presse__sommaire li:nth-child(5) { min-width: min(6.8rem, 100%); }
-.presse__sommaire li:nth-child(7) { min-width: min(10.6rem, 100%); }
-.presse__sommaire a {
-  flex: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 18px;
-  border: 1px solid var(--champ-bord);
-  border-radius: 999px;
-  background: var(--carte);
-  font-size: 0.9375rem;
-  font-weight: 650;
-  text-decoration: none;
+/* Dans la fiche, le HTML et le clavier vont dans l’ordre de l’œil : les boutons, puis « Le fondateur te répond. », puis l’adresse.
+   Sous 22,4 rem, c’est aussi ce que l’on voit, et « Écrire pour la presse » tient dans le premier écran d’un iPhone SE (le bas de la
+   capsule à 568 au plus, même quand la police arrive). Plus large, seul « Le fondateur te répond. », qui ne prend pas le foyer, passe
+   devant (order) : le foyer ne remonte jamais. */
+.fiche__ligne:first-child dd { display: flex; flex-direction: column; }
+.fiche__ligne:first-child .fiche__dit { order: -1; }
+.fiche__ligne:first-child .fiche__boutons { margin-top: 6px; }
+@container presse (max-width: 22.4rem) {
+  .fiche__ligne:first-child .fiche__dit { order: 0; }
+  .fiche__ligne:first-child .fiche__boutons { margin: 0 0 4px; }
 }
-.presse__sommaire a:hover { background: var(--fond-releve); }
+/* La fiche : le tableau de nuit de la feuille de match (feuille.css), posé dans le jour. Ce qu’est Baromatch, pour qui, où, à qui
+   écrire, le kit en trois pièces à prendre, ce que Baromatch n’est pas. Deux volets en figures (18) ; aucun titre en capitales ;
+   le seul bouton ambre de la page est « Écrire pour la presse ». Sans script, tout y est ; le bandeau (feuille.js) la remplace
+   quand elle est sortie de l’écran. */
+.tableau--fiche { grid-area: fiche; min-width: 0; padding: 14px 0 6px; }
+.tableau--fiche .tableau__tete { margin: 0 16px; }
+.presse .fiche { margin: 0 16px; }
+.fiche__ligne { display: grid; gap: 2px 16px; padding: 8px 0; border-top: 1px solid var(--trait); }
+.fiche__ligne:first-child { border-top: 0; }
+.fiche dt { color: var(--texte-discret); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.02em; }
+.fiche dd { min-width: 0; margin: 0; color: var(--texte); font-size: 0.9375rem; line-height: 1.4; }
+.fiche dd a { color: var(--texte); }
+.fiche__ligne--chiffre dd { display: flex; align-items: center; gap: 14px; }
+.fiche__ligne--chiffre .tableau__heure { flex: none; width: 4.2rem; }
+.fiche__ligne--chiffre .volets { --l: 1.8rem; --jeu: 4px; padding: 0; }
+.fiche__ligne--chiffre dd > span:last-child { max-width: 22rem; }
+.fiche__dit { display: block; }
+.fiche__adresse { display: flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; overflow-wrap: anywhere; }
+.fiche__boutons { display: grid; grid-template-columns: fit-content(100%); gap: 8px; margin-top: 2px; }
+.fiche .capsule, .fiche .presse__bouton { min-height: 44px; padding-block: 6px; }
+.fiche .capsule { background: var(--ambre); color: var(--nuit); }
+.fiche .presse__bouton { background: transparent; border-color: rgba(255, 255, 255, 0.6); color: var(--texte); }
+.fiche .presse__bouton:hover { background: rgba(255, 255, 255, 0.1); color: var(--texte); }
+.fiche__kit { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.fiche__kit a { display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 76px; padding: 8px 6px; border-radius: 12px; background: rgba(255, 255, 255, 0.07); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); font-size: 0.8125rem; font-weight: 650; line-height: 1.2; text-align: center; text-decoration: none; }
+.fiche__kit a:hover { background: rgba(255, 255, 255, 0.12); }
+.fiche__kit img { display: block; width: auto; max-width: 100%; height: 34px; object-fit: contain; }
+.fiche__kit li:first-child img { width: 100%; max-width: 6.5rem; padding: 6px 8px; border-radius: 6px; background: #FFFDF8; }
+.fiche__kit li:nth-child(2) img { height: 34px; border-radius: 5px; }
+.fiche__lecture { position: relative; display: block; width: 34px; height: 34px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.5); }
+.fiche__lecture::after { content: ""; position: absolute; left: 13px; top: 9px; border: solid transparent; border-width: 8px 0 8px 12px; border-left-color: var(--texte); }
+.fiche__etiquettes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(7rem, 100%), 1fr)); gap: 0 12px; margin: 4px 0 0; padding: 0; list-style: none; }
+.fiche__etiquettes a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; color: var(--texte-doux); font-size: 0.875rem; font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; }
+.fiche__kit-lien { display: inline-flex; align-items: center; min-height: 44px; padding-block: 4px; text-decoration: underline; text-underline-offset: 0.2em; }
+.fiche__nest-pas { display: inline-flex; align-items: center; min-height: 44px; padding-block: 4px; text-decoration: underline; text-underline-offset: 0.2em; }
+/* Le kit : trois pièces côte à côte seulement quand leur ligne a 20 rem de large au moins (en rem : la largeur suit le texte
+   agrandi) ; sinon l’une sous l’autre, et « Écran de démonstration » reste dans sa pièce. */
+.fiche dd:has(> .fiche__kit) { container-type: inline-size; }
+@container (max-width: 19.99rem) { .fiche__kit { grid-template-columns: minmax(0, 1fr); } }
+@container presse (min-width: 36rem) and (max-width: 56.24rem) { .fiche__boutons { grid-template-columns: repeat(2, max-content); } }
+/* Sur un téléphone, la ligne d’écriture se lit sans son nom : « Le fondateur te répond. » porte la ligne (le nom reste pour les lecteurs d’écran). */
+@container presse (max-width: 56.24rem) { .fiche__ligne:first-child dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+@container presse (min-width: 56.25rem) {
+  .tableau--fiche { padding: 18px 0 10px; }
+  .tableau--fiche .tableau__tete { margin: 0 28px; }
+  .presse .fiche { margin: 0 28px; }
+  .fiche__ligne { grid-template-columns: 7.25rem minmax(0, 1fr); padding: 14px 0; }
+  .fiche__ligne--chiffre dd { align-items: flex-start; }
+  .fiche__kit a { min-height: 96px; }
+  .fiche__kit img, .fiche__lecture { height: 40px; } .fiche__lecture { width: 40px; }
+}
 .presse [id] { scroll-margin-top: 16px; }
 
 /* ---------- Une section du kit ---------- */
@@ -260,6 +299,14 @@
 .presse .document__date { margin-top: 22px; }
 
 @media (forced-colors: active) {
-  .presse__bouton, .presse__fichiers a, .presse__sommaire a, .presse__disque, .presse .capsule { border: 1px solid CanvasText; }
+  .presse__bouton, .presse__fichiers a, .fiche__kit a, .presse__disque, .presse .capsule { border: 1px solid CanvasText; }
   .presse__apercu, .presse__disque { forced-color-adjust: none; }
 }
+
+
+/* Une seule couleur de marque en vue : le point ambre de « Préviens-moi » s’efface ici, le bouton « Écrire pour la presse » reste le seul ambre (MUST 9). */
+.entete__attente::before{ display: none; }
+/* Au téléphone, le bandeau replié part d'un coup : un bouton qui glisse sous le bandeau du bas pendant 240 ms y reste « visible » (il couvrirait le menu). */
+@media screen and (min-width: 22.5em) and (max-width: 44.99em) and (min-height: 25em){ .bandeau:not(.est-la), .bandeau:not(.est-la) .bandeau__barre{ transition: none; } }
+/* « Réduire les animations » : rien ne glisse, le bandeau n’attend donc pas 240 ms (le retard de sa visibilité, feuille.css) pour se cacher : aucune transition. */
+@media (prefers-reduced-motion: reduce){ .bandeau, .bandeau:not(.est-la) .bandeau__barre{ transition: none; } }

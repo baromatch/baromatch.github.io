@@ -15,12 +15,11 @@
    - la lumière du match (.lumiere) : sa boîte fixe, derrière la page ; ses halos sont ici ;
    - à 1100 px et plus, l’ouverture prend au moins toute la hauteur de l’écran : rien de ce qui la suit n’est à l’écran
      en arrivant, et ces sections ont leurs règles ici ;
-   - ta salle, ce soir (.salle-soir) : le titre, l’heure, le récit, la boîte de la scène, les chiffres, les boutons et
-     la légende. Les textes sont dans leur état de 21:00 dès le HTML ; avec un script et sans « réduire les
-     animations », ils s’affichent d’abord à 17:00 (@media (scripting: enabled)), puis pour-les-bars.js remplit la
-     salle jusqu’au coup d’envoi la première fois qu’on la voit ; avec « réduire les animations » ou sans script, elle
-     reste à 21:00. Les boutons sont dans le HTML, inactifs tant que le script ne les a pas branchés (rien n’apparaît ni
-     ne bouge à son arrivée). La scène elle-même (le sol, le mur, les sièges) est ici ;
+   - ta salle, ce soir (.salle-soir, le tableau lui-même) : l’heure et les chiffres de la phrase, la boîte de la scène, les boutons et
+     la légende. Les textes et les sièges sont dans leur état de 21:00 dès le HTML et la feuille, avec ou sans
+     script, avec ou sans « réduire les animations » ; la salle ne se joue que si on le demande (« Rejouer »,
+     pour-les-bars.js : de 17:00 au coup d’envoi). Les boutons sont dans le HTML, inactifs tant que le script ne les a
+     pas branchés (rien n’apparaît ni ne bouge à son arrivée). La scène elle-même (le sol, le mur, les sièges) est ici ;
    - à côté de « Pour les bars », le lien du fan arrivé ici par erreur (sa marge négative lui donne 44 px à toucher
      sans grandir la ligne) ; sous la phrase d’ouverture, la ligne d’état ; sous les boutons, la phrase du prix ;
    - la carte du formulaire (opaque : la lumière ne passe pas sous les champs) et la mise en page du formulaire
@@ -38,22 +37,20 @@
    avec elle. Ils ne bougent qu’avec le défilement, jamais d’eux-mêmes (hors leur allumage, moins de 1,5 s) ; avec
    « réduire les animations », seule leur force change. */
 .lumiere{ --h: 0.45; }
-.lumiere::before, .lumiere::after{ content: ""; position: absolute; inset: -6vmax; }
+.lumiere::before{ content: ""; position: absolute; inset: -6vmax; }
 .lumiere::before{ background: radial-gradient(circle 55vmax at 6vmax -1vmax, rgba(15, 139, 126, 0.55), transparent), radial-gradient(circle 50vmax at calc(100% - 4vmax) 6vmax, rgba(58, 63, 168, 0.6), transparent); opacity: calc(0.4 + 0.4 * var(--h)); }
-.lumiere::after{ background: radial-gradient(circle 50vmax at 66vmax calc(100% + 16vmax), rgba(255, 177, 61, 0.42), transparent); opacity: calc(0.15 + 0.5 * var(--h)); }
 @keyframes pb-allumer { from { opacity: 0; } }
 @media (prefers-reduced-motion: no-preference) {
-.lumiere::before, .lumiere::after{ will-change: transform, opacity; }
+.lumiere::before{ will-change: transform, opacity; }
 .lumiere::before{ transform: translate3d(0, calc(var(--h) * -4vmax), 0); animation: pb-allumer 900ms ease-out; }
-.lumiere::after{ transform: translate3d(0, calc(var(--h) * -7vmax), 0); animation: pb-allumer 1400ms ease-out; }
 }
 /* ---------- Ta salle, ce soir : la scène ---------- */
 /* La boîte de la scène (.salle, sa hauteur) et la légende sont dans le style de la page, et le sol y est caché : la
    scène se dessine ici, quand ce fichier arrive, sans rien pousser (elle est aria-hidden : les chiffres, le récit et
    la légende disent la même chose en mots). Une perspective CSS, aucune bibliothèque : le sol est incliné (rotateX,
    rotateZ), le mur se lève (rotateX -90°), les sièges sortent du sol selon leur état (translateZ). Les pastilles de la
-   légende, à leur place dès le premier affichage, prennent ici les couleurs des sièges, en même temps qu’eux. À 17:00
-   (le script pas encore là), les sièges qui seront pris sont en ligne. */
+   légende, à leur place dès le premier affichage, prennent ici les couleurs des sièges, en même temps qu’eux. Les sièges
+   sont à leur état de 21:00 d’emblée, avant comme après le script. */
 .salle{ overflow-x: clip; perspective: 1100px; perspective-origin: 50% 10%; }
 .salle__sol{ visibility: visible; position: absolute; left: 50%; top: 50%; width: 440px; height: 300px; margin: -150px 0 0 -220px; border-radius: 26px; transform-style: preserve-3d; transform: scale(0.55) rotateX(56deg) rotateZ(-30deg); background: radial-gradient(120% 90% at 30% 20%, rgba(255, 177, 61, 0.12), transparent 60%), linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.025)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 0 80px rgba(0, 0, 0, 0.55); }
 @media (min-width: 360px) {
@@ -88,10 +85,6 @@
 .salle i[data-e=s], .salle-soir__legende i[data-e=s]{ background: radial-gradient(circle at 38% 32%, #FFFFFF, #C9CEDE 70%); box-shadow: 0 0 12px rgba(255, 255, 255, 0.32); }
 .salle i[data-e=s]{ transform: translateZ(9px); }
 .salle-soir__legende i[data-e=l]{ box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.34); }
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-.salle-soir:not([data-vivant]) .salle i:is([data-e=a], [data-e=g]){ box-shadow: inset 0 0 0 1.5px rgba(255, 177, 61, 0.9); background: rgba(255, 177, 61, 0.12); transform: translateZ(1px); }
-.salle-soir:not([data-vivant]) .salle i[data-e=s]{ box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.24); background: none; transform: translateZ(1px); }
-}
 @keyframes pb-salle { from { opacity: 0; translate: 0 18px; } }
 @media (prefers-reduced-motion: no-preference) {
 /* Sur la boîte de la scène, pas sur le sol : une opacité en cours sur le sol l’aplatirait (plus de mur, plus de relief). */
@@ -132,18 +125,34 @@
 .marche__titre{ margin: 0; font-size: 1.375rem; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; }
 .marche__etape p:not(.marche__numero){ margin: 10px 0 0; color: var(--texte-doux); font-size: 1rem; }
 /* ---------- Les vraies conditions ---------- */
-.conditions__liste{ display: grid; gap: 10px; margin: 32px 0 0; }
-@media (min-width: 720px) {
-.conditions__liste{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 48px; }
-.conditions__liste li:last-child:nth-child(odd){ grid-column: 1 / -1; }
-}
-@media (min-width: 1100px) {
-.conditions__liste{ grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.conditions__liste li:last-child:nth-child(odd){ grid-column: auto; }
-.conditions__liste li:last-child:nth-child(3n + 1){ grid-column: 1 / -1; }
-}
-.conditions__liste li{ padding: 18px 20px; border-radius: 20px; background: var(--verre); box-shadow: inset 0 0 0 1px var(--verre-bord), var(--verre-reflet); color: var(--texte-doux); }
+.conditions__liste{ margin: 32px 0 0; padding: 0; list-style: none; border-radius: 24px; background: var(--carte); box-shadow: inset 0 0 0 1px var(--trait), var(--ombre-carte); overflow: hidden; }
+.conditions__liste li{ padding: 16px 22px; border-top: 1px solid var(--trait); color: #2A2D38; font-size: 1rem; line-height: 1.45; }
+.conditions__liste li:first-child{ border-top: 0; }
+.conditions__liste li.fort{ padding: 22px; color: #2A2D38; font-size: 1.0625rem; }
 .conditions__liste strong{ display: block; margin-bottom: 4px; color: var(--texte); font-size: 1.125rem; font-weight: 800; line-height: 1.25; }
+/* Les trois engagements en gras prennent leur grande taille seulement quand l’élément est large en rem (10 rem de texte au moins) :
+   le texte agrandi (200 %) rétrécit cette largeur en rem, et « Sans engagement. » reste sur sa ligne, sans que son point tombe seul. */
+.conditions__liste li.fort{ container-type: inline-size; }
+@container (min-width: 10rem) { .conditions__liste li.fort strong{ font-size: 1.375rem; line-height: 1.15; } }
+@media (min-width: 720px) {
+.conditions__liste{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 48px; }
+.conditions__liste li{ grid-column: 1 / -1; padding: 18px 28px; }
+.conditions__liste li.fort{ grid-column: auto; padding: 28px; border-top: 0; border-left: 1px solid var(--trait); }
+.conditions__liste li.fort:first-child{ border-left: 0; }
+.conditions__liste li.fort + li:not(.fort){ border-top: 1px solid var(--trait); }
+}
+/* Trois colonnes seulement quand la section est assez large en rem : à 720 px et plus, le texte agrandi (150 %, 200 %) les
+   rétrécit en rem et un engagement en gras (« Sans engagement. ») se coupait au milieu d’un mot. Sous 41 rem de large, ils
+   retournent l’un sous l’autre, comme sous 720 px. */
+@media (min-width: 720px) { .conditions{ container: conditions / inline-size; } }
+@container conditions (max-width: 40.99rem) {
+.conditions .conditions__liste{ display: block; }
+.conditions .conditions__liste li{ padding: 16px 22px; }
+.conditions .conditions__liste li.fort{ padding: 22px; border-left: 0; border-top: 1px solid var(--trait); }
+.conditions .conditions__liste li.fort:first-child{ border-top: 0; }
+}
+.conditions__suite{ margin: 8px 0 0; }
+.lien-calme{ display: inline-flex; align-items: center; min-height: 44px; color: var(--texte); font-weight: 650; text-decoration: underline; text-decoration-color: rgba(10, 11, 16, 0.4); text-underline-offset: 0.2em; }
 /* Les liens dans le texte (comment on choisit les bars, le formulaire depuis les conditions, l’affiche de la semaine,
    l’e-mail et la Confidentialité des questions) : neutres, soulignés. L’ambre reste aux boutons de la page, et aux
    liens du bas, qui sont l’action du fan et du partenaire. */
@@ -303,7 +312,7 @@
 .jour .lumiere{ opacity: 0.14; }
 /* Les cartes sont blanches sur le crème : un filet et l’ombre douce de l’accueil (--ombre-carte), à la place du reflet de verre,
    qui est blanc sur du blanc. */
-.jour :is(.conditions__liste li, .marche__etape, .regard__carte, .atout--offre){ box-shadow: inset 0 0 0 1px var(--verre-bord), var(--ombre-carte); }
+.jour :is(.marche__etape, .regard__carte, .atout--offre){ box-shadow: inset 0 0 0 1px var(--verre-bord), var(--ombre-carte); }
 /* Le numéro d’une étape : un disque de nuit, son chiffre clair (il suivait --texte, du bleu nuit sur du bleu nuit). */
 .jour .marche__numero span{ color: #F7F7F9; box-shadow: none; }
 /* Les liens dans le texte : le même souligné, en bleu nuit. */
@@ -322,8 +331,6 @@
 .jour .courriel--second .capsule:hover, .jour .courriel:not([hidden]):not(.courriel--second) ~ .panier__envoyer:not([aria-disabled="true"]):hover{ background: color-mix(in srgb, var(--fond-releve) 82%, var(--texte)); color: var(--texte); }
 /* ---------- Direction B : une page calme, à lire en une minute ---------- */
 /* Les conditions : un bloc plat et clair, sans lueur ni verre (les conditions en mots, une par ligne). */
-.jour .conditions__liste li{ background: var(--carte); box-shadow: inset 0 0 0 1px var(--trait); color: #2A2D38; }
-.jour .conditions__liste li strong{ color: var(--texte); }
 .jour .pour-bars .ouverture-bars__texte, .jour .pour-bars .chapo, .jour .pour-bars .moment__liste, .jour .pour-bars .marche p, .jour .pour-bars .regard li{ color: #2A2D38; }
 /* Téléphone : les écrans de la Console et de l'appli défilent de côté au lieu de s'empiler. */
 @media (max-width: 959px) {
@@ -339,3 +346,47 @@
 .kit__titre{ margin: 0; font-size: 1.25rem; font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; }
 .kit__piece p{ margin: 10px 0 0; color: var(--texte-doux); font-size: 1rem; }
 .kit__lien{ display: inline-flex; align-self: flex-start; align-items: center; min-height: 44px; margin-top: auto; padding-top: 8px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- Le kit : l'affiche de démonstration, son vrai geste (le match qu'on diffuse se coche, une fois) ---------- */
+.kit__scene{ display: grid; gap: 28px; margin-top: 32px; }
+.kit__scene .kit__liste{ margin: 0; }
+@media (min-width: 900px){ .kit__scene{ grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 48px; align-items: center; } .kit__scene .kit__liste{ grid-template-columns: minmax(0, 1fr); } }
+.affiche-demo{ margin: 0; }
+.affiche-demo .legende{ margin-top: 30px; }
+.affiche-demo__papier{ position: relative; display: grid; gap: 10px; max-width: 18rem; margin: 0 auto; padding: 20px 20px 18px; border-radius: 6px; background: #FFFDF8; box-shadow: inset 0 0 0 1px rgba(10, 11, 16, 0.12), 0 2px 3px rgba(10, 11, 16, 0.14), 0 16px 24px -20px rgba(70, 38, 4, 0.5); color: var(--nuit); }
+.affiche-demo__titre{ font-size: 1.5rem; font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; }
+.affiche-demo__exemple{ position: absolute; top: 20px; right: 16px; font-size: 0.75rem; font-style: normal; font-weight: 700; letter-spacing: 0.04em; color: #4B4E5A; }
+.affiche-demo__ligne{ display: flex; align-items: center; gap: 10px; min-height: 30px; font-size: 0.9375rem; font-weight: 650; }
+.affiche-demo__ligne u{ position: relative; flex: none; width: 20px; height: 20px; border-radius: 4px; box-shadow: inset 0 0 0 2px #14161F; }
+.affiche-demo__ligne u::after{ content: ""; position: absolute; left: 6px; top: 1px; width: 6px; height: 12px; border: solid #14161F; border-width: 0 3px 3px 0; transform: rotate(40deg); }
+.affiche-demo__ligne s{ flex: 1; height: 8px; border-radius: 4px; background: rgba(10, 11, 16, 0.12); }
+.affiche-demo__ligne--vide u::after{ display: none; }
+.affiche-demo__qr{ justify-self: end; width: 44px; height: 44px; margin-top: 6px; background: repeating-conic-gradient(#14161F 0 25%, #FFFDF8 0 50%) 0 0 / 11px 11px; box-shadow: 0 0 0 3px #FFFDF8, 0 0 0 4px rgba(10, 11, 16, 0.2); }
+[data-vu-vivant] .affiche-demo:not(.est-vu) .affiche-demo__ligne:first-of-type u::after{ opacity: 0; }
+@media (prefers-reduced-motion: no-preference){ .affiche-demo.est-vu .affiche-demo__ligne:first-of-type u::after{ animation: coche 320ms cubic-bezier(0.2, 0.8, 0.2, 1) 500ms both; } }
+@keyframes coche{ from{ opacity: 0; transform: rotate(40deg) scale(0.4); } to{ opacity: 1; transform: rotate(40deg) scale(1); } }
+@media (prefers-reduced-motion: reduce){ [data-vu-vivant] .affiche-demo:not(.est-vu) .affiche-demo__ligne:first-of-type u::after{ opacity: 1; } }
+
+/* Un rayon fixe : sur deux lignes (texte agrandi), pas d’ovale. */
+.pas { border-radius: 28px; background: var(--verre); box-shadow: inset 0 0 0 1px var(--verre-bord); }
+.pas__bouton, .lecture__bouton { padding: 0; border: 0; border-radius: 50%; background: var(--verre-fort); box-shadow: inset 0 0 0 1px var(--verre-bord-fort); color: var(--texte); font: inherit; font-size: 1.375rem; font-weight: 800; line-height: 1; cursor: pointer; }
+.pas__bouton:disabled, .lecture__bouton:disabled, .lecture__heure input:disabled { opacity: 0.45; cursor: default; }
+
+.lecture__heure { display: inline-flex; flex-wrap: wrap; max-width: 100%; align-items: center; gap: 10px; min-height: 44px; color: var(--texte-doux); font-size: 0.875rem; }
+.lecture__heure input { width: 140px; max-width: 100%; height: 44px; margin: 0; accent-color: var(--ambre); }
+/* Le bandeau : la ligne tient à côté du bouton ; sur un téléphone, la seconde moitié s'efface (jamais de texte qui passe sous le bouton). */
+@container (max-width: 34rem){ .bandeau__plus{ display: none; } }
+/* Au téléphone, le bandeau replié part d'un coup : un bouton qui glisse sous le bandeau du bas pendant 240 ms y reste « visible » (il couvrirait le menu). */
+@media screen and (min-width: 22.5em) and (max-width: 44.99em) and (min-height: 25em){ .bandeau:not(.est-la), .bandeau:not(.est-la) .bandeau__barre{ transition: none; } }
+/* La salle est dans le tableau : à droite des heures à l'ordinateur (sa boîte est dans le style de la page), sous elles au téléphone. */
+.salle-soir__legende{ color: var(--texte-doux); }
+.salle-soir__legende i{ border-radius: 50%; }
+@container tableau (max-width: 34rem){ .veillee__salle .salle__sol{ transform: scale(0.7) rotateX(56deg) rotateZ(-30deg); } }
+@container tableau (min-width: 34rem){ .veillee__salle .salle__sol{ transform: scale(0.44) rotateX(56deg) rotateZ(-30deg); } }
+@container tableau (min-width: 50rem){ .veillee__salle .salle__sol{ transform: scale(0.62) rotateX(56deg) rotateZ(-30deg); } }
+/* La phrase des chiffres garde la place de son état le plus long (21:00) : « Rejouer » ne pousse rien d'une ligne à l'autre. */
+.veillee__dits{ display: grid; }
+.veillee__dits > *{ grid-area: 1 / 1; }
+.veillee__dits::after{ content: attr(data-max); grid-area: 1 / 1; visibility: hidden; font-size: 0.9375rem; font-weight: 600; line-height: 1.35; font-variant-numeric: tabular-nums; }
+/* Le tableau est de nuit (le jour redéfinit le verre pour le clair) : ses boutons et sa légende gardent le verre de la nuit. */
+.tableau--bars{ --verre: rgba(255, 255, 255, 0.07); --verre-fort: rgba(255, 255, 255, 0.10); --verre-bord: rgba(255, 255, 255, 0.14); --verre-bord-fort: rgba(255, 255, 255, 0.22); }

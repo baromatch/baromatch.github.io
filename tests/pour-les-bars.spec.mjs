@@ -144,7 +144,7 @@ test.describe('ce que la page dit', () => {
       ogImage: [`${ORIGINE}${IMAGE_OG}`],
       ogImageAlt: [IMAGE_OG_ALT],
       twitter: ['summary_large_image', '@baromatchapp'],
-      feuilles: ['/styles.css', '/pour-les-bars.css'],
+      feuilles: ['/styles.css', '/feuille.css', '/pour-les-bars.css'],
       police: [['/fonts/bricolage-grotesque.woff2', 'font']],
     });
     // La feuille de la page n’est chargée que par elle.
@@ -355,9 +355,11 @@ test.describe('ce qu’un patron pressé lit sans chercher', () => {
     expect(MARQUE.appli.ouverte, 'l’appli est ouverte : réécrire la ligne « Les fans ne réservent pas encore » de pour-les-bars.html').toBe(false);
     await expect(ouverture.locator('.ouverture-bars__etat')).toHaveText('Les fans ne réservent pas encore : on prépare l’ouverture avec les premiers bars.');
     // Un seul bouton « Proposer mon bar » dans la page, et à côté de lui l’affiche gratuite, sans compte.
-    const boutons = page.locator('main a[href="#proposer"]');
+    // Un seul bouton plein ; le lien calme, au bout des conditions, est à l’autre bout de la page.
+    const boutons = page.locator('main a.capsule[href="#proposer"]');
     await expect(boutons).toHaveCount(1);
     await expect(boutons).toHaveText('Proposer mon bar');
+    await expect(page.locator('main a[href="#proposer"]')).toHaveCount(2);
     const affiche = ouverture.locator('.actions a[href="/matchs/affiche/"]');
     await expect(affiche).toHaveText('Affiche gratuite pour ton comptoir, sans compte');
     expect(existsSync('matchs/affiche/index.html') || readFileSync('generateur/affiche.mjs', 'utf8').includes('/matchs/affiche/')).toBe(true);
@@ -382,10 +384,10 @@ test.describe('ce qu’un patron pressé lit sans chercher', () => {
       await expect(page.locator('.ouverture-bars__prix')).toHaveText(CONDITIONS_COURTES);
       await expect(page.locator('.ouverture-bars__prix')).toBeInViewport({ ratio: 1 });
       await expect(page.locator('.ouverture-bars .actions .capsule')).toBeInViewport({ ratio: 1 });
-      // Le prix se voit : la couleur du texte (le bleu nuit du jour, jamais l’ambre), en gras, à la taille du texte courant.
+      // Le prix se voit : la couleur du texte (le bleu nuit du jour, jamais l’ambre), en gras, d’au moins 15 px (sous le bouton, avec « Réponse sous 48 h » et « Rien sans ton accord écrit »).
       const prix = await page.locator('.ouverture-bars__prix').evaluate((p) => {
         const style = getComputedStyle(p);
-        return { couleur: style.color, gras: Number(style.fontWeight) >= 600, taille: style.fontSize === getComputedStyle(document.body).fontSize };
+        return { couleur: style.color, gras: Number(style.fontWeight) >= 600, taille: parseFloat(style.fontSize) >= 15 };
       });
       expect(prix).toEqual({ couleur: 'rgb(10, 11, 16)', gras: true, taille: true });
     });
@@ -393,10 +395,10 @@ test.describe('ce qu’un patron pressé lit sans chercher', () => {
 
   // Le titre se coupe comme sur l’image de partage (IMAGE_OG) : deux lignes sur ordinateur, en colonne unique (1024 px)
   // comme dans la colonne de gauche (dès 1100 px). Là, sa taille suit la colonne, min(5rem, 6.6vw) : la seconde ligne
-  // garde au moins 10 px de marge, barre de défilement comprise. Au téléphone, rien ne change : 13,4vw, trois lignes.
+  // garde au moins 10 px de marge, barre de défilement comprise. Au téléphone : 12vw (la police de secours et Bricolage Grotesque coupent le titre au même endroit), trois lignes.
   const DEUX_LIGNES = ['Les soirs de match,', 'ton bar sur Baromatch.'];
   for (const [largeur, lignes, taille] of [
-    [360, ['Les soirs de match,', 'ton bar', 'sur Baromatch.'], '48.24px'],
+    [360, ['Les soirs de match,', 'ton bar', 'sur Baromatch.'], '43.2px'],
     [1024, DEUX_LIGNES], [1100, DEUX_LIGNES], [1280, DEUX_LIGNES], [1440, DEUX_LIGNES], [1920, DEUX_LIGNES],
   ]) {
     test(`à ${largeur} px, le titre tient sur ${lignes.length} lignes : « ${lignes.join(' / ')} »`, async ({ page }) => {
@@ -519,7 +521,7 @@ test.describe('ce qu’un patron pressé lit sans chercher', () => {
     await page.goto(PAGE);
     await pret(page);
     expect(await page.$$eval('main a[href="#proposer"]', (liens) => liens.map((a) => [a.closest('section').className.split(' ')[0], a.className, a.textContent.trim()])))
-      .toEqual([['ouverture-bars', 'capsule', 'Proposer mon bar']]);
+      .toEqual([['ouverture-bars', 'capsule', 'Proposer mon bar'], ['conditions', 'lien-calme', 'Proposer mon bar']]);
     // Le formulaire est là, à l’ancre du bouton.
     await expect(page.locator('#proposer #demande')).toHaveCount(1);
     const fonds = await page.$$eval('.ouverture-bars button, .ouverture-bars a', (cibles) => cibles.map((c) => getComputedStyle(c).backgroundColor));
@@ -654,7 +656,7 @@ test.describe('ce que la page charge', () => {
     expect(SOURCE.match(/<[^>]+\son[a-z]+\s*=/gi)).toBeNull();
     const scripts = [...SOURCE.matchAll(/<script\b([^>]*)>/gi)].map(([, attributs]) => attributs.trim());
     expect(scripts.filter((a) => a !== 'type="application/ld+json"')).toEqual([
-      ...(MESURE.active ? [`src="/mesure.js" data-mesure="${MESURE.adresse}" defer`] : []), 'src="/pour-les-bars-amorce.js" defer',
+      ...(MESURE.active ? [`src="/mesure.js" data-mesure="${MESURE.adresse}" defer`] : []), 'src="/feuille.js" defer', 'src="/pour-les-bars-amorce.js" defer',
     ]);
   });
 });
@@ -673,7 +675,8 @@ test.describe('le premier écran d’abord', () => {
     .map(([e, b]) => {
       const haut = Math.max(b.top, 0);
       const bas = Math.min(b.bottom, window.innerHeight);
-      return `${e.tagName.toLowerCase()}.${e.getAttribute('class') ?? ''} ${Math.round(b.left)},${Math.round(haut)} ${Math.round(b.width)}×${Math.round(bas - haut)}`;
+      // « est-vu » : la classe que le script pose quand une heure du tableau paraît ; elle ne bouge aucune boîte.
+      return `${e.tagName.toLowerCase()}.${(e.getAttribute('class') ?? '').replace(' est-vu', '')} ${Math.round(b.left)},${Math.round(haut)} ${Math.round(b.width)}×${Math.round(bas - haut)}`;
     }));
   // Les boîtes qui ont bougé de plus de `tolerance` pixels entre deux relevés.
   const bougees = (avant, apres, tolerance) => {
@@ -719,10 +722,10 @@ test.describe('le premier écran d’abord', () => {
     };
   });
 
-  test('dans la tête, une seule feuille bloque (styles.css) ; pour-les-bars.css n’y est que pour qui n’a pas JavaScript, et le HTML compressé arrive en deux allers-retours', () => {
+  test('dans la tête, deux feuilles bloquent (styles.css et la feuille de match, feuille.css : le tableau de la soirée est au premier écran à l’ordinateur) ; pour-les-bars.css n’y est que pour qui n’a pas JavaScript, et le HTML compressé arrive en deux allers-retours', () => {
     const tete = SOURCE.slice(0, SOURCE.indexOf('</head>'));
     const sansNoscript = tete.replace(/<noscript>[\s\S]*?<\/noscript>/g, '');
-    expect([...sansNoscript.matchAll(/<link\b[^>]*\brel="stylesheet"[^>]*>/g)].map(([lien]) => lien)).toEqual(['<link rel="stylesheet" href="/styles.css">']);
+    expect([...sansNoscript.matchAll(/<link\b[^>]*\brel="stylesheet"[^>]*>/g)].map(([lien]) => lien)).toEqual(['<link rel="stylesheet" href="/styles.css">', '<link rel="stylesheet" href="/feuille.css">']);
     expect([...tete.matchAll(/<noscript>([\s\S]*?)<\/noscript>/g)].map(([, contenu]) => contenu)).toEqual(['<link rel="stylesheet" href="/pour-les-bars.css">']);
     expect(SOURCE.slice(SOURCE.indexOf('</head>')).match(/<link\b/g)).toBeNull();
     // Le HTML est la première chose qu’attend le téléphone. GitHub Pages le sert compressé en gzip, et Lighthouse se
@@ -1006,9 +1009,11 @@ test.describe('sans JavaScript', () => {
     await expect(page.locator('#demande')).toBeHidden();
     await verifierLeSecours(page);
     // Ce qu’un robot doit lire est dans le HTML, sans script.
-    await expect(page.locator('.ouverture-bars .salle-soir .kpi')).toHaveCount(5);
+    await expect(page.locator('.salle-soir .veillee__dit')).toHaveText('41 dans le bar à 21:00. 23 arrivés avec Baromatch, 18 sans réservation, 7 encore attendus.');
+    await expect(page.locator('.salle-soir [data-v]')).toHaveCount(4);
     await expect(page.locator('.marche__etape')).toHaveCount(3);
-    await expect(page.locator('.conditions__liste li')).toHaveCount(7);
+    await expect(page.locator('.conditions__liste li')).toHaveCount(8);
+    await expect(page.locator('.conditions__liste li.fort')).toHaveCount(3);
     await expect(page.locator('.questions details')).toHaveCount(5);
     await expect(page.locator('.formulaire__ailleurs a[href="mailto:contact@baromatch.fr"]')).toBeVisible();
   });
@@ -1065,23 +1070,24 @@ test.describe('pas de défilement de côté', () => {
   }
 });
 
-// « Ta salle, ce soir » avec le texte agrandi (WCAG 1.4.4) : les mots des chiffres ne se coupent jamais au milieu, et
-// la salle ne saute pas pendant que la soirée se joue (le récit garde la hauteur du plus long, 19:00).
+// « Ta salle, ce soir », dans le tableau, avec le texte agrandi (WCAG 1.4.4) : les mots de la phrase des chiffres ne se
+// coupent jamais au milieu, et le tableau ne saute pas pendant que la soirée se joue.
 test.describe('ta salle, ce soir, au téléphone et avec le texte agrandi', () => {
   for (const [largeur, texte] of [[320, 100], [360, 100], [375, 100], [414, 100], [1280, 100], [320, 200], [414, 200]]) {
-    test(`à ${largeur} px, texte à ${texte} % : aucun mot des chiffres ne se coupe ; la salle garde sa hauteur de 17:00 à 21:30`, async ({ page }) => {
+    test(`à ${largeur} px, texte à ${texte} % : aucun mot des chiffres ne se coupe ; le tableau garde sa hauteur de 21:00 à 21:30`, async ({ page }) => {
       await page.setViewportSize({ width: largeur, height: 800 });
       await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.clock.install();
       await page.goto(PAGE);
       await pret(page);
       await page.evaluate((p) => { document.documentElement.style.fontSize = `${p}%`; }, texte);
-      // Chaque mot affiché des tuiles, hors chiffres : une seule ligne chacun.
-      const coupes = await page.$$eval('.kpi', (liste) => liste.flatMap((kpi) => {
+      // Chaque mot affiché de la phrase des chiffres : une seule ligne chacun.
+      const coupes = await page.$$eval('.veillee__dit', (liste) => liste.flatMap((kpi) => {
         const textes = [];
         const parcours = document.createTreeWalker(kpi, NodeFilter.SHOW_TEXT);
         while (parcours.nextNode()) {
           const noeud = parcours.currentNode;
-          if (!noeud.parentElement.closest('b') && noeud.parentElement.getClientRects().length) textes.push(noeud);
+          if (noeud.parentElement.getClientRects().length) textes.push(noeud);
         }
         return textes.flatMap((noeud) => [...noeud.nodeValue.matchAll(/\S+/g)].filter((mot) => {
           const morceau = document.createRange();
@@ -1091,12 +1097,14 @@ test.describe('ta salle, ce soir, au téléphone et avec le texte agrandi', () =
         }).map((mot) => mot[0]));
       }));
       expect(coupes, 'mots coupés').toEqual([]);
-      const curseur = page.getByRole('slider', { name: 'L’heure' });
-      // Le récit et les chiffres (un mot qui passe au singulier) ne changent pas la hauteur de la salle.
-      const hauteurs = [];
-      for (const minute of ['0', '60', '120', '240', '270']) {
-        await curseur.fill(minute);
-        hauteurs.push(await page.locator('.salle-soir').evaluate((f) => Math.round(f.getBoundingClientRect().height)));
+      // La phrase et les chiffres (un mot qui passe au singulier) ne changent pas la hauteur du tableau : « Rejouer » avance
+      // d’un moment à l’autre (sans mouvement, toutes les 1,6 s), l’horloge est la nôtre.
+      const hauteur = () => page.locator('.salle-soir').evaluate((f) => Math.round(f.getBoundingClientRect().height));
+      const hauteurs = [await hauteur()];
+      await page.locator('#salle-jouer').click();
+      for (let moment = 0; moment < 5; moment += 1) {
+        hauteurs.push(await hauteur());
+        await page.clock.runFor(1700);
       }
       expect(new Set(hauteurs).size, hauteurs.join(' ')).toBe(1);
     });
@@ -1123,7 +1131,7 @@ test.describe('le mouvement', () => {
     expect(await enCours(page)).toEqual([]);
   });
 
-  // Ta salle, ce soir : ce qu’elle montre (l’heure, le récit, les cinq chiffres, l’état des 80 sièges, le curseur).
+  // Ta salle, ce soir, dans le tableau : ce qu’elle montre (l’heure, la phrase, ses quatre chiffres, les volets, la première heure, l’état des 80 sièges).
   const salle = (page) => page.evaluate(() => {
     const figure = document.querySelector('.salle-soir');
     const lire = (e) => e.innerText.replace(/\s+/g, ' ').trim();
@@ -1131,136 +1139,144 @@ test.describe('le mouvement', () => {
     figure.querySelectorAll('.salle__tables i').forEach((i) => { etats[i.dataset.e] = (etats[i.dataset.e] ?? 0) + 1; });
     return {
       heure: lire(figure.querySelector('.salle-soir__heure')),
-      recit: lire(figure.querySelector('.salle-soir__recit')),
-      chiffres: [...figure.querySelectorAll('.kpi b')].map(lire),
+      dit: lire(figure.querySelector('.veillee__dit')),
+      chiffres: [...figure.querySelectorAll('[data-v]')].map(lire),
+      volets: [...figure.querySelectorAll('.volet b')].map((b) => `${b.textContent}/${b.dataset.n}`).join(' '),
+      ouverte: lire(figure.querySelector('.etape p:last-child')),
       etats,
-      curseur: figure.querySelector('#salle-curseur').value,
     };
   });
   // À 21:00, les chiffres de la page Ce soir de la Console de démonstration.
   const A_21_H = {
     heure: '21:00',
-    recit: '21:00 · Coup d’envoi. Tu sais qui est là, et qui est encore attendu.',
-    chiffres: ['41/80', '23', '7', '18', '5/35'],
+    dit: '41 dans le bar à 21:00. 23 arrivés avec Baromatch, 18 sans réservation, 7 encore attendus.',
+    chiffres: ['41', '23', '18', '7'],
+    volets: '4/4 1/1',
+    ouverte: '17:00 · Tu ouvres 35 places sur Baromatch. Les 45 autres restent à toi.',
     etats: { a: 23, g: 7, e: 5, s: 18, l: 27 },
-    curseur: '240',
   };
   // À 21:30 : 3 des 7 fans attendus sont arrivés, et les 4 autres places gardées sont libérées, comptées absentes,
   // pas remises en ligne. Plus personne ne réserve depuis le coup d’envoi, mais comme la Console, la salle compte
   // toujours les 5 places en ligne pas prises.
   const A_21_H_30 = {
     heure: '21:30',
-    recit: '21:30 · Les places gardées sont libérées : une arrivée pas validée compte absente.',
-    chiffres: ['44/80', '26', '0', '18', '5/35'],
+    dit: '44 dans le bar à 21:30. 26 arrivés avec Baromatch, 18 sans réservation, 0 encore attendu.',
+    chiffres: ['44', '26', '18', '0'],
+    volets: '4/4 4/4',
+    ouverte: '17:00 · Tu ouvres 35 places sur Baromatch. Les 45 autres restent à toi.',
     etats: { a: 26, e: 5, s: 18, l: 31 },
-    curseur: '270',
   };
   // Les mots des chiffres, comme dans la Console : au singulier à 0 et 1.
-  const mots = (page) => page.$$eval('.kpi', (liste) => liste.map((k) => k.innerText.replace(k.querySelector('b').innerText, '').replace(/\s+/g, ' ').trim()));
+  const mots = (page) => page.$$eval('[data-mot]', (liste) => liste.map((m) => m.textContent));
   const deuxImages = (page) => page.evaluate(() => new Promise((r) => { requestAnimationFrame(() => requestAnimationFrame(r)); }));
 
-  test('sans réduction, la salle part de 17:00 et se joue d’elle-même jusqu’à 21:30 quand elle est à l’écran, une seule fois', async ({ page }) => {
-    // Chaque heure affichée, dans l’ordre, depuis que le script a la main.
-    await page.addInitScript(() => {
+  // La salle s’ouvre sur ses chiffres pleins et nommés (21:00), sans se jouer d’elle-même : la soirée se joue au toucher,
+  // de 17:00 à 21:30, avec son bouton pause ; les places sur Baromatch se règlent, et la salle répond.
+  test('la salle s’ouvre à 21:00, chiffres pleins ; « Rejouer » la joue de 17:00 à 21:30, avec sa pause ; les places sur Baromatch se règlent et la salle répond', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(PAGE);
+    await pret(page);
+    await expect(page.locator('.salle-soir')).toHaveAttribute('data-vivant', '');
+    expect(await salle(page)).toEqual(A_21_H);
+    await page.locator('.salle').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(700);
+    expect((await salle(page)).heure, 'rien ne se joue d’elle-même').toBe('21:00');
+    const jouer = page.locator('#salle-jouer');
+    await expect(jouer).toHaveAttribute('aria-label', 'Rejouer la soirée');
+    await expect(page.locator('#salle-reponse')).toHaveText('Les 45 autres restent à toi.');
+    // Chaque heure affichée, dans l’ordre, depuis le toucher.
+    await page.evaluate(() => {
       window.heures = [];
       new MutationObserver(() => {
-        const heure = document.querySelector('.salle-soir[data-vivant] .salle-soir__heure .v21')?.textContent;
+        const heure = document.querySelector('.salle-soir__heure .v21')?.textContent;
         if (heure && heure !== window.heures.at(-1)) window.heures.push(heure);
-      }).observe(document, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['data-vivant'] });
+      }).observe(document.querySelector('.salle-soir__heure'), { subtree: true, childList: true, characterData: true });
     });
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto(PAGE);
-    await pret(page);
-    await expect.poll(async () => (await salle(page)).heure, { timeout: 15_000 }).toBe('21:30');
-    expect(await salle(page)).toEqual(A_21_H_30);
-    expect(await mots(page)).toEqual(['dans le bar', 'arrivés avec Baromatch', 'encore attendu', 'sans réservation', 'places encore en ligne']);
-    const heures = await page.evaluate(() => window.heures);
-    expect(heures[0]).toBe('17:00');
-    expect(heures.length, heures.join(' ')).toBeGreaterThan(10);
-    expect([...heures].sort()).toEqual(heures);
-    await expect(page.locator('#salle-jouer')).toHaveAttribute('aria-label', 'Rejouer la soirée');
-    // Une seule fois : la salle sort de l’écran, y revient, et reste à 21:30.
-    await page.locator('#proposer').scrollIntoViewIfNeeded();
-    await deuxImages(page);
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await deuxImages(page);
-    await page.waitForTimeout(400);
-    expect((await salle(page)).heure).toBe('21:30');
-  });
-
-  test('la soirée qui se joue a son bouton pause ; les places sur Baromatch et l’heure se règlent, et alors elle ne se joue plus d’elle-même', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto(PAGE);
-    await pret(page);
-    const jouer = page.locator('#salle-jouer');
+    await jouer.click();
     await expect(jouer).toHaveAttribute('aria-label', 'Mettre la soirée en pause');
-    await expect.poll(async () => (await salle(page)).heure, { timeout: 10_000 }).not.toBe('17:00');
+    await expect.poll(async () => (await salle(page)).heure, { timeout: 10_000 }).not.toBe('21:00');
     await jouer.click();
     await expect(jouer).toHaveAttribute('aria-label', 'Reprendre la soirée');
     const arretee = (await salle(page)).heure;
     await page.waitForTimeout(600);
     expect((await salle(page)).heure).toBe(arretee);
-    // Les places sur Baromatch, de 5 en 5 : la salle et les chiffres suivent.
-    // Lu avec son nom : « 40 places sur Baromatch ».
-    const quota = page.locator('#salle-quota');
-    await page.getByRole('button', { name: '5 places en ligne de plus' }).click();
-    await expect(quota).toHaveText('40 places sur Baromatch');
-    expect((await salle(page)).chiffres[4]).toMatch(/\/40$/);
-    await page.getByRole('button', { name: '5 places en ligne de moins' }).click();
-    await expect(quota).toHaveText('35 places sur Baromatch');
-    // L’heure, au curseur : il se lit en heure, pas en minutes.
-    const curseur = page.getByRole('slider', { name: 'L’heure' });
-    await curseur.fill('120');
-    expect(await salle(page)).toMatchObject({ heure: '19:00', curseur: '120' });
-    await expect(curseur).toHaveAttribute('aria-valuetext', '19:00');
-    expect((await salle(page)).recit).toMatch(/^19:00 · La porte valide les arrivées d’un scan\./);
-    await curseur.fill('240');
-    expect(await salle(page)).toEqual(A_21_H);
-    // On y a touché : sortir de l’écran et revenir ne relance rien.
-    await page.locator('#proposer').scrollIntoViewIfNeeded();
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await page.waitForTimeout(400);
-    expect((await salle(page)).heure).toBe('21:00');
     await jouer.click();
     await expect.poll(async () => (await salle(page)).heure, { timeout: 15_000 }).toBe('21:30');
     expect(await salle(page)).toEqual(A_21_H_30);
+    expect(await mots(page)).toEqual(['arrivés', 'attendu']);
+    const heures = await page.evaluate(() => window.heures);
+    expect(heures.length, heures.join(' ')).toBeGreaterThan(10);
+    expect([...heures].sort()).toEqual(heures);
+    await expect(jouer).toHaveAttribute('aria-label', 'Rejouer la soirée');
+    // Les places sur Baromatch, de 5 en 5 : la salle, les chiffres et sa réponse suivent. Lu avec son nom.
+    const quota = page.locator('#salle-quota');
+    await page.getByRole('button', { name: '5 places en ligne de plus' }).click();
+    await expect(quota).toHaveText('40 places sur Baromatch');
+    await expect(page.locator('#salle-reponse')).toHaveText('Les 40 autres restent à toi.');
+    expect((await salle(page)).ouverte, 'la première heure suit les places ouvertes').toBe('17:00 · Tu ouvres 40 places sur Baromatch. Les 40 autres restent à toi.');
+    await page.getByRole('button', { name: '5 places en ligne de moins' }).click();
+    await expect(quota).toHaveText('35 places sur Baromatch');
+    await expect(page.locator('#salle-reponse')).toHaveText('Les 45 autres restent à toi.');
   });
 
-  test('au téléphone, la soirée attend que la scène soit à l’écran, s’arrête quand elle en sort, reprend quand elle revient ; les places vont de 10 à 60', async ({ page }) => {
+  // Tant que le script de la page n’est pas là (il met du temps, ou n’arrive pas), la salle a déjà son état de 21:00 :
+  // un siège pris, gardé, en ligne ou sans réservation porte le même aspect que la pastille de la légende de son état,
+  // et ne change pas tout seul quand le script arrive. (« l » est laissé de côté : sa pastille a un anneau plus
+  // marqué, exprès.)
+  test('avec le script de la page retenu, les sièges de la salle ont déjà l’aspect de leur état de 21:00, comme la légende', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    // Retient le script sans jamais lui répondre, ni en erreur : l’amorce ne le sait pas arrivé ni perdu.
+    let lacher;
+    const retenue = new Promise((resoudre) => { lacher = resoudre; });
+    await page.route('**/pour-les-bars.js', async (route) => { await retenue; await route.continue(); });
+    try {
+      await page.goto(PAGE);
+      await feuilleAppliquee(page);
+      await expect.poll(() => enCours(page)).toEqual([]);
+      const salle = page.locator('.salle-soir');
+      await expect(salle, 'le script n’est pas arrivé : la salle n’est pas « vivante »').not.toHaveAttribute('data-vivant', /.*/);
+      const aspects = await page.evaluate(() => {
+        const aspect = (e) => {
+          const s = getComputedStyle(e);
+          return `${s.backgroundImage} | ${s.backgroundColor} | ${s.boxShadow}`;
+        };
+        const sieges = {};
+        for (const etat of ['a', 'g', 'e', 's']) {
+          const siege = document.querySelector(`.salle__tables i[data-e=${etat}]`);
+          const pastille = document.querySelector(`.salle-soir__legende i[data-e=${etat}]`);
+          sieges[etat] = { siege: siege && aspect(siege), legende: pastille && aspect(pastille) };
+        }
+        return sieges;
+      });
+      for (const [etat, { siege, legende }] of Object.entries(aspects)) {
+        expect(siege, `état ${etat} : un siège existe`).toBeTruthy();
+        expect(siege, `état ${etat} : le siège a l’aspect de sa pastille de légende`).toBe(legende);
+      }
+      await expect(salle, 'toujours avant le script (lu dans les 12 s de l’amorce)').not.toHaveAttribute('data-vivant', /.*/);
+    } finally {
+      lacher();
+    }
+  });
+
+  test('au téléphone, les places vont de 10 à 60 : la salle garde ses 80 places, et le mot passe au singulier', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto(PAGE);
     await pret(page);
-    await expect(page.locator('.salle-soir')).toHaveAttribute('data-vivant', '');
-    // La scène est sous le premier écran : rien ne se joue.
-    await page.waitForTimeout(600);
-    expect((await salle(page)).heure).toBe('17:00');
-    await page.locator('.salle').scrollIntoViewIfNeeded();
-    await expect.poll(async () => (await salle(page)).heure, { timeout: 10_000 }).not.toBe('17:00');
-    // Elle sort de l’écran au milieu de la soirée : l’heure s’arrête.
-    await page.locator('#proposer').scrollIntoViewIfNeeded();
-    await deuxImages(page);
-    const arretee = (await salle(page)).heure;
-    expect(arretee).not.toBe('21:30');
-    await page.waitForTimeout(600);
-    expect((await salle(page)).heure).toBe(arretee);
-    await expect(page.locator('#salle-jouer')).toHaveAttribute('aria-label', 'Reprendre la soirée');
-    // Elle revient : la soirée reprend où elle en était (jamais avant), jusqu’à 21:30.
-    await page.locator('.salle').scrollIntoViewIfNeeded();
-    await expect.poll(async () => (await salle(page)).heure, { timeout: 10_000 }).not.toBe(arretee);
-    expect((await salle(page)).heure > arretee).toBe(true);
-    await expect.poll(async () => (await salle(page)).heure, { timeout: 10_000 }).toBe('21:30');
-    // Les places sur Baromatch, de 10 à 60 : la salle garde ses 80 places.
     const plus = page.getByRole('button', { name: '5 places en ligne de plus' });
     const moins = page.getByRole('button', { name: '5 places en ligne de moins' });
     for (let i = 0; i < 8; i += 1) await plus.click();
     await expect(page.locator('#salle-quota')).toHaveText('60 places sur Baromatch');
+    await expect(page.locator('#salle-reponse')).toHaveText('Les 20 autres restent à toi.');
     expect(Object.values((await salle(page)).etats).reduce((a, b) => a + b, 0)).toBe(80);
     for (let i = 0; i < 14; i += 1) await moins.click();
     await expect(page.locator('#salle-quota')).toHaveText('10 places sur Baromatch');
+    await expect(page.locator('#salle-reponse')).toHaveText('Les 70 autres restent à toi.');
     expect(Object.values((await salle(page)).etats).reduce((a, b) => a + b, 0)).toBe(80);
-    // 10 places : 1 encore en ligne, au singulier.
-    expect((await salle(page)).chiffres[4]).toBe('1/10');
-    expect((await mots(page))[4]).toBe('place encore en ligne');
+    // Avec 10 places : à 21:30, le mot au singulier se lit après « Rejouer ».
+    await page.locator('#salle-jouer').click();
+    await expect.poll(async () => (await salle(page)).heure, { timeout: 15_000 }).toBe('21:30');
+    expect((await salle(page)).ouverte).toBe('17:00 · Tu ouvres 10 places sur Baromatch. Les 70 autres restent à toi.');
+    expect(await mots(page), 'à 10 places, plus personne n’est attendu à 21:30 : le mot passe au singulier').toEqual(['arrivés', 'attendu']);
   });
 
   test('en mouvement réduit, et sans JavaScript, la salle est à 21:00 d’emblée ; sans mouvement, « Rejouer » avance d’un moment à l’autre, d’un coup', async ({ browser, baseURL }) => {
@@ -1271,7 +1287,7 @@ test.describe('le mouvement', () => {
       if (options.javaScriptEnabled === false) {
         expect(await salle(page), JSON.stringify(options)).toEqual(A_21_H);
         // Sans script, les boutons sont là, inactifs : rien ne les branche.
-        await expect(page.locator('.salle-soir__commandes button:not([disabled]), #salle-curseur:not([disabled])')).toHaveCount(0);
+        await expect(page.locator('.salle-soir__commandes button:not([disabled])')).toHaveCount(0);
         await contexte.close();
         continue;
       }
@@ -1344,7 +1360,7 @@ test.describe('le mouvement', () => {
     expect(await page.locator('.salle__sol').evaluate((sol) => [getComputedStyle(sol).transformStyle, getComputedStyle(sol).opacity, getComputedStyle(sol).animationName]))
       .toEqual(['preserve-3d', '1', 'none']);
     expect(await page.locator('.lumiere').evaluate((l) => [getComputedStyle(l, '::before').animationName, getComputedStyle(l, '::after').animationName]))
-      .toEqual(['pb-allumer', 'pb-allumer']);
+      .toEqual(['pb-allumer', 'none']); // la lueur ambre du bas (::after) est ôtée : un seul ambre par écran, celui du bouton
     await envoyerUneDemande(page);
     await expect(page.locator('#demande-envoyer')).toHaveAttribute('aria-disabled', 'true');
     expect(await enCours(page)).toContain('pb-monter');

@@ -8,8 +8,11 @@
 //   les deux dans un seul <svg>, à 4 px l’un de l’autre, sans se chevaucher ;
 // - une sélection nationale (un nom « nt-<pays> » dans les données) garde son drapeau : des bandes égales découpées dans
 //   un disque, sous un anneau blanc à 18 % ; une paire qui en contient une devient deux dessins, à 4 px ;
-// - un club que l’appli ne connaît pas : son insigne neutre, un carton d’encre et les trois premières lettres de son
-//   nom ; jamais une couleur devinée.
+// - une équipe féminine (un nom « …-feminines ») porte le disque de son club, quand l’appli le connaît ;
+// - un club que l’appli ne connaît pas (ni ses couleurs) n’a pas de disque : son nom seul. Ni carton d’encre, ni
+//   initiales grises (deux clubs pouvaient s’y lire « PAR »), jamais une couleur devinée : l’insigne, la paire et
+//   clubDuDisque() le disent par une chaîne vide ou par rien. Une paire dont un club n’a pas de disque n’est pas
+//   dessinée (un seul disque ne dirait pas de quel club il est) : les deux noms, seuls.
 // Toujours décoratif (aria-hidden) : le nom du club, écrit à côté, dit le sens. Des attributs SVG seulement, ni style en
 // ligne, ni image, ni lien, ni texte (les lettres sont des tracés) : la politique de sécurité des pages n’a rien à
 // permettre de plus. Les identifiants (découpes, dégradés) sont ceux que l’appli donne ; sur une même page, un insigne
@@ -17,7 +20,7 @@
 // la page entière).
 import { readFileSync } from 'node:fs';
 import { badgeTier, badgeTree, seasonMark } from './insignes/badge.mjs';
-import { badgeSpecFor, fallbackBadgeSpec } from './insignes/specs.mjs';
+import { badgeSpecFor } from './insignes/specs.mjs';
 import { svgString } from './insignes/svg.mjs';
 
 // Les tailles, en pixels, calquées sur l’appli : la paire d’une ligne de match (sa liste « Les matchs ») ; l’en-tête d’un
@@ -59,13 +62,32 @@ export const bandesDe = (slug) => {
 // Le nom de l’insigne d’un club : le sien (donnees.mjs, clubDe), sinon celui de sa clé dans clubs.json.
 export const slugDe = (club) => club?.slug ?? (club?.cle && !club.cle.startsWith('_') ? CLUBS[club.cle]?.slugs?.[0] : undefined);
 
-// Ce qu’on dessine pour un club : { slug, nom } (le nom de l’appli, celui que l’insigne neutre abrège) → son drapeau,
-// sa fiche, ou l’insigne neutre de son nom.
+// Ce qu’on dessine pour un club : son drapeau (une sélection), sa fiche (un club que l’appli connaît), ou rien : { }.
 export const dessinDe = (club) => {
   const slug = slugDe(club);
   const bandes = bandesDe(slug);
   if (bandes) return { bandes, slug };
-  return { fiche: badgeSpecFor(slug) ?? fallbackBadgeSpec(club?.nom) };
+  const fiche = badgeSpecFor(slug);
+  return fiche ? { fiche } : {};
+};
+
+// Le club dont on dessine le disque : le sien, quand l’appli connaît ses couleurs (un club de sa table, une sélection de
+// ses drapeaux) ; une équipe féminine, celui de son club (« olympique-lyonnais-feminines » → « olympique-lyonnais ») ;
+// sinon rien (son nom seul).
+const SUFFIXE_FEMININ = /-feminines$/;
+const connu = (club) => {
+  const d = dessinDe(club);
+  return Boolean(d.bandes || d.fiche);
+};
+export const clubDuDisque = (club) => {
+  if (!club) return null;
+  if (connu(club)) return club;
+  const slug = slugDe(club);
+  if (slug && SUFFIXE_FEMININ.test(slug)) {
+    const duClub = { ...club, slug: slug.replace(SUFFIXE_FEMININ, '') };
+    if (connu(duClub)) return duClub;
+  }
+  return null;
 };
 
 // Le préfixe que l’appli donne aux identifiants d’un insigne de club (variante standard, sans tampon).
@@ -111,7 +133,9 @@ export const saisonDe = (maintenant) => (Number.isFinite(maintenant) ? seasonMar
 // Un insigne seul. club : { slug, nom } ; taille en px ; fond : 'night' (un fond sombre) ou 'light' (un fond clair) ;
 // maintenant : l’instant du passage (la saison), ou saison : la saison elle-même (« 26/27 »).
 export const insigne = (club, { taille, fond, maintenant, saison = saisonDe(maintenant) }) => {
-  const dessin = dessinDe(club);
+  const dessine = clubDuDisque(club);
+  if (!dessine) return '';
+  const dessin = dessinDe(dessine);
   if (dessin.bandes) return drapeau(dessin.bandes, { taille, slug: dessin.slug, fond });
   return `${ouvrir('insigne', taille, taille, `0 0 ${BOITE} ${BOITE}`)}${elements(dessin.fiche, { taille, fond, saison })}</svg>`;
 };
@@ -128,10 +152,12 @@ export const insigneDeFiche = (fiche, { taille, fond }) => `${ouvrir('insigne', 
 
 // Les deux clubs d’un match, domicile puis extérieur, comme la paire de l’appli.
 export const paireDInsignes = (domicile, exterieur, { taille = TAILLES.liste, fond, maintenant }) => {
-  const a = dessinDe(domicile);
-  const b = dessinDe(exterieur);
+  const [aDessine, bDessine] = [clubDuDisque(domicile), clubDuDisque(exterieur)];
+  if (!aDessine || !bDessine) return '';
+  const a = dessinDe(aDessine);
+  const b = dessinDe(bDessine);
   if (a.bandes || b.bandes) {
-    return `<span class="insignes insignes--drapeau" aria-hidden="true">${insigne(domicile, { taille, fond, maintenant })}${insigne(exterieur, { taille, fond, maintenant })}</span>`;
+    return `<span class="insignes insignes--drapeau" aria-hidden="true">${insigne(aDessine, { taille, fond, maintenant })}${insigne(bDessine, { taille, fond, maintenant })}</span>`;
   }
   const saison = saisonDe(maintenant);
   const ecart = (ECART_DE_LA_PAIRE / taille) * BOITE;

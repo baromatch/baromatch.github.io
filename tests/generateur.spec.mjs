@@ -613,7 +613,7 @@ test.describe('les pages', () => {
     expect(match.contenu).toContain('<h3 class="regarder-ville"><a href="/regarder-le-match/lyon/">Lyon</a></h3>');
     expect(match.contenu).toContain('<p class="regarder-compte"><a href="/regarder-le-match/lyon/">1 bar à Lyon</a>, <a href="/regarder-le-match/paris/">1 bar à Paris</a></p>');
     expect(match.contenu).toContain('<p class="regarder-affiche">Paris Saint-Germain – Olympique Lyonnais</p>');
-    expect(match.contenu).toContain('<p class="regarder-quand"><time datetime="2026-10-25T20:45:00+01:00">Dimanche 25 octobre · 20:45</time></p>');
+    expect(match.contenu).toContain('<p class="regarder-quand"><time datetime="2026-10-25T20:45:00+01:00">Dimanche 25 octobre<span class="visuellement-cache"> · 20:45</span></time></p>');
     expect(match.contenu).not.toContain('Les places qui restent sont dans l’appli.');
     const evenements = deType(match, 'Event');
     expect(evenements.map((ev) => ev.name)).toEqual(['PSG – OL à La Cave des Gones', 'PSG – OL au Zinc des Amis']);

@@ -72,7 +72,8 @@ const sousLeSeuil = (resultats) => resultats.flatMap((r) => CATEGORIES
 const PAGES_MESUREES = pagesLighthouse();
 
 const mesurerTout = async () => {
-  const { adresse, arreter } = await demarrerServeur(port, 600);
+  // Compressé comme GitHub Pages (gzip) : sans compression, la page mesurerait un transfert qu’aucun visiteur ne reçoit.
+  const { adresse, arreter } = await demarrerServeur(port, 600, { commande: [process.execPath, path.join(racine, 'tests', 'outils', 'serveur-compresse.mjs'), racine, String(port), '600'] });
   try {
     for (const page of PAGES_MESUREES) {
       for (const appareil of APPAREILS) await lancer(adresse, page, appareil);

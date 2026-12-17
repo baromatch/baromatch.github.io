@@ -12,8 +12,9 @@ import { heureDeParis } from './heure.mjs';
 import { clubDuDisque, dessinDe } from './insigne.mjs';
 
 const LEGENDE_DE_L_HEURE = { fr: 'Heure de Paris', en: 'Kick-off · Paris time' };
-// « Ce soir » : le tableau annonce le prochain coup d’envoi de la soirée, pas un match en particulier.
-export const PROCHAIN_COUP_D_ENVOI = 'Prochain coup d’envoi · heure de Paris';
+// « Ce soir » : la phrase nomme le match que les volets chronomètrent ; la légende ne dit pas « prochain » (la page peut être
+// lue après ce coup d’envoi, quand un autre vient avant le suivant) : elle reste vraie à toute heure.
+export const COUP_D_ENVOI_DE_PARIS = 'Coup d’envoi · heure de Paris';
 
 // Un match que le tableau peut annoncer : une heure confirmée, pas de statut (ni reporté ni annulé), pas encore joué.
 // maintenant : l’instant du passage ; un match déjà commencé (la page est écrite pendant qu’il se joue) n’a plus de coup d’envoi à annoncer.

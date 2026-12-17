@@ -118,6 +118,40 @@ par un, chacun prouvé sur de nouvelles captures (suffixe `-r4` ; les preuves de
 - Preuves : [le film en temps réel](../preuves/b-accueil-maintiens-temps-reel-r4.mp4) (recordVideo, échelle 1, le bouton
   vraiment tenu 1 s, rendu logiciel) et [sa bande](../preuves/b-accueil-maintiens-temps-reel-r4-bande.webp).
 
+### La tête finale de la reprise 4
+
+- `main` fusionné sans conflit juste avant ; le bloc du robot de B vérifié identique, octet pour octet, à celui de
+  l'accueil (entre `semaine:debut` et `semaine:fin`).
+- Toutes les preuves rendues de nouveau sur cette tête (aucune gardée d'un commit d'avant) :
+  [carte du soir](../preuves/b-accueil-carte-du-soir-r4.webp), [trois états 390](../preuves/b-accueil-premier-ecran-trois-etats-390x844-r4.webp)
+  et [360](../preuves/b-accueil-premier-ecran-trois-etats-360x740-r4.webp), [cartes à 100 %](../preuves/b-accueil-cartes-et-pause-390x844-100-r4.webp)
+  et [à 200 %](../preuves/b-accueil-cartes-et-pause-390x844-200-r4.webp), [quatre jours](../preuves/b-accueil-soir-quatre-cas-r4.webp),
+  [scène et appli](../preuves/b-un-seul-monde-scene-et-ecran-r4.webp), [bande sans 3D](../preuves/b-accueil-telephone-mouvement-reduit-defilement-r4-bande.webp),
+  [la pause du premier écran au temps 1](../preuves/b-accueil-pause-premier-ecran-vers-etape-1-r4.webp),
+  [instants ordinateur](../preuves/b-accueil-instants-ordinateur-r4.webp) et [téléphone](../preuves/b-accueil-instants-telephone-r4.webp),
+  [film du geste](../preuves/b-accueil-maintiens-temps-reel-r4.mp4) et [sa bande](../preuves/b-accueil-maintiens-temps-reel-r4-bande.webp),
+  captures [390](../preuves/b-accueil-390-r4.webp), [1440](../preuves/b-accueil-1440-r4.webp), [200 %](../preuves/b-accueil-390-texte-200-r4.webp),
+  [mouvement réduit](../preuves/b-accueil-390-mouvement-reduit-r4.webp), [sans WebGL](../preuves/b-accueil-390-sans-webgl-r4.webp).
+- Les films de tout l'accueil, image par image (30 images par seconde exactes, la scène avancée de 1/30 s et l'horloge de
+  la page avec elle à chaque image ; ils ne peuvent pas saccader par construction ; la fluidité en temps réel se juge sur
+  un vrai appareil) : [téléphone](../preuves/b-accueil-telephone-defilement-r4.mp4) (1,7 Mo) et [sa bande](../preuves/b-accueil-telephone-defilement-r4-bande.webp),
+  [ordinateur](../preuves/b-accueil-ordinateur-defilement-r4.mp4) (2,8 Mo) et [sa bande](../preuves/b-accueil-ordinateur-defilement-r4-bande.webp).
+  Le rendu logiciel ne tient pas la scène de 1 440 × 900 en temps réel sur la machine du labo : un film en temps réel y
+  montrerait l'image fixe, comme prévu.
+- Lighthouse téléphone, l'accueil de B tel que livré (sans `?preuve`), trois passages : performance 97 (97, 98, 97),
+  accessibilité 100, CLS 0, plus gros affichage 2 478 ms ; la page d'aujourd'hui 95, 2 709 ms. Ce qui coûte le point :
+  la feuille qui bloque le rendu, et le CSS et le JS non minifiés du labo (le générateur les minifierait à la mise en
+  ligne).
+- Garde 40 sur 40 : poids au chargement 174,5 Ko (≤ 180 ; 174,4 avant la reprise), scripts au chargement 14,4 Ko (≤ 16),
+  3D 20,5 Ko compressés (19,6 avant), défilement médiane 33,3 ms (rendu logiciel, processeur ÷ 4, une mesure).
+
+### Les trois choix du propriétaire, toujours ouverts
+
+1. La nuit jusqu'au bout : B garde sa fin de nuit ; aucune fin de jour n'est construite.
+2. « Ton match passe où ce soir ? Ici. » en titre, « Ton match. Ton bar. Ce soir. » au pied : les deux restent où ils sont.
+3. Ce qu'on dit aux bars après le lancement gratuit : rien de plus n'est écrit ; la phrase proposée par le juré patron de
+   bar n'est pas ajoutée, c'est sa question.
+
 ## Reprise 3 : le plan du jury, étape par étape
 
 ### Étape 1 du plan : le vrai match du soir, au premier écran

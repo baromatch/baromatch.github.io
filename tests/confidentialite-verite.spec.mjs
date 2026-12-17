@@ -451,11 +451,12 @@ test('la page « Supprimer ton compte » : les décisions de modération restent
   await expect(page.locator('main li', { hasText: /^Pour l’instant/ })).toHaveText('Pour l’instant, les totaux des bars et les traces de sécurité sont gardés sans durée fixée.');
 });
 
-// « Ta semaine » : le push du lundi soir est un accord, coupé au départ, et la page dit ce qu’on garde, pourquoi et jusqu’à quand.
+// « Ta semaine » : le push du lundi soir est un accord, coupé au départ, et la page dit ce qu’on garde (la semaine, le
+// nombre de matchs annoncés, l’heure de l’envoi), pourquoi et jusqu’à quand (30 jours après l’envoi, ou avec le compte).
 test('la page Confidentialité : « Ta semaine » (ce qu’on garde, pourquoi, quand c’est effacé)', async ({ page }) => {
   await page.goto('/confidentialite.html');
   const durees = (await page.locator('#combien-de-temps ~ ul').first().locator('> li').allInnerTexts()).map(normaliser);
-  expect(durees).toContain('« Ta semaine » : Baromatch garde la semaine où il t’a envoyé le programme de ton club et le nombre de matchs annoncés, pour ne l’envoyer qu’une fois par semaine ; effacé 30 jours après, ou avec ton compte.');
+  expect(durees).toContain('« Ta semaine » : Baromatch garde la semaine où il t’a envoyé le programme de ton club, le nombre de matchs annoncés et l’heure de l’envoi, pour ne l’envoyer qu’une fois par semaine ; effacés 30 jours après l’envoi, ou avec ton compte.');
   const base = normaliser(await page.locator('#pourquoi + p + ul').innerText());
   expect(base).toContain('le programme de la semaine de ton club (« Ta semaine ») : ton accord. Ce choix est coupé tant que tu ne l’allumes pas.');
   const notifs = normaliser(await page.locator('#notifications + ul').innerText());
@@ -468,5 +469,7 @@ test('la page Confidentialité : « Ta semaine » (ce qu’on garde, pourquoi, q
   expect(normaliser(await page.locator('#droits ~ ul').first().innerText())).toContain('(le match de ton club, ta semaine, les messages de Baromatch,');
   expect(notifs).toContain('La notification nomme toujours ton club et ses jours de match ; pour un seul match, elle peut aussi donner le match, l’heure et la chaîne, quand on les connaît. Quand des bars ont publié, elle dit combien les montrent à Paris.');
   expect(normaliser(await page.locator('#apple').innerText())).toContain('celles des matchs de ton club et de « Ta semaine » nomment ton club');
-  expect(normaliser(await page.locator('#suppression ~ ul').first().innerText())).toContain('« Ta semaine » : la semaine où le programme de ton club t’a été envoyé, et le nombre de matchs annoncés, sont effacés tout de suite.');
+  expect(normaliser(await page.locator('#suppression ~ ul').first().innerText())).toContain('« Ta semaine » : la semaine où le programme de ton club t’a été envoyé, le nombre de matchs annoncés et l’heure de l’envoi sont effacés tout de suite.');
+  // Ces trois choses sont dans le fichier de tes données (la semaine, le nombre de matchs, l’heure de l’envoi).
+  expect(notifs).toContain('Ce que Baromatch garde pour ne te l’envoyer qu’une fois par semaine est dit dans « Combien de temps », et se trouve dans le fichier de tes données.');
 });

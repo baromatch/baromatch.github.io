@@ -505,6 +505,12 @@ test.describe('what a busy owner reads without looking', () => {
     expect(boite.height).toBeGreaterThanOrEqual(44);
   });
 
+  test('the sentence under the tablet names each number the tablet draws: 41 in the bar, 23 with Baromatch, 18 walk-ins, 7 still expected', async ({ page }) => {
+    await page.goto(PAGE);
+    const phrase = (await page.locator('#evening .veillee__dit').innerText()).replace(/\s+/g, ' ').trim();
+    expect(phrase).toMatch(/^41 in the bar at 21:00, of 80 places\. 23 with Baromatch, 18 walk-ins, 7 still expected\.$/);
+  });
+
   test('on a wide screen the title spans the width, the promise on the left, the evening board on the right (360 px tall at most); nothing overflows', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(PAGE);

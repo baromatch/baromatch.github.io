@@ -55,11 +55,41 @@ const avancee = () => {
   return course > 0 ? Math.min(1, Math.max(0, -r.top / course)) : 0;
 };
 
+// « Maintiens » : le geste de l'appli, en exemple. Tenu 0,9 s, la place est gardée et l'ambre passe du bouton à la
+// lampe de ta table ; au clavier et au lecteur d'écran, un appui suffit. Jamais deux ambres à la fois : tant qu'un
+// bouton ambre (« Me prévenir ») est à l'écran, la lampe garde sa lumière chaude.
+let scene3d = null, gardee = false, tenue = 0;
+const bouton = document.querySelector('[data-garde]'), dit = document.querySelector('[data-garde-dit]');
+const garder = () => {
+  if (gardee) return;
+  gardee = true; clearTimeout(tenue);
+  bouton.classList.remove('appuye'); bouton.classList.add('garde--fait'); bouton.setAttribute('aria-disabled', 'true');
+  bouton.querySelector('span').textContent = 'Place gardée';
+  dit.textContent = 'Place gardée. Exemple : rien n’est réservé.';
+  if (scene3d) scene3d.garder(true);
+};
+const lacher = () => { clearTimeout(tenue); bouton.classList.remove('appuye'); };
+bouton.addEventListener('pointerdown', (e) => {
+  if (gardee || e.button > 0) return;
+  bouton.setPointerCapture?.(e.pointerId); bouton.classList.add('appuye');
+  tenue = setTimeout(garder, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 900);
+});
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach((n) => bouton.addEventListener(n, lacher));
+bouton.addEventListener('click', (e) => { if (e.detail === 0) garder(); });
+bouton.addEventListener('contextmenu', (e) => e.preventDefault());
+const ambresVus = new Set();
+const vigie = new IntersectionObserver((es) => {
+  es.forEach((e) => (e.isIntersecting ? ambresVus.add(e.target) : ambresVus.delete(e.target)));
+  if (scene3d) scene3d.ambre(!ambresVus.size);
+});
+document.querySelectorAll('.bouton').forEach((b) => vigie.observe(b));
+
 const raison = raisonDeRester();
 if (raison) rester(raison);
 else {
   const demarrer = () => import('./scene.js')
     .then((m) => m.demarrer({ scene, avancee, pause, rester, affiche: params.get('affiche'), preuve: params.has('preuve'), film: params.has('film') }))
+    .then((s) => { if (!s) return; scene3d = s; s.ambre(!ambresVus.size); s.garder(gardee); if (params.has('preuve')) window.__b = s; })
     .catch(() => rester('erreur'));
   const aLEcran = () => {
     const io = new IntersectionObserver((vus) => {

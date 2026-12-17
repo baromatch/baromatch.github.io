@@ -175,6 +175,40 @@ du bar ; sa scène 3D, une image fixe par temps, ses films et sa garde. La press
 - **Les chiffres** (garde, 38 contrôles, rendu WebGL logiciel) : poids au chargement 173,8 → 173,5 Ko ; scripts au
   chargement 12,5 → 12,7 Ko ; première seconde 41,3 images/s ; défilement, médiane 33,3 ms, 5 % les plus lents 50,0 ms.
 
+
+### Étape 4 du plan : le geste « Maintiens », greffé
+
+- **Ce qui change.** La carte 3 dit « Garde ta place. » (le titre de A) et « Dans l'appli, ce geste garde ta place.
+  Ici, c'est un exemple. », avec le bouton « Maintiens pour garder ta place ». Tenu 0,9 s, la place est gardée : le
+  bord ambre du bouton s'éteint (« Place gardée »), le message dit « Place gardée. Exemple : rien n'est réservé. », et
+  la lampe de ta table, la plus proche, devant l'écran du match, passe à l'ambre : sa lumière, son cône, son halo. Au
+  clavier et au lecteur d'écran, un appui suffit (Espace ou Entrée). Avec « Réduire les animations », l'appui garde
+  tout de suite (l'image fixe ne change pas).
+- **Jamais deux ambres.** La lampe ne s'allume qu'une fois l'ambre du bouton parti ; et tant qu'un bouton ambre
+  (« Me prévenir ») est à l'écran, la lampe garde sa lumière chaude.
+- **Pas de conflit avec la page en ligne.** Le bouton porte `data-garde`, pas `data-maintiens` : `/accueil.js`, que B
+  charge pour le tableau du soir, ne le prend pas.
+- **Les preuves** (`node .labo/exception/outils/maintiens.mjs B`, nouvel outil : 12 tenus sur 12) :
+  - le film en temps réel, `../preuves/b-accueil-maintiens-temps-reel-r3.mp4` (0,3 Mo) : enregistré par Playwright
+    (`recordVideo`), échelle 1, 390 × 844, scène allumée, le bouton vraiment tenu 1 s par le pointeur du script puis
+    relâché ; la cadence du film suit celle de la machine (rendu WebGL logiciel) : il peut saccader, il montre le geste,
+    pas la fluidité ;
+  - la bande, 8 images du film de 0,6 à 1,3 s après l'appui ; l'instant de l'appui est retrouvé dans le film (l'image
+    où le bord du bouton quitte l'ambre, 0,9 s après l'appui) : les trois premières montrent le bouton qui se remplit,
+    lampe chaude ; les cinq suivantes « Place gardée », bouton éteint, la lampe de ta table ambre ;
+  - pendant l'appui, l'état lu toutes les 40 ms environ (48 relevés) : place gardée à 0,97 s ; avant cela, lampe à
+    0,0 % d'ambre au plus ; lampe à 100 % à 2,6 s ;
+  - au clavier : un appui sur Espace garde la place, un appui sur Entrée aussi (page rechargée), message dit, lampe à
+    100 % ;
+  - la place gardée, la page arrêtée en haut, sur chaque carte et au pied : là où « Me prévenir » est à l'écran
+    (en haut, au temps 4, au pied), la lampe est à 0 % ; ailleurs, à 100 %.
+
+![Bande de 8 images, le geste tenu](../preuves/b-accueil-maintiens-temps-reel-r3-bande.webp)
+
+- **Les chiffres** (garde, 38 tenus, rendu WebGL logiciel) : « une seule ambre pleine par vue » tenu ; poids au
+  chargement 173,5 → 174,4 Ko ; scripts au chargement 12,7 → 14,5 Ko (b.js et `/accueil.js`, seuil 16 Ko) ; première
+  seconde 46,0 images/s ; défilement, médiane 33,2 ms.
+
 ## La fiche de marque
 
 - **Le mot-symbole.** Le mot-symbole de nuit (le verre de lumière à la place du o), tel quel, en haut à gauche sur la

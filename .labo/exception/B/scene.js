@@ -525,9 +525,9 @@ const FS_ECLAIRE = `precision mediump float;varying vec3 vC;varying float vB;uni
 void main(){vec3 c=mix(vC,uBrumeC,vB)*uExpo;c=clamp((c*(2.51*c+0.03))/(c*(2.43*c+0.59)+0.14),0.0,1.0);c=sqrt(c);
 c+=(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715))))-0.5)*uGrain;gl_FragColor=vec4(c,1.0);}`;
 const VS_HALO = `attribute vec3 aP;attribute vec2 aO;attribute vec3 aC;attribute vec2 aS;attribute float aG;
-uniform mat4 uVP;uniform vec3 uR;uniform vec3 uU;uniform vec3 uE;uniform float uGain[5];uniform float uBrume;uniform float uBrumeD;
+uniform mat4 uVP;uniform vec3 uR;uniform vec3 uU;uniform vec3 uE;uniform float uGain[5];uniform float uBrume;uniform float uBrumeD;uniform vec3 uTeinte;
 varying vec2 vO;varying vec3 vC;
-void main(){vO=aO;int g=int(aG+0.5);vC=aC*uGain[g]*exp(-uBrume*max(distance(uE,aP)-uBrumeD,0.0));
+void main(){vO=aO;int g=int(aG+0.5);vC=aC*(g==4?uTeinte:vec3(1.0))*uGain[g]*exp(-uBrume*max(distance(uE,aP)-uBrumeD,0.0));
 gl_Position=uVP*vec4(aP+uR*(aO.x*aS.x)+uU*(aO.y*aS.y),1.0);}`;
 const FS_HALO = `precision mediump float;varying vec2 vO;varying vec3 vC;
 void main(){float d=dot(vO,vO);float a=max(1.0-d,0.0);a=a*a*(0.3+0.7*exp(-d*7.0));gl_FragColor=vec4(vC*a,1.0);}`;
@@ -669,6 +669,11 @@ export async function demarrer({ scene, avancee, pause, rester, affiche, preuve,
   const chaud = C('#FFD3A0');
   // Les lampes de la salle ; la tienne (la première), un peu plus vive : la place qui t'attend.
   const lampe = C('#FFD3A0', 1.3), place = C('#FFDDB0', 1.7);
+  // Ta place gardée (le geste « Maintiens ») : la lampe de ta table, sa lumière, son cône et son halo passent à l'ambre ;
+  // ils reprennent leur lumière chaude tant qu'un bouton ambre est à l'écran (jamais deux ambres à la fois).
+  const AMBRE = C('#FFB13D', 2.1), TEINTE = C('#FFB13D').map((v, i) => (1.25 * v) / C('#FFDDB0')[i]);
+  let garde = 0, gardeVise = 0, ambreLibre = 1;
+  const vers = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
   // Le coup d'envoi, une fois, à l'arrivée : la vitrine attend sous la lumière chaude de sa salle, comme les fenêtres
   // voisines ; à KO secondes (21:00 dans l'histoire), la lumière du match la remplace et l'onde part du bar.
   const attente = chaud.map((v) => v * 0.28), KO = 0.9;
@@ -709,7 +714,7 @@ export async function demarrer({ scene, avancee, pause, rester, affiche, preuve,
     gl.uniform3fv(u.uLP, LP); gl.uniform3fv(u.uLC, LC); gl.uniform1fv(u.uLK, LK);
     gl.uniform3fv(u.uCiel, C('#B4C2E0', 0.2)); gl.uniform3fv(u.uSol, C('#C89A6A', 0.05)); gl.uniform3fv(u.uMonte, C('#FFB878', 0.3));
     gl.uniform3fv(u.uMatch, match); gl.uniform1f(u.uT, t);
-    gl.uniform3fv(u.uSP, SP); gl.uniform3fv(u.uSC, lampe); gl.uniform3fv(u.uSC0, place);
+    gl.uniform3fv(u.uSP, SP); gl.uniform3fv(u.uSC, lampe); gl.uniform3fv(u.uSC0, vers(place, AMBRE, garde));
     gl.uniform1f(u.uBrume, 0.009); gl.uniform1f(u.uBrumeD, R0 * 0.9);
     gl.uniform3fv(u.uBrumeC, brume); gl.uniform1f(u.uExpo, expo); gl.uniform1f(u.uGrain, affiche && p < 0.7 ? 0 : 2 / 255);
     gl.uniform3f(u.uDecal, 0, 0, 0);
@@ -724,7 +729,7 @@ export async function demarrer({ scene, avancee, pause, rester, affiche, preuve,
       gl.drawArrays(gl.TRIANGLES, w.debut, w.n);
     }
     // 2. La lumière vue : les flaques au sol, l'onde, les halos, leurs reflets dans la rue mouillée.
-    const gains = [1, gS, gI, o > 0 && o < 1 ? 0.9 * Math.pow(1 - o, 1.4) * lisse(0, 0.05, o) : 0, 1.15];
+    const gains = [1, gS, gI, o > 0 && o < 1 ? 0.9 * Math.pow(1 - o, 1.4) * lisse(0, 0.05, o) : 0, 1.15 + 1.2 * garde];
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false);
     gl.useProgram(pF.p); lier(gl, pF, bF);
     gl.uniformMatrix4fv(pF.u.uVP, false, VP); gl.uniform3fv(pF.u.uE, oeil); gl.uniform1fv(pF.u.uGain, gains);
@@ -738,10 +743,10 @@ export async function demarrer({ scene, avancee, pause, rester, affiche, preuve,
     }
     gl.useProgram(pH.p); lier(gl, pH, bH);
     gl.uniformMatrix4fv(pH.u.uVP, false, VP); gl.uniform3f(pH.u.uR, Vm[0], Vm[4], Vm[8]); gl.uniform3f(pH.u.uU, Vm[1], Vm[5], Vm[9]);
-    gl.uniform3fv(pH.u.uE, oeil); gl.uniform1fv(pH.u.uGain, gains); gl.uniform1f(pH.u.uBrume, 0.009); gl.uniform1f(pH.u.uBrumeD, R0 * 0.9);
+    gl.uniform3fv(pH.u.uE, oeil); gl.uniform1fv(pH.u.uGain, gains); gl.uniform3fv(pH.u.uTeinte, vers([1, 1, 1], TEINTE, garde)); gl.uniform1f(pH.u.uBrume, 0.009); gl.uniform1f(pH.u.uBrumeD, R0 * 0.9);
     gl.drawArrays(gl.TRIANGLES, 0, nH);
     gl.useProgram(pC.p); lier(gl, pC, bC);
-    gl.uniformMatrix4fv(pC.u.uVP, false, VP); gl.uniform3fv(pC.u.uE, oeil); gl.uniform3fv(pC.u.uPlace, C('#FFD9A6'));
+    gl.uniformMatrix4fv(pC.u.uVP, false, VP); gl.uniform3fv(pC.u.uE, oeil); gl.uniform3fv(pC.u.uPlace, vers(C('#FFD9A6'), C('#FFB13D', 1.25), garde));
     if (dedans) gl.drawArrays(gl.TRIANGLES, 0, nC);
     gl.useProgram(pH.p); gl.disable(gl.DEPTH_TEST); lier(gl, pH, bR); gl.drawArrays(gl.TRIANGLES, 0, nR);
     gl.depthMask(true); gl.disable(gl.BLEND);
@@ -778,8 +783,10 @@ export async function demarrer({ scene, avancee, pause, rester, affiche, preuve,
     if (!tire) { repos += dt; if (repos > 1.4) glisse *= Math.exp(-dt * 1.2); if (Math.abs(glisse) < 0.01) glisse = 0; }
     if (racine.dataset.scene === 'vivante' && !enPause && arriveeT < 4) arriveeT += dt;
     if (!enPause) t += dt;
+    const g1 = garde;
+    garde += (gardeVise * ambreLibre - garde) * (1 - Math.exp(-dt * 4));
     dessiner();
-    return Math.abs(p - p0) > 1e-5 || glisse !== g0 || !!tire || arriveeT !== a0;
+    return Math.abs(p - p0) > 1e-5 || glisse !== g0 || !!tire || arriveeT !== a0 || Math.abs(garde - g1) > 1e-4;
   }
   function arreter() {
     fini = true; cancelAnimationFrame(raf); raf = 0; io.disconnect(); toile.remove(); pause.hidden = true;
@@ -828,5 +835,9 @@ export async function demarrer({ scene, avancee, pause, rester, affiche, preuve,
   dessiner();
   racine.dataset.scene = 'essai';
   relancer();
-  return { etat: () => ({ p, t, glisse, fps: essai.fps, pixels: toile.width * toile.height }) };
+  return {
+    etat: () => ({ p, t, glisse, fps: essai.fps, pixels: toile.width * toile.height, garde, gardeVise, ambreLibre }),
+    garder(v) { gardeVise = v ? 1 : 0; relancer(); },
+    ambre(v) { ambreLibre = v ? 1 : 0; relancer(); },
+  };
 }

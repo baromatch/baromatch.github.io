@@ -385,7 +385,7 @@ test('robots.txt : les outils de vérification hors de l’index, le site et ses
   expect(lignes).toContain('User-agent: *');
   expect(lignes).toContain('Allow: /');
   expect(lignes).toContain(`Sitemap: ${ORIGINE}/sitemap.xml`);
-  for (const chemin of ['/tests/', '/package.json', '/package-lock.json', '/playwright.config.mjs', '/generateur/', '/docs/', '/regarder-le-match/etat.json']) {
+  for (const chemin of ['/tests/', '/package.json', '/package-lock.json', '/playwright.config.mjs', '/generateur/', '/docs/', '/.labo/', '/regarder-le-match/etat.json']) {
     expect(lignes).toContain(`Disallow: ${chemin}`);
   }
 
@@ -417,7 +417,8 @@ test('robots.txt : les outils de vérification hors de l’index, le site et ses
     return statSync(duDepot(chemin)).isDirectory() ? fichiersSous(chemin) : [`/${chemin.split(path.sep).join('/')}`];
   });
 
-  const fermes = [...fichiersSous('tests'), '/package.json', '/package-lock.json', '/playwright.config.mjs'];
+  // Les pistes de design du labo sont des essais : servies, mais jamais dans l’index.
+  const fermes = [...fichiersSous('tests'), ...fichiersSous('.labo'), '/package.json', '/package-lock.json', '/playwright.config.mjs'];
   expect(fermes.filter((chemin) => permis(chemin))).toEqual([]);
   const ouverts = [
     ...INDEXABLES.map((p) => p.chemin), '/t/abcdefghjkmn', '/.well-known/assetlinks.json', '/styles.css', '/main.js', '/feuille.js', '/accueil.js', '/places.js',

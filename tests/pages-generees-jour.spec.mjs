@@ -56,7 +56,10 @@ const TYPES = [
 ];
 const LARGEURS = [390, 1280];
 // Les moments de nuit d’une page générée : le pied de page. Et ce qui n’est pas à voir : le piège à robots de la liste.
-const NUIT = '.nuit, .pied, .attente__piege';
+// Le tableau (tableau.mjs) est de nuit comme le pied : le bandeau du bas, quand il passe devant une de ses lignes, la voisine
+// d’un dégradé de papier que la mesure au pixel lirait sous du texte clair. Son texte est mesuré à part, sur le pire halo de chaque
+// club (tests/tableau-pages.spec.mjs).
+const NUIT = '.nuit, .pied, .attente__piege, .tableau';
 
 const NUIT_RGB = 'rgb(10, 11, 16)';
 const CREME = 'rgb(250, 247, 241)';

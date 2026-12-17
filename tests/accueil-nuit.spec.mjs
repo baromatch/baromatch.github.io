@@ -674,9 +674,9 @@ test.describe('l’étiquette « Exemple » ne cache pas le texte des cartes', (
 });
 
 test.describe('« Ce soir » : tous les matchs du soir sur un ordinateur, le premier seul au téléphone', () => {
-  for (const [largeur, tous] of [[1440, true], [390, false]]) {
-    test(`${largeur} px : ${tous ? 'chaque' : 'seul le premier'} match du soir se voit`, async ({ page }) => {
-      await page.setViewportSize({ width: largeur, height: 900 });
+  for (const [largeur, hauteur, tous] of [[1440, 900, true], [1024, 1200, true], [390, 900, false]]) {
+    test(`${largeur} × ${hauteur} : ${tous ? 'chaque' : 'seul le premier'} match du soir se voit`, async ({ page }) => {
+      await page.setViewportSize({ width: largeur, height: hauteur });
       await page.goto('/?fixe');
       // Un soir à trois matchs : le premier rang du bloc recopié, ou, un soir sans match, un rang d’exemple.
       const n = await page.evaluate(() => {

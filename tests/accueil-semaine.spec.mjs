@@ -101,7 +101,7 @@ test.describe('la liste du jour', () => {
     for (const [, lien] of lignes) expect(lien).toMatch(/^\/matchs\/[a-z0-9-]+-2026-10-31\/$/);
     expect(b).toContain('<p class="soir__suite"><a class="lien-trait" href="/ce-soir/">Tous les matchs de ce soir</a></p>');
     // Un jour de deux matchs : pas de lien de fin de liste à l’ordinateur (la liste est complète). Au téléphone, le tableau ne
-    // garde que le premier match en vue (accueil.css) : la ligne vers « Ce soir » est écrite, en variante --telephone (masquée
+    // garde que le premier match en vue (accueil-nuit.css) : la ligne vers « Ce soir » est écrite, en variante --telephone (masquée
     // à l’ordinateur), et les deux matchs restent dans la page.
     const deux = bloc('2026-10-30T07:00:00Z');
     expect(deux).not.toContain('<p class="soir__suite">');
@@ -198,7 +198,7 @@ test.describe('dans une semaine chargée (25 matchs, un samedi de 10)', () => {
       return { bloc: fin.bottom - titre.top, lignes: [...document.querySelectorAll('.match')].map((e) => e.getBoundingClientRect().height), semaine: fin.height };
     });
     expect(mesure.bloc).toBeLessThanOrEqual(1.5 * 844);
-    // Au téléphone (accueil.css), le tableau garde le premier match : les deux autres lignes restent dans la page (masquées), le
+    // Au téléphone (accueil-nuit.css), le tableau garde le premier match : les deux autres lignes restent dans la page (masquées), le
     // lien « Tous les matchs de ce soir » mène au reste. Chaque ligne que le visiteur voit fait 44 px au moins.
     expect(mesure.lignes).toHaveLength(3);
     expect(mesure.lignes.filter((h) => h > 0)).toHaveLength(1);

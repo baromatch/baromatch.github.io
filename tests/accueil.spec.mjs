@@ -1,4 +1,4 @@
-// L’accueil de nuit, « Ici. » (le propriétaire, 17 décembre 2026 : « on termine le site ») : la question et sa réponse,
+// L’accueil de nuit, « Ici. » : la question et sa réponse,
 // la ville vue d’en haut (une scène 3D d’exemple, son image fixe d’abord), le tableau de nuit du prochain coup d’envoi que
 // le robot écrit (le jour, l’heure, les matchs, la phrase vraie sur les bars, la semaine), puis le récit en quatre temps :
 // ton match, la ville répond (et les bars), ta place (l’écran de l’appli, « Maintiens »), le coup d’envoi et la liste
@@ -53,7 +53,7 @@ test.describe('la page', () => {
     const positions = ordre.map((m) => ACCUEIL.indexOf(m));
     for (const [i, p] of positions.entries()) expect(p, ordre[i]).toBeGreaterThan(0);
     expect([...positions].sort((a, b) => a - b)).toEqual(positions);
-    // Le titre, la question et sa réponse (Q24) ; le slogan reste au pied, celui de chaque page.
+    // Le titre, la question et sa réponse ; le slogan reste au pied, celui de chaque page.
     expect(ACCUEIL).toContain('<h1 class="ici__titre" id="titre"><span class="ici__question">Ton match passe où ce soir&nbsp;?</span> <span class="ici__reponse">Ici.</span></h1>');
     // Les actions : « Me prévenir » mène à la liste d’attente de la page, « Proposer mon bar » au formulaire de « Pour les bars ».
     expect(ACCUEIL).toContain('<a class="bouton" href="#attente">Me prévenir</a>');
@@ -77,7 +77,7 @@ test.describe('la page', () => {
     await ouvrir(page);
     // La pastille du premier écran tient à la scène ; les deux clubs inventés sont dits à l’étape 2, où passe leur match.
     expect(await page.locator('.ici__exemple').textContent()).toBe('Exemple · scène imaginée');
-    expect(await page.locator('.temps__exemple').allTextContents()).toEqual(['Exemple · scène imaginée', 'Exemple · scène imaginée, deux clubs inventés', 'Exemple · scène imaginée']);
+    expect(await page.locator('.temps__exemple').allTextContents()).toEqual(['Exemple · scène imaginée', 'Exemple · scène imaginée, deux clubs inventés', 'Exemple · scène imaginée', 'Exemple · scène imaginée']);
     expect(await lire(page, '.appli > .exemple')).toBe('Écran de démonstration');
     expect(await lire(page, '[data-temps="place"] .recit__texte')).toContain('Ici, c’est un exemple.');
     expect(normaliser(await page.locator('[data-scene-dit]').textContent())).toMatch(/^Exemple, en image : .*Alvène et d’Orvèle, deux clubs inventés/);

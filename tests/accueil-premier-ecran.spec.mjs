@@ -1,4 +1,4 @@
-// Le premier écran de l’accueil au téléphone (le jury, MUST 3, et la décision du maestro adjoint du 16 décembre) : à 390 ×
+// Le premier écran de l’accueil au téléphone : à 390 ×
 // 844, texte à 100 %, le premier écran montre le match (le titre et le premier match du tableau), la ligne vraie des bars,
 // ce soir (l’heure) et l’unique bouton ambre « Me prévenir », jamais un second ; rien n’est fixe à l’arrivée. Le tableau
 // garde ses autres matchs dans la page (sans script comme avec) et les rend par un lien (« Tous les matchs de ce soir ») ;

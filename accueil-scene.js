@@ -30,7 +30,7 @@ const K = {
   pave: C('#6A6660'), devanture: C('#2C3446'), tete: C('#2E241F'),
   habits: ['#3A3F4C', '#4E3F3A', '#3C4840', '#4F4E56', '#42384F', '#2F3644'].map((h) => C(h)),
 };
-// La salle, reprise de celle de A : plancher, lambris, plâtre chaud, plafond sombre, tables de bistrot, comptoir nu.
+// La salle : plancher, lambris, plâtre chaud, plafond sombre, tables de bistrot, comptoir nu.
 const S = {
   plancher: C('#6B4A30'), plancher2: C('#5C3E28'), lambris: C('#5A3426'), mur: C('#5E4C40'), plafond: C('#3A302A'),
   table: C('#7A5638'), metal: C('#34343A'), chaise: C('#6A4A34'), abat: C('#46464E'), comptoir: C('#6A4630'), dessus: C('#4A3426'),
@@ -278,7 +278,7 @@ function devanture(a, b, ouvertures, dedans) {
   // Le linteau garde sa face du dessous : vu de la salle, aucune bande noire au-dessus des vitres.
   boite(c[0], c[1], c[2], L / 2 + 0.1, 0.45, 0.2, K.devanture, 0, ry);
 }
-// La salle du bar, reprise de celle de A : un plancher de bois, des lambris, un plâtre chaud, un plafond sombre ; des
+// La salle du bar : un plancher de bois, des lambris, un plâtre chaud, un plafond sombre ; des
 // tables rondes de bistrot sous leurs lampes (un abat-jour conique, un cône de lumière chaude), leurs chaises ; un
 // comptoir nu (rien dessus, rien derrière) ; au mur du fond, l'écran et deux écharpes des clubs. Des fans de dos,
 // habillés (laine, cheveux, cols), certains à l'écharpe de leur club : Alvène en cerceaux (des bandes en travers, sarcelle

@@ -19,7 +19,7 @@ test.describe('le moment « bars » de l’accueil, au temps « La ville répond
     // La phrase vraie, tant que l’appli n’est pas ouverte : aucun fan ne voit encore les soirées d’un bar sur Baromatch.
     expect(MARQUE.appli.ouverte, 'l’appli est ouverte : relire la phrase du moment des bars').toBe(false);
     expect(texte).toContain('Baromatch cherche ses premiers bars à Paris');
-    // La condition du lancement, dans les mots du propriétaire (Q24) : rien de plus.
+    // La condition du lancement, telle que la page la dit : rien de plus.
     expect(texte).toContain('Gratuit pendant le lancement.');
     expect(texte).not.toMatch(/aux fans qui cherchent|qui a réservé|les fans te trouvent|te trouvent\b|Avant tout tarif/i);
   });

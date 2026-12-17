@@ -1,5 +1,5 @@
-// L’accueil de nuit (« Ici. », index.html, accueil-nuit.css, accueil-nuit.js, accueil-scene.js) : ce que la garde du
-// laboratoire vérifiait (.labo/exception/outils/garde.mjs, jusqu’au 17 décembre 2026), et qui doit tenir chaque jour :
+// L’accueil de nuit (« Ici. », index.html, accueil-nuit.css, accueil-nuit.js, accueil-scene.js) : ce qui doit tenir
+// chaque jour :
 // - le bloc du robot (generateur/accueil.mjs) dans la page, quatre jours : un match ce soir, demain, plus tard dans la
 //   semaine, aucun ; et la phrase du jour sans match, vraie ;
 // - l’image fixe d’abord (ses dimensions écrites), la 3D seulement après le premier affichage et le chargement, jamais avec
@@ -136,12 +136,42 @@ test.describe('l’image fixe, puis la 3D', () => {
   }
 });
 
+// La loi Évin : la salle dessinée (le code de la scène, de la salle aux passants) et la scène dite en mots ne montrent rien
+// à boire, ni l’heure d’une horloge.
+test('la salle dessinée et la scène dite en mots : ni verre, ni tireuse, ni bouteille, ni horloge', () => {
+  const SCENE = readFileSync(path.join(racine, 'accueil-scene.js'), 'utf8');
+  const debut = SCENE.indexOf('// La salle du bar'), fin = SCENE.indexOf('// Les passants');
+  expect(debut).toBeGreaterThan(0);
+  expect(fin).toBeGreaterThan(debut);
+  const salle = SCENE.slice(debut, fin);
+  expect(salle).toMatch(/comptoir/);
+  expect(salle).not.toMatch(/verre|tireuse|bouteille|pinte|bi[eè]re|chope|cocktail|\bvin\b|horloge|\d\d:\d\d/i);
+  const dit = INDEX.match(/data-scene-dit>([^<]*)</)[1];
+  expect(dit).not.toMatch(/verre|tireuse|bouteille|pinte|bi[eè]re|chope|cocktail|\bvin\b|horloge|boire/i);
+});
+
 test.describe('« Maintiens » pour garder ta place (un exemple)', () => {
+  test('avec « Réduire les animations », un appui du doigt garde la place tout de suite', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const garde = page.locator('[data-garde]');
+    await garde.scrollIntoViewIfNeeded();
+    const b = await garde.boundingBox();
+    expect(b.height).toBeGreaterThanOrEqual(44);
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+    await page.mouse.down();
+    await page.mouse.up();
+    await expect(garde).toHaveText('Place gardée');
+    await expect(page.locator('[data-garde-dit]')).toHaveText('Place gardée. Exemple : rien n’est réservé.');
+  });
+
   test('au pointeur : un appui bref ne garde rien, tenu 0,9 s la place est gardée', async ({ page }) => {
     await page.goto('/?fixe');
     const garde = page.locator('[data-garde]');
     await garde.scrollIntoViewIfNeeded();
     const b = await garde.boundingBox();
+    // Une cible de 44 px au moins.
+    expect(b.height).toBeGreaterThanOrEqual(44);
     await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
     await page.mouse.down();
     await page.waitForTimeout(200);
@@ -200,6 +230,9 @@ const sousLaPause = () => {
   // La pause répond au doigt : c’est elle, et pas l’en-tête, qui reçoit le geste.
   if (!p.contains(document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2))) fautes.add('la pause ne reçoit pas le geste');
   if (pastilles > 1) fautes.add(`${pastilles} pastilles « Exemple » à la vue`);
+  // Et au moins une, tant que la scène bouge sous un temps du récit (celui qui tient le milieu de l’écran).
+  const auMilieu = [...document.querySelectorAll('.temps--recit')].find((t) => { const r = t.getBoundingClientRect(); return r.top <= innerHeight / 2 && r.bottom > innerHeight / 2; });
+  if (auMilieu && pastilles === 0) fautes.add(`aucune pastille « Exemple » sur la scène (${auMilieu.dataset.temps})`);
   return { bouge, faute: fautes.size ? [...fautes].join(', ') : '' };
 };
 test.describe('la pause, à une seule place', () => {
@@ -332,7 +365,7 @@ test.describe('le poids, les hôtes, la stabilité', () => {
   });
 });
 
-test.describe('les correctifs du troisième jury', () => {
+test.describe('l’inscription, les étiquettes « Exemple », le texte agrandi, le pied et la fin du parcours', () => {
   // 1. « Me prévenir » (le premier écran) mène au formulaire de la liste d’attente de la page, dans le dernier temps ;
   // le même formulaire qu’hier : la même adresse Formspree, les mêmes champs, la même ligne de confidentialité.
   test('« Me prévenir » mène au formulaire de la page, qui part à l’adresse d’hier avec les mêmes champs, rien de plus', async ({ page }) => {
@@ -502,3 +535,48 @@ test.describe('les correctifs du troisième jury', () => {
   });
 });
 
+
+// La liste d’attente au téléphone, touchée sans focus (comme sur un iPhone), avec /main.js lent à venir : une adresse vide
+// puis incomplète, depuis « Me prévenir » du premier écran ou depuis le formulaire de l’étape 4. Le message se voit sous la
+// bande du haut et au-dessus du bandeau du bas, tout de suite, puis encore quand la page a bougé et que le champ se
+// quitte (le clavier se ferme) ; role="status" le fait lire.
+const messageALEcran = () => {
+  const r = document.getElementById('attente-retour').getBoundingClientRect();
+  const bande = document.querySelector('.bande');
+  const haut = bande && getComputedStyle(bande).display !== 'none' ? bande.getBoundingClientRect().bottom : 0;
+  const liste = document.querySelector('.menu__liste');
+  const bas = liste && getComputedStyle(liste).position === 'fixed' ? liste.getBoundingClientRect().top - 3 : innerHeight;
+  return r.height > 0 && r.top >= haut && r.bottom <= bas;
+};
+test.describe('la liste d’attente au téléphone : son message à l’écran, depuis les deux entrées', () => {
+  for (const [largeur, hauteur] of [[390, 844], [360, 640]]) {
+    for (const texte of ['', '200%']) {
+      for (const entree of ['le premier écran', 'l’étape 4']) {
+        test(`${largeur} px, texte à ${texte || '100%'}, depuis ${entree} : vide puis incomplète, le message se voit, puis encore le champ quitté`, async ({ page }) => {
+          await page.route('**/main.js', async (r) => { await new Promise((ok) => setTimeout(ok, 1200)); await r.continue(); });
+          await page.route('https://formspree.io/**', (r) => r.abort());
+          await page.setViewportSize({ width: largeur, height: hauteur });
+          await page.goto('/?fixe');
+          await page.evaluate((t) => { document.documentElement.style.fontSize = t; }, texte);
+          if (entree === 'le premier écran') await page.locator('.ici__action .bouton').click();
+          else await page.evaluate(() => scrollTo(0, document.querySelector('[data-temps="envoi"]').getBoundingClientRect().top + scrollY));
+          await expect(page.locator('#attente-retour')).toHaveAttribute('role', 'status');
+          for (const [adresse, message] of [['', /Vérifie ton adresse/], ['fan.inventee@exemple', /Il manque la fin/]]) {
+            await page.locator('#attente-mail').fill(adresse);
+            await page.evaluate(() => document.activeElement?.blur());
+            await page.evaluate(() => document.querySelector('.attente__bouton').scrollIntoView({ block: 'end' }));
+            await page.locator('.attente__bouton').click();
+            await page.evaluate(() => document.activeElement?.blur());
+            await expect(page.locator('#attente-retour')).toHaveText(message);
+            await expect.poll(() => page.evaluate(messageALEcran)).toBe(true);
+            // La page bouge (un défilement, une image qui arrive), puis le champ se quitte : le message revient à l’écran.
+            await page.locator('#attente-mail').focus();
+            await page.evaluate(() => scrollBy(0, -700));
+            await page.evaluate(() => document.activeElement?.blur());
+            await expect.poll(() => page.evaluate(messageALEcran)).toBe(true);
+          }
+        });
+      }
+    }
+  }
+});

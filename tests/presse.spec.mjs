@@ -334,6 +334,27 @@ test('l’ouverture : la fiche (écrire pour la presse ou pour un partenariat, l
   await expect(page.locator('main')).not.toContainText(/place (libre|partenaire)|partenaire des soirées|présenté par/i);
 });
 
+// Les cibles de la fiche, mesurées : le lien « Ni paris, ni alcool à gagner… » fait 44 px de haut même quand il tient sur une
+// seule ligne (à 848 px il faisait 29 px), et chaque étiquette du kit (« Logo », « Film », « Texte ») fait 44 × 44 au moins.
+test('la fiche à 848 px, texte à 100 % : le lien « Ni paris, ni alcool à gagner… » fait 44 px de haut au moins', async ({ page }) => {
+  await page.setViewportSize({ width: 848, height: 900 });
+  await page.goto(PAGE);
+  expect((await page.locator('.fiche__nest-pas').boundingBox()).height).toBeGreaterThanOrEqual(44);
+});
+
+for (const largeur of [390, 1440]) {
+  test(`à ${largeur} px, texte à 100 % : chaque étiquette du kit (« Logo », « Film », « Texte »…) fait 44 × 44 px au moins`, async ({ page }) => {
+    await page.setViewportSize({ width: largeur, height: 900 });
+    await page.goto(PAGE);
+    const tailles = await page.locator('.fiche__etiquettes a').evaluateAll((a) => a.map((l) => { const r = l.getBoundingClientRect(); return [l.textContent.trim(), Math.round(r.width * 10) / 10, Math.round(r.height * 10) / 10]; }));
+    expect(tailles.length).toBe(6);
+    for (const [nom, largeurLien, hauteurLien] of tailles) {
+      expect(largeurLien, `${nom} : largeur`).toBeGreaterThanOrEqual(44);
+      expect(hauteurLien, `${nom} : hauteur`).toBeGreaterThanOrEqual(44);
+    }
+  });
+}
+
 // La fiche au premier écran, mesurée : l’adresse, le lien du kit et la ligne « ce qu’il n’est pas » se voient sans défiler,
 // l’adresse est une cible de 44 px, et « Écrire pour la presse » est le seul bouton ambre.
 for (const [largeur, hauteur] of [[390, 844], [1440, 900]]) {

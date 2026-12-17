@@ -125,9 +125,9 @@
 .fiche__lecture { position: relative; display: block; width: 34px; height: 34px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.5); }
 .fiche__lecture::after { content: ""; position: absolute; left: 13px; top: 9px; border: solid transparent; border-width: 8px 0 8px 12px; border-left-color: var(--texte); }
 .fiche__etiquettes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(7rem, 100%), 1fr)); gap: 0 12px; margin: 4px 0 0; padding: 0; list-style: none; }
-.fiche__etiquettes a { display: inline-flex; align-items: center; min-height: 44px; color: var(--texte-doux); font-size: 0.875rem; font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; }
+.fiche__etiquettes a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; color: var(--texte-doux); font-size: 0.875rem; font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; }
 .fiche__kit-lien { display: inline-flex; align-items: center; min-height: 44px; padding-block: 4px; text-decoration: underline; text-underline-offset: 0.2em; }
-.fiche__nest-pas { display: inline-block; padding-block: 4px; text-decoration: underline; text-underline-offset: 0.2em; }
+.fiche__nest-pas { display: inline-flex; align-items: center; min-height: 44px; padding-block: 4px; text-decoration: underline; text-underline-offset: 0.2em; }
 /* Le kit : trois pièces côte à côte seulement quand leur ligne a 20 rem de large au moins (en rem : la largeur suit le texte
    agrandi) ; sinon l’une sous l’autre, et « Écran de démonstration » reste dans sa pièce. */
 .fiche dd:has(> .fiche__kit) { container-type: inline-size; }

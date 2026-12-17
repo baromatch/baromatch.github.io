@@ -211,10 +211,8 @@ html[data-scene="fixe"] .garde--fait { border-color: var(--ambre); }
    le texte de la carte ne passe jamais dessous. */
 .temps__exemple { margin-top: auto; }
 .temps--recit[data-temps="envoi"] > .temps__exemple { margin-top: 0; }
-/* La scène vivante a sa bande opaque en haut : l’étiquette s’y tient, là où le texte qui passe est déjà caché. */
-html[data-scene="vivante"] .temps__exemple { top: calc(max(10px, env(safe-area-inset-top)) + 62px); bottom: auto; margin: 0 0 auto; }
-@media (min-width: 60em) { html[data-scene="vivante"] .temps__exemple { top: 88px; } }
-html[data-scene="vivante"] :is(.temps--place, .temps--recit[data-temps="envoi"]) > .temps__exemple { margin-bottom: 8px; }
+/* Scène vivante : accueil-nuit.js pose l’étiquette au-dessus de sa carte, ou dessous, sous la bande du haut. */
+html[data-scene="vivante"] .temps__exemple { position: fixed; top: var(--y, -99px); bottom: auto; left: max(20px, 5.5vw); margin: 0; pointer-events: none; }
 html[data-scene="vivante"] .temps--place > .recit { margin-top: auto; }
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) { .temps--recit > .recit { margin-bottom: auto; } }
 .temps--place > .temps__exemple, .temps--recit[data-temps="envoi"] > .temps__exemple { margin-bottom: 8px; }

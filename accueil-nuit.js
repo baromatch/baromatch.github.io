@@ -4,20 +4,25 @@ const scene = document.querySelector('[data-scene]');
 const parcours = document.querySelector('[data-parcours]');
 const pause = document.querySelector('[data-pause]');
 const params = new URLSearchParams(location.search);
-// L’en-tête posé sur la scène ; .grand : le texte agrandi.
 const tete = document.querySelector('.entete');
 new ResizeObserver(() => { const h = tete.offsetHeight; if (h > 104) racine.style.setProperty('--tete', `${h}px`); else racine.style.removeProperty('--tete'); racine.classList.toggle('grand', parseFloat(getComputedStyle(racine).fontSize) >= 24); }).observe(tete);
 
-// Page défilée : la bande de la pause devient opaque.
 const defile = () => racine.classList.toggle('defile', scrollY > 2);
 addEventListener('scroll', defile, { passive: true });
 defile();
-// Une pastille « Exemple » à la vue (accueil-nuit.css).
 racine.classList.add('une-pastille');
 const tous = [...document.querySelectorAll('[data-temps]')];
-const milieu = () => tous.forEach((t) => { const r = t.getBoundingClientRect(); t.classList.toggle('temps--vu', r.top <= innerHeight / 2 && r.bottom > innerHeight / 2); });
+// Scène vivante : « Exemple » au-dessus de sa carte, sinon dessous, jamais sur son texte.
+const bande = document.querySelector('.bande');
+const milieu = () => tous.forEach((t) => {
+  const r = t.getBoundingClientRect(), vu = r.top <= innerHeight / 2 && r.bottom > innerHeight / 2;
+  t.classList.toggle('temps--vu', vu);
+  const e = t.querySelector('.temps__exemple'), c = t.querySelector('.recit');
+  if (!vu || !e || !c || racine.dataset.scene !== 'vivante') return;
+  const k = c.getBoundingClientRect(), h = e.offsetHeight + 8, b = bande.getBoundingClientRect().bottom + 4, bas = innerHeight - 82 - h;
+  e.style.setProperty('--y', `${k.top - h >= b ? Math.min(k.top - h, bas) : k.bottom + h <= innerHeight - 90 ? Math.max(k.bottom + 8, b) : bas}px`);
+});
 addEventListener('scroll', milieu, { passive: true }); addEventListener('resize', milieu); milieu();
-// Le slogan se coupe à ses points ; jamais « · » en bout de ligne.
 const sansLiens = (sel, f) => document.querySelectorAll(sel).forEach((p) => { if (!p.children.length) p.textContent = f(p.textContent); });
 sansLiens('.pied__slogan', (t) => t.replace(/(?<!\.) /g, '\u00a0'));
 sansLiens('.pied__etat, .ici__etat', (t) => t.replace(/ · /g, ' ·\u00a0'));
@@ -25,7 +30,6 @@ sansLiens('.pied__etat, .ici__etat', (t) => t.replace(/ · /g, ' ·\u00a0'));
 const raisonDeRester = () => {
   if (params.has('fixe')) return 'demande';
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return 'mouvement';
-  // Le texte agrandi (24 px et plus) : le texte mène la page, l’image fixe reste.
   if (parseFloat(getComputedStyle(racine).fontSize) >= 24) return 'texte';
   if (navigator.connection && navigator.connection.saveData) return 'donnees';
   const memoire = navigator.deviceMemory;
@@ -66,7 +70,6 @@ const rester = (raison) => {
   racine.dataset.raison = raison;
   montrer();
 };
-// L’avancée du parcours, de 0 (les toits) à 1 (la salle).
 const avancee = () => {
   const r = parcours.getBoundingClientRect();
   const course = r.height - innerHeight;
@@ -124,10 +127,8 @@ else {
   else addEventListener('load', apresLAffichage, { once: true });
 }
 
-// L’écran de démonstration : son image après le chargement.
 const plusTard = () => document.querySelectorAll('img[data-src]').forEach((i) => { i.srcset = i.dataset.srcset || ''; i.src = i.dataset.src; });
 if (document.readyState === 'complete') plusTard(); else addEventListener('load', plusTard, { once: true });
-// « Aucun match annoncé ce soir », lu dans le bloc du robot.
 const premier = document.querySelector('[data-tableau] [data-reste]');
 if (premier) {
   const jour = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' });
@@ -156,7 +157,6 @@ if (formulaire) {
     e.preventDefault();
     charger().then(() => formulaire.requestSubmit(), () => formulaire.submit());
   });
-  // Son message reste à l’écran, posé puis le champ quitté.
   const retour = document.getElementById('attente-retour');
   const voir = () => requestAnimationFrame(() => requestAnimationFrame(() => {
     if (!retour.textContent.trim()) return;

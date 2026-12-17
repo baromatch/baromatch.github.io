@@ -66,7 +66,7 @@
         "<p class=\"attente__date\" data-ville=\"Marseille\">Pas de date pour Marseille. On t’écrit seulement si Baromatch y arrive.</p>",
         "<p class=\"attente__date\" data-ville=\"Lille\">Pas de date pour Lille. On t’écrit seulement si Baromatch y arrive.</p>",
         "<p class=\"attente__date\" data-ville=\"Autre\">Pas de date pour les autres villes. On t’écrit seulement si Baromatch ouvre dans une nouvelle ville.</p>",
-        "<label class=\"attente__etiquette\" for=\"attente-mail\">Préviens-moi quand Baromatch arrive</label>",
+        "<label class=\"attente__etiquette\" for=\"attente-mail\">Préviens-moi quand l’appli arrive dans ta ville</label>",
         "<div class=\"attente__ligne\">",
         "<input class=\"attente__champ\" id=\"attente-mail\" name=\"email\" type=\"email\" inputmode=\"email\" autocomplete=\"email\" placeholder=\"ton@adresse.fr\" required aria-describedby=\"attente-retour\">",
         "<button class=\"attente__bouton\" type=\"submit\">Me prévenir</button>",

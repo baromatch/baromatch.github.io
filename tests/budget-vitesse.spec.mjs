@@ -175,9 +175,13 @@ const SEMAINE_PLEINE = path.join(racine, 'tests', 'donnees', 'semaine-pleine.jso
 // feuille.js (1,7 Ko), comme l’accueil. « Pour les bars » : 9 requêtes (8 avant ; mesuré 9, 172 Ko transférés, JS 67, CSS 103, 0 image),
 // car le tableau de la soirée est au premier écran à l’ordinateur ; le script du curseur de l’heure part (de quoi tenir sous 67 Ko
 // de JS avec feuille.js). Presse : JS 2 Ko pour le seul bandeau (0 avant ; mesuré 11 requêtes, 181 Ko, CSS 88, images 55).
+// 17 décembre 2026, l’accueil de nuit (la direction B du labo devient index.html) : le premier chargement, jusqu’à
+// l’événement « load », mesure 7 requêtes, 167 Ko transférés (173 la semaine pleine), JS 15, CSS 73, l’image fixe 24 ;
+// sous les plafonds du site, 180 Ko et 16 Ko de JS. La scène 3D (accueil-scene.js, 57 Ko) et l’écran de démonstration
+// (32 Ko) ne partent qu’après : ils ont leur budget à eux (« apres »), et la page s’affiche entière sans eux.
 const PAGES = [
-  { nom: 'accueil', chemin: '/', budget: { requetes: 9, transfere: 147, js: 14, css: 81, images: 0 } },
-  { nom: 'accueil, une semaine pleine (25 matchs)', chemin: '/', semainePleine: true, budget: { requetes: 9, transfere: 154, js: 14, css: 81, images: 0 } },
+  { nom: 'accueil', chemin: '/', budget: { requetes: 7, transfere: 170, js: 16, css: 74, images: 25 }, apres: { requetes: 3, js: 58, images: 33 } },
+  { nom: 'accueil, une semaine pleine (25 matchs)', chemin: '/', semainePleine: true, budget: { requetes: 7, transfere: 177, js: 16, css: 74, images: 25 }, apres: { requetes: 3, js: 58, images: 33 } },
   { nom: 'page fixe (CGU)', chemin: '/cgu.html', budget: { requetes: 6, transfere: 143, js: 0, css: 87, images: 0 } },
   { nom: 'le guide (trouver un bar)', chemin: '/trouver-un-bar-qui-diffuse-le-match.html', budget: { requetes: 6, transfere: 143, js: 0, css: 87, images: 0 } },
   { nom: 'À propos', chemin: '/a-propos.html', budget: { requetes: 8, transfere: 176, js: 0, css: 99, images: 42 } },
@@ -223,18 +227,23 @@ const mesurer = async (browser, adresse) => {
   const onglet = await contexte.newPage();
   const lectures = [];
   const ratees = [];
+  // Ce qui part après l’événement « load » (la scène 3D de l’accueil) est rangé à part : son budget est le sien.
+  // L’heure de départ de chaque demande est comparée à celle de l’événement, lue dans la page (l’ordre des événements de
+  // Playwright ne le dit pas sûrement).
+  let finDuChargement = Infinity;
   onglet.on('requestfinished', (requete) => lectures.push((async () => {
     const reponse = await requete.response();
     const corps = reponse ? await reponse.body().catch(() => Buffer.alloc(0)) : Buffer.alloc(0);
     const texte = TEXTE.test(reponse?.headers()['content-type'] ?? '');
-    return { type: requete.resourceType(), adresse: requete.url(), octets: corps.length, transferes: texte ? gzipSync(corps).length : corps.length };
+    return { type: requete.resourceType(), adresse: requete.url(), octets: corps.length, transferes: texte ? gzipSync(corps).length : corps.length, depart: requete.timing().startTime };
   })()));
   onglet.on('requestfailed', (requete) => ratees.push(requete.url()));
   await onglet.goto(adresse, { waitUntil: 'load' });
   await onglet.waitForLoadState('networkidle');
+  finDuChargement = await onglet.evaluate(() => performance.timeOrigin + performance.getEntriesByType('navigation')[0].loadEventStart);
   const scripts = await onglet.evaluate(() => [...document.querySelectorAll('script[src]')]
     .filter((s) => !s.defer && !s.async && s.type !== 'module').map((s) => s.getAttribute('src')));
-  const ressources = await Promise.all(lectures);
+  const ressources = (await Promise.all(lectures)).map(({ depart, ...r }) => ({ ...r, apres: depart >= finDuChargement }));
   await contexte.close();
   return { ressources, ratees, scriptsBloquants: scripts };
 };
@@ -286,8 +295,18 @@ for (const [rang, { nom, marque, plus }] of MESURES.entries()) {
   for (const page of PAGES) {
     test(`${page.nom}, ${nom} : dans son budget sur un téléphone`, async ({ browser }) => {
       const origine = (page.semainePleine ? sites[rang].plein : sites[rang]).serveur.adresse;
-      const { ressources, ratees, scriptsBloquants } = await mesurer(browser, `${origine}${page.chemin}`);
+      const { ressources: toutes, ratees, scriptsBloquants } = await mesurer(browser, `${origine}${page.chemin}`);
       expect(ratees).toEqual([]);
+      // Une page qui a un budget « après le chargement » (l’accueil et sa scène) : le premier chargement d’un côté, la suite
+      // de l’autre, chacun dans le sien. Sans lui, tout compte dans le budget de la page.
+      const ressources = page.apres ? toutes.filter((r) => !r.apres) : toutes;
+      if (page.apres) {
+        const suite = toutes.filter((r) => r.apres);
+        const deLaSuite = { requetes: suite.length, js: Math.round(somme(suite, 'script') / KO), images: Math.round(somme(suite, 'image') / KO) };
+        const trop = Object.entries(page.apres).filter(([cle, max]) => deLaSuite[cle] > max).map(([cle, max]) => `${cle} : ${deLaSuite[cle]} pour ${max} au plus`);
+        expect(trop, `après le chargement, mesuré ${JSON.stringify(deLaSuite)}`).toEqual([]);
+        expect(suite.filter((r) => new URL(r.adresse).origin !== origine).map((r) => r.adresse)).toEqual([]);
+      }
       const mesure = {
         requetes: ressources.length,
         transfere: Math.round(ressources.reduce((total, r) => total + r.transferes, 0) / KO),

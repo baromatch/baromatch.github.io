@@ -75,8 +75,9 @@ test.describe('la page', () => {
 
   test('la vérité : « Exemple » sur chaque scène inventée, « Écran de démonstration » sur le bord du cadre, « Exemple » sur le geste ; aucun mot qui pousse à boire', async ({ page }) => {
     await ouvrir(page);
-    expect(await lire(page, '.bas__exemple')).toBe('Exemple · scène imaginée, deux clubs inventés');
-    expect(await page.locator('.temps__exemple').allInnerTexts()).toEqual(['Exemple · scène imaginée', 'Exemple · scène imaginée', 'Exemple · scène imaginée']);
+    // La pastille du premier écran tient à la scène ; les deux clubs inventés sont dits à l’étape 2, où passe leur match.
+    expect(await page.locator('.ici__exemple').textContent()).toBe('Exemple · scène imaginée');
+    expect(await page.locator('.temps__exemple').allTextContents()).toEqual(['Exemple · scène imaginée', 'Exemple · scène imaginée, deux clubs inventés', 'Exemple · scène imaginée']);
     expect(await lire(page, '.appli > .exemple')).toBe('Écran de démonstration');
     expect(await lire(page, '[data-temps="place"] .recit__texte')).toContain('Ici, c’est un exemple.');
     expect(normaliser(await page.locator('[data-scene-dit]').textContent())).toMatch(/^Exemple, en image : .*Alvène et d’Orvèle, deux clubs inventés/);

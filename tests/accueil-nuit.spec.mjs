@@ -66,6 +66,9 @@ test.describe('le bloc du robot dans l’accueil de nuit', () => {
         await expect(tableau.locator('[data-aucun]')).toBeVisible({ visible: jour.aucun });
         await expect(tableau.locator('a.match').first()).toBeVisible({ visible: jour.match });
         if (!jour.match) await expect(tableau.locator('[data-soir-phrase]')).toHaveText('Aucun match annoncé pour l’instant.');
+        // Sous un vrai match, la phrase vraie des bars, que le robot écrit entre ses repères, se voit.
+        else await expect(tableau.locator('[data-soir-phrase]')).toHaveText('Aucun bar ne les annonce encore sur Baromatch : chaque match a déjà sa page.', { useInnerText: true });
+        if (jour.match) await expect(tableau.locator('[data-soir-phrase]')).toBeVisible();
         expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
         const boite = await tableau.boundingBox();
         expect(boite.x).toBeGreaterThanOrEqual(0);
@@ -91,6 +94,18 @@ test.describe('l’image fixe, puis la 3D', () => {
     expect(t.scene, 'la scène est demandée').not.toBeNull();
     expect(t.scene).toBeGreaterThanOrEqual(t.charge);
     expect(t.scene).toBeGreaterThanOrEqual(t.fcp);
+  });
+
+  test('le texte agrandi dès l’arrivée (police de 32 px) : l’image fixe, la scène jamais demandée, pas de bande', async ({ page }) => {
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Page.setFontSizes', { fontSizes: { standard: 32 } });
+    const demandes = [];
+    page.on('request', (r) => demandes.push(new URL(r.url()).pathname));
+    await page.goto('/?preuve');
+    await page.waitForLoadState('networkidle');
+    expect(await page.evaluate(() => ({ ...document.documentElement.dataset }))).toMatchObject({ scene: 'fixe', raison: 'texte' });
+    expect(demandes).not.toContain('/accueil-scene.js');
+    await expect(page.locator('.bande')).toBeHidden();
   });
 
   for (const [nom, options, raison] of [
@@ -155,21 +170,36 @@ test.describe('« Maintiens » pour garder ta place (un exemple)', () => {
 // ni le cadre de l’appli, tant que la scène bouge ; et la pause à l’écran tout ce temps.
 const sousLaPause = () => {
   const p = document.querySelector('[data-pause]');
+  const bande = document.querySelector('.bande');
+  // La bande, opaque une fois la page défilée, cache ce qui passe dessous : on la fait répondre à la recherche, le temps
+  // de lire ce qui est devant elle (une bande transparente, en haut de la page, ne cache rien).
+  const opaque = getComputedStyle(bande).backgroundColor !== 'rgba(0, 0, 0, 0)';
+  bande.style.pointerEvents = 'auto';
+  // Une seule pastille « Exemple » par vue.
+  const pastilles = [...document.querySelectorAll('.ici__exemple, .temps__exemple, .bande__exemple')].filter((e) => {
+    const r = e.getBoundingClientRect();
+    return e.checkVisibility({ opacityProperty: true }) && r.width && r.bottom > 0 && r.top < innerHeight && !(opaque && r.bottom <= bande.getBoundingClientRect().bottom);
+  }).length;
   const pc = document.querySelector('[data-parcours]').getBoundingClientRect();
   const bouge = document.documentElement.dataset.scene === 'vivante' && p.getAttribute('aria-pressed') !== 'true' && pc.bottom > 0 && pc.top < innerHeight;
-  if (!bouge) return { bouge };
+  if (!bouge) { bande.style.pointerEvents = ''; return { bouge, faute: pastilles > 1 ? `${pastilles} pastilles « Exemple » à la vue` : '' }; }
   const b = p.getBoundingClientRect();
   if (p.hidden || getComputedStyle(p).visibility === 'hidden' || !b.width || b.top < 0 || b.bottom > innerHeight || b.left < 0 || b.right > innerWidth) return { bouge, faute: 'la scène bouge, la pause est hors de la vue' };
   const fautes = new Set();
   for (const fx of [0.1, 0.5, 0.9]) {
     for (const fy of [0.15, 0.5, 0.85]) {
-      const dessous = document.elementsFromPoint(b.left + b.width * fx, b.top + b.height * fy).find((e) => !p.contains(e));
-      const k = dessous && dessous.closest('a, button, .appli, .recit, .tableau, .temps__exemple, p, h1, h2, h3, li, form');
+      const pile = document.elementsFromPoint(b.left + b.width * fx, b.top + b.height * fy).filter((e) => !p.contains(e));
+      const i = pile.indexOf(bande);
+      const vus = opaque && i >= 0 ? pile.slice(0, i) : pile.filter((e) => e !== bande);
+      const dessous = vus[0];
+      const k = dessous && dessous.closest('a, button, svg, .appli, .recit, .tableau, .temps__exemple, .ici__exemple, .entete__logo, .menu__lien, p, h1, h2, h3, li, form');
       if (k) fautes.add(`${k.tagName.toLowerCase()}${k.className ? `.${String(k.className).split(' ')[0]}` : ''}`);
     }
   }
-  // La pause répond au doigt : c’est elle, et pas l’en-tête posé au-dessus, qui reçoit le geste.
+  bande.style.pointerEvents = '';
+  // La pause répond au doigt : c’est elle, et pas l’en-tête, qui reçoit le geste.
   if (!p.contains(document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2))) fautes.add('la pause ne reçoit pas le geste');
+  if (pastilles > 1) fautes.add(`${pastilles} pastilles « Exemple » à la vue`);
   return { bouge, faute: fautes.size ? [...fautes].join(', ') : '' };
 };
 test.describe('la pause, à une seule place', () => {
@@ -185,7 +215,7 @@ test.describe('la pause, à une seule place', () => {
         await page.evaluate((t) => { document.documentElement.style.fontSize = t; scrollTo(0, 0); }, taille);
         await page.waitForTimeout(300);
         const total = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
-        for (let y = 0; ; y = Math.min(total, y + Math.floor(hauteur / 4))) {
+        for (let y = 0; ; y = Math.min(total, y + (y < 400 ? 8 : Math.floor(hauteur / 4)))) {
           await page.evaluate((yy) => scrollTo(0, yy), y);
           await page.waitForTimeout(40);
           const r = await page.evaluate(sousLaPause);
@@ -196,6 +226,9 @@ test.describe('la pause, à une seule place', () => {
       }
       expect(fautes).toEqual([]);
       expect(enMouvement).toBeGreaterThan(0);
+      // Le mot « Pause » grandit avec le texte : à 200 %, deux fois sa taille à 100 %.
+      const taille = (t) => page.evaluate((tt) => { document.documentElement.style.fontSize = tt; return parseFloat(getComputedStyle(document.querySelector('[data-pause]')).fontSize); }, t);
+      expect(await taille('200%')).toBeCloseTo(2 * (await taille('')), 1);
       // Contre-épreuve : la pause posée sur « Maintiens », la recherche l’y trouve.
       await page.evaluate(() => {
         document.documentElement.style.fontSize = '';
@@ -280,3 +313,138 @@ test.describe('le poids, les hôtes, la stabilité', () => {
     }
   });
 });
+
+test.describe('les correctifs du troisième jury', () => {
+  // 1. « Me prévenir » (le premier écran) mène au formulaire de la liste d’attente de la page, dans le dernier temps ;
+  // le même formulaire qu’hier : la même adresse Formspree, les mêmes champs, la même ligne de confidentialité.
+  test('« Me prévenir » mène au formulaire de la page, qui part à l’adresse d’hier avec les mêmes champs, rien de plus', async ({ page }) => {
+    await page.goto('/?fixe');
+    const cibles = await page.$$eval('a', (a) => a.filter((l) => l.textContent.trim() === 'Me prévenir').map((l) => l.getAttribute('href')));
+    expect(cibles).toEqual(['#attente']);
+    const formulaire = page.locator('#attente');
+    expect(await formulaire.evaluate((f) => f.tagName)).toBe('FORM');
+    await expect(formulaire).toHaveAttribute('action', 'https://formspree.io/f/mqpeedoj');
+    await expect(formulaire).toHaveAttribute('method', 'POST');
+    expect(await formulaire.evaluate((f) => [...new Set([...f.elements].filter((e) => e.name).map((e) => e.name))])).toEqual(['ville', 'email', '_gotcha', '_subject']);
+    await expect(formulaire.locator('.attente__etiquette')).toHaveText('Préviens-moi quand l’appli arrive dans ta ville');
+    await expect(formulaire.locator('a[href="/confidentialite.html#liste-attente"]')).toHaveCount(1);
+    expect(await formulaire.evaluate((f) => f.closest('[data-temps]').dataset.temps)).toBe('envoi');
+    await expect(formulaire.locator('button[type="submit"]')).toHaveText('Me prévenir');
+    // Le geste : le bouton du premier écran amène le formulaire à l’écran.
+    await page.getByRole('link', { name: 'Me prévenir' }).click();
+    await expect(formulaire.locator('#attente-mail')).toBeInViewport();
+  });
+
+  test('une inscription, l’envoi intercepté : il part à l’adresse d’hier, et la page dit merci', async ({ page }) => {
+    const envois = [];
+    await page.route('https://formspree.io/**', (route) => { envois.push({ url: route.request().url(), corps: route.request().postData() }); route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }); });
+    await page.goto('/?fixe');
+    await page.getByRole('link', { name: 'Me prévenir' }).click();
+    await page.locator('#attente-mail').fill('fan.invente@example.com');
+    await page.locator('#attente button[type="submit"]').click();
+    await expect(page.locator('#attente-retour')).toContainText('fan.invente@example.com');
+    expect(envois.map((e) => e.url)).toEqual(['https://formspree.io/f/mqpeedoj']);
+  });
+
+  // 2. « deux clubs inventés » quitte le premier écran : il est au deuxième temps, où Alvène et Orvèle paraissent.
+  for (const [largeur, hauteur] of [[390, 844], [360, 740], [1440, 900]]) {
+    test(`à ${largeur} px, à 100 et 200 % : le premier écran dit « Exemple · scène imaginée », sans « inventés »`, async ({ page }) => {
+      await page.setViewportSize({ width: largeur, height: hauteur });
+      await page.goto('/?fixe');
+      for (const taille of ['', '200%']) {
+        await page.evaluate((t) => { document.documentElement.style.fontSize = t; scrollTo(0, 0); }, taille);
+        await page.waitForTimeout(200);
+        const vus = await page.evaluate(() => {
+          const textes = [];
+          const marche = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+          for (let n = marche.nextNode(); n; n = marche.nextNode()) {
+            const e = n.parentElement;
+            if (!e || e.closest('.visuellement-cache, .ici__dit, [aria-hidden="true"]') || !e.checkVisibility()) continue;
+            const r = e.getBoundingClientRect();
+            if (r.bottom > 0 && r.top < innerHeight && n.textContent.trim()) textes.push(n.textContent.trim());
+          }
+          return textes.join(' ');
+        });
+        expect(vus, taille || '100%').toContain('Exemple · scène imaginée');
+        expect(vus, taille || '100%').not.toContain('inventés');
+      }
+      expect(await page.locator('[data-temps="ville"] .temps__exemple').textContent()).toBe('Exemple · scène imaginée, deux clubs inventés');
+    });
+  }
+
+  // 5 et 7. À 360 px et 200 % : « Proposer mon bar » au premier écran ; les phrases ne se coupent pas en leur milieu.
+  test('à 360 px et 200 % : « Proposer mon bar » au premier écran ; « 21:00. Tu y es. » et le slogan du pied se coupent aux points', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto('/?fixe');
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    await page.waitForTimeout(200);
+    const proposer = await page.locator('.ici__action .trait').boundingBox();
+    expect(proposer.y + proposer.height).toBeLessThanOrEqual(740);
+    for (const [selecteur, phrases] of [['#t-envoi', ['21:00.', 'Tu y es.']], ['.pied__slogan', ['Ton match.', 'Ton bar.', 'Ce soir.']]]) {
+      const lignes = await page.locator(selecteur).evaluate((el, ph) => {
+        const texte = el.firstChild && el.childNodes.length === 1 ? el.firstChild : null;
+        const noeuds = [];
+        const marche = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        for (let n = marche.nextNode(); n; n = marche.nextNode()) noeuds.push(n);
+        return ph.map((phrase) => {
+          for (const n of noeuds) {
+            const i = n.textContent.replace(/\u00a0/g, ' ').indexOf(phrase);
+            if (i < 0) continue;
+            const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + phrase.length);
+            return new Set([...r.getClientRects()].filter((x) => x.width > 0).map((x) => Math.round(x.top))).size;
+          }
+          return texte ? -1 : -2;
+        });
+      }, phrases);
+      expect(lignes, selecteur).toEqual(phrases.map(() => 1));
+    }
+  });
+
+  // 9. Le pied : aucune ligne ne finit par « · », au téléphone, à 100 et 200 %.
+  for (const largeur of [390, 360]) {
+    test(`le pied à ${largeur} px, 100 et 200 % : aucun « · » en bout de ligne`, async ({ page }) => {
+      await page.setViewportSize({ width: largeur, height: 800 });
+      await page.goto('/?fixe');
+      for (const taille of ['', '200%']) {
+        await page.evaluate((t) => { document.documentElement.style.fontSize = t; }, taille);
+        const pendants = await page.locator('.pied').evaluate((pied) => {
+          const fautes = [];
+          const marche = document.createTreeWalker(pied, NodeFilter.SHOW_TEXT);
+          for (let n = marche.nextNode(); n; n = marche.nextNode()) {
+            for (const m of n.textContent.matchAll(/·\s*(\S)/g)) {
+              const a = document.createRange(); a.setStart(n, m.index); a.setEnd(n, m.index + 1);
+              const j = m.index + m[0].length - 1;
+              const b = document.createRange(); b.setStart(n, j); b.setEnd(n, j + 1);
+              const [ra, rb] = [a.getClientRects()[0], b.getClientRects()[0]];
+              if (ra && rb && rb.top > ra.bottom - 2) fautes.push(n.textContent.trim());
+            }
+          }
+          return fautes;
+        });
+        expect(pendants, taille || '100%').toEqual([]);
+      }
+    });
+  }
+
+  // 10. L’écran de démonstration : la puce choisie « 10 min » est blanche au texte de nuit, comme l’appli la dessine.
+  test('l’écran de démonstration : sa puce choisie est blanche, l’ambre reste à la place gardée', async ({ page }) => {
+    expect(INDEX).toContain('data-src="/img/accueil/ta-soiree-600.webp"');
+    await page.goto('/?fixe');
+    const couleur = await page.evaluate(async () => {
+      const img = new Image(); img.src = '/img/accueil/ta-soiree-600.webp'; await img.decode();
+      const c = document.createElement('canvas'); c.width = 600; c.height = 1298;
+      const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+      return [...x.getImageData(95, 600, 1, 1).data].slice(0, 3);
+    });
+    for (const v of couleur) expect(v).toBeGreaterThan(225);
+  });
+
+  // 11. Le premier affichage est de nuit : les feuilles bloquent l’affichage, la page dit sa nuit au navigateur.
+  test('le premier affichage est de nuit : color-scheme sombre, les feuilles dans la tête, la racine de nuit', async ({ page }) => {
+    expect(INDEX).toContain('<meta name="color-scheme" content="dark">');
+    expect(INDEX.split('</head>')[0]).toMatch(/<link rel="stylesheet" href="\/styles\.css">\n<link rel="stylesheet" href="\/accueil-nuit\.css">/);
+    await page.goto('/?fixe');
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)).toBe('rgb(10, 11, 16)');
+  });
+});
+

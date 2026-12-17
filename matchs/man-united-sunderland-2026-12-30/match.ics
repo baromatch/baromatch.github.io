@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1sb005gqxcbokj384qs@baromatch.fr
+DTSTAMP:20261216T203401Z
+SEQUENCE:0
+DTSTART:20261230T193000Z
+DTEND:20261230T213000Z
+SUMMARY:Man United – Sunderland
+DESCRIPTION:Premier League · Manchester United – Sunderland AFC\nCoup d
+ ’envoi mercredi 30 décembre à 20:30\, heure de Paris.\nLa page du matc
+ h : https://baromatch.fr/matchs/man-united-sunderland-2026-12-30/
+URL:https://baromatch.fr/matchs/man-united-sunderland-2026-12-30/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

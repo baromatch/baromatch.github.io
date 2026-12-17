@@ -209,6 +209,31 @@ du bar ; sa scène 3D, une image fixe par temps, ses films et sa garde. La press
   chargement 173,5 → 174,4 Ko ; scripts au chargement 12,7 → 14,5 Ko (b.js et `/accueil.js`, seuil 16 Ko) ; première
   seconde 46,0 images/s ; défilement, médiane 33,2 ms.
 
+
+### Étape 5 du plan : un seul monde d'exemple
+
+- **Ce qui change.** La vitrine du bar, l'onde qui en part et l'écran du match prennent les couleurs exactes des écrans
+  de l'appli : Alvène sarcelle (#0F8B7E), Orvèle indigo (#3A3FA8), poussées en lumière pour briller la nuit (avant : une
+  sarcelle et un indigo plus clairs, voisins mais pas les mêmes). Les écharpes avaient déjà les deux couleurs de chaque
+  club et leurs motifs (Alvène en bandes en travers, sarcelle et corail ; Orvèle à rayures, indigo et anis), le
+  sous-bock aussi.
+- **L'écran de démonstration** du temps 3 est l'écran publié `/img/appli/en-retard-600.webp`, tel quel (aucune retouche,
+  aucun écran nouveau), dans son cadre « Écran de démonstration », chargé après la page, coupé à la ligne des clubs.
+- **Côte à côte** (`node .labo/exception/outils/un-monde.mjs B`, nouvel outil, tout tenu) : la vitrine du premier écran,
+  la salle, puis l'écran de l'appli tel que B le montre à 390 px (échelle 2, comme un téléphone) : mêmes noms
+  (Alvène – Orvèle, 21:00), mêmes couleurs, mêmes motifs ; l'écran se lit.
+
+![La scène et l'écran de l'appli, côte à côte](../preuves/b-un-seul-monde-scene-et-ecran-r3.webp)
+
+- **L'ambre de l'écran** (la puce « 10 min ») et celui du bouton « Maintiens » ne partagent jamais une vue de
+  390 × 844 : 1 025 px entre le bas de l'écran et le haut du bouton (907 px avec le texte à 200 %, 1 256 px à
+  1440 × 900).
+- **Un écart, signalé et non corrigé ici** : la liste des clubs d'exemple du générateur d'insignes du site décrit
+  Alvène « à rayures », avec le code « ALV » ; les écrans de l'appli montrent Alvène en bandes en travers, avec
+  « AVN ». Le laboratoire suit les écrans de l'appli ; le générateur n'est pas touché.
+- **Les images fixes**, toutes refaites (`node .labo/exception/outils/affiches.mjs B`) : premier écran 42,8 et 74,9 Ko,
+  toits 41,8 et 70,7 Ko, vitrine 21,0 et 51,6 Ko, porte 26,5 et 25,5 Ko, salle 33,5 et 42,6 Ko (téléphone, ordinateur).
+
 ## La fiche de marque
 
 - **Le mot-symbole.** Le mot-symbole de nuit (le verre de lumière à la place du o), tel quel, en haut à gauche sur la

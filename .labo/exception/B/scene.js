@@ -20,7 +20,9 @@ const hache = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; retur
 
 // ---------- Les couleurs ----------
 const ALV = '#0F8B7E', ALV2 = '#FF7F66', ORV = '#3A3FA8', ORV2 = '#C6E45A';
-const SARCELLE = C('#13A493'), INDIGO = C('#4A50C4', 1.7);
+// Un seul monde d'exemple : la vitrine, l'onde et l'écran prennent les couleurs des écrans de l'appli (Alvène sarcelle,
+// Orvèle indigo), plus fortes pour briller la nuit ; les écharpes ont les deux couleurs de chaque club, et leurs motifs.
+const SARCELLE = C(ALV, 1.43), INDIGO = C(ORV, 2.4);
 const K = {
   pierre: C('#B3A895'), cour: C('#8C8476'), pignon: C('#A39684'), corniche: C('#C4BAA8'), zinc: C('#8C99AE'),
   zinc2: C('#7D8AA0'), souche: C('#A28E7E'), pot: C('#B0705A'), vitre: C('#1C2232'), rideau: C('#5E6066'),

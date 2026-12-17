@@ -4,7 +4,8 @@
 // node .labo/exception/outils/preuves.mjs calme <A|B> <nom> <largeur> <hauteur> [page]
 //   « Réduire les animations » : la page descendue en 8 arrêts, l'image fixe de chaque temps chargée, une bande.
 // Le film : Playwright, échelle 1, sans ralentissement ; à chaque image, l'outil pose le défilement, avance la scène de
-// 1/30 s (?film) puis prend la capture : 30 images par seconde exactes, qui ne peuvent pas saccader par construction.
+// 1/30 s (?film), avance l'horloge de la page d'autant (page.clock), puis prend la capture : 30 images par seconde
+// exactes, qui ne peuvent pas saccader par construction.
 // La fluidité en temps réel se mesure à part (les temps d'image au défilement) et se vérifie sur un vrai téléphone.
 // Headless Chromium dessine le WebGL en logiciel (SwiftShader). Rien n'est simplifié pour le film.
 import { chromium } from '@playwright/test';
@@ -30,9 +31,12 @@ try {
     const L = Number(largeur), H = Number(hauteur), N = Math.round(Number(duree) * 30);
     const [d0, d1] = defile ? defile.split('-').map(Number) : [0, 0];
     const page = await navigateur.newPage({ viewport: { width: L, height: H }, deviceScaleFactor: 1 });
+    // L'horloge de la page avance avec les images (1/30 s par image), installée avant que la page s'ouvre : le compte à
+    // rebours du tableau du soir reste vrai, même quand le rendu logiciel prend plus d'une seconde par seconde de film.
+    await page.clock.install();
     await page.goto(`${adresse}/.labo/exception/${direction}/${FICHIERS[sorte]}?film&preuve`);
-    await page.waitForFunction(() => document.documentElement.dataset.scene, null, { timeout: 30000 });
-    await page.waitForTimeout(800);
+    for (let k = 0; k < 60 && !(await page.evaluate(() => document.documentElement.dataset.scene)); k++) await page.clock.runFor(500);
+    await page.clock.runFor(800);
     const max = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
     const dossier = mkdtempSync(path.join(tmpdir(), `film-${direction}-`));
     const debut = Date.now();
@@ -40,6 +44,7 @@ try {
       const t = i / 30;
       const y = d1 > d0 ? doux((t - d0) / (d1 - d0)) * max : 0;
       await page.evaluate((yy) => { scrollTo(0, yy); if (window.__filmer) window.__filmer(1 / 30); }, y);
+      await page.clock.runFor(Math.round(((i + 1) * 1000) / 30) - Math.round((i * 1000) / 30));
       await page.screenshot({ path: path.join(dossier, `i${String(i).padStart(5, '0')}.png`) });
     }
     const mp4 = path.join(preuves, `${direction.toLowerCase()}-${nom}.mp4`);

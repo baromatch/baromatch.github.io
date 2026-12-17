@@ -82,11 +82,16 @@
   .presse__ouverture-reste > .presse__bar { display: grid; justify-items: start; }
   .presse .presse__actions { margin-top: 14px; }
 }
-/* Sous 360 px, dans la fiche, les boutons passent au-dessus de « Le fondateur te répond. » et de l’adresse : « Écrire pour la
-   presse » tient dans le premier écran d’un iPhone SE (le bas de la capsule à 568 au plus), même quand la police arrive. */
+/* Dans la fiche, le HTML et le clavier vont dans l’ordre de l’œil : les boutons, puis « Le fondateur te répond. », puis l’adresse.
+   Sous 22,4 rem, c’est aussi ce que l’on voit, et « Écrire pour la presse » tient dans le premier écran d’un iPhone SE (le bas de la
+   capsule à 568 au plus, même quand la police arrive). Plus large, seul « Le fondateur te répond. », qui ne prend pas le foyer, passe
+   devant (order) : le foyer ne remonte jamais. */
+.fiche__ligne:first-child dd { display: flex; flex-direction: column; }
+.fiche__ligne:first-child .fiche__dit { order: -1; }
+.fiche__ligne:first-child .fiche__boutons { margin-top: 6px; }
 @container presse (max-width: 22.4rem) {
-  .fiche__ligne:first-child dd { display: flex; flex-direction: column; }
-  .fiche__ligne:first-child .fiche__boutons { order: -1; margin: 0 0 4px; }
+  .fiche__ligne:first-child .fiche__dit { order: 0; }
+  .fiche__ligne:first-child .fiche__boutons { margin: 0 0 4px; }
 }
 /* La fiche : le tableau de nuit de la feuille de match (feuille.css), posé dans le jour. Ce qu’est Baromatch, pour qui, où, à qui
    écrire, le kit en trois pièces à prendre, ce que Baromatch n’est pas. Deux volets en figures (18) ; aucun titre en capitales ;

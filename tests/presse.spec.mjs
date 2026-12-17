@@ -386,6 +386,34 @@ for (const texte of [100, 200]) {
   });
 }
 
+// Le clavier suit ce que l’œil voit : dans la fiche, la touche Tab descend, elle ne remonte jamais (« Écrire pour la presse »
+// passait avant l’adresse à l’écran, mais après elle au clavier : le foyer descendait, remontait, redescendait). À 320 et
+// 1 440 px, texte à 100 et à 200 %, chaque élément qui prend le foyer dans la fiche est au même niveau que le précédent ou plus bas.
+for (const largeur of [320, 1440]) for (const texte of [100, 200]) {
+  test(`à ${largeur} px, texte à ${texte} % : dans la fiche, chaque lien qui prend le foyer est au niveau du précédent ou plus bas`, async ({ page }) => {
+    await page.setViewportSize({ width: largeur, height: 700 });
+    await page.goto(PAGE);
+    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate((p) => { document.documentElement.style.fontSize = `${p}%`; }, texte);
+    const parcours = [];
+    for (let i = 0; i < 60; i += 1) {
+      await page.keyboard.press('Tab');
+      const foyer = await page.evaluate(() => {
+        const e = document.activeElement;
+        if (!e || !e.closest('.fiche')) return null;
+        return { nom: e.textContent.replace(/\s+/g, ' ').trim().slice(0, 40) || e.getAttribute('href'), haut: Math.round(e.getBoundingClientRect().top + window.scrollY) };
+      });
+      if (foyer) parcours.push(foyer);
+      else if (parcours.length) break;
+    }
+    // Le parcours entier de la fiche, pas seulement son début : les trois liens d’écriture, le kit, « ce qu’il n’est pas ».
+    expect(parcours.length).toBeGreaterThanOrEqual(7);
+    const remontees = parcours.flatMap((f, i) => (i > 0 && f.haut < parcours[i - 1].haut - 0.5 ? [`« ${f.nom} » à ${f.haut} px après « ${parcours[i - 1].nom} » à ${parcours[i - 1].haut} px`] : []));
+    expect(remontees).toEqual([]);
+    expect(parcours.slice(0, 3).map((f) => f.nom)).toEqual(['Écrire pour la presse', 'Écrire pour un partenariat', 'contact@baromatch.fr']);
+  });
+}
+
 // Le bandeau : sorti de l’écran, le tableau laisse « Écrire pour la presse » ; il s’efface devant « Écrire à Baromatch » et le pied.
 test.describe('le bandeau, avec son script (la page se lit entière sans lui)', () => {
   test.use({ javaScriptEnabled: true });

@@ -602,3 +602,98 @@ test.describe('la liste d’attente au téléphone : son message à l’écran, 
     }
   }
 });
+
+// « Exemple · scène imaginée » ne cache jamais le texte des cartes : ni le titre de l’étape 4 après chaque « Me
+// prévenir », ni une ligne de carte pendant le défilement ; avec l’image fixe (« / », la 3D dessinée sans carte
+// graphique) comme avec la scène vivante (« /?film&preuve »).
+const seCroisent = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+const croisementsDesEtiquettes = () => {
+  const croise = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+  const trouves = [];
+  for (const etiquette of document.querySelectorAll('.temps__exemple')) {
+    const boite = etiquette.getBoundingClientRect();
+    const carte = etiquette.parentElement.querySelector('.recit');
+    if (!carte || !etiquette.checkVisibility({ opacityProperty: true }) || boite.bottom < 0 || boite.top > innerHeight) continue;
+    const textes = document.createTreeWalker(carte, NodeFilter.SHOW_TEXT);
+    for (let n = textes.nextNode(); n; n = textes.nextNode()) {
+      if (!n.textContent.trim()) continue;
+      const r = document.createRange(); r.selectNodeContents(n);
+      for (const ligne of r.getClientRects()) if (croise(boite, ligne)) trouves.push(`${etiquette.parentElement.dataset.temps} : « ${n.textContent.trim().slice(0, 30)} »`);
+    }
+  }
+  return trouves;
+};
+const MODES = [['image fixe', '/', 'fixe'], ['scène vivante', '/?film&preuve', 'vivante']];
+const ouvrirDansLeMode = async (page, adresse, scene) => {
+  await page.goto(adresse);
+  await page.waitForFunction((s) => document.documentElement.dataset.scene === s, scene, { timeout: 20_000 });
+  expect(await page.evaluate(() => document.documentElement.dataset.scene)).toBe(scene);
+};
+const deuxImages = (page) => page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
+test.describe('l’étiquette « Exemple » ne cache pas le texte des cartes', () => {
+  for (const [mode, adresse, scene] of MODES) {
+    for (const [largeur, hauteur] of [[390, 844], [360, 740]]) {
+      for (const texte of ['', '200%']) {
+        for (const entree of ['.ici__action a[href="#attente"]', '.entete__attente', '.pied__action']) {
+          test(`${mode}, ${largeur}×${hauteur}, texte à ${texte || '100%'}, « Me prévenir » par ${entree} : le titre de l’étape 4 reste libre`, async ({ page }) => {
+            await page.setViewportSize({ width: largeur, height: hauteur });
+            await ouvrirDansLeMode(page, adresse, scene);
+            await page.evaluate((t) => { document.documentElement.style.fontSize = t; }, texte);
+            await page.locator(entree).first().click();
+            await expect.poll(() => page.evaluate(() => location.hash)).toBe('#attente');
+            await deuxImages(page);
+            await page.waitForTimeout(350);
+            const [etiquette, titre] = await page.evaluate(() => [document.querySelector('[data-temps="envoi"] .temps__exemple'), document.getElementById('t-envoi')]
+              .map((e) => e.getBoundingClientRect().toJSON()));
+            expect(seCroisent(etiquette, titre), `étiquette ${Math.round(etiquette.top)}–${Math.round(etiquette.bottom)}, titre ${Math.round(titre.top)}–${Math.round(titre.bottom)}`).toBe(false);
+          });
+        }
+      }
+    }
+    // Avec la scène vivante, au téléphone à 200 %, la carte du formulaire dépasse l’écran : la règle « une étiquette
+    // à l’écran tant que la scène bouge » (la pause, plus haut) passe alors avant ; le défilement s’y lit à 100 %.
+    const tailles = scene === 'fixe' ? [[390, 844, ''], [390, 844, '200%'], [360, 740, '200%'], [1440, 900, '']] : [[390, 844, ''], [1440, 900, '']];
+    for (const [largeur, hauteur, texte] of tailles) {
+      test(`${mode}, ${largeur}×${hauteur}, texte à ${texte || '100%'}, à chaque pas du défilement : aucune ligne de carte sous l’étiquette`, async ({ page }) => {
+        test.slow();
+        await page.setViewportSize({ width: largeur, height: hauteur });
+        await ouvrirDansLeMode(page, adresse, scene);
+        await page.evaluate((t) => { document.documentElement.style.fontSize = t; }, texte);
+        const fin = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+        const trouves = [];
+        for (let y = 0; y <= fin; y += Math.round(hauteur / 4)) {
+          await page.evaluate((y) => scrollTo(0, y), y);
+          await deuxImages(page);
+          await page.waitForTimeout(350);
+          for (const t of await page.evaluate(croisementsDesEtiquettes)) trouves.push(`${y} px — ${t}`);
+        }
+        expect(trouves).toEqual([]);
+      });
+    }
+  }
+});
+
+test.describe('« Ce soir » : tous les matchs du soir sur un ordinateur, le premier seul au téléphone', () => {
+  for (const [largeur, hauteur, tous] of [[1440, 900, true], [1024, 1200, true], [390, 900, false]]) {
+    test(`${largeur} × ${hauteur} : ${tous ? 'chaque' : 'seul le premier'} match du soir se voit`, async ({ page }) => {
+      await page.setViewportSize({ width: largeur, height: hauteur });
+      await page.goto('/?fixe');
+      // Un soir à trois matchs : le premier rang du bloc recopié, ou, un soir sans match, un rang d’exemple.
+      const n = await page.evaluate(() => {
+        let liste = document.querySelector('.soir');
+        if (!liste) {
+          liste = Object.assign(document.createElement('ul'), { className: 'soir rangees' });
+          document.querySelector('.tableau').append(liste);
+        }
+        const rang = liste.firstElementChild ?? Object.assign(document.createElement('li'), { textContent: '21:00 Alvène – Orvèle (exemple)' });
+        if (!rang.parentElement) liste.append(rang);
+        while (liste.children.length < 3) liste.append(rang.cloneNode(true));
+        document.querySelector('.tableau')?.classList.remove('tableau--passe');
+        return liste.children.length;
+      });
+      expect(n).toBe(3);
+      const vus = await page.locator('.soir > li').evaluateAll((l) => l.map((e) => e.checkVisibility()));
+      expect(vus).toEqual(tous ? [true, true, true] : [true, false, false]);
+    });
+  }
+});

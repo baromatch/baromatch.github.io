@@ -154,12 +154,13 @@ html.grand[data-scene="vivante"] .ici { padding-top: calc(2 * max(10px, env(safe
 .sept__lien { color: var(--texte-doux-scene); font-size: 0.875rem; text-decoration: underline; text-underline-offset: 4px; }
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) {
   .tableau { margin: 14px 0 16px max(40px, 5.5vw); max-width: 30rem; }
-  .soir li + li { display: list-item; }
 }
+/* Sur un ordinateur, tous les matchs du soir. */
+@media (min-width: 60em) { .soir li + li { display: list-item; } }
 
 /* L'appli, dans son cadre de verre (les règles du cadre du site). */
 .temps--place { min-height: calc(200vh - 200px); min-height: calc(200svh - 200px); justify-content: flex-start; padding-top: 34px; }
-.temps--place > .recit { margin-top: auto; }
+.temps--place > .recit { margin-top: 0; }
 .appli { position: relative; width: min(300px, 100%); margin: 0 auto; }
 .exemple { position: absolute; top: -18px; right: 12px; left: auto; z-index: 2; display: inline-flex; align-items: center; min-height: 24px; padding: 3px 10px; line-height: 1.2; white-space: nowrap; border-radius: 999px; background: var(--nuit); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32); color: var(--texte); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.02em; }
 .telephone { position: relative; padding: 8px; border-radius: 30px; background: var(--nuit-releve); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 18px 48px rgba(0, 0, 0, 0.6); }
@@ -204,10 +205,15 @@ html[data-scene="fixe"] .garde--fait { border-color: var(--ambre); }
 @media (prefers-reduced-motion: reduce) { .garde::after { transition: none; } }
 
 /* « Exemple » sur la scène, à chaque temps (1, 2, 3 et 4) : hors du texte des cartes. */
-.temps__exemple { position: sticky; top: calc(max(10px, env(safe-area-inset-top)) + 62px); z-index: 1; align-self: flex-start; margin: 0 0 8px; padding: 5px 11px; border-radius: 999px; background: var(--nuit); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32); color: var(--texte); font-size: 0.8125rem; font-weight: 600; }
-@media (min-width: 60em) { .temps__exemple { top: 88px; } }
-/* La pastille tient le haut de son temps, la carte reste en bas (ou au milieu à l’ordinateur). */
-.temps__exemple { margin-bottom: auto; }
+.temps__exemple { position: sticky; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 1; align-self: flex-start; margin: 0 0 8px; padding: 5px 11px; border-radius: 999px; background: var(--nuit); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32); color: var(--texte); font-size: 0.8125rem; font-weight: 600; }
+@media (min-width: 60em) { .temps__exemple { bottom: 24px; } }
+/* La pastille se pose juste au-dessus de sa carte et reste à l’écran tant que son temps s’y voit (collée en bas) :
+   le texte de la carte ne passe jamais dessous. */
+.temps__exemple { margin-top: auto; }
+.temps--recit[data-temps="envoi"] > .temps__exemple { margin-top: 0; }
+/* Scène vivante : accueil-nuit.js pose l’étiquette au-dessus de sa carte, ou dessous, sous la bande du haut. */
+html[data-scene="vivante"] .temps__exemple { position: fixed; top: var(--y, -99px); bottom: auto; left: max(20px, 5.5vw); margin: 0; pointer-events: none; }
+html[data-scene="vivante"] .temps--place > .recit { margin-top: auto; }
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) { .temps--recit > .recit { margin-bottom: auto; } }
 .temps--place > .temps__exemple, .temps--recit[data-temps="envoi"] > .temps__exemple { margin-bottom: 8px; }
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) { .temps--recit[data-temps="envoi"] > .recit, .temps--place > .recit { margin-bottom: 0; } }

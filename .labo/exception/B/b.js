@@ -75,3 +75,14 @@ else {
   if (document.readyState === 'complete') apresLAffichage();
   else addEventListener('load', apresLAffichage, { once: true });
 }
+
+// L'écran de démonstration, plus bas que le premier écran : son image ne part qu'après le chargement de la page.
+const plusTard = () => document.querySelectorAll('img[data-src]').forEach((i) => { i.srcset = i.dataset.srcset || ''; i.src = i.dataset.src; });
+if (document.readyState === 'complete') plusTard(); else addEventListener('load', plusTard, { once: true });
+// Un soir sans match : le bloc du robot montre déjà le prochain jour (« Demain », ou sa date) ; la ligne au-dessus le
+// dit, lue dans le bloc lui-même (le jour de son premier coup d'envoi, à l'heure de Paris), jamais dans une date écrite.
+const premier = document.querySelector('[data-tableau] [data-reste]');
+if (premier) {
+  const jour = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' });
+  if (jour.format(new Date(premier.dataset.coupDEnvoi)) > jour.format(new Date())) document.querySelector('[data-aucun]').hidden = false;
+}

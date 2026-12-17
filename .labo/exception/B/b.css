@@ -100,32 +100,9 @@ html.tourne, html.tourne * { cursor: grabbing; user-select: none; }
 }
 /* Le texte garde son contraste sur une façade claire ou un lampadaire. */
 .ici__reponse, .ici__phrase, .ici__question { text-shadow: 0 1px 2px rgba(10, 11, 16, 0.9), 0 0 22px rgba(10, 11, 16, 0.75); }
-/* Le match que la vitrine passe : ses deux insignes, aux couleurs de la lueur du bar. */
-.ici__match { display: inline-flex; align-items: center; gap: 8px; margin: 14px 0 0; padding: 6px 14px 6px 6px; border-radius: 999px; border: 1px solid var(--trait-nuit); background: rgba(10, 11, 16, 0.72); color: var(--texte); font-size: 0.9375rem; font-weight: 700; }
-.ici__insignes { display: inline-flex; }
-.ici__insignes svg { display: block; }
-.ici__insignes svg + svg { margin-left: -6px; }
-.ici__ex { color: var(--texte-doux); font-size: 0.8125rem; font-weight: 600; }
-@media (prefers-reduced-transparency: reduce) { .ici__match { background: var(--nuit); } }
 /* La phrase qui dit l'appli monte sous le titre : un passant la lit dans les trois premières secondes. */
 .ici .ici__phrase { margin: 10px 0 0; }
 
-/* L'appli, dans son cadre de verre (les règles du cadre du site, .exemple, .telephone, à l'échelle) : l'écran « Ce soir »
-   publié sur À propos. « Écran de démonstration » sur le bord du cadre, jamais sur l'écran (il finit où l'écran commence).
-   Au téléphone, petit, à droite sous le match, à côté du coin allumé ; sur ordinateur, à droite du coin allumé. */
-.appli { position: relative; align-self: flex-end; width: clamp(84px, 12.4svh, 112px); margin: 28px 16px 0 auto; }
-.exemple { position: absolute; top: -18px; right: -6px; z-index: 2; display: inline-flex; align-items: center; min-height: 24px; padding: 3px 10px; line-height: 1.2; white-space: nowrap; border-radius: 999px; background: var(--nuit); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32); color: var(--texte); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.02em; }
-.telephone { position: relative; padding: 6px; border-radius: 20px; background: #15171F; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 18px 48px rgba(0, 0, 0, 0.6); }
-.telephone__ecran { overflow: hidden; border-radius: 14px; background: var(--nuit); outline: 1px solid rgba(255, 255, 255, 0.1); outline-offset: -1px; }
-.telephone__ecran img { display: block; width: 100%; height: auto; }
-@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
-  .appli { position: absolute; top: 50%; right: max(48px, 4.5vw); width: clamp(168px, 24svh, 232px); margin: 0; transform: translateY(-46%); }
-  .appli .exemple { right: 18px; }
-  .telephone { border-radius: 28px; }
-  .telephone__ecran { border-radius: 22px; }
-  .ici { max-width: min(46rem, calc(100vw - 232px - 13vw)); }
-  .ici__pied { max-width: min(36rem, calc(100vw - 232px - 13vw)); }
-}
 
 /* Les temps du récit : un écran chacun, la scène dessous ; le texte en bas sur un téléphone, à gauche sur un grand écran. */
 .temps--recit { justify-content: flex-end; padding: 0 16px 84px; }
@@ -141,3 +118,50 @@ html.tourne, html.tourne * { cursor: grabbing; user-select: none; }
 
 /* La pause flottante passe au-dessus des cartes des temps suivants. */
 .temps[data-temps="ici"] { z-index: 2; }
+
+/* Le tableau du soir : le vrai bloc de l'accueil d'aujourd'hui (le robot l'écrit), redessiné pour la nuit. Au téléphone,
+   le prochain coup d'envoi (son jour, le temps qui reste), son premier match et sa page, puis la semaine ; la pile des
+   jours, les volets et les halos du jour restent dans le bloc, cachés ici. Les ambres de la page n'y entrent pas. */
+.visuellement-cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.tableau { position: relative; margin: 10px 16px max(12px, env(safe-area-inset-bottom)); padding: 10px 14px 2px; border: 1px solid var(--trait-nuit); border-radius: 18px; background: rgba(10, 11, 16, 0.86); }
+.planche { position: absolute; width: 0; height: 0; overflow: hidden; }
+.tableau__halos, .volets, .tableau__lieu, .sept__jours, .soir ~ .tableau__note, .soir ~ .soir__suite { display: none; }
+.tableau__aucun { margin: 0 0 2px; font-weight: 700; }
+.tableau__quand, .tableau__note { margin: 0; color: var(--texte-doux); font-size: 0.8125rem; font-weight: 600; }
+.tableau__reste { margin: 1px 0 0; font-size: 1.0625rem; font-weight: 800; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.soir { margin: 2px 0 0; padding: 0; list-style: none; }
+.soir li + li { display: none; }
+.match { display: flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; }
+.match__heure { font-weight: 700; font-variant-numeric: tabular-nums; }
+.match__paire { display: flex; flex: none; }
+.insigne { display: block; width: 26px; height: 26px; border-radius: 50%; }
+.insigne + .insigne { margin-left: -6px; }
+.match__nom { font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.soir__suite { margin: 4px 0 8px; }
+.lien-trait { font-weight: 700; }
+.sept { display: flex; align-items: center; min-height: 44px; border-top: 1px solid rgba(247, 247, 249, 0.14); text-decoration: none; }
+.sept__texte { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; width: 100%; }
+.sept__texte b { font-weight: 700; }
+.sept__lien { color: var(--texte-doux); font-size: 0.875rem; text-decoration: underline; text-underline-offset: 4px; }
+@media (prefers-reduced-transparency: reduce) { .tableau { background: var(--nuit); } }
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  .tableau { margin: 14px 0 16px max(40px, 5.5vw); max-width: 30rem; }
+  .soir li + li { display: list-item; }
+  .soir ~ .tableau__note { display: block; margin: 2px 0 6px; }
+}
+
+/* L'appli, dans son cadre de verre (les règles du cadre du site) : l'écran « Ta soirée » publié, au temps « Ta place »,
+   assez grand pour se lire (300 px), coupé sous sa première ligne et au-dessus de ses boutons. « Écran de démonstration »
+   sur le bord du cadre, jamais sur l'écran. Le temps est plus haut que les autres : les ambres de l'écran (son choix
+   « 10 min ») et celle de l'action du temps ne sont jamais dans la même vue. */
+.temps--place { min-height: calc(200vh - 200px); min-height: calc(200svh - 200px); justify-content: space-between; padding-top: 34px; }
+.appli { position: relative; width: min(300px, 100%); margin: 0 auto; }
+.exemple { position: absolute; top: -18px; right: 12px; z-index: 2; display: inline-flex; align-items: center; min-height: 24px; padding: 3px 10px; line-height: 1.2; white-space: nowrap; border-radius: 999px; background: var(--nuit); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32); color: var(--texte); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.02em; }
+.telephone { position: relative; padding: 8px; border-radius: 30px; background: #15171F; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 18px 48px rgba(0, 0, 0, 0.6); }
+.telephone__ecran { overflow: hidden; aspect-ratio: 600 / 528; border-radius: 22px; background: var(--nuit); outline: 1px solid rgba(255, 255, 255, 0.1); outline-offset: -1px; }
+.telephone__ecran img { display: block; width: 100%; height: auto; margin-top: -32%; }
+.telephone__ecran img:not([src]) { visibility: hidden; }
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  .temps--place { justify-content: flex-end; }
+  .temps--place .appli { position: absolute; top: 34px; right: max(48px, 6vw); width: 280px; }
+}

@@ -1,9 +1,50 @@
 # Direction B — « Ici. »
 
 Dossier du jury, à lire à froid. Tout ce qui est montré ici vit dans le laboratoire (`.labo/exception/B/`, noindex,
-lié de nulle part) ; rien n'est en ligne. État : l'accueil entier. Le premier écran (l'écran de l'appli dans son cadre, le coup d'envoi), puis le défilement
-en quatre temps qui plonge des toits dans la salle du bar ; sa scène 3D, une image fixe par temps, ses films et sa garde.
-Pas encore faits : « Pour les bars », la presse.
+lié de nulle part) ; rien n'est en ligne. État : l'accueil entier, repris à la troisième passe selon le plan du jury
+(la partie « Reprise 3 » juste dessous dit ce qui a changé, étape par étape, avec ses preuves). Le premier écran (le
+vrai match du soir, le coup d'envoi de la scène), puis le défilement en quatre temps qui plonge des toits dans la salle
+du bar ; sa scène 3D, une image fixe par temps, ses films et sa garde. La presse n'est pas faite.
+
+## Reprise 3 : le plan du jury, étape par étape
+
+### Étape 1 du plan : le vrai match du soir, au premier écran
+
+- **Ce qui change.** La pastille inventée (« Alvène – Orvèle · 21:00 · Exemple ») est partie. À sa place, sous « Me
+  prévenir » et la ligne « Exemple », le vrai tableau du prochain soir de matchs : le bloc que le robot écrit sur
+  l'accueil d'aujourd'hui, entre ses deux repères (`<!-- semaine:debut -->`, `<!-- semaine:fin -->`), dans un élément
+  `data-tableau`, copié octet pour octet de l'`index.html` de la branche (jamais retapé, jamais lu dans l'API).
+  `/accueil.js`, le script de l'accueil d'aujourd'hui, y dit le temps qui reste. B le redessine pour la nuit : le jour
+  (« Ce soir · jeudi 17 décembre »), le temps qui reste (« Coup d'envoi dans … »), le premier match avec son heure, ses
+  deux disques et le lien vers sa page, puis « La semaine : n matchs ». Sur ordinateur, jusqu'à trois matchs et la
+  phrase des bars. Les volets, les halos et la pile des jours restent dans le bloc, cachés par la feuille de B.
+- **Un soir sans match.** Le bloc montre alors le prochain jour (« Demain · mardi 20 octobre »). B ajoute au-dessus, hors
+  des repères, « Pas de match annoncé ce soir. » : la ligne ne paraît que si le jour du premier coup d'envoi du bloc (son
+  `data-coup-d-envoi`, à l'heure de Paris) est après aujourd'hui. Sans aucun match annoncé, le bloc le dit lui-même.
+- **Plus aucune date écrite à la main.** Le premier temps disait « Jeudi 17 décembre, par exemple : Monaco – Lincoln Red
+  Imps à 21:00. La semaine : 61 matchs. » ; il dit maintenant « Chaque match a déjà la sienne, avec son heure. Ceux de
+  la semaine sont tous là. » L'histoire inventée garde son heure inventée (21:00, Alvène et Orvèle) dans la scène, son
+  texte, les étiquettes « Exemple », « 21:00. Tu y es. » et l'écran de démonstration, jamais près du bloc.
+- **Le cadre de l'appli quitte le premier écran.** Il descend au temps « Ta place », à 300 px de large, et son image ne
+  part qu'après le chargement de la page (b.js la demande à l'évènement `load`). L'écran devient « Ta soirée » (voir
+  « Ce qui est vrai », plus bas).
+- **La preuve.** `node .labo/exception/outils/soir.mjs --captures` construit la page B en mémoire pour un instant
+  donné, avec le bloc que le générateur écrirait à cet instant depuis la capture enregistrée des tests (jamais l'API en
+  ligne), la sert à l'adresse de B et la capture l'horloge de la page arrêtée sur cet instant. Quatre cas, lus dans la
+  capture et non écrits en dates : deux jours de matchs, un soir sans match la veille d'un jour de matchs, le lendemain
+  du dernier match. Le même outil échoue si une date de la page construite (texte, `data-coup-d-envoi`, `data-fin`,
+  `datetime`, `data-jour`) tombe un jour avant l'instant pour lequel elle est construite, ou si une date paraît hors du
+  bloc : tenu dans les quatre cas.
+
+![Le tableau du soir dans quatre cas : deux jours de matchs, un soir sans match, après le dernier match](../preuves/b-accueil-soir-quatre-cas-r3.webp)
+
+- **Les chiffres.** Poids au chargement : 174,8 Ko avant, 174,0 Ko après avec le bloc de la page (10,0 Ko compressés),
+  174,8 Ko avec le bloc le plus lourd de la capture (10,7 Ko) ; l'écran de démonstration (15 Ko) n'est plus dans le
+  premier chargement. Scripts au chargement : 4,4 Ko avant, 12,5 Ko après (b.js et `/accueil.js`). Garde : 37 tenus,
+  0 non tenus.
+- **Pour la mise en ligne.** Le générateur écrit aujourd'hui ce bloc dans l'`index.html` de la racine ; quand B
+  prendra sa place, la page porte les mêmes repères dans le même élément `data-tableau` : il l'y écrira sans rien
+  changer au bloc.
 
 ## La fiche de marque
 
@@ -15,16 +56,14 @@ Pas encore faits : « Pour les bars », la presse.
   en 600, 0,81 rem.
 - **Où paraît l'ambre.** Au premier écran, sur un seul objet : le bouton « Me prévenir ». La vitrine du bar n'est pas
   ambre : elle porte les couleurs du match (la sarcelle d'Alvène, l'indigo d'Orvèle). Les fenêtres des immeubles ont la
-  lumière chaude d'une maison, jamais l'ambre de la marque. L'écran de démonstration garde, à sa petite échelle, les
-  marques ambre de l'appli elle-même (« Changer », deux filtres, la jauge de chaque bar) ; aucun autre élément de la
-  page n'est ambre.
+  lumière chaude d'une maison, jamais l'ambre de la marque. L'écran de démonstration garde ses propres marques ambre (le choix « 10 min ») : son temps
+  est assez haut pour qu'elles ne partagent jamais une vue avec l'ambre de la page.
 - **Les images.** Une vraie scène 3D, de nuit, vue d'en haut comme une maquette éclairée : un carrefour de Paris, ses
   immeubles à pan coupé, toits de zinc, souches de cheminées, balcons filants, fenêtres allumées, lampadaires, passages
   piétons, passants. Une seule vitrine brille aux couleurs du match : le bar, anonyme, sans nom ni adresse. Aucune
-  photo, aucune boisson. Au premier écran, l'appli dans son cadre de verre : l'écran « Ce soir » publié sur À propos
-  (Alvène – Orvèle à 21:00, le même match d'exemple), « Écran de démonstration » sur le bord du cadre, jamais sur
-  l'écran. Au téléphone, 105 px de large, à droite sous le match, à côté du coin allumé ; sur ordinateur, 216 px, à
-  droite du coin allumé. Aucun autre écran, rien d'inventé.
+  photo, aucune boisson. Au temps « Ta place », l'appli dans son cadre de verre : l'écran « Ta soirée » publié (Alvène –
+  Orvèle à 21:00, la place gardée jusqu'à 21:30), coupé sous sa première ligne, « Écran de démonstration » sur le bord
+  du cadre, jamais sur l'écran ; 300 px de large au téléphone, 280 px sur ordinateur. Aucun autre écran, rien d'inventé.
 - **La signature de mouvement.** « La ville répond », au coup d'envoi : à l'arrivée, une fois, la vitrine attend
   sous la lumière chaude de sa salle, comme les fenêtres voisines ; 0,9 s plus tard (21:00 dans l'histoire), la
   lumière du match la remplace en un quart de seconde, avec un éclat, et une onde aux deux couleurs du match part du
@@ -70,8 +109,8 @@ en vraie 3D écrite à la main : il plonge des toits vers la vitrine, passe la p
 salle. Son chemin ne passe que par le ciel, la place, les rues, puis la porte : il ne traverse aucun mur. Près de la
 porte et dans la salle, ni balancement ni main.
 
-1. **Ton match** · « Ton match a sa page. » Les toits se rapprochent du coin allumé. Un vrai match, copié du tableau
-   généré de l'accueil d'aujourd'hui avec sa date, et « Voir les matchs ».
+1. **Ton match** · « Ton match a sa page. » Les toits se rapprochent du coin allumé. « Chaque match a déjà la sienne, avec son
+   heure. Ceux de la semaine sont tous là. » et « Voir les matchs » ; le vrai match du soir est au premier écran.
 2. **La ville répond** · « Un bar le passe. » Le regard descend dans la rue, devant la seule vitrine allumée (jamais un
    nuage de bars). « Baromatch cherche ses premiers bars à Paris : pour eux, c'est gratuit pendant le lancement », et
    « Proposer mon bar ».
@@ -184,14 +223,15 @@ Aucun 9 : la barre n'est toujours pas atteinte.
 ## Ce qui est vrai, ce qui est « Exemple »
 
 - **Vrai** : Baromatch est une appli gratuite, en test sur iPhone et Android, d'abord à Paris ; elle sert à trouver un bar
-  qui passe un match et à y garder une place ; « Me prévenir » mène à la vraie liste d'attente de l'accueil. Le match du
-  premier temps est vrai : copié du tableau généré de l'accueil d'aujourd'hui (jeudi 17 décembre, Monaco – Lincoln Red
-  Imps à 21:00 ; la semaine : 61 matchs), sans dire qu'un bar le passe.
+  qui passe un match et à y garder une place ; « Me prévenir » mène à la vraie liste d'attente de l'accueil. Le tableau du
+  premier écran est vrai : c'est le bloc que le robot écrit sur l'accueil d'aujourd'hui (le prochain soir de matchs, le
+  temps qui reste, la semaine), sans dire qu'un bar passe un match quand aucun ne l'annonce.
 - **Exemple** (dit à l'écran : « Exemple · scène imaginée, deux clubs inventés ») : le quartier, le bar (anonyme,
   jamais nommé, sans adresse, le seul allumé aux couleurs d'un match : jamais un nuage de bars), sa salle, ses fans en
   silhouette, les passants, Alvène et Orvèle, et le chemin du regard jusqu'à l'écran de la salle.
-- **Écran de démonstration** (dit sur le bord du cadre) : l'écran « Ce soir » de l'appli, tel que publié sur À propos.
-  Ses données sont celles de la démo de l'appli : Alvène – Orvèle à 21:00 en Coupe des Faubourgs, deux bars de démo aux
-  noms inventés et leurs places. Ces deux bars ne sont pas le bar de la scène, qui reste anonyme.
+- **Écran de démonstration** (dit sur le bord du cadre) : l'écran « Ta soirée » de l'appli, publié sur le site, coupé
+  sous sa première ligne (« Ce soir · coup d'envoi 21:00 ») pour qu'aucun « ce soir » de démonstration ne voisine avec le
+  vrai tableau. Ses données sont celles de la démo de l'appli : Alvène – Orvèle à 21:00, la place gardée jusqu'à 21:30.
+  Il ne nomme aucun bar de démonstration.
 - **Une question au propriétaire** : B garde tout l'accueil dans la nuit. C'est une proposition ; rien ne part en ligne
   sans son oui.

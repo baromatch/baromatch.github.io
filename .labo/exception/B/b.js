@@ -9,7 +9,8 @@ const pause = document.querySelector('[data-pause]');
 const params = new URLSearchParams(location.search);
 // L'en-tête est posé sur la scène : si le texte agrandi le fait passer sur plusieurs lignes, le titre descend d'autant.
 const tete = document.querySelector('.tete');
-new ResizeObserver(() => { const h = tete.offsetHeight; if (h > 104) racine.style.setProperty('--tete', `${h}px`); else racine.style.removeProperty('--tete'); }).observe(tete);
+// Le texte agrandi (200 %) se lit à la taille de la police de la page : le premier écran se resserre (b.css, .grand).
+new ResizeObserver(() => { const h = tete.offsetHeight; if (h > 104) racine.style.setProperty('--tete', `${h}px`); else racine.style.removeProperty('--tete'); racine.classList.toggle('grand', parseFloat(getComputedStyle(racine).fontSize) >= 24); }).observe(tete);
 
 const raisonDeRester = () => {
   if (params.has('fixe')) return 'demande';

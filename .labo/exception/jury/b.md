@@ -98,6 +98,83 @@ du bar ; sa scène 3D, une image fixe par temps, ses films et sa garde. La press
   la salle coûte environ une image sur dix, après allègement.
 - **Vérifié par un poste à part** (verificateur, sur les images fixes et les bandes) : aucune des sept images (la porte et la salle au téléphone et sur ordinateur, les deux bandes du défilement, la bande de « Réduire les animations ») ne montre ni ne suggère une boisson : ni verre, ni bouteille, ni tireuse, ni étagère, ni carte, au premier plan comme au fond ; pas de score sur l'écran, aucun écusson. Le seul objet sur les tables est le sous-bock. Il juge aussi que « Baro », sur la carte de l'écran de démonstration, peut se lire comme le nom d'un bar : l'écran est donc coupé à la ligne des clubs (étape 7 du plan, plus bas).
 
+
+### Étape 3 du plan : le premier écran du téléphone, recomposé
+
+- **La phrase.** « À Paris, l'appli Baromatch te trouve un bar qui passe ton match et t'y garde une place. » Elle est
+  posée sous le titre, sur un fond de nuit doux (un dégradé sombre qui monte sous le texte, la scène reste visible
+  au-dessus), avec dessous « Me prévenir » et « Proposer mon bar », puis « Gratuite · d'abord à Paris · en test sur
+  iPhone et Android », la ligne « Exemple · scène imaginée, deux clubs inventés », et le bloc du match du soir.
+- **La phrase de marque, « Ton match. Ton bar. Ce soir. »**, ferme la page (au pied, à la place de la question
+  répétée) : à 360 × 740, le seul vide entre le titre et la phrase est celui de la devanture du bar, une ligne de plus
+  la couvrirait. Le titre du premier écran reste « Ton match passe où ce soir ? Ici. ». C'est le **choix ouvert n° 2 du
+  propriétaire** : « Ici. » en titre (ce que montre le laboratoire), ou la phrase de marque en haut.
+- **La fenêtre de 21:00 dans le vide.** Le regard du premier écran est un peu relevé et la phrase est descendue sur
+  son fond : à 390 × 844, la devanture du bar s'allume entre le bas du titre (279 px) et le haut du fond de la phrase
+  (vers 405 px) ; sur les écrans de moins de 780 px de haut, « Ici. » est un peu plus petit pour lui laisser sa place.
+  Film du premier écran : `../preuves/b-accueil-telephone-premier-ecran-r3.mp4` (Playwright, image par image, échelle 1,
+  5 s, 0,2 Mo ; la vitrine passe à la lumière du match à 0,9 s et l'onde part du bar ; un film image par image ne peut
+  pas saccader et ne dit rien de la fluidité réelle ; rendu WebGL logiciel).
+
+![Bande de 8 images, premier écran](../preuves/b-accueil-telephone-premier-ecran-r3-bande.webp)
+
+- **Au premier écran, dans les trois états** (scène allumée, texte à 200 % scène allumée, « Réduire les animations »),
+  à 390 × 844 et à 360 × 740 : « Me prévenir » et la ligne « Exemple » sont à l'écran, la pause aussi là où la scène
+  bouge, et à 390 × 844 scène allumée le premier match du soir est sous le bouton. Avec le texte agrandi (racine de
+  24 px ou plus), le bouton passe avant la phrase et la ligne « Exemple » remonte sous le titre ; l'ordre du code ne
+  change pas. `node .labo/exception/outils/premier-ecran.mjs B` (nouvel outil) : 32 tenus sur 32 pour les positions et
+  la pause.
+
+| Vue | « Me prévenir » | Ligne « Exemple » | Pause | Premier match |
+|---|---|---|---|---|
+| 390 × 844, scène allumée | 518→570 px | 635→664 px | 10→54 px | 741→785 px |
+| 390 × 844, texte à 200 % | 440→492 px | 327→412 px | 10→54 px | (plus bas) |
+| 360 × 740, scène allumée | 412→464 px | 528→557 px | 10→54 px | 634→681 px |
+| 360 × 740, texte à 200 % | 515→567 px | 364→487 px | 10→54 px | (plus bas) |
+| « Réduire les animations » | comme scène allumée | comme scène allumée | (image fixe, pas de pause) | |
+
+![Trois états, 390 × 844](../preuves/b-accueil-premier-ecran-trois-etats-390x844-r3.webp)
+
+![Trois états, 360 × 740](../preuves/b-accueil-premier-ecran-trois-etats-360x740-r3.webp)
+
+- **La pause ne couvre plus aucun mot.** Au premier écran, elle se range en haut à droite, sur la ligne du logo, où
+  aucun mot ne passe ; plus bas, elle flotte en bas à droite et le pied de page a gagné de la marge. La garde a un
+  contrôle de plus (38 au lieu de 37) : la page en haut, puis arrêtée sur chaque carte et au pied de page, texte à
+  100 % et à 200 %, scène allumée, la boîte de la pause ne touche aucune ligne de texte (12 arrêts). La contre-épreuve
+  de l'outil pose la pause sur le texte d'une carte : la même recherche y trouve « Chaque match a déjà la sienne… ».
+  Planches, une image par arrêt : `../preuves/b-accueil-cartes-et-pause-390x844-100-r3.webp` et `-200-r3.webp`.
+- **Le contraste** de chaque texte posé sur la scène au premier écran, sur l'image la plus claire : la scène avancée
+  image par image de 0 à 8 s, toutes les 0,25 s ; les lettres rendues transparentes (leurs ombres et les fonds restent) ;
+  sous les lettres (leur masque, plus un pixel autour), le rapport entre la couleur du texte et chaque pixel du fond.
+  Pour chaque texte, l'image la plus claire ; le rapport que tiennent 98 % des pixels, puis le pire pixel. Seuil 4,5:1,
+  3:1 pour le grand titre. Tout tient.
+
+| Texte | 390 × 844 | 360 × 740 |
+|---|---|---|
+| Titre, la question (grand) | 15,8:1 (pire 9,9) | 14,7:1 (pire 9,8) |
+| Titre, « Ici. » (grand) | 11,5:1 (pire 4,5) | 9,6:1 (pire 3,8) |
+| La phrase | 16,6:1 (pire 11,9) | 15,0:1 (pire 12,2) |
+| « Proposer mon bar » | 12,1:1 (pire 11,4) | 14,9:1 (pire 14,2) |
+| « Gratuite · d'abord à Paris… » | 11,3:1 (pire 10,9) | 10,4:1 (pire 9,0) |
+| « Exemple · scène imaginée… » | 17,5:1 (pire 17,3) | 17,4:1 (pire 17,4) |
+| Le bloc du match | 12,3:1 (pire 12,3) | 12,3:1 (pire 12,2) |
+| Le menu | 15,5:1 (pire 15,2) | 15,1:1 (pire 10,3) |
+
+- **Le menu.** « Pour les bars » et « Presse » mènent aux pages en ligne, `/pour-les-bars.html` et `/presse.html` : B
+  n'a pas encore les siennes (la page des bars de B est l'étape 6 du plan, la première coupée si le temps manque).
+- **Les bars sur l'accueil.** Au temps 2, sous les bars près de toi : « Tu tiens un bar ? », « Les fans du coin qui
+  cherchent ton match te trouvent, et tu sais qui vient avant le coup d'envoi. Gratuit pendant le lancement. », puis
+  « Proposer mon bar ».
+- **L'écran de démonstration du temps 3** est maintenant coupé à la ligne des clubs : au-dessus, le mot « Baro » de
+  l'en-tête de l'écran pouvait se lire comme le nom d'un bar.
+- **Un soir sans match**, la ligne dit « Aucun match annoncé ce soir. ».
+- **Les images fixes** du premier écran refaites (`node .labo/exception/outils/affiches.mjs B --seulement=ici`) :
+  téléphone 44,0 → 42,8 Ko, ordinateur 74,9 Ko. Captures refaites (`node .labo/exception/outils/preuves.mjs captures
+  B`) : `../preuves/b-accueil-390-r3.webp`, `-1440-r3`, `-390-texte-200-r3`, `-390-mouvement-reduit-r3`,
+  `-390-sans-webgl-r3`.
+- **Les chiffres** (garde, 38 contrôles, rendu WebGL logiciel) : poids au chargement 173,8 → 173,5 Ko ; scripts au
+  chargement 12,5 → 12,7 Ko ; première seconde 41,3 images/s ; défilement, médiane 33,3 ms, 5 % les plus lents 50,0 ms.
+
 ## La fiche de marque
 
 - **Le mot-symbole.** Le mot-symbole de nuit (le verre de lumière à la place du o), tel quel, en haut à gauche sur la

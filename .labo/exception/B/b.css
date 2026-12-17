@@ -76,7 +76,7 @@ html.tourne, html.tourne * { cursor: grabbing; user-select: none; }
 .bas__pause { min-width: 44px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--trait-nuit); background: rgba(10, 11, 16, 0.72); color: var(--texte); font: 600 0.9375rem/1 inherit; font-family: inherit; cursor: pointer; }
 .bas__pause[hidden] { display: inline-flex; visibility: hidden; } /* sa place est gardée : rien ne bouge quand elle paraît */
 
-.pied { position: relative; z-index: 1; padding: 40px 20px 56px; background: var(--nuit); color: var(--texte-doux); font-size: 0.9375rem; }
+.pied { position: relative; z-index: 1; padding: 40px 20px 88px; background: var(--nuit); color: var(--texte-doux); font-size: 0.9375rem; }
 .pied__slogan { margin: 0 0 8px; color: var(--texte); font-weight: 800; font-size: 1.25rem; }
 .pied a { display: inline-flex; align-items: center; min-height: 44px; }
 
@@ -158,10 +158,40 @@ html.tourne, html.tourne * { cursor: grabbing; user-select: none; }
 .appli { position: relative; width: min(300px, 100%); margin: 0 auto; }
 .exemple { position: absolute; top: -18px; right: 12px; z-index: 2; display: inline-flex; align-items: center; min-height: 24px; padding: 3px 10px; line-height: 1.2; white-space: nowrap; border-radius: 999px; background: var(--nuit); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32); color: var(--texte); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.02em; }
 .telephone { position: relative; padding: 8px; border-radius: 30px; background: #15171F; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 18px 48px rgba(0, 0, 0, 0.6); }
-.telephone__ecran { overflow: hidden; aspect-ratio: 600 / 528; border-radius: 22px; background: var(--nuit); outline: 1px solid rgba(255, 255, 255, 0.1); outline-offset: -1px; }
-.telephone__ecran img { display: block; width: 100%; height: auto; margin-top: -32%; }
+.telephone__ecran { overflow: hidden; aspect-ratio: 600 / 432; border-radius: 22px; background: var(--nuit); outline: 1px solid rgba(255, 255, 255, 0.1); outline-offset: -1px; }
+.telephone__ecran img { display: block; width: 100%; height: auto; margin-top: -48%; }
 .telephone__ecran img:not([src]) { visibility: hidden; }
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) {
   .temps--place { justify-content: flex-end; }
   .temps--place .appli { position: absolute; top: 34px; right: max(48px, 6vw); width: 280px; }
+}
+
+/* Le premier écran recomposé : le titre en haut, la vitrine au milieu, à découvert ; la phrase, l'action, « Exemple »
+   et la pause en bas, sur un fond de nuit doux ; le tableau du soir dessous. */
+.ici__pied { position: relative; padding-top: 26px; }
+.ici__pied::before { content: ""; position: absolute; inset: 0 0 -14px; z-index: -1; pointer-events: none; background: linear-gradient(180deg, rgba(10, 11, 16, 0) 0, rgba(10, 11, 16, 0.76) 26px, rgba(10, 11, 16, 0.84) 100%); }
+.ici__pied .ici__phrase { margin: 0 0 14px; }
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) { .ici__pied { padding-top: 0; } .ici__pied::before { display: none; } }
+/* Texte agrandi (200 %) : le grand « Ici. » et la question gardent leur taille d'image, pour que l'action reste au
+   premier écran ; tout le texte à lire grandit. */
+html.grand .ici__reponse { font-size: 24vw; }
+html.grand .ici__question { font-size: 1.0625rem; }
+html.grand .ici__pied { padding-top: 16px; }
+/* Pour les bars, dans le temps « La ville répond » : ce qu'il gagne, ce que ça coûte, l'action. */
+.patron { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(247, 247, 249, 0.18); }
+.patron__titre { margin: 0; font-size: 1.1875rem; font-weight: 800; line-height: 1.2; }
+.patron__texte { margin: 4px 0 0; font-size: 1rem; line-height: 1.4; }
+/* Au téléphone, la pause du premier écran se range en haut à droite, sur la ligne du logo, où aucun mot ne passe ;
+   hors du premier écran, elle flotte en bas à droite, sous les cartes. */
+@media not all and (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  .bas__pause { position: absolute; top: max(10px, env(safe-area-inset-top)); right: 16px; }
+  .bas__pause.bas__pause--flotte { position: fixed; top: auto; }
+  html.grand .ici { order: 0; } html.grand .bas { order: 1; margin-top: 10px; } html.grand .ici__pied { order: 2; } html.grand .tableau { order: 3; }
+}
+/* Téléphones courts : « Ici. » un peu plus petit, pour que la devanture du bar reste dans le vide, entre le titre et la phrase. */
+@media not all and (min-width: 900px) and (min-aspect-ratio: 1/1) { @media (max-height: 780px) { .ici__reponse { font-size: clamp(5rem, 27vw, 11rem); } } }
+/* Texte agrandi, au téléphone : le bouton passe avant la phrase (l'ordre de lecture du code ne change pas). */
+@media not all and (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  html.grand .ici__pied { display: flex; flex-direction: column; }
+  html.grand .ici__pied .ici__action { order: -1; margin-bottom: 14px; }
 }

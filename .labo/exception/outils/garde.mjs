@@ -187,6 +187,41 @@ const lcpDe = async (url) => {
   await ctx.close();
 }
 
+// 2c ter. La pause ne couvre aucun mot : la scène allumée, la page en haut (premier écran), puis arrêtée sur chaque carte (le bas de son temps au bas
+//         de l'écran) et au pied de page, texte à 100 % et à 200 % ; la boîte de la pause ne touche aucune ligne de texte.
+{
+  const { ctx, page } = await ouvrir(`${adresse}${chemin}?preuve`, { echelle: 1 });
+  await attendreScene(page);
+  const fautes = [];
+  let arrets = 0;
+  for (const taille of ['', '200%']) {
+    await page.evaluate((t) => { document.documentElement.style.fontSize = t; }, taille);
+    await page.waitForTimeout(300);
+    const cibles = await page.evaluate(() => [0].concat([...document.querySelectorAll('.recit, .pied')].map((c) => { const t = c.closest('.temps') || c; const r = t.getBoundingClientRect(); return Math.max(0, Math.round(r.bottom + scrollY - innerHeight)); })));
+    for (const y of cibles) {
+      await page.evaluate((yy) => scrollTo(0, yy), y);
+      await page.waitForTimeout(250);
+      arrets++;
+      const touche = await page.evaluate(() => {
+        const p = document.querySelector('[data-pause]');
+        if (!p || p.hidden || getComputedStyle(p).visibility === 'hidden') return [];
+        const b = p.getBoundingClientRect();
+        const mots = [];
+        const marche = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        for (let n = marche.nextNode(); n; n = marche.nextNode()) {
+          if (!n.textContent.trim() || p.contains(n) || n.parentElement.closest('.visuellement-cache, .ici__dit, [hidden]')) continue;
+          const g = document.createRange(); g.selectNodeContents(n);
+          for (const r of g.getClientRects()) if (r.width && r.right > b.left && r.left < b.right && r.bottom > b.top && r.top < b.bottom) mots.push(n.textContent.trim().slice(0, 30));
+        }
+        return mots;
+      });
+      if (touche.length) fautes.push(`${taille || '100%'} à ${y} px : ${touche.join(' / ')}`);
+    }
+  }
+  note(!fautes.length, 'la pause ne couvre aucun mot (premier écran, arrêts sur chaque carte et au pied de page, 100 % et 200 %)', fautes.length ? fautes.join(' ; ') : `${arrets} arrêts`);
+  await ctx.close();
+}
+
 // 2c bis. Le défilement, une mesure et non une barrière : échelle 1, processeur ÷4, la 3D allumée (?preuve), la page
 // descendue de haut en bas en 6 s ; l'écart entre deux images, médiane et 5 % les plus lents.
 {

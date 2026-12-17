@@ -17,8 +17,10 @@ defile();
 racine.classList.add('une-pastille');
 const milieu = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('temps--vu', e.isIntersecting)), { rootMargin: '-50% 0px' });
 document.querySelectorAll('[data-temps]').forEach((t) => milieu.observe(t));
-// Le pied se coupe aux points, jamais après un « · ».
-document.querySelectorAll('.pied__slogan, .pied__etat').forEach((p) => { p.textContent = p.textContent.replace(/(?<!\.) (?!·)/g, '\u00a0'); });
+// Le slogan du pied se coupe à ses points ; une ligne ne finit jamais par « · » (le point tient au mot qui le suit).
+const sansLiens = (sel, f) => document.querySelectorAll(sel).forEach((p) => { if (!p.children.length) p.textContent = f(p.textContent); });
+sansLiens('.pied__slogan', (t) => t.replace(/(?<!\.) /g, '\u00a0'));
+sansLiens('.pied__etat, .ici__etat', (t) => t.replace(/ · /g, ' ·\u00a0'));
 
 const raisonDeRester = () => {
   if (params.has('fixe')) return 'demande';

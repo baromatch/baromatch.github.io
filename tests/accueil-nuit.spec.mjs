@@ -242,6 +242,24 @@ test.describe('la pause, à une seule place', () => {
 });
 
 test.describe('le poids, les hôtes, la stabilité', () => {
+  // Le premier écran réserve d’emblée (accueil-nuit.css, 109 px) la hauteur de l’en-tête du téléphone : le script qui la
+  // mesure ne déplace rien quand la police arrive (Lighthouse au téléphone voyait le titre glisser de 11 px, CLS 0,004).
+  for (const largeur of [360, 390, 412]) {
+    test(`à ${largeur} px : la place de l’en-tête, réservée d’emblée, est sa vraie hauteur`, async ({ page }) => {
+      await page.setViewportSize({ width: largeur, height: 823 });
+      await page.goto('/?fixe');
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(200);
+      // La place que la feuille réserve seule (sans la mesure du script), et la vraie hauteur de l’en-tête.
+      const lu = await page.evaluate(() => {
+        document.documentElement.style.removeProperty('--tete');
+        return { tete: document.querySelector('body > .entete').offsetHeight, haut: getComputedStyle(document.querySelector('.ici')).paddingTop };
+      });
+      // La place réservée : max(10px, env(safe-area-inset-top)) + 109 px + 2 px, la même avec ou sans le script.
+      expect(lu).toEqual({ tete: 109, haut: '121px' });
+    });
+  }
+
   test('au téléphone : rien d’un autre site, le premier chargement à 180 Ko au plus (texte en gzip), ses scripts à 16 Ko au plus, CLS 0', async ({ browser, baseURL }) => {
     const contexte = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
     await contexte.addInitScript(() => {
@@ -400,15 +418,16 @@ test.describe('les correctifs du troisième jury', () => {
     }
   });
 
-  // 9. Le pied : aucune ligne ne finit par « · », au téléphone, à 100 et 200 %.
+  // 9. Le pied, et l’état sous l’action du premier écran : aucune ligne ne finit par « · », au téléphone, à 100 et 200 %.
   for (const largeur of [390, 360]) {
     test(`le pied à ${largeur} px, 100 et 200 % : aucun « · » en bout de ligne`, async ({ page }) => {
       await page.setViewportSize({ width: largeur, height: 800 });
       await page.goto('/?fixe');
       for (const taille of ['', '200%']) {
         await page.evaluate((t) => { document.documentElement.style.fontSize = t; }, taille);
-        const pendants = await page.locator('.pied').evaluate((pied) => {
+        const pendants = await page.evaluate(() => {
           const fautes = [];
+          for (const pied of document.querySelectorAll('.pied, .ici__pied')) {
           const marche = document.createTreeWalker(pied, NodeFilter.SHOW_TEXT);
           for (let n = marche.nextNode(); n; n = marche.nextNode()) {
             for (const m of n.textContent.matchAll(/·\s*(\S)/g)) {
@@ -418,6 +437,7 @@ test.describe('les correctifs du troisième jury', () => {
               const [ra, rb] = [a.getClientRects()[0], b.getClientRects()[0]];
               if (ra && rb && rb.top > ra.bottom - 2) fautes.push(n.textContent.trim());
             }
+          }
           }
           return fautes;
         });

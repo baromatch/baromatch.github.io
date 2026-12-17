@@ -53,7 +53,7 @@ body > .pied { position: relative; z-index: 2; background: var(--nuit); box-shad
 html[data-scene="vivante"] .temps { cursor: grab; }
 html[data-scene="vivante"] .temps :is(h1, p, figure) { cursor: auto; }
 html.tourne, html.tourne * { cursor: grabbing; user-select: none; }
-.ici { padding: calc(max(10px, env(safe-area-inset-top)) + var(--tete, 98px) + 2px) 20px 0; }
+.ici { padding: calc(max(10px, env(safe-area-inset-top)) + var(--tete, 109px) + 2px) 20px 0; }
 .ici__titre { margin: 0; font-weight: 800; }
 .ici__question { display: block; max-width: 13em; font-size: clamp(1.375rem, 6.4vw, 2.25rem); line-height: 1.12; font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
 .ici__reponse { display: block; margin-top: 0.02em; font-size: clamp(6rem, 33vw, 11rem); line-height: 0.86; letter-spacing: -0.055em; }
@@ -100,7 +100,7 @@ html[data-scene="vivante"] .bande { display: flex; }
 @media (min-width: 60em) { .bande { --ligne: 16px; height: 80px; padding-right: var(--gouttiere); } }
 html.grand .bande { --ligne: max(10px, env(safe-area-inset-top)); height: calc(var(--ligne) + 54px); justify-content: flex-end; padding: var(--ligne) var(--gouttiere) 10px; }
 html.grand[data-scene="vivante"] body > .entete { top: calc(max(10px, env(safe-area-inset-top)) + 54px); }
-html.grand[data-scene="vivante"] .ici { padding-top: calc(2 * max(10px, env(safe-area-inset-top)) + 54px + var(--tete, 98px) + 2px); }
+html.grand[data-scene="vivante"] .ici { padding-top: calc(2 * max(10px, env(safe-area-inset-top)) + 54px + var(--tete, 109px) + 2px); }
 
 
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) {

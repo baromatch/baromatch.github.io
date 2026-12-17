@@ -19,7 +19,7 @@ du bar ; sa scène 3D, une image fixe par temps, ses films et sa garde. La press
   deux disques et le lien vers sa page, puis « La semaine : n matchs ». Sur ordinateur, jusqu'à trois matchs et la
   phrase des bars. Les volets, les halos et la pile des jours restent dans le bloc, cachés par la feuille de B.
 - **Un soir sans match.** Le bloc montre alors le prochain jour (« Demain · mardi 20 octobre »). B ajoute au-dessus, hors
-  des repères, « Pas de match annoncé ce soir. » : la ligne ne paraît que si le jour du premier coup d'envoi du bloc (son
+  des repères, « Aucun match annoncé ce soir. » : la ligne ne paraît que si le jour du premier coup d'envoi du bloc (son
   `data-coup-d-envoi`, à l'heure de Paris) est après aujourd'hui. Sans aucun match annoncé, le bloc le dit lui-même.
 - **Plus aucune date écrite à la main.** Le premier temps disait « Jeudi 17 décembre, par exemple : Monaco – Lincoln Red
   Imps à 21:00. La semaine : 61 matchs. » ; il dit maintenant « Chaque match a déjà la sienne, avec son heure. Ceux de
@@ -234,6 +234,40 @@ du bar ; sa scène 3D, une image fixe par temps, ses films et sa garde. La press
 - **Les images fixes**, toutes refaites (`node .labo/exception/outils/affiches.mjs B`) : premier écran 42,8 et 74,9 Ko,
   toits 41,8 et 70,7 Ko, vitrine 21,0 et 51,6 Ko, porte 26,5 et 25,5 Ko, salle 33,5 et 42,6 Ko (téléphone, ordinateur).
 
+
+### Étape 7 du plan : la tête finale (l'étape 6, « Pour les bars » de B, est coupée)
+
+- **`main` fusionné** une dernière fois, sans conflit (robots.txt et un test, rien sous `.labo/`) ; le bloc du soir de B
+  est identique, octet pour octet, à celui de l'accueil.
+- **« Pour les bars » de B n'est pas faite** dans cette reprise (la dernière étape du plan, la première à couper) : le
+  menu de B mène à la page en ligne. Rien de neuf sur l'après-lancement (choix ouvert n° 3 du propriétaire).
+- **Films de tout l'accueil** (Playwright, échelle 1, image par image : l'outil pose le défilement, avance la scène de
+  1/30 s puis prend la capture ; ils ne peuvent pas saccader et ne disent rien de la fluidité réelle ; rendu WebGL
+  logiciel ; 25 s, la page défile de 1 à 24 s) : téléphone `../preuves/b-accueil-telephone-defilement-r3.mp4` (1,7 Mo),
+  ordinateur `../preuves/b-accueil-ordinateur-defilement-r3.mp4` (2,9 Mo, réencodé en H.264 plus compressé pour tenir
+  sous 4 Mo) ; leurs bandes de 8 images, `-bande.webp`.
+- **Captures** (`node .labo/exception/outils/preuves.mjs captures B`) : 390, 1440, texte à 200 %, « Réduire les
+  animations », sans WebGL (`../preuves/b-accueil-*-r3.webp`).
+- **Garde** : 38 tenus, 0 non tenus ; poids au chargement 174,4 Ko (seuil 180) ; scripts au chargement 14,5 Ko (seuil
+  16) ; plus gros affichage 896 ms contre 1 660 ms pour l'accueil d'aujourd'hui (médianes de 3, 4G lente et processeur
+  ÷4 émulés) ; première seconde 35,0 images/s, défilement médiane 33,4 ms, 5 % les plus lents 66,6 ms (rendu logiciel,
+  machine partagée).
+- **Suites** `concurrent`, `documents-publics`, `marque`, `police`, `insignes`, `confidentialite-verite`,
+  `appli-en-test`, trois fois de suite : 1 018 passés chaque fois.
+- **Lighthouse téléphone** (`node .labo/exception/outils/phare.mjs 3`, trois passages, médianes, réglages de
+  `tests/outils/lighthouse.mjs`, rendu sans carte graphique ; le serveur local ne compresse pas) :
+
+| Page | Performance | Accessibilité | Plus gros affichage | Blocage | CLS | Total | Scripts |
+|---|---|---|---|---|---|---|---|
+| L'accueil d'aujourd'hui | 95 | 100 | 2 708 ms | 0 ms | 0 | 288,1 Ko | 15,3 Ko |
+| B, comme livrée (fin de la reprise 3) | 98 | 100 | 2 262 ms | 12 ms | 0 | 321,4 Ko | 70,2 Ko |
+| B, 3D forcée en rendu logiciel | 69 | 100 | 2 478 ms | 2 926 ms | 0 | 321,4 Ko | 70,2 Ko |
+
+  B comme livrée perd un point sur le chiffre du dossier (99 → 98) : le plus gros affichage passe de 2 032 à 2 262 ms
+  et le blocage de 0 à 12 ms (le vrai bloc du soir, le geste, l'écran de démonstration ; scripts 47,8 → 70,2 Ko,
+  `/accueil.js` compris) ; en tête des audits sous 90, la durée de cache (le serveur local sert 600 s). La 3D forcée
+  reste à 69, comme avant la reprise : le rendu logiciel de Lighthouse n'est pas celui d'un téléphone.
+
 ## La fiche de marque
 
 - **Le mot-symbole.** Le mot-symbole de nuit (le verre de lumière à la place du o), tel quel, en haut à gauche sur la
@@ -302,15 +336,17 @@ porte et dans la salle, ni balancement ni main.
 2. **La ville répond** · « Un bar le passe. » Le regard descend dans la rue, devant la seule vitrine allumée (jamais un
    nuage de bars). « Baromatch cherche ses premiers bars à Paris : pour eux, c'est gratuit pendant le lancement », et
    « Proposer mon bar ».
-3. **Ta place** · « Une place t'attend. » Sur le pas de la porte, la salle et son écran dans l'encadrement. B dit la
-   place en mots ; il n'a pas de geste « Maintiens » (celui de A) : aucune ambre dans cette vue.
+3. **Ta place** · « Garde ta place. » Sur le pas de la porte, la salle et son écran dans l'encadrement. Depuis la
+   reprise 3, le geste « Maintiens » de A : tenu 0,9 s, l'ambre passe du bouton à la lampe de ta table (voir l'étape 4
+   du plan, plus haut).
 4. **Coup d'envoi** · « 21:00. Tu y es. » Dans la salle chaude : le regard se pose sur ta table, vide, sous sa lampe ;
    derrière, des fans de dos et l'écran du match.
    « Me prévenir », seule ambre de la vue.
 
 Sans 3D, et avec « Réduire les animations », l'image fixe suit chaque temps (les toits, la vitrine, la porte, la
 salle). Chacune vient de la toile elle-même et ne se charge qu'à l'arrivée de son temps au milieu de l'écran, jamais
-avec la page (huit images, de 11 à 71 Ko). La pause flotte en bas à droite tant que la scène est à l'écran.
+avec la page (huit images, de 11 à 71 Ko). La pause se range en haut à droite au premier écran, puis flotte en bas à droite tant que la scène est à l'écran
+(reprise 3).
 
 **Les deux films** : Playwright à l'échelle 1, image par image (l'outil pose le défilement, avance la scène de 1/30 s,
 puis prend la capture ; la boucle du navigateur ne tourne pas), rendu WebGL logiciel. Ils ne peuvent donc pas

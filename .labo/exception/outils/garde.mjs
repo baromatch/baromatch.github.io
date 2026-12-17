@@ -211,7 +211,14 @@ const lcpDe = async (url) => {
         for (let n = marche.nextNode(); n; n = marche.nextNode()) {
           if (!n.textContent.trim() || p.contains(n) || n.parentElement.closest('.visuellement-cache, .ici__dit, [hidden]')) continue;
           const g = document.createRange(); g.selectNodeContents(n);
-          for (const r of g.getClientRects()) if (r.width && r.right > b.left && r.left < b.right && r.bottom > b.top && r.top < b.bottom) mots.push(n.textContent.trim().slice(0, 30));
+          for (const r of g.getClientRects()) {
+            if (!(r.width && r.right > b.left && r.left < b.right && r.bottom > b.top && r.top < b.bottom)) continue;
+            // Un mot sous la bande de nuit est caché par la bande, pas couvert par la pause : on le passe.
+            const x = (Math.max(r.left, b.left) + Math.min(r.right, b.right)) / 2, y = (Math.max(r.top, b.top) + Math.min(r.bottom, b.bottom)) / 2;
+            const dessus = document.elementsFromPoint(x, y).find((e) => !p.contains(e));
+            if (dessus && dessus.closest('[data-bande]')) continue;
+            mots.push(n.textContent.trim().slice(0, 30));
+          }
         }
         return mots;
       });
@@ -220,6 +227,61 @@ const lcpDe = async (url) => {
   }
   note(!fautes.length, 'la pause ne couvre aucun mot (premier écran, arrêts sur chaque carte et au pied de page, 100 % et 200 %)', fautes.length ? fautes.join(' ; ') : `${arrets} arrêts`);
   await ctx.close();
+}
+
+// 2c quater. La pause à sa place : la page descendue entière par pas d'un quart d'écran au plus, à 100 % et à 200 %, à
+//          390 × 844, 360 × 740 et 1440 × 900, la scène allumée (?film&preuve). Tant que la scène bouge (vivante, à l'écran,
+//          pas en pause), la pause est à l'écran ; sous elle (document.elementsFromPoint sur une grille de sa boîte, la
+//          pause et ses enfants sautés), le premier élément n'est jamais le texte d'une carte, un lien, un bouton ni le
+//          cadre de l'appli. Contre-épreuve : la pause posée sur le bouton « Maintiens », la recherche doit l'y trouver.
+const sousLaPause = () => {
+  const racine = document.documentElement, p = document.querySelector('[data-pause]');
+  const pc = document.querySelector('[data-parcours]').getBoundingClientRect();
+  const bouge = racine.dataset.scene === 'vivante' && p.getAttribute('aria-pressed') !== 'true' && pc.bottom > 0 && pc.top < innerHeight;
+  if (!bouge) return { bouge };
+  const b = p.getBoundingClientRect();
+  if (p.hidden || getComputedStyle(p).visibility === 'hidden' || !b.width || b.top < 0 || b.bottom > innerHeight || b.left < 0 || b.right > innerWidth) return { bouge, faute: 'la scène bouge, la pause est hors de la vue' };
+  const fautes = new Set();
+  for (const fx of [0.1, 0.5, 0.9]) for (const fy of [0.15, 0.5, 0.85]) {
+    const dessous = document.elementsFromPoint(b.left + b.width * fx, b.top + b.height * fy).find((e) => !p.contains(e));
+    const k = dessous && dessous.closest('a, button, .appli, .recit, .tableau, .temps__exemple, p, h1, h2, h3, li');
+    if (k) fautes.add(`${k.tagName.toLowerCase()}${k.className ? `.${String(k.className).split(' ')[0]}` : ''}`);
+  }
+  return { bouge, faute: fautes.size ? `sous la pause : ${[...fautes].join(', ')}` : '' };
+};
+{
+  const fautes = [];
+  let pas = 0, enMouvement = 0, contre = '';
+  for (const [L, H] of [[390, 844], [360, 740], [1440, 900]]) {
+    // ?film : la scène allumée sans l'essai d'une seconde (le rendu logiciel n'y tient pas 30 images par seconde à
+    // 1440 × 900) ; la mise en page est celle de la scène vivante, et c'est elle qu'on lit ici.
+    const { ctx, page } = await ouvrir(`${adresse}${chemin}?film&preuve`, { largeur: L, hauteur: H, echelle: 1 });
+    await attendreScene(page);
+    const scene = await page.evaluate(() => document.documentElement.dataset.scene);
+    if (scene !== 'vivante') fautes.push(`${L} × ${H} : la scène ne s'allume pas (${scene})`);
+    for (const taille of ['', '200%']) {
+      await page.evaluate((t) => { document.documentElement.style.fontSize = t; scrollTo(0, 0); }, taille);
+      await page.waitForTimeout(300);
+      const total = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+      for (let y = 0; ; y = Math.min(total, y + Math.floor(H / 4))) {
+        await page.evaluate((yy) => scrollTo(0, yy), y);
+        await page.waitForTimeout(40);
+        const r = await page.evaluate(sousLaPause);
+        pas++; if (r.bouge) enMouvement++;
+        if (r.faute) fautes.push(`${L} × ${H}, ${taille || '100%'}, ${y} px : ${r.faute}`);
+        if (y >= total) break;
+      }
+    }
+    if (L === 390) {
+      await page.evaluate(() => { document.documentElement.style.fontSize = ''; document.querySelector('[data-garde]').scrollIntoView({ block: 'center' }); });
+      await page.waitForTimeout(300);
+      await page.evaluate(() => { const r = document.querySelector('[data-garde]').getBoundingClientRect(), p = document.querySelector('[data-pause]'); Object.assign(p.style, { position: 'fixed', left: `${r.left + 8}px`, top: `${r.top + 4}px` }); });
+      contre = (await page.evaluate(sousLaPause)).faute || '';
+    }
+    await ctx.close();
+  }
+  note(!fautes.length && enMouvement > 0, 'la pause à sa place : à l\'écran tant que la scène bouge, jamais sur une carte, un lien, un bouton ou l\'écran de démonstration (pas d\'un quart d\'écran, 390, 360 et 1440 px, 100 % et 200 %)', fautes.length ? fautes.slice(0, 6).join(' ; ') : `${pas} positions, dont ${enMouvement} scène en mouvement`);
+  note(/button/.test(contre), 'contre-épreuve : la pause posée sur le bouton « Maintiens », la recherche trouve le chevauchement', contre || 'rien trouvé');
 }
 
 // 2c bis. Le défilement, une mesure et non une barrière : échelle 1, processeur ÷4, la 3D allumée (?preuve), la page

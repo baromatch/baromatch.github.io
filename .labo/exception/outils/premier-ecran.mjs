@@ -39,10 +39,10 @@ async function ouvrir(L, H, { calme = false, grand = false, film = false } = {})
   await page.waitForTimeout(calme ? 800 : 2500);
   return { ctx, page };
 }
-const boites = (page) => page.evaluate(() => {
+const boites = (page, grand = false) => page.evaluate((grand) => {
   const b = (s) => { const e = document.querySelector(s); if (!e || e.hidden || e.closest('[hidden]')) return null; const r = e.getBoundingClientRect(); return r.height ? { haut: Math.round(r.top), bas: Math.round(r.bottom) } : null; };
-  return { bouton: b('.ici__action a'), exemple: b('.bas__exemple'), pause: b('[data-pause]'), match: b('[data-tableau] .match'), phrase: b('[data-tableau] [data-soir-phrase]'), scene: document.documentElement.dataset.scene };
-});
+  return { bouton: b('.ici__action a'), exemple: b(grand ? '.bande__exemple' : '.bas__exemple'), pause: b('[data-pause]'), match: b('[data-tableau] .match'), phrase: b('[data-tableau] [data-soir-phrase]'), scene: document.documentElement.dataset.scene };
+}, grand);
 // Les mots dont une ligne touche la boîte de la pause (la même recherche que la garde).
 const sous = (page) => page.evaluate(() => {
   const p = document.querySelector('[data-pause]');
@@ -52,7 +52,14 @@ const sous = (page) => page.evaluate(() => {
   for (let n = marche.nextNode(); n; n = marche.nextNode()) {
     if (!n.textContent.trim() || p.contains(n) || n.parentElement.closest('.visuellement-cache, .ici__dit, [hidden]')) continue;
     const g = document.createRange(); g.selectNodeContents(n);
-    for (const r of g.getClientRects()) if (r.width && r.right > b.left && r.left < b.right && r.bottom > b.top && r.top < b.bottom) mots.push(n.textContent.trim().slice(0, 30));
+    for (const r of g.getClientRects()) {
+            if (!(r.width && r.right > b.left && r.left < b.right && r.bottom > b.top && r.top < b.bottom)) continue;
+            // Un mot sous la bande de nuit est caché par la bande, pas couvert par la pause : on le passe.
+            const x = (Math.max(r.left, b.left) + Math.min(r.right, b.right)) / 2, y = (Math.max(r.top, b.top) + Math.min(r.bottom, b.bottom)) / 2;
+            const dessus = document.elementsFromPoint(x, y).find((e) => !p.contains(e));
+            if (dessus && dessus.closest('[data-bande]')) continue;
+            mots.push(n.textContent.trim().slice(0, 30));
+          }
   }
   return mots;
 });
@@ -64,9 +71,9 @@ try {
     const images = [];
     for (const [nom, o] of [['scène allumée', {}], ['texte à 200 %', { grand: true }], ['Réduire les animations', { calme: true }]]) {
       const { ctx, page } = await ouvrir(L, H, o);
-      const b = await boites(page);
+      const b = await boites(page, !!o.grand);
       const dedans = (x) => x && x.haut >= 0 && x.bas <= H;
-      dire(dedans(b.bouton) && dedans(b.exemple), `${L} × ${H}, ${nom} (scène ${b.scene}) : « Me prévenir » et la ligne « Exemple » à l'écran`, `bouton ${b.bouton?.haut}→${b.bouton?.bas}, exemple ${b.exemple?.haut}→${b.exemple?.bas}`);
+      dire(dedans(b.bouton) && dedans(b.exemple), `${L} × ${H}, ${nom} (scène ${b.scene}) : « Me prévenir » et ${o.grand ? 'l\'étiquette « Exemple » de la bande' : 'la ligne « Exemple »'} à l'écran`, `bouton ${b.bouton?.haut}→${b.bouton?.bas}, exemple ${b.exemple?.haut}→${b.exemple?.bas}`);
       if (b.scene === 'vivante') dire(dedans(b.pause), `${L} × ${H}, ${nom} : la pause à l'écran`, `${b.pause?.haut}→${b.pause?.bas}`);
       else dire(!o.calme || b.scene === 'fixe', `${L} × ${H}, ${nom} : l'image fixe, sans pause`, `scène ${b.scene}`);
       if (L === 390 && !o.grand && !o.calme) dire(b.match && b.match.haut >= b.bouton.bas && b.match.bas <= H, '390 × 844, scène allumée : le premier match du soir sous le bouton, à l\'écran', `match ${b.match?.haut}→${b.match?.bas}`);
@@ -115,7 +122,7 @@ try {
     if (!grand) {
       await page.evaluate(() => { const t = document.querySelector('.recit__texte'); t.scrollIntoView({ block: 'center' }); });
       await page.waitForTimeout(400);
-      await page.evaluate(() => { const r = document.querySelector('.recit__texte').getBoundingClientRect(), p = document.querySelector('[data-pause]'); p.hidden = false; Object.assign(p.style, { position: 'fixed', left: `${r.left + 10}px`, top: `${r.top}px`, right: 'auto', bottom: 'auto' }); });
+      await page.evaluate(() => { const r = document.querySelector('.recit__texte').getBoundingClientRect(), p = document.querySelector('[data-pause]'); p.hidden = false; p.closest('[data-bande]').style.display = 'flex'; Object.assign(p.style, { position: 'fixed', left: `${r.left + 10}px`, top: `${r.top}px`, right: 'auto', bottom: 'auto' }); });
       const mots = await sous(page);
       dire(mots.length > 0, 'contre-épreuve : la pause posée sur le texte d\'une carte, la recherche y trouve des mots', mots.slice(0, 3).join(' / '));
     }

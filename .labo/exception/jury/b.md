@@ -42,6 +42,33 @@ par un, chacun prouvé sur de nouvelles captures (suffixe `-r4` ; les preuves de
   mot sur la carte, dans chaque état) ; `soir.mjs` gagne la lecture de la carte vue (jamais deux « Demain », jamais deux
   fois la même heure, jamais « Les prochains arrivent », ni vu ni dit). Tout est tenu ; garde 38 sur 38.
 
+### Point 2 : la pause à une seule place, où rien ne passe dessous
+
+- La pause quitte le pied du premier écran et la pilule qui flottait sur les cartes : elle vit sur la ligne du logo, dans
+  une bande de nuit opaque et fixe, au téléphone comme sur l'ordinateur, à 100 % et à 200 %. Les cartes, l'écran de
+  démonstration et son étiquette passent sous la bande, jamais sous la pause ; le menu part avec la page. Elle est à
+  l'écran tant que la scène bouge, garde sa cible de 44 px, ses mots (« Pause », « Reprendre ») et `aria-pressed`.
+- La barre blanche à 200 % était le bas du lien d'évitement : il se range désormais tout entier hors de la vue (une
+  translation de sa propre hauteur) tant qu'il n'a pas le focus.
+- Une ancre ne se pose jamais sous la bande (`scroll-padding-top`).
+- La garde gagne un contrôle : la page descendue entière par pas d'un quart d'écran, à 390 × 844, 360 × 740 et
+  1440 × 900, à 100 % et à 200 % ; tant que la scène bouge, la pause est à l'écran, et le premier élément sous elle
+  (`document.elementsFromPoint` sur une grille de sa boîte) n'est jamais une carte, un lien, un bouton ni l'écran de
+  démonstration : 148 positions tenues. Sa contre-épreuve (la pause posée sur « Maintiens ») trouve le bouton. Le contrôle
+  « la pause ne couvre aucun mot » reste, et passe un mot seulement quand c'est la bande qui est dessus. Garde 40 sur 40.
+
+### Point 6 : le texte agrandi garde l'ordre du premier écran
+
+- À 200 %, le premier écran lit « Ici. », la phrase « À Paris, l'appli Baromatch te trouve un bar… », « Me prévenir »,
+  puis le reste : les règles qui remontaient la ligne « Exemple » et les boutons sont retirées.
+- La scène dit toujours « Exemple » au premier écran, sans passer avant la phrase : une étiquette courte dans la bande,
+  à côté de la pause (`aria-hidden`), pendant que la ligne entière « Exemple · scène imaginée, deux clubs inventés »
+  garde sa place après les boutons. `premier-ecran.mjs` vise cette étiquette à 200 % (elle est à l'écran, tenu).
+- Preuves : [trois états à 390 × 844](../preuves/b-accueil-premier-ecran-trois-etats-390x844-r4.webp) et
+  [à 360 × 740](../preuves/b-accueil-premier-ecran-trois-etats-360x740-r4.webp) (le panneau du milieu), [les cartes à
+  100 %](../preuves/b-accueil-cartes-et-pause-390x844-100-r4.webp) et [à 200 %](../preuves/b-accueil-cartes-et-pause-390x844-200-r4.webp)
+  (un arrêt par temps, chacun avec son « Exemple »).
+
 ## Reprise 3 : le plan du jury, étape par étape
 
 ### Étape 1 du plan : le vrai match du soir, au premier écran

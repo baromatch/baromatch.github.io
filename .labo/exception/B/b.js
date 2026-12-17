@@ -43,11 +43,7 @@ const rester = (raison) => {
   racine.dataset.raison = raison;
   montrer();
 };
-// La pause reste à portée : hors du premier écran, elle flotte en bas à droite tant que la scène est à l'écran.
-let iciVu = true, parcoursVu = true;
-const flotter = () => pause.classList.toggle('bas__pause--flotte', !iciVu && parcoursVu);
-new IntersectionObserver(([v]) => { iciVu = v.isIntersecting; flotter(); }).observe(document.querySelector('[data-temps="ici"]'));
-new IntersectionObserver(([v]) => { parcoursVu = v.isIntersecting; flotter(); }).observe(parcours);
+// La pause a une seule place, fixe, dans la bande de nuit sur la ligne du logo (b.css) : rien à suivre ici.
 // L’avancée du parcours, de 0 (les toits) à 1 (la salle du bar, face à l’écran), lue au défilement.
 const avancee = () => {
   const r = parcours.getBoundingClientRect();

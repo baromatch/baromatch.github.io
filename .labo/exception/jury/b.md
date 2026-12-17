@@ -69,6 +69,39 @@ par un, chacun prouvé sur de nouvelles captures (suffixe `-r4` ; les preuves de
   100 %](../preuves/b-accueil-cartes-et-pause-390x844-100-r4.webp) et [à 200 %](../preuves/b-accueil-cartes-et-pause-390x844-200-r4.webp)
   (un arrêt par temps, chacun avec son « Exemple »).
 
+### Point 3 : aucun défaut 3D sur le chemin de la salle
+
+- **Les fils noirs sur les façades** étaient les mains courantes des balcons filants, seules, sans rien dessous : chaque
+  balcon a maintenant un garde-corps plein (une bande de fer, de la dalle à la main courante), qui se lit comme un balcon.
+- **La porte** : de la rue (0,75 de l'avancée) au seuil (0,875, un point de plus sur le chemin du regard), l'œil avance tout
+  droit sur la ligne qui va de lui à l'écran du match, et cette ligne passe au milieu de la porte : il n'entre plus dans un
+  montant ni dans la vitrine. Passé 0,7, le plan proche descend à 0,2 m, pour qu'aucun montant ne soit coupé. Les passants
+  qui vont au bar disparaissent au seuil (avant, ils restaient debout dans la salle : la grande silhouette bleue), et aucun
+  ne passe contre l'objectif. À l'ordinateur, la dernière place du regard est plus à l'intérieur (1,6 m derrière la
+  vitrine), un peu plus ouverte.
+- **Le haut de la salle** : le plafond est fermé jusqu'aux façades (ses bords entrent dans les murs) ; le linteau des
+  vitrines garde sa face du dessous ; les reflets de la rue mouillée ne se dessinent que dehors (sans test de profondeur,
+  ils traversaient les murs) ; les halos du dehors s'éteignent à l'entrée.
+- **Ce qui reste** : à l'ordinateur, à la toute fin du défilement (quand le pied de page monte, 24,9 s), une bande claire
+  occupe encore le haut de la salle. Ce n'est ni le plafond, ni les cônes de lumière, ni les reflets, ni les halos du
+  dehors, ni la ville lointaine (chacun éteint à part, la bande restait) ; elle n'apparaît qu'au dernier écran. Elle reste
+  à trouver ; au téléphone, rien de tel.
+- Preuves (image par image, rendu logiciel, `node .labo/exception/outils/instants.mjs`, au rythme du film des preuves :
+  25 s, la page descendue de 1 à 24 s) : [ordinateur à 11,3, 13,6, 15,8, 18,1, 20,4, 22,6 et 24,9 s](../preuves/b-accueil-instants-ordinateur-r4.webp),
+  [téléphone aux mêmes instants](../preuves/b-accueil-instants-telephone-r4.webp).
+
+### Point 4 : une salle finie
+
+- Plus aucun fan debout ; chaque chaise entière (l'assise, quatre pieds, deux montants et le dossier qui s'y tient) ;
+  les fans assis ont des épaules, des bras (la manche un ton plus sombre) et des mains ; chaque lampe a son abat-jour
+  conique, son dedans clair et une ampoule allumée, plus de disque blanc plat.
+- Rien à boire, nulle part : ni verre, ni bouteille, ni tireuse, ni étagère ; le sous-bock de ta table est retiré (il
+  disait une boisson). Le comptoir reste nu. Sur l'écran du match, la pelouse et les joueurs des deux clubs inventés,
+  aucune marque.
+- Les images fixes rendues de nouveau (les deux tailles de chaque temps ; `porte` et `salle` changent, les autres à
+  peine : les balcons). 3D compressée : 19,6 → 20,4 Ko ; scripts au chargement 14,2 Ko (≤ 16) ; poids au chargement
+  174,3 Ko ; défilement (mesure, rendu logiciel, processeur ÷ 4) : médiane 33,3 ms. Garde 40 sur 40.
+
 ## Reprise 3 : le plan du jury, étape par étape
 
 ### Étape 1 du plan : le vrai match du soir, au premier écran

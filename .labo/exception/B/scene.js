@@ -26,7 +26,7 @@ const SARCELLE = C(ALV, 1.43), INDIGO = C(ORV, 2.4);
 const K = {
   pierre: C('#B3A895'), cour: C('#8C8476'), pignon: C('#A39684'), corniche: C('#C4BAA8'), zinc: C('#8C99AE'),
   zinc2: C('#7D8AA0'), souche: C('#A28E7E'), pot: C('#B0705A'), vitre: C('#1C2232'), rideau: C('#5E6066'),
-  fer: C('#101114'), trottoir: C('#6E6D71'), chaussee: C('#2A2B30'), passage: C('#D6D6D9'), sol: C('#3A3A3E'),
+  fer: C('#101114'), balcon: C('#3A3C44'), trottoir: C('#6E6D71'), chaussee: C('#2A2B30'), passage: C('#D6D6D9'), sol: C('#3A3A3E'),
   pave: C('#6A6660'), devanture: C('#2C3446'), tete: C('#2E241F'),
   habits: ['#3A3F4C', '#4E3F3A', '#3C4840', '#4F4E56', '#42384F', '#2F3644'].map((h) => C(h)),
 };
@@ -34,7 +34,7 @@ const K = {
 const S = {
   plancher: C('#6B4A30'), plancher2: C('#5C3E28'), lambris: C('#5A3426'), mur: C('#5E4C40'), plafond: C('#3A302A'),
   table: C('#7A5638'), metal: C('#34343A'), chaise: C('#6A4A34'), abat: C('#46464E'), comptoir: C('#6A4630'), dessus: C('#4A3426'),
-  cadre: C('#121216'), carton: C('#E9DFC8'), voilage: C('#4A3A30'), peau: C('#9A6E58'),
+  cadre: C('#121216'), voilage: C('#4A3A30'), peau: C('#9A6E58'),
   cheveux: ['#120C09', '#241710', '#38220F', '#4C4844', '#1A110C'].map((h) => C(h)),
   habits: ['#465470', '#6E4C42', '#4A6654', '#6C6A78', '#5A4C72', '#7E6848', '#384660', '#82463E'].map((h) => C(h)),
 };
@@ -137,9 +137,11 @@ function facade(a, b, n, hc, { niv = 1, cour = false, y0 = 0, fin = 0, rdc = tru
       } else if (!cour) rect(c, u, 0.6, Y, 1.0, N, K.vitre);
     }
     if (!cour && niv >= 1 && (f === 2 || f === 5)) {
-      const m = P(L / 2, yf - 0.1, 0.32), r = P(L / 2, yf + 0.78, 0.6);
+      // Le balcon filant : sa dalle, et un garde-corps plein (une bande de fer, du sol à la main courante) : de loin, il
+      // se lit comme un balcon, jamais comme un fil noir qui flotte devant la façade.
+      const m = P(L / 2, yf - 0.1, 0.32), r = P(L / 2, yf + 0.36, 0.6);
       boite(m[0], m[1], m[2], L / 2 - 0.25, 0.07, 0.32, K.corniche, 0, ry, 'b');
-      boite(r[0], r[1], r[2], L / 2 - 0.25, 0.03, 0.025, K.fer, 0, ry, 'b');
+      boite(r[0], r[1], r[2], L / 2 - 0.25, 0.45, 0.03, K.balcon, 0, ry, 'b');
     }
   }
   if (!cour && niv >= 1) { const c = P(L / 2, hc - 0.12, 0.2); boite(c[0], c[1], c[2], L / 2, 0.14, 0.2, K.corniche, 0, ry, 'b'); }
@@ -273,13 +275,14 @@ function devanture(a, b, ouvertures, dedans) {
   if (s < L) plein(s, L);
   doublure(0, L, 3.5, 4.3, S.mur);
   const c = P(L / 2, 3.95);
-  boite(c[0], c[1], c[2], L / 2 + 0.1, 0.45, 0.2, K.devanture, 0, ry, 'b');
+  // Le linteau garde sa face du dessous : vu de la salle, aucune bande noire au-dessus des vitres.
+  boite(c[0], c[1], c[2], L / 2 + 0.1, 0.45, 0.2, K.devanture, 0, ry);
 }
 // La salle du bar, reprise de celle de A : un plancher de bois, des lambris, un plâtre chaud, un plafond sombre ; des
 // tables rondes de bistrot sous leurs lampes (un abat-jour conique, un cône de lumière chaude), leurs chaises ; un
 // comptoir nu (rien dessus, rien derrière) ; au mur du fond, l'écran et deux écharpes des clubs. Des fans de dos,
 // habillés (laine, cheveux, cols), certains à l'écharpe de leur club : Alvène en cerceaux (des bandes en travers, sarcelle
-// et corail), Orvèle à rayures (indigo et anis). Ta table est vide, sa chaise tirée, le sous-bock posé. Tout y est éclairé
+// et corail), Orvèle à rayures (indigo et anis). Ta table est vide, sa chaise tirée. Tout y est éclairé
 // par les lampes de la salle (matière 6) ; la sarcelle et l'indigo n'y viennent que de l'écran.
 // Les tables : la tienne au premier plan ; trois dans l'axe du regard (au téléphone, il est étroit), devant l'écran ; trois
 // sur les côtés, que l'ordinateur voit. Leur lampe (la première est la tienne) ; celle de devant l'écran pend plus haut.
@@ -304,11 +307,14 @@ function cone(x, y, z, r0, r1, h, k, f, g = 0) {
   }
 }
 const V = [];
+// Une chaise de bistrot entière : l'assise, quatre pieds, deux montants et le dossier qui s'y tient.
 function chaise(x, z, ry = 0) {
+  const co = Math.cos(ry), si = Math.sin(ry), L = (u, w) => [x + u * co + w * si, z - u * si + w * co];
   boite(x, 0.63, z, 0.21, 0.025, 0.21, S.chaise, 6, ry);
-  boite(x, 0.4, z, 0.02, 0.22, 0.02, S.metal, 6, ry);
-  const co = Math.cos(ry), si = Math.sin(ry);
-  boite(x + 0.2 * si, 0.9, z + 0.2 * co, 0.2, 0.17, 0.02, S.chaise, 6, ry);
+  for (const [u, w] of [[-0.17, -0.17], [0.17, -0.17], [-0.17, 0.17], [0.17, 0.17]]) { const [a, b] = L(u, w); boite(a, 0.4, b, 0.018, 0.22, 0.018, S.metal, 6, ry); }
+  for (const u of [-0.17, 0.17]) { const [a, b] = L(u, 0.19); boite(a, 0.86, b, 0.018, 0.21, 0.018, S.metal, 6, ry); }
+  const [a, b] = L(0, 0.19);
+  boite(a, 0.95, b, 0.2, 0.12, 0.02, S.chaise, 6, ry);
 }
 // Un fan assis, de dos, face à l'écran : un buste aux épaules larges, un vêtement de laine (chaque maille a sa teinte),
 // un col, la nuque, les cheveux ; parfois l'écharpe de son club, ou un bonnet.
@@ -319,7 +325,12 @@ function fan(x, z, a) {
   const pr = [[0.15, 0], [0.19, 0.16], [0.2, 0.34], [0.17, 0.43], [0.1, 0.48], [0.055, 0.52], [0.065, 0.56], [0.095, 0.62], [0.105, 0.7], [0.09, 0.77], [0.05, 0.81], [0, 0.825]];
   const ry = Math.PI / 2 + (hasard() - 0.5) * 0.5;
   tour(pr, 10, x, 0.65, z, (j, i) => grain(j >= 6 ? cheveux : j >= 4 ? nuque : j === 3 ? col : habit, j * 17 + i * 5 + a * 300), 6, (h) => (h < 0.5 ? 1.55 : 1), ry);
-  for (const lx of [-0.33, 0.33]) bras(x, 0.86, z, lx, ry, grain(habit, lx * 50 + a * 70));
+  // Les épaules, puis les bras le long du buste (la manche un ton plus sombre) et les mains.
+  for (const lx of [-0.33, 0.33]) {
+    bras(x, 1.04, z, lx * 0.92, ry, grain(habit, lx * 50 + a * 70), 0.06);
+    bras(x, 0.85, z, lx * 1.12, ry, grain(habit.map((v) => v * 0.8), lx * 50 + a * 70), 0.19);
+    bras(x, 0.63, z, lx * 1.12, ry, S.peau, 0.035);
+  }
   const club = a < 0.5;
   if (a < 0.24 || a > 0.7) {
     // L'écharpe : Alvène en cerceaux (bandes en travers : sarcelle, corail, sarcelle), Orvèle à rayures (indigo, anis).
@@ -327,35 +338,29 @@ function fan(x, z, a) {
     tour([[0.075, 0], [0.11, 0.02], [0.115, 0.04], [0.08, 0.06]], 16, x, 0.65 + 0.47, z, (j, i) => (club ? (j === 1 ? k2 : k1) : (i % 2 ? k2 : k1)), 6, () => 1.35, ry);
   } else if (a > 0.4 && a < 0.5) tour([[0.11, 0], [0.105, 0.04], [0.06, 0.09], [0, 0.1]], 12, x, 0.65 + 0.74, z, C(hache(a * 13) < 0.5 ? ALV : ORV), 6);
 }
-// Un fan debout, au fond, près des vitres : il regarde l'écran.
-function debout(x, z, a) {
-  const habit = S.habits[Math.floor(a * S.habits.length)], cheveux = S.cheveux[Math.floor(hache(a * 53) * S.cheveux.length)];
-  const jambes = S.habits[6].map((v) => v * 0.7), ry = Math.PI / 2;
-  for (const lx of [-0.09, 0.09]) boite(x, 0.6, z - lx, 0.075, 0.42, 0.07, grain(jambes, lx * 90 + a * 40), 6, ry);
-  tour([[0.16, 0], [0.19, 0.15], [0.2, 0.45], [0.18, 0.58], [0.11, 0.64], [0.055, 0.68], [0.065, 0.72], [0.095, 0.78], [0.105, 0.86], [0.09, 0.93], [0.05, 0.97], [0, 0.98]], 12, x, 0.98, z,
-    (j, i) => grain(j >= 6 ? cheveux : j >= 4 ? S.peau : habit, j * 13 + i * 7 + a * 200), 6, (h) => (h < 0.6 ? 1.45 : 1), ry);
-  for (const lx of [-0.33, 0.33]) bras(x, 1.27, z, lx, ry, grain(habit, lx * 30 + a * 9), 0.3);
-}
-// Une table ronde de bistrot, sa lampe, ses fans de dos ; la tienne est vide, sa chaise tirée, le sous-bock posé.
+// Une table ronde de bistrot, sa lampe, ses fans de dos ; la tienne est vide, sa chaise tirée.
 function table(x, z, fans, tienne = false, LAMPE_Y = 3.0) {
   tour([[0.2, 0], [0.2, 0.025], [0.035, 0.04], [0.03, 0.72], [0.38, 0.72], [0.38, 0.76], [0, 0.765]], 16, x, 0.18, z, (j) => (j >= 4 ? S.table : S.metal), 6);
   boite(x, 3.8, z, 0.008, 0.5, 0.008, S.metal, 6);
   tour([[0.26, 0], [0.22, 0.07], [0.08, 0.22], [0.025, 0.27]], 14, x, LAMPE_Y + 0.03, z, S.abat, 6);
-  tour([[0.24, 0.012], [0, 0.12]], 12, x, LAMPE_Y + 0.03, z, C('#FFE7C4', tienne ? 1.05 : 0.95), 1);
+  // Sous l'abat-jour conique, son dedans clair et une ampoule allumée (jamais un disque plat).
+  tour([[0.2, 0.06], [0.07, 0.2]], 12, x, LAMPE_Y + 0.03, z, C('#FFE7C4', tienne ? 0.8 : 0.7), 1);
+  tour([[0, -0.08], [0.055, -0.05], [0.06, 0], [0.03, 0.05], [0, 0.06]], 10, x, LAMPE_Y + 0.08, z, C('#FFF4DC', tienne ? 1.6 : 1.4), 1);
   lueur([x, LAMPE_Y + 0.04, z], C('#FFD8A0', 0.8), 0.45, tienne ? 4 : 0);
   lueur([x, LAMPE_Y - 0.05, z], C('#FFC98A', 0.22), 1.35, tienne ? 4 : 0);
   cone(x, LAMPE_Y + 0.02, z, 0.24, 0.8, 2.05, C('#FFD9A6'), tienne ? 0.06 : 0.045, tienne ? 1 : 0);
   if (tienne) {
     chaise(x + 0.64, z - 0.14, Math.PI / 2 + 0.42);
-    // Le sous-bock, sur la table : un carton rond aux deux couleurs du match d'exemple.
-    tour([[0.055, 0], [0.055, 0.004], [0, 0.005]], 16, x + 0.14, 0.945, z + 0.06, (j, i) => (j === 0 ? S.carton : i < 8 ? C(ALV) : C(ORV)), 6);
     return;
   }
   fans.forEach((d) => fan(x + 0.6, z + d, hasard()));
 }
 function salle() {
   sol(0.18, Y, (i, j) => grain(j % 2 ? S.plancher : S.plancher2, j * 31 + Math.floor(i / 4) * 7), 16, 24);
-  sol(4.3, [0, -1, 0], () => S.plafond, 6, 8);
+  // Le plafond, fermé jusqu'aux façades (ses bords entrent dans les murs : aucun jour entre le plafond et la rue).
+  nappe([-19.9, 4.3, -19.9], [13.0, 0, 0], [0, 0, 8.8], 6, 4, [0, -1, 0], () => S.plafond, 6);
+  nappe([-19.9, 4.3, -11.1], [8.8, 0, 0], [0, 0, 4.2], 4, 2, [0, -1, 0], () => S.plafond, 6);
+  face([-11.1, 4.3, -11.1], [-6.9, 4.3, -11.1], [-11.1, 4.3, -6.9], [-11.1, 4.3, -6.9], [0, -1, 0], S.plafond, 6);
   const paroi = (i, j) => (j < 2 ? grain(S.lambris, i * 3 + j) : S.mur);
   nappe([-19.78, 0.18, -19.8], [0, 0, 12.6], [0, 4.12, 0], 14, 7, [1, 0, 0], paroi, 6);
   nappe([-19.8, 0.18, -19.78], [12.6, 0, 0], [0, 4.12, 0], 14, 7, [0, 0, 1], paroi, 6);
@@ -374,9 +379,7 @@ function salle() {
   boite(-13.5, 1.5, -19.74, 6.3, 0.03, 0.03, S.table, 6);
   for (const z of [-16.5, -10.5]) { boite(-19.72, 2.35, z, 0.05, 0.11, 0.09, C('#FFE2B8', 0.75), 1); lueur([-19.6, 2.35, z], C('#FFCF94', 0.5), 0.55, 0); }
   for (const x of [-17.2, -10.8]) { boite(x, 2.35, -19.72, 0.09, 0.11, 0.05, C('#FFE2B8', 0.75), 1); lueur([x, 2.35, -19.6], C('#FFCF94', 0.5), 0.55, 0); }
-  debout(-18.6, -8.0, hasard());
-  debout(-18.9, -8.7, hasard());
-  debout(-10.4, -18.6, hasard());
+  hasard(); hasard(); hasard(); // les tirages des fans debout d'avant (retirés) : la ville garde ses tirages
 }
 function bar() {
   G = GP;
@@ -462,8 +465,8 @@ function place() {
 }
 
 // Les passants : chacun suit son chemin à son pas ; ceux qui vont au bar entrent par la porte du pan coupé et
-// disparaissent dans la salle. Deux duos ; trois portent l'écharpe de leur club.
-const PORTE = [[-7.5, -7.5], [-9, -9], [-13.8, -13.8]];
+// disparaissent au seuil. Deux duos ; trois portent l'écharpe de leur club.
+const PORTE = [[-7.5, -7.5], [-9, -9], [-9.6, -9.6]];
 const PASSANTS = [
   { ch: [[-128, -5.3], [-9.8, -5.3], ...PORTE], v: 1.25, t0: 76, club: [ALV, ALV2], duo: [0.3, -0.25] },
   { ch: [[-5.3, -128], [-5.3, -9.8], ...PORTE], v: 1.3, t0: 80, club: [ORV, ORV2] },
@@ -532,9 +535,9 @@ const FS_ECLAIRE = `precision mediump float;varying vec3 vC;varying float vB;uni
 void main(){vec3 c=mix(vC,uBrumeC,vB)*uExpo;c=clamp((c*(2.51*c+0.03))/(c*(2.43*c+0.59)+0.14),0.0,1.0);c=sqrt(c);
 c+=(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715))))-0.5)*uGrain;gl_FragColor=vec4(c,1.0);}`;
 const VS_HALO = `attribute vec3 aP;attribute vec2 aO;attribute vec3 aC;attribute vec2 aS;attribute float aG;
-uniform mat4 uVP;uniform vec3 uR;uniform vec3 uU;uniform vec3 uE;uniform float uGain[5];uniform float uBrume;uniform float uBrumeD;uniform vec3 uTeinte;
+uniform mat4 uVP;uniform vec3 uR;uniform vec3 uU;uniform vec3 uE;uniform float uGain[5];uniform float uBrume;uniform float uBrumeD;uniform float uDehors;uniform vec3 uTeinte;
 varying vec2 vO;varying vec3 vC;
-void main(){vO=aO;int g=int(aG+0.5);vC=aC*(g==4?uTeinte:vec3(1.0))*uGain[g]*exp(-uBrume*max(distance(uE,aP)-uBrumeD,0.0));
+void main(){vO=aO;int g=int(aG+0.5);float hors=min(1.0,step(-7.05,aP.x)+step(-7.05,aP.z)+step(-18.05,aP.x+aP.z));vC=aC*(g==4?uTeinte:vec3(1.0))*uGain[g]*mix(1.0,uDehors,hors)*exp(-uBrume*max(distance(uE,aP)-uBrumeD,0.0));
 gl_Position=uVP*vec4(aP+uR*(aO.x*aS.x)+uU*(aO.y*aS.y),1.0);}`;
 const FS_HALO = `precision mediump float;varying vec2 vO;varying vec3 vC;
 void main(){float d=dot(vO,vO);float a=max(1.0-d,0.0);a=a*a*(0.3+0.7*exp(-d*7.0));gl_FragColor=vec4(vC*a,1.0);}`;
@@ -601,12 +604,13 @@ function produit(a, b) {
 // Le regard : [avancée, distance, élévation, azimut, ouverture verticale (degrés), décalage d'objectif x, y, point
 // regardé x, y, z], pour un écran en hauteur et un écran en largeur. Au défilement, il plonge des toits vers la vitrine,
 // passe la porte du pan coupé et s'arrête dans la salle, face à l'écran du match : son chemin ne passe que par le ciel,
-// la place et les rues, puis la porte. a0 : la proportion de l'image fixe ; l'ouverture et
+// la place et les rues, puis la porte : de la rue (0,75) au seuil (0,875), il avance tout droit sur la ligne qui va de
+// l'œil à l'écran du match, et cette ligne passe au milieu de la porte ; jamais dans un montant ni dans la vitrine. a0 : la proportion de l'image fixe ; l'ouverture et
 // le décalage suivent « object-fit: cover », pour que la scène tombe exactement sur l'image.
 const CIBLE = [-9.4, 1.8, -9.4], RUE = [-9.6, 1.6, -9.6], SEUIL = [-19.7, 2, -13.5], TABLE = [-14.67, 1.456, -11.86];
 const REGARDS = {
-  hauteur: { a0: 780 / 1688, k: [[0, 104, 40, 41, 34, -0.3, 0.22, ...CIBLE], [0.25, 62, 38, 47, 36, 0, 0.22, ...CIBLE], [0.5, 24, 15, 60, 40, 0, 0.22, ...RUE], [0.75, 17, 2.5, 67.5, 40, 0, 0.2, ...SEUIL], [1, 5.5, 12, 67.5, 56, 0, 0.1, ...TABLE]] },
-  largeur: { a0: 1.6, k: [[0, 112, 36, 40, 30, 0.3, 0.02, ...CIBLE], [0.25, 66, 36, 46, 32, 0.32, 0.04, ...CIBLE], [0.5, 26, 14, 60, 38, 0.3, 0.04, ...RUE], [0.75, 18, 3, 67.5, 40, 0.3, 0.04, ...SEUIL], [1, 6.2, 12, 67.5, 46, 0.3, 0.02, ...TABLE]] },
+  hauteur: { a0: 780 / 1688, k: [[0, 104, 40, 41, 34, -0.3, 0.22, ...CIBLE], [0.25, 62, 38, 47, 36, 0, 0.22, ...CIBLE], [0.5, 24, 15, 60, 40, 0, 0.22, ...RUE], [0.75, 17, 2.5, 67.5, 40, 0, 0.2, ...SEUIL], [0.875, 10, 2.5, 67.5, 40, 0, 0.2, ...SEUIL], [1, 5.5, 12, 67.5, 56, 0, 0.1, ...TABLE]] },
+  largeur: { a0: 1.6, k: [[0, 112, 36, 40, 30, 0.3, 0.02, ...CIBLE], [0.25, 66, 36, 46, 32, 0.32, 0.04, ...CIBLE], [0.5, 26, 14, 60, 38, 0.3, 0.04, ...RUE], [0.75, 18, 3, 67.5, 40, 0.3, 0.04, ...SEUIL], [0.875, 10.5, 3, 67.5, 40, 0.3, 0.04, ...SEUIL], [1, 5, 12, 67.5, 52, 0.3, 0.02, ...TABLE]] },
 };
 function regard(ch, p) {
   const k = ch.k;
@@ -700,7 +704,8 @@ export async function demarrer({ scene, avancee, pause, rester, affiche, preuve,
     const oeil = [c[0] + R0 * Math.cos(el) * Math.sin(az), c[1] + R0 * Math.sin(el), c[2] + R0 * Math.cos(el) * Math.cos(az)];
     let fov = r.fy * RAD, dx = r.dx, dy = r.dy;
     if (a > ch.a0) { fov = 2 * Math.atan(Math.tan(fov / 2) * (ch.a0 / a)); dy *= a / ch.a0; } else dx *= ch.a0 / a;
-    const Pm = perspective(fov, a, Math.min(10, Math.max(0.4, R0 * 0.08)), 720);
+    // Le plan proche : au passage de la porte, assez près pour que les montants ne soient jamais coupés.
+    const Pm = perspective(fov, a, p > 0.7 ? 0.2 : Math.min(10, Math.max(0.4, R0 * 0.08)), 720);
     Pm[8] = -dx; Pm[9] = -dy;
     const Vm = vue(oeil, c), VP = produit(Pm, Vm);
     const eclat = o > 0 && o < 1 ? 1 + 0.4 * (1 - o) * (1 - o) * lisse(0, 0.06, o) : 1;
@@ -732,6 +737,8 @@ export async function demarrer({ scene, avancee, pause, rester, affiche, preuve,
     lier(gl, pE, bMarche);
     for (const w of MARCHE) {
       const [x, z] = surLeChemin(w.q, w.lg, t);
+      // Ceux qui vont au bar disparaissent au seuil (jamais debout dans la salle) ; aucun ne passe contre l'objectif.
+      if ((w.q.ch.length > 2 && x + z < -18.3) || Math.hypot(x - oeil[0], z - oeil[2]) < 1.6) continue;
       gl.uniform3f(u.uDecal, x, 0.03 * Math.abs(Math.sin(t * 5.6 + w.phase)), z);
       gl.drawArrays(gl.TRIANGLES, w.debut, w.n);
     }
@@ -750,12 +757,16 @@ export async function demarrer({ scene, avancee, pause, rester, affiche, preuve,
     }
     gl.useProgram(pH.p); lier(gl, pH, bH);
     gl.uniformMatrix4fv(pH.u.uVP, false, VP); gl.uniform3f(pH.u.uR, Vm[0], Vm[4], Vm[8]); gl.uniform3f(pH.u.uU, Vm[1], Vm[5], Vm[9]);
-    gl.uniform3fv(pH.u.uE, oeil); gl.uniform1fv(pH.u.uGain, gains); gl.uniform3fv(pH.u.uTeinte, vers([1, 1, 1], TEINTE, garde)); gl.uniform1f(pH.u.uBrume, 0.009); gl.uniform1f(pH.u.uBrumeD, R0 * 0.9);
+    gl.uniform3fv(pH.u.uE, oeil); gl.uniform1fv(pH.u.uGain, gains); gl.uniform1f(pH.u.uDehors, 1 - lisse(0.8, 0.9, p)); gl.uniform3fv(pH.u.uTeinte, vers([1, 1, 1], TEINTE, garde)); gl.uniform1f(pH.u.uBrume, 0.009); gl.uniform1f(pH.u.uBrumeD, R0 * 0.9);
     gl.drawArrays(gl.TRIANGLES, 0, nH);
     gl.useProgram(pC.p); lier(gl, pC, bC);
     gl.uniformMatrix4fv(pC.u.uVP, false, VP); gl.uniform3fv(pC.u.uE, oeil); gl.uniform3fv(pC.u.uPlace, vers(C('#FFD9A6'), C('#FFB13D', 1.25), garde));
     if (dedans) gl.drawArrays(gl.TRIANGLES, 0, nC);
-    gl.useProgram(pH.p); gl.disable(gl.DEPTH_TEST); lier(gl, pH, bR); gl.drawArrays(gl.TRIANGLES, 0, nR);
+    // Les reflets de la rue mouillée se dessinent sans test de profondeur (ils sont sous le pavé) : seulement dehors ; passé
+    // le seuil, ils traverseraient les murs de la salle (la bande claire, ou noire, en haut de la salle).
+    // Les halos du dehors (lampadaires, vitrine : jusqu'à 8 m) traverseraient les murs de la salle une fois le seuil passé
+    // (la bande claire, ou noire, en haut de la salle) : ils s'éteignent à l'entrée (uDehors) ; ceux de la salle restent.
+    if (p < 0.8) { gl.useProgram(pH.p); gl.disable(gl.DEPTH_TEST); lier(gl, pH, bR); gl.drawArrays(gl.TRIANGLES, 0, nR); }
     gl.depthMask(true); gl.disable(gl.BLEND);
   }
 

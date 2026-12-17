@@ -372,7 +372,7 @@ function salle() {
   for (let k = 0; k < 10; k++) boite(-19.7, 3.35, -18.28 + k * 0.24, 0.015, 0.13, 0.12, C(k % 2 ? ALV2 : ALV), 6);
   for (const [dy, kk] of [[0.087, ORV], [0, ORV2], [-0.087, ORV]]) boite(-19.7, 3.35 + dy, -9.75, 0.015, 0.0435, 1.2, C(kk), 6);
   const [x0, z0] = SALLE[0];
-  table(x0, z0, [], true);
+  table(x0, z0, [], true, 3.55); // ta lampe pend plus haut : vue de la porte, elle brille au-dessus de l'écran du match, jamais dessus
   SALLE.slice(1).forEach(([x, z], i) => table(x, z, i === 2 ? [-0.36, 0, 0.36] : i === 5 ? [0.3] : [-0.32, 0.32], false, HAUTEURS[i + 1]));
   // Une main courante de bois en haut des lambris ; des appliques aux murs du fond et de droite.
   boite(-19.74, 1.5, -13.5, 0.03, 0.03, 6.3, S.table, 6);

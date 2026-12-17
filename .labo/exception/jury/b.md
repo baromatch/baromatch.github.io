@@ -102,6 +102,22 @@ par un, chacun prouvé sur de nouvelles captures (suffixe `-r4` ; les preuves de
   peine : les balcons). 3D compressée : 19,6 → 20,4 Ko ; scripts au chargement 14,2 Ko (≤ 16) ; poids au chargement
   174,3 Ko ; défilement (mesure, rendu logiciel, processeur ÷ 4) : médiane 33,3 ms. Garde 40 sur 40.
 
+### Point 5 : la place gardée se pose sur ta table
+
+- Après l'appui tenu, l'ambre quitte le bouton et passe à la lampe de ta table, qui pend maintenant plus haut : vue de la
+  porte, elle brille au-dessus de l'écran du match, jamais dessus, et reste dans le cadre au-dessus de la carte. Comme
+  avant, elle ne passe à l'ambre que si aucun bouton ambre plein (« Me prévenir ») n'est à l'écran ; sinon elle garde sa
+  lumière chaude. Aucun ambre sur l'écran du match.
+- Le bouton lit « Place gardée » en blanc plein, jamais grisé ; sans 3D (aucune lampe ne s'allume), il garde son contour
+  ambre. « Place gardée » se voit une fois : la ligne dessous ne montre que « Exemple : rien n'est réservé. », et le dit au
+  lecteur d'écran d'abord (« Place gardée. », dans un texte caché à l'œil, au début de la ligne). Un appui suffit au
+  clavier et au lecteur d'écran.
+- `maintiens.mjs` garde tous ses contrôles et en gagne deux (« Place gardée » vu une fois ; le bouton gardé en blanc
+  plein) ; son film continue 4 s après l'appui, et sa bande va de 0,6 à 3,4 s après l'appui (la lampe posée dans les
+  dernières images). Tout est tenu.
+- Preuves : [le film en temps réel](../preuves/b-accueil-maintiens-temps-reel-r4.mp4) (recordVideo, échelle 1, le bouton
+  vraiment tenu 1 s, rendu logiciel) et [sa bande](../preuves/b-accueil-maintiens-temps-reel-r4-bande.webp).
+
 ## Reprise 3 : le plan du jury, étape par étape
 
 ### Étape 1 du plan : le vrai match du soir, au premier écran

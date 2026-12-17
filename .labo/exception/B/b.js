@@ -61,7 +61,9 @@ const garder = () => {
   gardee = true; clearTimeout(tenue);
   bouton.classList.remove('appuye'); bouton.classList.add('garde--fait'); bouton.setAttribute('aria-disabled', 'true');
   bouton.querySelector('span').textContent = 'Place gardée';
-  dit.textContent = 'Place gardée. Exemple : rien n’est réservé.';
+  // « Place gardée » se voit une fois (sur le bouton) ; la ligne dessous le dit au lecteur d'écran, puis l'exemple.
+  const lu = document.createElement('span'); lu.className = 'visuellement-cache'; lu.textContent = 'Place gardée. ';
+  dit.replaceChildren(lu, 'Exemple : rien n’est réservé.');
   if (scene3d) scene3d.garder(true);
 };
 const lacher = () => { clearTimeout(tenue); bouton.classList.remove('appuye'); };

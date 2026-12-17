@@ -19,7 +19,7 @@ import { DOSSIER_GENERATEUR } from './contenu.mjs';
 import { heureDeParis } from './heure.mjs';
 import { cheminDuBar, cheminDuMatch, debutDe } from './jsonld.mjs';
 import { accorder, echapper as e, enumerer } from './texte.mjs';
-import { dessinDe, paireDInsignes } from './insigne.mjs';
+import { clubDuDisque, dessinDe, paireDInsignes } from './insigne.mjs';
 import { cheminDeLArrondissement } from './quartiers.mjs';
 
 const lire = (fichier) => JSON.parse(readFileSync(path.join(DOSSIER_GENERATEUR, 'contenu', fichier), 'utf8'));
@@ -59,7 +59,7 @@ const jauge = (classe) => `<svg class="${classe}" viewBox="0 0 200 200" aria-hid
 // Les deux couleurs d’un club, celles de son insigne (le générateur de l’appli) ; à défaut un gris neutre : jamais l’ambre
 // (l’ambre est pour l’action).
 const couleursDuClub = (club) => {
-  const d = dessinDe(club);
+  const d = dessinDe(clubDuDisque(club) ?? club);
   const bandes = Array.isArray(d.bandes) ? d.bandes.map((b) => b?.colour ?? b?.couleur ?? b).filter((c) => typeof c === 'string') : [];
   if (bandes.length) return [bandes[0], bandes.at(-1)];
   const c = d.fiche?.colours;

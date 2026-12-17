@@ -134,7 +134,8 @@ test.describe('le scénario : de vrais bars à Paris et à Lyon', () => {
     expect(en.contenu).not.toMatch(/regarder-offre|burger|Une offre/i);
     expect(en.contenu).toContain('<p class="regarder-compte">2 bars in Paris</p>');
     // L’heure de Paris, à l’anglaise, et celle du Royaume-Uni ; le titre et l’affiche disent les clubs des données.
-    expect(en.contenu).toContain('<p class="regarder-quand"><time datetime="2026-10-24T21:00:00+02:00">Sat 24 Oct, 9:00 pm (Paris time)</time></p>');
+    // (L’heure y est dite par les volets du tableau ; dans la phrase, elle reste pour les lecteurs d’écran, invisible.)
+    expect(en.contenu).toContain('<p class="regarder-quand"><time datetime="2026-10-24T21:00:00+02:00">Sat 24 Oct<span class="visuellement-cache">, 9:00 pm (Paris time)</span></time></p>');
     expect(en.contenu).toContain('<p class="regarder-note">That’s 8:00 pm in the UK.</p>');
     expect(en.contenu).toContain('<h1 class="regarder-titre">Paris Saint-Germain v FC Barcelona: where to watch it in Paris</h1>');
     expect(en.titre).toBe('Paris Saint-Germain v FC Barcelona: where to watch in Paris');
@@ -164,7 +165,7 @@ test.describe('le scénario : de vrais bars à Paris et à Lyon', () => {
     expect(en.contenu).not.toContain('La Cave des Gones');
     expect(en.contenu).toContain(`Bars in other French cities showing it are on the <a href="${fr.chemin}" hreflang="fr">French version of this page</a>.`);
     // Après le changement d’heure, le décalage d’hiver, et toujours une heure de moins au Royaume-Uni.
-    expect(en.contenu).toContain('<time datetime="2026-10-25T20:45:00+01:00">Sun 25 Oct, 8:45 pm (Paris time)</time>');
+    expect(en.contenu).toContain('<time datetime="2026-10-25T20:45:00+01:00">Sun 25 Oct<span class="visuellement-cache">, 8:45 pm (Paris time)</span></time>');
     expect(en.contenu).toContain('That’s 7:45 pm in the UK.');
   });
 
@@ -276,7 +277,7 @@ test.describe('d’autres jours', () => {
     const fr = pageDe(site, '/matchs/arsenal-chelsea-2026-10-24/');
     expect([en.indexable, fr.indexable]).toEqual([false, false]);
     expect([hreflangs(en), hreflangs(fr)]).toEqual([[], []]);
-    expect(en.contenu).toContain('<time datetime="2026-10-24T16:00:00+02:00">Sat 24 Oct, 4:00 pm (Paris time)</time>');
+    expect(en.contenu).toContain('<time datetime="2026-10-24T16:00:00+02:00">Sat 24 Oct<span class="visuellement-cache">, 4:00 pm (Paris time)</span></time>');
     expect(en.contenu).toContain('That’s 3:00 pm in the UK.');
     expect(sansInsignes(pageDe(site, '/en/premier-league/').contenu)).toContain('<a class="regarder-matchs__match" href="/en/matches/arsenal-chelsea-2026-10-24/">Arsenal FC v Chelsea FC</a> <span class="regarder-matchs__infos"><time datetime="2026-10-24T16:00:00+02:00">4:00 pm</time> · Premier League · <span class="regarder-compte">1 bar in Paris</span></span>');
   });

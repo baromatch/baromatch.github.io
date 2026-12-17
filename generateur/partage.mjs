@@ -15,7 +15,7 @@ import path from 'node:path';
 import { DOSSIER_GENERATEUR } from './contenu.mjs';
 import { empreinte } from './etat.mjs';
 import { heureDeParis, jourEnLettres, quandEnLettres } from './heure.mjs';
-import { insigne, saisonDe, TAILLES } from './insigne.mjs';
+import { clubDuDisque, insigne, saisonDe, TAILLES } from './insigne.mjs';
 import { adresseDe } from './jsonld.mjs';
 import { accorder, capitale, echapper as e, enumerer, insecables, sansAccents } from './texte.mjs';
 
@@ -146,12 +146,13 @@ const lignesBrutes = (partage, textes, textesDuSite) => {
         : villes.length <= 2 ? `${accorder(nombre, 'bar')} ${verbe} à ${enumerer(villes)}`
           : `${accorder(nombre, 'bar')} ${verbe}`);
     const quand = quandEnLettres(match.debut, match.heureConfirmee);
-    // Les deux clubs, pour leurs insignes : ce qui les dessine (le nom de l’insigne, la clé, le nom), et la saison.
+    // Les deux clubs, pour leurs insignes : ce qui les dessine (le nom de l’insigne, la clé, le nom), et la saison. Un club
+    // sans disque connu : aucun insigne, les noms seuls (insigne.mjs).
     const club = ({ slug, cle, nom }) => ({ slug, cle, nom });
     return {
       surtitre: match.competition, titre: nomCourt(match), ligne: capitale(quand), ambre,
       alt: phrase(`${nomCourt(match)}, ${match.competition}, ${quand}`, ambre),
-      ...(partage.maintenant ? { insignes: { domicile: club(match.domicile), exterieur: club(match.exterieur), saison: saisonDe(partage.maintenant) } } : {}),
+      ...(partage.maintenant && clubDuDisque(match.domicile) && clubDuDisque(match.exterieur) ? { insignes: { domicile: club(match.domicile), exterieur: club(match.exterieur), saison: saisonDe(partage.maintenant) } } : {}),
     };
   }
   if (partage.sorte === 'ce-soir') {

@@ -101,8 +101,12 @@ ${pied(cadre, { marque, chemin, avecPresse, langue })}
 // club (58 px, comme son écran « Ce soir »).
 export const FOND_DES_PAGES = 'light';
 export const insignesDuMatch = (match, { fond = FOND_DES_PAGES } = {}) => paireDInsignes(match.domicile, match.exterieur, { fond });
-export const insignesDeLEnTete = (...clubs) => `  <div class="regarder-insignes">${clubs.map((club) => insigne(club, { taille: TAILLES.entete, fond: FOND_DES_PAGES })).join('')}</div>
-`;
+// Un club sans disque connu (insigne.mjs) : son nom seul. Avec deux clubs, un seul disque ne dirait pas de quel club il
+// est : l’en-tête n’en dessine alors aucun.
+export const insignesDeLEnTete = (...clubs) => {
+  const disques = clubs.map((club) => insigne(club, { taille: TAILLES.entete, fond: FOND_DES_PAGES }));
+  return disques.every(Boolean) ? `  <div class="regarder-insignes">${disques.join('')}</div>\n` : '';
+};
 
 // court : la page d’un match. Au téléphone, son fil s’arrête au parent (« Accueil › La semaine ») : le nom du match est
 // le titre, juste dessous (regarder.css, .regarder-fil--court) ; un lecteur d’écran lit toujours le fil entier.

@@ -613,7 +613,7 @@ test.describe('les pages', () => {
     expect(match.contenu).toContain('<h3 class="regarder-ville"><a href="/regarder-le-match/lyon/">Lyon</a></h3>');
     expect(match.contenu).toContain('<p class="regarder-compte"><a href="/regarder-le-match/lyon/">1 bar à Lyon</a>, <a href="/regarder-le-match/paris/">1 bar à Paris</a></p>');
     expect(match.contenu).toContain('<p class="regarder-affiche">Paris Saint-Germain – Olympique Lyonnais</p>');
-    expect(match.contenu).toContain('<p class="regarder-quand"><time datetime="2026-10-25T20:45:00+01:00">Dimanche 25 octobre · 20:45</time></p>');
+    expect(match.contenu).toContain('<p class="regarder-quand"><time datetime="2026-10-25T20:45:00+01:00">Dimanche 25 octobre<span class="visuellement-cache"> · 20:45</span></time></p>');
     expect(match.contenu).not.toContain('Les places qui restent sont dans l’appli.');
     const evenements = deType(match, 'Event');
     expect(evenements.map((ev) => ev.name)).toEqual(['PSG – OL à La Cave des Gones', 'PSG – OL au Zinc des Amis']);
@@ -1880,6 +1880,67 @@ test.describe('l’Action « Pages des matchs » et IndexNow', () => {
     gh = fauxGitHub({ ...demande, [`GET ${SUIVIE}`]: [annulee], [`GET ${LATEST}`]: [{ status: 'building', commit: 'ccc' }] });
     expect(await publierLesPages({ ...commun, ...gh })).toBe('en cours');
     expect(gh.appels.length).toBeLessThanOrEqual(2 + 40);
+  });
+
+  test('la publication : GitHub répond « latest » à la demande, une publication annulée du commit ne décide pas seule', async () => {
+    const DEPOT = 'proprietaire/site';
+    const LATEST = `https://api.github.com/repos/${DEPOT}/pages/builds/latest`;
+    const LISTE = `https://api.github.com/repos/${DEPOT}/pages/builds?per_page=10`;
+    const fauxGitHub = (reponses) => {
+      const appels = [];
+      const appeler = async (adresse, options = {}) => {
+        appels.push(`${options.method ?? 'GET'} ${adresse}`);
+        const liste = reponses[`${options.method ?? 'GET'} ${adresse}`] ?? [];
+        const corps = liste.length > 1 ? liste.shift() : liste[0];
+        return { ok: Boolean(corps), status: corps ? 200 : 404, json: async () => corps, text: async () => '' };
+      };
+      return { appels, appeler };
+    };
+    const journal = [];
+    const commun = { depot: DEPOT, jeton: 'x', attendre: async () => {}, journal: (ligne) => journal.push(ligne), commit: 'ccc', envoye: true };
+    // La réponse de GitHub à la demande (sa documentation) : l’adresse « latest ».
+    const demande = { [`POST https://api.github.com/repos/${DEPOT}/pages/builds`]: [{ url: LATEST, status: 'queued' }] };
+    const echec = (message = 'Page build failed.') => ({ status: 'errored', commit: 'ccc', error: { message } });
+
+    // Le 16 décembre : « latest » est la publication annulée du commit, l’autre est en cours puis en ligne.
+    let gh = fauxGitHub({
+      ...demande,
+      [`GET ${LATEST}`]: [echec()],
+      [`GET ${LISTE}`]: [[echec(), { status: 'building', commit: 'ccc' }], [{ status: 'built', commit: 'ccc' }, echec()]],
+    });
+    expect(await publierLesPages({ ...commun, ...gh })).toBe('publie');
+    expect(journal).toContain('Les pages sont en ligne.');
+    expect(gh.appels.filter((a) => a === `GET ${LISTE}`)).toHaveLength(2);
+
+    // Toutes les publications du commit sont en erreur : l’erreur, avec le message de la plus récente.
+    gh = fauxGitHub({ ...demande, [`GET ${LATEST}`]: [echec('la plus récente')], [`GET ${LISTE}`]: [[echec('la plus récente'), echec('la plus ancienne'), { status: 'built', commit: 'vieux' }]] });
+    await expect(publierLesPages({ ...commun, ...gh })).rejects.toThrow('La publication a échoué : la plus récente');
+
+    // La liste ne tient que des publications d’un autre commit : elle ne compte pas, on suit jusqu’au bout du temps.
+    gh = fauxGitHub({ ...demande, [`GET ${LATEST}`]: [echec()], [`GET ${LISTE}`]: [[{ status: 'built', commit: 'vieux' }, { status: 'errored', commit: 'autre', error: { message: 'ailleurs' } }]] });
+    expect(await publierLesPages({ ...commun, ...gh })).toBe('en cours');
+    expect(gh.appels.length).toBeLessThanOrEqual(2 + 40);
+    expect(gh.appels.some((a) => a === `GET ${LISTE}`)).toBe(true);
+
+    // Une publication « queued » du commit n’est pas finie : on la suit, puis elle est en ligne.
+    gh = fauxGitHub({ ...demande, [`GET ${LATEST}`]: [echec()], [`GET ${LISTE}`]: [[{ status: 'queued', commit: 'ccc' }, echec()], [{ status: 'built', commit: 'ccc' }, echec()]] });
+    expect(await publierLesPages({ ...commun, ...gh })).toBe('publie');
+    // La nouvelle publication du commit pas encore listée (la liste ne tient que l’ancienne d’un autre commit) : on
+    // attend ; dès qu’elle est en ligne, « publie ».
+    gh = fauxGitHub({ ...demande, [`GET ${LATEST}`]: [echec()], [`GET ${LISTE}`]: [[{ status: 'built', commit: 'vieux' }], [{ status: 'built', commit: 'ccc' }, echec()]] });
+    expect(await publierLesPages({ ...commun, ...gh })).toBe('publie');
+
+    // L’adresse suivie est celle d’une publication précise, annulée ; « latest » est du commit et en erreur aussi :
+    // la liste décide (une publication du commit en cours, puis en ligne).
+    const SUIVIE = `https://api.github.com/repos/${DEPOT}/pages/builds/4242`;
+    gh = fauxGitHub({
+      [`POST https://api.github.com/repos/${DEPOT}/pages/builds`]: [{ url: SUIVIE, status: 'queued' }],
+      [`GET ${SUIVIE}`]: [echec('Build cancelled')],
+      [`GET ${LATEST}`]: [echec('Build cancelled')],
+      [`GET ${LISTE}`]: [[echec('Build cancelled'), { status: 'building', commit: 'ccc' }], [{ status: 'built', commit: 'ccc' }, echec('Build cancelled')]],
+    });
+    expect(await publierLesPages({ ...commun, ...gh })).toBe('publie');
+    expect(gh.appels.filter((a) => a === `GET ${LISTE}`)).toHaveLength(2);
   });
 
   test('IndexNow : la clé servie à la racine, seulement les adresses du site, une erreur qui n’arrête rien', async () => {

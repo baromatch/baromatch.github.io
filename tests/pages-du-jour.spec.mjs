@@ -314,13 +314,14 @@ test('/a-propos.html à 390 px : la bande de nuit tient sous 1 300 px, chaque l�
 
 // ---------- Après relecture : le petit téléphone, la police qui arrive tard, les liens, les images ----------
 
-// L’iPhone SE (320 × 568) : le premier écran montre l’action. Sur Presse, la fiche commence dans le premier écran (son
-// contact est un balayage plus bas : le chapô, entier, passe avant) ; sur un iPhone 15 (393 × 659, sous la barre de Safari),
+// L’iPhone SE (320 × 568) : le premier écran montre l’action. Sur Presse, la fiche commence dans le premier écran et
+// « Écrire pour la presse », entier, y tient (le bas de la capsule à 568 au plus, comme avant la fiche) ; sur un iPhone 15 (393 × 659, sous la barre de Safari),
 // les deux boutons tiennent dans le premier écran ; sur À propos, au moins la première entrée.
-test('iPhone SE (320 × 568) : la fiche de Presse commence dans le premier écran, et la première entrée d’À propos ; iPhone 15 : les deux boutons de la fiche', async ({ page }) => {
+test('iPhone SE (320 × 568) : la fiche de Presse commence dans le premier écran et « Écrire pour la presse » y tient, et la première entrée d’À propos ; iPhone 15 : les deux boutons de la fiche', async ({ page }) => {
   await ouvrir(page, '/presse.html', 320, 568);
   expect((await page.locator('.tableau--fiche').boundingBox()).y).toBeLessThan(568);
-  expect((await page.locator('.fiche .capsule').boundingBox()).y).toBeLessThan(568 + 100);
+  const ecrire = await page.locator('.fiche .capsule').boundingBox();
+  expect(ecrire.y + ecrire.height).toBeLessThanOrEqual(568);
   await ouvrir(page, '/a-propos.html', 320, 568);
   const premiere = await page.locator('.apropos__entrees li').first().boundingBox();
   expect(premiere.y + premiere.height).toBeLessThanOrEqual(568);

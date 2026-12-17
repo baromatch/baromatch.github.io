@@ -25,8 +25,16 @@ const K = {
   pierre: C('#B3A895'), cour: C('#8C8476'), pignon: C('#A39684'), corniche: C('#C4BAA8'), zinc: C('#8C99AE'),
   zinc2: C('#7D8AA0'), souche: C('#A28E7E'), pot: C('#B0705A'), vitre: C('#1C2232'), rideau: C('#5E6066'),
   fer: C('#101114'), trottoir: C('#6E6D71'), chaussee: C('#2A2B30'), passage: C('#D6D6D9'), sol: C('#3A3A3E'),
-  pave: C('#6A6660'), devanture: C('#232838'), tete: C('#2E241F'),
+  pave: C('#6A6660'), devanture: C('#2C3446'), tete: C('#2E241F'),
   habits: ['#3A3F4C', '#4E3F3A', '#3C4840', '#4F4E56', '#42384F', '#2F3644'].map((h) => C(h)),
+};
+// La salle, reprise de celle de A : plancher, lambris, plâtre chaud, plafond sombre, tables de bistrot, comptoir nu.
+const S = {
+  plancher: C('#6B4A30'), plancher2: C('#5C3E28'), lambris: C('#5A3426'), mur: C('#5E4C40'), plafond: C('#3A302A'),
+  table: C('#7A5638'), metal: C('#34343A'), chaise: C('#6A4A34'), abat: C('#46464E'), comptoir: C('#6A4630'), dessus: C('#4A3426'),
+  cadre: C('#121216'), carton: C('#E9DFC8'), voilage: C('#4A3A30'), peau: C('#9A6E58'),
+  cheveux: ['#120C09', '#241710', '#38220F', '#4C4844', '#1A110C'].map((h) => C(h)),
+  habits: ['#465470', '#6E4C42', '#4A6654', '#6C6A78', '#5A4C72', '#7E6848', '#384660', '#82463E'].map((h) => C(h)),
 };
 const CHAUDES = ['#FFC98A', '#FFD49C', '#F5B36A', '#FFE1B0', '#FFBE78'];
 const chaude = (f0 = 0.2, f1 = 0.44) => C(CHAUDES[Math.floor(hasard() * CHAUDES.length)], f0 + hasard() * (f1 - f0));
@@ -34,7 +42,7 @@ const chaude = (f0 = 0.2, f1 = 0.44) => C(CHAUDES[Math.floor(hasard() * CHAUDES.
 // ---------- La géométrie, construite une fois ----------
 // Trois listes éclairées (position, normale, couleur, matière : 10 nombres par sommet) : « loin » ne reçoit que la
 // lumière d'ambiance, « proche » reçoit aussi les lampes et la lumière du bar, « marche » porte les passants.
-const GL_ = [], GP = [], GM = [];
+const GL_ = [], GP = [], GM = [], GS = [];
 let G = GL_;
 const pv = (p, n, k, m) => G.push(p[0], p[1], p[2], n[0], n[1], n[2], k[0], k[1], k[2], m);
 const face = (a, b, c, d, n, k, m = 0) => { pv(a, n, k, m); pv(b, n, k, m); pv(c, n, k, m); pv(a, n, k, m); pv(c, n, k, m); pv(d, n, k, m); };
@@ -55,14 +63,22 @@ function nappe(o, u, v, nu, nv, n, kf, m = 0) {
   const P = (s, t) => [o[0] + u[0] * s + v[0] * t, o[1] + u[1] * s + v[1] * t, o[2] + u[2] * s + v[2] * t];
   for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) face(P(i / nu, j / nv), P((i + 1) / nu, j / nv), P((i + 1) / nu, (j + 1) / nv), P(i / nu, (j + 1) / nv), n, kf(i, j), m);
 }
-// Un tour (surface de révolution) : profil [rayon, hauteur] du bas vers le haut.
-function tour(pr, seg, x, y, z, k, m = 0) {
+// Un tour (surface de révolution) : profil [rayon, hauteur] du bas vers le haut ; « large » élargit les épaules.
+function tour(pr, seg, x, y, z, k, m = 0, large = () => 1, ry = 0) {
   const nr = pr.map((q, i) => {
     const a = pr[Math.max(0, i - 1)], b = pr[Math.min(pr.length - 1, i + 1)];
     const dr = b[0] - a[0], dh = b[1] - a[1], l = Math.hypot(dr, dh) || 1;
     return [dh / l, -dr / l];
   });
-  const S = (j, s) => { const t = (s / seg) * Math.PI * 2, [r, h] = pr[j]; return [[x + r * Math.cos(t), y + h, z + r * Math.sin(t)], [nr[j][0] * Math.cos(t), nr[j][1], nr[j][0] * Math.sin(t)]]; };
+  const co = Math.cos(ry), si = Math.sin(ry);
+  const S = (j, s) => {
+    const t = (s / seg) * Math.PI * 2, [r, h] = pr[j], e = large(h);
+    const lx = r * Math.cos(t) * e, lz = r * Math.sin(t);
+    let nx = (nr[j][0] * Math.cos(t)) / e, ny = nr[j][1], nz = nr[j][0] * Math.sin(t);
+    const l = Math.hypot(nx, ny, nz) || 1;
+    nx /= l; ny /= l; nz /= l;
+    return [[x + lx * co + lz * si, y + h, z - lx * si + lz * co], [nx * co + nz * si, ny, -nx * si + nz * co]];
+  };
   const kk = typeof k === 'function' ? k : () => k;
   for (let j = 0; j < pr.length - 1; j++) for (let s = 0; s < seg; s++) {
     const a = S(j, s), b = S(j, s + 1), c = S(j + 1, s + 1), d = S(j + 1, s), col = kk(j, s);
@@ -70,6 +86,7 @@ function tour(pr, seg, x, y, z, k, m = 0) {
     pv(a[0], a[1], col, m); pv(c[0], c[1], col, m); pv(d[0], d[1], col, m);
   }
 }
+
 // Un rectangle : centre, axe u et sa demi-longueur, axe v et sa demi-longueur, normale.
 function rect(c, u, hu, v, hv, n, k, m = 0) {
   const P = (s, t) => [c[0] + u[0] * s * hu + v[0] * t * hv, c[1] + u[1] * s * hu + v[1] * t * hv, c[2] + u[2] * s * hu + v[2] * t * hv];
@@ -110,6 +127,11 @@ function facade(a, b, n, hc, { niv = 1, cour = false, y0 = 0, fin = 0, rdc = tru
         const kk = chaude();
         rect(c, u, 0.6, Y, 1.0, N, kk, vivante ? 4 + hasard() * 0.98 : 1);
         if (niv === 2 && !cour && !vivante) lueur(P((k + 0.5) * pas, yf + 1.45, 0.4), kk.map((v) => v * 0.2), 1.5);
+      } else if (fin) {
+        // L'immeuble du bar : derrière ses fenêtres éteintes, un voilage à peine éclairé, et la croisée (jamais une plaque noire).
+        rect(c, u, 0.6, Y, 1.0, N, S.voilage, 1);
+        const x = P((k + 0.5) * pas, yf + 1.45, 0.09);
+        rect(x, u, 0.035, Y, 1.0, N, K.corniche); rect(x, u, 0.6, Y, 0.035, N, K.corniche);
       } else if (!cour) rect(c, u, 0.6, Y, 1.0, N, K.vitre);
     }
     if (!cour && niv >= 1 && (f === 2 || f === 5)) {
@@ -231,40 +253,145 @@ function ilot(x0, z0, x1, z1, niv, heros = false) {
 
 // La devanture du bar, à l'angle : des baies sur les deux rues, la porte au pan coupé, le bandeau sans nom (le bar
 // reste anonyme). Dedans, la salle baigne dans la lumière du match ; des fans, de dos, en silhouette.
-function devanture(a, b, ouvertures) {
+function devanture(a, b, ouvertures, dedans) {
   const L = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
   const P = (s, y) => [a[0] + u[0] * s, y, a[1] + u[1] * s];
   const ry = Math.atan2(-u[1], u[0]);
+  const doublure = (d, f, y0, y1, k) => {
+    const o = P(d, y0);
+    nappe([o[0] + dedans[0] * 0.16, y0, o[2] + dedans[1] * 0.16], [u[0] * (f - d), 0, u[1] * (f - d)], [0, y1 - y0, 0], Math.max(1, Math.round((f - d) / 0.7)), 2, [dedans[0], 0, dedans[1]], () => k, 6);
+  };
   let s = 0;
-  const plein = (d, f) => { const c = P((d + f) / 2, 1.95); boite(c[0], c[1], c[2], (f - d) / 2, 1.95, 0.14, K.devanture, 0, ry, 'b'); };
+  const plein = (d, f) => { const c = P((d + f) / 2, 1.95); boite(c[0], c[1], c[2], (f - d) / 2, 1.95, 0.14, K.devanture, 0, ry, 'b'); doublure(d, f, 0.18, 3.5, S.lambris); };
   for (const [d, f, porte] of ouvertures) {
     if (d > s) plein(s, d);
-    if (!porte) { const c = P((d + f) / 2, 0.36); boite(c[0], c[1], c[2], (f - d) / 2, 0.36, 0.12, K.devanture, 0, ry, 'b'); }
+    if (!porte) { const c = P((d + f) / 2, 0.36); boite(c[0], c[1], c[2], (f - d) / 2, 0.36, 0.12, K.devanture, 0, ry, 'b'); doublure(d, f, 0.18, 0.72, S.lambris); }
     s = f;
   }
   if (s < L) plein(s, L);
+  doublure(0, L, 3.5, 4.3, S.mur);
   const c = P(L / 2, 3.95);
   boite(c[0], c[1], c[2], L / 2 + 0.1, 0.45, 0.2, K.devanture, 0, ry, 'b');
 }
-function fan(x, z, k) {
-  // De dos : les épaules, le cou, puis une tête ronde plus large que le cou (une personne, jamais une bouteille).
-  tour([[0.17, 0], [0.23, 0.3], [0.22, 0.46], [0.07, 0.53], [0.075, 0.56], [0.105, 0.62], [0.11, 0.68], [0.09, 0.75], [0, 0.79]], 10, x, 0.45, z, k, 5);
+// La salle du bar, reprise de celle de A : un plancher de bois, des lambris, un plâtre chaud, un plafond sombre ; des
+// tables rondes de bistrot sous leurs lampes (un abat-jour conique, un cône de lumière chaude), leurs chaises ; un
+// comptoir nu (rien dessus, rien derrière) ; au mur du fond, l'écran et deux écharpes des clubs. Des fans de dos,
+// habillés (laine, cheveux, cols), certains à l'écharpe de leur club : Alvène en cerceaux (des bandes en travers, sarcelle
+// et corail), Orvèle à rayures (indigo et anis). Ta table est vide, sa chaise tirée, le sous-bock posé. Tout y est éclairé
+// par les lampes de la salle (matière 6) ; la sarcelle et l'indigo n'y viennent que de l'écran.
+// Les tables : la tienne au premier plan ; trois dans l'axe du regard (au téléphone, il est étroit), devant l'écran ; trois
+// sur les côtés, que l'ordinateur voit. Leur lampe (la première est la tienne) ; celle de devant l'écran pend plus haut.
+const SALLE = [[-13.86, -11.52], [-16.44, -11.29], [-15.63, -13.77], [-17.9, -12.8], [-17.2, -16.9], [-13.4, -16.4], [-17.3, -8.9]];
+const HAUTEURS = [3.0, 3.0, 3.0, 3.45, 3.0, 3.0, 3.0];
+// Un bras, de dos : une manche le long du buste (x, z : l'épaule ; ry : le regard du fan).
+const bras = (x, y, z, lx, ry, k, h = 0.16) => boite(x + lx * Math.cos(ry) - 0.04, y, z - lx * Math.sin(ry), 0.055, h, 0.06, k, 6, ry);
+function sol(y, n, kf, a, b) {
+  nappe([-19.8, y, -19.8], [8.7, 0, 0], [0, 0, 12.6], a, b, n, kf, 6);
+  nappe([-11.1, y, -19.8], [3.9, 0, 0], [0, 0, 8.7], Math.max(1, Math.round(a * 0.45)), Math.round(b * 0.7), n, kf, 6);
+  face([-11.1, y, -11.1], [-7.2, y, -11.1], [-11.1, y, -7.2], [-11.1, y, -7.2], n, kf(0, 0), 6);
+}
+const grain = (k, n) => k.map((v) => v * (0.86 + 0.28 * hache(n)));
+function cone(x, y, z, r0, r1, h, k, f, g = 0) {
+  const seg = 16;
+  for (let i = 0; i < seg; i++) {
+    const t0 = (i / seg) * Math.PI * 2, t1 = ((i + 1) / seg) * Math.PI * 2;
+    const pt = (t, r, yy) => [x + Math.cos(t) * r, yy, z + Math.sin(t) * r];
+    const nm = (t) => [Math.cos(t), (r1 - r0) / h, Math.sin(t)];
+    const a = [pt(t0, r0, y), nm(t0), f], b = [pt(t1, r0, y), nm(t1), f], c = [pt(t1, r1, y - h), nm(t1), 0], d = [pt(t0, r1, y - h), nm(t0), 0];
+    for (const q of [a, b, c, a, c, d]) V.push(...q[0], ...q[1], q[2], k[0], k[1], k[2], g);
+  }
+}
+const V = [];
+function chaise(x, z, ry = 0) {
+  boite(x, 0.63, z, 0.21, 0.025, 0.21, S.chaise, 6, ry);
+  boite(x, 0.4, z, 0.02, 0.22, 0.02, S.metal, 6, ry);
+  const co = Math.cos(ry), si = Math.sin(ry);
+  boite(x + 0.2 * si, 0.9, z + 0.2 * co, 0.2, 0.17, 0.02, S.chaise, 6, ry);
+}
+// Un fan assis, de dos, face à l'écran : un buste aux épaules larges, un vêtement de laine (chaque maille a sa teinte),
+// un col, la nuque, les cheveux ; parfois l'écharpe de son club, ou un bonnet.
+function fan(x, z, a) {
+  tour([[0.17, 0.43], [0.17, 0.465], [0.03, 0.47], [0.025, 0.02], [0.13, 0.01], [0.13, 0]].reverse(), 10, x + 0.04, 0.18, z, S.metal, 6);
+  const habit = S.habits[Math.floor(a * S.habits.length)], cheveux = S.cheveux[Math.floor(hache(a * 91) * S.cheveux.length)];
+  const col = habit.map((v) => v * 0.62), nuque = hache(a * 37) < 0.55 ? S.peau : cheveux;
+  const pr = [[0.15, 0], [0.19, 0.16], [0.2, 0.34], [0.17, 0.43], [0.1, 0.48], [0.055, 0.52], [0.065, 0.56], [0.095, 0.62], [0.105, 0.7], [0.09, 0.77], [0.05, 0.81], [0, 0.825]];
+  const ry = Math.PI / 2 + (hasard() - 0.5) * 0.5;
+  tour(pr, 10, x, 0.65, z, (j, i) => grain(j >= 6 ? cheveux : j >= 4 ? nuque : j === 3 ? col : habit, j * 17 + i * 5 + a * 300), 6, (h) => (h < 0.5 ? 1.55 : 1), ry);
+  for (const lx of [-0.33, 0.33]) bras(x, 0.86, z, lx, ry, grain(habit, lx * 50 + a * 70));
+  const club = a < 0.5;
+  if (a < 0.24 || a > 0.7) {
+    // L'écharpe : Alvène en cerceaux (bandes en travers : sarcelle, corail, sarcelle), Orvèle à rayures (indigo, anis).
+    const k1 = C(club ? ALV : ORV), k2 = C(club ? ALV2 : ORV2);
+    tour([[0.075, 0], [0.11, 0.02], [0.115, 0.04], [0.08, 0.06]], 16, x, 0.65 + 0.47, z, (j, i) => (club ? (j === 1 ? k2 : k1) : (i % 2 ? k2 : k1)), 6, () => 1.35, ry);
+  } else if (a > 0.4 && a < 0.5) tour([[0.11, 0], [0.105, 0.04], [0.06, 0.09], [0, 0.1]], 12, x, 0.65 + 0.74, z, C(hache(a * 13) < 0.5 ? ALV : ORV), 6);
+}
+// Un fan debout, au fond, près des vitres : il regarde l'écran.
+function debout(x, z, a) {
+  const habit = S.habits[Math.floor(a * S.habits.length)], cheveux = S.cheveux[Math.floor(hache(a * 53) * S.cheveux.length)];
+  const jambes = S.habits[6].map((v) => v * 0.7), ry = Math.PI / 2;
+  for (const lx of [-0.09, 0.09]) boite(x, 0.6, z - lx, 0.075, 0.42, 0.07, grain(jambes, lx * 90 + a * 40), 6, ry);
+  tour([[0.16, 0], [0.19, 0.15], [0.2, 0.45], [0.18, 0.58], [0.11, 0.64], [0.055, 0.68], [0.065, 0.72], [0.095, 0.78], [0.105, 0.86], [0.09, 0.93], [0.05, 0.97], [0, 0.98]], 12, x, 0.98, z,
+    (j, i) => grain(j >= 6 ? cheveux : j >= 4 ? S.peau : habit, j * 13 + i * 7 + a * 200), 6, (h) => (h < 0.6 ? 1.45 : 1), ry);
+  for (const lx of [-0.33, 0.33]) bras(x, 1.27, z, lx, ry, grain(habit, lx * 30 + a * 9), 0.3);
+}
+// Une table ronde de bistrot, sa lampe, ses fans de dos ; la tienne est vide, sa chaise tirée, le sous-bock posé.
+function table(x, z, fans, tienne = false, LAMPE_Y = 3.0) {
+  tour([[0.2, 0], [0.2, 0.025], [0.035, 0.04], [0.03, 0.72], [0.38, 0.72], [0.38, 0.76], [0, 0.765]], 16, x, 0.18, z, (j) => (j >= 4 ? S.table : S.metal), 6);
+  boite(x, 3.8, z, 0.008, 0.5, 0.008, S.metal, 6);
+  tour([[0.26, 0], [0.22, 0.07], [0.08, 0.22], [0.025, 0.27]], 14, x, LAMPE_Y + 0.03, z, S.abat, 6);
+  tour([[0.24, 0.012], [0, 0.12]], 12, x, LAMPE_Y + 0.03, z, C('#FFE7C4', tienne ? 1.05 : 0.95), 1);
+  lueur([x, LAMPE_Y + 0.04, z], C('#FFD8A0', 0.8), 0.45, tienne ? 4 : 0);
+  lueur([x, LAMPE_Y - 0.05, z], C('#FFC98A', 0.22), 1.35, tienne ? 4 : 0);
+  cone(x, LAMPE_Y + 0.02, z, 0.24, 0.8, 2.05, C('#FFD9A6'), tienne ? 0.06 : 0.045, tienne ? 1 : 0);
+  if (tienne) {
+    chaise(x + 0.64, z - 0.14, Math.PI / 2 + 0.42);
+    // Le sous-bock, sur la table : un carton rond aux deux couleurs du match d'exemple.
+    tour([[0.055, 0], [0.055, 0.004], [0, 0.005]], 16, x + 0.14, 0.945, z + 0.06, (j, i) => (j === 0 ? S.carton : i < 8 ? C(ALV) : C(ORV)), 6);
+    return;
+  }
+  fans.forEach((d) => fan(x + 0.6, z + d, hasard()));
+}
+function salle() {
+  sol(0.18, Y, (i, j) => grain(j % 2 ? S.plancher : S.plancher2, j * 31 + Math.floor(i / 4) * 7), 16, 24);
+  sol(4.3, [0, -1, 0], () => S.plafond, 6, 8);
+  const paroi = (i, j) => (j < 2 ? grain(S.lambris, i * 3 + j) : S.mur);
+  nappe([-19.78, 0.18, -19.8], [0, 0, 12.6], [0, 4.12, 0], 14, 7, [1, 0, 0], paroi, 6);
+  nappe([-19.8, 0.18, -19.78], [12.6, 0, 0], [0, 4.12, 0], 14, 7, [0, 0, 1], paroi, 6);
+  // Le comptoir, nu, contre le mur de droite : un bloc de bois à lattes et son dessus ; rien dessus, rien derrière.
+  boite(-15.6, 0.64, -19.27, 3.0, 0.46, 0.52, S.comptoir, 6, 0, 'v');
+  nappe([-18.6, 0.18, -18.74], [6.0, 0, 0], [0, 0.92, 0], 24, 2, [0, 0, 1], (i) => grain(S.comptoir, i * 11), 6);
+  boite(-15.6, 1.13, -19.24, 3.06, 0.035, 0.56, S.dessus, 6);
+  // Au mur du fond, de part et d'autre de l'écran, les écharpes des deux clubs inventés.
+  for (let k = 0; k < 10; k++) boite(-19.7, 3.35, -18.28 + k * 0.24, 0.015, 0.13, 0.12, C(k % 2 ? ALV2 : ALV), 6);
+  for (const [dy, kk] of [[0.087, ORV], [0, ORV2], [-0.087, ORV]]) boite(-19.7, 3.35 + dy, -9.75, 0.015, 0.0435, 1.2, C(kk), 6);
+  const [x0, z0] = SALLE[0];
+  table(x0, z0, [], true);
+  SALLE.slice(1).forEach(([x, z], i) => table(x, z, i === 2 ? [-0.36, 0, 0.36] : i === 5 ? [0.3] : [-0.32, 0.32], false, HAUTEURS[i + 1]));
+  // Une main courante de bois en haut des lambris ; des appliques aux murs du fond et de droite.
+  boite(-19.74, 1.5, -13.5, 0.03, 0.03, 6.3, S.table, 6);
+  boite(-13.5, 1.5, -19.74, 6.3, 0.03, 0.03, S.table, 6);
+  for (const z of [-16.5, -10.5]) { boite(-19.72, 2.35, z, 0.05, 0.11, 0.09, C('#FFE2B8', 0.75), 1); lueur([-19.6, 2.35, z], C('#FFCF94', 0.5), 0.55, 0); }
+  for (const x of [-17.2, -10.8]) { boite(x, 2.35, -19.72, 0.09, 0.11, 0.05, C('#FFE2B8', 0.75), 1); lueur([x, 2.35, -19.6], C('#FFCF94', 0.5), 0.55, 0); }
+  debout(-18.6, -8.0, hasard());
+  debout(-18.9, -8.7, hasard());
+  debout(-10.4, -18.6, hasard());
 }
 function bar() {
   G = GP;
-  devanture([-7, -20], [-7, -11], [[0.8, 4.3], [4.9, 8.4]]);
-  devanture([-11, -7], [-20, -7], [[0.6, 4.1], [4.7, 8.2]]);
-  devanture([-7, -11], [-11, -7], [[1.93, 3.73, true]]);
-  // Le sol de la salle, éclairé par l'écran : plus clair au milieu.
-  const poly = [[-19.8, -19.8], [-7.2, -19.8], [-7.2, -11.1], [-11.1, -7.2], [-19.8, -7.2]], c = [-13.5, -13.5];
+  devanture([-7, -20], [-7, -11], [[0.8, 4.3], [4.9, 8.4]], [-1, 0]);
+  devanture([-11, -7], [-20, -7], [[0.6, 4.1], [4.7, 8.2]], [0, -1]);
+  devanture([-7, -11], [-11, -7], [[1.93, 3.73, true]], [-0.7071, -0.7071]);
+  // Vu de loin, un sol simple suffit derrière les vitres ; la salle entière (sa propre liste) n'est dessinée qu'à
+  // l'approche du bar.
+  const poly = [[-19.8, -19.8], [-7.2, -19.8], [-7.2, -11.1], [-11.1, -7.2], [-19.8, -7.2]];
   for (let i = 0; i < poly.length; i++) {
     const p = poly[i], q = poly[(i + 1) % poly.length];
-    pv([c[0], 0.18, c[1]], Y, [0.62, 0.62, 0.62], 3); pv([p[0], 0.18, p[1]], Y, [0.3, 0.3, 0.3], 3); pv([q[0], 0.18, q[1]], Y, [0.3, 0.3, 0.3], 3);
+    pv([-13.5, 0.16, -13.5], Y, S.plancher, 6); pv([p[0], 0.16, p[1]], Y, S.plancher2, 6); pv([q[0], 0.16, q[1]], Y, S.plancher2, 6);
   }
-  // Les fans, de dos, assis face à l'écran du fond.
-  for (const [x, z] of [[-18.6, -8.7], [-17.6, -8.9], [-15.9, -8.6], [-14.6, -8.8], [-12.8, -9.4], [-8.7, -18.4], [-8.9, -17.1], [-8.6, -15.6], [-9.2, -14.2], [-10.4, -12.9]]) fan(x, z, K.fer);
-  // Et au milieu de la salle, face à l'écran : le regard les trouve en passant la porte.
-  for (const [x, z] of [[-15.1, -11.6], [-14.8, -12.5], [-15.5, -10.8], [-16.8, -12.9], [-17.2, -11.8]]) fan(x, z, K.fer);
+  G = GS;
+  salle();
+  G = GP;
+  boite(-19.74, 2.4, -13.5, 0.03, 0.84, 1.4, S.cadre, 6);
   // L'écran, au mur du fond, vu de biais par les baies : il éclaire la salle.
   boite(-19.7, 2.4, -13.5, 0.05, 0.75, 1.3, [0.9, 0.9, 0.9], 3);
   // Sur l'écran, le match au coup d'envoi : la pelouse, ses lignes, les vingt-deux joueurs en place. Jamais de score.
@@ -382,12 +509,14 @@ function construire() {
 const VS_ECLAIRE = `attribute vec3 aP;attribute vec3 aN;attribute vec3 aC;attribute float aM;
 uniform mat4 uVP;uniform vec3 uE;uniform vec3 uLP[${NL}];uniform vec3 uLC[${NL}];uniform float uLK[${NL}];
 uniform vec3 uCiel;uniform vec3 uSol;uniform vec3 uMonte;uniform vec3 uMatch;uniform vec3 uDecal;
-uniform float uProche;uniform float uBrume;uniform float uBrumeD;uniform float uT;
+uniform float uProche;uniform float uBrume;uniform float uBrumeD;uniform float uT;uniform vec3 uSP[7];uniform vec3 uSC;uniform vec3 uSC0;
 varying vec3 vC;varying float vB;
 void main(){float m=floor(aM+0.01);vec3 p=aP+uDecal;vec3 n=normalize(aN);vec3 c=aC;vec3 col;
 if(m>0.5&&m<1.5)col=c;
 else if(m>2.5&&m<3.5)col=c*uMatch;
 else if(m>3.5&&m<4.5){float h=fract(uT/53.0+fract(aM)*9.0);col=c*smoothstep(0.0,0.012,h)*(1.0-smoothstep(0.62,0.632,h));}
+else if(m>5.5){col=c*vec3(0.03,0.026,0.024);for(int i=0;i<7;i++){vec3 d=uSP[i]-p;float r2=dot(d,d);col+=c*(i==0?uSC0:uSC)*(max(dot(n,d),0.0)*inversesqrt(r2)/(1.0+0.42*r2));}
+vec3 e=vec3(-19.5,2.4,-13.5)-p;float q=dot(e,e);col+=c*uMatch*(0.22+2.4*max(dot(n,normalize(e)),0.0)/(1.0+0.03*q));}
 else{col=c*mix(uSol,uCiel,n.y*0.5+0.5)+c*uMonte*exp(-p.y*0.17)*(1.0-abs(n.y));
 if(uProche>0.5){for(int i=0;i<${NL};i++){vec3 d=uLP[i]-p;float r2=dot(d,d);col+=c*uLC[i]*(max(dot(n,d),0.0)*inversesqrt(r2)/(1.0+uLK[i]*r2));}}
 if(m>4.5){float f=1.0-abs(dot(n,normalize(uE-p)));col=col*0.3+uMatch*(0.12+f*f*0.8);}}
@@ -396,14 +525,14 @@ const FS_ECLAIRE = `precision mediump float;varying vec3 vC;varying float vB;uni
 void main(){vec3 c=mix(vC,uBrumeC,vB)*uExpo;c=clamp((c*(2.51*c+0.03))/(c*(2.43*c+0.59)+0.14),0.0,1.0);c=sqrt(c);
 c+=(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715))))-0.5)*uGrain;gl_FragColor=vec4(c,1.0);}`;
 const VS_HALO = `attribute vec3 aP;attribute vec2 aO;attribute vec3 aC;attribute vec2 aS;attribute float aG;
-uniform mat4 uVP;uniform vec3 uR;uniform vec3 uU;uniform vec3 uE;uniform float uGain[4];uniform float uBrume;uniform float uBrumeD;
+uniform mat4 uVP;uniform vec3 uR;uniform vec3 uU;uniform vec3 uE;uniform float uGain[5];uniform float uBrume;uniform float uBrumeD;
 varying vec2 vO;varying vec3 vC;
 void main(){vO=aO;int g=int(aG+0.5);vC=aC*uGain[g]*exp(-uBrume*max(distance(uE,aP)-uBrumeD,0.0));
 gl_Position=uVP*vec4(aP+uR*(aO.x*aS.x)+uU*(aO.y*aS.y),1.0);}`;
 const FS_HALO = `precision mediump float;varying vec2 vO;varying vec3 vC;
 void main(){float d=dot(vO,vO);float a=max(1.0-d,0.0);a=a*a*(0.3+0.7*exp(-d*7.0));gl_FragColor=vec4(vC*a,1.0);}`;
 const VS_FLAQUE = `attribute vec3 aP;attribute vec2 aO;attribute vec3 aC;attribute float aG;
-uniform mat4 uVP;uniform vec3 uE;uniform float uGain[4];uniform float uBrume;uniform float uBrumeD;varying vec2 vO;varying vec3 vC;
+uniform mat4 uVP;uniform vec3 uE;uniform float uGain[5];uniform float uBrume;uniform float uBrumeD;varying vec2 vO;varying vec3 vC;
 void main(){vO=aO;int g=int(aG+0.5);vC=aC*uGain[g]*exp(-uBrume*max(distance(uE,aP)-uBrumeD,0.0));gl_Position=uVP*vec4(aP,1.0);}`;
 // La flaque de lumière, ou l'onde : un anneau aux deux couleurs du match qui part du bar à l'arrivée.
 const FS_FLAQUE = `precision mediump float;varying vec2 vO;varying vec3 vC;uniform float uOnde;uniform vec3 uK1;uniform vec3 uK2;
@@ -412,6 +541,10 @@ if(uOnde>0.0){float e=(d-uOnde)/0.035;a=exp(-e*e)*(1.0-smoothstep(0.8,1.0,d))+0.
 else{a=max(1.0-d*d,0.0);a*=a;}
 gl_FragColor=vec4(k*a,1.0);}`;
 
+const VS_CONE = `attribute vec3 aP;attribute vec3 aN;attribute float aA;attribute vec3 aC;attribute float aG;
+uniform mat4 uVP;uniform vec3 uE;uniform vec3 uPlace;varying vec3 vC;
+void main(){float e=abs(dot(normalize(aN),normalize(uE-aP)));vC=(aG>0.5?uPlace:aC)*aA*e*e;gl_Position=uVP*vec4(aP,1.0);}`;
+const FS_CONE = `precision mediump float;varying vec3 vC;void main(){gl_FragColor=vec4(vC,1.0);}`;
 function programme(gl, vs, fs, attributs) {
   const p = gl.createProgram();
   for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
@@ -463,10 +596,10 @@ function produit(a, b) {
 // passe la porte du pan coupé et s'arrête dans la salle, face à l'écran du match : son chemin ne passe que par le ciel,
 // la place et les rues, puis la porte. a0 : la proportion de l'image fixe ; l'ouverture et
 // le décalage suivent « object-fit: cover », pour que la scène tombe exactement sur l'image.
-const CIBLE = [-9.4, 1.8, -9.4], RUE = [-9.6, 1.6, -9.6], SEUIL = [-19.7, 2, -13.5], ECRAN = [-19.7, 2.1, -13.5];
+const CIBLE = [-9.4, 1.8, -9.4], RUE = [-9.6, 1.6, -9.6], SEUIL = [-19.7, 2, -13.5], TABLE = [-14.67, 1.456, -11.86];
 const REGARDS = {
-  hauteur: { a0: 780 / 1688, k: [[0, 104, 40, 41, 34, -0.3, 0.13, ...CIBLE], [0.25, 62, 38, 47, 36, 0, 0.22, ...CIBLE], [0.5, 24, 15, 60, 40, 0, 0.22, ...RUE], [0.75, 17, 2.5, 67.5, 40, 0, 0.2, ...SEUIL], [1, 10, -5, 67.5, 44, 0, 0.22, ...ECRAN]] },
-  largeur: { a0: 1.6, k: [[0, 112, 36, 40, 30, 0.3, 0.02, ...CIBLE], [0.25, 66, 36, 46, 32, 0.32, 0.04, ...CIBLE], [0.5, 26, 14, 60, 38, 0.3, 0.04, ...RUE], [0.75, 18, 3, 67.5, 40, 0.3, 0.04, ...SEUIL], [1, 10.5, -5, 67.5, 46, 0.3, 0.02, ...ECRAN]] },
+  hauteur: { a0: 780 / 1688, k: [[0, 104, 40, 41, 34, -0.3, 0.13, ...CIBLE], [0.25, 62, 38, 47, 36, 0, 0.22, ...CIBLE], [0.5, 24, 15, 60, 40, 0, 0.22, ...RUE], [0.75, 17, 2.5, 67.5, 40, 0, 0.2, ...SEUIL], [1, 5.5, 12, 67.5, 56, 0, 0.1, ...TABLE]] },
+  largeur: { a0: 1.6, k: [[0, 112, 36, 40, 30, 0.3, 0.02, ...CIBLE], [0.25, 66, 36, 46, 32, 0.32, 0.04, ...CIBLE], [0.5, 26, 14, 60, 38, 0.3, 0.04, ...RUE], [0.75, 18, 3, 67.5, 40, 0.3, 0.04, ...SEUIL], [1, 6.2, 12, 67.5, 46, 0.3, 0.02, ...TABLE]] },
 };
 function regard(ch, p) {
   const k = ch.k;
@@ -504,12 +637,16 @@ export async function demarrer({ scene, avancee, pause, rester, affiche, preuve,
   const pE = programme(gl, VS_ECLAIRE, FS_ECLAIRE, [['aP', 3], ['aN', 3], ['aC', 3], ['aM', 1]]);
   const pH = programme(gl, VS_HALO, FS_HALO, [['aP', 3], ['aO', 2], ['aC', 3], ['aS', 2], ['aG', 1]]);
   const pF = programme(gl, VS_FLAQUE, FS_FLAQUE, [['aP', 3], ['aO', 2], ['aC', 3], ['aG', 1]]);
+  const bSalle = tampon(gl, GS), nSalle = GS.length / 10;
   const bLoin = tampon(gl, GL_), bProche = tampon(gl, GP), bMarche = tampon(gl, GM), bH = tampon(gl, H), bR = tampon(gl, R), bF = tampon(gl, F);
   const nLoin = GL_.length / 10, nProche = GP.length / 10, nH = H.length / 11, nR = R.length / 11, nF = F.length / 9;
   const oc = [-8.6, -8.6], or = 34, onde = [];
   for (const [u, v] of COINS) onde.push(oc[0] + u * or, 0.2, oc[1] + v * or, u, v, 1, 1, 1, 3);
   const bOnde = tampon(gl, onde);
-  GL_.length = GP.length = GM.length = H.length = R.length = F.length = 0;
+  const pC = programme(gl, VS_CONE, FS_CONE, [['aP', 3], ['aN', 3], ['aA', 1], ['aC', 3], ['aG', 1]]);
+  const bC = tampon(gl, V), nC = V.length / 11;
+  const SP = new Float32Array(SALLE.flatMap(([x, z], i) => [x, HAUTEURS[i] - 0.06, z]));
+  GL_.length = GP.length = GM.length = GS.length = H.length = R.length = F.length = V.length = 0;
 
   scene.querySelector('[data-affiche]').after(toile);
   let L = 1, Ht = 1;
@@ -530,6 +667,8 @@ export async function demarrer({ scene, avancee, pause, rester, affiche, preuve,
   const LP = new Float32Array(NL * 3), LC = new Float32Array(NL * 3), LK = new Float32Array(NL);
   const lum = (i, pos, col, k) => { LP.set(pos, i * 3); LC.set(col, i * 3); LK[i] = k; };
   const chaud = C('#FFD3A0');
+  // Les lampes de la salle ; la tienne (la première), un peu plus vive : la place qui t'attend.
+  const lampe = C('#FFD3A0', 1.3), place = C('#FFDDB0', 1.7);
   // Le coup d'envoi, une fois, à l'arrivée : la vitrine attend sous la lumière chaude de sa salle, comme les fenêtres
   // voisines ; à KO secondes (21:00 dans l'histoire), la lumière du match la remplace et l'onde part du bar.
   const attente = chaud.map((v) => v * 0.28), KO = 0.9;
@@ -570,11 +709,14 @@ export async function demarrer({ scene, avancee, pause, rester, affiche, preuve,
     gl.uniform3fv(u.uLP, LP); gl.uniform3fv(u.uLC, LC); gl.uniform1fv(u.uLK, LK);
     gl.uniform3fv(u.uCiel, C('#B4C2E0', 0.2)); gl.uniform3fv(u.uSol, C('#C89A6A', 0.05)); gl.uniform3fv(u.uMonte, C('#FFB878', 0.3));
     gl.uniform3fv(u.uMatch, match); gl.uniform1f(u.uT, t);
+    gl.uniform3fv(u.uSP, SP); gl.uniform3fv(u.uSC, lampe); gl.uniform3fv(u.uSC0, place);
     gl.uniform1f(u.uBrume, 0.009); gl.uniform1f(u.uBrumeD, R0 * 0.9);
-    gl.uniform3fv(u.uBrumeC, brume); gl.uniform1f(u.uExpo, expo); gl.uniform1f(u.uGrain, affiche ? 0 : 2 / 255);
+    gl.uniform3fv(u.uBrumeC, brume); gl.uniform1f(u.uExpo, expo); gl.uniform1f(u.uGrain, affiche && p < 0.7 ? 0 : 2 / 255);
     gl.uniform3f(u.uDecal, 0, 0, 0);
     gl.uniform1f(u.uProche, 0); lier(gl, pE, bLoin); gl.drawArrays(gl.TRIANGLES, 0, nLoin);
     gl.uniform1f(u.uProche, 1); lier(gl, pE, bProche); gl.drawArrays(gl.TRIANGLES, 0, nProche);
+    const dedans = p > 0.34;
+    if (dedans) { lier(gl, pE, bSalle); gl.drawArrays(gl.TRIANGLES, 0, nSalle); }
     lier(gl, pE, bMarche);
     for (const w of MARCHE) {
       const [x, z] = surLeChemin(w.q, w.lg, t);
@@ -582,7 +724,7 @@ export async function demarrer({ scene, avancee, pause, rester, affiche, preuve,
       gl.drawArrays(gl.TRIANGLES, w.debut, w.n);
     }
     // 2. La lumière vue : les flaques au sol, l'onde, les halos, leurs reflets dans la rue mouillée.
-    const gains = [1, gS, gI, o > 0 && o < 1 ? 0.9 * Math.pow(1 - o, 1.4) * lisse(0, 0.05, o) : 0];
+    const gains = [1, gS, gI, o > 0 && o < 1 ? 0.9 * Math.pow(1 - o, 1.4) * lisse(0, 0.05, o) : 0, 1.15];
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false);
     gl.useProgram(pF.p); lier(gl, pF, bF);
     gl.uniformMatrix4fv(pF.u.uVP, false, VP); gl.uniform3fv(pF.u.uE, oeil); gl.uniform1fv(pF.u.uGain, gains);
@@ -598,7 +740,10 @@ export async function demarrer({ scene, avancee, pause, rester, affiche, preuve,
     gl.uniformMatrix4fv(pH.u.uVP, false, VP); gl.uniform3f(pH.u.uR, Vm[0], Vm[4], Vm[8]); gl.uniform3f(pH.u.uU, Vm[1], Vm[5], Vm[9]);
     gl.uniform3fv(pH.u.uE, oeil); gl.uniform1fv(pH.u.uGain, gains); gl.uniform1f(pH.u.uBrume, 0.009); gl.uniform1f(pH.u.uBrumeD, R0 * 0.9);
     gl.drawArrays(gl.TRIANGLES, 0, nH);
-    gl.disable(gl.DEPTH_TEST); lier(gl, pH, bR); gl.drawArrays(gl.TRIANGLES, 0, nR);
+    gl.useProgram(pC.p); lier(gl, pC, bC);
+    gl.uniformMatrix4fv(pC.u.uVP, false, VP); gl.uniform3fv(pC.u.uE, oeil); gl.uniform3fv(pC.u.uPlace, C('#FFD9A6'));
+    if (dedans) gl.drawArrays(gl.TRIANGLES, 0, nC);
+    gl.useProgram(pH.p); gl.disable(gl.DEPTH_TEST); lier(gl, pH, bR); gl.drawArrays(gl.TRIANGLES, 0, nR);
     gl.depthMask(true); gl.disable(gl.BLEND);
   }
 

@@ -1,6 +1,8 @@
 // Les preuves d'une direction : un film image par image et sa bande de 8 images, puis les captures.
 // node .labo/exception/outils/preuves.mjs film <A|B> <nom> <largeur> <hauteur> <durée s> [page] [défilement:début-fin]
-// node .labo/exception/outils/preuves.mjs captures <A|B> [page]
+// node .labo/exception/outils/preuves.mjs captures <A|B> [page]            (noms de la reprise 3 : suffixe -r3)
+// node .labo/exception/outils/preuves.mjs calme <A|B> <nom> <largeur> <hauteur> [page]
+//   « Réduire les animations » : la page descendue en 8 arrêts, l'image fixe de chaque temps chargée, une bande.
 // Le film : Playwright, échelle 1, sans ralentissement ; à chaque image, l'outil pose le défilement, avance la scène de
 // 1/30 s (?film) puis prend la capture : 30 images par seconde exactes, qui ne peuvent pas saccader par construction.
 // La fluidité en temps réel se mesure à part (les temps d'image au défilement) et se vérifie sur un vrai téléphone.
@@ -75,11 +77,37 @@ try {
       await page.waitForTimeout(300);
       const png = path.join(tmpdir(), `capture-${direction}-${nom}.png`);
       await page.screenshot({ path: png });
-      const sortie = path.join(preuves, `${direction.toLowerCase()}-${sorte}-${nom}.webp`);
+      const sortie = path.join(preuves, `${direction.toLowerCase()}-${sorte}-${nom}-r3.webp`);
       webp(png, sortie, 80);
       console.log(`${path.relative(racine, sortie)} : ${(statSync(sortie).size / 1024).toFixed(1)} Ko`);
       await ctx.close();
     }
+  } else if (commande === 'calme') {
+    const [nom, largeur, hauteur, sorte = 'accueil'] = reste;
+    const L = Number(largeur), H = Number(hauteur);
+    const ctx = await navigateur.newContext({ viewport: { width: L, height: H }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
+    const page = await ctx.newPage();
+    await page.goto(`${adresse}/.labo/exception/${direction}/${FICHIERS[sorte]}`, { waitUntil: 'load' });
+    const max = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+    const dossier = mkdtempSync(path.join(tmpdir(), `calme-${direction}-`));
+    const choix = [];
+    for (let k = 0; k < 8; k++) {
+      await page.evaluate((y) => scrollTo(0, y), Math.round((k * max) / 7));
+      await page.waitForTimeout(500);
+      await page.waitForFunction(() => [...document.images].every((i) => !i.src || i.complete), null, { timeout: 10000 }).catch(() => 0);
+      await page.waitForTimeout(200);
+      const png = path.join(dossier, `c${k}.png`);
+      await page.screenshot({ path: png });
+      choix.push(png);
+    }
+    const bande = path.join(dossier, 'bande.png');
+    const large = L > H;
+    execFileSync('montage', [...choix, '-tile', large ? '4x2' : '8x1', '-geometry', large ? '360x225+3+3' : '195x422+3+3', '-background', '#0A0B10', bande]);
+    const sortie = path.join(preuves, `${direction.toLowerCase()}-${nom}-bande.webp`);
+    webp(bande, sortie, 78);
+    rmSync(dossier, { recursive: true, force: true });
+    console.log(`${path.relative(racine, sortie)} : ${(statSync(sortie).size / 1024).toFixed(1)} Ko, ${L} × ${H}, « Réduire les animations », 8 arrêts de haut en bas`);
+    await ctx.close();
   }
 } finally {
   await navigateur.close();

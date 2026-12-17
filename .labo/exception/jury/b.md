@@ -46,6 +46,58 @@ du bar ; sa scène 3D, une image fixe par temps, ses films et sa garde. La press
   prendra sa place, la page porte les mêmes repères dans le même élément `data-tableau` : il l'y écrira sans rien
   changer au bloc.
 
+### Étape 2 du plan : une salle de fin digne de l'ouverture
+
+- **Ce qui change.** La salle est refaite depuis celle de A (son code est copié dans la scène de B, A n'est pas touché) :
+  un plancher de bois à lames, des lambris sous une main courante, un plâtre chaud, un plafond sombre ; sept tables
+  rondes de bistrot sous leurs lampes à abat-jour conique, chacune avec son cône de lumière chaude ; des chaises ; un
+  comptoir nu contre le mur de droite (rien dessus, rien derrière : ni étagère, ni tireuse, ni bouteille) ; deux appliques
+  par mur ; au mur du fond, l'écran du match dans son cadre et les écharpes des deux clubs inventés (Alvène en bandes en
+  travers, sarcelle et corail ; Orvèle à rayures, indigo et anis). Des fans de dos, assis ou debout, habillés : chaque
+  maille du vêtement a sa teinte, un col, la nuque, des cheveux, des bras, des jambes pour ceux qui sont debout ;
+  certains portent l'écharpe de leur club, d'autres un bonnet. La salle est éclairée par ses lampes ; la sarcelle et
+  l'indigo n'y viennent que de l'écran (une lumière qui suit la réalisation du match).
+- **La fin.** Le regard passe la porte et se pose sur ta table, vide, sous sa lampe, sa chaise tirée, le sous-bock
+  posé (un carton rond aux deux couleurs du match d'exemple) ; derrière, les fans et l'écran. « 21:00. Tu y es. » se lit
+  dessous. Le temps 4 dit maintenant « Ta table, sa lampe, l'écran du match. »
+- **Plus de plaque noire.** Les fenêtres éteintes de l'immeuble du bar (les plaques noires du défilement sur ordinateur)
+  ont un voilage à peine éclairé et leur croisée ; la devanture, vue du dedans, a une doublure de bois et de plâtre.
+- **Aucune boisson.** Ni verre, ni bouteille, ni tireuse, ni carte, ni rien qui en évoque une, au premier plan comme au
+  fond : sur ta table, seulement le sous-bock ; le comptoir est nu.
+- **Plus léger.** La salle entière n'est dessinée qu'à l'approche du bar ; de loin, un sol simple suffit derrière les
+  vitres.
+- **Les images fixes** (refaites depuis la toile, `node .labo/exception/outils/affiches.mjs B`, toutes : l'immeuble du
+  bar a changé dans chaque vue) : la porte, 15,0 → 26,5 Ko au téléphone, 20,2 → 25,7 Ko sur ordinateur ; la salle,
+  16,3 → 33,3 Ko et 19,9 → 42,6 Ko ; l'affiche du premier écran, 44,3 → 44,0 Ko au téléphone.
+
+| La porte (téléphone) | La salle (téléphone) | La salle (ordinateur) |
+|---|---|---|
+| ![La porte](../B/img/porte-780x1688.webp) | ![La salle](../B/img/salle-780x1688.webp) | ![La salle sur ordinateur](../B/img/salle-1600x1000.webp) |
+
+- **Les films du défilement** (Playwright, échelle 1, image par image : l'outil pose le défilement, avance la scène de
+  1/30 s puis prend la capture ; ils ne peuvent pas saccader et ne disent rien de la fluidité en temps réel ; rendu WebGL
+  logiciel ; 25 s, la page défile de 1 à 24 s) : téléphone `../preuves/b-accueil-telephone-defilement-r3.mp4` (1,9 Mo),
+  ordinateur `../preuves/b-accueil-ordinateur-defilement-r3.mp4` (2,8 Mo, réencodé en H.264 plus compressé pour tenir sous 4 Mo).
+
+![Bande de 8 images, téléphone](../preuves/b-accueil-telephone-defilement-r3-bande.webp)
+
+![Bande de 8 images, ordinateur](../preuves/b-accueil-ordinateur-defilement-r3-bande.webp)
+
+- **« Réduire les animations »** (l'image fixe de chaque temps, 8 arrêts de haut en bas, `node
+  .labo/exception/outils/preuves.mjs calme B …`) : aucune image vide.
+
+![Bande, Réduire les animations](../preuves/b-accueil-telephone-mouvement-reduit-defilement-r3-bande.webp)
+
+- **Les chiffres.** Garde : 37 tenus, 0 non tenus. Poids de la 3D (compressé) : 15,6 → 19,2 Ko. Poids au chargement :
+  174,0 → 173,8 Ko. Première seconde (garde, rendu logiciel) : 48,2 → 36,0 images par seconde, au-dessus du plancher
+  de 30, mesurées sur une machine chargée par une autre tâche (charge moyenne 1,3 puis 4,4). Défilement (garde, une
+  mesure et non une barrière) : médiane 16,7 → 33,3 ms, 5 % les plus lents 33,4 → 50,1 ms. Pour départager la salle et
+  la charge de la machine, les deux scènes mesurées tour à tour, dans les mêmes conditions (deux passes chacune) :
+  première seconde 49,2 et 47,0 images par seconde avant, 45,2 et 44,0 après ; défilement de 6 s, 248 et 237 images
+  avant, 224 et 224 après (médianes 16,7 et 33,3 ms avant, 33,3 et 33,3 après ; 5 % les plus lents 33,4 ms partout) :
+  la salle coûte environ une image sur dix, après allègement.
+- **Vérifié par un poste à part** (verificateur, sur les images fixes et les bandes) : aucune des sept images (la porte et la salle au téléphone et sur ordinateur, les deux bandes du défilement, la bande de « Réduire les animations ») ne montre ni ne suggère une boisson : ni verre, ni bouteille, ni tireuse, ni étagère, ni carte, au premier plan comme au fond ; pas de score sur l'écran, aucun écusson. Le seul objet sur les tables est le sous-bock. Il juge aussi que « Baro », sur la carte de l'écran de démonstration, peut se lire comme le nom d'un bar : l'écran est donc coupé à la ligne des clubs (étape 7 du plan, plus bas).
+
 ## La fiche de marque
 
 - **Le mot-symbole.** Le mot-symbole de nuit (le verre de lumière à la place du o), tel quel, en haut à gauche sur la
@@ -116,7 +168,8 @@ porte et dans la salle, ni balancement ni main.
    « Proposer mon bar ».
 3. **Ta place** · « Une place t'attend. » Sur le pas de la porte, la salle et son écran dans l'encadrement. B dit la
    place en mots ; il n'a pas de geste « Maintiens » (celui de A) : aucune ambre dans cette vue.
-4. **Coup d'envoi** · « 21:00. Tu y es. » Dans la salle, la nuit : l'écran du match au mur du fond, des fans de dos.
+4. **Coup d'envoi** · « 21:00. Tu y es. » Dans la salle chaude : le regard se pose sur ta table, vide, sous sa lampe ;
+   derrière, des fans de dos et l'écran du match.
    « Me prévenir », seule ambre de la vue.
 
 Sans 3D, et avec « Réduire les animations », l'image fixe suit chaque temps (les toits, la vitrine, la porte, la
@@ -218,7 +271,7 @@ Aucun 9 : la barre n'est toujours pas atteinte.
 
 **Corrigé après elle** : l'écran du match n'est plus vide : la pelouse, ses lignes et les vingt-deux joueurs en place au coup d'envoi, sans score (scène et images fixes) ; la pause passait sous la carte du temps suivant, elle passe au-dessus.
 
-**Pas corrigé** (faute de budget ; c'est le défaut bloquant qu'elle a nommé, en partie seulement levé) : la salle reste nue (murs orange unis, sol bleu uni, fans sans matière, ni lampes ni écharpes) ; sur ordinateur, des formes noires de fenêtres balaient une image du défilement ; l'écran publié de l'appli nomme les bars de démonstration de l'appli. « Pour les bars » et la presse ne sont pas faits pour B ; « Exemple » et Pause tombent sous le premier écran d'un téléphone court (799 px de haut).
+**Pas corrigé à l'époque** (repris à la troisième passe, étape 2 du plan, plus haut) : la salle restait nue (murs orange unis, sol bleu uni, fans sans matière, ni lampes ni écharpes) ; sur ordinateur, des formes noires de fenêtres balaient une image du défilement ; l'écran publié de l'appli nomme les bars de démonstration de l'appli. « Pour les bars » et la presse ne sont pas faits pour B ; « Exemple » et Pause tombent sous le premier écran d'un téléphone court (799 px de haut).
 
 ## Ce qui est vrai, ce qui est « Exemple »
 

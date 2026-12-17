@@ -348,6 +348,44 @@ for (const [largeur, hauteur] of [[390, 844], [1440, 900]]) {
   });
 }
 
+// Le kit de la fiche avec le texte à 200 % (WCAG 1.4.4, le réglage du navigateur) sur un iPhone SE : les trois pièces se
+// rangent l’une sous l’autre quand la fiche est étroite (en rem : la largeur suit le texte), chaque étiquette reste dans sa
+// pièce, les pièces ne se chevauchent pas, et la fiche (qui rogne ce qui dépasse) ne coupe rien.
+for (const texte of [100, 200]) {
+  test(`à 320 px, texte à ${texte} % : les étiquettes du kit restent dans leur pièce, les pièces ne se chevauchent pas et la fiche ne coupe rien`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto(PAGE);
+    await page.evaluate((p) => { document.documentElement.style.fontSize = `${p}%`; }, texte);
+    const lu = await page.evaluate(() => {
+      const fiche = document.querySelector('.tableau--fiche').getBoundingClientRect();
+      const pieces = [...document.querySelectorAll('.fiche__kit a')].map((a) => ({ a, boite: a.getBoundingClientRect() }));
+      const dehors = [];
+      for (const { a, boite } of pieces) {
+        // Le texte que l’on voit : celui qui n’est pas dans un « visuellement-cache » (son texte pour les lecteurs d’écran est hors cadre).
+        const marcheur = document.createTreeWalker(a, NodeFilter.SHOW_TEXT);
+        for (let n = marcheur.nextNode(); n; n = marcheur.nextNode()) {
+          if (!n.data.trim() || n.parentElement.closest('.visuellement-cache')) continue;
+          const plage = document.createRange();
+          plage.selectNodeContents(n);
+          for (const ligne of plage.getClientRects()) {
+            if (ligne.width > 0 && (ligne.left < boite.left - 0.5 || ligne.right > boite.right + 0.5 || ligne.left < fiche.left - 0.5 || ligne.right > fiche.right + 0.5)) dehors.push(`${n.data.trim().slice(0, 24)} : ${Math.round(ligne.left)}–${Math.round(ligne.right)} px pour ${Math.round(boite.left)}–${Math.round(boite.right)} px`);
+          }
+        }
+      }
+      const chevauche = [];
+      for (let i = 0; i < pieces.length; i += 1) for (let j = i + 1; j < pieces.length; j += 1) {
+        const x = pieces[i].boite, y = pieces[j].boite;
+        if (x.left < y.right - 0.5 && y.left < x.right - 0.5 && x.top < y.bottom - 0.5 && y.top < x.bottom - 0.5) chevauche.push(`${i} et ${j}`);
+      }
+      return { pieces: pieces.length, dehors, chevauche, defile: document.documentElement.scrollWidth > innerWidth };
+    });
+    expect(lu.pieces).toBe(3);
+    expect(lu.dehors, 'une étiquette sort de sa pièce ou de la fiche').toEqual([]);
+    expect(lu.chevauche, 'des pièces se chevauchent').toEqual([]);
+    expect(lu.defile, 'la page défile de côté').toBe(false);
+  });
+}
+
 // Le bandeau : sorti de l’écran, le tableau laisse « Écrire pour la presse » ; il s’efface devant « Écrire à Baromatch » et le pied.
 test.describe('le bandeau, avec son script (la page se lit entière sans lui)', () => {
   test.use({ javaScriptEnabled: true });

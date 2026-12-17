@@ -123,6 +123,10 @@
 .fiche__etiquettes a { display: inline-flex; align-items: center; min-height: 44px; color: var(--texte-doux); font-size: 0.875rem; font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; }
 .fiche__kit-lien { display: inline-flex; align-items: center; min-height: 44px; padding-block: 4px; text-decoration: underline; text-underline-offset: 0.2em; }
 .fiche__nest-pas { display: inline-block; padding-block: 4px; text-decoration: underline; text-underline-offset: 0.2em; }
+/* Le kit : trois pièces côte à côte seulement quand leur ligne a 20 rem de large au moins (en rem : la largeur suit le texte
+   agrandi) ; sinon l’une sous l’autre, et « Écran de démonstration » reste dans sa pièce. */
+.fiche dd:has(> .fiche__kit) { container-type: inline-size; }
+@container (max-width: 19.99rem) { .fiche__kit { grid-template-columns: minmax(0, 1fr); } }
 @container presse (min-width: 36rem) and (max-width: 56.24rem) { .fiche__boutons { grid-template-columns: repeat(2, max-content); } }
 /* Sur un téléphone, la ligne d’écriture se lit sans son nom : « Le fondateur te répond. » porte la ligne (le nom reste pour les lecteurs d’écran). */
 @container presse (max-width: 56.24rem) { .fiche__ligne:first-child dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }

@@ -539,9 +539,12 @@ test.describe('what a busy owner reads without looking', () => {
     }
   });
 
-  for (const largeur of [320, 360]) test(`each long word stays whole at 200 %, at ${largeur} px: the words of the title, of the buttons and of the bold commitments (« No commitment. ») are never split`, async ({ page }) => {
+  for (const largeur of [320, 360, 768]) test(`each long word stays whole at 200 %, at ${largeur} px: the words of the title, of the buttons and of the bold commitments (« No commitment. ») are never split`, async ({ page }) => {
     await page.setViewportSize({ width: largeur, height: 568 });
     await page.goto(PAGE);
+    // La feuille de la page arrive après le premier écran (pour-les-bars-amorce.js) : on mesure la page finie, sinon le test ne voit rien.
+    await page.waitForFunction(() => [...document.styleSheets].some((s) => (s.href ?? '').endsWith('/pour-les-bars.css') && s.cssRules.length > 0));
+    await page.evaluate(() => document.fonts.ready);
     await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
     const coupes = await page.evaluate(() => {
       const trouves = [];

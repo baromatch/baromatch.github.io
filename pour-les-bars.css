@@ -141,6 +141,15 @@
 .conditions__liste li.fort:first-child{ border-left: 0; }
 .conditions__liste li.fort + li:not(.fort){ border-top: 1px solid var(--trait); }
 }
+/* Trois colonnes seulement quand la section est assez large en rem : à 720 px et plus, le texte agrandi (150 %, 200 %) les
+   rétrécit en rem et un engagement en gras (« Sans engagement. ») se coupait au milieu d’un mot. Sous 41 rem de large, ils
+   retournent l’un sous l’autre, comme sous 720 px. */
+@media (min-width: 720px) { .conditions{ container: conditions / inline-size; } }
+@container conditions (max-width: 40.99rem) {
+.conditions .conditions__liste{ display: block; }
+.conditions .conditions__liste li.fort{ padding: 22px; border-left: 0; border-top: 1px solid var(--trait); }
+.conditions .conditions__liste li.fort:first-child{ border-top: 0; }
+}
 .conditions__suite{ margin: 8px 0 0; }
 .lien-calme{ display: inline-flex; align-items: center; min-height: 44px; color: var(--texte); font-weight: 650; text-decoration: underline; text-decoration-color: rgba(10, 11, 16, 0.4); text-underline-offset: 0.2em; }
 /* Les liens dans le texte (comment on choisit les bars, le formulaire depuis les conditions, l’affiche de la semaine,

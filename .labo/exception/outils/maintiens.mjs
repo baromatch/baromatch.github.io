@@ -55,7 +55,7 @@ try {
     dire(releves.every((r) => r.fait || r.garde <= 0.05), 'jamais deux ambres : la lampe ne s\'allume qu\'une fois l\'ambre du bouton parti', `lampe à ${(releves.filter((r) => !r.fait).reduce((m, r) => Math.max(m, r.garde), 0) * 100).toFixed(1)} % au plus avant`);
     dire(dernier.garde > 0.8, 'la lampe de ta table passe à l\'ambre', `${(dernier.garde * 100).toFixed(0)} % à ${dernier.t.toFixed(1)} s ; « ${dernier.dit} »`);
     const webm = path.join(tmp, readdirSync(tmp).find((f) => f.endsWith('.webm')));
-    const mp4 = path.join(preuves, `${d}-accueil-maintiens-temps-reel-r3.mp4`);
+    const mp4 = path.join(preuves, `${d}-accueil-maintiens-temps-reel-r4.mp4`);
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', webm, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '26', '-preset', 'slow', '-movflags', '+faststart', mp4]);
     // L'instant de l'appui dans le film : le film ne commence pas tout à fait avec la page. On cherche l'image où le
     // bord du bouton quitte l'ambre (la place gardée, 0,9 s après l'appui) ; l'appui est 0,9 s avant.
@@ -78,7 +78,7 @@ try {
     }
     const bande = path.join(tmp, 'bande.png');
     execFileSync('montage', [...images, '-tile', '8x1', '-geometry', '195x422+3+3', '-background', '#0A0B10', bande]);
-    execFileSync('convert', [bande, '-strip', '-quality', '80', '-define', 'webp:method=6', path.join(preuves, `${d}-accueil-maintiens-temps-reel-r3-bande.webp`)]);
+    execFileSync('convert', [bande, '-strip', '-quality', '80', '-define', 'webp:method=6', path.join(preuves, `${d}-accueil-maintiens-temps-reel-r4-bande.webp`)]);
     console.log(`       film : ${path.relative(racine, mp4)}, ${(statSync(mp4).size / 1048576).toFixed(2)} Mo ; appui à ${decalage.toFixed(2)} s du début`);
   }
   // 2. Au clavier, un appui.

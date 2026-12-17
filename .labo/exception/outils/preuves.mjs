@@ -1,6 +1,6 @@
 // Les preuves d'une direction : un film image par image et sa bande de 8 images, puis les captures.
 // node .labo/exception/outils/preuves.mjs film <A|B> <nom> <largeur> <hauteur> <durée s> [page] [défilement:début-fin]
-// node .labo/exception/outils/preuves.mjs captures <A|B> [page]            (noms de la reprise 3 : suffixe -r3)
+// node .labo/exception/outils/preuves.mjs captures <A|B> [page]            (noms de la reprise 4 : suffixe -r4)
 // node .labo/exception/outils/preuves.mjs calme <A|B> <nom> <largeur> <hauteur> [page]
 //   « Réduire les animations » : la page descendue en 8 arrêts, l'image fixe de chaque temps chargée, une bande.
 // Le film : Playwright, échelle 1, sans ralentissement ; à chaque image, l'outil pose le défilement, avance la scène de
@@ -77,7 +77,7 @@ try {
       await page.waitForTimeout(300);
       const png = path.join(tmpdir(), `capture-${direction}-${nom}.png`);
       await page.screenshot({ path: png });
-      const sortie = path.join(preuves, `${direction.toLowerCase()}-${sorte}-${nom}-r3.webp`);
+      const sortie = path.join(preuves, `${direction.toLowerCase()}-${sorte}-${nom}-r4.webp`);
       webp(png, sortie, 80);
       console.log(`${path.relative(racine, sortie)} : ${(statSync(sortie).size / 1024).toFixed(1)} Ko`);
       await ctx.close();

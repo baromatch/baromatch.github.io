@@ -41,7 +41,7 @@ async function ouvrir(L, H, { calme = false, grand = false, film = false } = {})
 }
 const boites = (page) => page.evaluate(() => {
   const b = (s) => { const e = document.querySelector(s); if (!e || e.hidden || e.closest('[hidden]')) return null; const r = e.getBoundingClientRect(); return r.height ? { haut: Math.round(r.top), bas: Math.round(r.bottom) } : null; };
-  return { bouton: b('.ici__action a'), exemple: b('.bas__exemple'), pause: b('[data-pause]'), match: b('[data-tableau] .match'), scene: document.documentElement.dataset.scene };
+  return { bouton: b('.ici__action a'), exemple: b('.bas__exemple'), pause: b('[data-pause]'), match: b('[data-tableau] .match'), phrase: b('[data-tableau] [data-soir-phrase]'), scene: document.documentElement.dataset.scene };
 });
 // Les mots dont une ligne touche la boîte de la pause (la même recherche que la garde).
 const sous = (page) => page.evaluate(() => {
@@ -59,6 +59,7 @@ const sous = (page) => page.evaluate(() => {
 
 try {
   // 1. Les trois états.
+  const cartes = [];
   if (parties.includes('1')) for (const [L, H] of [[390, 844], [360, 740]]) {
     const images = [];
     for (const [nom, o] of [['scène allumée', {}], ['texte à 200 %', { grand: true }], ['Réduire les animations', { calme: true }]]) {
@@ -69,16 +70,29 @@ try {
       if (b.scene === 'vivante') dire(dedans(b.pause), `${L} × ${H}, ${nom} : la pause à l'écran`, `${b.pause?.haut}→${b.pause?.bas}`);
       else dire(!o.calme || b.scene === 'fixe', `${L} × ${H}, ${nom} : l'image fixe, sans pause`, `scène ${b.scene}`);
       if (L === 390 && !o.grand && !o.calme) dire(b.match && b.match.haut >= b.bouton.bas && b.match.bas <= H, '390 × 844, scène allumée : le premier match du soir sous le bouton, à l\'écran', `match ${b.match?.haut}→${b.match?.bas}`);
+      const vu = (x) => x && x.bas > 0 && x.haut < H;
+      dire(!vu(b.match) || (b.phrase && b.phrase.haut >= 0 && b.phrase.bas <= H), `${L} × ${H}, ${nom} : là où le premier match est à l'écran, la ligne « Aucun bar ne les annonce encore » l'est aussi`, `match ${b.match ? `${b.match.haut}→${b.match.bas}` : 'hors de l\'écran'}, ligne ${b.phrase ? `${b.phrase.haut}→${b.phrase.bas}` : 'absente'}`);
       const mots = await sous(page);
       dire(!mots.length, `${L} × ${H}, ${nom} : aucun mot sous la pause`, mots.join(' / '));
       const f = path.join(tmp, `e${L}-${images.length}.png`);
       await page.screenshot({ path: f });
       images.push(f);
+      // La carte du soir elle-même (capture de l'élément ; à 200 %, elle est sous le premier écran).
+      const carte = path.join(tmp, `carte-${L}-${cartes.length}.png`);
+      await page.locator('[data-tableau]').screenshot({ path: carte });
+      const ligne = await page.evaluate(() => { const l = document.querySelector('[data-tableau] [data-soir-phrase]'); return l && l.getClientRects().length ? l.textContent.replace(/\s+/g, ' ').trim() : ''; });
+      dire(ligne === 'Aucun bar ne les annonce encore sur Baromatch : chaque match a déjà sa page.', `${L} × ${H}, ${nom} : la carte du soir garde sa ligne sous le match, mot pour mot`, ligne || 'absente');
+      cartes.push(carte);
       await ctx.close();
     }
     const f = path.join(tmp, `trois-${L}.png`);
     execFileSync('montage', [...images, '-tile', '3x1', '-geometry', '+8+0', '-background', '#0A0B10', f]);
-    webp(f, `${d}-accueil-premier-ecran-trois-etats-${L}x${H}-r3.webp`);
+    webp(f, `${d}-accueil-premier-ecran-trois-etats-${L}x${H}-r4.webp`);
+  }
+  if (cartes.length) {
+    const f = path.join(tmp, 'cartes.png');
+    execFileSync('montage', [...cartes, '-tile', '3x', '-geometry', '+8+8', '-background', '#2A2B30', f]);
+    webp(f, `${d}-accueil-carte-du-soir-r4.webp`);
   }
 
   // 2. Les planches du défilement, et la contre-épreuve.
@@ -97,7 +111,7 @@ try {
     }
     const f = path.join(tmp, `planche-${grand ? 2 : 1}.png`);
     execFileSync('montage', [...images, '-tile', `${images.length}x1`, '-geometry', '195x422+4+0', '-background', '#0A0B10', f]);
-    webp(f, `${d}-accueil-cartes-et-pause-390x844-${grand ? '200' : '100'}-r3.webp`);
+    webp(f, `${d}-accueil-cartes-et-pause-390x844-${grand ? '200' : '100'}-r4.webp`);
     if (!grand) {
       await page.evaluate(() => { const t = document.querySelector('.recit__texte'); t.scrollIntoView({ block: 'center' }); });
       await page.waitForTimeout(400);

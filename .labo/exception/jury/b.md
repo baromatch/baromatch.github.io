@@ -6,6 +6,42 @@ lié de nulle part) ; rien n'est en ligne. État : l'accueil entier, repris à l
 vrai match du soir, le coup d'envoi de la scène), puis le défilement en quatre temps qui plonge des toits dans la salle
 du bar ; sa scène 3D, une image fixe par temps, ses films et sa garde. La presse n'est pas faite.
 
+## Reprise 4 : les six points du deuxième jury
+
+Le deuxième jury garde B et nomme six points qui bloquent la mise en ligne. Cette reprise les corrige au laboratoire, un
+par un, chacun prouvé sur de nouvelles captures (suffixe `-r4` ; les preuves des tours d'avant restent pour comparer).
+
+### Point 1 : la vérité de la carte du soir, et un seul monde d'exemple
+
+- **La ligne sous le match, partout** : « Aucun bar ne les annonce encore sur Baromatch : chaque match a déjà sa page. »
+  reste sous le premier match sur la carte du téléphone (390 × 844, 360 × 740), à 200 % et sans 3D. La carte est opaque
+  (le fond de nuit plein) : les bandes du passage piéton ne passent plus sous son texte.
+- **Le soir sans match, la veille d'un jour de matchs** : la carte lit « Aucun match annoncé ce soir. », « Demain · mardi
+  20 octobre », « 21:00 PSG – Barça » : un seul « Demain », une seule heure. Le temps qui reste du bloc se tait dans ce
+  cas seulement (une classe que `b.js` pose là où il montre la ligne « ce soir »).
+- **Le bloc sans aucun match à venir** : B dit sa propre ligne, « Aucun match annoncé pour l'instant. », vue et dite ; la
+  phrase du bloc (« … Les prochains arrivent dans la semaine. », une promesse que les données ne tiennent pas) se tait à
+  l'œil et au lecteur d'écran. C'est la forme du bloc qui le décide (un tableau sans temps qui reste), jamais une date.
+- **« Exemple » à chaque temps inventé** : « Exemple · scène imaginée » sur la scène, au-dessus des cartes des temps 1, 2
+  et 4 (hors de leur texte). Les phrases des cartes sur l'appli sont vraies et restent sans étiquette ; le temps 3 garde
+  « Écran de démonstration » sur le bord du cadre.
+- **Un seul habit par club** : Alvène en cerceaux, sarcelle et corail ; Orvèle à rayures, indigo et anis, comme les écrans
+  publiés de l'appli. Les joueurs sur l'écran de la salle (ils étaient blancs contre rouges), les écharpes des passants
+  (Alvène était à rayures), les écharpes et les fans de la salle, la vitrine et l'onde : les mêmes deux paires.
+- **Sans 3D, l'écran de démonstration ne cache plus l'écran du match** : au téléphone, il se pose bas, sur les tables, et
+  le temps « Ta place » s'allonge d'un écran pour que l'écran de démonstration et le bouton « Maintiens » ne soient jamais
+  dans la même vue.
+- Les images fixes, rendues de nouveau (`node .labo/exception/outils/affiches.mjs B`, mêmes noms, ce sont les images de
+  la page), en octets, avant → après : porte 27 124 → 27 366 (téléphone) et 26 162 → 26 180 (ordinateur) ; salle
+  34 278 → 34 242 et 43 670 → 43 688. Ici, toits et vitrine ne changent pas (aucun joueur, aucune écharpe à l'image).
+- Preuves : [la carte du soir](../preuves/b-accueil-carte-du-soir-r4.webp) (390 × 844 puis 360 × 740 ; scène allumée,
+  200 %, mouvement réduit), [les trois états à 390 × 844](../preuves/b-accueil-premier-ecran-trois-etats-390x844-r4.webp)
+  et [à 360 × 740](../preuves/b-accueil-premier-ecran-trois-etats-360x740-r4.webp), [les quatre jours](../preuves/b-accueil-soir-quatre-cas-r4.webp),
+  [la scène et l'écran de l'appli](../preuves/b-un-seul-monde-scene-et-ecran-r4.webp), [la bande sans 3D](../preuves/b-accueil-telephone-mouvement-reduit-defilement-r4-bande.webp).
+  `premier-ecran.mjs` gagne deux contrôles (là où le premier match est à l'écran, sa ligne l'est aussi ; la ligne mot pour
+  mot sur la carte, dans chaque état) ; `soir.mjs` gagne la lecture de la carte vue (jamais deux « Demain », jamais deux
+  fois la même heure, jamais « Les prochains arrivent », ni vu ni dit). Tout est tenu ; garde 38 sur 38.
+
 ## Reprise 3 : le plan du jury, étape par étape
 
 ### Étape 1 du plan : le vrai match du soir, au premier écran

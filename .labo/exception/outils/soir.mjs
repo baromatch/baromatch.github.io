@@ -138,7 +138,24 @@ try {
       aucun: document.querySelector('[data-aucun]')?.hidden === false,
       semaine: document.querySelector('.sept__texte b')?.textContent.trim() ?? '',
       dom: document.documentElement.outerHTML,
+      // Ce que la carte montre (innerText suit display: none) et ce qu'elle dit au lecteur d'écran (le texte caché à l'œil
+      // compte, celui qui est en display: none non).
+      montre: (() => {
+        const caches = [...document.querySelectorAll('[data-tableau] .visuellement-cache')].filter((e) => !e.hidden);
+        caches.forEach((e) => { e.hidden = true; });
+        const t = document.querySelector('[data-tableau]').innerText.replace(/\s+/g, ' ');
+        caches.forEach((e) => { e.hidden = false; });
+        return t;
+      })(),
+      dite: [...document.querySelectorAll('[data-tableau] .visuellement-cache, [data-tableau] [data-soir-phrase], [data-tableau] .tableau__aucun')].filter((e) => getComputedStyle(e).display !== 'none' && !e.hidden).map((e) => e.textContent.replace(/\s+/g, ' ')).join(' '),
     }));
+    // Jamais deux fois « Demain » ni deux fois la même heure ; jamais la promesse « Les prochains arrivent… », vue ou dite.
+    const fois = (mot) => (vu.montre.match(new RegExp(mot, 'g')) || []).length;
+    const heures = [...new Set(vu.montre.match(/\b\d{2}:\d{2}\b/g) || [])].filter((h) => fois(h) > 1);
+    const promesse = /Les prochains arrivent/.test(vu.montre + vu.dite);
+    const lu = fois('Demain') <= 1 && !heures.length && !promesse;
+    fautes += lu ? 0 : 1;
+    console.log(`${lu ? '✓' : '✗'} ${cas.nom}, la carte vue : « ${vu.montre.trim().slice(0, 150)} » — ${fois('Demain')} « Demain », ${heures.length ? `heures doublées ${heures.join(', ')}` : 'aucune heure doublée'}, ${promesse ? 'la promesse « Les prochains arrivent » vue ou dite' : 'aucune promesse'}`);
     const passeVu = datesDansLePasse(vu.dom, cas.maintenant);
     const ok = !passe.length && !passeVu.length;
     fautes += ok ? 0 : 1;
@@ -153,7 +170,7 @@ try {
   if (avecCaptures) {
     const bande = path.join(dossier, 'bande.png');
     execFileSync('montage', [...images, '-tile', '4x1', '-geometry', '390x844+4+4', '-background', '#0A0B10', bande]);
-    const sortie = path.join(racine, '.labo', 'exception', 'preuves', 'b-accueil-soir-quatre-cas-r3.webp');
+    const sortie = path.join(racine, '.labo', 'exception', 'preuves', 'b-accueil-soir-quatre-cas-r4.webp');
     execFileSync('convert', [bande, '-strip', '-quality', '80', '-define', 'webp:method=6', sortie]);
     console.log(`${path.relative(racine, sortie)} : ${(statSync(sortie).size / 1024).toFixed(1)} Ko (${CAS.map((c) => c.nom).join(', ')}, 390 × 844, image fixe, horloge arrêtée sur l'instant de chaque cas)`);
   }

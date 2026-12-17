@@ -40,7 +40,7 @@ try {
   execFileSync('convert', [path.join(dossier, 'img', 'ici-780x1688.webp'), '-crop', '780x560+0+520', '-resize', `x${h}`, path.join(tmp, 'a.png')]);
   execFileSync('convert', [path.join(dossier, 'img', 'salle-780x1688.webp'), '-crop', '780x900+0+120', '-resize', `x${h}`, path.join(tmp, 'b.png')]);
   execFileSync('convert', [path.join(tmp, 'ecran.png'), '-resize', `x${h}`, path.join(tmp, 'c.png')]);
-  const sortie = path.join(racine, '.labo', 'exception', 'preuves', `${d}-un-seul-monde-scene-et-ecran-r3.webp`);
+  const sortie = path.join(racine, '.labo', 'exception', 'preuves', `${d}-un-seul-monde-scene-et-ecran-r4.webp`);
   execFileSync('montage', [path.join(tmp, 'a.png'), path.join(tmp, 'b.png'), path.join(tmp, 'c.png'), '-tile', '3x1', '-geometry', '+8+0', '-background', '#0A0B10', path.join(tmp, 'm.png')]);
   execFileSync('convert', [path.join(tmp, 'm.png'), '-strip', '-quality', '82', '-define', 'webp:method=6', sortie]);
   console.log(`       capture : ${path.relative(racine, sortie)}`);

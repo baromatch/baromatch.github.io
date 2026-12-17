@@ -115,5 +115,8 @@ if (document.readyState === 'complete') plusTard(); else addEventListener('load'
 const premier = document.querySelector('[data-tableau] [data-reste]');
 if (premier) {
   const jour = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' });
-  if (jour.format(new Date(premier.dataset.coupDEnvoi)) > jour.format(new Date())) document.querySelector('[data-aucun]').hidden = false;
+  if (jour.format(new Date(premier.dataset.coupDEnvoi)) > jour.format(new Date())) {
+    document.querySelector('[data-aucun]').hidden = false;
+    document.querySelector('[data-tableau]').classList.add('tableau--demain');
+  }
 }

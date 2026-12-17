@@ -123,9 +123,19 @@ html.tourne, html.tourne * { cursor: grabbing; user-select: none; }
    le prochain coup d'envoi (son jour, le temps qui reste), son premier match et sa page, puis la semaine ; la pile des
    jours, les volets et les halos du jour restent dans le bloc, cachés ici. Les ambres de la page n'y entrent pas. */
 .visuellement-cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.tableau { position: relative; margin: 10px 16px max(12px, env(safe-area-inset-bottom)); padding: 10px 14px 2px; border: 1px solid var(--trait-nuit); border-radius: 18px; background: rgba(10, 11, 16, 0.86); }
+.tableau { position: relative; margin: 10px 16px max(12px, env(safe-area-inset-bottom)); padding: 10px 14px 2px; border: 1px solid var(--trait-nuit); border-radius: 18px; background: var(--nuit); }
 .planche { position: absolute; width: 0; height: 0; overflow: hidden; }
-.tableau__halos, .volets, .tableau__lieu, .sept__jours, .soir ~ .tableau__note, .soir ~ .soir__suite { display: none; }
+.tableau__halos, .volets, .tableau__lieu, .sept__jours, .soir ~ .soir__suite { display: none; }
+/* La ligne « Aucun bar ne les annonce encore… » reste sous le match, à toutes les largeurs, à 200 % et sans 3D. */
+.soir ~ .tableau__note { display: block; margin: 2px 0 8px; }
+/* Un soir sans match, la veille d'un jour de matchs : la ligne de B dit « ce soir », le jour du bloc dit « Demain » ;
+   le temps qui reste du bloc (« Demain à 21:00 ») redirait les deux, il se tait (b.js pose la classe). */
+.tableau--demain [data-reste] { display: none; }
+/* Le bloc sans aucun match à venir (il n'a plus de [data-reste]) : la ligne de B le dit, seule ; la phrase du bloc, vue et
+   dite, se tait (elle promet des matchs que les données ne garantissent pas). */
+.tableau__rien { display: none; }
+[data-tableau]:not(:has([data-reste])) .tableau__rien { display: block; }
+[data-tableau]:not(:has([data-reste])) :is(.tableau__note[data-soir-phrase], .visuellement-cache[data-dit]) { display: none; }
 .tableau__aucun { margin: 0 0 2px; font-weight: 700; }
 .tableau__quand, .tableau__note { margin: 0; color: var(--texte-doux); font-size: 0.8125rem; font-weight: 600; }
 .tableau__reste { margin: 1px 0 0; font-size: 1.0625rem; font-weight: 800; line-height: 1.3; font-variant-numeric: tabular-nums; }
@@ -143,11 +153,9 @@ html.tourne, html.tourne * { cursor: grabbing; user-select: none; }
 .sept__texte { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; width: 100%; }
 .sept__texte b { font-weight: 700; }
 .sept__lien { color: var(--texte-doux); font-size: 0.875rem; text-decoration: underline; text-underline-offset: 4px; }
-@media (prefers-reduced-transparency: reduce) { .tableau { background: var(--nuit); } }
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) {
   .tableau { margin: 14px 0 16px max(40px, 5.5vw); max-width: 30rem; }
   .soir li + li { display: list-item; }
-  .soir ~ .tableau__note { display: block; margin: 2px 0 6px; }
 }
 
 /* L'appli, dans son cadre de verre (les règles du cadre du site) : l'écran « Ta soirée » publié, au temps « Ta place »,
@@ -204,3 +212,11 @@ html.grand .ici__pied { padding-top: 16px; }
 .garde:focus-visible { outline: 3px solid var(--texte); outline-offset: 3px; }
 .recit__dit { margin: 10px 0 0; font-size: 0.9375rem; line-height: 1.4; color: var(--texte-doux); }
 @media (prefers-reduced-motion: reduce) { .garde::after { transition: none; } }
+
+/* « Exemple » sur la scène, à chaque temps où elle est inventée (1, 2 et 4) : hors du texte des cartes, juste au-dessus. */
+.temps__exemple { align-self: flex-start; margin: 0 0 8px; padding: 5px 11px; border-radius: 999px; background: var(--nuit); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32); color: var(--texte); font-size: 0.8125rem; font-weight: 600; }
+/* Sans 3D, au téléphone : l'écran de démonstration se pose bas, sur les tables, jamais sur l'écran du match de l'image
+   fixe ; le temps s'allonge d'autant, pour que l'écran et le bouton ne soient jamais dans la même vue. */
+@media not all and (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  html[data-scene="fixe"] .temps--place { min-height: calc(300vh - 200px); min-height: calc(300svh - 200px); padding-top: calc(100vh - 290px); padding-top: calc(100svh - 290px); }
+}

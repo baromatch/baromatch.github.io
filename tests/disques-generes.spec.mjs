@@ -26,22 +26,22 @@ const PSG = club('paris-saint-germain', 'Paris Saint-Germain');
 const OL = club('olympique-lyonnais', 'Olympique Lyonnais');
 const INCONNU = club('union-sportive-d-essai', 'Union Sportive d’Essai');
 const AUTRE_INCONNU = club('athletic-d-essai', 'Athletic d’Essai');
-const PARMA = club('parma-calcio-1913', 'Parma Calcio 1913');
+const PAFOS = club('pafos-fc', 'Pafos FC');
 const PSG_F = club('paris-saint-germain-feminines', 'Paris Saint-Germain féminines');
 const LYONNES = club('olympique-lyonnais-feminines', 'OL Lyonnes');
 const PARIS_FC_F = club('paris-fc-feminines', 'Paris FC féminines');
-const HACKEN_F = club('bk-hacken-feminines', 'BK Häcken féminines');
+const PAFOS_F = club('pafos-fc-feminines', 'Pafos FC féminines');
 const FRANCE = club('nt-fr', 'France');
 const ITALIE = club('nt-it', 'Italie');
 const SELECTION_INCONNUE = club('nt-zz', 'Zédonie');
 const A_VENIR = CLUBS_DE_L_EXPORT_A_VENIR.map((slug) => club(slug, slug.split('-').map((m) => m[0].toUpperCase() + m.slice(1)).join(' ')));
 
 const MATCHS_DE_CAS = [
-  unMatch('x-parma-psg', '27', PARMA, PSG, 'Ligue des champions'),
+  unMatch('x-pafos-psg', '27', PAFOS, PSG, 'Ligue des champions'),
   unMatch('x-inconnu-ol', '28', INCONNU, OL, 'Ligue 1'),
   unMatch('x-deux-inconnus', '29', INCONNU, AUTRE_INCONNU, 'Ligue 1'),
   unMatch('x-psg-f', '24', PSG_F, LYONNES, 'Ligue des champions'),
-  unMatch('x-parisfc-f', '25', PARIS_FC_F, HACKEN_F, 'Ligue des champions'),
+  unMatch('x-parisfc-f', '25', PARIS_FC_F, PAFOS_F, 'Ligue des champions'),
   unMatch('x-france-italie', '26', FRANCE, ITALIE, 'Amical'),
   unMatch('x-france-inconnue', '30', FRANCE, SELECTION_INCONNUE, 'Amical'),
   unMatch('x-export-1', '24', A_VENIR[0], A_VENIR[1]),
@@ -99,11 +99,11 @@ test.describe('aucun carton gris à initiales, aucun code partagé', () => {
     expect(pagesAvecDesDisques).toBeGreaterThan(20);
   });
 
-  test('un club que la copie ne dessine pas (Parme, face au PSG) : son nom seul ; jamais « PAR » deux fois', () => {
-    const { page } = pageDuMatch('x-parma-psg');
-    expect(page.contenu).toContain('Parma Calcio 1913');
+  test('un club que la copie ne dessine pas (Pafos, face au PSG) : son nom seul ; jamais « PAR » deux fois', () => {
+    const { page } = pageDuMatch('x-pafos-psg');
+    expect(page.contenu).toContain('Pafos FC');
     expect(entete(page.contenu), 'aucun disque dans l’en-tête d’un match dont un club est inconnu : un seul ne dirait pas de quel club il est').toBe('');
-    const lignes = lignesDe(semaine().contenu, 'Parma', 'PSG');
+    const lignes = lignesDe(semaine().contenu, 'Pafos', 'PSG');
     expect(lignes.length, 'sa ligne dans la semaine').toBe(1);
     expect(disquesDe(lignes[0])).toBe(0);
     expect(page.contenu).not.toContain('ib-f-neutral');
@@ -175,18 +175,19 @@ test.describe('les sélections nationales', () => {
 
 test.describe('les équipes féminines', () => {
   test('« Paris Saint-Germain féminines » et « OL Lyonnes » : le disque de leur club, leur nom entier', () => {
-    expect(clubDuDisque(PSG_F).slug).toBe('paris-saint-germain');
-    expect(clubDuDisque(LYONNES).slug).toBe('olympique-lyonnais');
+    // L’appli lit elle-même le club d’une équipe féminine (badgeSpecFor) : le disque est celui du club.
+    expect(badgeSpecFor(clubDuDisque(PSG_F).slug).slug).toBe('paris-saint-germain');
+    expect(badgeSpecFor(clubDuDisque(LYONNES).slug).slug).toBe('olympique-lyonnais');
     const { page } = pageDuMatch('x-psg-f');
     expect(fichesDessinees(entete(page.contenu)).sort()).toEqual(['olympique-lyonnais', 'paris-saint-germain']);
     expect(page.contenu).toContain('Paris Saint-Germain féminines');
     expect(page.contenu).toContain('OL Lyonnes');
   });
 
-  test('l’équipe féminine d’un club que la copie ne dessine pas (BK Häcken) : son nom seul', () => {
-    expect(clubDuDisque(HACKEN_F)).toBeNull();
+  test('l’équipe féminine d’un club que la copie ne dessine pas (Pafos FC) : son nom seul', () => {
+    expect(clubDuDisque(PAFOS_F)).toBeNull();
     const { page } = pageDuMatch('x-parisfc-f');
-    expect(page.contenu).toContain('BK Häcken féminines');
+    expect(page.contenu).toContain('Pafos FC féminines');
     expect(entete(page.contenu)).toBe('');
   });
 

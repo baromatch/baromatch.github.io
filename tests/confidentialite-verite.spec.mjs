@@ -161,7 +161,9 @@ test('la page Confidentialité : les notifications de notre serveur passent par 
   expect(google).toContain('quand un bar valide ton arrivée, un signal qui ne s’affiche pas, pour mettre ton écran à jour : le bar, le match et le numéro de cette arrivée.');
   expect(google).toContain('Jamais ton adresse mail, ton pseudo ni l’identifiant de ton compte.');
   expect(google).toContain('Google garde une notification le temps qu’elle arrive sur ton téléphone, selon ses propres règles.');
-  expect(google).toContain('Rien ne part chez Google pour les notifications avant que tu sois connecté et que tu les aies autorisées.');
+  // Sur Android 12 ou plus ancien, les notifications sont autorisées d’office, sans question : le jeton part dès que
+  // le fan est connecté.
+  expect(google).toContain('Rien ne part chez Google pour les notifications tant que tu n’es pas connecté, ni tant que les notifications de Baromatch ne sont pas autorisées sur ton téléphone : sur Android 13 et plus, il te pose la question ; sur Android 12 ou plus ancien, elles le sont d’office.');
   expect(google).toContain('Google peut alors recevoir aussi un identifiant d’installation de Firebase, tiré au hasard, et l’adresse IP de ton téléphone.');
   expect(google).toContain('Quand tu te déconnectes ou que tu supprimes ton compte, l’appli demande à Google d’effacer ce jeton, si ton téléphone est en ligne ; l’identifiant d’installation peut rester jusqu’à ce que tu désinstalles l’appli.');
   expect(google).toContain('Pour un iPhone, rien de cela ne part chez Google.');
@@ -187,7 +189,8 @@ test('la page Confidentialité : les notifications de notre serveur passent par 
   // Chez Google : le temps qu’elles arrivent, sans chiffre ; le jeton effacé à la déconnexion, si le téléphone est en
   // ligne ; l’identifiant d’installation de Firebase, jusqu’à la désinstallation ; ce que ML Kit envoie, selon Google.
   expect(durees).toContain('Les notifications de notre serveur chez Google, pour un téléphone Android : le temps qu’elles arrivent, selon les règles de Google.');
-  expect(durees).toContain('Le jeton de notifications chez Google : effacé quand tu te déconnectes ou que tu supprimes ton compte, si ton téléphone est en ligne.');
+  // L’appli demande à Google d’effacer le jeton ; ce que Google en fait suit ses propres règles.
+  expect(durees).toContain('Le jeton de notifications chez Google : selon les règles de Google. Quand tu te déconnectes ou que tu supprimes ton compte, l’appli lui demande de l’effacer, si ton téléphone est en ligne.');
   expect(durees).toContain('L’identifiant d’installation de Firebase : il peut rester jusqu’à ce que tu désinstalles l’appli.');
   expect(durees).toContain('Ce que ML Kit peut envoyer à Google, sur Android : selon les règles de Google.');
   const choix = normaliser(await page.locator('#notifications + ul > li', { hasText: 'Tes choix, dans Réglages' }).innerText());
@@ -218,7 +221,7 @@ test('la page Confidentialité : la caméra lit le QR sur le téléphone, et ML 
   await expect(page.locator('#camera')).toHaveJSProperty('tagName', 'P');
   expect(await page.locator('#camera').evaluate((p) => p.previousElementSibling.textContent.startsWith('Ce qu’on ne collecte pas'))).toBe(true);
   const camera = normaliser(await page.locator('#camera').innerText());
-  expect(camera).toBe('La caméra : elle sert à lire un QR (celui du bar quand tu arrives ; pour l’équipe d’un bar, le pass d’un fan ou le QR du patron). L’image reste sur ton téléphone : seul le code lu part chez Baromatch. Sur iPhone, la lecture passe par le téléphone lui-même ; sur Android, par ML Kit, un outil de Google dans l’appli, qui peut envoyer à Google des informations sur son fonctionnement et un identifiant d’installation, jamais l’image.');
+  expect(camera).toBe('La caméra : elle sert à lire un QR (celui du bar quand tu arrives ; pour l’équipe d’un bar, le pass d’un fan ou le QR du patron). L’image reste sur ton téléphone : seul le code lu part chez Baromatch. Sur iPhone, la lecture passe par le téléphone lui-même ; sur Android, par ML Kit, un outil de Google dans l’appli, qui peut envoyer à Google des informations sur son fonctionnement et son propre identifiant d’installation, jamais l’image.');
 });
 
 // Les sauvegardes : faites par nous, chiffrées, effacées une fois leurs 28 jours passés, à la sauvegarde suivante

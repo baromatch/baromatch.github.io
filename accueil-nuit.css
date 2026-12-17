@@ -78,7 +78,10 @@ html.une-pastille .temps--vu :is(.ici__exemple, .temps__exemple) { opacity: 1; t
 /* La bande passe devant l’en-tête : au défilement, le logo et le menu glissent dessous, jamais sur la pause. En haut de
    la page, elle est transparente (le logo et « Préviens-moi » se voient et se touchent à côté de la pause). */
 .bande > * { pointer-events: auto; }
-html.defile .bande { background: var(--nuit); }
+/* À 97 % et non pleine : une couche fixe tout à fait opaque au-dessus de la toile WebGL fait sauter au compositeur la
+   part de la toile qu'elle cache, et il la peint ailleurs (une bande grise ou noire, de la hauteur de la bande, sur la
+   salle : vu à 1440 px). À 97 %, rien de l'en-tête ne se lit dessous. */
+html.defile .bande { background: rgba(10, 11, 16, 0.97); }
 html[data-scene="vivante"] .bande { display: flex; }
 .bande__pause { min-width: 44px; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--trait-nuit); background: var(--nuit); color: var(--texte); font: inherit; font-size: 0.9375rem; font-weight: 600; line-height: 1; cursor: pointer; }
 .bande__pause[hidden] { display: inline-flex; visibility: hidden; } /* sa place est gardée : rien ne bouge quand elle paraît */

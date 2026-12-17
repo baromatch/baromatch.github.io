@@ -426,6 +426,40 @@ test.describe('les correctifs du troisième jury', () => {
     });
   }
 
+  // 12. À l’ordinateur, le parcours finit dans la salle : l’écran du match entier, et ni bande grise en bas ni bande noire
+  // en haut (la bande de la pause, tout à fait opaque au-dessus de la toile, faisait peindre au compositeur une bande
+  // de sa hauteur sur la salle).
+  test('à 1440 px, la fin du parcours : la salle entière, sans bande grise ni noire sur la toile', async ({ page }) => {
+    test.slow();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/?film&preuve');
+    await page.waitForFunction(() => document.documentElement.dataset.scene === 'vivante', null, { timeout: 20_000 });
+    await page.evaluate(() => {
+      scrollTo(0, document.querySelector('[data-temps="envoi"]').getBoundingClientRect().top + scrollY);
+      for (let i = 0; i < 150; i++) window.__filmer(1 / 30);
+    });
+    expect(await page.evaluate(() => { const r = document.querySelector('[data-parcours]').getBoundingClientRect(); return -r.top / (r.height - innerHeight); })).toBeCloseTo(1, 2);
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector('.bande')).backgroundColor)).toBe('rgba(10, 11, 16, 0.97)');
+    const image = await page.screenshot();
+    const bandes = await page.evaluate(async (octets) => {
+      const bitmap = await createImageBitmap(new Blob([new Uint8Array(octets)], { type: 'image/png' }));
+      const toile = new OffscreenCanvas(bitmap.width, bitmap.height);
+      const x = toile.getContext('2d');
+      x.drawImage(bitmap, 0, 0);
+      const zone = (y0, y1) => {
+        const d = x.getImageData(900, y0, 500, y1 - y0).data;
+        let teinte = 0, clarte = 0;
+        for (let i = 0; i < d.length; i += 4) { teinte += Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]); clarte += (d[i] + d[i + 1] + d[i + 2]) / 3; }
+        const n = d.length / 4;
+        return { teinte: teinte / n, clarte: clarte / n };
+      };
+      return { bas: zone(830, 895), haut: zone(84, 130) };
+    }, [...image]);
+    // En bas, le plancher : un bois, pas un gris ; en haut, le plafond et ses lampes : pas le noir de la toile vide.
+    expect(bandes.bas.teinte, JSON.stringify(bandes)).toBeGreaterThan(25);
+    expect(bandes.haut.clarte, JSON.stringify(bandes)).toBeGreaterThan(12);
+  });
+
   // 10. L’écran de démonstration : la puce choisie « 10 min » est blanche au texte de nuit, comme l’appli la dessine.
   test('l’écran de démonstration : sa puce choisie est blanche, l’ambre reste à la place gardée', async ({ page }) => {
     expect(INDEX).toContain('data-src="/img/accueil/ta-soiree-600.webp"');

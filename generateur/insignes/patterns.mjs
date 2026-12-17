@@ -146,10 +146,11 @@ export function rectInDisc(cx, cy, r, x, y, width, height) {
         const side = (yy, sign) => chord(cy, cx, r, yy, sign);
         return `M${num(side(a, 1))} ${num(a)}A${num(r)} ${num(r)} 0 0 1 ${num(side(b, 1))} ${num(b)}L${num(side(b, -1))} ${num(b)}A${num(r)} ${num(r)} 0 0 1 ${num(side(a, -1))} ${num(a)}Z`;
     }
-    const right = x + width >= cx + r - eps && x <= cx + eps && x >= cx - eps;
-    const left = x <= cx - r + eps && x + width >= cx - eps && x + width <= cx + eps;
-    const top = y <= cy - r + eps && y + height >= cy - eps && y + height <= cy + eps;
-    const bottom = y + height >= cy + r - eps && y <= cy + eps && y >= cy - eps;
+    const q = 1;
+    const right = x + width >= cx + r - q && x <= cx + q && x >= cx - q;
+    const left = x <= cx - r + q && x + width >= cx - q && x + width <= cx + q;
+    const top = y <= cy - r + q && y + height >= cy - q && y + height <= cy + q;
+    const bottom = y + height >= cy + r - q && y <= cy + q && y >= cy - q;
     if (right && top)
         return `M${num(cx)} ${num(cy)}L${num(cx)} ${num(cy - r)}A${num(r)} ${num(r)} 0 0 1 ${num(cx + r)} ${num(cy)}Z`;
     if (right && bottom)
@@ -161,9 +162,12 @@ export function rectInDisc(cx, cy, r, x, y, width, height) {
     return null;
 }
 export function kitShapes(options) {
-    const { cx, cy, r, colours, pattern, shift, keyline, inDisc = false } = options;
+    const { cx, cy, r, colours, pattern, shift, keyline, inDisc = false, snap } = options;
+    const grid = (v) => (snap ? Math.round(v / snap) * snap : v);
     const shapes = [node('circle', { cx: num(cx), cy: num(cy), r: num(inDisc ? r : r + 1), fill: colours.primary })];
     if (pattern === 'solid') {
+        if (options.trim === false)
+            return shapes;
         const width = r * SOLID_TRIM.width;
         shapes.push(node('circle', { cx: num(cx), cy: num(cy), r: num(r - width / 2 - 0.5), fill: 'none', stroke: colours.secondary, strokeWidth: num(width) }));
         return shapes;
@@ -173,7 +177,13 @@ export function kitShapes(options) {
     for (const shape of overlays(options)) {
         const stroke = keyline ? { stroke: keyline.colour, strokeWidth: num(keyline.width) } : {};
         if (shape.rect) {
-            const [x, y, width, height] = shape.rect;
+            const [rx, ry, rw, rh] = shape.rect;
+            const inX = (v) => (v > cx - r && v < cx + r ? grid(v) : v);
+            const inY = (v) => (v > cy - r && v < cy + r ? grid(v) : v);
+            const x = inX(rx);
+            const y = inY(ry);
+            const width = inX(rx + rw) - x;
+            const height = inY(ry + rh) - y;
             if (inDisc) {
                 const d = rectInDisc(cx, cy, r, x + dx, y + dy, width, height);
                 if (d)

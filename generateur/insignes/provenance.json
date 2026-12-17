@@ -1,19 +1,25 @@
 {
  "_lisezMoi": "Copie du générateur d’insignes de l’appli Baromatch, écrite par generateur/outils/insignes/exporter.mjs : ne pas la modifier à la main. Elle est à jour tant que empreinteDesSources et empreinteDesDrapeaux sont celles des sources du dessin et des drapeaux de l’appli ; quand l’une ne correspond plus, on refait l’export. © Baromatch, tous droits réservés, sauf glyphs.generated.mjs : contours des lettres de Bricolage Grotesque, sous licence SIL OFL 1.1 (fonts/LICENSE-OFL.txt).",
- "versionDeLAppli": "0.1.0",
+ "versionDeLAppli": "0.2.1",
  "typescript": "5.9.3",
  "renommage": "Dans la copie, un nom écrit en capitales qui finit par « _FROM » finit par « _AT » ; rien d’autre n’est renommé.",
- "empreinteDesSources": "1e80e1ac1f8aa3883a555acebcbc2d46db07fa41bc8c318429481bba596fb666",
- "empreinteDesDrapeaux": "4bf461841d6ae39240dd4e3dd8c7412cc3e3b508a7219d800f8dbed65dabb7c1",
+ "modulesRemplaces": [
+  "details.mjs : un module écrit par l’exporteur, qui ne dessine rien (les détails de l’appli ne sont pas copiés)"
+ ],
+ "empreinteDesSources": "fd3d06b945228f05dcb6c79eda243b65ba2f6dbc88760ba33e45cc88c1a51f67",
+ "empreinteDesDrapeaux": "32450b69eea0c2c8aca84322a00d76dd54f273fd6ad6eb1330250f92f9e09125",
  "fichiers": {
-  "badge.mjs": "183bcbc0cfdace3a726f0105e0f9ecc4c2c001f9d7cedce19a77831ee3317180",
+  "badge.mjs": "92e982848a275f23111e6353ab5c2dcbc2a43fae5b1ce2c7d6c9d199c4aa6dc0",
   "coaster.mjs": "92230bd27fe1217077c3001a3952e8bb506719fc4a90f5e674f70a7c05ef72b0",
   "colour.mjs": "f8b6e3a865c09fd2087c1d0ebef3ba912811af9a759c163311a650a2b577e297",
-  "drapeaux.json": "301b4f7ff303d3ca3f6084f9f93aa2edca8c9fde9dadfac5af40115b341b374b",
+  "details.mjs": "d9c7d85946c54f19159d1298a4653d94bd801900fd29807efef87cd8fb7dc286",
+  "drapeaux.json": "30a95e774e118984d57af0a63a291a428f24daaf6e041a980f093b7110b54d4a",
+  "facts.mjs": "b5291f01a6011e06a54ff4904ec9fbea873aa5f5fc2c3fd8a2d44db785e1eaf8",
+  "fine.mjs": "cfd0e06c1b761dfff7d35b1d3e2bbcf3dcf9c415939f36529c5ccc48ec36456e",
   "glyphs.generated.mjs": "43288870ac4e5812de97e7b0419856090f6ddfbcbcbb71de5df6908e13806f07",
-  "patterns.mjs": "88e66b67313a57124d58e1fe26885bba180c1699bd133da3826762995a6ffda1",
-  "specs.mjs": "92cb874a1c2b8bb8ab6bdc7e65cd79230a01177537a66557e68d760242b8d3f4",
+  "patterns.mjs": "9266c2dee9859ff951e58d1ef01d8924e25a4a55e8c8ebdbd0b6a8e8cdaec108",
+  "specs.mjs": "3357411bdf0bf3be283f5aa2128e23cbf5fe4302fdb09b0016fb609d8214196d",
   "svg.mjs": "a03a2a468fc362e746e1560b4db54e8fe0ee68f12c89c5f4a5143860089b163e",
-  "type.mjs": "dc09de5ed69d05eac11b4577df2ee539d54638578d85dd84653315c271f24bb4"
+  "type.mjs": "dd3b7ef15e90f00c493fe1d24705dfbe7e8ef5ba5c2a5e3908f113ac21dc1718"
  }
 }

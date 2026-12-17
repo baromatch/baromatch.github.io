@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxqw6g0400065q2to9gjggbs@baromatch.fr
+DTSTAMP:20261217T014759Z
+SEQUENCE:0
+DTSTART:20261220T173000Z
+DTEND:20261220T193000Z
+SUMMARY:Getafe – Levante
+DESCRIPTION:LaLiga · Getafe CF – Levante UD\nCoup d’envoi dimanche 20 
+ décembre à 18:30\, heure de Paris.\nLa page du match : https://baromatc
+ h.fr/matchs/getafe-levante-2026-12-20/
+URL:https://baromatch.fr/matchs/getafe-levante-2026-12-20/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

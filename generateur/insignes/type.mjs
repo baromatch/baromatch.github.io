@@ -25,10 +25,17 @@ function transformPath(d, fn, precision) {
     }
     return out;
 }
+const STROKED = { Ł: 'L', ł: 'l', Đ: 'D', đ: 'd', Ð: 'D', ð: 'd', Ħ: 'H', ħ: 'h', Ŧ: 'T', ŧ: 't', ı: 'i' };
+function drawable(ch, cut) {
+    if (cut.glyphs[ch])
+        return ch;
+    const plain = STROKED[ch] ?? ch.normalize('NFD').replace(/[̀-ͯ]/g, '');
+    return plain.length === 1 && cut.glyphs[plain] ? plain : ch;
+}
 function place(text, cut, tracking, kern) {
     const placed = [];
     let x = 0;
-    const chars = Array.from(text);
+    const chars = Array.from(text).map((ch) => drawable(ch, cut));
     chars.forEach((ch, index) => {
         const glyph = cut.glyphs[ch] ?? cut.glyphs[' '];
         placed.push({ ch, x });

@@ -97,8 +97,8 @@ for (const chemin of ['/pour-les-bars.html']) {
 // mot (« Baromatc / h », qu’un titre de 72 px coupait à 320 px). Chaque mot de chaque titre h1 et h2 visible de
 // l’accueil et de « Pour les bars » reste sur une seule ligne, du petit téléphone à l’ordinateur (« peut-être » se coupait
 // au trait d’union à 390 et 1280 px).
-for (const [nom, chemin] of [['l’accueil', '/'], ['« Pour les bars »', '/pour-les-bars.html']]) for (const largeur of [320, 360, 390, 1280]) {
-  test(`${nom} à ${largeur} px, texte à 200 % : aucun mot d’un titre h1 ou h2 n’est coupé sur deux lignes`, async ({ page: onglet }) => {
+for (const [nom, chemin] of [['l’accueil', '/'], ['« Pour les bars »', '/pour-les-bars.html']]) for (const largeur of [320, 360, 390, 768, 1280]) {
+  test(`${nom} à ${largeur} px, texte à 200 % : aucun mot d’un titre h1 ou h2, ni des trois engagements en gras (« Sans engagement. »), n’est coupé sur deux lignes`, async ({ page: onglet }) => {
     await auJourDeLAccueil(onglet);
     await couperLAPI(onglet);
     await onglet.emulateMedia({ reducedMotion: 'reduce' });
@@ -109,7 +109,7 @@ for (const [nom, chemin] of [['l’accueil', '/'], ['« Pour les bars »', '/pou
     await onglet.evaluate(() => document.fonts.ready);
     await agrandir(onglet, 200);
     const lu = await onglet.evaluate(() => {
-      const titres = [...document.querySelectorAll('h1, h2')].filter((t) => t.checkVisibility() && !t.closest('.visuellement-cache'));
+      const titres = [...document.querySelectorAll('h1, h2, .conditions__liste li.fort strong')].filter((t) => t.checkVisibility() && !t.closest('.visuellement-cache'));
       const coupes = [];
       for (const titre of titres) {
         const marcheur = document.createTreeWalker(titre, NodeFilter.SHOW_TEXT);
@@ -118,7 +118,7 @@ for (const [nom, chemin] of [['l’accueil', '/'], ['« Pour les bars »', '/pou
             const plage = document.createRange();
             plage.setStart(n, mot.index);
             plage.setEnd(n, mot.index + mot[0].length);
-            if (new Set([...plage.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top))).size > 1) coupes.push(`#${titre.id} : « ${mot[0]} »`);
+            if (new Set([...plage.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top))).size > 1) coupes.push(`${titre.id ? `#${titre.id}` : titre.tagName.toLowerCase()} : « ${mot[0]} »`);
           }
         }
       }
@@ -126,6 +126,28 @@ for (const [nom, chemin] of [['l’accueil', '/'], ['« Pour les bars »', '/pou
     });
     expect(lu.titres).toBeGreaterThan(5);
     expect(lu.coupes).toEqual([]);
+  });
+}
+
+// Les huit conditions de « Pour les bars » (et de sa jumelle anglaise), à 768 px, texte à 200 % : la section est étroite en
+// rem, les trois engagements en gras passent l’un sous l’autre, et les huit lignes commencent leur texte au même endroit
+// (les cinq autres gardaient le retrait du tableau large, 6 px plus à droite).
+for (const [nom, chemin] of [['« Pour les bars »', '/pour-les-bars.html'], ['« For bars »', '/en/for-bars/']]) {
+  test(`${nom} à 768 px, texte à 200 % : les huit conditions commencent leur texte au même endroit`, async ({ page: onglet }) => {
+    await onglet.emulateMedia({ reducedMotion: 'reduce' });
+    await onglet.setViewportSize({ width: 768, height: 900 });
+    await onglet.goto(chemin);
+    // La feuille de la page (pour-les-bars.css) arrive après le premier écran, sur la page française comme sur l’anglaise.
+    await onglet.waitForFunction(() => [...document.styleSheets].some((s) => (s.href ?? '').endsWith('/pour-les-bars.css') && s.cssRules.length > 0));
+    await onglet.evaluate(() => document.fonts.ready);
+    await agrandir(onglet, 200);
+    const departs = await onglet.evaluate(() => [...document.querySelector('.conditions__liste').children].map((li) => {
+      const zone = document.createRange();
+      zone.selectNodeContents(li);
+      return zone.getBoundingClientRect().left;
+    }));
+    expect(departs).toHaveLength(8);
+    for (const depart of departs) expect(Math.abs(depart - departs[0]), `départs : ${departs.join(', ')}`).toBeLessThanOrEqual(0.5);
   });
 }
 

@@ -1008,13 +1008,10 @@
 })();
 
 /* Ta salle, ce soir (l’ouverture de la page) : 80 places qui se remplissent de 17:00 au coup d’envoi, puis les places
-   gardées libérées à 21:30. Les sièges sont dans le HTML, dans leur état de 21:00 ; avec ce script et sans « réduire
-   les animations », la page montre d’abord 17:00 (son style, @media (scripting: enabled)), et ce script joue la soirée
-   en 8 s quand la scène est à l’écran : en pause quand elle en sort, reprise quand elle revient, une seule fois. Il
-   branche aussi les boutons, présents et inactifs dès le HTML : les places sur Baromatch (− et +), l’heure (le curseur)
-   et lecture ou pause ; dès qu’on y touche, la soirée ne se joue plus d’elle-même. Avec « réduire les animations », la
-   salle reste à 21:00, et « Rejouer » avance d’un moment à l’autre, d’un coup, toutes les 1,6 s. Un navigateur qui ne
-   connaît pas @media (scripting) a montré 21:00 : la salle y reste jusqu’à ce que la soirée se joue, depuis 17:00.
+   gardées libérées à 21:30. Les sièges sont dans le HTML, dans leur état de 21:00, que ce script garde : la salle s’ouvre à
+   21:00 et ne se joue que si on le demande, de 17:00 à 21:30 en 8 s (« Rejouer »), avec sa pause. Il branche aussi les
+   boutons, présents et inactifs dès le HTML : les places sur Baromatch (− et +), l’heure (le curseur) et lecture ou
+   pause. Avec « réduire les animations », « Rejouer » avance d’un moment à l’autre, d’un coup, toutes les 1,6 s.
    Les chiffres sont ceux de la page Ce soir de la Console de démonstration : à 21:00, 80 places, 35 sur Baromatch,
    30 gardées, 23 arrivés, 7 encore attendus, 18 sans réservation, 5 encore en ligne. Après le coup d’envoi, plus
    personne ne réserve, mais la Console compte toujours les places en ligne pas prises : la page aussi. Trois
@@ -1063,13 +1060,9 @@
   var PAUSE = "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z";
   var LECTURE = "M7 4.5v15l12-7.5z";
   var quota = 35;
-  // 17:00 d’abord, si la page l’a montré (son style, @media (scripting: enabled)) et ne l’a pas déjà remplacé par
-  // 21:00 (l’amorce le fait quand ce script tarde plus de 12 s) ; sinon 21:00, jusqu’à la lecture.
-  var a17h = !calme && !figure.hasAttribute("data-vivant")
-    && Boolean(window.matchMedia && window.matchMedia("(scripting: enabled)").matches);
-  var minute = a17h ? 0 : ENVOI;
-  var seule = !calme;          // la soirée se joue d’elle-même, tant qu’on ne touche à rien
-  var depuisLeDebut = !a17h;   // le premier « Rejouer » (ou la première lecture) repart de 17:00
+  // La salle s’ouvre à 21:00, comme le HTML ; rien ne se joue avant la lecture.
+  var minute = ENVOI;
+  var depuisLeDebut = true;    // le premier « Rejouer » (ou la première lecture) repart de 17:00
 
   var lisse = function (t, a, b) {
     var u = Math.min(1, Math.max(0, (t - a) / (b - a)));
@@ -1081,27 +1074,20 @@
     var mn = total % 60;
     return (h < 10 ? "0" : "") + h + ":" + (mn < 10 ? "0" : "") + mn;
   };
-  var RECITS = [
-    [0, function (q) { return "17:00 · Tu ouvres " + q + " places sur Baromatch. Les " + (CAPACITE - q) + " autres restent à toi."; }],
-    [60, function () { return "18:00 · Les fans gardent leur place. Tu vois qui vient, et à combien."; }],
-    [120, function () { return "19:00 · La porte valide les arrivées d’un scan. Ceux qui entrent sans l’appli se comptent d’un toucher."; }],
-    [ENVOI, function () { return "21:00 · Coup d’envoi. Tu sais qui est là, et qui est encore attendu."; }],
-    [FIN, function () { return "21:30 · Les places gardées sont libérées : une arrivée pas validée compte absente."; }],
-  ];
+  // Les moments de la soirée : 17:00, 18:00, 19:00, le coup d’envoi, 21:30.
+  var MOMENTS = [0, 60, 120, ENVOI, FIN];
 
-  var dans = function (selecteur) { return figure.querySelector(selecteur + " .v21"); };
-  var chiffres = figure.querySelectorAll(".kpi b .v21");
-  // Le mot qui s’accorde avec un chiffre (data-mot), au pluriel puis au singulier (0 et 1), comme dans la Console ;
-  // null : invariable. À 17:00, avant ce script, la page a déjà ses mots au singulier (les .v17).
-  var MOTS = [null, ["arrivés", "arrivé"], ["attendus", "attendu"], null, ["places", "place"]];
-  var tuiles = figure.querySelectorAll(".kpi");
-  var surQuota = figure.querySelectorAll(".kpi small")[1];
+  // Le tableau et la salle sont une seule soirée : les volets, la phrase (ses quatre chiffres, son heure) et la première
+  // heure (les places ouvertes) suivent la salle. Un mot qui s’accorde avec son chiffre (data-mot) passe au singulier à
+  // 0 et 1, comme dans la Console.
+  var chiffres = figure.querySelectorAll("[data-v]");
+  var mots = figure.querySelectorAll("[data-mot]");
+  var volets = figure.querySelectorAll(".volet b");
   var lieux = {
-    heure: dans(".salle-soir__heure"),
-    recit: dans(".salle-soir__recit"),
-    ecran: figure.querySelector(".salle__ecran"),
+    heure: figure.querySelector(".salle-soir__heure .v21"),
     quota: figure.querySelector("#salle-quota span"),
-    curseur: figure.querySelector("#salle-curseur"),
+    dit: figure.querySelector("[data-quota]"),
+    reponse: figure.querySelector("#salle-reponse"),
     jouer: figure.querySelector("#salle-jouer"),
   };
   var icone = lieux.jouer.querySelector("path");
@@ -1122,21 +1108,19 @@
       else e = i - quota < sans ? "s" : "l";
       if (siege.getAttribute("data-e") !== e) siege.setAttribute("data-e", e);
     });
-    var valeurs = [arrives + sans, arrives, pris - liberes - arrives, sans, quota - pris];
-    for (var k = 0; k < chiffres.length; k += 1) {
-      chiffres[k].textContent = String(valeurs[k]);
-      var mot = MOTS[k] && tuiles[k].querySelector("[data-mot]");
-      if (mot) mot.textContent = MOTS[k][valeurs[k] <= 1 ? 1 : 0];
-    }
-    if (surQuota) surQuota.textContent = "/" + quota;
-    var recit = "";
-    RECITS.forEach(function (r) { if (minute >= r[0]) recit = r[1](quota); });
-    lieux.recit.textContent = recit;
+    var valeurs = [arrives + sans, arrives, sans, pris - liberes - arrives];
+    for (var k = 0; k < chiffres.length; k += 1) chiffres[k].textContent = String(valeurs[k]);
+    mots[0].textContent = valeurs[1] <= 1 ? "arrivé" : "arrivés";
+    mots[1].textContent = valeurs[3] <= 1 ? "attendu" : "attendus";
+    String(valeurs[0] < 10 ? "0" + valeurs[0] : valeurs[0]).split("").forEach(function (c, k) {
+      volets[k].textContent = c;
+      volets[k].setAttribute("data-n", c);
+    });
     lieux.heure.textContent = heure(minute);
-    lieux.ecran.textContent = heure(Math.min(minute, ENVOI));
-    if (lieux.quota.textContent !== String(quota)) lieux.quota.textContent = String(quota);
-    lieux.curseur.value = String(minute);
-    lieux.curseur.setAttribute("aria-valuetext", heure(minute));
+    if (lieux.quota.textContent !== String(quota)) {
+      lieux.quota.textContent = String(quota);
+      lieux.dit.textContent = String(quota);
+    }
   };
 
   // La lecture : de l’heure où l’on est jusqu’à 21:30. Sans mouvement, d’un moment de la soirée au suivant.
@@ -1162,7 +1146,7 @@
     dessiner();
     if (calme) {
       var suivant = function () {
-        minute = RECITS.map(function (r) { return r[0]; }).filter(function (m) { return m > minute; })[0];
+        minute = MOMENTS.filter(function (m) { return m > minute; })[0];
         dessiner();
         if (minute >= FIN) arreter();
         else lecture.pas = window.setTimeout(suivant, 1600);
@@ -1185,22 +1169,13 @@
   // Les places sur Baromatch changent la salle, pas l’heure ; le curseur choisit l’heure, et la lecture repart de là.
   figure.querySelectorAll("[data-pas]").forEach(function (b) {
     b.addEventListener("click", function () {
-      seule = false;
       quota = Math.max(10, Math.min(60, quota + Number(b.getAttribute("data-pas"))));
       dessiner();
+      lieux.reponse.textContent = "Les " + (CAPACITE - quota) + " autres restent à toi.";
       if (!lecture) bouton(false);
     });
   });
-  lieux.curseur.addEventListener("input", function () {
-    arreter();
-    seule = false;
-    depuisLeDebut = false;
-    minute = Number(lieux.curseur.value);
-    dessiner();
-    bouton(false);
-  });
   lieux.jouer.addEventListener("click", function () {
-    seule = false;
     if (lecture) arreter();
     else jouer();
   });
@@ -1208,11 +1183,29 @@
   dessiner();
   figure.setAttribute("data-vivant", "");
   figure.querySelectorAll(".salle-soir__commandes [disabled]").forEach(function (e) { e.disabled = false; });
-  if (!seule || typeof window.IntersectionObserver !== "function") return;
-  new window.IntersectionObserver(function (entrees) {
-    if (!seule) return;
-    var visible = entrees.some(function (entree) { return entree.isIntersecting; });
-    if (visible && !lecture && minute < FIN) jouer();
-    else if (!visible && lecture) arreter();
-  }, { threshold: 0.5 }).observe(figure.querySelector(".salle"));
+})();
+
+/* Les heures du tableau de la soirée et l'affiche de démonstration : posées dans la page ; avec ce script, un « – » jusqu'à
+   ce que l'élément paraisse à l'écran, puis il tombe ou se coche une fois (pour-les-bars.css). */
+(function () {
+  "use strict";
+  var vus = document.querySelectorAll("[data-vu]");
+  if (!vus.length || typeof window.IntersectionObserver !== "function") return;
+  // Les étapes se retournent l’une après l’autre : chacune attend que la précédente ait fini de tomber.
+  var prochain = 0;
+  function poser(el) {
+    var maintenant = Date.now();
+    var quand = Math.max(maintenant, prochain);
+    prochain = quand + 450;
+    window.setTimeout(function () { el.classList.add("est-vu"); }, quand - maintenant);
+  }
+  var observateur = new window.IntersectionObserver(function (entrees) {
+    entrees.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      poser(e.target);
+      observateur.unobserve(e.target);
+    });
+  }, { threshold: 0.6 });
+  document.documentElement.setAttribute("data-vu-vivant", "");
+  [].forEach.call(vus, function (v) { observateur.observe(v); });
 })();

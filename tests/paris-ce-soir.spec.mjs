@@ -231,7 +231,9 @@ test.describe('pour les bars au téléphone : rien de fixe au premier écran, ja
       for (let i = 0; i <= pas; i += 1) {
         await onglet.evaluate((y) => window.scrollTo(0, y), i * 250);
         await onglet.waitForTimeout(60);
-        const lues = await fixes();
+        // Le bandeau de la feuille de match se pose sur le menu du bas : les deux font une seule bande fixe (feuille.css).
+        const toutes = await fixes();
+        const lues = toutes.some((c) => String(c).startsWith('bandeau')) ? toutes.filter((c) => !String(c).startsWith('menu__liste')) : toutes;
         const y = await onglet.evaluate(() => window.pageYOffset);
         expect(lues.length, `à ${y} px : ${lues.join(', ')}`).toBeLessThanOrEqual(1);
       }

@@ -34,8 +34,8 @@ test('Baromatch en bref : le slogan, la phrase et la description de marque.json,
   // Qui publie : le nom, puis les mentions légales pour le reste.
   expect(await fait('Qui publie')).toBe('Skander Kamoun, fondateur. Détails dans les mentions légales.');
   expect(texte).not.toMatch(/Tu ne paies rien|Gratuit\. Ce qu’ils/);
-  // Le chapô : la description de marque.json, puis ce qu’on trouve sur la page.
-  expect(normaliser(await page.locator('.presse__chapo').textContent())).toBe(`${normaliser(MARQUE.description)} Ici : le logo, les écrans, le film à regarder et un texte à copier.`);
+  // Le chapô : la description de marque.json, entière (le kit est dans la fiche, à côté).
+  expect(normaliser(await page.locator('.presse__chapo').textContent())).toBe(normaliser(MARQUE.description));
 });
 
 // Une seule liste : ce que Baromatch n’est pas, et ce qu’il refuse (les écussons et les logos de compétition ou de
@@ -62,7 +62,7 @@ test('ce que Baromatch n’est pas : ni paris sportifs, ni diffuseur, ni vente d
 test('le mot du fondateur : ses mots, mot pour mot, signés, juste après « Ce que Baromatch n’est pas »', async ({ page }) => {
   await page.goto(PAGE);
   const titres = (await page.locator('main h2').allTextContents()).map(normaliser);
-  expect(titres).toEqual(['Le logo', 'Les écrans de l’appli', 'Le film', 'Partenariats', 'Les couleurs et la police', 'Le texte à copier', 'Ce que Baromatch n’est pas', 'Le mot du fondateur', 'Écrire à Baromatch']);
+  expect(titres).toEqual(['La fiche de Baromatch', 'Le logo', 'Les écrans de l’appli', 'Le film', 'Partenariats', 'Les couleurs et la police', 'Le texte à copier', 'Ce que Baromatch n’est pas', 'Le mot du fondateur', 'Écrire à Baromatch']);
   const mot = page.locator('#mot-du-fondateur + figure');
   const cite = await mot.locator('blockquote').textContent();
   expect(motPourMot(cite)).toBe(MOT_DU_FONDATEUR);
@@ -233,9 +233,9 @@ test('données structurées : une page « à propos » de l’Organization de l�
   ]);
   // Datée comme la page, et comme le plan du site.
   const affichee = normaliser(await page.locator('.document__date').textContent());
-  expect(affichee).toBe('Mise à jour le 1er novembre 2026');
-  expect(fiche.dateModified).toBe('2026-11-01');
-  expect(readFileSync(path.join(racine, 'sitemap.xml'), 'utf8')).toContain('<url><loc>https://baromatch.fr/presse.html</loc><lastmod>2026-11-01</lastmod></url>');
+  expect(affichee).toBe('Mise à jour le 16 décembre 2026');
+  expect(fiche.dateModified).toBe('2026-12-16');
+  expect(readFileSync(path.join(racine, 'sitemap.xml'), 'utf8')).toContain('<url><loc>https://baromatch.fr/presse.html</loc><lastmod>2026-12-16</lastmod></url>');
 });
 
 test('le film en texte, les droits des visuels, et une adresse qui passe à la ligne à 200 %', async ({ page }) => {
@@ -294,10 +294,10 @@ test('les droits du kit presse : la phrase du propriétaire, texte à copier com
 
 // L’ouverture dit à qui écrire : un seul bouton ambre, pour la presse (le visiteur de cette page), puis le partenariat
 // en contour, et une ligne pour le patron de bar qui arrive ici. Les deux objets de message sont ceux de la page.
-test('l’ouverture : écrire pour la presse ou pour un partenariat, une ligne pour un bar, et le sommaire de la page', async ({ page }) => {
+test('l’ouverture : la fiche (écrire pour la presse ou pour un partenariat, l’adresse, le kit, ce que Baromatch n’est pas), une ligne pour un bar, et les étiquettes du kit', async ({ page }) => {
   await page.goto(PAGE);
   const ouverture = page.locator('.presse__ouverture');
-  const liens = await ouverture.locator('.presse__actions a, .presse__bar a').evaluateAll((a) => a.map((l) => [l.className, l.textContent.trim(), l.getAttribute('href')]));
+  const liens = await ouverture.locator('.fiche__boutons a, .presse__bar a').evaluateAll((a) => a.map((l) => [l.className, l.textContent.trim(), l.getAttribute('href')]));
   expect(liens).toEqual([
     ['capsule', 'Écrire pour la presse', `mailto:${MARQUE.contact}?subject=Presse%20%E2%80%93%20Baromatch`],
     ['presse__bouton', 'Écrire pour un partenariat', `mailto:${MARQUE.contact}?subject=Partenariat%20%E2%80%93%20Baromatch`],
@@ -305,15 +305,151 @@ test('l’ouverture : écrire pour la presse ou pour un partenariat, une ligne p
   ]);
   expect(normaliser(await ouverture.locator('.presse__bar').textContent())).toBe('Tu tiens un bar ? Proposer mon bar');
   expect(normaliser(await ouverture.textContent())).toContain(PHRASE_DROITS);
-  // Sur cette page : cinq entrées, chacune vers un titre de la page.
-  const sommaire = page.getByRole('navigation', { name: 'Sur cette page' });
-  const entrees = await sommaire.locator('a').evaluateAll((a) => a.map((l) => [l.textContent.trim(), l.getAttribute('href')]));
-  expect(entrees).toEqual([['Logo', '#logos'], ['Écrans', '#ecrans'], ['Film', '#film'], ['Partenariats', '#partenariats'], ['Couleurs', '#couleurs'], ['Texte', '#texte'], ['Ce qu’il n’est pas', '#n-est-pas'], ['Écrire', '#contact']]);
+  // La fiche : ce qu’est Baromatch (le chapô), pour qui, où, une personne à qui écrire, le kit, ce qu’il n’est pas.
+  const fiche = ouverture.locator('.tableau--fiche');
+  await expect(fiche.locator('.tableau__lieu')).toHaveText('Paris d’abord');
+  expect(await fiche.locator('dt').allTextContents()).toEqual(['Écrire', 'Le kit', 'Ce qu’il n’est pas', 'Pour qui', 'À prendre']);
+  await expect(fiche.locator('.fiche__ligne--chiffre dd')).toContainText('L’appli est pour les fans de 18 ans et plus, et gratuite pour eux.');
+  expect(await fiche.locator('.volet b').evaluateAll((l) => l.map((b) => b.dataset.n))).toEqual(['1', '8']);
+  await expect(fiche.locator('.fiche__dit')).toHaveText('Le fondateur te répond.');
+  await expect(fiche.locator('.fiche__adresse')).toHaveAttribute('href', `mailto:${MARQUE.contact}`);
+  await expect(fiche.locator('.fiche__kit-lien')).toHaveAttribute('href', '#logos');
+  await expect(fiche.locator('.fiche__nest-pas')).toHaveAttribute('href', '#n-est-pas');
+  expect(normaliser(await fiche.locator('.fiche__nest-pas').textContent())).toBe('Ni paris, ni alcool à gagner, ni écusson ni logo de compétition ; aucun bar ne paie pour passer devant.');
+  // Le kit à prendre : le logo et l’écran de démonstration se téléchargent ; le film se regarde, il ne se reprend pas.
+  expect(await fiche.locator('.fiche__kit a').evaluateAll((a) => a.map((l) => [l.getAttribute('href'), l.hasAttribute('download')]))).toEqual([
+    ['/presse/baromatch-logo-fond-clair.svg', true], ['/presse/ecran-ce-soir-demonstration.png', true], ['#film', false],
+  ]);
+  expect(normaliser(await fiche.locator('.fiche__kit li').nth(1).textContent())).toContain('Écran de démonstration');
+  // Les étiquettes du kit, une par section, dans l’ordre réel de la page (elles remplacent le sommaire de huit pastilles).
+  const etiquettes = page.getByRole('list', { name: 'Le kit, section par section' });
+  const entrees = await etiquettes.locator('a').evaluateAll((a) => a.map((l) => [l.textContent.trim(), l.getAttribute('href')]));
+  expect(entrees).toEqual([['Logo', '#logos'], ['Écrans', '#ecrans'], ['Film', '#film'], ['Partenariats', '#partenariats'], ['Couleurs', '#couleurs'], ['Texte', '#texte']]);
   for (const [, ancre] of entrees) await expect(page.locator(`h2${ancre}`)).toHaveCount(1);
-  // Dans l’ordre réel de la page.
   const ordre = await page.locator('main h2').evaluateAll((h) => h.map((e) => `#${e.id}`));
   const rangs = entrees.map(([, ancre]) => ordre.indexOf(ancre));
   expect(rangs).toEqual([...rangs].sort((x, y) => x - y));
+  // Aucune pastille de sommaire, aucune icône isolée, aucune place de partenaire.
+  await expect(page.locator('.presse__sommaire, .presse__icone')).toHaveCount(0);
+  await expect(page.locator('main')).not.toContainText(/place (libre|partenaire)|partenaire des soirées|présenté par/i);
+});
+
+// Les cibles de la fiche, mesurées : le lien « Ni paris, ni alcool à gagner… » fait 44 px de haut même quand il tient sur une
+// seule ligne (à 848 px il faisait 29 px), et chaque étiquette du kit (« Logo », « Film », « Texte ») fait 44 × 44 au moins.
+test('la fiche à 848 px, texte à 100 % : le lien « Ni paris, ni alcool à gagner… » fait 44 px de haut au moins', async ({ page }) => {
+  await page.setViewportSize({ width: 848, height: 900 });
+  await page.goto(PAGE);
+  expect((await page.locator('.fiche__nest-pas').boundingBox()).height).toBeGreaterThanOrEqual(44);
+});
+
+for (const largeur of [390, 1440]) {
+  test(`à ${largeur} px, texte à 100 % : chaque étiquette du kit (« Logo », « Film », « Texte »…) fait 44 × 44 px au moins`, async ({ page }) => {
+    await page.setViewportSize({ width: largeur, height: 900 });
+    await page.goto(PAGE);
+    const tailles = await page.locator('.fiche__etiquettes a').evaluateAll((a) => a.map((l) => { const r = l.getBoundingClientRect(); return [l.textContent.trim(), Math.round(r.width * 10) / 10, Math.round(r.height * 10) / 10]; }));
+    expect(tailles.length).toBe(6);
+    for (const [nom, largeurLien, hauteurLien] of tailles) {
+      expect(largeurLien, `${nom} : largeur`).toBeGreaterThanOrEqual(44);
+      expect(hauteurLien, `${nom} : hauteur`).toBeGreaterThanOrEqual(44);
+    }
+  });
+}
+
+// La fiche au premier écran, mesurée : l’adresse, le lien du kit et la ligne « ce qu’il n’est pas » se voient sans défiler,
+// l’adresse est une cible de 44 px, et « Écrire pour la presse » est le seul bouton ambre.
+for (const [largeur, hauteur] of [[390, 844], [1440, 900]]) {
+  test(`à ${largeur} × ${hauteur} : l’adresse, le lien du kit et « ce qu’il n’est pas » sont dans le premier écran ; l’adresse fait 44 px au moins`, async ({ page }) => {
+    await page.setViewportSize({ width: largeur, height: hauteur });
+    await page.goto(PAGE);
+    for (const selecteur of ['.fiche__adresse', '.fiche__kit-lien', '.fiche__nest-pas', '.fiche .capsule']) await expect(page.locator(selecteur), selecteur).toBeInViewport({ ratio: 1 });
+    expect((await page.locator('.fiche__adresse').boundingBox()).height).toBeGreaterThanOrEqual(44);
+    expect(await page.evaluate(() => [...document.querySelectorAll('main a, main button')].filter((e) => getComputedStyle(e).backgroundColor === 'rgb(255, 177, 61)').length)).toBe(1);
+    // Aucun cadre en pointillé nulle part.
+    expect(await page.evaluate(() => [...document.querySelectorAll('main *')].filter((e) => /dashed|dotted/.test(`${getComputedStyle(e).borderStyle} ${getComputedStyle(e).outlineStyle}`)).length)).toBe(0);
+  });
+}
+
+// Le kit de la fiche avec le texte à 200 % (WCAG 1.4.4, le réglage du navigateur) sur un iPhone SE : les trois pièces se
+// rangent l’une sous l’autre quand la fiche est étroite (en rem : la largeur suit le texte), chaque étiquette reste dans sa
+// pièce, les pièces ne se chevauchent pas, et la fiche (qui rogne ce qui dépasse) ne coupe rien.
+for (const texte of [100, 200]) {
+  test(`à 320 px, texte à ${texte} % : les étiquettes du kit restent dans leur pièce, les pièces ne se chevauchent pas et la fiche ne coupe rien`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto(PAGE);
+    await page.evaluate((p) => { document.documentElement.style.fontSize = `${p}%`; }, texte);
+    const lu = await page.evaluate(() => {
+      const fiche = document.querySelector('.tableau--fiche').getBoundingClientRect();
+      const pieces = [...document.querySelectorAll('.fiche__kit a')].map((a) => ({ a, boite: a.getBoundingClientRect() }));
+      const dehors = [];
+      for (const { a, boite } of pieces) {
+        // Le texte que l’on voit : celui qui n’est pas dans un « visuellement-cache » (son texte pour les lecteurs d’écran est hors cadre).
+        const marcheur = document.createTreeWalker(a, NodeFilter.SHOW_TEXT);
+        for (let n = marcheur.nextNode(); n; n = marcheur.nextNode()) {
+          if (!n.data.trim() || n.parentElement.closest('.visuellement-cache')) continue;
+          const plage = document.createRange();
+          plage.selectNodeContents(n);
+          for (const ligne of plage.getClientRects()) {
+            if (ligne.width > 0 && (ligne.left < boite.left - 0.5 || ligne.right > boite.right + 0.5 || ligne.left < fiche.left - 0.5 || ligne.right > fiche.right + 0.5)) dehors.push(`${n.data.trim().slice(0, 24)} : ${Math.round(ligne.left)}–${Math.round(ligne.right)} px pour ${Math.round(boite.left)}–${Math.round(boite.right)} px`);
+          }
+        }
+      }
+      const chevauche = [];
+      for (let i = 0; i < pieces.length; i += 1) for (let j = i + 1; j < pieces.length; j += 1) {
+        const x = pieces[i].boite, y = pieces[j].boite;
+        if (x.left < y.right - 0.5 && y.left < x.right - 0.5 && x.top < y.bottom - 0.5 && y.top < x.bottom - 0.5) chevauche.push(`${i} et ${j}`);
+      }
+      return { pieces: pieces.length, dehors, chevauche, defile: document.documentElement.scrollWidth > innerWidth };
+    });
+    expect(lu.pieces).toBe(3);
+    expect(lu.dehors, 'une étiquette sort de sa pièce ou de la fiche').toEqual([]);
+    expect(lu.chevauche, 'des pièces se chevauchent').toEqual([]);
+    expect(lu.defile, 'la page défile de côté').toBe(false);
+  });
+}
+
+// Le clavier suit ce que l’œil voit : dans la fiche, la touche Tab descend, elle ne remonte jamais (« Écrire pour la presse »
+// passait avant l’adresse à l’écran, mais après elle au clavier : le foyer descendait, remontait, redescendait). À 320 et
+// 1 440 px, texte à 100 et à 200 %, chaque élément qui prend le foyer dans la fiche est au même niveau que le précédent ou plus bas.
+for (const largeur of [320, 1440]) for (const texte of [100, 200]) {
+  test(`à ${largeur} px, texte à ${texte} % : dans la fiche, chaque lien qui prend le foyer est au niveau du précédent ou plus bas`, async ({ page }) => {
+    await page.setViewportSize({ width: largeur, height: 700 });
+    await page.goto(PAGE);
+    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate((p) => { document.documentElement.style.fontSize = `${p}%`; }, texte);
+    const parcours = [];
+    for (let i = 0; i < 60; i += 1) {
+      await page.keyboard.press('Tab');
+      const foyer = await page.evaluate(() => {
+        const e = document.activeElement;
+        if (!e || !e.closest('.fiche')) return null;
+        return { nom: e.textContent.replace(/\s+/g, ' ').trim().slice(0, 40) || e.getAttribute('href'), haut: Math.round(e.getBoundingClientRect().top + window.scrollY) };
+      });
+      if (foyer) parcours.push(foyer);
+      else if (parcours.length) break;
+    }
+    // Le parcours entier de la fiche, pas seulement son début : les trois liens d’écriture, le kit, « ce qu’il n’est pas ».
+    expect(parcours.length).toBeGreaterThanOrEqual(7);
+    const remontees = parcours.flatMap((f, i) => (i > 0 && f.haut < parcours[i - 1].haut - 0.5 ? [`« ${f.nom} » à ${f.haut} px après « ${parcours[i - 1].nom} » à ${parcours[i - 1].haut} px`] : []));
+    expect(remontees).toEqual([]);
+    expect(parcours.slice(0, 3).map((f) => f.nom)).toEqual(['Écrire pour la presse', 'Écrire pour un partenariat', 'contact@baromatch.fr']);
+  });
+}
+
+// Le bandeau : sorti de l’écran, le tableau laisse « Écrire pour la presse » ; il s’efface devant « Écrire à Baromatch » et le pied.
+test.describe('le bandeau, avec son script (la page se lit entière sans lui)', () => {
+  test.use({ javaScriptEnabled: true });
+  test('le bandeau garde « Écrire pour la presse » quand la fiche est partie, et s’efface devant la section d’écriture', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(PAGE);
+    const bandeau = page.locator('.bandeau');
+    await expect(bandeau).not.toHaveClass(/est-la/);
+    await page.locator('#couleurs').scrollIntoViewIfNeeded();
+    await expect(bandeau).toHaveClass(/est-la/);
+    await expect(bandeau.locator('.bandeau__action')).toHaveText('Écrire pour la presse');
+    await expect(bandeau.locator('.bandeau__action')).toHaveAttribute('href', `mailto:${MARQUE.contact}?subject=Presse%20%E2%80%93%20Baromatch`);
+    await page.locator('#contact').scrollIntoViewIfNeeded();
+    await expect(bandeau).not.toHaveClass(/est-la/);
+  });
 });
 
 // Les deux couleurs, dites comme on les copie : le code, ses valeurs RVB (calculées du code ici), le disque peint de la

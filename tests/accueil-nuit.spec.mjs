@@ -548,6 +548,28 @@ const messageALEcran = () => {
   const bas = liste && getComputedStyle(liste).position === 'fixed' ? liste.getBoundingClientRect().top - 3 : innerHeight;
   return r.height > 0 && r.top >= haut && r.bottom <= bas;
 };
+// Au téléphone, sans 3D, « Ta place » grandit : quand la scène renonce pendant qu’on lit le message, plus bas, rien ne
+// bouge à l’écran.
+test('390 px : la scène 3D renonce pendant que le message de la liste d’attente s’affiche, le message ne bouge pas', async ({ page }) => {
+  let tenue;
+  const demandee = new Promise((ok) => { page.route('**/accueil-scene.js', (r) => { tenue = r; ok(); }); });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await demandee;
+  await page.evaluate(() => scrollTo(0, document.querySelector('[data-temps="envoi"]').getBoundingClientRect().top + scrollY));
+  await page.locator('#attente-mail').fill('fan.inventee@exemple');
+  await page.evaluate(() => document.querySelector('.attente__bouton').scrollIntoView({ block: 'end' }));
+  await page.locator('.attente__bouton').click();
+  await expect(page.locator('#attente-retour')).toHaveText(/Il manque la fin/);
+  await expect.poll(() => page.evaluate(messageALEcran)).toBe(true);
+  const avant = await page.locator('#attente-retour').evaluate((e) => e.getBoundingClientRect().top);
+  await tenue.abort();
+  await expect(page.locator('html')).toHaveAttribute('data-scene', 'fixe');
+  const apres = await page.locator('#attente-retour').evaluate((e) => e.getBoundingClientRect().top);
+  expect(Math.abs(apres - avant), `le message est passé de ${Math.round(avant)} à ${Math.round(apres)} px`).toBeLessThan(2);
+  expect(await page.evaluate(messageALEcran)).toBe(true);
+});
+
 test.describe('la liste d’attente au téléphone : son message à l’écran, depuis les deux entrées', () => {
   for (const [largeur, hauteur] of [[390, 844], [360, 640]]) {
     for (const texte of ['', '200%']) {

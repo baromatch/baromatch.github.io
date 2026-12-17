@@ -57,8 +57,12 @@ const temps = new IntersectionObserver((liste) => {
   montrer();
 }, { rootMargin: '-50% 0px -50% 0px' });
 document.querySelectorAll('[data-temps]').forEach((t) => temps.observe(t));
+// Sans 3D, « Ta place » grandit au téléphone : qui lit plus bas ne bouge pas.
 const rester = (raison) => {
+  const place = document.querySelector('.temps--place'), h = place?.offsetHeight, y = scrollY;
+  const dessous = place && place.getBoundingClientRect().top < 0;
   racine.dataset.scene = 'fixe';
+  if (dessous) scrollTo(0, y + place.offsetHeight - h);
   racine.dataset.raison = raison;
   montrer();
 };

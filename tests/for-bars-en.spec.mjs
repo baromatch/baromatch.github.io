@@ -87,7 +87,7 @@ test.describe('the head, and the two languages', () => {
     expect(DESCRIPTION.length).toBeLessThanOrEqual(155);
     // Les feuilles : styles.css dans la tête, pour-les-bars.css après le premier écran (le <noscript> de la tête pour qui n’a pas
     // JavaScript), comme la page française.
-    expect([...SOURCE.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map((m) => m[1])).toEqual(['/styles.css', '/pour-les-bars.css']);
+    expect([...SOURCE.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map((m) => m[1])).toEqual(['/styles.css', '/feuille.css', '/pour-les-bars.css']);
     expect(SOURCE).toContain('<noscript><link rel="stylesheet" href="/pour-les-bars.css"></noscript>');
   });
 
@@ -167,12 +167,8 @@ test.describe('what the page loads', () => {
   const POLITIQUE = (style) => politiqueAvecLaMesure(`default-src 'self'; script-src 'self'; style-src 'self' ${empreinte(style)}; img-src 'self'; font-src 'self'; `
     + "connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'", MESURE);
 
-  test('the first-screen style is the French one plus one rule (no 3D room beside the text); the policy carries its hash and is the French policy otherwise', () => {
-    expect(PREMIER_ECRAN_EN.startsWith(PREMIER_ECRAN_FR), 'le style anglais commence par le style français, octet pour octet').toBe(true);
-    const ajout = PREMIER_ECRAN_EN.slice(PREMIER_ECRAN_FR.length);
-    expect(ajout.trim().split('\n').filter((l) => !l.startsWith('/*'))).toEqual([
-      '@media (min-width: 1100px) { .ouverture-bars { display: block; min-height: 0; padding-top: 56px; padding-bottom: 96px; } }',
-    ]);
+  test('the first-screen style is the French one, byte for byte (the evening board is the same, and the 3D room is below it in French only); the policy carries its hash and is the French policy otherwise', () => {
+    expect(PREMIER_ECRAN_EN, 'le style anglais est le style français, octet pour octet').toBe(PREMIER_ECRAN_FR);
     const politique = SOURCE.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/)[1];
     expect(politique, `style-src doit porter l’empreinte du premier écran : ${empreinte(PREMIER_ECRAN_EN)}`).toBe(POLITIQUE(PREMIER_ECRAN_EN));
     const politiqueFr = SOURCE_FR.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/)[1];
@@ -187,6 +183,7 @@ test.describe('what the page loads', () => {
     expect(scripts.filter((a) => a !== 'type="application/ld+json"')).toEqual([
       ...(MESURE.active ? [`src="/mesure.js" data-mesure="${MESURE.adresse}" defer`] : []),
       'type="application/json" id="textes-en"',
+      'src="/feuille.js" defer',
       'src="/pour-les-bars-amorce.js" defer',
     ]);
     expect(Buffer.byteLength(SOURCE)).toBeLessThan(73_000);
@@ -257,7 +254,7 @@ test.describe('what the page says', () => {
     const sections = await page.$$eval('main > section', (liste) => liste.map((s) => s.getAttribute('aria-labelledby')));
     expect(sections).toEqual(['titre', 'titre-conditions', 'titre-marche', 'titre-questions', 'titre-privacy', 'titre-contact']);
     expect(await page.$$eval('main h2', (h) => h.map((e) => e.textContent))).toEqual([
-      'The conditions', 'How to start', 'Questions from bars', 'Privacy: what we do with your details', 'Request to join',
+      'A match night in your bar', 'The conditions', 'How to start', 'Questions from bars', 'Privacy: what we do with your details', 'Request to join',
     ]);
   });
 
@@ -287,25 +284,27 @@ test.describe('what the page says', () => {
     await expect(page.locator('.questions summary').first()).toHaveText('How much does it cost?');
   });
 
-  test('the conditions: the same seven, in English, with the same promises as the French page', async ({ page }) => {
+  test('the conditions: the same seven, in English, and a third strong line, with the same promises as the French page', async ({ page }) => {
     await page.goto(PAGE);
     const lignes = await page.$$eval('#titre-conditions ~ .conditions__liste li', (li) => li.map((e) => e.textContent.replace(/\s+/g, ' ').trim()));
-    expect(lignes).toHaveLength(7);
+    // Huit lignes : les trois fortes d’abord (la troisième, « You choose your matches and how many places you open. », est neuve), puis les cinq autres.
+    expect(lignes).toHaveLength(8);
     expect(lignes[0]).toBe('Free while we launch. If it becomes paid, we offer you a price: you accept, or you stop.');
     expect(lignes[1]).toBe('No commitment. You stop whenever you want.');
-    expect(lignes[2]).toBe('Free for your customers. They pay you for what they order, as usual. Without the app, they walk in as usual.');
-    expect(lignes[3]).toBe('Nothing without your say-so. On this site, your bar appears only with your written consent.');
-    expect(lignes[4]).toBe('Never shown to you: a fan’s e-mail address. At the door, a nickname and a number; the History only keeps totals.');
+    expect(lignes[2]).toBe('You choose your matches and how many places you open. The rest of your bar stays as it is.');
+    expect(lignes[3]).toBe('Free for your customers. They pay you for what they order, as usual. Without the app, they walk in as usual.');
+    expect(lignes[4]).toBe('Nothing without your say-so. On this site, your bar appears only with your written consent.');
+    expect(lignes[5]).toBe('Never shown to you: a fan’s e-mail address. At the door, a nickname and a number; the History only keeps totals.');
     // Ce que la page française dit, la page anglaise le dit aussi (la même règle, avec ses mots) : l’accord écrit, aucun bar qui paie.
     const francais = texteDe(principal(SOURCE_FR));
     expect(francais).toContain('Gratuit pendant le lancement. Si ça devient payant, on te propose un tarif : tu acceptes, ou tu arrêtes.');
     expect(francais).toContain('Sans engagement. Tu arrêtes quand tu veux.');
     expect(francais).toContain('ton bar n’apparaît qu’avec ton accord écrit');
     expect(francais).toContain('Aucun bar ne paie pour passer devant un autre.');
-    expect(lignes[5]).toContain('No bar pays to be ahead of another.');
-    expect(lignes[6]).toContain('Where French law requires a health notice, the app adds it by itself.');
+    expect(lignes[6]).toContain('No bar pays to be ahead of another.');
+    expect(lignes[7]).toContain('Where French law requires a health notice, the app adds it by itself.');
     // « 0 € », « free » : jamais avec une offre ou une boisson.
-    expect(lignes[6]).not.toMatch(/free|0\s?€|offered/i);
+    expect(lignes[7]).not.toMatch(/free|0\s?€|offered/i);
   });
 
   test('one delay, said three times with the same words: the opening, the form, the thank-you; the FAQ promises no other', async ({ page }) => {
@@ -363,6 +362,38 @@ test.describe('what the page says', () => {
     expect(francaisHorsDeSaLangue).toEqual([]);
     expect(await page.locator('header.entete').getAttribute('lang')).toBe('fr');
     expect(await page.locator('footer.pied').getAttribute('lang')).toBe('fr');
+  });
+
+  test('the tablet draws each place once: 23 arrived, 7 still expected, 18 without a booking, 5 still open on Baromatch in a look of their own, 27 for the rest of the room, and its label names each kind', async ({ page }) => {
+    await page.goto(PAGE);
+    const scene = page.locator('#evening .veillee__scene');
+    // A dotted path (stroke-dasharray "0 13") draws floor(length / 13) + 1 dots for each of its segments (h<length>).
+    const points = await scene.evaluate((svg) => {
+      const comptes = {};
+      for (const path of svg.querySelectorAll('path[stroke-dasharray="0 13"]')) {
+        const couleur = path.getAttribute('stroke');
+        const segments = [...path.getAttribute('d').matchAll(/M[\d.]+ [\d.]+h([\d.]+)/g)];
+        comptes[couleur] = (comptes[couleur] ?? 0) + segments.reduce((n, [, longueur]) => n + Math.floor(Number(longueur) / 13) + 1, 0);
+      }
+      return comptes;
+    });
+    const GRILLE = '#2C2F3B';
+    const ECRAN = '#12141B'; // the tablet’s screen: a path in it only hollows a dot into a ring
+    const { [GRILLE]: grille, [ECRAN]: creux = 0, '#7EE2B0': arrives, '#8E94E8': attendus, '#F7F7F9': sansReservation, ...autres } = points;
+    expect(grille, 'the grey grid under the places: 80').toBe(80);
+    expect(arrives, 'arrived with Baromatch').toBe(23);
+    expect(attendus, 'still expected').toBe(7);
+    expect(sansReservation, 'without a booking').toBe(18);
+    const [[couleurLibres, libres], ...reste] = Object.entries(autres);
+    expect(reste, 'one look of their own, no more').toEqual([]);
+    expect(libres, 'still open on Baromatch').toBe(5);
+    expect(creux === 0 || creux === libres, 'the ring’s hollow covers only those 5').toBe(true);
+    const [rouge, vert, bleu] = [1, 3, 5].map((i) => parseInt(couleurLibres.slice(i, i + 2), 16));
+    expect(Math.max(rouge, vert, bleu) - Math.min(rouge, vert, bleu), 'not grey').toBeGreaterThan(40);
+    expect(rouge > 200 && vert > 120 && vert < 215 && bleu < 110, 'not amber (the image has none)').toBe(false);
+    expect(grille - arrives - attendus - sansReservation - libres, 'the rest of the room').toBe(27);
+    const label = await scene.getAttribute('aria-label');
+    expect(label).toContain('those arrived with Baromatch, those still expected, those without a booking, those still open on Baromatch, and the rest of the room');
   });
 });
 
@@ -474,12 +505,22 @@ test.describe('what a busy owner reads without looking', () => {
     expect(boite.height).toBeGreaterThanOrEqual(44);
   });
 
-  test('on a wide screen the opening is one column, text on the left, without the height of a screen; nothing overflows', async ({ page }) => {
+  test('the sentence under the tablet names each number the tablet draws: 41 in the bar, 23 with Baromatch, 18 walk-ins, 7 still expected', async ({ page }) => {
+    await page.goto(PAGE);
+    const phrase = (await page.locator('#evening .veillee__dit').innerText()).replace(/\s+/g, ' ').trim();
+    expect(phrase).toMatch(/^41 in the bar at 21:00, of 80 places\. 23 with Baromatch, 18 walk-ins, 7 still expected\.$/);
+  });
+
+  test('on a wide screen the title spans the width, the promise on the left, the evening board on the right (360 px tall at most); nothing overflows', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(PAGE);
-    const ouverture = await page.locator('.ouverture-bars').boundingBox();
-    expect(ouverture.height).toBeLessThan(900);
-    expect(await page.evaluate(() => getComputedStyle(document.querySelector('.ouverture-bars')).display)).toBe('block');
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector('.ouverture-bars')).display)).toBe('grid');
+    expect(await page.locator('h1').evaluate((h) => parseFloat(getComputedStyle(h).fontSize))).toBeGreaterThanOrEqual(72);
+    const bouton = await page.locator('.ouverture-bars .actions .capsule').boundingBox();
+    expect(bouton.y).toBeLessThanOrEqual(600);
+    const tableau = await page.locator('.tableau--bars').boundingBox();
+    expect(tableau.height).toBeLessThanOrEqual(360);
+    expect(tableau.x).toBeGreaterThan(bouton.x + bouton.width);
   });
 
   test('no horizontal scroll: from 320 to 1440 px, text at 100 and at 200 %', async ({ page }) => {
@@ -498,13 +539,16 @@ test.describe('what a busy owner reads without looking', () => {
     }
   });
 
-  test('each long word stays whole at 200 %: the words of the title and of the buttons are never split', async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 568 });
+  for (const largeur of [320, 360, 768]) test(`each long word stays whole at 200 %, at ${largeur} px: the words of the title, of the buttons and of the bold commitments (« No commitment. ») are never split`, async ({ page }) => {
+    await page.setViewportSize({ width: largeur, height: 568 });
     await page.goto(PAGE);
+    // La feuille de la page arrive après le premier écran (pour-les-bars-amorce.js) : on mesure la page finie, sinon le test ne voit rien.
+    await page.waitForFunction(() => [...document.styleSheets].some((s) => (s.href ?? '').endsWith('/pour-les-bars.css') && s.cssRules.length > 0));
+    await page.evaluate(() => document.fonts.ready);
     await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
     const coupes = await page.evaluate(() => {
       const trouves = [];
-      for (const bloc of document.querySelectorAll('h1 span, h2, h3, .capsule, .panier__envoyer, summary')) {
+      for (const bloc of document.querySelectorAll('h1 span, h2, h3, .capsule, .panier__envoyer, summary, .conditions__liste li.fort strong')) {
         const marcheur = document.createTreeWalker(bloc, NodeFilter.SHOW_TEXT);
         for (let n = marcheur.nextNode(); n; n = marcheur.nextNode()) {
           for (const mot of n.data.matchAll(/[^\s-]+/g)) {

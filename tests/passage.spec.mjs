@@ -22,6 +22,8 @@ for (const [mouvement, attendu] of [['no-preference', true], ['reduce', false]])
     const onglet = await contexte.newPage();
     await couperLAPI(onglet);
     await onglet.goto('/');
+    // L’accueil commence sa scène juste après « load » : le clic attend deux images, comme une main.
+    await onglet.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
     await onglet.locator('.menu a[href="/pour-les-bars.html"]').click();
     await onglet.waitForURL('**/pour-les-bars.html');
     await expect.poll(() => onglet.evaluate(() => window.__passage), { timeout: 5000 }).toBe(attendu);

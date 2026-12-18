@@ -4,8 +4,8 @@
   "/agenda/": {
    "type": "agenda",
    "cle": "agenda",
-   "empreinte": "1vLDpES-MmbGFkjgg6Fr_w",
-   "change": "2026-12-17",
+   "empreinte": "zArHzSgr0b1gOe9GMmJusQ",
+   "change": "2026-12-18",
    "indexable": true,
    "bars": []
   },
@@ -100,8 +100,8 @@
   "/agenda/monaco.ics": {
    "type": "calendrier",
    "cle": "monaco",
-   "empreinte": "aDowPGaO7ugqedX7BjgMkQ",
-   "change": "2026-12-16",
+   "empreinte": "BORmUZjL_tqNP-my0lGc1Q",
+   "change": "2026-12-18",
    "indexable": false,
    "memoire": {
     "court": "Monaco",
@@ -210,31 +210,31 @@
   "/ce-soir/": {
    "type": "ce-soir",
    "cle": "ce-soir",
-   "empreinte": "erRYayOKKLkXSvJ_BT3aPw",
-   "change": "2026-12-17",
+   "empreinte": "ceaSconrCk1y_7ipW2p3Cw",
+   "change": "2026-12-18",
    "indexable": false,
    "bars": []
   },
   "/ce-soir/partage.png": {
    "type": "partage",
    "cle": "ce-soir",
-   "empreinte": "-Z9UMlVPpc6bOseCJFzlsA",
-   "change": "2026-12-17",
+   "empreinte": "OTdzipU-wgp1N_uEuswWJQ",
+   "change": "2026-12-18",
    "indexable": false
   },
   "/en/": {
    "type": "guide-en",
    "cle": "paris",
-   "empreinte": "DuYT-pZvQqI0lMQASj_qsQ",
-   "change": "2026-12-17",
+   "empreinte": "CBaHiYLDRlAsm4SQDU75mw",
+   "change": "2026-12-18",
    "indexable": false,
    "bars": []
   },
   "/en/champions-league/": {
    "type": "guide-en",
    "cle": "champions-league",
-   "empreinte": "_jm8BUxzmmCKuVaWl6q8Fg",
-   "change": "2026-12-11",
+   "empreinte": "87aHJhnlCA4YMOLXSthR2A",
+   "change": "2026-12-18",
    "indexable": false,
    "bars": []
   },
@@ -395,8 +395,8 @@
    "type": "match-en",
    "cle": "brighton-hove-albion-monaco-2026-12-10",
    "date": "2026-12-10T20:00:00.000Z",
-   "empreinte": "8ixqUCa4H4phH_EXiqYF_g",
-   "change": "2026-12-13",
+   "empreinte": "ztfqQWhu3JMlZ8purSAnzA",
+   "change": "2026-12-18",
    "indexable": false,
    "bars": []
   },
@@ -584,8 +584,8 @@
    "type": "match-en",
    "cle": "heart-of-midlothian-monaco-2026-11-26",
    "date": "2026-11-26T17:45:00.000Z",
-   "empreinte": "G4IhO-Gp9Zrds1I0lJwSJQ",
-   "change": "2026-12-17",
+   "empreinte": "7pNgpWDSDRVYH5B5_MPYGQ",
+   "change": "2026-12-18",
    "indexable": false,
    "bars": []
   },
@@ -827,8 +827,8 @@
    "type": "match-en",
    "cle": "monaco-lincoln-red-imps-2026-12-17",
    "date": "2026-12-17T20:00:00.000Z",
-   "empreinte": "9mSmdmhvzE17icGQH3LLwQ",
-   "change": "2026-12-17",
+   "empreinte": "USWc7fuZTDqYHG_HaVUzcw",
+   "change": "2026-12-18",
    "indexable": false,
    "bars": []
   },
@@ -1113,8 +1113,8 @@
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "umJr4ZieXxAFl4ljAVcNOA",
-   "change": "2026-12-17",
+   "empreinte": "VSdC-pU5w3lgM7ecJip_Cw",
+   "change": "2026-12-18",
    "indexable": false,
    "bars": []
   },
@@ -1373,38 +1373,38 @@
   "/matchs/affiche/": {
    "type": "affiche",
    "cle": "affiche",
-   "empreinte": "1DR2Qy7LMCaib4AXGS22Ww",
-   "change": "2026-12-17",
+   "empreinte": "E7zyKuITthEEq8np6Qc_VA",
+   "change": "2026-12-18",
    "indexable": true,
    "bars": []
   },
   "/matchs/affiche/partage.png": {
    "type": "partage",
    "cle": "affiche",
-   "empreinte": "Yn-MlCyu4-OF8nenPDTp-Q",
-   "change": "2026-12-17",
+   "empreinte": "JgzTgxm_v1xY4DofpjEnmg",
+   "change": "2026-12-18",
    "indexable": false
   },
   "/matchs/affiche/pour-le-patron/": {
    "type": "affiche-patron",
    "cle": "pour-le-patron",
-   "empreinte": "MQndosfLaTc4aMckyH-O5w",
-   "change": "2026-12-17",
+   "empreinte": "6oswEU4H8b-AFXM76KT3ng",
+   "change": "2026-12-18",
    "indexable": false,
    "bars": []
   },
   "/matchs/affiche/story-apercu.png": {
    "type": "story",
    "cle": "affiche-apercu",
-   "empreinte": "BXOoLW56IwwZwlUOBLHz2w",
-   "change": "2026-12-17",
+   "empreinte": "vXPD0x5JTqwnjjPAqJxAMw",
+   "change": "2026-12-18",
    "indexable": false
   },
   "/matchs/affiche/story.png": {
    "type": "story",
    "cle": "affiche",
-   "empreinte": "7BnsxEEDOcU-2IQu2Dzd5Q",
-   "change": "2026-12-17",
+   "empreinte": "wbwKQGSgip3DC7X0TRj98A",
+   "change": "2026-12-18",
    "indexable": false
   },
   "/matchs/angers-lens-2026-11-28/": {
@@ -2629,8 +2629,8 @@
    "type": "match",
    "cle": "brighton-hove-albion-monaco-2026-12-10",
    "date": "2026-12-10T20:00:00.000Z",
-   "empreinte": "ash5BINStZCXNpqwrOe4ag",
-   "change": "2026-12-13",
+   "empreinte": "7kEGYYw5llPxsIL4d5_2kg",
+   "change": "2026-12-18",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -3818,8 +3818,8 @@
   "/matchs/club/lincoln-red-imps/": {
    "type": "club",
    "cle": "lincoln-red-imps",
-   "empreinte": "g5FDSJ-HElc6doffHiLeYg",
-   "change": "2026-12-17",
+   "empreinte": "1VtGPOgru5rLZzPd46kSnw",
+   "change": "2026-12-18",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -3916,8 +3916,8 @@
   "/matchs/club/monaco/": {
    "type": "club",
    "cle": "monaco",
-   "empreinte": "KcR-333npiQO6FQG-IvIzw",
-   "change": "2026-12-17",
+   "empreinte": "X7SwUCiz29WEejW7ZwLw6Q",
+   "change": "2026-12-18",
    "indexable": true,
    "bars": [],
    "memoire": {
@@ -4588,8 +4588,8 @@
   "/matchs/competition/ligue-conference/": {
    "type": "competition",
    "cle": "ligue-conference",
-   "empreinte": "IXIyoHzxKtnNcWN6m8SO4Q",
-   "change": "2026-12-17",
+   "empreinte": "Y9M1Yy8qc67LjzGoo8vaYA",
+   "change": "2026-12-18",
    "indexable": false,
    "bars": []
   },
@@ -5933,8 +5933,8 @@
    "type": "match",
    "cle": "heart-of-midlothian-monaco-2026-11-26",
    "date": "2026-11-26T17:45:00.000Z",
-   "empreinte": "xJBu-EOM3of1sSp-QNEyOQ",
-   "change": "2026-12-17",
+   "empreinte": "0KDkxLf8zRZ-ctawrcEOrQ",
+   "change": "2026-12-18",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -7747,8 +7747,8 @@
    "type": "match",
    "cle": "monaco-auxerre-2026-11-21",
    "date": "2026-11-21T19:45:00.000Z",
-   "empreinte": "WRK5NwlsFfVEzxkOIWM5YQ",
-   "change": "2026-12-13",
+   "empreinte": "oy2ThgZVo-xM7Dlel_ldtA",
+   "change": "2026-12-18",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -7777,8 +7777,8 @@
    "type": "match",
    "cle": "monaco-lincoln-red-imps-2026-12-17",
    "date": "2026-12-17T20:00:00.000Z",
-   "empreinte": "KQhA702Yk25r2HWwhwCKCA",
-   "change": "2026-12-17",
+   "empreinte": "H3UENPrXiFyHSN2dy9pW8w",
+   "change": "2026-12-18",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -7802,20 +7802,6 @@
      "slug": "lincoln-red-imps-fc"
     }
    }
-  },
-  "/matchs/monaco-lincoln-red-imps-2026-12-17/match.ics": {
-   "type": "evenement",
-   "cle": "monaco-lincoln-red-imps-2026-12-17",
-   "empreinte": "IyTiDx19iqr7brFEKTzXYw",
-   "change": "2026-12-03",
-   "indexable": false
-  },
-  "/matchs/monaco-lincoln-red-imps-2026-12-17/partage.png": {
-   "type": "partage",
-   "cle": "monaco-lincoln-red-imps-2026-12-17",
-   "empreinte": "-ZXUVdhENqII9cvQXWg5Pw",
-   "change": "2026-12-17",
-   "indexable": false
   },
   "/matchs/monza-fiorentina-2026-11-23/": {
    "type": "match",
@@ -8371,8 +8357,8 @@
    "type": "match",
    "cle": "ol-monaco-2026-11-29",
    "date": "2026-11-29T19:45:00.000Z",
-   "empreinte": "o3kpLg9lZxhnvVnXmuyj3Q",
-   "change": "2026-12-14",
+   "empreinte": "5c6rC-BWop4il7LO4UfMIA",
+   "change": "2026-12-18",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -9279,8 +9265,8 @@
    "type": "match",
    "cle": "rennes-monaco-2026-12-13",
    "date": "2026-12-13T16:15:00.000Z",
-   "empreinte": "PWOxdCGUeGaqWxwRtexTzg",
-   "change": "2026-12-13",
+   "empreinte": "f26LFt9IMcaAPYPptLu6IQ",
+   "change": "2026-12-18",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -10819,160 +10805,160 @@
   "/regarder-le-match/paris/10e/": {
    "type": "arrondissement",
    "cle": "paris-10",
-   "empreinte": "ZxIrpNVAzJWJKMzdirhkSw",
-   "change": "2026-12-17",
+   "empreinte": "2b4bn_EjQMDQSGpsuzhq9w",
+   "change": "2026-12-18",
    "indexable": false,
    "bars": []
   },
   "/regarder-le-match/paris/11e/": {
    "type": "arrondissement",
    "cle": "paris-11",
-   "empreinte": "BcvCf__91zF2RxbGA10mDQ",
-   "change": "2026-12-17",
+   "empreinte": "cxsNECEYWKo1XNXm5Y82_A",
+   "change": "2026-12-18",
    "indexable": false,
    "bars": []
   },
   "/regarder-le-match/paris/12e/": {
    "type": "arrondissement",
    "cle": "paris-12",
-   "empreinte": "IIXBnUvZOJnXQ_WlS8ivjA",
-   "change": "2026-12-17",
+   "empreinte": "VfNH0HuhpmcCvwFpko0A-w",
+   "change": "2026-12-18",
    "indexable": false,
    "bars": []
   },
   "/regarder-le-match/paris/13e/": {
    "type": "arrondissement",
    "cle": "paris-13",
-   "empreinte": "oOwl649BbqXXlSsthqsuSg",
-   "change": "2026-12-17",
+   "empreinte": "XIDotalEaJnrAfW0JNNNRg",
+   "change": "2026-12-18",
    "indexable": false,
    "bars": []
   },
   "/regarder-le-match/paris/14e/": {
    "type": "arrondissement",
    "cle": "paris-14",
-   "empreinte": "nTFZtKrWy56KkOIcVWy1cg",
-   "change": "2026-12-17",
+   "empreinte": "PD22R84i4bKwXcN_MNCsPw",
+   "change": "2026-12-18",
    "indexable": false,
    "bars": []
   },
   "/regarder-le-match/paris/15e/": {
    "type": "arrondissement",
    "cle": "paris-15",
-   "empreinte": "CHsvbHNM_lLGYoMkgXDAIQ",
-   "change": "2026-12-17",
+   "empreinte": "JW1jaFGwOWGj1E9Z-G7JuA",
+   "change": "2026-12-18",
    "indexable": false,
    "bars": []
   },
   "/regarder-le-match/paris/16e/": {
    "type": "arrondissement",
    "cle": "paris-16",
-   "empreinte": "4p5l2FMQizjBG7sSWrjF1g",
-   "change": "2026-12-17",
+   "empreinte": "2Kv7yqvLqTXBJou_9Bekhg",
+   "change": "2026-12-18",
    "indexable": false,
    "bars": []
   },
   "/regarder-le-match/paris/17e/": {
    "type": "arrondissement",
    "cle": "paris-17",
-   "empreinte": "V_wAJPspCYNtkD3EoYTYjg",
-   "change": "2026-12-17",
+   "empreinte": "3Z_95CjkqdFnPp2LsC_MlQ",
+   "change": "2026-12-18",
    "indexable": false,
    "bars": []
   },
   "/regarder-le-match/paris/18e/": {
    "type": "arrondissement",
    "cle": "paris-18",
-   "empreinte": "ydCcGl13FWIh5ARmZ8BbEw",
-   "change": "2026-12-17",
+   "empreinte": "Xv43TCVS8jMJMhIZWlBMLw",
+   "change": "2026-12-18",
    "indexable": false,
    "bars": []
   },
   "/regarder-le-match/paris/19e/": {
    "type": "arrondissement",
    "cle": "paris-19",
-   "empreinte": "qmfa_u15HPXOWpfmZbO0ow",
-   "change": "2026-12-17",
+   "empreinte": "M7lC2uv6Q4QEQ351nQhN4w",
+   "change": "2026-12-18",
    "indexable": false,
    "bars": []
   },
   "/regarder-le-match/paris/1er/": {
    "type": "arrondissement",
    "cle": "paris-1",
-   "empreinte": "WR4fJKOUYlXl6CZTlQZonA",
-   "change": "2026-12-17",
+   "empreinte": "mowU68KloAbnNAUdh47Z1Q",
+   "change": "2026-12-18",
    "indexable": false,
    "bars": []
   },
   "/regarder-le-match/paris/20e/": {
    "type": "arrondissement",
    "cle": "paris-20",
-   "empreinte": "Mje9JFm0Q0LsPBjfVXUL2w",
-   "change": "2026-12-17",
+   "empreinte": "WnRoDrh9P8uMRicECNJ1Lw",
+   "change": "2026-12-18",
    "indexable": false,
    "bars": []
   },
   "/regarder-le-match/paris/2e/": {
    "type": "arrondissement",
    "cle": "paris-2",
-   "empreinte": "E2maI3CD9jJc7Jz6ISuzSA",
-   "change": "2026-12-17",
+   "empreinte": "j68PS3wURVlPypxYrUBL2Q",
+   "change": "2026-12-18",
    "indexable": false,
    "bars": []
   },
   "/regarder-le-match/paris/3e/": {
    "type": "arrondissement",
    "cle": "paris-3",
-   "empreinte": "fkL_7KtF8abMzT9wjCACjg",
-   "change": "2026-12-17",
+   "empreinte": "pjKR_q-iF94UR_ZFDLkqLA",
+   "change": "2026-12-18",
    "indexable": false,
    "bars": []
   },
   "/regarder-le-match/paris/4e/": {
    "type": "arrondissement",
    "cle": "paris-4",
-   "empreinte": "T1fKHiku0lEVPyHqmoZgGw",
-   "change": "2026-12-17",
+   "empreinte": "oXzFjgl0F79_X4aPppgY2Q",
+   "change": "2026-12-18",
    "indexable": false,
    "bars": []
   },
   "/regarder-le-match/paris/5e/": {
    "type": "arrondissement",
    "cle": "paris-5",
-   "empreinte": "OOO6I9rkSZ4RnrsPUlpSzQ",
-   "change": "2026-12-17",
+   "empreinte": "t2rLlhndfPxSM98ibm8ahg",
+   "change": "2026-12-18",
    "indexable": false,
    "bars": []
   },
   "/regarder-le-match/paris/6e/": {
    "type": "arrondissement",
    "cle": "paris-6",
-   "empreinte": "U8E8OVf43Ksv29O-wXLu7w",
-   "change": "2026-12-17",
+   "empreinte": "yIlfm_pXTRrG2amNOXm2qQ",
+   "change": "2026-12-18",
    "indexable": false,
    "bars": []
   },
   "/regarder-le-match/paris/7e/": {
    "type": "arrondissement",
    "cle": "paris-7",
-   "empreinte": "sLWijiwlwoMzicpHSuWP0g",
-   "change": "2026-12-17",
+   "empreinte": "2Urh_3euZaclrAGDvkQUSA",
+   "change": "2026-12-18",
    "indexable": false,
    "bars": []
   },
   "/regarder-le-match/paris/8e/": {
    "type": "arrondissement",
    "cle": "paris-8",
-   "empreinte": "KmRoTYkxWQbImuMgVPLgmQ",
-   "change": "2026-12-17",
+   "empreinte": "qE-rUP_71nIgvvNHqAgH3g",
+   "change": "2026-12-18",
    "indexable": false,
    "bars": []
   },
   "/regarder-le-match/paris/9e/": {
    "type": "arrondissement",
    "cle": "paris-9",
-   "empreinte": "DN8Og05UEYUW6zZyos7Ilw",
-   "change": "2026-12-17",
+   "empreinte": "Uc78sjalNTe2eqw-p-zWzQ",
+   "change": "2026-12-18",
    "indexable": false,
    "bars": []
   },
@@ -10986,28 +10972,6 @@
  },
  "adresses": {},
  "evenements": {
-  "cmwjbtsgf001oi2y692pp5s8r@baromatch.fr": {
-   "ids": [
-    "cmwjbtsgf001oi2y692pp5s8r"
-   ],
-   "slug": "monaco-lincoln-red-imps-2026-12-17",
-   "debut": "2026-12-17T20:00:00.000Z",
-   "heureConfirmee": true,
-   "competition": "Ligue Conférence",
-   "domicile": {
-    "cle": "monaco",
-    "court": "Monaco",
-    "nom": "AS Monaco"
-   },
-   "exterieur": {
-    "cle": "lincoln-red-imps",
-    "court": "Lincoln Red Imps",
-    "nom": "Lincoln Red Imps FC"
-   },
-   "empreinte": "t4gc8JkXqIefAbfyYxDhbw",
-   "sequence": 1,
-   "modifie": "2026-12-03T21:28:19Z"
-  },
   "cmwjbtsh0001qi2y654gmcttt@baromatch.fr": {
    "ids": [
     "cmwjbtsh0001qi2y654gmcttt"
@@ -13782,7 +13746,7 @@
   }
  },
  "accueil": {
-  "empreinte": "eC48AH7Xr3RLP2zA815Oig",
-  "change": "2026-12-17"
+  "empreinte": "_uCgbKdl7d0wD_n2_3P2Zw",
+  "change": "2026-12-18"
  }
 }

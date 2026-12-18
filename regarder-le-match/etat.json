@@ -210,7 +210,7 @@
   "/ce-soir/": {
    "type": "ce-soir",
    "cle": "ce-soir",
-   "empreinte": "ceaSconrCk1y_7ipW2p3Cw",
+   "empreinte": "fr0fW02esoRnV1t08gD0DA",
    "change": "2026-12-18",
    "indexable": false,
    "bars": []
@@ -1113,7 +1113,7 @@
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "VSdC-pU5w3lgM7ecJip_Cw",
+   "empreinte": "fVfl98iT4BzrL7eQ-tjwsg",
    "change": "2026-12-18",
    "indexable": false,
    "bars": []
@@ -3496,8 +3496,8 @@
   "/matchs/club/frosinone-calcio/": {
    "type": "club",
    "cle": "frosinone-calcio",
-   "empreinte": "IrUcU2k2HJKAAuwUGlfpvQ",
-   "change": "2026-12-17",
+   "empreinte": "Xnc0iTBW-rRVgmCfYnmGBQ",
+   "change": "2026-12-18",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -3678,8 +3678,8 @@
   "/matchs/club/lazio/": {
    "type": "club",
    "cle": "lazio",
-   "empreinte": "MKTbANK5v8IQBVZ1MCO2iw",
-   "change": "2026-12-17",
+   "empreinte": "KNUmiwSrxH-mveIcaHr8eg",
+   "change": "2026-12-18",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -3972,8 +3972,8 @@
   "/matchs/club/nice/": {
    "type": "club",
    "cle": "nice",
-   "empreinte": "g2K23GybDepUZyqldJ5GVA",
-   "change": "2026-12-17",
+   "empreinte": "4aM8NJurx-_iewSUhYCG5Q",
+   "change": "2026-12-18",
    "indexable": true,
    "bars": [],
    "memoire": {
@@ -4392,8 +4392,8 @@
   "/matchs/club/toulouse/": {
    "type": "club",
    "cle": "toulouse",
-   "empreinte": "J-2Hjcq6rOhOusi6pA9wwA",
-   "change": "2026-12-17",
+   "empreinte": "04GEkzsmA49cTUgeOywbOA",
+   "change": "2026-12-18",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4620,8 +4620,8 @@
   "/matchs/competition/serie-a/": {
    "type": "competition",
    "cle": "serie-a",
-   "empreinte": "qZjQjRb4sUAexJyc09eSnQ",
-   "change": "2026-12-17",
+   "empreinte": "rdyYLR44thW3SiC3TyAQfw",
+   "change": "2026-12-18",
    "indexable": true,
    "bars": []
   },
@@ -5533,8 +5533,8 @@
    "type": "match",
    "cle": "frosinone-calcio-lazio-2026-12-18",
    "date": "2026-12-18T17:30:00.000Z",
-   "empreinte": "Um4ETL3cSPF2X7uXVcs8nA",
-   "change": "2026-12-17",
+   "empreinte": "HjeIVIwheCSmzc_I9HZEOQ",
+   "change": "2026-12-18",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -5558,13 +5558,6 @@
      "slug": "ss-lazio"
     }
    }
-  },
-  "/matchs/frosinone-calcio-lazio-2026-12-18/match.ics": {
-   "type": "evenement",
-   "cle": "frosinone-calcio-lazio-2026-12-18",
-   "empreinte": "MUBL-AyLVByUtuS-y1wD6g",
-   "change": "2026-12-08",
-   "indexable": false
   },
   "/matchs/frosinone-calcio-lazio-2026-12-18/partage.png": {
    "type": "partage",
@@ -8075,8 +8068,8 @@
    "type": "match",
    "cle": "nice-toulouse-2026-12-18",
    "date": "2026-12-18T17:00:00.000Z",
-   "empreinte": "H108lRORMSrNU9SvwMRTww",
-   "change": "2026-12-17",
+   "empreinte": "nKAQOjcQCuwk1f9b_MEf8A",
+   "change": "2026-12-18",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -8100,13 +8093,6 @@
      "slug": "toulouse-fc"
     }
    }
-  },
-  "/matchs/nice-toulouse-2026-12-18/match.ics": {
-   "type": "evenement",
-   "cle": "nice-toulouse-2026-12-18",
-   "empreinte": "kux4liFgE5CJUkAzXqEUmg",
-   "change": "2026-12-16",
-   "indexable": false
   },
   "/matchs/nice-toulouse-2026-12-18/partage.png": {
    "type": "partage",
@@ -11409,28 +11395,6 @@
     "nom": "Aston Villa"
    },
    "empreinte": "EThFoKWuZqj3V5BPu6sZag",
-   "sequence": 0,
-   "modifie": "2026-12-08T18:16:00Z"
-  },
-  "cmxeoy1qq0034qxcboonmf13m@baromatch.fr": {
-   "ids": [
-    "cmxeoy1qq0034qxcboonmf13m"
-   ],
-   "slug": "frosinone-calcio-lazio-2026-12-18",
-   "debut": "2026-12-18T17:30:00.000Z",
-   "heureConfirmee": true,
-   "competition": "Serie A",
-   "domicile": {
-    "cle": "frosinone-calcio",
-    "court": "Frosinone Calcio",
-    "nom": "Frosinone Calcio"
-   },
-   "exterieur": {
-    "cle": "lazio",
-    "court": "Lazio",
-    "nom": "SS Lazio"
-   },
-   "empreinte": "FGtB-QQsPZTefwPcb6h5vw",
    "sequence": 0,
    "modifie": "2026-12-08T18:16:00Z"
   },

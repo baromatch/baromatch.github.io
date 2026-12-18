@@ -3,26 +3,12 @@ VERSION:2.0
 PRODID:-//Baromatch//Ton club dans ton agenda//FR
 CALSCALE:GREGORIAN
 X-WR-CALNAME:Nice · Baromatch
-X-WR-CALDESC:Nice : les matchs au programme de Baromatch (Ligue 1 et Coupe
-  de France)\, à l’heure de Paris\, pour l’instant jusqu’au dimanche
-  31 janvier. Pas de match amical pour l’instant. Un match reporté ou an
- nulé reste sept jours\, marqué comme tel. https://baromatch.fr/agenda/
+X-WR-CALDESC:Nice : les matchs au programme de Baromatch (Ligue 1)\, à l
+ ’heure de Paris\, pour l’instant jusqu’au dimanche 31 janvier. Pas d
+ e match amical pour l’instant. Un match reporté ou annulé reste sept j
+ ours\, marqué comme tel. https://baromatch.fr/agenda/
 X-PUBLISHED-TTL:PT6H
 REFRESH-INTERVAL;VALUE=DURATION:PT6H
-BEGIN:VEVENT
-UID:cmxqc1sqi000kbgp1cvtu6fp3@baromatch.fr
-DTSTAMP:20261216T170922Z
-SEQUENCE:0
-DTSTART:20261218T170000Z
-DTEND:20261218T190000Z
-SUMMARY:Nice – Toulouse
-DESCRIPTION:Coupe de France · OGC Nice – Toulouse FC\nCoup d’envoi ven
- dredi 18 décembre à 18:00\, heure de Paris.\nLa page du match : https:/
- /baromatch.fr/matchs/nice-toulouse-2026-12-18/
-URL:https://baromatch.fr/matchs/nice-toulouse-2026-12-18/
-STATUS:CONFIRMED
-TRANSP:TRANSPARENT
-END:VEVENT
 BEGIN:VEVENT
 UID:cmwjbtsof002ai2y6puxvbnbm@baromatch.fr
 DTSTAMP:20261116T215824Z

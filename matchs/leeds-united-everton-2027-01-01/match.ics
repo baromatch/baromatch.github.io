@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1se005mqxcbdv589lvv@baromatch.fr
+DTSTAMP:20261218T215530Z
+SEQUENCE:0
+DTSTART:20270101T200000Z
+DTEND:20270101T220000Z
+SUMMARY:Leeds United – Everton
+DESCRIPTION:Premier League · Leeds United FC – Everton FC\nCoup d’envo
+ i vendredi 1er janvier à 21:00\, heure de Paris.\nLa page du match : htt
+ ps://baromatch.fr/matchs/leeds-united-everton-2027-01-01/
+URL:https://baromatch.fr/matchs/leeds-united-everton-2027-01-01/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

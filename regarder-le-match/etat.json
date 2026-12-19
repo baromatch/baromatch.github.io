@@ -1122,7 +1122,7 @@
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "VmIHEGnVPONCGamF30koog",
+   "empreinte": "47Tv92Ez330TwcN0uvGUHQ",
    "change": "2026-12-19",
    "indexable": false,
    "bars": []
@@ -2696,6 +2696,50 @@
     }
    }
   },
+  "/matchs/cagliari-calcio-genoa-2027-01-02/": {
+   "type": "match",
+   "cle": "cagliari-calcio-genoa-2027-01-02",
+   "date": "2027-01-02T11:30:00.000Z",
+   "empreinte": "CV7--I3dljHy8BDtzJ38pA",
+   "change": "2026-12-19",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "cagliari-calcio-genoa-2027-01-02",
+    "ids": [
+     "cmxeoy21q00fsqxcbw2kyrk2a"
+    ],
+    "debut": "2027-01-02T11:30:00.000Z",
+    "heureConfirmee": true,
+    "competition": "Serie A",
+    "domicile": {
+     "cle": "cagliari-calcio",
+     "court": "Cagliari Calcio",
+     "nom": "Cagliari Calcio",
+     "slug": "cagliari-calcio"
+    },
+    "exterieur": {
+     "cle": "genoa",
+     "court": "Genoa",
+     "nom": "Genoa CFC",
+     "slug": "genoa-cfc"
+    }
+   }
+  },
+  "/matchs/cagliari-calcio-genoa-2027-01-02/match.ics": {
+   "type": "evenement",
+   "cle": "cagliari-calcio-genoa-2027-01-02",
+   "empreinte": "WOiOU4sWqMOO9s2ZGVq2oA",
+   "change": "2026-12-19",
+   "indexable": false
+  },
+  "/matchs/cagliari-calcio-genoa-2027-01-02/partage.png": {
+   "type": "partage",
+   "cle": "cagliari-calcio-genoa-2027-01-02",
+   "empreinte": "VZW_1DfaNNU2DFO8z3L-Pg",
+   "change": "2026-12-19",
+   "indexable": false
+  },
   "/matchs/cagliari-calcio-venezia-2026-12-12/": {
    "type": "match",
    "cle": "cagliari-calcio-venezia-2026-12-12",
@@ -3211,8 +3255,8 @@
   "/matchs/club/cagliari-calcio/": {
    "type": "club",
    "cle": "cagliari-calcio",
-   "empreinte": "9xXYDFF84xnYQgRH7XMWfw",
-   "change": "2026-12-17",
+   "empreinte": "cM62aASYyQZXTUbtiFZqHQ",
+   "change": "2026-12-19",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -3519,8 +3563,8 @@
   "/matchs/club/genoa/": {
    "type": "club",
    "cle": "genoa",
-   "empreinte": "zurhU_IsV7SW-GxZLp37tg",
-   "change": "2026-12-17",
+   "empreinte": "Yf5P_rHckR20QpSnboAm5Q",
+   "change": "2026-12-19",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4601,7 +4645,7 @@
   "/matchs/competition/serie-a/": {
    "type": "competition",
    "cle": "serie-a",
-   "empreinte": "I8FrRd-TG3GpgYbK5-eWwA",
+   "empreinte": "c1kmGomSn1O_KlhA8BABwA",
    "change": "2026-12-19",
    "indexable": true,
    "bars": []
@@ -5752,8 +5796,8 @@
    "type": "match",
    "cle": "genoa-udinese-calcio-2026-12-20",
    "date": "2026-12-20T17:00:00.000Z",
-   "empreinte": "SvBSJjl-LmSd9lxIMUiQ2w",
-   "change": "2026-12-17",
+   "empreinte": "UIAeNgPkcZSwi7cF9ZIHLQ",
+   "change": "2026-12-19",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -10022,8 +10066,8 @@
    "type": "match",
    "cle": "torino-cagliari-calcio-2026-12-20",
    "date": "2026-12-20T14:00:00.000Z",
-   "empreinte": "ObRN8WgGC8Hrit-wGJc8IQ",
-   "change": "2026-12-17",
+   "empreinte": "diy7jJicxo5TN5UFlZsEfA",
+   "change": "2026-12-19",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -13120,6 +13164,28 @@
    "empreinte": "lHro0dYzc2tPdBmqbTbezw",
    "sequence": 0,
    "modifie": "2026-12-08T18:16:00Z"
+  },
+  "cmxeoy21q00fsqxcbw2kyrk2a@baromatch.fr": {
+   "ids": [
+    "cmxeoy21q00fsqxcbw2kyrk2a"
+   ],
+   "slug": "cagliari-calcio-genoa-2027-01-02",
+   "debut": "2027-01-02T11:30:00.000Z",
+   "heureConfirmee": true,
+   "competition": "Serie A",
+   "domicile": {
+    "cle": "cagliari-calcio",
+    "court": "Cagliari Calcio",
+    "nom": "Cagliari Calcio"
+   },
+   "exterieur": {
+    "cle": "genoa",
+    "court": "Genoa",
+    "nom": "Genoa CFC"
+   },
+   "empreinte": "YS_0QcZKjxbfziI4WoPmyw",
+   "sequence": 0,
+   "modifie": "2026-12-19T11:58:03Z"
   },
   "cmxeoy22000g4qxcb704unb9p@baromatch.fr": {
    "ids": [

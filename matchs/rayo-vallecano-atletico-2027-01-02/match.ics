@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1sh005qqxcbhedfuzzz@baromatch.fr
+DTSTAMP:20261219T165902Z
+SEQUENCE:0
+DTSTART:20270102T130000Z
+DTEND:20270102T150000Z
+SUMMARY:Rayo Vallecano – Atlético
+DESCRIPTION:LaLiga · Rayo Vallecano – Atlético de Madrid\nCoup d’envo
+ i samedi 2 janvier à 14:00\, heure de Paris.\nLa page du match : https:/
+ /baromatch.fr/matchs/rayo-vallecano-atletico-2027-01-02/
+URL:https://baromatch.fr/matchs/rayo-vallecano-atletico-2027-01-02/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

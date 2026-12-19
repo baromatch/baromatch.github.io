@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1si005sqxcbtq2v4fao@baromatch.fr
+DTSTAMP:20261219T165902Z
+SEQUENCE:0
+DTSTART:20270102T140000Z
+DTEND:20270102T160000Z
+SUMMARY:Torino – Venezia
+DESCRIPTION:Serie A · Torino FC – Venezia FC\nCoup d’envoi samedi 2 ja
+ nvier à 15:00\, heure de Paris.\nLa page du match : https://baromatch.fr
+ /matchs/torino-venezia-2027-01-02/
+URL:https://baromatch.fr/matchs/torino-venezia-2027-01-02/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

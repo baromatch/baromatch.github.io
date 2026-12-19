@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1sj005uqxcbmzus73wa@baromatch.fr
+DTSTAMP:20261219T165902Z
+SEQUENCE:0
+DTSTART:20270102T150000Z
+DTEND:20270102T170000Z
+SUMMARY:Arsenal – Ipswich Town
+DESCRIPTION:Premier League · Arsenal FC – Ipswich Town FC\nCoup d’envo
+ i samedi 2 janvier à 16:00\, heure de Paris.\nLa page du match : https:/
+ /baromatch.fr/matchs/arsenal-ipswich-town-2027-01-02/
+URL:https://baromatch.fr/matchs/arsenal-ipswich-town-2027-01-02/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

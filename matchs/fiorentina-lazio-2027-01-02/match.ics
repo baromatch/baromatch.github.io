@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmwjbtsna0026i2y6sacxlu6e@baromatch.fr
+DTSTAMP:20261219T165902Z
+SEQUENCE:0
+DTSTART:20270102T140000Z
+DTEND:20270102T160000Z
+SUMMARY:Fiorentina – Lazio
+DESCRIPTION:Serie A · ACF Fiorentina – SS Lazio\nCoup d’envoi samedi 2
+  janvier à 15:00\, heure de Paris.\nLa page du match : https://baromatch
+ .fr/matchs/fiorentina-lazio-2027-01-02/
+URL:https://baromatch.fr/matchs/fiorentina-lazio-2027-01-02/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

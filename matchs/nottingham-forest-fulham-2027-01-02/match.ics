@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1sm0060qxcb7ey2ko7o@baromatch.fr
+DTSTAMP:20261219T165902Z
+SEQUENCE:0
+DTSTART:20270102T150000Z
+DTEND:20270102T170000Z
+SUMMARY:Nottingham Forest – Fulham
+DESCRIPTION:Premier League · Nottingham Forest FC – Fulham FC\nCoup d’
+ envoi samedi 2 janvier à 16:00\, heure de Paris.\nLa page du match : htt
+ ps://baromatch.fr/matchs/nottingham-forest-fulham-2027-01-02/
+URL:https://baromatch.fr/matchs/nottingham-forest-fulham-2027-01-02/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1sl005yqxcbtuvzae5p@baromatch.fr
+DTSTAMP:20261219T165902Z
+SEQUENCE:0
+DTSTART:20270102T150000Z
+DTEND:20270102T170000Z
+SUMMARY:Liverpool – Coventry City
+DESCRIPTION:Premier League · Liverpool FC – Coventry City FC\nCoup d’e
+ nvoi samedi 2 janvier à 16:00\, heure de Paris.\nLa page du match : http
+ s://baromatch.fr/matchs/liverpool-coventry-city-2027-01-02/
+URL:https://baromatch.fr/matchs/liverpool-coventry-city-2027-01-02/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

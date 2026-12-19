@@ -27,13 +27,15 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:cmwjbtsnv0028i2y6zt58n4pu@baromatch.fr
-DTSTAMP:20261116T215824Z
-SEQUENCE:0
+DTSTAMP:20261219T165902Z
+SEQUENCE:1
 DTSTART:20270102T160000Z
 DTEND:20270102T180000Z
 SUMMARY:Brest – OM
 DESCRIPTION:Ligue 1 · Stade Brestois 29 – Olympique de Marseille\nCoup d
- ’envoi samedi 2 janvier à 17:00\, heure de Paris.
+ ’envoi samedi 2 janvier à 17:00\, heure de Paris.\nLa page du match : 
+ https://baromatch.fr/matchs/brest-om-2027-01-02/
+URL:https://baromatch.fr/matchs/brest-om-2027-01-02/
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT

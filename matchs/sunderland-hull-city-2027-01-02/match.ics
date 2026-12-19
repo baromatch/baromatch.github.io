@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1sn0062qxcb7kpq38o4@baromatch.fr
+DTSTAMP:20261219T165902Z
+SEQUENCE:0
+DTSTART:20270102T150000Z
+DTEND:20270102T170000Z
+SUMMARY:Sunderland – Hull City
+DESCRIPTION:Premier League · Sunderland AFC – Hull City AFC\nCoup d’en
+ voi samedi 2 janvier à 16:00\, heure de Paris.\nLa page du match : https
+ ://baromatch.fr/matchs/sunderland-hull-city-2027-01-02/
+URL:https://baromatch.fr/matchs/sunderland-hull-city-2027-01-02/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

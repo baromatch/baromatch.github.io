@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1so0064qxcbj5hnl202@baromatch.fr
+DTSTAMP:20261219T165902Z
+SEQUENCE:0
+DTSTART:20270102T151500Z
+DTEND:20270102T171500Z
+SUMMARY:Levante – Valencia
+DESCRIPTION:LaLiga · Levante UD – Valencia CF\nCoup d’envoi samedi 2 j
+ anvier à 16:15\, heure de Paris.\nLa page du match : https://baromatch.f
+ r/matchs/levante-valencia-2027-01-02/
+URL:https://baromatch.fr/matchs/levante-valencia-2027-01-02/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

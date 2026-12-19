@@ -3,35 +3,23 @@ VERSION:2.0
 PRODID:-//Baromatch//Ton club dans ton agenda//FR
 CALSCALE:GREGORIAN
 X-WR-CALNAME:Troyes · Baromatch
-X-WR-CALDESC:Troyes : les matchs au programme de Baromatch (Ligue 1 et Cou
- pe de France)\, à l’heure de Paris\, pour l’instant jusqu’au dimanc
- he 31 janvier. Pas de match amical pour l’instant. Un match reporté ou 
- annulé reste sept jours\, marqué comme tel. https://baromatch.fr/agenda/
+X-WR-CALDESC:Troyes : les matchs au programme de Baromatch (Ligue 1)\, à 
+ l’heure de Paris\, pour l’instant jusqu’au dimanche 31 janvier. Pas 
+ de match amical pour l’instant. Un match reporté ou annulé reste sept 
+ jours\, marqué comme tel. https://baromatch.fr/agenda/
 X-PUBLISHED-TTL:PT6H
 REFRESH-INTERVAL;VALUE=DURATION:PT6H
 BEGIN:VEVENT
-UID:cmxqc1sqx000wbgp1zivp0fo2@baromatch.fr
-DTSTAMP:20261216T170922Z
-SEQUENCE:0
-DTSTART:20261219T170000Z
-DTEND:20261219T190000Z
-SUMMARY:Saint-Paul-en-Jarez – Troyes
-DESCRIPTION:Coupe de France · FC Saint-Paul-en-Jarez – ESTAC Troyes\nCou
- p d’envoi samedi 19 décembre à 18:00\, heure de Paris.\nLa page du mat
- ch : https://baromatch.fr/matchs/saint-paul-en-jarez-troyes-2026-12-19/
-URL:https://baromatch.fr/matchs/saint-paul-en-jarez-troyes-2026-12-19/
-STATUS:CONFIRMED
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
 UID:cmwjbtspn002ci2y614krdk1a@baromatch.fr
-DTSTAMP:20261116T215824Z
-SEQUENCE:0
+DTSTAMP:20261219T211341Z
+SEQUENCE:1
 DTSTART:20270102T200000Z
 DTEND:20270102T220000Z
 SUMMARY:Troyes – Rennes
 DESCRIPTION:Ligue 1 · ESTAC Troyes – Stade Rennais FC\nCoup d’envoi sa
- medi 2 janvier à 21:00\, heure de Paris.
+ medi 2 janvier à 21:00\, heure de Paris.\nLa page du match : https://bar
+ omatch.fr/matchs/troyes-rennes-2027-01-02/
+URL:https://baromatch.fr/matchs/troyes-rennes-2027-01-02/
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT

@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmwjbtsrh002ii2y6zsder4vw@baromatch.fr
+DTSTAMP:20261219T211341Z
+SEQUENCE:1
+DTSTART:20270102T200000Z
+DTEND:20270102T220000Z
+SUMMARY:Toulouse – Angers
+DESCRIPTION:Ligue 1 · Toulouse FC – Angers SCO\nCoup d’envoi samedi 2 
+ janvier à 21:00\, heure de Paris.\nLa page du match : https://baromatch.
+ fr/matchs/toulouse-angers-2027-01-02/
+URL:https://baromatch.fr/matchs/toulouse-angers-2027-01-02/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

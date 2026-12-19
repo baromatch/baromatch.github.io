@@ -3,27 +3,12 @@ VERSION:2.0
 PRODID:-//Baromatch//Ton club dans ton agenda//FR
 CALSCALE:GREGORIAN
 X-WR-CALNAME:Le Mans · Baromatch
-X-WR-CALDESC:Le Mans : les matchs au programme de Baromatch (Ligue 1 et Co
- upe de France)\, à l’heure de Paris\, pour l’instant jusqu’au diman
- che 31 janvier. Pas de match amical pour l’instant. Un match reporté ou
-  annulé reste sept jours\, marqué comme tel. https://baromatch.fr/agenda
- /
+X-WR-CALDESC:Le Mans : les matchs au programme de Baromatch (Ligue 1)\, à
+  l’heure de Paris\, pour l’instant jusqu’au dimanche 31 janvier. Pas
+  de match amical pour l’instant. Un match reporté ou annulé reste sept
+  jours\, marqué comme tel. https://baromatch.fr/agenda/
 X-PUBLISHED-TTL:PT6H
 REFRESH-INTERVAL;VALUE=DURATION:PT6H
-BEGIN:VEVENT
-UID:cmxqc1sqz000ybgp1sttvzoe1@baromatch.fr
-DTSTAMP:20261216T170922Z
-SEQUENCE:0
-DTSTART:20261219T170000Z
-DTEND:20261219T190000Z
-SUMMARY:Lannion – Le Mans
-DESCRIPTION:Coupe de France · Lannion FC – Le Mans FC\nCoup d’envoi sa
- medi 19 décembre à 18:00\, heure de Paris.\nLa page du match : https://
- baromatch.fr/matchs/lannion-le-mans-2026-12-19/
-URL:https://baromatch.fr/matchs/lannion-le-mans-2026-12-19/
-STATUS:CONFIRMED
-TRANSP:TRANSPARENT
-END:VEVENT
 BEGIN:VEVENT
 UID:cmwjbtss5002ki2y6hmk4anro@baromatch.fr
 DTSTAMP:20261116T215824Z

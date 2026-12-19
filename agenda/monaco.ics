@@ -25,13 +25,15 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:cmwjbtsof002ai2y6puxvbnbm@baromatch.fr
-DTSTAMP:20261116T215824Z
-SEQUENCE:0
+DTSTAMP:20261219T211341Z
+SEQUENCE:1
 DTSTART:20270102T200000Z
 DTEND:20270102T220000Z
 SUMMARY:Monaco – Nice
 DESCRIPTION:Ligue 1 · AS Monaco – OGC Nice\nCoup d’envoi samedi 2 janv
- ier à 21:00\, heure de Paris.
+ ier à 21:00\, heure de Paris.\nLa page du match : https://baromatch.fr/m
+ atchs/monaco-nice-2027-01-02/
+URL:https://baromatch.fr/matchs/monaco-nice-2027-01-02/
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT

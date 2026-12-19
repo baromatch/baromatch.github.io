@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1ss006cqxcbtvxvizqm@baromatch.fr
+DTSTAMP:20261219T211341Z
+SEQUENCE:0
+DTSTART:20270102T194500Z
+DTEND:20270102T214500Z
+SUMMARY:Monza – Milan
+DESCRIPTION:Serie A · AC Monza – AC Milan\nCoup d’envoi samedi 2 janvi
+ er à 20:45\, heure de Paris.\nLa page du match : https://baromatch.fr/ma
+ tchs/monza-milan-2027-01-02/
+URL:https://baromatch.fr/matchs/monza-milan-2027-01-02/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

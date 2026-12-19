@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1sr006aqxcbaudz4e1a@baromatch.fr
+DTSTAMP:20261219T211341Z
+SEQUENCE:0
+DTSTART:20270102T173000Z
+DTEND:20270102T193000Z
+SUMMARY:Bournemouth – Aston Villa
+DESCRIPTION:Premier League · AFC Bournemouth – Aston Villa\nCoup d’env
+ oi samedi 2 janvier à 18:30\, heure de Paris.\nLa page du match : https:
+ //baromatch.fr/matchs/bournemouth-aston-villa-2027-01-02/
+URL:https://baromatch.fr/matchs/bournemouth-aston-villa-2027-01-02/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

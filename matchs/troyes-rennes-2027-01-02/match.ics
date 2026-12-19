@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmwjbtspn002ci2y614krdk1a@baromatch.fr
+DTSTAMP:20261219T211341Z
+SEQUENCE:1
+DTSTART:20270102T200000Z
+DTEND:20270102T220000Z
+SUMMARY:Troyes – Rennes
+DESCRIPTION:Ligue 1 · ESTAC Troyes – Stade Rennais FC\nCoup d’envoi sa
+ medi 2 janvier à 21:00\, heure de Paris.\nLa page du match : https://bar
+ omatch.fr/matchs/troyes-rennes-2027-01-02/
+URL:https://baromatch.fr/matchs/troyes-rennes-2027-01-02/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

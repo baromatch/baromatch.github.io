@@ -3,27 +3,12 @@ VERSION:2.0
 PRODID:-//Baromatch//Ton club dans ton agenda//FR
 CALSCALE:GREGORIAN
 X-WR-CALNAME:Le Havre · Baromatch
-X-WR-CALDESC:Le Havre : les matchs au programme de Baromatch (Ligue 1 et C
- oupe de France)\, à l’heure de Paris\, pour l’instant jusqu’au dima
- nche 31 janvier. Pas de match amical pour l’instant. Un match reporté o
- u annulé reste sept jours\, marqué comme tel. https://baromatch.fr/agend
- a/
+X-WR-CALDESC:Le Havre : les matchs au programme de Baromatch (Ligue 1)\, 
+ à l’heure de Paris\, pour l’instant jusqu’au dimanche 31 janvier. P
+ as de match amical pour l’instant. Un match reporté ou annulé reste se
+ pt jours\, marqué comme tel. https://baromatch.fr/agenda/
 X-PUBLISHED-TTL:PT6H
 REFRESH-INTERVAL;VALUE=DURATION:PT6H
-BEGIN:VEVENT
-UID:cmxqc1sr10010bgp1oyma94ww@baromatch.fr
-DTSTAMP:20261216T170922Z
-SEQUENCE:0
-DTSTART:20261219T170000Z
-DTEND:20261219T190000Z
-SUMMARY:Racing Club de France – Le Havre
-DESCRIPTION:Coupe de France · Racing Club de France – Le Havre AC\nCoup 
- d’envoi samedi 19 décembre à 18:00\, heure de Paris.\nLa page du match
-  : https://baromatch.fr/matchs/racing-club-de-france-le-havre-2026-12-19/
-URL:https://baromatch.fr/matchs/racing-club-de-france-le-havre-2026-12-19/
-STATUS:CONFIRMED
-TRANSP:TRANSPARENT
-END:VEVENT
 BEGIN:VEVENT
 UID:cmwjbtsqx002gi2y63okhfiy0@baromatch.fr
 DTSTAMP:20261208T181600Z

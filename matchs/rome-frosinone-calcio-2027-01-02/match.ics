@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1sp0066qxcbndwvdq6b@baromatch.fr
+DTSTAMP:20261219T211341Z
+SEQUENCE:0
+DTSTART:20270102T170000Z
+DTEND:20270102T190000Z
+SUMMARY:Rome – Frosinone Calcio
+DESCRIPTION:Serie A · AS Roma – Frosinone Calcio\nCoup d’envoi samedi 
+ 2 janvier à 18:00\, heure de Paris.\nLa page du match : https://baromatc
+ h.fr/matchs/rome-frosinone-calcio-2027-01-02/
+URL:https://baromatch.fr/matchs/rome-frosinone-calcio-2027-01-02/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

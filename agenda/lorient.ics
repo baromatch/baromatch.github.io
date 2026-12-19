@@ -11,13 +11,15 @@ X-PUBLISHED-TTL:PT6H
 REFRESH-INTERVAL;VALUE=DURATION:PT6H
 BEGIN:VEVENT
 UID:cmwjbtsqd002ei2y6x4asjqkw@baromatch.fr
-DTSTAMP:20261116T215824Z
-SEQUENCE:0
+DTSTAMP:20261219T211341Z
+SEQUENCE:1
 DTSTART:20270102T200000Z
 DTEND:20270102T220000Z
 SUMMARY:Lorient – Auxerre
 DESCRIPTION:Ligue 1 · FC Lorient – AJ Auxerre\nCoup d’envoi samedi 2 j
- anvier à 21:00\, heure de Paris.
+ anvier à 21:00\, heure de Paris.\nLa page du match : https://baromatch.f
+ r/matchs/lorient-auxerre-2027-01-02/
+URL:https://baromatch.fr/matchs/lorient-auxerre-2027-01-02/
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT

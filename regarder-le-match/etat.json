@@ -210,7 +210,7 @@
   "/ce-soir/": {
    "type": "ce-soir",
    "cle": "ce-soir",
-   "empreinte": "7Oz58-9YyVlqQh6WI4_iXw",
+   "empreinte": "Uaaf8iGZT1dmNGi5P_Yv3Q",
    "change": "2026-12-20",
    "indexable": false,
    "bars": []
@@ -1185,7 +1185,7 @@
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "5Q21DjX8emZyn_7DHbrj2g",
+   "empreinte": "wUnnA_lD19UXs58x9uWmng",
    "change": "2026-12-20",
    "indexable": false,
    "bars": []
@@ -3356,8 +3356,8 @@
   "/matchs/club/bologna-1909/": {
    "type": "club",
    "cle": "bologna-1909",
-   "empreinte": "-Vh4IZeKPph5uccoOgEWIg",
-   "change": "2026-12-17",
+   "empreinte": "yav8bG03OP0FlbRVMiEp_Q",
+   "change": "2026-12-20",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -3678,8 +3678,8 @@
   "/matchs/club/fiorentina/": {
    "type": "club",
    "cle": "fiorentina",
-   "empreinte": "lXJxxHJiEyo46bYp-AcCDA",
-   "change": "2026-12-19",
+   "empreinte": "XG4bBJAEOLogQmtMHqyF8Q",
+   "change": "2026-12-20",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -3832,8 +3832,8 @@
   "/matchs/club/inter/": {
    "type": "club",
    "cle": "inter",
-   "empreinte": "4HzjJb8KbpdwmSI10KFQDQ",
-   "change": "2026-12-19",
+   "empreinte": "r1vg6k2niK5rDUOsrXVQwA",
+   "change": "2026-12-20",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4434,8 +4434,8 @@
   "/matchs/club/sassuolo-calcio/": {
    "type": "club",
    "cle": "sassuolo-calcio",
-   "empreinte": "2c8sG4tt5qFXJTsgE9DdmA",
-   "change": "2026-12-19",
+   "empreinte": "UIFkwtPV4J4vC9gpPAQBoQ",
+   "change": "2026-12-20",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4844,7 +4844,7 @@
   "/matchs/competition/serie-a/": {
    "type": "competition",
    "cle": "serie-a",
-   "empreinte": "BLnzYGlrDQpI5atvRnHlBw",
+   "empreinte": "vUP_B41yHJQ_d9uujybEwQ",
    "change": "2026-12-20",
    "indexable": true,
    "bars": []
@@ -5669,8 +5669,8 @@
    "type": "match",
    "cle": "fiorentina-bologna-1909-2026-12-20",
    "date": "2026-12-20T11:30:00.000Z",
-   "empreinte": "SwA2Legppr-VHPx8LygcPQ",
-   "change": "2026-12-19",
+   "empreinte": "RHGs6tw6-ttcHnPwGFGKDg",
+   "change": "2026-12-20",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -5694,13 +5694,6 @@
      "slug": "bologna-fc-1909"
     }
    }
-  },
-  "/matchs/fiorentina-bologna-1909-2026-12-20/match.ics": {
-   "type": "evenement",
-   "cle": "fiorentina-bologna-1909-2026-12-20",
-   "empreinte": "zK-h4fu-1oWnsrQ6VZftvA",
-   "change": "2026-12-08",
-   "indexable": false
   },
   "/matchs/fiorentina-bologna-1909-2026-12-20/partage.png": {
    "type": "partage",
@@ -6455,8 +6448,8 @@
    "type": "match",
    "cle": "inter-lazio-2026-12-22",
    "date": "2026-12-22T20:00:00.000Z",
-   "empreinte": "p1DqquSgFYwgEZKXD9zajQ",
-   "change": "2026-12-19",
+   "empreinte": "Ftc3wAlDUsfO8kVIJK4OUg",
+   "change": "2026-12-20",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -6493,6 +6486,50 @@
    "cle": "inter-lazio-2026-12-22",
    "empreinte": "IJghVZrMarONUbPyxecvRQ",
    "change": "2026-12-17",
+   "indexable": false
+  },
+  "/matchs/inter-sassuolo-calcio-2027-01-03/": {
+   "type": "match",
+   "cle": "inter-sassuolo-calcio-2027-01-03",
+   "date": "2027-01-03T11:30:00.000Z",
+   "empreinte": "hOd4DqppZ3Ilxjxvmdx_Qg",
+   "change": "2026-12-20",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "inter-sassuolo-calcio-2027-01-03",
+    "ids": [
+     "cmxeoy1su006gqxcbdwdfpq6d"
+    ],
+    "debut": "2027-01-03T11:30:00.000Z",
+    "heureConfirmee": true,
+    "competition": "Serie A",
+    "domicile": {
+     "cle": "inter",
+     "court": "Inter",
+     "nom": "FC Internazionale Milano",
+     "slug": "fc-internazionale-milano"
+    },
+    "exterieur": {
+     "cle": "sassuolo-calcio",
+     "court": "Sassuolo Calcio",
+     "nom": "US Sassuolo Calcio",
+     "slug": "us-sassuolo-calcio"
+    }
+   }
+  },
+  "/matchs/inter-sassuolo-calcio-2027-01-03/match.ics": {
+   "type": "evenement",
+   "cle": "inter-sassuolo-calcio-2027-01-03",
+   "empreinte": "63DtPgdYnAIW25Xye6u6zA",
+   "change": "2026-12-20",
+   "indexable": false
+  },
+  "/matchs/inter-sassuolo-calcio-2027-01-03/partage.png": {
+   "type": "partage",
+   "cle": "inter-sassuolo-calcio-2027-01-03",
+   "empreinte": "Vo_E_NbmXp3bGmiMlWgTZA",
+   "change": "2026-12-20",
    "indexable": false
   },
   "/matchs/inter-stuttgart-2026-11-25/": {
@@ -7007,8 +7044,8 @@
    "type": "match",
    "cle": "lecce-sassuolo-calcio-2026-12-12",
    "date": "2026-12-12T17:00:00.000Z",
-   "empreinte": "yWr94nBJXb3ok85q0eH7rA",
-   "change": "2026-12-19",
+   "empreinte": "GA2h_WGIld5rWbx6qQYIMg",
+   "change": "2026-12-20",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -10061,8 +10098,8 @@
    "type": "match",
    "cle": "sassuolo-calcio-parma-calcio-1913-2026-12-19",
    "date": "2026-12-19T14:00:00.000Z",
-   "empreinte": "e6lj8lNmP-NGSY-4Rv062A",
-   "change": "2026-12-19",
+   "empreinte": "rUfZEzlQJTtJ1sUBpFo1Lw",
+   "change": "2026-12-20",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -11930,28 +11967,6 @@
    "sequence": 1,
    "modifie": "2026-12-17T01:47:59Z"
   },
-  "cmxeoy1rb003yqxcbtrxfhb5t@baromatch.fr": {
-   "ids": [
-    "cmxeoy1rb003yqxcbtrxfhb5t"
-   ],
-   "slug": "fiorentina-bologna-1909-2026-12-20",
-   "debut": "2026-12-20T11:30:00.000Z",
-   "heureConfirmee": true,
-   "competition": "Serie A",
-   "domicile": {
-    "cle": "fiorentina",
-    "court": "Fiorentina",
-    "nom": "ACF Fiorentina"
-   },
-   "exterieur": {
-    "cle": "bologna-1909",
-    "court": "Bologna 1909",
-    "nom": "Bologna FC 1909"
-   },
-   "empreinte": "F71IJVLObkFxrlYH_K0QiQ",
-   "sequence": 0,
-   "modifie": "2026-12-08T18:16:00Z"
-  },
   "cmxeoy1rc0040qxcbdy79ps7d@baromatch.fr": {
    "ids": [
     "cmxeoy1rc0040qxcbdy79ps7d"
@@ -12919,6 +12934,28 @@
    "empreinte": "JmPf5P72NpHVPCUyxcM1Lg",
    "sequence": 0,
    "modifie": "2026-12-19T21:13:41Z"
+  },
+  "cmxeoy1su006gqxcbdwdfpq6d@baromatch.fr": {
+   "ids": [
+    "cmxeoy1su006gqxcbdwdfpq6d"
+   ],
+   "slug": "inter-sassuolo-calcio-2027-01-03",
+   "debut": "2027-01-03T11:30:00.000Z",
+   "heureConfirmee": true,
+   "competition": "Serie A",
+   "domicile": {
+    "cle": "inter",
+    "court": "Inter",
+    "nom": "FC Internazionale Milano"
+   },
+   "exterieur": {
+    "cle": "sassuolo-calcio",
+    "court": "Sassuolo Calcio",
+    "nom": "US Sassuolo Calcio"
+   },
+   "empreinte": "86H57pMFpzZQdKWhbk9bSg",
+   "sequence": 0,
+   "modifie": "2026-12-20T12:06:24Z"
   },
   "cmxeoy1ui009aqxcbbzvvieor@baromatch.fr": {
    "ids": [

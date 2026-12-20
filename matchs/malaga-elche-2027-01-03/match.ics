@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1sz006qqxcbd1jb8ima@baromatch.fr
+DTSTAMP:20261220T213223Z
+SEQUENCE:0
+DTSTART:20270103T173000Z
+DTEND:20270103T193000Z
+SUMMARY:Málaga – Elche
+DESCRIPTION:LaLiga · Málaga CF – Elche CF\nCoup d’envoi dimanche 3 ja
+ nvier à 18:30\, heure de Paris.\nLa page du match : https://baromatch.fr
+ /matchs/malaga-elche-2027-01-03/
+URL:https://baromatch.fr/matchs/malaga-elche-2027-01-03/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1t2006uqxcb94rqgsau@baromatch.fr
+DTSTAMP:20261220T213223Z
+SEQUENCE:0
+DTSTART:20270103T194500Z
+DTEND:20270103T214500Z
+SUMMARY:Bologna 1909 – Juventus
+DESCRIPTION:Serie A · Bologna FC 1909 – Juventus FC\nCoup d’envoi dima
+ nche 3 janvier à 20:45\, heure de Paris.\nLa page du match : https://bar
+ omatch.fr/matchs/bologna-1909-juventus-2027-01-03/
+URL:https://baromatch.fr/matchs/bologna-1909-juventus-2027-01-03/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

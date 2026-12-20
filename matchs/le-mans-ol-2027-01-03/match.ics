@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmwjbtss5002ki2y6hmk4anro@baromatch.fr
+DTSTAMP:20261220T171729Z
+SEQUENCE:1
+DTSTART:20270103T140000Z
+DTEND:20270103T160000Z
+SUMMARY:Le Mans – OL
+DESCRIPTION:Ligue 1 · Le Mans FC – Olympique Lyonnais\nCoup d’envoi di
+ manche 3 janvier à 15:00\, heure de Paris.\nLa page du match : https://b
+ aromatch.fr/matchs/le-mans-ol-2027-01-03/
+URL:https://baromatch.fr/matchs/le-mans-ol-2027-01-03/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

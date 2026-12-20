@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmwjbtsu9002qi2y63h5vh0x0@baromatch.fr
+DTSTAMP:20261220T171729Z
+SEQUENCE:0
+DTSTART:20270103T163000Z
+DTEND:20270103T183000Z
+SUMMARY:Man City – Tottenham
+DESCRIPTION:Premier League · Manchester City – Tottenham Hotspur\nCoup d
+ ’envoi dimanche 3 janvier à 17:30\, heure de Paris.\nLa page du match 
+ : https://baromatch.fr/matchs/man-city-tottenham-2027-01-03/
+URL:https://baromatch.fr/matchs/man-city-tottenham-2027-01-03/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

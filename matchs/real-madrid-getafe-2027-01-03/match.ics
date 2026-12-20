@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1sx006mqxcbtkqipv9k@baromatch.fr
+DTSTAMP:20261220T171729Z
+SEQUENCE:0
+DTSTART:20270103T151500Z
+DTEND:20270103T171500Z
+SUMMARY:Real Madrid – Getafe
+DESCRIPTION:LaLiga · Real Madrid C.F. – Getafe CF\nCoup d’envoi dimanc
+ he 3 janvier à 16:15\, heure de Paris.\nLa page du match : https://barom
+ atch.fr/matchs/real-madrid-getafe-2027-01-03/
+URL:https://baromatch.fr/matchs/real-madrid-getafe-2027-01-03/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

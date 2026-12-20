@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1sv006iqxcbo0o25fol@baromatch.fr
+DTSTAMP:20261220T171729Z
+SEQUENCE:0
+DTSTART:20270103T130000Z
+DTEND:20270103T150000Z
+SUMMARY:Villarreal – Séville
+DESCRIPTION:LaLiga · Villarreal CF – Sevilla FC\nCoup d’envoi dimanche
+  3 janvier à 14:00\, heure de Paris.\nLa page du match : https://baromat
+ ch.fr/matchs/villarreal-seville-2027-01-03/
+URL:https://baromatch.fr/matchs/villarreal-seville-2027-01-03/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

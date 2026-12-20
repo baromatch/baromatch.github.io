@@ -3,36 +3,23 @@ VERSION:2.0
 PRODID:-//Baromatch//Ton club dans ton agenda//FR
 CALSCALE:GREGORIAN
 X-WR-CALNAME:OL · Baromatch
-X-WR-CALDESC:OL : les matchs au programme de Baromatch (Ligue 1\, Coupe de
-  France et Ligue Europa)\, à l’heure de Paris\, pour l’instant jusqu
- ’au dimanche 31 janvier. Pas de match amical pour l’instant. Un match 
- reporté ou annulé reste sept jours\, marqué comme tel. https://baromatc
- h.fr/agenda/
+X-WR-CALDESC:OL : les matchs au programme de Baromatch (Ligue 1 et Ligue E
+ uropa)\, à l’heure de Paris\, pour l’instant jusqu’au dimanche 31 j
+ anvier. Pas de match amical pour l’instant. Un match reporté ou annulé
+  reste sept jours\, marqué comme tel. https://baromatch.fr/agenda/
 X-PUBLISHED-TTL:PT6H
 REFRESH-INTERVAL;VALUE=DURATION:PT6H
 BEGIN:VEVENT
-UID:cmxqc1sr70018bgp186jw85s7@baromatch.fr
-DTSTAMP:20261216T170922Z
-SEQUENCE:0
-DTSTART:20261220T134500Z
-DTEND:20261220T154500Z
-SUMMARY:OL – Nancy-Lorraine
-DESCRIPTION:Coupe de France · Olympique Lyonnais – AS Nancy-Lorraine\nCo
- up d’envoi dimanche 20 décembre à 14:45\, heure de Paris.\nLa page du 
- match : https://baromatch.fr/matchs/ol-nancy-lorraine-2026-12-20/
-URL:https://baromatch.fr/matchs/ol-nancy-lorraine-2026-12-20/
-STATUS:CONFIRMED
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
 UID:cmwjbtss5002ki2y6hmk4anro@baromatch.fr
-DTSTAMP:20261116T215824Z
-SEQUENCE:0
+DTSTAMP:20261220T171729Z
+SEQUENCE:1
 DTSTART:20270103T140000Z
 DTEND:20270103T160000Z
 SUMMARY:Le Mans – OL
 DESCRIPTION:Ligue 1 · Le Mans FC – Olympique Lyonnais\nCoup d’envoi di
- manche 3 janvier à 15:00\, heure de Paris.
+ manche 3 janvier à 15:00\, heure de Paris.\nLa page du match : https://b
+ aromatch.fr/matchs/le-mans-ol-2027-01-03/
+URL:https://baromatch.fr/matchs/le-mans-ol-2027-01-03/
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT

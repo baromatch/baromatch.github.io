@@ -3,36 +3,23 @@ VERSION:2.0
 PRODID:-//Baromatch//Ton club dans ton agenda//FR
 CALSCALE:GREGORIAN
 X-WR-CALNAME:Paris FC · Baromatch
-X-WR-CALDESC:Paris FC : les matchs au programme de Baromatch (Ligue 1 et C
- oupe de France)\, à l’heure de Paris\, pour l’instant jusqu’au dima
- nche 31 janvier. Pas de match amical pour l’instant. Un match reporté o
- u annulé reste sept jours\, marqué comme tel. https://baromatch.fr/agend
- a/
+X-WR-CALDESC:Paris FC : les matchs au programme de Baromatch (Ligue 1)\, 
+ à l’heure de Paris\, pour l’instant jusqu’au dimanche 31 janvier. P
+ as de match amical pour l’instant. Un match reporté ou annulé reste se
+ pt jours\, marqué comme tel. https://baromatch.fr/agenda/
 X-PUBLISHED-TTL:PT6H
 REFRESH-INTERVAL;VALUE=DURATION:PT6H
 BEGIN:VEVENT
-UID:cmxqc1sr9001abgp1tqfc5oty@baromatch.fr
-DTSTAMP:20261216T170922Z
-SEQUENCE:0
-DTSTART:20261220T134500Z
-DTEND:20261220T154500Z
-SUMMARY:Paris FC – Sochaux-Montbéliard
-DESCRIPTION:Coupe de France · Paris FC – FC Sochaux-Montbéliard\nCoup d
- ’envoi dimanche 20 décembre à 14:45\, heure de Paris.\nLa page du matc
- h : https://baromatch.fr/matchs/paris-fc-sochaux-montbeliard-2026-12-20/
-URL:https://baromatch.fr/matchs/paris-fc-sochaux-montbeliard-2026-12-20/
-STATUS:CONFIRMED
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
 UID:cmwjbtsqx002gi2y63okhfiy0@baromatch.fr
-DTSTAMP:20261208T181600Z
-SEQUENCE:1
+DTSTAMP:20261220T171729Z
+SEQUENCE:2
 DTSTART:20270103T161500Z
 DTEND:20270103T181500Z
 SUMMARY:Paris FC – Le Havre
 DESCRIPTION:Ligue 1 · Paris FC – Le Havre AC\nCoup d’envoi dimanche 3 
- janvier à 17:15\, heure de Paris.
+ janvier à 17:15\, heure de Paris.\nLa page du match : https://baromatch.
+ fr/matchs/paris-fc-le-havre-2027-01-03/
+URL:https://baromatch.fr/matchs/paris-fc-le-havre-2027-01-03/
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT

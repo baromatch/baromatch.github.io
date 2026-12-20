@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmwjbtstj002oi2y6yaasqdbf@baromatch.fr
+DTSTAMP:20261220T171729Z
+SEQUENCE:1
+DTSTART:20270103T161500Z
+DTEND:20270103T181500Z
+SUMMARY:Lille – Strasbourg
+DESCRIPTION:Ligue 1 · LOSC Lille – RC Strasbourg Alsace\nCoup d’envoi 
+ dimanche 3 janvier à 17:15\, heure de Paris.\nLa page du match : https:/
+ /baromatch.fr/matchs/lille-strasbourg-2027-01-03/
+URL:https://baromatch.fr/matchs/lille-strasbourg-2027-01-03/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

@@ -3,36 +3,24 @@ VERSION:2.0
 PRODID:-//Baromatch//Ton club dans ton agenda//FR
 CALSCALE:GREGORIAN
 X-WR-CALNAME:Lille · Baromatch
-X-WR-CALDESC:Lille : les matchs au programme de Baromatch (Ligue 1\, Coupe
-  de France et Ligue des champions)\, à l’heure de Paris\, pour l’inst
- ant jusqu’au dimanche 31 janvier. Pas de match amical pour l’instant. 
- Un match reporté ou annulé reste sept jours\, marqué comme tel. https:/
- /baromatch.fr/agenda/
+X-WR-CALDESC:Lille : les matchs au programme de Baromatch (Ligue 1 et Ligu
+ e des champions)\, à l’heure de Paris\, pour l’instant jusqu’au dim
+ anche 31 janvier. Pas de match amical pour l’instant. Un match reporté 
+ ou annulé reste sept jours\, marqué comme tel. https://baromatch.fr/agen
+ da/
 X-PUBLISHED-TTL:PT6H
 REFRESH-INTERVAL;VALUE=DURATION:PT6H
 BEGIN:VEVENT
-UID:cmxqc1srd001gbgp1a6rodcy1@baromatch.fr
-DTSTAMP:20261216T170922Z
-SEQUENCE:0
-DTSTART:20261220T134500Z
-DTEND:20261220T154500Z
-SUMMARY:Valenciennes – Lille
-DESCRIPTION:Coupe de France · Valenciennes FC – LOSC Lille\nCoup d’env
- oi dimanche 20 décembre à 14:45\, heure de Paris.\nLa page du match : h
- ttps://baromatch.fr/matchs/valenciennes-lille-2026-12-20/
-URL:https://baromatch.fr/matchs/valenciennes-lille-2026-12-20/
-STATUS:CONFIRMED
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
 UID:cmwjbtstj002oi2y6yaasqdbf@baromatch.fr
-DTSTAMP:20261116T215824Z
-SEQUENCE:0
+DTSTAMP:20261220T171729Z
+SEQUENCE:1
 DTSTART:20270103T161500Z
 DTEND:20270103T181500Z
 SUMMARY:Lille – Strasbourg
 DESCRIPTION:Ligue 1 · LOSC Lille – RC Strasbourg Alsace\nCoup d’envoi 
- dimanche 3 janvier à 17:15\, heure de Paris.
+ dimanche 3 janvier à 17:15\, heure de Paris.\nLa page du match : https:/
+ /baromatch.fr/matchs/lille-strasbourg-2027-01-03/
+URL:https://baromatch.fr/matchs/lille-strasbourg-2027-01-03/
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT

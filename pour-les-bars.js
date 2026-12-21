@@ -1209,3 +1209,32 @@
   document.documentElement.setAttribute("data-vu-vivant", "");
   [].forEach.call(vus, function (v) { observateur.observe(v); });
 })();
+
+/* Les écrans de la porte et de la Console (« La porte et la Console, dans ta main ») : trois images de 25 à 33 Ko,
+   sous le premier écran. Le HTML les garde dans un <noscript data-ecrans> (sans script, le navigateur les montre et les
+   charge comme toute image) ; avec ce script, elles ne sont demandées que quand leur bloc approche de l’écran (600 px
+   avant). Le chargement paresseux du navigateur ne suffit pas : à 1 250 px du bas de l’écran il les demande déjà,
+   et le bloc est à 800 px du premier écran. La place des écrans est gardée par le style (aspect-ratio), rien ne bouge
+   quand l’image arrive. */
+(function () {
+  "use strict";
+  var notes = document.querySelectorAll("noscript[data-ecrans]");
+  if (!notes.length) return;
+  function poser(note) {
+    if (!note.parentNode) return;
+    note.insertAdjacentHTML("beforebegin", note.textContent);
+    note.parentNode.removeChild(note);
+  }
+  if (typeof window.IntersectionObserver !== "function") {
+    [].forEach.call(notes, poser);
+    return;
+  }
+  var observateur = new window.IntersectionObserver(function (entrees) {
+    entrees.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      observateur.unobserve(e.target);
+      poser(e.target.querySelector("noscript[data-ecrans]"));
+    });
+  }, { rootMargin: "600px 0px" });
+  [].forEach.call(notes, function (note) { observateur.observe(note.closest(".outil__ecran")); });
+})();

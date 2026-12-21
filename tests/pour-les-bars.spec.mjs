@@ -168,8 +168,10 @@ test.describe('ce que la page dit', () => {
 
   // Après la relecture « trois visiteurs » (28 octobre 2026) : les conditions d’abord, puis ce que ça change, comment
   // démarrer, ce que tu vois des fans, les questions et le formulaire. La soirée se raconte une fois, dans la salle.
-  // Depuis le 15 décembre 2026, le kit du soir de match (gratuit, sans compte) suit « Pour démarrer ».
-  test('les sections dans l’ordre : ouverture (la valeur, ta salle, ce soir en démo), les conditions, pour démarrer, le kit, questions, formulaire', async ({ page }) => {
+  // Depuis le 15 décembre 2026, le kit du soir de match (gratuit, sans compte) suit « Pour démarrer ». Le 21 décembre 2026,
+  // « La porte et la Console, dans ta main. » (les deux écrans de démonstration, et la réponse au fan qui ne vient pas)
+  // vient juste après l’ouverture.
+  test('les sections dans l’ordre : ouverture (la valeur, ta salle, ce soir en démo), la porte et la Console, les conditions, pour démarrer, le kit, questions, formulaire', async ({ page }) => {
     await page.goto(PAGE);
     const sections = await page.$$eval('main > section', (liste) => liste.map((s) => ({
       id: s.id,
@@ -177,6 +179,7 @@ test.describe('ce que la page dit', () => {
     })));
     const ATTENDUES = [
       'Les soirs de match, ton bar sur Baromatch.',
+      'La porte et la Console, dans ta main.',
       'Les conditions',
       'Pour démarrer',
       'Ton kit du soir de match',
@@ -186,7 +189,8 @@ test.describe('ce que la page dit', () => {
     expect(sections.map((s) => s.titre).filter((t) => ATTENDUES.includes(t))).toEqual(ATTENDUES);
     expect(sections.find((s) => s.titre === 'Pour démarrer').id).toBe('comment');
     expect(sections.find((s) => s.titre === 'Ton kit du soir de match').id).toBe('kit');
-    expect(sections.map((s) => s.titre)).toHaveLength(6);
+    expect(sections.find((s) => s.titre === 'La porte et la Console, dans ta main.').id).toBe('outils');
+    expect(sections.map((s) => s.titre)).toHaveLength(7);
     // La soirée n’est plus racontée une deuxième fois heure par heure.
     await expect(page.locator('.horaire')).toHaveCount(0);
     expect(sections.find((s) => s.titre === 'Propose ton bar').id).toBe('proposer');

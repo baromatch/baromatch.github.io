@@ -5,7 +5,7 @@
 // generateur/images/rendu.mjs, que seule l’Action installe, les imprime sur une photo de carton : sans lui, chaque page garde
 // l’image générale du site.
 // Une affiche par sorte de page : un match ; « Ce soir » ; un club et une compétition dans l’index ; la semaine ; une
-// ville ; un arrondissement de Paris ; un bar ; l’affiche de la semaine à imprimer. Les autres pages gardent l’image
+// ville ; un arrondissement de Paris ; un bar ; l’affiche de la semaine à imprimer ; l’agenda. Les autres pages gardent l’image
 // générale.
 // Les chiffres sont les vrais : le nombre de vrais bars publiés qui diffusent le match, jamais « 0 bar ». Sans vrai bar,
 // l’affiche ne promet rien : le match, son jour et son heure ; la ville, sans « Où regarder le match ». Ni écusson, ni
@@ -182,6 +182,15 @@ const SORTES = {
     return {
       plaque: plaqueDe(cartons) ?? 'un', titre: textes.semaine.titre, ligne: dates, cartons: cartons.length ? cartons : [cartonDeMarque(textes, textes.carton.marque)], ...lueurs(montres),
       alt: phrase(`${enPhrase(textes.semaine.titre)}, ${minuscule(dates)}`, montres.map((m) => `${nomCourt(m)}, ${quandEnLettres(m.debut, m.heureConfirmee)}`).join(' ; ')),
+    };
+  },
+  // Ton club dans ton agenda : le prochain match de Ligue 1 sur un sous-bock, comme une page de calendrier (sa date en grand).
+  agenda: ({ prochain, maintenant }, textes) => {
+    const t = textes.agenda;
+    const match = prochain && matchDessinable(prochain) ? prochain : null;
+    return {
+      plaque: 'un', titre: t.titre, ligne: t.ligne, cartons: [match ? carton({ ...match, heureConfirmee: false }, { textes, maintenant, noms: true }) : cartonDeMarque(textes, textes.carton.marque)], ...lueurs(match ? [match] : []),
+      alt: phrase(enPhrase(t.titre), match && remplir(t.prochain, { match: nomCourt(match), jour: jourEnLettres(match.debut) })),
     };
   },
   // L’affiche de la semaine, celle qu’on envoie à un bar : ce qu’elle est, ses vraies dates, gratuite. Jamais

@@ -19,7 +19,7 @@ import { ORIGINE } from './jsonld.mjs';
 export const FICHIER_ETAT = 'regarder-le-match/etat.json';
 export const PLAN = 'sitemap.xml';
 const DOSSIERS = ['matchs', 'regarder-le-match', 'bar', 'en'];
-const PERMIS = /^(?:(?:matchs|regarder-le-match|bar)\/(?:[a-z0-9-]+\/)*(?:index\.html|badge\.svg|partage\.jpg)|ce-soir\/(?:index\.html|partage\.jpg)|matchs\/affiche\/story(?:-apercu)?\.png|matchs\/[a-z0-9-]+\/match\.ics|agenda\/(?:index\.html|[a-z0-9-]+\.ics)|en\/(?:[a-z0-9-]+\/)*index\.html)$/;
+const PERMIS = /^(?:(?:matchs|regarder-le-match|bar)\/(?:[a-z0-9-]+\/)*(?:index\.html|badge\.svg|partage\.jpg)|ce-soir\/(?:index\.html|partage\.jpg)|matchs\/affiche\/story(?:-apercu)?\.png|matchs\/[a-z0-9-]+\/match\.ics|agenda\/(?:index\.html|partage\.jpg|[a-z0-9-]+\.ics)|en\/(?:[a-z0-9-]+\/)*index\.html)$/;
 
 // L’image qu’on partage était partage.png jusqu’au 21 décembre 2026 : le générateur n’en écrit plus, il efface celles qui
 // restent (son premier passage les trouve dans l’état).

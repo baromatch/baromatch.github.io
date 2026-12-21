@@ -73,7 +73,7 @@ const dossierVide = () => {
 test.afterAll(() => { for (const dossier of dossiers) rmSync(dossier, { recursive: true, force: true }); });
 
 // Les sortes de pages qui ont leur affiche ; toutes les autres gardent l’image générale du site.
-const SORTES = ['match', 'ce-soir', 'club', 'competition', 'semaine', 'ville', 'arrondissement', 'bar', 'affiche'];
+const SORTES = ['match', 'ce-soir', 'club', 'competition', 'semaine', 'ville', 'arrondissement', 'bar', 'affiche', 'agenda'];
 
 test.describe('les affiches', () => {
   let sortie;
@@ -92,7 +92,7 @@ test.describe('les affiches', () => {
     const pageDeLImage = (image) => pageDe(image.chemin.replace(/partage\.jpg$/, ''));
     expect([...new Set(images.map((f) => pageDeLImage(f).type))].sort()).toEqual([...SORTES].sort());
     for (const image of images) {
-      expect(image.chemin).toMatch(/^\/(?:(?:matchs|regarder-le-match|bar)\/(?:[a-z0-9-]+\/)*|ce-soir\/)partage\.jpg$/);
+      expect(image.chemin).toMatch(/^\/(?:(?:matchs|regarder-le-match|bar)\/(?:[a-z0-9-]+\/)*|ce-soir\/|agenda\/)partage\.jpg$/);
       const lu = lireJpeg(path.join(sortie, image.chemin));
       expect(lu, image.chemin).toEqual({ jpeg: true, largeur: 1200, hauteur: 630, poids: expect.any(Number) });
       expect(lu.poids, image.chemin).toBeLessThanOrEqual(POIDS_MAX);
@@ -108,9 +108,9 @@ test.describe('les affiches', () => {
       expect(chemins.filter((c) => deCetteSorte.some((f) => f.chemin === c))).toEqual(deCetteSorte.filter((f) => f.indexable).map((f) => f.chemin).sort());
       expect(deCetteSorte.some((f) => f.indexable) && deCetteSorte.some((f) => !f.indexable), type).toBe(true);
     }
-    // L’affiche d’un bar (une feuille à imprimer), l’index des villes, l’agenda, les guides en anglais et une page de match
-    // passé : l’image générale.
-    for (const chemin of ['bar/le-zinc-des-amis-paris-11/affiche/index.html', 'regarder-le-match/index.html', 'agenda/index.html', 'en/index.html', 'matchs/club/auxerre/index.html']) {
+    // L’affiche d’un bar (une feuille à imprimer), l’index des villes, les guides en anglais et la page d’un club hors de l’index :
+    // l’image générale.
+    for (const chemin of ['bar/le-zinc-des-amis-paris-11/affiche/index.html', 'regarder-le-match/index.html', 'en/index.html', 'matchs/club/auxerre/index.html']) {
       expect(meta(lire(chemin), 'og:image'), chemin).toEqual([IMAGE_DU_SITE]);
       expect(existsSync(path.join(sortie, chemin.replace(/index\.html$/, 'partage.jpg'))), chemin).toBe(false);
     }
@@ -211,6 +211,12 @@ test.describe('les affiches', () => {
     // Un bar : son nom sur le sous-bock ; à gauche, le match qu’il annonce, ou qu’il diffuse le match.
     expect(carteDe('/bar/le-zinc-des-amis-paris-11/')).toMatchObject({ plaque: 'un', surtitre: 'Prochain match', titre: ['PSG', 'Barça'], ligne: 'Samedi 24 octobre · 21:00', cartons: [{ sorte: 'mots', mots: 'Le Zinc des Amis', haut: 'Paris 11e', bas: 'Baromatch' }] });
     expect(carteDe('/bar/au-bon-coin-lyon-2/')).toMatchObject({ titre: ['On diffuse', 'le match'], cartons: [{ sorte: 'mots', mots: 'Au Bon Coin', haut: 'Lyon 2e' }], alt: 'Au Bon Coin, Lyon 2e. On diffuse le match.' });
+    // L’agenda : ce que la page propose, et la date du prochain match de Ligue 1 en grand sur le sous-bock, ses deux clubs et son jour.
+    expect(carteDe('/agenda/')).toMatchObject({
+      plaque: 'un', titre: ['Ton club', 'dans ton', 'agenda'], ligne: 'Chaque match, à l’heure de Paris',
+      cartons: [{ sorte: 'match', noms: true, haut: 'Vendredi', grand: '23 oct.', domicile: { court: 'Brest' }, exterieur: { court: 'Nice' } }],
+      alt: 'Ton club dans ton agenda. Prochain match de Ligue 1 : Brest – Nice, vendredi 23 octobre.',
+    });
     // L’affiche de la semaine, telle qu’un bar la reçoit : ce qu’elle est, les dates de sa semaine, gratuite. Ni
     // « sur Baromatch », ni place promise, ni un nombre de bars.
     const affiche = carteDe('/matchs/affiche/');
@@ -477,11 +483,11 @@ test.describe('les affiches', () => {
   });
 
   test('la liste blanche : partage.jpg à côté d’une page, rien d’autre ; l’ancien partage.png s’efface encore, et ne s’écrit plus', () => {
-    for (const permis of ['matchs/partage.jpg', 'matchs/psg-ol-2026-10-25/partage.jpg', 'matchs/club/psg/partage.jpg', 'regarder-le-match/paris/11e/partage.jpg', 'bar/le-zinc-des-amis-paris-11/partage.jpg', 'ce-soir/partage.jpg']) {
+    for (const permis of ['matchs/partage.jpg', 'matchs/psg-ol-2026-10-25/partage.jpg', 'matchs/club/psg/partage.jpg', 'regarder-le-match/paris/11e/partage.jpg', 'bar/le-zinc-des-amis-paris-11/partage.jpg', 'ce-soir/partage.jpg', 'agenda/partage.jpg']) {
       expect(estPermis(permis), permis).toBe(true);
       expect(estEffacable(permis), permis).toBe(true);
     }
-    for (const refuse of ['partage.jpg', 'img/partage.jpg', 'matchs/x/partage.jpeg', 'matchs/x/autre.jpg', 'tests/x/partage.jpg', 'matchs/../partage.jpg', 'ce-soir/x/partage.jpg', 'ce-soir/autre.jpg', 'en/partage.jpg', 'agenda/partage.jpg']) {
+    for (const refuse of ['partage.jpg', 'img/partage.jpg', 'matchs/x/partage.jpeg', 'matchs/x/autre.jpg', 'tests/x/partage.jpg', 'matchs/../partage.jpg', 'ce-soir/x/partage.jpg', 'ce-soir/autre.jpg', 'en/partage.jpg', 'agenda/psg/partage.jpg', 'agenda/autre.jpg']) {
       expect(estPermis(refuse), refuse).toBe(false);
       expect(estEffacable(refuse), refuse).toBe(false);
     }
@@ -698,7 +704,7 @@ test.describe('d’un passage à l’autre', () => {
     }
     // Les textes des affiches eux-mêmes (generateur/contenu/partage.json, hors du bloc « Partager ») : aucun non plus.
     const { bouton, _lisezMoi, ...dessines } = JSON.parse(readFileSync(path.join(racine, 'generateur/contenu/partage.json'), 'utf8'));
-    expect(Object.keys(dessines).sort()).toEqual(['affiche', 'arrondissement', 'bar', 'carton', 'ceSoir', 'club', 'competition', 'match', 'semaine', 'ville']);
+    expect(Object.keys(dessines).sort()).toEqual(['affiche', 'agenda', 'arrondissement', 'bar', 'carton', 'ceSoir', 'club', 'competition', 'match', 'semaine', 'ville']);
     for (const [sorte, cles] of Object.entries(dessines)) for (const [cle, texte] of Object.entries(cles)) expect([texte].flat().join(' '), `${sorte}.${cle}`).not.toMatch(RELATIFS);
     // Une affiche de chaque sorte, imprimée deux fois par deux rendus chargés à part : octet pour octet, la même.
     const sortes = [...new Map(vues.map((v) => [v.type, v])).values()];

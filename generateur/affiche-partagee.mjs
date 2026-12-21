@@ -186,7 +186,7 @@ const disposerA = (carte, coupe, taille, haut) => {
 // les lignes que sa carte lui donne (« Les matchs », « de la semaine »).
 const coupesDuTitre = (titre) => titre.reduce((toutes, groupe) => toutes.flatMap((debut) => coupesPropres(groupe).map((c) => [...debut, c])), [[]]);
 // La plus grande taille du titre, selon ce qu’il dit.
-const TITRE_MAX = { bar: 226, club: 300, ville: 290, competition: 240, arrondissement: 226, 'ce-soir': 150, semaine: 150, affiche: 132, fixe: 226 };
+const TITRE_MAX = { bar: 226, club: 300, ville: 290, competition: 240, arrondissement: 226, 'ce-soir': 150, semaine: 150, agenda: 190, affiche: 132, fixe: 226 };
 
 // Les mots d’une carte, tels que leurs polices les dessinent : une lettre qu’elles n’ont pas (« ş ») perd son accent.
 const dessinables = (carte) => {

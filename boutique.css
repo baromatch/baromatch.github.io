@@ -39,7 +39,7 @@
 .scene--boutique .boutique-promesses { display: block; margin: 0; }
 .scene--boutique .boutique-promesses li { padding: 8px 0 9px; border: 0; border-radius: 0; border-bottom: 1px solid rgba(20, 21, 31, 0.32); background: none; color: var(--encre); font-size: 0.9375rem; line-height: 1.25; }
 .scene--boutique .boutique-promesses li:last-child { border: 0; padding-bottom: 0; }
-.boutique-promesses strong { display: block; color: inherit; font-size: 1.5rem; line-height: 0.98; }
+.boutique-promesses strong { display: block; letter-spacing: -0.015em; color: inherit; font-size: 1.5rem; line-height: 0.98; }
 .scene--boutique .scene__mots { position: relative; z-index: 3; margin-top: auto; padding-top: 34px; }
 
 @media (max-width: 899.98px) and (max-height: 720px) {

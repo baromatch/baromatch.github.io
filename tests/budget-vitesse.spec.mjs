@@ -196,7 +196,11 @@ const PAGES = [
   { nom: 'page fixe (CGU)', chemin: '/cgu.html', budget: { requetes: 6, transfere: 143, js: 0, css: 87, images: 0 } },
   { nom: 'le guide (trouver un bar)', chemin: '/trouver-un-bar-qui-diffuse-le-match.html', budget: { requetes: 6, transfere: 143, js: 0, css: 87, images: 0 } },
   { nom: 'À propos', chemin: '/a-propos.html', budget: { requetes: 8, transfere: 176, js: 0, css: 99, images: 42 } },
-  { nom: 'Presse et partenariats', chemin: '/presse.html', budget: { requetes: 11, transfere: 226, js: 2, css: 102, images: 96 } },
+  // 21 décembre 2026, Presse passe sur la table, sous la lampe : la photo du kit (39 Ko), puis les petites photos du fond (le bois, le
+  // sous-bock, les deux cartes : 22 Ko) à la place de feuille.css, de feuille.js et des écrans qui arrivaient trop tôt. Mesuré : 13
+  // requêtes, 206 Ko transférés (226 permis avant), JS 2,3 (« Copier », le film dans sa carte), CSS 104 (carton.css, commune), images 61
+  // (96 permises avant).
+  { nom: 'Presse et partenariats', chemin: '/presse.html', budget: { requetes: 13, transfere: 208, js: 3, css: 106, images: 63 } },
   { nom: 'pour les bars', chemin: '/pour-les-bars.html', budget: { requetes: 9, transfere: 180, js: 67, css: 116, images: 4 } },
   { nom: 'pour les bars, en anglais', chemin: '/en/for-bars/', budget: { requetes: 9, transfere: 180, js: 67, css: 116, images: 4 } },
   // 21 décembre 2026, le temps qui reste avant le coup d’envoi (decompte.js, 0,9 Ko, une requête) : sur ces deux pages du scénario, qui

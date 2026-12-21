@@ -153,7 +153,7 @@ test.describe('la ligne du jour', () => {
 test.describe('les affiches de la semaine', () => {
   const lire = (b) => [...b.matchAll(/<li><a class="affiche" href="(\/matchs\/[a-z0-9-]+-(\d{4}-\d\d-\d\d)\/)">([\s\S]*?)<\/a><\/li>/g)].map(([, lien, jour, dedans]) => ({ lien, jour, dedans, dit: normaliser(dedans.replace(/<span class="tirage" aria-hidden="true">[\s\S]*?<\/span><span class="belle__noms">/, '').replace(/<span class="affiche__jour" aria-hidden="true">[^<]*<\/span>/, '').replace(/<[^>]+>/g, '')), vu: normaliser(/<span class="affiche__jour" aria-hidden="true">([^<]*)</.exec(dedans)[1]) }));
 
-  test('six au plus, dans l’ordre de la semaine, sans celui que la ligne montre ; le premier match de chaque coup d’envoi d’abord ; chacune dit son match, son jour et son heure', () => {
+  test('six au plus, dans l’ordre de la semaine, sans celui que la ligne montre ; ceux du même jour d’abord, le premier match de chaque coup d’envoi avant le second ; chacune dit son match, son jour et son heure', () => {
     const maintenant = Date.parse('2026-10-31T07:00:00Z');
     const b = bloc('2026-10-31T07:00:00Z');
     const affiches = lire(b);
@@ -164,9 +164,15 @@ test.describe('les affiches de la semaine', () => {
     const matchs = affiches.map((a) => site.donnees.matchs.find((m) => a.lien === `/matchs/${m.slug}/`));
     expect(matchs.every((m) => m && m.debut > maintenant && m.heureConfirmee && !m.statut)).toBe(true);
     expect(matchs.map((m) => m.debut)).toEqual(matchs.map((m) => m.debut).toSorted((x, y) => x - y));
-    // Autant de coups d’envoi différents que la semaine en offre : jamais deux affiches de la même heure s’il en reste une autre.
-    const libres = new Set(site.donnees.matchs.filter((m) => m.debut > maintenant && m.debut < maintenant + 7 * 86_400_000 && m.heureConfirmee && !m.statut && !duTableau.includes(`/matchs/${m.slug}/`)).map((m) => m.debut));
-    expect(new Set(matchs.map((m) => m.debut)).size).toBe(Math.min(AFFICHES_DE_L_ACCUEIL, libres.size));
+    // Le samedi 31 octobre a dix matchs : les six affiches sont à lui, à autant de coups d’envoi différents que ce jour en offre.
+    const libres = matchsDeLAccueil(site.donnees, maintenant).slice(1);
+    expect(libres.length).toBeGreaterThan(AFFICHES_DE_L_ACCUEIL);
+    for (const m of matchs) expect(libres).toContain(m);
+    expect(new Set(matchs.map((m) => m.debut)).size).toBe(Math.min(AFFICHES_DE_L_ACCUEIL, new Set(libres.map((m) => m.debut)).size));
+    // Un jour de deux matchs, la veille : le second, puis la semaine, à six coups d’envoi différents.
+    const veille = lire(bloc('2026-10-30T07:00:00Z')).map((a) => site.donnees.matchs.find((m) => a.lien === `/matchs/${m.slug}/`));
+    expect(veille[0]).toBe(matchsDeLAccueil(site.donnees, Date.parse('2026-10-30T07:00:00Z'))[1]);
+    expect(new Set(veille.map((m) => m.debut)).size).toBe(AFFICHES_DE_L_ACCUEIL);
     for (const [i, a] of affiches.entries()) {
       const m = matchs[i];
       const quand = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long' }).format(m.debut).replace(/ 1 /, ' 1er ');

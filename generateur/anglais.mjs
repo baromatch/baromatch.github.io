@@ -229,10 +229,13 @@ ${apres}`;
   const imageGenerale = { adresse: IMAGE, alt: t.imageAlt };
   const ajouter = (p) => {
     const rendue = { ...p, langue: 'en', partage: p.partage ?? false };
-    sortie.push({ ...rendue, contenu: page({ cadre, marque, avecPresse, textesDuPartage: { bouton: t.partage }, ...rendue, image: p.image ?? imageGenerale }) });
+    // « 8:45 pm » ne se coupe pas : dans le contenu, une espace insécable entre l’heure et « pm ».
+    const ecrire = (image) => page({ cadre, marque, avecPresse, textesDuPartage: { bouton: t.partage }, ...rendue, image })
+      .replace(/<main [\s\S]*<\/main>/, (main) => main.replace(/(\d) (?=[ap]m\b)/g, '$1\u00a0'));
+    sortie.push({ ...rendue, contenu: ecrire(p.image ?? imageGenerale) });
     // L’image de la jumelle française n’existe que si sa page passe le contrôle : la version avec l’image générale est
     // prête (lierLesLangues la prend sinon).
-    if (p.image) sortie.at(-1).sansImageDeLaJumelle = page({ cadre, marque, avecPresse, textesDuPartage: { bouton: t.partage }, ...rendue, image: imageGenerale });
+    if (p.image) sortie.at(-1).sansImageDeLaJumelle = ecrire(imageGenerale);
   };
   // Les deux guides d’une compétition : leurs textes, leur nom dans le fil, leur adresse. Leur titre ne parle de bars que s’ils en ont.
   const GUIDES = {
@@ -309,8 +312,9 @@ ${apres}`;
   // « Tonight, Tuesday 22 December » pour le jour même.
   const aujourdhui = jourDeParis(maintenant);
   const parJour = (matchs, { grand = false, sansCompetition = false } = {}) => {
-    // Sans sa compétition, une ligne commence par ce qui la suit : sans « · ».
-    const ligne = (m) => rangDuMatch(m, { avecPage: aUnePage(m), sousUnJour: true, sansCompetition, langue: 'en', suite: sansCompetition ? etatDuMatch(m).replace(/^ · /, '') : etatDuMatch(m) });
+    // Sans sa compétition, ou quand ses bars ont leur ligne (club.css, .regarder-compte), une ligne se passe de « · ».
+    const suite = (m) => (sansCompetition || (grand && !m.statut) ? etatDuMatch(m).replace(/^ · /, sansCompetition ? '' : ' ') : etatDuMatch(m));
+    const ligne = (m) => rangDuMatch(m, { avecPage: aUnePage(m), sousUnJour: true, sansCompetition, langue: 'en', suite: suite(m) });
     const [ouverts, plis] = [[], []];
     let avant = 0;
     for (const jour of new Set(matchs.map((m) => jourDeParis(m.debut)))) {
@@ -325,8 +329,8 @@ ${apres}`;
       if (ouvert) ouverts.push(`${date}\n${lignes}`);
       else plis.push(`<details class="${grand ? 'pli' : 'question'}"><summary>${grand ? date : `<span>${enLettres}</span>`} <small>${e(nombre(duJour.length, t.guide.matchs, t.guide.matchsPluriel))}</small></summary>\n${lignes}\n</details>`);
     }
-    const suite = plis.join('\n');
-    return [...ouverts, suite && !grand ? `<div class="questions">\n${suite}\n</div>` : suite].filter(Boolean).join('\n');
+    const ensuite = plis.join('\n');
+    return [...ouverts, ensuite && !grand ? `<div class="questions">\n${ensuite}\n</div>` : ensuite].filter(Boolean).join('\n');
   };
   // avecBars : les vrais bars de Paris qui montrent un match du guide (sa description) ; montres : ceux que la page montre.
   const ajouterUnGuide = ({ textes: tg, titrePage: nomDeLaPage, matchs, bars, montres, nom, ...p }) => {

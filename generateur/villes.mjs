@@ -24,8 +24,7 @@ import { encre, feuille, galet, lieux, rangDuMatch, rangs, scene, sommaire, titr
 import { accorder, capitale, echapper as e } from './texte.mjs';
 import { villeATOucher } from './ville-en-carton.mjs';
 
-// Leurs styles. Le sous-bock du pied (7,6 Ko) attend qu’on s’en approche sur Paris et ses arrondissements, qui n’en montrent pas d’autre
-// (ville.css, content-visibility). La feuille commune, puis celle de l’objet de la page : le plan de Paris, la pièce d’un arrondissement, les sous-bocks des autres villes.
+// Leurs styles : la feuille commune, puis celle de l’objet de la page : le plan de Paris, la pièce d’un arrondissement, les sous-bocks des autres villes.
 const FEUILLE_DE_LA_VILLE = '/ville.css';
 export const FEUILLES_DE_PARIS = [FEUILLE_DE_LA_VILLE, '/paris.css'];
 export const FEUILLES_D_UN_ARRONDISSEMENT = [FEUILLE_DE_LA_VILLE, '/arrondissement.css'];

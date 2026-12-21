@@ -21,13 +21,13 @@ import { fabriquerLesAgendas } from './agenda.mjs';
 import { badgeDuBar } from './badge.mjs';
 import { chargerLeRendu } from './images/rendu.mjs';
 import { chargerLeQr } from './qr.mjs';
-import { cheminDeLImage, empreinteDuDessin, lesPolices, POIDS_MAX, svgDeLaCarte } from './partage.mjs';
+import { cheminDeLImage, empreinteDuDessin, lesPolices, POIDS_MAX } from './partage.mjs';
 import { CHEMIN_DE_L_APERCU, CHEMIN_DE_LA_STORY, LARGEUR_DE_L_APERCU, LARGEUR_STORY, svgDeLaStory } from './story.mjs';
 import { RACINE } from './contenu.mjs';
 import { jourDeParis } from './heure.mjs';
 import { adresseDe } from './jsonld.mjs';
 import {
-  anciensDe, effacerUnFichier, ecrireUnFichier, empreinte, estPermis, FICHIER_ETAT, fichierDuChemin, lireLEtat, nouveauPlan, nouvelEtat, PLAN, texteDeLEtat,
+  anciensDe, effacerUnFichier, ecrireUnFichier, empreinte, estEffacable, estPermis, FICHIER_ETAT, fichierDuChemin, lireLEtat, nouveauPlan, nouvelEtat, PLAN, texteDeLEtat,
 } from './etat.mjs';
 import { traiterLesRefus } from './refus.mjs';
 import { construireEnMemoire } from './site.mjs';
@@ -113,20 +113,19 @@ export const construire = async ({
     });
   }
 
-  // L’image de partage de chaque page de match, de ville, de bar, de « Ce soir » et de l’affiche de la semaine, à côté
-  // d’elle. Son empreinte est celle de son dessin (le SVG et le rendu) : un dessin inchangé dont le fichier est là n’est
-  // ni refait ni réécrit (contenu null). La tête de la page l’annonce avec sa version, le début de cette même empreinte
-  // (partage.mjs, imageDeLaCarte) : « partage.png?v=… » ne change que si l’image change. Une page neutre n’en a pas
-  // (l’image générale du site) : l’image de la page refusée part avec elle.
+  // L’affiche de chaque page qui a la sienne (partage.mjs dit lesquelles), à côté d’elle. Son empreinte est celle de son
+  // dessin (ses calques et le rendu) : un dessin inchangé dont le fichier est là n’est ni refait ni réécrit (contenu
+  // null). La tête de la page l’annonce avec sa version, le début de cette même empreinte (partage.mjs, imageDeLaCarte) :
+  // « partage.jpg?v=… » ne change que si l’affiche change. Une page neutre n’en a pas (l’image générale du site) :
+  // l’affiche de la page refusée part avec elle.
   if (charge.rendu) {
-    for (const p of site.pages.filter((x) => x.carte)) {
+    for (const p of site.pages.filter((x) => x.imageDePartage)) {
       const chemin = cheminDeLImage(p.chemin);
-      const svg = svgDeLaCarte(p.carte, { verre: site.cadre.verre });
-      const marque = empreinteDuDessin(svg, charge.rendu.signature);
+      const { empreinte: marque, dessin } = p.imageDePartage;
       const deja = precedent.pages?.[chemin]?.empreinte === marque && existsSync(path.join(sortie, fichierDuChemin(chemin)));
-      const png = deja ? null : charge.rendu.rendre(svg);
-      if (png && png.length > POIDS_MAX) journal(`avertissement : ${chemin} pèse ${Math.round(png.length / 1024)} Ko (plus de ${POIDS_MAX / 1024} Ko)`);
-      fichiers.push({ chemin, type: 'partage', cle: p.cle, indexable: false, empreinte: marque, contenu: png });
+      const affiche = deja ? null : charge.rendu.imprimer(dessin);
+      if (affiche && affiche.length > POIDS_MAX) journal(`avertissement : ${chemin} pèse ${Math.round(affiche.length / 1024)} Ko (plus de ${POIDS_MAX / 1024} Ko)`);
+      fichiers.push({ chemin, type: 'partage', cle: p.cle, indexable: false, empreinte: marque, contenu: affiche });
     }
   }
 
@@ -193,7 +192,7 @@ export const construire = async ({
 
   // Chaque chemin vérifié avant d’écrire le moindre fichier : un seul hors de la liste blanche (une adresse vide, des
   // capitales, « .. »), et rien n’est écrit.
-  const refuses = [...fichiers.map((f) => f.chemin), ...supprimees].filter((chemin) => !estPermis(fichierDuChemin(chemin)));
+  const refuses = [...fichiers.map((f) => f.chemin).filter((chemin) => !estPermis(fichierDuChemin(chemin))), ...supprimees.filter((chemin) => !estEffacable(fichierDuChemin(chemin)))];
   if (refuses.length) throw new Error(`Chemins refusés (hors de la liste blanche du générateur), rien n’est écrit : ${refuses.join(', ')}`);
 
   // Tout est prêt et contrôlé : seulement maintenant, l’écriture.

@@ -41,7 +41,7 @@ export const construireEnMemoire = async ({
   // « Où regarder les matchs de … » (/matchs/club/…/ et /matchs/competition/…/) : chaque club des compétitions suivies
   // (clubs.mjs, et ceux que l’état garde : anciens) et chaque compétition de la liste (suivre.mjs), leurs matchs à venir
   // et les vrais bars qui les diffusent.
-  pages.push(...fabriquerLesPagesSuivies({ donnees, contenu, cadre, avecPresse, pages, anciens }));
+  pages.push(...fabriquerLesPagesSuivies({ donnees, contenu, cadre, avecPresse, pages, anciens, images }));
   // « Ton club dans ton agenda » (/agenda/) : la page ; ses fichiers d’agenda s’écrivent à côté (construire.mjs).
   pages.push(fabriquerLaPageAgenda({ donnees, contenu, cadre, avecPresse }));
   // Les affiches à imprimer (affiche.mjs), seulement avec l’encodeur des QR codes (qr.mjs) : sinon, aucune.

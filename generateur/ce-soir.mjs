@@ -20,7 +20,7 @@ import { accorder, capitale, echapper as e, enumerer } from './texte.mjs';
 import { adresseDe, ancreDeLaSoiree, cheminDuBar, cheminDuMatch, filDAriane, pageWeb } from './jsonld.mjs';
 import { appel, appelSurPlace, carteDuBar, commentCaMarche, corpsEnDeuxColonnes, enAttenteDesBars, fil, insignesDuMatch, ligneDeListe, ligneDeMatch, page, quand, quoi, REPERE_DU_PARTAGE, SCRIPT_DES_PLACES, tuTiensUnBar } from './gabarits.mjs';
 import { barsParVille, description, titre } from './pages.mjs';
-import { carteDessinable, imageDeLaCarte, lignesDeLaCarte } from './partage.mjs';
+import { afficheDeLaPage } from './partage.mjs';
 import { FEUILLE_DU_PLAN, planDeParis } from './plan.mjs';
 import { insigne, TAILLES } from './insigne.mjs';
 import { COUP_D_ENVOI_DE_PARIS, quandOuTableau, tableauPossible } from './tableau.mjs';
@@ -270,13 +270,11 @@ ${piles.map(({ d, matchs, disques }) => {
     ? [listeDesMatchs(moment.matchs, ceSoir.filter(aUnePage))]
     : [listeDesMatchs(t.prochains, prochains)];
 
-  // L’image de partage : tous les matchs de ce jour-là, finis ou pas (pas celui de la veille qui se joue encore après
-  // minuit) : elle reste la même toute la journée, tant que les matchs et les bars du jour ne changent pas.
-  const partage = { sorte: 'ce-soir', jour: maintenant, matchs: donnees.matchs.filter((m) => jourDeParis(m.debut) === aujourdhui).sort(parDebut) };
-  // Une carte que les polices de l’image ne dessinent pas en entier (un match en cyrillique) : l’image générale du site.
-  const lignes = lignesDeLaCarte(partage, undefined, textes);
-  const carte = carteDessinable(lignes) ? lignes : null;
-  const image = images && carte ? imageDeLaCarte(chemin, carte, { verre: cadre.verre, signature: images.signature }) : null;
+  // Son affiche : les matchs de ce jour-là, finis ou pas (pas celui de la veille qui se joue encore après minuit) : elle
+  // reste la même toute la journée, tant que les matchs et les bars du jour ne changent pas. Un jour dont aucun match ne
+  // s’écrit avec les polices de l’affiche (un seul match, en cyrillique) : l’image générale du site.
+  const partage = { sorte: 'ce-soir', jour: maintenant, maintenant, matchs: donnees.matchs.filter((m) => jourDeParis(m.debut) === aujourdhui).sort(parDebut) };
+  const { carte, image } = afficheDeLaPage(chemin, partage, { images, textes });
 
   // Les bars que la page nomme (leurs cartes, et ceux des prochains soirs au bar), gardés dans l’état comme pour toute
   // page qui nomme des bars : refusée au passage où l’un d’eux est retiré, sa version précédente ne reste pas (refus.mjs).

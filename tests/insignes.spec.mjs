@@ -17,7 +17,8 @@ import { chargerLeContenu } from '../generateur/contenu.mjs';
 import { clubDe, indexerLesClubs } from '../generateur/donnees.mjs';
 import { chainesNouvelles, chargerTypescript, declarationsInconnues, ecartsDeLaTable, MODULES_REMPLACES, reduireUneSource, refusDesNouveautes, TETE_DE_LA_TABLE, transpiler, USAGE } from '../generateur/outils/insignes/exporter.mjs';
 import { bandesDe, CLUBS_DE_DEMO, deplierLesDessins, identifiantsUniques, insigne, insigneDeFiche, paireDInsignes, partagerLesDessins, TAILLES } from '../generateur/insigne.mjs';
-import { svgDeLaCarte } from '../generateur/partage.mjs';
+import { disposer } from '../generateur/affiche-partagee.mjs';
+import { dessinDeLaCarte } from '../generateur/partage.mjs';
 import * as badge from '../generateur/insignes/badge.mjs';
 import * as specs from '../generateur/insignes/specs.mjs';
 import { chargerLeQr } from '../generateur/qr.mjs';
@@ -688,30 +689,30 @@ test.describe('les pages générées : les insignes là où l’appli les montre
     }
   });
 
-  test('chaque image de partage, du scénario et de la semaine des planches : son texte dessiné en entier ; celle d’un match dit ce que dit son texte alternatif', async () => {
+  test('chaque affiche partagée, du scénario et de la semaine des planches : les mots de sa carte dessinés en entier, dans l’ordre, et rien d’autre ; celle d’un match dit ce que dit son texte alternatif', async () => {
     const scenario = await construireEnMemoire({ source: `scenario:${SCENARIO}`, maintenant: MAINTENANT_DU_SCENARIO, racine, contenu: contenuDuScenario() });
     const decoder = (t) => t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
-    const plat = (t) => t.replace(/\u00A0/g, ' ').toLocaleLowerCase('fr-FR');
+    // Une ligne coupée à son point du milieu le perd (« Samedi 31 octobre », puis « Heure à confirmer »).
+    const plat = (t) => t.replace(/\u00A0/g, ' ').replace(/ ·/g, '').toLocaleLowerCase('fr-FR');
     let matchs = 0;
     for (const s of [site, scenario]) {
       const cartes = s.pages.filter((p) => p.carte);
-      expect(cartes.length).toBeGreaterThan(5);
+      expect(cartes.length).toBeGreaterThan(25);
       for (const p of cartes) {
-        const svg = svgDeLaCarte(p.carte, { verre: s.cadre.verre });
-        const dessine = [...svg.matchAll(/<text [^>]*>([^<]*)<\/text>/g)].map(([, t]) => decoder(t)).filter((t) => t !== 'Baromatch');
-        const lignes = ['surtitre', 'titre', 'ligne', 'ambre'].map((cle) => p.carte[cle]).filter(Boolean);
-        // Le titre peut tenir sur deux lignes : le texte dessiné, bout à bout, est celui des lignes de la carte.
-        expect(dessine.join(' '), p.chemin).toBe(lignes.join(' '));
-        if (!p.carte.insignes) continue;
+        const { carte } = p;
+        const dessine = [...dessinDeLaCarte(carte).lettres.matchAll(/<text [^>]*>([^<]*)<\/text>/g)].map(([, t]) => decoder(t));
+        const mots = [carte.surtitre, ...carte.titre, carte.annonce, carte.affiche, ...(carte.programme ?? []).flatMap((m) => [m.heure, m.nom]), carte.reste, carte.ligne, carte.fort].filter(Boolean);
+        expect(plat(dessine.join(' ')), p.chemin).toBe(plat(mots.join(' ')));
+        if (p.type !== 'match') continue;
         matchs += 1;
-        for (const l of lignes) expect(plat(p.carte.alt), `${p.chemin} : « ${l} »`).toContain(plat(l));
+        for (const mot of mots) expect(plat(carte.alt), `${p.chemin} : « ${mot} »`).toContain(plat(mot));
       }
     }
     expect(matchs).toBeGreaterThan(8);
-    // « Samedi 31 octobre · heure à confirmer » ne tient pas entre deux insignes de 160 px : ils sont plus petits.
+    // « Samedi 31 octobre · heure à confirmer » ne tient pas sur une ligne, à côté du sous-bock : deux lignes, coupées au point.
     const olAngers = scenario.pages.find((p) => p.chemin === '/matchs/ol-angers-2026-10-31/');
     expect(olAngers.carte.ligne).toBe('Samedi 31 octobre · heure à confirmer');
-    expect(svgDeLaCarte(olAngers.carte, { verre: scenario.cadre.verre })).toMatch(/<svg x="112" y="\d+(?:\.\d+)?" width="128" height="128" viewBox="0 0 200 200">/);
+    expect(disposer(olAngers.carte).filter((l) => l.cle === 'ligne').map((l) => l.texte)).toEqual(['Samedi 31 octobre', 'Heure à confirmer']);
   });
 
   // Le fond d’un insigne, lu dans son dessin : sur un fond clair, chaque insigne a son filet d’encre à 60 % (un club, un
@@ -760,16 +761,49 @@ test.describe('les pages générées : les insignes là où l’appli les montre
     expect(horsDuTheme({ ...match, contenu: autreTheme }).length).toBeGreaterThan(2);
   });
 
-  test('l’image de partage d’un match : les deux insignes de l’appli à 160 px, sur la nuit, la saison écrite', () => {
+  // L’affiche d’un match, et celle d’un club : les insignes de l’appli, imprimés sur le carton. Chaque forme de l’insigne
+  // (son motif, ses couleurs, ses trois lettres) y est, telle que l’appli la dessine ; son papier, son grain et ses ombres
+  // n’y sont pas : le carton est une photo, il a les siens.
+  test('les insignes d’une affiche : le motif, les couleurs et les lettres de l’appli, en encre, la saison écrite ; aucun papier', () => {
+    const formesDe = (svg, couleurs) => [...svg.matchAll(/<(?:path|circle|rect) [^>]*\/>/g)].map(([forme]) => forme).filter((forme) => couleurs.some((c) => forme.includes(`fill="${c}"`)));
     const page = site.pages.find((p) => p.chemin === '/matchs/le-havre-psg-2026-10-30/');
-    expect(page.carte.insignes).toEqual({ domicile: { slug: 'le-havre-ac', cle: 'le-havre', nom: 'Le Havre AC' }, exterieur: { slug: 'paris-saint-germain', cle: 'psg', nom: 'Paris Saint-Germain' }, saison: '26/27' });
-    const svg = svgDeLaCarte(page.carte, { verre: site.cadre.verre });
-    // À 64 px des bords de la carte (x 48, largeur 1104), au milieu de la hauteur du texte (de 150 à 538).
-    expect(svg).toContain(`<svg x="928" y="264" width="160" height="160" viewBox="0 0 200 200">${sansRacine(REFERENCES['paris-saint-germain@160/night'])}</svg>`);
-    expect(svg).toMatch(/<svg x="112" y="264" width="160" height="160" viewBox="0 0 200 200">/);
-    expect(svg).not.toMatch(/<image|href=|aria-hidden/);
-    // Sans les insignes (une autre sorte de page), la carte reste celle d’avant.
-    expect(svgDeLaCarte({ ...page.carte, insignes: undefined }, { verre: site.cadre.verre })).not.toContain('width="160"');
+    const [carton] = page.carte.cartons;
+    expect(carton).toMatchObject({ domicile: { slug: 'le-havre-ac', cle: 'le-havre', nom: 'Le Havre AC' }, exterieur: { slug: 'paris-saint-germain', cle: 'psg', nom: 'Paris Saint-Germain' }, saison: '26/27' });
+    const { encre } = dessinDeLaCarte(page.carte);
+    // Le bleu et le rouge du PSG, ses bandes et ses lettres : les formes mêmes de la référence de l’appli.
+    const psg = formesDe(REFERENCES['paris-saint-germain@160/night'], ['#004170', '#DA291C']);
+    expect(psg.length).toBeGreaterThanOrEqual(3);
+    for (const forme of psg) expect(encre).toContain(forme);
+    // Celui qui reçoit à gauche, l’autre à droite, à la même hauteur et de la même taille.
+    const insignes = [...encre.matchAll(/<svg x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)" viewBox="0 0 200 200">([\s\S]*?)<\/svg>/g)];
+    expect(insignes).toHaveLength(2);
+    const [havre, paris] = insignes;
+    expect(Number(havre[1]) + Number(havre[3])).toBeLessThan(Number(paris[1]));
+    expect([havre[2], havre[3], havre[4]]).toEqual([paris[2], paris[3], paris[4]]);
+    for (const forme of formesDe(insigne({ slug: 'le-havre-ac' }, { taille: 160, fond: 'light' }), ['#8BC4E5', '#003259'])) expect(havre[5]).toContain(forme);
+    for (const forme of psg) expect(paris[5]).toContain(forme);
+    expect(havre[5]).not.toContain('#DA291C');
+    // Le club : le même insigne, plus grand que chacun des deux.
+    const club = site.pages.find((p) => p.chemin === '/matchs/club/psg/');
+    const duClub = dessinDeLaCarte(club.carte).encre;
+    for (const forme of psg) expect(duClub).toContain(forme);
+    expect(duClub.match(/viewBox="2\.5 2\.5 195 195"/g)).toHaveLength(1);
+    // Aucun papier, aucun grain, aucune ombre : ils seraient imprimés par-dessus le vrai carton.
+    for (const dessin of [encre, duClub]) {
+      expect(dessin).not.toMatch(/#(?:E9DFC8|E2D6B8|F3EBD9|D2C5A8|FEFDFC)/i);
+      expect(dessin).not.toMatch(/<pattern|<radialGradient|rgba\(0,0,0/);
+      expect(dessin).not.toMatch(/<image|aria-hidden/);
+    }
+  });
+
+  test('un club que l’appli ne connaît pas : sur l’affiche de son match, les deux noms à la place des insignes, jamais un seul disque', async () => {
+    const { lignesDeLaCarte } = await import('../generateur/partage.mjs');
+    const lens = { slug: 'rc-lens', cle: 'lens', nom: 'RC Lens', court: 'Lens' };
+    const inconnu = { cle: 'us-du-coin', nom: 'US du Coin', court: 'US du Coin' };
+    const carte = lignesDeLaCarte({ sorte: 'match', soirees: [], maintenant: JEUDI, match: { debut: JEUDI, heureConfirmee: true, statut: null, competition: 'Coupe de France', domicile: inconnu, exterieur: lens } });
+    const { encre } = dessinDeLaCarte(carte);
+    expect(encre).not.toMatch(/<svg x="[\d.]+" y="[\d.]+" width="[\d.]+" height="[\d.]+" viewBox="0 0 200 200">/);
+    expect([...encre.matchAll(/<text x="100"[^>]*>([^<]*)<\/text>/g)].map(([, t]) => t)).toEqual(['US du Coin', 'Lens', '10:00']);
   });
 });
 

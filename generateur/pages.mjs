@@ -17,7 +17,7 @@ import { aSonFichier, blocDuMatch, clubsDeLigue1, lienVersLAgenda } from './agen
 import { lignesDuBadge } from './badge.mjs';
 import { listeDAttente } from './attente.mjs';
 import { appel, appelSurPlace, carteDuBar, commentCaMarche, corpsEnDeuxColonnes, enAttenteDesBars, fil, filDuSoir, insignesDeLEnTete, insignesDuMatch, ligneDeListe, ligneDeMatch, offre, page, quand, quoi, REPERE_DU_PARTAGE, statutDuMatch, tuTiensUnBar, atouts } from './gabarits.mjs';
-import { carteDessinable, imageDeLaCarte, lignesDeLaCarte } from './partage.mjs';
+import { afficheDeLaPage, datesEnLettres, TEXTES as TEXTES_DU_PARTAGE } from './partage.mjs';
 import { FEUILLE_DU_PLAN, planDeParis } from './plan.mjs';
 import { lienVersLArrondissement, pagesDesArrondissements, sectionDesArrondissements } from './quartiers.mjs';
 import { clubsDesPages } from './clubs.mjs';
@@ -114,13 +114,11 @@ export const fabriquerLesPages = ({
   const enCoursOuAVenir = (m) => m.debut + DUREE_MATCH_MS > maintenant;
   const pages = [];
   const commun = { cadre, marque, avecPresse };
-  // Une page qui se partage (partage : un match, une ville ou un bar) : ce que dit son image (carte), et l’image en
-  // aperçu quand le rendu des images est là (images). Une carte que les polices de l’image ne dessinent pas en entier
-  // (un nom en cyrillique) : pas d’image à elle, l’image générale du site.
+  // Une page qui a son affiche (partage.mjs) : ce qu’elle dit (carte), et l’affiche en aperçu quand le rendu des images est
+  // là (images). partage : un match, une ville ou un bar, avec le bloc « Partager » sur la page ; apercu : la semaine ou un
+  // arrondissement, l’affiche seule. Un nom que les polices ne dessinent pas : l’image générale du site.
   const ajouter = (p) => {
-    const lignes = p.partage ? lignesDeLaCarte(p.partage, undefined, textes) : null;
-    const carte = lignes && carteDessinable(lignes) ? lignes : null;
-    const image = carte && images ? imageDeLaCarte(p.chemin, carte, { verre: cadre.verre, signature: images.signature }) : null;
+    const { carte, image } = afficheDeLaPage(p.chemin, p.partage ?? p.apercu, { images, textes });
     pages.push({ ...p, carte, ...(image ? { imageDePartage: image } : {}), contenu: page({ ...commun, ...p, image }) });
   };
   const accueil = { nom: textes.fil.accueil, chemin: '/' };
@@ -335,6 +333,7 @@ ${corpsEnDeuxColonnes({
     );
     ajouter({
       type: 'semaine', cle: 'semaine', date: null, chemin, indexable, titre: titrePage, description: desc,
+      apercu: { sorte: 'semaine', dates: datesEnLettres(jours[0], jours.at(-1), TEXTES_DU_PARTAGE.semaine.dates), matchs: dansLaSemaine, maintenant },
       jsonld: [pageWeb({ type: 'CollectionPage', chemin, titre: titrePage, description: desc }), filDAriane(etapes)],
       corps: `${fil(etapes)}
 <header class="regarder-tete">
@@ -563,7 +562,7 @@ ${places.trimEnd()}`
     const { apercu } = lignesDuBadge({ bar, soiree: prochaine ?? null, maintenant, marque, textes });
     ajouter({
       type: 'bar', cle: bar.slug, date: null, chemin, indexable, titre: titrePage, description: desc, bar, soirees, barsNommes: [bar.id],
-      partage: { sorte: 'bar', bar, prochaine },
+      partage: { sorte: 'bar', bar, prochaine: soirees.find((s) => !s.match.statut) ?? null },
       memoire: { id: bar.id, ville: bar.ville, derniereSoiree: new Date(derniereSoiree).toISOString() },
       jsonld: [
         pageWeb({ chemin, titre: titrePage, description: desc, about: { '@id': `${adresseDe(chemin)}#bar` } }),

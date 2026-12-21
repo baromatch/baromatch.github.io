@@ -14,7 +14,7 @@ import path from 'node:path';
 import { inflateSync } from 'node:zlib';
 import { racine } from './outils/environnement.mjs';
 import { demarrerServeur } from './outils/serveur.mjs';
-import { construireLeSiteDExemple, contenuDuScenario, MAINTENANT_DU_SCENARIO, SCENARIO } from './outils/site-genere.mjs';
+import { construireLeSiteDExemple, contenuDuScenario, MAINTENANT_DU_SCENARIO, renduDesTests, SCENARIO } from './outils/site-genere.mjs';
 import { chargerLeContenu } from '../generateur/contenu.mjs';
 import { construire } from '../generateur/construire.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
@@ -307,7 +307,7 @@ test('construire écrit story.png (1080 × 1920) et story-apercu.png (540 × 960
   expect(estPermis('bar/x/story.png')).toBe(false);
   expect(estPermis('matchs/affiche/autre.png')).toBe(false);
   const sortie = await dossierDExemple();
-  const resultat = await construire({ source: sourcePleine(), sortie, maintenant: MAINTENANT_DU_SCENARIO, racine, contenu, qr, accepterLesSuppressions: true });
+  const resultat = await construire({ source: sourcePleine(), sortie, maintenant: MAINTENANT_DU_SCENARIO, racine, contenu, qr, rendu: await renduDesTests(), accepterLesSuppressions: true });
   expect(resultat.ecrits).toContain(CHEMIN_DE_LA_STORY);
   expect(resultat.ecrits).toContain(CHEMIN_DE_L_APERCU);
   const entiere = readFileSync(path.join(sortie, 'matchs', 'affiche', 'story.png'));
@@ -337,7 +337,7 @@ test('construire écrit story.png (1080 × 1920) et story-apercu.png (540 × 960
 
 test('refaite à l’identique : le même PNG, octet pour octet, et un second passage ne réécrit rien', async () => {
   const sortie = await dossierDExemple();
-  const options = { source: sourcePleine(), sortie, maintenant: MAINTENANT_DU_SCENARIO, racine, contenu, qr, accepterLesSuppressions: true };
+  const options = { source: sourcePleine(), sortie, maintenant: MAINTENANT_DU_SCENARIO, racine, contenu, qr, rendu: await renduDesTests(), accepterLesSuppressions: true };
   await construire(options);
   const avant = readFileSync(path.join(sortie, 'matchs', 'affiche', 'story.png'));
   const second = await construire(options);
@@ -353,9 +353,9 @@ test('refaite à l’identique : le même PNG, octet pour octet, et un second pa
 
 test('quand la semaine se vide, la story s’efface avec sa section ; sans le rendu des images, ni story ni section', async () => {
   const sortie = await dossierDExemple();
-  await construire({ source: sourcePleine(), sortie, maintenant: MAINTENANT_DU_SCENARIO, racine, contenu, qr, accepterLesSuppressions: true });
+  await construire({ source: sourcePleine(), sortie, maintenant: MAINTENANT_DU_SCENARIO, racine, contenu, qr, rendu: await renduDesTests(), accepterLesSuppressions: true });
   expect(existsSync(path.join(sortie, 'matchs', 'affiche', 'story.png'))).toBe(true);
-  const vide = await construire({ source: ecrire(scenarioVide()), sortie, maintenant: MAINTENANT_DU_SCENARIO, racine, contenu, qr, accepterLesSuppressions: true });
+  const vide = await construire({ source: ecrire(scenarioVide()), sortie, maintenant: MAINTENANT_DU_SCENARIO, racine, contenu, qr, rendu: await renduDesTests(), accepterLesSuppressions: true });
   expect(vide.supprimees).toEqual(expect.arrayContaining([CHEMIN_DE_LA_STORY, CHEMIN_DE_L_APERCU]));
   expect(existsSync(path.join(sortie, 'matchs', 'affiche', 'story.png'))).toBe(false);
   expect(existsSync(path.join(sortie, 'matchs', 'affiche', 'story-apercu.png'))).toBe(false);
@@ -438,7 +438,7 @@ let serveur;
 test.describe('dans le navigateur', () => {
   test.beforeAll(async () => {
     const dossier = await dossierDExemple();
-    await construire({ source: sourcePleine(), sortie: dossier, maintenant: MAINTENANT_DU_SCENARIO, racine, contenu, qr, accepterLesSuppressions: true });
+    await construire({ source: sourcePleine(), sortie: dossier, maintenant: MAINTENANT_DU_SCENARIO, racine, contenu, qr, rendu: await renduDesTests(), accepterLesSuppressions: true });
     serveur = await demarrerServeur(await portLibre(), -1, { dossier });
   });
   test.afterAll(async () => { await serveur?.arreter(); });

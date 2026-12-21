@@ -28,7 +28,7 @@ import { paireDInsignes, TAILLES } from './insigne.mjs';
 import { heureDeParis, heureDuJour, jourDeParis, jourEnLettres } from './heure.mjs';
 import { adresseDe, cheminDeLaVille, cheminDuBar, debutDe, filDAriane, pageWeb } from './jsonld.mjs';
 import { description as decrire, SEMAINE_JOURS, titre as intituler } from './pages.mjs';
-import { carteDessinable, imageDeLaCarte, LONGUEUR_DE_LA_VERSION, lignesDeLaCarte } from './partage.mjs';
+import { afficheDeLaPage, datesEnLettres, LONGUEUR_DE_LA_VERSION } from './partage.mjs';
 import { svgDuQr } from './qr.mjs';
 import { CHEMIN_DE_L_APERCU, CHEMIN_DE_LA_STORY, donneesDeLaStory, empreinteDeLaStory, HAUTEUR_DE_L_APERCU, LARGEUR_DE_L_APERCU } from './story.mjs';
 import { capitale, echapper as e } from './texte.mjs';
@@ -72,11 +72,7 @@ export const matchsDeLAffiche = (donnees) => {
 };
 
 // « Du vendredi 23 au jeudi 29 octobre », « Du vendredi 30 octobre au jeudi 5 novembre ».
-const lesDates = (jours) => {
-  const [debut, fin] = [jours[0], jours.at(-1)].map((j) => jourEnLettres(midiDe(j)));
-  const memeMois = jours[0].slice(0, 7) === jours.at(-1).slice(0, 7);
-  return remplir(TEXTES_DES_AFFICHES.feuille.dates, { debut: memeMois ? debut.split(' ').slice(0, 2).join(' ') : debut, fin });
-};
+const lesDates = (jours) => datesEnLettres(jours[0], jours.at(-1), TEXTES_DES_AFFICHES.feuille.dates);
 
 // ---------- Le moteur : la feuille ----------
 
@@ -216,12 +212,10 @@ ${story ? `${sectionDeLaStory(story, { verre: cadre.verre, signature: images.sig
   <p>${e(t.droits)}</p>
   <p class="regarder-suite"><a href="/pour-les-bars.html#proposer">${e(t.proposer)}</a></p>${inscrits}
 </section>`;
-  // Son image de partage, celle que voit un bar à qui on l’envoie : ce qu’elle est et ses dates de la semaine (refaite
-  // quand elles changent, partage.png?v=…). Sans le rendu des images (images false), l’image générale du site.
-  const partage = { sorte: 'affiche', dates: lesDates(joursDeLaSemaine(maintenant)) };
-  const lignes = lignesDeLaCarte(partage, undefined, contenu.textes);
-  const carte = carteDessinable(lignes) ? lignes : null;
-  const image = images && carte ? imageDeLaCarte(chemin, carte, { verre: cadre.verre, signature: images.signature }) : null;
+  // Celle que voit un bar à qui on envoie le lien : ce qu’elle est, ses dates et trois de ses matchs (refaite quand ils
+  // changent, partage.jpg?v=…). Sans le rendu des images (images false), l’image générale du site.
+  const partage = { sorte: 'affiche', dates: lesDates(joursDeLaSemaine(maintenant)), matchs, maintenant };
+  const { carte, image } = afficheDeLaPage(chemin, partage, { images, textes: contenu.textes });
   // Indexable même sans aucun vrai bar publié : c’est un outil, fait des vrais matchs de la semaine (leurs vraies
   // heures), qui ne dit d’aucun bar qu’il est sur Baromatch. Exception à la règle « pas de vrai bar, pas d’index »,
   // voulue (tests/affiche.spec.mjs la vérifie). Mais avec moins de 3 matchs à montrer, la page est mince :

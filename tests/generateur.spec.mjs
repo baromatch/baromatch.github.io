@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { racine } from './outils/environnement.mjs';
 import { sansInsignes } from './outils/insignes.mjs';
-import { contenuDuScenario, PUBLIES_DU_SCENARIO } from './outils/site-genere.mjs';
+import { contenuDuScenario, PUBLIES_DU_SCENARIO, renduDesTests } from './outils/site-genere.mjs';
 import { chargerLeContenu } from '../generateur/contenu.mjs';
 import { lireLaSource } from '../generateur/sources.mjs';
 import { arrondissementDe, clubDe, indexerLesClubs, lireLAdresse, nomInterdit, offreInterdite, preparer, raisonDEcarter, villeDe } from '../generateur/donnees.mjs';
@@ -1078,7 +1078,7 @@ test.describe('d’un passage à l’autre', () => {
   const lire = (dossier, relatif) => readFileSync(path.join(dossier, relatif), 'utf8');
   const etatDe = (dossier) => JSON.parse(lire(dossier, 'regarder-le-match/etat.json'));
   const plan = (dossier) => lire(dossier, 'sitemap.xml');
-  const passer = (sortie, maintenant, options = {}) => construire({ source: `scenario:${SCENARIO}`, sortie, maintenant: Date.parse(maintenant), racine, contenu, ...options });
+  const passer = async (sortie, maintenant, options = {}) => construire({ source: `scenario:${SCENARIO}`, sortie, maintenant: Date.parse(maintenant), racine, contenu, rendu: await renduDesTests(), ...options });
   const scenarioSans = (dossier, retirer) => {
     const brut = JSON.parse(readFileSync(SCENARIO, 'utf8'));
     const fichier = path.join(dossier, 'scenario-modifie.json');
@@ -1504,11 +1504,11 @@ test.describe('d’un passage à l’autre', () => {
     // Même publié, un bar n’a dans l’état ni son nom ni son adresse.
     expect(lire(sortie, 'regarder-le-match/etat.json')).not.toContain('Oberkampf');
     const sansZinc = scenarioSans(sortie, (brut) => ({ ...brut, bars: brut.bars.filter((b) => b.id !== 'b-zinc') }));
-    const resultat = await construire({ source: sansZinc, sortie, maintenant: Date.parse('2026-10-23T08:00:00Z'), racine, contenu });
+    const resultat = await construire({ source: sansZinc, sortie, maintenant: Date.parse('2026-10-23T08:00:00Z'), racine, contenu, rendu: await renduDesTests() });
     verifierLaSortie(sortie, '2026-10-23T08:00:00.000Z');
     // IndexNow apprend que l’adresse n’est plus indexable.
     expect(resultat.changees).toContain('https://baromatch.fr/bar/le-zinc-des-amis-paris-11/');
-    await construire({ source: sansZinc, sortie, maintenant: Date.parse('2026-11-23T08:00:00Z'), racine, contenu });
+    await construire({ source: sansZinc, sortie, maintenant: Date.parse('2026-11-23T08:00:00Z'), racine, contenu, rendu: await renduDesTests() });
     expect(existsSync(path.join(sortie, 'bar/le-zinc-des-amis-paris-11'))).toBe(false);
 
     // Retiré de la liste des bars publiés, ou mis dans la liste d’exclusion : pareil.
@@ -1709,7 +1709,7 @@ test.describe('d’un passage à l’autre', () => {
 
   test('la copie enregistrée de ce soir, écrite : tout en noindex sauf les outils faits des vrais matchs, le plan du site inchangé à part eux', async () => {
     const sortie = dossierVide();
-    const resultat = await construire({ source: `capture:${CAPTURE}`, sortie, maintenant: ENREGISTREMENT, racine, contenu });
+    const resultat = await construire({ source: `capture:${CAPTURE}`, sortie, maintenant: ENREGISTREMENT, racine, contenu, rendu: await renduDesTests() });
     // L’affiche de la semaine, agenda/ et les pages des clubs et des compétitions qui ont un match à venir sont des outils
     // faits des vrais matchs, qui ne nomment aucun bar : indexables même sans vrai bar (tests/affiche.spec.mjs,
     // tests/agenda.spec.mjs, tests/suivre.spec.mjs). Rien d’autre.

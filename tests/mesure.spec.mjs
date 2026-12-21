@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { violationsAxe } from './outils/axe.mjs';
 import { racine } from './outils/environnement.mjs';
-import { construireLeSiteDExemple, contenuDuScenario, SCENARIO } from './outils/site-genere.mjs';
+import { construireLeSiteDExemple, contenuDuScenario, renduDesTests, SCENARIO } from './outils/site-genere.mjs';
 import { controlerLaPage } from '../generateur/controle.mjs';
 import { politiqueDesPages } from '../generateur/gabarits.mjs';
 import {
@@ -312,8 +312,8 @@ test.describe('les pages générées', () => {
     // compteur : chacune devient la page neutre, sans mesure.
     const sortie = mkdtempSync(path.join(tmpdir(), 'mesure-refus-'));
     try {
-      const passer = (marque, quand, textes = contenuDuScenario().textes) => construire({
-        source: `scenario:${SCENARIO}`, sortie, maintenant: Date.parse(quand), racine, contenu: { ...contenuDuScenario(), marque, textes },
+      const passer = async (marque, quand, textes = contenuDuScenario().textes) => construire({
+        source: `scenario:${SCENARIO}`, sortie, maintenant: Date.parse(quand), racine, contenu: { ...contenuDuScenario(), marque, textes }, rendu: await renduDesTests(),
       });
       await passer(AVEC, '2026-10-23T08:00:00Z');
       const fichier = path.join(sortie, 'bar', 'au-bon-coin-lyon-2', 'index.html');

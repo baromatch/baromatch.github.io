@@ -27,6 +27,7 @@ const COULEURS = [
 // L’arrondi d’un détail : un peu avant la moitié, vers zéro (la moyenne d’un bloc, elle, s’arrondit au plus près). Trois
 // pour cent de moins, sans rien d’autre à voir que moins de grain dans le bois.
 const ARRONDI = 0.4;
+const SEUIL = 1 - ARRONDI;
 const ECHELLE_DU_COSINUS = [1, 1.387039845, 1.306562965, 1.175875602, 1, 0.785694958, 0.541196100, 0.275899379];
 
 const tableA = (base, qualite) => {
@@ -42,41 +43,40 @@ for (let v = 1; v < DECALAGE; v += 1) BITS[DECALAGE + v] = BITS[DECALAGE - v] = 
 
 // ---------- La transformée d’un bloc, sur place ----------
 
+// Huit valeurs, de « i » en « i », espacées de « saut » : la transformée en cosinus d’une ligne ou d’une colonne.
+const enCosinus = (d, i, saut) => {
+  const i1 = i + saut; const i2 = i1 + saut; const i3 = i2 + saut; const i4 = i3 + saut; const i5 = i4 + saut; const i6 = i5 + saut; const i7 = i6 + saut;
+  const t0 = d[i] + d[i7]; const t7 = d[i] - d[i7];
+  const t1 = d[i1] + d[i6]; const t6 = d[i1] - d[i6];
+  const t2 = d[i2] + d[i5]; const t5 = d[i2] - d[i5];
+  const t3 = d[i3] + d[i4]; const t4 = d[i3] - d[i4];
+  const p0 = t0 + t3; const p3 = t0 - t3; const p1 = t1 + t2; const p2 = t1 - t2;
+  d[i] = p0 + p1;
+  d[i4] = p0 - p1;
+  const z1 = (p2 + p3) * 0.707106781;
+  d[i2] = p3 + z1;
+  d[i6] = p3 - z1;
+  const o0 = t4 + t5; const o1 = t5 + t6; const o2 = t6 + t7;
+  const z5 = (o0 - o2) * 0.382683433;
+  const z2 = 0.541196100 * o0 + z5;
+  const z4 = 1.306562965 * o2 + z5;
+  const z3 = o1 * 0.707106781;
+  const z11 = t7 + z3; const z13 = t7 - z3;
+  d[i5] = z13 + z2;
+  d[i3] = z13 - z2;
+  d[i1] = z11 + z4;
+  d[i7] = z11 - z4;
+};
 const transformer = (d) => {
-  for (let passe = 0; passe < 2; passe += 1) {
-    const saut = passe ? 8 : 1;
-    const pas = passe ? 1 : 8;
-    for (let n = 0, i = 0; n < 8; n += 1, i += pas) {
-      const [i1, i2, i3, i4, i5, i6, i7] = [i + saut, i + 2 * saut, i + 3 * saut, i + 4 * saut, i + 5 * saut, i + 6 * saut, i + 7 * saut];
-      const t0 = d[i] + d[i7]; const t7 = d[i] - d[i7];
-      const t1 = d[i1] + d[i6]; const t6 = d[i1] - d[i6];
-      const t2 = d[i2] + d[i5]; const t5 = d[i2] - d[i5];
-      const t3 = d[i3] + d[i4]; const t4 = d[i3] - d[i4];
-      const p0 = t0 + t3; const p3 = t0 - t3; const p1 = t1 + t2; const p2 = t1 - t2;
-      d[i] = p0 + p1;
-      d[i4] = p0 - p1;
-      const z1 = (p2 + p3) * 0.707106781;
-      d[i2] = p3 + z1;
-      d[i6] = p3 - z1;
-      const o0 = t4 + t5; const o1 = t5 + t6; const o2 = t6 + t7;
-      const z5 = (o0 - o2) * 0.382683433;
-      const z2 = 0.541196100 * o0 + z5;
-      const z4 = 1.306562965 * o2 + z5;
-      const z3 = o1 * 0.707106781;
-      const z11 = t7 + z3; const z13 = t7 - z3;
-      d[i5] = z13 + z2;
-      d[i3] = z13 - z2;
-      d[i1] = z11 + z4;
-      d[i7] = z11 - z4;
-    }
-  }
+  for (let i = 0; i < 64; i += 8) enCosinus(d, i, 1);
+  for (let i = 0; i < 8; i += 1) enCosinus(d, i, 8);
 };
 
 // Un plan (la lumière ou une couleur), coupé en blocs : ses coefficients divisés et arrondis, bloc après bloc, chacun en
 // zigzag. Au-delà des bords, le dernier pixel se répète.
 const quantifier = (plan, largeur, hauteur, { parLigne, parColonne }, table) => {
-  const diviseurs = new Float64Array(64);
-  for (let k = 0; k < 64; k += 1) diviseurs[k] = 1 / (table[ZIGZAG[k]] * ECHELLE_DU_COSINUS[ZIGZAG[k] >> 3] * ECHELLE_DU_COSINUS[ZIGZAG[k] & 7] * 8);
+  const facteurs = new Float64Array(64);
+  for (let k = 0; k < 64; k += 1) facteurs[k] = 1 / (table[ZIGZAG[k]] * ECHELLE_DU_COSINUS[ZIGZAG[k] >> 3] * ECHELLE_DU_COSINUS[ZIGZAG[k] & 7] * 8);
   const sortie = new Int16Array(parLigne * parColonne * 64);
   const bloc = new Float64Array(64);
   let place = 0;
@@ -87,10 +87,12 @@ const quantifier = (plan, largeur, hauteur, { parLigne, parColonne }, table) => 
         for (let x = 0; x < 8; x += 1) bloc[y * 8 + x] = plan[ligne + Math.min(bx * 8 + x, largeur - 1)];
       }
       transformer(bloc);
-      for (let k = 0; k < 64; k += 1) {
-        const v = bloc[ZIGZAG[k]] * diviseurs[k];
-        const arrondi = k ? ARRONDI : 0.5;
-        sortie[place + k] = v < 0 ? -Math.floor(arrondi - v) : Math.floor(v + arrondi);
+      const moyenne = bloc[0] * facteurs[0];
+      sortie[place] = Math.floor(moyenne + 0.5);
+      for (let k = 1; k < 64; k += 1) {
+        const v = bloc[ZIGZAG[k]] * facteurs[k];
+        if (v >= SEUIL) sortie[place + k] = (v + ARRONDI) | 0;
+        else if (v <= -SEUIL) sortie[place + k] = -((ARRONDI - v) | 0);
       }
     }
   }
@@ -98,31 +100,6 @@ const quantifier = (plan, largeur, hauteur, { parLigne, parColonne }, table) => 
 };
 
 // ---------- Les codes de Huffman ----------
-
-// Les symboles d’un bloc, dans l’ordre du fichier : la première valeur (son écart avec le bloc d’avant), puis chaque
-// valeur non nulle avec les zéros qui la précèdent (seize au plus : 0xF0), et la fin du bloc (0x00). ecrire(table,
-// symbole, valeur, bits) les reçoit : compter d’abord, écrire ensuite.
-const parcourir = (blocs, place, avant, ecrire) => {
-  const ecart = blocs[place] - avant;
-  ecrire(0, BITS[DECALAGE + ecart], ecart, BITS[DECALAGE + ecart]);
-  let zeros = 0;
-  for (let k = 1; k < 64; k += 1) {
-    const v = blocs[place + k];
-    if (v === 0) {
-      zeros += 1;
-      continue;
-    }
-    while (zeros > 15) {
-      ecrire(1, 0xf0, 0, 0);
-      zeros -= 16;
-    }
-    const bits = BITS[DECALAGE + v];
-    ecrire(1, (zeros << 4) | bits, v, bits);
-    zeros = 0;
-  }
-  if (zeros) ecrire(1, 0x00, 0, 0);
-  return blocs[place];
-};
 
 // Les codes les plus courts pour ces fréquences, de 16 bits au plus (annexe K.2 de la norme) : le nombre de codes de
 // chaque longueur, les symboles dans l’ordre, et pour chaque symbole son code et sa longueur.
@@ -189,38 +166,6 @@ const segment = (marqueur, contenu) => {
   return Buffer.concat([tete, Buffer.from(contenu)]);
 };
 
-// Un écrivain de bits : un octet 0xFF est suivi d’un 0x00 (la norme), la fin est complétée par des 1.
-const ecrivain = (taille) => {
-  let octets = Buffer.allocUnsafe(taille);
-  let place = 0;
-  let reserve = 0;
-  let nombre = 0;
-  const poser = (octet) => {
-    if (place + 2 > octets.length) octets = Buffer.concat([octets, Buffer.allocUnsafe(octets.length)]);
-    octets[place] = octet;
-    place += 1;
-    if (octet === 0xff) {
-      octets[place] = 0;
-      place += 1;
-    }
-  };
-  return {
-    bits: (valeur, combien) => {
-      reserve = (reserve << combien) | valeur;
-      nombre += combien;
-      while (nombre >= 8) {
-        nombre -= 8;
-        poser((reserve >>> nombre) & 0xff);
-      }
-      reserve &= (1 << nombre) - 1;
-    },
-    fin: () => {
-      if (nombre) poser(((reserve << (8 - nombre)) | ((1 << (8 - nombre)) - 1)) & 0xff);
-      return octets.subarray(0, place);
-    },
-  };
-};
-
 export const FINESSES = ['444', '420'];
 
 // rgba : les pixels (4 octets chacun ; l’opacité est ignorée, l’image est opaque) ; qualite : celle de la lumière, de 1 à
@@ -257,26 +202,84 @@ export const jpeg = (rgba, largeur, hauteur, { qualite = 85, qualiteDesCouleurs 
     { blocs: quantifier(y, largeur, hauteur, { parLigne: groupesX * fin, parColonne: groupesY * fin }, tableY), parLigne: groupesX * fin, fin, table: 0 },
     ...[cb, cr].map((plan) => ({ blocs: quantifier(reduire(plan), demiLargeur, demiHauteur, { parLigne: groupesX, parColonne: groupesY }, tableC), parLigne: groupesX, fin: 1, table: 1 })),
   ];
-  const toutParcourir = (ecrire) => {
-    const avant = [0, 0, 0];
-    for (let gy = 0; gy < groupesY; gy += 1) {
-      for (let gx = 0; gx < groupesX; gx += 1) {
-        for (let c = 0; c < 3; c += 1) {
-          const { blocs, parLigne, fin: f, table } = plans[c];
-          for (let v = 0; v < f; v += 1) for (let h = 0; h < f; h += 1) avant[c] = parcourir(blocs, ((gy * f + v) * parLigne + gx * f + h) * 64, avant[c], ecrire[table]);
-        }
+  // Les symboles de l’image, dans l’ordre du fichier, comptés au passage. Pour chaque bloc : sa moyenne (l’écart avec celle
+  // du bloc d’avant), puis chaque valeur non nulle avec les zéros qui la précèdent (seize au plus : 0xF0), et la fin du bloc
+  // (0x00). Un symbole tient dans un entier : son code (8 bits), sa table (2), le nombre de bits de sa valeur (4), sa valeur.
+  const symboles = new Int32Array(plans.reduce((n, { blocs }) => n + blocs.length + (blocs.length >> 4), 0));
+  const frequences = [0, 1, 2, 3].map(() => new Float64Array(256)); // moyennes puis détails de la lumière, des couleurs
+  let nombre = 0;
+  const avant = [0, 0, 0];
+  const unBloc = (blocs, place, c, table) => {
+    const compter = frequences[table + 1];
+    const ecart = blocs[place] - avant[c];
+    avant[c] = blocs[place];
+    const bitsDeLEcart = BITS[DECALAGE + ecart];
+    frequences[table][bitsDeLEcart] += 1;
+    symboles[nombre] = bitsDeLEcart | (table << 8) | (bitsDeLEcart << 10) | ((ecart < 0 ? ecart + (1 << bitsDeLEcart) - 1 : ecart) << 14);
+    nombre += 1;
+    let zeros = 0;
+    for (let k = place + 1, fin = place + 64; k < fin; k += 1) {
+      const v = blocs[k];
+      if (v === 0) {
+        zeros += 1;
+        continue;
       }
+      for (; zeros > 15; zeros -= 16) {
+        compter[0xf0] += 1;
+        symboles[nombre] = 0xf0 | ((table + 1) << 8);
+        nombre += 1;
+      }
+      const bits = BITS[DECALAGE + v];
+      const symbole = (zeros << 4) | bits;
+      compter[symbole] += 1;
+      symboles[nombre] = symbole | ((table + 1) << 8) | (bits << 10) | ((v < 0 ? v + (1 << bits) - 1 : v) << 14);
+      nombre += 1;
+      zeros = 0;
+    }
+    if (zeros) {
+      compter[0x00] += 1;
+      symboles[nombre] = (table + 1) << 8;
+      nombre += 1;
     }
   };
-  // Première passe : compter chaque symbole ; seconde passe : l’écrire avec son code.
-  const frequences = [0, 1].map(() => [new Float64Array(256), new Float64Array(256)]);
-  toutParcourir(frequences.map((f) => (t, symbole) => { f[t][symbole] += 1; }));
-  const codes = frequences.map((f) => f.map(codesDe));
-  const flux = ecrivain(Math.max(1024, surface >> 1));
-  toutParcourir(codes.map((c) => (t, symbole, valeur, bits) => {
-    flux.bits(c[t].codes[symbole], c[t].tailles[symbole]);
-    if (bits) flux.bits(valeur < 0 ? valeur + (1 << bits) - 1 : valeur, bits);
-  }));
+  for (let gy = 0; gy < groupesY; gy += 1) {
+    for (let gx = 0; gx < groupesX; gx += 1) {
+      for (let c = 0; c < 3; c += 1) {
+        const { blocs, parLigne, fin: f, table } = plans[c];
+        for (let v = 0; v < f; v += 1) for (let h = 0; h < f; h += 1) unBloc(blocs, ((gy * f + v) * parLigne + gx * f + h) * 64, c, table * 2);
+      }
+    }
+  }
+  // Leurs codes, puis l’écriture : les bits se suivent ; un octet 0xFF est suivi d’un 0x00 (la norme), la fin est complétée
+  // par des 1.
+  const codes = frequences.map(codesDe);
+  const flux = Buffer.allocUnsafe(nombre * 8 + 16);
+  let place = 0;
+  let reserve = 0;
+  let enReserve = 0;
+  const verser = (valeur, combien) => {
+    reserve = (reserve << combien) | valeur;
+    enReserve += combien;
+    while (enReserve >= 8) {
+      enReserve -= 8;
+      const octet = (reserve >>> enReserve) & 0xff;
+      flux[place] = octet;
+      place += 1;
+      if (octet === 0xff) {
+        flux[place] = 0;
+        place += 1;
+      }
+    }
+    reserve &= (1 << enReserve) - 1;
+  };
+  for (let n = 0; n < nombre; n += 1) {
+    const s = symboles[n];
+    const { codes: code, tailles } = codes[(s >> 8) & 3];
+    verser(code[s & 0xff], tailles[s & 0xff]);
+    const bits = (s >> 10) & 15;
+    if (bits) verser(s >>> 14, bits);
+  }
+  if (enReserve) verser((1 << (8 - enReserve)) - 1, 8 - enReserve);
 
   const cadre = Buffer.from([8, 0, 0, 0, 0, 3, 1, fin * 17, 0, 2, 17, 1, 3, 17, 1]);
   cadre.writeUInt16BE(hauteur, 1);
@@ -286,9 +289,9 @@ export const jpeg = (rgba, largeur, hauteur, { qualite = 85, qualiteDesCouleurs 
     segment(0xe0, [0x4a, 0x46, 0x49, 0x46, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0]), // JFIF 1.01
     segment(0xdb, [0, ...ZIGZAG.map((k) => tableY[k]), 1, ...ZIGZAG.map((k) => tableC[k])]),
     segment(0xc0, cadre),
-    segment(0xc4, codes.flatMap((c, i) => c.flatMap((t, sorte) => [(sorte << 4) | i, ...t.nombres, ...t.symboles]))),
+    segment(0xc4, codes.flatMap((t, i) => [((i & 1) << 4) | (i >> 1), ...t.nombres, ...t.symboles])),
     segment(0xda, [3, 1, 0x00, 2, 0x11, 3, 0x11, 0, 63, 0]),
-    flux.fin(),
+    flux.subarray(0, place),
     Buffer.from([0xff, 0xd9]),
   ]);
 };

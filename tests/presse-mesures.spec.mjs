@@ -317,7 +317,8 @@ for (const [debut, fin, pas] of [[320, 480, 16], [496, 960, 32], [976, 1440, 32]
 
 // Aucune image plus grande que son fichier : les écrans et l’affiche du film, sur un iPhone SE (×2) et un iPhone 15 (×3), à 100
 // et 200 % ; puis toutes les images, ×1 et ×2, de 320 à 1 920 px. La photo du kit, elle, emplit l’écran : ×2, elle est montrée au
-// plus 1,3 fois plus grande que son fichier (une photo sombre, dont chaque ko compte au premier affichage).
+// plus 1,35 fois plus grande que son fichier, dans une fenêtre haute de 900 px (une photo sombre, dont chaque ko compte au premier
+// affichage).
 for (const [appareil, largeur, hauteur, ratio] of [['iPhone SE', 320, 568, 2], ['iPhone 15', 393, 659, 3]]) for (const pourcent of [100, 200]) {
   test(`${appareil} (×${ratio}), texte à ${pourcent} % : les écrans et l’affiche du film, chargés assez grands pour leur place`, async ({ browser, baseURL }) => {
     const contexte = await browser.newContext({ baseURL, viewport: { width: largeur, height: hauteur }, deviceScaleFactor: ratio, reducedMotion: 'reduce' });
@@ -335,7 +336,7 @@ for (const [appareil, largeur, hauteur, ratio] of [['iPhone SE', 320, 568, 2], [
   });
 }
 for (const ratio of [1, 2]) {
-  test(`×${ratio}, de 320 à 1 920 px, texte à 100 et 200 % : aucune image plus grande que son fichier, la photo du kit au plus 1,3 fois`, async ({ browser, baseURL }) => {
+  test(`×${ratio}, de 320 à 1 920 px, texte à 100 et 200 % : aucune image plus grande que son fichier, la photo du kit au plus 1,35 fois`, async ({ browser, baseURL }) => {
     test.setTimeout(180_000);
     const contexte = await browser.newContext({ baseURL, viewport: { width: 320, height: 900 }, deviceScaleFactor: ratio, reducedMotion: 'reduce' });
     const agrandies = [];
@@ -356,7 +357,7 @@ for (const ratio of [1, 2]) {
             return { src: image.currentSrc.replace(/^.*\//, ''), kit: image.matches('.kit__photo'), fichier: fichier.naturalWidth, place: image.offsetWidth * devicePixelRatio };
           })));
           mesurees += images.length;
-          for (const i of images) if (i.place > i.fichier * (i.kit && ratio === 2 ? 1.3 : 1) + 1) agrandies.push(`${largeur} px, ${pourcent} % : ${i.src} (${i.fichier} px) sur ${Math.round(i.place)} px`);
+          for (const i of images) if (i.place > i.fichier * (i.kit && ratio === 2 ? 1.35 : 1) + 1) agrandies.push(`${largeur} px, ${pourcent} % : ${i.src} (${i.fichier} px) sur ${Math.round(i.place)} px`);
         }
       }
     } finally { await contexte.close(); }

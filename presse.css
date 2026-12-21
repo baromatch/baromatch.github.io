@@ -130,7 +130,7 @@
 /* Les images à publier : deux tirages, l’un sous l’autre, puis côte à côte. */
 .presse .presse__images { margin-top: 84px; }
 .tirages { display: grid; gap: 34px; margin: 28px 0 0; padding: 0; list-style: none; }
-.tirage { container-type: inline-size; }
+.tirage { max-width: 750px; container-type: inline-size; }
 .tirage figure { margin: 0; }
 .tirage img { display: block; width: 100%; height: auto; border-radius: 3px; }
 .mention { width: fit-content; padding-inline: 10px; font-weight: 700; }
@@ -314,6 +314,8 @@
 }
 /* Sur le papier d’une imprimante : les mots en noir, et les cartons avec leurs couleurs. */
 @media print {
+  html { background: #FFFFFF; }
+  .pied { box-shadow: none; }
   .presse .nappe { --texte: var(--nuit); --texte-doux: #3E4152; --filet: rgba(10, 11, 16, 0.24); background: none; }
   .presse .nappe a, .presse .nappe__titre { color: var(--nuit); }
   .kit-zone { flex: none; min-height: 0; container-type: normal; }
@@ -322,5 +324,5 @@
   .kit::after, .planche::before, .film-pose::before, .copier, .presse .scene__mots { display: none; }
   .presse .feuille__tete { position: static; }
   .kit, .carte, .presse__bock, .presse__disque, .film-carte, .ecran .exemple { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  .logo, .film-carte, .ecran, .presse__teintes, .presse__copie > div, .presse__faits > div, .refus li { break-inside: avoid; }
+  .logo, .film-carte, .ecran, .tirage, .presse__teintes, .presse__copie > div, .presse__faits > div, .refus li { break-inside: avoid; }
 }

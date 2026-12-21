@@ -337,7 +337,7 @@ test.describe('« Vérifications » : les tests du site sur GitHub', () => {
       'npm ci --ignore-scripts --no-audit --no-fund',
       'npx playwright install --with-deps chromium',
       'mkdir -p ~/paquets-ffmpeg/partial && sudo apt-get install -y --no-install-recommends -o Dir::Cache::Archives="$HOME/paquets-ffmpeg" ffmpeg',
-      'npx playwright test --shard=${{ matrix.part }}/6',
+      'npx playwright test --shard=${{ matrix.part }}/10',
     ]);
     // Aucun test perdu entre deux machines : les parts vont de 1 à N, et chacune prend un N-ième de la suite.
     const parts = JSON.parse(travaux.match(/\n {4}strategy:\n {6}fail-fast: false\n {6}matrix:\n {8}part: (\[[\d, ]+\])\n/)[1]);

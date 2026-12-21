@@ -5,15 +5,6 @@
    la porte est ouverte et rien ne bouge. Le mouvement vient après, en transform et opacity seulement.
    La page est un conteneur : ses seuils sont en rem, ils suivent la taille du texte (tests/pages-du-jour.spec.mjs).
    Repère des images : celui de la caméra, 1400 × 1120 ; le milieu de la porte est à 47,52 % et 47,5 %, son seuil à 64 %. */
-/* Des colonnes réglées (elles étaient dans carton.css, une seule page les a). */
-.trois { display: grid; margin: 34px 0 0; padding: 0; list-style: none; }
-.trois > li { padding: 16px 0 22px; border-top: 1.5px solid var(--nuit); }
-.trois h3 { margin: 0 0 6px; font-size: 1.5rem; font-weight: 800; font-stretch: 90%; line-height: 1.08; letter-spacing: -0.025em; text-wrap: balance; }
-.trois p { margin: 0; color: var(--texte-doux); text-wrap: pretty; }
-@media (min-width: 900px) {
-  .trois:not(.trois--deux) { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 32px; margin-top: 64px; }
-  .trois--deux { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
-}
 
 .carton .entete { position: static; }
 .apropos { container: apropos / inline-size; }
@@ -89,9 +80,11 @@
 .apropos__qui-publie p { margin: 0; color: var(--texte-doux); font-size: 0.9375rem; }
 .apropos__enonce { font-size: min(13.6vw, 6.5rem); line-height: 0.9; }
 .apropos__paris .apropos__enonce { font-size: min(20.4vw, 9rem); line-height: 0.84; }
-.apropos .trois { margin-top: 26px; }
-.apropos .trois:not(.trois--deux) { grid-template-columns: minmax(0, 1fr); }
-.apropos .trois--deux { grid-template-columns: minmax(0, 1fr); }
+/* Des colonnes réglées ; leur nombre suit la taille du texte. */
+.trois { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 32px; margin: 26px 0 0; padding: 0; list-style: none; }
+.trois > li { padding: 16px 0 22px; border-top: 1.5px solid var(--nuit); }
+.trois h3 { margin: 0 0 6px; font-size: 1.5rem; font-weight: 800; font-stretch: 90%; line-height: 1.08; letter-spacing: -0.025em; text-wrap: balance; }
+.trois p { margin: 0; color: var(--texte-doux); text-wrap: pretty; }
 .apropos__refus li { grid-template-columns: minmax(0, 1fr); }
 .apropos__deux p + p { margin-top: 10px; }
 
@@ -138,12 +131,12 @@
 
 /* ---------- À l’ordinateur ---------- */
 @container colonne (min-width: 48rem) {
-  .apropos .trois:not(.trois--deux) { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 32px; }
+  .trois:not(.trois--deux) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .apropos__cartes { grid-template-rows: repeat(4, auto); }
   .apropos__carte { display: grid; grid-row: span 4; grid-template-rows: subgrid; align-content: start; }
   .apropos__refus li { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
 }
-@container colonne (min-width: 40rem) { .apropos .trois--deux { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; } }
+@container colonne (min-width: 40rem) { .trois--deux { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @container apropos (min-width: 56rem) {
   .porte { --l: min(62vw, 108svh, 850px); --x: 72vw; --y: calc((100svh - var(--tete)) * 0.48); --a: 27.8deg; --pente: 1.9; --ecart: max(72px, var(--fin) * 0.078); display: grid; }
   .porte > * { grid-area: 1 / 1; align-self: start; }
@@ -158,7 +151,7 @@
   .apropos__citation .manchette { max-width: 21em; }
   .apropos__ecrans { margin-top: 64px; }
 }
-@media (min-width: 900px) { .apropos .trois { margin-top: 40px; } }
+@media (min-width: 900px) { .trois { margin-top: 40px; } }
 
 /* ---------- Le mouvement : on pousse la porte, on s’arrête sur le seuil ---------- */
 @supports (animation-timeline: view()) {

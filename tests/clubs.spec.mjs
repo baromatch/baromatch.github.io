@@ -257,32 +257,72 @@ const PENDANT_LE_MATCH = [
   ['2026-12-29T17:45:00.000Z', 'Ligue Conférence', 'inconnu', 'lens'],
 ];
 const sceneDe = (p) => p.contenu.match(/<section class="scene [\s\S]*?<\/section>/)[0];
-const listeDe = (p) => p.contenu.match(/<section class="chap[^"]*" aria-labelledby="titre-matchs">[\s\S]*?<\/section>/)[0];
+const chapitreDe = (p, id) => p.contenu.match(new RegExp(`<section class="chap[^"]*" aria-labelledby="${id}">[\\s\\S]*?<\\/section>`))?.[0] ?? null;
+const listeDe = (p) => chapitreDe(p, 'titre-matchs');
+// Ce qui se joue, en tête de la feuille.
+const commenceDe = (p) => chapitreDe(p, 'titre-commence');
+// Les matchs que les données structurées annoncent sous « Les prochains matchs … ».
+const annoncesDe = (p) => [...p.contenu.matchAll(/<script type="application\/ld\+json">([^<]*)<\/script>/g)].flatMap((m) => JSON.parse(m[1])['@graph'])
+  .filter((n) => n['@type'] === 'ItemList' && n.name.startsWith('Les prochains matchs')).flatMap((n) => n.itemListElement.map((i) => i.name));
 
-test('un match commencé n’est plus « le prochain » : il dit « Commencé à 20:45 », et le prochain est toujours à venir', async () => {
+test('un match commencé quitte « Les prochains matchs » : il a son chapitre, en tête, et dit « Commencé à 20:45 » ; le prochain est toujours à venir', async () => {
   const site = await soirDeMatch(PENDANT_LE_MATCH);
   expect(site.refusees).toEqual([]);
-  // Le PSG a un autre match : la scène l’annonce et le compte ; celui qui se joue est en tête de la liste.
+  // Le PSG a un autre match : la scène l’annonce et le compte. Celui qui se joue ouvre la feuille, son affiche en éclipse ; la liste et
+  // les données structurées ne l’appellent plus un prochain match.
   const psg = pageDe(site, '/matchs/club/psg/');
   expect(h1De(psg)).toBe('Le prochain match du PSG');
   expect(lu(sceneDe(psg))).toContain('Le prochain : PSG – OM Lundi 28 décembre à 20:45');
   expect(psg.contenu.match(/data-decompte="([^"]*)"/)[1]).toBe('2026-12-28T20:45:00+01:00');
   expect(psg.description).toContain('PSG – OM, lundi 28 décembre à 20:45');
-  expect(lu(listeDe(psg))).toMatch(/Paris Saint-Germain : 1 match à venir\..*PSG – OL Commencé à 20:45.*PSG – OM 20:45/);
-  // L’OL n’en a plus d’autre : ni « prochain », ni temps qui reste ; la scène montre le match qui se joue.
+  expect(lu(commenceDe(psg))).toMatch(/^Déjà commencé .*PSG – OL Commencé à 20:45 Ligue 1, à domicile$/);
+  expect(commenceDe(psg).match(/class="belle belle--petite belle--eclipse"/g)).toHaveLength(1);
+  expect(psg.contenu.indexOf('id="titre-commence"')).toBeLessThan(psg.contenu.indexOf('id="titre-matchs"'));
+  expect(lu(listeDe(psg))).toMatch(/Paris Saint-Germain : 1 match à venir\..*PSG – OM 20:45/);
+  expect(lu(listeDe(psg))).not.toMatch(/OL|Commencé/);
+  expect(listeDe(psg)).not.toContain('belle--eclipse');
+  expect(annoncesDe(psg)).toEqual(['PSG – OM']);
+  // L’OL n’en a plus d’autre : ni « prochain », ni temps qui reste, ni liste ; la scène montre le match qui se joue.
   const ol = pageDe(site, '/matchs/club/ol/');
   expect(h1De(ol)).toBe('Les matchs de l’OL');
   expect(`${ol.titre} ${lu(sceneDe(ol))} ${ol.description}`).not.toMatch(/prochain/i);
   expect(lu(sceneDe(ol))).toContain('PSG – OL Commencé à 20:45 À l’extérieur, en Ligue 1');
   expect(ol.contenu).not.toContain('data-decompte');
-  expect(lu(listeDe(ol))).toContain('Olympique Lyonnais : 1 match en cours.');
-  // La compétition : le prochain ; et, sous l’affiche de celui qui se joue, en éclipse, « Commencé à 20:45 ».
+  expect(lu(commenceDe(ol))).toMatch(/^Déjà commencé .*PSG – OL Commencé à 20:45 Ligue 1, à l’extérieur$/);
+  expect(listeDe(ol)).toBeNull();
+  expect(annoncesDe(ol)).toEqual([]);
+  // La compétition : le prochain ; en tête, sous l’affiche de celui qui se joue, en éclipse, « Commencé à 20:45 ».
   const ligue1 = pageDe(site, '/matchs/competition/ligue-1/');
   expect(lu(sceneDe(ligue1))).toContain('Le prochain : PSG – OM Lundi 28 décembre à 20:45');
-  expect(lu(listeDe(ligue1))).toMatch(/20:45 PSG – OL Commencé à 20:45/);
-  expect(listeDe(ligue1).match(/class="belle belle--petite belle--eclipse"/g)).toHaveLength(1);
+  expect(lu(commenceDe(ligue1))).toMatch(/^Déjà commencé Lundi 21 décembre 20:45 PSG – OL Commencé à 20:45$/);
+  expect(commenceDe(ligue1).match(/class="belle belle--petite belle--eclipse"/g)).toHaveLength(1);
+  expect(lu(listeDe(ligue1))).toMatch(/1 match à venir\./);
+  expect(lu(listeDe(ligue1))).not.toMatch(/OL|Commencé/);
+  expect(annoncesDe(ligue1)).toEqual(['Lens – OM', 'PSG – OM']);
   // Un match reporté n’a pas d’affiche : sa ligne le dit.
   expect(listeDe(ligue1)).toMatch(/<span class="regarder-matchs__nom">Lens – OM<\/span><small class="regarder-matchs__infos"><strong>Match reporté<\/strong>/);
+  // Avant le coup d’envoi, rien n’a commencé : pas de chapitre en plus.
+  const avant = await soirDeMatch(PENDANT_LE_MATCH, '2026-12-21T19:44:00Z');
+  for (const chemin of ['/matchs/club/psg/', '/matchs/club/ol/', '/matchs/competition/ligue-1/']) {
+    expect(commenceDe(pageDe(avant, chemin)), chemin).toBeNull();
+    expect(lu(listeDe(pageDe(avant, chemin))), chemin).toMatch(/PSG – OL/);
+  }
+});
+
+test('un match est joué 2 h 15 après son coup d’envoi, 3 h dans une coupe : il quitte la page', async () => {
+  const deux = [['2026-12-21T19:45:00.000Z', 'Ligue 1', 'psg', 'ol'], ['2026-12-21T19:45:00.000Z', 'Ligue des champions', 'lens', 'om'], ['2026-12-28T19:45:00.000Z', 'Ligue 1', 'psg', 'om']];
+  const aLheure = async (heure) => {
+    const site = await soirDeMatch(deux, `2026-12-21T${heure}:00Z`);
+    return ['/matchs/club/psg/', '/matchs/club/om/', '/matchs/competition/ligue-1/', '/matchs/competition/ligue-des-champions/'].map((chemin) => {
+      const p = pageDe(site, chemin);
+      return commenceDe(p) ? lu(commenceDe(p)).match(/PSG – OL|Lens – OM/)[0] : null;
+    });
+  };
+  // 22:59 à Paris, puis 23:00 ; 23:44, puis 23:45.
+  expect(await aLheure('21:59')).toEqual(['PSG – OL', 'Lens – OM', 'PSG – OL', 'Lens – OM']);
+  expect(await aLheure('22:00')).toEqual([null, 'Lens – OM', null, 'Lens – OM']);
+  expect(await aLheure('22:44')).toEqual([null, 'Lens – OM', null, 'Lens – OM']);
+  expect(await aLheure('22:45')).toEqual([null, null, null, null]);
 });
 
 test('un match reporté le dit à la place de son heure, et ne compte pas', async () => {

@@ -244,7 +244,7 @@ ${guide}  <p>${e(t.chaine)}</p>
 ${insignesDeLEnTete({ cle, nom: nomComplet, ...(club.slug ? { slug: club.slug } : {}) })}  <p class="regarder-surtitre">${e(t.surtitreClub)}</p>
   <h1 class="regarder-titre">${e(h1)}</h1>
 ${quoi(textes.match, { ouverte: marque.appli?.ouverte, cible: '/#attente' })}  <p class="regarder-chapeau">${e(chapeau(t.chapeauClub, joues, soirees))}</p>
-${prochain ? quandOuTableau(e(remplir(t.prochain, { match: `${prochain.domicile.nom} – ${prochain.exterieur.nom}`, quand: quandCourt(prochain), competition: prochain.competition, lieu: prochain.domicile.cle === cle ? t.domicile : t.exterieur })), prochain, { maintenant, objet: true }) : ''}</header>
+${prochain ? quandOuTableau(e(remplir(t.prochain, { match: `${prochain.domicile.nom} – ${prochain.exterieur.nom}`, quand: quandCourt(prochain), competition: prochain.competition, lieu: prochain.domicile.cle === cle ? t.domicile : t.exterieur })), prochain, { maintenant, objet: true, decompte: true }) : ''}</header>
 ${corpsEnDeuxColonnes({ histoire: `${sansAucunBar ? `${enAttenteDesBars(marque, textes, { note: true, tete: true })}\n` : ''}${sectionBars(soirees, club.de, true)}${agenda}${sectionTrouver(club.ville)}`.trimEnd(), liste: sectionMatchs(remplir(t.titreMatchs, { de: club.de }), matchs, competitions) })}
 <p class="regarder-retour"><a href="/matchs/">${e(textes.villes.voirLaSemaine)}</a></p>`,
     });

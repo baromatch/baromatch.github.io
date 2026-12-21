@@ -199,14 +199,13 @@ const MAINTENANT_REEL = Date.parse('2026-12-21T15:30:00Z');
 // 22 décembre 2026, « Pour les bars » et sa jumelle en carton (« Carton, sous la lampe ») : la devanture au premier écran, le grain du
 // papier, le sous-bock du pied, puis la salle et le comptoir, que Chrome demande d’avance : 14 requêtes (9 avant), 223 Ko transférés
 // (180 au plus avant), images 52 Ko (4 au plus avant), JS 68 (la page revient à sa place après un rechargement). Le CSS, lui, descend de
-// 116 à 106 au plus : feuille.css n’est plus chargée, pour-les-bars.css passe de 41,9 à 27 Ko. Le plafond du propriétaire tient : 260 Ko.
+// 116 à 110 au plus : feuille.css n’est plus chargée, pour-les-bars.css passe de 41,9 à 27 Ko. Le plafond du propriétaire tient : 260 Ko.
 // 22 décembre 2026, nuit, l’accueil sur son comptoir (B3, après trois jurés) : la table nette de toute la maison (table.avif, de 4 à
 // 22,4 Ko), le papier de la feuille du bas (grain.svg, 0,4 Ko), et le bulletin imprimé, l’affiche du premier écran, dans
 // accueil-nuit.css ; en échange, le plan pointillé du récit et les insignes cachés de la semaine quittent index.html (de 83,4 à
 // 59 Ko). Calculé, une semaine de 13 matchs : 11 requêtes, 179,6 Ko transférés, JS 11,6, CSS 94,3, images 32,3. Le transfert monte de 170
 // (177 pour la semaine pleine) au plafond du site, 180 ; le CSS de 87 à 95 ; les images de 25 à 33. Rien de plus n’entre sans que
 // quelque chose sorte. Paris en carton (ville.avif, 11,6 Ko) ne vient que si la page défile.
-// 116 à 110 au plus : feuille.css n’est plus chargée, pour-les-bars.css passe de 41,9 à 27 Ko. Le plafond du propriétaire tient : 260 Ko.
 const PAGES = [
   { nom: 'accueil', chemin: '/', budget: { requetes: 11, transfere: 180, js: 16, css: 95, images: 33 }, apres: { requetes: 4, scene: 60, images: 85 } },
   { nom: 'accueil, une semaine pleine (25 matchs)', chemin: '/', semainePleine: true, budget: { requetes: 11, transfere: 180, js: 16, css: 95, images: 33 }, apres: { requetes: 4, scene: 60, images: 85 } },

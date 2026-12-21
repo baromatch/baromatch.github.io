@@ -99,7 +99,8 @@ const OUTILS = () => {
   // une seule bande fixe, la sienne, collée au bas de l’écran ; le rang reste sous le logo. C’est alors elle qui compte.
   window.bandeauDeLaPage = () => {
     const barre = document.querySelector('.bandeau.est-la .bandeau__barre');
-    if (!barre || getComputedStyle(barre.parentElement).position !== 'fixed' || getComputedStyle(barre.parentElement).bottom !== '0px') return null;
+    // Un bandeau que la page ne montre pas (Presse au téléphone : display: none, le menu du site reste la seule bande) ne compte pas.
+    if (!barre || !barre.checkVisibility() || getComputedStyle(barre.parentElement).position !== 'fixed' || getComputedStyle(barre.parentElement).bottom !== '0px') return null;
     const r = barre.getBoundingClientRect();
     return { fixe: true, visible: true, haut: r.top, papier: r.top, fondu: null, bas: r.bottom, entrees: r.bottom, ecran: innerHeight, deLaPage: true, rang: getComputedStyle(document.querySelector('.menu__liste')).position };
   };

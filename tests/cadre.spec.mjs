@@ -670,19 +670,36 @@ test.describe('les bords de l’en-tête, tels qu’ils sont peints', () => {
       let lus = 0;
       for (let y = debut; y < total - ecran / 2; y += Math.round(ecran / 2)) {
         await page.evaluate((haut) => window.scrollTo({ top: haut, behavior: 'instant' }), y);
-        const { fixe, avecCollant } = await page.evaluate(async () => {
+        const lire = () => page.evaluate(async () => {
           await new Promise((suite) => { requestAnimationFrame(() => requestAnimationFrame(suite)); });
           // « Proposer mon bar » collé en bas (« Pour les bars ») : jamais avec une autre barre fixe, le bandeau lui laisse la place.
+          // Depuis le 21 décembre 2026, c’est le bandeau de la page (« Proposer mon bar », C8) : une fois paru, posé au bas de
+          // l’écran, il est la seule bande fixe ; son bord se lit à son tour.
           const collant = document.getElementById('collant');
+          const barre = document.querySelector('.bandeau.est-la .bandeau__barre');
+          const bandeauDeLaPage = Boolean(barre) && barre.checkVisibility() && getComputedStyle(barre.parentElement).position === 'fixed' && getComputedStyle(barre.parentElement).bottom === '0px';
           return {
             fixe: getComputedStyle(document.querySelector('.menu__liste')).position === 'fixed',
-            avecCollant: Boolean(collant) && !collant.hidden && getComputedStyle(collant).display !== 'none',
+            avecCollant: (Boolean(collant) && !collant.hidden && getComputedStyle(collant).display !== 'none') || bandeauDeLaPage,
+            bandeauDeLaPage,
+            // Sa position, pour attendre qu’il ait fini d’arriver (240 ms, feuille.css).
+            haut: bandeauDeLaPage ? Math.round(barre.getBoundingClientRect().top) : null,
           };
         });
+        // Le bandeau de la page paraît ou s’efface une image après le défilement : la lecture attend un état posé.
+        let lu = await lire();
+        for (let essai = 0; essai < 8; essai += 1) {
+          await page.waitForTimeout(80);
+          const encore = await lire();
+          if (JSON.stringify(encore) === JSON.stringify(lu)) break;
+          lu = encore;
+        }
+        const { fixe, avecCollant, bandeauDeLaPage } = lu;
         expect(fixe, `la page à ${y} px : le bandeau du bas${avecCollant ? ' (laisse la place à « Proposer mon bar »)' : ''}`).toBe(!avecCollant);
-        if (avecCollant) continue;
         lus += 1;
-        faibles.push(...bordsTropFaibles(await mesurerLesBords(page, '.menu__liste'), 3, `le bandeau, la page à ${y} px : `));
+        if (bandeauDeLaPage) faibles.push(...bordsTropFaibles(await mesurerLesBords(page, '.bandeau.est-la .bandeau__barre'), 3, `le bandeau de la page, la page à ${y} px : `));
+        else if (!avecCollant) faibles.push(...bordsTropFaibles(await mesurerLesBords(page, '.menu__liste'), 3, `le bandeau, la page à ${y} px : `));
+        else lus -= 1;
       }
       expect(lus, 'le bandeau lu tout le long de la page').toBeGreaterThan(4);
       expect(faibles).toEqual([]);

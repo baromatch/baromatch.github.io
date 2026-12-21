@@ -8,35 +8,54 @@ const normaliser = (texte) => texte.replace(/\s+/g, ' ').trim();
 
 // Sur l’accueil de nuit (depuis le 17 décembre 2026), le moment des bars est dans le récit, au temps « La ville répond » :
 // « Tu tiens un bar ? », sous la carte du fan.
+// 21 décembre 2026, le récit de la soirée (B2) : le récit raconte la soirée d’un fan, heure par heure. À 19:30, « La ville
+// s’allume. », il invite le patron vers son moment (#bars, « Tu tiens un bar ? ») ; ce moment suit le récit et l’album, avec
+// le même texte, au futur tant que l’appli n’est pas ouverte, et le même lien vers le formulaire.
 test.describe('le moment « bars » de l’accueil, au temps « La ville répond »', () => {
   test('il garde son ancre #bars et parle « tu », sans « vous »', async ({ page }) => {
     await page.goto('/?fixe#bars');
     const moment = page.locator('#bars');
     await expect(moment).toHaveCount(1);
-    await expect(moment.locator('h3')).toHaveText('Tu tiens un bar ?');
-    const texte = normaliser(await moment.innerText());
+    await expect(moment.locator('h2, h3')).toHaveText('Tu tiens un bar ?');
+    // Le texte tel qu’il est écrit (le tampon « Gratuit pendant le lancement. » s’affiche en capitales).
+    const texte = normaliser(await moment.textContent());
     expect(texte).not.toMatch(/\b(vous|vos|votre)\b|(?<!-)\bnous\b/i);
     // La phrase vraie, tant que l’appli n’est pas ouverte : aucun fan ne voit encore les soirées d’un bar sur Baromatch.
     expect(MARQUE.appli.ouverte, 'l’appli est ouverte : relire la phrase du moment des bars').toBe(false);
     expect(texte).toContain('Baromatch cherche ses premiers bars à Paris');
+    expect(texte).toContain('te trouveront dans l’appli');
     // La condition du lancement, telle que la page la dit : rien de plus.
     expect(texte).toContain('Gratuit pendant le lancement.');
-    expect(texte).not.toMatch(/aux fans qui cherchent|qui a réservé|les fans te trouvent|te trouvent\b|Avant tout tarif/i);
+    expect(texte).not.toMatch(/aux fans qui cherchent|qui a réservé|les fans te trouvent|te trouvent\b|tu sais qui|Avant tout tarif/i);
   });
 
   test('« Proposer mon bar » mène droit au formulaire de la page Pour les bars, comme chaque « Proposer mon bar » du site', async ({ page }) => {
     await page.goto('/');
-    const lien = page.locator('#bars a');
-    await expect(lien).toHaveCount(1);
+    const liens = page.locator('#bars a');
+    // Le premier lien du moment, le seul « Proposer mon bar » ; l’autre dit où il mène, sur la même page.
+    await expect(liens).toHaveCount(2);
+    const lien = liens.first();
     await expect(lien).toHaveAttribute('href', '/pour-les-bars.html#proposer');
     await expect(lien).toHaveText('Proposer mon bar');
+    await expect(page.locator('#bars a', { hasText: 'Proposer mon bar' })).toHaveCount(1);
+    await expect(liens.nth(1)).toHaveAttribute('href', '/pour-les-bars.html');
+    await expect(liens.nth(1)).toHaveText('Voir la porte et la Console');
   });
 
   test('il est dans le récit, après ton match et avant ta place et le coup d’envoi', async ({ page }) => {
     await page.goto('/');
-    const ordre = await page.$$eval('main [data-temps]', (temps) => temps.map((t) => t.dataset.temps));
-    expect(ordre).toEqual(['ici', 'match', 'ville', 'place', 'envoi']);
-    expect(await page.$eval('#bars', (b) => b.closest('[data-temps]').dataset.temps)).toBe('ville');
+    const ordre = await page.$$eval('[data-soiree] .chapitre h2', (titres) => titres.map((t) => t.textContent.replace(/\s+/g, ' ').trim()));
+    expect(ordre).toEqual(['Tu choisis ton match.', 'La ville s’allume.', 'Tu gardes ta place.', 'Tu arrives, tu scannes.', '21:00. Tu y es.']);
+    // Le temps « La ville » (19:30) appelle le patron vers son moment ; aucun autre temps du récit ne le fait.
+    const versLesBars = await page.$$eval('[data-soiree] a[href="#bars"]', (a) => a.map((l) => l.closest('.chapitre').querySelector('h2').textContent.trim()));
+    expect(versLesBars).toEqual(['La ville s’allume.']);
+    // Le moment lui-même suit le récit, et vient avant la porte de la presse.
+    const rang = await page.evaluate(() => {
+      const avant = (a, b) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+      const bars = document.querySelector('#bars');
+      return { apresLeRecit: avant(document.querySelector('[data-soiree]'), bars), avantLaPresse: avant(bars, document.querySelector('.portes')) };
+    });
+    expect(rang).toEqual({ apresLeRecit: true, avantLaPresse: true });
   });
 
   test('aucune phrase du moment ne promet ce que Baromatch ne tient pas', async ({ page }) => {

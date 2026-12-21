@@ -242,7 +242,7 @@
       "leProchain": "Le prochain match",
       "commence": "commencé à",
       "commenceHier": "commencé hier à",
-      "plan": "Plan de Paris, par arrondissement. Allumés : ceux où un bar passe un match {moment}.",
+      "plan": "Plan de Paris, par arrondissement. Allumés : ceux où un bar passe un match {moment}.",
       "aucunBar": "Aucun bar de Paris n’annonce encore ses matchs sur Baromatch.",
       "aucunBarApres": "Aucun bar n’annonce encore les prochains matchs sur Baromatch.",
       "bars": "{moment}, {bars} passe {match}.",

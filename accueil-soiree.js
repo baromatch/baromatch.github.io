@@ -58,7 +58,7 @@ const guetter = (marge) => {
   }), { rootMargin: marge });
   soiree.querySelectorAll('.telephone__ecran').forEach((e) => vue.observe(e));
 };
-const approcher = () => guetter('60% 0px');
+const approcher = () => { soiree.classList.add('est-proche'); guetter('60% 0px'); };
 guetter('0px');
 if (scrollY > 0) approcher(); else addEventListener('scroll', approcher, { once: true, passive: true });
 

@@ -184,6 +184,9 @@ ${matchs.filter((m) => jourDeParis(m.debut) === jour).map((m) => `    ${ligneDuM
   // L’état de l’appli, dès la tête de la page : en test sur iPhone et Android, à Paris (marque.json).
   const plateformes = [marque.appli?.android && 'Android', marque.appli?.iphone && 'iPhone'].filter(Boolean).join(' and ');
   const noteDeLAppli = `  <p class="regarder-note">${e(ouverte ? remplir(t.appli.ouverte, { plateformes }) : t.appli.fermee)}</p>`;
+  // Sur un guide (/en/ et ses deux compétitions), tant que l’appli n’est pas ouverte, l’action de la page dès sa tête
+  // (21 décembre 2026 : le premier écran n’avait que les boutons de partage) : un lien vers sa liste d’attente, plus bas.
+  const versLaListe = ouverte ? '' : `\n  <p class="regarder-suite"><a href="#attente">${e(t.attente.lienDeTete)}</a></p>`;
   // Être prévenu : tant que l’appli n’est pas ouverte, la liste d’attente de Paris (l’adresse et la ville, comme sur
   // l’accueil, rien d’autre) ; ensuite, les magasins.
   // L’essentiel de la confidentialité de la liste d’attente, en anglais (la page Confidentialité est en français) :
@@ -343,7 +346,7 @@ ${retour}`,
 <header class="regarder-tete">
   <h1 class="regarder-titre">${e(tg.titre)}</h1>
   <p class="regarder-chapeau">${e(tg.chapeau)}</p>
-${noteDeLAppli}
+${noteDeLAppli}${versLaListe}
 </header>
 ${sections}
 <section class="regarder-section" aria-labelledby="titre-bars">

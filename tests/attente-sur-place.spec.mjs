@@ -83,9 +83,9 @@ test('la page d’un match et « Ce soir » : un seul formulaire, celui des page
       expect(principal(p), cle).not.toContain('href="/#attente"');
       expect(p.contenu.match(/<a class="entete__attente[^"]*" href="([^"]+)"/)?.[1], cle).toBe('#attente');
       for (const [, cible] of principal(p).matchAll(/<a class="tenir__btn" href="([^"]+)"/g)) expect(cible, cle).toBe('#attente');
-      // Aucun script de plus : le partage, et les places sur « Ce soir » (controle.mjs les permet seuls).
+      // Aucun script de plus : le partage, les places sur « Ce soir » et le temps qui reste avant le coup d’envoi (controle.mjs les permet seuls).
       for (const [balise] of p.contenu.matchAll(/<script\b[^>]*>/g)) {
-        expect(balise, cle).toMatch(/^<script (?:src="\/(?:partage|places)\.js" defer|type="application\/ld\+json")>$/);
+        expect(balise, cle).toMatch(/^<script (?:src="\/(?:partage|places|decompte)\.js" defer|type="application\/ld\+json")>$/);
       }
       // L’envoi est permis vers Formspree seulement, comme sur les pages de ville.
       expect(p.contenu, cle).toContain('form-action https://formspree.io"');
@@ -231,7 +231,8 @@ test.describe('dans le navigateur', () => {
       await onglet.waitForLoadState('networkidle');
       const origine = new URL(site.serveur.adresse).origin;
       expect(requetes.filter(([, adresse]) => !adresse.startsWith(origine) && !adresse.startsWith('data:'))).toEqual([]);
-      expect(requetes.filter(([type]) => type === 'script').map(([, adresse]) => new URL(adresse).pathname)).toEqual(['/partage.js']);
+      // Le partage, et le temps qui reste avant le coup d’envoi (decompte.js) sur la page qui porte sa ligne : un script du site, rien d’autre.
+      expect(requetes.filter(([type]) => type === 'script').map(([, adresse]) => new URL(adresse).pathname)).toEqual(['/partage.js', ...((await onglet.locator('.decompte').count()) ? ['/decompte.js'] : [])]);
       expect(await contexte.cookies()).toEqual([]);
       expect(await onglet.evaluate(() => document.cookie)).toBe('');
       await contexte.close();

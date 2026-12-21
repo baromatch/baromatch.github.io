@@ -434,15 +434,18 @@ ${sectionDesMatchs('titre-autres', tp.titreAutres, autres, '')}` : ''}`,
 // ---------- Les liens entre les deux langues ----------
 
 const MAIN = '<main id="contenu" class="regarder page">\n';
+// Une page mise en scène (scene.mjs) : le lien de langue est en tête de sa feuille, à droite du fil.
+const TETE_DE_LA_FEUILLE = /<div class="feuille__tete">\n(?:<nav[\s\S]*?<\/nav>|<p>[\s\S]*?<\/p>)\n(?=<\/div>)/;
 
 // Les liens de langue d’une page déjà écrite (et contrôlée) : hreflang après son adresse canonique (alternatives, vide
 // tant qu’une des deux jumelles est en noindex), et le lien visible vers sa jumelle en haut de son contenu.
 export const avecLesLangues = (html, { autre, alternatives = [] }) => {
   const canonique = html.match(/<link rel="canonical" href="[^"]*">\n/)?.[0];
-  if (!canonique || !html.includes(MAIN)) throw new Error('Une page sans adresse canonique ou sans <main> : le gabarit a changé, les liens de langue ne trouvent pas leur place.');
+  const place = html.includes(MAIN) ? MAIN : html.match(TETE_DE_LA_FEUILLE)?.[0];
+  if (!canonique || !place) throw new Error('Une page sans adresse canonique, sans <main> ou sans tête de feuille : le gabarit a changé, les liens de langue ne trouvent pas leur place.');
   const liens = alternatives.map((a) => `<link rel="alternate" hreflang="${a.hreflang}" href="${adresseDe(a.chemin)}">\n`).join('');
   const lien = `<p class="regarder-langue"><a href="${autre.chemin}" hreflang="${autre.langue}" lang="${autre.langue}">${e(autre.texte)}</a></p>\n`;
-  return html.replace(canonique, () => `${canonique}${liens}`).replace(MAIN, () => `${MAIN}${lien}`);
+  return html.replace(canonique, () => `${canonique}${liens}`).replace(place, () => `${place}${lien}`);
 };
 
 // Après le contrôle (site.mjs) : chaque page en anglais et sa jumelle française, si les deux le passent, reçoivent le

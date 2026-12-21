@@ -52,7 +52,7 @@ test.describe('le premier écran : la promesse, la confiance, le bouton', () => 
     const bouton = await boite(page, '.ouverture-bars .actions .capsule');
     expect(bouton.haut).toBeLessThanOrEqual(600);
     const tableau = await boite(page, '.tableau--bars');
-    expect(tableau.hauteur, 'le tableau, salle comprise, fait 440 px au plus (il portait 360 px avant qu’il porte la salle)').toBeLessThanOrEqual(440);
+    expect(tableau.hauteur, 'le tableau, salle comprise, fait 540 px au plus (la salle prend toute sa largeur depuis le 21 décembre : 440 px avant)').toBeLessThanOrEqual(540);
     expect(tableau.haut).toBeLessThan(900);
     expect(tableau.bas, 'le tableau entier se voit dans l’écran').toBeLessThanOrEqual(900);
     // Une seule soirée d’exemple (MUST 6) : la salle de démonstration est DANS le tableau, avec son heure à lui ; il n’y a
@@ -62,7 +62,8 @@ test.describe('le premier écran : la promesse, la confiance, le bouton', () => 
     await expect(page.locator('.salle-bloc, .salle-soir__tete, .salle-soir__titre, .kpis')).toHaveCount(0);
     await expect(page.locator('main')).not.toContainText('Ta salle, ce soir');
     expect(await page.locator('.salle-soir__heure').count(), 'une seule heure de démonstration').toBe(1);
-    // Pas de bande vide : le bas du tableau touche sa dernière ligne (la note), et le tableau n’est pas plus haut que la promesse de plus de 60 px.
+    // Pas de bande vide : le bas du tableau touche sa dernière ligne (la note), et il n’est pas plus haut que la promesse de plus
+    // de 60 px. (21 décembre 2026 : la salle prend toute la largeur du tableau, plus haut ; la promesse a grandi avec lui.)
     const promesse = await boite(page, '.ouverture-bars__promesse');
     expect(tableau.hauteur - promesse.hauteur, 'pas de bande vide à côté de la promesse').toBeLessThanOrEqual(60);
   });

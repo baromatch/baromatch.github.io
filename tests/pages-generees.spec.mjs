@@ -134,15 +134,17 @@ for (const page of PAGES) {
         expect(await onglet.locator('.prog__etat, .plan__heure').count(), 'rien de ce que plan.js écrit').toBe(0);
         const texte = await onglet.locator('main').innerText();
         const titre = await onglet.locator('h1').innerText();
+        // La ligne du temps qui reste (decompte.js) : vide ici, sans l’horloge d’un visiteur ; sa présence dit si le script est attendu.
+        const decompte = await onglet.locator('.decompte').count();
         await contexte.close();
-        return { texte, titre };
+        return { texte, titre, decompte };
       };
       const sans = await lire(false);
       const avec = await lire(true);
       expect(sans).toEqual(avec);
       expect(sans.titre.length).toBeGreaterThan(0);
       // Et /mesure.js, si marque.json active la mesure d’audience (hors de baromatch.fr, elle ne compte rien).
-      expect(scripts).toEqual([...(page.partage ? [`${serveur.adresse}/partage.js`] : []), ...(mesureDuSite().active ? [`${serveur.adresse}/mesure.js`] : [])]);
+      expect(scripts).toEqual([...(page.partage ? [`${serveur.adresse}/partage.js`] : []), ...(avec.decompte ? [`${serveur.adresse}/decompte.js`] : []), ...(mesureDuSite().active ? [`${serveur.adresse}/mesure.js`] : [])]);
       expect(refus).toEqual([]);
     });
 

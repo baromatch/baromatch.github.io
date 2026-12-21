@@ -49,19 +49,18 @@ const lire = (page, selecteur) => page.locator(selecteur).first().textContent().
 test.describe('la page', () => {
   test('un seul h1, puis la ligne du match et la semaine (le bloc du robot entre ses repères), le récit en cinq heures, l’album et la liste d’attente juste après, puis les bars et la porte des partenaires', () => {
     expect(ACCUEIL.match(/<h1\b/g)).toHaveLength(1);
-    const ordre = ['id="titre"', 'data-tableau', REPERES.debut, REPERES.fin, 'data-soiree', 'id="t-match"', 'id="t-ville"', 'href="/pour-les-bars.html">Tu tiens un bar&nbsp;? Allume le tien.', 'id="t-place"', 'data-tenir', 'id="t-porte"', 'id="t-envoi"', 'data-film="sous-bock-9x16"', 'id="t-souvenir"', 'data-film="album-1x1"', 'id="attente"', 'id="bars"', 'class="portes"'];
+    const ordre = ['id="titre"', 'data-tableau', REPERES.debut, REPERES.fin, 'data-soiree', 'id="t-match"', 'id="t-ville"', 'href="/pour-les-bars.html">Tu tiens un bar&nbsp;? Allume le tien.', 'id="t-place"', 'data-tenir', 'id="t-porte"', 'id="t-envoi"', 'class="salle"', 'id="t-souvenir"', 'data-film="album-1x1"', 'id="attente"', 'id="bars"', 'class="portes"'];
     const positions = ordre.map((m) => ACCUEIL.indexOf(m));
     for (const [i, p] of positions.entries()) expect(p, ordre[i]).toBeGreaterThan(0);
     expect([...positions].sort((a, b) => a - b)).toEqual(positions);
     // Le titre, la question et sa réponse, et l’objet de la marque (la pile, aria-hidden) ; le slogan reste au pied.
     expect(ACCUEIL).toMatch(/<h1 id="titre"><span class="ici__question">Ton match passe où ce&nbsp;soir&nbsp;\?<\/span> <span class="ici__reponse">Ici\.<\/span><\/h1>/);
     expect(ACCUEIL).toMatch(/<span class="ici__objet" aria-hidden="true"><!-- objets:pile:debut -->/);
-    // Les actions : « Me prévenir » mène à la liste d’attente de la page. Le bar a sa porte au premier écran, dans la ligne du match
-    // (« Tu tiens un bar ? », écrite par le robot, vers la page « Pour les bars »), puis « Proposer mon bar », vers son formulaire, une
-    // fois, dans sa section.
-    expect(ACCUEIL).toContain('<a class="bouton" href="#attente">Me prévenir</a>');
-    expect(ACCUEIL.match(/Tu tiens un bar\u00a0\? <a class="ligne__porte" href="\/pour-les-bars\.html">[^<]+<\/a>/g)).toHaveLength(1);
-    expect(ACCUEIL.match(/href="\/pour-les-bars\.html#proposer">Proposer mon bar<\/a>/g).length).toBeGreaterThanOrEqual(1);
+    // Les actions : « Me prévenir » mène à la liste d’attente de la page. Le bar a sa porte juste à côté, vers son formulaire (relevé par
+    // le jury : elle était la troisième petite ligne, liée à un match), puis une fois encore dans sa section.
+    expect(ACCUEIL).toMatch(/<a class="bouton" href="#attente">Me prévenir<\/a> <a class="trait" href="\/pour-les-bars\.html#proposer">Proposer mon bar<\/a> <p class="ici__etat">/);
+    // (le premier écran, sa section, le pied)
+    expect(ACCUEIL.match(/href="\/pour-les-bars\.html#proposer">Proposer mon bar<\/a>/g)).toHaveLength(3);
     // Les feuilles et scripts de la page : la feuille du site (le cadre, la liste d’attente), celle de la nuit, celle des
     // affiches de la semaine (22 décembre 2026 : leur haut se voit au premier écran), et celle du récit seulement sans script (avec, elle vient après le chargement) ; l’amorce (module) et accueil.js. main.js et
     // le script du récit ne viennent qu’après ; plus rien de l’accueil d’hier (la scène, la bande, le film en tête).
@@ -90,10 +89,11 @@ test.describe('la page', () => {
     // « Exemple » une seule fois par scène (CORRECTIONS du verdict, point 2) : l’étiquette du coin le dit pour le récit.
     expect(await page.locator('[data-soiree] .recit').evaluateAll((l) => l.map((c) => [...c.querySelectorAll('p, h2')].map((e) => e.textContent).join(' ')).join(' '))).not.toMatch(/exemple/i);
     expect(await lire(page, '[data-place] .recit__note')).toBe('Rien n’est réservé.');
-    // Les images : l’image fixe des deux films (leurs mots dessous), les trois écrans de démonstration du récit (« Ce soir »
+    // Les images : l’intérieur du bar (21:00), l’image fixe du film (ses mots dessous), les trois écrans de démonstration du récit (« Ce soir »
     // à 18:42, le pass à 20:15, « Tu y es » à 20:37, chacun avec sa copie sans script) et la porte du Mode bar.
     const images = ACCUEIL.match(/<img\b[^>]*>/g);
-    expect(images.filter((i) => /\/img\/film-3d\//.test(i))).toHaveLength(2);
+    expect(images.filter((i) => /\/img\/film-3d\//.test(i))).toHaveLength(1);
+    expect(images.filter((i) => /\/img\/carton\/bar-table-tel\.webp/.test(i))).toHaveLength(1);
     expect(images.filter((i) => /\/img\/appli\//.test(i))).toHaveLength(6);
     expect(images.filter((i) => /\/img\/bars\//.test(i))).toHaveLength(1);
     expect(images).toHaveLength(9);
@@ -117,7 +117,7 @@ test.describe('le premier écran dit vrai à toute heure', () => {
       const page = await contexte.newPage();
       await page.goto('/');
       expect(await lire(page, '.match__heure')).toBe(HEURE);
-      expect(await lire(page, '[data-quand]')).toMatch(/^(Lundi|Mardi|Mercredi|Jeudi|Vendredi|Samedi|Dimanche) \d{1,2} \w+/);
+      expect(await lire(page, '[data-quand]')).toMatch(/^(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) \d{1,2} \w+/);
       await expect(page.locator('a.match')).toBeVisible();
       await expect(page.locator('[data-soir-phrase]')).toBeVisible();
       expect((await dits(page)).question).toBe('Ton match passe où ce soir ?');
@@ -129,7 +129,7 @@ test.describe('le premier écran dit vrai à toute heure', () => {
     await page.route('**/accueil.js', (r) => r.fulfill({ status: 404, body: '' }));
     await ouvrir(page, { quand: ENVOI - 138 * MINUTE });
     expect(await lire(page, '.match__heure')).toBe(HEURE);
-    expect(await lire(page, '[data-quand]')).toMatch(/^Samedi 31 octobre$/);
+    expect(await lire(page, '[data-quand]')).toMatch(/^samedi 31 octobre$/);
     await expect(page.locator('a.match')).toBeVisible();
     await expect(page.locator('[data-soir-phrase]')).toBeVisible();
   });
@@ -139,7 +139,7 @@ test.describe('le premier écran dit vrai à toute heure', () => {
     const soir = Number(HEURE.slice(0, 2)) >= 17;
     const lu = await dits(page);
     expect(lu.question).toBe(soir ? 'Ton match passe où ce soir ?' : 'Ton match passe où ?');
-    expect(lu.quand).toBe(soir ? 'Ce soir' : 'Aujourd’hui');
+    expect(lu.quand).toBe(soir ? 'ce soir' : 'aujourd’hui');
     expect(lu.bord).toBe('dans 2 h 18');
     expect(lu.dit).toBe(`Coup d’envoi ${soir ? 'ce soir' : 'aujourd’hui'} à ${HEURE}, heure de Paris, dans 2 h 18.`);
     await page.clock.runFor(30 * MINUTE + 1000);
@@ -149,15 +149,15 @@ test.describe('le premier écran dit vrai à toute heure', () => {
   test('la veille : « Demain », et « où demain ? » ; avant, le jour de la semaine ; à plus de six jours, la date, et la question sans jour', async ({ page }) => {
     await ouvrir(page, { quand: ENVOI - 24 * 60 * MINUTE });
     const revenir = async (instant) => { await page.clock.setSystemTime(instant); await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); return dits(page); };
-    expect(await dits(page)).toMatchObject({ question: 'Ton match passe où demain ?', quand: 'Demain', bord: 'dans 24 h' });
-    expect(await revenir(ENVOI - 4 * 24 * 60 * MINUTE)).toMatchObject({ question: 'Ton match passe où samedi ?', quand: 'Samedi', bord: 'dans 4 jours' });
-    expect(await revenir(ENVOI - 9 * 24 * 60 * MINUTE)).toMatchObject({ question: 'Ton match passe où ?', quand: 'Samedi 31 octobre', bord: 'dans 9 jours' });
+    expect(await dits(page)).toMatchObject({ question: 'Ton match passe où demain ?', quand: 'demain', bord: 'dans 24 h' });
+    expect(await revenir(ENVOI - 4 * 24 * 60 * MINUTE)).toMatchObject({ question: 'Ton match passe où samedi ?', quand: 'samedi', bord: 'dans 4 jours' });
+    expect(await revenir(ENVOI - 9 * 24 * 60 * MINUTE)).toMatchObject({ question: 'Ton match passe où ?', quand: 'samedi 31 octobre', bord: 'dans 9 jours' });
   });
 
-  test('après le coup d’envoi : « Commencé à », jamais un temps qui reste ; le soir passé (bloc pas encore réécrit) : plus de match passé, les suivants sont dessous', async ({ page }) => {
+  test('après le coup d’envoi : « 21:00, c’est commencé », jamais un temps qui reste ; le soir passé (bloc pas encore réécrit) : plus de match passé, les suivants sont dessous', async ({ page }) => {
     await ouvrir(page, { quand: ENVOI + 100 * MINUTE });
     const lu = await dits(page);
-    expect(lu.quand).toBe('Commencé à');
+    expect(lu.quand).toBe('c’est commencé');
     expect(lu.bord).toBe('c’est commencé');
     expect(lu.dit).toBe(`Le match de ${HEURE} a commencé, heure de Paris.`);
     await page.clock.setSystemTime(FIN + 90 * MINUTE);

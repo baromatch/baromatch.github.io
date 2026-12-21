@@ -195,6 +195,7 @@ a:hover{ color: var(--goutte); }
   text-decoration-color: var(--champ-bord);
   text-decoration-thickness: 1.5px;
   text-underline-offset: 0.3em;
+  min-width: 8em; /* sa largeur dans les deux polices : il glissait de 4 px quand la vraie arrivait tard */
 }
 .entete__attente::before{ content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--ambre); box-shadow: 0 0 0 3px rgba(255, 177, 61, 0.24); }
 .entete__attente:hover{ color: var(--texte); text-decoration-color: currentColor; }
@@ -600,6 +601,25 @@ html:has(form:target, section:target form) .pied{ padding-bottom: 40px; }
 @media screen and (min-width: 22.5em) and (max-width: 44.99em) {
 body{ --bandeau: max(2rem, 1.5813rem + 12px); }
 .menu__lien{ min-height: 2rem; }
+}
+}
+/* En anglais, « Champions League » : des mots plus longs, sur les mêmes rangs. */
+@media screen and (max-width: 44.99em) {
+.menu__lien:lang(en){ font-size: min(0.875rem, 5vw); }
+}
+@media screen and (min-width: 22.5em) and (max-width: 35.99em) {
+:root:lang(en){ --seuil: calc(5.66vw - 4.2px); }
+.menu__lien:lang(en){ padding-inline: 4px; font-size: clamp(0.8125rem, 3.6vw, 0.875rem); }
+}
+@media screen and (min-width: 36em) and (max-width: 44.99em) {
+:root:lang(en){ --seuil: calc(4vw - 4.8px); }
+.menu__lien:lang(en){ font-size: 1rem; }
+}
+@container style(--gros: 1) {
+@media screen and (max-width: 44.99em) {
+.menu__liste:lang(en) > :nth-child(2){ flex-grow: 1.28; }
+.menu__liste:lang(en) > :nth-child(3){ flex-grow: 0.95; }
+.menu__lien:lang(en){ padding-inline: 2px; font-size: min(0.6875rem, 5.2vw); }
 }
 }
 /* Le contraste élevé de Windows : */
@@ -1107,7 +1127,7 @@ body{ --bandeau: max(2rem, 1.5813rem + 12px); }
 footer.pied{ padding-top: 16px; padding-bottom: 40px; }
 .pied__tete{ gap: 8px 16px; }
 .pied__signe{ display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
-.pied__sb{ --sb: 7.5rem; display: grid; place-items: center; flex: none; transform: rotate(-6deg); }
+.pied__sb{ --sb: 7.5rem; display: grid; place-items: center; flex: none; margin-left: max(0px, calc(var(--sb) * 0.1 - var(--gouttiere))); transform: rotate(-6deg); }
 .pied__sb > *{ grid-area: 1 / 1; }
 /* Le sous-bock du pied est la photo du carton (img/carton, comme sur les scènes) ; le dessin n’y imprime que ses mots et son
    liseré. La face de la photo a 83,4 % de sa largeur, son centre à 50 % et 43,8 % ; la photo reste droite sous le texte penché :

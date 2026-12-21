@@ -42,6 +42,7 @@ const TEXTES = JSON.parse(lire('generateur/contenu/cadre.json'));
 const ENTETE = /<header class="entete page"[^>]*>[\s\S]*?<\/header>/;
 const PIED = /<footer class="pied page"[^>]*>[\s\S]*?<\/footer>/;
 const MENU = ['/ce-soir/', '/matchs/', '/pour-les-bars.html', '/a-propos.html'];
+const MENU_EN = ['/en/', '/en/premier-league/', '/en/champions-league/', '/en/for-bars/'];
 const AMBRE = 'rgb(255, 177, 61)';
 // Les pages écrites à la main qui portent « Préviens-moi » (décidé le 29 octobre, et l’accueil depuis le plan « Paris, ce
 // soir » : son formulaire est plus bas) ; les autres n’en ont pas : « Pour les bars », les pages légales, la page introuvable.
@@ -58,9 +59,8 @@ const actionDe = (html) => (/<a class="entete__attente[\s"]/.test(html.match(ENT
 const composer = (couches) => couches.map(lireCouleur).filter((c) => c.a > 0).reverse().reduce((dessous, couche) => poser(couche, dessous));
 const pagesHtml = (pages) => pages.filter((p) => typeof p.contenu === 'string' && p.contenu.includes('<header class="entete page"'));
 const courantsDe = (bloc) => [...bloc.matchAll(/href="([^"]+)" aria-current="page"/g)].map((m) => m[1]);
-// L’en-tête et le pied, sans ce qui dépend de la page : la page où l’on est, l’action, la langue.
-const commun = (bloc) => bloc.replace(/ aria-current="page"/g, '').replace(/\n *<a class="entete__attente[^\n]*/, '')
-  .replace(/ lang="fr"/, '').replace(/\n *<p class="pied__langue"[^\n]*/, '');
+// L’en-tête et le pied, sans ce qui dépend de la page : la page où l’on est, l’action.
+const commun = (bloc) => bloc.replace(/ aria-current="page"/g, '').replace(/\n *<a class="entete__attente[^\n]*/, '');
 
 // ---------- Une seule source ----------
 
@@ -94,11 +94,11 @@ test.describe('une seule source pour l’en-tête et le pied', () => {
     expect(() => pageAvecLeCadre(juste.replace('<!-- pied:fin -->', ''), page, { marque: MARQUE })).toThrow(/pied:debut/);
   });
 
-  test('les pages du générateur ont le même cadre : à la page où l’on est et à l’action près, le même partout', async () => {
+  test('les pages du générateur ont le même cadre : à la page où l’on est et à l’action près, le même partout dans chaque langue', async () => {
     const cadre = lireLeCadre();
     const { pages } = await scenario();
     expect(pages.length).toBeGreaterThan(20);
-    const ecrites = PAGES_DU_CADRE.map((p) => ({ chemin: p.chemin, html: lire(p.fichier) }));
+    const ecrites = PAGES_DU_CADRE.map((p) => ({ chemin: p.chemin, langue: p.langue ?? 'fr', html: lire(p.fichier) }));
     const generees = pagesHtml(pages);
     for (const p of generees) {
       const langue = p.langue ?? 'fr';
@@ -107,11 +107,41 @@ test.describe('une seule source pour l’en-tête et le pied', () => {
       expect(p.contenu.match(ENTETE)[0], p.chemin).toBe(entete(cadre, { chemin: p.chemin, action, cible: cibleDeLAction(corps), langue }));
       expect(p.contenu.match(PIED)[0], p.chemin).toBe(pied(cadre, { marque: MARQUE, chemin: p.chemin, langue }));
     }
-    const toutes = [...ecrites, ...generees.map((p) => ({ chemin: p.chemin, html: p.contenu }))];
-    const [premiere] = toutes;
-    for (const p of toutes) {
-      expect(commun(p.html.match(ENTETE)[0]), `${p.chemin} : l’en-tête`).toBe(commun(premiere.html.match(ENTETE)[0]));
-      expect(commun(p.html.match(PIED)[0]), `${p.chemin} : le pied`).toBe(commun(premiere.html.match(PIED)[0]));
+    const toutes = [...ecrites, ...generees.map((p) => ({ chemin: p.chemin, langue: p.langue ?? 'fr', html: p.contenu }))];
+    for (const langue of ['fr', 'en']) {
+      const [premiere, ...autres] = toutes.filter((p) => p.langue === langue);
+      expect(autres.length, langue).toBeGreaterThan(3);
+      for (const p of autres) {
+        expect(commun(p.html.match(ENTETE)[0]), `${p.chemin} : l’en-tête`).toBe(commun(premiere.html.match(ENTETE)[0]));
+        expect(commun(p.html.match(PIED)[0]), `${p.chemin} : le pied`).toBe(commun(premiere.html.match(PIED)[0]));
+      }
+    }
+  });
+
+  // Une page en anglais a ses quatre portes en anglais ; un lien vers une page en français le dit (hreflang="fr"), et aucun mot
+  // français ne reste dans son cadre, hors du nom d’une compétition ou d’une ville.
+  test('les pages en anglais : le menu et le pied en anglais, vers des pages en anglais d’abord, le français annoncé', async () => {
+    const { pages } = await scenario();
+    const anglaises = [...pagesHtml(pages).filter((p) => p.langue === 'en').map((p) => ({ chemin: p.chemin, html: p.contenu })),
+      { chemin: '/en/for-bars/', html: lire('en/for-bars/index.html') }];
+    const existent = new Set([...pages.map((p) => p.chemin), ...PAGES_DU_CADRE.map((p) => p.chemin)]);
+    for (const { chemin, html } of anglaises) {
+      const haut = html.match(ENTETE)[0];
+      const bas = html.match(PIED)[0];
+      expect([...haut.matchAll(/<a class="menu__lien" href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => [m[1], m[2]]), chemin).toEqual([
+        ['/en/', 'Matches'], ['/en/premier-league/', 'Premier League'], ['/en/champions-league/', 'Champions League'], ['/en/for-bars/', 'For bars'],
+      ]);
+      for (const porte of ['/en/', '/en/premier-league/', '/en/champions-league/', '/en/for-bars/']) expect(existent.has(porte), porte).toBe(true);
+      expect(haut, chemin).toContain('<a class="entete__logo" href="/en/" aria-label="Baromatch, home">');
+      expect(bas, chemin).toContain('<p class="pied__langue">The rest of baromatch.fr is in French.</p>');
+      expect(bas, chemin).toContain('<p class="pied__slogan"><span>Your match.</span><span>Your bar.</span><span>Tonight.</span></p>');
+      expect(bas, chemin).toContain('href="/en/#attente"');
+      expect(bas, chemin).toContain('href="/en/for-bars/#proposer"');
+      for (const [balise, vers] of `${haut}${bas}`.matchAll(/<a\b[^>]*href="(\/[^"]*)"[^>]*>/g)) {
+        expect(/ hreflang="fr"/.test(balise), `${chemin} : ${vers}`).toBe(!vers.startsWith('/en/'));
+      }
+      expect(`${haut}${bas}`.replace(/<[^>]+>/g, ' '), chemin).not.toMatch(/\b(?:ce soir|la semaine|pour les bars|à propos|préviens|proposer|boutique|villes|compétitions|mentions|arrive bientôt)\b/i);
+      expect(`${haut}${bas}`, chemin).not.toMatch(/ lang="fr"|\u00A0:/);
     }
   });
 });
@@ -128,13 +158,13 @@ test.describe('la page où l’on est', () => {
     const vus = new Set();
     for (const { chemin, html } of toutes) {
       const menu = courantsDe(html.match(ENTETE)[0]);
-      expect(menu, chemin).toEqual(MENU.includes(chemin) ? [chemin] : []);
+      expect(menu, chemin).toEqual([...MENU, ...MENU_EN].includes(chemin) ? [chemin] : []);
       if (menu.length) vus.add(chemin);
       const liensDuPied = [...html.match(PIED)[0].matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
       expect(courantsDe(html.match(PIED)[0]), chemin).toEqual(liensDuPied.filter((href) => href === chemin));
     }
-    // Les quatre entrées ont chacune leur page, marquée.
-    expect([...vus].sort()).toEqual([...MENU].sort());
+    // Les quatre entrées ont chacune leur page, marquée, en français comme en anglais.
+    expect([...vus].sort()).toEqual([...MENU, ...MENU_EN].sort());
   });
 
   for (const largeur of [390, 1280]) {
@@ -256,8 +286,7 @@ test.describe('« Préviens-moi » dans l’en-tête', () => {
     }
   });
 
-  // Une page en anglais a sa liste d’attente en anglais (« Notify me ») : l’en-tête, resté en français, n’y ajoute pas
-  // un « Préviens-moi » en tête de page.
+  // Une page en anglais a sa liste d’attente (« Notify me »), son bouton ambre y mène : l’en-tête ne le répète pas.
   test('aucune page en anglais n’a « Préviens-moi » dans son en-tête', async () => {
     const { pages } = await scenario();
     const enAnglais = pagesHtml(pages).filter((p) => p.chemin.startsWith('/en/'));
@@ -405,8 +434,11 @@ test.describe('le contact du pied de page', () => {
     const ligne = (html) => html.match(PIED)[0].match(/<div class="pied__contact">[\s\S]*?<\/div>/)[0];
     for (const p of PAGES_DU_CADRE) {
       const contact = ligne(lire(p.fichier));
-      expect(contact, p.fichier).toMatch(new RegExp(`<p><a href="/presse\\.html"( aria-current="page")?>${TEXTES.pied.contact}</a>\u00A0: <a href="mailto:${MARQUE.contact}">`));
-      expect([...contact.matchAll(/class="pied__action" href="([^"]+)"/g)].map((m) => m[1]), p.fichier).toEqual(['/#attente', '/pour-les-bars.html#proposer']);
+      const enAnglais = p.langue === 'en';
+      expect(contact, p.fichier).toMatch(enAnglais
+        ? new RegExp(`<p><a href="/presse\\.html" hreflang="fr">${TEXTES.en.pied.contact}</a>: <a href="mailto:${MARQUE.contact}">`)
+        : new RegExp(`<p><a href="/presse\\.html"( aria-current="page")?>${TEXTES.pied.contact}</a>\u00A0: <a href="mailto:${MARQUE.contact}">`));
+      expect([...contact.matchAll(/class="pied__action" href="([^"]+)"/g)].map((m) => m[1]), p.fichier).toEqual(enAnglais ? ['/en/#attente', '/en/for-bars/#proposer'] : ['/#attente', '/pour-les-bars.html#proposer']);
       expect(lire(p.fichier).match(PIED)[0].match(/pied__action/g), p.fichier).toHaveLength(2);
     }
     expect(ligne(pied(cadre, { marque: MARQUE, avecPresse: false }))).toContain(`<p>${TEXTES.pied.contact}\u00A0: <a href="mailto:`);
@@ -529,9 +561,10 @@ test('plus d’ancien cadre : aucune page publiée ne le porte, styles.css ne le
 
 test.describe('la ligne d’état du pied de page suit marque.json', () => {
   test('sur chaque page écrite à la main : celle de l’état de l’appli ; l’accueil n’a plus de pastille « Arrive bientôt » en haut', () => {
-    const etat = TEXTES.pied.etat[MARQUE.appli.ouverte ? 'ouverte' : 'fermee'];
-    expect(etat).toBeTruthy();
-    for (const p of PAGES_DU_CADRE) expect(lire(p.fichier).match(PIED)[0], p.fichier).toContain(`<p class="pied__etat">${etat}</p>`);
+    const etat = (mots) => mots.pied.etat[MARQUE.appli.ouverte ? 'ouverte' : 'fermee'];
+    expect(etat(TEXTES)).toBeTruthy();
+    expect(etat(TEXTES.en)).toBeTruthy();
+    for (const p of PAGES_DU_CADRE) expect(lire(p.fichier).match(PIED)[0], p.fichier).toContain(`<p class="pied__etat">${etat(p.langue === 'en' ? TEXTES.en : TEXTES)}</p>`);
     // Décision du propriétaire : la promesse, puis une ligne honnête dans la phrase d’ouverture, jamais une pastille d’état.
     expect(lire('index.html')).not.toContain('ouverture__statut');
   });
@@ -561,8 +594,9 @@ test.describe('la ligne d’état du pied de page suit marque.json', () => {
     for (const p of [...generees, ...ecrites]) {
       expect(actionDe(p.contenu), `${p.chemin} : l’action de l’en-tête`).toBeNull();
       const lePied = p.contenu.match(PIED)[0];
-      expect(lePied, p.chemin).not.toContain(attente);
-      expect(lePied, p.chemin).toContain('<a class="pied__action" href="/pour-les-bars.html#proposer">');
+      const enAnglais = p.chemin.startsWith('/en/');
+      expect(lePied, p.chemin).not.toContain(enAnglais ? TEXTES.en.pied.attente : attente);
+      expect(lePied, p.chemin).toContain(`<a class="pied__action" href="${enAnglais ? '/en/for-bars/' : '/pour-les-bars.html'}#proposer">`);
     }
     // L’appli pas encore ouverte : les deux, comme aujourd’hui.
     expect(pied(lireLeCadre(), { marque: MARQUE })).toContain(`<a class="pied__action" href="/#attente">${attente}</a>`);
@@ -729,7 +763,8 @@ test.describe('les bords de l’en-tête, tels qu’ils sont peints', () => {
 // (construites ici, à part : les pages générées du dépôt prennent le pied neuf au prochain passage du générateur).
 const A_LA_MAIN = ['/', '/pour-les-bars.html', '/a-propos.html', '/presse.html', '/cgu.html', '/confidentialite.html', '/mentions-legales.html', '/supprimer-mon-compte.html', '/404.html', '/en/for-bars/'];
 const GENEREES = ['/matchs/brest-nice-2026-10-23/', '/ce-soir/', '/matchs/', '/matchs/club/psg/', '/matchs/competition/ligue-1/', '/regarder-le-match/paris/1er/', '/agenda/', '/en/matches/psg-barca-2026-10-24/'];
-const PHRASES = MARQUE.slogan.match(/[^.!?]+[.!?]*/g).map((x) => x.trim());
+const PHRASES_FR = MARQUE.slogan.match(/[^.!?]+[.!?]*/g).map((x) => x.trim());
+const PHRASES_EN = TEXTES.en.slogan.match(/[^.!?]+[.!?]*/g).map((x) => x.trim());
 
 test.describe('le pied de page : le sous-bock, ses plis, son bas', () => {
   let site = null;
@@ -753,12 +788,15 @@ test.describe('le pied de page : le sous-bock, ses plis, son bas', () => {
   };
   // C5 : la phrase de la marque est du vrai texte du HTML, posé sur le sous-bock, une seule fois dans le pied ; le dessin n’en porte plus.
   test('la phrase de la marque : une fois dans le pied, en vrai texte, une phrase par ligne ; le dessin du sous-bock ne l’écrit pas', async () => {
-    expect(PHRASES).toHaveLength(3);
+    expect([PHRASES_FR.length, PHRASES_EN.length]).toEqual([3, 3]);
     const { pages } = await scenario();
     const blocs = [...PAGES_DU_CADRE.map((p) => [p.fichier, lire(p.fichier)]), ...pagesHtml(pages).map((p) => [p.chemin, p.contenu])];
     for (const [nom, html] of blocs) {
       const lePied = html.match(PIED)[0];
-      expect(lePied.split(MARQUE.slogan).length - 1, `${nom} : la phrase entière, une fois dans le pied, en bloc`).toBe(0);
+      // En anglais, la phrase de la fiche App Store ; ailleurs, celle de marque.json.
+      const enAnglais = nom.replace(/^\//, '').startsWith('en/');
+      const PHRASES = enAnglais ? PHRASES_EN : PHRASES_FR;
+      expect(lePied.split(enAnglais ? TEXTES.en.slogan : MARQUE.slogan).length - 1, `${nom} : la phrase entière, une fois dans le pied, en bloc`).toBe(0);
       expect(lePied.match(/<p class="pied__slogan">/g), `${nom} : un seul paragraphe de phrase`).toHaveLength(1);
       expect(lePied, nom).toContain(`<p class="pied__slogan">${PHRASES.map((x) => `<span>${echapper(x)}</span>`).join('')}</p>`);
       for (const phrase of PHRASES) expect(lePied.split(phrase).length - 1, `${nom} : « ${phrase} » une seule fois`).toBe(1);

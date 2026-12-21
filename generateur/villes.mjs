@@ -9,23 +9,23 @@
 // Ce fichier écrit le corps des pages ; pages.mjs dit leurs titres, leur index et leurs données structurées.
 // Le mouvement (paris.css, arrondissement.css, autres-villes.css ; rien sous « réduire les animations » ; l’opacité et le transform seuls) : à l’arrivée sur Paris, une vague court
 // dans la ville, une fois, en moins de deux secondes, du 1er au 20e, en escargot : elle dit que les pièces se touchent, et les numéros
-// montent avec elles, jamais plus pâles. Du plan à un arrondissement, la caméra plonge vers la pièce touchée (son centre, un par page) et
-// la page suivante la tient dans la main ; au retour, elle recule. Un sous-bock tombe sur la table, comme sur l’accueil.
+// montent avec elles, jamais plus pâles. La pièce touchée reste levée tant que sa page arrive (elle a le focus), sauf si la souris est sur une autre. Du plan à un arrondissement, la caméra plonge vers la pièce touchée (son centre, un par page) et
+// la page suivante la tient dans la main ; au retour, elle recule. À l’ordinateur, quand la feuille passe devant la scène, son objet
+// s’éteint avant de dépasser derrière elle (ville.css). Un sous-bock tombe sur la table, comme sur l’accueil.
 import { largeurDAffiche } from './ajuster.mjs';
 import { ancreDuClub, CHEMIN_AGENDA, clubsDeLigue1, TEXTES as TEXTES_AGENDA } from './agenda.mjs';
 import { APPLI_FERMEE, MAGASINS, TEXTES_DE_L_APPLI, texteSelonLEtat } from './appli.mjs';
 import { listeDAttente } from './attente.mjs';
 import { appel, carteDuBar, commentCaMarche, REPERE_DU_PARTAGE, statutDuMatch } from './gabarits.mjs';
 import { afficheDuMatch } from './deux-encres.mjs';
-import { heureDeParis, jourEnLettres } from './heure.mjs';
+import { heureDeParis, jourDeParis, jourEnLettres } from './heure.mjs';
 import { clubDuDisque, dessinDe, insigne, paireDInsignes, TAILLES } from './insigne.mjs';
 import { ancreDeLaSoiree, cheminDeLaVille, cheminDuBar, cheminDuMatch, debutDe } from './jsonld.mjs';
-import { encre, feuille, galet, lieux, rangDuMatch, rangs, scene, sommaire, titreEnLignes } from './scene.mjs';
+import { encre, etatDuMatch, feuille, galet, lieux, rangDuMatch, rangs, scene, sommaire, titreEnLignes } from './scene.mjs';
 import { accorder, capitale, echapper as e } from './texte.mjs';
 import { villeATOucher } from './ville-en-carton.mjs';
 
-// Leurs styles. Le sous-bock du pied (7,6 Ko) attend qu’on s’en approche sur Paris et ses arrondissements, qui n’en montrent pas d’autre
-// (ville.css, content-visibility). La feuille commune, puis celle de l’objet de la page : le plan de Paris, la pièce d’un arrondissement, les sous-bocks des autres villes.
+// Leurs styles : la feuille commune, puis celle de l’objet de la page : le plan de Paris, la pièce d’un arrondissement, les sous-bocks des autres villes.
 const FEUILLE_DE_LA_VILLE = '/ville.css';
 export const FEUILLES_DE_PARIS = [FEUILLE_DE_LA_VILLE, '/paris.css'];
 export const FEUILLES_D_UN_ARRONDISSEMENT = [FEUILLE_DE_LA_VILLE, '/arrondissement.css'];
@@ -114,14 +114,24 @@ ${motsDeLaVille({ ...mots, phrase: textes.match.quoi, verite: ville.bars.length 
     lum: club ? lumiereDe(club) : '',
     dedans: `${titreEnLignes(lignesDuTitre(titre))}
 <div class="objet" aria-hidden="true">${sousBockDeVille(ville, clubs, { id: 'sbv' })}</div>
-${motsDeLaVille({ ...mots, phrase: ville.bars.length ? ville.resume : [remplir(t.pasEncore, { ville: ville.nom }), marque.appli?.ouverte ? '' : t.laisseTonAdresse].filter(Boolean).join(' ') })}`,
+${motsDeLaVille({ ...mots, phrase: ville.bars.length ? ville.resume : remplir(t.pasEncore, { ville: ville.nom }) })}`,
   });
 };
 
 // ---------- Les soirées ----------
 
-// Ce qui suit l’heure d’un match : « Commencé », tant qu’il se joue ; ou qu’il est reporté, annulé.
-export const suiteDuMatch = (match, textes, maintenant) => statutDuMatch(match, textes) || (match.heureConfirmee && match.debut <= maintenant ? ` · ${e(textes.match.commence)}` : '');
+// Ce qui suit l’heure d’un match : « Commencé », tant qu’il se joue (etatDuMatch, la même règle sur tout le site) ; ou qu’il est reporté,
+// annulé.
+export const suiteDuMatch = (match, textes, maintenant) => statutDuMatch(match, textes) || (etatDuMatch(match, maintenant) === 'commence' ? ` · ${e(textes.match.commence)}` : '');
+// Les prochains matchs, jour après jour, puis ceux qui se jouent déjà : [à venir, commencés] ; un match joué n’est plus d’aucune liste. La
+// première ligne est le match que compte la scène d’un arrondissement : un match reporté, annulé ou sans heure sûre passe après les autres
+// de son jour.
+export const pasJoue = (maintenant) => ({ match }) => etatDuMatch(match, maintenant) !== 'joue';
+export const lesProchains = (matchs, maintenant) => {
+  const apres = (m) => Number(Boolean(m.statut) || !m.heureConfirmee);
+  const rangees = [...matchs].sort((a, b) => jourDeParis(a.debut).localeCompare(jourDeParis(b.debut)) || apres(a) - apres(b) || a.debut - b.debut || a.slug.localeCompare(b.slug));
+  return ['', 'commence'].map((etat) => rangees.filter((m) => etatDuMatch(m, maintenant) === etat));
+};
 
 // Une soirée par match, dans l’ordre du coup d’envoi : le jour en grand, le match (vers sa page), son heure, puis les bars de la
 // ville qui le passent, chacun vers sa soirée. textes, maintenant : pour un match reporté, annulé ou commencé.
@@ -133,20 +143,21 @@ export const rangDesSoirees = (match, soirees, { avecPage, textes, maintenant, l
 ${soirees.map((s) => `<li><a href="${cheminDuBar(s.bar)}#${ancreDeLaSoiree(match)}">${e(s.bar.nom)}${lieu(s.bar) ? ` <span>${e(lieu(s.bar))}</span>` : ''}</a></li>`).join('\n')}
 </ul></div></li>`;
 };
-// Des soirées, dans l’ordre reçu, rangées par match : [[match, ses soirées], …].
-export const parMatch = (soirees) => {
+// Des soirées rangées par match : [[match, ses soirées], …], les prochains d’abord, puis celles qui ont commencé.
+export const parMatch = (soirees, maintenant) => {
   const rangees = new Map();
   for (const s of soirees) rangees.set(s.match, [...(rangees.get(s.match) ?? []), s]);
-  return [...rangees];
+  return lesProchains(rangees.keys(), maintenant).flat().map((m) => [m, rangees.get(m)]);
 };
 
 const lesSoirees = ({ ville, textes, clubs, aVenir, maintenant, aUnePage, clubsAvecPage, lienCeSoir, pagesDesClubs = [] }) => {
   const t = textes.ville;
   const liens = sommaire([['/ce-soir/', lienCeSoir], ...pagesDesClubs, [CHEMIN_AGENDA, TEXTES_AGENDA.lien], ['/regarder-le-match/', t.toutesLesVilles]]);
-  if (ville.soirees.length) {
-    const montrees = parMatch(ville.soirees.slice(0, SOIREES_PAR_VILLE));
+  const soirees = ville.soirees.filter(pasJoue(maintenant));
+  if (soirees.length) {
+    const montrees = parMatch(soirees.slice(0, SOIREES_PAR_VILLE), maintenant);
     const vus = new Set(montrees.map(([m]) => m.slug));
-    const autres = [...new Map(ville.soirees.filter((s) => !vus.has(s.match.slug) && aUnePage(s.match)).map((s) => [s.match.slug, s.match])).values()];
+    const autres = [...new Map(soirees.filter((s) => !vus.has(s.match.slug) && aUnePage(s.match)).map((s) => [s.match.slug, s.match])).values()];
     return chapitre({
       id: 'titre-soirees', titre: remplir(t.titreSoirees, { ville: ville.nom }),
       corps: `<ul class="rangs regarder-matchs">
@@ -157,11 +168,13 @@ ${rangs(autres.map((m) => rangDuMatch(m, { avecPage: true, suite: suiteDuMatch(m
     });
   }
   // Aucune soirée annoncée : les prochains matchs des clubs de la ville (à défaut, les prochains tout court) ; quand la ville a déjà
-  // des bars, la page dit qu’aucun n’en annonce. Le premier de ces matchs a son affiche, imprimée.
+  // des bars, la page dit qu’aucun n’en annonce. Le premier de ces matchs a son affiche, imprimée. Un match commencé n’est plus un
+  // prochain match : il est sur « Ce soir », une ligne plus bas.
   const siens = clubsDe(ville, clubs);
   const cles = new Set(siens.map((c) => c.cle));
-  const desClubs = aVenir.filter((m) => cles.has(m.domicile.cle) || cles.has(m.exterieur.cle)).slice(0, MATCHS_DES_CLUBS);
-  const matchs = desClubs.length ? desClubs : aVenir.slice(0, MATCHS_DES_CLUBS);
+  const [prochains] = lesProchains(aVenir, maintenant);
+  const desClubs = prochains.filter((m) => cles.has(m.domicile.cle) || cles.has(m.exterieur.cle)).slice(0, MATCHS_DES_CLUBS);
+  const matchs = desClubs.length ? desClubs : prochains.slice(0, MATCHS_DES_CLUBS);
   const de = siens.filter((c) => desClubs.some((m) => [m.domicile.cle, m.exterieur.cle].includes(c.cle))).map((c) => clubsAvecPage.get(c.cle)?.de).filter(Boolean).join(' et ');
   // La petite affiche du prochain match (son style, son grain : 5 Ko) : pas sur Paris, dont la scène porte déjà la photo du plan (160 Ko au plus).
   const [premier, ...suite] = ville.cle === 'paris' ? [null, ...matchs] : matchs;
@@ -181,7 +194,7 @@ const enAffiche = (match, { avecPage, textes, maintenant }) => {
 // ---------- Les bars, la liste d’attente ----------
 
 // Sans bar, le chapitre parle à qui en tient un : la scène de Paris a déjà dit qu’il n’y en a pas encore (une autre ville le dit ici).
-const lesBars = ({ ville, groupes, textes, clubs, clubsAvecPage, aVenir }) => {
+const lesBars = ({ ville, groupes, textes, clubs, clubsAvecPage, aVenir, feuilleDuPatron }) => {
   const t = textes.ville;
   const paris = ville.cle === 'paris';
   if (ville.bars.length) {
@@ -190,7 +203,8 @@ const lesBars = ({ ville, groupes, textes, clubs, clubsAvecPage, aVenir }) => {
       corps: lieux(groupes.flatMap((g) => g.quartiers), (b, niveau) => carteDuBar(b, textes, { niveau, rue: true }), { niveau: 3, ancres: true }),
     });
   }
-  // Une autre ville : le fait, puis ce que son fan peut déjà faire aujourd’hui, et le patron.
+  // Une autre ville : le fait, puis ce que son fan peut déjà faire aujourd’hui, et le patron. La feuille à lui laisser n’a sa ligne que
+  // quand elle est écrite.
   if (!paris) {
     const club = clubsDe(ville, clubs).map((c) => clubsAvecPage.get(c.cle)).find((c) => c?.de);
     const g = t.gestes;
@@ -198,7 +212,7 @@ const lesBars = ({ ville, groupes, textes, clubs, clubsAvecPage, aVenir }) => {
     return chapitre({
       id: 'titre-bars', titre: remplir(t.desAujourdhui, { ville: ville.nom }),
       corps: `<p class="regarder-vide">${e(remplir(t.sansBar, { ville: ville.nom }))}</p>
-${sommaire([geste('#attente', g.prevenir), club && geste(`${CHEMIN_AGENDA}${aSonAgenda(club, aVenir) ? `#${ancreDuClub(club.cle)}` : ''}`, g.agenda, { de: club.de }), geste('/matchs/affiche/pour-le-patron/', g.patron), geste('/pour-les-bars.html#proposer', g.monBar)])}`,
+${sommaire([geste('#attente', g.prevenir), club && geste(`${CHEMIN_AGENDA}${aSonAgenda(club, aVenir) ? `#${ancreDuClub(club.cle)}` : ''}`, g.agenda, { de: club.de }), feuilleDuPatron && geste(feuilleDuPatron, g.patron), geste('/pour-les-bars.html#proposer', g.monBar)])}`,
     });
   }
   return chapitre({
@@ -223,7 +237,7 @@ const enGrand = (paragraphe) => {
   const [, phrase, reste] = /^(.+?[.?])\s(.+)$/s.exec(paragraphe) ?? [null, paragraphe, ''];
   return `<p><strong>${sansCouper(phrase)}</strong> ${e(reste)}</p>`;
 };
-const leGuide = ({ ville, textes, quandCourt }) => {
+const leGuide = ({ ville, textes, quandCourt, maintenant }) => {
   if (ville.guide) {
     return `<div class="chap recit"><section class="regarder-section regarder-guide" aria-labelledby="titre-guide">
 <h2 id="titre-guide">${e(ville.guide.titreGuide)}</h2>
@@ -232,24 +246,22 @@ ${ville.guide.guide.map(enGrand).join('\n')}
 </section></div>`;
   }
   // Une ville sans guide écrit : un paragraphe fait de ses vraies données (bars, quartiers, prochaine soirée).
-  const [prochaine] = ville.soirees;
+  const soirees = ville.soirees.filter((s) => s.match.debut > maintenant);
+  const [prochaine] = soirees;
   return `<div class="chap recit"><section class="regarder-section regarder-guide" aria-labelledby="titre-guide">
 <h2 id="titre-guide">${e(remplir(textes.ville.titreSansGuide, { ville: ville.nom }))}</h2>
-<p>${e(ville.resume)} ${prochaine ? e(`${accorder(ville.soirees.length, 'soirée annoncée', 'soirées annoncées')}, la prochaine ${quandCourt(prochaine.match)} : ${prochaine.match.domicile.court} – ${prochaine.match.exterieur.court}, ${prochaine.bar.nom}.`) : e(textes.ville.sansSoiree)}</p>
+<p>${e(ville.resume)} ${prochaine ? e(`${accorder(soirees.length, 'soirée annoncée', 'soirées annoncées')}, la prochaine ${quandCourt(prochaine.match)} : ${prochaine.match.domicile.court} – ${prochaine.match.exterieur.court}, ${prochaine.bar.nom}.`) : e(textes.ville.sansSoiree)}</p>
 </section></div>`;
 };
-// large : sur les deux pages de la feuille, à l’ordinateur, le titre à gauche, les questions à droite. « Partager » les suit.
-const lesQuestions = (faq, textes, { large = false } = {}) => {
-  const suite = `${faq.map(({ question, reponse }) => `<details>
+// « Partager » les suit.
+const lesQuestions = (faq, textes) => `<section class="chap regarder-section regarder-faq" aria-labelledby="titre-faq">
+<h2 id="titre-faq">${e(textes.ville.titreFaq)}</h2>
+${faq.map(({ question, reponse }) => `<details>
 <summary>${e(question)}</summary>
 <p>${e(reponse)}</p>
 </details>`).join('\n')}
-${REPERE_DU_PARTAGE}`;
-  return `<section class="chap ${large ? 'chap--large ' : ''}regarder-section regarder-faq" aria-labelledby="titre-faq">
-<h2 id="titre-faq">${e(textes.ville.titreFaq)}</h2>
-${large ? `<div class="chap__corps">\n${suite}\n</div>` : suite}
+${REPERE_DU_PARTAGE}
 </section>`;
-};
 
 // Le premier chapitre de la feuille s’ouvre sous le filet de sa tête : il n’en ajoute pas un second.
 export const ouvrir = ([premiere, ...autres]) => [premiere.replace('<section class="chap ', '<section class="chap chap--ouvre '), ...autres];
@@ -266,23 +278,28 @@ export const corpsDeLaVille = (ville, contexte) => {
   const liste = attente ? enChapitre(listeDAttente({ cle: ville.cle, nom: ville.nom, textes, clesAvecBars, ouverte: marque.appli?.ouverte })) : '';
   const guide = leGuide({ ville, ...contexte });
   // Les matchs d’abord, à portée du premier geste ; à côté (après, au téléphone) les arrondissements, puis les bars, ou ce qu’on
-  // peut faire tant qu’il n’y en a pas ; le guide et le reste ensuite, sur une seconde paire de pages. Paris, la plus lourde, laisse
+  // peut faire tant qu’il n’y en a pas ; le guide et le reste ensuite, sur une seconde paire de pages. Une autre ville que Paris n’a pas
+  // d’arrondissements : sa liste d’attente prend leur place, aucune des deux pages n’est à moitié vide. Paris, la plus lourde, laisse
   // « Comment ça marche » à ses arrondissements : sa scène dit déjà ce que fait l’appli.
-  const paris = ville.cle === 'paris';
-  const pages = [[soirees], [arrondissements, bars], [guide], [liste, paris ? lesQuestions(contexte.faq, textes) : enChapitre(commentCaMarche(textes, marque))]];
+  const questions = lesQuestions(contexte.faq, textes);
+  const comment = enChapitre(commentCaMarche(textes, marque));
+  const pages = ville.cle === 'paris' ? [[soirees], [arrondissements, bars], [guide], [liste, questions]]
+    : ville.guide ? [[soirees], [bars, liste], [guide], [comment, questions]]
+      // Une ville sans guide écrit : son seul paragraphe suit ses soirées.
+      : [[soirees, guide], [bars, liste], [comment], [questions]];
   return `${sceneDeLaVille({ ville, ...contexte })}
-${feuille({ pages: ouvrir(pages.map((p) => p.filter(Boolean).join('\n'))), large: paris ? '' : lesQuestions(contexte.faq, textes, { large: true }), fil })}`;
+${feuille({ pages: ouvrir(pages.map((p) => p.filter(Boolean).join('\n'))), fil })}`;
 };
 
 // ---------- La liste des villes ----------
 
-export const corpsDesVilles = (villes, { textes, marque, clubs, titre, fil, clesAvecBars, aVenir = [] }) => {
+export const corpsDesVilles = (villes, { textes, marque, clubs, titre, fil, clesAvecBars, aVenir, maintenant }) => {
   const t = textes.villes;
   const avecBars = villes.some((v) => v.bars.length);
   // Sous le nom d’une ville : ses bars, puis le prochain match d’un de ses clubs.
   const prochainDe = (ville) => {
     const cles = clubsDe(ville, clubs).map((c) => c.cle);
-    const m = aVenir.find((x) => !x.statut && (cles.includes(x.domicile.cle) || cles.includes(x.exterieur.cle)));
+    const m = lesProchains(aVenir, maintenant)[0].find((x) => !x.statut && (cles.includes(x.domicile.cle) || cles.includes(x.exterieur.cle)));
     return m ? `${t.prochain} : ${m.domicile.court} – ${m.exterieur.court}, ${jourEnLettres(m.debut)}${m.heureConfirmee ? `, ${heureDeParis(m.debut)}` : ''}` : '';
   };
   const [haut, bas] = [/^(Les villes) (.+)$/.exec(titre)?.[1] ?? titre, /^(Les villes) (.+)$/.exec(titre)?.[2]];

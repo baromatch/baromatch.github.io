@@ -390,11 +390,12 @@ ${t.numeros.map((autour, i) => { const n = i + 1; return `<li${barsDu(n) ? '' : 
 ${tp.conseils.map((conseil) => { const [, phrase, reste] = /^(.+?\.) (.+)$/.exec(conseil); return `<p><strong>${e(phrase)}</strong> ${e(reste)}</p>`; }).join('\n')}
 </section></div>`;
     const comment = `${enChapitre(commentCaMarche(t, marque))}\n${REPERE_DU_PARTAGE}`;
-    // Avec des bars, ils passent devant ; sans bar, ce qui se joue d’abord, puis la liste d’attente et le patron.
-    const colonnes = barsDeParis.length ? [[sesBars], [matchs, appel(2)], [numeros], [conseils, comment]] : [[matchs], [appel(2), sesBars], [numeros], [conseils, comment]];
+    // Avec des bars, ils passent devant ; sans bar, ce qui se joue d’abord, puis la liste d’attente et le patron. À l’ordinateur, deux
+    // pages côte à côte de même longueur, à peu de chose près (tests/anglais-scenes.spec.mjs).
+    const colonnes = barsDeParis.length ? [[sesBars], [matchs], [appel(2)], [conseils], [numeros], [comment]] : [[matchs], [appel(2), sesBars, conseils], [numeros], [comment]];
     ajouterUnGuide({
       textes: tp, cle: VILLE, chemin: CHEMINS_EN.paris, jumelle: PARIS_EN_FRANCAIS, titrePage: tp.titre, matchs: aVenir, bars: barsDe(aVenir), montres: barsDeParis,
-      indexable: barsDeParis.length >= (contenu.villes?.[VILLE] ? SEUILS.barsParVilleAvecGuide : SEUILS.barsParVilleSansGuide), piece: 'paris', feuilles: FEUILLES_DE_PARIS,
+      indexable: barsDeParis.length >= (contenu.villes?.[VILLE] ? SEUILS.barsParVilleAvecGuide : SEUILS.barsParVilleSansGuide), piece: 'paris', feuilles: [...FEUILLES_DE_PARIS, '/paris-anglais.css'],
       corps: `${laScene}\n${feuille({ fil: fil([accueil, paris]), pages: ouvrir(colonnes.map((p) => p.join('\n'))) })}`,
     });
   }
@@ -442,24 +443,25 @@ ${motsDeLaScene({
   })}`,
     });
     const lesClubs = [...new Map(joues.flatMap((m) => [m.domicile, m.exterieur]).map((club) => [club.cle, club])).values()].filter(leSien).sort((a, b) => a.court.localeCompare(b.court, 'en'));
-    const programme = [chapitre({
+    const sesMatchs = chapitre({
       id: 'titre-matchs', titre: tg.titreMatchs, classe: 'chap--ouvre', intro: matchs.length ? `${nombre(joues.length, t.guide.aVenir, t.guide.aVenirPluriel)} ${intro}` : tg.sansMatch,
       corps: matchs.length ? parJour(matchs, { grand: true, sansCompetition: true }) : '',
-    }), autres.length && chapitre({ id: 'titre-autres', titre: tg.titreAutres, corps: parJour(autres, { grand: true }) })];
-    const suite = [
-      chapitre(montres.length ? { id: 'titre-bars', titre: tg.titreBars, corps: `${lesBars(montres, tousLesMatchs)}\n${tuTiensUnBar}` }
-        : { id: 'titre-bars', titre: barsDeParis.length ? tg.titreBars : t.premiersBars.titre, intro: tg.sansBar, corps: tuTiensUnBar }),
-      appel(2),
-      lesClubs.length && chapitre({
-        id: 'titre-clubs', titre: tg.titreClubs, corps: `<ul class="ecurie">
+    });
+    const lesAutres = autres.length ? chapitre({ id: 'titre-autres', titre: tg.titreAutres, corps: parJour(autres, { grand: true }) }) : '';
+    const sesBars = chapitre(montres.length ? { id: 'titre-bars', titre: tg.titreBars, corps: `${lesBars(montres, tousLesMatchs)}\n${tuTiensUnBar}` }
+      : { id: 'titre-bars', titre: barsDeParis.length ? tg.titreBars : t.premiersBars.titre, intro: tg.sansBar, corps: tuTiensUnBar });
+    const sesClubs = lesClubs.length ? chapitre({
+      id: 'titre-clubs', titre: tg.titreClubs, corps: `<ul class="ecurie">
 ${lesClubs.map((club) => `<li><a href="${cheminEnAnglais(leSien(club).slug)}">${insigne(club, { taille: TAILLES.liste, fond: FOND_DES_PAGES })}<b>${e(club.court)}</b> <small>${e(jourALAnglaise(leSien(club).debut))}</small></a></li>`).join('\n')}
 </ul>`,
-      }),
-      `${sommaire([versLeGuide(cle === 'premier-league' ? 'champions-league' : 'premier-league'), [CHEMINS_EN.paris, t.retour]])}\n${REPERE_DU_PARTAGE}`,
-    ];
+    }) : '';
+    const liens = `${sommaire([versLeGuide(cle === 'premier-league' ? 'champions-league' : 'premier-league'), [CHEMINS_EN.paris, t.retour]])}\n${REPERE_DU_PARTAGE}`;
+    // À l’ordinateur, deux pages côte à côte de même longueur, à peu de chose près : sans club à montrer (aucun match n’a encore sa
+    // page), les autres coupes d’Europe passent à droite, et les bars à gauche.
+    const colonnes = lesAutres && !sesClubs ? [[sesMatchs, sesBars], [appel(2), lesAutres, liens]] : [[sesMatchs, lesAutres], [sesBars, appel(2), sesClubs, liens]];
     ajouterUnGuide({
       textes: tg, cle, nom, chemin, titrePage: bars.length ? tg.titrePage : tg.titrePageSansBar, matchs: tousLesMatchs, bars, montres, ...indexDuGuide(cle, matchs), piece: 'competition', feuilles: [FEUILLE_DU_CLUB],
-      corps: `${laScene}\n${feuille({ fil: fil([parisCourt, { nom, chemin }]), pages: [programme, suite].map((p) => p.filter(Boolean).join('\n')) })}`,
+      corps: `${laScene}\n${feuille({ fil: fil([parisCourt, { nom, chemin }]), pages: colonnes.map((p) => p.filter(Boolean).join('\n')) })}`,
     });
   };
   // La Premier League : une sélection de ses matchs (jamais « tous »), une heure de plus qu’au Royaume-Uni.

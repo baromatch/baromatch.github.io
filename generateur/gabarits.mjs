@@ -13,7 +13,7 @@ import { FEUILLE_DES_ENCRES, plancheDesTrames } from './deux-encres.mjs';
 import { COULEUR_DU_CARTON, FEUILLES_DU_CARTON } from './scene.mjs';
 import { allegerLesTraces } from './traces.mjs';
 import { baliseDeLaMesure, lireLaMesure, politiqueAvecLaMesure } from './mesure.mjs';
-import { blocPartager, SCRIPT_DU_PARTAGE } from './partage.mjs';
+import { blocPartager, lienPourEnvoyer, SCRIPT_DU_PARTAGE } from './partage.mjs';
 import { identifiantsUniques, insigne, paireDInsignes, partagerLesDessins, TAILLES } from './insigne.mjs';
 
 // form-action : la liste d’attente des pages de ville part vers Formspree, sans JavaScript (attente.mjs).
@@ -77,7 +77,10 @@ export { insecables };
 // REPERE_DU_PARTAGE : les quatre pages à deux colonnes (match, « Ce soir », club, arrondissement) posent le bloc sous leur
 // agenda, dans la colonne de gauche de la tête, à l’endroit de ce repère ; les autres, juste sous leur tête.
 export const REPERE_DU_PARTAGE = '<!--partage-->';
-const avecLePartage = (corps, { partage, titre, chemin, textesDuPartage }) => {
+// REPERE_DE_L_ENVOI : « Envoyer sur WhatsApp », le même message, à côté du bouton d’une scène (la page d’un match).
+export const REPERE_DE_L_ENVOI = '<!--envoi-->';
+const avecLePartage = (page, { partage, titre, chemin, textesDuPartage }) => {
+  const corps = page.replace(REPERE_DE_L_ENVOI, () => (partage ? lienPourEnvoyer({ titre, chemin, message: partage.message }, textesDuPartage) : ''));
   if (!partage) return corps.split(REPERE_DU_PARTAGE).join('');
   if (corps.includes(REPERE_DU_PARTAGE)) return corps.replace(REPERE_DU_PARTAGE, () => blocPartager({ titre, chemin, message: partage.message }, textesDuPartage));
   if (!corps.includes('<header class="regarder-tete">')) throw new Error(`${chemin} : une page mise en scène pose son bloc « Partager » elle-même (REPERE_DU_PARTAGE), sinon il se perdrait.`);
@@ -86,8 +89,8 @@ const avecLePartage = (corps, { partage, titre, chemin, textesDuPartage }) => {
 
 // L’en-tête et le pied de page : ceux de cadre.mjs, avec « Préviens-moi » (vers la liste d’attente de la page quand elle
 // en a une), sauf sur les affiches, les pages en anglais et
-// une fois l’appli ouverte (pageDuGenerateurAvecLAction). Une page en anglais garde l’en-tête et le pied du site, en
-// français : ils le disent (lang="fr"). Un insigne répété dans le contenu n’y est dessiné qu’une fois (partagerLesDessins),
+// une fois l’appli ouverte (pageDuGenerateurAvecLAction). Une page en anglais a son en-tête et son pied en anglais.
+// Un insigne répété dans le contenu n’y est dessiné qu’une fois (partagerLesDessins),
 // sauf sur une page qui s’imprime (affiche.css) : sa feuille d’impression masque tout sauf l’affiche, et un <use> ne
 // dessine rien quand sa planche est masquée. Les identifiants des insignes de la page (le corps et le pied) sont uniques
 // (identifiantsUniques).

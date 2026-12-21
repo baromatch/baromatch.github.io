@@ -29,7 +29,7 @@ import { compte, feuille, lieux, rangDuMatch, rangs, scene, sommaire, titreEnLig
 import { tableauPossible } from './tableau.mjs';
 import { accorder, capitale, echapper as e, enumerer } from './texte.mjs';
 import { pieceEnMain, voisinsDe } from './ville-en-carton.mjs';
-import { enChapitre, FEUILLES_D_UN_ARRONDISSEMENT, lignesSansBar, motsDeLaVille, ouvrir, parMatch, rangDesSoirees, sansCouper, suiteDuMatch } from './villes.mjs';
+import { enChapitre, FEUILLES_D_UN_ARRONDISSEMENT, lesProchains, lignesSansBar, motsDeLaVille, ouvrir, parMatch, pasJoue, rangDesSoirees, sansCouper, suiteDuMatch } from './villes.mjs';
 
 export const TEXTES_QUARTIERS = JSON.parse(readFileSync(path.join(DOSSIER_GENERATEUR, 'contenu', 'quartiers.json'), 'utf8'));
 // En dessous, la page d’un arrondissement est en noindex.
@@ -102,7 +102,7 @@ export const sectionDesArrondissements = ({ donnees, ville, courant = null, t = 
     const classe = [nombre && 'est-allume', voisins.includes(n) && 'est-voisin'].filter(Boolean).join(' ');
     return `<li><a href="${cheminDeLArrondissement(ville.cle, n, t)}"${classe ? ` class="${classe}"` : ''}${n === courant ? ' aria-current="page"' : ''}${courant ? '' : ' tabindex="-1"'}>${n}<sup>${n === 1 ? 'er' : 'e'}</sup>${compteDesBars}</a></li>`;
   });
-  const v = { ville: ville.nom, arr: nomDeLArrondissement(courant), voisins: enumerer(voisins.map((n) => `le ${nomDeLArrondissement(n)}`)), quartiers: enumerer(reglage.quartiers?.[courant] ?? []) };
+  const v = { ville: ville.nom, nombre: reglage.nombre, arr: nomDeLArrondissement(courant), voisins: enumerer(voisins.map((n) => `le ${nomDeLArrondissement(n)}`)), quartiers: enumerer(reglage.quartiers?.[courant] ?? []) };
   const aCote = voisins.filter((n) => parNumero.has(n)).map((n) => [cheminDeLArrondissement(ville.cle, n, t), remplir(t.barsDuVoisin, { bars: accorder(parNumero.get(n).length, 'bar'), arr: nomDeLArrondissement(n) }), t.aCote]);
   return `<section class="chap regarder-section" aria-labelledby="arrondissements">
 <h2 id="arrondissements">${e(remplir(courant ? t.titreVoisins : t.titreArrondissements, v))}</h2>
@@ -149,13 +149,14 @@ export const pagesDesArrondissements = ({ donnees, contenu, ville, debut = [], a
     const titrePage = avecLaMarque(bars.length ? remplir(t.titreAvecBars, v) : h1);
     const desc = bars.length ? premiere(remplir(t.description, v), remplir(t.descriptionCourte, v)) : remplir(t.descriptionSansBar, v);
     // La semaine : les soirées des bars de l’arrondissement ; sans bar, les premiers matchs à venir.
-    const soirees = bars.flatMap((b) => b.soirees).filter((s) => dansLaSemaine(s.match)).sort(parHeure);
+    const soirees = bars.flatMap((b) => b.soirees).filter((s) => dansLaSemaine(s.match)).filter(pasJoue(maintenant)).sort(parHeure);
     const etapes = [...debut, { nom: ville.nom, chemin: cheminDeLaVille(ville) }, { nom: arr, chemin }];
     const adresse = (m) => cheminDeLArrondissement(ville.cle, m, t);
 
     // Le prochain coup d’envoi, sur la scène : son match, son jour, et le temps qui reste (/decompte.js). Avec des bars, le prochain
     // qu’ils annoncent, et aucun autre : la page ne laisse pas croire qu’ils passent un match qu’ils n’ont pas annoncé.
-    const premier = (bars.length ? soirees.map((s) => s.match) : laSemaine).find((m) => tableauPossible(m, { maintenant })) ?? null;
+    const [prochains] = lesProchains(bars.length ? new Set(soirees.map((s) => s.match)) : laSemaine, maintenant);
+    const premier = prochains.find((m) => tableauPossible(m, { maintenant })) ?? null;
     const lignePremier = premier ? `<div class="prochain">
 ${compte(premier)}
 <p class="prochain__match">${aUnePage(premier) ? `<a href="${cheminDuMatch(premier)}">${e(nomCourt(premier))}</a>` : `<strong>${e(nomCourt(premier))}</strong>`} <span>${e(capitale(quand(premier).replace(/<\/?time[^>]*>/g, '').replace(' · ', ', ')))}, ${e(premier.competition)}</span></p>
@@ -180,10 +181,11 @@ ${lignesSansBar(textes)}
 </section>`;
 
     // Avec des bars, leurs soirées seulement (la semaine entière est sur /matchs/ : deux arrondissements indexables ne
-    // partagent pas la même liste) ; sans bar, les premiers matchs à venir.
-    const autres = bars.length ? [] : laSemaine.slice(0, MATCHS_MAX);
+    // partagent pas la même liste), celles qui ont commencé en dernier ; sans bar, les premiers matchs à venir : un match commencé n’en est
+    // plus un, il est sur « Ce soir », une ligne plus bas. La première ligne est le match que compte la scène.
+    const autres = bars.length ? [] : prochains.slice(0, MATCHS_MAX);
     const lignes = bars.length
-      ? parMatch(soirees).map(([m, s]) => rangDesSoirees(m, s, { avecPage: aUnePage(m), textes, maintenant, lieu: () => '' }))
+      ? parMatch(soirees, maintenant).map(([m, s]) => rangDesSoirees(m, s, { avecPage: aUnePage(m), textes, maintenant, lieu: () => '' }))
       : autres.map((m) => rangDuMatch(m, { avecPage: aUnePage(m), suite: suiteDuMatch(m, textes, maintenant) }));
     const sectionSemaine = `<section class="chap regarder-section" aria-labelledby="titre-semaine">
 <h2 id="titre-semaine">${e(remplir(bars.length ? t.titreSemaineAvecBars : t.titreSemaine, v))}</h2>
@@ -194,7 +196,7 @@ ${sommaire([['/ce-soir/', donnees.bars.length ? textes.ceSoir.lien : textes.prem
     // Au téléphone : ce qui se joue, puis les bars (ou le patron, tant qu’il n’y en a pas), où l’on est, la liste d’attente. À
     // l’ordinateur, deux pages côte à côte : la liste d’attente va sous la plus courte (la hauteur de chacune, estimée en pixels).
     const autour = sectionDesArrondissements({ donnees, ville, courant: n, t });
-    const hauteurDesSoirees = 330 + parMatch(soirees).reduce((h, [, s]) => h + 80 + 47 * s.length, 0);
+    const hauteurDesSoirees = 330 + parMatch(soirees, maintenant).reduce((h, [, s]) => h + 80 + 47 * s.length, 0);
     const longue = hauteurDesSoirees > 860 + 75 * bars.length;
     const pages = !bars.length ? [[sectionSemaine], [autour, sectionBars], ...(attente ? [[attente]] : []), [enChapitre(commentCaMarche(textes, marque))]]
       : longue ? [[sectionSemaine], [sectionBars, autour, attente]] : [[sectionSemaine], [sectionBars, autour], [attente]];

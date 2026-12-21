@@ -39,7 +39,7 @@ for (const cas of CAS) {
       return {
         ecran: innerHeight, bouton: boite(bouton), ambres, fixes, titre: boite(document.querySelector('.ici__titre')), question: dit('.ici__question'), quand: dit('[data-quand]'),
         match: boite(document.querySelector('.ligne__match')), bars: boite(document.querySelector('.ligne__bars')), barsTexte: dit('.ligne__bars'),
-        porte: document.querySelector('.ligne__porte').getAttribute('href'), semaine: boite(document.querySelector('[data-tableau] .sept')),
+        porte: boite(document.querySelector('.ici__action a[href="/pour-les-bars.html#proposer"]')), semaine: boite(document.querySelector('[data-tableau] .sept')),
         affiches: [...document.querySelectorAll('[data-tableau] .affiche .tirage')].filter((a) => a.getClientRects().length > 0).map(boite), heures: [...document.querySelectorAll('[data-tableau] .affiche .heure')].filter((a) => a.getClientRects().length > 0).map(boite),
         pageDefile: document.documentElement.scrollWidth > document.documentElement.clientWidth,
       };
@@ -50,7 +50,9 @@ for (const cas of CAS) {
     expect(lu.fixes, 'rien de fixe à l’arrivée').toEqual([]);
     expect(lu.titre.haut).toBeLessThan(lu.ecran);
     expect([lu.question, lu.quand, lu.barsTexte]).toEqual([cas.question, cas.quand, cas.bars]);
-    expect(lu.porte, 'la porte du bar').toBe('/pour-les-bars.html');
+    // La porte du bar, à côté du bouton : 44 px sous le doigt, dans l’écran, 17 px.
+    expect(lu.porte.bas - lu.porte.haut).toBeGreaterThanOrEqual(44);
+    expect(lu.porte.haut, 'la porte du bar, dans l’écran').toBeLessThan(lu.ecran);
     for (const b of [lu.match, lu.bars]) expect(b.bas, 'la ligne vraie du match et des bars est dans le premier écran').toBeLessThan(lu.ecran);
     // Les deux premières affiches : leur heure entière, ses deux lignes, dans le premier écran ; la ligne vers tous les matchs
     // les suit, à moins d’un écran et demi. (Une semaine sans autre match : cette ligne est elle-même dans le premier écran.)
@@ -71,7 +73,7 @@ for (const cas of CAS) {
       const a = document.querySelector('[data-tableau] a.match');
       return { ligne: a.textContent.replace(/\s+/g, ' ').trim(), lien: a.getAttribute('href'), bas: document.querySelector('.ligne').getBoundingClientRect().bottom, bouton: document.querySelector('.ici__action .bouton').getBoundingClientRect().bottom, ecran: innerHeight };
     });
-    expect(lu.ligne).toMatch(/^(Lundi|Mardi|Mercredi|Jeudi|Vendredi|Samedi|Dimanche) \d{1,2}(er)? [a-zéû]+ \d\d:\d\d · \S.* – \S/);
+    expect(lu.ligne).toMatch(/^\S.* – \S.* · \d\d:\d\d, (lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) \d{1,2}(er)? [a-zéû]+$/);
     expect(lu.lien).toMatch(/^\/matchs\/[a-z0-9-]+-\d{4}-\d\d-\d\d\/$/);
     expect(lu.bouton, 'le bouton dans le premier écran, sans script').toBeLessThanOrEqual(lu.ecran);
     expect(lu.bas, 'la ligne aussi').toBeLessThanOrEqual(lu.ecran);
@@ -118,6 +120,7 @@ for (const cas of CAS) {
 // Une heure coupée se lit de travers : « 13 » entier, « 30 » sous le bord de l’écran. À chaque hauteur de téléphone, les affiches
 // montrent leur heure entière, ou s’arrêtent avant sa première ligne ; et le bouton ambre est toujours entier.
 test('de 600 à 960 px de haut : l’heure d’une affiche est entière dans le premier écran, ou n’y paraît pas ; le bouton ambre y est entier', async ({ page: onglet }) => {
+  test.slow(); // trois largeurs, trente et une hauteurs chacune
   CAS[0].page = await CAS[0].html();
   const fautes = [];
   for (const largeur of [360, 390, 430]) {

@@ -3,13 +3,21 @@
 .plateau { --p: clamp(216px, (100svh - var(--tete) - 233px) / 1.14, 82vw); position: relative; display: block; padding-top: 14px; }
 .plateau > .belle { width: var(--p); transform: rotate(-2.4deg); }
 .plateau__sb { --sb: min(33vw, 150px); position: absolute; top: 0; left: min(var(--gouttiere) + var(--p) - var(--sb) * 0.28, 100% - var(--sb) - 3px); width: var(--sb); }
-.p-match .scene__mots { position: relative; z-index: 2; padding-top: 22px; }
+.p-match .scene__mots { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding-top: 22px; }
+.p-match .scene__mots > :not(.scene__bouton, .scene__envoyer) { flex: 1 0 100%; max-width: 100%; }
+/* Envoyer la page au groupe : à côté du bouton, sous le pouce */
+.scene__envoyer { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; color: var(--blanc-nuit); font-size: 1rem; font-weight: 700; line-height: 1.2; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.scene__envoyer:hover { color: var(--blanc-nuit); text-decoration-thickness: 3px; }
 @media screen { .p-match .scene__quand { font-size: 1.1875rem; font-stretch: 82%; letter-spacing: 0; text-wrap: balance; } }
+@media (max-width: 411.98px) { .p-match .scene__mots { column-gap: 16px; } .p-match .scene__bouton { padding-inline: 24px; } }
 /* Sous 390 px : le jour et l’heure tiennent sur une ligne, le bouton au premier écran */
 @media screen and (max-width: 389.98px) {
   .plateau { --p: clamp(216px, (100svh - var(--tete) - 244px) / 1.14, 82vw); }
   .p-match .scene__quand { font-size: 1.0625rem; }
   .p-match .scene__phrase { font-size: 1rem; }
+  .p-match .scene__mots { column-gap: 14px; }
+  .p-match .scene__bouton { padding-inline: 20px; }
+  .scene__envoyer { font-size: 0.9375rem; }
 }
 @media (max-width: 359.98px) { .plateau { --p: clamp(168px, (100svh - var(--tete) - 264px) / 1.14, 82vw); } }
 .plateau:has(.barre) { --p: clamp(216px, (100svh - var(--tete) - 268px) / 1.14, 82vw); }
@@ -24,7 +32,7 @@
 }
 .belle--barree .tirage { filter: grayscale(0.55) brightness(0.72); }
 /* Reporté, annulé : une bande de papier */
-.barre { position: absolute; z-index: 1; left: 0; top: calc(14px + var(--p) * 0.57); width: calc(var(--p) + 22px); margin-left: 5px; padding: 0.14em 0 0.2em; background: #FAF7F1; color: #14151F; font-size: calc(var(--p) * 0.17); font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 1; letter-spacing: -0.03em; text-align: center; box-shadow: 3px 7px 12px rgba(0, 0, 0, 0.5); transform: translateY(-50%) rotate(-9deg); }
+.barre { position: absolute; z-index: 1; left: 0; top: calc(14px + var(--p) * 0.57); width: calc(var(--p) + 22px); margin-left: 5px; padding: 0.14em 0 0.2em; background: #FAF7F1; color: #14151F; font-size: calc(var(--p) * 0.17); font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 1; letter-spacing: -0.01em; text-align: center; box-shadow: 3px 7px 12px rgba(0, 0, 0, 0.5); transform: translateY(-50%) rotate(-9deg); }
 /* Joué : le sous-bock daté, la petite affiche du suivant */
 .scene--souvenir .titre__h .aj { --haut: min(12svh, 7rem); }
 .scene--souvenir .plateau { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 0; padding-top: 10px; }
@@ -37,19 +45,21 @@
 a.plateau__suivant:hover { color: var(--blanc-nuit); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 /* La feuille : le jour en grand */
 .le-match { container-type: inline-size; padding-top: 18px; }
-.jour-du-match { display: flex; align-items: flex-end; gap: 0.1em; margin: 0; font-size: min(46cqi, 15rem); font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.74; letter-spacing: -0.04em; }
-.jour-du-match > span:not(.visuellement-cache, .aj) { font-size: 0.29em; line-height: 0.9; letter-spacing: -0.03em; }
+.jour-du-match { display: flex; align-items: flex-end; gap: 0.1em; margin: 0; font-size: min(46cqi, 15rem); font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.74; letter-spacing: -0.01em; }
+.jour-du-match > span:not(.visuellement-cache, .aj) { font-size: 0.29em; line-height: 0.9; letter-spacing: -0.005em; }
 .jour-du-match .aj { --haut: 11rem; }
 .regarder-affiche { margin: 24px 0 0; font-size: 1.375rem; font-weight: 750; line-height: 1.15; letter-spacing: -0.02em; }
 .le-match__quand { margin: 4px 0 0; color: var(--texte-doux); }
 .jour-du-match + .le-match__quand { margin-top: 24px; color: var(--nuit); font-size: 1.1875rem; font-weight: 650; line-height: 1.3; }
 .le-match .regarder-agenda { border-bottom: 1.5px solid var(--nuit); }
+.patron h3 { margin: 34px 0 14px; font-size: 1.25rem; font-weight: 750; line-height: 1.15; letter-spacing: -0.015em; }
+.patron h3 + .sommaire { margin-top: 0; }
 .patron button { width: 100%; border-width: 1.5px 0 0; border-radius: 0; background: none; color: inherit; font-family: inherit; text-align: left; cursor: pointer; }
 /* La soirée, heure par heure */
 .soir { margin: 18px 0 0; padding: 0; border-bottom: 1.5px solid var(--nuit); list-style: none; }
 .soir li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; padding: 14px 0 18px; border-top: 1px solid var(--filet); }
 .soir li:first-child { border-top: 1.5px solid var(--nuit); }
-.soir__h { font-size: 3.75rem; font-weight: 800; font-stretch: 78%; font-variant-numeric: normal; font-variation-settings: "opsz" 96; line-height: 0.8; letter-spacing: -0.03em; white-space: nowrap; }
+.soir__h { font-size: 3.75rem; font-weight: 800; font-stretch: 78%; font-variant-numeric: normal; font-variation-settings: "opsz" 96; line-height: 0.8; letter-spacing: 0; white-space: nowrap; }
 .soir__h--mot { font-size: 2.375rem; }
 .soir p { grid-column: 1 / -1; margin: 10px 0 0; color: var(--texte-doux); }
 .soir strong { display: block; color: var(--nuit); font-size: 1.25rem; font-weight: 750; line-height: 1.2; letter-spacing: -0.015em; }
@@ -80,6 +90,7 @@ a.plateau__suivant:hover { color: var(--blanc-nuit); text-decoration: underline;
 .mur__quand { font-size: 0.9375rem; font-weight: 750; line-height: 1.25; }
 .mur__quand span { display: block; color: var(--texte-doux); font-weight: 500; }
 .mur a:hover .mur__quand time { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.prochains .regarder-agenda__clubs { border-bottom: 0; }
 /* L’encre d’un sous-bock daté, ou de deux clubs sans disque ; sa bande */
 .encre .sb__date { font-size: 21px; }
 .encre .sb__heure--seule { font-size: 34px; font-stretch: 84%; }
@@ -92,11 +103,12 @@ a.plateau__suivant:hover { color: var(--blanc-nuit); text-decoration: underline;
   .plateau > .belle { transform: rotate(-1.4deg); }
   .plateau__sb { --sb: clamp(120px, var(--p) * 0.17, 230px); top: auto; right: calc(50% - var(--p) / 2 - 14px); bottom: -44px; left: auto; }
   .barre { left: 50%; top: calc(16px + var(--p) * 0.24); width: calc(var(--p) * 0.3); margin-left: 0; font-size: calc(var(--p) * 0.085); transform: translate(-50%, -50%) rotate(-6deg); }
-  .p-match .scene__mots { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 40px; max-width: calc(var(--page) + 2 * var(--gouttiere)); padding-top: 34px; }
+  .p-match .scene__mots { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 6px 28px; max-width: calc(var(--page) + 2 * var(--gouttiere)); padding-top: 34px; }
   .p-match .scene__mots > * { grid-column: 1; }
   .p-match .scene__quand { font-size: 1.75rem; line-height: 1.1; }
   .p-match .scene__phrase { max-width: none; }
   .p-match .scene__mots > .scene__bouton { grid-area: 1 / 2 / span 3; margin: 0; }
+  .p-match .scene__mots > .scene__envoyer { grid-area: 1 / 3 / span 3; margin: 0; font-size: 1.0625rem; }
   .scene--souvenir .scene__fixe { display: grid; grid-template: auto 1fr / minmax(var(--gouttiere), 1fr) minmax(0, calc(var(--page) * 0.46)) minmax(0, calc(var(--page) * 0.54)) minmax(var(--gouttiere), 1fr); align-items: start; }
   .scene--souvenir .scene__fixe > .page { width: auto; max-width: none; margin: 0; padding-inline: 0; }
   .scene--souvenir .titre { grid-area: 1 / 2; padding-top: 7svh; }
@@ -109,7 +121,8 @@ a.plateau__suivant:hover { color: var(--blanc-nuit); text-decoration: underline;
   .sur-deux-pages { display: contents; }
   .p-match .feuille__tete + .feuille__page { grid-area: 2 / 1; }
   .sur-deux-pages > .feuille__page { grid-area: 2 / 2 / span 2; }
-  .sur-deux-pages > .patron { grid-area: 3 / 1; align-self: end; }
+  .sur-deux-pages > .patron { grid-area: 3 / 1; margin-top: -1.5px; }
+  .sur-deux-pages > .patron > .sommaire:first-child { margin-top: 0; }
   .feuille__large ~ .feuille__page { margin-top: 64px; border-top: 4px solid var(--nuit); }
   .le-match { padding-top: 30px; }
   .feuille__page > .chap:first-child { padding-top: 26px; }
@@ -132,7 +145,7 @@ a.plateau__suivant:hover { color: var(--blanc-nuit); text-decoration: underline;
   .feuille__large > .prochains .rangs .rang { border-top: 0; border-bottom: 1px solid var(--filet); }
   .feuille__large > .prochains .mur { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; margin-top: 32px; }
   .feuille__large > .prochains--deux { display: grid; grid-template: auto 1fr auto / minmax(0, 1fr) minmax(0, 1fr); column-gap: 112px; }
-  .feuille__large > .prochains--deux h2 { max-width: none; }
+  .feuille.feuille--double .feuille__large > .chap.prochains.prochains--deux > h2 { max-width: none; }
   .feuille__large > .prochains--deux .mur { grid-area: 2 / 1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .feuille__large > .prochains--deux .rangs { grid-area: 1 / 2 / span 2; columns: auto; align-self: start; margin: 0; }
   .feuille__large > .prochains--deux .regarder-agenda__clubs { grid-column: 1 / -1; }

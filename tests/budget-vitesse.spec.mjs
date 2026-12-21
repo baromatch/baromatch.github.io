@@ -472,7 +472,7 @@ for (const [nom, options, avant, { filmSeul, recitVivant }] of [
     await expect(onglet.locator('[data-soiree]')).toHaveClass(recitVivant ? /est-vivante/ : /^(?!.*est-vivante)/);
     // Le film : on descend jusqu’à lui, son affiche se montre ; la vidéo ne part d’elle-même que si rien ne la retient.
     const films = onglet.locator('figure.film3d');
-    await expect(films).toHaveCount(2);
+    await expect(films).toHaveCount(1);
     for (const film of await films.all()) {
       await film.scrollIntoViewIfNeeded();
       await onglet.waitForTimeout(2500);

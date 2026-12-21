@@ -378,7 +378,7 @@ test.describe('l’accueil', () => {
     // clubs y sont dessinés par le générateur, jamais des fichiers. (La rue imaginée du premier écran est partie le 21 décembre au soir.)
     const images = accueil.match(/<img\b[^>]*>/g);
     expect(images).toHaveLength(9);
-    for (const img of images) expect(img).toMatch(/ (?:data-)?src="\/img\/(?:appli\/(?:ce-soir|ta-soiree|tu-y-es)-300|film-3d\/(?:sous-bock-9x16|album-1x1)-affiche|bars\/porte-c-est-bon-300)\.webp"/);
+    for (const img of images) expect(img).toMatch(/ (?:data-)?src="\/img\/(?:appli\/(?:ce-soir|ta-soiree|tu-y-es)-300|film-3d\/album-1x1-affiche|bars\/porte-c-est-bon-300)\.webp"/);
   });
 });
 

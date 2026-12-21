@@ -30,7 +30,7 @@ import { blocsDe } from '../generateur/validateur.mjs';
 const PIED_EN = [
   ['/en/#attente', 'Notify me when the app opens in Paris'], ['/en/for-bars/#proposer', 'Suggest your bar'], ['/testeurs-android.html', 'Become an Android tester'],
   ['/presse.html', 'Press and partnerships'], ['mailto:contact@baromatch.fr', 'contact@baromatch.fr'], ['https://x.com/baromatchapp', 'X: @baromatchapp'],
-  ['/en/', 'Football in Paris'], ['/en/premier-league/', 'Premier League'], ['/en/champions-league/', 'Champions League'],
+  ['/en/', 'In Paris'], ['/en/premier-league/', 'Premier League'], ['/en/champions-league/', 'Champions League'],
   ...PIED.filter(([adresse]) => adresse.startsWith('/matchs/club/')),
   ['/matchs/competition/ligue-1/', 'Ligue 1'], ['/matchs/competition/ligue-des-champions/', 'Champions League'], ['/matchs/competition/ligue-europa/', 'Europa League'],
   ['/matchs/competition/ligue-conference/', 'Conference League'], ['/matchs/competition/premier-league/', 'Premier League'], ['/matchs/competition/liga/', 'LaLiga'],

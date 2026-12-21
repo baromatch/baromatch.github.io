@@ -225,12 +225,16 @@ const PAGES = [
   { nom: 'page d’un club hors de la liste', chemin: '/matchs/club/le-havre/', genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
   { nom: 'page d’un arrondissement', chemin: '/regarder-le-match/paris/11e/', genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
   { nom: 'page de ville', chemin: '/regarder-le-match/paris/', genere: true, budget: { requetes: 8, transfere: 150, js: 4, css: 104, images: 4 } },
-  { nom: 'page de bar', chemin: '/bar/le-zinc-des-amis-paris-11/', genere: true, budget: { requetes: 9, transfere: 148, js: 4, css: 104, images: 6 } },
+  // 21 décembre 2026, deuxième passage : la page d’un bar est mise en scène (la devanture en carton, 7 Ko en 800 px, son nom
+  // sur l’enseigne, l’affiche du match dans la vitrine ; carton.css, programme.css, deux-encres.css, bar.css).
+  { nom: 'page de bar', chemin: '/bar/le-zinc-des-amis-paris-11/', genere: true, budget: { requetes: 14, transfere: 160, js: 4, css: 110, images: 20 } },
   { nom: 'page en anglais (Paris)', chemin: '/en/', genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
   { nom: 'match en anglais', chemin: '/en/matches/psg-barca-2026-10-24/', genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
   { nom: '« Ton club dans ton agenda »', chemin: '/agenda/', genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
-  { nom: 'affiche de la semaine', chemin: '/matchs/affiche/', genere: true, budget: { requetes: 8, transfere: 151, js: 4, css: 122, images: 4 } },
-  { nom: 'affiche d’un bar', chemin: '/bar/le-zinc-des-amis-paris-11/affiche/', genere: true, budget: { requetes: 8, transfere: 151, js: 4, css: 122, images: 4 } },
+  // 21 décembre 2026, deuxième passage : les affiches sont posées sur la table (le bois, le carton du pied, carton.css,
+  // programme.css, affiche-table.css) et portent leur bouton « Imprimer » (imprimer.js).
+  { nom: 'affiche de la semaine', chemin: '/matchs/affiche/', genere: true, budget: { requetes: 12, transfere: 160, js: 4, css: 122, images: 12 } },
+  { nom: 'affiche d’un bar', chemin: '/bar/le-zinc-des-amis-paris-11/affiche/', genere: true, budget: { requetes: 12, transfere: 160, js: 4, css: 122, images: 12 } },
   // La vraie semaine (SEMAINE_REELLE) : la page la plus lourde de chaque sorte. 21 décembre 2026, mesuré (Ko transférés,
   // mesure d’audience arrêtée), avant → après la police rangée (R-6) et les insignes répétés dessinés une fois (R-1) :
   // la semaine 178,4 → 166,0, « Ce soir » 150,1 → 149,2, un match 150,7 → 149,7, la Ligue des champions 186,4 → 173,3,

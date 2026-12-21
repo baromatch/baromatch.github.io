@@ -878,7 +878,12 @@ test.describe('le premier écran d’abord', () => {
     const contexte = await browser.newContext({ baseURL, javaScriptEnabled: false });
     const page = await contexte.newPage();
     await page.goto(PAGE);
-    await expect(page.locator('.marche__etape').first()).toHaveCSS('border-radius', '24px');
+    // Les trois étapes sont une liste numérotée (D4), pas trois cartes : un trait au-dessus de chacune, ni rayon ni fond.
+    const etape = page.locator('.marche__etape').first();
+    await expect(etape).toHaveCSS('border-top-width', '1px');
+    await expect(etape).toHaveCSS('border-radius', '0px');
+    await expect(etape).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(etape).toHaveCSS('box-shadow', 'none');
     await expect(page.locator('.marche__numero span').first()).toHaveCSS('border-radius', '50%');
     await contexte.close();
   });

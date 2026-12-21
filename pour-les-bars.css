@@ -115,15 +115,16 @@
 .moment__liste strong{ color: var(--texte); font-weight: 700; }
 /* Au bout de chaque moment, le même chemin vers le formulaire : un lien, pas un bouton (l’ambre reste aux trois boutons). */
 /* ---------- Comment ça marche : trois étapes ---------- */
-.marche__etapes{ display: grid; gap: 14px; margin: 36px 0 0; }
+/* Une liste numérotée, pas trois cartes pareilles : un numéro, un titre, une phrase, chaque étape sous un trait. */
+.marche__etapes{ display: block; margin: 28px 0 0; padding: 0; list-style: none; border-bottom: 1px solid var(--trait); }
 @media (min-width: 900px) {
-.marche__etapes{ grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 56px; }
+.marche__etapes{ max-width: 52rem; margin-top: 44px; }
 }
-.marche__etape{ padding: 22px 22px 24px; border-radius: 24px; background: var(--verre); box-shadow: inset 0 0 0 1px var(--verre-bord), var(--verre-reflet); }
-.marche__numero{ margin: 0 0 14px; }
+.marche__etape{ display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 18px; padding: 22px 0 24px; border-top: 1px solid var(--trait); border-radius: 0; background: none; box-shadow: none; }
+.marche__numero{ grid-row: 1 / span 2; margin: 0; }
 .marche__numero span{ display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--nuit); box-shadow: inset 0 0 0 2px var(--verre-bord-fort); color: var(--texte); font-size: 1.125rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .marche__titre{ margin: 0; font-size: 1.375rem; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; }
-.marche__etape p:not(.marche__numero){ margin: 10px 0 0; color: var(--texte-doux); font-size: 1rem; }
+.marche__etape p:not(.marche__numero){ grid-column: 2; margin: 8px 0 0; color: var(--texte-doux); font-size: 1rem; }
 /* ---------- Les vraies conditions ---------- */
 .conditions__liste{ margin: 32px 0 0; padding: 0; list-style: none; border-radius: 24px; background: var(--carte); box-shadow: inset 0 0 0 1px var(--trait), var(--ombre-carte); overflow: hidden; }
 .conditions__liste li{ padding: 16px 22px; border-top: 1px solid var(--trait); color: #2A2D38; font-size: 1rem; line-height: 1.45; }
@@ -337,7 +338,7 @@
 .jour .lumiere{ opacity: 0.14; }
 /* Les cartes sont blanches sur le crème : un filet et l’ombre douce de l’accueil (--ombre-carte), à la place du reflet de verre,
    qui est blanc sur du blanc. */
-.jour :is(.marche__etape, .regard__carte, .atout--offre){ box-shadow: inset 0 0 0 1px var(--verre-bord), var(--ombre-carte); }
+.jour :is(.regard__carte, .atout--offre){ box-shadow: inset 0 0 0 1px var(--verre-bord), var(--ombre-carte); }
 /* Le numéro d’une étape : un disque de nuit, son chiffre clair (il suivait --texte, du bleu nuit sur du bleu nuit). */
 .jour .marche__numero span{ color: #F7F7F9; box-shadow: none; }
 /* Les liens dans le texte : le même souligné, en bleu nuit. */

@@ -223,6 +223,23 @@ test.describe('la salle : le comptoir n’est pas ambre', () => {
   });
 });
 
+test.describe('D4 : « Pour démarrer », une liste numérotée', () => {
+  for (const [nom, chemin, selecteur] of [['en français', FR, '#comment'], ['en anglais', EN, '#how']]) {
+    test(`${nom} : trois étapes numérotées 1, 2, 3, chacune sous un trait, sans carte`, async ({ page }) => {
+      await ouvrir(page, chemin, 1280, 900);
+      const lu = await page.locator(`${selecteur} .marche__etapes`).evaluate((ol) => ({
+        balise: ol.tagName,
+        numeros: [...ol.querySelectorAll('.marche__numero')].map((n) => n.textContent.trim()),
+        etapes: [...ol.children].map((li) => { const c = getComputedStyle(li); return { fond: c.backgroundColor, ombre: c.boxShadow, rayon: c.borderTopLeftRadius, trait: c.borderTopWidth }; }),
+      }));
+      expect(lu.balise).toBe('OL');
+      expect(lu.numeros).toEqual(['1', '2', '3']);
+      expect(lu.etapes).toHaveLength(3);
+      for (const e of lu.etapes) expect(e).toEqual({ fond: 'rgba(0, 0, 0, 0)', ombre: 'none', rayon: '0px', trait: '1px' });
+    });
+  }
+});
+
 test.describe('le tableau de la soirée, anglais compris : chaque heure est écrite au repos', () => {
   for (const [nom, chemin] of [['en français', FR], ['en anglais', EN]]) {
     test(`${nom} : les trois heures ont leur chiffre sur la page au repos, sous le premier écran du téléphone`, async ({ page }) => {

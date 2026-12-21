@@ -103,7 +103,7 @@ body.carton { background: var(--nuit); }
 :is(.geste, .sommaire a, .regarder-carte__nom a, p.regarder-suite > a, .regarder-retour > a, .regarder-premiers__bars a, .regarder-agenda__bouton)::after { content: ""; flex: none; width: 9px; height: 9px; margin-right: 4px; border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg); }
 .geste:hover, .sommaire a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .sommaire { margin-top: 28px; border-bottom: 1.5px solid var(--nuit); }
-.sommaire a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 14px; }
+.sommaire a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; gap: 0 14px; }
 .sommaire a::after { grid-area: 1 / 2 / span 2; }
 .sommaire small { grid-column: 1; align-self: end; color: var(--texte-doux); font-size: 0.9375rem; font-weight: 500; }
 .sommaire a:has(small) { grid-template-rows: auto auto; align-content: center; }

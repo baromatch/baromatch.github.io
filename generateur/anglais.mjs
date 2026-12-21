@@ -231,7 +231,7 @@ ${apres}`;
     const rendue = { ...p, langue: 'en', partage: p.partage ?? false };
     // « 8:45 pm » ne se coupe pas : dans le contenu, une espace insécable entre l’heure et « pm ».
     const ecrire = (image) => page({ cadre, marque, avecPresse, textesDuPartage: { bouton: t.partage }, ...rendue, image })
-      .replace(/<main [\s\S]*<\/main>/, (main) => main.replace(/(\d:\d\d) (?=[ap]m\b)/g, '$1\u00a0'));
+      .replace(/<main [\s\S]*<\/main>/, (main) => main.replace(/(\d) (?=[ap]m\b)/g, '$1\u00a0'));
     sortie.push({ ...rendue, contenu: ecrire(p.image ?? imageGenerale) });
     // L’image de la jumelle française n’existe que si sa page passe le contrôle : la version avec l’image générale est
     // prête (lierLesLangues la prend sinon).

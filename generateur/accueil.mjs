@@ -18,7 +18,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { texteVisible } from './controle.mjs';
-import { DUREE_MATCH_MS, MOTS_INTERDITS } from './donnees.mjs';
+import { DUREE_MATCH_MS, MOTS_INTERDITS, soirEntame } from './donnees.mjs';
 import { heureDeParis, isoDeParis, jourDeParis, jourEnLettres, joursEntre } from './heure.mjs';
 import { dessinDe, insigne, slugDe } from './insigne.mjs';
 import { cheminDuMatch } from './jsonld.mjs';
@@ -201,8 +201,17 @@ ${sem.html(p.id)}`);
   const memeHeure = duJour.every((m) => heureDeParis(m.debut) === heure);
   const nombre = accorder(duJour.length, 'match');
   const reste = memeHeure ? `${nombre} à ${heure}` : `${nombre}, le premier à ${heure}`;
-  const bars = avecBars ? remplir(avecBars > 1 ? t.barsPlusieurs : t.barsUn, { n: avecBars }) : t.aucunBar;
+  // Un seul match ce jour-là : la phrase parle de lui, au singulier.
+  const [unBar, sansBar] = duJour.length > 1 ? [t.barsUn, t.aucunBar] : [t.barsSeul, t.aucunBarUn];
+  const bars = avecBars ? remplir(avecBars > 1 ? t.barsPlusieurs : unBar, { n: avecBars }) : sansBar;
   const dit = `Prochain coup d’envoi : ${jourEnLettres(premier.debut)} à ${heure}, heure de Paris. ${capitale(reste)}.`;
+  // Le tableau est au jour suivant : sa première ligne dit « Le prochain coup d’envoi », vrai à toute heure et sans script ;
+  // accueil-nuit.js la change, sans rien déplacer, en ce qu’il en est ce soir (« Aucun match annoncé ce soir. »). Un soir
+  // qui a eu ses matchs, la phrase vient d’ici, avec le jour où elle vaut (« Les matchs de ce soir ont commencé. »).
+  const entame = aujourdhui ? null : soirEntame(donnees.matchs, maintenant, { des: 17 });
+  const duSoir = textes.ceSoir;
+  const soirDit = entame && (entame.fini ? `${duSoir.fini}.` : entame.nombre > 1 ? duSoir.soir.commences : duSoir.soir.commence);
+  const soir = soirDit ? ` data-soir="${jourDeParis(maintenant)}" data-soir-dit="${e(soirDit)}"` : '';
   const p = planche([...visibles.flatMap((m) => [m.domicile, m.exterieur]), ...sem.clubs]);
   const ligne = (m) => `<li><a class="match" href="${cheminDuMatch(m)}"><time class="match__heure" datetime="${isoDeParis(m.debut)}">${heureDeParis(m.debut)}</time><span class="match__paire">${disque(p.id(m.domicile))}${disque(p.id(m.exterieur))}</span><span class="match__nom">${nomEntier(nomDe(m))}</span>${m.soirees.length ? `<span class="match__bars">${e(lesBars(m))}</span>` : ''}</a></li>`;
   const suite = duJour.length > visibles.length
@@ -213,12 +222,12 @@ ${sem.html(p.id)}`);
     ? `\n<p class="soir__suite soir__suite--telephone"><a class="lien-trait" href="${aujourdhui ? '/ce-soir/' : '/matchs/'}">${e(aujourdhui ? t.tous : t.tousSemaine)}</a></p>` : '';
   return insecables(`${p.html}
 ${halos(premier)}
-<div class="tableau__tete"><p class="tableau__quand" data-quand>${e(jour)}</p><p class="tableau__lieu">Heure de Paris</p></div>
+${aujourdhui ? '' : `<p class="tableau__aucun" data-aucun>${e(t.suivant)}</p>\n`}<div class="tableau__tete"><p class="tableau__quand" data-quand>${e(jour)}</p><p class="tableau__lieu">Heure de Paris</p></div>
 <div class="tableau__corps">
 <div class="tableau__heure">
 <p class="visuellement-cache" data-dit>${e(dit)}</p>
 ${volets(heure)}
-<p class="tableau__reste" data-reste data-coup-d-envoi="${isoDeParis(premier.debut)}" data-fin="${isoDeParis(dernier.debut + DUREE_MATCH_MS)}" data-n="${duJour.length}">${e(reste)}</p>
+<p class="tableau__reste" data-reste data-coup-d-envoi="${isoDeParis(premier.debut)}" data-fin="${isoDeParis(dernier.debut + DUREE_MATCH_MS)}" data-n="${duJour.length}"${soir}${aujourdhui ? '' : ' hidden'}>${e(reste)}</p>
 </div>
 <div class="tableau__matchs">
 <ul class="soir rangees${memeHeure ? ' rangees--meme-heure' : ''}">

@@ -19,7 +19,7 @@ if (soiree.classList.contains('est-vivante')) {
   const seuils = (matchMedia('(min-width: 900px) and (min-aspect-ratio: 1/1)').matches
     ? [15, 18, 19.5, 21, 22.5, 24, 25.5, 27, 28.5, 36, 59, 83] : [15.5, 17, 18.2, 19.4, 20.6, 21.8, 23, 24.2, 25.4, 41, 62, 85]).map((s) => s / 100);
   const lampes = !CSS.supports('animation-timeline: view()') && seuils.map((s, k) => soiree.querySelectorAll(`.k${k}`));
-  // Une demi-seconde, une seule fois par volet qui change (« Oui aux trois » du propriétaire, le 21 décembre 2026).
+  // Une demi-seconde, une seule fois par volet qui change.
   const tourner = (b) => { b.classList.remove('tourne'); void b.offsetWidth; b.classList.add('tourne'); };
   volets.forEach((b) => b.addEventListener('animationend', () => b.classList.remove('tourne')));
   let trame = 0;
@@ -48,13 +48,19 @@ if (soiree.classList.contains('est-vivante')) {
   vue.observe(pas[0]);
 }
 
-// Les écrans de l’appli : chacun vient quand son heure approche (sans script, sa copie dans <noscript>).
-const ecrans = new IntersectionObserver((vus) => vus.forEach((v) => {
-  if (!v.isIntersecting) return;
-  ecrans.unobserve(v.target);
-  v.target.querySelectorAll('img[data-src]').forEach((i) => { i.srcset = i.dataset.srcset || ''; i.src = i.dataset.src; });
-}), { rootMargin: '60% 0px' });
-soiree.querySelectorAll('.telephone__ecran').forEach((e) => ecrans.observe(e));
+// Les écrans de l’appli (sans script, leur copie dans <noscript>) : chacun vient s’il est à l’écran ; et, dès que la page
+// défile, un peu avant son heure. Qui ne défile pas ne les télécharge pas.
+const guetter = (marge) => {
+  const vue = new IntersectionObserver((vus) => vus.forEach((v) => {
+    if (!v.isIntersecting) return;
+    vue.unobserve(v.target);
+    v.target.querySelectorAll('img[data-src]:not([src])').forEach((i) => { i.srcset = i.dataset.srcset || ''; i.src = i.dataset.src; });
+  }), { rootMargin: marge });
+  soiree.querySelectorAll('.telephone__ecran').forEach((e) => vue.observe(e));
+};
+const approcher = () => guetter('60% 0px');
+guetter('0px');
+if (scrollY > 0) approcher(); else addEventListener('scroll', approcher, { once: true, passive: true });
 
 // 20:15, ta place : tenir le bouton 1,4 s la garde ; un appui, Entrée ou la barre d’espace aussi (au lecteur d’écran et
 // en mouvement réduit, un appui). Ton pass, dans la pénombre, s’allume. Un exemple : rien n’est réservé.

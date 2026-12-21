@@ -230,6 +230,34 @@ test('la copie des listes publiques, un samedi soir : le bar de démo n’est ja
   expect(matchs).not.toContain('Espanyol');
 });
 
+// Le soir du 21 décembre 2026, deux matchs commencés : la page parlait des matchs du jour, puis montrait celui du lendemain,
+// sans dire ce qu’il en était du soir. La ligne sous le titre le dit dès le dernier coup d’envoi.
+test('tous les matchs du soir ont commencé : la ligne sous le titre le dit, puis la carte du prochain match, avec son jour', async () => {
+  const source = `scenario:${path.join(racine, 'tests', 'donnees', 'semaine-pleine.json')}`;
+  const chapeau = (p) => p.contenu.match(/<p class="regarder-chapeau">([^<]*)<\/p>/)[1];
+  const { premiersBars, ceSoir: t } = sansBarPublie.textes;
+  // Vendredi 30 octobre 2026 : 19 h et 21 h 05 à Paris. À 20 h 30, l’un a commencé, l’autre est à venir.
+  const avant = await ceSoir({ source, avec: sansBarPublie, maintenant: '2026-10-30T19:30:00Z' });
+  sansErreur(avant);
+  expect(chapeau(avant)).toBe(premiersBars.ceSoirChapeau);
+  // À 21 h 30, les deux ont commencé.
+  const entame = await ceSoir({ source, avec: sansBarPublie, maintenant: '2026-10-30T20:30:00Z' });
+  sansErreur(entame);
+  expect(chapeau(entame)).toBe('Les matchs de ce soir ont commencé.');
+  const corps = texteVisible(entame.contenu).replace(/\s+/g, ' ');
+  expect(corps.indexOf('Les matchs de ce soir ont commencé.')).toBeLessThan(corps.indexOf('Demain · samedi 31 octobre'));
+  expect(corps).not.toContain('Aucun match');
+  // Samedi, 0 h 02 : celui de 21 h 05 se joue encore, mais les matchs du samedi sont à venir : la ligne parle d’eux.
+  const minuit = await ceSoir({ source, avec: sansBarPublie, maintenant: '2026-10-30T23:02:00Z' });
+  sansErreur(minuit);
+  expect(chapeau(minuit)).toBe(premiersBars.ceSoirChapeau);
+  // Avant 17 h, la page dit « aujourd’hui » : le seul match du jour, à 13 h 30, a commencé.
+  const jour = scenarioModifie(() => { const { _lisezMoi, ...liste } = JSON.parse(readFileSync(source.slice('scenario:'.length), 'utf8')); return { ...liste, matches: liste.matches.filter((m) => !m.startAt.startsWith('2026-10-31') || m.startAt === '2026-10-31T12:30:00.000Z') }; });
+  const apresMidi = await ceSoir({ source: jour, avec: sansBarPublie, maintenant: '2026-10-31T13:00:00Z' });
+  sansErreur(apresMidi);
+  expect(chapeau(apresMidi)).toBe(apresMidi.site.donnees.matchs.filter((m) => new Date(m.debut).toISOString().startsWith('2026-10-31')).length > 1 ? t.jour.commences : t.jour.commence);
+});
+
 test('un match fini n’est plus listé ; il l’est encore tant qu’il peut se jouer (trois heures, prolongations comprises)', async () => {
   // 23 h 44 : Brest – Nice (20 h 45) se joue peut-être encore, en prolongations.
   const encore = await ceSoir({ maintenant: '2026-10-23T21:44:00Z' });
@@ -237,6 +265,7 @@ test('un match fini n’est plus listé ; il l’est encore tant qu’il peut se
   expect(encore.indexable).toBe(true);
   expect(sectionDe(encore, 'titre-bars')).toMatch(/^id="titre-bars">Ce soir, dans un bar<\/h2>/);
   expect(sectionDe(encore, 'titre-bars')).toContain('Commencé à <time datetime="2026-10-23T20:45:00+02:00">20:45</time> · Ligue 1');
+  expect(encore.contenu).toContain('<p class="regarder-chapeau">Le match de ce soir a commencé.</p>');
   // 23 h 46 : fini. La page le dit, ne montre plus de bar pour ce soir, et reste indexable (des vrais bars sont publiés) ;
   // dessous, les prochains soirs au bar, puis la suite.
   const fini = await ceSoir({ maintenant: '2026-10-23T21:46:00Z' });

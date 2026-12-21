@@ -16,14 +16,18 @@ const sansLiens = (sel, f) => document.querySelectorAll(sel).forEach((p) => { if
 sansLiens('.pied__slogan', (t) => t.replace(/(?<!\.) /g, '\u00a0'));
 sansLiens('.pied__etat, .ici__etat', (t) => t.replace(/ · /g, ' ·\u00a0'));
 
-// Le tableau du soir : un soir sans match, la veille d’un jour de matchs.
+// Le tableau du soir, quand le robot l’a écrit pour un autre jour que le sien : sa première ligne (« Le prochain coup
+// d’envoi ») dit ce soir, à la même place. Aucun match, ou des matchs déjà commencés : la phrase est alors celle du robot,
+// avec son jour (elle ne vaut que ce jour-là). Le jour venu, elle laisse la place au temps qui reste (accueil.js).
 const premier = $('[data-tableau] [data-reste]');
-if (premier) {
+const aucun = $('[data-tableau] [data-aucun]');
+if (premier && aucun) {
   const jour = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' });
-  if (jour.format(new Date(premier.dataset.coupDEnvoi)) > jour.format(new Date())) {
-    $('[data-aucun]').hidden = false;
-    $('[data-tableau]').classList.add('tableau--demain');
-  }
+  const aujourdhui = jour.format(new Date());
+  const plusTard = jour.format(new Date(premier.dataset.coupDEnvoi)) > aujourdhui;
+  if (plusTard) aucun.textContent = premier.dataset.soir === aujourdhui ? premier.dataset.soirDit : 'Aucun match annoncé ce\u00a0soir.';
+  aucun.hidden = !plusTard;
+  premier.hidden = plusTard;
 }
 
 // Le sous-bock du soir : le prochain coup d’envoi que le robot a écrit dans le tableau (ses disques, son heure, son nom,
@@ -78,23 +82,35 @@ if (soiree) {
     const feuille = document.createElement('link');
     feuille.rel = 'stylesheet';
     feuille.href = '/accueil-soiree.css';
-    // Chargée sans s’appliquer, puis appliquée d’un coup : quand on lit déjà ce qui suit le récit (arrivée par
-    // /#attente, par exemple), ce qui est à l’écran ne bouge pas quand le récit change de hauteur avec sa feuille.
+    // Chargée sans s’appliquer, puis appliquée d’un coup, avec la classe du récit vivant.
     feuille.media = 'print';
     feuille.onload = () => {
-      // L’ancrage du navigateur se tait le temps du changement : la seule correction est celle-ci, d’un coup.
+      feuille.onload = null;
+      // Le récit grandit avec sa feuille, puis son script. Ce qu’on lit déjà sous lui (arrivée par /#attente, ou tout en
+      // bas de la page) ne bouge pas : ce qu’il prend en hauteur se rend au défilement avant l’affichage, et l’ancrage du
+      // navigateur se tait ce temps-là (une seule correction).
       racine.style.overflowAnchor = 'none';
-      const bas = soiree.getBoundingClientRect().bottom;
-      feuille.media = 'all';
-      // Vivant (le plan épinglé, qui s’allume au défilement), jamais en mouvement réduit : posé dans le même geste.
-      if (!calme) soiree.classList.add('est-vivante');
+      let haut = soiree.getBoundingClientRect().height;
       const garder = () => {
-        const ecart = soiree.getBoundingClientRect().bottom - bas;
-        if (bas < innerHeight / 2 && ecart) scrollBy({ top: ecart, behavior: 'instant' });
+        const { height, bottom } = soiree.getBoundingClientRect(), ecart = height - haut;
+        haut = height;
+        if (ecart && bottom - ecart < innerHeight / 2) scrollBy({ top: ecart, behavior: 'instant' });
       };
-      garder();
-      // Le script du récit peut encore changer sa hauteur (l’horloge, les écrans) : la même correction, dans le même geste.
-      import('/accueil-soiree.js').then(garder).finally(() => requestAnimationFrame(() => requestAnimationFrame(() => racine.style.removeProperty('overflow-anchor'))));
+      const veille = new ResizeObserver(garder);
+      veille.observe(soiree);
+      const image = () => new Promise(requestAnimationFrame);
+      feuille.media = 'all';
+      // Vivant (le plan épinglé, qui s’allume au défilement), jamais en mouvement réduit.
+      if (!calme) soiree.classList.add('est-vivante');
+      (async () => {
+        // Un navigateur applique la feuille tout de suite, un autre un instant après : le script du récit, qui mesure, l’attend.
+        while (!getComputedStyle(soiree).getPropertyValue('--recit')) await image();
+        garder();
+        await import('/accueil-soiree.js');
+        garder();
+        await image();
+        await image();
+      })().catch(() => {}).then(() => { veille.disconnect(); racine.style.removeProperty('overflow-anchor'); });
     };
     document.head.append(feuille);
   };

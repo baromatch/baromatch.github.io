@@ -142,9 +142,9 @@ test.describe('la salle, grande à l’ordinateur', () => {
 });
 
 test.describe('le premier écran dit ce que le bar gagne', () => {
-  test('« Pour les bars » : les fans qui cherchent où voir le match trouvent ton bar, et le bar choisit ses places', async ({ page }) => {
+  test('« Pour les bars » : les fans qui cherchent où voir le match trouveront ton bar, et le bar choisit ses places', async ({ page }) => {
     await ouvrir(page, FR, 390, 844);
-    await expect(page.locator('.ouverture-bars__texte')).toHaveText('Les fans qui cherchent où voir le match trouvent ton bar dans l’appli. Toi, tu choisis combien de places tu ouvres.');
+    await expect(page.locator('.ouverture-bars__texte')).toHaveText('Les fans qui cherchent où voir le match trouveront ton bar dans l’appli. Toi, tu choisis combien de places tu ouvres.');
     await expect(page.locator('.ouverture-bars__texte')).toBeInViewport({ ratio: 1 });
     // « Pour démarrer » ne répète pas la phrase du premier écran : il dit où en est l’appli.
     const resume = await page.locator('.marche__resume').textContent();

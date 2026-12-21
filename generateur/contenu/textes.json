@@ -178,14 +178,18 @@
       "avecBars": "Ce soir, dans un bar",
       "matchs": "Les matchs de ce soir",
       "autres": "Les autres matchs de ce soir",
-      "sansBar": "Pas encore de bar sur Baromatch pour les matchs de ce soir."
+      "sansBar": "Pas encore de bar sur Baromatch pour les matchs de ce soir.",
+      "commence": "Le match de ce soir a commencé.",
+      "commences": "Les matchs de ce soir ont commencé."
     },
     "jour": {
       "moment": "aujourd’hui",
       "avecBars": "Aujourd’hui, dans un bar",
       "matchs": "Les matchs d’aujourd’hui",
       "autres": "Les autres matchs d’aujourd’hui",
-      "sansBar": "Pas encore de bar sur Baromatch pour les matchs d’aujourd’hui."
+      "sansBar": "Pas encore de bar sur Baromatch pour les matchs d’aujourd’hui.",
+      "commence": "Le match d’aujourd’hui a commencé.",
+      "commences": "Les matchs d’aujourd’hui ont commencé."
     },
     "demain": "Demain",
     "semaine": { "titre": "La semaine en un coup d’œil", "aide": "Un disque par match, un jour par colonne\u00a0: touche un disque pour ouvrir la page du match." },
@@ -253,8 +257,11 @@
     "ceSoir": "ce soir",
     "demain": "demain",
     "aucunBar": "Aucun bar ne les annonce encore sur Baromatch : chaque match a déjà sa page.",
+    "aucunBarUn": "Aucun bar ne l’annonce encore sur Baromatch : le match a déjà sa page.",
+    "barsSeul": "Ce match a déjà un bar sur Baromatch.",
     "barsUn": "Un de ces matchs a déjà un bar sur Baromatch. Chaque match a sa page.",
     "barsPlusieurs": "{n} de ces matchs ont déjà un bar sur Baromatch. Chaque match a sa page.",
+    "suivant": "Le prochain coup d’envoi",
     "rien": "Aucun match annoncé pour l’instant.",
     "rienLien": "Voir la semaine",
     "rienQuand": "La semaine",

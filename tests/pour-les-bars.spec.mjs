@@ -48,7 +48,7 @@ const POLITIQUE = politiqueAvecLaMesure(`default-src 'self'; script-src 'self'; 
 // phrase sous le bouton (le titre tient sur trois lignes au téléphone : la phrase du prix reste dans le premier écran).
 const CONDITIONS = 'Gratuit pendant le lancement, sans engagement. Aucun paiement tant que tu n’as pas accepté un tarif, et tu arrêtes quand tu veux.';
 const CONDITIONS_COURTES = 'Gratuit pendant le lancement, sans engagement.';
-const COMBIEN = 'Pour ton bar : gratuit pendant le lancement, sans engagement. Aucun paiement tant que tu n’as pas accepté un tarif, et tu arrêtes quand tu veux. Pour tes clients, Baromatch est gratuit : ce qu’ils prennent au bar, ils le paient au bar.';
+const COMBIEN = 'Pour ton bar : gratuit pendant le lancement, sans engagement. Aucun paiement tant que tu n’as pas accepté un tarif, et tu arrêtes quand tu veux. Gratuit pour tes clients : ce qu’ils prennent au bar, ils le paient au bar.';
 // « Le tarif est à préciser », « tarif à préciser » : ce que la page disait avant ces conditions.
 const TARIF_A_PRECISER = /tarif\s+(?:est\s+)?à\s+préciser/i;
 

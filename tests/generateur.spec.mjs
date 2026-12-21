@@ -939,8 +939,11 @@ test.describe('les pages', () => {
     expect(soireeDe('Le Havre – PSG')).toMatch(new RegExp(` · ${annule}</small>[\\s\\S]*<a href="/bar/le-comptoir-du-canal-paris-10/`));
     expect(soireeDe('PSG – Barça')).not.toMatch(/Match reporté|Match annulé/);
     // La page du bar : la soirée, sous son jour et sa compétition.
-    expect(page('/bar/le-zinc-des-amis-paris-11/')).toContain(`<p class="regarder-carte__lieu"><time datetime="2026-10-25T20:45:00+01:00">Dimanche 25 octobre · 20:45</time> · Ligue 1 · ${reporte}</p>`);
-    expect(page('/bar/le-comptoir-du-canal-paris-10/')).toContain(`· Ligue 1 · ${annule}</p>`);
+    const soireeDe = (chemin, id) => page(chemin).split(`id="${id}"`)[1].split('</li>')[0];
+    const duZinc = soireeDe('/bar/le-zinc-des-amis-paris-11/', 'soiree-psg-ol-2026-10-25');
+    expect(duZinc).toContain('<p class="soiree__quand"><time datetime="2026-10-25T20:45:00+01:00"><span class="soiree__jour">Dimanche 25 octobre</span> <span class="soiree__heure">20:45</span></time></p>');
+    expect(duZinc).toContain(`<p class="regarder-carte__lieu">Ligue 1 · ${reporte}</p>`);
+    expect(soireeDe('/bar/le-comptoir-du-canal-paris-10/', 'soiree-le-havre-psg-2026-10-30')).toContain(`<p class="regarder-carte__lieu">Ligue 1 · ${annule}</p>`);
     // « PSG et Barça : leurs prochains matchs », et en anglais « What’s next ».
     const prochains = page('/matchs/psg-barca-2026-10-24/').split('id="titre-prochains"')[1].split('</section>')[0];
     expect(ligneDe(prochains, '>PSG – OL</a>')).toContain(` · Ligue 1 · ${reporte}</span></li>`);
@@ -1286,7 +1289,7 @@ test.describe('d’un passage à l’autre', () => {
     expect(lendemain.changees).toContain('https://baromatch.fr/bar/au-bon-coin-lyon-2/');
     // Le texte réparé, la vraie page revient.
     await passer(sortie, '2026-10-24T13:00:00Z');
-    expect(lire(sortie, fichier)).toContain('<h1 class="regarder-titre">Au Bon Coin</h1>');
+    expect(lire(sortie, fichier)).toMatch(/<h1 class="regarder-titre titre__h bar__nom"><span class="aj [^"]+">Au Bon Coin<\/span><\/h1>/);
     expect(etatDe(sortie).pages['/bar/au-bon-coin-lyon-2/'].repli).toBeUndefined();
     // Le fil d’Ariane de chaque page faux : toutes refusées, rien n’est écrit.
     const gabarit = structuredClone(contenu);
@@ -1493,7 +1496,7 @@ test.describe('d’un passage à l’autre', () => {
     const verifierLaSortie = (dossier, quand) => {
       const page = lire(dossier, 'bar/le-zinc-des-amis-paris-11/index.html');
       expect(page).toContain('<meta name="robots" content="noindex">');
-      expect(page).toContain('<h1 class="regarder-titre">Ce bar n’est plus sur Baromatch.</h1>');
+      expect(page).toMatch(/<h1 class="regarder-titre titre__h bar__nom"><span class="aj [^"]+">Ce bar n’est plus<\/span> <span class="aj [^"]+">sur Baromatch\.<\/span><\/h1>/);
       expect(page).toContain('<a href="/regarder-le-match/paris/">Où regarder le match à Paris</a>');
       // Ni son nom, ni son adresse, ni sa position.
       expect(page).not.toMatch(/Zinc des Amis|Oberkampf|75011|BarOrPub|GeoCoordinates|latitude/);

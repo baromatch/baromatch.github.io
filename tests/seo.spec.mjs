@@ -442,8 +442,9 @@ test.describe('l’ouverture de l’accueil', () => {
   // L’accueil de nuit (17 décembre 2026) : la question, sa réponse et la phrase sont peintes d’emblée, sans animation.
   // 21 décembre 2026 (B2) : la scène WebGL est partie ; à sa place, l’objet du premier écran (.ici__objet, aria-hidden) :
   // le sous-bock du soir tombe une fois (« chute », moins d’une seconde), celui de la marque lui fait sa place (un quart de
-  // seconde), et la pile penche au défilement, sans temps qui passe. Derrière eux, la rue imaginée s’allume une fois (« rue »,
-  // 1,25 s, attente comprise ; une image sans mot). Rien d’autre ne bouge seul.
+  // seconde), et la pile penche au défilement, sans temps qui passe. Rien d’autre ne bouge seul. 22 décembre 2026 : la rue est
+  // partie, tout est posé sur la table ; « Ici. » y est imprimé, le bois au travers à peine (0,94), d’emblée et pour de bon. Les
+  // mots du sous-bock de la marque s’effacent sous celui du soir (« transition opacity », dans le dessin seulement).
   test('le titre et la phrase d’ouverture sont peints d’emblée : aucune animation ne les retient ; rien d’autre que la scène ne bouge', async ({ page: onglet }) => {
     await onglet.goto('/');
     const lire = () => onglet.evaluate(() => {
@@ -461,17 +462,16 @@ test.describe('l’ouverture de l’accueil', () => {
         autres: toutes.filter((a) => !objet.contains(a.effect?.target) && seule(a)).map((a) => [nom(a), a.effect.target.className, a.effect.getComputedTiming().endTime]),
       };
     });
-    const peints = { mots: 0, opacites: ['1', '1', '1'], transformes: ['none', 'none', 'none'], cache: 'true' };
+    const peints = { mots: 0, opacites: ['1', '0.94', '1'], transformes: ['none', 'none', 'none'], cache: 'true' };
     const tout = await lire();
     expect(tout).toMatchObject(peints);
-    expect(tout.autres.filter(([n, ou, fin]) => n !== 'rue' || ou !== 'ici__rue' || fin > 1300), 'la rue, et elle seule').toEqual([]);
-    expect(await onglet.locator('.ici__rue').evaluate((r) => r.textContent.trim()), 'la rue ne retient aucun mot').toBe('');
-    expect(tout.objet.filter((n) => !['chute', 'pile-penche', 'pile-reflet', 'transition transform'].includes(n))).toEqual([]);
-    for (const [n, fin] of tout.seulesDansLObjet) { expect(['chute', 'transition transform']).toContain(n); expect(fin, n).toBeLessThanOrEqual(1000); }
+    expect(tout.autres, 'rien ne bouge autour du sous-bock').toEqual([]);
+    expect(tout.objet.filter((n) => !['chute', 'pile-penche', 'pile-reflet', 'lueur', 'transition transform', 'transition opacity'].includes(n))).toEqual([]);
+    for (const [n, fin] of tout.seulesDansLObjet) { expect(['chute', 'transition transform', 'transition opacity']).toContain(n); expect(fin, n).toBeLessThanOrEqual(1000); }
     await onglet.waitForTimeout(1300);
     const apres = await lire();
     expect(apres).toMatchObject(peints);
-    expect([apres.autres, apres.seulesDansLObjet], 'le sous-bock posé, la rue allumée, plus rien ne bouge seul').toEqual([[], []]);
+    expect([apres.autres, apres.seulesDansLObjet], 'le sous-bock posé, plus rien ne bouge seul').toEqual([[], []]);
   });
 
   test('avec « réduire les animations », tout est là d’emblée : aucune animation, ni fondu de la scène, des pastilles ou de la place gardée', async ({ page: onglet }) => {

@@ -21,7 +21,7 @@ const tous = (html, motif) => [...html.matchAll(motif)].map((m) => decoder(m[1])
 export const BOISSONS_EN_ANGLAIS = /\b(?:pints?|beers?|lagers?|ciders?|wines?|cocktails?|booze|boozy|drinks?|drinking|alcohol(?:ic)?|happy[\s-]*hours?|pub[\s-]*crawls?|on tap)\b/i;
 
 // Le texte que lit le visiteur : le corps sans ses balises, sans les données structurées ni le code du badge.
-export const texteVisible = (html) => decoder((html.split('<body>')[1] ?? '')
+export const texteVisible = (html) => decoder((html.split(/<body(?: class="[\w -]+")?>/)[1] ?? '')
   .replace(/<script[\s\S]*?<\/script>/g, ' ')
   .replace(/<textarea[\s\S]*?<\/textarea>/g, ' ')
   .replace(/<svg[\s\S]*?<\/svg>/g, ' ')

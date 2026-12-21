@@ -53,24 +53,54 @@ test('la feuille : une page, deux pages, puis ce qui tient sur les deux ; ou une
   expect(feuille({ fil: FIL, corps: [pageDeLaFeuille('<p>a</p>'), surLesDeuxPages('<p>c</p>')].join('\n') })).toMatch(/^<div class="feuille feuille--double">[\s\S]*<div class="feuille__page">\n<p>a<\/p>\n<\/div>\n<div class="feuille__large">/);
 });
 
-test('le titre commence sous l’en-tête du site, et le fil tient dans la bande, à toutes les largeurs, texte à 200 % compris', async ({ page: onglet }) => {
+test('le titre commence sous l’en-tête du site, et le fil tient dans la bande, à toutes les largeurs, texte à 130 et 200 % compris', async ({ page: onglet }) => {
+  test.setTimeout(90_000);
   await onglet.route('**/essai-de-scene/', (route) => route.fulfill({ contentType: 'text/html', body: exemple({ piece: 'essai' }) }));
   await onglet.goto('/essai-de-scene/');
-  for (const taille of [100, 200]) {
+  for (const taille of [100, 130, 200]) {
     await onglet.evaluate((t) => { document.documentElement.style.fontSize = `${t}%`; }, taille);
     for (const width of [320, 359, 360, 390, 600, 719, 720, 900, 959, 960, 1024, 1440]) {
       await onglet.setViewportSize({ width, height: 800 });
       const m = await onglet.evaluate(() => {
         const cadre = (s) => document.querySelector(s).getBoundingClientRect();
         const fil = document.querySelector('.feuille__tete ol');
-        return { tete: cadre('.entete').bottom, titre: cadre('h1').top, bande: cadre('.feuille__tete').top, fil: cadre('.feuille__tete ol').top, separateur: getComputedStyle(fil.querySelector('li'), '::after').content };
+        return { tete: cadre('.entete').bottom, titre: cadre('h1').top, bande: cadre('.feuille__tete').top, fil: cadre('.feuille__tete ol').top, separateur: getComputedStyle(fil.querySelector('li:nth-child(2)'), '::before').content };
       });
       expect(m.titre, `${width} px, texte à ${taille} %`).toBeGreaterThanOrEqual(m.tete);
-      // Pas de trou : jamais plus de 60 px entre l’en-tête et le titre.
-      expect(m.titre - m.tete, `${width} px, texte à ${taille} %`).toBeLessThanOrEqual(60);
+      // Pas de trou : jamais plus de 60 px entre l’en-tête et le titre (à 130 %, où l’en-tête change de rang selon la largeur, 100).
+      expect(m.titre - m.tete, `${width} px, texte à ${taille} %`).toBeLessThanOrEqual(taille === 130 ? 100 : 60);
       expect(m.fil - m.bande, `le fil dans sa bande, ${width} px, texte à ${taille} %`).toBeLessThan(12);
       expect(m.separateur).toContain('/');
     }
+  }
+});
+
+test('le fil tient sur une ligne : un long nom se finit par « … », ou s’en va quand il n’a plus sa place, jamais l’un sur l’autre ; texte à 200 %, tout se lit, sur plusieurs lignes', async ({ page: onglet }) => {
+  const LONG = fil([{ nom: 'Matchs', chemin: '/matchs/' }, { nom: 'Ligue des champions', chemin: '/matchs/competition/ligue-des-champions/' }, { nom: 'Borussia Mönchengladbach – Newcastle', chemin: '/' }]);
+  const anglais = '<p class="regarder-langue"><a href="/en/" hreflang="en" lang="en">English</a></p>\n';
+  await onglet.route('**/essai-du-fil/', (route) => route.fulfill({ contentType: 'text/html', body: exemple({ piece: 'essai', corps: `${scene({ classe: 'essai', dedans: titreEnLignes(['Un titre']) })}\n${feuille({ pages: ['<p>Une page.</p>'], fil: LONG }).replace(`${LONG}\n`, `${LONG}\n${anglais}`)}` }) }));
+  await onglet.goto('/essai-du-fil/');
+  const lire = () => onglet.evaluate(() => {
+    const boite = (e) => { const r = e.getBoundingClientRect(); return { gauche: r.left, droite: r.right, haut: r.top, bas: r.bottom }; };
+    const ol = document.querySelector('.feuille__tete ol');
+    const bande = boite(ol);
+    // Ce qui se voit : les pas dont le rang est dans la bande.
+    return { bande, langue: boite(document.querySelector('.regarder-langue a')), pas: [...ol.children].map((li) => ({ texte: li.textContent, ...boite(li) })).filter((p) => p.haut < bande.bas - 1), document: document.documentElement.scrollWidth };
+  });
+  for (const [width, voulus] of [[320, 1], [360, 2], [390, 2], [768, 3], [1440, 3]]) {
+    await onglet.setViewportSize({ width, height: 800 });
+    const vu = await lire();
+    expect(vu.bande.bas - vu.bande.haut, `${width} px`).toBeLessThanOrEqual(48);
+    expect(vu.pas.map((p) => p.texte), `${width} px`).toEqual(['Matchs', 'Ligue des champions', 'Borussia Mönchengladbach – Newcastle'].slice(0, voulus));
+    for (const p of vu.pas) expect(p.droite, `${width} px, « ${p.texte} »`).toBeLessThanOrEqual(vu.langue.gauche);
+  }
+  for (const width of [320, 390]) {
+    await onglet.setViewportSize({ width, height: 800 });
+    await onglet.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    const vu = await lire();
+    expect(vu.pas).toHaveLength(3);
+    expect(vu.document).toBeLessThanOrEqual(width);
+    for (const p of vu.pas) expect(p.gauche < vu.langue.droite && vu.langue.gauche < p.droite && p.haut < vu.langue.bas && vu.langue.haut < p.bas, `${width} px, « ${p.texte} » sur « English »`).toBe(false);
   }
 });
 

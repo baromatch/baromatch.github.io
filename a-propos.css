@@ -5,6 +5,15 @@
    la porte est ouverte et rien ne bouge. Le mouvement vient après, en transform et opacity seulement.
    La page est un conteneur : ses seuils sont en rem, ils suivent la taille du texte (tests/pages-du-jour.spec.mjs).
    Repère des images : celui de la caméra, 1400 × 1120 ; le milieu de la porte est à 47,52 % et 47,5 %, son seuil à 64 %. */
+/* Des colonnes réglées (elles étaient dans carton.css, une seule page les a). */
+.trois { display: grid; margin: 34px 0 0; padding: 0; list-style: none; }
+.trois > li { padding: 16px 0 22px; border-top: 1.5px solid var(--nuit); }
+.trois h3 { margin: 0 0 6px; font-size: 1.5rem; font-weight: 800; font-stretch: 90%; line-height: 1.08; letter-spacing: -0.025em; text-wrap: balance; }
+.trois p { margin: 0; color: var(--texte-doux); text-wrap: pretty; }
+@media (min-width: 900px) {
+  .trois:not(.trois--deux) { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 32px; margin-top: 64px; }
+  .trois--deux { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+}
 
 .carton .entete { position: static; }
 .apropos { container: apropos / inline-size; }
@@ -151,7 +160,7 @@
 
 /* ---------- Le mouvement : on pousse la porte, on s’arrête sur le seuil ---------- */
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) and (min-width: 360px) and (min-height: 500px), (prefers-reduced-motion: no-preference) and (min-height: 600px) {
+  @media screen and (prefers-reduced-motion: no-preference) and (min-width: 360px) and (min-height: 500px), screen and (prefers-reduced-motion: no-preference) and (min-height: 600px) {
     /* Assez de place pour les mots et la porte dans un écran : la largeur, rapportée à la taille du texte. */
     @container apropos ((min-width: 20rem) and (max-width: 479.98px)) or ((min-width: 29rem) and (max-width: 599.98px)) or ((min-width: 37rem) and (max-width: 699.98px)) or ((min-width: 43rem) and (max-width: 895.98px)) or (min-width: 56rem) {
       /* --p : le chemin fait par la caméra, de 0 à 1 (le seuil serait contre l’œil) : 1 - --l / --fin. */
@@ -197,10 +206,16 @@
 @keyframes dire { 0% { opacity: 0; } 58%, to { opacity: 1; } }
 @keyframes dire-ensuite { 0% { opacity: 0; } 70%, to { opacity: 1; } }
 
+/* Imprimée : les mots, sans la nuit. */
 @media print {
-  .porte { display: block; min-height: 0; background: none; color: var(--nuit); }
-  .porte__scene { height: auto; padding-top: 0; }
+  .porte { display: block; background: none; color: var(--nuit); }
+  .apropos__ouverture, .porte__scene { min-height: 0; }
+  .porte__scene { padding-top: 0; }
   .porte__facade, .porte__salle, .porte__phrase i { display: none; }
+  .manchette.porte__phrase { width: auto; margin: 0; background: none; text-align: left; }
+  .apropos__qui { color: inherit; }
+  .apropos .apropos__appli { background: none; }
+  .apropos__note, .apropos__ecran figcaption :is(p, strong) { color: inherit; }
 }
 @keyframes facade {
   6% { transform: none; }

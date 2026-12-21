@@ -1,6 +1,5 @@
-/* « La semaine » (/matchs/, generateur/semaine.mjs), après carton.css, programme.css et piles.css. */
-/* ---------- La scène de « La semaine » : le titre, les sept piles, la phrase et son bouton, dans un écran de téléphone ----------
-   --pris : ce que prennent l’en-tête, le titre, les noms des jours, la phrase, le bouton et le bord de la feuille ; les piles ont le reste. */
+/* « La semaine » : generateur/semaine.mjs dit comment elle se mesure. */
+/* La scène */
 .p-semaine { --pris: calc(var(--tete) + 467px); }
 .p-semaine .titre { max-width: calc(44svh + 2 * var(--gouttiere)); margin-inline: 0; }
 .p-semaine .titre__h { margin-top: 10px; }
@@ -27,8 +26,7 @@
   .p-semaine .pile__carton { animation: poser 0.55s var(--pose) both; }
   .piles > li:nth-child(2) .pile__carton { animation-delay: 0.05s; } .piles > li:nth-child(3) .pile__carton { animation-delay: 0.1s; } .piles > li:nth-child(4) .pile__carton { animation-delay: 0.15s; } .piles > li:nth-child(5) .pile__carton { animation-delay: 0.2s; } .piles > li:nth-child(6) .pile__carton { animation-delay: 0.25s; } .piles > li:nth-child(7) .pile__carton { animation-delay: 0.3s; }
 }
-
-/* ---------- Le programme : le chiffre du jour en très grand, puis ses matchs, l’heure d’abord ---------- */
+/* Les jours */
 .semaine__compte { margin: 14px 0 0; color: var(--texte-doux); font-size: 0.9375rem; }
 .date { padding-top: 30px; }
 .date__h { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: 12px; margin: 0 0 14px; padding-top: 16px; border-top: 4px solid var(--nuit); font-size: 1.5rem; font-weight: 800; font-stretch: 90%; line-height: 1.02; letter-spacing: -0.025em; scroll-margin-top: 12px; }
@@ -40,21 +38,17 @@
 .date__h span:last-child { align-self: start; color: var(--texte-doux); font-weight: 500; }
 .date__h--mots { display: block; font-size: clamp(2rem, 9vw, 3.25rem); font-stretch: 100%; line-height: 0.98; letter-spacing: -0.03em; }
 .date > p:not([class]) { margin: 0 0 16px; font-size: 1.125rem; }
-/* Un grand jour : l’affiche de son premier match est posée à côté du chiffre, elle en a la hauteur. */
 .date--affiche { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; }
 .date--affiche .date__h { grid-column: 1 / -1; grid-row: 1; align-content: center; min-height: 176px; margin: 0; }
 .date__affiche { position: relative; grid-column: 2; grid-row: 1; align-self: center; width: min(33vw, 136px); margin: 20px 4px 12px 0; color: inherit; transform: rotate(2.6deg); transition: transform 0.24s var(--pose); }
 .date__affiche:is(a:hover, a:focus-visible) { transform: rotate(0.6deg) translateY(-3px); }
 .date--affiche > :is(.rangs, .regarder-suite) { grid-column: 1 / -1; }
-/* Des jours sans match : une ligne, en toute encre, sous le filet du jour d’avant. */
 .date__sans { margin: 0; padding: 12px 0 0; font-stretch: 88%; font-weight: 700; line-height: 1.3; }
 .date__sans + .date { padding-top: 26px; }
 :is(.date, .pli) .rang { grid-template-columns: 5.4rem minmax(0, 1fr) auto; min-height: 62px; padding: 7px 0; }
 .rang__match small { margin-top: 2px; }
-/* Un match qu’un bar annonce : le seul bout de nuit de la liste, écrit en lumière. */
 .rang__bars { display: inline-block; margin-top: 4px; padding: 0.12em 0.5em 0.16em; border-radius: 2px; background: var(--nuit); color: var(--blanc-nuit); font-weight: 700; }
-
-/* La semaine d’après : une ligne par jour, sa pile couchée à la longueur du jour, un plus qui l’ouvre. */
+/* La semaine d’après */
 .pli { border-top: 1px solid var(--filet); }
 .pli:first-of-type { border-top: 1.5px solid var(--nuit); }
 .pli:last-of-type { border-bottom: 1.5px solid var(--nuit); }
@@ -70,14 +64,12 @@
 .ruban { display: block; max-width: 100%; margin-top: 8px; }
 .ruban path { stroke: rgba(10, 11, 16, 0.3); stroke-width: 0.6; }
 .pli .rangs { margin-bottom: 18px; }
-/* « Comment ça marche », replié sous son titre. */
 .pli--chap { margin-top: 40px; }
 .pli--chap summary h2 { margin: 0; font-size: 1.375rem; font-weight: 750; line-height: 1.2; letter-spacing: -0.02em; }
 .pli--chap .regarder-etapes { margin-bottom: 18px; }
 .pli--chap[open] + * { border-top: 0; }
 section:has(> .pli--chap) + .regarder-retour { border-top: 0; }
-
-/* ---------- Les clubs : une collection de sous-bocks posée sur la feuille ; les compétitions : un index ---------- */
+/* Les clubs, les compétitions */
 .collection { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 6px; margin: 22px 0 0; padding: 0; list-style: none; }
 .collection a { display: grid; justify-items: center; text-align: center; text-decoration: none; }
 .collection .galet { width: 100%; max-width: 124px; margin-bottom: -4%; transition: transform 0.24s var(--pose); }
@@ -89,8 +81,7 @@ section:has(> .pli--chap) + .regarder-retour { border-top: 0; }
 .index a { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 56px; padding: 7px 0; border-top: 1px solid var(--filet); font-size: 1.0625rem; font-weight: 750; line-height: 1.2; letter-spacing: -0.015em; text-decoration: none; }
 .index a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .index small { flex: none; color: var(--texte-doux); font-size: 0.8125rem; font-weight: 500; letter-spacing: 0; }
-
-/* ---------- L’affiche à imprimer : la table revient, la feuille posée dessus ---------- */
+/* L’affiche à imprimer */
 .nappe--affiche { overflow: clip; margin-top: -40px; padding: 80px 0 26px; }
 .nappe--affiche a { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; color: inherit; text-decoration: none; }
 .nappe--affiche small { display: block; font-size: 1.0625rem; font-weight: 650; }
@@ -104,8 +95,7 @@ section:has(> .pli--chap) + .regarder-retour { border-top: 0; }
 .affiche-en-petit .affiche-en-petit__dates { font-size: 8px; font-weight: 600; }
 .affiche-en-petit .affiche-en-petit__pied { font-size: 7px; }
 .affiche-en-petit path { fill: none; stroke: var(--nuit); stroke-width: 0.7; }
-
-/* ---------- Texte agrandi (piles.css a les piles et les lignes) ---------- */
+/* Texte agrandi */
 .scene--semaine, .suivre, .date, .pli { container-type: inline-size; }
 @container (max-width: 17rem) { .p-semaine .scene__mots { grid-template-columns: minmax(0, 1fr); } }
 @container (max-width: 14rem) {
@@ -118,8 +108,7 @@ section:has(> .pli--chap) + .regarder-retour { border-top: 0; }
   .date--affiche { display: block; }
   .date__affiche { width: min(100%, 220px); }
 }
-
-/* ---------- À l’ordinateur : le titre sur une ligne, les sept piles sur un rang ---------- */
+/* À l’ordinateur */
 @media (min-width: 900px) {
   .p-semaine .titre { max-width: calc(var(--page) + 2 * var(--gouttiere)); margin-inline: auto; }
   .p-semaine .titre__h { font-size: max(3rem, min(12.2cqi, 21svh)); letter-spacing: -0.03em; }
@@ -154,7 +143,6 @@ section:has(> .pli--chap) + .regarder-retour { border-top: 0; }
   .chap h2 + .chap__corps { margin-top: 0; }
   .p-semaine .chap--large .chap__corps { padding-top: 4px; }
   .p-semaine .regarder-suivre .chap__corps, .suivre .chap__corps { padding-top: 22px; }
-  /* « Pas encore de bar » : le fait à gauche, la liste d’attente à droite. */
   .p-semaine .regarder-premiers { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-auto-rows: auto; column-gap: 72px; margin-top: 72px; padding-top: 0; }
   .p-semaine .regarder-premiers > * { grid-column: 1; }
   .p-semaine .regarder-premiers > .regarder-attente--bloc { grid-area: 1 / 2 / span 5; margin: 0; padding-top: 18px; border-top: 4px solid var(--nuit); }

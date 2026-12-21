@@ -482,7 +482,7 @@ test.describe('les affiches', () => {
     for (const chemin of sansImage) expect(images, chemin).not.toContain(`${chemin}partage.jpg`);
   });
 
-  test('la liste blanche : partage.jpg à côté d’une page, rien d’autre ; l’ancien partage.png s’efface encore, et ne s’écrit plus', () => {
+  test('la liste blanche : partage.jpg à côté d’une page, rien d’autre ; un ancien partage.png peut encore s’effacer, et ne s’écrit plus', () => {
     for (const permis of ['matchs/partage.jpg', 'matchs/psg-ol-2026-10-25/partage.jpg', 'matchs/club/psg/partage.jpg', 'regarder-le-match/paris/11e/partage.jpg', 'bar/le-zinc-des-amis-paris-11/partage.jpg', 'ce-soir/partage.jpg', 'agenda/partage.jpg']) {
       expect(estPermis(permis), permis).toBe(true);
       expect(estEffacable(permis), permis).toBe(true);
@@ -806,8 +806,9 @@ test.describe('d’un passage à l’autre', () => {
     expect(meta(readFileSync(path.join(sortie, 'matchs/psg-ol-2026-10-25/index.html'), 'utf8'), 'og:image')).toEqual([`${ORIGINE}/matchs/psg-ol-2026-10-25/partage.jpg?v=${etatDe(sortie).pages['/matchs/psg-ol-2026-10-25/partage.jpg'].empreinte.slice(0, 10)}`]);
   });
 
-  // Le passage du premier format (partage.png) au second : le robot efface les anciennes images de lui-même.
-  test('les anciens partage.png s’en vont au premier passage, l’état ne les connaît plus ; une page gardée garde l’ancienne image qu’elle annonce, tant qu’elle est gardée', async () => {
+  // Le passage du premier format (partage.png) au second. 22 décembre 2026 : une ancienne image est dans des liens déjà envoyés ;
+  // elle garde son adresse tant que sa page est là. Sauf une image faite pour une page qui nommait un bar : il a pu partir.
+  test('un ancien partage.png reste, tel quel, tant que sa page est là, sauf si sa page nommait un bar ; il part avec elle ; une page gardée garde l’ancienne image qu’elle annonce', async () => {
     const sortie = dossierVide();
     await passer(sortie, '2026-10-21T08:00:00Z');
     // Un site d’avant, fait à la main : les pages qui avaient une image (un match, une ville, un bar, « Ce soir », l’affiche
@@ -835,34 +836,56 @@ test.describe('d’un passage à l’autre', () => {
     const pngs = () => readdirSync(sortie, { recursive: true }).filter((f) => /partage\.png$/.test(f)).sort();
     expect(pngs()).toHaveLength(anciennes.length);
 
+    // Celles des pages qui ne nommaient aucun bar : un match, une ville, l’affiche de la semaine.
+    const sansBar = anciennes.filter((c) => !etat.pages[c.replace(/partage\.jpg$/, '')].bars.length).map((c) => enPng(c).slice(1)).sort();
+    expect(sansBar).toEqual(expect.arrayContaining(['matchs/affiche/partage.png', 'matchs/lille-lens-2026-10-26/partage.png', 'regarder-le-match/marseille/partage.png']));
+    expect(sansBar.length).toBeLessThan(anciennes.length);
+    const telleQuelle = (png) => readFileSync(path.join(sortie, png), 'utf8') === `ancienne image /${png.replace(/\.png$/, '.jpg')}`;
+
     // Le passage suivant, où un texte faux fait refuser chaque page de match : Brest – Nice garde sa version d’avant, avec
-    // l’ancienne image qu’elle annonce ; toutes les autres images d’avant sont parties, chaque page a sa nouvelle affiche.
+    // l’ancienne image qu’elle annonce ; les images des pages sans bar restent, à côté de la nouvelle affiche de leur page ; toutes
+    // les autres images d’avant sont parties.
     const faux = structuredClone(contenu);
     faux.textes.match.titreBars = 'Les bars qui le diffusent !';
     const premier = await passer(sortie, '2026-10-21T09:00:00Z', { contenu: faux });
     const gardees = pngs();
     expect(gardees).toContain('matchs/brest-nice-2026-10-23/partage.png');
+    expect(gardees).toEqual(expect.arrayContaining(sansBar));
     for (const png of gardees) {
       const page = readFileSync(path.join(sortie, png.replace(/partage\.png$/, 'index.html')), 'utf8');
-      expect(meta(page, 'og:image')[0], png).toContain(`/${png}?v=`);
+      const annoncee = meta(page, 'og:image')[0];
+      // Une page refusée annonce encore son ancienne image ; une page refaite annonce la nouvelle, et l’ancienne n’est là que si sa
+      // page ne nommait aucun bar.
+      if (!annoncee.includes(`/${png}?v=`)) {
+        expect(annoncee, png).toContain(`/${png.replace(/\.png$/, '.jpg')}?v=`);
+        expect(sansBar, png).toContain(png);
+      }
+      expect(telleQuelle(png), `${png} : ses octets d’avant`).toBe(true);
       expect(etatDe(sortie).pages[`/${png}`], png).toMatchObject({ type: 'partage' });
     }
     expect(premier.supprimees).toEqual(expect.arrayContaining(['/regarder-le-match/paris/partage.png', '/ce-soir/partage.png']));
     expect(existsSync(path.join(sortie, 'regarder-le-match/paris/partage.jpg'))).toBe(true);
     expect(meta(readFileSync(path.join(sortie, 'regarder-le-match/paris/index.html'), 'utf8'), 'og:image')[0]).toMatch(/\/partage\.jpg\?v=/);
 
-    // Le texte réparé : plus aucun partage.png, ni sur le disque, ni dans l’état, ni dans une page ; chaque affiche annoncée
-    // est là, et l’état connaît chacune.
+    // Le texte réparé : il ne reste que les anciennes images des pages sans bar, sur le disque comme dans l’état, telles quelles ;
+    // aucune page ne les annonce plus ; chaque affiche annoncée est là, et l’état connaît chacune.
     await passer(sortie, '2026-10-21T10:00:00Z');
-    expect(pngs()).toEqual([]);
-    expect(Object.keys(etatDe(sortie).pages).filter((c) => c.endsWith('partage.png'))).toEqual([]);
+    expect(pngs()).toEqual(sansBar);
+    expect(sansBar.filter((png) => !telleQuelle(png))).toEqual([]);
+    expect(Object.keys(etatDe(sortie).pages).filter((c) => c.endsWith('partage.png')).map((c) => c.slice(1)).sort()).toEqual(sansBar);
     for (const chemin of [...images(sortie), '/ce-soir/partage.jpg']) {
       expect(etatDe(sortie).pages[chemin], chemin).toMatchObject({ type: 'partage', indexable: false });
       expect(meta(readFileSync(path.join(sortie, chemin.replace(/partage\.jpg$/, 'index.html')), 'utf8'), 'og:image')[0], chemin).toContain(`${chemin}?v=`);
     }
     expect([...images(sortie), '/ce-soir/partage.jpg']).toEqual(toutes);
-    // Un passage de plus n’écrit rien.
-    expect((await passer(sortie, '2026-10-21T10:00:00Z')).ecrits).toEqual([]);
+    // Un passage de plus n’écrit rien, et ne supprime rien.
+    expect(await passer(sortie, '2026-10-21T10:00:00Z')).toMatchObject({ ecrits: [], supprimees: [] });
+    // 31 jours après le match : sa page s’en va, son ancienne image avec elle ; celle d’une ville reste.
+    await passer(sortie, '2026-11-27T08:00:00Z', { accepterLesSuppressions: true });
+    expect(existsSync(path.join(sortie, 'matchs/lille-lens-2026-10-26'))).toBe(false);
+    expect(pngs()).not.toContain('matchs/lille-lens-2026-10-26/partage.png');
+    expect(pngs()).toContain('regarder-le-match/marseille/partage.png');
+    expect(etatDe(sortie).pages['/matchs/lille-lens-2026-10-26/partage.png']).toBeUndefined();
   });
 
   test('sans le rendu des images : l’image générale du site et un avertissement ; exigé (l’Action), rien n’est écrit', async () => {
@@ -971,23 +994,28 @@ test.describe('le bloc « Partager »', () => {
     });
   }, copieRefusee);
 
-  for (const chemin of [MATCH, '/regarder-le-match/paris/', '/bar/le-zinc-des-amis-paris-11/']) {
-    test(`${chemin} : sans JavaScript, WhatsApp (le titre et l’adresse canonique) et l’adresse en lien`, async ({ browser }) => {
+  // Ce qu’on envoie : un match à venir et « Ce soir » posent la question aux amis ; les autres pages envoient leur titre.
+  const QUESTION = 'On le regarde où ? PSG – OL, dimanche 25 octobre à 20:45.';
+  const enClair = (texte) => texte.replace(/\u00A0/g, ' ');
+  const envoiDe = async (whatsapp) => enClair(new URL(await whatsapp.getAttribute('href')).searchParams.get('text'));
+  for (const [chemin, question] of [[MATCH, QUESTION], ['/ce-soir/', 'On regarde quoi ce soir ?'], ['/regarder-le-match/paris/', null], ['/bar/le-zinc-des-amis-paris-11/', null]]) {
+    test(`${chemin} : sans JavaScript, WhatsApp (${question ? 'la question' : 'le titre'} et l’adresse canonique) et l’adresse en lien`, async ({ browser }) => {
       const contexte = await browser.newContext({ javaScriptEnabled: false });
       const onglet = await contexte.newPage();
       const { natif, whatsapp, copier, lien } = await ouvrir(onglet, chemin);
-      const titre = (await onglet.title()).replace(/ /g, ' ');
       expect(await onglet.locator('link[rel="canonical"]').getAttribute('href')).toBe(canonique(chemin));
       await expect(whatsapp).toBeVisible();
       await expect(whatsapp).toHaveText('Envoyer sur WhatsApp');
-      expect(await whatsapp.getAttribute('href')).toBe(`https://wa.me/?text=${encodeURIComponent(`${titre} ${canonique(chemin)}`)}`);
+      expect(await whatsapp.getAttribute('href')).toMatch(/^https:\/\/wa\.me\/\?text=[^&]+$/);
+      expect(await envoiDe(whatsapp)).toBe(`${question ?? enClair(await onglet.title())} ${canonique(chemin)}`);
       await expect(lien).toBeVisible();
       expect(await lien.getAttribute('href')).toBe(canonique(chemin));
       await expect(natif).toBeHidden();
       await expect(copier).toBeHidden();
-      // Aucun paramètre de suivi, nulle part dans le bloc.
-      const bloc = await onglet.locator('.partage').evaluate((e) => e.outerHTML);
-      expect(bloc).not.toMatch(/utm_|[?&](?:ref|source|fbclid|gclid)=|%3F/i);
+      // Aucun paramètre de suivi, nulle part dans le bloc : chaque adresse du site y est l’adresse canonique, telle quelle.
+      const bloc = decodeURIComponent(await onglet.locator('.partage').evaluate((e) => e.outerHTML));
+      expect(bloc).not.toMatch(/utm_|[?&](?:ref|source|fbclid|gclid)=/i);
+      expect([...new Set([...bloc.matchAll(/https:\/\/baromatch\.fr[^\s"<]*/g)].map((m) => m[0]))]).toEqual([canonique(chemin)]);
       await contexte.close();
     });
   }
@@ -1002,7 +1030,12 @@ test.describe('le bloc « Partager »', () => {
     await expect(lien).toBeHidden();
     await natif.focus();
     await onglet.keyboard.press('Enter');
-    await expect.poll(() => onglet.evaluate(() => window.__partages)).toEqual([{ title: (await onglet.title()), url: canonique(MATCH) }]);
+    // La question part avec le titre et l’adresse ; une page sans question (Paris) envoie son titre et son adresse, rien d’autre.
+    const partages = async () => (await onglet.evaluate(() => window.__partages)).map((p) => ({ ...p, ...(p.text && { text: enClair(p.text) }) }));
+    await expect.poll(partages).toEqual([{ title: (await onglet.title()), text: QUESTION, url: canonique(MATCH) }]);
+    const paris = await ouvrir(onglet, '/regarder-le-match/paris/');
+    await paris.natif.click();
+    await expect.poll(partages).toEqual([{ title: (await onglet.title()), url: canonique('/regarder-le-match/paris/') }]);
   });
 
   test('fermé sans partager : rien ne change ; refusé par le navigateur : WhatsApp et « Copier le lien »', async ({ browser }) => {

@@ -18,7 +18,13 @@ import { couleurVive } from './tableau.mjs';
 import { accorder, capitale, echapper as e, enumerer } from './texte.mjs';
 
 export const FEUILLE_DE_LA_SEMAINE = '/semaine.css';
-// Les piles et les lignes de matchs, que « Ce soir » reprend.
+// Les piles et les lignes de matchs, que « Ce soir » reprend. Les deux feuilles sont servies : leurs longs commentaires sont ici.
+// - piles.css. --c : la largeur d’un sous-bock ; --pas : ce que chacun laisse voir de celui d’en dessous, en part de sa largeur (les
+//   hauteurs de hauteurDeLaPile) ; .h12 à .h22 : la pile penche avec l’heure de ses coups d’envoi. Ceux du dessous ne montrent que leur
+//   bord : leur encre est posée sans se fondre dans le carton (vingt fusions de moins). Une heure est écrite une fois pour tous ses
+//   matchs, et lue à chacun. Texte agrandi : ce qui était côte à côte passe l’un sous l’autre (mesuré en rem, dans la place qui reste).
+// - semaine.css. --pris : ce que prennent l’en-tête (--tete), le titre, les noms des jours, la phrase, le bouton et le bord de la feuille ;
+//   les piles ont le reste (--c), pour que la scène tienne dans un écran de téléphone quel que soit le programme.
 export const FEUILLE_DES_PILES = '/piles.css';
 // Une pile montre au plus ce nombre de sous-bocks (son nombre de matchs, lui, est toujours écrit).
 export const SOUS_BOCKS_PAR_PILE = 24;

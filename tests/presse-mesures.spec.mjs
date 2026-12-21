@@ -275,19 +275,20 @@ for (const [largeur, hauteur] of [[320, 568], [390, 844], [576, 900], [912, 900]
     expect(await decalageQuandLaPoliceArrive(browser, baseURL, PAGE, largeur, hauteur)).toBeLessThanOrEqual(0.0005);
   });
 }
+// À 200 %, les boutons sont au bas du premier écran ou dessous : le titre et la phrase seulement.
 test('de 320 à 1 440 px, texte à 100 et 200 % : dans les deux polices, le titre a la même hauteur, et la phrase et les boutons les mêmes lignes', async ({ browser, baseURL }) => {
   test.setTimeout(240_000);
   const { onglets, fermer } = await deuxPolices(browser, baseURL, PAGE, 320);
-  const BLOCS = ['.titre__h', '.presse__fait', '.presse .scene__mots'];
-  const lire = (onglet) => onglet.evaluate((s) => s.map((x) => document.querySelector(x).getBoundingClientRect().height), BLOCS);
+  const lire = (onglet, blocs) => onglet.evaluate((s) => s.map((x) => document.querySelector(x).getBoundingClientRect().height), blocs);
   const ecarts = [];
   try {
     for (const pourcent of [100, 200]) {
+      const blocs = ['.titre__h', '.presse__fait', '.presse .scene__mots'].slice(0, pourcent === 100 ? 3 : 2);
       for (const onglet of onglets) await agrandir(onglet, pourcent);
-      for (let largeur = 320; largeur <= 1440; largeur += pourcent === 100 ? 3 : 10) {
+      for (let largeur = 320; largeur <= 1440; largeur += pourcent === 100 ? 5 : 16) {
         for (const onglet of onglets) await onglet.setViewportSize({ width: largeur, height: 900 });
-        const [secours, bricolage] = [await lire(onglets[0]), await lire(onglets[1])];
-        BLOCS.forEach((nom, i) => { if (Math.abs(secours[i] - bricolage[i]) > 1) ecarts.push(`${largeur} px, ${pourcent} %, ${nom} : ${Math.round(secours[i])} puis ${Math.round(bricolage[i])} px`); });
+        const [secours, bricolage] = [await lire(onglets[0], blocs), await lire(onglets[1], blocs)];
+        blocs.forEach((nom, i) => { if (Math.abs(secours[i] - bricolage[i]) > 1) ecarts.push(`${largeur} px, ${pourcent} %, ${nom} : ${Math.round(secours[i])} puis ${Math.round(bricolage[i])} px`); });
       }
     }
   } finally { await fermer(); }

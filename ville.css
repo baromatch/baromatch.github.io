@@ -1,4 +1,15 @@
 /* Les villes et les arrondissements (villes.mjs, quartiers.mjs) ; paris.css et arrondissement.css ont leur objet */
+/* Le guide, les questions */
+.regarder-guide p { max-width: 40rem; margin: 16px 0 0; font-size: 1.125rem; line-height: 1.5; }
+.regarder-faq details { border-top: 1px solid var(--filet); }
+.regarder-faq details:first-of-type { margin-top: 18px; border-top: 1.5px solid var(--nuit); }
+.regarder-faq details:last-of-type { border-bottom: 1.5px solid var(--nuit); }
+.regarder-faq summary { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 12px 0; font-size: 1.1875rem; font-weight: 750; line-height: 1.2; letter-spacing: -0.015em; list-style: none; cursor: pointer; }
+.regarder-faq summary::-webkit-details-marker { display: none; }
+.regarder-faq summary::after { content: ""; flex: none; width: 18px; height: 18px; margin-left: auto; background: linear-gradient(currentColor, currentColor) 50% / 100% 2.5px no-repeat, linear-gradient(currentColor, currentColor) 50% / 2.5px 100% no-repeat; }
+.regarder-faq details[open] > summary::after { background-size: 100% 2.5px, 0 0; }
+.regarder-faq details p { max-width: 40rem; margin: 0 0 18px; color: var(--texte-doux); }
+@media (forced-colors: active) { .regarder-faq summary::after { forced-color-adjust: none; color: CanvasText; } }
 /* Les scènes, au téléphone */
 :is(.p-paris, .p-ville, .p-villes, .p-arrondissement) .titre__h > span + span { margin-top: 0.12em; }
 .scene__verite { margin: 0; font-size: 0.9375rem; font-weight: 700; line-height: 1.3; }

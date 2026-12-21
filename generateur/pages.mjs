@@ -27,8 +27,7 @@ import { clubsDesPages } from './clubs.mjs';
 import { quandOuTableau, sousBockDuTableau, tableauPossible } from './tableau.mjs';
 import { TEXTES_SUIVRE, cheminDeLaCompetition, clubAvecBars, competitionAvecBars, lienDeLaCompetition, lienDuClub, sectionDesPagesSuivies } from './suivre.mjs';
 import { chapitre, feuille, motsDeLaScene, rangDuMatch, scene, titreEnLignes } from './scene.mjs';
-import { enChapitre, FEUILLE_DE_LA_SEMAINE, lignesDuJour, nappeDeLAffiche, parClubEtCompetition, parJour, piles, PLANCHE_DES_TOURS, plis, titreDuJour } from './semaine.mjs';
-import { allegerLesTraces } from './traces.mjs';
+import { afficheDuJour, enChapitre, enPli, FEUILLE_DE_LA_SEMAINE, joursSansMatch, lignesDuJour, nappeDeLAffiche, parClubEtCompetition, parJour, piles, PLANCHE_DES_TOURS, plis, premierDuGrandJour, titreDuJour, versWhatsApp } from './semaine.mjs';
 import { corpsDeLaVille, corpsDesVilles, FEUILLE_DE_LA_VILLE } from './villes.mjs';
 
 export const FENETRE_MS = 14 * JOUR_MS;
@@ -298,10 +297,25 @@ export const fabriquerLesPages = ({
       `${dansLaSemaine.length ? accorder(dansLaSemaine.length, 'match', 'matchs') : 'Aucun match'} cette semaine, à l’heure de Paris, et les bars qui les diffusent sur Baromatch.`,
     );
     const ancre = (jour) => (jour === aujourdhui ? 'titre-ce-soir' : `jour-${jour}`);
-    const jourDuProgramme = ({ jour, matchs }, { classe = '', titre: sonTitre = titreDuJour(jour, { id: ancre(jour) }), suite = '' } = {}) => `<section class="date regarder-section${classe}" aria-labelledby="${ancre(jour)}">
+    // Un jour : son titre, l’affiche de son premier match si c’est un grand jour, puis ses lignes.
+    const jourDuProgramme = ({ jour, matchs }, { classe = '', titre: sonTitre = titreDuJour(jour, { id: ancre(jour) }), suite = '' } = {}) => {
+      const premier = premierDuGrandJour(matchs);
+      const compte = premier?.soirees.length ? `, ${compteDesBars(premier.soirees)}` : '';
+      return `<section class="date regarder-section${classe}${premier ? ' date--affiche' : ''}" aria-labelledby="${ancre(jour)}">
 ${sonTitre}
-${matchs.length ? lignesDuJour(matchs, ligne) : ''}${suite}
+${premier ? `${afficheDuJour(premier, { jours: jours.indexOf(jour), adresse: aUnePage(premier) ? cheminDuMatch(premier) : '', suite: compte })}\n` : ''}${matchs.length ? lignesDuJour(matchs.filter((m) => m !== premier), ligne) : ''}${suite}
 </section>`;
+    };
+    // Les jours de la semaine, dans l’ordre : un jour sans match se dit en une ligne, avec ses voisins.
+    const lesJours = () => {
+      const suite = [];
+      for (const j of suivants) {
+        if (j.matchs.length) suite.push(jourDuProgramme(j));
+        else if (Array.isArray(suite.at(-1))) suite.at(-1).push(j.jour);
+        else suite.push([j.jour]);
+      }
+      return suite.map((x) => (Array.isArray(x) ? joursSansMatch(x, t.piles) : x)).join('\n');
+    };
     const aujourdhuiSurLaFeuille = jourDuProgramme(ceSoir, {
       classe: ` regarder-ce-soir${ceSoir.matchs.length ? '' : ' date--vide'}`,
       titre: fini ? `<h2 class="date__h date__h--mots" id="titre-ce-soir">${e(t.fini)}</h2>` : titreDuJour(aujourdhui, { id: 'titre-ce-soir', avant: t.avantLeJour[moment] }),
@@ -313,23 +327,23 @@ ${matchs.length ? lignesDuJour(matchs, ligne) : ''}${suite}
       dedans: `${titreEnLignes(sansAucunBar ? ['Les matchs', 'de la semaine'] : ['Les matchs', 'de la semaine', 'et où les voir'])}
 ${PLANCHE_DES_TOURS}
 ${piles(semaine, { adresseDe: (jour) => `#${ancre(jour)}`, auJour: t.auJour[moment], textes: t.piles, titre: t.piles.titre, classe: 'page' })}
-${motsDeLaScene({ phrase: textes.match.quoi, bouton: marque.appli?.ouverte ? '' : textes.match.prevenir })}`,
+${motsDeLaScene({ phrase: textes.match.quoi, bouton: marque.appli?.ouverte ? '' : textes.match.prevenir, apres: versWhatsApp({ titre: sansAucunBar ? textes.premiersBars.semaine : t.titre, chemin }) })}`,
     })}
 ${feuille({
-      tete: [remplir(t.tete, { matchs: capitale(dansLaSemaine.length ? accorder(dansLaSemaine.length, 'match', 'matchs') : 'aucun match') }), t.heureDeParis].map(e).join('</p>\n<p>'),
-      pages: [`${aujourdhuiSurLaFeuille}
-${autres.length ? autres.map((j) => jourDuProgramme(j)).join('\n') : `<p class="chap__intro">${e(t.rienCetteSemaine)}</p>`}
+      fil: fil(etapes),
+      pages: [`<p class="semaine__compte">${e(remplir(t.tete, { matchs: capitale(dansLaSemaine.length ? accorder(dansLaSemaine.length, 'match', 'matchs') : 'aucun match') }))}</p>
+${aujourdhuiSurLaFeuille}
+${autres.length ? lesJours() : `<p class="chap__intro">${e(t.rienCetteSemaine)}</p>`}
 ${enChapitre(sansAucunBar ? enAttenteDesBars(marque, textes, { guide: true, bars: donnees.bars }) : appelSurPlace(marque, textes, { bars: donnees.bars, niveau: 2 }))}
 ${ensuite.length ? `${chapitre({ id: 'titre-ensuite', titre: t.ensuite, corps: `<div class="chap__corps">\n${plis(ensuite, ligne)}\n</div>`, classe: 'chap--large' })}\n` : ''}${parClubEtCompetition({ clubs: contenu.clubs, aVenir: donnees.matchs.filter(enCoursOuAVenir) })}
-${enChapitre(commentCaMarche(textes, marque))}
+${enPli(commentCaMarche(textes, marque))}
 <p class="regarder-retour"><a href="/regarder-le-match/">${e(t.toutesLesVilles)}</a></p>`],
-      fil: fil(etapes),
     })}${afficheDeLaSemaine ? `\n${nappeDeLAffiche({ donnees, textes: t.affiche })}` : ''}`;
     ajouter({
       type: 'semaine', cle: 'semaine', date: null, chemin, indexable, titre: titrePage, description: desc, piece: 'semaine', feuilles: [FEUILLE_DE_LA_SEMAINE],
       apercu: { sorte: 'semaine', dates: datesEnLettres(jours[0], jours.at(-1), TEXTES_DU_PARTAGE.semaine.dates), matchs: dansLaSemaine, maintenant },
       jsonld: [pageWeb({ type: 'CollectionPage', chemin, titre: titrePage, description: desc }), filDAriane(etapes)],
-      corps: allegerLesTraces(corps.replace('%attente%', corps.includes('id="attente"') ? '#attente' : '/#attente')),
+      corps: corps.replace('%attente%', corps.includes('id="attente"') ? '#attente' : '/#attente'),
     });
   }
 

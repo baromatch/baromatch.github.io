@@ -2,7 +2,9 @@
 
 Real screens of today's app and of today's Console, fed by one register of bookings and arrivals. No number is written by
 hand: the app counts. No pixel is retouched: a capture, a reduction, a compression.
-`img/` and `presse/` here have the site's own tree and file names: copy them over the site's.
+
+**How to use them**: `img/` and `presse/` here have the site's own tree and file names. Copy them over the site's, then
+change the texts below. `planche-avant-apres.png` shows every picture before and after.
 
 **Take the set whole.** Today's files show the app of 28 October. It has been redrawn since (the home screen answers, the
 tab bar has names, the arrival is a big coaster), and testers' phones run the new one. Old and new side by side would
@@ -19,7 +21,7 @@ show two different apps, a worse contradiction than the one we fix.
 | 20:54 | plume.r, 3 people: « C'est bon », 23 arrived, 7 still expected | 30 / 5 | `porte-c-est-bon` |
 | 20:55 | the door: 23 arrived, 7 still expected, 32 places free, 18 without a booking | 30 / 5 | `porte-scanner` |
 | 20:55 | the Console: 41 / 80 in the bar, 23, 7, 18, 5 / 35 online, last scan 20:54 by Inès | 30 / 5 | `console-ce-soir` |
-| 21:00 | kick-off: the page's own animation says 41, 23, 18, 7 | 30 / 5 | (the page) |
+| 21:00 | kick-off: the bars page's own animation says 41, 23, 18, 7 | 30 / 5 | (the page) |
 | next morning | « Hier soir »: 29 came of the 30 places kept, 24 without a booking, 6 after kick-off | | `console-historique` |
 
 - **32 places at the door, 5 on the Console**: two different counts, both right. The door says what is free in the room
@@ -27,9 +29,9 @@ show two different apps, a worse contradiction than the one we fix.
   of the finding is the Console's « 5 / 35 »: the door never shows it, so it cannot be put there.
 - **The 23 arrivals are the same 12 passes everywhere**: the Console's bars add up to 23, with 1 person at 20:35–20:40
   (Zephyr at 20:37; today's file has nobody then) and 7 at 20:50–20:55 (lune.m 4, plume.r 3: the door's two first rows).
-- The date is one week after the album film's last coaster (« Orvèle – Alvène, 8 déc. »): this is the return match.
-- It also agrees with the text of the 15 s film on the Press page: 1 person, « 20:30 est choisi », « juste le match »,
-  20:37, 23 minutes, n° 08.
+- The date is one week after the album film's front coaster (« Orvèle – Alvène, 8 déc. »): this is the return match. It
+  also agrees with the other film (« Ce soir, Alvène – Orvèle, 21:00 ») and with the text of the 15 s film on the Press
+  page: 1 person, « 20:30 est choisi », « juste le match », 20:37, 23 minutes, n° 08.
 
 ## The files
 
@@ -47,6 +49,9 @@ Same names, same sizes. In each folder and width one quality for all, set so tha
 | `img/appli/bar`, `img/appli/carte-recherche` | 300, 400, 600 | Presse |
 | `presse/ecran-*-demonstration.png` | 600 x 1394 | Presse (the five, made by `generateur/outils/ecrans-presse.mjs`) |
 
+PNG weights in bytes, for a page that prints them: ce-soir 380 958, carte-recherche 273 445, bar 385 914, ta-soiree 349 227,
+tu-y-es 465 994.
+
 ## To change on the pages with them
 
 1. **Accueil, the door's frame** (`accueil-nuit.css`, `.appli--porte .telephone__ecran`): `aspect-ratio: 300 / 388`
@@ -54,10 +59,11 @@ Same names, same sizes. In each folder and width one quality for all, set so tha
    « 23 arrivés ce soir · encore 7 attendus », the line that was hidden because it was wrong.
 2. **Presse, under « Ce soir »**: « Le match de ce soir, et les bars qui le diffusent. » becomes
    **« Le match de ce soir, et un bar près de toi qui le diffuse. »** (the new screen answers with one bar).
-3. The weights printed beside a download, if any: read them from the files again.
-4. Every other caption stays true.
+3. Every other caption and sentence around the pictures was read again and stays true.
 
 ## The alt texts (exact, ready to paste)
+
+On the home each picture of the story is there twice: the image and its `<noscript>` copy.
 
 **index.html**
 - ce-soir: `L’écran Ce soir de l’appli&nbsp;: Alvène – Orvèle à 21:00, coup d’envoi dans 2&nbsp;h&nbsp;18, et un bar tout près, La Lucarne Lunaire, à 6&nbsp;minutes à pied, encore 7&nbsp;places.`
@@ -80,6 +86,17 @@ Same names, same sizes. In each folder and width one quality for all, set so tha
 - carte-recherche: `La recherche de l’appli, avec «&nbsp;11e&nbsp;»&nbsp;: l’arrondissement et ses 9&nbsp;bars, puis La Lucarne Lunaire rue des Crampons, à 6&nbsp;min à pied, 7&nbsp;places, Le Onze Étoilé, 12&nbsp;places, Le Kop des Brumes, 10&nbsp;places, et des adresses.`
 - bar: `La page d’un bar dans l’appli&nbsp;: La Lucarne Lunaire, 14 rue des Crampons, à 6&nbsp;min à pied, pour Alvène – Orvèle à 21:00. Encore 7&nbsp;places, presque complet, grand écran, son du match, les deux camps, debout, l’offre du soir, et le bouton «&nbsp;Garder ma place&nbsp;».`
 
+## Two choices for the lead
+
+1. **The scan on « Pour les bars ».** As asked, `porte-scanner` says 23 and 7, like the Console. But « Scanner un pass » then answers « C’est bon, 3
+   personnes » and the counter does not move (the scanner picture is one minute after that scan: plume.r is already first in its list).
+   `en-plus/porte-avant-le-scan-300|600` is the same door at 20:53: 20 arrived, 10 still expected, 32 places free. With it the scan does what it says
+   (20 becomes 23, 10 becomes 7) and the Console, two minutes later, agrees with the result. The price: before the tap, the door says 20 and the
+   Console beside it 23, and only the last arrival's hour (20:51) explains it.
+   alt: `Le Mode bar, à la porte&nbsp;: «&nbsp;Vise le pass du client&nbsp;», et les compteurs du soir&nbsp;: 20&nbsp;arrivés, 10&nbsp;encore attendus, 32&nbsp;places libres.`
+2. **The Console's crop.** The two pictures keep today's sizes but start just right of the menu: today's crop cuts the menu in the middle of a word
+   (« …re »). If a page crops them on a phone, use `object-position: 0 0`.
+
 ## Optional pictures, under new names (`en-plus/`)
 
 No page asks for them; the same evening, the same rules.
@@ -92,58 +109,32 @@ No page asks for them; the same evening, the same rules.
   alt: `La Console sur un téléphone, «&nbsp;Ce soir à La Lucarne Lunaire&nbsp;», un bar inventé, à 20:55&nbsp;: 41&nbsp;personnes dans le bar sur 80, 23&nbsp;arrivées avec Baromatch, 7&nbsp;encore attendues.`
 
 `maitres/` holds every picture at full size (phones 1236 x 2673), for a film, a poster or the 3D kit.
-`planche-avant-apres.png` is the contact sheet, in the order of the evening.
-
-## To take them again
-
-`outils/soiree-du-site.patch` only adds data: the evening's register (`apps/mobile/src/preview/lab-site.ts`), its hooks in the web lab, the
-invented clubs for the Console, and the Console's spec. No screen, no rule and no text of the app is touched. It is for a copy, never merged.
-
-```
-# 1. A copy of the app's repository (never the repository itself), with the patch
-git -C /home/user/soir-de-match archive HEAD | tar -x -C <copy>       # checked: applies on 36b22f1d
-cd <copy> && git init -q && git apply <captures>/outils/soiree-du-site.patch
-pnpm install --frozen-lockfile --filter "@irl/mobile..." --filter "@irl/web-admin..."
-pnpm --filter @irl/shared build
-
-# 2. The phone's nine screens. Each expected word is checked first: one missing word stops the picture.
-cd apps/mobile && node <captures>/outils/captures-du-site.mjs --out <photos> --port 5461      # [--only bar,ce-soir]
-
-# 3. The Console's three
-SITE_SHOTS_DIR=<photos> PW_PORT=5461 PLAYWRIGHT_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium \
-  pnpm --filter @irl/web-admin exec playwright test tests/soiree-du-site.spec.ts --workers=1
-
-# 4. The site's files (reduction and compression only), then the press kit's PNG by the site's own tool
-node <captures>/outils/fichiers-du-site.cjs <copy> <photos> <out> <site>/img
-cd <site> && node generateur/outils/ecrans-presse.mjs                 # after the WebP files are in img/appli/
-
-# 5. The contact sheet: today's images on one side, the new ones on the other
-node <captures>/outils/planche.mjs <site before the change> <captures> <captures>/planche-avant-apres.png
-```
 
 ## What stays contradictory, and why
 
 1. **The door never says « 35 places »**: with these data the app computes 32 « places libres ». Nothing is forced.
-2. **« Vise le pass » and « C’est bon » both say 23 and 7.** The scanner is one minute after plume.r's scan (she is first in its list). So « Scanner un
-   pass » on the bars page does not move the counter. Before her scan the door says 20 arrived and 10 expected: true, but not the Console's numbers.
+2. **The door's « places libres » (32) and the Console's « places encore en ligne » (5)** are two counts. Each label is right; no page explains it.
 3. **At 18:42 the glass is a third full and the words say « Presque complet ».** The app's own rule: the glass shows the room (28 of 80), the words the
    places on the app (7 of 35, a fifth). Only the app can change it.
-4. **The door's « places libres » and the Console's « places encore en ligne »** are two counts (32 and 5). Each label is right; no page explains it.
-5. **The 15 s film** (`baromatch-film.*`) shows the app of 28 October; the Press page says so. Same bar, same hours, same coaster number.
-6. **The 3D press kit's phone** (`travail/3d/web/kit-large`, `kit-haut`) shows the old « Ta soirée ». Render it again with `maitres/ta-soiree.png`.
-7. **Pictures no page uses keep the old app and other evenings**: `img/appli/tablee`, `liste-attente`, `en-retard`, `img/bars/appli-place-liberee`,
-   `appli-en-retard`, `console-programme-reglages`. Do not put them beside the new ones: delete them, or have them taken again.
-8. **`img/accueil/ta-soiree-300|600`** is an edited picture (a button repainted), used by no page: delete it.
+4. **The 15 s film** (`baromatch-film.*`) shows the app of 28 October; the Press page says so. Same bar, same hours, same coaster number.
+5. **The 3D press kit's phone** (`travail/3d/web/kit-large`, `kit-haut`) shows the old « Ta soirée ». Render it again with `maitres/ta-soiree.png`.
+6. **Pictures no page, style, script or test uses keep the old app and other evenings** (checked on 77296530): `img/appli/tablee`, `liste-attente`,
+   `en-retard`, `img/bars/appli-place-liberee`, `appli-en-retard`, `console-programme-reglages`. They were not taken again. Do not put them beside the
+   new ones: delete them.
+7. **`img/accueil/ta-soiree-300|600`** is an edited picture (a button repainted), used by nothing: delete it.
+8. **The date will look old in a few weeks**, like « Lundi 5 octobre » did: the app writes it. To move it, take everything again on another day. The album film's « 8 déc. » does not move.
 9. « Tu y es » still carries the Instagram sign on « Partager en story »: it is the app's own button, as in today's picture.
 
-## One choice to know about
+## To take them again
 
-The two Console pictures keep today's sizes, but start just right of the menu: today's crop cuts the menu in the middle of a word (« …re »).
-If a page crops them on a phone, use `object-position: 0 0`.
+The script and the evening's data stay outside this repository (it is public). Ask the mission's session for them.
 
 ## Checked
 
 - Each phone screen's words were compared with the timeline by the script before the picture; the Console's by its spec.
-- The pass's QR code reads « 686453 » in the 600 px file, the code written beside it.
-- On a copy of the site (commit 77296530) with these files, these alt texts, the caption and the door's frame: `presse.spec.mjs` and
-  `images-marque.spec.mjs`, 41 passed, including the one that compares each PNG with its WebP. The page weights are being checked (see below if done).
+- The pass's QR code reads « 686453 » in the 600 px file, the code written beside it (a demo code).
+- On a copy of the site (commit 77296530) with these files, these alt texts, the caption and the door's frame: 62 tests passed. All of
+  `presse.spec.mjs` and `images-marque.spec.mjs` (41: each PNG is its WebP, the right width for each screen); then 21 chosen in the others: the
+  weight of Accueil, À propos, Presse and Pour les bars on a phone, the demo labels, the door and Console blocks, « Scanner un pass ».
+- The home's door, « La porte et la Console », À propos and Presse were looked at with them, on a phone and a computer.
+- Not run: the site's whole suite, and Lighthouse.

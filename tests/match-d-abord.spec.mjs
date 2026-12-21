@@ -108,8 +108,8 @@ const lireLeHaut = (onglet) => onglet.evaluate(() => {
   return {
     langue: boite(document.querySelector('.regarder-langue a')),
     liste: boite(liste),
-    // Le haut et le bas des pas visibles du fil (le dernier, caché au téléphone, n’en est pas).
-    pas: [...liste.querySelectorAll('li')].map((li) => ({ texte: li.textContent.trim(), ...boite(li) })),
+    // Les pas du fil qui se voient : ceux dont le rang est dans la bande (un pas qui n’a plus sa place passe dessous, où rien ne se voit).
+    pas: [...liste.querySelectorAll('li')].map((li) => ({ texte: li.textContent.trim(), ...boite(li) })).filter((p) => p.largeur > 1 && p.haut < boite(liste).bas - 1),
     titre: boite(document.querySelector('h1')),
     largeurDuDocument: document.documentElement.scrollWidth,
   };
@@ -305,9 +305,13 @@ test('le fil tient sur une ligne, « English » à sa droite sans le toucher, du
     await onglet.goto(`${site.serveur.adresse}${match.chemin}`);
     const haut = await lireLeHaut(onglet);
     const ou = `${match.nom} à ${taille.width} px`;
-    // Tous ses pas, le nom du match compris (un long nom se finit par « … » : le titre le dit en entier).
-    expect(haut.pas.filter((p) => p.largeur > 1).map((p) => p.texte), ou).toEqual(['Matchs', match.competition, match.nom]);
-    await expect(onglet.locator('.regarder-fil li[aria-current="page"]'), ou).toHaveText(match.nom);
+    // Tous ses pas, le nom du match compris (un long nom se finit par « … ») ; au téléphone, ceux qui ont leur place, dans l’ordre : le
+    // titre dit le match en entier, et le fil garde tous ses pas pour un lecteur d’écran.
+    const tous = ['Matchs', match.competition, match.nom];
+    const vus = haut.pas.map((p) => p.texte);
+    expect(vus, ou).toEqual(taille.width >= 560 ? tous : tous.slice(0, Math.max(1, vus.length)));
+    if (taille.width >= 390) expect(vus, ou).toContain(match.competition);
+    await expect(onglet.locator('.regarder-fil li'), ou).toHaveText(tous);
     expect(haut.liste.hauteur, `${ou} : le fil sur une seule ligne (${Math.round(haut.liste.hauteur)} px)`).toBeLessThanOrEqual(UNE_LIGNE);
     for (const pas of haut.pas) expect(pas.droite, `${ou} : « ${pas.texte} » dans l’écran`).toBeLessThanOrEqual(taille.width);
     if (match.jumelle) {
@@ -327,7 +331,7 @@ for (const largeur of [320, 390]) {
       await agrandir(onglet, 200);
       const haut = await lireLeHaut(onglet);
       expect(haut.largeurDuDocument, `${match.nom} : rien ne sort de l’écran`).toBeLessThanOrEqual(largeur);
-      for (const pas of haut.pas.filter((p) => p.largeur > 1)) {
+      for (const pas of haut.pas) {
         expect(pas.droite, `${match.nom} : « ${pas.texte} » dans l’écran`).toBeLessThanOrEqual(largeur);
         if (match.jumelle) expect(chevauchent(pas, haut.langue), `${match.nom} : « English » ne chevauche aucun pas du fil`).toBe(false);
       }
@@ -344,8 +348,9 @@ test('la page anglaise d’un match : le fil mène à sa compétition, « Versio
       await agrandir(onglet, pourcent);
       const haut = await lireLeHaut(onglet);
       const ou = `${chemin} à ${taille.width} px, ${pourcent} %`;
-      const visibles = haut.pas.filter((p) => p.largeur > 1);
-      expect(visibles.map((p) => p.texte), ou).toContain(parent);
+      const visibles = haut.pas;
+      if (taille.width >= 390 || pourcent === 200) expect(visibles.map((p) => p.texte), ou).toContain(parent);
+      await expect(onglet.locator('.regarder-fil li'), ou).toContainText(['Matches', parent, / v /]);
       await expect(onglet.locator('.regarder-fil li[aria-current="page"]'), ou).toHaveText(/ v /);
       for (const pas of visibles) expect(chevauchent(pas, haut.langue), `${ou} : « ${pas.texte} »`).toBe(false);
       expect(haut.largeurDuDocument, ou).toBeLessThanOrEqual(taille.width);
@@ -358,7 +363,7 @@ test('la page de Paris prend « English » sur la ligne de son fil, au télépho
     await onglet.setViewportSize(taille);
     await onglet.goto(`${site.serveur.adresse}/regarder-le-match/paris/`);
     const haut = await lireLeHaut(onglet);
-    expect(haut.pas.filter((p) => p.largeur > 1).map((p) => p.texte), `${taille.width} px`).toEqual(['Accueil', 'Les villes', 'Paris']);
+    expect(haut.pas.map((p) => p.texte), `${taille.width} px`).toEqual(['Accueil', 'Les villes', 'Paris']);
     expect(Math.abs(haut.langue.haut - haut.liste.haut), `${taille.width} px`).toBeLessThanOrEqual(2);
     expect(haut.langue.gauche, `${taille.width} px`).toBeGreaterThanOrEqual(haut.liste.droite);
     expect(haut.liste.hauteur, `${taille.width} px`).toBeLessThanOrEqual(UNE_LIGNE);

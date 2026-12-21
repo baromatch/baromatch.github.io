@@ -67,8 +67,8 @@ test('le titre commence sous l’en-tête du site, et le fil tient dans la bande
         return { tete: cadre('.entete').bottom, titre: cadre('h1').top, bande: cadre('.feuille__tete').top, fil: cadre('.feuille__tete ol').top, separateur: getComputedStyle(fil.querySelector('li:nth-child(2)'), '::before').content };
       });
       expect(m.titre, `${width} px, texte à ${taille} %`).toBeGreaterThanOrEqual(m.tete);
-      // Pas de trou : jamais plus de 60 px entre l’en-tête et le titre (à 130 %, où l’en-tête change de rang selon la largeur, 100).
-      expect(m.titre - m.tete, `${width} px, texte à ${taille} %`).toBeLessThanOrEqual(taille === 130 ? 100 : 60);
+      // Pas de trou : jamais plus de 60 px entre l’en-tête et le titre (texte agrandi, où l’en-tête change de rang selon la largeur, 100).
+      expect(m.titre - m.tete, `${width} px, texte à ${taille} %`).toBeLessThanOrEqual(taille === 100 ? 60 : 100);
       expect(m.fil - m.bande, `le fil dans sa bande, ${width} px, texte à ${taille} %`).toBeLessThan(12);
       expect(m.separateur).toContain('/');
     }
@@ -93,6 +93,12 @@ test('le fil tient sur une ligne : un long nom se finit par « … », ou s’en
     expect(vu.bande.bas - vu.bande.haut, `${width} px`).toBeLessThanOrEqual(48);
     expect(vu.pas.map((p) => p.texte), `${width} px`).toEqual(['Matchs', 'Ligue des champions', 'Borussia Mönchengladbach – Newcastle'].slice(0, voulus));
     for (const p of vu.pas) expect(p.droite, `${width} px, « ${p.texte} »`).toBeLessThanOrEqual(vu.langue.gauche);
+  }
+  // Un nom court garde sa place, sans attendre celle d’un long.
+  await onglet.locator('.feuille__tete li').evaluateAll(([, competition, match]) => { competition.querySelector('a').textContent = 'Ligue 1'; match.textContent = 'PSG – OM'; });
+  for (const width of [390, 768, 1440]) {
+    await onglet.setViewportSize({ width, height: 800 });
+    expect((await lire()).pas.map((p) => p.texte), `${width} px`).toEqual(['Matchs', 'Ligue 1', 'PSG – OM']);
   }
   for (const width of [320, 390]) {
     await onglet.setViewportSize({ width, height: 800 });

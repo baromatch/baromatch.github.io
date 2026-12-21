@@ -11,7 +11,7 @@ html:not(.est-tablee, .est-demande, .est-bar) .perdu__introuvable, .est-tablee .
 
 /* L’en-tête reste dans le flux (à 320 px ou texte agrandi, il prend deux rangs de plus) : la table remonte dessous. */
 .carton .entete { position: relative; }
-.visages .scene__fixe { padding-top: 0; background: none; }
+.visages .scene__fixe { padding: 0 var(--gouttiere) 26px; background: none; }
 .visages .scene__fixe::before, :is(.est-tablee, .est-demande) .visages::before { content: ""; position: absolute; inset: -16rem -50vw 0; z-index: -1; background: url(/img/carton/table.webp) 50% calc(16rem - var(--tete) - 62px) / auto max(115vh, 78vw) no-repeat; background-image: image-set(url(/img/carton/table.avif) type("image/avif"), url(/img/carton/table.webp) type("image/webp")); }
 :is(.est-tablee, .est-demande) .visages::before { inset: -16rem 0 0; }
 
@@ -26,14 +26,15 @@ html:not(.est-tablee, .est-demande, .est-bar) .perdu__introuvable, .est-tablee .
 .rond .encre { inset: 0; width: 100%; }
 
 /* ---------- Une adresse inconnue : un sous-bock vierge, et tous les chemins ---------- */
-.scene--perdu { --d: min(100vw - 40px, 47.5vh, 34rem); --d: min(100vw - 40px, 47.5svh, 34rem); }
-.scene--perdu .scene__fixe { display: grid; grid-template-columns: minmax(0, 1fr); align-content: space-evenly; justify-items: center; min-height: calc(100vh - var(--peche) - var(--tete)); min-height: calc(100svh - var(--peche) - var(--tete)); text-align: center; }
+/* Le carton prend la largeur, et laisse toujours dessous la phrase et le bouton dans le premier écran. */
+.scene--perdu { --d: max(200px, min(100vw - 40px, 47.5vh, 34rem)); --d: max(200px, min(100vw - 40px, 47.5svh, 100svh - var(--peche) - var(--tete) - 200px, 34rem)); }
+.scene--perdu .scene__fixe { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 22px; align-content: space-evenly; justify-items: center; min-height: calc(100vh - var(--peche) - var(--tete)); min-height: calc(100svh - var(--peche) - var(--tete)); text-align: center; }
 .perdu__objet { grid-area: 1 / 1; }
 .visages .perdu__titre { grid-area: 1 / 1; z-index: 1; place-self: center; width: calc(var(--d) * 0.745); max-width: none; margin: 0; color: #14151F; font-size: calc(var(--d) * 0.204); line-height: 0.86; text-align: center; text-wrap: balance; mix-blend-mode: multiply; rotate: -7deg; }
 .scene--perdu p { max-width: 24em; margin: 0; font-size: 1.125rem; font-weight: 600; line-height: 1.36; text-wrap: balance; }
-.scene--perdu noscript p { max-width: 30em; margin-top: 14px; color: rgba(247, 247, 249, 0.86); font-size: 0.9375rem; font-weight: 500; }
+.scene--perdu noscript p { max-width: 30em; color: rgba(247, 247, 249, 0.86); font-size: 0.9375rem; font-weight: 500; }
 .scene--perdu p a:not(.scene__bouton) { color: inherit; }
-.scene--perdu .perdu__action a { margin-top: 2px; }
+.scene--perdu .perdu__action a { margin-top: 0; }
 
 .visages .perdu__liens { max-width: none; margin: 0; }
 .perdu__liens h2 { margin: 0; padding: 26px 0 14px; font-size: clamp(2rem, 9vw, 3.25rem); font-weight: 800; line-height: 0.98; letter-spacing: -0.03em; text-wrap: balance; }
@@ -133,7 +134,7 @@ html:not([data-tablee], [data-demande]) .pose :is(.tablee__etat, .demande__etat)
 @media (min-width: 900px) {
   /* Le sous-bock à gauche, les mots à droite, sous la même lampe. */
   .scene--perdu { --d: min(41.7vw, 66.7vh, 42rem); --d: min(41.7vw, 66.7svh, 42rem); }
-  .scene--perdu .scene__fixe { grid-template-columns: auto minmax(0, 25rem); grid-template-rows: 1fr auto auto 1fr; align-content: center; align-items: center; justify-content: center; justify-items: start; column-gap: 100px; padding-bottom: 0; text-align: left; }
+  .scene--perdu .scene__fixe { grid-template-columns: auto minmax(0, 25rem); grid-template-rows: 1fr auto auto 1fr; align-content: center; align-items: center; justify-content: center; justify-items: start; column-gap: 100px; padding-block: 0; text-align: left; }
   .scene--perdu :is(.perdu__objet, .perdu__titre) { grid-area: 1 / 1 / -1; }
   .scene--perdu h1 + p { grid-area: 2 / 2; font-size: 1.625rem; font-weight: 700; line-height: 1.22; letter-spacing: -0.02em; text-wrap: pretty; }
   .scene--perdu .perdu__action { grid-area: 3 / 2; margin-top: 22px; }

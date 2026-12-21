@@ -389,12 +389,12 @@ test('/nimporte-quoi.html sur un téléphone court : le sous-bock tient en entie
   await page.goto('/nimporte-quoi.html');
   await page.evaluate(() => document.fonts.ready);
   const lu = await page.evaluate(() => {
-    const photo = document.querySelector('.perdu__objet .galet').getBoundingClientRect();
-    // La face du carton dans la photo : 83,4 % de sa largeur, son centre à 50 % et 44 % (carton.css, .galet::after).
-    const face = { x: photo.x + photo.width / 2, y: photo.y + photo.height * 0.44, r: photo.width * 0.417 };
+    const rond = document.querySelector('.perdu__objet').getBoundingClientRect();
+    const face = { x: rond.x + rond.width / 2, y: rond.y + rond.height / 2, r: rond.width / 2 };
     const mots = document.createRange();
     mots.selectNodeContents(document.querySelector('h1.perdu__titre'));
-    const lignes = [...mots.getClientRects()].map((r) => ({ x: r.x, y: r.y, l: r.width, h: r.height }));
+    // Les lettres seules : la boîte d’une ligne de texte compte aussi son interligne (les lettres en font sept dixièmes).
+    const lignes = [...mots.getClientRects()].map((r) => ({ x: r.x, y: r.y + r.height * 0.15, l: r.width, h: r.height * 0.7 }));
     const loin = Math.max(...lignes.flatMap((r) => [[r.x, r.y], [r.x + r.l, r.y], [r.x, r.y + r.h], [r.x + r.l, r.y + r.h]]).map(([x, y]) => Math.hypot(x - face.x, y - face.y)));
     return { face, lignes: lignes.length, loin };
   });

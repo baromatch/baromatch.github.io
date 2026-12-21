@@ -275,6 +275,9 @@
   "villes": {
     "titre": "Les villes où regarder le match",
     "chapeau": "Ville par ville, les bars qui diffusent le match sur Baromatch, et ce qu’il faut savoir avant d’y aller.",
+    "chapeauSansBar": "Baromatch commence à Paris. Tu regardes le match ailleurs ? Laisse ton adresse : on t’écrit seulement si l’appli y arrive.",
+    "aucunBar": "Aucun bar n’est encore sur Baromatch.",
+    "prochain": "Prochain match",
     "sansBar": "Pas encore de bar",
     "villeParVille": "Ville par ville",
     "sousBocks": "Les villes, un sous-bock chacune",
@@ -294,6 +297,13 @@
     "pasEncore": "Baromatch commence à Paris, et n’a pas de date pour {ville}.",
     "laisseTonAdresse": "Laisse ton adresse : on t’écrit seulement si l’appli y arrive.",
     "titrePatron": "Tu tiens un bar à {ville} ?",
+    "desAujourdhui": "À {ville}, dès aujourd’hui",
+    "gestes": {
+      "prevenir": ["Le jour où l’appli y arrive", "Être prévenu en premier"],
+      "agenda": ["Dans ton téléphone, à l’heure de Paris", "Les matchs {de} dans ton agenda"],
+      "patron": ["Pour le patron du bar où tu vas", "La feuille à lui laisser"],
+      "monBar": ["Tu tiens un bar à {ville} ?", "Proposer mon bar"]
+    },
     "soisLePremier": "Sois le premier sur Baromatch.",
     "barsIci": "{bars} de {ville} est sur Baromatch.",
     "barsIciPluriel": "{bars} de {ville} sont sur Baromatch.",

@@ -8,11 +8,11 @@
 .ville__pieces text, .tenue text, .sb__ville { font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; font-variant-numeric: normal; letter-spacing: -0.02em; text-anchor: middle; pointer-events: none; }
 .ville__pieces text { fill: #14151F; }
 .ville a { outline: none; -webkit-tap-highlight-color: transparent; }
-.trou { fill: #050507; fill-opacity: 0; }
-.ombre { fill: #000000; fill-opacity: 0; pointer-events: none; }
+.trou { fill: #050507; opacity: 0; }
+.ombre { fill: #000000; opacity: 0; pointer-events: none; }
 .leve { transform-box: fill-box; transform-origin: 50% 100%; }
 .corps { opacity: 0; pointer-events: none; }
-.face { fill: #F1E6D4; }
+.face { fill: #F1E6D4; stroke: #C9AD86; stroke-width: 2; }
 .tranche use { fill: #E0C7A9; }
 .tranche use:nth-child(1) { fill: #7E5A33; }
 .tranche use:nth-child(2) { fill: #C79F70; }
@@ -24,8 +24,8 @@
 .ville__pieces .dit--invite { opacity: 0.82; }
 .ville:has(a:is(:hover, :focus-visible, :active)) .dit--invite { opacity: 0; }
 /* Sous le doigt, la souris ou le clavier : la pièce se soulève, sa tranche et son trou se voient, son ombre tombe au sud. */
-.ville a:is(:hover, :focus-visible, :active) .trou { fill-opacity: 1; }
-.ville a:is(:hover, :focus-visible, :active) .ombre { fill-opacity: 0.42; transform: translate(9px, 22px); }
+.ville a:is(:hover, :focus-visible, :active) .trou { opacity: 1; }
+.ville a:is(:hover, :focus-visible, :active) .ombre { opacity: 0.42; transform: translate(9px, 22px); }
 .ville a:is(:hover, :focus-visible, :active) :is(.corps, .dit) { opacity: 1; }
 .ville a:is(:hover, :focus-visible, :active) .leve { transform: translateY(-20px) scale(1.07); }
 /* Au clavier : un trait de nuit sur le bord de la pièce soulevée (14 contre 1 sur le carton), un trait clair autour. */
@@ -37,7 +37,7 @@
 .ville--allumee .ville__pieces text { fill: #EFE6D6; }
 .lueurs { fill: #FFE6BE; stroke: #FFDFAF; stroke-width: 46; stroke-linejoin: round; opacity: 0.34; filter: blur(17px); }
 .est-allume .corps { opacity: 1; }
-.est-allume .face { fill: #FFEFD2; }
+.est-allume .face { fill: #FFEFD2; stroke: #E3BE88; }
 .ville--allumee .est-allume .leve text { fill: #14151F; }
 .ville a.est-allume:is(:hover, :focus-visible, :active) .trou { fill: #FFF3DC; }
 /* Un arrondissement sans bar, soulevé sous la lampe baissée : du carton dans l’ombre, jamais une pièce allumée. */
@@ -53,6 +53,7 @@
 .voisins a:hover path { fill-opacity: 0.16; }
 .place { fill: #040405; opacity: 0.9; }
 .portee { opacity: 0.62; filter: blur(11px); }
+.en-main { transform-box: fill-box; transform-origin: 50% 70%; }
 .tenue .tranche use:nth-child(odd) { fill: #B98E5E; }
 .tenue .tranche use:nth-child(even) { fill: #DDBE97; }
 .tenue .tranche use:nth-child(1) { fill: #6E4C29; }
@@ -118,10 +119,11 @@
 .p-arrondissement .titre__h { --haut: 12.4svh; }
 .p-arrondissement .objet { flex: 1; min-height: 210px; z-index: -1; }
 .p-arrondissement .tenue { position: absolute; inset: 4px 0 -4px; }
-.prochain { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 14px; margin-bottom: 4px; }
+/* L’heure, puis le temps qui reste, sur une ligne : la place des deux est prise dès l’arrivée, rien ne bouge quand les volets tournent. */
+.prochain { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); align-items: end; gap: 14px; margin-bottom: 4px; }
 .prochain .compte { font-size: 1.625rem; }
-.prochain .compte small { font-size: 0; }
-.prochain .compte small em { font-size: 0.9375rem; }
+.prochain .compte__volets { display: flex; flex-wrap: wrap; align-items: end; }
+.prochain .compte small { flex: 1 0 100%; width: auto; min-width: 0; color: rgba(247, 247, 249, 0.84); font-size: 0.8125rem; font-weight: 600; white-space: nowrap; }
 .prochain__match { margin: 0; color: rgba(247, 247, 249, 0.84); font-size: 0.9375rem; line-height: 1.25; }
 .prochain__match :is(a, strong) { display: block; margin-bottom: 3px; color: var(--blanc-nuit); font-size: 1.3125rem; font-weight: 800; font-stretch: 86%; line-height: 1.02; letter-spacing: -0.02em; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 
@@ -154,7 +156,7 @@
   .p-paris .objet { width: clamp(260px, 121svh - 510px, 109vw); }
   .p-ville .objet { width: clamp(190px, 100svh - 430px, 88vw); }
   .p-villes .cartons { width: clamp(220px, 100svh - 400px, 100%); }
-  .p-arrondissement .objet { min-height: 176px; }
+  .p-arrondissement .objet { min-height: 164px; }
   .scene__fixe { padding-bottom: 16px; }
 }
 
@@ -164,7 +166,7 @@
 /* La bande en tête : le fil y tient sur une ligne (programme.css garde une règle de l’ancien fil, en bas de la feuille). */
 .feuille__tete .regarder-fil ol { flex-wrap: nowrap; margin: 0; color: inherit; }
 .feuille__tete .regarder-fil a { display: inline-flex; padding: 0; }
-.sommaire small { text-wrap: balance; }
+.sommaire small, .regarder-jour { text-wrap: balance; }
 
 /* ---------- Les vingt numéros : une page de calendrier ---------- */
 .numeros { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 18px 0 0; padding: 0; border-top: 1.5px solid var(--nuit); list-style: none; }
@@ -205,16 +207,19 @@
 a.prochaine:hover .prochaine__nom { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
 .prochaine + .rangs li:first-child .rang { border-top: 1px solid var(--filet); }
 .villes-liste { margin-top: 18px; border-top: 1.5px solid var(--nuit); }
+.villes-liste .regarder-carte__lieu { display: flex; flex-wrap: wrap; gap: 2px 16px; margin-top: 8px; }
+.villes-liste .regarder-carte__lieu span + span { color: var(--nuit); font-weight: 650; }
 
 /* ---------- La liste d’attente, sous son titre ---------- */
 .feuille .chap .attente { margin-top: 22px; }
 
-/* ---------- Le guide ---------- */
-.recit p { max-width: 40rem; margin: 0; padding: 18px 0 20px; border-top: 1px solid var(--filet); color: var(--texte-doux); }
-.recit .recit__accroche { padding: 16px 0 24px; border-top: 0; color: var(--nuit); font-size: clamp(1.375rem, 5.8vw, 1.875rem); font-weight: 750; line-height: 1.16; letter-spacing: -0.02em; text-wrap: balance; }
+/* ---------- Le guide : quatre phrases en grand, chacune avec sa suite, plus petite ---------- */
+.recit p { max-width: 38rem; margin: 0; padding: 20px 0 22px; border-top: 1px solid var(--filet); color: var(--texte-doux); font-size: 1rem; line-height: 1.5; }
+.recit .recit__accroche { padding: 14px 0 26px; border-top: 0; color: var(--nuit); font-size: 1.1875rem; font-weight: 600; line-height: 1.36; letter-spacing: -0.01em; text-wrap: pretty; }
 .recit__accroche + p { border-top: 1.5px solid var(--nuit); }
-.d-un-bloc { white-space: nowrap; }
-.recit strong { display: block; margin-bottom: 6px; color: var(--nuit); font-size: 1.25rem; font-weight: 750; line-height: 1.2; letter-spacing: -0.015em; text-wrap: balance; }
+.recit strong { display: block; margin-bottom: 8px; color: var(--nuit); font-size: 1.625rem; font-weight: 800; line-height: 1.08; letter-spacing: -0.03em; text-wrap: balance; }
+/* Un nom composé (« Folie-Méricourt ») reste entier tant qu’il tient sur une ligne. */
+.d-un-bloc { display: inline-block; max-width: 100%; }
 
 /* ---------- À l’ordinateur : les mots à gauche, l’objet à droite ---------- */
 @media (min-width: 900px) {
@@ -230,11 +235,68 @@ a.prochaine:hover .prochaine__nom { text-decoration: underline; text-decoration-
   .p-villes .cartons:has(> :nth-child(7)) { width: min(46vw, 58svh); }
   .ville__pieces .dit--invite { font-size: 24px; }
   .numeros a { min-height: 104px; font-size: 4.5rem; }
+  .numeros [aria-current].est-allume { font-size: 3.4rem; }
+  /* Trois pages : la troisième se glisse sous la première, à côté de la deuxième. */
+  .feuille--double:has(> .feuille__page:nth-child(4):last-child) { grid-template-rows: auto auto 1fr; }
+  .feuille--double > .feuille__page:nth-child(3):nth-last-child(2) { grid-area: 2 / 2 / span 2; }
+  .feuille--double > .feuille__page:nth-child(4):last-child { grid-column: 1; }
+  .p-paris .chap--large details:first-of-type, .p-ville .chap--large details:first-of-type { margin-top: 0; border-top: 0; }
   /* La seconde paire de pages du programme : son filet, comme les autres chapitres. */
   .feuille__page:nth-child(n + 4) > .chap:first-child { padding-top: 64px; }
   .feuille__page:nth-child(n + 4) > .chap:first-child h2 { border-top: 4px solid var(--nuit); }
 }
-/* ---------- Le mouvement ---------- */
+/* ---------- Le mouvement ----------
+   À l’arrivée, une vague court dans la ville, une fois : les pièces se soulèvent l’une après l’autre, du 1er au 20e, en escargot. Elle
+   dit qu’elles se touchent. Les numéros montent avec elles, jamais plus pâles. Moins de deux secondes ; rien sous « réduire les
+   animations ». Seuls l’opacité et le transform bougent. */
 @media (prefers-reduced-motion: no-preference) {
   .leve, .cartons a { transition: transform 0.26s var(--pose); }
+  .ville a:nth-of-type(2) { --i: 2; } .ville a:nth-of-type(3) { --i: 3; } .ville a:nth-of-type(4) { --i: 4; } .ville a:nth-of-type(5) { --i: 5; } .ville a:nth-of-type(6) { --i: 6; } .ville a:nth-of-type(7) { --i: 7; } .ville a:nth-of-type(8) { --i: 8; } .ville a:nth-of-type(9) { --i: 9; } .ville a:nth-of-type(10) { --i: 10; } .ville a:nth-of-type(11) { --i: 11; } .ville a:nth-of-type(12) { --i: 12; } .ville a:nth-of-type(13) { --i: 13; } .ville a:nth-of-type(14) { --i: 14; } .ville a:nth-of-type(15) { --i: 15; } .ville a:nth-of-type(16) { --i: 16; } .ville a:nth-of-type(17) { --i: 17; } .ville a:nth-of-type(18) { --i: 18; } .ville a:nth-of-type(19) { --i: 19; } .ville a:nth-of-type(20) { --i: 20; }
+  .ville a { --quand: calc(0.2s + var(--i, 1) * 0.066s); }
+  .ville:not(.ville--allumee) .leve, .est-allume .leve { animation: soulever 0.44s var(--quand) cubic-bezier(0.35, 0, 0.3, 1) backwards; }
+  .ville:not(.ville--allumee) .corps { animation: paraitre 0.44s var(--quand) linear backwards; }
+  .ville:not(.ville--allumee) :is(.trou, .ombre) { animation: ombrer 0.44s var(--quand) linear backwards; }
+  /* Le doigt n’attend pas la fin de la vague. */
+  .ville a:is(:hover, :focus-visible, :active) :is(.leve, .corps, .trou, .ombre) { animation: none; }
+  /* Avec des bars : leurs pièces, déjà allumées, se soulèvent dans le même ordre, et leur lumière gagne la table. */
+  .ville--allumee .lueurs { animation: paraitre-une-fois 1.4s 0.3s ease-out backwards; }
+  /* Un arrondissement : sa pièce quitte le plateau et monte dans la main. Une autre ville : ses sous-bocks tombent sur la table. */
+  .en-main { animation: en-main 0.7s 0.1s var(--pose) backwards; }
+  .portee { animation: paraitre-une-fois 0.6s 0.2s ease-out backwards; }
+  .cartons li { animation: poser 0.6s calc(0.1s + var(--i, 1) * 0.09s) var(--pose) backwards; }
+  .cartons li:nth-child(2) { --i: 2; } .cartons li:nth-child(3) { --i: 3; } .cartons li:nth-child(4) { --i: 4; } .cartons li:nth-child(n + 5) { --i: 5; }
+  .p-ville .galet { animation: poser 0.7s 0.12s var(--pose) backwards; }
+  /* Du plan à un arrondissement : la caméra plonge vers la pièce qu’on vient de toucher (son centre, un par page), et la page suivante
+     la tient déjà dans la main ; au retour, elle recule. Un navigateur qui ne sait pas le faire change de page, comme avant. */
+  .ville { view-transition-name: paris; }
+  ::view-transition-group(paris) { animation-duration: 0.4s; }
+  ::view-transition-old(paris) { animation: plonger 0.4s cubic-bezier(0.5, 0, 0.9, 0.6) both; }
+  ::view-transition-new(paris) { animation: reculer 0.4s var(--sortie-douce) both; }
+  :root:has(.n1)::view-transition-old(paris) { transform-origin: 51% 42%; }
+  :root:has(.n2)::view-transition-old(paris) { transform-origin: 57% 36%; }
+  :root:has(.n3)::view-transition-old(paris) { transform-origin: 66% 41%; }
+  :root:has(.n4)::view-transition-old(paris) { transform-origin: 66% 52%; }
+  :root:has(.n5)::view-transition-old(paris) { transform-origin: 59% 62%; }
+  :root:has(.n6)::view-transition-old(paris) { transform-origin: 48% 58%; }
+  :root:has(.n7)::view-transition-old(paris) { transform-origin: 37% 50%; }
+  :root:has(.n8)::view-transition-old(paris) { transform-origin: 38% 33%; }
+  :root:has(.n9)::view-transition-old(paris) { transform-origin: 50% 26%; }
+  :root:has(.n10)::view-transition-old(paris) { transform-origin: 66% 28%; }
+  :root:has(.n11)::view-transition-old(paris) { transform-origin: 75% 49%; }
+  :root:has(.n12)::view-transition-old(paris) { transform-origin: 84% 63%; }
+  :root:has(.n13)::view-transition-old(paris) { transform-origin: 62% 78%; }
+  :root:has(.n14)::view-transition-old(paris) { transform-origin: 45% 74%; }
+  :root:has(.n15)::view-transition-old(paris) { transform-origin: 28% 65%; }
+  :root:has(.n16)::view-transition-old(paris) { transform-origin: 20% 41%; }
+  :root:has(.n17)::view-transition-old(paris) { transform-origin: 40% 17%; }
+  :root:has(.n18)::view-transition-old(paris) { transform-origin: 58% 9%; }
+  :root:has(.n19)::view-transition-old(paris) { transform-origin: 76% 14%; }
+  :root:has(.n20)::view-transition-old(paris) { transform-origin: 86% 38%; }
 }
+@keyframes plonger { 45% { opacity: 1; } to { opacity: 0; transform: scale(3); } }
+@keyframes reculer { from { opacity: 0; transform: scale(1.7); } 60% { opacity: 1; } }
+@keyframes soulever { 0%, 100% { transform: none; } 38% { transform: translateY(-17px) scale(1.05); } }
+@keyframes paraitre { 0%, 100% { opacity: 0; } 12%, 88% { opacity: 1; } }
+@keyframes ombrer { 0%, 100% { opacity: 0; } 38% { opacity: 0.5; } }
+@keyframes paraitre-une-fois { from { opacity: 0; } }
+@keyframes en-main { from { transform: translateY(46px) scale(0.9); } }

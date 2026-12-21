@@ -195,7 +195,11 @@ const PAGES = [
   { nom: 'accueil, une semaine pleine (25 matchs)', chemin: '/', semainePleine: true, budget: { requetes: 7, transfere: 177, js: 16, css: 74, images: 25 }, apres: { requetes: 4, scene: 60, images: 85 } },
   { nom: 'page fixe (CGU)', chemin: '/cgu.html', budget: { requetes: 6, transfere: 143, js: 0, css: 87, images: 0 } },
   { nom: 'le guide (trouver un bar)', chemin: '/trouver-un-bar-qui-diffuse-le-match.html', budget: { requetes: 6, transfere: 143, js: 0, css: 87, images: 0 } },
-  { nom: 'À propos', chemin: '/a-propos.html', budget: { requetes: 8, transfere: 176, js: 0, css: 99, images: 42 } },
+  // 22 décembre 2026, « Pousse la porte » (deuxième passage) : la page gagne la porte d’un bar en carton, rendue en 3D (quatre images, 47 Ko en
+  // tout ; sans elles, la page pèse moins qu’avant), et carton.css, la feuille commune des pages de carton (21 Ko, 6 compressés). L’image du
+  // premier écran fait 12 Ko ; les trois autres (la façade ouverte, la porte qui s’ouvre, la salle) partent après elle (fetchpriority="low").
+  // Mesuré (Ko) : 12 requêtes, 196 transférés, CSS 99, images 55. Seuils : 12, 198, 99, 56 ; le plafond du site au premier chargement, 200, tient.
+  { nom: 'À propos', chemin: '/a-propos.html', budget: { requetes: 12, transfere: 198, js: 0, css: 99, images: 56 } },
   { nom: 'Presse et partenariats', chemin: '/presse.html', budget: { requetes: 11, transfere: 226, js: 2, css: 102, images: 96 } },
   { nom: 'pour les bars', chemin: '/pour-les-bars.html', budget: { requetes: 9, transfere: 180, js: 67, css: 116, images: 4 } },
   { nom: 'pour les bars, en anglais', chemin: '/en/for-bars/', budget: { requetes: 9, transfere: 180, js: 67, css: 116, images: 4 } },

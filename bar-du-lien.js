@@ -522,11 +522,22 @@
     soirees.appendChild(vide);
     var appli = creer("div", "bar-lien__appli", { id: "bar-lien-appli", hidden: true });
     var annonce = creer("p", "visuellement-cache", { id: "bar-lien-annonce", role: "status" });
-    bloc.appendChild(reessayer);
-    bloc.appendChild(soirees);
-    bloc.appendChild(appli);
+    // « Réessayer » sous la phrase d’état, sur la table ; les soirées et l’appli sur la feuille.
+    var feuille = creer("div", "feuille feuille--double bar-lien__feuille");
+    feuille.appendChild(soirees);
+    feuille.appendChild(appli);
+    etat.parentNode.appendChild(reessayer);
+    bloc.appendChild(feuille);
     bloc.appendChild(annonce);
     return { titre: titre, etat: etat, adresse: adresse, reessayer: reessayer, soirees: soirees, liste: liste, vide: vide, appli: appli, annonce: annonce };
+  }
+
+  // Le titre s’imprime sur le sous-bock (bar-du-lien.css) : quatre tailles, selon sa longueur et son plus long mot.
+  function tailleSurLeCarton(titre) {
+    var mot = Math.max.apply(null, titre.split(/[\s-]+/).map(function (m) { return m.length; }));
+    var bornes = [[18, 9], [30, 11], [52, 15]];
+    for (var i = 0; i < bornes.length; i++) if (titre.length <= bornes[i][0] && mot <= bornes[i][1]) return String(i + 1);
+    return "4";
   }
 
   // Ce que chaque état montre, et ce qu’il dit au lecteur d’écran. Le titre de l’onglet dit la même chose que celui de la
@@ -534,6 +545,7 @@
   function aller(nom, titre, phrase, onglet, annonce) {
     racine.setAttribute("data-bar", nom);
     el.titre.textContent = titre;
+    el.titre.setAttribute("data-taille", tailleSurLeCarton(titre));
     document.title = onglet + " — Baromatch";
     el.etat.textContent = phrase || "";
     el.reessayer.hidden = nom !== "panne";
@@ -652,9 +664,6 @@
   function demarrer() {
     var bloc = document.getElementById("bar-lien");
     if (!bloc || !document.getElementById("bar-lien-titre") || !document.getElementById("bar-lien-etat")) return;
-    // La barre du navigateur prend le jour, comme sur « Pour les bars » (404.html la donne de nuit, pour la tablée).
-    var couleur = document.querySelector('meta[name="theme-color"]');
-    if (couleur) couleur.setAttribute("content", "#FAF7F1");
     // bar-du-lien.css montre le bloc et cache la page introuvable ; sans elle, le script le fait aussi.
     bloc.hidden = false;
     var perdu = document.querySelector(".perdu__introuvable");

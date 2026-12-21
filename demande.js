@@ -26,9 +26,6 @@
   var racine = document.documentElement;
   if (!racine.classList.contains("est-demande")) return;
   if (racine.hasAttribute("data-renvoi")) return;
-  // La barre du navigateur prend le jour, comme sur « Pour les bars » (404.html la donne de nuit, pour la tablée).
-  var couleur = document.querySelector('meta[name="theme-color"]');
-  if (couleur) couleur.setAttribute("content", "#FAF7F1");
 
   // L’adresse publique de l’API, avec /api à la fin : la même que celle de tablee.js, et le même hôte que connect-src
   // dans la politique de sécurité de 404.html (sans lui, le navigateur bloque la demande) : change-les ensemble.

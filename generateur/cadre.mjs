@@ -117,7 +117,7 @@ export const pied = (cadre, { marque, chemin = '', avecPresse = true, langue = '
 <div class="pied__tete">
 <div class="pied__signe">
 <div class="pied__sb">
-${sousBockDeMarque('sb-pied')}
+${sousBockDeMarque('sb-pied', { photo: true })}
 <p class="pied__slogan">${phrases(marque.slogan).map((phrase) => `<span>${e(phrase)}</span>`).join('')}</p>
 </div>${etat ? `
 <p class="pied__etat">${e(etat)}</p>` : ''}

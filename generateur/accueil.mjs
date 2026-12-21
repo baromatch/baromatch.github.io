@@ -215,8 +215,8 @@ ${sem.html(p.id)}`);
   const heure = heureDeParis(premier.debut);
   const seul = duJour.length === 1;
   // Un seul match ce jour-là : la phrase parle de lui, au singulier.
-  const [unBar, sansBar] = seul ? [t.barsSeul, t.aucunBarUn] : [t.barsUn, t.aucunBar];
-  const bars = avecBars ? remplir(avecBars > 1 ? t.barsPlusieurs : unBar, { n: avecBars }) : sansBar;
+  const [unBar, sansBar] = seul ? [premier.soirees.length > 1 ? t.barsSeulPlusieurs : t.barsSeul, t.aucunBarUn] : [t.barsUn, t.aucunBar];
+  const bars = avecBars ? remplir(avecBars > 1 ? t.barsPlusieurs : unBar, { n: avecBars, bars: lesBars(premier) }) : sansBar;
   const lien = avecBars ? t.porteAussi : seul ? t.porteUn : t.portePlusieurs;
   const nombre = accorder(duJour.length, 'match');
   const dit = `Prochain coup d’envoi : ${jourEnLettres(premier.debut)} à ${heure}, heure de Paris. ${capitale(nombre)} ce jour-là.`;

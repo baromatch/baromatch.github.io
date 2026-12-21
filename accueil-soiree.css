@@ -15,10 +15,10 @@
    accueil-soiree.js) : qui ne défile pas ne la télécharge pas. */
 .ciel { position: relative; z-index: 0; height: min(92vw, 620px); overflow: hidden; visibility: visible; background: radial-gradient(100vmax 74vmax at 50% 34%, rgba(10, 11, 16, 0.22), rgba(10, 11, 16, 0.72) 66%, var(--nuit) 112%), var(--bois) 40% 0 / var(--planche) auto, var(--nuit); }
 .ciel__cam { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
-.paris { --l: min(104vw, 680px); position: absolute; left: calc(var(--l) * -0.5); top: calc(var(--l) * -0.42); width: var(--l); height: calc(var(--l) * 0.8267); font-size: calc(var(--l) / 100); }
-.paris::before { content: ""; position: absolute; inset: 0; background: url(/img/carton/ville.webp) 0 0 / 100% 100% no-repeat; background-image: image-set(url(/img/carton/ville.avif) type("image/avif"), url(/img/carton/ville.webp) type("image/webp")); filter: brightness(0.36) saturate(0.9); }
-.soiree:not(.est-proche) .paris::before { background: none; }
-@media (scripting: none) { .soiree:not(.est-proche) .paris::before { background: url(/img/carton/ville.webp) 0 0 / 100% 100% no-repeat; } }
+.cite { --l: min(104vw, 680px); position: absolute; left: calc(var(--l) * -0.5); top: calc(var(--l) * -0.42); width: var(--l); height: calc(var(--l) * 0.8267); font-size: calc(var(--l) / 100); }
+.cite::before { content: ""; position: absolute; inset: 0; background: url(/img/carton/ville.webp) 0 0 / 100% 100% no-repeat; background-image: image-set(url(/img/carton/ville.avif) type("image/avif"), url(/img/carton/ville.webp) type("image/webp")); filter: brightness(0.36) saturate(0.9); }
+.soiree:not(.est-proche) .cite::before { background: none; }
+@media (scripting: none) { .soiree:not(.est-proche) .cite::before { background: url(/img/carton/ville.webp) 0 0 / 100% 100% no-repeat; } }
 /* La lumière d’un arrondissement : sa pièce, éclairée du dedans ; elle déborde un peu sur la table et les voisines. */
 .rai, .toi { position: absolute; font-style: normal; pointer-events: none; }
 .rai::before, .toi--halo::before { content: ""; position: absolute; inset: 0; clip-path: var(--piece); background: radial-gradient(90% 90% at 46% 40%, #FFF6E6, #FBE3BC 70%, #EDC68E); }
@@ -86,7 +86,10 @@
 /* Le bouton d’un film, sur le papier. */
 .recit .film3d__bouton { border-color: var(--texte); background: transparent; }
 /* 20:15 : ton pass, dans la pénombre tant que tu n’as pas gardé ta place ; il s’allume quand elle l’est. */
-.ecran--apres { opacity: 0.42; transition: opacity 0.4s linear; }
+.ecran--apres { opacity: 0.5; transition: opacity 0.4s linear; }
+/* Il dit ce qu’il attend. */
+.ecran__attend { position: absolute; inset: auto 0 0; padding: 60px 12% 8%; background: linear-gradient(rgba(10, 11, 16, 0), rgba(10, 11, 16, 0.92) 46%); color: #F7F7F9; font-size: 1.125rem; font-weight: 750; line-height: 1.25; text-align: center; text-wrap: balance; transition: opacity 0.2s linear; }
+.est-gardee .ecran__attend { opacity: 0; }
 .est-gardee .ecran--apres { opacity: 1; }
 /* « Maintiens » : un contour blanc ; l’ambre monte dans le bouton pendant que tu tiens (ton geste), et y reste. */
 .tenir__liq { position: absolute; inset: auto 0 0; z-index: -1; height: 7px; background: var(--ambre); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.25s ease-out; }
@@ -107,9 +110,9 @@
 .toi b { left: 47%; top: 52%; font-size: 3.5em; line-height: 0.92; white-space: normal; width: min-content; text-align: center; }
 .toi--rai { z-index: 2; left: 76.4%; top: 46%; width: 13em; height: 62em; margin: -62em 0 0 -6.5em; transform-origin: 50% 100%; transform: scaleY(0); background: linear-gradient(to top, #FFB13D, rgba(255, 177, 61, 0.62) 30%, rgba(255, 177, 61, 0) 96%) 50% 100% / 1.1em 100% no-repeat, radial-gradient(50% 100% at 50% 100%, rgba(255, 177, 61, 0.62), rgba(255, 177, 61, 0.2) 46%, rgba(255, 177, 61, 0) 74%); }
 /* Quand ton bar monte, les autres baissent : une seule lumière est à toi. */
-.paris::after { content: ""; position: absolute; inset: -70%; z-index: 1; background: rgba(8, 8, 12, 0.66); opacity: 0; transition: opacity 0.6s linear; }
-.soiree:has(.tenir.se-remplit) .paris::after { opacity: 1; transition: opacity 1.2s linear; }
-.soiree:has(.est-gardee) .paris::after { opacity: 0.6; }
+.cite::after { content: ""; position: absolute; inset: -70%; z-index: 1; background: rgba(8, 8, 12, 0.66); opacity: 0; transition: opacity 0.6s linear; }
+.soiree:has(.tenir.se-remplit) .cite::after { opacity: 1; transition: opacity 1.2s linear; }
+.soiree:has(.est-gardee) .cite::after { opacity: 0.6; }
 .soiree:has(.tenir.se-remplit, .est-gardee) .r11 { visibility: hidden; transition: visibility 0s 0.12s; }
 .soiree:has(.tenir.se-remplit) .toi { opacity: 1; transition: transform 1.4s cubic-bezier(0.3, 0, 0.6, 1), opacity 0.15s linear; }
 .soiree:has(.tenir.se-remplit) .toi--halo { transform: translateY(-3.4em) scale(1.12); }
@@ -138,12 +141,15 @@
   /* L’étiquette et l’horloge restent aux coins de la ville ; les cartes des heures passent devant, jamais dessous. */
   .est-vivante .soiree__exemple { position: sticky; top: max(12px, env(safe-area-inset-top)); z-index: 1; margin-bottom: -34px; }
   .est-vivante .chapitre { z-index: 2; }
+  /* Une feuille arrive dessus : les deux s’effacent ensemble, avant elle (accueil-soiree.js), et reviennent avec la ville. */
+  .est-vivante :is(.soiree__exemple, .horloge) { transition: opacity 0.16s linear; }
+  .est-couvert :is(.soiree__exemple, .horloge) { opacity: 0; }
   .est-vivante .ciel { position: sticky; top: 0; height: 100vh; height: 100svh; margin-bottom: -100vh; margin-bottom: -100svh; }
   .est-vivante .ciel::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(10, 11, 16, 0.55) 0, rgba(10, 11, 16, 0) 15%, rgba(10, 11, 16, 0) 66%, rgba(10, 11, 16, 0.7) 100%); }
   /* La caméra tient ton arrondissement, le 11e : ses pas sont la place du 11e à l’écran. La ville est dessinée à la taille de son
      plus gros plan, puis réduite : elle reste nette quand on approche. */
   .est-vivante .ciel__cam { left: 0; top: 0; transform: translate3d(80vw, 38vh, 0) scale(0.6); transform-origin: 0 0; }
-  .est-vivante .paris { --l: 236vw; left: calc(var(--l) * -0.764); top: calc(var(--l) * -0.382); }
+  .est-vivante .cite { --l: 236vw; left: calc(var(--l) * -0.764); top: calc(var(--l) * -0.382); }
   .est-vivante .chapitre { display: flex; flex-direction: column; justify-content: flex-end; min-height: 82vh; min-height: 82svh; padding: 15vh var(--marge) calc(20px + var(--bandeau, 0px) + var(--zone-basse, 0px) + var(--fondu, 0px)); padding-top: 15svh; }
   .est-vivante .chapitre:first-of-type { padding-top: 32vh; padding-top: 32svh; }
   /* Entre 18:42 et 19:30, la ville seule au milieu de l’écran, qui s’allume ; puis sa carte la pousse vers le haut. */
@@ -172,7 +178,7 @@
   @media (min-width: 900px) and (min-aspect-ratio: 1/1) {
     .est-vivante .ciel::after { background: linear-gradient(90deg, rgba(10, 11, 16, 0.9) 0, rgba(10, 11, 16, 0.6) 28%, rgba(10, 11, 16, 0) 52%), linear-gradient(180deg, rgba(10, 11, 16, 0.45) 0, rgba(10, 11, 16, 0) 16%, rgba(10, 11, 16, 0) 86%, rgba(10, 11, 16, 0.5) 100%); }
     .est-vivante .ciel__cam { transform: translate3d(86vw, 50vh, 0) scale(0.6); }
-    .est-vivante .paris { --l: 96vw; }
+    .est-vivante .cite { --l: 96vw; }
     .est-vivante :is(.chapitre, .chapitre:first-of-type, .chapitre:nth-of-type(2), .chapitre[data-place]) { justify-content: center; min-height: 86vh; min-height: 86svh; padding: 56px 0 56px var(--marge); }
     /* La feuille : l’heure en tête sur toute sa largeur, les mots à gauche, l’écran ou le film à droite ; elle tient entière dans
        l’écran d’un ordinateur portable. */
@@ -186,8 +192,8 @@
     .est-vivante .recit__etape time { font-size: min(6rem, 13svh); }
     .est-vivante .chapitre--envoi .recit__titre { font-size: min(5rem, 5.4vw); }
     .tenir { padding-inline: 20px; font-size: 1rem; }
-    /* L’étiquette passe à droite, à côté de l’horloge : les cartes, à gauche, ne la croisent jamais. */
-    .est-vivante .soiree__exemple { margin-left: auto; margin-right: calc(var(--marge) + 9.5rem); }
+    /* L’étiquette passe à droite, sous l’horloge : les feuilles, à gauche, ne les croisent jamais. */
+    .est-vivante .soiree__exemple { top: 56px; margin: 56px var(--marge) -34px auto; }
     /* Les cartes y sont moins hautes que l’écran : 19:30 arrive plus tôt, les lumières aussi. */
     .est-vivante .k0 { animation-range: contain 15% contain 19%; }
     .est-vivante .k1 { animation-range: contain 18% contain 20%; }
@@ -247,13 +253,14 @@ html.grand .recit { max-width: none; }
 @media (max-width: 899.98px) { html.grand .est-vivante .horloge { top: calc(max(12px, env(safe-area-inset-top)) + 3.2rem); } }
 /* Sans script : le pass de 20:15 (sa copie dans <noscript>), sans le bouton à tenir. */
 @media (scripting: none) {
-  .tenir, .recit__dit { display: none; }
+  .tenir, .recit__dit, .recit__note, .recit__essai, .ecran__attend { display: none; }
   .ecran--apres { opacity: 1; }
 }
 /* Mouvement réduit : rien d’épinglé, le pass allumé d’emblée (rien ne manque à l’image fixe), des fondus courts. */
 @media (prefers-reduced-motion: reduce) {
   .ecran--apres, .tenir__liq, .tenir.se-remplit .tenir__liq, .film3d__cadre video { transition-duration: 0.15s; }
   .ecran--apres { opacity: 1; }
+  .ecran__attend { display: none; }
   .soiree .toi { transition: opacity 0.15s linear; }
 }
 @media (prefers-reduced-transparency: reduce) {

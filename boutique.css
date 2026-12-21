@@ -264,7 +264,7 @@ html:has(body.avec-barre) { scroll-padding-bottom: calc(6rem + 24px + env(safe-a
   .boutique-texte { margin: 22px 0 56px; }
 
   .boutique-produit { --n: calc(var(--page-c) * 0.247); grid-template-columns: calc(50% - var(--pli) / 2) var(--pli) minmax(0, 1fr) auto; grid-template-rows: repeat(7, auto) 1fr; column-gap: 0; padding: 0 0 84px; }
-  .boutique-produit--tshirt { --n: calc(var(--page-c) * 0.395); }
+  .boutique-produit--tshirt { --n: calc(var(--page-c) * 0.358); }
   .boutique-produit--tote { --n: calc(var(--page-c) * 0.46); }
   .boutique-produit > .boutique-produit__vitrine { grid-area: 1 / 1 / span 8; align-self: center; padding: 34px 0 0; }
   .boutique-produit__corps > * { grid-column: 3 / -1; }

@@ -272,11 +272,11 @@ test('données structurées : une page « à propos » de l’Organization de l�
     [1, 'Accueil', `${ORIGINE}/`],
     [2, 'Presse et partenariats', `${ORIGINE}${PAGE}`],
   ]);
-  // Datée comme la page, et comme le plan du site.
+  // Datée comme la page, et comme le plan du site : le 21 décembre 2026, ses écrans, la date du film et le lien du kit.
   const affichee = normaliser(await page.locator('.document__date').textContent());
-  expect(affichee).toBe('Mise à jour le 16 décembre 2026');
-  expect(fiche.dateModified).toBe('2026-12-16');
-  expect(readFileSync(path.join(racine, 'sitemap.xml'), 'utf8')).toContain('<url><loc>https://baromatch.fr/presse.html</loc><lastmod>2026-12-16</lastmod></url>');
+  expect(affichee).toBe('Mise à jour le 21 décembre 2026');
+  expect(fiche.dateModified).toBe('2026-12-21');
+  expect(readFileSync(path.join(racine, 'sitemap.xml'), 'utf8')).toContain('<url><loc>https://baromatch.fr/presse.html</loc><lastmod>2026-12-21</lastmod></url>');
 });
 
 test('le film en texte, les droits des visuels, et une adresse qui passe à la ligne à 200 %', async ({ page }) => {

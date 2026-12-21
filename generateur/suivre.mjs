@@ -18,15 +18,16 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { DESCRIPTION_MAX, DESCRIPTION_MIN, TITRE_MAX } from './bornes.mjs';
-import { cheminDuCalendrier, clubsDeLigue1, lienVersLAgenda, webcalDe } from './agenda.mjs';
+import { adresseACopier, cheminDuCalendrier, clubsDeLigue1, lienVersLAgenda, webcalDe } from './agenda.mjs';
 import { DOSSIER_GENERATEUR } from './contenu.mjs';
 import { DUREE_MATCH_MS } from './donnees.mjs';
 import { quandOuTableau } from './tableau.mjs';
-import { appel, enAttenteDesBars, fil, insignesDeLEnTete, ligneDeListe, ligneDeMatch, page, quand, statutDuMatch, tuTiensUnBar } from './gabarits.mjs';
+import { appel, enAttenteDesBars, fil, FOND_DES_PAGES, insignesDeLEnTete, ligneDeListe, ligneDeMatch, page, quand, statutDuMatch, tuTiensUnBar } from './gabarits.mjs';
+import { insigne, TAILLES } from './insigne.mjs';
 import { clubsDesPages, memoireDuClub } from './clubs.mjs';
-import { heureDeParis, jourEnLettres } from './heure.mjs';
+import { heureDeParis, jourDeParis, jourEnLettres } from './heure.mjs';
 import { adresseDe, cheminDeLaVille, cheminDuBar, cheminDuMatch, filDAriane, listeDesBars, pageWeb } from './jsonld.mjs';
-import { accorder, capitale, echapper as e, enumerer } from './texte.mjs';
+import { accorder, capitale, echapper as e } from './texte.mjs';
 
 export const TEXTES_SUIVRE = JSON.parse(readFileSync(path.join(DOSSIER_GENERATEUR, 'contenu', 'suivre.json'), 'utf8'));
 export const cheminDuClub = (cle) => `/matchs/club/${cle}/`;
@@ -35,6 +36,20 @@ export const cheminDeLaCompetition = (cle) => `/matchs/competition/${cle}/`;
 export const CHEMIN_DU_GUIDE = '/trouver-un-bar-qui-diffuse-le-match.html';
 // En dessous, une page mince : noindex.
 export const MATCHS_POUR_L_INDEX = 2;
+
+// Le moment des prochains matchs d’une compétition, à Paris, pour son titre (21 décembre 2026) : « weekEnd » quand au
+// moins deux de ses matchs se jouent d’ici la fin du week-end, du vendredi au dimanche ; sinon « semaine » quand au
+// moins deux se jouent d’ici dimanche ; sinon « prochains ». Deux au moins : le titre dit « les matchs ». La trêve n’a
+// pas de week-end : le titre ne le promet que s’il est vrai, et le robot le refait à chaque passage.
+const JOUR_MS = 86_400_000;
+export const momentDesMatchs = (matchs, maintenant) => {
+  const midi = Date.parse(`${jourDeParis(maintenant)}T12:00:00Z`);
+  const dimanche = new Date(midi + ((7 - new Date(midi).getUTCDay()) % 7) * JOUR_MS).toISOString().slice(0, 10);
+  const vendredi = new Date(Date.parse(`${dimanche}T12:00:00Z`) - 2 * JOUR_MS).toISOString().slice(0, 10);
+  const jours = matchs.map((m) => jourDeParis(m.debut)).filter((jour) => jour <= dimanche);
+  if (jours.filter((jour) => jour >= vendredi).length >= 2) return 'weekEnd';
+  return jours.length >= 2 ? 'semaine' : 'prochains';
+};
 
 const remplir = (texte, valeurs) => texte.replace(/\{(\w+)\}/g, (_, cle) => valeurs[cle] ?? '');
 const clubsSuivis = (t) => Object.entries(t.clubs).filter(([cle]) => !cle.startsWith('_'));
@@ -126,18 +141,31 @@ ${soirees.map((s) => carte(s, de)).join('\n')}
   ${tuTiensUnBar(textes)}`}
   ${appel(marque, textes)}
 </section>\n`);
-  // Les heures de coup d’envoi confirmées, telles que les données les donnent (« 18:45 et 21:00 »).
-  const coupsDEnvoi = (matchs) => {
-    const heures = [...new Set(matchs.filter((m) => m.heureConfirmee && !m.statut).map((m) => heureDeParis(m.debut)))].sort();
-    return heures.length ? `\n  <p class="regarder-note">${e(remplir(t.coupsDEnvoi, { heures: enumerer(heures) }))}</p>` : '';
-  };
-  // liens : les pages des compétitions de ces matchs (sur la page d’un club).
-  const sectionMatchs = (titreSection, matchs, liens = []) => `<section class="regarder-section" aria-labelledby="titre-matchs">
-  <h2 id="titre-matchs">${e(titreSection)}</h2>
-${matchs.length ? `  <ul class="regarder-matchs">
+  // liens : les pages des compétitions de ces matchs (sur la page d’un club). parJour (la page d’une compétition) : un
+  // titre par jour et, sous lui, l’heure seule et sans la compétition, qui est celle de la page (21 décembre 2026 : 36
+  // lignes redisaient leur jour et « · Ligue 1 »). La phrase qui redisait les heures de coup d’envoi, déjà écrites sur
+  // chaque ligne, est partie.
+  const sectionMatchs = (titreSection, matchs, liens = [], { parJour = false } = {}) => {
+    const jours = [];
+    for (const m of matchs) {
+      const jour = capitale(jourEnLettres(m.debut));
+      if (jours.at(-1)?.jour !== jour) jours.push({ jour, matchs: [] });
+      jours.at(-1).matchs.push(m);
+    }
+    const ligneDuJour = (m) => `    ${ligneDeMatch(m, { avecPage: avecPage.has(m.slug), suite: etatDuMatch(m), heureSeule: true, sansCompetition: true })}`;
+    const liste = parJour
+      ? jours.map(({ jour, matchs: duJour }) => `  <h3 class="regarder-jour">${e(jour)}</h3>
+  <ul class="regarder-matchs">
+${duJour.map(ligneDuJour).join('\n')}
+  </ul>`).join('\n')
+      : `  <ul class="regarder-matchs">
 ${matchs.map(ligne).join('\n')}
-  </ul>${coupsDEnvoi(matchs)}` : `  <p>${e(t.sansMatch)}</p>`}${liens.map((lien) => `\n  <p class="regarder-suite">${lien}</p>`).join('')}
+  </ul>`;
+    return `<section class="regarder-section" aria-labelledby="titre-matchs">
+  <h2 id="titre-matchs">${e(titreSection)}</h2>
+${matchs.length ? liste : `  <p>${e(t.sansMatch)}</p>`}${liens.map((lien) => `\n  <p class="regarder-suite">${lien}</p>`).join('')}
 </section>`;
+  };
   // La liste des données structurées : chaque match que la page montre, dans son ordre (21 décembre 2026 : seulement ceux
   // qui avaient leur page, 1 sur 6 pour le PSG, 9 sur 36 pour la Ligue 1) ; l’adresse de sa page quand il en a une.
   const listeDesMatchs = (nom, matchs) => (matchs.length ? [{
@@ -179,7 +207,9 @@ ${guide}  <p>${e(t.chaine)}</p>
     const indexable = club.suivi && joues.length >= MATCHS_POUR_L_INDEX;
     // « à Paris » seulement avec un vrai bar de Paris ; des bars d’ailleurs seulement : « dans un bar ».
     const aParis = soirees.some((s) => s.bar.ville.cle === 'paris');
-    const h1 = remplir(soirees.length ? (aParis ? t.titreParis : t.titre) : t.titreSansBar, { de: club.de });
+    // Un club suivi, dans l’index, sans bar : le titre dit ce qu’on cherche et ce que la page donne, « Prochain match du
+    // PSG : date et heure (heure de Paris) » (21 décembre 2026) ; jamais « où » sans un vrai bar.
+    const h1 = remplir(soirees.length ? (aParis ? t.titreParis : t.titre) : (indexable ? t.titreProchain : t.titreSansBar), { de: club.de });
     // Un nom très long (« Real Racing Club de Santander ») : le titre de la page prend la forme courte, puis le nom seul.
     const titrePage = [titreDe(h1), titreDe(remplir(soirees.length ? t.titreCourt : t.titreCourtSansBar, { nom: court })), titreDe(court)]
       .find((x) => x.length <= TITRE_MAX) ?? `${court.slice(0, TITRE_MAX - 1).trimEnd()}…`;
@@ -196,7 +226,7 @@ ${guide}  <p>${e(t.chaine)}</p>
   <h2 id="titre-agenda">${e(remplir(t.agenda, { de: club.de }))}</h2>
   <p>${e(remplir(t.agendaTexte, { de: club.de }))}</p>
   <p class="regarder-agenda"><a class="regarder-agenda__bouton" href="${webcalDe(cle)}">${e('S’abonner')}<span class="visuellement-cache"> : ${e(court)}</span></a></p>
-  <p class="regarder-agenda__adresse"><a href="${adresseDe(cheminDuCalendrier(cle))}">${e(adresseDe(cheminDuCalendrier(cle)))}</a></p>
+  ${adresseACopier(adresseDe(cheminDuCalendrier(cle)), court)}
   ${lienVersLAgenda()}
 </section>\n` : '';
     const competitions = [...new Set(matchs.map((m) => m.competition))].map((nom) => lienDeLaCompetition(nom, t, { avecBars: competitionAvecBars(nom, aVenir) })).filter(Boolean);
@@ -228,19 +258,24 @@ ${sectionBars(soirees, club.de)}${agenda}${sectionTrouver(club.ville)}
     const joues = matchs.filter((m) => !m.statut);
     const indexable = joues.length >= MATCHS_POUR_L_INDEX;
     const soirees = barsDe(matchs);
-    const h1 = remplir(soirees.length ? t.titreCompetition : t.titreCompetitionSansBar, { nom: competition.nom, competition: nom });
+    // Sans bar, dans l’index : « Ligue 1 ce week-end : les matchs et l’heure » quand c’est vrai, « cette semaine »
+    // pour une coupe d’Europe un mardi, sinon « les prochains matchs » (momentDesMatchs) ; jamais « où » sans un vrai bar.
+    const sansBar = { weekEnd: t.titreCompetitionWeekEnd, semaine: t.titreCompetitionSemaine, prochains: t.titreCompetitionProchains };
+    const h1 = remplir(soirees.length ? t.titreCompetition : (indexable ? sansBar[momentDesMatchs(joues, maintenant)] : t.titreCompetitionSansBar), { nom: competition.nom, competition: nom });
     const titrePage = titreDe(h1);
     const desc = joues.length
       ? remplir(soirees.length ? t.descriptionCompetition : t.descriptionCompetitionSansBar, { n: capitale(accorder(joues.length, 'match', 'matchs')), nom: competition.nom, bars: nBars(soirees), diffuse: soirees.length > 1 ? 'diffusent' : 'diffuse' })
       : remplir(t.descriptionCompetitionSansMatch, { nom: competition.nom });
     const etapes = [accueil, semaine, { nom, chemin }];
-    // Les clubs de cette compétition qui ont leur page (clubs.mjs), dans l’ordre de leur nom, chacun vers la sienne.
+    // Les clubs de cette compétition qui ont leur page (clubs.mjs), dans l’ordre de leur nom, chacun vers la sienne, avec
+    // son disque (21 décembre 2026), celui de ses matchs (son insigne, insigne.mjs ; aucun pour un club inconnu).
+    const dansLesMatchs = new Map(matchs.flatMap((m) => [m.domicile, m.exterieur]).map((club) => [club.cle, club]));
     const lesClubs = [...new Set(matchs.flatMap((m) => [m.domicile.cle, m.exterieur.cle]))].map((cle) => clubsAvecPage.get(cle)).filter(Boolean)
       .sort((a, b) => a.nom.localeCompare(b.nom, 'fr') || a.cle.localeCompare(b.cle));
     const sectionClubs = lesClubs.length ? `<section class="regarder-section" aria-labelledby="titre-clubs">
   <h2 id="titre-clubs">${e(remplir(t.titreClubs, { nom: competition.nom }))}</h2>
   <ul class="regarder-matchs">
-${lesClubs.map((c) => `    ${ligneDeListe(e(c.nom), cheminDuClub(c.cle), e(remplir(t.clubDeLaCompetition, { n: aVenirDe(joues.filter((m) => m.domicile.cle === c.cle || m.exterieur.cle === c.cle).length, t), nom })))}`).join('\n')}
+${lesClubs.map((c) => `    ${ligneDeListe(e(c.nom), cheminDuClub(c.cle), e(remplir(t.clubDeLaCompetition, { n: aVenirDe(joues.filter((m) => m.domicile.cle === c.cle || m.exterieur.cle === c.cle).length, t), nom })), insigne(dansLesMatchs.get(c.cle) ?? c, { taille: TAILLES.liste, fond: FOND_DES_PAGES }))}`).join('\n')}
   </ul>
 </section>\n` : '';
     ajouter({
@@ -258,7 +293,7 @@ ${lesClubs.map((c) => `    ${ligneDeListe(e(c.nom), cheminDuClub(c.cle), e(rempl
   <p class="regarder-chapeau">${e(chapeau(t.chapeauCompetition, joues, soirees))}</p>
   <p class="regarder-chapeau">${e(competition.phrase)}</p>
 ${joues[0] ? quandOuTableau(e(remplir(t.prochainCompetition, { match: `${joues[0].domicile.nom} – ${joues[0].exterieur.nom}`, quand: quandCourt(joues[0]) })), joues[0], { maintenant, objet: true }) : ''}</header>
-${premiers}${sectionMatchs(remplir(t.titreMatchsCompetition, { nom: competition.nom }), matchs)}
+${premiers}${sectionMatchs(remplir(t.titreMatchsCompetition, { nom: competition.nom }), matchs, [], { parJour: true })}
 ${sectionBars(soirees, `de ${competition.nom}`)}${sectionClubs}${sectionTrouver(null)}
 <p class="regarder-retour"><a href="/matchs/">${e(textes.villes.voirLaSemaine)}</a></p>`,
     });

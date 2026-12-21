@@ -229,8 +229,14 @@ ${villes.map((v) => `    ${ligneDeListe(e(remplir(textes.ville.titre, { ville: v
       );
     }
     const matchs = `${debut}${accorder(ceSoir.length, 'match', 'matchs')} ${moment.moment}, à l’heure de Paris.`;
-    // Pas encore de bar ce soir : les prochains soirs au bar, s’il y en a.
-    if (ceSoir.some((m) => !m.statut)) return description(`${matchs} Pas encore de bar pour ${ceSoir.length > 1 ? 'les' : 'le'} voir sur Baromatch : ${joursAuBar.length ? 'les prochains soirs au bar, et les villes.' : 'les prochains matchs et les villes.'}`);
+    // Pas encore de bar ce soir : d’abord ce que la page donne (les matchs, puis les prochains soirs au bar s’il y en a,
+    // et les villes), ensuite le manque (21 décembre 2026 : l’aperçu d’un lien partagé commençait par lui).
+    if (ceSoir.some((m) => !m.statut)) {
+      return description(
+        `${matchs.replace(/\.$/, '')}, puis ${joursAuBar.length ? 'les prochains soirs au bar' : 'les prochains matchs'} et les villes. Pas encore de bar pour ${ceSoir.length > 1 ? 'les' : 'le'} voir sur Baromatch.`,
+        `${matchs} Pas encore de bar pour ${ceSoir.length > 1 ? 'les' : 'le'} voir sur Baromatch.`,
+      );
+    }
     // Tous les matchs de ce soir sont reportés ou annulés : la page ne dit pas « pas encore de bar ».
     // Les bars des prochains matchs, seulement s’il y en a.
     if (ceSoir.length) return description(`${matchs} ${aVenirAvecBars.length ? 'Les prochains matchs et les bars qui les diffusent sur Baromatch.' : 'Les prochains matchs et les villes, sur Baromatch.'}`);

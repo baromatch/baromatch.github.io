@@ -277,11 +277,12 @@ export const ligneDeListe = (tete, adresse, infos, insignes = '') => {
 };
 
 // Une ligne de match : son nom court (vers sa page s’il en a une) ; dessous, le jour et l’heure (ou l’heure seule, sous
-// un titre qui donne déjà le jour), la compétition, et la suite (« · » puis les bars, ou le statut du match).
-export const ligneDeMatch = (match, { avecPage, suite = '', heureSeule = false }) => ligneDeListe(
+// un titre qui donne déjà le jour), la compétition (sauf sur la page de cette compétition : sansCompetition), et la
+// suite (« · » puis les bars, ou le statut du match).
+export const ligneDeMatch = (match, { avecPage, suite = '', heureSeule = false, sansCompetition = false }) => ligneDeListe(
   `${e(match.domicile.court)} – ${e(match.exterieur.court)}`,
   avecPage ? cheminDuMatch(match) : null,
-  `${quand(match, { heureSeule, majuscule: true })} · ${e(match.competition)}${suite}`,
+  `${quand(match, { heureSeule, majuscule: true })}${sansCompetition ? '' : ` · ${e(match.competition)}`}${suite}`,
   insignesDuMatch(match),
 );
 

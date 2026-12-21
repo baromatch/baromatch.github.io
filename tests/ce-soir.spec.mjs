@@ -155,7 +155,8 @@ test('un jour sans vrai bar : noindex, les matchs du jour et les suivants vers l
   expect(villes).not.toMatch(/bars|regarder-compte/);
   expect(p.contenu.match(/<form\b/g)).toHaveLength(1);
   expect(p.contenu.split('<main')[1].split('</main>')[0]).not.toContain('href="/#attente"');
-  expect(p.description).toBe('Vendredi 23 octobre : 1 match aujourd’hui, à l’heure de Paris. Pas encore de bar pour le voir sur Baromatch : les prochains matchs et les villes.');
+  // D’abord ce que la page donne, puis le manque (21 décembre 2026).
+  expect(p.description).toBe('Vendredi 23 octobre : 1 match aujourd’hui, à l’heure de Paris, puis les prochains matchs et les villes. Pas encore de bar pour le voir sur Baromatch.');
   // Le chapeau ne promet pas les bars de chaque match : aucun ne les diffuse.
   expect(p.contenu).toContain(`<p class="regarder-chapeau">${sansBarPublie.textes.premiersBars.ceSoirChapeau}</p>`);
   expect(texteVisible(p.contenu.split('</header>')[0])).not.toMatch(/les bars qui l(?:e|es) diffusen?t/);
@@ -194,7 +195,7 @@ test('un soir sans bar, avec des vrais bars publiés : indexable, elle le dit, e
   // Ces bars, la page les nomme : l’état le saura (une version refusée ne garde pas un bar retiré).
   expect(p.barsNommes).toEqual(['b-comptoir', 'b-rennes', 'b-zinc']);
   // La description et le chapeau ne promettent que ce qu’elle montre.
-  expect(p.description).toBe('Vendredi 23 octobre : 1 match aujourd’hui, à l’heure de Paris. Pas encore de bar pour le voir sur Baromatch : les prochains soirs au bar, et les villes.');
+  expect(p.description).toBe('Vendredi 23 octobre : 1 match aujourd’hui, à l’heure de Paris, puis les prochains soirs au bar et les villes. Pas encore de bar pour le voir sur Baromatch.');
   expect(p.contenu).toContain(`<p class="regarder-chapeau">${contenu.textes.ceSoir.chapeauProchainsSoirs}</p>`);
   // Au-delà de cinq bars pour un match, leur nombre, vers la page du match ; les bars nommés seulement dans l’état.
   const source = scenarioModifie((brut) => ({

@@ -54,6 +54,12 @@ const rangDe = (competition) => (ORDRE.includes(competition) ? ORDRE.indexOf(com
 const trierLesCompetitions = (competitions) => [...new Set(competitions)].sort((a, b) => rangDe(a) - rangDe(b) || a.localeCompare(b, 'fr'));
 
 export const cheminDuCalendrier = (cle) => `${CHEMIN_AGENDA}${cle}.ics`;
+// Les clubs les plus suivis, dans l’ordre de leur page (suivre.json).
+const LES_PLUS_SUIVIS = Object.keys(JSON.parse(readFileSync(path.join(DOSSIER_GENERATEUR, 'contenu', 'suivre.json'), 'utf8')).clubs);
+// L’adresse d’un agenda (https), à copier dans Google Agenda ou Outlook : rangée derrière « Copier l’adresse » (un dépli,
+// sans script), plutôt qu’écrite en clair sous chaque bouton (21 décembre 2026) ; dépliée, elle se sélectionne ou se
+// copie d’un appui long, et reste un lien vers le fichier.
+export const adresseACopier = (adresse, court) => `<details class="regarder-agenda__adresse"><summary>Copier l’adresse<span class="visuellement-cache"> de l’agenda : ${e(court)}</span></summary><p><a href="${adresse}">${e(adresse)}</a></p></details>`;
 export const cheminDuFichierDuMatch = (match) => `${cheminDuMatch(match)}match.ics`;
 export const ancreDuClub = (cle) => `club-${cle}`;
 // « webcal://baromatch.fr/agenda/psg.ics » : le lien qui ouvre l’abonnement dans Calendrier (iPhone, Mac).
@@ -138,9 +144,13 @@ export const fabriquerLaPageAgenda = ({ donnees, contenu, cadre, avecPresse = fa
       <h3 class="regarder-carte__nom">${insigne(club, { taille: TAILLES.liste, fond: FOND_DES_PAGES })}${e(club.court)}</h3>
       <p class="regarder-carte__lieu">${club.nom && club.nom !== club.court ? `${e(club.nom)} · ` : ''}${e(aVenir)}</p>
       <p class="regarder-agenda"><a class="regarder-agenda__bouton" href="${webcalDe(club.cle)}">${e(t.sAbonner)}<span class="visuellement-cache"> : ${e(club.court)}</span></a></p>
-      <p class="regarder-agenda__adresse"><a href="${adresse}">${e(adresse)}</a></p>
+      ${adresseACopier(adresse, club.court)}
     </li>`;
   };
+  // Les clubs les plus suivis d’abord (ceux qui ont leur page de club, dans l’ordre de suivre.json : le PSG, l’OM, l’OL…),
+  // puis les autres, par leur nom (21 décembre 2026 : l’ordre alphabétique mettait Angers et Auxerre en tête).
+  const rang = (cle) => (LES_PLUS_SUIVIS.includes(cle) ? LES_PLUS_SUIVIS.indexOf(cle) : LES_PLUS_SUIVIS.length);
+  const clubsDansLOrdre = [...resume.clubs].sort((a, b) => rang(a.cle) - rang(b.cle));
   const dedans = [
     ...(resume.competitions.length ? [remplir(t.dedans, { competitions: enumerer(resume.competitions) })] : []),
     jour ? remplir(t.horizon, { jour }) : t.sansMatch,
@@ -164,7 +174,7 @@ export const fabriquerLaPageAgenda = ({ donnees, contenu, cadre, avecPresse = fa
   <h2 id="titre-clubs">${e(t.titreClubs)}</h2>
 ${resume.clubs.length ? `  <p>${e(t.mode)}</p>
   <ul class="regarder-cartes">
-${resume.clubs.map(carte).join('\n')}
+${clubsDansLOrdre.map(carte).join('\n')}
   </ul>` : `  <p>${e(t.sansClub)}</p>`}
 </section>
 <section class="regarder-section" aria-labelledby="titre-telephone">

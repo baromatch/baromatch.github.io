@@ -96,7 +96,7 @@
 .affiche-ligne { display: flex; align-items: center; gap: 12px; }
 /* Les cases du patron au style du site (21 décembre 2026), pas la case grise du système : un carré bordé d’encre,
    plein d’encre et coché d’un trait blanc quand le match est choisi ; la case du système en couleurs forcées. */
-.affiche-case { flex: none; width: 22px; height: 22px; margin: 0; border: 2px solid var(--encre); border-radius: 6px; background: transparent; accent-color: var(--encre); cursor: pointer; appearance: none; }
+.affiche-case { flex: none; width: 24px; height: 24px; margin: 0; border: 2px solid var(--encre); border-radius: 6px; background: transparent; accent-color: var(--encre); cursor: pointer; appearance: none; }
 .affiche-case:checked { background: var(--encre) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 16px no-repeat; }
 .affiche-case:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 @media (forced-colors: active) { .affiche-case { appearance: auto; } }
@@ -122,14 +122,14 @@ label.affiche-ligne__texte { cursor: pointer; }
 .affiche-ligne { container: ligne / inline-size; }
 .affiche-competition { grid-area: competition; color: var(--encre-douce); font-size: 0.875rem; font-weight: 600; }
 /* À l’écran, en rem (texte agrandi compris) : chaque disposition garde entier un mot de 11,55 rem (15 lettres
-   larges) à côté de l’heure (4,25 rem + 62 px), de la paire (74 px), de la compétition (10,25 rem) ; le jour
+   larges) à côté de l’heure (4,25 rem + 64 px, la case de 24 px comprise), de la paire (74 px), de la compétition (10,25 rem) ; le jour
    (8,5 rem + 16 px) à gauche s’il reste l’heure à côté du nom. Au téléphone, texte agrandi, la feuille peut être
    plus étroite que ce mot. */
 @media screen {
-  @container (width >= calc(24.3rem + 78px)) { .affiche-jour { grid-template-columns: 8.5rem minmax(0, 1fr); } }
-  @container ligne (width < calc(15.8rem + 62px)) { .affiche-ligne__texte { grid-template-columns: minmax(0, 1fr); grid-template-areas: "heure" "match" "competition"; } }
-  @container ligne (width < calc(15.8rem + 136px)) { .affiche-match { display: block; padding-top: 34px; } .affiche-match > .insignes { position: absolute; top: 0; } }
-  @container ligne (width >= calc(26.05rem + 148px)) {
+  @container (width >= calc(24.3rem + 80px)) { .affiche-jour { grid-template-columns: 8.5rem minmax(0, 1fr); } }
+  @container ligne (width < calc(15.8rem + 64px)) { .affiche-ligne__texte { grid-template-columns: minmax(0, 1fr); grid-template-areas: "heure" "match" "competition"; } }
+  @container ligne (width < calc(15.8rem + 138px)) { .affiche-match { display: block; padding-top: 34px; } .affiche-match > .insignes { position: absolute; top: 0; } }
+  @container ligne (width >= calc(26.05rem + 150px)) {
     .affiche-ligne__texte { grid-template-columns: 4.25rem minmax(0, 1fr) fit-content(10.25rem); grid-template-areas: "heure match competition"; }
     .affiche-competition { text-align: right; }
   }

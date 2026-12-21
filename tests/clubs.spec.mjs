@@ -121,13 +121,15 @@ test('un club que l’état garde, sans match : sa page reste 120 jours après s
   expect(pages.get('recent-fc').dernierMatch).toBe(Date.parse(jours(119)));
 });
 
-test('aujourd’hui, sans aucun bar publié : les huit clubs de la liste dans l’index, les autres hors de l’index, et tous disent « quand »', () => {
+test('aujourd’hui, sans aucun bar publié : les huit clubs de la liste dans l’index, les autres hors de l’index, et tous disent quand', () => {
   const clubs = capture.pages.filter((p) => p.type === 'club');
   for (const p of clubs) {
     const suivi = SUIVIS.includes(p.cle);
     expect(p.indexable, p.chemin).toBe(suivi);
     expect(robotsDe(p), p.chemin).toBe(suivi ? 'max-image-preview:large' : 'noindex');
-    expect(p.titre, p.chemin).toMatch(/: quand (?:les regarder|regarder ses matchs)/);
+    // Les huit : « Prochain match du PSG : date et heure (heure de Paris) », ce qu’on cherche et ce que la page donne
+    // (21 décembre 2026) ; les autres : « quand les regarder ». Jamais « où » sans un vrai bar.
+    expect(p.titre, p.chemin).toMatch(suivi ? /^Prochain match (?:du |de l’|de )\S.* : date et heure \(heure de Paris\)$/ : /: quand (?:les regarder|regarder ses matchs)/);
     expect(p.contenu, p.chemin).toContain('Pas encore de bar sur Baromatch');
     // Préviens-moi et « Tu tiens un bar ? » : la liste d’attente de l’accueil et le formulaire des bars.
     expect(p.contenu, p.chemin).toContain('href="/#attente"');
@@ -162,6 +164,17 @@ test('un club hors de la liste reste hors de l’index, même avec un vrai bar ;
   const angers = pageDe(scenario, '/matchs/club/angers/');
   expect(angers.indexable).toBe(false);
   expect(angers.titre).toBe('Matchs d’Angers : quand les regarder — Baromatch');
+});
+
+test('chaque club de Ligue 1 a, sur sa page, l’abonnement à son propre agenda, et à aucun autre', () => {
+  // Les clubs de « Ton club dans ton agenda » (agenda/) : la page de chacun mène à son agenda à lui (S-4, 21 décembre 2026).
+  const agenda = capture.pages.find((p) => p.type === 'agenda');
+  const cles = [...new Set([...agenda.contenu.matchAll(/webcal:\/\/baromatch\.fr\/agenda\/([a-z0-9-]+)\.ics/g)].map((m) => m[1]))];
+  expect(cles).toHaveLength(18);
+  for (const cle of cles) {
+    const club = pageDe(capture, cheminDuClub(cle));
+    expect([...club.contenu.matchAll(/webcal:\/\/[^"]+/g)].map((m) => m[0]), cle).toEqual([`webcal://baromatch.fr/agenda/${cle}.ics`]);
+  }
 });
 
 test('un club, c’est son insigne à ses deux couleurs : aucune image, aucun écusson', () => {

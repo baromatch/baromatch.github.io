@@ -240,9 +240,12 @@ ${enTete}
           `${nom} (${match.competition}), ${quandCourt(match)} : ${textes.match[match.statut].toLowerCase()}. Les prochains matchs des deux clubs, à l’heure de Paris.`,
           `${nom}, ${quandCourt(match)} : ${textes.match[match.statut].toLowerCase()}. Les prochains matchs des deux clubs.`,
         )
+        // Sans bar : d’abord ce que la page donne (le jour, l’heure, l’agenda, les prochains matchs), puis qu’aucun bar ne
+        // l’annonce encore (21 décembre 2026 : l’aperçu d’un lien partagé commençait par le manque).
         : description(
-          `${nom} (${match.competition}), ${quandCourt(match)}. Aucun bar ne le diffuse encore sur Baromatch : les prochains matchs des deux clubs.`,
-          `${nom}, ${quandCourt(match)}. Aucun bar ne le diffuse encore sur Baromatch : les prochains matchs des deux clubs.`,
+          `${nom} (${match.competition}), ${quandCourt(match)}${evenement ? ' : ajoute-le à ton agenda,' : ' :'} et les prochains matchs des deux clubs. Pas encore de bar sur Baromatch.`,
+          `${nom}, ${quandCourt(match)}${evenement ? ' : ajoute-le à ton agenda,' : ' :'} et les prochains matchs des deux clubs. Pas encore de bar sur Baromatch.`,
+          `${nom}, ${quandCourt(match)}${evenement ? ' : ajoute-le à ton agenda' : ''}. Pas encore de bar sur Baromatch.`,
         );
     const listeDesSoirees = groupes.map(({ ville, quartiers }) => `  <h3 class="regarder-ville"><a href="${cheminDeLaVille(ville)}">${e(ville.nom)}</a></h3>
 ${quartiers.map(({ arrondissement, elements }) => `${arrondissement ? `  <h4 class="regarder-quartier">${e(arrondissement.libelle)}</h4>\n` : ''}  <ul class="regarder-cartes">

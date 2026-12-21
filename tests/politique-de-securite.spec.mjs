@@ -98,7 +98,7 @@ test.describe('rien ne viole la politique en parcourant les pages', () => {
     await page.reload();
     await page.waitForFunction(() => document.querySelector('[data-tenir-mot]')?.textContent === 'Garder ma place', null, { timeout: 15_000 });
     await page.locator('[data-tenir]').click();
-    await expect(page.locator('[data-tenir-dit]')).toHaveText('Place gardée. Voici ton pass. Exemple : rien n’est réservé.');
+    await expect(page.locator('[data-tenir-dit]')).toHaveText('Place gardée. Voici ton pass. C’est un exemple.');
     await page.locator('#bars').scrollIntoViewIfNeeded();
     // Le récit vivant : sa feuille et son script arrivés après le chargement, le plan épinglé, les écrans de l’appli et le
     // film du coup d’envoi qui joue, sous la même politique.

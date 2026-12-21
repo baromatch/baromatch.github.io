@@ -234,7 +234,7 @@ test('le plan, les mots du récit, le film et l’album : rien à boire, rien qu
 
 test.describe('« Maintiens » pour garder ta place (un exemple)', () => {
   const garde = (page) => page.locator('[data-tenir]');
-  const DIT = 'Place gardée. Voici ton pass. Exemple : rien n’est réservé.';
+  const DIT = 'Place gardée. Voici ton pass. C’est un exemple.';
   test('avec « Réduire les animations », c’est un bouton : un appui garde la place tout de suite', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');

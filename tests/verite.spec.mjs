@@ -55,8 +55,8 @@ test('le récit, les écrans de l’appli, le film et le geste de l’accueil di
   // Le film et le sous-bock de l’album : « Exemple », et leurs clubs inventés.
   expect(normaliser(await page.locator('[data-film] figcaption span').textContent())).toBe('Exemple · le sous-bock de ce soir : Alvène – Orvèle, 21:00. Match inventé.');
   expect(await page.locator('.souvenir .sb--album text').allTextContents()).toEqual(expect.arrayContaining(['Exemple', 'Alvène – Orvèle']));
-  // (Sans script, comme tout ce fichier : le message du geste tenu, « Place gardée. Voici ton pass. Exemple : rien n’est
-  // réservé. », est vérifié avec le script dans tests/accueil-nuit.spec.mjs.)
+  // (Sans script, comme tout ce fichier : le message du geste tenu, « Place gardée. Voici ton pass. C’est un
+  // exemple. », est vérifié avec le script dans tests/accueil-nuit.spec.mjs.)
   // La page de confiance le promet pour chaque capture de l’appli.
   await page.goto(CONFIANCE);
   expect(normaliser(await page.locator('#accord + ul').textContent())).toContain('utilisent des bars, des clubs, des pseudos et des chiffres inventés, et le disent');

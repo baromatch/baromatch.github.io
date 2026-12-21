@@ -71,7 +71,7 @@ if (place) {
     bouton.setAttribute('aria-disabled', 'true');
     place.classList.add('est-gardee');
     mot.textContent = 'Place gardée';
-    dit.textContent = 'Place gardée. Voici ton pass. Exemple : rien n’est réservé.';
+    dit.textContent = 'Place gardée. Voici ton pass. C’est un exemple.';
     suite.hidden = false;
     if (navigator.vibrate) navigator.vibrate([14, 40, 26]);
   };

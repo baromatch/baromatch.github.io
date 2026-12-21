@@ -39,7 +39,7 @@
 .entrees > li { display: none; padding: 20px 0 0; border: 0; border-top: 4px solid var(--nuit); scroll-margin-top: 12px; }
 .entrees > :is(li:target, .entree--toute) { display: block; }
 .entrees:has(> li:target) > .entree--toute:not(:target) { display: none; }
-.p-agenda .regarder-carte__nom { display: flex; align-items: center; gap: 16px; font-size: clamp(2.5rem, 11vw, 3.5rem); font-stretch: 78%; line-height: 0.95; }
+.p-agenda .regarder-carte__nom { display: flex; align-items: center; gap: 16px; font-size: clamp(min(2.5rem, 11vw), 11vw, 3.5rem); font-stretch: 78%; line-height: 0.95; }
 .p-agenda .regarder-carte__nom :is(svg, .toute) { flex: none; width: 88px; height: 88px; margin: 0; }
 .p-agenda .regarder-carte__nom .toute { font-size: 2.25rem; }
 .p-agenda .regarder-carte__lieu { margin: 12px 0 18px; font-size: 1.0625rem; }

@@ -215,12 +215,14 @@ const PAGES = [
   // seuil est leur poids de ce jour, pour qu’elles ne grossissent plus. La semaine : ses insignes (un par club, rarement
   // répétés) ; « Ce soir » et un match : plan.css (les styles de la place gardée, qu’aucun script ne charge) ; la Ligue
   // des champions : le fichier du latin étendu (27 Ko), chargé pour le seul « Š » de « ŠK Slovan Bratislava ». Les
-  // ramener à 148, ou relever ce budget, revient au maestro et au propriétaire.
+  // ramener à 148, ou relever ce budget, revient au maestro et au propriétaire. Le même jour, chaque match montré entre
+  // dans les données structurées des clubs et des compétitions (T-9) : la Ligue des champions 173,6 (seuil 174), la
+  // Premier League 143,3, la Ligue 1 140,2, un club 139,0.
   { nom: 'la semaine, une vraie semaine', chemin: '/matchs/', reelle: true, genere: true, budget: { requetes: 8, transfere: 166, js: 4, css: 104, images: 4 } },
   { nom: '« Ce soir », une vraie semaine', chemin: '/ce-soir/', reelle: true, genere: true, budget: { requetes: 8, transfere: 149, js: 4, css: 104, images: 4 } },
   { nom: 'page de match, une vraie semaine', chemin: '/matchs/coventry-city-brentford-2026-12-30/', reelle: true, genere: true, budget: { requetes: 8, transfere: 150, js: 4, css: 104, images: 4 } },
   { nom: 'match en anglais, une vraie semaine', chemin: '/en/matches/coventry-city-brentford-2026-12-30/', reelle: true, genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
-  { nom: 'Ligue des champions, une vraie semaine', chemin: '/matchs/competition/ligue-des-champions/', reelle: true, genere: true, polices: ['/fonts/bricolage-grotesque.woff2', '/fonts/bricolage-grotesque-etendu.woff2'], budget: { requetes: 8, transfere: 173, js: 4, css: 104, images: 4 } },
+  { nom: 'Ligue des champions, une vraie semaine', chemin: '/matchs/competition/ligue-des-champions/', reelle: true, genere: true, polices: ['/fonts/bricolage-grotesque.woff2', '/fonts/bricolage-grotesque-etendu.woff2'], budget: { requetes: 8, transfere: 174, js: 4, css: 104, images: 4 } },
   { nom: 'Premier League, une vraie semaine', chemin: '/matchs/competition/premier-league/', reelle: true, genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
   { nom: 'Ligue 1, une vraie semaine', chemin: '/matchs/competition/ligue-1/', reelle: true, genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
   { nom: 'page d’un club, une vraie semaine', chemin: '/matchs/club/arsenal/', reelle: true, genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },

@@ -250,8 +250,10 @@ body > .pied { position: relative; z-index: 2; }
 .appli--porte { width: min(300px, 78vw); justify-self: center; }
 .appli--porte .telephone__ecran { aspect-ratio: 300 / 450; }
 
-.portes { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; margin-bottom: 40px; padding-top: 1px; padding-bottom: 26px; border-radius: 0 0 2px 2px; box-shadow: 10px 18px 34px rgba(0, 0, 0, 0.6); clip-path: inset(0 -60px -60px); font-size: 0.9375rem; color: var(--texte-doux-scene); }
-.portes::before { content: ""; flex: 1 0 100%; margin-bottom: 10px; border-top: 1.5px solid var(--texte); }
+.portes { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; padding-block: 0; font-size: 0.9375rem; color: var(--texte-doux-scene); }
+.patron + .portes::before { content: ""; flex: 1 0 100%; margin-bottom: 10px; border-top: 1.5px solid var(--texte); }
+/* La dernière ligne est le bord de la feuille. */
+.portes:last-of-type { margin-bottom: 40px; padding-bottom: 26px; border-radius: 0 0 2px 2px; box-shadow: 10px 18px 34px rgba(0, 0, 0, 0.6); clip-path: inset(0 -60px -60px); }
 .portes a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--texte); text-underline-offset: 4px; }
 
 /* Les grands écrans : les mots à gauche, l’objet à droite, sur la marge du cadre. */

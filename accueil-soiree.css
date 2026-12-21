@@ -86,7 +86,10 @@
 /* Le bouton d’un film, sur le papier. */
 .recit .film3d__bouton { border-color: var(--texte); background: transparent; }
 /* 20:15 : ton pass, dans la pénombre tant que tu n’as pas gardé ta place ; il s’allume quand elle l’est. */
-.ecran--apres { opacity: 0.42; transition: opacity 0.4s linear; }
+.ecran--apres { opacity: 0.5; transition: opacity 0.4s linear; }
+/* Il dit ce qu’il attend. */
+.ecran__attend { position: absolute; inset: auto 12% 9%; color: #F7F7F9; font-size: 1.125rem; font-weight: 750; line-height: 1.25; text-align: center; text-wrap: balance; transition: opacity 0.2s linear; }
+.est-gardee .ecran__attend { opacity: 0; }
 .est-gardee .ecran--apres { opacity: 1; }
 /* « Maintiens » : un contour blanc ; l’ambre monte dans le bouton pendant que tu tiens (ton geste), et y reste. */
 .tenir__liq { position: absolute; inset: auto 0 0; z-index: -1; height: 7px; background: var(--ambre); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.25s ease-out; }
@@ -138,6 +141,9 @@
   /* L’étiquette et l’horloge restent aux coins de la ville ; les cartes des heures passent devant, jamais dessous. */
   .est-vivante .soiree__exemple { position: sticky; top: max(12px, env(safe-area-inset-top)); z-index: 1; margin-bottom: -34px; }
   .est-vivante .chapitre { z-index: 2; }
+  /* Une feuille arrive dessus : les deux s’effacent ensemble, avant elle (accueil-soiree.js), et reviennent avec la ville. */
+  .est-vivante :is(.soiree__exemple, .horloge) { transition: opacity 0.16s linear; }
+  .est-couvert :is(.soiree__exemple, .horloge) { opacity: 0; }
   .est-vivante .ciel { position: sticky; top: 0; height: 100vh; height: 100svh; margin-bottom: -100vh; margin-bottom: -100svh; }
   .est-vivante .ciel::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(10, 11, 16, 0.55) 0, rgba(10, 11, 16, 0) 15%, rgba(10, 11, 16, 0) 66%, rgba(10, 11, 16, 0.7) 100%); }
   /* La caméra tient ton arrondissement, le 11e : ses pas sont la place du 11e à l’écran. La ville est dessinée à la taille de son
@@ -186,8 +192,8 @@
     .est-vivante .recit__etape time { font-size: min(6rem, 13svh); }
     .est-vivante .chapitre--envoi .recit__titre { font-size: min(5rem, 5.4vw); }
     .tenir { padding-inline: 20px; font-size: 1rem; }
-    /* L’étiquette passe à droite, à côté de l’horloge : les cartes, à gauche, ne la croisent jamais. */
-    .est-vivante .soiree__exemple { margin-left: auto; margin-right: calc(var(--marge) + 9.5rem); }
+    /* L’étiquette passe à droite, sous l’horloge : les feuilles, à gauche, ne les croisent jamais. */
+    .est-vivante .soiree__exemple { top: 56px; margin: 56px var(--marge) -34px auto; }
     /* Les cartes y sont moins hautes que l’écran : 19:30 arrive plus tôt, les lumières aussi. */
     .est-vivante .k0 { animation-range: contain 15% contain 19%; }
     .est-vivante .k1 { animation-range: contain 18% contain 20%; }
@@ -247,13 +253,14 @@ html.grand .recit { max-width: none; }
 @media (max-width: 899.98px) { html.grand .est-vivante .horloge { top: calc(max(12px, env(safe-area-inset-top)) + 3.2rem); } }
 /* Sans script : le pass de 20:15 (sa copie dans <noscript>), sans le bouton à tenir. */
 @media (scripting: none) {
-  .tenir, .recit__dit { display: none; }
+  .tenir, .recit__dit, .recit__note, .recit__essai, .ecran__attend { display: none; }
   .ecran--apres { opacity: 1; }
 }
 /* Mouvement réduit : rien d’épinglé, le pass allumé d’emblée (rien ne manque à l’image fixe), des fondus courts. */
 @media (prefers-reduced-motion: reduce) {
   .ecran--apres, .tenir__liq, .tenir.se-remplit .tenir__liq, .film3d__cadre video { transition-duration: 0.15s; }
   .ecran--apres { opacity: 1; }
+  .ecran__attend { display: none; }
   .soiree .toi { transition: opacity 0.15s linear; }
 }
 @media (prefers-reduced-transparency: reduce) {

@@ -27,6 +27,12 @@ import { construireLeSiteDExemple } from './outils/site-genere.mjs';
 
 const KO = 1024;
 const SEMAINE_PLEINE = path.join(racine, 'tests', 'donnees', 'semaine-pleine.json');
+// Une vraie semaine pour les pages générées (tests/donnees/semaine-reelle.json) : les 261 matchs des listes publiques du
+// lundi 21 décembre 2026, lus à 16 h 30 à Paris. Le scénario inventé n’a que quelques matchs ; en vrai, la page d’une
+// compétition en liste des dizaines, et quatre pages passaient le seuil de 148 Ko en ligne ce jour-là (match 148,6,
+// « Ce soir » 150,1, Ligue 1 155,3, /en/ 156,9 : l’audit technique du 21 décembre, T3).
+const SEMAINE_REELLE = path.join(racine, 'tests', 'donnees', 'semaine-reelle.json');
+const MAINTENANT_REEL = Date.parse('2026-12-21T15:30:00Z');
 // genere : la page vient du scénario inventé (tests/donnees/scenario.json), avec de vrais bars.
 // Mesuré le 19 octobre 2026 (Ko) : accueil 6 requêtes, 162 transférés, JS 12, CSS 48, images 15 ; CGU 4, 142, 0, 48, 0 ;
 // pour les bars 11, 234, 56, 72, 59 ; « Ce soir », match, ville et pages en anglais 6, 144 à 146, 2, 61, 0 ; bar 7,
@@ -201,6 +207,26 @@ const PAGES = [
   { nom: '« Ton club dans ton agenda »', chemin: '/agenda/', genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
   { nom: 'affiche de la semaine', chemin: '/matchs/affiche/', genere: true, budget: { requetes: 8, transfere: 151, js: 4, css: 122, images: 4 } },
   { nom: 'affiche d’un bar', chemin: '/bar/le-zinc-des-amis-paris-11/affiche/', genere: true, budget: { requetes: 8, transfere: 151, js: 4, css: 122, images: 4 } },
+  // La vraie semaine (SEMAINE_REELLE) : la page la plus lourde de chaque sorte. 21 décembre 2026, mesuré (Ko transférés,
+  // mesure d’audience arrêtée), avant → après la police rangée (R-6) et les insignes répétés dessinés une fois (R-1) :
+  // la semaine 178,4 → 166,0, « Ce soir » 150,1 → 149,2, un match 150,7 → 149,7, la Ligue des champions 186,4 → 173,3,
+  // la Premier League 174,6 → 143,0, la Ligue 1 154,7 → 140,0, /en/ 156,4 → 144,9 ; un match en anglais (142,9 →
+  // 142,0), un club (140,2 → 138,9), un arrondissement (140,9 → 139,7) et l’agenda (140,0 → 139,1). Quatre pages restent au-dessus du budget des pages générées (148) : leur
+  // seuil est leur poids de ce jour, pour qu’elles ne grossissent plus. La semaine : ses insignes (un par club, rarement
+  // répétés) ; « Ce soir » et un match : plan.css (les styles de la place gardée, qu’aucun script ne charge) ; la Ligue
+  // des champions : le fichier du latin étendu (27 Ko), chargé pour le seul « Š » de « ŠK Slovan Bratislava ». Les
+  // ramener à 148, ou relever ce budget, revient au maestro et au propriétaire.
+  { nom: 'la semaine, une vraie semaine', chemin: '/matchs/', reelle: true, genere: true, budget: { requetes: 8, transfere: 166, js: 4, css: 104, images: 4 } },
+  { nom: '« Ce soir », une vraie semaine', chemin: '/ce-soir/', reelle: true, genere: true, budget: { requetes: 8, transfere: 149, js: 4, css: 104, images: 4 } },
+  { nom: 'page de match, une vraie semaine', chemin: '/matchs/coventry-city-brentford-2026-12-30/', reelle: true, genere: true, budget: { requetes: 8, transfere: 150, js: 4, css: 104, images: 4 } },
+  { nom: 'match en anglais, une vraie semaine', chemin: '/en/matches/coventry-city-brentford-2026-12-30/', reelle: true, genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
+  { nom: 'Ligue des champions, une vraie semaine', chemin: '/matchs/competition/ligue-des-champions/', reelle: true, genere: true, polices: ['/fonts/bricolage-grotesque.woff2', '/fonts/bricolage-grotesque-etendu.woff2'], budget: { requetes: 8, transfere: 173, js: 4, css: 104, images: 4 } },
+  { nom: 'Premier League, une vraie semaine', chemin: '/matchs/competition/premier-league/', reelle: true, genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
+  { nom: 'Ligue 1, une vraie semaine', chemin: '/matchs/competition/ligue-1/', reelle: true, genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
+  { nom: 'page d’un club, une vraie semaine', chemin: '/matchs/club/arsenal/', reelle: true, genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
+  { nom: 'page en anglais (Paris), une vraie semaine', chemin: '/en/', reelle: true, genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
+  { nom: 'page d’un arrondissement, une vraie semaine', chemin: '/regarder-le-match/paris/11e/', reelle: true, genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
+  { nom: '« Ton club dans ton agenda », une vraie semaine', chemin: '/agenda/', reelle: true, genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
 ];
 // /mesure.js : 6,7 Ko, 2,6 Ko compressé, une requête.
 const AVEC_LA_MESURE = { requetes: 1, transfere: 3, js: 7 };
@@ -263,17 +289,24 @@ test.beforeAll(async () => {
     sites.at(-1).plein = { dossier: plein };
     await construireLeSiteDExemple(plein, { source: `scenario:${SEMAINE_PLEINE}`, maintenant: Date.parse('2026-10-31T07:00:00Z'), rendu: null, marque });
     sites.at(-1).plein.serveur = await demarrerServeur(await portLibre(), -1, { dossier: plein });
+    // Les pages générées d’une vraie semaine (SEMAINE_REELLE).
+    const reelle = mkdtempSync(path.join(tmpdir(), 'budget-vitesse-'));
+    sites.at(-1).reelle = { dossier: reelle };
+    await construireLeSiteDExemple(reelle, { source: `scenario:${SEMAINE_REELLE}`, maintenant: MAINTENANT_REEL, rendu: null, marque });
+    sites.at(-1).reelle.serveur = await demarrerServeur(await portLibre(), -1, { dossier: reelle });
   }
 });
 // Un même processus de test peut repasser par ce fichier (tests en parallèle : un second lot de ses tests, après un autre
 // fichier) : beforeAll repart alors d’une liste vide, sinon sites[rang] serait encore un serveur arrêté par afterAll
 // (« net::ERR_CONNECTION_REFUSED », vu une fois sous charge).
 test.afterAll(async () => {
-  for (const { dossier, serveur, plein } of sites) {
+  for (const { dossier, serveur, plein, reelle } of sites) {
     await serveur?.arreter();
     rmSync(dossier, { recursive: true, force: true });
-    await plein?.serveur?.arreter();
-    if (plein) rmSync(plein.dossier, { recursive: true, force: true });
+    for (const autre of [plein, reelle].filter(Boolean)) {
+      await autre.serveur?.arreter();
+      rmSync(autre.dossier, { recursive: true, force: true });
+    }
   }
   sites.length = 0;
 });
@@ -294,7 +327,7 @@ test('la semaine pleine : le tableau de l’accueil ne porte que trois matchs et
 for (const [rang, { nom, marque, plus }] of MESURES.entries()) {
   for (const page of PAGES) {
     test(`${page.nom}, ${nom} : dans son budget sur un téléphone`, async ({ browser }) => {
-      const origine = (page.semainePleine ? sites[rang].plein : sites[rang]).serveur.adresse;
+      const origine = (page.semainePleine ? sites[rang].plein : page.reelle ? sites[rang].reelle : sites[rang]).serveur.adresse;
       const { ressources: toutes, ratees, scriptsBloquants } = await mesurer(browser, `${origine}${page.chemin}`);
       expect(ratees).toEqual([]);
       // Une page qui a un budget « après le chargement » (l’accueil et sa scène) : le premier chargement d’un côté, la suite
@@ -322,7 +355,8 @@ for (const [rang, { nom, marque, plus }] of MESURES.entries()) {
       const actif = Boolean(marque.mesure.code);
       expect(ressources.filter((r) => new URL(r.adresse).pathname === '/mesure.js')).toHaveLength(actif ? 1 : 0);
       // Une seule police, le cœur, et rien d’un autre site : ni script, ni style, ni police, ni envoi de la mesure d’audience.
-      expect(ressources.filter((r) => r.type === 'font').map((r) => new URL(r.adresse).pathname)).toEqual(POLICES);
+      // (Sauf le fichier du latin étendu, chargé quand un nom de club donné par l’appli en a une lettre : tests/police.spec.mjs.)
+      expect(ressources.filter((r) => r.type === 'font').map((r) => new URL(r.adresse).pathname)).toEqual(page.polices ?? POLICES);
       expect(ressources.filter((r) => new URL(r.adresse).origin !== origine).map((r) => r.adresse)).toEqual([]);
       expect(scriptsBloquants).toEqual([]);
     });

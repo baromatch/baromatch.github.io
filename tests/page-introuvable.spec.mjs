@@ -96,3 +96,13 @@ test('en couleurs forcées, le titre se lit : la couleur du système, posée sur
   expect(lu.encre).toBe(lu.systeme);
   await expect(page.locator('a.perdu__accueil')).toBeVisible();
 });
+
+// Le sous-bock vierge rejoint celui de la page suivante (styles.css, le passage d’une page à l’autre) : un seul élément visible
+// porte ce nom, sinon le navigateur annule le passage ; aucun avec « réduire les animations ».
+test('le sous-bock vierge voyage vers la page suivante : un seul porte ce nom, aucun avec « réduire les animations »', async ({ page }) => {
+  await page.goto('/une-adresse-qui-n-existe-pas/');
+  const nommes = () => page.evaluate(() => [...document.querySelectorAll('*')].filter((e) => getComputedStyle(e).viewTransitionName !== 'none' && e.checkVisibility()).map((e) => getComputedStyle(e).viewTransitionName).sort());
+  expect(await nommes()).toEqual(['logo', 'sous-bock']);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await nommes()).toEqual([]);
+});

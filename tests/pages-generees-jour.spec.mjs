@@ -181,7 +181,7 @@ test.describe('le contraste de chaque texte, la nuit comme le jour, mesuré', ()
         await ouvrir(onglet, type, largeur);
         const empiles = type.jour ? NUIT : `${NUIT}, ${SUR_UNE_IMAGE}`;
         const mesures = await mesurerLesTextes(onglet, empiles);
-        const peintes = type.jour ? [] : await mesurerAuPixel(onglet, NUIT);
+        const peintes = type.jour ? [] : await mesurerAuPixel(onglet, NUIT, { grandTexte: 'à l’encre' });
         if (type.etat) {
           await type.etat(onglet);
           mesures.push(...await mesurerLesTextes(onglet, empiles));
@@ -648,7 +648,7 @@ test.describe('le contraste peint, texte à 200 %', () => {
         test.setTimeout(120_000);
         await ouvrir(onglet, type, largeur);
         await agrandir(onglet, 200);
-        const mesures = await mesurerAuPixel(onglet, NUIT);
+        const mesures = await mesurerAuPixel(onglet, NUIT, { grandTexte: type.jour ? undefined : 'à l’encre' });
         expect(mesures.length).toBeGreaterThan(type.textes ?? 15);
         infos.annotations.push({ type: 'contraste peint', description: decrireLesPlusFaibles(mesures) });
         expect(lignesTropFaibles(mesures, SEUIL)).toEqual([]);

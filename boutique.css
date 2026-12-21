@@ -43,6 +43,18 @@
 .boutique-promesses strong { display: block; letter-spacing: -0.015em; color: inherit; font-size: 1.5rem; line-height: 0.98; }
 .scene--boutique .scene__mots { position: relative; z-index: 3; margin-top: auto; padding-top: 34px; }
 
+/* La feuille monte plus vite que la scène : le titre sort par le haut avant qu’elle ne l’atteigne (jamais un mot à moitié couvert), et
+   la lampe baisse. La scène s’arrête au bord de la feuille : rien ne repasse dessous. */
+.scene--boutique { clip-path: inset(-20rem -100vw 0); }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scene--boutique .scene__fixe { animation-name: suivre; }
+    .scene--boutique .scene__fixe::after { content: ""; position: absolute; inset: -16rem -100vw 0; z-index: 5; background: var(--nuit); opacity: 0; pointer-events: none; animation: eteindre linear both; animation-timeline: --scene; animation-range: exit 26% exit 72%; }
+  }
+}
+@keyframes suivre { to { transform: translateY(min(35%, 35svh)); } }
+@keyframes eteindre { to { opacity: 1; } }
+
 @media (max-width: 899.98px) and (max-height: 720px) {
   .etiquette__carton { padding: calc(var(--t) * 0.38) 18px 11px; }
   .scene--boutique .boutique-promesses li { padding: 5px 0 6px; font-size: 0.875rem; }

@@ -200,7 +200,8 @@ export const etalDeLaCompetition = (matchs, prochain, { titre, adresse }) => {
     return page ? `<a class="${classe}" href="${page}">${contenu}</a>` : `<span class="${classe}">${contenu}</span>`;
   };
   const jeton = (club, classe) => {
-    const dessin = insigne(club, { taille: TAILLES.liste, fond: 'light' }) || `<span class="jeton__nom" aria-hidden="true">${e(club.court)}</span>`;
+    // Un club dont l’appli ne connaît pas les couleurs : un carton nu, son nom imprimé, comme sur sa page.
+    const dessin = insigne(club, { taille: TAILLES.liste, fond: 'light' }) || svg('jeton__nu', nomImprime(club.court));
     return `<li${classe ? ` class="${classe}"` : ''}>${vers(club, 'jeton', dessin)}</li>`;
   };
   const jetons = [

@@ -1039,15 +1039,16 @@
   if (sieges.length !== 80) return;
   var calme = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
-  // L’ordre de la soirée : un tirage fixe (Park-Miller, graine 11), le même qui a écrit les places du HTML.
-  var graine = 11;
-  var tirage = [];
-  for (var n = 0; n < 80; n += 1) {
-    graine = (graine * 16807) % 2147483647;
-    tirage.push([graine, n]);
-  }
-  tirage.sort(function (a, b) { return a[0] - b[0]; });
-  var ordre = tirage.map(function (t) { return sieges[t[1]]; });
+  // L’ordre de la soirée, le même qui a écrit les places du HTML : les tables du milieu d’abord, les coins à la fin, un
+  // groupe par table ([table, combien ils sont]) ; puis les tabourets restés vides.
+  var GROUPES = [[7, 4], [12, 3], [6, 2], [8, 4], [2, 2], [11, 4], [13, 4], [1, 4], [3, 3], [17, 3],
+    [5, 2], [9, 4], [16, 3], [18, 2], [10, 4], [14, 3], [0, 2], [4, 4], [15, 4], [19, 4]];
+  var ordre = [];
+  [true, false].forEach(function (assis) {
+    GROUPES.forEach(function (g) {
+      [0, 1, 3, 2].forEach(function (place, k) { if (k < g[1] === assis) ordre.push(sieges[g[0] * 4 + place]); });
+    });
+  });
 
   var CAPACITE = 80;
   var ENVOI = 240; // les minutes depuis 17:00 : 21:00

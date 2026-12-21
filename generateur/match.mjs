@@ -45,9 +45,11 @@ const sceneDeLAffiche = (match, contexte) => {
   const t = textes.match;
   const joue = etat === 'avenir' || etat === 'commence';
   const date = (texte) => `<time datetime="${debutDe(match)}">${e(texte)}</time>`;
+  // Pendant le match : « Commencé à 21:00 », dessous et sur le sous-bock, à la place du coup d’envoi à venir.
+  const commence = etat === 'commence' ? [t.commence, `${t.a} ${heureDeParis(match.debut)}`] : null;
   const dit = joue
     ? {
-      quand: date(match.heureConfirmee ? `${t.coupDEnvoi} ${jourEtHeure(match, t)}` : capitale(jourEtHeure(match, t))),
+      quand: date(commence ? commence.join(' ') : match.heureConfirmee ? `${t.coupDEnvoi} ${jourEtHeure(match, t)}` : capitale(jourEtHeure(match, t))),
       verite: soirees.length ? `<a href="#titre-bars">${e(`${accorder(soirees.length, 'bar')} ${soirees.length > 1 ? t.lAnnoncent : t.lAnnonce}, à ${enumerer(villes)}.`)}</a>` : e(`${textes.premiersBars.titreMatch}.`),
     }
     // Reporté ou annulé : ce qui lui arrive d’abord, puis le jour prévu.
@@ -57,7 +59,7 @@ const sceneDeLAffiche = (match, contexte) => {
   const jour = etat === 'commence' ? 'j0 eclipse' : 'j7';
   const affiche = afficheDuMatch(match, { niveau: 'h1', jours: null, classe: `belle--couchee belle--imprime${joue ? '' : ' belle--barree'}`, suite: promesse, eclipse: joue });
   const bande = joue ? '' : `\n<span class="barre" aria-hidden="true">${e(t[`${etat}Court`])}</span>`;
-  const sousBock = !joue ? '' : `\n${resteSurCarton(match, { classe: 'plateau__sb', mots: match.heureConfirmee ? null : t.aConfirmerCourt })}`;
+  const sousBock = !joue ? '' : `\n${resteSurCarton(match, { classe: 'plateau__sb', ...(commence ? { mots: commence, compter: true } : { mots: match.heureConfirmee ? null : t.aConfirmerCourt }) })}`;
   return scene({
     classe: `match ${jour}`,
     lum: joue ? lumiere(match.domicile, match.exterieur) : '',
@@ -144,6 +146,8 @@ export const soireeEnQuatre = (match, textes) => {
     eclipse(lueurDe(match.domicile) ?? SANS_COULEUR, lueurDe(match.exterieur) ?? SANS_COULEUR),
     galet(encreDuMatch(match, { petit: true }), { classe: 'phase phase--carton' }),
   ];
+  // Un match de l’après-midi n’est pas une soirée : « Le match reste. »
+  const apres = dansLaJournee && f.apres.titreJour ? { ...f.apres, titre: f.apres.titreJour } : f.apres;
   const pas = (quand, heure, { titre, texte }, dessin, classe = '') => `<li${classe ? ` class="${classe}"` : ''}><span class="soir__h${heure ? '' : ' soir__h--mot'}">${e(quand)}</span>${dessin}<p><strong>${e(titre)}</strong> ${e(texte)}</p></li>`;
   const heureOuMot = (instant, mot) => (match.heureConfirmee ? [heureDeParis(instant), true] : [mot, false]);
   return `<section class="chap regarder-section fil-soir" aria-labelledby="titre-fil">
@@ -153,7 +157,7 @@ export const soireeEnQuatre = (match, textes) => {
 ${pas(f.avant.mot, false, f.avant, dessins[0])}
 ${pas(...heureOuMot(match.debut - HEURE_MS, f.rappel.mot), f.rappel, dessins[1])}
 ${pas(...heureOuMot(match.debut, f.envoi.mot), f.envoi, dessins[2], 'soir__envoi')}
-${pas(f.apres.mot, false, f.apres, dessins[3])}
+${pas(apres.mot, false, apres, dessins[3])}
 </ol>
 </section>`;
 };
@@ -229,7 +233,7 @@ ${mur}${reste.length ? `${rangs(reste.map((m) => rangDuMatch(m, { avecPage: aUne
 export const corpsDuMatch = (match, recu) => {
   const { textes, marque, fil, liens, vivant, passe, deplace, maintenant, soirees, groupes } = recu;
   const t = textes.match;
-  const etat = passe ? 'passe' : !vivant ? 'disparu' : match.statut ?? (match.debut <= maintenant && match.debut + DUREE_MATCH_MS > maintenant ? 'commence' : 'avenir');
+  const etat = passe ? 'passe' : !vivant ? 'disparu' : match.statut ?? (match.heureConfirmee && match.debut <= maintenant && match.debut + DUREE_MATCH_MS > maintenant ? 'commence' : 'avenir');
   const suivant = deplace ?? recu.prochains[0];
   const parVille = [...groupes].sort((a, b) => combien(b) - combien(a));
   const contexte = { ...recu, t, etat, suivant, groupes: parVille, action: actionDuJour(marque), villes: parVille.map((g) => g.ville.nom) };

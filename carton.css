@@ -17,8 +17,9 @@
 @media (min-width: 960px) { .carton { --tete: max(88px, 5.5rem); } }
 body.carton { background: var(--nuit); }
 .carton main { padding: 0; overflow-x: clip; }
-/* L’en-tête du site, de nuit, posé sur la scène : */
-.carton .entete { position: absolute; inset: 0 0 auto; z-index: 5; --texte: #F7F7F9; --texte-doux: rgba(247, 247, 249, 0.74); --trait: rgba(255, 255, 255, 0.16); --fond: var(--nuit); --menu-bord: rgba(255, 255, 255, 0.36); --menu-survol: rgba(255, 255, 255, 0.1); --champ-bord: rgba(255, 255, 255, 0.36); --focus: var(--ambre); color-scheme: dark; }
+/* L’en-tête du site, de nuit, posé sur la scène ; au-dessus du pied (z-index 6), qui sinon couvrait le bandeau du bas en fin de page : */
+.carton .entete { position: absolute; inset: 0 0 auto; z-index: 7; --texte: #F7F7F9; --texte-doux: rgba(247, 247, 249, 0.74); --trait: rgba(255, 255, 255, 0.16); --fond: var(--nuit); --menu-bord: rgba(255, 255, 255, 0.36); --menu-survol: rgba(255, 255, 255, 0.1); --champ-bord: rgba(255, 255, 255, 0.36); --focus: var(--ambre); color-scheme: dark; }
+.carton .lien-evitement { --focus: var(--ambre); }
 .carton #en-verre stop { stop-color: #FFFFFF; }
 .carton .entete__logo path[stroke="#FFFFFF"] { display: block; }
 

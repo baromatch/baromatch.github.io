@@ -192,7 +192,7 @@ export const pieceEnMain = (n, { adresse, bars = () => 0 }) => {
   const nombre = (classe, dy) => numero(n, { ...place, y: un(place.y + dy) }, classe);
   const voisins = autour.map(({ m, place: p, lisible }) => `<a href="${adresse(m)}" tabindex="-1"${bars(m) ? ' class="est-allume"' : ''}><path id="v${m}" d="${CARTON.arrondissements[m].haut}"/>${lisible ? numero(m, p) : ''}</a>`);
   const allumes = autour.filter(({ m }) => bars(m));
-  return `<div class="tenue${bars(n) ? ' tenue--allumee' : ''}" aria-hidden="true">
+  return `<div class="tenue n${n}${bars(n) ? ' tenue--allumee' : ''}" aria-hidden="true">
 <svg viewBox="${[vue.x, vue.y, vue.l, vue.h].map(un).join(' ')}" focusable="false">
 <defs><clipPath id="creux">${numero(n, place)}</clipPath><path id="face" d="${chemin(poly)}"/><pattern id="fibres" width="86" height="86" patternUnits="userSpaceOnUse"><image href="/img/carton/fibres.svg" width="86" height="86"/></pattern><linearGradient id="lampe" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" class="l1"/><stop offset="1" class="l2"/></linearGradient><radialGradient id="nuit" gradientUnits="userSpaceOnUse" cx="${un(vue.x + vue.l * 0.48)}" cy="${un(vue.y + vue.h * 0.46)}" r="${un(vue.l * 0.74)}"><stop offset=".34" class="n1"/><stop offset=".66" class="n2"/><stop offset="1" class="n3"/></radialGradient></defs>
 <image href="${PLATEAU.adresse}" x="${PLATEAU.x}" y="${PLATEAU.y}" width="${PLATEAU.l}" height="${PLATEAU.h}" preserveAspectRatio="none"/>${allumes.length ? `<g class="lueurs">${allumes.map(({ m }) => `<use href="#v${m}"/>`).join('')}</g>` : ''}<rect class="nuit" x="${PLATEAU.x}" y="${PLATEAU.y}" width="${PLATEAU.l}" height="${PLATEAU.h}"/>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- La politique, règle par règle : tests/pour-les-bars.spec.mjs (POLITIQUE), qui donne aussi l’empreinte du style. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-AZrS7nZodRFPUKH6HbxXYvVS8Cfn/8Ue+WGPY7ih4tM='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-3chG9gueLui1lJOPLqlB+YMoPQwLgaB3IieYRJpEYVk='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>Les soirs de match, ton bar sur Baromatch — Pour les bars</title>
 <meta name="description" content="Baromatch montre ton bar aux fans qui cherchent où regarder le match et garde leurs places. Gratuit pendant le lancement. Propose ton bar.">
 <meta name="robots" content="max-image-preview:large">
@@ -25,7 +25,8 @@
 :where(main svg:not([class])) { width: 1.25em; height: 1.25em; }
 :where(main img) { height: auto; }
 .insecable { white-space: nowrap; }
-.bandeau { position: fixed; visibility: hidden; }
+.bandeau:not(.est-la) { display: none; }
+.pour-bars .feuille:not(.carte-formulaire) { margin-block: 0; }
 .pour-bars[data-attente] > :not(.scene, .contact), .devanture--nuit :is(.devanture__allumee, text) { opacity: 0; }
 .heures { padding: 0; list-style: none; }
 .pour-bars :is(.scene, .nappe, .contact) { --texte: #F7F7F9; --texte-doux: rgba(247, 247, 249, 0.84); --focus: var(--ambre); color-scheme: dark; color: var(--texte); }
@@ -33,14 +34,17 @@
 .pour-bars :is(.nappe__titre, .chap h2, .manchette) { font-size: calc(min(9vw, 4.25rem, 5vw + 1rem) + (1rem - 16px)); font-stretch: 100%; font-variation-settings: "opsz" 72; line-height: 0.98; letter-spacing: -0.035em; }
 .chapo { max-width: 34rem; margin: 14px 0 0; font-size: 1.0625rem; line-height: 1.45; }
 .pour-bars .scene__fixe { display: block; padding-bottom: 20px; background: var(--nuit); animation: none; }
-.ouverture-bars__titre { margin: 8px 0 0; font-size: calc(16.4cqi + (1rem - 16px) * 2.7); line-height: 0.88; letter-spacing: -0.03em; }
-.ouverture-bars__titre span + span { font-size: 0.83em; }
-.devanture { position: relative; isolation: isolate; width: auto; height: clamp(9.5rem, calc(100svh - 30rem), 22rem); aspect-ratio: 1200 / 1020; max-width: calc(100% + 2 * var(--gouttiere)); margin: 8px 50% 0; transform: translateX(-50%); }
-:lang(en) .devanture { height: clamp(9.5rem, calc(100svh - 32.5rem), 22rem); }
+.ouverture-bars__titre { margin: 8px 0 0; font-size: calc(20.4cqi + (1rem - 16px) * 2.7); line-height: 0.88; letter-spacing: -0.03em; }
+.ouverture-bars__titre span + span, :lang(en) .ouverture-bars__titre span:first-child { font-size: 0.735em; }
+:lang(en) .ouverture-bars__titre span + span { font-size: 1em; }
+@media (max-width: 959.98px) { @container (min-width: 17rem) { .ouverture-bars__titre span { white-space: nowrap; } } }
+@media (min-width: 960px) { @container (min-width: 26rem) { .ouverture-bars__titre span { white-space: nowrap; } } }
+.devanture { position: relative; isolation: isolate; width: auto; height: clamp(9.5rem, calc(100svh - 31rem), 22rem); aspect-ratio: 1200 / 1020; max-width: calc(100% + 2 * var(--gouttiere)); margin: 8px 50% 0; transform: translateX(-50%); }
+:lang(en) .devanture { height: clamp(9.5rem, calc(100svh - 33.5rem), 22rem); }
 .devanture :is(img, svg) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .devanture svg { mix-blend-mode: multiply; }
 .devanture text { fill: #14151F; font-weight: 800; font-stretch: 82%; font-variation-settings: "opsz" 96; letter-spacing: -0.02em; text-anchor: middle; }
-.ouverture-bars__valeur { margin: 6px 0 0; font-size: min(1.5625rem, 6.4vw); font-weight: 800; font-stretch: 88%; font-variation-settings: "opsz" 96; line-height: 1.12; letter-spacing: -0.02em; }
+.ouverture-bars__valeur { margin: 6px 0 0; font-size: calc(min(1.375rem, 5.2vw) + (1rem - 16px)); font-weight: 800; font-stretch: 88%; font-variation-settings: "opsz" 96; line-height: 1.12; letter-spacing: -0.02em; }
 .ouverture-bars__texte { max-width: 34rem; margin: 8px 0 0; color: var(--texte-doux); font-size: 1.0625rem; line-height: 1.36; }
 .actions { margin-top: 14px; }
 .capsule { gap: 10px; min-height: 54px; padding: 10px 30px; font-size: 1.125rem; font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; text-align: center; }
@@ -51,14 +55,15 @@
 .ouverture-bars__etat, .ouverture-bars__langue { max-width: 34rem; margin: 10px 0 0; color: var(--texte-doux); font-size: 0.875rem; line-height: 1.4; }
 .ouverture-bars__langue :is(span, a) { display: inline-block; }
 .ouverture-bars__langue a { padding: 12px 0; text-underline-offset: 0.2em; }
+@media (max-width: 22.4em) and (max-height: 36em) { .ouverture-bars__promesse { display: flex; flex-direction: column; align-items: flex-start; } .ouverture-bars__promesse > :is(.ouverture-bars__valeur, .actions) { order: -1; } }
 @media (min-width: 960px) {
   .ouverture-bars .scene__fixe { display: grid; }
   .ouverture-bars__grille { position: relative; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); grid-template-rows: 1fr auto 1fr; column-gap: 24px; }
   .ouverture-bars .titre { align-self: end; }
   .ouverture-bars__promesse { grid-area: 2 / 1; padding-right: 32px; }
   .ouverture-bars .devanture { z-index: -1; grid-area: 1 / 2 / span 3; align-self: center; width: min(58vw, 880px, 118svh); height: auto; max-width: none; margin: 0 0 0 -2vw; transform: none; }
-  .ouverture-bars__valeur { margin-top: 26px; font-size: 1.75rem; }
-  .ouverture-bars__texte { margin-top: 10px; font-size: 1.1875rem; line-height: 1.42; }
+  .ouverture-bars__valeur { margin-top: 24px; font-size: 1.625rem; }
+  .ouverture-bars__texte { max-width: 30rem; margin-top: 10px; font-size: 1.1875rem; line-height: 1.42; }
   .actions { margin-top: 22px; }
   .ouverture-bars__confiance { gap: 6px; margin-top: 22px; font-size: 1.0625rem; }
   .pour-bars .veillee { padding-top: 104px; }
@@ -124,7 +129,7 @@
   "isPartOf": {"@id": "https://baromatch.fr/#site"}, "breadcrumb": {"@id": "https://baromatch.fr/pour-les-bars.html#fil"}, "mainEntity": [
    {"@type": "Question", "name": "Et si un fan ne vient pas\u00a0?", "acceptedAnswer": {"@type": "Answer", "text": "Tu fixes jusqu’à quand une place est gardée\u00a0: le coup d’envoi, 15 ou 30\u00a0minutes après. À cette heure, une place dont l’arrivée n’est pas validée est libérée, et l’Historique compte l’absent."}},
    {"@type": "Question", "name": "Mes clients doivent télécharger une appli\u00a0?", "acceptedAnswer": {"@type": "Answer", "text": "Pour garder une place, oui\u00a0: l’appli Baromatch, gratuite, sur iPhone et Android, bientôt sur l’App Store et Google Play. Pour entrer, non\u00a0: ceux qui n’ont pas l’appli ou pas de réservation entrent comme d’habitude, et ton équipe les compte avec «\u00a0Sans réservation\u00a0», sans compte ni nom."}},
-   {"@type": "Question", "name": "Combien ça coûte\u00a0?", "acceptedAnswer": {"@type": "Answer", "text": "Pour ton bar\u00a0: gratuit pendant le lancement, sans engagement. Aucun paiement tant que tu n’as pas accepté un tarif, et tu arrêtes quand tu veux. Pour tes clients, Baromatch est gratuit\u00a0: ce qu’ils prennent au bar, ils le paient au bar."}},
+   {"@type": "Question", "name": "Combien ça coûte\u00a0?", "acceptedAnswer": {"@type": "Answer", "text": "Pour ton bar\u00a0: gratuit pendant le lancement, sans engagement. Aucun paiement tant que tu n’as pas accepté un tarif, et tu arrêtes quand tu veux. Gratuit pour tes clients\u00a0: ce qu’ils prennent au bar, ils le paient au bar."}},
    {"@type": "Question", "name": "De quoi j’ai besoin\u00a0?", "acceptedAnswer": {"@type": "Answer", "text": "Pour la porte, l’appli Baromatch sur un téléphone, iPhone ou Android. Sans l’appli, tu valides un pass depuis la page Scan de la Console, avec ton compte de patron, en tapant le code du fan. Pour la Console, un navigateur suffit, sur ordinateur ou sur téléphone\u00a0: rien à installer. On t’explique comment installer l’appli quand on te répond."}},
    {"@type": "Question", "name": "Je peux mettre une offre sur une boisson\u00a0?", "acceptedAnswer": {"@type": "Answer", "text": "L’offre du soir est la tienne\u00a0: c’est toi qui la décides et qui la sers. Tu écris un titre et un prix\u00a0: les fans la voient sur la fiche de ton bar, dans l’appli. Sous une offre qui parle d’alcool, l’appli affiche «\u00a0L’abus d’alcool est dangereux pour la santé, à consommer avec modération.\u00a0»"}},
    {"@type": "Question", "name": "Que deviennent les données\u00a0?", "acceptedAnswer": {"@type": "Answer", "text": "Celles des fans\u00a0: tu ne vois jamais leur e-mail, et ton Historique ne garde que des totaux. Ce que tu écris dans le formulaire sert seulement à te répondre\u00a0: tout est expliqué dans la page confidentialité."}}
@@ -155,7 +160,7 @@
 
 <aside class="bandeau" aria-label="Proposer ton bar" data-bandeau inert>
 <div class="bandeau__barre">
-<p class="bandeau__texte">Gratuit, sans engagement<span class="bandeau__plus"> · réponse sous 48&nbsp;h</span></p>
+<p class="bandeau__texte"><span class="bandeau__court">Gratuit au lancement</span><span class="bandeau__long">Gratuit pendant le lancement · réponse sous 48&nbsp;h</span></p>
 <a class="bandeau__action" href="#proposer">Proposer mon bar</a>
 </div>
 </aside>
@@ -164,10 +169,10 @@
   <!-- Dehors, la nuit : la devanture d’un bar, en carton, « Ton bar » imprimé sur l’enseigne. -->
   <section class="ouverture-bars scene" aria-labelledby="titre">
     <div class="scene__fixe"><div class="ouverture-bars__grille page">
-      <div class="titre"><h1 class="ouverture-bars__titre titre__h" id="titre"><span>Les soirs de match,</span> <span>ton bar sur Baromatch.</span></h1></div>
+      <div class="titre"><h1 class="ouverture-bars__titre titre__h" id="titre"><span>Sache qui vient</span> <span>avant le coup d’envoi.</span></h1></div>
       <div class="devanture"><picture><source type="image/avif" srcset="/img/carton/devanture.avif"><img src="/img/carton/devanture.webp" width="1200" height="1020" fetchpriority="high" alt="La devanture d’un bar en carton, la nuit&nbsp;: la salle est allumée, le match est sur l’écran, la porte s’ouvre, et l’enseigne dit «&nbsp;Ton bar&nbsp;»."></picture><svg viewBox="0 0 1200 1020" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><text dy=".32em" font-size="112" transform="matrix(1 -.0081 0 1 587.2 169.5)">Ton bar</text></svg></div>
       <div class="ouverture-bars__promesse">
-        <p class="ouverture-bars__valeur">Sache qui vient avant le coup d’envoi.</p>
+        <p class="ouverture-bars__valeur">Les soirs de match, ton bar sur Baromatch.</p>
         <p class="ouverture-bars__texte">Les fans qui cherchent où voir le match trouveront ton bar dans l’appli. Toi, tu choisis combien de places tu ouvres.</p>
         <div class="actions" data-action><a class="capsule" href="#proposer">Proposer mon bar</a></div>
         <ul class="ouverture-bars__confiance">
@@ -193,7 +198,7 @@
         <div class="veillee__dits" data-max="41 dans le bar à 21:00. 23 arrivés avec Baromatch, 18 sans réservation, 7 encore attendus."><p class="veillee__dit"><strong><span data-v>41</span> dans le bar</strong> à <strong class="salle-soir__heure">21:00</strong>. <span data-v>23</span> <span data-mot>arrivés</span> avec Baromatch, <span data-v>18</span> sans réservation, <span data-v>7</span> encore <span data-mot>attendus</span>.</p></div>
       </div>
       <div class="veillee__salle">
-        <div class="salle" aria-hidden="true"><picture><source type="image/avif" srcset="/img/carton/salle.avif"><img src="/img/carton/salle.webp" width="1200" height="1000" loading="lazy" decoding="async" alt=""></picture><div class="salle__tables"><b><i data-e=a></i><i data-e=s></i><i data-e=g></i><i data-e=a></i></b><b><i data-e=l></i><i data-e=e></i><i data-e=s></i><i data-e=s></i></b><b><i data-e=s></i><i data-e=a></i><i data-e=a></i><i data-e=l></i></b><b><i data-e=a></i><i data-e=g></i><i data-e=s></i><i data-e=l></i></b><b><i data-e=g></i><i data-e=a></i><i data-e=a></i><i data-e=l></i></b><b><i data-e=s></i><i data-e=s></i><i data-e=s></i><i data-e=a></i></b><b><i data-e=a></i><i data-e=l></i><i data-e=a></i><i data-e=a></i></b><b><i data-e=s></i><i data-e=l></i><i data-e=a></i><i data-e=e></i></b><b><i data-e=l></i><i data-e=s></i><i data-e=a></i><i data-e=s></i></b><b><i data-e=l></i><i data-e=g></i><i data-e=l></i><i data-e=a></i></b><b><i data-e=l></i><i data-e=l></i><i data-e=l></i><i data-e=a></i></b><b><i data-e=a></i><i data-e=l></i><i data-e=l></i><i data-e=l></i></b><b><i data-e=l></i><i data-e=l></i><i data-e=e></i><i data-e=a></i></b><b><i data-e=s></i><i data-e=a></i><i data-e=l></i><i data-e=l></i></b><b><i data-e=g></i><i data-e=l></i><i data-e=a></i><i data-e=s></i></b><b><i data-e=l></i><i data-e=s></i><i data-e=l></i><i data-e=s></i></b><b><i data-e=l></i><i data-e=e></i><i data-e=l></i><i data-e=l></i></b><b><i data-e=e></i><i data-e=l></i><i data-e=s></i><i data-e=a></i></b><b><i data-e=a></i><i data-e=a></i><i data-e=l></i><i data-e=a></i></b><b><i data-e=g></i><i data-e=s></i><i data-e=g></i><i data-e=s></i></b></div></div>
+        <div class="salle" aria-hidden="true"><picture><source type="image/avif" srcset="/img/carton/salle.avif"><img src="/img/carton/salle.webp" width="1200" height="1000" loading="lazy" decoding="async" alt=""></picture><div class="salle__tables"><b><i data-e=s></i><i data-e=s></i><i data-e=l></i><i data-e=l></i></b><b><i data-e=g></i><i data-e=g></i><i data-e=g></i><i data-e=g></i></b><b><i data-e=a></i><i data-e=a></i><i data-e=l></i><i data-e=l></i></b><b><i data-e=g></i><i data-e=g></i><i data-e=l></i><i data-e=g></i></b><b><i data-e=l></i><i data-e=l></i><i data-e=l></i><i data-e=l></i></b><b><i data-e=e></i><i data-e=e></i><i data-e=l></i><i data-e=l></i></b><b><i data-e=a></i><i data-e=a></i><i data-e=l></i><i data-e=l></i></b><b><i data-e=a></i><i data-e=a></i><i data-e=a></i><i data-e=a></i></b><b><i data-e=a></i><i data-e=a></i><i data-e=a></i><i data-e=a></i></b><b><i data-e=s></i><i data-e=s></i><i data-e=s></i><i data-e=s></i></b><b><i data-e=s></i><i data-e=s></i><i data-e=s></i><i data-e=s></i></b><b><i data-e=a></i><i data-e=a></i><i data-e=a></i><i data-e=a></i></b><b><i data-e=a></i><i data-e=a></i><i data-e=l></i><i data-e=a></i></b><b><i data-e=a></i><i data-e=a></i><i data-e=a></i><i data-e=a></i></b><b><i data-e=s></i><i data-e=s></i><i data-e=l></i><i data-e=s></i></b><b><i data-e=l></i><i data-e=l></i><i data-e=l></i><i data-e=l></i></b><b><i data-e=s></i><i data-e=s></i><i data-e=l></i><i data-e=s></i></b><b><i data-e=e></i><i data-e=e></i><i data-e=l></i><i data-e=e></i></b><b><i data-e=s></i><i data-e=s></i><i data-e=l></i><i data-e=l></i></b><b><i data-e=l></i><i data-e=l></i><i data-e=l></i><i data-e=l></i></b></div></div>
         <ul class="salle-soir__legende">
           <li><i data-e=e></i>place en ligne</li>
           <li><i data-e=g></i>place gardée</li>
@@ -293,7 +298,7 @@
 
     <section class="marche chap" id="comment" aria-labelledby="titre-marche">
       <h2 id="titre-marche">Pour démarrer</h2>
-      <p class="chapo">Trois étapes, et pas d’inscription en ligne&nbsp;: une personne s’occupe de ton bar avec toi.</p>
+      <p class="chapo marche__chapo">Trois étapes, et pas d’inscription en ligne&nbsp;: une personne s’occupe de ton bar avec toi.</p>
       <ol class="etapes marche__etapes">
         <li><strong>Tu nous écris</strong> <p>Ton bar, ton prénom, ton e-mail, ton quartier&nbsp;: une minute, avec le formulaire en bas de cette page.</p></li>
         <li><strong>On te répond</strong> <p>Par e-mail. On regarde ensemble ta salle, tes écrans, les matchs que tu diffuses, et ce qu’il te faut pour la porte.</p></li>
@@ -314,7 +319,7 @@
         </details>
         <details class="question">
           <summary>Combien ça coûte&nbsp;?</summary>
-          <p>Pour ton bar&nbsp;: gratuit pendant le lancement, sans engagement. Aucun paiement tant que tu n’as pas accepté un tarif, et tu arrêtes quand tu veux. Pour tes clients, Baromatch est gratuit&nbsp;: ce qu’ils prennent au bar, ils le paient au bar.</p>
+          <p>Pour ton bar&nbsp;: gratuit pendant le lancement, sans engagement. Aucun paiement tant que tu n’as pas accepté un tarif, et tu arrêtes quand tu veux. Gratuit pour tes clients&nbsp;: ce qu’ils prennent au bar, ils le paient au bar.</p>
         </details>
         <details class="question">
           <summary>De quoi j’ai besoin&nbsp;?</summary>

@@ -71,9 +71,39 @@ test.describe('« Scanner un pass » ne jette pas la page', () => {
     });
   }
 
+  // La case, transparente, est à la place de son bouton et de sa hauteur : le clavier s’y arrête, le contour se voit autour du bouton, et la
+  // bande du bas ne la couvre pas (tests/bandeau-du-bas.spec.mjs). Un clic au même endroit touche l’étiquette, pas elle.
+  test('chaque case est à la place de son bouton, de 44 à 56 px de haut, et le contour du clavier se voit autour du bouton', async ({ page }) => {
+    for (const [largeur, hauteur] of [[390, 844], [768, 1024], [1440, 900]]) {
+      await ouvrir(page, chemin, largeur, hauteur);
+      await approcherLesOutils(page);
+      for (const id of ['scan', 'apres']) {
+        const [case_, bouton] = await page.evaluate((i) => [document.getElementById(i), document.querySelector(`label[for=${i}]`)].map((e) => { const r = e.getBoundingClientRect(); return { gauche: r.left, haut: r.top, bas: r.bottom, hauteur: r.height, largeur: r.width }; }), id);
+        const ou = `${id}, ${largeur} px : ${JSON.stringify([case_, bouton])}`;
+        expect(case_.hauteur, ou).toBeGreaterThanOrEqual(44);
+        expect(case_.hauteur, ou).toBeLessThanOrEqual(56);
+        expect(Math.abs(case_.gauche - bouton.gauche), ou).toBeLessThanOrEqual(1);
+        expect(Math.abs(case_.bas - bouton.bas), ou).toBeLessThanOrEqual(1);
+        expect(Math.abs(case_.largeur - bouton.largeur), ou).toBeLessThanOrEqual(40);
+        await page.evaluate((i) => {
+          const arrets = [...document.querySelectorAll('a[href], button:not([disabled]), input, summary')].filter((e) => e.checkVisibility({ visibilityProperty: true }));
+          arrets[arrets.findIndex((e) => e.id === i) - 1].focus();
+        }, id);
+        await page.keyboard.press('Tab');
+        await expect(page.locator(`#${id}`)).toBeFocused();
+        const contour = await page.locator(`label[for=${id}]`).evaluate((l) => { const s = getComputedStyle(l); return [s.outlineStyle, parseFloat(s.outlineWidth)]; });
+        expect(contour, `${id} : le contour du clavier`).toEqual(['solid', 3]);
+        await page.keyboard.press('Space');
+        await expect(page.locator(`#${id}`)).toBeChecked();
+        await page.keyboard.press('Space');
+        await expect(page.locator(`#${id}`)).not.toBeChecked();
+      }
+    }
+  });
+
   // L’image de la Console est au-dessus de son bouton : partie vers le haut, on toucherait sans rien voir changer ; la page la ramène, et
   // le bouton reste au-dessus du bandeau du bas. Encore à l’écran, elle ne bouge pas.
-  for (const [largeur, hauteur] of [[390, 844], [1440, 900]]) {
+  for (const [largeur, hauteur] of [[360, 640], [390, 664], [390, 844], [1440, 900]]) {
     test(`« Voir après le match », à ${largeur} × ${hauteur} : l’image partie vers le haut revient sous les yeux, le bouton avec elle ; à l’écran, rien ne bouge`, async ({ page }) => {
       await ouvrir(page, chemin, largeur, hauteur);
       await approcherLesOutils(page);

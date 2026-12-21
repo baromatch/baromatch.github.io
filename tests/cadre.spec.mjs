@@ -282,7 +282,9 @@ test.describe('« Préviens-moi » dans l’en-tête', () => {
       expect(cible, p.chemin).toBe(avecSaListe.includes(p.chemin) ? '#attente' : '/#attente');
       expect(nom.replace(/<[^>]+>/g, ''), p.chemin).toBe(`${TEXTES.action}${TEXTES.actionSuite}`);
     }
-    expect(`${TEXTES.action}${TEXTES.actionSuite}`).toBe('Préviens-moi quand Baromatch arrive');
+    // Le même mot que le bouton ambre des pages (21 décembre 2026) ; le pied garde sa phrase.
+    expect(`${TEXTES.action}${TEXTES.actionSuite}`).toBe('Me prévenir quand Baromatch arrive');
+    expect(TEXTES.pied.attente).toBe('Préviens-moi quand Baromatch arrive');
   });
 
   // Tel qu’il est peint : jamais une surface ambre dans l’en-tête (le seul bouton ambre plein d’une page est le sien, et
@@ -551,7 +553,7 @@ test.describe('la ligne d’état du pied de page suit marque.json', () => {
   // reviennent au propriétaire ; d’ici là, rien plutôt qu’une phrase devenue fausse.
   test('l’appli ouverte : plus de « Préviens-moi » dans l’en-tête ni dans le pied, sur les pages du générateur comme sur celles écrites à la main', async () => {
     const ouverte = { ...MARQUE, appli: { ouverte: true, android: 'https://play.google.com/store/apps/details?id=fr.baromatch.exemple', iphone: '' } };
-    const attente = `${TEXTES.action}${TEXTES.actionSuite}`;
+    const attente = TEXTES.pied.attente;
     const { pages } = await construireEnMemoire({ source: `scenario:${SCENARIO}`, maintenant: MAINTENANT_DU_SCENARIO, racine, contenu: { ...contenuDuScenario(), marque: ouverte } });
     const generees = pagesHtml(pages);
     expect(generees.some((p) => p.contenu.includes('play.google.com/store/apps/details?id=fr.baromatch.exemple')), 'les pages disent « Réserve ta place dans l’appli »').toBe(true);

@@ -53,6 +53,27 @@ test('la feuille : une page, deux pages, puis ce qui tient sur les deux ; ou une
   expect(feuille({ fil: FIL, corps: [pageDeLaFeuille('<p>a</p>'), surLesDeuxPages('<p>c</p>')].join('\n') })).toMatch(/^<div class="feuille feuille--double">[\s\S]*<div class="feuille__page">\n<p>a<\/p>\n<\/div>\n<div class="feuille__large">/);
 });
 
+test('le titre commence sous l’en-tête du site, et le fil tient dans la bande, à toutes les largeurs, texte à 200 % compris', async ({ page: onglet }) => {
+  await onglet.route('**/essai-de-scene/', (route) => route.fulfill({ contentType: 'text/html', body: exemple({ piece: 'essai' }) }));
+  await onglet.goto('/essai-de-scene/');
+  for (const taille of [100, 200]) {
+    await onglet.evaluate((t) => { document.documentElement.style.fontSize = `${t}%`; }, taille);
+    for (const width of [320, 359, 360, 390, 600, 719, 720, 900, 959, 960, 1024, 1440]) {
+      await onglet.setViewportSize({ width, height: 800 });
+      const m = await onglet.evaluate(() => {
+        const cadre = (s) => document.querySelector(s).getBoundingClientRect();
+        const fil = document.querySelector('.feuille__tete ol');
+        return { tete: cadre('.entete').bottom, titre: cadre('h1').top, bande: cadre('.feuille__tete').top, fil: cadre('.feuille__tete ol').top, separateur: getComputedStyle(fil.querySelector('li'), '::after').content };
+      });
+      expect(m.titre, `${width} px, texte à ${taille} %`).toBeGreaterThanOrEqual(m.tete);
+      // Pas de trou : jamais plus de 60 px entre l’en-tête et le titre.
+      expect(m.titre - m.tete, `${width} px, texte à ${taille} %`).toBeLessThanOrEqual(60);
+      expect(m.fil - m.bande, `le fil dans sa bande, ${width} px, texte à ${taille} %`).toBeLessThan(12);
+      expect(m.separateur).toContain('/');
+    }
+  }
+});
+
 test('une page qui porte une affiche de match charge deux-encres.css et reçoit la planche de ses trames, une fois ; les autres, rien', () => {
   const avec = exemple({ piece: 'essai', corps: `${afficheDuMatch(match, { classe: 'belle--petite' })}${afficheDuMatch(match)}` });
   expect(avec).toContain('<link rel="stylesheet" href="/programme.css">\n<link rel="stylesheet" href="/deux-encres.css">');

@@ -140,7 +140,9 @@ a.jeton:is(:hover, :focus-visible, :active) { transform: translateY(-7%); }
 .gestes .regarder-agenda__adresse summary { display: flex; justify-content: space-between; gap: 14px; min-height: 58px; color: var(--nuit); font-size: 1.125rem; font-weight: 700; list-style: none; }
 .gestes .regarder-agenda__adresse summary::-webkit-details-marker { display: none; }
 .gestes .regarder-agenda__adresse p { margin: 0 0 12px; }
-.rang .regarder-compte { font-weight: 650; }
+/* Ce que le match a de plus : sa ligne à lui, aucun point pour la commencer. Un match reporté ou annulé : son jour pâlit. */
+.rang .regarder-compte { display: block; margin-top: 2px; font-size: inherit; font-weight: 700; line-height: 1.2; }
+.rang--hors .rang__quand b { color: var(--texte-doux); }
 .date { display: grid; grid-template-columns: auto 1fr; align-items: end; column-gap: 12px; margin: 34px 0 14px; color: var(--nuit); font-size: 1.375rem; font-weight: 800; font-stretch: 90%; line-height: 1.02; letter-spacing: -0.025em; }
 .date b { grid-area: 1 / 1 / span 2; font-size: 6.5rem; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.76; letter-spacing: -0.05em; }
 .date sup { font-size: 0.32em; letter-spacing: 0; line-height: 1; vertical-align: 1.35em; }
@@ -157,8 +159,14 @@ a.jeton:is(:hover, :focus-visible, :active) { transform: translateY(-7%); }
 .ecurie { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 20px 8px; margin: 22px 0 0; padding: 0; list-style: none; }
 .ecurie a { display: grid; justify-items: center; text-align: center; text-decoration: none; }
 .ecurie svg { width: 64px; height: 64px; margin-bottom: 6px; }
-.ecurie b { font-size: 0.9375rem; font-weight: 750; line-height: 1.12; text-wrap: balance; }
+.ecurie b { font-size: 0.9375rem; font-weight: 750; font-stretch: 84%; line-height: 1.12; text-wrap: balance; }
 .ecurie small { color: var(--texte-doux); font-size: 0.8125rem; }
+
+/* Une tablette debout : l’objet est au milieu, le sous-bock qui compte reste sur son bord. */
+@media (min-width: 560px) and (max-width: 899.98px) {
+  .prochain__reste { right: auto; left: calc(50% + 84px); bottom: 26px; width: 156px; }
+  .prochain:has(.prochain__reste) .prochain__nom { margin-right: 0; }
+}
 
 /* ---------- À l’ordinateur : les mots à gauche, l’objet à droite ---------- */
 @media (min-width: 900px) {
@@ -178,6 +186,11 @@ a.jeton:is(:hover, :focus-visible, :active) { transform: translateY(-7%); }
   .prochain__nom { font-size: 2.25rem; }
   .prochain__nom--long { font-size: 1.75rem; }
   .prochain { font-size: 1.25rem; }
+  .prochain__ou, .prochain .decompte:not(.reste) { font-size: 1.0625rem; }
+  .scene__fait { font-size: 1.125rem; }
+  :is(.p-club, .p-competition, .p-agenda) .scene__phrase { max-width: 27em; font-size: 1.125rem; line-height: 1.4; }
+  :is(.p-club, .p-competition, .p-agenda) .scene__bouton { min-height: 60px; padding: 12px 38px; font-size: 1.25rem; }
+  .scene__etat { font-size: 0.9375rem; }
   .scene__envoyer { font-size: 1.0625rem; }
   /* Entre les mots et l’objet : il mord sur le bord du disque. */
   .prochain__reste { right: -156px; top: 0; bottom: auto; width: 176px; }

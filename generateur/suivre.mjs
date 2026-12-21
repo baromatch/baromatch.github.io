@@ -145,9 +145,11 @@ export const fabriquerLesPagesSuivies = ({ donnees, contenu, cadre, avecPresse =
   const nomCourt = (m) => `${m.domicile.court} – ${m.exterieur.court}`;
   const quandCourt = (m) => (m.heureConfirmee ? `${jourEnLettres(m.debut)} à ${heureDeParis(m.debut)}` : `${jourEnLettres(m.debut)}, heure à confirmer`);
   const heureDe = (m) => (m.heureConfirmee ? heureDeParis(m.debut) : 'heure à confirmer');
-  // Ce qu’on sait d’un match dans la liste : son statut, ou le vrai nombre de ses vrais bars (vers leurs villes).
-  const etatDuMatch = (m) => statutDuMatch(m, textes) || (sansAucunBar || commence(m) ? ''
-    : ` · <span class="regarder-compte">${m.soirees.length ? e(accorder(m.soirees.length, 'bar')) : e(textes.semaine.pasDeBar)}</span>`);
+  // Ce qu’on sait d’un match dans la liste, sur sa ligne à lui : le vrai nombre de ses vrais bars. Un match reporté ou annulé dit son
+  // statut (celui-ci ne se compte pas) ; un match commencé, rien de plus que son heure.
+  const statutDe = (m) => statutDuMatch(m, textes).replace(/^ · /, '');
+  const barsDuMatch = (m) => (sansAucunBar || m.statut || commence(m) ? ''
+    : ` <span class="regarder-compte">${m.soirees.length ? e(accorder(m.soirees.length, 'bar')) : e(textes.semaine.pasDeBar)}</span>`);
 
   // ---------- La scène ----------
   // Le prochain match, sous l’objet, en trois lignes : qui, quand, où. Le bloc entier mène à la page du match, s’il en a une.
@@ -190,10 +192,10 @@ ${compte ? `${compteEnLigne ? LIGNE_DU_DECOMPTE(m) : resteSurCarton(m, { classe:
     const adverse = m.domicile.cle === cle ? m.exterieur : m.domicile;
     const [jour, numero, mois] = jourEnLettres(m.debut).split(' ');
     const date = `<time class="rang__quand" datetime="${debutDe(m)}"><span class="visuellement-cache">${e(capitale(`${jour} ${numero} ${mois}`))}</span><b aria-hidden="true">${e(numero.replace('er', ''))}</b><span aria-hidden="true">${e(jour)}<br>${e(mois)}</span></time>`;
-    const mots = `<span class="rang__match"><span class="regarder-matchs__nom">${a} – ${b}</span> <small class="regarder-matchs__infos"><span class="rang__heure">${e(commence(m) ? depuis(m) : heureDe(m))}</span> ${e(m.competition)}, ${e(lieu)}${etatDuMatch(m)}</small></span>`;
+    const mots = `<span class="rang__match"><span class="regarder-matchs__nom">${a} – ${b}</span> <small class="regarder-matchs__infos"><span class="rang__heure">${m.statut ? statutDe(m) : e(commence(m) ? depuis(m) : heureDe(m))}</span> ${e(m.competition)}, ${e(lieu)}${barsDuMatch(m)}</small></span>`;
     const dedans = affiche ? `<span class="rang__affiche j7" aria-hidden="true">${afficheDuMatch(m, { niveau: 'span', jours: null, classe: 'belle--petite' })}</span> ${date} ${mots}`
       : `${date} ${mots}${insigne(adverse, { taille: TAILLES.liste, fond: FOND_DES_PAGES })}`;
-    const classe = `rang${affiche ? ' rang--affiche' : ''} regarder-matchs__match`;
+    const classe = `rang${affiche ? ' rang--affiche' : ''}${m.statut ? ' rang--hors' : ''} regarder-matchs__match`;
     return `<li id="${ancreDuMatch(m)}">${avecPage.has(m.slug) ? `<a class="${classe}" href="${cheminDuMatch(m)}">${dedans}</a>` : `<span class="${classe}">${dedans}</span>`}</li>`;
   };
   // Le programme par jour : le chiffre du jour en très grand, puis ses heures. La première journée est ouverte (jusqu’à
@@ -205,7 +207,7 @@ ${compte ? `${compteEnLigne ? LIGNE_DU_DECOMPTE(m) : resteSurCarton(m, { classe:
       if (jours.at(-1)?.jour !== jour) jours.push({ jour, matchs: [], avant: jours.reduce((n, j) => n + j.matchs.length, 0) });
       jours.at(-1).matchs.push(m);
     }
-    const ligneDuJour = (m) => rangDuMatch(m, { avecPage: avecPage.has(m.slug), sousUnJour: true, sansCompetition: true, suite: commence(m) ? e(capitale(textes.ceSoir.scene.commence)) : etatDuMatch(m).replace(/^ · /, '') });
+    const ligneDuJour = (m) => rangDuMatch(m, { avecPage: avecPage.has(m.slug), sousUnJour: true, sansCompetition: true, suite: commence(m) ? e(capitale(textes.ceSoir.scene.commence)) : statutDe(m) || barsDuMatch(m).trim() });
     const date = (jour) => {
       const [semaineEnLettres, numero, mois] = jour.split(' ');
       return `<h3 class="regarder-jour date"><span>${e(capitale(semaineEnLettres))}</span> <b>${numero === '1er' ? '1<sup>er</sup>' : e(numero)}</b> <span>${e(mois)}</span></h3>`;
@@ -247,7 +249,7 @@ ${soirees.map((s) => carte(s, de)).join('\n')}
   const enCompte = (matchs, suite, nom = '') => {
     const aJouer = matchs.filter((m) => !commence(m)).length;
     const dit = aJouer ? accorder(aJouer, 'match à venir', 'matchs à venir') : matchs.length ? accorder(matchs.length, 'match en cours', 'matchs en cours') : t.liens.aucun;
-    return `${nom ? `${nom} : ${dit.charAt(0).toLowerCase()}${dit.slice(1)}` : dit}. ${suite}`;
+    return `${nom ? `${nom} : ${dit.charAt(0).toLowerCase()}${dit.slice(1)}` : dit}.${matchs.length ? ` ${suite}` : ''}`;
   };
   const ajouter = (p) => {
     const { carte, image } = p.indexable ? afficheDeLaPage(p.chemin, p.apercu, { images, textes }) : { carte: null, image: null };
@@ -388,7 +390,7 @@ ${lesMots(prochain, '', chemin, { compteEnLigne: true })}`,
 ${feuille({
         fil: fil(etapes),
         pages: [
-          chapitre({ id: 'titre-matchs', titre: remplir(t.titreMatchsCompetition, { nom: competition.nom }), classe: 'chap--ouvre', intro: matchs.length ? enCompte(joues, competition.phrase) : competition.phrase, corps: matchs.length ? parJour(matchs) : `<p class="chap__intro">${e(t.sansMatch)}</p>` }),
+          chapitre({ id: 'titre-matchs', titre: remplir(t.titreMatchsCompetition, { nom: competition.nom }), classe: 'chap--ouvre', intro: joues.length ? enCompte(joues, competition.phrase) : competition.phrase, corps: matchs.length ? parJour(matchs) : `<p class="chap__intro">${e(t.sansMatch)}</p>` }),
           [sectionBars(soirees, `de ${competition.nom}`), sectionClubs, sectionTrouver(null)].filter(Boolean).join('\n'),
         ],
       })}`,

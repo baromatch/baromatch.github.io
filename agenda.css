@@ -4,9 +4,9 @@
 
 /* ---------- Le calendrier de bureau, vu de dessus : un dos de carton, un bloc de feuilles, une bande agrafée ----------
    La boîte est carrée ; la feuille du dessus y tient à sa place (60 % sur 51 %), et l’encre s’y pose. */
-.bloc { display: grid; place-items: center; pointer-events: none; }
+.bloc { display: grid; grid-template: 100% / 100%; place-items: center; pointer-events: none; }
 .bloc::before { content: none; }
-.bloc__pile { position: relative; width: min(118cqi, 122cqb); aspect-ratio: 1; margin: -10% 0; }
+.bloc__pile { position: relative; width: min(118cqi, 122cqb); aspect-ratio: 1; }
 .bloc__pile > * { position: absolute; }
 .bloc__pile::before { content: ""; position: absolute; inset: 20% 4% -6% 18%; border-radius: 42%; background: radial-gradient(closest-side, rgba(3, 3, 5, 0.8) 60%, rgba(3, 3, 5, 0)); }
 /* Le carton : la photo du sous-bock, vue de près (au milieu de sa face, il n’a pas de bord). */
@@ -37,7 +37,7 @@
 /* ---------- L’entrée choisie : une seule à la fois, celle de l’adresse (#club-psg) ; sans choix, toute la Ligue 1 ---------- */
 .p-agenda .chap--entree { padding-top: 40px; }
 .entrees > li { display: none; padding: 20px 0 0; border: 0; border-top: 4px solid var(--nuit); scroll-margin-top: 12px; }
-.entrees > li:target, .entree--toute { display: block; }
+.entrees > :is(li:target, .entree--toute) { display: block; }
 .entrees:has(> li:target) > .entree--toute:not(:target) { display: none; }
 .p-agenda .regarder-carte__nom { display: flex; align-items: center; gap: 16px; font-size: clamp(2.5rem, 11vw, 3.5rem); font-stretch: 78%; line-height: 0.95; }
 .p-agenda .regarder-carte__nom :is(svg, .toute) { flex: none; width: 88px; height: 88px; margin: 0; }

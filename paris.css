@@ -17,7 +17,7 @@
 .tranche use:nth-child(5) { fill: #BC9263; transform: translateY(6.4px); }
 .ville__pieces .dit { font-weight: 700; font-stretch: 100%; font-variation-settings: "opsz" 24; letter-spacing: -0.01em; opacity: 0; }
 .ville .ville__pieces .dit { fill: #F7F7F9; }
-.ville__pieces .dit--invite { opacity: 0.82; }
+.ville__pieces .dit--invite { opacity: 0.94; }
 .ville:has(a:is(:hover, :focus, :active)) .dit--invite { opacity: 0; }
 .ville a:is(:hover, :focus-visible, :active, :focus:not(:has(a:hover) *)) .trou { opacity: 1; }
 .ville a:is(:hover, :focus-visible, :active, :focus:not(:has(a:hover) *)) .ombre { opacity: 0.42; transform: translate(9px, 22px); }
@@ -41,7 +41,7 @@
 .carton.p-paris { --bois: image-set(url(/img/carton/zinc-leger.avif) type("image/avif"), url(/img/carton/zinc-leger.webp) type("image/webp")); --lampe: 50% 45%; }
 .p-paris .titre__h { --haut: 13svh; }
 .p-paris .objet::before { content: none; }
-.p-paris .scene__fixe::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(max(26vw, 230px) 62vh at var(--lampe), rgba(255, 234, 200, 0.17), rgba(255, 234, 200, 0)); }
+.p-paris .scene__fixe::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgba(10, 11, 16, 0.52) 24%, rgba(10, 11, 16, 0) 44%), radial-gradient(max(26vw, 230px) 62vh at var(--lampe), rgba(255, 234, 200, 0.17), rgba(255, 234, 200, 0)); }
 @media (max-width: 899.98px) {
   .p-paris .objet { width: min(103vw, 55svh); margin: auto auto auto 50%; padding-top: 6px; transform: translateX(-50%); }
   .p-paris .scene__mots { padding-top: 12px; }
@@ -56,6 +56,7 @@
 }
 @media (min-width: 900px) {
   .carton.p-paris { --lampe: 73% 45%; }
+  .p-paris .scene__fixe::before { background: radial-gradient(26vw 62vh at var(--lampe), rgba(255, 234, 200, 0.17), rgba(255, 234, 200, 0)); }
   .p-paris .titre__h { --haut: min(13svh, 7.2vw); }
   .p-paris .scene__fixe > .objet { justify-self: end; width: min(56vw, 88svh, 60vw - var(--bord) + 60px); margin: 0 6px 0 0; }
   .ville__pieces .dit--invite { font-size: 24px; }

@@ -315,8 +315,12 @@ test('les pages en anglais au téléphone : le lien de langue, le fil, les match
   await expect(onglet.locator('.regarder-langue a')).toHaveText('English');
   expect(await onglet.locator('.regarder-langue a').evaluate((a) => [a.getAttribute('href'), a.lang, a.hreflang])).toEqual(['/en/', 'en', 'en']);
   await onglet.goto(`${serveur.adresse}/en/`);
-  expect(await onglet.evaluate(() => [document.documentElement.lang, document.querySelector('.entete').lang, document.querySelector('.pied').lang])).toEqual(['en', 'fr', 'fr']);
-  await expect(onglet.locator('.regarder-langue a')).toHaveText('Version française');
+  // Depuis le 21 décembre 2026, l’en-tête et le pied d’une page en anglais sont en anglais ; ce qui y reste en français le dit (lang).
+  expect(await onglet.evaluate(() => [document.documentElement, document.querySelector('.entete'), document.querySelector('.pied')].map((e) => e.closest('[lang]').lang))).toEqual(['en', 'en', 'en']);
+  await expect(onglet.getByRole('navigation', { name: 'Main navigation' })).toHaveCount(1);
+  expect(await onglet.locator('.pied [lang="fr"]').count()).toBeGreaterThan(0);
+  await expect(onglet.locator('.regarder-langue a')).toHaveText('Français');
+  expect(await onglet.locator('.regarder-langue a').evaluate((a) => [a.getAttribute('href'), a.lang, a.hreflang])).toEqual(['/regarder-le-match/paris/', 'fr', 'fr']);
 });
 
 // Aucun bar publié (le dépôt tel quel, sur la copie enregistrée des listes publiques) : « Pas encore de bar » en tête

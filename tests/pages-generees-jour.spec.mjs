@@ -249,6 +249,11 @@ const lireLeFocus = (onglet) => onglet.evaluate(() => {
     .filter((e) => e && visible(e) && contoure(e) && (e === actif || e === actif.nextElementSibling || [...(actif.labels ?? [])].includes(e) || e.matches(':has(:focus-visible)')));
   const peint = candidats[0];
   const quoi = `${actif.tagName.toLowerCase()}${actif.className && typeof actif.className === 'string' ? `.${actif.className.split(' ')[0]}` : ''} « ${(actif.textContent || actif.getAttribute('aria-label') || actif.value || '').trim().slice(0, 30)} »`;
+  // Une pièce de la ville en carton est un dessin : son contour est un trait clair autour de la place qu’elle laisse, sur la table.
+  const place = !peint && actif.closest('svg') && actif.querySelector('.trou');
+  if (place && getComputedStyle(place).stroke !== 'none' && parseFloat(getComputedStyle(place).strokeWidth) >= 2 && Number(getComputedStyle(place).opacity) > 0.9) {
+    return { quoi, contour: getComputedStyle(place).stroke, fond: window.fondPeint(actif.closest('svg'), false) };
+  }
   if (!peint) return { quoi, contour: null };
   return { quoi, contour: getComputedStyle(peint).outlineColor, fond: window.fondPeint(peint, false) };
 });

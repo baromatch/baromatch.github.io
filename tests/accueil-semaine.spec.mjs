@@ -61,6 +61,38 @@ test.describe('le jour, dit comme on le dit', () => {
     expect(controlerLaSemaine(rien)).toEqual([]);
   });
 
+  // Le tableau écrit pour un autre jour que le sien : une première ligne vraie à toute heure, même sans script, à la place
+  // du nombre de matchs ; accueil-nuit.js en fait « Aucun match annoncé ce soir. », ou la phrase du robot un soir qui a eu
+  // ses matchs (« Aucun match ce soir » y serait faux : vu en ligne le 21 décembre 2026, deux matchs commencés).
+  test('le bloc du jour suivant : « Le prochain coup d’envoi », et la phrase d’un soir déjà commencé, avec son jour', () => {
+    const garder = (f) => ({ ...site.donnees, matchs: site.donnees.matchs.filter(f) });
+    const leVendredi = (m) => new Date(m.debut).toISOString().startsWith('2026-10-30');
+    const soir = (b) => b.match(/ data-soir="([^"]*)" data-soir-dit="([^"]*)"/)?.slice(1).map(normaliser) ?? null;
+    // Vendredi, à 8 h et à 20 h 30 (un match commencé, un à venir) : le tableau est au jour même.
+    for (const heure of ['2026-10-30T07:00:00Z', '2026-10-30T19:30:00Z']) {
+      expect(bloc(heure)).not.toMatch(/data-aucun|data-soir=|data-reste[^>]* hidden/);
+    }
+    // Vendredi, 22 h 30 : tous ont commencé, le tableau est au samedi.
+    const entame = bloc('2026-10-30T21:30:00Z');
+    expect(entame).toContain('<p class="tableau__aucun" data-aucun>Le prochain coup d’envoi</p>\n<div class="tableau__tete">');
+    expect(entame).toMatch(/<p class="tableau__reste" data-reste [^>]* hidden>/);
+    expect(soir(entame)).toEqual(['2026-10-30', 'Les matchs de ce soir ont commencé.']);
+    expect(controlerLaSemaine(entame)).toEqual([]);
+    // Un seul match ce soir : en cours, puis fini.
+    const seul = (h) => garder((m) => !leVendredi(m) || new Date(m.debut).toISOString().includes(`T${h}`));
+    expect(soir(bloc('2026-10-30T21:30:00Z', seul('20:05')))).toEqual(['2026-10-30', 'Le match de ce soir a commencé.']);
+    expect(soir(bloc('2026-10-30T21:30:00Z', seul('18:00')))).toEqual(['2026-10-30', 'Fini pour ce soir.']);
+    // Aucun match ce soir (rien, un match reporté, ou des matchs l’après-midi seulement) : la première ligne, sans phrase.
+    const rien = garder((m) => !leVendredi(m));
+    const reporte = { ...site.donnees, matchs: site.donnees.matchs.map((m) => (leVendredi(m) ? { ...m, statut: 'reporte' } : m)) };
+    const apresMidi = garder((m) => new Date(m.debut).toISOString() < '2026-10-31T15:00' || new Date(m.debut).toISOString() > '2026-11-01');
+    for (const [heure, donnees] of [['2026-10-30T21:30:00Z', rien], ['2026-10-30T21:30:00Z', reporte], ['2026-10-31T19:00:00Z', apresMidi]]) {
+      const b = bloc(heure, donnees);
+      expect(b).toContain('data-aucun>Le prochain coup d’envoi</p>');
+      expect(soir(b)).toBeNull();
+    }
+  });
+
   test('jourDit : ce soir, aujourd’hui, demain, ou la date', () => {
     const t = site.contenu.textes.accueil;
     expect(jourDit(Date.parse('2026-10-30T19:00:00Z'), Date.parse('2026-10-30T07:00:00Z'), t)).toBe('ce soir');
@@ -75,6 +107,12 @@ test.describe('la vérité sur les bars', () => {
     const b = bloc('2026-10-31T07:00:00Z');
     expect(phrase(b)).toContain('Aucun bar ne les annonce encore sur Baromatch : chaque match a déjà sa page.');
     expect(b).not.toContain('match__bars');
+    // Un seul match ce jour-là : au singulier.
+    const premier = matchsDeLAccueil(site.donnees, Date.parse('2026-10-31T07:00:00Z'))[0];
+    const seul = bloc('2026-10-31T07:00:00Z', { ...site.donnees, matchs: site.donnees.matchs.filter((m) => m === premier || new Date(m.debut).toISOString() > '2026-11-01') });
+    expect(phrase(seul)).toBe('Aucun bar ne l’annonce encore sur Baromatch : le match a déjà sa page.');
+    const seulAvecUnBar = bloc('2026-10-31T07:00:00Z', { ...site.donnees, matchs: [{ ...premier, soirees: [{ bar: { ville: { nom: 'Paris' } } }] }] });
+    expect(phrase(seulAvecUnBar)).toBe('Ce match a déjà un bar sur Baromatch.');
   });
 
   test('dès qu’un match a un bar, la phrase et la ligne du match le disent : « Un de ces matchs a déjà un bar » puis « 2 de ces matchs ont déjà un bar »', () => {

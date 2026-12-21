@@ -45,7 +45,11 @@ body > .pied { position: relative; z-index: 2; }
 
 /* 1. Le premier écran : l’affiche, celle de l’image de partage. Une table de bois sous une lampe, la question, « Ici. » peint
    en aussi grand que l’écran le permet, et le sous-bock du soir posé dessus : au téléphone, il est le point du « i ».
-   --f : la taille de « Ici. » (sa largeur, ou ce que la hauteur laisse aux mots et au tableau) ; --d : le rond du sous-bock. */
+   --f : la taille de « Ici. » (sa largeur, ou ce que la hauteur laisse aux mots et au tableau) ; --d : le rond du sous-bock.
+   --tete : la hauteur de l’en-tête, 109 px au téléphone, plus haute sous 360 px et de 720 à 959 px : la page commence d’emblée
+   à sa place, sans attendre un script. */
+@media (max-width: 359.98px) { :root { --tete: 160px; } }
+@media (min-width: 720px) and (max-width: 959.98px) { :root { --tete: 146px; } }
 .ici { --vh: 1vh; --f: min(74vw, max(32 * var(--vh), (100 * var(--vh) - 508px) / 1.245)); --d: calc(var(--f) * 0.7); position: relative; isolation: isolate; overflow: clip; padding: calc(max(10px, env(safe-area-inset-top)) + var(--tete, 109px) + 10px) var(--marge) 18px; }
 @supports (height: 1svh) { .ici { --vh: 1svh; } }
 /* La table : une photo ; la nuit la gagne en bas, où l’on lit. */
@@ -143,8 +147,8 @@ body > .pied { position: relative; z-index: 2; }
 /* Le tableau du soir : le vrai bloc que le robot écrit, des lignes réglées au pied de l’affiche, sans boîte. */
 .tableau { display: flex; flex-direction: column; margin: 10px 0 0; padding: 6px 0 0; border-top: 1.5px solid var(--texte); }
 .tableau__corps, .tableau__matchs { display: contents; }
-/* La grande ligne d’abord : le temps qui reste, ou « Aucun match annoncé ce soir. », à la même place et de la même taille : rien
-   ne bouge quand le script choisit. */
+/* La grande ligne d’abord : le temps qui reste, ou ce qu’il en est ce soir (« Aucun match annoncé ce soir. »), à la même place
+   et de la même taille : rien ne bouge quand le script choisit. */
 .tableau__aucun, .tableau__heure { order: -1; }
 /* Les deux couleurs vraies du match du soir (écrites par le robot dans son bloc) : deux écrans qui éclairent la table, un de
    chaque côté. Un soir sans match, le bloc n’en écrit pas : la lampe seule. */
@@ -153,7 +157,6 @@ body > .pied { position: relative; z-index: 2; }
 .tableau__halo--b { cx: 108px; cy: 50px; rx: 58px; ry: 38px; }
 .volets, .tableau__lieu, .sept__jours, .soir ~ .soir__suite { display: none; }
 .soir ~ .tableau__note { display: block; margin: 1px 0 7px; }
-.tableau--demain [data-reste] { display: none; }
 .tableau--passe .rangees, .tableau--passe .soir__suite, .tableau--passe .tableau__note { display: none; }
 .tableau__quand, .tableau__note { margin: 0; color: var(--texte-doux-scene); font-size: 0.8125rem; font-weight: 600; }
 .tableau__aucun, .tableau__reste { margin: 0; font-size: 1.125rem; font-weight: 800; line-height: 1.25; font-variant-numeric: tabular-nums; }
@@ -174,9 +177,12 @@ body > .pied { position: relative; z-index: 2; }
 .sept__lien { color: var(--texte-doux-scene); font-size: 0.875rem; text-decoration: underline; text-underline-offset: 4px; }
 @media (min-width: 60em) { .soir li:nth-child(n + 3) { display: list-item; } }
 
-/* 2. Ta soirée, heure par heure : sa place avant que sa feuille arrive (le plan borné, rien ne déborde). */
-.soiree { display: flow-root; }
-.ciel { position: relative; height: min(78vw, 460px); overflow: hidden; }
+/* 2. Ta soirée, heure par heure : sa place avant que sa feuille arrive (le plan borné, rien ne déborde ; il se montre avec
+   elle, debout). Son étiquette, au bord du premier écran d’un téléphone, y a déjà sa place : rien n’y bouge quand la feuille
+   arrive. Pas de trait : la nuit de la table continue. */
+.soiree { position: relative; display: flow-root; padding: 0 0 8px; }
+.soiree__exemple { width: fit-content; margin: 28px var(--marge) 0; padding: 5px 11px; border-radius: 999px; background: rgba(10, 11, 16, 0.86); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32); font-size: 0.8125rem; font-weight: 600; line-height: 1.2; }
+.ciel { position: relative; height: min(78vw, 460px); overflow: hidden; visibility: hidden; }
 
 /* L’appli, dans son cadre de verre : l’écran entier, « Écran de démonstration » sur le bord du cadre (le récit, la porte). */
 .appli { position: relative; flex: none; width: min(196px, 54vw); margin: 0; container-type: inline-size; }
@@ -211,7 +217,7 @@ body > .pied { position: relative; z-index: 2; }
 
 /* Les grands écrans : les mots à gauche, l’objet à droite, sur la marge du cadre. */
 @media (min-width: 900px) {
-  .ici { --f: min((100vw - 2 * var(--marge) - 452px) / 1.132, (100 * var(--vh) - 148px) / 1.245, 660px); display: grid; grid-template-columns: calc(var(--f) * 1.132) minmax(0, 1fr); grid-template-rows: 1fr repeat(4, auto); column-gap: clamp(40px, 6.4vw, 96px); align-items: end; padding: 100px var(--marge) 34px; }
+  .ici { --f: min((100vw - 2 * var(--marge) - 452px) / 1.132, (100 * var(--vh) - var(--tete, 80px) - 68px) / 1.245, 660px); display: grid; grid-template-columns: calc(var(--f) * 1.132) minmax(0, 1fr); grid-template-rows: 1fr repeat(4, auto); column-gap: clamp(40px, 6.4vw, 96px); align-items: end; padding: calc(var(--tete, 80px) + 20px) var(--marge) 34px; }
   .ici::before { background-position: 50% 57%; background-size: auto 178%; }
   .ici::after { inset: 0; background: linear-gradient(rgba(10, 11, 16, 0) 76%, var(--nuit)), linear-gradient(90deg, rgba(10, 11, 16, 0) 56%, rgba(10, 11, 16, 0.72) 74%); }
   .ici__titre { grid-area: 1 / 1 / -1; margin: 0; }

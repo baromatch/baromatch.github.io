@@ -6,10 +6,11 @@
      18:42 et s’allume arrondissement par arrondissement de 19:30 à 21:00 ; l’horloge bascule à chaque heure.
    La lumière de la ville est crème : c’est un exemple. L’ambre est au visiteur : son geste à 20:15, et sa place, qui
    s’allume en ambre au milieu de la ville crème et le reste jusqu’à 21:00.
-   Seuls transform et opacity s’animent ; rien ne bouge sans le défilement. Le plan vient de piste A (labo du 21 décembre). */
-.soiree { position: relative; padding: 0 0 8px; }
-.soiree__exemple { width: fit-content; margin: 28px var(--marge) 0; padding: 5px 11px; border-radius: 999px; background: rgba(10, 11, 16, 0.86); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32); font-size: 0.8125rem; font-weight: 600; line-height: 1.2; }
-.ciel { position: relative; z-index: 0; height: min(78vw, 460px); overflow: hidden; background: radial-gradient(120% 80% at 70% 38%, #151A2A 0%, var(--nuit) 64%); }
+   Seuls transform et opacity s’animent ; rien ne bouge sans le défilement. */
+/* Sa place et son étiquette sont dans accueil-nuit.css : au téléphone elle se voit déjà au premier affichage, et rien n’y bouge
+   quand cette feuille arrive. --recit dit à accueil-nuit.js qu’elle s’applique. */
+.soiree { --recit: 1; }
+.ciel { position: relative; z-index: 0; height: min(78vw, 460px); overflow: hidden; visibility: visible; background: radial-gradient(120% 80% at 70% 38%, #151A2A 0%, var(--nuit) 64%); }
 .ciel__cam { position: absolute; left: 50%; top: 58%; width: 0; height: 0; perspective: 1400px; }
 .plan3d { --l: min(118vw, 820px); position: absolute; left: calc(var(--l) * -0.55); top: calc(var(--l) * -0.4); width: var(--l); height: calc(var(--l) * 0.7959); font-size: calc(var(--l) / 100); transform-origin: 50% 50%; transform: rotateX(56deg) rotateZ(-14deg); transform-style: preserve-3d; }
 .carte { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; transform: translateZ(-1px); }

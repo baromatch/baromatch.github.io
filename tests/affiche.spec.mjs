@@ -24,6 +24,7 @@ import { chargerLeContenu } from '../generateur/contenu.mjs';
 import { construire } from '../generateur/construire.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
 import { paireDInsignes } from '../generateur/insigne.mjs';
+import { allegerLesTraces } from '../generateur/traces.mjs';
 import { controlerLaPage, texteVisible } from '../generateur/controle.mjs';
 import { MOTS_INTERDITS } from '../generateur/donnees.mjs';
 import { estPermis, fichierDuChemin } from '../generateur/etat.mjs';
@@ -93,7 +94,7 @@ const robotsDe = (p) => p.contenu.match(/<meta name="robots" content="([^"]*)">/
 const lignesDe = (html) => [...sansInsignes(html).matchAll(/<li class="affiche-ligne">[\s\S]*?<time class="affiche-heure[^"]*" datetime="([^"]+)">[^<]*<\/time> <span class="affiche-match">([^<]+)<\/span>/g)].map((m) => `${m[1]} ${m[2]}`);
 // Les lignes des jours de /matchs/ (le bloc du jour et les jours suivants, sans « La semaine d’après », qui mène aux
 // pages des matchs plus lointains), dans le même format.
-const lignesDeLaSemaine = (html) => [...sansInsignes(html).split('aria-labelledby="titre-ensuite"')[0].matchAll(/<li><(?:a|span) class="regarder-matchs__match"(?: href="[^"]*")?>([^<]+?)<\/(?:a|span)> <span class="regarder-matchs__infos"><time datetime="([^"]+)">/g)].map((m) => `${m[2]} ${m[1]}`);
+const lignesDeLaSemaine = (html) => [...sansInsignes(html).split('aria-labelledby="titre-ensuite"')[0].matchAll(/<li(?: class="meme-heure")?><(?:a|span) class="rang regarder-matchs__match"(?: href="[^"]*")?><time class="rang__quand" datetime="([^"]+)">(?:(?!<\/time>)[\s\S])*<\/time> <span class="rang__match">([^<]+?)<small class="regarder-matchs__infos">/g)].map((m) => `${m[1]} ${m[2].replace(/\u00A0/g, ' ')}`);
 // Les modules d’un QR code dessiné par svgDuQr, relus dans son SVG (marge comprise).
 const matriceDuSvg = (svg) => {
   const cote = Number(svg.match(/viewBox="0 0 (\d+) \1"/)[1]);
@@ -187,10 +188,15 @@ test('l’affiche de la semaine : indexable même sans vrai bar publié, contrô
   expect(p.contenu.match(/<h1[\s>]/g)).toHaveLength(1);
   expect(p.contenu).toContain('<h1 class="regarder-titre">L’affiche des matchs de la semaine</h1>');
   expect(p.contenu).toContain('<link rel="stylesheet" href="/affiche.css">');
-  // Aucun script, pas même celui du bloc « Partager » : seulement /mesure.js quand marque.json active la mesure
-  // d’audience (l’affiche compte ses visites comme les autres pages ; rien de ce qu’on y coche ne part), et les données
-  // structurées.
+  // Pas même le script du bloc « Partager » : seulement celui du bouton « Imprimer » (/imprimer.js), /mesure.js quand
+  // marque.json active la mesure d’audience (l’affiche compte ses visites comme les autres pages ; rien de ce qu’on y coche
+  // ne part), et les données structurées. /imprimer.js ouvre la fenêtre d’impression et rien d’autre : il ne lit, n’envoie
+  // ni ne garde rien.
+  const impression = readFileSync(path.join(racine, 'imprimer.js'), 'utf8').replace(/^\s*\/\/.*$/gm, '');
+  expect(impression).toContain('window.print()');
+  expect(impression).not.toMatch(/fetch|XMLHttpRequest|sendBeacon|WebSocket|Storage|indexedDB|cookie|location|\.src\b|createElement|import|innerHTML|value|checked/);
   expect([...p.contenu.matchAll(/<script\b([^>]*)>/g)].map((m) => m[1])).toEqual([
+    ' src="/imprimer.js" defer',
     ...(mesureDuSite().active ? [baliseDeLaMesure(mesureDuSite()).replace(/^<script|><\/script>$/g, '')] : []), ' type="application/ld+json"',
   ]);
 
@@ -311,7 +317,8 @@ test('l’affiche d’un bar publié : noindex, sa prochaine soirée, ses soiré
   expect(sansInsignes(p.contenu)).toContain('<span class="affiche-prochain__match">PSG – Barça</span> <span class="affiche-prochain__quand">Samedi 24 octobre · <time class="affiche-heure" datetime="2026-10-24T21:00:00+02:00">21:00</time></span>');
   // Le prochain match a sa paire d’insignes, comme l’en-tête d’une page de match : 58 px, sur le papier (fond clair).
   const psgBarca = site.donnees.matchs.find((m) => m.slug === 'psg-barca-2026-10-24');
-  expect(p.contenu).toContain(`<span class="affiche-prochain__match">${paireDInsignes(psgBarca.domicile, psgBarca.exterieur, { taille: 58, fond: 'light' })}PSG – Barça</span>`);
+  // La page allège les tracés des insignes (traces.mjs) : la même paire, allégée pareil.
+  expect(p.contenu).toContain(`<span class="affiche-prochain__match">${allegerLesTraces(paireDInsignes(psgBarca.domicile, psgBarca.exterieur, { taille: 58, fond: 'light' }))}PSG – Barça</span>`);
   expect(lignesDe(p.contenu)).toEqual(['2026-10-25T20:45:00+01:00 PSG – OL']);
   // L’appli n’est pas ouverte : aucune place promise.
   expect(p.contenu).toContain('Nos soirées de match sont sur Baromatch.');
@@ -330,7 +337,7 @@ test('l’affiche d’un bar publié : noindex, sa prochaine soirée, ses soiré
 });
 
 test('le jour même : « Ce soir, on diffuse le match. » ; l’appli ouverte : « Garde ta place sur Baromatch. »', async () => {
-  const ouverte = { ...contenu, marque: { ...contenu.marque, appli: { ouverte: true, android: 'https://magasin.exemple/baromatch-android', iphone: '' } } };
+  const ouverte = { ...contenu, marque: { ...contenu.marque, appli: { ouverte: true, android: 'https://play.google.com/store/apps/details?id=fr.baromatch.app', iphone: '' } } };
   const site = await enMemoire({ maintenant: Date.parse('2026-10-24T08:00:00Z'), avec: ouverte });
   const p = pageDe(site, AFFICHE_DU_ZINC);
   expect(p.contenu).toContain('<h3 class="affiche-titre">Ce soir, on diffuse le match.</h3>');
@@ -388,27 +395,36 @@ test('l’Action installe l’encodeur avec le rendu des images, et enregistre l
   expect(action).toContain("grep -vqE '^(matchs|regarder-le-match|bar|ce-soir|en|agenda)/|^sitemap\\.xml$|^index\\.html$'");
 });
 
-test('la semaine (/matchs/) mène à l’affiche de ses matchs, par un lien seul, juste avant « Toutes les villes »', async () => {
-  const semaine = pageDe(await enMemoire(), '/matchs/').contenu;
-  expect(semaine).toContain(`<p class="regarder-suite"><a href="${OUVERTE}">Tu tiens un bar\u00A0? L’affiche des matchs de la semaine, à imprimer</a></p>
-<p class="regarder-retour"><a href="/regarder-le-match/">Toutes les villes</a></p>`);
+test('la semaine (/matchs/) mène à l’affiche de ses matchs, par un lien seul, qui ferme la page après « Toutes les villes »', async () => {
+  // Le bloc de l’affiche : une feuille en petit et ses mots, tout entier un seul lien.
+  const unSeulLien = (contenu) => {
+    const corps = contenu.split('<main')[1].split('</main>')[0];
+    expect(corps.split(`href="${OUVERTE}"`)).toHaveLength(2);
+    const bloc = corps.match(/<section class="nappe nappe--affiche" aria-labelledby="titre-affiche">[\s\S]*?<\/section>/)?.[0];
+    expect(bloc).toBeTruthy();
+    expect(bloc).toContain(`<a class="page" href="${OUVERTE}">`);
+    expect(bloc).toContain('<small>Tu tiens un bar\u00A0?</small> <strong class="nappe__titre" id="titre-affiche">L’affiche de la semaine</strong>');
+    const retour = '<p class="regarder-retour"><a href="/regarder-le-match/">Toutes les villes</a></p>';
+    expect(corps).toContain(retour);
+    expect(corps.indexOf(retour)).toBeLessThan(corps.indexOf(bloc));
+    expect(corps.slice(corps.indexOf(bloc) + bloc.length)).not.toContain('<section');
+  };
+  unSeulLien(pageDe(await enMemoire(), '/matchs/').contenu);
   // Sans vrai bar publié aussi : l’affiche est ouverte à tous les bars.
-  expect(pageDe(await enMemoire({ avec: sansBarPublie }), '/matchs/').contenu).toContain(`<a href="${OUVERTE}">`);
+  unSeulLien(pageDe(await enMemoire({ avec: sansBarPublie }), '/matchs/').contenu);
 });
 
-// Sans « Partager mon badge » (retiré tant qu’aucun bar n’est publié : tests/badge.spec.mjs), le lien de l’affiche est en
-// haut de la page, à côté de « Proposer mon bar » : ce qu’un bar peut faire tout de suite, sans compte, même avant de
-// nous écrire. Après l’envoi, « C’est envoyé. » y renvoie aussi (tests/pour-les-bars.spec.mjs). Avant le formulaire, le
-// lien est deux fois depuis le 15 décembre 2026 : ce raccourci du haut de page, puis la pièce « L’affiche de la semaine »
-// du kit du soir de match, qui dit ce qu’elle est (tests/affiche-story.spec.mjs).
-test('la page des bars mène à l’affiche de la semaine, en haut de page à côté de « Proposer mon bar », puis dans le kit', () => {
+// Le 21 décembre 2026 (deuxième passage), « Pour les bars » montre l’affiche dans le kit du soir de match, avec la pièce
+// en image : un lien avant le formulaire (le raccourci du haut de page n’y est plus), et « C’est envoyé. » y renvoie.
+test('la page des bars mène à l’affiche de la semaine, dans le kit, avant le formulaire ; puis après l’envoi', () => {
   const html = readFileSync(path.join(racine, 'pour-les-bars.html'), 'utf8');
-  const lien = '<a class="lien-affiche" href="/matchs/affiche/">Affiche gratuite pour ton comptoir, sans compte</a>';
+  const lien = '<a class="kit__lien" href="/matchs/affiche/">Imprimer l’affiche</a>';
   const avant = html.slice(0, html.indexOf('id="proposer"'));
-  expect(avant.split('href="/matchs/affiche/"')).toHaveLength(3);
-  expect(avant.indexOf(lien)).toBeLessThan(avant.indexOf('<a class="kit__lien" href="/matchs/affiche/">Imprimer l’affiche</a>'));
-  expect(html).toContain(`<a class="capsule" href="#proposer">Proposer mon bar</a>\n          ${lien}`);
-  expect(html.indexOf(lien)).toBeLessThan(html.indexOf('id="titre-marche"'));
+  expect(avant.split('href="/matchs/affiche/"')).toHaveLength(2);
+  expect(avant).toContain(lien);
+  expect(avant.indexOf('id="titre-kit"')).toBeLessThan(avant.indexOf(lien));
+  expect(avant.indexOf(lien)).toBeLessThan(avant.indexOf('id="titre-marche"'));
+  expect(html.slice(html.indexOf('id="proposer"'))).toContain('<a href="/matchs/affiche/">imprime l’affiche gratuite des matchs de la semaine</a>');
 });
 
 // ---------- Dans le navigateur ----------

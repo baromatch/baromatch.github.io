@@ -229,8 +229,11 @@ ${affiches.map(affiche).join('\n')}
   };
   const titres = deJour ? s.duJour : s;
   const lignesDuTitre = !ceSoir.length ? (fini ? s.titreFini : s.titreRien) : avecBars.length ? titres.titreBars : ceSoir.length === 1 ? titres.titreUn : titres.titre;
+  // Tous les matchs de la table au même coup d’envoi : la scène le porte (j0). À l’heure dite, decompte.js met ses affiches dans la nuit et
+  // le sous-bock dit « Commencé à 21:00 », sur une page restée ouverte. À des heures différentes, il ne saurait pas laquelle éteindre.
+  const ensemble = joues.length > 0 && joues.every((m) => m.heureConfirmee && !commence(m) && m.debut === joues[0].debut);
   const laScene = scene({
-    classe: 'soir',
+    classe: ensemble ? 'soir j0' : 'soir',
     lum: affiches.length ? lumiere(affiches[0].domicile, affiches[0].exterieur) : '',
     dedans: `${titreEnLignes(lignesDuTitre)}
 ${laTable}

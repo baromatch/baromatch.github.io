@@ -161,8 +161,8 @@ export const fabriquerLesPages = ({
   // matchs du PSG et où les voir » si la page du PSG montre un vrai bar, sinon « Les matchs du PSG ».
   const aVenir = donnees.matchs.filter(enCoursOuAVenir);
   const clubsAvecPage = clubsDesPages({ matchs: donnees.matchs, maintenant, suivre: contenu.suivre ?? TEXTES_SUIVRE, clubs: contenu.clubs, anciens: anciens.clubs ?? [] });
-  const suivis = (match) => [lienDuClub(clubsAvecPage.get(match.domicile.cle), undefined, { avecBars: clubAvecBars(match.domicile.cle, aVenir) }),
-    lienDuClub(clubsAvecPage.get(match.exterieur.cle), undefined, { avecBars: clubAvecBars(match.exterieur.cle, aVenir) }),
+  const suivis = (match) => [lienDuClub(clubsAvecPage.get(match.domicile.cle), undefined, { avecBars: clubAvecBars(match.domicile.cle, aVenir), court: match.domicile.court }),
+    lienDuClub(clubsAvecPage.get(match.exterieur.cle), undefined, { avecBars: clubAvecBars(match.exterieur.cle, aVenir), court: match.exterieur.court }),
     lienDeLaCompetition(match.competition, undefined, { avecBars: competitionAvecBars(match.competition, aVenir) })]
     .filter(Boolean);
 

@@ -153,6 +153,8 @@ export const lignesDuNom = (nom, { place = 62, haut = 25 } = {}) => {
 
 // ---------- L’affiche ----------
 
+// Un nom si long que, couchée, l’affiche doit le serrer pour qu’il ne touche ni l’heure ni l’anneau (« Borussia Mönchengladbach »).
+const LONG = 54;
 const ELOIGNEMENT = 20;
 const departDeLaTrame = (large) => { const t = (100 + (4.6 + large - 50 + ELOIGNEMENT) / 0.65) / 200; const i = DEPARTS.findIndex((d) => d >= t - 0.05); return i < 0 ? DEPARTS.length - 1 : i; };
 // Les jours qui restent sont une classe, j0 (ce soir) à j14, sur l’affiche ou sur ce qui la porte : les deux disques se rapprochent.
@@ -160,25 +162,44 @@ const departDeLaTrame = (large) => { const t = (100 + (4.6 + large - 50 + ELOIGN
 // « eclipse » au coup d’envoi. jours : null si c’est la scène qui le porte. niveau : la balise des deux noms (h1 sur la page du
 // match ; span dans un lien). suite : la fin cachée du titre. eclipse : l’anneau est dessiné, prêt pour le coup d’envoi.
 export const classeDuJour = (jours) => `j${Math.max(0, Math.min(14, Math.round(jours)))}`;
-const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
-const jourEtMois = (debut) => { const [j, m] = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'numeric' }).format(debut).split('/'); return [String(Number(j)), MOIS[Number(m) - 1]]; };
+const MOIS = {
+  fr: ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'],
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+};
+const jourEtMois = (debut, langue) => { const [j, m] = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'numeric' }).format(debut).split('/'); return [String(Number(j)), MOIS[langue][Number(m) - 1]]; };
 // Ce que dit le milieu, sur deux lignes : l’heure (« 20 », « 45 ») ; pas encore confirmée, le jour (« 3 », « janv. »).
-export const heureOuJour = (match, mois = MOIS) => (match.heureConfirmee ? heureDeParis(match.debut).split(':') : jourEtMois(match.debut).map((v, i) => (i ? mois[MOIS.indexOf(v)] : v)));
-export const afficheDuMatch = (match, { niveau = 'span', jours = 7, classe = '', suite = '', eclipse = false, mois = MOIS } = {}) => {
+export const heureOuJour = (match, langue = 'fr') => (match.heureConfirmee ? heureDeParis(match.debut).split(':') : jourEtMois(match.debut, langue));
+// L’heure se lit comme une heure, du premier coup d’œil : deux nombres l’un sur l’autre sont un score. En français, un « h » en haut à
+// droite du premier (« 20ʰ », « 45 ») ; en anglais, une ligne et ce qui la suit (« 8:45 », « pm »). Dans la boîte du dessin : les
+// chiffres font 67 de haut ; bord, la droite d’un nombre écrit au milieu.
+const bord = (t) => [...t].reduce((s, c) => s + LARGEURS[c] * 50, 0) - 1.5;
+const CORPS_DU_H = 60;
+const heureEnFrancais = ([haut, bas]) => ({
+  boite: '-44 -1 88 145', gros: [[haut, 67], [bas, 141]],
+  signe: `<text x="${n1(bord(haut) + 17)}" y="42.5" font-size="${CORPS_DU_H}">h</text>`,
+});
+const heureEnAnglais = ([haut, bas]) => {
+  const texte = `${((Number(haut) + 11) % 12) + 1}:${bas}`;
+  // La même boîte pour toutes les heures (« 8:45 ») : « 1:30 » ne grossit pas ; plus large seulement pour « 12:30 ».
+  const large = Math.max(154, Math.round([...texte].reduce((s, c) => s + LARGEURS[c] * 100 - 3, 0)));
+  return { boite: `-${n1(large / 2)} -1 ${large} 112`, gros: [[texte, 67]], signe: `<text x="-1.5" y="108" font-size="48" letter-spacing="-1">${Number(haut) < 12 ? 'am' : 'pm'}</text>`, classe: ' heure--en' };
+};
+const jourSansHeure = ([jour, mois]) => ({ boite: '-44 -1 88 145', gros: [[jour, 67], [mois, 112, ' font-size="42" letter-spacing="-1"']], signe: '' });
+export const afficheDuMatch = (match, { niveau = 'span', jours = 7, classe = '', suite = '', eclipse = false, langue = 'fr' } = {}) => {
   const p = encresDuMatch(match.domicile, match.exterieur);
   const noms = [['a', match.domicile.court], ['b', match.exterieur.court]].map(([c, nom]) => ({ c, ...lignesDuNom(nom) }));
   const [da, db] = noms.map((v) => departDeLaTrame(v.large));
   const nom = (v) => `<span class="nom nom--${v.c} n${v.rang}">${v.lignes.map((l) => `<span>${e(l)}</span>`).join(' ')}</span>`;
-  // Sans heure confirmée : le jour, qu’on connaît ; jamais une heure devinée.
-  const [haut, bas] = heureOuJour(match, mois);
   const milieu = nuitDuMilieu(p);
-  // L’heure : un cheveu de chaque encre à ses bords, comme deux passages qui ne tombent jamais pile.
-  const petit = match.heureConfirmee ? '' : ' font-size="42" letter-spacing="-1"';
-  const chiffres = `<svg class="heure" viewBox="-44 -1 88 145" focusable="false">${[[-0.9, 0.7, p.a.encre], [0.9, -0.7, p.b.encre], [0, 0, RESERVE]].map(([x, y, c]) => `<g fill="${c}" text-anchor="middle"><text x="${n1(x - 1.5)}" y="${n1(67 + y)}">${haut}</text><text x="${n1(x - 1.5)}" y="${n1((petit ? 112 : 141) + y)}"${petit}>${e(bas)}</text></g>`).join('')}</svg>`;
+  // Sans heure confirmée : le jour, qu’on connaît ; jamais une heure devinée.
+  const dit = (!match.heureConfirmee ? jourSansHeure : langue === 'en' ? heureEnAnglais : heureEnFrancais)(heureOuJour(match, langue));
+  // L’heure : un cheveu de chaque encre à ses bords, comme deux passages qui ne tombent jamais pile ; son « h », une fois, en réserve.
+  const passage = ([x, y, c]) => `<g fill="${c}" text-anchor="middle">${dit.gros.map(([texte, base, plus = '']) => `<text x="${n1(x - 1.5)}" y="${n1(base + y)}"${plus}>${e(texte)}</text>`).join('')}${x ? '' : dit.signe}</g>`;
+  const chiffres = `<svg class="heure${dit.classe ?? ''}" viewBox="${dit.boite}" focusable="false">${[[-0.9, 0.7, p.a.encre], [0.9, -0.7, p.b.encre], [0, 0, RESERVE]].map(passage).join('')}</svg>`;
   // L’anneau du coup d’envoi : une moitié par club, dans l’encre du poster (une encre de nuit : sa seconde couleur, ou le carton).
   const vive = ({ encre, seconde }) => (luminance(encre) >= 0.02 ? encre : seconde && luminance(seconde) >= 0.02 ? seconde : CARTON);
   const anneau = eclipse ? `<svg class="anneau" viewBox="-100 -100 200 200" focusable="false"><circle r="96" fill="#0A0B10"/><g fill="none" stroke-width="7"><path d="M0-96A96 96 0 0 0 0 96" stroke="${vive(p.a)}"/><path d="M0-96A96 96 0 0 1 0 96" stroke="${vive(p.b)}"/></g></svg>` : '';
-  return `<${niveau === 'span' ? 'span' : 'div'} class="${['belle', jours !== null && classeDuJour(jours), classe].filter(Boolean).join(' ')}">`
+  return `<${niveau === 'span' ? 'span' : 'div'} class="${['belle', jours !== null && classeDuJour(jours), noms.some((v) => v.lignes.length > 1) && 'belle--serree', noms.some((v) => v.large > LONG) && 'belle--longue', classe].filter(Boolean).join(' ')}">`
     + `<span class="tirage" aria-hidden="true">${plaque('a', p.a, da)}${plaque('b', p.b, db)}<span class="croisee"><svg viewBox="-1 -1 2 2" focusable="false"><circle r="1" fill="${milieu}"/></svg></span>${anneau}${chiffres}</span>`
     + `<${niveau} class="belle__noms${niveau === 'h1' ? ' regarder-titre' : ''}">${nom(noms[0])}<span class="visuellement-cache"> – </span>${nom(noms[1])}${suite ? `<span class="visuellement-cache">${e(suite)}</span>` : ''}</${niveau}>`
     + `</${niveau === 'span' ? 'span' : 'div'}>`;

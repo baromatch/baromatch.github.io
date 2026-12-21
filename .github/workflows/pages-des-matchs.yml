@@ -1,7 +1,7 @@
 # Les pages « Où regarder le match » : la semaine (matchs/), une page par match, les villes (regarder-le-match/), une
 # page et un badge par vrai bar (bar/), « Ce soir » (ce-soir/), les pages en anglais (en/), les agendas (agenda/ et le
-# fichier de chaque match), les affiches à imprimer (matchs/affiche/ et celle de chaque vrai bar), l’image de partage
-# des pages de match, de ville, de bar, de « Ce soir » et de l’affiche de la semaine, le plan du site, et le bloc
+# fichier de chaque match), les affiches à imprimer (matchs/affiche/ et celle de chaque vrai bar), l’image qu’un lien
+# envoyé montre (partage.jpg, à côté de chaque page qui a la sienne : generateur/partage.mjs), le plan du site, et le bloc
 # « Les matchs de la semaine » de l’accueil (index.html, entre ses deux repères, et rien d’autre de la page).
 # Le générateur (generateur/construire.mjs, Node seul ; seuls le rendu des images de partage et l’encodeur des QR codes
 # s’installent, dans generateur/images) les écrit d’après les listes publiques de l’appli ; cette Action le lance

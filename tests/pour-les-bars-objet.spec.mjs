@@ -116,6 +116,9 @@ for (const [nom, chemin] of [['en français', FR], ['en anglais', EN]]) {
   test.describe(`les boutons pleins, ${nom}`, () => {
     test('un seul bouton plein ambre sur la page, « Proposer mon bar » du premier écran ; l’envoi est de nuit sur le papier, le bandeau de papier sur la nuit, du rayon de la capsule', async ({ page }) => {
       await ouvrir(page, chemin, 390, 844);
+      // Le bandeau n’est dans la page qu’une fois la salle et le bouton partis : on y descend, puis on lit tout.
+      await page.evaluate(() => document.querySelector('.conditions').scrollIntoView());
+      await expect(page.locator('.bandeau')).toHaveClass(/est-la/);
       const lu = await page.evaluate((ambre) => {
         const dedans = (e) => e.closest('.pied, .lien-evitement');
         const pleins = [...document.querySelectorAll('a, button, input, [role=button]')].filter((e) => !dedans(e) && getComputedStyle(e).backgroundColor === ambre)

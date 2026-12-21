@@ -22,11 +22,6 @@
   .titre__h > .titre__moitie { --haut: 8.4svh; }
 }
 
-/* Le fil dans la bande de tête : sur une ligne, sans la marge que programme.css donne à un fil posé en bas d’une feuille ; il ne
-   passe à la ligne que pour un texte agrandi (carton.css). */
-.feuille__tete .regarder-fil ol { margin: 0; }
-@container (min-width: 19.01rem) { .feuille__tete .regarder-fil ol { flex-wrap: nowrap; } }
-
 /* ---------- Le prochain match, sous l’objet : qui, quand, où ; à droite, posé sur le coin de l’objet, le sous-bock qui compte ---------- */
 .prochain { position: relative; width: 100%; font-size: 1rem; font-weight: 700; line-height: 1.2; }
 .prochain .regarder-quand { display: grid; justify-items: start; gap: 4px; margin: 0; }
@@ -36,16 +31,19 @@
 .prochain__nom::after { content: ""; position: absolute; z-index: 1; inset: -6px -8px; }
 a.prochain__nom:hover { color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .prochain__ou { color: rgba(247, 247, 249, 0.84); font-size: 0.9375rem; font-weight: 550; }
-.prochain__reste { position: absolute; right: -8px; bottom: 34px; width: 124px; pointer-events: none; }
+/* Accroché au nom, pas à la date : avec un texte agrandi, il ne couvre qu’eux deux, l’objet et sa marge. */
+.prochain__reste { position: absolute; right: -8px; bottom: calc(100% - 37px); width: 124px; pointer-events: none; }
 .prochain .decompte:not(.reste) { min-height: 1.3em; margin: 4px 0 0; color: rgba(247, 247, 249, 0.84); font-size: 0.9375rem; font-weight: 550; line-height: 1.3; }
 /* Le fait d’abord, puis l’appli ; le bouton et WhatsApp côte à côte ; l’état de l’appli dessous. */
 /* Au-dessus de l’ombre de l’objet (position). */
-:is(.p-club, .p-competition, .p-agenda) .scene__mots { position: relative; grid-template-columns: auto minmax(0, 1fr); gap: 5px 20px; padding-top: 10px; }
-:is(.p-club, .p-competition, .p-agenda) .scene__mots > :not(.scene__bouton, .scene__envoyer) { grid-column: 1 / -1; }
+:is(.p-club, .p-competition, .p-agenda) .scene__mots { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 5px 20px; padding-top: 10px; }
+:is(.p-club, .p-competition, .p-agenda) .scene__mots > :not(.scene__bouton, .scene__envoyer) { flex: 1 0 100%; max-width: 100%; }
 .scene__fait { margin: 3px 0 0; font-size: 1rem; font-weight: 750; line-height: 1.3; }
+/* Sans match au programme : la phrase passe sous l’objet, pas dessus. */
+.scene__mots > .scene__fait:first-child { padding-top: 12px; }
 .scene__fait a { display: inline-block; padding: 10px 0; color: inherit; text-decoration-thickness: 2px; text-underline-offset: 5px; }
-:is(.p-club, .p-competition, .p-agenda) .scene__phrase { font-size: 1rem; line-height: 1.32; }
-.scene__envoyer { display: inline-flex; align-items: center; align-self: center; min-height: 44px; margin-top: 6px; color: var(--blanc-nuit); font-size: 0.9375rem; font-weight: 700; line-height: 1.2; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+:is(.p-club, .p-competition, .p-agenda) .scene__phrase { max-width: min(24em, 100%); font-size: 1rem; line-height: 1.32; }
+.scene__envoyer { display: inline-flex; flex: 0 1 auto; align-items: center; min-height: 44px; margin-top: 6px; color: var(--blanc-nuit); font-size: 0.9375rem; font-weight: 700; line-height: 1.2; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .scene__envoyer:hover { color: var(--blanc-nuit); text-decoration-thickness: 3px; }
 .scene__etat { margin: 3px 0 0; color: rgba(247, 247, 249, 0.82); font-size: 0.8125rem; font-stretch: 96%; line-height: 1.35; }
 .scene__etat a { color: inherit; }
@@ -65,10 +63,10 @@ a.prochain__nom:hover { color: inherit; text-decoration: underline; text-decorat
 
 /* ---------- Une compétition : ses clubs sur la table ----------
    --pas : la place d’un disque, la plus grande qui tient (en largeur, --c places ; en hauteur, --r rangs), 44 px au moins. */
-.etal { display: grid; place-items: center; margin: 8px 0 2px; }
+.etal { display: grid; place-items: center; margin: 14px 0 2px; }
 .p-competition .etal { min-height: calc(var(--r) * 36.5px); }
 .etal::before { content: none; }
-.etal--c4 { --c: 4; --h: 2; --devant: 1 / span 8; --sb: 2; --grand: 1.7; }
+.etal--c4 { --c: 4; --h: 2; --devant: 1 / span 8; --sb: 1.62; --grand: 1.62; --large: 86cqi; }
 .etal--c6 { --c: 6; --h: 3; --devant: 3 / span 8; --sb: 2.35; --grand: 2.05; }
 .etal--c8 { --c: 8; --h: 3; --devant: 5 / span 8; --sb: 2.3; --grand: 1.9; }
 .etal--r2 { --r: 2; }
@@ -77,7 +75,7 @@ a.prochain__nom:hover { color: inherit; text-decoration: underline; text-decorat
 .etal--r5 { --r: 5; }
 .etal--r6 { --r: 6; }
 .etal--r7 { --r: 7; }
-.etal__table { display: grid; --pas: max(38px, min(calc(95cqi / var(--c)), calc(100cqb / (var(--r) * 0.95)))); }
+.etal__table { display: grid; --pas: max(38px, min(calc(var(--large, 95cqi) / var(--c)), calc(100cqb / (var(--r) * 0.95)))); }
 .etal__clubs { grid-area: 1 / 1; display: grid; grid-template-columns: repeat(calc(var(--c) * 2), calc(var(--pas) / 2)); grid-auto-rows: calc(var(--pas) * 0.95); margin: 0; padding: 0; list-style: none; }
 /* La place du devant : les disques se rangent autour. */
 .etal__clubs::after { content: ""; grid-column: var(--devant); grid-row: calc(var(--r) - var(--h) + 1) / span var(--h); }
@@ -107,6 +105,9 @@ a.jeton:is(:hover, :focus-visible, :active) { transform: translateY(-7%); }
 .etal__envoi { grid-area: 1 / 1; place-self: end center; width: calc(var(--pas) * var(--sb)); margin-bottom: calc(var(--pas) * (var(--h) * 0.475 - var(--sb) * 0.57 - 0.1)); rotate: -3deg; pointer-events: none; }
 
 /* ---------- La feuille ---------- */
+/* Ses pages sont des conteneurs : une ligne se range selon la place qu’elle a vraiment, texte agrandi compris (la fin du fichier). */
+:is(.p-club, .p-competition, .p-agenda) .feuille__page { container-type: inline-size; }
+:is(.p-club, .p-competition, .p-agenda) .chap h2 { font-size: clamp(min(2rem, 12.4vw), 9vw, 3.25rem); }
 /* Un match du club : le jour en grand, l’adversaire en gras, et son seul disque ; le prochain, son affiche. */
 .p-club .rang { grid-template-columns: 6.9rem minmax(0, 1fr) auto; min-height: 82px; }
 .p-club .rang__quand b { font-size: 3.125rem; }
@@ -127,20 +128,25 @@ a.jeton:is(:hover, :focus-visible, :active) { transform: translateY(-7%); }
 .mois { width: 100%; border-collapse: collapse; border-bottom: 1.5px solid var(--nuit); table-layout: fixed; text-align: center; }
 .mois caption { padding: 0 0 8px; font-size: 1.375rem; font-weight: 750; letter-spacing: -0.02em; text-align: left; }
 .mois th { height: 32px; border-top: 1.5px solid var(--nuit); font-size: 0.875rem; font-weight: 750; }
-.mois td { height: 34px; padding: 0; border-top: 1px solid var(--filet); color: var(--texte-doux); font-size: 0.9375rem; vertical-align: middle; }
-.mois td[data-j]::before { content: attr(data-j); }
+.mois td { height: 34px; padding: 0; border-top: 1px solid var(--filet); color: var(--texte-doux); font-size: min(0.9375rem, 5.6cqi); vertical-align: middle; }
+.mois td[data-j]:empty::before { content: attr(data-j); }
 .mois a { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 66px; color: var(--nuit); text-decoration: none; }
-.mois b { font-size: 1.125rem; font-weight: 800; line-height: 1; }
+.mois b { font-size: min(1.125rem, 6.4cqi); font-weight: 800; line-height: 1; }
 .mois a :is(svg, i) { width: 36px; height: 36px; }
 .mois a i { border-radius: 50%; background: var(--nuit); }
 .mois a:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
-.mois .est-auj { box-shadow: inset 0 0 0 2px var(--nuit); border-radius: 50%; }
+/* Aujourd’hui (decompte.js) : le chiffre, cerclé à la main, à l’encre. */
+.mois .est-auj { position: relative; color: var(--nuit); font-weight: 800; }
+.mois .est-auj::after { content: ""; position: absolute; left: 50%; top: 50%; width: 32px; height: 29px; border: 2px solid currentColor; border-radius: 52% 48% 55% 45% / 48% 56% 44% 52%; transform: translate(-50%, -50%) rotate(-8deg); pointer-events: none; }
+.mois .mois__match.est-auj::after { top: 14px; width: 34px; height: 25px; }
 /* L’adresse à copier : une ligne réglée comme les autres, qui s’ouvre. */
 .gestes .regarder-agenda__adresse { margin: 0; border-top: 1.5px solid var(--nuit); }
 .gestes .regarder-agenda__adresse summary { display: flex; justify-content: space-between; gap: 14px; min-height: 58px; color: var(--nuit); font-size: 1.125rem; font-weight: 700; list-style: none; }
 .gestes .regarder-agenda__adresse summary::-webkit-details-marker { display: none; }
 .gestes .regarder-agenda__adresse p { margin: 0 0 12px; }
-.rang .regarder-compte { font-weight: 650; }
+/* Ce que le match a de plus : sa ligne à lui, aucun point pour la commencer. Un match reporté ou annulé : son jour pâlit. */
+.rang .regarder-compte { display: block; margin-top: 2px; font-size: inherit; font-weight: 700; line-height: 1.2; }
+.rang--hors .rang__quand b { color: var(--texte-doux); }
 .date { display: grid; grid-template-columns: auto 1fr; align-items: end; column-gap: 12px; margin: 34px 0 14px; color: var(--nuit); font-size: 1.375rem; font-weight: 800; font-stretch: 90%; line-height: 1.02; letter-spacing: -0.025em; }
 .date b { grid-area: 1 / 1 / span 2; font-size: 6.5rem; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.76; letter-spacing: -0.05em; }
 .date sup { font-size: 0.32em; letter-spacing: 0; line-height: 1; vertical-align: 1.35em; }
@@ -154,15 +160,37 @@ a.jeton:is(:hover, :focus-visible, :active) { transform: translateY(-7%); }
 .pli .date { margin: 0; font-size: 1.125rem; }
 .pli .date b { min-width: 1.05em; font-size: 3.25rem; }
 .pli small { margin-left: auto; color: var(--texte-doux); font-size: 0.9375rem; }
-.ecurie { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 20px 8px; margin: 22px 0 0; padding: 0; list-style: none; }
+.ecurie { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(76px, 4.75rem), 1fr)); gap: 20px 8px; margin: 22px 0 0; padding: 0; list-style: none; }
 .ecurie a { display: grid; justify-items: center; text-align: center; text-decoration: none; }
 .ecurie svg { width: 64px; height: 64px; margin-bottom: 6px; }
-.ecurie b { font-size: 0.9375rem; font-weight: 750; line-height: 1.12; text-wrap: balance; }
+.ecurie b { font-size: 0.9375rem; font-weight: 750; font-stretch: 84%; line-height: 1.12; text-wrap: balance; }
 .ecurie small { color: var(--texte-doux); font-size: 0.8125rem; }
+
+/* Texte agrandi : le jour, puis le match dessous, sur toute la largeur ; aucun mot n’est coupé. */
+@container (max-width: 16rem) {
+  :is(.p-club, .p-competition) .rang { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; padding: 14px 0; }
+  :is(.p-club, .p-competition) .rang__quand { grid-row: 1; }
+  :is(.p-club, .p-competition) .rang > :is(.insigne, .insignes) { grid-area: 1 / 2; }
+  :is(.p-club, .p-competition) .rang .rang__match { grid-area: 2 / 1 / auto / -1; }
+  .p-club .rang--affiche .rang__affiche { grid-area: auto / 1 / auto / -1; width: 148px; }
+  .p-club .rang--affiche .rang__quand, .p-club .rang--affiche .rang__match { grid-area: auto / 1 / auto / -1; }
+  .date b { font-size: 4.25rem; }
+  .pli summary { flex-wrap: wrap; padding: 10px 0; }
+  .pli small { margin-left: 0; }
+}
+
+/* Une tablette debout : l’objet est au milieu, le sous-bock qui compte reste sur son bord. */
+@media (min-width: 560px) and (max-width: 899.98px) {
+  .prochain__reste { right: auto; left: calc(50% + 84px); bottom: calc(100% - 45px); width: 156px; }
+  .prochain:has(.prochain__reste) .prochain__nom { margin-right: 0; }
+}
 
 /* ---------- À l’ordinateur : les mots à gauche, l’objet à droite ---------- */
 @media (min-width: 900px) {
-  :is(.p-club, .p-competition, .p-agenda) .scene__fixe { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; column-gap: 24px; padding-inline: max(40px, calc((100vw - 1240px) / 2)) 0; padding-bottom: 40px; }
+  /* Le deuxième rang de pages garde son filet : carton.css ne l’ôte qu’aux deux premières. */
+  .feuille--double > .feuille__page:nth-of-type(n + 4) > :first-child.chap h2 { border-top: 4px solid var(--nuit); }
+  /* Les mots commencent sur l’axe du logo, comme sur toutes les pages ; l’objet garde la moitié droite de l’écran. */
+  :is(.p-club, .p-competition, .p-agenda) .scene__fixe { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; column-gap: 24px; padding-inline: max(var(--gouttiere), calc((100vw - var(--page)) / 2)) max(0px, calc((100vw - 1640px) / 2)); padding-bottom: 40px; }
   :is(.p-club, .p-competition, .p-agenda) :is(.titre, .scene__mots) { grid-column: 1; width: auto; margin: 0; padding: 0; }
   :is(.p-club, .p-competition, .p-agenda) .titre { align-self: end; }
   :is(.p-club, .p-competition, .p-agenda) .titre__h { margin: 0; }
@@ -172,10 +200,16 @@ a.jeton:is(:hover, :focus-visible, :active) { transform: translateY(-7%); }
   .titre__h > .titre__moitie { --haut: 17svh; }
   .titre__h > .titre__lieu { --haut: 11svh; }
   :is(.p-club, .p-competition, .p-agenda) .objet { grid-area: 1 / 2 / span 2; align-self: stretch; margin: 0; }
+  .disque { place-items: center; }
   .disque__pile { width: min(98cqi, 108cqb); }
   .prochain__nom { font-size: 2.25rem; }
   .prochain__nom--long { font-size: 1.75rem; }
   .prochain { font-size: 1.25rem; }
+  .prochain__ou, .prochain .decompte:not(.reste) { font-size: 1.0625rem; }
+  .scene__fait { font-size: 1.125rem; }
+  :is(.p-club, .p-competition, .p-agenda) .scene__phrase { max-width: 27em; font-size: 1.125rem; line-height: 1.4; }
+  :is(.p-club, .p-competition, .p-agenda) .scene__bouton { min-height: 60px; padding: 12px 38px; font-size: 1.25rem; }
+  .scene__etat { font-size: 0.9375rem; }
   .scene__envoyer { font-size: 1.0625rem; }
   /* Entre les mots et l’objet : il mord sur le bord du disque. */
   .prochain__reste { right: -156px; top: 0; bottom: auto; width: 176px; }

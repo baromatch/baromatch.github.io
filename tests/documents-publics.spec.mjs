@@ -18,7 +18,7 @@ import { EMPREINTES, FORMES, NOMS, PROTECTIONS, empreinte, fuites as chercherLes
 // ---------- Les fichiers publiés ----------
 
 // Les binaires (images, film, police) ne se lisent pas comme du texte ; package-lock.json n’a que des paquets publics.
-const BINAIRE = /\.(?:png|jpe?g|webp|gif|ico|mp4|webm|woff2?|pdf)$/i;
+const BINAIRE = /\.(?:png|jpe?g|webp|avif|gif|ico|mp4|webm|woff2?|pdf)$/i;
 const ECARTES = new Set(['package-lock.json']);
 const CE_FICHIER = 'tests/documents-publics.spec.mjs';
 
@@ -198,6 +198,14 @@ test('la recherche trouve chaque forme, chaque protection, une empreinte et un n
   expect(fuites('essai.txt', seuil, { exceptions })).toEqual([]);
   expect(fuites('essai.txt', `${seuil}\n${seuil}`, { exceptions })).toEqual(['seuil : 2 trouvé(s), 1 permis (lignes 1, 2)']);
   expect(fuites('essai.txt', 'Rien.', { exceptions })).toEqual(['seuil : 0 trouvé(s), 1 permis (lignes —)']);
+});
+
+// Une photo AVIF n’est pas lue comme du texte (ses octets y dessinent des mots au hasard) : c’est donc bien une photo, pas un texte
+// qui en porterait le nom.
+test('chaque fichier .avif est une image AVIF', () => {
+  const photos = TOUS_LES_FICHIERS.filter((fichier) => /\.avif$/i.test(fichier));
+  expect(photos.length).toBeGreaterThan(0);
+  expect(photos.filter((fichier) => readFileSync(path.join(racine, fichier)).subarray(4, 12).toString('latin1') !== 'ftypavif')).toEqual([]);
 });
 
 for (const fichier of FICHIERS) {

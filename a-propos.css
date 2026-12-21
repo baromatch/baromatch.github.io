@@ -5,6 +5,15 @@
    la porte est ouverte et rien ne bouge. Le mouvement vient après, en transform et opacity seulement.
    La page est un conteneur : ses seuils sont en rem, ils suivent la taille du texte (tests/pages-du-jour.spec.mjs).
    Repère des images : celui de la caméra, 1400 × 1120 ; le milieu de la porte est à 47,52 % et 47,5 %, son seuil à 64 %. */
+/* Des colonnes réglées (elles étaient dans carton.css, une seule page les a). */
+.trois { display: grid; margin: 34px 0 0; padding: 0; list-style: none; }
+.trois > li { padding: 16px 0 22px; border-top: 1.5px solid var(--nuit); }
+.trois h3 { margin: 0 0 6px; font-size: 1.5rem; font-weight: 800; font-stretch: 90%; line-height: 1.08; letter-spacing: -0.025em; text-wrap: balance; }
+.trois p { margin: 0; color: var(--texte-doux); text-wrap: pretty; }
+@media (min-width: 900px) {
+  .trois:not(.trois--deux) { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 32px; margin-top: 64px; }
+  .trois--deux { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+}
 
 .carton .entete { position: static; }
 .apropos { container: apropos / inline-size; }
@@ -14,30 +23,30 @@
 /* --l : la largeur de l’image de la caméra (889 px au plus : jamais plus grande que ses pixels) ; --fin : cette largeur une fois
    sur le seuil ; --x et --y : où est la porte ; --cy : où elle arrive ; --a et --pente : l’ouverture de la lumière ;
    --ecart : du seuil à la première ligne de la phrase. */
-.porte { --l: min(132vw, 889px); --fin: var(--l); --x: 50vw; --y: calc(var(--l) * 0.364 + 6px); --cy: var(--y); --a: 36.7deg; --pente: 1.34; --ecart: 58px; position: relative; background: var(--nuit); color: var(--blanc-nuit); }
+.porte { --l: min(132vw, 850px); --fin: var(--l); --x: 50vw; --y: calc(var(--l) * 0.364 + 6px); --cy: var(--y); --a: 36.7deg; --pente: 1.34; --ecart: max(58px, var(--fin) * 0.066); position: relative; background: var(--nuit); color: var(--blanc-nuit); }
 .porte__scene { position: relative; overflow: hidden; padding-top: calc(var(--cy) + var(--fin) * 0.1314 + var(--ecart)); }
 .porte__salle, .porte__facade { position: absolute; left: calc(var(--x) - var(--l) * 0.4752); top: calc(var(--y) - var(--l) * 0.38); width: var(--l); aspect-ratio: 5 / 4; transform-origin: 47.52% 47.5%; }
 .porte__scene img { position: absolute; max-width: none; }
 .porte__salle img { left: 37.857%; top: 13.393%; width: 19.286%; height: 57.143%; }
-/* La même image, deux fois : le mur, percé à la porte et à l’imposte (on voit la salle derrière), et la porte fermée. */
-.porte__mur, .porte__fermee { left: 9.286%; top: 0; width: 81.429%; height: 100%; }
+/* Dessous, toujours là et toujours peinte : la façade porte ouverte (.porte__ouverte), l’image fixe. Dessus, tant que la porte n’est
+   pas ouverte, ce qui la cache : la même image deux fois, le mur percé à la porte et à l’imposte, et la porte fermée. */
+.porte__ouverte, .porte__mur, .porte__fermee { left: 9.286%; top: 0; width: 81.429%; height: 100%; }
 .porte__mur { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 39.25% 30.76%, 54.61% 30.4%, 54.43% 63.48%, 39.56% 64.06%, 39.25% 30.76%, 0 0, 39.4% 22.05%, 54.5% 21.85%, 54.42% 26.38%, 39.5% 26.6%, 39.4% 22.05%, 0 0); }
 .porte__fermee { clip-path: polygon(39.25% 21%, 54.61% 21%, 54.43% 63.48%, 39.56% 64.06%); }
-/* La porte qui s’ouvre : trois images côte à côte, et dessous la lumière sur la table ; sur le seuil, une image plus fine. */
+/* La porte qui s’ouvre : trois images côte à côte, et sous elles, dans le même fichier, la lumière sur la table. */
 .porte__battant { position: absolute; left: 37.857%; top: 26.429%; width: 20%; height: 45.893%; overflow: hidden; }
 .porte__battant img { left: 0; top: 0; width: 300%; height: 178.56%; }
 .porte__rayon { position: absolute; left: 23.571%; top: 63.929%; width: 50.714%; height: 36.071%; overflow: hidden; }
 .porte__rayon img { left: 0; top: 0; width: 118.4%; height: 227.2%; transform: translateY(-56.003%); }
-.porte__fermee, .porte__battant { display: none; }
-.porte__ouverte { left: 25.714%; top: 8.036%; width: 43.571%; height: 67.857%; }
-@media (min-width: 900px) { .porte__ouverte { left: 9.286%; width: 81.429%; } }
+.porte__mur, .porte__fermee, .porte__battant, .porte__rayon { display: none; }
+
 .porte__enseigne { position: absolute; inset: 0; width: 100%; height: 100%; }
 .porte__enseigne text { fill: #14151F; fill-opacity: 0.9; font-family: "Bricolage Grotesque", "Bricolage repli", sans-serif; font-size: 50px; font-weight: 800; font-stretch: 80%; font-variation-settings: "opsz" 96; letter-spacing: -0.02em; text-anchor: middle; }
-/* La lumière qui sort : un éventail, du seuil au papier de la page, dont les bords s’adoucissent en s’éloignant ; à gauche, l’ombre
-   du battant. Dedans, une nappe claire qui avance vers nous ; tout près du seuil, la chaleur de la salle. */
-.porte__lumiere { --masque: conic-gradient(at 47.83% 0.25%, #000 calc(268.8deg - var(--a)), transparent calc(271.2deg - var(--a))), conic-gradient(at 52.15% 0, transparent calc(88.8deg + var(--a)), #000 calc(91.2deg + var(--a))), conic-gradient(at 48.18% 4.69%, #000 255deg, transparent 261deg); position: absolute; left: -95.357%; top: 63.571%; width: 285.714%; height: 142.857%; overflow: hidden; clip-path: polygon(0 34%, 47% 0, 53% 0, 100% 34%, 100% 100%, 0 100%); -webkit-mask-image: var(--masque); mask-image: var(--masque); -webkit-mask-composite: source-in; mask-composite: intersect; }
+/* La lumière qui sort : un éventail, du pied du seuil au papier de la page, dont les bords s’adoucissent en s’éloignant ; à
+   gauche, l’ombre du battant. Dedans, une nappe claire qui avance vers nous ; tout près du seuil, la chaleur de la salle. */
+.porte__lumiere { --masque: conic-gradient(at 47.83% 0.25%, #000 calc(268.8deg - var(--a)), transparent calc(271.2deg - var(--a))), conic-gradient(at 52.58% 1.62%, transparent calc(88.8deg + var(--a)), #000 calc(91.2deg + var(--a))), conic-gradient(at 47.69% 4.31%, #000 255deg, transparent 261deg); position: absolute; left: -95.357%; top: 63.571%; width: 285.714%; height: 142.857%; overflow: hidden; clip-path: polygon(48.08% 2.12%, 52.58% 1.62%, 100% 36%, 100% 100%, 0 100%, 0 20%, 47.69% 4.31%); -webkit-mask-image: var(--masque); mask-image: var(--masque); -webkit-mask-composite: source-in; mask-composite: intersect; }
 .porte__lumiere div { height: 100%; background: linear-gradient(var(--papier) 84%, #F6D9B2 91%, rgba(222, 170, 110, 0.5) 96%, rgba(190, 140, 90, 0)); }
-.porte__lumiere::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(255, 205, 142, 0.72), rgba(255, 222, 178, 0.42) 3.4%, rgba(255, 236, 210, 0) 11%); }
+.porte__lumiere::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(255, 205, 142, 0.72) 1.8%, rgba(255, 222, 178, 0.42) 5%, rgba(255, 236, 210, 0) 12%); }
 /* La phrase prend la forme de la lumière : ses lignes s’élargissent avec elle ; plus bas, là où la lumière tient toute la
    largeur, son papier descend aussi loin que la phrase. */
 .manchette.porte__phrase { position: relative; margin: 0; padding: 0 max(var(--gouttiere), calc((100vw - 1128px) / 2)) 34px; background: linear-gradient(transparent calc((50vw - var(--fin) * 0.0614) / var(--pente) - var(--ecart) + 30px), var(--papier) 0); color: var(--nuit); font-size: clamp(1.75rem, 9.2vw, 3rem); line-height: 1; letter-spacing: -0.03em; text-align: center; text-wrap: wrap; }
@@ -50,8 +59,12 @@
 .apropos__ouverture { position: relative; z-index: 1; padding-top: 12px; padding-bottom: 26px; }
 .apropos__ouverture .surtitre { margin: 0; color: inherit; font-size: 0.9375rem; font-weight: 700; line-height: 1.4; letter-spacing: 0; }
 .apropos__titre > span + span { margin-top: 0.04em; }
+/* Une ligne reste une ligne dans la police de secours, plus large : rien ne bouge quand la vraie arrive (texte agrandi, elle se coupe). */
+@container apropos (min-width: 20rem) { .apropos__titre > span { white-space: nowrap; } }
 .apropos__mots { margin-top: 14px; }
-.apropos__entrees { display: flex; flex-wrap: wrap; align-items: end; gap: 6px 28px; margin: 14px 0 0; padding: 0; list-style: none; }
+@media (min-width: 600px) { .apropos__mots .scene__phrase { max-width: 34em; } }
+.apropos__entrees { display: flex; flex-wrap: wrap; align-items: end; gap: 6px 20px; margin: 14px 0 0; padding: 0; list-style: none; }
+.apropos__entrees li { display: grid; justify-items: start; }
 .apropos__entrees li:first-child { flex: 1 0 100%; }
 .apropos__entrees li:first-child .apropos__qui { display: none; }
 .apropos__entrees .scene__bouton { margin: 0; }
@@ -62,7 +75,8 @@
 .porte :focus-visible { outline: 3px solid var(--blanc-nuit); outline-offset: 3px; }
 
 /* ---------- Le jour : la lumière de la porte est devenue la feuille ---------- */
-.feuille--jour { width: 100%; margin: 0; padding-inline: max(var(--gouttiere), calc((100vw - 1128px) / 2)); border-radius: 0; box-shadow: none; }
+/* Un pixel sur la scène : entre les deux, aucun trait de nuit. */
+.feuille--jour { width: 100%; margin: -1px 0 0; padding-inline: max(var(--gouttiere), calc((100vw - 1128px) / 2)); border-radius: 0; box-shadow: none; }
 .apropos .nappe__titre { font-size: clamp(2rem, 9vw, 3.25rem); font-stretch: 100%; font-variation-settings: normal; line-height: 0.98; letter-spacing: -0.03em; }
 .apropos .chap h2.apropos__rubrique { padding-top: 12px; font-size: 1.0625rem; line-height: 1.3; letter-spacing: -0.01em; }
 .apropos__fondateur.chap--ouvre { padding-top: 26px; }
@@ -80,7 +94,7 @@
 .apropos__deux p + p { margin-top: 10px; }
 
 /* ---------- L’appli, dans la nuit ---------- */
-.apropos .apropos__appli { margin: 0; background: var(--nuit); }
+.apropos .apropos__appli { margin: 0; padding: clamp(36px, 7vw, 96px) 0; background: var(--nuit); }
 .apropos__appli .apropos__lead { max-width: 30em; margin: 16px 0 0; font-size: 1.125rem; line-height: 1.42; text-wrap: pretty; }
 .apropos__ecrans { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; margin: 44px 0 0; padding: 0; list-style: none; }
 .apropos__ecran { container-type: inline-size; }
@@ -96,6 +110,9 @@
 .apropos__ecran strong { color: var(--blanc-nuit); font-weight: 750; }
 /* Chaque légende à côté de son écran dès qu’elle a la place ; 212 px au plus : l’écran n’est jamais plus grand que son fichier. */
 @container colonne (max-width: 41.74rem) {
+  .apropos__ecrans { gap: 24px; margin-top: 28px; }
+  .apropos__cote-bar { font-size: 0.9375rem; }
+  .apropos__note { margin-top: 18px; font-size: 0.875rem; line-height: 1.4; }
   @container (min-width: 21rem) {
     .apropos__ecran figure { grid-template-columns: min(9.5rem, 212px) minmax(0, 1fr); align-items: start; }
     .apropos__cadre { width: 100%; }
@@ -126,14 +143,15 @@
 }
 @container colonne (min-width: 40rem) { .apropos .trois--deux { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; } }
 @container apropos (min-width: 56rem) {
-  .porte { --l: min(62vw, 108svh, 889px); --x: 72vw; --y: calc((100svh - var(--tete)) * 0.48); --a: 27.8deg; --pente: 1.9; --ecart: 72px; display: grid; }
+  .porte { --l: min(62vw, 108svh, 850px); --x: 72vw; --y: calc((100svh - var(--tete)) * 0.48); --a: 27.8deg; --pente: 1.9; --ecart: max(72px, var(--fin) * 0.078); display: grid; }
   .porte > * { grid-area: 1 / 1; align-self: start; }
+  .porte__scene { min-height: 100svh; }
   .manchette.porte__phrase { width: 44vw; margin-left: 50vw; padding-inline: 0; background: none; font-size: min(3.2vw, 5.1svh, 3.75rem); }
   .apropos__ouverture { display: flex; flex-direction: column; justify-content: center; min-height: calc(100vh - var(--tete)); min-height: calc(100svh - var(--tete)); max-width: none; padding-bottom: 60px; padding-left: max(var(--gouttiere), calc((100vw - 1240px) / 2)); }
   .apropos__ouverture .titre { width: 43vw; max-width: 660px; margin: 10px 0 0; }
   .apropos__mots { width: 43vw; max-width: 620px; margin-top: 26px; }
   .apropos__mots .scene__phrase { max-width: 30em; font-size: 1.1875rem; }
-  .apropos__entrees { gap: 10px 32px; margin-top: 24px; }
+  .apropos__entrees { gap: 10px clamp(18px, 2.2vw, 32px); width: max-content; max-width: 48vw; margin-top: 24px; }
   .apropos__entrees li:first-child { flex: none; }
   .apropos__citation .manchette { max-width: 21em; }
   .apropos__ecrans { margin-top: 64px; }
@@ -142,34 +160,36 @@
 
 /* ---------- Le mouvement : on pousse la porte, on s’arrête sur le seuil ---------- */
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) and (min-height: 500px) {
-    @container apropos (min-width: 20rem) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 360px) and (min-height: 500px), (prefers-reduced-motion: no-preference) and (min-height: 600px) {
+    /* Assez de place pour les mots et la porte dans un écran : la largeur, rapportée à la taille du texte. */
+    @container apropos ((min-width: 20rem) and (max-width: 479.98px)) or ((min-width: 29rem) and (max-width: 599.98px)) or ((min-width: 37rem) and (max-width: 699.98px)) or ((min-width: 43rem) and (max-width: 895.98px)) or (min-width: 56rem) {
       /* --p : le chemin fait par la caméra, de 0 à 1 (le seuil serait contre l’œil) : 1 - --l / --fin. */
-      .porte { --s: min(57vw, 290px); --l: clamp(72vw, (100svh - 370px - (100vw - 2 * var(--gouttiere)) * 0.423) * 2, min(132vw, 889px)); --fin: min(var(--l) * 2.4, 258vw, 1027px, (100svh - 148px - var(--s)) * 2.54); --y: calc(46px + (100vw - 2 * var(--gouttiere)) * 0.423 + var(--l) * 0.364); --cy: calc(18px + var(--fin) * 0.2621 + max(0px, 100svh - 148px - var(--s) - var(--fin) * 0.3935) * 0.5); --dx: calc(50vw - var(--x)); --dy: calc(var(--cy) - var(--y)); --p: calc(1 - tan(atan2(var(--l), var(--fin)))); display: grid; min-height: 205vh; min-height: 205svh; view-timeline: --porte block; }
+      .porte { --s: min(57vw, 290px); --mots: calc(var(--tete) + 267px); --l: clamp(56vw, (100svh - var(--mots) - (100vw - 2 * var(--gouttiere)) * 0.423) * 1.96, min(132vw, 850px)); --fin: min(var(--l) * 2.4, max(910px, min(178vw, 1365px)), (100svh - 152px - var(--s)) * 2.4); --y: calc(46px + (100vw - 2 * var(--gouttiere)) * 0.423 + var(--l) * 0.364); --cy: calc(18px + var(--fin) * 0.2621 + max(0px, 100svh - 94px - var(--ecart) - var(--s) - var(--fin) * 0.3935) * 0.5); --dx: calc(50vw - var(--x)); --dy: calc(var(--cy) - var(--y)); --p: calc(1 - tan(atan2(var(--l), var(--fin)))); display: grid; min-height: 205vh; min-height: 205svh; view-timeline: --porte block; view-timeline-inset: 0px; }
       .porte > * { grid-area: 1 / 1; align-self: start; }
       .porte__scene { position: sticky; top: 0; height: 100vh; height: 100lvh; }
       .manchette.porte__phrase { background: none; }
-      .apropos__titre > span { white-space: nowrap; }
-      .apropos__mots { margin-top: calc(var(--l) * 0.5 + 12px); }
+      .apropos__mots { margin-top: calc(var(--l) * 0.52 + 10px); }
       .apropos__ouverture { animation: s-effacer linear both; animation-timeline: --porte; animation-range: contain 0% contain 13%; }
       .apropos__ouverture:focus-within { animation: none; }
-      .porte__fermee, .porte__battant { display: block; }
-      .porte__facade, .porte__salle, .porte__fermee, .porte__battant img, .porte__battant, .porte__rayon, .porte__ouverte, .porte__lumiere div, .porte__lumiere::after, .porte__phrase span { animation: linear both; animation-timeline: --porte; animation-range: contain 0% contain 100%; }
+      .porte__mur, .porte__fermee, .porte__battant, .porte__rayon { display: block; }
+      .porte__facade, .porte__salle, .porte__fermee, .porte__battant img, .porte__battant, .porte__rayon, .porte__mur, .porte__lumiere div, .porte__lumiere::after, .porte__phrase span { animation: linear both; animation-timeline: --porte; animation-range: contain 0% contain 100%; }
       .porte__facade { animation-name: facade; }
       .porte__salle { animation-name: salle; }
       .porte__lumiere div { animation-name: venir; }
       .porte__lumiere::after { animation-name: chauffer; }
-      .porte__fermee, .porte__battant, .porte__battant img, .porte__rayon, .porte__ouverte, .porte__phrase span { animation-timing-function: step-end; }
+      .porte__fermee, .porte__battant, .porte__battant img, .porte__rayon, .porte__mur, .porte__phrase span { animation-timing-function: step-end; }
       .porte__fermee { animation-name: fermee; }
       .porte__battant { animation-name: battant; }
       .porte__battant img { animation-name: images; }
       .porte__rayon { animation-name: rayon; }
-      .porte__ouverte { animation-name: ouverte; }
+      .porte__mur { animation-name: mur; }
       .porte__phrase span { animation-name: dire; }
       .porte__phrase span + span { animation-name: dire-ensuite; }
     }
+    /* Sous 360 px, le menu de l’en-tête est sur deux rangs, et la phrase sur quatre lignes. */
+    @media (max-width: 359px) { .porte { --mots: calc(var(--tete) + 300px); } }
     @container apropos (min-width: 56rem) {
-      .porte { --l: min(62vw, 108svh, 889px); --fin: calc(var(--l) * 1.34); --y: calc((100svh - var(--tete)) * 0.48); --cy: calc(18px + var(--fin) * 0.2621 + max(0px, 100svh - 290px - var(--fin) * 0.3935) * 0.4); }
+      .porte { --l: min(62vw, 108svh, 850px); --fin: calc(var(--l) * 1.34); --y: calc((100svh - var(--tete)) * 0.48); --cy: calc(18px + var(--fin) * 0.2621 + max(0px, 100svh - 218px - var(--ecart) - var(--fin) * 0.3935) * 0.4); }
       .manchette.porte__phrase { width: auto; margin-inline: auto; }
       .apropos__mots { margin-top: 26px; }
     }
@@ -179,8 +199,8 @@
 @keyframes fermee { 0% { opacity: 1; } 3%, to { opacity: 0; } }
 @keyframes battant { 0% { opacity: 0; } 3% { opacity: 1; } 21%, to { opacity: 0; } }
 @keyframes images { 0% { transform: none; } 9% { transform: translateX(-33.333%); } 15%, to { transform: translateX(-66.667%); } }
-@keyframes rayon { 0% { opacity: 0; } 3% { opacity: 0.35; } 9% { opacity: 0.6; } 15% { opacity: 0.85; } 21%, to { opacity: 1; } }
-@keyframes ouverte { 0% { opacity: 0; } 21%, to { opacity: 1; } }
+@keyframes rayon { 0% { opacity: 0; } 3% { opacity: 0.35; } 9% { opacity: 0.6; } 15% { opacity: 0.85; } 21%, to { opacity: 0; } }
+@keyframes mur { 0% { opacity: 1; } 21%, to { opacity: 0; } }
 @keyframes venir { 0%, 21% { transform: translateY(-100%); } 58%, to { transform: none; } }
 @keyframes chauffer { 0%, 21% { opacity: 0; } 32%, to { opacity: 1; } }
 @keyframes dire { 0% { opacity: 0; } 58%, to { opacity: 1; } }

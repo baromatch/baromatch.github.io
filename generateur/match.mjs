@@ -13,6 +13,7 @@ import { heureDeParis, heureDuJour, jourEnLettres } from './heure.mjs';
 import { clubDuDisque, dessinDe, insigne, TAILLES } from './insigne.mjs';
 import { cheminDuMatch, debutDe } from './jsonld.mjs';
 import { planDeCarton } from './plan-de-carton.mjs';
+import { lienVersLArrondissement } from './quartiers.mjs';
 import { encreDuMatch, feuille, galet, lieux, ligneAjustee, lueurDe, lumiere, pageDeLaFeuille, rangDuMatch, rangs, resteSurCarton, scene, sommaire, sousBockPhoto, surLesDeuxPages, titreDeLaVille, VOYAGE } from './scene.mjs';
 import { couleurVive } from './tableau.mjs';
 import { accorder, capitale, echapper as e, enumerer } from './texte.mjs';
@@ -79,7 +80,8 @@ const sceneDuSouvenir = (match, contexte) => {
   const lien = suivant && aUnePage(suivant);
   // Joué : son sous-bock, daté. Sorti du programme : le jour prévu, et « Déplacé » quand sa nouvelle date est connue.
   const sousBock = passe ? sousBockPhoto(match, { classe: VOYAGE, souvenir: true }) : sousBockPhoto({ ...match, heureConfirmee: false }, { classe: VOYAGE, ...(deplace && { sansHeure: true, bande: t.deplaceCourt }) });
-  const petite = suivant ? `\n${lien ? `<a class="plateau__suivant" href="${cheminDuMatch(suivant)}">` : '<div class="plateau__suivant">'}${afficheDuMatch(suivant, { classe: 'belle--petite' })}<span class="plateau__dit">${e(deplace ? t.nouvelleDateCourte : t.leSuivant)} <time datetime="${debutDe(suivant)}">${e(jourEtHeure(suivant, t))}</time></span>${lien ? '</a>' : '</div>'}` : '';
+  // Reporté ou annulé, le suivant n’a pas d’affiche : la feuille dit ce qui lui arrive.
+  const petite = suivant && !suivant.statut ? `\n${lien ? `<a class="plateau__suivant" href="${cheminDuMatch(suivant)}">` : '<div class="plateau__suivant">'}${afficheDuMatch(suivant, { classe: 'belle--petite' })}<span class="plateau__dit">${e(deplace ? t.nouvelleDateCourte : t.leSuivant)} <time datetime="${debutDe(suivant)}">${e(jourEtHeure(suivant, t))}</time></span>${lien ? '</a>' : '</div>'}` : '';
   return scene({
     classe: 'match scene--souvenir',
     dedans: `<div class="titre page"><h1 class="regarder-titre titre__h">${lignes.map((l) => ligneAjustee(l)).join(' ')}</h1></div>
@@ -192,6 +194,8 @@ ${lignesDuPatron(textes, { ceMatch })}${ceMatch ? `\n${surLesDeuxPages(planDeCar
 // Des bars l’annoncent : leur nombre et Paris, leurs arrondissements allumés ; puis chacun, sa rue, ce qu’il dit de lui, son offre ;
 // et les lignes du patron. La ville qui en a le plus d’abord, comme dans leur nombre.
 const combien = ({ quartiers }) => quartiers.reduce((n, q) => n + q.elements.length, 0);
+// Sous les bars de Paris : la page de chaque arrondissement où ils sont (« Les bars du 11e sur Baromatch »).
+const versLeursArrondissements = (soirees) => [...new Set(soirees.map((s) => s.bar).sort((a, b) => (a.arrondissement?.numero ?? 0) - (b.arrondissement?.numero ?? 0)).map((b) => lienVersLArrondissement(b)).filter(Boolean))].map((lien) => `\n${lien}`).join('');
 const avecLesBars = (match, { marque, textes, soirees, groupes, compteDesBars }) => {
   const allumes = match.statut ? [] : soirees.filter((s) => s.bar.ville.cle === 'paris' && s.bar.arrondissement).map((s) => s.bar.arrondissement.numero);
   const villes = groupes.map(({ ville, quartiers }) => `${titreDeLaVille(ville)}\n<div class="lieux">\n${lieux(quartiers, (s, niveau) => carteDuBar(s.bar, textes, { soiree: s, niveau, rue: true }))}\n</div>`).join('\n');
@@ -200,7 +204,7 @@ ${pageDeLaFeuille(`<div class="chap">
 <h2 id="titre-bars">${e(textes.match.titreBars)}</h2>
 <p class="regarder-compte">${compteDesBars}</p>${allumes.length ? `\n${planDeCarton({ allumes, legende: textes.premiersBars.planAllume })}` : ''}
 </div>`)}
-${surLesDeuxPages(`<div class="chap les-bars">\n${villes}${marque.appli?.ouverte ? `\n<p class="regarder-note">${e(textes.places)}</p>` : ''}\n</div>`)}
+${surLesDeuxPages(`<div class="chap les-bars">\n${villes}${versLeursArrondissements(soirees)}${marque.appli?.ouverte ? `\n<p class="regarder-note">${e(textes.places)}</p>` : ''}\n</div>`)}
 ${lignesDuPatron(textes, { ceMatch: !match.statut, guide: false })}
 </section>`;
 };

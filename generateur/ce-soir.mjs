@@ -171,9 +171,11 @@ export const fabriquerCeSoir = ({ donnees, contenu, cadre, avecPresse = false, p
   const nombreDeBars = new Set(soirees.map((s) => s.bar.id)).size;
   const indexable = donnees.bars.length >= BARS_POUR_CE_SOIR;
   // Aucun bar publié sur Baromatch : la page le dit (enAttenteDesBars) juste sous les matchs de ce soir, qu’elle montre
-  // d’abord ; son titre ne promet aucun bar (« Les matchs de ce soir »), et aucune ligne ne répète « Pas encore de bar ».
+  // d’abord, et aucune ligne ne répète « Pas encore de bar ».
   const sansAucunBar = donnees.bars.length === 0;
-  const titreDuSoir = deJour ? (sansAucunBar ? t.duJour : t.titreDuJour) : sansAucunBar ? textes.premiersBars.ceSoir : t.titre;
+  // « Où regarder le match ce soir », dans le titre et le h1, seulement quand un vrai bar diffuse un match de ce soir : un bar
+  // publié qui n’annonce rien ce soir ne suffit pas (21 décembre 2026 : le titre promettait, la description disait « pas encore »).
+  const titreDuSoir = deJour ? (avecBars.length ? t.titreDuJour : t.duJour) : avecBars.length ? t.titre : t.titreSansBar;
   const fini = ceSoir.length === 0 && donnees.matchs.some((m) => duJour(m) && !m.statut);
   // Tous les coups d’envoi du jour sont passés : la scène le dit, ses affiches sont dans la nuit.
   const entame = soirEntame(donnees.matchs, maintenant);
@@ -226,7 +228,7 @@ ${affiches.map(affiche).join('\n')}
     return `${e(jourDit)}. ${suite(m ? remplir(s.prochain, { jour: jourEnLettres(m.debut).split(' ').slice(0, 2).join(' '), heure: m.heureConfirmee ? ` à ${heureDeParis(m.debut)}` : '' }) : s.aucunProchain)}`;
   };
   const titres = deJour ? s.duJour : s;
-  const lignesDuTitre = !ceSoir.length ? (fini ? s.titreFini : s.titreRien) : !sansAucunBar ? titres.titreBars : ceSoir.length === 1 ? titres.titreUn : titres.titre;
+  const lignesDuTitre = !ceSoir.length ? (fini ? s.titreFini : s.titreRien) : avecBars.length ? titres.titreBars : ceSoir.length === 1 ? titres.titreUn : titres.titre;
   const laScene = scene({
     classe: 'soir',
     lum: affiches.length ? lumiere(affiches[0].domicile, affiches[0].exterieur) : '',

@@ -31,6 +31,15 @@
     ],
     "dates": "Du {debut} au {fin}"
   },
+  "agenda": {
+    "titre": [
+      "Ton club",
+      "dans ton",
+      "agenda"
+    ],
+    "ligne": "Chaque match, à l’heure de Paris",
+    "prochain": "Prochain match de Ligue 1 : {match}, {jour}"
+  },
   "ville": {
     "avecBars": [
       "Où regarder",

@@ -47,7 +47,7 @@
 .date__sans + .date { padding-top: 26px; }
 :is(.date, .pli) .rang { grid-template-columns: 5.4rem minmax(0, 1fr) auto; min-height: 62px; padding: 7px 0; }
 .rang__match small { margin-top: 2px; }
-.rang__bars { display: inline-block; margin-top: 4px; padding: 0.12em 0.5em 0.16em; border-radius: 2px; background: var(--nuit); color: var(--goutte); font-weight: 700; }
+.rang__bars { display: inline-block; margin-top: 4px; padding: 0.12em 0.5em 0.16em; border-radius: 2px; background: var(--nuit); color: var(--blanc-nuit); font-weight: 700; }
 /* La semaine d’après */
 .pli { border-top: 1px solid var(--filet); }
 .pli:first-of-type { border-top: 1.5px solid var(--nuit); }

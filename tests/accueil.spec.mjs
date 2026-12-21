@@ -117,7 +117,7 @@ test.describe('le premier écran dit vrai à toute heure', () => {
       const page = await contexte.newPage();
       await page.goto('/');
       expect(await lire(page, '.match__heure')).toBe(HEURE);
-      expect(await lire(page, '[data-quand]')).toMatch(/^(Lundi|Mardi|Mercredi|Jeudi|Vendredi|Samedi|Dimanche) \d{1,2} \w+/);
+      expect(await lire(page, '[data-quand]')).toMatch(/^(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) \d{1,2} \w+/);
       await expect(page.locator('a.match')).toBeVisible();
       await expect(page.locator('[data-soir-phrase]')).toBeVisible();
       expect((await dits(page)).question).toBe('Ton match passe où ce soir ?');
@@ -129,7 +129,7 @@ test.describe('le premier écran dit vrai à toute heure', () => {
     await page.route('**/accueil.js', (r) => r.fulfill({ status: 404, body: '' }));
     await ouvrir(page, { quand: ENVOI - 138 * MINUTE });
     expect(await lire(page, '.match__heure')).toBe(HEURE);
-    expect(await lire(page, '[data-quand]')).toMatch(/^Samedi 31 octobre$/);
+    expect(await lire(page, '[data-quand]')).toMatch(/^samedi 31 octobre$/);
     await expect(page.locator('a.match')).toBeVisible();
     await expect(page.locator('[data-soir-phrase]')).toBeVisible();
   });
@@ -139,7 +139,7 @@ test.describe('le premier écran dit vrai à toute heure', () => {
     const soir = Number(HEURE.slice(0, 2)) >= 17;
     const lu = await dits(page);
     expect(lu.question).toBe(soir ? 'Ton match passe où ce soir ?' : 'Ton match passe où ?');
-    expect(lu.quand).toBe(soir ? 'Ce soir' : 'Aujourd’hui');
+    expect(lu.quand).toBe(soir ? 'ce soir' : 'aujourd’hui');
     expect(lu.bord).toBe('dans 2 h 18');
     expect(lu.dit).toBe(`Coup d’envoi ${soir ? 'ce soir' : 'aujourd’hui'} à ${HEURE}, heure de Paris, dans 2 h 18.`);
     await page.clock.runFor(30 * MINUTE + 1000);
@@ -149,15 +149,15 @@ test.describe('le premier écran dit vrai à toute heure', () => {
   test('la veille : « Demain », et « où demain ? » ; avant, le jour de la semaine ; à plus de six jours, la date, et la question sans jour', async ({ page }) => {
     await ouvrir(page, { quand: ENVOI - 24 * 60 * MINUTE });
     const revenir = async (instant) => { await page.clock.setSystemTime(instant); await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); return dits(page); };
-    expect(await dits(page)).toMatchObject({ question: 'Ton match passe où demain ?', quand: 'Demain', bord: 'dans 24 h' });
-    expect(await revenir(ENVOI - 4 * 24 * 60 * MINUTE)).toMatchObject({ question: 'Ton match passe où samedi ?', quand: 'Samedi', bord: 'dans 4 jours' });
-    expect(await revenir(ENVOI - 9 * 24 * 60 * MINUTE)).toMatchObject({ question: 'Ton match passe où ?', quand: 'Samedi 31 octobre', bord: 'dans 9 jours' });
+    expect(await dits(page)).toMatchObject({ question: 'Ton match passe où demain ?', quand: 'demain', bord: 'dans 24 h' });
+    expect(await revenir(ENVOI - 4 * 24 * 60 * MINUTE)).toMatchObject({ question: 'Ton match passe où samedi ?', quand: 'samedi', bord: 'dans 4 jours' });
+    expect(await revenir(ENVOI - 9 * 24 * 60 * MINUTE)).toMatchObject({ question: 'Ton match passe où ?', quand: 'samedi 31 octobre', bord: 'dans 9 jours' });
   });
 
-  test('après le coup d’envoi : « Commencé à », jamais un temps qui reste ; le soir passé (bloc pas encore réécrit) : plus de match passé, les suivants sont dessous', async ({ page }) => {
+  test('après le coup d’envoi : « 21:00, c’est commencé », jamais un temps qui reste ; le soir passé (bloc pas encore réécrit) : plus de match passé, les suivants sont dessous', async ({ page }) => {
     await ouvrir(page, { quand: ENVOI + 100 * MINUTE });
     const lu = await dits(page);
-    expect(lu.quand).toBe('Commencé à');
+    expect(lu.quand).toBe('c’est commencé');
     expect(lu.bord).toBe('c’est commencé');
     expect(lu.dit).toBe(`Le match de ${HEURE} a commencé, heure de Paris.`);
     await page.clock.setSystemTime(FIN + 90 * MINUTE);

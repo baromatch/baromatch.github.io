@@ -153,14 +153,16 @@ const semaine = ({ donnees, t, maintenant }) => {
 };
 
 // Les affiches de la semaine (deux-encres.mjs) : de vrais matchs, chacun son affiche imprimée aux couleurs de ses deux clubs, et
-// son jour dessous ; tout entière, elle mène à la page du match. Le premier match de chaque coup d’envoi d’abord, puis le
-// second (quatre matchs à 16:00 ne prennent pas toute la place), rangés dans l’ordre de la semaine. Les disques gardent la distance d’une semaine (j7) : la page
-// n’a pas à être réécrite chaque jour pour eux. Un nom dit le match ; le jour et l’heure se lisent en toutes lettres à côté.
+// son jour dessous ; tout entière, elle mène à la page du match. Les autres matchs du jour de la ligne d’abord (un grand samedi se
+// voit entier), puis ceux de la semaine ; le premier match de chaque coup d’envoi avant le second (quatre matchs à 16:00 ne prennent
+// pas toute la place) ; rangés dans l’ordre de la semaine. Les disques gardent la distance d’une semaine (j7) : la page n’a pas à être
+// réécrite chaque jour pour eux. Un nom dit le match ; le jour et l’heure se lisent en toutes lettres à côté.
 const affiches = ({ donnees, montres, maintenant }) => {
   const fin = Date.parse(`${jourDeParis(maintenant + (SEMAINE_EN_JOURS - 1) * 86_400_000)}T23:59:59Z`);
+  const plusTard = (m) => Number(jourDeParis(m.debut) !== jourDeParis(montres[0].debut));
   const matchs = donnees.matchs.filter((m) => m.debut > maintenant && m.debut <= fin && aVenir(m, maintenant) && !montres.includes(m))
     .sort(dansLOrdre).map((m, i, tous) => ({ m, rang: tous.slice(0, i).filter((x) => x.debut === m.debut).length }))
-    .sort((a, b) => a.rang - b.rang).slice(0, AFFICHES_DE_L_ACCUEIL).map(({ m }) => m).sort(dansLOrdre);
+    .sort((a, b) => plusTard(a.m) - plusTard(b.m) || a.rang - b.rang).slice(0, AFFICHES_DE_L_ACCUEIL).map(({ m }) => m).sort(dansLOrdre);
   if (!matchs.length) return '';
   const court = (m) => capitale(new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'short', day: 'numeric', month: 'short' }).format(m.debut));
   const html = matchs.map((m) => `<li><a class="affiche" href="${cheminDuMatch(m)}">${afficheDuMatch(m, { jours: null, classe: 'belle--petite' })}<span class="visuellement-cache">, ${jourEnLettres(m.debut)} à ${heureDeParis(m.debut)}</span><span class="affiche__jour" aria-hidden="true">${e(court(m))}</span></a></li>`).join('\n');
@@ -202,15 +204,15 @@ ${sem}`);
   const disques = [premier.domicile, premier.exterieur].map((club) => p.id(club));
   // Un grand soir (plus de matchs que MATCHS_DE_L_ACCUEIL) : la ligne mène aussi à tous ceux du soir, ou de la semaine.
   const aujourdhui = jourDeParis(maintenant) === jourDeParis(premier.debut);
-  const suite = duJour.length > MATCHS_DE_L_ACCUEIL ? `\n<p class="soir__suite"><a class="lien-trait" href="${aujourdhui ? '/ce-soir/' : '/matchs/'}">${e(aujourdhui ? t.tous : t.tousSemaine)}</a></p>` : '';
+  const suite = duJour.length > MATCHS_DE_L_ACCUEIL ? `<p class="soir__suite"><a class="lien-trait" href="${aujourdhui ? '/ce-soir/' : '/matchs/'}">${e(aujourdhui ? t.tous : t.tousSemaine)}</a></p>\n` : '';
   return insecables(`${p.html}
 ${halos(premier)}
 <div class="ligne" data-ligne data-jour="${jourDeParis(maintenant)}" data-coup-d-envoi="${isoDeParis(premier.debut)}" data-fin="${isoDeParis(dernier.debut + DUREE_MATCH_MS)}"${tourDuSousBock(premier)}${disques.every(Boolean) ? ` data-disques="${e(disques.join(' '))}"` : ''}>
 <p class="visuellement-cache" data-dit>${e(dit)}</p>
-<p class="ligne__match"><a class="match" href="${cheminDuMatch(premier)}"><span class="match__quand"><span data-quand>${e(capitale(jourEnLettres(premier.debut)))}</span> <time class="match__heure" datetime="${isoDeParis(premier.debut)}">${heure}</time></span> · <span class="match__nom">${nomEntier(nomDe(premier))}</span></a></p>${suite}
+<p class="ligne__match"><a class="match" href="${cheminDuMatch(premier)}"><span class="match__nom">${nomEntier(nomDe(premier))}</span> · <span class="match__quand"><time class="match__heure" datetime="${isoDeParis(premier.debut)}">${heure}</time>, <span data-quand>${e(jourEnLettres(premier.debut))}</span></span></a></p>
 <p class="ligne__bars" data-soir-phrase>${e(bars)} ${porte(lien)}</p>
 </div>
-${affiches({ donnees, montres: [premier], maintenant })}${sem}`);
+${affiches({ donnees, montres: [premier], maintenant })}${suite}${sem}`);
 };
 
 // Ce que le bloc ne fait jamais : un style en ligne ou un script qui s’exécute (la politique de sécurité de l’accueil les

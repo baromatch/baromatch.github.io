@@ -24,7 +24,7 @@ const normaliser = (texte) => texte.replace(/\s+/g, ' ').trim();
 // La phrase des bars et la porte, le jour et l’heure du match, la phrase dite aux lecteurs d’écran : sans leurs balises.
 const sansBalises = (html = '') => normaliser(html.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&'));
 const phrase = (bloc) => sansBalises(bloc.match(/<p class="ligne__bars"[^>]*>([\s\S]*?)<\/p>/)?.[1]);
-const quand = (bloc) => sansBalises(bloc.match(/<span class="match__quand">([\s\S]*?)<\/time><\/span>/)?.[1]);
+const quand = (bloc) => sansBalises(bloc.match(/<span class="match__quand">([\s\S]*?<span data-quand>[^<]*)<\/span><\/span>/)?.[1]);
 const dit = (bloc) => sansBalises(bloc.match(/data-dit>([^<]*)</)?.[1]);
 
 let site;
@@ -37,12 +37,12 @@ test.describe('le jour, dit comme on le dit', () => {
   test('le jour s’écrit en toutes lettres (vrai à toute heure, même sans script), avec l’heure du premier match ; le nombre de matchs, pour qui écoute', () => {
     // Vendredi : deux matchs, à 19 h et 21 h 05 à Paris, à venir à 8 h comme à 19 h.
     const vendredi = bloc('2026-10-30T07:00:00Z');
-    expect(quand(vendredi)).toBe('Vendredi 30 octobre 19:00');
-    expect(quand(bloc('2026-10-30T17:00:00Z'))).toBe('Vendredi 30 octobre 19:00');
+    expect(quand(vendredi)).toBe('19:00, vendredi 30 octobre');
+    expect(quand(bloc('2026-10-30T17:00:00Z'))).toBe('19:00, vendredi 30 octobre');
     expect(vendredi).toContain('data-coup-d-envoi="2026-10-30T19:00:00+01:00"');
     expect(dit(vendredi)).toBe('Prochain coup d’envoi : vendredi 30 octobre à 19:00, heure de Paris. 2 matchs ce jour-là.');
     // Vendredi 21 h 30 : ils ont commencé, le prochain jour de matchs est le samedi (les dix du samedi).
-    expect(quand(bloc('2026-10-30T20:30:00Z'))).toMatch(/^Samedi 31 octobre /);
+    expect(quand(bloc('2026-10-30T20:30:00Z'))).toMatch(/^\d\d:\d\d, samedi 31 octobre$/);
     expect(dit(bloc('2026-10-30T20:30:00Z'))).toMatch(/10 matchs ce jour-là\.$/);
     const sansLesDeuxProchains = { ...site.donnees, matchs: site.donnees.matchs.filter((m) => !/^2026-11-0[1-4]/.test(new Date(m.debut).toISOString())) };
     expect(quand(bloc('2026-10-31T23:00:00Z', sansLesDeuxProchains))).toMatch(/^Jeudi 5 novembre /);
@@ -69,13 +69,13 @@ test.describe('le jour, dit comme on le dit', () => {
     const leVendredi = (m) => new Date(m.debut).toISOString().startsWith('2026-10-30');
     const reporte = { ...site.donnees, matchs: site.donnees.matchs.map((m) => (leVendredi(m) ? { ...m, statut: 'reporte' } : m)) };
     for (const [heure, donnees, jour] of [
-      ['2026-10-30T07:00:00Z', site.donnees, 'Vendredi 30 octobre'], ['2026-10-30T19:30:00Z', site.donnees, 'Vendredi 30 octobre'],
-      ['2026-10-30T21:30:00Z', site.donnees, 'Samedi 31 octobre'], ['2026-10-30T21:30:00Z', garder((m) => !leVendredi(m)), 'Samedi 31 octobre'],
-      ['2026-10-30T21:30:00Z', reporte, 'Samedi 31 octobre'],
+      ['2026-10-30T07:00:00Z', site.donnees, 'vendredi 30 octobre'], ['2026-10-30T19:30:00Z', site.donnees, 'vendredi 30 octobre'],
+      ['2026-10-30T21:30:00Z', site.donnees, 'samedi 31 octobre'], ['2026-10-30T21:30:00Z', garder((m) => !leVendredi(m)), 'samedi 31 octobre'],
+      ['2026-10-30T21:30:00Z', reporte, 'samedi 31 octobre'],
     ]) {
       const b = bloc(heure, donnees);
       const ligne = b.slice(b.indexOf('<div class="ligne"'), b.indexOf('</div>', b.indexOf('<div class="ligne"')));
-      expect(quand(b), heure).toMatch(new RegExp(`^${jour} \\d\\d:\\d\\d$`));
+      expect(quand(b), heure).toMatch(new RegExp(`^\\d\\d:\\d\\d, ${jour}$`));
       expect(sansBalises(ligne.replace(/<p class="soir__suite">[\s\S]*?<\/p>/, '')), heure).not.toMatch(/ce soir|demain|aujourd’hui/i);
       expect(b, 'plus de première ligne en gras').not.toMatch(/data-aucun|data-soir=|tableau__reste|class="volets"/);
       expect(controlerLaSemaine(b)).toEqual([]);
@@ -125,7 +125,7 @@ test.describe('la ligne du jour', () => {
     expect(jour.length).toBeGreaterThan(MATCHS_DE_L_ACCUEIL);
     const lignes = [...b.matchAll(/<a class="match" href="([^"]+)">/g)].map((m) => m[1]);
     expect(lignes).toEqual([`/matchs/${jour[0].slug}/`]);
-    expect(sansBalises(b.match(/<p class="ligne__match">([\s\S]*?)<\/p>/)[1])).toMatch(/^Samedi 31 octobre \d\d:\d\d · \S.* – \S.*$/);
+    expect(sansBalises(b.match(/<p class="ligne__match">([\s\S]*?)<\/p>/)[1])).toMatch(/^\S.* – \S.* · \d\d:\d\d, samedi 31 octobre$/);
     for (const id of b.match(/data-disques="([^"]+)"/)[1].split(' ')) expect(b).toContain(`<symbol id="${id}"`);
     expect(b).toContain('<p class="soir__suite"><a class="lien-trait" href="/ce-soir/">Tous les matchs de ce soir</a></p>');
     // Le soir d’avant, le même lien mène à la semaine : « ce soir » n’est pas ce jour-là.
@@ -153,7 +153,7 @@ test.describe('la ligne du jour', () => {
 test.describe('les affiches de la semaine', () => {
   const lire = (b) => [...b.matchAll(/<li><a class="affiche" href="(\/matchs\/[a-z0-9-]+-(\d{4}-\d\d-\d\d)\/)">([\s\S]*?)<\/a><\/li>/g)].map(([, lien, jour, dedans]) => ({ lien, jour, dedans, dit: normaliser(dedans.replace(/<span class="tirage" aria-hidden="true">[\s\S]*?<\/span><span class="belle__noms">/, '').replace(/<span class="affiche__jour" aria-hidden="true">[^<]*<\/span>/, '').replace(/<[^>]+>/g, '')), vu: normaliser(/<span class="affiche__jour" aria-hidden="true">([^<]*)</.exec(dedans)[1]) }));
 
-  test('six au plus, dans l’ordre de la semaine, sans celui que la ligne montre ; le premier match de chaque coup d’envoi d’abord ; chacune dit son match, son jour et son heure', () => {
+  test('six au plus, dans l’ordre de la semaine, sans celui que la ligne montre ; ceux du même jour d’abord, le premier match de chaque coup d’envoi avant le second ; chacune dit son match, son jour et son heure', () => {
     const maintenant = Date.parse('2026-10-31T07:00:00Z');
     const b = bloc('2026-10-31T07:00:00Z');
     const affiches = lire(b);
@@ -164,9 +164,15 @@ test.describe('les affiches de la semaine', () => {
     const matchs = affiches.map((a) => site.donnees.matchs.find((m) => a.lien === `/matchs/${m.slug}/`));
     expect(matchs.every((m) => m && m.debut > maintenant && m.heureConfirmee && !m.statut)).toBe(true);
     expect(matchs.map((m) => m.debut)).toEqual(matchs.map((m) => m.debut).toSorted((x, y) => x - y));
-    // Autant de coups d’envoi différents que la semaine en offre : jamais deux affiches de la même heure s’il en reste une autre.
-    const libres = new Set(site.donnees.matchs.filter((m) => m.debut > maintenant && m.debut < maintenant + 7 * 86_400_000 && m.heureConfirmee && !m.statut && !duTableau.includes(`/matchs/${m.slug}/`)).map((m) => m.debut));
-    expect(new Set(matchs.map((m) => m.debut)).size).toBe(Math.min(AFFICHES_DE_L_ACCUEIL, libres.size));
+    // Le samedi 31 octobre a dix matchs : les six affiches sont à lui, à autant de coups d’envoi différents que ce jour en offre.
+    const libres = matchsDeLAccueil(site.donnees, maintenant).slice(1);
+    expect(libres.length).toBeGreaterThan(AFFICHES_DE_L_ACCUEIL);
+    for (const m of matchs) expect(libres).toContain(m);
+    expect(new Set(matchs.map((m) => m.debut)).size).toBe(Math.min(AFFICHES_DE_L_ACCUEIL, new Set(libres.map((m) => m.debut)).size));
+    // Un jour de deux matchs, la veille : le second, puis la semaine, à six coups d’envoi différents.
+    const veille = lire(bloc('2026-10-30T07:00:00Z')).map((a) => site.donnees.matchs.find((m) => a.lien === `/matchs/${m.slug}/`));
+    expect(veille[0]).toBe(matchsDeLAccueil(site.donnees, Date.parse('2026-10-30T07:00:00Z'))[1]);
+    expect(new Set(veille.map((m) => m.debut)).size).toBe(AFFICHES_DE_L_ACCUEIL);
     for (const [i, a] of affiches.entries()) {
       const m = matchs[i];
       const quand = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long' }).format(m.debut).replace(/ 1 /, ' 1er ');
@@ -269,7 +275,7 @@ test.describe('dans une semaine chargée (25 matchs, un samedi de 10)', () => {
     const mesure = await page.evaluate(() => {
       const bloc = document.querySelector('[data-tableau]').getBoundingClientRect();
       const fin = document.querySelector('.sept').getBoundingClientRect();
-      const liens = [...document.querySelectorAll('.ligne a, .affiche, .sept')].filter((a) => a.checkVisibility()).map((a) => { const r = a.getBoundingClientRect(); return { mot: a.textContent.trim().slice(0, 24), h: r.top, b: r.bottom, g: r.left, d: r.right }; });
+      const liens = [...document.querySelectorAll('.ligne a, .affiche, .soir__suite a, .sept')].filter((a) => a.checkVisibility()).map((a) => { const r = a.getBoundingClientRect(); return { mot: a.textContent.trim().slice(0, 24), h: r.top, b: r.bottom, g: r.left, d: r.right }; });
       return { bloc: fin.bottom - bloc.top, liens };
     });
     expect(mesure.bloc).toBeLessThanOrEqual(1.5 * 844);
@@ -280,9 +286,9 @@ test.describe('dans une semaine chargée (25 matchs, un samedi de 10)', () => {
 
   test('les liens de la ligne, des affiches et de la semaine mènent aux pages que le générateur écrit', async ({ page }) => {
     await ouvrir(page, 390);
-    const liens = await page.$$eval('.ligne a, .affiche, .sept', (a) => a.map((l) => l.getAttribute('href')));
+    const liens = await page.$$eval('.ligne a, .affiche, .soir__suite a, .sept', (a) => a.map((l) => l.getAttribute('href')));
     expect(liens.filter((l) => /^\/matchs\/[a-z0-9-]+-\d{4}-\d\d-\d\d\/$/.test(l))).toHaveLength(1 + AFFICHES_DE_L_ACCUEIL);
-    expect(liens.filter((l) => !l.startsWith('/matchs/'))).toEqual(['/ce-soir/', '/pour-les-bars.html']);
+    expect(liens.filter((l) => !l.startsWith('/matchs/'))).toEqual(['/pour-les-bars.html', '/ce-soir/']);
     expect(liens.at(-1)).toBe('/matchs/');
   });
 });

@@ -1,6 +1,6 @@
 # baromatch.fr: the search work of the second pass
 
-A proposal: nothing was changed in any repository. Spec lines are those of commit `77296530` (21 December, evening): search for the quoted text if they have moved. Lengths were counted by script; a non-breaking space counts for one.
+The proposal, applied on 21 December in the evening. Section 1 says what was done differently, and why. Spec lines are those of the evening’s first version: search for the quoted text. Lengths were counted by script; a non-breaking space counts for one.
 
 **Take the lines of your lot.** E match · F Ce soir, La semaine · G clubs, competitions, agenda · H Paris, arrondissements, cities · J English · K home · A À propos · B Presse · C Boutique · D testers, guide, « comment on choisit », captains · Lead: footer, `clubs.json`, the shared sentence.
 
@@ -14,23 +14,19 @@ A proposal: nothing was changed in any repository. Spec lines are those of commi
 | /en/premier-league/, /en/champions-league/ | a Paris bar shows one of its matches |
 | The 108 other clubs | never, by decision |
 
-## 1. Where each branch stands (21 December, 21:57, when the work was paused)
+## 1. Where it stands (21 December, night)
 
-Checked by building the pages in memory from each worktree, and by reading the pages written by hand. Everything in sections 2 to 6 is decided on my side; the column « Left » is what is still to be built.
+Applied: the titles, the descriptions, the links between pages and the structured data of sections 2 to 5, on every family. The title of a match, a club, a competition, Ce soir or La semaine says « où regarder » or « where to watch » only when a real bar shows a match there; the guides of the cities, the arrondissements and Paris in English keep their name, and stay closed to search engines until a bar is published. The drawing left the home’s h1; each h1 is one sentence for a search engine and a screen reader.
 
-| Branch | Already there | Left |
-|---|---|---|
-| b3/clubs (G) `bc819afe` | h1 « Le prochain match du PSG » and « Les matchs de la Ligue 1 »; the next match is the first still to come; two lines of the club’s own (next match at home, next match away); the agenda leads to its 18 clubs; 56.6 % at most between two open pages | **the club’s full name** (point 1); titles and descriptions of clubs, competitions and agenda; « (Champions League) » once on that page; the Paris link on Lens, Monaco, Nice, Rennes and the competitions; the second case of the 60 % spec (point 2) |
-| b3/pages (E) `df344422` | h1 « Lens / PSG »; the full names in the text | the hidden end of the h1 (point 4); the Paris link; `about` |
-| b3/soir (F) `2d817dfe` | the h1 in lines | title and h1 of Ce soir without « où » when no bar shows a match tonight (point 5); title of La semaine with a bar; its ItemList |
-| b3/villes (H) `014006ec` | an arrondissement leads to Ce soir | each city leads to its club; « Paris 11e » in the trail |
-| b3/petites (D) `858027d7` | the h1 in lines; the guide says « Voir les matchs de ce soir » | the guide’s description and its Paris link; « Comment on choisit » leads to the guide |
-| b3/apropos (A) `b61d9c42` | the h1 in three lines | the description |
-| b3/boutique (C) `f92993cd` | the h1 in lines | the BreadcrumbList |
-| b3/presse (B) `bc8719dd` | everything | nothing |
-| b3/accueil (K) `08502c73` | nothing yet | title, description, « de foot », `alternateName`, the drawing out of the h1, the links to the 8 clubs and to the guide |
-| English (J) | not started | all its lines below |
-| Lead |  | 19 names in `clubs.json`; « de foot » in the shared sentence; the captains’ link in the footer (to decide) |
+| Not done, or done differently | Why |
+|---|---|
+| `alternateName` | The December audit refuses it: another name of the brand would be invented |
+| The breadcrumb of the shop | The October audit wants one only where the page shows a trail |
+| « Paris 11e » in the trail | It repeats the title just below it |
+| « de foot » in the sentence every match, club and city page shares | It pushed the amber button under the first screen of a phone. « foot » is in the home’s title, its description and its last link |
+| « Où regarder les matchs du PSG dans un bar à Paris », once a bar shows one | Kept: decided by the owner on 28 October |
+| The captains’ link in the footer | To decide by the owner |
+| A match with bars: the end of its h1 (« : où regarder le match ») is there, but not seen | To do: show it, small |
 
 ### Why: seven findings
 
@@ -222,8 +218,7 @@ Found by running the specs on a private copy with every proposal applied.
 - Every proposal was applied to a private copy of the site and the pages were built in memory with the real lists of 21 December: none is refused. 115 clubs (titles 45 to 60, descriptions 81 to 155), 8 competitions, 62 matches, 32 English matches, 25 cities and arrondissements. The longer agenda text (« toute la Ligue 1 ») was only counted.
 - Run on that copy: about 35 specs, among them suivre, clubs, quartiers, agenda, generateur, ce-soir, anglais, referencement, maillage, verite, marque, seo, accueil. Not run: partage, pages-generees, pages-generees-jour, cadre, actions, mesure, budget-vitesse, insignes, texte-agrandi, accueil-nuit.
 - Not verified: any search volume or rank. The words put first (« foot », « calendrier », « programme ») are my reading of what people type; Search Console will say. Also not verified: what Google does with the drawing inside the home’s h1; « de foot » on the first screen of the new pages.
-- Tools, in `/tmp/labo/`: `reste.mjs <worktree>` prints what is left of this file on a branch; `tetes.mjs <worktree> vrai|scenario|unbar <path pattern>` prints titles, descriptions and h1 with their lengths; `soixante.mjs <worktree>` gives the 60 % rule; `appliquer.py` holds each change as code (to read, not to run). They need `vraies-listes/` (the public lists of 21 December), which is also the second case of point 2.
-- Google pages behind the advice (read through search extracts, not in full): [title links](https://developers.google.com/search/docs/appearance/title-link), [spam policies](https://developers.google.com/search/docs/essentials/spam-policies), [site names](https://developers.google.com/search/docs/appearance/site-names), [events](https://developers.google.com/search/docs/appearance/structured-data/event), [lists](https://developers.google.com/search/docs/appearance/structured-data/carousel), [breadcrumbs](https://developers.google.com/search/blog/2025/01/simplifying-breadcrumbs).
+- Google pages behind the advice (read through search extracts, not in full), in Google Search Central: « Influencing your title links », « Spam policies », « Site names », « Event structured data », « Carousel structured data », « Simplifying the visible URL element (breadcrumbs) ».
 
 ## 9. The texts, ready to paste
 

@@ -3,10 +3,17 @@
 .plateau { --p: clamp(216px, (100svh - var(--tete) - 233px) / 1.14, 82vw); position: relative; display: block; padding-top: 14px; }
 .plateau > .belle { width: var(--p); transform: rotate(-2.4deg); }
 .plateau__sb { --sb: min(33vw, 150px); position: absolute; top: 0; left: min(var(--gouttiere) + var(--p) - var(--sb) * 0.28, 100% - var(--sb) - 3px); width: var(--sb); }
-@media (max-width: 359.98px) { .plateau { --p: clamp(168px, (100svh - var(--tete) - 288px) / 1.14, 82vw); } }
 .p-match .scene__mots { position: relative; z-index: 2; padding-top: 22px; }
-.plateau:has(.barre) { --p: clamp(216px, (100svh - var(--tete) - 268px) / 1.14, 82vw); }
 @media screen { .p-match .scene__quand { font-size: 1.1875rem; font-stretch: 82%; letter-spacing: 0; text-wrap: balance; } }
+/* Sous 390 px : le jour et l’heure tiennent sur une ligne, le bouton au premier écran */
+@media screen and (max-width: 389.98px) {
+  .plateau { --p: clamp(216px, (100svh - var(--tete) - 244px) / 1.14, 82vw); }
+  .p-match .scene__quand { font-size: 1.0625rem; }
+  .p-match .scene__phrase { font-size: 1rem; }
+}
+@media (max-width: 359.98px) { .plateau { --p: clamp(168px, (100svh - var(--tete) - 264px) / 1.14, 82vw); } }
+.plateau:has(.barre) { --p: clamp(216px, (100svh - var(--tete) - 268px) / 1.14, 82vw); }
+@media (max-width: 359.98px) { .plateau:has(.barre) { --p: clamp(168px, (100svh - var(--tete) - 300px) / 1.14, 82vw); } }
 .scene__verite { margin: 0; font-size: 1.0625rem; font-weight: 750; line-height: 1.3; }
 .scene__verite a { display: inline-flex; align-items: center; min-height: 44px; margin-block: -10px; color: inherit; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .scene__etat { margin: 2px 0 0; color: rgba(247, 247, 249, 0.8); font-size: 0.875rem; font-stretch: 88%; line-height: 1.4; text-wrap: balance; }
@@ -17,7 +24,7 @@
 }
 .belle--barree .tirage { filter: grayscale(0.55) brightness(0.72); }
 /* Reporté, annulé : une bande de papier */
-.barre { position: absolute; z-index: 1; left: 0; top: calc(14px + var(--p) * 0.57); width: calc(var(--p) + 22px); margin-left: 5px; padding: 0.14em 0 0.2em; background: #FAF7F1; color: #14151F; font-size: calc(var(--p) * 0.17); font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 1; letter-spacing: -0.03em; text-align: center; box-shadow: 3px 7px 12px rgba(0, 0, 0, 0.5); transform: translateY(-50%) rotate(-9deg); }
+.barre { position: absolute; z-index: 1; left: 0; top: calc(14px + var(--p) * 0.57); width: calc(var(--p) + 22px); margin-left: 5px; padding: 0.14em 0 0.2em; background: #FAF7F1; color: #14151F; font-size: calc(var(--p) * 0.17); font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 1; letter-spacing: -0.01em; text-align: center; box-shadow: 3px 7px 12px rgba(0, 0, 0, 0.5); transform: translateY(-50%) rotate(-9deg); }
 /* Joué : le sous-bock daté, la petite affiche du suivant */
 .scene--souvenir .titre__h .aj { --haut: min(12svh, 7rem); }
 .scene--souvenir .plateau { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 0; padding-top: 10px; }
@@ -30,8 +37,8 @@
 a.plateau__suivant:hover { color: var(--blanc-nuit); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 /* La feuille : le jour en grand */
 .le-match { container-type: inline-size; padding-top: 18px; }
-.jour-du-match { display: flex; align-items: flex-end; gap: 0.1em; margin: 0; font-size: min(46cqi, 15rem); font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.74; letter-spacing: -0.04em; }
-.jour-du-match > span:not(.visuellement-cache, .aj) { font-size: 0.29em; line-height: 0.9; letter-spacing: -0.03em; }
+.jour-du-match { display: flex; align-items: flex-end; gap: 0.1em; margin: 0; font-size: min(46cqi, 15rem); font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.74; letter-spacing: -0.01em; }
+.jour-du-match > span:not(.visuellement-cache, .aj) { font-size: 0.29em; line-height: 0.9; letter-spacing: -0.005em; }
 .jour-du-match .aj { --haut: 11rem; }
 .regarder-affiche { margin: 24px 0 0; font-size: 1.375rem; font-weight: 750; line-height: 1.15; letter-spacing: -0.02em; }
 .le-match__quand { margin: 4px 0 0; color: var(--texte-doux); }
@@ -42,7 +49,7 @@ a.plateau__suivant:hover { color: var(--blanc-nuit); text-decoration: underline;
 .soir { margin: 18px 0 0; padding: 0; border-bottom: 1.5px solid var(--nuit); list-style: none; }
 .soir li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; padding: 14px 0 18px; border-top: 1px solid var(--filet); }
 .soir li:first-child { border-top: 1.5px solid var(--nuit); }
-.soir__h { font-size: 3.75rem; font-weight: 800; font-stretch: 78%; font-variant-numeric: normal; font-variation-settings: "opsz" 96; line-height: 0.8; letter-spacing: -0.03em; white-space: nowrap; }
+.soir__h { font-size: 3.75rem; font-weight: 800; font-stretch: 78%; font-variant-numeric: normal; font-variation-settings: "opsz" 96; line-height: 0.8; letter-spacing: 0; white-space: nowrap; }
 .soir__h--mot { font-size: 2.375rem; }
 .soir p { grid-column: 1 / -1; margin: 10px 0 0; color: var(--texte-doux); }
 .soir strong { display: block; color: var(--nuit); font-size: 1.25rem; font-weight: 750; line-height: 1.2; letter-spacing: -0.015em; }
@@ -125,7 +132,7 @@ a.plateau__suivant:hover { color: var(--blanc-nuit); text-decoration: underline;
   .feuille__large > .prochains .rangs .rang { border-top: 0; border-bottom: 1px solid var(--filet); }
   .feuille__large > .prochains .mur { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; margin-top: 32px; }
   .feuille__large > .prochains--deux { display: grid; grid-template: auto 1fr auto / minmax(0, 1fr) minmax(0, 1fr); column-gap: 112px; }
-  .feuille__large > .prochains--deux h2 { max-width: none; }
+  .feuille.feuille--double .feuille__large > .chap.prochains.prochains--deux > h2 { max-width: none; }
   .feuille__large > .prochains--deux .mur { grid-area: 2 / 1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .feuille__large > .prochains--deux .rangs { grid-area: 1 / 2 / span 2; columns: auto; align-self: start; margin: 0; }
   .feuille__large > .prochains--deux .regarder-agenda__clubs { grid-column: 1 / -1; }

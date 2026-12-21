@@ -161,7 +161,7 @@ for (const { nom, chemin, quand, verite = 'Pas encore de bar pour ce match.', st
       expect(vu.quand, ou).toBe(quand);
       expect(vu.phrase, ou).toBe('À Paris, l’appli Baromatch te trouve un bar qui passe ton match et t’y garde une place.');
       expect(vu.verite, ou).toBe(verite);
-      expect(vu.etat, ou).toBe('Gratuite · d’abord à Paris · en test sur iPhone et Android');
+      expect(vu.etat, ou).toBe('On t’écrit quand l’appli ouvre dans ta ville. Gratuite, en test sur iPhone et Android.');
       expect(vu.bouton, ou).toMatchObject({ texte: 'Me prévenir', ambres: 1 });
       expect(vu.mots.filter((m) => !m.dessus && m.bas <= height).map((m) => m.classe), `${ou} : des mots cachés`).toEqual([]);
       // Tout est dans l’écran, le bouton en entier.
@@ -188,7 +188,7 @@ for (const { nom, chemin, quand, verite = 'Pas encore de bar pour ce match.', st
 }
 
 test('la ligne sous le bouton est celle de l’accueil, qui dit où en est l’appli', () => {
-  expect(ACCUEIL).toContain('Gratuite · d’abord à Paris · en test sur iPhone et Android');
+  expect(ACCUEIL.replace(/<[^>]*>/g, '')).toContain('On t’écrit quand l’appli ouvre dans ta ville. Gratuite, en test sur iPhone et Android.');
 });
 
 test('sans script, la page est entière : le sous-bock dit le jour, sans « dans » ; aucun bouton qui ne ferait rien', async ({ browser }) => {
@@ -207,7 +207,9 @@ test('rien ne bouge avec « Réduire les animations » ; sinon, tout est posé e
     const contexte = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion, timezoneId: 'Europe/Paris' });
     const onglet = await contexte.newPage();
     await onglet.goto(`${cas.serveur.adresse}/matchs/psg-om-2026-12-27/`);
-    const animations = await onglet.evaluate(() => document.getAnimations().map((a) => ({ fin: a.effect.getComputedTiming().endTime, proprietes: [...new Set(a.effect.getKeyframes().flatMap((k) => Object.keys(k)))].filter((k) => !['offset', 'computedOffset', 'easing', 'composite'].includes(k)) })));
+    // Celles de la page elle-même : l’en-tête et le pied, communs à tout le site, ont leurs propres tests. Une animation que le
+    // défilement conduit (pas l’heure) n’a pas de durée : rien n’y bouge tout seul.
+    const animations = await onglet.evaluate(() => document.querySelector('main').getAnimations({ subtree: true }).map((a) => ({ fin: a.timeline instanceof DocumentTimeline ? a.effect.getComputedTiming().endTime : 0, proprietes: [...new Set(a.effect.getKeyframes().flatMap((k) => Object.keys(k)))].filter((k) => !['offset', 'computedOffset', 'easing', 'composite'].includes(k)) })));
     if (reducedMotion === 'reduce') expect(animations).toEqual([]);
     for (const { fin, proprietes } of animations) {
       expect(fin).toBeLessThanOrEqual(5000);
@@ -290,7 +292,7 @@ test('l’affiche seule s’imprime sur une feuille, en A4 et en A3, avec « Ici
     expect(dessous.ici).toBe('"Ici."');
     await onglet.locator('.scene').evaluate((x) => x.classList.add('eclipse'));
     expect(await onglet.locator('.scene .plaque--a').evaluate((x) => getComputedStyle(x).opacity)).toBe('1');
-    await onglet.emulateMedia({ media: 'screen' });
+    await onglet.emulateMedia({ media: null });
     await onglet.setViewportSize({ width: 1280, height: 900 });
   }
 });
@@ -350,7 +352,7 @@ test('la page anglaise d’un match : le fil mène à sa compétition, « Versio
       const ou = `${chemin} à ${taille.width} px, ${pourcent} %`;
       const visibles = haut.pas;
       if (taille.width >= 390 || pourcent === 200) expect(visibles.map((p) => p.texte), ou).toContain(parent);
-      await expect(onglet.locator('.regarder-fil li'), ou).toContainText(['Matches', parent, / v /]);
+      await expect(onglet.locator('.regarder-fil li'), ou).toHaveText(['Paris', parent, / v /]);
       await expect(onglet.locator('.regarder-fil li[aria-current="page"]'), ou).toHaveText(/ v /);
       for (const pas of visibles) expect(chevauchent(pas, haut.langue), `${ou} : « ${pas.texte} »`).toBe(false);
       expect(haut.largeurDuDocument, ou).toBeLessThanOrEqual(taille.width);
@@ -394,8 +396,9 @@ const lireLaPhraseDuGuide = (onglet) => onglet.evaluate((guide) => {
   const bouton = document.querySelector('.regarder-premiers :is(.capsule, .regarder-attente)');
   return {
     texte: lien.textContent.trim(), phrase: lien.parentElement.textContent.replace(/\s+/g, ' ').trim(), finDuLien: fin.top, point: plage.getBoundingClientRect().top,
-    // Le bouton de l’appel d’abord, la ligne du guide dessous.
+    // Le bouton de l’appel d’abord, la ligne du guide dessous (à l’ordinateur, elle peut être à côté).
     basDuBouton: bouton.getBoundingClientRect().bottom, hautDeLaLigne: lien.parentElement.getBoundingClientRect().top,
+    aCote: lien.parentElement.getBoundingClientRect().left >= bouton.getBoundingClientRect().right || lien.parentElement.getBoundingClientRect().right <= bouton.getBoundingClientRect().left,
   };
 }, GUIDE);
 
@@ -420,7 +423,7 @@ for (const chemin of ['/ce-soir/', '/matchs/']) {
       expect(phrase, `${largeur} px, ${pourcent} % : le lien du guide`).not.toBeNull();
       expect(phrase.phrase).toBe('En attendant : comment trouver un bar qui diffuse le match.');
       expect(Math.abs(phrase.point - phrase.finDuLien), `${largeur} px, ${pourcent} % : le point reste sur la ligne du lien`).toBeLessThanOrEqual(2);
-      expect(phrase.hautDeLaLigne, `${largeur} px, ${pourcent} % : la ligne du guide sous le bouton de l’appel`).toBeGreaterThanOrEqual(phrase.basDuBouton);
+      if (largeur < 900 || !phrase.aCote) expect(phrase.hautDeLaLigne, `${largeur} px, ${pourcent} % : la ligne du guide sous le bouton de l’appel`).toBeGreaterThanOrEqual(phrase.basDuBouton);
     }
   });
 }

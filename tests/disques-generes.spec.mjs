@@ -6,8 +6,8 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { dessinDe, clubDuDisque, deplierLesDessins, insigne, paireDInsignes, TAILLES } from '../generateur/insigne.mjs';
-import { badgeSpecFor, CLUB_BADGE_SLUGS } from '../generateur/insignes/specs.mjs';
+import { dessinDe, clubDuDisque, deplierLesDessins, insigne, insigneDeFiche, paireDInsignes, TAILLES } from '../generateur/insigne.mjs';
+import { badgeSpecFor, NEUTRAL_BADGE } from '../generateur/insignes/specs.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
 import { racine } from './outils/environnement.mjs';
 import { formeDesDessins } from './outils/insignes.mjs';
@@ -63,16 +63,14 @@ const pageDuMatch = (id) => {
   expect(page, `la page du match ${id}`).toBeTruthy();
   return { page, match: donnees };
 };
-// Les disques de clubs d’une page : le nom de la fiche de chacun, lu dans les identifiants du dessin de l’appli
-// (ib-f-<fiche>-<taille>-s<fond>0-…).
-const fichesDessinees = (html) => {
-  const fiches = new Set();
-  for (const [, id] of html.matchAll(/ id="(ib-f-[^"]+)"/g)) {
-    const fiche = [...CLUB_BADGE_SLUGS, 'neutral'].filter((slug) => id.startsWith(`ib-f-${slug}-`)).sort((a, b) => b.length - a.length)[0];
-    fiches.add(fiche ?? `INCONNUE:${id}`);
-  }
-  return [...fiches];
+// Les clubs dont une page montre le disque : ceux des matchs qu’elle nomme (leur page est au bout d’un lien, ou c’est la sienne), et leur
+// fiche dans la copie. (22 décembre 2026 : un dessin écrit une fois par page n’a plus d’identifiant à son nom ; on part des matchs.)
+const fichesDe = (page) => {
+  const clubs = site.donnees.matchs.filter((m) => page.contenu.includes(`/matchs/${m.slug}/`)).flatMap((m) => [m.domicile, m.exterieur]);
+  return [...new Set(clubs.map((c) => dessinDe(clubDuDisque(c)).fiche?.slug).filter(Boolean))];
 };
+// Le carton d’encre à initiales de l’appli, pour un club qu’elle ne connaît pas : sa couleur, qu’aucune page ne montre.
+const CARTON_D_ENCRE = /fill="#1B1D27"/;
 // Les lignes de matchs d’une page (le programme, pas les piles de sous-bocks de sa scène) qui nomment les deux clubs : chacune avec ou
 // sans disques.
 const lignesDe = (html, ...noms) => (html.match(/<li\b[^>]*><(?:a|span) class="rang\b[\s\S]*?<\/li>/g) ?? []).filter((li) => noms.every((nom) => li.includes(nom)));
@@ -93,19 +91,18 @@ const clubsDuSousBock = (html, clubs) => disquesDuSousBock(html).map((dedans) =>
 });
 
 test.describe('aucun carton gris à initiales, aucun code partagé', () => {
-  test('aucune page n’a l’insigne neutre (le carton d’encre à initiales) ni une fiche inconnue de la copie', () => {
+  test('aucune page n’a l’insigne neutre, le carton d’encre à initiales', () => {
     expect(site.pages.length).toBeGreaterThan(40);
-    for (const page of site.pages) {
-      const fiches = fichesDessinees(page.contenu);
-      expect(fiches.filter((f) => f === 'neutral' || f.startsWith('INCONNUE:')), page.chemin).toEqual([]);
-    }
+    // Il se reconnaît à sa couleur : l’appli le dessinerait ainsi, et le générateur ne le fait jamais.
+    expect(insigneDeFiche(NEUTRAL_BADGE, { taille: TAILLES.liste, fond: 'light' })).toMatch(CARTON_D_ENCRE);
+    for (const page of site.pages) expect(CARTON_D_ENCRE.test(page.contenu), page.chemin).toBe(false);
   });
 
   test('sur une page, deux clubs différents n’ont jamais le même code de trois lettres', () => {
     let pagesAvecDesDisques = 0;
     for (const page of site.pages) {
-      const fiches = fichesDessinees(page.contenu);
-      if (fiches.length) pagesAvecDesDisques += 1;
+      const fiches = fichesDe(page);
+      if (/<svg class="insignes?"/.test(page.contenu) && fiches.length > 1) pagesAvecDesDisques += 1;
       const codes = fiches.map((f) => badgeSpecFor(f).code);
       expect(new Set(codes).size, `${page.chemin} : ${codes.join(' ')}`).toBe(codes.length);
     }
@@ -121,7 +118,7 @@ test.describe('aucun carton gris à initiales, aucun code partagé', () => {
     const lignes = lignesDe(semaine().contenu, 'Pafos', 'PSG');
     expect(lignes.length, 'sa ligne dans la semaine').toBe(1);
     expect(disquesDe(lignes[0])).toBe(0);
-    expect(page.contenu).not.toContain('ib-f-neutral');
+    expect(page.contenu).not.toMatch(CARTON_D_ENCRE);
   });
 
   test('deux clubs inconnus : les deux noms, aucun disque', () => {
@@ -181,7 +178,7 @@ test.describe('les sélections nationales', () => {
       .toEqual([match.domicile, match.exterieur].map((c) => formeDesDessins(dedansDe(c, TAILLES.liste)).replace(/drapeau-(\w+)-\d+/g, 'drapeau-$1')));
     expect(dessins.join('')).toMatch(/id="drapeau-fr-\d+"/);
     expect(dessins.join('')).toMatch(/id="drapeau-it-\d+"/);
-    expect(page.contenu).not.toContain('ib-f-neutral');
+    expect(page.contenu).not.toMatch(CARTON_D_ENCRE);
     expect(dessinDe(FRANCE).bandes).toBeTruthy();
   });
 
@@ -214,7 +211,7 @@ test.describe('les équipes féminines', () => {
 
   test('le PSG féminin et le PSG sur une même page ne se lisent pas « PAR » pour deux clubs : un seul club, un seul code', () => {
     const { page } = pageDuMatch('x-psg-f');
-    const codes = fichesDessinees(page.contenu).map((f) => badgeSpecFor(f).code);
+    const codes = fichesDe(page).map((f) => badgeSpecFor(f).code);
     expect(new Set(codes).size).toBe(codes.length);
   });
 });

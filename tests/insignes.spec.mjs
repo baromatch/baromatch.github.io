@@ -362,10 +362,10 @@ test.describe('l’accueil', () => {
       const dessin = insigne(clubs.get(cle), { taille: TAILLE_DES_INSIGNES, fond: 'light', maintenant: JEUDI });
       expect(`<symbol viewBox="${boite}">${contenu}</symbol>`, cle).toBe(`<symbol viewBox="${/viewBox="([^"]+)"/.exec(dessin)[1]}">${sansRacine(dessin)}</symbol>`);
     }
-    // La liste et la semaine reprennent ces dessins (<use>), et la liste nomme les clubs en toutes lettres.
-    const renvois = [...bloc.matchAll(/<use href="#p-([^"]+)"/g)];
-    expect(renvois.length).toBeGreaterThan(symboles.length);
-    for (const [, cle] of renvois) expect(symboles.map(([, c]) => c)).toContain(cle);
+    // La ligne du soir et les piles de la semaine reprennent ces dessins (<use>, ou le sous-bock du premier écran que accueil-nuit.js
+    // imprime : data-disques), et rien d’autre ; aucun dessin n’est là pour rien. La ligne nomme les clubs en toutes lettres.
+    const renvois = [...[...bloc.matchAll(/<use href="#p-([^"]+)"/g)].map(([, cle]) => cle), ...[...bloc.matchAll(/data-disques="([^"]*)"/g)].flatMap(([, l]) => l.split(' ').filter(Boolean).map((id) => id.replace(/^p-/, '')))];
+    expect(new Set(renvois)).toEqual(new Set(symboles.map(([, cle]) => cle)));
     expect(bloc).toMatch(/<span class="match__nom">[^<]+ – [^<]+<\/span>/);
   });
 
@@ -374,12 +374,11 @@ test.describe('l’accueil', () => {
     expect(accueil).not.toContain('id="d-alvene"');
     expect(accueil).not.toMatch(/<img[^>]*(ecusson|blason|logo-club)/i);
     // L’accueil (21 décembre 2026) n’a ni écusson ni insigne en image : les écrans de démonstration de l’appli (img/appli/,
-    // chacun avec sa copie sans script), l’image fixe des deux films (img/film-3d/), la porte du Mode bar (img/bars/) et la rue
-    // imaginée du premier écran (img/accueil/rue-…, un décor sans club) ; les
-    // disques des clubs, vrais ou inventés, y sont dessinés par le générateur, jamais des fichiers.
+    // chacun avec sa copie sans script), l’image fixe des deux films (img/film-3d/) et la porte du Mode bar (img/bars/) ; les disques des
+    // clubs y sont dessinés par le générateur, jamais des fichiers. (La rue imaginée du premier écran est partie le 21 décembre au soir.)
     const images = accueil.match(/<img\b[^>]*>/g);
-    expect(images).toHaveLength(10);
-    for (const img of images) expect(img).toMatch(/ (?:data-)?src="\/img\/(?:appli\/(?:ce-soir|ta-soiree|tu-y-es)-300|film-3d\/(?:sous-bock-9x16|album-1x1)-affiche|bars\/porte-c-est-bon-300|accueil\/rue-780x1250)\.webp"/);
+    expect(images).toHaveLength(9);
+    for (const img of images) expect(img).toMatch(/ (?:data-)?src="\/img\/(?:appli\/(?:ce-soir|ta-soiree|tu-y-es)-300|film-3d\/(?:sous-bock-9x16|album-1x1)-affiche|bars\/porte-c-est-bon-300)\.webp"/);
   });
 });
 
@@ -541,7 +540,7 @@ test.describe('les pages générées : les insignes là où l’appli les montre
     // Le Havre – PSG, dans la semaine : exactement la paire de l’appli, sur le clair.
     // (22 décembre 2026 : la page écrit ses tracés plus court, le dessin est le même : formeDesDessins, tests/traces.spec.mjs.)
     const [, , havre] = lignesDe(pageDe('/matchs/')).find(([, adresse]) => adresse === '/matchs/le-havre-psg-2026-10-30/');
-    expect(havre).toContain('<span class="regarder-matchs__nom">Le Havre – PSG</span>');
+    expect(havre.replace(/\u00A0/g, ' ')).toContain('<span class="regarder-matchs__nom">Le Havre – PSG</span>');
     expect(formeDesDessins(havre)).toContain(formeDesDessins('<svg class="insignes" width="64" height="30" viewBox="0 0 426.6666666666667 200" aria-hidden="true" focusable="false">'
       + `<g>${sansRacine(REFERENCES['le-havre-ac@30/light'])}</g><g transform="translate(226.66666666666666 0)">${sansRacine(REFERENCES['paris-saint-germain@30/light'])}</g></svg>`));
   });
@@ -566,7 +565,7 @@ test.describe('les pages générées : les insignes là où l’appli les montre
       expect(Object.values(chargerLeContenu(racine).clubs).some((c) => c.slugs?.includes('fc-nordsj-lland'))).toBe(false);
       const farum = insigne({ slug: 'fc-nordsj-lland', nom: 'FC Nordsjælland' }, { taille: 30, fond: 'light' });
       expect(farum).not.toContain('fill="#1B1D27"');
-      const agenda = avec.pages.find((p) => p.chemin === '/agenda/').contenu;
+      const agenda = deplierLesDessins(avec.pages.find((p) => p.chemin === '/agenda/').contenu);
       expect(formeDesDessins(agenda)).toContain(formeDesDessins(`${farum}<b>Nordsjælland</b>`));
     } finally {
       rmSync(dossier, { recursive: true, force: true });
@@ -889,7 +888,7 @@ test.describe('les lignes de match, dans le navigateur (le scénario)', () => {
   }));
 
   for (const largeur of [320, 360, 393, 412]) {
-    test(`à ${largeur} px, texte à 100 et 200 % : chaque nom à côté de sa paire ou dessous, la paire à sa taille, aucun mot coupé (à 200 %, dès 393 px)`, async ({ page }) => {
+    test(`à ${largeur} px, texte à 100 et 200 % : chaque nom à côté de sa paire, dessous ou dessus, sans la toucher, la paire à sa taille, aucun mot coupé (à 200 %, dès 393 px)`, async ({ page }) => {
       await page.clock.setFixedTime(new Date(MAINTENANT_DU_SCENARIO));
       await page.setViewportSize({ width: largeur, height: 900 });
       let lignes = 0;
@@ -906,11 +905,13 @@ test.describe('les lignes de match, dans le navigateur (le scénario)', () => {
           for (const l of lus) {
             // Une paire garde ses proportions, à sa taille ou un peu plus petite (56 px au lieu de 64, au bout d’une ligne du programme).
             for (const [vue, attendue, haute, attendueHaute] of l.dessins) if (vue > attendue + 0.5 || vue < attendue * 0.85 || Math.abs(vue / attendue - haute / attendueHaute) > 0.02) ecarts.push(`${l.nom} : un insigne de ${vue} × ${haute} px au lieu de ${attendue} × ${attendueHaute}`);
-            // Le nom à gauche de la paire (le programme) ou à sa droite, sans la toucher ; ou dessous.
+            // Le nom à gauche de la paire (le programme) ou à sa droite, sans la toucher ; ou dessous ; ou dessus, dans la même
+            // ligne (le programme, texte agrandi : une colonne, l’heure, le nom, ce qu’on sait du match, sa paire).
             const aCote = (l.texte.gauche >= l.paire.droite - 0.5 || l.texte.droite <= l.paire.gauche + 0.5) && l.texte.haut < l.paire.bas + 40 && l.texte.bas > l.paire.haut - 40;
             const auDessous = l.texte.haut >= l.paire.bas - 0.5;
+            const auDessus = l.texte.bas <= l.paire.haut + 0.5;
             if (l.texte.droite <= l.paire.gauche + 0.5) auBout += 1;
-            if (!aCote && !auDessous) ecarts.push(`${l.nom} : ni à côté de sa paire, ni dessous`);
+            if (!aCote && !auDessous && !auDessus) ecarts.push(`${l.nom} : ni à côté de sa paire, ni dessous, ni dessus`);
             // À 320 et 360 px, texte à 200 %, « Saint-Germain » se coupe à son trait d’union, comme sans les insignes :
             // la ligne n’a pas la place d’un mot de plus.
             if (pourcent === 100 || largeur >= 393) for (const mot of l.coupes) ecarts.push(`${l.nom} : « ${mot} » coupé`);
@@ -968,10 +969,12 @@ test.describe('plus aucun ancien disque, et jamais un écusson', () => {
     const site = await construireEnMemoire({ source: `scenario:${SEMAINE}`, maintenant: JEUDI, racine });
     const planches = blocDeLaSemaine({ donnees: site.donnees, textes: site.contenu.textes, maintenant: JEUDI });
     for (const dessin of planches.match(/<symbol[\s\S]*?<\/symbol>/g)) expect(dessin).not.toMatch(/<image|href=|<text|<title|style=/);
-    for (const rappel of planches.match(/<svg class="insigne[^"]*"[^>]*>[\s\S]*?<\/svg>/g)) {
-      expect(rappel).toContain('aria-hidden="true"');
-      expect(rappel).not.toMatch(/<image|<text|<title|style=/);
-    }
+    // Ce qui les reprend (les piles des sept jours) est caché aux lecteurs d’écran, avec son compte en toutes lettres à côté.
+    const piles = planches.match(/<svg class="sept__pile"[^>]*>[\s\S]*?<\/svg>/g);
+    expect(piles.length).toBeGreaterThan(0);
+    for (const rappel of piles) expect(rappel).not.toMatch(/<image|<text|<title|style=/);
+    expect(planches).toMatch(/<span class="sept__jours" aria-hidden="true">/);
+    expect(planches).toMatch(/<span class="visuellement-cache">[^<]*\d+ match/);
     // La liste : chaque match a ses deux disques, puis le nom écrit.
     for (const ligne of planches.match(/<a class="match"[\s\S]*?<\/a>/g) ?? []) expect(ligne.replace(/<span class="insecable">([^<]*)<\/span>/g, '$1')).toMatch(/<span class="match__nom">[^<]+ – [^<]+<\/span>/);
     // Hors du bloc, aucun insigne écrit à la main, sauf les clubs du pied de page, le cadre de toutes les pages

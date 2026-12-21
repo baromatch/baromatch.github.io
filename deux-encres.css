@@ -1,7 +1,7 @@
 /* L’affiche d’un match, à deux encres sur du carton (generateur/deux-encres.mjs). Tout se mesure en cqi : la même affiche tient dans
    un timbre et dans un écran. --j : les jours qui restent (classes j0 à j14, sur l’affiche ou sur ce qui la porte). --k : la nuit au
-   milieu, 0,42 ce soir ; 1, l’éclipse du coup d’envoi. */
-.belle { --k: calc(0.42 - var(--j, 7) * 0.027); --r: 65cqi; --cx: 50cqi; --cy: 57cqi; --dx: 23cqi; --dy: 20cqi; --h: 34cqi; --o: 26cqi; position: relative; isolation: isolate; container-type: inline-size; display: block; aspect-ratio: 100 / 114; color: #F6EEDD; background: #E9DFC8; box-shadow: 0 1px 0 #D2C5A8, 0 2px 0 #BFB08D, 0 3px 0 #A39470, 0 4px 0 #8F8265, 6px 14px 18px -4px rgba(0, 0, 0, 0.75), 14px 34px 50px -6px rgba(0, 0, 0, 0.7); }
+   milieu, 0,27 ce soir ; 1, l’éclipse du coup d’envoi. */
+.belle { --k: calc(0.27 - var(--j, 7) * 0.019); --r: 65cqi; --cx: 50cqi; --cy: 57cqi; --dx: 23cqi; --dy: 20cqi; --h: 34cqi; --o: 26cqi; position: relative; isolation: isolate; container-type: inline-size; display: block; aspect-ratio: 100 / 114; color: #F6EEDD; background: #E9DFC8; box-shadow: 0 1px 0 #D2C5A8, 0 2px 0 #BFB08D, 0 3px 0 #A39470, 0 4px 0 #8F8265, 6px 14px 18px -4px rgba(0, 0, 0, 0.75), 14px 34px 50px -6px rgba(0, 0, 0, 0.7); }
 .j0 { --j: 0; } .j1 { --j: 1; } .j2 { --j: 2; } .j3 { --j: 3; } .j4 { --j: 4; } .j5 { --j: 5; } .j6 { --j: 6; } .j7 { --j: 7; } .j8 { --j: 8; } .j9 { --j: 9; } .j10 { --j: 10; } .j11 { --j: 11; } .j12 { --j: 12; } .j13 { --j: 13; } .j14 { --j: 14; }
 .tirage { position: absolute; inset: 0; overflow: hidden; isolation: isolate; background: #E9DFC8; }
 .plaque, .croisee { position: absolute; left: calc(var(--cx) - var(--r)); top: calc(var(--cy) - var(--r)); width: calc(var(--r) * 2); height: calc(var(--r) * 2); max-width: none; border-radius: 50%; }

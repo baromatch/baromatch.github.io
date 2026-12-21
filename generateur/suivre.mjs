@@ -22,7 +22,7 @@ import { adresseACopier, cheminDuCalendrier, clubsDeLigue1, lienVersLAgenda, web
 import { DOSSIER_GENERATEUR } from './contenu.mjs';
 import { DUREE_MATCH_MS } from './donnees.mjs';
 import { quandOuTableau } from './tableau.mjs';
-import { appel, enAttenteDesBars, fil, FOND_DES_PAGES, insignesDeLEnTete, ligneDeListe, ligneDeMatch, page, quand, statutDuMatch, tuTiensUnBar } from './gabarits.mjs';
+import { appel, corpsEnDeuxColonnes, enAttenteDesBars, fil, FOND_DES_PAGES, insignesDeLEnTete, ligneDeListe, ligneDeMatch, page, quand, quoi, statutDuMatch, tuTiensUnBar } from './gabarits.mjs';
 import { insigne, TAILLES } from './insigne.mjs';
 import { clubsDesPages, memoireDuClub } from './clubs.mjs';
 import { heureDeParis, jourDeParis, jourEnLettres } from './heure.mjs';
@@ -132,14 +132,14 @@ export const fabriquerLesPagesSuivies = ({ donnees, contenu, cadre, avecPresse =
       <p class="regarder-carte__lieu">${e(s.bar.quartier)} · ${e(s.bar.adresse)}</p>
       <p class="regarder-carte__suite">${e(remplir(t.prochaineSoiree, { de }))} ${avecPage.has(s.match.slug) ? `<a href="${cheminDuMatch(s.match)}">${e(nomCourt(s.match))}</a>` : e(nomCourt(s.match))}, ${quand(s.match)}.</p>
     </li>`;
-  const sectionBars = (soirees, de) => (sansAucunBar ? '' : `<section class="regarder-section" aria-labelledby="titre-bars">
+  const sectionBars = (soirees, de, tete = false) => (sansAucunBar ? '' : `<section class="regarder-section" aria-labelledby="titre-bars">
   <h2 id="titre-bars">${e(t.titreBars)}</h2>
 ${soirees.length ? `  <p class="regarder-compte">${e(remplir(t.barsEnCompte, { bars: accorder(soirees.length, 'bar') }))}</p>
   <ul class="regarder-cartes">
 ${soirees.map((s) => carte(s, de)).join('\n')}
   </ul>` : `  <p class="regarder-vide">${e(t.sansBar)}</p>
   ${tuTiensUnBar(textes)}`}
-  ${appel(marque, textes)}
+  ${appel(marque, textes, { fermee: !tete })}
 </section>\n`);
   // liens : les pages des compétitions de ces matchs (sur la page d’un club). parJour (la page d’une compétition) : un
   // titre par jour et, sous lui, l’heure seule et sans la compétition, qui est celle de la page (21 décembre 2026 : 36
@@ -239,14 +239,13 @@ ${guide}  <p>${e(t.chaine)}</p>
         ...listeDesMatchs(remplir(t.titreMatchs, { de: club.de }), matchs),
         ...(soirees.length ? [listeDesBars(t.titreBars, soirees.map((s) => s.bar))] : []),
       ],
-      corps: `${fil(etapes)}
+      corps: `${fil(etapes, { court: true })}
 <header class="regarder-tete">
 ${insignesDeLEnTete({ cle, nom: nomComplet, ...(club.slug ? { slug: club.slug } : {}) })}  <p class="regarder-surtitre">${e(t.surtitreClub)}</p>
   <h1 class="regarder-titre">${e(h1)}</h1>
-  <p class="regarder-chapeau">${e(chapeau(t.chapeauClub, joues, soirees))}</p>
+${quoi(textes.match, { ouverte: marque.appli?.ouverte, cible: '/#attente' })}  <p class="regarder-chapeau">${e(chapeau(t.chapeauClub, joues, soirees))}</p>
 ${prochain ? quandOuTableau(e(remplir(t.prochain, { match: `${prochain.domicile.nom} – ${prochain.exterieur.nom}`, quand: quandCourt(prochain), competition: prochain.competition, lieu: prochain.domicile.cle === cle ? t.domicile : t.exterieur })), prochain, { maintenant, objet: true }) : ''}</header>
-${premiers}${sectionMatchs(remplir(t.titreMatchs, { de: club.de }), matchs, competitions)}
-${sectionBars(soirees, club.de)}${agenda}${sectionTrouver(club.ville)}
+${corpsEnDeuxColonnes({ histoire: `${sansAucunBar ? `${enAttenteDesBars(marque, textes, { note: true, tete: true })}\n` : ''}${sectionBars(soirees, club.de, true)}${agenda}${sectionTrouver(club.ville)}`.trimEnd(), liste: sectionMatchs(remplir(t.titreMatchs, { de: club.de }), matchs, competitions) })}
 <p class="regarder-retour"><a href="/matchs/">${e(textes.villes.voirLaSemaine)}</a></p>`,
     });
   }

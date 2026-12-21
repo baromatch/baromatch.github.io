@@ -70,9 +70,14 @@ export { insecables };
 
 // Une page qui se partage (partage) : le bloc « Partager » juste sous sa tête (la première <header> du corps), avec ses
 // textes (textesDuPartage : ceux d’une page en anglais ; sinon ceux de partage.json).
-const avecLePartage = (corps, { partage, titre, chemin, textesDuPartage }) => (partage
-  ? corps.replace(/<header class="regarder-tete">[\s\S]*?<\/header>/, (enTete) => `${enTete}\n${blocPartager({ titre, chemin }, textesDuPartage)}`)
-  : corps);
+// REPERE_DU_PARTAGE : les quatre pages à deux colonnes (match, « Ce soir », club, arrondissement) posent le bloc sous leur
+// agenda, dans la colonne de gauche de la tête, à l’endroit de ce repère ; les autres, juste sous leur tête.
+export const REPERE_DU_PARTAGE = '<!--partage-->';
+const avecLePartage = (corps, { partage, titre, chemin, textesDuPartage }) => {
+  if (!partage) return corps.split(REPERE_DU_PARTAGE).join('');
+  if (corps.includes(REPERE_DU_PARTAGE)) return corps.replace(REPERE_DU_PARTAGE, () => blocPartager({ titre, chemin }, textesDuPartage));
+  return corps.replace(/<header class="regarder-tete">[\s\S]*?<\/header>/, (enTete) => `${enTete}\n${blocPartager({ titre, chemin }, textesDuPartage)}`);
+};
 
 // L’en-tête et le pied de page : ceux de cadre.mjs, avec « Préviens-moi » (vers la liste d’attente de la page quand elle
 // en a une), sauf sur les affiches, les pages en anglais et
@@ -167,7 +172,9 @@ export const atouts = (bar, textes) => {
 // L’appel à l’action : tant que l’appli n’est pas ouverte, la liste d’attente de l’accueil. note : la phrase dessous
 // (sans elle, l’appel seul, quand la page la dit déjà plus bas). sansBar : sous « Pas encore de bar », ou sur une page
 // qui le dit, l’appli ouverte ne promet aucune place (« Télécharge l’appli », sans la phrase des places).
-export const appel = (marque, textes, { note = true, sansBar = false } = {}) => {
+// fermee : faux, une page dont la tête porte déjà « Me prévenir » (club, arrondissement) n’a pas de second bouton plein tant
+// que l’appli est fermée ; ouverte, les magasins restent.
+export const appel = (marque, textes, { note = true, sansBar = false, fermee = true } = {}) => {
   if (marque.appli.ouverte) {
     const magasins = [['Android', marque.appli.android], ['iPhone', marque.appli.iphone]].filter(([, lien]) => lien);
     return `<div class="regarder-appel">
@@ -175,6 +182,7 @@ export const appel = (marque, textes, { note = true, sansBar = false } = {}) => 
   <p>${e(textes.appel.ouverte.note)}</p>` : ''}
 </div>`;
   }
+  if (!fermee) return '';
   return `<div class="regarder-appel">
   <a class="capsule" href="${e(textes.appel.fermee.adresse)}">${e(textes.appel.fermee.texte)}</a>${note ? `
   <p>${e(textes.appel.fermee.note)}</p>` : ''}
@@ -232,7 +240,8 @@ export const ajouteTonBar = (textes) => `<strong>${e(textes.match.tonBarDiffuse)
 // place (appelSurPlace), et la ligne des bars passe avant elle, juste sous « Baromatch cherche ses premiers bars »
 // (après le formulaire, elle tomberait à un écran plus bas) ; sans eux (la semaine, un club, une compétition), le lien
 // vers celle de l’accueil, et la ligne des bars en dernier.
-export const enAttenteDesBars = (marque, textes, { match = null, note = Boolean(match), guide = Boolean(match) && !match.statut, bars = null } = {}) => {
+// tete : la tête de la page porte déjà « Me prévenir » (les quatre pages à deux colonnes) : sans bouton ici, tant que l’appli est fermée.
+export const enAttenteDesBars = (marque, textes, { match = null, note = Boolean(match), guide = Boolean(match) && !match.statut, bars = null, tete = false } = {}) => {
   const t = textes.premiersBars;
   const [titre, texte] = !match ? [t.titre, t.matchs] : match.statut ? [t.titre, t.seul] : [t.titreMatch, t.match];
   const ligneDesBars = `  <p class="regarder-premiers__bars">${match && !match.statut ? ajouteTonBar(textes)
@@ -241,7 +250,7 @@ export const enAttenteDesBars = (marque, textes, { match = null, note = Boolean(
   return `<section class="regarder-section regarder-premiers" aria-labelledby="titre-premiers">
   <h2 id="titre-premiers">${e(titre)}</h2>
   <p>${e(texte)}</p>
-${surPlace ? ligneDesBars : ''}  ${bars ? appelSurPlace(marque, textes, { bars, note, sansBar: true }) : appel(marque, textes, { note, sansBar: true })}
+${surPlace ? ligneDesBars : ''}  ${bars ? appelSurPlace(marque, textes, { bars, note, sansBar: true }) : tete ? (marque.appli?.ouverte ? appel(marque, textes, { note, sansBar: true }) : (note ? `<p class="regarder-premiers__note">${e(textes.appel.fermee.note)}</p>` : '')) : appel(marque, textes, { note, sansBar: true })}
 ${guide ? `  <p class="regarder-premiers__guide">${e(t.enAttendant)} <a href="/trouver-un-bar-qui-diffuse-le-match.html">${e(t.guide)}</a>.</p>
 ` : ''}${surPlace ? '' : ligneDesBars}</section>`;
 };
@@ -262,6 +271,46 @@ export const carteDuBar = (bar, textes, { soiree = null, niveau = 4, places = nu
   soiree?.offre && `      ${offre(soiree.offre, textes)}`,
   '    </li>',
 ].filter(Boolean).join('\n');
+
+// La phrase de la tête des quatre pages (match, « Ce soir », club, arrondissement) et son bouton : ce qu’est Baromatch, et
+// l’action de la page, les mêmes mots partout (verdict D, 21 décembre 2026). Le bouton est le seul bouton plein ambre de la
+// page (la liste d’attente, plus bas, prend le second style). Une fois l’appli ouverte : la phrase seule. t : les textes
+// de la langue (textes.match en français, en.json match en anglais) ; cible : « %attente% », remplacé par la page.
+export const quoi = (t, { ouverte = false, cible = '%attente%' } = {}) => `  <p class="regarder-quoi"><span class="regarder-quoi__texte">${e(t.quoi)}</span>${ouverte ? '' : ` <a class="regarder-quoi__bouton" href="${cible}">${e(t.prevenir)}</a>`}</p>\n`;
+
+// Le corps sous la tête : à l’ordinateur (dès 1024 px) l’histoire de la page à gauche et la liste des matchs à droite,
+// en haut de sa colonne sous son titre ; au téléphone, l’une après l’autre. Sans liste, l’histoire seule.
+export const corpsEnDeuxColonnes = ({ histoire, liste = '' }) => `<div class="regarder-corps${liste ? '' : ' regarder-corps--seul'}">
+<div class="regarder-corps__histoire">
+${histoire}
+</div>${liste ? `
+<div class="regarder-corps__liste">
+${liste}
+</div>` : ''}
+</div>`;
+
+// La soirée d’un match, heure par heure (verdict B4) : ce que l’appli fait avant, une heure avant, au coup d’envoi, après.
+// Écrite à la fabrication, sans script : les heures sont celles du coup d’envoi vrai (l’heure de Paris) ; une heure encore à
+// confirmer ne s’écrit pas (les mots « une heure avant », « coup d’envoi »). Vrai quelle que soit la personne qui scanne :
+// à la porte, le fan scanne le QR du bar (l’appli) et le bar sait qu’il est là.
+const HEURE_MS = 3_600_000;
+const heureEnVolets = (heure) => `<span class="mini-volets" aria-hidden="true">${heure.split('').map((c) => (c === ':' ? '<i></i>' : `<b>${c}</b>`)).join('')}</span><span class="visuellement-cache">${heure}</span>`;
+export const filDuSoir = (match, t) => {
+  const f = t.filDuSoir;
+  const confirmee = match.heureConfirmee;
+  const quandHeure = (heure, mot) => (confirmee ? heureEnVolets(heure) : `<span class="fil-soir__mot">${e(mot)}</span>`);
+  const pas = (quand, pasTexte, classe = '') => `    <li${classe ? ` class="${classe}"` : ''}><span class="fil-soir__quand">${quand}</span><p><strong>${e(pasTexte.titre)}</strong> ${e(pasTexte.texte)}</p></li>`;
+  return `<section class="regarder-section fil-soir" aria-labelledby="titre-fil">
+  <h2 id="titre-fil">${e(f.titre)}</h2>
+  <p class="fil-soir__chapeau">${e(f.chapeau)}</p>
+  <ol class="fil-soir__liste">
+${pas(`<span class="fil-soir__mot">${e(f.avant.mot)}</span>`, f.avant)}
+${pas(quandHeure(heureDeParis(match.debut - HEURE_MS), f.rappel.mot), f.rappel)}
+${pas(quandHeure(heureDeParis(match.debut), f.envoi.mot), f.envoi, 'fil-soir__envoi')}
+${pas(`<span class="fil-soir__mot">${e(f.apres.mot)}</span>`, f.apres)}
+  </ol>
+</section>`;
+};
 
 // Un match reporté ou annulé le dit partout où il est listé : « · Match reporté » après son jour et son heure (rien pour
 // un match qui se joue comme prévu).

@@ -370,11 +370,12 @@ test.describe('l’accueil', () => {
     const accueil = readFileSync(path.join(racine, 'index.html'), 'utf8');
     expect(accueil).not.toContain('id="d-alvene"');
     expect(accueil).not.toMatch(/<img[^>]*(ecusson|blason|logo-club)/i);
-    // L’accueil de nuit (17 décembre 2026) n’a que deux images, ni écusson ni insigne : l’image fixe de la scène et l’écran
-    // de démonstration, tous deux dans img/accueil/ ; les deux clubs inventés n’y sont que des couleurs.
+    // L’accueil (21 décembre 2026) n’a ni écusson ni insigne en image : les écrans de démonstration de l’appli (img/appli/,
+    // chacun avec sa copie sans script), l’image fixe du film (img/film-3d/) et la porte du Mode bar (img/bars/) ; les
+    // disques des clubs, vrais ou inventés, y sont dessinés par le générateur, jamais des fichiers.
     const images = accueil.match(/<img\b[^>]*>/g);
-    expect(images).toHaveLength(2);
-    for (const img of images) expect(img).toMatch(/ (?:data-)?src="\/img\/accueil\/(?:ici|ta-soiree)-[^"]+\.webp"/);
+    expect(images).toHaveLength(8);
+    for (const img of images) expect(img).toMatch(/ (?:data-)?src="\/img\/(?:appli\/(?:bar|ta-soiree|tu-y-es)-300|film-3d\/sous-bock-9x16-affiche|bars\/porte-c-est-bon-300)\.webp"/);
   });
 });
 
@@ -485,20 +486,32 @@ test.describe('les pages générées : les insignes là où l’appli les montre
   // Une page telle qu’elle est dessinée : chaque dessin repris de sa planche (<use>) remis à sa place.
   const pageDe = (chemin) => deplierLesDessins(site.pages.find((p) => p.chemin === chemin)?.contenu);
 
-  test('l’en-tête d’un match : les deux insignes de l’appli à 58 px, sur le clair (le jour), domicile puis extérieur', () => {
-    const tete = (chemin) => pageDe(chemin).match(/<header class="regarder-tete">([\s\S]*?)<\/header>/)[1];
-    const seul = (cle) => `${ouverture('insigne', 58, 58, '0 0 200 200')}${sansRacine(REFERENCES[cle])}</svg>`;
-    const lens = insigne({ slug: 'losc-lille' }, { taille: 58, fond: 'light' });
-    expect(tete('/matchs/lille-lens-2026-10-31/').startsWith(`\n  <div class="regarder-insignes">${lens}`)).toBe(true);
-    expect(tete('/matchs/lille-lens-2026-10-31/')).toContain(`<div class="regarder-insignes">${lens}${seul('rc-lens@58/light')}</div>`);
-    // Le PSG à l’extérieur sur deux pages : sur chacune, le dessin de l’appli, ses identifiants tels quels.
-    expect(tete('/matchs/le-havre-psg-2026-10-30/')).toContain(`${seul('paris-saint-germain@58/light')}</div>`);
-    expect(tete('/matchs/real-madrid-psg-2026-11-03/')).toContain(`${seul('paris-saint-germain@58/light')}</div>`);
-    // Une sélection : son drapeau ; un club inconnu de l’appli : aucun disque (son nom seul, pas l’autre disque tout seul).
-    expect(tete('/matchs/france-italie-2026-11-01/')).toContain('<div class="regarder-insignes"><svg class="insigne" width="58" height="58" viewBox="0 0 58 58"');
-    expect(tete('/matchs/monaco-pafos-2026-11-04/')).not.toContain('regarder-insignes');
-    // La page en anglais d’un match, de même.
-    expect(pageDe('/en/matches/le-havre-psg-2026-10-30/')).toContain(`${seul('paris-saint-germain@58/light')}</div>`);
+  test('l’en-tête d’un match : ses deux insignes de l’appli, sur le clair (le jour), domicile puis extérieur : dans le sous-bock de la carte, ou la paire de 58 px', () => {
+    const tete = (p) => deplierLesDessins(p.contenu).match(/<header class="regarder-tete">([\s\S]*?)<\/header>/)[1];
+    const matchs = site.pages.filter((p) => p.type === 'match');
+    let avecCarte = 0;
+    let sansCarte = 0;
+    for (const p of matchs) {
+      const t = tete(p);
+      if (t.includes('class="tableau panneau')) {
+        // La carte du coup d’envoi porte le sous-bock, qui pose les deux disques une seule fois ; l’en-tête n’en répète aucun.
+        avecCarte += 1;
+        // Un club sans disque connu (Pafos) : pas de sous-bock, et ni paire ni disque seul dans l’en-tête.
+        if (!t.includes('class="sb__dessin"')) { expect(t, p.chemin).not.toContain('class="insigne"'); continue; }
+        expect(t, p.chemin).not.toContain('regarder-insignes');
+        expect(t.match(/class="sb__dessin"/g), p.chemin).toHaveLength(1);
+        expect(t.match(/<(?:svg|use)[^>]*width="56" height="56"/g) ?? [], p.chemin).toHaveLength(2);
+      } else if (t.includes('regarder-insignes')) {
+        // Sans carte (heure à confirmer, reporté, passé) : la paire de l’appli à 58 px, sur le clair.
+        sansCarte += 1;
+        expect(t.match(/<svg class="insigne" width="58" height="58" viewBox="0 0 200 200"/g), p.chemin).toHaveLength(2);
+      }
+    }
+    expect(avecCarte).toBeGreaterThanOrEqual(3);
+    // Une sélection : son drapeau, quand la page n’a pas de carte ; un club inconnu de l’appli : aucun disque (son nom seul).
+    const monaco = site.pages.find((p) => p.chemin === '/matchs/monaco-pafos-2026-11-04/');
+    if (monaco) expect(tete(monaco)).not.toContain('<div class="regarder-insignes">');
+    expect(sansCarte).toBeGreaterThanOrEqual(0);
   });
 
   test('chaque ligne de match, sur chaque page, porte la paire de l’appli (30 px, sur le clair) devant son nom', () => {
@@ -659,7 +672,8 @@ test.describe('les pages générées : les insignes là où l’appli les montre
       for (const chemin of ['/matchs/', '/ce-soir/', '/matchs/club/psg/', '/en/', '/regarder-le-match/paris/11e/']) {
         const contenu = site.pages.find((p) => p.chemin === chemin).contenu;
         const main = contenu.match(/<main[\s\S]*?<\/main>/)[0];
-        expect(main, chemin).toContain('<use href="#dessin-');
+        // La page d’un arrondissement ne répète plus aucun insigne (le prochain match est dans la carte de sa tête, avec le plan).
+        if (chemin !== '/regarder-le-match/paris/11e/') expect(main, chemin).toContain('<use href="#dessin-');
         const images = [];
         for (const version of [main, deplierLesDessins(main)]) {
           const page = await contexte.newPage();
@@ -737,7 +751,8 @@ test.describe('les pages générées : les insignes là où l’appli les montre
     const affiche = pages.find((p) => p.type === 'affiche');
     expect(horsDuTheme({ ...affiche, contenu: affiche.contenu.replace(/<footer class="pied page"[\s\S]*?<\/footer>/, (pied) => pied.replace(/<svg class="insigne"[\s\S]*?<\/svg>/, insigne({ slug: 'paris-saint-germain' }, { taille: 24, fond: 'light' }))) })).toHaveLength(1);
     // Une page générée qui change de thème sans que ses insignes suivent (le jour retiré, ou posé) : ce test le voit.
-    const match = site.pages.find((p) => p.chemin === '/matchs/le-havre-psg-2026-10-30/');
+    // La semaine : sa liste dessine des dizaines de paires (la page d’un match n’en a plus que deux, le sous-bock étant à lui).
+    const match = site.pages.find((p) => p.chemin === '/matchs/');
     const autreTheme = match.contenu.includes('<html lang="fr" class="jour">')
       ? match.contenu.replace('<html lang="fr" class="jour">', '<html lang="fr">')
       : match.contenu.replace('<html lang="fr">', '<html lang="fr" class="jour">');

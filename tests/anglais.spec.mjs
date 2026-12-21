@@ -266,13 +266,18 @@ test.describe('d’autres jours', () => {
     expect(pl.contenu).toContain('<a class="regarder-bars-pro__bouton" href="/en/for-bars/#proposer">Suggest your bar</a>');
     for (const p of en) expect(p.contenu, p.chemin).not.toContain('The page for bars is in French');
     // L’action de la page dès sa tête, sur chaque guide (21 décembre 2026, A-5 / T7) : un lien vers sa liste d’attente ;
-    // jamais sur une page de match, qui n’en a pas.
+    // une page de match vivante a le sien dans sa tête, « Notify me » après la phrase (verdict D5) ; aucune autre page n’en a.
     for (const p of en.filter((q) => q.type === 'guide-en')) {
       const tete = p.contenu.match(/<header class="regarder-tete">[\s\S]*?<\/header>/)[0];
       expect(tete, p.chemin).toContain('<p class="regarder-suite"><a href="#attente">Notify me when the app opens in Paris</a></p>');
       expect(p.contenu, p.chemin).toContain('<form class="attente" id="attente"');
     }
-    for (const p of en.filter((q) => q.type !== 'guide-en')) expect(p.contenu, p.chemin).not.toContain('href="#attente"');
+    for (const p of en.filter((q) => q.type === 'match-en' && q.partage)) {
+      const tete = p.contenu.match(/<header class="regarder-tete">[\s\S]*?<\/header>/)[0];
+      expect(tete.match(/href="#attente"/g), p.chemin).toHaveLength(1);
+      expect(tete, p.chemin).toContain('<a class="regarder-quoi__bouton" href="#attente">Notify me</a>');
+    }
+    for (const p of en.filter((q) => q.type !== 'guide-en' && !(q.type === 'match-en' && q.partage))) expect(p.contenu, p.chemin).not.toContain('href="#attente"');
     const boutons = en.flatMap((p) => [...p.contenu.matchAll(/<a class="regarder-bars-pro__bouton" href="([^"]+)"/g)].map(([, cible]) => `${p.chemin} → ${cible}`));
     expect(boutons.length).toBeGreaterThan(3);
     expect(boutons.filter((b) => !b.endsWith(' → /en/for-bars/#proposer'))).toEqual([]);

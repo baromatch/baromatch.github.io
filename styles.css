@@ -160,8 +160,7 @@ a:hover{ color: var(--goutte); }
 @media (hover: hover) {
 .menu__lien:hover{ background: var(--menu-survol); color: var(--texte); }
 }
-/* La page où l’on est : un trait sous le mot, de la couleur du texte ; le mot garde sa graisse (sa largeur ne change pas
-   d’une page à l’autre, et la place gardée pour le rang non plus). */
+/* La page où l’on est : */
 .menu__lien[aria-current="page"]::before{ content: ""; position: absolute; left: 50%; bottom: 0; width: min(100% - 12px, 3.5rem); height: 3px; border-radius: 3px 3px 0 0; background: currentColor; transform: translateX(-50%); }
 .menu__lien:focus-visible{ z-index: 1; outline-offset: -3px; }
 .entete__attente{
@@ -530,9 +529,7 @@ a:hover{ color: var(--goutte); }
 @media (min-width: 48em) {
 .pied__tete{ grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
 }
-/* Au téléphone (22,5 à 45 em de large : 360 à 719 px à texte normal), les quatre mots sur un seul rang sous le logo ;
-   --bandeau : la place gardée pour ce rang (une ligne tant que les mots tiennent, --seuil étant la taille du texte où ils
-   passent à deux lignes, puis deux, trois rangs). */
+/* Au téléphone (22,5 à 45 em de large : */
 @media screen and (min-width: 22.5em) and (max-width: 44.99em) {
 :root{ --seuil: calc(6.71vw - 5.5px); --bandeau: clamp(max(44px, 1.2rem + 18px), 44px + (1rem - var(--seuil)) * 1000, max(108px, 11.5rem - 262px)); }
 .entete{ row-gap: 6px; padding-top: 12px; padding-bottom: 0; }
@@ -564,7 +561,7 @@ html{ scroll-padding-bottom: calc(var(--bandeau) + max(4px, var(--zone-basse)) +
 .pied{ position: relative; z-index: 6; }
 .menu{ view-timeline: --menu block; }
 .menu__liste{ animation: bandeau-du-bas linear both; animation-timeline: --menu; animation-range: exit 0% exit 100%; }
-/* Le fondu : ce qui passe sous le bord du bandeau s’y efface dans la couleur de la page. Sous le bandeau, devant le pied de nuit. */
+/* Le fondu : ce qui passe sous le bord du bandeau s’y efface dans la couleur de la page. */
 .menu::after{ content: ""; position: fixed; z-index: 5; left: 0; right: 0; bottom: calc(max(4px, var(--zone-basse)) + 4px); height: calc(var(--bandeau) + var(--fondu)); background: linear-gradient(to bottom, transparent, var(--fond, var(--nuit)) var(--fondu)); pointer-events: none; opacity: 0; animation: fondu-du-bandeau linear both; animation-timeline: --menu; animation-range: exit 0% exit 100%; }
 body.avec-barre .menu__liste, body.avec-barre .menu::after{ animation: none; }
 }
@@ -577,12 +574,9 @@ html:has(form:target, section:target form){ scroll-padding-bottom: auto; }
 html:has(form:target, section:target form) .pied{ padding-bottom: 40px; }
 }
 }
-/* Le bandeau du bas : posé au bord de l’écran, une bande de papier (de nuit sur une page de nuit) sous un trait à 3:1 ;
-   ses entrées au-dessus de la zone basse de l’iPhone (4 px au moins : le trait de la page où l’on est ne touche pas le
-   bord), d’une graisse plus légère que le rang (il ne devient pas un second point fort). Le trait garde 3 px de papier
-   au-dessus de lui, quoi qui passe dessous. */
+/* Le bandeau du bas : posé au bord de l’écran, une bande de papier (de nuit sur une page de nuit) sous un trait à 3:1 ; */
 @keyframes bandeau-du-bas {
-  /* Tant que le rang sort de l’écran, il garde ses valeurs de rang : rien ne grandit ni ne bouge pendant le défilement. */
+  /* Tant que le rang sort de l’écran, il garde ses valeurs de rang : */
   0%, 99.9% { position: static; padding: 0; border-top: 0 none transparent; background: transparent; box-shadow: inset 0 -1px 0 var(--trait); }
   100% { position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; padding: 0 max(8px, 50vw - 16rem) max(4px, var(--zone-basse)); border-top: 1px solid var(--menu-bord); background: var(--fond, var(--nuit)); box-shadow: 0 -3px 0 var(--fond, var(--nuit)); --graisse-du-menu: 550; }
 }
@@ -591,13 +585,7 @@ html:has(form:target, section:target form) .pied{ padding-bottom: 40px; }
   0%, 99.9% { opacity: 0; }
   100% { opacity: 1; }
 }
-/* Le texte à 150 % et plus, au téléphone : le cadre se resserre. L’en-tête tient sur un rang (le logo et son action), les
-   quatre entrées sur un seul rang dessous, en quatre cases dont le mot passe sur deux lignes, jamais coupé ; une fois ce rang
-   sorti de l’écran, le bandeau du bas garde ce rang unique (au lieu de deux). À l’arrivée, rien n’est fixe (la règle du
-   propriétaire : le bandeau du bas ne cache jamais rien). --gros vaut 1 quand le texte de la page dépasse 144 % (1rem lu en
-   pixels : le réglage du navigateur comme un font-size posé sur <html>, que les media queries ne voient pas) ; un navigateur qui ne
-   sait pas diviser des longueurs garde 0 : rien ne change pour lui. Avec le vrai réglage du navigateur (moins de 22,5 em de
-   large), les entrées restent dans la page, sur un rang. */
+/* Le texte à 150 % et plus, au téléphone : */
 @property --rem-px { syntax: "<number>"; inherits: true; initial-value: 16; }
 @property --gros { syntax: "<number>"; inherits: true; initial-value: 0; }
 :root{ --rem-px: calc(1rem / 1px); --gros: clamp(0, calc((var(--rem-px) - 23) * 1000), 1); }
@@ -616,7 +604,7 @@ body{ --bandeau: max(2rem, 1.5813rem + 12px); }
 .menu__lien{ min-height: 2rem; }
 }
 }
-/* Le contraste élevé de Windows : la page où l’on est soulignée (le contour reste au focus), les pilules des clubs */
+/* Le contraste élevé de Windows : */
 @media (forced-colors: active) {
 .menu__lien[aria-current="page"]{ text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.3em; }
 .pied .pied__club{ border: 1px solid CanvasText; }
@@ -966,8 +954,7 @@ body{ --bandeau: max(2rem, 1.5813rem + 12px); }
 .tablee__ouvrir .tablee__ouvrir-lien{ margin-top: 10px; text-decoration: none; }
 .tablee__bouton{ margin-top: 20px; }
 .tablee__appli:has(> [hidden]){ margin-top: 12px; padding-top: 0; border-top: 0; text-align: center; }
-/* Le jour des stores (generateur/contenu/appli.json) : un lien par store, un seul en ambre, celui du visiteur : Google
-   Play, ou l’App Store sur iPhone et iPad (seuls à lire -webkit-touch-callout) ; l’autre en verre, comme plus haut. */
+/* Le jour des stores (generateur/contenu/appli.json) : */
 .magasins{ display: flex; flex-wrap: wrap; gap: 10px; }
 .magasins > a{ flex: 1 1 14em; }
 @supports (-webkit-touch-callout: none){
@@ -1093,9 +1080,7 @@ body{ --bandeau: max(2rem, 1.5813rem + 12px); }
 }
 .carte-match__voir{ display: inline-flex; align-items: center; min-height: 44px; margin: 6px 0 10px; padding: 0 18px; border-radius: 999px; background: var(--ambre); color: var(--nuit); font-weight: 700; text-decoration: none; }
 :is(.carte-match__voir, .semaine__voir):hover{ background: #FFC163; color: var(--nuit); }
-/* D’une page à l’autre (le cadre commun) : la page suivante se pose à la place de l’autre, d’un fondu qui monte de
-   quelques pixels ; le logo reste où il est. Navigateurs récents (Chrome, Edge, Safari 18.2 et plus) ; ailleurs, la
-   navigation habituelle. Rien avec « réduire les animations ». Seulement l’opacité et le transform des deux images. */
+/* D’une page à l’autre (le cadre commun) : */
 @media (prefers-reduced-motion: no-preference) {
 @view-transition { navigation: auto; }
 .entete__logo{ view-transition-name: logo; }
@@ -1104,9 +1089,7 @@ body{ --bandeau: max(2rem, 1.5813rem + 12px); }
 }
 @keyframes passage-sortie { to { opacity: 0; } }
 @keyframes passage-entree { from { opacity: 0; transform: translateY(12px); } }
-/* Le sous-bock, l’objet de la marque (generateur/sous-bock.mjs) : un rond de carton, ses liserés, un tour aux deux
-   couleurs du match. Le dessin est un SVG ; les tailles de ses mots sont celles de sa boîte de 200. Décoratif : les mots
-   sont toujours écrits à côté. Et le tampon : la seule étiquette du site (« Démo », « Exemple », une condition). */
+/* Le sous-bock, l’objet de la marque (generateur/sous-bock.mjs) : */
 .sb{ display: block; flex: none; width: var(--sb, 9rem); aspect-ratio: 1; }
 .sb__carton{ position: relative; display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 50%; box-shadow: 0 1.5px 0 #B5A886, 0 12px 26px rgba(0, 0, 0, 0.5); }
 .sb__carton::after{ content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(60% 60% at 30% 22%, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 70%); pointer-events: none; transform: translate(var(--lx, 0), var(--ly, 0)); }
@@ -1119,9 +1102,7 @@ body{ --bandeau: max(2rem, 1.5813rem + 12px); }
 .sb__heure{ font-size: 27px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.5px; }
 .tampon{ display: inline-block; max-width: 100%; margin: 0; padding: 6px 10px 5px; border: 1.5px solid currentColor; border-radius: 6px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; line-height: 1.25; text-transform: uppercase; transform: rotate(-2deg); transform-origin: 0 50%; }
 .tampon--fort{ padding: 8px 14px 7px; border-width: 2px; font-size: 0.9375rem; letter-spacing: 0.04em; }
-/* Le pied : le sous-bock avec sa phrase en vrai texte, puis le plan. Au téléphone il tient sur un écran (clubs à la ligne,
-   trois plis fermés) ; à l’ordinateur les plis sont ouverts. « footer.pied » et « .pied .pied__plan » l’emportent sur
-   plan.css, qui pose encore des règles du pied entre 400 et 959 px. */
+/* Le pied : le sous-bock avec sa phrase en vrai texte, puis le plan. */
 footer.pied{ padding-top: 16px; padding-bottom: 40px; }
 .pied__tete{ gap: 8px 16px; }
 .pied__signe{ display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
@@ -1182,7 +1163,7 @@ footer.pied{ padding-top: 48px; padding-bottom: 40px; }
 .pied__pli summary::after{ content: none; }
 }
 }
-/* Bas de page dégagé du bandeau fixe et de son fondu (après toutes les règles du pied : aucune ne la recouvre). */
+/* Bas de page dégagé du bandeau fixe et de son fondu (après toutes les règles du pied : */
 @supports (animation-timeline: view()) {
 @media screen and (min-width: 22.5em) and (max-width: 44.99em) and (min-height: 25em) {
 body:not(.avec-barre) footer.pied{ padding-bottom: calc(var(--bandeau) + max(4px, var(--zone-basse)) + 4px + var(--fondu) + 8px); }

@@ -461,17 +461,20 @@ test.describe('l’ouverture de l’accueil', () => {
   test('avec « réduire les animations », tout est là d’emblée : aucune animation, ni fondu de la scène, des pastilles ou de la place gardée', async ({ page: onglet }) => {
     await onglet.emulateMedia({ reducedMotion: 'reduce' });
     await onglet.goto('/');
+    await onglet.waitForFunction(() => document.querySelector('[data-tenir-mot]')?.textContent === 'Garder ma place', null, { timeout: 15_000 });
     const lu = await onglet.evaluate(() => ({
       animations: document.getAnimations().length,
       opacite: getComputedStyle(document.querySelector('.ici__phrase')).opacity,
-      scene: document.documentElement.dataset.scene,
+      vivant: document.querySelector('[data-soiree]').classList.contains('est-vivante'),
     }));
-    expect(lu).toEqual({ animations: 0, opacite: '1', scene: 'fixe' });
-    await onglet.evaluate(() => scrollTo(0, document.querySelector('[data-temps="ville"]').getBoundingClientRect().top + scrollY));
+    expect(lu).toEqual({ animations: 0, opacite: '1', vivant: false });
+    await onglet.evaluate(() => scrollTo(0, document.querySelector('#t-ville').getBoundingClientRect().top + scrollY));
     await onglet.waitForTimeout(200);
-    const fondus = await onglet.evaluate(() => [...document.querySelectorAll('.ici__exemple, .temps__exemple, .garde')]
+    // L’étiquette, le bouton à tenir et le plan : aucun fondu ; le pass de 20:15, un fondu court (0,15 s au plus).
+    const fondus = await onglet.evaluate(() => [...document.querySelectorAll('.soiree__exemple, .tenir, .ciel .q, .ciel .rai')]
       .map((e) => getComputedStyle(e).transitionDuration.split(',').every((d) => parseFloat(d) === 0)));
     expect(fondus.every(Boolean), JSON.stringify(fondus)).toBe(true);
+    expect(await onglet.evaluate(() => Math.max(...getComputedStyle(document.querySelector('.ecran--apres')).transitionDuration.split(',').map(parseFloat)))).toBeLessThanOrEqual(0.15);
     expect(await onglet.evaluate(() => document.getAnimations().length)).toBe(0);
   });
 });

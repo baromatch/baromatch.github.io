@@ -143,6 +143,14 @@
     "descriptionAvecBars": "The Champions League matches in Baromatch’s calendar and the {bars} showing them, with kick-off in Paris time.",
     "descriptionSansBar": "The Champions League matches in Baromatch’s calendar for the next two weeks, with kick-off in Paris time. No Paris bar is listed for them yet."
   },
+  "filDuSoir": {
+    "titre": "Your evening, hour by hour",
+    "chapeau": "With the app, a match night goes like this.",
+    "avant": { "mot": "Before", "titre": "You pick your bar.", "texte": "The ones showing the match, near you. You hold the button: your seat is kept, for you or for the group." },
+    "rappel": { "mot": "One hour before", "titre": "The reminder.", "texte": "One hour before, your seat shows on your lock screen." },
+    "envoi": { "mot": "Kick-off", "titre": "Kick-off. You’re there.", "texte": "One scan at the door, and the bar knows you’re there." },
+    "apres": { "mot": "After", "titre": "The evening stays.", "texte": "In your album, as a coaster, in the colours of both clubs." }
+  },
   "match": {
     "quoi": "Baromatch is the app that finds you a bar in Paris showing your match, and holds your seat there.",
     "prevenir": "Notify me",

@@ -189,7 +189,8 @@ a.jeton:is(:hover, :focus-visible, :active) { transform: translateY(-7%); }
 @media (min-width: 900px) {
   /* Le deuxième rang de pages garde son filet : carton.css ne l’ôte qu’aux deux premières. */
   .feuille--double > .feuille__page:nth-of-type(n + 4) > :first-child.chap h2 { border-top: 4px solid var(--nuit); }
-  :is(.p-club, .p-competition, .p-agenda) .scene__fixe { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; column-gap: 24px; padding-inline: max(40px, calc((100vw - 1240px) / 2)) 0; padding-bottom: 40px; }
+  /* Les mots commencent sur l’axe du logo, comme sur toutes les pages ; l’objet garde la moitié droite de l’écran. */
+  :is(.p-club, .p-competition, .p-agenda) .scene__fixe { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; column-gap: 24px; padding-inline: max(var(--gouttiere), calc((100vw - var(--page)) / 2)) max(0px, calc((100vw - 1640px) / 2)); padding-bottom: 40px; }
   :is(.p-club, .p-competition, .p-agenda) :is(.titre, .scene__mots) { grid-column: 1; width: auto; margin: 0; padding: 0; }
   :is(.p-club, .p-competition, .p-agenda) .titre { align-self: end; }
   :is(.p-club, .p-competition, .p-agenda) .titre__h { margin: 0; }

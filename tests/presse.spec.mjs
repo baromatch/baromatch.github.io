@@ -495,6 +495,29 @@ test.describe('le bandeau, avec son script (la page se lit entière sans lui)', 
     await page.locator('#contact').scrollIntoViewIfNeeded();
     await expect(bandeau).not.toHaveClass(/est-la/);
   });
+
+  // Au téléphone, une seule bande fixe, le menu du site (21 décembre 2026) : le bandeau s’y posait (deux bandes, 104 px
+  // sur 844) et coupait son texte. À l’ordinateur, son texte est entier.
+  test('au téléphone, une seule bande fixe (le menu), le pied sans la place du bandeau ; à l’ordinateur, son texte entier', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(PAGE);
+    const pied = () => page.locator('.pied').evaluate((p) => getComputedStyle(p).paddingBottom);
+    const avant = await pied();
+    await page.locator('#couleurs').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+    expect(await page.locator('.bandeau').evaluate((b) => getComputedStyle(b).display)).toBe('none');
+    const fixes = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => getComputedStyle(e).position === 'fixed'
+      && e.getClientRects().length && e.getBoundingClientRect().height > 30 && getComputedStyle(e).visibility !== 'hidden').map((e) => e.className));
+    expect(fixes.filter((c) => /bandeau/.test(c))).toEqual([]);
+    expect(await pied()).toBe(avant);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(PAGE);
+    await page.locator('#couleurs').scrollIntoViewIfNeeded();
+    const texte = page.locator('.bandeau.est-la .bandeau__texte');
+    await expect(texte).toBeVisible();
+    await expect(texte).toHaveText('Presse et partenariats · le fondateur te répond');
+    expect(await texte.evaluate((t) => t.scrollWidth <= t.clientWidth)).toBe(true);
+  });
 });
 
 // Les deux couleurs, dites comme on les copie : le code, ses valeurs RVB (calculées du code ici), le disque peint de la

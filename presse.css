@@ -310,3 +310,17 @@
 @media screen and (min-width: 22.5em) and (max-width: 44.99em) and (min-height: 25em){ .bandeau:not(.est-la), .bandeau:not(.est-la) .bandeau__barre{ transition: none; } }
 /* « Réduire les animations » : rien ne glisse, le bandeau n’attend donc pas 240 ms (le retard de sa visibilité, feuille.css) pour se cacher : aucune transition. */
 @media (prefers-reduced-motion: reduce){ .bandeau, .bandeau:not(.est-la) .bandeau__barre{ transition: none; } }
+
+/* Au téléphone, une seule bande fixe : le menu du site (21 décembre 2026). Le bandeau de la feuille de match s’y posait
+   (deux bandes, 104 px sur 844) et coupait « Presse et partenariats · le fondateur te répond ». « Écrire pour la
+   presse » reste dans la fiche du haut, dans « Partenariats » et dans le pied ; les marges que le bandeau réserve
+   (feuille.css) reprennent leur valeur sans lui. Ailleurs, le bandeau garde son texte entier : sa fin part quand la
+   bande est étroite. */
+@supports (animation-timeline: view()) {
+  @media screen and (min-width: 22.5em) and (max-width: 44.99em) and (min-height: 25em) {
+    .bandeau { display: none; }
+    html.avec-bandeau { scroll-padding-top: auto; scroll-padding-bottom: calc(var(--bandeau) + max(4px, var(--zone-basse)) + var(--fondu) + 14px); }
+    html.avec-bandeau .pied { padding-bottom: calc(40px + var(--bandeau) + var(--zone-basse) + 10px); }
+  }
+}
+@container (max-width: 40rem) { .bandeau__plus { display: none; } }

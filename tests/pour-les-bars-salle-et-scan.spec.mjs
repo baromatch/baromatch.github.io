@@ -249,7 +249,7 @@ test.describe('l’affiche d’exemple porte le vrai QR code', () => {
       const toile = document.createElement('canvas');
       toile.width = toile.height = 720;
       const c = toile.getContext('2d');
-      c.drawImage(image, l * 0.64, h * 0.72, l * 0.2, l * 0.2, 0, 0, 720, 720);
+      c.drawImage(image, l * 0.68, h * 0.72, l * 0.2, l * 0.2, 0, 0, 720, 720);
       return [...c.getImageData(0, 0, 720, 720).data];
     });
     expect(jsQR(Uint8ClampedArray.from(lu), 720, 720)?.data).toBe('https://baromatch.fr/');

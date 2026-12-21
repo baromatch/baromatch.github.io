@@ -24,7 +24,7 @@ const SURTITRES = [
   { chemin: '/', selecteur: '.surtitre', textes: [] },
   { chemin: '/pour-les-bars.html', selecteur: '.etiquette', textes: ['Pour les bars'] },
   { chemin: '/boutique.html', selecteur: '.boutique-sur', textes: ['La boutique'] },
-  { chemin: '/boutique.html', selecteur: '#boutique-grille .boutique-produit__type', textes: ['T-shirt', 'Sweat à capuche', 'Casquette brodée', 'Écharpe tricotée', 'Tote bag', 'Lot de 6'] },
+  { chemin: '/boutique.html', selecteur: '#boutique-grille .boutique-produit__type', textes: ['T-shirt en coton bio', 'Sweat à capuche', 'Casquette brodée', 'Écharpe tricotée', 'Tote bag', 'Lot de 6'] },
 ];
 const TITRES_DU_PIED = ['Les matchs', 'Clubs', 'Compétitions', 'Villes', 'Baromatch'];
 

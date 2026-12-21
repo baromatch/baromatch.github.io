@@ -1,5 +1,6 @@
 // L’affiche qu’on envoie (l’image d’aperçu d’un lien, 1200 × 630) : sa composition. partage.mjs dit ses mots (sa carte) ;
 // ce fichier les pose ; generateur/images/rendu.mjs les imprime.
+// L’affiche d’un match est un dessin entier, bord à bord (affiche-encres.mjs) ; toutes les autres, ici.
 // Une seule scène : la table de bois sous la lampe, un objet de carton à droite (un, deux ou trois sous-bocks, ou Paris
 // découpé), et à gauche de grandes lettres, alignées à 64 px du bord. Un ami la voit dans une conversation, à 280 ou 330 px
 // de large, parfois moins : une seule chose y crie (le match, le jour, le nom), le reste se tait. Rien d’autre ne décore.
@@ -12,6 +13,7 @@
 // l’objet, à la hauteur où elle est (un sous-bock est rond : il laisse plus de place en haut et en bas).
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { afficheAEncres } from './affiche-encres.mjs';
 import { imprimerSur, lampeSur, numerosDeParis, PARIS, unArrondissement } from './carton.mjs';
 import { DOSSIER_GENERATEUR } from './contenu.mjs';
 import { coupesPropres, lesPolices, raccourcir } from './polices.mjs';
@@ -184,7 +186,7 @@ const disposerA = (carte, coupe, taille, haut) => {
 // les lignes que sa carte lui donne (« Les matchs », « de la semaine »).
 const coupesDuTitre = (titre) => titre.reduce((toutes, groupe) => toutes.flatMap((debut) => coupesPropres(groupe).map((c) => [...debut, c])), [[]]);
 // La plus grande taille du titre, selon ce qu’il dit.
-const TITRE_MAX = { match: 226, bar: 226, club: 300, ville: 290, competition: 240, arrondissement: 226, 'ce-soir': 150, semaine: 150, affiche: 132, fixe: 226 };
+const TITRE_MAX = { bar: 226, club: 300, ville: 290, competition: 240, arrondissement: 226, 'ce-soir': 150, semaine: 150, affiche: 132, fixe: 226 };
 
 // Les mots d’une carte, tels que leurs polices les dessinent : une lettre qu’elles n’ont pas (« ş ») perd son accent.
 const dessinables = (carte) => {
@@ -260,6 +262,7 @@ const ANGLES = { un: [-7], deux: [-8, 6], trois: [-8, 6, -4] };
 // SVG de 1200 × 630, ou null.
 export const dessinDeLaCarte = (carte) => {
   const { plaque, ici = null } = carte;
+  if (plaque === 'feuille') return { plaque, encre: afficheAEncres(carte, carte), lumiere: null, lettres: null };
   const encre = plaque === 'paris' ? (ici ? unArrondissement(ici) : numerosDeParis()) : carte.cartons.map((c, i) => imprimerSur(c, PLAQUES[plaque][i], { angle: ANGLES[plaque][i], id: `sb${i + 1}` })).join('\n');
   const lumiere = ici ? lampeSur(ici) : carte.lumieres ? lumiereDesClubs(carte.lumieres) : null;
   return {

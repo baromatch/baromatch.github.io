@@ -1,8 +1,9 @@
 // Le partage d’une page : l’affiche que son lien montre dans une conversation (1200 × 630, à côté du lien dans WhatsApp,
 // iMessage, X ou un moteur) et le bloc « Partager » de la page.
 // Ce fichier dit les mots de l’affiche (sa carte) et comment la page l’annonce ; affiche-partagee.mjs les met en page,
-// carton.mjs dessine l’encre des sous-bocks, generateur/images/rendu.mjs, que seule l’Action installe, les imprime sur
-// une photo de carton : sans lui, chaque page garde l’image générale du site.
+// carton.mjs dessine l’encre des sous-bocks ; un match a la sienne, celle de sa page (affiche-encres.mjs).
+// generateur/images/rendu.mjs, que seule l’Action installe, les imprime sur une photo de carton : sans lui, chaque page garde
+// l’image générale du site.
 // Une affiche par sorte de page : un match ; « Ce soir » ; un club et une compétition dans l’index ; la semaine ; une
 // ville ; un arrondissement de Paris ; un bar ; l’affiche de la semaine à imprimer. Les autres pages gardent l’image
 // générale.
@@ -12,9 +13,11 @@
 // savent pas dessiner (un nom en grec ou en cyrillique) ne fait pas d’affiche : la page garde l’image générale.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { lignesDuJour } from './affiche-encres.mjs';
 import { BLANC, dessinDeLaCarte } from './affiche-partagee.mjs';
 import { couleursDuTour } from './carton.mjs';
 import { DOSSIER_GENERATEUR } from './contenu.mjs';
+import { heureOuJour } from './deux-encres.mjs';
 import { empreinte } from './etat.mjs';
 import { dateDuBadge, heureDeParis, jourEnLettres, quandEnLettres } from './heure.mjs';
 import { clubDuDisque, saisonDe } from './insigne.mjs';
@@ -36,7 +39,7 @@ const SUIVIS = new Set(Object.keys(JSON.parse(readFileSync(path.join(DOSSIER_GEN
 
 const lesMots = (carte) => {
   const { titre, texte } = lesPolices();
-  const enTitre = [...carte.titre, carte.affiche, ...(carte.cartons ?? []).flatMap((c) => [c.mots, c.grand, c.domicile?.court, c.exterieur?.court])];
+  const enTitre = [...carte.titre, carte.affiche, ...(carte.milieu ?? []), ...(carte.jour ?? []), carte.bars?.nombre, ...(carte.bars?.suites ?? []), ...(carte.cartons ?? []).flatMap((c) => [c.mots, c.grand, c.domicile?.court, c.exterieur?.court])];
   const enTexte = [carte.surtitre, carte.annonce, carte.ligne, carte.fort, carte.reste, ...(carte.programme ?? []).flatMap((p) => [p.heure, p.nom]), ...(carte.cartons ?? []).flatMap((c) => [c.haut, c.bas])];
   return [...enTitre.map((t) => [titre, t]), ...enTexte.map((t) => [texte, t])].filter(([, t]) => t);
 };
@@ -60,13 +63,16 @@ const barsEtVilles = (soirees) => {
   for (const bar of bars.values()) villes.set(bar.ville.nom, (villes.get(bar.ville.nom) ?? 0) + 1);
   return { nombre: bars.size, villes: [...villes.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'fr')).map(([nom]) => nom) };
 };
-// « 2 bars le diffusent à Lyon et Paris » ; au-delà de deux villes, leur nombre seul ; aucun bar, rien.
-const quiDiffuse = (soirees, textes) => {
+// « 2 bars », et ce qui le suit, du plus long au plus court : « le diffusent à Lyon et Paris », « à Lyon et Paris », « le
+// diffusent » ; au-delà de deux villes, leur nombre seul ; aucun bar, rien.
+const lesBars = (soirees, textes) => {
   const { nombre, villes } = barsEtVilles(soirees);
-  if (!nombre) return '';
-  const debut = `${accorder(nombre, 'bar')} ${nombre > 1 ? textes.match.diffusent : textes.match.diffuse}`;
-  return villes.length <= 2 ? `${debut} à ${enumerer(villes)}` : debut;
+  if (!nombre) return null;
+  const verbe = nombre > 1 ? textes.match.diffusent : textes.match.diffuse;
+  const ou = `à ${enumerer(villes)}`;
+  return { nombre: accorder(nombre, 'bar'), suites: villes.length <= 2 ? [`${verbe} ${ou}`, ou, verbe] : [verbe] };
 };
+const quiDiffuse = (soirees, textes) => { const bars = lesBars(soirees, textes); return bars ? `${bars.nombre} ${bars.suites[0]}` : ''; };
 
 // « Du vendredi 23 au jeudi 29 octobre », « Du vendredi 30 octobre au jeudi 5 novembre » : premier et dernier, deux jours
 // (« 2026-10-23 ») ; modele : « Du {debut} au {fin} ».
@@ -88,12 +94,12 @@ const choisir = (matchs) => matchs.filter(matchDessinable)
 // Le sous-bock d’un match : ses deux clubs (ce qui dessine leurs insignes), son heure en grand, son jour sur le bord. Une
 // heure pas encore confirmée ne s’imprime pas : la date prend sa place (« 31 oct. », « Samedi » sur le bord) ; un match
 // reporté ou annulé le dit à la place de l’heure. bord : un autre mot sur le bord ; noms : les deux noms, sous l’heure.
+const leClub = ({ slug, cle, nom, court }) => ({ ...(slug ? { slug } : {}), cle, nom, court });
 const carton = (match, { textes, maintenant, bord, noms = false }) => {
-  const club = ({ slug, cle, nom, court }) => ({ ...(slug ? { slug } : {}), cle, nom, court });
   const [jour] = jourEnLettres(match.debut).split(' ');
   const date = dateDuBadge(match.debut).replace(/^\S+ /, '');
   return {
-    sorte: 'match', domicile: club(match.domicile), exterieur: club(match.exterieur), saison: saisonDe(maintenant),
+    sorte: 'match', domicile: leClub(match.domicile), exterieur: leClub(match.exterieur), saison: saisonDe(maintenant),
     grand: match.statut ? textes.carton[match.statut] : match.heureConfirmee ? heureDeParis(match.debut) : date,
     haut: bord ?? capitale(match.statut || match.heureConfirmee ? jourEnLettres(match.debut) : jour),
     bas: textes.carton.marque,
@@ -112,14 +118,16 @@ const lueurs = (matchs) => {
 const cartonDeMarque = (textes, mots) => ({ sorte: 'mots', mots, haut: textes.carton.marque, bas: textes.carton.adresse });
 
 const SORTES = {
-  // Les deux noms, l’un sur l’autre ; le jour et l’heure ; les vrais bars, ou que le match est reporté.
-  match: ({ match, soirees, maintenant }, textes, textesDuSite) => {
-    const quand = quandEnLettres(match.debut, match.heureConfirmee);
-    const fort = match.statut ? textesDuSite.match?.[match.statut] ?? '' : quiDiffuse(soirees, textes);
+  // Ses deux clubs, dans leurs couleurs ; son heure et son jour ; les vrais bars. Reporté ou annulé, il le dit à la place de
+  // l’heure, et n’annonce aucun bar.
+  match: ({ match, soirees }, textes, textesDuSite) => {
+    const statut = match.statut ? textesDuSite.match?.[match.statut] ?? textes.carton[match.statut] : '';
+    const bars = statut ? null : lesBars(soirees, textes);
     return {
-      plaque: 'un', libre: true, equipes: true, surtitre: match.competition, titre: [match.domicile.court, match.exterieur.court], ligne: capitale(quand), fort,
-      cartons: [carton(match, { textes, maintenant })], ...lueurs([match]),
-      alt: phrase(`${nomCourt(match)}, ${match.competition}, ${quand}`, fort),
+      plaque: 'feuille', domicile: leClub(match.domicile), exterieur: leClub(match.exterieur), titre: [match.domicile.court, match.exterieur.court],
+      milieu: statut ? statut.split(' ') : heureOuJour(match), jour: statut ? [capitale(jourEnLettres(match.debut))] : lignesDuJour(match),
+      ...(bars ? { bars } : {}),
+      alt: phrase(`${nomCourt(match)}, ${match.competition}, ${quandEnLettres(match.debut, match.heureConfirmee)}`, statut || (bars && quiDiffuse(soirees, textes))),
     };
   },
   // Le jour écrit en entier (jamais « ce soir » ni « demain » : l’affiche reste juste toute la journée, et n’est refaite que

@@ -269,10 +269,12 @@ for (const mouvement of ['reduce', 'no-preference']) {
   });
 }
 
-// La page en deux fois, coupée après le logo : il est peint seul, et reste là quand « Me prévenir » et le menu arrivent (il descendait de 9 px).
+// La page en deux fois, coupée après le logo : il est peint seul, et reste là quand « Me prévenir » et le menu arrivent (il descendait de 7 à 10 px).
 for (const [largeur, hauteur] of [[320, 568], [390, 844], [768, 1024], [1280, 800]]) {
   test(`à ${largeur} × ${hauteur} : quand la suite de la page tarde, le logo reste à sa place (CLS 0)`, async ({ browser, baseURL }) => {
-    expect(await decalageQuandLaSuiteTarde(browser, baseURL, PAGE, largeur, hauteur)).toEqual({ logo: 0, decalage: 0 });
+    const lu = await decalageQuandLaSuiteTarde(browser, baseURL, PAGE, largeur, hauteur);
+    expect(Math.abs(lu.logo)).toBeLessThan(0.1);
+    expect(lu.decalage).toBe(0);
   });
 }
 

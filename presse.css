@@ -204,11 +204,14 @@
 
 /* Le point ambre de « Me prévenir » s’efface ici : le seul ambre de la page est « Écrire pour la presse ». */
 .entete__attente::before { display: none; }
-/* Le logo garde d’emblée la hauteur de sa ligne : sinon, sur une connexion lente, il descend de 9 px quand « Me prévenir » arrive. */
-.p-presse .entete__logo { display: flex; align-items: center; min-height: 70px; }
-@media screen and (min-width: 22.5em) and (max-width: 44.99em) { .p-presse .entete__logo { min-height: 65px; } }
-@media screen and (max-width: 22.49em) { .p-presse .entete__logo { min-height: 69px; } }
-@media (min-width: 60em) { .p-presse .entete__logo { min-height: 74px; } }
+/* Le logo est d’emblée au milieu de sa ligne : sinon, sur une connexion lente, il descend de 7 à 10 px quand « Me prévenir » arrive.
+   --libre : ce que la ligne (--rang) laisse au-dessus et au-dessous de lui. Des marges : sa boîte, elle, reste celle des autres pages. */
+.p-presse .entete__logo { --rang: 44px; --large: 156px; --libre: calc((var(--rang) - var(--large) * 220 / 1122) / 2 - 0.02px); margin-block: calc(var(--libre) - 13px); }
+@media (min-width: 60em) { .p-presse .entete__logo { --rang: 48px; } }
+@media (max-width: 719.98px) { .p-presse .entete__logo { --large: 132px; } }
+@media (max-width: 400px) { .p-presse .entete__logo { --large: 120px; } }
+@media screen and (min-width: 22.5em) and (max-width: 44.99em) { .p-presse .entete__logo { margin-block: calc(var(--libre) - 12px) calc(var(--libre) - 6px); } }
+@media screen and (max-width: 22.49em) { .p-presse .entete__logo { margin-top: calc(var(--libre) - 12px); } }
 
 /* Un très petit écran : le bouton d’abord, puis la phrase, sous lui. */
 @media (max-width: 359.98px) { .presse__fait { order: 1; } .presse__adresse { display: inline; white-space: normal; } }

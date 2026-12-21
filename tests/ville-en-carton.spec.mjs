@@ -1,4 +1,4 @@
-// Paris en carton (generateur/ville-en-carton.mjs, villes.mjs, quartiers.mjs, ville.css) : le plan qu’on touche, la pièce d’un
+// Paris en carton (generateur/ville-en-carton.mjs, villes.mjs, quartiers.mjs ; ville.css, paris.css, arrondissement.css) : le plan qu’on touche, la pièce d’un
 // arrondissement dans la main, le sous-bock d’une ville. Ce qui doit rester vrai, sans bar publié (la réalité d’aujourd’hui) et avec
 // un bar dans le 10e et un dans le 11e (le scénario inventé) :
 // - la vérité : une pièce n’est allumée que si un bar publié est dans l’arrondissement ; la scène dit combien, ou qu’il n’y en a pas ;
@@ -28,7 +28,7 @@ const VINGT = Array.from({ length: 20 }, (_, i) => i + 1);
 const CHEMINS = VINGT.map((n) => `${PARIS}${nomDe(n)}/`);
 const AUTRES = [['lyon', 'Lyon', 'l’OL', 'ol'], ['marseille', 'Marseille', 'l’OM', 'om'], ['lille', 'Lille', 'Lille', 'lille']];
 const AMBRE = 'rgb(255, 177, 61)';
-const VILLE_CSS = readFileSync(path.join(racine, 'ville.css'), 'utf8');
+const VILLE_CSS = ['ville.css', 'paris.css', 'arrondissement.css'].map((f) => readFileSync(path.join(racine, f), 'utf8')).join('\n');
 
 const sites = {};
 test.beforeAll(async () => {
@@ -194,6 +194,14 @@ test.describe('le plan de Paris', () => {
       expect([...new Set(lus.map((l) => `${l.encre} ${l.opacite}`))], 'la même encre, pleine, partout').toEqual(['rgb(20, 21, 31) 1']);
       expect(Math.min(...lus.map((l) => l.taille)), 'le plus petit numéro').toBeGreaterThanOrEqual(corps);
       expect(lus.filter((l) => !l.ecran).map((l) => l.dit), 'une pièce qui sort de l’écran').toEqual([]);
+      // Aucune pièce ne passe sur un mot : le long de chaque ligne du titre, de la phrase et du bouton, on touche bien la ligne.
+      const couverts = await onglet.evaluate(() => [...document.querySelectorAll('.titre__h > span, .scene__phrase, .scene__verite, .scene__bouton, .entete a')].flatMap((n) => {
+        const plage = document.createRange();
+        plage.selectNodeContents(n);
+        return [...plage.getClientRects()].filter((r) => r.width > 4 && r.top < innerHeight).flatMap((r) => Array.from({ length: 12 }, (_, i) => [r.left + (r.width * (i + 0.5)) / 12, r.top + r.height / 2]))
+          .filter(([x, y]) => document.elementFromPoint(x, y)?.closest('.ville')).map(() => n.textContent.trim().slice(0, 24));
+      }));
+      expect([...new Set(couverts)], 'des mots sous le plan').toEqual([]);
     });
   }
 
@@ -230,11 +238,13 @@ test.describe('le plan de Paris', () => {
     await ouvrir(onglet, 'sansBar', PARIS, { calme: false });
     const b = await onglet.locator('.ville__pieces a[href$="/13e/"] .leve text').boundingBox();
     const [x, y] = [b.x + b.width / 2, b.y + b.height / 2];
+    // La vague arrêtée en route : la pièce touchée n’attend pas son tour. Un doigt posé une seconde, puis levé.
+    await onglet.evaluate(() => { for (const a of document.getAnimations()) if (a.timeline === document.timeline) { a.pause(); a.currentTime = 300; } });
     const doigt = await contexte.newCDPSession(onglet);
-    await doigt.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
-    await expect.poll(() => onglet.locator('.ville__pieces a[href$="/13e/"]').evaluate((a) => [getComputedStyle(a.querySelector('.leve')).animationName, getComputedStyle(a.querySelector('.corps')).opacity]))
+    const geste = doigt.send('Input.synthesizeTapGesture', { x: Math.round(x), y: Math.round(y), duration: 1500, tapCount: 1, gestureSourceType: 'touch' });
+    await expect.poll(() => onglet.locator('.ville__pieces a[href$="/13e/"]').evaluate((a) => [getComputedStyle(a.querySelector('.leve')).animationName, getComputedStyle(a.querySelector('.corps')).opacity]), { intervals: [50] })
       .toEqual(['none', '1']);
-    await doigt.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await geste;
     await onglet.waitForURL(`**${CHEMINS[12]}`);
     await expect(onglet.locator('h1')).toHaveText('Où regarder le match dans le 13e');
     await contexte.close();
@@ -356,7 +366,9 @@ test.describe('le mouvement', () => {
   });
 
   test('du plan à un arrondissement : la caméra plonge vers sa pièce, en moins d’une demi-seconde, seulement si le mouvement est permis', () => {
-    const permis = VILLE_CSS.slice(VILLE_CSS.indexOf('@media (prefers-reduced-motion: no-preference)'));
+    // Tout ce qui suit est écrit dans « pas de réduction des animations », dans chaque feuille.
+    const permis = VILLE_CSS.split('@media (prefers-reduced-motion: no-preference) {').slice(1).map((m) => m.split('\n}')[0]).join('\n');
+    for (const mot of ['view-transition', 'animation:', 'transition:']) expect(VILLE_CSS.split(mot).length, mot).toBe(permis.split(mot).length);
     expect([...VILLE_CSS.matchAll(/view-transition-name:\s*([\w-]+)/g)].map((m) => m[1])).toEqual(['paris']);
     expect(permis).toContain('view-transition-name: paris');
     // Un centre par arrondissement, celui de sa pièce sur le plan (la page suivante porte la classe de son numéro).
@@ -367,7 +379,8 @@ test.describe('le mouvement', () => {
 
   test('le temps qui reste : ses volets tournent sans rien pousser ni changer la place du bouton', async ({ page: onglet }) => {
     // L’horloge du visiteur : celle du scénario, la veille du premier match que le bar du 11e annonce.
-    await onglet.clock.install({ time: new Date(MAINTENANT_DU_SCENARIO) });
+    await onglet.clock.install({ time: new Date(MAINTENANT_DU_SCENARIO - 60_000) });
+    await onglet.clock.pauseAt(new Date(MAINTENANT_DU_SCENARIO));
     for (const [largeur, hauteur] of [[390, 844], [320, 640], [1366, 768]]) {
       await ouvrir(onglet, 'avecBars', CHEMINS[10], { largeur, hauteur, calme: false });
       const boite = () => onglet.evaluate(() => ['.prochain__match', '.scene__phrase', '.scene__bouton', '.feuille'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width)]; }));

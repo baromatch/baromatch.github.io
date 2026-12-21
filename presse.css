@@ -5,7 +5,7 @@
 /* ---------- La scène : le titre, ce qu’est Baromatch, le kit, à qui écrire ---------- */
 /* L’en-tête dans le flux : à 320 px ou avec un texte agrandi, il prend sa place et le titre descend. */
 .p-presse .entete { position: relative; }
-.p-presse .scene__fixe { min-height: calc(100vh - var(--peche) - var(--tete)); min-height: calc(100svh - var(--peche) - var(--tete)); padding-top: 0; background: var(--nuit); }
+.p-presse .scene__fixe { min-height: calc(100vh - var(--peche) - var(--tete)); min-height: calc(100svh - var(--peche) - var(--tete)); padding-top: 0; background: var(--nuit); container: scene / inline-size; }
 .presse .titre, .presse__fait, .presse .scene__mots { position: relative; z-index: 1; width: 100%; max-width: calc(1240px + 2 * var(--gouttiere)); }
 /* Chaque ligne tient la largeur. Chaque mot a sa longueur (en em, mesurée dans la police) : rien ne glisse quand elle arrive. */
 .presse .titre__h { font-size: calc(100cqi / 5.13); letter-spacing: -0.02em; }
@@ -14,6 +14,8 @@
 .presse .t-2 { width: 1.96em; }
 .presse .t-3 { width: 0.947em; font-size: 1.13em; }
 .presse .t-4 { width: 3.578em; font-size: 1.13em; }
+/* Sa largeur avance de 3 em en 3 em : à ces longueurs-là, la police de secours coupe la phrase aux mêmes mots. */
+.presse__fait span { display: block; max-width: max(9.3em, round(down, 100%, 3em)); }
 .presse__fait { margin-block: 12px 6px; font-size: clamp(0.9375rem, 4.35vw, 1.0625rem); font-weight: 560; line-height: 1.34; text-wrap: pretty; }
 
 /* Le kit prend la place qui reste, entre les mots et les boutons : la photo y tient ses objets (--zone : leur part de la photo),
@@ -36,9 +38,10 @@
 /* Au bord droit de la photo, l’étiquette s’aligne sur son objet : agrandie, elle reste dans l’écran. */
 .kit .kit__film span { --x: 0; left: auto; right: 0; }
 
-.presse .scene__mots { display: flex; flex-wrap: wrap; align-items: center; gap: 2px clamp(12px, 4.1vw, 16px); margin-top: auto; padding-top: 10px; }
+.presse .scene__mots { display: flex; align-items: center; gap: 2px clamp(12px, 4.1vw, 16px); margin-top: auto; padding-top: 10px; }
 .presse .scene__bouton { margin: 0; padding-inline: clamp(18px, 6vw, 24px); font-size: clamp(1.0625rem, 4.6vw, 1.125rem); }
 .scene__autre { display: inline-flex; flex: 1 1 6.9em; align-items: center; min-height: 44px; color: inherit; font-size: clamp(0.875rem, 3.85vw, 0.9375rem); font-weight: 700; line-height: 1.25; overflow-wrap: normal; text-underline-offset: 4px; }
+@container scene (max-width: 22.25rem) { .presse .scene__mots { flex-wrap: wrap; } .presse .scene__autre { flex-basis: 100%; } }
 .scene__autre:hover { color: inherit; text-decoration-thickness: 2.5px; }
 
 /* ---------- Les feuilles ---------- */
@@ -123,6 +126,7 @@
 /* Les images à publier : deux tirages, l’un sous l’autre, puis côte à côte. */
 .presse .presse__images { margin-top: 84px; }
 .tirages { display: grid; gap: 34px; margin: 28px 0 0; padding: 0; list-style: none; }
+.tirage { container-type: inline-size; }
 .tirage figure { margin: 0; }
 .tirage img { display: block; width: 100%; height: auto; border-radius: 3px; }
 .mention { width: fit-content; padding-inline: 10px; font-weight: 700; }
@@ -201,6 +205,7 @@
 
 /* Un très petit écran : le bouton d’abord, puis la phrase, sous lui. */
 @media (max-width: 359.98px) { .p-presse { --tete: 160px; } .presse__fait { order: 1; } .presse__adresse { display: inline; white-space: normal; } }
+@media (max-width: 359.98px) and (max-aspect-ratio: 11/20) { .kit-zone { min-height: 190px; } }
 @media (min-width: 720px) and (max-width: 959.98px) { .p-presse { --tete: 146px; } }
 
 /* ---------- La photo large : dès que l’écran n’est pas plus haut que ne l’est un grand téléphone ---------- */
@@ -241,7 +246,6 @@
   .presse .refus h3 { font-size: 2.25rem; }
 
   .presse .presse__images { margin-top: 110px; }
-  .tirages { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; margin-top: 40px; }
   .presse .presse__film { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 336px); grid-template-rows: auto 1fr; column-gap: 8.5%; margin-top: 110px; }
   .presse__film-lignes { margin-top: 36px; }
   .film-pose { grid-area: 1 / 2 / span 2; margin: 0; }
@@ -256,6 +260,7 @@
   .logo--icone { grid-template-columns: 8.25rem minmax(0, 1fr); }
 }
 @container (min-width: 42rem) {
+  .tirages { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(20px, 3.5cqi, 40px); margin-top: 40px; }
   .planche { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: auto auto; column-gap: clamp(16px, 2.6cqi, 30px); margin-top: 46px; border: 0; }
   .planche::before { top: 250px; width: 148%; height: 1040px; }
   .ecran__pose { max-width: none; }

@@ -48,7 +48,7 @@ const POLITIQUE = politiqueAvecLaMesure(`default-src 'self'; script-src 'self'; 
 // phrase sous le bouton (le titre tient sur trois lignes au téléphone : la phrase du prix reste dans le premier écran).
 const CONDITIONS = 'Gratuit pendant le lancement, sans engagement. Aucun paiement tant que tu n’as pas accepté un tarif, et tu arrêtes quand tu veux.';
 const CONDITIONS_COURTES = 'Gratuit pendant le lancement, sans engagement.';
-const COMBIEN = 'Pour ton bar : gratuit pendant le lancement, sans engagement. Aucun paiement tant que tu n’as pas accepté un tarif, et tu arrêtes quand tu veux. Pour tes clients, Baromatch est gratuit : ce qu’ils prennent au bar, ils le paient au bar.';
+const COMBIEN = 'Pour ton bar : gratuit pendant le lancement, sans engagement. Aucun paiement tant que tu n’as pas accepté un tarif, et tu arrêtes quand tu veux. Gratuit pour tes clients : ce qu’ils prennent au bar, ils le paient au bar.';
 // « Le tarif est à préciser », « tarif à préciser » : ce que la page disait avant ces conditions.
 const TARIF_A_PRECISER = /tarif\s+(?:est\s+)?à\s+préciser/i;
 
@@ -516,7 +516,7 @@ test.describe('ce qu’un patron pressé lit sans chercher', () => {
     expect(CONDITIONS.startsWith(CONDITIONS_COURTES)).toBe(true);
     await expect(page.locator('.ouverture-bars__prix')).toHaveText(CONDITIONS_COURTES);
     // En entier dans « Combien ça coûte ? », après « Pour ton bar : ».
-    expect(COMBIEN.toLowerCase()).toContain(`pour ton bar : ${CONDITIONS.toLowerCase()} pour tes clients`);
+    expect(COMBIEN.toLowerCase()).toContain(`pour ton bar : ${CONDITIONS.toLowerCase()} gratuit pour tes clients`);
     expect(normaliser(await page.locator('main').textContent()).toLowerCase()).toContain(CONDITIONS.toLowerCase());
     // La FAQ balisée dit les mêmes mots.
     const balisees = await page.evaluate(() => [...document.querySelectorAll('script[type="application/ld+json"]')]
@@ -992,6 +992,29 @@ test.describe('le premier écran d’abord', () => {
       await page.waitForTimeout(400);
       const decalages = await page.evaluate(() => window.decalages);
       expect(decalages.reduce((total, d) => total + d.valeur, 0), JSON.stringify(decalages)).toBeLessThanOrEqual(0.003);
+    });
+  }
+
+  // « Proposer mon bar » touché avant que la feuille soit là, ou un lien #proposer ouvert sur un iPhone : la page raccourcit ensuite de
+  // 300 px au téléphone, de 1 700 px à l’ordinateur. Chrome garde la place tout seul (l’ancrage du défilement) ; Safari, non : le test l’éteint, comme lui.
+  for (const [comment, chemin] of [['le bouton touché tout de suite', PAGE], ['un lien vers #proposer', `${PAGE}#proposer`]]) {
+    test(`${comment}, sans l’ancrage du défilement (Safari) : le formulaire est encore sous les yeux quand la feuille est arrivée`, async ({ page }) => {
+      const lacher = await retenir(page, '**/pour-les-bars.css');
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.addInitScript(() => { const f = new CSSStyleSheet(); f.replaceSync('* { overflow-anchor: none !important; }'); document.adoptedStyleSheets = [f]; });
+      const demande = page.waitForRequest('**/pour-les-bars.css');
+      await page.goto(chemin, { waitUntil: 'domcontentloaded' });
+      await demande;
+      await page.waitForFunction(laPoliceEstLa);
+      if (chemin === PAGE) await page.locator('.ouverture-bars .capsule').click();
+      await expect(page.locator('#demande-bar')).toBeInViewport();
+      const avant = await page.evaluate(() => document.documentElement.scrollHeight);
+      lacher();
+      await pret(page);
+      await page.waitForTimeout(300);
+      expect(avant - await page.evaluate(() => document.documentElement.scrollHeight), 'la page a bien raccourci').toBeGreaterThan(200);
+      expect(Math.abs(await page.evaluate(() => document.querySelector('#proposer').getBoundingClientRect().top)), 'le haut du formulaire, au haut de l’écran').toBeLessThanOrEqual(6);
+      await expect(page.locator('#demande-bar')).toBeInViewport();
     });
   }
 

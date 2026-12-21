@@ -71,24 +71,38 @@ test.describe('« Scanner un pass » ne jette pas la page', () => {
     });
   }
 
-  test('au téléphone, l’image de la porte au-dessus de l’écran : la page l’amène à l’écran, « C’est bon » se voit', async ({ page }) => {
-    await ouvrir(page, chemin, 390, 844);
-    await approcherLesOutils(page);
-    // Le bouton tout en haut de l’écran : l’image de la porte est presque toute au-dessus.
-    await page.evaluate(() => scrollTo(0, scrollY + document.querySelector('.outil__bouton').getBoundingClientRect().top - 8));
-    await page.locator('#scan').focus();
-    await page.keyboard.press('Space');
-    await expect(page.locator('#scan')).toBeChecked();
-    await page.waitForTimeout(500);
-    const apres = await page.locator('.outil__cadre--porte .outil__apres').boundingBox();
-    const visible = Math.min(apres.y + apres.height, 844) - Math.max(apres.y, 0);
-    expect(visible, '« C’est bon » est dans l’écran, sur au moins 200 px').toBeGreaterThanOrEqual(200);
-  });
+  // L’image de la Console est au-dessus de son bouton : partie vers le haut, on toucherait sans rien voir changer ; la page la ramène, et
+  // le bouton reste au-dessus du bandeau du bas. Encore à l’écran, elle ne bouge pas.
+  for (const [largeur, hauteur] of [[390, 844], [1440, 900]]) {
+    test(`« Voir après le match », à ${largeur} × ${hauteur} : l’image partie vers le haut revient sous les yeux, le bouton avec elle ; à l’écran, rien ne bouge`, async ({ page }) => {
+      await ouvrir(page, chemin, largeur, hauteur);
+      await approcherLesOutils(page);
+      const bouton = page.locator('label[for=apres]');
+      const poser = (haut) => page.evaluate((y) => scrollBy(0, document.querySelector('label[for=apres]').getBoundingClientRect().top - y), haut);
+      const toucher = async () => {
+        const avant = await page.evaluate(() => Math.round(scrollY));
+        const b = await bouton.boundingBox();
+        await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+        await page.waitForTimeout(500);
+        return Math.round(await page.evaluate(() => scrollY)) - avant;
+      };
+      await poser(hauteur - 160);
+      expect(Math.abs(await toucher()), 'l’image à l’écran : la page ne bouge pas').toBeLessThanOrEqual(2);
+      await expect(page.locator('#apres')).toBeChecked();
+      await poser(60);
+      await toucher();
+      await expect(page.locator('#apres')).not.toBeChecked();
+      const image = await page.locator('.outil__cadre--console').boundingBox();
+      expect(Math.min(image.y + image.height, hauteur) - Math.max(image.y, 0), 'l’image se voit, sur au moins 200 px').toBeGreaterThanOrEqual(200);
+      const b = await bouton.boundingBox();
+      expect(b.y >= 0 && b.y + b.height <= hauteur - (largeur < 720 ? 78 : 0), `le bouton se voit encore (${b.y})`).toBe(true);
+    });
+  }
 });
 
 // Une photo de maquette, le toit ôté : la caméra regarde droit d’en haut (à peine penchée), un rond y reste un rond. Les places sont posées
 // dessus en pourcentages ; ces nombres viennent de la caméra de l’image (sa première place, sa dernière, en % de l’image).
-const PLACES_DE_LA_PHOTO = { premiere: [13.42, 32.62], derniere: [71.33, 83.59] };
+const PLACES_DE_LA_PHOTO = { premiere: [13.9, 32.62], derniere: [71.33, 83.13] };
 
 test.describe('la salle, vue d’en haut', () => {
   for (const [nom, page_, tailles] of [['en français', FR, [[320, 700], [390, 844], [768, 1024], [1440, 900], [1920, 1080]]], ['en anglais', EN, [[390, 844], [1440, 900]]]]) {

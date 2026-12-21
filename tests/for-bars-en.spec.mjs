@@ -656,16 +656,19 @@ test.describe('what a busy owner reads without looking', () => {
   });
 });
 
-// L’affiche de la semaine, comme sur la page française (tests/affiche.spec.mjs) : à côté de « Request to join », ce
-// qu’un bar peut faire tout de suite, sans compte (S-5, 21 décembre 2026). L’affiche est en français : le lien le dit.
+// L’affiche de la semaine, comme sur la page française : ce qu’un bar peut faire tout de suite, sans compte, dans le kit, avant les
+// conditions (22 décembre 2026 : le premier écran n’a plus qu’un bouton). L’affiche est en français : le lien le dit.
 test.describe('the week’s poster', () => {
-  test('the hero links it next to “Request to join”, says it is in French, on 44 px, and is not amber', async ({ page }) => {
-    const lien = '<a class="lien-affiche" href="/matchs/affiche/">Free poster for your counter, no account needed (in French)</a>';
-    expect(lire(FICHIER)).toContain(`<a class="capsule" href="#proposer">Request to join</a>\n${lien}`);
+  test('the kit links it, beside its picture and before the conditions, says it is in French, on 44 px, and is not amber; the hero keeps one button', async ({ page }) => {
+    expect(lire(FICHIER)).toContain('<a class="kit__lien" href="/matchs/affiche/">Free poster for your counter, no account needed (in French)</a>');
     for (const [largeur, hauteur] of [[360, 740], [1440, 900]]) {
       await page.setViewportSize({ width: largeur, height: hauteur });
       await page.goto(PAGE);
-      const affiche = page.locator('.ouverture-bars .actions .lien-affiche');
+      const affiche = page.locator('#kit .kit__lien');
+      await expect(affiche).toHaveCount(1);
+      await expect(page.locator('#kit .affiche-demo figcaption')).toHaveText('Example: invented clubs and matches.');
+      await expect(page.locator('.ouverture-bars .actions :is(a, button)')).toHaveCount(1);
+      expect(await page.evaluate(() => Boolean(document.querySelector('#kit').compareDocumentPosition(document.querySelector('.conditions')) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
       await expect(affiche).toHaveAttribute('href', '/matchs/affiche/');
       expect((await affiche.boundingBox()).height).toBeGreaterThanOrEqual(44);
       expect(await affiche.evaluate((a) => getComputedStyle(a).color)).not.toBe('rgb(255, 177, 61)');

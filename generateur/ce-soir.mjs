@@ -29,7 +29,7 @@ import { description, grouperParLieu, titre } from './pages.mjs';
 import { afficheDeLaPage } from './partage.mjs';
 import { planDeCarton } from './plan-de-carton.mjs';
 import { feuille, lieux, lumiere, motsDeLaScene, pageDeLaFeuille, rangDuMatch, resteSurCarton, scene, titreEnLignes } from './scene.mjs';
-import { dansLOrdre, depuisSonDebut, enChapitre, enLarge, FEUILLE_DE_LA_SEMAINE, lesVilles, lignesDuJour, parJour, piles, PLANCHE_DES_TOURS } from './semaine.mjs';
+import { dansLOrdre, depuisSonDebut, enChapitre, enLarge, FEUILLE_DES_PILES, lesVilles, lignesDuJour, parJour, piles, PLANCHE_DES_TOURS } from './semaine.mjs';
 import { tableauPossible } from './tableau.mjs';
 
 // La vie d’une page « Ce soir » : l’écart le plus long entre deux passages qui refont les pages (celui des 3 heures,
@@ -55,6 +55,17 @@ export const ARRONDISSEMENTS_POUR_LE_PLAN = 3;
 // À l’ordinateur, au-delà de ce nombre de lignes, la page de gauche se suffit : les villes passent à droite, sous la liste d’attente.
 const LIGNES_D_UNE_PAGE = 6;
 
+// La feuille de la page, sans long commentaire : servie, chaque mot y pèse. Ce qu’elle fait :
+// - La table (.table--1 à .table--4, --prochain, --vide) tient, avec le titre, trois lignes et le bouton, dans un écran de téléphone :
+//   --pris est ce que prennent l’en-tête (--tete), le titre (--titre, --haut) et les mots ; la table a le reste (--t) et garde ses
+//   proportions (--f). --x, --y, --l, --a : la place, la largeur et l’angle d’une affiche, en centièmes de la table ; --rx, --ry, --rl :
+//   ceux du sous-bock, en centièmes de l’affiche.
+// - La plus proche est devant, en bas à gauche : elle ne couvre que le coin sans mots de la suivante. Un nom sur deux lignes : l’heure
+//   lui laisse sa place. Les mots sont au-dessus des ombres.
+// - C’est la page la plus claire du site : une lampe en haut à gauche, puis les deux clubs du prochain match (scene.mjs, lumiere).
+// - Les bars de ce soir sont le seul bout de nuit de la feuille (.regarder-lumiere), éclairé par eux.
+// - À l’ordinateur : les mots à gauche, la table à droite ; un seul match, son affiche couchée sur toute la largeur. La feuille a deux
+//   pages qui se tiennent (.feuille--soir, --soir-longue).
 export const FEUILLE_DU_SOIR = '/soir.css';
 // Un soir fini : au plus ce nombre de marques de sous-bocks sur la table.
 const RONDS_AU_PLUS = 4;
@@ -350,7 +361,10 @@ ${lesVilles(villes.map((v) => ({ ...v, note: v.bars ? accorder(v.bars, 'bar') : 
   // Son affiche : les matchs de ce jour-là, finis ou pas (pas celui de la veille qui se joue encore après minuit) : elle
   // reste la même toute la journée, tant que les matchs et les bars du jour ne changent pas. Un jour dont aucun match ne
   // s’écrit avec les polices de l’affiche (un seul match, en cyrillique) : l’image générale du site.
-  const partage = { sorte: 'ce-soir', jour: maintenant, maintenant, matchs: donnees.matchs.filter((m) => jourDeParis(m.debut) === aujourdhui).sort(parDebut) };
+  // Ce qu’on envoie avec l’adresse : une question, tant qu’un match du jour est à venir (« On regarde quoi ce soir ? »).
+  const aVoir = ceSoir.filter((m) => !m.statut && m.debut > maintenant);
+  const question = !aVoir.length ? '' : aVoir.some((m) => heureDuJour(m.debut) < 17) ? t.messageDuJour : t.messageDuSoir;
+  const partage = { sorte: 'ce-soir', jour: maintenant, maintenant, matchs: donnees.matchs.filter((m) => jourDeParis(m.debut) === aujourdhui).sort(parDebut), message: question };
   const { carte, image } = afficheDeLaPage(chemin, partage, { images, textes });
 
   // Les bars que la page nomme (leurs cartes, et ceux des prochains soirs au bar), gardés dans l’état comme pour toute
@@ -373,7 +387,7 @@ ${lesVilles(villes.map((v) => ({ ...v, note: v.bars ? accorder(v.bars, 'bar') : 
   const p = {
     type: 'ce-soir', cle: 'ce-soir', date: null, chemin, indexable, titre: titrePage, description: desc, partage, barsNommes, piece: 'soir',
     scripts: [...(soirees.some((x) => placesDe(x)?.jusqua) ? [SCRIPT_DES_PLACES] : [])],
-    feuilles: [FEUILLE_DE_LA_SEMAINE, FEUILLE_DU_SOIR],
+    feuilles: [FEUILLE_DES_PILES, FEUILLE_DU_SOIR],
     jsonld: [pageWeb({ type: 'CollectionPage', chemin, titre: titrePage, description: desc }), filDAriane(etapes), ...listes.filter((l) => l.numberOfItems > 0)],
     // %attente% : la liste d’attente de la page quand elle y est, sinon celle de l’accueil.
     corps: ((c) => c.replace('%attente%', c.includes('id="attente"') ? '#attente' : '/#attente'))(`${laScene}

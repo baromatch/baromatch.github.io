@@ -1,6 +1,4 @@
-/* L’affiche d’un match, à deux encres sur du carton (generateur/deux-encres.mjs). Tout se mesure en cqi : la même affiche tient dans
-   un timbre et dans un écran. --j : les jours qui restent (classes j0 à j14, sur l’affiche ou sur ce qui la porte). --k : la nuit au
-   milieu, 0,27 ce soir ; 1, l’éclipse du coup d’envoi. */
+/* L’affiche d’un match à deux encres (generateur/deux-encres.mjs). Tout en cqi ; --j : les jours qui restent ; --k : la nuit au milieu. */
 .belle { --k: calc(0.27 - var(--j, 7) * 0.019); --r: 65cqi; --cx: 50cqi; --cy: 57cqi; --dx: 23cqi; --dy: 20cqi; --h: 31cqi; --o: 26cqi; position: relative; isolation: isolate; container-type: inline-size; display: block; aspect-ratio: 100 / 114; color: #F6EEDD; background: #E9DFC8; box-shadow: 0 1px 0 #D2C5A8, 0 2px 0 #BFB08D, 0 3px 0 #A39470, 0 4px 0 #8F8265, 6px 14px 18px -4px rgba(0, 0, 0, 0.75), 14px 34px 50px -6px rgba(0, 0, 0, 0.7); }
 .j0 { --j: 0; } .j1 { --j: 1; } .j2 { --j: 2; } .j3 { --j: 3; } .j4 { --j: 4; } .j5 { --j: 5; } .j6 { --j: 6; } .j7 { --j: 7; } .j8 { --j: 8; } .j9 { --j: 9; } .j10 { --j: 10; } .j11 { --j: 11; } .j12 { --j: 12; } .j13 { --j: 13; } .j14 { --j: 14; }
 .tirage { position: absolute; inset: 0; overflow: hidden; isolation: isolate; background: #E9DFC8; }
@@ -10,13 +8,10 @@
 .plaque--b { transform: translate(calc(var(--dx) * (1 - var(--k))), calc(var(--dy) * (1 - var(--k)))); }
 .croisee { overflow: hidden; }
 .croisee > svg { width: 100%; height: 100%; max-width: none; transform: translate(calc(var(--dx) * 2 * (1 - var(--k))), calc(var(--dy) * 2 * (1 - var(--k)))); }
-/* Un nom sur deux lignes : l’heure se serre, elle ne le touche jamais (tests/deux-encres.spec.mjs). */
 .belle--serree { --h: 29cqi; }
-/* L’heure se lit comme une heure : son « h » déborde de la boîte des deux nombres ; « 8:45 », « pm », sur une ligne. */
 .belle .heure { overflow: visible; position: absolute; left: var(--cx); top: var(--cy); width: var(--h); height: auto; max-width: none; transform: translate(-50%, -50%); font-size: 100px; font-weight: 800; font-stretch: 75%; font-variation-settings: "opsz" 96; font-variant-numeric: normal; letter-spacing: -3px; }
 .belle .heure text { font-family: inherit; }
 .belle .heure--en { width: calc(var(--h) * 1.8); }
-/* L’encre qui n’a pas pris partout, puis la lampe : en haut, un peu à gauche, comme sur toute la table. */
 .tirage::after { content: ""; position: absolute; inset: 0; background: url(/img/carton/encre.webp) 0 0 / 150px; opacity: 0.42; }
 .belle::after { content: ""; position: absolute; inset: 0; background: radial-gradient(90% 70% at 24% 4%, rgba(255, 248, 230, 0.26), rgba(255, 248, 230, 0) 70%), linear-gradient(152deg, rgba(30, 18, 4, 0) 46%, rgba(30, 18, 4, 0.3)); pointer-events: none; }
 .belle__noms { display: block; position: absolute; inset: 0; z-index: 1; margin: 0; max-width: none; font: inherit; }
@@ -25,16 +20,15 @@
 .nom--a { left: 4.6cqi; top: 6cqi; }
 .nom--b { right: 4.8cqi; bottom: 5cqi; text-align: right; }
 .n0 { --n: 36cqi; } .n1 { --n: 32cqi; } .n2 { --n: 29cqi; } .n3 { --n: 26cqi; } .n4 { --n: 23.5cqi; } .n5 { --n: 21cqi; } .n6 { --n: 19cqi; } .n7 { --n: 17cqi; } .n8 { --n: 15cqi; } .n9 { --n: 13cqi; } .n10 { --n: 11.5cqi; }
-/* Au coup d’envoi, l’éclipse : les deux disques se recouvrent, il fait nuit partout ; l’anneau du sous-bock s’allume autour de l’heure. */
 .anneau { position: absolute; left: calc(var(--cx) - var(--o)); top: calc(var(--cy) - var(--o)); width: calc(var(--o) * 2); height: calc(var(--o) * 2); max-width: none; opacity: 0; }
+/* Au coup d’envoi, l’éclipse */
 :is(.belle--eclipse, .eclipse .belle) { --k: 1; --h: 20cqi; }
 :is(.belle--eclipse, .eclipse .belle) :is(.plaque, .croisee) { opacity: 0; }
 :is(.belle--eclipse, .eclipse .belle) .tirage { background: #0A0B10; }
 :is(.belle--eclipse, .eclipse .belle) .anneau { opacity: 1; filter: drop-shadow(0 0 3cqi rgba(255, 244, 220, 0.28)); }
-/* Une petite affiche, dans une liste ou sur la table de ce soir : le carton est plus fin. */
 .belle--petite { box-shadow: 0 1px 0 #D2C5A8, 0 2px 0 #A39470, 3px 8px 12px -3px rgba(0, 0, 0, 0.7); }
 .belle--petite .tirage::after { background-size: 110px; }
-/* Couchée, sur un grand écran : les deux noms de part et d’autre de l’heure. */
+/* Couchée, sur un grand écran */
 @media screen and (min-width: 900px) {
   .belle--couchee { --r: 34cqi; --cx: 50cqi; --cy: 24cqi; --dx: 19cqi; --dy: 3cqi; --h: 21cqi; --o: 19cqi; --g: 0.54; aspect-ratio: 100 / 48; }
   .belle--couchee.belle--longue { --g: 0.5; }
@@ -45,7 +39,6 @@
   :is(.belle--eclipse, .eclipse .belle).belle--couchee { --h: 14.5cqi; --g: 0.46; }
   :is(.belle--eclipse, .eclipse .belle).belle--couchee.belle--longue { --g: 0.39; }
 }
-/* L’impression : une encre, puis l’autre, puis l’heure. Une fois, sur la grande affiche. */
 @media (prefers-reduced-motion: no-preference) {
   .belle--imprime :is(.plaque, .croisee, .heure) { animation: encrer 0.5s ease-out both; }
   .belle--imprime .plaque--b { animation-delay: 0.16s; }
@@ -55,25 +48,3 @@
 }
 @keyframes encrer { from { opacity: 0; } }
 @media (forced-colors: active) { .belle { forced-color-adjust: none; } }
-/* « Imprimer l’affiche de ce match » (partage.js) : l’affiche seule, une feuille A4 ou A3, « Ici. », le jour, et une ligne vide où le
-   bar écrit son nom. Tout se mesure à la largeur du papier (vw) ; la page elle-même s’imprime comme avant (carton.css). */
-@media (scripting: none) { [data-imprimer] { display: none; } }
-@page affiche { margin: 10mm; }
-@media print {
-  .imprime-l-affiche body { page: affiche; height: 100vh; overflow: hidden; background: #FFFFFF; }
-  .imprime-l-affiche body * { visibility: hidden; container-type: normal; transform: none; animation: none; }
-  .imprime-l-affiche .planche *, .imprime-l-affiche .scene .belle, .imprime-l-affiche .scene .belle *, .imprime-l-affiche .scene__quand { visibility: visible; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  .imprime-l-affiche .scene .belle { --k: 0.23; --h: 31cqi; position: fixed; left: 0; top: 0; width: 100vw; transform: none; box-shadow: none; container-type: inline-size; }
-  .imprime-l-affiche .scene .belle--serree { --h: 29cqi; }
-  .imprime-l-affiche .plaque--a, .imprime-l-affiche .croisee { transform: translate(calc(var(--dx) * (var(--k) - 1)), calc(var(--dy) * (var(--k) - 1))); }
-  .imprime-l-affiche .plaque--b { transform: translate(calc(var(--dx) * (1 - var(--k))), calc(var(--dy) * (1 - var(--k)))); }
-  .imprime-l-affiche .croisee > svg { transform: translate(calc(var(--dx) * 2 * (1 - var(--k))), calc(var(--dy) * 2 * (1 - var(--k)))); }
-  .imprime-l-affiche .belle .heure { transform: translate(-50%, -50%); }
-  .imprime-l-affiche .belle::after, .imprime-l-affiche .tirage::after, .imprime-l-affiche .anneau { display: none; }
-  .imprime-l-affiche .scene .belle .tirage { background: #E9DFC8; }
-  .imprime-l-affiche .scene .belle :is(.plaque, .croisee, .heure) { opacity: 1; animation: none; transition: none; }
-  .imprime-l-affiche .scene__quand { position: fixed; left: 0; top: 116vw; width: 100vw; margin: 0; padding: 7.4vw 0 0 47vw; color: #0A0B10; font-size: 3.6vw; font-weight: 700; line-height: 1.2; }
-  .imprime-l-affiche .scene__quand::before { content: "Ici."; position: absolute; left: 0; top: 0; font-size: 24vw; font-weight: 800; line-height: 1; letter-spacing: -0.055em; }
-  .imprime-l-affiche [lang="en"] .scene__quand::before, .imprime-l-affiche:lang(en) .scene__quand::before { content: "Here."; }
-  .imprime-l-affiche .scene__quand::after { content: "baromatch.fr"; display: block; margin-top: 10vw; padding-top: 1vw; border-top: 0.35vw solid #0A0B10; font-size: 2.4vw; font-weight: 600; }
-}

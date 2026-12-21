@@ -29,7 +29,7 @@ import { compte, feuille, lieux, rangDuMatch, rangs, scene, sommaire, titreEnLig
 import { tableauPossible } from './tableau.mjs';
 import { accorder, capitale, echapper as e, enumerer } from './texte.mjs';
 import { pieceEnMain, voisinsDe } from './ville-en-carton.mjs';
-import { enChapitre, FEUILLE_DE_LA_VILLE, lignesSansBar, motsDeLaVille, ouvrir, parMatch, rangDesSoirees, sansCouper } from './villes.mjs';
+import { enChapitre, FEUILLES_D_UN_ARRONDISSEMENT, lignesSansBar, motsDeLaVille, ouvrir, parMatch, rangDesSoirees, sansCouper } from './villes.mjs';
 
 export const TEXTES_QUARTIERS = JSON.parse(readFileSync(path.join(DOSSIER_GENERATEUR, 'contenu', 'quartiers.json'), 'utf8'));
 // En dessous, la page d’un arrondissement est en noindex.
@@ -209,7 +209,7 @@ ${sommaire([['/ce-soir/', donnees.bars.length ? textes.ceSoir.lien : textes.prem
         filDAriane([...etapes.slice(0, -1), { nom: `${ville.nom} ${arr}`, chemin }]),
         ...(bars.length ? [listeDesBars(remplir(t.titreBars, v), bars)] : []),
       ],
-      piece: 'arrondissement', feuilles: [FEUILLE_DE_LA_VILLE],
+      piece: 'arrondissement', feuilles: FEUILLES_D_UN_ARRONDISSEMENT,
       corps: `${enScene}
 ${feuille({
     pages: ouvrir(pages.map((p) => p.filter(Boolean).join('\n'))),

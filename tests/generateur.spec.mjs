@@ -46,7 +46,7 @@ const PAGES_SUIVIES = [
 // Le titre (h1) d’une page, lu en entier : une page mise en scène l’écrit ligne par ligne, chacune dans son élément.
 const titreDe = (p) => p.contenu.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1].replace(/<[^>]+>/g, '').trim();
 // Ce qu’on lit dans un morceau de page, sans dessin ni balise (texteVisible, controle.mjs), et ses liens : [adresse, ce qu’on y lit].
-const dit = (html) => texteVisible(`<body>${html}`);
+const dit = (html) => texteVisible(html.includes('<body') ? html : `<body>${html}`);
 const liensDe = (html) => [...html.matchAll(/<a\b[^>]*? href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map(([, adresse, dedans]) => [adresse, dit(dedans)]);
 // La scène d’une page (la table, le titre, l’objet, la phrase et le bouton) : le premier écran, avant la feuille.
 const sceneDe = (p) => p.contenu.match(/<section class="scene scene--[\s\S]*?<\/section>/)[0];
@@ -902,8 +902,13 @@ test.describe('les pages', () => {
       expect([p.type, p.barsNommes], p.chemin).toEqual(['match', []]);
       expect(p.contenu, p.chemin).toContain(`<h2 id="titre-premiers">${t.titreMatch}</h2>\n<p class="chap__intro">${t.ailleurs}</p>`);
     }
-    expect(unBar.pages.find((p) => p.chemin === '/matchs/').titre).toBe(`${contenu.textes.semaine.titre} — Baromatch`);
-    expect(unBar.pages.find((p) => p.chemin === '/ce-soir/').titre).toBe('Où regarder le match ce soir, vendredi 23 octobre');
+    expect(unBar.pages.find((p) => p.chemin === '/matchs/').titre).toBe(contenu.textes.semaine.titrePage);
+    // Ce bar ne montre aucun match ce soir : « Ce soir » ne dit pas « où ». Avec un bar ce soir (le scénario entier), oui.
+    const ceSoirSansBar = unBar.pages.find((p) => p.chemin === '/ce-soir/');
+    expect(ceSoirSansBar.titre).toBe('Matchs de foot ce soir, vendredi 23 octobre — Baromatch');
+    expect(titreDe(ceSoirSansBar)).toBe('Le match de ce soir');
+    expect(pageDe('/ce-soir/').titre).toBe('Où regarder le match ce soir à Lyon, vendredi 23 octobre');
+    expect(titreDe(pageDe('/ce-soir/'))).toBe('Où regarder le match ce soir');
     expect(unBar.pages.find((p) => p.chemin === '/ce-soir/').contenu).not.toMatch(/<\/section>\n\n<section/);
     // Un seul bar publié, à Paris : le titre dit ce que les fans tapent, « regarder PSG – OL dans un bar à Paris ».
     expect(unBar.pages.find((p) => p.chemin === '/matchs/psg-ol-2026-10-25/').titre).toBe('Regarder PSG – OL dans un bar à Paris — Baromatch');
@@ -1367,9 +1372,10 @@ test.describe('d’un passage à l’autre', () => {
     await passer(sortie, '2026-10-24T13:00:00Z');
     expect(titreDe({ contenu: lire(sortie, fichier) })).toBe('Au Bon Coin');
     expect(etatDe(sortie).pages['/bar/au-bon-coin-lyon-2/'].repli).toBeUndefined();
-    // Le fil d’Ariane de chaque page faux : toutes refusées, rien n’est écrit.
+    // Le fil d’Ariane de chaque page faux : toutes refusées, rien n’est écrit. Il part de l’accueil, et celui d’un match de « Matchs ».
     const gabarit = structuredClone(contenu);
     gabarit.textes.fil.accueil = 'Accueil !';
+    gabarit.textes.fil.lesMatchs = 'Matchs !';
     const etatAvant = lire(sortie, 'regarder-le-match/etat.json');
     await expect(passer(sortie, '2026-10-24T14:00:00Z', { contenu: gabarit })).rejects.toThrow(/Pages refusées, rien n’est écrit/);
     expect(lire(sortie, 'regarder-le-match/etat.json')).toBe(etatAvant);

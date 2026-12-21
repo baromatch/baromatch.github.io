@@ -278,13 +278,13 @@
 @container (max-width: 14rem) { .bandeau .bandeau__action { flex: 1 1 auto; min-width: 0; text-align: center; white-space: normal; } }
 @media (prefers-reduced-motion: no-preference) { .bandeau__barre { animation: bandeau-paraitre 240ms var(--sortie-douce); } }
 @keyframes bandeau-paraitre { from { opacity: 0; transform: translateY(var(--d-ou, -100%)); } }
-html.avec-bandeau { scroll-padding-top: 76px; }
+html.avec-bandeau { scroll-padding-top: max(76px, 5rem); }
 @supports (animation-timeline: view()) and selector(:has(*)) {
   @media screen and (min-width: 22.5em) and (max-width: 44.99em) and (min-height: 25em) {
     .bandeau { top: auto; bottom: 0; }
     .bandeau__barre { padding: 6px var(--gouttiere) max(6px, var(--zone-basse)); box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.36); --d-ou: 100%; }
     html:has(.bandeau.est-la) .menu__liste, html:has(.bandeau.est-la) .menu::after { animation: none; }
-    html.avec-bandeau { scroll-padding-top: auto; scroll-padding-bottom: calc(var(--zone-basse) + 78px); }
+    html.avec-bandeau { scroll-padding-top: auto; scroll-padding-bottom: calc(var(--zone-basse) + max(78px, 5rem)); }
   }
 }
 @media (forced-colors: active) { .bandeau__action, .pas, .pas__bouton, .lecture__bouton, .outil__bouton { border: 1px solid ButtonText; } .salle i, .salle-soir__legende i { forced-color-adjust: none; } }

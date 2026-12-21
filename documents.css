@@ -24,6 +24,7 @@
 .chap > p { margin: 18px 0 0; }
 .chap a { overflow-wrap: anywhere; }
 .ensemble { white-space: nowrap; }
+.chap h3 + .sommaire { margin-top: 0; }
 
 /* Des lignes réglées : une phrase forte, puis ce qu’elle veut dire. */
 .lignes { margin: 18px 0 0; padding: 0; border-bottom: 1.5px solid var(--nuit); list-style: none; }

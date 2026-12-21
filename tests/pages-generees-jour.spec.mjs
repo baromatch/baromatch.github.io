@@ -355,15 +355,15 @@ test.describe('les bords des champs et des choix', () => {
 // le survol par son fond ou sa couleur, sans devenir blanc sur blanc.
 const SURVOLS = [
   { chemin: '/matchs/lille-lens-2026-10-26/', boutons: ['.scene__bouton', '.patron a', '.patron button', '.partage__bouton:visible', '.regarder-agenda__bouton', '.regarder-agenda__clubs a', '.attente__bouton'], liens: ['.attente__note a', '.regarder-fil a', '.sommaire a'] },
-  { chemin: '/matchs/psg-ol-2026-10-25/', liens: ['.regarder-carte__nom a', '.regarder-ville a', '.regarder-langue a', '.regarder-compte a', 'a.rang'] },
+  { chemin: '/matchs/psg-ol-2026-10-25/', liens: ['.regarder-carte__nom a', '.regarder-ville a', '.regarder-langue a', '.regarder-compte a', '.sommaire a'] },
   { chemin: '/ce-soir/', boutons: ['.scene__bouton', '.attente__bouton'], liens: ['.regarder-carte__nom a', '.villes a', 'a.pile'] },
-  { chemin: '/matchs/', boutons: ['.scene__bouton'], liens: ['a.pile', 'a.rang', '.regarder-compte a', '.nappe a'] },
+  { chemin: '/matchs/', boutons: ['.scene__bouton'], liens: ['a.pile', 'a.rang', '.nappe a'] },
   { chemin: '/agenda/', boutons: ['.scene__bouton', '.regarder-agenda__bouton'], liens: ['.geste', '.sommaire a'], resumes: ['.regarder-agenda__adresse summary'] },
-  { chemin: '/regarder-le-match/paris/', boutons: ['.scene__bouton', '.attente__bouton'], liens: ['.regarder-langue a', '.attente__note a', 'a.rang'], resumes: ['.regarder-faq summary'] },
-  { chemin: '/bar/le-zinc-des-amis-paris-11/', boutons: ['.scene__bouton'], liens: ['.sommaire a'], resumes: ['.regarder-badge summary'] },
+  { chemin: '/regarder-le-match/paris/', boutons: ['.scene__bouton', '.attente__bouton'], liens: ['.regarder-langue a', '.attente__note a', '.sommaire a'], resumes: ['.regarder-faq summary'] },
+  { chemin: '/bar/le-zinc-des-amis-paris-11/', boutons: ['.scene__bouton'], liens: ['.sommaire a', '.regarder-carte__nom a'], resumes: ['.regarder-badge summary'] },
   { chemin: '/matchs/club/psg/', boutons: ['.scene__bouton', '.geste'], liens: ['.regarder-carte__suite a', 'a.rang'] },
   { chemin: '/matchs/affiche/', boutons: ['.scene__bouton', '.affiche-format__choix'] },
-  { chemin: '/en/', boutons: ['.scene__bouton'], liens: ['.regarder-carte__suite a', '.regarder-langue a'] },
+  { chemin: '/en/', boutons: ['.scene__bouton'], liens: ['.regarder-carte__suite a', '.regarder-langue a', 'a.rang'] },
 ];
 const lireLeSurvol = (locator) => locator.evaluate((e) => {
   const s = getComputedStyle(e);
@@ -397,7 +397,7 @@ test.describe('les survols', () => {
 // crème d’une page de jour), son titre et son papier.
 test.describe('le premier affichage', () => {
   // Ce qui porte le papier d’une page : sa feuille ; sur une page de jour, la première carte blanche.
-  const PAPIER = '.feuille, .affiche, .regarder-badge';
+  const PAPIER = '.feuille, body:not(.carton) :is(.affiche, .regarder-badge)';
   const noterLaPremiereImage = (onglet) => onglet.addInitScript((selecteur) => {
     const lire = () => {
       const titre = document.querySelector('h1');
@@ -441,6 +441,7 @@ test.describe('le premier affichage', () => {
       const premiere = await onglet.evaluate(() => window.premiereImage);
       const papier = await onglet.evaluate((selecteur) => { const p = document.querySelector(selecteur); return p ? getComputedStyle(p).backgroundColor : null; }, PAPIER);
       expect(retenues, 'les feuilles de la page arrivées en retard').toBeGreaterThan(0);
+      if (type.jour && papier) expect(papier).toBe('rgb(255, 255, 255)');
       expect(premiere).toEqual(type.jour
         ? { fond: CREME, titre: NUIT_RGB, papier }
         : { fond: NUIT_RGB, titre: UN_MATCH.test(type.chemin) ? PAPIER_DE_L_AFFICHE : BLANC_NUIT, papier: CREME });

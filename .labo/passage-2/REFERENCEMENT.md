@@ -14,14 +14,32 @@ A proposal: nothing was changed in any repository. Spec lines are those of commi
 | /en/premier-league/, /en/champions-league/ | a Paris bar shows one of its matches |
 | The 108 other clubs | never, by decision |
 
-## 1. Seven things to settle while the pages are being rebuilt
+## 1. Where each branch stands (21 December, 21:57, when the work was paused)
+
+Checked by building the pages in memory from each worktree, and by reading the pages written by hand. Everything in sections 2 to 6 is decided on my side; the column « Left » is what is still to be built.
+
+| Branch | Already there | Left |
+|---|---|---|
+| b3/clubs (G) `bc819afe` | h1 « Le prochain match du PSG » and « Les matchs de la Ligue 1 »; the next match is the first still to come; two lines of the club’s own (next match at home, next match away); the agenda leads to its 18 clubs; 56.6 % at most between two open pages | **the club’s full name** (point 1); titles and descriptions of clubs, competitions and agenda; « (Champions League) » once on that page; the Paris link on Lens, Monaco, Nice, Rennes and the competitions; the second case of the 60 % spec (point 2) |
+| b3/pages (E) `df344422` | h1 « Lens / PSG »; the full names in the text | the hidden end of the h1 (point 4); the Paris link; `about` |
+| b3/soir (F) `2d817dfe` | the h1 in lines | title and h1 of Ce soir without « où » when no bar shows a match tonight (point 5); title of La semaine with a bar; its ItemList |
+| b3/villes (H) `014006ec` | an arrondissement leads to Ce soir | each city leads to its club; « Paris 11e » in the trail |
+| b3/petites (D) `858027d7` | the h1 in lines; the guide says « Voir les matchs de ce soir » | the guide’s description and its Paris link; « Comment on choisit » leads to the guide |
+| b3/apropos (A) `b61d9c42` | the h1 in three lines | the description |
+| b3/boutique (C) `f92993cd` | the h1 in lines | the BreadcrumbList |
+| b3/presse (B) `bc8719dd` | everything | nothing |
+| b3/accueil (K) `08502c73` | nothing yet | title, description, « de foot », `alternateName`, the drawing out of the h1, the links to the 8 clubs and to the guide |
+| English (J) | not started | all its lines below |
+| Lead |  | 19 names in `clubs.json`; « de foot » in the shared sentence; the captains’ link in the footer (to decide) |
+
+### Why: seven findings
 
 |  | Lot | What I saw | What to do |
 |---|---|---|---|
-| 1 | G | The club page in progress (b3/clubs, 21:50) no longer writes the full name of the club: « Paris Saint-Germain » 0 times, against once today. People type it. | Write it once, visible (on the strip of cardboard, or above the title): « Paris Saint-Germain », « Olympique de Marseille », « LOSC Lille », « RC Lens », « AS Monaco »… |
-| 2 | G | House rule: two open pages share less than 60 % of their five-word runs. With the real matches of 21 December, Monaco/Nice is at 60.8 % on the lead branch and at 62.2 % in b3/clubs (the form adds text that every club has). The spec does not see it: it measures the October lists. | Add two lines only this club has, which fans look for: « Le prochain à domicile : Monaco – Nice, samedi 2 janvier à 21:00. » and « Le prochain à l’extérieur : Troyes – Monaco, vendredi 22 janvier à 20:45. » Cut `chaine` after its first sentence. Simulated on the text of b3/clubs: 58.4 %. Then give `suivre.spec.mjs:160-187` the lists of 21 December as a second case. |
-| 3 | all | With a title in lines (`<h1><span>…`), the readers `/<h1[^>]*>([^<]*)/` of the specs return an empty text. Four of them check « no « où », no « bar » without a bar »: they would pass on nothing. | One shared reader that removes the tags, used everywhere (lines in section 6). |
-| 4 | E, G | `titreEnLignes(…, { cache })` and `belle()` hide « : où regarder le match » in the h1. Google’s spam policy names text hidden from people; it allows text meant for screen readers. For the very words people type, it is a grey area. | Show them, small, in the same h1 (`<small>`, as the captains’ title does). Only « – » and « : » may be hidden. |
+| 1 | G | The new club page no longer writes the full name of the club: « Paris Saint-Germain » 0 times, against once on today’s page. Somebody who types it finds nothing. | Write it once, visible, on the page of each club: « Paris Saint-Germain », « Olympique de Marseille », « LOSC Lille », « RC Lens », « AS Monaco »… |
+| 2 | G | House rule: two open pages share less than 60 % of their five-word runs. With the real matches of 21 December the lead branch breaks it (Monaco/Nice 60.8 %), and the spec stays green: it only measures the October lists. b3/clubs is back under it (56.6 %). | Give `suivre.spec.mjs:160-187` the matches of 21 December as a second case (Monaco and Nice meet in their next match: the hardest pair). Every sentence that all clubs share raises the figure. The Paris link and the full name are safe: about 55 % (simulated on the text). |
+| 3 | all | With a title in lines (`<h1><span>…`), the readers `/<h1[^>]*>([^<]*)/` of the specs return an empty text. Four of them check « no « où », no « bar » without a bar »: they would pass on nothing. | One shared reader that removes the tags and fails on an empty title (lines in section 6). |
+| 4 | E | In b3/pages the h1 of a match with bars hides « : où regarder le match » (`visuellement-cache`). Google’s spam policy names text that people cannot see; it allows text meant for screen readers. For the very words people type, it is a grey area. | Show them, small, in the same h1 (`<small>`, as the captains’ title does). Only « – » and « : » may be hidden. |
 | 5 | F | « Ce soir » says « Où regarder le match ce soir » as soon as any bar is published, even if none shows a match tonight, while its description says « Pas encore de bar pour le voir ». Google can open it in that state. | « où » in the title and the h1 only when a bar shows a match tonight. |
 | 6 | J | Without any bar, the English pages say « where to watch it in Paris » and « Premier League in Paris bars ». The French pages refuse that. | The same rule in English: texts in sections 2 and 3. |
 | 7 | Lead, K | The word « foot » is nowhere on the home, Ce soir, the clubs, the competitions and Paris: not in a title, a description, an h1 or the text. | One word in the shared sentence (`textes.json`, key `quoi`, and the same sentence of the home): « À Paris, l’appli Baromatch te trouve un bar qui passe ton match **de foot** et t’y garde une place. » No spec reads this sentence. Check the first screen at 375 x 667. |
@@ -35,14 +53,14 @@ In the JSON files write plain spaces: the generator puts the non-breaking ones. 
 | Family | Today | Proposed | Why |
 |---|---|---|---|
 | **Home** (K), open | « Baromatch — Trouve un bar qui diffuse ton match, à Paris » (56) | « Voir le match de foot au bar, à Paris : l’appli Baromatch » (57) | The words typed come first; « l’appli » says it is not a list of bars. « voir », because « Où regarder le match à Paris » belongs to the Paris page. The owner should see it before it goes live. Brand first, if he prefers: « Baromatch — Voir le match de foot dans un bar à Paris » (53) |
-| **Ce soir** (F), no bar tonight | « Les matchs de ce soir, lundi 21 décembre — Baromatch » (52); when a bar is published elsewhere: « Où regarder le match ce soir, vendredi 23 octobre » (49) | both: « Matchs de foot ce soir, lundi 21 décembre — Baromatch » (53) | True, and « foot ». Point 5 above |
+| **Ce soir** (F), no bar tonight | « Les matchs de ce soir, lundi 21 décembre — Baromatch » (52); bars published, none tonight: « Où regarder le match ce soir, vendredi 23 octobre » (49) | both: « Matchs de foot ce soir, lundi 21 décembre — Baromatch » (53) | True, and « foot ». Point 5 of section 1 |
 | Ce soir, a bar tonight | « Où regarder le match ce soir à Paris, lundi 21 décembre » (55) | keep |  |
 | **La semaine** (F), no bar | « Les matchs de la semaine — Baromatch » (36) | keep |  |
 | La semaine, a bar | « Les matchs de la semaine et où les voir — Baromatch » (51) | « Les matchs de foot de la semaine et où les voir — Baromatch » (59) | « foot » |
 | **Match** (E), no bar | « Lens – PSG, dimanche 3 janvier — Baromatch » (42) | keep | The hour is in the description and in the picture |
 | Match, bars in Paris | « Regarder PSG – OL dans un bar à Paris — Baromatch » (49) | keep |  |
-| **Club** (G), 8 open | « Prochain match du PSG : date et heure (heure de Paris) » (54) | « Prochain match du PSG : date, heure et calendrier » (49) | Shorter, « calendrier » is typed too and the page shows it. The 8: 49 to 52 |
-| Club, 107 closed | « Matchs d’Arsenal : quand les regarder — Baromatch » (49) | « Prochain match d’Arsenal : date, heure et calendrier » (52) | One pattern, that of the h1. Too long: « Prochain match de l’Athletic Bilbao — Baromatch » |
+| **Club** (G), 8 open | « Prochain match du PSG : date et heure (heure de Paris) » (54) | « Prochain match du PSG : date, heure et calendrier » (49) | Shorter; the page shows a calendar. The 8: 49 to 52 |
+| Club, the 108 others (closed) | « Matchs d’Arsenal : quand les regarder — Baromatch » (49) | « Prochain match d’Arsenal : date, heure et calendrier » (52) | One pattern, that of the h1. Too long: « Prochain match de l’Athletic Bilbao — Baromatch » |
 | Club, no match to come | « Matchs de Monaco : quand les regarder — Baromatch » (49) | keep |  |
 | Club, a Paris bar | « Où regarder les matchs du PSG à Paris — Baromatch » (49) | « Regarder les matchs du PSG dans un bar à Paris — Baromatch » (58) | « bar PSG Paris » |
 | **Competition** (G), 7 open | « Ligue 1 : les prochains matchs et l’heure — Baromatch » (53) | « Ligue 1 : programme des prochains matchs — Baromatch » (52) | « programme Ligue 1 ». The 7: 50 to 57 |
@@ -75,12 +93,12 @@ In the JSON files write plain spaces: the generator puts the non-breaking ones. 
 | Club, too long for 155 |  | « Le prochain match de Lille : Lille – Strasbourg, dimanche 3 janvier à 17:15. Puis ses 5 matchs suivants et son agenda, à l’heure de Paris. » (138) |
 | Club without an agenda (not Ligue 1) | « 9 matchs d’Arsenal au programme, à l’heure de Paris, avec la compétition et le coup d’envoi. Le prochain : Crystal Palace – Arsenal. » (132) | « Le prochain match d’Arsenal : Crystal Palace – Arsenal, dimanche 27 décembre à 20:00. Puis ses 8 matchs suivants, à l’heure de Paris. » (133). One match after it: « Puis son match suivant » |
 | **Competition** (G), open | « 36 matchs de la Ligue 1 au programme, à l’heure de Paris, avec les clubs, le jour et le coup d’envoi de chacun. » (111) | « Le prochain match de la Ligue 1 : Brest – OM, samedi 2 janvier à 17:00. Puis les 35 suivants, jour par jour, avec l’heure du coup d’envoi à Paris. » (146). Too long: « …jour par jour, à l’heure de Paris. » |
-| **Agenda** (G), open | « Le calendrier des matchs de ton club de Ligue 1 dans l’agenda de ton iPhone ou de ton Android, à l’heure de Paris : il suit chaque changement d’horaire. » (152) | « PSG, OM, OL ou un autre club de Ligue 1 : ses matchs dans le calendrier de ton iPhone ou dans Google Agenda. Un horaire change, ton agenda suit. » (144) |
+| **Agenda** (G), open | « Le calendrier des matchs de ton club de Ligue 1 dans l’agenda de ton iPhone ou de ton Android, à l’heure de Paris : il suit chaque changement d’horaire. » (152) | « PSG, OM, OL, un autre club ou toute la Ligue 1 : les matchs dans le calendrier de ton iPhone ou dans Google Agenda. Un horaire change, ton agenda suit. » (151). It counts on the new « Toute la Ligue 1 » calendar of b3/clubs; without it: « PSG, OM, OL ou un autre club de Ligue 1 : ses matchs dans le calendrier de ton iPhone ou dans Google Agenda. Un horaire change, ton agenda suit. » (144) |
 | **Guide** (D), open | « Savoir quand se joue le match, trouver les bars qui le diffusent, vérifier avant de partir et arriver à l’heure : le guide pas à pas, sans rien inventer. » (153) | « Où voir le match de foot dans un bar ? Savoir l’heure, trouver un bar qui le diffuse, vérifier avant de partir : le guide en quatre étapes. » (139). Three places in the file; then « Mise à jour le », `dateModified` and the sitemap’s date change together |
 | **À propos** (A), open | « Pourquoi Baromatch existe, ce que fait l’appli, où elle en est, Paris d’abord, les règles qu’on s’impose et qui la publie. » (122) | « Baromatch, l’appli gratuite pour voir le match de foot dans un bar à Paris : pourquoi elle existe, où elle en est, ses règles, et qui la publie. » (144). Three places in the file |
 | **English match** (J) | « RC Lens v Paris Saint-Germain, Sun 3 Jan, 8:45 pm (Paris time). No Paris bar has listed it on Baromatch yet: kick-off in Paris time, and what’s next. » (149) | « RC Lens v PSG (Ligue 1), Sun 3 Jan, 8:45 pm (Paris time). No Paris bar has listed it on Baromatch yet: kick-off in Paris time, and what’s next. » (143) |
 
-In all of these, « the next match » is the first whose kick-off is later than now (`prochainDe`, already in b3/clubs), never `joues[0]`: at 21:30 on 21 December the Premier League page would say « Le prochain : Chelsea – Aston Villa, à 21:00 ».
+In all of these, « the next match » is the first whose kick-off is later than now (`prochainDe` in b3/clubs), never `joues[0]`: at 21:30 on 21 December the Premier League page would say « Le prochain : Chelsea – Aston Villa, à 21:00 ».
 
 **Keep, word for word:**
 
@@ -121,9 +139,9 @@ One per page, one `<span>` per line, a real space between two spans (`titreEnLig
 | Testers, guide, comment on choisit (D) | « Deviens testeur Android » (23), « Comment trouver un bar qui diffuse le match » (43), « Comment on choisit les bars et les matchs » (41) | keep, in lines as in b3/petites |
 | Captains (D) | « Capitaine Baromatch : organise les soirs de match de ton club à Paris » (69) | keep the words; « Capitaine / Baromatch », then the rest smaller and visible, as in b3/petites |
 
-**« du, de, de l’, d’ ».** Read through `deDuNom` for the 116 clubs. Right: du PSG, de l’OM, de l’OL, de Lille, de Lens, de Monaco, de Nice, de Rennes, d’Arsenal, du Barça, du Havre, du Mans, de l’Inter, de l’AC Milan. Odd, on closed pages only: « de Torino FC », « d’Udinese Calcio », « du FC Union Berlin », « de Bologna FC 1909 »: the names below repair most of them.
+**« du, de, de l’, d’ ».** Read through `deDuNom` for the 116 clubs. Right: du PSG, de l’OM, de l’OL, de Lille, de Lens, de Monaco, de Nice, de Rennes, d’Arsenal, du Barça, du Havre, du Mans, de l’Inter, de l’AC Milan. Odd, on closed pages only: « de Torino FC », « d’Udinese Calcio », « du FC Union Berlin », « de Bologna FC 1909 »: the names below repair three of these four.
 
-**Names a French fan says (Lead, `clubs.json`).** The file promises the names « tels qu’on les dit en France », but the open pages of the Bundesliga, Serie A, LaLiga and the Champions League show « 1. Mainz 05 », « 1. Köln », « Bologna 1909 », « Athens ». Tried with 19 names: Mayence, Cologne, Union Berlin, Hambourg, Elversberg, Paderborn, Bologne, Udinese, Sassuolo, Cagliari, Côme, Venise, Slavia Prague, Sparta Prague, PSV Eindhoven, AEK Athènes, Dinamo Zagreb, La Corogne, Athletic Bilbao. Each keeps its key (`"1-mainz-05": { "court": "Mayence", "slugs": ["1-fsv-mainz-05"] }`), so no address moves (compared: the same list), and the discs stay. The exact block is in `appliquer.py`, function `noms`.
+**Names a French fan says (Lead, `clubs.json`).** The file promises the names « tels qu’on les dit en France », but the open pages of the Bundesliga, Serie A, LaLiga and the Champions League show « 1. Mainz 05 », « 1. Köln », « Bologna 1909 », « Athens ». Tried with 19 names: Mayence, Cologne, Union Berlin, Hambourg, Elversberg, Paderborn, Bologne, Udinese, Sassuolo, Cagliari, Côme, Venise, Slavia Prague, Sparta Prague, PSV Eindhoven, AEK Athènes, Dinamo Zagreb, La Corogne, Athletic Bilbao. Each keeps its key (`"1-mainz-05": { "court": "Mayence", "slugs": ["1-fsv-mainz-05"] }`), so no address moves (compared: the same list), and the discs stay. The block is in section 9.
 
 ## 4. Structured data
 
@@ -155,19 +173,19 @@ No new page, no « club and city » page. Counted in the body of the 534 publish
 
 | From | There today | Missing: « text » → address | Lot |
 |---|---|---|---|
-| Agenda | La semaine only: no club | on each of the 18 cards « Le prochain match du PSG » → its club page | G |
+| Agenda | La semaine only: no club | done in b3/clubs: « La page de ton club : PSG », for the 18 clubs | G |
 | Home | La semaine, one match, À propos, Presse, Pour les bars | « Comment trouver un bar qui diffuse le match » → guide; after the evening’s matches « Ton club : PSG, OM, OL, Lille, Lens, Monaco, Nice, Rennes » → the 8 clubs (spoken « Le prochain match du PSG »). Not tried: the page is being rebuilt | K |
 | Match | its two clubs, its competition, Ce soir, La semaine, agenda, guide, English | « Où regarder le match à Paris » → /regarder-le-match/paris/ | E |
-| Club | its matches, its competitions, agenda, guide, La semaine, its city (PSG, OM, OL, Lille) or Paris (the 107 others) | Lens, Monaco, Nice, Rennes: « Où regarder le match à Paris » | G |
+| Club | its matches, its competitions, agenda, guide, La semaine, its city (PSG, OM, OL, Lille) or Paris (the 108 others) | Lens, Monaco, Nice, Rennes: « Où regarder le match à Paris » | G |
 | Competition | its clubs, its matches, guide, La semaine | « Où regarder le match à Paris » | G |
 | City | Ce soir, Les villes, agenda; Paris: its 20 arrondissements, English | its club: « Les matchs du PSG », « Les matchs de l’OM », « Les matchs de l’OL », « Les matchs de Lille » | H |
-| Arrondissement | the 19 others, Paris, six matches, La semaine | « Les matchs de ce soir » → /ce-soir/; the true neighbours first | H |
-| Guide | 8 clubs, 8 competitions, Ce soir, La semaine, agenda, poster, Les villes | « Les matchs de ce soir » in place of « Où regarder le match ce soir » (a promise); add « Où regarder le match à Paris » | D |
+| Arrondissement | the 19 others, Paris, six matches, La semaine | done in b3/villes: a link to /ce-soir/. The true neighbours first | H |
+| Guide | 8 clubs, 8 competitions, Ce soir, La semaine, agenda, poster, Les villes | the promise « Où regarder le match ce soir » is gone in b3/petites; add « Où regarder le match à Paris » | D |
 | Comment on choisit | À propos, Pour les bars | « Comment trouver un bar qui diffuse le match » → guide | D |
 | Footer, column « Baromatch » | no link to the captains: one page of the site leads there (Confidentialité) | « Deviens capitaine Baromatch » → /capitaines.html. No written reason for its absence found: the lead decides | Lead |
 | Ce soir, La semaine, English pages | complete | nothing |  |
 
-Not to do: the same sentence about captains on the eight club pages (Monaco/Nice went to 62.0 % when tried). « Barça bar Paris » can only be answered by a match page with two bars: the Barça page stays closed, by decision.
+Not to do: the same sentence about captains on the eight club pages (the 60 % rule broke when I tried it). « Barça bar Paris » can only be answered by a match page with two bars: the Barça page stays closed, by decision.
 
 ## 6. What each change breaks in the specs
 
@@ -201,9 +219,83 @@ Found by running the specs on a private copy with every proposal applied.
 
 ## 8. How this was checked
 
-- Trial: `/tmp/labo/appliquer.py`, one function per change (`clubs`, `competitions`, `cesoir`, `semaine`, `match`, `villes`, `arrondissements`, `agenda`, `anglais`, `anglaispsg`, `anglaissansbar`, `noms`, `accueil`, `guide`, `apropos`, `boutique`, `pied`). To read, not to run: it writes only in my copy, and the pages have changed since.
-- `node /tmp/labo/tetes.mjs <worktree> vrai|scenario|unbar '<path pattern>'` prints title, description and h1 with their lengths, built in memory. `node /tmp/labo/soixante.mjs <worktree>` gives the 60 % rule on the real matches; `node /tmp/labo/communs.mjs <worktree> monaco nice` shows the words two pages share.
-- With the real lists of 21 December, no page is refused: 115 clubs (titles 45 to 60, descriptions 81 to 155), 8 competitions, 62 matches, 32 English matches, 25 cities and arrondissements.
-- Run on the copy: about 35 specs, among them suivre, clubs, quartiers, agenda, generateur, ce-soir, anglais, referencement, maillage, verite, marque, seo, accueil. Not run: partage, pages-generees, pages-generees-jour, cadre, actions, mesure, budget-vitesse, insignes, texte-agrandi, accueil-nuit.
-- Not verified: any search volume or rank; what Google does with the drawing inside the home’s h1; the shared sentence with « de foot » on the new stages; points 1 and 2 of section 1 were measured on work in progress.
+- Every proposal was applied to a private copy of the site and the pages were built in memory with the real lists of 21 December: none is refused. 115 clubs (titles 45 to 60, descriptions 81 to 155), 8 competitions, 62 matches, 32 English matches, 25 cities and arrondissements. The longer agenda text (« toute la Ligue 1 ») was only counted.
+- Run on that copy: about 35 specs, among them suivre, clubs, quartiers, agenda, generateur, ce-soir, anglais, referencement, maillage, verite, marque, seo, accueil. Not run: partage, pages-generees, pages-generees-jour, cadre, actions, mesure, budget-vitesse, insignes, texte-agrandi, accueil-nuit.
+- Not verified: any search volume or rank. The words put first (« foot », « calendrier », « programme ») are my reading of what people type; Search Console will say. Also not verified: what Google does with the drawing inside the home’s h1; « de foot » on the first screen of the new pages.
+- Tools, in `/tmp/labo/`: `reste.mjs <worktree>` prints what is left of this file on a branch; `tetes.mjs <worktree> vrai|scenario|unbar <path pattern>` prints titles, descriptions and h1 with their lengths; `soixante.mjs <worktree>` gives the 60 % rule; `appliquer.py` holds each change as code (to read, not to run). They need `vraies-listes/` (the public lists of 21 December), which is also the second case of point 2.
 - Google pages behind the advice (read through search extracts, not in full): [title links](https://developers.google.com/search/docs/appearance/title-link), [spam policies](https://developers.google.com/search/docs/essentials/spam-policies), [site names](https://developers.google.com/search/docs/appearance/site-names), [events](https://developers.google.com/search/docs/appearance/structured-data/event), [lists](https://developers.google.com/search/docs/appearance/structured-data/carousel), [breadcrumbs](https://developers.google.com/search/blog/2025/01/simplifying-breadcrumbs).
+
+## 9. The texts, ready to paste
+
+Keys of my trial: keep those that exist, name the new ones as you like. When several descriptions are given, the first that holds in 155 is used (`description(…)` already does it).
+
+`generateur/contenu/suivre.json`
+
+```json
+"titreProchain": "Prochain match {de} : date, heure et calendrier",
+"titreProchainCourt": "Prochain match {de}",
+"titreParis": "Regarder les matchs {de} dans un bar à Paris",
+"descriptionSansBar": "Le prochain match {de} : {prochain}. {suite}, à l’heure de Paris, et son agenda pour ton téléphone.",
+"descriptionSansBarMoyenne": "Le prochain match {de} : {prochain}. {suite} et son agenda, à l’heure de Paris.",
+"descriptionSansAgenda": "Le prochain match {de} : {prochain}. {suite}, à l’heure de Paris, avec la compétition et le coup d’envoi.",
+"descriptionSansBarCourte": "Le prochain match {de} : {prochain}. {suite}, à l’heure de Paris.",
+"suite": "Puis ses {n} matchs suivants",
+"suiteUn": "Puis son match suivant",
+"titreCompetitionProchains": "{competition} : programme des prochains matchs",
+"titreCompetitionWeekEnd": "{competition} ce week-end : programme et horaires",
+"titreCompetitionSemaine": "{competition} cette semaine : programme et horaires",
+"titreCompetitionParis": "Regarder {nom} dans un bar à Paris",
+"descriptionCompetitionSansBar": "Le prochain match de {nom} : {prochain}. {suite}, jour par jour, avec l’heure du coup d’envoi à Paris.",
+"descriptionCompetitionCourte": "Le prochain match de {nom} : {prochain}. {suite}, jour par jour, à l’heure de Paris.",
+"suiteCompetition": "Puis les {n} suivants",
+"suiteCompetitionUn": "Puis le suivant",
+"phrase": "La Ligue des champions (Champions League) est la première des trois coupes d’Europe des clubs."
+```
+
+`{prochain}` is « Lens – PSG, dimanche 3 janvier à 20:45 »; `{n}` counts the matches after it. The agenda is only promised to a Ligue 1 club.
+
+`generateur/contenu/agenda.json`, `page.titre` and `page.description`: the two texts of section 2.
+
+`generateur/contenu/textes.json` and `generateur/ce-soir.mjs`
+
+```js
+// textes.json : premiersBars.titreCeSoir = "Matchs de foot ce soir" ; semaine.titrePage = "Les matchs de foot de la semaine et où les voir — Baromatch"
+// ce-soir.mjs : « où » seulement quand un bar montre un match ce soir (avecBars), jamais parce qu’un bar est publié (sansAucunBar)
+const titreDuSoir = avecBars.length ? t.titre : textes.premiersBars.ceSoir;      // le h1
+const titreCourt = avecBars.length ? t.titre : textes.premiersBars.titreCeSoir;  // la base du <title>
+```
+
+`generateur/contenu/en.json`
+
+```json
+"noms": { "psg": "PSG" },
+"premierLeague": { "titre": "Premier League in Paris bars", "titrePage": "Where to watch the Premier League in Paris", "titreSansBar": "Premier League, in Paris time", "titrePageSansBar": "Premier League kick-off times in Paris" },
+"championsLeague": { "titre": "Champions League nights in Paris", "titrePage": "Where to watch the Champions League in Paris", "titreSansBar": "Champions League, in Paris time", "titrePageSansBar": "Champions League kick-off times in Paris" },
+"match": { "titreH1": "{match}: where to watch it in Paris", "titrePageSansBar": "{match}: kick-off time in Paris" }
+```
+
+`titre`: the h1 with a bar; without a bar, the h1 of a match is its two names.
+
+`generateur/contenu/clubs.json` (the key is the one in today’s addresses: never another)
+
+```json
+"1-mainz-05": { "court": "Mayence", "slugs": ["1-fsv-mainz-05"] },
+"1-koln": { "court": "Cologne", "slugs": ["1-fc-koln"] },
+"1-union-berlin": { "court": "Union Berlin", "de": "de l’Union Berlin", "slugs": ["1-fc-union-berlin"] },
+"hamburger": { "court": "Hambourg", "slugs": ["hamburger-sv"] },
+"07-elversberg": { "court": "Elversberg", "slugs": ["sv-07-elversberg"] },
+"paderborn-07": { "court": "Paderborn", "slugs": ["sc-paderborn-07"] },
+"bologna-1909": { "court": "Bologne", "slugs": ["bologna-fc-1909"] },
+"udinese-calcio": { "court": "Udinese", "de": "de l’Udinese", "slugs": ["udinese-calcio"] },
+"sassuolo-calcio": { "court": "Sassuolo", "slugs": ["us-sassuolo-calcio"] },
+"cagliari-calcio": { "court": "Cagliari", "slugs": ["cagliari-calcio"] },
+"como-1907": { "court": "Côme", "slugs": ["como-1907"] },
+"venezia": { "court": "Venise", "slugs": ["venezia-fc"] },
+"slavia-praha": { "court": "Slavia Prague", "de": "du Slavia Prague", "slugs": ["sk-slavia-praha"] },
+"sparta-praha": { "court": "Sparta Prague", "de": "du Sparta Prague", "slugs": ["ac-sparta-praha"] },
+"eindhoven": { "court": "PSV Eindhoven", "de": "du PSV Eindhoven", "slugs": ["psv-eindhoven"] },
+"athens": { "court": "AEK Athènes", "de": "de l’AEK Athènes", "slugs": ["aek-athens-fc"] },
+"dinamo": { "court": "Dinamo Zagreb", "de": "du Dinamo Zagreb", "slugs": ["gnk-dinamo"] },
+"deportivo-de-coruna": { "court": "La Corogne", "de": "de La Corogne", "slugs": ["rc-deportivo-de-a-coruna"] },
+"athletic-club": { "court": "Athletic Bilbao", "de": "de l’Athletic Bilbao", "slugs": ["athletic-club"] },
+```

@@ -172,6 +172,8 @@ const verifierLaPage = async (onglet, chemin, cas) => {
       if (e.matches('.pied, .menu, .menu *, .bandeau, .bandeau *, .visuellement-cache, .visuellement-cache *, .lien-evitement, script, style, noscript, noscript *')) continue;
       const s = getComputedStyle(e);
       if (s.position === 'fixed' || s.visibility === 'hidden') continue;
+      // Ce qui n’est pas peint (la liste d’un pli du pied, fermé) ne finit pas la page : il a une boîte, que personne ne voit.
+      if (!e.checkVisibility()) continue;
       const r = e.getBoundingClientRect();
       if (!r.width || !r.height) continue;
       if (r.bottom > bas) { bas = r.bottom; quoi = `${e.tagName.toLowerCase()}.${e.className}`; }
@@ -487,7 +489,8 @@ for (const [largeur, hauteur] of [[390, 844], [360, 640]]) {
         }
         return n;
       });
-      expect(retirees, 'les règles du bandeau, sous @supports').toBe(2);
+      // Trois : le bandeau lui-même, ses suites (le focus, les formulaires), et le bas du pied dégagé du bandeau (styles.css, après les règles du pied).
+      expect(retirees, 'les règles du bandeau, sous @supports').toBe(3);
       for (const ou of ['l’arrivée', 'le rang sorti de l’écran', 'le bas de la page']) {
         const lu = await onglet.evaluate(async (moment) => {
           if (moment === 'le rang sorti de l’écran') window.scrollTo(0, document.querySelector('.menu').getBoundingClientRect().bottom + scrollY + 40);

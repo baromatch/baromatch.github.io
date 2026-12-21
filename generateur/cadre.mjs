@@ -90,11 +90,17 @@ export const pageDuGenerateurAvecLAction = (chemin, marque) => !chemin.includes(
 // Une page qui a sa propre liste d’attente (une ville) : « Préviens-moi » mène à elle, sur la page.
 export const cibleDeLAction = (contenu) => (/<form\b[^>]*\bid="attente"/.test(contenu) ? '#attente' : '/#attente');
 
+// La phrase de la marque, une phrase par ligne : « Ton match. Ton bar. Ce soir. » → trois lignes, dont aucune ne se coupe.
+const phrases = (texte) => String(texte).match(/[^.!?]+[.!?]*/g)?.map((p) => p.trim()).filter(Boolean) ?? [];
+
 // Le pied de page, de nuit. marque : marque.json (le contact, X, le slogan, l’état de l’appli). avecPresse : la page
 // Presse existe. Sur une page en anglais, le même pied, dit en français (lang="fr"), sous une phrase en anglais.
 // Écrit serré (une balise par ligne, sans retrait, sans classe que styles.css ne lit pas) : il est sur chaque page, et
 // une page de plus de 43 800 octets compressés perd un aller-retour sur un téléphone lent (tests/pour-les-bars.spec.mjs).
-// L’adresse passe à la ligne après « @ » (<wbr>), quand le texte est agrandi.
+// L’adresse passe à la ligne après « @ » (<wbr>), quand le texte est agrandi. La phrase de la marque est écrite une fois,
+// en vrai texte (un <p> de trois <span>, une phrase par ligne), sur le sous-bock : le dessin du carton n’en porte aucune
+// lettre, et il n’y a plus de ligne de phrase à côté. Les listes « Compétitions », « Villes » et « Baromatch » sont des
+// plis (<details>) : fermés au téléphone, ouverts d’office à l’ordinateur (styles.css), au clavier comme à la main.
 export const pied = (cadre, { marque, chemin = '', avecPresse = true, langue = 'fr' } = {}) => {
   const t = cadre.textes.pied;
   const m = cadre.textes.menu;
@@ -109,11 +115,11 @@ export const pied = (cadre, { marque, chemin = '', avecPresse = true, langue = '
 <p class="pied__langue" lang="en">${e(t.langue)}</p>` : ''}
 <div class="pied__tete">
 <div class="pied__signe">
+<div class="pied__sb">
 ${sousBockDeMarque('sb-pied')}
-<div>
-<p class="pied__slogan">${e(marque.slogan)}</p>${etat ? `
+<p class="pied__slogan">${phrases(marque.slogan).map((phrase) => `<span>${e(phrase)}</span>`).join('')}</p>
+</div>${etat ? `
 <p class="pied__etat">${e(etat)}</p>` : ''}
-</div>
 </div>
 <div class="pied__contact">
 <ul>

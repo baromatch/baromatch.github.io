@@ -100,11 +100,6 @@ p:is(.regarder-suite, .regarder-retour) { border-top: 1.5px solid var(--nuit); }
 .regarder-agenda__adresse { margin: 4px 0 0; font-size: 0.9375rem; overflow-wrap: anywhere; }
 .regarder-agenda__adresse :is(a, summary) { display: inline-flex; align-items: center; min-height: 44px; color: var(--texte-doux); font-weight: 650; cursor: pointer; }
 
-/* ---------- Le fil d’Ariane, en bas de la feuille ---------- */
-.regarder-fil ol { display: flex; flex-wrap: wrap; align-items: center; margin: 40px 0 0; padding: 0; list-style: none; color: var(--texte-doux); font-size: 0.9375rem; }
-.regarder-fil li:not(:last-child)::after { content: "›"; content: "›" / ""; margin: 0 8px; }
-.regarder-fil a { display: inline-block; min-width: 44px; padding: 11px 0; text-underline-offset: 4px; }
-
 /* ---------- Le guide, les questions, « Comment ça marche », le code du badge ---------- */
 .regarder-guide p { max-width: 40rem; margin: 16px 0 0; font-size: 1.125rem; line-height: 1.5; }
 :is(.regarder-faq details, .regarder-badge) { border-top: 1px solid var(--filet); }

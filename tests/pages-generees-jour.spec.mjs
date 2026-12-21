@@ -524,7 +524,9 @@ const motsCoupesEnPleinMot = (onglet) => onglet.evaluate(() => {
         plage.setEnd(n, mot.index + i + 1);
         const r = [...plage.getClientRects()].find((x) => x.width > 0);
         if (!r) continue;
-        if (haut !== null && Math.abs(r.top - haut) > 2) {
+        // Une nouvelle ligne descend d’au moins une demi-lettre. Un mot imprimé en arc sur un sous-bock ou penché avec lui
+        // (le pied, la carte du coup d’envoi) ne descend que de quelques pixels d’une lettre à l’autre : il n’est pas coupé.
+        if (haut !== null && Math.abs(r.top - haut) > Math.max(2, r.height / 2)) {
           if (!/[-‐]$/.test(mot[0].slice(0, i))) coupes.push(`« ${mot[0].slice(0, i)} / ${mot[0].slice(i)} » (${parent.tagName.toLowerCase()}.${String(parent.className).split(' ')[0]})`);
           break;
         }

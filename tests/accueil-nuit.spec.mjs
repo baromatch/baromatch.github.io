@@ -4,11 +4,12 @@
 //   semaine, aucun ; et la phrase du jour sans match, vraie ;
 // - « Ta soirée, heure par heure » : sa feuille et son script après le chargement et le premier affichage ; fixe sans
 //   script et avec « Réduire les animations » (le plan allumé, les heures l’une sous l’autre) ; vivant sinon (le plan
-//   épinglé, éteint à 18:42, allumé à 21:00, d’une lumière crème ; l’horloge à l’heure de chaque carte, qui tourne une
-//   fois) ; les écrans de l’appli à leur approche ; une seule étiquette « Exemple », sous les cartes ;
+//   épinglé, éteint à 18:42, allumé à 21:00, d’une lumière crème ; l’horloge à l’heure de chaque carte, qui bascule à
+//   chaque heure) ; les trois écrans de l’appli à leur approche ; une seule étiquette « Exemple » pour la scène ;
 // - « Maintiens » : tenu 1,4 s, ou un appui, au pointeur et au clavier ; un bouton en mouvement réduit ;
-// - le film du coup d’envoi : jamais au premier chargement, à un écran de lui, une fois, muet, sans boucle ; son bouton
-//   (44 px, sous son coin, au clavier) ; l’image fixe seule et un toucher en mouvement réduit et en économie de données ;
+// - les deux films (21:00, l’album) : jamais au premier chargement, à un écran d’eux, une fois, muets, sans boucle, jamais
+//   ensemble ; leur bouton (44 px, sous leur coin, au clavier) ; l’image fixe seule et un toucher en mouvement réduit et en
+//   économie de données ;
 // - rien d’un autre site ; le premier chargement à 180 Ko au plus, ses scripts à 16 Ko au plus, aucun décalage (CLS 0) ;
 // - une seule ambre pleine par vue, et un seul bouton ambre dans la page.
 // (Réécrit le 21 décembre 2026 avec la direction gagnante : la scène WebGL, son image fixe et sa pause ont quitté
@@ -185,20 +186,32 @@ test.describe('le récit de la soirée : sa feuille et son script après le prem
     expect(INDEX.match(/bar et match inventés/g)).toHaveLength(1);
   });
 
-  test('l’horloge tourne une fois, une demi-seconde, quand le récit arrive ; ensuite ses chiffres changent sans tourner', async ({ page }) => {
+  // « Oui aux trois » du propriétaire (21 décembre 2026, 18 h 13) : l’horloge bascule à chaque heure, une demi-seconde.
+  test('l’horloge bascule à chaque heure : les seuls volets qui changent, une demi-seconde, puis plus rien ne tourne ; en remontant aussi', async ({ page }) => {
     await ouvrirVivant(page);
     await page.evaluate(() => {
-      window.__bascules = 0;
-      new MutationObserver(() => { if (document.querySelector('[data-horloge]').classList.contains('bascule')) window.__bascules += 1; })
-        .observe(document.querySelector('[data-horloge]'), { attributes: true, attributeFilter: ['class'] });
+      window.__volets = [];
+      const volets = [...document.querySelectorAll('[data-horloge] b')];
+      document.querySelector('[data-horloge]').addEventListener('animationstart', (e) => window.__volets.push([volets.indexOf(e.target), getComputedStyle(e.target).animationDuration]));
     });
     const y = await sommets(page);
-    for (const haut of y) await allerA(page, haut);
-    await page.waitForTimeout(800);
-    expect(await page.evaluate(() => window.__bascules)).toBe(1);
-    expect(await page.locator('[data-horloge]').evaluate((h) => h.classList.contains('bascule'))).toBe(false);
-    const duree = await page.evaluate(() => { const h = document.querySelector('[data-horloge]'); h.classList.add('bascule'); const d = getComputedStyle(h.querySelector('b')).animationDuration; h.classList.remove('bascule'); return d; });
-    expect(duree).toBe('0.5s');
+    // Les volets qui ont tourné depuis la dernière lecture, une fois l’heure posée ; aucun ne tourne encore.
+    const tournes = async (haut) => {
+      await page.evaluate(() => { window.__volets = []; });
+      await allerA(page, haut);
+      await page.waitForTimeout(700);
+      const { volets, encore } = await page.evaluate(() => ({ volets: window.__volets, encore: document.querySelector('[data-horloge]').getAnimations({ subtree: true }).length }));
+      expect(encore, 'au repos, rien ne tourne').toBe(0);
+      for (const [, duree] of volets) expect(duree).toBe('0.5s');
+      return volets.map(([k]) => k).sort();
+    };
+    expect(await tournes(y[0]), 'à l’arrivée, les quatre volets de 18:42').toEqual([0, 1, 2, 3]);
+    expect(await tournes(y[1]), '18:42 → 19:30').toEqual([1, 2, 3]);
+    expect(await tournes(y[2]), '19:30 → 20:15').toEqual([0, 1, 2, 3]);
+    expect(await tournes(y[3]), '20:15 → 20:37').toEqual([2, 3]);
+    expect(await tournes(y[4]), '20:37 → 21:00').toEqual([1, 2, 3]);
+    expect(await tournes(y[4] + 200), 'la même heure').toEqual([]);
+    expect(await tournes(y[3]), '21:00 → 20:37').toEqual([1, 2, 3]);
   });
 
   test('les écrans de l’appli : aucun au premier chargement, chacun à l’approche de son heure, dans son cadre « Écran de démonstration »', async ({ page }) => {
@@ -208,14 +221,53 @@ test.describe('le récit de la soirée : sa feuille et son script après le prem
     page.on('request', (r) => { if (new URL(r.url()).pathname.startsWith('/img/appli/')) demandes.push({ chemin: new URL(r.url()).pathname, avant: !charge }); });
     await ouvrirVivant(page);
     expect(demandes.filter((d) => d.avant)).toEqual([]);
+    // Trois écrans (CORRECTIONS du verdict, point 1) : 18:42 « Ce soir », 20:15 « Ta soirée », 20:37 « Tu y es » ; ni 19:30 ni 21:00.
     const cadres = page.locator('[data-soiree] .appli');
-    expect(await cadres.count()).toBe(2);
+    expect(await cadres.count()).toBe(3);
     for (const e of await cadres.locator('> .exemple').allTextContents()) expect(e).toBe('Écran de démonstration');
-    await page.locator('[data-place] .appli').scrollIntoViewIfNeeded();
-    await expect.poll(() => page.locator('[data-place] img.ecran--avant').evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
-    // L’écran « Ce soir » de l’appli dessine ses puces choisies en ambre : il n’est pas sur l’accueil (une puce choisie
-    // est blanche, l’ambre reste à l’action et à la place).
-    expect(INDEX).not.toContain('/img/appli/ce-soir-');
+    const attendus = [['18:42', 'ce-soir'], ['20:15', 'ta-soiree'], ['20:37', 'tu-y-es']];
+    expect(await cadres.evaluateAll((l) => l.map((f) => [f.closest('.chapitre').querySelector('time').textContent, f.querySelector('img.ecran').dataset.src.match(/([a-z-]+)-300\.webp$/)[1]]))).toEqual(attendus);
+    for (const [rang, [heure]] of attendus.entries()) {
+      await cadres.nth(rang).scrollIntoViewIfNeeded();
+      await expect.poll(() => cadres.nth(rang).locator('img.ecran').first().evaluate((i) => i.complete && i.naturalWidth > 0), { message: heure }).toBe(true);
+    }
+    // Chaque écran entier dans son cadre : aucune ligne coupée par la carte.
+    for (const c of await cadres.evaluateAll((l) => l.map((f) => { const [a, b] = [f.getBoundingClientRect(), f.closest('.recit').getBoundingClientRect()]; return a.left >= b.left && a.right <= b.right && a.bottom <= b.bottom; }))) expect(c).toBe(true);
+  });
+
+  test('à l’ordinateur : chaque carte tient dans l’écran, les mots à gauche, l’écran ou le film à droite ; l’étiquette et l’horloge jamais sous une carte', async ({ page }) => {
+    for (const hauteur of [900, 768]) {
+      await ouvrirVivant(page, 1440, hauteur);
+      const cartes = page.locator('[data-soiree] .recit');
+      for (let i = 0; i < 5; i += 1) {
+        const haut = await cartes.nth(i).evaluate((c) => { const r = c.getBoundingClientRect(); return r.top + scrollY - (innerHeight - r.height) / 2; });
+        await allerA(page, haut);
+        const lu = await cartes.nth(i).evaluate((c) => {
+          const boite = (e) => { const r = e.getBoundingClientRect(); return { g: r.left, d: r.right, h: r.top, b: r.bottom }; };
+          const image = c.querySelector(':scope > figure');
+          return { ecran: innerHeight, carte: boite(c), titre: boite(c.querySelector('h2')), image: image && boite(image), coins: ['.soiree__exemple', '[data-horloge]'].map((s) => boite(document.querySelector(s))) };
+        });
+        expect(lu.carte.b - lu.carte.h, `carte ${i + 1}, ${hauteur} px`).toBeLessThanOrEqual(lu.ecran);
+        if (lu.image) expect(lu.image.g, `carte ${i + 1} : l’image à droite des mots`).toBeGreaterThanOrEqual(lu.titre.d);
+        for (const c of lu.coins) expect(c.g >= lu.carte.d || c.b <= lu.carte.h || c.h >= lu.carte.b, `carte ${i + 1} : ${JSON.stringify(lu)}`).toBe(true);
+      }
+    }
+  });
+
+  test('« Réduire les animations », à l’ordinateur : les heures en deux colonnes sous le plan, aucune moitié vide', async ({ browser }) => {
+    const contexte = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+    const page = await contexte.newPage();
+    await page.goto('/');
+    await page.waitForFunction(() => [...document.styleSheets].some((f) => f.href?.endsWith('/accueil-soiree.css') && f.media.mediaText !== 'print'), null, { timeout: 15_000 });
+    await page.waitForTimeout(500);
+    const cartes = await page.locator('[data-soiree] .recit').evaluateAll((l) => l.map((c) => { const r = c.getBoundingClientRect(); return { g: r.left, d: r.right, h: r.top + scrollY, b: r.bottom + scrollY }; }));
+    const [gauche, droite] = [cartes.filter((c) => c.d <= 720), cartes.filter((c) => c.g >= 720)];
+    expect(gauche.length + droite.length).toBe(5);
+    // L’ordre se lit : la première colonne, puis la seconde.
+    expect(cartes.slice(0, gauche.length)).toEqual(gauche);
+    const fin = (l) => Math.max(...l.map((c) => c.b));
+    expect(Math.abs(fin(gauche) - fin(droite)), 'les deux colonnes finissent presque ensemble').toBeLessThanOrEqual(400);
+    await contexte.close();
   });
 });
 
@@ -229,17 +281,26 @@ test('le plan, les mots du récit, le film et l’album : rien à boire, rien qu
   expect(mots).not.toMatch(/verre|tireuse|bouteille|pinte|bi[eè]re|chope|cocktail|\bvin\b|boire|apéro|happy hour|tournée|!/i);
   expect(recit).toContain('Alvène – Orvèle');
   expect(recit).toMatch(/Exemple · le sous-bock de ce soir&nbsp;: Alvène – Orvèle, 21:00\. Match inventé\./);
-  expect(recit.match(/class="sb sb--album"/g)).toHaveLength(1);
+  expect(recit).toMatch(/Exemple · un album&nbsp;: le dernier sous-bock, Orvèle – Alvène, 8&nbsp;déc\. Matchs inventés\./);
+  // « Exemple » une fois par scène inventée : le coin du récit, puis la légende de chaque film (CORRECTIONS, point 2).
+  expect(mots.match(/exemple/gi)).toHaveLength(3);
+  expect(mots).not.toMatch(/c’est un exemple/i);
 });
 
 test.describe('« Maintiens » pour garder ta place (un exemple)', () => {
   const garde = (page) => page.locator('[data-tenir]');
-  const DIT = 'Place gardée. Voici ton pass. C’est un exemple.';
+  const DIT = 'Place gardée. Voici ton pass.';
+  // Le pass de 20:15, dans la pénombre tant que la place n’est pas gardée.
+  const pass = (page) => page.locator('[data-place] img.ecran--apres').first();
+  const lueur = (page) => pass(page).evaluate((i) => Number(getComputedStyle(i).opacity));
   test('avec « Réduire les animations », c’est un bouton : un appui garde la place tout de suite', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
     await page.waitForFunction(() => document.querySelector('[data-tenir-mot]')?.textContent === 'Garder ma place', null, { timeout: 15_000 });
     await garde(page).scrollIntoViewIfNeeded();
+    await expect(page.locator('[data-tenir-dit]')).toHaveText('Un appui suffit.');
+    // L’image fixe est entière : le pass s’y lit d’emblée.
+    expect(await lueur(page)).toBe(1);
     const b = await garde(page).boundingBox();
     expect(b.height).toBeGreaterThanOrEqual(44);
     await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
@@ -249,12 +310,13 @@ test.describe('« Maintiens » pour garder ta place (un exemple)', () => {
     await expect(page.locator('[data-tenir-dit]')).toHaveText(DIT);
   });
 
-  test('au pointeur : tenu, l’ambre monte et la place est gardée au bout de 1,4 s, le doigt encore posé ; le pass remplace la page du bar', async ({ page }) => {
+  test('au pointeur : tenu, l’ambre monte et la place est gardée au bout de 1,4 s, le doigt encore posé ; le pass s’allume', async ({ page }) => {
     await ouvrirVivant(page);
     await garde(page).scrollIntoViewIfNeeded();
     const b = await garde(page).boundingBox();
     expect(b.height).toBeGreaterThanOrEqual(44);
     await expect(page.locator('[data-tenir-dit]')).toHaveText('Tiens le bouton, ou appuie une fois.');
+    await expect.poll(() => lueur(page)).toBeLessThan(0.5);
     await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
     await page.mouse.down();
     await page.waitForTimeout(400);
@@ -266,7 +328,7 @@ test.describe('« Maintiens » pour garder ta place (un exemple)', () => {
     await expect(garde(page)).toHaveAttribute('aria-disabled', 'true');
     await expect(page.locator('[data-tenir-dit]')).toHaveText(DIT);
     await expect(page.locator('[data-place] [data-suite] a[href="#attente"]')).toBeVisible();
-    await expect.poll(() => page.locator('[data-place] img.ecran--apres').evaluate((i) => Number(getComputedStyle(i).opacity))).toBe(1);
+    await expect.poll(() => lueur(page)).toBe(1);
   });
 
   test('un appui bref suffit aussi (le verdict : « un appui, Entrée ou la barre d’espace la gardent aussi »)', async ({ page }) => {
@@ -287,81 +349,110 @@ test.describe('« Maintiens » pour garder ta place (un exemple)', () => {
   }
 });
 
-test.describe('le film du coup d’envoi : « Le sous-bock du soir »', () => {
-  const film = (page) => page.locator('[data-film]');
-  test('jamais au premier chargement ; il vient à un écran de lui, joue une fois, muet, sans boucle ; son bouton dit « Pause », puis « Rejouer »', async ({ page }) => {
-    const demandes = [];
-    let charge = false;
-    page.once('load', () => { charge = true; });
-    page.on('request', (r) => { const c = new URL(r.url()).pathname; if (c.startsWith('/img/film-3d/')) demandes.push({ c, avant: !charge }); });
-    await ouvrirVivant(page);
-    await page.waitForTimeout(500);
-    expect(demandes).toEqual([]);
-    await film(page).scrollIntoViewIfNeeded();
-    await page.evaluate(() => document.querySelector('[data-film]').scrollIntoView({ block: 'center' }));
-    await expect.poll(() => page.locator('[data-film] video').evaluate((v) => !v.paused && v.currentTime > 0), { timeout: 15_000 }).toBe(true);
-    // Le fichier du téléphone (360 px), servi par le site.
-    expect(demandes.some((d) => /^\/img\/film-3d\/sous-bock-9x16-360\.(webm|mp4)$/.test(d.c))).toBe(true);
-    expect(demandes.filter((d) => d.avant)).toEqual([]);
-    expect(await page.locator('[data-film] video').evaluate((v) => ({ muet: v.muted, boucle: v.loop }))).toEqual({ muet: true, boucle: false });
-    await expect(page.locator('[data-film-bouton]')).toHaveText('Pause');
-    await page.locator('[data-film] video').evaluate((v) => { v.currentTime = Math.max(0, v.duration - 0.25); });
-    await expect(page.locator('[data-film-bouton]')).toHaveText('Rejouer', { timeout: 10_000 });
-    expect(await page.locator('[data-film] video').evaluate((v) => v.ended && v.paused)).toBe(true);
-  });
+// Les deux films 3D (« oui » du propriétaire, question 2 du verdict) : « Le sous-bock du soir » à 21:00, « L’album » juste
+// après, avant la liste d’attente. Les mêmes règles pour les deux.
+const FILMS = [
+  { nom: '« Le sous-bock du soir », à 21:00', cle: 'sous-bock-9x16', taille: 'width="720" height="1280"', lieu: '.chapitre--envoi', legende: 'Exemple · le sous-bock de ce soir : Alvène – Orvèle, 21:00. Match inventé.' },
+  { nom: '« L’album », avant la liste d’attente', cle: 'album-1x1', taille: 'width="720" height="720"', lieu: '.souvenir__mots', legende: 'Exemple · un album : le dernier sous-bock, Orvèle – Alvène, 8 déc. Matchs inventés.' },
+];
+for (const { nom, cle, taille, lieu, legende } of FILMS) {
+  test.describe(`le film ${nom}`, () => {
+    const film = (page) => page.locator(`[data-film="${cle}"]`);
+    const video = (page) => film(page).locator('video');
+    const bouton = (page) => film(page).locator('[data-film-bouton]');
+    const yAller = (page) => film(page).evaluate((f) => f.scrollIntoView({ block: 'center', behavior: 'instant' }));
 
-  test('son bouton : 44 px au moins, sous son coin, hors de l’image, au clavier', async ({ page }) => {
-    await ouvrirVivant(page);
-    await page.evaluate(() => document.querySelector('[data-film]').scrollIntoView({ block: 'center' }));
-    const bouton = page.locator('[data-film-bouton]');
-    await expect(bouton).toBeVisible();
-    const [b, image] = await Promise.all([bouton.boundingBox(), page.locator('.film3d__cadre').boundingBox()]);
-    expect(b.height).toBeGreaterThanOrEqual(44);
-    expect(b.width).toBeGreaterThanOrEqual(44);
-    expect(b.y).toBeGreaterThanOrEqual(image.y + image.height);
-    expect(b.x + b.width).toBeLessThanOrEqual(image.x + image.width + 1);
-    await expect.poll(() => bouton.textContent(), { timeout: 15_000 }).toBe('Pause');
-    await bouton.focus();
-    await page.keyboard.press('Enter');
-    await expect(bouton).toHaveText('Lecture');
-    expect(await page.locator('[data-film] video').evaluate((v) => v.paused)).toBe(true);
-  });
-
-  for (const [nom, options, avant] of [
-    ['« Réduire les animations »', { reducedMotion: 'reduce' }, null],
-    ['l’économie de données', {}, () => { Object.defineProperty(navigator, 'connection', { value: { saveData: true }, configurable: true }); }],
-  ]) {
-    test(`${nom} : l’image fixe entière, le film ne part que sur un toucher`, async ({ browser }) => {
-      const contexte = await browser.newContext({ viewport: { width: 390, height: 844 }, ...options });
-      if (avant) await contexte.addInitScript(avant);
-      const page = await contexte.newPage();
-      const films = [];
-      page.on('request', (r) => { if (/\/img\/film-3d\/.*\.(webm|mp4)$/.test(r.url())) films.push(r.url()); });
-      await page.goto('/');
-      await page.waitForFunction(() => !document.querySelector('[data-film-bouton]').hidden, null, { timeout: 15_000 });
-      await page.evaluate(() => document.querySelector('[data-film]').scrollIntoView({ block: 'center' }));
-      await page.waitForTimeout(1500);
-      expect(films).toEqual([]);
-      const affiche = page.locator('[data-film] img');
-      await expect(affiche).toBeVisible();
-      expect(await affiche.evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
-      await expect(page.locator('[data-film-bouton]')).toHaveText('Lire le film');
-      await page.locator('[data-film-bouton]').click();
-      await expect.poll(() => films.length).toBeGreaterThan(0);
-      await expect(page.locator('[data-film-bouton]')).toHaveText('Pause');
-      await contexte.close();
+    test('jamais au premier chargement ; il vient à un écran de lui, joue une fois, muet, sans boucle ; son bouton dit « Pause », puis « Rejouer »', async ({ page }) => {
+      const demandes = [];
+      let charge = false;
+      page.once('load', () => { charge = true; });
+      page.on('request', (r) => { const c = new URL(r.url()).pathname; if (c.startsWith('/img/film-3d/')) demandes.push({ c, avant: !charge }); });
+      await ouvrirVivant(page);
+      await page.waitForTimeout(500);
+      expect(demandes.filter((d) => /\.(webm|mp4)$/.test(d.c) || d.avant)).toEqual([]);
+      await expect(film(page).locator('figcaption span')).toHaveText(legende);
+      expect(await page.locator(lieu).locator(`[data-film="${cle}"]`).count()).toBe(1);
+      await yAller(page);
+      await expect.poll(() => video(page).evaluate((v) => !v.paused && v.currentTime > 0), { timeout: 15_000 }).toBe(true);
+      // Le fichier du téléphone (360 px), servi par le site.
+      expect(demandes.some((d) => d.c.startsWith(`/img/film-3d/${cle}-360.`))).toBe(true);
+      expect(demandes.filter((d) => d.avant)).toEqual([]);
+      expect(await video(page).evaluate((v) => ({ muet: v.muted, boucle: v.loop }))).toEqual({ muet: true, boucle: false });
+      await expect(bouton(page)).toHaveText('Pause');
+      await video(page).evaluate((v) => { v.currentTime = Math.max(0, v.duration - 0.25); });
+      await expect(bouton(page)).toHaveText('Rejouer', { timeout: 10_000 });
+      expect(await video(page).evaluate((v) => v.ended && v.paused)).toBe(true);
+      await bouton(page).click();
+      await expect(bouton(page)).toHaveText('Pause');
     });
-  }
 
-  test('son image fixe : moins de 30 Ko, ses dimensions écrites, servie par le site', () => {
-    const img = INDEX.match(/<figure class="film3d"[\s\S]*?<img ([^>]+)>/)[1];
-    expect(img).toMatch(/width="720" height="1280"/);
-    expect(img).toMatch(/loading="lazy"/);
-    for (const fichier of ['sous-bock-9x16-affiche.webp', 'sous-bock-9x16-affiche.avif']) {
-      expect(readFileSync(path.join(racine, 'img', 'film-3d', fichier)).length, fichier).toBeLessThan(30 * KO);
+    test('son bouton : 44 px au moins, sous son coin, hors de l’image, au clavier', async ({ page }) => {
+      await ouvrirVivant(page);
+      await yAller(page);
+      await expect(bouton(page)).toBeVisible();
+      const [b, image] = await Promise.all([bouton(page).boundingBox(), film(page).locator('.film3d__cadre').boundingBox()]);
+      expect(b.height).toBeGreaterThanOrEqual(44);
+      expect(b.width).toBeGreaterThanOrEqual(44);
+      expect(b.y).toBeGreaterThanOrEqual(image.y + image.height);
+      expect(b.x + b.width).toBeLessThanOrEqual(image.x + image.width + 1);
+      await expect.poll(() => bouton(page).textContent(), { timeout: 15_000 }).toBe('Pause');
+      await bouton(page).focus();
+      await page.keyboard.press('Enter');
+      await expect(bouton(page)).toHaveText('Lecture');
+      expect(await video(page).evaluate((v) => v.paused)).toBe(true);
+    });
+
+    for (const [mode, options, avant] of [
+      ['« Réduire les animations »', { reducedMotion: 'reduce' }, null],
+      ['l’économie de données', {}, () => { Object.defineProperty(navigator, 'connection', { value: { saveData: true }, configurable: true }); }],
+    ]) {
+      test(`${mode} : l’image fixe entière, le film ne part que sur un toucher`, async ({ browser }) => {
+        const contexte = await browser.newContext({ viewport: { width: 390, height: 844 }, ...options });
+        if (avant) await contexte.addInitScript(avant);
+        const page = await contexte.newPage();
+        const demandes = [];
+        page.on('request', (r) => { if (/\/img\/film-3d\/.*\.(webm|mp4)$/.test(r.url())) demandes.push(new URL(r.url()).pathname); });
+        await page.goto('/');
+        await page.waitForFunction((c) => !document.querySelector(`[data-film="${c}"] [data-film-bouton]`).hidden, cle, { timeout: 15_000 });
+        await yAller(page);
+        await page.waitForTimeout(1500);
+        expect(demandes).toEqual([]);
+        const affiche = film(page).locator('img');
+        await expect(affiche).toBeVisible();
+        await expect.poll(() => affiche.evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
+        await expect(bouton(page)).toHaveText('Lire le film');
+        await bouton(page).click();
+        await expect.poll(() => demandes.length).toBeGreaterThan(0);
+        for (const d of demandes) expect(d).toContain(`/${cle}`);
+        await expect(bouton(page)).toHaveText('Pause');
+        await contexte.close();
+      });
     }
-    expect(INDEX).not.toMatch(/<video[^>]*\b(autoplay|loop|poster|src)=/);
+
+    test('son image fixe : moins de 30 Ko, ses dimensions écrites, servie par le site', () => {
+      const img = INDEX.match(new RegExp(`<figure class="film3d[^"]*" data-film="${cle}"[\\s\\S]*?<img ([^>]+)>`))[1];
+      expect(img).toContain(taille);
+      expect(img).toMatch(/loading="lazy"/);
+      for (const fichier of [`${cle}-affiche.webp`, `${cle}-affiche.avif`]) {
+        expect(readFileSync(path.join(racine, 'img', 'film-3d', fichier)).length, fichier).toBeLessThan(30 * KO);
+      }
+      expect(INDEX).not.toMatch(/<video[^>]*\b(autoplay|loop|poster|src)=/);
+    });
   });
+}
+
+test('les deux films ne jouent jamais ensemble : l’un part, l’autre s’arrête ; sorti de l’écran, un film s’arrête', async ({ page }) => {
+  await ouvrirVivant(page);
+  const lire = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-film]')].map((f) => [f.dataset.film, { joue: !f.querySelector('video').paused, mot: f.querySelector('[data-film-bouton]').textContent }])));
+  const yAller = (cle) => page.evaluate((c) => document.querySelector(`[data-film="${c}"]`).scrollIntoView({ block: 'center', behavior: 'instant' }), cle);
+  expect(await page.locator('[data-film]').count()).toBe(2);
+  await yAller('sous-bock-9x16');
+  await expect.poll(async () => (await lire())['sous-bock-9x16'].joue, { timeout: 15_000 }).toBe(true);
+  await yAller('album-1x1');
+  await expect.poll(async () => (await lire())['album-1x1'].joue, { timeout: 15_000 }).toBe(true);
+  expect(await lire()).toEqual({ 'sous-bock-9x16': { joue: false, mot: 'Lecture' }, 'album-1x1': { joue: true, mot: 'Pause' } });
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect.poll(async () => (await lire())['album-1x1']).toEqual({ joue: false, mot: 'Lecture' });
 });
 
 test.describe('le poids, les hôtes, la stabilité', () => {
@@ -592,14 +683,16 @@ test.describe('l’inscription, les étiquettes « Exemple », le texte agrandi,
     await allerA(page, y[4] + 300);
     await page.waitForTimeout(500);
     const carte = await page.locator('.chapitre--envoi .recit').boundingBox();
-    expect(carte.x + carte.width).toBeLessThanOrEqual(720);
+    // Depuis le film à droite des mots (le verdict : 360 px dans la colonne de droite), la carte prend trois cinquièmes de
+    // l’écran au plus ; la ville garde le reste.
+    expect(carte.x + carte.width).toBeLessThanOrEqual(1440 * 0.6);
     const image = await page.screenshot();
     const droite = await page.evaluate(async (octets) => {
       const bitmap = await createImageBitmap(new Blob([new Uint8Array(octets)], { type: 'image/png' }));
       const toile = new OffscreenCanvas(bitmap.width, bitmap.height);
       const x = toile.getContext('2d');
       x.drawImage(bitmap, 0, 0);
-      const d = x.getImageData(760, 150, 620, 600).data;
+      const d = x.getImageData(880, 150, 540, 600).data;
       let clarte = 0, claires = 0;
       for (let i = 0; i < d.length; i += 4) { const l = (d[i] + d[i + 1] + d[i + 2]) / 3; clarte += l; if (l > 140) claires += 1; }
       return { clarte: clarte / (d.length / 4), claires: claires / (d.length / 4) };

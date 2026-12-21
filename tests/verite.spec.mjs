@@ -44,19 +44,21 @@ test('le récit, les écrans de l’appli, le film et le geste de l’accueil di
   // Une étiquette pour la scène inventée (le plan et ses heures), sur la page, une seule fois.
   expect(normaliser(await page.locator('.soiree__exemple').textContent())).toBe('Exemple · bar et match inventés');
   expect(await page.locator('.soiree__exemple').count()).toBe(1);
-  // 19:30 le redit en mots : les arrondissements qui s’allument sont un exemple.
-  expect(normaliser(await page.locator('#t-ville ~ .recit__texte').textContent())).toContain('c’est un exemple.');
+  // 19:30, la ville qui s’allume est dans la même scène, sous cette étiquette ; elle parle d’« ici », la page, pas de Paris.
+  expect(normaliser(await page.locator('#t-ville ~ .recit__texte').textContent())).toContain('Ici, les arrondissements s’allument un par un.');
   // Chaque écran de l’appli, dans son cadre : « Écran de démonstration » sur le bord du cadre.
   const cadres = await page.locator('.appli > .exemple').allTextContents();
   expect(cadres.length).toBeGreaterThanOrEqual(3);
   for (const c of cadres) expect(normaliser(c)).toBe('Écran de démonstration');
   // Le geste : rien n’est réservé, dit sous le bouton.
   expect(normaliser(await page.locator('[data-place] .recit__note').textContent())).toBe('Rien n’est réservé.');
-  // Le film et le sous-bock de l’album : « Exemple », et leurs clubs inventés.
-  expect(normaliser(await page.locator('[data-film] figcaption span').textContent())).toBe('Exemple · le sous-bock de ce soir : Alvène – Orvèle, 21:00. Match inventé.');
-  expect(await page.locator('.souvenir .sb--album text').allTextContents()).toEqual(expect.arrayContaining(['Exemple', 'Alvène – Orvèle']));
-  // (Sans script, comme tout ce fichier : le message du geste tenu, « Place gardée. Voici ton pass. C’est un
-  // exemple. », est vérifié avec le script dans tests/accueil-nuit.spec.mjs.)
+  // Les deux films, le sous-bock du soir et l’album : « Exemple », leurs clubs inventés, et le mot « inventé ».
+  expect((await page.locator('[data-film] figcaption span').allTextContents()).map(normaliser)).toEqual([
+    'Exemple · le sous-bock de ce soir : Alvène – Orvèle, 21:00. Match inventé.',
+    'Exemple · un album : le dernier sous-bock, Orvèle – Alvène, 8 déc. Matchs inventés.',
+  ]);
+  // (Sans script, comme tout ce fichier : le message du geste tenu, « Place gardée. Voici ton pass. », est vérifié avec le
+  // script dans tests/accueil-nuit.spec.mjs.)
   // La page de confiance le promet pour chaque capture de l’appli.
   await page.goto(CONFIANCE);
   expect(normaliser(await page.locator('#accord + ul').textContent())).toContain('utilisent des bars, des clubs, des pseudos et des chiffres inventés, et le disent');

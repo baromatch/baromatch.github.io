@@ -48,7 +48,7 @@ body > .pied { position: relative; z-index: 2; }
 .ici__titre { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 6px; margin: 0; font-weight: 800; }
 .ici__question { grid-column: 1 / -1; display: block; max-width: 13em; font-size: clamp(1.375rem, 6.4vw, 2.25rem); line-height: 1.12; font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
 .ici__reponse { display: block; font-size: clamp(5.25rem, 30vw, 11rem); line-height: 0.9; letter-spacing: -0.055em; }
-.ici__objet { position: relative; display: block; width: min(43vw, 188px); aspect-ratio: 1; margin: 10px -2px 8px 0; }
+.ici__objet { position: relative; display: block; width: min(43vw, 188px); aspect-ratio: 1; margin: 10px 2px 8px 0; }
 .ici__phrase { margin: 6px 0 16px; max-width: 21em; font-size: 1.125rem; line-height: 1.36; font-weight: 500; text-wrap: pretty; }
 .ici__action { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin: 0 0 10px; }
 .ici__etat { margin: 0; font-size: 0.875rem; color: var(--texte-doux-scene); }
@@ -80,12 +80,23 @@ body > .pied { position: relative; z-index: 2; }
    bouton du navigateur de 21 px). */
 .tenir { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; margin-top: 16px; min-height: 56px; padding: 0 26px; border: 2px solid var(--texte); border-radius: 999px; background: transparent; color: var(--texte); font: inherit; font-size: 1.0625rem; font-weight: 800; line-height: 1.15; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 
-/* Le cadre du film (21:00) : sa boîte est posée dès le premier chargement, avant la feuille du récit, pour que son affiche
-   et sa vidéo (720 × 1280) ne s’étalent jamais à leur taille propre. */
-.film3d { width: min(300px, 100%); margin: 22px 0 0; }
+/* Le cadre des films (21:00, puis l’album) : leur boîte est posée dès le premier chargement, avant la feuille du récit, pour que leur
+   affiche et leur vidéo (720 px de large) ne s’étalent jamais à leur taille propre. */
+.film3d { width: min(300px, 100%); margin: 22px auto 0; }
 .film3d__cadre { position: relative; overflow: hidden; aspect-ratio: 9 / 16; border-radius: 22px; background: var(--nuit-releve); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 24px 54px rgba(0, 0, 0, 0.6); }
 .film3d__cadre img, .film3d__cadre video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
 .film3d__cadre video { opacity: 0; transition: opacity 0.3s linear; }
+.film3d__bas { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 12px; margin-top: 10px; }
+.film3d__bas > span { flex: 1 1 11rem; }
+.film3d figcaption { font-size: 0.875rem; line-height: 1.4; color: var(--texte-doux-scene); }
+/* Une largeur pour tous ses mots (« Lire le film » est le plus long) : la légende ne se recompose pas quand il change. */
+.film3d__bouton { flex: none; min-width: 7.75rem; min-height: 44px; padding: 0 14px; border: 1.5px solid var(--trait-nuit); border-radius: 999px; background: var(--nuit); color: var(--texte); font: inherit; font-size: 0.9375rem; font-weight: 700; cursor: pointer; }
+/* Sa place est gardée avant que le script le montre : rien ne bouge quand il paraît. */
+.film3d__bouton[hidden] { display: block; visibility: hidden; }
+@media (scripting: none) { .film3d__bouton { display: none; } }
+.film3d__bouton:focus-visible { outline: 3px solid var(--texte); outline-offset: 3px; }
+.film3d--album { margin-left: 0; }
+.film3d--album .film3d__cadre { aspect-ratio: 1; }
 
 /* Le tableau du soir : le vrai bloc que le robot écrit, sur la nuit. */
 .tableau { position: relative; margin: 18px 0 0; padding: 10px 14px 2px; border: 1px solid var(--trait-nuit); border-radius: 18px; background: var(--nuit); }
@@ -117,7 +128,7 @@ body > .pied { position: relative; z-index: 2; }
 .ciel { position: relative; height: min(78vw, 460px); overflow: hidden; }
 
 /* L’appli, dans son cadre de verre : l’écran entier, « Écran de démonstration » sur le bord du cadre (le récit, la porte). */
-.appli { position: relative; flex: none; width: min(214px, 58vw); margin: 0; container-type: inline-size; }
+.appli { position: relative; flex: none; width: min(196px, 54vw); margin: 0; container-type: inline-size; }
 .exemple { position: absolute; top: -13px; right: 14px; left: auto; z-index: 2; display: inline-flex; align-items: center; min-height: 24px; padding: 3px 10px; line-height: 1.2; white-space: nowrap; border-radius: 999px; background: var(--nuit); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32); color: var(--texte); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.02em; }
 @container (max-width: 13rem) { .appli > .exemple { position: relative; top: auto; right: auto; display: flex; width: fit-content; max-width: 100%; margin: 0 auto -8px; white-space: normal; text-align: center; } }
 .telephone { position: relative; padding: 8px; border-radius: 32px; background: var(--nuit-releve); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 24px 54px rgba(0, 0, 0, 0.62); }
@@ -125,17 +136,10 @@ body > .pied { position: relative; z-index: 2; }
 .ecran { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .ecran:not([src]) { visibility: hidden; }
 
-/* 2 bis. Garde la soirée : le sous-bock dans l’album, puis la liste d’attente. */
-.souvenir { display: grid; gap: 26px; padding: 64px var(--marge) 72px; border-top: 1px solid rgba(247, 247, 249, 0.12); }
-.souvenir__mots { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 16px; }
-.souvenir__mots > :not(.souvenir__objet) { grid-column: 1; }
+/* 2 bis. Garde la soirée : le film de l’album, puis la liste d’attente. */
+.souvenir { display: grid; gap: 26px; padding: 48px var(--marge) 56px; border-top: 1px solid rgba(247, 247, 249, 0.12); }
+.souvenir__mots { min-width: 0; }
 .souvenir__texte { margin: 12px 0 0; font-size: 1.0625rem; }
-.souvenir__objet { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
-.souvenir__objet .sb { --sb: min(34vw, 150px); transform: rotate(-6deg); }
-/* À texte agrandi, « Garde la soirée. » prend toute la largeur et le sous-bock passe dessous. La requête suit la taille du
-   texte (20em de large au plus), même changée après le chargement : elle n’attend pas le script de l’en-tête (html.grand). */
-.souvenir { container-type: inline-size; }
-@container (max-width: 20em) { .souvenir__mots { display: block; } .souvenir__objet { margin-top: 14px; } }
 .souvenir .attente { width: 100%; max-width: 34rem; margin: 0; }
 /* Un seul bouton ambre par page, celui du premier écran (« Me prévenir ») : l’envoi de la liste d’attente prend le
    second style plein, blanc et l’étiquette de nuit, de la même taille. */
@@ -165,7 +169,6 @@ body > .pied { position: relative; z-index: 2; }
   .tableau { max-width: 30rem; margin-top: 26px; }
   .appli { width: 240px; }
   .souvenir { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 48px; padding-top: 96px; padding-bottom: 104px; }
-  .souvenir__objet .sb { --sb: 210px; }
   .patron { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 48px; padding-top: 96px; padding-bottom: 96px; }
   .appli--porte { width: 280px; justify-self: center; }
 }
@@ -177,8 +180,11 @@ html.grand .ici__phrase { font-size: 1rem; }
 html.grand .titre { font-size: 1.5rem; line-height: 1.05; letter-spacing: -0.02em; }
 html.grand .ici__objet { width: 36vw; }
 html.grand .bouton { padding: 0 20px; }
-html.grand .souvenir__mots { display: block; }
-html.grand .souvenir__objet { margin-top: 14px; }
+/* À l’ordinateur, à 200 % : les mots s’arrêtent avant le sous-bock, un peu plus petit. */
+@media (min-width: 900px) {
+  html.grand .ici__objet { width: min(30vw, 380px); }
+  html.grand :is(.ici__phrase, .ici__etat, .ici__question) { max-width: calc(100% - min(30vw, 380px) - 64px); }
+}
 
 /* Mouvement réduit : pas de chute ni de bascule. */
 @media (prefers-reduced-motion: reduce) {

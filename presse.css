@@ -123,6 +123,7 @@
 /* Les images à publier : deux tirages, l’un sous l’autre, puis côte à côte. */
 .presse .presse__images { margin-top: 84px; }
 .tirages { display: grid; gap: 34px; margin: 28px 0 0; padding: 0; list-style: none; }
+.tirage { container-type: inline-size; }
 .tirage figure { margin: 0; }
 .tirage img { display: block; width: 100%; height: auto; border-radius: 3px; }
 .mention { width: fit-content; padding-inline: 10px; font-weight: 700; }
@@ -241,7 +242,6 @@
   .presse .refus h3 { font-size: 2.25rem; }
 
   .presse .presse__images { margin-top: 110px; }
-  .tirages { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; margin-top: 40px; }
   .presse .presse__film { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 336px); grid-template-rows: auto 1fr; column-gap: 8.5%; margin-top: 110px; }
   .presse__film-lignes { margin-top: 36px; }
   .film-pose { grid-area: 1 / 2 / span 2; margin: 0; }
@@ -256,6 +256,7 @@
   .logo--icone { grid-template-columns: 8.25rem minmax(0, 1fr); }
 }
 @container (min-width: 42rem) {
+  .tirages { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(20px, 3.5cqi, 40px); margin-top: 40px; }
   .planche { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: auto auto; column-gap: clamp(16px, 2.6cqi, 30px); margin-top: 46px; border: 0; }
   .planche::before { top: 250px; width: 148%; height: 1040px; }
   .ecran__pose { max-width: none; }

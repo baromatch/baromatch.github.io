@@ -17,6 +17,8 @@ html:not(.est-tablee, .est-demande, .est-bar) .perdu__introuvable, .est-tablee .
 
 /* Les lettres du titre, étroites et grasses, comme sur toute page de carton. */
 :is(.perdu__titre, .tablee__titre, .demande__titre, .bar-lien__titre, .tablee__carte dd, .demande__carte dd, .tablee__vote-nom) { font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; letter-spacing: -0.03em; }
+/* En petit, les lettres respirent un peu plus. */
+:is(.tablee__carte dd, .demande__carte dd, .tablee__vote-nom) { letter-spacing: -0.012em; }
 
 /* Le sous-bock seul sur la table : la photo de carton.css (.galet), dont la boîte est ici la face du carton, --d de large ; ses
    bords transparents et ses ombres sortent de la boîte sans compter dans la page. */

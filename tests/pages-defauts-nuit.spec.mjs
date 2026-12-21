@@ -6,7 +6,10 @@
 import { test, expect } from '@playwright/test';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { lireCouleur, rapport } from './outils/contraste.mjs';
 import { racine } from './outils/environnement.mjs';
+import { contenuDuScenario, MAINTENANT_DU_SCENARIO, SCENARIO } from './outils/site-genere.mjs';
+import { construireEnMemoire } from '../generateur/site.mjs';
 
 const AMBRE = 'rgb(255, 177, 61)';
 const croise = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
@@ -87,16 +90,23 @@ test.describe('la semaine en piles de sous-bocks', () => {
     const contour = await lien.evaluate((a) => { const s = getComputedStyle(a); return { style: s.outlineStyle, largeur: parseFloat(s.outlineWidth), couleur: s.outlineColor }; });
     expect(contour.style).not.toBe('none');
     expect(contour.largeur).toBeGreaterThanOrEqual(2);
-    // Sur la table de nuit : le blanc du texte, pas le bleu nuit du papier.
-    expect(contour.couleur).toBe('rgb(247, 247, 249)');
+    // Sur la table de nuit : à 3:1 au moins (le blanc du texte ou l’ambre), jamais le bleu nuit du papier.
+    expect(rapport(lireCouleur(contour.couleur), lireCouleur('rgb(10, 11, 16)')), contour.couleur).toBeGreaterThanOrEqual(3);
   });
 });
 
 // Le sous-bock du temps qui reste est posé sur le coin de l’affiche d’un match : il ne cache ni un nom, ni l’heure, ni ce qui suit.
-// Un vrai match du dépôt (celui aux noms les plus longs) et « Ce soir », au téléphone et à l’ordinateur, texte à 100 et 200 %.
+// Un vrai match du dépôt (celui aux noms les plus longs) et « Ce soir » du scénario inventé (celui du dépôt change avec l’heure : un
+// match commencé n’a plus de sous-bock), au téléphone et à l’ordinateur, texte à 100 et 200 %.
 const LE_PLUS_LONG = readdirSync(path.join(racine, 'matchs')).filter((d) => /-20\d\d-\d\d-\d\d$/.test(d) && readFileSync(path.join(racine, 'matchs', d, 'index.html'), 'utf8').includes('plateau__sb')).sort((a, b) => b.length - a.length || a.localeCompare(b))[0];
 test.describe('le sous-bock du temps qui reste, sur le coin de l’affiche', () => {
-  for (const chemin of ['/ce-soir/', `/matchs/${LE_PLUS_LONG}/`]) for (const [largeur, hauteur] of [[390, 844], [1440, 900]]) for (const texte of [100, 200]) {
+  let ceSoir;
+  test.beforeAll(async () => {
+    const site = await construireEnMemoire({ source: `scenario:${SCENARIO}`, maintenant: MAINTENANT_DU_SCENARIO, racine, contenu: contenuDuScenario() });
+    ceSoir = site.pages.find((p) => p.chemin === '/ce-soir/').contenu;
+  });
+  test.beforeEach(({ page: onglet }) => onglet.route('**/essai/ce-soir/', (route) => route.fulfill({ contentType: 'text/html', body: ceSoir })));
+  for (const chemin of ['/essai/ce-soir/', `/matchs/${LE_PLUS_LONG}/`]) for (const [largeur, hauteur] of [[390, 844], [1440, 900]]) for (const texte of [100, 200]) {
     test(`${chemin} à ${largeur} px, texte à ${texte} % : il ne couvre ni les noms, ni l’heure, ni la suite`, async ({ page: onglet }) => {
       await onglet.emulateMedia({ reducedMotion: 'reduce' });
       await ouvrir(onglet, chemin, largeur, hauteur, texte);

@@ -194,6 +194,14 @@ test.describe('le plan de Paris', () => {
       expect([...new Set(lus.map((l) => `${l.encre} ${l.opacite}`))], 'la même encre, pleine, partout').toEqual(['rgb(20, 21, 31) 1']);
       expect(Math.min(...lus.map((l) => l.taille)), 'le plus petit numéro').toBeGreaterThanOrEqual(corps);
       expect(lus.filter((l) => !l.ecran).map((l) => l.dit), 'une pièce qui sort de l’écran').toEqual([]);
+      // Aucune pièce ne passe sur un mot : le long de chaque ligne du titre, de la phrase et du bouton, on touche bien la ligne.
+      const couverts = await onglet.evaluate(() => [...document.querySelectorAll('.titre__h > span, .scene__phrase, .scene__verite, .scene__bouton, .entete a')].flatMap((n) => {
+        const plage = document.createRange();
+        plage.selectNodeContents(n);
+        return [...plage.getClientRects()].filter((r) => r.width > 4 && r.top < innerHeight).flatMap((r) => Array.from({ length: 12 }, (_, i) => [r.left + (r.width * (i + 0.5)) / 12, r.top + r.height / 2]))
+          .filter(([x, y]) => document.elementFromPoint(x, y)?.closest('.ville')).map(() => n.textContent.trim().slice(0, 24));
+      }));
+      expect([...new Set(couverts)], 'des mots sous le plan').toEqual([]);
     });
   }
 

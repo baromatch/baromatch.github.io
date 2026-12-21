@@ -373,13 +373,19 @@ test('une lecture partie avant un vote et arrivée après lui ne fait pas reveni
 });
 
 test('un deuxième appui pendant que le premier vote part : « Un instant », un seul bulletin ; ensuite le vote se change', async ({ page }) => {
-  const lent = (corps) => new Promise((suite) => setTimeout(() => suite({ statut: 200, corps: APRES_UN_VOTE(LE_VOTE(), corps.barId) }), 600));
+  // La réponse au premier vote ne part qu’une fois le deuxième appui fait : le test la libère lui-même, sans compter sur une durée.
+  let liberer;
+  const lent = (corps) => new Promise((suite) => { liberer = () => suite({ statut: 200, corps: APRES_UN_VOTE(LE_VOTE(), corps.barId) }); });
   const journal = await ouvrir(page, { bulletins: [lent] });
   await barre(page, 'Le Comptoir').click();
+  await expect.poll(() => journal.bulletins.length).toBe(1);
   await barre(page, 'Chez Lulu').click();
   await expect(page.locator('#tablee-vote-message')).toHaveText('Un instant : ton vote part.');
+  expect(journal.bulletins).toHaveLength(1);
+  liberer();
   await expect(barre(page, 'Le Comptoir')).toHaveAttribute('aria-pressed', 'true');
   expect(journal.bulletins).toHaveLength(1);
+  await expect(page.locator('#tablee-vote-message')).toHaveText('C’est noté : Le Comptoir. Tu peux changer d’avis jusqu’à la fin du vote.');
   await barre(page, 'Chez Lulu').click();
   await expect.poll(() => journal.bulletins.length).toBe(2);
 });

@@ -66,21 +66,28 @@
   var page = document.getElementById("contenu");
   function montrerLaSuite() { page.removeAttribute("data-attente"); }
 
-  // Rechargée au milieu, ou rouverte par le téléphone, la page change de hauteur à l’arrivée de sa feuille, et le navigateur
-  // se trompe de place : elle note la sienne quand le défilement se pose (une fois la page quittée, Chrome ne note plus rien)
-  // et y revient, sauf si le visiteur a déjà bougé.
+  // La feuille change la hauteur de la page après coup. Rechargée au milieu, ou rouverte par le téléphone, la page revient où
+  // l’on était (la place est notée quand le défilement se pose : en partant, il est trop tard pour Chrome) ; « Proposer mon
+  // bar » touché avant la feuille, le formulaire reste sous les yeux (Safari n’ancre pas le défilement). Sauf si l’on a
+  // bougé depuis.
   var navigation = window.performance && performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
   var place = navigation && /reload|back/.test(navigation.type) && window.history.state ? window.history.state.y : 0;
-  ["wheel", "touchstart", "keydown"].forEach(function (geste) {
-    window.addEventListener(geste, function () { place = 0; }, { passive: true, once: true });
-  });
+  var bouge = false;
   var pose = 0;
+  ["wheel", "touchstart", "keydown"].forEach(function (geste) {
+    window.addEventListener(geste, function () { bouge = true; }, { passive: true });
+  });
+  window.addEventListener("hashchange", function () { bouge = false; place = 0; });
   window.addEventListener("scroll", function () {
     window.clearTimeout(pose);
     pose = window.setTimeout(function () { window.history.replaceState({ y: window.scrollY }, ""); }, 200);
   }, { passive: true });
-  page.setAttribute("data-attente", "");
-  window.setTimeout(montrerLaSuite, SANS_FEUILLE_MS);
+  function revenir() {
+    var ancre = document.getElementById(window.location.hash.slice(1));
+    if (bouge) return;
+    if (place > 0) window.scrollTo({ top: place, behavior: "instant" });
+    else if (ancre) ancre.scrollIntoView();
+  }
 
   if (formulaire) {
     formulaire.setAttribute("data-attente", "");
@@ -98,7 +105,7 @@
     feuille.onerror = montrerLaSuite;
     feuille.onload = function () {
       montrerLaSuite();
-      if (place > 0) window.scrollTo({ top: place, behavior: "instant" });
+      revenir();
     };
     document.head.appendChild(feuille);
     // « load » vient après l’exécution du script : si le formulaire est encore invisible, le script s’est arrêté.

@@ -971,23 +971,28 @@ test.describe('le bloc « Partager »', () => {
     });
   }, copieRefusee);
 
-  for (const chemin of [MATCH, '/regarder-le-match/paris/', '/bar/le-zinc-des-amis-paris-11/']) {
-    test(`${chemin} : sans JavaScript, WhatsApp (le titre et l’adresse canonique) et l’adresse en lien`, async ({ browser }) => {
+  // Ce qu’on envoie : un match à venir et « Ce soir » posent la question aux amis ; les autres pages envoient leur titre.
+  const QUESTION = 'On le regarde où ? PSG – OL, dimanche 25 octobre à 20:45.';
+  const enClair = (texte) => texte.replace(/\u00A0/g, ' ');
+  const envoiDe = async (whatsapp) => enClair(new URL(await whatsapp.getAttribute('href')).searchParams.get('text'));
+  for (const [chemin, question] of [[MATCH, QUESTION], ['/ce-soir/', 'On regarde quoi ce soir ?'], ['/regarder-le-match/paris/', null], ['/bar/le-zinc-des-amis-paris-11/', null]]) {
+    test(`${chemin} : sans JavaScript, WhatsApp (${question ? 'la question' : 'le titre'} et l’adresse canonique) et l’adresse en lien`, async ({ browser }) => {
       const contexte = await browser.newContext({ javaScriptEnabled: false });
       const onglet = await contexte.newPage();
       const { natif, whatsapp, copier, lien } = await ouvrir(onglet, chemin);
-      const titre = (await onglet.title()).replace(/ /g, ' ');
       expect(await onglet.locator('link[rel="canonical"]').getAttribute('href')).toBe(canonique(chemin));
       await expect(whatsapp).toBeVisible();
       await expect(whatsapp).toHaveText('Envoyer sur WhatsApp');
-      expect(await whatsapp.getAttribute('href')).toBe(`https://wa.me/?text=${encodeURIComponent(`${titre} ${canonique(chemin)}`)}`);
+      expect(await whatsapp.getAttribute('href')).toMatch(/^https:\/\/wa\.me\/\?text=[^&]+$/);
+      expect(await envoiDe(whatsapp)).toBe(`${question ?? enClair(await onglet.title())} ${canonique(chemin)}`);
       await expect(lien).toBeVisible();
       expect(await lien.getAttribute('href')).toBe(canonique(chemin));
       await expect(natif).toBeHidden();
       await expect(copier).toBeHidden();
-      // Aucun paramètre de suivi, nulle part dans le bloc.
-      const bloc = await onglet.locator('.partage').evaluate((e) => e.outerHTML);
-      expect(bloc).not.toMatch(/utm_|[?&](?:ref|source|fbclid|gclid)=|%3F/i);
+      // Aucun paramètre de suivi, nulle part dans le bloc : chaque adresse du site y est l’adresse canonique, telle quelle.
+      const bloc = decodeURIComponent(await onglet.locator('.partage').evaluate((e) => e.outerHTML));
+      expect(bloc).not.toMatch(/utm_|[?&](?:ref|source|fbclid|gclid)=/i);
+      expect([...new Set([...bloc.matchAll(/https:\/\/baromatch\.fr[^\s"<]*/g)].map((m) => m[0]))]).toEqual([canonique(chemin)]);
       await contexte.close();
     });
   }
@@ -1002,7 +1007,12 @@ test.describe('le bloc « Partager »', () => {
     await expect(lien).toBeHidden();
     await natif.focus();
     await onglet.keyboard.press('Enter');
-    await expect.poll(() => onglet.evaluate(() => window.__partages)).toEqual([{ title: (await onglet.title()), url: canonique(MATCH) }]);
+    // La question part avec le titre et l’adresse ; une page sans question (Paris) envoie son titre et son adresse, rien d’autre.
+    const partages = async () => (await onglet.evaluate(() => window.__partages)).map((p) => ({ ...p, ...(p.text && { text: enClair(p.text) }) }));
+    await expect.poll(partages).toEqual([{ title: (await onglet.title()), text: QUESTION, url: canonique(MATCH) }]);
+    const paris = await ouvrir(onglet, '/regarder-le-match/paris/');
+    await paris.natif.click();
+    await expect.poll(partages).toEqual([{ title: (await onglet.title()), url: canonique('/regarder-le-match/paris/') }]);
   });
 
   test('fermé sans partager : rien ne change ; refusé par le navigateur : WhatsApp et « Copier le lien »', async ({ browser }) => {

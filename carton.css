@@ -18,6 +18,7 @@
 }
 /* --tete : la hauteur de l’en-tête (tests/programme.spec.mjs). */
 @media (max-width: 359.98px) { .carton { --tete: clamp(160px, 9.6rem, 200px); } }
+@media (min-width: 360px) and (max-width: 719.98px) { .carton:lang(en) { --tete: max(clamp(109px, 13.4rem - 105px, 175px), min(160px, 109px + (1rem - var(--seuil)) * 1000)); } }
 @media (min-width: 720px) { .carton { --tete: clamp(146px, 10.5rem - 22px, 197px); } }
 @media (min-width: 960px) { .carton { --tete: clamp(88px, 10.4rem - 78px, 184px); } }
 body.carton { background: var(--nuit); }

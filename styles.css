@@ -602,6 +602,25 @@ body{ --bandeau: max(2rem, 1.5813rem + 12px); }
 .menu__lien{ min-height: 2rem; }
 }
 }
+/* En anglais, « Champions League » : des mots plus longs, sur les mêmes rangs. */
+@media screen and (max-width: 44.99em) {
+.menu__lien:lang(en){ font-size: min(0.875rem, 5vw); }
+}
+@media screen and (min-width: 22.5em) and (max-width: 35.99em) {
+:root:lang(en){ --seuil: calc(5.66vw - 4.2px); }
+.menu__lien:lang(en){ padding-inline: 4px; font-size: clamp(0.8125rem, 3.6vw, 0.875rem); }
+}
+@media screen and (min-width: 36em) and (max-width: 44.99em) {
+:root:lang(en){ --seuil: calc(4vw - 4.8px); }
+.menu__lien:lang(en){ font-size: 1rem; }
+}
+@container style(--gros: 1) {
+@media screen and (max-width: 44.99em) {
+.menu__liste:lang(en) > :nth-child(2){ flex-grow: 1.28; }
+.menu__liste:lang(en) > :nth-child(3){ flex-grow: 0.95; }
+.menu__lien:lang(en){ padding-inline: 2px; font-size: min(0.6875rem, 5.2vw); }
+}
+}
 /* Le contraste élevé de Windows : */
 @media (forced-colors: active) {
 .menu__lien[aria-current="page"]{ text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.3em; }

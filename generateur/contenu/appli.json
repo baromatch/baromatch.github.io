@@ -469,17 +469,6 @@
       }
     },
     {
-      "nom": "le test Android : le fil d’Ariane, tel qu’il se lit",
-      "pages": [
-        "testeurs-android.html"
-      ],
-      "fermee": "<li aria-current=\"page\">Deviens testeur Android</li>",
-      "ouverte": {
-        "android": "<li aria-current=\"page\">Le test Android est fini</li>",
-        "les deux": "<li aria-current=\"page\">Le test Android est fini</li>"
-      }
-    },
-    {
       "nom": "l’appel aux capitaines : où en est l’appli",
       "pages": [
         "capitaines.html"

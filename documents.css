@@ -5,24 +5,21 @@
 /* ---------- La scène : l’objet prend la place qui reste entre le titre et l’action, à toutes les hauteurs d’écran ---------- */
 .titre__h > span { letter-spacing: -0.02em; white-space: nowrap; }
 .objet-carton { container-type: size; position: relative; z-index: -1; flex: 1 1 0; min-height: clamp(92px, 100svh - var(--reste), 170px); }
-.objet-carton img { position: absolute; left: 50%; width: var(--l); max-width: none; height: auto; transform: translateX(-50%); }
+/* La photo a la largeur --l ; ce qui dépasserait de l’écran est coupé dans l’image, pas autour. */
+.objet-carton img { position: absolute; left: 50%; width: min(100%, var(--l)); height: calc(var(--l) * var(--h)); object-fit: cover; transform: translateX(-50%); }
 /* La nuit monte au bord de la feuille, derrière les mots. */
 .scene__fixe::after { content: ""; position: absolute; inset: auto 0 0; z-index: -1; height: 170px; background: linear-gradient(rgba(5, 5, 8, 0), rgba(5, 5, 8, 0.72)); }
 
 /* ---------- La feuille ---------- */
-.carton .feuille { box-shadow: 0 -1px 0 #FFFFFF, 0 0 14px rgba(0, 0, 0, 0.5), 10px 18px 34px rgba(0, 0, 0, 0.6); }
 .feuille__tete { flex-wrap: wrap; }
 .feuille__tete p { flex: 0 1 auto; margin: 0; }
 .carton .document__date { color: inherit; font-size: inherit; }
-.feuille__fil { grid-column: 1 / -1; }
-.feuille__fil ol { display: flex; align-items: baseline; gap: 0 8px; margin: 40px 0 0; padding: 0; list-style: none; color: var(--texte-doux); font-size: 0.9375rem; }
-.feuille__fil li:not(:last-child)::after { content: "›"; content: "›" / ""; margin-left: 8px; }
-.feuille__fil a { display: inline-block; min-width: 44px; padding: 11px 0; text-underline-offset: 4px; }
 .document__chapeau { margin: 22px 0 0; font-size: 1.4375rem; font-weight: 650; line-height: 1.2; letter-spacing: -0.02em; text-wrap: pretty; }
 .document__chapeau span { display: block; margin-top: 10px; font-size: 1.0625rem; font-weight: 400; line-height: 1.5; letter-spacing: 0; }
 /* Un titre de chapitre a la largeur de lettre de l’accueil ; les lettres étroites restent à la scène, aux grands chiffres et aux affiches. */
-.chap h2, .nappe h2 { font-size: min(clamp(2rem, 9vw, 3.25rem), 13.4vw); font-weight: 800; font-stretch: 100%; font-variation-settings: normal; line-height: 0.98; letter-spacing: -0.03em; text-wrap: balance; }
-.chap h2 { padding-top: 16px; scroll-margin-top: 14px; }
+.chap h2, .nappe h2 { font-size: min(clamp(2rem, 9vw, 3.25rem), 13.4vw); }
+.nappe h2 { font-weight: 800; font-stretch: 100%; font-variation-settings: normal; line-height: 0.98; letter-spacing: -0.03em; text-wrap: balance; }
+.chap h2 { scroll-margin-top: 14px; }
 .chap p, .chap li { text-wrap: pretty; }
 .chap > p { margin: 18px 0 0; }
 .chap a { overflow-wrap: anywhere; }
@@ -73,7 +70,7 @@
 .etapes .etape-nuit { margin-inline: calc(-1 * var(--marge)); padding: 20px var(--marge) 24px; border: 0; background: var(--nuit); color: rgba(247, 247, 249, 0.84); }
 .etape-nuit + li { border-top: 0; }
 .etapes .etape-nuit::before, .etape-nuit strong { color: var(--blanc-nuit); }
-.etape-nuit b { display: block; margin: 0.1em 0 0.13em -4.2rem; color: var(--blanc-nuit); font-size: 40.4cqi; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.76; letter-spacing: -0.045em; white-space: nowrap; }
+.etape-nuit b { display: block; margin: 0.1em 0 0.13em -4.2rem; color: var(--blanc-nuit); font-size: 36.6cqi; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.78; letter-spacing: -0.02em; white-space: nowrap; }
 
 /* Le bulletin d’inscription : des cases à remplir, sur la feuille. */
 .carton .inscription { max-width: none; margin: 18px 0 0; padding: 4px 0 0; border-top: 1.5px solid var(--nuit); }
@@ -95,7 +92,7 @@
 .p-guide .scene__phrase { margin-top: 14px; }
 /* Le toit du bar au bord haut de sa place, le trottoir au bord bas. */
 .rue { --reste: 540px; margin-top: 16px; }
-.rue img { --l: max(62vw, min(150cqw, 160cqh)); top: calc(var(--l) * -0.145); }
+.rue img { --h: 1; --l: max(50vw, min(150cqw, 160cqh)); top: calc(var(--l) * -0.145); }
 
 /* Quatre étapes, leurs grands chiffres : deux lignes de titre de haut, posés sur la même ligne qu’elles. */
 .numero { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.3em; }
@@ -131,8 +128,8 @@
 .p-choisir .titre__h span:nth-child(1) { font-size: 15.45cqi; }
 .p-choisir .titre__h span:nth-child(2) { margin: 0.02em 0; font-size: 38.7cqi; }
 .p-choisir .titre__h span:nth-child(3) { font-size: 22.95cqi; }
-.accord { --reste: 530px; }
-.accord img { --l: max(56vw, min(112cqw, 150cqh)); top: calc((100cqh - var(--l) * 0.667) / 2); }
+.accord { --reste: 530px; margin-top: 10px; }
+.accord img { --h: 0.667; --l: max(56vw, min(112cqw, 150cqh)); top: calc((100cqh - var(--l) * var(--h)) / 2); }
 .scene .document__chapeau { margin: 0; font-size: 1.0625rem; font-weight: 500; line-height: 1.36; letter-spacing: 0; }
 .nappe__question { margin: 0; }
 .nappe__reponse { container-type: inline-size; margin: 16px 0 0; color: rgba(247, 247, 249, 0.92); text-wrap: pretty; }
@@ -146,12 +143,12 @@
 .refus li { color: var(--texte-doux); }
 
 /* ---------- « Capitaine Baromatch » : le brassard, sous la lampe ; ce qu’on ne demande jamais, sur une bande de nuit ---------- */
-.p-capitaines .scene__fixe { background-position: 50% -12%; }
+.p-capitaines .scene__fixe { background-position: 50% -34%; }
 .p-capitaines .titre__h span:nth-child(1) { font-size: 32.5cqi; }
 .p-capitaines .titre__h span:nth-child(2) { font-size: 27.75cqi; }
 .titre__h small { display: block; margin-top: 12px; font-size: 1.25rem; font-weight: 700; font-stretch: 100%; font-variation-settings: normal; line-height: 1.22; letter-spacing: -0.01em; text-wrap: balance; }
 .brassard { --reste: 536px; }
-.brassard img { --l: max(56vw, min(118cqw, 160cqh)); top: calc((100cqh - var(--l) * 0.612) / 2); left: 56%; }
+.brassard img { --h: 0.612; --l: max(56vw, min(118cqw, 160cqh)); top: calc((100cqh - var(--l) * var(--h)) / 2); object-position: 0 50%; }
 .chap__fort { font-size: 1.625rem; font-weight: 750; line-height: 1.1; letter-spacing: -0.025em; text-wrap: balance; }
 .jamais { margin: 52px calc(-1 * var(--marge)) 0; padding: 24px var(--marge) 26px; background: var(--nuit); color: var(--blanc-nuit); }
 .chap.jamais h2 { padding: 0; border: 0; }
@@ -191,6 +188,7 @@
   .scene__bouton { min-height: 58px; padding: 10px 32px; font-size: 1.1875rem; }
   .carton .scene__phrase { font-size: 1.3125rem; }
   .document__chapeau { font-size: 1.75rem; }
+  .chap h2, .nappe h2 { font-size: min(3.25rem, 7vw); }
 
   .p-testeurs .scene__fixe { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); align-items: center; padding: 76px max(40px, calc((100vw - 1240px) / 2)) 0; }
   .maquette__photo { grid-area: 1 / 2; justify-self: center; align-self: auto; width: min(32vw, (100svh - 160px) * 0.53); margin: 14px 0 -34px; }
@@ -204,8 +202,8 @@
   .p-guide .titre__h { margin: 0; font-size: 11.6cqi; }
   .p-guide .titre__h span:nth-child(n) { margin: 0; font-size: inherit; }
   .p-guide .titre__h span:nth-child(-n+2) { display: inline; }
-  .rue { grid-area: 2 / 1 / 3 / 3; min-height: 230px; margin-top: 14px; }
-  .rue img { --l: max(52vw, min(108vw, 270cqh)); top: calc(var(--l) * -0.045); }
+  .rue { grid-area: 2 / 1 / 3 / 3; min-height: 230px; margin: 22px calc((100% - 100vw) / 2) 0; }
+  .rue img { --h: 0.5; --l: max(52vw, min(108vw, 260cqh)); top: calc(var(--l) * -0.035); }
   .p-guide .scene__phrase { grid-area: 3 / 2; place-self: center end; width: 13.5em; margin: 0; padding: 0; }
   .p-guide .scene__mots { grid-area: 3 / 1; padding: 0; }
 
@@ -213,8 +211,8 @@
   :is(.p-choisir, .p-capitaines) .scene__fixe { justify-content: center; padding: 76px max(40px, calc((100vw - 1240px) / 2)) 36px; }
   :is(.p-choisir, .p-capitaines) :is(.titre, .scene__mots) { width: 46%; margin: 0; padding: 0; }
   :is(.p-choisir, .p-capitaines) .scene__mots { gap: 18px; padding-top: 26px; }
-  .accord, .brassard { position: absolute; inset: 88px max(0px, calc((100vw - 1400px) / 2)) 20px 50%; }
-  .accord img { --l: min(118cqw, 130cqh); left: 56%; }
+  .accord, .brassard { position: absolute; margin: 0; inset: 88px max(0px, calc((100vw - 1400px) / 2)) 20px 50%; }
+  .accord img { --l: min(118cqw, 130cqh); object-position: 0 50%; }
   .brassard img { --l: min(116cqw, 120cqh); }
   .titre__h small { margin-top: 18px; font-size: 1.625rem; }
 

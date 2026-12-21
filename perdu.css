@@ -168,6 +168,12 @@ html:not([data-tablee], [data-demande]) .pose :is(.tablee__etat, .demande__etat)
   .demande__repondre + .demande__bloc + .demande__bloc, .demande__bloc[hidden] + .demande__bloc { border-top: 0; break-before: column; }
 }
 @media (forced-colors: active) {
+  /* La photo du carton s’efface : le sous-bock devient un cercle, et ses mots prennent la couleur du système, sans se multiplier. */
+  .rond { border: 2px solid CanvasText; }
+  .rond::before, .rond::after { content: none; }
+  .rond .encre, :is(.perdu__titre, .bar-lien__titre) { mix-blend-mode: normal; }
+  .rond text { fill: CanvasText; }
+  .rond circle { stroke: CanvasText; }
   .pose { border: 1px solid CanvasText; }
   .pose button, .visages .feuille :is(.tablee__bouton, .demande__bouton, .tablee__ouvrir-lien) { border: 1px solid ButtonText; }
   .tablee__vote-bar[aria-pressed="true"] { outline: 3px solid Highlight; outline-offset: -3px; }

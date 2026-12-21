@@ -511,7 +511,7 @@ test.describe('what a busy owner reads without looking', () => {
     expect(phrase).toMatch(/^41 in the bar at 21:00, of 80 places\. 23 with Baromatch, 18 walk-ins, 7 still expected\.$/);
   });
 
-  test('on a wide screen the title spans the width, the promise on the left, the evening board on the right (360 px tall at most); nothing overflows', async ({ page }) => {
+  test('on a wide screen the title spans the width, the promise on the left, the evening board on the right (540 px tall at most: the room takes the full width of the board since 21 December); nothing overflows', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(PAGE);
     expect(await page.evaluate(() => getComputedStyle(document.querySelector('.ouverture-bars')).display)).toBe('grid');
@@ -519,7 +519,7 @@ test.describe('what a busy owner reads without looking', () => {
     const bouton = await page.locator('.ouverture-bars .actions .capsule').boundingBox();
     expect(bouton.y).toBeLessThanOrEqual(600);
     const tableau = await page.locator('.tableau--bars').boundingBox();
-    expect(tableau.height).toBeLessThanOrEqual(360);
+    expect(tableau.height).toBeLessThanOrEqual(540);
     expect(tableau.x).toBeGreaterThan(bouton.x + bouton.width);
   });
 

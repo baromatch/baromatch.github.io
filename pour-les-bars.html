@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- La politique, règle par règle : tests/pour-les-bars.spec.mjs (POLITIQUE), qui donne aussi l’empreinte du style. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-527ZyjISaerRFcjaLitzc4nIVh2qNaR32Z3G6qYeubs='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-Vz5nosq+mX2/dFL/SWip7B2DjT7WltN7JdmWeduhhmc='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>Les soirs de match, ton bar sur Baromatch — Pour les bars</title>
 <meta name="description" content="Baromatch montre ton bar aux fans qui cherchent où regarder le match et garde leurs places. Gratuit pendant le lancement. Propose ton bar.">
 <meta name="robots" content="max-image-preview:large">
@@ -180,6 +180,16 @@ textarea.panier__champ { height: auto; min-height: 100px; padding: 13px 16px; li
 @media (min-width: 720px) { .salle { height: 300px; } }
 @media (min-width: 1100px) { .salle { height: 236px; } }
 .salle__sol { visibility: hidden; }
+@media (min-width: 1100px) {
+  .veillee { grid-template-columns: minmax(0, 1fr); }
+  .veillee__salle { grid-column: 1; grid-row: auto; order: 1; }
+  .veillee__salle .salle { height: 216px; }
+  .salle-soir__commandes { position: relative; margin-top: -34px; }
+  .etapes { order: 2; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 18px; margin-top: 10px; }
+  .etape { display: block; padding: 7px 0 0; }
+  .etape p { font-size: 0.8125rem; }
+  .etape__heure { margin-bottom: 4px; }
+}
 .legende { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 16px 0 0; color: var(--texte-discret); font-size: 0.875rem; line-height: 1.45; }
 .conditions__suite { margin: 8px 0 0; }
 .lien-calme { display: inline-flex; align-items: center; min-height: 44px; color: var(--texte); font-weight: 650; text-decoration: underline; text-underline-offset: 0.2em; }
@@ -251,7 +261,7 @@ textarea.panier__champ { height: auto; min-height: 100px; padding: 13px 16px; li
       <h1 class="ouverture-bars__titre" id="titre"><span>Les soirs de match,</span> <span>ton bar sur Baromatch.</span></h1>
       <div class="ouverture-bars__promesse">
         <p class="ouverture-bars__valeur">Sache qui vient avant le coup d’envoi.</p>
-        <p class="ouverture-bars__texte">Tu ouvres des places sur Baromatch. Le reste de ta salle reste à toi, et le soir même tu vois qui est là.</p>
+        <p class="ouverture-bars__texte">Les fans qui cherchent où voir le match trouvent ton bar dans l’appli. Toi, tu choisis combien de places tu ouvres.</p>
         <div class="actions" data-action>
           <a class="capsule" href="#proposer">Proposer mon bar</a>
           <a class="lien-affiche" href="/matchs/affiche/">Affiche gratuite pour ton comptoir, sans compte</a>
@@ -360,7 +370,7 @@ textarea.panier__champ { height: auto; min-height: 100px; padding: 13px 16px; li
         <p>Si on avance ensemble, on crée ton bar et ton compte patron. Tu règles ta salle dans la Console et tu choisis tes matchs. On t’explique comment installer l’appli de la porte. À la porte&nbsp;: le pseudo et le nombre de personnes. Après, l’Historique fait les comptes&nbsp;: réservations, arrivées, absents.</p>
       </li>
     </ol>
-    <p class="chapo marche__resume">Sur l’appli Baromatch, les fans qui cherchent où voir le match trouvent ton bar et gardent leur place. Le fan choisit son match et voit les bars qui le diffusent. Tu choisis combien de places tu ouvres, et tes matchs. L’appli tourne déjà en test sur iPhone et Android. Elle arrive bientôt sur les stores, d’abord à Paris. Baromatch cherche ses premiers bars à Paris.</p>
+    <p class="chapo marche__resume">L’appli tourne déjà en test sur iPhone et Android. Elle arrive bientôt sur les stores, d’abord à Paris. Baromatch cherche ses premiers bars à Paris.</p>
   </section>
 
   <section class="kit bloc page" id="kit" aria-labelledby="titre-kit">
@@ -399,7 +409,7 @@ textarea.panier__champ { height: auto; min-height: 100px; padding: 13px 16px; li
   <section class="questions bloc page" aria-labelledby="titre-questions">
     <div class="questions__entete">
       <h2 class="titre-section" id="titre-questions">Les questions des bars</h2>
-      <p class="chapo">Une autre question&nbsp;? Pose-la dans ta demande, ou écris à <a href="mailto:contact@baromatch.fr">contact@baromatch.fr</a>.</p>
+      <p class="chapo">Une autre question&nbsp;? Écris à <a href="mailto:contact@baromatch.fr">contact@baromatch.fr</a>.</p>
     </div>
     <div class="questions__liste">
       <details open>

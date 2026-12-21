@@ -143,7 +143,7 @@ test.describe('le sous-bock du soir', () => {
 
   test('un nom long passe sur deux lignes, un club par ligne ; un club sans disque connu : ni disque ni tour, jamais une couleur devinée', async ({ page }) => {
     // Le même accueil, le robot n’ayant ni disque ni couleur pour ce match au nom long.
-    const html = (await UN.html()).replace(/ data-tour="[^"]*"/, '').replace(/ data-disques="[^"]*"/, '').replace(/(<span class="match__nom">)[\s\S]*?(<\/span><\/a>)/, '$1Servette Chênois féminines – Paris féminines$2');
+    const html = (await UN.html()).replace(/ data-tour="[^"]*"/, '').replace(/ data-disques="[^"]*"/, '').replace(/(<span class="match__nom">)[\s\S]*?(<\/span> · )/, '$1Servette Chênois féminines – Paris féminines$2');
     await ouvrir(page, { html: async () => html, maintenant: UN.maintenant });
     const s = await lu(page);
     expect(s.noms).toEqual(['Servette Chênois féminines', 'Paris féminines']);

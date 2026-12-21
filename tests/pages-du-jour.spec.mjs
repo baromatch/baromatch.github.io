@@ -327,18 +327,12 @@ test('/a-propos.html à 390 px : la bande de nuit tient sous 1 300 px, chaque l�
 
 // L’iPhone SE (320 × 568) : le premier écran montre l’action. Sur Presse, la fiche commence dans le premier écran et
 // « Écrire pour la presse », entier, y tient (le bas de la capsule à 568 au plus, comme avant la fiche) ; sur un iPhone 15 (393 × 659, sous la barre de Safari),
-// les deux boutons tiennent dans le premier écran ; sur À propos, au moins la première entrée.
-test('iPhone SE (320 × 568) : la fiche de Presse commence dans le premier écran et « Écrire pour la presse » y tient, et la première entrée d’À propos ; iPhone 15 : les deux boutons de la fiche', async ({ page }) => {
+// les deux boutons tiennent dans le premier écran. Le bouton ambre d’À propos, à toutes les tailles : tests/apropos.spec.mjs.
+test('iPhone SE (320 × 568) : la fiche de Presse commence dans le premier écran et « Écrire pour la presse » y tient ; iPhone 15 : les deux boutons de la fiche', async ({ page }) => {
   await ouvrir(page, '/presse.html', 320, 568);
   expect((await page.locator('.tableau--fiche').boundingBox()).y).toBeLessThan(568);
   const ecrire = await page.locator('.fiche .capsule').boundingBox();
   expect(ecrire.y + ecrire.height).toBeLessThanOrEqual(568);
-  await ouvrir(page, '/a-propos.html', 320, 568);
-  const premiere = await page.locator('.apropos__entrees li').first().boundingBox();
-  expect(premiere.y + premiere.height).toBeLessThanOrEqual(568);
-  // La première entrée est le bouton ambre, entier (le reste des tailles : tests/apropos.spec.mjs).
-  const ambre = await page.locator('.apropos__entrees li:first-child .scene__bouton').boundingBox();
-  expect(ambre.y + ambre.height).toBeLessThanOrEqual(568);
   await ouvrir(page, '/presse.html', 393, 659);
   const partenariat = await page.locator('.fiche__boutons .presse__bouton').boundingBox();
   expect(partenariat.y + partenariat.height).toBeLessThanOrEqual(659);
@@ -774,13 +768,13 @@ test('Presse au téléphone : les cartes du logo par deux à 100 %, une par lign
 
 // Couleurs forcées (contraste élevé de Windows) : la capsule ambre garde un bord ; les aperçus du logo et les disques de
 // couleur gardent leurs couleurs (sinon le logo blanc disparaît sur un fond devenu clair, et les disques se vident).
-test('couleurs forcées : chaque bouton a un bord, les aperçus du logo et les disques gardent leurs couleurs', async ({ page }) => {
+// Les quatre boutons d’À propos : tests/apropos.spec.mjs.
+test('couleurs forcées : la capsule ambre a un bord, les aperçus du logo et les disques gardent leurs couleurs', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active' });
-  for (const { chemin } of PAGES) {
+  for (const { chemin } of PAGES.filter((p) => p.chemin !== '/a-propos.html')) {
     await page.goto(chemin);
-    const bords = await page.$$eval(chemin === '/a-propos.html' ? 'main :is(.scene__bouton, .bouton-encre, .apropos__bouton)' : 'main .capsule', (boutons) => boutons.map((e) => parseFloat(getComputedStyle(e).borderTopWidth)));
-    expect(bords.length, chemin).toBeGreaterThanOrEqual(chemin === '/a-propos.html' ? 4 : 1);
-    expect(Math.min(...bords), chemin).toBeGreaterThanOrEqual(1);
+    const bord = await page.locator('main .capsule').first().evaluate((e) => parseFloat(getComputedStyle(e).borderTopWidth));
+    expect(bord, chemin).toBeGreaterThanOrEqual(1);
   }
   const lu = await page.evaluate(() => ({
     sombre: getComputedStyle(document.querySelector('.presse__apercu--sombre')).backgroundColor,
@@ -798,7 +792,10 @@ test('À propos : les titres de rubrique gardent leur casse dans l’arbre d’a
   await page.goto('/a-propos.html');
   const cdp = await page.context().newCDPSession(page);
   const { nodes } = await cdp.send('Accessibility.getFullAXTree');
-  const titres = nodes.filter((n) => n.role?.value === 'heading' && n.properties?.some((p) => p.name === 'level' && p.value.value === 2)).map((n) => n.name?.value);
+  // L’arbre, parcouru dans l’ordre de lecture (le navigateur, lui, donne ses nœuds étage par étage).
+  const parId = new Map(nodes.map((n) => [n.nodeId, n]));
+  const lire = (n) => [n, ...(n.childIds ?? []).map((id) => parId.get(id)).filter(Boolean).flatMap(lire)];
+  const titres = lire(nodes.find((n) => !n.parentId)).filter((n) => n.role?.value === 'heading' && n.properties?.some((p) => p.name === 'level' && p.value.value === 2)).map((n) => n.name?.value);
   // Les six de la page, puis les cinq rubriques du pied de page, chacun dans sa casse. Trois d’entre elles
   // (« Compétitions », « Villes », « Baromatch ») sont des plis (<details>), fermés au téléphone, d’office ouverts à
   // l’ordinateur : leur titre reste un titre, dans son pli.

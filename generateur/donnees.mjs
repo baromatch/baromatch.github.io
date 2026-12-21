@@ -3,7 +3,7 @@
 // n’est inventé : un renseignement absent des données reste absent des pages.
 import { createHash } from 'node:crypto';
 import { nettoyer, pourComparer, sansAccents, slug } from './texte.mjs';
-import { jourDeParis } from './heure.mjs';
+import { heureDuJour, jourDeParis } from './heure.mjs';
 import { boissonAvecUnPrix, caractereNonPermis, incitationABoire, motDAlcool, prixOffert } from './alcool.mjs';
 
 export const HEURE_MS = 3_600_000;
@@ -11,6 +11,14 @@ export const JOUR_MS = 24 * HEURE_MS;
 // Un match se joue en deux heures environ (mi-temps comprise), trois avec les prolongations et les tirs au but :
 // jusque-là, il est en cours, pas passé.
 export const DUREE_MATCH_MS = 3 * HEURE_MS;
+// Un soir (ou un jour) dont tous les coups d’envoi sont passés : combien de matchs, et s’ils sont tous finis. null tant
+// qu’un match est à venir, et un soir sans match. L’accueil et « Ce soir » en font leur phrase : « Aucun match ce soir »
+// serait faux un soir qui en avait. des : l’heure de Paris à partir de laquelle un match compte (17 : le soir).
+export const soirEntame = (matchs, maintenant, { des = 0 } = {}) => {
+  const duJour = matchs.filter((m) => !m.statut && m.heureConfirmee !== false && jourDeParis(m.debut) === jourDeParis(maintenant) && heureDuJour(m.debut) >= des);
+  if (!duJour.length || duJour.some((m) => m.debut > maintenant)) return null;
+  return { nombre: duJour.length, fini: duJour.every((m) => m.debut + DUREE_MATCH_MS <= maintenant) };
+};
 // Un match reporté ou annulé le dit (« POSTPONED », « CANCELLED » dans les données).
 const STATUTS = { POSTPONED: 'reporte', CANCELLED: 'annule' };
 // Deux matchs des deux mêmes clubs à moins de trois heures l’un de l’autre sont le même match, écrit deux fois.

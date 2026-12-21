@@ -354,7 +354,7 @@ test.describe('ce qu’un patron pressé lit sans chercher', () => {
     const ouverture = page.locator('.ouverture-bars');
     // Le titre du fondateur, puis la valeur : « Sache qui vient avant le coup d’envoi. », ce que le bar ouvre, et le prix.
     await expect(ouverture.locator('.ouverture-bars__valeur')).toHaveText('Sache qui vient avant le coup d’envoi.');
-    await expect(ouverture.locator('.ouverture-bars__texte')).toHaveText('Les fans qui cherchent où voir le match trouvent ton bar dans l’appli. Toi, tu choisis combien de places tu ouvres.');
+    await expect(ouverture.locator('.ouverture-bars__texte')).toHaveText('Les fans qui cherchent où voir le match trouveront ton bar dans l’appli. Toi, tu choisis combien de places tu ouvres.');
     await expect(ouverture.locator('.ouverture-bars__prix')).toHaveText(CONDITIONS_COURTES);
     // Tant que l’appli n’est pas ouverte (marque.json), la page dit que les fans ne réservent pas encore. Le jour où
     // l’appli ouvre, ce test échoue tant que la ligne n’a pas changé : la page ne dit jamais « pas encore » d’une appli ouverte.

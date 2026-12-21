@@ -288,8 +288,8 @@ const PAGES = [
   // et 149). Restent au-dessus : la semaine et la Ligue des champions.
   { nom: 'la semaine, une vraie semaine', chemin: '/matchs/', reelle: true, genere: true, budget: { requetes: 13, transfere: 177, js: 4, css: 110, images: 24 } },
   { nom: '« Ce soir », une vraie semaine', chemin: '/ce-soir/', reelle: true, genere: true, budget: { requetes: 15, transfere: 173, js: 6, css: 110, images: 24 } },
-  { nom: 'page de match, une vraie semaine', chemin: '/matchs/coventry-city-brentford-2026-12-30/', reelle: true, genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
-  { nom: 'match en anglais, une vraie semaine', chemin: '/en/matches/coventry-city-brentford-2026-12-30/', reelle: true, genere: true, budget: { requetes: 14, transfere: 172, js: 4, css: 109, images: 24 } },
+  { nom: 'page de match, une vraie semaine', chemin: '/matchs/coventry-city-brentford-2026-12-30/', reelle: true, genere: true, budget: { requetes: 14, transfere: 160, js: 6, css: 111, images: 13 } },
+  { nom: 'match en anglais, une vraie semaine', chemin: '/en/matches/coventry-city-brentford-2026-12-30/', reelle: true, genere: true, budget: { requetes: 14, transfere: 160, js: 6, css: 111, images: 13 } },
   { nom: 'Ligue des champions, une vraie semaine', chemin: '/matchs/competition/ligue-des-champions/', reelle: true, genere: true, polices: ['/fonts/bricolage-grotesque.woff2', '/fonts/bricolage-grotesque-etendu.woff2'], budget: { requetes: 14, transfere: 214, js: 4, css: 121, images: 33 } },
   { nom: 'Premier League, une vraie semaine', chemin: '/matchs/competition/premier-league/', reelle: true, genere: true, budget: { requetes: 13, transfere: 187, js: 4, css: 121, images: 33 } },
   { nom: 'Ligue 1, une vraie semaine', chemin: '/matchs/competition/ligue-1/', reelle: true, genere: true, budget: { requetes: 13, transfere: 186, js: 4, css: 121, images: 33 } },

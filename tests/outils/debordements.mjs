@@ -10,6 +10,8 @@
 // coupe à son bord ; le ciel lui-même se mesure.)
 // (Et l’encre d’une affiche de match, dans son cadre aria-hidden, .tirage, qui la coupe : l’affiche, elle, se mesure ; et le
 // sous-bock de la marque quand il glisse sous celui du soir, coupé au bord par le premier écran : celui du soir se mesure.)
+// (Et l’image de la porte d’À propos, dans sa scène, .porte__scene : le bar en carton, plus large que l’écran exprès, tant que la
+// scène le coupe à son bord ; la scène et sa phrase, elles, se mesurent.)
 export const lireLesDebordements = (onglet) => onglet.evaluate(() => {
   const largeur = document.documentElement.clientWidth;
   const dehors = [];
@@ -22,6 +24,8 @@ export const lireLesDebordements = (onglet) => onglet.evaluate(() => {
     if (tirage && tirage !== e && getComputedStyle(tirage).overflow === 'hidden') continue;
     const dessous = e.closest('[aria-hidden="true"] .galet--marque');
     if (dessous && document.querySelector('.galet--soir:not([hidden])') && getComputedStyle(dessous.closest('.ici')).overflowX === 'clip') continue;
+    const scene = e.closest('.porte__facade, .porte__salle')?.closest('.porte__scene');
+    if (scene && getComputedStyle(scene).overflow === 'hidden') continue;
     const r = e.getBoundingClientRect();
     if (r.right > largeur + 0.5 || r.left < -0.5) {
       dehors.push(`${e.tagName.toLowerCase()}${e.id ? `#${e.id}` : ''}${e.className && typeof e.className === 'string' ? `.${e.className.split(' ')[0]}` : ''} « ${e.textContent.trim().replace(/\s+/g, ' ').slice(0, 40)} » de ${Math.round(r.left)} à ${Math.round(r.right)} px`);

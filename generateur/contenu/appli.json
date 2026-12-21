@@ -311,14 +311,48 @@
       }
     },
     {
-      "nom": "le test Android : le grand titre",
+      "nom": "le test Android : sa maquette, son grand titre et son action",
       "pages": [
         "testeurs-android.html"
       ],
-      "fermee": "<h1>Deviens testeur Android</h1>",
+      "bloc": "testeurs-scene",
+      "fermee": [
+        "<div class=\"maquette\">",
+        "<div class=\"maquette__photo\"><picture><source srcset=\"/img/carton/telephone.avif\" type=\"image/avif\"><img src=\"/img/carton/telephone.webp\" width=\"532\" height=\"980\" alt=\"Un téléphone découpé dans du carton, une maquette : cinq épaisseurs collées, et un écran où la page s’imprime.\" fetchpriority=\"high\"></picture><p class=\"maquette__version\">Version de test</p></div>",
+        "<div class=\"maquette__ecran\">",
+        "<div class=\"maquette__encre\">",
+        "<h1 class=\"titre__h\"><span>Deviens</span> <span>testeur</span> <span>Android</span></h1>",
+        "<p class=\"scene__phrase\">Tu te sers de Baromatch avant son ouverture au public. Rien n’est payé.</p>",
+        "</div>",
+        "<a class=\"scene__bouton\" href=\"#inscription\">M’inscrire au test</a>",
+        "</div>",
+        "</div>"
+      ],
       "ouverte": {
-        "android": "<h1>Le test Android est fini</h1>",
-        "les deux": "<h1>Le test Android est fini</h1>"
+        "android": [
+          "<div class=\"maquette\">",
+          "<div class=\"maquette__photo\"><picture><source srcset=\"/img/carton/telephone.avif\" type=\"image/avif\"><img src=\"/img/carton/telephone.webp\" width=\"532\" height=\"980\" alt=\"Un téléphone découpé dans du carton, une maquette : cinq épaisseurs collées, et un écran où la page s’imprime.\" fetchpriority=\"high\"></picture><p class=\"maquette__version\">Ouverte au public</p></div>",
+          "<div class=\"maquette__ecran\">",
+          "<div class=\"maquette__encre\">",
+          "<h1 class=\"titre__h\"><span>Le test</span> <span>Android</span> <span>est fini</span></h1>",
+          "<p class=\"scene__phrase\">L’appli est maintenant ouverte au public. Elle est gratuite.</p>",
+          "</div>",
+          "<div class=\"magasins magasins--ambre\">{boutons:scene__bouton}</div>",
+          "</div>",
+          "</div>"
+        ],
+        "les deux": [
+          "<div class=\"maquette\">",
+          "<div class=\"maquette__photo\"><picture><source srcset=\"/img/carton/telephone.avif\" type=\"image/avif\"><img src=\"/img/carton/telephone.webp\" width=\"532\" height=\"980\" alt=\"Un téléphone découpé dans du carton, une maquette : cinq épaisseurs collées, et un écran où la page s’imprime.\" fetchpriority=\"high\"></picture><p class=\"maquette__version\">Ouverte au public</p></div>",
+          "<div class=\"maquette__ecran\">",
+          "<div class=\"maquette__encre\">",
+          "<h1 class=\"titre__h\"><span>Le test</span> <span>Android</span> <span>est fini</span></h1>",
+          "<p class=\"scene__phrase\">L’appli est maintenant ouverte au public. Elle est gratuite.</p>",
+          "</div>",
+          "<div class=\"magasins magasins--ambre\">{boutons:scene__bouton}</div>",
+          "</div>",
+          "</div>"
+        ]
       }
     },
     {
@@ -328,71 +362,85 @@
       ],
       "bloc": "testeurs",
       "fermee": [
-        "  <p class=\"document__chapeau\">Baromatch cherche des testeurs Android pour son test fermé sur Google Play. Tu installes l’appli avant son ouverture au public, tu t’en sers, et tu nous dis ce qui marche et ce qui coince. Rien n’est payé.</p>",
-        "",
-        "  <h2 id=\"qui\">Qui peut s’inscrire</h2>",
-        "  <ul>",
-        "    <li><strong>Tu as 18&nbsp;ans ou plus.</strong> Baromatch est réservé aux adultes&nbsp;: les soirées se passent dans des bars.</li>",
-        "    <li><strong>Tu as un téléphone Android.</strong> Ce test-là se passe sur Google Play.</li>",
-        "    <li><strong>Tu as un compte Google,</strong> celui avec lequel tu utilises Google Play sur ce téléphone.</li>",
-        "  </ul>",
-        "  <p>Pas besoin d’habiter Paris pour t’inscrire. Mais les bars de l’appli sont à Paris, pour commencer&nbsp;: ailleurs, tu n’en trouveras pas près de chez toi.</p>",
-        "",
-        "  <h2 id=\"comment\">Comment se passe le test</h2>",
-        "  <ol>",
-        "    <li>Tu remplis <a href=\"#inscription\">le formulaire</a>, plus bas.</li>",
-        "    <li>On ajoute ton adresse Gmail, à la main, à la liste des testeurs de Baromatch sur Google Play, puis on t’écrit à cette adresse avec le lien du test.</li>",
-        "    <li>Sur ton téléphone Android, tu ouvres ce lien, tu acceptes de devenir testeur, puis tu installes Baromatch depuis Google Play.</li>",
-        "    <li>Tu gardes l’appli et tu t’en sers pendant au moins 14&nbsp;jours d’affilée&nbsp;: Google demande que les testeurs restent inscrits au test sans interruption pendant au moins 14&nbsp;jours avant que Baromatch puisse demander à ouvrir l’appli au public sur Google Play.</li>",
-        "    <li>Tu nous dis ce que tu en penses&nbsp;: ce qui marche, ce qui bloque, ce qui manque. Par mail, à <a href=\"mailto:contact@baromatch.fr\">contact@<wbr>baromatch.fr</a>, quand tu veux.</li>",
-        "  </ol>",
-        "",
-        "  <h2 id=\"ce-que-tu-y-gagnes\">Ce que tu y gagnes</h2>",
-        "  <ul>",
-        "    <li>Tu te sers de Baromatch avant son ouverture au public.</li>",
-        "    <li>Tes retours nous aident à corriger l’appli avant qu’elle ouvre au public.</li>",
-        "  </ul>",
-        "",
-        "  <h2 id=\"a-savoir\">Ce qu’il faut savoir</h2>",
-        "  <ul>",
-        "    <li><strong>Rien n’est payé&nbsp;:</strong> tu ne paies rien, et tu n’es pas payé non plus. Aucun cadeau ni aucune récompense ne sont promis en échange du test.</li>",
-        "    <li><strong>C’est une version de test&nbsp;:</strong> elle peut avoir des bugs, et changer pendant le test.</li>",
-        "    <li><strong>Les bars arrivent un par un&nbsp;:</strong> pendant le test, il peut n’y en avoir aucun près de chez toi.</li>",
-        "    <li><strong>Tu peux quitter le test quand tu veux.</strong> Tu peux le faire toi-même depuis le lien du test, ou nous écrire.</li>",
-        "  </ul>",
-        "",
-        "  <h2 id=\"inscription\">T’inscrire au test</h2>",
-        "  <form class=\"inscription\" id=\"inscription-testeur\" action=\"https://formspree.io/f/mqpeedoj\" method=\"POST\">",
-        "    <label class=\"inscription__etiquette\" for=\"testeur-prenom\">Ton prénom ou ton pseudo</label>",
-        "    <input class=\"inscription__champ\" id=\"testeur-prenom\" name=\"prenom\" type=\"text\" autocomplete=\"nickname\" maxlength=\"40\" required>",
-        "    <label class=\"inscription__etiquette\" for=\"testeur-mail\">L’adresse Gmail de ton compte Google Play</label>",
-        "    <input class=\"inscription__champ\" id=\"testeur-mail\" name=\"email\" type=\"email\" inputmode=\"email\" autocomplete=\"email\" placeholder=\"prenom@gmail.com\" maxlength=\"120\" required aria-describedby=\"testeur-mail-aide\">",
-        "    <p class=\"inscription__aide\" id=\"testeur-mail-aide\">Celle du compte Google de ton téléphone Android, souvent en @gmail.com&nbsp;: le lien du test ne marche qu’avec elle.</p>",
-        "    <label class=\"inscription__etiquette\" for=\"testeur-ville\">Ta ville</label>",
-        "    <input class=\"inscription__champ\" id=\"testeur-ville\" name=\"ville\" type=\"text\" autocomplete=\"address-level2\" maxlength=\"60\" required>",
-        "    <label class=\"inscription__accord\" for=\"testeur-majeur\"><input id=\"testeur-majeur\" name=\"majeur\" type=\"checkbox\" value=\"oui\" required> <span>J’ai 18&nbsp;ans ou plus.</span></label>",
-        "    <div class=\"attente__piege\" aria-hidden=\"true\"><label for=\"testeur-piege\">Laisse ce champ vide</label><input id=\"testeur-piege\" type=\"text\" name=\"_gotcha\" tabindex=\"-1\" autocomplete=\"off\"></div>",
-        "    <input type=\"hidden\" name=\"_subject\" value=\"Nouvelle inscription au test Android de Baromatch\">",
-        "    <input type=\"hidden\" name=\"type\" value=\"testeur-android\">",
-        "    <p class=\"inscription__note\" id=\"testeur-usage\">En t’inscrivant, tu acceptes que Baromatch garde ton prénom ou ton pseudo, ton adresse Gmail et ta ville pour le test, et donne ton adresse Gmail à Google pour t’ajouter aux testeurs sur Google Play. <a href=\"/confidentialite.html#testeurs-android\">Ce qu’on garde, et combien de temps</a>.</p>",
-        "    <button class=\"inscription__bouton\" type=\"submit\" aria-describedby=\"testeur-usage\">M’inscrire au test</button>",
-        "    <p class=\"inscription__note\">Après l’envoi, Formspree, le service qui reçoit les inscriptions, affiche sa propre page de confirmation.</p>",
-        "  </form>"
+        "<div class=\"feuille__page\">",
+        "<p class=\"document__chapeau\">Baromatch cherche des testeurs Android pour son test fermé sur Google Play. Tu installes l’appli avant son ouverture au public, tu t’en sers, et tu nous dis ce qui marche et ce qui coince. Rien n’est payé.</p>",
+        "<section class=\"chap\" aria-labelledby=\"qui\">",
+        "<h2 id=\"qui\">Qui peut s’inscrire</h2>",
+        "<ul class=\"lignes\">",
+        "<li><strong>Tu as 18&nbsp;ans ou plus.</strong> Baromatch est réservé aux adultes&nbsp;: les soirées se passent dans des bars.</li>",
+        "<li><strong>Tu as un téléphone Android.</strong> Ce test-là se passe sur Google Play.</li>",
+        "<li><strong>Tu as un compte Google,</strong> celui avec lequel tu utilises Google Play sur ce téléphone.</li>",
+        "</ul>",
+        "<p>Pas besoin d’habiter Paris pour t’inscrire. Mais les bars de l’appli sont à Paris, pour commencer&nbsp;: ailleurs, tu n’en trouveras pas près de chez toi.</p>",
+        "</section>",
+        "<section class=\"chap\" aria-labelledby=\"comment\">",
+        "<h2 id=\"comment\">Comment se passe le test</h2>",
+        "<ol class=\"etapes\">",
+        "<li><p><strong>Tu remplis <a href=\"#inscription\">le formulaire</a>,</strong> plus bas.</p></li>",
+        "<li><p><strong>On ajoute ton adresse Gmail,</strong> à la main, à la liste des testeurs de Baromatch sur Google Play, puis on t’écrit à cette adresse avec le lien du test.</p></li>",
+        "<li><p><strong>Sur ton téléphone Android,</strong> tu ouvres ce lien, tu acceptes de devenir testeur, puis tu installes Baromatch depuis Google Play.</p></li>",
+        "<li class=\"etape-nuit\"><p><strong>Tu gardes l’appli et tu t’en sers</strong> pendant au moins <b>14&nbsp;jours</b> d’affilée&nbsp;: Google demande que les testeurs restent inscrits au test sans interruption pendant au moins 14&nbsp;jours avant que Baromatch puisse demander à ouvrir l’appli au public sur Google Play.</p></li>",
+        "<li><p><strong>Tu nous dis ce que tu en penses&nbsp;:</strong> ce qui marche, ce qui bloque, ce qui manque. Par mail, à <a href=\"mailto:contact@baromatch.fr\">contact@<wbr>baromatch.fr</a>, quand tu veux.</p></li>",
+        "</ol>",
+        "</section>",
+        "</div>",
+        "<div class=\"feuille__page\">",
+        "<section class=\"chap\" aria-labelledby=\"ce-que-tu-y-gagnes\">",
+        "<h2 id=\"ce-que-tu-y-gagnes\">Ce que tu y gagnes</h2>",
+        "<ul class=\"lignes lignes--seules\">",
+        "<li>Tu te sers de Baromatch avant son ouverture au public.</li>",
+        "<li>Tes retours nous aident à corriger l’appli avant qu’elle ouvre au public.</li>",
+        "</ul>",
+        "</section>",
+        "<section class=\"chap\" aria-labelledby=\"a-savoir\">",
+        "<h2 id=\"a-savoir\">Ce qu’il faut savoir</h2>",
+        "<ul class=\"lignes\">",
+        "<li><strong>Rien n’est payé&nbsp;:</strong> tu ne paies rien, et tu n’es pas payé non plus. Aucun cadeau ni aucune récompense ne sont promis en échange du test.</li>",
+        "<li><strong>C’est une version de test&nbsp;:</strong> elle peut avoir des bugs, et changer pendant le test.</li>",
+        "<li><strong>Les bars arrivent un par un&nbsp;:</strong> pendant le test, il peut n’y en avoir aucun près de chez toi.</li>",
+        "<li><strong>Tu peux quitter le test quand tu veux.</strong> Tu peux le faire toi-même depuis le lien du test, ou nous écrire.</li>",
+        "</ul>",
+        "</section>",
+        "<section class=\"chap\" aria-labelledby=\"inscription\">",
+        "<h2 id=\"inscription\">T’inscrire au test</h2>",
+        "<form class=\"inscription\" id=\"inscription-testeur\" action=\"https://formspree.io/f/mqpeedoj\" method=\"POST\">",
+        "<label class=\"inscription__etiquette\" for=\"testeur-prenom\">Ton prénom ou ton pseudo</label>",
+        "<input class=\"inscription__champ\" id=\"testeur-prenom\" name=\"prenom\" type=\"text\" autocomplete=\"nickname\" maxlength=\"40\" required>",
+        "<label class=\"inscription__etiquette\" for=\"testeur-mail\">L’adresse Gmail de ton compte Google Play</label>",
+        "<input class=\"inscription__champ\" id=\"testeur-mail\" name=\"email\" type=\"email\" inputmode=\"email\" autocomplete=\"email\" placeholder=\"prenom@gmail.com\" maxlength=\"120\" required aria-describedby=\"testeur-mail-aide\">",
+        "<p class=\"inscription__aide\" id=\"testeur-mail-aide\">Celle du compte Google de ton téléphone Android, souvent en @gmail.com&nbsp;: le lien du test ne marche qu’avec elle.</p>",
+        "<label class=\"inscription__etiquette\" for=\"testeur-ville\">Ta ville</label>",
+        "<input class=\"inscription__champ\" id=\"testeur-ville\" name=\"ville\" type=\"text\" autocomplete=\"address-level2\" maxlength=\"60\" required>",
+        "<label class=\"inscription__accord\" for=\"testeur-majeur\"><input id=\"testeur-majeur\" name=\"majeur\" type=\"checkbox\" value=\"oui\" required> <span>J’ai 18&nbsp;ans ou plus.</span></label>",
+        "<div class=\"attente__piege\" aria-hidden=\"true\"><label for=\"testeur-piege\">Laisse ce champ vide</label><input id=\"testeur-piege\" type=\"text\" name=\"_gotcha\" tabindex=\"-1\" autocomplete=\"off\"></div>",
+        "<input type=\"hidden\" name=\"_subject\" value=\"Nouvelle inscription au test Android de Baromatch\">",
+        "<input type=\"hidden\" name=\"type\" value=\"testeur-android\">",
+        "<p class=\"inscription__note\" id=\"testeur-usage\">En t’inscrivant, tu acceptes que Baromatch garde ton prénom ou ton pseudo, ton adresse Gmail et ta ville pour le test, et donne ton adresse Gmail à Google pour t’ajouter aux testeurs sur Google Play. <a href=\"/confidentialite.html#testeurs-android\">Ce qu’on garde, et combien de temps</a>.</p>",
+        "<button class=\"inscription__bouton\" type=\"submit\" aria-describedby=\"testeur-usage\">M’inscrire au test</button>",
+        "<p class=\"inscription__note\">Après l’envoi, Formspree, le service qui reçoit les inscriptions, affiche sa propre page de confirmation.</p>",
+        "</form>",
+        "</section>"
       ],
       "ouverte": {
         "android": [
-          "  <p class=\"document__chapeau\">Le test fermé de Baromatch sur Google Play est fini&nbsp;: merci à chaque testeur. L’appli est maintenant ouverte au public.</p>",
-          "",
-          "  <h2 id=\"installer\">Installer l’appli</h2>",
-          "  <p>Elle est gratuite, pour les 18&nbsp;ans et plus.</p>",
-          "  <div class=\"magasins magasins--ambre\">{boutons:capsule}</div>"
+          "<div class=\"feuille__page\">",
+          "<p class=\"document__chapeau\">Le test fermé de Baromatch sur Google Play est fini&nbsp;: merci à chaque testeur. L’appli est maintenant ouverte au public.</p>",
+          "<section class=\"chap\" aria-labelledby=\"installer\">",
+          "<h2 id=\"installer\">Installer l’appli</h2>",
+          "<p>Elle est gratuite, pour les 18&nbsp;ans et plus. Ses fiches sont en haut de cette page.</p>",
+          "</section>",
+          "</div>",
+          "<div class=\"feuille__page\">"
         ],
         "les deux": [
-          "  <p class=\"document__chapeau\">Le test fermé de Baromatch sur Google Play est fini&nbsp;: merci à chaque testeur. L’appli est maintenant ouverte au public.</p>",
-          "",
-          "  <h2 id=\"installer\">Installer l’appli</h2>",
-          "  <p>Elle est gratuite, pour les 18&nbsp;ans et plus.</p>",
-          "  <div class=\"magasins magasins--ambre\">{boutons:capsule}</div>"
+          "<div class=\"feuille__page\">",
+          "<p class=\"document__chapeau\">Le test fermé de Baromatch sur Google Play est fini&nbsp;: merci à chaque testeur. L’appli est maintenant ouverte au public.</p>",
+          "<section class=\"chap\" aria-labelledby=\"installer\">",
+          "<h2 id=\"installer\">Installer l’appli</h2>",
+          "<p>Elle est gratuite, pour les 18&nbsp;ans et plus. Ses fiches sont en haut de cette page.</p>",
+          "</section>",
+          "</div>",
+          "<div class=\"feuille__page\">"
         ]
       }
     },
@@ -403,12 +451,14 @@
       ],
       "fermee": [
         "<p>Pour qu’on efface tes données et qu’on te retire du test, écris à <a href=\"mailto:contact@baromatch.fr\">contact@<wbr>baromatch.fr</a> depuis l’adresse inscrite.</p>",
-        "  <p>Tu n’as pas Android, ou tu veux seulement être prévenu à l’ouverture&nbsp;? Laisse ton adresse sur <a href=\"/#attente\">l’accueil</a>.</p>"
+        "<ul class=\"sommaire\">",
+        "<li><a href=\"/#attente\"><small>Tu n’as pas Android, ou tu veux seulement être prévenu à l’ouverture&nbsp;?</small> Laisse ton adresse sur l’accueil</a></li>",
+        "</ul>"
       ],
       "ouverte": {
         "iphone": [
           "<p>Pour qu’on efface tes données et qu’on te retire du test, écris à <a href=\"mailto:contact@baromatch.fr\">contact@<wbr>baromatch.fr</a> depuis l’adresse inscrite.</p>",
-          "  <p>Tu as un iPhone&nbsp;? Baromatch est {magasins}.</p>"
+          "<p>Tu as un iPhone&nbsp;? Baromatch est {magasins}.</p>"
         ],
         "android": [
           "<p>Pour qu’on efface tes données et qu’on te retire du test, écris à <a href=\"mailto:contact@baromatch.fr\">contact@<wbr>baromatch.fr</a> depuis l’adresse inscrite.</p>"
@@ -416,6 +466,17 @@
         "les deux": [
           "<p>Pour qu’on efface tes données et qu’on te retire du test, écris à <a href=\"mailto:contact@baromatch.fr\">contact@<wbr>baromatch.fr</a> depuis l’adresse inscrite.</p>"
         ]
+      }
+    },
+    {
+      "nom": "le test Android : le fil d’Ariane, tel qu’il se lit",
+      "pages": [
+        "testeurs-android.html"
+      ],
+      "fermee": "<li aria-current=\"page\">Deviens testeur Android</li>",
+      "ouverte": {
+        "android": "<li aria-current=\"page\">Le test Android est fini</li>",
+        "les deux": "<li aria-current=\"page\">Le test Android est fini</li>"
       }
     },
     {
@@ -431,8 +492,8 @@
       "pages": [
         "capitaines.html"
       ],
-      "fermee": "<p>Quand l’appli ouvre, tu choisis le bar,",
-      "ouverte": "<p>Dans l’appli, tu choisis le bar,"
+      "fermee": "<p><strong>Quand l’appli ouvre,</strong> tu choisis le bar,",
+      "ouverte": "<p><strong>Dans l’appli,</strong> tu choisis le bar,"
     },
     {
       "nom": "le guide : son titre",

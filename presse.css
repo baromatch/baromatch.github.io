@@ -138,14 +138,16 @@
 .mention { width: fit-content; padding-inline: 10px; font-weight: 700; }
 .tirage .prise { margin-top: 16px; border-block: 1.5px solid; }
 
-/* Le film : la carte de la photo, à toucher ; ses lignes, et ses mots. */
+/* Les films : deux cartes, à toucher, l’une sous l’autre, puis côte à côte ; sous chacune, ce qu’elle montre et ses lignes. */
+.films { display: grid; gap: 64px 6%; margin-top: 34px; }
+.film-pose .mention { margin-top: 14px; }
 .presse .presse__film { margin-top: 84px; }
 .presse__film-droits { margin: 12px 0 0; font-weight: 700; }
-.film-pose { display: grid; align-items: start; align-self: start; justify-items: center; margin: 34px 0 38px; }
+.film-pose { display: grid; justify-items: center; margin-bottom: 30px; }
 .film-carte { display: flex; flex-direction: column; width: min(100%, 264px); aspect-ratio: 600 / 1140; padding: 5.4% 5.2% 3.4%; background: url(/img/carton/carte-haute.webp) 0 0 / 100% 100%; background-image: image-set(url(/img/carton/carte-haute.avif) type("image/avif"), url(/img/carton/carte-haute.webp) type("image/webp")); filter: drop-shadow(0 3px 2px rgba(3, 3, 5, 0.7)) drop-shadow(6px 26px 20px rgba(3, 3, 5, 0.75)); text-decoration: none; transform: rotate(1.4deg); }
 .nappe .film-carte { color: var(--nuit); }
 .film-carte :is(img, video) { display: block; width: 100%; height: auto; border-radius: 2px; }
-.film-carte__pied { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 0 10px; padding-inline: 2px; }
+.film-carte__pied { display: flex; flex: 1; flex-wrap: wrap; align-content: center; align-items: center; gap: 0 10px; padding-inline: 2px; }
 .film-carte__pied::before { content: ""; }
 .film-carte__pied b { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
 .film-carte__pied small { margin-left: auto; font-size: 0.9375rem; font-weight: 650; }
@@ -155,7 +157,7 @@
 .presse .film__texte summary::after { content: ""; grid-column: 3; width: 15px; height: 15px; background: linear-gradient(currentColor, currentColor) 50% / 100% 2.5px no-repeat, linear-gradient(currentColor, currentColor) 50% / 2.5px 100% no-repeat; transition: none; }
 .presse .film__texte[open] summary::after { background-size: 100% 2.5px, 0 0; transform: none; }
 .presse .film__texte ol { margin: 6px 0 20px; }
-.presse__film-date { margin: 18px 0 0; color: var(--texte-doux); font-size: 0.9375rem; }
+.presse__film-date { margin: 18px 0 0; color: var(--texte-doux); font-size: 0.9375rem; text-wrap: pretty; }
 
 /* ---------- La seconde feuille ---------- */
 .presse__appel { margin: 18px 0 0; font-size: 2rem; font-weight: 800; font-stretch: 82%; font-variation-settings: "opsz" 96; line-height: 1; letter-spacing: -0.02em; text-wrap: balance; }
@@ -211,8 +213,6 @@
 @media (max-width: 359.98px) { .presse__fait { order: 1; } .presse__adresse { display: inline; white-space: normal; } }
 @media (max-width: 359.98px) and (max-aspect-ratio: 11/20) { .kit-zone { min-height: 190px; } }
 
-/* ---------- La photo large : dès que l’écran n’est pas plus haut que ne l’est un grand téléphone ---------- */
-@media (min-aspect-ratio: 11/20) {
 /* La feuille monte sur la table : avant qu’elle les touche, la phrase s’efface, puis le titre. Où qu’on s’arrête, aucun mot n’est coupé. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
@@ -224,6 +224,8 @@
 }
 @keyframes partir { to { opacity: 0; } }
 
+/* ---------- La photo large : dès que l’écran n’est pas plus haut que ne l’est un grand téléphone ---------- */
+@media (min-aspect-ratio: 11/20) {
   .kit { --forme: 1600 / 1000; --zone: 0.446; --dessus: 0.072; }
   .kit__logo { left: 39.4%; top: 11.8%; width: 36.4%; height: 34.2%; }
   .kit__ecrans { left: 77.9%; top: 13.4%; width: 15.2%; height: 51.7%; }
@@ -260,10 +262,13 @@
   .presse .refus h3 { font-size: 2.25rem; }
 
   .presse .presse__images { margin-top: 110px; }
-  .presse .presse__film { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 336px); grid-template-rows: auto 1fr; column-gap: 8.5%; margin-top: 110px; }
-  .presse__film-lignes { margin-top: 36px; }
-  .film-pose { grid-area: 1 / 2 / span 2; margin: 0; }
-  .film-carte { width: 100%; }
+  .presse .presse__film { margin-top: 110px; }
+  .films { position: relative; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 44px; }
+  /* Une seule lampe pour les deux cartes. */
+  .film-pose { position: static; }
+  .film-pose::before { top: 330px; width: 1300px; height: 920px; }
+  .film-bloc + .film-bloc .film-pose::before { display: none; }
+  .film-carte { width: 336px; }
 }
 /* ---------- Selon la place, comptée en lettres : un texte agrandi la réduit comme un écran étroit ---------- */
 @container (min-width: 27rem) {

@@ -263,7 +263,7 @@ for (const mouvement of ['reduce', 'no-preference']) {
       const libre = mouvement === 'no-preference';
       expect(bouge, `${largeur} px`).toEqual({
         seules: 0,
-        animes: libre ? ['scene__fixe : tenir', 'titre : partir', 'presse__fait page : partir'] : [],
+        animes: libre ? ['scene__fixe : tenir', 'titre page : partir', 'presse__fait page : partir'] : [],
         glissent: libre ? ['kit__fiche', 'kit__logo', 'kit__ecrans', 'kit__film', 'kit__couleurs', 'kit__texte'].map((c) => `${c} : 0.16s, 0.16s`) : [],
       });
       expect(await page.evaluate(() => window.decalages), `${largeur} px`).toBe(0);
@@ -359,22 +359,22 @@ for (const [debut, fin, pas] of [[320, 480, 16], [496, 960, 32], [976, 1440, 32]
   });
 }
 
-// Aucune image plus grande que son fichier : les écrans et l’affiche du film, sur un iPhone SE (×2) et un iPhone 15 (×3), à 100
+// Aucune image plus grande que son fichier : les écrans et l’affiche des films, sur un iPhone SE (×2) et un iPhone 15 (×3), à 100
 // et 200 % ; puis toutes les images, ×1 et ×2, de 320 à 1 920 px. La photo du kit, elle, emplit l’écran : ×2, elle est montrée au
 // plus 1,35 fois plus grande que son fichier, dans une fenêtre haute de 900 px (une photo sombre, dont chaque ko compte au premier
 // affichage).
 for (const [appareil, largeur, hauteur, ratio] of [['iPhone SE', 320, 568, 2], ['iPhone 15', 393, 659, 3]]) for (const pourcent of [100, 200]) {
-  test(`${appareil} (×${ratio}), texte à ${pourcent} % : les écrans et l’affiche du film, chargés assez grands pour leur place`, async ({ browser, baseURL }) => {
+  test(`${appareil} (×${ratio}), texte à ${pourcent} % : les écrans et l’affiche des films, chargés assez grands pour leur place`, async ({ browser, baseURL }) => {
     const contexte = await browser.newContext({ baseURL, viewport: { width: largeur, height: hauteur }, deviceScaleFactor: ratio, reducedMotion: 'reduce' });
     try {
       const onglet = await contexte.newPage();
       await onglet.goto(PAGE);
       await agrandir(onglet, pourcent);
       await chargerLesImages(onglet);
-      const images = await onglet.$$eval('main img[src^="/img/appli/"], main img[src="/baromatch-film.webp"]', (l) => l.map((img) => ({
-        src: img.currentSrc.replace(/^.*\//, ''), fichier: Number(img.currentSrc.match(/-(\d+)\.webp$/)?.[1] ?? 540), place: Math.round(img.offsetWidth * devicePixelRatio),
+      const images = await onglet.$$eval('main img[src^="/img/appli/"], .film-carte img', (l) => l.map((img) => ({
+        src: img.currentSrc.replace(/^.*\//, ''), fichier: Number(img.currentSrc.match(/-(\d+)\.webp$/)?.[1] ?? (img.srcset ? 540 : img.getAttribute('width'))), place: Math.round(img.offsetWidth * devicePixelRatio),
       })));
-      expect(images).toHaveLength(6);
+      expect(images).toHaveLength(7);
       expect(images.filter((i) => i.fichier + 1 < i.place).map((i) => `${i.src} : ${i.fichier} px pour ${i.place}`)).toEqual([]);
     } finally { await contexte.close(); }
   });

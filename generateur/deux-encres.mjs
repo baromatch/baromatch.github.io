@@ -71,12 +71,18 @@ export const encresDuMatch = (domicile, exterieur) => {
   return { a: cote(a, x), b: cote(b, y) };
 };
 
+// La nuit du milieu : les deux encres l’une sur l’autre ; deux encres claires n’y suffiraient pas : jamais plus clair que la nuit.
+export const nuitDuMilieu = ({ a, b }) => {
+  const nuit = surimpression(surimpression(a.encre, b.encre), CARTON);
+  return luminance(nuit) > 0.02 ? charger(nuit, 0.35) : nuit;
+};
+
 // ---------- Les plaques ----------
 
 const n1 = (v) => String(Number(v.toFixed(1))).replace(/^(-?)0\./, '$1.');
 const R = (x, y, w, h) => `M${n1(x)} ${n1(y)}h${n1(w)}v${n1(h)}h${n1(-w)}z`;
 // Le motif du maillot, dans une boîte de 200 (le disque a un rayon de 100) : rayures, cerceaux, moitiés, écharpe, bande, manches.
-const motif = (f) => {
+export const motifDuMaillot = (f) => {
   const r = 100; const d = 200;
   switch (f?.pattern) {
     case 'stripes': { const k = { fine: 7, normal: 5, broad: 5 }[f.density ?? 'normal']; const w = d / k; let o = ''; for (let i = 1; i < k; i += 2) o += R(-r + i * w, -r, w, d); return o; }
@@ -115,7 +121,7 @@ export const plancheDesTrames = (html) => {
   return `<svg class="planche" width="0" height="0" aria-hidden="true" focusable="false"><defs>${motifs}${masques}</defs></svg>`;
 };
 const plaque = (cote, { encre, seconde, motif: f }, depart) => {
-  const d = seconde ? motif(f) : '';
+  const d = seconde ? motifDuMaillot(f) : '';
   return `<svg class="plaque plaque--${cote}" viewBox="-100 -100 200 200" focusable="false"><circle r="100" fill="${encre}"/>${d ? `<path d="${d}" fill="${seconde}" mask="url(#trame-${cote}${depart})"/>` : ''}</svg>`;
 };
 
@@ -156,16 +162,16 @@ const departDeLaTrame = (large) => { const t = (100 + (4.6 + large - 50 + ELOIGN
 export const classeDuJour = (jours) => `j${Math.max(0, Math.min(14, Math.round(jours)))}`;
 const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 const jourEtMois = (debut) => { const [j, m] = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'numeric' }).format(debut).split('/'); return [String(Number(j)), MOIS[Number(m) - 1]]; };
+// Ce que dit le milieu, sur deux lignes : l’heure (« 20 », « 45 ») ; pas encore confirmée, le jour (« 3 », « janv. »).
+export const heureOuJour = (match, mois = MOIS) => (match.heureConfirmee ? heureDeParis(match.debut).split(':') : jourEtMois(match.debut).map((v, i) => (i ? mois[MOIS.indexOf(v)] : v)));
 export const afficheDuMatch = (match, { niveau = 'span', jours = 7, classe = '', suite = '', eclipse = false, mois = MOIS } = {}) => {
   const p = encresDuMatch(match.domicile, match.exterieur);
   const noms = [['a', match.domicile.court], ['b', match.exterieur.court]].map(([c, nom]) => ({ c, ...lignesDuNom(nom) }));
   const [da, db] = noms.map((v) => departDeLaTrame(v.large));
   const nom = (v) => `<span class="nom nom--${v.c} n${v.rang}">${v.lignes.map((l) => `<span>${e(l)}</span>`).join(' ')}</span>`;
   // Sans heure confirmée : le jour, qu’on connaît ; jamais une heure devinée.
-  const [haut, bas] = match.heureConfirmee ? heureDeParis(match.debut).split(':') : jourEtMois(match.debut).map((v, i) => (i ? mois[MOIS.indexOf(v)] : v));
-  const nuit = surimpression(surimpression(p.a.encre, p.b.encre), CARTON);
-  // La nuit du milieu : les deux encres l’une sur l’autre ; deux encres claires n’y suffiraient pas : jamais plus clair que la nuit.
-  const milieu = luminance(nuit) > 0.02 ? charger(nuit, 0.35) : nuit;
+  const [haut, bas] = heureOuJour(match, mois);
+  const milieu = nuitDuMilieu(p);
   // L’heure : un cheveu de chaque encre à ses bords, comme deux passages qui ne tombent jamais pile.
   const petit = match.heureConfirmee ? '' : ' font-size="42" letter-spacing="-1"';
   const chiffres = `<svg class="heure" viewBox="-44 -1 88 145" focusable="false">${[[-0.9, 0.7, p.a.encre], [0.9, -0.7, p.b.encre], [0, 0, RESERVE]].map(([x, y, c]) => `<g fill="${c}" text-anchor="middle"><text x="${n1(x - 1.5)}" y="${n1(67 + y)}">${haut}</text><text x="${n1(x - 1.5)}" y="${n1((petit ? 112 : 141) + y)}"${petit}>${e(bas)}</text></g>`).join('')}</svg>`;

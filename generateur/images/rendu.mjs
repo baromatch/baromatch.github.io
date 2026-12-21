@@ -1,6 +1,7 @@
 // Le rendu des images qu’on partage. Deux sortes :
-// - une affiche (generateur/affiche-partagee.mjs) : une plaque, la photo d’une table et de son carton vierge (plaques/), et
-//   trois calques en SVG posés dessus ; le tout devient un JPEG de 1200 × 630 (imprimer) ;
+// - une affiche : une plaque (plaques/), la photo d’une table et de son carton vierge, et trois calques en SVG posés dessus
+//   (generateur/affiche-partagee.mjs) ; ou la photo d’une feuille de carton nue, vue à plat, et un dessin entier imprimé
+//   bord à bord (generateur/affiche-encres.mjs). Le tout devient un JPEG de 1200 × 630 (imprimer) ;
 // - un dessin entier en SVG, la story de l’affiche de la semaine, qui devient un PNG (rendre).
 // Avec les polices de generateur/images/polices et elles seules (aucune police du système : la même image partout).
 // La bibliothèque (@resvg/resvg-js, version exacte dans package.json, à côté) n’est installée que par l’Action
@@ -11,6 +12,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CARTON } from '../deux-encres.mjs';
 import { jpegSousLePoids } from './jpeg.mjs';
 import { pngOpaque } from './png.mjs';
 
@@ -26,6 +28,12 @@ export const JPEG = { poids: 110 * 1024, qualites: [82, 78, 74, 70, 64, 56], qua
 const FORCE = 0.46;
 const eclairer = (matiere, lueur) => matiere + lueur * FORCE * (0.34 * (1 - matiere) + 1.3 * matiere * (1 - 0.9 * matiere));
 
+// La couleur du papier sur la photo : l’encre se multiplie par ce qui l’en écarte (ses fibres, son ombre). Sur la table, l’encre
+// n’a que ses couleurs, et le carton de la photo donne la sienne : du blanc. Le dessin entier d’une feuille a déjà la couleur du
+// carton : la photo de la feuille ne lui donne que ses fibres.
+const BLANC = [255, 255, 255];
+const PAPIERS = { feuille: [1, 3, 5].map((i) => parseInt(CARTON.slice(i, i + 2), 16)) };
+
 // Les calques sur la plaque, pixel par pixel : l’encre multiplie, la lumière s’ajoute, les lettres couvrent. Chaque calque
 // est prémultiplié (ce que resvg rend) ; un calque absent, ou vide à cet endroit, ne change rien : le pixel de la photo est
 // repris tel quel.
@@ -33,13 +41,13 @@ const enMots = (octets) => {
   const alignes = octets.byteOffset % 4 ? Buffer.from(octets) : octets;
   return new Uint32Array(alignes.buffer, alignes.byteOffset, alignes.length / 4);
 };
-export const melanger = (plaque, { encre, lumiere, lettres }) => {
+export const melanger = (plaque, { encre, lumiere, lettres }, papier = BLANC) => {
   const image = Buffer.alloc(plaque.length);
   const [photo, sortie] = [enMots(plaque), new Uint32Array(image.buffer, image.byteOffset, plaque.length / 4)];
   const [motsE, motsL, motsT] = [encre, lumiere, lettres].map((calque) => (calque ? enMots(calque) : null));
-  const BLANC = 0xffffffff;
+  const RIEN = 0xffffffff;
   for (let n = 0, i = 0; n < photo.length; n += 1, i += 4) {
-    const avecEncre = motsE !== null && motsE[n] !== 0 && motsE[n] !== BLANC;
+    const avecEncre = motsE !== null && motsE[n] !== 0 && motsE[n] !== RIEN;
     const avecLumiere = motsL !== null && motsL[n] !== 0;
     const avecLettres = motsT !== null && motsT[n] !== 0;
     if (!avecEncre && !avecLumiere && !avecLettres) {
@@ -47,7 +55,7 @@ export const melanger = (plaque, { encre, lumiere, lettres }) => {
       continue;
     }
     for (let c = i; c < i + 3; c += 1) {
-      let v = plaque[c] / 255;
+      let v = plaque[c] / papier[c - i];
       if (avecEncre) v *= (255 - encre[i + 3] + encre[c]) / 255;
       if (avecLumiere) v = eclairer(v, lumiere[c] / 255);
       if (avecLettres) v = v * (1 - lettres[i + 3] / 255) + lettres[c] / 255;
@@ -102,7 +110,7 @@ export const chargerLeRendu = async ({ polices }) => {
       // Une affiche : ses calques imprimés sur sa plaque. dessin : { plaque, encre, lumiere, lettres }.
       imprimer: ({ plaque: nom, ...calques }) => {
         const pixels = Object.fromEntries(Object.entries(calques).map(([calque, svg]) => [calque, svg ? dessiner(svg).pixels : null]));
-        return jpegSousLePoids(melanger(plaque(nom), pixels), DIMENSIONS.largeur, DIMENSIONS.hauteur, JPEG);
+        return jpegSousLePoids(melanger(plaque(nom), pixels, PAPIERS[nom]), DIMENSIONS.largeur, DIMENSIONS.hauteur, JPEG);
       },
     },
   };

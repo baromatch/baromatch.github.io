@@ -1,6 +1,6 @@
 // Le partage d’une page : l’affiche que montre une conversation à côté de son lien (generateur/partage.mjs dit ses mots,
-// affiche-partagee.mjs les pose, carton.mjs dessine l’encre des sous-bocks, generateur/images les imprime sur une photo de
-// carton) et le bloc « Partager » (partage.js). L’affiche : partage.jpg, 1200 × 630, 110 Ko au plus, à côté de sa page,
+// affiche-partagee.mjs les pose, carton.mjs dessine l’encre des sous-bocks ; celle d’un match est l’affiche de sa page,
+// affiche-encres.mjs ; generateur/images les imprime sur une photo de carton) et le bloc « Partager » (partage.js). L’affiche : partage.jpg, 1200 × 630, 110 Ko au plus, à côté de sa page,
 // annoncée en og:image et twitter:image à son adresse absolue, une par sorte de page, lisible à 300 px de large ; le vrai
 // nombre de bars (jamais « 0 bar »), refaite seulement quand son dessin change, partie avec sa page ; sans le rendu,
 // l’image générale du site. Le bloc : sans JavaScript, WhatsApp et l’adresse ; avec, le bouton du téléphone s’il existe,
@@ -23,7 +23,10 @@ import { estEffacable, estPermis } from '../generateur/etat.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
 import { controlerLaPage } from '../generateur/controle.mjs';
 import { mesureDuSite } from '../generateur/mesure.mjs';
+import { afficheAEncres } from '../generateur/affiche-encres.mjs';
 import { disposer, placeLibre, PLAQUES } from '../generateur/affiche-partagee.mjs';
+import { CARTON, contraste, encresDuMatch, nuitDuMilieu, RESERVE, surimpression } from '../generateur/deux-encres.mjs';
+import { CLUB_BADGE_SLUGS } from '../generateur/insignes/specs.mjs';
 import { dessinDeLaCarte, lesPolices, lignesDeLaCarte, POIDS_MAX, SCRIPT_DU_PARTAGE } from '../generateur/partage.mjs';
 
 const ORIGINE = 'https://baromatch.fr';
@@ -54,7 +57,10 @@ const meta = (html, nom) => [...html.matchAll(new RegExp(`<meta (?:property|name
   .map((m) => decoder(m[1]).replace(/\u00A0/g, ' '));
 // Les textes d’un calque, dans l’ordre du dessin (droits, ou sur le bord d’un sous-bock).
 const textesDe = (svg) => [...(svg ?? '').matchAll(/<text\b[^>]*>(?:<textPath[^>]*>)?([^<]*)</g)].map((m) => decoder(m[1]).replace(/\u00A0/g, ' '));
-const texteDessine = (dessin) => [...textesDe(dessin.lettres), ...textesDe(dessin.encre)].join(' · ');
+// L’affiche d’un match, un dessin entier : ses mots en réserve (l’heure y est aussi deux fois dessous, un cheveu de chaque encre).
+const enReserve = (svg) => [...svg.matchAll(new RegExp(`<g fill="${RESERVE}">([\\s\\S]*?)</g>`, 'g'))].map((m) => m[1]).join('');
+const motsDe = (dessin) => (dessin.plaque === 'feuille' ? textesDe(enReserve(dessin.encre)) : [...textesDe(dessin.lettres), ...textesDe(dessin.encre)]);
+const texteDessine = (dessin) => motsDe(dessin).join(' · ');
 const plat = (valeur) => JSON.parse(JSON.stringify(valeur).replace(/\u00A0/g, ' '));
 const dossiers = [];
 const dossierVide = () => {
@@ -131,36 +137,34 @@ test.describe('les affiches', () => {
     expect([...new Set(pages.filter((p) => p.contenu.includes('class="partage"')).map((p) => p.type))].sort()).toEqual(['bar', 'ce-soir', 'match', 'ville']);
   });
 
-  test('les mots d’un match : ses deux noms, son jour, son heure, le vrai nombre de vrais bars ; sans bar, ni nombre ni promesse', () => {
+  test('les mots d’un match : ses deux noms, son heure, son jour, le vrai nombre de vrais bars ; sans bar, ni nombre ni promesse', () => {
     const LILLE = { slug: 'losc-lille', cle: 'lille', nom: 'LOSC Lille', court: 'Lille' };
     const LENS = { slug: 'rc-lens', cle: 'lens', nom: 'RC Lens', court: 'Lens' };
-    // Sans vrai bar : le match, son jour et son heure, rien de plus. Sur le carton : les deux clubs (leurs insignes),
-    // l’heure, le jour, « Baromatch ».
+    // Sans vrai bar : le match, son heure et son jour, rien de plus.
     expect(carteDe('/matchs/lille-lens-2026-10-26/')).toEqual({
-      sorte: 'match', plaque: 'un', libre: true, equipes: true, surtitre: 'Ligue 1', titre: ['Lille', 'Lens'], ligne: 'Lundi 26 octobre · 20:00',
-      cartons: [{ sorte: 'match', domicile: LILLE, exterieur: LENS, saison: '26/27', grand: '20:00', haut: 'Lundi 26 octobre', bas: 'Baromatch' }],
-      lumieres: [expect.stringMatching(/^#[0-9A-F]{6}$/i), expect.stringMatching(/^#[0-9A-F]{6}$/i)],
+      sorte: 'match', plaque: 'feuille', domicile: LILLE, exterieur: LENS, titre: ['Lille', 'Lens'], milieu: ['20', '00'], jour: ['Lundi 26 octobre'],
       alt: 'Lille – Lens, Ligue 1, lundi 26 octobre · 20:00.',
     });
-    expect(carteDe('/matchs/brest-nice-2026-10-23/')).toMatchObject({ titre: ['Brest', 'Nice'], fort: '1 bar le diffuse à Lyon', alt: 'Brest – Nice, Ligue 1, vendredi 23 octobre · 20:45. 1 bar le diffuse à Lyon.' });
-    expect(carteDe('/matchs/psg-ol-2026-10-25/')).toMatchObject({ titre: ['PSG', 'OL'], ligne: 'Dimanche 25 octobre · 20:45', fort: '2 bars le diffusent à Lyon et Paris' });
-    // Une heure pas encore confirmée ne s’imprime pas : la date prend sa place sur le carton.
-    expect(carteDe('/matchs/ol-angers-2026-10-31/')).toMatchObject({ ligne: 'Samedi 31 octobre · heure à confirmer', cartons: [{ grand: '31 oct.', haut: 'Samedi' }] });
+    expect(carteDe('/matchs/brest-nice-2026-10-23/')).toMatchObject({ titre: ['Brest', 'Nice'], bars: { nombre: '1 bar', suites: ['le diffuse à Lyon', 'à Lyon', 'le diffuse'] }, alt: 'Brest – Nice, Ligue 1, vendredi 23 octobre · 20:45. 1 bar le diffuse à Lyon.' });
+    expect(carteDe('/matchs/psg-ol-2026-10-25/')).toMatchObject({ titre: ['PSG', 'OL'], milieu: ['20', '45'], jour: ['Dimanche 25 octobre'], bars: { nombre: '2 bars', suites: ['le diffusent à Lyon et Paris', 'à Lyon et Paris', 'le diffusent'] }, alt: 'PSG – OL, Ligue 1, dimanche 25 octobre · 20:45. 2 bars le diffusent à Lyon et Paris.' });
+    // Une heure pas encore confirmée ne s’imprime pas : le jour prend sa place, en grand.
+    expect(carteDe('/matchs/ol-angers-2026-10-31/')).toMatchObject({ milieu: ['31', 'oct.'], jour: ['Samedi', 'heure à confirmer'] });
     // Sur chaque page de match, le nombre de l’affiche est celui des cartes de bars de la page.
     for (const p of resultat.fichiers.filter((f) => f.type === 'match' && f.carte)) {
       const cartes = (p.contenu.match(/<li class="regarder-carte">/g) ?? []).length;
-      if (cartes === 0) expect(p.carte.fort, p.chemin).toBeUndefined();
-      else expect(p.carte.fort, p.chemin).toMatch(new RegExp(`^${cartes} bars? le diffusen?t? à `));
+      if (cartes === 0) expect(p.carte.bars, p.chemin).toBeUndefined();
+      else expect(plat(p.carte.bars).nombre, p.chemin).toBe(`${cartes} bar${cartes > 1 ? 's' : ''}`);
     }
   });
 
-  test('un match reporté ou annulé le dit, sur le carton aussi, à la place de l’heure', () => {
+  test('un match reporté ou annulé le dit à la place de l’heure, et n’annonce aucun bar', () => {
     const { match } = pageDe('/matchs/lille-lens-2026-10-26/').partage;
-    const textes = contenu.textes;
-    for (const [statut, mot, phrase] of [['reporte', 'Reporté', 'Match reporté'], ['annule', 'Annulé', 'Match annulé']]) {
-      const carte = plat(lignesDeLaCarte({ sorte: 'match', match: { ...match, statut }, soirees: [], maintenant: MAINTENANT_DU_SCENARIO }, undefined, textes));
-      expect(carte).toMatchObject({ fort: phrase, cartons: [{ grand: mot, haut: 'Lundi 26 octobre' }], alt: `Lille – Lens, Ligue 1, lundi 26 octobre · 20:00. ${phrase}.` });
-      expect(textesDe(dessinDeLaCarte(carte).encre)).not.toContain('20:00');
+    const { soirees } = pageDe('/matchs/psg-ol-2026-10-25/').partage;
+    expect(soirees.length).toBeGreaterThan(0);
+    for (const [statut, phrase] of [['reporte', 'Match reporté'], ['annule', 'Match annulé']]) {
+      const carte = plat(lignesDeLaCarte({ sorte: 'match', match: { ...match, statut }, soirees, maintenant: MAINTENANT_DU_SCENARIO }, undefined, contenu.textes));
+      expect(carte).toMatchObject({ milieu: phrase.split(' '), jour: ['Lundi 26 octobre'], alt: `Lille – Lens, Ligue 1, lundi 26 octobre · 20:00. ${phrase}.` });
+      expect(motsDe(dessinDeLaCarte(carte))).toEqual([...phrase.split(' '), 'Lille', 'Lens', 'Lundi 26 octobre']);
     }
   });
 
@@ -202,21 +206,28 @@ test.describe('les affiches', () => {
   test('ce que chaque affiche dessine : les mots de sa carte, en entier, en blanc ; jamais « 0 bar », ni score, ni « ! », ni boisson, ni écusson ; sans vrai bar, aucune promesse', () => {
     for (const p of resultat.fichiers.filter((f) => f.carte)) {
       const dessin = dessinDeLaCarte(p.carte);
-      const lettres = textesDe(dessin.lettres).join(' ');
       const dit = `${texteDessine(dessin)} · ${plat(p.carte.alt)}`;
       expect(dit, p.chemin).not.toMatch(/\b0 bars?\b|(?<![\d:])\d\s*[-–]\s*\d|!/);
       expect(dit, p.chemin).not.toMatch(/(?<!\p{L})(?:bières?|pintes?|verres?|alcool|cocktails?|apéro|tournée|happy|boire|trinquer?)(?!\p{L})/iu);
       // Une page qui ne montre aucun vrai bar : son affiche n’en promet pas non plus.
       if (!/<li class="regarder-carte">/.test(p.contenu)) expect(dit, p.chemin).not.toMatch(/regarder|(?<!\p{L})bars?(?!\p{L})|guide/iu);
+      // Des formes et des mots : aucune image, aucun lien, rien d’un autre site.
+      for (const calque of [dessin.encre, dessin.lumiere, dessin.lettres].filter(Boolean)) expect(calque, p.chemin).not.toMatch(/<image|https?:\/\/(?!www\.w3\.org)|href="(?!#)/);
+      if (p.type === 'match') {
+        // Un match : l’heure, les deux noms, le jour, les bars (la plus longue phrase qui reste lisible), et rien d’autre.
+        const { milieu, titre, jour, bars } = plat(p.carte);
+        const attendus = (bars?.suites ?? [null]).map((suite) => [...milieu, ...titre, ...jour, ...(suite ? [bars.nombre, suite] : [])].join(' '));
+        expect(attendus, p.chemin).toContain(texteDessine(dessin).replaceAll(' · ', ' '));
+        continue;
+      }
+      const lettres = textesDe(dessin.lettres).join(' ');
       // Chaque morceau du titre, dessiné en entier, dans l’ordre (un long nom peut tenir sur plusieurs lignes).
       expect(lettres, p.chemin).toContain(plat(p.carte.titre).join(' '));
       for (const cle of ['surtitre', 'annonce', 'affiche', 'reste', 'fort']) if (p.carte[cle]) expect(lettres, `${p.chemin} ${cle}`).toContain(plat(p.carte[cle]));
       expect(lettres, p.chemin).not.toContain('…');
       // Les lettres, toutes du même blanc : jamais d’ambre, l’action du visiteur.
       expect([...new Set([...dessin.lettres.matchAll(/<text\b[^>]*\bfill="([^"]+)"/g)].map((m) => m[1]))], p.chemin).toEqual(['#F7F7F9']);
-      // Des formes et des mots : aucune image, aucun lien, rien d’un autre site. Et aucun papier dessiné : le carton est la
-      // photo, le blanc de l’encre n’y pose rien.
-      for (const calque of [dessin.encre, dessin.lumiere, dessin.lettres].filter(Boolean)) expect(calque, p.chemin).not.toMatch(/<image|https?:\/\/(?!www\.w3\.org)|href="(?!#)/);
+      // Aucun papier dessiné : le carton est la photo, le blanc de l’encre n’y pose rien.
       expect(dessin.encre, p.chemin).not.toMatch(/#(?:E9DFC8|E2D6B8|F3EBD9|D2C5A8|FEFDFC)/i);
     }
   });
@@ -228,7 +239,7 @@ test.describe('les affiches', () => {
     expect(site.pages.filter((p) => p.type === 'bar')).toEqual([]);
     for (const p of cartes) {
       expect(`${texteDessine(dessinDeLaCarte(p.carte))} ${p.carte.alt}`, p.chemin).not.toMatch(/\d+ bars?(?!\p{L})|regarder|(?<!\p{L})bars?(?!\p{L})|guide/iu);
-      if (p.type === 'match') expect([undefined, 'Match reporté', 'Match annulé'], p.chemin).toContain(p.carte.fort);
+      if (p.type === 'match') expect(p.carte.bars, p.chemin).toBeUndefined();
       if (p.type === 'ville') expect([p.carte.surtitre ?? p.carte.titre.join(' '), p.carte.ligne, p.carte.fort]).toEqual(['Les soirs de match', undefined, undefined]);
       if (p.type === 'arrondissement') expect([p.carte.surtitre, p.carte.ligne, p.carte.fort]).toEqual(['Les soirs de match', undefined, undefined]);
     }
@@ -237,8 +248,8 @@ test.describe('les affiches', () => {
   // Une conversation montre l’affiche à 300 px de large : un quart de sa taille.
   test('lisible à 300 px de large, sur le scénario et sur une vraie semaine : le titre très grand, chaque ligne à sa place, sans rien recouvrir', async () => {
     const reelle = await construireEnMemoire({ source: `scenario:${SEMAINE_REELLE}`, maintenant: LE_21_DECEMBRE, racine, contenu: chargerLeContenu(racine) });
-    const cartes = [...resultat.fichiers, ...reelle.pages].filter((p) => p.carte);
-    expect(cartes.length).toBeGreaterThan(100);
+    const cartes = [...resultat.fichiers, ...reelle.pages].filter((p) => p.carte && p.type !== 'match');
+    expect(cartes.length).toBeGreaterThan(70);
     const titres = [];
     for (const p of cartes) {
       const lignes = disposer(p.carte);
@@ -266,10 +277,116 @@ test.describe('les affiches', () => {
     expect(titres[Math.floor(titres.length / 2)] / 4).toBeGreaterThanOrEqual(30);
   });
 
+  // ---------- L’affiche d’un match : deux encres, la nuit, l’heure ----------
+
+  // Les deux disques, lus dans le dessin, et la zone d’un point : l’encre d’un club, la nuit, ou le carton nu.
+  const lireLAffiche = (svg) => {
+    const [a, b] = [...svg.matchAll(/^<circle cx="([\d.]+)" cy="([\d.]+)" r="(\d+)" fill="(#[0-9A-F]{6})"\/>/gm)].map((m) => m.slice(1, 4).map(Number));
+    const dans = ([cx, cy, r], x, y) => Math.hypot(x - cx, y - cy) <= r;
+    const zone = (x, y) => ['carton', 'domicile', 'exterieur', 'nuit'][Number(dans(a, x, y)) + 2 * Number(dans(b, x, y))];
+    const titre = lesPolices().titre;
+    const mots = [...enReserve(svg).matchAll(/<text x="([\d.-]+)" y="([\d.]+)" font-size="([\d.]+)" letter-spacing="([\d.-]+)">([^<]*)</g)].map((m) => {
+      const [x, base, taille, serre] = m.slice(1, 5).map(Number);
+      const texte = decoder(m[5]);
+      const [gauche, droite] = [x + titre.blanc(texte, taille), x + titre.largeur(texte, taille, serre)];
+      const [haut, bas] = [base - 0.66 * taille, base + (/[gjpqyç,;&@()]/.test(texte) ? 0.14 * taille : 0)];
+      return { texte, taille, gauche, droite, haut, bas, zones: [...new Set([[gauche, haut], [droite, haut], [gauche, bas], [droite, bas]].map(([px, py]) => zone(px, py)))].sort() };
+    });
+    const [, x, y, large, bord] = svg.match(/<svg x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)" viewBox="0 0 1122 220">/).map(Number);
+    const logo = { gauche: x + (24 / 1122) * large, droite: x + (1098 / 1122) * large, haut: y + (18 / 220) * bord, bas: y + (150 / 220) * bord };
+    logo.zones = [...new Set([[logo.gauche, logo.haut], [logo.droite, logo.haut], [logo.gauche, logo.bas], [logo.droite, logo.bas]].map(([px, py]) => zone(px, py)))];
+    const points = [...svg.matchAll(/<path d="(M[^"]+)" fill="(#[0-9A-F]{6})" clip-path="url\(#[\w-]+\)"\/>/g)].map((m) => [...m[1].matchAll(/M([\d.-]+) ([\d.-]+)a([\d.]+)/g)].map((q) => ({ x: Number(q[1]) + Number(q[3]), y: Number(q[2]), r: Number(q[3]) })));
+    return { mots, logo, zone, points };
+  };
+  const seCroisent = (p, q) => p.gauche < q.droite && q.gauche < p.droite && p.haut < q.bas && q.haut < p.bas;
+  const club = (court, slug = court) => ({ nom: court, court, slug, cle: slug });
+  const DEBUT = Date.parse('2027-01-03T19:45:00Z');
+  const matchDe = (domicile, exterieur, plus = {}) => ({ domicile, exterieur, debut: DEBUT, heureConfirmee: true, ...plus });
+  const LONGS = [
+    [club('Brighton & Hove Albion', 'brighton-hove-albion'), club('Nottingham Forest', 'nottingham-forest-fc')], [club('Royale Union Saint-Gilloise', 'royale-union-saint-gilloise'), club('Borussia Mönchengladbach', 'borussia-monchengladbach')],
+    [club('La Saint-Pierre de Milizac', 'la-saint-pierre-de-milizac'), club('Wolverhampton Wanderers')], [club('Saint-Étienne', 'as-saint-etienne'), club('Real Racing Club de Santander', 'real-racing-club-de-santander')],
+  ];
+
+  test('l’affiche d’un match : chaque mot sur une seule encre, l’heure et le jour dans la nuit, les noms chez eux, le logo en bas du premier disque, les bars en haut du second ; rien ne se touche', async () => {
+    const reelle = await construireEnMemoire({ source: `scenario:${SEMAINE_REELLE}`, maintenant: LE_21_DECEMBRE, racine, contenu: chargerLeContenu(racine) });
+    const copie = await construireEnMemoire({ source: `capture:${CAPTURE}`, maintenant: ENREGISTREMENT, racine, contenu: chargerLeContenu(racine) });
+    const cas = [...resultat.fichiers, ...reelle.pages, ...copie.pages].filter((p) => p.type === 'match' && p.carte).map((p) => [p.chemin, dessinDeLaCarte(p.carte).encre]);
+    expect(cas.length).toBeGreaterThan(40);
+    for (const [a, b] of [...LONGS, ...LONGS.map(([x, y]) => [y, x])]) {
+      const nom = `${a.court} – ${b.court}`;
+      cas.push([nom, afficheAEncres(matchDe(a, b), { bars: { nombre: '12 bars', suites: ['le diffusent à Lyon et Paris', 'à Lyon et Paris', 'le diffusent'] } })], [`${nom}, sans heure`, afficheAEncres(matchDe(a, b, { debut: Date.parse('2026-12-31T19:45:00Z'), heureConfirmee: false }))],
+        [`${nom}, reporté`, afficheAEncres(matchDe(a, b, { debut: Date.parse('2026-09-30T19:45:00Z') }), { milieu: ['Match', 'reporté'], jour: ['Mercredi 30 septembre'] })]);
+    }
+    for (const [nom, svg] of cas) {
+      const { mots, logo, points } = lireLAffiche(svg);
+      const fautes = [];
+      const exiger = (vrai, faute) => { if (!vrai) fautes.push(faute); };
+      // Dans l’ordre du dessin : le milieu (deux lignes), les noms, le jour, les bars.
+      const milieu = mots.slice(0, 2);
+      const suite = mots.slice(2);
+      const jour = suite.filter((m) => m.zones.join() === 'nuit');
+      const bars = suite.filter((m) => m.zones.join() === 'exterieur' && m.bas < 200);
+      const noms = suite.filter((m) => !jour.includes(m) && !bars.includes(m));
+      for (const m of milieu) exiger(m.zones.join() === 'nuit', `« ${m.texte} » hors de la nuit : ${m.zones}`);
+      exiger(milieu[0].taille / 4 >= (/^\d+$/.test(milieu[0].texte) ? 70 : 30), `« ${milieu[0].texte} » trop petit`);
+      exiger(jour.length >= 1 && jour.length <= 2 && noms.length >= 2 && noms.length <= 4, `${jour.length} ligne(s) pour le jour, ${noms.length} pour les noms`);
+      for (const m of jour) {
+        exiger(m.haut > milieu.at(-1).bas, `« ${m.texte} » touche l’heure`);
+        exiger(Math.abs((m.gauche + m.droite) / 2 - 600) < 3, `« ${m.texte} » n’est pas sur l’axe de l’heure`);
+      }
+      // Un nom tient sur l’encre de son club ; un long nom déborde dans la nuit, à 30 px au moins de l’heure ; jamais sur le
+      // carton, jamais chez l’autre. À 300 px de large : 16 px au moins ; les petites lignes, 7,5.
+      for (const m of noms) {
+        const chezLui = m.gauche < 60 ? 'domicile' : 'exterieur';
+        exiger([chezLui, `${chezLui},nuit`].includes(m.zones.join()), `« ${m.texte} » sur ${m.zones}`);
+        exiger((chezLui === 'domicile' ? Math.min(...milieu.map((h) => h.gauche)) - m.droite : m.gauche - Math.max(...milieu.map((h) => h.droite))) >= 30, `« ${m.texte} » touche l’heure`);
+        exiger(m.taille / 4 >= 16, `« ${m.texte} » : ${m.taille / 4} px`);
+      }
+      for (const m of [...jour, ...bars]) exiger(m.taille / 4 >= 7.5, `« ${m.texte} » : ${m.taille / 4} px`);
+      exiger(logo.zones.join() === 'domicile', `le logo sur ${logo.zones}`);
+      // Rien ne se recouvre, rien ne sort ; aucun mot, ni le logo, sur la trame.
+      const boites = [...suite, ...milieu, { texte: 'le logo', ...logo }];
+      for (const [i, m] of boites.entries()) {
+        exiger(m.gauche >= 40 && m.droite <= 1160 && m.haut >= 40 && m.bas <= 590, `« ${m.texte} » sort de l’affiche`);
+        for (const autre of boites.slice(i + 1)) exiger((milieu.includes(m) && milieu.includes(autre)) || !seCroisent(m, autre), `« ${m.texte} » et « ${autre.texte} » se recouvrent`);
+        if (!m.zones.includes('nuit')) exiger(!points.flat().some((p) => p.x > m.gauche - p.r && p.x < m.droite + p.r && p.y > m.haut - p.r && p.y < m.bas + p.r), `« ${m.texte} » sur la trame`);
+      }
+      expect(fautes, nom).toEqual([]);
+    }
+  });
+
+  test('l’affiche d’un match n’a que les couleurs du module de sa page, pour tous les clubs de l’appli ; un club inconnu, jamais une couleur devinée', () => {
+    const clubs = [...CLUB_BADGE_SLUGS.map((slug) => club(slug)), club('Zorglub FC'), club('France', 'nt-fr')];
+    for (const [i, domicile] of clubs.entries()) {
+      const exterieur = clubs[(i * 7 + 3) % clubs.length];
+      const p = encresDuMatch(domicile, exterieur);
+      const permises = [CARTON, RESERVE, nuitDuMilieu(p), ...[p.a, p.b].flatMap((c) => [c.encre, c.seconde]).filter(Boolean).map((c) => surimpression(c, CARTON))];
+      const svg = afficheAEncres(matchDe(domicile, exterieur));
+      expect([...new Set(svg.match(/#[0-9a-f]{6}/gi))].filter((c) => !permises.includes(c.toUpperCase())), `${domicile.slug} – ${exterieur.slug}`).toEqual([]);
+      expect(svg, domicile.slug).not.toMatch(/NaN|undefined|url\(#en-/);
+    }
+    expect(encresDuMatch(club('Zorglub FC'), club('Autre')).a.seconde).toBeNull();
+  });
+
+  test('l’affiche d’un match : un long nom se coupe entre deux mots, ou après un trait d’union ; il reste entier', () => {
+    const nomsDe = (a, b) => lireLAffiche(afficheAEncres(matchDe(a, b))).mots.slice(2, -1).map((m) => m.texte);
+    expect(nomsDe(club('Lens', 'rc-lens'), club('PSG', 'paris-saint-germain'))).toEqual(['Lens', 'PSG']);
+    expect(nomsDe(...LONGS[0])).toEqual(['Brighton &', 'Hove Albion', 'Nottingham', 'Forest']);
+    expect(nomsDe(...LONGS[1])).toEqual(['Royale Union', 'Saint-Gilloise', 'Borussia', 'Mönchengladbach']);
+    expect(nomsDe(...LONGS[2])).toEqual(['La Saint-Pierre', 'de Milizac', 'Wolverhampton', 'Wanderers']);
+    expect(nomsDe(...LONGS[3])).toEqual(['Saint-', 'Étienne', 'Real Racing Club', 'de Santander']);
+    // Deux noms d’un même match gardent un air de famille : le plus grand ne fait pas le double de l’autre.
+    for (const [a, b] of [[club('OM'), club('Borussia Mönchengladbach')], [club('PSG'), club('Wolverhampton Wanderers')]]) {
+      const tailles = lireLAffiche(afficheAEncres(matchDe(a, b))).mots.slice(2, -1).map((m) => m.taille);
+      expect(Math.max(...tailles) / Math.min(...tailles)).toBeLessThan(2);
+    }
+  });
+
   test('un long nom se coupe entre ses mots, jamais après un petit mot, jamais dans un mot, et reste entier', () => {
+    // Le bar : à gauche, les deux noms du match qu’il annonce, l’un sur l’autre.
     const lignesDu = (domicile, exterieur) => disposer(lignesDeLaCarte({
-      sorte: 'match', soirees: [], maintenant: MAINTENANT_DU_SCENARIO,
-      match: { debut: Date.parse('2026-10-31T19:00:00Z'), heureConfirmee: true, statut: null, competition: 'Ligue des champions', domicile: { cle: 'a', court: domicile, nom: domicile }, exterieur: { cle: 'b', court: exterieur, nom: exterieur } },
+      sorte: 'bar', bar: { nom: 'Le Zinc', quartier: 'Paris 11e' }, maintenant: MAINTENANT_DU_SCENARIO,
+      prochaine: { match: { debut: Date.parse('2026-10-31T19:00:00Z'), heureConfirmee: true, statut: null, competition: 'Ligue des champions', domicile: { cle: 'a', court: domicile, nom: domicile }, exterieur: { cle: 'b', court: exterieur, nom: exterieur } } },
     })).filter((l) => l.cle === 'titre').map((l) => l.texte);
     expect(lignesDu('Lens', 'PSG')).toEqual(['Lens', 'PSG']);
     expect(lignesDu('Brighton & Hove Albion', 'Man United')).toEqual(['Brighton &', 'Hove Albion', 'Man United']);
@@ -316,7 +433,7 @@ test.describe('les affiches', () => {
     // Le match à accents garde son affiche, le nom dessiné sans l’accent qui manque.
     const besiktas = pageDe('/matchs/besiktas-om-2026-10-28/');
     expect(besiktas.carte).toMatchObject({ titre: ['Beşiktaş', 'OM'] });
-    expect(textesDe(dessinDeLaCarte(besiktas.carte).lettres)).toContain('Besiktas');
+    expect(motsDe(dessinDeLaCarte(besiktas.carte))).toContain('Besiktas');
     expect(meta(besiktas.contenu, 'og:image')[0]).toMatch(new RegExp(`^${ORIGINE}/matchs/besiktas-om-2026-10-28/partage\\.jpg`));
     // La semaine garde la sienne : un match qu’elle ne sait pas écrire laisse sa place au suivant.
     const semaine = pageDe('/matchs/').carte;
@@ -433,15 +550,33 @@ test.describe('les affiches', () => {
       expect(Math.max(...ville(x, y)), `tour ${angle}`).toBeLessThan(60);
     }
     for (const [x, y] of [[620, 60], [600, 600], [1180, 30], [420, 480]]) expect(ecart(ville(x, y), nue(x, y)), `bois ${x}, ${y}`).toBeLessThanOrEqual(5);
-    // Lille – Lens : le tour porte une couleur de chaque club, à gauche celui qui reçoit ; au milieu, le carton de la photo.
-    const match = await pixelsDe(page, path.join(sortie, 'matchs/lille-lens-2026-10-26/partage.jpg'));
-    const [gauche, droite] = [match(cx - 0.955 * r, cy), match(cx + 0.95 * r, cy)];
-    expect(ecart(gauche, droite)).toBeGreaterThan(60);
-    const milieu = match(cx, cy + 0.72 * r);
-    expect(ecart(milieu, nue(cx, cy + 0.72 * r))).toBeLessThanOrEqual(12);
-    // Les lettres : du blanc plein (la jambe du « L » de « Lille »).
-    const blanc = disposer(pageDe('/matchs/lille-lens-2026-10-26/').carte).find((l) => l.cle === 'titre');
-    expect(Math.min(...match(64 + 0.06 * blanc.taille, blanc.base - 0.3 * blanc.taille))).toBeGreaterThan(235);
+    // Les lettres : du blanc plein (la jambe du « L » de « Les soirs »).
+    const blanc = disposer(pageDe('/regarder-le-match/marseille/').carte).find((l) => l.cle === 'titre');
+    expect(Math.min(...ville(64 + 0.06 * blanc.taille, blanc.base - 0.3 * blanc.taille))).toBeGreaterThan(235);
+  });
+
+  test('l’affiche d’un match, imprimée : le carton nu aux coins, l’encre de chaque club, la nuit au milieu, l’heure et les noms en clair', async ({ page }) => {
+    const vue = await pixelsDe(page, path.join(sortie, 'matchs/lille-lens-2026-10-26/partage.jpg'));
+    const nue = await pixelsDe(page, plaque('feuille'));
+    const rvb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+    const hexa = (c) => `#${c.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+    const p = encresDuMatch(pageDe('/matchs/lille-lens-2026-10-26/').carte.domicile, pageDe('/matchs/lille-lens-2026-10-26/').carte.exterieur);
+    // La feuille a la couleur du carton, partout (la lampe est dans le dessin).
+    for (const [x, y] of [[40, 30], [1160, 30], [600, 315], [40, 600], [1160, 600]]) expect(ecart(nue(x, y), rvb(CARTON)), `la feuille ${x}, ${y}`).toBeLessThanOrEqual(16);
+    // Un coin de carton nu, loin de la lampe et de l’ombre ; l’encre de celui qui reçoit à gauche, celle de l’autre à droite ; la
+    // nuit entre l’heure et le bord ; à la lampe et à l’ombre près.
+    expect(ecart(vue(1180, 30), rvb(CARTON))).toBeLessThanOrEqual(18);
+    expect(ecart(vue(200, 460), rvb(surimpression(p.a.encre, CARTON)))).toBeLessThanOrEqual(22);
+    expect(ecart(vue(1010, 180), rvb(surimpression(p.b.encre, CARTON)))).toBeLessThanOrEqual(22);
+    expect(Math.max(...vue(430, 380))).toBeLessThan(40);
+    // Chaque mot se lit sur son encre : 3 contre 1 au moins, mesuré sur l’image ; l’heure sur la nuit, 9 contre 1.
+    const { mots } = lireLAffiche(dessinDeLaCarte(pageDe('/matchs/lille-lens-2026-10-26/').carte).encre);
+    const jambe = (m) => vue(m.gauche + 0.075 * m.taille, m.haut + 0.4 * m.taille);
+    const [lille, lens] = ['Lille', 'Lens'].map((t) => mots.find((m) => m.texte === t));
+    expect(contraste(hexa(jambe(lille)), hexa(vue(200, 460)))).toBeGreaterThanOrEqual(3);
+    expect(contraste(hexa(jambe(lens)), hexa(vue(1010, 180)))).toBeGreaterThanOrEqual(3);
+    const zero = mots[1]; // « 00 » : le flanc gauche du premier zéro
+    expect(contraste(hexa(vue(zero.gauche + 0.1 * zero.taille, (zero.haut + zero.bas) / 2)), hexa(vue(430, 380)))).toBeGreaterThanOrEqual(9);
   });
 
   test('un arrondissement : son morceau de Paris sous la lampe, le reste de la ville dans la pénombre', async ({ page }) => {
@@ -726,7 +861,7 @@ test.describe('d’un passage à l’autre', () => {
     const racineDuSite = JSON.parse(readFileSync(path.join(racine, 'package.json'), 'utf8'));
     expect(JSON.stringify(racineDuSite)).not.toContain('resvg');
     // L’encodeur JPEG et les plaques sont au dépôt : rien d’autre à installer.
-    expect(readdirSync(path.join(racine, 'generateur/images/plaques')).filter((f) => f.endsWith('.jpg')).sort()).toEqual(['plaque-deux.jpg', 'plaque-paris.jpg', 'plaque-trois.jpg', 'plaque-un.jpg']);
+    expect(readdirSync(path.join(racine, 'generateur/images/plaques')).filter((f) => f.endsWith('.jpg')).sort()).toEqual(['plaque-deux.jpg', 'plaque-feuille.jpg', 'plaque-paris.jpg', 'plaque-trois.jpg', 'plaque-un.jpg']);
     // Les polices du rendu, avec leur licence (OFL, celle de la police du site).
     expect(readdirSync(path.join(racine, 'generateur/images/polices')).sort()).toEqual(['LICENSE-OFL.txt', 'bricolage-grotesque-texte.ttf', 'bricolage-grotesque-titre.ttf']);
     expect(readFileSync(path.join(racine, 'generateur/images/polices/LICENSE-OFL.txt'), 'utf8')).toBe(readFileSync(path.join(racine, 'fonts/LICENSE-OFL.txt'), 'utf8'));

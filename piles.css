@@ -1,10 +1,5 @@
-/* Les sept piles de sous-bocks de « La semaine » et de « Ce soir », et leurs lignes de matchs (generateur/semaine.mjs), après carton.css et
-   programme.css. */
+/* Les piles et les lignes de matchs : generateur/semaine.mjs dit comment elles se mesurent. */
 .tours { position: absolute; width: 0; height: 0; overflow: hidden; }
-
-/* ---------- Les piles ----------
-   --c : la largeur d’un sous-bock ; --pas : ce que chacun laisse voir de celui d’en dessous, en part de sa largeur (les hauteurs de
-   semaine.mjs, hauteurDeLaPile). La pile grandit avec le nombre de matchs, de moins en moins vite. */
 .piles { --pas: 0.085; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); align-items: end; margin-block: auto; list-style: none; }
 .piles > li { grid-column: span 2; display: grid; justify-content: center; }
 .piles > li:nth-child(5) { grid-column: 2 / span 2; }
@@ -14,33 +9,24 @@
 .pile__carton .galet { flex: none; }
 .pile .galet + .galet { margin-bottom: calc(var(--c) * (var(--pas) - 1)); }
 .tas5{--pas:.0726} .tas6{--pas:.0639} .tas7{--pas:.0573} .tas8{--pas:.0521} .tas9{--pas:.048} .tas10{--pas:.0445} .tas11{--pas:.0416} .tas12{--pas:.039} .tas13{--pas:.0368} .tas14{--pas:.0349} .tas15{--pas:.0332} .tas16{--pas:.0317} .tas17{--pas:.0303} .tas18{--pas:.029} .tas19{--pas:.0279} .tas20{--pas:.0269} .tas21{--pas:.0259} .tas22{--pas:.025} .tas23{--pas:.0242} .tas24{--pas:.0234}
-/* L’heure du coup d’envoi, de midi à 22 h : la pile penche avec sa journée. */
 .h12{translate:-5%} .h13{translate:-4%} .h14{translate:-3%} .h15{translate:-2%} .h16{translate:-1%} .h18{translate:1%} .h19{translate:2%} .h20{translate:3%} .h21{translate:4%} .h22{translate:5%}
 .pile__h { fill: var(--nuit); font-size: 45px; font-weight: 800; font-stretch: 88%; letter-spacing: -2px; }
-/* Ceux du dessous ne montrent que leur bord : leur encre est posée sans se fondre dans le carton (vingt fusions de moins). */
 .pile .galet:not(:last-child) .encre { mix-blend-mode: normal; opacity: 0.9; }
 .pile .encre use { stroke-width: 12; }
 .pile .galet:nth-child(3n) .encre { transform: rotate(9deg); }
 .pile .galet:nth-child(4n) .encre { transform: rotate(-16deg); }
-/* Sous le doigt, le sous-bock du dessus se lève. */
 .pile .galet:last-child { transition: transform 0.24s var(--pose); }
 .pile:is(:hover, :focus-visible) .galet:last-child { transform: translateY(-6%) rotate(-3deg); }
 .pile:active .galet:last-child { transform: translateY(-10%) rotate(-5deg) scale(1.03); }
 .pile__jour { margin-top: 6px; font-size: 1.0625rem; font-weight: 800; line-height: 1.05; letter-spacing: -0.01em; white-space: nowrap; }
 .pile__jour small { display: block; margin-top: 2px; color: rgba(247, 247, 249, 0.84); font-size: 0.8125rem; font-weight: 600; letter-spacing: 0; }
 .pile--vide .pile__jour::after { content: ""; display: block; height: calc(0.8125rem * 1.05 + 2px); }
-/* Un jour sans match : la marque d’un sous-bock sur le bois. */
 .pile__marque { display: grid; place-items: center; width: 83.4%; aspect-ratio: 1; margin: 2.3% auto 14%; padding: 0 14%; border: 1.5px solid rgba(247, 247, 249, 0.2); border-radius: 50%; background: rgba(4, 4, 7, 0.24); box-shadow: inset 0 0 0 5px rgba(4, 4, 7, 0.14); color: rgba(247, 247, 249, 0.84); font-size: 0.8125rem; font-weight: 600; line-height: 1.12; }
-
-/* ---------- Les lignes de matchs ---------- */
-/* « Commencé à 21:00 » : les mots au-dessus de l’heure. */
+/* Les lignes */
 .rang__quand--depuis { flex-direction: column; align-items: flex-start; gap: 3px; }
-/* La même heure que la ligne du dessus : écrite une fois, lue à chaque fois. */
 .meme-heure .rang__quand > * { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .rangs .meme-heure .rang { border-top-color: transparent; }
-
-/* Texte agrandi : ce qui était côte à côte passe l’un sous l’autre, aucun mot n’est coupé ni ne sort de l’écran. Mesuré en rem dans la
-   place qui reste : 200 % sur un téléphone, 130 % sur le plus petit. */
+/* Texte agrandi */
 .nappe--semaine, .regarder-programme, .soirs { container-type: inline-size; }
 @container (max-width: 17rem) {
   .piles { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 8px; }

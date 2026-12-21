@@ -55,6 +55,17 @@ export const ARRONDISSEMENTS_POUR_LE_PLAN = 3;
 // À l’ordinateur, au-delà de ce nombre de lignes, la page de gauche se suffit : les villes passent à droite, sous la liste d’attente.
 const LIGNES_D_UNE_PAGE = 6;
 
+// La feuille de la page, sans long commentaire : servie, chaque mot y pèse. Ce qu’elle fait :
+// - La table (.table--1 à .table--4, --prochain, --vide) tient, avec le titre, trois lignes et le bouton, dans un écran de téléphone :
+//   --pris est ce que prennent l’en-tête (--tete), le titre (--titre, --haut) et les mots ; la table a le reste (--t) et garde ses
+//   proportions (--f). --x, --y, --l, --a : la place, la largeur et l’angle d’une affiche, en centièmes de la table ; --rx, --ry, --rl :
+//   ceux du sous-bock, en centièmes de l’affiche.
+// - La plus proche est devant, en bas à gauche : elle ne couvre que le coin sans mots de la suivante. Un nom sur deux lignes : l’heure
+//   lui laisse sa place. Les mots sont au-dessus des ombres.
+// - C’est la page la plus claire du site : une lampe en haut à gauche, puis les deux clubs du prochain match (scene.mjs, lumiere).
+// - Les bars de ce soir sont le seul bout de nuit de la feuille (.regarder-lumiere), éclairé par eux.
+// - À l’ordinateur : les mots à gauche, la table à droite ; un seul match, son affiche couchée sur toute la largeur. La feuille a deux
+//   pages qui se tiennent (.feuille--soir, --soir-longue).
 export const FEUILLE_DU_SOIR = '/soir.css';
 // Un soir fini : au plus ce nombre de marques de sous-bocks sur la table.
 const RONDS_AU_PLUS = 4;

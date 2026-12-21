@@ -1,76 +1,169 @@
 /* Baromatch — les quatre visages de 404.html, après styles.css et carton.css : une adresse inconnue, l’invitation d’une tablée
-   (/t/, tablee.js), la demande d’une bande à un bar (/d/, demande.js), la page d’un bar (/b/, bar-du-lien.js). Le script de tête
-   pose la classe du visage sur <html> avant le premier affichage ; les autres visages ne s’affichent pas. */
-.perdu { position: relative; z-index: 0; text-align: left; }
-.perdu > * { display: none; }
-html:not(.est-tablee, .est-demande, .est-bar) .perdu__introuvable, .est-tablee .tablee, .est-demande .demande, .est-bar .bar-lien { display: block; }
-.perdu [hidden] { display: none; }
+   (/t/, tablee.js), la demande d’une bande à un bar (/d/, demande.js), la page d’un bar (/b/, bar-du-lien.js, avec sa feuille
+   bar-du-lien.css). Le script de tête pose la classe du visage sur <html> avant le premier affichage ; les autres ne s’affichent
+   pas. Le même monde partout : un carton posé sur la table, puis une feuille. */
+.visages { position: relative; z-index: 0; display: flow-root; }
+/* Le pied reste sous l’écran pendant la lecture : la carte et la feuille arrivent sans rien pousser de ce qu’on voit. */
+:is(.est-tablee, .est-demande) .visages { min-height: 100vh; min-height: 100svh; }
+.visages > div { display: none; }
+html:not(.est-tablee, .est-demande, .est-bar) .perdu__introuvable, .est-tablee .invitation, .est-demande .demande, .est-bar .bar-lien { display: block; }
+.visages [hidden]:not(#bar-lien) { display: none !important; }
 
 /* L’en-tête reste dans le flux (à 320 px ou texte agrandi, il prend deux rangs de plus) : la table remonte dessous. */
 .carton .entete { position: relative; }
-.scene--perdu .scene__fixe { min-height: calc(100vh - var(--peche) - var(--tete)); min-height: calc(100svh - var(--peche) - var(--tete)); padding-top: 0; background: none; }
-.scene--perdu .scene__fixe::before, :is(.est-tablee, .est-demande) .perdu::before { content: ""; position: absolute; inset: -16rem 0 0; z-index: -1; background: url(/img/carton/table.webp) 50% calc(16rem - var(--tete) - 62px) / auto max(112vh, 74vw) no-repeat; background-image: image-set(url(/img/carton/table.avif) type("image/avif"), url(/img/carton/table.webp) type("image/webp")); }
+.visages .scene__fixe { padding-top: 0; background: none; }
+.visages .scene__fixe::before, :is(.est-tablee, .est-demande) .visages::before { content: ""; position: absolute; inset: -16rem -50vw 0; z-index: -1; background: url(/img/carton/table.webp) 50% calc(16rem - var(--tete) - 62px) / auto max(115vh, 78vw) no-repeat; background-image: image-set(url(/img/carton/table.avif) type("image/avif"), url(/img/carton/table.webp) type("image/webp")); }
+:is(.est-tablee, .est-demande) .visages::before { inset: -16rem 0 0; }
+
+/* Les lettres du titre, étroites et grasses, comme sur toute page de carton. */
+:is(.perdu__titre, .tablee__titre, .demande__titre, .bar-lien__titre, .tablee__carte dd, .demande__carte dd, .tablee__vote-nom) { font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; letter-spacing: -0.03em; }
 
 /* ---------- Une adresse inconnue : un sous-bock vierge, et tous les chemins ---------- */
 /* --d : la largeur de la photo ; le carton en tient 83 %. */
-.scene--perdu { --d: min(116vw - 38px, 58vh, 620px); --d: min(116vw - 38px, 58svh, 620px); }
-.scene--perdu .scene__fixe { display: grid; align-content: space-evenly; justify-items: center; text-align: center; }
-.perdu__objet { grid-area: 1 / 1; width: var(--d); margin-top: calc(var(--d) * -0.01); }
-.perdu .perdu__titre { grid-area: 1 / 1; z-index: 1; display: grid; place-content: center; width: var(--d); height: calc(var(--d) * 0.88); margin: calc(var(--d) * -0.01) 0 0; padding: 0 21%; color: #14151F; font-size: calc(var(--d) * 0.168); font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.86; letter-spacing: -0.03em; mix-blend-mode: multiply; rotate: -7deg; }
-.scene--perdu p { max-width: 25em; margin: 0; font-size: 1.0625rem; font-weight: 500; line-height: 1.36; text-wrap: balance; }
-.scene--perdu noscript p { margin-top: 14px; color: rgba(247, 247, 249, 0.86); font-size: 0.9375rem; }
+.scene--perdu { --d: min(118vw - 40px, 57vh, 40rem); --d: min(118vw - 40px, 57svh, 40rem); }
+.scene--perdu .scene__fixe { display: grid; grid-template-columns: minmax(0, 1fr); align-content: space-evenly; justify-items: center; min-height: calc(100vh - var(--peche) - var(--tete)); min-height: calc(100svh - var(--peche) - var(--tete)); text-align: center; }
+.perdu__objet { grid-area: 1 / 1; width: var(--d); }
+.visages .perdu__titre { grid-area: 1 / 1; z-index: 1; display: grid; place-content: center; box-sizing: border-box; width: var(--d); max-width: none; height: calc(var(--d) * 0.885); margin: 0; padding: 0 calc(var(--d) * 0.19); color: #14151F; font-size: calc(var(--d) * 0.17); line-height: 0.86; text-align: center; text-wrap: balance; mix-blend-mode: multiply; rotate: -7deg; }
+.scene--perdu p { max-width: 24em; margin: 0; font-size: 1.125rem; font-weight: 600; line-height: 1.36; text-wrap: balance; }
+.scene--perdu noscript p { max-width: 30em; margin-top: 14px; color: rgba(247, 247, 249, 0.86); font-size: 0.9375rem; font-weight: 500; }
 .scene--perdu p a:not(.scene__bouton) { color: inherit; }
+.scene--perdu .perdu__action a { margin-top: 2px; }
 
+.visages .perdu__liens { max-width: none; margin: 0; }
 .perdu__liens h2 { margin: 0; padding: 26px 0 14px; font-size: clamp(2rem, 9vw, 3.25rem); font-weight: 800; line-height: 0.98; letter-spacing: -0.03em; text-wrap: balance; }
-.perdu__liens ul + h2 { padding-top: 44px; }
+.perdu__liens ul + h2 { padding-top: 40px; }
 .perdu__liens .sommaire { margin: 0; }
-.perdu__liens .sommaire:first-of-type a { min-height: 68px; font-size: 1.375rem; letter-spacing: -0.015em; }
+.perdu__liens .sommaire a::after { grid-area: 1 / 2; }
+.perdu__liens h2:first-child + .sommaire a { min-height: 68px; font-size: 1.375rem; letter-spacing: -0.015em; }
 
+/* ---------- Le carton posé : l’invitation d’une tablée, la demande d’une bande ---------- */
+.invitation__table { padding-top: 6px; padding-bottom: 46px; }
+.pose { --texte: #14151F; --texte-doux: #33343F; --filet: rgba(20, 21, 31, 0.34); container-type: inline-size; position: relative; z-index: 0; max-width: 40rem; margin: 0 auto; padding: 20px 20px 30px; color: #14151F; box-shadow: 3px 9px 7px -2px rgba(3, 3, 5, 0.75), 14px 38px 30px -10px rgba(3, 3, 5, 0.7); }
+/* Sa face (la lampe, l’ombre du bas, les fibres) et sa tranche feuilletée, au sud : comme l’étiquette de la boutique. */
+.pose::before { content: ""; position: absolute; inset: 0 0 -7px; z-index: -1; border-radius: 3px; background: linear-gradient(#EFDFC6 2px, #C5A273 2px 3.5px, #E3C9A5 3.5px 5.5px, #A98456 5.5px) 0 100% / 100% 7px no-repeat, radial-gradient(90% 50% at 34% 4%, rgba(255, 252, 242, 0.6), rgba(255, 252, 242, 0) 74%), linear-gradient(168deg, rgba(60, 38, 10, 0) 60%, rgba(60, 38, 10, 0.16)), url(/img/carton/fibres.webp) 0 0 / 220px, #E6D8C4; background-image: linear-gradient(#EFDFC6 2px, #C5A273 2px 3.5px, #E3C9A5 3.5px 5.5px, #A98456 5.5px), radial-gradient(90% 50% at 34% 4%, rgba(255, 252, 242, 0.6), rgba(255, 252, 242, 0) 74%), linear-gradient(168deg, rgba(60, 38, 10, 0) 60%, rgba(60, 38, 10, 0.16)), image-set(url(/img/carton/fibres.avif) type("image/avif"), url(/img/carton/fibres.webp) type("image/webp")); background-blend-mode: normal, normal, normal, soft-light; }
+.pose > * { max-width: none; margin: 0; }
+.pose :is(.tablee__sur, .demande__sur) { padding-bottom: 8px; border-bottom: 4px solid #14151F; font-size: 0.9375rem; font-weight: 750; line-height: 1.3; }
+.pose :is(.tablee__titre, .demande__titre) { padding: 16px 0 0; font-size: 25.5cqi; line-height: 0.84; overflow-wrap: anywhere; text-wrap: balance; }
+.pose :is(.tablee__titre, .demande__titre):focus { outline: none; }
+[data-tablee="fermee"] .pose .tablee__titre { font-size: 17cqi; line-height: 0.88; }
+[data-demande]:not([data-demande="ouverte"], [data-demande="attente"], [data-demande="panne"]) .pose .demande__titre { font-size: 18.5cqi; line-height: 0.88; }
+.pose :is(.tablee__etat, .demande__etat) { margin-top: 18px; font-size: 1.125rem; font-weight: 700; line-height: 1.36; text-wrap: pretty; }
+.pose .tablee__definition { margin-top: 8px; color: var(--texte-doux); line-height: 1.42; text-wrap: pretty; }
+.pose :is(.tablee__etat, .demande__etat):empty { display: none; }
+/* Le script n’a pas encore tourné : la ligne de la phrase est gardée, rien ne saute. */
+html:not([data-tablee], [data-demande]) .pose :is(.tablee__etat, .demande__etat):empty { display: block; min-height: 1lh; }
+
+/* Le bar, le match, l’heure : trois lignes réglées, comme sur un billet. */
+.pose :is(.tablee__carte, .demande__carte) { margin-top: 22px; padding: 0; border: solid #14151F; border-width: 1.5px 0; border-radius: 0; background: none; text-align: left; }
+.pose :is(.tablee__ligne, .demande__ligne) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; padding: 12px 0 13px; border: 0; }
+.pose :is(.tablee__ligne, .demande__ligne) + div { border-top: 1px solid var(--filet); }
+.pose dt { flex: 0 0 4.4rem; color: var(--texte-doux); font-size: 0.9375rem; font-weight: 600; line-height: 1.3; letter-spacing: 0; text-transform: none; }
+.pose dd { flex: 1 1 10rem; min-width: 0; margin: 0; font-size: 1.875rem; line-height: 0.96; overflow-wrap: anywhere; text-wrap: balance; }
+.pose dd :is(span, a) { display: block; margin-top: 6px; color: var(--texte-doux); font-size: 0.9375rem; font-weight: 500; font-stretch: 100%; font-variation-settings: normal; line-height: 1.36; letter-spacing: 0; }
+.pose dd a.tablee__plan { display: inline-flex; align-items: center; min-height: 44px; margin: 0; color: inherit; font-weight: 700; text-underline-offset: 4px; }
+
+.pose .tablee__venir { margin-top: 20px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; text-align: left; }
+.pose .tablee__venir h2 { font-size: 1.5rem; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
+.pose .tablee__venir p { margin: 8px 0 0; color: var(--texte-doux); line-height: 1.42; text-wrap: pretty; }
+.pose button:is(.tablee__reessayer, .demande__reessayer) { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; margin-top: 20px; padding: 0 28px; border: 0; border-radius: 999px; background: #14151F; color: #FAF7F1; font: inherit; font-weight: 750; cursor: pointer; }
+.pose button:is(.tablee__reessayer, .demande__reessayer):hover { background: var(--nuit-releve); }
+
+/* « On va où ? » : une ligne par bar, qui se touche en entier ; le bar choisi est à l’encre, sa marque est à l’ambre. */
+.tablee__vote { margin-top: 20px; }
+.tablee__vote p { margin: 14px 0 0; color: var(--texte-doux); line-height: 1.42; }
+.tablee__vote .tablee__vote-match { margin: 0; }
+.tablee__vote-match strong { display: block; color: #14151F; font-size: 1.25rem; font-weight: 750; line-height: 1.2; letter-spacing: -0.015em; overflow-wrap: anywhere; }
+.tablee__vote-liste { margin: 16px -20px 0; padding: 0; border-bottom: 1.5px solid #14151F; list-style: none; }
+.tablee__vote-bar { display: grid; gap: 4px; width: 100%; min-height: 64px; padding: 13px 20px 12px; border: 0; border-top: 1.5px solid #14151F; border-radius: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.tablee__vote-bar span { display: block; overflow-wrap: anywhere; }
+.tablee__vote-nom { font-size: 1.75rem; line-height: 0.96; }
+.tablee__vote-bar:hover .tablee__vote-nom { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.tablee__vote-bar[aria-disabled="true"] { cursor: default; }
+.tablee__vote-bar[aria-disabled="true"] .tablee__vote-nom { text-decoration: none; }
+.tablee__vote-bar :is(.tablee__vote-adresse, .tablee__vote-places, .tablee__vote-assez) { color: var(--texte-doux); font-size: 0.9375rem; line-height: 1.3; }
+.tablee__vote-bar .tablee__vote-pied { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; font-weight: 750; }
+.tablee__vote-bar[aria-pressed="true"] { --texte-doux: rgba(250, 247, 241, 0.86); background: #14151F; color: #FAF7F1; }
+.tablee__vote-bar .tablee__vote-choix { color: var(--ambre); }
+.tablee__vote .tablee__vote-message { color: #14151F; font-weight: 700; }
+.tablee__vote-message:empty { display: none; }
+.tablee__vote .tablee__vote-fin { margin-top: 2px; }
+.tablee__vote .tablee__vote-prive { font-size: 0.9375rem; }
+.tablee__vote-prive a { color: inherit; }
+
+/* ---------- La feuille : l’appli (la tablée), Baromatch pour un patron (la demande) ---------- */
+.visages .feuille h2 { margin: 0; font-size: clamp(2rem, 9vw, 3.25rem); font-weight: 800; line-height: 0.98; letter-spacing: -0.03em; text-wrap: balance; }
+.visages .feuille p { max-width: 40rem; margin: 14px 0 0; text-wrap: pretty; }
+.visages .feuille :is(.tablee__bouton, .demande__bouton) { display: flex; max-width: 26rem; min-height: 56px; margin-top: 24px; padding: 8px 26px; font-size: 1.0625rem; font-weight: 800; line-height: 1.2; text-align: center; }
+.visages .tablee__appli { margin: 0; padding: 26px 0 0; border: 0; text-align: left; }
+.visages .tablee__appli p { max-width: 40rem; color: var(--texte-doux); }
+.visages .tablee__ouvrir { margin: 18px 0 0; padding: 14px 0 20px; border: solid var(--nuit); border-width: 1.5px 0; }
+.visages .tablee__ouvrir p { margin: 0; color: inherit; font-weight: 700; }
+.visages .tablee__ouvrir-lien { min-height: 52px; margin-top: 12px; padding: 0 28px; border: 0; background: var(--nuit); color: var(--papier); font-weight: 750; text-decoration: none; }
+.visages .tablee__ouvrir-lien:hover { background: var(--nuit-releve); color: var(--papier); }
+.visages .feuille a:not([class]) { color: inherit; }
+/* Rien à lire sur la feuille (lien mort, panne) : le bouton reste sur la table. En attente, rien. */
+.invitation .feuille:has(#tablee-appli[hidden]) { display: none; }
+.invitation .feuille:has(#tablee-appli-detail[hidden]) { margin-bottom: 60px; padding-bottom: 0; background: none; box-shadow: none; }
+.invitation .feuille:has(#tablee-appli-detail[hidden])::before { content: none; }
+.invitation .feuille:has(#tablee-appli-detail[hidden]) .tablee__appli { padding: 0; }
+.invitation .feuille:has(#tablee-appli-detail[hidden]) .tablee__bouton { margin: 0 auto; }
+
+.est-demande:not([data-demande]) .demande__suite { visibility: hidden; animation: demande-secours 0s linear 5s forwards; }
+@keyframes demande-secours { to { visibility: visible; } }
+.visages .demande__repondre { margin: 0; padding: 20px 0 22px; font-size: 1.1875rem; font-weight: 700; line-height: 1.34; }
+.demande__bloc { padding: 26px 0 30px; }
+.demande__bloc { border-top: 4px solid var(--nuit); }
+.demande__repondre[hidden] + .demande__bloc { border-top: 0; }
+.visages .demande__bloc p { color: var(--texte-doux); }
+.demande__points { margin: 18px 0 0; padding: 0; border-bottom: 1.5px solid var(--nuit); list-style: none; }
+.demande__points li { padding: 13px 0 14px; border-top: 1px solid var(--filet); font-weight: 600; line-height: 1.38; text-wrap: pretty; }
+.demande__points li:first-child { border-top: 1.5px solid var(--nuit); }
+/* Le code : l’encre, sur sa ligne, assez grand pour se recopier d’un téléphone à l’ordinateur. */
+.visages .feuille .demande__code { max-width: none; margin-top: 20px; padding: 14px 0; border: solid var(--nuit); border-width: 1.5px 0; color: var(--nuit); font: 800 clamp(1.75rem, 9vw, 2.5rem)/1.25 ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; letter-spacing: 0.08em; text-align: center; overflow-wrap: normal; text-wrap: wrap; }
+.demande__groupe { display: inline-block; white-space: nowrap; }
+.demande__plus { display: inline-flex; align-items: center; min-height: 44px; margin-top: 12px; color: inherit; font-weight: 700; text-underline-offset: 4px; }
+
+/* ---------- À l’ordinateur ---------- */
 @media (min-width: 900px) {
+  /* Le sous-bock à gauche, les mots à droite, sous la même lampe. */
+  .scene--perdu { --d: min(50vw, 80vh, 50rem); --d: min(50vw, 80svh, 50rem); }
+  .scene--perdu .scene__fixe { grid-template-columns: auto minmax(0, 25rem); grid-template-rows: 1fr auto auto 1fr; align-content: center; align-items: center; justify-content: center; justify-items: start; column-gap: 40px; padding-bottom: 0; text-align: left; }
+  .scene--perdu :is(.perdu__objet, .perdu__titre) { grid-area: 1 / 1 / -1; align-self: start; }
+  .scene--perdu h1 + p { grid-area: 2 / 2; font-size: 1.625rem; font-weight: 700; line-height: 1.22; letter-spacing: -0.02em; text-wrap: pretty; }
+  .scene--perdu .perdu__action { grid-area: 3 / 2; margin-top: 22px; }
+  .scene--perdu noscript { grid-column: 2; }
   .perdu__liens { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; column-gap: 112px; }
-  .perdu__liens h2 { padding: 44px 0 22px; }
-  .perdu__liens ul + h2 { grid-area: 1 / 2; padding-top: 44px; }
+  .perdu__liens h2 { padding: 40px 0 22px; }
+  .perdu__liens .sommaire { align-self: start; }
+  .perdu__liens ul + h2 { grid-area: 1 / 2; padding-top: 40px; }
   .perdu__liens ul:last-child { grid-area: 2 / 2; }
-}
 
-/* ---------- En attente de leur carton (à dessiner) : les trois autres visages se lisent sur du papier ---------- */
-.perdu > :is(.tablee, .demande, .bar-lien) { width: min(100% - 10px, 40rem); max-width: none; margin: 0 auto 40px; padding: 28px 20px 40px; border-radius: 2px; background: var(--papier); color: var(--nuit); }
-/* La page d’une demande de bande (/d/‹code›, demande.js) : au jour ; hors d’une demande, rien ne s’affiche. */
-.demande{ display: none; }
-.est-demande .perdu__introuvable, .est-demande .perdu > .verre{ display: none; }
-.est-demande .demande{ display: block; }
-.est-demande .perdu{ min-height: 100vh; text-align: left; }
-@supports (height: 100svh){
-.est-demande .perdu{ min-height: 100svh; }
+  .invitation__table { padding-top: 26px; padding-bottom: 76px; }
+  .pose { max-width: 44rem; padding: 36px 48px 52px; rotate: -1deg; }
+  .pose :is(.tablee__titre, .demande__titre) { font-size: 24cqi; }
+  /* L’invitation ouverte : le titre à gauche, le billet à droite. */
+  :is([data-tablee="ouverte"], [data-tablee="pleine"], [data-tablee="vote"], [data-tablee="gardee"], [data-demande="ouverte"]) .pose { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 60px; max-width: 72rem; }
+  .pose > * { grid-column: 1; }
+  .pose > :is(.tablee__sur, .demande__sur) { grid-column: 1 / -1; }
+  .pose > :is(.tablee__carte, .tablee__vote, .demande__carte) { grid-area: 2 / 2 / span 3; align-self: start; margin-top: 24px; }
+  .pose > .tablee__venir { grid-column: 1 / -1; margin-top: 34px; padding-top: 22px; border-top: 1.5px solid #14151F; }
+  :is([data-tablee="ouverte"], [data-tablee="pleine"], [data-tablee="vote"], [data-tablee="gardee"]) .pose .tablee__titre { font-size: 13cqi; }
+  [data-demande="ouverte"] .pose .demande__titre { font-size: 12.4cqi; }
+  .pose dd { font-size: 2.25rem; }
+
+  .visages .tablee__appli { padding-top: 40px; }
+  /* Les deux pages du programme : ce qu’est Baromatch à gauche, ton bar à droite. */
+  .visages .demande__suite { display: block; columns: 2; column-gap: 112px; }
+  .visages .feuille .demande__repondre { padding: 34px 0 30px; font-size: 1.5rem; line-height: 1.24; letter-spacing: -0.02em; }
+  .demande__bloc { padding: 34px 0 40px; break-inside: avoid; }
+  .demande__repondre + .demande__bloc + .demande__bloc, .demande__bloc[hidden] + .demande__bloc { border-top: 0; break-before: column; }
 }
-.est-demande:not([data-demande]) .demande__etat:empty{ min-height: 1lh; }
-.est-demande:not([data-demande]) .demande__suite{ visibility: hidden; animation: demande-secours 0s linear 5s forwards; }
-@keyframes demande-secours{ to{ visibility: visible; } }
-.demande{ max-width: 34rem; margin: 0 auto; }
-.demande p{ margin: 0; max-width: none; color: var(--texte-doux); }
-.demande .demande__sur{ margin: 0 0 14px; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; }
-.demande .demande__titre{ margin: 0; max-width: none; font-size: clamp(2.25rem, 8vw, 3.25rem); overflow-wrap: anywhere; }
-.demande .demande__etat{ margin-top: 16px; }
-.demande__carte{ margin: 28px 0 0; padding: 4px 20px; border: 1px solid var(--trait); border-radius: 24px; background: var(--carte); box-shadow: var(--ombre-carte); }
-.demande [hidden]{ display: none; }
-.demande__ligne{ padding: 14px 0; border-bottom: 1px solid var(--trait); }
-.demande__ligne:last-child{ border-bottom: 0; }
-.demande__carte dt{ color: var(--texte-discret); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; }
-.demande__carte dd{ margin: 4px 0 0; font-size: 1.125rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
-.demande__carte dd span{ display: block; margin-top: 2px; color: var(--texte-doux); font-size: 1rem; font-weight: 500; }
-.demande__reessayer{ display: inline-flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 20px; padding: 0 24px; border: 1px solid var(--verre-bord-fort); border-radius: 999px; background: var(--verre); color: var(--texte); font: inherit; font-weight: 700; cursor: pointer; }
-.demande .demande__repondre{ margin-top: 20px; color: var(--texte); font-weight: 600; }
-.demande__bloc{ margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--trait); }
-.demande__bloc h2{ margin: 0 0 10px; font-size: 1.25rem; line-height: 1.25; }
-.demande__bloc p + p{ margin-top: 8px; }
-.demande .demande__code{ margin-top: 16px; padding: 14px 20px; border: 1px solid var(--trait); border-radius: 16px; background: var(--carte); color: var(--texte); font: 800 clamp(1.75rem, 9vw, 2.5rem)/1.25 ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; letter-spacing: 0.08em; text-align: center; overflow-wrap: normal; }
-.demande__groupe{ display: inline-block; white-space: nowrap; }
-.demande__points{ margin: 0; padding-left: 1.25em; color: var(--texte-doux); }
-.demande__points li + li{ margin-top: 6px; }
-.demande__points li::marker{ color: var(--texte-discret); }
-.demande .demande__bouton{ display: flex; width: 100%; margin-top: 20px; }
-.demande__plus{ display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; font-weight: 600; }
-@media (min-width: 640px){
-.demande .demande__bouton{ display: inline-flex; width: auto; }
-.demande__plus{ margin: 20px 0 0 16px; }
+@media (forced-colors: active) {
+  .pose { border: 1px solid CanvasText; }
+  .pose button, .visages .feuille :is(.tablee__bouton, .demande__bouton, .tablee__ouvrir-lien) { border: 1px solid ButtonText; }
+  .tablee__vote-bar[aria-pressed="true"] { outline: 3px solid Highlight; outline-offset: -3px; }
+}
+@media print {
+  .visages::before, .visages .scene__fixe::before { content: none !important; }
+  .pose { box-shadow: none; }
 }

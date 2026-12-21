@@ -54,8 +54,6 @@ a.plateau__suivant:hover { color: var(--blanc-nuit); text-decoration: underline;
 .soir li:first-child { border-top: 1.5px solid var(--nuit); }
 .soir__h { font-size: 3.75rem; font-weight: 800; font-stretch: 78%; font-variant-numeric: normal; font-variation-settings: "opsz" 96; line-height: 0.8; letter-spacing: -0.03em; }
 .soir__h--mot { font-size: 2.375rem; }
-/* En anglais, « pm » suit l’heure, en petit ; au coup d’envoi, les chiffres lui laissent sa place à côté de l’éclipse. */
-.soir__h small { font-size: 0.42em; letter-spacing: -0.01em; }
 .soir p { grid-column: 1 / -1; margin: 10px 0 0; color: var(--texte-doux); }
 .soir strong { display: block; color: var(--nuit); font-size: 1.25rem; font-weight: 750; line-height: 1.2; letter-spacing: -0.015em; }
 .phase { width: 104px; height: auto; }
@@ -65,7 +63,6 @@ a.plateau__suivant:hover { color: var(--blanc-nuit); text-decoration: underline;
 .phase--carton { width: 92px; margin: -4px 4px -8px 0; }
 .soir .soir__envoi { margin-inline: calc(var(--marge) * -1); padding: 18px var(--marge) 22px; border: 0; background: var(--nuit); }
 .soir__envoi .soir__h { color: var(--blanc-nuit); font-size: clamp(5rem, 31vw, 9rem); }
-.soir__envoi .soir__h:has(small) { font-size: clamp(4rem, 25vw, 8rem); }
 .soir__envoi p { color: rgba(247, 247, 249, 0.84); }
 .soir__envoi strong { color: var(--blanc-nuit); font-size: 1.5rem; }
 .soir .soir__envoi + li { border: 0; }
@@ -132,8 +129,7 @@ a.plateau__suivant:hover { color: var(--blanc-nuit); text-decoration: underline;
   .phase { grid-row: 1; width: 176px; margin: 0 0 20px -14px; }
   .phase--carton { width: 150px; margin: 0 0 6px -6px; }
   .soir__h, .soir__h--mot, .soir__envoi .soir__h { grid-row: 2; font-size: 4.5rem; }
-  .soir__envoi .soir__h, .soir__envoi .soir__h:has(small) { font-size: 6rem; }
-  .soir__h:has(small) { white-space: nowrap; }
+  .soir__envoi .soir__h { font-size: 6rem; }
   .soir p { grid-row: 3; align-self: start; }
   /* Paris, sur toute la largeur : la ville à gauche, sa phrase à droite. */
   .feuille__large > .reperage { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; column-gap: 64px; margin-top: 56px; padding-block: 44px; }
@@ -158,3 +154,8 @@ a.plateau__suivant:hover { color: var(--blanc-nuit); text-decoration: underline;
   .feuille__large > .sommaire { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); column-gap: 40px; margin-top: 56px; }
 }
 @media (forced-colors: active) { .barre { border: 2px solid CanvasText; } }
+/* En anglais, « pm » suit l’heure, en petit ; au coup d’envoi, les chiffres lui laissent sa place à côté de l’éclipse. */
+.soir__h small { font-size: 0.42em; letter-spacing: -0.01em; }
+.soir__h:has(small) { white-space: nowrap; }
+.soir__envoi .soir__h:has(small) { font-size: min(22.5vw, 8rem); }
+@media (min-width: 900px) { .soir__envoi .soir__h:has(small) { font-size: 6rem; } }

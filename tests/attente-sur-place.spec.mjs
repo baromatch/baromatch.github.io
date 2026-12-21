@@ -112,11 +112,12 @@ test('sans bar publié, la liste du fan suit « Baromatch cherche ses premiers b
     expect(fait, p.chemin).toBeLessThan(liste);
     expect(fin, p.chemin).toBeLessThan(guide);
     if (p.type === 'match') {
-      // « Ton bar diffuse ce match ? Ajoute-le gratuitement », vers le haut de « Pour les bars », après la liste du fan.
+      // Le guide (« En attendant »), dernière ligne du fan ; puis « Tu tiens un bar ? », le titre du patron, et sa ligne vers « Pour les bars ».
       expect(bloc, p.chemin).toContain('<h2 id="titre-premiers">Pas encore de bar pour ce match</h2>');
       expect(bloc.match(/Proposer mon bar|Ajoute-le gratuitement/g), p.chemin).toEqual(['Ajoute-le gratuitement']);
       expect(fin, p.chemin).toBeLessThan(patron);
-      expect(patron, p.chemin).toBeLessThan(guide);
+      expect(guide, p.chemin).toBeLessThan(ou('<h3>Tu tiens un bar ?</h3>'.replace(' ?', '\u00A0?')));
+      expect(ou('<h3>Tu tiens un bar\u00A0?</h3>'), p.chemin).toBeLessThan(patron);
     } else {
       // « Ce soir » : « Tu tiens un bar ? Proposer mon bar », juste sous le fait.
       expect(bloc.match(/Proposer mon bar|Ajoute-le gratuitement/g), p.chemin).toEqual(['Proposer mon bar']);

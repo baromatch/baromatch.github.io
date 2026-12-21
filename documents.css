@@ -48,6 +48,7 @@
 .maquette img { width: 100%; height: auto; }
 .maquette__photo { container-type: inline-size; position: relative; isolation: isolate; align-self: center; width: min(58vw, 300px); margin: 40px 0 -60px; transform: rotate(5deg); }
 .maquette__version { position: absolute; left: 22%; right: 21%; top: 12.6%; margin: 0; color: var(--nuit); font-size: 20cqi; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.82; letter-spacing: -0.04em; mix-blend-mode: multiply; }
+.maquette__marque { position: absolute; left: 22%; bottom: 21.4%; width: 38%; height: auto; fill: var(--nuit); stroke: none; mix-blend-mode: multiply; }
 .maquette__ecran { container-type: inline-size; display: flex; flex-direction: column; order: -1; align-items: flex-start; gap: 18px; margin: 0 var(--marge); }
 .maquette__encre { width: 100%; }
 .maquette .titre__h { font-size: 28.6cqi; }
@@ -57,6 +58,7 @@
   .maquette { container-type: inline-size; position: relative; isolation: isolate; display: block; width: min(98vw, (100svh - 130px) * 0.678, 440px); margin: 2px auto -44px; }
   .maquette__photo { container-type: normal; position: static; isolation: auto; width: auto; margin: 0; transform: none; }
   .maquette__version { left: 21.4%; right: 20.6%; top: 11.6%; padding-bottom: 1cqi; border-bottom: 0.7cqi solid var(--nuit); font-size: 4cqi; font-weight: 750; font-stretch: 100%; font-variation-settings: normal; line-height: 1.3; letter-spacing: -0.01em; }
+  .maquette__marque { display: none; }
   .maquette__ecran { container-type: normal; position: absolute; left: 21.4%; right: 20.6%; top: 16.4%; bottom: 20.2%; justify-content: space-between; align-items: stretch; margin: 0; }
   .maquette__encre { color: var(--nuit); mix-blend-mode: multiply; }
   .maquette .titre__h { margin: 0 0 0 -0.4cqi; font-size: 23.1cqi; line-height: 0.8; }

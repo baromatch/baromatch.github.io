@@ -165,14 +165,14 @@
     "finiSuite": "Les matchs de ce soir sont terminés. La suite commence demain, juste en dessous.",
     "toutesLesVilles": "Toutes les villes",
     "ensuite": "La semaine d’après",
-    "tete": "{matchs} en sept jours",
-    "heureDeParis": "Heure de Paris",
+    "tete": "{matchs} en sept jours, à l’heure de Paris.",
     "auJour": { "soir": "ce soir", "jour": "aujourd’hui" },
     "avantLeJour": { "soir": "Ce soir", "jour": "Aujourd’hui" },
     "piles": {
       "_lisezMoi": "Les sept piles de sous-bocks de « La semaine » et de « Ce soir » (generateur/semaine.mjs). « dit » et « ditUn » sont lus à voix haute : {heure} vaut « à 21:00 », ou rien quand l’heure n’est pas confirmée.",
       "titre": "Les sept jours",
       "pasDeMatch": "pas de match",
+      "duAu": "du {debut} au {fin}",
       "dit": "{jour}, {matchs}, le premier{heure}, {match}",
       "ditUn": "{jour}, {matchs}{heure}, {match}",
       "statuts": { "reporte": "match reporté", "annule": "match annulé" }

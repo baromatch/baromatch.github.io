@@ -186,7 +186,7 @@ html:not([data-tablee], [data-demande]) .pose :is(.tablee__etat, .demande__etat)
   /* La photo du carton s’efface : le sous-bock devient un cercle, et ses mots prennent la couleur du système, sans se multiplier. */
   .rond { border: 2px solid CanvasText; }
   .rond::before, .rond::after { content: none; }
-  .rond .encre, :is(.perdu__titre, .bar-lien__titre) { mix-blend-mode: normal; }
+  .rond .encre, .visages :is(.perdu__titre, .bar-lien__titre) { mix-blend-mode: normal; }
   .rond text { fill: CanvasText; }
   .rond circle { stroke: CanvasText; }
   .pose { border: 1px solid CanvasText; }

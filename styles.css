@@ -1107,7 +1107,7 @@ body{ --bandeau: max(2rem, 1.5813rem + 12px); }
 footer.pied{ padding-top: 16px; padding-bottom: 40px; }
 .pied__tete{ gap: 8px 16px; }
 .pied__signe{ display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
-.pied__sb{ --sb: 7.5rem; display: grid; place-items: center; flex: none; transform: rotate(-6deg); }
+.pied__sb{ --sb: 7.5rem; display: grid; place-items: center; flex: none; margin-left: max(0px, calc(var(--sb) * 0.1 - var(--gouttiere))); transform: rotate(-6deg); }
 .pied__sb > *{ grid-area: 1 / 1; }
 /* Le sous-bock du pied est la photo du carton (img/carton, comme sur les scènes) ; le dessin n’y imprime que ses mots et son
    liseré. La face de la photo a 83,4 % de sa largeur, son centre à 50 % et 43,8 % ; la photo reste droite sous le texte penché :

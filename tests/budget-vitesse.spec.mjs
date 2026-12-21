@@ -222,7 +222,9 @@ const PAGES = [
   // tout ; sans elles, la page pèse moins qu’avant), et carton.css, la feuille commune des pages de carton (19 Ko, 5 compressés). L’image du
   // premier écran fait 12 Ko ; les trois autres (la façade ouverte, la porte qui s’ouvre, la salle) partent après elle (fetchpriority="low").
   // Mesuré (Ko) : 11 requêtes, 188 transférés, CSS 98, images 47. Seuils : 11, 190, 99, 48 ; le plafond du site au premier chargement, 200, tient.
-  { nom: 'À propos', chemin: '/a-propos.html', budget: { requetes: 11, transfere: 190, js: 0, css: 99, images: 48 } },
+  // 23 décembre 2026, après le premier jury : trois portes nommées, le mot du fondateur en deux tailles, un écran court qui garde le bar grand
+  // (a-propos.css, 21,5 Ko), et carton.css (19,7 Ko) : CSS 100 ; le seuil du CSS passe de 99 à 101. Le reste ne bouge pas.
+  { nom: 'À propos', chemin: '/a-propos.html', budget: { requetes: 11, transfere: 190, js: 0, css: 101, images: 48 } },
   // 21 décembre 2026, Presse passe sur la table, sous la lampe : la photo du kit (39 Ko), puis les petites photos du fond (le bois, le
   // sous-bock, les deux cartes : 22 Ko) à la place de feuille.css, de feuille.js et des écrans qui arrivaient trop tôt. Mesuré : 13
   // requêtes, 206 Ko transférés (226 permis avant), JS 2,3 (« Copier », le film dans sa carte), CSS 104 (carton.css, commune), images 61

@@ -74,7 +74,7 @@ export const raisDeLaSoiree = () => LUMIERES.flat().map((n) => {
 }).join('\n');
 
 // Un disque de club inventé, posé dans le dessin du sous-bock ; ses identifiants prennent celui du sous-bock devant.
-const disque = (cle, x, prefixe) => insigneDeFiche(CLUBS_DE_DEMO.find((c) => c.cle === cle).fiche, { taille: 58, fond: 'light' })
+const disque = (cle, x, prefixe) => insigneDeFiche(CLUBS_DE_DEMO.find((c) => c.cle === cle).fiche, { taille: 44, fond: 'light' })
   .replace(/^<svg[^>]*?(viewBox="[^"]*")[^>]*>/, `<svg x="${x}" y="34" width="52" height="52" $1>`)
   .replace(/ id="/g, ` id="${prefixe}-`).replace(/url\(#/g, `url(#${prefixe}-`).replace(/href="#/g, `href="#${prefixe}-`);
 

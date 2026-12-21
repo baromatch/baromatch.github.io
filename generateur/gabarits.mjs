@@ -86,9 +86,14 @@ const avecLePartage = (corps, { partage, titre, chemin, textesDuPartage }) => {
 // sauf sur une page qui s’imprime (affiche.css) : sa feuille d’impression masque tout sauf l’affiche, et un <use> ne
 // dessine rien quand sa planche est masquée. Les identifiants des insignes de la page (le corps et le pied) sont uniques
 // (identifiantsUniques).
-export const page = ({ cadre, marque, avecPresse, titre, description, chemin, indexable, jsonld, corps, image, partage, scripts, feuilles, langue = 'fr', textesDuPartage }) => {
+// La tête commune (la phrase de Baromatch et « Me prévenir ») et ses deux colonnes à l’ordinateur ont leur feuille,
+// regarder-tete.css, que seules les pages qui portent cette tête chargent (match, « Ce soir », club, arrondissement) :
+// « La semaine » et les compétitions gardent leur poids (21 décembre 2026).
+export const FEUILLE_DE_LA_TETE = '/regarder-tete.css';
+export const page = ({ cadre, marque, avecPresse, titre, description, chemin, indexable, jsonld, corps, image, partage, scripts, feuilles: propres, langue = 'fr', textesDuPartage }) => {
+  const feuilles = [...(/ class="regarder-quoi[" ]/.test(corps) ? [FEUILLE_DE_LA_TETE] : []), ...(propres ?? [])];
   const avecSonPartage = avecLePartage(corps, { partage, titre, chemin, textesDuPartage });
-  const contenu = (feuilles ?? []).includes('/affiche.css') ? avecSonPartage : partagerLesDessins(avecSonPartage);
+  const contenu = feuilles.includes('/affiche.css') ? avecSonPartage : partagerLesDessins(avecSonPartage);
   const action = pageDuGenerateurAvecLAction(chemin, marque);
   return identifiantsUniques(insecables(`${tete({ titre, description, chemin, indexable, jsonld, image, partage, scripts, feuilles, langue, mesure: lireLaMesure(marque) })}${entete(cadre, { chemin, action, cible: cibleDeLAction(contenu), langue })}
 

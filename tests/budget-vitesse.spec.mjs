@@ -185,6 +185,9 @@ const MAINTENANT_REEL = Date.parse('2026-12-21T15:30:00Z');
 // l’événement « load », mesure 7 requêtes, 167 Ko transférés (173 la semaine pleine), JS 15, CSS 73, l’image fixe 24 ;
 // sous les plafonds du site, 180 Ko et 16 Ko de JS. La scène 3D (accueil-scene.js, 57 Ko, 21 Ko compressés, pour 60 au plus) et l’écran de démonstration
 // (32 Ko) ne partent qu’après : ils ont leur budget à eux (« apres »), et la page s’affiche entière sans eux.
+// 21 décembre 2026, le récit de la soirée (B2) : la scène 3D quitte l’accueil. Après « load » et le premier affichage ne
+// partent que la feuille et le script du récit (accueil-soiree.css et .js, 2 requêtes, 3 Ko de script compressé) ; les écrans
+// de l’appli et le film attendent d’être près de l’écran. Le budget « apres » garde ses plafonds (le script compte sous « scene »).
 const PAGES = [
   { nom: 'accueil', chemin: '/', budget: { requetes: 7, transfere: 170, js: 16, css: 74, images: 25 }, apres: { requetes: 3, scene: 60, images: 33 } },
   { nom: 'accueil, une semaine pleine (25 matchs)', chemin: '/', semainePleine: true, budget: { requetes: 7, transfere: 177, js: 16, css: 74, images: 25 }, apres: { requetes: 3, scene: 60, images: 33 } },
@@ -366,15 +369,26 @@ for (const [rang, { nom, marque, plus }] of MESURES.entries()) {
 }
 
 // La scène 3D de l’accueil ne se demande jamais avec « Réduire les animations », en économie de données ni sans WebGL
-// (la règle écrite du budget de vitesse) : l’image fixe reste, et rien d’autre ne part après « load ».
-for (const [nom, options, avant] of [
-  ['« Réduire les animations »', { reducedMotion: 'reduce' }, null],
-  ['l’économie de données', {}, () => { Object.defineProperty(navigator, 'connection', { value: { saveData: true }, configurable: true }); }],
-  ['un navigateur sans WebGL', {}, () => { delete window.WebGLRenderingContext; delete window.WebGL2RenderingContext; }],
+// (la règle écrite du budget de vitesse). Depuis le 21 décembre 2026, l’accueil n’a plus de scène WebGL : le récit de la
+// soirée est en CSS. Le test garde la même garde, et la serre : la scène n’est jamais demandée, personne ne demande WebGL,
+// le film ne part de lui-même ni avec « Réduire les animations » ni en économie de données (il attend un toucher), et les
+// images fixes restent (la pile de sous-bocks, l’affiche du film). Avec « Réduire les animations », le récit reste immobile.
+for (const [nom, options, avant, { filmSeul, recitVivant }] of [
+  ['« Réduire les animations »', { reducedMotion: 'reduce' }, null, { filmSeul: false, recitVivant: false }],
+  ['l’économie de données', {}, () => { Object.defineProperty(navigator, 'connection', { value: { saveData: true }, configurable: true }); }, { filmSeul: false, recitVivant: true }],
+  ['un navigateur sans WebGL', {}, () => { delete window.WebGLRenderingContext; delete window.WebGL2RenderingContext; }, { filmSeul: true, recitVivant: true }],
 ]) {
   test(`l’accueil avec ${nom} : la scène 3D n’est jamais demandée, l’image fixe reste`, async ({ browser }) => {
     const contexte = await browser.newContext({ viewport: { width: 412, height: 823 }, deviceScaleFactor: 1.75, isMobile: true, hasTouch: true, ...options });
     if (avant) await contexte.addInitScript(avant);
+    await contexte.addInitScript(() => {
+      const dOrigine = HTMLCanvasElement.prototype.getContext;
+      window.__webgl = 0;
+      HTMLCanvasElement.prototype.getContext = function (type, ...reste) {
+        if (/webgl/i.test(String(type))) window.__webgl += 1;
+        return dOrigine.call(this, type, ...reste);
+      };
+    });
     const onglet = await contexte.newPage();
     const demandes = [];
     onglet.on('request', (r) => demandes.push(new URL(r.url()).pathname));
@@ -382,7 +396,26 @@ for (const [nom, options, avant] of [
     await onglet.waitForLoadState('networkidle');
     await onglet.waitForTimeout(1500);
     expect(demandes).not.toContain('/accueil-scene.js');
-    expect(await onglet.evaluate(() => document.documentElement.dataset.scene)).toBe('fixe');
+    // La pile de sous-bocks du premier écran : une image fixe, dessinée dans la page.
+    await expect(onglet.locator('.ici__objet svg').first()).toBeVisible();
+    // Le récit : vivant seulement sans « Réduire les animations ».
+    await expect(onglet.locator('[data-soiree]')).toHaveClass(recitVivant ? /est-vivante/ : /^(?!.*est-vivante)/);
+    // Le film : on descend jusqu’à lui, son affiche se montre ; la vidéo ne part d’elle-même que si rien ne la retient.
+    const film = onglet.locator('figure.film3d');
+    await film.scrollIntoViewIfNeeded();
+    await onglet.waitForTimeout(2500);
+    const affiche = film.locator('img');
+    await expect(affiche).toBeVisible();
+    expect(await affiche.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
+    const videos = demandes.filter((chemin) => chemin.startsWith('/img/film-3d/') && /\.(webm|mp4)$/.test(chemin));
+    if (filmSeul) expect(videos.length).toBeGreaterThan(0);
+    else {
+      expect(videos).toEqual([]);
+      await expect(film.locator('[data-film-bouton]')).toBeVisible();
+      await expect(film.locator('[data-film-bouton]')).toHaveText('Lire le film');
+    }
+    expect(demandes).not.toContain('/accueil-scene.js');
+    expect(await onglet.evaluate(() => window.__webgl)).toBe(0);
     await contexte.close();
   });
 }

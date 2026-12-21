@@ -2,7 +2,7 @@
 // Trois impressions : la marque (le carton nu : sa phrase est du texte HTML posé dessus, dans le pied), un match vrai (ses deux disques, son jour, son heure)
 // et l’exemple de l’album (son numéro, son bar inventé). Le dessin est un SVG : chaque couleur est un attribut, jamais un
 // style (la politique de sécurité des pages n’en laisse passer aucun). Il est décoratif : les mots sont toujours à côté.
-import { insigne } from './insigne.mjs';
+import { insigne, TAILLES } from './insigne.mjs';
 
 const PAPIER = '#E9DFC8';
 const LISERE = '#F3EBD9';
@@ -20,17 +20,16 @@ export const sousBock = ({ id, a = BORD, b = BORD, haut = '', bas = '', dedans =
 export const sousBockDeMarque = (id, { classe = '' } = {}) => sousBock({ id, classe, haut: 'Baromatch', bas: 'baromatch.fr' });
 
 const jourCourt = (debut, langue) => new Intl.DateTimeFormat(langue === 'en' ? 'en-GB' : 'fr-FR', { timeZone: 'Europe/Paris', weekday: 'short', day: 'numeric', month: 'short' }).format(debut);
-// Un disque de club, posé dans le dessin du sous-bock (le même dessin que partout ailleurs, à sa place et à sa taille).
-// Ses identifiants prennent celui du sous-bock devant : la page qui dessine aussi ce club à la même taille (la page du
-// club, sa liste) ne les voit jamais deux fois, comme le pied avec « pied- » (21 décembre 2026).
-const pose = (svg, x, y, t, prefixe) => svg
-  .replace(/^<svg[^>]*?(viewBox="[^"]*")[^>]*>/, `<svg x="${x}" y="${y}" width="${t}" height="${t}" $1>`)
-  .replace(/ id="/g, ` id="${prefixe}-`).replace(/url\(#/g, `url(#${prefixe}-`).replace(/href="#/g, `href="#${prefixe}-`);
+// Un disque de club, posé dans le dessin du sous-bock : le dessin même de la liste (30 px, le fond du jour), déplacé et
+// agrandi par son cadre. La page qui dessine aussi ce club dans sa liste le partage avec elle (partagerLesDessins : une
+// seule fois par page, un <use> ici) ; ses identifiants ne servent ainsi jamais deux fois (21 décembre 2026 : le dessin
+// « grand » à 58 px pesait 6,5 Ko par disque, en double de la liste).
+const pose = (svg, x, y, t) => `<g transform="translate(${x} ${y})">${svg.replace(/^(<svg class="insigne") width="\d+" height="\d+"/, `$1 width="${t}" height="${t}"`)}</g>`;
 
 // Le sous-bock d’un match vrai : ses deux disques, son nom court, son jour sur le bord. a, b : une couleur vive de chaque
 // club (tableau.mjs, couleurVive) ; sans elles, le tour reste en carton. Sans disque connu pour les deux clubs, pas d’objet.
 export const sousBockDuMatch = (match, { id = 'sb-match', a, b, langue = 'fr', classe = '' } = {}) => {
-  const [da, db] = [match.domicile, match.exterieur].map((club) => insigne(club, { taille: 58, fond: 'light' }));
+  const [da, db] = [match.domicile, match.exterieur].map((club) => insigne(club, { taille: TAILLES.liste, fond: 'light' }));
   if (!da || !db) return '';
   const nom = `${match.domicile.court} – ${match.exterieur.court}`;
   const noms = nom.length <= 19
@@ -38,6 +37,6 @@ export const sousBockDuMatch = (match, { id = 'sb-match', a, b, langue = 'fr', c
     : `${ligneDuSousBock('sb__nom', 124, match.domicile.court, { n: 19, max: 150 })}${ligneDuSousBock('sb__nom', 140, match.exterieur.court, { n: 17, max: 138 })}`;
   return sousBock({
     id, classe, ...(a && b ? { a, b } : {}), haut: jourCourt(match.debut, langue), bas: 'Baromatch',
-    dedans: `${pose(da, 43, 40, 56, id)}${pose(db, 101, 40, 56, id)}${noms}`,
+    dedans: `${pose(da, 43, 40, 56)}${pose(db, 101, 40, 56)}${noms}`,
   });
 };

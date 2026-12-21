@@ -265,7 +265,7 @@ export const corpsDuMatch = (match, recu) => {
 <h2 id="titre-passe">${e(passe ? t.passe : t.plusAnnonce)}</h2>
 ${suite}
 </section>
-${sommaire([...liens, semaine])}`],
+${sommaire([...liens, semaine])}`, recu.liste ? `<div class="chap">\n${recu.liste}\n</div>` : ''],
     })}`;
   }
   const soiree = surLesDeuxPages(match.statut ? commentCaMarche(textes, marque) : soireeEnQuatre(match, textes, voix));

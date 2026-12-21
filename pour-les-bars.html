@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- La politique, règle par règle : tests/pour-les-bars.spec.mjs (POLITIQUE), qui donne aussi l’empreinte du style. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-DKn0cY0vRYzmxDfLn42bzJDh5rDzsdizIlFHPvgOpMY='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-+zd0aMUWzUrbQucQAl9Bw0dGBzpA1pDeNp+HfHloick='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>Les soirs de match, ton bar sur Baromatch — Pour les bars</title>
 <meta name="description" content="Baromatch montre ton bar aux fans qui cherchent où regarder le match et garde leurs places. Gratuit pendant le lancement. Propose ton bar.">
 <meta name="robots" content="max-image-preview:large">
@@ -36,8 +36,8 @@
 .chapo { max-width: 34rem; margin: 14px 0 0; font-size: 1.0625rem; line-height: 1.45; }
 .pour-bars .scene__fixe { display: block; padding-bottom: 20px; background: var(--nuit); animation: none; }
 .ouverture-bars__titre { margin: 8px 0 0; font-size: calc(19cqi + (1rem - 16px) * 2.7); line-height: 0.88; letter-spacing: -0.03em; }
-.ouverture-bars__titre span + span, :lang(en) .ouverture-bars__titre span:first-child { font-size: 0.71em; }
-:lang(en) .ouverture-bars__titre span + span { font-size: 1em; }
+.ouverture-bars__titre span + span, :lang(en) .ouverture-bars__titre span:first-child { font-size: 0.68em; letter-spacing: -0.015em; }
+:lang(en) .ouverture-bars__titre span + span { font-size: 1em; letter-spacing: inherit; }
 .devanture { position: relative; isolation: isolate; width: auto; height: min(clamp(9.5rem, calc(100svh - 31.6rem), 22rem), 85vw); aspect-ratio: 1200 / 1020; margin: 8px 50% 0; transform: translateX(-50%); }
 :lang(en) .devanture { height: min(clamp(9.5rem, calc(100svh - 32.8rem), 22rem), 85vw); }
 .devanture :is(img, svg) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 0 50%; }
@@ -129,7 +129,7 @@
   "isPartOf": {"@id": "https://baromatch.fr/#site"}, "breadcrumb": {"@id": "https://baromatch.fr/pour-les-bars.html#fil"}, "mainEntity": [
    {"@type": "Question", "name": "Et si un fan ne vient pas\u00a0?", "acceptedAnswer": {"@type": "Answer", "text": "Tu fixes jusqu’à quand une place est gardée\u00a0: le coup d’envoi, 15 ou 30\u00a0minutes après. À cette heure, une place dont l’arrivée n’est pas validée est libérée, et l’Historique compte l’absent."}},
    {"@type": "Question", "name": "Mes clients doivent télécharger une appli\u00a0?", "acceptedAnswer": {"@type": "Answer", "text": "Pour garder une place, oui\u00a0: l’appli Baromatch, gratuite, sur iPhone et Android, bientôt sur l’App Store et Google Play. Pour entrer, non\u00a0: ceux qui n’ont pas l’appli ou pas de réservation entrent comme d’habitude, et ton équipe les compte avec «\u00a0Sans réservation\u00a0», sans compte ni nom."}},
-   {"@type": "Question", "name": "Combien ça coûte\u00a0?", "acceptedAnswer": {"@type": "Answer", "text": "Pour ton bar\u00a0: gratuit pendant le lancement, sans engagement. Aucun paiement tant que tu n’as pas accepté un tarif, et tu arrêtes quand tu veux. Gratuit pour tes clients\u00a0: ce qu’ils prennent au bar, ils le paient au bar."}},
+   {"@type": "Question", "name": "Combien ça coûte\u00a0?", "acceptedAnswer": {"@type": "Answer", "text": "Pour ton bar\u00a0: gratuit pendant le lancement, sans engagement. Aucun paiement tant que tu n’as pas accepté un tarif, et tu arrêtes quand tu veux. Pour tes clients, Baromatch est gratuit\u00a0: ce qu’ils prennent au bar, ils le paient au bar."}},
    {"@type": "Question", "name": "De quoi j’ai besoin\u00a0?", "acceptedAnswer": {"@type": "Answer", "text": "Pour la porte, l’appli Baromatch sur un téléphone, iPhone ou Android. Sans l’appli, tu valides un pass depuis la page Scan de la Console, avec ton compte de patron, en tapant le code du fan. Pour la Console, un navigateur suffit, sur ordinateur ou sur téléphone\u00a0: rien à installer. On t’explique comment installer l’appli quand on te répond."}},
    {"@type": "Question", "name": "Je peux mettre une offre sur une boisson\u00a0?", "acceptedAnswer": {"@type": "Answer", "text": "L’offre du soir est la tienne\u00a0: c’est toi qui la décides et qui la sers. Tu écris un titre et un prix\u00a0: les fans la voient sur la fiche de ton bar, dans l’appli. Sous une offre qui parle d’alcool, l’appli affiche «\u00a0L’abus d’alcool est dangereux pour la santé, à consommer avec modération.\u00a0»"}},
    {"@type": "Question", "name": "Que deviennent les données\u00a0?", "acceptedAnswer": {"@type": "Answer", "text": "Celles des fans\u00a0: tu ne vois jamais leur e-mail, et ton Historique ne garde que des totaux. Ce que tu écris dans le formulaire sert seulement à te répondre\u00a0: tout est expliqué dans la page confidentialité."}}
@@ -319,7 +319,7 @@
         </details>
         <details class="question">
           <summary>Combien ça coûte&nbsp;?</summary>
-          <p>Pour ton bar&nbsp;: gratuit pendant le lancement, sans engagement. Aucun paiement tant que tu n’as pas accepté un tarif, et tu arrêtes quand tu veux. Gratuit pour tes clients&nbsp;: ce qu’ils prennent au bar, ils le paient au bar.</p>
+          <p>Pour ton bar&nbsp;: gratuit pendant le lancement, sans engagement. Aucun paiement tant que tu n’as pas accepté un tarif, et tu arrêtes quand tu veux. Pour tes clients, Baromatch est gratuit&nbsp;: ce qu’ils prennent au bar, ils le paient au bar.</p>
         </details>
         <details class="question">
           <summary>De quoi j’ai besoin&nbsp;?</summary>

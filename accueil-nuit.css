@@ -242,8 +242,8 @@ body > .pied { position: relative; z-index: 2; }
 .portes:last-of-type { margin-bottom: 40px; padding-bottom: 26px; border-radius: 0 0 2px 2px; box-shadow: 10px 18px 34px rgba(0, 0, 0, 0.6); clip-path: inset(0 -60px -60px); }
 .portes a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--texte); text-underline-offset: 4px; }
 
-/* Les grands écrans : les mots à gauche, l’objet à droite, sur la marge du cadre. */
-@media (min-width: 900px) {
+/* Les grands écrans, et le téléphone couché : « Ici. » à gauche, les mots à droite. */
+@media (min-width: 900px), (min-width: 640px) and (max-height: 500px) {
   .ici { --f: min((100vw - 2 * var(--marge) - 452px) / 1.132, (100 * var(--vh) - var(--tete, 80px) - 232px) / 1.245, 660px); display: grid; grid-template-columns: calc(var(--f) * 1.132) minmax(0, 1fr); grid-template-rows: 1fr repeat(5, auto); column-gap: clamp(40px, 6.4vw, 96px); align-items: end; padding: calc(var(--tete, 80px) + 20px) var(--marge) 34px; }
   .ici::before { background: linear-gradient(rgba(10, 11, 16, 0) calc(100% - 230px), var(--nuit) calc(100% - 20px)), radial-gradient(44vw 60vh at calc(var(--marge) + var(--f) * 0.74) calc(var(--tete, 80px) + var(--f) * 0.34), rgba(255, 208, 150, 0.25), rgba(255, 208, 150, 0)), radial-gradient(82vw 1050px at calc(var(--marge) + var(--f) * 0.78) calc(var(--tete, 80px) + var(--f) * 0.42), rgba(10, 11, 16, 0) 14%, rgba(10, 11, 16, 0.5) 52%, rgba(10, 11, 16, 0.8) 82%, rgba(10, 11, 16, 0.9)), var(--bois) 30% -60px / var(--planche) auto, var(--nuit); }
   /* D’un bar tout près, la lumière de sa fenêtre tombe sur la table, à droite : sa lumière seulement, douce, immobile. */
@@ -266,6 +266,11 @@ body > .pied { position: relative; z-index: 2; }
   .souvenir .attente__ligne { flex-direction: row; align-items: flex-end; }
   .souvenir .attente__champ { flex: 1; min-width: 0; }
 }
+
+@media (max-width: 899.98px) and (min-width: 640px) and (max-height: 500px) {
+  .ici { --f: calc((100 * var(--vh) - var(--tete, 109px) - 30px) / 1.245); column-gap: 36px; padding-top: calc(var(--tete, 109px) + 8px); }
+  .ici__phrase { margin-bottom: 14px; font-size: 1.0625rem; }
+  .ligne { margin-top: 12px; font-size: 0.875rem; }
 }
 
 /* Texte agrandi : la question sur toute la largeur, « Ici. » plus petit, à droite. */

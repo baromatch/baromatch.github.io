@@ -4,7 +4,7 @@
   "/agenda/": {
    "type": "agenda",
    "cle": "agenda",
-   "empreinte": "_1S0ywNwRV7E0SJI2QmznQ",
+   "empreinte": "X3-l77Hl3tdH1NoNII97hg",
    "change": "2026-12-21",
    "indexable": true,
    "bars": []
@@ -159,6 +159,13 @@
     "court": "Paris FC",
     "nom": "Paris FC"
    }
+  },
+  "/agenda/partage.jpg": {
+   "type": "partage",
+   "cle": "agenda",
+   "empreinte": "rbdRUPvXoGYse11MPYgvFw",
+   "change": "2026-12-21",
+   "indexable": false
   },
   "/agenda/psg.ics": {
    "type": "calendrier",

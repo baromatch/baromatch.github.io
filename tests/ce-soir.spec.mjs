@@ -115,7 +115,7 @@ test('les données structurées : la page, son fil, la liste des matchs de ce so
   // Les soirées (Event) restent sur les pages des matchs et des bars : une page de liste n’en répète aucune.
   expect(deType(p, 'Event')).toEqual([]);
   expect(deType(p, 'SportsEvent')).toEqual([]);
-  expect(p.contenu.split('<body>')[0]).not.toMatch(/Pinte|Menu burger|offre/i);
+  expect(p.contenu.split(/<body[^>]*>/)[0]).not.toMatch(/Pinte|Menu burger|offre/i);
 });
 
 test('un jour sans vrai bar : noindex, les matchs du jour et les suivants vers leurs pages, les villes, la liste d’attente', async () => {
@@ -409,7 +409,7 @@ test('les places : seulement l’appli ouverte, quand les listes les donnent, à
   expect(carte(p, 'Le Comptoir du Canal')).not.toContain('regarder-carte__places');
   expect(carte(p, 'Le Café des Sports')).not.toContain('regarder-carte__places');
   // Aucun nombre dans la tête de la page ni dans ses données structurées : il change d’un passage à l’autre.
-  expect(p.contenu.split('<body>')[0]).not.toMatch(/places? à réserver|\b12 places\b/);
+  expect(p.contenu.split(/<body[^>]*>/)[0]).not.toMatch(/places? à réserver|\b12 places\b/);
   // L’appli fermée : aucun nombre, même donné par les listes.
   const fermee = await ceSoir({ source, maintenant: '2026-10-23T17:17:00Z' });
   expect(fermee.contenu).not.toContain('regarder-carte__places');

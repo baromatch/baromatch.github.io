@@ -1,26 +1,21 @@
-/* À propos, « Pousse la porte » (22 décembre 2026) : un bar en carton, la nuit. Au défilement sa porte s’ouvre, image par
-   image, la caméra s’approche et s’arrête sur le seuil ; la lumière qui sort s’étale sur la table, porte la phrase de la
-   page, et devient son papier. Après styles.css et carton.css (la table, la feuille).
-   D’abord l’image fixe, entière : sans animation liée au défilement, avec « Réduire les animations » ou le texte agrandi,
-   la porte est ouverte et rien ne bouge. Le mouvement vient après, en transform et opacity seulement.
-   La page est un conteneur : ses seuils sont en rem, ils suivent la taille du texte (tests/pages-du-jour.spec.mjs).
-   Repère des images : celui de la caméra, 1400 × 1120 ; le milieu de la porte est à 47,52 % et 47,5 %, son seuil à 64 %. */
-
+/* À propos, « Pousse la porte » : un bar en carton, la nuit. Au défilement sa porte s’ouvre, la caméra s’arrête sur le seuil, la
+   lumière porte la phrase de la page et devient son papier. D’abord l’image fixe, entière (sans défilement animé, mouvement
+   réduit, texte agrandi) ; puis le mouvement, en transform et opacity. Les seuils sont en rem : ils suivent la taille du texte.
+   Repère des images : la caméra, 1400 × 1120 ; milieu de la porte à 47,52 % et 47,5 %, seuil à 64 %. (tests/apropos.spec.mjs) */
 .carton .entete { position: static; }
 .apropos { container: apropos / inline-size; }
 .apropos .chap, .apropos .nappe .page { container: colonne / inline-size; }
 
 /* ---------- La porte : l’image fixe ---------- */
-/* --l : la largeur de l’image de la caméra (889 px au plus : jamais plus grande que ses pixels) ; --fin : cette largeur une fois
-   sur le seuil ; --x et --y : où est la porte ; --cy : où elle arrive ; --a et --pente : l’ouverture de la lumière ;
-   --ecart : du seuil à la première ligne de la phrase. */
+/* --l : la largeur de l’image (850 px au plus : jamais plus grande que ses pixels) ; --fin : cette largeur sur le seuil ; --x, --y :
+   où est la porte ; --cy : où elle arrive ; --a, --pente : l’ouverture de la lumière ; --ecart : du seuil à la phrase. */
 .porte { --l: min(132vw, 850px); --fin: var(--l); --x: 50vw; --y: calc(var(--l) * 0.364 + 6px); --cy: var(--y); --a: 36.7deg; --pente: 1.34; --ecart: max(58px, var(--fin) * 0.066); position: relative; background: var(--nuit); color: var(--blanc-nuit); }
 .porte__scene { position: relative; overflow: hidden; padding-top: calc(var(--cy) + var(--fin) * 0.1314 + var(--ecart)); }
 .porte__salle, .porte__facade { position: absolute; left: calc(var(--x) - var(--l) * 0.4752); top: calc(var(--y) - var(--l) * 0.38); width: var(--l); aspect-ratio: 5 / 4; transform-origin: 47.52% 47.5%; }
 .porte__scene img { position: absolute; max-width: none; }
 .porte__salle img { left: 37.857%; top: 13.393%; width: 19.286%; height: 57.143%; }
-/* Dessous, toujours là et toujours peinte : la façade porte ouverte (.porte__ouverte), l’image fixe. Dessus, tant que la porte n’est
-   pas ouverte, ce qui la cache : la même image deux fois, le mur percé à la porte et à l’imposte, et la porte fermée. */
+/* Dessous, toujours peinte : la façade porte ouverte. Dessus, tant qu’elle ne l’est pas, ce qui la cache : la même image deux fois,
+   le mur (percé à la porte et à l’imposte) et la porte fermée. */
 .porte__ouverte, .porte__mur, .porte__fermee { left: 9.286%; top: 0; width: 81.429%; height: 100%; }
 .porte__mur { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 39.25% 30.76%, 54.61% 30.4%, 54.43% 63.48%, 39.56% 64.06%, 39.25% 30.76%, 0 0, 39.4% 22.05%, 54.5% 21.85%, 54.42% 26.38%, 39.5% 26.6%, 39.4% 22.05%, 0 0); }
 .porte__fermee { clip-path: polygon(39.25% 21%, 54.61% 21%, 54.43% 63.48%, 39.56% 64.06%); }
@@ -33,13 +28,12 @@
 
 .porte__enseigne { position: absolute; inset: 0; width: 100%; height: 100%; }
 .porte__enseigne text { fill: #14151F; fill-opacity: 0.9; font-family: "Bricolage Grotesque", "Bricolage repli", sans-serif; font-size: 50px; font-weight: 800; font-stretch: 80%; font-variation-settings: "opsz" 96; letter-spacing: -0.02em; text-anchor: middle; }
-/* La lumière qui sort : un éventail, du pied du seuil au papier de la page, dont les bords s’adoucissent en s’éloignant ; à
-   gauche, l’ombre du battant. Dedans, une nappe claire qui avance vers nous ; tout près du seuil, la chaleur de la salle. */
+/* La lumière : un éventail, du pied du seuil au papier de la page, aux bords de plus en plus doux ; à gauche, l’ombre du battant.
+   Dedans, une nappe claire qui avance vers nous, et la chaleur de la salle près du seuil. */
 .porte__lumiere { --masque: conic-gradient(at 47.83% 0.25%, #000 calc(268.8deg - var(--a)), transparent calc(271.2deg - var(--a))), conic-gradient(at 52.58% 1.62%, transparent calc(88.8deg + var(--a)), #000 calc(91.2deg + var(--a))), conic-gradient(at 47.69% 4.31%, #000 255deg, transparent 261deg); position: absolute; left: -95.357%; top: 63.571%; width: 285.714%; height: 142.857%; overflow: hidden; clip-path: polygon(48.08% 2.12%, 52.58% 1.62%, 100% 36%, 100% 100%, 0 100%, 0 20%, 47.69% 4.31%); -webkit-mask-image: var(--masque); mask-image: var(--masque); -webkit-mask-composite: source-in; mask-composite: intersect; }
 .porte__lumiere div { height: 100%; background: linear-gradient(var(--papier) 84%, #F6D9B2 91%, rgba(222, 170, 110, 0.5) 96%, rgba(190, 140, 90, 0)); }
 .porte__lumiere::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(255, 205, 142, 0.72) 1.8%, rgba(255, 222, 178, 0.42) 5%, rgba(255, 236, 210, 0) 12%); }
-/* La phrase prend la forme de la lumière : ses lignes s’élargissent avec elle ; plus bas, là où la lumière tient toute la
-   largeur, son papier descend aussi loin que la phrase. */
+/* La phrase prend la forme de la lumière ; son papier descend aussi loin qu’elle. */
 .manchette.porte__phrase { position: relative; margin: 0; padding: 0 max(var(--gouttiere), calc((100vw - 1128px) / 2)) 34px; background: linear-gradient(transparent calc((50vw - var(--fin) * 0.0614) / var(--pente) - var(--ecart) + 30px), var(--papier) 0); color: var(--nuit); font-size: clamp(1.75rem, 9.2vw, 3rem); line-height: 1; letter-spacing: -0.03em; text-align: center; text-wrap: wrap; }
 .porte__phrase span { display: block; }
 .porte__phrase span + span { margin-top: 0.18em; }
@@ -50,7 +44,7 @@
 .apropos__ouverture { position: relative; z-index: 1; padding-top: 12px; padding-bottom: 26px; }
 .apropos__ouverture .surtitre { margin: 0; color: inherit; font-size: 0.9375rem; font-weight: 700; line-height: 1.4; letter-spacing: 0; }
 .apropos__titre > span + span { margin-top: 0.04em; }
-/* Une ligne reste une ligne dans la police de secours, plus large : rien ne bouge quand la vraie arrive (texte agrandi, elle se coupe). */
+/* Une ligne, même dans la police de secours, plus large : rien ne bouge quand la vraie arrive. */
 @container apropos (min-width: 20rem) { .apropos__titre > span { white-space: nowrap; } }
 .apropos__mots { margin-top: 14px; }
 @media (min-width: 600px) { .apropos__mots .scene__phrase { max-width: 34em; } }
@@ -96,8 +90,7 @@
 .apropos__ecran figure { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; margin: 0; }
 .apropos__cadre { position: relative; width: min(100%, 11rem, 212px); }
 .apropos__cadre .telephone { max-width: none; }
-/* L’étiquette est posée sur le bord haut du cadre, jamais sur l’écran : dans le flux, son bas sur le haut de l’écran. Sur deux
-   lignes (le texte agrandi), elle pousse l’écran au lieu d’en cacher le haut. Centrée, dans la largeur du cadre. */
+/* L’étiquette, sur le bord haut du cadre, jamais sur l’écran : dans le flux, sur deux lignes elle le pousse. */
 .apropos__cadre .exemple { position: relative; top: auto; left: 50%; display: flex; width: max-content; max-width: 100%; margin: -18px 0 -6px; transform: translateX(-50%); text-align: center; }
 .apropos__ecran figcaption { font-size: 1rem; line-height: 1.42; text-wrap: pretty; }
 .apropos__ecran figcaption p { margin: 0; color: rgba(247, 247, 249, 0.84); }
@@ -124,8 +117,7 @@
 .apropos__bouton { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; max-width: 100%; padding: 10px 26px; border: 1.5px solid var(--nuit); border-radius: 999px; color: var(--nuit); font-weight: 750; line-height: 1.2; text-align: center; text-decoration: none; }
 .apropos__bouton:hover { background: var(--fond-releve); color: var(--nuit); }
 .apropos__carte .apropos__rassure { margin-top: 12px; font-size: 0.9375rem; }
-/* Un lien dans une phrase reste en ligne ; son padding l’agrandit au toucher sur toute sa ligne, sans déborder sur le lien voisin
-   (WCAG 2.5.8, « en ligne ») ; au clavier, le contour suit le texte. */
+/* Un lien dans une phrase se touche sur toute la hauteur de sa ligne, sans déborder sur son voisin. */
 :is(.apropos__rassure, .apropos__deux, .apropos__qui-publie, .apropos__suite) a { padding-block: max(0px, (1lh - 1.25em) / 2); font-weight: 650; }
 :is(.apropos__rassure, .apropos__deux, .apropos__qui-publie, .apropos__suite) a:focus-visible { padding-block: 0; }
 

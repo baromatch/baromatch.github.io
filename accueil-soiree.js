@@ -140,8 +140,9 @@ films.forEach((film) => {
   if (calme || econome) return;
   const proche = new IntersectionObserver((vus) => { if (vus.some((v) => v.isIntersecting)) { proche.disconnect(); charger(); } }, { rootMargin: '100% 0px' });
   proche.observe(film);
-  // Son bouton est juste sous l’image : quand il est entier à l’écran (au-dessus du bandeau du bas), le sous-bock et sa
-  // pause se voient tous les deux.
-  const entier = new IntersectionObserver((vus) => { if (vus.some((v) => v.isIntersecting)) { entier.disconnect(); jouer(); } }, { rootMargin: '0px 0px -72px', threshold: 1 });
+  // Son bouton est juste sous l’image : quand il est entier à l’écran, le sous-bock et sa pause se voient tous les deux. Au
+  // téléphone (sous 45em, comme dans styles.css), le bandeau du bas prend 72 px de l’écran ; ailleurs, il n’y en a pas.
+  const dessous = matchMedia('(max-width: 44.99em)').matches ? 72 : 0;
+  const entier = new IntersectionObserver((vus) => { if (vus.some((v) => v.isIntersecting)) { entier.disconnect(); jouer(); } }, { rootMargin: `0px 0px ${-dessous}px`, threshold: 1 });
   entier.observe(bouton);
 });

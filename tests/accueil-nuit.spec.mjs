@@ -493,6 +493,20 @@ for (const { nom, cle, taille, lieu, legende } of FILMS) {
   });
 }
 
+// Un film posé au milieu de l’écran part seul : son image et son bouton y tiennent tous les deux. À l’ordinateur, la marge
+// du bandeau du bas (72 px, au téléphone seulement) le retenait sur un écran de 720 px de haut.
+for (const [largeur, hauteur] of [[390, 844], [360, 740], [820, 1180], [1280, 720], [1366, 768], [1440, 900]]) {
+  test(`${largeur} × ${hauteur} : chaque film, au milieu de l’écran, part seul, et sa pause se voit`, async ({ page }) => {
+    await ouvrirVivant(page, largeur, hauteur);
+    for (const cle of ['sous-bock-9x16', 'album-1x1']) {
+      const film = page.locator(`[data-film="${cle}"]`);
+      await film.evaluate((f) => f.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await expect.poll(() => film.locator('video').evaluate((v) => v.currentTime > 0), { message: cle, timeout: 15_000 }).toBe(true);
+      await expect(film.locator('[data-film-bouton]')).toBeInViewport({ ratio: 1 });
+    }
+  });
+}
+
 test('les deux films ne jouent jamais ensemble : l’un part, l’autre s’arrête ; sorti de l’écran, un film s’arrête', async ({ page }) => {
   await ouvrirVivant(page);
   const lire = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-film]')].map((f) => [f.dataset.film, { joue: !f.querySelector('video').paused, mot: f.querySelector('[data-film-bouton]').textContent }])));

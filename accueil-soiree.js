@@ -7,10 +7,9 @@ const econome = Boolean(navigator.connection && navigator.connection.saveData);
 const soiree = $('[data-soiree]');
 const pas = [...soiree.querySelectorAll('.chapitre')];
 
-// Vivant : le plan épinglé derrière le récit, éteint à 18:42, qui s’allume au défilement ; l’horloge suit l’heure du
-// chapitre à l’écran. Jamais en mouvement réduit : le récit reste fixe, le plan allumé.
-if (!calme) {
-  soiree.classList.add('est-vivante');
+// Vivant (accueil-nuit.js l’a posé avec la feuille, jamais en mouvement réduit) : le plan épinglé derrière le récit,
+// éteint à 18:42, qui s’allume au défilement ; l’horloge suit l’heure du chapitre à l’écran.
+if (soiree.classList.contains('est-vivante')) {
   const horloge = $('[data-horloge]', soiree);
   const minutes = pas.map((c) => { const [h, m] = $('time', c).textContent.split(':'); return h * 60 + Number(m); });
   // Un navigateur qui ne lie pas une animation au défilement : le script éteint puis rallume les arrondissements, aux

@@ -1,4 +1,4 @@
-/* « Ta soirée, heure par heure », sur l’accueil : un soir de match avec l’appli, de 18:42 au coup d’envoi, sur le plan de
+/* « Ta soirée, heure par heure », sur l’accueil : une soirée de match avec l’appli, de 18:42 au coup d’envoi, sur le plan de
    Paris la nuit. Cette feuille arrive après le premier affichage (accueil-nuit.js ; sans script, par <noscript>) : ce
    que le récit demande se charge après le premier écran, et l’accueil garde son poids.
    - Fixe (sans script, en mouvement réduit) : le plan allumé, puis les cinq heures l’une sous l’autre, rien d’épinglé.
@@ -80,8 +80,13 @@
 
 /* ---------- Vivant : le plan épinglé derrière le récit, qui s’allume au défilement ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  .est-vivante { view-timeline: --soiree block; }
-  .est-vivante .soiree__exemple { position: sticky; top: max(12px, env(safe-area-inset-top)); z-index: 3; margin-bottom: -34px; }
+  /* Le plan épinglé déborde de son récit d’un écran à la fin (sa marge négative) : le récit le coupe à son bord, et la
+     suite de la page (l’album, la liste d’attente) reste devant, cliquable. clip ne crée pas de défilement : l’épingle
+     tient toujours. */
+  .est-vivante { view-timeline: --soiree block; overflow: clip; }
+  /* L’étiquette et l’horloge restent aux coins de la ville ; les cartes des heures passent devant, jamais dessous. */
+  .est-vivante .soiree__exemple { position: sticky; top: max(12px, env(safe-area-inset-top)); z-index: 1; margin-bottom: -34px; }
+  .est-vivante .chapitre { z-index: 2; }
   .est-vivante .ciel { position: sticky; top: 0; height: 100vh; height: 100svh; margin-bottom: -100vh; margin-bottom: -100svh; }
   .est-vivante .ciel::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(10, 11, 16, 0.5) 0, rgba(10, 11, 16, 0) 14%, rgba(10, 11, 16, 0) 58%, rgba(10, 11, 16, 0.78) 100%); }
   .est-vivante .ciel__cam { top: 32vh; top: 32svh; transform: translate3d(30.5vw, 0, 0); }

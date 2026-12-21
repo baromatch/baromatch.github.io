@@ -1,16 +1,18 @@
-// L’accueil de nuit (« Ici. », index.html, accueil-nuit.css, accueil-nuit.js, accueil-scene.js) : ce qui doit tenir
-// chaque jour :
+// L’accueil de nuit (« Ici. », index.html, accueil-nuit.css, accueil-nuit.js, et le récit : accueil-soiree.css,
+// accueil-soiree.js, le plan dessiné par generateur/accueil-objets.mjs) : ce qui doit tenir chaque jour :
 // - le bloc du robot (generateur/accueil.mjs) dans la page, quatre jours : un match ce soir, demain, plus tard dans la
 //   semaine, aucun ; et la phrase du jour sans match, vraie ;
-// - l’image fixe d’abord (ses dimensions écrites), la 3D seulement après le premier affichage et le chargement, jamais avec
-//   « Réduire les animations » ni sans WebGL (l’image fixe, et aucune pause) ;
-// - « Maintiens » au pointeur (tenu 0,9 s) et au clavier (un appui) ;
-// - la pause : à l’écran tant que la scène bouge, jamais sur une carte, un lien, un bouton ni l’écran de démonstration, à
-//   390, 360 et 1440 px, texte à 100 et 200 % ;
+// - « Ta soirée, heure par heure » : sa feuille et son script après le chargement et le premier affichage ; fixe sans
+//   script et avec « Réduire les animations » (le plan allumé, les heures l’une sous l’autre) ; vivant sinon (le plan
+//   épinglé, éteint à 18:42, allumé à 21:00, d’une lumière crème ; l’horloge à l’heure de chaque carte, qui tourne une
+//   fois) ; les écrans de l’appli à leur approche ; une seule étiquette « Exemple », sous les cartes ;
+// - « Maintiens » : tenu 1,4 s, ou un appui, au pointeur et au clavier ; un bouton en mouvement réduit ;
+// - le film du coup d’envoi : jamais au premier chargement, à un écran de lui, une fois, muet, sans boucle ; son bouton
+//   (44 px, sous son coin, au clavier) ; l’image fixe seule et un toucher en mouvement réduit et en économie de données ;
 // - rien d’un autre site ; le premier chargement à 180 Ko au plus, ses scripts à 16 Ko au plus, aucun décalage (CLS 0) ;
-// - une seule ambre pleine par vue.
-// Le rendu WebGL de Chromium sans carte graphique est logiciel : la page le refuse d’elle-même ; « ?preuve » ne lève que ce
-// refus, et « ?film » saute l’essai de la première seconde, pour lire la mise en page de la scène vivante.
+// - une seule ambre pleine par vue, et un seul bouton ambre dans la page.
+// (Réécrit le 21 décembre 2026 avec la direction gagnante : la scène WebGL, son image fixe et sa pause ont quitté
+// l’accueil ; chaque vérification d’hier qui a encore un objet le garde, au moins aussi stricte.)
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -59,7 +61,7 @@ test.describe('le bloc du robot dans l’accueil de nuit', () => {
         await page.setViewportSize({ width: largeur, height: hauteur });
         await page.clock.setFixedTime(jour.maintenant);
         await servir(page, html);
-        await page.goto('/?fixe');
+        await page.goto('/');
         const tableau = page.locator('[data-tableau]');
         await expect(tableau).toBeVisible();
         await expect(tableau.locator('[data-quand]')).toHaveText(jour.quand);
@@ -78,200 +80,288 @@ test.describe('le bloc du robot dans l’accueil de nuit', () => {
   }
 });
 
-test.describe('l’image fixe, puis la 3D', () => {
-  test('l’image fixe est dans la page, ses dimensions écrites et préchargée ; la scène part après le chargement et le premier affichage', async ({ page }) => {
-    const img = INDEX.match(/<picture class="scene__affiche"[\s\S]*?<img ([^>]+)>/)[1];
-    expect(img).toMatch(/width="780" height="1688"/);
-    expect(INDEX).toMatch(/<link rel="preload" href="\/img\/accueil\/ici-780x1688\.webp" as="image"/);
-    await page.goto('/?preuve');
-    await page.waitForFunction(() => ['vivante', 'fixe'].includes(document.documentElement.dataset.scene), null, { timeout: 15_000 });
+// ---------- Le récit : « Ta soirée, heure par heure » ----------
+
+const CHAPITRES = ['18:42', '19:30', '20:15', '20:37', '21:00'];
+const ouvrirVivant = async (page, largeur = 390, hauteur = 844) => {
+  await page.setViewportSize({ width: largeur, height: hauteur });
+  await page.goto('/');
+  await page.waitForFunction(() => document.querySelector('[data-soiree]')?.classList.contains('est-vivante'), null, { timeout: 15_000 });
+};
+// Les sommets des cinq heures, dans la page.
+const sommets = (page) => page.evaluate(() => [...document.querySelectorAll('[data-soiree] .chapitre')].map((c) => Math.round(c.getBoundingClientRect().top + scrollY)));
+const allerA = async (page, y) => {
+  await page.evaluate((y) => scrollTo(0, y), y);
+  await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
+  await page.waitForTimeout(250);
+};
+// L’opacité de chaque lumière de la ville (arrondissements et colonnes), telle qu’elle est peinte.
+const lumieres = (page) => page.evaluate(() => [...document.querySelectorAll('.ciel .q, .ciel .rai')].map((e) => Number(getComputedStyle(e).opacity)));
+
+test.describe('le récit de la soirée : sa feuille et son script après le premier affichage, fixe sans eux', () => {
+  test('cinq heures, dans l’ordre, avec les mots du verdict ; la feuille et le script du récit partent après le chargement et le premier affichage', async ({ page }) => {
+    await ouvrirVivant(page);
+    expect(await page.locator('[data-soiree] .recit__etape time').allTextContents()).toEqual(CHAPITRES);
+    expect(await page.locator('[data-soiree] .recit__titre').allTextContents()).toEqual(['Tu choisis ton match.', 'La ville s’allume.', 'Tu gardes ta place.', 'Tu arrives, tu scannes.', '21:00. Tu y es.']);
+    await expect(page.locator('[data-soiree] .recit__texte').nth(3)).toHaveText('À l’entrée, tu scannes le QR du bar. Ton arrivée est validée, et la soirée se colle dans ton album, en sous-bock.');
+    await expect(page.locator('[data-soiree] .recit__texte').nth(4)).toHaveText('Baromatch est gratuite, et commence à Paris.');
+    // 19:30 : la porte des bars, vers leur section plus bas.
+    await expect(page.locator('[data-soiree] a[href="#bars"]')).toHaveText('Tu tiens un bar ? Allume le tien.');
     const t = await page.evaluate(() => {
       const nav = performance.getEntriesByType('navigation')[0];
-      const scene = performance.getEntriesByType('resource').find((r) => r.name.endsWith('/accueil-scene.js'));
+      const de = (fin) => performance.getEntriesByType('resource').find((r) => r.name.endsWith(fin))?.startTime ?? null;
       const fcp = performance.getEntriesByName('first-contentful-paint')[0];
-      return { scene: scene?.startTime ?? null, charge: nav.loadEventEnd, fcp: fcp?.startTime ?? null };
+      return { feuille: de('/accueil-soiree.css'), script: de('/accueil-soiree.js'), charge: nav.loadEventEnd, fcp: fcp?.startTime ?? null };
     });
-    expect(t.scene, 'la scène est demandée').not.toBeNull();
-    expect(t.scene).toBeGreaterThanOrEqual(t.charge);
-    expect(t.scene).toBeGreaterThanOrEqual(t.fcp);
+    for (const cle of ['feuille', 'script']) {
+      expect(t[cle], `${cle} demandé`).not.toBeNull();
+      expect(t[cle], `${cle} : ${JSON.stringify(t)}`).toBeGreaterThanOrEqual(t.charge);
+      expect(t[cle], `${cle} : ${JSON.stringify(t)}`).toBeGreaterThanOrEqual(t.fcp);
+    }
   });
 
-  test('le texte agrandi dès l’arrivée (police de 32 px) : l’image fixe, la scène jamais demandée, pas de bande', async ({ page }) => {
-    const cdp = await page.context().newCDPSession(page);
-    await cdp.send('Page.setFontSizes', { fontSizes: { standard: 32 } });
-    const demandes = [];
-    page.on('request', (r) => demandes.push(new URL(r.url()).pathname));
-    await page.goto('/?preuve');
+  test('« Réduire les animations » : le récit fixe, le plan allumé, aucune horloge, rien d’épinglé, les heures l’une sous l’autre', async ({ browser }) => {
+    const contexte = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    const page = await contexte.newPage();
+    await page.goto('/');
+    await page.waitForFunction(() => [...document.styleSheets].some((f) => f.href?.endsWith('/accueil-soiree.css')), null, { timeout: 15_000 });
+    await page.waitForTimeout(500);
+    expect(await page.locator('[data-soiree]').evaluate((s) => s.classList.contains('est-vivante'))).toBe(false);
+    await expect(page.locator('[data-horloge]')).toBeHidden();
+    expect(await page.locator('.ciel').evaluate((c) => getComputedStyle(c).position)).not.toBe('sticky');
+    const vues = await lumieres(page);
+    expect(vues.length).toBe(30);
+    expect(Math.min(...vues)).toBe(1);
+    const y = await sommets(page);
+    expect([...y].sort((a, b) => a - b)).toEqual(y);
+    // Chaque heure tient en une carte, sous la précédente, sans la couvrir.
+    const cartes = await page.locator('[data-soiree] .recit').evaluateAll((l) => l.map((c) => { const r = c.getBoundingClientRect(); return [r.top + scrollY, r.bottom + scrollY]; }));
+    for (let i = 1; i < cartes.length; i++) expect(cartes[i][0]).toBeGreaterThanOrEqual(cartes[i - 1][1]);
+    await contexte.close();
+  });
+
+  test('sans script : la feuille du récit par <noscript>, le plan allumé, le pass de 20:15, ni bouton à tenir ni horloge', async ({ browser }) => {
+    const contexte = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
+    const page = await contexte.newPage();
+    await page.goto('/');
     await page.waitForLoadState('networkidle');
-    expect(await page.evaluate(() => ({ ...document.documentElement.dataset }))).toMatchObject({ scene: 'fixe', raison: 'texte' });
-    expect(demandes).not.toContain('/accueil-scene.js');
-    await expect(page.locator('.bande')).toBeHidden();
+    expect(await page.locator('[data-soiree] .recit').first().evaluate((c) => getComputedStyle(c).borderRadius)).toBe('24px');
+    await expect(page.locator('[data-tenir]')).toBeHidden();
+    await expect(page.locator('[data-horloge]')).toBeHidden();
+    const pass = page.locator('[data-place] noscript').last();
+    expect(await pass.count()).toBe(1);
+    // Le pass (sa copie sans script) se voit ; la page du bar, l’état d’avant le geste, non.
+    const vus = await page.locator('[data-place] img.ecran').evaluateAll((l) => l.filter((i) => i.checkVisibility({ visibilityProperty: true, opacityProperty: true })).map((i) => i.getAttribute('src')));
+    expect(vus).toEqual(['/img/appli/ta-soiree-300.webp']);
+    expect(Math.min(...await lumieres(page))).toBe(1);
+    await contexte.close();
   });
 
-  for (const [nom, options, raison] of [
-    ['« Réduire les animations »', { reducedMotion: 'reduce' }, 'mouvement'],
-    ['sans WebGL', { init: () => { delete window.WebGLRenderingContext; } }, 'webgl'],
-  ]) {
-    test(`${nom} : l’image fixe, aucune pause, la scène jamais demandée`, async ({ browser }) => {
-      const contexte = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: options.reducedMotion ?? 'no-preference' });
-      if (options.init) await contexte.addInitScript(options.init);
-      const page = await contexte.newPage();
-      const demandes = [];
-      page.on('request', (r) => demandes.push(new URL(r.url()).pathname));
-      await page.goto('/');
-      await page.waitForLoadState('networkidle');
-      expect(await page.evaluate(() => ({ ...document.documentElement.dataset }))).toMatchObject({ scene: 'fixe', raison });
-      const image = page.locator('.scene__affiche img');
-      await expect(image).toBeVisible();
-      expect(await image.evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
-      await expect(page.locator('[data-pause]')).toBeHidden();
-      expect(await page.locator('.bande').evaluate((b) => getComputedStyle(b).display)).toBe('none');
-      expect(demandes).not.toContain('/accueil-scene.js');
-      // Le récit suit, image par image : la salle au dernier temps.
-      await page.locator('[data-temps="envoi"] .recit').scrollIntoViewIfNeeded();
-      await page.evaluate(() => document.querySelector('[data-temps="envoi"]').scrollIntoView({ block: 'center' }));
-      await expect(image).toHaveAttribute('src', '/img/accueil/salle-780x1688.webp');
-      await contexte.close();
+  test('vivant, au téléphone : le plan épinglé derrière les cartes, éteint à 18:42, allumé à 21:00 ; l’horloge dit l’heure de chaque carte', async ({ page }) => {
+    await ouvrirVivant(page);
+    const y = await sommets(page);
+    const lues = [];
+    for (const [i, haut] of y.entries()) {
+      await allerA(page, haut);
+      lues.push(await page.locator('[data-horloge]').evaluate((h) => [...h.querySelectorAll('b')].map((b) => b.textContent).join('').replace(/^(\d\d)/, '$1:')));
+      // Le plan reste à l’écran, en haut, derrière la carte.
+      expect(await page.locator('.ciel').evaluate((c) => Math.round(c.getBoundingClientRect().top))).toBe(0);
+      if (i === 0) expect(Math.max(...await lumieres(page)), '18:42, la ville est éteinte').toBeLessThan(0.05);
+    }
+    expect(lues).toEqual(CHAPITRES);
+    await allerA(page, y[4] + 400);
+    expect(Math.min(...await lumieres(page)), '21:00, la ville est allumée').toBeGreaterThan(0.95);
+  });
+
+  test('la lumière de la ville est crème : aucun ambre dans le plan ni dans ses colonnes, et une seule étiquette « Exemple » pour la scène', async ({ page }) => {
+    await ouvrirVivant(page);
+    const plan = INDEX.slice(INDEX.indexOf('<!-- objets:plan:debut -->'), INDEX.indexOf('<!-- objets:plan:fin -->'));
+    expect(plan).toMatch(/<svg class="carte"/);
+    expect(plan).not.toMatch(/#FFB13D|#FFC266|255, ?177, ?61/i);
+    const fonds = await page.locator('.ciel .rai').evaluateAll((l) => l.map((e) => getComputedStyle(e).backgroundImage));
+    expect(fonds.length).toBe(15);
+    for (const f of fonds) expect(f).not.toMatch(/255, 177, 61|255, 194, 102/);
+    await expect(page.locator('.soiree__exemple')).toHaveText('Exemple · bar et match inventés');
+    expect(INDEX.match(/bar et match inventés/g)).toHaveLength(1);
+  });
+
+  test('l’horloge tourne une fois, une demi-seconde, quand le récit arrive ; ensuite ses chiffres changent sans tourner', async ({ page }) => {
+    await ouvrirVivant(page);
+    await page.evaluate(() => {
+      window.__bascules = 0;
+      new MutationObserver(() => { if (document.querySelector('[data-horloge]').classList.contains('bascule')) window.__bascules += 1; })
+        .observe(document.querySelector('[data-horloge]'), { attributes: true, attributeFilter: ['class'] });
     });
-  }
+    const y = await sommets(page);
+    for (const haut of y) await allerA(page, haut);
+    await page.waitForTimeout(800);
+    expect(await page.evaluate(() => window.__bascules)).toBe(1);
+    expect(await page.locator('[data-horloge]').evaluate((h) => h.classList.contains('bascule'))).toBe(false);
+    const duree = await page.evaluate(() => { const h = document.querySelector('[data-horloge]'); h.classList.add('bascule'); const d = getComputedStyle(h.querySelector('b')).animationDuration; h.classList.remove('bascule'); return d; });
+    expect(duree).toBe('0.5s');
+  });
+
+  test('les écrans de l’appli : aucun au premier chargement, chacun à l’approche de son heure, dans son cadre « Écran de démonstration »', async ({ page }) => {
+    const demandes = [];
+    let charge = false;
+    page.once('load', () => { charge = true; });
+    page.on('request', (r) => { if (new URL(r.url()).pathname.startsWith('/img/appli/')) demandes.push({ chemin: new URL(r.url()).pathname, avant: !charge }); });
+    await ouvrirVivant(page);
+    expect(demandes.filter((d) => d.avant)).toEqual([]);
+    const cadres = page.locator('[data-soiree] .appli');
+    expect(await cadres.count()).toBe(2);
+    for (const e of await cadres.locator('> .exemple').allTextContents()) expect(e).toBe('Écran de démonstration');
+    await page.locator('[data-place] .appli').scrollIntoViewIfNeeded();
+    await expect.poll(() => page.locator('[data-place] img.ecran--avant').evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
+    // L’écran « Ce soir » de l’appli dessine ses puces choisies en ambre : il n’est pas sur l’accueil (une puce choisie
+    // est blanche, l’ambre reste à l’action et à la place).
+    expect(INDEX).not.toContain('/img/appli/ce-soir-');
+  });
 });
 
-// La loi Évin : la salle dessinée (le code de la scène, de la salle aux passants) et la scène dite en mots ne montrent rien
-// à boire, ni l’heure d’une horloge.
-test('la salle dessinée et la scène dite en mots : ni verre, ni tireuse, ni bouteille, ni horloge', () => {
-  const SCENE = readFileSync(path.join(racine, 'accueil-scene.js'), 'utf8');
-  const debut = SCENE.indexOf('// La salle du bar'), fin = SCENE.indexOf('// Les passants');
-  expect(debut).toBeGreaterThan(0);
-  expect(fin).toBeGreaterThan(debut);
-  const salle = SCENE.slice(debut, fin);
-  expect(salle).toMatch(/comptoir/);
-  expect(salle).not.toMatch(/verre|tireuse|bouteille|pinte|bi[eè]re|chope|cocktail|\bvin\b|horloge|\d\d:\d\d/i);
-  const dit = INDEX.match(/data-scene-dit>([^<]*)</)[1];
-  expect(dit).not.toMatch(/verre|tireuse|bouteille|pinte|bi[eè]re|chope|cocktail|\bvin\b|horloge|boire/i);
+// La loi Évin : le plan dessiné, le récit dit en mots, le film et le sous-bock de l’album ne montrent ni ne disent rien à
+// boire ; aucun écusson ni logo, seulement les deux clubs inventés.
+test('le plan, les mots du récit, le film et l’album : rien à boire, rien qui pousse à boire, les clubs inventés seulement', () => {
+  const OBJETS = readFileSync(path.join(racine, 'generateur', 'accueil-objets.mjs'), 'utf8');
+  expect(OBJETS).not.toMatch(/verre|tireuse|bouteille|pinte|bi[eè]re|chope|cocktail|\bvin\b|boire/i);
+  const recit = INDEX.slice(INDEX.indexOf('<div class="soiree"'), INDEX.indexOf('<!-- Pour les bars'));
+  const mots = recit.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, ' ');
+  expect(mots).not.toMatch(/verre|tireuse|bouteille|pinte|bi[eè]re|chope|cocktail|\bvin\b|boire|apéro|happy hour|tournée|!/i);
+  expect(recit).toContain('Alvène – Orvèle');
+  expect(recit).toMatch(/Exemple · le sous-bock de ce soir&nbsp;: Alvène – Orvèle, 21:00\. Match inventé\./);
+  expect(recit.match(/class="sb sb--album"/g)).toHaveLength(1);
 });
 
 test.describe('« Maintiens » pour garder ta place (un exemple)', () => {
-  test('avec « Réduire les animations », un appui du doigt garde la place tout de suite', async ({ page }) => {
+  const garde = (page) => page.locator('[data-tenir]');
+  const DIT = 'Place gardée. Voici ton pass. Exemple : rien n’est réservé.';
+  test('avec « Réduire les animations », c’est un bouton : un appui garde la place tout de suite', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
-    const garde = page.locator('[data-garde]');
-    await garde.scrollIntoViewIfNeeded();
-    const b = await garde.boundingBox();
+    await page.waitForFunction(() => document.querySelector('[data-tenir-mot]')?.textContent === 'Garder ma place', null, { timeout: 15_000 });
+    await garde(page).scrollIntoViewIfNeeded();
+    const b = await garde(page).boundingBox();
     expect(b.height).toBeGreaterThanOrEqual(44);
     await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
     await page.mouse.down();
     await page.mouse.up();
-    await expect(garde).toHaveText('Place gardée');
-    await expect(page.locator('[data-garde-dit]')).toHaveText('Place gardée. Exemple : rien n’est réservé.');
+    await expect(garde(page)).toHaveText('Place gardée');
+    await expect(page.locator('[data-tenir-dit]')).toHaveText(DIT);
   });
 
-  test('au pointeur : un appui bref ne garde rien, tenu 0,9 s la place est gardée', async ({ page }) => {
-    await page.goto('/?fixe');
-    const garde = page.locator('[data-garde]');
-    await garde.scrollIntoViewIfNeeded();
-    const b = await garde.boundingBox();
-    // Une cible de 44 px au moins.
+  test('au pointeur : tenu, l’ambre monte et la place est gardée au bout de 1,4 s, le doigt encore posé ; le pass remplace la page du bar', async ({ page }) => {
+    await ouvrirVivant(page);
+    await garde(page).scrollIntoViewIfNeeded();
+    const b = await garde(page).boundingBox();
     expect(b.height).toBeGreaterThanOrEqual(44);
+    await expect(page.locator('[data-tenir-dit]')).toHaveText('Tiens le bouton, ou appuie une fois.');
     await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
     await page.mouse.down();
-    await page.waitForTimeout(200);
+    await page.waitForTimeout(400);
+    expect(await garde(page).evaluate((g) => g.classList.contains('se-remplit'))).toBe(true);
+    await expect(garde(page)).toHaveText('Maintiens pour garder ta place');
+    await page.waitForTimeout(1300);
+    await expect(garde(page)).toHaveText('Place gardée');
     await page.mouse.up();
-    await expect(garde).toHaveText('Maintiens pour garder ta place');
-    await page.mouse.down();
-    await page.waitForTimeout(1100);
-    await page.mouse.up();
-    await expect(garde).toHaveText('Place gardée');
-    await expect(garde).toHaveAttribute('aria-disabled', 'true');
-    await expect(page.locator('[data-garde-dit]')).toHaveText('Place gardée. Exemple : rien n’est réservé.');
+    await expect(garde(page)).toHaveAttribute('aria-disabled', 'true');
+    await expect(page.locator('[data-tenir-dit]')).toHaveText(DIT);
+    await expect(page.locator('[data-place] [data-suite] a[href="#attente"]')).toBeVisible();
+    await expect.poll(() => page.locator('[data-place] img.ecran--apres').evaluate((i) => Number(getComputedStyle(i).opacity))).toBe(1);
+  });
+
+  test('un appui bref suffit aussi (le verdict : « un appui, Entrée ou la barre d’espace la gardent aussi »)', async ({ page }) => {
+    await ouvrirVivant(page);
+    await garde(page).click();
+    await expect(garde(page)).toHaveText('Place gardée');
+    await expect(page.locator('[data-tenir-dit]')).toHaveText(DIT);
   });
 
   for (const touche of ['Space', 'Enter']) {
     test(`au clavier (${touche}) : un appui suffit`, async ({ page }) => {
-      await page.goto('/?fixe');
-      await page.locator('[data-garde]').focus();
+      await ouvrirVivant(page);
+      await garde(page).focus();
       await page.keyboard.press(touche);
-      await expect(page.locator('[data-garde]')).toHaveText('Place gardée');
-      await expect(page.locator('[data-garde-dit]')).toHaveText('Place gardée. Exemple : rien n’est réservé.');
+      await expect(garde(page)).toHaveText('Place gardée');
+      await expect(page.locator('[data-tenir-dit]')).toHaveText(DIT);
     });
   }
 });
 
-// Sous la pause (une grille de sa boîte, la pause et ses enfants sautés), jamais le texte d’une carte, un lien, un bouton
-// ni le cadre de l’appli, tant que la scène bouge ; et la pause à l’écran tout ce temps.
-const sousLaPause = () => {
-  const p = document.querySelector('[data-pause]');
-  const bande = document.querySelector('.bande');
-  // La bande, opaque une fois la page défilée, cache ce qui passe dessous : on la fait répondre à la recherche, le temps
-  // de lire ce qui est devant elle (une bande transparente, en haut de la page, ne cache rien).
-  const opaque = getComputedStyle(bande).backgroundColor !== 'rgba(0, 0, 0, 0)';
-  bande.style.pointerEvents = 'auto';
-  // Une seule pastille « Exemple » par vue.
-  const pastilles = [...document.querySelectorAll('.ici__exemple, .temps__exemple, .bande__exemple')].filter((e) => {
-    const r = e.getBoundingClientRect();
-    return e.checkVisibility({ opacityProperty: true }) && r.width && r.bottom > 0 && r.top < innerHeight && !(opaque && r.bottom <= bande.getBoundingClientRect().bottom);
-  }).length;
-  const pc = document.querySelector('[data-parcours]').getBoundingClientRect();
-  const bouge = document.documentElement.dataset.scene === 'vivante' && p.getAttribute('aria-pressed') !== 'true' && pc.bottom > 0 && pc.top < innerHeight;
-  if (!bouge) { bande.style.pointerEvents = ''; return { bouge, faute: pastilles > 1 ? `${pastilles} pastilles « Exemple » à la vue` : '' }; }
-  const b = p.getBoundingClientRect();
-  if (p.hidden || getComputedStyle(p).visibility === 'hidden' || !b.width || b.top < 0 || b.bottom > innerHeight || b.left < 0 || b.right > innerWidth) return { bouge, faute: 'la scène bouge, la pause est hors de la vue' };
-  const fautes = new Set();
-  for (const fx of [0.1, 0.5, 0.9]) {
-    for (const fy of [0.15, 0.5, 0.85]) {
-      const pile = document.elementsFromPoint(b.left + b.width * fx, b.top + b.height * fy).filter((e) => !p.contains(e));
-      const i = pile.indexOf(bande);
-      const vus = opaque && i >= 0 ? pile.slice(0, i) : pile.filter((e) => e !== bande);
-      const dessous = vus[0];
-      const k = dessous && dessous.closest('a, button, svg, .appli, .recit, .tableau, .temps__exemple, .ici__exemple, .entete__logo, .menu__lien, p, h1, h2, h3, li, form');
-      if (k) fautes.add(`${k.tagName.toLowerCase()}${k.className ? `.${String(k.className).split(' ')[0]}` : ''}`);
-    }
-  }
-  bande.style.pointerEvents = '';
-  // La pause répond au doigt : c’est elle, et pas l’en-tête, qui reçoit le geste.
-  if (!p.contains(document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2))) fautes.add('la pause ne reçoit pas le geste');
-  if (pastilles > 1) fautes.add(`${pastilles} pastilles « Exemple » à la vue`);
-  // Et au moins une, tant que la scène bouge sous un temps du récit (celui qui tient le milieu de l’écran).
-  const auMilieu = [...document.querySelectorAll('.temps--recit')].find((t) => { const r = t.getBoundingClientRect(); return r.top <= innerHeight / 2 && r.bottom > innerHeight / 2; });
-  if (auMilieu && pastilles === 0) fautes.add(`aucune pastille « Exemple » sur la scène (${auMilieu.dataset.temps})`);
-  return { bouge, faute: fautes.size ? [...fautes].join(', ') : '' };
-};
-test.describe('la pause, à une seule place', () => {
-  for (const [largeur, hauteur] of [[390, 844], [360, 740], [1440, 900]]) {
-    test(`à ${largeur} × ${hauteur}, texte à 100 et 200 % : à l’écran tant que la scène bouge, jamais sur une carte ni sur « Maintiens »`, async ({ page }) => {
-      test.slow();
-      await page.setViewportSize({ width: largeur, height: hauteur });
-      await page.goto('/?film&preuve');
-      await page.waitForFunction(() => document.documentElement.dataset.scene === 'vivante', null, { timeout: 20_000 });
-      const fautes = [];
-      let enMouvement = 0;
-      for (const taille of ['', '200%']) {
-        await page.evaluate((t) => { document.documentElement.style.fontSize = t; scrollTo(0, 0); }, taille);
-        await page.waitForTimeout(300);
-        const total = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
-        for (let y = 0; ; y = Math.min(total, y + (y < 400 ? 8 : Math.floor(hauteur / 4)))) {
-          await page.evaluate((yy) => scrollTo(0, yy), y);
-          await page.waitForTimeout(40);
-          const r = await page.evaluate(sousLaPause);
-          if (r.bouge) enMouvement += 1;
-          if (r.faute) fautes.push(`${taille || '100%'}, ${y} px : ${r.faute}`);
-          if (y >= total) break;
-        }
-      }
-      expect(fautes).toEqual([]);
-      expect(enMouvement).toBeGreaterThan(0);
-      // Le mot « Pause » grandit avec le texte : à 200 %, deux fois sa taille à 100 %.
-      const taille = (t) => page.evaluate((tt) => { document.documentElement.style.fontSize = tt; return parseFloat(getComputedStyle(document.querySelector('[data-pause]')).fontSize); }, t);
-      expect(await taille('200%')).toBeCloseTo(2 * (await taille('')), 1);
-      // Contre-épreuve : la pause posée sur « Maintiens », la recherche l’y trouve.
-      await page.evaluate(() => {
-        document.documentElement.style.fontSize = '';
-        document.querySelector('[data-garde]').scrollIntoView({ block: 'center' });
-      });
-      await page.waitForTimeout(300);
-      await page.evaluate(() => { const r = document.querySelector('[data-garde]').getBoundingClientRect(); Object.assign(document.querySelector('[data-pause]').style, { position: 'fixed', left: `${r.left + 8}px`, top: `${r.top + 4}px` }); });
-      expect((await page.evaluate(sousLaPause)).faute).toMatch(/button/);
+test.describe('le film du coup d’envoi : « Le sous-bock du soir »', () => {
+  const film = (page) => page.locator('[data-film]');
+  test('jamais au premier chargement ; il vient à un écran de lui, joue une fois, muet, sans boucle ; son bouton dit « Pause », puis « Rejouer »', async ({ page }) => {
+    const demandes = [];
+    let charge = false;
+    page.once('load', () => { charge = true; });
+    page.on('request', (r) => { const c = new URL(r.url()).pathname; if (c.startsWith('/img/film-3d/')) demandes.push({ c, avant: !charge }); });
+    await ouvrirVivant(page);
+    await page.waitForTimeout(500);
+    expect(demandes).toEqual([]);
+    await film(page).scrollIntoViewIfNeeded();
+    await page.evaluate(() => document.querySelector('[data-film]').scrollIntoView({ block: 'center' }));
+    await expect.poll(() => page.locator('[data-film] video').evaluate((v) => !v.paused && v.currentTime > 0), { timeout: 15_000 }).toBe(true);
+    // Le fichier du téléphone (360 px), servi par le site.
+    expect(demandes.some((d) => /^\/img\/film-3d\/sous-bock-9x16-360\.(webm|mp4)$/.test(d.c))).toBe(true);
+    expect(demandes.filter((d) => d.avant)).toEqual([]);
+    expect(await page.locator('[data-film] video').evaluate((v) => ({ muet: v.muted, boucle: v.loop }))).toEqual({ muet: true, boucle: false });
+    await expect(page.locator('[data-film-bouton]')).toHaveText('Pause');
+    await page.locator('[data-film] video').evaluate((v) => { v.currentTime = Math.max(0, v.duration - 0.25); });
+    await expect(page.locator('[data-film-bouton]')).toHaveText('Rejouer', { timeout: 10_000 });
+    expect(await page.locator('[data-film] video').evaluate((v) => v.ended && v.paused)).toBe(true);
+  });
+
+  test('son bouton : 44 px au moins, sous son coin, hors de l’image, au clavier', async ({ page }) => {
+    await ouvrirVivant(page);
+    await page.evaluate(() => document.querySelector('[data-film]').scrollIntoView({ block: 'center' }));
+    const bouton = page.locator('[data-film-bouton]');
+    await expect(bouton).toBeVisible();
+    const [b, image] = await Promise.all([bouton.boundingBox(), page.locator('.film3d__cadre').boundingBox()]);
+    expect(b.height).toBeGreaterThanOrEqual(44);
+    expect(b.width).toBeGreaterThanOrEqual(44);
+    expect(b.y).toBeGreaterThanOrEqual(image.y + image.height);
+    expect(b.x + b.width).toBeLessThanOrEqual(image.x + image.width + 1);
+    await expect.poll(() => bouton.textContent(), { timeout: 15_000 }).toBe('Pause');
+    await bouton.focus();
+    await page.keyboard.press('Enter');
+    await expect(bouton).toHaveText('Lecture');
+    expect(await page.locator('[data-film] video').evaluate((v) => v.paused)).toBe(true);
+  });
+
+  for (const [nom, options, avant] of [
+    ['« Réduire les animations »', { reducedMotion: 'reduce' }, null],
+    ['l’économie de données', {}, () => { Object.defineProperty(navigator, 'connection', { value: { saveData: true }, configurable: true }); }],
+  ]) {
+    test(`${nom} : l’image fixe entière, le film ne part que sur un toucher`, async ({ browser }) => {
+      const contexte = await browser.newContext({ viewport: { width: 390, height: 844 }, ...options });
+      if (avant) await contexte.addInitScript(avant);
+      const page = await contexte.newPage();
+      const films = [];
+      page.on('request', (r) => { if (/\/img\/film-3d\/.*\.(webm|mp4)$/.test(r.url())) films.push(r.url()); });
+      await page.goto('/');
+      await page.waitForFunction(() => !document.querySelector('[data-film-bouton]').hidden, null, { timeout: 15_000 });
+      await page.evaluate(() => document.querySelector('[data-film]').scrollIntoView({ block: 'center' }));
+      await page.waitForTimeout(1500);
+      expect(films).toEqual([]);
+      const affiche = page.locator('[data-film] img');
+      await expect(affiche).toBeVisible();
+      expect(await affiche.evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
+      await expect(page.locator('[data-film-bouton]')).toHaveText('Lire le film');
+      await page.locator('[data-film-bouton]').click();
+      await expect.poll(() => films.length).toBeGreaterThan(0);
+      await expect(page.locator('[data-film-bouton]')).toHaveText('Pause');
+      await contexte.close();
     });
   }
+
+  test('son image fixe : moins de 30 Ko, ses dimensions écrites, servie par le site', () => {
+    const img = INDEX.match(/<figure class="film3d"[\s\S]*?<img ([^>]+)>/)[1];
+    expect(img).toMatch(/width="720" height="1280"/);
+    expect(img).toMatch(/loading="lazy"/);
+    for (const fichier of ['sous-bock-9x16-affiche.webp', 'sous-bock-9x16-affiche.avif']) {
+      expect(readFileSync(path.join(racine, 'img', 'film-3d', fichier)).length, fichier).toBeLessThan(30 * KO);
+    }
+    expect(INDEX).not.toMatch(/<video[^>]*\b(autoplay|loop|poster|src)=/);
+  });
 });
 
 test.describe('le poids, les hôtes, la stabilité', () => {
@@ -280,20 +370,19 @@ test.describe('le poids, les hôtes, la stabilité', () => {
   for (const largeur of [360, 390, 412]) {
     test(`à ${largeur} px : la place de l’en-tête, réservée d’emblée, est sa vraie hauteur`, async ({ page }) => {
       await page.setViewportSize({ width: largeur, height: 823 });
-      await page.goto('/?fixe');
+      await page.goto('/');
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(200);
-      // La place que la feuille réserve seule (sans la mesure du script), et la vraie hauteur de l’en-tête.
       const lu = await page.evaluate(() => {
         document.documentElement.style.removeProperty('--tete');
         return { tete: document.querySelector('body > .entete').offsetHeight, haut: getComputedStyle(document.querySelector('.ici')).paddingTop };
       });
-      // La place réservée : max(10px, env(safe-area-inset-top)) + 109 px + 2 px, la même avec ou sans le script.
-      expect(lu).toEqual({ tete: 109, haut: '121px' });
+      // La place réservée : max(10px, env(safe-area-inset-top)) + 109 px + 10 px, la même avec ou sans le script.
+      expect(lu).toEqual({ tete: 109, haut: '129px' });
     });
   }
 
-  test('au téléphone : rien d’un autre site, le premier chargement à 180 Ko au plus (texte en gzip), ses scripts à 16 Ko au plus, CLS 0', async ({ browser, baseURL }) => {
+  test('au téléphone : rien d’un autre site, le premier chargement à 180 Ko au plus (texte en gzip), ses scripts à 16 Ko au plus, le récit et le film après, CLS 0', async ({ browser, baseURL }) => {
     const contexte = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
     await contexte.addInitScript(() => {
       window.__cls = 0;
@@ -322,8 +411,9 @@ test.describe('le poids, les hôtes, la stabilité', () => {
     expect(ailleurs).toEqual([]);
     expect(total / KO, `transférés : ${avant.map((r) => `${new URL(r.adresse).pathname} ${(r.transfert / KO).toFixed(1)}`).join(', ')}`).toBeLessThanOrEqual(180);
     expect(scripts / KO).toBeLessThanOrEqual(16);
-    expect(avant.map((r) => new URL(r.adresse).pathname)).not.toContain('/accueil-scene.js');
-    expect(avant.map((r) => new URL(r.adresse).pathname)).not.toContain('/main.js');
+    const chemins = avant.map((r) => new URL(r.adresse).pathname);
+    for (const plusTard of ['/accueil-scene.js', '/main.js', '/accueil-soiree.css', '/accueil-soiree.js']) expect(chemins).not.toContain(plusTard);
+    expect(chemins.filter((c) => c.startsWith('/img/film-3d/') || c.startsWith('/img/appli/'))).toEqual([]);
     expect(await page.evaluate(() => window.__cls)).toBe(0);
     // La politique de sécurité : les fichiers du site, et Formspree pour la liste d’attente, rien d’autre.
     const csp = INDEX.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
@@ -333,43 +423,51 @@ test.describe('le poids, les hôtes, la stabilité', () => {
     await contexte.close();
   });
 
-  test('la scène et ses scripts : ni eval, ni WebAssembly, ni adresse d’un autre site', () => {
-    for (const fichier of ['accueil-nuit.js', 'accueil-scene.js']) {
+  test('les scripts de l’accueil : ni eval, ni WebAssembly, ni adresse d’un autre site', () => {
+    for (const fichier of ['accueil-nuit.js', 'accueil-soiree.js', 'accueil.js']) {
       const code = readFileSync(path.join(racine, fichier), 'utf8');
       expect(code, fichier).not.toMatch(/\beval\s*\(|new Function|WebAssembly|https?:\/\/|hardwareConcurrency/);
     }
   });
 
-  test('une seule ambre pleine par demi-écran, du haut au bas de la page (téléphone et ordinateur)', async ({ page }) => {
-    for (const [largeur, hauteur] of [[390, 844], [1440, 900]]) {
-      await page.setViewportSize({ width: largeur, height: hauteur });
-      await page.goto('/?fixe');
-      const vues = await page.evaluate(async (ambre) => {
-        const sorties = [];
-        const H = innerHeight;
-        const total = document.documentElement.scrollHeight;
-        for (let y = 0; y < total; y += H * 0.5) {
-          scrollTo(0, y);
-          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-          sorties.push([...document.querySelectorAll('body *')].filter((el) => {
-            const r = el.getBoundingClientRect();
-            if (r.bottom <= 0 || r.top >= H || r.width === 0) return false;
-            const s = getComputedStyle(el);
-            return s.backgroundColor === ambre && s.visibility !== 'hidden' && s.opacity !== '0';
-          }).length);
-        }
-        return sorties;
-      }, AMBRE);
-      expect(Math.max(...vues), `à ${largeur} px, par demi-écran : ${vues.join(' ')}`).toBeLessThanOrEqual(1);
+  test('une seule ambre pleine par demi-écran, du haut au bas de la page (téléphone et ordinateur, fixe et vivant)', async ({ browser }) => {
+    for (const reduit of ['reduce', 'no-preference']) {
+      for (const [largeur, hauteur] of [[390, 844], [1440, 900]]) {
+        const contexte = await browser.newContext({ viewport: { width: largeur, height: hauteur }, reducedMotion: reduit });
+        const page = await contexte.newPage();
+        await page.goto('/');
+        await page.waitForFunction(() => [...document.styleSheets].some((f) => f.href?.endsWith('/accueil-soiree.css')), null, { timeout: 15_000 });
+        const vues = await page.evaluate(async (ambre) => {
+          const sorties = [];
+          const H = innerHeight;
+          const total = document.documentElement.scrollHeight;
+          for (let y = 0; y < total; y += H * 0.5) {
+            scrollTo(0, y);
+            await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+            sorties.push([...document.querySelectorAll('body *')].filter((el) => {
+              const r = el.getBoundingClientRect();
+              if (r.bottom <= 0 || r.top >= H || r.width === 0) return false;
+              const s = getComputedStyle(el);
+              // Le trait qui monte dans le bouton tenu n’est pas un bouton plein : 7 px, le temps du geste.
+              return s.backgroundColor === ambre && s.visibility !== 'hidden' && s.opacity !== '0' && r.height > 8;
+            }).length);
+          }
+          return sorties;
+        }, AMBRE);
+        expect(Math.max(...vues), `à ${largeur} px (${reduit}), par demi-écran : ${vues.join(' ')}`).toBeLessThanOrEqual(1);
+        // Le seul bouton ambre de la page est « Me prévenir », au premier écran ; l’envoi de la liste d’attente est blanc.
+        expect(await page.locator('.attente__bouton').evaluate((b) => getComputedStyle(b).backgroundColor)).toBe('rgb(247, 247, 249)');
+        await contexte.close();
+      }
     }
   });
 });
 
 test.describe('l’inscription, les étiquettes « Exemple », le texte agrandi, le pied et la fin du parcours', () => {
-  // 1. « Me prévenir » (le premier écran) mène au formulaire de la liste d’attente de la page, dans le dernier temps ;
+  // 1. « Me prévenir » (le premier écran) mène au formulaire de la liste d’attente de la page, juste après le récit ;
   // le même formulaire qu’hier : la même adresse Formspree, les mêmes champs, la même ligne de confidentialité.
   test('« Me prévenir » mène au formulaire de la page, qui part à l’adresse d’hier avec les mêmes champs, rien de plus', async ({ page }) => {
-    await page.goto('/?fixe');
+    await page.goto('/');
     const cibles = await page.$$eval('a', (a) => a.filter((l) => l.textContent.trim() === 'Me prévenir').map((l) => l.getAttribute('href')));
     expect(cibles).toEqual(['#attente']);
     const formulaire = page.locator('#attente');
@@ -379,9 +477,9 @@ test.describe('l’inscription, les étiquettes « Exemple », le texte agrandi,
     expect(await formulaire.evaluate((f) => [...new Set([...f.elements].filter((e) => e.name).map((e) => e.name))])).toEqual(['ville', 'email', '_gotcha', '_subject']);
     await expect(formulaire.locator('.attente__etiquette')).toHaveText('Préviens-moi quand l’appli arrive dans ta ville');
     await expect(formulaire.locator('a[href="/confidentialite.html#liste-attente"]')).toHaveCount(1);
-    expect(await formulaire.evaluate((f) => f.closest('[data-temps]').dataset.temps)).toBe('envoi');
+    // Juste après le récit, sous « Garde la soirée. » : la demande suit le moment fort.
+    expect(await formulaire.evaluate((f) => f.closest('.souvenir')?.querySelector('h2')?.textContent)).toBe('Garde la soirée.');
     await expect(formulaire.locator('button[type="submit"]')).toHaveText('Me prévenir');
-    // Le geste : le bouton du premier écran amène le formulaire à l’écran.
     await page.getByRole('link', { name: 'Me prévenir' }).click();
     await expect(formulaire.locator('#attente-mail')).toBeInViewport();
   });
@@ -389,7 +487,7 @@ test.describe('l’inscription, les étiquettes « Exemple », le texte agrandi,
   test('une inscription, l’envoi intercepté : il part à l’adresse d’hier, et la page dit merci', async ({ page }) => {
     const envois = [];
     await page.route('https://formspree.io/**', (route) => { envois.push({ url: route.request().url(), corps: route.request().postData() }); route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }); });
-    await page.goto('/?fixe');
+    await page.goto('/');
     await page.getByRole('link', { name: 'Me prévenir' }).click();
     await page.locator('#attente-mail').fill('fan.invente@example.com');
     await page.locator('#attente button[type="submit"]').click();
@@ -397,11 +495,11 @@ test.describe('l’inscription, les étiquettes « Exemple », le texte agrandi,
     expect(envois.map((e) => e.url)).toEqual(['https://formspree.io/f/mqpeedoj']);
   });
 
-  // 2. « deux clubs inventés » quitte le premier écran : il est au deuxième temps, où Alvène et Orvèle paraissent.
+  // 2. Le premier écran montre le vrai prochain coup d’envoi (le bloc du robot) et aucun match inventé : ni Alvène ni
+  // Orvèle, aucune lumière d’exemple ; l’étiquette du récit peut fermer l’écran, sous le vrai tableau, jamais à côté.
   for (const [largeur, hauteur] of [[390, 844], [360, 740], [1440, 900]]) {
-    test(`à ${largeur} px, à 100 et 200 % : le premier écran dit « Exemple · scène imaginée », sans « inventés »`, async ({ page }) => {
-      await page.setViewportSize({ width: largeur, height: hauteur });
-      await page.goto('/?fixe');
+    test(`à ${largeur} px, à 100 et 200 % : le premier écran montre le vrai coup d’envoi, aucun match inventé`, async ({ page }) => {
+      await ouvrirVivant(page, largeur, hauteur);
       for (const taille of ['', '200%']) {
         await page.evaluate((t) => { document.documentElement.style.fontSize = t; scrollTo(0, 0); }, taille);
         await page.waitForTimeout(200);
@@ -410,52 +508,60 @@ test.describe('l’inscription, les étiquettes « Exemple », le texte agrandi,
           const marche = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
           for (let n = marche.nextNode(); n; n = marche.nextNode()) {
             const e = n.parentElement;
-            if (!e || e.closest('.visuellement-cache, .ici__dit, [aria-hidden="true"]') || !e.checkVisibility()) continue;
+            if (!e || e.closest('.visuellement-cache, [aria-hidden="true"]') || !e.checkVisibility()) continue;
             const r = e.getBoundingClientRect();
             if (r.bottom > 0 && r.top < innerHeight && n.textContent.trim()) textes.push(n.textContent.trim());
           }
           return textes.join(' ');
         });
-        expect(vus, taille || '100%').toContain('Exemple · scène imaginée');
-        expect(vus, taille || '100%').not.toContain('inventés');
+        expect(vus, taille || '100%').toContain('Ton match passe où ce soir');
+        expect(vus, taille || '100%').not.toMatch(/Alvène|Orvèle|scène imaginée/);
+        const lu = await page.evaluate(() => {
+          const dedans = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight; };
+          const etiquette = document.querySelector('.soiree__exemple').getBoundingClientRect();
+          const tableau = document.querySelector('[data-tableau]').getBoundingClientRect();
+          return {
+            allumees: [...document.querySelectorAll('.ciel .q, .ciel .rai')].filter((e) => dedans(e) && Number(getComputedStyle(e).opacity) > 0.05).length,
+            etiquetteVue: etiquette.top < innerHeight,
+            sousLeTableau: etiquette.top >= tableau.bottom,
+          };
+        });
+        if (lu.etiquetteVue) expect(lu.sousLeTableau, taille || '100%').toBe(true);
+        expect(lu.allumees, taille || '100%').toBe(0);
       }
-      expect(await page.locator('[data-temps="ville"] .temps__exemple').textContent()).toBe('Exemple · scène imaginée, deux clubs inventés');
     });
   }
 
   // 5 et 7. À 360 px et 200 % : « Proposer mon bar » au premier écran ; les phrases ne se coupent pas en leur milieu.
-  test('à 360 px et 200 % : « Proposer mon bar » au premier écran ; « 21:00. Tu y es. » et le slogan du pied se coupent aux points', async ({ page }) => {
+  test('à 360 px et 200 % : « Proposer mon bar » au premier écran ; « 21:00. Tu y es. » se coupe au point', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
-    await page.goto('/?fixe');
+    await page.goto('/');
     await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
     await page.waitForTimeout(200);
     const proposer = await page.locator('.ici__action .trait').boundingBox();
     expect(proposer.y + proposer.height).toBeLessThanOrEqual(740);
-    for (const [selecteur, phrases] of [['#t-envoi', ['21:00.', 'Tu y es.']], ['.pied__slogan', ['Ton match.', 'Ton bar.', 'Ce soir.']]]) {
-      const lignes = await page.locator(selecteur).evaluate((el, ph) => {
-        const texte = el.firstChild && el.childNodes.length === 1 ? el.firstChild : null;
-        const noeuds = [];
-        const marche = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-        for (let n = marche.nextNode(); n; n = marche.nextNode()) noeuds.push(n);
-        return ph.map((phrase) => {
-          for (const n of noeuds) {
-            const i = n.textContent.replace(/\u00a0/g, ' ').indexOf(phrase);
-            if (i < 0) continue;
-            const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + phrase.length);
-            return new Set([...r.getClientRects()].filter((x) => x.width > 0).map((x) => Math.round(x.top))).size;
-          }
-          return texte ? -1 : -2;
-        });
-      }, phrases);
-      expect(lignes, selecteur).toEqual(phrases.map(() => 1));
-    }
+    const lignes = await page.locator('#t-envoi').evaluate((el, ph) => {
+      const noeuds = [];
+      const marche = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let n = marche.nextNode(); n; n = marche.nextNode()) noeuds.push(n);
+      return ph.map((phrase) => {
+        for (const n of noeuds) {
+          const i = n.textContent.replace(/\u00a0/g, ' ').indexOf(phrase);
+          if (i < 0) continue;
+          const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + phrase.length);
+          return new Set([...r.getClientRects()].filter((x) => x.width > 0).map((x) => Math.round(x.top))).size;
+        }
+        return -1;
+      });
+    }, ['21:00.', 'Tu y es.']);
+    expect(lignes).toEqual([1, 1]);
   });
 
   // 9. Le pied, et l’état sous l’action du premier écran : aucune ligne ne finit par « · », au téléphone, à 100 et 200 %.
   for (const largeur of [390, 360]) {
     test(`le pied à ${largeur} px, 100 et 200 % : aucun « · » en bout de ligne`, async ({ page }) => {
       await page.setViewportSize({ width: largeur, height: 800 });
-      await page.goto('/?fixe');
+      await page.goto('/');
       for (const taille of ['', '200%']) {
         await page.evaluate((t) => { document.documentElement.style.fontSize = t; }, taille);
         const pendants = await page.evaluate(() => {
@@ -479,92 +585,68 @@ test.describe('l’inscription, les étiquettes « Exemple », le texte agrandi,
     });
   }
 
-  // 12. À l’ordinateur, le parcours finit dans la salle : l’écran du match entier, et ni bande grise en bas ni bande noire
-  // en haut (la bande de la pause, tout à fait opaque au-dessus de la toile, faisait peindre au compositeur une bande
-  // de sa hauteur sur la salle).
-  test('à 1440 px, la fin du parcours : la salle entière, sans bande grise ni noire sur la toile', async ({ page }) => {
-    test.slow();
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/?film&preuve');
-    await page.waitForFunction(() => document.documentElement.dataset.scene === 'vivante', null, { timeout: 20_000 });
-    await page.evaluate(() => {
-      scrollTo(0, document.querySelector('[data-temps="envoi"]').getBoundingClientRect().top + scrollY);
-      for (let i = 0; i < 150; i++) window.__filmer(1 / 30);
-    });
-    expect(await page.evaluate(() => { const r = document.querySelector('[data-parcours]').getBoundingClientRect(); return -r.top / (r.height - innerHeight); })).toBeCloseTo(1, 2);
-    expect(await page.evaluate(() => getComputedStyle(document.querySelector('.bande')).backgroundColor)).toBe('rgba(10, 11, 16, 0.97)');
+  // 12. À l’ordinateur, le récit finit à 21:00 : la carte à gauche, la ville allumée à droite ; aucune moitié vide.
+  test('à 1440 px, 21:00 : la carte à gauche, la ville allumée à droite, aucune moitié vide', async ({ page }) => {
+    await ouvrirVivant(page, 1440, 900);
+    const y = await sommets(page);
+    await allerA(page, y[4] + 300);
+    await page.waitForTimeout(500);
+    const carte = await page.locator('.chapitre--envoi .recit').boundingBox();
+    expect(carte.x + carte.width).toBeLessThanOrEqual(720);
     const image = await page.screenshot();
-    const bandes = await page.evaluate(async (octets) => {
+    const droite = await page.evaluate(async (octets) => {
       const bitmap = await createImageBitmap(new Blob([new Uint8Array(octets)], { type: 'image/png' }));
       const toile = new OffscreenCanvas(bitmap.width, bitmap.height);
       const x = toile.getContext('2d');
       x.drawImage(bitmap, 0, 0);
-      const zone = (y0, y1) => {
-        const d = x.getImageData(900, y0, 500, y1 - y0).data;
-        let teinte = 0, clarte = 0;
-        for (let i = 0; i < d.length; i += 4) { teinte += Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]); clarte += (d[i] + d[i + 1] + d[i + 2]) / 3; }
-        const n = d.length / 4;
-        return { teinte: teinte / n, clarte: clarte / n };
-      };
-      return { bas: zone(830, 895), haut: zone(84, 130) };
+      const d = x.getImageData(760, 150, 620, 600).data;
+      let clarte = 0, claires = 0;
+      for (let i = 0; i < d.length; i += 4) { const l = (d[i] + d[i + 1] + d[i + 2]) / 3; clarte += l; if (l > 140) claires += 1; }
+      return { clarte: clarte / (d.length / 4), claires: claires / (d.length / 4) };
     }, [...image]);
-    // En bas, le plancher : un bois, pas un gris ; en haut, le plafond et ses lampes : pas le noir de la toile vide.
-    expect(bandes.bas.teinte, JSON.stringify(bandes)).toBeGreaterThan(25);
-    expect(bandes.haut.clarte, JSON.stringify(bandes)).toBeGreaterThan(12);
+    // La ville allumée : une moyenne au-dessus du noir de la nuit, et des lumières claires.
+    expect(droite.clarte, JSON.stringify(droite)).toBeGreaterThan(18);
+    expect(droite.claires, JSON.stringify(droite)).toBeGreaterThan(0.01);
   });
 
-  // 10. L’écran de démonstration : la puce choisie « 10 min » est blanche au texte de nuit, comme l’appli la dessine.
-  test('l’écran de démonstration : sa puce choisie est blanche, l’ambre reste à la place gardée', async ({ page }) => {
-    expect(INDEX).toContain('data-src="/img/accueil/ta-soiree-600.webp"');
-    await page.goto('/?fixe');
-    const couleur = await page.evaluate(async () => {
-      const img = new Image(); img.src = '/img/accueil/ta-soiree-600.webp'; await img.decode();
-      const c = document.createElement('canvas'); c.width = 600; c.height = 1298;
-      const x = c.getContext('2d'); x.drawImage(img, 0, 0);
-      return [...x.getImageData(95, 600, 1, 1).data].slice(0, 3);
-    });
-    for (const v of couleur) expect(v).toBeGreaterThan(225);
-  });
-
-  // 11. Le premier affichage est de nuit : les feuilles bloquent l’affichage, la page dit sa nuit au navigateur.
+  // 11. Le premier affichage est de nuit : les feuilles bloquent l’affichage, la page dit sa nuit au navigateur ; la
+  // feuille du récit vient après (ou par <noscript>).
   test('le premier affichage est de nuit : color-scheme sombre, les feuilles dans la tête, la racine de nuit', async ({ page }) => {
     expect(INDEX).toContain('<meta name="color-scheme" content="dark">');
-    expect(INDEX.split('</head>')[0]).toMatch(/<link rel="stylesheet" href="\/styles\.css">\n<link rel="stylesheet" href="\/accueil-nuit\.css">/);
-    await page.goto('/?fixe');
+    expect(INDEX.split('</head>')[0]).toMatch(/<link rel="stylesheet" href="\/styles\.css">\n<link rel="stylesheet" href="\/accueil-nuit\.css">\n<noscript><link rel="stylesheet" href="\/accueil-soiree\.css"><\/noscript>/);
+    await page.goto('/');
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)).toBe('rgb(10, 11, 16)');
   });
 });
 
-
 // La liste d’attente au téléphone, touchée sans focus (comme sur un iPhone), avec /main.js lent à venir : une adresse vide
-// puis incomplète, depuis « Me prévenir » du premier écran ou depuis le formulaire de l’étape 4. Le message se voit sous la
-// bande du haut et au-dessus du bandeau du bas, tout de suite, puis encore quand la page a bougé et que le champ se
-// quitte (le clavier se ferme) ; role="status" le fait lire.
+// puis incomplète, depuis « Me prévenir » du premier écran ou depuis le formulaire, à la fin du récit. Le message se voit
+// au-dessus du bandeau du bas, tout de suite, puis encore quand la page a bougé et que le champ se quitte (le clavier se
+// ferme) ; role="status" le fait lire.
 const messageALEcran = () => {
   const r = document.getElementById('attente-retour').getBoundingClientRect();
-  const bande = document.querySelector('.bande');
-  const haut = bande && getComputedStyle(bande).display !== 'none' ? bande.getBoundingClientRect().bottom : 0;
   const liste = document.querySelector('.menu__liste');
   const bas = liste && getComputedStyle(liste).position === 'fixed' ? liste.getBoundingClientRect().top - 3 : innerHeight;
-  return r.height > 0 && r.top >= haut && r.bottom <= bas;
+  return r.height > 0 && r.top >= 0 && r.bottom <= bas;
 };
-// Au téléphone, sans 3D, « Ta place » grandit : quand la scène renonce pendant qu’on lit le message, plus bas, rien ne
-// bouge à l’écran.
-test('390 px : la scène 3D renonce pendant que le message de la liste d’attente s’affiche, le message ne bouge pas', async ({ page }) => {
+// Au téléphone, la feuille du récit arrive après le chargement et épingle le plan (le récit grandit) : si elle arrive
+// pendant qu’on lit le message de la liste d’attente, plus bas, rien ne bouge à l’écran.
+test('390 px : la feuille du récit arrive pendant que le message de la liste d’attente s’affiche, le message ne bouge pas', async ({ page }) => {
   let tenue;
-  const demandee = new Promise((ok) => { page.route('**/accueil-scene.js', (r) => { tenue = r; ok(); }); });
+  const demandee = new Promise((ok) => { page.route('**/accueil-soiree.css', (r) => { tenue = r; ok(); }); });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   await demandee;
-  await page.evaluate(() => scrollTo(0, document.querySelector('[data-temps="envoi"]').getBoundingClientRect().top + scrollY));
+  await page.evaluate(() => scrollTo(0, document.querySelector('.souvenir').getBoundingClientRect().top + scrollY));
   await page.locator('#attente-mail').fill('fan.inventee@exemple');
   await page.evaluate(() => document.querySelector('.attente__bouton').scrollIntoView({ block: 'end' }));
   await page.locator('.attente__bouton').click();
   await expect(page.locator('#attente-retour')).toHaveText(/Il manque la fin/);
   await expect.poll(() => page.evaluate(messageALEcran)).toBe(true);
   const avant = await page.locator('#attente-retour').evaluate((e) => e.getBoundingClientRect().top);
-  await tenue.abort();
-  await expect(page.locator('html')).toHaveAttribute('data-scene', 'fixe');
+  await tenue.continue();
+  await page.waitForFunction(() => document.querySelector('[data-soiree]').classList.contains('est-vivante'), null, { timeout: 15_000 });
+  await page.waitForTimeout(300);
   const apres = await page.locator('#attente-retour').evaluate((e) => e.getBoundingClientRect().top);
   expect(Math.abs(apres - avant), `le message est passé de ${Math.round(avant)} à ${Math.round(apres)} px`).toBeLessThan(2);
   expect(await page.evaluate(messageALEcran)).toBe(true);
@@ -573,15 +655,15 @@ test('390 px : la scène 3D renonce pendant que le message de la liste d’atten
 test.describe('la liste d’attente au téléphone : son message à l’écran, depuis les deux entrées', () => {
   for (const [largeur, hauteur] of [[390, 844], [360, 640]]) {
     for (const texte of ['', '200%']) {
-      for (const entree of ['le premier écran', 'l’étape 4']) {
+      for (const entree of ['le premier écran', 'la fin du récit']) {
         test(`${largeur} px, texte à ${texte || '100%'}, depuis ${entree} : vide puis incomplète, le message se voit, puis encore le champ quitté`, async ({ page }) => {
           await page.route('**/main.js', async (r) => { await new Promise((ok) => setTimeout(ok, 1200)); await r.continue(); });
           await page.route('https://formspree.io/**', (r) => r.abort());
           await page.setViewportSize({ width: largeur, height: hauteur });
-          await page.goto('/?fixe');
+          await page.goto('/');
           await page.evaluate((t) => { document.documentElement.style.fontSize = t; }, texte);
           if (entree === 'le premier écran') await page.locator('.ici__action .bouton').click();
-          else await page.evaluate(() => scrollTo(0, document.querySelector('[data-temps="envoi"]').getBoundingClientRect().top + scrollY));
+          else await page.evaluate(() => scrollTo(0, document.querySelector('.souvenir').getBoundingClientRect().top + scrollY));
           await expect(page.locator('#attente-retour')).toHaveAttribute('role', 'status');
           for (const [adresse, message] of [['', /Vérifie ton adresse/], ['fan.inventee@exemple', /Il manque la fin/]]) {
             await page.locator('#attente-mail').fill(adresse);
@@ -591,7 +673,6 @@ test.describe('la liste d’attente au téléphone : son message à l’écran, 
             await page.evaluate(() => document.activeElement?.blur());
             await expect(page.locator('#attente-retour')).toHaveText(message);
             await expect.poll(() => page.evaluate(messageALEcran)).toBe(true);
-            // La page bouge (un défilement, une image qui arrive), puis le champ se quitte : le message revient à l’écran.
             await page.locator('#attente-mail').focus();
             await page.evaluate(() => scrollBy(0, -700));
             await page.evaluate(() => document.activeElement?.blur());
@@ -603,71 +684,47 @@ test.describe('la liste d’attente au téléphone : son message à l’écran, 
   }
 });
 
-// « Exemple · scène imaginée » ne cache jamais le texte des cartes : ni le titre de l’étape 4 après chaque « Me
-// prévenir », ni une ligne de carte pendant le défilement ; avec l’image fixe (« / », la 3D dessinée sans carte
-// graphique) comme avec la scène vivante (« /?film&preuve »).
-const seCroisent = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
-const croisementsDesEtiquettes = () => {
+// « Exemple · bar et match inventés » ne cache jamais le texte des cartes : à chaque pas du défilement, chaque ligne de
+// carte qui croise l’étiquette est devant elle (les cartes passent devant les coins de la ville) ; fixe et vivant.
+const sousLEtiquette = () => {
+  const etiquette = document.querySelector('.soiree__exemple');
+  const boite = etiquette.getBoundingClientRect();
+  if (!etiquette.checkVisibility({ opacityProperty: true }) || boite.bottom < 0 || boite.top > innerHeight) return [];
   const croise = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
   const trouves = [];
-  for (const etiquette of document.querySelectorAll('.temps__exemple')) {
-    const boite = etiquette.getBoundingClientRect();
-    const carte = etiquette.parentElement.querySelector('.recit');
-    if (!carte || !etiquette.checkVisibility({ opacityProperty: true }) || boite.bottom < 0 || boite.top > innerHeight) continue;
+  for (const carte of document.querySelectorAll('[data-soiree] .recit')) {
     const textes = document.createTreeWalker(carte, NodeFilter.SHOW_TEXT);
     for (let n = textes.nextNode(); n; n = textes.nextNode()) {
       if (!n.textContent.trim()) continue;
       const r = document.createRange(); r.selectNodeContents(n);
-      for (const ligne of r.getClientRects()) if (croise(boite, ligne)) trouves.push(`${etiquette.parentElement.dataset.temps} : « ${n.textContent.trim().slice(0, 30)} »`);
+      for (const ligne of r.getClientRects()) {
+        if (!croise(boite, ligne)) continue;
+        const x = Math.max(boite.left, ligne.left) + 1, y = Math.max(boite.top, ligne.top) + 1;
+        const dessus = document.elementFromPoint(x, y);
+        if (dessus && etiquette.contains(dessus)) trouves.push(`« ${n.textContent.trim().slice(0, 30)} »`);
+      }
     }
   }
   return trouves;
 };
-const MODES = [['image fixe', '/', 'fixe'], ['scène vivante', '/?film&preuve', 'vivante']];
-const ouvrirDansLeMode = async (page, adresse, scene) => {
-  await page.goto(adresse);
-  await page.waitForFunction((s) => document.documentElement.dataset.scene === s, scene, { timeout: 20_000 });
-  expect(await page.evaluate(() => document.documentElement.dataset.scene)).toBe(scene);
-};
-const deuxImages = (page) => page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
 test.describe('l’étiquette « Exemple » ne cache pas le texte des cartes', () => {
-  for (const [mode, adresse, scene] of MODES) {
-    for (const [largeur, hauteur] of [[390, 844], [360, 740]]) {
-      for (const texte of ['', '200%']) {
-        for (const entree of ['.ici__action a[href="#attente"]', '.entete__attente', '.pied__action']) {
-          test(`${mode}, ${largeur}×${hauteur}, texte à ${texte || '100%'}, « Me prévenir » par ${entree} : le titre de l’étape 4 reste libre`, async ({ page }) => {
-            await page.setViewportSize({ width: largeur, height: hauteur });
-            await ouvrirDansLeMode(page, adresse, scene);
-            await page.evaluate((t) => { document.documentElement.style.fontSize = t; }, texte);
-            await page.locator(entree).first().click();
-            await expect.poll(() => page.evaluate(() => location.hash)).toBe('#attente');
-            await deuxImages(page);
-            await page.waitForTimeout(350);
-            const [etiquette, titre] = await page.evaluate(() => [document.querySelector('[data-temps="envoi"] .temps__exemple'), document.getElementById('t-envoi')]
-              .map((e) => e.getBoundingClientRect().toJSON()));
-            expect(seCroisent(etiquette, titre), `étiquette ${Math.round(etiquette.top)}–${Math.round(etiquette.bottom)}, titre ${Math.round(titre.top)}–${Math.round(titre.bottom)}`).toBe(false);
-          });
-        }
-      }
-    }
-    // Avec la scène vivante, au téléphone à 200 %, la carte du formulaire dépasse l’écran : la règle « une étiquette
-    // à l’écran tant que la scène bouge » (la pause, plus haut) passe alors avant ; le défilement s’y lit à 100 %.
-    const tailles = scene === 'fixe' ? [[390, 844, ''], [390, 844, '200%'], [360, 740, '200%'], [1440, 900, '']] : [[390, 844, ''], [1440, 900, '']];
-    for (const [largeur, hauteur, texte] of tailles) {
-      test(`${mode}, ${largeur}×${hauteur}, texte à ${texte || '100%'}, à chaque pas du défilement : aucune ligne de carte sous l’étiquette`, async ({ page }) => {
+  for (const reduit of ['reduce', 'no-preference']) {
+    for (const [largeur, hauteur, texte] of [[390, 844, ''], [390, 844, '200%'], [360, 740, '200%'], [1440, 900, '']]) {
+      test(`${reduit === 'reduce' ? 'fixe' : 'vivant'}, ${largeur}×${hauteur}, texte à ${texte || '100%'}, à chaque pas du défilement : aucune ligne de carte sous l’étiquette`, async ({ browser }) => {
         test.slow();
-        await page.setViewportSize({ width: largeur, height: hauteur });
-        await ouvrirDansLeMode(page, adresse, scene);
+        const contexte = await browser.newContext({ viewport: { width: largeur, height: hauteur }, reducedMotion: reduit });
+        const page = await contexte.newPage();
+        await page.goto('/');
+        await page.waitForFunction(() => [...document.styleSheets].some((f) => f.href?.endsWith('/accueil-soiree.css')), null, { timeout: 15_000 });
         await page.evaluate((t) => { document.documentElement.style.fontSize = t; }, texte);
         const fin = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
         const trouves = [];
         for (let y = 0; y <= fin; y += Math.round(hauteur / 4)) {
-          await page.evaluate((y) => scrollTo(0, y), y);
-          await deuxImages(page);
-          await page.waitForTimeout(350);
-          for (const t of await page.evaluate(croisementsDesEtiquettes)) trouves.push(`${y} px — ${t}`);
+          await allerA(page, y);
+          for (const t of await page.evaluate(sousLEtiquette)) trouves.push(`${y} px — ${t}`);
         }
         expect(trouves).toEqual([]);
+        await contexte.close();
       });
     }
   }
@@ -677,7 +734,7 @@ test.describe('« Ce soir » : tous les matchs du soir sur un ordinateur, le pre
   for (const [largeur, hauteur, tous] of [[1440, 900, true], [1024, 1200, true], [390, 900, false]]) {
     test(`${largeur} × ${hauteur} : ${tous ? 'chaque' : 'seul le premier'} match du soir se voit`, async ({ page }) => {
       await page.setViewportSize({ width: largeur, height: hauteur });
-      await page.goto('/?fixe');
+      await page.goto('/');
       // Un soir à trois matchs : le premier rang du bloc recopié, ou, un soir sans match, un rang d’exemple.
       const n = await page.evaluate(() => {
         let liste = document.querySelector('.soir');

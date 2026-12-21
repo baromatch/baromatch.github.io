@@ -39,15 +39,24 @@ test('avant l’ouverture, la page presse ne dit pas que des fans trouvent les b
   await expect(bars.locator('a')).toHaveAttribute('href', '/pour-les-bars.html');
 });
 
-test('la scène, l’écran de l’appli et le geste de l’accueil disent qu’ils sont des exemples, aux clubs inventés', async ({ page }) => {
+test('le récit, les écrans de l’appli, le film et le geste de l’accueil disent qu’ils sont des exemples, aux clubs inventés', async ({ page }) => {
   await page.goto('/');
-  expect(normaliser(await page.locator('.ici__exemple').textContent())).toBe('Exemple · scène imaginée');
-  expect(normaliser(await page.locator('[data-temps="ville"] .temps__exemple').textContent())).toBe('Exemple · scène imaginée, deux clubs inventés');
-  expect(normaliser(await page.locator('[data-scene-dit]').textContent())).toMatch(/^Exemple, en image : .*Alvène et d’Orvèle, deux clubs inventés/);
-  expect(normaliser(await page.locator('.appli > .exemple').textContent())).toBe('Écran de démonstration');
-  expect(normaliser(await page.locator('[data-temps="place"] .recit__texte').textContent())).toContain('Ici, c’est un exemple.');
-  // (Sans script, comme tout ce fichier : le message du geste tenu, « Place gardée. Exemple : rien n’est réservé. », est
-  // vérifié avec le script dans tests/accueil-nuit.spec.mjs.)
+  // Une étiquette pour la scène inventée (le plan et ses heures), sur la page, une seule fois.
+  expect(normaliser(await page.locator('.soiree__exemple').textContent())).toBe('Exemple · bar et match inventés');
+  expect(await page.locator('.soiree__exemple').count()).toBe(1);
+  // 19:30 le redit en mots : les arrondissements qui s’allument sont un exemple.
+  expect(normaliser(await page.locator('#t-ville ~ .recit__texte').textContent())).toContain('c’est un exemple.');
+  // Chaque écran de l’appli, dans son cadre : « Écran de démonstration » sur le bord du cadre.
+  const cadres = await page.locator('.appli > .exemple').allTextContents();
+  expect(cadres.length).toBeGreaterThanOrEqual(3);
+  for (const c of cadres) expect(normaliser(c)).toBe('Écran de démonstration');
+  // Le geste : rien n’est réservé, dit sous le bouton.
+  expect(normaliser(await page.locator('[data-place] .recit__note').textContent())).toBe('Rien n’est réservé.');
+  // Le film et le sous-bock de l’album : « Exemple », et leurs clubs inventés.
+  expect(normaliser(await page.locator('[data-film] figcaption span').textContent())).toBe('Exemple · le sous-bock de ce soir : Alvène – Orvèle, 21:00. Match inventé.');
+  expect(await page.locator('.souvenir .sb--album text').allTextContents()).toEqual(expect.arrayContaining(['Exemple', 'Alvène – Orvèle']));
+  // (Sans script, comme tout ce fichier : le message du geste tenu, « Place gardée. Voici ton pass. Exemple : rien n’est
+  // réservé. », est vérifié avec le script dans tests/accueil-nuit.spec.mjs.)
   // La page de confiance le promet pour chaque capture de l’appli.
   await page.goto(CONFIANCE);
   expect(normaliser(await page.locator('#accord + ul').textContent())).toContain('utilisent des bars, des clubs, des pseudos et des chiffres inventés, et le disent');

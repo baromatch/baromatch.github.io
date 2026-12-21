@@ -1,10 +1,9 @@
 // L’accueil de nuit, « Ici. » : la question et sa réponse,
-// la ville vue d’en haut (une scène 3D d’exemple, son image fixe d’abord), le tableau de nuit du prochain coup d’envoi que
-// le robot écrit (le jour, l’heure, les matchs, la phrase vraie sur les bars, la semaine), puis le récit en quatre temps :
-// ton match, la ville répond (et les bars), ta place (l’écran de l’appli, « Maintiens »), le coup d’envoi et la liste
-// d’attente. Ce fichier vérifie la page : sa structure, sa vérité à toute heure (avec et sans script), et ses mots.
-// Le bloc du robot lui-même : tests/accueil-semaine.spec.mjs et tests/accueil-bloc.spec.mjs ; la scène, la pause, le
-// geste, le poids : tests/accueil-nuit.spec.mjs.
+// le sous-bock du prochain coup d’envoi, le tableau de nuit que le robot écrit (le jour, l’heure, les matchs, la phrase
+// vraie sur les bars, la semaine), puis « Ta soirée, heure par heure » sur le plan de Paris (18:42, 19:30 et les bars,
+// 20:15 « Maintiens », 20:37, 21:00 et son film), l’album et la liste d’attente, les bars, la porte des partenaires. Ce fichier vérifie la page : sa structure, sa vérité à toute heure (avec et sans script), et ses mots.
+// Le bloc du robot lui-même : tests/accueil-semaine.spec.mjs et tests/accueil-bloc.spec.mjs ; le récit, le geste, le
+// film, le poids : tests/accueil-nuit.spec.mjs.
 // Les heures : l’accueil que le générateur écrit pour une semaine inventée (tests/donnees/semaine-pleine.json, le
 // samedi 31 octobre 2026 à 8 h), servi à la place de index.html ; ses coups d’envoi se lisent dans son bloc
 // (data-coup-d-envoi, data-fin). La structure de la page, elle, se lit dans index.html.
@@ -47,22 +46,23 @@ const ouvrir = async (page, { largeur = 390, hauteur = 844, quand, reduit = fals
 const lire = (page, selecteur) => page.locator(selecteur).first().textContent().then(normaliser);
 
 test.describe('la page', () => {
-  test('un seul h1, puis le tableau (le bloc du robot entre ses repères), le récit en quatre temps, la liste d’attente au dernier, les bars au deuxième', () => {
+  test('un seul h1, puis le tableau (le bloc du robot entre ses repères), le récit en cinq heures, l’album et la liste d’attente juste après, puis les bars et la porte des partenaires', () => {
     expect(ACCUEIL.match(/<h1\b/g)).toHaveLength(1);
-    const ordre = ['id="titre"', 'data-tableau', REPERES.debut, REPERES.fin, 'data-temps="match"', 'data-temps="ville"', 'id="bars"', 'data-temps="place"', 'data-garde', 'data-temps="envoi"', 'id="attente"'];
+    const ordre = ['id="titre"', 'data-tableau', REPERES.debut, REPERES.fin, 'data-soiree', 'id="t-match"', 'id="t-ville"', 'href="#bars"', 'id="t-place"', 'data-tenir', 'id="t-porte"', 'id="t-envoi"', 'data-film=', 'id="t-souvenir"', 'id="attente"', 'id="bars"', 'class="portes"'];
     const positions = ordre.map((m) => ACCUEIL.indexOf(m));
     for (const [i, p] of positions.entries()) expect(p, ordre[i]).toBeGreaterThan(0);
     expect([...positions].sort((a, b) => a - b)).toEqual(positions);
-    // Le titre, la question et sa réponse ; le slogan reste au pied, celui de chaque page.
-    expect(ACCUEIL).toContain('<h1 class="ici__titre" id="titre"><span class="ici__question">Ton match passe où ce soir&nbsp;?</span> <span class="ici__reponse">Ici.</span></h1>');
+    // Le titre, la question et sa réponse, et l’objet de la marque (la pile, aria-hidden) ; le slogan reste au pied.
+    expect(ACCUEIL).toMatch(/<h1 class="ici__titre" id="titre"><span class="ici__question">Ton match passe où ce soir&nbsp;\?<\/span> <span class="ici__reponse">Ici\.<\/span> <span class="ici__objet" aria-hidden="true"><!-- objets:pile:debut -->/);
     // Les actions : « Me prévenir » mène à la liste d’attente de la page, « Proposer mon bar » au formulaire de « Pour les bars ».
     expect(ACCUEIL).toContain('<a class="bouton" href="#attente">Me prévenir</a>');
     expect(ACCUEIL.match(/href="\/pour-les-bars\.html#proposer">Proposer mon bar<\/a>/g).length).toBeGreaterThanOrEqual(2);
-    // Les feuilles et scripts de la page : la feuille du site (le cadre, la liste d’attente), puis celle de la nuit ;
-    // l’amorce (module) et accueil.js. main.js ne vient qu’à l’approche du formulaire ; plus rien de l’accueil d’hier.
-    expect(ACCUEIL).toContain('<link rel="stylesheet" href="/styles.css">\n<link rel="stylesheet" href="/accueil-nuit.css">');
+    // Les feuilles et scripts de la page : la feuille du site (le cadre, la liste d’attente), puis celle de la nuit, et celle
+    // du récit seulement sans script (avec, elle vient après le chargement) ; l’amorce (module) et accueil.js. main.js et
+    // le script du récit ne viennent qu’après ; plus rien de l’accueil d’hier (la scène, la bande, le film en tête).
+    expect(ACCUEIL).toContain('<link rel="stylesheet" href="/styles.css">\n<link rel="stylesheet" href="/accueil-nuit.css">\n<noscript><link rel="stylesheet" href="/accueil-soiree.css"></noscript>');
     expect(ACCUEIL).toContain('<script src="/accueil-nuit.js" type="module"></script>\n<script src="/accueil.js" defer></script>');
-    expect(ACCUEIL).not.toMatch(/src="\/(main|feuille|film)\.js"|href="\/(feuille|accueil|films-3d)\.css"|data-bandeau|class="promesse"|salle\.js/);
+    expect(ACCUEIL).not.toMatch(/src="\/(main|feuille|film|accueil-scene|accueil-soiree)\.js"|href="\/(feuille|accueil|films-3d)\.css"|data-bandeau|class="promesse"|salle\.js|data-scene|class="bande"/);
   });
 
   test('le titre a la taille d’un héros : « Ici. » de 96 px au moins à 390 px, d’une seule couleur, sans dégradé', async ({ page }) => {
@@ -73,16 +73,22 @@ test.describe('la page', () => {
     expect(titre.couleur).toBe('rgb(247, 247, 249)');
   });
 
-  test('la vérité : « Exemple » sur chaque scène inventée, « Écran de démonstration » sur le bord du cadre, « Exemple » sur le geste ; aucun mot qui pousse à boire', async ({ page }) => {
+  test('la vérité : « Exemple » sur la scène inventée, « Écran de démonstration » sur le bord de chaque cadre, « Rien n’est réservé. » sous le geste ; aucun mot qui pousse à boire', async ({ page }) => {
     await ouvrir(page);
-    // La pastille du premier écran tient à la scène ; les deux clubs inventés sont dits à l’étape 2, où passe leur match.
-    expect(await page.locator('.ici__exemple').textContent()).toBe('Exemple · scène imaginée');
-    expect(await page.locator('.temps__exemple').allTextContents()).toEqual(['Exemple · scène imaginée', 'Exemple · scène imaginée, deux clubs inventés', 'Exemple · scène imaginée', 'Exemple · scène imaginée']);
-    expect(await lire(page, '.appli > .exemple')).toBe('Écran de démonstration');
-    expect(await lire(page, '[data-temps="place"] .recit__texte')).toContain('Ici, c’est un exemple.');
-    expect(normaliser(await page.locator('[data-scene-dit]').textContent())).toMatch(/^Exemple, en image : .*Alvène et d’Orvèle, deux clubs inventés/);
-    // Les seules images : l’image fixe de la scène (décorative, la scène est dite en mots) et l’écran de démonstration.
-    expect(ACCUEIL.match(/<img\b[^>]*>/g)).toHaveLength(2);
+    // Une seule étiquette pour la scène inventée du récit ; le premier écran n’en a pas : tout y est vrai.
+    expect(await page.locator('.soiree__exemple').allTextContents()).toEqual(['Exemple · bar et match inventés']);
+    expect(await page.locator('.ici .exemple, .ici__exemple').count()).toBe(0);
+    for (const e of await page.locator('.appli > .exemple').allTextContents()) expect(normaliser(e)).toBe('Écran de démonstration');
+    expect(await lire(page, '#t-ville ~ .recit__texte')).toContain('c’est un exemple.');
+    expect(await lire(page, '[data-place] .recit__note')).toBe('Rien n’est réservé.');
+    // Les images : l’image fixe du film (ses mots dessous), les écrans de démonstration du récit (une page de bar et le
+    // pass à 20:15, « Tu y es » à 20:37, chacun avec sa copie sans script) et la porte du Mode bar.
+    const images = ACCUEIL.match(/<img\b[^>]*>/g);
+    expect(images.filter((i) => /\/img\/film-3d\//.test(i))).toHaveLength(1);
+    expect(images.filter((i) => /\/img\/appli\//.test(i))).toHaveLength(6);
+    expect(images.filter((i) => /\/img\/bars\//.test(i))).toHaveLength(1);
+    expect(images).toHaveLength(8);
+    for (const i of images) expect(i).toMatch(/\balt="[^"]+"/);
     const texte = normaliser(await page.locator('main').innerText());
     expect(texte).not.toMatch(/bière|pinte|verre offert|happy hour|tournée|apéro|!/i);
     expect(ACCUEIL).not.toMatch(/Soir de Match/i);
@@ -165,6 +171,9 @@ test.describe('les mots et les couleurs', () => {
         const marche = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
         while (marche.nextNode()) {
           const n = marche.currentNode;
+          // Les mots imprimés en arc sur un sous-bock (le dessin de la pile, décoratif) ne passent pas à la ligne : ils
+          // suivent le bord du carton. Tous les autres mots du titre sont lus.
+          if (n.parentElement.closest('svg')) continue;
           for (const m of n.textContent.matchAll(/[^\s\u00A0]+/g)) {
             const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
             const lignes = new Set([...r.getClientRects()].map((x) => Math.round(x.top)));

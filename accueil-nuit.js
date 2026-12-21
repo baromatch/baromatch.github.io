@@ -78,10 +78,35 @@ if (soiree) {
     const feuille = document.createElement('link');
     feuille.rel = 'stylesheet';
     feuille.href = '/accueil-soiree.css';
-    feuille.onload = () => import('/accueil-soiree.js');
+    // Chargée sans s’appliquer, puis appliquée d’un coup : quand on lit déjà ce qui suit le récit (arrivée par
+    // /#attente, par exemple), ce qui est à l’écran ne bouge pas quand le récit change de hauteur avec sa feuille.
+    feuille.media = 'print';
+    feuille.onload = () => {
+      // L’ancrage du navigateur se tait le temps du changement : la seule correction est celle-ci, d’un coup.
+      racine.style.overflowAnchor = 'none';
+      const bas = soiree.getBoundingClientRect().bottom;
+      feuille.media = 'all';
+      // Vivant (le plan épinglé, qui s’allume au défilement), jamais en mouvement réduit : posé dans le même geste.
+      if (!calme) soiree.classList.add('est-vivante');
+      const garder = () => {
+        const ecart = soiree.getBoundingClientRect().bottom - bas;
+        if (bas < innerHeight / 2 && ecart) scrollBy({ top: ecart, behavior: 'instant' });
+      };
+      garder();
+      // Le script du récit peut encore changer sa hauteur (l’horloge, les écrans) : la même correction, dans le même geste.
+      import('/accueil-soiree.js').then(garder).finally(() => requestAnimationFrame(() => requestAnimationFrame(() => racine.style.removeProperty('overflow-anchor'))));
+    };
     document.head.append(feuille);
   };
-  if (document.readyState === 'complete') venir(); else addEventListener('load', venir, { once: true });
+  // Après l’événement « load » et le premier affichage du texte (la police arrivée) : le premier chargement et le premier
+  // affichage restent ceux de la page.
+  const apres = () => {
+    try {
+      const vu = new PerformanceObserver((l) => { if (l.getEntriesByName('first-contentful-paint').length) { vu.disconnect(); setTimeout(venir); } });
+      vu.observe({ type: 'paint', buffered: true });
+    } catch { setTimeout(venir); }
+  };
+  if (document.readyState === 'complete') apres(); else addEventListener('load', apres, { once: true });
 }
 
 // La liste d’attente part sans script ; /main.js vient à son approche, ou l’envoi l’attend.

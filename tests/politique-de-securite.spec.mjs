@@ -85,7 +85,7 @@ const ecouter = async (onglet) => {
 };
 
 test.describe('rien ne viole la politique en parcourant les pages', () => {
-  test('l’accueil : la liste d’attente (refus, inscription, correction), le geste « Maintiens » qui garde ta place, la scène', async ({ page }) => {
+  test('l’accueil : la liste d’attente (refus, inscription, correction), le geste « Maintiens » qui garde ta place, le récit et son film', async ({ page }) => {
     const violations = await ecouter(page);
     await simulerFormspree(page);
     await page.goto('/');
@@ -96,14 +96,17 @@ test.describe('rien ne viole la politique en parcourant les pages', () => {
     await page.locator('#attente-corriger').click();
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.reload();
-    await page.locator('[data-garde]').click();
-    await expect(page.locator('[data-garde-dit]')).toHaveText('Place gardée. Exemple : rien n’est réservé.');
+    await page.waitForFunction(() => document.querySelector('[data-tenir-mot]')?.textContent === 'Garder ma place', null, { timeout: 15_000 });
+    await page.locator('[data-tenir]').click();
+    await expect(page.locator('[data-tenir-dit]')).toHaveText('Place gardée. Voici ton pass. Exemple : rien n’est réservé.');
     await page.locator('#bars').scrollIntoViewIfNeeded();
-    // La scène vivante (?film&preuve lève le refus du rendu logiciel) : son script et sa toile, sous la même politique.
+    // Le récit vivant : sa feuille et son script arrivés après le chargement, le plan épinglé, les écrans de l’appli et le
+    // film du coup d’envoi qui joue, sous la même politique.
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.goto('/?film&preuve');
-    await page.waitForFunction(() => document.documentElement.dataset.scene === 'vivante', null, { timeout: 20_000 });
-    await page.evaluate(() => { scrollTo(0, document.body.scrollHeight / 2); for (let i = 0; i < 30; i++) window.__filmer?.(1 / 30); });
+    await page.goto('/');
+    await page.waitForFunction(() => document.querySelector('[data-soiree]')?.classList.contains('est-vivante'), null, { timeout: 15_000 });
+    for (const sel of ['[data-place]', '[data-film]']) await page.evaluate((s) => document.querySelector(s).scrollIntoView({ block: 'center' }), sel);
+    await expect.poll(() => page.locator('[data-film] video').evaluate((v) => v.currentSrc !== ''), { timeout: 15_000 }).toBe(true);
     expect(await violations()).toEqual([]);
   });
 

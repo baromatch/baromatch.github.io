@@ -337,7 +337,7 @@ test.describe('les affiches', () => {
       // Un nom tient sur l’encre de son club ; un long nom déborde dans la nuit, à 30 px au moins de l’heure ; jamais sur le
       // carton, jamais chez l’autre. À 300 px de large : 16 px au moins ; les petites lignes, 7,5.
       for (const m of noms) {
-        const chezLui = m.gauche < 60 ? 'domicile' : 'exterieur';
+        const chezLui = m.droite < 600 ? 'domicile' : 'exterieur';
         exiger([chezLui, `${chezLui},nuit`].includes(m.zones.join()), `« ${m.texte} » sur ${m.zones}`);
         exiger((chezLui === 'domicile' ? Math.min(...milieu.map((h) => h.gauche)) - m.droite : m.gauche - Math.max(...milieu.map((h) => h.droite))) >= 30, `« ${m.texte} » touche l’heure`);
         exiger(m.taille / 4 >= 16, `« ${m.texte} » : ${m.taille / 4} px`);

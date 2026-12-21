@@ -173,14 +173,19 @@ export const afficheAEncres = (match, { milieu = heureOuJour(match), jour = lign
   const place = { surSonEncre: bords('b', DISQUES.b[1])[0] - RETRAIT - MARGE, jusquALHeure: L / 2 - demi - AIR - MARGE };
   const poses = [match.domicile, match.exterieur].map((club) => disposerLeNom(T.couvrir(club.court), place));
   const petit = Math.min(...poses.map((v) => v.taille));
-  const [nomA, nomB] = poses.map((pose, i) => {
-    const taille = Math.min(pose.taille, petit * ENSEMBLE);
-    const [premiere, seconde] = pose.lignes;
-    const pas = !seconde ? 0 : (ACCENT.test(seconde.normalize('NFD')) ? 0.95 : DESCEND.test(premiere) ? 0.86 : 0.8) * taille;
-    const haut = MILIEU - (CAPITALE * taille + pas) / 2;
-    const ecrit = pose.lignes.map((texte, j) => ecrire(texte, i ? L - MARGE - largeur(texte, taille) : MARGE, haut + CAPITALE * taille + j * pas, taille)).join('');
+  const [nomA, nomB] = poses.map(({ lignes: morceaux, taille: voulue }, i) => {
+    const [premier, second] = morceaux;
+    const interligne = !second ? 0 : ACCENT.test(second.normalize('NFD')) ? 0.95 : DESCEND.test(premier) ? 0.86 : 0.8;
+    const large = Math.max(...morceaux.map((t) => largeur(t, 1)));
+    const ensemble = Math.min(voulue, petit * ENSEMBLE);
+    // Sur deux lignes, il est assez haut pour que le rond du disque le gagne : il rentre d’autant, sans bouger du côté de l’heure.
+    const marge = Math.max(MARGE, bords('a', MILIEU + ((CAPITALE + interligne) * ensemble) / 2)[0] + 14);
+    const taille = ensemble - (marge - MARGE) / large;
+    const haut = MILIEU - ((CAPITALE + interligne) * taille) / 2;
+    const bas = MILIEU + ((CAPITALE + interligne) * taille) / 2;
+    const ecrit = morceaux.map((texte, j) => ecrire(texte, i ? L - marge - largeur(texte, taille) : marge, haut + (CAPITALE + j * interligne) * taille, taille)).join('');
     // Ce qu’il couvre, un accent et une lettre qui descend compris.
-    return { ecrit, haut: haut - (ACCENT.test(premiere.normalize('NFD')) ? 0.16 * taille : 0), bas: haut + CAPITALE * taille + pas + (DESCEND.test(pose.lignes.at(-1)) ? 0.14 * taille : 0) };
+    return { ecrit, haut: haut - (ACCENT.test(premier.normalize('NFD')) ? 0.16 * taille : 0), bas: bas + (DESCEND.test(morceaux.at(-1)) ? 0.14 * taille : 0) };
   });
 
   // Les bars, en haut du disque des visiteurs : leur nombre, puis où, l’un sous l’autre au milieu de ce que la nuit en laisse.

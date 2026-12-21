@@ -8,6 +8,7 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { controlerLaPage } from '../generateur/controle.mjs';
+import { compte } from '../generateur/scene.mjs';
 import { racine } from './outils/environnement.mjs';
 import { demarrerServeur } from './outils/serveur.mjs';
 import { construireLeSiteDExemple } from './outils/site-genere.mjs';
@@ -52,7 +53,8 @@ const ouvrir = async (browser, chemin, { avant, options = {}, reecrire } = {}) =
 
 test('le fichier : un seul petit fichier du site, aucune minuterie sans fin, aucun appel hors du site', () => {
   const script = readFileSync(path.join(racine, 'decompte.js'), 'utf8');
-  expect(statSync(path.join(racine, 'decompte.js')).size, 'octets').toBeLessThanOrEqual(1155);
+  // 22 décembre 2026, les volets des pages mises en scène (l’heure, puis les jours et les heures) : de 909 à 1 326 octets (756 compressé).
+  expect(statSync(path.join(racine, 'decompte.js')).size, 'octets').toBeLessThanOrEqual(1330);
   expect(script).not.toMatch(/setInterval|requestAnimationFrame|fetch\(|XMLHttpRequest|https?:|eval\(|innerHTML/);
 });
 
@@ -197,4 +199,77 @@ test('rien ne bouge quand la ligne se remplit : la page a la même hauteur avec 
     }
     expect(mesures[1], `${largeur} px`).toEqual(mesures[0]);
   }
+});
+
+// ---------- Les volets d’une page mise en scène (scene.mjs, compte) : l’heure dans le HTML, puis le temps qui reste ----------
+
+const ENVOI = '2026-10-25T20:45:00+01:00';
+// La même page, sa ligne vide remplacée par les volets de la scène (ou les siens, quand la page est déjà en scène).
+const enVolets = (html) => html.replace(/<p class="decompte[^"]*" data-decompte="[^"]*">(?:<\/p>|[\s\S]*?<\/p>)/, compte({ debut: Date.parse(ENVOI), heureConfirmee: true }));
+const volets = (options) => async (browser) => {
+  const r = await ouvrir(browser, MATCH, { reecrire: enVolets, ...options });
+  return { ...r, lire: () => r.onglet.locator('.decompte').evaluate((e) => ({ dit: [...e.querySelectorAll('b, i')].map((x) => x.textContent).join('|'), phrase: e.querySelector('span').textContent.replace(/\u00a0/g, ' '), reste: e.classList.contains('compte--reste') })) };
+};
+const L_HEURE = { dit: '20||45|', phrase: '', reste: false };
+
+test('les volets : l’heure d’abord, puis « 4 j 23 h » ; la phrase entière pour un lecteur d’écran, une fois ; les chiffres se taisent', async ({ browser }) => {
+  const { contexte, onglet, lire, erreurs } = await volets({ avant: 4 * 1440 * MINUTE + 23 * 60 * MINUTE })(browser);
+  expect(await lire()).toEqual(L_HEURE);
+  await expect.poll(lire).toEqual({ dit: '4|j|23|h', phrase: 'Coup d’envoi dans 4 j 23 h', reste: true });
+  await expect(onglet.locator('.decompte .compte__volets')).toHaveAttribute('aria-hidden', 'true');
+  // La minute passe : les chiffres changent à leur place, la phrase déjà dite ne change pas (rien n’est relu toutes les minutes).
+  await onglet.clock.runFor(61 * 1000);
+  await expect.poll(lire).toEqual({ dit: '4|j|22|h', phrase: 'Coup d’envoi dans 4 j 23 h', reste: true });
+  await expect(onglet.locator('.decompte[aria-live], .decompte [aria-live]')).toHaveCount(0);
+  expect(erreurs).toEqual([]);
+  await contexte.close();
+});
+
+test('les volets, le jour même : heures et minutes ; sous l’heure, un seul volet ; un jour pile, jamais « 0 h »', async ({ browser }) => {
+  for (const [avant, dit, phrase] of [
+    [2 * 60 + 18, '2|h|18|', 'Coup d’envoi dans 2 h 18'], [3 * 60 + 5, '3|h|05|', 'Coup d’envoi dans 3 h 05'], [2 * 60, '2|h||', 'Coup d’envoi dans 2 h'],
+    [45, '45|min||', 'Coup d’envoi dans 45 min'], [1440, '1|j||', 'Coup d’envoi dans 1 j'],
+  ]) {
+    const { contexte, lire } = await volets({ avant: avant * MINUTE })(browser);
+    await expect.poll(lire).toEqual({ dit, phrase, reste: true });
+    await contexte.close();
+  }
+});
+
+test('les volets au coup d’envoi : le compte s’arrête, et l’heure revient, toujours vraie', async ({ browser }) => {
+  const { contexte, onglet, lire } = await volets({ avant: 2 * MINUTE })(browser);
+  await expect.poll(lire).toEqual({ dit: '2|min||', phrase: 'Coup d’envoi dans 2 min', reste: true });
+  await onglet.clock.runFor(3 * MINUTE);
+  await expect.poll(lire).toEqual(L_HEURE);
+  await contexte.close();
+});
+
+test('une horloge fausse, un match commencé, une date illisible : les volets gardent l’heure', async ({ browser }) => {
+  for (const avant of [400 * 1440 * MINUTE, -5 * MINUTE, -400 * 1440 * MINUTE]) {
+    const { contexte, onglet, lire } = await volets({ avant })(browser);
+    await onglet.clock.runFor(5000);
+    expect(await lire(), `${avant / MINUTE} min`).toEqual(L_HEURE);
+    await contexte.close();
+  }
+  const illisible = await volets({ reecrire: (html) => enVolets(html).replace(/data-decompte="[^"]*"/, 'data-decompte="bientôt"') })(browser);
+  await illisible.onglet.waitForTimeout(1500);
+  expect(await illisible.lire()).toEqual(L_HEURE);
+  await illisible.contexte.close();
+  // La ligne en phrase suit la même règle : à plus de cent jours, elle reste vide.
+  const loin = await ouvrir(browser, PAGES[1], { avant: 400 * 1440 * MINUTE });
+  await expect(loin.ligne).toHaveText('');
+  await loin.contexte.close();
+});
+
+test('« Réduire les animations » : le temps qui reste, tout de suite, sans rien qui tourne ; sans script, l’heure', async ({ browser }) => {
+  const { contexte, onglet, lire } = await volets({ avant: 4 * 1440 * MINUTE, options: { reducedMotion: 'reduce' } })(browser);
+  expect(await lire()).toEqual({ dit: '4|j||', phrase: 'Coup d’envoi dans 4 j', reste: true });
+  expect(await onglet.locator('.decompte b').evaluateAll((l) => l.flatMap((b) => b.getAnimations()).length)).toBe(0);
+  await contexte.close();
+  const sans = await browser.newContext({ javaScriptEnabled: false });
+  const page = await sans.newPage();
+  await page.route(`**${MATCH}`, async (route) => { const r = await route.fetch(); await route.fulfill({ response: r, body: enVolets(await r.text()) }); });
+  await page.goto(`${serveur.adresse}${MATCH}`);
+  await expect(page.locator('.decompte b')).toHaveText(['20', '45']);
+  await sans.close();
 });

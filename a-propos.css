@@ -34,7 +34,7 @@
 .porte__lumiere div { height: 100%; background: radial-gradient(var(--arc) 100% at 50% 0, var(--papier) 82%, #F6D9B2 90%, rgba(222, 170, 110, 0.5) 95.5%, rgba(190, 140, 90, 0)); }
 .porte__lumiere::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(255, 205, 142, 0.72) 1.8%, rgba(255, 222, 178, 0.42) 5%, rgba(255, 236, 210, 0) 12%); }
 /* La phrase prend la forme de la lumière ; son papier descend aussi loin qu’elle. */
-.manchette.porte__phrase { position: relative; margin: 0; padding: 0 max(var(--gouttiere), calc((100vw - 1128px) / 2)) 34px; background: linear-gradient(transparent calc((50vw - var(--fin) * 0.0614) / var(--pente) - var(--ecart) + 30px), var(--papier) 0); color: var(--nuit); font-size: clamp(2rem, 11.2vw, 4.25rem); line-height: 0.98; letter-spacing: -0.015em; text-align: center; text-wrap: wrap; }
+.manchette.porte__phrase { position: relative; margin: 0; padding: 0 max(var(--gouttiere), calc((100vw - 1128px) / 2)) 34px; background: linear-gradient(transparent calc((50vw - var(--fin) * 0.0614) / var(--pente) - var(--ecart) + 30px), var(--papier) 0); color: var(--nuit); font-size: clamp(2rem, 11.2vw, 4.25rem); line-height: 0.98; letter-spacing: -0.015em; overflow-wrap: normal; text-align: center; text-wrap: wrap; }
 .porte__phrase span { display: block; }
 .porte__phrase i { float: left; width: calc(50% - var(--fin) * 0.0621 - var(--ecart) * var(--pente) + 16px); aspect-ratio: var(--pente); shape-outside: polygon(0 0, 100% 0, 0 100%); }
 .porte__phrase i + i { float: right; shape-outside: polygon(0 0, 100% 0, 100% 100%); }

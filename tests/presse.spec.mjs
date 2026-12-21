@@ -192,15 +192,13 @@ const lireLeFilm = (fichier) => {
   const i = o.indexOf('mvhd');
   return { secondes: o[i + 4] ? Number(o.readBigUInt64BE(i + 28)) / o.readUInt32BE(i + 24) : o.readUInt32BE(i + 20) / o.readUInt32BE(i + 16), son: o.includes('soun') };
 };
-test('deux films, chacun sur sa carte : son nom, sa vraie durée, ce qu’il montre, un lien pour le voir et un pour son affiche ; rien ne se joue seul', async ({ page }) => {
-  const videos = [];
-  page.on('request', (q) => { if (/\.(?:mp4|webm)(?:$|\?)/.test(q.url())) videos.push(q.url()); });
+test('deux films, chacun sur sa carte : son nom, sa vraie durée, ce qu’il montre, un lien pour le voir et un pour son affiche', async ({ page }) => {
   await page.goto(PAGE);
   const lus = await page.$$eval('.film-bloc', (blocs) => blocs.map((b) => {
     const mots = (e) => e.textContent.replace(/[\s\u00a0\u202f]+/g, ' ').trim();
     return {
       vers: b.querySelector('a.film-carte').getAttribute('href'), affiche: b.querySelector('a.film-carte img').getAttribute('src'), paresseuse: b.querySelector('a.film-carte img').loading,
-      alt: b.querySelector('a.film-carte img').alt, carte: mots(b.querySelector('.film-carte__pied')), etiquette: mots(b.querySelector('.mention')),
+      alt: b.querySelector('a.film-carte img').alt.replace(/\s+/g, ' '), carte: mots(b.querySelector('.film-carte__pied')), etiquette: mots(b.querySelector('.mention')),
       lignes: [...b.querySelectorAll('.presse__liens-film a')].map((a) => [a.getAttribute('href'), mots(a)]),
     };
   }));
@@ -214,9 +212,7 @@ test('deux films, chacun sur sa carte : son nom, sa vraie durée, ce qu’il mon
   }
   // « Le sous-bock du soir » n’a pas de texte replié : sa phrase dit tout ce qu’il montre.
   await expect(page.locator('.film-bloc').last().locator('.presse__film-date')).toHaveText('Un sous-bock tombe sur la table d’un bar, sous des lumières chaudes : Alvène – Orvèle, ce soir, 21:00.');
-  await chargerLesImages(page);
   await expect(page.locator('video')).toHaveCount(0);
-  expect(videos).toEqual([]);
 });
 
 // Un écran téléchargé quitte la page qui dit qu’il est inventé : le fichier le dit lui-même. Chaque PNG est l’écran de
@@ -601,6 +597,14 @@ test.describe('le film, en texte et dans sa carte', () => {
   });
   test.describe('avec le script', () => {
     test.use({ javaScriptEnabled: true });
+    test('rien ne se joue seul : la page ouverte et parcourue jusqu’en bas, aucun film n’est demandé', async ({ page }) => {
+      const videos = [];
+      page.on('request', (q) => { if (/\.(?:mp4|webm)(?:$|\?)/.test(q.url())) videos.push(q.url()); });
+      await page.goto(PAGE);
+      await chargerLesImages(page);
+      await expect(page.locator('video')).toHaveCount(0);
+      expect(videos).toEqual([]);
+    });
     for (const [rang, f] of FILMS.entries()) for (const lien of ['.film-carte', '.prise--voir']) {
       test(`« ${f.carte} » : toucher « ${lien === '.film-carte' ? 'la carte' : 'Voir le film'} » joue le film dans sa carte, sans le son, sans quitter la page ni proposer de le télécharger`, async ({ page }) => {
         await page.goto(PAGE);

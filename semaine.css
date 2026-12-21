@@ -153,8 +153,7 @@ section:has(> .pli--chap) + .regarder-retour { border-top: 0; }
   .p-semaine .regarder-suivre .chap__corps, .suivre .chap__corps { padding-top: 22px; }
   .p-semaine .regarder-premiers { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-auto-rows: auto; column-gap: 72px; margin-top: 72px; padding-top: 0; }
   .p-semaine .regarder-premiers > * { grid-column: 1; }
-  .p-semaine .regarder-premiers > .regarder-attente--bloc { grid-area: 1 / 2 / span 5; margin: 0; padding-top: 18px; border-top: 4px solid var(--nuit); }
-  .p-semaine .regarder-premiers > .regarder-attente--bloc h3 { margin-top: 0; }
+  .p-semaine .regarder-premiers > .regarder-attente--bloc { grid-area: 1 / 2 / span 5; margin: 0; }
   .nappe--affiche { padding: 104px 0 64px; }
   .nappe--affiche a { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 72px; align-items: center; }
 }

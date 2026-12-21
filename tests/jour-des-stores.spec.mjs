@@ -330,7 +330,7 @@ test('la commande refuse, sans rien écrire, une adresse mal collée, une appli 
   const dossier = copierLeSite();
   poserLAppli(dossier, FERMEE);
   lancer(dossier);
-  writeFileSync(path.join(dossier, 'index.html'), lire(dossier, 'index.html').replace('en test sur iPhone et Android</p>', 'en test sur iPhone et Android, bientôt</p>'));
+  writeFileSync(path.join(dossier, 'index.html'), lire(dossier, 'index.html').replace('Gratuite, en test sur iPhone et Android.</span></p>', 'Gratuite, bientôt sur iPhone et Android.</span></p>'));
   poserLAppli(dossier, OUVERTE);
   const avant = tout(dossier);
   expect(() => lancer(dossier)).toThrow(/index\.html : « l’accueil : l’état, sous l’action » est introuvable/);

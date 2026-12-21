@@ -74,7 +74,7 @@ for (const page of PAGES) {
       await onglet.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
       await onglet.evaluate(() => document.fonts.ready);
       const verifierLeRang = (lu, ou) => {
-        expect(lu.liens.map((l) => l.texte)).toEqual(['Ce soir', 'La semaine', 'Pour les bars', 'À propos']);
+        expect(lu.liens.map((l) => l.texte)).toEqual(page.chemin.startsWith('/en/') ? ['Matches', 'Premier League', 'Champions League', 'For bars'] : ['Ce soir', 'La semaine', 'Pour les bars', 'À propos']);
         for (const lien of lu.liens) {
           expect(Math.abs(lien.haut - lu.liens[0].haut), `${ou} : ${lien.texte} sur le rang`).toBeLessThan(1);
           expect(lien.droite - lien.gauche, `${ou} : ${lien.texte}, largeur`).toBeGreaterThanOrEqual(44);

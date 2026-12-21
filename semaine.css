@@ -106,8 +106,7 @@ section:has(> .pli--chap) + .regarder-retour { border-top: 0; }
   .date__h { grid-template-columns: minmax(0, 1fr); }
   .date__h b { grid-area: auto; font-size: 5rem; }
   .date__h span { grid-column: 1; }
-  .date--affiche { display: block; }
-  .date__affiche { display: block; width: min(100%, 220px); }
+  .date__affiche { grid-column: 1 / -1; grid-row: 2; justify-self: start; width: min(100%, 220px); }
 }
 /* À l’ordinateur */
 @media (min-width: 900px) {

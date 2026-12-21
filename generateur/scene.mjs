@@ -5,7 +5,7 @@
 // des clubs sont des attributs SVG. Un objet est toujours décoratif (aria-hidden) : ses mots sont à côté, dans la page.
 import { classesDeLaLigne } from './ajuster.mjs';
 import { cheminDeLaVille, cheminDuMatch, debutDe } from './jsonld.mjs';
-import { heureDeParis, jourEnLettres } from './heure.mjs';
+import { heureDeParis, isoDeParis, jourEnLettres } from './heure.mjs';
 import { clubDuDisque, dessinDe, insigne, paireDInsignes, TAILLES } from './insigne.mjs';
 import { couleurVive } from './tableau.mjs';
 import { capitale, echapper as e } from './texte.mjs';
@@ -18,13 +18,28 @@ const FOND = 'light';
 
 // ---------- La lumière ----------
 
-// La lumière d’un match (ou d’un club : le même des deux côtés) sur la table : une couleur vive de chaque côté. Rien si un
+// La couleur d’un club sur la table : sa couleur vive ; un club tout en noir et blanc éclaire en blanc de papier ; un club
+// sans couleurs connues, rien.
+const BLANC_DE_PAPIER = '#D9D4C8';
+export const lueurDe = (club) => couleurVive(club) ?? (clubDuDisque(club) ? BLANC_DE_PAPIER : null);
+// Une couleur claire (un jaune, un blanc) baisse d’elle-même : les mots de la page passent dessus, à 5 contre 1 au moins.
+const canaux = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+const NUIT = canaux(COULEUR_DU_CARTON);
+const luminance = (c, force) => canaux(c).map((v, i) => v * force + NUIT[i] * (1 - force)).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+  .reduce((l, v, i) => l + v * [0.2126, 0.7152, 0.0722][i], 0);
+const CLAIR_MAX = 0.115;
+export const forceDe = (couleur, voulue) => {
+  let force = voulue;
+  while (force > 0.1 && luminance(couleur, force) > CLAIR_MAX) force -= 0.02;
+  return Number(force.toFixed(2));
+};
+// La lumière d’un match (ou d’un club : le même des deux côtés) sur la table : une couleur de chaque côté. Rien si un
 // club n’a pas de couleur connue : la lampe seule. id : unique dans la page.
 export const lumiere = (a, b = a, { id = 'lum' } = {}) => {
-  const [ca, cb] = [couleurVive(a), couleurVive(b)];
+  const [ca, cb] = [lueurDe(a), lueurDe(b)];
   if (!ca || !cb) return '';
   const degrade = (n, c, force) => `<radialGradient id="${id}-${n}"><stop offset="0" stop-color="${c}" stop-opacity="${force}"/><stop offset="0.5" stop-color="${c}" stop-opacity="${(force * 0.42).toFixed(2)}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
-  return `<svg class="scene__ecrans" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs>${degrade('a', ca, 0.62)}${degrade('b', cb, 0.72)}</defs><circle cx="-6" cy="16" r="62" fill="url(#${id}-a)"/><circle cx="106" cy="70" r="62" fill="url(#${id}-b)"/></svg>`;
+  return `<svg class="scene__ecrans" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs>${degrade('a', ca, forceDe(ca, 0.62))}${degrade('b', cb, forceDe(cb, 0.72))}</defs><circle cx="-6" cy="16" r="62" fill="url(#${id}-a)"/><circle cx="106" cy="70" r="62" fill="url(#${id}-b)"/></svg>`;
 };
 
 // ---------- Le sous-bock : la photo d’un carton nu, et l’encre par-dessus ----------
@@ -53,12 +68,13 @@ const disque = (club, x, y, t) => {
   const svg = insigne(club, { taille: TAILLES.liste, fond: FOND });
   return svg ? `<g transform="translate(${x} ${y})">${svg.replace(/^(<svg class="insigne") width="\d+" height="\d+"/, `$1 width="${t}" height="${t}"`)}</g>` : '';
 };
-// L’usure du bord : cinq petits éclats de papier, toujours aux mêmes endroits.
-const USURE = '<path d="M12 63l3-5 1.4 1-2.6 5zM20.5 46.5l1.6-2 1.8 1.2-1.4 2.2zM186 146l3-3.4.6 2.2-2.4 3.4zM196.8 96l2.6 1-.4 6-2-1.6zM58 187.6l5 2-.8 1.8-4.6-1.6zM131 3.8l6 2.2-.6 1.8-5-1.4z" fill="#FFFFFF"/>';
 const LISERE = '<circle cx="100" cy="100" r="89" fill="none" stroke="#BBA77E" stroke-width=".8"/>';
 const arc = (id, texte, bas) => `<text class="sb__bord"><textPath href="#${id}-${bas ? 'b' : 'h'}" startOffset="50%" text-anchor="middle">${e(texte)}</textPath></text>`;
 const arcs = (id) => `<defs><path id="${id}-h" d="M25 100A75 75 0 0 1 175 100"/><path id="${id}-b" d="M17 100A83 83 0 0 0 183 100"/></defs>`;
 const ligne = (classe, y, texte, { n = 99, max = 150 } = {}) => `<text class="${classe}" x="100" y="${y}" text-anchor="middle"${texte.length > n ? ` textLength="${max}" lengthAdjust="spacingAndGlyphs"` : ''}>${e(texte)}</text>`;
+// Sans les couleurs des deux clubs, le tour porte quatre-vingt-dix traits : les minutes d’un match.
+const MINUTES = '<circle cx="100" cy="100" r="95.6" fill="none" stroke="#14151F" stroke-width="5" pathLength="90" stroke-dasharray=".3 .7"/>';
+const jourDuMois = (debut, langue) => new Intl.DateTimeFormat(langue === 'en' ? 'en-GB' : 'fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'short' }).format(debut);
 const jourCourt = (debut, langue) => new Intl.DateTimeFormat(langue === 'en' ? 'en-GB' : 'fr-FR', { timeZone: 'Europe/Paris', weekday: 'short', day: 'numeric', month: 'short' }).format(debut);
 
 // L’encre d’un sous-bock : un SVG de 200 unités, posé par carton.css (.encre) sur la face du carton, un peu tourné.
@@ -66,8 +82,8 @@ export const encre = (dedans, { classe = '' } = {}) => `<svg class="encre${class
 // Le carton : la photo, et ce qu’on y imprime (rien : un carton nu, celui du dessous d’une pile).
 export const galet = (dessus = '', { classe = '' } = {}) => `<span class="galet${classe ? ` ${classe}` : ''}">${dessus}</span>`;
 
-// Le sous-bock d’un match : son tour aux couleurs des deux clubs, ses deux disques, son heure (celle de Paris, si elle est
-// confirmée), son nom, son jour sur le bord. Sans disque connu pour les deux clubs : leurs deux noms, et l’heure entre eux, en grand.
+// Le sous-bock d’un match : son tour aux couleurs des deux clubs, ses deux disques, son heure (celle de Paris ; pas encore
+// confirmée, son jour), son nom, son jour sur le bord. Sans disque connu pour les deux clubs : leurs deux noms, et l’heure entre eux.
 // petit : dans une pile ou à côté d’une ligne, deux disques et l’heure seulement. sansHeure : un match reporté, annulé ou sorti du
 // programme. souvenir : un match joué ; sa date à la place de l’heure, sa compétition sur le bord, jamais un score.
 const dateDuSouvenir = (debut) => new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'short', year: 'numeric' }).format(debut);
@@ -79,11 +95,12 @@ export const encreDuMatch = (match, { id = 'sbm', langue = 'fr', petit = false, 
   }
   const [a, b] = [match.domicile.court, match.exterieur.court];
   const nom = `${a} – ${b}`;
-  const milieu = souvenir ? ligne('sb__date', avecDisques ? 121 : 111, dateDuSouvenir(match.debut)) : lHeure ? ligne(avecDisques ? 'sb__heure' : 'sb__heure sb__heure--seule', avecDisques ? 124 : 116, lHeure) : '';
-  const bas = milieu ? 144 : 126;
-  const noms = !avecDisques ? `${ligne('sb__club', 72, a, { n: 14, max: 140 })}${ligne('sb__club', milieu ? 146 : 122, b, { n: 14, max: 140 })}`
+  const dit = souvenir ? dateDuSouvenir(match.debut) : lHeure || (sansHeure ? '' : jourDuMois(match.debut, langue));
+  const milieu = dit ? ligne(`sb__heure${dit === lHeure ? '' : ' sb__date'}${avecDisques ? '' : ' sb__heure--seule'}`, avecDisques ? 124 : 115, dit) : '';
+  const bas = milieu ? 144 : 152;
+  const noms = !avecDisques ? `${ligne('sb__club', 70, a, { n: 16, max: 142 })}${ligne('sb__club', 144, b, { n: 16, max: 142 })}`
     : nom.length <= 19 ? ligne('sb__nom', bas, nom) : `${ligne('sb__nom', bas - 3, a, { n: 19, max: 150 })}${ligne('sb__nom', bas + 12, b, { n: 17, max: 138 })}`;
-  return encre(`${tour(match)}${LISERE}${USURE}${arcs(id)}${arc(id, souvenir ? match.competition : jourCourt(match.debut, langue), false)}${arc(id, 'Baromatch', true)}`
+  return encre(`${tour(match) || MINUTES}${LISERE}${arcs(id)}${arc(id, souvenir ? match.competition : jourCourt(match.debut, langue), false)}${arc(id, 'Baromatch', true)}`
     + `${avecDisques ? `${disque(match.domicile, 40, 33, 58)}${disque(match.exterieur, 102, 33, 58)}` : ''}${milieu}${noms}`);
 };
 // bande : une bande de papier collée en travers (« Reporté ») : elle couvre l’encre, elle ne s’y mêle pas.
@@ -91,6 +108,19 @@ const bandeCollee = (mot) => `<svg class="bande" viewBox="0 0 200 44" aria-hidde
 export const sousBockPhoto = (match, { classe = '', bande = '', ...options } = {}) => galet(`${encreDuMatch(match, options)}${bande ? bandeCollee(bande) : ''}`, { classe });
 // Le grand sous-bock d’une page, le seul à porter ce nom : d’une page à l’autre, il vole jusqu’à sa place (carton.css).
 export const VOYAGE = 'voyage';
+
+// ---------- Le temps qui reste, imprimé sur un sous-bock ----------
+
+// Le sous-bock posé sur le coin d’une affiche (deux-encres.mjs) : le jour du match dans le HTML (« dim. 3 / janv. » : l’affiche dit
+// déjà l’heure), et /decompte.js l’imprime une fois en temps qui reste (« dans 12 j / 22 h »), puis change les chiffres à la minute.
+// Sans lui, avec une horloge fausse, à plus de cent jours ou le match commencé : le jour, toujours vrai. Le dessin se tait pour un
+// lecteur d’écran ; le premier <span>, caché, reçoit la phrase entière, une fois. C’est lui, le sous-bock qui voyage (VOYAGE).
+export const resteSurCarton = (match, { classe = '', id = 'rst' } = {}) => {
+  const jour = (options) => new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', ...options }).format(match.debut);
+  const bord = encre(`${LISERE}${arcs(id)}${arc(id, 'Coup d’envoi', false)}${arc(id, 'Baromatch', true)}`);
+  const mots = `<span class="reste__mots"><small>dans</small><span><b>${jour({ weekday: 'short', day: 'numeric' })}</b><i></i></span><span><b>${jour({ month: 'short' })}</b><i></i></span></span>`;
+  return `<div class="decompte reste objet${classe ? ` ${classe}` : ''}" data-decompte="${isoDeParis(match.debut)}"><span class="visuellement-cache"></span><span class="galet ${VOYAGE}" aria-hidden="true">${bord}${mots}</span></div>`;
+};
 
 // ---------- L’heure en volets, puis le temps qui reste ----------
 
@@ -100,7 +130,7 @@ export const VOYAGE = 'voyage';
 // pour un match dont l’heure est confirmée et à venir (tableau.mjs, tableauPossible).
 export const compte = (match, { classe = '' } = {}) => {
   const [h, m] = heureDeParis(match.debut).split(':');
-  return `<p class="decompte compte${classe ? ` ${classe}` : ''}" data-decompte="${debutDe(match)}"><span class="visuellement-cache"></span><span class="compte__volets" aria-hidden="true"><small>Coup d’envoi<em> dans</em></small><b>${h}</b><i></i><b>${m}</b><i></i></span></p>`;
+  return `<p class="decompte compte${classe ? ` ${classe}` : ''}" data-decompte="${debutDe(match)}"><span class="visuellement-cache"></span><span class="compte__volets" aria-hidden="true"><small><span>Coup d’envoi</span><em> dans</em></small><b>${h}</b><i></i><b>${m}</b><i></i></span></p>`;
 };
 
 // ---------- La scène ----------
@@ -124,15 +154,23 @@ ${lum ? `${lum}\n` : ''}${dedans}
 
 // ---------- La feuille ----------
 
-// tete : la rubrique, du HTML (la compétition, le jour…) ; « English » vient se poser à sa droite quand la page a une jumelle
-// (anglais.mjs, avecLesLangues) ; pages : une ou deux colonnes (deux pages du programme à l’ordinateur, l’une après l’autre au
-// téléphone) ; large : ce qui tient ensuite toute la largeur ; fil : le fil d’Ariane, en bas de la feuille.
-export const feuille = ({ tete, pages, large = '', fil = '' }) => `<div class="feuille${pages.filter(Boolean).length > 1 ? ' feuille--double' : ''}">
+// Une page du programme (la moitié de la feuille, à l’ordinateur), ou ce qui tient sur les deux.
+export const pageDeLaFeuille = (html) => `<div class="feuille__page">\n${html}\n</div>`;
+export const surLesDeuxPages = (html) => `<div class="feuille__large">\n${html}\n</div>`;
+// fil : le fil d’Ariane (gabarits.mjs, fil), sur la bande en tête de la feuille, à gauche ; « English » vient se poser à droite quand
+// la page a une jumelle (anglais.mjs, avecLesLangues) ; tete : une rubrique à sa place, sur une page sans fil. pages : une ou deux
+// colonnes (deux pages du programme à l’ordinateur, l’une après l’autre au téléphone) ; large : ce qui tient ensuite toute la
+// largeur ; corps : à la place des deux, une suite à soi de pageDeLaFeuille et de surLesDeuxPages, dans l’ordre du téléphone.
+export const feuille = ({ fil = '', tete = '', pages = [], large = '', corps = '' }) => {
+  const colonnes = pages.filter(Boolean);
+  const dedans = corps || [colonnes.length > 1 ? colonnes.map(pageDeLaFeuille).join('\n') : colonnes.join('\n'), large && surLesDeuxPages(large)].filter(Boolean).join('\n');
+  return `<div class="feuille${corps || colonnes.length > 1 ? ' feuille--double' : ''}">
 <div class="feuille__tete">
-<p>${tete}</p>
+${fil || `<p>${tete}</p>`}
 </div>
-${pages.filter(Boolean).length > 1 ? pages.filter(Boolean).map((p) => `<div class="feuille__page">\n${p}\n</div>`).join('\n') : pages.filter(Boolean).join('\n')}${large ? `\n<div class="feuille__large">\n${large}\n</div>` : ''}${fil ? `\n${fil}` : ''}
+${dedans}
 </div>`;
+};
 
 // Les bars d’un match ou d’une ville, rangés par lieu : à gauche l’arrondissement en grand (« 11e »), à droite ses bars, chacun une
 // entrée du programme (gabarits.mjs, carteDuBar). quartiers : [{ arrondissement, elements }] (pages.mjs, grouperParLieu) ; carte :

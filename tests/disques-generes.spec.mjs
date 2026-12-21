@@ -10,6 +10,7 @@ import { dessinDe, clubDuDisque, deplierLesDessins, insigne, paireDInsignes, TAI
 import { badgeSpecFor, CLUB_BADGE_SLUGS } from '../generateur/insignes/specs.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
 import { racine } from './outils/environnement.mjs';
+import { formeDesDessins } from './outils/insignes.mjs';
 
 const MAINTENANT = Date.parse('2026-10-23T08:00:00Z');
 // Des clubs que l’appli connaît (le registre de la copie à ce jour, ou celui de l’export suivant) et que la copie peut ne
@@ -90,7 +91,7 @@ const dedansDe = (club, taille) => insigne(club, { taille, fond: 'light' }).repl
 // Le club de chaque disque de l’en-tête, parmi les deux du match tels que la page les a reçus (la fiche de son disque :
 // le club d’une équipe féminine).
 const clubsDeLEnTete = (html, clubs) => disquesDeLEnTete(html).map((dedans) => {
-  const qui = clubs.find((c) => [TAILLES.entete, TAILLES.liste].some((taille) => dedansDe(c, taille) === dedans));
+  const qui = clubs.find((c) => [TAILLES.entete, TAILLES.liste].some((taille) => formeDesDessins(dedansDe(c, taille)) === formeDesDessins(dedans)));
   return qui ? (badgeSpecFor((clubDuDisque(qui) ?? qui).slug)?.slug ?? qui.slug) : 'INCONNU';
 });
 

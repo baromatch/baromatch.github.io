@@ -117,7 +117,10 @@ test('le haut de la page et « Ce qui est obligatoire » parlent aussi des capit
 
 const TITRE = 'Deviens capitaine Baromatch de ton club, à Paris';
 const H1 = 'Capitaine Baromatch : organise les soirs de match de ton club à Paris';
-const CHAPO = 'Baromatch est une appli gratuite pour les fans de foot : tu choisis ton match, tu trouves un bar qui le diffuse, '
+// Ce qu’est un capitaine, dit d’abord avec les mots d’un fan (21 décembre 2026) ; puis ce qu’est Baromatch, tel que décidé.
+const CHAPO = 'Un capitaine, c’est quoi ? C’est le fan qui, dans son groupe, demande « on regarde le match où ? », trouve le bar et prévient '
+  + 'les autres. Si c’est déjà toi, on te cherche.';
+const SUITE = 'Baromatch est une appli gratuite pour les fans de foot : tu choisis ton match, tu trouves un bar qui le diffuse, '
   + 'tu gardes ta place, et la soirée reste dans ton album, en sous-bock. L’appli est en test sur iPhone et Android, et arrive '
   + 'bientôt sur les stores, d’abord à Paris. Il n’y a pas encore de bar sur Baromatch : on cherche les premiers.';
 // Toute la page, du grand titre à la fin, bloc par bloc : le texte décidé, mot pour mot. Depuis le 21 décembre 2026 (« Carton, sous
@@ -128,11 +131,12 @@ const CORPS = [
   ['P', 'On cherche un capitaine par club : le fan qui organise les soirées de match de son groupe.'],
   ['A', 'Devenir capitaine'],
   ['P', 'Capitaines'],
-  ['P', 'Mise à jour le 15 décembre 2026'],
+  ['P', 'Mise à jour le 21 décembre 2026'],
   ['P', CHAPO],
+  ['P', SUITE],
   ['H2', 'Ce que fait un capitaine'],
   ['P', 'Aujourd’hui, tu nous dis où ton groupe regarde les matchs à Paris. Si ton bar habituel les diffuse, tu peux lui envoyer '
-    + 'le message qu’on te donne. Tu partages le programme du lundi avec ton groupe, si tu veux. Et tu nous dis ce qui manque.'],
+    + 'le message qu’on te donne. Tu partages les matchs de la semaine avec ton groupe le lundi, si tu veux. Et tu nous dis ce qui manque.'],
   ['P', 'Quand l’appli ouvre, tu choisis le bar, tu gardes les places de ta bande en un geste, et tu leur envoies le lien.'],
   ['H2', 'Ce qu’on ne te demande jamais'],
   ['P', 'Pas d’objectif, pas d’obligation, pas d’argent. Tu arrêtes quand tu veux.'],

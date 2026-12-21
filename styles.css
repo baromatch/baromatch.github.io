@@ -31,6 +31,13 @@
 @font-face { font-family: "Bricolage repli Roboto"; src: local("Roboto Bold"), local("Roboto-Bold"), local("Roboto"); font-weight: 600 1000; font-stretch: 93% 100%; size-adjust: 107.1%; ascent-override: 86.8%; descent-override: 25.2%; line-gap-override: 0%; unicode-range: U+20-7E, U+A0-A3, U+A5-AC, U+AE-107, U+10A-113, U+116-11B, U+11E-123, U+126-12B, U+12E-133, U+136-137, U+139-13E, U+141-148, U+14A-14D, U+150-15B, U+15E-161, U+164-165, U+168-17E, U+218-21B, U+2C6, U+2DA, U+2DC, U+2002, U+2009, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212; }
 @font-face { font-family: "Bricolage repli Roboto"; src: local("Roboto Bold"), local("Roboto-Bold"), local("Roboto"); font-weight: 600 1000; font-stretch: 86% 92%; size-adjust: 88.8%; ascent-override: 104.7%; descent-override: 30.4%; line-gap-override: 0%; unicode-range: U+20-7E, U+A0-A3, U+A5-AC, U+AE-107, U+10A-113, U+116-11B, U+11E-123, U+126-12B, U+12E-133, U+136-137, U+139-13E, U+141-148, U+14A-14D, U+150-15B, U+15E-161, U+164-165, U+168-17E, U+218-21B, U+2C6, U+2DA, U+2DC, U+2002, U+2009, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212; }
 @font-face { font-family: "Bricolage repli Roboto"; src: local("Roboto Bold"), local("Roboto-Bold"), local("Roboto"); font-weight: 600 1000; font-stretch: 50% 85%; size-adjust: 81%; ascent-override: 114.8%; descent-override: 33.3%; line-gap-override: 0%; unicode-range: U+20-7E, U+A0-A3, U+A5-AC, U+AE-107, U+10A-113, U+116-11B, U+11E-123, U+126-12B, U+12E-133, U+136-137, U+139-13E, U+141-148, U+14A-14D, U+150-15B, U+15E-161, U+164-165, U+168-17E, U+218-21B, U+2C6, U+2DA, U+2DC, U+2002, U+2009, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212; }
+/* Un titre à la largeur de l’écran (.titre__h, .aj : l’optique 96, plus étroite) : son repli n’est jamais plus large que lui (mesuré sur
+   trente titres et noms de clubs), sinon une ligne passe à deux en attendant la police et la page saute (0,12 à 390 px). */
+@font-face { font-family: "Repli des titres"; src: local("Arial Bold"), local("Liberation Sans Bold"), local("Arimo Bold"), local("Roboto Bold"), local("Roboto-Bold"), local("Roboto"); font-weight: 100 1000; font-stretch: 50% 79%; size-adjust: 65%; ascent-override: 143.1%; descent-override: 41.5%; line-gap-override: 0%; unicode-range: U+20-21B, U+2000-22FF; }
+@font-face { font-family: "Repli des titres"; src: local("Arial Bold"), local("Liberation Sans Bold"), local("Arimo Bold"), local("Roboto Bold"), local("Roboto-Bold"), local("Roboto"); font-weight: 100 1000; font-stretch: 80% 87%; size-adjust: 67%; ascent-override: 138.8%; descent-override: 40.3%; line-gap-override: 0%; unicode-range: U+20-21B, U+2000-22FF; }
+@font-face { font-family: "Repli des titres"; src: local("Arial Bold"), local("Liberation Sans Bold"), local("Arimo Bold"), local("Roboto Bold"), local("Roboto-Bold"), local("Roboto"); font-weight: 100 1000; font-stretch: 88% 95%; size-adjust: 74%; ascent-override: 125.7%; descent-override: 36.5%; line-gap-override: 0%; unicode-range: U+20-21B, U+2000-22FF; }
+@font-face { font-family: "Repli des titres"; src: local("Arial Bold"), local("Liberation Sans Bold"), local("Arimo Bold"), local("Roboto Bold"), local("Roboto-Bold"), local("Roboto"); font-weight: 100 1000; font-stretch: 96% 100%; size-adjust: 81%; ascent-override: 114.8%; descent-override: 33.3%; line-gap-override: 0%; unicode-range: U+20-21B, U+2000-22FF; }
+.titre__h, .aj { font-family: "Bricolage Grotesque", "Repli des titres", sans-serif; }
 :root{
   --nuit: #0A0B10;
   --nuit-releve: #151722;
@@ -1093,7 +1100,8 @@ body{ --bandeau: max(2rem, 1.5813rem + 12px); }
 .tampon--fort{ padding: 8px 14px 7px; border-width: 2px; font-size: 1rem; letter-spacing: 0; }
 /* Le pied : le sous-bock avec sa phrase en vrai texte, puis le plan. */
 footer.pied{ padding-top: 16px; padding-bottom: 40px; }
-.pied__tete{ gap: 8px 16px; }
+/* La photo du sous-bock ne se charge qu’à l’approche du pied (7 Ko de moins à l’arrivée, sur chaque page). */
+.pied__tete{ gap: 8px 16px; content-visibility: auto; contain-intrinsic-size: auto 240px; overflow-clip-margin: 24px; }
 .pied__signe{ display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
 .pied__sb{ --sb: 7.5rem; display: grid; place-items: center; flex: none; transform: rotate(-6deg); }
 .pied__sb > *{ grid-area: 1 / 1; }

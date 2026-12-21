@@ -18,6 +18,8 @@ import { couleurVive } from './tableau.mjs';
 import { accorder, capitale, echapper as e, enumerer } from './texte.mjs';
 
 export const FEUILLE_DE_LA_SEMAINE = '/semaine.css';
+// Les piles et les lignes de matchs, que « Ce soir » reprend.
+export const FEUILLE_DES_PILES = '/piles.css';
 // Une pile montre au plus ce nombre de sous-bocks (son nombre de matchs, lui, est toujours écrit).
 export const SOUS_BOCKS_PAR_PILE = 24;
 
@@ -57,7 +59,7 @@ const tranche = (match) => {
   const cotes = couleursDuMatch(match);
   return cotes ? encre(`<g fill="none" stroke-width="12">${cotes.map((c, i) => `<use href="#tour-${'ab'[i]}" stroke="${c}"/>`).join('')}</g>`) : '';
 };
-// L’heure de Paris du coup d’envoi, de midi à 22 h : la place du sous-bock dans sa pile (semaine.css, .h12 à .h22).
+// L’heure de Paris du coup d’envoi, de midi à 22 h : la place du sous-bock dans sa pile (piles.css, .h12 à .h22).
 const penche = (match) => `h${Math.min(22, Math.max(12, heureDuJour(match.debut)))}`;
 
 // Les sous-bocks d’un jour, du dessous au dessus : du dernier coup d’envoi au premier, qui porte ses deux disques et son heure.
@@ -83,7 +85,7 @@ export const parJour = (matchs, jours = [...new Set(matchs.map((m) => jourDePari
   .map((jour) => ({ jour, matchs: matchs.filter((m) => jourDeParis(m.debut) === jour).sort(ordre) }));
 
 // Les sept piles. adresseDe(jour) : l’adresse de la pile ; auJour : le mot du premier jour (« ce soir », « aujourd’hui »).
-// Une pile grandit d’un sous-bock par match, de moins en moins vite (HAUTEURS, en part de la largeur d’un sous-bock ; semaine.css
+// Une pile grandit d’un sous-bock par match, de moins en moins vite (HAUTEURS, en part de la largeur d’un sous-bock ; piles.css
 // a les mêmes, .tas5 à .tas24) : une tour de vingt matchs reste sur l’écran. Au téléphone, deux rangs (quatre jours, puis trois) :
 // leur hauteur, écrite en classes comme la longueur d’un titre (carton.css, u et d), donne la largeur des sous-bocks, pour que
 // la scène tienne dans l’écran quel que soit le programme.
@@ -100,14 +102,20 @@ ${jours.map(({ jour, matchs }, i) => pile({ jour, matchs, adresse: adresseDe(jou
 // ---------- Le programme ----------
 
 // Les lignes d’un jour : l’heure en grand, écrite une fois pour tous ses matchs (elle est lue à chacun). Un nom qui passe à la ligne se
-// coupe après le tiret, jamais devant.
+// coupe après le tiret, jamais devant ; un nom court (« Man City ») ne se coupe pas du tout.
+const dUnBloc = (nom) => (nom.length <= 10 ? nom.replace(/ /g, '\u00a0') : nom);
 export const lignesDuJour = (matchs, ligneDe) => rangs(matchs.map((m, i) => {
   const meme = i > 0 && m.heureConfirmee && matchs[i - 1].heureConfirmee && matchs[i - 1].debut === m.debut;
-  const ligne = ligneDe(m).replace(/(<span class="regarder-matchs__nom">[^<]*?) – /, '$1\u00a0– ');
+  const ligne = ligneDe(m).replace(/(<span class="regarder-matchs__nom">)([^<]*?) – ([^<]*)/, (_, avant, a, b) => `${avant}${dUnBloc(a)}\u00a0– ${dUnBloc(b)}`);
   return meme ? ligne.replace('<li>', '<li class="meme-heure">') : ligne;
 }));
+// Un match commencé le dit au-dessus de son heure : « Commencé à 21:00 ». mots : « commencé à », ou « commencé hier à ».
+export const depuisSonDebut = (ligne, mots) => ligne.replace(/<time class="rang__quand"([^>]*)>/, (_, reste) => `<time class="rang__quand rang__quand--depuis"${reste}><span>${e(capitale(mots))}</span> `);
 // Une section écrite par gabarits.mjs (« Pas encore de bar », « Comment ça marche »), composée en chapitre du programme.
 export const enChapitre = (section) => section.replace('<section class="regarder-section', '<section class="chap regarder-section');
+// La même, à l’ordinateur : son titre à gauche, tout le reste à droite (carton.css, .chap--large).
+export const enLarge = (section) => section.replace('<section class="regarder-section', '<section class="chap chap--large regarder-section')
+  .replace(/(<h2 [^>]*>[\s\S]*?<\/h2>)([\s\S]*)<\/section>$/, (_, titre, corps) => `${titre}\n<div class="chap__corps">${corps}</div>\n</section>`);
 // La même, repliée sous son titre : elle est dans la page, un doigt l’ouvre.
 export const enPli = (section) => section.replace(/(<h2 [^>]*>[\s\S]*?<\/h2>)([\s\S]*)<\/section>$/, (_, titre, corps) => `<details class="pli pli--chap"><summary>${titre}</summary>${corps}</details>\n</section>`);
 
@@ -134,7 +142,8 @@ export const joursSansMatch = (jours, t) => {
 };
 
 // Un jour de la semaine d’après : une ligne et sa pile couchée (chaque match, les couleurs de ses deux clubs), à ouvrir ; son contenu
-// est dans la page (chaque page de match garde son lien).
+// est dans la page (chaque page de match garde son lien), sans insignes : la pile porte déjà les couleurs, et trente clubs de plus à
+// dessiner pèseraient plus que tout le reste de la page.
 const SANS_COULEUR = '#B5A886';
 const pileCouchee = (matchs) => {
   const pas = 15;
@@ -142,7 +151,7 @@ const pileCouchee = (matchs) => {
   return `<svg class="ruban" viewBox="-.5 -.5 ${matchs.length * pas} 13" width="${matchs.length * pas}" height="13" aria-hidden="true" focusable="false">${cartons}</svg>`;
 };
 const pli = ({ jour, matchs }, ligneDe) => `<details class="pli"><summary><span><b>${e(capitale(jourEnLettres(midiDe(jour))))}</b> <i>${e(accorder(matchs.length, 'match', 'matchs'))}</i>${pileCouchee(matchs)}</span></summary>
-${lignesDuJour(matchs, ligneDe)}
+${lignesDuJour(matchs, ligneDe).replace(/<(svg|span) class="insignes[ "][\s\S]*?<\/\1>(?=<\/a>|<\/span><\/li>)/g, '')}
 </details>`;
 export const plis = (jours, ligneDe) => jours.map((j) => pli(j, ligneDe)).join('\n');
 

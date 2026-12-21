@@ -1,22 +1,16 @@
-/* Les quatre petites pages publiques : « Deviens testeur Android », le guide « Comment trouver un bar… », « Comment on choisit
-   les bars » et « Capitaine Baromatch ». Ce que carton.css n’a pas : l’objet de chacune, et ce que chacune met en grand.
-   Chargée après elle, par ces quatre pages seulement (tests/petites-pages.spec.mjs). */
+/* Les quatre petites pages : testeurs Android, le guide, « Comment on choisit », capitaines. Après carton.css, pour elles seules. */
 
-/* ---------- La scène : l’objet prend la place qui reste entre le titre et l’action, à toutes les hauteurs d’écran ---------- */
+/* L’objet prend la place qui reste entre le titre et l’action. */
 .titre__h > span { letter-spacing: -0.02em; white-space: nowrap; }
 .objet-carton { container-type: size; position: relative; z-index: -1; flex: 1 1 0; min-height: clamp(92px, 100svh - var(--reste), 170px); }
-/* La photo a la largeur --l ; ce qui dépasserait de l’écran est coupé dans l’image, pas autour. */
 .objet-carton img { position: absolute; left: 50%; width: min(100%, var(--l)); height: calc(var(--l) * var(--h)); object-fit: cover; transform: translateX(-50%); }
-/* La nuit monte au bord de la feuille, derrière les mots. */
 .scene__fixe::after { content: ""; position: absolute; inset: auto 0 0; z-index: -1; height: 170px; background: linear-gradient(rgba(5, 5, 8, 0), rgba(5, 5, 8, 0.72)); }
 
-/* ---------- La feuille ---------- */
 .feuille__tete { flex-wrap: wrap; }
 .feuille__tete p { flex: 0 1 auto; margin: 0; }
 .carton .document__date { color: inherit; font-size: inherit; }
 .document__chapeau { margin: 22px 0 0; font-size: 1.4375rem; font-weight: 650; line-height: 1.2; letter-spacing: -0.02em; text-wrap: pretty; }
-.document__chapeau span { display: block; margin-top: 10px; font-size: 1.0625rem; font-weight: 400; line-height: 1.5; letter-spacing: 0; }
-/* Un titre de chapitre a la largeur de lettre de l’accueil ; les lettres étroites restent à la scène, aux grands chiffres et aux affiches. */
+.document__suite { margin: 14px 0 0; }
 .chap h2, .nappe h2 { font-size: min(clamp(2rem, 9vw, 3.25rem), 13.4vw); line-height: 1.02; }
 .nappe h2 { font-weight: 800; font-stretch: 100%; font-variation-settings: normal; letter-spacing: -0.03em; text-wrap: balance; }
 .chap h2 { scroll-margin-top: 14px; }
@@ -26,7 +20,6 @@
 .ensemble { white-space: nowrap; }
 .chap h3 + .sommaire { margin-top: 0; }
 
-/* Des lignes réglées : une phrase forte, puis ce qu’elle veut dire. */
 .lignes { margin: 18px 0 0; padding: 0; border-bottom: 1.5px solid var(--nuit); list-style: none; }
 .lignes > * { margin: 0; padding: 15px 0 18px; border-top: 1px solid var(--filet); color: var(--texte-doux); }
 .lignes > :first-child { border-top: 1.5px solid var(--nuit); }
@@ -38,12 +31,11 @@
 .etapes p > strong:first-child { display: block; margin-bottom: 2px; }
 
 /* La table revient entre deux feuilles : elle passe dessous, en haut comme en bas, et sort de la nuit (un voile : le blanc s’y lit). */
-.feuille + .nappe { margin-top: -120px; padding: 158px 0 118px; background-image: linear-gradient(var(--nuit), rgba(10, 11, 16, 0.3) 150px, rgba(10, 11, 16, 0.3) calc(100% - 130px), var(--nuit)), url(/img/carton/table.webp); background-image: linear-gradient(var(--nuit), rgba(10, 11, 16, 0.3) 150px, rgba(10, 11, 16, 0.3) calc(100% - 130px), var(--nuit)), image-set(url(/img/carton/table.avif) type("image/avif"), url(/img/carton/table.webp) type("image/webp")); background-position: 50% 50%; background-size: 100% 100%, max(150vw, 1300px); }
+.feuille + .nappe { margin-top: -120px; padding: 158px 0 118px; background: linear-gradient(var(--nuit), rgba(10, 11, 16, 0.3) 150px, rgba(10, 11, 16, 0.3) calc(100% - 130px), var(--nuit)), radial-gradient(max(78vw, 620px) 70% at 48% 46%, rgba(10, 11, 16, 0), rgba(10, 11, 16, 0.42) 60%, rgba(10, 11, 16, 0.9)), var(--bois) 50% 30% / var(--planche) auto var(--nuit); }
 .nappe + .feuille { margin-top: -58px; }
 .feuille + .feuille { margin-top: -18px; }
 
-/* ---------- « Deviens testeur Android » : une maquette de téléphone. Au téléphone, la page est imprimée sur son écran (la
-   fenêtre de la photo, en parts de l’image : cqi) ; à l’ordinateur, et quand le texte est agrandi, les mots sont sur la table. ---------- */
+/* Testeurs : au téléphone, la page est imprimée sur l’écran de la maquette (en parts de la photo) ; ailleurs, et texte agrandi, sur la table. */
 .p-testeurs .scene__fixe { padding-bottom: 0; }
 .maquette { display: contents; }
 .maquette img { width: 100%; height: auto; }
@@ -69,39 +61,40 @@
   .maquette .scene__bouton { min-height: 48px; margin: 0; padding: 6px 8px; font-size: min(1.0625rem, 5cqi); box-shadow: 0 1px 0 #D9932B, 0 3px 0 #B07420, 4px 9px 12px -4px rgba(62, 38, 6, 0.6); }
 } }
 
-/* Une étape sur une bande de nuit, d’un bord à l’autre de la feuille : ce qu’il faut avoir lu avant de s’inscrire. */
 .etapes .etape-nuit { margin-inline: calc(-1 * var(--marge)); padding: 20px var(--marge) 24px; border: 0; background: var(--nuit); color: rgba(247, 247, 249, 0.84); }
 .etape-nuit + li { border-top: 0; }
 .etapes .etape-nuit::before, .etape-nuit strong { color: var(--blanc-nuit); }
 .etape-nuit b { display: block; margin: 0.1em 0 0.13em -4.2rem; color: var(--blanc-nuit); font-size: 36.6cqi; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.78; letter-spacing: -0.02em; white-space: nowrap; }
 
-/* Le bulletin d’inscription : des cases à remplir, sur la feuille. */
 .carton .inscription { max-width: none; margin: 18px 0 0; padding: 4px 0 0; border-top: 1.5px solid var(--nuit); }
 .carton .inscription__etiquette { margin: 18px 0 7px; font-size: 1.0625rem; font-weight: 750; letter-spacing: -0.01em; }
 .carton .inscription__champ { height: 56px; border: 1.5px solid var(--nuit); border-radius: 2px; background: var(--carte); font-size: 1.125rem; }
-.inscription__aide, .inscription__note { margin: 8px 0 0; color: var(--texte-doux); font-size: 0.9375rem; line-height: 1.42; }
+.inscription__aide { margin: 8px 0 0; color: var(--texte-doux); font-size: 0.9375rem; line-height: 1.42; }
+/* Assez courte pour que la case et le bouton se voient ensemble (tests/bandeau-du-bas.spec.mjs). */
+.inscription__note { margin: 8px 0 0; color: var(--texte-doux); font-size: 0.875rem; line-height: 1.36; }
 .carton .inscription__accord { align-items: center; gap: 13px; color: var(--nuit); font-size: 1.0625rem; font-weight: 650; }
 .carton .inscription__accord input { position: relative; width: 28px; height: 28px; margin: 0; border: 1.5px solid var(--nuit); border-radius: 2px; background: var(--carte); appearance: none; cursor: pointer; }
 .inscription__accord input:checked::before { content: ""; position: absolute; left: 8px; top: 2px; width: 9px; height: 16px; border: solid var(--nuit); border-width: 0 3.5px 3.5px 0; transform: rotate(42deg); }
-.carton .inscription__bouton { min-height: 58px; margin-top: 18px; background: var(--nuit); color: var(--blanc-nuit); font-size: 1.125rem; }
+.carton .inscription__bouton { min-height: 58px; margin-top: 16px; padding-inline: 12px; background: var(--nuit); color: var(--blanc-nuit); font-size: min(1.125rem, 8.2vw); }
 .carton .inscription__bouton:hover { background: var(--nuit-releve); color: var(--blanc-nuit); }
 
-/* ---------- Le guide : une rue de quatre bars, un seul allumé (sa lumière tombe sur la route, autour du bouton) ---------- */
+/* Le guide : une rue, un seul bar allumé. --haut place son toit au bord haut de sa place. */
 .p-guide .scene__fixe, .p-choisir .scene__fixe { background: var(--nuit); }
 .p-guide .scene__fixe::after { content: none; }
 .p-guide .titre__h span:nth-child(1) { font-size: 17.45cqi; }
 .p-guide .titre__h span:nth-child(2) { margin: 0.02em 0 0.05em; font-size: 48.4cqi; }
 .p-guide .titre__h span:nth-child(3) { font-size: 15.6cqi; }
 .p-guide .scene__phrase { margin-top: 14px; }
-/* Le toit du bar au bord haut de sa place, le trottoir au bord bas. */
-.rue { --reste: 540px; --h: 1; --l: max(50vw, min(150cqw, 160cqh)); --haut: -0.145; --bx: -0.055; --bl: 0.55; --bh: 0.26; margin-top: 16px; }
+.rue { --reste: 534px; --h: 1; --l: max(50vw, min(150cqw, 168cqh)); --haut: -0.145; --bx: -0.0325; --bl: 0.505; --bh: 0.232; --vt: 0.392; --rt: 0.737; --ey: 0.3325; --es: 0.062; margin-top: 16px; }
 .rue img { top: calc(var(--l) * var(--haut)); }
-/* Le noir de ses vitres (::before) et de sa lumière sur la route (::after), qui s’en va quand le bar s’allume (« Le mouvement »). */
+/* L’enseigne du seul bar qui passe le match : des lettres claires, sur le carton. */
+.rue__enseigne { position: absolute; z-index: 2; left: calc(50% + var(--l) * var(--bx)); top: calc(var(--l) * (var(--haut) + var(--ey) * var(--h))); margin: 0; color: var(--blanc-nuit); font-size: calc(var(--l) * var(--es)); font-weight: 800; font-stretch: 84%; font-variation-settings: "opsz" 96; line-height: 1; letter-spacing: -0.01em; white-space: nowrap; transform: translate(-50%, -50%); }
+/* Ses vitres éteintes, puis sa route sans lumière : elles s’effacent quand il s’allume. */
 .rue::before, .rue::after { content: ""; position: absolute; z-index: 1; left: calc(50% + var(--l) * var(--bx)); opacity: 0; mix-blend-mode: multiply; transform: translateX(-50%); pointer-events: none; }
-.rue::before { top: calc(var(--l) * (var(--haut) + 0.445 * var(--h))); width: calc(var(--l) * var(--bl)); height: calc(var(--l) * var(--bh)); background: #272A38; box-shadow: 0 0 calc(var(--l) * 0.012) calc(var(--l) * 0.008) #272A38; }
-.rue::after { top: calc(var(--l) * (var(--haut) + 0.74 * var(--h))); width: calc(var(--l) * var(--bl) * 1.7); height: calc(var(--l) * 0.26 * var(--h)); background: radial-gradient(50% 100% at 50% 0, #1B1E2B 62%, rgba(27, 30, 43, 0)); }
+.rue::before { top: calc(var(--l) * (var(--haut) + var(--vt) * var(--h))); width: calc(var(--l) * var(--bl)); height: calc(var(--l) * var(--bh)); background: #272A38; box-shadow: 0 0 calc(var(--l) * 0.012) calc(var(--l) * 0.008) #272A38; }
+.rue::after { top: calc(var(--l) * (var(--haut) + var(--rt) * var(--h))); width: calc(var(--l) * var(--bl) * 1.8); height: calc(var(--l) * 0.26 * var(--h)); background: radial-gradient(50% 100% at 50% 0, #1B1E2B 62%, rgba(27, 30, 43, 0)); }
 
-/* Quatre étapes, leurs grands chiffres : deux lignes de titre de haut, posés sur la même ligne qu’elles. */
+/* Un chiffre de deux lignes de titre. */
 .numero { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.3em; }
 .numero b { margin-top: 0.04em; font-size: 2.4em; font-weight: 800; font-stretch: 76%; font-variation-settings: "opsz" 96; line-height: 0.76; letter-spacing: -0.05em; }
 #le-soir > span { align-self: end; margin-bottom: -0.04em; }
@@ -112,7 +105,6 @@
 .etapes--liens strong { display: block; }
 .etapes--liens a:hover strong { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 
-/* Les clubs, en disques ; les compétitions, en index. */
 .listes { padding-top: 6px; }
 .listes h3 { margin: 28px 0 14px; font-size: 1.375rem; font-weight: 750; line-height: 1.15; letter-spacing: -0.02em; }
 .ecurie { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.7rem), 1fr)); gap: 16px 6px; margin: 0; padding: 0; list-style: none; }
@@ -122,7 +114,7 @@
 .index a { display: flex; align-items: center; min-height: 50px; padding: 6px 0; border-top: 1px solid var(--filet); font-size: 1.0625rem; font-weight: 700; line-height: 1.15; text-decoration: none; }
 :is(.ecurie, .index) a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 
-/* Les trois questions : une carte à garder, posée sur la table ; entière sur un écran de téléphone. */
+/* Les trois questions : une carte à garder, entière sur un écran de téléphone. */
 .carte-poche { position: relative; isolation: isolate; margin: 28px 0 0; padding: 20px 20px 12px; border-radius: 12px; background: var(--carton); color: var(--nuit); box-shadow: 0 1px 0 #D2C5A8, 0 2.5px 0 var(--tranche), 0 4px 0 #8F8265, 14px 26px 40px -10px rgba(0, 0, 0, 0.9); transform: rotate(-1.1deg); }
 .carte-poche img { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
 .carte-poche__titre { margin: 0; padding-bottom: 12px; border-bottom: 4px solid var(--nuit); font-size: 1.125rem; font-weight: 750; line-height: 1.22; letter-spacing: -0.01em; text-wrap: balance; }
@@ -131,12 +123,12 @@
 .carte-poche strong { display: block; margin-bottom: 6px; font-size: min(1.75rem, 12vw); font-weight: 800; line-height: 0.98; letter-spacing: -0.03em; text-wrap: balance; }
 .carte-poche__pied { margin: 10px 0 0; font-size: 0.9375rem; font-weight: 750; }
 
-/* ---------- « Comment on choisit » : l’accord écrit et le petit bar ; une phrase en affiche, sur la table ---------- */
+/* « Comment on choisit ». */
 .p-choisir .titre__h span:nth-child(1) { font-size: 15.45cqi; }
 .p-choisir .titre__h span:nth-child(2) { margin: 0.02em 0; font-size: 38.7cqi; }
 .p-choisir .titre__h span:nth-child(3) { font-size: 22.95cqi; }
 .accord { --reste: 530px; margin-top: 10px; }
-.accord img { --h: 0.667; --l: max(56vw, min(112cqw, 150cqh)); top: calc((100cqh - var(--l) * var(--h)) / 2); }
+.accord img { --h: 0.777; --l: max(50vw, min(108cqw, 138cqh)); top: calc((100cqh - var(--l) * var(--h)) / 2); }
 .scene .document__chapeau { margin: 0; font-size: 1.0625rem; font-weight: 500; line-height: 1.36; letter-spacing: 0; }
 .nappe__question { margin: 0; }
 .nappe__reponse { container-type: inline-size; margin: 16px 0 0; color: rgba(247, 247, 249, 0.92); text-wrap: pretty; }
@@ -150,7 +142,7 @@
 .refus li { color: var(--texte-doux); }
 
 /* ---------- « Capitaine Baromatch » : le brassard, sous la lampe ; ce qu’on ne demande jamais, sur une bande de nuit ---------- */
-.p-capitaines .scene__fixe { background-position: 50% -34%; }
+.p-capitaines .scene__fixe { --lampe: 50% 56%; }
 .p-capitaines .titre__h span:nth-child(1) { font-size: 32.5cqi; }
 .p-capitaines .titre__h span:nth-child(2) { font-size: 27.75cqi; }
 .titre__h small { display: block; margin-top: 12px; font-size: 1.25rem; font-weight: 700; font-stretch: 100%; font-variation-settings: normal; line-height: 1.22; letter-spacing: -0.01em; text-wrap: balance; }
@@ -165,26 +157,25 @@
 .jamais span:nth-child(2) { font-size: 19.55cqi; }
 .jamais span:nth-child(3) { margin-bottom: 0.16em; font-size: 24.5cqi; }
 
-/* ---------- Le mouvement, une fois : la maquette se pose (ses mots se lisent dès la première image), un bar de la rue s’allume ---------- */
 @media (prefers-reduced-motion: no-preference) {
   .maquette { animation: appuyer 0.55s var(--pose) 0.05s both; }
   .maquette__photo { animation: tourner 0.6s var(--pose) 0.05s both; }
   @media (max-width: 899px) { @container style(--gros: 0) { .maquette__photo { animation: none; } } }
   .rue::before, .rue::after { animation: allumer 1.3s linear both; }
+  .rue__enseigne { animation: eclairer 1.3s linear both; }
 }
 @keyframes appuyer { from { transform: translateY(-1.6%) scale(1.045) rotate(-1.6deg); } }
 @keyframes allumer { 0%, 38% { opacity: 1; } 43% { opacity: 0.25; } 50% { opacity: 0.8; } 100% { opacity: 0; } }
+@keyframes eclairer { 0%, 38% { opacity: 0.16; } 43% { opacity: 0.85; } 50% { opacity: 0.35; } }
 @keyframes tourner { from { transform: translateY(-2.4%) scale(1.06) rotate(1deg); } }
 
-/* ---------- Un écran étroit : le menu prend deux rangs, l’en-tête prend sa place ---------- */
-@media (max-width: 359px) {
-  .carton .entete { position: relative; }
-  .carton .scene__fixe { padding-top: 0; }
+/* Le texte à 150 % et plus : un chiffre passe au-dessus de sa ligne. */
+@media (max-width: 899px) and (max-height: 740px) {
+  .p-guide .titre, .p-choisir .titre, .p-capitaines .titre { width: 88%; margin-inline: 0; }
+  .objet-carton { min-height: clamp(92px, 100svh - var(--reste) + 34px, 200px); }
 }
-/* ---------- Le texte à 150 % et plus : de même, et un chiffre passe au-dessus de sa ligne ---------- */
+
 @container style(--gros: 1) {
-  .carton .entete { position: relative; }
-  .carton .scene__fixe { padding-top: 0; }
   .etapes li, .numero { grid-template-columns: minmax(0, 1fr); }
   .etapes li > * { grid-column: 1; }
   .etapes li::before { grid-row: auto; margin: 6px 0 0.16em; }
@@ -192,39 +183,38 @@
   .etape-nuit b { margin-left: 0; }
 }
 
-/* ---------- À l’ordinateur ---------- */
 @media (min-width: 900px) {
   .scene__bouton { min-height: 58px; padding: 10px 32px; font-size: 1.1875rem; }
   .carton .scene__phrase { font-size: 1.3125rem; }
   .document__chapeau { font-size: 1.75rem; }
   .chap h2, .nappe h2 { font-size: min(3.25rem, 7vw); }
 
-  .p-testeurs .scene__fixe { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); align-items: center; padding: 76px max(40px, calc((100vw - 1240px) / 2)) 0; }
+  .p-testeurs .scene__fixe { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); align-items: center; padding: calc(var(--tete) - 12px) max(40px, calc((100vw - 1240px) / 2)) 0; }
   .maquette__photo { grid-area: 1 / 2; justify-self: center; align-self: auto; width: min(32vw, (100svh - 160px) * 0.53); margin: 14px 0 -34px; }
   .maquette__ecran { grid-area: 1 / 1; gap: 22px; max-width: 72svh; margin: 0 0 64px; }
   .maquette .titre__h { margin: 0; }
   .maquette .scene__phrase { max-width: 22em; margin-top: 30px; }
 
-  /* Le guide : le titre en deux lignes sur le ciel, la rue dessous, l’action à gauche de la lumière, la phrase à droite. */
-  .p-guide .scene__fixe { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; padding: 82px max(40px, calc((100vw - 1240px) / 2)) 30px; }
+  /* Le guide : le titre sur le ciel, la rue dessous, l’action et la phrase de chaque côté de sa lumière. */
+  .p-guide .scene__fixe { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; padding: calc(var(--tete) - 6px) max(40px, calc((100vw - 1240px) / 2)) 30px; }
   .p-guide .titre { grid-area: 1 / 1 / 2 / 3; width: min(100vw - 80px, 1240px); padding: 0; }
   .p-guide .titre__h { margin: 0; font-size: 11.6cqi; }
   .p-guide .titre__h span:nth-child(n) { margin: 0; font-size: inherit; }
   .p-guide .titre__h span:nth-child(-n+2) { display: inline; }
-  .rue { --h: 0.5; --l: max(52vw, min(108vw, 260cqh)); --haut: -0.035; --bx: 0.09; --bl: 0.235; --bh: 0.133; grid-area: 2 / 1 / 3 / 3; min-height: 230px; margin: 22px calc((100% - 100vw) / 2) 0; }
+  .rue { --h: 0.5; --l: max(52vw, min(108vw, 262cqh)); --haut: -0.012; --bx: 0.0865; --bl: 0.228; --bh: 0.107; --vt: 0.437; --rt: 0.751; --ey: 0.385; --es: 0.028; grid-area: 2 / 1 / 3 / 3; min-height: 230px; margin: 22px calc((100% - 100vw) / 2) 0; }
   .p-guide .scene__phrase { grid-area: 3 / 2; place-self: center end; width: 13.5em; margin: 0; padding: 0; }
   .p-guide .scene__mots { grid-area: 3 / 1; padding: 0; }
 
-  /* Les deux autres : les mots à gauche, l’objet à droite. */
-  :is(.p-choisir, .p-capitaines) .scene__fixe { justify-content: center; padding: 76px max(40px, calc((100vw - 1240px) / 2)) 36px; }
+  :is(.p-choisir, .p-capitaines) .scene__fixe { justify-content: center; padding: calc(var(--tete) - 12px) max(40px, calc((100vw - 1240px) / 2)) 36px; }
   :is(.p-choisir, .p-capitaines) :is(.titre, .scene__mots) { width: 46%; margin: 0; padding: 0; }
   :is(.p-choisir, .p-capitaines) .scene__mots { gap: 18px; padding-top: 26px; }
-  .accord, .brassard { position: absolute; margin: 0; inset: 88px max(0px, calc((100vw - 1400px) / 2)) 20px 50%; }
-  .accord img { --l: min(118cqw, 130cqh); object-position: 0 50%; }
-  .brassard img { --l: min(116cqw, 120cqh); }
+  .accord, .brassard { position: absolute; margin: 0; inset: var(--tete) 0 20px 50%; }
+  :is(.accord, .brassard) img { left: 0; transform: none; }
+  .accord img { --l: min(860px, 100cqw, 124cqh); }
+  .brassard img { --l: min(840px, 116cqw, 120cqh); }
   .titre__h small { margin-top: 18px; font-size: 1.625rem; }
 
-  /* Un chapitre sur les deux pages : son titre à gauche du pli, qui reste en vue, et son texte à droite. */
+  /* Un chapitre sur les deux pages : son titre à gauche du pli, son texte à droite. */
   .chap--pages { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 112px; align-content: start; }
   .chap--pages > :is(h2, div) { position: sticky; top: 0; grid-row: 1 / span 9; align-self: start; }
   .chap--pages > :not(h2, div) { grid-column: 2; margin-bottom: 0; }
@@ -234,7 +224,6 @@
   .chap--pages > p + .lignes { border-top: 1.5px solid var(--nuit); }
   .chap--pages.chap--ouvre > * { border-top: 0; }
 
-  /* D’une page à l’autre : huit disques sur un rang, quatre de chaque côté du pli. */
   .listes { padding-top: 34px; }
   .ecurie { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0 14px; }
   .ecurie svg { width: 96px; height: 96px; }
@@ -244,7 +233,6 @@
   .nappe__deux .nappe__note { max-width: 26rem; font-size: 1.0625rem; }
   .carte-poche strong { font-size: min(2.125rem, 3vw); }
 
-  /* La question à gauche, sa réponse à droite ; l’affiche, dessous, prend toute la table, en deux lignes. */
   .nappe__ordre { display: grid; }
   .nappe__ordre > * { grid-area: 1 / 1; }
   .nappe__question { width: 46%; }
@@ -257,14 +245,18 @@
   .refus strong { font-size: min(2.75rem, 3.4vw); }
 }
 
-/* ---------- Le contraste élevé : l’encre ne se mélange plus au carton ---------- */
 @media (forced-colors: active) {
   .maquette__encre, .maquette__version, .maquette__marque { mix-blend-mode: normal; }
 }
-/* ---------- L’imprimante ne peint pas les fonds : tout ce qui est blanc sur la nuit passe à l’encre ---------- */
+/* L’imprimante ne peint pas les fonds : le blanc sur la nuit passe à l’encre. */
 @media print {
-  .scene__fixe::after { content: none; }
+  html { background: #FFFFFF; }
+  .entete, .pied, .objet-carton, .scene__fixe::after { display: none; }
+  .scene__fixe { padding: 0 0 24px; }
   .feuille + .nappe, .etapes .etape-nuit, .jamais { background: none; }
   .feuille :is(.etape-nuit, .etape-nuit strong, .etape-nuit b, .jamais), .etapes .etape-nuit::before, .nappe :is(.nappe__reponse, .nappe__note, .affiche) { color: var(--nuit); }
-  .carte-poche, .feuille { break-inside: avoid-page; }
+  .carton .inscription__bouton { border: 1.5px solid var(--nuit); background: none; color: var(--nuit); }
+  .chap h2 { break-after: avoid; }
+  :is(.lignes, .etapes, .refus) li, .affiche, .jamais, .carte-poche { break-inside: avoid; }
+  .carte-poche { box-shadow: none; transform: none; }
 }

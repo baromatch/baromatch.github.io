@@ -381,18 +381,53 @@ test('une vraie page introuvable montre « Cette page n’existe pas. », sans r
   expect(await page.title()).toBe('Page introuvable — Baromatch');
 });
 
-for (const chemin of ['/nimporte-quoi.html', LIEN]) {
-  test(`${chemin} sur un téléphone court : le verre garde sa taille et sa marge (le réglage de l’accueil ne le touche pas)`, async ({ page }) => {
-    await simulerLAPI(page, 'coupure');
-    await page.setViewportSize({ width: 360, height: 640 });
-    await page.goto(chemin);
-    const verre = await page.locator('.perdu .verre').evaluate((e) => {
-      const s = getComputedStyle(e);
-      return { largeur: s.width, hauteur: s.height, marge: s.marginBottom };
-    });
-    expect(verre).toEqual({ largeur: '140px', hauteur: '140px', marge: '28px' });
+// Sur un téléphone court, l’objet de la page garde sa taille, et ses mots tiennent dessus (22 décembre 2026 : le sous-bock et le
+// carton d’invitation ont pris la place du verre).
+test('/nimporte-quoi.html sur un téléphone court : le sous-bock tient en entier dans l’écran, le titre imprimé dedans, sur trois lignes', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto('/nimporte-quoi.html');
+  await page.evaluate(() => document.fonts.ready);
+  const lu = await page.evaluate(() => {
+    const rond = document.querySelector('.perdu__objet').getBoundingClientRect();
+    const face = { x: rond.x + rond.width / 2, y: rond.y + rond.height / 2, r: rond.width / 2 };
+    const mots = document.createRange();
+    mots.selectNodeContents(document.querySelector('h1.perdu__titre'));
+    // Les lettres seules : la boîte d’une ligne de texte compte aussi son interligne (les lettres en font sept dixièmes).
+    const lignes = [...mots.getClientRects()].map((r) => ({ x: r.x, y: r.y + r.height * 0.15, l: r.width, h: r.height * 0.7 }));
+    const loin = Math.max(...lignes.flatMap((r) => [[r.x, r.y], [r.x + r.l, r.y], [r.x, r.y + r.h], [r.x + r.l, r.y + r.h]]).map(([x, y]) => Math.hypot(x - face.x, y - face.y)));
+    return { face, lignes: lignes.length, loin };
   });
-}
+  expect(lu.face.r * 2, 'la largeur du carton').toBeGreaterThanOrEqual(260);
+  expect(lu.face.x - lu.face.r).toBeGreaterThanOrEqual(0);
+  expect(lu.face.x + lu.face.r).toBeLessThanOrEqual(360);
+  expect(Math.abs(lu.face.x - 180), 'le carton est au milieu').toBeLessThanOrEqual(1);
+  expect(lu.lignes).toBe(3);
+  expect(lu.loin, 'un mot sort du carton').toBeLessThanOrEqual(lu.face.r);
+  // Le bouton est sous le carton, entier dans ce premier écran.
+  const bouton = await page.locator('a.perdu__accueil').boundingBox();
+  expect(bouton.y).toBeGreaterThan(lu.face.y + lu.face.r);
+  expect(bouton.y + bouton.height).toBeLessThanOrEqual(640);
+});
+
+test(`${LIEN} sur un téléphone court : le carton d’invitation prend la largeur, son titre et sa phrase dans le premier écran`, async ({ page }) => {
+  await simulerLAPI(page, 'coupure');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto(LIEN);
+  await expect(page.locator('#tablee-reessayer')).toBeVisible();
+  const carton = await page.locator('#tablee .pose').boundingBox();
+  expect(carton.x).toBeGreaterThanOrEqual(0);
+  expect(carton.x + carton.width).toBeLessThanOrEqual(360);
+  expect(carton.width).toBeGreaterThanOrEqual(320);
+  for (const morceau of ['#tablee-titre', '#tablee-etat', '#tablee-reessayer']) {
+    const b = await page.locator(morceau).boundingBox();
+    expect(b.x, morceau).toBeGreaterThanOrEqual(carton.x);
+    expect(b.x + b.width, morceau).toBeLessThanOrEqual(carton.x + carton.width);
+    expect(b.y + b.height, morceau).toBeLessThanOrEqual(640);
+  }
+  await expect(page.locator('.perdu__objet')).toBeHidden();
+});
 
 // GET /api/tablee/:code répond lui-même « Cache-Control: no-store » : la page ne le redemande pas. Un mode de cache
 // ajouterait des en-têtes que le pré-vol CORS peut refuser ; la demande part sans cookie ni mode de cache.

@@ -398,7 +398,7 @@ test('sans le rendu des images (images false) : la page de l’affiche n’a ni 
   const { p } = await dessin({ images: false });
   expect(p.story ?? null).toBeNull();
   expect(p.contenu).not.toContain('id="story"');
-  expect(p.contenu.split('<main')[1]).not.toMatch(/<img\b/);
+  expect(p.contenu.split('<main')[1].split('</main>')[0]).not.toMatch(/<img\b/); // le sous-bock du pied, commun à toutes les pages, est hors du contenu
 });
 
 // Depuis le 15 décembre 2026 (mission B2), la story est une pièce du « kit du soir de match », la section qui suit

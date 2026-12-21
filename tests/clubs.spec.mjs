@@ -196,7 +196,7 @@ test('un club, c’est son disque à ses deux couleurs : aucune image, aucun éc
     const [, pile] = p.contenu.match(/<div class="objet disque" aria-hidden="true"><div class="disque__pile">([\s\S]*?)<\/div><\/div>/) ?? [];
     expect(pile, p.chemin).toMatch(/^<span class="galet"><\/span><span class="galet"><\/span><span class="galet se-pose[^"]*"><svg class="encre"/);
     expect(pile.match(/class="galet/g), p.chemin).toHaveLength(3);
-    expect(p.contenu, p.chemin).not.toMatch(/<img\b/);
+    expect(p.contenu.split('<footer')[0], p.chemin).not.toMatch(/<img\b/); // le sous-bock du pied est une photo de carton, commune à toutes les pages
     // Le nom du club écrit en rond autour de ses couleurs ferait un écusson : le bord ne dit que la saison et Baromatch.
     const bord = [...pile.matchAll(/<textPath[^>]*>([^<]*)<\/textPath>/g)].map((m) => m[1]);
     expect(bord.at(-1), p.chemin).toBe('Baromatch');

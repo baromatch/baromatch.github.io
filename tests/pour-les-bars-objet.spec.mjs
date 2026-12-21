@@ -207,6 +207,22 @@ test.describe('les contours : 3:1 au moins', () => {
   });
 });
 
+test.describe('la salle : le comptoir n’est pas ambre', () => {
+  test('le comptoir et le sol sont neutres ; l’ambre reste aux places (en ligne, gardée, arrivé)', async ({ page }) => {
+    await ouvrir(page, FR, 1280, 900);
+    await page.waitForFunction(() => document.querySelector('.salle-soir')?.hasAttribute('data-vivant'));
+    await page.waitForTimeout(600);
+    const lu = await page.evaluate(() => {
+      const s = (selecteur) => { const c = getComputedStyle(document.querySelector(selecteur)); return `${c.backgroundImage} ${c.boxShadow}`; };
+      return { comptoir: s('.salle__comptoir'), sol: s('.salle__sol'), en_ligne: s('.salle i[data-e=e]'), gardee: s('.salle i[data-e=g]'), arrivee: s('.salle i[data-e=a]') };
+    });
+    expect(lu.comptoir).not.toContain('255, 177, 61');
+    expect(lu.sol).not.toContain('255, 177, 61');
+    expect(lu.comptoir, 'un contour neutre, clair').toMatch(/rgba\(247, 247, 249, 0\.6\) 0px 0px 0px 1\.5px inset/);
+    for (const place of ['en_ligne', 'gardee', 'arrivee']) expect(lu[place], place).toContain('255, 177, 61');
+  });
+});
+
 test.describe('le tableau de la soirée, anglais compris : chaque heure est écrite au repos', () => {
   for (const [nom, chemin] of [['en français', FR], ['en anglais', EN]]) {
     test(`${nom} : les trois heures ont leur chiffre sur la page au repos, sous le premier écran du téléphone`, async ({ page }) => {

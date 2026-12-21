@@ -5,6 +5,7 @@
 //   WhatsApp » (sans ce fichier aussi) ;
 // - la seconde : « Copier le lien » quand le navigateur sait copier, sinon l’adresse de la page en lien (sans ce
 //   fichier aussi) ; une copie refusée ramène le lien, et la réponse est lue par les lecteurs d’écran.
+// Un match à venir part avec sa question (data-message) : « On le regarde où ? Lens – PSG, dimanche 3 janvier à 20:45. »
 // L’adresse partagée est l’adresse canonique de la page, telle quelle, sans aucun paramètre ; rien n’est envoyé
 // ailleurs, rien n’est gardé.
 (() => {
@@ -21,7 +22,7 @@
 
   const bloc = document.querySelector('.partage');
   if (!bloc) return;
-  const { titre, adresse, copie, echec } = bloc.dataset;
+  const { titre, message, adresse, copie, echec } = bloc.dataset;
   const natif = bloc.querySelector('.partage__natif');
   const whatsapp = bloc.querySelector('.partage__whatsapp');
   const copier = bloc.querySelector('.partage__copier');
@@ -61,7 +62,7 @@
   whatsapp.hidden = true;
   natif.addEventListener('click', async () => {
     try {
-      await navigator.share({ title: titre, url: adresse });
+      await navigator.share({ title: titre, ...(message && { text: message }), url: adresse });
     } catch (erreur) {
       // Fermé sans partager : rien à dire. Refusé par le navigateur : WhatsApp à sa place.
       if (!erreur || erreur.name !== 'AbortError') sansLeBoutonDuTelephone();

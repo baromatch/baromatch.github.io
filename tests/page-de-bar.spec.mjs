@@ -77,6 +77,12 @@ test('un match reporté ou annulé ne passe pas en affiche : c’est le suivant 
   expect(affiches(p.contenu)).toEqual(['/matchs/psg-ol-2026-10-25/']);
   expect(p.contenu).toMatch(/<p class="regarder-carte__lieu">[^<]+ · <strong>Match reporté<\/strong><\/p>/);
 
+  // Toutes reportées ou annulées : la tête de la page le dit, avec le match ; aucune affiche.
+  for (const m of brut.matches) m.status = 'POSTPONED';
+  const toutes = pageDe(await construit({ brut }), ZINC);
+  expect(affiches(toutes.contenu)).toEqual([]);
+  expect(toutes.contenu.replace(/\u00A0/g, ' ')).toContain('<p class="scene__quand">PSG – Barça : match reporté.</p>');
+
   const vide = pageDe(await construit(), COIN);
   expect(affiches(vide.contenu)).toEqual([]);
   expect(vide.contenu).toMatch(/<p class="scene__quand">Pas de soirée annoncée pour l’instant\.<\/p>/);

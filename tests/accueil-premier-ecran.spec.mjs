@@ -39,7 +39,7 @@ for (const cas of CAS) {
       const bars = document.querySelector('.tableau__note');
       return {
         ecran: innerHeight, bouton: boite(bouton), ambres, fixes, rangees,
-        titre: boite(document.querySelector('.ici__titre')), semaine: boite(document.querySelector('[data-tableau] .sept')), heure: boite(document.querySelector('.tableau__heure')),
+        titre: boite(document.querySelector('.ici__titre')), semaine: boite(document.querySelector('[data-tableau] .sept')), affiches: [...document.querySelectorAll('[data-tableau] .affiche .belle')].filter((a) => a.getClientRects().length > 0).map(boite), heure: boite(document.querySelector('.tableau__heure')),
         bars: boite(bars), barsTexte: bars.textContent.trim(),
         lien: (() => { const a = document.querySelector('.soir__suite--telephone a'); return a ? { texte: a.textContent.trim(), href: a.getAttribute('href'), affiche: a.getClientRects().length > 0 } : null; })(),
         pageDefile: document.documentElement.scrollWidth > document.documentElement.clientWidth,
@@ -55,9 +55,16 @@ for (const cas of CAS) {
     expect(lu.barsTexte).toMatch(/bar/);
     expect(lu.rangees, 'au téléphone, les deux premiers matchs se voient, les autres sont dans la page').toEqual(cas.rangeesAuTelephone);
     // Le lien vers tous les matchs de ce soir reste dans la page (sans script, à l’ordinateur) ; au téléphone, l’accueil de
-    // nuit le laisse à la ligne de la semaine, qui mène à tous les matchs et se voit dans le premier écran.
+    // nuit le laisse à la ligne de la semaine, qui mène à tous les matchs. Depuis le 22 décembre 2026, la semaine se montre en
+    // affiches : le haut des deux premières (leurs couleurs, 24 px au moins) se voit dans le premier écran, c’est ce qui fait
+    // descendre, et la ligne vers tous les matchs les suit, à moins d’un écran et demi. Une semaine sans autre match (ou un
+    // bloc écrit avant les affiches) : la ligne elle-même est dans le premier écran, comme avant.
     expect(lu.lien, 'le lien vers tous les matchs de ce soir (aucun quand le tableau n’a qu’un match)').toEqual(cas.lien && { ...cas.lien, affiche: false });
-    expect(lu.semaine.bas, 'la ligne de la semaine, vers tous les matchs, dans le premier écran').toBeLessThanOrEqual(lu.ecran);
+    if (lu.affiches.length) {
+      for (const a of lu.affiches.slice(0, 2)) expect(lu.ecran - a.haut, 'le haut des premières affiches dans le premier écran').toBeGreaterThanOrEqual(24);
+      expect(lu.semaine.haut, 'la ligne de la semaine, sous les affiches').toBeGreaterThanOrEqual(Math.max(...lu.affiches.map((a) => a.bas)));
+      expect(lu.semaine.bas, 'et à moins d’un écran et demi du haut').toBeLessThanOrEqual(1.5 * lu.ecran);
+    } else expect(lu.semaine.bas, 'la ligne de la semaine, vers tous les matchs, dans le premier écran').toBeLessThanOrEqual(lu.ecran);
     expect(lu.pageDefile).toBe(false);
   });
 

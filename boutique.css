@@ -10,7 +10,7 @@
 /* L’en-tête reste dans le flux (à 320 px ou texte agrandi, il prend deux rangs de plus) : la table remonte dessous. */
 .carton .entete { position: relative; }
 .scene__fixe { min-height: calc(100vh - var(--peche) - var(--tete)); min-height: calc(100svh - var(--peche) - var(--tete)); padding-top: 0; background: none; }
-.scene__fixe::before { content: ""; position: absolute; inset: -16rem 0 0; z-index: -1; background: url(/img/carton/table.webp) 50% calc(16rem - var(--tete) - 62px) / auto calc((100% - 16rem + var(--tete)) * 1.2) no-repeat; background-image: image-set(url(/img/carton/table.avif) type("image/avif"), url(/img/carton/table.webp) type("image/webp")); }
+.scene__fixe::before { content: ""; position: absolute; inset: -16rem 0 0; z-index: -1; background: radial-gradient(44vh 27vh at 34% calc(16rem - var(--tete) + 13vh), rgba(255, 226, 180, 0.13), rgba(255, 226, 180, 0)), radial-gradient(max(62vh, 47vw) 58vh at var(--lampe, 50%) calc(16rem - var(--tete) + 38vh), rgba(10, 11, 16, 0) 10%, rgba(10, 11, 16, 0.32) 42%, rgba(10, 11, 16, 0.76) 72%, var(--nuit) 100%), var(--bois) 50% -110px / var(--planche) auto var(--nuit); }
 /* --t : la taille du titre (sa seconde ligne tient la largeur) ; tout le reste de la scène se place en part de cette taille, pour
    que la ficelle passe dans la lettre à chaque largeur. --x : le trou de l’étiquette, depuis le bord gauche du titre. */
 .scene--boutique {
@@ -118,22 +118,17 @@ text.m-corde { font-size: 22px; }
 }
 
 /* Les choix : une bande réglée, des cases ; la case choisie est à l’encre. */
-.boutique-choix { container-type: inline-size; min-width: 0; margin: 22px 0 0; padding: 0; border: 0; }
+.boutique-choix { min-width: 0; margin: 22px 0 0; padding: 0; border: 0; }
 .boutique-choix + .boutique-choix { margin-top: 14px; }
 .boutique-choix legend { margin: 0 0 6px; padding: 0; font-size: 0.875rem; font-weight: 700; line-height: 1.3; }
-.boutique-choix__options { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; border: solid var(--nuit); border-width: 1.5px 0; }
-.boutique-puce { position: relative; display: grid; }
+.boutique-choix__options { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(44px, 2.9rem), 1fr)); overflow: hidden; border: solid var(--nuit); border-width: 1.5px 0; }
+/* Les filets entre les cases : ceux du bord gauche et du haut sortent du cadre, combien de rangs qu’il y ait. */
+.boutique-puce { position: relative; display: grid; margin: -1px 0 0 -1px; border: solid var(--filet); border-width: 1px 0 0 1px; }
 .boutique-puce input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .boutique-puce span { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; padding: 6px 4px; font-weight: 700; line-height: 1.2; }
-.boutique-puce + .boutique-puce span { border-left: 1px solid var(--filet); }
-@container (max-width: 17.4rem) {
-  .boutique-choix__options { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(30%, 1fr)); }
-  .boutique-puce:nth-child(3n + 1) span { border-left: 0; }
-  .boutique-puce:nth-child(n + 4) span { border-top: 1px solid var(--filet); }
-}
 .boutique-puce:hover span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .boutique-puce input:checked + span { background: var(--nuit); color: var(--papier); text-decoration: none; }
-.boutique-puce input:focus-visible + span { outline: 3px solid var(--nuit); outline-offset: 3px; z-index: 1; }
+.boutique-puce input:focus-visible + span { outline: 3px solid currentColor; outline-offset: -6px; }
 .boutique-pastille { flex: none; width: 18px; height: 18px; border: 1.5px solid var(--nuit); border-radius: 50%; }
 .boutique-puce input:checked + span .boutique-pastille { border-color: var(--papier); }
 .boutique-produit__ajouter { width: 100%; min-height: 56px; padding: 10px 24px; line-height: 1.2; text-align: center; background: var(--nuit); color: var(--papier); font-size: 1.0625rem; }
@@ -143,7 +138,7 @@ text.m-corde { font-size: 22px; }
 .boutique-produit__retour--erreur { color: var(--erreur); }
 
 /* Le lot de six ferme le catalogue sur la table : la vraie pièce, elle, est en carton. */
-.boutique-produit--sousbocks { z-index: 0; margin: 0 calc(-1 * var(--marge)); padding: 0 var(--marge) 56px; border: 0; background: var(--nuit) url(/img/carton/table.webp) 50% 0 / auto 130% no-repeat; background-image: image-set(url(/img/carton/table.avif) type("image/avif"), url(/img/carton/table.webp) type("image/webp")); color: var(--blanc-nuit); --texte-doux: rgba(247, 247, 249, 0.86); --erreur: #FF9C8A; --focus: var(--blanc-nuit); }
+.boutique-produit--sousbocks { z-index: 0; margin: 0 calc(-1 * var(--marge)); padding: 0 var(--marge) 56px; border: 0; background: radial-gradient(max(70vw, 520px) 78% at 50% 44%, rgba(10, 11, 16, 0.06), rgba(10, 11, 16, 0.5) 58%, var(--nuit)), var(--bois) 50% 30% / var(--planche) auto var(--nuit); color: var(--blanc-nuit); --texte-doux: rgba(247, 247, 249, 0.86); --erreur: #FF9C8A; --focus: var(--blanc-nuit); }
 .boutique-produit--sousbocks .boutique-produit__type { padding-top: 16px; }
 .boutique-produit--sousbocks .boutique-produit__ajouter { background: var(--papier); color: var(--nuit); }
 .boutique-produit--sousbocks .boutique-produit__ajouter:hover { background: #FFFFFF; color: var(--nuit); }
@@ -151,11 +146,13 @@ text.m-corde { font-size: 22px; }
 .pile .galet { position: absolute; width: 49%; background: none; }
 .pile img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .pile .galet:nth-child(1) { left: -3%; top: -2%; }
-.pile .galet:nth-child(2) { left: 27%; top: 2%; rotate: 16deg; }
-.pile .galet:nth-child(3) { left: 56%; top: -1%; rotate: -9deg; }
-.pile .galet:nth-child(4) { left: -4%; top: 46%; rotate: 12deg; }
-.pile .galet:nth-child(5) { left: 25%; top: 49%; rotate: -13deg; }
-.pile .galet:nth-child(6) { left: 55%; top: 45%; rotate: 9deg; }
+.pile .galet:nth-child(2) { left: 27%; top: 2%; --r: 9deg; }
+.pile .galet:nth-child(3) { left: 55%; top: -1%; --r: -16deg; }
+.pile .galet:nth-child(4) { left: -4%; top: 46%; --r: 5deg; }
+.pile .galet:nth-child(5) { left: 25%; top: 49%; --r: -20deg; }
+.pile .galet:nth-child(6) { left: 54%; top: 45%; --r: 2deg; }
+/* La photo reste droite (la lampe vient d’en haut) : seule l’impression est de travers. */
+.pile .encre { transform: rotate(var(--r, -7deg)); }
 .pile .encre { --sb-fond: #FFFFFF; --sb-trait: #14151F; }
 .pile .galet:nth-child(2n + 1) .encre { --sb-fond: #171923; --sb-trait: #FFFFFF; }
 .pile .galet + .galet { clip-path: none; }
@@ -198,7 +195,7 @@ html:has(body.avec-barre) { scroll-padding-bottom: calc(6rem + 24px + env(safe-a
 .panier__vignette svg.maquette { height: 84px; }
 .panier__vignette [viewBox^="0 0 760"] { rotate: -17deg; }
 .panier__vignette .pile { margin: 0; padding-bottom: 100%; }
-.panier__vignette .galet:nth-child(n) { inset: 0; width: 100%; rotate: none; }
+.panier__vignette .galet:nth-child(n) { inset: 0; width: 100%; }
 .panier__vignette .galet + .galet { display: none; }
 .panier__nom { grid-column: 2; margin: 0; font-size: 1.1875rem; font-weight: 750; line-height: 1.2; letter-spacing: -0.015em; }
 .panier__nom span { display: inline-block; color: var(--texte-doux); font-size: 0.9375rem; font-weight: 500; letter-spacing: 0; }
@@ -245,7 +242,7 @@ html:has(body.avec-barre) { scroll-padding-bottom: calc(6rem + 24px + env(safe-a
   /* La ficelle part du « e » de « Porte » et traverse la table jusqu’à l’étiquette, à droite du titre. */
   .scene--boutique { --bord: max(40px, calc((100vw - 1240px) / 2)); --t: min(20.2vw, 33vh); --t: min(20.2vw, 33svh); --l: calc(var(--t) * 1.36); }
   .scene--boutique .scene__fixe { justify-content: center; padding-left: var(--bord); }
-  .scene--boutique .scene__fixe::before { background-position-x: 22vw; }
+  .scene--boutique .scene__fixe::before { --lampe: 60%; }
   .scene--boutique :is(.titre, .scene__mots) { width: auto; max-width: none; margin: 0; padding: 0; }
   .boutique-titre { margin: 0; }
   .etiquette { height: 0; margin: calc(var(--t) * -1.46) 0 calc(var(--t) * 1.46) calc(var(--t) * 2.9); }
@@ -267,7 +264,7 @@ html:has(body.avec-barre) { scroll-padding-bottom: calc(6rem + 24px + env(safe-a
   .boutique-texte { margin: 22px 0 56px; }
 
   .boutique-produit { --n: calc(var(--page-c) * 0.247); grid-template-columns: calc(50% - var(--pli) / 2) var(--pli) minmax(0, 1fr) auto; grid-template-rows: repeat(7, auto) 1fr; column-gap: 0; padding: 0 0 84px; }
-  .boutique-produit--tshirt { --n: calc(var(--page-c) * 0.395); }
+  .boutique-produit--tshirt { --n: calc(var(--page-c) * 0.358); }
   .boutique-produit--tote { --n: calc(var(--page-c) * 0.46); }
   .boutique-produit > .boutique-produit__vitrine { grid-area: 1 / 1 / span 8; align-self: center; padding: 34px 0 0; }
   .boutique-produit__corps > * { grid-column: 3 / -1; }

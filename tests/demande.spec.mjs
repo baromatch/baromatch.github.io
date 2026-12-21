@@ -107,11 +107,12 @@ test('demande ouverte : la carte, répondre à qui organise, Baromatch en vingt 
   await expect(bouton).toHaveAttribute('href', FORMULAIRE);
   await expect(bouton).toHaveAttribute('rel', 'noreferrer');
   await expect(page.locator('#demande a[href="/pour-les-bars.html"]')).toHaveAttribute('rel', 'noreferrer');
-  // La page introuvable et la tablée restent cachées ; la page prend le jour, comme « Pour les bars ».
+  // La page introuvable et la tablée restent cachées. Le carton est posé sur la table, la nuit (22 décembre 2026) : la barre du
+  // navigateur a la couleur du haut de la page.
   await expect(page.locator('.perdu__introuvable')).toBeHidden();
   await expect(page.locator('#tablee')).toBeHidden();
-  await expect(page.locator('html')).toHaveClass(/\bjour\b/);
-  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#FAF7F1');
+  await expect(page.locator('html')).toHaveClass(/\best-demande\b/);
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#0A0B10');
   // Une seule lecture, du code tel quel.
   expect(demandes.map((d) => `${d.method()} ${new URL(d.url()).pathname}`)).toEqual(['GET /api/public/bar-requests/k7m2p8qx']);
 });
@@ -297,7 +298,7 @@ test('les autres adresses inconnues gardent la page introuvable, et un lien de t
   await page.goto('/nulle-part/d/k7m2p8qx');
   await expect(page.locator('.perdu__introuvable')).toBeVisible();
   await expect(page.locator('#demande')).toBeHidden();
-  await expect(page.locator('html')).not.toHaveClass(/\bjour\b/);
+  await expect(page.locator('html')).not.toHaveClass(/\best-demande\b/);
   await page.goto('/t/abcdefghjkmn');
   await expect(page.locator('#tablee')).toBeVisible();
   await expect(page.locator('#demande')).toBeHidden();

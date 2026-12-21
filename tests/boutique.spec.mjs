@@ -122,12 +122,12 @@ test('une autre couleur change la maquette, et son nom pour un lecteur d’écra
   await page.goto('/boutique.html');
   const tshirt = page.locator('article', { has: page.locator('#nom-tshirt-le-verre') });
   const maquette = tshirt.locator('.boutique-produit__vitrine .maquette');
-  await expect(maquette).toHaveAttribute('aria-label', 'T-shirt Le verre, coloris Nuit');
+  await expect(maquette).toHaveAttribute('aria-label', 'Le T-shirt (T-shirt en coton bio), coloris Nuit');
   await expect(maquette).toHaveClass('maquette maquette--nuit');
   const tissu = () => maquette.evaluate((e) => getComputedStyle(e).getPropertyValue('--tissu').trim());
   const nuit = await tissu();
   await tshirt.locator('label', { hasText: 'Crème' }).click();
-  await expect(maquette).toHaveAttribute('aria-label', 'T-shirt Le verre, coloris Crème');
+  await expect(maquette).toHaveAttribute('aria-label', 'Le T-shirt (T-shirt en coton bio), coloris Crème');
   await expect(maquette).toHaveClass('maquette maquette--creme');
   expect(await tissu()).not.toBe(nuit);
   // Chaque maquette dessine quelque chose : son <use> mène à un dessin de la page.
@@ -164,9 +164,19 @@ test('une photo de maquette se branche en une ligne, et le dessin la remplace si
   await page.goto('/boutique.html');
   await page.locator('#nom-tshirt-le-verre').scrollIntoViewIfNeeded();
   const vitrine = page.locator('article', { has: page.locator('#nom-tshirt-le-verre') }).locator('.boutique-produit__vitrine');
-  await expect(vitrine.locator('svg.maquette')).toHaveAttribute('aria-label', 'T-shirt Le verre, coloris Nuit');
+  await expect(vitrine.locator('svg.maquette')).toHaveAttribute('aria-label', 'Le T-shirt (T-shirt en coton bio), coloris Nuit');
   await expect(vitrine.locator('img')).toHaveCount(0);
   expect(demandees).toBeGreaterThan(0);
+});
+
+// Le nom d’une pièce s’écrit en très grand à côté de son prix : aucun ne se lit comme une boisson (« Le verre », « 29 € »,
+// 21 décembre 2026). La même règle dans le texte des pièces, avec et sans JavaScript.
+test('aucune pièce ne porte un nom de boisson ou de verre : « Le T-shirt », pas « Le verre »', async ({ page }) => {
+  await page.goto('/boutique.html');
+  await expect(page.locator('.boutique-produit__nom')).toHaveText(['Le T-shirt', 'Coup d’envoi', 'La casquette', 'L’écharpe', 'Ce soir', 'Les sous-bocks']);
+  const mots = /\b(verres?|pintes?|demis?|bières?|mousse|pression|boire|cocktails?|vins?)\b/i;
+  expect(await page.locator('main').evaluate((m) => m.textContent)).not.toMatch(mots);
+  expect(await page.locator('.boutique-grille [aria-label]').evaluateAll((l) => l.map((e) => e.getAttribute('aria-label')).join(' '))).not.toMatch(mots);
 });
 
 test('les questions : la date et la livraison sans ambiguïté', async ({ page }) => {
@@ -219,7 +229,7 @@ test('« paul@gmail » est refusé sans envoi ; après l’envoi, l’adresse es
   expect(envois).toHaveLength(2);
   expect(champDe(envois[1], 'email')).toBe('paul.martin@gmail.com');
   expect(champDe(envois[1], 'remplace')).toBe('paul.martin@gmail.co');
-  expect(champDe(envois[1], 'selection')).toContain('Le verre');
+  expect(champDe(envois[1], 'selection')).toContain('Le T-shirt');
 });
 
 const envoyerLaSelection = async (page, adresse = 'paul@exemple.fr') => {
@@ -236,7 +246,7 @@ const verifierLeMailDeSecours = async (page, texteDuLien) => {
   expect(url.protocol + url.pathname).toBe('mailto:contact@baromatch.fr');
   expect(url.searchParams.get('subject')).toBe('Sélection boutique Baromatch');
   const corps = url.searchParams.get('body');
-  expect(corps).toContain('1 × Le verre (T-shirt) — Nuit, taille M');
+  expect(corps).toContain('1 × Le T-shirt (T-shirt en coton bio) — Nuit, taille M');
   expect(corps).toContain('paul@exemple.fr');
 };
 
@@ -330,17 +340,17 @@ test('dans la sélection, chaque bouton de quantité garde le focus et la nouvel
   await page.keyboard.press('Enter');
   await expect(quantite(0)).toHaveText('2');
   expect(await focusSur(page)).toBe('[data-plus="0"]');
-  await expect(annonce).toHaveText('Le verre (Nuit, taille M) : 2. Total indicatif 83 €.');
+  await expect(annonce).toHaveText('Le T-shirt (Nuit, taille M) : 2. Total indicatif 83 €.');
   await page.keyboard.press('Enter');
   await expect(quantite(0)).toHaveText('3');
   expect(await focusSur(page)).toBe('[data-plus="0"]');
-  await expect(annonce).toHaveText('Le verre (Nuit, taille M) : 3. Total indicatif 112 €.');
+  await expect(annonce).toHaveText('Le T-shirt (Nuit, taille M) : 3. Total indicatif 112 €.');
 
   await page.locator('[data-moins="0"]').focus();
   await page.keyboard.press('Enter');
   await expect(quantite(0)).toHaveText('2');
   expect(await focusSur(page)).toBe('[data-moins="0"]');
-  await expect(annonce).toHaveText('Le verre (Nuit, taille M) : 2. Total indicatif 83 €.');
+  await expect(annonce).toHaveText('Le T-shirt (Nuit, taille M) : 2. Total indicatif 83 €.');
 
   // « Un de moins » à 1 retire la ligne : le focus passe au même bouton de la ligne qui prend sa place.
   await page.locator('[data-moins="1"]').focus();
@@ -358,7 +368,7 @@ test('« Retirer » passe le focus à la ligne suivante, puis à la précédente
   await expect(page.locator('.panier__ligne')).toHaveCount(2);
   expect(await focusSur(page)).toBe('[data-retirer="0"]');
   await expect(page.locator('.panier__ligne').first()).toContainText('La casquette');
-  await expect(annonce).toHaveText('Pièce retirée : Le verre (Nuit, taille M). Total indicatif 75 €.');
+  await expect(annonce).toHaveText('Pièce retirée : Le T-shirt (Nuit, taille M). Total indicatif 75 €.');
 
   await page.locator('[data-retirer="1"]').focus();
   await page.keyboard.press('Enter');

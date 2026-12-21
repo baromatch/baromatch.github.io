@@ -254,7 +254,7 @@ export const fabriquerLesPages = ({
       // Reporté ou annulé : la page reste lisible (pas de noindex forcé si des bars l’annonçaient), hors du plan du site.
       type: 'match', cle: match.slug, date: memoire.debut, memoire, chemin, indexable, horsPlan: Boolean(match.statut), titre: titrePage, description: desc,
       barsNommes: soirees.map((s) => s.bar.id), evenement: evenement ? match : null, piece: 'match', feuilles: [FEUILLE_DU_MATCH],
-      partage: { sorte: 'match', match, soirees, maintenant },
+      partage: { sorte: 'match', match, soirees, maintenant, message: match.statut || match.debut <= maintenant ? '' : remplir(textes.match.messageDuPartage, { match: nom, quand: `${jourEnLettres(match.debut)}${match.heureConfirmee ? ` à ${heureDeParis(match.debut)}` : ''}` }) },
       // De quoi parle la page : les deux clubs, par leur nom entier (le match lui-même n’est écrit qu’avec un lieu, jsonld.mjs).
       jsonld: [pageWeb({ chemin, titre: titrePage, description: desc, about: [match.domicile, match.exterieur].map((c) => ({ '@type': 'SportsTeam', name: c.nom, sport: 'Football' })), ...(sportif ? { mainEntity: { '@id': adresseDuMatch(match) } } : {}) }), filDAriane([accueil, ...etapes]), ...(sportif ? [sportif] : []), ...soirees.map((s) => evenementDeLaSoiree(s, contenu, { matchDansLaPage: Boolean(sportif) }))],
       corps: corps(),

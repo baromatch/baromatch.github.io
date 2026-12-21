@@ -206,6 +206,9 @@ const MAINTENANT_REEL = Date.parse('2026-12-21T15:30:00Z');
 // 59 Ko). Calculé, une semaine de 13 matchs : 11 requêtes, 179,6 Ko transférés, JS 11,6, CSS 94,3, images 32,3. Le transfert monte de 170
 // (177 pour la semaine pleine) au plafond du site, 180 ; le CSS de 87 à 95 ; les images de 25 à 33. Rien de plus n’entre sans que
 // quelque chose sorte. Paris en carton (ville.avif, 11,6 Ko) ne vient que si la page défile.
+// La même nuit, après le verdict du jury : la table à 16,2 Ko, l’horloge et un film en moins, « Ton club » en plus (les huit disques du
+// pied redits mot pour mot : 14 Ko de texte, 0,5 Ko une fois compressés) : 171,8 Ko avant « load », JS 12,4. L’intérieur du bar de 21:00
+// (deux cadrages, un seul demandé) ne vient qu’à l’approche de 20:37.
 const PAGES = [
   { nom: 'accueil', chemin: '/', budget: { requetes: 11, transfere: 180, js: 16, css: 95, images: 33 }, apres: { requetes: 4, scene: 60, images: 85 } },
   { nom: 'accueil, une semaine pleine (25 matchs)', chemin: '/', semainePleine: true, budget: { requetes: 11, transfere: 180, js: 16, css: 95, images: 33 }, apres: { requetes: 4, scene: 60, images: 85 } },
@@ -387,7 +390,7 @@ test.afterAll(async () => {
   sites.length = 0;
 });
 
-test('la semaine pleine : l’accueil ne porte qu’un match en ligne, deux disques et six affiches au plus, quel que soit le nombre de matchs de la semaine', () => {
+test('la semaine pleine : l’accueil ne porte qu’un match en ligne, deux disques et six affiches au plus, quel que soit le nombre de matchs de la semaine ; huit clubs, ceux du pied', () => {
   const accueil = readFileSync(path.join(sites[0].plein.dossier, 'index.html'), 'utf8');
   const bloc = accueil.split('<!-- semaine:debut -->')[1].split('<!-- semaine:fin -->')[0];
   expect((bloc.match(/<a class="match"/g) ?? []).length).toBe(1);
@@ -396,7 +399,13 @@ test('la semaine pleine : l’accueil ne porte qu’un match en ligne, deux disq
   const symboles = bloc.match(/<symbol id="[dp]-/g) ?? [];
   expect(symboles.filter((s) => s.includes('"d-'))).toHaveLength(0);
   expect(symboles.length).toBeLessThanOrEqual(2);
-  expect(bloc.length, 'octets du bloc').toBeLessThan(30_000);
+  // « Ton club » redit les huit disques du pied, mot pour mot (à leurs identifiants près) : son poids est celui d’une copie.
+  const clubs = bloc.match(/<nav class="clubs"[\s\S]*?<\/nav>/)?.[0] ?? '';
+  const disques = (html) => [...html.matchAll(/<svg class="insigne"[\s\S]*?<\/svg>/g)].map((m) => m[0].replace(/(id="|url\(#)(?:club|pied)-/g, '$1'));
+  expect(disques(clubs)).toHaveLength(8);
+  expect(disques(clubs)).toEqual(disques(accueil.match(/<ul class="pied__clubs">[\s\S]*?<\/ul>/)[0]));
+  expect(bloc.length - clubs.length, 'octets du bloc').toBeLessThan(30_000);
+  expect(gzipSync(accueil, { level: 9 }).length - gzipSync(accueil.replace(clubs, ''), { level: 9 }).length, 'octets de « Ton club », compressé').toBeLessThan(1024);
 });
 
 for (const [rang, { nom, marque, plus }] of MESURES.entries()) {

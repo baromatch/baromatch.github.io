@@ -210,15 +210,19 @@ const PAGES = [
   // Les lignes « une vraie semaine » gardent leurs seuils (mesuré : match 8 requêtes, 143 Ko ; « Ce soir » 8, 146 ; club 7, 142 ; arrondissement 7, 144).
   { nom: '« Ce soir »', chemin: '/ce-soir/', genere: true, budget: { requetes: 9, transfere: 148, js: 4, css: 104, images: 4 } },
   { nom: 'page de match', chemin: '/matchs/psg-ol-2026-10-25/', genere: true, budget: { requetes: 9, transfere: 148, js: 4, css: 104, images: 4 } },
-  { nom: 'page d’un club', chemin: '/matchs/club/psg/', genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
-  { nom: 'page d’une compétition', chemin: '/matchs/competition/ligue-1/', genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
-  { nom: 'page d’un club hors de la liste', chemin: '/matchs/club/le-havre/', genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
+  // 22 décembre 2026, les clubs, les compétitions et l’agenda mis en scène (« Carton, sous la lampe ») : mesuré, un club 139 → 182,
+  // la Ligue 1 140 → 184, la Premier League 143 → 186, la Ligue des champions 174 → 213, l’agenda 139 → 179. Ce que toute page mise en
+  // scène charge avant son premier mot pèse déjà 157 Ko : la police (104,5), la photo du comptoir (22,4) et celle du sous-bock (7,6),
+  // les styles communs (22). Ce qui est à ces pages : club.css et l’affiche (8 Ko), leur texte et leurs disques (13 à 18).
+  { nom: 'page d’un club', chemin: '/matchs/club/psg/', genere: true, budget: { requetes: 13, transfere: 184, js: 4, css: 121, images: 33 } },
+  { nom: 'page d’une compétition', chemin: '/matchs/competition/ligue-1/', genere: true, budget: { requetes: 13, transfere: 184, js: 4, css: 121, images: 33 } },
+  { nom: 'page d’un club hors de la liste', chemin: '/matchs/club/le-havre/', genere: true, budget: { requetes: 13, transfere: 184, js: 4, css: 121, images: 33 } },
   { nom: 'page d’un arrondissement', chemin: '/regarder-le-match/paris/11e/', genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
   { nom: 'page de ville', chemin: '/regarder-le-match/paris/', genere: true, budget: { requetes: 8, transfere: 150, js: 4, css: 104, images: 4 } },
   { nom: 'page de bar', chemin: '/bar/le-zinc-des-amis-paris-11/', genere: true, budget: { requetes: 9, transfere: 148, js: 4, css: 104, images: 6 } },
   { nom: 'page en anglais (Paris)', chemin: '/en/', genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
   { nom: 'match en anglais', chemin: '/en/matches/psg-barca-2026-10-24/', genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
-  { nom: '« Ton club dans ton agenda »', chemin: '/agenda/', genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
+  { nom: '« Ton club dans ton agenda »', chemin: '/agenda/', genere: true, budget: { requetes: 12, transfere: 180, js: 4, css: 121, images: 33 } },
   { nom: 'affiche de la semaine', chemin: '/matchs/affiche/', genere: true, budget: { requetes: 8, transfere: 151, js: 4, css: 122, images: 4 } },
   { nom: 'affiche d’un bar', chemin: '/bar/le-zinc-des-amis-paris-11/affiche/', genere: true, budget: { requetes: 8, transfere: 151, js: 4, css: 122, images: 4 } },
   // La vraie semaine (SEMAINE_REELLE) : la page la plus lourde de chaque sorte. 21 décembre 2026, mesuré (Ko transférés,
@@ -238,13 +242,13 @@ const PAGES = [
   { nom: '« Ce soir », une vraie semaine', chemin: '/ce-soir/', reelle: true, genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
   { nom: 'page de match, une vraie semaine', chemin: '/matchs/coventry-city-brentford-2026-12-30/', reelle: true, genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
   { nom: 'match en anglais, une vraie semaine', chemin: '/en/matches/coventry-city-brentford-2026-12-30/', reelle: true, genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
-  { nom: 'Ligue des champions, une vraie semaine', chemin: '/matchs/competition/ligue-des-champions/', reelle: true, genere: true, polices: ['/fonts/bricolage-grotesque.woff2', '/fonts/bricolage-grotesque-etendu.woff2'], budget: { requetes: 8, transfere: 174, js: 4, css: 104, images: 4 } },
-  { nom: 'Premier League, une vraie semaine', chemin: '/matchs/competition/premier-league/', reelle: true, genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
-  { nom: 'Ligue 1, une vraie semaine', chemin: '/matchs/competition/ligue-1/', reelle: true, genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
-  { nom: 'page d’un club, une vraie semaine', chemin: '/matchs/club/arsenal/', reelle: true, genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
+  { nom: 'Ligue des champions, une vraie semaine', chemin: '/matchs/competition/ligue-des-champions/', reelle: true, genere: true, polices: ['/fonts/bricolage-grotesque.woff2', '/fonts/bricolage-grotesque-etendu.woff2'], budget: { requetes: 14, transfere: 214, js: 4, css: 121, images: 33 } },
+  { nom: 'Premier League, une vraie semaine', chemin: '/matchs/competition/premier-league/', reelle: true, genere: true, budget: { requetes: 13, transfere: 187, js: 4, css: 121, images: 33 } },
+  { nom: 'Ligue 1, une vraie semaine', chemin: '/matchs/competition/ligue-1/', reelle: true, genere: true, budget: { requetes: 13, transfere: 186, js: 4, css: 121, images: 33 } },
+  { nom: 'page d’un club, une vraie semaine', chemin: '/matchs/club/arsenal/', reelle: true, genere: true, budget: { requetes: 13, transfere: 185, js: 4, css: 121, images: 33 } },
   { nom: 'page en anglais (Paris), une vraie semaine', chemin: '/en/', reelle: true, genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
   { nom: 'page d’un arrondissement, une vraie semaine', chemin: '/regarder-le-match/paris/11e/', reelle: true, genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
-  { nom: '« Ton club dans ton agenda », une vraie semaine', chemin: '/agenda/', reelle: true, genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
+  { nom: '« Ton club dans ton agenda », une vraie semaine', chemin: '/agenda/', reelle: true, genere: true, budget: { requetes: 12, transfere: 180, js: 4, css: 121, images: 33 } },
 ];
 // /mesure.js : 6,7 Ko, 2,6 Ko compressé, une requête.
 const AVEC_LA_MESURE = { requetes: 1, transfere: 3, js: 7 };

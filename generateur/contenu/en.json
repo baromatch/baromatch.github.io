@@ -18,7 +18,11 @@
   "clubsSuivis": ["psg"],
   "noms": {
     "psg": "PSG", "om": "Marseille", "ol": "Lyon", "rennes": "Rennes", "barca": "Barcelona", "atletico": "Atlético Madrid", "seville": "Sevilla", "betis": "Real Betis",
-    "bayern": "Bayern Munich", "francfort": "Frankfurt", "fribourg": "Freiburg", "milan": "AC Milan", "naples": "Napoli", "rome": "Roma", "bruges": "Club Brugge"
+    "bayern": "Bayern Munich", "francfort": "Frankfurt", "fribourg": "Freiburg", "1-koln": "Cologne", "1-mainz-05": "Mainz", "hamburger": "Hamburg",
+    "milan": "AC Milan", "naples": "Napoli", "rome": "Roma", "como-1907": "Como", "bologna-1909": "Bologna", "bruges": "Club Brugge",
+    "slavia-praha": "Slavia Prague", "sparta-praha": "Sparta Prague", "dinamo": "Dinamo Zagreb", "deportivo-de-coruna": "Deportivo La Coruña", "celta-de-vigo": "Celta Vigo",
+    "sk-slovan-bratislava": "Slovan Bratislava", "jagiellonia-bialystok": "Jagiellonia", "sporting-clube-de-portugal": "Sporting CP",
+    "royale-union-saint-gilloise": "Union Saint-Gilloise", "nijmegen": "NEC Nijmegen"
   },
   "langue": {
     "anglais": "English",
@@ -35,7 +39,7 @@
   "appli": {
     "fermee": "Good to know: the Baromatch app is already in testing on iPhone and Android, and arrives on the App Store and Google Play soon, starting in Paris. It works in English as well as French, and you don’t need it to use these pages.",
     "ouverte": "Good to know: the Baromatch app works in English as well as French, on {plateformes}.",
-    "etat": "Free · Paris first · in testing on iPhone and Android",
+    "etat": "We write when the app opens in Paris. Free, in testing on iPhone and Android.",
     "etatOuverte": "Free, on {plateformes}"
   },
   "appel": {
@@ -196,7 +200,7 @@
     "coupDEnvoi": "Kick-off",
     "commence": "Kicked off",
     "a": "at",
-    "aConfirmer": "kick-off time to be confirmed",
+    "aConfirmer": "time to be confirmed",
     "aConfirmerCourt": ["time to be", "confirmed"],
     "heureDeParis": "Paris time.",
     "heureAConfirmer": "The kick-off time isn’t fixed yet and may change.",

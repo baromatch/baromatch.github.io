@@ -1,4 +1,4 @@
-/* Paris, sur la page de Paris : vingt pièces, vingt liens (ville-en-carton.mjs), après ville.css */
+/* La page de Paris (villes.mjs, ville-en-carton.mjs), après ville.css */
 .ville { position: relative; aspect-ratio: 1000 / 826.7; }
 .ville__photo img { width: 100%; height: auto; max-width: none; }
 .ville__pieces { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; overflow: visible; }
@@ -9,12 +9,12 @@
 .leve { transform-box: fill-box; transform-origin: 50% 100%; }
 .corps { opacity: 0; pointer-events: none; }
 .face { fill: #F1E6D4; stroke: #C9AD86; stroke-width: 2; }
-.tranche use { fill: #E0C7A9; }
-.tranche use:nth-child(1) { fill: #7E5A33; }
-.tranche use:nth-child(2) { fill: #C79F70; }
-.tranche use:nth-child(3) { fill: #AE8453; }
-.tranche use:nth-child(4) { fill: #D6B58D; }
-.tranche use:nth-child(5) { fill: #BC9263; }
+.tranche use { fill: #E0C7A9; transform: translateY(3.2px); }
+.tranche use:nth-child(1) { fill: #7E5A33; transform: translateY(19.2px); }
+.tranche use:nth-child(2) { fill: #C79F70; transform: translateY(16px); }
+.tranche use:nth-child(3) { fill: #AE8453; transform: translateY(12.8px); }
+.tranche use:nth-child(4) { fill: #D6B58D; transform: translateY(9.6px); }
+.tranche use:nth-child(5) { fill: #BC9263; transform: translateY(6.4px); }
 .ville__pieces .dit { font-weight: 700; font-stretch: 100%; font-variation-settings: "opsz" 24; letter-spacing: -0.01em; opacity: 0; }
 .ville .ville__pieces .dit { fill: #F7F7F9; }
 .ville__pieces .dit--invite { opacity: 0.82; }
@@ -26,7 +26,7 @@
 .ville a:focus-visible { outline: none; }
 .ville a:focus-visible .face { stroke: #0A0B10; stroke-width: 9; }
 .ville a:focus-visible .trou { stroke: #F7F7F9; stroke-width: 9; }
-/* Un bar publié : la pièce s’allume, la lampe baisse */
+/* Un bar publié */
 .ville--allumee .ville__photo { filter: brightness(0.4) saturate(0.85); }
 .ville--allumee .ville__pieces text { fill: #EFE6D6; }
 .lueurs { fill: #FFE6BE; stroke: #FFDFAF; stroke-width: 46; stroke-linejoin: round; opacity: 0.34; filter: blur(17px); }
@@ -34,27 +34,29 @@
 .est-allume .face { fill: #FFEFD2; stroke: #E3BE88; }
 .ville--allumee .est-allume .leve text { fill: #14151F; }
 .ville a.est-allume:is(:hover, :focus-visible, :active) .trou { fill: #FFF3DC; }
-/* Soulevée sans bar : dans l’ombre */
 .ville--allumee a:not(.est-allume) .face { fill: #6A6052; }
 .ville--allumee a:not(.est-allume) .tranche use { fill: #54493A; }
 .ville--allumee a:not(.est-allume) .tranche use:nth-child(even) { fill: #7B6A50; }
 /* La scène */
-.p-paris .scene__fixe { background-image: image-set(url(/img/carton/zinc-leger.avif) type("image/avif"), url(/img/carton/zinc.webp) type("image/webp")); background-size: cover; background-position: 50% 44%; }
+.carton.p-paris { --bois: image-set(url(/img/carton/zinc-leger.avif) type("image/avif"), url(/img/carton/zinc-leger.webp) type("image/webp")); --lampe: 50% 45%; }
 .p-paris .titre__h { --haut: 13svh; }
 .p-paris .objet::before { content: none; }
+.p-paris .scene__fixe::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(max(26vw, 230px) 62vh at var(--lampe), rgba(255, 234, 200, 0.17), rgba(255, 234, 200, 0)); }
 @media (max-width: 899.98px) {
   .p-paris .objet { width: min(109vw, 55svh); margin: auto auto auto 50%; padding-top: 8px; transform: translateX(-50%); }
   .p-paris .scene__mots { padding-top: 6px; }
 }
+@media (max-width: 719.98px) and (min-height: 831px) { .p-paris .scene__mots { padding-top: 13px; } }
 @media (max-width: 719.98px) and (max-height: 830px) {
   .p-paris .titre__h { --haut: 10.5svh; }
   .p-paris .objet { width: clamp(260px, 121svh - 510px, 109vw); }
 }
 @media (min-width: 900px) {
+  .carton.p-paris { --lampe: 73% 45%; }
+  .p-paris .titre__h { --haut: min(13svh, 7.5vw); }
   .p-paris .scene__fixe > .objet { justify-self: end; width: min(56vw, 88svh, 60vw - var(--bord) + 60px); margin: 0 6px 0 0; }
   .ville__pieces .dit--invite { font-size: 24px; }
 }
-/* Le mouvement (villes.mjs dit pourquoi) */
 @media (prefers-reduced-motion: no-preference) {
   .leve { transition: transform 0.26s var(--pose); }
   .ville a:nth-of-type(2) { --i: 2; } .ville a:nth-of-type(3) { --i: 3; } .ville a:nth-of-type(4) { --i: 4; } .ville a:nth-of-type(5) { --i: 5; } .ville a:nth-of-type(6) { --i: 6; } .ville a:nth-of-type(7) { --i: 7; } .ville a:nth-of-type(8) { --i: 8; } .ville a:nth-of-type(9) { --i: 9; } .ville a:nth-of-type(10) { --i: 10; } .ville a:nth-of-type(11) { --i: 11; } .ville a:nth-of-type(12) { --i: 12; } .ville a:nth-of-type(13) { --i: 13; } .ville a:nth-of-type(14) { --i: 14; } .ville a:nth-of-type(15) { --i: 15; } .ville a:nth-of-type(16) { --i: 16; } .ville a:nth-of-type(17) { --i: 17; } .ville a:nth-of-type(18) { --i: 18; } .ville a:nth-of-type(19) { --i: 19; } .ville a:nth-of-type(20) { --i: 20; }
@@ -73,13 +75,22 @@
 @keyframes ombrer { 0%, 100% { opacity: 0; } 38% { opacity: 0.5; } }
 @keyframes paraitre-une-fois { from { opacity: 0; } }
 /* La page en anglais (anglais.mjs) : les jours d’après, en plis ; ce qu’on trouve autour de chaque numéro, où mène la pièce touchée */
+.p-paris .rang .regarder-compte { margin: 0; font-size: inherit; font-weight: 700; line-height: inherit; }
 .p-paris .question summary::after { margin-left: 0; }
 .p-paris .question small { margin-left: auto; color: var(--texte-doux); font-size: 0.9375rem; font-weight: 500; letter-spacing: 0; white-space: nowrap; }
+@media (min-width: 900px) { :lang(en) > .p-paris .titre__h { --haut: min(12.4svh, 7.1vw); } }
+.p-paris .recit h2 + p { margin-top: 18px; border-top: 1.5px solid var(--nuit); }
 .par-numero { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(9.4rem, 40%)), 1fr)); gap: 0 20px; margin: 18px 0 0; padding: 0; border-block: 1.5px solid var(--nuit); list-style: none; }
-.par-numero li { display: grid; grid-template-columns: 3.7rem minmax(0, 1fr); align-items: center; min-height: 66px; margin-top: -1px; padding: 8px 0; border-top: 1px solid var(--filet); scroll-margin-top: 34svh; }
-.par-numero b { font-size: 2.5rem; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.9; letter-spacing: -0.03em; }
+.par-numero li { display: grid; grid-template-columns: min(3.4rem, 17vw) minmax(0, 1fr); align-items: center; min-height: 66px; margin-top: -1px; padding: 8px 0; border-top: 1px solid var(--filet); scroll-margin-top: 34svh; }
+.par-numero b { font-size: min(2.5rem, 12.5vw); font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.9; letter-spacing: -0.03em; }
 .par-numero sup { margin-left: 0.1em; font-size: 0.36em; font-weight: 700; font-stretch: 90%; line-height: 1; letter-spacing: 0; vertical-align: 1.1em; }
-.par-numero span { color: var(--texte-doux); font-size: 0.9375rem; font-weight: 600; font-stretch: 90%; line-height: 1.2; }
-.par-numero a { display: inline-flex; align-items: center; min-height: 44px; margin-block: -8px; font-weight: 750; }
+.par-numero span { color: var(--texte-doux); font-size: 0.9375rem; font-weight: 600; font-stretch: 86%; line-height: 1.2; }
+.par-numero a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; margin-block: -8px; font-weight: 750; }
 .par-numero li:target { background: var(--nuit); box-shadow: 0 0 0 7px var(--nuit); color: var(--blanc-nuit); }
 .par-numero li:target span { color: inherit; }
+/* Texte agrandi : l’heure et les deux disques sur une ligne, le match dessous */
+@container (max-width: 15rem) {
+  .p-paris .rang:not(.rang--soir) { grid-template-columns: minmax(0, 1fr) auto; }
+  .p-paris .rang:not(.rang--soir) .insignes { grid-area: 1 / 2; }
+  .p-paris .rang:not(.rang--soir) .rang__match { grid-area: 2 / 1 / auto / -1; }
+}

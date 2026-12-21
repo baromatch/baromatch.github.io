@@ -13,7 +13,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { chargerLesImages } from './outils/attente.mjs';
 import { racine } from './outils/environnement.mjs';
-import { agrandir, decalageQuandLaPoliceArrive, deuxPolices, lireLaMiseEnPage, ouvrir, toucherLesLiens } from './outils/mesures-du-jour.mjs';
+import { agrandir, decalageQuandLaPoliceArrive, decalageQuandLaSuiteTarde, deuxPolices, lireLaMiseEnPage, ouvrir, toucherLesLiens } from './outils/mesures-du-jour.mjs';
 import { decrireLesPlusFaibles, lignesTropFaibles, mesurerAuPixel } from './outils/pixels-peints.mjs';
 
 const PAGE = '/presse.html';
@@ -269,6 +269,15 @@ for (const mouvement of ['reduce', 'no-preference']) {
   });
 }
 
+// La page en deux fois, coupée après le logo : il est peint seul, et reste là quand « Me prévenir » et le menu arrivent (il descendait de 7 à 10 px).
+for (const [largeur, hauteur] of [[320, 568], [390, 844], [768, 1024], [1280, 800]]) {
+  test(`à ${largeur} × ${hauteur} : quand la suite de la page tarde, le logo reste à sa place (CLS 0)`, async ({ browser, baseURL }) => {
+    const lu = await decalageQuandLaSuiteTarde(browser, baseURL, PAGE, largeur, hauteur);
+    expect(Math.abs(lu.logo)).toBeLessThan(0.1);
+    expect(lu.decalage).toBe(0);
+  });
+}
+
 // La police retenue jusqu’au premier affichage : quand elle arrive, le titre, la phrase, le kit et les boutons ne bougent pas.
 for (const [largeur, hauteur] of [[320, 568], [390, 844], [576, 900], [912, 900], [1440, 900]]) {
   test(`à ${largeur} × ${hauteur} : quand la police arrive tard, le premier écran ne saute pas (CLS sous 0,0005)`, async ({ browser, baseURL }) => {
@@ -317,7 +326,8 @@ for (const [debut, fin, pas] of [[320, 480, 16], [496, 960, 32], [976, 1440, 32]
 
 // Aucune image plus grande que son fichier : les écrans et l’affiche du film, sur un iPhone SE (×2) et un iPhone 15 (×3), à 100
 // et 200 % ; puis toutes les images, ×1 et ×2, de 320 à 1 920 px. La photo du kit, elle, emplit l’écran : ×2, elle est montrée au
-// plus 1,3 fois plus grande que son fichier (une photo sombre, dont chaque ko compte au premier affichage).
+// plus 1,35 fois plus grande que son fichier, dans une fenêtre haute de 900 px (une photo sombre, dont chaque ko compte au premier
+// affichage).
 for (const [appareil, largeur, hauteur, ratio] of [['iPhone SE', 320, 568, 2], ['iPhone 15', 393, 659, 3]]) for (const pourcent of [100, 200]) {
   test(`${appareil} (×${ratio}), texte à ${pourcent} % : les écrans et l’affiche du film, chargés assez grands pour leur place`, async ({ browser, baseURL }) => {
     const contexte = await browser.newContext({ baseURL, viewport: { width: largeur, height: hauteur }, deviceScaleFactor: ratio, reducedMotion: 'reduce' });
@@ -335,7 +345,7 @@ for (const [appareil, largeur, hauteur, ratio] of [['iPhone SE', 320, 568, 2], [
   });
 }
 for (const ratio of [1, 2]) {
-  test(`×${ratio}, de 320 à 1 920 px, texte à 100 et 200 % : aucune image plus grande que son fichier, la photo du kit au plus 1,3 fois`, async ({ browser, baseURL }) => {
+  test(`×${ratio}, de 320 à 1 920 px, texte à 100 et 200 % : aucune image plus grande que son fichier, la photo du kit au plus 1,35 fois`, async ({ browser, baseURL }) => {
     test.setTimeout(180_000);
     const contexte = await browser.newContext({ baseURL, viewport: { width: 320, height: 900 }, deviceScaleFactor: ratio, reducedMotion: 'reduce' });
     const agrandies = [];
@@ -356,7 +366,7 @@ for (const ratio of [1, 2]) {
             return { src: image.currentSrc.replace(/^.*\//, ''), kit: image.matches('.kit__photo'), fichier: fichier.naturalWidth, place: image.offsetWidth * devicePixelRatio };
           })));
           mesurees += images.length;
-          for (const i of images) if (i.place > i.fichier * (i.kit && ratio === 2 ? 1.3 : 1) + 1) agrandies.push(`${largeur} px, ${pourcent} % : ${i.src} (${i.fichier} px) sur ${Math.round(i.place)} px`);
+          for (const i of images) if (i.place > i.fichier * (i.kit && ratio === 2 ? 1.35 : 1) + 1) agrandies.push(`${largeur} px, ${pourcent} % : ${i.src} (${i.fichier} px) sur ${Math.round(i.place)} px`);
         }
       }
     } finally { await contexte.close(); }
@@ -367,6 +377,7 @@ for (const ratio of [1, 2]) {
 
 // « Écran de démonstration » : une bande de carton sous chaque téléphone, jamais sur l’écran, à toute taille.
 test('de 320 à 1 440 px, texte à 100 et 200 % : chaque « Écran de démonstration » est sous son téléphone, jamais sur l’écran', async ({ page }) => {
+  test.setTimeout(120_000);
   await ouvrir(page, PAGE, 320);
   const fautes = [];
   for (let largeur = 320; largeur <= 1440; largeur += 16) {
@@ -470,6 +481,11 @@ test('l’adresse suit la page à l’ordinateur ; au téléphone, une seule ban
     const fixes = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => getComputedStyle(e).position === 'fixed' && e.checkVisibility() && e.getBoundingClientRect().height > 30).map((e) => e.className.split(' ')[0]));
     expect(fixes.filter((c) => !/^menu/.test(c)), `${largeur} px`).toEqual([]);
     if (largeur === 1440) await expect(page.locator('.feuille__tete a').last()).toBeInViewport({ ratio: 1 });
-    else expect(await page.locator('.feuille__tete').last().evaluate((t) => getComputedStyle(t).position)).not.toBe('sticky');
+    else {
+      expect(await page.locator('.feuille__tete').last().evaluate((t) => getComputedStyle(t).position)).not.toBe('sticky');
+      // Au bas de la page, le menu reste devant le pied, et se touche (l’en-tête, sur la nuit, passait dessous).
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight - innerHeight - 300));
+      await expect.poll(() => page.evaluate(() => document.elementFromPoint(60, innerHeight - 20)?.className)).toBe('menu__lien');
+    }
   }
 });

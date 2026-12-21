@@ -1,5 +1,6 @@
 // Les mesures d’une page écrite à la main, dans le navigateur, telle qu’elle est peinte : le texte agrandi, les mots coupés, les
 // liens pris dans une phrase, la police qui arrive tard. Pour tests/presse-mesures.spec.mjs (les mêmes que pages-du-jour.spec.mjs).
+import { createServer } from 'node:http';
 import { expect } from '@playwright/test';
 
 export const agrandir = (page, pourcent) => page.evaluate((p) => { document.documentElement.style.fontSize = `${p}%`; }, pourcent);
@@ -124,6 +125,53 @@ export const decalageQuandLaPoliceArrive = async (browser, baseURL, chemin, larg
     lacher();
     await Promise.all(retenues);
     await contexte.close();
+  }
+};
+
+// Ce qui saute quand la page arrive en deux fois (connexion lente) : l’en-tête coupé juste après le logo, peint, puis la suite.
+// Sans la police : ce qu’elle déplace en arrivant se mesure à part, juste au-dessus.
+export const decalageQuandLaSuiteTarde = async (browser, baseURL, chemin, largeur, hauteur) => {
+  const page = await (await fetch(new URL(chemin, baseURL))).text();
+  const debut = page.indexOf('entete__logo');
+  const coupe = page.indexOf('</a>', debut) + '</a>'.length;
+  expect(debut).toBeGreaterThan(0);
+  let lacher;
+  const porte = new Promise((resoudre) => { lacher = resoudre; });
+  const serveur = createServer(async (demande, reponse) => {
+    if (demande.url === chemin) {
+      reponse.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      reponse.write(page.slice(0, coupe));
+      await porte;
+      reponse.end(page.slice(coupe));
+      return;
+    }
+    try {
+      const lu = await fetch(new URL(demande.url, baseURL));
+      reponse.writeHead(lu.status, { 'Content-Type': lu.headers.get('content-type') ?? 'application/octet-stream' });
+      reponse.end(Buffer.from(await lu.arrayBuffer()));
+    } catch { reponse.destroy(); }
+  });
+  await new Promise((pret) => { serveur.listen(0, '127.0.0.1', pret); });
+  const contexte = await browser.newContext({ viewport: { width: largeur, height: hauteur }, reducedMotion: 'reduce', locale: 'fr-FR' });
+  await contexte.addInitScript(() => {
+    window.decalages = 0;
+    new PerformanceObserver((liste) => { for (const e of liste.getEntries()) if (!e.hadRecentInput) window.decalages += e.value; }).observe({ type: 'layout-shift', buffered: true });
+  });
+  await contexte.route('**/fonts/*.woff2', (route) => route.abort());
+  try {
+    const onglet = await contexte.newPage();
+    await onglet.goto(`http://127.0.0.1:${serveur.address().port}${chemin}`, { waitUntil: 'commit' });
+    await onglet.waitForFunction(() => performance.getEntriesByName('first-contentful-paint').length > 0);
+    const seul = await onglet.evaluate(() => document.querySelector('.entete__logo svg').getBoundingClientRect().top);
+    expect(await onglet.locator('.entete__attente').count()).toBe(0);
+    lacher();
+    await onglet.waitForLoadState('load');
+    await onglet.evaluate(() => new Promise((suite) => { requestAnimationFrame(() => requestAnimationFrame(suite)); }));
+    return { logo: await onglet.evaluate(() => document.querySelector('.entete__logo svg').getBoundingClientRect().top) - seul, decalage: await onglet.evaluate(() => window.decalages) };
+  } finally {
+    lacher();
+    await contexte.close();
+    await new Promise((ferme) => { serveur.close(ferme); serveur.closeAllConnections(); });
   }
 };
 

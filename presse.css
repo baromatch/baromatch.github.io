@@ -3,8 +3,9 @@
    de couleur, le sous-bock. Après styles.css et carton.css ; chargée seulement par presse.html. */
 
 /* ---------- La scène : le titre, ce qu’est Baromatch, le kit, à qui écrire ---------- */
-/* L’en-tête dans le flux : à 320 px ou avec un texte agrandi, il prend sa place et le titre descend. */
-.p-presse .entete { position: relative; }
+/* L’en-tête dans le flux : à 320 px ou avec un texte agrandi, il prend sa place et le titre descend ; et le menu, devenu la bande
+   du bas, reste devant le pied de page. */
+.p-presse .entete { position: static; }
 .p-presse .scene__fixe { min-height: calc(100vh - var(--peche) - var(--tete)); min-height: calc(100svh - var(--peche) - var(--tete)); padding-top: 0; background: var(--nuit); container: scene / inline-size; }
 .presse .titre, .presse__fait, .presse .scene__mots { position: relative; z-index: 1; width: 100%; max-width: calc(1240px + 2 * var(--gouttiere)); }
 /* Chaque ligne tient la largeur. Chaque mot a sa longueur (en em, mesurée dans la police) : rien ne glisse quand elle arrive. */
@@ -14,15 +15,18 @@
 .presse .t-2 { width: 1.96em; }
 .presse .t-3 { width: 0.947em; font-size: 1.13em; }
 .presse .t-4 { width: 3.578em; font-size: 1.13em; }
-/* Sa largeur avance de 3 em en 3 em : à ces longueurs-là, la police de secours coupe la phrase aux mêmes mots. */
-.presse__fait span { display: block; max-width: max(9.3em, round(down, 100%, 3em)); }
-.presse__fait { margin-block: 12px 6px; font-size: clamp(0.9375rem, 4.35vw, 1.0625rem); font-weight: 560; line-height: 1.34; text-wrap: pretty; }
+/* Sa largeur avance de 3 em en 3 em, avec un pas de plus à 20,8 em, la largeur d’un téléphone : à ces longueurs-là, la police de
+   secours coupe la phrase aux mêmes mots. */
+.presse__fait span { display: block; max-width: max(9.3em, round(down, 100%, 3em), round(down, min(100%, 20.8em), 20.8em)); }
+.presse__fait { margin-block: 9px 4px; font-size: clamp(0.9375rem, 4.35vw, 1.0625rem); font-weight: 560; line-height: 1.34; text-wrap: pretty; }
 
 /* Le kit prend la place qui reste, entre les mots et les boutons : la photo y tient ses objets (--zone : leur part de la photo),
    et son bois nu, --dessus et dessous, passe sous les mots. */
 .kit-zone { position: relative; flex: 1 1 0; min-height: min(44.6vw, 190px); container-type: size; }
 .kit { --forme: 1000 / 1030; --zone: 0.834; --dessus: 0.086; --l: min(100cqw, 1440px, 100cqh / var(--zone)); position: absolute; left: 50%; top: calc((100cqh - var(--l) * var(--zone)) / 2 - var(--l) * var(--dessus)); width: var(--l); aspect-ratio: var(--forme); transform: translateX(-50%); }
 .kit__photo { width: 100%; height: 100%; }
+/* Un peu de nuit en haut de la photo : la phrase s’y lit partout, même sur le bois éclairé. */
+.kit::after { content: ""; position: absolute; inset: 0 0 auto; height: calc(var(--l) * var(--dessus) * 1.3); background: linear-gradient(rgba(10, 11, 16, 0.6), rgba(10, 11, 16, 0)); pointer-events: none; }
 .kit ul { margin: 0; padding: 0; list-style: none; }
 .kit a { position: absolute; z-index: 3; min-width: 44px; min-height: 44px; border-radius: 3px; }
 /* Le nom de l’objet : une étiquette de carton, sous la souris ou le clavier. */
@@ -126,7 +130,7 @@
 /* Les images à publier : deux tirages, l’un sous l’autre, puis côte à côte. */
 .presse .presse__images { margin-top: 84px; }
 .tirages { display: grid; gap: 34px; margin: 28px 0 0; padding: 0; list-style: none; }
-.tirage { container-type: inline-size; }
+.tirage { max-width: 750px; container-type: inline-size; }
 .tirage figure { margin: 0; }
 .tirage img { display: block; width: 100%; height: auto; border-radius: 3px; }
 .mention { width: fit-content; padding-inline: 10px; font-weight: 700; }
@@ -184,7 +188,7 @@
 .presse__phrase { position: absolute; left: 8.3%; top: 2.3%; display: grid; place-content: center; width: 83.4%; aspect-ratio: 1; font-size: min(3.1rem, 17cqi); font-weight: 800; font-stretch: 86%; font-variation-settings: "opsz" 96; line-height: 0.98; letter-spacing: -0.03em; text-align: center; mix-blend-mode: multiply; transform: rotate(-7deg); }
 .presse__phrase span { display: block; }
 .presse__copie .presse__geste { grid-area: 1 / 2; margin: 0; }
-.copier { min-height: 44px; padding: 8px 20px; border: 1.5px solid var(--nuit); border-radius: 999px; background: none; color: inherit; font: inherit; font-size: 1rem; font-weight: 750; line-height: 1.2; cursor: pointer; }
+.copier { min-height: 44px; padding: 8px 20px; border: 1.5px solid var(--nuit); border-radius: 999px; background: none; color: inherit; font: inherit; font-size: 1rem; font-weight: 750; line-height: 1.2; -webkit-user-select: none; user-select: none; cursor: pointer; }
 .copier:hover, .copier.est-pris { background: var(--nuit); color: var(--blanc-nuit); }
 
 .presse .refus { margin-top: 20px; }
@@ -198,15 +202,20 @@
 .presse__adresse { display: inline-block; max-width: 100%; white-space: nowrap; }
 .presse .document__date { margin: 18px 0 0; }
 
-/* Le point ambre de « Préviens-moi » s’efface ici : le seul ambre de la page est « Écrire pour la presse ». */
+/* Le point ambre de « Me prévenir » s’efface ici : le seul ambre de la page est « Écrire pour la presse ». */
 .entete__attente::before { display: none; }
-/* Le lien d’évitement se pose sur la nuit : son contour y est ambre, comme dans l’en-tête. */
-.p-presse .lien-evitement { --focus: var(--ambre); }
+/* Le logo est d’emblée au milieu de sa ligne : sinon, sur une connexion lente, il descend de 7 à 10 px quand « Me prévenir » arrive.
+   --libre : ce que la ligne (--rang) laisse au-dessus et au-dessous de lui. Des marges : sa boîte, elle, reste celle des autres pages. */
+.p-presse .entete__logo { --rang: 44px; --large: 156px; --libre: calc((var(--rang) - var(--large) * 220 / 1122) / 2 - 0.02px); margin-block: calc(var(--libre) - 13px); }
+@media (min-width: 60em) { .p-presse .entete__logo { --rang: 48px; } }
+@media (max-width: 719.98px) { .p-presse .entete__logo { --large: 132px; } }
+@media (max-width: 400px) { .p-presse .entete__logo { --large: 120px; } }
+@media screen and (min-width: 22.5em) and (max-width: 44.99em) { .p-presse .entete__logo { margin-block: calc(var(--libre) - 12px) calc(var(--libre) - 6px); } }
+@media screen and (max-width: 22.49em) { .p-presse .entete__logo { margin-top: calc(var(--libre) - 12px); } }
 
 /* Un très petit écran : le bouton d’abord, puis la phrase, sous lui. */
-@media (max-width: 359.98px) { .p-presse { --tete: 160px; } .presse__fait { order: 1; } .presse__adresse { display: inline; white-space: normal; } }
+@media (max-width: 359.98px) { .presse__fait { order: 1; } .presse__adresse { display: inline; white-space: normal; } }
 @media (max-width: 359.98px) and (max-aspect-ratio: 11/20) { .kit-zone { min-height: 190px; } }
-@media (min-width: 720px) and (max-width: 959.98px) { .p-presse { --tete: 146px; } }
 
 /* ---------- La photo large : dès que l’écran n’est pas plus haut que ne l’est un grand téléphone ---------- */
 @media (min-aspect-ratio: 11/20) {
@@ -310,13 +319,15 @@
 }
 /* Sur le papier d’une imprimante : les mots en noir, et les cartons avec leurs couleurs. */
 @media print {
+  html { background: #FFFFFF; }
+  .pied { box-shadow: none; }
   .presse .nappe { --texte: var(--nuit); --texte-doux: #3E4152; --filet: rgba(10, 11, 16, 0.24); background: none; }
   .presse .nappe a, .presse .nappe__titre { color: var(--nuit); }
   .kit-zone { flex: none; min-height: 0; container-type: normal; }
   .kit { position: static; width: 100%; aspect-ratio: auto; transform: none; }
   .kit__photo { height: auto; }
-  .planche::before, .film-pose::before, .copier, .presse .scene__mots { display: none; }
+  .kit::after, .planche::before, .film-pose::before, .copier, .presse .scene__mots { display: none; }
   .presse .feuille__tete { position: static; }
   .kit, .carte, .presse__bock, .presse__disque, .film-carte, .ecran .exemple { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  .logo, .film-carte, .ecran, .presse__teintes, .presse__copie > div, .presse__faits > div, .refus li { break-inside: avoid; }
+  .logo, .film-carte, .ecran, .tirage, .presse__teintes, .presse__copie > div, .presse__faits > div, .refus li { break-inside: avoid; }
 }

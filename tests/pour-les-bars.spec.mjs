@@ -48,7 +48,7 @@ const POLITIQUE = politiqueAvecLaMesure(`default-src 'self'; script-src 'self'; 
 // phrase sous le bouton (le titre tient sur trois lignes au téléphone : la phrase du prix reste dans le premier écran).
 const CONDITIONS = 'Gratuit pendant le lancement, sans engagement. Aucun paiement tant que tu n’as pas accepté un tarif, et tu arrêtes quand tu veux.';
 const CONDITIONS_COURTES = 'Gratuit pendant le lancement, sans engagement.';
-const COMBIEN = 'Pour ton bar : gratuit pendant le lancement, sans engagement. Aucun paiement tant que tu n’as pas accepté un tarif, et tu arrêtes quand tu veux. Gratuit pour tes clients : ce qu’ils prennent au bar, ils le paient au bar.';
+const COMBIEN = 'Pour ton bar : gratuit pendant le lancement, sans engagement. Aucun paiement tant que tu n’as pas accepté un tarif, et tu arrêtes quand tu veux. Pour tes clients, Baromatch est gratuit : ce qu’ils prennent au bar, ils le paient au bar.';
 // « Le tarif est à préciser », « tarif à préciser » : ce que la page disait avant ces conditions.
 const TARIF_A_PRECISER = /tarif\s+(?:est\s+)?à\s+préciser/i;
 
@@ -516,7 +516,7 @@ test.describe('ce qu’un patron pressé lit sans chercher', () => {
     expect(CONDITIONS.startsWith(CONDITIONS_COURTES)).toBe(true);
     await expect(page.locator('.ouverture-bars__prix')).toHaveText(CONDITIONS_COURTES);
     // En entier dans « Combien ça coûte ? », après « Pour ton bar : ».
-    expect(COMBIEN.toLowerCase()).toContain(`pour ton bar : ${CONDITIONS.toLowerCase()} gratuit pour tes clients`);
+    expect(COMBIEN.toLowerCase()).toContain(`pour ton bar : ${CONDITIONS.toLowerCase()} pour tes clients`);
     expect(normaliser(await page.locator('main').textContent()).toLowerCase()).toContain(CONDITIONS.toLowerCase());
     // La FAQ balisée dit les mêmes mots.
     const balisees = await page.evaluate(() => [...document.querySelectorAll('script[type="application/ld+json"]')]
@@ -1418,8 +1418,12 @@ test.describe('le mouvement', () => {
       await page.goto(PAGE);
       if (options.javaScriptEnabled === false) {
         expect(await salle(page), JSON.stringify(options)).toEqual(A_21_H);
-        // Sans script, les boutons sont là, inactifs : rien ne les branche.
+        // Sans script, les boutons sont dans le HTML, inactifs : rien ne les branche. La page n’invite donc pas à les essayer : ni la
+        // ligne « Essaie », ni eux, ne se montrent.
         await expect(page.locator('.salle-soir__commandes button:not([disabled])')).toHaveCount(0);
+        await expect(page.locator('.salle-soir__commandes')).toBeHidden();
+        await expect(page.locator('.salle-soir__essai')).toBeHidden();
+        await expect(page.locator('.salle-soir__legende')).toBeVisible();
         await contexte.close();
         continue;
       }

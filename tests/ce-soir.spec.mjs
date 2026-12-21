@@ -114,7 +114,7 @@ test('un soir avec un vrai bar publié : indexable, le match, le bar, la date en
   expect(quandDe(p)).toBe('Vendredi 23 octobre, 20:45');
   expect(phraseDe(p)).toBe('Aujourd’hui, 1 bar à Lyon passe Brest – Nice.');
   expect(boutonDe(p)).toEqual(['Voir le bar', '#titre-bars']);
-  expect(lu(sceneDe(p))).toContain('Gratuite · d’abord à Paris · en test sur iPhone et Android');
+  expect(lu(sceneDe(p))).toContain('On t’écrit quand l’appli ouvre dans ta ville. Gratuite, en test sur iPhone et Android.');
   // Avant 17 h, « Aujourd’hui » ; le match, son heure, sa compétition, ses bars par ville, puis le bar : son arrondissement, son nom, sa rue.
   const bars = sectionDe(p, 'titre-bars');
   expect(bars).toMatch(/^id="titre-bars">Aujourd’hui, dans un bar<\/h2>/);

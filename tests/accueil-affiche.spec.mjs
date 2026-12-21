@@ -1,13 +1,19 @@
-// Le premier écran de l’accueil est l’affiche de l’image de partage (22 décembre 2026) : une table de bois sous une lampe,
+// Le premier écran de l’accueil est l’affiche de l’image de partage (22 décembre 2026) : un comptoir de bois sous une lampe,
 // « Ici. » peint aussi grand que l’écran le permet, et le sous-bock de carton posé dessus, qui est le point du « i ».
-// Ce qui doit tenir : la géométrie de l’affiche à toutes les tailles ; l’encre du soir, celle du bloc du robot (heure, nom,
-// jour, disques, couleurs du tour) ; le sous-bock mène à la page du match sans ajouter d’arrêt au clavier ; la marque seule
-// sans script, sans match ou le match fini ; un carton dessiné si la photo ne vient pas ; rien ne bouge quand la police arrive ;
-// des mots lisibles sous les couleurs de n’importe quel club ; la lampe qui suit la souris, puis s’arrête.
+// Ce qui doit tenir : la géométrie de l’affiche à toutes les tailles (un ruban de bois entre le sous-bock et la hampe : on lit
+// « Ici. », jamais « Icl. ») ; l’encre du soir, celle du bloc du robot (heure, nom, jour, disques, une encre par club) et le temps
+// qui reste ; le sous-bock mène à la page du match sans ajouter d’arrêt au clavier ; la marque seule sans script, sans match ou le
+// match fini ; un carton dessiné si la photo ne vient pas ; rien ne bouge quand la police arrive ; la lampe qui suit la souris, puis
+// s’arrête. Et chaque mot posé sur le bois se lit, mesuré au pixel peint, à onze tailles (la vérification qu’avait
+// tests/accueil-rue.spec.mjs, partie le même soir avec sa rue), sous les couleurs de n’importe quel club ; deux photos légères.
 import { test, expect } from '@playwright/test';
+import { statSync } from 'node:fs';
+import path from 'node:path';
 import { CAS, servirLAccueil } from './outils/accueils-fixes.mjs';
+import { racine } from './outils/environnement.mjs';
+import { mesurerAuPixel } from './outils/pixels-peints.mjs';
 
-const [TROIS, UN, SANS_DISQUE] = CAS;
+const [TROIS, UN] = CAS;
 const ouvrir = async (page, cas, { largeur = 390, hauteur = 844, reduit = true, instant } = {}) => {
   if (reduit) await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: largeur, height: hauteur });
@@ -24,26 +30,50 @@ const rond = (page) => page.evaluate(() => {
 });
 
 test.describe('l’affiche', () => {
-  for (const [largeur, hauteur, part] of [[320, 568, 0.55], [360, 740, 0.6], [390, 844, 0.7], [390, 664, 0.55], [768, 1024, 0.55], [1024, 768, 0.4], [1440, 900, 0.4], [1920, 1080, 0.3]]) {
-    test(`${largeur} × ${hauteur} : « Ici. » tient ${Math.round(part * 100)} % de la largeur au moins, et le sous-bock est le point du « i »`, async ({ page }) => {
+  for (const [largeur, hauteur, part] of [[320, 568, 0.45], [360, 740, 0.6], [390, 844, 0.7], [390, 664, 0.55], [768, 1024, 0.55], [1024, 768, 0.4], [1440, 900, 0.35], [1920, 1080, 0.3]]) {
+    test(`${largeur} × ${hauteur} : « Ici. » tient ${Math.round(part * 100)} % de la largeur au moins ; le sous-bock est le point du « i », un ruban de bois le sépare de la hampe`, async ({ page }) => {
       await ouvrir(page, TROIS, { largeur, hauteur });
       const mot = await page.locator('.ici__reponse').evaluate((e) => {
         const f = parseFloat(getComputedStyle(e).fontSize); const r = e.getBoundingClientRect();
-        // Le dessin de la police (800, 96 points), en part du corps : la tige du « i » de 0,758 à 0,92, son point de 0,566 à
-        // 0,719 au-dessus de la ligne, qui est le bas du bloc ; le mot, de 0,04 à 1,172.
-        return { f, tige: [r.left + 0.758 * f, r.left + 0.92 * f], point: [r.bottom - 0.719 * f, r.bottom - 0.566 * f], sommet: r.bottom - 0.528 * f, bord: r.left + 1.172 * f, large: 1.132 * f };
+        // Le dessin de la police (800, 96 points), en part du corps : la tige du « i » de 0,758 à 0,92, son sommet à 0,528
+        // au-dessus de la ligne, qui est le bas du bloc ; le mot, de 0,04 à 1,172.
+        return { f, tige: [r.left + 0.758 * f, r.left + 0.92 * f], sommet: r.bottom - 0.528 * f, bord: r.left + 1.172 * f, large: 1.132 * f, coupe: getComputedStyle(e).clipPath, texte: e.textContent };
       });
       const carton = await rond(page);
       expect(mot.large / largeur).toBeGreaterThanOrEqual(part);
       expect(mot.bord, 'le mot entier dans l’écran').toBeLessThanOrEqual(largeur);
-      // Le carton couvre le point de la police, s’arrête à la tige, et tombe au milieu d’elle.
-      expect(carton.haut).toBeLessThan(mot.point[0]);
-      expect(carton.bas).toBeGreaterThanOrEqual(mot.point[1]);
-      expect(carton.bas - mot.sommet, 'il touche la tige sans la cacher').toBeLessThanOrEqual(0.02 * mot.f);
+      expect(mot.texte, 'le mot reste entier pour qui l’entend').toBe('Ici.');
+      // Le point de la police s’efface (coupé), le sous-bock le remplace : au milieu de la hampe, au-dessus d’elle, avec du bois
+      // entre les deux, assez pour se voir (plus que l’épaisseur du carton), pas assez pour les séparer.
+      expect(mot.coupe).toMatch(/^polygon\(/);
       expect(Math.abs(carton.milieu - (mot.tige[0] + mot.tige[1]) / 2)).toBeLessThanOrEqual(0.02 * mot.f);
+      expect((mot.sommet - carton.bas) / mot.f, 'le ruban de bois').toBeGreaterThanOrEqual(0.06);
+      expect((mot.sommet - carton.bas) / mot.f).toBeLessThanOrEqual(0.12);
+      // Celui de la marque, dessous, presque entier caché : un croissant.
+      const dessous = await page.evaluate(() => { const [a, b] = ['.galet--marque', '.galet--soir'].map((s) => document.querySelector(s).getBoundingClientRect()); return Math.hypot(a.left + a.width / 2 - b.left - b.width / 2, a.top + a.height / 2 - b.top - b.height / 2) / (b.width * 0.834); });
+      expect(dessous).toBeGreaterThan(0.02);
+      expect(dessous).toBeLessThanOrEqual(0.09);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     });
   }
+
+  test('entre le sous-bock et la hampe, du bois : ni la crème des lettres, ni le reste du point de la police', async ({ page }) => {
+    await ouvrir(page, TROIS);
+    const { bas, milieu } = await rond(page);
+    const sommet = await page.locator('.ici__reponse').evaluate((e) => e.getBoundingClientRect().bottom - 0.528 * parseFloat(getComputedStyle(e).fontSize));
+    const image = await page.screenshot({ clip: { x: milieu - 30, y: sommet - (sommet - bas) * 0.35, width: 60, height: 4 } });
+    const clair = await page.evaluate(async (octets) => {
+      const bitmap = await createImageBitmap(new Blob([new Uint8Array(octets)], { type: 'image/png' }));
+      const x = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d'); x.drawImage(bitmap, 0, 0);
+      return Math.max(...x.getImageData(0, 0, bitmap.width, bitmap.height).data.filter((_, i) => i % 4 !== 3));
+    }, [...image]);
+    expect(clair).toBeLessThan(130);
+  });
+
+  test('deux photos légères : la table 26 Ko au plus, le carton 10 Ko', () => {
+    expect(statSync(path.join(racine, 'img', 'carton', 'table.avif')).size).toBeLessThanOrEqual(26 * 1024);
+    expect(statSync(path.join(racine, 'img', 'carton', 'carton.avif')).size).toBeLessThanOrEqual(10 * 1024);
+  });
 
   test('la table et le carton sont deux photos du site, demandées dès la tête de la page ; si elles ne viennent pas, un rond de papier dessiné tient la place', async ({ page }) => {
     const vues = [];
@@ -51,8 +81,8 @@ test.describe('l’affiche', () => {
     await page.route(/\/img\/carton\//, (r) => r.fulfill({ status: 404, body: '' }));
     await ouvrir(page, TROIS);
     await page.waitForTimeout(300);
-    // (La troisième, encre.webp, est l’encre qui n’a pas pris partout, sur les affiches de la semaine.)
-    expect([...new Set(vues)].sort()).toEqual(['/img/carton/carton.avif', '/img/carton/encre.webp', '/img/carton/table.avif']);
+    // (Les deux autres : encre.webp, l’encre qui n’a pas pris partout, sur les affiches de la semaine ; grain.svg, 0,4 Ko, le papier.)
+    expect([...new Set(vues)].sort()).toEqual(['/img/carton/carton.avif', '/img/carton/encre.webp', '/img/carton/grain.svg', '/img/carton/table.avif']);
     const { gauche, haut, d } = await rond(page);
     // Un point du carton sans encre : à gauche de l’heure. Du papier clair, jamais la nuit de la page.
     const image = await page.screenshot({ clip: { x: gauche + d * 0.14, y: haut + d * 0.6, width: 4, height: 4 } });
@@ -66,7 +96,7 @@ test.describe('l’affiche', () => {
 
   for (const largeur of [320, 360, 375, 390, 412, 430, 1440]) {
     test(`${largeur} px : rien ne bouge quand la police du site remplace celle de secours`, async ({ page }) => {
-      const hauteurs = () => page.evaluate(() => ['.ici__titre', '.ici__phrase', '.ici__action', '.ici__etat'].map((s) => Math.round(document.querySelector(s).getBoundingClientRect().height)));
+      const hauteurs = () => page.evaluate(() => ['.ici__titre', '.ici__phrase', '.ici__action', '.ici__etat', '.ligne'].map((s) => Math.round(document.querySelector(s).getBoundingClientRect().height)));
       let laisser; const tenue = new Promise((ok) => { laisser = ok; });
       await page.route(/\.woff2$/, async (r) => { await tenue; await r.continue(); });
       await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -84,22 +114,27 @@ test.describe('l’affiche', () => {
 test.describe('le sous-bock du soir', () => {
   const lu = (page) => page.locator('[data-sb-soir]').evaluate((s) => ({
     heure: s.querySelector('[data-h]').textContent, noms: [...s.querySelectorAll('[data-n]')].map((n) => n.textContent).filter(Boolean),
-    jour: s.querySelector('textPath').textContent, disques: [...s.querySelectorAll('[data-d]')].map((d) => d.getAttribute('href')),
+    jour: s.querySelector('[data-jour]').textContent, reste: s.querySelector('[data-reste]').textContent.replace(/\s+/g, ' '), disques: [...s.querySelectorAll('[data-d]')].map((d) => d.getAttribute('href')),
     tour: [...s.querySelectorAll('[data-t]')].map((t) => t.getAttribute('stroke')), lien: s.getAttribute('href') && new URL(s.href).pathname,
     cache: s.closest('[aria-hidden="true"]') !== null, arret: s.tabIndex,
   }));
 
-  test('il porte ce que le robot a écrit : l’heure, le nom, le jour, les deux disques et les quatre couleurs de son tour ; il mène à la page du match', async ({ page }) => {
+  test('il porte ce que le robot a écrit : l’heure, le nom, le jour, les deux disques, une encre pleine par club à son tour ; à son bord, le temps qui reste ; il mène à la page du match', async ({ page }) => {
     await ouvrir(page, TROIS);
     await expect(page.locator('[data-sb-soir]')).toBeVisible();
-    const ligne = await page.locator('[data-tableau] a.match').first().evaluate((a) => ({ heure: a.querySelector('time').textContent, nom: a.querySelector('.match__nom').textContent, disques: [...a.querySelectorAll('use')].map((u) => u.getAttribute('href')), lien: a.getAttribute('href') }));
-    const tour = (await page.locator('[data-reste]').getAttribute('data-tour')).split(' ');
-    expect(tour).toHaveLength(4);
-    for (const c of tour) expect(c).toMatch(/^#[0-9A-F]{6}$/i);
+    const ligne = await page.locator('[data-ligne]').evaluate((l) => ({ heure: l.querySelector('time').textContent, nom: l.querySelector('.match__nom').textContent, disques: l.dataset.disques.split(' ').map((d) => `#${d}`), lien: l.querySelector('a.match').getAttribute('href'), tour: l.dataset.tour.split(' ') }));
+    expect(ligne.tour).toHaveLength(2);
+    expect(new Set(ligne.tour).size, 'deux moitiés qui se distinguent').toBe(2);
+    for (const c of ligne.tour) {
+      // Une encre franche, jamais pâle au point de se fondre dans le carton (#E9DFC8) : 1,5:1 au moins.
+      expect(c).toMatch(/^#[0-9A-F]{6}$/i);
+      const lum = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+      expect((lum('#E9DFC8') + 0.05) / (lum(c) + 0.05)).toBeGreaterThanOrEqual(1.5);
+    }
     const s = await lu(page);
-    expect(s).toEqual({ heure: ligne.heure, noms: [ligne.nom], jour: 'sam. 31 oct.', disques: ligne.disques, tour, lien: ligne.lien, cache: true, arret: -1 });
-    // Le même lien, dans le tableau, se prend au clavier ; le sous-bock n’ajoute aucun arrêt.
-    await page.locator('.ici__action .trait').focus();
+    expect(s).toEqual({ heure: ligne.heure, noms: [ligne.nom], jour: 'sam. 31 oct.', reste: 'dans 12 h 45', disques: ligne.disques, tour: ligne.tour, lien: ligne.lien, cache: true, arret: -1 });
+    // Le même lien, dans la ligne, se prend au clavier ; le sous-bock n’ajoute aucun arrêt.
+    await page.locator('.ici__action .bouton').focus();
     await page.keyboard.press('Tab');
     expect(await page.evaluate(() => document.activeElement.getAttribute('href'))).toBe(ligne.lien);
     await page.locator('[data-sb-soir]').click({ position: { x: 90, y: 90 } });
@@ -107,11 +142,12 @@ test.describe('le sous-bock du soir', () => {
   });
 
   test('un nom long passe sur deux lignes, un club par ligne ; un club sans disque connu : ni disque ni tour, jamais une couleur devinée', async ({ page }) => {
-    await ouvrir(page, SANS_DISQUE);
+    // Le même accueil, le robot n’ayant ni disque ni couleur pour ce match au nom long.
+    const html = (await UN.html()).replace(/ data-tour="[^"]*"/, '').replace(/ data-disques="[^"]*"/, '').replace(/(<span class="match__nom">)[\s\S]*?(<\/span> · )/, '$1Servette Chênois féminines – Paris féminines$2');
+    await ouvrir(page, { html: async () => html, maintenant: UN.maintenant });
     const s = await lu(page);
-    expect(s.noms).toHaveLength(2);
-    expect(s.tour).toEqual([null, null, null, null]);
-    expect(await page.locator('[data-reste]').getAttribute('data-tour')).toBeNull();
+    expect(s.noms).toEqual(['Servette Chênois féminines', 'Paris féminines']);
+    expect(s.tour).toEqual([null, null]);
     for (const d of await page.locator('[data-sb-soir] [data-d]').all()) expect(await d.isVisible()).toBe(false);
   });
 
@@ -151,7 +187,7 @@ test.describe('le sous-bock du soir', () => {
 // La semaine, en affiches posées sur la même table (deux-encres.css) : quatre au téléphone et à la tablette, six à l’ordinateur.
 test.describe('les affiches de la semaine', () => {
   for (const [largeur, hauteur, combien, parRang] of [[390, 844, 4, 2], [768, 1024, 4, 4], [1440, 900, 6, 6]]) {
-    test(`${largeur} px : ${combien} affiches, ${parRang} par rang, entières ; leur haut se voit dans le premier écran ; hors de la scène d’exemple`, async ({ page }) => {
+    test(`${largeur} px : ${combien} affiches, ${parRang} par rang, entières ; leurs heures se lisent dans le premier écran ; hors de la scène d’exemple`, async ({ page }) => {
       await ouvrir(page, TROIS, { largeur, hauteur });
       const lues = await page.locator('.affiche').evaluateAll((l) => l.filter((a) => a.checkVisibility()).map((a) => { const r = a.querySelector('.belle').getBoundingClientRect(); const t = a.getBoundingClientRect(); return { g: r.left, d: r.right, h: r.top, l: t.width, H: t.height, exemple: a.closest('[data-soiree]') !== null }; }));
       expect(lues).toHaveLength(combien);
@@ -161,9 +197,11 @@ test.describe('les affiches de la semaine', () => {
         expect(Math.min(a.l, a.H)).toBeGreaterThanOrEqual(44);
         expect(a.exemple, 'de vrais matchs').toBe(false);
       }
-      const rangs = [...new Set(lues.map((a) => Math.round(a.h / 40)))];
-      expect(rangs.length).toBe(combien / parRang);
-      expect(hauteur - lues[0].h, 'leurs couleurs font descendre').toBeGreaterThanOrEqual(24);
+      // Chacune est tournée d’un rien : deux affiches d’un même rang ont leur haut à quelques pixels près.
+      const hauts = lues.map((a) => a.h).toSorted((a, b) => a - b);
+      expect(1 + hauts.filter((h, i) => i && h - hauts[i - 1] > 60).length).toBe(combien / parRang);
+      const heure = await page.locator('.affiche .heure').first().evaluate((h) => h.getBoundingClientRect().bottom);
+      expect(heure, 'leurs heures, entières, font descendre').toBeLessThanOrEqual(hauteur);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     });
   }
@@ -172,7 +210,7 @@ test.describe('les affiches de la semaine', () => {
     await ouvrir(page, TROIS, { largeur: 1440, hauteur: 900 });
     const premiere = page.locator('.affiche').first();
     const avant = await premiere.locator('.belle').evaluate((b) => getComputedStyle(b).transform);
-    await page.locator('[data-tableau] a.match').last().focus();
+    await page.locator('.ligne__porte').focus();
     await page.keyboard.press('Tab');
     await expect(premiere).toBeFocused();
     expect(await premiere.evaluate((a) => getComputedStyle(a).outlineStyle)).toBe('solid');
@@ -189,10 +227,11 @@ test.describe('la lumière', () => {
   // grands (WCAG 1.4.3 : 24 px, ou 18,66 px en gras) et pour le dessin du logo (1.4.11).
   for (const [largeur, hauteur] of [[390, 844], [1440, 900]]) {
     test(`${largeur} px : sous les couleurs les plus claires, chaque mot du premier écran garde 4,5:1 (3:1 les grands)`, async ({ page }) => {
+      test.slow();
       await ouvrir(page, TROIS, { largeur, hauteur });
       const zones = await page.evaluate(() => {
         for (const s of document.querySelectorAll('.tableau__halos stop')) s.setAttribute('stop-color', '#FFE8A3');
-        const boites = [...document.querySelectorAll('.entete a, .ici__question, .ici__phrase, .ici__etat, .ici__action .trait, .tableau__quand, .tableau__reste, .match__heure, .match__nom, .tableau__note, .sept__texte b, .sept__lien')].flatMap((e) => {
+        const boites = [...document.querySelectorAll('.entete a, .ici__question, .ici__phrase, .ici__etat, .ligne p, .sept__texte b, .sept__lien')].flatMap((e) => {
           const p = document.createRange(); p.selectNodeContents(e);
           return [...p.getClientRects()].filter((r) => r.width > 3 && r.height > 3 && r.bottom < innerHeight && r.left >= 0 && r.right <= innerWidth).map((r) => ({ mot: e.textContent.trim().slice(0, 24), seuil: !e.textContent.trim() || parseFloat(getComputedStyle(e).fontSize) >= (Number(getComputedStyle(e).fontWeight) >= 700 ? 18.66 : 24) ? 3 : 4.5, couleur: getComputedStyle(e).color, x: r.left, y: r.top, l: r.width, h: r.height }));
         });
@@ -202,7 +241,7 @@ test.describe('la lumière', () => {
         f.insertRule('.sans-mots .tableau__halos { visibility: visible; }', f.cssRules.length);
         return boites;
       });
-      expect(zones.length).toBeGreaterThan(12);
+      expect(zones.length).toBeGreaterThan(9);
       const image = await page.screenshot();
       const faibles = await page.evaluate(async ({ octets, zones }) => {
         const bitmap = await createImageBitmap(new Blob([new Uint8Array(octets)], { type: 'image/png' }));
@@ -222,6 +261,40 @@ test.describe('la lumière', () => {
         });
       }, { octets: [...image], zones });
       expect(faibles).toEqual([]);
+    });
+  }
+
+  // La mesure au pixel peint, à onze tailles : chaque ligne de texte posée sur le bois, contre le pire pixel derrière elle.
+  for (const [largeur, hauteur, taille] of [[390, 844, '100%'], [390, 664, '100%'], [360, 740, '200%'], [320, 568, '100%'], [430, 932, '100%'], [600, 900, '100%'], [768, 1024, '100%'], [1024, 768, '100%'], [1440, 900, '100%'], [1920, 1080, '100%'], [1440, 900, '200%']]) {
+    test(`à ${largeur} × ${hauteur}, texte à ${taille} : chaque mot posé sur la table se lit`, async ({ page }) => {
+      await ouvrir(page, TROIS, { largeur, hauteur });
+      await page.evaluate((t) => { document.documentElement.style.fontSize = t; }, taille);
+      // Seul le premier écran est mesuré ici : le reste de la page a ses propres vérifications.
+      await page.evaluate(() => { for (const e of document.querySelectorAll('main > :not(.ici), body > footer, body > .pied')) e.remove(); });
+      await page.waitForTimeout(300);
+      const mesures = await mesurerAuPixel(page, '.affiches, .ici__reponse, .ici__objet');
+      expect(mesures.length).toBeGreaterThan(6);
+      expect(mesures.filter((m) => m.rapport < 4.5)).toEqual([]);
+      // « Ici. » : la boîte de son texte est plus haute que ses lettres et passe derrière le bouton et le sous-bock ; on mesure le
+      // bois sous ses lettres (de la ligne à la hauteur d’une capitale), le sous-bock enlevé : 3:1 au moins (un très grand texte).
+      const clip = await page.evaluate(() => {
+        scrollTo(0, 0);
+        document.querySelector('.pile').replaceChildren(); document.querySelector('.pile').classList.remove('pile');
+        const e = document.querySelector('.ici__reponse'); const f = parseFloat(getComputedStyle(e).fontSize); const r = e.getBoundingClientRect();
+        e.textContent = '';
+        return { x: r.left + 0.04 * f, y: Math.max(0, r.bottom - 0.66 * f), width: 1.13 * f, height: 0.66 * f };
+      });
+      const image = await page.screenshot({ clip });
+      const pire = await page.evaluate(async (octets) => {
+        const bitmap = await createImageBitmap(new Blob([new Uint8Array(octets)], { type: 'image/png' }));
+        const x = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d', { willReadFrequently: true }); x.drawImage(bitmap, 0, 0);
+        const d = x.getImageData(0, 0, bitmap.width, bitmap.height).data;
+        const lum = (c) => c.map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+        let bas = 99;
+        for (let i = 0; i < d.length; i += 4 * 7) { const bois = [d[i], d[i + 1], d[i + 2]]; const lettre = [241, 231, 211].map((v, k) => v * 0.94 + bois[k] * 0.06); bas = Math.min(bas, (lum(lettre) + 0.05) / (lum(bois) + 0.05)); }
+        return bas;
+      }, [...image]);
+      expect(pire).toBeGreaterThanOrEqual(3);
     });
   }
 

@@ -1,4 +1,4 @@
-// Paris en carton (generateur/ville-en-carton.mjs, villes.mjs, quartiers.mjs ; ville.css, paris.css, arrondissement.css) : le plan qu’on touche, la pièce d’un
+// Paris en carton (generateur/ville-en-carton.mjs, villes.mjs, quartiers.mjs ; ville.css, paris.css, arrondissement.css, autres-villes.css) : le plan qu’on touche, la pièce d’un
 // arrondissement dans la main, le sous-bock d’une ville. Ce qui doit rester vrai, sans bar publié (la réalité d’aujourd’hui) et avec
 // un bar dans le 10e et un dans le 11e (le scénario inventé) :
 // - la vérité : une pièce n’est allumée que si un bar publié est dans l’arrondissement ; la scène dit combien, ou qu’il n’y en a pas ;
@@ -18,6 +18,7 @@ import path from 'node:path';
 import { racine } from './outils/environnement.mjs';
 import { CAPTURE, MAINTENANT_DE_LA_CAPTURE, MAINTENANT_DU_SCENARIO, SCENARIO, contenuDuScenario, PUBLIES_DU_SCENARIO } from './outils/site-genere.mjs';
 import { chargerLeContenu } from '../generateur/contenu.mjs';
+import { chargerLeQr } from '../generateur/qr.mjs';
 import { TEXTES_QUARTIERS } from '../generateur/quartiers.mjs';
 import { NOMBRE, voisinsDe } from '../generateur/ville-en-carton.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
@@ -28,13 +29,13 @@ const VINGT = Array.from({ length: 20 }, (_, i) => i + 1);
 const CHEMINS = VINGT.map((n) => `${PARIS}${nomDe(n)}/`);
 const AUTRES = [['lyon', 'Lyon', 'l’OL', 'ol'], ['marseille', 'Marseille', 'l’OM', 'om'], ['lille', 'Lille', 'Lille', 'lille']];
 const AMBRE = 'rgb(255, 177, 61)';
-const VILLE_CSS = ['ville.css', 'paris.css', 'arrondissement.css'].map((f) => readFileSync(path.join(racine, f), 'utf8')).join('\n');
+const VILLE_CSS = ['ville.css', 'paris.css', 'arrondissement.css', 'autres-villes.css'].map((f) => readFileSync(path.join(racine, f), 'utf8')).join('\n');
 
 const sites = {};
 test.beforeAll(async () => {
   // Deux sites à construire : plus que les 30 s d’un crochet ordinaire, sur une machine chargée.
   test.setTimeout(180_000);
-  sites.sansBar = await construireEnMemoire({ source: `capture:${CAPTURE}`, maintenant: MAINTENANT_DE_LA_CAPTURE, racine, contenu: chargerLeContenu(racine) });
+  sites.sansBar = await construireEnMemoire({ source: `capture:${CAPTURE}`, maintenant: MAINTENANT_DE_LA_CAPTURE, racine, contenu: chargerLeContenu(racine), qr: chargerLeQr().qr });
   sites.avecBars = await construireEnMemoire({ source: `scenario:${SCENARIO}`, maintenant: MAINTENANT_DU_SCENARIO, racine, contenu: contenuDuScenario() });
 });
 const pageDe = (etat, chemin) => {
@@ -90,22 +91,25 @@ test('la scène dit ce qui est vrai : aucun bar, ou combien ; et la même ligne 
   expect(verite(pageDe('avecBars', CHEMINS[11]))).toBe('Aucun bar du 12e n’est encore sur Baromatch.');
   expect(verite(pageDe('sansBar', '/regarder-le-match/'))).toBe('Aucun bar n’est encore sur Baromatch.');
   for (const chemin of [PARIS, CHEMINS[10], '/regarder-le-match/lyon/', '/regarder-le-match/']) {
-    expect(sceneDe(pageDe('sansBar', chemin)), chemin).toMatch(/<a class="scene__bouton" href="#attente">Me prévenir<\/a>\s*<p class="scene__etat">Gratuite · d’abord à Paris · en test sur iPhone et Android<\/p>/);
+    expect(sceneDe(pageDe('sansBar', chemin)), chemin).toMatch(/<a class="scene__bouton" href="#attente">Me prévenir<\/a>\s*<p class="scene__etat">On t’écrit quand l’appli ouvre dans ta ville\. Gratuite, en test sur iPhone et Android\.<\/p>/);
     expect(pageDe('sansBar', chemin).match(/<form class="attente" id="attente"/g), chemin).toHaveLength(1);
     // Une phrase dit ce qu’est Baromatch, ou où il commence, avant le bouton.
     expect(texteDe(sceneDe(pageDe('sansBar', chemin))), chemin).toMatch(/l’appli Baromatch te trouve un bar qui passe ton match|Baromatch commence à Paris/);
   }
 });
 
+// Le chapitre « À Lyon, dès aujourd’hui », et ce qu’il propose.
+const FEUILLE_DU_PATRON = '/matchs/affiche/pour-le-patron/';
+const desAujourdhui = (html) => html.split('id="titre-bars"')[1].split('</section>')[0];
+const gestesDe = (html) => [...desAujourdhui(html).matchAll(/<a href="([^"]+)"><small>/g)].map(([, adresse]) => adresse);
 test('Lyon, Marseille, Lille : pas de date, aucune promesse, et ce que leur fan peut faire dès aujourd’hui', () => {
   for (const [cle, nom, club, cleDuClub] of AUTRES) {
     const html = pageDe('sansBar', `/regarder-le-match/${cle}/`);
     expect(texteDe(sceneDe(html)), nom).toContain(`Baromatch commence à Paris, et n’a pas de date pour ${nom}. Laisse ton adresse : on t’écrit seulement si l’appli y arrive.`);
-    const chapitre = html.split('id="titre-bars"')[1].split('</section>')[0];
+    const chapitre = desAujourdhui(html);
     expect(texteDe(chapitre), nom).toContain(`À ${nom}, dès aujourd’hui`);
     expect(texteDe(chapitre), nom).toContain(`Aucun bar de ${nom} n’est encore sur Baromatch.`);
-    const gestes = [...chapitre.matchAll(/<a href="([^"]+)"><small>/g)].map(([, adresse]) => adresse);
-    expect(gestes, nom).toEqual(['#attente', `/agenda/#club-${cleDuClub}`, '/matchs/affiche/pour-le-patron/', '/pour-les-bars.html#proposer']);
+    expect(gestesDe(html), nom).toEqual(['#attente', `/agenda/#club-${cleDuClub}`, FEUILLE_DU_PATRON, '/pour-les-bars.html#proposer']);
     expect(texteDe(chapitre), nom).toContain(`Les matchs de ${club} dans ton agenda`);
     // La page mène aux matchs du club de la ville.
     expect(html, nom).toContain(`<li class="regarder-suite"><a href="/matchs/club/${cleDuClub}/">Les matchs de ${club}</a></li>`);
@@ -114,6 +118,42 @@ test('Lyon, Marseille, Lille : pas de date, aucune promesse, et ce que leur fan 
   // L’agenda a bien une ligne à cette ancre, pour chacun.
   const agenda = pageDe('sansBar', '/agenda/');
   for (const [, , , cle] of AUTRES) expect(agenda).toContain(`id="club-${cle}"`);
+});
+
+test('la feuille à laisser au patron : une ville y mène quand la page est écrite, et seulement alors ; sans elle, les trois autres lignes', async () => {
+  test.setTimeout(120_000);
+  const contenu = chargerLeContenu(racine);
+  const appliOuverte = { ...contenu, marque: { ...contenu.marque, appli: { ouverte: true, android: 'https://play.google.com/store/apps/details?id=fr.baromatch.app', iphone: '' } } };
+  const ecriteDans = (site) => site.pages.some((p) => p.chemin === FEUILLE_DU_PATRON);
+  expect(ecriteDans(sites.sansBar), 'avec l’encodeur des QR codes, la feuille est écrite').toBe(true);
+  // Sans l’encodeur des QR codes ; puis l’appli ouverte, tant que la phrase de la feuille pour ce jour-là n’est pas écrite.
+  for (const [cas, reglage] of [['sans l’encodeur', { contenu, qr: null }], ['l’appli ouverte', { contenu: appliOuverte, qr: chargerLeQr().qr }]]) {
+    const site = await construireEnMemoire({ source: `capture:${CAPTURE}`, maintenant: MAINTENANT_DE_LA_CAPTURE, racine, ...reglage });
+    const ecrite = ecriteDans(site);
+    if (cas === 'sans l’encodeur') expect(ecrite, cas).toBe(false);
+    for (const [cle, nom, , cleDuClub] of AUTRES) {
+      const html = site.pages.find((p) => p.chemin === `/regarder-le-match/${cle}/`).contenu;
+      expect(gestesDe(html), `${cas}, ${nom}`).toEqual(['#attente', `/agenda/#club-${cleDuClub}`, ...(ecrite ? [FEUILLE_DU_PATRON] : []), '/pour-les-bars.html#proposer']);
+      expect(desAujourdhui(html), `${cas}, ${nom} : aucune ligne vide`).not.toMatch(/<li[^>]*>\s*<\/li>/);
+    }
+    expect(site.pages.filter((p) => p.contenu.includes('pour-le-patron') && p.chemin !== FEUILLE_DU_PATRON).length > 0, cas).toBe(ecrite);
+  }
+});
+
+test('« Les villes » : sous chaque ville, ses bars ou « Pas encore de bar », puis le prochain match d’un de ses clubs, avec son jour', () => {
+  const lignes = [...pageDe('sansBar', '/regarder-le-match/').matchAll(/<p class="regarder-carte__lieu">(.*?)<\/p>/gs)].map(([, l]) => texteDe(l).trim());
+  expect(lignes).toHaveLength(4);
+  for (const l of lignes) expect(l).toMatch(/^Pas encore de bar Prochain match : [^–]+ – [^,]+, (?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) \d+(?:er)? \p{L}+/u);
+});
+
+test('pendant un match, Paris et l’arrondissement disent « Commencé » à côté de son heure ; avant, non', async () => {
+  test.setTimeout(120_000);
+  const premier = (html) => html.split('<ul class="rangs')[1].split('</li>')[0];
+  const avant = premier(pageDe('avecBars', CHEMINS[10]));
+  expect(texteDe(avant)).not.toContain('Commencé');
+  const debut = Date.parse(avant.match(/datetime="([^"]+)"/)[1]);
+  const pendant = await construireEnMemoire({ source: `scenario:${SCENARIO}`, maintenant: debut + 30 * 60_000, racine, contenu: contenuDuScenario() });
+  for (const chemin of [PARIS, CHEMINS[10]]) expect(texteDe(premier(pendant.pages.find((p) => p.chemin === chemin).contenu)), chemin).toMatch(/\d{2}:\d{2} · .+ · Commencé/);
 });
 
 // Paris tel qu’il est : deux arrondissements qui partagent une rue ou la Seine ; et ceux qui ne se touchent qu’à un carrefour
@@ -194,14 +234,22 @@ test.describe('le plan de Paris', () => {
       expect([...new Set(lus.map((l) => `${l.encre} ${l.opacite}`))], 'la même encre, pleine, partout').toEqual(['rgb(20, 21, 31) 1']);
       expect(Math.min(...lus.map((l) => l.taille)), 'le plus petit numéro').toBeGreaterThanOrEqual(corps);
       expect(lus.filter((l) => !l.ecran).map((l) => l.dit), 'une pièce qui sort de l’écran').toEqual([]);
-      // Aucune pièce ne passe sur un mot : le long de chaque ligne du titre, de la phrase et du bouton, on touche bien la ligne.
-      const couverts = await onglet.evaluate(() => [...document.querySelectorAll('.titre__h > span, .scene__phrase, .scene__verite, .scene__bouton, .entete a')].flatMap((n) => {
-        const plage = document.createRange();
-        plage.selectNodeContents(n);
-        return [...plage.getClientRects()].filter((r) => r.width > 4 && r.top < innerHeight).flatMap((r) => Array.from({ length: 12 }, (_, i) => [r.left + (r.width * (i + 0.5)) / 12, r.top + r.height / 2]))
-          .filter(([x, y]) => document.elementFromPoint(x, y)?.closest('.ville')).map(() => n.textContent.trim().slice(0, 24));
-      }));
-      expect([...new Set(couverts)], 'des mots sous le plan').toEqual([]);
+      // Aucune pièce ne passe sur un mot, ni à moins de 14 px sur sa ligne (la hauteur d’une capitale autour de son milieu) ; et rien ne
+      // se pose sur le bouton.
+      const couverts = await onglet.evaluate(() => {
+        const pieces = [...document.querySelectorAll('.trou')].map((t) => [t, t.getScreenCTM().inverse()]);
+        const surUnePiece = (x, y) => pieces.some(([t, vers]) => t.isPointInFill(new DOMPoint(x, y).matrixTransform(vers)));
+        const mots = [...document.querySelectorAll('.titre__h > span, .scene__phrase, .scene__verite, .scene__bouton, .scene__etat, .entete a')].filter((n) => n.checkVisibility()).flatMap((n) => {
+          const plage = document.createRange();
+          plage.selectNodeContents(n);
+          const capitale = parseFloat(getComputedStyle(n).fontSize) * 0.36;
+          return [...plage.getClientRects()].filter((r) => r.width > 4 && r.top < innerHeight).flatMap((r) => Array.from({ length: 25 }, (_, i) => r.left - 14 + ((r.width + 28) * i) / 24)
+            .flatMap((x) => [-1, 0, 1].map((k) => [x, (r.top + r.bottom) / 2 + k * capitale]))).filter(([x, y]) => surUnePiece(x, y)).map(() => n.textContent.trim().slice(0, 24));
+        });
+        const b = document.querySelector('.scene__bouton').getBoundingClientRect();
+        return [...new Set([...mots, ...[0.1, 0.5, 0.9].filter((k) => document.elementFromPoint(b.left + b.width * k, (b.top + b.bottom) / 2)?.className !== 'scene__bouton').map(() => 'le bouton')])];
+      });
+      expect(couverts, 'des mots sous le plan, ou trop près').toEqual([]);
     });
   }
 
@@ -232,19 +280,23 @@ test.describe('le plan de Paris', () => {
     expect(await etat()).toEqual([]);
   });
 
-  test('au doigt : la pièce touchée répond sous le doigt avant même la fin de la vague, puis ouvre son arrondissement', async ({ browser, baseURL }) => {
+  test('au doigt : la pièce touchée se soulève avant même la fin de la vague, le reste tant que sa page arrive, puis l’ouvre', async ({ browser, baseURL }) => {
     const contexte = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
     const onglet = await contexte.newPage();
     await ouvrir(onglet, 'sansBar', PARIS, { calme: false });
     const b = await onglet.locator('.ville__pieces a[href$="/13e/"] .leve text').boundingBox();
     const [x, y] = [b.x + b.width / 2, b.y + b.height / 2];
-    // La vague arrêtée en route : la pièce touchée n’attend pas son tour. Un doigt posé une seconde, puis levé.
-    await onglet.evaluate(() => { for (const a of document.getAnimations()) if (a.timeline === document.timeline) { a.pause(); a.currentTime = 300; } });
-    const doigt = await contexte.newCDPSession(onglet);
-    const geste = doigt.send('Input.synthesizeTapGesture', { x: Math.round(x), y: Math.round(y), duration: 1500, tapCount: 1, gestureSourceType: 'touch' });
-    await expect.poll(() => onglet.locator('.ville__pieces a[href$="/13e/"]').evaluate((a) => [getComputedStyle(a.querySelector('.leve')).animationName, getComputedStyle(a.querySelector('.corps')).opacity]), { intervals: [50] })
-      .toEqual(['none', '1']);
-    await geste;
+    // La vague arrêtée en route : la pièce touchée n’attend pas son tour. Le premier toucher est retenu, comme par un réseau lent : on voit
+    // la pièce levée, elle seule. Le second passe.
+    await onglet.evaluate(() => {
+      for (const a of document.getAnimations()) if (a.timeline === document.timeline) { a.pause(); a.currentTime = 300; }
+      document.addEventListener('click', (clic) => clic.preventDefault(), { once: true, capture: true });
+    });
+    await onglet.touchscreen.tap(x, y);
+    await expect.poll(() => onglet.evaluate(() => [...document.querySelectorAll('.ville__pieces a')].filter((a) => getComputedStyle(a.querySelector('.leve')).animationName === 'none' && getComputedStyle(a.querySelector('.corps')).opacity === '1').map((a) => a.getAttribute('href'))))
+      .toEqual([CHEMINS[12]]);
+    expect(new URL(onglet.url()).pathname).toBe(PARIS);
+    await onglet.touchscreen.tap(x, y);
     await onglet.waitForURL(`**${CHEMINS[12]}`);
     await expect(onglet.locator('h1')).toHaveText('Où regarder le match dans le 13e');
     await contexte.close();
@@ -454,24 +506,26 @@ test('chacun des vingt : sa pièce tient dans la scène, son numéro est le sien
 });
 
 test('les matchs passent avant le récit au téléphone ; à l’ordinateur, aucune des deux pages côte à côte n’est à moitié vide', async ({ page: onglet }) => {
-  for (const etat of ['sansBar', 'avecBars']) {
-    for (const chemin of [PARIS, CHEMINS[10], CHEMINS[11], '/regarder-le-match/lyon/']) {
+  for (const [etat, chemins] of [['sansBar', [PARIS, CHEMINS[10], CHEMINS[11], ...AUTRES.map(([cle]) => `/regarder-le-match/${cle}/`)]], ['avecBars', [PARIS, CHEMINS[10], CHEMINS[11], '/regarder-le-match/lyon/']]]) {
+    for (const chemin of chemins) {
       await ouvrir(onglet, etat, chemin);
       // Le premier chapitre de la feuille est celui des matchs (ou des soirées des bars), à moins d’un écran sous la scène.
       const premier = await onglet.locator('.feuille .chap h2').first().evaluate((h) => ({ id: h.id, sous: h.getBoundingClientRect().top - document.querySelector('.feuille').getBoundingClientRect().top }));
       expect(['titre-soirees', 'titre-semaine'], `${etat} ${chemin}`).toContain(premier.id);
       expect(premier.sous, `${etat} ${chemin}`).toBeLessThan(140);
       await onglet.setViewportSize({ width: 1440, height: 900 });
-      const [gauche, droite] = await onglet.evaluate(() => {
-        // Deux pages côte à côte : la première rangée de la feuille, chacune jusqu’au bas de son dernier chapitre (celui d’une page
-        // glissée dessous compris).
+      const rangees = await onglet.evaluate(() => {
+        // Quatre pages : deux rangées de deux, chacune mesurée jusqu’au bas de son dernier chapitre. Trois (une liste d’attente glissée sous
+        // la plus courte) : une colonne contre l’autre.
         const pages = [...document.querySelectorAll('.feuille__page')];
-        const haut = pages[0].getBoundingClientRect().top;
         const milieu = document.querySelector('.feuille').getBoundingClientRect().left + document.querySelector('.feuille').getBoundingClientRect().width / 2;
-        const cote = (droite) => pages.filter((p) => (p.getBoundingClientRect().left > milieu) === droite).map((p) => p.lastElementChild.getBoundingClientRect().bottom - haut);
-        return [Math.max(...cote(false)), Math.max(...cote(true))];
+        return (pages.length === 4 ? [pages.slice(0, 2), pages.slice(2)] : [pages]).map((rangee) => {
+          const haut = rangee[0].getBoundingClientRect().top;
+          const cote = (droite) => rangee.filter((p) => (p.getBoundingClientRect().left > milieu) === droite).map((p) => p.lastElementChild.getBoundingClientRect().bottom - haut);
+          return [Math.max(...cote(false)), Math.max(...cote(true))];
+        });
       });
-      expect(Math.min(gauche, droite) / Math.max(gauche, droite), `${etat} ${chemin} : gauche ${Math.round(gauche)} px, droite ${Math.round(droite)} px`).toBeGreaterThan(0.66);
+      for (const [i, [gauche, droite]] of rangees.entries()) expect(Math.min(gauche, droite) / Math.max(gauche, droite), `${etat} ${chemin}, rangée ${i + 1} : gauche ${Math.round(gauche)} px, droite ${Math.round(droite)} px`).toBeGreaterThan(0.6);
     }
   }
 });

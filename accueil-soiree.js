@@ -83,6 +83,8 @@ if (place) {
   const garder = () => {
     if (gardee()) return;
     clearTimeout(tenue);
+    // « Place gardée » est plus court : le bouton garde sa taille, rien ne remonte sous la main.
+    bouton.style.minHeight = `${bouton.offsetHeight}px`;
     bouton.classList.remove('se-remplit');
     bouton.classList.add('plein');
     bouton.setAttribute('aria-disabled', 'true');

@@ -1,7 +1,7 @@
 // À propos (« Pousse la porte » : la nuit d’un bar en carton, puis le jour) : ce que le propriétaire a choisi, mesuré dans le
 // navigateur, tel que la page est peinte. Le mouvement de sa porte a ses propres tests (tests/apropos.spec.mjs). Presse et
 // partenariats, mise en scène le 22 décembre 2026, a les mêmes mesures dans tests/presse-mesures.spec.mjs (et ce qu’elle dit
-// dans tests/presse.spec.mjs) ; ici, seulement le bord de ses actions.
+// dans tests/presse.spec.mjs) ; ici, seulement ce qui fait reconnaître ses actions.
 // - Un seul bouton ambre par page (« Proposer mon bar ») : aucune autre surface, aucun texte ni aucun bord ambre dans la page.
 // - Chaque texte à 4,5:1 au moins sur son fond, chaque bord d’une action et chaque contour du focus à 3:1.
 // - Chaque action hors d’une phrase se touche sur 44 px de haut ; un lien pris dans une phrase, sur toute sa ligne, et
@@ -630,18 +630,32 @@ for (const largeur of [320, 375, 390, 820, 1024, 1280]) {
   });
 }
 
-// Presse : le bord de chaque action (« Copier », un fichier à prendre, un second bouton) à 3:1 au moins sur ce qui l’entoure.
-for (const largeur of [390, 1280]) test(`/presse.html à ${largeur} px : chaque bord d’une action à 3:1 au moins`, async ({ page }) => {
+// Presse : ce qui fait reconnaître chaque action (« Copier », un fichier à prendre, un lien), à 3:1 au moins sur ce qui l’entoure
+// (WCAG 1.4.11). Un bouton a son fond plein ou les quatre bords de sa boîte ; depuis le 21 décembre 2026, un fichier à prendre est une
+// ligne réglée : sa flèche, à l’encre, au bout de la ligne ; un lien dans une phrase est souligné. (Le filet fin entre deux lignes
+// n’est qu’une séparation ; les six objets de la photo du kit et la carte du film sont des images, dont les mots se mesurent au pixel
+// dans tests/presse-mesures.spec.mjs.)
+for (const largeur of [390, 1280]) test(`/presse.html à ${largeur} px : chaque action a son signe (fond, bord, flèche ou souligné), à 3:1 au moins`, async ({ page }) => {
   await ouvrir(page, '/presse.html', largeur);
-  const bords = await page.evaluate(() => [...document.querySelectorAll('main a[href], main button')].filter((e) => visible(e)).flatMap((e) => {
+  const actions = await page.evaluate(() => [...document.querySelectorAll('main a[href]:not([class^="kit__"], .film-carte), main button')].filter((e) => visible(e)).map((e) => {
     const s = getComputedStyle(e);
-    return ['Top', 'Bottom'].filter((c) => parseFloat(s[`border${c}Width`]) > 0 && s[`border${c}Style`] !== 'none').map((c) => {
-      const derriere = fondDe(e.parentElement);
-      return { quoi: `${nomDe(e)}, ${c}`, rapport: rapport(poser(lireCouleur(s[`border${c}Color`]), derriere), derriere) };
-    });
+    const derriere = fondDe(e.parentElement);
+    const sur = (couleur, fond = derriere) => rapport(poser(lireCouleur(couleur), fond), fond);
+    const signes = [];
+    if (lireCouleur(s.backgroundColor).a > 0.9) signes.push(sur(s.backgroundColor));
+    const cotes = ['Top', 'Right', 'Bottom', 'Left'];
+    if (cotes.every((c) => parseFloat(s[`border${c}Width`]) > 0 && s[`border${c}Style`] !== 'none')) signes.push(Math.min(...cotes.map((c) => sur(s[`border${c}Color`]))));
+    // Sur le propre fond de l’action : le souligné de ses mots, et la flèche dessinée au bout (à la couleur du texte).
+    const dessus = fondDe(e);
+    for (const n of [e, ...e.querySelectorAll('*')]) if (getComputedStyle(n).textDecorationLine.includes('underline')) signes.push(sur(getComputedStyle(n).textDecorationColor, dessus));
+    for (const place of ['::before', '::after']) {
+      const d = getComputedStyle(e, place);
+      if (!['none', 'normal'].includes(d.content) && (parseFloat(d.width) > 0 || parseFloat(d.borderTopWidth) > 0)) signes.push(sur(d.color, dessus));
+    }
+    return { quoi: nomDe(e), signe: signes.length ? Math.max(...signes) : 0 };
   }));
-  expect(bords.length).toBeGreaterThan(5);
-  expect(bords.filter((b) => b.rapport < 3).map((b) => `${b.quoi} : ${b.rapport}:1`)).toEqual([]);
+  expect(actions.length).toBeGreaterThan(10);
+  expect(actions.filter((a) => a.signe < 3).map((a) => `${a.quoi} : ${a.signe ? `${a.signe}:1` : 'aucun signe'}`)).toEqual([]);
 });
 
 // Les titres d’À propos, lus par un lecteur d’écran dans leur casse, dans l’ordre de la page (le nom que Chromium leur donne, lu

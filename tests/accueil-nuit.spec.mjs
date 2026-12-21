@@ -78,7 +78,7 @@ test.describe('le bloc du robot dans l’accueil de nuit', () => {
           await expect(ligne.locator('[data-quand]')).toHaveText(jour.quand);
           await expect(ligne.locator('a.match')).toBeVisible();
           // La phrase vraie des bars, que le robot écrit entre ses repères, se voit.
-          await expect(ligne.locator('[data-soir-phrase]')).toHaveText(/^Pas encore de bar pour ce(s matchs| match)\. Tu tiens un bar \? Sois le premier à (les annoncer|l’annoncer)\.$/);
+          await expect(ligne.locator('[data-soir-phrase]')).toHaveText(/^Pas encore de bar pour ce(s matchs| match)\. Tu tiens un bar\s\? Sois le premier à (les annoncer|l’annoncer)\.$/);
           await expect(page.locator('[data-sb-soir]')).toBeVisible();
         } else {
           await expect(ligne.locator('.ligne__match')).toHaveText('Aucun match annoncé pour l’instant.');
@@ -1086,27 +1086,22 @@ test.describe('l’étiquette « Exemple » ne cache pas le texte des cartes', (
   }
 });
 
-test.describe('« Ce soir » : tous les matchs du soir sur un ordinateur, les deux premiers au téléphone', () => {
-  for (const [largeur, hauteur, tous] of [[1440, 900, true], [1024, 1200, true], [390, 900, false]]) {
-    test(`${largeur} × ${hauteur} : ${tous ? 'chaque match du soir se voit' : 'les deux premiers matchs du soir se voient'}`, async ({ page }) => {
+test.describe('un grand soir : tous ses matchs sur un ordinateur, les cinq premiers au téléphone', () => {
+  // La ligne montre le premier ; les affiches, les autres du même jour avant ceux de la semaine.
+  for (const [largeur, hauteur, combien] of [[1440, 900, 7], [1024, 1200, 7], [390, 900, 5]]) {
+    test(`${largeur} × ${hauteur} : un samedi de sept matchs, ${combien} se voient`, async ({ page }) => {
+      const samedi = SEMAINE_PLEINE.matches.filter((m) => jourUTC(m) === '2026-10-31').slice(0, 7).map((m) => m.id);
+      const maintenant = Date.parse('2026-10-31T07:00:00Z');
+      await servir(page, await accueilDu(maintenant, (m) => jourUTC(m) !== '2026-10-31' || samedi.includes(m.id)));
+      await page.clock.setFixedTime(maintenant);
       await page.setViewportSize({ width: largeur, height: hauteur });
       await page.goto('/');
-      // Un soir à trois matchs : le premier rang du bloc recopié, ou, un soir sans match, un rang d’exemple.
-      const n = await page.evaluate(() => {
-        let liste = document.querySelector('.soir');
-        if (!liste) {
-          liste = Object.assign(document.createElement('ul'), { className: 'soir rangees' });
-          document.querySelector('.tableau').append(liste);
-        }
-        const rang = liste.firstElementChild ?? Object.assign(document.createElement('li'), { textContent: '21:00 Alvène – Orvèle (exemple)' });
-        if (!rang.parentElement) liste.append(rang);
-        while (liste.children.length < 3) liste.append(rang.cloneNode(true));
-        document.querySelector('.tableau')?.classList.remove('tableau--passe');
-        return liste.children.length;
-      });
-      expect(n).toBe(3);
-      const vus = await page.locator('.soir > li').evaluateAll((l) => l.map((e) => e.checkVisibility()));
-      expect(vus).toEqual(tous ? [true, true, true] : [true, true, false]);
+      const liens = await page.locator('a.match, .affiche').evaluateAll((l) => l.filter((e) => e.checkVisibility()).map((e) => e.getAttribute('href')));
+      expect(liens).toHaveLength(combien);
+      expect(new Set(liens).size).toBe(combien);
+      for (const lien of liens) expect(lien).toMatch(/-2026-10-31\/$/);
+      // Et le lien vers tous ceux du soir se voit aussi.
+      await expect(page.locator('.soir__suite a')).toBeVisible();
     });
   }
 });

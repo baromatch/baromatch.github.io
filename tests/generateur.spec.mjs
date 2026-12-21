@@ -903,8 +903,10 @@ test.describe('les pages', () => {
     const sansCeBar = unBar.pages.filter((p) => p.contenu.includes('id="titre-premiers"'));
     expect(sansCeBar.length).toBeGreaterThan(2);
     for (const p of sansCeBar) {
-      expect([p.type, p.barsNommes], p.chemin).toEqual(['match', []]);
-      expect(p.contenu, p.chemin).toContain(`<h2 id="titre-premiers">${t.titreMatch}</h2>\n<p class="chap__intro">${t.ailleurs}</p>`);
+      // La page d’un match, en français ou en anglais, chacune avec ses mots (contenu/textes.json, contenu/en.json).
+      const mots = p.type === 'match-en' ? TEXTES_EN.premiersBars : t;
+      expect([p.type.replace(/-en$/, ''), p.barsNommes], p.chemin).toEqual(['match', []]);
+      expect(p.contenu, p.chemin).toContain(`<h2 id="titre-premiers">${mots.titreMatch}</h2>\n<p class="chap__intro">${mots.ailleurs}</p>`);
     }
     expect(unBar.pages.find((p) => p.chemin === '/matchs/').titre).toBe(contenu.textes.semaine.titrePage);
     // Ce bar ne montre aucun match ce soir : « Ce soir » ne dit pas « où ». Avec un bar ce soir (le scénario entier), oui.
@@ -1023,8 +1025,8 @@ test.describe('les pages', () => {
     expect(dit(ligneDe(prochains, 'Le Havre – PSG'))).toMatch(/19:00 · Ligue 1 · Match annulé$/);
     expect(dit(ligneDe(prochains, 'PSG – OM'))).toMatch(/21:00 · Ligue 1$/);
     const enAnglais = laSuite(page('/en/matches/psg-barca-2026-10-24/'), 'titre-prochains');
-    expect(dit(ligneDe(enAnglais, 'Paris Saint-Germain v Olympique Lyonnais'))).toMatch(/ · Ligue 1 · Match postponed$/);
-    expect(dit(ligneDe(enAnglais, 'Le Havre AC v Paris Saint-Germain'))).toMatch(/ · Ligue 1 · Match cancelled$/);
+    expect(dit(ligneDe(enAnglais, 'PSG v Lyon'))).toMatch(/8:45 pm · Ligue 1 · Match postponed$/);
+    expect(dit(ligneDe(enAnglais, 'Le Havre v PSG'))).toMatch(/7:00 pm · Ligue 1 · Match cancelled$/);
     // Le lundi, PSG – Barça est passé : « le prochain match » de sa page le dit aussi, en français et en anglais ; et sa table ne
     // montre pas l’affiche d’un match qui ne se joue pas.
     const lundi = await enMemoire('2026-10-26T08:00:00Z', {
@@ -1036,8 +1038,14 @@ test.describe('les pages', () => {
     expect(leProchain).toContain('<time class="rang__quand" datetime="2026-10-30T19:00:00+01:00">');
     expect(dit(leProchain)).toMatch(/19:00 · Ligue 1 · Match annulé$/);
     expect(dit(sceneDe(passe))).not.toMatch(/Le Havre|vendredi 30 octobre/);
-    const passeEnAnglais = dit(lundi.pages.find((p) => p.chemin === '/en/matches/psg-barca-2026-10-24/').contenu.split('id="titre-passe"')[1].split('</section>')[0]);
-    expect(passeEnAnglais).toMatch(/Le Havre AC v Paris Saint-Germain.*Fri 30 Oct, 7:00 pm \(Paris time\).*Match cancelled/);
+    const passeEnAnglais = lundi.pages.find((p) => p.chemin === '/en/matches/psg-barca-2026-10-24/');
+    const leSuivant = ligneDe(laSuite(passeEnAnglais.contenu, 'titre-passe'), 'Le Havre v PSG');
+    expect(leSuivant).toContain('href="/en/matches/le-havre-psg-2026-10-30/"');
+    expect(leSuivant).toContain('<time class="rang__quand" datetime="2026-10-30T19:00:00+01:00">');
+    expect(dit(leSuivant)).toMatch(/Friday 30 October.*7:00 pm · Ligue 1 · Match cancelled$/);
+    expect(dit(sceneDe(passeEnAnglais))).not.toMatch(/Le Havre|30 October/);
+    // Un visiteur d’un autre pays lit de quelle heure il s’agit.
+    expect(dit(passeEnAnglais.contenu)).toContain('in Paris time');
     // Chaque page passe toujours le contrôle.
     expect([...autre.refusees, ...lundi.refusees]).toEqual([]);
   });

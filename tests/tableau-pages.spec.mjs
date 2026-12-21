@@ -1,9 +1,9 @@
-// L’objet qui porte l’heure, sur chaque page générée qui annonce un match. Depuis le 21 décembre 2026, une page française mise en scène
-// (un match, un club, une compétition, « Ce soir ») a l’affiche du match (generateur/deux-encres.mjs), son heure imprimée, et le
-// sous-bock du temps qui reste (generateur/scene.mjs, resteSurCarton) ; la page anglaise d’un match garde le tableau à volets
-// (generateur/tableau.mjs, regarder.css). La même vérité pour les deux : ils n’existent que pour une heure confirmée et à venir ; les
-// lumières que pour deux clubs dont on connaît les couleurs ; le texte tient 4,5:1 sur la pire lumière de chaque club ; ce qui se voit
-// est aussi dit en mots ; aucune feuille de plus.
+// L’objet qui porte l’heure, sur chaque page générée qui annonce un match. Depuis le 21 décembre 2026, une page mise en scène (un
+// match, un club, une compétition, « Ce soir », et un match en anglais) a l’affiche du match (generateur/deux-encres.mjs), son heure
+// imprimée, et le sous-bock du temps qui reste (generateur/scene.mjs, resteSurCarton) ; aucune page n’a plus le tableau à volets
+// (generateur/tableau.mjs : il ne sert plus qu’à dire si un match se compte). Le temps qui reste n’existe que pour une heure confirmée
+// et à venir ; les lumières, que pour deux clubs dont on connaît les couleurs ; le texte tient 4,5:1 sur la pire lumière de chaque
+// club ; ce qui se voit est aussi dit en mots, dans la langue de la page.
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -41,16 +41,18 @@ const pageDuMatch = (id) => {
   const m = site.donnees.matchs.find((x) => x.id === id);
   return site.pages.find((p) => p.chemin === `/matchs/${m.slug}/`);
 };
-// Le panneau garde « tableau panneau » en tête de sa classe ; la page d’un match y ajoute « panneau--objet » (son sous-bock) et un
-// arrondissement « panneau--plan » (son plan), sans quoi cette lecture ne trouvait plus aucun tableau.
-const tableauDe = (html) => html.match(/<div class="tableau panneau[^"]*">[\s\S]*?\n  <\/div>\n/)?.[0] ?? '';
 // Le sous-bock du temps qui reste, et l’affiche du match qu’il compte (l’heure imprimée dessus : deux textes du dessin).
 const compteDe = (html) => html.match(/<div class="decompte reste [^"]*" data-decompte="([^"]+)">[\s\S]*?<\/div>/) ?? [];
 const comptes = (html) => [...html.matchAll(/ data-decompte="([^"]*)"/g)].map(([, quand]) => quand);
 const sceneDe = (html) => html.match(/<section class="scene [\s\S]*?<\/section>/)?.[0] ?? '';
 const chiffresDe = (html) => [...(html.match(/<svg class="heure[\s\S]*?<\/svg>/)?.[0] ?? '').matchAll(/<text[^>]*>([^<]*)/g)].map(([, x]) => x);
 const lu = (html) => html.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, '').replace(/[\s\u00a0\u202f]+/g, ' ').trim();
+// L’heure de Paris, comme la page l’écrit : « 20:45 », ou « 8:45 pm » en anglais.
 const heureDe = (iso) => iso.slice(11, 16);
+const heureDite = (iso, chemin) => {
+  const [heures, minutes] = heureDe(iso).split(':');
+  return chemin.startsWith('/en/') ? `${Number(heures) % 12 || 12}:${minutes} ${Number(heures) < 12 ? 'am' : 'pm'}` : heureDe(iso);
+};
 const ANGLAISE = '/en/matches/psg-ol-2026-10-25/';
 
 test.describe('quand il paraît', () => {
@@ -72,22 +74,27 @@ test.describe('quand il paraît', () => {
     expect(html).toContain('<link rel="stylesheet" href="/carton.css">');
   });
 
-  test('la page anglaise d’un match : le tableau remplace la ligne du jour, qui garde sa classe et son texte', () => {
+  test('la page anglaise d’un match : la même scène dans ses mots, l’affiche dit « 8:45 pm », le sous-bock « in », la phrase les deux', () => {
     const html = site.pages.find((p) => p.chemin === ANGLAISE).contenu;
-    const t = tableauDe(html);
-    expect(t).toContain('<p class="regarder-quand"><time datetime="');
-    expect(t).toContain('<p class="volets" aria-hidden="true">');
-    expect(t).toContain('Kick-off · Paris time');
-    expect(html.match(/class="regarder-quand"/g)).toHaveLength(1);
-    // Les chiffres se lisent sans script : écrits dans la page, et dans data-n.
-    expect(t.match(/<b data-n="(\d)">\1<\/b>/g)).toHaveLength(4);
-    expect(t).toMatch(/<svg class="tableau__halos"[^>]*aria-hidden="true"/);
-    // Les halos seulement : le sous-bock posé sur le panneau a ses propres dégradés (l’ombre de ses deux insignes).
-    expect(t.match(/<radialGradient id="halo-/g)).toHaveLength(2);
-    expect(t).not.toMatch(/pub|pint|beer|drink|bar\b/i);
-    // Ses règles sont dans regarder.css, que la page charge déjà : pas de feuille de plus (un aller-retour de plus au chargement).
-    expect(html).not.toContain('/tableau.css');
-    expect(html).toContain('<link rel="stylesheet" href="/regarder.css">');
+    const scene = sceneDe(html);
+    expect(comptes(html)).toEqual(['2026-10-25T20:45:00+01:00']);
+    const chiffres = chiffresDe(scene);
+    expect(chiffres).toContain('8:45');
+    expect(chiffres.at(-1)).toBe('pm');
+    expect(chiffres.join(' ')).not.toContain('20');
+    // Le jour et l’heure en mots, une fois, dans une balise de date ; l’heure est dite « de Paris » dans la page.
+    expect(scene.match(/<p class="scene__quand"/g)).toHaveLength(1);
+    expect(scene).toMatch(/<p class="scene__quand"><time datetime="2026-10-25T20:45:00\+01:00">/);
+    expect(lu(scene.match(/<p class="scene__quand">[\s\S]*?<\/p>/)[0])).toBe('Kick-off Sunday 25 October at 8:45 pm');
+    expect(lu(html)).toMatch(/Paris time|time in Paris/);
+    // Le sous-bock : son bord et ses mots en anglais ; sans script, le jour du match.
+    const [compte] = compteDe(html);
+    expect(compte).toContain('>Kick-off<');
+    expect(lu(compte)).toBe('inSun 25Oct');
+    expect(compte).not.toMatch(/Coup d’envoi|\bdans\b/);
+    expect(lu(scene)).not.toMatch(/\bpubs?\b|pint|beer|drink/i);
+    expect(html).toContain('<link rel="stylesheet" href="/carton.css">');
+    expect(html).not.toContain('/regarder.css');
   });
 
   test('l’heure provisoire, le match reporté, le match qui se joue : aucun temps ne reste à compter, le jour reste écrit', () => {
@@ -152,32 +159,36 @@ test.describe('quand il paraît', () => {
       const [compte] = compteDe(page.contenu);
       // Le premier <span>, vide, attend la phrase entière (« Coup d’envoi dans … ») ; tout le reste du sous-bock se tait.
       expect(compte, page.chemin).toMatch(/^<div class="decompte reste [^"]*" data-decompte="[^"]+"><span class="visuellement-cache"><\/span><span class="galet[^"]*" aria-hidden="true">/);
-      expect(lu(page.contenu.replace(compte, '')), page.chemin).toContain(heureDe(quand));
+      expect(lu(page.contenu.replace(compte, '')), page.chemin).toContain(heureDite(quand, page.chemin));
       vues += 1;
     }
     expect(vues).toBeGreaterThan(5);
-    const en = tableauDe(site.pages.find((p) => p.chemin === ANGLAISE).contenu);
-    const phrase = en.match(/<p class="regarder-quand">([\s\S]*?)<\/p>/)[1];
-    expect(phrase.replace(/<span class="visuellement-cache">[\s\S]*?<\/span>/g, '').replace(/<[^>]+>/g, '')).not.toMatch(/\d{1,2}:\d{2}/);
-    expect(phrase).toMatch(/<span class="visuellement-cache">, \d{1,2}:\d{2} [ap]m \(Paris time\)<\/span>/);
+    // En anglais aussi : la page d’un match compte, et dit son heure à l’anglaise.
+    expect(site.pages.filter((p) => p.chemin.startsWith('/en/matches/') && comptes(p.contenu).length).length).toBeGreaterThan(0);
   });
 
-  test('une page a un objet au plus : un tableau, ou un temps qui se compte (decompte.js n’en lit qu’un) ; aucune feuille de plus pour lui', () => {
+  test('une page compte un temps au plus (decompte.js n’en lit qu’un), aucune n’a plus le tableau à volets ; aucune feuille de plus pour lui', () => {
     for (const page of site.pages) {
-      const tableaux = (page.contenu.match(/class="tableau panneau[^"]*"/g) ?? []).length;
-      expect(tableaux + comptes(page.contenu).length, page.chemin).toBeLessThanOrEqual(1);
+      expect(page.contenu, page.chemin).not.toContain('class="tableau panneau');
+      expect(comptes(page.contenu).length, page.chemin).toBeLessThanOrEqual(1);
       expect(page.contenu.includes('<script src="/decompte.js" defer></script>'), page.chemin).toBe(comptes(page.contenu).length === 1);
       expect(page.contenu, page.chemin).not.toContain('tableau.css');
     }
   });
 
-  test('écrit une fois pour des heures, l’objet ne dit jamais « dans … », « ce soir » ni « demain » : le sous-bock cache « dans » tant que rien n’est compté', () => {
+  test('écrit une fois pour des heures, l’objet ne dit jamais « dans … », « ce soir » ni « demain », « in … » ni « tonight » : le sous-bock cache « dans » et « in » tant que rien n’est compté', () => {
+    let lus = 0;
     for (const page of site.pages) {
-      const t = tableauDe(page.contenu).replace(/<[^>]+>/g, ' ');
-      expect(t, page.chemin).not.toMatch(/\bdans \d|\bdemain\b|\bce soir\b|\btonight\b|\btomorrow\b/i);
-      const mots = compteDe(page.contenu)[0]?.replace(/<small>dans<\/small>/, '').replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' ') ?? '';
-      expect(mots, page.chemin).not.toMatch(/\bdans\b|\bdemain\b|\bce soir\b|\d+ ?(?:h|min)\b/i);
+      const [compte, quand] = compteDe(page.contenu);
+      if (!compte) continue;
+      // « dans », ou « in », attend le compte d’un match à venir ; un match qui se joue dit « Commencé », sans rien à compter.
+      const attend = page.chemin.startsWith('/en/') ? '<small>in</small>' : '<small>dans</small>';
+      expect(compte.includes(attend), page.chemin).toBe(Date.parse(quand) > MAINTENANT);
+      const mots = compte.replace(/<small>(?:dans|in)<\/small>/, '').replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' ');
+      expect(mots, page.chemin).not.toMatch(/\bdans\b|\bdemain\b|\bce soir\b|\bin\b|\btonight\b|\btoday\b|\btomorrow\b|\d+ ?(?:h|min)\b/i);
+      lus += 1;
     }
+    expect(lus).toBeGreaterThan(5);
     const carton = readFileSync(path.join(racine, 'carton.css'), 'utf8');
     expect(carton).toMatch(/\.reste:not\(\.compte--reste\) small[^{]*\{ display: none; \}/);
   });

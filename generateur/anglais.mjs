@@ -434,8 +434,8 @@ ${sectionDesMatchs('titre-autres', tp.titreAutres, autres, '')}` : ''}`,
 // ---------- Les liens entre les deux langues ----------
 
 const MAIN = '<main id="contenu" class="regarder page">\n';
-// Une page mise en scène (scene.mjs) : le lien de langue est en tête de sa feuille, à droite de la rubrique.
-const TETE_DE_LA_FEUILLE = /<div class="feuille__tete">\n<p>[\s\S]*?<\/p>\n(?=<\/div>)/;
+// Une page mise en scène (scene.mjs) : le lien de langue est en tête de sa feuille, à droite du fil.
+const TETE_DE_LA_FEUILLE = /<div class="feuille__tete">\n(?:<nav[\s\S]*?<\/nav>|<p>[\s\S]*?<\/p>)\n(?=<\/div>)/;
 
 // Les liens de langue d’une page déjà écrite (et contrôlée) : hreflang après son adresse canonique (alternatives, vide
 // tant qu’une des deux jumelles est en noindex), et le lien visible vers sa jumelle en haut de son contenu.

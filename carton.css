@@ -25,6 +25,7 @@ body.carton { background: var(--nuit); }
 .scene__ecrans { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
 .scene__mots { display: grid; justify-items: start; gap: 8px; padding-top: 18px; }
 .scene__quand { margin: 0; font-size: 1.25rem; font-weight: 750; line-height: 1.2; letter-spacing: -0.01em; }
+.scene .regarder-note { max-width: 26em; margin: 0; color: rgba(247, 247, 249, 0.84); font-size: 0.9375rem; line-height: 1.4; }
 .scene__phrase { margin: 0; max-width: 24em; font-size: 1.0625rem; font-weight: 500; line-height: 1.36; text-wrap: pretty; }
 .scene__bouton { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; max-width: 100%; margin-top: 6px; padding: 10px 30px; border-radius: 999px; background: var(--ambre); color: var(--nuit); font-size: 1.125rem; font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; text-align: center; text-decoration: none; }
 .scene__bouton:hover { background: #FFC163; color: var(--nuit); }
@@ -54,11 +55,26 @@ body.carton { background: var(--nuit); }
 .galet { position: relative; isolation: isolate; display: block; aspect-ratio: 1; background: url(/img/carton/carton.webp) 50% / 100% 100%; background-image: image-set(url(/img/carton/carton.avif) type("image/avif"), url(/img/carton/carton.webp) type("image/webp")); }
 .galet::after { content: ""; position: absolute; left: 8.3%; top: 2.3%; width: 83.4%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(62% 56% at 34% 12%, rgba(255, 252, 242, 0.38), rgba(255, 252, 242, 0) 72%), linear-gradient(156deg, rgba(40, 26, 8, 0) 50%, rgba(40, 26, 8, 0.26)); }
 .encre { position: absolute; left: 8.3%; top: 2.3%; width: 83.4%; height: auto; aspect-ratio: 1; border-radius: 50%; overflow: hidden; mix-blend-mode: multiply; transform: rotate(-7deg); }
+/* L’encre qui n’est pas dans styles.css : une date, les noms d’un match sans disques, la bande de papier d’un match reporté. */
+.encre .sb__date { font-size: 21px; }
+.encre .sb__heure--seule { font-size: 34px; font-stretch: 84%; }
+.encre .sb__club { fill: #14151F; font-size: 16.5px; font-weight: 800; font-stretch: 88%; letter-spacing: -0.2px; }
+.encre .pile__h { fill: #14151F; font-size: 31px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.bande { position: absolute; left: 1%; top: 41%; width: 98%; height: auto; overflow: visible; filter: drop-shadow(0 3px 3px rgba(30, 20, 6, 0.45)); transform: rotate(-12deg); }
+.bande text { fill: #14151F; font-size: 27px; font-weight: 800; font-stretch: 84%; letter-spacing: -0.4px; }
 /* L’ombre large, sur la table : la lampe est en haut, un peu à gauche. */
 .objet { position: relative; }
 .objet::before { content: ""; position: absolute; inset: 2% -6% -16% 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(3, 3, 5, 0.5) 50%, rgba(3, 3, 5, 0)); }
 /* Un carton posé sur un autre : sans son ombre portée, sa tranche se voit. */
 .galet + .galet { clip-path: circle(42.6% at 50% 45.1%); }
+
+/* ---------- Le temps qui reste, imprimé sur un sous-bock (scene.mjs, resteSurCarton ; decompte.js) ---------- */
+.reste .galet { container-type: inline-size; }
+.reste__mots { position: absolute; left: 8.3%; top: 2.3%; display: grid; place-content: center; justify-items: center; width: 83.4%; aspect-ratio: 1; color: #14151F; font-size: 21cqi; font-weight: 800; font-stretch: 84%; font-variation-settings: "opsz" 96; font-variant-numeric: tabular-nums; line-height: 1.02; letter-spacing: -0.03em; white-space: nowrap; mix-blend-mode: multiply; transform: rotate(-7deg); }
+.reste__mots i { margin-left: 0.12em; font-style: normal; }
+.reste__mots small { font-size: 0.42em; font-stretch: 100%; line-height: 1; letter-spacing: 0; }
+.reste.compte--reste .reste__mots { font-size: 26cqi; line-height: 0.94; }
+.reste:not(.compte--reste) small, .reste :is(b, i):empty { display: none; }
 
 /* ---------- Les volets : l’heure, puis le temps qui reste (decompte.js) ----------
    Posés l’un sur l’autre (le téléphone) ou en ligne (.compte--ligne) ; un volet sans chiffre n’est pas là (« dans 45 min »). */
@@ -69,23 +85,31 @@ body.carton { background: var(--nuit); }
 .compte small { grid-column: 1 / -1; width: 0; min-width: 100%; font-size: 0.9375rem; font-weight: 700; font-stretch: 100%; line-height: 1.15; }
 .compte em { font-style: normal; }
 .compte:not(.compte--reste) em, .compte :is(b, i):empty { display: none; }
+/* En ligne (à côté d’une date, sous un titre) : la largeur ne manque pas, le mot entier. */
 .compte--ligne .compte__volets { display: flex; flex-wrap: wrap; gap: 4px 6px; }
-.compte--ligne small { width: auto; min-width: 0; }
+.compte--ligne small { flex: 1 0 100%; width: auto; min-width: 0; }
 .compte--ligne i { margin-right: 4px; }
 
 /* ---------- La feuille du programme ---------- */
-.feuille { position: relative; z-index: 2; width: min(100% - 10px, 1240px); margin: 0 auto 40px; padding: 0 var(--marge) 48px; border-radius: 2px; background: var(--papier); color: var(--nuit); box-shadow: 0 -1px 0 #FFFFFF, 0 -5px 16px rgba(0, 0, 0, 0.5), 0 14px 30px rgba(0, 0, 0, 0.6); font-variant-numeric: tabular-nums; }
+.feuille { position: relative; z-index: 2; width: min(100% - 10px, 1240px); margin: 0 auto 40px; padding: 0 var(--marge) 48px; border-radius: 2px; background: var(--papier); color: var(--nuit); box-shadow: 0 -1px 0 #FFFFFF, 0 0 14px rgba(0, 0, 0, 0.5), 10px 18px 34px rgba(0, 0, 0, 0.6); font-variant-numeric: tabular-nums; }
 .feuille::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url(/img/carton/grain.svg) 0 0 / 130px; opacity: 0.055; pointer-events: none; }
-.feuille__tete p { margin: 0; }
-.feuille__tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; min-height: 46px; margin: 0; border-bottom: 4px solid var(--nuit); font-size: 0.9375rem; font-weight: 750; }
+/* La bande en tête : où l’on est, et la page en anglais. Un nom trop long se finit par « … » (le titre le dit en entier). */
+.feuille__tete { display: flex; align-items: center; justify-content: space-between; gap: 0 16px; min-height: 46px; margin: 0; border-bottom: 4px solid var(--nuit); font-size: 0.9375rem; font-weight: 750; container-type: inline-size; }
+.feuille__tete p { flex: none; margin: 0; }
 .feuille__tete a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; text-underline-offset: 4px; }
-.feuille__fil ol { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; margin: 40px 0 0; padding: 0; list-style: none; color: var(--texte-doux); font-size: 0.9375rem; }
-.feuille__fil li:not(:last-child)::after { content: "›"; content: "›" / ""; margin-left: 8px; }
-.feuille__fil a { display: inline-block; min-width: 44px; padding: 11px 0; text-underline-offset: 4px; }
+.feuille__tete .regarder-fil { flex: 0 1 auto; min-width: 0; }
+.feuille__tete ol { display: flex; margin: 0; padding: 0; color: inherit; font-size: inherit; list-style: none; }
+.feuille__tete li { display: flex; flex: none; align-items: center; min-height: 44px; margin: 0; white-space: nowrap; }
+.feuille__tete li:last-child { display: block; flex: 0 1 auto; min-width: 0; overflow: hidden; color: var(--texte-doux); font-weight: 600; line-height: 44px; text-overflow: ellipsis; }
+.feuille__tete li:not(:last-child)::after { content: "/"; content: "/" / ""; margin: 0 7px; color: var(--texte-doux); font-weight: 500; }
+.feuille__tete li a { min-width: 0; text-decoration: none; }
+.feuille__tete li a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+/* Texte agrandi : le fil passe à la ligne, et « English » dessous ; rien n’est coupé. */
+@container (max-width: 19rem) { .feuille__tete ol { flex-wrap: wrap; } .feuille__tete li:last-child { white-space: normal; line-height: 1.3; } }
 
 /* Un chapitre : un filet, un titre d’affiche, le texte. */
 .chap { padding-top: 52px; }
-.chap h2 { margin: 0; padding-top: 14px; border-top: 4px solid var(--nuit); font-size: clamp(2.5rem, 11.4vw, 4rem); font-weight: 800; font-stretch: 82%; font-variation-settings: "opsz" 96; line-height: 0.92; letter-spacing: -0.035em; text-wrap: balance; }
+.chap h2 { margin: 0; padding-top: 16px; border-top: 4px solid var(--nuit); font-size: clamp(2rem, 9vw, 3.25rem); font-weight: 800; line-height: 0.98; letter-spacing: -0.03em; text-wrap: balance; }
 .chap h3 { margin: 28px 0 14px; font-size: 1.375rem; font-weight: 750; line-height: 1.15; letter-spacing: -0.02em; }
 .chap__intro { margin: 14px 0 18px; font-size: 1.125rem; line-height: 1.42; text-wrap: pretty; }
 .chap--ouvre { padding-top: 20px; }
@@ -158,12 +182,14 @@ a.rang:hover .rang__match { text-decoration: underline; text-decoration-thicknes
 @media (prefers-reduced-motion: no-preference) {
   .se-pose { animation: poser 0.7s var(--pose) 0.12s both; }
   .objet::before { animation: ombre 0.5s ease-out 0.32s both; }
-  .compte--reste b { animation: volet-pose 0.42s var(--sortie-douce) both; }
-  .compte--reste b ~ b { animation-delay: 0.09s; }
+  .compte.compte--reste b { animation: volet-pose 0.42s var(--sortie-douce) both; }
+  .compte.compte--reste b ~ b { animation-delay: 0.09s; }
+  .reste.compte--reste .reste__mots { animation: imprimer 0.4s ease-out both; }
   .voyage { view-transition-name: sous-bock; }
 }
 @keyframes poser { from { opacity: 0; transform: translateY(-9%) scale(1.5) rotate(9deg); } 60% { opacity: 1; } to { opacity: 1; transform: none; } }
 @keyframes ombre { from { opacity: 0; } }
+@keyframes imprimer { from { opacity: 0; } }
 @keyframes volet-pose { from { transform: rotateX(-88deg); } }
 
 /* ---------- À l’ordinateur : le programme ouvert, deux pages, le pli au milieu ---------- */

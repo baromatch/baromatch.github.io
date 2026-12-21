@@ -9,7 +9,9 @@ import { cibleDeLAction, entete, pageDuGenerateurAvecLAction, pied } from './cad
 import { accorder, capitale, echapper as e, insecables } from './texte.mjs';
 import { jourEnLettres, quandEnLettres, heureDeParis, heureDuJour } from './heure.mjs';
 import { adresseDe, ancreDeLaSoiree, blocJsonLd, cheminDuBar, cheminDuMatch, cheminDeLaVille, debutDe, IMAGE } from './jsonld.mjs';
+import { FEUILLE_DES_ENCRES, plancheDesTrames } from './deux-encres.mjs';
 import { COULEUR_DU_CARTON, FEUILLES_DU_CARTON } from './scene.mjs';
+import { allegerLesTraces } from './traces.mjs';
 import { baliseDeLaMesure, lireLaMesure, politiqueAvecLaMesure } from './mesure.mjs';
 import { blocPartager, SCRIPT_DU_PARTAGE } from './partage.mjs';
 import { identifiantsUniques, insigne, paireDInsignes, partagerLesDessins, TAILLES } from './insigne.mjs';
@@ -77,6 +79,7 @@ export const REPERE_DU_PARTAGE = '<!--partage-->';
 const avecLePartage = (corps, { partage, titre, chemin, textesDuPartage }) => {
   if (!partage) return corps.split(REPERE_DU_PARTAGE).join('');
   if (corps.includes(REPERE_DU_PARTAGE)) return corps.replace(REPERE_DU_PARTAGE, () => blocPartager({ titre, chemin }, textesDuPartage));
+  if (!corps.includes('<header class="regarder-tete">')) throw new Error(`${chemin} : une page mise en scène pose son bloc « Partager » elle-même (REPERE_DU_PARTAGE), sinon il se perdrait.`);
   return corps.replace(/<header class="regarder-tete">[\s\S]*?<\/header>/, (enTete) => `${enTete}\n${blocPartager({ titre, chemin }, textesDuPartage)}`);
 };
 
@@ -93,13 +96,16 @@ const avecLePartage = (corps, { partage, titre, chemin, textesDuPartage }) => {
 export const FEUILLE_DE_LA_TETE = '/regarder-tete.css';
 // piece : le nom de la page mise en scène (« match », « club »… : <body class="carton p-match">) ; elle charge carton.css et
 // programme.css (les mêmes éléments, sur le papier) à la place de regarder.css : aucune règle n’est écrite deux fois. Son
-// contenu tient toute la largeur (la scène et la feuille portent leurs marges).
+// contenu tient toute la largeur (la scène et la feuille portent leurs marges). Une page qui porte une affiche de match
+// (deux-encres.mjs) charge sa feuille, et reçoit la planche de ses trames, une fois, en tête de son contenu. Les tracés des
+// insignes sont allégés (traces.mjs), puis un dessin répété n’est écrit qu’une fois.
 const FEUILLE_SANS_SCENE = '/regarder.css';
 export const page = ({ cadre, marque, avecPresse, titre, description, chemin, indexable, jsonld, corps, image, partage, scripts: ceuxDeLaPage, feuilles: propres, langue = 'fr', textesDuPartage, piece = '' }) => {
   const carton = piece ? `carton p-${piece}` : '';
   const scripts = [...(ceuxDeLaPage ?? []), ...(corps.includes(LIGNE_DU_DECOMPTE_ECRITE) ? [SCRIPT_DU_DECOMPTE] : [])];
-  const feuilles = [...(carton ? FEUILLES_DU_CARTON : [FEUILLE_SANS_SCENE]), ...(/ class="regarder-quoi[" ]/.test(corps) ? [FEUILLE_DE_LA_TETE] : []), ...(propres ?? [])];
-  const avecSonPartage = avecLePartage(corps, { partage, titre, chemin, textesDuPartage });
+  const affiches = / class="belle[" ]/.test(corps);
+  const feuilles = [...(carton ? FEUILLES_DU_CARTON : [FEUILLE_SANS_SCENE]), ...(affiches ? [FEUILLE_DES_ENCRES] : []), ...(/ class="regarder-quoi[" ]/.test(corps) ? [FEUILLE_DE_LA_TETE] : []), ...(propres ?? [])];
+  const avecSonPartage = allegerLesTraces(avecLePartage(`${affiches ? `${plancheDesTrames(corps)}\n` : ''}${corps}`, { partage, titre, chemin, textesDuPartage }));
   const contenu = feuilles.includes('/affiche.css') ? avecSonPartage : partagerLesDessins(avecSonPartage);
   const action = pageDuGenerateurAvecLAction(chemin, marque);
   return identifiantsUniques(insecables(`${tete({ titre, description, chemin, indexable, jsonld, image, partage, scripts, feuilles, langue, mesure: lireLaMesure(marque), carton })}${entete(cadre, { chemin, action, cible: cibleDeLAction(contenu), langue })}

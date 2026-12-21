@@ -8,7 +8,7 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { controlerLaPage } from '../generateur/controle.mjs';
-import { compte } from '../generateur/scene.mjs';
+import { compte, resteSurCarton, VOYAGE } from '../generateur/scene.mjs';
 import { racine } from './outils/environnement.mjs';
 import { demarrerServeur } from './outils/serveur.mjs';
 import { construireLeSiteDExemple } from './outils/site-genere.mjs';
@@ -53,8 +53,9 @@ const ouvrir = async (browser, chemin, { avant, options = {}, reecrire } = {}) =
 
 test('le fichier : un seul petit fichier du site, aucune minuterie sans fin, aucun appel hors du site', () => {
   const script = readFileSync(path.join(racine, 'decompte.js'), 'utf8');
-  // 22 décembre 2026, les volets des pages mises en scène (l’heure, puis les jours et les heures) : de 909 à 1 326 octets (756 compressé).
-  expect(statSync(path.join(racine, 'decompte.js')).size, 'octets').toBeLessThanOrEqual(1330);
+  // 22 décembre 2026, les pages mises en scène : les chiffres dans leurs volets ou sur leur sous-bock, le vrai jour de l’affiche
+  // et l’éclipse du coup d’envoi : de 909 à 1 703 octets (935 compressé).
+  expect(statSync(path.join(racine, 'decompte.js')).size, 'octets').toBeLessThanOrEqual(1710);
   expect(script).not.toMatch(/setInterval|requestAnimationFrame|fetch\(|XMLHttpRequest|https?:|eval\(|innerHTML/);
 });
 
@@ -272,4 +273,57 @@ test('« Réduire les animations » : le temps qui reste, tout de suite, sans ri
   await page.goto(`${serveur.adresse}${MATCH}`);
   await expect(page.locator('.decompte b')).toHaveText(['20', '45']);
   await sans.close();
+});
+
+// ---------- La scène d’un match : le sous-bock qui compte (scene.mjs, resteSurCarton), et l’affiche qui prend le vrai jour ----------
+
+const SOUS_BOCK = `<div class="scene j7">${resteSurCarton({ debut: Date.parse(ENVOI), heureConfirmee: true })}</div>`;
+const enScene = async (browser, options) => {
+  const r = await ouvrir(browser, MATCH, { reecrire: (html) => html.replace(/<main[\s\S]*?<\/main>/, `<main>${SOUS_BOCK}</main>`), ...options });
+  return { ...r, lire: () => r.onglet.locator('.scene').evaluate((s) => ({ scene: s.className, dit: [...s.querySelectorAll('b, i')].map((x) => x.textContent).join('|'), phrase: s.querySelector('.decompte > span').textContent.replace(/\u00a0/g, ' ') })) };
+};
+const LE_JOUR = { dit: 'dim. 25||oct.|', phrase: '' };
+
+test('le sous-bock d’un match dit son jour sans script, jamais l’heure que l’affiche dit déjà ; il se tait pour un lecteur d’écran', () => {
+  const html = resteSurCarton({ debut: Date.parse(ENVOI), heureConfirmee: true });
+  expect(html).toMatch(/^<div class="decompte reste objet" data-decompte="2026-10-25T20:45:00\+01:00"><span class="visuellement-cache"><\/span><span class="galet voyage" aria-hidden="true">/);
+  expect(html).toContain('<small>dans</small><span><b>dim. 25</b><i></i></span><span><b>oct.</b><i></i></span>');
+  expect(html).toContain('>Coup d’envoi</textPath>');
+  expect(html).not.toMatch(/20:45<|>20<|>45</);
+  expect(VOYAGE).toBe('voyage');
+});
+
+test('la scène prend le vrai jour (j0 à j14) et le sous-bock le temps qui reste, dès l’ouverture, à la minute ensuite', async ({ browser }) => {
+  for (const [jours, heures, classe, dit] of [[12, 22, 'j12', '12|j|22|h'], [30, 0, 'j14', '30|j||'], [0, 6, 'j0', '6|h||']]) {
+    const { contexte, lire, erreurs } = await enScene(browser, { avant: (jours * 1440 + heures * 60) * MINUTE });
+    expect(await lire(), `${jours} j`).toEqual({ scene: `scene ${classe}`, dit, phrase: expect.stringContaining('Coup d’envoi dans') });
+    expect(erreurs).toEqual([]);
+    await contexte.close();
+  }
+});
+
+test('au coup d’envoi, l’éclipse, pour les deux heures du match ; puis l’affiche revient, et le sous-bock dit le jour', async ({ browser }) => {
+  const { contexte, onglet, lire } = await enScene(browser, { avant: 2 * MINUTE });
+  expect(await lire()).toEqual({ scene: 'scene j0', dit: '2|min||', phrase: 'Coup d’envoi dans 2 min' });
+  await onglet.clock.runFor(2.1 * MINUTE);
+  await expect.poll(lire).toEqual({ scene: 'scene j0 eclipse', ...LE_JOUR });
+  await onglet.clock.runFor(110 * MINUTE);
+  expect((await lire()).scene).toBe('scene j0 eclipse');
+  await onglet.clock.runFor(12 * MINUTE);
+  expect(await lire()).toEqual({ scene: 'scene j0', ...LE_JOUR });
+  await contexte.close();
+});
+
+test('une horloge fausse, une page rouverte après le match : la scène garde ce que la page disait, sans éclipse', async ({ browser }) => {
+  for (const avant of [400 * 1440 * MINUTE, -3 * 60 * MINUTE, -400 * 1440 * MINUTE]) {
+    const { contexte, lire } = await enScene(browser, { avant });
+    expect(await lire(), `${avant / MINUTE} min`).toEqual({ scene: 'scene j7', ...LE_JOUR });
+    await contexte.close();
+  }
+});
+
+test('une scène qui n’est pas celle d’un match (sans jour écrit) : ni jour, ni éclipse', async ({ browser }) => {
+  const { contexte, lire } = await enScene(browser, { avant: -5 * MINUTE, reecrire: (html) => html.replace(/<main[\s\S]*?<\/main>/, `<main>${SOUS_BOCK.replace('scene j7', 'scene scene--soir')}</main>`) });
+  expect((await lire()).scene).toBe('scene scene--soir');
+  await contexte.close();
 });

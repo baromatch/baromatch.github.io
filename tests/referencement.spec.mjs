@@ -180,7 +180,7 @@ for (const site of SITES) {
         const questions = deType(html, 'Question');
         if (!questions.length) continue;
         faq += 1;
-        const corps = normaliser(html.split('<body>')[1].replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' '));
+        const corps = normaliser(html.split(/<body[^>]*>/)[1].replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' '));
         for (const question of questions) {
           expect(corps, `${chemin} : ${question.name}`).toContain(normaliser(question.name));
           expect(corps, `${chemin} : ${question.acceptedAnswer.text}`).toContain(normaliser(question.acceptedAnswer.text));
@@ -262,7 +262,7 @@ for (const site of SITES) {
     });
 
     test('les liens qui relient l’accueil, « Ce soir », les pages des matchs et « Pour les bars », avec un texte qui dit où l’on va', () => {
-      const liens = (html) => [...html.split('<body>')[1].replace(/<textarea[\s\S]*?<\/textarea>/g, '').matchAll(/<a\b[^>]*?\shref="([^"#]*)[^"]*"[^>]*>([\s\S]*?)<\/a>/g)]
+      const liens = (html) => [...html.split(/<body[^>]*>/)[1].replace(/<textarea[\s\S]*?<\/textarea>/g, '').matchAll(/<a\b[^>]*?\shref="([^"#]*)[^"]*"[^>]*>([\s\S]*?)<\/a>/g)]
         .map((m) => ({
           href: decoder(m[1]),
           // Le texte du lien, sinon son nom parlé (le lien du logo n’a que celui-là).

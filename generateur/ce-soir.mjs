@@ -302,11 +302,12 @@ ${piles.map(({ d, matchs, disques }) => {
   const jourDuProchain = prochainDeLaCarte
     ? (jourDeParis(prochainDeLaCarte.debut) === demain ? `${t.demain} · ${jourEnLettres(prochainDeLaCarte.debut)}` : capitale(jourEnLettres(prochainDeLaCarte.debut)))
     : '';
+  // Le jour sur une ligne, le match et son heure sur la suivante : aucun « · » ne reste en bout de ligne (« Lundi 21 décembre · »).
   const phraseDeLaCarte = premierAVenir
-    ? `${capitale(jourEnLettres(premierAVenir.debut))} · ${nomCourt(premierAVenir)} · ${heureDeParis(premierAVenir.debut)}`
-    : prochainDeLaCarte ? `${jourDuProchain} · <a href="${cheminDuMatch(prochainDeLaCarte)}">${e(nomCourt(prochainDeLaCarte))}</a> · ${heureDeParis(prochainDeLaCarte.debut)}` : '';
+    ? `${e(capitale(jourEnLettres(premierAVenir.debut)))}<br>${e(nomCourt(premierAVenir))} · ${heureDeParis(premierAVenir.debut)}`
+    : prochainDeLaCarte ? `${jourDuProchain}<br><a href="${cheminDuMatch(prochainDeLaCarte)}">${e(nomCourt(prochainDeLaCarte))}</a> · ${heureDeParis(prochainDeLaCarte.debut)}` : '';
   const carteDuCoupDEnvoi = premierAVenir || prochainDeLaCarte
-    ? quandOuTableau(premierAVenir ? e(phraseDeLaCarte) : phraseDeLaCarte, premierAVenir ?? prochainDeLaCarte, { maintenant, legende: COUP_D_ENVOI_DE_PARIS, objet: true })
+    ? quandOuTableau(phraseDeLaCarte, premierAVenir ?? prochainDeLaCarte, { maintenant, legende: COUP_D_ENVOI_DE_PARIS, objet: true, decompte: true })
     : '';
   // Sans match de ce soir à annoncer : le jour, sur le papier. Sans match ce soir, une ligne le dit, juste sous le titre.
   const jourSurLePapier = premierAVenir ? '' : `  <p class="regarder-quand">${e(capitale(jour))}</p>\n`;

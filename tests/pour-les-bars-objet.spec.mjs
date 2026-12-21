@@ -174,6 +174,22 @@ test.describe('le bandeau, au téléphone', () => {
   });
 });
 
+for (const [nom, chemin] of [['en français', FR], ['en anglais', EN]]) {
+  test(`le bandeau attend le premier défilement, ${nom} : au texte à 200 % le bouton de la page est sous l’écran, et rien n’est fixe à l’arrivée`, async ({ page }) => {
+    await ouvrir(page, chemin, 390, 844);
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    // Le bouton de la page, et le tableau, sont sous le premier écran : sans cette règle le bandeau paraîtrait d’emblée.
+    expect(await page.locator('.ouverture-bars .actions .capsule, .ouverture-bars__promesse .capsule').first().evaluate((b) => b.getBoundingClientRect().top)).toBeGreaterThan(844);
+    await page.waitForTimeout(600);
+    await expect(page.locator('.bandeau')).not.toHaveClass(/est-la/);
+    expect(await page.locator('.menu__liste').evaluate((m) => getComputedStyle(m).position)).toBe('static');
+    // Le tableau et le bouton de la page sont partis : le bandeau paraît.
+    await page.locator('.conditions').first().scrollIntoViewIfNeeded();
+    await page.evaluate(() => window.scrollBy(0, 400));
+    await expect(page.locator('.bandeau')).toHaveClass(/est-la/);
+  });
+}
+
 test.describe('les contours : 3:1 au moins', () => {
   test('les champs, le compteur de places, ses boutons et la lecture ; l’ambre ne cerne aucun d’eux', async ({ page }) => {
     await ouvrir(page, FR, 1280, 900);

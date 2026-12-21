@@ -212,7 +212,6 @@
   @media screen and (min-width: 22.5em) and (max-width: 44.99em) and (min-height: 25em){
     html:has(.bandeau.est-la) .menu__liste, html:has(.bandeau.est-la) .menu::after{ animation: none; }
     .bandeau.est-la .bandeau__barre{ padding-bottom: max(6px, var(--zone-basse)); }
-    html.avec-bandeau{ scroll-padding-bottom: calc(max(6px, var(--zone-basse)) + 76px); }
   }
 }
 /* Pendant l'envoi : le bouton garde le focus (aria-disabled), devient une capsule de verre et un petit verre s'y

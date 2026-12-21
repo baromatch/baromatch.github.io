@@ -516,24 +516,17 @@ a:hover{ color: var(--goutte); }
 .pied__contact p a{ text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 .pied__plan li a{ display: flex; }
 .pied__tete{ display: grid; gap: 24px 48px; }
-.pied__marque{ display: flex; align-items: center; gap: 12px; color: var(--texte); font-size: 1.375rem; font-weight: 800; font-stretch: 92%; }
-.pied__marque svg{ width: 36px; height: 36px; }
-.pied__slogan{ margin-top: 10px; color: var(--texte); font-weight: 650; }
 .pied__contact{ display: grid; align-content: start; justify-items: start; }
 .pied__plan{ display: grid; gap: 32px; margin-top: 36px; padding-top: 32px; border-top: 1px solid var(--trait); }
 .pied h2{ margin: 0 0 4px; color: var(--texte); font-size: 1rem; font-weight: 700; line-height: 1.3; }
-.pied__plan ul{ display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); column-gap: 16px; }
+.pied__plan ul{ display: grid; column-gap: 16px; }
 .pied__plan li{ min-width: 0; }
-.pied__plan .pied__clubs{ grid-template-columns: repeat(auto-fill, minmax(min(100%, 7.5rem), 1fr)); gap: 8px; margin-top: 6px; }
+.pied__plan .pied__clubs{ gap: 8px; margin-top: 6px; }
 .pied .pied__club{ display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px 0 11px; border-radius: 999px; background: var(--verre); color: var(--texte); font-weight: 600; }
 .pied .pied__club:hover{ background: var(--verre-fort); color: var(--texte); }
 .pied__legal{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 32px; margin-top: 36px; padding-top: 12px; border-top: 1px solid var(--trait); }
 .pied__legal ul{ display: flex; flex-wrap: wrap; column-gap: 24px; }
 .pied__legal p{ padding: 10px 0; color: var(--texte-discret); font-size: 0.875rem; }
-@media (min-width: 40em) {
-.pied__plan{ grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
-.pied__plan > div:nth-child(2){ grid-column: span 2; }
-}
 @media (min-width: 48em) {
 .pied__tete{ grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
 }
@@ -1126,11 +1119,9 @@ body{ --bandeau: max(2rem, 1.5813rem + 12px); }
 .sb__heure{ font-size: 27px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.5px; }
 .tampon{ display: inline-block; max-width: 100%; margin: 0; padding: 6px 10px 5px; border: 1.5px solid currentColor; border-radius: 6px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; line-height: 1.25; text-transform: uppercase; transform: rotate(-2deg); transform-origin: 0 50%; }
 .tampon--fort{ padding: 8px 14px 7px; border-width: 2px; font-size: 0.9375rem; letter-spacing: 0.04em; }
-/* Le pied : l’objet de la marque, sa phrase écrite dessus en vrai texte (une phrase par ligne, aucune ne se coupe), puis le
-   plan du site. Au téléphone il tient sur un écran, de son haut au bas de sa dernière ligne dégagée du bandeau : le sous-bock
-   et les actions côte à côte, les clubs sur deux lignes au plus, trois plis fermés. Sur un grand écran, les plis sont ouverts
-   d’office. « footer.pied » et « .pied .pied__plan » : plus précis que les règles du pied que plan.css (« Ce soir », la page
-   d’un match) pose encore entre 400 et 959 px, que ce fichier ne change pas. */
+/* Le pied : le sous-bock avec sa phrase en vrai texte, puis le plan. Au téléphone il tient sur un écran (clubs à la ligne,
+   trois plis fermés) ; à l’ordinateur les plis sont ouverts. « footer.pied » et « .pied .pied__plan » l’emportent sur
+   plan.css, qui pose encore des règles du pied entre 400 et 959 px. */
 footer.pied{ padding-top: 16px; padding-bottom: 40px; }
 .pied__tete{ gap: 8px 16px; }
 .pied__signe{ display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
@@ -1152,19 +1143,15 @@ footer.pied{ padding-top: 16px; padding-bottom: 40px; }
 .pied__legal{ margin-top: 4px; padding-top: 4px; }
 .pied__legal p{ padding: 2px 0; }
 @media (max-width: 39.99em) {
-/* « Les matchs » : trois liens sur un rang, sans le titre à l’œil (il reste pour la lecture à voix haute) ; « Clubs » : les
-   pastilles à la ligne, deux rangs, aucune coupée. */
 .pied__plan > div:first-child > h2{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .pied__plan > div:first-child ul{ display: flex; flex-wrap: wrap; column-gap: 18px; }
 .pied__plan > div:nth-child(2){ margin-top: 4px; }
 .pied .pied__plan .pied__clubs{ display: flex; flex-wrap: wrap; gap: 4px 4px; margin-top: 2px; }
 .pied__clubs .pied__club{ padding: 0 8px 0 5px; gap: 5px; font-size: 0.875rem; }
 .pied__plan .pied__pli:first-of-type{ margin-top: 4px; }
-/* La ligne en anglais des pages en anglais : serrée, pour que le pied tienne sur un écran (regarder.css lui laisse 24 px). */
 footer.pied .pied__langue{ margin-bottom: 4px; }
 }
 @media screen and (min-width: 22.5em) and (max-width: 39.99em) {
-/* Le sous-bock à gauche, les actions à sa droite ; l’état, la presse et X sur toute la largeur dessous. */
 .pied__tete{ grid-template-columns: auto minmax(0, 1fr); align-items: center; row-gap: 0; }
 .pied__signe, .pied__contact{ display: contents; }
 .pied__sb{ grid-column: 1; grid-row: 1; }
@@ -1174,7 +1161,6 @@ footer.pied .pied__langue{ margin-bottom: 4px; }
 }
 @container style(--gros: 1) {
 @media screen and (min-width: 22.5em) and (max-width: 39.99em) {
-/* Le texte à 150 % et plus : une colonne, le sous-bock d’abord. */
 .pied__tete{ grid-template-columns: minmax(0, 1fr); align-items: start; }
 .pied__sb, .pied__contact ul, .pied .pied__etat, .pied__contact p{ grid-column: 1; grid-row: auto; }
 .pied__contact ul{ flex-direction: row; }
@@ -1192,21 +1178,16 @@ footer.pied{ padding-top: 48px; padding-bottom: 40px; }
 .pied__legal p{ padding: 10px 0; }
 @supports selector(::details-content) {
 .pied__pli::details-content{ display: block; content-visibility: visible; }
-/* Le titre n’est plus un bouton : sans boîte, il ne prend ni le focus ni le doigt (un contrôle de 20 px qui ne fait rien n’a pas sa place au clavier). */
 .pied__pli summary{ display: contents; }
 .pied__pli summary::after{ content: none; }
 }
 }
-/* Le bas de page, dégagé du bandeau : là où les entrées du menu se fixent au bord de l’écran (22,5 à 45 em de large, quand le
-   navigateur sait le faire), le pied finit au-dessus d’elles et de leur fondu : la hauteur du bandeau (rang, trait, zone basse
-   de l’iPhone), les 4 px dont le fondu le dépasse, le fondu (--fondu, 20 px) et 8 px d’air. Une seule règle, après toutes celles du pied : aucune ne la recouvre (c’est ce que le verdict 21 décembre
-   relevait : « © 2026 Baromatch » sous le bandeau). Sans le bandeau fixe (la barre de la boutique), le pied garde le sien. */
+/* Bas de page dégagé du bandeau fixe et de son fondu (après toutes les règles du pied : aucune ne la recouvre). */
 @supports (animation-timeline: view()) {
 @media screen and (min-width: 22.5em) and (max-width: 44.99em) and (min-height: 25em) {
 body:not(.avec-barre) footer.pied{ padding-bottom: calc(var(--bandeau) + max(4px, var(--zone-basse)) + 4px + var(--fondu) + 8px); }
 }
 }
-/* Le contraste élevé de Windows : le papier du sous-bock et sa phrase gardent leurs couleurs (la phrase est écrite sur lui). */
 @media (forced-colors: active) {
 .pied__sb .sb__carton{ forced-color-adjust: none; background: #E9DFC8; }
 .pied .pied__slogan{ forced-color-adjust: none; }

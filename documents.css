@@ -134,7 +134,7 @@
 .p-choisir .titre__h span:nth-child(2) { margin: 0.02em 0; font-size: 38.7cqi; }
 .p-choisir .titre__h span:nth-child(3) { font-size: 22.95cqi; }
 .accord { --reste: 530px; margin-top: 10px; }
-.accord img { --h: 0.777; --l: max(50vw, min(108cqw, 138cqh)); top: calc((100cqh - var(--l) * var(--h)) / 2); }
+.accord img { --h: 0.777; --l: max(min(50vw, 240px), min(108cqw, 138cqh)); top: calc((100cqh - var(--l) * var(--h)) / 2); }
 .scene .document__chapeau { margin: 0; font-size: 1.0625rem; font-weight: 500; line-height: 1.36; letter-spacing: 0; }
 .nappe__question { margin: 0; }
 .nappe__reponse { container-type: inline-size; margin: 16px 0 0; color: rgba(247, 247, 249, 0.92); text-wrap: pretty; }
@@ -154,7 +154,7 @@
 .p-capitaines .titre__h span:nth-child(2) { font-size: 27.75cqi; }
 .titre__h small { display: block; margin-top: 12px; font-size: 1.25rem; font-weight: 700; font-stretch: 100%; font-variation-settings: normal; line-height: 1.22; letter-spacing: -0.01em; text-wrap: balance; }
 .brassard { --reste: 536px; }
-.brassard img { --h: 0.612; --l: max(56vw, min(118cqw, 160cqh)); top: calc((100cqh - var(--l) * var(--h)) / 2); object-position: 0 50%; }
+.brassard img { --h: 0.612; --l: max(min(56vw, 260px), min(118cqw, 160cqh)); top: calc((100cqh - var(--l) * var(--h)) / 2); object-position: 0 50%; }
 .chap__fort { font-size: 1.625rem; font-weight: 750; line-height: 1.1; letter-spacing: -0.025em; text-wrap: balance; }
 .jamais { margin: 52px calc(-1 * var(--marge)) 0; padding: 24px var(--marge) 26px; background: var(--nuit); color: var(--blanc-nuit); }
 .chap.jamais h2 { padding: 0; border: 0; }

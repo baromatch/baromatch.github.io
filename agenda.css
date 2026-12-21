@@ -18,10 +18,10 @@
 .bloc__encre { position: absolute; left: 2.1%; top: 6%; width: 95.9%; height: auto; mix-blend-mode: multiply; }
 .bloc__encre text { fill: #14151F; font-weight: 800; }
 .bloc__mot { font-size: 26px; letter-spacing: -0.02em; }
-.bloc__numero { font-size: 232px; font-stretch: 78%; font-variation-settings: "opsz" 96; letter-spacing: -0.06em; }
+.bloc__numero { font-size: 232px; font-stretch: 78%; font-variation-settings: "opsz" 96; letter-spacing: -0.015em; }
 .bloc__numero--deux { font-size: 204px; }
-.bloc__heure { font-size: 50px; font-stretch: 78%; font-variation-settings: "opsz" 96; letter-spacing: -0.03em; }
-.bloc__seul { font-size: 92px; font-stretch: 78%; font-variation-settings: "opsz" 96; letter-spacing: -0.04em; }
+.bloc__heure { font-size: 50px; font-stretch: 78%; font-variation-settings: "opsz" 96; letter-spacing: -0.005em; }
+.bloc__seul { font-size: 92px; font-stretch: 78%; font-variation-settings: "opsz" 96; letter-spacing: -0.015em; }
 /* La bande, agrafée deux fois : la lampe accroche le métal. */
 .bloc__bande { left: 18.2%; right: 19.4%; top: 17.6%; height: 10%; border-radius: 2px; box-shadow: 0 1px 0 #F2E8CF, 0 2px 0 #B09664, 0 3px 0 #8C7449, 2px 9px 8px rgba(40, 26, 8, 0.5); }
 .bloc__bande i { position: absolute; top: 40%; width: 12%; height: max(3px, 5%); border-radius: 2px; background: linear-gradient(180deg, #FFFFFF, #B9BCC4 45%, #6F737E); box-shadow: 0 1.5px 1.5px rgba(0, 0, 0, 0.5); }
@@ -29,10 +29,42 @@
 .bloc__bande i:last-child { right: 14%; rotate: -2deg; }
 
 /* ---------- Le plateau : un disque par club, toute la Ligue 1 d’abord ---------- */
-.toute { display: grid; place-items: center; width: 64px; height: 64px; margin-bottom: 6px; border: 2px solid rgba(20, 21, 31, 0.75); border-radius: 50%; background: #E9DFC8; color: var(--nuit); font-size: 1.625rem; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; letter-spacing: -0.03em; line-height: 1; }
-.plateau :is(svg, .toute) { transition: transform 0.24s var(--pose); }
-.plateau a:hover :is(svg, .toute) { transform: translateY(-4px); }
-.plateau a:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.toute { display: grid; place-items: center; width: 64px; height: 64px; margin-bottom: 6px; border: 2px solid rgba(20, 21, 31, 0.75); border-radius: 50%; background: #E9DFC8; color: var(--nuit); font-size: 1.625rem; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; letter-spacing: -0.01em; line-height: 1; }
+/* Le club choisi est le seul allumé : un anneau d’ambre, son disque plus près, son nom souligné à l’encre ; les autres s’éteignent à
+   moitié. Le plateau et les entrées sont dans le même ordre (agenda.mjs) : la k-ième entrée ouverte allume le k-ième disque. Sans
+   choix, toute la Ligue 1, sans éteindre personne. */
+.plateau > li { --allume: 0; }
+.plateau :is(svg, .toute) { margin-bottom: 12px; }
+.feuille:not(:has(.entrees > :target)) .plateau > :first-child,
+.feuille:has(.entrees > :nth-child(1):target) .plateau > :nth-child(1),
+.feuille:has(.entrees > :nth-child(2):target) .plateau > :nth-child(2),
+.feuille:has(.entrees > :nth-child(3):target) .plateau > :nth-child(3),
+.feuille:has(.entrees > :nth-child(4):target) .plateau > :nth-child(4),
+.feuille:has(.entrees > :nth-child(5):target) .plateau > :nth-child(5),
+.feuille:has(.entrees > :nth-child(6):target) .plateau > :nth-child(6),
+.feuille:has(.entrees > :nth-child(7):target) .plateau > :nth-child(7),
+.feuille:has(.entrees > :nth-child(8):target) .plateau > :nth-child(8),
+.feuille:has(.entrees > :nth-child(9):target) .plateau > :nth-child(9),
+.feuille:has(.entrees > :nth-child(10):target) .plateau > :nth-child(10),
+.feuille:has(.entrees > :nth-child(11):target) .plateau > :nth-child(11),
+.feuille:has(.entrees > :nth-child(12):target) .plateau > :nth-child(12),
+.feuille:has(.entrees > :nth-child(13):target) .plateau > :nth-child(13),
+.feuille:has(.entrees > :nth-child(14):target) .plateau > :nth-child(14),
+.feuille:has(.entrees > :nth-child(15):target) .plateau > :nth-child(15),
+.feuille:has(.entrees > :nth-child(16):target) .plateau > :nth-child(16),
+.feuille:has(.entrees > :nth-child(17):target) .plateau > :nth-child(17),
+.feuille:has(.entrees > :nth-child(18):target) .plateau > :nth-child(18),
+.feuille:has(.entrees > :nth-child(19):target) .plateau > :nth-child(19),
+.feuille:has(.entrees > :nth-child(20):target) .plateau > :nth-child(20),
+.feuille:has(.entrees > :nth-child(21):target) .plateau > :nth-child(21),
+.feuille:has(.entrees > :nth-child(22):target) .plateau > :nth-child(22),
+.feuille:has(.entrees > :nth-child(23):target) .plateau > :nth-child(23),
+.feuille:has(.entrees > :nth-child(24):target) .plateau > :nth-child(24) { --allume: 1; }
+.plateau :is(svg, .toute) { border-radius: 50%; box-shadow: 0 0 0 calc(var(--allume) * 3px) var(--papier), 0 0 0 calc(var(--allume) * 7px) var(--ambre), 0 calc(var(--allume) * 5px) calc(var(--allume) * 20px) rgba(255, 177, 61, calc(var(--allume) * 0.7)); transform: scale(calc(1 + var(--allume) * 0.08)); transition: transform 0.24s var(--pose), opacity 0.24s ease-out; }
+.feuille:has(.entrees > :target) .plateau :is(svg, .toute) { opacity: calc(0.42 + var(--allume) * 0.58); }
+.plateau b { text-decoration: underline solid rgba(10, 11, 16, var(--allume)) 2px; text-underline-offset: 3px; }
+.plateau a:hover :is(svg, .toute) { opacity: 1; transform: translateY(-4px); }
+.plateau a:hover b { text-decoration-color: currentColor; }
 
 /* ---------- L’entrée choisie : une seule à la fois, celle de l’adresse (#club-psg) ; sans choix, toute la Ligue 1 ---------- */
 .p-agenda .chap--entree { padding-top: 40px; }

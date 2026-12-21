@@ -51,15 +51,15 @@ test.describe('le bloc du robot dans l’accueil de nuit', () => {
   // Les jours possibles : ce que disent la question et la ligne, lues au téléphone et à l’ordinateur, sans débordement. Un soir sans
   // match, commencé ou fini, elles parlent du prochain, avec son jour : jamais « ce soir » pour le match de demain.
   const JOURS = [
-    { nom: 'des matchs ce soir', maintenant: Date.parse('2026-10-31T17:30:00Z'), garder: (m) => jourUTC(m) !== '2026-10-31' || m.startAt === '2026-10-31T19:45:00.000Z', quand: 'Ce soir', ou: 'ce soir' },
-    { nom: 'aucun match ce soir, le prochain demain', maintenant: Date.parse('2026-10-30T21:30:00Z'), garder: (m) => jourUTC(m) !== '2026-10-30', quand: 'Demain', ou: 'demain' },
-    { nom: 'les matchs de ce soir ont commencé, le prochain demain', maintenant: Date.parse('2026-10-30T21:30:00Z'), garder: () => true, quand: 'Demain', ou: 'demain' },
-    { nom: 'le seul match de ce soir a commencé', maintenant: Date.parse('2026-10-30T21:30:00Z'), garder: (m) => jourUTC(m) !== '2026-10-30' || m.startAt === '2026-10-30T20:05:00.000Z', quand: 'Demain', ou: 'demain' },
-    { nom: 'le match de ce soir est fini', maintenant: Date.parse('2026-10-30T21:30:00Z'), garder: (m) => jourUTC(m) !== '2026-10-30' || m.startAt === '2026-10-30T18:00:00.000Z', quand: 'Demain', ou: 'demain' },
-    { nom: 'des matchs l’après-midi, aucun le soir', maintenant: Date.parse('2026-10-31T19:00:00Z'), garder: (m) => jourUTC(m) !== '2026-10-31' || m.startAt < '2026-10-31T15:00', quand: 'Demain', ou: 'demain' },
+    { nom: 'des matchs ce soir', maintenant: Date.parse('2026-10-31T17:30:00Z'), garder: (m) => jourUTC(m) !== '2026-10-31' || m.startAt === '2026-10-31T19:45:00.000Z', quand: 'ce soir', ou: 'ce soir' },
+    { nom: 'aucun match ce soir, le prochain demain', maintenant: Date.parse('2026-10-30T21:30:00Z'), garder: (m) => jourUTC(m) !== '2026-10-30', quand: 'demain', ou: 'demain' },
+    { nom: 'les matchs de ce soir ont commencé, le prochain demain', maintenant: Date.parse('2026-10-30T21:30:00Z'), garder: () => true, quand: 'demain', ou: 'demain' },
+    { nom: 'le seul match de ce soir a commencé', maintenant: Date.parse('2026-10-30T21:30:00Z'), garder: (m) => jourUTC(m) !== '2026-10-30' || m.startAt === '2026-10-30T20:05:00.000Z', quand: 'demain', ou: 'demain' },
+    { nom: 'le match de ce soir est fini', maintenant: Date.parse('2026-10-30T21:30:00Z'), garder: (m) => jourUTC(m) !== '2026-10-30' || m.startAt === '2026-10-30T18:00:00.000Z', quand: 'demain', ou: 'demain' },
+    { nom: 'des matchs l’après-midi, aucun le soir', maintenant: Date.parse('2026-10-31T19:00:00Z'), garder: (m) => jourUTC(m) !== '2026-10-31' || m.startAt < '2026-10-31T15:00', quand: 'demain', ou: 'demain' },
     // Le bloc d’hier soir, lu le lendemain (le robot est en retard) : le jour se compte de l’heure du visiteur.
-    { nom: 'le bloc d’hier, lu un soir sans match', maintenant: Date.parse('2026-10-30T21:30:00Z'), lu: Date.parse('2026-10-31T19:00:00Z'), garder: (m) => !['2026-10-31', '2026-11-01'].includes(jourUTC(m)), quand: 'Lundi', ou: 'lundi' },
-    { nom: 'le prochain plus tard dans la semaine', maintenant: Date.parse('2026-10-31T07:00:00Z'), garder: (m) => !['2026-10-31', '2026-11-01'].includes(jourUTC(m)), quand: 'Lundi', ou: 'lundi' },
+    { nom: 'le bloc d’hier, lu un soir sans match', maintenant: Date.parse('2026-10-30T21:30:00Z'), lu: Date.parse('2026-10-31T19:00:00Z'), garder: (m) => !['2026-10-31', '2026-11-01'].includes(jourUTC(m)), quand: 'lundi', ou: 'lundi' },
+    { nom: 'le prochain plus tard dans la semaine', maintenant: Date.parse('2026-10-31T07:00:00Z'), garder: (m) => !['2026-10-31', '2026-11-01'].includes(jourUTC(m)), quand: 'lundi', ou: 'lundi' },
     { nom: 'aucun match', maintenant: Date.parse('2026-10-31T07:00:00Z'), garder: () => false, quand: null, ou: 'ce soir' },
   ];
   for (const jour of JOURS) {
@@ -362,16 +362,19 @@ test.describe('« Maintiens » pour garder ta place (un exemple)', () => {
     await ouvrirVivant(page, 1440, 900);
     await page.evaluate(() => document.querySelector('[data-tenir]').scrollIntoView({ block: 'center', behavior: 'instant' }));
     await page.waitForTimeout(300);
+    // L’horloge de la page à la main : sur une machine chargée, une attente de 400 ms en durait plus de 1 400.
+    await page.clock.install();
+    await page.clock.pauseAt(Date.now() + 60_000);
     const b = await garde(page).boundingBox();
     await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
     await page.mouse.down();
-    await page.waitForTimeout(400);
+    await page.clock.runFor(1300);
     expect(await garde(page).evaluate((g) => g.classList.contains('se-remplit'))).toBe(true);
     await page.mouse.move(b.x + b.width / 2, b.y + b.height + 120);
     expect(await garde(page).evaluate((g) => g.classList.contains('se-remplit'))).toBe(false);
-    await page.waitForTimeout(1500);
+    await page.clock.runFor(3000);
     await page.mouse.up();
-    await page.waitForTimeout(200);
+    await page.clock.runFor(200);
     await expect(garde(page)).toHaveText('Maintiens pour garder ta place');
     expect(await page.locator('[data-place]').evaluate((p) => p.classList.contains('est-gardee'))).toBe(false);
     await expect.poll(() => taPlace(page)).toEqual([0, 0]);
@@ -725,7 +728,7 @@ test.describe('l’inscription, les étiquettes « Exemple », le texte agrandi,
     // La demande a son titre, juste au-dessus d’elle, à l’écran quand on arrive du premier écran.
     await expect(page.locator('.souvenir__demande')).toHaveText('Me prévenir');
     await expect(formulaire.locator('button[type="submit"]')).toHaveText('Me prévenir');
-    await page.getByRole('link', { name: 'Me prévenir' }).click();
+    await page.getByRole('link', { name: 'Me prévenir', exact: true }).click();
     await expect(formulaire.locator('#attente-mail')).toBeInViewport();
     await expect(page.locator('.souvenir__demande')).toBeInViewport();
   });
@@ -734,7 +737,7 @@ test.describe('l’inscription, les étiquettes « Exemple », le texte agrandi,
     const envois = [];
     await page.route('https://formspree.io/**', (route) => { envois.push({ url: route.request().url(), corps: route.request().postData() }); route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }); });
     await page.goto('/');
-    await page.getByRole('link', { name: 'Me prévenir' }).click();
+    await page.getByRole('link', { name: 'Me prévenir', exact: true }).click();
     await page.locator('#attente-mail').fill('fan.invente@example.com');
     await page.locator('#attente button[type="submit"]').click();
     await expect(page.locator('#attente-retour')).toContainText('fan.invente@example.com');
@@ -777,6 +780,35 @@ test.describe('l’inscription, les étiquettes « Exemple », le texte agrandi,
       }
     });
   }
+
+  // Relevé par le premier jury du site entier : à 18:42 l’étiquette couvrait l’horloge, puis les deux couvraient un numéro de la ville.
+  test('à l’ordinateur : l’étiquette, puis l’horloge à 12 px, sur une seule ligne au bord droit de la colonne, à la même place d’une scène à l’autre, jamais sur un numéro de la ville', async ({ page }) => {
+    for (const [largeur, hauteur] of [[1440, 900], [1280, 720], [1920, 1080]]) {
+      await ouvrirVivant(page, largeur, hauteur);
+      const places = [];
+      for (let k = 0; k < 5; k += 1) {
+        const lu = await page.evaluate(async (i) => {
+          const carte = document.querySelectorAll('.chapitre .recit')[i].getBoundingClientRect();
+          scrollTo({ top: carte.top + scrollY + carte.height / 2 - innerHeight / 2, behavior: 'instant' });
+          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))));
+          const [e, h] = ['.soiree__exemple', '.horloge'].map((s) => document.querySelector(s).getBoundingClientRect());
+          const haut = Math.min(e.top, h.top), bas = Math.max(e.bottom, h.bottom);
+          const dessous = [...document.querySelectorAll('.cite b')].filter((n) => { const r = n.getBoundingClientRect(); return r.width > 0 && r.left < h.right && r.right > e.left && r.top < bas && r.bottom > haut; }).map((n) => n.textContent);
+          return { ecart: h.left - e.right, ligne: Math.abs((e.top + e.bottom - h.top - h.bottom) / 2), bord: Math.abs(h.right - (document.documentElement.clientWidth - carte.left)), x: Math.round(e.left), y: Math.round(e.top), dessous };
+        }, k);
+        expect(lu.ecart, `${largeur} px, scène ${k + 1} : l’écart`).toBeGreaterThanOrEqual(11);
+        expect(lu.ecart, `${largeur} px, scène ${k + 1} : l’écart`).toBeLessThanOrEqual(13);
+        expect(lu.ligne, `${largeur} px, scène ${k + 1} : une seule ligne`).toBeLessThanOrEqual(1);
+        expect(lu.bord, `${largeur} px, scène ${k + 1} : au bord de la colonne`).toBeLessThanOrEqual(1);
+        expect(lu.dessous, `${largeur} px, scène ${k + 1} : un numéro de la ville dessous`).toEqual([]);
+        places.push([lu.x, lu.y]);
+      }
+      // À 18:42, le groupe monte encore avec la page ; ensuite il ne bouge plus.
+      expect(new Set(places.slice(1).map(String)).size, `${largeur} px : ${places.join(' / ')}`).toBe(1);
+      expect(places[0][0]).toBe(places[1][0]);
+      await page.goto('about:blank');
+    }
+  });
 
   // 5 et 7. À 360 px et 200 % : « Me prévenir » entier au premier écran ; les phrases ne se coupent pas en leur milieu.
   test('à 360 px et 200 % : « Me prévenir » au premier écran ; « 21:00. Tu y es. » se coupe au point', async ({ page }) => {
@@ -945,6 +977,25 @@ for (const [nom, retard] of [['appliquée dès qu’elle arrive', 0], ['redemand
       });
     }
   }
+}
+
+// Rechargée (ou rouverte par le téléphone), la page revient où l’on était : le récit, plus court avant sa feuille, la rendait
+// jusqu’à 1 300 px plus haut. À trois endroits : dans le récit, au formulaire, tout en bas.
+for (const [ou, viser] of [['dans le récit, à 20:15', '[data-place]'], ['au formulaire', '#attente'], ['tout en bas', '.pied']]) {
+  test(`390 px : rechargée ${ou}, la page revient où l’on était`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await attendreLeRecit(page);
+    await page.locator(viser).evaluate((e) => e.scrollIntoView({ block: 'end', behavior: 'instant' }));
+    const y = await page.evaluate(() => scrollY);
+    expect(y).toBeGreaterThan(1000);
+    // La place se note 200 ms après le dernier défilement.
+    await expect.poll(() => page.evaluate(() => history.state?.y)).toBe(y);
+    await page.reload();
+    await attendreLeRecit(page);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(y - 3);
+    expect(await page.evaluate(() => scrollY)).toBeLessThan(y + 3);
+  });
 }
 
 // Un lecteur qui remonte pendant que le script du récit arrive garde sa place : seule la hauteur gagnée se corrige.

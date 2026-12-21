@@ -65,7 +65,7 @@ const affiche = (match, avecPage) => {
   return avecPage ? `\n<a class="devanture__affiche j7" href="${cheminDuMatch(match)}">${dessin}</a>` : `\n<div class="devanture__affiche j7">${dessin}</div>`;
 };
 
-// « Gratuite · d’abord à Paris · en test sur iPhone et Android » : la ligne de l’accueil (appli.json), selon marque.json.
+// « On t’écrit quand l’appli ouvre dans ta ville. Gratuite, en test sur iPhone et Android. » : la ligne de l’accueil (appli.json), selon marque.json.
 const ETAT_DE_L_APPLI = TEXTES_DE_L_APPLI.phrases.find((p) => p.nom === 'l’accueil : l’état, sous l’action');
 // Les liens des magasins tels que la page les emploie (appel, gabarits.mjs) : sans les revérifier, pour qu’une adresse
 // inattendue n’arrête pas la fabrication des pages (la commande du cadre, elle, la refuse).

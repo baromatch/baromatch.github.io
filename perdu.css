@@ -15,6 +15,18 @@ html:not(.est-tablee, .est-demande, .est-bar) .perdu__introuvable, .est-tablee .
 .visages .scene__fixe::before, :is(.est-tablee, .est-demande) .visages::before { content: ""; position: absolute; inset: -16rem -50vw 0; z-index: -1; background: radial-gradient(44vh 27vh at 34% calc(16rem - var(--tete) + 13vh), rgba(255, 226, 180, 0.13), rgba(255, 226, 180, 0)), radial-gradient(max(62vh, 47vw) 58vh at 48% calc(16rem - var(--tete) + 36vh), rgba(10, 11, 16, 0) 10%, rgba(10, 11, 16, 0.32) 42%, rgba(10, 11, 16, 0.76) 72%, var(--nuit) 100%), var(--bois) 50% -110px / var(--planche) auto var(--nuit); }
 :is(.est-tablee, .est-demande) .visages::before { inset: -16rem 0 0; }
 
+/* La feuille monte plus vite que la scène : le titre sort par le haut avant qu’elle ne l’atteigne (jamais un mot à moitié couvert), et
+   la lampe baisse. La scène s’arrête au bord de la feuille : rien ne repasse dessous. */
+.visages .scene { clip-path: inset(-20rem -100vw 0); }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .visages .scene .scene__fixe { animation-name: suivre; }
+    .visages .scene .scene__fixe::after { content: ""; position: absolute; inset: -16rem -100vw 0; z-index: 5; background: var(--nuit); opacity: 0; pointer-events: none; animation: eteindre linear both; animation-timeline: --scene; animation-range: exit 26% exit 72%; }
+  }
+}
+@keyframes suivre { to { transform: translateY(min(35%, 35svh)); } }
+@keyframes eteindre { to { opacity: 1; } }
+
 /* Les lettres du titre, étroites et grasses, comme sur toute page de carton. */
 :is(.perdu__titre, .tablee__titre, .demande__titre, .bar-lien__titre, .tablee__carte dd, .demande__carte dd, .tablee__vote-nom) { font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; letter-spacing: -0.03em; }
 /* En petit, les lettres respirent un peu plus. */
@@ -174,7 +186,7 @@ html:not([data-tablee], [data-demande]) .pose :is(.tablee__etat, .demande__etat)
   /* La photo du carton s’efface : le sous-bock devient un cercle, et ses mots prennent la couleur du système, sans se multiplier. */
   .rond { border: 2px solid CanvasText; }
   .rond::before, .rond::after { content: none; }
-  .rond .encre, :is(.perdu__titre, .bar-lien__titre) { mix-blend-mode: normal; }
+  .rond .encre, .visages :is(.perdu__titre, .bar-lien__titre) { mix-blend-mode: normal; }
   .rond text { fill: CanvasText; }
   .rond circle { stroke: CanvasText; }
   .pose { border: 1px solid CanvasText; }

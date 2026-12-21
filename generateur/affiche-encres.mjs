@@ -28,7 +28,7 @@ const DISQUES = { a: [L / 2 - DX, MILIEU - DY], b: [L / 2 + DX, MILIEU + DY] };
 // Les bords d’un disque à cette hauteur : [gauche, droite].
 const bords = (cote, y) => { const [cx, cy] = DISQUES[cote]; const demi = Math.sqrt(Math.max(0, RAYON ** 2 - (y - cy) ** 2)); return [cx - demi, cx + demi]; };
 
-const SERRE = -0.03; // l’espacement des lettres de l’affiche, comme sur la page
+const SERRE = -0.005; // l’espacement des lettres de l’affiche, comme sur la page
 const SERRE_PETIT = -0.008;
 const CAPITALE = 0.66;
 const MARGE = 44;

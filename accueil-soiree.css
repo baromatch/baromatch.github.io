@@ -121,15 +121,15 @@
 .soiree:has(.est-gardee) .toi--halo { transform: translateY(-2.6em) scale(1.1); }
 .soiree:has(.est-gardee) .toi--rai { transform: scaleY(1); }
 /* Sous ta main, la feuille s’efface : la ville et ton bar sont derrière, où que tu tiennes le bouton. */
-.recit > *, .recit::before, .recit::after { transition: opacity 0.3s linear; }
+.recit > :where(:not(.tenir)), .recit::before, .recit::after { transition: opacity 0.3s linear; }
 .recit:has(> .tenir.se-remplit) > :not(.tenir), .recit:has(> .tenir.se-remplit)::before { opacity: 0; }
 .recit > .tenir { background: var(--papier); }
 /* Les deux films : leur image fixe d’abord (leur première image), le film par-dessus quand il joue. */
 .film3d.joue video, .film3d.vu video { opacity: 1; }
 
 
-/* Le premier écran finit dans la nuit : la table en ressort ici. */
-.soiree::before { content: ""; position: absolute; inset: 0 0 auto; height: 220px; z-index: 0; pointer-events: none; background: linear-gradient(var(--nuit), rgba(10, 11, 16, 0)); }
+/* Le premier écran finit dans la nuit : la table en ressort ici, sous la ville et l’horloge, et y retourne en bas. */
+.ciel::before { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--nuit), rgba(10, 11, 16, 0) 240px calc(100% - 130px), var(--nuit)); }
 .soiree > :not(.ciel) { position: relative; z-index: 1; }
 
 /* ---------- Vivant : le plan épinglé derrière le récit, qui s’allume au défilement ---------- */
@@ -140,6 +140,8 @@
   .est-vivante { view-timeline: --soiree block; overflow: clip; }
   /* L’étiquette et l’horloge restent aux coins de la ville ; les cartes des heures passent devant, jamais dessous. */
   .est-vivante .soiree__exemple { position: sticky; top: max(12px, env(safe-area-inset-top)); z-index: 1; margin-bottom: -34px; }
+  /* Sur une ligne, son milieu est celui des volets. */
+  @media (min-width: 371px) { html:not(.grand) .est-vivante .soiree__exemple { top: calc(max(12px, env(safe-area-inset-top)) + 4px); margin-bottom: calc(-1.2 * 0.8125rem - 26px); } }
   .est-vivante .chapitre { z-index: 2; }
   /* Une feuille arrive dessus : les deux s’effacent ensemble, avant elle (accueil-soiree.js), et reviennent avec la ville. */
   .est-vivante :is(.soiree__exemple, .horloge) { transition: opacity 0.16s linear; }
@@ -162,6 +164,7 @@
   @supports (animation-timeline: view()) {
     .est-vivante .ciel__cam { animation: approche linear both; animation-timeline: --soiree; animation-range: contain 0% contain 100%; }
     .est-vivante .rai { animation: allume linear both; animation-timeline: --soiree; }
+    .est-vivante .ciel::before { animation: partir linear both; animation-timeline: --soiree; animation-range: contain 0% contain 6%; }
     .est-vivante .k0 { animation-range: contain 15.5% contain 17.5%; }
     .est-vivante .k1 { animation-range: contain 17% contain 18.4%; }
     .est-vivante .k2 { animation-range: contain 18.2% contain 19.6%; }
@@ -192,8 +195,8 @@
     .est-vivante .recit__etape time { font-size: min(6rem, 13svh); }
     .est-vivante .chapitre--envoi .recit__titre { font-size: min(5rem, 5.4vw); }
     .tenir { padding-inline: 20px; font-size: 1rem; }
-    /* L’étiquette passe à droite, sous l’horloge : les feuilles, à gauche, ne les croisent jamais. */
-    .est-vivante .soiree__exemple { top: 56px; margin: 56px var(--marge) -34px auto; }
+    /* L’étiquette, puis l’horloge, au bord droit de la colonne (accueil-nuit.css), à la même place dans les cinq scènes : les feuilles, à
+       gauche, ne les croisent jamais, et la ville passe dessous. */
     /* Les cartes y sont moins hautes que l’écran : 19:30 arrive plus tôt, les lumières aussi. */
     .est-vivante .k0 { animation-range: contain 15% contain 19%; }
     .est-vivante .k1 { animation-range: contain 18% contain 20%; }
@@ -210,6 +213,7 @@
   }
 }
 @keyframes allume { from { opacity: 0; } }
+@keyframes partir { to { opacity: 0; } }
 @keyframes volet { from { transform: rotateX(-90deg); } }
 /* Au téléphone : la ville entière, éteinte, au-dessus de la feuille de 18:42 ; seule au milieu de l’écran quand elle s’allume ; puis
    on s’approche de ton bar. Elle dépasse des feuilles, posées devant elle. */
@@ -225,13 +229,14 @@
   90% { transform: translate3d(62vw, 36svh, 0) scale(1) rotate(3deg); }
   100% { transform: translate3d(66vw, 17svh, 0) scale(1) rotate(3deg); }
 }
+/* À l’ordinateur, la ville reste sous l’étiquette et l’horloge : aucun numéro derrière elles, l’écran bas et large compris. */
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) {
   @keyframes approche {
-    0% { transform: translate3d(88vw, 50svh, 0) scale(0.54) rotate(-3deg); }
-    30% { transform: translate3d(86vw, 48svh, 0) scale(0.62); }
-    46% { transform: translate3d(83vw, 47svh, 0) scale(0.74) rotate(1deg); }
-    66% { transform: translate3d(82vw, 48svh, 0) scale(0.86) rotate(2deg); }
-    100% { transform: translate3d(80vw, 50svh, 0) scale(1) rotate(3deg); }
+    0% { transform: translate3d(88vw, 52svh, 0) scale(0.54) rotate(-3deg); }
+    30% { transform: translate3d(86vw, calc(48svh + 24px), 0) scale(0.62); }
+    46% { transform: translate3d(83vw, calc(47svh + 52px), 0) scale(0.74) rotate(1deg); }
+    66% { transform: translate3d(82vw, max(48svh + 60px, 28vw + 56px), 0) scale(0.86) rotate(2deg); }
+    100% { transform: translate3d(80vw, max(50svh + 92px, 34vw + 56px), 0) scale(1) rotate(3deg); }
   }
 }
 
@@ -260,10 +265,10 @@ html.grand .recit { max-width: none; }
 }
 /* Mouvement réduit : rien d’épinglé, le pass allumé d’emblée (rien ne manque à l’image fixe), des fondus courts. */
 @media (prefers-reduced-motion: reduce) {
-  .ecran--apres, .tenir__liq, .tenir.se-remplit .tenir__liq, .film3d__cadre video { transition-duration: 0.15s; }
+  .ecran--apres, .tenir__liq, .tenir.se-remplit .tenir__liq, .film3d__cadre video, .recit > :where(:not(.tenir)), .recit::before, .recit::after { transition-duration: 0.15s; }
   .ecran--apres { opacity: 1; }
   .ecran__attend { display: none; }
-  .soiree .toi { transition: opacity 0.15s linear; }
+  .toi { transition: opacity 0.15s linear !important; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .soiree__exemple { background: var(--nuit); }

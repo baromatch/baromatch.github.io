@@ -96,3 +96,42 @@ test('en couleurs forcées, le titre se lit : la couleur du système, posée sur
   expect(lu.encre).toBe(lu.systeme);
   await expect(page.locator('a.perdu__accueil')).toBeVisible();
 });
+
+// Le sous-bock vierge rejoint celui de la page suivante (styles.css, le passage d’une page à l’autre) : un seul élément visible
+// porte ce nom, sinon le navigateur annule le passage ; aucun avec « réduire les animations ».
+test('le sous-bock vierge voyage vers la page suivante : un seul porte ce nom, aucun avec « réduire les animations »', async ({ page }) => {
+  await page.goto('/une-adresse-qui-n-existe-pas/');
+  const nommes = () => page.evaluate(() => [...document.querySelectorAll('*')].filter((e) => getComputedStyle(e).viewTransitionName !== 'none' && e.checkVisibility()).map((e) => getComputedStyle(e).viewTransitionName).filter((n) => n !== 'root').sort());
+  expect(await nommes()).toEqual(['logo', 'sous-bock']);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await nommes()).toEqual([]);
+});
+
+// À l’ordinateur, la feuille est plus courte que la scène : en défilant, le bas du sous-bock ressortait sous elle, coupé net par le
+// pied de page (le premier jury, 21 décembre 2026). La scène s’arrête au bord de la feuille.
+for (const [largeur, hauteur] of [[1440, 900], [390, 844]]) {
+  test(`en défilant à ${largeur} px, rien de la scène ne ressort sous la feuille`, async ({ page }) => {
+    await page.setViewportSize({ width: largeur, height: hauteur });
+    await page.goto('/une-adresse-qui-n-existe-pas/');
+    await page.evaluate(() => document.fonts.ready);
+    const lu = await page.evaluate(async () => {
+      const feuille = document.querySelector('.perdu__introuvable .feuille');
+      const ressort = [];
+      let lectures = 0;
+      for (let y = 0; y <= document.documentElement.scrollHeight - innerHeight; y += 40) {
+        window.scrollTo({ top: y, behavior: 'instant' });
+        await new Promise((suite) => requestAnimationFrame(() => requestAnimationFrame(suite)));
+        const bas = feuille.getBoundingClientRect().bottom;
+        for (const x of [0.2, 0.35, 0.5]) for (const plus of [4, 20, 36]) {
+          if (bas + plus < 0 || bas + plus >= innerHeight) continue;
+          lectures += 1;
+          const dessous = document.elementFromPoint(innerWidth * x, bas + plus);
+          if (dessous && dessous.closest('.scene')) ressort.push(`${y} px : ${dessous.className}`);
+        }
+      }
+      return { lectures, ressort };
+    });
+    expect(lu.lectures).toBeGreaterThan(20);
+    expect(lu.ressort).toEqual([]);
+  });
+}

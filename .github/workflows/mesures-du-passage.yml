@@ -10,7 +10,7 @@ jobs:
   mesurer:
     if: contains(github.event.head_commit.message, '[mesures]')
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
@@ -28,4 +28,12 @@ jobs:
           node-version: 22
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
-      - run: node tests/outils/lighthouse-familles.mjs ${{ matrix.pages }}
+      - name: Après (cette branche)
+        run: node tests/outils/lighthouse-familles.mjs ${{ matrix.pages }}
+      - name: Avant (main, en ligne)
+        run: |
+          git fetch --depth 1 origin main
+          git worktree add ../avant FETCH_HEAD
+          cp tests/outils/lighthouse-familles.mjs ../avant/tests/outils/
+          ln -s "$PWD/node_modules" ../avant/node_modules
+          cd ../avant && node tests/outils/lighthouse-familles.mjs ${{ matrix.pages }}

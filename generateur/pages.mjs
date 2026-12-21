@@ -112,9 +112,10 @@ const parHeureEtLieu = (a, b) => a.match.debut - b.match.debut || a.match.slug.l
   || a.bar.nom.localeCompare(b.bar.nom, 'fr');
 
 // afficheDuBar : le lien de la page d’un bar vers son affiche à imprimer (affiche.mjs), quand les affiches sont écrites ;
-// afficheDeLaSemaine : de même, le lien de la semaine vers l’affiche de ses matchs.
+// afficheDeLaSemaine : de même, le lien de la semaine vers l’affiche de ses matchs ; feuilleDuPatron : l’adresse de la feuille à
+// laisser au patron d’un bar, quand elle est écrite (feuilleDuPatronEcrite) : une ville sans bar y mène.
 export const fabriquerLesPages = ({
-  donnees, contenu, cadre, avecPresse = false, anciens = { matchs: [], bars: [] }, images = false, afficheDuBar = null, afficheDeLaSemaine = null,
+  donnees, contenu, cadre, avecPresse = false, anciens = { matchs: [], bars: [] }, images = false, afficheDuBar = null, afficheDeLaSemaine = null, feuilleDuPatron = null,
   placesDe = () => null,
 }) => {
   const { maintenant } = donnees;
@@ -404,7 +405,7 @@ ${enPli(commentCaMarche(textes, marque))}
       : pageWeb({ chemin, titre: titrePage, description: desc });
     const corps = corpsDeLaVille(ville, {
       titre: remplir(textes.ville.titre, { ville: nomVille }), textes, marque, clubs: contenu.clubs, clesAvecBars, faq, fil: fil(etapes), quandCourt,
-      groupes: grouperParLieu(ville.bars, (b) => b), aVenir, maintenant, aUnePage, clubsAvecPage, lienCeSoir,
+      groupes: grouperParLieu(ville.bars, (b) => b), aVenir, maintenant, aUnePage, clubsAvecPage, lienCeSoir, feuilleDuPatron,
       // Ses clubs, chacun vers sa page : « Les matchs du PSG ».
       pagesDesClubs: (ville.guide?.clubs ?? []).map((cle) => laPageDuClub(cle)).filter(Boolean),
       // Ses arrondissements, chacun vers sa page (Paris : quartiers.mjs ; rien pour une autre ville).
@@ -442,7 +443,7 @@ ${enPli(commentCaMarche(textes, marque))}
       type: 'villes', cle: 'villes', date: null, chemin, indexable, titre: titrePage, description: desc,
       jsonld: [pageWeb({ type: 'CollectionPage', chemin, titre: titrePage, description: desc }), filDAriane(etapes)],
       piece: 'villes', feuilles: FEUILLES_D_UNE_AUTRE_VILLE,
-      corps: corpsDesVilles(liste, { textes, marque, clubs: contenu.clubs, titre: textes.villes.titre, fil: fil(etapes), clesAvecBars, aVenir }),
+      corps: corpsDesVilles(liste, { textes, marque, clubs: contenu.clubs, titre: textes.villes.titre, fil: fil(etapes), clesAvecBars, aVenir, maintenant }),
     });
   }
 

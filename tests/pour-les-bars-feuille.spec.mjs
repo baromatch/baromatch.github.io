@@ -5,6 +5,7 @@
 // (pour-les-bars-formulaire, pour-les-bars.spec).
 import { test, expect } from '@playwright/test';
 import { laPoliceEstLa } from './outils/attente.mjs';
+import { lirePng } from './outils/pixels-peints.mjs';
 
 const PAGE = '/pour-les-bars.html';
 // Des mots qui poussent à boire : aucun, ni dans le tableau, ni sur l’affiche.
@@ -43,8 +44,8 @@ test.describe('le premier écran : la devanture, la promesse, le bouton, la conf
     });
   }
 
-  for (const [largeur, hauteur] of [[1366, 768], [1440, 900]]) {
-    test(`à ${largeur} × ${hauteur} : le titre à 72 px au moins sur deux lignes ; la devanture, le bouton et les trois faits dans l’écran`, async ({ page }) => {
+  for (const [largeur, hauteur] of [[1280, 800], [1366, 768], [1440, 900], [1920, 1080]]) {
+    test(`à ${largeur} × ${hauteur} : le titre à 72 px au moins sur deux lignes ; la devanture entière, le bouton et les trois faits dans l’écran`, async ({ page }) => {
       await ouvrir(page, largeur, hauteur);
       const titre = await page.locator('h1').evaluate((h1) => ({ taille: parseFloat(getComputedStyle(h1).fontSize), lignes: [...h1.querySelectorAll('span')].map((s) => Math.round(s.getBoundingClientRect().height / parseFloat(getComputedStyle(s).lineHeight))) }));
       expect(titre.taille).toBeGreaterThanOrEqual(72);
@@ -56,6 +57,14 @@ test.describe('le premier écran : la devanture, la promesse, le bouton, la conf
       expect(devanture.droite - devanture.gauche).toBeGreaterThanOrEqual(600);
       expect(devanture.gauche).toBeGreaterThanOrEqual((await boite(page, '.ouverture-bars__texte')).gauche + 480);
       expect(devanture.bas, 'l’enseigne et la salle sont dans l’écran').toBeLessThanOrEqual(hauteur + 60);
+      // Entière, son toit compris (22 décembre 2026) : coupée de quelques pixels par le bord de la fenêtre, elle avait l’air d’une erreur.
+      // Lu sur l’écran peint : les 40 derniers pixels à droite sont de la nuit, du menu au bas de la photo ; puis vient la devanture.
+      const depuis = 90;
+      const bande = lirePng(await page.screenshot({ clip: { x: largeur - 120, y: depuis, width: 120, height: Math.min(devanture.bas, hauteur) - depuis } }));
+      const clairs = Array.from({ length: bande.largeur }, () => 0);
+      for (let i = 0; i < bande.pixels.length; i += 4) if (Math.max(bande.pixels[i], bande.pixels[i + 1], bande.pixels[i + 2]) > 60) clairs[(i / 4) % bande.largeur] += 1;
+      expect(clairs.slice(-40).reduce((a, b) => a + b, 0), 'de la nuit à droite de la devanture').toBe(0);
+      expect(clairs.slice(0, 80).reduce((a, b) => a + b, 0), 'la devanture va jusque-là, en grand').toBeGreaterThan(200);
       // Une seule soirée d’exemple : une salle, une heure de démonstration.
       await expect(page.locator('.salle')).toHaveCount(1);
       await expect(page.locator('.salle-soir__heure')).toHaveCount(1);

@@ -44,7 +44,7 @@
   "sansSoiree": "Aucune soirée annoncée cette semaine dans le {arr} pour l’instant.",
   "sansMatch": "Aucun match annoncé ces sept prochains jours.",
   "tousLesMatchs": "Tous les matchs de la semaine",
-  "titreArrondissements": "{ville}, quartier par quartier",
+  "titreArrondissements": "Les {nombre} arrondissements",
   "titreVoisins": "Autour du {arr}",
   "voisins": "Le {arr}, c’est {quartiers}. Il touche {voisins}.",
   "barsDuVoisin": "{bars} dans le {arr}",

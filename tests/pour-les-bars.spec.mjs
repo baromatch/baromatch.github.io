@@ -1418,8 +1418,12 @@ test.describe('le mouvement', () => {
       await page.goto(PAGE);
       if (options.javaScriptEnabled === false) {
         expect(await salle(page), JSON.stringify(options)).toEqual(A_21_H);
-        // Sans script, les boutons sont là, inactifs : rien ne les branche.
+        // Sans script, les boutons sont dans le HTML, inactifs : rien ne les branche. La page n’invite donc pas à les essayer : ni la
+        // ligne « Essaie », ni eux, ne se montrent.
         await expect(page.locator('.salle-soir__commandes button:not([disabled])')).toHaveCount(0);
+        await expect(page.locator('.salle-soir__commandes')).toBeHidden();
+        await expect(page.locator('.salle-soir__essai')).toBeHidden();
+        await expect(page.locator('.salle-soir__legende')).toBeVisible();
         await contexte.close();
         continue;
       }

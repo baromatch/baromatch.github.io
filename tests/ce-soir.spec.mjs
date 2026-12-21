@@ -359,8 +359,10 @@ test('un grand soir : les trois prochains sur la table, tous les autres en tête
   expect(lignes.every((x) => /^\d\d:\d\d$/.test(x.quand))).toBe(true);
   expect((liste.match(/<li class="meme-heure">/g) ?? []).length).toBe(lignes.length - new Set(lignes.map((x) => x.quand)).size);
   // La liste suit la scène tout de suite : rien d’autre que la bande de tête de la feuille entre les deux.
-  const entre = p.contenu.slice(p.contenu.indexOf('</section>', p.contenu.indexOf('scene--soir')), p.contenu.indexOf('id="titre-matchs"'));
-  expect(texteVisible(entre).replace(/\s+/g, ' ').trim()).toMatch(/^Accueil Ce soir$/);
+  const finDeLaScene = p.contenu.indexOf('</section>', p.contenu.indexOf('scene--soir')) + '</section>'.length;
+  const debutDeLaListe = p.contenu.indexOf('<section class="chap regarder-section regarder-programme');
+  expect(debutDeLaListe).toBeGreaterThan(finDeLaScene);
+  expect(lu(p.contenu.slice(finDeLaScene, debutDeLaListe))).toBe('Accueil Ce soir');
 });
 
 test('« Les matchs du jour » dès qu’un match du jour est avant 17 h ; « de ce soir » sinon, dans le titre de la page aussi', async () => {

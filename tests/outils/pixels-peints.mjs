@@ -12,7 +12,8 @@
 // { grandTexte: 'à l’encre' } : un texte en très grand (24 px et plus) est composé serré (une hauteur de ligne de 0,74 à 1) : sa boîte
 // déborde sur ses voisins, un filet, le bord d’une photo, qui ne sont pas derrière ses lettres. Ces lignes-là se mesurent alors sur
 // les seuls pixels que leurs lettres couvrent, trouvés en comparant la photo du texte à celle où il est caché ; une ligne dont aucune
-// lettre ne se voit est rendue à 1:1. Les petits textes gardent la règle la plus stricte, toute leur boîte.
+// lettre ne se voit est rendue à 1:1. De même pour un petit texte composé aussi serré (le « e » de « 11e »). Les autres petits textes
+// gardent la règle la plus stricte, toute leur boîte.
 import { inflateSync } from 'node:zlib';
 import { TOUJOURS_HORS_JEU } from './textes-peints.mjs';
 
@@ -126,6 +127,7 @@ const lireLesLignes = (nuit) => {
         quoi: `${element.tagName.toLowerCase()}${element.className && typeof element.className === 'string' ? `.${element.className.split(' ')[0]}` : ''} « ${texte.textContent.trim().slice(0, 28)} »`,
         couleur: { r, v, b, a: a * opacite },
         taille: parseFloat(getComputedStyle(element).fontSize), affiche: Boolean(element.closest('.belle')),
+        serre: parseFloat(getComputedStyle(element).lineHeight) < parseFloat(getComputedStyle(element).fontSize) * 1.1,
         gauche: rect.left, haut: rect.top, droite: rect.right, bas: rect.bottom,
       });
     });
@@ -170,6 +172,21 @@ const pireDerriere = (image, ligne) => {
 
 // Le pire pixel sous les lettres d’une ligne : `image` sans le texte, `avecTexte` la même vue avec lui. Un pixel est à une lettre quand
 // il est passé de plus de moitié du fond à la couleur du texte (le reste est le bord lissé des lettres). null : aucune lettre vue.
+// Le fond d’un pixel est la moyenne des 7 × 7 pixels autour de lui : une encre qui n’a pas pris partout, un fil clair du bois sont des
+// points d’un pixel ou deux, que l’œil fond dans leur couleur ; une lettre de 24 px et plus a des traits plus larges qu’eux.
+const RAYON_DU_GRAIN = 3;
+const fondAutour = (image, x, y, rayon) => {
+  const somme = [0, 0, 0];
+  let n = 0;
+  for (let j = Math.max(0, y - rayon); j <= Math.min(image.hauteur - 1, y + rayon); j += 1) {
+    for (let i = Math.max(0, x - rayon); i <= Math.min(image.largeur - 1, x + rayon); i += 1) {
+      const d = (j * image.largeur + i) * 4;
+      for (const c of [0, 1, 2]) somme[c] += image.pixels[d + c];
+      n += 1;
+    }
+  }
+  return somme.map((c) => c / n);
+};
 const pireSousLesLettres = (image, avecTexte, ligne) => {
   const { r, v, b, a } = ligne.couleur;
   let pire = null;
@@ -185,9 +202,10 @@ const pireSousLesLettres = (image, avecTexte, ligne) => {
       if (longueur < 100) continue;
       if (ecart.reduce((t, c, i) => t + c * (vu[i] - fond[i]), 0) / longueur < 0.5) continue;
       pixels += 1;
-      const [lt, lf] = [luminance(...texte), luminance(...fond)];
+      const derriere = fondAutour(image, x, y, RAYON_DU_GRAIN);
+      const [lt, lf] = [luminance(...texte), luminance(...derriere)];
       const rapport = (Math.max(lt, lf) + 0.05) / (Math.min(lt, lf) + 0.05);
-      if (!pire || rapport < pire.rapport) pire = { rapport, fond: hex(...fond), texte: hex(...texte), x, y };
+      if (!pire || rapport < pire.rapport) pire = { rapport, fond: hex(...derriere), texte: hex(...texte), x, y };
     }
   }
   return pire && { ...pire, pixels };
@@ -247,7 +265,7 @@ export const mesurerAuPixel = async (page, nuit, { grandTexte = 'toute sa boîte
       });
       const photo = lirePng(await page.screenshot());
       let texteVu = null;
-      if (grandTexte === 'à l’encre' && lu.lignes.some((ligne) => ligne.taille >= GRAND_TEXTE)) {
+      if (grandTexte === 'à l’encre' && lu.lignes.some((ligne) => ligne.taille >= GRAND_TEXTE || ligne.serre)) {
         await cacher(false);
         texteVu = lirePng(await page.screenshot());
       }
@@ -261,7 +279,7 @@ export const mesurerAuPixel = async (page, nuit, { grandTexte = 'toute sa boîte
     }
     if (image.largeur !== largeur) throw new Error(`mesurerAuPixel : la capture fait ${image.largeur} px de large, la page ${largeur}`);
     for (const ligne of vues) {
-      const grand = avecTexte && ligne.taille >= GRAND_TEXTE;
+      const grand = avecTexte && (ligne.taille >= GRAND_TEXTE || ligne.serre);
       const pire = grand ? pireSousLesLettres(image, avecTexte, ligne) : pireDerriere(image, ligne);
       if (grand && !pire) jamaisVues.set(ligne.cle, { quoi: ligne.quoi, rapport: 1, texte: 'aucune lettre', fond: 'rien ne se voit', ou: `${Math.round(ligne.gauche)},${Math.round(ligne.haut + defilement)}`, taille: ligne.taille, affiche: ligne.affiche });
       if (!pire) continue;

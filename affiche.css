@@ -98,7 +98,7 @@
    plein d’encre et coché d’un trait blanc quand le match est choisi ; la case du système en couleurs forcées. */
 .affiche-case { flex: none; width: 24px; height: 24px; margin: 0; border: 2px solid var(--encre); border-radius: 6px; background: transparent; accent-color: var(--encre); cursor: pointer; appearance: none; }
 .affiche-case:checked { background: var(--encre) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 16px no-repeat; }
-.affiche-case:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.affiche-case:focus-visible { outline: 3px solid var(--encre); outline-offset: 2px; }
 @media (forced-colors: active) { .affiche-case { appearance: auto; } }
 /* La ligne entière est l’étiquette de sa case : 44 px de haut au moins, au doigt. */
 .affiche-ligne__texte {

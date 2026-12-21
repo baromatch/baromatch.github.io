@@ -14,6 +14,8 @@
 .belle .heure--en { width: calc(var(--h) * 1.8); }
 .tirage::after { content: ""; position: absolute; inset: 0; background: url(/img/carton/encre.webp) 0 0 / 150px; opacity: 0.42; }
 .belle::after { content: ""; position: absolute; inset: 0; background: radial-gradient(90% 70% at 24% 4%, rgba(255, 248, 230, 0.26), rgba(255, 248, 230, 0) 70%), linear-gradient(152deg, rgba(30, 18, 4, 0) 46%, rgba(30, 18, 4, 0.3)); pointer-events: none; }
+/* Un premier nom sur une encre pâle (deux-encres.mjs, palitSousLaLampe) : pas de lumière dessus, un voile d’ombre ; il garde 3:1. */
+.belle--pale::after { background: linear-gradient(rgba(30, 18, 4, 0.1), rgba(30, 18, 4, 0.1)), linear-gradient(152deg, rgba(30, 18, 4, 0) 46%, rgba(30, 18, 4, 0.3)); }
 .belle__noms { display: block; position: absolute; inset: 0; z-index: 1; margin: 0; max-width: none; font: inherit; }
 .nom { position: absolute; color: #F6EEDD; font-size: calc(var(--n) * var(--g, 1)); font-weight: 800; font-stretch: 75%; font-variation-settings: "opsz" 96; letter-spacing: -0.03em; line-height: 0.8; }
 .nom > span { display: block; white-space: nowrap; }

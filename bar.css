@@ -79,4 +79,5 @@ a.devanture__affiche:hover { transform: rotate(-1deg); }
 @media (max-width: 899.98px) { .scene--bar .scene__fixe { padding-top: calc(1.5rem + 85px); } }
 /* Sous 360 px, le menu du haut passe sur deux rangs : la page commence plus bas. */
 @media (max-width: 359.98px) { .scene--bar .scene__fixe { padding-top: 168px; } }
-.p-bar .chap h2 { font-size: clamp(min(2rem, 14vw), 9vw, 3.25rem); }
+.p-bar .chap h2 { font-size: min(clamp(2rem, 9vw, 3.25rem), 13.4vw); }
+@media (min-width: 900px) { .p-bar .chap h2 { font-size: min(3.25rem, 5.6vw); } }

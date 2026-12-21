@@ -5,10 +5,10 @@
 @media (min-width: 900px) { :lang(en) > .p-paris .titre__h { --haut: min(12.4svh, 7.1vw); } }
 .p-paris .recit h2 + p { margin-top: 18px; border-top: 1.5px solid var(--nuit); }
 .par-numero { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(9.4rem, 40%)), 1fr)); gap: 0 20px; margin: 18px 0 0; padding: 0; border-block: 1.5px solid var(--nuit); list-style: none; }
-.par-numero li { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); align-items: center; min-height: 66px; margin-top: -1px; padding: 8px 0; border-top: 1px solid var(--filet); scroll-margin-top: 34svh; }
-.par-numero b { font-size: 2.5rem; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.9; letter-spacing: -0.03em; }
+.par-numero li { display: grid; grid-template-columns: min(3.4rem, 17vw) minmax(0, 1fr); align-items: center; min-height: 66px; margin-top: -1px; padding: 8px 0; border-top: 1px solid var(--filet); scroll-margin-top: 34svh; }
+.par-numero b { font-size: min(2.5rem, 12.5vw); font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.9; letter-spacing: -0.03em; }
 .par-numero sup { margin-left: 0.1em; font-size: 0.36em; font-weight: 700; font-stretch: 90%; line-height: 1; letter-spacing: 0; vertical-align: 1.1em; }
 .par-numero span { color: var(--texte-doux); font-size: 0.9375rem; font-weight: 600; font-stretch: 86%; line-height: 1.2; }
-.par-numero a { display: inline-flex; align-items: center; min-height: 44px; margin-block: -8px; font-weight: 750; }
+.par-numero a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; margin-block: -8px; font-weight: 750; }
 .par-numero li:target { background: var(--nuit); box-shadow: 0 0 0 7px var(--nuit); color: var(--blanc-nuit); }
 .par-numero li:target span { color: inherit; }

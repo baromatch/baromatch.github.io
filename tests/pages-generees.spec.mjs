@@ -122,7 +122,7 @@ for (const page of PAGES) {
       });
     }
 
-    test(`sans JavaScript, la page est la même, elle ne charge ${page.partage ? 'que partage.js' : 'aucun script'}, et sa politique de sécurité n’arrête rien`, async ({ browser }) => {
+    test(`sans JavaScript, la page est la même, elle ne charge que les scripts dont elle a l’usage, et sa politique de sécurité n’arrête rien`, async ({ browser }) => {
       const scripts = [];
       const refus = [];
       const lire = async (avecScript) => {
@@ -136,6 +136,7 @@ for (const page of PAGES) {
         await onglet.locator('.partage').evaluateAll((blocs) => blocs.forEach((bloc) => bloc.remove()));
         // « Imprimer l’affiche de ce match » ne marche qu’avec un script : sans lui, le bouton n’est pas là, plutôt que mort.
         const imprimer = onglet.locator('[data-imprimer]');
+        const imprimables = await imprimer.count();
         for (const bouton of await imprimer.all()) expect(await bouton.isVisible(), 'le bouton « Imprimer »').toBe(avecScript);
         await imprimer.evaluateAll((boutons) => boutons.forEach((bouton) => (bouton.closest('li') ?? bouton).remove()));
         // Le plan de « Ce soir » et de la page d’un match se lit sans script : ni état d’horloge (« dans 1 h 42 »), ni heure
@@ -145,15 +146,17 @@ for (const page of PAGES) {
         const titre = await onglet.locator('h1').innerText();
         // La ligne du temps qui reste (decompte.js) : vide ici, sans l’horloge d’un visiteur ; sa présence dit si le script est attendu.
         const decompte = await onglet.locator('.decompte').count();
+        // Et celui du bouton « Imprimer » d’une affiche (imprimer.js) ; la page d’un match imprime avec partage.js.
+        const impression = avecScript && !page.partage && imprimables > 0;
         await contexte.close();
-        return { texte, titre, decompte };
+        return { lu: { texte, titre, decompte }, impression };
       };
-      const sans = await lire(false);
-      const avec = await lire(true);
+      const { lu: sans } = await lire(false);
+      const { lu: avec, impression } = await lire(true);
       expect(sans).toEqual(avec);
       expect(sans.titre.length).toBeGreaterThan(0);
       // Et /mesure.js, si marque.json active la mesure d’audience (hors de baromatch.fr, elle ne compte rien).
-      expect(scripts).toEqual([...(page.partage ? [`${serveur.adresse}/partage.js`] : []), ...(avec.decompte ? [`${serveur.adresse}/decompte.js`] : []), ...(mesureDuSite().active ? [`${serveur.adresse}/mesure.js`] : [])]);
+      expect(scripts).toEqual([...(page.partage ? [`${serveur.adresse}/partage.js`] : []), ...(avec.decompte ? [`${serveur.adresse}/decompte.js`] : []), ...(impression ? [`${serveur.adresse}/imprimer.js`] : []), ...(mesureDuSite().active ? [`${serveur.adresse}/mesure.js`] : [])]);
       expect(refus).toEqual([]);
     });
 
@@ -196,8 +199,8 @@ test('les cibles de 44 px, le chevron du fil sans alternative lue, et la boîte 
   await onglet.goto(`${serveur.adresse}/matchs/psg-ol-2026-10-25/`);
   // Le fil : chaque lien fait au moins 44 px de large et de haut, et le chevron reste sur la ligne du lien qui le suit.
   expect(tropPetits(await mesurer('.regarder-fil a'), 44)).toEqual([]);
-  // La barre qui sépare deux pas suit le sien (jamais elle ne commence une ligne) et n’est pas lue : une alternative vide.
-  expect(await onglet.locator('.regarder-fil li:not(:last-child)').first().evaluate((li) => getComputedStyle(li, '::after').content)).toBe('"/" / ""');
+  // La barre qui sépare deux pas n’est pas lue : une alternative vide. Le premier pas n’en a pas.
+  expect(await onglet.locator('.regarder-fil li').evaluateAll((pas) => pas.map((li) => getComputedStyle(li, '::before').content))).toEqual(['none', ...Array((await onglet.locator('.regarder-fil li').count()) - 1).fill('"/" / ""')]);
   // Chaque lien seul de la feuille : le nom d’un bar, l’affiche d’un prochain match, les renvois, les gestes du patron.
   for (const selecteur of ['.regarder-carte__nom a', '.mur a', '.regarder-suite a', '.regarder-suite button', '.regarder-ville a']) {
     const mesures = await mesurer(selecteur);
@@ -240,13 +243,24 @@ test('« Ton club dans ton agenda » : ses boutons et ses liens sur 44 px, chaqu
   await onglet.setViewportSize({ width: 360, height: 800 });
   const hauteurs = (selecteur) => onglet.locator(selecteur).evaluateAll((liens) => liens.map((a) => Math.round(a.getBoundingClientRect().height)));
   await onglet.goto(`${serveur.adresse}/agenda/`);
-  // L’adresse à copier est rangée derrière « Copier l’adresse » (21 décembre 2026) : le dépli se touche sur 44 px, et son
-  // lien aussi une fois ouvert.
-  for (const resume of await onglet.locator('.regarder-agenda__adresse summary').all()) await resume.click();
-  for (const selecteur of ['.scene__bouton', '.ecurie a', '.regarder-agenda__bouton', '.regarder-agenda__adresse summary', '.regarder-agenda__adresse a', '.geste']) {
+  for (const selecteur of ['.scene__bouton', '.ecurie a']) {
     const mesures = await hauteurs(selecteur);
     expect(mesures.length, selecteur).toBeGreaterThan(0);
     expect(mesures.filter((h) => h < 44), selecteur).toEqual([]);
+  }
+  // Un agenda à la fois, celui que l’adresse de la page nomme (/agenda/#club-psg) : on le choisit dans la liste, ses gestes se touchent
+  // sur 44 px. Son adresse à copier est rangée derrière « Copier l’adresse » : le dépli fait 44 px, et le lien aussi une fois ouvert.
+  const choix = await onglet.locator('.ecurie a').evaluateAll((liens) => liens.map((a) => a.getAttribute('href')));
+  expect(choix).toHaveLength(11);
+  for (const ancre of choix) {
+    await onglet.goto(`${serveur.adresse}/agenda/${ancre}`);
+    await expect(onglet.locator(ancre)).toBeVisible();
+    await onglet.locator(`${ancre} .regarder-agenda__adresse summary`).click();
+    for (const selecteur of ['.regarder-agenda__bouton', '.regarder-agenda__adresse summary', '.regarder-agenda__adresse a', '.geste']) {
+      const mesures = await hauteurs(`${ancre} ${selecteur}`);
+      expect(mesures.length, `${ancre} ${selecteur}`).toBeGreaterThan(0);
+      expect(mesures.filter((h) => h < 44), `${ancre} ${selecteur}`).toEqual([]);
+    }
   }
   const abonnements = await onglet.locator('a[href^="webcal:"]').evaluateAll((liens) => liens.map((a) => a.getAttribute('href')));
   const adresses = await onglet.locator('.regarder-agenda__adresse a').evaluateAll((liens) => liens.map((a) => a.getAttribute('href')));
@@ -301,8 +315,12 @@ test('les pages en anglais au téléphone : le lien de langue, le fil, les match
   await expect(onglet.locator('.regarder-langue a')).toHaveText('English');
   expect(await onglet.locator('.regarder-langue a').evaluate((a) => [a.getAttribute('href'), a.lang, a.hreflang])).toEqual(['/en/', 'en', 'en']);
   await onglet.goto(`${serveur.adresse}/en/`);
-  expect(await onglet.evaluate(() => [document.documentElement.lang, document.querySelector('.entete').lang, document.querySelector('.pied').lang])).toEqual(['en', 'fr', 'fr']);
-  await expect(onglet.locator('.regarder-langue a')).toHaveText('Version française');
+  // Depuis le 21 décembre 2026, l’en-tête et le pied d’une page en anglais sont en anglais ; ce qui y reste en français le dit (lang).
+  expect(await onglet.evaluate(() => [document.documentElement, document.querySelector('.entete'), document.querySelector('.pied')].map((e) => e.closest('[lang]').lang))).toEqual(['en', 'en', 'en']);
+  await expect(onglet.getByRole('navigation', { name: 'Main navigation' })).toHaveCount(1);
+  expect(await onglet.locator('.pied [lang="fr"]').count()).toBeGreaterThan(0);
+  await expect(onglet.locator('.regarder-langue a')).toHaveText('Français');
+  expect(await onglet.locator('.regarder-langue a').evaluate((a) => [a.getAttribute('href'), a.lang, a.hreflang])).toEqual(['/regarder-le-match/paris/', 'fr', 'fr']);
 });
 
 // Aucun bar publié (le dépôt tel quel, sur la copie enregistrée des listes publiques) : « Pas encore de bar » en tête

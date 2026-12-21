@@ -79,11 +79,13 @@
 .carton .inscription { max-width: none; margin: 18px 0 0; padding: 4px 0 0; border-top: 1.5px solid var(--nuit); }
 .carton .inscription__etiquette { margin: 18px 0 7px; font-size: 1.0625rem; font-weight: 750; letter-spacing: -0.01em; }
 .carton .inscription__champ { height: 56px; border: 1.5px solid var(--nuit); border-radius: 2px; background: var(--carte); font-size: 1.125rem; }
-.inscription__aide, .inscription__note { margin: 8px 0 0; color: var(--texte-doux); font-size: 0.9375rem; line-height: 1.42; }
+.inscription__aide { margin: 8px 0 0; color: var(--texte-doux); font-size: 0.9375rem; line-height: 1.42; }
+/* Entre la case et le bouton : assez court pour que les deux se voient ensemble, texte à 200 % compris (tests/bandeau-du-bas.spec.mjs). */
+.inscription__note { margin: 8px 0 0; color: var(--texte-doux); font-size: 0.875rem; line-height: 1.36; }
 .carton .inscription__accord { align-items: center; gap: 13px; color: var(--nuit); font-size: 1.0625rem; font-weight: 650; }
 .carton .inscription__accord input { position: relative; width: 28px; height: 28px; margin: 0; border: 1.5px solid var(--nuit); border-radius: 2px; background: var(--carte); appearance: none; cursor: pointer; }
 .inscription__accord input:checked::before { content: ""; position: absolute; left: 8px; top: 2px; width: 9px; height: 16px; border: solid var(--nuit); border-width: 0 3.5px 3.5px 0; transform: rotate(42deg); }
-.carton .inscription__bouton { min-height: 58px; margin-top: 18px; background: var(--nuit); color: var(--blanc-nuit); font-size: 1.125rem; }
+.carton .inscription__bouton { min-height: 58px; margin-top: 16px; padding-inline: 12px; background: var(--nuit); color: var(--blanc-nuit); font-size: min(1.125rem, 8.2vw); }
 .carton .inscription__bouton:hover { background: var(--nuit-releve); color: var(--blanc-nuit); }
 
 /* ---------- Le guide : une rue de quatre bars, un seul allumé (sa lumière tombe sur la route, autour du bouton) ---------- */

@@ -15,8 +15,10 @@ import { demarrerServeur } from './outils/serveur.mjs';
 import { construireLeSiteDExemple } from './outils/site-genere.mjs';
 
 const MATCH = '/matchs/psg-ol-2026-10-25/';
-const PAGES = [MATCH, '/ce-soir/', '/matchs/club/psg/', '/regarder-le-match/paris/11e/'];
-const SANS_LIGNE = ['/matchs/', '/matchs/competition/ligue-1/', '/en/matches/psg-barca-2026-10-24/', '/regarder-le-match/paris/', '/agenda/'];
+// La page d’une compétition écrit le temps qui reste en une ligne ; les autres, en chiffres (un sous-bock, des volets) et une phrase.
+const LIGNE = '/matchs/competition/ligue-1/';
+const PAGES = [MATCH, '/ce-soir/', '/matchs/club/psg/', '/regarder-le-match/paris/11e/', LIGNE];
+const SANS_LIGNE = ['/matchs/', '/regarder-le-match/paris/', '/agenda/'];
 const MINUTE = 60_000;
 const NB = '\u00a0';
 
@@ -27,7 +29,9 @@ const portLibre = () => new Promise((resoudre) => {
   sonde.listen(0, '127.0.0.1', () => { const { port } = sonde.address(); sonde.close(() => resoudre(port)); });
 });
 const lire = (chemin) => readFileSync(path.join(dossier, chemin, 'index.html'), 'utf8');
-const envoiDe = (html) => /<p class="decompte" data-decompte="([^"]+)"><\/p>/.exec(html)?.[1];
+const envoiDe = (html) => /data-decompte="([^"]+)"/.exec(html)?.[1];
+// Ce que dit la page à un lecteur d’écran : la ligne, ou la phrase cachée à côté des chiffres.
+const phraseDe = (onglet) => onglet.locator('.decompte').evaluate((e) => (e.querySelector('b') ? e.querySelector('span') : e).textContent);
 
 test.beforeAll(async () => {
   dossier = mkdtempSync(path.join(tmpdir(), 'decompte-'));
@@ -55,71 +59,50 @@ const ouvrir = async (browser, chemin, { avant, options = {}, reecrire } = {}) =
 test('le fichier : un seul petit fichier du site, aucune minuterie sans fin, aucun appel hors du site', () => {
   const script = readFileSync(path.join(racine, 'decompte.js'), 'utf8');
   // 22 décembre 2026, les pages mises en scène : les chiffres dans leurs volets ou sur leur sous-bock, le vrai jour de l’affiche
-  // et l’éclipse du coup d’envoi : de 909 à 1 703 octets (935 compressé).
-  expect(statSync(path.join(racine, 'decompte.js')).size, 'octets').toBeLessThanOrEqual(1710);
+  // et l’éclipse du coup d’envoi (de 909 à 1 703 octets) ; puis « Commencé à 20:45 » pendant le match, la même chose en anglais, et
+  // aujourd’hui cerclé dans le mois d’un club : 2 415 octets, 1 290 compressés.
+  expect(statSync(path.join(racine, 'decompte.js')).size, 'octets').toBeLessThanOrEqual(2430);
   expect(script).not.toMatch(/setInterval|requestAnimationFrame|fetch\(|XMLHttpRequest|https?:|eval\(|innerHTML/);
 });
 
-test('les pages : la ligne vide et son script sur un match, « Ce soir », un club et un arrondissement, et nulle part ailleurs', () => {
+test('les pages : un seul temps qui reste, sur le bon coup d’envoi, et son script, sur un match, « Ce soir », un club, un arrondissement et une compétition ; nulle part ailleurs', () => {
   for (const chemin of PAGES) {
     const html = lire(chemin);
     expect(html.match(/data-decompte="/g), chemin).toHaveLength(1);
-    expect(html, chemin).toContain('<p class="decompte" data-decompte="');
     expect(html.match(/<script src="\/decompte\.js" defer><\/script>/g), chemin).toHaveLength(1);
-    // La ligne s’écrit sans mot : le temps qui reste ne se fige jamais dans le HTML.
+    // Le temps qui reste ne se fige jamais dans le HTML : la ligne est vide, la phrase cachée aussi.
     expect(html, chemin).not.toMatch(/Coup d’envoi dans/);
-    // Sous l’heure du tableau, et sur le coup d’envoi de ce tableau.
-    expect(html, chemin).toMatch(/<p class="tableau__lieu">[^<]*<\/p><p class="decompte"/);
-    // Quand la phrase porte son <time>, c’est celui du tableau (le panneau d’un arrondissement l’écrit en toutes lettres, sans balise).
+    expect(html, chemin).toMatch(chemin === LIGNE ? /<p class="decompte" data-decompte="[^"]+"><\/p>/ : /class="decompte [^"]*" data-decompte="[^"]+"><span class="visuellement-cache"><\/span>/);
+    // Le coup d’envoi que la page écrit aussi (un arrondissement le dit en toutes lettres, sans balise).
     if (!chemin.startsWith('/regarder-le-match/')) expect(html, chemin).toContain(`<time datetime="${envoiDe(html)}">`);
   }
+  expect(envoiDe(lire(MATCH))).toBe('2026-10-25T20:45:00+01:00');
   for (const chemin of SANS_LIGNE) {
     const html = lire(chemin);
     expect(html, chemin).not.toContain('data-decompte');
     expect(html, chemin).not.toContain('decompte.js');
   }
-  // La ligne et son script vont ensemble (le contrôle de chaque page).
+  // Le temps et son script vont ensemble (le contrôle de chaque page).
   const p = { chemin: MATCH, contenu: lire(MATCH), type: 'match', indexable: false };
   expect(controlerLaPage({ ...p, contenu: p.contenu.replace('<script src="/decompte.js" defer></script>\n', '') }).join(' ')).toContain('vont ensemble');
-  expect(controlerLaPage({ ...p, contenu: p.contenu.replace('<p class="decompte" data-decompte="', '<p class="x" data-y="') }).join(' ')).toContain('vont ensemble');
+  expect(controlerLaPage({ ...p, contenu: p.contenu.replace('data-decompte="', 'data-y="') }).join(' ')).toContain('vont ensemble');
 });
 
-test('plus d’un jour : jours et heures', async ({ browser }) => {
-  const { contexte, ligne, erreurs } = await ouvrir(browser, MATCH, { avant: 4 * 1440 * MINUTE + 23 * 60 * MINUTE });
-  await expect(ligne).toHaveText(`Coup d’envoi dans 4${NB}j 23${NB}h`);
-  expect(erreurs).toEqual([]);
-  await contexte.close();
-});
-
-test('un jour pile : les jours seuls, jamais « 0 h »', async ({ browser }) => {
-  const { contexte, ligne } = await ouvrir(browser, MATCH, { avant: 1440 * MINUTE });
-  await expect(ligne).toHaveText(`Coup d’envoi dans 1${NB}j`);
-  await contexte.close();
-});
-
-test('moins d’un jour : heures et minutes, comme l’accueil', async ({ browser }) => {
-  const { contexte, ligne } = await ouvrir(browser, MATCH, { avant: 2 * 60 * MINUTE + 18 * MINUTE });
-  await expect(ligne).toHaveText(`Coup d’envoi dans 2${NB}h${NB}18`);
-  await contexte.close();
-  const bis = await ouvrir(browser, MATCH, { avant: 3 * 60 * MINUTE + 5 * MINUTE });
-  await expect(bis.ligne).toHaveText(`Coup d’envoi dans 3${NB}h${NB}05`);
-  await bis.contexte.close();
-  const pile = await ouvrir(browser, MATCH, { avant: 2 * 60 * MINUTE });
-  await expect(pile.ligne).toHaveText(`Coup d’envoi dans 2${NB}h`);
-  await pile.contexte.close();
-});
-
-test('moins d’une heure : les minutes', async ({ browser }) => {
-  const { contexte, ligne } = await ouvrir(browser, MATCH, { avant: 31 * MINUTE });
-  await expect(ligne).toHaveText(`Coup d’envoi dans 31${NB}min`);
-  await contexte.close();
-  const derniere = await ouvrir(browser, MATCH, { avant: 20_000 });
-  await expect(derniere.ligne).toHaveText(`Coup d’envoi dans 1${NB}min`);
-  await derniere.contexte.close();
+test('une ligne : jours et heures ; un jour pile, les jours seuls ; moins d’un jour, heures et minutes ; moins d’une heure, les minutes ; la durée ne se coupe jamais', async ({ browser }) => {
+  for (const [avant, duree] of [
+    [4 * 1440 + 23 * 60, '4 j 23 h'], [1440, '1 j'], [2 * 60 + 18, '2 h 18'], [3 * 60 + 5, '3 h 05'], [2 * 60, '2 h'], [31, '31 min'], [1 / 3, '1 min'],
+  ]) {
+    const { contexte, onglet, ligne, erreurs } = await ouvrir(browser, LIGNE, { avant: avant * MINUTE });
+    await expect(ligne).toHaveText(`Coup d’envoi dans ${duree}`);
+    // Le navigateur coupe la phrase avant la durée, jamais dedans (« 12 j / 22 h »).
+    expect(await phraseDe(onglet)).toBe(`Coup d’envoi dans ${duree.replaceAll(' ', NB)}`);
+    expect(erreurs).toEqual([]);
+    await contexte.close();
+  }
 });
 
 test('une fois par minute : la ligne suit l’horloge, et s’efface au coup d’envoi', async ({ browser }) => {
-  const { contexte, onglet, ligne } = await ouvrir(browser, MATCH, { avant: 31 * MINUTE });
+  const { contexte, onglet, ligne } = await ouvrir(browser, LIGNE, { avant: 31 * MINUTE });
   await expect(ligne).toHaveText(`Coup d’envoi dans 31${NB}min`);
   await onglet.clock.runFor(61 * 1000);
   await expect(ligne).toHaveText(`Coup d’envoi dans 30${NB}min`);
@@ -130,84 +113,120 @@ test('une fois par minute : la ligne suit l’horloge, et s’efface au coup d�
 });
 
 test('un coup d’envoi passé ou une date illisible : aucune ligne', async ({ browser }) => {
-  const passe = await ouvrir(browser, MATCH, { avant: -5 * MINUTE });
-  await expect(passe.ligne).toHaveText('');
-  await passe.contexte.close();
-  const pile = await ouvrir(browser, MATCH, { avant: 0 });
-  await expect(pile.ligne).toHaveText('');
-  await pile.contexte.close();
-  const illisible = await ouvrir(browser, MATCH, { reecrire: (html) => html.replace(/data-decompte="[^"]*"/, 'data-decompte="bientôt"') });
-  await expect(illisible.ligne).toHaveText('');
-  await illisible.contexte.close();
-  const vide = await ouvrir(browser, MATCH, { reecrire: (html) => html.replace(/data-decompte="[^"]*"/, 'data-decompte=""') });
-  await expect(vide.ligne).toHaveText('');
-  await vide.contexte.close();
+  for (const options of [{ avant: -5 * MINUTE }, { avant: 0 }, { reecrire: (html) => html.replace(/data-decompte="[^"]*"/, 'data-decompte="bientôt"') }, { reecrire: (html) => html.replace(/data-decompte="[^"]*"/, 'data-decompte=""') }]) {
+    const { contexte, ligne, erreurs } = await ouvrir(browser, LIGNE, options);
+    await expect(ligne).toHaveText('');
+    expect(erreurs).toEqual([]);
+    await contexte.close();
+  }
 });
 
-test('sans script : rien, la ligne n’est même pas là', async ({ browser }) => {
+test('sans script : la ligne n’est pas là ; un sous-bock et des volets disent leur jour ou leur heure', async ({ browser }) => {
   for (const chemin of PAGES) {
-    const { contexte, ligne } = await ouvrir(browser, chemin, { options: { javaScriptEnabled: false } });
-    await expect(ligne, chemin).toHaveText('');
-    await expect(ligne, chemin).toBeHidden();
+    const { contexte, onglet, ligne } = await ouvrir(browser, chemin, { options: { javaScriptEnabled: false } });
+    if (chemin === LIGNE) {
+      // La ligne vide garde sa place (rien ne bouge quand elle se remplit), jamais plus d’une ligne.
+      await expect(ligne, chemin).toHaveText('');
+      expect((await ligne.boundingBox())?.height ?? 0, chemin).toBeLessThanOrEqual(24);
+    } else {
+      await expect(ligne, chemin).toBeVisible();
+      expect((await onglet.locator('.decompte b').allTextContents()).join(' '), chemin).toMatch(/^(?:\d\d \d\d|(?:lun|mar|mer|jeu|ven|sam|dim)\. \d+ \p{L}+\.?)$/u);
+      await expect(onglet.locator('.decompte small', { hasText: /^dans$/ }), `${chemin} : pas de « dans » sans compte`).toBeHidden();
+    }
     await contexte.close();
   }
 });
 
 test('chaque page porteuse dit un temps vrai, de la même façon', async ({ browser }) => {
   for (const chemin of PAGES) {
-    const { contexte, ligne, erreurs } = await ouvrir(browser, chemin, { avant: 2 * 60 * MINUTE + 18 * MINUTE });
-    await expect(ligne, chemin).toHaveText(`Coup d’envoi dans 2${NB}h${NB}18`);
+    const { contexte, onglet, erreurs } = await ouvrir(browser, chemin, { avant: 2 * 60 * MINUTE + 18 * MINUTE });
+    await onglet.clock.runFor(1500); // les volets et les sous-bocks hors d’un match disent d’abord ce que le HTML dit
+    await expect.poll(() => phraseDe(onglet), chemin).toBe(`Coup d’envoi dans 2${NB}h${NB}18`);
+    if (chemin !== LIGNE) expect((await onglet.locator('.decompte :is(b, i)').allTextContents()).join('|'), chemin).toBe('2|h|18|');
     expect(erreurs, chemin).toEqual([]);
     await contexte.close();
   }
 });
 
-test('« Réduire les animations » : la même ligne, posée sans mouvement', async ({ browser }) => {
-  const { contexte, ligne, onglet } = await ouvrir(browser, MATCH, { avant: 90 * MINUTE, options: { reducedMotion: 'reduce' } });
-  await expect(ligne).toHaveText(`Coup d’envoi dans 1${NB}h${NB}30`);
-  expect(await ligne.evaluate((el) => getComputedStyle(el).animationName + getComputedStyle(el).transitionDuration)).toBe('none0s');
-  expect(await onglet.evaluate(() => document.getAnimations().filter((a) => a.effect?.target?.classList?.contains('decompte')).length)).toBe(0);
-  await contexte.close();
+test('« Réduire les animations » : le même temps, posé sans mouvement', async ({ browser }) => {
+  for (const chemin of [LIGNE, MATCH]) {
+    const { contexte, onglet } = await ouvrir(browser, chemin, { avant: 90 * MINUTE, options: { reducedMotion: 'reduce' } });
+    await expect.poll(() => phraseDe(onglet), chemin).toBe(`Coup d’envoi dans 1${NB}h${NB}30`);
+    expect(await onglet.evaluate(() => document.getAnimations().filter((a) => a.effect?.target?.closest?.('.decompte')).length), chemin).toBe(0);
+    await contexte.close();
+  }
 });
 
 test('la politique de sécurité : le script est un fichier du site, rien d’en ligne, rien d’un autre site', async ({ browser }) => {
   const html = lire(MATCH);
   expect(html).toContain('script-src \'self\'');
   expect([...html.matchAll(/<script\b([^>]*)>/g)].map((m) => m[1]).filter((a) => a.includes('decompte'))).toEqual([' src="/decompte.js" defer']);
-  const { contexte, onglet, ligne, erreurs } = await ouvrir(browser, MATCH, { avant: 45 * MINUTE });
+  const { contexte, onglet, erreurs } = await ouvrir(browser, MATCH, { avant: 45 * MINUTE });
   const requetes = [];
   onglet.on('request', (r) => requetes.push(r.url()));
   await onglet.reload();
-  await expect(ligne).toHaveText(`Coup d’envoi dans 45${NB}min`);
+  await expect.poll(() => phraseDe(onglet)).toBe(`Coup d’envoi dans 45${NB}min`);
   expect(requetes.filter((u) => !u.startsWith(serveur.adresse) && !u.startsWith('data:'))).toEqual([]);
   expect(erreurs.filter((e) => /Content Security Policy|CSP/i.test(e))).toEqual([]);
   await contexte.close();
 });
 
-test('rien ne bouge quand la ligne se remplit : la page a la même hauteur avec et sans le script', async ({ browser }) => {
-  for (const largeur of [360, 412, 1280]) {
+for (const chemin of [MATCH, LIGNE]) for (const largeur of [360, 412, 1280]) {
+  test(`rien ne bouge quand le temps s’écrit, ${chemin} à ${largeur} px : la même hauteur avec et sans le script`, async ({ browser }) => {
     const mesures = [];
     for (const avecLeScript of [false, true]) {
       const contexte = await browser.newContext({ viewport: { width: largeur, height: 800 }, timezoneId: 'Europe/Paris' });
       const onglet = await contexte.newPage();
-      const debut = Date.parse(envoiDe(lire(MATCH)));
-      await onglet.clock.install({ time: debut - (4 * 1440 + 23 * 60) * MINUTE });
+      await onglet.clock.install({ time: Date.parse(envoiDe(lire(chemin))) - (4 * 1440 + 23 * 60) * MINUTE });
       if (!avecLeScript) await onglet.route('**/decompte.js', (route) => route.abort());
-      await onglet.goto(`${serveur.adresse}${MATCH}`);
-      await onglet.waitForLoadState('networkidle');
-      if (avecLeScript) await expect(onglet.locator('.decompte')).toContainText('Coup d’envoi dans');
-      mesures.push(await onglet.evaluate(() => ({ page: document.documentElement.scrollHeight, suite: Math.round(document.querySelector('.tableau').nextElementSibling.getBoundingClientRect().top + scrollY) })));
+      await onglet.goto(`${serveur.adresse}${chemin}`);
+      if (avecLeScript) await expect.poll(() => phraseDe(onglet)).toContain('Coup d’envoi dans');
+      await onglet.evaluate(() => document.fonts.ready.then(() => {}));
+      mesures.push(await onglet.evaluate(() => ({ page: document.documentElement.scrollHeight, feuille: Math.round(document.querySelector('.feuille').getBoundingClientRect().top + scrollY) })));
       await contexte.close();
     }
-    expect(mesures[1], `${largeur} px`).toEqual(mesures[0]);
+    expect(mesures[1]).toEqual(mesures[0]);
+  });
+}
+
+test('sur une page en anglais, le temps qui reste est en anglais ; pendant le match aussi', async ({ browser }) => {
+  const enAnglais = (html) => html.replace('<html lang="fr"', '<html lang="en"');
+  for (const [avant, phrase, chiffres] of [
+    [4 * 1440 + 23 * 60, 'Kick-off in 4 d 23 h', '4|d|23|h'], [2 * 60 + 5, 'Kick-off in 2 h 5 min', '2|h|5|min'], [2 * 60, 'Kick-off in 2 h', '2|h||'], [12, 'Kick-off in 12 min', '12|min||'],
+    [-20, 'Kicked off at 8:45 pm', 'Kicked off||at 8:45 pm|'],
+  ]) {
+    const { contexte, onglet, erreurs } = await ouvrir(browser, MATCH, { avant: avant * MINUTE, reecrire: enAnglais });
+    expect((await phraseDe(onglet)).replaceAll(NB, ' ')).toBe(phrase);
+    expect((await onglet.locator('.decompte :is(b, i)').allTextContents()).join('|')).toBe(chiffres);
+    expect(erreurs).toEqual([]);
+    await contexte.close();
+  }
+  for (const [ecrite, dite] of [['12:30', '12:30 pm'], ['11:00', '11:00 am'], ['00:15', '12:15 am']]) {
+    const { contexte, onglet } = await ouvrir(browser, MATCH, { avant: -10 * MINUTE + (Date.parse('2026-10-25T20:45:00+01:00') - Date.parse(`2026-10-25T${ecrite}:00+01:00`)), reecrire: (html) => enAnglais(html).replace(/data-decompte="[^"]*"/, `data-decompte="2026-10-25T${ecrite}:00+01:00"`) });
+    expect(await phraseDe(onglet)).toBe(`Kicked off at ${dite}`);
+    await contexte.close();
+  }
+});
+
+test('le mois d’un club : aujourd’hui, à Paris, est cerclé ; un autre mois, rien', async ({ browser }) => {
+  const mois = (cle) => (html) => html.replace('</main>', `<ol data-mois="${cle}"><li data-j="24">24</li><li data-j="25">25</li><li data-j="26">26</li></ol></main>`);
+  // 23:30 à New York le 24 : à Paris, on est déjà le 25.
+  for (const [cle, attendu] of [['2026-10', ['25']], ['2026-11', []]]) {
+    const contexte = await browser.newContext({ timezoneId: 'America/New_York' });
+    const onglet = await contexte.newPage();
+    await onglet.route(`**${MATCH}`, async (route) => { const r = await route.fetch(); await route.fulfill({ response: r, body: mois(cle)(await r.text()) }); });
+    await onglet.clock.install({ time: Date.parse('2026-10-25T04:30:00Z') });
+    await onglet.goto(`${serveur.adresse}${MATCH}`);
+    expect(await onglet.locator('.est-auj').allTextContents(), cle).toEqual(attendu);
+    await contexte.close();
   }
 });
 
 // ---------- Les volets d’une page mise en scène (scene.mjs, compte) : l’heure dans le HTML, puis le temps qui reste ----------
 
 const ENVOI = '2026-10-25T20:45:00+01:00';
-// La même page, sa ligne vide remplacée par les volets de la scène (ou les siens, quand la page est déjà en scène).
-const enVolets = (html) => html.replace(/<p class="decompte[^"]*" data-decompte="[^"]*">(?:<\/p>|[\s\S]*?<\/p>)/, compte({ debut: Date.parse(ENVOI), heureConfirmee: true }));
+// Une page du site, son contenu remplacé par les volets de la scène.
+const enVolets = (html) => html.replace(/<main[\s\S]*?<\/main>/, `<main>${compte({ debut: Date.parse(ENVOI), heureConfirmee: true })}</main>`);
 const volets = (options) => async (browser) => {
   const r = await ouvrir(browser, MATCH, { reecrire: enVolets, ...options });
   return { ...r, lire: () => r.onglet.locator('.decompte').evaluate((e) => ({ dit: [...e.querySelectorAll('b, i')].map((x) => x.textContent).join('|'), phrase: e.querySelector('span').textContent.replace(/\u00a0/g, ' '), reste: e.classList.contains('compte--reste') })) };
@@ -258,7 +277,7 @@ test('une horloge fausse, un match commencé, une date illisible : les volets ga
   expect(await illisible.lire()).toEqual(L_HEURE);
   await illisible.contexte.close();
   // La ligne en phrase suit la même règle : à plus de cent jours, elle reste vide.
-  const loin = await ouvrir(browser, PAGES[1], { avant: 400 * 1440 * MINUTE });
+  const loin = await ouvrir(browser, LIGNE, { avant: 400 * 1440 * MINUTE });
   await expect(loin.ligne).toHaveText('');
   await loin.contexte.close();
 });
@@ -303,13 +322,14 @@ test('la scène prend le vrai jour (j0 à j14) et le sous-bock le temps qui rest
   }
 });
 
-test('au coup d’envoi, l’éclipse, pour les deux heures du match ; puis l’affiche revient, et le sous-bock dit le jour', async ({ browser }) => {
+test('au coup d’envoi, l’éclipse et « Commencé à 20:45 », pour les deux heures du match ; puis l’affiche revient, et le sous-bock dit le jour', async ({ browser }) => {
   const { contexte, onglet, lire } = await enScene(browser, { avant: 2 * MINUTE });
   expect(await lire()).toEqual({ scene: 'scene j0', dit: '2|min||', phrase: 'Coup d’envoi dans 2 min' });
   await onglet.clock.runFor(2.1 * MINUTE);
-  await expect.poll(lire).toEqual({ scene: 'scene j0 eclipse', ...LE_JOUR });
+  const pendant = { scene: 'scene j0 eclipse', dit: 'Commencé||à 20:45|', phrase: 'Commencé à 20:45' };
+  await expect.poll(lire).toEqual(pendant);
   await onglet.clock.runFor(110 * MINUTE);
-  expect((await lire()).scene).toBe('scene j0 eclipse');
+  expect(await lire()).toEqual(pendant);
   await onglet.clock.runFor(12 * MINUTE);
   expect(await lire()).toEqual({ scene: 'scene j0', ...LE_JOUR });
   await contexte.close();

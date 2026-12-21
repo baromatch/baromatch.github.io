@@ -13,6 +13,8 @@
 .carton { --bois: url(/img/carton/table.webp); --planche: clamp(480px, 66vw, 960px); }
 @supports (background-image: image-set(url(/img/carton/table.avif) type("image/avif"))) {
   .carton { --bois: image-set(url(/img/carton/table.avif) type("image/avif"), url(/img/carton/table.webp) type("image/webp")); }
+  /* Au téléphone, le même bois à sa taille : 5 Ko au lieu de 16 */
+  @media (max-width: 719.98px) { .carton { --bois: image-set(url(/img/carton/table-tel.avif) type("image/avif"), url(/img/carton/table.webp) type("image/webp")); } }
 }
 /* --tete : la hauteur de l’en-tête (tests/programme.spec.mjs). */
 @media (max-width: 359.98px) { .carton { --tete: clamp(160px, 9.6rem, 200px); } }
@@ -84,6 +86,7 @@ body.carton { background: var(--nuit); }
 .feuille__tete ol { display: flex; flex-wrap: wrap; height: 44px; margin: 0; padding: 0; overflow: hidden; color: inherit; font-size: inherit; list-style: none; }
 .feuille__tete li { display: flex; flex: none; align-items: center; min-height: 44px; margin: 0; white-space: nowrap; }
 .feuille__tete li:last-child { display: block; flex: 1 1 6em; min-width: 0; max-width: max-content; overflow: hidden; color: var(--texte-doux); font-weight: 600; line-height: 44px; text-overflow: ellipsis; }
+@supports (height: 1lh) { .feuille__tete li:last-child { padding-block: calc(22px - 0.5lh); line-height: inherit; } }
 .feuille__tete li:not(:first-child)::before { content: "/"; content: "/" / ""; margin: 0 7px; color: var(--texte-doux); font-weight: 500; }
 .feuille__tete li a { min-width: 0; text-decoration: none; }
 .feuille__tete li a:hover { text-decoration: underline; text-decoration-thickness: 2px; }

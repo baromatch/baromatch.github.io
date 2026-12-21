@@ -232,7 +232,11 @@ const PAGES = [
   // chargent déjà partage.js, plan.css et plan.js ou places.js, la requête de plus fait 9 (mesuré 9) ; un club et un arrondissement restent à 7.
   // Les lignes « une vraie semaine » gardent leurs seuils (mesuré : match 8 requêtes, 143 Ko ; « Ce soir » 8, 146 ; club 7, 142 ; arrondissement 7, 144).
   { nom: '« Ce soir »', chemin: '/ce-soir/', genere: true, budget: { requetes: 9, transfere: 148, js: 4, css: 104, images: 4 } },
-  { nom: 'page de match', chemin: '/matchs/psg-ol-2026-10-25/', genere: true, budget: { requetes: 9, transfere: 148, js: 4, css: 104, images: 4 } },
+  // 21 décembre 2026, la page d’un match mise en scène (« Carton, sous la lampe ») : son affiche à deux encres sur la table, le sous-bock du
+  // temps qui reste, la feuille. Quatre feuilles de plus (carton.css, programme.css, deux-encres.css, match.css : 14 Ko compressés) à la place de
+  // regarder.css et de plan.css, l’encre des affiches (2 Ko), le bois à la taille du téléphone (5 Ko), le sous-bock du pied (5 Ko). Un match sans
+  // bar publié tient sous le plafond des pages générées, 160 ; quand des bars l’annoncent, la ville en carton (12 Ko) vient avec leur liste.
+  { nom: 'page de match', chemin: '/matchs/psg-ol-2026-10-25/', genere: true, budget: { requetes: 16, transfere: 174, js: 6, css: 111, images: 26 } },
   // 22 décembre 2026, les clubs, les compétitions et l’agenda mis en scène (« Carton, sous la lampe ») : mesuré, un club 139 → 182,
   // la Ligue 1 140 → 184, la Premier League 143 → 186, la Ligue des champions 174 → 213, l’agenda 139 → 179. Ce que toute page mise en
   // scène charge avant son premier mot pèse déjà 157 Ko : la police (104,5), la photo du comptoir (22,4) et celle du sous-bock (7,6),
@@ -246,7 +250,7 @@ const PAGES = [
   // sur l’enseigne, l’affiche du match dans la vitrine ; carton.css, programme.css, deux-encres.css, bar.css).
   { nom: 'page de bar', chemin: '/bar/le-zinc-des-amis-paris-11/', genere: true, budget: { requetes: 14, transfere: 160, js: 4, css: 110, images: 20 } },
   { nom: 'page en anglais (Paris)', chemin: '/en/', genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
-  { nom: 'match en anglais', chemin: '/en/matches/psg-barca-2026-10-24/', genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
+  { nom: 'match en anglais', chemin: '/en/matches/psg-barca-2026-10-24/', genere: true, budget: { requetes: 16, transfere: 174, js: 6, css: 111, images: 26 } },
   { nom: '« Ton club dans ton agenda »', chemin: '/agenda/', genere: true, budget: { requetes: 12, transfere: 180, js: 4, css: 121, images: 33 } },
   // 21 décembre 2026, deuxième passage : les affiches sont posées sur la table (le bois, le carton du pied, carton.css,
   // programme.css, affiche-table.css) et portent leur bouton « Imprimer » (imprimer.js).
@@ -267,8 +271,8 @@ const PAGES = [
   // et 149). Restent au-dessus : la semaine et la Ligue des champions.
   { nom: 'la semaine, une vraie semaine', chemin: '/matchs/', reelle: true, genere: true, budget: { requetes: 8, transfere: 166, js: 4, css: 104, images: 4 } },
   { nom: '« Ce soir », une vraie semaine', chemin: '/ce-soir/', reelle: true, genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
-  { nom: 'page de match, une vraie semaine', chemin: '/matchs/coventry-city-brentford-2026-12-30/', reelle: true, genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
-  { nom: 'match en anglais, une vraie semaine', chemin: '/en/matches/coventry-city-brentford-2026-12-30/', reelle: true, genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
+  { nom: 'page de match, une vraie semaine', chemin: '/matchs/coventry-city-brentford-2026-12-30/', reelle: true, genere: true, budget: { requetes: 14, transfere: 160, js: 6, css: 111, images: 13 } },
+  { nom: 'match en anglais, une vraie semaine', chemin: '/en/matches/coventry-city-brentford-2026-12-30/', reelle: true, genere: true, budget: { requetes: 14, transfere: 160, js: 6, css: 111, images: 13 } },
   { nom: 'Ligue des champions, une vraie semaine', chemin: '/matchs/competition/ligue-des-champions/', reelle: true, genere: true, polices: ['/fonts/bricolage-grotesque.woff2', '/fonts/bricolage-grotesque-etendu.woff2'], budget: { requetes: 14, transfere: 214, js: 4, css: 121, images: 33 } },
   { nom: 'Premier League, une vraie semaine', chemin: '/matchs/competition/premier-league/', reelle: true, genere: true, budget: { requetes: 13, transfere: 187, js: 4, css: 121, images: 33 } },
   { nom: 'Ligue 1, une vraie semaine', chemin: '/matchs/competition/ligue-1/', reelle: true, genere: true, budget: { requetes: 13, transfere: 186, js: 4, css: 121, images: 33 } },

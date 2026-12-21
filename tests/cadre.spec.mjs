@@ -42,6 +42,7 @@ const TEXTES = JSON.parse(lire('generateur/contenu/cadre.json'));
 const ENTETE = /<header class="entete page"[^>]*>[\s\S]*?<\/header>/;
 const PIED = /<footer class="pied page"[^>]*>[\s\S]*?<\/footer>/;
 const MENU = ['/ce-soir/', '/matchs/', '/pour-les-bars.html', '/a-propos.html'];
+const MENU_EN = ['/en/', '/en/premier-league/', '/en/champions-league/', '/en/for-bars/'];
 const AMBRE = 'rgb(255, 177, 61)';
 // Les pages écrites à la main qui portent « Préviens-moi » (décidé le 29 octobre, et l’accueil depuis le plan « Paris, ce
 // soir » : son formulaire est plus bas) ; les autres n’en ont pas : « Pour les bars », les pages légales, la page introuvable.
@@ -58,9 +59,8 @@ const actionDe = (html) => (/<a class="entete__attente[\s"]/.test(html.match(ENT
 const composer = (couches) => couches.map(lireCouleur).filter((c) => c.a > 0).reverse().reduce((dessous, couche) => poser(couche, dessous));
 const pagesHtml = (pages) => pages.filter((p) => typeof p.contenu === 'string' && p.contenu.includes('<header class="entete page"'));
 const courantsDe = (bloc) => [...bloc.matchAll(/href="([^"]+)" aria-current="page"/g)].map((m) => m[1]);
-// L’en-tête et le pied, sans ce qui dépend de la page : la page où l’on est, l’action, la langue.
-const commun = (bloc) => bloc.replace(/ aria-current="page"/g, '').replace(/\n *<a class="entete__attente[^\n]*/, '')
-  .replace(/ lang="fr"/, '').replace(/\n *<p class="pied__langue"[^\n]*/, '');
+// L’en-tête et le pied, sans ce qui dépend de la page : la page où l’on est, l’action.
+const commun = (bloc) => bloc.replace(/ aria-current="page"/g, '').replace(/\n *<a class="entete__attente[^\n]*/, '');
 
 // ---------- Une seule source ----------
 
@@ -94,11 +94,11 @@ test.describe('une seule source pour l’en-tête et le pied', () => {
     expect(() => pageAvecLeCadre(juste.replace('<!-- pied:fin -->', ''), page, { marque: MARQUE })).toThrow(/pied:debut/);
   });
 
-  test('les pages du générateur ont le même cadre : à la page où l’on est et à l’action près, le même partout', async () => {
+  test('les pages du générateur ont le même cadre : à la page où l’on est et à l’action près, le même partout dans chaque langue', async () => {
     const cadre = lireLeCadre();
     const { pages } = await scenario();
     expect(pages.length).toBeGreaterThan(20);
-    const ecrites = PAGES_DU_CADRE.map((p) => ({ chemin: p.chemin, html: lire(p.fichier) }));
+    const ecrites = PAGES_DU_CADRE.map((p) => ({ chemin: p.chemin, langue: p.langue ?? 'fr', html: lire(p.fichier) }));
     const generees = pagesHtml(pages);
     for (const p of generees) {
       const langue = p.langue ?? 'fr';
@@ -107,11 +107,41 @@ test.describe('une seule source pour l’en-tête et le pied', () => {
       expect(p.contenu.match(ENTETE)[0], p.chemin).toBe(entete(cadre, { chemin: p.chemin, action, cible: cibleDeLAction(corps), langue }));
       expect(p.contenu.match(PIED)[0], p.chemin).toBe(pied(cadre, { marque: MARQUE, chemin: p.chemin, langue }));
     }
-    const toutes = [...ecrites, ...generees.map((p) => ({ chemin: p.chemin, html: p.contenu }))];
-    const [premiere] = toutes;
-    for (const p of toutes) {
-      expect(commun(p.html.match(ENTETE)[0]), `${p.chemin} : l’en-tête`).toBe(commun(premiere.html.match(ENTETE)[0]));
-      expect(commun(p.html.match(PIED)[0]), `${p.chemin} : le pied`).toBe(commun(premiere.html.match(PIED)[0]));
+    const toutes = [...ecrites, ...generees.map((p) => ({ chemin: p.chemin, langue: p.langue ?? 'fr', html: p.contenu }))];
+    for (const langue of ['fr', 'en']) {
+      const [premiere, ...autres] = toutes.filter((p) => p.langue === langue);
+      expect(autres.length, langue).toBeGreaterThan(3);
+      for (const p of autres) {
+        expect(commun(p.html.match(ENTETE)[0]), `${p.chemin} : l’en-tête`).toBe(commun(premiere.html.match(ENTETE)[0]));
+        expect(commun(p.html.match(PIED)[0]), `${p.chemin} : le pied`).toBe(commun(premiere.html.match(PIED)[0]));
+      }
+    }
+  });
+
+  // Une page en anglais a ses quatre portes en anglais ; un lien vers une page en français le dit (hreflang="fr"), et aucun mot
+  // français ne reste dans son cadre, hors du nom d’une compétition ou d’une ville.
+  test('les pages en anglais : le menu et le pied en anglais, vers des pages en anglais d’abord, le français annoncé', async () => {
+    const { pages } = await scenario();
+    const anglaises = [...pagesHtml(pages).filter((p) => p.langue === 'en').map((p) => ({ chemin: p.chemin, html: p.contenu })),
+      { chemin: '/en/for-bars/', html: lire('en/for-bars/index.html') }];
+    const existent = new Set([...pages.map((p) => p.chemin), ...PAGES_DU_CADRE.map((p) => p.chemin)]);
+    for (const { chemin, html } of anglaises) {
+      const haut = html.match(ENTETE)[0];
+      const bas = html.match(PIED)[0];
+      expect([...haut.matchAll(/<a class="menu__lien" href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => [m[1], m[2]]), chemin).toEqual([
+        ['/en/', 'Matches'], ['/en/premier-league/', 'Premier League'], ['/en/champions-league/', 'Champions League'], ['/en/for-bars/', 'For bars'],
+      ]);
+      for (const porte of ['/en/', '/en/premier-league/', '/en/champions-league/', '/en/for-bars/']) expect(existent.has(porte), porte).toBe(true);
+      expect(haut, chemin).toContain('<a class="entete__logo" href="/en/" aria-label="Baromatch, home">');
+      expect(bas, chemin).toContain('<p class="pied__langue">The rest of baromatch.fr is in French.</p>');
+      expect(bas, chemin).toContain('<p class="pied__slogan"><span>Your match.</span><span>Your bar.</span><span>Tonight.</span></p>');
+      expect(bas, chemin).toContain('href="/en/#attente"');
+      expect(bas, chemin).toContain('href="/en/for-bars/#proposer"');
+      for (const [balise, vers] of `${haut}${bas}`.matchAll(/<a\b[^>]*href="(\/[^"]*)"[^>]*>/g)) {
+        expect(/ hreflang="fr"/.test(balise), `${chemin} : ${vers}`).toBe(!vers.startsWith('/en/'));
+      }
+      expect(`${haut}${bas}`.replace(/<[^>]+>/g, ' '), chemin).not.toMatch(/\b(?:ce soir|la semaine|pour les bars|à propos|préviens|proposer|boutique|villes|compétitions|mentions|arrive bientôt)\b/i);
+      expect(`${haut}${bas}`, chemin).not.toMatch(/ lang="fr"|\u00A0:/);
     }
   });
 });
@@ -128,13 +158,13 @@ test.describe('la page où l’on est', () => {
     const vus = new Set();
     for (const { chemin, html } of toutes) {
       const menu = courantsDe(html.match(ENTETE)[0]);
-      expect(menu, chemin).toEqual(MENU.includes(chemin) ? [chemin] : []);
+      expect(menu, chemin).toEqual([...MENU, ...MENU_EN].includes(chemin) ? [chemin] : []);
       if (menu.length) vus.add(chemin);
       const liensDuPied = [...html.match(PIED)[0].matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
       expect(courantsDe(html.match(PIED)[0]), chemin).toEqual(liensDuPied.filter((href) => href === chemin));
     }
-    // Les quatre entrées ont chacune leur page, marquée.
-    expect([...vus].sort()).toEqual([...MENU].sort());
+    // Les quatre entrées ont chacune leur page, marquée, en français comme en anglais.
+    expect([...vus].sort()).toEqual([...MENU, ...MENU_EN].sort());
   });
 
   for (const largeur of [390, 1280]) {
@@ -256,8 +286,7 @@ test.describe('« Préviens-moi » dans l’en-tête', () => {
     }
   });
 
-  // Une page en anglais a sa liste d’attente en anglais (« Notify me ») : l’en-tête, resté en français, n’y ajoute pas
-  // un « Préviens-moi » en tête de page.
+  // Une page en anglais a sa liste d’attente (« Notify me »), son bouton ambre y mène : l’en-tête ne le répète pas.
   test('aucune page en anglais n’a « Préviens-moi » dans son en-tête', async () => {
     const { pages } = await scenario();
     const enAnglais = pagesHtml(pages).filter((p) => p.chemin.startsWith('/en/'));

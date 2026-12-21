@@ -77,7 +77,9 @@
 /* ---------- Le jour : la lumière de la porte est devenue la feuille ---------- */
 /* Un pixel sur la scène : entre les deux, aucun trait de nuit. */
 .feuille--jour { width: 100%; margin: -1px 0 0; padding-inline: max(var(--gouttiere), calc((100vw - 1128px) / 2)); border-radius: 0; box-shadow: none; }
-.apropos .nappe__titre { font-size: clamp(2rem, 9vw, 3.25rem); font-stretch: 100%; font-variation-settings: normal; line-height: 0.98; letter-spacing: -0.03em; }
+/* Les titres : les lettres de l’accueil (carton.css) ; texte agrandi au téléphone, « Baromatch » tient encore sur sa ligne. */
+.apropos .chap h2, .apropos .nappe__titre { font-size: clamp(min(2rem, 15.5vw), 9vw, 3.25rem); }
+.apropos .nappe__titre { font-stretch: 100%; font-variation-settings: normal; line-height: 0.98; letter-spacing: -0.03em; }
 .apropos .chap h2.apropos__rubrique { padding-top: 12px; font-size: 1.0625rem; line-height: 1.3; letter-spacing: -0.01em; }
 .apropos__fondateur.chap--ouvre { padding-top: 26px; }
 .apropos__citation, .apropos__citation blockquote { margin: 0; }

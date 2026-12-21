@@ -147,7 +147,7 @@ ${NUMEROS.some((n) => bars(n)) ? `<g class="lueurs" aria-hidden="true">${NUMEROS
 
 // ---------- Une pièce dans la main ----------
 
-// Le plateau de tout près, hors de la mise au point, la lampe basse : une seule petite image pour les vingt pages, posée à sa
+// Le plateau de tout près, la lampe basse, ses pièces nettes (1360 px, 8 Ko) : une seule image pour les vingt pages, posée à sa
 // place et déplacée par le cadre (viewBox) de chaque page. Son cadre, en unités du plan.
 const PLATEAU = { adresse: '/img/carton/plateau.webp', x: -300, y: -300, l: 1500, h: 1360 };
 // La pièce soulevée se rapproche de l’œil, et sa tranche se voit : d’autant plus haute que son quartier est une colline. La main

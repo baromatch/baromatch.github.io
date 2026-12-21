@@ -97,6 +97,7 @@
   "match": {
     "quoi": "À Paris, l’appli Baromatch te trouve un bar qui passe ton match et t’y garde une place.",
     "prevenir": "Me prévenir",
+    "telecharger": "Télécharger l’appli",
     "titreBars": "Où le regarder",
     "sansBar": "Pas encore de bar pour ce match sur Baromatch",
     "tuTiensUnBar": "Tu tiens un bar ?",
@@ -117,6 +118,7 @@
     "statutSuite": "Vérifie auprès du bar avant de te déplacer.",
     "reporteCourt": "Reporté",
     "annuleCourt": "Annulé",
+    "deplaceCourt": "Déplacé",
     "prevuLe": "Il était prévu le",
     "aConfirmer": "heure à confirmer",
     "aConfirmerCourt": ["heure à", "confirmer"],

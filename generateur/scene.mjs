@@ -99,7 +99,7 @@ export const encreDuMatch = (match, { id = 'sbm', langue = 'fr', petit = false, 
   const milieu = dit ? ligne(`sb__heure${dit === lHeure ? '' : ' sb__date'}${avecDisques ? '' : ' sb__heure--seule'}`, avecDisques ? 124 : 115, dit) : '';
   const bas = milieu ? 144 : 152;
   const noms = !avecDisques ? `${ligne('sb__club', 70, a, { n: 16, max: 142 })}${ligne('sb__club', 144, b, { n: 16, max: 142 })}`
-    : nom.length <= 19 ? ligne('sb__nom', bas, nom) : `${ligne('sb__nom', bas - 3, a, { n: 19, max: 150 })}${ligne('sb__nom', bas + 12, b, { n: 17, max: 138 })}`;
+    : nom.length <= 19 ? ligne('sb__nom', milieu ? bas : 157, nom) : `${ligne('sb__nom', bas - 3, a, { n: 19, max: 150 })}${ligne('sb__nom', bas + 12, b, { n: 17, max: 138 })}`;
   return encre(`${tour(match) || MINUTES}${LISERE}${arcs(id)}${arc(id, souvenir ? match.competition : jourCourt(match.debut, langue), false)}${arc(id, 'Baromatch', true)}`
     + `${avecDisques ? `${disque(match.domicile, 40, 33, 58)}${disque(match.exterieur, 102, 33, 58)}` : ''}${milieu}${noms}`);
 };

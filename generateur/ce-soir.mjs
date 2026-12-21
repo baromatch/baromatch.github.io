@@ -29,7 +29,7 @@ import { description, grouperParLieu, titre } from './pages.mjs';
 import { afficheDeLaPage } from './partage.mjs';
 import { planDeCarton } from './plan-de-carton.mjs';
 import { feuille, lieux, lumiere, motsDeLaScene, pageDeLaFeuille, rangDuMatch, resteSurCarton, scene, titreEnLignes } from './scene.mjs';
-import { dansLOrdre, enChapitre, enLarge, FEUILLE_DE_LA_SEMAINE, lesVilles, lignesDuJour, parJour, piles, PLANCHE_DES_TOURS } from './semaine.mjs';
+import { dansLOrdre, depuisSonDebut, enChapitre, enLarge, FEUILLE_DE_LA_SEMAINE, lesVilles, lignesDuJour, parJour, piles, PLANCHE_DES_TOURS } from './semaine.mjs';
 import { tableauPossible } from './tableau.mjs';
 
 // La vie d’une page « Ce soir » : l’écart le plus long entre deux passages qui refont les pages (celui des 3 heures,
@@ -243,10 +243,9 @@ ${lieux(grouperParLieu(m.soirees, (x) => x.bar).flatMap(({ quartiers }) => quart
   // insignes ; courte, quand le soir est grand. Ce que la page sait de ses bars est une ligne à part, sous la compétition.
   const ligne = (m, { courte = false } = {}) => {
     const note = m.statut ? `<strong>${e(textes.match[m.statut])}</strong>` : !sansAucunBar && !m.soirees.length ? e(textes.semaine.pasDeBar) : '';
-    return rangDuMatch(m, { avecPage: aUnePage(m), sousUnJour: true, sansCompetition: courte, suite: note && `</small><small class="regarder-compte">${note}` })
-      .replace('<small class="regarder-matchs__infos"></small>', '')
-      .replace('<time class="rang__quand"', !m.statut && commence(m) ? `<time class="rang__quand rang__quand--depuis" data-depuis="${e(capitale(depuis(m)))}"` : '$&')
-      .replace(/ data-depuis="([^"]+)"([^>]*)>/, (_, mots, reste) => `${reste}><span>${mots}</span> `);
+    const rang = rangDuMatch(m, { avecPage: aUnePage(m), sousUnJour: true, sansCompetition: courte, suite: note && `</small><small class="regarder-compte">${note}` })
+      .replace('<small class="regarder-matchs__infos"></small>', '');
+    return !m.statut && commence(m) ? depuisSonDebut(rang, depuis(m)) : rang;
   };
   const grandSoir = joues.length > AFFICHES_AU_PLUS;
   const autres = ceSoir.filter((m) => !avecBars.includes(m) && (avecBars.length || !grandSoir || !surLaTable.includes(m)));

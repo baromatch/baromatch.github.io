@@ -428,7 +428,8 @@
 @container (max-width: 37.99rem){ .decompte{ min-height: 2.6em; } }
 @media (min-width: 720px){
   .regarder-tete > .tableau{ grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 22px 28px 24px; }
-  .tableau__heure{ width: min(17rem, 100%); }
+  /* 17rem, et jamais plus que sa colonne : la largeur en rem donne aussi la sienne à une colonne « auto » (les compétitions). */
+  .tableau__heure{ width: 17rem; max-width: 100%; }
 }
 .regarder-tete > .tableau + :is(p, div){ margin-top: 16px; }
 /* ===== Fin du tableau ===== */

@@ -305,6 +305,7 @@ test.describe('les affiches', () => {
   const LONGS = [
     [club('Brighton & Hove Albion', 'brighton-hove-albion'), club('Nottingham Forest', 'nottingham-forest-fc')], [club('Royale Union Saint-Gilloise', 'royale-union-saint-gilloise'), club('Borussia Mönchengladbach', 'borussia-monchengladbach')],
     [club('La Saint-Pierre de Milizac', 'la-saint-pierre-de-milizac'), club('Wolverhampton Wanderers')], [club('Saint-Étienne', 'as-saint-etienne'), club('Real Racing Club de Santander', 'real-racing-club-de-santander')],
+    [club('Real Madrid', 'real-madrid-c-f'), club('Aston Villa', 'aston-villa')],
   ];
 
   test('l’affiche d’un match : chaque mot sur une seule encre, l’heure et le jour dans la nuit, les noms chez eux, le logo en bas du premier disque, les bars en haut du second ; rien ne se touche', async () => {
@@ -343,6 +344,7 @@ test.describe('les affiches', () => {
         exiger(m.taille / 4 >= 16, `« ${m.texte} » : ${m.taille / 4} px`);
       }
       for (const m of [...jour, ...bars]) exiger(m.taille / 4 >= 7.5, `« ${m.texte} » : ${m.taille / 4} px`);
+      if (bars.length) exiger(Math.min(...noms.filter((m) => m.droite > 600).map((m) => m.haut)) - bars.at(-1).bas >= 24, 'le nom est collé aux bars');
       exiger(logo.zones.join() === 'domicile', `le logo sur ${logo.zones}`);
       // Rien ne se recouvre, rien ne sort ; aucun mot, ni le logo, sur la trame.
       const boites = [...suite, ...milieu, { texte: 'le logo', ...logo }];

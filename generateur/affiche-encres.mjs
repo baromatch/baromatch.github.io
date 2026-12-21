@@ -177,7 +177,9 @@ export const afficheAEncres = (match, { milieu = heureOuJour(match), jour = lign
     const [premier, second] = morceaux;
     const interligne = !second ? 0 : ACCENT.test(second.normalize('NFD')) ? 0.95 : DESCEND.test(premier) ? 0.86 : 0.8;
     const large = Math.max(...morceaux.map((t) => largeur(t, 1)));
-    const ensemble = Math.min(voulue, petit * ENSEMBLE);
+    // Sous les bars, un nom sur deux lignes leur laisse de l’air.
+    const sousLesBars = i && bars ? (2 * (MILIEU - BARS.bas - 30)) / (CAPITALE + interligne) : Infinity;
+    const ensemble = Math.min(voulue, petit * ENSEMBLE, sousLesBars);
     // Sur deux lignes, il est assez haut pour que le rond du disque le gagne : il rentre d’autant, sans bouger du côté de l’heure.
     const marge = Math.max(MARGE, bords('a', MILIEU + ((CAPITALE + interligne) * ensemble) / 2)[0] + 14);
     const taille = ensemble - (marge - MARGE) / large;

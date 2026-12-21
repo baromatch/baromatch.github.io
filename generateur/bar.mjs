@@ -87,8 +87,10 @@ const laProchaine = (soirees) => soirees.find((s) => !s.match.statut) ?? null;
 const quandDeLaScene = (soirees, textes) => {
   const prochaine = laProchaine(soirees);
   if (!prochaine) {
-    const statut = soirees[0]?.match.statut;
-    return `<p class="scene__quand">${e(statut ? `${textes.match[statut]}.` : textes.bar.sansSoiree)}</p>`;
+    // Toutes reportées ou annulées : la page dit quel match, et ce qui lui arrive.
+    const premiere = soirees[0]?.match;
+    const dit = premiere ? `${premiere.domicile.court} – ${premiere.exterieur.court} : ${textes.match[premiere.statut].toLowerCase()}.` : textes.bar.sansSoiree;
+    return `<p class="scene__quand">${e(dit)}</p>`;
   }
   const { match } = prochaine;
   const quand = `${capitale(jourEnLettres(match.debut))} · ${match.heureConfirmee ? heureDeParis(match.debut) : textes.match.aConfirmer}`;

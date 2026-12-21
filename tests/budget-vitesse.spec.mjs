@@ -193,8 +193,14 @@ const MAINTENANT_REEL = Date.parse('2026-12-21T15:30:00Z');
 const PAGES = [
   { nom: 'accueil', chemin: '/', budget: { requetes: 7, transfere: 170, js: 16, css: 74, images: 25 }, apres: { requetes: 4, scene: 60, images: 85 } },
   { nom: 'accueil, une semaine pleine (25 matchs)', chemin: '/', semainePleine: true, budget: { requetes: 7, transfere: 177, js: 16, css: 74, images: 25 }, apres: { requetes: 4, scene: 60, images: 85 } },
-  { nom: 'page fixe (CGU)', chemin: '/cgu.html', budget: { requetes: 6, transfere: 143, js: 0, css: 87, images: 0 } },
-  { nom: 'le guide (trouver un bar)', chemin: '/trouver-un-bar-qui-diffuse-le-match.html', budget: { requetes: 6, transfere: 143, js: 0, css: 87, images: 0 } },
+  // 21 décembre 2026 : le pied porte la photo du sous-bock (img/carton/carton.avif, 7,6 Ko), sur chaque page ; le CSS de cette page rend 27 Ko.
+  { nom: 'page fixe (CGU)', chemin: '/cgu.html', budget: { requetes: 6, transfere: 143, js: 0, css: 60, images: 8 } },
+  // 21 décembre 2026, « Carton, sous la lampe » : les quatre petites pages ont leur objet (une photo de 8 à 9 Ko), la table (4 Ko) et deux
+  // feuilles de plus (carton.css, documents.css). Mesuré : 10 requêtes, 157 à 160 Ko, CSS 99, images 20 à 21. Le plafond d’une page tient : 160 Ko.
+  { nom: 'le guide (trouver un bar)', chemin: '/trouver-un-bar-qui-diffuse-le-match.html', budget: { requetes: 10, transfere: 160, js: 0, css: 100, images: 21 } },
+  { nom: 'testeurs Android', chemin: '/testeurs-android.html', budget: { requetes: 10, transfere: 160, js: 0, css: 100, images: 21 } },
+  { nom: '« Comment on choisit les bars »', chemin: '/comment-on-choisit-les-bars.html', budget: { requetes: 10, transfere: 160, js: 0, css: 100, images: 21 } },
+  { nom: 'capitaines', chemin: '/capitaines.html', budget: { requetes: 10, transfere: 160, js: 0, css: 100, images: 21 } },
   { nom: 'À propos', chemin: '/a-propos.html', budget: { requetes: 8, transfere: 176, js: 0, css: 99, images: 42 } },
   { nom: 'Presse et partenariats', chemin: '/presse.html', budget: { requetes: 11, transfere: 226, js: 2, css: 102, images: 96 } },
   { nom: 'pour les bars', chemin: '/pour-les-bars.html', budget: { requetes: 9, transfere: 180, js: 67, css: 116, images: 4 } },

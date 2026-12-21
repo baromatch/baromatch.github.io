@@ -256,7 +256,7 @@
   "/en/champions-league/": {
    "type": "guide-en",
    "cle": "champions-league",
-   "empreinte": "qY4tEbuP_xVDYFI6f9NHGg",
+   "empreinte": "WiSlGM_Pbp0ZaeTXnWxYyA",
    "change": "2026-12-22",
    "indexable": false,
    "bars": []
@@ -1209,7 +1209,7 @@
   "/en/premier-league/": {
    "type": "guide-en",
    "cle": "premier-league",
-   "empreinte": "w2doH9wd-EV-c-_fJ2oTEQ",
+   "empreinte": "vkhJSIifMdJ6iYIEblNfpA",
    "change": "2026-12-22",
    "indexable": false,
    "bars": []
@@ -5112,7 +5112,7 @@
   "/matchs/competition/bundesliga/": {
    "type": "competition",
    "cle": "bundesliga",
-   "empreinte": "yXdznYAI6U1z4bLL2Taa3g",
+   "empreinte": "rAKE4pcZqmFU1SdvQXejxg",
    "change": "2026-12-22",
    "indexable": true,
    "bars": []
@@ -5127,7 +5127,7 @@
   "/matchs/competition/liga/": {
    "type": "competition",
    "cle": "liga",
-   "empreinte": "w5u51-ro4u20ILJzVxV7Vw",
+   "empreinte": "8lS4d_f2-3HRO13djUqGlQ",
    "change": "2026-12-22",
    "indexable": true,
    "bars": []
@@ -5142,7 +5142,7 @@
   "/matchs/competition/ligue-1/": {
    "type": "competition",
    "cle": "ligue-1",
-   "empreinte": "5-02h1sepE0-KxEJQTWIwA",
+   "empreinte": "Tj9U8BnBdkaDBK17xBk9_g",
    "change": "2026-12-22",
    "indexable": true,
    "bars": []
@@ -5157,7 +5157,7 @@
   "/matchs/competition/ligue-conference/": {
    "type": "competition",
    "cle": "ligue-conference",
-   "empreinte": "ZxkS1Kxeh21Hy_e17fVTEA",
+   "empreinte": "CmpN5uBxfUd-g-VKMK5r6w",
    "change": "2026-12-22",
    "indexable": false,
    "bars": []
@@ -5165,7 +5165,7 @@
   "/matchs/competition/ligue-des-champions/": {
    "type": "competition",
    "cle": "ligue-des-champions",
-   "empreinte": "rSrmlL0ZxdJ0nimfy9lc0A",
+   "empreinte": "lYsiXG7IauOuoGD1OXuhnA",
    "change": "2026-12-22",
    "indexable": true,
    "bars": []
@@ -5180,7 +5180,7 @@
   "/matchs/competition/ligue-europa/": {
    "type": "competition",
    "cle": "ligue-europa",
-   "empreinte": "xPP6hxJOs1JFVkOO9WzcLA",
+   "empreinte": "epSqt1iBfF-McVIVvw0qDg",
    "change": "2026-12-22",
    "indexable": true,
    "bars": []
@@ -5195,7 +5195,7 @@
   "/matchs/competition/premier-league/": {
    "type": "competition",
    "cle": "premier-league",
-   "empreinte": "ewkS92iP3KW-ZbUxb1Mwkw",
+   "empreinte": "N_Vt4OvVvM33GRT7vOSv1g",
    "change": "2026-12-22",
    "indexable": true,
    "bars": []
@@ -5210,7 +5210,7 @@
   "/matchs/competition/serie-a/": {
    "type": "competition",
    "cle": "serie-a",
-   "empreinte": "TGyKyHYC9zivu55ky3oFmg",
+   "empreinte": "KYZrYEEmKUutP5bKVwnoDQ",
    "change": "2026-12-22",
    "indexable": true,
    "bars": []

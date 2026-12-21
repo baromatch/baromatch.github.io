@@ -385,8 +385,8 @@ test('la page de l’affiche montre la story : son aperçu à ses dimensions, so
   const texte = texteVisible(section);
   expect(texte).not.toMatch(MOTS_INTERDITS);
   expect(texte).not.toMatch(/alcool|bière|pinte|verre offert|happy|partenaire|!/i);
-  // Seulement les scripts de l’affiche d’avant : aucun de plus.
-  expect([...p.contenu.matchAll(/<script\b([^>]*)>/g)].map((m) => m[1]).filter((s) => !s.includes('mesure.js'))).toEqual([' type="application/ld+json"']);
+  // Seulement les scripts de l’affiche (le bouton « Imprimer ») : la story n’en ajoute aucun.
+  expect([...p.contenu.matchAll(/<script\b([^>]*)>/g)].map((m) => m[1]).filter((s) => !s.includes('mesure.js'))).toEqual([' src="/imprimer.js" defer', ' type="application/ld+json"']);
   // La version dans l’adresse change avec le dessin : une autre semaine, une autre adresse.
   const autre = await dessin({ source: ecrire(scenarioCourt()) });
   const version = (html) => /story\.png\?v=([\w-]{10})/.exec(html)[1];
@@ -409,12 +409,12 @@ test('la page des bars mène à la story, une fois, vers l’ancre de la page de
   expect(html).toContain(lien);
   expect(html.split('href="/matchs/affiche/#story"')).toHaveLength(2);
   expect(html).not.toContain('marche__story');
-  // Dans le kit, après « Pour démarrer », avant les questions ; avant le formulaire, l’affiche à imprimer a deux liens :
-  // le raccourci du haut de page et sa pièce du kit (tests/affiche.spec.mjs).
-  expect(html.indexOf('id="titre-marche"')).toBeLessThan(html.indexOf('id="titre-kit"'));
+  // Dans le kit, avant « Pour démarrer » et les questions (deuxième passage, 21 décembre 2026) ; avant le formulaire,
+  // l’affiche à imprimer a un lien, sa pièce du kit (tests/affiche.spec.mjs).
   expect(html.indexOf('id="titre-kit"')).toBeLessThan(html.indexOf(lien));
-  expect(html.indexOf(lien)).toBeLessThan(html.indexOf('aria-labelledby="titre-questions"'));
-  expect(html.slice(0, html.indexOf('id="proposer"')).split('href="/matchs/affiche/"')).toHaveLength(3);
+  expect(html.indexOf(lien)).toBeLessThan(html.indexOf('id="titre-marche"'));
+  expect(html.indexOf('id="titre-marche"')).toBeLessThan(html.indexOf('aria-labelledby="titre-questions"'));
+  expect(html.slice(0, html.indexOf('id="proposer"')).split('href="/matchs/affiche/"')).toHaveLength(2);
   expect(Buffer.byteLength(html)).toBeLessThan(73_000);
   // L’adresse de la page des bars ne bouge pas : son canonique est toujours le sien.
   expect(html).toContain('<link rel="canonical" href="https://baromatch.fr/pour-les-bars.html">');
@@ -476,9 +476,9 @@ test.describe('dans le navigateur', () => {
 
   test('à l’impression, la story n’est pas sur la feuille ; à l’écran, elle vient après l’affiche et avant « Avant d’afficher »', async ({ page }) => {
     await page.goto(`${serveur.adresse}/matchs/affiche/`);
-    const ordre = await page.evaluate(() => [...document.querySelectorAll('main > section')].map((s) => s.id || s.getAttribute('aria-labelledby')));
-    expect(ordre.indexOf('titre-story') === -1 ? ordre.indexOf('story') : ordre.indexOf('titre-story')).toBe(ordre.indexOf('titre-apres') - 1);
-    expect(ordre.indexOf('titre-feuille')).toBeLessThan(ordre.indexOf('titre-apres'));
+    // Sur la table : l’affiche, puis la story ; sur la feuille ensuite : « Comment faire », puis « Avant d’afficher ».
+    const ordre = await page.evaluate(() => [...document.querySelectorAll('main section:not(.affiche-jour)')].map((s) => s.id || s.getAttribute('aria-labelledby')));
+    expect(ordre).toEqual(['titre-feuille', 'story', 'titre-mode', 'titre-apres']);
     await page.emulateMedia({ media: 'print' });
     await expect(page.locator('#story')).toBeHidden();
   });

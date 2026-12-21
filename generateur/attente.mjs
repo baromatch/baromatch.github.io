@@ -2,9 +2,9 @@
 // de l’accueil (index.html), sans JavaScript. Le navigateur vérifie l’adresse (required, type="email") et l’envoie droit à Formspree, avec la ville
 // choisie dans une liste fixe (aucun champ libre) : l’adresse mail et la ville, rien d’autre. Formspree affiche
 // ensuite sa propre page de remerciement (la redirection vers le site est réservée à ses offres payantes, et se règle
-// dans son tableau de bord : aucun champ « _next ») : une ligne sous le bouton le dit avant l’envoi (envoi). La phrase
-// sous la ville suit le choix, sans script (:has, dans
-// styles.css). tests/liste-attente-villes.spec.mjs vérifie que ce formulaire et celui de l’accueil disent la même chose.
+// dans son tableau de bord : aucun champ « _next ») : la dernière ligne le dit, et le bouton la porte (aria-describedby) : un
+// lecteur d’écran l’entend avant l’envoi. Sous le bouton, d’abord ce qu’on fait de l’adresse : « On t’écrit seulement quand… ».
+// La phrase sous la ville suit le choix, sans script (:has, dans styles.css). tests/liste-attente-villes.spec.mjs vérifie que ce formulaire et celui de l’accueil disent la même chose.
 import { echapper as e } from './texte.mjs';
 
 export const ENVOI_DE_LA_LISTE = 'https://formspree.io/f/mqpeedoj';
@@ -59,12 +59,12 @@ ${options.join('\n')}
 ${phrases.join('\n')}${phrases.length ? '\n' : ''}    <label class="attente__etiquette" for="attente-mail">${e(t.etiquette)}</label>
     <div class="attente__ligne">
       <input class="attente__champ" id="attente-mail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="ton@adresse.fr" required>
-      <button class="attente__bouton" type="submit">${e(t.bouton)}</button>
+      <button class="attente__bouton" type="submit" aria-describedby="attente-envoi">${e(t.bouton)}</button>
     </div>
-    <p class="attente__envoi">${e(t.envoi)}</p>
+    <p class="attente__note" id="attente-usage">${e(t.note)} <a href="/confidentialite.html#liste-attente">${e(t.lienNote)}</a>.</p>
     <div class="attente__piege" aria-hidden="true"><label for="attente-piege">Laisse ce champ vide</label><input id="attente-piege" type="text" name="_gotcha" tabindex="-1" autocomplete="off"></div>
     <input type="hidden" name="_subject" value="${e(t.sujet)}">
-${ouverte ? '' : `    <p class="attente__plateformes">${e(t.plateformes)}</p>\n`}    <p class="attente__note" id="attente-usage">${e(t.note)} <a href="/confidentialite.html#liste-attente">${e(t.lienNote)}</a>.</p>
+${ouverte ? '' : `    <p class="attente__plateformes">${e(t.plateformes)}</p>\n`}    <p class="attente__envoi" id="attente-envoi">${e(t.envoi)}</p>
   </form>
 ${fermer}`;
 };

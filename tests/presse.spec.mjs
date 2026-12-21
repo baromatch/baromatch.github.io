@@ -1,12 +1,13 @@
-// La page Presse et partenariats, « le kit sur la page » : les logos à télécharger, cinq écrans de l’appli d’aujourd’hui
-// (chacun marqué « Écran de démonstration »), le film à regarder, les deux couleurs et la police, le texte à copier avec
-// les mots de marque.json, ce que Baromatch n’est pas (ni paris sportifs, ni diffuseur, ni vente d’alcool), le mot du
-// fondateur (ses mots, mot pour mot, rien d’écrit à sa place), les partenariats et à qui écrire. Aucun emplacement vide
-// en ligne. Ses données structurées la relient à l’Organization de l’accueil.
-// Le reste (référencement, liens, accessibilité, politique de sécurité, pied de page) vient de tests/outils/pages.mjs ;
-// le jour (un seul bouton ambre, contraste, texte agrandi, rien qui bouge), de tests/pages-du-jour.spec.mjs.
+// La page Presse et partenariats, « le kit posé sur la table » (21 décembre 2026) : une phrase de faits sous le titre, puis la
+// fiche (les questions d’un article), les logos à télécharger, cinq écrans de l’appli d’aujourd’hui (chacun marqué « Écran de
+// démonstration »), deux images à publier (marquées « Image de synthèse »), le film à regarder, les trois couleurs et la police, le
+// texte à copier avec les mots de marque.json, ce que Baromatch n’est pas (ni paris sportifs, ni diffuseur, ni vente d’alcool), le
+// mot du fondateur (ses mots, mot pour mot, rien d’écrit à sa place), les partenariats et à qui écrire. Chaque fichier dit son
+// format et son vrai poids. Aucun emplacement vide en ligne. Ses données structurées la relient à l’Organization de l’accueil.
+// Le reste (référencement, liens, accessibilité, politique de sécurité, pied de page) vient de tests/outils/pages.mjs ; ce qui se
+// mesure dans le navigateur (un seul bouton ambre, contraste, texte agrandi, le kit et ses liens), de tests/presse-mesures.spec.mjs.
 import { test, expect } from '@playwright/test';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { racine } from './outils/environnement.mjs';
 import { MOT_DU_FONDATEUR, motPourMot, SIGNATURE_DU_FONDATEUR } from './outils/fondateur.mjs';
@@ -17,9 +18,12 @@ const MARQUE = JSON.parse(readFileSync(path.join(racine, 'marque.json'), 'utf8')
 const PHRASE_DROITS = 'Les logos, les captures, l’affiche et le texte à copier de cette page peuvent être repris pour parler de Baromatch : les images sans les modifier, le texte sans en changer le sens.';
 const normaliser = (texte) => texte.replace(/[\s  ]+/g, ' ').trim();
 
+// Un fichier à télécharger, son poids tel que la page le dit : en Ko de 1 000 octets, ou en Mo.
+const poidsDit = (fichier) => { const o = statSync(path.join(racine, fichier)).size; return o < 1e6 ? `${Math.round(o / 1000)} Ko` : `${String(Math.round(o / 1e5) / 10).replace('.', ',')} Mo`; };
+
 test.use({ javaScriptEnabled: false });
 
-test('Baromatch en bref : le slogan, la phrase et la description de marque.json, mot pour mot', async ({ page }) => {
+test('la fiche : le slogan, la phrase et la description de marque.json, mot pour mot, et une réponse à chaque question d’un article', async ({ page }) => {
   await page.goto(PAGE);
   const texte = normaliser(await page.locator('main').textContent());
   for (const cle of ['slogan', 'uneLigne', 'description']) expect(texte, cle).toContain(normaliser(MARQUE[cle]));
@@ -28,21 +32,38 @@ test('Baromatch en bref : le slogan, la phrase et la description de marque.json,
   if (!MARQUE.appli.ouverte) expect(texte).toContain('Elle arrive bientôt sur l’App Store et Google Play, d’abord à Paris.');
   // « bientôt sur l’App Store » tient tant que marque.json n’a pas de lien iPhone : le jour où il en a un, ce test tombe.
   if (texte.includes('bientôt sur l’App Store')) expect(MARQUE.appli.iphone, 'un lien iPhone dans marque.json : relire « bientôt sur l’App Store » (Presse, À propos), l’accueil et llms.txt').toBe('');
-  const fait = async (nom) => normaliser(await page.locator('.presse__faits > div').filter({ has: page.locator('dt', { hasText: nom }) }).locator('dd').textContent());
-  expect(await fait('Pour les fans')).toBe('L’appli ne te coûte rien. Ce que tu prends au bar, tu le paies au bar.');
-  expect(await fait('Aujourd’hui')).toBe('L’appli tourne déjà en test sur iPhone et Android. Elle arrive bientôt sur l’App Store et Google Play, d’abord à Paris.');
-  // Qui publie : le nom, puis les mentions légales pour le reste.
-  expect(await fait('Qui publie')).toBe('Skander Kamoun, fondateur. Détails dans les mentions légales.');
+  const faits = await page.locator('#en-bref > div').evaluateAll((l) => l.map((d) => [d.querySelector('dt').textContent, d.querySelector('dd').textContent.replace(/[\s\u00a0\u202f]+/g, ' ').trim()]));
+  expect(faits).toEqual([
+    ['Quoi', normaliser(MARQUE.description)],
+    ['Pour qui', 'Les fans de foot de 18 ans et plus, et les bars qui diffusent les matchs.'],
+    ['Où', 'Paris d’abord.'],
+    ['Quand', 'L’appli tourne déjà en test sur iPhone et Android. Elle arrive bientôt sur l’App Store et Google Play, d’abord à Paris.'],
+    ['Combien', 'L’appli ne te coûte rien. Ce que tu prends au bar, tu le paies au bar.'],
+    ['Avec qui', 'Baromatch cherche ses premiers bars à Paris. Chaque bar choisit ses matchs et combien de places il ouvre. Baromatch pour les bars'],
+    // Qui publie : le nom, puis les mentions légales pour le reste.
+    ['Qui', 'Skander Kamoun, fondateur. Détails dans les mentions légales. Le fondateur te répond.'],
+  ]);
   expect(texte).not.toMatch(/Tu ne paies rien|Gratuit\. Ce qu’ils/);
-  // Le chapô : la description de marque.json, entière (le kit est dans la fiche, à côté).
-  expect(normaliser(await page.locator('.presse__chapo').textContent())).toBe(normaliser(MARQUE.description));
+  await expect(page.locator('#en-bref a[href="/mentions-legales.html"]')).toHaveText('mentions légales');
+  await expect(page.locator('#en-bref a[href="/pour-les-bars.html"]')).toHaveText('Baromatch pour les bars');
+});
+
+// Sous le titre, ce qu’un journaliste cherche d’abord : ce que c’est, pour qui, où, où ça en est. Rien que ce que le site dit
+// ailleurs : la fin est celle de la description de marque.json, l’âge et la ville ceux de la fiche. Aucune date de début : le site
+// n’en donne pas.
+test('la phrase sous le titre : ce que c’est, pour qui, où, où ça en est, rien que des faits déjà sur le site', async ({ page }) => {
+  await page.goto(PAGE);
+  const phrase = normaliser(await page.locator('.titre + .presse__fait').textContent());
+  expect(phrase).toBe(`L’appli gratuite des fans de foot, 18 ans et plus : trouver un bar qui diffuse le match, et y garder sa place. Paris d’abord. ${normaliser(MARQUE.description).split('. ').slice(1).join('. ')}`);
+  if (!MARQUE.appli.ouverte) expect(phrase).toMatch(/En test sur iPhone et Android, bientôt sur les stores\.$/);
+  expect(phrase).not.toMatch(/depuis|20\d\d/);
 });
 
 // Une seule liste : ce que Baromatch n’est pas, et ce qu’il refuse (les écussons et les logos de compétition ou de
 // chaîne, un bar qui paierait pour passer devant), rien qui ne soit déjà vrai ailleurs sur le site.
 test('ce que Baromatch n’est pas : ni paris sportifs, ni diffuseur, ni vente d’alcool, ni écusson, ni bar qui paie', async ({ page }) => {
   await page.goto(PAGE);
-  const points = (await page.locator('#n-est-pas + ul > li > strong').allTextContents()).map(normaliser);
+  const points = (await page.locator('#n-est-pas + ul > li > h3').allTextContents()).map(normaliser);
   expect(points).toEqual(['Pas un site de paris sportifs.', 'Pas un diffuseur.', 'Pas un vendeur d’alcool.', 'Ni écusson, ni logo.', 'Aucun bar ne paie pour passer devant un autre.']);
   const liste = normaliser(await page.locator('#n-est-pas + ul').textContent());
   expect(liste).toContain('Et jamais d’alcool à gagner.');
@@ -62,7 +83,7 @@ test('ce que Baromatch n’est pas : ni paris sportifs, ni diffuseur, ni vente d
 test('le mot du fondateur : ses mots, mot pour mot, signés, juste après « Ce que Baromatch n’est pas »', async ({ page }) => {
   await page.goto(PAGE);
   const titres = (await page.locator('main h2').allTextContents()).map(normaliser);
-  expect(titres).toEqual(['La fiche de Baromatch', 'Le logo', 'Les écrans de l’appli', 'Le film', 'Partenariats', 'Les couleurs et la police', 'Le texte à copier', 'Ce que Baromatch n’est pas', 'Le mot du fondateur', 'Écrire à Baromatch']);
+  expect(titres).toEqual(['La fiche', 'Le logo', 'Les écrans de l’appli', 'Les images', 'Le film', 'Partenariats', 'Les couleurs et la police', 'Le texte à copier', 'Ce que Baromatch n’est pas', 'Le mot du fondateur', 'Écrire à Baromatch']);
   const mot = page.locator('#mot-du-fondateur + figure');
   const cite = await mot.locator('blockquote').textContent();
   expect(motPourMot(cite)).toBe(MOT_DU_FONDATEUR);
@@ -91,12 +112,30 @@ test('aucun emplacement vide, ni lu, ni dans la source, et la page reste indexab
 
 test('les logos : fond clair, fond sombre et icône, chacun en SVG et en PNG à télécharger', async ({ page }) => {
   await page.goto(PAGE);
-  const fichiers = await page.$$eval('.presse__logo .presse__fichiers a', (liens) => liens.map((a) => [a.getAttribute('href'), a.hasAttribute('download')]));
+  const fichiers = await page.$$eval('.logos .prise', (liens) => liens.map((a) => [a.getAttribute('href'), a.hasAttribute('download')]));
   expect(fichiers).toEqual(['baromatch-logo-fond-clair', 'baromatch-logo-fond-sombre', 'baromatch-icone']
     .flatMap((nom) => [[`/presse/${nom}.svg`, true], [`/presse/${nom}.png`, true]]));
   // Chaque aperçu montre le SVG qu’on télécharge.
-  const apercus = await page.$$eval('.presse__apercu img', (images) => images.map((img) => img.getAttribute('src')));
+  const apercus = await page.$$eval('.logos img', (images) => images.map((img) => img.getAttribute('src')));
   expect(apercus).toEqual(['/presse/baromatch-logo-fond-clair.svg', '/presse/baromatch-logo-fond-sombre.svg', '/presse/baromatch-icone.svg']);
+});
+
+// Chaque fichier de la page dit son format et son vrai poids, lus ici dans le fichier : un fichier refait sans sa ligne fait tomber
+// ce test. Un lecteur d’écran entend, sur la même ligne, de quel fichier il s’agit.
+test('chaque fichier à prendre est une ligne qui dit son format et son vrai poids', async ({ page }) => {
+  await page.goto(PAGE);
+  const lignes = await page.$$eval('main .prise', (liens) => liens.map((a) => [a.getAttribute('href'), a.hasAttribute('download'), a.textContent.replace(/[\s\u00a0\u202f]+/g, ' ').trim()]));
+  // Trois logos en deux formats, cinq écrans, deux images, le film et son affiche.
+  expect(lignes).toHaveLength(15);
+  expect(new Set(lignes.map(([href]) => href)).size).toBe(15);
+  const FORMATS = { svg: 'SVG', png: 'PNG', jpg: 'JPEG', webp: 'WebP', mp4: 'MP4' };
+  for (const [href, telecharge, texte] of lignes) {
+    expect(texte, href).toContain(FORMATS[href.split('.').pop()]);
+    expect(texte.endsWith(` ${poidsDit(href.slice(1))}`) || texte.endsWith(`px${poidsDit(href.slice(1))}`), `${href} : « ${texte} », le fichier pèse ${poidsDit(href.slice(1))}`).toBe(true);
+    // Le film se regarde, il ne se télécharge pas ; tout le reste se télécharge.
+    expect(telecharge, href).toBe(!href.endsWith('.mp4'));
+    expect(texte.replace(/ .*$/, '').length, href).toBeGreaterThan(1);
+  }
 });
 
 // Les écrans d’aujourd’hui, ceux de l’accueil (des clubs, des bars et des rues inventés), chacun marqué « Écran de
@@ -104,12 +143,12 @@ test('les logos : fond clair, fond sombre et icône, chacun en SVG et en PNG à 
 // clubs à une date passée, « 1 place par compte ») ne sont plus ni sur la page, ni dans le site.
 test('les écrans et le film : cinq écrans d’aujourd’hui chargés tard, chacun marqué et à télécharger, le film à un clic', async ({ page }) => {
   await page.goto(PAGE);
-  const ecrans = await page.$$eval('#ecrans ~ .presse__ecrans figure', (figures) => figures.map((figure) => {
+  const ecrans = await page.$$eval('#ecrans ~ .planche figure', (figures) => figures.map((figure) => {
     const img = figure.querySelector('img');
     const lien = figure.querySelector('figcaption a');
     return {
       src: img.getAttribute('src'), srcset: img.getAttribute('srcset'), paresseuse: img.getAttribute('loading') === 'lazy',
-      etiquette: figure.querySelector('.exemple')?.textContent ?? '', nom: figure.querySelector('figcaption strong')?.textContent ?? '',
+      etiquette: figure.querySelector('.exemple')?.textContent ?? '', nom: figure.querySelector('figcaption b')?.textContent ?? '',
       telecharger: lien && [lien.getAttribute('href'), lien.hasAttribute('download'), lien.textContent.replace(/\s+/g, ' ').trim()],
     };
   }));
@@ -123,23 +162,23 @@ test('les écrans et le film : cinq écrans d’aujourd’hui chargés tard, cha
     // Le fichier téléchargé porte lui-même « Écran de démonstration » (le test suivant le vérifie dans l’image).
     expect(ecran.telecharger[0], nom).toBe(`/presse/ecran-${nom}-demonstration.png`);
     expect(ecran.telecharger[1], nom).toBe(true);
-    expect(ecran.telecharger[2], nom).toMatch(/^Télécharger l’écran .+ \(PNG, 600 px\)$/);
+    expect(ecran.telecharger[2], nom).toMatch(/^Télécharger l’écran .+ PNG, 600 px ?\d+ Ko$/);
   }
   expect(normaliser(await page.locator('#ecrans + p').textContent())).toContain('Sur ces écrans, les bars, les clubs, les pseudos et les chiffres sont inventés. Chaque fichier le dit, sous l’écran.');
   const source = readFileSync(path.join(racine, 'presse.html'), 'utf8');
   expect(source).not.toMatch(/capture-|Oberkampf|1 place par compte/);
   expect(readdirSync(path.join(racine, 'presse')).filter((nom) => nom.startsWith('capture-'))).toEqual([]);
-  await expect(page.locator('a.presse__affiche')).toHaveAttribute('href', '/baromatch-film.mp4');
-  await expect(page.locator('a.presse__affiche img')).toHaveAttribute('src', '/baromatch-film.webp');
+  await expect(page.locator('a.film-carte')).toHaveAttribute('href', '/baromatch-film.mp4');
+  await expect(page.locator('a.film-carte img')).toHaveAttribute('src', '/baromatch-film.webp');
   // Le film est daté sous ses liens (21 décembre 2026) : sa dernière image dit « Bientôt sur Android, à Paris », la page
   // dit l’appli en test sur iPhone et Android ; la date dit pourquoi (le film n’est pas refait). La phrase reste vraie le
   // jour des stores : elle ne recopie pas l’image de fin (citée une fois, dans « Ce que montre le film ») et ne dit ni
   // « bientôt » ni « en test » (tests/jour-des-stores.spec.mjs).
-  await expect(page.locator('.presse__liens-film + .presse__film-date')).toHaveText('Le film date du 28 octobre 2026 : sa dernière image dit où en était l’appli ce jour-là.');
+  await expect(page.locator('.film__texte + .presse__film-date')).toHaveText('Le film date du 28 octobre 2026 : sa dernière image dit où en était l’appli ce jour-là.');
   expect(normaliser(await page.locator('#film-texte li').last().textContent())).toContain('« Bientôt sur Android, à Paris »');
   // La phrase du film, entière, et rien d’un attribut perdu dans le texte.
   await expect(page.locator('#film + p')).toHaveText('Le film de présentation de Baromatch : 15 secondes, sans le son, en portrait. Ses bars, ses clubs, ses pseudos et ses chiffres sont inventés.');
-  expect(await page.locator('#film ~ *').evaluateAll((e) => e.map((x) => x.textContent).join(' '))).not.toMatch(/">|<\/a>|alt=/);
+  expect(await page.locator('.presse__film > *').evaluateAll((e) => e.map((x) => x.textContent).join(' '))).not.toMatch(/">|<\/a>|alt=/);
 });
 
 // Un écran téléchargé quitte la page qui dit qu’il est inventé : le fichier le dit lui-même. Chaque PNG est l’écran de
@@ -194,28 +233,55 @@ test.describe('les écrans à télécharger', () => {
   });
 });
 
-// Écrire : les deux boutons vont à l’adresse de marque.json, sans phrase qui la redise ; la phrase de secours la donne
-// en toutes lettres. Sous les écrans, un autre format ou une plus grande taille se demande à la même adresse.
-// Chaque écran se charge à la taille de son cadre (21 décembre 2026). Son écran fait au plus 196 px de large, à toute
-// taille de texte (le cadre plafonne à 206 px) : à 2 points par pixel, 392 px, d’où le fichier de 400 px, et non celui
-// de 600 (sur un réseau lent, Chromium charge les images paresseuses de plus loin : les cinq partaient en 600 px,
-// 161 Ko). Au téléphone de Lighthouse (412 px, 1,75 point par pixel), celui de 400 aussi ; à 3 points par pixel,
-// celui de 600 ; à l’ordinateur, celui de 300. La miniature du kit, haute de 34 à 40 px, a son fichier de 56 px (1,5 Ko), et non
-// l’écran « Ce soir » de 300 px (15 Ko) : l’écran entier ne se charge qu’une fois, dans son cadre.
-test('chaque écran à la taille de son cadre : 400 px au téléphone, 600 à 3 points par pixel, 300 à l’ordinateur ; la miniature du kit à 56 px', async ({ browser }) => {
+// Deux images à publier, en grand (1 500 × 1 000 px : 13 cm imprimés à 300 points par pouce), chacune marquée « Image de synthèse »
+// sur la page, qui demande de garder la mention. Ni verre ni bouteille : rien n’y pousse à boire.
+test('les images à publier : le petit bar et le sous-bock, 1 500 px, marqués « Image de synthèse », et la mention à garder', async ({ page }) => {
+  await page.goto(PAGE);
+  const images = await page.$$eval('#images ~ .tirages figure', (figures) => figures.map((f) => ({
+    apercu: [f.querySelector('source').getAttribute('srcset'), f.querySelector('img').getAttribute('src')], paresseuse: f.querySelector('img').getAttribute('loading'), alt: f.querySelector('img').alt,
+    mention: f.querySelector('.mention').textContent, nom: f.querySelector('b').textContent, lien: [f.querySelector('a').getAttribute('href'), f.querySelector('a').hasAttribute('download')], dit: f.querySelector('small').textContent,
+  })));
+  expect(images.map((i) => [i.nom, ...i.lien, i.mention, i.paresseuse])).toEqual([
+    ['Le petit bar', '/presse/baromatch-petit-bar.jpg', true, 'Image de synthèse', 'lazy'],
+    ['Le sous-bock', '/presse/baromatch-sous-bock.jpg', true, 'Image de synthèse', 'lazy'],
+  ]);
+  // L’aperçu en deux tailles : 900 px, et 1 500 pour un écran fin.
+  expect(images.map((i) => i.apercu[0])).toEqual(['bar', 'bock'].map((n) => `/img/carton/presse-${n}.avif 900w, /img/carton/presse-${n}-1500.avif 1500w`));
+  for (const image of images) {
+    expect(image.alt.length, image.nom).toBeGreaterThan(40);
+    expect(image.alt, image.nom).not.toMatch(/verre|bière|bouteille|mousse|pression/i);
+    // Un JPEG de 1 500 px de large, comme la page le dit : sa taille, lue dans son segment SOF.
+    const o = readFileSync(path.join(racine, image.lien[0].slice(1)));
+    let i = 2;
+    while (o[i] === 0xff && !(o[i + 1] >= 0xc0 && o[i + 1] <= 0xc2)) i += 2 + o.readUInt16BE(i + 2);
+    expect([o.readUInt16BE(0), o.readUInt16BE(i + 7), o.readUInt16BE(i + 5)], image.nom).toEqual([0xffd8, 1500, 1000]);
+    expect(normaliser(image.dit), image.nom).toMatch(/^JPEG, 1500 px/);
+    // Rien d’un appareil, d’un logiciel ou d’un lieu dans le fichier : aucune donnée EXIF ni XMP.
+    expect(o.includes('Exif') || o.includes('http://ns.adobe.com/xap'), image.nom).toBe(false);
+  }
+  expect(normaliser(await page.locator('#images + p').textContent())).toBe('Deux images de Baromatch, en grand, à télécharger. Ce sont des images de synthèse : garde la mention à côté, et garde-les telles quelles.');
+});
+
+// Écrire : les liens vont à l’adresse de marque.json ; la phrase de secours la donne en toutes lettres. Sous les écrans, un autre
+// format ou une plus grande taille se demande à la même adresse.
+// Chaque écran se charge à la taille de son cadre. Au téléphone, son écran fait au plus 133 px de large, à toute taille de texte :
+// à 2 points par pixel, le fichier de 300 px ; à 3, celui de 400. À l’ordinateur, 190 px : le fichier de 300, et celui de 400 à 2
+// points par pixel. (Avant le 21 décembre 2026 : 206 px au téléphone, le fichier de 400 ou de 600, et une miniature de 56 px.)
+test('chaque écran à la taille de son cadre : 300 px au téléphone, 400 à 3 points par pixel, 300 ou 400 à l’ordinateur', async ({ browser }) => {
   const NOMS = ['ce-soir', 'carte-recherche', 'bar', 'ta-soiree', 'tu-y-es'];
   for (const [vue, attendu] of [
-    [{ viewport: { width: 412, height: 823 }, deviceScaleFactor: 1.75, isMobile: true, hasTouch: true }, 400],
-    [{ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, 400],
-    [{ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }, 600],
+    [{ viewport: { width: 412, height: 823 }, deviceScaleFactor: 1.75, isMobile: true, hasTouch: true }, 300],
+    [{ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, 300],
+    [{ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }, 400],
     [{ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 }, 300],
+    [{ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 }, 400],
   ]) {
     const contexte = await browser.newContext(vue);
     const page = await contexte.newPage();
     const demandes = [];
     page.on('request', (requete) => { if (requete.url().includes('/img/appli/')) demandes.push(new URL(requete.url()).pathname); });
     await page.goto(PAGE);
-    const ecrans = page.locator('#ecrans ~ .presse__ecrans img');
+    const ecrans = page.locator('#ecrans ~ .planche img');
     await expect(ecrans).toHaveCount(5);
     for (let i = 0; i < 5; i += 1) {
       await ecrans.nth(i).scrollIntoViewIfNeeded();
@@ -223,12 +289,8 @@ test('chaque écran à la taille de son cadre : 400 px au téléphone, 600 à 3 
     }
     const choisis = await ecrans.evaluateAll((images) => images.map((img) => new URL(img.currentSrc).pathname));
     expect(choisis, `${vue.viewport.width} px, ${vue.deviceScaleFactor}×`).toEqual(NOMS.map((nom) => `/img/appli/${nom}-${attendu}.webp`));
-    const miniature = page.locator('.fiche__kit li').nth(1).locator('img');
-    expect(await miniature.evaluate((img) => new URL(img.currentSrc).pathname)).toBe('/img/appli/ce-soir-56.webp');
-    // Assez de points pour la miniature : sa largeur affichée, à ce nombre de points par pixel, tient dans 56 px.
-    expect(await miniature.evaluate((img) => img.getBoundingClientRect().width * devicePixelRatio)).toBeLessThanOrEqual(56);
-    // Chaque fichier une fois, et rien d’autre que la miniature et les cinq écrans à cette taille.
-    expect(demandes.toSorted()).toEqual(['/img/appli/ce-soir-56.webp', ...NOMS.map((nom) => `/img/appli/${nom}-${attendu}.webp`)].toSorted());
+    // Chaque fichier une fois, et aucun autre.
+    expect(demandes.toSorted()).toEqual(NOMS.map((nom) => `/img/appli/${nom}-${attendu}.webp`).toSorted());
     await contexte.close();
   }
 });
@@ -238,7 +300,7 @@ test('le contact presse : l’adresse de marque.json, et un autre format des éc
   await expect(page.locator('#contact + ul.presse__ecrire')).toHaveCount(1);
   for (const lien of await page.locator('#contact ~ .presse__ecrire a').all()) expect(await lien.getAttribute('href')).toMatch(new RegExp(`^mailto:${MARQUE.contact}\\?subject=`));
   await expect(page.locator('#contact ~ .presse__secours .presse__adresse')).toHaveText(MARQUE.contact);
-  const autre = page.locator('#ecrans ~ .presse__autre-format');
+  const autre = page.locator('#ecrans ~ .planche .presse__autre-format');
   expect(normaliser(await autre.textContent())).toBe('Besoin d’un autre format ou d’une plus grande taille ? Écris-nous.');
   await expect(autre.locator('a')).toHaveAttribute('href', `mailto:${MARQUE.contact}?subject=Presse%20%E2%80%93%20Baromatch`);
 });
@@ -283,7 +345,7 @@ test('données structurées : une page « à propos » de l’Organization de l�
 
 test('le film en texte, les droits des visuels, et une adresse qui passe à la ligne à 200 %', async ({ page }) => {
   await page.goto(PAGE);
-  await expect(page.locator('#film ~ .presse__liens-film a[href="#film-texte"]')).toHaveText('Ce que montre le film, en texte');
+  await expect(page.locator('.presse__film #film-texte > summary')).toHaveText('Ce que montre le film, en texte');
   // Le film reste à regarder, et la page le dit : un lien pour le voir, aucun pour le télécharger ; l’affiche, elle,
   // se télécharge, et c’est elle que la description de la page nomme.
   await expect(page.locator('#film ~ p.presse__film-droits')).toHaveText('Le film se regarde, il ne se reprend pas. Seule son affiche peut être utilisée.');
@@ -291,12 +353,12 @@ test('le film en texte, les droits des visuels, et une adresse qui passe à la l
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', description);
   await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', description);
   expect(JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())['@graph'].find((n) => n['@type'] === 'AboutPage').description).toBe(description);
-  // L’affiche du film, en 540 et 720 px : jamais agrandie sur un téléphone à ×3 (tests/pages-du-jour.spec.mjs).
-  await expect(page.locator('a.presse__affiche img')).toHaveAttribute('srcset', '/baromatch-film.webp 540w, /baromatch-film-720.webp 720w');
+  // L’affiche du film, en 540 et 720 px : jamais agrandie sur un téléphone à ×3 (tests/presse-mesures.spec.mjs).
+  await expect(page.locator('a.film-carte img')).toHaveAttribute('srcset', '/baromatch-film.webp 540w, /baromatch-film-720.webp 720w');
   // Le film reste à regarder : un lien pour le voir, aucun pour le télécharger ; l’affiche, elle, se télécharge.
-  await expect(page.locator('#film ~ .presse__liens-film a[href="/baromatch-film.mp4"]')).toHaveText('Voir le film (MP4)');
+  expect(normaliser(await page.locator('.presse__liens-film a[href="/baromatch-film.mp4"]').textContent())).toBe(`Voir le film MP4, ${poidsDit('baromatch-film.mp4')}`);
   expect(await page.locator('a[download][href$=".mp4"]').count()).toBe(0);
-  await expect(page.locator('#film ~ .presse__liens-film a[download][href="/baromatch-film.webp"]')).toHaveCount(1);
+  await expect(page.locator('.presse__liens-film a[download][href="/baromatch-film.webp"]')).toHaveCount(1);
   await expect(page.locator('main')).toContainText(PHRASE_DROITS);
   const adresses = await page.$$eval('a[href="mailto:contact@baromatch.fr"]', (liens) => liens.map((a) => a.innerHTML));
   expect(adresses.length).toBeGreaterThan(0);
@@ -335,195 +397,45 @@ test('les droits du kit presse : la phrase du propriétaire, texte à copier com
   }
 });
 
-// L’ouverture dit à qui écrire : un seul bouton ambre, pour la presse (le visiteur de cette page), puis le partenariat
-// en contour, et une ligne pour le patron de bar qui arrive ici. Les deux objets de message sont ceux de la page.
-test('l’ouverture : la fiche (écrire pour la presse ou pour un partenariat, l’adresse, le kit, ce que Baromatch n’est pas), une ligne pour un bar, et les étiquettes du kit', async ({ page }) => {
+// L’ouverture dit à qui écrire : un seul bouton ambre, pour la presse (le visiteur de cette page), puis le partenariat ; l’adresse en
+// toutes lettres en tête de la feuille ; une ligne pour le patron de bar qui arrive ici. Le kit est la table des matières : son nom
+// n’est que pour les lecteurs d’écran, chaque objet dit le sien.
+test('l’ouverture : le kit et ses six liens, écrire pour la presse ou pour un partenariat, l’adresse, ce que Baromatch n’est pas, une ligne pour un bar', async ({ page }) => {
   await page.goto(PAGE);
-  const ouverture = page.locator('.presse__ouverture');
-  const liens = await ouverture.locator('.fiche__boutons a, .presse__bar a').evaluateAll((a) => a.map((l) => [l.className, l.textContent.trim(), l.getAttribute('href')]));
+  const liens = await page.locator('.scene__mots a').evaluateAll((a) => a.map((l) => [l.textContent.trim(), l.getAttribute('href')]));
   expect(liens).toEqual([
-    ['capsule', 'Écrire pour la presse', `mailto:${MARQUE.contact}?subject=Presse%20%E2%80%93%20Baromatch`],
-    ['presse__bouton', 'Écrire pour un partenariat', `mailto:${MARQUE.contact}?subject=Partenariat%20%E2%80%93%20Baromatch`],
-    ['', 'Proposer mon bar', '/pour-les-bars.html#proposer'],
+    ['Écrire pour la presse', `mailto:${MARQUE.contact}?subject=Presse%20%E2%80%93%20Baromatch`],
+    ['Écrire pour un partenariat', `mailto:${MARQUE.contact}?subject=Partenariat%20%E2%80%93%20Baromatch`],
   ]);
-  expect(normaliser(await ouverture.locator('.presse__bar').textContent())).toBe('Tu tiens un bar ? Proposer mon bar');
-  expect(normaliser(await ouverture.textContent())).toContain(PHRASE_DROITS);
-  // La fiche : ce qu’est Baromatch (le chapô), pour qui, où, une personne à qui écrire, le kit, ce qu’il n’est pas.
-  const fiche = ouverture.locator('.tableau--fiche');
-  await expect(fiche.locator('.tableau__lieu')).toHaveText('Paris d’abord');
-  expect(await fiche.locator('dt').allTextContents()).toEqual(['Écrire', 'Le kit', 'Ce qu’il n’est pas', 'Pour qui', 'À prendre']);
-  await expect(fiche.locator('.fiche__ligne--chiffre dd')).toContainText('L’appli est pour les fans de 18 ans et plus, et gratuite pour eux.');
-  expect(await fiche.locator('.volet b').evaluateAll((l) => l.map((b) => b.dataset.n))).toEqual(['1', '8']);
-  await expect(fiche.locator('.fiche__dit')).toHaveText('Le fondateur te répond.');
-  await expect(fiche.locator('.fiche__adresse')).toHaveAttribute('href', `mailto:${MARQUE.contact}`);
-  await expect(fiche.locator('.fiche__kit-lien')).toHaveAttribute('href', '#logos');
-  // Le lien dit ce qu’il fait (21 décembre 2026) : il mène aux fichiers, plus bas ; « Tout le kit, à télécharger »
-  // promettait un seul fichier qui n’existe pas.
-  await expect(fiche.locator('.fiche__kit-lien')).toHaveText('Chaque fichier, à télécharger plus bas');
-  expect(readFileSync(path.join(racine, 'presse.html'), 'utf8')).not.toContain('Tout le kit');
-  await expect(fiche.locator('.fiche__nest-pas')).toHaveAttribute('href', '#n-est-pas');
-  expect(normaliser(await fiche.locator('.fiche__nest-pas').textContent())).toBe('Ni paris, ni alcool à gagner, ni écusson ni logo de compétition ; aucun bar ne paie pour passer devant.');
-  // Le kit à prendre : le logo et l’écran de démonstration se téléchargent ; le film se regarde, il ne se reprend pas.
-  expect(await fiche.locator('.fiche__kit a').evaluateAll((a) => a.map((l) => [l.getAttribute('href'), l.hasAttribute('download')]))).toEqual([
-    ['/presse/baromatch-logo-fond-clair.svg', true], ['/presse/ecran-ce-soir-demonstration.png', true], ['#film', false],
-  ]);
-  expect(normaliser(await fiche.locator('.fiche__kit li').nth(1).textContent())).toContain('Écran de démonstration');
-  // Les étiquettes du kit, une par section, dans l’ordre réel de la page (elles remplacent le sommaire de huit pastilles).
-  const etiquettes = page.getByRole('list', { name: 'Le kit, section par section' });
-  const entrees = await etiquettes.locator('a').evaluateAll((a) => a.map((l) => [l.textContent.trim(), l.getAttribute('href')]));
-  expect(entrees).toEqual([['Logo', '#logos'], ['Écrans', '#ecrans'], ['Film', '#film'], ['Partenariats', '#partenariats'], ['Couleurs', '#couleurs'], ['Texte', '#texte']]);
-  for (const [, ancre] of entrees) await expect(page.locator(`h2${ancre}`)).toHaveCount(1);
-  const ordre = await page.locator('main h2').evaluateAll((h) => h.map((e) => `#${e.id}`));
+  const table = page.getByRole('navigation', { name: 'Table des matières' });
+  const entrees = await table.locator('a').evaluateAll((a) => a.map((l) => [l.textContent.trim(), l.getAttribute('href')]));
+  expect(entrees).toEqual([['La fiche', '#fiche'], ['Le logo', '#logos'], ['Les écrans', '#ecrans'], ['Le film', '#film'], ['Les couleurs', '#couleurs'], ['Le texte', '#texte']]);
+  // Dans l’ordre de la page, et chaque lien mène à un titre qui existe.
+  const ordre = await page.locator('main [id]').evaluateAll((e) => e.map((x) => `#${x.id}`));
   const rangs = entrees.map(([, ancre]) => ordre.indexOf(ancre));
+  expect(rangs.every((x) => x >= 0)).toBe(true);
   expect(rangs).toEqual([...rangs].sort((x, y) => x - y));
-  // Aucune pastille de sommaire, aucune icône isolée, aucune place de partenaire.
-  await expect(page.locator('.presse__sommaire, .presse__icone')).toHaveCount(0);
+  await expect(page.locator('main')).not.toContainText('Table des matières');
+  // La photo dit ce qu’on y voit, et que ses clubs et ses matchs sont inventés.
+  expect(normaliser(await page.locator('.kit__photo').getAttribute('alt'))).toMatch(/^Le kit de presse posé sur une table.*Les clubs et les matchs y sont inventés\.$/);
+  // L’adresse, en toutes lettres, en tête de chaque feuille.
+  expect(await page.locator('.feuille__tete').evaluateAll((l) => l.map((t) => [t.textContent.trim(), t.querySelector('a').getAttribute('href')]))).toEqual(Array(2).fill([`Presse et partenariats ${MARQUE.contact}`, `mailto:${MARQUE.contact}`]));
+  const suite = await page.locator('.presse__suite a').evaluateAll((a) => a.map((l) => [l.textContent.replace(/[\s\u00a0]+/g, ' ').trim(), l.getAttribute('href')]));
+  expect(suite).toEqual([
+    ['Ce qu’il n’est pas Ni paris, ni alcool à gagner, ni écusson ni logo de compétition ; aucun bar ne paie pour passer devant.', '#n-est-pas'],
+    ['Tu tiens un bar ? Proposer mon bar', '/pour-les-bars.html#proposer'],
+  ]);
+  // Les droits, avant le premier fichier.
+  expect(normaliser(await page.locator('.droits').textContent())).toBe(PHRASE_DROITS);
+  expect(ordre.indexOf('#logos')).toBeGreaterThan(-1);
+  expect(await page.evaluate(() => !!(document.querySelector('.droits').compareDocumentPosition(document.querySelector('.prise')) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+  // Aucun fichier unique promis qui n’existe pas, aucune place de partenaire, aucun bandeau.
+  expect(readFileSync(path.join(racine, 'presse.html'), 'utf8')).not.toMatch(/Tout le kit|class="bandeau|feuille\.js/);
   await expect(page.locator('main')).not.toContainText(/place (libre|partenaire)|partenaire des soirées|présenté par/i);
 });
 
-// Les cibles de la fiche, mesurées : le lien « Ni paris, ni alcool à gagner… » fait 44 px de haut même quand il tient sur une
-// seule ligne (à 848 px il faisait 29 px), et chaque étiquette du kit (« Logo », « Film », « Texte ») fait 44 × 44 au moins.
-test('la fiche à 848 px, texte à 100 % : le lien « Ni paris, ni alcool à gagner… » fait 44 px de haut au moins', async ({ page }) => {
-  await page.setViewportSize({ width: 848, height: 900 });
-  await page.goto(PAGE);
-  expect((await page.locator('.fiche__nest-pas').boundingBox()).height).toBeGreaterThanOrEqual(44);
-});
-
-for (const largeur of [390, 1440]) {
-  test(`à ${largeur} px, texte à 100 % : chaque étiquette du kit (« Logo », « Film », « Texte »…) fait 44 × 44 px au moins`, async ({ page }) => {
-    await page.setViewportSize({ width: largeur, height: 900 });
-    await page.goto(PAGE);
-    const tailles = await page.locator('.fiche__etiquettes a').evaluateAll((a) => a.map((l) => { const r = l.getBoundingClientRect(); return [l.textContent.trim(), Math.round(r.width * 10) / 10, Math.round(r.height * 10) / 10]; }));
-    expect(tailles.length).toBe(6);
-    for (const [nom, largeurLien, hauteurLien] of tailles) {
-      expect(largeurLien, `${nom} : largeur`).toBeGreaterThanOrEqual(44);
-      expect(hauteurLien, `${nom} : hauteur`).toBeGreaterThanOrEqual(44);
-    }
-  });
-}
-
-// La fiche au premier écran, mesurée : l’adresse, le lien du kit et la ligne « ce qu’il n’est pas » se voient sans défiler,
-// l’adresse est une cible de 44 px, et « Écrire pour la presse » est le seul bouton ambre.
-for (const [largeur, hauteur] of [[390, 844], [1440, 900]]) {
-  test(`à ${largeur} × ${hauteur} : l’adresse, le lien du kit et « ce qu’il n’est pas » sont dans le premier écran ; l’adresse fait 44 px au moins`, async ({ page }) => {
-    await page.setViewportSize({ width: largeur, height: hauteur });
-    await page.goto(PAGE);
-    for (const selecteur of ['.fiche__adresse', '.fiche__kit-lien', '.fiche__nest-pas', '.fiche .capsule']) await expect(page.locator(selecteur), selecteur).toBeInViewport({ ratio: 1 });
-    expect((await page.locator('.fiche__adresse').boundingBox()).height).toBeGreaterThanOrEqual(44);
-    expect(await page.evaluate(() => [...document.querySelectorAll('main a, main button')].filter((e) => getComputedStyle(e).backgroundColor === 'rgb(255, 177, 61)').length)).toBe(1);
-    // Aucun cadre en pointillé nulle part.
-    expect(await page.evaluate(() => [...document.querySelectorAll('main *')].filter((e) => /dashed|dotted/.test(`${getComputedStyle(e).borderStyle} ${getComputedStyle(e).outlineStyle}`)).length)).toBe(0);
-  });
-}
-
-// Le kit de la fiche avec le texte à 200 % (WCAG 1.4.4, le réglage du navigateur) sur un iPhone SE : les trois pièces se
-// rangent l’une sous l’autre quand la fiche est étroite (en rem : la largeur suit le texte), chaque étiquette reste dans sa
-// pièce, les pièces ne se chevauchent pas, et la fiche (qui rogne ce qui dépasse) ne coupe rien.
-for (const texte of [100, 200]) {
-  test(`à 320 px, texte à ${texte} % : les étiquettes du kit restent dans leur pièce, les pièces ne se chevauchent pas et la fiche ne coupe rien`, async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 568 });
-    await page.goto(PAGE);
-    await page.evaluate((p) => { document.documentElement.style.fontSize = `${p}%`; }, texte);
-    const lu = await page.evaluate(() => {
-      const fiche = document.querySelector('.tableau--fiche').getBoundingClientRect();
-      const pieces = [...document.querySelectorAll('.fiche__kit a')].map((a) => ({ a, boite: a.getBoundingClientRect() }));
-      const dehors = [];
-      for (const { a, boite } of pieces) {
-        // Le texte que l’on voit : celui qui n’est pas dans un « visuellement-cache » (son texte pour les lecteurs d’écran est hors cadre).
-        const marcheur = document.createTreeWalker(a, NodeFilter.SHOW_TEXT);
-        for (let n = marcheur.nextNode(); n; n = marcheur.nextNode()) {
-          if (!n.data.trim() || n.parentElement.closest('.visuellement-cache')) continue;
-          const plage = document.createRange();
-          plage.selectNodeContents(n);
-          for (const ligne of plage.getClientRects()) {
-            if (ligne.width > 0 && (ligne.left < boite.left - 0.5 || ligne.right > boite.right + 0.5 || ligne.left < fiche.left - 0.5 || ligne.right > fiche.right + 0.5)) dehors.push(`${n.data.trim().slice(0, 24)} : ${Math.round(ligne.left)}–${Math.round(ligne.right)} px pour ${Math.round(boite.left)}–${Math.round(boite.right)} px`);
-          }
-        }
-      }
-      const chevauche = [];
-      for (let i = 0; i < pieces.length; i += 1) for (let j = i + 1; j < pieces.length; j += 1) {
-        const x = pieces[i].boite, y = pieces[j].boite;
-        if (x.left < y.right - 0.5 && y.left < x.right - 0.5 && x.top < y.bottom - 0.5 && y.top < x.bottom - 0.5) chevauche.push(`${i} et ${j}`);
-      }
-      return { pieces: pieces.length, dehors, chevauche, defile: document.documentElement.scrollWidth > innerWidth };
-    });
-    expect(lu.pieces).toBe(3);
-    expect(lu.dehors, 'une étiquette sort de sa pièce ou de la fiche').toEqual([]);
-    expect(lu.chevauche, 'des pièces se chevauchent').toEqual([]);
-    expect(lu.defile, 'la page défile de côté').toBe(false);
-  });
-}
-
-// Le clavier suit ce que l’œil voit : dans la fiche, la touche Tab descend, elle ne remonte jamais (« Écrire pour la presse »
-// passait avant l’adresse à l’écran, mais après elle au clavier : le foyer descendait, remontait, redescendait). À 320 et
-// 1 440 px, texte à 100 et à 200 %, chaque élément qui prend le foyer dans la fiche est au même niveau que le précédent ou plus bas.
-for (const largeur of [320, 1440]) for (const texte of [100, 200]) {
-  test(`à ${largeur} px, texte à ${texte} % : dans la fiche, chaque lien qui prend le foyer est au niveau du précédent ou plus bas`, async ({ page }) => {
-    await page.setViewportSize({ width: largeur, height: 700 });
-    await page.goto(PAGE);
-    await page.evaluate(() => document.fonts.ready);
-    await page.evaluate((p) => { document.documentElement.style.fontSize = `${p}%`; }, texte);
-    const parcours = [];
-    for (let i = 0; i < 60; i += 1) {
-      await page.keyboard.press('Tab');
-      const foyer = await page.evaluate(() => {
-        const e = document.activeElement;
-        if (!e || !e.closest('.fiche')) return null;
-        return { nom: e.textContent.replace(/\s+/g, ' ').trim().slice(0, 40) || e.getAttribute('href'), haut: Math.round(e.getBoundingClientRect().top + window.scrollY) };
-      });
-      if (foyer) parcours.push(foyer);
-      else if (parcours.length) break;
-    }
-    // Le parcours entier de la fiche, pas seulement son début : les trois liens d’écriture, le kit, « ce qu’il n’est pas ».
-    expect(parcours.length).toBeGreaterThanOrEqual(7);
-    const remontees = parcours.flatMap((f, i) => (i > 0 && f.haut < parcours[i - 1].haut - 0.5 ? [`« ${f.nom} » à ${f.haut} px après « ${parcours[i - 1].nom} » à ${parcours[i - 1].haut} px`] : []));
-    expect(remontees).toEqual([]);
-    expect(parcours.slice(0, 3).map((f) => f.nom)).toEqual(['Écrire pour la presse', 'Écrire pour un partenariat', 'contact@baromatch.fr']);
-  });
-}
-
-// Le bandeau : sorti de l’écran, le tableau laisse « Écrire pour la presse » ; il s’efface devant « Écrire à Baromatch » et le pied.
-test.describe('le bandeau, avec son script (la page se lit entière sans lui)', () => {
-  test.use({ javaScriptEnabled: true });
-  test('le bandeau garde « Écrire pour la presse » quand la fiche est partie, et s’efface devant la section d’écriture', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto(PAGE);
-    const bandeau = page.locator('.bandeau');
-    await expect(bandeau).not.toHaveClass(/est-la/);
-    await page.locator('#couleurs').scrollIntoViewIfNeeded();
-    await expect(bandeau).toHaveClass(/est-la/);
-    await expect(bandeau.locator('.bandeau__action')).toHaveText('Écrire pour la presse');
-    await expect(bandeau.locator('.bandeau__action')).toHaveAttribute('href', `mailto:${MARQUE.contact}?subject=Presse%20%E2%80%93%20Baromatch`);
-    await page.locator('#contact').scrollIntoViewIfNeeded();
-    await expect(bandeau).not.toHaveClass(/est-la/);
-  });
-
-  // Au téléphone, une seule bande fixe, le menu du site (21 décembre 2026) : le bandeau s’y posait (deux bandes, 104 px
-  // sur 844) et coupait son texte. À l’ordinateur, son texte est entier.
-  test('au téléphone, une seule bande fixe (le menu), le pied sans la place du bandeau ; à l’ordinateur, son texte entier', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto(PAGE);
-    const pied = () => page.locator('.pied').evaluate((p) => getComputedStyle(p).paddingBottom);
-    const avant = await pied();
-    await page.locator('#couleurs').scrollIntoViewIfNeeded();
-    await page.waitForTimeout(300);
-    expect(await page.locator('.bandeau').evaluate((b) => getComputedStyle(b).display)).toBe('none');
-    const fixes = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => getComputedStyle(e).position === 'fixed'
-      && e.getClientRects().length && e.getBoundingClientRect().height > 30 && getComputedStyle(e).visibility !== 'hidden').map((e) => e.className));
-    expect(fixes.filter((c) => /bandeau/.test(c))).toEqual([]);
-    expect(await pied()).toBe(avant);
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto(PAGE);
-    await page.locator('#couleurs').scrollIntoViewIfNeeded();
-    const texte = page.locator('.bandeau.est-la .bandeau__texte');
-    await expect(texte).toBeVisible();
-    await expect(texte).toHaveText('Presse et partenariats · le fondateur te répond');
-    expect(await texte.evaluate((t) => t.scrollWidth <= t.clientWidth)).toBe(true);
-  });
-});
-
-// Les deux couleurs, dites comme on les copie : le code, ses valeurs RVB (calculées du code ici), le disque peint de la
-// même couleur, et leur rôle. Une seule police, nommée, avec sa licence.
+// Les trois couleurs (celles des cartons de la photo), dites comme on les copie : le code, ses valeurs RVB (calculées du code ici),
+// le carton peint de la même couleur, et leur rôle. Une seule police, nommée, avec sa licence.
 test('les couleurs et la police : chaque code, ses valeurs RVB et son disque disent la même couleur', async ({ page }) => {
   await page.goto(PAGE);
   const teintes = await page.$$eval('.presse__teintes li', (liste) => liste.map((li) => ({
@@ -532,13 +444,13 @@ test('les couleurs et la police : chaque code, ses valeurs RVB et son disque dis
     disque: getComputedStyle(li.querySelector('.presse__disque')).backgroundColor,
     role: li.querySelector('.presse__role').textContent.trim(),
   })));
-  expect(teintes.map(({ nom, role }) => [nom, role])).toEqual([['Ambre', 'La couleur de l’action.'], ['Nuit', 'Le fond de l’appli.']]);
+  expect(teintes.map(({ nom, role }) => [nom, role])).toEqual([['Ambre', 'La couleur de l’action.'], ['Nuit', 'Le fond de l’appli.'], ['Crème', 'Le liseré du sous-bock.']]);
   for (const { nom, codes: [hex, rvb], disque } of teintes) {
     const valeurs = hex.match(/^#([0-9A-F]{2})([0-9A-F]{2})([0-9A-F]{2})$/).slice(1).map((x) => parseInt(x, 16));
     expect(rvb, nom).toBe(valeurs.join(' '));
     expect(disque, nom).toBe(`rgb(${valeurs.join(', ')})`);
   }
-  expect(teintes.map((t) => t.codes[0])).toEqual(['#FFB13D', '#0A0B10']);
+  expect(teintes.map((t) => t.codes[0])).toEqual(['#FFB13D', '#0A0B10', '#F3EBD9']);
   await expect(page.locator('.presse__police .presse__teinte-nom')).toHaveText('Bricolage Grotesque');
   await expect(page.locator('.presse__police a')).toHaveAttribute('href', '/fonts/LICENSE-OFL.txt');
   expect(readFileSync(path.join(racine, 'fonts', 'LICENSE-OFL.txt'), 'utf8')).toMatch(/SIL OPEN FONT LICENSE/i);
@@ -568,30 +480,68 @@ test('la police : les chiffres de la phrase sur la chasse fixe ont tous la même
 // que -webkit-user-select.
 test('le texte à copier : la phrase, la ligne et le paragraphe de marque.json, chacun sélectionné d’un geste', async ({ page }) => {
   await page.goto(PAGE);
-  const copie = await page.$$eval('.presse__copie > div', (lignes) => lignes.map((div) => [div.querySelector('dt').textContent.trim(), div.querySelector('dd').textContent.replace(/[\s ]+/g, ' ').trim(), getComputedStyle(div.querySelector('dd')).userSelect]));
+  const copie = await page.$$eval('.presse__copie > div', (lignes) => lignes.map((div) => {
+    const texte = document.getElementById(div.querySelector('button').dataset.copie);
+    return [div.querySelector('dt').textContent.trim(), texte.textContent.replace(/[\s\u00a0]+/g, ' ').trim(), getComputedStyle(texte).userSelect, div.contains(texte), div.querySelector('button').checkVisibility()];
+  }));
+  // Sans script, aucun bouton qui ne ferait rien.
   expect(copie).toEqual([
-    ['La phrase', MARQUE.slogan, 'all'],
-    ['En une ligne', normaliser(MARQUE.uneLigne), 'all'],
-    ['En un paragraphe', normaliser(MARQUE.description), 'all'],
+    ['La phrase', MARQUE.slogan, 'all', true, false],
+    ['En une ligne', normaliser(MARQUE.uneLigne), 'all', true, false],
+    ['En un paragraphe', normaliser(MARQUE.description), 'all', true, false],
   ]);
   const feuille = readFileSync(path.join(racine, 'presse.css'), 'utf8');
   for (const regle of feuille.split('}').filter((r) => /user-select: all/.test(r))) expect(regle).toContain('-webkit-user-select: all;');
 });
 
-// Partenariats : une phrase et son bouton, en contour. Puis à qui écrire : deux boutons en contour, chacun avec son
+// Avec le script (presse.js) : « Copier » prend le texte exact de marque.json, le dit au bouton et aux lecteurs d’écran, puis revient.
+// Un navigateur qui refuse le dit aussi, et le texte se prend à la main ; un navigateur qui ne sait pas copier n’a pas de bouton.
+test.describe('« Copier »', () => {
+  test.use({ javaScriptEnabled: true });
+  test('chaque bouton prend son texte, mot pour mot, et dit « Copié »', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.goto(PAGE);
+    const dit = page.locator('[data-copie-dite]');
+    for (const [nom, attendu] of [['Copier la phrase', MARQUE.slogan], ['Copier la ligne', MARQUE.uneLigne], ['Copier le paragraphe', MARQUE.description]]) {
+      const bouton = page.getByRole('button', { name: nom });
+      await bouton.click();
+      await expect(page.getByRole('button', { name: nom.replace('Copier', 'Copié') })).toBeVisible();
+      await expect(dit).toHaveText('C’est copié.');
+      expect(normaliser(await page.evaluate(() => navigator.clipboard.readText()))).toBe(normaliser(attendu));
+      await expect(bouton, 'le bouton revient').toBeVisible({ timeout: 5000 });
+      await expect(dit).toHaveText('');
+    }
+    await expect(dit).toHaveAttribute('role', 'status');
+  });
+  test('la copie refusée se dit, et le texte reste à prendre', async ({ page }) => {
+    await page.addInitScript(() => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('non')) }, configurable: true }); });
+    await page.goto(PAGE);
+    await page.getByRole('button', { name: 'Copier la ligne' }).click();
+    await expect(page.getByRole('button', { name: 'Copie refusée la ligne' })).toBeVisible();
+    await expect(page.locator('[data-copie-dite]')).toHaveText('Ton navigateur refuse la copie : prends le texte à la main.');
+  });
+  test('sans de quoi copier, aucun bouton', async ({ page }) => {
+    await page.addInitScript(() => { Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true }); });
+    await page.goto(PAGE);
+    await expect(page.locator('.copier').first()).toBeHidden();
+    await expect(page.locator('#copie-paragraphe')).toBeVisible();
+  });
+});
+
+// Partenariats : une phrase et son bouton, de nuit. Puis à qui écrire : deux lignes à toucher, chacune avec son
 // objet, et la phrase de secours qui nomme ces deux objets quand la messagerie ne s’ouvre pas.
 test('partenariats et contact : une phrase et son bouton, deux objets déjà écrits et la phrase de secours', async ({ page }) => {
   await page.goto(PAGE);
   const partenariats = page.locator('section[aria-labelledby="partenariats"]');
   expect(normaliser(await partenariats.textContent())).toBe('Partenariats Investisseur, club ou ville : écris-nous. Écrire pour un partenariat');
   await expect(partenariats.locator('a')).toHaveAttribute('href', `mailto:${MARQUE.contact}?subject=Partenariat%20%E2%80%93%20Baromatch`);
-  await expect(partenariats.locator('a')).toHaveClass('presse__bouton');
+  await expect(partenariats.locator('a')).toHaveClass('bouton-encre');
   await expect(page.locator('main')).not.toContainText('Baromatch aujourd’hui');
   const contact = page.locator('section[aria-labelledby="contact"]');
-  const boutons = await contact.locator('.presse__ecrire li').evaluateAll((li) => li.map((l) => [l.querySelector('p').textContent.trim(), l.querySelector('a').className, l.querySelector('a').getAttribute('href')]));
+  const boutons = await contact.locator('.presse__ecrire li').evaluateAll((li) => li.map((l) => [l.querySelector('small').textContent.trim(), l.querySelector('small').nextSibling.data.trim(), l.querySelector('a').getAttribute('href')]));
   expect(boutons).toEqual([
-    ['Pour un article, une interview, des images', 'presse__bouton', `mailto:${MARQUE.contact}?subject=Presse%20%E2%80%93%20Baromatch`],
-    ['Pour un investisseur, un club ou une ville', 'presse__bouton', `mailto:${MARQUE.contact}?subject=Partenariat%20%E2%80%93%20Baromatch`],
+    ['Pour un article, une interview, des images', 'Écrire pour la presse', `mailto:${MARQUE.contact}?subject=Presse%20%E2%80%93%20Baromatch`],
+    ['Pour un investisseur, un club ou une ville', 'Écrire pour un partenariat', `mailto:${MARQUE.contact}?subject=Partenariat%20%E2%80%93%20Baromatch`],
   ]);
   expect(normaliser(await contact.locator('.presse__secours').textContent())).toBe(`Ta messagerie ne s’ouvre pas ? Écris à ${MARQUE.contact} avec l’objet « Presse – Baromatch » ou « Partenariat – Baromatch ».`);
   // Une seule famille d’objets sur la page : « Presse – Baromatch » et « Partenariat – Baromatch ».
@@ -599,18 +549,38 @@ test('partenariats et contact : une phrase et son bouton, deux objets déjà éc
   expect(objets.sort()).toEqual(['Partenariat – Baromatch', 'Presse – Baromatch']);
 });
 
-// « Ce que montre le film, en texte » mène au texte du film, sur la page Presse même (il était sur l’accueil, qui n’a plus le
-// film) : le résumé est replié, il s’ouvre au toucher, et chaque scène du film y est dite en mots.
-test.describe('le film en texte, sur la page Presse', () => {
-  test('le lien mène au texte du film, replié ; il s’ouvre au toucher et se lit', async ({ page }) => {
-    await page.goto(PAGE);
-    await page.locator('#film ~ .presse__liens-film a[href="#film-texte"]').click();
-    await expect(page).toHaveURL(/\/presse\.html#film-texte$/);
+// « Ce que montre le film, en texte », sur la page Presse même : replié, il s’ouvre au toucher, et chaque scène du film y est dite en
+// mots. L’ancre #film-texte y mène toujours. Avec le script, le film se joue dans sa carte, sans quitter la page.
+test.describe('le film, en texte et dans sa carte', () => {
+  test('le texte du film, replié, s’ouvre au toucher et se lit ; l’ancre #film-texte y mène', async ({ page }) => {
+    await page.goto(`${PAGE}#film-texte`);
+    await expect(page.locator('#film-texte summary')).toBeInViewport();
     await expect(page.locator('#film-texte')).not.toHaveAttribute('open', '');
     await page.locator('#film-texte summary').click();
     await expect(page.locator('#film-texte')).toHaveAttribute('open', '');
     await expect(page.locator('#film-texte ol li')).toHaveCount(9);
     await expect(page.locator('#film-texte ol li').first()).toBeVisible();
+  });
+  test.describe('avec le script', () => {
+    test.use({ javaScriptEnabled: true });
+    for (const lien of ['.film-carte', '.prise--voir']) {
+      test(`toucher « ${lien === '.film-carte' ? 'la carte' : 'Voir le film'} » joue le film dans la carte, sans le son, sans quitter la page ni proposer de le télécharger`, async ({ page }) => {
+        await page.goto(PAGE);
+        await expect(page.locator('video')).toHaveCount(0);
+        const avant = await page.locator('.film-carte').boundingBox();
+        await page.locator(lien).click();
+        const film = page.locator('.film-carte video');
+        await expect(film).toHaveCount(1);
+        await expect(film).toBeFocused();
+        expect(await film.evaluate((v) => ({ src: new URL(v.src).pathname, controles: v.controls, muet: v.muted, enPlace: v.playsInline, sansTelechargement: v.getAttribute('controlslist'), nom: v.getAttribute('aria-label') })))
+          .toEqual({ src: '/baromatch-film.mp4', controles: true, muet: true, enPlace: true, sansTelechargement: 'nodownload', nom: 'Le film de Baromatch, 15 secondes, sans le son' });
+        await expect(page).toHaveURL(new RegExp(`${PAGE.replace('.', '\\.')}$`));
+        // La carte garde sa place et sa taille : rien ne saute.
+        const apres = await page.locator('.film-carte').boundingBox();
+        expect([Math.round(apres.width), Math.round(apres.height)]).toEqual([Math.round(avant.width), Math.round(avant.height)]);
+        await expect(page.locator('.prise--voir')).toHaveAttribute('href', '/baromatch-film.mp4');
+      });
+    }
   });
   test('l’accueil n’a plus le film ni son texte : l’ancre #film-texte n’y est plus', async ({ page }) => {
     await page.goto('/');

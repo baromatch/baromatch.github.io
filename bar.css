@@ -1,5 +1,15 @@
 /* La page d’un bar (generateur/bar.mjs), après carton.css et programme.css : la devanture en carton la nuit, son nom sur
    l’enseigne, l’affiche du prochain match dans la vitrine ; puis les soirées sur le papier. */
+/* Le badge pour le site du bar */
+.regarder-badge { margin-top: 18px; border-block: 1.5px solid var(--nuit); }
+.regarder-badge summary { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 12px 0; font-size: 1.1875rem; font-weight: 750; line-height: 1.2; letter-spacing: -0.015em; list-style: none; cursor: pointer; }
+.regarder-badge summary::-webkit-details-marker { display: none; }
+.regarder-badge summary::after { content: ""; flex: none; width: 18px; height: 18px; margin-left: auto; background: linear-gradient(currentColor, currentColor) 50% / 100% 2.5px no-repeat, linear-gradient(currentColor, currentColor) 50% / 2.5px 100% no-repeat; }
+.regarder-badge[open] > summary::after { background-size: 100% 2.5px, 0 0; }
+.regarder-badge__image { height: auto; margin: 16px 0; }
+.regarder-badge__etiquette { display: block; margin-bottom: 6px; font-weight: 700; }
+.regarder-badge__code { width: 100%; margin-bottom: 18px; padding: 10px 12px; border: 1.5px solid var(--nuit); border-radius: 0; background: #FFFFFF; color: var(--nuit); font: 0.8125rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; field-sizing: content; resize: vertical; }
+@media (forced-colors: active) { .regarder-badge summary::after { forced-color-adjust: none; color: CanvasText; } }
 
 /* ---------- La scène ---------- */
 .bar__tete { margin-top: 6px; }
@@ -16,6 +26,10 @@
 .devanture__affiche { position: absolute; left: 60.4%; top: 41%; width: 23.6%; transform: rotate(-3deg); color: inherit; }
 a.devanture__affiche:hover { transform: rotate(-1deg); }
 .scene--bar .scene__mots { position: relative; margin-top: -14px; padding-top: 0; }
+/* Au téléphone, la nuit et la lueur de la lampe suffisent autour de la devanture (la table ne se charge pas : la page reste
+   sous 160 Kio). Le grain d’encre de la petite affiche non plus, il ne se voit pas à cette taille. */
+@media (max-width: 899.98px) { .p-bar .scene--bar .scene__fixe { background-image: radial-gradient(110% 60% at 24% 8%, rgba(148, 104, 56, 0.34), rgba(148, 104, 56, 0) 70%); } }
+.p-bar .devanture__affiche .tirage::after { background-image: none; }
 .scene__quand small { display: block; margin-bottom: 2px; color: rgba(247, 247, 249, 0.76); font-size: 0.9375rem; font-weight: 600; }
 .scene--bar .scene__bouton { margin-top: 2px; }
 .scene__etat { margin: 0; color: rgba(247, 247, 249, 0.82); font-size: 0.875rem; font-weight: 600; line-height: 1.4; }
@@ -61,10 +75,6 @@ a.devanture__affiche:hover { transform: rotate(-1deg); }
 }
 @media (forced-colors: active) { .devanture__enseigne text { fill: CanvasText; } }
 @media print { .devanture { display: none; } }
-/* Le fil tient sur la bande de la feuille (programme.css le repousse sinon en bas, comme un fil de fin de page). */
-.p-bar .feuille__tete ol { flex-wrap: nowrap; margin: 0; }
-.p-bar .feuille__tete li:not(:last-child)::after { content: "/"; content: "/" / ""; margin: 0 7px; }
-@container (max-width: 19rem) { .p-bar .feuille__tete ol { flex-wrap: wrap; } }
 /* Texte agrandi : l’en-tête grandit avec lui (109 px à 100 %), et aucun mot d’un titre du papier n’est coupé. */
 @media (max-width: 899.98px) { .scene--bar .scene__fixe { padding-top: calc(1.5rem + 85px); } }
 /* Sous 360 px, le menu du haut passe sur deux rangs : la page commence plus bas. */

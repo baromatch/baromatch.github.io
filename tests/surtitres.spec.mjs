@@ -22,7 +22,9 @@ import { couperLAPI } from './outils/invitation.mjs';
 // Les surtitres des pages de cette navigation, tels qu’ils sont écrits (la boutique écrit ses pièces par son script).
 const SURTITRES = [
   { chemin: '/', selecteur: '.surtitre', textes: [] },
-  { chemin: '/pour-les-bars.html', selecteur: '.etiquette', textes: ['Pour les bars'] },
+  // Le surtitre de « Pour les bars » est parti (22 décembre 2026) : le menu, juste au-dessus, disait déjà ses mots.
+  { chemin: '/pour-les-bars.html', selecteur: '.etiquette, .surtitre', textes: [] },
+  { chemin: '/a-propos.html', selecteur: '.surtitre', textes: ['À propos de Baromatch'] },
   { chemin: '/boutique.html', selecteur: '.boutique-sur', textes: ['La boutique'] },
   { chemin: '/boutique.html', selecteur: '#boutique-grille .boutique-produit__type', textes: ['T-shirt en coton bio', 'Sweat à capuche', 'Casquette brodée', 'Écharpe tricotée', 'Tote bag', 'Lot de 6'] },
 ];

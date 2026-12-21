@@ -12,7 +12,7 @@ html:not(.est-tablee, .est-demande, .est-bar) .perdu__introuvable, .est-tablee .
 /* L’en-tête reste dans le flux (à 320 px ou texte agrandi, il prend deux rangs de plus) : la table remonte dessous. */
 .carton .entete { position: relative; }
 .visages .scene__fixe { padding: 0 var(--gouttiere) 26px; background: none; }
-.visages .scene__fixe::before, :is(.est-tablee, .est-demande) .visages::before { content: ""; position: absolute; inset: -16rem -50vw 0; z-index: -1; background: url(/img/carton/table.webp) 50% calc(16rem - var(--tete) - 62px) / auto max(115vh, 78vw) no-repeat; background-image: image-set(url(/img/carton/table.avif) type("image/avif"), url(/img/carton/table.webp) type("image/webp")); }
+.visages .scene__fixe::before, :is(.est-tablee, .est-demande) .visages::before { content: ""; position: absolute; inset: -16rem -50vw 0; z-index: -1; background: radial-gradient(44vh 27vh at 34% calc(16rem - var(--tete) + 13vh), rgba(255, 226, 180, 0.13), rgba(255, 226, 180, 0)), radial-gradient(max(62vh, 47vw) 58vh at 48% calc(16rem - var(--tete) + 36vh), rgba(10, 11, 16, 0) 10%, rgba(10, 11, 16, 0.32) 42%, rgba(10, 11, 16, 0.76) 72%, var(--nuit) 100%), var(--bois) 50% -110px / var(--planche) auto var(--nuit); }
 :is(.est-tablee, .est-demande) .visages::before { inset: -16rem 0 0; }
 
 /* Les lettres du titre, étroites et grasses, comme sur toute page de carton. */

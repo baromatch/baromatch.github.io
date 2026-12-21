@@ -1,24 +1,23 @@
-// L’accueil, « La feuille de match » : un tableau de nuit, posé sur le papier du jour, dit la vérité sur ce soir. Le
-// générateur l’écrit en entier : l’heure du prochain coup d’envoi en volets (en texte : le tableau se lit sans script),
-// le jour en toutes lettres, les trois premiers matchs de ce jour-là (leurs deux disques, leur nom, le lien de leur page),
-// la phrase vraie sur les bars, la phrase dite aux lecteurs d’écran, les halos aux couleurs du premier match, puis la
-// semaine dessinée (sept jours, de petites piles d’insignes) qui mène à « Tous les matchs ». Le script de l’accueil
-// (accueil.js) ne fait que dire le temps qui reste et les états qui dépendent de l’heure du visiteur.
+// L’accueil : ce que le robot y écrit, toutes les trois heures. Le prochain coup d’envoi en une ligne vraie (son jour en toutes
+// lettres, son heure, son match, sa page ; ce qu’il en est des bars ; la porte du bar), avec ce que le sous-bock du premier écran
+// imprime (ses deux disques, une encre par club, les halos de lumière à leurs couleurs), les affiches des matchs suivants, puis la
+// semaine, qui mène à « Tous les matchs ». accueil.js ne fait que dire tout cela à l’heure du visiteur.
 // L’accueil est écrit à la main (index.html) ; le générateur n’y écrit que ce bloc, entre ses deux
 // repères, et rien d’autre : ecrireLAccueil vérifie, avant d’écrire, que tout ce qui est hors des repères est resté
 // identique, octet pour octet. (Les repères gardent leur ancien nom, « semaine » : l’Action pages-des-matchs.yml les lit.)
 // Le jour s’écrit en toutes lettres (« Mercredi 16 décembre ») : vrai à toute heure, même lu sans script après minuit ;
-// accueil.js le dit ensuite comme on le dit (« Ce soir », « Demain »). Un soir sans match, ce sont les matchs du prochain
-// jour qui en a. La phrase sur les bars est celle des données : aujourd’hui, aucun bar publié ; dès qu’un match en a un,
-// elle le dit et la ligne du match porte son compte.
-// Les insignes sont ceux de l’appli (insigne.mjs), jamais un écusson : chaque club est dessiné une fois, dans une
-// planche (<symbol>), et la liste et la semaine le reprennent (<use>). Un club dont on ne connaît pas les couleurs n’a
-// pas de disque : son nom seul (jamais les initiales grises de l’insigne neutre). Une équipe féminine porte le maillot de
-// son club : son disque est celui du club (« olympique-lyonnais-feminines » → « olympique-lyonnais »), quand on le connaît.
+// accueil.js le dit ensuite comme on le dit (« Ce soir », « Demain »), et la question du haut suit. Un soir sans match, c’est le
+// premier match du prochain jour qui en a. La phrase sur les bars est celle des données : aujourd’hui, aucun bar publié ; dès qu’un
+// match en a un, elle le dit.
+// Les insignes sont ceux de l’appli (insigne.mjs), jamais un écusson : les deux clubs du sous-bock, dans une planche (<symbol>). Un
+// club dont on ne connaît pas les couleurs n’a pas de disque : son nom seul (jamais les initiales grises de l’insigne neutre). Une
+// équipe féminine porte le maillot de son club : son disque est celui du club (« olympique-lyonnais-feminines » →
+// « olympique-lyonnais »), quand on le connaît.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { texteVisible } from './controle.mjs';
-import { DUREE_MATCH_MS, MOTS_INTERDITS, soirEntame } from './donnees.mjs';
+import { afficheDuMatch, encresDuMatch, plancheDesTrames } from './deux-encres.mjs';
+import { DUREE_MATCH_MS, MOTS_INTERDITS } from './donnees.mjs';
 import { heureDeParis, isoDeParis, jourDeParis, jourEnLettres, joursEntre } from './heure.mjs';
 import { dessinDe, insigne, slugDe } from './insigne.mjs';
 import { cheminDuMatch } from './jsonld.mjs';
@@ -27,12 +26,13 @@ import { accorder, capitale, echapper as e, insecables } from './texte.mjs';
 export const ACCUEIL = 'index.html';
 export const REPERES = { debut: '<!-- semaine:debut -->', fin: '<!-- semaine:fin -->' };
 
-// Les matchs que le tableau montre au plus (le reste est une ligne « Tous les matchs de ce soir »), et les insignes d’une
-// pile de la semaine au plus.
+// Un soir de plus de matchs que cela a sa ligne « Tous les matchs de ce soir ».
 export const MATCHS_DE_L_ACCUEIL = 3;
-export const INSIGNES_PAR_PILE = 4;
 export const SEMAINE_EN_JOURS = 7;
-// La taille du dessin des insignes (px) : celle de la liste de l’appli ; l’accueil les montre à 28 px (la liste) et 20 px (la semaine).
+// Les affiches de la semaine, sous la ligne : les matchs qui suivent celui du sous-bock. Six à l’ordinateur, quatre au
+// téléphone (accueil-nuit.css).
+export const AFFICHES_DE_L_ACCUEIL = 6;
+// La taille du dessin des insignes (px) : celle de la liste de l’appli ; le sous-bock les imprime à sa taille.
 export const TAILLE_DES_INSIGNES = 30;
 
 const nomDe = (m) => `${m.domicile.court} – ${m.exterieur.court}`;
@@ -104,7 +104,6 @@ const planche = (clubs) => {
     id: (club) => { const d = clubDessine(club); return d ? symboles.get(nomDuDessin(d))?.id : undefined; },
   };
 };
-const disque = (id) => (id ? `<svg class="insigne" aria-hidden="true" focusable="false"><use href="#${e(id)}"/></svg>` : '');
 
 // Les halos du tableau : une couleur vive de chaque club du premier match (ni presque blanche, ni presque noire), en
 // dégradé ; un club sans couleur connue n’allume rien de son côté.
@@ -128,115 +127,90 @@ const halos = (match) => {
   return `<svg class="tableau__halos" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs>${a ? degrade('halo-a', a) : ''}${b ? degrade('halo-b', b) : ''}</defs>${a ? '<ellipse class="tableau__halo tableau__halo--a" cx="2" cy="4" rx="44" ry="46" fill="url(#halo-a)"/>' : ''}${b ? '<ellipse class="tableau__halo tableau__halo--b" cx="98" cy="98" rx="46" ry="50" fill="url(#halo-b)"/>' : ''}</svg>`;
 };
 
-// L’heure en volets : chaque chiffre écrit en texte (le tableau se lit sans script) et dans data-n, que la feuille
-// de style (feuille.css) fait tomber une fois, de « – » au chiffre.
-const volets = (heure) => {
-  const [h1, h2, m1, m2] = heure.replace(':', '').split('');
-  const volet = (n) => `<span class="volet"><b data-n="${n}">${n}</b></span>`;
-  return `<p class="volets" aria-hidden="true">${volet(h1)}${volet(h2)}<span class="volets__points"><i></i><i></i></span>${volet(m1)}${volet(m2)}</p>`;
+// Le tour du sous-bock du soir (accueil-nuit.js l’imprime sur le carton) : une moitié par club, dans son encre, celle de
+// l’affiche du match (deux-encres.mjs) : une couleur franche, jamais pâle au point de se fondre dans le carton, et les deux
+// moitiés se distinguent. Rien si l’un des deux clubs n’a pas de couleur connue.
+const tourDuSousBock = (match) => {
+  const clubs = [match.domicile, match.exterieur].map(clubDessine);
+  if (!clubs.every(Boolean)) return '';
+  const { a, b } = encresDuMatch(...clubs);
+  return ` data-tour="${e(`${a.encre} ${b.encre}`)}"`;
 };
 
-// La semaine : les sept jours de Paris à partir d’aujourd’hui, chacun en pile de ses matchs (leur club qui reçoit), au plus
-// INSIGNES_PAR_PILE ; le jour de la semaine et le nombre de matchs dessous. Un seul lien, vers tous les matchs. Après le
-// dernier jour que les données connaissent (leur horizon), un jour ne dit pas « 0 », qu’on lirait « aucun match » : il
-// dit « — », on ne sait pas encore.
-const PAS = 13;
+// La semaine : une ligne, le nombre de matchs des sept jours de Paris à partir d’aujourd’hui, et un seul lien, vers tous les matchs.
+// Les affiches, juste au-dessus, la dessinent ; pour un lecteur d’écran, chaque jour et son nombre de matchs, en toutes lettres.
 const semaine = ({ donnees, t, maintenant }) => {
-  // (les piles ne prennent que des clubs dessinés : le club qui reçoit, sinon celui qui se déplace)
   const midi = Date.parse(`${jourDeParis(maintenant)}T12:00:00Z`);
   const jours = Array.from({ length: SEMAINE_EN_JOURS }, (_, i) => new Date(midi + i * 86_400_000).toISOString().slice(0, 10));
-  const matchs = donnees.matchs.filter((m) => aVenir(m, maintenant) && jours.includes(jourDeParis(m.debut))).sort(dansLOrdre);
-  if (!matchs.length) return { html: () => '', clubs: [] };
-  const horizon = donnees.matchs.reduce((dernier, m) => (jourDeParis(m.debut) > dernier ? jourDeParis(m.debut) : dernier), '');
-  const colonnes = jours.map((jour) => {
-    const duJour = matchs.filter((m) => jourDeParis(m.debut) === jour);
-    const inconnu = jour > horizon;
-    const date = new Date(`${jour}T12:00:00Z`);
-    const nom = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', timeZone: 'UTC' }).format(date).replace('.', '');
-    const lettres = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(date);
-    return { jour, duJour, nom, lettres, inconnu };
-  });
-  const pile = (c) => c.duJour.map((m) => (clubDessine(m.domicile) ? m.domicile : clubDessine(m.exterieur) ? m.exterieur : null)).filter(Boolean).slice(0, INSIGNES_PAR_PILE);
-  const clubs = colonnes.flatMap(pile);
-  const hauteur = 20 + (INSIGNES_PAR_PILE - 1) * PAS + 2;
-  const html = (id) => `<a class="sept" href="/matchs/">
-<span class="sept__jours" aria-hidden="true">${colonnes.map((c) => `<span class="sept__jour${c.duJour.length ? '' : c.inconnu ? ' sept__jour--vide sept__jour--inconnu' : ' sept__jour--vide'}" data-jour="${c.jour}"><svg class="sept__pile" viewBox="0 0 24 ${hauteur}" width="24" height="${hauteur}" focusable="false">${pile(c).map((club, k) => `<use href="#${e(id(club))}" x="2" y="${hauteur - 22 - k * PAS}" width="20" height="20"/>`).join('')}<rect class="sept__sol" x="0" y="${hauteur - 1.4}" width="24" height="1.4"/></svg><span class="sept__nom">${e(c.nom)}</span><span class="sept__n">${c.inconnu ? '—' : c.duJour.length}</span></span>`).join('')}</span>
+  const matchs = donnees.matchs.filter((m) => aVenir(m, maintenant) && jours.includes(jourDeParis(m.debut)));
+  if (!matchs.length) return '';
+  const enLettres = (jour) => new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${jour}T12:00:00Z`));
+  const parJour = jours.map((jour) => [jour, matchs.filter((m) => jourDeParis(m.debut) === jour).length]).filter(([, nombre]) => nombre);
+  return `<a class="sept" href="/matchs/">
 <span class="sept__texte"><b>${e(remplir(t.semaineTitre, { matchs: accorder(matchs.length, 'match') }))}</b><span class="sept__lien">${e(t.semaineLien)}</span></span>
-<span class="visuellement-cache">${e(colonnes.filter((c) => c.duJour.length).map((c) => `${capitale(c.lettres)} : ${accorder(c.duJour.length, 'match')}`).join(' ; '))}.</span>
+<span class="visuellement-cache">${e(parJour.map(([jour, nombre]) => `${capitale(enLettres(jour))} : ${accorder(nombre, 'match')}`).join(' ; '))}.</span>
 </a>`;
-  return { html, clubs };
 };
 
-// Le bloc entier, pour l’instant « maintenant » : le tableau du prochain soir de matchs, puis la semaine. Sans script,
-// tout y est vrai à toute heure : le jour en toutes lettres, l’heure, les matchs ; accueil.js lit data-coup-d-envoi et
-// data-fin pour dire « Ce soir », « dans 2 h 18 », « ont commencé », ou « Choisis ton match » quand le soir est passé
-// et que le robot n’a pas encore écrit le suivant.
+// Les affiches de la semaine (deux-encres.mjs) : de vrais matchs, chacun son affiche imprimée aux couleurs de ses deux clubs, et
+// son jour dessous ; tout entière, elle mène à la page du match. Le premier match de chaque coup d’envoi d’abord, puis le
+// second (quatre matchs à 16:00 ne prennent pas toute la place), rangés dans l’ordre de la semaine. Les disques gardent la distance d’une semaine (j7) : la page
+// n’a pas à être réécrite chaque jour pour eux. Un nom dit le match ; le jour et l’heure se lisent en toutes lettres à côté.
+const affiches = ({ donnees, montres, maintenant }) => {
+  const fin = Date.parse(`${jourDeParis(maintenant + (SEMAINE_EN_JOURS - 1) * 86_400_000)}T23:59:59Z`);
+  const matchs = donnees.matchs.filter((m) => m.debut > maintenant && m.debut <= fin && aVenir(m, maintenant) && !montres.includes(m))
+    .sort(dansLOrdre).map((m, i, tous) => ({ m, rang: tous.slice(0, i).filter((x) => x.debut === m.debut).length }))
+    .sort((a, b) => a.rang - b.rang).slice(0, AFFICHES_DE_L_ACCUEIL).map(({ m }) => m).sort(dansLOrdre);
+  if (!matchs.length) return '';
+  const court = (m) => capitale(new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'short', day: 'numeric', month: 'short' }).format(m.debut));
+  const html = matchs.map((m) => `<li><a class="affiche" href="${cheminDuMatch(m)}">${afficheDuMatch(m, { jours: null, classe: 'belle--petite' })}<span class="visuellement-cache">, ${jourEnLettres(m.debut)} à ${heureDeParis(m.debut)}</span><span class="affiche__jour" aria-hidden="true">${e(court(m))}</span></a></li>`).join('\n');
+  return `${plancheDesTrames(html)}
+<ul class="affiches j7" aria-label="Les prochains matchs de la semaine">
+${html}
+</ul>
+`;
+};
+
+// Le bloc entier, pour l’instant « maintenant » : une ligne vraie sur le prochain coup d’envoi (il est imprimé en grand sur le
+// sous-bock, juste au-dessus : la ligne porte son lien, et ce qu’il en est des bars), la porte du bar, les affiches des matchs
+// suivants, puis la semaine. Sans script, tout y est vrai à toute heure : le jour en toutes lettres, l’heure ; accueil.js lit
+// data-coup-d-envoi et data-fin pour dire « Ce soir », « Demain », « Commencé à », et la question du haut suit le même jour.
 export const blocDeLaSemaine = ({ donnees, textes, maintenant }) => {
   const t = textes.accueil;
   const duJour = matchsDeLAccueil(donnees, maintenant);
   const sem = semaine({ donnees, t, maintenant });
+  const porte = (lien) => `${e(t.porte)} <a class="ligne__porte" href="/pour-les-bars.html">${e(lien)}</a>`;
   if (!duJour.length) {
-    const p = planche(sem.clubs);
-    return insecables(`${p.html}
-<div class="tableau__tete"><p class="tableau__quand" data-quand>${e(t.rienQuand)}</p><p class="tableau__lieu">Heure de Paris</p></div>
-<div class="tableau__corps">
-<div class="tableau__heure">
-<p class="visuellement-cache" data-dit>${e(t.rien)}</p>
-<p class="volets volets--vide" aria-hidden="true"><span class="volet"><b data-n="–">–</b></span><span class="volet"><b data-n="–">–</b></span><span class="volets__points"><i></i><i></i></span><span class="volet"><b data-n="–">–</b></span><span class="volet"><b data-n="–">–</b></span></p>
+    return insecables(`<div class="ligne" data-ligne data-jour="${jourDeParis(maintenant)}">
+<p class="ligne__match">${e(t.rien)}</p>
+<p class="ligne__bars">${porte(t.porteSans)}</p>
 </div>
-<div class="tableau__matchs">
-<p class="tableau__note" data-soir-phrase>${e(t.rien)}</p>
-<p class="soir__suite"><a class="lien-trait" href="/matchs/">${e(t.rienLien)}</a></p>
-</div>
-</div>
-${sem.html(p.id)}`);
+${sem}`);
   }
   const premier = duJour[0];
   const dernier = duJour[duJour.length - 1];
-  const aujourdhui = jourDeParis(maintenant) === jourDeParis(premier.debut);
-  const visibles = duJour.slice(0, MATCHS_DE_L_ACCUEIL);
   const avecBars = duJour.filter((m) => m.soirees.length > 0).length;
-  const jour = capitale(jourEnLettres(premier.debut));
   const heure = heureDeParis(premier.debut);
-  const memeHeure = duJour.every((m) => heureDeParis(m.debut) === heure);
-  const nombre = accorder(duJour.length, 'match');
-  const reste = memeHeure ? `${nombre} à ${heure}` : `${nombre}, le premier à ${heure}`;
+  const seul = duJour.length === 1;
   // Un seul match ce jour-là : la phrase parle de lui, au singulier.
-  const [unBar, sansBar] = duJour.length > 1 ? [t.barsUn, t.aucunBar] : [t.barsSeul, t.aucunBarUn];
-  const bars = avecBars ? remplir(avecBars > 1 ? t.barsPlusieurs : unBar, { n: avecBars }) : sansBar;
-  const dit = `Prochain coup d’envoi : ${jourEnLettres(premier.debut)} à ${heure}, heure de Paris. ${capitale(reste)}.`;
-  // Le tableau est au jour suivant : sa première ligne dit « Le prochain coup d’envoi », vrai à toute heure et sans script ;
-  // accueil-nuit.js la change, sans rien déplacer, en ce qu’il en est ce soir (« Aucun match annoncé ce soir. »). Un soir
-  // qui a eu ses matchs, la phrase vient d’ici, avec le jour où elle vaut (« Les matchs de ce soir ont commencé. »).
-  const entame = aujourdhui ? null : soirEntame(donnees.matchs, maintenant, { des: 17 });
-  const duSoir = textes.ceSoir;
-  const soirDit = entame && (entame.fini ? `${duSoir.fini}.` : entame.nombre > 1 ? duSoir.soir.commences : duSoir.soir.commence);
-  const soir = soirDit ? ` data-soir="${jourDeParis(maintenant)}" data-soir-dit="${e(soirDit)}"` : '';
-  const p = planche([...visibles.flatMap((m) => [m.domicile, m.exterieur]), ...sem.clubs]);
-  const ligne = (m) => `<li><a class="match" href="${cheminDuMatch(m)}"><time class="match__heure" datetime="${isoDeParis(m.debut)}">${heureDeParis(m.debut)}</time><span class="match__paire">${disque(p.id(m.domicile))}${disque(p.id(m.exterieur))}</span><span class="match__nom">${nomEntier(nomDe(m))}</span>${m.soirees.length ? `<span class="match__bars">${e(lesBars(m))}</span>` : ''}</a></li>`;
-  const suite = duJour.length > visibles.length
-    ? `\n<p class="soir__suite"><a class="lien-trait" href="${aujourdhui ? '/ce-soir/' : '/matchs/'}">${e(aujourdhui ? t.tous : t.tousSemaine)}</a></p>` : '';
-  // Au téléphone, le tableau garde le premier match (le bouton de la page doit tenir dans le premier écran) : la ligne qui
-  // mène au programme entier de ce soir remplace les autres (feuille masquée à l’ordinateur par accueil-nuit.css).
-  const programme = visibles.length > 1 && !suite
-    ? `\n<p class="soir__suite soir__suite--telephone"><a class="lien-trait" href="${aujourdhui ? '/ce-soir/' : '/matchs/'}">${e(aujourdhui ? t.tous : t.tousSemaine)}</a></p>` : '';
+  const [unBar, sansBar] = seul ? [premier.soirees.length > 1 ? t.barsSeulPlusieurs : t.barsSeul, t.aucunBarUn] : [t.barsUn, t.aucunBar];
+  const bars = avecBars ? remplir(avecBars > 1 ? t.barsPlusieurs : unBar, { n: avecBars, bars: lesBars(premier) }) : sansBar;
+  const lien = avecBars ? t.porteAussi : seul ? t.porteUn : t.portePlusieurs;
+  const nombre = accorder(duJour.length, 'match');
+  const dit = `Prochain coup d’envoi : ${jourEnLettres(premier.debut)} à ${heure}, heure de Paris. ${capitale(nombre)} ce jour-là.`;
+  const p = planche([premier.domicile, premier.exterieur]);
+  const disques = [premier.domicile, premier.exterieur].map((club) => p.id(club));
+  // Un grand soir (plus de matchs que MATCHS_DE_L_ACCUEIL) : la ligne mène aussi à tous ceux du soir, ou de la semaine.
+  const aujourdhui = jourDeParis(maintenant) === jourDeParis(premier.debut);
+  const suite = duJour.length > MATCHS_DE_L_ACCUEIL ? `\n<p class="soir__suite"><a class="lien-trait" href="${aujourdhui ? '/ce-soir/' : '/matchs/'}">${e(aujourdhui ? t.tous : t.tousSemaine)}</a></p>` : '';
   return insecables(`${p.html}
 ${halos(premier)}
-${aujourdhui ? '' : `<p class="tableau__aucun" data-aucun>${e(t.suivant)}</p>\n`}<div class="tableau__tete"><p class="tableau__quand" data-quand>${e(jour)}</p><p class="tableau__lieu">Heure de Paris</p></div>
-<div class="tableau__corps">
-<div class="tableau__heure">
+<div class="ligne" data-ligne data-jour="${jourDeParis(maintenant)}" data-coup-d-envoi="${isoDeParis(premier.debut)}" data-fin="${isoDeParis(dernier.debut + DUREE_MATCH_MS)}"${tourDuSousBock(premier)}${disques.every(Boolean) ? ` data-disques="${e(disques.join(' '))}"` : ''}>
 <p class="visuellement-cache" data-dit>${e(dit)}</p>
-${volets(heure)}
-<p class="tableau__reste" data-reste data-coup-d-envoi="${isoDeParis(premier.debut)}" data-fin="${isoDeParis(dernier.debut + DUREE_MATCH_MS)}" data-n="${duJour.length}"${soir}${aujourdhui ? '' : ' hidden'}>${e(reste)}</p>
+<p class="ligne__match"><a class="match" href="${cheminDuMatch(premier)}"><span class="match__quand"><span data-quand>${e(capitale(jourEnLettres(premier.debut)))}</span> <time class="match__heure" datetime="${isoDeParis(premier.debut)}">${heure}</time></span> · <span class="match__nom">${nomEntier(nomDe(premier))}</span></a></p>${suite}
+<p class="ligne__bars" data-soir-phrase>${e(bars)} ${porte(lien)}</p>
 </div>
-<div class="tableau__matchs">
-<ul class="soir rangees${memeHeure ? ' rangees--meme-heure' : ''}">
-${visibles.map(ligne).join('\n')}
-</ul>${suite}${programme}
-<p class="tableau__note" data-soir-phrase>${e(bars)}</p>
-</div>
-</div>
-${sem.html(p.id)}`);
+${affiches({ donnees, montres: [premier], maintenant })}${sem}`);
 };
 
 // Ce que le bloc ne fait jamais : un style en ligne ou un script qui s’exécute (la politique de sécurité de l’accueil les

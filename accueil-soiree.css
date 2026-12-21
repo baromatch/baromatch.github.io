@@ -46,17 +46,25 @@
 .horloge b { display: grid; place-items: center; width: 1.45em; height: 1.85em; border-radius: 5px; background: linear-gradient(180deg, #1D202C 0 48%, #07080C 48% 52%, #171A24 52%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); }
 .horloge i { width: 4px; height: 13px; background: radial-gradient(circle 2px at 2px 2px, var(--texte) 96%, transparent), radial-gradient(circle 2px at 2px 11px, var(--texte) 96%, transparent); }
 .chapitre { position: relative; z-index: 1; padding: 14px var(--marge); }
-.recit { position: relative; max-width: 30rem; padding: 18px 18px 20px; border-radius: 24px; background: #0F1119; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 24px 60px rgba(0, 0, 0, 0.5); }
-.recit__etape { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; color: var(--texte-doux-scene); font-size: 0.875rem; font-weight: 700; }
-.recit__etape time { padding: 3px 8px; border-radius: 6px; background: #1D202C; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); color: var(--texte); font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
-.recit__titre { margin: 0; font-size: clamp(2rem, 9vw, 3.25rem); font-weight: 800; line-height: 0.98; letter-spacing: -0.03em; text-wrap: balance; }
+/* Chaque heure est une feuille du programme (le papier de toute la maison), posée sur la table : son heure imprimée en grand. */
+.recit { --papier: #FAF7F1; --texte: #0A0B10; --texte-doux-scene: rgba(10, 11, 16, 0.76); position: relative; isolation: isolate; max-width: 30rem; padding: 18px 18px 20px; border-radius: 2px; background: var(--papier); color: var(--texte); box-shadow: 0 -1px 0 #FFFFFF, 0 1px 0 #C9BFAB, 0 3px 5px rgba(0, 0, 0, 0.45), 0 30px 50px -10px rgba(0, 0, 0, 0.7); }
+.recit::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url(/img/carton/grain.svg) 0 0 / 130px; opacity: 0.055; pointer-events: none; }
+.recit__etape { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 0 0 14px; padding-bottom: 10px; border-bottom: 4px solid var(--texte); font-size: 1.0625rem; font-weight: 750; line-height: 1; }
+.recit__etape time { margin-left: -0.03em; font-size: clamp(4rem, 23vw, 6rem); font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; font-variant-numeric: tabular-nums; line-height: 0.72; letter-spacing: -0.045em; }
+.recit__titre { margin: 0; font-size: clamp(1.75rem, 7.6vw, 2.5rem); font-weight: 800; line-height: 1; letter-spacing: -0.03em; text-wrap: balance; }
 .recit__texte { margin: 10px 0 0; font-size: 1.0625rem; line-height: 1.4; text-wrap: pretty; }
-.recit__lien { margin: 6px 0 0; }
+.recit__lien { margin: 4px 0 0; }
 .recit__note { margin: 8px 0 0; font-size: 0.9375rem; font-weight: 700; }
 .recit__dit { margin: 6px 0 0; min-height: 1.4em; font-size: 0.9375rem; line-height: 1.4; color: var(--texte-doux-scene); }
 .recit__dit a { display: inline-block; padding: 12px 0; margin: -12px 0; color: var(--texte); font-weight: 700; text-underline-offset: 4px; }
 .recit__suite[hidden] { display: none; }
-.recit .appli { margin: 26px auto 0; }
+/* L’appli, à la largeur de la feuille : un morceau de l’écran, assez grand pour se lire ; le téléphone sort du bas du papier. */
+.recit .appli { width: auto; margin: 14px 0 -20px; container-type: normal; }
+.recit .appli > .exemple { position: static; display: block; min-height: 0; margin: 0 0 10px; padding: 0; background: none; box-shadow: none; color: var(--texte-doux-scene); font-size: 0.8125rem; font-weight: 600; letter-spacing: 0; }
+.recit .telephone { max-width: 25rem; margin-inline: auto; padding: 9px 9px 0; border-radius: 38px 38px 0 0; background: #14151F; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18), inset 0 2px 1px rgba(255, 255, 255, 0.3), 0 -6px 26px -6px rgba(20, 21, 31, 0.5); }
+.recit .telephone__ecran { aspect-ratio: 300 / 357; border-radius: 30px 30px 0 0; outline: 0; }
+.chapitre[data-place] .telephone__ecran { aspect-ratio: 300 / 342; }
+.chapitre:nth-of-type(4) .telephone__ecran { aspect-ratio: 300 / 392; }
 /* 20:15 : ton pass, dans la pénombre tant que tu n’as pas gardé ta place ; il s’allume quand elle l’est. */
 .ecran--apres { opacity: 0.42; transition: opacity 0.4s linear; }
 .est-gardee .ecran--apres { opacity: 1; }
@@ -203,7 +211,7 @@ html.grand .recit { max-width: none; }
   .soiree .toi { transition: opacity 0.15s linear; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .recit, .soiree__exemple { background: var(--nuit); }
+  .soiree__exemple { background: var(--nuit); }
 }
 @media (forced-colors: active) {
   .tenir__liq { display: none; }

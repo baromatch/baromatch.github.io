@@ -30,6 +30,20 @@ test('la phrase sous le titre : les matchs, et les bars seulement quand un bar e
   expect(phrase).not.toMatch(/\bbars?\b/);
 });
 
+// Le bouton ambre de la page, « Revenir à l’accueil », est entier dans le premier écran d’un téléphone, texte à 100 %
+// (21 décembre 2026 : sous les liens, il était coupé à 844 px).
+test('le bouton « Revenir à l’accueil » est entier dans le premier écran, à 390 × 844 et à 360 × 740', async ({ page }) => {
+  for (const [largeur, hauteur] of [[390, 844], [360, 740]]) {
+    await page.setViewportSize({ width: largeur, height: hauteur });
+    await page.goto('/une-adresse-qui-n-existe-pas/');
+    const bouton = page.getByRole('link', { name: 'Revenir à l’accueil' });
+    await expect(bouton).toBeVisible();
+    const boite = await bouton.boundingBox();
+    expect(boite.y + boite.height, `${largeur} × ${hauteur}`).toBeLessThanOrEqual(hauteur);
+    expect(boite.height).toBeGreaterThanOrEqual(44);
+  }
+});
+
 test('chaque lien et chaque fichier de la page partent de la racine (ou sont une adresse complète)', () => {
   const adresses = [...HTML.matchAll(/\s(?:href|src)="([^"]*)"/g)].map((m) => m[1]);
   expect(adresses.length).toBeGreaterThan(10);

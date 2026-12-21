@@ -463,14 +463,16 @@ test.describe('dans le navigateur', () => {
   const visibles = (onglet, selecteur) => onglet.locator(selecteur).evaluateAll((elements) => elements.filter((el) => el.getClientRects().length > 0).length);
   const pagesDuPdf = (pdf) => (pdf.toString('latin1').match(/\/Type\s*\/Page\b/g) ?? []).length;
 
-  // Les cases du patron au style du site (21 décembre 2026) : un carré de 22 px bordé d’encre (2 px), plein d’encre une
-  // fois coché ; la case du système en couleurs forcées. Chaque ligne et chaque choix du papier se touchent sur 44 px.
+  // Les cases du patron au style du site (21 décembre 2026) : un carré de 24 px (le minimum de WCAG 2.2, sans compter
+  // l’espace autour) bordé d’encre (2 px), plein d’encre une fois coché ; la case du système en couleurs forcées. Chaque
+  // ligne et chaque choix du papier se touchent sur 44 px.
   test('les cases du patron au style du site, et des cibles de 44 px pour les lignes et le papier', async ({ page: onglet }) => {
     await onglet.setViewportSize({ width: 390, height: 844 });
     await onglet.goto(`${serveur.adresse}${OUVERTE}`);
     const premiere = onglet.locator('.affiche-case').first();
     const style = () => premiere.evaluate((c) => { const s = getComputedStyle(c); return { apparence: s.appearance, bord: s.borderTopWidth, encre: s.borderTopColor, fond: s.backgroundColor }; });
     expect(await style()).toEqual({ apparence: 'none', bord: '2px', encre: 'rgb(10, 11, 16)', fond: 'rgba(0, 0, 0, 0)' });
+    expect(await premiere.boundingBox()).toMatchObject({ width: 24, height: 24 });
     await onglet.locator('.affiche-ligne__texte').first().click();
     await expect(premiere).toBeChecked();
     expect((await style()).fond).toBe('rgb(10, 11, 16)');

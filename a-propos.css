@@ -1,230 +1,202 @@
-/* À propos, « le parti pris » : une page éditoriale au jour (styles.css). Une grande phrase, un rail qui nomme chaque
-   rubrique, des phrases calmes en grand ; la nuit revient pour trois écrans de l’appli. Un seul bouton ambre, « Proposer
-   mon bar » ; les autres actions ont un contour à 3,6:1. Ni animation, ni script.
-   Les grands textes en rem et en vw : à 200 % sur 320 px, le plus long mot tient sur sa ligne. Les colonnes suivent la
-   taille du texte : la page est un conteneur (« apropos ») large comme le texte, ses seuils en rem (ceux d’avant en px
-   divisés par 16 : un rem suit la racine). Chargée seulement par a-propos.html (tests/pages-du-jour.spec.mjs). */
+/* À propos, « Pousse la porte » (22 décembre 2026) : un bar en carton, la nuit. Au défilement sa porte s’ouvre, image par
+   image, la caméra s’approche et s’arrête sur le seuil ; la lumière qui sort s’étale sur la table, porte la phrase de la
+   page, et devient son papier. Après styles.css et carton.css (la table, la feuille).
+   D’abord l’image fixe, entière : sans animation liée au défilement, avec « Réduire les animations » ou le texte agrandi,
+   la porte est ouverte et rien ne bouge. Le mouvement vient après, en transform et opacity seulement.
+   Repère des images : celui de la caméra, 1400 × 1120 ; le milieu de la porte est à 47,52 % et 47,5 %, son seuil à 64 %. */
 
-.apropos { --apropos-air: clamp(44px, 9vw, 128px); container: apropos / inline-size; max-width: calc(var(--page) + 2 * var(--gouttiere)); margin-inline: auto; }
+.carton .entete { position: static; }
 
-/* ---------- L’ouverture : la phrase, puis une entrée pour chacun ---------- */
+/* ---------- La porte : l’image fixe ---------- */
+/* --l : la largeur de l’image de la caméra ; --k : ce que la façade a grandi, sur le seuil ; --pente : l’ouverture de la
+   lumière ; --ecart : du seuil à la première ligne de la phrase. */
+.porte { --l: 132vw; --k: 1; --x: 50vw; --y: calc(var(--l) * 0.364 + 6px); --cy: var(--y); --pente: 1.34; --ecart: 60px; position: relative; background: var(--nuit); color: var(--blanc-nuit); }
+.porte__scene { position: relative; overflow: hidden; padding-top: calc(var(--cy) + var(--l) * var(--k) * 0.1314 + var(--ecart)); }
+.porte__salle, .porte__facade { position: absolute; left: calc(var(--x) - var(--l) * 0.4752); top: calc(var(--y) - var(--l) * 0.38); width: var(--l); aspect-ratio: 5 / 4; transform-origin: 47.52% 47.5%; }
+.porte__scene img { position: absolute; max-width: none; }
+.porte__salle img { left: 37.857%; top: 13.393%; width: 19.286%; height: 57.143%; }
+/* La même image, deux fois : le mur, percé à la porte et à l’imposte (on voit la salle derrière), et la porte fermée. */
+.porte__mur, .porte__fermee { left: 9.286%; top: 0; width: 81.429%; height: 100%; }
+.porte__mur { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 39.25% 30.76%, 54.61% 30.4%, 54.43% 63.48%, 39.56% 64.06%, 39.25% 30.76%, 0 0, 39.4% 22.05%, 54.5% 21.85%, 54.42% 26.38%, 39.5% 26.6%, 39.4% 22.05%, 0 0); }
+.porte__fermee { display: none; clip-path: polygon(39.25% 21%, 54.61% 21%, 54.43% 63.48%, 39.56% 64.06%); }
+/* La porte qui s’ouvre : trois images l’une sous l’autre, puis la lumière sur la table ; sur le seuil, une image plus fine. */
+.porte__battant { position: absolute; left: 37.857%; top: 26.429%; width: 20%; height: 45.893%; overflow: hidden; }
+.porte__battant img { left: 0; top: 0; width: 126.966%; height: 339.969%; }
+.porte__rayon { position: absolute; left: 23.571%; top: 63.929%; width: 50.714%; height: 36.071%; overflow: hidden; }
+.porte__rayon img { left: 0; top: 0; width: 100%; height: 863.81%; transform: translateY(-88.288%); }
+.porte__battant { display: none; }
+.porte__ouverte { left: 9.286%; top: 8.036%; width: 81.429%; height: 67.857%; }
+.porte__enseigne { position: absolute; inset: 0; width: 100%; height: 100%; }
+.porte__enseigne text { fill: #14151F; fill-opacity: 0.9; font-family: "Bricolage Grotesque", "Bricolage repli", sans-serif; font-size: 50px; font-weight: 800; font-stretch: 80%; font-variation-settings: "opsz" 96; letter-spacing: -0.02em; text-anchor: middle; }
+/* La lumière qui sort : un éventail aux bords doux, du seuil (à droite du battant) jusqu’au papier de la page. Dedans, une
+   nappe claire qui avance vers nous ; tout près du seuil, la chaleur de la salle. */
+.porte__lumiere { --masque: linear-gradient(36.7deg, #000 76.3%, transparent 77.2%), linear-gradient(-36.7deg, #000 76.2%, transparent 77.1%); position: absolute; left: -31.071%; top: 63.571%; width: 157.143%; height: 142.857%; overflow: hidden; clip-path: polygon(46.7% 0, 46.6% 4.7%, 0 4.7%, 0 100%, 100% 100%, 100% 0); -webkit-mask-image: var(--masque); mask-image: var(--masque); -webkit-mask-composite: source-in; mask-composite: intersect; }
+.porte__lumiere div { height: 100%; background: linear-gradient(var(--papier) 74%, #F6D9B2 84%, rgba(222, 170, 110, 0.5) 92%, rgba(190, 140, 90, 0)); }
+.porte__lumiere::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(255, 205, 142, 0.72), rgba(255, 222, 178, 0.42) 3.4%, rgba(255, 236, 210, 0) 11%); }
+/* La phrase prend la forme de la lumière : ses lignes s’élargissent avec elle. */
+.manchette.porte__phrase { position: relative; margin: 0 auto; padding: 0 var(--gouttiere) 34px; max-width: 1180px; color: var(--nuit); font-size: clamp(1.75rem, 9.2vw, 3rem); line-height: 1; letter-spacing: -0.03em; text-align: center; text-wrap: wrap; }
+.porte__phrase span { display: block; }
+.porte__phrase span + span { margin-top: 0.18em; }
+.porte__phrase i { float: left; width: calc(50% - var(--l) * var(--k) * 0.0621 - var(--ecart) * var(--pente) + 16px); aspect-ratio: var(--pente); shape-outside: polygon(0 0, 100% 0, 0 100%); }
+.porte__phrase i + i { float: right; shape-outside: polygon(0 0, 100% 0, 100% 100%); }
 
-.apropos__ouverture { padding-top: clamp(32px, 7vw, 96px); padding-bottom: var(--apropos-air); }
+/* Les mots de la nuit : le titre, puis ce qu’est Baromatch et les trois entrées. */
+.apropos__ouverture { position: relative; z-index: 1; display: flex; flex-direction: column; padding-top: 12px; padding-bottom: 26px; }
+.apropos__ouverture .surtitre { margin: 0; color: inherit; font-size: 0.9375rem; font-weight: 700; line-height: 1.4; letter-spacing: 0; }
+.apropos__titre > span { letter-spacing: -0.03em; white-space: nowrap; }
+.apropos__titre > span:nth-child(1) { font-size: 14.1cqi; }
+.apropos__titre > span:nth-child(2) { margin: 0.04em 0; font-size: 21.65cqi; }
+.apropos__titre > span:nth-child(3) { font-size: 14.9cqi; }
+.apropos__mots { position: relative; margin-top: 24px; }
+.apropos__entrees { display: grid; grid-template-columns: repeat(2, auto); justify-content: start; gap: 6px 28px; margin: 14px 0 0; padding: 0; list-style: none; }
+.apropos__entrees li:first-child { grid-column: 1 / -1; }
+.apropos__entrees li:first-child .apropos__qui { display: none; }
+.apropos__entrees .scene__bouton { margin: 0; }
+.apropos__entrees a:not(.scene__bouton) { display: block; padding: 5px 0; color: inherit; line-height: 1.2; text-decoration: none; }
+.apropos__qui { display: block; color: rgba(247, 247, 249, 0.82); font-size: 0.875rem; line-height: 1.3; }
+.apropos__quoi { font-weight: 700; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.2em; }
+.apropos__entrees a:hover .apropos__quoi { text-decoration-thickness: 3px; }
 
-.apropos__titre {
-  max-width: 14.5em;
-  margin: 0;
-  font-size: clamp(2.25rem, 1rem + 5.6vw, 5.25rem);
-  font-weight: 650;
-  font-stretch: 92%;
-  font-variation-settings: "opsz" 72;
-  line-height: 1.02;
-  letter-spacing: -0.025em;
-  text-wrap: balance;
+/* ---------- Le jour : la lumière de la porte est devenue la feuille ---------- */
+.feuille--jour { width: 100%; margin: 0; padding-inline: max(var(--gouttiere), calc((100vw - 1128px) / 2)); border-radius: 0; box-shadow: none; }
+/* Les titres des chapitres : la largeur de lettre de l’accueil ; les phrases en très grand gardent les lettres serrées. */
+.apropos .chap h2, .apropos .nappe__titre { font-size: clamp(2rem, 9vw, 3.25rem); font-weight: 800; font-stretch: 100%; font-variation-settings: "opsz" 16; line-height: 0.98; letter-spacing: -0.035em; }
+.apropos .chap h2.apropos__rubrique { padding-top: 12px; font-size: 1.0625rem; font-weight: 800; line-height: 1.3; letter-spacing: -0.01em; }
+.apropos__fondateur.chap--ouvre { padding-top: 26px; }
+.apropos__citation, .apropos__citation blockquote { margin: 0; }
+.apropos__citation .manchette { font-size: clamp(1.75rem, 7.4vw, 3.25rem); font-weight: 750; font-stretch: 84%; line-height: 1.04; letter-spacing: -0.03em; text-wrap: pretty; }
+.apropos__citation figcaption { margin-top: 20px; font-weight: 750; }
+.apropos__qui-publie { margin-top: 4px; color: var(--texte-doux); font-size: 0.9375rem; }
+.apropos__qui-publie p { margin: 0; color: inherit; font-size: inherit; }
+.apropos__enonce { font-size: min(13.6vw, 6.5rem); line-height: 0.9; }
+.apropos__paris .apropos__enonce { font-size: min(20.4vw, 9rem); line-height: 0.84; }
+.apropos .trois { margin-top: 26px; }
+
+/* ---------- L’appli, dans la nuit ---------- */
+.apropos .apropos__appli { margin: 0; background: var(--nuit); }
+.apropos__appli .apropos__lead { max-width: 30em; margin: 16px 0 0; font-size: 1.125rem; line-height: 1.42; text-wrap: pretty; }
+.apropos__ecrans { display: grid; gap: 40px; margin: 44px 0 0; padding: 0; list-style: none; }
+.apropos__ecran figure { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 20px; margin: 0; }
+.apropos__cadre { position: relative; }
+.apropos__cadre .exemple { top: -18px; left: -6px; white-space: nowrap; }
+.apropos__ecran figcaption { font-size: 1rem; line-height: 1.42; }
+.apropos__ecran figcaption p { margin: 0 0 10px; color: rgba(247, 247, 249, 0.84); }
+.apropos__ecran strong { color: var(--blanc-nuit); font-weight: 750; }
+
+.apropos__action { padding-top: 14px; }
+.apropos__bouton { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; max-width: 100%; padding: 12px 24px; border: 1.5px solid var(--nuit); border-radius: 999px; font-weight: 700; line-height: 1.25; text-align: center; text-decoration: none; }
+.apropos__carte .apropos__rassure { margin-top: 12px; font-size: 0.9375rem; }
+
+/* ---------- À l’ordinateur ---------- */
+@media (min-width: 900px) {
+  .porte { --l: min(62vw, 108svh); --x: 72vw; --y: calc((100svh - var(--tete)) * 0.48); --pente: 1.9; --ecart: 72px; display: grid; }
+  .porte > * { grid-area: 1 / 1; align-self: start; }
+  .porte__lumiere { --masque: linear-gradient(27.8deg, #000 72.5%, transparent 73.3%), linear-gradient(-27.8deg, #000 72.4%, transparent 73.2%); left: -95.357%; width: 285.714%; clip-path: polygon(48.2% 0, 48.1% 4.7%, 0 4.7%, 0 100%, 100% 100%, 100% 0); }
+  .manchette.porte__phrase { width: 44vw; margin-left: 50vw; font-size: min(3.2vw, 5.1svh, 3.75rem); }
+  .apropos__ouverture { min-height: calc(100vh - var(--tete)); min-height: calc(100svh - var(--tete)); justify-content: center; max-width: none; padding-left: max(var(--gouttiere), calc((100vw - 1240px) / 2)); }
+  .apropos__ouverture .titre { width: 43vw; max-width: 660px; margin: 10px 0 0; }
+  .apropos__mots { width: 43vw; max-width: 620px; margin-top: 26px; }
+  .apropos__mots .scene__phrase { max-width: 30em; font-size: 1.1875rem; }
+  .apropos__entrees { grid-template-columns: repeat(3, auto); align-items: end; gap: 10px 32px; margin-top: 24px; }
+  .apropos__entrees li:first-child { grid-column: auto; }
+  .apropos__citation .manchette { max-width: 21em; }
+  .apropos__paris { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 72px; }
+  .apropos__ecrans { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-top: 64px; }
+  .apropos__ecran figure { grid-template-columns: minmax(0, 15rem); gap: 26px; }
 }
-.apropos__ouverture .surtitre { margin-bottom: clamp(16px, 3vw, 28px); }
 
-.apropos__chapo { max-width: 36rem; margin: clamp(24px, 4vw, 40px) 0 0; color: var(--texte-doux); font-size: 1.1875rem; text-wrap: pretty; }
-@media (min-width: 720px) { .apropos__chapo { font-size: 1.3125rem; } }
-
-/* Trois rangées pleine largeur au téléphone (une cible de 60 px chacune), trois colonnes sur ordinateur : ce que le
-   visiteur est, puis ce qui l’attend derrière le lien. */
-.apropos__entrees { display: grid; grid-template-columns: minmax(0, 1fr); margin: clamp(32px, 5vw, 56px) 0 0; padding: 0; list-style: none; border-top: 1.5px solid var(--texte); }
-.apropos__entrees li { border-bottom: 1px solid var(--champ-bord); }
-@container apropos (min-width: 47.5rem) { .apropos__entrees { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 28px; } }
-.apropos__entrees a {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 2px 16px;
-  min-height: 60px;
-  padding: 14px 0;
-  color: var(--texte);
-  text-decoration: none;
-}
-.apropos__qui { color: var(--texte-doux); font-weight: 600; }
-.apropos__quoi { font-weight: 700; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.18em; }
-/* Un chevron dessiné (la police allégée n’a pas de flèche), de la couleur du texte. */
-.apropos__quoi::after { content: ""; display: inline-block; width: 0.42em; height: 0.42em; margin-left: 0.35em; border-top: 2px solid currentColor; border-right: 2px solid currentColor; vertical-align: 0.12em; transform: rotate(45deg); }
-.apropos__entrees a:hover .apropos__quoi { color: var(--texte-doux); }
-@container apropos (min-width: 47.5rem) { .apropos__entrees a { flex-direction: column; justify-content: flex-start; } }
-/* Sous 360 px, chaque entrée tient sur deux lignes quelle que soit la police : celle de secours (plus étroite) et
-   Bricolage Grotesque, arrivée après, ne la font plus passer d’une à deux lignes (le décalage mesuré sur un iPhone SE).
-   L’ouverture se resserre : la première entrée se voit dans le premier écran (320 × 568). Le chapô à 16 px, sa largeur
-   au pas de 0,75 rem : de 320 à 359 px, à 100 et 200 %, les deux polices le coupent pareil (six lignes à 320 px). */
-@media (max-width: 359px) {
-  .apropos__entrees a { flex-direction: column; justify-content: flex-start; }
-  .apropos__ouverture { padding-top: 12px; }
-  .apropos__ouverture .surtitre { margin-bottom: 10px; }
-  .apropos__titre { font-size: 1.875rem; }
-  .apropos__chapo { max-width: round(down, 100%, .75rem); margin-top: 16px; font-size: 1rem; line-height: 1.4; }
-  .apropos__entrees { margin-top: 14px; }
-}
-
-/* ---------- Une rubrique : un rail qui la nomme, un corps qui la dit ---------- */
-
-.apropos__rubrique { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding-top: var(--apropos-air); padding-bottom: var(--apropos-air); }
-@container apropos (min-width: 60rem) { .apropos__rubrique { grid-template-columns: 12rem minmax(0, 1fr); column-gap: 56px; } }
-.apropos__rail {
-  margin: 0;
-  align-self: start;
-  color: var(--texte-discret);
-  /* Des petites capitales que Chromium dessine à 70 % (Bricolage n’en a pas) : 1,125 rem pour des lettres d’environ
-     9 px, comme les capitales de 13 px d’avant ; le lecteur d’écran lit la vraie casse. */
-  font-size: 1.125rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  line-height: 1.5;
-  font-variant-caps: all-small-caps;
-  font-variation-settings: "opsz" 14;
-}
-@container apropos (min-width: 60rem) { .apropos__rubrique > .apropos__rail { padding-top: 0.9rem; } }
-.apropos__corps { min-width: 0; }
-.apropos__corps p, .apropos__corps ul { margin: 0; }
-
-/* Une phrase qu’on lit en grand, calmement. */
-.apropos__enonce {
-  max-width: 20ch;
-  font-size: clamp(min(1.75rem, 9vw), 1rem + 4vw, 3.5rem);
-  font-weight: 650;
-  font-stretch: 92%;
-  font-variation-settings: "opsz" 72;
-  line-height: 1.08;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
-.apropos__corps .apropos__lead { max-width: 38rem; margin-top: clamp(18px, 3vw, 28px); color: var(--texte-doux); font-size: 1.1875rem; text-wrap: pretty; }
-@media (min-width: 720px) { .apropos__corps .apropos__lead { font-size: 1.25rem; } }
-.apropos__corps .apropos__lead--premier { max-width: 34rem; margin-top: 0; color: var(--texte); font-size: clamp(1.3125rem, 1rem + 1.2vw, 1.75rem); font-weight: 600; line-height: 1.35; }
-
-.apropos__petit-titre { margin: 0 0 10px; font-size: 1.125rem; font-weight: 750; font-stretch: 96%; line-height: 1.3; }
-
-.apropos__trois { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; margin-top: clamp(40px, 6vw, 80px); }
-.apropos__trois > div { padding-top: 18px; border-top: 1.5px solid var(--texte); }
-.apropos__trois p { color: var(--texte-doux); text-wrap: pretty; }
-@container apropos (min-width: 50rem) { .apropos__trois { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-
-/* Un fond relevé, sur toute la largeur de l’écran (le mot du fondateur, « Et maintenant »). */
-.apropos__releve { background: var(--fond-releve); box-shadow: 0 0 0 100vmax var(--fond-releve); clip-path: inset(0 -100vmax); }
-
-/* ---------- Le mot du fondateur : ses mots tels quels, signés ---------- */
-
-.apropos__citation { display: grid; gap: 22px; max-width: 42rem; margin: 0; }
-.apropos__citation blockquote { margin: 0; padding-top: 24px; border-top: 1.5px solid var(--texte); }
-.apropos__citation p {
-  margin: 0;
-  font-size: clamp(1.3125rem, 1rem + 1.5vw, 2.0625rem);
-  font-weight: 560;
-  font-stretch: 96%;
-  font-variation-settings: "opsz" 40;
-  line-height: 1.34;
-  letter-spacing: -0.012em;
-  text-wrap: pretty;
-}
-.apropos__citation figcaption { color: var(--texte-discret); font-weight: 650; }
-
-/* ---------- Ce que fait l’appli : la nuit, trois écrans dans leurs cadres ---------- */
-
-.apropos__appli { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(28px, 5vw, 56px); padding-top: var(--apropos-air); padding-bottom: var(--apropos-air); }
-.apropos__ecrans { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; margin: 0; padding: 0; list-style: none; }
-.apropos__ecran { container-type: inline-size; }
-.apropos__ecran figure { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; margin: 0; }
-.apropos__cadre { position: relative; width: min(100%, 11rem, 212px); }
-.apropos__cadre .telephone { max-width: none; }
-/* L’étiquette est posée sur le bord haut du cadre, jamais sur l’écran : dans le flux, son bas sur le haut de l’écran
-   (le bord fait 6 px). Sur deux lignes (le texte agrandi), elle pousse l’écran au lieu d’en cacher le haut ; sur une
-   (24 px), ses marges laissent l’écran au haut du cadre. Centrée, dans la largeur du cadre. */
-.apropos__cadre .exemple { position: relative; top: auto; left: 50%; display: flex; width: max-content; max-width: 100%; margin: -18px 0 -6px; transform: translateX(-50%); text-align: center; }
-.apropos__ecran figcaption { color: var(--texte-doux); font-size: 1rem; line-height: 1.5; text-wrap: pretty; }
-.apropos__ecran figcaption p { margin: 0; }
-.apropos__ecran figcaption strong { color: var(--texte); font-weight: 700; }
-.apropos__ecran .apropos__cote-bar { margin-top: 10px; font-size: 0.9375rem; }
-.apropos__note { max-width: 40rem; margin: 0; color: var(--texte-discret); font-size: 0.9375rem; }
-
-/* Sous 43,75 rem de page, chaque écran fait 152 px de large, sa légende à côté dès 21,25 rem de place (dessous avant) ;
-   212 px au plus : l’écran n’est jamais plus large que son WebP de 600 px, même à ×3. Au-delà, trois colonnes, le cadre
-   à 272 px au plus (la place que dit sizes). L’étiquette, centrée, déborde le cadre de 8 px au plus : une ligne. */
-@container apropos (max-width: 43.74rem) {
-  @container (min-width: 21.25rem) {
-    .apropos__ecran figure { grid-template-columns: min(9.5rem, 212px) minmax(0, 1fr); align-items: start; gap: 22px; }
-    .apropos__cadre { width: 100%; }
-    .apropos__cadre .exemple { max-width: calc(100% + 16px); }
+/* ---------- Le mouvement : on pousse la porte, on s’arrête sur le seuil ---------- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-height: 500px) {
+    .porte { --l: min(132vw, max(92vw, (100svh - 440px) * 2)); --k: 1.96; --y: calc(46px + (100vw - 2 * var(--gouttiere)) * 0.423 + var(--l) * 0.364); --cy: calc(18px + var(--l) * var(--k) * 0.2621); --dx: calc(50vw - var(--x)); --dy: calc(var(--cy) - var(--y)); display: grid; min-height: 205vh; min-height: 205svh; view-timeline: --porte block; }
+    .porte > * { grid-area: 1 / 1; align-self: start; }
+    .porte__scene { position: sticky; top: 0; height: 100vh; height: 100lvh; }
+    .apropos__ouverture { min-height: calc(100vh - var(--tete)); min-height: calc(100svh - var(--tete)); }
+    .apropos__ouverture .titre { margin-bottom: calc(var(--l) * 0.5); }
+    .apropos__mots { margin-top: auto; }
+    .porte__fermee, .porte__battant { display: block; }
+    .porte__facade, .porte__salle, .porte__fermee, .porte__battant img, .porte__battant, .porte__rayon, .porte__ouverte, .porte__lumiere div, .porte__lumiere::after, .porte__phrase span { animation: linear both; animation-timeline: --porte; animation-range: contain 0% contain 100%; }
+    .porte__facade { animation-name: facade; }
+    .porte__salle { animation-name: salle; }
+    .porte__lumiere div { animation-name: venir; }
+    .porte__lumiere::after { animation-name: chauffer; }
+    .porte__fermee, .porte__battant, .porte__battant img, .porte__rayon, .porte__ouverte, .porte__phrase span { animation-timing-function: step-end; }
+    .porte__fermee { animation-name: fermee; }
+    .porte__battant { animation-name: battant; }
+    .porte__battant img { animation-name: images; }
+    .porte__rayon { animation-name: rayon; }
+    .porte__ouverte { animation-name: ouverte; }
+    .porte__phrase span { animation-name: dire; }
+    .porte__phrase span + span { animation-name: dire-ensuite; }
+    .apropos__ouverture { animation: s-effacer linear both; animation-timeline: --porte; animation-range: contain 0% contain 13%; }
+  }
+  @media (prefers-reduced-motion: no-preference) and (min-height: 500px) and (min-width: 900px) {
+    .porte { --l: min(62vw, 108svh); --k: 1.34; --y: calc((100svh - var(--tete)) * 0.48); }
+    .apropos__ouverture { padding-bottom: 60px; }
+    .manchette.porte__phrase { width: auto; margin-inline: auto; }
+    .apropos__ouverture .titre { margin-bottom: 0; }
+    .apropos__mots { margin-top: 26px; }
+    .porte__facade { animation-name: facade-large; }
+    .porte__salle { animation-name: salle-large; }
   }
 }
-@container apropos (min-width: 43.75rem) {
-  .apropos__ecrans { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; align-items: start; }
-  .apropos__cadre { width: min(100%, 17rem, 272px); }
-  .apropos__cadre .exemple { max-width: calc(100% + 16px); }
+@keyframes s-effacer { 22% { opacity: 1; } to { opacity: 0; transform: translateY(13.65svh); } }
+@keyframes fermee { 0% { opacity: 1; } 3%, to { opacity: 0; } }
+@keyframes battant { 0% { opacity: 0; } 3% { opacity: 1; } 21%, to { opacity: 0; } }
+@keyframes images { 0% { transform: none; } 9% { transform: translateY(-29.414%); } 15%, to { transform: translateY(-58.829%); } }
+@keyframes rayon { 0% { opacity: 0; } 3% { opacity: 0.35; } 9% { opacity: 0.6; } 15% { opacity: 0.85; } 21%, to { opacity: 1; } }
+@keyframes ouverte { 0% { opacity: 0; } 21%, to { opacity: 1; } }
+@keyframes venir { 0%, 21% { transform: translateY(-100%); } 58%, to { transform: none; } }
+@keyframes chauffer { 0%, 21% { opacity: 0; } 32%, to { opacity: 1; } }
+@keyframes dire { 0% { opacity: 0; } 58%, to { opacity: 1; } }
+@keyframes dire-ensuite { 0% { opacity: 0; } 70%, to { opacity: 1; } }
+@keyframes facade {
+  6% { transform: translate(calc(var(--dx) * 0), calc(var(--dy) * 0)) scale(1); }
+  12% { transform: translate(calc(var(--dx) * 0.034), calc(var(--dy) * 0.034)) scale(1.017); }
+  18% { transform: translate(calc(var(--dx) * 0.126), calc(var(--dy) * 0.126)) scale(1.066); }
+  24% { transform: translate(calc(var(--dx) * 0.259), calc(var(--dy) * 0.259)) scale(1.145); }
+  30% { transform: translate(calc(var(--dx) * 0.417), calc(var(--dy) * 0.417)) scale(1.257); }
+  36% { transform: translate(calc(var(--dx) * 0.583), calc(var(--dy) * 0.583)) scale(1.4); }
+  42% { transform: translate(calc(var(--dx) * 0.741), calc(var(--dy) * 0.741)) scale(1.569); }
+  48% { transform: translate(calc(var(--dx) * 0.874), calc(var(--dy) * 0.874)) scale(1.748); }
+  54% { transform: translate(calc(var(--dx) * 0.966), calc(var(--dy) * 0.966)) scale(1.898); }
+  60%, to { transform: translate(calc(var(--dx) * 1), calc(var(--dy) * 1)) scale(1.96); }
 }
-
-/* ---------- Ce qu’on refuse : des phrases calmes, en grand ---------- */
-
-.apropos__corps .apropos__refus { padding: 0; list-style: none; border-top: 1.5px solid var(--texte); }
-.apropos__refus li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: clamp(24px, 4vw, 40px) 0; border-bottom: 1px solid rgba(10, 11, 16, 0.22); }
-.apropos__refus-titre {
-  max-width: 18ch;
-  margin: 0;
-  font-size: clamp(1.5rem, 1rem + 2.4vw, 2.625rem);
-  font-weight: 650;
-  font-stretch: 92%;
-  font-variation-settings: "opsz" 60;
-  line-height: 1.1;
-  letter-spacing: -0.018em;
-  text-wrap: balance;
+@keyframes salle {
+  6% { transform: translate(calc(var(--dx) * 0), calc(var(--dy) * 0)) scale(1); }
+  12% { transform: translate(calc(var(--dx) * 0.034), calc(var(--dy) * 0.034)) scale(1.013); }
+  18% { transform: translate(calc(var(--dx) * 0.126), calc(var(--dy) * 0.126)) scale(1.05); }
+  24% { transform: translate(calc(var(--dx) * 0.259), calc(var(--dy) * 0.259)) scale(1.107); }
+  30% { transform: translate(calc(var(--dx) * 0.417), calc(var(--dy) * 0.417)) scale(1.185); }
+  36% { transform: translate(calc(var(--dx) * 0.583), calc(var(--dy) * 0.583)) scale(1.279); }
+  42% { transform: translate(calc(var(--dx) * 0.741), calc(var(--dy) * 0.741)) scale(1.383); }
+  48% { transform: translate(calc(var(--dx) * 0.874), calc(var(--dy) * 0.874)) scale(1.485); }
+  54% { transform: translate(calc(var(--dx) * 0.966), calc(var(--dy) * 0.966)) scale(1.566); }
+  60% { transform: translate(calc(var(--dx) * 1), calc(var(--dy) * 1)) scale(1.602); }
+  to { transform: translate(calc(var(--dx) * 1), calc(var(--dy) * 1)) scale(1.645); }
 }
-.apropos__refus li p { max-width: 30rem; color: var(--texte-doux); text-wrap: pretty; }
-@container apropos (min-width: 50rem) {
-  .apropos__refus li { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 48px; align-items: start; }
-  .apropos__refus li p { padding-top: 0.4rem; }
+@keyframes facade-large {
+  6% { transform: translate(calc(var(--dx) * 0), calc(var(--dy) * 0)) scale(1); }
+  12% { transform: translate(calc(var(--dx) * 0.04), calc(var(--dy) * 0.04)) scale(1.009); }
+  18% { transform: translate(calc(var(--dx) * 0.145), calc(var(--dy) * 0.145)) scale(1.033); }
+  24% { transform: translate(calc(var(--dx) * 0.295), calc(var(--dy) * 0.295)) scale(1.07); }
+  30% { transform: translate(calc(var(--dx) * 0.47), calc(var(--dy) * 0.47)) scale(1.118); }
+  36% { transform: translate(calc(var(--dx) * 0.648), calc(var(--dy) * 0.648)) scale(1.174); }
+  42% { transform: translate(calc(var(--dx) * 0.809), calc(var(--dy) * 0.809)) scale(1.231); }
+  48% { transform: translate(calc(var(--dx) * 0.931), calc(var(--dy) * 0.931)) scale(1.285); }
+  54% { transform: translate(calc(var(--dx) * 0.995), calc(var(--dy) * 0.995)) scale(1.325); }
+  60%, to { transform: translate(calc(var(--dx) * 1), calc(var(--dy) * 1)) scale(1.34); }
 }
-.apropos__corps .apropos__suite { max-width: 40rem; margin-top: 24px; color: var(--texte-doux); }
-
-/* ---------- Où va Baromatch ---------- */
-
-.apropos__deux { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: clamp(36px, 5vw, 64px); }
-@container apropos (min-width: 50rem) { .apropos__deux { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; } }
-.apropos__note-carte, .apropos__carte { min-width: 0; padding: 24px; border: 1px solid var(--trait); border-radius: 20px; background: var(--carte); box-shadow: var(--ombre-carte); }
-.apropos__note-carte p, .apropos__carte p { color: var(--texte-doux); text-wrap: pretty; }
-.apropos__corps .apropos__note-carte p + p { margin-top: 10px; }
-
-/* ---------- Et maintenant : une carte pour chacun, un seul bouton ambre ---------- */
-
-.apropos__corps .apropos__cartes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: clamp(28px, 4vw, 48px); padding: 0; list-style: none; }
-.apropos__carte { display: flex; flex-direction: column; }
-@container apropos (min-width: 72rem) {
-  .apropos__corps .apropos__cartes { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(4, auto); gap: 0 20px; }
-  .apropos__carte { display: grid; grid-row: span 4; grid-template-rows: subgrid; align-content: start; }
-}
-.apropos__corps .apropos__action { padding-top: 20px; }
-.apropos__corps .apropos__rassure { margin-top: 14px; font-size: 0.875rem; }
-/* Un lien dans une phrase reste en ligne (sa ponctuation ne part pas seule à la ligne) ; son padding l’agrandit au
-   toucher sur toute sa ligne, sans déborder sur le lien voisin (WCAG 2.5.8, « en ligne ») ; au clavier, le contour suit
-   le texte. */
-.apropos__rassure a, .apropos__note-carte a, .apropos__qui-publie a, .apropos__suite a { padding-block: max(0px, (1lh - 1.25em) / 2); font-weight: 650; }
-:is(.apropos__rassure, .apropos__note-carte, .apropos__qui-publie, .apropos__suite) a:focus-visible { padding-block: 0; }
-.apropos .capsule, .apropos__bouton { max-width: 100%; padding: 12px 24px; line-height: 1.25; text-align: center; }
-.apropos__bouton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 52px;
-  border: 1.5px solid var(--champ-bord);
-  border-radius: 999px;
-  background: var(--carte);
-  color: var(--texte);
-  font-weight: 700;
-  text-decoration: none;
-}
-.apropos__bouton:hover { background: var(--fond-releve); color: var(--texte); }
-
-/* ---------- Qui publie Baromatch : deux lignes sous la citation ---------- */
-
-.apropos__qui-publie { display: grid; gap: 6px; max-width: 42rem; padding-top: 18px; border-top: 1px solid rgba(10, 11, 16, 0.22); }
-@container apropos (min-width: 60rem) { .apropos__rubrique > .apropos__qui-publie { grid-column: 2; } }
-.apropos__qui-publie p { margin: 0; color: var(--texte-doux); font-size: 0.9375rem; text-wrap: pretty; }
-.apropos__qui-publie .document__date { margin: 0; }
-
-@media (forced-colors: active) {
-  .apropos__bouton, .apropos__carte, .apropos__note-carte, .apropos .capsule { border: 1px solid CanvasText; }
+@keyframes salle-large {
+  6% { transform: translate(calc(var(--dx) * 0), calc(var(--dy) * 0)) scale(1); }
+  12% { transform: translate(calc(var(--dx) * 0.04), calc(var(--dy) * 0.04)) scale(1.007); }
+  18% { transform: translate(calc(var(--dx) * 0.145), calc(var(--dy) * 0.145)) scale(1.025); }
+  24% { transform: translate(calc(var(--dx) * 0.295), calc(var(--dy) * 0.295)) scale(1.053); }
+  30% { transform: translate(calc(var(--dx) * 0.47), calc(var(--dy) * 0.47)) scale(1.088); }
+  36% { transform: translate(calc(var(--dx) * 0.648), calc(var(--dy) * 0.648)) scale(1.127); }
+  42% { transform: translate(calc(var(--dx) * 0.809), calc(var(--dy) * 0.809)) scale(1.168); }
+  48% { transform: translate(calc(var(--dx) * 0.931), calc(var(--dy) * 0.931)) scale(1.204); }
+  54% { transform: translate(calc(var(--dx) * 0.995), calc(var(--dy) * 0.995)) scale(1.231); }
+  60% { transform: translate(calc(var(--dx) * 1), calc(var(--dy) * 1)) scale(1.244); }
+  to { transform: translate(calc(var(--dx) * 1), calc(var(--dy) * 1)) scale(1.277); }
 }

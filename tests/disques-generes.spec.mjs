@@ -73,24 +73,21 @@ const fichesDessinees = (html) => {
   }
   return [...fiches];
 };
-// Les lignes de listes (les <li>) d’une page qui nomment les deux clubs : chacune avec ou sans disques.
-const lignesDe = (html, ...noms) => (html.match(/<li>[\s\S]*?<\/li>/g) ?? []).filter((li) => noms.every((nom) => li.includes(nom)));
+// Les lignes de matchs d’une page (le programme, pas les piles de sous-bocks de sa scène) qui nomment les deux clubs : chacune avec ou
+// sans disques.
+const lignesDe = (html, ...noms) => (html.match(/<li\b[^>]*><(?:a|span) class="rang\b[\s\S]*?<\/li>/g) ?? []).filter((li) => noms.every((nom) => li.includes(nom)));
 const disquesDe = (html) => (html.match(/<svg class="insignes?"/g) ?? []).length;
 const semaine = () => site.pages.find((p) => p.type === 'semaine');
-// 21 décembre 2026 (B2, piste B « L’objet ») : un match à venir porte, dans son en-tête, la carte du coup d’envoi et son
-// sous-bock ; ses deux disques sont sur le sous-bock (les dessins de sa liste, posés plus grands), et l’en-tête ne les
-// redessine pas à côté (.regarder-insignes). Les disques de l’en-tête se lisent à l’un ou l’autre endroit, la planche
-// des dessins partagés dépliée ; chacun est reconnu à son dessin entier, celui de l’appli pour l’un des deux clubs.
+// 22 décembre 2026 : la page d’un match s’ouvre sur son affiche à deux encres (deux-encres.mjs), sans insigne ; les deux disques du
+// match sont imprimés sur son sous-bock, au bout de « Ta soirée, heure par heure » (.phase--carton), domicile puis extérieur. Chacun
+// est reconnu à son dessin entier, celui de l’appli pour l’un des deux clubs, la planche des dessins partagés dépliée.
 const DESSIN_D_INSIGNE = /<svg class="insigne" width="\d+" height="\d+" viewBox="0 0 [^"]+" aria-hidden="true" focusable="false">([\s\S]*?)<\/svg>/g;
-const disquesDeLEnTete = (html) => {
-  const tete = deplierLesDessins(html).match(/<header class="regarder-tete">[\s\S]*?<\/header>/)?.[0] ?? '';
-  const lieu = tete.match(/<div class="regarder-insignes">[\s\S]*?<\/div>/)?.[0] ?? tete.match(/<span class="sb sb--panneau">[\s\S]*?<\/svg><\/span><\/span>/)?.[0] ?? '';
-  return [...lieu.matchAll(DESSIN_D_INSIGNE)].map(([, dedans]) => dedans);
-};
+const sceneDe = (html) => deplierLesDessins(html).match(/<section class="scene scene--match[\s\S]*?<\/section>/)?.[0] ?? '';
+const disquesDuSousBock = (html) => [...(deplierLesDessins(html).match(/<span class="galet phase phase--carton">[\s\S]*?<\/p><\/li>/)?.[0] ?? '').matchAll(DESSIN_D_INSIGNE)].map(([, dedans]) => dedans);
 const dedansDe = (club, taille) => insigne(club, { taille, fond: 'light' }).replace(/^<svg[^>]*>|<\/svg>$/g, '');
-// Le club de chaque disque de l’en-tête, parmi les deux du match tels que la page les a reçus (la fiche de son disque :
+// Le club de chaque disque du sous-bock, parmi les deux du match tels que la page les a reçus (la fiche de son disque :
 // le club d’une équipe féminine).
-const clubsDeLEnTete = (html, clubs) => disquesDeLEnTete(html).map((dedans) => {
+const clubsDuSousBock = (html, clubs) => disquesDuSousBock(html).map((dedans) => {
   const qui = clubs.find((c) => [TAILLES.entete, TAILLES.liste].some((taille) => formeDesDessins(dedansDe(c, taille)) === formeDesDessins(dedans)));
   return qui ? (badgeSpecFor((clubDuDisque(qui) ?? qui).slug)?.slug ?? qui.slug) : 'INCONNU';
 });
@@ -118,7 +115,9 @@ test.describe('aucun carton gris à initiales, aucun code partagé', () => {
   test('un club que la copie ne dessine pas (Pafos, face au PSG) : son nom seul ; jamais « PAR » deux fois', () => {
     const { page } = pageDuMatch('x-pafos-psg');
     expect(page.contenu).toContain('Pafos FC');
-    expect(disquesDeLEnTete(page.contenu), 'aucun disque dans l’en-tête d’un match dont un club est inconnu : un seul ne dirait pas de quel club il est').toEqual([]);
+    expect(disquesDuSousBock(page.contenu), 'aucun disque sur le sous-bock d’un match dont un club est inconnu : un seul ne dirait pas de quel club il est').toEqual([]);
+    // Sur l’affiche, son encre est la nuit ou un gris, jamais une couleur devinée ; son nom entier s’y lit.
+    expect(sceneDe(page.contenu)).toMatch(/<svg class="plaque plaque--a"[^>]*><circle r="100" fill="#(?:14151F|5B5E6A)"\/>/);
     const lignes = lignesDe(semaine().contenu, 'Pafos', 'PSG');
     expect(lignes.length, 'sa ligne dans la semaine').toBe(1);
     expect(disquesDe(lignes[0])).toBe(0);
@@ -127,7 +126,7 @@ test.describe('aucun carton gris à initiales, aucun code partagé', () => {
 
   test('deux clubs inconnus : les deux noms, aucun disque', () => {
     const { page } = pageDuMatch('x-deux-inconnus');
-    expect(disquesDeLEnTete(page.contenu)).toEqual([]);
+    expect(disquesDuSousBock(page.contenu)).toEqual([]);
     expect(page.contenu).toContain('Union Sportive d’Essai');
     const lignes = lignesDe(semaine().contenu, 'Union Sportive d’Essai', 'Athletic d’Essai');
     expect(lignes.length).toBe(1);
@@ -136,14 +135,14 @@ test.describe('aucun carton gris à initiales, aucun code partagé', () => {
 });
 
 test.describe('les clubs que l’appli connaît', () => {
-  test('un match de deux clubs connus : la paire dans sa liste, les deux disques dans son en-tête', () => {
+  test('un match de deux clubs connus : la paire dans sa liste, les deux disques sur son sous-bock, domicile puis extérieur ; l’affiche a leurs couleurs', () => {
     const { page } = pageDuMatch('x-inconnu-ol');
-    expect(disquesDeLEnTete(page.contenu)).toEqual([]);
+    expect(disquesDuSousBock(page.contenu)).toEqual([]);
     const { page: connus, match } = pageDuMatch('m-psg-ol');
-    expect(clubsDeLEnTete(connus.contenu, [match.domicile, match.exterieur]).sort()).toEqual(['olympique-lyonnais', 'paris-saint-germain']);
-    // Le sous-bock de la carte les porte, une seule fois : l’en-tête ne les redessine pas à côté.
-    expect(connus.contenu).toContain('<span class="sb sb--panneau">');
-    expect(connus.contenu).not.toContain('<div class="regarder-insignes">');
+    expect(clubsDuSousBock(connus.contenu, [match.domicile, match.exterieur])).toEqual(['paris-saint-germain', 'olympique-lyonnais']);
+    // L’affiche porte les couleurs des deux clubs, jamais leur insigne : la scène n’en dessine aucun.
+    expect(sceneDe(connus.contenu)).toMatch(/<svg class="plaque plaque--a"[^>]*><circle r="100" fill="#004170"\/>/);
+    expect(sceneDe(connus.contenu)).not.toContain('class="insigne');
     const ligne = lignesDe(semaine().contenu, 'PSG', 'OL').find((li) => disquesDe(li));
     expect(ligne, 'la ligne du PSG et de l’OL dans la semaine porte sa paire').toMatch(/<svg class="insignes" /);
   });
@@ -159,8 +158,8 @@ test.describe('les clubs que l’appli connaît', () => {
     for (const [id, paire] of [['x-export-1', A_VENIR.slice(0, 2)], ['x-export-2', A_VENIR.slice(2)]]) {
       const { page, match } = pageDuMatch(id);
       const toutesConnues = paire.every((c) => badgeSpecFor(c.slug));
-      if (toutesConnues) expect(clubsDeLEnTete(page.contenu, [match.domicile, match.exterieur]).sort(), id).toEqual(paire.map((c) => c.slug).sort());
-      else expect(disquesDeLEnTete(page.contenu), id).toEqual([]);
+      if (toutesConnues) expect(clubsDuSousBock(page.contenu, [match.domicile, match.exterieur]), id).toEqual(paire.map((c) => c.slug));
+      else expect(disquesDuSousBock(page.contenu), id).toEqual([]);
     }
   });
 
@@ -176,10 +175,10 @@ test.describe('les sélections nationales', () => {
   test('une sélection connue : les bandes de son drapeau (deux disques de drapeau côte à côte)', () => {
     const { page, match } = pageDuMatch('x-france-italie');
     expect(page.contenu).toContain('class="insigne"');
-    // Les deux drapeaux, dans l’en-tête : sur le sous-bock de la carte (dessins de la liste) ou en tête (58 px).
-    const dessins = disquesDeLEnTete(page.contenu);
-    const attendus = (taille) => [dedansDe(match.domicile, taille), dedansDe(match.exterieur, taille)];
-    expect([attendus(TAILLES.entete), attendus(TAILLES.liste)].some((a) => JSON.stringify(a) === JSON.stringify(dessins)), 'les drapeaux de la France et de l’Italie, dans l’en-tête').toBe(true);
+    // Les deux drapeaux, sur le sous-bock (les dessins de la liste, posés plus grands).
+    const dessins = disquesDuSousBock(page.contenu);
+    expect(dessins.map((d) => formeDesDessins(d).replace(/drapeau-(\w+)-\d+/g, 'drapeau-$1')), 'les drapeaux de la France et de l’Italie, sur le sous-bock')
+      .toEqual([match.domicile, match.exterieur].map((c) => formeDesDessins(dedansDe(c, TAILLES.liste)).replace(/drapeau-(\w+)-\d+/g, 'drapeau-$1')));
     expect(dessins.join('')).toMatch(/id="drapeau-fr-\d+"/);
     expect(dessins.join('')).toMatch(/id="drapeau-it-\d+"/);
     expect(page.contenu).not.toContain('ib-f-neutral');
@@ -190,8 +189,8 @@ test.describe('les sélections nationales', () => {
     expect(dessinDe(SELECTION_INCONNUE)).toEqual({});
     const { page } = pageDuMatch('x-france-inconnue');
     expect(page.contenu).toContain('Zédonie');
-    expect(disquesDeLEnTete(page.contenu)).toEqual([]);
-    expect(disquesDeLEnTete(page.contenu).join('')).not.toContain('drapeau-fr');
+    expect(disquesDuSousBock(page.contenu)).toEqual([]);
+    expect(sceneDe(page.contenu)).not.toContain('drapeau-fr');
   });
 });
 
@@ -201,7 +200,7 @@ test.describe('les équipes féminines', () => {
     expect(badgeSpecFor(clubDuDisque(PSG_F).slug).slug).toBe('paris-saint-germain');
     expect(badgeSpecFor(clubDuDisque(LYONNES).slug).slug).toBe('olympique-lyonnais');
     const { page, match } = pageDuMatch('x-psg-f');
-    expect(clubsDeLEnTete(page.contenu, [match.domicile, match.exterieur]).sort()).toEqual(['olympique-lyonnais', 'paris-saint-germain']);
+    expect(clubsDuSousBock(page.contenu, [match.domicile, match.exterieur])).toEqual(['paris-saint-germain', 'olympique-lyonnais']);
     expect(page.contenu).toContain('Paris Saint-Germain féminines');
     expect(page.contenu).toContain('OL Lyonnes');
   });
@@ -210,7 +209,7 @@ test.describe('les équipes féminines', () => {
     expect(clubDuDisque(PAFOS_F)).toBeNull();
     const { page } = pageDuMatch('x-parisfc-f');
     expect(page.contenu).toContain('Pafos FC féminines');
-    expect(disquesDeLEnTete(page.contenu)).toEqual([]);
+    expect(disquesDuSousBock(page.contenu)).toEqual([]);
   });
 
   test('le PSG féminin et le PSG sur une même page ne se lisent pas « PAR » pour deux clubs : un seul club, un seul code', () => {

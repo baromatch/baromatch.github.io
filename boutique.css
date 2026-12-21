@@ -41,7 +41,8 @@
 .scene--boutique .boutique-promesses li { padding: 8px 0 9px; border: 0; border-radius: 0; border-bottom: 1px solid rgba(20, 21, 31, 0.32); background: none; color: var(--encre); font-size: 0.9375rem; line-height: 1.25; }
 .scene--boutique .boutique-promesses li:last-child { border: 0; padding-bottom: 0; }
 .boutique-promesses strong { display: block; letter-spacing: -0.015em; color: inherit; font-size: 1.5rem; line-height: 0.98; }
-.scene--boutique .scene__mots { position: relative; z-index: 3; margin-top: auto; padding-top: 34px; }
+.scene--boutique .scene__mots { position: relative; z-index: 3; margin-top: auto; padding-top: 26px; }
+.scene--boutique .scene__phrase { font-weight: 600; text-wrap: balance; }
 
 /* La feuille monte plus vite que la scène : le titre sort par le haut avant qu’elle ne l’atteigne (jamais un mot à moitié couvert), et
    la lampe baisse. La scène s’arrête au bord de la feuille : rien ne repasse dessous. */
@@ -59,12 +60,13 @@
   .etiquette__carton { padding: calc(var(--t) * 0.38) 18px 11px; }
   .scene--boutique .boutique-promesses li { padding: 5px 0 6px; font-size: 0.875rem; }
   .boutique-promesses strong { font-size: 1.3125rem; }
-  .scene--boutique .scene__mots { padding-top: 20px; }
+  .scene--boutique .scene__mots { gap: 6px; padding-top: 8px; }
+  .scene--boutique .scene__bouton { margin-top: 2px; }
 }
 @media (max-width: 359.98px) and (max-height: 720px) {
-  .scene--boutique { --t: min(var(--large) * 0.351, 12.2vh); --t: min(var(--large) * 0.351, 12.2svh); }
+  .scene--boutique { --t: min(var(--large) * 0.351, 11.2vh); --t: min(var(--large) * 0.351, 11.2svh); }
   .scene--boutique .boutique-promesses li { padding: 3px 0 4px; }
-  .scene--boutique .scene__mots { padding-top: 14px; }
+  .scene--boutique .scene__mots { gap: 6px; padding-top: 10px; }
 }
 @media (min-width: 600px) and (max-width: 899.98px) {
   .scene--boutique { --t: min(var(--large) * 0.351, 21vh); --t: min(var(--large) * 0.351, 21svh); --l: max(15rem, var(--t) * 1.5); }
@@ -116,7 +118,8 @@ text.m-corde { font-size: 22px; }
 .boutique-produit__nom { margin-top: calc(var(--n) * 0.03); font-size: var(--n); line-height: 0.86; white-space: nowrap; }
 .boutique-produit__corps > .boutique-produit__texte { grid-column: 1; margin-top: 16px; color: var(--texte-doux); text-wrap: pretty; }
 .boutique-produit__corps > .boutique-produit__prix { grid-column: 2; margin-top: 16px; font-size: 4.25rem; line-height: 0.82; text-align: right; }
-.boutique-produit__prix span { display: block; margin-top: 8px; color: var(--texte-doux); font-size: 0.875rem; font-weight: 600; font-stretch: 100%; font-variation-settings: "opsz" 16; line-height: 1.2; letter-spacing: 0; }
+/* Aussi lisible que le prix : rien n’est encore en vente. */
+.boutique-produit__prix span { display: block; margin-top: 9px; color: inherit; font-size: 1.0625rem; font-weight: 750; font-stretch: 100%; font-variation-settings: "opsz" 16; line-height: 1.15; letter-spacing: -0.01em; white-space: nowrap; }
 
 @media (prefers-reduced-motion: no-preference) {
   .boutique-produit__vitrine--retournee > * { animation: retourner 0.45s var(--pose); }

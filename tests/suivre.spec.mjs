@@ -74,6 +74,34 @@ test('un club avec des matchs à venir et de vrais bars : indexable, ses matchs 
   expect(psg.contenu).not.toContain('"Event"');
 });
 
+// Les données structurées d’une page de club ou de compétition listent chaque match que la page montre, dans son ordre,
+// avec l’adresse de sa page quand il en a une (21 décembre 2026 : seulement ceux qui avaient leur page).
+test('les données structurées listent chaque match que la page montre, dans son ordre', () => {
+  let vus = 0;
+  for (const site of [scenario, capture]) {
+    for (const p of site.pages.filter((q) => /^\/matchs\/(?:club|competition)\/[^/]+\/$/.test(q.chemin))) {
+      const section = p.contenu.match(/<section class="regarder-section" aria-labelledby="titre-matchs">[\s\S]*?<\/section>/)[0];
+      const lignes = [...section.matchAll(/<li[^>]*>[\s\S]*?<\/li>/g)].map(([li]) => ({
+        nom: (li.match(/<span class="regarder-matchs__nom">([^<]+)<\/span>/) ?? li.match(/<a class="regarder-matchs__match" href="[^"]+">(?:[\s\S]*<\/svg>)?([^<]+)<\/a>/))?.[1],
+        url: li.match(/<a class="regarder-matchs__match" href="([^"]+)"/)?.[1],
+      }));
+      const listes = blocs(p).filter((n) => n['@type'] === 'ItemList' && n.name.startsWith('Les prochains matchs'));
+      if (!lignes.length) { expect(listes, p.chemin).toEqual([]); continue; }
+      expect(listes, p.chemin).toHaveLength(1);
+      const [liste] = listes;
+      expect(liste.numberOfItems, p.chemin).toBe(lignes.length);
+      expect(liste.itemListElement.map((i) => i.position), p.chemin).toEqual(lignes.map((_, i) => i + 1));
+      expect(liste.itemListElement.map((i) => i.url ?? null), p.chemin).toEqual(lignes.map((l) => (l.url ? `https://baromatch.fr${l.url}` : null)));
+      vus += lignes.length;
+    }
+  }
+  expect(vus).toBeGreaterThan(40);
+  // Le PSG de la copie enregistrée : six matchs montrés, six dans la liste (un seul avait sa page).
+  const psg = blocs(pageDe(capture, '/matchs/club/psg/')).find((n) => n['@type'] === 'ItemList' && n.name.startsWith('Les prochains matchs'));
+  expect(psg.numberOfItems).toBeGreaterThan(1);
+  expect(psg.itemListElement.filter((i) => !i.url).length).toBeGreaterThan(0);
+});
+
 test('sans match à venir : la page reste, en noindex, et le dit', () => {
   const monaco = pageDe(scenario, '/matchs/club/monaco/');
   expect(monaco.indexable).toBe(false);

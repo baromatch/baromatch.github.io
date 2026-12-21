@@ -138,13 +138,12 @@ ${matchs.length ? `  <ul class="regarder-matchs">
 ${matchs.map(ligne).join('\n')}
   </ul>${coupsDEnvoi(matchs)}` : `  <p>${e(t.sansMatch)}</p>`}${liens.map((lien) => `\n  <p class="regarder-suite">${lien}</p>`).join('')}
 </section>`;
-  const listeDesMatchs = (nom, matchs) => {
-    const listes = matchs.filter((m) => avecPage.has(m.slug));
-    return listes.length ? [{
-      '@type': 'ItemList', name: nom, numberOfItems: listes.length,
-      itemListElement: listes.map((m, i) => ({ '@type': 'ListItem', position: i + 1, name: nomCourt(m), url: adresseDe(cheminDuMatch(m)) })),
-    }] : [];
-  };
+  // La liste des données structurées : chaque match que la page montre, dans son ordre (21 décembre 2026 : seulement ceux
+  // qui avaient leur page, 1 sur 6 pour le PSG, 9 sur 36 pour la Ligue 1) ; l’adresse de sa page quand il en a une.
+  const listeDesMatchs = (nom, matchs) => (matchs.length ? [{
+    '@type': 'ItemList', name: nom, numberOfItems: matchs.length,
+    itemListElement: matchs.map((m, i) => ({ '@type': 'ListItem', position: i + 1, name: nomCourt(m), ...(avecPage.has(m.slug) ? { url: adresseDe(cheminDuMatch(m)) } : {}) })),
+  }] : []);
   // Le nombre de matchs à venir et le dernier jour qu’ils atteignent : « 4 matchs au programme de Baromatch, jusqu’au
   // dimanche 8 novembre ».
   // matchs : ceux qui se jouent (ni reportés ni annulés), comme la description.

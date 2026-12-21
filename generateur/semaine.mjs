@@ -81,7 +81,7 @@ const pile = ({ jour, matchs, adresse, nom, textes: t }) => {
   const [premier] = joues;
   const compte = joues.length ? accorder(joues.length, 'match', 'matchs') : matchs.length ? t.statuts[matchs[0].statut] : t.pasDeMatch;
   const dit = premier ? remplir(joues.length > 1 ? t.dit : t.ditUn, { jour: jourDit, matchs: compte, match: nomCourt(premier), heure: premier.heureConfirmee ? ` à ${heureDeParis(premier.debut)}` : '' }) : `${jourDit}, ${compte}`;
-  const dedans = `<span class="pile__carton" aria-hidden="true">${cartons.join('') || `<span class="pile__marque">${e(compte)}</span>`}</span><span class="visuellement-cache">${e(dit)}</span><span class="pile__jour" aria-hidden="true">${e(nom)}${cartons.length ? `<small>${e(compte)}</small>` : ''}</span>`;
+  const dedans = `<span class="pile__carton" aria-hidden="true">${cartons.join('') || `<span class="pile__marque">${e(compte)}</span>`}</span><span class="visuellement-cache">${e(dit)}</span><span class="pile__jour${nom.length > 9 ? ' pile__jour--long' : ''}" aria-hidden="true">${e(nom)}${cartons.length ? `<small>${e(compte)}</small>` : ''}</span>`;
   const classe = `pile${cartons.length > 4 ? ` tas${cartons.length}` : ''}${cartons.length ? '' : ' pile--vide'}`;
   return `<li>${adresse && matchs.length ? `<a class="${classe}" href="${adresse}">${dedans}</a>` : `<span class="${classe}">${dedans}</span>`}</li>`;
 };

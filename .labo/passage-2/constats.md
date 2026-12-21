@@ -1,7 +1,7 @@
 # Les 199 constats des quatre lecteurs à froid : la réponse à chacun
 
 État au 21 décembre 2026, 23 h (Paris). Les numéros F sont ceux de la première liste. « Fait » veut dire : dans le code et vu sur
-des captures ; les tests de plusieurs pages restent à réécrire (voir `ETAT.md`). « Ailleurs » : la version de l'accueil de ce
+des captures ; les tests de plusieurs pages restent à réécrire (voir `etat.md`). « Ailleurs » : la version de l'accueil de ce
 passage est dans `ateliers.bundle` (branche `b3/accueil`), pas encore sur la page.
 
 ## Accueil (F1 à F100)

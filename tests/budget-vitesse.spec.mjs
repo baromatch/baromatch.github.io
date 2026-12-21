@@ -206,6 +206,7 @@ const MAINTENANT_REEL = Date.parse('2026-12-21T15:30:00Z');
 // 59 Ko). Calculé, une semaine de 13 matchs : 11 requêtes, 179,6 Ko transférés, JS 11,6, CSS 94,3, images 32,3. Le transfert monte de 170
 // (177 pour la semaine pleine) au plafond du site, 180 ; le CSS de 87 à 95 ; les images de 25 à 33. Rien de plus n’entre sans que
 // quelque chose sorte. Paris en carton (ville.avif, 11,6 Ko) ne vient que si la page défile.
+// 116 à 110 au plus : feuille.css n’est plus chargée, pour-les-bars.css passe de 41,9 à 27 Ko. Le plafond du propriétaire tient : 260 Ko.
 const PAGES = [
   { nom: 'accueil', chemin: '/', budget: { requetes: 11, transfere: 180, js: 16, css: 95, images: 33 }, apres: { requetes: 4, scene: 60, images: 85 } },
   { nom: 'accueil, une semaine pleine (25 matchs)', chemin: '/', semainePleine: true, budget: { requetes: 11, transfere: 180, js: 16, css: 95, images: 33 }, apres: { requetes: 4, scene: 60, images: 85 } },
@@ -232,8 +233,8 @@ const PAGES = [
   // (la boutique 11 requêtes, 170 Ko transférés, JS 29, CSS 106, images 14 ; l’adresse inconnue 11, 168, 48, 95, 12).
   { nom: 'la boutique', chemin: '/boutique.html', budget: { requetes: 11, transfere: 171, js: 29, css: 106, images: 15 } },
   { nom: 'une adresse inconnue (404.html)', chemin: '/une-adresse-qui-n-existe-pas', budget: { requetes: 11, transfere: 169, js: 48, css: 96, images: 12 } },
-  { nom: 'pour les bars', chemin: '/pour-les-bars.html', budget: { requetes: 14, transfere: 227, js: 68, css: 106, images: 54 } },
-  { nom: 'pour les bars, en anglais', chemin: '/en/for-bars/', budget: { requetes: 14, transfere: 227, js: 68, css: 106, images: 54 } },
+  { nom: 'pour les bars', chemin: '/pour-les-bars.html', budget: { requetes: 14, transfere: 227, js: 68, css: 110, images: 54 } },
+  { nom: 'pour les bars, en anglais', chemin: '/en/for-bars/', budget: { requetes: 14, transfere: 227, js: 68, css: 110, images: 54 } },
   // 21 décembre 2026, le temps qui reste avant le coup d’envoi (decompte.js, 0,9 Ko, une requête) : sur ces deux pages du scénario, qui
   // chargent déjà partage.js, plan.css et plan.js ou places.js, la requête de plus fait 9 (mesuré 9) ; un club et un arrondissement restent à 7.
   // Les lignes « une vraie semaine » gardent leurs seuils (mesuré : match 8 requêtes, 143 Ko ; « Ce soir » 8, 146 ; club 7, 142 ; arrondissement 7, 144).

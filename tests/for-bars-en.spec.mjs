@@ -121,7 +121,7 @@ test.describe('the head, and the two languages', () => {
   // les autres pages en anglais disent déjà).
   test('a fan who lands here: the hero says what Baromatch is, and sends them to the English match pages', async ({ page }) => {
     await page.goto(PAGE);
-    await expect(page.locator('.ouverture-bars__texte')).toHaveText('Fans find your bar on the Baromatch app and hold a place. You choose how many places you open: the rest of your bar stays as it is.');
+    await expect(page.locator('.ouverture-bars__texte')).toHaveText('Fans will find your bar on the Baromatch app and hold a place. You choose how many places you open: the rest of your bar stays as it is.');
     const versLesMatchs = page.locator('.ouverture-bars__delai a[href="/en/"]');
     await expect(versLesMatchs).toHaveText('Where to watch, in English');
     await expect(page.locator('.ouverture-bars__delai', { has: page.locator('a[href="/en/"]') })).toHaveText('A fan looking for a match? Where to watch, in English.');

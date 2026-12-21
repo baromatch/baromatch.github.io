@@ -743,6 +743,7 @@ test.describe('le pied de page : le sous-bock, ses plis, son bas', () => {
     await couperLAPI(page);
     await page.setViewportSize({ width: largeur, height: hauteur });
     await page.goto(GENEREES.includes(chemin) ? site.url(chemin) : chemin);
+    await attendreLaPageFinie(page);
     await page.evaluate(() => document.fonts.ready);
   };
   // C5 : la phrase de la marque est du vrai texte du HTML, posé sur le sous-bock, une seule fois dans le pied ; le dessin n’en porte plus.
@@ -895,6 +896,10 @@ test.describe('le pied de page : le sous-bock, ses plis, son bas', () => {
       await ouvrir(page, chemin, 390, 844);
       await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
       await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      // Sur « Pour les bars », un observateur laisse la place au bandeau une image ou deux après le défilement : on lit
+      // une fois le bandeau posé.
+      await expect(page.locator('.menu__liste'), 'le bandeau est fixé').toHaveCSS('position', 'fixed');
       const lu = await page.evaluate(async () => {
         window.scrollTo(0, document.documentElement.scrollHeight);
         await new Promise((suite) => { requestAnimationFrame(() => requestAnimationFrame(suite)); });

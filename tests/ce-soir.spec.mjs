@@ -572,7 +572,7 @@ test('un jour sans aucun match : une page utile (les prochains matchs, les ville
   // lien et le temps qui reste.
   expect(titreDeLaScene(p)).toBe('Pas de match ce soir.');
   expect(rondsDe(p)).toBe(1);
-  expect(affichesDe(p)).toEqual([{ adresse: '/matchs/le-mans-toulouse-2026-10-16/', dit: 'Le Mans – Toulouse, vendredi 16 octobre, 20:45, Ligue 1', colle: null, bande: null, compte: '2026-10-16T20:45:00+02:00' }]);
+  expect(affichesDe(p)).toEqual([{ adresse: '/matchs/le-mans-toulouse-2026-10-16/', dit: 'Le Mans – Toulouse, vendredi 16 octobre, 20:45, Ligue 1', colle: 'Demain', bande: null, compte: '2026-10-16T20:45:00+02:00' }]);
   expect(quandDe(p)).toBe('Jeudi 15 octobre. Prochain match : vendredi 16 à 20:45');
   expect(boutonDe(p)).toEqual(['Me prévenir', '#attente']);
   expect(p.contenu).not.toContain('id="titre-rien"');
@@ -643,7 +643,8 @@ test('les places : seulement l’appli ouverte, quand les listes les donnent, à
   // Le match commencé : on ne réserve plus, la carte n’en parle plus.
   const commence = await ceSoir({ source, avec: ouverte, maintenant: '2026-10-23T19:17:00Z' });
   expect(commence.contenu).not.toContain('regarder-carte__places');
-  expect(commence.contenu).not.toContain('places.js');
+  // places.js n’y est que pour ce qui n’est vrai qu’un temps d’une soirée commencée : « Commencé », puis « demain ».
+  expect([...commence.contenu.matchAll(/data-sinon="([^"]+)"/g)].map(([, x]) => x).sort()).toEqual(['Joué', 'Joué à', 'Le match de ce soir est joué.', 'samedi 24']);
   // Seule une soirée complète dit ses places : sa phrase ne change jamais, la page ne charge pas places.js.
   const seulementComplete = scenarioModifie((brut) => ({
     ...brut,
@@ -654,6 +655,41 @@ test('les places : seulement l’appli ouverte, quand les listes les donnent, à
   expect(carte(complete, 'Le Zinc des Amis')).toContain('<p class="regarder-carte__places">À 19:17, plus de place à réserver dans l’appli.</p>');
   expect(complete.contenu).not.toContain('data-jusqua');
   expect(complete.contenu).not.toContain('places.js');
+});
+
+test('dans le navigateur : au coup d’envoi, la page ouverte garde ses couleurs et le dit ; restée en ligne, « Commencé » devient « Joué », « demain » son jour', async ({ page: onglet }) => {
+  test.setTimeout(120_000);
+  const source = `scenario:${path.join(racine, 'tests', 'donnees', 'semaine-reelle.json')}`;
+  const ORIGINE_DU_TEST = 'https://baromatch.test';
+  const TYPES = { '.css': 'text/css', '.js': 'text/javascript' };
+  let servie;
+  await onglet.route(`${ORIGINE_DU_TEST}/**`, (route) => {
+    const { pathname } = new URL(route.request().url());
+    if (pathname === CHEMIN) return route.fulfill({ contentType: 'text/html; charset=utf-8', body: servie.contenu });
+    const type = TYPES[path.extname(pathname)];
+    return type ? route.fulfill({ contentType: type, body: readFileSync(path.join(racine, pathname)) }) : route.fulfill({ status: 404, body: '' });
+  });
+  await onglet.emulateMedia({ reducedMotion: 'reduce' });
+  const lireA = async (heure) => {
+    await onglet.clock.setFixedTime(new Date(heure));
+    await onglet.goto(`${ORIGINE_DU_TEST}${CHEMIN}`);
+    await onglet.waitForFunction(() => document.readyState === 'complete');
+    const textes = (selecteur) => onglet.locator(selecteur).evaluateAll((l) => l.map((x) => x.textContent.replace(/\s+/g, ' ').trim()));
+    return { colles: await textes('.affiche__pastille'), phrase: (await textes('.scene__phrase'))[0], suivant: (await textes('.scene__suivant b'))[0], lignes: await textes('#titre-matchs ~ ul .rang__quand') };
+  };
+  // Lundi 21 décembre, écrite à 19 h 40, ouverte à 21 h 05 : le sous-bock dit « Commencé à 21:00 », l’autre affiche prend son
+  // autocollant, et les quatre encres restent là.
+  servie = await ceSoir({ source, avec: sansBarPublie, maintenant: '2026-12-21T18:40:00Z' });
+  expect((await lireA('2026-12-21T20:05:00Z')).colles).toEqual([]);
+  await expect(onglet.locator('.scene--soir')).toHaveClass(/\beclipse\b/);
+  await expect(onglet.locator('.reste__mots')).toHaveText(/^dansCommencéà 21:00$/);
+  expect(await onglet.locator('.affiche > a').evaluateAll((l) => l.map((x) => getComputedStyle(x, '::before').content))).toEqual(['none', '"Commencé"']);
+  expect(await onglet.locator('.affiche .plaque').evaluateAll((l) => l.map((x) => getComputedStyle(x).opacity))).toEqual(['1', '1', '1', '1']);
+  // Écrite à 23 h 08, lue tout de suite, puis à minuit vingt, avant le passage suivant.
+  servie = await ceSoir({ source, avec: sansBarPublie, maintenant: '2026-12-21T22:08:00Z' });
+  const aucunBar = 'Aucun bar de Paris n’annonce encore ses matchs sur Baromatch.';
+  expect(await lireA('2026-12-21T22:09:00Z')).toEqual({ colles: ['Commencé', 'Commencé'], phrase: `Les matchs de ce soir ont commencé. ${aucunBar}`, suivant: 'demain à 21:00, Inter – Lazio', lignes: ['Commencé à 21:00', 'Commencé à 21:00'] });
+  expect(await lireA('2026-12-21T23:20:00Z')).toEqual({ colles: ['Joué', 'Joué'], phrase: `Les matchs de ce soir sont joués. ${aucunBar}`, suivant: 'mardi 22 à 21:00, Inter – Lazio', lignes: ['Joué à 21:00', 'Joué à 21:00'] });
 });
 
 test('dans le navigateur : la phrase des places tient ses trois heures, puis laisse sa place à celle sans nombre', async ({ page: onglet }) => {

@@ -249,7 +249,7 @@ ${etapes.map((etape) => `    <li><strong>${e(etape.titre)}</strong> ${e(etape.te
       && [m.domicile.cle, m.exterieur.cle].some((cle) => clubs.includes(cle))).sort((a, b) => a.debut - b.debut);
     const enTete = `<header class="regarder-tete">
 ${tableauPossible(match, { passe: !vivant || passe, maintenant }) && sousBockDuTableau(match, 'en') ? '' : insignesDeLEnTete(match.domicile, match.exterieur)}  <p class="regarder-surtitre">${e(competition)}</p>
-  <h1 class="regarder-titre">${e(vivant ? remplir(t.match.titreH1, { match: nom }) : nom)}</h1>
+  <h1 class="regarder-titre">${e(vivant && match.soirees.some(deParis) ? remplir(t.match.titreH1, { match: nom }) : nom)}</h1>
 ${vivant ? quoi(t.match, { ouverte, cible: '#attente' }) : ''}${vivant && match.heureConfirmee ? `  <p class="regarder-note">${e(remplir(t.quand.royaumeUni, { heure: heureALAnglaise(match.debut, 'Europe/London') }))}</p>\n` : ''}${vivant && !match.heureConfirmee ? `  <p class="regarder-note">${e(t.match.heureAConfirmer)}</p>\n` : ''}${vivant && match.statut ? `  <p class="regarder-note"><strong>${e(t.match[match.statut])}.</strong> ${e(t.match.statutSuite)}</p>\n` : ''}${quandOuTableau(temps(match), match, { langue: 'en', passe: !vivant || passe, maintenant, objet: true })}${vivant && fr.evenement ? `  <div class="regarder-agenda">
     <a class="regarder-agenda__bouton" href="${cheminDuFichierDuMatch(match)}" type="text/calendar">${e(t.match.agenda)}</a>
   </div>\n` : ''}${vivant ? `${noteDeLAppli}\n  ${REPERE_DU_PARTAGE}\n` : ''}</header>`;
@@ -287,7 +287,9 @@ ${retour}`,
     const ailleurs = match.soirees.length > soirees.length
       ? `\n  <p>${e(t.match.ailleurs)} <a href="${fr.chemin}" hreflang="fr">${e(t.match.ailleursLien)}</a>.</p>` : '';
     const indexable = bars.length >= SEUILS.barsParMatch;
-    const titrePage = titre(`${remplir(t.match.titreH1, { match: nom })} — Baromatch`, remplir(t.match.titreH1, { match: nom }), `${nom}: where to watch in Paris`, `${nom} in Paris`, nom);
+    // Comme en français : « where to watch » seulement avec un vrai bar de Paris ; sans bar, l’heure du coup d’envoi, vraie.
+    const [promis, ...courts] = bars.length ? [t.match.titreH1, `${nom}: where to watch in Paris`, `${nom} in Paris`] : [t.match.titrePageSansBar];
+    const titrePage = titre(`${remplir(promis, { match: nom })} — Baromatch`, remplir(promis, { match: nom }), ...courts, nom);
     const valeurs = { bars: compte(bars.length), verbe: bars.length > 1 ? 'are' : 'is' };
     const modele = bars.length ? t.match.descriptionAvecBars : t.match.descriptionSansBar;
     const desc = description(
@@ -328,9 +330,12 @@ ${retour}`,
     : `\n      <p class="regarder-carte__suite">${e(t.bars.sansSoiree)}</p>`);
   const soireeDuGuide = (bar, matchs) => bar.soirees.find((s) => enCoursOuAVenir(s.match) && (!matchs || matchs.includes(s.match)));
   const ajouterUnGuide = ({ cle, chemin, jumelle, tg, matchs, sections, apres = '', bars, cartes: cartesDuGuide, sansBar, indexable, memoire = null }) => {
-    const titrePage = `${tg.titre} — Baromatch`;
+    // « Where to watch the Premier League in Paris » seulement avec un vrai bar de Paris ; sans bar, les heures des matchs. Le guide de
+    // Paris (/en/) garde son titre, comme la page de Paris en français.
+    const h1 = bars.length ? tg.titre : tg.titreSansBar ?? tg.titre;
+    const titrePage = `${bars.length ? tg.titrePage ?? tg.titre : tg.titrePageSansBar ?? tg.titre} — Baromatch`;
     const desc = description(bars.length ? remplir(tg.descriptionAvecBars, { bars: compte(bars.length), verbe: bars.length > 1 ? 'are' : 'is' }) : tg.descriptionSansBar);
-    const etapes = chemin === CHEMINS_EN.paris ? [accueil, paris] : [accueil, paris, { nom: tg.titre, chemin }];
+    const etapes = chemin === CHEMINS_EN.paris ? [accueil, paris] : [accueil, paris, { nom: h1, chemin }];
     ajouter({
       type: 'guide-en', cle, ...(jumelle ? { jumelle } : {}), chemin, indexable, ...(memoire ? { memoire } : {}), titre: titrePage, description: desc,
       barsNommes: cartesDuGuide.map((c) => c.bar.id), partage: true,
@@ -342,7 +347,7 @@ ${retour}`,
       ],
       corps: `${fil(etapes)}
 <header class="regarder-tete">
-  <h1 class="regarder-titre">${e(tg.titre)}</h1>
+  <h1 class="regarder-titre">${e(h1)}</h1>
   <p class="regarder-chapeau">${e(tg.chapeau)}</p>
 ${noteDeLAppli}${versLaListe}
 </header>

@@ -29,7 +29,7 @@ import { description, grouperParLieu, titre } from './pages.mjs';
 import { afficheDeLaPage } from './partage.mjs';
 import { planDeCarton } from './plan-de-carton.mjs';
 import { feuille, lieux, lumiere, motsDeLaScene, pageDeLaFeuille, rangDuMatch, resteSurCarton, scene, titreEnLignes } from './scene.mjs';
-import { dansLOrdre, depuisSonDebut, enChapitre, enLarge, FEUILLE_DE_LA_SEMAINE, lesVilles, lignesDuJour, parJour, piles, PLANCHE_DES_TOURS } from './semaine.mjs';
+import { dansLOrdre, depuisSonDebut, enChapitre, enLarge, FEUILLE_DES_PILES, lesVilles, lignesDuJour, parJour, piles, PLANCHE_DES_TOURS } from './semaine.mjs';
 import { tableauPossible } from './tableau.mjs';
 
 // La vie d’une page « Ce soir » : l’écart le plus long entre deux passages qui refont les pages (celui des 3 heures,
@@ -376,7 +376,7 @@ ${lesVilles(villes.map((v) => ({ ...v, note: v.bars ? accorder(v.bars, 'bar') : 
   const p = {
     type: 'ce-soir', cle: 'ce-soir', date: null, chemin, indexable, titre: titrePage, description: desc, partage, barsNommes, piece: 'soir',
     scripts: [...(soirees.some((x) => placesDe(x)?.jusqua) ? [SCRIPT_DES_PLACES] : [])],
-    feuilles: [FEUILLE_DE_LA_SEMAINE, FEUILLE_DU_SOIR],
+    feuilles: [FEUILLE_DES_PILES, FEUILLE_DU_SOIR],
     jsonld: [pageWeb({ type: 'CollectionPage', chemin, titre: titrePage, description: desc }), filDAriane(etapes), ...listes.filter((l) => l.numberOfItems > 0)],
     // %attente% : la liste d’attente de la page quand elle y est, sinon celle de l’accueil.
     corps: ((c) => c.replace('%attente%', c.includes('id="attente"') ? '#attente' : '/#attente'))(`${laScene}

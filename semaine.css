@@ -1,37 +1,4 @@
-/* « La semaine » (/matchs/), et les sept piles que « Ce soir » reprend en petit (generateur/semaine.mjs), après carton.css et
-   programme.css. */
-.tours { position: absolute; width: 0; height: 0; overflow: hidden; }
-
-/* ---------- Les piles ----------
-   --c : la largeur d’un sous-bock ; --pas : ce que chacun laisse voir de celui d’en dessous, en part de sa largeur (les hauteurs de
-   semaine.mjs, hauteurDeLaPile). La pile grandit avec le nombre de matchs, de moins en moins vite. */
-.piles { --pas: 0.085; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); align-items: end; margin-block: auto; list-style: none; }
-.piles > li { grid-column: span 2; display: grid; justify-content: center; }
-.piles > li:nth-child(5) { grid-column: 2 / span 2; }
-.pile { display: grid; justify-items: center; color: inherit; text-align: center; text-decoration: none; }
-.pile:hover { color: inherit; }
-.pile__carton { display: flex; flex-direction: column-reverse; width: var(--c); margin: 0 -30% calc(var(--c) * -0.05); }
-.pile__carton .galet { flex: none; }
-.pile .galet + .galet { margin-bottom: calc(var(--c) * (var(--pas) - 1)); }
-.tas5{--pas:.0726} .tas6{--pas:.0639} .tas7{--pas:.0573} .tas8{--pas:.0521} .tas9{--pas:.048} .tas10{--pas:.0445} .tas11{--pas:.0416} .tas12{--pas:.039} .tas13{--pas:.0368} .tas14{--pas:.0349} .tas15{--pas:.0332} .tas16{--pas:.0317} .tas17{--pas:.0303} .tas18{--pas:.029} .tas19{--pas:.0279} .tas20{--pas:.0269} .tas21{--pas:.0259} .tas22{--pas:.025} .tas23{--pas:.0242} .tas24{--pas:.0234}
-/* L’heure du coup d’envoi, de midi à 22 h : la pile penche avec sa journée. */
-.h12{translate:-5%} .h13{translate:-4%} .h14{translate:-3%} .h15{translate:-2%} .h16{translate:-1%} .h18{translate:1%} .h19{translate:2%} .h20{translate:3%} .h21{translate:4%} .h22{translate:5%}
-.pile__h { fill: var(--nuit); font-size: 45px; font-weight: 800; font-stretch: 88%; letter-spacing: -2px; }
-/* Ceux du dessous ne montrent que leur bord : leur encre est posée sans se fondre dans le carton (vingt fusions de moins). */
-.pile .galet:not(:last-child) .encre { mix-blend-mode: normal; opacity: 0.9; }
-.pile .encre use { stroke-width: 12; }
-.pile .galet:nth-child(3n) .encre { transform: rotate(9deg); }
-.pile .galet:nth-child(4n) .encre { transform: rotate(-16deg); }
-/* Sous le doigt, le sous-bock du dessus se lève. */
-.pile .galet:last-child { transition: transform 0.24s var(--pose); }
-.pile:is(:hover, :focus-visible) .galet:last-child { transform: translateY(-6%) rotate(-3deg); }
-.pile:active .galet:last-child { transform: translateY(-10%) rotate(-5deg) scale(1.03); }
-.pile__jour { margin-top: 6px; font-size: 1.0625rem; font-weight: 800; line-height: 1.05; letter-spacing: -0.01em; white-space: nowrap; }
-.pile__jour small { display: block; margin-top: 2px; color: rgba(247, 247, 249, 0.84); font-size: 0.8125rem; font-weight: 600; letter-spacing: 0; }
-.pile--vide .pile__jour::after { content: ""; display: block; height: calc(0.8125rem * 1.05 + 2px); }
-/* Un jour sans match : la marque d’un sous-bock sur le bois. */
-.pile__marque { display: grid; place-items: center; width: 83.4%; aspect-ratio: 1; margin: 2.3% auto 14%; padding: 0 14%; border: 1.5px solid rgba(247, 247, 249, 0.2); border-radius: 50%; background: rgba(4, 4, 7, 0.24); box-shadow: inset 0 0 0 5px rgba(4, 4, 7, 0.14); color: rgba(247, 247, 249, 0.84); font-size: 0.8125rem; font-weight: 600; line-height: 1.12; }
-
+/* « La semaine » (/matchs/, generateur/semaine.mjs), après carton.css, programme.css et piles.css. */
 /* ---------- La scène de « La semaine » : le titre, les sept piles, la phrase et son bouton, dans un écran de téléphone ----------
    --pris : ce que prennent l’en-tête, le titre, les noms des jours, la phrase, le bouton et le bord de la feuille ; les piles ont le reste. */
 .p-semaine { --pris: calc(var(--tete) + 467px); }
@@ -84,11 +51,6 @@
 .date__sans + .date { padding-top: 26px; }
 :is(.date, .pli) .rang { grid-template-columns: 5.4rem minmax(0, 1fr) auto; min-height: 62px; padding: 7px 0; }
 .rang__match small { margin-top: 2px; }
-/* « Commencé à 21:00 » : les mots au-dessus de l’heure. */
-.rang__quand--depuis { flex-direction: column; align-items: flex-start; gap: 3px; }
-/* La même heure que la ligne du dessus : écrite une fois, lue à chaque fois. */
-.meme-heure .rang__quand > * { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.rangs .meme-heure .rang { border-top-color: transparent; }
 /* Un match qu’un bar annonce : le seul bout de nuit de la liste, écrit en lumière. */
 .rang__bars { display: inline-block; margin-top: 4px; padding: 0.12em 0.5em 0.16em; border-radius: 2px; background: var(--nuit); color: var(--blanc-nuit); font-weight: 700; }
 
@@ -143,20 +105,11 @@ section:has(> .pli--chap) + .regarder-retour { border-top: 0; }
 .affiche-en-petit .affiche-en-petit__pied { font-size: 7px; }
 .affiche-en-petit path { fill: none; stroke: var(--nuit); stroke-width: 0.7; }
 
-/* ---------- Texte agrandi : ce qui était côte à côte passe l’un sous l’autre, aucun mot n’est coupé ni ne sort de l’écran ----------
-   Mesuré en rem dans la place qui reste : 200 % sur un téléphone, 130 % sur le plus petit. */
-.scene--semaine, .nappe--semaine, .suivre, .date, .pli, .regarder-programme, .soirs { container-type: inline-size; }
-@container (max-width: 17rem) {
-  .piles { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 8px; }
-  .piles > li { flex: 0 1 calc(50% - 4px); }
-  .pile__jour { font-size: 0.875rem; white-space: normal; }
-  .pile__marque { font-size: 0.75rem; }
-  .p-semaine .scene__mots { grid-template-columns: minmax(0, 1fr); }
-}
+/* ---------- Texte agrandi (piles.css a les piles et les lignes) ---------- */
+.scene--semaine, .suivre, .date, .pli { container-type: inline-size; }
+@container (max-width: 17rem) { .p-semaine .scene__mots { grid-template-columns: minmax(0, 1fr); } }
 @container (max-width: 14rem) {
-  .rang, :is(.date, .pli) .rang, .p-soir .rang { grid-template-columns: minmax(0, 1fr) auto; }
-  .rang__quand { grid-column: 1 / -1; }
-  .meme-heure .rang__quand { position: absolute; }
+  :is(.date, .pli) .rang { grid-template-columns: minmax(0, 1fr) auto; }
   .collection { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .index { columns: 1; }
   .date__h { grid-template-columns: minmax(0, 1fr); }
@@ -174,8 +127,6 @@ section:has(> .pli--chap) + .regarder-retour { border-top: 0; }
   .p-semaine .titre__h > .aj + .aj + .aj { display: block; margin: 0.06em 0 0; }
   .p-semaine .titre__h:has(> .aj + .aj + .aj) { font-size: max(3rem, min(12.2cqi, 14svh)); }
   .p-semaine .piles { --c: min(16.4vw, 27svh, 236px); grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; margin-block: auto 0; padding-top: 24px; }
-  .pile--vide .pile__carton { width: calc(var(--c) * 0.82); margin-inline: 0; }
-  .piles > li, .piles > li:nth-child(5) { grid-column: auto; }
   .p-semaine .pile__jour { margin-top: 12px; font-size: 1.1875rem; }
   .p-semaine :is(.pile__jour small, .pile__marque) { font-size: 0.9375rem; }
   .p-semaine .scene__mots { grid-template-columns: minmax(0, auto) auto auto; justify-content: start; column-gap: 36px; margin-top: auto; padding-top: 26px; }
@@ -211,7 +162,6 @@ section:has(> .pli--chap) + .regarder-retour { border-top: 0; }
   .nappe--affiche a { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 72px; align-items: center; }
 }
 @media (forced-colors: active) {
-  .galet, .affiche-en-petit, .pli summary::after { forced-color-adjust: none; }
-  .pile__marque { border-color: CanvasText; color: CanvasText; }
+  .affiche-en-petit, .pli summary::after { forced-color-adjust: none; }
 }
 @media print { .nappe--affiche { display: none; } }

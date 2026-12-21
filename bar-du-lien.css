@@ -66,6 +66,8 @@
   .bar-lien { --d: min(34vw, 50vh, 30rem); --d: min(34vw, 50svh, 30rem); }
   .bar-lien__liste { display: grid; grid-template-columns: 1fr 1fr; column-gap: 112px; }
   .bar-lien__garder { align-self: flex-start; }
+  /* Aucun titre ne passe sur le pli. */
+  .visages .bar-lien__soirees h2 { max-width: calc(50% - 56px); padding-top: 36px; }
 }
 @media (forced-colors: active) {
   :is(.bar-lien__reessayer, .bar-lien__garder, .bar-lien__store) { border: 1px solid ButtonText; }

@@ -259,9 +259,15 @@ test.describe('d’autres jours', () => {
     // Sans vrai bar : la page le dit, avec l’heure ; aucun nombre de bars.
     const pl = pageDe(site, '/en/matches/everton-chelsea-2026-10-17/');
     expect(pl.contenu).toContain('No Paris bar has listed this match on Baromatch yet.');
-    // The bars card: what is true before the app opens, and a button straight to the (French) form.
-    expect(pl.contenu).toContain('<p><strong>Run a bar in Paris?</strong> Baromatch is looking for its first bars. The page for bars is in French.</p>');
-    expect(pl.contenu).toContain('<a class="regarder-bars-pro__bouton" href="/pour-les-bars.html#proposer" hreflang="fr">Suggest your bar</a>');
+    // The bars card: what is true before the app opens, and a button straight to the English page for bars, at its
+    // request form (since 21 December 2026: it said « The page for bars is in French. » and sent a pub owner to the
+    // French form, while /en/for-bars/ exists).
+    expect(pl.contenu).toContain('<p><strong>Run a bar in Paris?</strong> Baromatch is looking for its first bars.</p>');
+    expect(pl.contenu).toContain('<a class="regarder-bars-pro__bouton" href="/en/for-bars/#proposer">Suggest your bar</a>');
+    for (const p of en) expect(p.contenu, p.chemin).not.toContain('The page for bars is in French');
+    const boutons = en.flatMap((p) => [...p.contenu.matchAll(/<a class="regarder-bars-pro__bouton" href="([^"]+)"/g)].map(([, cible]) => `${p.chemin} → ${cible}`));
+    expect(boutons.length).toBeGreaterThan(3);
+    expect(boutons.filter((b) => !b.endsWith(' → /en/for-bars/#proposer'))).toEqual([]);
     expect(pl.contenu).not.toContain('List your match nights');
     expect(pl.contenu).toContain('Sat 17 Oct, 1:30 pm (Paris time)');
     expect(pl.contenu).toContain('That’s 12:30 pm in the UK.');

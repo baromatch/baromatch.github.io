@@ -1,4 +1,4 @@
-/* Le temps qui reste avant le coup d'envoi : une phrase, ou des chiffres (b, i) et leur phrase, dite une fois. Commencé, illisible, à plus de cent jours : pas de phrase, et les chiffres redisent ce que la page disait. La scène d'un match (j7) prend le vrai jour (j0 à j14), et « eclipse » les deux heures du match. */
+/* Le temps qui reste avant le coup d'envoi : une phrase, ou des chiffres (b, i) et leur phrase, dite une fois. Commencé, illisible, à plus de cent jours : pas de phrase, et les chiffres redisent ce que la page disait. La scène d'un match (j7) prend le vrai jour (j0 à j14), et « eclipse » les deux heures du match. Dans le mois d'un club, aujourd'hui (à Paris) est cerclé. */
 (function () {
   var d = document, e = d.querySelector("[data-decompte]"), s, q, v, p, o, a;
   function dire() {
@@ -15,6 +15,9 @@
     if (m > -120 && m < 144e3 && !d.hidden) a = setTimeout(dire, 60500 - Date.now() % 6e4);
   }
   if (!e) return;
+  o = new Date().toLocaleDateString("sv", { timeZone: "Europe/Paris" }).split("-");
+  o = d.querySelector('[data-mois="' + o[0] + "-" + o[1] + '"] [data-j="' + +o[2] + '"]');
+  if (o) o.className += " est-auj";
   s = e.closest(".scene");
   if (s && !/\bj\d/.test(s.className)) s = 0;
   q = Date.parse(e.getAttribute("data-decompte"));

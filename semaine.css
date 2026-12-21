@@ -91,7 +91,7 @@ section:has(> .pli--chap) + .regarder-retour { border-top: 0; }
 .index small { flex: none; color: var(--texte-doux); font-size: 0.8125rem; font-weight: 500; letter-spacing: 0; }
 
 /* ---------- L’affiche à imprimer : la table revient, la feuille posée dessus ---------- */
-.nappe--affiche { overflow: clip; margin-top: -40px; padding: 84px 0 40px; }
+.nappe--affiche { overflow: clip; margin-top: -40px; padding: 80px 0 26px; }
 .nappe--affiche a { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; color: inherit; text-decoration: none; }
 .nappe--affiche small { display: block; font-size: 1.0625rem; font-weight: 650; }
 .nappe--affiche .nappe__titre { display: block; margin-top: 8px; text-wrap: balance; }
@@ -140,6 +140,7 @@ section:has(> .pli--chap) + .regarder-retour { border-top: 0; }
   .date__affiche { grid-area: 2 / 1; align-self: start; width: min(100%, 272px); margin: 30px 0 0 8px; }
   .date > :is(.rangs, p) { grid-column: 2; }
   .date--affiche > .rangs { grid-column: 2; grid-row: 1 / span 3; }
+  .date--affiche > .regarder-suite { grid-column: 1; margin-top: 26px; }
   .date__sans { padding-top: 22px; }
   .date__sans + .date { margin-top: 34px; padding-top: 0; }
   .date .rangs li:first-child .rang { border-top: 0; }

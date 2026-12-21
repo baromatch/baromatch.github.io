@@ -281,6 +281,7 @@
     article.addEventListener("change", function (event) {
       if (event.target.name === p.id + "-couleur") {
         enVue = event.target.value;
+        vitrine.classList.add("boutique-produit__vitrine--retournee");
         vitrine.innerHTML = maquette(p, enVue);
       }
       if (event.target.name === p.id + "-taille") dire("", false, false);
@@ -375,7 +376,8 @@
       var li = document.createElement("li");
       li.className = "panier__ligne";
       var detail = detailLigne(l);
-      li.innerHTML = '<div><p class="panier__nom">' + echapper(p.nom) + " <span>" + echapper(p.type) + "</span></p>" +
+      li.innerHTML = '<span class="panier__vignette" aria-hidden="true">' + maquette(p, l.couleur) + "</span>" +
+        '<div><p class="panier__nom">' + echapper(p.nom) + " <span>" + echapper(p.type) + "</span></p>" +
         (detail ? '<p class="panier__detail">' + echapper(detail) + "</p>" : "") +
         '<button class="panier__retirer" type="button" data-retirer="' + i + '">Retirer</button></div>' +
         '<div class="panier__droite"><div class="panier__quantite" role="group" aria-label="Quantité de ' + echapper(p.nom) + '">' +

@@ -1070,6 +1070,8 @@ body{ --bandeau: max(2rem, 1.5813rem + 12px); }
 @media (prefers-reduced-motion: no-preference) {
 @view-transition { navigation: auto; }
 .entete__logo{ view-transition-name: logo; }
+/* Le sous-bock voyage : le grand carton d’une page (sa feuille lui donne ce nom, un seul par page) rejoint sa place sur la suivante. */
+::view-transition-group(sous-bock){ animation-duration: 460ms; animation-timing-function: cubic-bezier(0.65, 0, 0.2, 1); }
 ::view-transition-old(root){ animation: 150ms cubic-bezier(0.4, 0, 1, 1) both passage-sortie; }
 ::view-transition-new(root){ animation: 300ms var(--sortie-douce) 110ms both passage-entree; }
 }

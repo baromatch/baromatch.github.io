@@ -165,7 +165,10 @@ export const afficheAEncres = (match, { milieu = heureOuJour(match), jour = lign
   const poser = (l, serre) => ecrire(l.texte, (L - largeur(l.texte, l.taille, serre)) / 2, l.base, l.taille, serre);
   // L’heure : un cheveu de chaque encre à ses bords, comme deux passages qui ne tombent jamais pile.
   const grosses = lignes.filter((l) => l.gros).map((l) => poser(l, SERRE)).join('');
-  const heure = [[-2.6, 2, surCarton(p.a.encre)], [2.6, -2, surCarton(p.b.encre)], [0, 0, RESERVE]].map(([x, y, c]) => `<g fill="${c}"${x ? ` transform="translate(${x} ${y})"` : ''}>${grosses}</g>`).join('');
+  // Et son « h », en haut à droite du premier nombre, comme sur la page (deux-encres.mjs) : deux nombres seuls se lisent comme un score.
+  const [premier, second] = lignes.filter((l) => l.gros);
+  const signe = second && [premier, second].every((l) => /^\d+$/.test(l.texte)) ? ecrire('h', (L + largeur(premier.texte, premier.taille)) / 2 + 0.05 * premier.taille, premier.base - 0.245 * premier.taille, 0.6 * premier.taille) : '';
+  const heure = [[-2.6, 2, surCarton(p.a.encre)], [2.6, -2, surCarton(p.b.encre)], [0, 0, RESERVE]].map(([x, y, c]) => `<g fill="${c}"${x ? ` transform="translate(${x} ${y})"` : ''}>${grosses}${x ? '' : signe}</g>`).join('');
   const petites = lignes.filter((l) => !l.gros).map((l) => poser(l, SERRE_PETIT)).join('');
 
   // Les noms, de part et d’autre, à mi-hauteur.

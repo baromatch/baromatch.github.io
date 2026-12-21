@@ -135,6 +135,8 @@ const ouvrir = async (onglet, adresse, { largeur, hauteur, texte }, zone = ZONE_
   await attendreLaPageFinie(onglet);
   await onglet.evaluate(() => document.fonts.ready);
   await onglet.evaluate(({ texte, zone }) => {
+    // « La semaine » glisse jusqu’au jour que l’on touche (scroll-behavior: smooth) : la mesure, elle, lit la page posée.
+    document.documentElement.style.scrollBehavior = 'auto';
     document.documentElement.style.fontSize = `${texte}%`;
     if (zone !== null) document.documentElement.style.setProperty('--zone-basse', `${zone}px`);
   }, { texte, zone });

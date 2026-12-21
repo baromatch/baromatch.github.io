@@ -41,8 +41,8 @@
       "pages": [
         "index.html"
       ],
-      "fermee": "Gratuite · d’abord à Paris · en test sur iPhone et Android</p>",
-      "ouverte": "Gratuite · d’abord à Paris · {magasins}</p>"
+      "fermee": "<span>Gratuite · d’abord à Paris</span> <span>· en test sur iPhone et Android</span></p>",
+      "ouverte": "<span>Gratuite · d’abord à Paris</span> <span>· {magasins}</span></p>"
     },
     {
       "nom": "l’accueil : la liste d’attente, ou les stores",

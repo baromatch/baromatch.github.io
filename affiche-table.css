@@ -4,7 +4,7 @@
 
 @media screen {
   .p-affiche .affiche-zone,
-  .p-affiche .affiche-story { margin: 0; background: var(--nuit) url(/img/carton/table.webp) 50% 0 / max(150vw, 1300px) no-repeat; background-image: image-set(url(/img/carton/table.avif) type("image/avif"), url(/img/carton/table.webp) type("image/webp")); color: #F7F7F9; --focus: var(--ambre); }
+  .p-affiche .affiche-story { margin: 0; background: radial-gradient(max(75vw, 600px) max(58vw, 620px) at 50% 420px, rgba(10, 11, 16, 0.04), rgba(10, 11, 16, 0.5) 58%, var(--nuit)), var(--bois) 50% -110px / var(--planche) auto var(--nuit); color: #F7F7F9; --focus: var(--ambre); }
   .p-affiche .affiche-zone { padding: calc(1.5rem + 90px) var(--marge) 44px; }
   .p-affiche .atelier__tete { max-width: 820px; margin: 0 auto 22px; padding: 0; border: 0; }
   .p-affiche .atelier__tete .regarder-surtitre { margin: 0 0 6px; color: rgba(247, 247, 249, 0.76); font-size: 0.9375rem; font-weight: 700; }

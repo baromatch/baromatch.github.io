@@ -1,11 +1,10 @@
 /* Baromatch — « Pour les bars » : ce qui part tout de suite, et ce qui attend le premier écran.
 
-   Le premier écran (l’ouverture) n’attend que le HTML, styles.css et la police : ses règles sont dans le <style> de la
-   page. Le reste, pour-les-bars.css (ce qu’on ne voit qu’en descendant) et le script du formulaire,
-   pour-les-bars.js, ne sont demandés qu’une fois ce premier écran affiché : sur un téléphone en 4G lente, ils ne
-   prennent plus la bande passante de la police et de la page, et la phrase d’ouverture s’affiche plus tôt. La feuille
-   et le script partent ensemble, et le script n’attend pas la feuille : le formulaire au repos a toutes ses règles
-   dans le style de la page (sa grille, ses marges, le bord de ses champs), il s’affiche donc tel quel.
+   Le premier écran n’attend que le HTML, styles.css, carton.css et la police : ses règles sont dans le <style> de la
+   page. Le reste, pour-les-bars.css (ce qu’on ne voit qu’en descendant) et pour-les-bars.js, le script du formulaire,
+   n’est demandé qu’une fois ce premier écran affiché : sur un téléphone en 4G lente, il ne prend plus la bande passante
+   de la police et de la page. La feuille et le script partent ensemble, et le script n’attend pas la feuille : le
+   formulaire au repos a toutes ses règles dans le style de la page, il s’affiche donc tel quel.
 
    En attendant sa feuille, la suite de la page (tout, sauf le premier écran et le formulaire) garde sa place sans se
    montrer (data-attente aussi) : qui descend avant elle ne voit rien sauter. Elle paraît avec la feuille, ou sans elle
@@ -67,6 +66,17 @@
 
   var page = document.getElementById("contenu");
   function montrerLaSuite() { page.removeAttribute("data-attente"); }
+
+  // Rechargée au milieu, ou rouverte par le téléphone, la page change de hauteur à l’arrivée de sa feuille, et le navigateur
+  // se trompe de place : elle note la sienne en partant et y revient, sauf si le visiteur a déjà bougé.
+  var navigation = window.performance && performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+  var place = navigation && /reload|back/.test(navigation.type) && window.history.state ? window.history.state.y : 0;
+  ["wheel", "touchstart", "keydown"].forEach(function (geste) {
+    window.addEventListener(geste, function () { place = 0; }, { passive: true, once: true });
+  });
+  ["pagehide", "visibilitychange"].forEach(function (depart) {
+    window.addEventListener(depart, function () { window.history.replaceState({ y: window.scrollY }, ""); });
+  });
   page.setAttribute("data-attente", "");
   window.setTimeout(montrerLaSuite, SANS_FEUILLE_MS);
 
@@ -83,7 +93,11 @@
     var feuille = document.createElement("link");
     feuille.rel = "stylesheet";
     feuille.href = FEUILLE;
-    feuille.onload = feuille.onerror = montrerLaSuite;
+    feuille.onerror = montrerLaSuite;
+    feuille.onload = function () {
+      montrerLaSuite();
+      if (place > 0) window.scrollTo({ top: place, behavior: "instant" });
+    };
     document.head.appendChild(feuille);
     // « load » vient après l’exécution du script : si le formulaire est encore invisible, le script s’est arrêté.
     var script = document.createElement("script");

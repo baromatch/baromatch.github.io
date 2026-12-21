@@ -161,8 +161,9 @@ export const fabriquerLesPages = ({
   // matchs du PSG et où les voir » si la page du PSG montre un vrai bar, sinon « Les matchs du PSG ».
   const aVenir = donnees.matchs.filter(enCoursOuAVenir);
   const clubsAvecPage = clubsDesPages({ matchs: donnees.matchs, maintenant, suivre: contenu.suivre ?? TEXTES_SUIVRE, clubs: contenu.clubs, anciens: anciens.clubs ?? [] });
-  const laPageDuClub = (cle) => lienDuClub(clubsAvecPage.get(cle), undefined, { avecBars: clubAvecBars(cle, aVenir) });
-  const suivis = (match) => [laPageDuClub(match.domicile.cle), laPageDuClub(match.exterieur.cle),
+  // court : le nom que la page donne déjà au club (« Leeds United » sur l’affiche, jamais « Leeds United FC » dans le lien dessous).
+  const laPageDuClub = (cle, court) => lienDuClub(clubsAvecPage.get(cle), undefined, { avecBars: clubAvecBars(cle, aVenir), ...(court ? { court } : {}) });
+  const suivis = (match) => [laPageDuClub(match.domicile.cle, match.domicile.court), laPageDuClub(match.exterieur.cle, match.exterieur.court),
     lienDeLaCompetition(match.competition, undefined, { avecBars: competitionAvecBars(match.competition, aVenir) })]
     .filter(Boolean);
 
@@ -405,7 +406,7 @@ ${enPli(commentCaMarche(textes, marque))}
       titre: remplir(textes.ville.titre, { ville: nomVille }), textes, marque, clubs: contenu.clubs, clesAvecBars, faq, fil: fil(etapes), quandCourt,
       groupes: grouperParLieu(ville.bars, (b) => b), aVenir, aUnePage, clubsAvecPage, lienCeSoir,
       // Ses clubs, chacun vers sa page : « Les matchs du PSG ».
-      pagesDesClubs: (ville.guide?.clubs ?? []).map(laPageDuClub).filter(Boolean),
+      pagesDesClubs: (ville.guide?.clubs ?? []).map((cle) => laPageDuClub(cle)).filter(Boolean),
       // Ses arrondissements, chacun vers sa page (Paris : quartiers.mjs ; rien pour une autre ville).
       arrondissements: sectionDesArrondissements({ donnees, ville }) ?? '', ...arrondissementsDe({ donnees, ville }),
     });

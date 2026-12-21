@@ -41,15 +41,12 @@
 
 /* ---------- Les feuilles ---------- */
 .presse [id] { scroll-margin-top: 18px; }
-/* L’ombre des feuilles tombe vers le bas : elle ne salit pas l’ambre du bouton, juste au-dessus. */
-.presse .feuille { box-shadow: 0 -1px 0 #FFFFFF, 0 0 14px rgba(0, 0, 0, 0.5), 10px 18px 34px rgba(0, 0, 0, 0.6); }
 .presse .feuille__tete { flex-wrap: wrap; font-size: clamp(0.8125rem, 3.7vw, 0.9375rem); }
 .presse .chap, .presse .nappe .page, .presse__film-lignes { container-type: inline-size; }
-/* Un titre de partie : la largeur normale de la police, comme à l’accueil. Les lettres étroites sont pour le titre de la scène,
-   les questions de la fiche et les phrases en grand. */
-.presse .chap h2, .presse .nappe__titre { font-size: min(clamp(2rem, 9vw, 3.25rem), 15.5cqi); font-stretch: 100%; font-variation-settings: "opsz" 16; line-height: 0.98; letter-spacing: -0.03em; text-wrap: balance; }
-.presse .chap h2 { padding-top: 16px; }
-.presse .nappe__titre { font-size: min(clamp(2.375rem, 10.6vw, 4.5rem), 15.5cqi); }
+/* Un titre de partie, sur la feuille comme sur la table : les lettres de l’accueil ; un texte agrandi ne coupe aucun mot. Les
+   lettres étroites sont pour le titre de la scène, les questions de la fiche et les phrases en grand. */
+.presse .chap h2 { font-size: min(clamp(2rem, 9vw, 3.25rem), 15.5cqi); }
+.presse .nappe__titre { font-size: min(clamp(2.375rem, 10.6vw, 4.5rem), 15.5cqi); font-stretch: 100%; font-variation-settings: normal; line-height: 0.98; letter-spacing: -0.03em; text-wrap: balance; }
 .presse .feuille__tete + .feuille__page > .chap:first-child { padding-top: 22px; }
 .presse .feuille__tete + .feuille__page > .chap:first-child h2, .presse .feuille__tete + .feuille__page + .feuille__page > .chap:first-child h2 { padding-top: 0; }
 .presse .feuille__tete + .feuille__page > .chap:first-child h2 { border-top: 0; }
@@ -75,7 +72,7 @@
 
 /* Le logo, imprimé sur une carte : une photo de carton nu, l’encre par-dessus. */
 .logos { display: grid; gap: 38px; margin: 24px 0 0; padding: 0; list-style: none; }
-.carte { position: relative; isolation: isolate; aspect-ratio: 16 / 9; margin-inline: -1.2%; background: url(/img/carton/carte.webp) 0 0 / 100% 100%; background-image: image-set(url(/img/carton/carte.avif) type("image/avif"), url(/img/carton/carte.webp) type("image/webp")); filter: drop-shadow(0 2px 1px rgba(74, 54, 20, 0.35)) drop-shadow(0 14px 12px rgba(74, 54, 20, 0.34)); }
+.carte { position: relative; isolation: isolate; aspect-ratio: 16 / 9; margin-inline: -1.2%; background: url(/img/carton/carte-large.webp) 0 0 / 100% 100%; background-image: image-set(url(/img/carton/carte-large.avif) type("image/avif"), url(/img/carton/carte-large.webp) type("image/webp")); filter: drop-shadow(0 2px 1px rgba(74, 54, 20, 0.35)) drop-shadow(0 14px 12px rgba(74, 54, 20, 0.34)); }
 .carte img { position: absolute; left: 12.5%; top: 39.6%; width: 75%; height: auto; mix-blend-mode: multiply; transform: rotate(0.35deg); }
 .carte--nuit::before { content: ""; position: absolute; inset: 0; background: rgba(10, 11, 16, 0.955); clip-path: polygon(1.5% 2.6%, 1.9% 1.7%, 2.4% 1.5%, 97.9% 2.55%, 98.5% 2.85%, 98.75% 3.6%, 98.45% 92.2%, 98.1% 92.9%, 97.6% 93.15%, 2.1% 92.1%, 1.5% 91.8%, 1.2% 91%); }
 .carte--nuit img { mix-blend-mode: normal; }

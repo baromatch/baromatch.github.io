@@ -16,7 +16,7 @@
 /* Deux sections portent une photo qui a sa propre table : derrière, la nuit seule. */
 .pour-bars :is(.veillee, .kit) { background: var(--nuit); }
 .nappe { padding: 48px 0; }
-.veillee__grille { display: grid; gap: 16px; }
+.veillee__grille { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .veillee__lieu { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 16px 0 0; color: var(--texte-doux); font-size: 0.9375rem; line-height: 1.35; }
 .veillee__exemple { padding: 2px 10px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.5); color: var(--texte); font-weight: 700; }
 .veillee__chiffre { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; }
@@ -59,7 +59,7 @@
 .pas__nom { grid-column: 1 / -1; margin-top: 5px; color: var(--texte-doux); font-size: 0.875rem; line-height: 1.2; text-align: center; }
 .lecture__bouton { display: inline-flex; align-items: center; gap: 8px; min-height: 50px; max-width: 100%; padding: 6px 16px 6px 12px; border: 0; border-radius: 25px; background: #F3EBD9; color: var(--nuit); font: inherit; font-size: 1rem; font-weight: 750; line-height: 1.2; text-align: start; cursor: pointer; }
 .lecture__bouton svg { flex: none; width: 20px; height: 20px; }
-.lecture__bouton span { min-width: 8em; }
+.lecture__bouton span { min-width: min(8em, 100%); }
 :is(.pas__bouton, .lecture__bouton):disabled { opacity: 0.5; cursor: default; }
 @media (hover: hover) { .pas__bouton:enabled:hover { background: rgba(255, 255, 255, 0.2); } .lecture__bouton:enabled:hover { background: #FFFFFF; } }
 .heures { margin: 6px 0 0; border-bottom: 1.5px solid rgba(255, 255, 255, 0.4); }
@@ -73,7 +73,7 @@
 }
 @media (min-width: 960px) {
   .veillee { padding-bottom: 96px; }
-  .veillee__tete { margin-right: -36px; }
+  .veillee__tete { margin-right: -64px; }
   .veillee__grille { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto auto 1fr; gap: 26px 48px; }
   .veillee__salle { grid-area: 1 / 2 / span 4; align-self: center; margin-right: min(0px, calc((1180px - 100vw) / 2)); }
   .salle { margin: 0; }
@@ -82,20 +82,20 @@
 }
 
 /* ---------- La porte et la Console, sur la table ---------- */
-/* La case cochée (cachée, 1 px) fait monter l’écran d’après, sans script. Elle est au milieu de son image : au clic sur
-   l’étiquette, le navigateur lui donne le focus et ne fait défiler la page que si elle n’est pas à l’écran. */
+/* La case cochée (cachée, 1 px) fait monter l’écran d’après, sans script. Au clic sur l’étiquette, le navigateur lui donne le focus
+   et fait défiler la page si elle n’est pas à l’écran : elle est donc derrière son bouton, à côté de l’image qu’il change. */
 /* Son comptoir : le zinc, à la place de la table de bois. */
-.outils { background-image: linear-gradient(var(--nuit), rgba(10, 11, 16, 0) 9rem), url(/img/carton/zinc.webp); background-image: linear-gradient(var(--nuit), rgba(10, 11, 16, 0) 9rem), image-set(url(/img/carton/zinc.avif) type("image/avif"), url(/img/carton/zinc.webp) type("image/webp")); }
+.outils { background-image: linear-gradient(var(--nuit), rgba(10, 11, 16, 0.4) 9rem), url(/img/carton/zinc.webp); background-image: linear-gradient(var(--nuit), rgba(10, 11, 16, 0.4) 9rem), image-set(url(/img/carton/zinc.avif) type("image/avif"), url(/img/carton/zinc.webp) type("image/webp")); }
 .outils__grille { display: grid; gap: 56px; margin-top: 34px; }
 .outil { position: relative; display: grid; gap: 22px; align-items: center; }
 .outils__grille { position: relative; }
-.outil__case { position: absolute; top: 45%; left: 0; width: 1px; height: 1px; margin: 0; opacity: 0; }
+.outil__case { position: absolute; bottom: 24px; left: 50%; width: 1px; height: 1px; margin: 0; opacity: 0; }
 .outil__cadre { position: relative; margin: 0; padding: 8px; border-radius: 30px; background: #151722; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.34), 9px 26px 40px -10px #000000, 2px 5px 10px rgba(0, 0, 0, 0.7); container-type: inline-size; }
 .outil__cadre--console { padding: 7px; border-radius: 16px; }
 .outil__ecran { position: relative; display: block; overflow: hidden; border-radius: 22px; background: var(--nuit); aspect-ratio: 300 / 649; }
 /* Au téléphone, la Console est prise par sa partie utile, plus grande : ses trois premiers chiffres et sa courbe, aucun chiffre coupé. */
-.outil__ecran--large { border-radius: 10px; aspect-ratio: 1.165; }
-.outil__ecran img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 9.5% 0; }
+.outil__ecran--large { border-radius: 10px; aspect-ratio: 1.172; }
+.outil__ecran img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 0 0; }
 .outil__apres { position: absolute; inset: 0; opacity: 0; transform: translateY(24px); transition: opacity 200ms linear, transform 420ms var(--pose); }
 .outil__case:checked ~ .outil__cadre .outil__apres { opacity: 1; transform: none; }
 .outil__demo { position: absolute; top: -13px; left: 50%; z-index: 1; width: max-content; max-width: calc(100cqi + 8px); padding: 2px 9px; border-radius: 11px; background: var(--nuit); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4); color: var(--texte); font-size: 0.6875rem; font-weight: 700; line-height: 1.4; text-align: center; transform: translateX(-50%); }
@@ -117,15 +117,15 @@
   .outil__cadre--porte { grid-area: 1 / 1 / span 2; align-self: start; }
   .outil__cadre--console { grid-area: 1 / 2 / auto / span 2; }
   .outil__ecran--large { aspect-ratio: 1280 / 655; }
-  .outil__ecran--large img { object-position: 0 0; }
   .outil--porte .outil__mots { grid-area: 2 / 2; }
   .outil--console .outil__mots { grid-area: 2 / 3; }
-  .outil__case { top: 60%; }
+  .outil__bouton { white-space: nowrap; }
+  .outil--porte .outil__case { left: 45%; }
+  .outil--console .outil__case { left: 80%; }
   .outil__demo { font-size: 0.8125rem; }
 }
 
 /* ---------- « Et si un fan ne vient pas ? » : une bande de papier, une question ---------- */
-.pour-bars .feuille:not(.carte-formulaire) { margin-block: 0; }
 .absent { padding-block: 22px 34px; }
 .absent .manchette { font-size: calc(min(13cqi, 5.25rem) + (1rem - 16px)); }
 .absent__question { container-type: inline-size; }
@@ -164,9 +164,11 @@
 .conditions__liste p { max-width: 38em; margin: 0; color: var(--texte-doux); line-height: 1.42; }
 .pour-bars .feuille a { text-underline-offset: 0.2em; }
 .marche__etapes p { margin: 6px 0 0; }
+.pour-bars .marche__resume { margin-top: 26px; }
 .marche__etapes li { padding: 18px 0 20px; }
 .questions__entete .chapo { margin-bottom: 4px; }
 @media (min-width: 960px) {
+  .pour-bars .questions__entete h2 { font-size: calc(min(4.25rem, 4.2vw + 0.6rem) + (1rem - 16px)); }
   .conditions__liste { grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: 40px; margin-top: 34px; border-bottom: 0; }
   .conditions__liste li { grid-column: span 2; padding: 20px 0 44px; }
   .conditions__liste :is(li:nth-child(4):nth-last-child(2), li:nth-child(5):last-child) { grid-column: span 3; }
@@ -174,6 +176,12 @@
   .marche__etapes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 40px; margin-top: 34px; border-bottom: 0; }
   .marche__etapes li { display: block; border-top: 1.5px solid var(--nuit); }
   .marche__etapes li::before { display: block; margin: 8px 0 30px; font-size: 9rem; }
+  /* Le titre et sa phrase côte à côte ; où en est l’appli, en grand, sur toute la largeur : la page n’a plus de moitié vide. */
+  .marche { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 40px; }
+  .marche > * { grid-column: 1 / -1; }
+  .marche h2 { grid-row: 1; }
+  .marche .marche__chapo { grid-area: 1 / 2; align-self: end; margin: 0 0 6px; }
+  .pour-bars .marche__resume { max-width: 40em; margin-top: 8px; font-size: 1.625rem; font-weight: 700; line-height: 1.3; letter-spacing: -0.015em; text-wrap: balance; }
 }
 
 /* En anglais seulement : le résumé de la page « Confidentialité », des lignes réglées. */
@@ -257,27 +265,26 @@
 
 /* ---------- Le bandeau : « Proposer mon bar » reste sous le pouce (feuille.js le montre) ---------- */
 /* Une bande de nuit, son bouton de papier (l’ambre plein reste au premier écran) ; en haut à l’ordinateur, à la place du
-   bandeau du bas au téléphone, qui rentre alors dans son rang : une seule bande fixe à la fois. */
-.bandeau { z-index: 29; left: 0; right: 0; top: 0; pointer-events: none; transition: visibility 0s linear 240ms; }
-.bandeau.est-la { visibility: visible; transition: none; }
-.bandeau__barre { --texte: #F7F7F9; --focus: var(--ambre); pointer-events: auto; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: max(6px, env(safe-area-inset-top)) max(var(--gouttiere), calc(50% - var(--page) / 2)) 6px; background: var(--nuit); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.36), 0 14px 24px -14px #000000; color: var(--texte); color-scheme: dark; container-type: inline-size; opacity: 0; transform: translateY(-100%); }
-.bandeau.est-la .bandeau__barre { opacity: 1; transform: none; }
+   bandeau du bas au téléphone, qui rentre alors dans son rang : une seule bande fixe à la fois. Replié, il n’est pas là du tout
+   (display: none, dans le <style> de la page) : il part d’un coup, et ne couvre jamais le menu. */
+.bandeau { position: fixed; z-index: 29; left: 0; right: 0; top: 0; pointer-events: none; }
+.bandeau__barre { --texte: #F7F7F9; --focus: var(--ambre); pointer-events: auto; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: max(6px, env(safe-area-inset-top)) max(var(--gouttiere), calc(50% - var(--page) / 2)) 6px; background: var(--nuit); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.36), 0 14px 24px -14px #000000; color: var(--texte); color-scheme: dark; container-type: inline-size; }
 .bandeau__texte { flex: 1 1 auto; min-width: 0; margin: 0; overflow: hidden; font-size: 0.875rem; font-weight: 700; font-stretch: 90%; line-height: 1.25; white-space: nowrap; text-overflow: ellipsis; }
 .bandeau .bandeau__action { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 50px; margin-left: auto; padding: 0 16px; border-radius: 999px; background: var(--papier); color: var(--nuit); font-size: 1rem; font-weight: 750; line-height: 1.2; text-decoration: none; white-space: nowrap; }
 .bandeau .bandeau__action:hover { background: #FFFFFF; }
-@container (max-width: 34rem) { .bandeau__plus { display: none; } }
+.bandeau__long { display: none; }
+@container (min-width: 34rem) { .bandeau__long { display: inline; } .bandeau__court { display: none; } }
 @container (max-width: 22rem) { .bandeau__texte { display: none; } }
 @container (max-width: 14rem) { .bandeau .bandeau__action { flex: 1 1 auto; min-width: 0; text-align: center; white-space: normal; } }
-@media (prefers-reduced-motion: no-preference) { .bandeau__barre { transition: transform 240ms var(--sortie-douce), opacity 240ms var(--sortie-douce); } }
-html.avec-bandeau { scroll-padding-top: 76px; }
+@media (prefers-reduced-motion: no-preference) { .bandeau__barre { animation: bandeau-paraitre 240ms var(--sortie-douce); } }
+@keyframes bandeau-paraitre { from { opacity: 0; transform: translateY(var(--d-ou, -100%)); } }
+html.avec-bandeau { scroll-padding-top: max(76px, 5rem); }
 @supports (animation-timeline: view()) and selector(:has(*)) {
   @media screen and (min-width: 22.5em) and (max-width: 44.99em) and (min-height: 25em) {
     .bandeau { top: auto; bottom: 0; }
-    /* Replié, il part d’un coup : un bouton qui glisserait sous le bandeau du bas pendant 240 ms y couvrirait le menu. */
-    .bandeau:not(.est-la), .bandeau:not(.est-la) .bandeau__barre { transition: none; }
-    .bandeau__barre { padding: 6px var(--gouttiere) max(6px, var(--zone-basse)); box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.36); transform: translateY(100%); }
+    .bandeau__barre { padding: 6px var(--gouttiere) max(6px, var(--zone-basse)); box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.36); --d-ou: 100%; }
     html:has(.bandeau.est-la) .menu__liste, html:has(.bandeau.est-la) .menu::after { animation: none; }
-    html.avec-bandeau { scroll-padding-top: auto; scroll-padding-bottom: calc(var(--zone-basse) + 78px); }
+    html.avec-bandeau { scroll-padding-top: auto; scroll-padding-bottom: calc(var(--zone-basse) + max(78px, 5rem)); }
   }
 }
 @media (forced-colors: active) { .bandeau__action, .pas, .pas__bouton, .lecture__bouton, .outil__bouton { border: 1px solid ButtonText; } .salle i, .salle-soir__legende i { forced-color-adjust: none; } }

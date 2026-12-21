@@ -120,6 +120,9 @@
   },
   "premierLeague": {
     "titre": "Premier League in Paris bars",
+    "titrePage": "Where to watch the Premier League in Paris",
+    "titreSansBar": "Premier League, in Paris time",
+    "titrePageSansBar": "Premier League kick-off times in Paris",
     "chapeau": "Following your team from Paris? Here are the Premier League matches in Baromatch’s calendar for the next two weeks, in Paris time, and the Paris bars that have told us they’re showing them.",
     "selection": "Baromatch’s calendar has a selection of Premier League matches, not every one.",
     "heure": "Paris is one hour ahead of the UK: a 3 pm kick-off in England is 4 pm here.",
@@ -132,6 +135,9 @@
   },
   "championsLeague": {
     "titre": "Champions League nights in Paris",
+    "titrePage": "Where to watch the Champions League in Paris",
+    "titreSansBar": "Champions League, in Paris time",
+    "titrePageSansBar": "Champions League kick-off times in Paris",
     "chapeau": "The Champions League matches in Baromatch’s calendar for the next two weeks, in Paris time, and the Paris bars that have told us they’re showing them.",
     "selection": "Baromatch’s calendar has a selection of Champions League matches, not every one.",
     "clubsFrancais": "For now, it follows the French clubs in Europe.",
@@ -157,6 +163,7 @@
     "quoi": "Baromatch is the app that finds you a bar in Paris showing your match, and holds your seat there.",
     "prevenir": "Notify me",
     "titreH1": "{match}: where to watch it in Paris",
+    "titrePageSansBar": "{match}: kick-off time in Paris",
     "agenda": "Add to calendar",
     "titreBars": "Paris bars showing it",
     "sansBar": "No Paris bar has listed this match on Baromatch yet.",

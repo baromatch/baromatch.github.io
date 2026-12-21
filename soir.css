@@ -1,4 +1,4 @@
-/* « Ce soir » (/ce-soir/, generateur/ce-soir.mjs), après carton.css, programme.css, deux-encres.css et semaine.css : ce soir est sur la
+/* « Ce soir » (/ce-soir/, generateur/ce-soir.mjs), après carton.css, programme.css, deux-encres.css et piles.css : ce soir est sur la
    table, en affiches. La page la plus claire du site : la lampe est au-dessus d’elle, et les deux clubs éclairent le bois autour. */
 
 /* ---------- La lampe ---------- */
@@ -55,6 +55,7 @@
 .feuille__tete + .feuille__page > .chap:first-child, .feuille__tete + .chap { padding-top: 14px; }
 .feuille__tete + .feuille__page > .chap:first-child h2, .feuille__tete + .chap h2 { border-top: 0; }
 .p-soir .rang { grid-template-columns: 5.4rem minmax(0, 1fr) auto; }
+@container (max-width: 14rem) { .p-soir .rang { grid-template-columns: minmax(0, 1fr) auto; } }
 .rang .regarder-compte { margin: 2px 0 0; font-size: 0.875rem; line-height: 1.2; }
 /* Le plan de Paris, dans la fenêtre des bars : la ville en carton, allumée où ils sont. */
 .p-soir .reperage { max-width: 34rem; margin: 18px auto 6px; }

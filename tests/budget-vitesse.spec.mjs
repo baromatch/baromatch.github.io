@@ -197,8 +197,11 @@ const PAGES = [
   { nom: 'Presse et partenariats', chemin: '/presse.html', budget: { requetes: 11, transfere: 226, js: 2, css: 102, images: 96 } },
   { nom: 'pour les bars', chemin: '/pour-les-bars.html', budget: { requetes: 9, transfere: 180, js: 67, css: 116, images: 4 } },
   { nom: 'pour les bars, en anglais', chemin: '/en/for-bars/', budget: { requetes: 9, transfere: 180, js: 67, css: 116, images: 4 } },
-  { nom: '« Ce soir »', chemin: '/ce-soir/', genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
-  { nom: 'page de match', chemin: '/matchs/psg-ol-2026-10-25/', genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
+  // 21 décembre 2026, le temps qui reste avant le coup d’envoi (decompte.js, 0,9 Ko, une requête) : sur ces deux pages du scénario, qui
+  // chargent déjà partage.js, plan.css et plan.js ou places.js, la requête de plus fait 9 (mesuré 9) ; un club et un arrondissement restent à 7.
+  // Les lignes « une vraie semaine » gardent leurs seuils (mesuré : match 8 requêtes, 143 Ko ; « Ce soir » 8, 146 ; club 7, 142 ; arrondissement 7, 144).
+  { nom: '« Ce soir »', chemin: '/ce-soir/', genere: true, budget: { requetes: 9, transfere: 148, js: 4, css: 104, images: 4 } },
+  { nom: 'page de match', chemin: '/matchs/psg-ol-2026-10-25/', genere: true, budget: { requetes: 9, transfere: 148, js: 4, css: 104, images: 4 } },
   { nom: 'page d’un club', chemin: '/matchs/club/psg/', genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
   { nom: 'page d’une compétition', chemin: '/matchs/competition/ligue-1/', genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
   { nom: 'page d’un club hors de la liste', chemin: '/matchs/club/le-havre/', genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },

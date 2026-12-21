@@ -200,7 +200,7 @@ test('deux films, chacun sur sa carte : son nom, sa vraie durée, ce qu’il mon
     const mots = (e) => e.textContent.replace(/[\s\u00a0\u202f]+/g, ' ').trim();
     return {
       vers: b.querySelector('a.film-carte').getAttribute('href'), affiche: b.querySelector('a.film-carte img').getAttribute('src'), paresseuse: b.querySelector('a.film-carte img').loading,
-      alt: b.querySelector('a.film-carte img').alt, carte: mots(b.querySelector('.film-carte__pied')), etiquette: mots(b.querySelector('.mention')),
+      alt: b.querySelector('a.film-carte img').alt.replace(/\s+/g, ' '), carte: mots(b.querySelector('.film-carte__pied')), etiquette: mots(b.querySelector('.mention')),
       lignes: [...b.querySelectorAll('.presse__liens-film a')].map((a) => [a.getAttribute('href'), mots(a)]),
     };
   }));

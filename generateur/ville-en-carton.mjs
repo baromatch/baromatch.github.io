@@ -116,8 +116,8 @@ const face = (n) => points(CARTON.arrondissements[n].haut);
 
 const PHOTO = '/img/carton/ville';
 const nomDe = (n, langue) => `${n}${rangDe(n, langue)}`;
-// Un numéro du dessin : ses chiffres, et « e » ou « er » (« th » en anglais) plus petit, en haut.
-const numero = (n, { x, y, corps }, classe = '', langue = 'fr') => `<text${classe ? ` class="${classe}"` : ''} x="${x}" y="${y}" font-size="${corps}">${n}<tspan dy="${un(-corps * 0.25)}" font-size="${un(corps * EXPOSANT)}">${rangDe(n, langue)}</tspan></text>`;
+// Un numéro du dessin : ses chiffres, et « e » ou « er » (« th » en anglais) plus petit, en haut. enfonce : voir « nombre », plus bas.
+const numero = (n, { x, y, corps, enfonce = 0 }, classe = '', langue = 'fr') => `<text${classe ? ` class="${classe}"` : ''} x="${x}" y="${y}" font-size="${corps}">${n}<tspan dy="${un(-corps * 0.25 - enfonce * (1 - EXPOSANT))}" font-size="${un(corps * EXPOSANT)}">${rangDe(n, langue)}</tspan></text>`;
 
 // La photo de la ville : l’AVIF, puis le WebP. Elle est toujours décorative : les noms sont dans les liens posés dessus.
 const photo = ({ attributs = '' } = {}) => `<picture class="ville__photo"><source srcset="${PHOTO}.avif" type="image/avif"><img src="${PHOTO}.webp" width="900" height="744" alt=""${attributs}></picture>`;
@@ -194,7 +194,8 @@ const tenueDe = uneFois((n) => {
 export const pieceEnMain = (n, { adresse, bars = () => 0 }) => {
   const { poly, place, ep, boite, vue, voisins: autour } = tenueDe(n);
   const creux = un(place.corps * 0.075);
-  const nombre = (classe, dy) => numero(n, { ...place, y: un(place.y + dy) }, classe);
+  // Un numéro découpé dans le carton : ses parois descendent de dy ; celles du petit « e », d’autant moins qu’il est petit, sinon elles le bouchent.
+  const nombre = (classe, dy) => numero(n, { ...place, y: un(place.y + dy), enfonce: dy }, classe);
   const voisins = autour.map(({ m, place: p, lisible }) => `<a href="${adresse(m)}" tabindex="-1"${bars(m) ? ' class="est-allume"' : ''}><path id="v${m}" d="${CARTON.arrondissements[m].haut}"/>${lisible ? numero(m, p) : ''}</a>`);
   const allumes = autour.filter(({ m }) => bars(m));
   return `<div class="tenue n${n}${bars(n) ? ' tenue--allumee' : ''}" aria-hidden="true">

@@ -289,7 +289,7 @@
   "villes": {
     "titre": "Les villes où regarder le match",
     "chapeau": "Ville par ville, les bars qui diffusent le match sur Baromatch, et ce qu’il faut savoir avant d’y aller.",
-    "chapeauSansBar": "Baromatch commence à Paris. Tu regardes le match ailleurs ? Laisse ton adresse : on t’écrit seulement si l’appli y arrive.",
+    "chapeauSansBar": "Baromatch commence à Paris. Tu regardes le match ailleurs ? Laisse ton adresse.",
     "aucunBar": "Aucun bar n’est encore sur Baromatch.",
     "prochain": "Prochain match",
     "sansBar": "Pas encore de bar",
@@ -309,7 +309,6 @@
     "aConfirmer": "heure à confirmer",
     "plan": "Paris découpé dans le carton, ses vingt arrondissements",
     "pasEncore": "Baromatch commence à Paris, et n’a pas de date pour {ville}.",
-    "laisseTonAdresse": "Laisse ton adresse : on t’écrit seulement si l’appli y arrive.",
     "titrePatron": "Tu tiens un bar à {ville} ?",
     "desAujourdhui": "À {ville}, dès aujourd’hui",
     "gestes": {

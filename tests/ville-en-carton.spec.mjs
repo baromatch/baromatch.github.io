@@ -105,7 +105,7 @@ const gestesDe = (html) => [...desAujourdhui(html).matchAll(/<a href="([^"]+)"><
 test('Lyon, Marseille, Lille : pas de date, aucune promesse, et ce que leur fan peut faire dès aujourd’hui', () => {
   for (const [cle, nom, club, cleDuClub] of AUTRES) {
     const html = pageDe('sansBar', `/regarder-le-match/${cle}/`);
-    expect(texteDe(sceneDe(html)), nom).toContain(`Baromatch commence à Paris, et n’a pas de date pour ${nom}. Laisse ton adresse : on t’écrit seulement si l’appli y arrive.`);
+    expect(texteDe(sceneDe(html)), nom).toContain(`Baromatch commence à Paris, et n’a pas de date pour ${nom}. Me prévenir`);
     const chapitre = desAujourdhui(html);
     expect(texteDe(chapitre), nom).toContain(`À ${nom}, dès aujourd’hui`);
     expect(texteDe(chapitre), nom).toContain(`Aucun bar de ${nom} n’est encore sur Baromatch.`);

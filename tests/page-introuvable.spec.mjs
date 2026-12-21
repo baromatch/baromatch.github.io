@@ -19,6 +19,17 @@ const ATTENDUS = [
   { nom: 'Toutes les villes', chemin: '/regarder-le-match/' },
 ];
 
+// La phrase sous le titre ne promet que ce qui est là (21 décembre 2026) : tant qu’aucun bar n’est publié
+// (generateur/bars-publies.json), « Les matchs, eux, sont juste ici. », sans « et les bars ». Le premier bar publié fait
+// tomber ce test : la phrase pourra alors le dire.
+test('la phrase sous le titre : les matchs, et les bars seulement quand un bar est publié', () => {
+  const publies = JSON.parse(readFileSync(path.join(racine, 'generateur', 'bars-publies.json'), 'utf8')).bars;
+  const phrase = HTML.match(/<h1 class="titre-section perdu__titre">[^<]*<\/h1>\s*<p>([^<]*)<\/p>/)[1];
+  expect(publies).toEqual([]);
+  expect(phrase).toBe('Le lien est peut-être incomplet ou ancien. Les matchs, eux, sont juste ici.');
+  expect(phrase).not.toMatch(/\bbars?\b/);
+});
+
 test('chaque lien et chaque fichier de la page partent de la racine (ou sont une adresse complète)', () => {
   const adresses = [...HTML.matchAll(/\s(?:href|src)="([^"]*)"/g)].map((m) => m[1]);
   expect(adresses.length).toBeGreaterThan(10);

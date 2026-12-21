@@ -14,7 +14,7 @@
 @supports (background-image: image-set(url(/img/carton/table.avif) type("image/avif"))) {
   .carton { --bois: image-set(url(/img/carton/table.avif) type("image/avif"), url(/img/carton/table.webp) type("image/webp")); }
   /* Au téléphone, le même bois à sa taille : 5 Ko au lieu de 16 */
-  @media (max-width: 719.98px) { .carton { --bois: image-set(url(/img/carton/table-tel.avif) type("image/avif"), url(/img/carton/table.webp) type("image/webp")); } }
+  @media (max-width: 719.98px) { .carton { --bois: image-set(url(/img/carton/table-tel.avif) type("image/avif"), url(/img/carton/table-tel.webp) type("image/webp")); } }
 }
 /* --tete : la hauteur de l’en-tête (tests/programme.spec.mjs). */
 @media (max-width: 359.98px) { .carton { --tete: clamp(160px, 9.6rem, 200px); } }

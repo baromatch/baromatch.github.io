@@ -211,12 +211,13 @@ const PAGES = [
   { nom: 'accueil, une semaine pleine (25 matchs)', chemin: '/', semainePleine: true, budget: { requetes: 11, transfere: 180, js: 16, css: 95, images: 33 }, apres: { requetes: 4, scene: 60, images: 85 } },
   // 21 décembre 2026 : le pied porte la photo du sous-bock (img/carton/carton.avif, 7,6 Ko), sur chaque page ; le CSS de cette page rend 27 Ko.
   { nom: 'page fixe (CGU)', chemin: '/cgu.html', budget: { requetes: 6, transfere: 143, js: 0, css: 60, images: 8 } },
-  // 21 décembre 2026, « Carton, sous la lampe » : les quatre petites pages ont leur objet (une photo de 8 à 9 Ko), la table (4 Ko) et deux
-  // feuilles de plus (carton.css, documents.css). Mesuré : 10 requêtes, 157 à 160 Ko, CSS 99, images 20 à 21. Le plafond d’une page tient : 160 Ko.
-  { nom: 'le guide (trouver un bar)', chemin: '/trouver-un-bar-qui-diffuse-le-match.html', budget: { requetes: 10, transfere: 160, js: 0, css: 100, images: 21 } },
-  { nom: 'testeurs Android', chemin: '/testeurs-android.html', budget: { requetes: 10, transfere: 160, js: 0, css: 100, images: 21 } },
-  { nom: '« Comment on choisit les bars »', chemin: '/comment-on-choisit-les-bars.html', budget: { requetes: 10, transfere: 160, js: 0, css: 100, images: 21 } },
-  { nom: 'capitaines', chemin: '/capitaines.html', budget: { requetes: 10, transfere: 160, js: 0, css: 100, images: 21 } },
+  // 21 décembre 2026, « Carton, sous la lampe » : les quatre petites pages ont leur objet (une photo de 8 à 9 Ko), la table (en petit au
+  // téléphone : table-tel.avif, 8,6 Ko au lieu de 16,2) et deux feuilles de plus (carton.css, documents.css). Mesuré : 9 requêtes, 155 à
+  // 157 Ko, CSS 99, images 17 à 18.
+  { nom: 'le guide (trouver un bar)', chemin: '/trouver-un-bar-qui-diffuse-le-match.html', budget: { requetes: 9, transfere: 159, js: 0, css: 100, images: 19 } },
+  { nom: 'testeurs Android', chemin: '/testeurs-android.html', budget: { requetes: 9, transfere: 159, js: 0, css: 100, images: 19 } },
+  { nom: '« Comment on choisit les bars »', chemin: '/comment-on-choisit-les-bars.html', budget: { requetes: 9, transfere: 159, js: 0, css: 100, images: 19 } },
+  { nom: 'capitaines', chemin: '/capitaines.html', budget: { requetes: 9, transfere: 159, js: 0, css: 100, images: 19 } },
   // 22 décembre 2026, « Pousse la porte » (deuxième passage) : la page gagne la porte d’un bar en carton, rendue en 3D (quatre images, 47 Ko en
   // tout ; sans elles, la page pèse moins qu’avant), et carton.css, la feuille commune des pages de carton (19 Ko, 5 compressés). L’image du
   // premier écran fait 12 Ko ; les trois autres (la façade ouverte, la porte qui s’ouvre, la salle) partent après elle (fetchpriority="low").

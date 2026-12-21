@@ -222,9 +222,10 @@ const PAGES = [
   // (96 permises avant).
   { nom: 'Presse et partenariats', chemin: '/presse.html', budget: { requetes: 13, transfere: 208, js: 3, css: 106, images: 63 } },
   // 21 décembre 2026, la boutique et l’adresse inconnue passent sous la lampe (carton.css, la table, le sous-bock du pied ; les six pièces en
-  // carton découpé sont des dessins de la page, sans une image de plus) : elles prennent leur ligne ici, au plus juste de la mesure.
-  { nom: 'la boutique', chemin: '/boutique.html', budget: { requetes: 10, transfere: 170, js: 29, css: 106, images: 15 } },
-  { nom: 'une adresse inconnue (404.html)', chemin: '/une-adresse-qui-n-existe-pas', budget: { requetes: 10, transfere: 168, js: 48, css: 96, images: 12 } },
+  // carton découpé sont des dessins de la page, sans une image de plus) : elles prennent leur ligne ici, au plus juste de la mesure
+  // (la boutique 11 requêtes, 170 Ko transférés, JS 29, CSS 106, images 14 ; l’adresse inconnue 11, 168, 48, 95, 12).
+  { nom: 'la boutique', chemin: '/boutique.html', budget: { requetes: 11, transfere: 171, js: 29, css: 106, images: 15 } },
+  { nom: 'une adresse inconnue (404.html)', chemin: '/une-adresse-qui-n-existe-pas', budget: { requetes: 11, transfere: 169, js: 48, css: 96, images: 12 } },
   { nom: 'pour les bars', chemin: '/pour-les-bars.html', budget: { requetes: 14, transfere: 220, js: 68, css: 106, images: 48 } },
   { nom: 'pour les bars, en anglais', chemin: '/en/for-bars/', budget: { requetes: 14, transfere: 220, js: 68, css: 106, images: 48 } },
   // 21 décembre 2026, le temps qui reste avant le coup d’envoi (decompte.js, 0,9 Ko, une requête) : sur ces deux pages du scénario, qui

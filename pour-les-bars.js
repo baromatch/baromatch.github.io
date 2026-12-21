@@ -1013,9 +1013,8 @@
   piege.value = "";
   derniereReussite = lirePartie();
   aller("repos", remettre(lireBrouillon()) ? { icone: "brouillon", contenu: TEXTES.brouillon } : null);
-  // pour-les-bars-amorce.js lui a gardé sa place, invisible : il apparaît là, sans rien pousser (sauf si l’amorce
-  // avait rendu la place parce que ce script tardait : il pousse alors ce qui suit). Le chemin e-mail de secours
-  // s’efface (l’amorce l’a déjà fait, sauf dans ce cas).
+  // pour-les-bars-amorce.js lui a gardé sa place, invisible : il apparaît là, sans rien pousser (sauf si l’amorce avait
+  // rendu la place parce que ce script tardait). Le chemin e-mail de secours s’efface.
   form.removeAttribute("data-attente");
   if (secours) secours.hidden = true;
   affiche = horloge.now();
@@ -1023,10 +1022,9 @@
 })();
 
 /* Ta salle, ce soir : 80 places qui se remplissent de 17:00 au coup d’envoi, puis les places gardées libérées à 21:30.
-   Les places sont dans le HTML, dans leur état de 21:00, que ce script garde : la soirée ne se joue que si on le demande
-   (« Rejouer la soirée »), de 17:00 à 21:30 en 4,8 s, avec sa pause ; le début, où il ne se passe presque rien, va plus
-   vite que la suite. Il branche les boutons, présents et inactifs dès le HTML. Avec « réduire les animations », la soirée
-   avance d’un moment à l’autre, d’un coup, toutes les 1,6 s.
+   Les places sont dans le HTML, à 21:00 : la soirée ne se joue que si on le demande (« Rejouer la soirée »), de 17:00 à
+   21:30 en 4,8 s, avec sa pause ; le début, presque vide, va plus vite. Avec « réduire les animations », elle avance d’un
+   moment à l’autre, d’un coup, toutes les 1,6 s.
    Les chiffres sont ceux de la page Ce soir de la Console de démonstration : à 21:00, 80 places, 35 sur Baromatch,
    30 gardées, 23 arrivés, 7 encore attendus, 18 sans réservation, 5 encore en ligne. Après le coup d’envoi, plus
    personne ne réserve, mais la Console compte toujours les places en ligne pas prises : la page aussi. Trois
@@ -1058,7 +1056,7 @@
   var CALME = 105; // jusqu’à 18:45, en un cinquième du temps ; la suite, en quatre cinquièmes
   var PAUSE = "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z";
   var LECTURE = "M7 4.5v15l12-7.5z";
-  // La page en anglais n’a pas ces boutons (sa salle est une image de 21:00) : ces mots sont en français seulement.
+  // En français seulement : la salle de la page en anglais est une image de 21:00, sans boutons.
   var MOTS = { jouer: "Rejouer la soirée", pause: "Mettre en pause", suite: "Reprendre la soirée" };
   var quota = 35;
   // La salle s’ouvre à 21:00, comme le HTML ; rien ne se joue avant la lecture.

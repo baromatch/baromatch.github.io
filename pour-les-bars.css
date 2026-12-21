@@ -15,17 +15,17 @@
    grille vient de la caméra de l’image (la première table, le pas entre deux tables, le rayon d’un tabouret). */
 /* Deux sections portent une photo qui a sa propre table : derrière, la nuit seule. */
 .pour-bars :is(.veillee, .kit) { background: var(--nuit); }
-.pour-bars .nappe { padding: 48px 0; }
+.nappe { padding: 48px 0; }
 .veillee__grille { display: grid; gap: 16px; }
 .veillee__lieu { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 16px 0 0; color: var(--texte-doux); font-size: 0.9375rem; line-height: 1.35; }
 .veillee__exemple { padding: 2px 10px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.5); color: var(--texte); font-weight: 700; }
 .veillee__chiffre { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; }
-.veillee .compte { display: flex; gap: 5px; font-size: 3.75rem; }
+.veillee .compte { font-size: min(3.5rem, 14.5vw); }
 .veillee__dits { display: grid; font-size: 1rem; font-variant-numeric: tabular-nums; line-height: 1.38; }
 /* La phrase garde la place de son état le plus long (21:00) : « Rejouer la soirée » ne pousse rien. */
 .veillee__dits > *, .veillee__dits::after { grid-area: 1 / 1; margin: 0; }
 .veillee__dits::after { content: attr(data-max); content: attr(data-max) / ""; visibility: hidden; font-weight: 700; }
-.veillee__dit { color: var(--texte-doux); }
+.veillee__dit { margin: 0; color: var(--texte-doux); }
 .veillee__dit strong { color: var(--texte); font-weight: 750; }
 .veillee__salle { min-width: 0; }
 .salle { position: relative; aspect-ratio: 1200 / 1000; margin: 0 calc(-1 * var(--gouttiere)); }
@@ -62,7 +62,7 @@
 .lecture__bouton span { min-width: 8em; }
 :is(.pas__bouton, .lecture__bouton):disabled { opacity: 0.5; cursor: default; }
 @media (hover: hover) { .pas__bouton:enabled:hover { background: rgba(255, 255, 255, 0.2); } .lecture__bouton:enabled:hover { background: #FFFFFF; } }
-.heures { margin: 6px 0 0; padding: 0; list-style: none; border-bottom: 1.5px solid rgba(255, 255, 255, 0.4); }
+.heures { margin: 6px 0 0; border-bottom: 1.5px solid rgba(255, 255, 255, 0.4); }
 .heure { display: grid; grid-template-columns: 5.4rem minmax(0, 1fr); align-items: center; gap: 12px; padding: 12px 0; border-top: 1.5px solid rgba(255, 255, 255, 0.4); }
 .heure b { font-size: 2.125rem; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; font-variant-numeric: tabular-nums; line-height: 0.9; letter-spacing: -0.03em; }
 .heure p { margin: 0; color: var(--texte-doux); font-size: 1rem; line-height: 1.36; }
@@ -72,11 +72,12 @@
   .veillee__chiffre, .heure { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 }
 @media (min-width: 960px) {
-  .veillee { padding: 104px 0 96px; }
+  .veillee { padding-bottom: 96px; }
+  .veillee__tete { margin-right: -36px; }
   .veillee__grille { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto auto 1fr; gap: 26px 48px; }
   .veillee__salle { grid-area: 1 / 2 / span 4; align-self: center; margin-right: min(0px, calc((1180px - 100vw) / 2)); }
   .salle { margin: 0; }
-  .veillee .compte { font-size: 5rem; }
+  .veillee .compte { font-size: min(5rem, 5.5vw); }
   .heures { grid-column: 1; }
 }
 
@@ -168,17 +169,26 @@
 @media (min-width: 960px) {
   .conditions__liste { grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: 40px; margin-top: 34px; border-bottom: 0; }
   .conditions__liste li { grid-column: span 2; padding: 20px 0 44px; }
-  .conditions__liste li:nth-child(n + 4) { grid-column: span 3; }
+  .conditions__liste :is(li:nth-child(4):nth-last-child(2), li:nth-child(5):last-child) { grid-column: span 3; }
   .conditions__liste h3 { margin-bottom: 12px; font-size: 2.25rem; }
   .marche__etapes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 40px; margin-top: 34px; border-bottom: 0; }
   .marche__etapes li { display: block; border-top: 1.5px solid var(--nuit); }
   .marche__etapes li::before { display: block; margin: 8px 0 30px; font-size: 9rem; }
 }
 
+/* En anglais seulement : le résumé de la page « Confidentialité », des lignes réglées. */
+.privacy__intro { max-width: 40em; margin: 0 0 18px; }
+.privacy__liste { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--filet); }
+.privacy__liste li { padding: 13px 0 15px; border-top: 1px solid var(--filet); color: var(--texte-doux); font-size: 1rem; line-height: 1.45; }
+.privacy__liste strong { display: block; margin-bottom: 2px; color: var(--nuit); font-size: 1.0625rem; font-weight: 750; }
+@media (min-width: 960px) {
+  .privacy__liste li { position: relative; padding-left: 32%; }
+  .privacy__liste strong { position: absolute; left: 0; width: 29%; }
+}
+
 /* ---------- Propose ton bar : l’enseigne à son nom ---------- */
-/* La devanture éteinte, l’enseigne vide ; dès qu’un nom est tapé (.est-allumee, pour-les-bars.js), la même devanture allumée
+/* La devanture éteinte, l’enseigne vide (le <style> de la page) ; dès qu’un nom est tapé (.est-allumee, pour-les-bars.js), la même devanture allumée
    paraît par-dessus. Sans script : allumée, « Ton bar ». */
-.devanture--nuit :is(.devanture__allumee, text) { opacity: 0; }
 .est-allumee :is(.devanture__allumee, text) { opacity: 1; }
 @media (scripting: none) { .devanture--nuit :is(.devanture__allumee, text) { opacity: 1; } }
 @media (prefers-reduced-motion: no-preference) { .devanture--nuit .devanture__allumee { transition: opacity 600ms ease-out; } .est-allumee .devanture__allumee { transition-duration: 260ms; } }

@@ -92,6 +92,9 @@ async function pret(page) {
 // Amène chaque image paresseuse affichée à l’écran, une à une, et attend qu’elle soit chargée (pas de minuterie à
 // deviner : c’est l’image qui dit qu’elle est là), puis remonte. Une image cachée à cette largeur n’est pas touchée.
 async function parcourir(page) {
+  // Les écrans de la porte et de la Console entrent dans la page à leur approche : eux d’abord, la liste des images est alors finie.
+  await page.locator('#outils').scrollIntoViewIfNeeded();
+  await expect(page.locator('.outil__ecran img')).toHaveCount(4);
   for (const image of await page.locator('main img[loading="lazy"]').all()) {
     if (!(await image.isVisible())) continue;
     await image.scrollIntoViewIfNeeded();
@@ -696,11 +699,13 @@ test.describe('ce que la page charge', () => {
 // (pour-les-bars-amorce.js). Lighthouse mobile : 93–97 quand ils partaient avec le reste, 98–99 depuis.
 test.describe('le premier écran d’abord', () => {
   // La part de chaque boîte qui est à l’écran (un conteneur peut grandir sous l’écran sans que rien ne bouge). La salle
-  // (.salle, aria-hidden), loin sous le premier écran, compterait par sa boîte seule.
+  // (.salle, aria-hidden), loin sous le premier écran, compterait par sa boîte seule. Le bandeau de l’action, caché tant qu’on n’a
+  // pas passé la salle, ne se voit pas : il reçoit sa place avec la feuille. La réponse d’une question fermée non plus (Chrome lui
+  // donne pourtant une boîte : checkVisibility), ni une boîte qui montre moins d’un demi-pixel.
   const boitesALEcran = (page) => page.evaluate(() => [...document.querySelectorAll('body *')]
-    .filter((e) => !e.parentElement.closest('.salle'))
+    .filter((e) => e.checkVisibility() && !e.parentElement.closest('.salle') && !e.closest('.bandeau:not(.est-la)'))
     .map((e) => [e, e.getBoundingClientRect()])
-    .filter(([, b]) => b.width > 0 && b.height > 0 && b.top < window.innerHeight && b.bottom > 0)
+    .filter(([, b]) => b.width > 0 && b.height > 0 && b.top < window.innerHeight && b.bottom >= 0.5)
     .map(([e, b]) => {
       const haut = Math.max(b.top, 0);
       const bas = Math.min(b.bottom, window.innerHeight);
@@ -961,6 +966,40 @@ test.describe('le premier écran d’abord', () => {
       expect(await boitesALEcran(page)).toEqual(avant);
     });
   }
+
+  // Descendu avant que la feuille soit là (un réseau lent, un patron pressé) : la suite, encore sans ses règles, ne se montre pas
+  // à moitié et ne saute pas sous les yeux ; elle paraît d’un coup, à sa place (0,37 à 0,62 de décalage avant le 22 décembre 2026).
+  for (const [largeur, hauteur] of [[390, 844], [1440, 900], [1920, 1080]]) {
+    test(`à ${largeur}×${hauteur}, descendu avant l’arrivée de pour-les-bars.css : rien ne saute sous les yeux`, async ({ page }) => {
+      await page.addInitScript(() => {
+        window.decalages = [];
+        new PerformanceObserver((liste) => { for (const e of liste.getEntries()) window.decalages.push({ valeur: e.value, quoi: e.sources.map((s) => s.node?.className ?? '') }); }).observe({ type: 'layout-shift', buffered: true });
+      });
+      const lacher = await retenir(page, '**/pour-les-bars.css');
+      await page.setViewportSize({ width: largeur, height: hauteur });
+      const demande = page.waitForRequest('**/pour-les-bars.css');
+      await page.goto(PAGE, { waitUntil: 'domcontentloaded' });
+      await demande;
+      await page.waitForFunction(laPoliceEstLa);
+      await page.evaluate(() => document.querySelector('#veillee').scrollIntoView());
+      const opacites = () => page.evaluate(() => [...document.querySelectorAll('main > :not(.scene, .contact)')].map((e) => getComputedStyle(e).opacity));
+      expect(new Set(await opacites())).toEqual(new Set(['0']));
+      lacher();
+      await pret(page);
+      await expect.poll(async () => [...new Set(await opacites())]).toEqual(['1']);
+      await expect(page.locator('#veillee h2')).toBeVisible();
+      await page.waitForTimeout(400);
+      const decalages = await page.evaluate(() => window.decalages);
+      expect(decalages.reduce((total, d) => total + d.valeur, 0), JSON.stringify(decalages)).toBeLessThanOrEqual(0.003);
+    });
+  }
+
+  test('pour-les-bars.css perdue en route : la suite paraît quand même, et se lit', async ({ page }) => {
+    await page.route('**/pour-les-bars.css', (route) => route.abort());
+    await page.goto(PAGE);
+    await expect.poll(() => page.evaluate(() => [...new Set([...document.querySelectorAll('main > *')].map((e) => getComputedStyle(e).opacity))]), { timeout: 7000 }).toEqual(['1']);
+    await expect(page.locator('#titre-conditions')).toBeVisible();
+  });
 
   // Arrivé par #proposer, on voit la fin des questions et la carte du formulaire : ni l’arrivée de la feuille, ni
   // celle du script n’y bougent rien, dans un ordre comme dans l’autre (le formulaire a déjà sa place, invisible ; il

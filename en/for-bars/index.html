@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- La page des bars en anglais : la même page, le même formulaire, le même serveur que pour-les-bars.html (tests/for-bars-en.spec.mjs). Le style du premier écran est le sien, octet pour octet ; son empreinte est dans la politique. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-zzih5q/9N8mspN/K87sb7VRHVQki8BBUt5u878zjyTs='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-AZrS7nZodRFPUKH6HbxXYvVS8Cfn/8Ue+WGPY7ih4tM='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>Match nights, your bar on Baromatch — For bars</title>
 <meta name="description" content="Baromatch shows your bar to fans looking for where to watch the match, and holds their places. Free while we launch. Request to join.">
 <meta name="robots" content="max-image-preview:large">
@@ -26,14 +26,17 @@
 :where(main img) { height: auto; }
 .insecable { white-space: nowrap; }
 .bandeau { position: fixed; visibility: hidden; }
+.pour-bars[data-attente] > :not(.scene, .contact), .devanture--nuit :is(.devanture__allumee, text) { opacity: 0; }
+.heures { padding: 0; list-style: none; }
 .pour-bars :is(.scene, .nappe, .contact) { --texte: #F7F7F9; --texte-doux: rgba(247, 247, 249, 0.84); --focus: var(--ambre); color-scheme: dark; color: var(--texte); }
 .pour-bars :is(.scene, .nappe, .contact) a:not(.capsule) { color: inherit; }
-.pour-bars :is(.nappe__titre, .chap h2, .manchette) { font-size: calc(min(9vw, 4.25rem) + (1rem - 16px)); font-stretch: 100%; font-variation-settings: "opsz" 72; line-height: 0.98; letter-spacing: -0.035em; }
+.pour-bars :is(.nappe__titre, .chap h2, .manchette) { font-size: calc(min(9vw, 4.25rem, 5vw + 1rem) + (1rem - 16px)); font-stretch: 100%; font-variation-settings: "opsz" 72; line-height: 0.98; letter-spacing: -0.035em; }
 .chapo { max-width: 34rem; margin: 14px 0 0; font-size: 1.0625rem; line-height: 1.45; }
 .pour-bars .scene__fixe { display: block; padding-bottom: 20px; background: var(--nuit); animation: none; }
 .ouverture-bars__titre { margin: 8px 0 0; font-size: calc(16.4cqi + (1rem - 16px) * 2.7); line-height: 0.88; letter-spacing: -0.03em; }
 .ouverture-bars__titre span + span { font-size: 0.83em; }
 .devanture { position: relative; isolation: isolate; width: auto; height: clamp(9.5rem, calc(100svh - 30rem), 22rem); aspect-ratio: 1200 / 1020; max-width: calc(100% + 2 * var(--gouttiere)); margin: 8px 50% 0; transform: translateX(-50%); }
+:lang(en) .devanture { height: clamp(9.5rem, calc(100svh - 32.5rem), 22rem); }
 .devanture :is(img, svg) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .devanture svg { mix-blend-mode: multiply; }
 .devanture text { fill: #14151F; font-weight: 800; font-stretch: 82%; font-variation-settings: "opsz" 96; letter-spacing: -0.02em; text-anchor: middle; }
@@ -46,7 +49,8 @@
 .ouverture-bars__confiance li { display: flex; gap: 8px; }
 .ouverture-bars__confiance li::before { content: "✓"; content: "✓" / ""; flex: none; }
 .ouverture-bars__etat, .ouverture-bars__langue { max-width: 34rem; margin: 10px 0 0; color: var(--texte-doux); font-size: 0.875rem; line-height: 1.4; }
-.ouverture-bars__langue a { display: inline-block; padding: 12px 0; text-underline-offset: 0.2em; }
+.ouverture-bars__langue :is(span, a) { display: inline-block; }
+.ouverture-bars__langue a { padding: 12px 0; text-underline-offset: 0.2em; }
 @media (min-width: 960px) {
   .ouverture-bars .scene__fixe { display: grid; }
   .ouverture-bars__grille { position: relative; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); grid-template-rows: 1fr auto 1fr; column-gap: 24px; }
@@ -57,6 +61,7 @@
   .ouverture-bars__texte { margin-top: 10px; font-size: 1.1875rem; line-height: 1.42; }
   .actions { margin-top: 22px; }
   .ouverture-bars__confiance { gap: 6px; margin-top: 22px; font-size: 1.0625rem; }
+  .pour-bars .veillee { padding-top: 104px; }
 }
 .contact { position: relative; padding: 56px 0 72px; background: var(--nuit); }
 .contact .devanture { --texte: var(--nuit); }
@@ -235,7 +240,7 @@
 <li>Nothing without your written consent.</li>
 </ul>
 <p class="ouverture-bars__etat">Fans can’t book yet: we’re preparing the opening with the first bars.</p>
-<p class="ouverture-bars__langue">This page is also <a href="/pour-les-bars.html" hreflang="fr" lang="fr">en français</a>. A fan looking for a match? <a href="/en/">Where to watch, in English</a>.</p>
+<p class="ouverture-bars__langue"><span>This page is also <a href="/pour-les-bars.html" hreflang="fr" lang="fr">en français</a>.</span> <span>A fan looking for a match? <a href="/en/">Where to watch, in English</a>.</span></p>
 </div>
 </div></div>
 </section>
@@ -247,7 +252,7 @@
 <p class="veillee__lieu"><b class="veillee__exemple">Example</b> an invented bar, not a promised result</p>
 </div>
 <div class="veillee__chiffre">
-<p class="compte" aria-hidden="true"><b>4</b><b>1</b></p>
+<p class="compte" aria-hidden="true"><span class="compte__volets"><b>4</b><b>1</b></span></p>
 <p class="veillee__dit"><strong>41 in the bar</strong> at 21:00, of 80 places. 23 with Baromatch, 18 walk-ins, 7 still expected.</p>
 </div>
 <div class="veillee__salle">

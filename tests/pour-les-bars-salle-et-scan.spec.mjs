@@ -1,5 +1,5 @@
-// « Pour les bars » et sa jumelle anglaise, B2 (21 décembre 2026) : la salle grande à l’ordinateur, le premier écran qui dit
-// ce que le bar gagne, « Scanner un pass » qui ne jette plus la page, la dernière question, le vrai QR de l’affiche.
+// « Pour les bars » et sa jumelle anglaise, B2 (21 et 22 décembre 2026) : la salle vue d’en haut et ses 80 places, le premier écran qui
+// dit ce que le bar gagne, « Scanner un pass » qui ne jette plus la page, la dernière question, le vrai QR de l’affiche.
 // Chaque règle a son essai, qui échouait avant et passe après. Le serveur est simulé (page.route) : aucun essai n’écrit à
 // l’API de production.
 import { readFileSync } from 'node:fs';
@@ -23,14 +23,13 @@ const ouvrir = async (page, chemin, largeur, hauteur) => {
 // Les écrans de la porte arrivent à l’approche du bloc : on les attend avant de mesurer, pour que la page ait sa hauteur finie.
 const approcherLesOutils = async (page) => {
   await page.locator('#outils').scrollIntoViewIfNeeded();
-  await expect(page.locator('.outil__ecran img')).toHaveCount(3);
+  await expect(page.locator('.outil__ecran img')).toHaveCount(4);
   await page.waitForFunction(() => [...document.querySelectorAll('.outil__ecran img')].every((i) => i.complete && i.naturalWidth > 0));
 };
 
 const centreDuBouton = (page) => page.locator('.outil__cadre--porte').locator('xpath=..').locator('.outil__bouton')
   .evaluate((b) => { const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
 
-// La page anglaise n’a pas ce bloc (la porte et la Console n’y sont pas) : « Scanner un pass » n’existe qu’en français.
 const chemin = FR;
 test.describe('« Scanner un pass » ne jette pas la page', () => {
   // Le haut du bouton à 80 px du haut de l’écran (le début du bloc est alors loin au-dessus), au milieu, ou près du bas.
@@ -42,102 +41,105 @@ test.describe('« Scanner un pass » ne jette pas la page', () => {
       const avant = await page.evaluate(() => Math.round(scrollY));
       const c = await centreDuBouton(page);
       await page.mouse.click(c.x, c.y);
-      await expect(page.locator('.outil__case')).toBeChecked();
+      await expect(page.locator('#scan')).toBeChecked();
       await page.waitForTimeout(300);
       const apres = await page.evaluate(() => Math.round(scrollY));
       expect(Math.abs(apres - avant), `la page a bougé de ${apres - avant} px au clic`).toBeLessThanOrEqual(2);
     });
   }
 
-    test('au téléphone, le bouton au milieu de l’écran, le haut du bloc déjà passé : cliquer ne fait pas bouger la page', async ({ page }) => {
-      await ouvrir(page, chemin, 390, 844);
+  // Au téléphone, l’image de la porte est à côté de ses mots : le bouton et l’écran qu’il change sont ensemble sous les yeux.
+  for (const [largeur, hauteur] of [[390, 844], [390, 664], [360, 640]]) {
+    test(`au téléphone, à ${largeur} × ${hauteur} : l’image de la porte et son bouton tiennent ensemble dans l’écran ; cliquer change l’image sans bouger la page`, async ({ page }) => {
+      await ouvrir(page, chemin, largeur, hauteur);
       await approcherLesOutils(page);
-      await page.evaluate(() => scrollBy(0, document.querySelector('.outil__bouton').getBoundingClientRect().top - 420));
-      const haut = await page.locator('.outil__cadre--porte').boundingBox();
-      expect(haut.y, 'le haut de l’image de la porte est au-dessus de l’écran').toBeLessThan(0);
-      const avant = await page.evaluate(() => Math.round(scrollY));
-      const c = await centreDuBouton(page);
-      await page.mouse.click(c.x, c.y);
-      await expect(page.locator('.outil__case')).toBeChecked();
-      await page.waitForTimeout(300);
-      const apres = await page.evaluate(() => Math.round(scrollY));
-      expect(Math.abs(apres - avant), `la page a bougé de ${apres - avant} px au clic`).toBeLessThanOrEqual(2);
-    });
-
-    test('au téléphone, l’image de la porte à l’écran : cliquer ne fait pas bouger la page', async ({ page }) => {
-      await ouvrir(page, chemin, 390, 844);
-      await approcherLesOutils(page);
-      // L’image de la porte à 16 px du haut de l’écran, et le bouton dessous, dans l’écran lui aussi.
-      await page.evaluate(() => {
-        const f = document.querySelector('.outil__cadre--porte');
-        scrollTo(0, scrollY + f.getBoundingClientRect().top - 16);
-      });
+      await page.evaluate(() => scrollTo(0, scrollY + document.querySelector('.outil__cadre--porte').getBoundingClientRect().top - 16));
       const cadre = await page.locator('.outil__cadre--porte').boundingBox();
       const bouton = await page.locator('.outil__bouton').first().boundingBox();
       expect(cadre.y, 'l’image de la porte est à l’écran').toBeGreaterThanOrEqual(0);
-      expect(bouton.y + bouton.height, 'le bouton est à l’écran').toBeLessThanOrEqual(844);
+      expect(bouton.y + bouton.height, 'le bouton est à l’écran').toBeLessThanOrEqual(hauteur);
+      expect(bouton.y, 'le bouton est à la hauteur de l’image').toBeLessThan(cadre.y + cadre.height);
       const avant = await page.evaluate(() => Math.round(scrollY));
       const c = await centreDuBouton(page);
       await page.mouse.click(c.x, c.y);
-      await expect(page.locator('.outil__case')).toBeChecked();
-      await page.waitForTimeout(300);
+      await expect(page.locator('#scan')).toBeChecked();
+      await expect.poll(() => page.locator('.outil__cadre--porte .outil__apres').evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
       const apres = await page.evaluate(() => Math.round(scrollY));
       expect(Math.abs(apres - avant), `la page a bougé de ${apres - avant} px au clic`).toBeLessThanOrEqual(2);
+      const vue = await page.locator('.outil__cadre--porte .outil__apres').boundingBox();
+      expect(Math.min(vue.y + vue.height, hauteur) - Math.max(vue.y, 0), '« C’est bon » est dans l’écran, sur au moins 200 px').toBeGreaterThanOrEqual(200);
     });
+  }
 
-    test('au téléphone, l’image de la porte au-dessus de l’écran : la page l’amène à l’écran, « C’est bon » se voit', async ({ page }) => {
-      await ouvrir(page, chemin, 390, 844);
-      await approcherLesOutils(page);
-      // Le bouton en haut de l’écran : l’image de la porte est entièrement au-dessus.
-      await page.evaluate(() => {
-        const b = document.querySelector('.outil__bouton');
-        const r = b.getBoundingClientRect();
-        scrollTo(0, scrollY + r.top - 80);
-      });
-      const cadre = await page.locator('.outil__cadre--porte').boundingBox();
-      expect(cadre.y + cadre.height, 'l’image de la porte est au-dessus de l’écran').toBeLessThan(0);
-      const c = await centreDuBouton(page);
-      await page.mouse.click(c.x, c.y);
-      await expect(page.locator('.outil__case')).toBeChecked();
-      await page.waitForTimeout(500);
-      const apres = await page.locator('.outil__apres').boundingBox();
-      const visible = Math.min(apres.y + apres.height, 844) - Math.max(apres.y, 0);
-      expect(visible, '« C’est bon » est dans l’écran, sur au moins 200 px').toBeGreaterThanOrEqual(200);
-    });
+  test('au téléphone, l’image de la porte au-dessus de l’écran : la page l’amène à l’écran, « C’est bon » se voit', async ({ page }) => {
+    await ouvrir(page, chemin, 390, 844);
+    await approcherLesOutils(page);
+    // Le bouton tout en haut de l’écran : l’image de la porte est presque toute au-dessus.
+    await page.evaluate(() => scrollTo(0, scrollY + document.querySelector('.outil__bouton').getBoundingClientRect().top - 8));
+    await page.locator('#scan').focus();
+    await page.keyboard.press('Space');
+    await expect(page.locator('#scan')).toBeChecked();
+    await page.waitForTimeout(500);
+    const apres = await page.locator('.outil__cadre--porte .outil__apres').boundingBox();
+    const visible = Math.min(apres.y + apres.height, 844) - Math.max(apres.y, 0);
+    expect(visible, '« C’est bon » est dans l’écran, sur au moins 200 px').toBeGreaterThanOrEqual(200);
+  });
 });
 
-test.describe('la salle, grande à l’ordinateur', () => {
-  test('à 1440 × 900 : la salle prend toute la largeur du tableau (216 px de haut), les trois heures sont en rangée dessous, le sol se voit', async ({ page }) => {
-    await ouvrir(page, FR, 1440, 900);
-    const tableau = await page.locator('.tableau--bars').boundingBox();
-    const salle = await page.locator('.veillee__salle .salle').boundingBox();
-    expect(Math.round(salle.height)).toBe(216);
-    expect(salle.width, 'la salle fait au moins 90 % de la largeur du tableau').toBeGreaterThan(tableau.width * 0.9);
-    const etapes = await page.locator('.etape').evaluateAll((l) => l.map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; }));
-    expect(new Set(etapes.map(([, haut]) => haut)).size, 'les trois heures sont sur une même rangée').toBe(1);
-    expect(new Set(etapes.map(([gauche]) => gauche)).size, 'en trois colonnes').toBe(3);
-    expect(etapes[0][1], 'sous la salle et ses boutons').toBeGreaterThan(salle.y + salle.height);
-    // Le sol n’est plus un voile transparent qui se perd dans le noir : un fond opaque et un trait clair.
-    const sol = await page.locator('.salle__sol').evaluate((e) => { const s = getComputedStyle(e); return { fond: s.backgroundImage, trait: s.boxShadow }; });
-    expect(sol.fond).toContain('rgb(35, 40, 56)');
-    expect(sol.trait).toContain('rgba(255, 255, 255, 0.26)');
-    // Tout le tableau est dans les 900 premiers pixels.
-    expect(tableau.y + tableau.height).toBeLessThanOrEqual(900);
-  });
+// Une photo de maquette, le toit ôté : la caméra regarde droit d’en haut (à peine penchée), un rond y reste un rond. Les places sont posées
+// dessus en pourcentages ; ces nombres viennent de la caméra de l’image (sa première place, sa dernière, en % de l’image).
+const PLACES_DE_LA_PHOTO = { premiere: [13.42, 32.62], derniere: [71.33, 83.59] };
 
-  test('à 1440 × 900, la salle entière se voit : le sol incliné ne sort pas de sa boîte', async ({ page }) => {
-    await ouvrir(page, FR, 1440, 900);
-    const dedans = await page.evaluate(() => {
-      const boite = document.querySelector('.veillee__salle .salle').getBoundingClientRect();
-      return [...document.querySelectorAll('.veillee__salle .salle i')].filter((i) => { const r = i.getBoundingClientRect(); return r.left < boite.left - 1 || r.right > boite.right + 1; }).length;
-    });
-    expect(dedans, 'aucune place ne sort de la boîte de la salle').toBe(0);
-  });
+test.describe('la salle, vue d’en haut', () => {
+  for (const [nom, page_, tailles] of [['en français', FR, [[320, 700], [390, 844], [768, 1024], [1440, 900], [1920, 1080]]], ['en anglais', EN, [[390, 844], [1440, 900]]]]) {
+    for (const [largeur, hauteur] of tailles) {
+      test(`${nom}, à ${largeur} × ${hauteur} : 80 places rondes, chacune sur son tabouret, aucune ne sort ni n’en couvre une autre`, async ({ page }) => {
+        await ouvrir(page, page_, largeur, hauteur);
+        await page.locator('.salle').scrollIntoViewIfNeeded();
+        await expect.poll(() => page.locator('.salle img').evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
+        await page.waitForTimeout(600);
+        const lu = await page.evaluate(() => {
+          const boite = document.querySelector('.salle').getBoundingClientRect();
+          const image = document.querySelector('.salle img');
+          const places = [...document.querySelectorAll('.salle i')].map((i) => {
+            // Sans l’échelle d’une place vide (0,82) : sa boîte posée.
+            const t = getComputedStyle(i).transform; i.style.transform = 'none'; const r = i.getBoundingClientRect(); i.style.transform = '';
+            return { x: r.left + r.width / 2 - boite.left, y: r.top + r.height / 2 - boite.top, l: r.width, h: r.height, t };
+          });
+          return { largeur: boite.width, hauteur: boite.height, proportion: (boite.width / boite.height) / (image.naturalWidth / image.naturalHeight), places };
+        });
+        expect(lu.proportion, 'la photo n’est pas étirée').toBeGreaterThan(0.99);
+        expect(lu.proportion).toBeLessThan(1.01);
+        expect(lu.places).toHaveLength(80);
+        for (const [i, p] of lu.places.entries()) {
+          expect(Math.abs(p.l - p.h), `place ${i} : ronde`).toBeLessThan(0.6);
+          expect(p.x - p.l / 2 >= 0 && p.y - p.h / 2 >= 0 && p.x + p.l / 2 <= lu.largeur && p.y + p.h / 2 <= lu.hauteur, `place ${i} : dans la salle`).toBe(true);
+          for (const [j, q] of lu.places.entries()) if (j > i) expect(Math.hypot(p.x - q.x, p.y - q.y), `places ${i} et ${j}`).toBeGreaterThan(p.l * 0.98);
+        }
+        const enPourcents = (p) => [100 * p.x / lu.largeur, 100 * p.y / lu.hauteur];
+        for (const [quoi, place] of [['premiere', lu.places[0]], ['derniere', lu.places[79]]]) {
+          const [x, y] = enPourcents(place);
+          expect(Math.abs(x - PLACES_DE_LA_PHOTO[quoi][0]), `${quoi} place, à gauche : ${x}`).toBeLessThan(0.7);
+          expect(Math.abs(y - PLACES_DE_LA_PHOTO[quoi][1]), `${quoi} place, en haut : ${y}`).toBeLessThan(0.7);
+        }
+      });
+    }
+  }
 
-  test('au téléphone, la salle reste telle qu’elle était : une colonne, sa hauteur d’avant', async ({ page }) => {
+  test('au téléphone la salle prend toute la largeur ; à l’ordinateur la moitié droite, au moins 600 px, avec le chiffre, les boutons et les heures à côté, dans un écran', async ({ page }) => {
     await ouvrir(page, FR, 390, 844);
-    const salle = await page.locator('.veillee__salle .salle').boundingBox();
-    expect(Math.round(salle.height), 'à 390 px, 196 px comme avant').toBe(196);
+    expect((await page.locator('.salle').boundingBox()).width).toBeGreaterThanOrEqual(386);
+    await ouvrir(page, FR, 1440, 900);
+    await page.evaluate(() => scrollTo(0, scrollY + document.querySelector('.veillee__grille').getBoundingClientRect().top - 40));
+    const boite = (selecteur) => page.locator(selecteur).boundingBox();
+    const salle = await boite('.salle');
+    expect(salle.width).toBeGreaterThanOrEqual(600);
+    for (const selecteur of ['.veillee__chiffre', '.salle-soir__commandes', '.heures', '.salle']) {
+      const b = await boite(selecteur);
+      expect(b.y, selecteur).toBeGreaterThanOrEqual(0);
+      expect(b.y + b.height, `${selecteur} dans l’écran`).toBeLessThanOrEqual(900);
+      if (selecteur !== '.salle') expect(b.x + b.width, `${selecteur} à gauche de la salle`).toBeLessThanOrEqual(salle.x);
+    }
   });
 });
 
@@ -187,17 +189,25 @@ test.describe('l’affiche d’exemple porte le vrai QR code', () => {
     expect(jsQR(Uint8ClampedArray.from(pixels), largeur, largeur)?.data).toBe('https://baromatch.fr/');
   });
 
-  test('il est demandé à l’approche de l’affiche, pas au premier chargement, et il remplit la case (plus de damier)', async ({ page }) => {
+  test('la photo de l’affiche est demandée à l’approche, pas au premier chargement ; et son QR code s’y lit : https://baromatch.fr/', async ({ page }) => {
     const demandes = [];
-    page.on('request', (r) => { if (r.url().endsWith('/img/bars/affiche-qr.svg')) demandes.push(r.url()); });
+    page.on('request', (r) => { if (/\/img\/carton\/affiche\./.test(r.url())) demandes.push(r.url()); });
     await ouvrir(page, FR, 390, 844);
     await page.waitForLoadState('networkidle');
     expect(demandes, 'aucune demande avant l’approche de l’affiche').toEqual([]);
     await page.locator('.affiche-demo').scrollIntoViewIfNeeded();
     await expect.poll(() => demandes.length).toBe(1);
-    const case_ = await page.locator('.affiche-demo__qr').evaluate((e) => { const s = getComputedStyle(e); const r = e.getBoundingClientRect(); return { fond: s.backgroundImage, l: Math.round(r.width), h: Math.round(r.height) }; });
-    expect(case_.fond).toContain('/img/bars/affiche-qr.svg');
-    expect(case_.fond).not.toContain('conic');
-    expect([case_.l, case_.h]).toEqual([66, 66]);
+    // Le coin bas droit de la photo, agrandi : un téléphone pointé sur l’écran lit la même chose.
+    const lu = await page.evaluate(async () => {
+      const image = document.querySelector('.affiche-demo img');
+      await image.decode();
+      const [l, h] = [image.naturalWidth, image.naturalHeight];
+      const toile = document.createElement('canvas');
+      toile.width = toile.height = 720;
+      const c = toile.getContext('2d');
+      c.drawImage(image, l * 0.64, h * 0.72, l * 0.2, l * 0.2, 0, 0, 720, 720);
+      return [...c.getImageData(0, 0, 720, 720).data];
+    });
+    expect(jsQR(Uint8ClampedArray.from(lu), 720, 720)?.data).toBe('https://baromatch.fr/');
   });
 });

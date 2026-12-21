@@ -27,6 +27,21 @@ export const attendreLeRecit = async (onglet) => {
   if (!await onglet.evaluate(leRecitEstLa)) await onglet.waitForFunction(leRecitEstLa, null, { timeout: 15_000 });
 };
 
+// Retenir la première demande d’un fichier ; les suivantes passent (ensuite : après tant de millisecondes). Chromium 141
+// redemande une feuille de style quand son « media » change : retenir aussi cette seconde demande l’empêcherait à jamais
+// de s’appliquer.
+export const retenir = async (onglet, motif, { ensuite = 0 } = {}) => {
+  let tenue = null;
+  let dire;
+  const demandee = new Promise((ok) => { dire = ok; });
+  await onglet.route(motif, async (route) => {
+    if (!tenue) { tenue = route; dire(); return; }
+    if (ensuite) await new Promise((ok) => { setTimeout(ok, ensuite); });
+    await route.continue();
+  });
+  return { demandee, laisser: () => tenue.continue() };
+};
+
 // La police est arrivée : le cœur de Bricolage Grotesque est chargé, et plus aucune police n’est en chemin. Pas
 // « chaque police chargée » : les deux autres fichiers de Bricolage Grotesque et la police de secours (styles.css) restent
 // « unloaded » tant que la page n’en a pas besoin. À passer à waitForFunction.

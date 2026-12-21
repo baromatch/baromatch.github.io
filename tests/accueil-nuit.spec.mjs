@@ -20,7 +20,7 @@ import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { accueilAvecLaSemaine, blocDeLaSemaine } from '../generateur/accueil.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
-import { attendreLeRecit } from './outils/attente.mjs';
+import { attendreLeRecit, retenir } from './outils/attente.mjs';
 import { racine } from './outils/environnement.mjs';
 
 const KO = 1024;
@@ -777,8 +777,7 @@ const messageALEcran = () => {
 // Au téléphone, la feuille du récit arrive après le chargement et épingle le plan (le récit grandit) : si elle arrive
 // pendant qu’on lit le message de la liste d’attente, plus bas, rien ne bouge à l’écran.
 test('390 px : la feuille du récit arrive pendant que le message de la liste d’attente s’affiche, le message ne bouge pas', async ({ page }) => {
-  let tenue;
-  const demandee = new Promise((ok) => { page.route('**/accueil-soiree.css', (r) => { tenue = r; ok(); }); });
+  const { demandee, laisser } = await retenir(page, '**/accueil-soiree.css');
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   await demandee;
@@ -789,7 +788,7 @@ test('390 px : la feuille du récit arrive pendant que le message de la liste d�
   await expect(page.locator('#attente-retour')).toHaveText(/Il manque la fin/);
   await expect.poll(() => page.evaluate(messageALEcran)).toBe(true);
   const avant = await page.locator('#attente-retour').evaluate((e) => e.getBoundingClientRect().top);
-  await tenue.continue();
+  await laisser();
   await attendreLeRecit(page);
   await expect(page.locator('[data-soiree]')).toHaveClass(/est-vivante/);
   const apres = await page.locator('#attente-retour').evaluate((e) => e.getBoundingClientRect().top);
@@ -798,22 +797,26 @@ test('390 px : la feuille du récit arrive pendant que le message de la liste d�
 });
 
 // Tout en bas de la page, la même promesse ; et chez un navigateur qui n’applique la feuille qu’un instant après l’avoir
-// reçue (Chromium 141, celui des vérifications sur GitHub : le pied descendait de 1 700 px sous le lecteur). Le retard est
-// joué ici : le passage de la feuille à media="all" n’a lieu que 400 ms plus tard.
-const appliquerPlusTard = (retard) => {
+// reçue (Chromium 141, celui des vérifications sur GitHub, la redemande quand son « media » change : le pied descendait de
+// 1 700 px sous le lecteur). Ce navigateur est joué ici : à media="all", la feuille repart, et ne s’applique qu’à son
+// retour, 400 ms plus tard.
+const redemanderLaFeuille = () => {
   const media = Object.getOwnPropertyDescriptor(HTMLLinkElement.prototype, 'media');
   Object.defineProperty(HTMLLinkElement.prototype, 'media', {
     ...media,
-    set(valeur) { if (valeur === 'all') setTimeout(() => media.set.call(this, valeur), retard); else media.set.call(this, valeur); },
+    set(valeur) {
+      if (valeur !== 'all') { media.set.call(this, valeur); return; }
+      this.addEventListener('load', () => media.set.call(this, valeur), { once: true });
+      this.href = `${this.href}#encore`;
+    },
   });
 };
-for (const [nom, retard] of [['appliquée dès qu’elle arrive', 0], ['appliquée 400 ms après', 400]]) {
+for (const [nom, retard] of [['appliquée dès qu’elle arrive', 0], ['redemandée et appliquée 400 ms après', 400]]) {
   for (const [largeur, hauteur] of [[390, 844], [1440, 900]]) {
     for (const avantElle of [true, false]) {
       test(`${largeur} px, tout en bas ${avantElle ? 'avant' : 'juste après'} l’arrivée de la feuille du récit, ${nom} : le pied ne bouge pas`, async ({ page }) => {
-        let tenue;
-        const demandee = new Promise((ok) => { page.route('**/accueil-soiree.css', (r) => { tenue = r; ok(); }); });
-        if (retard) await page.addInitScript(appliquerPlusTard, retard);
+        const { demandee, laisser } = await retenir(page, '**/accueil-soiree.css', { ensuite: retard });
+        if (retard) await page.addInitScript(redemanderLaFeuille);
         await page.setViewportSize({ width: largeur, height: hauteur });
         await page.goto('/');
         await demandee;
@@ -828,7 +831,7 @@ for (const [nom, retard] of [['appliquée dès qu’elle arrive', 0], ['appliqu�
           new IntersectionObserver((vus) => vus.forEach((v) => window.bas.push(Math.round(v.boundingClientRect.bottom))), { threshold: Array.from({ length: 101 }, (_, i) => i / 100) }).observe(document.querySelector('.pied'));
         });
         if (avantElle) { await enBas(); await suivre(); }
-        await tenue.continue();
+        await laisser();
         await page.waitForFunction(() => document.querySelector('[data-soiree]').classList.contains('est-vivante'), null, { timeout: 15_000 });
         if (!avantElle) { await enBas(); await suivre(); }
         await attendreLeRecit(page);
@@ -844,14 +847,13 @@ for (const [nom, retard] of [['appliquée dès qu’elle arrive', 0], ['appliqu�
 
 // Un lecteur qui remonte pendant que le script du récit arrive garde sa place : seule la hauteur gagnée se corrige.
 test('390 px : le lecteur remonte en haut de la page entre la feuille et le script du récit, il y reste', async ({ page }) => {
-  let tenue;
-  const demande = new Promise((ok) => { page.route('**/accueil-soiree.js', (r) => { tenue = r; ok(); }); });
+  const { demandee, laisser } = await retenir(page, '**/accueil-soiree.js');
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
-  await demande;
+  await demandee;
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-  await tenue.continue();
+  await laisser();
   await attendreLeRecit(page);
   expect(await page.evaluate(() => scrollY)).toBe(0);
 });
@@ -860,8 +862,7 @@ test('390 px : le lecteur remonte en haut de la page entre la feuille et le scri
 // bouge (Lighthouse, à 412 × 823, y lisait un décalage de 0,00125).
 for (const [largeur, hauteur] of [[412, 823], [390, 844], [360, 800], [1440, 900], [820, 1180]]) {
   test(`${largeur} × ${hauteur} : la feuille et le script du récit arrivent, rien ne bouge au premier écran (CLS 0)`, async ({ page }) => {
-    let tenue;
-    const demandee = new Promise((ok) => { page.route('**/accueil-soiree.css', (r) => { tenue = r; ok(); }); });
+    const { demandee, laisser } = await retenir(page, '**/accueil-soiree.css');
     await page.addInitScript(() => {
       window.decalages = [];
       new PerformanceObserver((l) => { for (const d of l.getEntries()) window.decalages.push({ valeur: d.value, quoi: d.sources?.map((s) => s.node?.className || s.node?.nodeName) }); }).observe({ type: 'layout-shift', buffered: true });
@@ -871,7 +872,7 @@ for (const [largeur, hauteur] of [[412, 823], [390, 844], [360, 800], [1440, 900
     await demandee;
     const etiquette = () => page.locator('.soiree__exemple').evaluate((e) => { const r = e.getBoundingClientRect(); return [r.top, r.width, r.height].map(Math.round); });
     const avant = await etiquette();
-    await tenue.continue();
+    await laisser();
     await attendreLeRecit(page);
     await page.waitForTimeout(200);
     expect(await etiquette(), 'l’étiquette du récit').toEqual(avant);

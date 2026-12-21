@@ -371,11 +371,12 @@ test.describe('l’accueil', () => {
     expect(accueil).not.toContain('id="d-alvene"');
     expect(accueil).not.toMatch(/<img[^>]*(ecusson|blason|logo-club)/i);
     // L’accueil (21 décembre 2026) n’a ni écusson ni insigne en image : les écrans de démonstration de l’appli (img/appli/,
-    // chacun avec sa copie sans script), l’image fixe des deux films (img/film-3d/) et la porte du Mode bar (img/bars/) ; les
+    // chacun avec sa copie sans script), l’image fixe des deux films (img/film-3d/), la porte du Mode bar (img/bars/) et la rue
+    // imaginée du premier écran (img/accueil/rue-…, un décor sans club) ; les
     // disques des clubs, vrais ou inventés, y sont dessinés par le générateur, jamais des fichiers.
     const images = accueil.match(/<img\b[^>]*>/g);
-    expect(images).toHaveLength(9);
-    for (const img of images) expect(img).toMatch(/ (?:data-)?src="\/img\/(?:appli\/(?:ce-soir|ta-soiree|tu-y-es)-300|film-3d\/(?:sous-bock-9x16|album-1x1)-affiche|bars\/porte-c-est-bon-300)\.webp"/);
+    expect(images).toHaveLength(10);
+    for (const img of images) expect(img).toMatch(/ (?:data-)?src="\/img\/(?:appli\/(?:ce-soir|ta-soiree|tu-y-es)-300|film-3d\/(?:sous-bock-9x16|album-1x1)-affiche|bars\/porte-c-est-bon-300|accueil\/rue-780x1250)\.webp"/);
   });
 });
 

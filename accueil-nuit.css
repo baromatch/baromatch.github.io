@@ -62,6 +62,17 @@ body > .pied { position: relative; z-index: 2; }
 .sb--pose .sb__carton { animation: tampon 0.7s var(--verser) both; }
 .sb--sans-disque use { display: none; }
 .sb--sans-disque text:not(.sb__bord) { transform: translateY(-22px); }
+/* Au défilement des 600 premiers pixels, la pile penche un peu vers le visiteur et sa lumière glisse sur le carton
+   (sans script ; jamais en mouvement réduit ; un navigateur qui ne lie pas l’animation au défilement la garde droite). */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ici__objet { perspective: 900px; }
+    .pile { animation: pile-penche linear both; animation-timeline: scroll(root); animation-range: 0 600px; }
+    .pile .sb__carton::after { animation: pile-reflet linear both; animation-timeline: scroll(root); animation-range: 0 600px; }
+  }
+}
+@keyframes pile-penche { to { transform: rotateX(16deg) rotateY(-12deg); } }
+@keyframes pile-reflet { to { transform: translate(20%, 16%); } }
 @keyframes tampon { from { opacity: 0; transform: scale(1.8) rotate(-8deg); } 55% { opacity: 1; transform: scale(0.96) rotate(1deg); } to { opacity: 1; transform: none; } }
 
 /* Le tableau du soir : le vrai bloc que le robot écrit, sur la nuit. */

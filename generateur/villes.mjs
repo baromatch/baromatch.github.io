@@ -207,7 +207,7 @@ export const lignesSansBar = (textes) => sommaire([
 
 // Un paragraphe du guide : sa première phrase en grand, comme un titre ; le reste dessous. Le texte ne change pas d’une lettre ;
 // un mot composé d’un titre (« rendez-vous », « lui-même ») ne se coupe pas au trait d’union.
-export const sansCouper = (texte) => e(texte).replace(/\p{L}+(?:-\p{L}+)+/gu, (mot) => `<span class="d-un-bloc">${mot}</span>`);
+export const sansCouper = (texte) => e(texte).replace(/[\p{L}’]+(?:-[\p{L}’]+)+/gu, (mot) => `<span class="d-un-bloc">${mot}</span>`);
 const enGrand = (paragraphe) => {
   const [, phrase, reste] = /^(.+?[.?])\s(.+)$/s.exec(paragraphe) ?? [null, paragraphe, ''];
   return `<p><strong>${sansCouper(phrase)}</strong> ${e(reste)}</p>`;

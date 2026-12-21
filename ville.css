@@ -84,3 +84,8 @@
   .feuille__page:nth-child(n + 4) > .chap:first-child { padding-top: 64px; }
   .feuille__page:nth-child(n + 4) > .chap:first-child h2 { border-top: 4px solid var(--nuit); }
 }
+@media print {
+  :is(.p-paris, .p-arrondissement) .scene > .scene__fixe { background: none; }
+  .scene :is(.scene__etat, .prochain__match, .prochain__match *) { color: var(--nuit); }
+  .prochain .compte, .ville__pieces .dit, .tenue :is(image, a, .nuit) { display: none; }
+}

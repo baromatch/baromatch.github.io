@@ -394,7 +394,7 @@ ${tp.conseils.map((conseil) => { const [, phrase, reste] = /^(.+?\.) (.+)$/.exec
     const colonnes = barsDeParis.length ? [[sesBars], [matchs, appel(2)], [numeros], [conseils, comment]] : [[matchs], [appel(2), sesBars], [numeros], [conseils, comment]];
     ajouterUnGuide({
       textes: tp, cle: VILLE, chemin: CHEMINS_EN.paris, jumelle: PARIS_EN_FRANCAIS, titrePage: tp.titre, matchs: aVenir, bars: barsDe(aVenir), montres: barsDeParis,
-      indexable: barsDeParis.length >= (contenu.villes?.[VILLE] ? SEUILS.barsParVilleAvecGuide : SEUILS.barsParVilleSansGuide), piece: 'paris', feuilles: FEUILLES_DE_PARIS,
+      indexable: barsDeParis.length >= (contenu.villes?.[VILLE] ? SEUILS.barsParVilleAvecGuide : SEUILS.barsParVilleSansGuide), piece: 'paris', feuilles: [...FEUILLES_DE_PARIS, '/paris-anglais.css'],
       corps: `${laScene}\n${feuille({ fil: fil([accueil, paris]), pages: ouvrir(colonnes.map((p) => p.join('\n'))) })}`,
     });
   }

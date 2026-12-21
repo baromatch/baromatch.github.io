@@ -225,7 +225,7 @@
   "/ce-soir/": {
    "type": "ce-soir",
    "cle": "ce-soir",
-   "empreinte": "OvnNpZ0EvhVuiMZr6PusIw",
+   "empreinte": "Qb1sSjxErPhfv5tnM_9-Wg",
    "change": "2026-12-22",
    "indexable": false,
    "bars": []
@@ -248,7 +248,7 @@
   "/en/": {
    "type": "guide-en",
    "cle": "paris",
-   "empreinte": "oX0-KSm6cOxMt_0hYvnhmg",
+   "empreinte": "r1h4hrHs5ANOzl58geZ2TA",
    "change": "2026-12-22",
    "indexable": false,
    "bars": []
@@ -12202,7 +12202,7 @@
   "/regarder-le-match/paris/": {
    "type": "ville",
    "cle": "paris",
-   "empreinte": "HH_LWG-ql1KJvYu5Ri3HMQ",
+   "empreinte": "RTBvEqPIfOxssuGQoByKOA",
    "change": "2026-12-22",
    "indexable": false,
    "bars": [],

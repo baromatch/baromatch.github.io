@@ -146,14 +146,32 @@ test('« Les villes » : sous chaque ville, ses bars ou « Pas encore de bar »,
   for (const l of lignes) expect(l).toMatch(/^Pas encore de bar Prochain match : [^–]+ – [^,]+, (?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) \d+(?:er)? \p{L}+/u);
 });
 
-test('pendant un match, Paris et l’arrondissement disent « Commencé » à côté de son heure ; avant, non', async () => {
+test('pendant un match : la première ligne est toujours celui que la scène compte ; la soirée commencée passe en dernier, et le dit ; sans bar, un match commencé n’est plus un prochain match', async () => {
   test.setTimeout(120_000);
-  const premier = (html) => html.split('<ul class="rangs')[1].split('</li>')[0];
-  const avant = premier(pageDe('avecBars', CHEMINS[10]));
-  expect(texteDe(avant)).not.toContain('Commencé');
-  const debut = Date.parse(avant.match(/datetime="([^"]+)"/)[1]);
-  const pendant = await construireEnMemoire({ source: `scenario:${SCENARIO}`, maintenant: debut + 30 * 60_000, racine, contenu: contenuDuScenario() });
-  for (const chemin of [PARIS, CHEMINS[10]]) expect(texteDe(premier(pendant.pages.find((p) => p.chemin === chemin).contenu)), chemin).toMatch(/\d{2}:\d{2} · .+ · Commencé/);
+  const pageA = (site, chemin) => site.pages.find((p) => p.chemin === chemin).contenu;
+  const lignes = (html) => html.split('<ul class="rangs')[1].split('\n</ul>\n')[0].split(/<li>(?=<(?:div|a|span) class="rang)/).slice(1).map((l) => ({
+    match: l.match(/regarder-matchs__nom">([^<]+)</)[1], debut: Date.parse(l.match(/datetime="([^"]+)"/)[1]), commence: texteDe(l).includes('Commencé'),
+  }));
+  const compteDe = (html) => sceneDe(html).match(/<p class="prochain__match">\s*<(?:a|strong)[^>]*>([^<]+)</)?.[1];
+  // Trente minutes après le premier coup d’envoi de la liste : sans bar (la semaine enregistrée), puis avec des bars (le scénario).
+  const reglages = { sansBar: { source: `capture:${CAPTURE}`, contenu: chargerLeContenu(racine) }, avecBars: { source: `scenario:${SCENARIO}`, contenu: contenuDuScenario() } };
+  for (const etat of ['sansBar', 'avecBars']) {
+    const avant = lignes(pageDe(etat, CHEMINS[10]));
+    expect(compteDe(pageDe(etat, CHEMINS[10])), `${etat}, avant`).toBe(avant[0].match);
+    expect(avant.filter((l) => l.commence), `${etat}, avant`).toEqual([]);
+    const site = await construireEnMemoire({ ...reglages[etat], racine, maintenant: avant[0].debut + 30 * 60_000 });
+    const pendant = lignes(pageA(site, CHEMINS[10]));
+    expect(compteDe(pageA(site, CHEMINS[10])), `${etat}, pendant`).toBe(pendant[0].match);
+    if (etat === 'sansBar') {
+      expect(pendant.filter((l) => l.commence || l.debut <= avant[0].debut), 'sans bar').toEqual([]);
+    } else {
+      expect(pendant.map((l) => l.commence), 'les soirées commencées ferment la liste').toEqual([...pendant].map((l) => l.commence).sort((a, b) => a - b));
+      expect(pendant.at(-1)).toMatchObject({ match: avant[0].match, commence: true });
+      const paris = lignes(pageA(site, PARIS));
+      expect(paris[0].commence, 'Paris : la première ligne est à venir').toBe(false);
+      expect(paris.at(-1).commence, 'Paris : la dernière a commencé').toBe(true);
+    }
+  }
 });
 
 // Paris tel qu’il est : deux arrondissements qui partagent une rue ou la Seine ; et ceux qui ne se touchent qu’à un carrefour
@@ -234,24 +252,39 @@ test.describe('le plan de Paris', () => {
       expect([...new Set(lus.map((l) => `${l.encre} ${l.opacite}`))], 'la même encre, pleine, partout').toEqual(['rgb(20, 21, 31) 1']);
       expect(Math.min(...lus.map((l) => l.taille)), 'le plus petit numéro').toBeGreaterThanOrEqual(corps);
       expect(lus.filter((l) => !l.ecran).map((l) => l.dit), 'une pièce qui sort de l’écran').toEqual([]);
-      // Aucune pièce ne passe sur un mot, ni à moins de 14 px sur sa ligne (la hauteur d’une capitale autour de son milieu) ; et rien ne
-      // se pose sur le bouton.
-      const couverts = await onglet.evaluate(() => {
-        const pieces = [...document.querySelectorAll('.trou')].map((t) => [t, t.getScreenCTM().inverse()]);
-        const surUnePiece = (x, y) => pieces.some(([t, vers]) => t.isPointInFill(new DOMPoint(x, y).matrixTransform(vers)));
-        const mots = [...document.querySelectorAll('.titre__h > span, .scene__phrase, .scene__verite, .scene__bouton, .scene__etat, .entete a')].filter((n) => n.checkVisibility()).flatMap((n) => {
-          const plage = document.createRange();
-          plage.selectNodeContents(n);
-          const capitale = parseFloat(getComputedStyle(n).fontSize) * 0.36;
-          return [...plage.getClientRects()].filter((r) => r.width > 4 && r.top < innerHeight).flatMap((r) => Array.from({ length: 25 }, (_, i) => r.left - 14 + ((r.width + 28) * i) / 24)
-            .flatMap((x) => [-1, 0, 1].map((k) => [x, (r.top + r.bottom) / 2 + k * capitale]))).filter(([x, y]) => surUnePiece(x, y)).map(() => n.textContent.trim().slice(0, 24));
-        });
+      // Rien ne se pose sur le bouton.
+      expect(await onglet.evaluate(() => {
         const b = document.querySelector('.scene__bouton').getBoundingClientRect();
-        return [...new Set([...mots, ...[0.1, 0.5, 0.9].filter((k) => document.elementFromPoint(b.left + b.width * k, (b.top + b.bottom) / 2)?.className !== 'scene__bouton').map(() => 'le bouton')])];
-      });
-      expect(couverts, 'des mots sous le plan, ou trop près').toEqual([]);
+        return [0.1, 0.5, 0.9].map((k) => document.elementFromPoint(b.left + b.width * k, (b.top + b.bottom) / 2)?.className);
+      })).toEqual(['scene__bouton', 'scene__bouton', 'scene__bouton']);
     });
   }
+
+  // Le titre, la phrase, ce qui est vrai, la note, « Choisis ton arrondissement » et la phrase d’une pièce soulevée : pour chaque ligne, la
+  // distance au contour de pièce le plus proche. (La ville de la page en anglais a la même vérification : anglais-scenes.spec.mjs.)
+  test('aucun mot de la scène ne touche la ville : 24 px d’air de 1024 à 1920 px, 12 px au téléphone et sur une tablette', async ({ page: onglet }) => {
+    test.setTimeout(90_000);
+    for (const etat of ['sansBar', 'avecBars']) {
+      await ouvrir(onglet, etat, PARIS, { largeur: 1024, hauteur: 768 });
+      for (const [largeur, hauteur, air] of [[1024, 768, 24], [1180, 820, 24], [1280, 720, 24], [1280, 900, 24], [1366, 768, 24], [1440, 900, 24], [1536, 864, 24], [1728, 1117, 24], [1920, 1080, 24], [768, 1024, 12], [390, 844, 12], [390, 664, 12]]) {
+        await onglet.setViewportSize({ width: largeur, height: hauteur });
+        const mots = await onglet.evaluate(() => {
+          const contours = [...document.querySelectorAll('.trou')].flatMap((t) => { const m = t.getScreenCTM(); const l = t.getTotalLength(); return Array.from({ length: 120 }, (_, i) => t.getPointAtLength((l * i) / 120).matrixTransform(m)); });
+          return [...document.querySelectorAll('.titre__h > span, .scene__phrase, .scene__verite, .scene__etat, .ville__pieces .dit')].map((n) => {
+            const plage = document.createRange();
+            plage.selectNodeContents(n);
+            // Une ligne : la hauteur d’une capitale autour de son milieu.
+            const capitale = parseFloat(getComputedStyle(n).fontSize) * (n.getScreenCTM?.().a ?? 1) * 0.36;
+            const lignes = [...plage.getClientRects()].filter((r) => r.width > 4).map((r) => ({ g: r.left, d: r.right, h: (r.top + r.bottom) / 2 - capitale, b: (r.top + r.bottom) / 2 + capitale }));
+            const air = Math.min(...lignes.flatMap((r) => contours.map((c) => Math.hypot(Math.max(r.g - c.x, 0, c.x - r.d), Math.max(r.h - c.y, 0, c.y - r.b)))));
+            return { dit: n.textContent.trim().slice(0, 40), lignes: lignes.length, air: Math.round(air) };
+          });
+        });
+        expect(mots.length, 'le titre, la phrase, la vérité, la note, l’invitation, une phrase par pièce').toBe(26);
+        expect(mots.filter((m) => !m.lignes || m.air < air), `${etat}, ${largeur} × ${hauteur} : moins de ${air} px d’air`).toEqual([]);
+      }
+    }
+  });
 
   test('dès la première image, avant que la vague passe : chaque numéro est déjà à l’encre pleine, dans sa pièce', async ({ page: onglet }) => {
     await ouvrir(onglet, 'sansBar', PARIS, { calme: false });

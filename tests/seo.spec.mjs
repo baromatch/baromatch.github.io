@@ -21,7 +21,7 @@ const duDepot = (...morceaux) => path.join(racine, ...morceaux);
 
 // Les règles maison des pages déjà en ligne. pour-les-bars.html suit le contrat commun ci-dessous.
 const TITRES_CHOISIS = {
-  '/': 'Baromatch — Trouve un bar qui diffuse ton match, à Paris',
+  '/': 'Voir le match de foot au bar, à Paris : l’appli Baromatch',
   '/boutique.html': 'La boutique Baromatch — pièces pour les soirs de match',
 };
 const PAGES_MAISON = ['/', '/boutique.html', '/cgu.html', '/confidentialite.html', '/mentions-legales.html', '/supprimer-mon-compte.html', '/presse.html', '/a-propos.html', '/comment-on-choisit-les-bars.html', '/trouver-un-bar-qui-diffuse-le-match.html', '/testeurs-android.html'];

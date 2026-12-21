@@ -23,8 +23,8 @@
    formulaire, et efface le secours. Sans JavaScript, le <noscript> de la tête charge la feuille, le formulaire reste
    caché et le secours reste là ; si ce script-ci ne se charge pas, de même.
 
-   Ce que pour-les-bars.html doit avoir : ce script en defer, seul ; pour-les-bars.css dans un <noscript> de la tête,
-   nulle part ailleurs (tests/pour-les-bars.spec.mjs le vérifie). */
+   pour-les-bars.html a ce script en defer, seul, et pour-les-bars.css dans un <noscript> de la tête, nulle part
+   ailleurs (tests/pour-les-bars.spec.mjs). */
 
 (function () {
   "use strict";
@@ -42,8 +42,7 @@
 
   var FEUILLE = "/pour-les-bars.css";
   var SCRIPT = "/pour-les-bars.js";
-  // Le formulaire s’affiche en 3 s environ sur une 4G lente (2,95 s mesurés) : au-delà de 12 s après que l’amorce lui a
-  // pris sa place, on ne fait plus attendre une carte vide.
+  // Le formulaire s’affiche en 3 s environ sur une 4G lente : au-delà de 12 s, on ne fait plus attendre une carte vide.
   var ATTENTE_MS = 12000;
   // Le premier affichage arrive bien avant sur la page normale : ce délai ne joue que s’il n’est jamais signalé.
   var SANS_AFFICHAGE_MS = 3000;
@@ -68,15 +67,18 @@
   function montrerLaSuite() { page.removeAttribute("data-attente"); }
 
   // Rechargée au milieu, ou rouverte par le téléphone, la page change de hauteur à l’arrivée de sa feuille, et le navigateur
-  // se trompe de place : elle note la sienne en partant et y revient, sauf si le visiteur a déjà bougé.
+  // se trompe de place : elle note la sienne quand le défilement se pose (une fois la page quittée, Chrome ne note plus rien)
+  // et y revient, sauf si le visiteur a déjà bougé.
   var navigation = window.performance && performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
   var place = navigation && /reload|back/.test(navigation.type) && window.history.state ? window.history.state.y : 0;
   ["wheel", "touchstart", "keydown"].forEach(function (geste) {
     window.addEventListener(geste, function () { place = 0; }, { passive: true, once: true });
   });
-  ["pagehide", "visibilitychange"].forEach(function (depart) {
-    window.addEventListener(depart, function () { window.history.replaceState({ y: window.scrollY }, ""); });
-  });
+  var pose = 0;
+  window.addEventListener("scroll", function () {
+    window.clearTimeout(pose);
+    pose = window.setTimeout(function () { window.history.replaceState({ y: window.scrollY }, ""); }, 200);
+  }, { passive: true });
   page.setAttribute("data-attente", "");
   window.setTimeout(montrerLaSuite, SANS_FEUILLE_MS);
 

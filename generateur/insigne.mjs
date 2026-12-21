@@ -229,7 +229,8 @@ export const partagerLesDessins = (html) => {
 };
 // Le chemin inverse : chaque <use> de la planche redevient le dessin qu’il reprend, à sa place, et la planche s’en va.
 export const deplierLesDessins = (html) => {
-  const planche = /\n?<svg class="planche" width="0" height="0" aria-hidden="true" focusable="false">([\s\S]*?)<\/svg>/.exec(html);
+  // La planche des insignes, celle qui a des <symbol> : une page d’affiches a aussi la planche de ses trames (deux-encres.mjs).
+  const planche = /\n?<svg class="planche" width="0" height="0" aria-hidden="true" focusable="false">(<symbol[\s\S]*?)<\/svg>/.exec(html);
   if (!planche) return html;
   const dessins = new Map([...planche[1].matchAll(/<symbol id="([^"]+)" viewBox="[^"]+" overflow="visible">([\s\S]*?)<\/symbol>/g)].map(([, id, d]) => [id, d]));
   return html.replace(planche[0], '').replace(DESSIN, (tout, classe, largeur, hauteur, l, h, dedans) => {

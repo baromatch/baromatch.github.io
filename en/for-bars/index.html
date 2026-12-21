@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- La page des bars en anglais : la même page, le même formulaire, le même serveur que pour-les-bars.html (tests/for-bars-en.spec.mjs). Le style du premier écran est le sien, octet pour octet ; son empreinte est dans la politique. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-+Hg6zPmBbuz7JFiV+vGSMsAaR/So7816LRkYvS8wtPY='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-CP+ic9h0Qf7tvOCYoXctRwjBQSop8uHOF3IvTHyFS80='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>Match nights, your bar on Baromatch — For bars</title>
 <meta name="description" content="Baromatch shows your bar to fans looking for where to watch the match, and holds their places. Free while we launch. Request to join.">
 <meta name="robots" content="max-image-preview:large">
@@ -29,6 +29,7 @@
 .pour-bars .feuille:not(.carte-formulaire) { margin-block: 0; }
 .pour-bars[data-attente] > :not(.scene, .contact), .devanture--nuit :is(.devanture__allumee, text) { opacity: 0; }
 .heures { padding: 0; list-style: none; }
+.pour-bars .nappe { background-image: none; }
 .pour-bars :is(.scene, .nappe, .contact) { --texte: #F7F7F9; --texte-doux: rgba(247, 247, 249, 0.84); --focus: var(--ambre); color-scheme: dark; color: var(--texte); }
 .pour-bars :is(.scene, .nappe, .contact) a:not(.capsule) { color: inherit; }
 .pour-bars :is(.nappe__titre, .chap h2, .manchette) { font-size: calc(min(9vw, 4.25rem, 5vw + 1rem) + (1rem - 16px)); font-stretch: 100%; font-variation-settings: "opsz" 72; line-height: 0.98; letter-spacing: -0.035em; }
@@ -66,7 +67,7 @@
   .ouverture-bars__confiance { gap: 6px; margin-top: 22px; font-size: 1.0625rem; }
   .pour-bars .veillee { padding-top: 104px; }
 }
-.contact { position: relative; padding: 56px 0 72px; background: var(--nuit); }
+.contact { position: relative; scroll-margin-top: -4px; padding: 56px 0 72px; background: var(--nuit); }
 .contact .devanture { --texte: var(--nuit); }
 .carte-formulaire { --texte: var(--nuit); --texte-doux: #3D404D; --texte-discret: #5C5F6B; --focus: var(--nuit); position: relative; z-index: 1; container-type: inline-size; margin: -9.5rem calc(5px - var(--gouttiere)) 0; width: auto; padding: 14px 18px 26px; color-scheme: light; }
 @media (min-width: 720px) { .contact { padding: 88px 0 104px; } .carte-formulaire { padding: 20px 36px 36px; } }
@@ -287,7 +288,7 @@
 <h3 class="outil__titre">The door</h3>
 <p>The fan shows a pass, you aim at it, it’s checked. You see a nickname and a number of people, never an e-mail address.</p>
 <p>No hand free? The fan can also scan your bar’s QR code.</p>
-<label class="outil__bouton" for="scan"><span class="outil__avant">Scan a pass</span><span class="outil__retour">Back to the scanner</span></label>
+<label class="outil__bouton" for="scan"><span class="outil__avant">Scan a pass</span><span class="outil__retour">Scan another</span></label>
 </div>
 </div>
 <div class="outil outil--console">

@@ -4,10 +4,9 @@
 // - la pile du premier écran : le sous-bock de la marque, celui de l’image de partage (generateur/images/affiches/), et
 //   dessus celui du soir, que accueil-nuit.js remplit avec le prochain coup d’envoi écrit par le robot (ses deux disques,
 //   son heure, son nom, les couleurs de son tour) ; seule l’encre est dessinée, le carton est une photo (accueil-nuit.css) ;
-// - le plan de Paris de « Ta soirée, heure par heure » : les vingt arrondissements (contenu/plan-paris.json, celui des
-//   pages générées), la Seine, les îles, et les quinze arrondissements qui s’allument, d’une lumière crème, jamais ambre :
-//   c’est un exemple, et l’ambre reste au visiteur ;
-// - les colonnes de lumière debout sur ces arrondissements, et leur place dans la feuille de style.
+// - la ville de « Ta soirée, heure par heure » : Paris en carton, celui de la page de Paris (contenu/paris-carton.json) ; les
+//   quinze arrondissements qui s’allument, d’une lumière crème, jamais ambre : c’est un exemple, et l’ambre reste au visiteur ;
+// - la place et le contour de chacun, dans la feuille de style.
 // (L’album, lui, est un film depuis le « oui » du propriétaire, le même soir : img/film-3d/album-1x1.)
 // Et, depuis le même soir, les deux listes du guide « Comment trouver un bar qui diffuse le match » : ses clubs, en disques, et
 // ses compétitions, celles de contenu/suivre.json, dans leur ordre (le pied de chaque page a les mêmes).
@@ -17,9 +16,9 @@ import path from 'node:path';
 import { DOSSIER_GENERATEUR } from './contenu.mjs';
 import { insigne } from './insigne.mjs';
 import { echapper } from './texte.mjs';
+import { HAUTEUR, LARGEUR, numeroDans, rangDe } from './ville-en-carton.mjs';
 
 const lireLeContenu = (fichier) => JSON.parse(readFileSync(path.join(DOSSIER_GENERATEUR, 'contenu', fichier), 'utf8'));
-const GEO = lireLeContenu('plan-paris.json');
 
 // Les repères : chaque objet s’écrit entre les deux siens, une fois chacun et dans cet ordre.
 export const REPERES_DES_OBJETS = {
@@ -32,10 +31,6 @@ export const REPERES_DES_OBJETS = {
 
 // L’ordre des lumières : quatre ensemble d’abord (k0), puis une à une (k1 à k11). Le récit les allume de 19:30 à 21:00.
 export const LUMIERES = [[11, 18, 6, 13], [10], [9], [5], [20], [14], [2], [19], [17], [3], [4], [12]];
-const VUE = { x: 22, y: 30, l: 970, h: 772 };
-// Les colonnes plus courtes et plus hautes, pour que la ville ait un relief.
-const COURTES = new Set([18, 5, 13, 2, 3]);
-const HAUTES = new Set([6, 20, 9]);
 
 // L’encre d’un sous-bock : un SVG de 200 unités, que la feuille de style multiplie sur la photo du carton (.encre).
 const encre = (id, { haut, bas, dedans, vivant = false }) => {
@@ -64,36 +59,25 @@ export const pileDeLAccueil = () => {
   return `<span class="pile" data-pile><span class="galet galet--marque">${marque}${lueur}</span><a class="galet galet--soir" data-sb-soir tabindex="-1" hidden>${soir}${lueur}</a></span>`;
 };
 
-// Le plan : un SVG, chaque couleur en attribut (la politique de sécurité de la page n’admet aucun style écrit dedans).
-export const planDeLaSoiree = () => {
-  const cellules = Object.entries(GEO.cells);
-  const tous = cellules.map(([n]) => `<use href="#c-a${n}"/>`).join('');
-  const lumieres = LUMIERES.flatMap((groupe, k) => groupe.map((n) => {
-    const [x, y] = GEO.labels[n];
-    return `<g class="q k${k} q${n}"><use href="#c-a${n}" fill="url(#c-lu)"/><use href="#c-a${n}" fill="url(#c-fen)"/><circle cx="${x}" cy="${y}" r="34" fill="url(#c-pt)"/></g>`;
-  })).join('');
-  const defs = cellules.map(([n, d]) => `<path id="c-a${n}" d="${d}"/>`).join('')
-    + '<pattern id="c-nuit" width="38" height="38" patternUnits="userSpaceOnUse" patternTransform="rotate(24)"><circle cx="6" cy="9" r="1.6" fill="#FFE9C2" fill-opacity=".5"/><circle cx="25" cy="4" r="1.1" fill="#FFE9C2" fill-opacity=".34"/><circle cx="17" cy="23" r="1.4" fill="#FFD9A0" fill-opacity=".42"/><circle cx="33" cy="30" r="1" fill="#FFE9C2" fill-opacity=".3"/></pattern>'
-    + '<pattern id="c-fen" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(24)"><circle cx="4" cy="5" r="1.9" fill="#FFF3DA"/><circle cx="15" cy="3" r="1.3" fill="#FFE2B0" fill-opacity=".8"/><circle cx="10" cy="14" r="1.7" fill="#FFF3DA" fill-opacity=".9"/><circle cx="19" cy="18" r="1.2" fill="#FFD9A0" fill-opacity=".8"/></pattern>'
-    + '<radialGradient id="c-lu" cx=".5" cy=".5" r=".75"><stop offset="0" stop-color="#FFE6B8" stop-opacity=".66"/><stop offset=".5" stop-color="#FFD9A0" stop-opacity=".24"/><stop offset="1" stop-color="#FFD9A0" stop-opacity=".07"/></radialGradient>'
-    + '<radialGradient id="c-pt"><stop offset="0" stop-color="#FFF6E4"/><stop offset=".35" stop-color="#FFE9C2" stop-opacity=".6"/><stop offset="1" stop-color="#FFE2B0" stop-opacity="0"/></radialGradient>'
-    + '<radialGradient id="c-a"><stop offset="0" stop-color="#17B3A2" stop-opacity=".5"/><stop offset="1" stop-color="#0F8B7E" stop-opacity="0"/></radialGradient>'
-    + '<radialGradient id="c-b"><stop offset="0" stop-color="#6A70F0" stop-opacity=".55"/><stop offset="1" stop-color="#3A3FA8" stop-opacity="0"/></radialGradient>'
-    + `<clipPath id="c-paris"><path d="${GEO.bound}"/></clipPath>`;
-  const svg = `<svg class="carte" viewBox="${VUE.x} ${VUE.y} ${VUE.l} ${VUE.h}" width="${VUE.l}" height="${VUE.h}" aria-hidden="true" focusable="false"><defs>${defs}</defs>`
-    + `<path class="carte__sol" d="${GEO.bound}"/><g clip-path="url(#c-paris)"><g class="carte__halos"><ellipse cx="300" cy="500" rx="420" ry="360" fill="url(#c-a)"/><ellipse cx="800" cy="330" rx="420" ry="360" fill="url(#c-b)"/></g>`
-    + `<rect x="${VUE.x}" y="${VUE.y}" width="${VUE.l}" height="${VUE.h}" fill="url(#c-nuit)"/><g class="carte__lum">${lumieres}</g>`
-    + `<path class="carte__seine" d="${GEO.seineExt}"/><path class="carte__reflet" d="${GEO.seineExt}"/><path class="carte__ile" d="${GEO.cite}"/><path class="carte__ile" d="${GEO.stlouis}"/></g>`
-    + `<g class="carte__joints" clip-path="url(#c-paris)">${tous}</g><g class="carte__arrs">${tous}</g><path class="carte__bord" d="${GEO.bound}"/></svg>`;
-  const rais = LUMIERES.flatMap((groupe, k) => groupe.map((n) => `<i class="rai r${n} k${k}"></i>`)).join('');
-  return `${svg}\n${rais}`;
+// Paris en carton (ville-en-carton.mjs, la photo est dans la feuille) : la lumière de chaque arrondissement qui s’allume est une
+// pièce de carton éclairée du dedans, crème, à sa place exacte sur la photo ; son numéro est imprimé dessus.
+const PIECES = lireLeContenu('paris-carton.json').arrondissements;
+const sommets = (n) => { const v = PIECES[n].haut.match(/-?\d+(?:\.\d+)?/g).map(Number); return Array.from({ length: v.length / 2 }, (_, i) => [v[2 * i], v[2 * i + 1]]); };
+const cadreDe = (n) => {
+  const [x, y] = [0, 1].map((k) => sommets(n).map((p) => p[k]));
+  return { x: Math.min(...x), y: Math.min(...y), l: Math.max(...x) - Math.min(...x), h: Math.max(...y) - Math.min(...y) };
 };
+export const planDeLaSoiree = () => LUMIERES.flatMap((groupe, k) => groupe.map((n) => `<i class="rai r${n} k${k}"><b>${n}<sup>${rangDe(n)}</sup></b></i>`)).join('');
 
-// La place de chaque colonne sur le plan, en pour cent de sa boîte (le centre de l’arrondissement, celui de son nom).
+// Leur place et leur contour : en pour cent de la ville, puis de la pièce ; le numéro, aussi grand que sa pièce le permet. Le
+// visiteur a la place du 11e : .toi prend son cadre et son contour.
+const pc = (v, total) => `${Number(((v / total) * 100).toFixed(1))}%`;
 export const raisDeLaSoiree = () => LUMIERES.flat().map((n) => {
-  const [x, y] = GEO.labels[n];
-  const hauteur = COURTES.has(n) ? ' height: 26em; margin-top: -26em;' : HAUTES.has(n) ? ' height: 36em; margin-top: -36em;' : '';
-  return `.r${n} { left: ${(((x - VUE.x) / VUE.l) * 100).toFixed(1)}%; top: ${(((y - VUE.y) / VUE.h) * 100).toFixed(1)}%;${hauteur} }`;
+  const { x, y, l, h } = cadreDe(n);
+  const contour = sommets(n).filter((p, i, tous) => !i || Math.hypot(p[0] - tous[i - 1][0], p[1] - tous[i - 1][1]) > 3).map((p) => `${pc(p[0] - x, l)} ${pc(p[1] - y, h)}`).join(',');
+  const place = numeroDans(n, sommets(n), { marge: 12, max: 58 });
+  const boite = `.r${n}${n === 11 ? ', .toi--halo' : ''} { left: ${pc(x, LARGEUR)}; top: ${pc(y, HAUTEUR)}; width: ${pc(l, LARGEUR)}; height: ${pc(h, HAUTEUR)}; --piece: polygon(${contour}); }`;
+  return `${boite}\n.r${n} b { left: ${pc(place.x - x, l)}; top: ${pc(place.y - place.corps * 0.33 - y, h)}; font-size: ${Number((place.corps / 10).toFixed(1))}em; }`;
 }).join('\n');
 
 // Les deux listes du guide. Le disque d’un club est le petit dessin de l’appli (son code se lit), que documents.css montre à

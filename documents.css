@@ -30,8 +30,8 @@
 .etapes p { margin: 0; }
 .etapes p > strong:first-child { display: block; margin-bottom: 2px; }
 
-/* La table passe sous deux feuilles, avec un voile : le blanc s’y lit à 4,5:1. */
-.feuille + .nappe { margin-top: -120px; padding: 158px 0 118px; background-image: linear-gradient(var(--nuit), rgba(10, 11, 16, 0.3) 150px, rgba(10, 11, 16, 0.3) calc(100% - 130px), var(--nuit)), url(/img/carton/table.webp); background-image: linear-gradient(var(--nuit), rgba(10, 11, 16, 0.3) 150px, rgba(10, 11, 16, 0.3) calc(100% - 130px), var(--nuit)), image-set(url(/img/carton/table.avif) type("image/avif"), url(/img/carton/table.webp) type("image/webp")); background-position: 50% 50%; background-size: 100% 100%, max(150vw, 1300px); }
+/* La table revient entre deux feuilles : elle passe dessous, en haut comme en bas, et sort de la nuit (un voile : le blanc s’y lit). */
+.feuille + .nappe { margin-top: -120px; padding: 158px 0 118px; background: linear-gradient(var(--nuit), rgba(10, 11, 16, 0.3) 150px, rgba(10, 11, 16, 0.3) calc(100% - 130px), var(--nuit)), radial-gradient(max(78vw, 620px) 70% at 48% 46%, rgba(10, 11, 16, 0), rgba(10, 11, 16, 0.42) 60%, rgba(10, 11, 16, 0.9)), var(--bois) 50% 30% / var(--planche) auto var(--nuit); }
 .nappe + .feuille { margin-top: -58px; }
 .feuille + .feuille { margin-top: -18px; }
 
@@ -85,12 +85,14 @@
 .p-guide .titre__h span:nth-child(2) { margin: 0.02em 0 0.05em; font-size: 48.4cqi; }
 .p-guide .titre__h span:nth-child(3) { font-size: 15.6cqi; }
 .p-guide .scene__phrase { margin-top: 14px; }
-.rue { --reste: 534px; --h: 1; --l: max(50vw, min(150cqw, 160cqh)); --haut: -0.145; --bx: -0.055; --bl: 0.55; --bh: 0.26; margin-top: 16px; }
+.rue { --reste: 534px; --h: 1; --l: max(50vw, min(150cqw, 168cqh)); --haut: -0.145; --bx: -0.0325; --bl: 0.505; --bh: 0.232; --vt: 0.392; --rt: 0.737; --ey: 0.3325; --es: 0.062; margin-top: 16px; }
 .rue img { top: calc(var(--l) * var(--haut)); }
+/* L’enseigne du seul bar qui passe le match : des lettres claires, sur le carton. */
+.rue__enseigne { position: absolute; z-index: 2; left: calc(50% + var(--l) * var(--bx)); top: calc(var(--l) * (var(--haut) + var(--ey) * var(--h))); margin: 0; color: var(--blanc-nuit); font-size: calc(var(--l) * var(--es)); font-weight: 800; font-stretch: 84%; font-variation-settings: "opsz" 96; line-height: 1; letter-spacing: -0.01em; white-space: nowrap; transform: translate(-50%, -50%); }
 /* Ses vitres éteintes, puis sa route sans lumière : elles s’effacent quand il s’allume. */
 .rue::before, .rue::after { content: ""; position: absolute; z-index: 1; left: calc(50% + var(--l) * var(--bx)); opacity: 0; mix-blend-mode: multiply; transform: translateX(-50%); pointer-events: none; }
-.rue::before { top: calc(var(--l) * (var(--haut) + 0.445 * var(--h))); width: calc(var(--l) * var(--bl)); height: calc(var(--l) * var(--bh)); background: #272A38; box-shadow: 0 0 calc(var(--l) * 0.012) calc(var(--l) * 0.008) #272A38; }
-.rue::after { top: calc(var(--l) * (var(--haut) + 0.74 * var(--h))); width: calc(var(--l) * var(--bl) * 1.7); height: calc(var(--l) * 0.26 * var(--h)); background: radial-gradient(50% 100% at 50% 0, #1B1E2B 62%, rgba(27, 30, 43, 0)); }
+.rue::before { top: calc(var(--l) * (var(--haut) + var(--vt) * var(--h))); width: calc(var(--l) * var(--bl)); height: calc(var(--l) * var(--bh)); background: #272A38; box-shadow: 0 0 calc(var(--l) * 0.012) calc(var(--l) * 0.008) #272A38; }
+.rue::after { top: calc(var(--l) * (var(--haut) + var(--rt) * var(--h))); width: calc(var(--l) * var(--bl) * 1.8); height: calc(var(--l) * 0.26 * var(--h)); background: radial-gradient(50% 100% at 50% 0, #1B1E2B 62%, rgba(27, 30, 43, 0)); }
 
 /* Un chiffre de deux lignes de titre. */
 .numero { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.3em; }
@@ -139,8 +141,8 @@
 .refus strong { display: block; margin: 0 0 6px; color: var(--nuit); font-size: min(1.875rem, 11.6vw); font-weight: 800; line-height: 1; letter-spacing: -0.03em; text-wrap: balance; }
 .refus li { color: var(--texte-doux); }
 
-/* Capitaines : la lampe est sur le brassard. */
-.p-capitaines .scene__fixe { background-position: 50% -34%; }
+/* ---------- « Capitaine Baromatch » : le brassard, sous la lampe ; ce qu’on ne demande jamais, sur une bande de nuit ---------- */
+.p-capitaines .scene__fixe { --lampe: 50% 56%; }
 .p-capitaines .titre__h span:nth-child(1) { font-size: 32.5cqi; }
 .p-capitaines .titre__h span:nth-child(2) { font-size: 27.75cqi; }
 .titre__h small { display: block; margin-top: 12px; font-size: 1.25rem; font-weight: 700; font-stretch: 100%; font-variation-settings: normal; line-height: 1.22; letter-spacing: -0.01em; text-wrap: balance; }
@@ -160,9 +162,11 @@
   .maquette__photo { animation: tourner 0.6s var(--pose) 0.05s both; }
   @media (max-width: 899px) { @container style(--gros: 0) { .maquette__photo { animation: none; } } }
   .rue::before, .rue::after { animation: allumer 1.3s linear both; }
+  .rue__enseigne { animation: eclairer 1.3s linear both; }
 }
 @keyframes appuyer { from { transform: translateY(-1.6%) scale(1.045) rotate(-1.6deg); } }
 @keyframes allumer { 0%, 38% { opacity: 1; } 43% { opacity: 0.25; } 50% { opacity: 0.8; } 100% { opacity: 0; } }
+@keyframes eclairer { 0%, 38% { opacity: 0.16; } 43% { opacity: 0.85; } 50% { opacity: 0.35; } }
 @keyframes tourner { from { transform: translateY(-2.4%) scale(1.06) rotate(1deg); } }
 
 /* Le texte à 150 % et plus : un chiffre passe au-dessus de sa ligne. */
@@ -197,7 +201,7 @@
   .p-guide .titre__h { margin: 0; font-size: 11.6cqi; }
   .p-guide .titre__h span:nth-child(n) { margin: 0; font-size: inherit; }
   .p-guide .titre__h span:nth-child(-n+2) { display: inline; }
-  .rue { --h: 0.5; --l: max(52vw, min(108vw, 260cqh)); --haut: -0.035; --bx: 0.09; --bl: 0.235; --bh: 0.133; grid-area: 2 / 1 / 3 / 3; min-height: 230px; margin: 22px calc((100% - 100vw) / 2) 0; }
+  .rue { --h: 0.5; --l: max(52vw, min(108vw, 262cqh)); --haut: -0.012; --bx: 0.0865; --bl: 0.228; --bh: 0.107; --vt: 0.437; --rt: 0.751; --ey: 0.385; --es: 0.028; grid-area: 2 / 1 / 3 / 3; min-height: 230px; margin: 22px calc((100% - 100vw) / 2) 0; }
   .p-guide .scene__phrase { grid-area: 3 / 2; place-self: center end; width: 13.5em; margin: 0; padding: 0; }
   .p-guide .scene__mots { grid-area: 3 / 1; padding: 0; }
 

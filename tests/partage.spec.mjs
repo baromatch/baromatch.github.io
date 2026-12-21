@@ -230,9 +230,10 @@ test.describe('les affiches', () => {
       // Des formes et des mots : aucune image, aucun lien, rien d’un autre site.
       for (const calque of [dessin.encre, dessin.lumiere, dessin.lettres].filter(Boolean)) expect(calque, p.chemin).not.toMatch(/<image|https?:\/\/(?!www\.w3\.org)|href="(?!#)/);
       if (p.type === 'match') {
-        // Un match : l’heure, les deux noms, le jour, les bars (la plus longue phrase qui reste lisible), et rien d’autre.
+        // Un match : l’heure et son « h », les deux noms, le jour, les bars (la plus longue phrase qui reste lisible), et rien d’autre.
         const { milieu, titre, jour, bars } = plat(p.carte);
-        const attendus = (bars?.suites ?? [null]).map((suite) => [...milieu, ...titre, ...jour, ...(suite ? [bars.nombre, suite] : [])].join(' '));
+        const heure = milieu.every((t) => /^\d+$/.test(t)) ? ['h'] : [];
+        const attendus = (bars?.suites ?? [null]).map((suite) => [...milieu, ...heure, ...titre, ...jour, ...(suite ? [bars.nombre, suite] : [])].join(' '));
         expect(attendus, p.chemin).toContain(texteDessine(dessin).replaceAll(' · ', ' '));
         continue;
       }
@@ -306,7 +307,9 @@ test.describe('les affiches', () => {
       const texte = decoder(m[5]);
       const [gauche, droite] = [x + titre.blanc(texte, taille), x + titre.largeur(texte, taille, serre)];
       const [haut, bas] = [base - 0.66 * taille, base + (/[gjpqyç,;&@()]/.test(texte) ? 0.14 * taille : 0)];
-      return { texte, taille, gauche, droite, haut, bas, zones: [...new Set([[gauche, haut], [droite, haut], [gauche, bas], [droite, bas]].map(([px, py]) => zone(px, py)))].sort() };
+      // Un « h » : sa hampe, à gauche, monte plus haut que sa jambe ; il lui faut 10 px d’air de chaque côté.
+      const coins = texte === 'h' ? [[gauche - 10, base - 0.69 * taille], [gauche + 0.17 * taille, base - 0.69 * taille], [droite + 10, base - 0.42 * taille], [gauche - 10, bas], [droite + 10, bas]] : [[gauche, haut], [droite, haut], [gauche, bas], [droite, bas]];
+      return { texte, taille, gauche, droite, haut, bas, zones: [...new Set(coins.map(([px, py]) => zone(px, py)))].sort() };
     });
     const [, x, y, large, bord] = svg.match(/<svg x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)" viewBox="0 0 1122 220">/).map(Number);
     const logo = { gauche: x + (24 / 1122) * large, droite: x + (1098 / 1122) * large, haut: y + (18 / 220) * bord, bas: y + (150 / 220) * bord };
@@ -338,9 +341,18 @@ test.describe('les affiches', () => {
       const { mots, logo, points } = lireLAffiche(svg);
       const fautes = [];
       const exiger = (vrai, faute) => { if (!vrai) fautes.push(faute); };
-      // Dans l’ordre du dessin : le milieu (deux lignes), les noms, le jour, les bars.
+      // Dans l’ordre du dessin : le milieu (deux lignes, et le « h » d’une heure), les noms, le jour, les bars.
       const milieu = mots.slice(0, 2);
-      const suite = mots.slice(2);
+      const uneHeure = milieu.every((m) => /^\d+$/.test(m.texte));
+      exiger((mots[2].texte === 'h') === uneHeure, 'une heure, et elle seule, porte son « h »');
+      const suite = mots.slice(uneHeure ? 3 : 2);
+      if (uneHeure) {
+        const [h, nombre] = [mots[2], milieu[0]];
+        exiger(h.zones.join() === 'nuit', `le « h » sur ${h.zones}`);
+        exiger(h.gauche - nombre.droite >= 6 && h.gauche - nombre.droite <= 24 && Math.abs(h.bas - 0.69 * h.taille - nombre.haut) < 3, 'le « h » est en haut à droite du premier nombre');
+        exiger(h.taille / 4 >= 32, `le « h » : ${h.taille / 4} px`);
+        exiger(!suite.some((m) => seCroisent(h, m)), 'le « h » touche un mot');
+      }
       const jour = suite.filter((m) => m.zones.join() === 'nuit');
       const bars = suite.filter((m) => m.zones.join() === 'exterieur' && m.bas < 200);
       const noms = suite.filter((m) => !jour.includes(m) && !bars.includes(m));
@@ -387,7 +399,7 @@ test.describe('les affiches', () => {
   });
 
   test('l’affiche d’un match : un long nom se coupe entre deux mots, ou après un trait d’union ; il reste entier', () => {
-    const nomsDe = (a, b) => lireLAffiche(afficheAEncres(matchDe(a, b))).mots.slice(2, -1).map((m) => m.texte);
+    const nomsDe = (a, b) => lireLAffiche(afficheAEncres(matchDe(a, b))).mots.slice(3, -1).map((m) => m.texte);
     expect(nomsDe(club('Lens', 'rc-lens'), club('PSG', 'paris-saint-germain'))).toEqual(['Lens', 'PSG']);
     expect(nomsDe(...LONGS[0])).toEqual(['Brighton &', 'Hove Albion', 'Nottingham', 'Forest']);
     expect(nomsDe(...LONGS[1])).toEqual(['Royale Union', 'Saint-Gilloise', 'Borussia', 'Mönchengladbach']);
@@ -395,7 +407,7 @@ test.describe('les affiches', () => {
     expect(nomsDe(...LONGS[3])).toEqual(['Saint-', 'Étienne', 'Real Racing Club', 'de Santander']);
     // Deux noms d’un même match gardent un air de famille : le plus grand ne fait pas le double de l’autre.
     for (const [a, b] of [[club('OM'), club('Borussia Mönchengladbach')], [club('PSG'), club('Wolverhampton Wanderers')]]) {
-      const tailles = lireLAffiche(afficheAEncres(matchDe(a, b))).mots.slice(2, -1).map((m) => m.taille);
+      const tailles = lireLAffiche(afficheAEncres(matchDe(a, b))).mots.slice(3, -1).map((m) => m.taille);
       expect(Math.max(...tailles) / Math.min(...tailles)).toBeLessThan(2);
     }
   });

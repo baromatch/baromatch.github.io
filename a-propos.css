@@ -51,10 +51,9 @@
 .apropos__entrees { display: flex; flex-wrap: wrap; align-items: end; gap: 6px 20px; margin: 14px 0 0; padding: 0; list-style: none; }
 .apropos__entrees li { display: grid; justify-items: start; }
 .apropos__entrees li:first-child { flex: 1 0 100%; }
-.apropos__entrees li:first-child .apropos__qui { display: none; }
-.apropos__entrees .scene__bouton { margin: 0; }
+.apropos__entrees .scene__bouton { margin: 5px 0 0; }
 .apropos__entrees a:not(.scene__bouton) { display: block; padding: 5px 0; color: inherit; line-height: 1.2; text-decoration: none; }
-.apropos__qui { display: block; color: rgba(247, 247, 249, 0.82); font-size: 0.875rem; line-height: 1.3; }
+.apropos__qui { display: block; color: rgba(247, 247, 249, 0.88); font-size: 0.875rem; font-weight: 600; line-height: 1.3; }
 .apropos__quoi { font-weight: 700; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.2em; }
 .apropos__entrees a:hover .apropos__quoi { text-decoration-thickness: 3px; }
 .porte :focus-visible { outline: 3px solid var(--blanc-nuit); outline-offset: 3px; }
@@ -140,6 +139,10 @@
   .apropos__mots .scene__phrase { max-width: 30em; font-size: 1.1875rem; }
   .apropos__entrees { gap: 10px clamp(18px, 2.2vw, 32px); width: max-content; max-width: 48vw; margin-top: 24px; }
   .apropos__entrees li:first-child { flex: none; }
+  /* Trois portes : à qui elle est, sur une ligne ; ce qu’elle ouvre, au milieu de la hauteur du bouton. */
+  .apropos__entrees { align-items: start; }
+  .apropos__entrees a:not(.scene__bouton) { padding: 0; }
+  .apropos__entrees .apropos__quoi { display: grid; align-items: center; min-height: 54px; margin-top: 5px; }
   .apropos__citation .manchette { max-width: 21em; }
   .apropos__ecrans { margin-top: 64px; }
 }
@@ -151,7 +154,7 @@
     /* Assez de place pour les mots et la porte dans un écran : la largeur, rapportée à la taille du texte. */
     @container apropos ((min-width: 20rem) and (max-width: 479.98px)) or ((min-width: 29rem) and (max-width: 599.98px)) or ((min-width: 37rem) and (max-width: 699.98px)) or ((min-width: 43rem) and (max-width: 895.98px)) or (min-width: 56rem) {
       /* --p : le chemin fait par la caméra, de 0 à 1 (le seuil serait contre l’œil) : 1 - --l / --fin. */
-      .porte { --arc: 26%; --s: min(57vw, 290px); --mots: calc(var(--tete) + 267px); --l: clamp(56vw, (100svh - var(--mots) - (100vw - 2 * var(--gouttiere)) * 0.423) * 1.96, min(132vw, 850px)); --fin: min(var(--l) * 2.4, max(910px, min(178vw, 1365px)), (100svh - 152px - var(--s)) * 2.4); --y: calc(46px + (100vw - 2 * var(--gouttiere)) * 0.423 + var(--l) * 0.364); --cy: calc(18px + var(--fin) * 0.2621 + max(0px, 100svh - 94px - var(--ecart) - var(--s) - var(--fin) * 0.3935) * 0.5); --dx: calc(50vw - var(--x)); --dy: calc(var(--cy) - var(--y)); --p: calc(1 - tan(atan2(var(--l), var(--fin)))); display: grid; min-height: 205vh; min-height: 205svh; view-timeline: --porte block; view-timeline-inset: 0px; }
+      .porte { --arc: 26%; --s: min(57vw, 290px); --h: 46px; --m: 245px; --l: clamp(55vw, (100svh - var(--tete) - var(--h) - var(--m) - (100vw - 2 * var(--gouttiere)) * 0.423) * 1.96, min(132vw, 850px)); --fin: min(var(--l) * 2.4, max(910px, min(178vw, 1365px)), (100svh - 152px - var(--s)) * 2.4); --y: calc(var(--h) + (100vw - 2 * var(--gouttiere)) * 0.423 + var(--l) * 0.364); --cy: calc(18px + var(--fin) * 0.2621 + max(0px, 100svh - 94px - var(--ecart) - var(--s) - var(--fin) * 0.3935) * 0.5); --dx: calc(50vw - var(--x)); --dy: calc(var(--cy) - var(--y)); --p: calc(1 - tan(atan2(var(--l), var(--fin)))); display: grid; min-height: 205vh; min-height: 205svh; view-timeline: --porte block; view-timeline-inset: 0px; }
       .porte > * { grid-area: 1 / 1; align-self: start; }
       .porte__scene { position: sticky; top: 0; height: 100vh; height: 100lvh; }
       .manchette.porte__phrase { background: none; }
@@ -173,12 +176,22 @@
       .porte__phrase span { animation-name: dire; }
       .porte__phrase span + span { animation-name: dire-ensuite; }
     }
-    /* Sous 360 px, le menu de l’en-tête est sur deux rangs, et la phrase sur quatre lignes. */
-    @media (max-width: 359px) { .porte { --mots: calc(var(--tete) + 300px); } }
+    /* --h : du haut de la scène au titre ; --m : les mots sous la porte. Un écran court les resserre, et garde le bar plus grand ;
+       sous 360 px, la phrase prend quatre lignes. */
+    @media (max-height: 720px) {
+      .porte { --h: 34px; --m: 233px; }
+      .apropos__ouverture { padding-top: 6px; }
+      .apropos__ouverture .titre__h { margin-top: 8px; }
+      .apropos__mots { margin-top: calc(var(--l) * 0.52 + 4px); }
+      .apropos__entrees { row-gap: 4px; margin-top: 10px; }
+    }
+    @media (max-width: 359px) { .porte { --m: 266px; } }
     @container apropos (min-width: 56rem) {
       .porte { --arc: 60%; --l: min(62vw, 108svh, 850px); --fin: calc(var(--l) * 1.34); --y: calc((100svh - var(--tete)) * 0.48); --cy: calc(18px + var(--fin) * 0.2621 + max(0px, 100svh - 218px - var(--ecart) - var(--fin) * 0.3935) * 0.4); }
       .manchette.porte__phrase { width: auto; margin-inline: auto; }
+      .apropos__ouverture .titre__h { margin-top: 14px; }
       .apropos__mots { margin-top: 26px; }
+      .apropos__entrees { margin-top: 24px; }
     }
   }
 }

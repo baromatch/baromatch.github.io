@@ -60,6 +60,29 @@ for (const mouvement of ['no-preference', 'reduce']) {
   });
 }
 
+// Trois portes parallèles (23 décembre 2026 : en trois secondes, on ne savait pas à qui la page parle) : le bar, le fan, la presse, chacune
+// avec à qui elle est, au-dessus de ce qu’elle ouvre. À l’ordinateur, sur un même rang.
+test('trois portes, chacune avec son nom au-dessus : « Tu tiens un bar », « Tu es fan », « Presse ou partenaire »', async ({ page }) => {
+  for (const [largeur, hauteur] of [[390, 664], [390, 844], [1366, 768], [1440, 900]]) {
+    await page.setViewportSize({ width: largeur, height: hauteur });
+    await page.goto(PAGE);
+    await page.evaluate(() => document.fonts.ready);
+    const portes = await page.$$eval('.apropos__entrees > li', (li) => li.map((e) => {
+      const nom = e.querySelector('.apropos__qui');
+      const ouvre = e.querySelector('.scene__bouton, .apropos__quoi');
+      const [n, o] = [nom, ouvre].map((x) => x.getBoundingClientRect());
+      return { nom: nom.firstChild.textContent.trim(), ouvre: ouvre.textContent.trim(), vu: nom.checkVisibility({ opacityProperty: true }), dessus: n.bottom <= o.top + 0.5, gauche: Math.abs(n.left - o.left) < 1, haut: Math.round(n.top), milieu: Math.round((o.top + o.bottom) / 2), bas: o.bottom };
+    }));
+    const ici = `${largeur} × ${hauteur}`;
+    expect(portes.map((p) => [p.nom, p.ouvre]), ici).toEqual([['Tu tiens un bar', 'Proposer mon bar'], ['Tu es fan', 'Me prévenir'], ['Presse ou partenaire', 'Logos, écrans et contact']]);
+    expect(portes.every((p) => p.vu && p.dessus && p.gauche && p.bas <= hauteur), ici).toBe(true);
+    if (largeur > 1000) {
+      expect(new Set(portes.map((p) => p.haut)).size, `${ici} : les trois noms sur une ligne`).toBe(1);
+      expect(Math.max(...portes.map((p) => p.milieu)) - Math.min(...portes.map((p) => p.milieu)), `${ici} : ce qu’elles ouvrent, à la même hauteur`).toBeLessThanOrEqual(1);
+    }
+  }
+});
+
 // ---------- Le mouvement, pas à pas ----------
 
 // Les images de la porte que l’on voit, avec leur taille à l’écran et celle de leur fichier : la salle et la façade porte ouverte,

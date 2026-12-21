@@ -10,7 +10,7 @@
 /* L’en-tête reste dans le flux (à 320 px ou texte agrandi, il prend deux rangs de plus) : la table remonte dessous. */
 .carton .entete { position: relative; }
 .scene__fixe { min-height: calc(100vh - var(--peche) - var(--tete)); min-height: calc(100svh - var(--peche) - var(--tete)); padding-top: 0; background: none; }
-.scene__fixe::before { content: ""; position: absolute; inset: -16rem 0 0; z-index: -1; background: url(/img/carton/table.webp) 50% calc(16rem - var(--tete) - 62px) / auto calc((100% - 16rem + var(--tete)) * 1.2) no-repeat; background-image: image-set(url(/img/carton/table.avif) type("image/avif"), url(/img/carton/table.webp) type("image/webp")); }
+.scene__fixe::before { content: ""; position: absolute; inset: -16rem 0 0; z-index: -1; background: radial-gradient(44vh 27vh at 34% calc(16rem - var(--tete) + 13vh), rgba(255, 226, 180, 0.13), rgba(255, 226, 180, 0)), radial-gradient(max(62vh, 47vw) 58vh at var(--lampe, 50%) calc(16rem - var(--tete) + 38vh), rgba(10, 11, 16, 0) 10%, rgba(10, 11, 16, 0.32) 42%, rgba(10, 11, 16, 0.76) 72%, var(--nuit) 100%), var(--bois) 50% -110px / var(--planche) auto var(--nuit); }
 /* --t : la taille du titre (sa seconde ligne tient la largeur) ; tout le reste de la scène se place en part de cette taille, pour
    que la ficelle passe dans la lettre à chaque largeur. --x : le trou de l’étiquette, depuis le bord gauche du titre. */
 .scene--boutique {
@@ -138,7 +138,7 @@ text.m-corde { font-size: 22px; }
 .boutique-produit__retour--erreur { color: var(--erreur); }
 
 /* Le lot de six ferme le catalogue sur la table : la vraie pièce, elle, est en carton. */
-.boutique-produit--sousbocks { z-index: 0; margin: 0 calc(-1 * var(--marge)); padding: 0 var(--marge) 56px; border: 0; background: var(--nuit) url(/img/carton/table.webp) 50% 0 / auto 130% no-repeat; background-image: image-set(url(/img/carton/table.avif) type("image/avif"), url(/img/carton/table.webp) type("image/webp")); color: var(--blanc-nuit); --texte-doux: rgba(247, 247, 249, 0.86); --erreur: #FF9C8A; --focus: var(--blanc-nuit); }
+.boutique-produit--sousbocks { z-index: 0; margin: 0 calc(-1 * var(--marge)); padding: 0 var(--marge) 56px; border: 0; background: radial-gradient(max(70vw, 520px) 78% at 50% 44%, rgba(10, 11, 16, 0.06), rgba(10, 11, 16, 0.5) 58%, var(--nuit)), var(--bois) 50% 30% / var(--planche) auto var(--nuit); color: var(--blanc-nuit); --texte-doux: rgba(247, 247, 249, 0.86); --erreur: #FF9C8A; --focus: var(--blanc-nuit); }
 .boutique-produit--sousbocks .boutique-produit__type { padding-top: 16px; }
 .boutique-produit--sousbocks .boutique-produit__ajouter { background: var(--papier); color: var(--nuit); }
 .boutique-produit--sousbocks .boutique-produit__ajouter:hover { background: #FFFFFF; color: var(--nuit); }
@@ -242,7 +242,7 @@ html:has(body.avec-barre) { scroll-padding-bottom: calc(6rem + 24px + env(safe-a
   /* La ficelle part du « e » de « Porte » et traverse la table jusqu’à l’étiquette, à droite du titre. */
   .scene--boutique { --bord: max(40px, calc((100vw - 1240px) / 2)); --t: min(20.2vw, 33vh); --t: min(20.2vw, 33svh); --l: calc(var(--t) * 1.36); }
   .scene--boutique .scene__fixe { justify-content: center; padding-left: var(--bord); }
-  .scene--boutique .scene__fixe::before { background-position-x: 22vw; }
+  .scene--boutique .scene__fixe::before { --lampe: 60%; }
   .scene--boutique :is(.titre, .scene__mots) { width: auto; max-width: none; margin: 0; padding: 0; }
   .boutique-titre { margin: 0; }
   .etiquette { height: 0; margin: calc(var(--t) * -1.46) 0 calc(var(--t) * 1.46) calc(var(--t) * 2.9); }

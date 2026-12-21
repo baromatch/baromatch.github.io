@@ -30,8 +30,8 @@
 .etapes p { margin: 0; }
 .etapes p > strong:first-child { display: block; margin-bottom: 2px; }
 
-/* La table passe sous deux feuilles, avec un voile : le blanc s’y lit à 4,5:1. */
-.feuille + .nappe { margin-top: -120px; padding: 158px 0 118px; background-image: linear-gradient(var(--nuit), rgba(10, 11, 16, 0.3) 150px, rgba(10, 11, 16, 0.3) calc(100% - 130px), var(--nuit)), url(/img/carton/table.webp); background-image: linear-gradient(var(--nuit), rgba(10, 11, 16, 0.3) 150px, rgba(10, 11, 16, 0.3) calc(100% - 130px), var(--nuit)), image-set(url(/img/carton/table.avif) type("image/avif"), url(/img/carton/table.webp) type("image/webp")); background-position: 50% 50%; background-size: 100% 100%, max(150vw, 1300px); }
+/* La table revient entre deux feuilles : elle passe dessous, en haut comme en bas, et sort de la nuit (un voile : le blanc s’y lit). */
+.feuille + .nappe { margin-top: -120px; padding: 158px 0 118px; background: linear-gradient(var(--nuit), rgba(10, 11, 16, 0.3) 150px, rgba(10, 11, 16, 0.3) calc(100% - 130px), var(--nuit)), radial-gradient(max(78vw, 620px) 70% at 48% 46%, rgba(10, 11, 16, 0), rgba(10, 11, 16, 0.42) 60%, rgba(10, 11, 16, 0.9)), var(--bois) 50% 30% / var(--planche) auto var(--nuit); }
 .nappe + .feuille { margin-top: -58px; }
 .feuille + .feuille { margin-top: -18px; }
 
@@ -139,8 +139,8 @@
 .refus strong { display: block; margin: 0 0 6px; color: var(--nuit); font-size: min(1.875rem, 11.6vw); font-weight: 800; line-height: 1; letter-spacing: -0.03em; text-wrap: balance; }
 .refus li { color: var(--texte-doux); }
 
-/* Capitaines : la lampe est sur le brassard. */
-.p-capitaines .scene__fixe { background-position: 50% -34%; }
+/* ---------- « Capitaine Baromatch » : le brassard, sous la lampe ; ce qu’on ne demande jamais, sur une bande de nuit ---------- */
+.p-capitaines .scene__fixe { --lampe: 50% 56%; }
 .p-capitaines .titre__h span:nth-child(1) { font-size: 32.5cqi; }
 .p-capitaines .titre__h span:nth-child(2) { font-size: 27.75cqi; }
 .titre__h small { display: block; margin-top: 12px; font-size: 1.25rem; font-weight: 700; font-stretch: 100%; font-variation-settings: normal; line-height: 1.22; letter-spacing: -0.01em; text-wrap: balance; }

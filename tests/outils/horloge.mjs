@@ -14,17 +14,17 @@ export const arreterLHorloge = async (page, instant) => {
   await page.clock.pauseAt(instant);
 };
 
-// Le jour de l’accueil : celui de la première colonne de la semaine dessinée (.sept__jour, data-jour), que le générateur
-// écrit dans le bloc « Les matchs de la semaine » à chaque passage, même quand aucun match n’est annoncé. Un test qui lit
+// Le jour de l’accueil : celui où le générateur a écrit la ligne du match ([data-ligne], data-jour), dans son bloc, à chaque
+// passage, même quand aucun match n’est annoncé. Un test qui lit
 // l’accueil tel qu’il est se place ce jour-là (11 h UTC), avant d’ouvrir la page : lue plus tard, main.js efface les jours
 // passés, puis, une semaine après, la barre et ses cartes ; le test ne lirait plus ce qu’il vise, et tomberait seul un jour,
 // sans que rien n’ait changé. Les minuteurs tournent comme d’habitude (setFixedTime). Sans ce jour, une erreur : jamais
 // une horloge qui reste à l’heure réelle sans le dire (c’est ce qui est arrivé quand l’ancien repère data-aujourdhui a
 // disparu de l’accueil).
-const JOUR = /class="sept__jour[^"]*" data-jour="(\d{4}-\d{2}-\d{2})"/;
+const JOUR = /data-ligne data-jour="(\d{4}-\d{2}-\d{2})"/;
 export const jourDeLAccueil = (html) => {
   const jour = JOUR.exec(html)?.[1];
-  if (!jour) throw new Error('l’accueil ne porte aucun jour (.sept__jour[data-jour]) : l’horloge des tests ne sait pas où se placer');
+  if (!jour) throw new Error('l’accueil ne porte aucun jour ([data-ligne][data-jour]) : l’horloge des tests ne sait pas où se placer');
   return jour;
 };
 // Par défaut, l’index.html du dépôt ; une autre page (un accueil fixe, tests/outils/accueils-fixes.mjs) s’il est donné.

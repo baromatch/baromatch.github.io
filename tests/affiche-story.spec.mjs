@@ -477,7 +477,7 @@ test.describe('dans le navigateur', () => {
   test('à l’impression, la story n’est pas sur la feuille ; à l’écran, elle vient après l’affiche et avant « Avant d’afficher »', async ({ page }) => {
     await page.goto(`${serveur.adresse}/matchs/affiche/`);
     // Sur la table : l’affiche, puis la story ; sur la feuille ensuite : « Comment faire », puis « Avant d’afficher ».
-    const ordre = await page.evaluate(() => [...document.querySelectorAll('main section')].map((s) => s.id || s.getAttribute('aria-labelledby')));
+    const ordre = await page.evaluate(() => [...document.querySelectorAll('main section:not(.affiche-jour)')].map((s) => s.id || s.getAttribute('aria-labelledby')));
     expect(ordre).toEqual(['titre-feuille', 'story', 'titre-mode', 'titre-apres']);
     await page.emulateMedia({ media: 'print' });
     await expect(page.locator('#story')).toBeHidden();

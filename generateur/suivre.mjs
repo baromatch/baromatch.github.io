@@ -291,6 +291,7 @@ ${soirees.map((s) => carte(s, de)).join('\n')}
     // bar de Paris ; sans bar, « Prochain match du PSG : date, heure et calendrier » (jamais « où ») ; sans match à venir, « Matchs
     // du PSG : quand les regarder ». Un nom très long prend la forme courte, puis le nom seul.
     const prochain = prochainDe(joues);
+    const enScene = prochain ?? joues[0];
     const titrePage = (soirees.length ? [...(aParis ? [t.titreBarParis, t.titreParis] : [t.titre]), t.titreCourt] : [...(prochain ? [t.titreProchain, t.titreProchainCourt] : [t.titreSansBar]), t.titreCourtSansBar])
       .map((modele) => titreDe(remplir(modele, { de: club.de, nom: court }))).concat(titreDe(court))
       .find((x) => x.length <= TITRE_MAX) ?? `${court.slice(0, TITRE_MAX - 1).trimEnd()}…`;
@@ -299,7 +300,6 @@ ${soirees.map((s) => carte(s, de)).join('\n')}
     const puis = prochain ? apres(joues, prochain, t.suiteUn, t.suite) : '';
     const leur = prochain && `${nomCourt(prochain)}, ${quandCourt(prochain)}`;
     const compter = (dit) => remplir(t.description, { n: capitale(accorder(joues.length, 'match', 'matchs')), de: club.de, bars: nBars(soirees), diffuse: soirees.length > 1 ? 'diffusent' : 'diffuse', prochain: dit });
-    const enScene = prochain ?? joues[0];
     const desc = prochain
       ? description(
         ...(soirees.length ? [compter(leur), compter(nomCourt(prochain))]
@@ -367,13 +367,14 @@ ${feuille({
     const titrePage = titreDe(remplir(soirees.length ? (aParis ? t.titreCompetitionParis : t.titreCompetition) : (indexable ? sansBar[momentDesMatchs(joues, maintenant)] : t.titreCompetitionSansBar), { nom: competition.nom, competition: nom }));
     const etapes = [accueil, semaine, { nom, chemin }];
     const prochain = prochainDe(joues);
-    // Comme un club : le prochain match d’abord, puis ce que la page montre.
+    // Comme un club : le prochain match d’abord, puis ce que la page montre ; deux noms très longs, la phrase qui n’en dit aucun (une
+    // description trop longue ferait refuser la page : controle.mjs).
     const puis = prochain ? apres(joues, prochain, t.suiteCompetitionUn, t.suiteCompetition) : '';
     const desc = soirees.length && joues.length
       ? remplir(t.descriptionCompetition, { n: capitale(accorder(joues.length, 'match', 'matchs')), nom: competition.nom, bars: nBars(soirees), diffuse: soirees.length > 1 ? 'diffusent' : 'diffuse' })
-      : puis ? description(...[t.descriptionCompetitionSansBar, t.descriptionCompetitionCourte].map((modele) => remplir(modele, { nom: competition.nom, prochain: `${nomCourt(prochain)}, ${quandCourt(prochain)}`, suite: puis })))
+      : puis ? description(...[t.descriptionCompetitionSansBar, t.descriptionCompetitionCourte, t.descriptionCompetitionSansMatch].map((modele) => remplir(modele, { nom: competition.nom, prochain: `${nomCourt(prochain)}, ${quandCourt(prochain)}`, suite: puis })))
         : remplir(t.descriptionCompetitionSansMatch, { nom: competition.nom });
-    // Un match qui se joue n’est plus « le prochain » : sans autre match, c’est lui qui reste en scène.
+    // Tous les matchs ont commencé : la scène montre celui qui se joue.
     const enScene = prochain ?? joues[0];
     // Les clubs de cette compétition qui ont leur page (clubs.mjs), dans l’ordre de leur nom, chacun vers la sienne, avec
     // son disque (21 décembre 2026), celui de ses matchs (son insigne, insigne.mjs ; aucun pour un club inconnu).

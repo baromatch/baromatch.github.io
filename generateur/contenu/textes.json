@@ -129,7 +129,7 @@
     "ceMatchEst": "Ce match est",
     "nouvelleDate": "Dès que sa nouvelle date est au programme, cette page te la donne.",
     "heureDeParis": "heure de Paris.",
-    "deplace": "Il se joue à une autre date :"
+    "deplace": "Il se joue à une autre date :"
   },
   "filDuSoir": {
     "titre": "Ta soirée, heure par heure",
@@ -147,7 +147,7 @@
     "titreMatch": "Pas encore de bar pour ce match",
     "match": "Baromatch cherche ses premiers bars à Paris.",
     "plan": "Plan de Paris, par arrondissement. Il s’allume quand un bar annonce ce match.",
-    "planAllume": "Plan de Paris, par arrondissement. Allumés : ceux où un bar annonce ce match.",
+    "planAllume": "Plan de Paris, par arrondissement. Allumés : ceux où un bar annonce ce match.",
     "ailleurs": "D’autres bars sont déjà sur Baromatch. Dès que l’un d’eux annonce ce match, il s’affiche ici.",
     "matchs": "Baromatch cherche ses premiers bars à Paris. Dès qu’un bar annonce un match, il s’affiche ici.",
     "seul": "Baromatch cherche ses premiers bars à Paris.",
@@ -282,8 +282,8 @@
     "aConfirmer": "heure à confirmer",
     "plan": "Paris découpé dans le carton, ses vingt arrondissements",
     "pasEncore": "Baromatch commence à Paris, et n’a pas de date pour {ville}.",
-    "laisseTonAdresse": "Laisse ton adresse : on t’écrit seulement si l’appli y arrive.",
-    "titrePatron": "Tu tiens un bar à {ville} ?",
+    "laisseTonAdresse": "Laisse ton adresse : on t’écrit seulement si l’appli y arrive.",
+    "titrePatron": "Tu tiens un bar à {ville} ?",
     "soisLePremier": "Sois le premier sur Baromatch.",
     "barsIci": "{bars} de {ville} est sur Baromatch.",
     "barsIciPluriel": "{bars} de {ville} sont sur Baromatch.",

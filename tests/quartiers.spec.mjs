@@ -16,6 +16,7 @@ import { texteVisible } from '../generateur/controle.mjs';
 import { BARS_POUR_L_INDEX, MATCHS_MAX, cheminDeLArrondissement, nomDeLArrondissement } from '../generateur/quartiers.mjs';
 import { voisinsDe } from '../generateur/ville-en-carton.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
+import { insecables } from '../generateur/gabarits.mjs';
 import { lireLaSource } from '../generateur/sources.mjs';
 
 const robotsDe = (p) => p.contenu.match(/<meta name="robots" content="([^"]*)">/)[1];
@@ -70,7 +71,7 @@ test('aujourd’hui, sans aucun bar publié : chaque page le dit, invite, reste 
     expect(scene, chemin).toContain(`<p class="scene__verite">Aucun bar du ${arr} n’est encore sur Baromatch.</p>`);
     expect(scene, chemin).toContain('<a class="scene__bouton" href="#attente">Me prévenir</a>');
     expect(p.contenu.match(/<form class="attente" id="attente" action="https:\/\/formspree\.io\/f\/mqpeedoj" method="POST">/g), chemin).toHaveLength(1);
-    expect(p.contenu, chemin).toContain(`<h2 id="titre-bars">Tu tiens un bar dans le ${arr} ?</h2>`);
+    expect(p.contenu, chemin).toContain(insecables(`<h2 id="titre-bars">Tu tiens un bar dans le ${arr} ?</h2>`));
     expect(p.contenu, chemin).toContain('href="/pour-les-bars.html#proposer"');
     expect(p.contenu, chemin).toContain('<li class="regarder-suite"><a href="/matchs/">Tous les matchs de la semaine</a></li>');
     // Les vingt arrondissements dans l’ordre, celui de la page marqué, ses voisins nommés ; aucun allumé.

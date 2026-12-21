@@ -28,7 +28,10 @@
 .ville a:is(:hover, :focus-visible, :active) .ombre { fill-opacity: 0.42; transform: translate(9px, 22px); }
 .ville a:is(:hover, :focus-visible, :active) :is(.corps, .dit) { opacity: 1; }
 .ville a:is(:hover, :focus-visible, :active) .leve { transform: translateY(-20px) scale(1.07); }
-.ville a:focus-visible .face { stroke: #F7F7F9; stroke-width: 7; paint-order: stroke; }
+/* Au clavier : un trait de nuit sur le bord de la pièce soulevée (14 contre 1 sur le carton), un trait clair autour. */
+.ville a:focus-visible { outline: none; }
+.ville a:focus-visible .face { stroke: #0A0B10; stroke-width: 9; }
+.ville a:focus-visible .trou { stroke: #F7F7F9; stroke-width: 9; }
 /* Un arrondissement qui a un bar : sa pièce s’allume de l’intérieur, en crème, et la lampe baisse. */
 .ville--allumee .ville__photo { filter: brightness(0.4) saturate(0.85); }
 .ville--allumee .ville__pieces text { fill: #EFE6D6; }
@@ -37,6 +40,10 @@
 .est-allume .face { fill: #FFEFD2; }
 .ville--allumee .est-allume .leve text { fill: #14151F; }
 .ville a.est-allume:is(:hover, :focus-visible, :active) .trou { fill: #FFF3DC; }
+/* Un arrondissement sans bar, soulevé sous la lampe baissée : du carton dans l’ombre, jamais une pièce allumée. */
+.ville--allumee a:not(.est-allume) .face { fill: #6A6052; }
+.ville--allumee a:not(.est-allume) .tranche use { fill: #54493A; }
+.ville--allumee a:not(.est-allume) .tranche use:nth-child(even) { fill: #7B6A50; }
 
 /* ---------- Une pièce dans la main ---------- */
 .tenue { position: relative; }

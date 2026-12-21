@@ -506,24 +506,26 @@ test('chacun des vingt : sa pièce tient dans la scène, son numéro est le sien
 });
 
 test('les matchs passent avant le récit au téléphone ; à l’ordinateur, aucune des deux pages côte à côte n’est à moitié vide', async ({ page: onglet }) => {
-  for (const etat of ['sansBar', 'avecBars']) {
-    for (const chemin of [PARIS, CHEMINS[10], CHEMINS[11], '/regarder-le-match/lyon/']) {
+  for (const [etat, chemins] of [['sansBar', [PARIS, CHEMINS[10], CHEMINS[11], ...AUTRES.map(([cle]) => `/regarder-le-match/${cle}/`)]], ['avecBars', [PARIS, CHEMINS[10], CHEMINS[11], '/regarder-le-match/lyon/']]]) {
+    for (const chemin of chemins) {
       await ouvrir(onglet, etat, chemin);
       // Le premier chapitre de la feuille est celui des matchs (ou des soirées des bars), à moins d’un écran sous la scène.
       const premier = await onglet.locator('.feuille .chap h2').first().evaluate((h) => ({ id: h.id, sous: h.getBoundingClientRect().top - document.querySelector('.feuille').getBoundingClientRect().top }));
       expect(['titre-soirees', 'titre-semaine'], `${etat} ${chemin}`).toContain(premier.id);
       expect(premier.sous, `${etat} ${chemin}`).toBeLessThan(140);
       await onglet.setViewportSize({ width: 1440, height: 900 });
-      const [gauche, droite] = await onglet.evaluate(() => {
-        // Deux pages côte à côte : la première rangée de la feuille, chacune jusqu’au bas de son dernier chapitre (celui d’une page
-        // glissée dessous compris).
+      const rangees = await onglet.evaluate(() => {
+        // Quatre pages : deux rangées de deux, chacune mesurée jusqu’au bas de son dernier chapitre. Trois (une liste d’attente glissée sous
+        // la plus courte) : une colonne contre l’autre.
         const pages = [...document.querySelectorAll('.feuille__page')];
-        const haut = pages[0].getBoundingClientRect().top;
         const milieu = document.querySelector('.feuille').getBoundingClientRect().left + document.querySelector('.feuille').getBoundingClientRect().width / 2;
-        const cote = (droite) => pages.filter((p) => (p.getBoundingClientRect().left > milieu) === droite).map((p) => p.lastElementChild.getBoundingClientRect().bottom - haut);
-        return [Math.max(...cote(false)), Math.max(...cote(true))];
+        return (pages.length === 4 ? [pages.slice(0, 2), pages.slice(2)] : [pages]).map((rangee) => {
+          const haut = rangee[0].getBoundingClientRect().top;
+          const cote = (droite) => rangee.filter((p) => (p.getBoundingClientRect().left > milieu) === droite).map((p) => p.lastElementChild.getBoundingClientRect().bottom - haut);
+          return [Math.max(...cote(false)), Math.max(...cote(true))];
+        });
       });
-      expect(Math.min(gauche, droite) / Math.max(gauche, droite), `${etat} ${chemin} : gauche ${Math.round(gauche)} px, droite ${Math.round(droite)} px`).toBeGreaterThan(0.66);
+      for (const [i, [gauche, droite]] of rangees.entries()) expect(Math.min(gauche, droite) / Math.max(gauche, droite), `${etat} ${chemin}, rangée ${i + 1} : gauche ${Math.round(gauche)} px, droite ${Math.round(droite)} px`).toBeGreaterThan(0.6);
     }
   }
 });

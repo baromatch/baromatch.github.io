@@ -238,18 +238,15 @@ ${ville.guide.guide.map(enGrand).join('\n')}
 <p>${e(ville.resume)} ${prochaine ? e(`${accorder(ville.soirees.length, 'soirée annoncée', 'soirées annoncées')}, la prochaine ${quandCourt(prochaine.match)} : ${prochaine.match.domicile.court} – ${prochaine.match.exterieur.court}, ${prochaine.bar.nom}.`) : e(textes.ville.sansSoiree)}</p>
 </section></div>`;
 };
-// large : sur les deux pages de la feuille, à l’ordinateur, le titre à gauche, les questions à droite. « Partager » les suit.
-const lesQuestions = (faq, textes, { large = false } = {}) => {
-  const suite = `${faq.map(({ question, reponse }) => `<details>
+// « Partager » les suit.
+const lesQuestions = (faq, textes) => `<section class="chap regarder-section regarder-faq" aria-labelledby="titre-faq">
+<h2 id="titre-faq">${e(textes.ville.titreFaq)}</h2>
+${faq.map(({ question, reponse }) => `<details>
 <summary>${e(question)}</summary>
 <p>${e(reponse)}</p>
 </details>`).join('\n')}
-${REPERE_DU_PARTAGE}`;
-  return `<section class="chap ${large ? 'chap--large ' : ''}regarder-section regarder-faq" aria-labelledby="titre-faq">
-<h2 id="titre-faq">${e(textes.ville.titreFaq)}</h2>
-${large ? `<div class="chap__corps">\n${suite}\n</div>` : suite}
+${REPERE_DU_PARTAGE}
 </section>`;
-};
 
 // Le premier chapitre de la feuille s’ouvre sous le filet de sa tête : il n’en ajoute pas un second.
 export const ouvrir = ([premiere, ...autres]) => [premiere.replace('<section class="chap ', '<section class="chap chap--ouvre '), ...autres];
@@ -266,12 +263,17 @@ export const corpsDeLaVille = (ville, contexte) => {
   const liste = attente ? enChapitre(listeDAttente({ cle: ville.cle, nom: ville.nom, textes, clesAvecBars, ouverte: marque.appli?.ouverte })) : '';
   const guide = leGuide({ ville, ...contexte });
   // Les matchs d’abord, à portée du premier geste ; à côté (après, au téléphone) les arrondissements, puis les bars, ou ce qu’on
-  // peut faire tant qu’il n’y en a pas ; le guide et le reste ensuite, sur une seconde paire de pages. Paris, la plus lourde, laisse
+  // peut faire tant qu’il n’y en a pas ; le guide et le reste ensuite, sur une seconde paire de pages. Une autre ville que Paris n’a pas
+  // d’arrondissements : sa liste d’attente prend leur place, aucune des deux pages n’est à moitié vide. Paris, la plus lourde, laisse
   // « Comment ça marche » à ses arrondissements : sa scène dit déjà ce que fait l’appli.
-  const paris = ville.cle === 'paris';
-  const pages = [[soirees], [arrondissements, bars], [guide], [liste, paris ? lesQuestions(contexte.faq, textes) : enChapitre(commentCaMarche(textes, marque))]];
+  const questions = lesQuestions(contexte.faq, textes);
+  const comment = enChapitre(commentCaMarche(textes, marque));
+  const pages = ville.cle === 'paris' ? [[soirees], [arrondissements, bars], [guide], [liste, questions]]
+    : ville.guide ? [[soirees], [bars, liste], [guide], [comment, questions]]
+      // Une ville sans guide écrit : son seul paragraphe suit ses soirées.
+      : [[soirees, guide], [bars, liste], [comment], [questions]];
   return `${sceneDeLaVille({ ville, ...contexte })}
-${feuille({ pages: ouvrir(pages.map((p) => p.filter(Boolean).join('\n'))), large: paris ? '' : lesQuestions(contexte.faq, textes, { large: true }), fil })}`;
+${feuille({ pages: ouvrir(pages.map((p) => p.filter(Boolean).join('\n'))), fil })}`;
 };
 
 // ---------- La liste des villes ----------

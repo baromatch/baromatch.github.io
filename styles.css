@@ -1100,8 +1100,7 @@ body{ --bandeau: max(2rem, 1.5813rem + 12px); }
 .tampon--fort{ padding: 8px 14px 7px; border-width: 2px; font-size: 1rem; letter-spacing: 0; }
 /* Le pied : le sous-bock avec sa phrase en vrai texte, puis le plan. */
 footer.pied{ padding-top: 16px; padding-bottom: 40px; }
-/* La photo du sous-bock ne se charge qu’à l’approche du pied (7 Ko de moins à l’arrivée, sur chaque page). */
-.pied__tete{ gap: 8px 16px; content-visibility: auto; contain-intrinsic-size: auto 240px; overflow-clip-margin: 24px; }
+.pied__tete{ gap: 8px 16px; }
 .pied__signe{ display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
 .pied__sb{ --sb: 7.5rem; display: grid; place-items: center; flex: none; transform: rotate(-6deg); }
 .pied__sb > *{ grid-area: 1 / 1; }
@@ -1110,7 +1109,7 @@ footer.pied{ padding-top: 16px; padding-bottom: 40px; }
    sa lumière vient d’en haut. Sans la photo, le carton dessiné (son papier) est toujours dessous. */
 .pied__sb .sb__carton{ overflow: visible; box-shadow: none; }
 .pied__sb .sb__carton::after{ content: none; }
-.pied__sb .sb__carton::before{ content: ""; position: absolute; left: 50%; top: 50%; width: 119.9%; aspect-ratio: 1; background: url(/img/carton/carton.webp) 50% / 100% 100% no-repeat; background-image: image-set(url(/img/carton/carton.avif) type("image/avif"), url(/img/carton/carton.webp) type("image/webp")); transform: translate(-50%, -43.8%) rotate(6deg); transform-origin: 50% 43.8%; }
+.sb__photo{ position: absolute; left: 50%; top: 50%; width: 119.9%; height: auto; max-width: none; transform: translate(-50%, -43.8%) rotate(6deg); transform-origin: 50% 43.8%; }
 .pied__sb .sb__dessin{ position: relative; mix-blend-mode: multiply; }
 .pied__sb .sb__dessin > :is(path, circle:first-of-type){ opacity: 0; }
 .pied .pied__slogan{ position: relative; z-index: 1; margin: 0; color: #14151F; font-size: calc(var(--sb) * 0.125); font-weight: 800; line-height: 1.12; letter-spacing: -0.02em; text-align: center; }

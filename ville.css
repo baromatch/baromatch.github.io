@@ -48,8 +48,6 @@
   .p-villes .cartons { width: clamp(220px, 100svh - 400px, 100%); }
   .scene__fixe { padding-bottom: 16px; }
 }
-/* Le sous-bock du pied (7,6 Ko) attend qu’on s’approche : ces deux pages n’en montrent pas d’autre. */
-:is(.p-paris, .p-arrondissement) .pied__tete { content-visibility: auto; contain-intrinsic-size: auto 240px; }
 /* La feuille */
 .feuille { font-variant-numeric: normal; }
 .sommaire small, .regarder-jour { text-wrap: balance; }

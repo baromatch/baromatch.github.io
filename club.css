@@ -115,7 +115,7 @@ a.jeton:is(:hover, :focus-visible, :active) { transform: translateY(-7%); }
 
 /* ---------- La feuille ---------- */
 /* Ses pages sont des conteneurs : une ligne se range selon la place qu’elle a vraiment, texte agrandi compris (la fin du fichier). */
-:is(.p-club, .p-competition, .p-agenda) .feuille__page { container-type: inline-size; }
+:is(.p-club, .p-competition, .p-agenda) :is(.feuille__page, .feuille__large) { container-type: inline-size; }
 :is(.p-club, .p-competition, .p-agenda) .chap h2 { font-size: min(clamp(2rem, 9vw, 3.25rem), 15cqi); }
 /* Un match du club : le jour en grand, l’adversaire en gras, et son seul disque ; le prochain, son affiche. */
 .p-club .rang { grid-template-columns: 6.9rem minmax(0, 1fr) auto; min-height: 82px; }
@@ -170,7 +170,7 @@ a.jeton:is(:hover, :focus-visible, :active) { transform: translateY(-7%); }
 .affiches li:nth-child(3n + 1) .belle { rotate: -1.1deg; }
 .affiches li:nth-child(4n + 2) .belle { rotate: 0.9deg; }
 a.affiches__match:is(:hover, :focus-visible) .belle { transform: translateY(-5px); }
-.affiches small { display: block; margin-top: 9px; font-size: 0.8125rem; font-weight: 700; line-height: 1.2; }
+.affiches small { display: block; margin-top: 9px; font-size: min(0.8125rem, 8.4cqi); font-weight: 700; line-height: 1.2; }
 .affiches .regarder-compte { margin: 0; font-size: inherit; }
 .affiches + .rangs { margin-top: 22px; }
 .pli { border-top: 1px solid var(--filet); }
@@ -216,10 +216,11 @@ h2 + .pli { margin-top: 18px; border-top: 1.5px solid var(--nuit); }
   .feuille--double > .feuille__page:nth-of-type(n + 4) > :first-child.chap h2, .feuille__large ~ .feuille__page > :first-child.chap h2 { border-top: 4px solid var(--nuit); }
   .feuille__large ~ .feuille__page > :first-child.chap { padding-top: 64px; }
   /* En tête, le titre sur la page de gauche, la phrase sur celle de droite. */
-  .p-competition .feuille__large > .chap--ouvre { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 112px; row-gap: 30px; padding-top: 16px; }
-  .p-competition .feuille--double .feuille__large > .chap.chap--ouvre > :is(h2, .chap__intro) { max-width: none; }
-  .p-competition .feuille__large > .chap--ouvre > .chap__intro { align-self: end; margin: 0; }
-  .p-competition .feuille__large > .chap--ouvre > .jours { grid-column: 1 / -1; }
+  .p-competition .feuille__large > .chap:has(> .jours) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 112px; row-gap: 30px; }
+  .p-competition .feuille__large > .chap--ouvre { padding-top: 16px; }
+  .p-competition .feuille--double .feuille__large > .chap:has(> .jours) > :is(h2, .chap__intro) { max-width: none; }
+  .p-competition .feuille__large > .chap:has(> .jours) > .chap__intro { align-self: end; margin: 0; }
+  .p-competition .feuille__large > .chap > .jours { grid-column: 1 / -1; }
   /* Le mur tient les deux pages du programme : à gauche le jour, très grand ; à droite ses affiches, cinq de front. */
   .jours { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px 112px; }
   .journee { display: grid; grid-template-columns: 11.5rem minmax(0, 1fr); column-gap: 24px; align-items: start; }
@@ -261,7 +262,7 @@ h2 + .pli { margin-top: 18px; border-top: 1.5px solid var(--nuit); }
   .prochain__reste { right: -156px; top: 0; bottom: auto; width: 176px; }
   .prochain:has(.prochain__reste) .prochain__nom { margin-right: 0; }
   .p-club .rang--affiche { grid-template-columns: 200px minmax(0, 1fr); column-gap: 28px; }
-  .etal { padding: 0 32px 0 0; }
+  .etal { --large: 99cqi; padding: 0 14px 0 0; }
 }
 
 /* ---------- Le mouvement : le disque se pose, puis la bande se colle ---------- */

@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { racine } from './outils/environnement.mjs';
 import { MOT_DU_FONDATEUR, motPourMot, SIGNATURE_DU_FONDATEUR } from './outils/fondateur.mjs';
-import { liensDuPied, PIED } from './outils/pied.mjs';
+import { liensDuPied, PIED, PIED_EN } from './outils/pied.mjs';
 import { contenuDuScenario, MAINTENANT_DU_SCENARIO, SCENARIO } from './outils/site-genere.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
 
@@ -311,5 +311,5 @@ test('comment on choisit les bars : datée du 1er novembre 2026, sur la page, da
 test('les pages générées ont le pied de page commun, avec « À propos » et « Comment on choisit les bars »', async () => {
   const { pages } = await construireEnMemoire({ source: `scenario:${SCENARIO}`, maintenant: MAINTENANT_DU_SCENARIO, racine, contenu: contenuDuScenario() });
   expect(pages.length).toBeGreaterThan(0);
-  for (const p of pages.filter((q) => q.chemin.endsWith('/'))) expect(liensDuPied(p.contenu), p.chemin).toEqual(PIED);
+  for (const p of pages.filter((q) => q.chemin.endsWith('/'))) expect(liensDuPied(p.contenu), p.chemin).toEqual(p.langue === 'en' ? PIED_EN : PIED);
 });

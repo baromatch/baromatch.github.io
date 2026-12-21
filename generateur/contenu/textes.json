@@ -4,7 +4,7 @@
     "fermee": {
       "texte": "L’appli arrive bientôt : préviens-moi",
       "adresse": "/#attente",
-      "note": "L’appli tourne déjà en test sur iPhone et Android, et arrive bientôt sur l’App Store et Google Play. Laisse ton adresse : on te prévient le jour où elle y est."
+      "note": "L’appli tourne déjà en test sur iPhone et Android, et arrive bientôt sur l’App Store et Google Play. Laisse ton adresse sur l’accueil : on te prévient le jour où elle y est."
     },
     "ouverte": {
       "texte": "Réserve ta place dans l’appli",
@@ -117,6 +117,8 @@
   "filDuSoir": {
     "titre": "Ta soirée, heure par heure",
     "chapeau": "Avec l’appli, un soir de match se passe comme ça.",
+    "titreJour": "Ton match, heure par heure",
+    "chapeauJour": "Avec l’appli, un jour de match se passe comme ça.",
     "avant": { "mot": "Avant", "titre": "Tu choisis ton bar.", "texte": "Ceux qui passent le match, près de toi. Tu maintiens le bouton\u00a0: ta place est gardée, pour toi ou pour la bande." },
     "rappel": { "mot": "Une heure avant", "titre": "Le rappel.", "texte": "Sur Android, si tu acceptes les notifications, ta place s’affiche sur ton écran verrouillé." },
     "envoi": { "mot": "Coup d’envoi", "titre": "Coup d’envoi. Tu y es.", "texte": "Un scan à l’entrée, et le bar sait que tu es là." },
@@ -126,7 +128,8 @@
     "_lisezMoi": "Tant qu’aucun bar n’est publié sur Baromatch : le bloc « Pas encore de bar » sous la tête des pages des matchs (la semaine, chaque match, chaque club et chaque compétition ; sur « Ce soir », juste sous les matchs du soir), et des titres de la semaine et de « Ce soir » qui ne promettent aucun bar. Sur la page d’un match qui se joue, sur « Ce soir » et sur la semaine, une ligne sous l’appel mène au guide « Comment trouver un bar qui diffuse le match » (enAttendant, guide) ; pas sur les pages des clubs et des compétitions, ni en anglais (le guide n’existe qu’en français). Le jour où le premier bar est publié, les pages reprennent seules leurs titres « où regarder » et montrent leurs bars. Les titres des pages d’un match, d’un club et d’une compétition, eux, disent « où regarder » dès que la page montre un vrai bar, et « quand » sinon.",
     "titre": "Pas encore de bar sur Baromatch",
     "titreMatch": "Pas encore de bar pour ce match",
-    "match": "Baromatch cherche ses premiers bars à Paris. Dès qu’un bar annonce ce match, il s’affiche ici.",
+    "match": "Baromatch cherche ses premiers bars à Paris.",
+    "plan": "Plan de Paris, par arrondissement. Il s’allume quand un bar annonce ce match.",
     "matchs": "Baromatch cherche ses premiers bars à Paris. Dès qu’un bar annonce un match, il s’affiche ici.",
     "seul": "Baromatch cherche ses premiers bars à Paris.",
     "enAttendant": "En attendant :",

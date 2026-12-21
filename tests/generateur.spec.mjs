@@ -248,7 +248,9 @@ test.describe('les données', () => {
     const site = await construireEnMemoire({ brut, maintenant: VENDREDI, racine, contenu });
     expect(site.refusees.map((p) => p.chemin)).toEqual([]);
     const page = site.pages.find((p) => p.chemin === '/matchs/match-cmshakhtar01-2026-10-26/');
-    expect(page.contenu).toContain('<p class="regarder-affiche">Шахтар Донецьк – Динамо Київ</p>');
+    // Le titre dit déjà les deux noms entiers : la ligne du nom entier ne les redit pas (liste B2, défaut 17).
+    expect(page.contenu).toContain('<h1 class="regarder-titre">Шахтар Донецьк – Динамо Київ');
+    expect(page.contenu).not.toContain('class="regarder-affiche"');
     expect(sansInsignes(page.contenu)).toContain('<a class="regarder-matchs__match" href="/matchs/match-cmpsg03-2026-10-29/">Шахтар Донецьк – PSG</a>');
   });
 

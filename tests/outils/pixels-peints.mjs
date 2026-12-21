@@ -84,6 +84,14 @@ const lireLesLignes = (nuit) => {
   const couvrants = [...document.querySelectorAll('body *')]
     .filter((e) => (getComputedStyle(e).position === 'fixed' && getComputedStyle(e).pointerEvents !== 'none' || e.matches('.bandeau__barre')) && e.checkVisibility())
     .map((e) => ({ e, r: e.getBoundingClientRect() }));
+  // Le fondu du bandeau du bas (.menu::after, sans pointeur) estompe la page juste au-dessus de lui : une ligne qu’il touche
+  // se mesure, elle aussi, à une autre position, là où le visiteur la lit (le blanc sur la nuit y perdait son fond).
+  const menu = document.querySelector('.menu');
+  const fondu = menu && getComputedStyle(menu, '::after');
+  if (fondu && fondu.position === 'fixed' && fondu.content !== 'none' && Number(fondu.opacity) > 0) {
+    const bas = window.innerHeight - (parseFloat(fondu.bottom) || 0);
+    couvrants.push({ e: menu, r: { left: 0, right: window.innerWidth, top: bas - (parseFloat(fondu.height) || 0), bottom: bas } });
+  }
   const marcheur = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   let rang = 0;
   for (let texte = marcheur.nextNode(); texte; texte = marcheur.nextNode()) {

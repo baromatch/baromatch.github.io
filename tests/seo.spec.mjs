@@ -439,23 +439,36 @@ test('robots.txt : les outils de vérification hors de l’index, le site et ses
 });
 
 test.describe('l’ouverture de l’accueil', () => {
-  // L’accueil de nuit (17 décembre 2026) : la question, sa réponse et la phrase sont peintes d’emblée, sans animation ;
-  // seule la scène 3D, une fois prête, paraît en fondu (sa toile), et elle a son bouton Pause.
-  const horsScene = (a) => !(a.effect?.target instanceof HTMLCanvasElement);
+  // L’accueil de nuit (17 décembre 2026) : la question, sa réponse et la phrase sont peintes d’emblée, sans animation.
+  // 21 décembre 2026 (B2) : la scène WebGL est partie ; à sa place, l’objet du premier écran (.ici__objet, aria-hidden) :
+  // le sous-bock du soir tombe une fois (« chute », moins d’une seconde), celui de la marque lui fait sa place (un quart de
+  // seconde), et la pile penche au défilement, sans temps qui passe. Rien d’autre ne bouge seul.
   test('le titre et la phrase d’ouverture sont peints d’emblée : aucune animation ne les retient ; rien d’autre que la scène ne bouge', async ({ page: onglet }) => {
     await onglet.goto('/');
-    const lire = () => onglet.evaluate((horsSceneTexte) => {
-      const horsScene = new Function(`return ${horsSceneTexte}`)();
+    const lire = () => onglet.evaluate(() => {
+      const objet = document.querySelector('.ici__objet');
+      const mots = [...document.querySelectorAll('.ici__question, .ici__reponse, .ici__phrase')];
+      const toutes = document.getAnimations();
+      const nom = (a) => a.animationName ?? `transition ${a.transitionProperty}`;
+      const seule = (a) => a.timeline === document.timeline && a.playState === 'running';
       return {
-        titre: [...document.querySelectorAll('.ici__titre, .ici__phrase')].flatMap((e) => e.getAnimations({ subtree: true })).length,
-        opacite: getComputedStyle(document.querySelector('.ici__phrase')).opacity,
-        transformes: [...document.querySelectorAll('.ici__titre, .ici__titre span')].map((x) => getComputedStyle(x).transform),
-        autres: document.getAnimations().filter(horsScene).filter((a) => a.playState === 'running').length,
+        mots: mots.flatMap((e) => e.getAnimations({ subtree: true })).length + document.querySelector('.ici__titre').getAnimations().length,
+        opacites: mots.map((e) => getComputedStyle(e).opacity), transformes: mots.map((e) => getComputedStyle(e).transform),
+        cache: objet.getAttribute('aria-hidden'),
+        objet: [...new Set(toutes.filter((a) => objet.contains(a.effect?.target)).map(nom))].sort(),
+        seulesDansLObjet: toutes.filter((a) => objet.contains(a.effect?.target) && seule(a)).map((a) => [nom(a), a.effect.getComputedTiming().endTime]),
+        autres: toutes.filter((a) => !objet.contains(a.effect?.target) && seule(a)).map(nom),
       };
-    }, horsScene.toString());
-    expect(await lire()).toEqual({ titre: 0, opacite: '1', transformes: ['none', 'none', 'none'], autres: 0 });
+    });
+    const peints = { mots: 0, opacites: ['1', '1', '1'], transformes: ['none', 'none', 'none'], cache: 'true', autres: [] };
+    const tout = await lire();
+    expect(tout).toMatchObject(peints);
+    expect(tout.objet.filter((n) => !['chute', 'pile-penche', 'pile-reflet', 'transition transform'].includes(n))).toEqual([]);
+    for (const [n, fin] of tout.seulesDansLObjet) { expect(['chute', 'transition transform']).toContain(n); expect(fin, n).toBeLessThanOrEqual(1000); }
     await onglet.waitForTimeout(1300);
-    expect(await lire()).toEqual({ titre: 0, opacite: '1', transformes: ['none', 'none', 'none'], autres: 0 });
+    const apres = await lire();
+    expect(apres).toMatchObject(peints);
+    expect(apres.seulesDansLObjet, 'le sous-bock posé, plus rien ne bouge seul').toEqual([]);
   });
 
   test('avec « réduire les animations », tout est là d’emblée : aucune animation, ni fondu de la scène, des pastilles ou de la place gardée', async ({ page: onglet }) => {

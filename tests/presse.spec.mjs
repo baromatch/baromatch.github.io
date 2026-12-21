@@ -614,6 +614,9 @@ test.describe('le film en texte, sur la page Presse', () => {
   });
   test('l’accueil n’a plus le film ni son texte : l’ancre #film-texte n’y est plus', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('#film-texte, #film, video')).toHaveCount(0);
+    await expect(page.locator('#film-texte, #film')).toHaveCount(0);
+    // Les seules vidéos de l’accueil sont ses deux films 3D (21 décembre 2026, B2) ; le film de la page Presse n’y est pas.
+    expect(await page.locator('video').evaluateAll((l) => l.map((v) => v.closest('[data-film]')?.dataset.film ?? 'inconnue'))).toEqual(['sous-bock-9x16', 'album-1x1']);
+    expect(await page.content()).not.toContain('baromatch-film');
   });
 });

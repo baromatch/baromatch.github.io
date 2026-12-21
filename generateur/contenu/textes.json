@@ -94,7 +94,7 @@
     "food": "De quoi manger"
   },
   "match": {
-    "quoi": "Baromatch, c’est l’appli qui te trouve à Paris un bar qui passe ton match, et t’y garde une place.",
+    "quoi": "À Paris, l’appli Baromatch te trouve un bar qui passe ton match et t’y garde une place.",
     "prevenir": "Me prévenir",
     "titreBars": "Où le regarder",
     "sansBar": "Pas encore de bar pour ce match sur Baromatch",
@@ -112,7 +112,15 @@
     "plusAnnonce": "Ce match n’est plus au programme.",
     "reporte": "Match reporté",
     "annule": "Match annulé",
-    "statutSuite": "Vérifie auprès du bar avant de te déplacer."
+    "statutSuite": "Vérifie auprès du bar avant de te déplacer.",
+    "reporteCourt": "Reporté",
+    "annuleCourt": "Annulé",
+    "prevuLe": "Il était prévu le",
+    "aConfirmer": "heure à confirmer",
+    "envoiA": "Coup d’envoi à",
+    "envoiLe": "Coup d’envoi le",
+    "heureDeParis": "heure de Paris.",
+    "deplace": "Il se joue à une autre date :"
   },
   "filDuSoir": {
     "titre": "Ta soirée, heure par heure",
@@ -130,6 +138,8 @@
     "titreMatch": "Pas encore de bar pour ce match",
     "match": "Baromatch cherche ses premiers bars à Paris.",
     "plan": "Plan de Paris, par arrondissement. Il s’allume quand un bar annonce ce match.",
+    "planAllume": "Plan de Paris, par arrondissement. Allumés : ceux où un bar annonce ce match.",
+    "ailleurs": "D’autres bars sont déjà sur Baromatch. Dès que l’un d’eux annonce ce match, il s’affiche ici.",
     "matchs": "Baromatch cherche ses premiers bars à Paris. Dès qu’un bar annonce un match, il s’affiche ici.",
     "seul": "Baromatch cherche ses premiers bars à Paris.",
     "enAttendant": "En attendant :",

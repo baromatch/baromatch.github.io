@@ -12,6 +12,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ecrireLesObjets } from './accueil-objets.mjs';
 import { appliquerLEtatDeLAppli, MAGASINS } from './appli.mjs';
 import { DOSSIER_GENERATEUR, RACINE } from './contenu.mjs';
 import { insigne } from './insigne.mjs';
@@ -231,6 +232,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   try {
     const { etat, changes } = appliquerLEtatDeLAppli({ racine, verifier });
     const changees = ecrireLeCadre({ racine, verifier });
+    // Les objets de l’accueil (generateur/accueil-objets.mjs), entre leurs repères : comptés avec le cadre.
+    changees.push(...ecrireLesObjets({ racine, verifier }).map((f) => `${f} (ses objets)`));
     const appli = etat.ouverte ? `l’appli ${MAGASINS.filter((m) => etat.liens[m.cle]).map((m) => `sur ${m.nom}`).join(' et ')}` : 'l’appli pas encore sur les stores';
     if (verifier && (changes.length || changees.length)) {
       if (changes.length) console.error(`Ces fichiers ne disent pas ce que dit marque.json (${appli}) : ${changes.join(', ')}. Lance « npm run cadre ».`);

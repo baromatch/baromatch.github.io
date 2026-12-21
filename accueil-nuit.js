@@ -1,4 +1,5 @@
 // L’accueil : les objets de la marque, que le visiteur prend en main. La page est entière sans ce script.
+// Le récit de la soirée a le sien, accueil-soiree.js, qui vient après le premier affichage.
 const racine = document.documentElement;
 const $ = (s, d = document) => d.querySelector(s);
 const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -69,71 +70,18 @@ if (pile && !calme && matchMedia('(hover: hover) and (pointer: fine)').matches) 
   zone.addEventListener('pointerleave', () => ['--rx', '--ry', '--lx', '--ly'].forEach((p) => pile.style.removeProperty(p)));
 }
 
-// « Ta soirée, dans ta main » : tenir le bouton 1,4 s garde la place (lâché avant, il retombe), puis un appui pour
-// arriver, et le sous-bock se colle. La barre d’espace et Entrée se tiennent aussi ; au lecteur d’écran et en mouvement
-// réduit, un appui suffit. Une démo : rien n’est réservé, et les mots le disent à chaque pas.
-const demo = $('[data-demo]');
-if (demo) {
-  const bouton = $('[data-garde]', demo);
-  const dit = $('[data-garde-dit]', demo);
-  const suite = $('[data-suite]', demo);
-  const mots = demo.querySelectorAll('[data-garde-mot]');
-  const ecrans = demo.querySelectorAll('.ecran');
-  const pas = demo.querySelectorAll('.geste');
-  const MOTS = ['Maintiens pour garder ta place', 'J’arrive au bar', 'Rejouer la démo'];
-  const DITS = [
-    'Maintiens le bouton, ou la barre d’espace. Au lecteur d’écran, un appui suffit.',
-    'Place gardée. Voici ton pass : le bar le scanne à ton arrivée. Démo : rien n’est réservé.',
-    'Tu y es. Ton sous-bock n°08 est collé dans ton album. Démo : bar et match inventés.',
-  ];
-  // En mouvement réduit, le geste est un bouton : son nom et sa phrase le disent.
-  if (calme) { MOTS[0] = 'Garder ma place'; DITS[0] = 'Un appui garde ta place. Démo : rien n’est réservé.'; }
-  const vibrer = (motif) => { if (navigator.vibrate) navigator.vibrate(motif); };
-  let etape = 0, tenue = 0, tics = [], avale = false;
-  const aller = (n) => {
-    etape = n;
-    demo.dataset.etape = n;
-    bouton.classList.remove('appuye');
-    ecrans.forEach((img, i) => img.classList.toggle('est-la', i === n));
-    pas.forEach((li, i) => { li.classList.toggle('est-la', i === n); li.classList.toggle('est-fait', i < n); });
-    mots.forEach((m) => { m.textContent = MOTS[n]; });
-    dit.textContent = DITS[n];
-    suite.hidden = n < 2;
+// « Ta soirée, heure par heure » : sa feuille et son script arrivent après le premier affichage (ce que le récit
+// demande se charge après le premier écran). Sans script, sa feuille vient par <noscript> et le récit reste fixe.
+const soiree = $('[data-soiree]');
+if (soiree) {
+  const venir = () => {
+    const feuille = document.createElement('link');
+    feuille.rel = 'stylesheet';
+    feuille.href = '/accueil-soiree.css';
+    feuille.onload = () => import('/accueil-soiree.js');
+    document.head.append(feuille);
   };
-  const lacher = (tropTot) => {
-    if (!tenue) return;
-    clearTimeout(tenue); tenue = 0; tics.forEach(clearTimeout);
-    bouton.classList.remove('appuye');
-    if (tropTot) dit.textContent = 'Trop tôt. Maintiens jusqu’au bout.';
-  };
-  const tenir = () => {
-    if (etape || tenue) return;
-    if (calme) { aller(1); return; }
-    bouton.classList.add('appuye');
-    tics = [466, 933].map((t) => setTimeout(() => vibrer(8), t));
-    tenue = setTimeout(() => { tenue = 0; vibrer([14, 40, 26]); aller(1); }, 1400);
-  };
-  const touche = (e) => e.key === ' ' || e.key === 'Enter';
-  bouton.addEventListener('pointerdown', (e) => {
-    if (e.button > 0) return;
-    avale = etape === 0;
-    if (avale) { if (bouton.setPointerCapture) bouton.setPointerCapture(e.pointerId); tenir(); }
-  });
-  ['pointerup', 'pointercancel', 'lostpointercapture', 'blur'].forEach((n) => bouton.addEventListener(n, () => lacher(n === 'pointerup')));
-  bouton.addEventListener('keydown', (e) => {
-    if (!touche(e)) return;
-    if (e.repeat) { if (etape === 0 || avale) e.preventDefault(); return; }
-    avale = etape === 0;
-    if (avale) { e.preventDefault(); tenir(); }
-  });
-  bouton.addEventListener('keyup', (e) => { if (touche(e) && avale) { e.preventDefault(); lacher(true); } });
-  bouton.addEventListener('click', (e) => {
-    if (avale) { avale = false; return; }
-    if (etape === 0) { if (e.detail === 0) aller(1); return; }
-    aller(etape === 1 ? 2 : 0);
-  });
-  bouton.addEventListener('contextmenu', (e) => e.preventDefault());
-  if (calme) aller(0);
+  if (document.readyState === 'complete') venir(); else addEventListener('load', venir, { once: true });
 }
 
 // La liste d’attente part sans script ; /main.js vient à son approche, ou l’envoi l’attend.

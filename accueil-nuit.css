@@ -1,7 +1,8 @@
 /* L’accueil de nuit, après styles.css (jetons, police, cadre du site, liste d’attente, sous-bock, tampon).
    Un comptoir la nuit, et les objets de la marque posés dessus : le sous-bock de carton, l’appli dans son cadre de
-   verre, l’ambre là où le visiteur agit. Rien ne bouge seul : chaque mouvement répond à un geste, sauf le sous-bock du
-   soir, qui se pose une fois. Seuls transform et opacity s’animent. */
+   verre, l’ambre là où le visiteur agit. Le récit de la soirée (le plan de Paris, ses cinq heures) a sa feuille,
+   accueil-soiree.css, qui arrive après le premier affichage ; ici, seulement la place qu’il garde en attendant.
+   Seuls transform et opacity s’animent. */
 
 :root {
   --texte-doux-scene: rgba(247, 247, 249, 0.82);
@@ -89,47 +90,30 @@ body > .pied { position: relative; z-index: 2; }
 .sept__lien { color: var(--texte-doux-scene); font-size: 0.875rem; text-decoration: underline; text-underline-offset: 4px; }
 @media (min-width: 60em) { .soir li + li { display: list-item; } }
 
-/* 2. Ta soirée, dans ta main : l’appli dans son cadre de verre, le bouton qu’on tient, le sous-bock qui se colle. */
-.main { position: relative; display: grid; gap: 22px; padding: 52px var(--marge) 56px; background: radial-gradient(90% 46% at 50% 72%, rgba(255, 240, 214, 0.08), rgba(255, 240, 214, 0) 70%); }
-.main__mots .tampon { margin-bottom: 14px; }
-.main__texte { margin: 10px 0 0; max-width: 24em; font-size: 1.0625rem; color: var(--texte-doux-scene); }
-.gestes { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; counter-reset: geste; }
-.geste { position: relative; min-height: 44px; padding: 9px 0 9px 46px; color: var(--texte-doux-scene); counter-increment: geste; }
-.geste::before { content: counter(geste); position: absolute; left: 0; top: 7px; display: grid; place-items: center; width: 32px; height: 32px; border: 1.5px solid var(--trait-nuit); border-radius: 50%; color: var(--texte); font-size: 0.9375rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
-.geste b { color: var(--texte); font-weight: 800; }
-.geste.est-la { color: var(--texte); }
-.geste.est-la::before, .geste.est-fait::before { border-color: var(--texte); background: var(--texte); color: var(--nuit); }
-.main__geste { margin-top: 0; }
-/* Le bouton qu’on tient : l’ambre monte en 1,4 s (deux couches qui se croisent, seul transform bouge) ; lâché avant, il retombe. */
-.garde { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; justify-content: center; width: 100%; max-width: 24rem; min-height: 60px; padding: 8px 24px; border: 2px solid var(--ambre); border-radius: 999px; background: transparent; color: var(--texte); font: inherit; font-size: 1.0625rem; font-weight: 800; line-height: 1.15; text-align: center; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.garde__plein { position: absolute; inset: -2px; z-index: 1; overflow: hidden; display: block; background: var(--ambre); transform: translateY(101%); transition: transform 0.22s var(--poser); }
-.garde__encre { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 8px 24px; color: var(--nuit); transform: translateY(-101%); transition: transform 0.22s var(--poser); }
-.garde.appuye .garde__plein, .garde.appuye .garde__encre { transform: none; transition: transform 1.4s linear; }
-.garde:focus-visible { outline: 3px solid var(--texte); outline-offset: 3px; border-radius: 999px; }
-.main__dit { margin: 10px 0 0; max-width: 24rem; min-height: 2.9em; font-size: 0.9375rem; line-height: 1.4; color: var(--texte-doux-scene); }
-.main__sans-script { display: none; margin: 0; font-size: 0.9375rem; color: var(--texte-doux-scene); }
-.main__suite { margin: 4px 0 0; }
-.main__suite[hidden] { display: none; }
-/* Les objets : le téléphone debout, l’album à son pied. */
-.main__objets { position: relative; display: flex; justify-content: flex-start; padding: 12px 0 0; }
-/* Au téléphone, le téléphone et le bouton à tenir se voient ensemble : les trois pas en mots viennent dessous. */
-.main > .gestes { order: 4; }
+/* 2. Ta soirée, heure par heure : sa place avant que sa feuille arrive (le plan borné, rien ne déborde). */
+.ciel { position: relative; height: min(78vw, 460px); overflow: hidden; }
+
+/* L’appli, dans son cadre de verre : l’écran entier, « Écran de démonstration » sur le bord du cadre (le récit, la porte). */
 .appli { position: relative; flex: none; width: min(214px, 58vw); margin: 0; container-type: inline-size; }
 .exemple { position: absolute; top: -13px; right: 14px; left: auto; z-index: 2; display: inline-flex; align-items: center; min-height: 24px; padding: 3px 10px; line-height: 1.2; white-space: nowrap; border-radius: 999px; background: var(--nuit); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32); color: var(--texte); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.02em; }
 @container (max-width: 13rem) { .appli > .exemple { position: relative; top: auto; right: auto; display: flex; width: fit-content; max-width: 100%; margin: 0 auto -8px; white-space: normal; text-align: center; } }
 .telephone { position: relative; padding: 8px; border-radius: 32px; background: var(--nuit-releve); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 24px 54px rgba(0, 0, 0, 0.62); }
 .telephone__ecran { position: relative; overflow: hidden; aspect-ratio: 300 / 649; border-radius: 24px; background: var(--nuit); outline: 1px solid rgba(255, 255, 255, 0.1); outline-offset: -1px; }
-.ecran { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; opacity: 0; transform: translateY(24px); transition: opacity 0.2s linear, transform 0.42s var(--verser); }
-.ecran.est-la { opacity: 1; transform: none; }
-.album { position: absolute; left: min(200px, 54vw); bottom: 34px; width: min(150px, 40vw); aspect-ratio: 1; }
-.album__dessous { position: absolute; inset: 0; border-radius: 50%; background: #E9DFC8; box-shadow: inset 0 0 0 3px #F3EBD9, inset 0 0 0 4px #D2C5A8, 0 1.5px 0 #B5A886, 0 10px 22px rgba(0, 0, 0, 0.5); }
-.album__dessous--1 { transform: translate(15%, -12%) rotate(6deg); }
-.album__dessous--2 { transform: translate(-9%, 9%) rotate(-7deg); }
-.album__fantome { position: absolute; inset: 0; display: grid; place-content: center; border: 2px dashed var(--ambre); border-radius: 50%; background: var(--nuit); color: var(--texte); font-size: 0.8125rem; font-weight: 700; line-height: 1.3; text-align: center; transition: opacity 0.2s linear; }
-.album .sb { position: absolute; inset: 0; width: auto; opacity: 0; transform: rotate(-6deg); }
-[data-etape="2"] .album .sb { opacity: 1; }
-[data-etape="2"] .album .sb__carton { animation: tampon 0.7s var(--verser) both; }
-[data-etape="2"] .album__fantome { opacity: 0; }
+.ecran { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.ecran:not([src]) { visibility: hidden; }
+
+/* 2 bis. Garde la soirée : le sous-bock dans l’album, puis la liste d’attente. */
+.souvenir { display: grid; gap: 26px; padding: 64px var(--marge) 72px; border-top: 1px solid rgba(247, 247, 249, 0.12); }
+.souvenir__mots { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 16px; }
+.souvenir__mots > :not(.souvenir__objet) { grid-column: 1; }
+.souvenir__texte { margin: 12px 0 0; font-size: 1.0625rem; }
+.souvenir__objet { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
+.souvenir__objet .sb { --sb: min(34vw, 150px); transform: rotate(-6deg); }
+.souvenir .attente { width: 100%; max-width: 34rem; margin: 0; }
+/* Un seul bouton ambre par page, celui du premier écran (« Me prévenir ») : l’envoi de la liste d’attente prend le
+   second style plein, blanc et l’étiquette de nuit, de la même taille. */
+.souvenir .attente__bouton { background: var(--texte); color: var(--nuit); }
+.souvenir .attente__bouton:hover { background: var(--goutte); color: var(--nuit); }
 
 /* 3. Pour les bars : la porte, dans la main du patron. */
 .patron { position: relative; display: grid; gap: 30px; padding: 64px var(--marge) 56px; border-top: 1px solid rgba(247, 247, 249, 0.12); }
@@ -139,12 +123,9 @@ body > .pied { position: relative; z-index: 2; }
 .appli--porte .telephone { transform: rotateY(-14deg) rotateX(5deg) rotate(2deg); transform-origin: 30% 50%; }
 .appli--porte .telephone__ecran { aspect-ratio: 300 / 430; }
 
-/* 4. Le coup d’envoi : la liste d’attente. */
-.envoi { display: grid; gap: 22px; padding: 64px var(--marge) 72px; border-top: 1px solid rgba(247, 247, 249, 0.12); }
-.envoi__texte { margin: 12px 0 0; font-size: 1.0625rem; }
-.envoi .attente { width: 100%; max-width: 34rem; margin: 0; }
-.envoi__portes { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; margin: 10px 0 0; font-size: 0.9375rem; color: var(--texte-doux-scene); }
-.envoi__portes a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-underline-offset: 4px; }
+/* 4. La porte des partenaires. */
+.portes { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; margin: 0; padding: 22px var(--marge) 40px; border-top: 1px solid rgba(247, 247, 249, 0.12); font-size: 0.9375rem; color: var(--texte-doux-scene); }
+.portes a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--texte); text-underline-offset: 4px; }
 
 /* Les grands écrans : les mots à gauche, l’objet à droite, sur la marge du cadre. */
 @media (min-width: 900px) {
@@ -155,17 +136,11 @@ body > .pied { position: relative; z-index: 2; }
   .ici__objet { position: absolute; top: max(140px, 16vh); right: calc(var(--marge) + 24px); width: min(36vw, 470px); margin: 0; }
   .ici__phrase { max-width: 24em; margin-top: 18px; font-size: 1.3125rem; }
   .tableau { max-width: 30rem; margin-top: 26px; }
-  .main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "mots objets" "gestes objets" "geste objets"; grid-template-rows: auto auto 1fr; align-items: start; column-gap: 48px; padding-top: 104px; padding-bottom: 104px; }
-  .main__mots { grid-area: mots; }
-  .main > .gestes { grid-area: gestes; order: 0; }
-  .main__geste { grid-area: geste; }
-  .main__objets { grid-area: objets; align-self: center; justify-content: center; padding: 0 0 30px; }
-  .appli { width: 300px; }
-  .album { left: calc(50% + 78px); bottom: 0; width: 210px; }
-  .main { row-gap: 26px; }
+  .appli { width: 240px; }
+  .souvenir { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 48px; padding-top: 96px; padding-bottom: 104px; }
+  .souvenir__objet .sb { --sb: 210px; }
   .patron { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 48px; padding-top: 96px; padding-bottom: 96px; }
   .appli--porte { width: 280px; justify-self: center; }
-  .envoi { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 48px; padding-top: 96px; padding-bottom: 104px; }
 }
 
 /* Texte agrandi (200 %) : « Ici. » et les titres plus petits, le sous-bock sous la réponse. */
@@ -175,27 +150,12 @@ html.grand .ici__phrase { font-size: 1rem; }
 html.grand .titre { font-size: 1.5rem; line-height: 1.05; letter-spacing: -0.02em; }
 html.grand .ici__objet { width: 36vw; }
 html.grand .bouton { padding: 0 20px; }
-html.grand .album { position: relative; left: auto; margin-top: 12px; }
-html.grand .main__objets { flex-wrap: wrap; }
-html.grand .geste { padding-left: 0; }
-html.grand .geste::before { position: static; display: inline-grid; margin-right: 8px; }
+html.grand .souvenir__mots { display: block; }
+html.grand .souvenir__objet { margin-top: 14px; }
 
-/* Sans script : les trois écrans se font défiler dans le cadre ; le bouton à tenir ne s’annonce pas. */
-@media (scripting: none) {
-  .telephone__ecran { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; }
-  .ecran { position: static; flex: none; opacity: 1; transform: none; scroll-snap-align: start; }
-  .garde, .main__dit { display: none; }
-  .main__sans-script { display: block; }
-  .appli--porte .ecran { position: absolute; }
-}
-/* Mouvement réduit : pas de chute ni de bascule, un fondu court. */
+/* Mouvement réduit : pas de chute ni de bascule. */
 @media (prefers-reduced-motion: reduce) {
-  .pile .sb, .garde__plein, .garde__encre { transition: none; }
-  .ecran { transform: none; transition: opacity 0.15s linear; }
-  .sb--pose .sb__carton, [data-etape="2"] .album .sb__carton { animation: none; }
+  .pile .sb { transition: none; }
+  .sb--pose .sb__carton { animation: none; }
   .appli--porte .telephone { transform: none; }
-}
-@media (forced-colors: active) {
-  .garde__plein { display: none; }
-  .garde.appuye { outline: 3px solid Highlight; }
 }

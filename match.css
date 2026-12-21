@@ -123,7 +123,8 @@ a.plateau__suivant:hover { color: var(--blanc-nuit); text-decoration: underline;
   .feuille__large ~ .feuille__page { margin-top: 64px; border-top: 4px solid var(--nuit); }
   .le-match { padding-top: 30px; }
   .feuille__page > .chap:first-child { padding-top: 26px; }
-  .feuille__page > .chap:first-child h2 { padding-top: 0; border-top: 0; }
+  .feuille__page > .chap:first-child :is(h2, .regarder-attente--bloc:first-child > #titre-attente) { padding-top: 0; border-top: 0; }
+  .chap > .regarder-attente--bloc:first-child { margin-top: 0; }
   .soir { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 30px; }
   .soir li, .soir .soir__envoi { grid-template: auto auto 1fr / minmax(0, 1fr); align-items: end; margin: 0; padding: 26px 24px 28px; border: 0; border-top: 1.5px solid var(--nuit); }
   .soir li:first-child { padding-left: 0; }

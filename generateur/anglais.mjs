@@ -37,7 +37,7 @@ import { couper, grouperParLieu, SEUILS } from './pages.mjs';
 import { chapitre, feuille, lieux, motsDeLaScene, rangDuMatch, rangs, scene, sommaire, titreEnLignes } from './scene.mjs';
 import { FEUILLE_DU_CLUB } from './suivre.mjs';
 import { LIGNE_DU_DECOMPTE, tableauPossible } from './tableau.mjs';
-import { echapper as e, slug as motsDuNom } from './texte.mjs';
+import { echapper as e, sansAccents, slug as motsDuNom } from './texte.mjs';
 import { titreJustifie } from './titre.mjs';
 import { villeATOucher } from './ville-en-carton.mjs';
 import { enChapitre, FEUILLES_DE_PARIS, ouvrir } from './villes.mjs';
@@ -75,11 +75,14 @@ export const sorteDuMatch = (match, { competitions = {}, t = TEXTES_EN } = {}) =
 
 // Le nom court d’un club tel qu’un Anglais le dit : celui d’en.json (« noms ») ; sinon le nom court du site (« Man City »), quand il
 // vient des données ; un nom que clubs.json dit en français (« Mayence ») cède au nom que donnent les données, sans son sigle.
+// Comme les journaux anglais, sans les signes que la police de la page n’a pas (« Slovan Bratislava », « Bialystok ») : un seul « Š »
+// ferait charger sa seconde moitié, 26 Ko.
+const enLettresCourantes = (texte) => String(texte ?? '').replace(/[^\u0000-\u00FF’–]/g, (lettre) => sansAccents(lettre));
 export const nomAnglais = (club, t = TEXTES_EN) => {
   if (Object.hasOwn(t.noms, club.cle)) return t.noms[club.cle];
   const duNom = motsDuNom(club.nom ?? '').split('-');
   const vientDesDonnees = motsDuNom(club.court ?? '').split('-').every((mot) => duNom.some((m) => m.startsWith(mot)));
-  return vientDesDonnees || !club.nom ? club.court : club.nom.replace(/\b(?:A?FC|CF)\b/g, '').replace(/\s+/g, ' ').trim();
+  return enLettresCourantes(vientDesDonnees || !club.nom ? club.court : club.nom.replace(/\b(?:A?FC|CF)\b/g, '').replace(/\s+/g, ' ').trim());
 };
 // « PSG v Barcelona ».
 const nomDuMatch = (m) => `${m.domicile.court}${VOIX.en.entre}${m.exterieur.court}`;
@@ -112,10 +115,8 @@ export const fabriquerLesPagesAnglaises = ({ donnees, contenu, cadre, avecPresse
   const sortie = [];
 
   // Un match dit en anglais : ses deux clubs et sa compétition, et sa sorte (lue sur ses noms d’origine).
-  const enAnglais = (m) => ({
-    ...m, sorte: sorteDuMatch(m, { competitions, t }), competition: t.competitions[m.competition] ?? m.competition,
-    domicile: { ...m.domicile, court: nomAnglais(m.domicile, t) }, exterieur: { ...m.exterieur, court: nomAnglais(m.exterieur, t) },
-  });
+  const leClub = (club) => ({ ...club, nom: enLettresCourantes(club.nom), court: nomAnglais(club, t) });
+  const enAnglais = (m) => ({ ...m, sorte: sorteDuMatch(m, { competitions, t }), competition: t.competitions[m.competition] ?? m.competition, domicile: leClub(m.domicile), exterieur: leClub(m.exterieur) });
   const tous = donnees.matchs.map(enAnglais);
   const deSorte = (sorte) => tous.filter((m) => m.sorte === sorte && enCoursOuAVenir(m)).sort(parDebut);
 

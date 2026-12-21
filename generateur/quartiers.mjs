@@ -29,7 +29,7 @@ import { compte, feuille, lieux, rangDuMatch, rangs, scene, sommaire, titreEnLig
 import { tableauPossible } from './tableau.mjs';
 import { accorder, capitale, echapper as e, enumerer } from './texte.mjs';
 import { pieceEnMain, voisinsDe } from './ville-en-carton.mjs';
-import { enChapitre, FEUILLE_DE_LA_VILLE, lignesSansBar, motsDeLaVille, ouvrir, parMatch, rangDesSoirees } from './villes.mjs';
+import { enChapitre, FEUILLE_DE_LA_VILLE, lignesSansBar, motsDeLaVille, ouvrir, parMatch, rangDesSoirees, sansCouper } from './villes.mjs';
 
 export const TEXTES_QUARTIERS = JSON.parse(readFileSync(path.join(DOSSIER_GENERATEUR, 'contenu', 'quartiers.json'), 'utf8'));
 // En dessous, la page d’un arrondissement est en noindex.
@@ -102,11 +102,11 @@ export const sectionDesArrondissements = ({ donnees, ville, courant = null, t = 
     const classe = [nombre && 'est-allume', voisins.includes(n) && 'est-voisin'].filter(Boolean).join(' ');
     return `<li><a href="${cheminDeLArrondissement(ville.cle, n, t)}"${classe ? ` class="${classe}"` : ''}${n === courant ? ' aria-current="page"' : ''}${courant ? '' : ' tabindex="-1"'}>${n}<sup>${n === 1 ? 'er' : 'e'}</sup>${compteDesBars}</a></li>`;
   });
-  const v = { ville: ville.nom, arr: nomDeLArrondissement(courant), voisins: enumerer(voisins.map((n) => `le ${nomDeLArrondissement(n)}`)), quartiers: enumerer(reglage.quartiers?.[courant] ?? []) };
+  const v = { ville: ville.nom, arr: nomDeLArrondissement(courant), voisins: enumerer(voisins.map((n) => `le ${nomDeLArrondissement(n)}`)), quartiers: enumerer(reglage.quartiers?.[courant] ?? []) };
   const aCote = voisins.filter((n) => parNumero.has(n)).map((n) => [cheminDeLArrondissement(ville.cle, n, t), remplir(t.barsDuVoisin, { bars: accorder(parNumero.get(n).length, 'bar'), arr: nomDeLArrondissement(n) }), t.aCote]);
   return `<section class="chap regarder-section" aria-labelledby="arrondissements">
 <h2 id="arrondissements">${e(remplir(courant ? t.titreVoisins : t.titreArrondissements, v))}</h2>
-${courant ? `<p class="chap__intro">${e(remplir(t.voisins, v))}</p>\n` : ''}<ol class="numeros regarder-arrondissements${courant ? ' numeros--voisins' : ''}">
+${courant ? `<p class="chap__intro">${sansCouper(remplir(t.voisins, v))}</p>\n` : ''}<ol class="numeros regarder-arrondissements${courant ? ' numeros--voisins' : ''}">
 ${numeros.join('\n')}
 </ol>${aCote.length ? `\n${sommaire(aCote)}` : ''}
 </section>`;
@@ -191,12 +191,13 @@ ${lignes.length ? rangs(lignes) : `<p class="chap__intro">${e(remplir(bars.lengt
 ${sommaire([['/ce-soir/', donnees.bars.length ? textes.ceSoir.lien : textes.premiersBars.ceSoir], ['/matchs/', t.tousLesMatchs], [cheminDeLaVille(ville), remplir(t.retour, v)]])}
 </section>`;
     const attente = ouverte ? '' : enChapitre(listeDAttente({ cle: ville.cle, nom: ville.nom, textes, clesAvecBars, ouverte }));
-    // Les matchs d’abord (les bars du quartier avant eux, quand il en a), puis où l’on est, le patron, la liste d’attente : au
-    // téléphone dans cet ordre, à l’ordinateur sur deux pages.
+    // Au téléphone : ce qui se joue, puis les bars (ou le patron, tant qu’il n’y en a pas), où l’on est, la liste d’attente. À
+    // l’ordinateur, deux pages côte à côte : la liste d’attente va sous la plus courte (la hauteur de chacune, estimée en pixels).
     const autour = sectionDesArrondissements({ donnees, ville, courant: n, t });
-    const pages = bars.length ? [[sectionBars, sectionSemaine], [autour, attente]]
-      : [[sectionSemaine], [autour, sectionBars], ...(attente ? [[attente]] : []), [enChapitre(commentCaMarche(textes, marque))]];
-
+    const hauteurDesSoirees = 330 + parMatch(soirees).reduce((h, [, s]) => h + 80 + 47 * s.length, 0);
+    const longue = hauteurDesSoirees > 860 + 75 * bars.length;
+    const pages = !bars.length ? [[sectionSemaine], [autour, sectionBars], ...(attente ? [[attente]] : []), [enChapitre(commentCaMarche(textes, marque))]]
+      : longue ? [[sectionSemaine], [sectionBars, autour, attente]] : [[sectionSemaine], [sectionBars, autour], [attente]];
     return {
       type: 'arrondissement', cle: `${ville.cle}-${n}`, date: null, chemin, indexable: bars.length >= BARS_POUR_L_INDEX, titre: titrePage, description: desc,
       barsNommes: bars.map((b) => b.id),
@@ -211,7 +212,6 @@ ${sommaire([['/ce-soir/', donnees.bars.length ? textes.ceSoir.lien : textes.prem
       piece: 'arrondissement', feuilles: [FEUILLE_DE_LA_VILLE],
       corps: `${enScene}
 ${feuille({
-    tete: e(`${ville.nom} ${arr}`),
     pages: ouvrir(pages.map((p) => p.filter(Boolean).join('\n'))),
     fil: fil(etapes),
   })}`,

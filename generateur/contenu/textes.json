@@ -267,6 +267,9 @@
   "villes": {
     "titre": "Les villes où regarder le match",
     "chapeau": "Ville par ville, les bars qui diffusent le match sur Baromatch, et ce qu’il faut savoir avant d’y aller.",
+    "chapeauSansBar": "Baromatch commence à Paris. Tu regardes le match ailleurs ? Laisse ton adresse : on t’écrit seulement si l’appli y arrive.",
+    "aucunBar": "Aucun bar n’est encore sur Baromatch.",
+    "prochain": "Prochain match",
     "sansBar": "Pas encore de bar",
     "villeParVille": "Ville par ville",
     "sousBocks": "Les villes, un sous-bock chacune",

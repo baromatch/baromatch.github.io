@@ -207,7 +207,7 @@ export const lignesSansBar = (textes) => sommaire([
 
 // Un paragraphe du guide : sa première phrase en grand, comme un titre ; le reste dessous. Le texte ne change pas d’une lettre ;
 // un mot composé d’un titre (« rendez-vous », « lui-même ») ne se coupe pas au trait d’union.
-const sansCouper = (texte) => e(texte).replace(/\p{L}+(?:-\p{L}+)+/gu, (mot) => `<span class="d-un-bloc">${mot}</span>`);
+export const sansCouper = (texte) => e(texte).replace(/\p{L}+(?:-\p{L}+)+/gu, (mot) => `<span class="d-un-bloc">${mot}</span>`);
 const enGrand = (paragraphe) => {
   const [, phrase, reste] = /^(.+?[.?])\s(.+)$/s.exec(paragraphe) ?? [null, paragraphe, ''];
   return `<p><strong>${sansCouper(phrase)}</strong> ${e(reste)}</p>`;
@@ -227,12 +227,16 @@ ${ville.guide.guide.map(enGrand).join('\n')}
 <p>${e(ville.resume)} ${prochaine ? e(`${accorder(ville.soirees.length, 'soirée annoncée', 'soirées annoncées')}, la prochaine ${quandCourt(prochaine.match)} : ${prochaine.match.domicile.court} – ${prochaine.match.exterieur.court}, ${prochaine.bar.nom}.`) : e(textes.ville.sansSoiree)}</p>
 </section></div>`;
 };
-const lesQuestions = (faq, textes) => `<section class="chap regarder-section regarder-faq" aria-labelledby="titre-faq">
+// Sur les deux pages de la feuille, à l’ordinateur : le titre à gauche, les questions à droite, puis « Partager ».
+const lesQuestions = (faq, textes) => `<section class="chap chap--large regarder-section regarder-faq" aria-labelledby="titre-faq">
 <h2 id="titre-faq">${e(textes.ville.titreFaq)}</h2>
+<div class="chap__corps">
 ${faq.map(({ question, reponse }) => `<details>
 <summary>${e(question)}</summary>
 <p>${e(reponse)}</p>
 </details>`).join('\n')}
+${REPERE_DU_PARTAGE}
+</div>
 </section>`;
 
 // Le premier chapitre de la feuille s’ouvre sous le filet de sa tête : il n’en ajoute pas un second.
@@ -250,18 +254,24 @@ export const corpsDeLaVille = (ville, contexte) => {
   const liste = attente ? enChapitre(listeDAttente({ cle: ville.cle, nom: ville.nom, textes, clesAvecBars, ouverte: marque.appli?.ouverte })) : '';
   const guide = leGuide({ ville, ...contexte });
   const comment = enChapitre(commentCaMarche(textes, marque));
-  const questions = `${lesQuestions(contexte.faq, textes)}\n${REPERE_DU_PARTAGE}`;
   // Les matchs d’abord, à portée du premier geste ; à côté (après, au téléphone) les arrondissements, puis les bars, ou ce qu’on
   // peut faire tant qu’il n’y en a pas ; le guide et le reste ensuite, sur une seconde paire de pages.
-  const pages = [[soirees], [arrondissements, bars], [guide], [liste, comment, questions]];
+  const pages = [[soirees], [arrondissements, bars], [guide], [liste, comment]];
   return `${sceneDeLaVille({ ville, ...contexte })}
-${feuille({ tete: e(ville.nom), pages: ouvrir(pages.map((p) => p.filter(Boolean).join('\n'))), fil })}`;
+${feuille({ pages: ouvrir(pages.map((p) => p.filter(Boolean).join('\n'))), large: lesQuestions(contexte.faq, textes), fil })}`;
 };
 
 // ---------- La liste des villes ----------
 
-export const corpsDesVilles = (villes, { textes, marque, clubs, titre, fil, clesAvecBars }) => {
+export const corpsDesVilles = (villes, { textes, marque, clubs, titre, fil, clesAvecBars, aVenir = [] }) => {
   const t = textes.villes;
+  const avecBars = villes.some((v) => v.bars.length);
+  // Sous le nom d’une ville : ses bars, puis le prochain match d’un de ses clubs.
+  const prochainDe = (ville) => {
+    const cles = clubsDe(ville, clubs).map((c) => c.cle);
+    const m = aVenir.find((x) => !x.statut && (cles.includes(x.domicile.cle) || cles.includes(x.exterieur.cle)));
+    return m ? `${t.prochain} : ${m.domicile.court} – ${m.exterieur.court}, ${jourEnLettres(m.debut)}${m.heureConfirmee ? `, ${heureDeParis(m.debut)}` : ''}` : '';
+  };
   const [haut, bas] = [/^(Les villes) (.+)$/.exec(titre)?.[1] ?? titre, /^(Les villes) (.+)$/.exec(titre)?.[2]];
   const cartons = villes.map((v, i) => `<li><a href="${cheminDeLaVille(v)}"><span class="visuellement-cache">${e(v.nom)}</span>${sousBockDeVille(v, clubs, { id: `sbv${i + 1}` }).replace('<span class="galet"', '<span class="galet" aria-hidden="true"')}</a></li>`);
   return `${scene({
@@ -270,7 +280,7 @@ export const corpsDesVilles = (villes, { textes, marque, clubs, titre, fil, cles
 <ul class="cartons" aria-label="${e(t.sousBocks)}">
 ${cartons.join('\n')}
 </ul>
-${motsDeLaVille({ phrase: t.chapeau, marque, textes, sansBar: true })}`,
+${motsDeLaVille({ phrase: avecBars ? t.chapeau : t.chapeauSansBar, verite: avecBars ? '' : t.aucunBar, marque, textes, sansBar: !avecBars })}`,
   })}
 ${feuille({
     tete: e(textes.fil.villes),
@@ -279,8 +289,8 @@ ${feuille({
       corps: `<ul class="regarder-cartes villes-liste">
 ${villes.map((v) => `<li class="regarder-carte">
 <h3 class="regarder-carte__nom"><a href="${cheminDeLaVille(v)}">${e(v.nom)}</a></h3>
-<p class="regarder-carte__lieu">${v.bars.length ? e(accorder(v.bars.length, 'bar')) : e(t.sansBar)}</p>
-${v.guide ? `<p>${e(v.guide.accroche)}</p>\n` : ''}</li>`).join('\n')}
+${v.guide ? `<p>${e(v.guide.accroche)}</p>\n` : ''}<p class="regarder-carte__lieu">${[v.bars.length ? accorder(v.bars.length, 'bar') : t.sansBar, prochainDe(v)].filter(Boolean).map((x) => `<span>${e(x)}</span>`).join(' ')}</p>
+</li>`).join('\n')}
 </ul>
 ${sommaire([['/ce-soir/', textes.premiersBars.ceSoir], ['/matchs/', t.voirLaSemaine]])}`,
     }), `${marque.appli?.ouverte ? '' : `${enChapitre(listeDAttente({ cle: 'paris', nom: 'Paris', textes, clesAvecBars, ouverte: false, titre: textes.attente.titreSansVille }))}\n`}${enChapitre(commentCaMarche(textes, marque))}`]),

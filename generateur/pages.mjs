@@ -429,7 +429,7 @@ ${enPli(commentCaMarche(textes, marque))}
       type: 'villes', cle: 'villes', date: null, chemin, indexable, titre: titrePage, description: desc,
       jsonld: [pageWeb({ type: 'CollectionPage', chemin, titre: titrePage, description: desc }), filDAriane(etapes)],
       piece: 'villes', feuilles: [FEUILLE_DE_LA_VILLE],
-      corps: corpsDesVilles(liste, { textes, marque, clubs: contenu.clubs, titre: textes.villes.titre, fil: fil(etapes), clesAvecBars }),
+      corps: corpsDesVilles(liste, { textes, marque, clubs: contenu.clubs, titre: textes.villes.titre, fil: fil(etapes), clesAvecBars, aVenir }),
     });
   }
 

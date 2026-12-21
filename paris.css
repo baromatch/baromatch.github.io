@@ -43,7 +43,7 @@
 .p-paris .objet::before { content: none; }
 .p-paris .scene__fixe::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(max(26vw, 230px) 62vh at var(--lampe), rgba(255, 234, 200, 0.17), rgba(255, 234, 200, 0)); }
 @media (max-width: 899.98px) {
-  .p-paris .objet { width: min(103vw, 55svh); margin: auto auto auto 50%; transform: translateX(-50%); }
+  .p-paris .objet { width: min(103vw, 55svh); margin: auto auto auto 50%; padding-top: 6px; transform: translateX(-50%); }
   .p-paris .scene__mots { padding-top: 12px; }
 }
 @media (max-width: 719.98px) {

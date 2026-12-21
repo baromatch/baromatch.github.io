@@ -48,7 +48,7 @@ a.devanture__affiche:hover { transform: rotate(-1deg); }
 .p-bar h2 + .soirees { margin-top: 18px; }
 .soiree__quand time { display: grid; }
 .soiree__jour { font-size: 1.125rem; font-weight: 750; line-height: 1.2; letter-spacing: -0.01em; }
-.soiree__heure { margin-top: 4px; font-size: 4.25rem; font-weight: 800; font-stretch: 78%; font-variant-numeric: normal; font-variation-settings: "opsz" 96; line-height: 0.84; letter-spacing: -0.03em; }
+.soiree__heure { margin-top: 4px; font-size: 4.25rem; font-weight: 800; font-stretch: 78%; font-variant-numeric: normal; font-variation-settings: "opsz" 96; line-height: 0.84; letter-spacing: -0.005em; }
 .soiree__heure--mots { font-size: 2rem; line-height: 1; }
 .p-bar .soiree .regarder-carte__nom { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
 .soiree .regarder-carte__nom > a { flex: 1; min-width: 0; }
@@ -56,7 +56,7 @@ a.devanture__affiche:hover { transform: rotate(-1deg); }
 
 /* ---------- Son adresse, ce qu’il dit de lui ---------- */
 .adresse { margin-top: 16px; font-style: normal; }
-.adresse b { display: block; font-size: clamp(1.875rem, 8vw, 2.75rem); font-weight: 800; font-stretch: 82%; font-variation-settings: "opsz" 96; line-height: 1.02; letter-spacing: -0.025em; text-wrap: balance; }
+.adresse b { display: block; font-size: clamp(1.875rem, 8vw, 2.75rem); font-weight: 800; font-stretch: 82%; font-variation-settings: "opsz" 96; line-height: 1.02; letter-spacing: -0.01em; text-wrap: balance; }
 .adresse span:not(.visuellement-cache) { display: block; margin-top: 4px; font-size: 1.125rem; }
 .p-bar .regarder-atouts { margin-top: 16px; border-bottom: 1.5px solid var(--nuit); font-size: 1.125rem; font-weight: 700; }
 .p-bar .regarder-atouts li { display: block; padding: 12px 0; border-top: 1px solid var(--filet); }

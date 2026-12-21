@@ -280,9 +280,9 @@ test('la journée qui vient d’une compétition est un mur d’affiches, une pa
   const page = pageDe(capture, '/matchs/competition/ligue-1/');
   const lignes = lignesDe(page);
   const affiches = lignes.filter((l) => l.affiche);
-  // Toute la première journée (neuf matchs), dans l’ordre des coups d’envoi, avant la première ligne ; puis les plis.
-  expect(affiches.length).toBeGreaterThanOrEqual(9);
-  expect(affiches.length).toBeLessThanOrEqual(17);
+  // Toute la première journée (neuf matchs, du vendredi au dimanche), dans l’ordre des coups d’envoi, avant la première ligne ; puis
+  // les plis.
+  expect(affiches.length).toBe(9);
   expect(lignes.findIndex((l) => !l.affiche)).toBe(affiches.length);
   expect(chapitre(page, 'titre-jours')).toMatch(/<h2 id="titre-jours">Les jours suivants<\/h2>\n<details class="pli">/);
   expect(chapitre(page, 'titre-matchs')).not.toContain('<details');
@@ -299,6 +299,23 @@ test('la journée qui vient d’une compétition est un mur d’affiches, une pa
   const avecBars = lignesDe(pageDe(scenario, '/matchs/competition/ligue-1/')).filter((l) => l.affiche);
   expect(avecBars.map((l) => lu(l.html)).some((t) => /\d+ bars?$/.test(t))).toBe(true);
   for (const l of avecBars) expect(lu(l.html)).not.toContain('Pas encore de bar');
+});
+
+// Le samedi 17 octobre à 19:00, la journée est entamée : un match joué la veille, un commencé à 17:15, sept à venir. Le mur garde ce qu’il
+// en reste, et ne va pas chercher un match de la semaine d’après.
+test('au milieu d’une journée, le mur s’arrête au week-end ; ce qui se joue est au-dessus, ce qui est joué n’y est plus', async () => {
+  const samedi = await construireEnMemoire({ source: `capture:${CAPTURE}`, maintenant: Date.parse('2026-10-17T17:00:00Z'), racine, contenu: chargerLeContenu(racine) });
+  const page = pageDe(samedi, '/matchs/competition/ligue-1/');
+  const lAvantVeille = lignesDe(pageDe(capture, '/matchs/competition/ligue-1/')).filter((l) => l.affiche).map((l) => l.nom);
+  expect(lAvantVeille.slice(0, 2)).toEqual(['Le Mans – Toulouse', 'Strasbourg – PSG']);
+  const jours = [...chapitre(page, 'titre-matchs').matchAll(/<h3 class="regarder-jour date">([\s\S]*?)<\/h3>/g)].map((m) => lu(m[1]));
+  expect(jours).toEqual(['Samedi 17 octobre', 'Dimanche 18 octobre']);
+  expect(lignesDe(page).filter((l) => l.affiche).map((l) => l.nom)).toEqual(lAvantVeille.slice(2));
+  const commences = chapitre(page, 'titre-commence');
+  expect(lu(commences)).toBe('Déjà commencé Samedi 17 octobre 17:15 Strasbourg – PSG Commencé à 17:15');
+  expect(commences.match(/belle--eclipse/g)).toHaveLength(1);
+  expect(lu(chapitre(page, 'titre-matchs'))).not.toContain('Commencé');
+  expect(corps(page)).not.toContain('Le Mans – Toulouse');
 });
 
 test('la table d’une compétition : l’affiche au milieu, chaque club une fois autour, ceux du match à ses côtés, de deux à trente-six clubs', () => {

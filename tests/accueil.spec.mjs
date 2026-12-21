@@ -91,7 +91,8 @@ test.describe('la page', () => {
     expect(await lire(page, '[data-place] .recit__note')).toBe('Rien n’est réservé.');
     // Les images : l’intérieur du bar (21:00), l’image fixe du film (ses mots dessous), les trois écrans de démonstration du récit (« Ce soir »
     // à 18:42, le pass à 20:15, « Tu y es » à 20:37, chacun avec sa copie sans script) et la porte du Mode bar.
-    const images = ACCUEIL.match(/<img\b[^>]*>/g);
+    // (Dans la page même : le pied commun a son propre carton.)
+    const images = ACCUEIL.slice(0, ACCUEIL.indexOf('<!-- pied:debut -->')).match(/<img\b[^>]*>/g);
     expect(images.filter((i) => /\/img\/film-3d\//.test(i))).toHaveLength(1);
     expect(images.filter((i) => /\/img\/carton\/bar-table-tel\.webp/.test(i))).toHaveLength(1);
     expect(images.filter((i) => /\/img\/appli\//.test(i))).toHaveLength(6);

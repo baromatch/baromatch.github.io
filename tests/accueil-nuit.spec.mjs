@@ -78,7 +78,7 @@ test.describe('le bloc du robot dans l’accueil de nuit', () => {
           await expect(ligne.locator('[data-quand]')).toHaveText(jour.quand);
           await expect(ligne.locator('a.match')).toBeVisible();
           // La phrase vraie des bars, que le robot écrit entre ses repères, se voit.
-          await expect(ligne.locator('[data-soir-phrase]')).toHaveText(/^Pas encore de bar pour ce(s matchs| match)\. Tu tiens un bar \? Sois le premier à (les annoncer|l’annoncer)\.$/);
+          await expect(ligne.locator('[data-soir-phrase]')).toHaveText(/^Pas encore de bar pour ce(s matchs| match)\. Tu tiens un bar\s\? Sois le premier à (les annoncer|l’annoncer)\.$/);
           await expect(page.locator('[data-sb-soir]')).toBeVisible();
         } else {
           await expect(ligne.locator('.ligne__match')).toHaveText('Aucun match annoncé pour l’instant.');

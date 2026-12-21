@@ -110,7 +110,7 @@ test.describe('le scénario : de vrais bars à Paris et à Lyon', () => {
     // Un lien dans la page trouve sa place (« #attente », « #titre-bars », les vingt pièces de Paris) ; l’heure et son « pm » ne se coupent pas.
     for (const p of site.pages.filter((q) => q.langue === 'en')) {
       for (const [, ancre] of p.contenu.matchAll(/href="#([^"]+)"/g)) expect(p.contenu.split(` id="${ancre}"`).length - 1, `${p.chemin} #${ancre}`).toBe(1);
-      expect(p.contenu.split('<main ')[1].split('</main>')[0], p.chemin).not.toMatch(/\d:\d\d [ap]m\b/);
+      expect(p.contenu.split('<main ')[1].split('</main>')[0], p.chemin).not.toMatch(/\d [ap]m\b/);
     }
     // Aucune page refusée : chaque page en anglais passe le contrôle et la validation de ses données structurées.
     expect(site.refusees).toEqual([]);

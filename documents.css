@@ -245,9 +245,13 @@
 }
 /* L’imprimante ne peint pas les fonds : le blanc sur la nuit passe à l’encre. */
 @media print {
-  .scene__fixe::after { content: none; }
+  html { background: #FFFFFF; }
+  .entete, .pied, .objet-carton, .scene__fixe::after { display: none; }
+  .scene__fixe { padding: 0 0 24px; }
   .feuille + .nappe, .etapes .etape-nuit, .jamais { background: none; }
   .feuille :is(.etape-nuit, .etape-nuit strong, .etape-nuit b, .jamais), .etapes .etape-nuit::before, .nappe :is(.nappe__reponse, .nappe__note, .affiche) { color: var(--nuit); }
   .carton .inscription__bouton { border: 1.5px solid var(--nuit); background: none; color: var(--nuit); }
-  .carte-poche { break-inside: avoid-page; }
+  .chap h2 { break-after: avoid; }
+  :is(.lignes, .etapes, .refus) li, .affiche, .jamais, .carte-poche { break-inside: avoid; }
+  .carte-poche { box-shadow: none; transform: none; }
 }

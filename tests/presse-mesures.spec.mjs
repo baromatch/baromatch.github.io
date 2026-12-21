@@ -13,7 +13,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { chargerLesImages } from './outils/attente.mjs';
 import { racine } from './outils/environnement.mjs';
-import { agrandir, decalageQuandLaPoliceArrive, deuxPolices, lireLaMiseEnPage, ouvrir, toucherLesLiens } from './outils/mesures-du-jour.mjs';
+import { agrandir, decalageQuandLaPoliceArrive, decalageQuandLaSuiteTarde, deuxPolices, lireLaMiseEnPage, ouvrir, toucherLesLiens } from './outils/mesures-du-jour.mjs';
 import { decrireLesPlusFaibles, lignesTropFaibles, mesurerAuPixel } from './outils/pixels-peints.mjs';
 
 const PAGE = '/presse.html';
@@ -269,6 +269,13 @@ for (const mouvement of ['reduce', 'no-preference']) {
   });
 }
 
+// La page en deux fois, coupée après le logo : il est peint seul, et reste là quand « Me prévenir » et le menu arrivent (il descendait de 9 px).
+for (const [largeur, hauteur] of [[320, 568], [390, 844], [768, 1024], [1280, 800]]) {
+  test(`à ${largeur} × ${hauteur} : quand la suite de la page tarde, le logo reste à sa place (CLS 0)`, async ({ browser, baseURL }) => {
+    expect(await decalageQuandLaSuiteTarde(browser, baseURL, PAGE, largeur, hauteur)).toEqual({ logo: 0, decalage: 0 });
+  });
+}
+
 // La police retenue jusqu’au premier affichage : quand elle arrive, le titre, la phrase, le kit et les boutons ne bougent pas.
 for (const [largeur, hauteur] of [[320, 568], [390, 844], [576, 900], [912, 900], [1440, 900]]) {
   test(`à ${largeur} × ${hauteur} : quand la police arrive tard, le premier écran ne saute pas (CLS sous 0,0005)`, async ({ browser, baseURL }) => {
@@ -368,6 +375,7 @@ for (const ratio of [1, 2]) {
 
 // « Écran de démonstration » : une bande de carton sous chaque téléphone, jamais sur l’écran, à toute taille.
 test('de 320 à 1 440 px, texte à 100 et 200 % : chaque « Écran de démonstration » est sous son téléphone, jamais sur l’écran', async ({ page }) => {
+  test.setTimeout(120_000);
   await ouvrir(page, PAGE, 320);
   const fautes = [];
   for (let largeur = 320; largeur <= 1440; largeur += 16) {

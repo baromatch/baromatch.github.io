@@ -202,15 +202,17 @@
 .presse__adresse { display: inline-block; max-width: 100%; white-space: nowrap; }
 .presse .document__date { margin: 18px 0 0; }
 
-/* Le point ambre de « Préviens-moi » s’efface ici : le seul ambre de la page est « Écrire pour la presse ». */
+/* Le point ambre de « Me prévenir » s’efface ici : le seul ambre de la page est « Écrire pour la presse ». */
 .entete__attente::before { display: none; }
-/* Le lien d’évitement se pose sur la nuit : son contour y est ambre, comme dans l’en-tête. */
-.p-presse .lien-evitement { --focus: var(--ambre); }
+/* Le logo garde d’emblée la hauteur de sa ligne : sinon, sur une connexion lente, il descend de 9 px quand « Me prévenir » arrive. */
+.p-presse .entete__logo { display: flex; align-items: center; min-height: 70px; }
+@media screen and (min-width: 22.5em) and (max-width: 44.99em) { .p-presse .entete__logo { min-height: 65px; } }
+@media screen and (max-width: 22.49em) { .p-presse .entete__logo { min-height: 69px; } }
+@media (min-width: 60em) { .p-presse .entete__logo { min-height: 74px; } }
 
 /* Un très petit écran : le bouton d’abord, puis la phrase, sous lui. */
-@media (max-width: 359.98px) { .p-presse { --tete: 160px; } .presse__fait { order: 1; } .presse__adresse { display: inline; white-space: normal; } }
+@media (max-width: 359.98px) { .presse__fait { order: 1; } .presse__adresse { display: inline; white-space: normal; } }
 @media (max-width: 359.98px) and (max-aspect-ratio: 11/20) { .kit-zone { min-height: 190px; } }
-@media (min-width: 720px) and (max-width: 959.98px) { .p-presse { --tete: 146px; } }
 
 /* ---------- La photo large : dès que l’écran n’est pas plus haut que ne l’est un grand téléphone ---------- */
 @media (min-aspect-ratio: 11/20) {

@@ -355,6 +355,10 @@ test('l’ouverture : la fiche (écrire pour la presse ou pour un partenariat, l
   await expect(fiche.locator('.fiche__dit')).toHaveText('Le fondateur te répond.');
   await expect(fiche.locator('.fiche__adresse')).toHaveAttribute('href', `mailto:${MARQUE.contact}`);
   await expect(fiche.locator('.fiche__kit-lien')).toHaveAttribute('href', '#logos');
+  // Le lien dit ce qu’il fait (21 décembre 2026) : il mène aux fichiers, plus bas ; « Tout le kit, à télécharger »
+  // promettait un seul fichier qui n’existe pas.
+  await expect(fiche.locator('.fiche__kit-lien')).toHaveText('Chaque fichier, à télécharger plus bas');
+  expect(readFileSync(path.join(racine, 'presse.html'), 'utf8')).not.toContain('Tout le kit');
   await expect(fiche.locator('.fiche__nest-pas')).toHaveAttribute('href', '#n-est-pas');
   expect(normaliser(await fiche.locator('.fiche__nest-pas').textContent())).toBe('Ni paris, ni alcool à gagner, ni écusson ni logo de compétition ; aucun bar ne paie pour passer devant.');
   // Le kit à prendre : le logo et l’écran de démonstration se téléchargent ; le film se regarde, il ne se reprend pas.

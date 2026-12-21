@@ -22,6 +22,7 @@ import { construire } from '../generateur/construire.mjs';
 import { estEffacable, estPermis } from '../generateur/etat.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
 import { controlerLaPage } from '../generateur/controle.mjs';
+import { IMAGE_ALT } from '../generateur/gabarits.mjs';
 import { mesureDuSite } from '../generateur/mesure.mjs';
 import { afficheAEncres } from '../generateur/affiche-encres.mjs';
 import { disposer, placeLibre, PLAQUES } from '../generateur/affiche-partagee.mjs';
@@ -37,6 +38,7 @@ const ENREGISTREMENT = Date.parse('2026-10-15T19:44:29Z');
 const SEMAINE_REELLE = path.join(racine, 'tests', 'donnees', 'semaine-reelle.json');
 const LE_21_DECEMBRE = Date.parse('2026-12-21T15:30:00Z');
 const contenu = contenuDuScenario();
+const TEXTES_EN = JSON.parse(readFileSync(path.join(racine, 'generateur', 'contenu', 'en.json'), 'utf8'));
 
 // Lu dans le fichier lui-même : un JPEG de base (SOF0), sa largeur et sa hauteur.
 const lireJpeg = (fichier) => {
@@ -135,6 +137,20 @@ test.describe('les affiches', () => {
     }
     // Le bloc « Partager » n’a pas bougé : les pages qui l’avaient, et elles seules (l’affiche d’une page ne l’ajoute pas).
     expect([...new Set(pages.filter((p) => p.contenu.includes('class="partage"')).map((p) => p.type))].sort()).toEqual(['bar', 'ce-soir', 'match', 'ville']);
+  });
+
+  // Les autres pages montrent toutes la même image, img/og-image.jpg, faite de generateur/images/affiches/accueil.html. (L’accueil
+  // la décrit lui-même, dans index.html.)
+  test('l’image générale du site : chaque page qui la montre la décrit pareil, et sa description dit les mots qui y sont vraiment', () => {
+    const dessinee = readFileSync(path.join(racine, 'generateur/images/affiches/accueil.html'), 'utf8').replace(/<style[\s\S]*?<\/style>|<title>.*?<\/title>/g, '').replace(/<br>|&nbsp;/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    const cites = [...IMAGE_ALT.matchAll(/« ([^»]+) »/g)].map((m) => m[1]);
+    expect(cites).toEqual(['Ton match passe où ce soir ? Ici.', 'Ton match. Ton bar. Ce soir.']);
+    for (const mots of cites) for (const mot of mots.split(/(?<=[.?]) /)) expect(dessinee, mot).toContain(mot);
+    const ecrites = readdirSync(racine).filter((f) => f.endsWith('.html') && f !== 'index.html').map((f) => [f, readFileSync(path.join(racine, f), 'utf8')]);
+    const generees = resultat.fichiers.filter((f) => typeof f.contenu === 'string' && f.contenu.startsWith('<!doctype html>')).map((f) => [f.chemin, f.contenu]);
+    const generales = [...ecrites, ...generees].filter(([, html]) => meta(html, 'og:image')[0]?.startsWith(IMAGE_DU_SITE));
+    expect(generales.length).toBeGreaterThan(20);
+    for (const [nom, html] of generales) expect([IMAGE_ALT, TEXTES_EN.imageAlt].map((t) => t.replace(/\u00A0/g, ' ')), nom).toContain(meta(html, 'og:image:alt')[0]);
   });
 
   test('les mots d’un match : ses deux noms, son heure, son jour, le vrai nombre de vrais bars ; sans bar, ni nombre ni promesse', () => {

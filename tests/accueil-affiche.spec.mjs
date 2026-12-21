@@ -51,7 +51,8 @@ test.describe('l’affiche', () => {
     await page.route(/\/img\/carton\//, (r) => r.fulfill({ status: 404, body: '' }));
     await ouvrir(page, TROIS);
     await page.waitForTimeout(300);
-    expect([...new Set(vues)].sort()).toEqual(['/img/carton/carton.avif', '/img/carton/table.avif']);
+    // (La troisième, encre.webp, est l’encre qui n’a pas pris partout, sur les affiches de la semaine.)
+    expect([...new Set(vues)].sort()).toEqual(['/img/carton/carton.avif', '/img/carton/encre.webp', '/img/carton/table.avif']);
     const { gauche, haut, d } = await rond(page);
     // Un point du carton sans encre : à gauche de l’heure. Du papier clair, jamais la nuit de la page.
     const image = await page.screenshot({ clip: { x: gauche + d * 0.14, y: haut + d * 0.6, width: 4, height: 4 } });
@@ -144,6 +145,41 @@ test.describe('le sous-bock du soir', () => {
     await page.reload();
     await expect(soir).toBeVisible();
     expect(await page.evaluate(() => document.querySelector('.pile').getAnimations({ subtree: true }).length)).toBe(0);
+  });
+});
+
+// La semaine, en affiches posées sur la même table (deux-encres.css) : quatre au téléphone et à la tablette, six à l’ordinateur.
+test.describe('les affiches de la semaine', () => {
+  for (const [largeur, hauteur, combien, parRang] of [[390, 844, 4, 2], [768, 1024, 4, 4], [1440, 900, 6, 6]]) {
+    test(`${largeur} px : ${combien} affiches, ${parRang} par rang, entières ; leur haut se voit dans le premier écran ; hors de la scène d’exemple`, async ({ page }) => {
+      await ouvrir(page, TROIS, { largeur, hauteur });
+      const lues = await page.locator('.affiche').evaluateAll((l) => l.filter((a) => a.checkVisibility()).map((a) => { const r = a.querySelector('.belle').getBoundingClientRect(); const t = a.getBoundingClientRect(); return { g: r.left, d: r.right, h: r.top, l: t.width, H: t.height, exemple: a.closest('[data-soiree]') !== null }; }));
+      expect(lues).toHaveLength(combien);
+      for (const a of lues) {
+        expect(a.g).toBeGreaterThanOrEqual(0);
+        expect(a.d).toBeLessThanOrEqual(largeur);
+        expect(Math.min(a.l, a.H)).toBeGreaterThanOrEqual(44);
+        expect(a.exemple, 'de vrais matchs').toBe(false);
+      }
+      const rangs = [...new Set(lues.map((a) => Math.round(a.h / 40)))];
+      expect(rangs.length).toBe(combien / parRang);
+      expect(hauteur - lues[0].h, 'leurs couleurs font descendre').toBeGreaterThanOrEqual(24);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    });
+  }
+
+  test('au clavier, une affiche se lève et montre son contour ; elle mène à la page du match', async ({ page }) => {
+    await ouvrir(page, TROIS, { largeur: 1440, hauteur: 900 });
+    const premiere = page.locator('.affiche').first();
+    const avant = await premiere.locator('.belle').evaluate((b) => getComputedStyle(b).transform);
+    await page.locator('[data-tableau] a.match').last().focus();
+    await page.keyboard.press('Tab');
+    await expect(premiere).toBeFocused();
+    expect(await premiere.evaluate((a) => getComputedStyle(a).outlineStyle)).toBe('solid');
+    await expect.poll(() => premiere.locator('.belle').evaluate((b) => getComputedStyle(b).transform)).not.toBe(avant);
+    const lien = await premiere.getAttribute('href');
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(new RegExp(`${lien}$`));
   });
 });
 

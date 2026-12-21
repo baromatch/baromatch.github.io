@@ -193,9 +193,12 @@ const MAINTENANT_REEL = Date.parse('2026-12-21T15:30:00Z');
 // 22 décembre 2026, « Carton, sous la lampe » : le premier écran devient l’affiche de l’image de partage. Deux photos partagées
 // avec les autres pages (la table 4,0 Ko, le carton 7,6 Ko), demandées dès la tête : de 7 à 9 requêtes ; les images tiennent leurs
 // 25 Ko et le tout ses 170 (177). La scène, sa lampe et la chute du sous-bock : le CSS de l’accueil de 74 à 78 Ko.
+// Le même jour, la semaine en affiches sous le premier écran (vote du jury) : la feuille des affiches (deux-encres.css, 5,3 Ko,
+// 1,9 compressés), leur encre (encre.webp, 1,9 Ko) et six dessins (1,6 Ko compressés) : de 9 à 11 requêtes, le CSS de 78 à
+// 87 Ko. Mesuré : 167 Ko transférés pour 170 (149 avant l’affiche et la semaine).
 const PAGES = [
-  { nom: 'accueil', chemin: '/', budget: { requetes: 9, transfere: 170, js: 16, css: 78, images: 25 }, apres: { requetes: 4, scene: 60, images: 85 } },
-  { nom: 'accueil, une semaine pleine (25 matchs)', chemin: '/', semainePleine: true, budget: { requetes: 9, transfere: 177, js: 16, css: 78, images: 25 }, apres: { requetes: 4, scene: 60, images: 85 } },
+  { nom: 'accueil', chemin: '/', budget: { requetes: 11, transfere: 170, js: 16, css: 87, images: 25 }, apres: { requetes: 4, scene: 60, images: 85 } },
+  { nom: 'accueil, une semaine pleine (25 matchs)', chemin: '/', semainePleine: true, budget: { requetes: 11, transfere: 177, js: 16, css: 87, images: 25 }, apres: { requetes: 4, scene: 60, images: 85 } },
   { nom: 'page fixe (CGU)', chemin: '/cgu.html', budget: { requetes: 6, transfere: 143, js: 0, css: 87, images: 0 } },
   { nom: 'le guide (trouver un bar)', chemin: '/trouver-un-bar-qui-diffuse-le-match.html', budget: { requetes: 6, transfere: 143, js: 0, css: 87, images: 0 } },
   { nom: 'À propos', chemin: '/a-propos.html', budget: { requetes: 8, transfere: 176, js: 0, css: 99, images: 42 } },

@@ -57,10 +57,10 @@ test.describe('la page', () => {
     // Les actions : « Me prévenir » mène à la liste d’attente de la page, « Proposer mon bar » au formulaire de « Pour les bars ».
     expect(ACCUEIL).toContain('<a class="bouton" href="#attente">Me prévenir</a>');
     expect(ACCUEIL.match(/href="\/pour-les-bars\.html#proposer">Proposer mon bar<\/a>/g).length).toBeGreaterThanOrEqual(2);
-    // Les feuilles et scripts de la page : la feuille du site (le cadre, la liste d’attente), puis celle de la nuit, et celle
-    // du récit seulement sans script (avec, elle vient après le chargement) ; l’amorce (module) et accueil.js. main.js et
+    // Les feuilles et scripts de la page : la feuille du site (le cadre, la liste d’attente), celle de la nuit, celle des
+    // affiches de la semaine (22 décembre 2026 : leur haut se voit au premier écran), et celle du récit seulement sans script (avec, elle vient après le chargement) ; l’amorce (module) et accueil.js. main.js et
     // le script du récit ne viennent qu’après ; plus rien de l’accueil d’hier (la scène, la bande, le film en tête).
-    expect(ACCUEIL).toContain('<link rel="stylesheet" href="/styles.css">\n<link rel="stylesheet" href="/accueil-nuit.css">\n<noscript><link rel="stylesheet" href="/accueil-soiree.css"></noscript>');
+    expect(ACCUEIL).toContain('<link rel="stylesheet" href="/styles.css">\n<link rel="stylesheet" href="/accueil-nuit.css">\n<link rel="stylesheet" href="/deux-encres.css">\n<noscript><link rel="stylesheet" href="/accueil-soiree.css"></noscript>');
     expect(ACCUEIL).toContain('<script src="/accueil-nuit.js" type="module"></script>\n<script src="/accueil.js" defer></script>');
     expect(ACCUEIL).not.toMatch(/src="\/(main|feuille|film|accueil-scene|accueil-soiree)\.js"|href="\/(feuille|accueil|films-3d)\.css"|data-bandeau|class="promesse"|salle\.js|data-scene|class="bande"/);
   });

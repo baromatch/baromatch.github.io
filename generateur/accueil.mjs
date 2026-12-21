@@ -18,6 +18,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { texteVisible } from './controle.mjs';
+import { afficheDuMatch, plancheDesTrames } from './deux-encres.mjs';
 import { DUREE_MATCH_MS, MOTS_INTERDITS, soirEntame } from './donnees.mjs';
 import { heureDeParis, isoDeParis, jourDeParis, jourEnLettres, joursEntre } from './heure.mjs';
 import { dessinDe, insigne, slugDe } from './insigne.mjs';
@@ -32,6 +33,9 @@ export const REPERES = { debut: '<!-- semaine:debut -->', fin: '<!-- semaine:fin
 export const MATCHS_DE_L_ACCUEIL = 3;
 export const INSIGNES_PAR_PILE = 4;
 export const SEMAINE_EN_JOURS = 7;
+// Les affiches de la semaine, sous le tableau : les prochains matchs qu’il ne montre pas déjà. Six à l’ordinateur, quatre au
+// téléphone (accueil-nuit.css).
+export const AFFICHES_DE_L_ACCUEIL = 6;
 // La taille du dessin des insignes (px) : celle de la liste de l’appli ; l’accueil les montre à 28 px (la liste) et 20 px (la semaine).
 export const TAILLE_DES_INSIGNES = 30;
 
@@ -180,6 +184,25 @@ const semaine = ({ donnees, t, maintenant }) => {
   return { html, clubs };
 };
 
+// Les affiches de la semaine (deux-encres.mjs) : de vrais matchs, chacun son affiche imprimée aux couleurs de ses deux clubs, et
+// son jour dessous ; tout entière, elle mène à la page du match. Le premier match de chaque coup d’envoi d’abord, puis le
+// second (quatre matchs à 16:00 ne prennent pas toute la place), rangés dans l’ordre de la semaine. Les disques gardent la distance d’une semaine (j7) : la page
+// n’a pas à être réécrite chaque jour pour eux. Un nom dit le match ; le jour et l’heure se lisent en toutes lettres à côté.
+const affiches = ({ donnees, montres, maintenant }) => {
+  const fin = Date.parse(`${jourDeParis(maintenant + (SEMAINE_EN_JOURS - 1) * 86_400_000)}T23:59:59Z`);
+  const matchs = donnees.matchs.filter((m) => m.debut > maintenant && m.debut <= fin && aVenir(m, maintenant) && !montres.includes(m))
+    .sort(dansLOrdre).map((m, i, tous) => ({ m, rang: tous.slice(0, i).filter((x) => x.debut === m.debut).length }))
+    .sort((a, b) => a.rang - b.rang).slice(0, AFFICHES_DE_L_ACCUEIL).map(({ m }) => m).sort(dansLOrdre);
+  if (!matchs.length) return '';
+  const court = (m) => capitale(new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'short', day: 'numeric', month: 'short' }).format(m.debut));
+  const html = matchs.map((m) => `<li><a class="affiche" href="${cheminDuMatch(m)}">${afficheDuMatch(m, { jours: null, classe: 'belle--petite' })}<span class="visuellement-cache">, ${jourEnLettres(m.debut)} à ${heureDeParis(m.debut)}</span><span class="affiche__jour" aria-hidden="true">${e(court(m))}</span></a></li>`).join('\n');
+  return `${plancheDesTrames(html)}
+<ul class="affiches j7" aria-label="Les prochains matchs de la semaine">
+${html}
+</ul>
+`;
+};
+
 // Le bloc entier, pour l’instant « maintenant » : le tableau du prochain soir de matchs, puis la semaine. Sans script,
 // tout y est vrai à toute heure : le jour en toutes lettres, l’heure, les matchs ; accueil.js lit data-coup-d-envoi et
 // data-fin pour dire « Ce soir », « dans 2 h 18 », « ont commencé », ou « Choisis ton match » quand le soir est passé
@@ -191,6 +214,7 @@ export const blocDeLaSemaine = ({ donnees, textes, maintenant }) => {
   if (!duJour.length) {
     const p = planche(sem.clubs);
     return insecables(`${p.html}
+<div class="tableau__soir">
 <div class="tableau__tete"><p class="tableau__quand" data-quand>${e(t.rienQuand)}</p><p class="tableau__lieu">Heure de Paris</p></div>
 <div class="tableau__corps">
 <div class="tableau__heure">
@@ -200,6 +224,7 @@ export const blocDeLaSemaine = ({ donnees, textes, maintenant }) => {
 <div class="tableau__matchs">
 <p class="tableau__note" data-soir-phrase>${e(t.rien)}</p>
 <p class="soir__suite"><a class="lien-trait" href="/matchs/">${e(t.rienLien)}</a></p>
+</div>
 </div>
 </div>
 ${sem.html(p.id)}`);
@@ -235,6 +260,7 @@ ${sem.html(p.id)}`);
     ? `\n<p class="soir__suite soir__suite--telephone"><a class="lien-trait" href="${aujourdhui ? '/ce-soir/' : '/matchs/'}">${e(aujourdhui ? t.tous : t.tousSemaine)}</a></p>` : '';
   return insecables(`${p.html}
 ${halos(premier)}
+<div class="tableau__soir">
 ${aujourdhui ? '' : `<p class="tableau__aucun" data-aucun>${e(t.suivant)}</p>\n`}<div class="tableau__tete"><p class="tableau__quand" data-quand>${e(jour)}</p><p class="tableau__lieu">Heure de Paris</p></div>
 <div class="tableau__corps">
 <div class="tableau__heure">
@@ -249,7 +275,8 @@ ${visibles.map(ligne).join('\n')}
 <p class="tableau__note" data-soir-phrase>${e(bars)}</p>
 </div>
 </div>
-${sem.html(p.id)}`);
+</div>
+${affiches({ donnees, montres: visibles, maintenant })}${sem.html(p.id)}`);
 };
 
 // Ce que le bloc ne fait jamais : un style en ligne ou un script qui s’exécute (la politique de sécurité de l’accueil les

@@ -180,7 +180,7 @@ const enAffiche = (match, { avecPage, textes, maintenant }) => {
 // ---------- Les bars, la liste d’attente ----------
 
 // Sans bar, le chapitre parle à qui en tient un : la scène de Paris a déjà dit qu’il n’y en a pas encore (une autre ville le dit ici).
-const lesBars = ({ ville, groupes, textes, clubs, clubsAvecPage, aVenir }) => {
+const lesBars = ({ ville, groupes, textes, clubs, clubsAvecPage, aVenir, feuilleDuPatron }) => {
   const t = textes.ville;
   const paris = ville.cle === 'paris';
   if (ville.bars.length) {
@@ -189,7 +189,8 @@ const lesBars = ({ ville, groupes, textes, clubs, clubsAvecPage, aVenir }) => {
       corps: lieux(groupes.flatMap((g) => g.quartiers), (b, niveau) => carteDuBar(b, textes, { niveau, rue: true }), { niveau: 3, ancres: true }),
     });
   }
-  // Une autre ville : le fait, puis ce que son fan peut déjà faire aujourd’hui, et le patron.
+  // Une autre ville : le fait, puis ce que son fan peut déjà faire aujourd’hui, et le patron. La feuille à lui laisser n’a sa ligne que
+  // quand elle est écrite.
   if (!paris) {
     const club = clubsDe(ville, clubs).map((c) => clubsAvecPage.get(c.cle)).find((c) => c?.de);
     const g = t.gestes;
@@ -197,7 +198,7 @@ const lesBars = ({ ville, groupes, textes, clubs, clubsAvecPage, aVenir }) => {
     return chapitre({
       id: 'titre-bars', titre: remplir(t.desAujourdhui, { ville: ville.nom }),
       corps: `<p class="regarder-vide">${e(remplir(t.sansBar, { ville: ville.nom }))}</p>
-${sommaire([geste('#attente', g.prevenir), club && geste(`${CHEMIN_AGENDA}${aSonAgenda(club, aVenir) ? `#${ancreDuClub(club.cle)}` : ''}`, g.agenda, { de: club.de }), geste('/matchs/affiche/pour-le-patron/', g.patron), geste('/pour-les-bars.html#proposer', g.monBar)])}`,
+${sommaire([geste('#attente', g.prevenir), club && geste(`${CHEMIN_AGENDA}${aSonAgenda(club, aVenir) ? `#${ancreDuClub(club.cle)}` : ''}`, g.agenda, { de: club.de }), feuilleDuPatron && geste(feuilleDuPatron, g.patron), geste('/pour-les-bars.html#proposer', g.monBar)])}`,
     });
   }
   return chapitre({

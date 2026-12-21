@@ -18,6 +18,7 @@ import path from 'node:path';
 import { racine } from './outils/environnement.mjs';
 import { CAPTURE, MAINTENANT_DE_LA_CAPTURE, MAINTENANT_DU_SCENARIO, SCENARIO, contenuDuScenario, PUBLIES_DU_SCENARIO } from './outils/site-genere.mjs';
 import { chargerLeContenu } from '../generateur/contenu.mjs';
+import { chargerLeQr } from '../generateur/qr.mjs';
 import { TEXTES_QUARTIERS } from '../generateur/quartiers.mjs';
 import { NOMBRE, voisinsDe } from '../generateur/ville-en-carton.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
@@ -34,7 +35,7 @@ const sites = {};
 test.beforeAll(async () => {
   // Deux sites à construire : plus que les 30 s d’un crochet ordinaire, sur une machine chargée.
   test.setTimeout(180_000);
-  sites.sansBar = await construireEnMemoire({ source: `capture:${CAPTURE}`, maintenant: MAINTENANT_DE_LA_CAPTURE, racine, contenu: chargerLeContenu(racine) });
+  sites.sansBar = await construireEnMemoire({ source: `capture:${CAPTURE}`, maintenant: MAINTENANT_DE_LA_CAPTURE, racine, contenu: chargerLeContenu(racine), qr: chargerLeQr().qr });
   sites.avecBars = await construireEnMemoire({ source: `scenario:${SCENARIO}`, maintenant: MAINTENANT_DU_SCENARIO, racine, contenu: contenuDuScenario() });
 });
 const pageDe = (etat, chemin) => {
@@ -97,15 +98,18 @@ test('la scène dit ce qui est vrai : aucun bar, ou combien ; et la même ligne 
   }
 });
 
+// Le chapitre « À Lyon, dès aujourd’hui », et ce qu’il propose.
+const FEUILLE_DU_PATRON = '/matchs/affiche/pour-le-patron/';
+const desAujourdhui = (html) => html.split('id="titre-bars"')[1].split('</section>')[0];
+const gestesDe = (html) => [...desAujourdhui(html).matchAll(/<a href="([^"]+)"><small>/g)].map(([, adresse]) => adresse);
 test('Lyon, Marseille, Lille : pas de date, aucune promesse, et ce que leur fan peut faire dès aujourd’hui', () => {
   for (const [cle, nom, club, cleDuClub] of AUTRES) {
     const html = pageDe('sansBar', `/regarder-le-match/${cle}/`);
     expect(texteDe(sceneDe(html)), nom).toContain(`Baromatch commence à Paris, et n’a pas de date pour ${nom}. Laisse ton adresse : on t’écrit seulement si l’appli y arrive.`);
-    const chapitre = html.split('id="titre-bars"')[1].split('</section>')[0];
+    const chapitre = desAujourdhui(html);
     expect(texteDe(chapitre), nom).toContain(`À ${nom}, dès aujourd’hui`);
     expect(texteDe(chapitre), nom).toContain(`Aucun bar de ${nom} n’est encore sur Baromatch.`);
-    const gestes = [...chapitre.matchAll(/<a href="([^"]+)"><small>/g)].map(([, adresse]) => adresse);
-    expect(gestes, nom).toEqual(['#attente', `/agenda/#club-${cleDuClub}`, '/matchs/affiche/pour-le-patron/', '/pour-les-bars.html#proposer']);
+    expect(gestesDe(html), nom).toEqual(['#attente', `/agenda/#club-${cleDuClub}`, FEUILLE_DU_PATRON, '/pour-les-bars.html#proposer']);
     expect(texteDe(chapitre), nom).toContain(`Les matchs de ${club} dans ton agenda`);
     // La page mène aux matchs du club de la ville.
     expect(html, nom).toContain(`<li class="regarder-suite"><a href="/matchs/club/${cleDuClub}/">Les matchs de ${club}</a></li>`);
@@ -114,6 +118,26 @@ test('Lyon, Marseille, Lille : pas de date, aucune promesse, et ce que leur fan 
   // L’agenda a bien une ligne à cette ancre, pour chacun.
   const agenda = pageDe('sansBar', '/agenda/');
   for (const [, , , cle] of AUTRES) expect(agenda).toContain(`id="club-${cle}"`);
+});
+
+test('la feuille à laisser au patron : une ville y mène quand la page est écrite, et seulement alors ; sans elle, les trois autres lignes', async () => {
+  test.setTimeout(120_000);
+  const contenu = chargerLeContenu(racine);
+  const appliOuverte = { ...contenu, marque: { ...contenu.marque, appli: { ouverte: true, android: 'https://play.google.com/store/apps/details?id=fr.baromatch.app', iphone: '' } } };
+  const ecriteDans = (site) => site.pages.some((p) => p.chemin === FEUILLE_DU_PATRON);
+  expect(ecriteDans(sites.sansBar), 'avec l’encodeur des QR codes, la feuille est écrite').toBe(true);
+  // Sans l’encodeur des QR codes ; puis l’appli ouverte, tant que la phrase de la feuille pour ce jour-là n’est pas écrite.
+  for (const [cas, reglage] of [['sans l’encodeur', { contenu, qr: null }], ['l’appli ouverte', { contenu: appliOuverte, qr: chargerLeQr().qr }]]) {
+    const site = await construireEnMemoire({ source: `capture:${CAPTURE}`, maintenant: MAINTENANT_DE_LA_CAPTURE, racine, ...reglage });
+    const ecrite = ecriteDans(site);
+    if (cas === 'sans l’encodeur') expect(ecrite, cas).toBe(false);
+    for (const [cle, nom, , cleDuClub] of AUTRES) {
+      const html = site.pages.find((p) => p.chemin === `/regarder-le-match/${cle}/`).contenu;
+      expect(gestesDe(html), `${cas}, ${nom}`).toEqual(['#attente', `/agenda/#club-${cleDuClub}`, ...(ecrite ? [FEUILLE_DU_PATRON] : []), '/pour-les-bars.html#proposer']);
+      expect(desAujourdhui(html), `${cas}, ${nom} : aucune ligne vide`).not.toMatch(/<li[^>]*>\s*<\/li>/);
+    }
+    expect(site.pages.filter((p) => p.contenu.includes('pour-le-patron') && p.chemin !== FEUILLE_DU_PATRON).length > 0, cas).toBe(ecrite);
+  }
 });
 
 test('« Les villes » : sous chaque ville, ses bars ou « Pas encore de bar », puis le prochain match d’un de ses clubs, avec son jour', () => {

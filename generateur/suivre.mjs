@@ -18,17 +18,23 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { DESCRIPTION_MAX, DESCRIPTION_MIN, TITRE_MAX } from './bornes.mjs';
-import { adresseACopier, cheminDuCalendrier, clubsDeLigue1, lienVersLAgenda, webcalDe } from './agenda.mjs';
+import { adresseACopier, CHEMIN_AGENDA, cheminDuCalendrier, clubsDeLigue1, TEXTES as TEXTES_AGENDA, webcalDe } from './agenda.mjs';
 import { DOSSIER_GENERATEUR } from './contenu.mjs';
+import { afficheDuMatch } from './deux-encres.mjs';
+import { cartonDeLaCompetition, etalDeLaCompetition, lumiereDuClub, lumiereDuMatch, pileDuClub } from './disque.mjs';
 import { DUREE_MATCH_MS } from './donnees.mjs';
-import { quandOuTableau } from './tableau.mjs';
-import { appel, corpsEnDeuxColonnes, enAttenteDesBars, fil, FOND_DES_PAGES, insignesDeLEnTete, ligneDeListe, ligneDeMatch, page, quand, quoi, statutDuMatch, tuTiensUnBar } from './gabarits.mjs';
+import { LIGNE_DU_DECOMPTE, tableauPossible } from './tableau.mjs';
+import { appelSurPlace, fil, FOND_DES_PAGES, ligneDeListe, page, quand, statutDuMatch } from './gabarits.mjs';
 import { insigne, TAILLES } from './insigne.mjs';
 import { clubsDesPages, memoireDuClub } from './clubs.mjs';
 import { heureDeParis, jourDeParis, jourEnLettres } from './heure.mjs';
-import { adresseDe, cheminDeLaVille, cheminDuBar, cheminDuMatch, filDAriane, listeDesBars, pageWeb } from './jsonld.mjs';
-import { afficheDeLaPage } from './partage.mjs';
-import { accorder, capitale, echapper as e } from './texte.mjs';
+import { adresseDe, cheminDeLaVille, cheminDuBar, cheminDuMatch, debutDe, filDAriane, listeDesBars, pageWeb } from './jsonld.mjs';
+import { lesMoisDuClub, ancreDuMatch } from './mois.mjs';
+import { lireLEtatDeLAppli, texteSelonLEtat, TEXTES_DE_L_APPLI } from './appli.mjs';
+import { afficheDeLaPage, TEXTES as TEXTES_DU_PARTAGE } from './partage.mjs';
+import { chapitre, feuille, motsDeLaScene, rangDuMatch, rangs, resteSurCarton, scene, sommaire } from './scene.mjs';
+import { accorder, capitale, echapper as e, insecables } from './texte.mjs';
+import { lignesDuNom, titreJustifie } from './titre.mjs';
 
 export const TEXTES_SUIVRE = JSON.parse(readFileSync(path.join(DOSSIER_GENERATEUR, 'contenu', 'suivre.json'), 'utf8'));
 export const cheminDuClub = (cle) => `/matchs/club/${cle}/`;
@@ -37,6 +43,13 @@ export const cheminDeLaCompetition = (cle) => `/matchs/competition/${cle}/`;
 export const CHEMIN_DU_GUIDE = '/trouver-un-bar-qui-diffuse-le-match.html';
 // En dessous, une page mince : noindex.
 export const MATCHS_POUR_L_INDEX = 2;
+// La feuille de style des pages d’un club et d’une compétition, après carton.css.
+export const FEUILLE_DU_CLUB = '/club.css';
+// L’état de l’appli, tel que l’accueil le dit sous son bouton (appli.json).
+const ETAT_DE_L_APPLI = TEXTES_DE_L_APPLI.phrases.find((p) => p.nom === 'l’accueil : l’état, sous l’action');
+// Sur la page d’une compétition, les jours restent ouverts tant qu’ils ne dépassent pas ce nombre de matchs : une journée de
+// championnat (9 ou 10) ; les suivants sont des plis.
+const JOURNEE_OUVERTE = 9;
 
 // Le moment des prochains matchs d’une compétition, à Paris, pour son titre (21 décembre 2026) : « weekEnd » quand au
 // moins deux de ses matchs se jouent d’ici la fin du week-end, du vendredi au dimanche ; sinon « semaine » quand au
@@ -77,8 +90,12 @@ export const competitionAvecBars = (nom, aVenir) => barsDe(matchsDeLaCompetition
 // avecBars : la page montre un vrai bar (clubAvecBars, competitionAvecBars) ; le lien dit alors « et où les voir ».
 export const lienDuClub = (club, t = TEXTES_SUIVRE, { avecBars = false } = {}) => (club
   ? `<a href="${cheminDuClub(club.cle)}">${e(remplir(avecBars ? t.lienDuClub : t.lienDuClubSansBar, { de: club.de }))}</a>` : null);
-export const lienDeLaCompetition = (nom, t = TEXTES_SUIVRE, { avecBars = false } = {}) => (t.competitions[nom]
-  ? `<a href="${cheminDeLaCompetition(t.competitions[nom].cle)}">${e(remplir(avecBars ? t.lienDeLaCompetition : t.lienDeLaCompetitionSansBar, { nom: t.competitions[nom].nom }))}</a>` : null);
+const renvoiDeLaCompetition = (nom, t, { avecBars = false } = {}) => (t.competitions[nom]
+  ? [cheminDeLaCompetition(t.competitions[nom].cle), remplir(avecBars ? t.lienDeLaCompetition : t.lienDeLaCompetitionSansBar, { nom: t.competitions[nom].nom })] : null);
+export const lienDeLaCompetition = (nom, t = TEXTES_SUIVRE, options = {}) => {
+  const renvoi = renvoiDeLaCompetition(nom, t, options);
+  return renvoi ? `<a href="${renvoi[0]}">${e(renvoi[1])}</a>` : null;
+};
 
 // « Par club et par compétition » : chaque page de la liste, depuis la semaine (/matchs/) et le guide. Les pages
 // existent toujours (une par entrée de la liste) : aucun de ces liens ne meurt.
@@ -117,56 +134,102 @@ export const fabriquerLesPagesSuivies = ({ donnees, contenu, cadre, avecPresse =
   const sortie = [];
   // Les villes où Baromatch a de vrais bars publiés.
   const barsDeLaVille = new Set(donnees.bars.map((b) => b.ville.cle));
-  // Aucun bar publié sur Baromatch : la page le dit juste sous sa tête (enAttenteDesBars), à la place de la section des
-  // bars, et aucune ligne ne répète « Pas encore de bar ».
+  // Aucun bar publié sur Baromatch : la page le dit une fois, au-dessus de la liste d’attente, et aucune ligne ne répète
+  // « Pas encore de bar ».
   const sansAucunBar = donnees.bars.length === 0;
-  const premiers = sansAucunBar ? `${enAttenteDesBars(marque, textes, { note: true })}\n` : '';
+  const ouverte = Boolean(marque.appli?.ouverte);
 
   const nomCourt = (m) => `${m.domicile.court} – ${m.exterieur.court}`;
   const quandCourt = (m) => (m.heureConfirmee ? `${jourEnLettres(m.debut)} à ${heureDeParis(m.debut)}` : `${jourEnLettres(m.debut)}, heure à confirmer`);
+  const heureDe = (m) => (m.heureConfirmee ? heureDeParis(m.debut) : 'heure à confirmer');
   // Ce qu’on sait d’un match dans la liste : son statut, ou le vrai nombre de ses vrais bars (vers leurs villes).
   const etatDuMatch = (m) => statutDuMatch(m, textes) || (sansAucunBar ? ''
     : ` · <span class="regarder-compte">${m.soirees.length ? e(accorder(m.soirees.length, 'bar')) : e(textes.semaine.pasDeBar)}</span>`);
-  const ligne = (m) => `    ${ligneDeMatch(m, { avecPage: avecPage.has(m.slug), suite: etatDuMatch(m) })}`;
-  // de : « du PSG », « de la Ligue 1 ».
-  const carte = (s, de) => `    <li class="regarder-carte">
-      <h3 class="regarder-carte__nom"><a href="${cheminDuBar(s.bar)}">${e(s.bar.nom)}</a></h3>
-      <p class="regarder-carte__lieu">${e(s.bar.quartier)} · ${e(s.bar.adresse)}</p>
-      <p class="regarder-carte__suite">${e(remplir(t.prochaineSoiree, { de }))} ${avecPage.has(s.match.slug) ? `<a href="${cheminDuMatch(s.match)}">${e(nomCourt(s.match))}</a>` : e(nomCourt(s.match))}, ${quand(s.match)}.</p>
-    </li>`;
-  const sectionBars = (soirees, de, tete = false) => (sansAucunBar ? '' : `<section class="regarder-section" aria-labelledby="titre-bars">
-  <h2 id="titre-bars">${e(t.titreBars)}</h2>
-${soirees.length ? `  <p class="regarder-compte">${e(remplir(t.barsEnCompte, { bars: accorder(soirees.length, 'bar') }))}</p>
-  <ul class="regarder-cartes">
-${soirees.map((s) => carte(s, de)).join('\n')}
-  </ul>` : `  <p class="regarder-vide">${e(t.sansBar)}</p>
-  ${tuTiensUnBar(textes)}`}
-  ${appel(marque, textes, { fermee: !tete })}
-</section>\n`);
-  // liens : les pages des compétitions de ces matchs (sur la page d’un club). parJour (la page d’une compétition) : un
-  // titre par jour et, sous lui, l’heure seule et sans la compétition, qui est celle de la page (21 décembre 2026 : 36
-  // lignes redisaient leur jour et « · Ligue 1 »). La phrase qui redisait les heures de coup d’envoi, déjà écrites sur
-  // chaque ligne, est partie.
-  const sectionMatchs = (titreSection, matchs, liens = [], { parJour = false } = {}) => {
+
+  // ---------- La scène ----------
+  // Le prochain match, sous l’objet, en trois lignes : qui, quand, où. Le bloc entier mène à la page du match, s’il en a une.
+  // Le temps qui reste (/decompte.js), une fois par page : un club a le sous-bock qui compte, posé au coin de son disque
+  // (scene.mjs, resteSurCarton : c’est lui qui vole jusqu’à la page du match) ; une compétition, dont la table est pleine, une
+  // ligne à la place du lieu (compteEnLigne).
+  const leProchain = (m, ou, { compteEnLigne = false } = {}) => {
+    const nom = `${e(m.domicile.court)} – ${e(m.exterieur.court)}`;
+    const classe = `prochain__nom${nomCourt(m).length > 24 ? ' prochain__nom--long' : ''}`;
+    const compte = tableauPossible(m, { maintenant });
+    return `<div class="prochain">
+<p class="regarder-quand"><span class="visuellement-cache">${e(t.leProchain)} </span>${avecPage.has(m.slug) ? `<a class="${classe}" href="${cheminDuMatch(m)}">${nom}</a>` : `<span class="${classe}">${nom}</span>`} <time class="prochain__jour" datetime="${debutDe(m)}">${e(capitale(quandCourt(m)))}</time>${ou ? ` <span class="prochain__ou">${e(ou)}</span>` : ''}</p>
+${compte ? `${compteEnLigne ? LIGNE_DU_DECOMPTE(m) : resteSurCarton(m, { classe: 'prochain__reste' })}\n` : ''}</div>`;
+  };
+  // Ce que Baromatch sait de ce match aujourd’hui, à côté du bouton : combien de bars l’annoncent, ou qu’aucun ne l’annonce.
+  const leFait = (m) => `<p class="scene__fait">${m.soirees.length
+    ? `<a href="#titre-bars">${e(remplir(m.soirees.length > 1 ? t.annoncentCeMatch : t.annonceCeMatch, { bars: accorder(m.soirees.length, 'bar') }))}</a>`
+    : `${e(textes.premiersBars.titreMatch)}.`}</p>`;
+  // Où en est l’appli : la ligne de l’accueil, écrite selon marque.json (appli.json, appli.mjs).
+  const etatDeLAppli = `<p class="scene__etat">${texteSelonLEtat(ETAT_DE_L_APPLI, lireLEtatDeLAppli(marque), 'page').replace(/<\/p>$/, '')}</p>`;
+  // « Envoyer sur WhatsApp » : le match et la page, à un ami. Un lien, rien à charger.
+  const surWhatsApp = (m, chemin) => `<a class="scene__envoyer partage__whatsapp" href="${e(`https://wa.me/?text=${encodeURIComponent(insecables(remplir(t.message, { match: nomCourt(m), quand: quandCourt(m), adresse: adresseDe(chemin) })))}`)}" rel="noopener">${e(TEXTES_DU_PARTAGE.bouton.whatsapp)}</a>`;
+  // Les mots sous l’objet, les mêmes pour un club et une compétition : le prochain match, le fait, ce qu’est l’appli, le bouton,
+  // WhatsApp, l’état de l’appli. Sans match : la page le dit.
+  const lesMots = (prochain, ou, chemin, options) => motsDeLaScene({
+    avant: prochain ? `${leProchain(prochain, ou, options)}\n${leFait(prochain)}` : `<p class="scene__fait">${e(t.chapeauSansMatch)}</p>`,
+    phrase: textes.match.quoi, bouton: ouverte ? '' : textes.match.prevenir, cible: '#attente',
+    apres: `${prochain ? `${surWhatsApp(prochain, chemin)}\n` : ''}${etatDeLAppli}`,
+  });
+  // Le match que la scène annonce : le premier qui n’a pas commencé ; s’il n’y en a plus, celui qui se joue.
+  const prochainDe = (joues) => joues.find((m) => m.debut > maintenant) ?? joues[0];
+
+  // ---------- La feuille ----------
+  // Un match dans la liste d’un club : le jour en grand, l’adversaire en gras (le club est chez lui sur sa page), l’heure, la
+  // compétition et le lieu. La date entière est dite, une fois, au lecteur d’écran. Le prochain a sa petite affiche
+  // (deux-encres.mjs, à l’écart de sept jours : la page ne change pas chaque jour) ; les autres, le seul disque de l’adversaire.
+  const rangDuClub = (m, cle, lieu, { affiche = false } = {}) => {
+    const [a, b] = [m.domicile, m.exterieur].map((club) => (club.cle === cle ? e(club.court) : `<b>${e(club.court)}</b>`));
+    const adverse = m.domicile.cle === cle ? m.exterieur : m.domicile;
+    const [jour, numero, mois] = jourEnLettres(m.debut).split(' ');
+    const date = `<time class="rang__quand" datetime="${debutDe(m)}"><span class="visuellement-cache">${e(capitale(`${jour} ${numero} ${mois}`))}</span><b aria-hidden="true">${e(numero.replace('er', ''))}</b><span aria-hidden="true">${e(jour)}<br>${e(mois)}</span></time>`;
+    const mots = `<span class="rang__match"><span class="regarder-matchs__nom">${a} – ${b}</span> <small class="regarder-matchs__infos"><span class="rang__heure">${e(heureDe(m))}</span> ${e(m.competition)}, ${e(lieu)}${etatDuMatch(m)}</small></span>`;
+    const dedans = affiche ? `<span class="rang__affiche j7" aria-hidden="true">${afficheDuMatch(m, { niveau: 'span', jours: null, classe: 'belle--petite' })}</span> ${date} ${mots}`
+      : `${date} ${mots}${insigne(adverse, { taille: TAILLES.liste, fond: FOND_DES_PAGES })}`;
+    const classe = `rang${affiche ? ' rang--affiche' : ''} regarder-matchs__match`;
+    return `<li id="${ancreDuMatch(m)}">${avecPage.has(m.slug) ? `<a class="${classe}" href="${cheminDuMatch(m)}">${dedans}</a>` : `<span class="${classe}">${dedans}</span>`}</li>`;
+  };
+  // Le programme par jour : le chiffre du jour en très grand, puis ses heures. La première journée est ouverte (jusqu’à
+  // JOURNEE_OUVERTE matchs) ; les jours d’après sont des plis, chacun avec son nombre de matchs.
+  const parJour = (matchs) => {
     const jours = [];
     for (const m of matchs) {
-      const jour = capitale(jourEnLettres(m.debut));
-      if (jours.at(-1)?.jour !== jour) jours.push({ jour, matchs: [] });
+      const jour = jourEnLettres(m.debut);
+      if (jours.at(-1)?.jour !== jour) jours.push({ jour, matchs: [], avant: jours.reduce((n, j) => n + j.matchs.length, 0) });
       jours.at(-1).matchs.push(m);
     }
-    const ligneDuJour = (m) => `    ${ligneDeMatch(m, { avecPage: avecPage.has(m.slug), suite: etatDuMatch(m), heureSeule: true, sansCompetition: true })}`;
-    const liste = parJour
-      ? jours.map(({ jour, matchs: duJour }) => `  <h3 class="regarder-jour">${e(jour)}</h3>
-  <ul class="regarder-matchs">
-${duJour.map(ligneDuJour).join('\n')}
-  </ul>`).join('\n')
-      : `  <ul class="regarder-matchs">
-${matchs.map(ligne).join('\n')}
-  </ul>`;
-    return `<section class="regarder-section" aria-labelledby="titre-matchs">
-  <h2 id="titre-matchs">${e(titreSection)}</h2>
-${matchs.length ? liste : `  <p>${e(t.sansMatch)}</p>`}${liens.map((lien) => `\n  <p class="regarder-suite">${lien}</p>`).join('')}
-</section>`;
+    const ligneDuJour = (m) => rangDuMatch(m, { avecPage: avecPage.has(m.slug), sousUnJour: true, sansCompetition: true, suite: etatDuMatch(m) });
+    const date = (jour) => {
+      const [semaineEnLettres, numero, mois] = jour.split(' ');
+      return `<h3 class="regarder-jour date"><span>${e(capitale(semaineEnLettres))}</span> <b>${numero === '1er' ? '1<sup>er</sup>' : e(numero)}</b> <span>${e(mois)}</span></h3>`;
+    };
+    return jours.map(({ jour, matchs: duJour, avant }) => (avant < JOURNEE_OUVERTE ? `${date(jour)}
+${rangs(duJour.map(ligneDuJour))}` : `<details class="pli"><summary>${date(jour)} <small>${e(accorder(duJour.length, 'match', 'matchs'))}</small></summary>
+${rangs(duJour.map(ligneDuJour))}
+</details>`)).join('\n');
+  };
+  // de : « du PSG », « de la Ligue 1 ».
+  const carte = (s, de) => `<li class="regarder-carte">
+<h3 class="regarder-carte__nom"><a href="${cheminDuBar(s.bar)}">${e(s.bar.nom)}</a></h3>
+<p class="regarder-carte__lieu">${e(s.bar.quartier)} · ${e(s.bar.adresse)}</p>
+<p class="regarder-carte__suite">${e(remplir(t.prochaineSoiree, { de }))} ${avecPage.has(s.match.slug) ? `<a href="${cheminDuMatch(s.match)}">${e(nomCourt(s.match))}</a>` : e(nomCourt(s.match))}, ${quand(s.match)}.</p>
+</li>`;
+  const tuTiensUnBar = sommaire([['/pour-les-bars.html#proposer', textes.match.proposerMonBar, textes.match.tuTiensUnBar]]);
+  // La liste d’attente, sur la page (21 décembre 2026 : « Me prévenir » menait à l’accueil, et le fan perdait son club) ;
+  // l’appli ouverte, les magasins.
+  const attente = (niveau, options) => appelSurPlace(marque, textes, { bars: donnees.bars, niveau, ...options }).replace('class="regarder-section regarder-attente"', 'class="chap regarder-section regarder-attente"');
+  // Les bars : aucun sur Baromatch, la page le dit et prend l’adresse du fan ; sinon les vrais bars qui diffusent un de ces
+  // matchs (ou aucun d’eux), puis la liste d’attente dans son chapitre.
+  const sectionBars = (soirees, de) => {
+    if (sansAucunBar) return chapitre({ id: 'titre-premiers', titre: textes.premiersBars.titre, intro: remplir(t.premiersBars, { de }), classe: 'regarder-premiers', corps: `${attente(3, { note: false, sansBar: true })}\n${tuTiensUnBar}` });
+    const bars = soirees.length ? `<p class="regarder-compte">${e(remplir(t.barsEnCompte, { bars: accorder(soirees.length, 'bar') }))}</p>
+<ul class="regarder-cartes">
+${soirees.map((s) => carte(s, de)).join('\n')}
+</ul>` : `<p class="regarder-vide">${e(t.sansBar)}</p>\n${tuTiensUnBar}`;
+    return `${chapitre({ id: 'titre-bars', titre: t.titreBars, corps: ouverte ? `${bars}\n${attente(2, { sansBar: !soirees.length })}` : bars })}${ouverte ? '' : `\n${attente(2)}`}`;
   };
   // La liste des données structurées : chaque match que la page montre, dans son ordre (21 décembre 2026 : seulement ceux
   // qui avaient leur page, 1 sur 6 pour le PSG, 9 sur 36 pour la Ligue 1) ; l’adresse de sa page quand il en a une.
@@ -174,12 +237,9 @@ ${matchs.length ? liste : `  <p>${e(t.sansMatch)}</p>`}${liens.map((lien) => `\n
     '@type': 'ItemList', name: nom, numberOfItems: matchs.length,
     itemListElement: matchs.map((m, i) => ({ '@type': 'ListItem', position: i + 1, name: nomCourt(m), ...(avecPage.has(m.slug) ? { url: adresseDe(cheminDuMatch(m)) } : {}) })),
   }] : []);
-  // Le nombre de matchs à venir et le dernier jour qu’ils atteignent : « 4 matchs au programme de Baromatch, jusqu’au
-  // dimanche 8 novembre ».
+  // Le nombre de matchs à venir, sous le titre de la liste : « 6 matchs à venir. »
   // matchs : ceux qui se jouent (ni reportés ni annulés), comme la description.
-  const chapeau = (modele, matchs, soirees) => (matchs.length
-    ? remplir(modele, { n: capitale(accorder(matchs.length, 'match', 'matchs')), jour: jourEnLettres(matchs.at(-1).debut), bars: soirees.length ? t.chapeauBars : '' })
-    : t.chapeauSansMatch);
+  const enCompte = (matchs, suite) => `${matchs.length ? accorder(matchs.length, 'match à venir', 'matchs à venir') : t.liens.aucun}. ${suite}`;
   const ajouter = (p) => {
     const { carte, image } = p.indexable ? afficheDeLaPage(p.chemin, p.apercu, { images, textes }) : { carte: null, image: null };
     sortie.push({ ...p, carte, ...(image ? { imageDePartage: image } : {}), contenu: page({ cadre, marque, avecPresse, ...p, image }) });
@@ -188,14 +248,12 @@ ${matchs.length ? liste : `  <p>${e(t.sansMatch)}</p>`}${liens.map((lien) => `\n
   // La première description de 70 à 155 caractères ; sinon la dernière (le contrôle des pages vérifie ces bornes).
   const description = (...candidats) => candidats.find((d) => d.length >= DESCRIPTION_MIN && d.length <= DESCRIPTION_MAX) ?? candidats.at(-1);
   const nBars = (soirees) => accorder(soirees.length, 'bar');
-  const sectionTrouver = (ville) => {
-    const guide = ville && villes[ville] ? `  <p>${e(remplir(barsDeLaVille.has(ville) ? t.ville : t.villeSansBar, { ville: villes[ville].nom }))} <a href="${cheminDeLaVille({ cle: ville })}">${e(remplir(textes.ville.titre, { ville: villes[ville].nom }))}</a></p>\n` : '';
-    return `<section class="regarder-section" aria-labelledby="titre-trouver">
-  <h2 id="titre-trouver">${e(t.titreTrouver)}</h2>
-${guide}  <p>${e(t.chaine)}</p>
-  <p class="regarder-suite"><a href="${CHEMIN_DU_GUIDE}">${e(t.guide)}</a></p>
-</section>`;
-  };
+  const sectionTrouver = (ville) => chapitre({
+    id: 'titre-trouver', titre: t.titreTrouver, intro: t.chaine, corps: sommaire([
+      ville && villes[ville] && [cheminDeLaVille({ cle: ville }), remplir(textes.ville.titre, { ville: villes[ville].nom }), remplir(barsDeLaVille.has(ville) ? t.ville : t.villeSansBar, { ville: villes[ville].nom })],
+      [CHEMIN_DU_GUIDE, t.guide],
+    ]),
+  });
 
   // ---------- Les clubs ----------
   // Chaque club des compétitions suivies (clubs.mjs) : son nom (« PSG », « Brentford FC »), son nom complet
@@ -218,7 +276,7 @@ ${guide}  <p>${e(t.chaine)}</p>
     // Un nom très long (« Real Racing Club de Santander ») : le titre de la page prend la forme courte, puis le nom seul.
     const titrePage = [titreDe(h1), titreDe(remplir(soirees.length ? t.titreCourt : t.titreCourtSansBar, { nom: court })), titreDe(court)]
       .find((x) => x.length <= TITRE_MAX) ?? `${court.slice(0, TITRE_MAX - 1).trimEnd()}…`;
-    const prochain = joues[0];
+    const prochain = prochainDe(joues);
     const desc = prochain
       ? description(
         remplir(soirees.length ? t.description : t.descriptionSansBar, { n: capitale(accorder(joues.length, 'match', 'matchs')), de: club.de, bars: nBars(soirees), diffuse: soirees.length > 1 ? 'diffusent' : 'diffuse', prochain: `${nomCourt(prochain)}, ${quandCourt(prochain)}` }),
@@ -227,32 +285,48 @@ ${guide}  <p>${e(t.chaine)}</p>
       )
       : remplir(t.descriptionSansMatch, { de: club.de });
     const etapes = [accueil, semaine, { nom: court, chemin }];
-    const agenda = ligue1.has(cle) ? `<section class="regarder-section" aria-labelledby="titre-agenda">
-  <h2 id="titre-agenda">${e(remplir(t.agenda, { de: club.de }))}</h2>
-  <p>${e(remplir(t.agendaTexte, { de: club.de }))}</p>
-  <p class="regarder-agenda"><a class="regarder-agenda__bouton" href="${webcalDe(cle)}">${e('S’abonner')}<span class="visuellement-cache"> : ${e(court)}</span></a></p>
-  ${adresseACopier(adresseDe(cheminDuCalendrier(cle)), court)}
-  ${lienVersLAgenda()}
-</section>\n` : '';
-    const competitions = [...new Set(matchs.map((m) => m.competition))].map((nom) => lienDeLaCompetition(nom, t, { avecBars: competitionAvecBars(nom, aVenir) })).filter(Boolean);
+    const dessine = { cle, nom: nomComplet, ...(club.slug ? { slug: club.slug } : {}) };
+    // Le prochain match se joue à l’extérieur ? La page dit aussi quand ils reviennent à la maison (et l’inverse).
+    const aDomicile = (m) => m.domicile.cle === cle;
+    const lAutreTerrain = prochain && joues.find((m) => m.debut > prochain.debut && aDomicile(m) !== aDomicile(prochain));
+    const lieuDe = (m) => (m.domicile.cle === cle ? t.domicile : t.exterieur).replace(' ', '\u00a0');
+    // L’affiche : le nom du club est toujours la plus grande ligne (deux lignes pour un nom long).
+    const duClub = lignesDuNom(club.de);
+    const affiche = soirees.length ? [[t.affiche.ou], ...duClub, [aParis ? t.affiche.paris : t.affiche.bar, 'lieu']]
+      : [[prochain ? t.affiche.prochain : t.affiche.matchs], ...duClub];
+    const agenda = ligue1.has(cle) ? chapitre({
+      id: 'titre-agenda', titre: remplir(t.agenda, { de: club.de }), intro: remplir(t.agendaTexte, { de: club.de }), corps: `<ul class="gestes">
+<li><a class="geste" href="${webcalDe(cle)}">${e('S’abonner')}<span class="visuellement-cache"> : ${e(court)}</span></a></li>
+<li>${adresseACopier(adresseDe(cheminDuCalendrier(cle)), court)}</li>
+<li><a class="geste" href="${CHEMIN_AGENDA}">${e(TEXTES_AGENDA.lien)}</a></li>
+</ul>`,
+    }) : '';
+    const competitions = [...new Set(matchs.map((m) => m.competition))].map((nom) => renvoiDeLaCompetition(nom, t, { avecBars: competitionAvecBars(nom, aVenir) })).filter(Boolean);
+    const suite = chapitre({ id: 'titre-suite', titre: t.titreSuite, corps: sommaire([...competitions, ['/matchs/', textes.villes.voirLaSemaine]]) });
     ajouter({
       type: 'club', cle, date: null, chemin, indexable, titre: titrePage, description: desc, barsNommes: soirees.map((s) => s.bar.id),
       apercu: { sorte: 'club', club, prochain: prochain?.heureConfirmee ? prochain : null, maintenant },
-      memoire: memoireDuClub(club),
+      memoire: memoireDuClub(club), piece: 'club', feuilles: [FEUILLE_DU_CLUB],
       jsonld: [
         pageWeb({ type: 'CollectionPage', chemin, titre: titrePage, description: desc, about: { '@type': 'SportsTeam', name: nomComplet, sport: 'Football' } }),
         filDAriane(etapes),
         ...listeDesMatchs(remplir(t.titreMatchs, { de: club.de }), matchs),
         ...(soirees.length ? [listeDesBars(t.titreBars, soirees.map((s) => s.bar))] : []),
       ],
-      corps: `${fil(etapes, { court: true })}
-<header class="regarder-tete">
-${insignesDeLEnTete({ cle, nom: nomComplet, ...(club.slug ? { slug: club.slug } : {}) })}  <p class="regarder-surtitre">${e(t.surtitreClub)}</p>
-  <h1 class="regarder-titre">${e(h1)}</h1>
-${quoi(textes.match, { ouverte: marque.appli?.ouverte, cible: '/#attente' })}  <p class="regarder-chapeau">${e(chapeau(t.chapeauClub, joues, soirees))}</p>
-${prochain ? quandOuTableau(e(remplir(t.prochain, { match: `${prochain.domicile.nom} – ${prochain.exterieur.nom}`, quand: quandCourt(prochain), competition: prochain.competition, lieu: prochain.domicile.cle === cle ? t.domicile : t.exterieur })), prochain, { maintenant, objet: true, decompte: true }) : ''}</header>
-${corpsEnDeuxColonnes({ histoire: `${sansAucunBar ? `${enAttenteDesBars(marque, textes, { note: true, tete: true })}\n` : ''}${sectionBars(soirees, club.de, true)}${agenda}${sectionTrouver(club.ville)}`.trimEnd(), liste: sectionMatchs(remplir(t.titreMatchs, { de: club.de }), matchs, competitions) })}
-<p class="regarder-retour"><a href="/matchs/">${e(textes.villes.voirLaSemaine)}</a></p>`,
+      corps: `${scene({
+        classe: 'club', lum: lumiereDuClub(dessine), dedans: `${titreJustifie(affiche)}
+${pileDuClub(dessine, { maintenant })}
+${lesMots(prochain, prochain && remplir(t.lieu, { lieu: capitale(lieuDe(prochain)), competition: prochain.competition }), chemin)}`,
+      })}
+${feuille({
+        fil: fil(etapes),
+        pages: [
+          chapitre({ id: 'titre-matchs', titre: remplir(t.titreMatchs, { de: club.de }), classe: 'chap--ouvre', intro: matchs.length ? enCompte(joues, t.heures) : '', corps: matchs.length ? rangs(matchs.map((m) => rangDuClub(m, cle, lieuDe(m), { affiche: m === prochain }))) : `<p class="chap__intro">${e(t.sansMatch)}</p>` }),
+          [joues.length > 1 && chapitre({ id: 'titre-mois', titre: t.titreMois, intro: lAutreTerrain ? remplir(aDomicile(prochain) ? t.prochainALExterieur : t.prochainADomicile, { match: nomCourt(lAutreTerrain), quand: quandCourt(lAutreTerrain) }) : '', corps: `<div class="lesmois">\n${lesMoisDuClub(joues, { cle, adresse: (m) => (avecPage.has(m.slug) ? cheminDuMatch(m) : null) })}\n</div>` }), agenda].filter(Boolean).join('\n'),
+          sectionBars(soirees, club.de),
+          `${suite}\n${sectionTrouver(club.ville)}`,
+        ],
+      })}`,
     });
   }
 
@@ -272,36 +346,42 @@ ${corpsEnDeuxColonnes({ histoire: `${sansAucunBar ? `${enAttenteDesBars(marque, 
       ? remplir(soirees.length ? t.descriptionCompetition : t.descriptionCompetitionSansBar, { n: capitale(accorder(joues.length, 'match', 'matchs')), nom: competition.nom, bars: nBars(soirees), diffuse: soirees.length > 1 ? 'diffusent' : 'diffuse' })
       : remplir(t.descriptionCompetitionSansMatch, { nom: competition.nom });
     const etapes = [accueil, semaine, { nom, chemin }];
+    const prochain = prochainDe(joues);
     // Les clubs de cette compétition qui ont leur page (clubs.mjs), dans l’ordre de leur nom, chacun vers la sienne, avec
     // son disque (21 décembre 2026), celui de ses matchs (son insigne, insigne.mjs ; aucun pour un club inconnu).
     const dansLesMatchs = new Map(matchs.flatMap((m) => [m.domicile, m.exterieur]).map((club) => [club.cle, club]));
     const lesClubs = [...new Set(matchs.flatMap((m) => [m.domicile.cle, m.exterieur.cle]))].map((cle) => clubsAvecPage.get(cle)).filter(Boolean)
       .sort((a, b) => a.nom.localeCompare(b.nom, 'fr') || a.cle.localeCompare(b.cle));
-    const sectionClubs = lesClubs.length ? `<section class="regarder-section" aria-labelledby="titre-clubs">
-  <h2 id="titre-clubs">${e(remplir(t.titreClubs, { nom: competition.nom }))}</h2>
-  <ul class="regarder-matchs">
-${lesClubs.map((c) => `    ${ligneDeListe(e(c.nom), cheminDuClub(c.cle), e(remplir(t.clubDeLaCompetition, { n: aVenirDe(joues.filter((m) => m.domicile.cle === c.cle || m.exterieur.cle === c.cle).length, t), nom })), insigne(dansLesMatchs.get(c.cle) ?? c, { taille: TAILLES.liste, fond: FOND_DES_PAGES }))}`).join('\n')}
-  </ul>
-</section>\n` : '';
+    const sectionClubs = lesClubs.length ? chapitre({
+      id: 'titre-clubs', titre: remplir(t.titreClubs, { nom: competition.nom }), corps: `<ul class="ecurie">
+${lesClubs.map((c) => `<li><a href="${cheminDuClub(c.cle)}">${insigne(dansLesMatchs.get(c.cle) ?? c, { taille: TAILLES.liste, fond: FOND_DES_PAGES })}<b>${e(c.nom)}</b> <small>${e(accorder(joues.filter((m) => m.domicile.cle === c.cle || m.exterieur.cle === c.cle).length, 'match', 'matchs'))}</small></a></li>`).join('\n')}
+</ul>`,
+    }) : '';
+    // Une seule ligne, même pour « de la Ligue des champions » : la table a besoin de la place.
+    const deLa = lignesDuNom(`de ${competition.nom}`, { seule: 9 });
+    const affiche = soirees.length ? [[t.affiche.ou], ...deLa, [t.affiche.bar, 'lieu']] : [[t.affiche.matchs], ...deLa];
     ajouter({
       type: 'competition', cle: competition.cle, date: null, chemin, indexable, titre: titrePage, description: desc, barsNommes: soirees.map((s) => s.bar.id),
       apercu: { sorte: 'competition', nom, matchs: joues, maintenant },
+      piece: 'competition', feuilles: [FEUILLE_DU_CLUB],
       jsonld: [
         pageWeb({ type: 'CollectionPage', chemin, titre: titrePage, description: desc }),
         filDAriane(etapes),
         ...listeDesMatchs(remplir(t.titreMatchsCompetition, { nom: competition.nom }), matchs),
         ...(soirees.length ? [listeDesBars(t.titreBars, soirees.map((s) => s.bar))] : []),
       ],
-      corps: `${fil(etapes)}
-<header class="regarder-tete">
-  <p class="regarder-surtitre">${e(t.surtitreCompetition)}</p>
-  <h1 class="regarder-titre">${e(h1)}</h1>
-  <p class="regarder-chapeau">${e(chapeau(t.chapeauCompetition, joues, soirees))}</p>
-  <p class="regarder-chapeau">${e(competition.phrase)}</p>
-${joues[0] ? quandOuTableau(e(remplir(t.prochainCompetition, { match: `${joues[0].domicile.nom} – ${joues[0].exterieur.nom}`, quand: quandCourt(joues[0]) })), joues[0], { maintenant, objet: true }) : ''}</header>
-${premiers}${sectionMatchs(remplir(t.titreMatchsCompetition, { nom: competition.nom }), matchs, [], { parJour: true })}
-${sectionBars(soirees, `de ${competition.nom}`)}${sectionClubs}${sectionTrouver(null)}
-<p class="regarder-retour"><a href="/matchs/">${e(textes.villes.voirLaSemaine)}</a></p>`,
+      corps: `${scene({
+        classe: 'competition', lum: prochain ? lumiereDuMatch(prochain) : '', dedans: `${titreJustifie(affiche)}
+${prochain ? etalDeLaCompetition(joues, prochain, { titre: remplir(t.titreClubs, { nom: competition.nom }), adresse: (c) => (clubsAvecPage.has(c.cle) ? cheminDuClub(c.cle) : null) }) : cartonDeLaCompetition(nom, { maintenant })}
+${lesMots(prochain, '', chemin, { compteEnLigne: true })}`,
+      })}
+${feuille({
+        fil: fil(etapes),
+        pages: [
+          chapitre({ id: 'titre-matchs', titre: remplir(t.titreMatchsCompetition, { nom: competition.nom }), classe: 'chap--ouvre', intro: matchs.length ? enCompte(joues, competition.phrase) : competition.phrase, corps: matchs.length ? parJour(matchs) : `<p class="chap__intro">${e(t.sansMatch)}</p>` }),
+          [sectionBars(soirees, `de ${competition.nom}`), sectionClubs, sectionTrouver(null)].filter(Boolean).join('\n'),
+        ],
+      })}`,
     });
   }
   return sortie;

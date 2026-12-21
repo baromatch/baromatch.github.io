@@ -25,7 +25,7 @@ import { quandOuTableau } from './tableau.mjs';
 import { appel, enAttenteDesBars, fil, FOND_DES_PAGES, insignesDeLEnTete, ligneDeListe, ligneDeMatch, page, quand, statutDuMatch, tuTiensUnBar } from './gabarits.mjs';
 import { insigne, TAILLES } from './insigne.mjs';
 import { clubsDesPages, memoireDuClub } from './clubs.mjs';
-import { heureDeParis, jourEnLettres } from './heure.mjs';
+import { heureDeParis, jourDeParis, jourEnLettres } from './heure.mjs';
 import { adresseDe, cheminDeLaVille, cheminDuBar, cheminDuMatch, filDAriane, listeDesBars, pageWeb } from './jsonld.mjs';
 import { accorder, capitale, echapper as e } from './texte.mjs';
 
@@ -36,6 +36,20 @@ export const cheminDeLaCompetition = (cle) => `/matchs/competition/${cle}/`;
 export const CHEMIN_DU_GUIDE = '/trouver-un-bar-qui-diffuse-le-match.html';
 // En dessous, une page mince : noindex.
 export const MATCHS_POUR_L_INDEX = 2;
+
+// Le moment des prochains matchs d’une compétition, à Paris, pour son titre (21 décembre 2026) : « weekEnd » quand au
+// moins deux de ses matchs se jouent d’ici la fin du week-end, du vendredi au dimanche ; sinon « semaine » quand au
+// moins deux se jouent d’ici dimanche ; sinon « prochains ». Deux au moins : le titre dit « les matchs ». La trêve n’a
+// pas de week-end : le titre ne le promet que s’il est vrai, et le robot le refait à chaque passage.
+const JOUR_MS = 86_400_000;
+export const momentDesMatchs = (matchs, maintenant) => {
+  const midi = Date.parse(`${jourDeParis(maintenant)}T12:00:00Z`);
+  const dimanche = new Date(midi + ((7 - new Date(midi).getUTCDay()) % 7) * JOUR_MS).toISOString().slice(0, 10);
+  const vendredi = new Date(Date.parse(`${dimanche}T12:00:00Z`) - 2 * JOUR_MS).toISOString().slice(0, 10);
+  const jours = matchs.map((m) => jourDeParis(m.debut)).filter((jour) => jour <= dimanche);
+  if (jours.filter((jour) => jour >= vendredi).length >= 2) return 'weekEnd';
+  return jours.length >= 2 ? 'semaine' : 'prochains';
+};
 
 const remplir = (texte, valeurs) => texte.replace(/\{(\w+)\}/g, (_, cle) => valeurs[cle] ?? '');
 const clubsSuivis = (t) => Object.entries(t.clubs).filter(([cle]) => !cle.startsWith('_'));
@@ -244,7 +258,10 @@ ${sectionBars(soirees, club.de)}${agenda}${sectionTrouver(club.ville)}
     const joues = matchs.filter((m) => !m.statut);
     const indexable = joues.length >= MATCHS_POUR_L_INDEX;
     const soirees = barsDe(matchs);
-    const h1 = remplir(soirees.length ? t.titreCompetition : t.titreCompetitionSansBar, { nom: competition.nom, competition: nom });
+    // Sans bar, dans l’index : « Ligue 1 ce week-end : les matchs et l’heure » quand c’est vrai, « cette semaine »
+    // pour une coupe d’Europe un mardi, sinon « les prochains matchs » (momentDesMatchs) ; jamais « où » sans un vrai bar.
+    const sansBar = { weekEnd: t.titreCompetitionWeekEnd, semaine: t.titreCompetitionSemaine, prochains: t.titreCompetitionProchains };
+    const h1 = remplir(soirees.length ? t.titreCompetition : (indexable ? sansBar[momentDesMatchs(joues, maintenant)] : t.titreCompetitionSansBar), { nom: competition.nom, competition: nom });
     const titrePage = titreDe(h1);
     const desc = joues.length
       ? remplir(soirees.length ? t.descriptionCompetition : t.descriptionCompetitionSansBar, { n: capitale(accorder(joues.length, 'match', 'matchs')), nom: competition.nom, bars: nBars(soirees), diffuse: soirees.length > 1 ? 'diffusent' : 'diffuse' })

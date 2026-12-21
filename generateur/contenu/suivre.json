@@ -123,5 +123,8 @@
   "titreSansBar": "Matchs {de} : quand les regarder",
   "titreProchain": "Prochain match {de} : date et heure (heure de Paris)",
   "titreCompetitionSansBar": "{competition} : quand regarder les matchs",
+  "titreCompetitionWeekEnd": "{competition} ce week-end : les matchs et l’heure",
+  "titreCompetitionSemaine": "{competition} cette semaine : les matchs et l’heure",
+  "titreCompetitionProchains": "{competition} : les prochains matchs et l’heure",
   "villeSansBar": "Ce qu’il faut savoir pour regarder le match à {ville} :"
 }

@@ -15,7 +15,7 @@ import { CAPTURE, MAINTENANT_DE_LA_CAPTURE, MAINTENANT_DU_SCENARIO, SCENARIO, co
 import { chargerLeContenu } from '../generateur/contenu.mjs';
 import { texteVisible } from '../generateur/controle.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
-import { CHEMIN_DU_GUIDE, TEXTES_SUIVRE, cheminDeLaCompetition, cheminDuClub } from '../generateur/suivre.mjs';
+import { CHEMIN_DU_GUIDE, TEXTES_SUIVRE, cheminDeLaCompetition, cheminDuClub, momentDesMatchs } from '../generateur/suivre.mjs';
 
 const CLUBS = Object.keys(TEXTES_SUIVRE.clubs);
 const COMPETITIONS = Object.values(TEXTES_SUIVRE.competitions).map((c) => c.cle);
@@ -121,7 +121,8 @@ test('aujourd’hui, sans aucun bar publié : indexable avec des matchs à venir
   for (const chemin of CHEMINS) {
     const p = pageDe(capture, chemin);
     expect(p.indexable, chemin).toBe(true);
-    // Ni bar, ni « où » : « Prochain match du PSG : date et heure (heure de Paris) », « Ligue 1 : quand regarder les matchs ».
+    // Ni bar, ni « où » : « Prochain match du PSG : date et heure (heure de Paris) », « Ligue 1 ce week-end : les matchs
+    // et l’heure ».
     expect(`${p.titre} · ${p.contenu.match(/<h1[^>]*>([^<]*)/)[1]}`, chemin).not.toMatch(/(?<!\p{L})bars?(?!\p{L})|diffus|(?<!\p{L})où(?!\p{L})/iu);
     // La page le dit une fois, juste sous sa tête, avant ses matchs : « Pas encore de bar sur Baromatch », ce que la
     // page attend, l’appel des fans et une ligne pour les bars. Aucune ligne de match ne le répète, et la section des
@@ -181,12 +182,33 @@ test('des titres, des descriptions et des h1 tous différents, aux bonnes longue
   }
 });
 
+test('le titre d’une compétition dit « ce week-end » seulement quand c’est vrai, « cette semaine » un mardi d’Europe', () => {
+  const le = (iso) => ({ debut: Date.parse(iso) });
+  // Le lundi 21 décembre 2026, 16:30 à Paris.
+  const lundi = Date.parse('2026-12-21T15:30:00Z');
+  // Le samedi 26 et le dimanche 27 : ce week-end. Le vendredi soir l’ouvre.
+  expect(momentDesMatchs([le('2026-12-26T12:30:00Z'), le('2026-12-27T19:00:00Z')], lundi)).toBe('weekEnd');
+  expect(momentDesMatchs([le('2026-12-25T19:45:00Z'), le('2026-12-26T19:45:00Z')], lundi)).toBe('weekEnd');
+  // Un mardi et un mercredi, ou un mardi et un seul match le dimanche : cette semaine, pas « ce week-end ».
+  expect(momentDesMatchs([le('2026-12-22T20:00:00Z'), le('2026-12-23T20:00:00Z'), le('2027-01-02T16:00:00Z')], lundi)).toBe('semaine');
+  expect(momentDesMatchs([le('2026-12-22T20:00:00Z'), le('2026-12-27T19:00:00Z')], lundi)).toBe('semaine');
+  // La trêve : le prochain week-end de match est en janvier.
+  expect(momentDesMatchs([le('2027-01-02T16:00:00Z'), le('2027-01-03T19:45:00Z')], lundi)).toBe('prochains');
+  expect(momentDesMatchs([], lundi)).toBe('prochains');
+  // Le jour se lit à Paris : le lundi 21 à 00:30 à Paris (dimanche 23:30 en UTC), la semaine est celle du lundi.
+  expect(momentDesMatchs([le('2026-12-26T12:30:00Z'), le('2026-12-27T19:00:00Z')], Date.parse('2026-12-20T23:30:00Z'))).toBe('weekEnd');
+  // Le dimanche 27 à 23:30 à Paris : un match à 23:45, le suivant lundi ; un seul ce week-end.
+  expect(momentDesMatchs([le('2026-12-27T22:45:00Z'), le('2026-12-28T20:00:00Z')], Date.parse('2026-12-27T22:30:00Z'))).toBe('prochains');
+});
+
 test('aujourd’hui, sans aucun bar publié : les titres des clubs et des compétitions, et les liens des pages des matchs', () => {
   expect(pageDe(capture, '/matchs/club/psg/').titre).toBe('Prochain match du PSG : date et heure (heure de Paris)');
   expect(pageDe(capture, '/matchs/club/om/').contenu).toContain(fine('<h1 class="regarder-titre">Prochain match de l’OM : date et heure (heure de Paris)</h1>'));
   // Hors de la liste, même avec ses matchs : « quand les regarder ».
   expect(pageDe(capture, '/matchs/club/arsenal/').titre).toBe('Matchs d’Arsenal : quand les regarder — Baromatch');
-  expect(pageDe(capture, '/matchs/competition/ligue-1/').titre).toBe('Ligue 1 : quand regarder les matchs — Baromatch');
+  // Le jeudi 15 octobre au soir, la Ligue 1 joue ce week-end ; la Ligue des champions, la semaine d’après seulement.
+  expect(pageDe(capture, '/matchs/competition/ligue-1/').titre).toBe('Ligue 1 ce week-end : les matchs et l’heure — Baromatch');
+  expect(pageDe(capture, '/matchs/competition/ligue-1/').contenu).toContain(fine('<h1 class="regarder-titre">Ligue 1 ce week-end : les matchs et l’heure</h1>'));
   const match = pageDe(capture, '/matchs/psg-barca-2026-10-20/');
   expect(match.contenu).toContain('<a href="/matchs/club/psg/">Les matchs du PSG</a>');
   expect(match.contenu).toContain('<a href="/matchs/competition/ligue-des-champions/">Les matchs de la Ligue des champions</a>');

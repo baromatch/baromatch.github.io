@@ -4,15 +4,15 @@
   --tranche: #B5A886;
   --papier: #FAF7F1;
   --filet: rgba(10, 11, 16, 0.24);
-  --tete: max(109px, 4.1rem);
+  --tete: clamp(109px, 13.4rem - 105px, 175px);
   --peche: 58px;
   --marge: clamp(14px, 4vw, 56px);
   --pose: cubic-bezier(0.22, 1.3, 0.42, 1);
 }
 /* --tete : la hauteur de l’en-tête (tests/programme.spec.mjs). */
-@media (max-width: 359.98px) { .carton { --tete: max(160px, 5.2rem); } }
-@media (min-width: 720px) { .carton { --tete: max(146px, 6.15rem); } }
-@media (min-width: 960px) { .carton { --tete: max(88px, 5.5rem); } }
+@media (max-width: 359.98px) { .carton { --tete: clamp(160px, 9.6rem, 200px); } }
+@media (min-width: 720px) { .carton { --tete: clamp(146px, 10.5rem - 22px, 197px); } }
+@media (min-width: 960px) { .carton { --tete: clamp(88px, 10.4rem - 78px, 184px); } }
 body.carton { background: var(--nuit); }
 .carton main { padding: 0; overflow-x: clip; }
 .carton .entete { position: absolute; inset: 0 0 auto; z-index: 5; --texte: #F7F7F9; --texte-doux: rgba(247, 247, 249, 0.74); --trait: rgba(255, 255, 255, 0.16); --fond: var(--nuit); --menu-bord: rgba(255, 255, 255, 0.36); --menu-survol: rgba(255, 255, 255, 0.1); --champ-bord: rgba(255, 255, 255, 0.36); --focus: var(--ambre); color-scheme: dark; }
@@ -75,13 +75,14 @@ body.carton { background: var(--nuit); }
 .feuille__tete p { flex: none; margin: 0; }
 .feuille__tete a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; text-underline-offset: 4px; }
 .feuille__tete .regarder-fil { flex: 0 1 auto; min-width: 0; }
-.feuille__tete ol { display: flex; margin: 0; padding: 0; color: inherit; font-size: inherit; list-style: none; }
+.feuille__tete ol { display: flex; flex-wrap: wrap; height: 44px; margin: 0; padding: 0; overflow: hidden; color: inherit; font-size: inherit; list-style: none; }
 .feuille__tete li { display: flex; flex: none; align-items: center; min-height: 44px; margin: 0; white-space: nowrap; }
-.feuille__tete li:last-child { display: block; flex: 0 1 auto; min-width: 0; overflow: hidden; color: var(--texte-doux); font-weight: 600; line-height: 44px; text-overflow: ellipsis; }
-.feuille__tete li:not(:last-child)::after { content: "/"; content: "/" / ""; margin: 0 7px; color: var(--texte-doux); font-weight: 500; }
+.feuille__tete li:last-child { display: block; flex: 1 1 6em; min-width: 0; overflow: hidden; color: var(--texte-doux); font-weight: 600; line-height: 44px; text-overflow: ellipsis; }
+.feuille__tete li:not(:first-child)::before { content: "/"; content: "/" / ""; margin: 0 7px; color: var(--texte-doux); font-weight: 500; }
 .feuille__tete li a { min-width: 0; text-decoration: none; }
 .feuille__tete li a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
-@container (max-width: 19rem) { .feuille__tete ol { flex-wrap: wrap; } .feuille__tete li:last-child { white-space: normal; line-height: 1.3; } }
+.feuille__tete ol a:focus-visible { outline-offset: -3px; }
+@container (max-width: 15rem) { .feuille__tete ol { height: auto; overflow: visible; } .feuille__tete li:last-child { flex: 0 1 auto; white-space: normal; line-height: 1.3; } }
 /* Un chapitre */
 .chap { padding-top: 52px; }
 .chap h2 { margin: 0; padding-top: 16px; border-top: 4px solid var(--nuit); font-size: clamp(2rem, 9vw, 3.25rem); font-weight: 800; line-height: 0.98; letter-spacing: -0.03em; text-wrap: balance; }

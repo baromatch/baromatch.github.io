@@ -248,7 +248,7 @@
   "/en/champions-league/": {
    "type": "guide-en",
    "cle": "champions-league",
-   "empreinte": "yLFe6fK6AWede0RdhmrSMw",
+   "empreinte": "B72xtteuCoYqIgLiIuxFEw",
    "change": "2026-12-21",
    "indexable": false,
    "bars": []
@@ -356,7 +356,7 @@
    "type": "match-en",
    "cle": "bayern-slavia-praha-2026-12-08",
    "date": "2026-12-08T20:00:00.000Z",
-   "empreinte": "iebHUhBF0s272jUM6PW_rA",
+   "empreinte": "cMd7p0R1srPfr6HyCbMV6A",
    "change": "2026-12-21",
    "indexable": false,
    "bars": []
@@ -365,7 +365,7 @@
    "type": "match-en",
    "cle": "betis-como-1907-2026-12-09",
    "date": "2026-12-09T17:45:00.000Z",
-   "empreinte": "obEi0UxfHP6GSRtlcxKYlQ",
+   "empreinte": "d-lYBfY3sDqgCWRaEC_zog",
    "change": "2026-12-21",
    "indexable": false,
    "bars": []
@@ -788,7 +788,7 @@
    "type": "match-en",
    "cle": "lens-psg-2027-01-03",
    "date": "2027-01-03T19:45:00.000Z",
-   "empreinte": "BhyXr_mgAVSk3UZbr60hDg",
+   "empreinte": "vbdD-rVuBRe_PaliICahAQ",
    "change": "2026-12-21",
    "indexable": false,
    "bars": []
@@ -959,7 +959,7 @@
    "type": "match-en",
    "cle": "nijmegen-rennes-2026-11-26",
    "date": "2026-11-26T20:00:00.000Z",
-   "empreinte": "hFgqtfwp_YjYoiyb9kfzDA",
+   "empreinte": "czh9apqL4KF_v1cpOtFURA",
    "change": "2026-12-21",
    "indexable": false,
    "bars": []
@@ -1013,7 +1013,7 @@
    "type": "match-en",
    "cle": "ol-royale-union-saint-gilloise-2026-12-10",
    "date": "2026-12-10T20:00:00.000Z",
-   "empreinte": "hn2QUQtcFcdQ1j4D1knSEQ",
+   "empreinte": "1Gb5jaLFS7fF88vpbNDyeg",
    "change": "2026-12-21",
    "indexable": false,
    "bars": []
@@ -1022,7 +1022,7 @@
    "type": "match-en",
    "cle": "om-celta-de-vigo-2026-12-10",
    "date": "2026-12-10T17:45:00.000Z",
-   "empreinte": "2b5sFy8bmlBpW6Hk13FE-g",
+   "empreinte": "KKezus_3yWIaxKrcdSYR8A",
    "change": "2026-12-21",
    "indexable": false,
    "bars": []
@@ -1076,7 +1076,7 @@
    "type": "match-en",
    "cle": "rennes-dinamo-2026-12-10",
    "date": "2026-12-10T17:45:00.000Z",
-   "empreinte": "QKqOoxscH4BK5EhxTq19jQ",
+   "empreinte": "fH_ohKhtrfVPs8Dn0J3E3w",
    "change": "2026-12-21",
    "indexable": false,
    "bars": []
@@ -1085,7 +1085,7 @@
    "type": "match-en",
    "cle": "rome-sporting-clube-de-portugal-2026-12-08",
    "date": "2026-12-08T20:00:00.000Z",
-   "empreinte": "04HU3fkXiYFbD-U0daSrJQ",
+   "empreinte": "2rN-VDJP_4aPzU4bNaU44Q",
    "change": "2026-12-21",
    "indexable": false,
    "bars": []
@@ -1103,7 +1103,7 @@
    "type": "match-en",
    "cle": "sk-slovan-bratislava-shakhtar-donetsk-2026-12-09",
    "date": "2026-12-09T17:45:00.000Z",
-   "empreinte": "SxI5X2kPv_eAkCZBVwTqGQ",
+   "empreinte": "1j1zO4bK_WoJwtGI30Kq9w",
    "change": "2026-12-21",
    "indexable": false,
    "bars": []
@@ -1112,7 +1112,7 @@
    "type": "match-en",
    "cle": "sporting-clube-de-portugal-man-united-2026-11-25",
    "date": "2026-11-25T20:00:00.000Z",
-   "empreinte": "TqE0KWyBVdvVnxxTNvtDzA",
+   "empreinte": "KUDLumxBfs99goeFwTdrMA",
    "change": "2026-12-21",
    "indexable": false,
    "bars": []
@@ -14156,7 +14156,7 @@
   }
  },
  "accueil": {
-  "empreinte": "2twglqYM-lq6wqlk-tno4w",
+  "empreinte": "V_erTF6iqIKmPDQuz3qHPQ",
   "change": "2026-12-21"
  }
 }

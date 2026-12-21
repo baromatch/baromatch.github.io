@@ -18,6 +18,7 @@
 }
 /* --tete : la hauteur de l’en-tête (tests/programme.spec.mjs). */
 @media (max-width: 359.98px) { .carton { --tete: clamp(160px, 9.6rem, 200px); } }
+@media (min-width: 360px) and (max-width: 719.98px) { .carton:lang(en) { --tete: max(clamp(109px, 13.4rem - 105px, 175px), min(160px, 109px + (1rem - var(--seuil)) * 1000)); } }
 @media (min-width: 720px) { .carton { --tete: clamp(146px, 10.5rem - 22px, 197px); } }
 @media (min-width: 960px) { .carton { --tete: clamp(88px, 10.4rem - 78px, 192px); } }
 body.carton { background: var(--nuit); }
@@ -101,6 +102,12 @@ body.carton { background: var(--nuit); }
 .chap__intro { margin: 14px 0 18px; font-size: 1.125rem; line-height: 1.42; text-wrap: pretty; }
 .chap--ouvre { padding-top: 20px; }
 .chap--ouvre h2 { border-top: 0; }
+/* La scène a déjà dit « Pas encore de bar » : au-dessus d’une liste d’attente, c’est une ligne calme ; l’invitation prend le grand titre */
+.chap:has(> .regarder-attente--bloc) { text-wrap: pretty; }
+.chap:has(> .regarder-attente--bloc) > #titre-premiers { display: inline; padding: 0; border: 0; font-size: 1.0625rem; font-weight: 700; line-height: 1.45; letter-spacing: -0.005em; }
+.chap:has(> .regarder-attente--bloc) > #titre-premiers::after { content: ". "; }
+.chap:has(> .regarder-attente--bloc) > #titre-premiers + p { display: inline; margin: 0; color: var(--texte-doux); font-size: 1.0625rem; line-height: 1.45; }
+.chap > .regarder-attente--bloc > #titre-attente { margin: 0 0 18px; padding-top: 16px; border-top: 4px solid var(--nuit); font-size: min(clamp(2rem, 9vw, 3.25rem), 13.4vw); font-weight: 800; line-height: 0.98; letter-spacing: -0.03em; text-wrap: balance; }
 .manchette { margin: 14px 0 0; font-size: clamp(2.125rem, 9.4vw, 4.75rem); font-weight: 800; font-stretch: 80%; font-variation-settings: "opsz" 96; line-height: 0.96; letter-spacing: -0.01em; text-wrap: balance; }
 /* Des lignes réglées */
 .gestes, .sommaire, .rangs { margin: 0; padding: 0; list-style: none; }
@@ -174,7 +181,7 @@ a.rang:hover .rang__match { text-decoration: underline; text-decoration-thicknes
   .feuille--double .feuille__large > .chap:not(.chap--large) > :is(h2, .chap__intro) { max-width: calc(50% - 56px); }
   .feuille__tete { min-height: 52px; }
   .chap { padding-top: 64px; }
-  .chap h2 { font-size: min(3.25rem, 5.6vw); }
+  .chap h2, .chap > .regarder-attente--bloc > #titre-attente { font-size: min(3.25rem, 5.6vw); }
   .feuille__page > :first-child.chap { padding-top: 16px; }
   .feuille__page > :first-child.chap h2 { border-top: 0; }
   .chap--large { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 72px; margin-top: 72px; padding-top: 0; }

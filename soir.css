@@ -117,8 +117,8 @@
 .nappe--semaine .nappe__note a { display: inline-flex; align-items: center; min-height: 48px; color: var(--blanc-nuit); font-weight: 700; text-underline-offset: 5px; }
 /* Les villes */
 .villes { margin: 14px 0 0; padding: 0; list-style: none; }
-.villes a { display: flex; align-items: baseline; gap: 12px; min-height: 52px; padding: 5px 0; font-size: 2.375rem; font-weight: 800; font-stretch: 80%; font-variation-settings: "opsz" 96; line-height: 1.05; letter-spacing: -0.01em; text-decoration: none; }
-.villes li:first-child a { font-size: 4.25rem; line-height: 0.92; }
+.villes a { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; min-height: 52px; padding: 5px 0; font-size: min(2.375rem, 13vw); font-weight: 800; font-stretch: 80%; font-variation-settings: "opsz" 96; line-height: 1.05; letter-spacing: -0.01em; text-decoration: none; }
+.villes li:first-child a { font-size: min(4.25rem, 23vw); line-height: 0.92; }
 .villes a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
 .villes small { color: var(--texte-doux); font-size: 1rem; font-weight: 600; font-stretch: 100%; letter-spacing: 0; }
 @media (max-height: 740px) and (max-width: 899.98px) {

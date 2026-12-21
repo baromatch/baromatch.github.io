@@ -34,16 +34,15 @@
 .porte__lumiere div { height: 100%; background: radial-gradient(var(--arc) 100% at 50% 0, var(--papier) 82%, #F6D9B2 90%, rgba(222, 170, 110, 0.5) 95.5%, rgba(190, 140, 90, 0)); }
 .porte__lumiere::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(255, 205, 142, 0.72) 1.8%, rgba(255, 222, 178, 0.42) 5%, rgba(255, 236, 210, 0) 12%); }
 /* La phrase prend la forme de la lumière ; son papier descend aussi loin qu’elle. */
-.manchette.porte__phrase { position: relative; margin: 0; padding: 0 max(var(--gouttiere), calc((100vw - 1128px) / 2)) 34px; background: linear-gradient(transparent calc((50vw - var(--fin) * 0.0614) / var(--pente) - var(--ecart) + 30px), var(--papier) 0); color: var(--nuit); font-size: clamp(1.75rem, 9.2vw, 3rem); line-height: 1; letter-spacing: -0.03em; text-align: center; text-wrap: wrap; }
+.manchette.porte__phrase { position: relative; margin: 0; padding: 0 max(var(--gouttiere), calc((100vw - 1128px) / 2)) 34px; background: linear-gradient(transparent calc((50vw - var(--fin) * 0.0614) / var(--pente) - var(--ecart) + 30px), var(--papier) 0); color: var(--nuit); font-size: clamp(2rem, 11.2vw, 4.25rem); line-height: 0.98; letter-spacing: -0.015em; overflow-wrap: normal; text-align: center; text-wrap: wrap; }
 .porte__phrase span { display: block; }
-.porte__phrase span + span { margin-top: 0.18em; }
 .porte__phrase i { float: left; width: calc(50% - var(--fin) * 0.0621 - var(--ecart) * var(--pente) + 16px); aspect-ratio: var(--pente); shape-outside: polygon(0 0, 100% 0, 0 100%); }
 .porte__phrase i + i { float: right; shape-outside: polygon(0 0, 100% 0, 100% 100%); }
 
 /* Les mots de la nuit : le titre, puis ce qu’est Baromatch et les trois entrées. */
 .apropos__ouverture { position: relative; z-index: 1; padding-top: 12px; padding-bottom: 26px; }
 .apropos__ouverture .surtitre { margin: 0; color: inherit; font-size: 0.9375rem; font-weight: 700; line-height: 1.4; letter-spacing: 0; }
-.apropos__titre > span + span { margin-top: 0.04em; }
+.apropos__titre > span + span { margin-top: 0.05em; }
 /* Une ligne, même dans la police de secours, plus large : rien ne bouge quand la vraie arrive. */
 @container apropos (min-width: 20rem) { .apropos__titre > span { white-space: nowrap; } }
 .apropos__mots { margin-top: 14px; }
@@ -51,10 +50,9 @@
 .apropos__entrees { display: flex; flex-wrap: wrap; align-items: end; gap: 6px 20px; margin: 14px 0 0; padding: 0; list-style: none; }
 .apropos__entrees li { display: grid; justify-items: start; }
 .apropos__entrees li:first-child { flex: 1 0 100%; }
-.apropos__entrees li:first-child .apropos__qui { display: none; }
-.apropos__entrees .scene__bouton { margin: 0; }
+.apropos__entrees .scene__bouton { margin: 5px 0 0; }
 .apropos__entrees a:not(.scene__bouton) { display: block; padding: 5px 0; color: inherit; line-height: 1.2; text-decoration: none; }
-.apropos__qui { display: block; color: rgba(247, 247, 249, 0.82); font-size: 0.875rem; line-height: 1.3; }
+.apropos__qui { display: block; color: rgba(247, 247, 249, 0.88); font-size: 0.875rem; font-weight: 600; line-height: 1.3; }
 .apropos__quoi { font-weight: 700; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.2em; }
 .apropos__entrees a:hover .apropos__quoi { text-decoration-thickness: 3px; }
 .porte :focus-visible { outline: 3px solid var(--blanc-nuit); outline-offset: 3px; }
@@ -62,18 +60,18 @@
 /* ---------- Le jour : la lumière de la porte est devenue la feuille ---------- */
 /* Un pixel sur la scène : entre les deux, aucun trait de nuit. */
 .feuille--jour { width: 100%; margin: -1px 0 0; padding-inline: max(var(--gouttiere), calc((100vw - 1128px) / 2)); border-radius: 0; box-shadow: none; }
-/* Les titres : les lettres de l’accueil (carton.css) ; texte agrandi au téléphone, « Baromatch » tient encore sur sa ligne. */
-.apropos .chap h2, .apropos .nappe__titre { font-size: clamp(min(2rem, 15.5vw), 9vw, 3.25rem); }
-.apropos .nappe__titre { font-stretch: 100%; font-variation-settings: normal; line-height: 0.98; letter-spacing: -0.03em; }
+.apropos .nappe__titre { font-size: min(clamp(2rem, 9vw, 3.25rem), 13.4vw); font-stretch: 100%; font-variation-settings: normal; line-height: 0.98; letter-spacing: -0.03em; }
 .apropos .chap h2.apropos__rubrique { padding-top: 12px; font-size: 1.0625rem; line-height: 1.3; letter-spacing: -0.01em; }
 .apropos__fondateur.chap--ouvre { padding-top: 26px; }
 .apropos__citation, .apropos__citation blockquote { margin: 0; }
-.apropos__citation .manchette { font-size: clamp(1.75rem, 7.4vw, 3.25rem); font-weight: 750; font-stretch: 84%; line-height: 1.04; letter-spacing: -0.03em; text-wrap: pretty; }
+/* Sa question, en grand ; la suite, à lire : 20 sur 30 au téléphone, 24 sur 36 à l’ordinateur. */
+.apropos__mot { margin: 0; font-size: 1.25rem; font-weight: 500; line-height: 1.5; text-wrap: pretty; }
+.apropos__mot .manchette { display: block; margin: 8px 0 18px; font-size: clamp(2rem, 9.6vw, 3.75rem); line-height: 1; letter-spacing: -0.015em; text-wrap: balance; }
 .apropos__citation figcaption { margin-top: 20px; font-weight: 750; }
 .apropos__qui-publie { margin-top: 4px; }
 .apropos__qui-publie p { margin: 0; color: var(--texte-doux); font-size: 0.9375rem; }
-.apropos__enonce { font-size: min(13.6vw, 6.5rem); line-height: 0.9; }
-.apropos__paris .apropos__enonce { font-size: min(20.4vw, 9rem); line-height: 0.84; }
+.apropos__enonce { font-size: min(13.2vw, 6.5rem); line-height: 0.9; letter-spacing: -0.015em; }
+.apropos__paris .apropos__enonce { font-size: min(19.8vw, 9rem); line-height: 0.84; }
 /* Des colonnes réglées ; leur nombre suit la taille du texte. */
 .trois { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 32px; margin: 26px 0 0; padding: 0; list-style: none; }
 .trois > li { padding: 16px 0 22px; border-top: 1.5px solid var(--nuit); }
@@ -133,14 +131,19 @@
   .porte { --l: min(62vw, 108svh, 850px); --x: calc(50vw + min(24vw, 400px)); --y: calc((100svh - var(--tete)) * 0.48); --a: 27.8deg; --pente: 1.9; --ecart: max(72px, var(--fin) * 0.078); display: grid; }
   .porte > * { grid-area: 1 / 1; align-self: start; }
   .porte__scene { min-height: 100svh; }
-  .manchette.porte__phrase { width: 44vw; margin-left: calc(var(--x) - 22vw); padding-inline: 0; background: none; font-size: min(3.2vw, 5.1svh, 3.75rem); }
+  .manchette.porte__phrase { width: 44vw; margin-left: calc(var(--x) - 22vw); padding-inline: 0; background: none; font-size: min(4.6vw, 7svh, 5rem); }
   .apropos__ouverture { display: flex; flex-direction: column; justify-content: center; min-height: calc(100vh - var(--tete)); min-height: calc(100svh - var(--tete)); max-width: none; padding-bottom: 60px; padding-left: max(var(--gouttiere), calc((100vw - 1128px) / 2)); }
   .apropos__ouverture .titre { width: 41vw; max-width: 640px; margin: 10px 0 0; }
   .apropos__mots { width: 41vw; max-width: 620px; margin-top: 26px; }
   .apropos__mots .scene__phrase { max-width: 30em; font-size: 1.1875rem; }
   .apropos__entrees { gap: 10px clamp(18px, 2.2vw, 32px); width: max-content; max-width: 48vw; margin-top: 24px; }
   .apropos__entrees li:first-child { flex: none; }
-  .apropos__citation .manchette { max-width: 21em; }
+  /* Trois portes : à qui elle est, sur une ligne ; ce qu’elle ouvre, au milieu de la hauteur du bouton. */
+  .apropos__entrees { align-items: start; }
+  .apropos__entrees a:not(.scene__bouton) { padding: 0; }
+  .apropos__entrees .apropos__quoi { display: grid; align-items: center; min-height: 54px; margin-top: 5px; }
+  .apropos__mot { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 72px; align-items: start; font-size: 1.5rem; }
+  .apropos__mot .manchette { margin: 4px 0 0; }
   .apropos__ecrans { margin-top: 64px; }
 }
 @media (min-width: 900px) { .trois { margin-top: 40px; } }
@@ -151,7 +154,7 @@
     /* Assez de place pour les mots et la porte dans un écran : la largeur, rapportée à la taille du texte. */
     @container apropos ((min-width: 20rem) and (max-width: 479.98px)) or ((min-width: 29rem) and (max-width: 599.98px)) or ((min-width: 37rem) and (max-width: 699.98px)) or ((min-width: 43rem) and (max-width: 895.98px)) or (min-width: 56rem) {
       /* --p : le chemin fait par la caméra, de 0 à 1 (le seuil serait contre l’œil) : 1 - --l / --fin. */
-      .porte { --arc: 26%; --s: min(57vw, 290px); --mots: calc(var(--tete) + 267px); --l: clamp(56vw, (100svh - var(--mots) - (100vw - 2 * var(--gouttiere)) * 0.423) * 1.96, min(132vw, 850px)); --fin: min(var(--l) * 2.4, max(910px, min(178vw, 1365px)), (100svh - 152px - var(--s)) * 2.4); --y: calc(46px + (100vw - 2 * var(--gouttiere)) * 0.423 + var(--l) * 0.364); --cy: calc(18px + var(--fin) * 0.2621 + max(0px, 100svh - 94px - var(--ecart) - var(--s) - var(--fin) * 0.3935) * 0.5); --dx: calc(50vw - var(--x)); --dy: calc(var(--cy) - var(--y)); --p: calc(1 - tan(atan2(var(--l), var(--fin)))); display: grid; min-height: 205vh; min-height: 205svh; view-timeline: --porte block; view-timeline-inset: 0px; }
+      .porte { --arc: 26%; --s: min(33vw, 200px); --h: 46px; --m: 245px; --l: clamp(55vw, (100svh - var(--tete) - var(--h) - var(--m) - (100vw - 2 * var(--gouttiere)) * 0.423) * 1.96, min(132vw, 850px)); --fin: min(var(--l) * 2.4, max(910px, min(178vw, 1365px)), (100svh - 152px - var(--s)) * 2.4); --y: calc(var(--h) + (100vw - 2 * var(--gouttiere)) * 0.423 + var(--l) * 0.364); --cy: calc(18px + var(--fin) * 0.2621 + max(0px, 100svh - 94px - var(--ecart) - var(--s) - var(--fin) * 0.3935) * 0.5); --dx: calc(50vw - var(--x)); --dy: calc(var(--cy) - var(--y)); --p: calc(1 - tan(atan2(var(--l), var(--fin)))); display: grid; min-height: 205vh; min-height: 205svh; view-timeline: --porte block; view-timeline-inset: 0px; }
       .porte > * { grid-area: 1 / 1; align-self: start; }
       .porte__scene { position: sticky; top: 0; height: 100vh; height: 100lvh; }
       .manchette.porte__phrase { background: none; }
@@ -171,14 +174,25 @@
       .porte__rayon { animation-name: rayon; }
       .porte__mur { animation-name: mur; }
       .porte__phrase span { animation-name: dire; }
-      .porte__phrase span + span { animation-name: dire-ensuite; }
+      .porte__phrase span + span { animation-name: dire-2; }
+      .porte__phrase span:last-child { animation-name: dire-3; }
     }
-    /* Sous 360 px, le menu de l’en-tête est sur deux rangs, et la phrase sur quatre lignes. */
-    @media (max-width: 359px) { .porte { --mots: calc(var(--tete) + 300px); } }
+    /* --h : du haut de la scène au titre ; --m : les mots sous la porte. Un écran court les resserre, et garde le bar plus grand ;
+       sous 360 px, la phrase prend quatre lignes. */
+    @media (max-height: 720px) {
+      .porte { --h: 34px; --m: 233px; }
+      .apropos__ouverture { padding-top: 6px; }
+      .apropos__ouverture .titre__h { margin-top: 8px; }
+      .apropos__mots { margin-top: calc(var(--l) * 0.52 + 4px); }
+      .apropos__entrees { row-gap: 4px; margin-top: 10px; }
+    }
+    @media (max-width: 359px) { .porte { --m: 266px; } }
     @container apropos (min-width: 56rem) {
       .porte { --arc: 60%; --l: min(62vw, 108svh, 850px); --fin: calc(var(--l) * 1.34); --y: calc((100svh - var(--tete)) * 0.48); --cy: calc(18px + var(--fin) * 0.2621 + max(0px, 100svh - 218px - var(--ecart) - var(--fin) * 0.3935) * 0.4); }
       .manchette.porte__phrase { width: auto; margin-inline: auto; }
+      .apropos__ouverture .titre__h { margin-top: 14px; }
       .apropos__mots { margin-top: 26px; }
+      .apropos__entrees { margin-top: 24px; }
     }
   }
 }
@@ -191,7 +205,8 @@
 @keyframes venir { 0%, 21% { transform: translateY(-100%); } 58%, to { transform: none; } }
 @keyframes chauffer { 0%, 21% { opacity: 0; } 32%, to { opacity: 1; } }
 @keyframes dire { 0% { opacity: 0; } 58%, to { opacity: 1; } }
-@keyframes dire-ensuite { 0% { opacity: 0; } 70%, to { opacity: 1; } }
+@keyframes dire-2 { 0% { opacity: 0; } 64%, to { opacity: 1; } }
+@keyframes dire-3 { 0% { opacity: 0; } 70%, to { opacity: 1; } }
 
 /* Imprimée : les mots, sans la nuit. */
 @media print {
@@ -206,26 +221,22 @@
 }
 @keyframes facade {
   6% { transform: none; }
-  12% { transform: translate(calc(var(--dx) * 0.034), calc(var(--dy) * 0.034)) scale(calc(1 / (1 - var(--p) * 0.034))); }
-  18% { transform: translate(calc(var(--dx) * 0.126), calc(var(--dy) * 0.126)) scale(calc(1 / (1 - var(--p) * 0.126))); }
-  24% { transform: translate(calc(var(--dx) * 0.259), calc(var(--dy) * 0.259)) scale(calc(1 / (1 - var(--p) * 0.259))); }
-  30% { transform: translate(calc(var(--dx) * 0.417), calc(var(--dy) * 0.417)) scale(calc(1 / (1 - var(--p) * 0.417))); }
+  13% { transform: translate(calc(var(--dx) * 0.046), calc(var(--dy) * 0.046)) scale(calc(1 / (1 - var(--p) * 0.046))); }
+  20% { transform: translate(calc(var(--dx) * 0.167), calc(var(--dy) * 0.167)) scale(calc(1 / (1 - var(--p) * 0.167))); }
+  28% { transform: translate(calc(var(--dx) * 0.363), calc(var(--dy) * 0.363)) scale(calc(1 / (1 - var(--p) * 0.363))); }
   36% { transform: translate(calc(var(--dx) * 0.583), calc(var(--dy) * 0.583)) scale(calc(1 / (1 - var(--p) * 0.583))); }
-  42% { transform: translate(calc(var(--dx) * 0.741), calc(var(--dy) * 0.741)) scale(calc(1 / (1 - var(--p) * 0.741))); }
-  48% { transform: translate(calc(var(--dx) * 0.874), calc(var(--dy) * 0.874)) scale(calc(1 / (1 - var(--p) * 0.874))); }
-  54% { transform: translate(calc(var(--dx) * 0.966), calc(var(--dy) * 0.966)) scale(calc(1 / (1 - var(--p) * 0.966))); }
+  44% { transform: translate(calc(var(--dx) * 0.789), calc(var(--dy) * 0.789)) scale(calc(1 / (1 - var(--p) * 0.789))); }
+  52% { transform: translate(calc(var(--dx) * 0.941), calc(var(--dy) * 0.941)) scale(calc(1 / (1 - var(--p) * 0.941))); }
   60%, to { transform: translate(calc(var(--dx) * 1), calc(var(--dy) * 1)) scale(calc(1 / (1 - var(--p)))); }
 }
 @keyframes salle {
   6% { transform: none; }
-  12% { transform: translate(calc(var(--dx) * 0.034), calc(var(--dy) * 0.034)) scale(calc(1.31 / (1.31 - var(--p) * 0.034))); }
-  18% { transform: translate(calc(var(--dx) * 0.126), calc(var(--dy) * 0.126)) scale(calc(1.31 / (1.31 - var(--p) * 0.126))); }
-  24% { transform: translate(calc(var(--dx) * 0.259), calc(var(--dy) * 0.259)) scale(calc(1.31 / (1.31 - var(--p) * 0.259))); }
-  30% { transform: translate(calc(var(--dx) * 0.417), calc(var(--dy) * 0.417)) scale(calc(1.31 / (1.31 - var(--p) * 0.417))); }
+  13% { transform: translate(calc(var(--dx) * 0.046), calc(var(--dy) * 0.046)) scale(calc(1.31 / (1.31 - var(--p) * 0.046))); }
+  20% { transform: translate(calc(var(--dx) * 0.167), calc(var(--dy) * 0.167)) scale(calc(1.31 / (1.31 - var(--p) * 0.167))); }
+  28% { transform: translate(calc(var(--dx) * 0.363), calc(var(--dy) * 0.363)) scale(calc(1.31 / (1.31 - var(--p) * 0.363))); }
   36% { transform: translate(calc(var(--dx) * 0.583), calc(var(--dy) * 0.583)) scale(calc(1.31 / (1.31 - var(--p) * 0.583))); }
-  42% { transform: translate(calc(var(--dx) * 0.741), calc(var(--dy) * 0.741)) scale(calc(1.31 / (1.31 - var(--p) * 0.741))); }
-  48% { transform: translate(calc(var(--dx) * 0.874), calc(var(--dy) * 0.874)) scale(calc(1.31 / (1.31 - var(--p) * 0.874))); }
-  54% { transform: translate(calc(var(--dx) * 0.966), calc(var(--dy) * 0.966)) scale(calc(1.311 / (1.31 - var(--p) * 0.966))); }
+  44% { transform: translate(calc(var(--dx) * 0.789), calc(var(--dy) * 0.789)) scale(calc(1.31 / (1.31 - var(--p) * 0.789))); }
+  52% { transform: translate(calc(var(--dx) * 0.941), calc(var(--dy) * 0.941)) scale(calc(1.31 / (1.31 - var(--p) * 0.941))); }
   60% { transform: translate(calc(var(--dx) * 1), calc(var(--dy) * 1)) scale(calc(1.314 / (1.31 - var(--p)))); }
   to { transform: translate(calc(var(--dx) * 1), calc(var(--dy) * 1)) scale(calc(1.349 / (1.31 - var(--p)))); }
 }

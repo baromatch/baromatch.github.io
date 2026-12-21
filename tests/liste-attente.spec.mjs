@@ -270,3 +270,19 @@ test('les messages des scripts du site ont l’apostrophe typographique', () => 
     expect(chaines.filter((c) => /\p{L}'\p{L}/u.test(c)), fichier).toEqual([]);
   }
 });
+
+// Relevé par le jury (22 décembre 2026) : comme chaque formulaire du site, celui de l’accueil dit où part l’adresse. Avec un script, la
+// page répond elle-même : la page de confirmation de Formspree n’est annoncée que sans lui, quand elle s’affiche vraiment.
+test('l’accueil dit que l’inscription part chez Formspree, aux États-Unis ; sans script, qu’il affiche sa propre page de confirmation, mot pour mot comme les autres pages', async ({ browser }) => {
+  const { envoi } = JSON.parse(readFileSync(path.join(racine, 'generateur', 'contenu', 'textes.json'), 'utf8')).attente;
+  for (const [script, attendu] of [[true, 'L’inscription part chez Formspree, notre prestataire aux États-Unis.'], [false, envoi]]) {
+    const contexte = await browser.newContext({ javaScriptEnabled: script, viewport: { width: 390, height: 844 } });
+    const page = await contexte.newPage();
+    await page.goto('/');
+    const lue = page.locator('#attente #attente-envoi');
+    await expect(lue).toBeVisible();
+    expect((await lue.innerText()).replace(/\s+/g, ' ').trim()).toBe(attendu);
+    await expect(bouton(page)).toHaveAttribute('aria-describedby', 'attente-envoi');
+    await contexte.close();
+  }
+});

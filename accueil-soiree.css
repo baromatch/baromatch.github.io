@@ -3,7 +3,7 @@
    que le récit demande se charge après le premier écran, et l’accueil garde son poids.
    - Fixe (sans script, en mouvement réduit) : le plan allumé, puis les cinq heures l’une sous l’autre, rien d’épinglé.
    - Vivant (.est-vivante, posé par accueil-nuit.js) : le plan reste à l’écran derrière le récit ; il est éteint à
-     18:42 et s’allume arrondissement par arrondissement de 19:30 à 21:00 ; l’horloge bascule à chaque heure.
+     18:42 et s’allume arrondissement par arrondissement de 19:30 à 21:00 ; puis on entre dans le bar.
    La lumière de la ville est crème : c’est un exemple. L’ambre est au visiteur : son geste à 20:15, et sa place, qui
    s’allume en ambre au milieu de la ville crème et le reste jusqu’à 21:00.
    Seuls transform et opacity s’animent ; rien ne bouge sans le défilement. */
@@ -57,16 +57,12 @@
 .r12 { left: 70.8%; top: 54.4%; width: 22.3%; height: 21.2%; --piece: polygon(2.2% 29.1%,0% 34.3%,34.5% 71.4%,63.2% 100%,78.5% 81.7%,93.7% 58.3%,100% 21.1%,99.6% 12%,98.2% 10.3%,58.7% 0%); }
 .r12 b { left: 60.4%; top: 40.8%; font-size: 5.8em; }
 /* objets:rais:fin */
-.horloge { position: absolute; top: max(12px, env(safe-area-inset-top)); right: var(--marge); z-index: 1; display: flex; align-items: center; gap: 3px; margin: 0; font-size: 1.125rem; font-weight: 800; font-variant-numeric: tabular-nums; perspective: 300px; }
-.horloge[hidden] { display: none; }
-.horloge b { display: grid; place-items: center; width: 1.45em; height: 1.85em; border-radius: 5px; background: linear-gradient(180deg, #1D202C 0 48%, #07080C 48% 52%, #171A24 52%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); }
-.horloge i { width: 4px; height: 13px; background: radial-gradient(circle 2px at 2px 2px, var(--texte) 96%, transparent), radial-gradient(circle 2px at 2px 11px, var(--texte) 96%, transparent); }
 .chapitre { position: relative; z-index: 1; padding: 14px var(--marge); }
 /* Chaque heure est une feuille du programme (le papier de toute la maison), posée sur la table : son heure imprimée en grand. */
 .recit { --papier: #FAF7F1; --texte: #0A0B10; --texte-doux-scene: rgba(10, 11, 16, 0.76); position: relative; isolation: isolate; max-width: 30rem; padding: 18px 18px 20px; color: var(--texte); }
 .recit::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 2px; background: linear-gradient(rgba(250, 247, 241, 0.945), rgba(250, 247, 241, 0.945)), url(/img/carton/grain.svg) 0 0 / 130px, var(--papier); box-shadow: 0 -1px 0 #FFFFFF, 0 1px 0 #C9BFAB, 0 3px 5px rgba(0, 0, 0, 0.45), 0 30px 50px -10px rgba(0, 0, 0, 0.7); }
 .recit__etape { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 0 0 14px; padding-bottom: 10px; border-bottom: 4px solid var(--texte); font-size: 1.0625rem; font-weight: 750; line-height: 1; }
-.recit__etape time { margin-left: -0.03em; font-size: clamp(4rem, 23vw, 6rem); font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; font-variant-numeric: tabular-nums; line-height: 0.72; letter-spacing: -0.045em; }
+.recit__etape time { margin-left: -0.03em; font-size: clamp(4rem, 23vw, 6rem); font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; font-variant-numeric: tabular-nums; line-height: 0.72; letter-spacing: -0.015em; }
 /* L’heure est déjà imprimée en grand au-dessus : à 21:00, le titre ne la redit qu’aux lecteurs d’écran. */
 .chapitre--envoi .recit__titre .insecable:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .recit__titre { margin: 0; font-size: clamp(1.75rem, 7.6vw, 2.5rem); font-weight: 800; line-height: 1; letter-spacing: -0.03em; text-wrap: balance; }
@@ -84,7 +80,6 @@
 .chapitre[data-place] .telephone__ecran { aspect-ratio: 300 / 342; }
 .chapitre:nth-of-type(4) .telephone__ecran { aspect-ratio: 300 / 392; }
 /* Le bouton d’un film, sur le papier. */
-.recit .film3d__bouton { border-color: var(--texte); background: transparent; }
 /* 20:15 : ton pass, dans la pénombre tant que tu n’as pas gardé ta place ; il s’allume quand elle l’est. */
 .ecran--apres { opacity: 0.48; transition: opacity 0.4s linear; }
 /* Il dit ce qu’il attend. */
@@ -124,13 +119,19 @@
 .recit > :where(:not(.tenir)), .recit::before, .recit::after { transition: opacity 0.3s linear; }
 .recit:has(> .tenir.se-remplit) > :not(.tenir), .recit:has(> .tenir.se-remplit)::before { opacity: 0; }
 .recit > .tenir { background: var(--papier); }
-/* Les deux films : leur image fixe d’abord (leur première image), le film par-dessus quand il joue. */
+/* Le film « L’album » : son image fixe d’abord (sa première image), le film par-dessus quand il joue. */
 .film3d.joue video, .film3d.vu video { opacity: 1; }
 
 
-/* Le premier écran finit dans la nuit : la table en ressort ici. */
-.soiree::before { content: ""; position: absolute; inset: 0 0 auto; height: 220px; z-index: 0; pointer-events: none; background: linear-gradient(var(--nuit), rgba(10, 11, 16, 0)); }
+/* Le premier écran finit dans la nuit : la table en ressort ici, sous la ville, et y retourne en bas. */
+.ciel::before { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--nuit), rgba(10, 11, 16, 0) 240px calc(100% - 130px), var(--nuit)); }
 .soiree > :not(.ciel) { position: relative; z-index: 1; }
+
+/* 21:00 : l’intérieur du bar. Fixe, une grande image sous les mots : l’écran, les tabourets, le sous-bock. */
+.salle { margin: 14px 0 0; }
+.salle picture { display: contents; }
+.salle img { display: block; width: 100%; height: auto; aspect-ratio: 13 / 17; object-fit: cover; object-position: 50% 0; border-radius: 2px; }
+@media (min-aspect-ratio: 1/1) { .salle img { aspect-ratio: 16 / 10; } }
 
 /* ---------- Vivant : le plan épinglé derrière le récit, qui s’allume au défilement ---------- */
 @media (prefers-reduced-motion: no-preference) {
@@ -138,12 +139,11 @@
      suite de la page (l’album, la liste d’attente) reste devant, cliquable. clip ne crée pas de défilement : l’épingle
      tient toujours. */
   .est-vivante { view-timeline: --soiree block; overflow: clip; }
-  /* L’étiquette et l’horloge restent aux coins de la ville ; les cartes des heures passent devant, jamais dessous. */
-  .est-vivante .soiree__exemple { position: sticky; top: max(12px, env(safe-area-inset-top)); z-index: 1; margin-bottom: -34px; }
+  /* L’étiquette, seule, reste en haut dans sa bande de nuit : la ville n’y entre pas, et les feuilles des heures passent dessous. */
+  .est-vivante .soiree__exemple { position: sticky; top: 0; z-index: 3; padding-top: env(safe-area-inset-top); background: var(--nuit); }
+  .est-vivante .soiree__exemple::after { content: ""; position: absolute; inset: 100% 0 auto; height: 26px; pointer-events: none; background: linear-gradient(var(--nuit), rgba(10, 11, 16, 0)); }
+  .est-vivante .recit :is(a, button) { scroll-margin-top: 6rem; }
   .est-vivante .chapitre { z-index: 2; }
-  /* Une feuille arrive dessus : les deux s’effacent ensemble, avant elle (accueil-soiree.js), et reviennent avec la ville. */
-  .est-vivante :is(.soiree__exemple, .horloge) { transition: opacity 0.16s linear; }
-  .est-couvert :is(.soiree__exemple, .horloge) { opacity: 0; }
   .est-vivante .ciel { position: sticky; top: 0; height: 100vh; height: 100svh; margin-bottom: -100vh; margin-bottom: -100svh; }
   .est-vivante .ciel::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(10, 11, 16, 0.55) 0, rgba(10, 11, 16, 0) 15%, rgba(10, 11, 16, 0) 66%, rgba(10, 11, 16, 0.7) 100%); }
   /* La caméra tient ton arrondissement, le 11e : ses pas sont la place du 11e à l’écran. La ville est dessinée à la taille de son
@@ -155,25 +155,32 @@
   /* Entre 18:42 et 19:30, la ville seule au milieu de l’écran, qui s’allume ; puis sa carte la pousse vers le haut. */
   .est-vivante .chapitre:nth-of-type(2) { min-height: 118vh; min-height: 118svh; }
   .est-vivante .chapitre[data-place] { padding-top: 34vh; padding-top: 34svh; }
-  .est-vivante .horloge { top: max(12px, env(safe-area-inset-top)); }
-  .horloge b.tourne { animation: volet 0.5s var(--poser) both; }
-  .rai { transition: opacity 0.5s var(--poser); }
+  .est-vivante .rai { transition: opacity 0.5s var(--poser); }
+  /* 21:00 : on entre. Le bar prend tout l’écran par-dessus la ville, sous la bande de l’étiquette ; il tient en place, seul un moment, puis
+     la feuille se pose sur la table. --p : ce qui reste du défilement du récit pour les quatre premières heures. */
+  .est-vivante { --p: 0.9; }
+  .est-vivante .chapitre--envoi { z-index: auto; min-height: 175vh; min-height: 175svh; }
+  .est-vivante .chapitre--envoi .recit { z-index: 2; }
+  .est-vivante .salle { position: absolute; inset: 0; z-index: 0; margin: 0; view-timeline: --salle block; transition: opacity 0.6s linear; }
+  .est-vivante .salle img { position: sticky; top: 4rem; height: calc(100vh - 4rem); height: calc(100svh - 4rem); aspect-ratio: auto; object-position: 50% 30%; border-radius: 0; transform-origin: 50% 40%; }
   .est-vivante .eteint { opacity: 0; }
   @supports (animation-timeline: view()) {
-    .est-vivante .ciel__cam { animation: approche linear both; animation-timeline: --soiree; animation-range: contain 0% contain 100%; }
+    .est-vivante .ciel__cam { animation: approche linear both; animation-timeline: --soiree; animation-range: contain 0% contain calc(100% * var(--p)); }
     .est-vivante .rai { animation: allume linear both; animation-timeline: --soiree; }
-    .est-vivante .k0 { animation-range: contain 15.5% contain 17.5%; }
-    .est-vivante .k1 { animation-range: contain 17% contain 18.4%; }
-    .est-vivante .k2 { animation-range: contain 18.2% contain 19.6%; }
-    .est-vivante .k3 { animation-range: contain 19.4% contain 20.8%; }
-    .est-vivante .k4 { animation-range: contain 20.6% contain 22%; }
-    .est-vivante .k5 { animation-range: contain 21.8% contain 23.2%; }
-    .est-vivante .k6 { animation-range: contain 23% contain 24.4%; }
-    .est-vivante .k7 { animation-range: contain 24.2% contain 25.6%; }
-    .est-vivante .k8 { animation-range: contain 25.4% contain 26.8%; }
-    .est-vivante .k9 { animation-range: contain 41% contain 45%; }
-    .est-vivante .k10 { animation-range: contain 62% contain 66%; }
-    .est-vivante .k11 { animation-range: contain 85% contain 89%; }
+    .est-vivante .salle img { animation: entrer linear both; animation-timeline: --salle; animation-range: contain 0% contain 42%; }
+    .est-vivante .ciel::before { animation: partir linear both; animation-timeline: --soiree; animation-range: contain 0% contain 6%; }
+    .est-vivante .k0 { animation-range: contain calc(15.5% * var(--p)) contain calc(17.5% * var(--p)); }
+    .est-vivante .k1 { animation-range: contain calc(17% * var(--p)) contain calc(18.4% * var(--p)); }
+    .est-vivante .k2 { animation-range: contain calc(18.2% * var(--p)) contain calc(19.6% * var(--p)); }
+    .est-vivante .k3 { animation-range: contain calc(19.4% * var(--p)) contain calc(20.8% * var(--p)); }
+    .est-vivante .k4 { animation-range: contain calc(20.6% * var(--p)) contain calc(22% * var(--p)); }
+    .est-vivante .k5 { animation-range: contain calc(21.8% * var(--p)) contain calc(23.2% * var(--p)); }
+    .est-vivante .k6 { animation-range: contain calc(23% * var(--p)) contain calc(24.4% * var(--p)); }
+    .est-vivante .k7 { animation-range: contain calc(24.2% * var(--p)) contain calc(25.6% * var(--p)); }
+    .est-vivante .k8 { animation-range: contain calc(25.4% * var(--p)) contain calc(26.8% * var(--p)); }
+    .est-vivante .k9 { animation-range: contain calc(41% * var(--p)) contain calc(45% * var(--p)); }
+    .est-vivante .k10 { animation-range: contain calc(62% * var(--p)) contain calc(66% * var(--p)); }
+    .est-vivante .k11 { animation-range: contain calc(85% * var(--p)) contain calc(89% * var(--p)); }
   }
   @media (min-width: 900px) and (min-aspect-ratio: 1/1) {
     .est-vivante .ciel::after { background: linear-gradient(90deg, rgba(10, 11, 16, 0.9) 0, rgba(10, 11, 16, 0.6) 28%, rgba(10, 11, 16, 0) 52%), linear-gradient(180deg, rgba(10, 11, 16, 0.45) 0, rgba(10, 11, 16, 0) 16%, rgba(10, 11, 16, 0) 86%, rgba(10, 11, 16, 0.5) 100%); }
@@ -188,29 +195,31 @@
     .est-vivante .recit:has(> figure) > .recit__etape { grid-column: 1 / -1; justify-self: stretch; }
     .est-vivante .recit:has(> figure) > figure { grid-column: 2; grid-row: 2 / -1; margin: 0; }
     .est-vivante .recit .appli { width: min(20rem, 24vw, 100svh * 0.44); }
-    .est-vivante .film3d { width: min(20rem, 24vw, (100svh - 330px) * 0.667); padding-bottom: 22px; }
     .est-vivante .recit__etape time { font-size: min(6rem, 13svh); }
     .est-vivante .chapitre--envoi .recit__titre { font-size: min(5rem, 5.4vw); }
+    /* 21:00 : la feuille à gauche, à mi-hauteur ; à droite, l’écran, ton tabouret, le sous-bock. */
+    .est-vivante { --p: 0.82; }
+    .est-vivante .chapitre--envoi:last-of-type { justify-content: flex-end; min-height: 170vh; min-height: 170svh; padding: 0 0 30vh var(--marge); padding-bottom: 30svh; }
+    .est-vivante .salle img { object-position: 71% 0; transform-origin: 71% 40%; }
     .tenir { padding-inline: 20px; font-size: 1rem; }
-    /* L’étiquette passe à droite, sous l’horloge : les feuilles, à gauche, ne les croisent jamais. */
-    .est-vivante .soiree__exemple { top: 56px; margin: 56px var(--marge) -34px auto; }
     /* Les cartes y sont moins hautes que l’écran : 19:30 arrive plus tôt, les lumières aussi. */
-    .est-vivante .k0 { animation-range: contain 15% contain 19%; }
-    .est-vivante .k1 { animation-range: contain 18% contain 20%; }
-    .est-vivante .k2 { animation-range: contain 19.5% contain 21.5%; }
-    .est-vivante .k3 { animation-range: contain 21% contain 23%; }
-    .est-vivante .k4 { animation-range: contain 22.5% contain 24.5%; }
-    .est-vivante .k5 { animation-range: contain 24% contain 26%; }
-    .est-vivante .k6 { animation-range: contain 25.5% contain 27.5%; }
-    .est-vivante .k7 { animation-range: contain 27% contain 29%; }
-    .est-vivante .k8 { animation-range: contain 28.5% contain 30.5%; }
-    .est-vivante .k9 { animation-range: contain 36% contain 40%; }
-    .est-vivante .k10 { animation-range: contain 59% contain 63%; }
-    .est-vivante .k11 { animation-range: contain 83% contain 87%; }
+    .est-vivante .k0 { animation-range: contain calc(15% * var(--p)) contain calc(19% * var(--p)); }
+    .est-vivante .k1 { animation-range: contain calc(18% * var(--p)) contain calc(20% * var(--p)); }
+    .est-vivante .k2 { animation-range: contain calc(19.5% * var(--p)) contain calc(21.5% * var(--p)); }
+    .est-vivante .k3 { animation-range: contain calc(21% * var(--p)) contain calc(23% * var(--p)); }
+    .est-vivante .k4 { animation-range: contain calc(22.5% * var(--p)) contain calc(24.5% * var(--p)); }
+    .est-vivante .k5 { animation-range: contain calc(24% * var(--p)) contain calc(26% * var(--p)); }
+    .est-vivante .k6 { animation-range: contain calc(25.5% * var(--p)) contain calc(27.5% * var(--p)); }
+    .est-vivante .k7 { animation-range: contain calc(27% * var(--p)) contain calc(29% * var(--p)); }
+    .est-vivante .k8 { animation-range: contain calc(28.5% * var(--p)) contain calc(30.5% * var(--p)); }
+    .est-vivante .k9 { animation-range: contain calc(36% * var(--p)) contain calc(40% * var(--p)); }
+    .est-vivante .k10 { animation-range: contain calc(59% * var(--p)) contain calc(63% * var(--p)); }
+    .est-vivante .k11 { animation-range: contain calc(83% * var(--p)) contain calc(87% * var(--p)); }
   }
 }
 @keyframes allume { from { opacity: 0; } }
-@keyframes volet { from { transform: rotateX(-90deg); } }
+@keyframes partir { to { opacity: 0; } }
+@keyframes entrer { from { opacity: 0; transform: scale(1.18); } }
 /* Au téléphone : la ville entière, éteinte, au-dessus de la feuille de 18:42 ; seule au milieu de l’écran quand elle s’allume ; puis
    on s’approche de ton bar. Elle dépasse des feuilles, posées devant elle. */
 @keyframes approche {
@@ -225,13 +234,14 @@
   90% { transform: translate3d(62vw, 36svh, 0) scale(1) rotate(3deg); }
   100% { transform: translate3d(66vw, 17svh, 0) scale(1) rotate(3deg); }
 }
+/* À l’ordinateur, la ville reste sous la bande de l’étiquette, l’écran bas et large compris. */
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) {
   @keyframes approche {
-    0% { transform: translate3d(88vw, 50svh, 0) scale(0.54) rotate(-3deg); }
-    30% { transform: translate3d(86vw, 48svh, 0) scale(0.62); }
-    46% { transform: translate3d(83vw, 47svh, 0) scale(0.74) rotate(1deg); }
-    66% { transform: translate3d(82vw, 48svh, 0) scale(0.86) rotate(2deg); }
-    100% { transform: translate3d(80vw, 50svh, 0) scale(1) rotate(3deg); }
+    0% { transform: translate3d(88vw, 52svh, 0) scale(0.54) rotate(-3deg); }
+    30% { transform: translate3d(86vw, calc(48svh + 24px), 0) scale(0.62); }
+    46% { transform: translate3d(83vw, calc(47svh + 52px), 0) scale(0.74) rotate(1deg); }
+    66% { transform: translate3d(82vw, max(48svh + 60px, 28vw + 56px), 0) scale(0.86) rotate(2deg); }
+    100% { transform: translate3d(80vw, max(50svh + 92px, 34vw + 56px), 0) scale(1) rotate(3deg); }
   }
 }
 
@@ -249,10 +259,7 @@
 /* Texte agrandi : le titre d’une heure plus petit, la carte sur toute la largeur. */
 html.grand .recit__titre { font-size: 1.5rem; line-height: 1.05; }
 html.grand .recit { max-width: none; }
-/* Au téléphone, l’étiquette passe sur deux lignes : l’horloge se pose dessous, jamais sous elle. */
-@media (max-width: 899.98px) { html.grand .est-vivante .horloge { top: calc(max(12px, env(safe-area-inset-top)) + 3.2rem); } }
-/* Le téléphone couché : un film et son bouton tiennent dans l’écran ; il part donc entier. */
-@media (orientation: landscape) and (max-height: 500px) { .film3d { max-width: calc((100vh - 130px) * 0.667); max-width: calc((100svh - 130px) * 0.667); } .film3d--album { max-width: calc(100svh - 130px); } }
+@media (orientation: landscape) and (max-height: 500px) { .film3d { max-width: calc(100vh - 130px); max-width: calc(100svh - 130px); } }
 /* Sans script : le pass de 20:15 (sa copie dans <noscript>), sans le bouton à tenir. */
 @media (scripting: none) {
   .tenir, .recit__dit, .recit__note, .recit__essai, .ecran__attend { display: none; }

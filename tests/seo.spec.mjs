@@ -304,21 +304,24 @@ test.describe('chaque page mène à « Pour les bars » depuis son en-tête et s
     test(`${page.nom} : le lien de l’en-tête et celui du pied de page`, async ({ page: onglet }) => {
       exigerLaPage(page);
       await onglet.goto(page.chemin);
+      // Une page en anglais mène à sa page des bars, en anglais, avec ses mots.
+      const enAnglais = page.chemin.startsWith('/en/');
+      const [versLesBars, motDuMenu, motDuPied] = enAnglais ? ['/en/for-bars/', 'For bars', 'Suggest your bar'] : ['/pour-les-bars.html', 'Pour les bars', 'Proposer mon bar'];
       const entete = await onglet.$$eval('.entete a', (liens) => liens.map((l) => ({
         href: l.getAttribute('href'), texte: l.textContent.trim(), classe: l.className, courant: l.getAttribute('aria-current'),
       })));
-      expect(entete.filter((l) => l.href === '/pour-les-bars.html')).toEqual([{
-        href: '/pour-les-bars.html',
-        texte: 'Pour les bars',
+      expect(entete.filter((l) => l.href === versLesBars)).toEqual([{
+        href: versLesBars,
+        texte: motDuMenu,
         classe: 'menu__lien',
-        courant: page.chemin === '/pour-les-bars.html' ? 'page' : null,
+        courant: page.chemin === versLesBars ? 'page' : null,
       }]);
       expect(entete.map((l) => l.href), 'plus d’ancre vers l’accueil').not.toContain('/#bars');
       expect(entete.map((l) => l.texte)).not.toContain('Bars partenaires');
 
       const pied = await onglet.$$eval('.pied a', (liens) => liens.map((l) => ({ href: l.getAttribute('href'), texte: l.textContent.trim() })));
-      expect(pied.filter((l) => l.href === '/pour-les-bars.html')).toEqual([{ href: '/pour-les-bars.html', texte: 'Pour les bars' }]);
-      expect(pied.filter((l) => l.href === '/pour-les-bars.html#proposer')).toEqual([{ href: '/pour-les-bars.html#proposer', texte: 'Proposer mon bar' }]);
+      expect(pied.filter((l) => l.href === versLesBars)).toEqual([{ href: versLesBars, texte: motDuMenu }]);
+      expect(pied.filter((l) => l.href === `${versLesBars}#proposer`)).toEqual([{ href: `${versLesBars}#proposer`, texte: motDuPied }]);
     });
   }
 });

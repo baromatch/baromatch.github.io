@@ -1001,8 +1001,9 @@ test.describe('le premier écran d’abord', () => {
     });
   }
 
-  // « Proposer mon bar » touché avant que la feuille soit là, ou un lien #proposer ouvert sur un iPhone : la page raccourcit ensuite de
-  // 300 px au téléphone, de 1 700 px à l’ordinateur. Chrome garde la place tout seul (l’ancrage du défilement) ; Safari, non : le test l’éteint, comme lui.
+  // « Proposer mon bar » touché avant que la feuille soit là, ou un lien #proposer ouvert sur un iPhone : ce qui est au-dessus du formulaire
+  // change ensuite de hauteur (de 90 à 300 px au téléphone, selon ce que la page porte, de 1 700 px à l’ordinateur). Chrome garde la place
+  // tout seul (l’ancrage du défilement) ; Safari, non : le test l’éteint, comme lui.
   for (const [comment, chemin] of [['le bouton touché tout de suite', PAGE], ['un lien vers #proposer', `${PAGE}#proposer`]]) {
     test(`${comment}, sans l’ancrage du défilement (Safari) : le formulaire est encore sous les yeux quand la feuille est arrivée`, async ({ page }) => {
       const lacher = await retenir(page, '**/pour-les-bars.css');
@@ -1014,11 +1015,13 @@ test.describe('le premier écran d’abord', () => {
       await page.waitForFunction(laPoliceEstLa);
       if (chemin === PAGE) await page.locator('.ouverture-bars .capsule').click();
       await expect(page.locator('#demande-bar')).toBeInViewport();
-      const avant = await page.evaluate(() => document.documentElement.scrollHeight);
+      const place = () => page.evaluate(() => document.querySelector('#proposer').getBoundingClientRect().top + scrollY);
+      const avant = await place();
       lacher();
       await pret(page);
       await page.waitForTimeout(300);
-      expect(avant - await page.evaluate(() => document.documentElement.scrollHeight), 'la page a bien raccourci').toBeGreaterThan(200);
+      // Témoin : le formulaire a bien changé de place dans la page, d’assez pour sortir de l’écran sans ce que ce test protège.
+      expect(Math.abs(avant - await place()), 'le formulaire a changé de place dans la page').toBeGreaterThan(40);
       expect(Math.abs(await page.evaluate(() => document.querySelector('#proposer').getBoundingClientRect().top)), 'le haut du formulaire, au haut de l’écran').toBeLessThanOrEqual(6);
       await expect(page.locator('#demande-bar')).toBeInViewport();
     });

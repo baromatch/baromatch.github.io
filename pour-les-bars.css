@@ -100,8 +100,8 @@
 
 /* ---------- La porte et la Console, sur la table ---------- */
 /* La case cochée fait monter l’écran d’après, sans script. Elle est là où est son bouton, transparente, de sa hauteur : le clavier s’y
-   arrête, le contour se voit autour du bouton. Au clic, le navigateur lui donne le focus et montre aussi ce qui est au-dessus
-   (scroll-margin) : l’image déjà partie vers le haut revient sous les yeux, avec le bouton. À côté de son image, il n’y a rien à ramener. */
+   arrête, le contour se voit autour du bouton. Sa marge de défilement prend l’image, au-dessus : partie vers le haut, elle revient
+   avec le bouton (pour-les-bars.js). À côté de son image, il n’y a rien à ramener. */
 /* Son comptoir : le zinc, à la place de la table de bois. */
 .pour-bars .outils { background-image: linear-gradient(var(--nuit), rgba(10, 11, 16, 0.4) 9rem), url(/img/carton/zinc.webp); background-image: linear-gradient(var(--nuit), rgba(10, 11, 16, 0.4) 9rem), image-set(url(/img/carton/zinc.avif) type("image/avif"), url(/img/carton/zinc.webp) type("image/webp")); background-position: 0 0, 50% 50%; background-size: auto, max(150vw, 1300px); background-repeat: no-repeat; }
 .outils__grille { display: grid; gap: 56px; margin-top: 34px; }

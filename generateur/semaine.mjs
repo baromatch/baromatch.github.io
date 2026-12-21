@@ -108,6 +108,9 @@ export const lignesDuJour = (matchs, ligneDe) => rangs(matchs.map((m, i) => {
 }));
 // Une section écrite par gabarits.mjs (« Pas encore de bar », « Comment ça marche »), composée en chapitre du programme.
 export const enChapitre = (section) => section.replace('<section class="regarder-section', '<section class="chap regarder-section');
+// La même, à l’ordinateur : son titre à gauche, tout le reste à droite (carton.css, .chap--large).
+export const enLarge = (section) => section.replace('<section class="regarder-section', '<section class="chap chap--large regarder-section')
+  .replace(/(<h2 [^>]*>[\s\S]*?<\/h2>)([\s\S]*)<\/section>$/, (_, titre, corps) => `${titre}\n<div class="chap__corps">${corps}</div>\n</section>`);
 // La même, repliée sous son titre : elle est dans la page, un doigt l’ouvre.
 export const enPli = (section) => section.replace(/(<h2 [^>]*>[\s\S]*?<\/h2>)([\s\S]*)<\/section>$/, (_, titre, corps) => `<details class="pli pli--chap"><summary>${titre}</summary>${corps}</details>\n</section>`);
 

@@ -86,7 +86,7 @@
 /* Le bouton d’un film, sur le papier. */
 .recit .film3d__bouton { border-color: var(--texte); background: transparent; }
 /* 20:15 : ton pass, dans la pénombre tant que tu n’as pas gardé ta place ; il s’allume quand elle l’est. */
-.ecran--apres { opacity: 0.5; transition: opacity 0.4s linear; }
+.ecran--apres { opacity: 0.48; transition: opacity 0.4s linear; }
 /* Il dit ce qu’il attend. */
 .ecran__attend { position: absolute; inset: auto 0 0; padding: 60px 12% 8%; background: linear-gradient(rgba(10, 11, 16, 0), rgba(10, 11, 16, 0.92) 46%); color: #F7F7F9; font-size: 1.125rem; font-weight: 750; line-height: 1.25; text-align: center; text-wrap: balance; transition: opacity 0.2s linear; }
 .est-gardee .ecran__attend { opacity: 0; }

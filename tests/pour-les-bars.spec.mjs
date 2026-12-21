@@ -234,7 +234,7 @@ test.describe('ce que la page dit', () => {
       question: details.querySelector('summary').textContent,
       reponse: [...details.children].filter((e) => e.tagName !== 'SUMMARY').map((e) => e.textContent).join(' '),
     })));
-    expect(visibles).toHaveLength(5);
+    expect(visibles).toHaveLength(6);
     const espaces = (texte) => texte.replace(/[ \t\r\n]+/g, ' ').trim();
     expect(faq.mainEntity.map((q) => [q['@type'], q.acceptedAnswer['@type'], espaces(q.name), espaces(q.acceptedAnswer.text)]))
       .toEqual(visibles.map((v) => ['Question', 'Answer', espaces(v.question), espaces(v.reponse)]));
@@ -431,12 +431,14 @@ test.describe('ce qu’un patron pressé lit sans chercher', () => {
     });
   }
 
-  test('les questions : cinq, le prix d’abord et ouvert ; les clients, la porte, l’offre du soir et les données répondus', async ({ page }) => {
+  // Le 21 décembre 2026, la sixième : le fan qui ne vient pas (T-7), avec la phrase déjà publiée sur la page À propos.
+  test('les questions : six, le prix d’abord et ouvert ; les clients, le fan absent, la porte, l’offre du soir et les données répondus', async ({ page }) => {
     await page.goto(PAGE);
     const lues = await questions(page);
     expect(lues.map((q) => q.question)).toEqual([
       'Combien ça coûte ?',
       'Mes clients doivent télécharger une appli ?',
+      'Que devient une place d’un fan qui ne vient pas ?',
       'De quoi j’ai besoin ?',
       'Je peux mettre une offre sur une boisson ?',
       'Que deviennent les données ?',
@@ -446,6 +448,10 @@ test.describe('ce qu’un patron pressé lit sans chercher', () => {
     const reponse = (debut) => lues.find((q) => q.question.startsWith(debut)).reponse;
     expect(reponse('Combien')).toBe(COMBIEN);
     expect(reponse('Mes clients')).toMatch(/^Pour garder une place, oui : l’appli Baromatch, gratuite, sur iPhone et Android, bientôt sur l’App Store et Google Play\. Pour entrer, non : /);
+    // Le fan qui ne vient pas : la phrase de la page À propos, mot pour mot, et ce que l’Historique en fait ; aucune règle de plus.
+    expect(reponse('Que devient une place')).toBe('Une place gardée pour quelqu’un qui ne vient pas est libérée à l’heure que le bar a fixée. L’Historique compte l’absent.');
+    expect(await page.evaluate(async () => (await (await fetch('/a-propos.html')).text()).replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ')))
+      .toContain('Une place gardée pour quelqu’un qui ne vient pas est libérée à l’heure que le bar a fixée.');
     // La porte : l’appli sur un téléphone, ou la page Scan de la Console, pour le seul patron ; ni lien vers un store, ni date.
     expect(reponse('De quoi')).toMatch(/^Pour la porte, l’appli Baromatch sur un téléphone, iPhone ou Android\./);
     expect(reponse('De quoi')).toContain('Sans l’appli, tu valides un pass depuis la page Scan de la Console, avec ton compte de patron, en tapant le code du fan.');
@@ -1018,7 +1024,7 @@ test.describe('sans JavaScript', () => {
     await expect(page.locator('.marche__etape')).toHaveCount(3);
     await expect(page.locator('.conditions__liste li')).toHaveCount(8);
     await expect(page.locator('.conditions__liste li.fort')).toHaveCount(3);
-    await expect(page.locator('.questions details')).toHaveCount(5);
+    await expect(page.locator('.questions details')).toHaveCount(6);
     await expect(page.locator('.formulaire__ailleurs a[href="mailto:contact@baromatch.fr"]')).toBeVisible();
   });
 });

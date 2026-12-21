@@ -557,7 +557,7 @@ test.describe('CLS 0 sans la police', () => {
       test(`${type.nom}, partage.js en retard, ${cas.nom} : rien ne bouge, à 100 et 200 %`, async ({ browser }) => {
         for (const [largeur, texte] of [[320, 200], [390, 100], [390, 200], [1280, 100]]) {
           expect(await partageArriveTard(browser, adresseDe(type), { largeur, texte, cas }), `${largeur} px, texte à ${texte} %`)
-            .toEqual({ decalages: 0, bouge: { hauteur: 0, dessous: 0 }, avant: SANS_LE_SCRIPT, apres: montresAttendus(cas) });
+            .toEqual({ decalages: 0, auChargement: 0, bouge: { hauteur: 0, dessous: 0 }, avant: SANS_LE_SCRIPT, apres: montresAttendus(cas) });
         }
       });
     }

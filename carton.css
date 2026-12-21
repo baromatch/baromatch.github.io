@@ -31,6 +31,8 @@ body.carton { background: var(--nuit); }
 .scene { position: relative; z-index: 0; color: var(--blanc-nuit); }
 .scene__fixe { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: calc(100vh - var(--peche)); min-height: calc(100svh - var(--peche)); padding: var(--tete) 0 26px; background: radial-gradient(44vh 27vh at 34% 17%, rgba(255, 226, 180, 0.13), rgba(255, 226, 180, 0)), radial-gradient(max(62vh, 47vw) 58vh at var(--lampe, 48% 40%), rgba(10, 11, 16, 0) 10%, rgba(10, 11, 16, 0.32) 42%, rgba(10, 11, 16, 0.76) 72%, var(--nuit) 100%), var(--bois) 50% -110px / var(--planche) auto var(--nuit); }
 .scene__ecrans { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
+/* En bas, la lumière et le bois rentrent dans la nuit : aucun bord net de part et d’autre de la feuille */
+.scene__fixe::after { content: ""; position: absolute; inset: auto 0 0; z-index: -1; height: clamp(150px, 34%, 300px); background: linear-gradient(rgba(10, 11, 16, 0), rgba(10, 11, 16, 0.18) 22%, rgba(10, 11, 16, 0.58) 52%, rgba(10, 11, 16, 0.9) 78%, var(--nuit) 96%); pointer-events: none; }
 .scene__mots { display: grid; justify-items: start; gap: 8px; padding-top: 18px; }
 .scene__quand { margin: 0; font-size: 1.25rem; font-weight: 750; line-height: 1.2; letter-spacing: -0.01em; }
 .scene .regarder-note { max-width: 26em; margin: 0; color: rgba(247, 247, 249, 0.84); font-size: 0.9375rem; line-height: 1.4; }

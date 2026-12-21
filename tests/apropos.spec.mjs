@@ -129,16 +129,16 @@ test('la porte s’ouvre dans l’ordre, les mots s’effacent, la page s’arr�
     return { porte: [...dessus, ...(vu('.porte__mur') ? ['mur'] : []), ...(vu('.porte__ouverte') ? [] : ['façade absente'])].join(' + ') || 'ouverte', mots: Number(getComputedStyle(document.querySelector('.apropos__ouverture')).opacity), phrases: [...document.querySelectorAll('.porte__phrase span')].filter((e) => Number(getComputedStyle(e).opacity) > 0.99).length, largeur: document.querySelector('.porte__facade').getBoundingClientRect().width };
   });
   const pas = {};
-  for (const p of [0, 5, 11, 17, 25, 40, 57, 64, 75, 100]) { await allerA(page, p); pas[p] = await lire(); }
-  expect(Object.values(pas).map((p) => p.porte)).toEqual(['fermee + mur', 'battant 1 + mur', 'battant 2 + mur', 'battant 3 + mur', 'ouverte', 'ouverte', 'ouverte', 'ouverte', 'ouverte', 'ouverte']);
+  for (const p of [0, 5, 11, 17, 25, 40, 57, 61, 67, 75, 100]) { await allerA(page, p); pas[p] = await lire(); }
+  expect(Object.values(pas).map((p) => p.porte)).toEqual(['fermee + mur', 'battant 1 + mur', 'battant 2 + mur', 'battant 3 + mur', 'ouverte', 'ouverte', 'ouverte', 'ouverte', 'ouverte', 'ouverte', 'ouverte']);
   expect(pas[0].mots).toBe(1);
   expect(pas[17].mots).toBe(0);
-  // La phrase vient quand la lumière est là, en deux temps, et reste.
-  expect([0, 25, 57, 64, 75, 100].map((p) => pas[p].phrases)).toEqual([0, 0, 0, 1, 2, 2]);
-  // La caméra avance, puis s’arrête sur le seuil : du pas 64 à la fin, plus rien ne grandit.
+  // La phrase vient quand la lumière est là, ligne après ligne, et reste.
+  expect([0, 25, 57, 61, 67, 75, 100].map((p) => pas[p].phrases)).toEqual([0, 0, 0, 1, 2, 3, 3]);
+  // La caméra avance, puis s’arrête sur le seuil : du pas 61 à la fin, plus rien ne grandit.
   expect(pas[25].largeur).toBeGreaterThan(pas[0].largeur);
   expect(pas[57].largeur).toBeGreaterThan(pas[25].largeur * 1.3);
-  expect(Math.abs(pas[100].largeur - pas[64].largeur)).toBeLessThan(0.5);
+  expect(Math.abs(pas[100].largeur - pas[61].largeur)).toBeLessThan(0.5);
 });
 
 // ---------- La phrase dans la lumière ----------
@@ -180,7 +180,10 @@ test('sur le seuil, la phrase est entière dans la lumière, à 4,5:1 au moins s
       const ici = `${largeur} × ${hauteur}, au pas ${pas}`;
       const lignes = await lignesDeLaPhrase(page);
       const bandeau = await page.evaluate(() => { const m = document.querySelector('.menu'); return getComputedStyle(m).position === 'fixed' ? m.getBoundingClientRect().top : window.innerHeight; });
-      expect(lignes.length, ici).toBeGreaterThanOrEqual(pas < 70 ? 1 : 2);
+      // Trois lignes, de plus en plus larges, comme la lumière.
+      expect(lignes.length, ici).toBe(pas < 64 ? 1 : 3);
+      const largeurs = lignes.map((l) => l.droite - l.gauche);
+      expect(largeurs, ici).toEqual([...largeurs].sort((a, b) => a - b));
       for (const l of lignes) {
         expect(l.rapport, ici).toBeGreaterThanOrEqual(4.5);
         expect(l.haut, ici).toBeGreaterThan(0);
@@ -217,12 +220,12 @@ for (const [nom, preparer] of [
           facade: document.querySelector('.porte__enseigne text').getBoundingClientRect().toJSON(),
         };
       });
-      expect(lu, ici).toMatchObject({ animations: 0, porte: ['ouverte'], scene: 'relative', phrases: 2 });
+      expect(lu, ici).toMatchObject({ animations: 0, porte: ['ouverte'], scene: 'relative', phrases: 3 });
       expect(lu.facade.top > lu.mots.bottom || lu.facade.left > lu.mots.right, `${ici} : l’enseigne est sur les mots`).toBe(true);
       await page.locator('.porte__phrase').evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
       await page.evaluate(() => new Promise((suite) => { requestAnimationFrame(() => requestAnimationFrame(suite)); }));
       const lignes = (await lignesDeLaPhrase(page)).filter((l) => l.haut > 0 && l.bas < hauteur - 90);
-      expect(lignes.length, ici).toBeGreaterThanOrEqual(2);
+      expect(lignes.length, ici).toBeGreaterThanOrEqual(3);
       for (const l of lignes) expect(l.rapport, ici).toBeGreaterThanOrEqual(4.5);
     }
   });

@@ -34,9 +34,8 @@
 .porte__lumiere div { height: 100%; background: radial-gradient(var(--arc) 100% at 50% 0, var(--papier) 82%, #F6D9B2 90%, rgba(222, 170, 110, 0.5) 95.5%, rgba(190, 140, 90, 0)); }
 .porte__lumiere::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(255, 205, 142, 0.72) 1.8%, rgba(255, 222, 178, 0.42) 5%, rgba(255, 236, 210, 0) 12%); }
 /* La phrase prend la forme de la lumière ; son papier descend aussi loin qu’elle. */
-.manchette.porte__phrase { position: relative; margin: 0; padding: 0 max(var(--gouttiere), calc((100vw - 1128px) / 2)) 34px; background: linear-gradient(transparent calc((50vw - var(--fin) * 0.0614) / var(--pente) - var(--ecart) + 30px), var(--papier) 0); color: var(--nuit); font-size: clamp(1.75rem, 9.2vw, 3rem); line-height: 1; letter-spacing: -0.015em; text-align: center; text-wrap: wrap; }
+.manchette.porte__phrase { position: relative; margin: 0; padding: 0 max(var(--gouttiere), calc((100vw - 1128px) / 2)) 34px; background: linear-gradient(transparent calc((50vw - var(--fin) * 0.0614) / var(--pente) - var(--ecart) + 30px), var(--papier) 0); color: var(--nuit); font-size: clamp(2rem, 11.2vw, 4.25rem); line-height: 0.98; letter-spacing: -0.015em; text-align: center; text-wrap: wrap; }
 .porte__phrase span { display: block; }
-.porte__phrase span + span { margin-top: 0.18em; }
 .porte__phrase i { float: left; width: calc(50% - var(--fin) * 0.0621 - var(--ecart) * var(--pente) + 16px); aspect-ratio: var(--pente); shape-outside: polygon(0 0, 100% 0, 0 100%); }
 .porte__phrase i + i { float: right; shape-outside: polygon(0 0, 100% 0, 100% 100%); }
 
@@ -135,7 +134,7 @@
   .porte { --l: min(62vw, 108svh, 850px); --x: calc(50vw + min(24vw, 400px)); --y: calc((100svh - var(--tete)) * 0.48); --a: 27.8deg; --pente: 1.9; --ecart: max(72px, var(--fin) * 0.078); display: grid; }
   .porte > * { grid-area: 1 / 1; align-self: start; }
   .porte__scene { min-height: 100svh; }
-  .manchette.porte__phrase { width: 44vw; margin-left: calc(var(--x) - 22vw); padding-inline: 0; background: none; font-size: min(3.2vw, 5.1svh, 3.75rem); }
+  .manchette.porte__phrase { width: 44vw; margin-left: calc(var(--x) - 22vw); padding-inline: 0; background: none; font-size: min(4.6vw, 7svh, 5rem); }
   .apropos__ouverture { display: flex; flex-direction: column; justify-content: center; min-height: calc(100vh - var(--tete)); min-height: calc(100svh - var(--tete)); max-width: none; padding-bottom: 60px; padding-left: max(var(--gouttiere), calc((100vw - 1128px) / 2)); }
   .apropos__ouverture .titre { width: 41vw; max-width: 640px; margin: 10px 0 0; }
   .apropos__mots { width: 41vw; max-width: 620px; margin-top: 26px; }
@@ -158,7 +157,7 @@
     /* Assez de place pour les mots et la porte dans un écran : la largeur, rapportée à la taille du texte. */
     @container apropos ((min-width: 20rem) and (max-width: 479.98px)) or ((min-width: 29rem) and (max-width: 599.98px)) or ((min-width: 37rem) and (max-width: 699.98px)) or ((min-width: 43rem) and (max-width: 895.98px)) or (min-width: 56rem) {
       /* --p : le chemin fait par la caméra, de 0 à 1 (le seuil serait contre l’œil) : 1 - --l / --fin. */
-      .porte { --arc: 26%; --s: min(57vw, 290px); --h: 46px; --m: 245px; --l: clamp(55vw, (100svh - var(--tete) - var(--h) - var(--m) - (100vw - 2 * var(--gouttiere)) * 0.423) * 1.96, min(132vw, 850px)); --fin: min(var(--l) * 2.4, max(910px, min(178vw, 1365px)), (100svh - 152px - var(--s)) * 2.4); --y: calc(var(--h) + (100vw - 2 * var(--gouttiere)) * 0.423 + var(--l) * 0.364); --cy: calc(18px + var(--fin) * 0.2621 + max(0px, 100svh - 94px - var(--ecart) - var(--s) - var(--fin) * 0.3935) * 0.5); --dx: calc(50vw - var(--x)); --dy: calc(var(--cy) - var(--y)); --p: calc(1 - tan(atan2(var(--l), var(--fin)))); display: grid; min-height: 205vh; min-height: 205svh; view-timeline: --porte block; view-timeline-inset: 0px; }
+      .porte { --arc: 26%; --s: min(33vw, 200px); --h: 46px; --m: 245px; --l: clamp(55vw, (100svh - var(--tete) - var(--h) - var(--m) - (100vw - 2 * var(--gouttiere)) * 0.423) * 1.96, min(132vw, 850px)); --fin: min(var(--l) * 2.4, max(910px, min(178vw, 1365px)), (100svh - 152px - var(--s)) * 2.4); --y: calc(var(--h) + (100vw - 2 * var(--gouttiere)) * 0.423 + var(--l) * 0.364); --cy: calc(18px + var(--fin) * 0.2621 + max(0px, 100svh - 94px - var(--ecart) - var(--s) - var(--fin) * 0.3935) * 0.5); --dx: calc(50vw - var(--x)); --dy: calc(var(--cy) - var(--y)); --p: calc(1 - tan(atan2(var(--l), var(--fin)))); display: grid; min-height: 205vh; min-height: 205svh; view-timeline: --porte block; view-timeline-inset: 0px; }
       .porte > * { grid-area: 1 / 1; align-self: start; }
       .porte__scene { position: sticky; top: 0; height: 100vh; height: 100lvh; }
       .manchette.porte__phrase { background: none; }
@@ -178,7 +177,8 @@
       .porte__rayon { animation-name: rayon; }
       .porte__mur { animation-name: mur; }
       .porte__phrase span { animation-name: dire; }
-      .porte__phrase span + span { animation-name: dire-ensuite; }
+      .porte__phrase span + span { animation-name: dire-2; }
+      .porte__phrase span:last-child { animation-name: dire-3; }
     }
     /* --h : du haut de la scène au titre ; --m : les mots sous la porte. Un écran court les resserre, et garde le bar plus grand ;
        sous 360 px, la phrase prend quatre lignes. */
@@ -208,7 +208,8 @@
 @keyframes venir { 0%, 21% { transform: translateY(-100%); } 58%, to { transform: none; } }
 @keyframes chauffer { 0%, 21% { opacity: 0; } 32%, to { opacity: 1; } }
 @keyframes dire { 0% { opacity: 0; } 58%, to { opacity: 1; } }
-@keyframes dire-ensuite { 0% { opacity: 0; } 70%, to { opacity: 1; } }
+@keyframes dire-2 { 0% { opacity: 0; } 64%, to { opacity: 1; } }
+@keyframes dire-3 { 0% { opacity: 0; } 70%, to { opacity: 1; } }
 
 /* Imprimée : les mots, sans la nuit. */
 @media print {

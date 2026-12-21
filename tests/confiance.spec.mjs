@@ -167,9 +167,16 @@ test('à propos : ce qu’on refuse, des phrases déjà publiées, et plus de «
 // jamais celle du fan (21 décembre 2026 : « qu’il a choisie » se lisait des deux façons).
 test('à propos : des phrases qui se lisent seules, et l’arrivée d’un bar sans promesse de moyen', async ({ page }) => {
   await page.goto(A_PROPOS);
-  // La phrase de la porte, là où la porte s’ouvre : une seule fois dans la page.
-  expect(normaliser(await page.locator('.porte .porte__phrase').textContent())).toBe('Pour voir un match au bar, il faut en trouver un qui le diffuse, et de la place pour toute la bande. Souvent, on ne le sait qu’en poussant la porte.');
-  expect(normaliser(await page.locator('main').textContent()).split('en poussant la porte').length - 1).toBe(1);
+  // La phrase de la porte, là où la porte s’ouvre, une seule fois dans la page. Elle répond au titre (« Savoir où voir le match… et s’il reste
+  // une place ») sans reposer la question : le titre et le fondateur la posent déjà (23 décembre 2026 : trois fois en trois écrans). Sa
+  // première moitié est partie ; ce qu’elle disait reste écrit, dans « Ce que fait l’appli ».
+  expect(normaliser(await page.locator('.porte .porte__phrase').textContent())).toBe('Souvent, on ne le sait qu’en poussant la porte.');
+  const toute = normaliser(await page.locator('main').textContent());
+  expect(toute.split('en poussant la porte').length - 1).toBe(1);
+  expect(toute).not.toContain('Pour voir un match au bar');
+  const appli = normaliser(await page.locator('.apropos__appli').textContent());
+  expect(appli).toContain('trouver un bar qui le diffuse');
+  expect(appli).toContain('pour toi seul ou pour la bande, jusqu’à 8 personnes');
   const pourquoi = (await page.locator('section[aria-labelledby="pourquoi"] p').allTextContents()).map(normaliser);
   expect(pourquoi).toEqual([
     'Avant de sortir, tu sais quels bars passent ton match, combien de places il leur reste, et une place t’attend.',

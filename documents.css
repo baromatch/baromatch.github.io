@@ -208,9 +208,10 @@
   :is(.p-choisir, .p-capitaines) .scene__fixe { justify-content: center; padding: calc(var(--tete) - 12px) max(40px, calc((100vw - 1240px) / 2)) 36px; }
   :is(.p-choisir, .p-capitaines) :is(.titre, .scene__mots) { width: 46%; margin: 0; padding: 0; }
   :is(.p-choisir, .p-capitaines) .scene__mots { gap: 18px; padding-top: 26px; }
-  .accord, .brassard { position: absolute; margin: 0; inset: var(--tete) max(0px, calc((100vw - 1400px) / 2)) 20px 50%; }
-  .accord img { --l: min(118cqw, 130cqh); object-position: 0 50%; }
-  .brassard img { --l: min(116cqw, 120cqh); }
+  .accord, .brassard { position: absolute; margin: 0; inset: var(--tete) 0 20px 50%; }
+  :is(.accord, .brassard) img { left: 0; transform: none; }
+  .accord img { --l: min(800px, 100cqw, 130cqh); }
+  .brassard img { --l: min(840px, 116cqw, 120cqh); }
   .titre__h small { margin-top: 18px; font-size: 1.625rem; }
 
   /* Un chapitre sur les deux pages : son titre à gauche du pli, son texte à droite. */

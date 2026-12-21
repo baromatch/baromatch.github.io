@@ -218,7 +218,7 @@
   "/ce-soir/": {
    "type": "ce-soir",
    "cle": "ce-soir",
-   "empreinte": "RyUgH6oxbKi-R11fP_AH8Q",
+   "empreinte": "zFNfKR7HLa2qtJUuK-h9xA",
    "change": "2026-12-21",
    "indexable": false,
    "bars": []
@@ -1202,7 +1202,7 @@
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "BeEfig1038IibSIdrGf8pg",
+   "empreinte": "yUWNXijdKuDMYiT5KlDZuA",
    "change": "2026-12-21",
    "indexable": false,
    "bars": []
@@ -3255,7 +3255,7 @@
   "/matchs/club/anderlecht/": {
    "type": "club",
    "cle": "anderlecht",
-   "empreinte": "P-YdrRer9JdlEOamu3M2Hw",
+   "empreinte": "AoZ9sre9z2hWqD1HdOIqGQ",
    "change": "2026-12-21",
    "indexable": false,
    "bars": [],
@@ -3339,7 +3339,7 @@
   "/matchs/club/athletic-club/": {
    "type": "club",
    "cle": "athletic-club",
-   "empreinte": "R5AmZ1mdubc0o8fmuNnIOw",
+   "empreinte": "HZH1Ue-SUWxpQtr1dDMpjA",
    "change": "2026-12-21",
    "indexable": false,
    "bars": [],
@@ -3465,7 +3465,7 @@
   "/matchs/club/borussia-monchengladbach/": {
    "type": "club",
    "cle": "borussia-monchengladbach",
-   "empreinte": "55VmodYVWQmlJOGbgqEAGQ",
+   "empreinte": "FAWRwCvE9D-CUkik217tOQ",
    "change": "2026-12-21",
    "indexable": false,
    "bars": [],
@@ -3563,7 +3563,7 @@
   "/matchs/club/celta-de-vigo/": {
    "type": "club",
    "cle": "celta-de-vigo",
-   "empreinte": "54sSuRuecEo8wEWLGf4iaQ",
+   "empreinte": "CDqHOniSfxmf7tAY8ZIWpQ",
    "change": "2026-12-21",
    "indexable": false,
    "bars": [],
@@ -3577,7 +3577,7 @@
   "/matchs/club/celtic/": {
    "type": "club",
    "cle": "celtic",
-   "empreinte": "YBPIJDGSJ389hIDlp5Z3EA",
+   "empreinte": "qYGoErAJ70hL7tYrXyHMhw",
    "change": "2026-12-21",
    "indexable": false,
    "bars": [],
@@ -3647,7 +3647,7 @@
   "/matchs/club/deportivo-alaves/": {
    "type": "club",
    "cle": "deportivo-alaves",
-   "empreinte": "3jR975U4R6gnS0KgUrT9pw",
+   "empreinte": "_9b-cZie_GsTem6CmZi4dA",
    "change": "2026-12-21",
    "indexable": false,
    "bars": [],
@@ -3661,7 +3661,7 @@
   "/matchs/club/deportivo-de-coruna/": {
    "type": "club",
    "cle": "deportivo-de-coruna",
-   "empreinte": "6ssmQnBQxb7svUX4kqN9UA",
+   "empreinte": "U0fjyvZL7KPaVIDTfCRlIQ",
    "change": "2026-12-21",
    "indexable": false,
    "bars": [],
@@ -3703,7 +3703,7 @@
   "/matchs/club/elche/": {
    "type": "club",
    "cle": "elche",
-   "empreinte": "afO7-0SLMGhOpsX0aIS33g",
+   "empreinte": "dkuXUWfHl4_AZ1JSxsCatw",
    "change": "2026-12-21",
    "indexable": false,
    "bars": [],
@@ -3717,7 +3717,7 @@
   "/matchs/club/espanyol/": {
    "type": "club",
    "cle": "espanyol",
-   "empreinte": "1ShYCgPz5sWE_A39KSring",
+   "empreinte": "V0SCMuQlkx7vuR64vJsxcQ",
    "change": "2026-12-21",
    "indexable": false,
    "bars": [],
@@ -3871,7 +3871,7 @@
   "/matchs/club/getafe/": {
    "type": "club",
    "cle": "getafe",
-   "empreinte": "FLUvx9aMjyAK79VouJjgoA",
+   "empreinte": "_Kg9nO6D3hMoL7x8kzAV_w",
    "change": "2026-12-21",
    "indexable": false,
    "bars": [],
@@ -3955,7 +3955,7 @@
   "/matchs/club/jagiellonia-bialystok/": {
    "type": "club",
    "cle": "jagiellonia-bialystok",
-   "empreinte": "NlpGivennAywj2xRf6mjVQ",
+   "empreinte": "O4W0fMqhf8Ty0PHh_sJ2eQ",
    "change": "2026-12-21",
    "indexable": false,
    "bars": [],
@@ -4102,7 +4102,7 @@
   "/matchs/club/levante/": {
    "type": "club",
    "cle": "levante",
-   "empreinte": "3ttqMPU_R7RfUYPSLfogCw",
+   "empreinte": "eO2BSpsu7dRWFoaU-LO4CQ",
    "change": "2026-12-21",
    "indexable": false,
    "bars": [],
@@ -4193,7 +4193,7 @@
   "/matchs/club/malaga/": {
    "type": "club",
    "cle": "malaga",
-   "empreinte": "b-TNqsSk6EHOcIfpUAimfw",
+   "empreinte": "J9CbButR3QLNqQK-KxgejA",
    "change": "2026-12-21",
    "indexable": false,
    "bars": [],
@@ -4389,7 +4389,7 @@
   "/matchs/club/osasuna/": {
    "type": "club",
    "cle": "osasuna",
-   "empreinte": "dr0fiB-zXuSLBdgPoHvlRw",
+   "empreinte": "RTglsiJqopSzGeDPdcLCTA",
    "change": "2026-12-21",
    "indexable": false,
    "bars": [],
@@ -4480,7 +4480,7 @@
   "/matchs/club/rayo-vallecano/": {
    "type": "club",
    "cle": "rayo-vallecano",
-   "empreinte": "QiRdzOcLy4sd2xpHKXnaSw",
+   "empreinte": "3ZwT7LuQf07r-EleHZM0fA",
    "change": "2026-12-21",
    "indexable": false,
    "bars": [],
@@ -4522,7 +4522,7 @@
   "/matchs/club/real-sociedad/": {
    "type": "club",
    "cle": "real-sociedad",
-   "empreinte": "Z3Jnz7L330dqife_I_UsOA",
+   "empreinte": "LOo5Rz5WJ5P158olpTKeWg",
    "change": "2026-12-21",
    "indexable": false,
    "bars": [],
@@ -4613,7 +4613,7 @@
   "/matchs/club/seville/": {
    "type": "club",
    "cle": "seville",
-   "empreinte": "n-MefB8bANB_ot_eHdM03g",
+   "empreinte": "AWogx2eT2dMivNY5gkeaFw",
    "change": "2026-12-21",
    "indexable": false,
    "bars": [],
@@ -4669,7 +4669,7 @@
   "/matchs/club/sparta-praha/": {
    "type": "club",
    "cle": "sparta-praha",
-   "empreinte": "4-PGVLPOtDCo5C9wE2fVow",
+   "empreinte": "k40fSlU8BlQRXGOaJ1iPVw",
    "change": "2026-12-21",
    "indexable": false,
    "bars": [],
@@ -4683,7 +4683,7 @@
   "/matchs/club/sporting-clube-de-portugal/": {
    "type": "club",
    "cle": "sporting-clube-de-portugal",
-   "empreinte": "InySGe4jhXgwRRRelWecjA",
+   "empreinte": "Q90GyjaMXoZTTGceeVNftA",
    "change": "2026-12-21",
    "indexable": false,
    "bars": [],
@@ -4809,7 +4809,7 @@
   "/matchs/club/valencia/": {
    "type": "club",
    "cle": "valencia",
-   "empreinte": "qrNxk153vYk40BiD7K3ztA",
+   "empreinte": "8uTLyrqLwndJ6yG6DVgaew",
    "change": "2026-12-21",
    "indexable": false,
    "bars": [],
@@ -11673,7 +11673,7 @@
   "/regarder-le-match/paris/": {
    "type": "ville",
    "cle": "paris",
-   "empreinte": "sTxdYykwqWHg9cGpRI0G1A",
+   "empreinte": "QATL_SiJQQc4Fk27bsFbgw",
    "change": "2026-12-21",
    "indexable": false,
    "bars": [],

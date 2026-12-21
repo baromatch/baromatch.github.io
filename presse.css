@@ -135,11 +135,11 @@
 .tirage .prise { margin-top: 16px; border-block: 1.5px solid; }
 
 /* Les films : deux cartes à toucher, l’une sous l’autre, puis côte à côte. */
-.films { display: grid; gap: 64px 6%; margin-top: 34px; }
+.films { display: grid; grid-template-columns: minmax(0, 1fr); gap: 64px 6%; margin-top: 34px; }
 /* L’étiquette, au-dessus de l’ombre de la carte : elle se lit. */
 .film-pose .mention { position: relative; margin-top: 14px; }
 .presse__film-droits { margin: 12px 0 0; font-weight: 700; }
-.film-pose { display: grid; justify-items: center; margin-bottom: 30px; }
+.film-pose { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; margin-bottom: 30px; }
 .film-carte { display: flex; flex-direction: column; width: min(100%, 264px); aspect-ratio: 600 / 1140; padding: 5.4% 5.2% 3.4%; background: url(/img/carton/carte-haute.webp) 0 0 / 100% 100%; background-image: image-set(url(/img/carton/carte-haute.avif) type("image/avif"), url(/img/carton/carte-haute.webp) type("image/webp")); filter: drop-shadow(0 3px 2px rgba(3, 3, 5, 0.7)) drop-shadow(6px 26px 20px rgba(3, 3, 5, 0.75)); text-decoration: none; transform: rotate(1.4deg); }
 .nappe .film-carte { color: var(--nuit); }
 .film-carte :is(img, video) { display: block; width: 100%; height: auto; border-radius: 2px; }

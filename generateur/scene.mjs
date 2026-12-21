@@ -10,6 +10,7 @@ import { clubDuDisque, dessinDe, insigne, paireDInsignes, TAILLES } from './insi
 import { grandeHeure, VOIX } from './langue.mjs';
 import { couleurVive } from './tableau.mjs';
 import { capitale, echapper as e } from './texte.mjs';
+import { HEURE_MS } from './donnees.mjs';
 
 export const FEUILLE_DU_CARTON = '/carton.css';
 // Ce qu’une page générée pose sur sa feuille (les bars, la liste d’attente, le partage…) : à la place de regarder.css.
@@ -160,6 +161,18 @@ export const scene = ({ classe, lum = '', dedans }) => `<section class="scene sc
 ${lum ? `${lum}\n` : ''}${dedans}
 </div>
 </section>`;
+
+// ---------- Où en est un match ----------
+
+// Une seule règle pour tout le site : « Commencé » au coup d’envoi, « Joué » 2 h 15 plus tard ; 3 h pour un match qui peut aller en
+// prolongation (tout ce qui n’est pas un championnat). finDuMatch : l’instant où « Commencé » devient « Joué » ; etatDuMatch : '' (à
+// venir, à l’heure pas confirmée, reporté ou annulé), 'commence' ou 'joue'.
+const CHAMPIONNATS = new Set(['Ligue 1', 'Ligue 2', 'Premier League', 'LaLiga', 'Serie A', 'Bundesliga']);
+export const finDuMatch = (match) => match.debut + (CHAMPIONNATS.has(match.competition) ? 2.25 : 3) * HEURE_MS;
+export const etatDuMatch = (match, maintenant) => {
+  if (match.statut || match.heureConfirmee === false || match.debut > maintenant) return '';
+  return finDuMatch(match) > maintenant ? 'commence' : 'joue';
+};
 
 // ---------- La feuille ----------
 

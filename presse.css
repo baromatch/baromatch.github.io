@@ -213,6 +213,17 @@
 
 /* ---------- La photo large : dès que l’écran n’est pas plus haut que ne l’est un grand téléphone ---------- */
 @media (min-aspect-ratio: 11/20) {
+/* La feuille monte sur la table : avant qu’elle les touche, la phrase s’efface, puis le titre. Où qu’on s’arrête, aucun mot n’est coupé. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .presse { timeline-scope: --feuille; }
+    .presse .scene + .feuille { view-timeline: --feuille block; }
+    .presse__fait, .presse .titre { animation: partir linear both; animation-timeline: --feuille; animation-range: entry 47% entry 60%; }
+    .presse .titre { animation-range: entry 63% entry 75%; }
+  }
+}
+@keyframes partir { to { opacity: 0; } }
+
   .kit { --forme: 1600 / 1000; --zone: 0.446; --dessus: 0.072; }
   .kit__logo { left: 39.4%; top: 11.8%; width: 36.4%; height: 34.2%; }
   .kit__ecrans { left: 77.9%; top: 13.4%; width: 15.2%; height: 51.7%; }

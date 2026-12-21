@@ -230,11 +230,13 @@ test.describe('le plan de Paris', () => {
     await ouvrir(onglet, 'sansBar', PARIS, { calme: false });
     const b = await onglet.locator('.ville__pieces a[href$="/13e/"] .leve text').boundingBox();
     const [x, y] = [b.x + b.width / 2, b.y + b.height / 2];
+    // La vague arrêtée en route : la pièce touchée n’attend pas son tour. Un doigt posé une seconde, puis levé.
+    await onglet.evaluate(() => { for (const a of document.getAnimations()) if (a.timeline === document.timeline) { a.pause(); a.currentTime = 300; } });
     const doigt = await contexte.newCDPSession(onglet);
-    await doigt.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
-    await expect.poll(() => onglet.locator('.ville__pieces a[href$="/13e/"]').evaluate((a) => [getComputedStyle(a.querySelector('.leve')).animationName, getComputedStyle(a.querySelector('.corps')).opacity]))
+    const geste = doigt.send('Input.synthesizeTapGesture', { x: Math.round(x), y: Math.round(y), duration: 1500, tapCount: 1, gestureSourceType: 'touch' });
+    await expect.poll(() => onglet.locator('.ville__pieces a[href$="/13e/"]').evaluate((a) => [getComputedStyle(a.querySelector('.leve')).animationName, getComputedStyle(a.querySelector('.corps')).opacity]), { intervals: [50] })
       .toEqual(['none', '1']);
-    await doigt.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await geste;
     await onglet.waitForURL(`**${CHEMINS[12]}`);
     await expect(onglet.locator('h1')).toHaveText('Où regarder le match dans le 13e');
     await contexte.close();
@@ -367,7 +369,8 @@ test.describe('le mouvement', () => {
 
   test('le temps qui reste : ses volets tournent sans rien pousser ni changer la place du bouton', async ({ page: onglet }) => {
     // L’horloge du visiteur : celle du scénario, la veille du premier match que le bar du 11e annonce.
-    await onglet.clock.install({ time: new Date(MAINTENANT_DU_SCENARIO) });
+    await onglet.clock.install({ time: new Date(MAINTENANT_DU_SCENARIO - 60_000) });
+    await onglet.clock.pauseAt(new Date(MAINTENANT_DU_SCENARIO));
     for (const [largeur, hauteur] of [[390, 844], [320, 640], [1366, 768]]) {
       await ouvrir(onglet, 'avecBars', CHEMINS[10], { largeur, hauteur, calme: false });
       const boite = () => onglet.evaluate(() => ['.prochain__match', '.scene__phrase', '.scene__bouton', '.feuille'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width)]; }));

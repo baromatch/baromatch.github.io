@@ -297,8 +297,8 @@ test('les pages en anglais au téléphone : le lien de langue, le fil, les match
   const hauteurs = (selecteur) => onglet.locator(selecteur).evaluateAll((liens) => liens.map((a) => Math.round(a.getBoundingClientRect().height)));
   for (const [chemin, selecteurs] of [
     ['/en/', ['.regarder-langue a', '.regarder-matchs a', '.regarder-suite a', '.regarder-carte__nom a', '.regarder-carte__suite a']],
-    ['/en/matches/psg-barca-2026-10-24/', ['.regarder-langue a', '.regarder-fil a', '.regarder-carte__nom a', '.regarder-matchs a', '.regarder-retour a']],
-    ['/en/premier-league/', ['.regarder-fil a', '.regarder-retour a']],
+    ['/en/matches/psg-barca-2026-10-24/', ['.scene__bouton', '.regarder-langue a', '.regarder-fil a', '.regarder-carte__nom a', '.mur a', '.sommaire a']],
+    ['/en/premier-league/', ['.scene__bouton', '.regarder-fil a', '.regarder-suite a', '.sommaire a']],
     // Les jumelles en français mènent à leur version en anglais par un lien seul, lui aussi de 44 px.
     ['/regarder-le-match/paris/', ['.regarder-langue a']],
     ['/matchs/psg-barca-2026-10-24/', ['.regarder-langue a']],

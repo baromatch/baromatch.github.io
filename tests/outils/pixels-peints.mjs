@@ -106,6 +106,8 @@ const lireLesLignes = (nuit) => {
     const element = texte.parentElement;
     if (!element || element.closest(`${nuit}, script, style, svg, noscript, [hidden]`)) continue;
     if (!element.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+    // Un texte rangé dans une boîte de 1 px (l’heure d’un match, déjà dite par la ligne d’avant) est pour les lecteurs d’écran.
+    if (element.getBoundingClientRect().width <= 1.5) continue;
     // « color(srgb r v b / a) » (de 0 à 1) pour une couleur de color-mix(), « rgb(…) » sinon.
     const css = getComputedStyle(element).color;
     const k = css.startsWith('color(srgb ') ? 255 : 1;

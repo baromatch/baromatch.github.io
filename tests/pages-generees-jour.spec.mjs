@@ -63,7 +63,7 @@ const LARGEURS = [390, 1280];
 const NUIT = '.pied, .attente__piege';
 // Ce que la mesure des couleurs de fond empilées ne sait pas lire, parce que son fond est une image (le bois de la table, une photo
 // de carton, l’encre d’une affiche) : c’est la mesure au pixel qui le juge, sur ce que le navigateur peint.
-const SUR_UNE_IMAGE = '.entete, .scene, .nappe, .galet, .belle, .affiche-zone, svg';
+const SUR_UNE_IMAGE = '.entete, .scene, .nappe, .galet, .belle, .affiche-zone > :not(:has(.affiche), .affiche), svg';
 // Chaque ligne de texte à 4,5:1 au moins. Une exception, écrite dans la norme (WCAG 1.4.3) : un grand texte tient 3:1. Elle ne vaut
 // ici que pour les deux noms imprimés sur l’affiche d’un match, à l’encre des deux clubs (24 px au moins) ; pour tous les clubs,
 // tests/deux-encres.spec.mjs garantit ces 3:1. Partout ailleurs, un grand texte tient 4,5:1 comme les petits.
@@ -273,7 +273,9 @@ test.describe('le focus au clavier, la nuit comme le jour', () => {
         expect(arrets.length).toBeGreaterThan(10);
         expect(arrets.filter((a) => !a.contour).map((a) => a.quoi), 'un arrêt sans contour').toEqual([]);
         const clairs = arrets.filter((a) => luminance(lireCouleur(a.fond)) > 0.5);
-        expect(clairs.length).toBeGreaterThan(5);
+        // Plus de cinq arrêts sur le papier ; chacun de ses liens quand il en a moins (l’affiche d’un bar : quatre).
+        const liensDuPapier = type.jour ? Infinity : await onglet.locator('.feuille a[href]:visible:not([tabindex="-1"])').count();
+        expect(clairs.length).toBeGreaterThan(Math.min(5, liensDuPapier - 1));
         // La nuit compte aussi : l’en-tête, le premier écran et le pied (avant, seuls les arrêts sur le clair étaient mesurés).
         if (!type.jour) expect(arrets.length - clairs.length).toBeGreaterThan(5);
         const faibles = arrets.filter((a) => contraste(a.contour, a.fond) < 3).map((a) => `${a.quoi} : ${a.contour} sur ${a.fond}, ${contraste(a.contour, a.fond)}:1`);
@@ -555,7 +557,7 @@ test.describe('CLS 0 sans la police', () => {
       test(`${type.nom}, partage.js en retard, ${cas.nom} : rien ne bouge, à 100 et 200 %`, async ({ browser }) => {
         for (const [largeur, texte] of [[320, 200], [390, 100], [390, 200], [1280, 100]]) {
           expect(await partageArriveTard(browser, adresseDe(type), { largeur, texte, cas }), `${largeur} px, texte à ${texte} %`)
-            .toEqual({ decalages: 0, bouge: { hauteur: 0, dessous: 0 }, avant: SANS_LE_SCRIPT, apres: montresAttendus(cas) });
+            .toEqual({ decalages: 0, auChargement: 0, bouge: { hauteur: 0, dessous: 0 }, avant: SANS_LE_SCRIPT, apres: montresAttendus(cas) });
         }
       });
     }

@@ -4,8 +4,8 @@
   "/agenda/": {
    "type": "agenda",
    "cle": "agenda",
-   "empreinte": "cDJZ7Axh61Yi4lDyMel1lg",
-   "change": "2026-12-20",
+   "empreinte": "12_veX65vTWxWp0O3tzvVw",
+   "change": "2026-12-21",
    "indexable": true,
    "bars": []
   },
@@ -67,8 +67,8 @@
   "/agenda/lens.ics": {
    "type": "calendrier",
    "cle": "lens",
-   "empreinte": "bDU6cJgivn452kFGhRCU7w",
-   "change": "2026-12-20",
+   "empreinte": "3ZJpPLW0dj0ne2Uwtz887Q",
+   "change": "2026-12-21",
    "indexable": false,
    "memoire": {
     "court": "Lens",
@@ -210,16 +210,16 @@
   "/ce-soir/": {
    "type": "ce-soir",
    "cle": "ce-soir",
-   "empreinte": "tJwvY8CO3PBXwNlqyOyKIw",
-   "change": "2026-12-20",
+   "empreinte": "nJWZRU5e8n2dPYleKBLjXQ",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": []
   },
   "/ce-soir/partage.png": {
    "type": "partage",
    "cle": "ce-soir",
-   "empreinte": "0MTOWpqYewEzuTCDKAsXSQ",
-   "change": "2026-12-20",
+   "empreinte": "Q5ewtXdTdTHqBanB3OvYRA",
+   "change": "2026-12-21",
    "indexable": false
   },
   "/en/": {
@@ -287,8 +287,8 @@
    "type": "match-en",
    "cle": "arsenal-real-madrid-2026-12-09",
    "date": "2026-12-09T20:00:00.000Z",
-   "empreinte": "xmfZnTLM6A-G-il5GyzGOQ",
-   "change": "2026-12-20",
+   "empreinte": "P_kdVWvhzePqFdwi32SWyw",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": []
   },
@@ -755,8 +755,8 @@
    "type": "match-en",
    "cle": "leipzig-lens-2026-11-24",
    "date": "2026-11-24T20:00:00.000Z",
-   "empreinte": "-vv_fchKfSgskTjerSnT4Q",
-   "change": "2026-12-19",
+   "empreinte": "jYLmLkJQfqPFSjQxnOIAWw",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": []
   },
@@ -764,8 +764,8 @@
    "type": "match-en",
    "cle": "lens-bodo-glimt-2026-12-09",
    "date": "2026-12-09T20:00:00.000Z",
-   "empreinte": "y82QTP9DbZcOmytq5Ur7Vw",
-   "change": "2026-12-16",
+   "empreinte": "fAgRWZxnAvyoVfuBFL89CA",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": []
   },
@@ -854,8 +854,8 @@
    "type": "match-en",
    "cle": "man-city-naples-2026-11-24",
    "date": "2026-11-24T20:00:00.000Z",
-   "empreinte": "e2KTGZCB_CJ82B_2T6pclQ",
-   "change": "2026-12-19",
+   "empreinte": "El3npzdRP_HYuGUf-PW7GA",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": []
   },
@@ -917,8 +917,8 @@
    "type": "match-en",
    "cle": "naples-bruges-2026-12-08",
    "date": "2026-12-08T20:00:00.000Z",
-   "empreinte": "ub1uwOhJ6BswyN38Y7B2EQ",
-   "change": "2026-12-17",
+   "empreinte": "8n4QcTqLmsPbYSLgJOfAUA",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": []
   },
@@ -1070,8 +1070,8 @@
    "type": "match-en",
    "cle": "real-madrid-eindhoven-2026-11-24",
    "date": "2026-11-24T20:00:00.000Z",
-   "empreinte": "G-aopOSswXo0UbI9hfMaiA",
-   "change": "2026-12-14",
+   "empreinte": "Q6YPzDXbOLb4sU7PdSFoeQ",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": []
   },
@@ -1212,8 +1212,8 @@
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "avviKWlE11x7Eocd7MJNdQ",
-   "change": "2026-12-20",
+   "empreinte": "W5p2WTPgrlVN4Heb9xeGaw",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": []
   },
@@ -1430,46 +1430,46 @@
   "/matchs/affiche/": {
    "type": "affiche",
    "cle": "affiche",
-   "empreinte": "9_jsHCIkj8u-FQmluTEETw",
-   "change": "2026-12-20",
+   "empreinte": "QuFqX0XWK-GvrnkW4ceU1A",
+   "change": "2026-12-21",
    "indexable": true,
    "bars": []
   },
   "/matchs/affiche/partage.png": {
    "type": "partage",
    "cle": "affiche",
-   "empreinte": "Q5EYAH3Vvkt6jddpyKrz9w",
-   "change": "2026-12-20",
+   "empreinte": "bl5el9s2QmeLjlUgU8QSVw",
+   "change": "2026-12-21",
    "indexable": false
   },
   "/matchs/affiche/pour-le-patron/": {
    "type": "affiche-patron",
    "cle": "pour-le-patron",
-   "empreinte": "t0sMQdpZTvIF5VIEyBPDuw",
-   "change": "2026-12-20",
+   "empreinte": "cKztVfgQtU4_X7XPvMvT_A",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": []
   },
   "/matchs/affiche/story-apercu.png": {
    "type": "story",
    "cle": "affiche-apercu",
-   "empreinte": "0PyDVWKxlavTy6wzPTD0RA",
-   "change": "2026-12-20",
+   "empreinte": "I4SqcuuF7XAx1q27tyMvgw",
+   "change": "2026-12-21",
    "indexable": false
   },
   "/matchs/affiche/story.png": {
    "type": "story",
    "cle": "affiche",
-   "empreinte": "wNDRp3NsJibGXnhD2xcxYA",
-   "change": "2026-12-20",
+   "empreinte": "PwvP8WB-3bps_iiogdJXuw",
+   "change": "2026-12-21",
    "indexable": false
   },
   "/matchs/angers-lens-2026-11-28/": {
    "type": "match",
    "cle": "angers-lens-2026-11-28",
    "date": "2026-11-28T16:15:00.000Z",
-   "empreinte": "UUL4tknfZvbqWRrluW8JsQ",
-   "change": "2026-12-19",
+   "empreinte": "RYzM5yGsF26AgN8pfk1Cuw",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -1692,8 +1692,8 @@
    "type": "match",
    "cle": "arsenal-real-madrid-2026-12-09",
    "date": "2026-12-09T20:00:00.000Z",
-   "empreinte": "kJmSdzzbhSd_kpkqnL0W0w",
-   "change": "2026-12-20",
+   "empreinte": "zi0dELam8JNfvL3mXk1I1w",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -1840,8 +1840,8 @@
    "type": "match",
    "cle": "atalanta-genoa-2026-12-14",
    "date": "2026-12-14T17:30:00.000Z",
-   "empreinte": "LzLYo1HbLfX86-M4XDAWrA",
-   "change": "2026-12-20",
+   "empreinte": "Ctvo6PNSC0mMDlG_uXyGWA",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -1870,8 +1870,8 @@
    "type": "match",
    "cle": "atalanta-inter-2026-11-22",
    "date": "2026-11-22T19:45:00.000Z",
-   "empreinte": "Q-6KzmiffXLQYChFCEMw7A",
-   "change": "2026-12-19",
+   "empreinte": "gVenMiIIH1NTp229tV-BKw",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -1900,8 +1900,8 @@
    "type": "match",
    "cle": "atalanta-naples-2026-12-20",
    "date": "2026-12-20T19:45:00.000Z",
-   "empreinte": "ngV4XG4H4NusxsUJgqteow",
-   "change": "2026-12-20",
+   "empreinte": "Oyy6c_mQ03ndiGi78JZCmg",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -1925,13 +1925,6 @@
      "slug": "ssc-napoli"
     }
    }
-  },
-  "/matchs/atalanta-naples-2026-12-20/partage.png": {
-   "type": "partage",
-   "cle": "atalanta-naples-2026-12-20",
-   "empreinte": "3nfSNhFDminYJBQixRDt4w",
-   "change": "2026-12-17",
-   "indexable": false
   },
   "/matchs/athens-galatasaray-2026-12-08/": {
    "type": "match",
@@ -3298,8 +3291,8 @@
   "/matchs/club/atalanta/": {
    "type": "club",
    "cle": "atalanta",
-   "empreinte": "MWII8JaCK3kXFwzo4qqcFg",
-   "change": "2026-12-20",
+   "empreinte": "yG4F17ixM9BHyiPyDUJXZw",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -3648,8 +3641,8 @@
   "/matchs/club/deportivo-de-coruna/": {
    "type": "club",
    "cle": "deportivo-de-coruna",
-   "empreinte": "ju3xWdvFUUsvqn3crUUDTw",
-   "change": "2026-12-20",
+   "empreinte": "ynhOy-_X8a9qA3gonpQXzg",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4068,8 +4061,8 @@
   "/matchs/club/lens/": {
    "type": "club",
    "cle": "lens",
-   "empreinte": "LiVDNMMwYGgOqp5O0xA_uA",
-   "change": "2026-12-20",
+   "empreinte": "Q6vok2tNGcKyXw32l5NqOA",
+   "change": "2026-12-21",
    "indexable": true,
    "bars": [],
    "memoire": {
@@ -4250,8 +4243,8 @@
   "/matchs/club/naples/": {
    "type": "club",
    "cle": "naples",
-   "empreinte": "6J3q0sZN_KILGL3wpaW3JA",
-   "change": "2026-12-20",
+   "empreinte": "UaIBJA8ZS54_P7zRwqlCwA",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4432,8 +4425,8 @@
   "/matchs/club/real-madrid/": {
    "type": "club",
    "cle": "real-madrid",
-   "empreinte": "G4Vo1kAFwSH114Rw91fZxw",
-   "change": "2026-12-20",
+   "empreinte": "WUKLzV657yPKsG2LJ86QFg",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4922,8 +4915,8 @@
   "/matchs/competition/liga/": {
    "type": "competition",
    "cle": "liga",
-   "empreinte": "rKyVQW_OlTbkyR47fY8KLA",
-   "change": "2026-12-20",
+   "empreinte": "aAm90gS-i9JJbyUxiyUqqA",
+   "change": "2026-12-21",
    "indexable": true,
    "bars": []
   },
@@ -4970,8 +4963,8 @@
   "/matchs/competition/serie-a/": {
    "type": "competition",
    "cle": "serie-a",
-   "empreinte": "ghvxpp6pE7Agp1fx2kcgpg",
-   "change": "2026-12-20",
+   "empreinte": "3sylN81BIK3Ma0CwGgoAJg",
+   "change": "2026-12-21",
    "indexable": true,
    "bars": []
   },
@@ -5305,8 +5298,8 @@
    "type": "match",
    "cle": "deportivo-de-coruna-athletic-club-2026-12-13",
    "date": "2026-12-13T15:15:00.000Z",
-   "empreinte": "zW7EokFFoYA46bJWME06TQ",
-   "change": "2026-12-17",
+   "empreinte": "lWgNjYl7bAdMsDTiM9EorA",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -5335,8 +5328,8 @@
    "type": "match",
    "cle": "deportivo-de-coruna-barca-2026-11-29",
    "date": "2026-11-29T15:15:00.000Z",
-   "empreinte": "eU5BCStrWTGsGZKgAVV5lw",
-   "change": "2026-12-20",
+   "empreinte": "5Wn4XVdV4j08veQeycTSTA",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -5365,8 +5358,8 @@
    "type": "match",
    "cle": "deportivo-de-coruna-real-madrid-2026-12-20",
    "date": "2026-12-20T20:00:00.000Z",
-   "empreinte": "Tck19tuZsp9kGY1nN4aGSA",
-   "change": "2026-12-20",
+   "empreinte": "11ZCadBtTBip__6AqH9zeQ",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -5390,13 +5383,6 @@
      "slug": "real-madrid-c-f"
     }
    }
-  },
-  "/matchs/deportivo-de-coruna-real-madrid-2026-12-20/partage.png": {
-   "type": "partage",
-   "cle": "deportivo-de-coruna-real-madrid-2026-12-20",
-   "empreinte": "PoMiEe_kzYsHu-f8cuZhUA",
-   "change": "2026-12-17",
-   "indexable": false
   },
   "/matchs/dortmund-augsburg-2026-12-12/": {
    "type": "match",
@@ -6920,8 +6906,8 @@
    "type": "match",
    "cle": "lazio-atalanta-2026-12-06",
    "date": "2026-12-06T14:00:00.000Z",
-   "empreinte": "1DiWHTrn9n5Q1TFKer9flA",
-   "change": "2026-12-18",
+   "empreinte": "O9eV7OULg1mcKq_HbZ24IA",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -7308,8 +7294,8 @@
    "type": "match",
    "cle": "leipzig-lens-2026-11-24",
    "date": "2026-11-24T20:00:00.000Z",
-   "empreinte": "-TbwPWjwpvhUttHMmKHsow",
-   "change": "2026-12-19",
+   "empreinte": "y42mxOa9swbygecBhyKEiA",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -7338,8 +7324,8 @@
    "type": "match",
    "cle": "lens-bodo-glimt-2026-12-09",
    "date": "2026-12-09T20:00:00.000Z",
-   "empreinte": "5PspKoR2Q_o3s_Xqo-juLA",
-   "change": "2026-12-16",
+   "empreinte": "VKlCRYW5CCLlH-2lzL-ncQ",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -7412,8 +7398,8 @@
    "type": "match",
    "cle": "lens-toulouse-2026-11-21",
    "date": "2026-11-21T19:45:00.000Z",
-   "empreinte": "_CoH3qQXNKyjmDn61H6Dyw",
-   "change": "2026-12-18",
+   "empreinte": "W1VJgcgF64ZEf2cgP9JmTw",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -8142,8 +8128,8 @@
    "type": "match",
    "cle": "man-city-naples-2026-11-24",
    "date": "2026-11-24T20:00:00.000Z",
-   "empreinte": "4PBmBraaFh_JIIhGauxGqg",
-   "change": "2026-12-19",
+   "empreinte": "Va7SN3FZDSLQ3h3WZInGZw",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -8572,8 +8558,8 @@
    "type": "match",
    "cle": "naples-bruges-2026-12-08",
    "date": "2026-12-08T20:00:00.000Z",
-   "empreinte": "7vX1n-9c2QbtZEN2oDWYZQ",
-   "change": "2026-12-17",
+   "empreinte": "BHjAk87Nxy9-bPw2y-yTRQ",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -8602,8 +8588,8 @@
    "type": "match",
    "cle": "naples-milan-2026-12-13",
    "date": "2026-12-13T19:45:00.000Z",
-   "empreinte": "9pkAma47Z-ADU1bGBz4DDw",
-   "change": "2026-12-19",
+   "empreinte": "eZaaOmRIeFACE7eMgCc_8g",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -8750,8 +8736,8 @@
    "type": "match",
    "cle": "nice-lens-2026-12-12",
    "date": "2026-12-12T19:45:00.000Z",
-   "empreinte": "Gfs4XLlLgYaKtEntISLqOg",
-   "change": "2026-12-18",
+   "empreinte": "n9IgHo6ehX5Gj1WL-fWzJg",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -9826,8 +9812,8 @@
    "type": "match",
    "cle": "real-madrid-deportivo-alaves-2026-11-28",
    "date": "2026-11-28T20:00:00.000Z",
-   "empreinte": "-zFMEVy10pKkW57K1QGvww",
-   "change": "2026-12-20",
+   "empreinte": "yjSCJ8AFHC7OkR47Mx2mYg",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -9856,8 +9842,8 @@
    "type": "match",
    "cle": "real-madrid-eindhoven-2026-11-24",
    "date": "2026-11-24T20:00:00.000Z",
-   "empreinte": "5LjbpMaZQKll9EIIXvMW-g",
-   "change": "2026-12-14",
+   "empreinte": "b__gePg9sdlh2v8YPw19Zw",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -9930,8 +9916,8 @@
    "type": "match",
    "cle": "real-madrid-osasuna-2026-12-13",
    "date": "2026-12-13T20:00:00.000Z",
-   "empreinte": "o5UtbP5tH62UiUgsS9VoMw",
-   "change": "2026-12-19",
+   "empreinte": "RwbYJFaHDcslIgV2dtKUKg",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -10078,8 +10064,8 @@
    "type": "match",
    "cle": "reipertswiller-lens-2026-12-20",
    "date": "2026-12-20T20:00:00.000Z",
-   "empreinte": "KEkbkc3EcPcFaqcRspWreg",
-   "change": "2026-12-20",
+   "empreinte": "-p3ZqzDHY7HhIOh4yu9wFw",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -10103,13 +10089,6 @@
      "slug": "rc-lens"
     }
    }
-  },
-  "/matchs/reipertswiller-lens-2026-12-20/partage.png": {
-   "type": "partage",
-   "cle": "reipertswiller-lens-2026-12-20",
-   "empreinte": "dG8mfByX7coff-6MnxtcSQ",
-   "change": "2026-12-17",
-   "indexable": false
   },
   "/matchs/rennes-dinamo-2026-12-10/": {
    "type": "match",
@@ -10429,8 +10408,8 @@
    "type": "match",
    "cle": "sassuolo-calcio-naples-2026-11-29",
    "date": "2026-11-29T14:00:00.000Z",
-   "empreinte": "i4rBkkvwBr7fwbDEgqubjg",
-   "change": "2026-12-19",
+   "empreinte": "twKdxQaS9vhE0ML4uoA61A",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -11753,160 +11732,160 @@
   "/regarder-le-match/paris/10e/": {
    "type": "arrondissement",
    "cle": "paris-10",
-   "empreinte": "N-cd1djbGvadnShdXajQRQ",
-   "change": "2026-12-20",
+   "empreinte": "Zyq2FpAMuOtCEI_Umh5Iig",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": []
   },
   "/regarder-le-match/paris/11e/": {
    "type": "arrondissement",
    "cle": "paris-11",
-   "empreinte": "G8uxnMxzaTwn3dY9jm-Mkg",
-   "change": "2026-12-20",
+   "empreinte": "w3CQqH9f9iuIIWsEnY_GwQ",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": []
   },
   "/regarder-le-match/paris/12e/": {
    "type": "arrondissement",
    "cle": "paris-12",
-   "empreinte": "E77YEhV5yFyQ0eKBy7LtxA",
-   "change": "2026-12-20",
+   "empreinte": "r44KD9trakpCbYrNOBYl1g",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": []
   },
   "/regarder-le-match/paris/13e/": {
    "type": "arrondissement",
    "cle": "paris-13",
-   "empreinte": "ttJxlreB8GukeBuV8CCpXw",
-   "change": "2026-12-20",
+   "empreinte": "sG6WkEHdHvPpbjvo5s2sNw",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": []
   },
   "/regarder-le-match/paris/14e/": {
    "type": "arrondissement",
    "cle": "paris-14",
-   "empreinte": "WufIYYE4ABQ19NcOMLSDJQ",
-   "change": "2026-12-20",
+   "empreinte": "8R7oIJ2AG_zr4bCKn_rb7w",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": []
   },
   "/regarder-le-match/paris/15e/": {
    "type": "arrondissement",
    "cle": "paris-15",
-   "empreinte": "ZhXB1DEmocHMYbi3cshTzA",
-   "change": "2026-12-20",
+   "empreinte": "6NKdEVmCXdxXaxx48VPP0A",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": []
   },
   "/regarder-le-match/paris/16e/": {
    "type": "arrondissement",
    "cle": "paris-16",
-   "empreinte": "J1WLF6KIGI_skNE3cGpHYg",
-   "change": "2026-12-20",
+   "empreinte": "QUZhctvTNUKykr0g7ngoxQ",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": []
   },
   "/regarder-le-match/paris/17e/": {
    "type": "arrondissement",
    "cle": "paris-17",
-   "empreinte": "ztiAYLgz6JCD9_4kJDyKUQ",
-   "change": "2026-12-20",
+   "empreinte": "TgPQ18RgRECbiIbVy7q54A",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": []
   },
   "/regarder-le-match/paris/18e/": {
    "type": "arrondissement",
    "cle": "paris-18",
-   "empreinte": "eq0m6chjNsOMR_Y-gbCUNg",
-   "change": "2026-12-20",
+   "empreinte": "3vo4N6T0W7F00MHwYQy1yw",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": []
   },
   "/regarder-le-match/paris/19e/": {
    "type": "arrondissement",
    "cle": "paris-19",
-   "empreinte": "LqXRDSemN_1Iqjnc-usT4g",
-   "change": "2026-12-20",
+   "empreinte": "0W_N9WAXAKnCI9JO_cVDbw",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": []
   },
   "/regarder-le-match/paris/1er/": {
    "type": "arrondissement",
    "cle": "paris-1",
-   "empreinte": "wt81UUvy5lYw-qJnrNnzaQ",
-   "change": "2026-12-20",
+   "empreinte": "7-lAT1giqLKJgSkc5JGMhg",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": []
   },
   "/regarder-le-match/paris/20e/": {
    "type": "arrondissement",
    "cle": "paris-20",
-   "empreinte": "_5I44SrqI1pCzy43h4UqnA",
-   "change": "2026-12-20",
+   "empreinte": "2y5z36rb2-u4B7GeafqyVA",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": []
   },
   "/regarder-le-match/paris/2e/": {
    "type": "arrondissement",
    "cle": "paris-2",
-   "empreinte": "8uF1xGXPzCEYLSoc01UmQw",
-   "change": "2026-12-20",
+   "empreinte": "V1G7Xam_pwfQNE63hf85rQ",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": []
   },
   "/regarder-le-match/paris/3e/": {
    "type": "arrondissement",
    "cle": "paris-3",
-   "empreinte": "zqDONHJfMzBD_bbLhgUrcw",
-   "change": "2026-12-20",
+   "empreinte": "_WcT3WUM7bRNXq-mfFzfwA",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": []
   },
   "/regarder-le-match/paris/4e/": {
    "type": "arrondissement",
    "cle": "paris-4",
-   "empreinte": "a43KvqFicWf7-5oL1YMiKQ",
-   "change": "2026-12-20",
+   "empreinte": "_DBQEzfSwt9nxLx5B6TrIA",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": []
   },
   "/regarder-le-match/paris/5e/": {
    "type": "arrondissement",
    "cle": "paris-5",
-   "empreinte": "H8iL4N5wrpY5ONEBPfyKSg",
-   "change": "2026-12-20",
+   "empreinte": "47IdHcHXbHtLcdv1Y0aMfQ",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": []
   },
   "/regarder-le-match/paris/6e/": {
    "type": "arrondissement",
    "cle": "paris-6",
-   "empreinte": "Z7AA7qh98Z6Vfhs0RO15SQ",
-   "change": "2026-12-20",
+   "empreinte": "Dr7IL0aLmKOv0cwlsOVacA",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": []
   },
   "/regarder-le-match/paris/7e/": {
    "type": "arrondissement",
    "cle": "paris-7",
-   "empreinte": "S4TcGOkWN6MJMKVL358lIg",
-   "change": "2026-12-20",
+   "empreinte": "dW0oQW3DLAbhYKSUhcEbvQ",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": []
   },
   "/regarder-le-match/paris/8e/": {
    "type": "arrondissement",
    "cle": "paris-8",
-   "empreinte": "qXdTyKxG_o2OIQedYHz_jA",
-   "change": "2026-12-20",
+   "empreinte": "nz-Ps-gk2JA41qGPyHecIw",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": []
   },
   "/regarder-le-match/paris/9e/": {
    "type": "arrondissement",
    "cle": "paris-9",
-   "empreinte": "EKTunv9AbQdzN2YFekX4iw",
-   "change": "2026-12-20",
+   "empreinte": "NTLgSN2NFGTuGkjiVQPspA",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": []
   },
@@ -14097,32 +14076,10 @@
    "empreinte": "50Q4GC1dJAVdYz8Y9sJCGw",
    "sequence": 0,
    "modifie": "2026-12-08T18:16:00Z"
-  },
-  "cmxqc1srg001kbgp1cz5qzsw3@baromatch.fr": {
-   "ids": [
-    "cmxqc1srg001kbgp1cz5qzsw3"
-   ],
-   "slug": "reipertswiller-lens-2026-12-20",
-   "debut": "2026-12-20T20:00:00.000Z",
-   "heureConfirmee": true,
-   "competition": "Coupe de France",
-   "domicile": {
-    "cle": "reipertswiller",
-    "court": "Reipertswiller",
-    "nom": "US Reipertswiller"
-   },
-   "exterieur": {
-    "cle": "lens",
-    "court": "Lens",
-    "nom": "RC Lens"
-   },
-   "empreinte": "s2TxT6j0EHziwsXuIAtC0A",
-   "sequence": 0,
-   "modifie": "2026-12-16T17:09:22Z"
   }
  },
  "accueil": {
-  "empreinte": "EsY8LhsbI2fFu1LiuIAz3w",
-  "change": "2026-12-20"
+  "empreinte": "Yn1VWGaPZF7w1VXl7C513w",
+  "change": "2026-12-21"
  }
 }

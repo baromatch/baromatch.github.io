@@ -11,7 +11,7 @@ import { jourEnLettres, quandEnLettres, heureDeParis } from './heure.mjs';
 import { adresseDe, ancreDeLaSoiree, blocJsonLd, cheminDuBar, cheminDuMatch, cheminDeLaVille, debutDe, IMAGE } from './jsonld.mjs';
 import { baliseDeLaMesure, lireLaMesure, politiqueAvecLaMesure } from './mesure.mjs';
 import { blocPartager, SCRIPT_DU_PARTAGE } from './partage.mjs';
-import { identifiantsUniques, insigne, paireDInsignes, TAILLES } from './insigne.mjs';
+import { identifiantsUniques, insigne, paireDInsignes, partagerLesDessins, TAILLES } from './insigne.mjs';
 
 // form-action : la liste d’attente des pages de ville part vers Formspree, sans JavaScript (attente.mjs).
 export const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action https://formspree.io";
@@ -77,10 +77,13 @@ const avecLePartage = (corps, { partage, titre, chemin, textesDuPartage }) => (p
 // L’en-tête et le pied de page : ceux de cadre.mjs, avec « Préviens-moi » (vers la liste d’attente de la page quand elle
 // en a une), sauf sur les affiches, les pages en anglais et
 // une fois l’appli ouverte (pageDuGenerateurAvecLAction). Une page en anglais garde l’en-tête et le pied du site, en
-// français : ils le disent (lang="fr"). Les identifiants des insignes de la page (le corps et le pied) sont uniques
+// français : ils le disent (lang="fr"). Un insigne répété dans le contenu n’y est dessiné qu’une fois (partagerLesDessins),
+// sauf sur une page qui s’imprime (affiche.css) : sa feuille d’impression masque tout sauf l’affiche, et un <use> ne
+// dessine rien quand sa planche est masquée. Les identifiants des insignes de la page (le corps et le pied) sont uniques
 // (identifiantsUniques).
 export const page = ({ cadre, marque, avecPresse, titre, description, chemin, indexable, jsonld, corps, image, partage, scripts, feuilles, langue = 'fr', textesDuPartage }) => {
-  const contenu = avecLePartage(corps, { partage, titre, chemin, textesDuPartage });
+  const avecSonPartage = avecLePartage(corps, { partage, titre, chemin, textesDuPartage });
+  const contenu = (feuilles ?? []).includes('/affiche.css') ? avecSonPartage : partagerLesDessins(avecSonPartage);
   const action = pageDuGenerateurAvecLAction(chemin, marque);
   return identifiantsUniques(insecables(`${tete({ titre, description, chemin, indexable, jsonld, image, partage, scripts, feuilles, langue, mesure: lireLaMesure(marque) })}${entete(cadre, { chemin, action, cible: cibleDeLAction(contenu), langue })}
 

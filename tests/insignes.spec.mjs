@@ -16,7 +16,7 @@ import { blocDeLaSemaine, REPERES, TAILLE_DES_INSIGNES } from '../generateur/acc
 import { chargerLeContenu } from '../generateur/contenu.mjs';
 import { clubDe, indexerLesClubs } from '../generateur/donnees.mjs';
 import { chainesNouvelles, chargerTypescript, declarationsInconnues, ecartsDeLaTable, MODULES_REMPLACES, reduireUneSource, refusDesNouveautes, TETE_DE_LA_TABLE, transpiler, USAGE } from '../generateur/outils/insignes/exporter.mjs';
-import { bandesDe, CLUBS_DE_DEMO, identifiantsUniques, insigne, insigneDeFiche, paireDInsignes, TAILLES } from '../generateur/insigne.mjs';
+import { bandesDe, CLUBS_DE_DEMO, deplierLesDessins, identifiantsUniques, insigne, insigneDeFiche, paireDInsignes, partagerLesDessins, TAILLES } from '../generateur/insigne.mjs';
 import { svgDeLaCarte } from '../generateur/partage.mjs';
 import * as badge from '../generateur/insignes/badge.mjs';
 import * as specs from '../generateur/insignes/specs.mjs';
@@ -482,7 +482,8 @@ test.describe('les pages générées : les insignes là où l’appli les montre
   test.beforeAll(async () => {
     site = await construireEnMemoire({ source: `scenario:${SEMAINE}`, maintenant: JEUDI, racine });
   });
-  const pageDe = (chemin) => site.pages.find((p) => p.chemin === chemin)?.contenu;
+  // Une page telle qu’elle est dessinée : chaque dessin repris de sa planche (<use>) remis à sa place.
+  const pageDe = (chemin) => deplierLesDessins(site.pages.find((p) => p.chemin === chemin)?.contenu);
 
   test('l’en-tête d’un match : les deux insignes de l’appli à 58 px, sur le clair (le jour), domicile puis extérieur', () => {
     const tete = (chemin) => pageDe(chemin).match(/<header class="regarder-tete">([\s\S]*?)<\/header>/)[1];
@@ -505,7 +506,7 @@ test.describe('les pages générées : les insignes là où l’appli les montre
     const chemins = pages.map((p) => p.chemin);
     for (const attendu of ['/matchs/', '/ce-soir/', '/matchs/club/psg/', '/matchs/competition/ligue-1/', '/matchs/le-havre-psg-2026-10-30/']) expect(chemins).toContain(attendu);
     for (const p of pages) {
-      const liens = [...p.contenu.matchAll(/<a class="regarder-matchs__match" href="(\/(?:en\/)?match(?:s|es)\/[^"]+-20\d\d-\d\d-\d\d\/)">([\s\S]*?)<\/a>/g)];
+      const liens = [...deplierLesDessins(p.contenu).matchAll(/<a class="regarder-matchs__match" href="(\/(?:en\/)?match(?:s|es)\/[^"]+-20\d\d-\d\d-\d\d\/)">([\s\S]*?)<\/a>/g)];
       expect(liens.length, p.chemin).toBeGreaterThan(0);
       for (const [, adresse, dedans] of liens) {
         // Une ligne dont un club n’a pas de disque (Pafos) : les deux noms seuls, aucune paire.
@@ -554,7 +555,7 @@ test.describe('les pages générées : les insignes là où l’appli les montre
     expect(pages.length).toBeGreaterThan(0);
     let soirees = 0;
     for (const p of pages) {
-      const section = p.contenu.split('id="titre-soirees"')[1].split('</section>')[0];
+      const section = deplierLesDessins(p.contenu).split('id="titre-soirees"')[1].split('</section>')[0];
       for (const [, dedans] of section.matchAll(/<h3 class="regarder-carte__nom">([\s\S]*?)<\/h3>/g)) {
         soirees += 1;
         expect(dedans, p.chemin).toMatch(/^(?:<svg class="insignes" width="64" height="30" viewBox="0 0 426\.6666666666667 200" aria-hidden="true" focusable="false">(?:(?!<svg)[\s\S])*?<\/svg>|<span class="insignes insignes--drapeau" aria-hidden="true">(?:<svg class="insigne"[^>]*>(?:(?!<svg)[\s\S])*?<\/svg>){2}<\/span>)(?:<a href="\/matchs\/[^"]+">[^<]+<\/a>|[^<]+)$/);
@@ -562,7 +563,7 @@ test.describe('les pages générées : les insignes là où l’appli les montre
     }
     expect(soirees).toBeGreaterThan(0);
     // Le PSG – OL du Zinc : exactement la paire que la semaine en donne.
-    const zinc = scenario.pages.find((p) => p.chemin === '/bar/le-zinc-des-amis-paris-11/').contenu;
+    const zinc = deplierLesDessins(scenario.pages.find((p) => p.chemin === '/bar/le-zinc-des-amis-paris-11/').contenu);
     const psgOl = scenario.donnees.matchs.find((m) => m.slug === 'psg-ol-2026-10-25');
     expect(zinc).toContain(`<h3 class="regarder-carte__nom">${paireDInsignes(psgOl.domicile, psgOl.exterieur, { fond: 'light' })}<a href="/matchs/psg-ol-2026-10-25/">PSG – OL</a></h3>`);
   });
@@ -598,9 +599,79 @@ test.describe('les pages générées : les insignes là où l’appli les montre
       for (const [, cible] of p.contenu.matchAll(/url\(#([^)]+)\)/g)) expect(ids, p.chemin).toContain(cible);
       for (const dessin of p.contenu.match(/<svg class="insignes?"[^>]*>/g) ?? []) expect(dessin, p.chemin).toMatch(/ aria-hidden="true" focusable="false">$/);
     }
-    // Ces pages ont bien des insignes dessinés deux fois : sans identifiantsUniques, leurs identifiants seraient doublés.
-    const renommes = doublons.pages.filter((p) => / id="(?:ib-f-|drapeau-)[^"]+-2"/.test(p.contenu)).map((p) => p.chemin);
-    expect(renommes).toEqual(expect.arrayContaining(['/matchs/', '/matchs/club/monaco/']));
+    // Ces pages montrent deux fois le même insigne (Monaco, la France) : il n’y est dessiné qu’une fois, dans la planche
+    // (partagerLesDessins), et chaque place le reprend ; sans la planche, ses identifiants seraient doublés.
+    for (const chemin of ['/matchs/', '/matchs/club/monaco/']) {
+      expect(doublons.pages.find((p) => p.chemin === chemin).contenu, chemin).toMatch(/\n<svg class="planche" width="0" height="0" aria-hidden="true" focusable="false"><symbol id="dessin-1" [^\n]*<\/svg>\n*<\/main>/);
+    }
+    // Chaque <use> vise un <symbol> de la planche, chaque <symbol> sert au moins deux fois, et plus aucun insigne n’est
+    // écrit deux fois dans le contenu d’une page (un club d’une paire compris ; les identifiants comparés sans leur « -2 »).
+    const sansSuffixe = (dessin) => dessin.replace(/ id="([^"]+?)-\d+"/g, ' id="$1"').replace(/url\(#([^)]+?)-\d+\)/g, 'url(#$1)');
+    for (const p of [...site.pages, ...doublons.pages].filter((q) => q.chemin.endsWith('/'))) {
+      const contenu = p.contenu.match(/<main[\s\S]*?<\/main>/)?.[0] ?? '';
+      const symboles = [...contenu.matchAll(/<symbol id="(dessin-\d+)"/g)].map(([, id]) => id);
+      const renvois = [...contenu.matchAll(/<use href="#(dessin-\d+)"/g)].map(([, id]) => id);
+      for (const id of renvois) expect(symboles, p.chemin).toContain(id);
+      for (const id of symboles) expect(renvois.filter((r) => r === id).length, `${p.chemin} : ${id}`).toBeGreaterThan(1);
+      const dessins = [
+        ...[...contenu.matchAll(/<symbol id="[^"]+" viewBox="[^"]+" overflow="visible">([\s\S]*?)<\/symbol>/g)].map(([, d]) => d),
+        ...[...contenu.matchAll(/<svg class="insigne" [^>]*>((?:(?!<use )[\s\S])*?)<\/svg>/g)].map(([, d]) => d),
+        ...[...contenu.matchAll(/<svg class="insignes" [^>]*>([\s\S]*?)<\/svg>/g)].flatMap(([, d]) => d.split(/<use [^>]*\/>/)).filter((d) => d.startsWith('<g')),
+      ].map(sansSuffixe);
+      const deuxFois = dessins.filter((d, i) => dessins.indexOf(d) !== i);
+      expect(deuxFois.length, p.chemin).toBe(0);
+    }
+  });
+
+  test('un insigne répété est dessiné une fois, dans la planche, et repris par <use> ; déplié, la page est celle d’avant, octet pour octet', () => {
+    const lens58 = insigne({ slug: 'rc-lens' }, { taille: 58, fond: 'light' });
+    const nice = insigne({ slug: 'ogc-nice' }, { taille: 30, fond: 'light' });
+    const lensNice = paireDInsignes({ slug: 'rc-lens' }, { slug: 'ogc-nice' }, { fond: 'light' });
+    const niceMonaco = paireDInsignes({ slug: 'ogc-nice' }, { slug: 'as-monaco' }, { fond: 'light' });
+    const france = insigne({ slug: 'nt-fr', nom: 'France' }, { taille: 30, fond: 'light' });
+    const html = `<p>Avant</p>${lens58}${lensNice}<p>Entre</p>${niceMonaco}${lens58}${nice}${france}${france}<p>Après</p>`;
+    const partage = partagerLesDessins(html);
+    expect(deplierLesDessins(partage)).toBe(html);
+    // Lens à 58 px (deux fois), Nice à 30 px (dans deux paires et seul), la France (deux fois) : trois symboles, dans
+    // l’ordre de la page ; Lens à 30 px et Monaco, une seule fois chacun, restent écrits à leur place.
+    const symboles = [...partage.matchAll(/<symbol id="([^"]+)" viewBox="([^"]+)" overflow="visible">/g)].map(([, id, boite]) => `${id} ${boite}`);
+    expect(symboles).toEqual(['dessin-1 0 0 200 200', 'dessin-2 0 0 200 200', 'dessin-3 0 0 30 30']);
+    // La planche, à la fin : une règle qui lit le voisin d’un élément ne la voit pas.
+    expect(partage.slice(partage.lastIndexOf('\n<svg class="planche"'))).toMatch(/^\n<svg class="planche" width="0" height="0" aria-hidden="true" focusable="false"><symbol id="dessin-1" viewBox="0 0 200 200" overflow="visible">[\s\S]*<\/symbol><\/svg>$/);
+    const corps = partage.slice(0, partage.lastIndexOf('\n<svg class="planche"'));
+    expect(corps).toBe(`<p>Avant</p>${ouverture('insigne', 58, 58, '0 0 200 200')}<use href="#dessin-1" width="200" height="200"/></svg>`
+      + `${ouverture('insignes', 64, 30, '0 0 426.6666666666667 200')}<g>${sansRacine(insigne({ slug: 'rc-lens' }, { taille: 30, fond: 'light' }))}</g><use href="#dessin-2" x="226.66666666666666" width="200" height="200"/></svg>`
+      + `<p>Entre</p>${ouverture('insignes', 64, 30, '0 0 426.6666666666667 200')}<use href="#dessin-2" width="200" height="200"/><g transform="translate(226.66666666666666 0)">${sansRacine(insigne({ slug: 'as-monaco' }, { taille: 30, fond: 'light' }))}</g></svg>`
+      + `${ouverture('insigne', 58, 58, '0 0 200 200')}<use href="#dessin-1" width="200" height="200"/></svg>`
+      + `${ouverture('insigne', 30, 30, '0 0 200 200')}<use href="#dessin-2" width="200" height="200"/></svg>`
+      + `${ouverture('insigne', 30, 30, '0 0 30 30')}<use href="#dessin-3" width="30" height="30"/></svg>`.repeat(2)
+      + '<p>Après</p>');
+    // Rien ne revient : la page reste telle quelle, sans planche.
+    expect(partagerLesDessins(`<p>Un</p>${lens58}${nice}`)).toBe(`<p>Un</p>${lens58}${nice}`);
+    // Une page qui s’imprime (une affiche) garde ses dessins entiers : sa feuille d’impression masque tout sauf l’affiche.
+    expect(site.pages.some((p) => p.chemin.startsWith('/matchs/affiche/'))).toBe(false);
+  });
+
+  test('le même dessin au pixel près : une page qui reprend ses insignes de la planche, et cette page dépliée', async ({ browser }) => {
+    const css = ['styles.css', 'regarder.css'].map((f) => readFileSync(path.join(racine, f), 'utf8')).join('\n');
+    const contexte = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+    try {
+      for (const chemin of ['/matchs/', '/ce-soir/', '/matchs/club/psg/', '/en/', '/regarder-le-match/paris/11e/']) {
+        const contenu = site.pages.find((p) => p.chemin === chemin).contenu;
+        const main = contenu.match(/<main[\s\S]*?<\/main>/)[0];
+        expect(main, chemin).toContain('<use href="#dessin-');
+        const images = [];
+        for (const version of [main, deplierLesDessins(main)]) {
+          const page = await contexte.newPage();
+          await page.setContent(`<!doctype html><html lang="fr" class="jour"><head><style>${css}</style></head><body>${version}</body></html>`);
+          images.push(await page.locator('main').screenshot({ animations: 'disabled' }));
+          await page.close();
+        }
+        expect(images[0].equals(images[1]), chemin).toBe(true);
+      }
+    } finally {
+      await contexte.close();
+    }
   });
 
   test('chaque image de partage, du scénario et de la semaine des planches : son texte dessiné en entier ; celle d’un match dit ce que dit son texte alternatif', async () => {
@@ -641,11 +712,12 @@ test.describe('les pages générées : les insignes là où l’appli les montre
   // papier d’une affiche, toujours le clair. Le pied de page est de nuit sur chaque page (au jour, sur une affiche) :
   // les insignes de ses clubs, toujours sur la nuit.
   const horsDuTheme = (p) => {
-    const jour = /<html[^>]*\sclass="[^"]*\bjour\b/.test(p.contenu);
+    const contenu = deplierLesDessins(p.contenu);
+    const jour = /<html[^>]*\sclass="[^"]*\bjour\b/.test(contenu);
     const attendu = p.type?.startsWith('affiche') || jour ? 'light' : 'night';
-    const pied = p.contenu.match(/<footer class="pied page"[\s\S]*?<\/footer>/)?.[0] ?? '';
+    const pied = contenu.match(/<footer class="pied page"[\s\S]*?<\/footer>/)?.[0] ?? '';
     const ecarts = (html, fond, ou) => (html.match(/<svg class="insignes?"[\s\S]*?<\/svg>/g) ?? []).map(fondDuDessin).filter((f) => f !== fond).map((f) => `${p.chemin}${ou} : ${f} au lieu de ${fond}`);
-    return [...ecarts(p.contenu.replace(pied, ''), attendu, ''), ...ecarts(pied, 'night', ' (le pied)')];
+    return [...ecarts(contenu.replace(pied, ''), attendu, ''), ...ecarts(pied, 'night', ' (le pied)')];
   };
 
   test('le fond des insignes suit le thème de chaque page : <html class="jour"> donne le clair, sinon la nuit ; sur une affiche, le clair', async () => {

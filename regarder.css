@@ -4,6 +4,9 @@
   padding-bottom: 96px;
   font-variant-numeric: tabular-nums;
 }
+/* La planche des insignes répétés (insigne.mjs, partagerLesDessins) : hors du flux, jamais masquée (un <use> ne dessine
+   rien quand sa planche est en display:none). */
+.planche { position: absolute; width: 0; height: 0; overflow: hidden; }
 .regarder-fil ol {
   display: flex;
   flex-wrap: wrap;

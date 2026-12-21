@@ -164,12 +164,91 @@ export const paireDInsignes = (domicile, exterieur, { taille = TAILLES.liste, fo
   return `${ouvrir('insignes', taille * 2 + ECART_DE_LA_PAIRE, taille, `0 0 ${BOITE * 2 + ecart} ${BOITE}`)}<g>${elements(a.fiche, { taille, fond, saison })}</g><g transform="translate(${BOITE + ecart} 0)">${elements(b.fiche, { taille, fond, saison })}</g></svg>`;
 };
 
+// Un dessin répété sur une page n’y est posé qu’une fois (21 décembre 2026) : la page d’une compétition dessinait chaque
+// club à chacun de ses matchs, et ces tracés faisaient les trois quarts de son poids. Chaque dessin qui revient (le même
+// club, à la même taille, sur le même fond) va dans une planche cachée, à la fin du contenu (<svg class="planche">,
+// regarder.css), en <symbol> ; chacune de ses places le reprend par <use>, dans le même <svg> qu’avant (sa classe, sa
+// taille, sa boîte). Un dessin qui ne revient pas reste écrit à sa place, comme avant. Le rendu est le même : le
+// <symbol> a la boîte du dessin et ne coupe rien (overflow visible), le <use> a la taille de cette boîte, et le second
+// club d’une paire garde son décalage (x). La planche n’est jamais masquée : Chrome ne dessine rien d’un <use> dont la
+// planche est en display:none (essayé) ; une page qui s’imprime (une affiche) garde donc ses dessins entiers, sa feuille
+// d’impression masquant tout sauf l’affiche. À la fin, et pas en tête : une règle qui lit le voisin d’un élément (la
+// ligne de langue qui flotte à côté du fil d’Ariane qui la suit) ne voit jamais la planche. deplierLesDessins fait le
+// chemin inverse (les tests lisent ainsi chaque dessin à sa place).
+export const PREFIXE_DES_DESSINS = 'dessin-';
+const DESSIN = /<svg class="(insignes?)" width="([^"]+)" height="([^"]+)" viewBox="0 0 ([^" ]+) ([^" ]+)" aria-hidden="true" focusable="false">([\s\S]*?)<\/svg>/g;
+// Les deux clubs d’une paire (paireDInsignes) : « <g>A</g><g transform="translate(X 0)">B</g> », découpé là où le
+// premier <g> se ferme (ses <g> intérieurs comptés) ; rien si le dessin n’a pas cette forme.
+const clubsDeLaPaire = (dedans) => {
+  if (!dedans.startsWith('<g>')) return null;
+  let profondeur = 0;
+  for (const balise of dedans.matchAll(/<g[\s>]|<\/g>/g)) {
+    profondeur += balise[0] === '</g>' ? -1 : 1;
+    if (profondeur > 0) continue;
+    const fin = balise.index + 4;
+    const suite = /^<g transform="translate\(([^ )]+) 0\)">([\s\S]*)<\/g>$/.exec(dedans.slice(fin));
+    return suite ? { a: dedans.slice(3, balise.index), x: suite[1], b: suite[2] } : null;
+  }
+  return null;
+};
+export const partagerLesDessins = (html) => {
+  const cle = (boite, dessin) => `${boite}|${dessin}`;
+  const places = [];
+  for (const [, classe, , , l, h, dedans] of html.matchAll(DESSIN)) {
+    if (classe === 'insigne') {
+      places.push(cle(`${l} ${h}`, dedans));
+      continue;
+    }
+    const paire = clubsDeLaPaire(dedans);
+    if (paire) places.push(cle(`${BOITE} ${BOITE}`, paire.a), cle(`${BOITE} ${BOITE}`, paire.b));
+  }
+  const fois = new Map();
+  for (const place of places) fois.set(place, (fois.get(place) ?? 0) + 1);
+  const symboles = new Map();
+  const reprise = (boite, dessin, x) => {
+    const k = cle(boite, dessin);
+    if ((fois.get(k) ?? 0) < 2) return null;
+    if (!symboles.has(k)) symboles.set(k, { id: `${PREFIXE_DES_DESSINS}${symboles.size + 1}`, boite, dessin });
+    const [largeur, hauteur] = boite.split(' ');
+    return `<use href="#${symboles.get(k).id}"${x === undefined ? '' : ` x="${x}"`} width="${largeur}" height="${hauteur}"/>`;
+  };
+  const corps = html.replace(DESSIN, (tout, classe, largeur, hauteur, l, h, dedans) => {
+    if (classe === 'insigne') {
+      const use = reprise(`${l} ${h}`, dedans);
+      return use ? `${ouvrir(classe, largeur, hauteur, `0 0 ${l} ${h}`)}${use}</svg>` : tout;
+    }
+    const paire = clubsDeLaPaire(dedans);
+    if (!paire) return tout;
+    const [a, b] = [reprise(`${BOITE} ${BOITE}`, paire.a), reprise(`${BOITE} ${BOITE}`, paire.b, paire.x)];
+    if (!a && !b) return tout;
+    return `${ouvrir(classe, largeur, hauteur, `0 0 ${l} ${h}`)}${a ?? `<g>${paire.a}</g>`}${b ?? `<g transform="translate(${paire.x} 0)">${paire.b}</g>`}</svg>`;
+  });
+  if (!symboles.size) return html;
+  const planche = [...symboles.values()].map((s) => `<symbol id="${s.id}" viewBox="0 0 ${s.boite}" overflow="visible">${s.dessin}</symbol>`).join('');
+  return `${corps}\n<svg class="planche" width="0" height="0" aria-hidden="true" focusable="false">${planche}</svg>`;
+};
+// Le chemin inverse : chaque <use> de la planche redevient le dessin qu’il reprend, à sa place, et la planche s’en va.
+export const deplierLesDessins = (html) => {
+  const planche = /\n?<svg class="planche" width="0" height="0" aria-hidden="true" focusable="false">([\s\S]*?)<\/svg>/.exec(html);
+  if (!planche) return html;
+  const dessins = new Map([...planche[1].matchAll(/<symbol id="([^"]+)" viewBox="[^"]+" overflow="visible">([\s\S]*?)<\/symbol>/g)].map(([, id, d]) => [id, d]));
+  return html.replace(planche[0], '').replace(DESSIN, (tout, classe, largeur, hauteur, l, h, dedans) => {
+    const deplie = dedans.replace(/<use href="#([^"]+)"(?: x="([^"]+)")? width="[^"]+" height="[^"]+"\/>/g, (use, id, x) => {
+      if (!dessins.has(id)) return use;
+      if (classe === 'insigne') return dessins.get(id);
+      return x === undefined ? `<g>${dessins.get(id)}</g>` : `<g transform="translate(${x} 0)">${dessins.get(id)}</g>`;
+    });
+    return `${ouvrir(classe, largeur, hauteur, `0 0 ${l} ${h}`)}${deplie}</svg>`;
+  });
+};
+
 // Les identifiants des insignes d’une page (ou d’un bloc), uniques : dans l’ordre de la page, un identifiant déjà donné
 // par un insigne précédent prend « -2 », « -3 »… dans le dessin suivant, avec ses renvois (url(#…)). Le premier garde
-// celui de l’appli. Rien d’autre de la page ne change.
+// celui de l’appli. Les <symbol> de la planche (partagerLesDessins) comptent chacun comme un dessin. Rien d’autre de la
+// page ne change.
 export const identifiantsUniques = (html) => {
   const vus = new Map();
-  return html.replace(/<svg class="insignes?"[\s\S]*?<\/svg>/g, (dessin) => {
+  return html.replace(new RegExp(`<svg class="insignes?"[\\s\\S]*?<\\/svg>|<symbol id="${PREFIXE_DES_DESSINS}\\d+"[\\s\\S]*?<\\/symbol>`, 'g'), (dessin) => {
     let sortie = dessin;
     for (const id of new Set([...dessin.matchAll(/ id="([^"]+)"/g)].map(([, id]) => id))) {
       const fois = (vus.get(id) ?? 0) + 1;

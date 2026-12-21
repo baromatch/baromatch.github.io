@@ -115,8 +115,8 @@ a.jeton:is(:hover, :focus-visible, :active) { transform: translateY(-7%); }
 
 /* ---------- La feuille ---------- */
 /* Ses pages sont des conteneurs : une ligne se range selon la place qu’elle a vraiment, texte agrandi compris (la fin du fichier). */
-:is(.p-club, .p-competition, .p-agenda) .feuille__page { container-type: inline-size; }
-:is(.p-club, .p-competition, .p-agenda) .chap h2 { font-size: min(clamp(2rem, 9vw, 3.25rem), 15cqi); }
+:is(.p-club, .p-competition, .p-agenda) :is(.feuille__page, .feuille__large) { container-type: inline-size; }
+:is(.p-club, .p-competition, .p-agenda) .chap h2 { font-size: min(clamp(min(2rem, 12.4vw), 9vw, 3.25rem), 15cqi); }
 /* Un match du club : le jour en grand, l’adversaire en gras, et son seul disque ; le prochain, son affiche. */
 .p-club .rang { grid-template-columns: 6.9rem minmax(0, 1fr) auto; min-height: 82px; }
 .p-club .rang__quand b { font-size: 3.125rem; }
@@ -261,7 +261,7 @@ h2 + .pli { margin-top: 18px; border-top: 1.5px solid var(--nuit); }
   .prochain__reste { right: -156px; top: 0; bottom: auto; width: 176px; }
   .prochain:has(.prochain__reste) .prochain__nom { margin-right: 0; }
   .p-club .rang--affiche { grid-template-columns: 200px minmax(0, 1fr); column-gap: 28px; }
-  .etal { padding: 0 32px 0 0; }
+  .etal { --large: 99cqi; padding: 0 14px 0 0; }
 }
 
 /* ---------- Le mouvement : le disque se pose, puis la bande se colle ---------- */

@@ -374,11 +374,11 @@ test.describe('l’accueil', () => {
     expect(accueil).not.toContain('id="d-alvene"');
     expect(accueil).not.toMatch(/<img[^>]*(ecusson|blason|logo-club)/i);
     // L’accueil (21 décembre 2026) n’a ni écusson ni insigne en image : les écrans de démonstration de l’appli (img/appli/,
-    // chacun avec sa copie sans script), l’image fixe des deux films (img/film-3d/) et la porte du Mode bar (img/bars/) ; les disques des
+    // chacun avec sa copie sans script), l’image fixe du film de l’album (img/film-3d/), la porte du Mode bar (img/bars/), et deux photos de carton (img/carton/ : le bar à 21:00, le sous-bock du pied) ; les disques des
     // clubs y sont dessinés par le générateur, jamais des fichiers. (La rue imaginée du premier écran est partie le 21 décembre au soir.)
     const images = accueil.match(/<img\b[^>]*>/g);
-    expect(images).toHaveLength(9);
-    for (const img of images) expect(img).toMatch(/ (?:data-)?src="\/img\/(?:appli\/(?:ce-soir|ta-soiree|tu-y-es)-300|film-3d\/album-1x1-affiche|bars\/porte-c-est-bon-300)\.webp"/);
+    expect(images).toHaveLength(10);
+    for (const img of images) expect(img).toMatch(/ (?:data-)?src="\/img\/(?:appli\/(?:ce-soir|ta-soiree|tu-y-es)-300|film-3d\/album-1x1-affiche|bars\/porte-c-est-bon-300|carton\/(?:bar-table-tel|carton))\.webp"/);
   });
 });
 

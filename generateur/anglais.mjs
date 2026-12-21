@@ -241,7 +241,7 @@ ${apres}`;
   const versLeGuide = (sorte) => { const g = GUIDES[sorte]; return [g.chemin, barsDe(deSorte(sorte)).length ? g.textes.titre : g.textes.titreSansBar]; };
 
   // ---------- Les pages des matchs : la scène et la feuille de la page en français (match.mjs) ----------
-  const textesDuMatch = { match: t.match, premiersBars: t.premiersBars, filDuSoir: t.filDuSoir, commentCaMarche: t.commentCaMarche, places: t.appel.places };
+  const textesDuMatch = { match: t.match, premiersBars: t.premiersBars, filDuSoir: t.filDuSoir, commentCaMarche: t.commentCaMarche, places: t.appel.lesPlaces };
   for (const { fr, match } of jumelles) {
     const chemin = cheminEnAnglais(match.slug);
     const nom = nomDuMatch(match);
@@ -377,7 +377,7 @@ ${ouverte ? `<div class="regarder-appel">\n  ${magasins}\n</div>` : `<a class="s
     const numeros = chapitre({
       id: 'titre-numeros', titre: tp.titreNumeros, intro: tp.chapeauNumeros,
       corps: `<ol class="par-numero">
-${t.numeros.map((autour, i) => { const n = i + 1; return `<li${barsDu(n) ? '' : ` id="${ancre(n)}"`}><b>${n}<sup>${VOIX.en.rang(n)}</sup></b> <span>${e(autour)}${barsDu(n) ? ` <a href="#${ancre(n)}">${nBars(barsDu(n))}</a>` : ''}</span></li>`; }).join('\n')}
+${t.numeros.map((autour, i) => { const n = i + 1; return `<li${barsDu(n) ? '' : ` id="${ancre(n)}"`}><b>${n}<sup>${VOIX.en.rang(n)}</sup></b> <span>${e(autour).replace(', ', ',<br>')}${barsDu(n) ? ` <a href="#${ancre(n)}">${nBars(barsDu(n))}</a>` : ''}</span></li>`; }).join('\n')}
 </ol>`,
     });
     const conseils = `<div class="chap recit"><section class="regarder-section regarder-guide" aria-labelledby="titre-conseils">

@@ -270,6 +270,23 @@ test.describe('le scénario : de vrais bars à Paris et à Lyon', () => {
     }
   });
 
+  test('aucune phrase des pages en français dans le contenu d’une page en anglais : ni celles des scènes, ni celles de la feuille', () => {
+    // Les textes des pages en français (textes.json, suivre.json, agenda.json), mot pour mot, sans leurs valeurs entre accolades.
+    const phrases = (valeur) => (typeof valeur === 'string' ? valeur.split(/\{\w+\}/) : valeur && typeof valeur === 'object' ? Object.entries(valeur).filter(([cle]) => !cle.startsWith('_')).flatMap(([, v]) => phrases(v)) : []);
+    const francaises = ['textes', 'suivre', 'agenda'].flatMap((f) => phrases(JSON.parse(readFileSync(path.join(racine, 'generateur', 'contenu', `${f}.json`), 'utf8'))))
+      .map((p) => p.replace(/\u00a0/g, ' ').trim()).filter((p) => p.length > 7 && !/^https?:|^\//.test(p));
+    expect(francaises.length).toBeGreaterThan(200);
+    const deTrop = [/Coup d’envoi/, /heure (?:de Paris|à confirmer)/, /\bmatchs?\b.{0,12}\bde\b/, /Accueil/, /arrondissements? (?:de|du)/, /\b(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|janvier|février|décembre)\b/i];
+    for (const p of anglaises(site)) {
+      const main = texteVisible(`<body>${p.contenu.split('<main ')[1].split('</main>')[0]}`.replace('<body>id=', '<body><main id=')).replace(/\u00a0/g, ' ');
+      expect(francaises.filter((f) => main.includes(f)), p.chemin).toEqual([]);
+      for (const motif of deTrop) expect(main, p.chemin).not.toMatch(motif);
+      // Les dessins non plus : ce qu’un sous-bock ou une affiche imprime est en anglais.
+      const imprime = [...p.contenu.matchAll(/<text(?:Path)?[^>]*>([^<]+)</g)].map((m) => m[1]).join(' | ');
+      expect(imprime, p.chemin).not.toMatch(/Coup|Saison|janv\.|févr\.|avr\.|juil\.|août|\bdéc\.|\b\d+(?:er|e)\b|(?:sam|dim|lun|mar|mer|jeu|ven)\. \d/);
+    }
+  });
+
   test('l’appli ouverte : son lien de magasin et « Get the app », plus de liste d’attente', async () => {
     const ouverte = { ...contenu, marque: { ...contenu.marque, appli: { ouverte: true, android: 'https://play.google.com/store/apps/details?id=fr.baromatch.app', iphone: '' } } };
     const autre = await construireEnMemoire({ source: `scenario:${SCENARIO}`, maintenant: VENDREDI, racine, contenu: ouverte });

@@ -41,7 +41,7 @@
   "appel": {
     "ouverte": "Get the app",
     "ouverteNote": "Holding your spot is free. Do it before you head out.",
-    "places": "How many spots are left is in the app."
+    "lesPlaces": "How many spots are left is in the app."
   },
   "attente": {
     "titre": "Get an email when the app opens in Paris",

@@ -219,6 +219,8 @@
       "sansBar": "Pas encore de bar sur Baromatch pour les matchs de ce soir.",
       "commence": "Le match de ce soir a commencé.",
       "commences": "Les matchs de ce soir ont commencé.",
+      "joue": "Le match de ce soir est joué.",
+      "joues": "Les matchs de ce soir sont joués.",
       "etAussi": "Et aussi ce soir"
     },
     "jour": {
@@ -229,6 +231,8 @@
       "sansBar": "Pas encore de bar sur Baromatch pour les matchs d’aujourd’hui.",
       "commence": "Le match d’aujourd’hui a commencé.",
       "commences": "Les matchs d’aujourd’hui ont commencé.",
+      "joue": "Le match d’aujourd’hui est joué.",
+      "joues": "Les matchs d’aujourd’hui sont joués.",
       "etAussi": "Et aussi aujourd’hui"
     },
     "scene": {
@@ -244,8 +248,13 @@
       "prochain": "Prochain match : {jour}{heure}",
       "aucunProchain": "Pas encore de prochain match annoncé.",
       "leProchain": "Le prochain match",
+      "etLeProchain": "Le prochain match, et {matchs}",
       "commence": "commencé à",
       "commenceHier": "commencé hier à",
+      "commenceSeul": "Commencé",
+      "joue": "Joué",
+      "joueA": "Joué à",
+      "joueHier": "Joué hier à",
       "plan": "Plan de Paris, par arrondissement. Allumés : ceux où un bar passe un match {moment}.",
       "aucunBar": "Aucun bar de Paris n’annonce encore ses matchs sur Baromatch.",
       "aucunBarApres": "Aucun bar n’annonce encore les prochains matchs sur Baromatch.",
@@ -268,6 +277,7 @@
     "fini": "Fini pour ce soir",
     "finiSuite": "Les matchs de ce soir sont terminés. Les prochains sont plus bas.",
     "prochains": "Les prochains matchs",
+    "etApres": "Et après ?",
     "aucunProchain": "Pas d’autre match annoncé pour l’instant.",
     "soirsAuBar": "Les prochains soirs au bar",
     "villes": "Ville par ville",

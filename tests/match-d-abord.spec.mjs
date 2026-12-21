@@ -136,6 +136,7 @@ const lireLaScene = (onglet) => onglet.evaluate(() => {
     etat: scene.querySelector('.scene__etat').textContent.trim(),
     mots: [...scene.querySelectorAll('.scene__mots > *')].map((el) => ({ classe: el.className, dessus: dessus(el), ...boite(el) })),
     bouton: { texte: scene.querySelector('.scene__bouton').textContent.trim(), ambres: scene.querySelectorAll('.scene__bouton').length, ...boite(scene.querySelector('.scene__bouton')) },
+    envoyer: (() => { const a = scene.querySelector('.scene__envoyer'); return a && { texte: a.textContent, href: a.href, ...boite(a) }; })(),
     affiche: boite(scene.querySelector('.belle')),
   };
 });
@@ -163,6 +164,13 @@ for (const { nom, chemin, quand, verite = 'Pas encore de bar pour ce match.', st
       expect(vu.verite, ou).toBe(verite);
       expect(vu.etat, ou).toBe('On t’écrit quand l’appli ouvre dans ta ville. Gratuite, en test sur iPhone et Android.');
       expect(vu.bouton, ou).toMatchObject({ texte: 'Me prévenir', ambres: 1 });
+      // La page part au groupe sans défiler : « Envoyer sur WhatsApp » à droite du bouton, sur sa ligne, une cible de 44 px, avec l’adresse.
+      expect(vu.envoyer.texte, ou).toBe('Envoyer sur WhatsApp');
+      expect(decodeURIComponent(vu.envoyer.href), ou).toContain(`https://baromatch.fr${chemin}`);
+      expect(vu.envoyer.gauche, ou).toBeGreaterThanOrEqual(vu.bouton.droite + 8);
+      expect(vu.envoyer.droite, ou).toBeLessThanOrEqual(width);
+      expect(vu.envoyer.bas - vu.envoyer.haut, ou).toBeGreaterThanOrEqual(44);
+      expect(Math.abs((vu.envoyer.haut + vu.envoyer.bas - vu.bouton.haut - vu.bouton.bas) / 2), `${ou} : sur la ligne du bouton`).toBeLessThanOrEqual(4);
       expect(vu.mots.filter((m) => !m.dessus && m.bas <= height).map((m) => m.classe), `${ou} : des mots cachés`).toEqual([]);
       // Tout est dans l’écran, le bouton en entier.
       expect(vu.ecran.document, ou).toBeLessThanOrEqual(width);
@@ -402,14 +410,14 @@ const lireLaPhraseDuGuide = (onglet) => onglet.evaluate((guide) => {
   };
 }, GUIDE);
 
-test('la page d’un match sans bar : « En attendant, comment trouver un bar qui diffuse le match », une ligne après la liste d’attente et celle du patron', async ({ page: onglet }) => {
+test('la page d’un match sans bar : « En attendant, comment trouver un bar qui diffuse le match », une ligne après la liste d’attente, avant celles du patron', async ({ page: onglet }) => {
   for (const { chemin } of [MATCHS[0], MATCHS[2]]) {
     await onglet.goto(`${site.serveur.adresse}${chemin}`);
     const lien = onglet.locator(`.regarder-premiers a[href="${GUIDE}"]`);
     await expect(lien).toHaveCount(1);
     expect((await lien.textContent()).trim()).toBe('En attendant Comment trouver un bar qui diffuse le match');
     expect((await lien.boundingBox()).height).toBeGreaterThanOrEqual(44);
-    expect(await onglet.evaluate((g) => { const [f, p, l] = ['#attente', '.patron a[href="/pour-les-bars.html"]', `.regarder-premiers a[href="${g}"]`].map((s) => document.querySelector(s)); const suit = (x, y) => Boolean(x.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_FOLLOWING); return suit(f, p) && suit(p, l); }, GUIDE)).toBe(true);
+    expect(await onglet.evaluate((g) => { const [f, p, l] = ['#attente', '.patron a[href="/pour-les-bars.html"]', `.regarder-premiers a[href="${g}"]`].map((s) => document.querySelector(s)); const suit = (x, y) => Boolean(x.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_FOLLOWING); return suit(f, l) && suit(l, p); }, GUIDE)).toBe(true);
   }
 });
 

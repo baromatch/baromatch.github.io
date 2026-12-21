@@ -565,9 +565,11 @@ const agrandir = (onglet, pourcent) => onglet.evaluate((p) => { document.documen
 // Chaque cible : un lien, un bouton, un résumé dépliable, un champ, ou l’étiquette d’un choix (sa case, son rond, s’ils
 // en ont une, ne sont pas la cible). Hors jeu : un lien pris dans une phrase (son parent dit plus que lui, il reste en
 // ligne), le lien d’évitement, le piège à robots et le pied de page de nuit (le même partout, tests/cibles-tactiles). Une cible plus
-// petite à l’œil compte pour ce que le doigt touche : quatre points à 22 px de son centre mènent à elle (un lien étendu à tout son bloc).
+// petite à l’œil compte pour ce que le doigt touche : de son centre, jusqu’où un point mène encore à elle, à gauche, à droite, en haut
+// et en bas (un lien étendu à tout son bloc).
 // Et l’exception écrite dans la norme (WCAG 2.5.5, « équivalent »), pour trois dessins seulement, une pièce de la ville en carton, un
-// jour du calendrier d’un club et un jeton de club : la même adresse est ailleurs sur la page, sur 44 × 44 px (la liste).
+// jour du calendrier d’un club et un jeton de club : la même adresse est ailleurs sur la page, sur 44 × 44 px (la liste) ; ou le lien
+// ne mène qu’à une ligne de la même page (un match du calendrier, dans la liste dessous). Ils font 36 px au moins.
 const lireLesCibles = (onglet) => onglet.evaluate(() => [...document.querySelectorAll('a[href], button, summary, input:not([type="hidden"]), select, textarea, label:has(> input)')]
   .filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && !e.closest('.lien-evitement, .attente__piege, .pied'))
   .filter((e) => !(e.matches('input[type="checkbox"], input[type="radio"]') && e.labels?.length))
@@ -579,13 +581,16 @@ const lireLesCibles = (onglet) => onglet.evaluate(() => [...document.querySelect
     const r = e.getBoundingClientRect();
     if (grande(e)) return { quoi: nom, largeur: r.width, hauteur: r.height };
     // Le même lien, en grand, ailleurs sur la page.
-    if (e.closest('svg, .mois, .jeton') && [...document.querySelectorAll('main a[href]')].some((a) => a !== e && !a.closest('svg, .mois, .jeton') && a.getAttribute('href') === e.getAttribute('href') && a.checkVisibility() && grande(a))) return { quoi: nom, largeur: 44, hauteur: 44 };
-    // Ce que le doigt touche : à 22 px du centre, à gauche, à droite, en haut et en bas.
+    const adresse = e.getAttribute('href') ?? '';
+    const ailleurs = () => (adresse.startsWith('#') ? Boolean(document.getElementById(adresse.slice(1)))
+      : [...document.querySelectorAll('main a[href]')].some((a) => a !== e && !a.closest('svg, .mois, .jeton') && a.getAttribute('href') === adresse && a.checkVisibility() && grande(a)));
+    if (e.closest('svg, .mois, .jeton') && (e.closest('svg') || Math.min(r.width, r.height) >= 36) && ailleurs()) return { quoi: nom, largeur: 44, hauteur: 44 };
+    // Ce que le doigt touche, de son centre vers les quatre côtés.
     e.scrollIntoView({ block: 'center', behavior: 'instant' });
     const c = e.getBoundingClientRect();
     const [x, y] = [c.left + c.width / 2, c.top + c.height / 2];
-    const touche = [[x - 21.5, y], [x + 21.5, y], [x, y - 21.5], [x, y + 21.5]].every(([a, b]) => e.contains(document.elementFromPoint(a, b)));
-    return touche ? { quoi: nom, largeur: 44, hauteur: 44 } : { quoi: nom, largeur: r.width, hauteur: r.height };
+    const jusquA = (dx, dy) => { let n = 0; while (n < 44 && e.contains(document.elementFromPoint(x + dx * (n + 1), y + dy * (n + 1)))) n += 1; return n; };
+    return { quoi: nom, largeur: Math.max(r.width, jusquA(-1, 0) + jusquA(1, 0)), hauteur: Math.max(r.height, jusquA(0, -1) + jusquA(0, 1)) };
   }));
 
 // Chaque cible se touche du doigt sur 44 × 44 px au moins : un club de deux lettres (« OL ») ou une ville courte
@@ -619,6 +624,8 @@ const motsCoupesEnPleinMot = (onglet) => onglet.evaluate(() => {
     const parent = n.parentElement;
     if (!parent || !n.data.trim() || parent.closest('script, style, [hidden], .lien-evitement, .attente__piege, .visuellement-cache')) continue;
     if (!parent.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+    // Un texte rangé dans une boîte de 1 px (l’heure d’un match, déjà dite par la ligne d’avant) est pour les lecteurs d’écran.
+    if (parent.getBoundingClientRect().width <= 1.5) continue;
     for (const mot of n.data.matchAll(/\S+/g)) {
       if (/[@/]|\.[a-z]{2,}/.test(mot[0])) continue;
       let haut = null;

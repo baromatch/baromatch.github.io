@@ -32,8 +32,14 @@ body.carton { background: var(--nuit); }
 
 /* Un titre d’affiche : chaque ligne tient la largeur (sa taille est dans la feuille de la page, en cqi). */
 .titre { container-type: inline-size; }
-.titre__h { margin: 14px 0 0; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.8; letter-spacing: -0.04em; }
+.titre__h { margin: 14px 0 0; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.8; }
 .titre__h > span { display: block; }
+/* Une ligne à la largeur : sa longueur en em, écrite en classes (generateur/ajuster.mjs : u les em, d les dixièmes, v le plus long mot).
+   --haut : sa plus grande taille. Texte agrandi, elle grandit encore, jusqu’à se couper entre deux mots, jamais au milieu d’un seul. */
+.aj { --v: calc(var(--u) + 1); letter-spacing: -0.03em; font-size: clamp(min(2.25rem, 8rem / var(--v)), 100cqi / (var(--u) + var(--d)), var(--haut, 100cqi)); }
+.u0{--u:0} .u1{--u:1} .u2{--u:2} .u3{--u:3} .u4{--u:4} .u5{--u:5} .u6{--u:6} .u7{--u:7} .u8{--u:8} .u9{--u:9} .u10{--u:10} .u11{--u:11} .u12{--u:12} .u13{--u:13} .u14{--u:14} .u15{--u:15} .u16{--u:16} .u17{--u:17} .u18{--u:18} .u19{--u:19}
+.d0{--d:0} .d1{--d:.1} .d2{--d:.2} .d3{--d:.3} .d4{--d:.4} .d5{--d:.5} .d6{--d:.6} .d7{--d:.7} .d8{--d:.8} .d9{--d:.9}
+.v1{--v:1} .v2{--v:2} .v3{--v:3} .v4{--v:4} .v5{--v:5} .v6{--v:6} .v7{--v:7} .v8{--v:8} .v9{--v:9} .v10{--v:10} .v11{--v:11}
 
 /* La feuille glisse, la table reste. */
 @supports (animation-timeline: view()) {
@@ -54,16 +60,23 @@ body.carton { background: var(--nuit); }
 /* Un carton posé sur un autre : sans son ombre portée, sa tranche se voit. */
 .galet + .galet { clip-path: circle(42.6% at 50% 45.1%); }
 
-/* ---------- Les volets : l’heure, puis le temps qui reste (compte.js) ---------- */
-.compte { display: grid; grid-template-columns: auto 1.1em; align-items: end; gap: 4px 5px; margin: 0; color: #F2ECE1; font-weight: 800; font-stretch: 80%; font-variant-numeric: tabular-nums; line-height: 1; perspective: 400px; }
-.compte b { display: grid; place-items: center; width: 1.34em; height: 1.14em; border-radius: 6px; background: linear-gradient(180deg, #2C2F3B, #20232D calc(50% - 1px), #050609 calc(50% - 1px), #050609 calc(50% + 1px), #15171E calc(50% + 1px), #0E1016); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 10px 16px -6px rgba(0, 0, 0, 0.9); }
+/* ---------- Les volets : l’heure, puis le temps qui reste (decompte.js) ----------
+   Posés l’un sur l’autre (le téléphone) ou en ligne (.compte--ligne) ; un volet sans chiffre n’est pas là (« dans 45 min »). */
+.compte { margin: 0; }
+.compte__volets { display: grid; grid-template-columns: auto auto; align-items: end; justify-content: start; gap: 4px 5px; color: #F2ECE1; font-weight: 800; font-stretch: 80%; font-variant-numeric: tabular-nums; line-height: 1; perspective: 400px; }
+.compte b { display: grid; place-items: center; min-width: 1.34em; height: 1.14em; padding: 0 0.1em; border-radius: 6px; background: linear-gradient(180deg, #2C2F3B, #20232D calc(50% - 1px), #050609 calc(50% - 1px), #050609 calc(50% + 1px), #15171E calc(50% + 1px), #0E1016); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 10px 16px -6px rgba(0, 0, 0, 0.9); }
 .compte i { font-size: 0.5em; font-style: normal; line-height: 1.5; }
-.compte small { grid-column: 1 / -1; font-size: 0.9375rem; font-weight: 700; font-stretch: 100%; }
-.compte:not(.compte--reste) small { visibility: hidden; }
+.compte small { grid-column: 1 / -1; width: 0; min-width: 100%; font-size: 0.9375rem; font-weight: 700; font-stretch: 100%; line-height: 1.15; }
+.compte em { font-style: normal; }
+.compte:not(.compte--reste) em, .compte :is(b, i):empty { display: none; }
+.compte--ligne .compte__volets { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.compte--ligne small { width: auto; min-width: 0; }
+.compte--ligne i { margin-right: 4px; }
 
 /* ---------- La feuille du programme ---------- */
-.feuille { position: relative; z-index: 2; width: min(100% - 10px, 1240px); margin: 0 auto 40px; padding: 0 var(--marge) 48px; border-radius: 2px; background: var(--papier); color: var(--nuit); box-shadow: 0 -1px 0 #FFFFFF, 0 -10px 24px rgba(0, 0, 0, 0.55), 0 -44px 90px rgba(0, 0, 0, 0.5), 0 14px 30px rgba(0, 0, 0, 0.6); font-variant-numeric: tabular-nums; }
+.feuille { position: relative; z-index: 2; width: min(100% - 10px, 1240px); margin: 0 auto 40px; padding: 0 var(--marge) 48px; border-radius: 2px; background: var(--papier); color: var(--nuit); box-shadow: 0 -1px 0 #FFFFFF, 0 -5px 16px rgba(0, 0, 0, 0.5), 0 14px 30px rgba(0, 0, 0, 0.6); font-variant-numeric: tabular-nums; }
 .feuille::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url(/img/carton/grain.svg) 0 0 / 130px; opacity: 0.055; pointer-events: none; }
+.feuille__tete p { margin: 0; }
 .feuille__tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; min-height: 46px; margin: 0; border-bottom: 4px solid var(--nuit); font-size: 0.9375rem; font-weight: 750; }
 .feuille__tete a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; text-underline-offset: 4px; }
 .feuille__fil ol { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; margin: 40px 0 0; padding: 0; list-style: none; color: var(--texte-doux); font-size: 0.9375rem; }
@@ -96,8 +109,9 @@ body.carton { background: var(--nuit); }
 .chap__intro + .rangs, h2 + .rangs { margin-top: 18px; }
 .rang { display: grid; grid-template-columns: 6.6rem minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; min-height: 76px; padding: 10px 0; border-top: 1px solid var(--filet); color: inherit; text-decoration: none; }
 .rangs li:first-child .rang { border-top: 1.5px solid var(--nuit); }
-.rang__quand b { display: block; font-size: 2.375rem; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.9; letter-spacing: -0.04em; }
-.rang__quand span { display: block; margin-top: 4px; color: var(--texte-doux); font-size: 0.8125rem; font-weight: 600; font-stretch: 88%; line-height: 1.15; }
+.rang__quand { display: flex; align-items: center; gap: 0 7px; }
+.rang__quand b { font-size: 2.375rem; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.9; letter-spacing: -0.03em; }
+.rang__quand span:not(.visuellement-cache) { color: var(--texte-doux); font-size: 0.8125rem; font-weight: 600; font-stretch: 88%; line-height: 1.12; }
 .rang__match { font-size: 1.1875rem; font-weight: 750; line-height: 1.12; letter-spacing: -0.015em; }
 .rang__match small { display: block; margin-top: 4px; color: var(--texte-doux); font-size: 0.875rem; font-weight: 500; letter-spacing: 0; }
 .rang .insignes { width: 56px; height: auto; }
@@ -146,6 +160,7 @@ a.rang:hover .rang__match { text-decoration: underline; text-decoration-thicknes
   .objet::before { animation: ombre 0.5s ease-out 0.32s both; }
   .compte--reste b { animation: volet-pose 0.42s var(--sortie-douce) both; }
   .compte--reste b ~ b { animation-delay: 0.09s; }
+  .voyage { view-transition-name: sous-bock; }
 }
 @keyframes poser { from { opacity: 0; transform: translateY(-9%) scale(1.5) rotate(9deg); } 60% { opacity: 1; } to { opacity: 1; transform: none; } }
 @keyframes ombre { from { opacity: 0; } }

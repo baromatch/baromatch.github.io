@@ -9,7 +9,7 @@ import { cibleDeLAction, entete, pageDuGenerateurAvecLAction, pied } from './cad
 import { accorder, capitale, echapper as e, insecables } from './texte.mjs';
 import { jourEnLettres, quandEnLettres, heureDeParis, heureDuJour } from './heure.mjs';
 import { adresseDe, ancreDeLaSoiree, blocJsonLd, cheminDuBar, cheminDuMatch, cheminDeLaVille, debutDe, IMAGE } from './jsonld.mjs';
-import { COULEUR_DU_CARTON, FEUILLE_DU_CARTON } from './scene.mjs';
+import { COULEUR_DU_CARTON, FEUILLES_DU_CARTON } from './scene.mjs';
 import { baliseDeLaMesure, lireLaMesure, politiqueAvecLaMesure } from './mesure.mjs';
 import { blocPartager, SCRIPT_DU_PARTAGE } from './partage.mjs';
 import { identifiantsUniques, insigne, paireDInsignes, partagerLesDessins, TAILLES } from './insigne.mjs';
@@ -47,7 +47,6 @@ const tete = ({ titre, description, chemin, indexable, jsonld, image, partage, s
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
-<link rel="stylesheet" href="/regarder.css">
 ${feuilles.map((f) => `<link rel="stylesheet" href="${f}">\n`).join('')}<meta property="og:type" content="website">
 <meta property="og:locale" content="${langue === 'en' ? 'en_GB' : 'fr_FR'}">
 <meta property="og:site_name" content="Baromatch">
@@ -92,12 +91,14 @@ const avecLePartage = (corps, { partage, titre, chemin, textesDuPartage }) => {
 // regarder-tete.css, que seules les pages qui portent cette tête chargent (match, « Ce soir », club, arrondissement) :
 // « La semaine » et les compétitions gardent leur poids (21 décembre 2026).
 export const FEUILLE_DE_LA_TETE = '/regarder-tete.css';
-// piece : le nom de la page mise en scène (« match », « club »… : <body class="carton p-match">) ; elle charge carton.css, et son
+// piece : le nom de la page mise en scène (« match », « club »… : <body class="carton p-match">) ; elle charge carton.css et
+// programme.css (les mêmes éléments, sur le papier) à la place de regarder.css : aucune règle n’est écrite deux fois. Son
 // contenu tient toute la largeur (la scène et la feuille portent leurs marges).
+const FEUILLE_SANS_SCENE = '/regarder.css';
 export const page = ({ cadre, marque, avecPresse, titre, description, chemin, indexable, jsonld, corps, image, partage, scripts: ceuxDeLaPage, feuilles: propres, langue = 'fr', textesDuPartage, piece = '' }) => {
   const carton = piece ? `carton p-${piece}` : '';
   const scripts = [...(ceuxDeLaPage ?? []), ...(corps.includes(LIGNE_DU_DECOMPTE_ECRITE) ? [SCRIPT_DU_DECOMPTE] : [])];
-  const feuilles = [...(/ class="regarder-quoi[" ]/.test(corps) ? [FEUILLE_DE_LA_TETE] : []), ...(carton ? [FEUILLE_DU_CARTON] : []), ...(propres ?? [])];
+  const feuilles = [...(carton ? FEUILLES_DU_CARTON : [FEUILLE_SANS_SCENE]), ...(/ class="regarder-quoi[" ]/.test(corps) ? [FEUILLE_DE_LA_TETE] : []), ...(propres ?? [])];
   const avecSonPartage = avecLePartage(corps, { partage, titre, chemin, textesDuPartage });
   const contenu = feuilles.includes('/affiche.css') ? avecSonPartage : partagerLesDessins(avecSonPartage);
   const action = pageDuGenerateurAvecLAction(chemin, marque);
@@ -276,11 +277,11 @@ export const LIGNE_DU_DECOMPTE_ECRITE = 'data-decompte="';
 // La carte d’un bar : son nom (vers sa page), son quartier et son adresse, ce qu’il dit de lui ; sur la page d’un
 // match, l’offre de la soirée ; sur « Ce soir », ses places : une phrase déjà écrite, l’heure où elle cesse d’être
 // vraie (jusqua, en ISO) et la phrase sans nombre qui la remplace alors (sinon), sauf « plus de place », vraie avec son
-// heure ; ou rien.
-export const carteDuBar = (bar, textes, { soiree = null, niveau = 4, places = null } = {}) => [
+// heure ; ou rien. rue : sous le grand numéro de son arrondissement (scene.mjs, lieux), l’adresse seule : il est déjà dit.
+export const carteDuBar = (bar, textes, { soiree = null, niveau = 4, places = null, rue = false } = {}) => [
   '<li class="regarder-carte">',
   `      <h${niveau} class="regarder-carte__nom"><a href="${cheminDuBar(bar)}">${e(bar.nom)}</a></h${niveau}>`,
-  `      <p class="regarder-carte__lieu">${e(bar.quartier)} · ${e(bar.adresse)}</p>`,
+  `      <p class="regarder-carte__lieu">${rue ? '' : `${e(bar.quartier)} · `}${e(bar.adresse)}</p>`,
   places && `      <p class="regarder-carte__places"${places.jusqua ? ` data-jusqua="${e(places.jusqua)}" data-sinon="${e(places.sinon)}"` : ''}>${e(places.phrase)}</p>`,
   atouts(bar, textes) && `      ${atouts(bar, textes)}`,
   soiree?.offre && `      ${offre(soiree.offre, textes)}`,

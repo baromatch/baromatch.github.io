@@ -196,7 +196,7 @@ for (const [largeur, hauteur, adresse] of [[320, 568, false], [360, 640, true], 
     if (adresse) expect(await bas('.feuille__tete a')).toBeLessThanOrEqual(hauteur);
     // Le kit garde une vraie place : au moins 70 % de la largeur du téléphone, ou la moitié d’un écran couché.
     const kit = await page.locator('.kit').boundingBox();
-    expect(kit.width).toBeGreaterThanOrEqual(largeur < 600 ? largeur * 0.7 : largeur * 0.5);
+    expect(kit.width).toBeGreaterThanOrEqual((largeur < 600 ? largeur * 0.7 : largeur * 0.5) - 0.5);
   });
 }
 

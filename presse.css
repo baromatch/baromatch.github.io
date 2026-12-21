@@ -43,7 +43,9 @@
 .kit .kit__film span { --x: 0; left: auto; right: 0; }
 
 .presse .scene__mots { display: flex; align-items: center; gap: 2px clamp(12px, 4.1vw, 16px); margin-top: auto; padding-top: 10px; }
-.presse .scene__bouton { margin: 0; padding-inline: clamp(18px, 6vw, 24px); font-size: clamp(1.0625rem, 4.6vw, 1.125rem); }
+/* La largeur de ces deux textes dans la vraie police (en em) : quand elle arrive, ni eux ni leur voisin ne bougent. */
+.presse .scene__bouton { min-width: min(100%, 9.995em + 2 * clamp(18px, 6vw, 24px)); margin: 0; padding-inline: clamp(18px, 6vw, 24px); font-size: clamp(1.0625rem, 4.6vw, 1.125rem); }
+.presse .feuille__tete a { min-width: min(100%, 11.26em); }
 .scene__autre { display: inline-flex; flex: 1 1 6.9em; align-items: center; min-height: 44px; color: inherit; font-size: clamp(0.875rem, 3.85vw, 0.9375rem); font-weight: 700; line-height: 1.25; overflow-wrap: normal; text-underline-offset: 4px; }
 @container scene (max-width: 22.25rem) { .presse .scene__mots { flex-wrap: wrap; } .presse .scene__autre { flex-basis: 100%; } }
 .scene__autre:hover { color: inherit; text-decoration-thickness: 2.5px; }
@@ -204,14 +206,6 @@
 
 /* Le point ambre de « Me prévenir » s’efface ici : le seul ambre de la page est « Écrire pour la presse ». */
 .entete__attente::before { display: none; }
-/* Le logo est d’emblée au milieu de sa ligne : sinon, sur une connexion lente, il descend de 7 à 10 px quand « Me prévenir » arrive.
-   --libre : ce que la ligne (--rang) laisse au-dessus et au-dessous de lui. Des marges : sa boîte, elle, reste celle des autres pages. */
-.p-presse .entete__logo { --rang: 44px; --large: 156px; --libre: calc((var(--rang) - var(--large) * 220 / 1122) / 2 - 0.02px); margin-block: calc(var(--libre) - 13px); }
-@media (min-width: 60em) { .p-presse .entete__logo { --rang: 48px; } }
-@media (max-width: 719.98px) { .p-presse .entete__logo { --large: 132px; } }
-@media (max-width: 400px) { .p-presse .entete__logo { --large: 120px; } }
-@media screen and (min-width: 22.5em) and (max-width: 44.99em) { .p-presse .entete__logo { margin-block: calc(var(--libre) - 12px) calc(var(--libre) - 6px); } }
-@media screen and (max-width: 22.49em) { .p-presse .entete__logo { margin-top: calc(var(--libre) - 12px); } }
 
 /* Un très petit écran : le bouton d’abord, puis la phrase, sous lui. */
 @media (max-width: 359.98px) { .presse__fait { order: 1; } .presse__adresse { display: inline; white-space: normal; } }

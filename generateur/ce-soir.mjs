@@ -234,7 +234,7 @@ ${affiches.map(affiche).join('\n')}
   const phraseDesBars = () => {
     if (avecBars.length) return remplir(nombreDeBars > 1 ? s.barsPluriel : s.bars, { moment: capitale(moment.moment), bars: compteParVille(soirees), match: avecBars.length > 1 ? s.unDeCesMatchs : nomCourt(avecBars[0]) });
     if (sansAucunBar) return s.aucunBar;
-    if (joues.length) return moment.sansBar;
+    if (joues.length && !fini) return moment.sansBar;
     const annonces = aVenirAvecBars.flatMap((m) => m.soirees);
     return annonces.length ? remplir(new Set(annonces.map((x) => x.bar.id)).size > 1 ? s.barsApresPluriel : s.barsApres, { bars: compteParVille(annonces) }) : s.aucunBarApres;
   };
@@ -411,7 +411,7 @@ ${lesVilles(villes.map((v) => ({ ...v, note: v.bars ? accorder(v.bars, 'bar') : 
   // La feuille, dans l’ordre du téléphone : ce soir (et le partage), la liste d’attente, les villes. À l’ordinateur, deux pages qui se
   // tiennent : les villes vont sous la plus courte (soir.css). Avec des bars, ils ont toute la page de gauche, et passent d’abord : un
   // match commencé s’y regarde encore. Sans bar, une fois tout commencé, la feuille s’ouvre sur la suite.
-  const deCeSoir = (avecBars.length ? [lesBars, sectionProchains] : suivant ? [sectionProchains, lesAutres, sectionSoirsAuBar] : [lesAutres, sectionSoirsAuBar, sectionProchains]).filter(Boolean).join('\n');
+  const deCeSoir = (avecBars.length ? [lesBars, sectionProchains] : suivant ? [sectionSoirsAuBar, sectionProchains, lesAutres] : [lesAutres, sectionSoirsAuBar, sectionProchains]).filter(Boolean).join('\n');
   const suite = avecBars.length ? [lesAutres, appelDesFans].filter(Boolean).join('\n') : appelDesFans;
   const lignesDeGauche = avecBars.length ? Infinity : autres.length + (suivant ? etApres.length + 2 : joues.length ? 0 : prochains.length) + 2 * soirsAuBar.length;
   const laFeuille = feuille({

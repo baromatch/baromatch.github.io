@@ -26,7 +26,7 @@ import { arrondissementsDe, lienVersLArrondissement, pagesDesArrondissements, pl
 import { clubsDesPages } from './clubs.mjs';
 import { quandOuTableau, sousBockDuTableau, tableauPossible } from './tableau.mjs';
 import { TEXTES_SUIVRE, cheminDeLaCompetition, clubAvecBars, competitionAvecBars, lienDeLaCompetition, lienDuClub, sectionDesPagesSuivies } from './suivre.mjs';
-import { chapitre, feuille, motsDeLaScene, rangDuMatch, scene, titreEnLignes } from './scene.mjs';
+import { chapitre, etatDuMatch, feuille, motsDeLaScene, rangDuMatch, scene, titreEnLignes } from './scene.mjs';
 import { afficheDuJour, depuisSonDebut, enChapitre, enPli, FEUILLE_DE_LA_SEMAINE, FEUILLE_DES_PILES, joursSansMatch, lignesDuJour, nappeDeLAffiche, parClubEtCompetition, parJour, piles, PLANCHE_DES_TOURS, plis, premierDuGrandJour, titreDuJour, versWhatsApp } from './semaine.mjs';
 import { corpsDeLaVille, corpsDesVilles, FEUILLES_DE_PARIS, FEUILLES_D_UNE_AUTRE_VILLE } from './villes.mjs';
 
@@ -282,8 +282,9 @@ export const fabriquerLesPages = ({
     const ligne = (m) => {
       const rang = rangDuMatch(m, { avecPage: aUnePage(m), sousUnJour: true, suite: statutDuMatch(m, textes) || (sansAucunBar ? ''
         : m.soirees.length ? ` <b class="rang__bars">${e(compteDesBars(m.soirees))}</b>` : ` · <span class="regarder-compte">${e(t.pasDeBar)}</span>`) });
-      if (m.statut || !m.heureConfirmee || m.debut > maintenant) return rang;
-      return depuisSonDebut(rang, jourDeParis(m.debut) === aujourdhui ? textes.ceSoir.scene.commence : textes.ceSoir.scene.commenceHier);
+      const etat = etatDuMatch(m, maintenant);
+      const mots = textes.ceSoir.scene;
+      return etat ? depuisSonDebut(rang, etat === 'joue' ? mots.joueA : jourDeParis(m.debut) === aujourdhui ? mots.commence : mots.commenceHier) : rang;
     };
     const [ceSoir, ...suivants] = semaine;
     // Le premier bloc : « Aujourd’hui, vendredi 23 octobre » avant 17 h, « Ce soir, … » ensuite ; quand tous les matchs

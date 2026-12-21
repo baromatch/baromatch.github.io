@@ -34,6 +34,10 @@ export const surimpression = (a, b) => hex(rvb(a).map((v, i) => (v * rvb(b)[i]) 
 const distance = (a, b) => { const [x, y] = [rvb(a), rvb(b)]; return Math.hypot(...x.map((v, i) => (v - y[i]) * [0.55, 0.75, 0.4][i])); };
 const porteUnNom = (c) => contraste(surimpression(c, CARTON), RESERVE) >= CONTRASTE_D_UN_NOM;
 const charger = (c, k) => hex(rvb(c).map((v) => v * k));
+// La lampe éclaircit le coin du haut de l’affiche, là où est le premier nom (deux-encres.css, .belle::after : 26 % d’un blanc chaud).
+// Sous elle, une encre déjà pâle (le bleu ciel du Havre) ne porte plus ce nom à 3:1 : son affiche s’en passe (.belle--pale).
+const LAMPE = [255, 248, 230];
+const palitSousLaLampe = (encre) => contraste(hex(rvb(surimpression(encre, CARTON)).map((v, i) => v * 0.74 + LAMPE[i] * 0.26)), RESERVE) < CONTRASTE_D_UN_NOM;
 
 // Les couleurs d’un club, telles que l’appli les connaît (son insigne) ; une sélection, ses bandes ; sinon rien.
 const couleursDe = (club) => {
@@ -199,7 +203,7 @@ export const afficheDuMatch = (match, { niveau = 'span', jours = 7, classe = '',
   // L’anneau du coup d’envoi : une moitié par club, dans l’encre du poster (une encre de nuit : sa seconde couleur, ou le carton).
   const vive = ({ encre, seconde }) => (luminance(encre) >= 0.02 ? encre : seconde && luminance(seconde) >= 0.02 ? seconde : CARTON);
   const anneau = eclipse ? `<svg class="anneau" viewBox="-100 -100 200 200" focusable="false"><circle r="96" fill="#0A0B10"/><g fill="none" stroke-width="7"><path d="M0-96A96 96 0 0 0 0 96" stroke="${vive(p.a)}"/><path d="M0-96A96 96 0 0 1 0 96" stroke="${vive(p.b)}"/></g></svg>` : '';
-  return `<${niveau === 'span' ? 'span' : 'div'} class="${['belle', jours !== null && classeDuJour(jours), noms.some((v) => v.lignes.length > 1) && 'belle--serree', noms.some((v) => v.large > LONG) && 'belle--longue', classe].filter(Boolean).join(' ')}">`
+  return `<${niveau === 'span' ? 'span' : 'div'} class="${['belle', jours !== null && classeDuJour(jours), noms.some((v) => v.lignes.length > 1) && 'belle--serree', noms.some((v) => v.large > LONG) && 'belle--longue', palitSousLaLampe(p.a.encre) && 'belle--pale', classe].filter(Boolean).join(' ')}">`
     + `<span class="tirage" aria-hidden="true">${plaque('a', p.a, da)}${plaque('b', p.b, db)}<span class="croisee"><svg viewBox="-1 -1 2 2" focusable="false"><circle r="1" fill="${milieu}"/></svg></span>${anneau}${chiffres}</span>`
     + `<${niveau} class="belle__noms${niveau === 'h1' ? ' regarder-titre' : ''}">${nom(noms[0])}<span class="visuellement-cache">${langue === 'en' ? ' v ' : ' – '}</span>${nom(noms[1])}${suite ? `<span class="visuellement-cache">${e(suite)}</span>` : ''}</${niveau}>`
     + `</${niveau === 'span' ? 'span' : 'div'}>`;

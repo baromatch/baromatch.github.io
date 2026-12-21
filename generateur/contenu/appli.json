@@ -41,7 +41,7 @@
       "pages": [
         "index.html"
       ],
-      "fermee": "<span>Gratuite · d’abord à Paris</span> <span>· en test sur iPhone et Android</span></p>",
+      "fermee": "<span>On t’écrit quand l’appli ouvre dans ta ville.</span> <span>Gratuite, en test sur iPhone et Android.</span></p>",
       "ouverte": "<span>Gratuite · d’abord à Paris</span> <span>· {magasins}</span></p>"
     },
     {

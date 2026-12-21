@@ -204,15 +204,15 @@ ${sem}`);
   const disques = [premier.domicile, premier.exterieur].map((club) => p.id(club));
   // Un grand soir (plus de matchs que MATCHS_DE_L_ACCUEIL) : la ligne mène aussi à tous ceux du soir, ou de la semaine.
   const aujourdhui = jourDeParis(maintenant) === jourDeParis(premier.debut);
-  const suite = duJour.length > MATCHS_DE_L_ACCUEIL ? `\n<p class="soir__suite"><a class="lien-trait" href="${aujourdhui ? '/ce-soir/' : '/matchs/'}">${e(aujourdhui ? t.tous : t.tousSemaine)}</a></p>` : '';
+  const suite = duJour.length > MATCHS_DE_L_ACCUEIL ? `<p class="soir__suite"><a class="lien-trait" href="${aujourdhui ? '/ce-soir/' : '/matchs/'}">${e(aujourdhui ? t.tous : t.tousSemaine)}</a></p>\n` : '';
   return insecables(`${p.html}
 ${halos(premier)}
 <div class="ligne" data-ligne data-jour="${jourDeParis(maintenant)}" data-coup-d-envoi="${isoDeParis(premier.debut)}" data-fin="${isoDeParis(dernier.debut + DUREE_MATCH_MS)}"${tourDuSousBock(premier)}${disques.every(Boolean) ? ` data-disques="${e(disques.join(' '))}"` : ''}>
 <p class="visuellement-cache" data-dit>${e(dit)}</p>
-<p class="ligne__match"><a class="match" href="${cheminDuMatch(premier)}"><span class="match__quand"><span data-quand>${e(capitale(jourEnLettres(premier.debut)))}</span> <time class="match__heure" datetime="${isoDeParis(premier.debut)}">${heure}</time></span> · <span class="match__nom">${nomEntier(nomDe(premier))}</span></a></p>${suite}
+<p class="ligne__match"><a class="match" href="${cheminDuMatch(premier)}"><span class="match__nom">${nomEntier(nomDe(premier))}</span> · <span class="match__quand"><time class="match__heure" datetime="${isoDeParis(premier.debut)}">${heure}</time>, <span data-quand>${e(jourEnLettres(premier.debut))}</span></span></a></p>
 <p class="ligne__bars" data-soir-phrase>${e(bars)} ${porte(lien)}</p>
 </div>
-${affiches({ donnees, montres: [premier], maintenant })}${sem}`);
+${affiches({ donnees, montres: [premier], maintenant })}${suite}${sem}`);
 };
 
 // Ce que le bloc ne fait jamais : un style en ligne ou un script qui s’exécute (la politique de sécurité de l’accueil les

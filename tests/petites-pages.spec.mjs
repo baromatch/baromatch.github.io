@@ -358,6 +358,19 @@ test('choisir : « Aucun bar ne paie pour passer devant un autre. » en affiche,
   }
 });
 
+// Du petit téléphone à la tablette debout, l’objet a sa place à lui. haut et bas : où commence et finit le carton dans sa photo (le reste est de la nuit).
+for (const [nom, chemin, haut, bas] of [['choisir', CHOISIR, 0.046, 0.961], ['capitaines', CAPITAINES, 0.076, 0.894]]) {
+  test(`${nom} : l’objet ne passe ni sous le titre ni sous la phrase, du petit téléphone à la tablette`, async ({ page }) => {
+    for (const [largeur, hauteur] of [[320, 640], [390, 664], [390, 844], [600, 960], [768, 1024], [899, 1200]]) {
+      await ouvrir(page, chemin, largeur, hauteur);
+      const [titre, phrase, photo] = await Promise.all(['h1', '.scene__phrase', '.objet-carton img'].map((s) => page.locator(`.scene ${s}`).boundingBox()));
+      expect(photo.y + haut * photo.height - (titre.y + titre.height), `${largeur} px, sous le titre`).toBeGreaterThanOrEqual(8);
+      expect(phrase.y - (photo.y + bas * photo.height), `${largeur} px, au-dessus de la phrase`).toBeGreaterThanOrEqual(8);
+      expect(photo.width, `${largeur} px, l’objet se voit`).toBeGreaterThan(largeur * 0.33);
+    }
+  });
+}
+
 test('capitaines : « Pas d’objectif, pas d’obligation, pas d’argent. » en grand, et le mail part avec l’objet que la page donne', async ({ page }) => {
   for (const [, largeur, hauteur] of FORMATS) {
     await ouvrir(page, CAPITAINES, largeur, hauteur);

@@ -197,7 +197,8 @@
       "autres": "Les autres matchs de ce soir",
       "sansBar": "Pas encore de bar sur Baromatch pour les matchs de ce soir.",
       "commence": "Le match de ce soir a commencé.",
-      "commences": "Les matchs de ce soir ont commencé."
+      "commences": "Les matchs de ce soir ont commencé.",
+      "etAussi": "Et aussi ce soir"
     },
     "jour": {
       "moment": "aujourd’hui",
@@ -206,7 +207,34 @@
       "autres": "Les autres matchs d’aujourd’hui",
       "sansBar": "Pas encore de bar sur Baromatch pour les matchs d’aujourd’hui.",
       "commence": "Le match d’aujourd’hui a commencé.",
-      "commences": "Les matchs d’aujourd’hui ont commencé."
+      "commences": "Les matchs d’aujourd’hui ont commencé.",
+      "etAussi": "Et aussi aujourd’hui"
+    },
+    "scene": {
+      "_lisezMoi": "La table de « Ce soir » (generateur/ce-soir.mjs) : les titres, une ligne d’affiche par élément ; la ligne du jour (« Lundi 21 décembre : 2 matchs à 21:00 ») ; ce que la page sait des bars, vrai au passage ; la ligne de l’accueil sous le bouton (« etat », tant que l’appli est en test).",
+      "titre": ["Les matchs", "de ce soir"],
+      "titreUn": ["Le match", "de ce soir"],
+      "titreBars": ["Où regarder", "le match ce soir"],
+      "titreRien": ["Pas de match", "ce soir."],
+      "titreFini": ["Fini pour", "ce soir."],
+      "ensemble": "{matchs} à {heure}",
+      "aLaSuite": "{matchs}, de {debut} à {fin}",
+      "prochain": "Prochain match : {jour}{heure}",
+      "aucunProchain": "Pas encore de prochain match annoncé.",
+      "leProchain": "Le prochain match",
+      "commence": "commencé",
+      "commenceHier": "commencé hier",
+      "aucunBar": "Aucun bar de Paris n’annonce encore ses matchs sur Baromatch.",
+      "aucunBarApres": "Aucun bar n’annonce encore les prochains matchs sur Baromatch.",
+      "bars": "{moment}, {bars} passe {match}.",
+      "barsPluriel": "{moment}, {bars} passent {match}.",
+      "unDeCesMatchs": "un de ces matchs",
+      "barsApres": "{bars} annonce déjà un prochain match.",
+      "barsApresPluriel": "{bars} annoncent déjà un prochain match.",
+      "voirLeBar": "Voir le bar",
+      "voirLesBars": "Voir les bars",
+      "etat": "Gratuite · d’abord à Paris · en test sur iPhone et Android",
+      "etatOuverte": "Gratuite · d’abord à Paris · {magasins}"
     },
     "demain": "Demain",
     "semaine": { "titre": "La semaine en un coup d’œil", "aide": "Un disque par match, un jour par colonne\u00a0: touche un disque pour ouvrir la page du match." },

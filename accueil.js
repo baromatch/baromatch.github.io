@@ -1,7 +1,7 @@
 /* L’accueil, à l’heure du visiteur. Le robot a écrit le prochain coup d’envoi (generateur/accueil.mjs), et la page est vraie sans
    ce script. Il dit, à la minute et tant que l’onglet est visible : la question du haut au jour du match (« Ton match passe où
-   demain ? »), « Demain 21:00 » à la place de la date entière, et le temps qui reste, imprimé au bord du sous-bock. Le coup
-   d’envoi donné, « Commencé à 21:00 » ; le soir fini (le robot n’a pas encore écrit la suite), la ligne montre les matchs du
+   demain ? »), « 21:00, demain » à la place de la date entière (au bout de sa ligne : rien ne bouge derrière), et le temps qui
+   reste, imprimé au bord du sous-bock. Le coup d’envoi donné, « 21:00, c’est commencé » ; le soir fini (le robot n’a pas encore écrit la suite), la ligne montre les matchs du
    dessous. */
 (function () {
 "use strict";
@@ -9,7 +9,6 @@ var doc = document, NB = "\u00a0", P = "Europe/Paris";
 function $(s, d) { return (d || doc).querySelector(s); }
 function f(o) { o.timeZone = P; return new Intl.DateTimeFormat("fr-FR", o); }
 function texte(el, t) { if (el && el.textContent !== t) el.textContent = t; }
-function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 var ligne = $("[data-ligne][data-coup-d-envoi]");
 if (!ligne) return;
 var envoi = Date.parse(ligne.getAttribute("data-coup-d-envoi")), fin = Date.parse(ligne.getAttribute("data-fin"));
@@ -35,11 +34,11 @@ function dire() {
   var mot = e <= 0 ? (soir ? "ce" + NB + "soir" : "") : demain || proche;
   texte(question, "Ton match passe où" + (mot && " " + mot) + NB + "?");
   if (reste <= 0) {
-    texte(quand, "Commencé à"); texte(bord, "c’est commencé"); texte(dit, "Le match de " + heure + " a commencé, heure de Paris.");
+    texte(quand, "c’est commencé"); texte(bord, "c’est commencé"); texte(dit, "Le match de " + heure + " a commencé, heure de Paris.");
     return;
   }
   var dans = e <= 1 ? duree(reste) : e + NB + "jours";
-  texte(quand, e <= 0 ? (soir ? "Ce soir" : "Aujourd’hui") : cap(demain || proche || date));
+  texte(quand, e <= 0 ? (soir ? "ce" + NB + "soir" : "aujourd’hui") : demain || proche || date);
   texte(bord, "dans " + dans);
   texte(dit, "Coup d’envoi " + (e <= 0 ? (soir ? "ce soir" : "aujourd’hui") : (demain && demain + ", ") + date) + " à " + heure + ", heure de Paris, dans " + dans + ".");
 }

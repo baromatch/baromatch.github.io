@@ -51,15 +51,15 @@ test.describe('le bloc du robot dans l’accueil de nuit', () => {
   // Les jours possibles : ce que disent la question et la ligne, lues au téléphone et à l’ordinateur, sans débordement. Un soir sans
   // match, commencé ou fini, elles parlent du prochain, avec son jour : jamais « ce soir » pour le match de demain.
   const JOURS = [
-    { nom: 'des matchs ce soir', maintenant: Date.parse('2026-10-31T17:30:00Z'), garder: (m) => jourUTC(m) !== '2026-10-31' || m.startAt === '2026-10-31T19:45:00.000Z', quand: 'Ce soir', ou: 'ce soir' },
-    { nom: 'aucun match ce soir, le prochain demain', maintenant: Date.parse('2026-10-30T21:30:00Z'), garder: (m) => jourUTC(m) !== '2026-10-30', quand: 'Demain', ou: 'demain' },
-    { nom: 'les matchs de ce soir ont commencé, le prochain demain', maintenant: Date.parse('2026-10-30T21:30:00Z'), garder: () => true, quand: 'Demain', ou: 'demain' },
-    { nom: 'le seul match de ce soir a commencé', maintenant: Date.parse('2026-10-30T21:30:00Z'), garder: (m) => jourUTC(m) !== '2026-10-30' || m.startAt === '2026-10-30T20:05:00.000Z', quand: 'Demain', ou: 'demain' },
-    { nom: 'le match de ce soir est fini', maintenant: Date.parse('2026-10-30T21:30:00Z'), garder: (m) => jourUTC(m) !== '2026-10-30' || m.startAt === '2026-10-30T18:00:00.000Z', quand: 'Demain', ou: 'demain' },
-    { nom: 'des matchs l’après-midi, aucun le soir', maintenant: Date.parse('2026-10-31T19:00:00Z'), garder: (m) => jourUTC(m) !== '2026-10-31' || m.startAt < '2026-10-31T15:00', quand: 'Demain', ou: 'demain' },
+    { nom: 'des matchs ce soir', maintenant: Date.parse('2026-10-31T17:30:00Z'), garder: (m) => jourUTC(m) !== '2026-10-31' || m.startAt === '2026-10-31T19:45:00.000Z', quand: 'ce soir', ou: 'ce soir' },
+    { nom: 'aucun match ce soir, le prochain demain', maintenant: Date.parse('2026-10-30T21:30:00Z'), garder: (m) => jourUTC(m) !== '2026-10-30', quand: 'demain', ou: 'demain' },
+    { nom: 'les matchs de ce soir ont commencé, le prochain demain', maintenant: Date.parse('2026-10-30T21:30:00Z'), garder: () => true, quand: 'demain', ou: 'demain' },
+    { nom: 'le seul match de ce soir a commencé', maintenant: Date.parse('2026-10-30T21:30:00Z'), garder: (m) => jourUTC(m) !== '2026-10-30' || m.startAt === '2026-10-30T20:05:00.000Z', quand: 'demain', ou: 'demain' },
+    { nom: 'le match de ce soir est fini', maintenant: Date.parse('2026-10-30T21:30:00Z'), garder: (m) => jourUTC(m) !== '2026-10-30' || m.startAt === '2026-10-30T18:00:00.000Z', quand: 'demain', ou: 'demain' },
+    { nom: 'des matchs l’après-midi, aucun le soir', maintenant: Date.parse('2026-10-31T19:00:00Z'), garder: (m) => jourUTC(m) !== '2026-10-31' || m.startAt < '2026-10-31T15:00', quand: 'demain', ou: 'demain' },
     // Le bloc d’hier soir, lu le lendemain (le robot est en retard) : le jour se compte de l’heure du visiteur.
-    { nom: 'le bloc d’hier, lu un soir sans match', maintenant: Date.parse('2026-10-30T21:30:00Z'), lu: Date.parse('2026-10-31T19:00:00Z'), garder: (m) => !['2026-10-31', '2026-11-01'].includes(jourUTC(m)), quand: 'Lundi', ou: 'lundi' },
-    { nom: 'le prochain plus tard dans la semaine', maintenant: Date.parse('2026-10-31T07:00:00Z'), garder: (m) => !['2026-10-31', '2026-11-01'].includes(jourUTC(m)), quand: 'Lundi', ou: 'lundi' },
+    { nom: 'le bloc d’hier, lu un soir sans match', maintenant: Date.parse('2026-10-30T21:30:00Z'), lu: Date.parse('2026-10-31T19:00:00Z'), garder: (m) => !['2026-10-31', '2026-11-01'].includes(jourUTC(m)), quand: 'lundi', ou: 'lundi' },
+    { nom: 'le prochain plus tard dans la semaine', maintenant: Date.parse('2026-10-31T07:00:00Z'), garder: (m) => !['2026-10-31', '2026-11-01'].includes(jourUTC(m)), quand: 'lundi', ou: 'lundi' },
     { nom: 'aucun match', maintenant: Date.parse('2026-10-31T07:00:00Z'), garder: () => false, quand: null, ou: 'ce soir' },
   ];
   for (const jour of JOURS) {
@@ -725,7 +725,7 @@ test.describe('l’inscription, les étiquettes « Exemple », le texte agrandi,
     // La demande a son titre, juste au-dessus d’elle, à l’écran quand on arrive du premier écran.
     await expect(page.locator('.souvenir__demande')).toHaveText('Me prévenir');
     await expect(formulaire.locator('button[type="submit"]')).toHaveText('Me prévenir');
-    await page.getByRole('link', { name: 'Me prévenir' }).click();
+    await page.getByRole('link', { name: 'Me prévenir', exact: true }).click();
     await expect(formulaire.locator('#attente-mail')).toBeInViewport();
     await expect(page.locator('.souvenir__demande')).toBeInViewport();
   });
@@ -734,7 +734,7 @@ test.describe('l’inscription, les étiquettes « Exemple », le texte agrandi,
     const envois = [];
     await page.route('https://formspree.io/**', (route) => { envois.push({ url: route.request().url(), corps: route.request().postData() }); route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }); });
     await page.goto('/');
-    await page.getByRole('link', { name: 'Me prévenir' }).click();
+    await page.getByRole('link', { name: 'Me prévenir', exact: true }).click();
     await page.locator('#attente-mail').fill('fan.invente@example.com');
     await page.locator('#attente button[type="submit"]').click();
     await expect(page.locator('#attente-retour')).toContainText('fan.invente@example.com');

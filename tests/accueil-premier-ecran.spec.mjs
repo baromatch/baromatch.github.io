@@ -118,6 +118,7 @@ for (const cas of CAS) {
 // Une heure coupée se lit de travers : « 13 » entier, « 30 » sous le bord de l’écran. À chaque hauteur de téléphone, les affiches
 // montrent leur heure entière, ou s’arrêtent avant sa première ligne ; et le bouton ambre est toujours entier.
 test('de 600 à 960 px de haut : l’heure d’une affiche est entière dans le premier écran, ou n’y paraît pas ; le bouton ambre y est entier', async ({ page: onglet }) => {
+  test.slow(); // trois largeurs, trente et une hauteurs chacune
   CAS[0].page = await CAS[0].html();
   const fautes = [];
   for (const largeur of [360, 390, 430]) {

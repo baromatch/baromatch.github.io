@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- La politique, règle par règle : tests/pour-les-bars.spec.mjs (POLITIQUE), qui donne aussi l’empreinte du style. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-aBtheI1eLbofliTxmx/1vWrAkS/IxwQc1vXPuAVMzlw='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-AZrS7nZodRFPUKH6HbxXYvVS8Cfn/8Ue+WGPY7ih4tM='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>Les soirs de match, ton bar sur Baromatch — Pour les bars</title>
 <meta name="description" content="Baromatch montre ton bar aux fans qui cherchent où regarder le match et garde leurs places. Gratuit pendant le lancement. Propose ton bar.">
 <meta name="robots" content="max-image-preview:large">
@@ -26,11 +26,11 @@
 :where(main img) { height: auto; }
 .insecable { white-space: nowrap; }
 .bandeau { position: fixed; visibility: hidden; }
-.pour-bars > :not(.scene, .contact) { animation: attendre 4s step-end; }
-@keyframes attendre { from { opacity: 0; } }
+.pour-bars[data-attente] > :not(.scene, .contact), .devanture--nuit :is(.devanture__allumee, text) { opacity: 0; }
+.heures { padding: 0; list-style: none; }
 .pour-bars :is(.scene, .nappe, .contact) { --texte: #F7F7F9; --texte-doux: rgba(247, 247, 249, 0.84); --focus: var(--ambre); color-scheme: dark; color: var(--texte); }
 .pour-bars :is(.scene, .nappe, .contact) a:not(.capsule) { color: inherit; }
-.pour-bars :is(.nappe__titre, .chap h2, .manchette) { font-size: calc(min(9vw, 4.25rem) + (1rem - 16px)); font-stretch: 100%; font-variation-settings: "opsz" 72; line-height: 0.98; letter-spacing: -0.035em; }
+.pour-bars :is(.nappe__titre, .chap h2, .manchette) { font-size: calc(min(9vw, 4.25rem, 5vw + 1rem) + (1rem - 16px)); font-stretch: 100%; font-variation-settings: "opsz" 72; line-height: 0.98; letter-spacing: -0.035em; }
 .chapo { max-width: 34rem; margin: 14px 0 0; font-size: 1.0625rem; line-height: 1.45; }
 .pour-bars .scene__fixe { display: block; padding-bottom: 20px; background: var(--nuit); animation: none; }
 .ouverture-bars__titre { margin: 8px 0 0; font-size: calc(16.4cqi + (1rem - 16px) * 2.7); line-height: 0.88; letter-spacing: -0.03em; }

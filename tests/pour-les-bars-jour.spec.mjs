@@ -1,17 +1,17 @@
-// « Pour les bars » en clair (<html class="jour">, styles.css, pour-les-bars.css) : le crème, le bleu nuit, l’ambre aux seuls
-// boutons « Proposer mon bar » et à l’envoi ; la carte « Ta salle, ce soir », les écrans de démonstration dans leurs
-// cadres et le pied de page restent de nuit. Ce qu’on vérifie ici, peint tel qu’il est : le contraste de chaque petit texte
-// sur le clair (4,5:1, mesuré par tests/outils/textes-peints.mjs, comme l’accueil), la page au repos et chacun de ses
-// états ; le bord des champs (3:1) ; le focus, bleu nuit sur le clair et ambre sur la nuit ; l’étiquette « Écran de
-// démonstration » ; la carte du formulaire blanche dès le premier affichage, avant l’arrivée de pour-les-bars.css ; et
-// le décalage au chargement, la police arrivée après le premier affichage. Le texte agrandi, axe et la politique de sécurité ont leurs tests (texte-agrandi, accessibilite et
-// pour-les-bars.spec.mjs, qui donne l’empreinte du style de la tête : le style en ligne n’a pas d’attribut style).
+// « Pour les bars », ses couleurs (« Carton, sous la lampe », 22 décembre 2026 : styles.css, carton.css, pour-les-bars.css) : la
+// nuit, le papier du programme et du formulaire, l’ambre au seul bouton « Proposer mon bar » du premier écran (et aux places de
+// la salle). Ce qu’on vérifie ici, peint tel qu’il est : le contraste de chaque petit texte sur la nuit, sur le papier et sur une
+// photo (4,5:1, tests/outils/textes-peints.mjs et pixels-peints.mjs), la page au repos et chacun de ses états ; le bord des champs
+// (3:1) ; le focus, bleu nuit sur le papier, ambre ou blanc sur la nuit ; la carte du formulaire de papier dès le premier
+// affichage, avant l’arrivée de pour-les-bars.css ; et le décalage au chargement, la police arrivée après le premier affichage.
+// Le texte agrandi, axe et la politique de sécurité ont leurs tests (texte-agrandi, accessibilite et pour-les-bars.spec.mjs, qui
+// donne l’empreinte du style de la tête : le style en ligne n’a pas d’attribut style).
 // Le serveur est simulé (page.route) : aucun test n’écrit à l’API de production.
 import { test, expect } from '@playwright/test';
 import { attendreLaPageFinie, laPoliceEstLa } from './outils/attente.mjs';
 import { lireCouleur, poser, rapport } from './outils/contraste.mjs';
 import { arreterLHorloge } from './outils/horloge.mjs';
-import { decrireLesCouples, lesCouples, mesurerLesTextes, textesTropFaibles } from './outils/textes-peints.mjs';
+import { decrireLesCouples, mesurerLesTextes, textesTropFaibles } from './outils/textes-peints.mjs';
 import { decrireLesPlusFaibles, lignesTropFaibles, lirePng, mesurerAuPixel } from './outils/pixels-peints.mjs';
 
 const PAGE = '/pour-les-bars.html';
@@ -20,14 +20,13 @@ const LARGEURS = [390, 1280];
 const DEBUT = new Date('2026-10-29T16:00:00Z').getTime();
 
 const NUIT = 'rgb(10, 11, 16)';
-const CREME = 'rgb(250, 247, 241)';
+const PAPIER = 'rgb(250, 247, 241)';
 const AMBRE = 'rgb(255, 177, 61)';
+const BLANC = 'rgb(247, 247, 249)';
 
-// Les moments de nuit de la page : la carte de la salle, le pied de page, les écrans de démonstration (la Console, les
-// téléphones, et leur pastille « Écran de démonstration » : sa couleur est vérifiée plus bas, sur sa pastille).
-const NUIT_DES_BARS = '.nuit, .pied, .capture, .telephone, .exemple, .formulaire__piege';
-
-const hex = (texte) => lireCouleur(`rgb(${[1, 3, 5].map((i) => parseInt(texte.slice(i, i + 2), 16)).join(', ')})`);
+// Ce que la mesure des textes laisse de côté : le pied, commun à tout le site (le cadre a ses tests), l’enseigne de la devanture (un dessin muet), le
+// champ piège. Les pastilles « Écran de démonstration » comptent, comme tout ce qui se lit.
+const HORS_DE_LA_MESURE = '.pied, .devanture, .formulaire__piege';
 
 const SAISIE = { '#demande-bar': 'Le Zinc des Amis', '#demande-ville': 'Paris', '#demande-nom': 'Camille Martin', '#demande-email': 'camille@lezinc.fr' };
 
@@ -96,25 +95,7 @@ const ETATS = [
   },
 ];
 
-// La lumière du match, au plus fort (la page descendue jusqu’en bas : --h à 1), en couches de couleur translucide : ce que
-// ses halos ajoutent, au pire, à ce qui est peint dessous. Sous une carte blanche, ils ne se voient pas : prendre le pire
-// partout, c’est pencher du côté de la prudence.
-const lireLaLumiere = (page) => page.evaluate(() => {
-  const lumiere = document.querySelector('.lumiere');
-  lumiere.style.setProperty('--h', '1');
-  const boite = Number(getComputedStyle(lumiere).opacity);
-  const couches = [];
-  for (const pseudo of ['::before', '::after']) {
-    const style = getComputedStyle(lumiere, pseudo);
-    for (const [, r, v, b, a] of style.backgroundImage.matchAll(/rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)/g)) {
-      const alpha = (a === undefined ? 1 : Number(a)) * Number(style.opacity) * boite;
-      if (alpha > 0) couches.push({ r: Number(r), v: Number(v), b: Number(b), a: alpha });
-    }
-  }
-  return couches;
-});
-
-test.describe('le contraste de chaque texte sur le clair, mesuré', () => {
+test.describe('le contraste de chaque texte, sur la nuit et sur le papier, mesuré', () => {
   // Une couleur faite par color-mix() (le survol de l’envoi en verre, par exemple) : le navigateur l’écrit « color(srgb r v b) »,
   // de 0 à 1, pas « rgb(…) ». Lue comme rgb, elle devenait presque noire (#010101), et un texte bleu nuit dessus tombait à
   // 1,06:1 : selon que la souris restait ou non sur le bouton après l’envoi, le test échouait au hasard.
@@ -136,26 +117,11 @@ test.describe('le contraste de chaque texte sur le clair, mesuré', () => {
         await ouvrir(page, largeur, etat.reponses);
         await etat.amener(page);
         await toutOuvrir(page);
-        const mesures = await mesurerLesTextes(page, NUIT_DES_BARS);
+        const mesures = await mesurerLesTextes(page, HORS_DE_LA_MESURE);
         expect(mesures.length).toBeGreaterThan(etat.nom === 'au repos' ? 60 : 30);
         // Le rapport de la PR : chaque couple de couleurs des petits textes, et son contraste le plus faible.
         infos.annotations.push({ type: 'contraste', description: decrireLesCouples(mesures) });
         expect(textesTropFaibles(mesures)).toEqual([]);
-
-        // Au repos, la lumière du match (deux halos, teal et indigo, derrière la page ; le halo ambre est ôté le 16 décembre : un seul ambre par écran, celui du bouton) au plus fort : chaque couple,
-        // posé sur le pire de ce qu’elle ajoute, tient encore 4,5:1.
-        if (etat.nom !== 'au repos') return;
-        const couches = await lireLaLumiere(page);
-        expect(couches, 'les halos de la lumière du match : teal et indigo, aucun ambre').toHaveLength(2);
-        const force = couches.reduce((somme, c) => somme + c.a, 0);
-        // Un lavis : tous les halos ensemble ne teintent pas de 25 % ce qui est dessous.
-        expect(force).toBeLessThan(0.25);
-        const sousLaLumiere = lesCouples(mesures).map(([cle, m]) => {
-          const fond = couches.reduce((dessous, couche) => poser(couche, dessous), hex(m.fond));
-          return { cle, quoi: m.quoi, rapport: Math.round(rapport(hex(m.texte), fond) * 100) / 100 };
-        }).sort((a, b) => a.rapport - b.rapport);
-        infos.annotations.push({ type: 'contraste, la lumière au plus fort', description: `force cumulée ${force.toFixed(3)} | ${sousLaLumiere.map((c) => `${c.rapport}:1 ${c.cle}`).join(' | ')}` });
-        expect(sousLaLumiere.filter((c) => c.rapport < 4.5).map((c) => `${c.cle} : ${c.rapport}:1 (${c.quoi})`)).toEqual([]);
       });
     }
   }
@@ -200,12 +166,9 @@ test.describe('le contraste, mesuré sur ce que le navigateur peint', () => {
       await attendreLaPageFinie(page);
       await page.waitForLoadState('networkidle');
       await toutOuvrir(page);
-      // Les volets des étapes se retournent l’un après l’autre : on les pose tous et on attend la fin du dernier, pour ne pas photographier un volet à mi-chute.
-      await page.evaluate(() => document.querySelectorAll('.etape').forEach((e) => e.classList.add('est-vu')));
-      await page.waitForTimeout(1000);
-      // Le bouton collé en bas du téléphone flotte sur la page : il est mesuré à part, pas sous les lignes de texte.
-      await page.evaluate(() => document.getElementById('collant')?.remove());
-      const mesures = await mesurerAuPixel(page, NUIT_DES_BARS);
+      // Le bandeau de l’action flotte sur la page : il est mesuré à part (plus bas), pas par-dessus les lignes de texte.
+      await page.evaluate(() => document.querySelector('.bandeau').remove());
+      const mesures = await mesurerAuPixel(page, HORS_DE_LA_MESURE);
       // Des centaines de lignes (les réponses des questions comprises) : une mesure qui n’en lit presque aucune ne prouve rien.
       expect(mesures.length).toBeGreaterThan(80);
       infos.annotations.push({ type: 'contraste peint', description: `${mesures.length} lignes ; les plus faibles : ${decrireLesPlusFaibles(mesures)}` });
@@ -214,49 +177,41 @@ test.describe('le contraste, mesuré sur ce que le navigateur peint', () => {
   }
 });
 
-test.describe('le jour posé', () => {
-  test('le crème et le bleu nuit ; la salle, les écrans et le pied de page restent de nuit, sans bande pleine largeur', async ({ page }) => {
+test.describe('la nuit et le papier', () => {
+  test('la nuit dehors et sur la table ; le papier pour ce qui se lit et ce qui s’écrit ; aucune carte dans la feuille', async ({ page }) => {
     await ouvrir(page, 1280);
     const lu = await page.evaluate(() => {
       const style = (selecteur) => getComputedStyle(document.querySelector(selecteur));
-      const salle = style('.salle-soir');
+      const deTous = (selecteur, prop) => [...document.querySelectorAll(selecteur)].map((e) => getComputedStyle(e)[prop]);
       return {
-        classe: document.documentElement.className,
+        classes: [document.documentElement.className, document.body.className],
         couleurDeLaBarre: document.querySelector('meta[name="theme-color"]').content,
         page: style('body').backgroundColor,
-        texte: style('.ouverture-bars__titre').color,
-        salle: { fond: salle.backgroundColor, texte: salle.color, decoupe: salle.clipPath, ombre: salle.boxShadow, classe: document.querySelector('.salle-soir').className },
-        pied: style('.pied').backgroundColor,
-        carte: style('.carte-formulaire').backgroundColor,
-        conditions: [...document.querySelectorAll('.conditions__liste')].map((e) => getComputedStyle(e).backgroundColor),
-        etapes: [...document.querySelectorAll('.marche__etape')].map((e) => getComputedStyle(e).backgroundColor),
+        nuits: deTous('.scene__fixe, .nappe, .contact, .pied', 'backgroundColor'),
+        blancs: deTous('h1, .nappe__titre, .nappe h3, .heure b', 'color'),
+        feuilles: deTous('main .feuille', 'backgroundColor'),
+        encre: deTous('.manchette, .chap h2, .conditions__liste h3, .questions summary, .panier__etiquette', 'color'),
+        // Rien ne fait carte dans la feuille : ni les conditions, ni les étapes, ni les questions n’ont de fond ou d’ombre.
+        cartes: [...document.querySelectorAll('main > .feuille *')].filter((e) => { const c = getComputedStyle(e); return c.backgroundColor !== 'rgba(0, 0, 0, 0)' || c.boxShadow !== 'none'; }).map((e) => `${e.tagName.toLowerCase()}.${e.className}`),
       };
     });
-    expect(lu.classe).toBe('jour');
-    expect(lu.couleurDeLaBarre).toBe('#FAF7F1');
-    expect(lu.page).toBe(CREME);
-    expect(lu.texte).toBe(NUIT);
-    // Le tableau, qui porte la salle (une seule soirée) : une carte de nuit, qui garde ses coins et ses ombres (la bande pleine
-    // largeur de « nuit » est faite pour les sections : une ombre étalée sur 100vmax et une découpe de 100vmax de chaque côté).
-    expect(lu.salle.classe).toContain('panneau');
-    expect(lu.salle.classe).not.toContain('nuit');
-    expect(lu.salle.fond).toBe(NUIT);
-    expect(lu.salle.texte).toBe('rgb(247, 247, 249)');
-    expect(lu.salle.decoupe).toBe('none');
-    expect(lu.salle.ombre).not.toMatch(/0px 0px 0px \d{3,}px/);
-    expect(lu.pied).toBe(NUIT);
-    // La carte du formulaire et les conditions : des cartes blanches sur le crème ; les trois étapes sont une liste (D4).
-    expect(lu.carte).toBe('rgb(255, 255, 255)');
-    // Les conditions sont un seul feuillet blanc (huit lignes), pas huit cartes.
-    expect(lu.conditions).toEqual(['rgb(255, 255, 255)']);
-    expect(lu.etapes, 'une liste numérotée : aucune étape n’est une carte, aucune n’a de fond').toEqual(Array(3).fill('rgba(0, 0, 0, 0)'));
+    expect(lu.classes).toEqual(['jour', 'carton']);
+    expect(lu.couleurDeLaBarre).toBe('#0A0B10');
+    expect(lu.page).toBe(NUIT);
+    // La devanture, la soirée, les outils, le kit, le formulaire, le pied : la même nuit.
+    expect(lu.nuits).toEqual(Array(6).fill(NUIT));
+    expect(new Set(lu.blancs)).toEqual(new Set([BLANC]));
+    // La question de l’absent, le programme, le formulaire : le même papier.
+    expect(lu.feuilles).toEqual(Array(3).fill(PAPIER));
+    expect(new Set(lu.encre)).toEqual(new Set([NUIT]));
+    expect(lu.cartes).toEqual([]);
   });
 
-  test('l’ambre n’est qu’aux boutons : aucun fond ambre ailleurs que sur un bouton, aucun texte ambre sur le clair', async ({ page }) => {
+  test('l’ambre n’est qu’au bouton du premier écran et aux places de la salle : aucun autre fond ambre, aucun texte ambre', async ({ page }) => {
     await ouvrir(page, 1280);
     const lu = await page.evaluate((ambre) => {
       // Le lien d’évitement est ambre (l’action du clavier), et caché hors de l’écran tant qu’il n’a pas le focus.
-      const hors = '.nuit, .pied, .bouton-nuit, .capture, .telephone, .lien-evitement';
+      const hors = '.pied, .salle, .salle-soir__legende, .lien-evitement';
       const fonds = [];
       const textes = [];
       for (const e of document.querySelectorAll('body *')) {
@@ -267,42 +222,40 @@ test.describe('le jour posé', () => {
       }
       return { fonds, textes };
     }, AMBRE);
-    // « Proposer mon bar » (en haut), seul : « Envoyer ma demande » et le bouton du bandeau sont de nuit, texte blanc (C3, 21 décembre 2026).
+    // « Proposer mon bar » (en haut), seul : « Envoyer ma demande » est de nuit, le bouton du bandeau de papier.
     expect(lu.fonds).toEqual(['a.capsule']);
     expect(lu.textes).toEqual([]);
   });
 
-  // « Proposer mon bar », survolé : les deux capsules ambre (#FFC163 au survol, le texte de nuit) et le bouton nuit de la
-  // bande des bars (la goutte de la nuit, #FFF3DA ; celle du jour, #7A4300, n’y faisait que 2,45:1). Le texte contre le fond
-  // du bouton survolé, lu dans le style et vérifié peint : le pixel du bord intérieur du bouton est bien ce fond.
-  test('« Proposer mon bar » survolé reste lisible : 4,5:1 au moins sur le fond du bouton survolé, chacun des deux', async ({ page }) => {
+  // « Proposer mon bar », survolé, dans la page (ambre, #FFC163 au survol, le texte de nuit) et dans le bandeau (de papier, blanc au
+  // survol). Le texte contre le fond du bouton survolé, lu dans le style et vérifié peint : le pixel du bord intérieur du bouton
+  // est bien ce fond.
+  test('« Proposer mon bar » survolé reste lisible : 4,5:1 au moins sur le fond du bouton survolé, dans la page et dans le bandeau', async ({ page }) => {
     await ouvrir(page, 1280);
-    // Le bouton de l’ouverture, le seul « Proposer mon bar » de la page.
-    const boutons = page.locator('main :is(.capsule, .bouton-nuit)', { hasText: 'Proposer mon bar' });
-    await expect(boutons).toHaveCount(1);
-    for (let i = 0; i < 1; i += 1) {
-      const bouton = boutons.nth(i);
-      await bouton.scrollIntoViewIfNeeded();
+    const boutons = page.locator('main .capsule, .bandeau__action', { hasText: 'Proposer mon bar' });
+    await expect(boutons).toHaveCount(2);
+    const survoler = async (bouton) => {
       await bouton.hover();
+      await page.waitForTimeout(250);
       const lu = await bouton.evaluate((e) => ({ quoi: e.className, survole: e.matches(':hover'), texte: getComputedStyle(e).color, fond: getComputedStyle(e).backgroundColor }));
       expect(lu.survole, lu.quoi).toBe(true);
       const fond = lireCouleur(lu.fond);
       expect(fond.a, `${lu.quoi} : un fond plein`).toBe(1);
       expect(rapport(poser(lireCouleur(lu.texte), fond), fond), `${lu.quoi} survolé : ${lu.texte} sur ${lu.fond}`).toBeGreaterThanOrEqual(4.5);
       const image = lirePng(await bouton.screenshot());
-      const x = 4;
-      const y = Math.floor(image.hauteur / 2);
-      const o = (y * image.largeur + x) * 4;
+      const o = (Math.floor(image.hauteur / 2) * image.largeur + 4) * 4;
       const peint = { r: image.pixels[o], v: image.pixels[o + 1], b: image.pixels[o + 2] };
       expect(peint, `${lu.quoi} : le fond peint au bord du bouton`).toEqual({ r: fond.r, v: fond.v, b: fond.b });
-    }
+    };
+    await survoler(page.locator('main .capsule', { hasText: 'Proposer mon bar' }));
+    await page.evaluate(() => document.querySelector('.conditions').scrollIntoView());
+    await expect(page.locator('.bandeau')).toHaveClass(/est-la/);
+    await survoler(page.locator('.bandeau__action'));
   });
 
-  // La carte du formulaire et le bord des champs se peignent dans le style de la tête : le formulaire s’affiche dès que son
-  // script a tourné, sans attendre pour-les-bars.css. Sans eux, il paraîtrait le temps de cette feuille en bleu nuit sur du
-  // bleu nuit (la carte et le fond des champs de la nuit, le texte du jour). Le petit verre devant « Pour les bars » aussi : son
-  // contour est blanc (translucide) dans les définitions de la page, et blanc sur du crème ne se voit pas.
-  test('avant l’arrivée de pour-les-bars.css, la carte du formulaire est blanche, ses champs bordés, le tableau de la soirée de nuit, et le contour du petit verre bleu nuit', async ({ page }) => {
+  // La carte du formulaire et le bord des champs se peignent dans le style de la tête : le formulaire s’affiche dès que son script a
+  // tourné, sans attendre pour-les-bars.css. Sans eux, il paraîtrait le temps de cette feuille en bleu nuit sur du bleu nuit.
+  test('avant l’arrivée de pour-les-bars.css : le premier écran est fini, la carte du formulaire de papier, ses champs bordés, son bouton de nuit', async ({ page }) => {
     let lacher;
     const retenue = new Promise((resoudre) => { lacher = resoudre; });
     await page.route('**/pour-les-bars.css', async (route) => { await retenue; await route.continue(); });
@@ -310,40 +263,34 @@ test.describe('le jour posé', () => {
     await page.goto(PAGE, { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#demande')).toBeVisible();
     expect(await page.evaluate(() => [...document.styleSheets].some((f) => f.href?.endsWith('/pour-les-bars.css')))).toBe(false);
-    const lu = await page.evaluate(() => {
+    const lire = () => page.evaluate(() => {
       const style = (selecteur) => getComputedStyle(document.querySelector(selecteur));
       return {
+        premierEcran: { fond: style('.scene__fixe').backgroundColor, titre: style('h1').color, taille: style('h1').fontSize, bouton: style('.ouverture-bars .capsule').backgroundColor, enseigne: [style('.devanture text').fill, style('.devanture svg').mixBlendMode] },
         carte: style('.carte-formulaire').backgroundColor,
-        champ: { fond: style('#demande-bar').backgroundColor, bord: style('#demande-bar').borderTopColor, texte: style('#demande-bar').color },
-        tableau: style('.tableau--bars').backgroundColor,
-        souligne: style('.lien-affiche').textDecorationColor,
-        contourDuVerre: [...document.querySelectorAll('#pb-verre stop')].map((arret) => getComputedStyle(arret).stopColor),
+        champ: { fond: style('#demande-bar').backgroundColor, bord: style('#demande-bar').borderTopColor, texte: style('#demande-bar').color, haut: style('#demande-bar').height },
+        envoi: { fond: style('#demande-envoyer').backgroundColor, texte: style('#demande-envoyer').color },
       };
     });
-    expect(lu.carte).toBe('rgb(255, 255, 255)');
-    expect(lu.champ).toEqual({ fond: 'rgb(255, 255, 255)', bord: 'rgba(10, 11, 16, 0.5)', texte: NUIT });
-    // La salle de démonstration est sous le tableau : son style arrive avec la feuille. Le tableau, lui, est au premier écran.
-    expect(lu.tableau).toBe(NUIT);
-    expect(lu.souligne).toBe('rgba(10, 11, 16, 0.4)');
-    expect(lu.contourDuVerre, 'les deux arrêts du dégradé du contour').toEqual([NUIT, NUIT]);
-    // Et peint : le petit verre du surtitre (24 px) a son contour sombre sur le crème, pas blanc ; son pixel le plus sombre
-    // fait 7:1 au moins contre le crème (le liquide ambre, lui, s’arrête à 3:1).
-    const verre = lirePng(await page.locator('.etiquette svg').first().screenshot());
-    const creme = { r: 250, v: 247, b: 241, a: 1 };
-    let contraste = 1;
-    for (let i = 0; i < verre.pixels.length; i += 4) {
-      contraste = Math.max(contraste, rapport({ r: verre.pixels[i], v: verre.pixels[i + 1], b: verre.pixels[i + 2], a: 1 }, creme));
-    }
-    expect(contraste, 'le pixel le plus sombre du petit verre, contre le crème').toBeGreaterThanOrEqual(7);
+    const avant = await lire();
+    expect(avant).toEqual({
+      premierEcran: { fond: NUIT, titre: BLANC, taille: avant.premierEcran.taille, bouton: AMBRE, enseigne: ['rgb(20, 21, 31)', 'multiply'] },
+      carte: PAPIER,
+      champ: { fond: 'rgb(255, 255, 255)', bord: 'rgba(10, 11, 16, 0.5)', texte: NUIT, haut: '58px' },
+      envoi: { fond: NUIT, texte: BLANC },
+    });
     lacher();
     await attendreLaPageFinie(page);
+    // Et la feuille n’y change rien.
+    expect(await lire()).toEqual(avant);
   });
 });
 
-// Des éléments qui prennent le focus sur le clair : un de chaque sorte (le bouton, les liens, les champs, la case, les questions).
-// L’en-tête et le pied sont ceux de la navigation « les matchs d’abord » (generateur/cadre.mjs) : une entrée du menu, sur
-// le clair ; un lien du plan du site, dans le pied de nuit (plus bas).
-const FOCUS_DU_CLAIR = ['.ouverture-bars .capsule', '.lien-affiche', '.menu__lien', '#demande-bar', '#demande-ville', '#demande-accord', '.questions summary', '.conditions__liste a', '.formulaire__ailleurs a'];
+// Des éléments qui prennent le focus : un de chaque sorte, sur le papier (le contour y est de nuit), puis sur la nuit (blanc sur la
+// scène, comme toutes les scènes de carton.css ; ambre ailleurs).
+const FOCUS_DU_PAPIER = ['#demande-bar', '#demande-ville', '#demande-accord', '.questions summary', '.conditions__liste a', '.formulaire__ailleurs a'];
+const FOCUS_DE_LA_SCENE = ['.ouverture-bars .capsule', '.ouverture-bars__langue a'];
+const FOCUS_DE_LA_NUIT = ['.menu__lien', '#salle-jouer', '#salle-places .pas__bouton--plus', '.kit__lien', '.pied__plan a'];
 
 test.describe('le bord des champs, le focus', () => {
   // WCAG 1.4.11 : le bord d’un champ se voit à 3:1 au moins contre ce qui l’entoure (la carte) et contre son fond.
@@ -362,7 +309,7 @@ test.describe('le bord des champs, le focus', () => {
       })));
     expect(champs.map((c) => c.nom)).toEqual(['demande-bar', 'demande-nom', 'demande-email', 'demande-ville', 'demande-courriel-texte']);
     for (const c of champs) {
-      expect(c.largeur, c.nom).toBe('1px');
+      expect(parseFloat(c.largeur), c.nom).toBeGreaterThanOrEqual(1);
       const carte = lireCouleur(c.carte);
       const bord = poser(lireCouleur(c.bord), carte);
       expect(rapport(bord, carte), `${c.nom} : ${c.bord} sur la carte ${c.carte}`).toBeGreaterThanOrEqual(3);
@@ -370,9 +317,9 @@ test.describe('le bord des champs, le focus', () => {
     }
   });
 
-  // Le contour du focus (2 px, décalé de 3) se voit à 3:1 au moins contre le fond qui l’entoure : bleu nuit sur le clair,
-  // ambre sur la nuit (la carte de la salle, le pied de page).
-  test('le focus au clavier se voit : du bleu nuit sur le clair, de l’ambre sur la nuit, à 3:1 au moins', async ({ page }) => {
+  // Le contour du focus (2 px au moins) se voit à 3:1 au moins contre le fond qui l’entoure : bleu nuit sur le papier, blanc sur la
+  // scène, ambre sur la nuit.
+  test('le focus au clavier se voit : du bleu nuit sur le papier, du blanc sur la scène, de l’ambre sur la nuit, à 3:1 au moins', async ({ page }) => {
     await ouvrir(page, 1280, reponse(201, { ok: true }));
     await expect(page.locator('#salle-jouer')).toBeEnabled();
     const lire = async (selecteur) => {
@@ -391,23 +338,17 @@ test.describe('le bord des champs, le focus', () => {
       const fond = lu.fonds.reverse().reduce((dessous, dessus) => poser(lireCouleur(dessus), dessous), { r: 255, v: 255, b: 255, a: 1 });
       return { ...lu, fond: `rgb(${Math.round(fond.r)}, ${Math.round(fond.v)}, ${Math.round(fond.b)})` };
     };
-    const SOMBRE = ['#salle-jouer', '#salle-places .pas__bouton--plus', '.pied__plan a'];
-    for (const selecteur of FOCUS_DU_CLAIR) {
-      const lu = await lire(selecteur);
-      expect(lu.visible, `${selecteur} : :focus-visible`).toBe(true);
-      expect([lu.style, lu.largeur, lu.couleur], selecteur).toEqual(['solid', 2, NUIT]);
-      expect(rapport(lireCouleur(lu.couleur), lireCouleur(lu.fond)), `${selecteur} sur ${lu.fond}`).toBeGreaterThanOrEqual(3);
-    }
-    for (const selecteur of SOMBRE) {
-      const lu = await lire(selecteur);
-      expect(lu.visible, `${selecteur} : :focus-visible`).toBe(true);
-      expect([lu.style, lu.largeur], selecteur).toEqual(['solid', 2]);
-      expect(lu.couleur, selecteur).toBe(AMBRE);
-      expect(rapport(lireCouleur(lu.couleur), lireCouleur(lu.fond)), `${selecteur} sur ${lu.fond}`).toBeGreaterThanOrEqual(3);
+    for (const [liste, largeur, couleur] of [[FOCUS_DU_PAPIER, 2, NUIT], [FOCUS_DE_LA_SCENE, 3, BLANC], [FOCUS_DE_LA_NUIT, 2, AMBRE]]) {
+      for (const selecteur of liste) {
+        const lu = await lire(selecteur);
+        expect(lu.visible, `${selecteur} : :focus-visible`).toBe(true);
+        expect([lu.style, lu.largeur, lu.couleur], selecteur).toEqual(['solid', largeur, couleur]);
+        expect(rapport(lireCouleur(lu.couleur), lireCouleur(lu.fond)), `${selecteur} sur ${lu.fond}`).toBeGreaterThanOrEqual(3);
+      }
     }
   });
 
-  test('le résumé des erreurs, qui prend le focus à l’envoi, a un contour bleu nuit sur la carte blanche', async ({ page }) => {
+  test('le résumé des erreurs, qui prend le focus à l’envoi, a un contour bleu nuit sur le papier', async ({ page }) => {
     await ouvrir(page, 1280);
     await page.fill('#demande-email', 'camille@');
     await page.clock.fastForward(3000);
@@ -418,22 +359,21 @@ test.describe('le bord des champs, le focus', () => {
     expect(contour).toEqual({ visible: true, couleur: NUIT, style: 'solid' });
   });
 
-  // Chaque contour de focus du clair suit --focus, la variable de styles.css (comme l’accueil) : le bleu nuit du jour vient de
-  // là, et nulle part ailleurs. Une couleur témoin posée sur --focus (style de <html>, plus fort que la classe « jour »)
-  // doit se retrouver sur chacun, puis sur le résumé des erreurs : un contour peint en dur (l’ambre, ou --texte) ne la prend
-  // pas. Le résumé se lit après un envoi refusé, qui marque aussi la case en erreur (son contour est alors celui de l’erreur).
-  test('chaque contour de focus du clair suit la variable --focus, le résumé des erreurs compris', async ({ page }) => {
+  // Chaque contour de focus suit --focus, la variable de styles.css (comme l’accueil). Une couleur témoin posée sur --focus, sur
+  // l’élément même, doit se retrouver sur son contour : un contour peint en dur (l’ambre, ou --texte) ne la prend pas. Le résumé des
+  // erreurs se lit après un envoi refusé. La scène, elle, a son blanc (carton.css).
+  test('chaque contour de focus, sur le papier et sur la nuit, suit la variable --focus ; le résumé des erreurs compris', async ({ page }) => {
     await ouvrir(page, 1280);
+    await expect(page.locator('#salle-jouer')).toBeEnabled();
     const TEMOIN = 'rgb(1, 2, 3)';
-    const lireLesContours = (selecteurs) => page.evaluate(({ liste, temoin }) => {
-      document.documentElement.style.setProperty('--focus', temoin);
-      return liste.map((selecteur) => {
-        const e = document.querySelector(selecteur);
-        e.focus();
-        return `${selecteur} : ${e.matches(':focus-visible') ? getComputedStyle(e).outlineColor : 'sans :focus-visible'}`;
-      });
-    }, { liste: selecteurs, temoin: TEMOIN });
-    expect(await lireLesContours(FOCUS_DU_CLAIR)).toEqual(FOCUS_DU_CLAIR.map((selecteur) => `${selecteur} : ${TEMOIN}`));
+    const lireLesContours = (selecteurs) => page.evaluate(({ liste, temoin }) => liste.map((selecteur) => {
+      const e = document.querySelector(selecteur);
+      e.style.setProperty('--focus', temoin);
+      e.focus();
+      return `${selecteur} : ${e.matches(':focus-visible') ? getComputedStyle(e).outlineColor : 'sans :focus-visible'}`;
+    }), { liste: selecteurs, temoin: TEMOIN });
+    const tous = [...FOCUS_DU_PAPIER, ...FOCUS_DE_LA_NUIT];
+    expect(await lireLesContours(tous)).toEqual(tous.map((selecteur) => `${selecteur} : ${TEMOIN}`));
     await page.fill('#demande-email', 'camille@');
     await page.clock.fastForward(3000);
     // Entrée dans un champ : l’envoi au clavier, donc un focus qui se voit.

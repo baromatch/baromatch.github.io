@@ -92,6 +92,9 @@ async function pret(page) {
 // Amène chaque image paresseuse affichée à l’écran, une à une, et attend qu’elle soit chargée (pas de minuterie à
 // deviner : c’est l’image qui dit qu’elle est là), puis remonte. Une image cachée à cette largeur n’est pas touchée.
 async function parcourir(page) {
+  // Les écrans de la porte et de la Console entrent dans la page à leur approche : eux d’abord, la liste des images est alors finie.
+  await page.locator('#outils').scrollIntoViewIfNeeded();
+  await expect(page.locator('.outil__ecran img')).toHaveCount(4);
   for (const image of await page.locator('main img[loading="lazy"]').all()) {
     if (!(await image.isVisible())) continue;
     await image.scrollIntoViewIfNeeded();

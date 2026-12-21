@@ -176,7 +176,7 @@ a.jeton:is(:hover, :focus-visible, :active) { transform: translateY(-7%); }
   :is(.p-club, .p-competition) .rang__quand { grid-row: 1; }
   :is(.p-club, .p-competition) .rang > :is(.insigne, .insignes) { grid-area: 1 / 2; }
   :is(.p-club, .p-competition) .rang .rang__match { grid-area: 2 / 1 / auto / -1; }
-  .p-club .rang--affiche .rang__affiche { grid-area: auto / 1 / auto / -1; width: 148px; }
+  .p-club .rang--affiche .rang__affiche { grid-area: auto / 1 / auto / -1; width: 148px; margin-top: 14px; }
   .p-club .rang--affiche .rang__quand, .p-club .rang--affiche .rang__match { grid-area: auto / 1 / auto / -1; }
   .date { font-size: 1.125rem; }
   .date b { font-size: 3.5rem; }

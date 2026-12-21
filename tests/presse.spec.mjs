@@ -117,7 +117,7 @@ test('les écrans et le film : cinq écrans d’aujourd’hui chargés tard, cha
   for (const [i, nom] of ['ce-soir', 'carte-recherche', 'bar', 'ta-soiree', 'tu-y-es'].entries()) {
     const ecran = ecrans[i];
     expect(ecran.src).toBe(`/img/appli/${nom}-300.webp`);
-    expect(ecran.srcset).toBe(`/img/appli/${nom}-300.webp 300w, /img/appli/${nom}-600.webp 600w`);
+    expect(ecran.srcset).toBe(`/img/appli/${nom}-300.webp 300w, /img/appli/${nom}-400.webp 400w, /img/appli/${nom}-600.webp 600w`);
     expect(ecran.paresseuse, nom).toBe(true);
     expect(ecran.etiquette, nom).toBe('Écran de démonstration');
     // Le fichier téléchargé porte lui-même « Écran de démonstration » (le test suivant le vérifie dans l’image).
@@ -190,6 +190,43 @@ test.describe('les écrans à télécharger', () => {
 
 // Écrire : les deux boutons vont à l’adresse de marque.json, sans phrase qui la redise ; la phrase de secours la donne
 // en toutes lettres. Sous les écrans, un autre format ou une plus grande taille se demande à la même adresse.
+// Chaque écran se charge à la taille de son cadre (21 décembre 2026). Son écran fait au plus 196 px de large, à toute
+// taille de texte (le cadre plafonne à 206 px) : à 2 points par pixel, 392 px, d’où le fichier de 400 px, et non celui
+// de 600 (sur un réseau lent, Chromium charge les images paresseuses de plus loin : les cinq partaient en 600 px,
+// 161 Ko). Au téléphone de Lighthouse (412 px, 1,75 point par pixel), celui de 400 aussi ; à 3 points par pixel,
+// celui de 600 ; à l’ordinateur, celui de 300. La miniature du kit, haute de 34 à 40 px, a son fichier de 56 px (1,5 Ko), et non
+// l’écran « Ce soir » de 300 px (15 Ko) : l’écran entier ne se charge qu’une fois, dans son cadre.
+test('chaque écran à la taille de son cadre : 400 px au téléphone, 600 à 3 points par pixel, 300 à l’ordinateur ; la miniature du kit à 56 px', async ({ browser }) => {
+  const NOMS = ['ce-soir', 'carte-recherche', 'bar', 'ta-soiree', 'tu-y-es'];
+  for (const [vue, attendu] of [
+    [{ viewport: { width: 412, height: 823 }, deviceScaleFactor: 1.75, isMobile: true, hasTouch: true }, 400],
+    [{ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, 400],
+    [{ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }, 600],
+    [{ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 }, 300],
+  ]) {
+    const contexte = await browser.newContext(vue);
+    const page = await contexte.newPage();
+    const demandes = [];
+    page.on('request', (requete) => { if (requete.url().includes('/img/appli/')) demandes.push(new URL(requete.url()).pathname); });
+    await page.goto(PAGE);
+    const ecrans = page.locator('#ecrans ~ .presse__ecrans img');
+    await expect(ecrans).toHaveCount(5);
+    for (let i = 0; i < 5; i += 1) {
+      await ecrans.nth(i).scrollIntoViewIfNeeded();
+      await expect.poll(() => ecrans.nth(i).evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
+    }
+    const choisis = await ecrans.evaluateAll((images) => images.map((img) => new URL(img.currentSrc).pathname));
+    expect(choisis, `${vue.viewport.width} px, ${vue.deviceScaleFactor}×`).toEqual(NOMS.map((nom) => `/img/appli/${nom}-${attendu}.webp`));
+    const miniature = page.locator('.fiche__kit li').nth(1).locator('img');
+    expect(await miniature.evaluate((img) => new URL(img.currentSrc).pathname)).toBe('/img/appli/ce-soir-56.webp');
+    // Assez de points pour la miniature : sa largeur affichée, à ce nombre de points par pixel, tient dans 56 px.
+    expect(await miniature.evaluate((img) => img.getBoundingClientRect().width * devicePixelRatio)).toBeLessThanOrEqual(56);
+    // Chaque fichier une fois, et rien d’autre que la miniature et les cinq écrans à cette taille.
+    expect(demandes.toSorted()).toEqual(['/img/appli/ce-soir-56.webp', ...NOMS.map((nom) => `/img/appli/${nom}-${attendu}.webp`)].toSorted());
+    await contexte.close();
+  }
+});
+
 test('le contact presse : l’adresse de marque.json, et un autre format des écrans sur demande', async ({ page }) => {
   await page.goto(PAGE);
   await expect(page.locator('#contact + ul.presse__ecrire')).toHaveCount(1);

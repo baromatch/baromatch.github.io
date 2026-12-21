@@ -128,8 +128,9 @@ body > .pied { position: relative; z-index: 2; }
 /* Le bouton du geste (20:15), à sa taille avant la feuille du récit. */
 .tenir { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; margin-top: 16px; min-height: 56px; padding: 0 clamp(10px, 11vw - 24px, 26px); border: 2px solid var(--texte); border-radius: 999px; background: transparent; color: var(--texte); font: inherit; font-size: clamp(0.9rem, 4.35vw, 1.0625rem); font-weight: 800; line-height: 1.15; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 
-/* Au repos d’emblée : la feuille du récit ne fait rien bouger en arrivant. */
+/* Au repos d’emblée : la feuille du récit ne fait rien bouger en arrivant ; l’image de 21:00 vient avec elle. */
 .toi { opacity: 0; }
+.salle { display: none; }
 .tenir__liq { transform: scaleX(0); }
 
 /* Le cadre du film « L’album », posé avant la feuille du récit. */

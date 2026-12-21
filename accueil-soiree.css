@@ -128,7 +128,7 @@
 .soiree > :not(.ciel) { position: relative; z-index: 1; }
 
 /* 21:00 : l’intérieur du bar. Fixe, une grande image sous les mots : l’écran, les tabourets, le sous-bock. */
-.salle { margin: 14px 0 0; }
+.salle { display: block; margin: 14px 0 0; }
 .salle picture { display: contents; }
 .salle img { display: block; width: 100%; height: auto; aspect-ratio: 13 / 17; object-fit: cover; object-position: 50% 0; border-radius: 2px; }
 @media (min-aspect-ratio: 1/1) { .salle img { aspect-ratio: 16 / 10; } }

@@ -56,6 +56,8 @@
 .prochain .compte__volets { display: flex; flex-wrap: wrap; align-items: end; }
 .prochain .compte small { flex: 1 0 100%; width: auto; min-width: 0; color: rgba(247, 247, 249, 0.84); font-size: 0.8125rem; font-weight: 600; white-space: nowrap; }
 .prochain__match { margin: 0; color: rgba(247, 247, 249, 0.84); font-size: 0.9375rem; line-height: 1.25; }
+.prochain__match a { position: relative; }
+.prochain__match a::after { content: ""; position: absolute; inset: -12px 0; }
 .prochain__match :is(a, strong) { display: block; margin-bottom: 3px; color: var(--blanc-nuit); font-size: 1.3125rem; font-weight: 800; font-stretch: 86%; line-height: 1.02; letter-spacing: -0.02em; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .p-arrondissement .scene__mots { container-type: inline-size; }
 @container (max-width: 15rem) { .prochain { grid-template-columns: minmax(0, 1fr); } }

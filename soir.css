@@ -85,7 +85,7 @@
 .feuille--suite .chap { margin-top: 0; padding-top: 12px; }
 .feuille--suite .chap h2 { border-top: 0; }
 .p-soir .chap__corps > p { margin: 14px 0 0; }
-.nappe--semaine .nappe__titre { font-size: clamp(2.75rem, 13vw, 5rem); }
+.nappe--semaine .nappe__titre { font-size: min(clamp(2.75rem, 13vw, 5rem), 19vw); }
 .nappe--semaine .piles { --c: 24vw; row-gap: 18px; margin-top: 26px; }
 .nappe--semaine .nappe__note { margin-top: 22px; font-size: 1.125rem; }
 .nappe--semaine .nappe__note a { display: inline-flex; align-items: center; min-height: 48px; color: var(--blanc-nuit); font-weight: 700; text-underline-offset: 5px; }

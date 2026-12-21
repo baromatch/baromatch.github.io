@@ -114,8 +114,7 @@ section:has(> .pli--chap) + .regarder-retour { border-top: 0; }
   .date__h { grid-template-columns: minmax(0, 1fr); }
   .date__h b { grid-area: auto; font-size: 5rem; }
   .date__h span { grid-column: 1; }
-  .date--affiche { display: block; }
-  .date__affiche { width: min(100%, 220px); }
+  .date__affiche { grid-column: 1 / -1; grid-row: 2; justify-self: start; width: min(100%, 220px); }
 }
 /* À l’ordinateur */
 @media (min-width: 900px) {
@@ -133,8 +132,8 @@ section:has(> .pli--chap) + .regarder-retour { border-top: 0; }
   .p-semaine .scene__fixe { padding-bottom: 28px; }
   .date { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-auto-rows: auto; column-gap: 72px; align-items: start; margin-top: 52px; padding-top: 0; border-top: 4px solid var(--nuit); }
   .semaine__compte + .date { margin-top: 8px; border: 0; }
-  .date__h, .date--affiche .date__h { grid-column: 1; column-gap: 18px; min-height: 0; margin: 0; padding: 24px 0 0; border: 0; font-size: 2rem; }
-  .date__h b { font-size: 11rem; }
+  .date__h, .date--affiche .date__h { grid-column: 1; column-gap: 18px; min-height: 0; margin: 0; padding: 24px 0 0; border: 0; font-size: min(2rem, 3.6cqi); }
+  .date__h b { font-size: min(11rem, 17.5cqi); }
   .date__affiche { grid-area: 2 / 1; align-self: start; width: min(100%, 272px); margin: 30px 0 0 8px; }
   .date > :is(.rangs, p) { grid-column: 2; }
   .date--affiche > .rangs { grid-column: 2; grid-row: 1 / span 3; }

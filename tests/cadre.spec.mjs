@@ -377,8 +377,11 @@ test.describe('les clubs du pied de page', () => {
     }
     const cadre = lireLeCadre();
     // L’insigne que la page dessine elle-même suit son fond, le jour (« sl0 ») ; celui du pied reste de nuit (« sn0 »).
-    const pages = pagesHtml(site.pages).filter((p) => / id="ib-f-as-monaco-small-sl0-field"/.test(p.contenu));
-    expect(pages.map((p) => p.chemin)).toEqual(expect.arrayContaining(['/matchs/club/monaco/', '/matchs/', '/matchs/club/nice/']));
+    // Depuis le 21 décembre 2026, la page d’un club dessine le sien en grand, à l’encre sur le carton : sans identifiant.
+    const pages = pagesHtml(site.pages);
+    const dessinent = pages.filter((p) => / id="ib-f-as-monaco-small-sl0-field"/.test(p.contenu));
+    expect(dessinent.map((p) => p.chemin)).toEqual(expect.arrayContaining(['/matchs/', '/matchs/monaco-lens-2026-10-30/', '/matchs/nice-monaco-2026-11-01/']));
+    // Le même pied et des identifiants uniques, sur chaque page de ce site, celles-là comme les autres.
     for (const p of pages) {
       expect(p.contenu.match(PIED)[0], p.chemin).toBe(pied(cadre, { marque: MARQUE, chemin: p.chemin, langue: p.langue ?? 'fr' }));
       const ids = [...p.contenu.matchAll(/ id="([^"]+)"/g)].map(([, id]) => id);
@@ -533,7 +536,7 @@ test.describe('la ligne d’état du pied de page suit marque.json', () => {
 
   test('l’appli ouverte : la phrase de l’appli ouverte, et aucune ligne tant qu’elle n’est pas écrite', async () => {
     const cadre = lireLeCadre();
-    const ouverte = { ...MARQUE, appli: { ouverte: true, android: 'https://magasin.exemple/baromatch-android', iphone: '' } };
+    const ouverte = { ...MARQUE, appli: { ouverte: true, android: 'https://play.google.com/store/apps/details?id=fr.baromatch.exemple', iphone: '' } };
     expect(pied(cadre, { marque: ouverte })).not.toContain('pied__etat');
     expect(pied(cadre, { marque: MARQUE })).toContain(`<p class="pied__etat">${TEXTES.pied.etat.fermee}</p>`);
     const avecPhrase = { ...cadre, textes: { ...cadre.textes, pied: { ...cadre.textes.pied, etat: { ...cadre.textes.pied.etat, ouverte: 'Ouvert à Paris' } } } };
@@ -547,11 +550,11 @@ test.describe('la ligne d’état du pied de page suit marque.json', () => {
   // Baromatch arrive », ni dans l’en-tête, ni dans le pied (« Proposer mon bar » reste). Les mots qui le remplaceront
   // reviennent au propriétaire ; d’ici là, rien plutôt qu’une phrase devenue fausse.
   test('l’appli ouverte : plus de « Préviens-moi » dans l’en-tête ni dans le pied, sur les pages du générateur comme sur celles écrites à la main', async () => {
-    const ouverte = { ...MARQUE, appli: { ouverte: true, android: 'https://magasin.exemple/baromatch-android', iphone: '' } };
+    const ouverte = { ...MARQUE, appli: { ouverte: true, android: 'https://play.google.com/store/apps/details?id=fr.baromatch.exemple', iphone: '' } };
     const attente = `${TEXTES.action}${TEXTES.actionSuite}`;
     const { pages } = await construireEnMemoire({ source: `scenario:${SCENARIO}`, maintenant: MAINTENANT_DU_SCENARIO, racine, contenu: { ...contenuDuScenario(), marque: ouverte } });
     const generees = pagesHtml(pages);
-    expect(generees.some((p) => p.contenu.includes('magasin.exemple/baromatch-android')), 'les pages disent « Réserve ta place dans l’appli »').toBe(true);
+    expect(generees.some((p) => p.contenu.includes('play.google.com/store/apps/details?id=fr.baromatch.exemple')), 'les pages disent « Réserve ta place dans l’appli »').toBe(true);
     const ecrites = PAGES_DU_CADRE.map((p) => ({ chemin: p.chemin, contenu: pageAvecLeCadre(lire(p.fichier), p, { marque: ouverte }) }));
     for (const p of [...generees, ...ecrites]) {
       expect(actionDe(p.contenu), `${p.chemin} : l’action de l’en-tête`).toBeNull();
@@ -619,7 +622,7 @@ for (const [nom, chemin] of [['la nuit (CGU)', '/cgu.html'], ['le jour (accueil)
       // Les bords : le seul trait qui dessine un composant est celui du bandeau du bas, au téléphone, une fois le rang
       // sorti de l’écran (son haut, contre la page) ; à l’ordinateur, le menu n’a aucun bord.
       if (largeur === 390) {
-        await page.evaluate(() => window.scrollTo(0, document.querySelector('.menu').getBoundingClientRect().bottom + scrollY + 40));
+        await page.evaluate(() => window.scrollTo({ top: document.querySelector('.menu').getBoundingClientRect().bottom + scrollY + 40, behavior: 'instant' }));
         await page.evaluate(() => new Promise((suite) => { requestAnimationFrame(() => requestAnimationFrame(suite)); }));
         expect(await page.evaluate(() => getComputedStyle(document.querySelector('.menu__liste')).position)).toBe('fixed');
       }
@@ -869,9 +872,9 @@ test.describe('le pied de page : le sous-bock, ses plis, son bas', () => {
       for (const zone of ['0px', '34px']) {
         const lu = await page.evaluate(async (z) => {
           document.documentElement.style.setProperty('--zone-basse', z);
-          window.scrollTo(0, document.documentElement.scrollHeight);
+          window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
           await new Promise((suite) => { requestAnimationFrame(() => requestAnimationFrame(suite)); });
-          window.scrollTo(0, document.documentElement.scrollHeight);
+          window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
           const droits = [...document.querySelectorAll('.pied__legal p')].pop();
           const liste = document.querySelector('.menu__liste');
           return {
@@ -896,12 +899,12 @@ test.describe('le pied de page : le sous-bock, ses plis, son bas', () => {
       await ouvrir(page, chemin, 390, 844);
       await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
       await page.evaluate(() => document.fonts.ready);
-      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
       // Sur « Pour les bars », un observateur laisse la place au bandeau une image ou deux après le défilement : on lit
       // une fois le bandeau posé.
       await expect(page.locator('.menu__liste'), 'le bandeau est fixé').toHaveCSS('position', 'fixed');
       const lu = await page.evaluate(async () => {
-        window.scrollTo(0, document.documentElement.scrollHeight);
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
         await new Promise((suite) => { requestAnimationFrame(() => requestAnimationFrame(suite)); });
         const droits = [...document.querySelectorAll('.pied__legal p')].pop().getBoundingClientRect();
         const liste = document.querySelector('.menu__liste');

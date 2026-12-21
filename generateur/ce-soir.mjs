@@ -39,7 +39,7 @@ export const PROCHAINS = 8;
 export const SOIRS_AU_BAR = 3;
 export const BARS_PAR_SOIR = 5;
 // La semaine en piles de disques : au plus ce nombre de disques par jour, puis « +n » vers la semaine.
-export const DISQUES_PAR_JOUR = 4;
+export const DISQUES_PAR_JOUR = 3;
 
 const remplir = (texte, valeurs) => texte.replace(/\{(\w+)\}/g, (_, cle) => valeurs[cle] ?? '');
 const nomCourt = (m) => `${m.domicile.court} – ${m.exterieur.court}`;
@@ -214,7 +214,7 @@ ${villes.map((v) => `    ${ligneDeListe(e(remplir(textes.ville.titre, { ville: v
   const piles = joursDeLaSemaine.map((d) => {
     const jourIso = d.toISOString().slice(0, 10);
     const matchs = donnees.matchs.filter((m) => m.debut + DUREE_MATCH_MS > maintenant && jourDeParis(m.debut) === jourIso && !m.statut && aUnePage(m)).sort(parDebut);
-    const disques = matchs.map((m) => ({ m, dessin: insigne(m.domicile, { taille: 32, fond: 'light' }) || insigne(m.exterieur, { taille: 32, fond: 'light' }) })).filter((x) => x.dessin);
+    const disques = matchs.map((m) => ({ m, dessin: insigne(m.domicile, { taille: 30, fond: 'light' }) || insigne(m.exterieur, { taille: 30, fond: 'light' }) })).filter((x) => x.dessin);
     return { d, matchs, disques };
   });
   const jourCourt = (d) => new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', weekday: 'short' }).format(d);

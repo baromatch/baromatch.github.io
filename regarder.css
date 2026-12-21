@@ -553,8 +553,13 @@
 .regarder-semaine__jour{ display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: 46px; }
 .regarder-semaine__pile{ display: flex; flex-direction: column-reverse; align-items: center; margin: 0; padding: 0; list-style: none; }
 .regarder-semaine__pile a{ display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 44px; height: 44px; border-radius: 50%; }
-.regarder-semaine__pile svg{ display: block; width: 32px; height: 32px; }
+.regarder-semaine__pile svg{ display: block; width: 30px; height: 30px; }
 .regarder-semaine__plus{ font-size: 0.875rem; font-weight: 750; text-decoration: none; }
 .regarder-semaine__nom{ margin-top: 6px; padding-top: 6px; width: 100%; border-top: 2px solid var(--texte); font-size: 0.8125rem; font-weight: 750; text-align: center; white-space: nowrap; }
 .regarder-semaine__pile a:hover{ background: var(--fond-releve); }
 @media (min-width: 1024px){ .regarder-semaine__jour{ width: 64px; } .regarder-semaine__jours{ justify-content: space-between; } }
+/* À l'ordinateur, le bouton de la tête passe sous la phrase, au bord gauche, hors de l'ombre de la carte (verdict D5). */
+@media (min-width: 1024px){
+  .regarder-tete:has(> .tableau) > .regarder-quoi{ flex-direction: column; align-items: flex-start; gap: 14px; }
+  .regarder-tete:has(> .tableau) > .regarder-quoi .regarder-quoi__texte{ flex: none; max-width: 30rem; }
+}

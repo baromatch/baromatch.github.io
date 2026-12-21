@@ -2,11 +2,9 @@
    porte une étiquette de carton ; sur la feuille, une pièce par double page, en carton découpé, son nom et son prix en grand.
    L’ambre est au premier geste (« Choisir mes pièces »), puis au bouton qui envoie la sélection, fenêtre ouverte. */
 .boutique { --encre: #14151F; }
-:is(.boutique-produit__nom, .boutique-produit__prix, .boutique-promesses strong, .m-titre, .pile text, .panier__total strong) { font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; letter-spacing: -0.04em; }
-
-/* Les titres de section prennent la voix de l’accueil : la largeur normale des lettres, en gras 800. */
-:is(.boutique-affiche, .boutique-questions h2, .panier__entete h2, .panier__merci h3) { font-weight: 800; font-stretch: 100%; font-variation-settings: "opsz" 16; line-height: 0.98; letter-spacing: -0.03em; }
-.boutique-questions h2 { font-size: clamp(2rem, 9vw, 3.25rem); }
+:is(.boutique-produit__nom, .boutique-produit__prix, .boutique-promesses strong, .m-titre, .pile text, .panier__total strong) { font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; letter-spacing: -0.03em; }
+/* Les titres de section ont les lettres de l’accueil, comme ceux de carton.css (.chap h2). */
+:is(.boutique-affiche, .panier__entete h2, .panier__merci h3) { font-weight: 800; line-height: 0.98; letter-spacing: -0.03em; }
 
 /* ---------- La scène : « Porte le match. », et son étiquette ---------- */
 /* L’en-tête reste dans le flux (à 320 px ou texte agrandi, il prend deux rangs de plus) : la table remonte dessous. */
@@ -17,14 +15,14 @@
    que la ficelle passe dans la lettre à chaque largeur. --x : le trou de l’étiquette, depuis le bord gauche du titre. */
 .scene--boutique {
   --large: calc(100vw - 2 * var(--gouttiere));
-  --t: min(var(--large) * 0.3625, 15.6vh);
-  --t: min(var(--large) * 0.3625, 15.6svh);
-  --x: calc(var(--t) * 1.5);
+  --t: min(var(--large) * 0.351, 15.4vh);
+  --t: min(var(--large) * 0.351, 15.4svh);
+  --x: calc(var(--t) * 1.54);
   --l: min(15rem, var(--large));
   --g: clamp(0px, var(--x) - var(--l) / 2, var(--large) - var(--l));
 }
 .scene--boutique .titre { position: relative; z-index: 1; container-type: normal; }
-.boutique-titre { font-size: var(--t); }
+.boutique-titre { font-size: var(--t); letter-spacing: -0.03em; }
 .boutique-titre > span { white-space: nowrap; }
 .etiquette { position: relative; z-index: 2; width: var(--l); margin: calc(var(--t) * 0.2) 0 0 calc(var(--gouttiere) + var(--g)); }
 .etiquette__carton { position: relative; z-index: 0; padding: calc(var(--t) * 0.42) 20px 16px; color: var(--encre); rotate: 4deg; transform-origin: calc(var(--x) - var(--g)) calc(var(--t) * 0.21); box-shadow: 3px 9px 7px -2px rgba(3, 3, 5, 0.75), 14px 38px 30px -10px rgba(3, 3, 5, 0.7); }
@@ -54,7 +52,7 @@
   .scene--boutique .scene__mots { padding-top: 20px; }
 }
 @media (min-width: 600px) and (max-width: 899.98px) {
-  .scene--boutique { --t: min(var(--large) * 0.3625, 21vh); --t: min(var(--large) * 0.3625, 21svh); --l: max(15rem, var(--t) * 1.5); }
+  .scene--boutique { --t: min(var(--large) * 0.351, 21vh); --t: min(var(--large) * 0.351, 21svh); --l: max(15rem, var(--t) * 1.5); }
   .etiquette__carton { padding-inline: calc(var(--t) * 0.13); }
   .boutique-promesses strong { font-size: max(1.5rem, var(--t) * 0.145); }
 }
@@ -64,8 +62,6 @@
 }
 
 /* ---------- La feuille ---------- */
-/* Son ombre s’arrête avant le bouton de la scène : l’ambre reste l’ambre. */
-.scene + .feuille { box-shadow: 0 -1px 0 #FFFFFF, 0 -5px 14px rgba(0, 0, 0, 0.6), 0 14px 30px rgba(0, 0, 0, 0.6); }
 .boutique-vitrine { container-type: inline-size; }
 .boutique-affiche { margin: 22px 0 0; font-size: 16.6cqi; }
 .boutique-affiche:focus { outline: none; }
@@ -93,15 +89,14 @@ text.m-corde { font-size: 22px; }
    questions sont déjà sous l’écran et ne sautent pas quand les pièces arrivent. Sans JavaScript, la tête de boutique.html
    annule cette réserve. */
 .boutique-grille:empty { min-height: min(100vh, 87.5rem); }
-.boutique-produit { --n: 25.5cqi; position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 18px; padding: 0 0 52px; border-top: 1.5px solid var(--nuit); }
+.boutique-produit { --n: 24.8cqi; position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 18px; padding: 0 0 52px; border-top: 1.5px solid var(--nuit); }
 .boutique-produit--tshirt { --n: 36cqi; }
-.boutique-produit--echarpe { --n: 33cqi; }
-.boutique-produit--tote { --n: 40cqi; }
-.boutique-produit--sousbocks { --n: 20.8cqi; }
+.boutique-produit--echarpe { --n: 34cqi; }
+.boutique-produit--tote { --n: 43cqi; }
+.boutique-produit--sousbocks { --n: 20.6cqi; }
 /* L’écharpe se tient en travers, comme au bout des bras. */
 .boutique-produit--echarpe .boutique-produit__vitrine { padding: 23cqi 0 17cqi; }
 .boutique-produit--echarpe .maquette { width: 114%; max-width: none; margin-inline: -7%; rotate: -17deg; }
-.boutique-produit--echarpe .boutique-produit__nom { letter-spacing: -0.02em; }
 .boutique-produit__corps { display: contents; }
 .boutique-produit > *, .boutique-produit__corps > * { grid-column: 1 / -1; margin: 0; }
 .boutique-produit__type { order: -2; padding: 9px 0 6px; font-size: 0.9375rem; font-weight: 700; line-height: 1.3; }
@@ -111,20 +106,31 @@ text.m-corde { font-size: 22px; }
 .boutique-produit__corps > .boutique-produit__prix { grid-column: 2; margin-top: 16px; font-size: 4.25rem; line-height: 0.82; text-align: right; }
 .boutique-produit__prix span { display: block; margin-top: 8px; color: var(--texte-doux); font-size: 0.875rem; font-weight: 600; font-stretch: 100%; font-variation-settings: "opsz" 16; line-height: 1.2; letter-spacing: 0; }
 
+/* Une autre couleur : la pièce se retourne, une fois. */
+@media (prefers-reduced-motion: no-preference) {
+  .boutique-produit__vitrine--retournee > * { animation: retourner 0.45s var(--pose); }
+}
+@keyframes retourner { from { opacity: 0; transform: perspective(900px) rotateY(75deg); } 40% { opacity: 1; } }
+
 /* Texte agrandi : le prix passe sous le texte, aucun mot ne se coupe. */
 @container (max-width: 17rem) {
   .boutique-produit__corps > :is(.boutique-produit__texte, .boutique-produit__prix) { grid-column: 1 / -1; text-align: left; }
 }
 
 /* Les choix : une bande réglée, des cases ; la case choisie est à l’encre. */
-.boutique-choix { min-width: 0; margin: 22px 0 0; padding: 0; border: 0; }
+.boutique-choix { container-type: inline-size; min-width: 0; margin: 22px 0 0; padding: 0; border: 0; }
 .boutique-choix + .boutique-choix { margin-top: 14px; }
 .boutique-choix legend { margin: 0 0 6px; padding: 0; font-size: 0.875rem; font-weight: 700; line-height: 1.3; }
-.boutique-choix__options { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(44px, 3.1rem), 1fr)); border: solid var(--nuit); border-width: 1.5px 0; }
+.boutique-choix__options { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; border: solid var(--nuit); border-width: 1.5px 0; }
 .boutique-puce { position: relative; display: grid; }
 .boutique-puce input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .boutique-puce span { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; padding: 6px 4px; font-weight: 700; line-height: 1.2; }
 .boutique-puce + .boutique-puce span { border-left: 1px solid var(--filet); }
+@container (max-width: 17.4rem) {
+  .boutique-choix__options { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(30%, 1fr)); }
+  .boutique-puce:nth-child(3n + 1) span { border-left: 0; }
+  .boutique-puce:nth-child(n + 4) span { border-top: 1px solid var(--filet); }
+}
 .boutique-puce:hover span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .boutique-puce input:checked + span { background: var(--nuit); color: var(--papier); text-decoration: none; }
 .boutique-puce input:focus-visible + span { outline: 3px solid var(--nuit); outline-offset: 3px; z-index: 1; }
@@ -183,21 +189,36 @@ html:has(body.avec-barre) { scroll-padding-bottom: calc(6rem + 24px + env(safe-a
 .panier__entete h2:focus { outline: none; }
 @media (min-width: 480px) { .panier__entete h2 { font-size: 2.25rem; } }
 .panier__fermer { flex: none; width: 48px; height: 48px; margin-right: -10px; border: 0; background: none; color: inherit; font: inherit; font-size: 2rem; font-weight: 500; line-height: 1; cursor: pointer; }
-.panier__corps { overflow-y: auto; padding: 0 20px 24px; }
+.panier__corps { container-type: inline-size; overflow-y: auto; padding: 0 20px 24px; }
 .panier__liste { margin: 0; padding: 0; list-style: none; }
-.panier__ligne { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 12px; padding: 14px 0 12px; border-bottom: 1px solid var(--filet); }
-.panier__ligne > div:first-child { flex: 1 1 9rem; min-width: 0; }
-.panier__nom { margin: 0; font-size: 1.1875rem; font-weight: 750; line-height: 1.2; letter-spacing: -0.015em; }
+/* Une ligne : la pièce en petit, dans sa couleur, son nom et son prix, puis « Retirer » et la quantité. */
+.panier__ligne { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; column-gap: 14px; padding: 14px 0 10px; border-bottom: 1px solid var(--filet); }
+.panier__ligne > div { display: contents; }
+.panier__vignette { grid-row: 1 / span 3; align-self: center; }
+.panier__vignette svg.maquette { height: 84px; }
+.panier__vignette [viewBox^="0 0 760"] { rotate: -17deg; }
+.panier__vignette .pile { margin: 0; padding-bottom: 100%; }
+.panier__vignette .galet:nth-child(n) { inset: 0; width: 100%; rotate: none; }
+.panier__vignette .galet + .galet { display: none; }
+.panier__nom { grid-column: 2; margin: 0; font-size: 1.1875rem; font-weight: 750; line-height: 1.2; letter-spacing: -0.015em; }
 .panier__nom span { display: inline-block; color: var(--texte-doux); font-size: 0.9375rem; font-weight: 500; letter-spacing: 0; }
-.panier__detail { margin: 2px 0 0; color: var(--texte-doux); font-size: 0.9375rem; }
-.panier__retirer { min-height: 44px; min-width: 44px; padding: 0; text-align: left; border: 0; background: none; color: var(--texte-doux); font: inherit; font-size: 0.9375rem; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
-.panier__droite { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; margin-left: auto; }
-.panier__quantite { display: inline-flex; align-items: center; border: solid var(--nuit); border-width: 1.5px 0; }
+.panier__detail { grid-column: 2 / -1; margin: 2px 0 0; color: var(--texte-doux); font-size: 0.9375rem; }
+.panier__retirer { grid-area: 3 / 2; justify-self: start; margin-top: 5px; min-height: 44px; min-width: 44px; padding: 0; text-align: left; border: 0; background: none; color: var(--texte-doux); font: inherit; font-size: 0.9375rem; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.panier__quantite { grid-area: 3 / 2 / auto / -1; justify-self: end; display: inline-flex; margin-top: 5px; align-items: center; border: solid var(--nuit); border-width: 1.5px 0; }
 .panier__quantite button { width: 44px; height: 44px; border: 0; background: none; color: inherit; font: inherit; font-size: 1.375rem; font-weight: 600; line-height: 1; cursor: pointer; }
 .panier__quantite button:hover { background: var(--nuit); color: #FAF7F1; }
 .panier__quantite output { min-width: 34px; font-size: 1.125rem; font-weight: 800; text-align: center; }
-.panier__prix { margin: 0; font-size: 1.125rem; font-weight: 800; }
+.panier__prix { grid-area: 1 / 3; margin: 0; font-size: 1.1875rem; font-weight: 800; line-height: 1.2; }
 .panier__vide { padding: 18px 0; }
+@container (max-width: 17.5rem) {
+  .panier__ligne { grid-template-columns: 62px minmax(0, 1fr) auto; column-gap: 10px; }
+  .panier__vignette svg.maquette { height: 62px; }
+}
+@container (max-width: 13rem) {
+  .panier__ligne { grid-template-columns: minmax(0, 1fr); }
+  .panier__vignette { display: none; }
+  .panier__ligne > div > * { grid-area: auto; grid-column: 1; }
+}
 .panier__total { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; margin: 14px 0 4px; font-weight: 700; }
 .panier__total strong { font-size: 3.25rem; line-height: 1; }
 /* Le message, juste au-dessus du bouton d’envoi (boutique.js fait défiler la fenêtre jusqu’à lui). */
@@ -222,12 +243,12 @@ html:has(body.avec-barre) { scroll-padding-bottom: calc(6rem + 24px + env(safe-a
 /* ---------- À l’ordinateur : le catalogue ouvert, une pièce par double page ---------- */
 @media (min-width: 900px) {
   /* La ficelle part du « e » de « Porte » et traverse la table jusqu’à l’étiquette, à droite du titre. */
-  .scene--boutique { --bord: max(40px, calc((100vw - 1240px) / 2)); --t: min(20.4vw, 33vh); --t: min(20.4vw, 33svh); --l: calc(var(--t) * 1.36); }
+  .scene--boutique { --bord: max(40px, calc((100vw - 1240px) / 2)); --t: min(20.2vw, 33vh); --t: min(20.2vw, 33svh); --l: calc(var(--t) * 1.36); }
   .scene--boutique .scene__fixe { justify-content: center; padding-left: var(--bord); }
   .scene--boutique .scene__fixe::before { background-position-x: 22vw; }
   .scene--boutique :is(.titre, .scene__mots) { width: auto; max-width: none; margin: 0; padding: 0; }
   .boutique-titre { margin: 0; }
-  .etiquette { height: 0; margin: calc(var(--t) * -1.46) 0 calc(var(--t) * 1.46) calc(var(--t) * 2.86); }
+  .etiquette { height: 0; margin: calc(var(--t) * -1.46) 0 calc(var(--t) * 1.46) calc(var(--t) * 2.9); }
   .etiquette__carton { padding: calc(var(--t) * 0.36) calc(var(--t) * 0.11) calc(var(--t) * 0.1); transform-origin: 50% calc(var(--t) * 0.17); rotate: -7deg; }
   .etiquette__carton::before { clip-path: polygon(0 15%, 17% 0, 83% 0, 100% 14.4%, 100% 100%, 0.8% 99.6%); }
   .etiquette__carton::after { left: 50%; top: calc(var(--t) * 0.17); width: calc(var(--t) * 0.12); }
@@ -245,9 +266,9 @@ html:has(body.avec-barre) { scroll-padding-bottom: calc(6rem + 24px + env(safe-a
   .boutique-affiche { margin-top: 30px; font-size: calc(var(--page-c) * 0.1665); }
   .boutique-texte { margin: 22px 0 56px; }
 
-  .boutique-produit { --n: calc(var(--page-c) * 0.2555); grid-template-columns: calc(50% - var(--pli) / 2) var(--pli) minmax(0, 1fr) auto; grid-template-rows: repeat(7, auto) 1fr; column-gap: 0; padding: 0 0 84px; }
-  .boutique-produit--tshirt { --n: calc(var(--page-c) * 0.4); }
-  .boutique-produit--tote { --n: calc(var(--page-c) * 0.47); }
+  .boutique-produit { --n: calc(var(--page-c) * 0.247); grid-template-columns: calc(50% - var(--pli) / 2) var(--pli) minmax(0, 1fr) auto; grid-template-rows: repeat(7, auto) 1fr; column-gap: 0; padding: 0 0 84px; }
+  .boutique-produit--tshirt { --n: calc(var(--page-c) * 0.395); }
+  .boutique-produit--tote { --n: calc(var(--page-c) * 0.46); }
   .boutique-produit > .boutique-produit__vitrine { grid-area: 1 / 1 / span 8; align-self: center; padding: 34px 0 0; }
   .boutique-produit__corps > * { grid-column: 3 / -1; }
   .boutique-produit__corps > .boutique-produit__type { padding: 12px 0 0; }
@@ -262,8 +283,8 @@ html:has(body.avec-barre) { scroll-padding-bottom: calc(6rem + 24px + env(safe-a
 
   /* L’écharpe et les sous-bocks prennent les deux pages. */
   .boutique-produit:is(.boutique-produit--echarpe, .boutique-produit--sousbocks) { grid-template-rows: repeat(5, auto); }
-  .boutique-produit--echarpe { --n: calc(var(--page-c) * 0.332); }
-  .boutique-produit--sousbocks { --n: calc(var(--page-c) * 0.212); padding: 0 var(--marge) 72px; background-size: cover; background-position: 50% 40%; }
+  .boutique-produit--echarpe { --n: calc(var(--page-c) * 0.34); }
+  .boutique-produit--sousbocks { --n: calc(var(--page-c) * 0.2055); padding: 0 var(--marge) 72px; background-size: cover; background-position: 50% 40%; }
   :is(.boutique-produit--echarpe, .boutique-produit--sousbocks) > .boutique-produit__vitrine { grid-area: 2 / 1 / 3 / -1; }
   .boutique-produit--echarpe > .boutique-produit__vitrine { padding: 46px 0 40px; }
   .boutique-produit--echarpe .maquette { width: 104%; margin-inline: -2%; rotate: -3.4deg; }

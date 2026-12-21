@@ -135,6 +135,25 @@ test('une autre couleur change la maquette, et son nom pour un lecteur d’écra
   expect(vides).toBe(0);
 });
 
+// Dans la fenêtre, chaque ligne montre sa pièce en petit, dans la couleur choisie : décorative, le nom et la couleur sont écrits.
+test('dans la sélection, chaque pièce se voit en petit, dans la couleur choisie', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/boutique.html');
+  await page.evaluate(() => localStorage.setItem('baromatch-boutique-v1', JSON.stringify([{ id: 'tshirt-le-verre', couleur: 'creme', taille: 'M', quantite: 1 }, { id: 'sous-bocks', couleur: null, taille: null, quantite: 1 }])));
+  await page.reload();
+  await page.locator('#barre-ouvrir').click();
+  const vignettes = page.locator('.panier__vignette');
+  await expect(vignettes).toHaveCount(2);
+  for (const v of await vignettes.all()) await expect(v).toHaveAttribute('aria-hidden', 'true');
+  await expect(vignettes.first().locator('svg.maquette--creme use')).toHaveAttribute('href', '#m-tshirt');
+  await expect(vignettes.nth(1).locator('.galet').first()).toBeVisible();
+  await expect(vignettes.nth(1).locator('.galet').nth(1)).toBeHidden();
+  // « Retirer » et la quantité, sur la même ligne, ne se touchent pas.
+  const ligne = page.locator('.panier__ligne').first();
+  const [retirer, quantite] = [await ligne.locator('.panier__retirer').boundingBox(), await ligne.locator('.panier__quantite').boundingBox()];
+  expect(retirer.x + retirer.width).toBeLessThanOrEqual(quantite.x);
+});
+
 test('une photo de maquette se branche en une ligne, et le dessin la remplace si elle ne se charge pas', async ({ page }) => {
   await page.route('**/boutique.js', async (route) => {
     const corps = (await (await route.fetch()).text()).replace('photos: null', 'photos: { nuit: "/img/boutique/essai-nuit", creme: "/img/boutique/essai-creme" }');

@@ -91,7 +91,7 @@ test('la scène dit ce qui est vrai : aucun bar, ou combien ; et la même ligne 
   expect(verite(pageDe('avecBars', CHEMINS[11]))).toBe('Aucun bar du 12e n’est encore sur Baromatch.');
   expect(verite(pageDe('sansBar', '/regarder-le-match/'))).toBe('Aucun bar n’est encore sur Baromatch.');
   for (const chemin of [PARIS, CHEMINS[10], '/regarder-le-match/lyon/', '/regarder-le-match/']) {
-    expect(sceneDe(pageDe('sansBar', chemin)), chemin).toMatch(/<a class="scene__bouton" href="#attente">Me prévenir<\/a>\s*<p class="scene__etat">Gratuite · d’abord à Paris · en test sur iPhone et Android<\/p>/);
+    expect(sceneDe(pageDe('sansBar', chemin)), chemin).toMatch(/<a class="scene__bouton" href="#attente">Me prévenir<\/a>\s*<p class="scene__etat">On t’écrit quand l’appli ouvre dans ta ville\. Gratuite, en test sur iPhone et Android\.<\/p>/);
     expect(pageDe('sansBar', chemin).match(/<form class="attente" id="attente"/g), chemin).toHaveLength(1);
     // Une phrase dit ce qu’est Baromatch, ou où il commence, avant le bouton.
     expect(texteDe(sceneDe(pageDe('sansBar', chemin))), chemin).toMatch(/l’appli Baromatch te trouve un bar qui passe ton match|Baromatch commence à Paris/);

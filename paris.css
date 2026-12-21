@@ -38,9 +38,10 @@
 .ville--allumee a:not(.est-allume) .tranche use { fill: #54493A; }
 .ville--allumee a:not(.est-allume) .tranche use:nth-child(even) { fill: #7B6A50; }
 /* La scène */
-.p-paris .scene__fixe { background-image: image-set(url(/img/carton/zinc-leger.avif) type("image/avif"), url(/img/carton/zinc.webp) type("image/webp")); background-size: cover; background-position: 50% 44%; }
+.carton.p-paris { --bois: image-set(url(/img/carton/zinc-leger.avif) type("image/avif"), url(/img/carton/zinc-leger.webp) type("image/webp")); --lampe: 50% 45%; }
 .p-paris .titre__h { --haut: 13svh; }
 .p-paris .objet::before { content: none; }
+.p-paris .scene__fixe::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(max(26vw, 230px) 62vh at var(--lampe), rgba(255, 234, 200, 0.17), rgba(255, 234, 200, 0)); }
 @media (max-width: 899.98px) {
   .p-paris .objet { width: min(109vw, 55svh); margin: auto auto auto 50%; padding-top: 8px; transform: translateX(-50%); }
   .p-paris .scene__mots { padding-top: 6px; }
@@ -51,6 +52,7 @@
   .p-paris .objet { width: clamp(260px, 121svh - 510px, 109vw); }
 }
 @media (min-width: 900px) {
+  .carton.p-paris { --lampe: 73% 45%; }
   .p-paris .titre__h { --haut: min(13svh, 7.5vw); }
   .p-paris .scene__fixe > .objet { justify-self: end; width: min(56vw, 88svh, 60vw - var(--bord) + 60px); margin: 0 6px 0 0; }
   .ville__pieces .dit--invite { font-size: 24px; }

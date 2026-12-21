@@ -11,6 +11,7 @@ const pas = [...soiree.querySelectorAll('.chapitre')];
 // éteint à 18:42, qui s’allume au défilement ; l’horloge dit l’heure de la carte à l’écran, et bascule à chaque heure.
 if (soiree.classList.contains('est-vivante')) {
   const horloge = $('[data-horloge]', soiree);
+  const etiquette = $('.soiree__exemple', soiree);
   const volets = [...horloge.querySelectorAll('b')];
   const cartes = pas.map((c) => $('.recit', c));
   const heures = pas.map((c) => $('time', c).textContent.replace(':', ''));
@@ -30,6 +31,12 @@ if (soiree.classList.contains('est-vivante')) {
     let i = 0;
     while (i < pas.length - 1 && (cartes[i + 1].getBoundingClientRect().top <= innerHeight * 0.66 || cartes[i].getBoundingClientRect().bottom <= innerHeight * 0.4)) i += 1;
     volets.forEach((b, k) => { if (b.textContent !== heures[i][k]) { b.textContent = heures[i][k]; tourner(b); } });
+    // Une feuille arrive sur l’étiquette ou l’horloge : elles s’effacent ensemble, avant d’être coupées.
+    const coins = [etiquette, horloge].map((e) => e.getBoundingClientRect());
+    soiree.classList.toggle('est-couvert', cartes.some((c) => {
+      const r = c.getBoundingClientRect();
+      return coins.some((b) => r.left < b.right + 8 && r.right > b.left - 8 && r.top < b.bottom + 44 && r.bottom > b.top - 4);
+    }));
     if (lampes) {
       const r = soiree.getBoundingClientRect();
       const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));

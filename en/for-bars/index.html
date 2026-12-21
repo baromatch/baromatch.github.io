@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- La page des bars en anglais : la même page, le même formulaire, le même serveur que pour-les-bars.html (tests/for-bars-en.spec.mjs). Le style du premier écran est le sien, octet pour octet ; son empreinte est dans la politique. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-CP+ic9h0Qf7tvOCYoXctRwjBQSop8uHOF3IvTHyFS80='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-s1D5itRCtRqSKC8E/CQZiamMHlrQkv+2YeebIKFBhF8='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>Match nights, your bar on Baromatch — For bars</title>
 <meta name="description" content="Baromatch shows your bar to fans looking for where to watch the match, and holds their places. Free while we launch. Request to join.">
 <meta name="robots" content="max-image-preview:large">
@@ -38,9 +38,9 @@
 .ouverture-bars__titre { margin: 8px 0 0; font-size: calc(19.6cqi + (1rem - 16px) * 2.7); line-height: 0.88; letter-spacing: -0.03em; }
 .ouverture-bars__titre span + span, :lang(en) .ouverture-bars__titre span:first-child { font-size: 0.71em; }
 :lang(en) .ouverture-bars__titre span + span { font-size: 1em; }
-.devanture { position: relative; isolation: isolate; width: auto; height: clamp(9.5rem, calc(100svh - 31.6rem), 22rem); aspect-ratio: 1200 / 1020; max-width: calc(100% + 2 * var(--gouttiere)); margin: 8px 50% 0; transform: translateX(-50%); }
-:lang(en) .devanture { height: clamp(9.5rem, calc(100svh - 34rem), 22rem); }
-.devanture :is(img, svg) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.devanture { position: relative; isolation: isolate; width: auto; height: min(clamp(9.5rem, calc(100svh - 31.6rem), 22rem), 85vw); aspect-ratio: 1200 / 1020; margin: 8px 50% 0; transform: translateX(-50%); }
+:lang(en) .devanture { height: min(clamp(9.5rem, calc(100svh - 32.8rem), 22rem), 85vw); }
+.devanture :is(img, svg) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 0 50%; }
 .devanture svg { mix-blend-mode: multiply; }
 .devanture text { fill: #14151F; font-weight: 800; font-stretch: 82%; font-variation-settings: "opsz" 96; letter-spacing: -0.02em; text-anchor: middle; }
 .ouverture-bars__valeur { margin: 6px 0 0; font-size: calc(min(1.375rem, 5.2vw) + (1rem - 16px)); font-weight: 800; font-stretch: 88%; font-variation-settings: "opsz" 96; line-height: 1.12; letter-spacing: -0.02em; }
@@ -60,7 +60,8 @@
   .ouverture-bars__grille { position: relative; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); grid-template-rows: 1fr auto 1fr; column-gap: 24px; }
   .ouverture-bars .titre { align-self: end; }
   .ouverture-bars__promesse { grid-area: 2 / 1; padding-right: 32px; }
-  .ouverture-bars .devanture { z-index: -1; grid-area: 1 / 2 / span 3; align-self: center; width: min(58vw, 880px, 118svh); height: auto; max-width: none; margin: 0 0 0 -2vw; transform: none; }
+  /* Jusqu’au bord droit de l’écran : la photo y est coupée dans sa propre boîte. */
+  .ouverture-bars .devanture { --l: min(58vw, 880px, 118svh); z-index: -1; grid-area: 1 / 2 / span 3; place-self: center start; width: calc(100% + 2vw + max(var(--gouttiere), 50vw - var(--page) / 2)); max-width: var(--l); height: calc(var(--l) * 0.85); aspect-ratio: auto; margin: 0 0 0 -2vw; transform: none; }
   .ouverture-bars__valeur { margin-top: 24px; font-size: 1.625rem; }
   .ouverture-bars__texte { max-width: 30rem; margin-top: 10px; font-size: 1.1875rem; line-height: 1.42; }
   .actions { margin-top: 22px; }
@@ -233,7 +234,7 @@
 <section class="ouverture-bars scene" aria-labelledby="titre">
 <div class="scene__fixe"><div class="ouverture-bars__grille page">
 <div class="titre"><h1 class="ouverture-bars__titre titre__h" id="titre"><span>Know who’s coming</span> <span>before kick-off.</span></h1></div>
-<div class="devanture"><picture><source type="image/avif" srcset="/img/carton/devanture.avif"><img src="/img/carton/devanture.webp" width="1200" height="1020" fetchpriority="high" alt="The front of a bar cut in cardboard, at night: the room is lit, the match is on the screen, the door is opening, and the sign says “Your bar”."></picture><svg viewBox="0 0 1200 1020" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><text dy=".32em" font-size="112" transform="matrix(1 -.0081 0 1 587.2 169.5)">Your bar</text></svg></div>
+<div class="devanture"><picture><source type="image/avif" srcset="/img/carton/devanture.avif"><img src="/img/carton/devanture.webp" width="1200" height="1020" fetchpriority="high" alt="The front of a bar cut in cardboard, at night: the room is lit, the match is on the screen, the door is opening, and the sign says “Your bar”."></picture><svg viewBox="0 0 1200 1020" preserveAspectRatio="xMinYMid slice" aria-hidden="true" focusable="false"><text dy=".32em" font-size="112" transform="matrix(1 -.0081 0 1 587.2 169.5)">Your bar</text></svg></div>
 <div class="ouverture-bars__promesse">
 <p class="ouverture-bars__valeur">Match nights, your bar on Baromatch.</p>
 <p class="ouverture-bars__texte">Fans will find your bar on the Baromatch app and hold a place. You choose how many places you open: the rest of your bar stays as it is.</p>
@@ -415,7 +416,7 @@
 <h2 class="nappe__titre" id="titre-contact">Request to join</h2>
 <p class="chapo">No account to create: a person reads every request and replies within 48 hours.</p>
 </div>
-<div class="devanture devanture--nuit" aria-hidden="true"><picture><source type="image/avif" srcset="/img/carton/devanture-nuit.avif"><img src="/img/carton/devanture-nuit.webp" width="1200" height="1020" loading="lazy" decoding="async" alt=""></picture><picture><source type="image/avif" srcset="/img/carton/devanture.avif"><img class="devanture__allumee" src="/img/carton/devanture.webp" width="1200" height="1020" loading="lazy" decoding="async" alt=""></picture><svg viewBox="0 0 1200 1020" preserveAspectRatio="xMidYMid slice" focusable="false"><text id="enseigne" dy=".32em" font-size="112" transform="matrix(1 -.0081 0 1 587.2 169.5)">Your bar</text></svg></div>
+<div class="devanture devanture--nuit" aria-hidden="true"><picture><source type="image/avif" srcset="/img/carton/devanture-nuit.avif"><img src="/img/carton/devanture-nuit.webp" width="1200" height="1020" loading="lazy" decoding="async" alt=""></picture><picture><source type="image/avif" srcset="/img/carton/devanture.avif"><img class="devanture__allumee" src="/img/carton/devanture.webp" width="1200" height="1020" loading="lazy" decoding="async" alt=""></picture><svg viewBox="0 0 1200 1020" preserveAspectRatio="xMinYMid slice" focusable="false"><text id="enseigne" dy=".32em" font-size="112" transform="matrix(1 -.0081 0 1 587.2 169.5)">Your bar</text></svg></div>
 <div class="carte-formulaire feuille">
 <form class="formulaire" id="demande" novalidate hidden>
 <div class="resume" id="demande-resume" role="group" tabindex="-1" aria-labelledby="demande-resume-titre" hidden>

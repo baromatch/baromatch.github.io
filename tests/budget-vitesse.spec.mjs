@@ -190,6 +190,10 @@ const MAINTENANT_REEL = Date.parse('2026-12-21T15:30:00Z');
 // de l’appli et les films attendent d’être près de l’écran. « Oui » du propriétaire le même soir (question 2 du verdict) : les
 // images d’après le chargement passent de 33 à 85 Kio, pour les affiches des deux films (sous 30 Ko chacune) et rien d’autre,
 // et les requêtes de 3 à 4 (la feuille, le script, les deux affiches). Le script compte sous « scene », au même plafond.
+// 22 décembre 2026, « Pour les bars » et sa jumelle en carton (« Carton, sous la lampe ») : la devanture au premier écran, le grain du
+// papier, le sous-bock du pied, puis la salle et le comptoir, que Chrome demande d’avance : 14 requêtes (9 avant), MESURE Ko transférés
+// (180 au plus avant), images IMAGES Ko (4 au plus avant), JS 68 (la page revient à sa place après un rechargement). Le CSS, lui, descend de
+// 116 à 106 au plus : feuille.css n’est plus chargée, pour-les-bars.css passe de 41,9 à 27 Ko. Le plafond du propriétaire tient : 260 Ko.
 const PAGES = [
   { nom: 'accueil', chemin: '/', budget: { requetes: 7, transfere: 170, js: 16, css: 74, images: 25 }, apres: { requetes: 4, scene: 60, images: 85 } },
   { nom: 'accueil, une semaine pleine (25 matchs)', chemin: '/', semainePleine: true, budget: { requetes: 7, transfere: 177, js: 16, css: 74, images: 25 }, apres: { requetes: 4, scene: 60, images: 85 } },
@@ -197,8 +201,8 @@ const PAGES = [
   { nom: 'le guide (trouver un bar)', chemin: '/trouver-un-bar-qui-diffuse-le-match.html', budget: { requetes: 6, transfere: 143, js: 0, css: 87, images: 0 } },
   { nom: 'À propos', chemin: '/a-propos.html', budget: { requetes: 8, transfere: 176, js: 0, css: 99, images: 42 } },
   { nom: 'Presse et partenariats', chemin: '/presse.html', budget: { requetes: 11, transfere: 226, js: 2, css: 102, images: 96 } },
-  { nom: 'pour les bars', chemin: '/pour-les-bars.html', budget: { requetes: 9, transfere: 180, js: 67, css: 116, images: 4 } },
-  { nom: 'pour les bars, en anglais', chemin: '/en/for-bars/', budget: { requetes: 9, transfere: 180, js: 67, css: 116, images: 4 } },
+  { nom: 'pour les bars', chemin: '/pour-les-bars.html', budget: { requetes: 14, transfere: 220, js: 68, css: 106, images: 48 } },
+  { nom: 'pour les bars, en anglais', chemin: '/en/for-bars/', budget: { requetes: 14, transfere: 220, js: 68, css: 106, images: 48 } },
   // 21 décembre 2026, le temps qui reste avant le coup d’envoi (decompte.js, 0,9 Ko, une requête) : sur ces deux pages du scénario, qui
   // chargent déjà partage.js, plan.css et plan.js ou places.js, la requête de plus fait 9 (mesuré 9) ; un club et un arrondissement restent à 7.
   // Les lignes « une vraie semaine » gardent leurs seuils (mesuré : match 8 requêtes, 143 Ko ; « Ce soir » 8, 146 ; club 7, 142 ; arrondissement 7, 144).

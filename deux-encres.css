@@ -9,13 +9,13 @@
 .croisee { overflow: hidden; }
 .croisee > svg { width: 100%; height: 100%; max-width: none; transform: translate(calc(var(--dx) * 2 * (1 - var(--k))), calc(var(--dy) * 2 * (1 - var(--k)))); }
 .belle--serree { --h: 29cqi; }
-.belle .heure { overflow: visible; position: absolute; left: var(--cx); top: var(--cy); width: var(--h); height: auto; max-width: none; transform: translate(-50%, -50%); font-size: 100px; font-weight: 800; font-stretch: 75%; font-variation-settings: "opsz" 96; font-variant-numeric: normal; letter-spacing: -3px; }
+.belle .heure { overflow: visible; position: absolute; left: var(--cx); top: var(--cy); width: var(--h); height: auto; max-width: none; transform: translate(-50%, -50%); font-size: 100px; font-weight: 800; font-stretch: 75%; font-variation-settings: "opsz" 96; font-variant-numeric: normal; letter-spacing: 0; }
 .belle .heure text { font-family: inherit; }
 .belle .heure--en { width: calc(var(--h) * 1.8); }
 .tirage::after { content: ""; position: absolute; inset: 0; background: url(/img/carton/encre.webp) 0 0 / 150px; opacity: 0.42; }
 .belle::after { content: ""; position: absolute; inset: 0; background: radial-gradient(90% 70% at 24% 4%, rgba(255, 248, 230, 0.26), rgba(255, 248, 230, 0) 70%), linear-gradient(152deg, rgba(30, 18, 4, 0) 46%, rgba(30, 18, 4, 0.3)); pointer-events: none; }
 .belle__noms { display: block; position: absolute; inset: 0; z-index: 1; margin: 0; max-width: none; font: inherit; }
-.nom { position: absolute; color: #F6EEDD; font-size: calc(var(--n) * var(--g, 1)); font-weight: 800; font-stretch: 75%; font-variation-settings: "opsz" 96; letter-spacing: -0.03em; line-height: 0.8; }
+.nom { position: absolute; color: #F6EEDD; font-size: calc(var(--n) * var(--g, 1)); font-weight: 800; font-stretch: 75%; font-variation-settings: "opsz" 96; letter-spacing: -0.005em; line-height: 0.8; }
 .nom > span { display: block; white-space: nowrap; }
 .nom--a { left: 4.6cqi; top: 6cqi; }
 .nom--b { right: 4.8cqi; bottom: 5cqi; text-align: right; }
@@ -37,7 +37,7 @@
   .belle--couchee .nom--a { left: 4.4cqi; top: 50%; transform: translateY(-50%); }
   .belle--couchee .nom--b { right: 4.4cqi; bottom: auto; top: 50%; transform: translateY(-50%); }
   :is(.belle--eclipse, .eclipse .belle).belle--couchee { --h: 14.5cqi; --g: 0.46; }
-  :is(.belle--eclipse, .eclipse .belle).belle--couchee.belle--longue { --g: 0.39; }
+  :is(.belle--eclipse, .eclipse .belle).belle--couchee.belle--longue { --g: 0.37; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .belle--imprime :is(.plaque, .croisee, .heure) { animation: encrer 0.5s ease-out both; }

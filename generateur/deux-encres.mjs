@@ -129,7 +129,7 @@ const plaque = (cote, { encre, seconde, motif: f }, depart) => {
 
 // La largeur de chaque lettre de la police à son extrême (800, étroite à 75 %, 96 points), en part du corps.
 const LARGEURS = JSON.parse(readFileSync(new URL('./contenu/largeurs-etroites.json', import.meta.url), 'utf8'));
-const SERRE = -0.03;
+const SERRE = -0.005; // deux-encres.css, .nom : un fil d’air entre deux lettres
 const largeur = (t) => [...t].reduce((s, c) => s + (LARGEURS[c] ?? 0.46) + SERRE, 0);
 // Les corps permis (classes n0 à n10, en centièmes de la largeur de l’affiche).
 export const CORPS = [36, 32, 29, 26, 23.5, 21, 19, 17, 15, 13, 11.5];
@@ -172,7 +172,7 @@ export const heureOuJour = (match, langue = 'fr') => (match.heureConfirmee ? heu
 // L’heure se lit comme une heure, du premier coup d’œil : deux nombres l’un sur l’autre sont un score. En français, un « h » en haut à
 // droite du premier (« 20ʰ », « 45 ») ; en anglais, une ligne et ce qui la suit (« 8:45 », « pm »). Dans la boîte du dessin : les
 // chiffres font 67 de haut ; bord, la droite d’un nombre écrit au milieu.
-const bord = (t) => [...t].reduce((s, c) => s + LARGEURS[c] * 50, 0) - 1.5;
+const bord = (t) => [...t].reduce((s, c) => s + LARGEURS[c] * 50, 0);
 const CORPS_DU_H = 60;
 const heureEnFrancais = ([haut, bas]) => ({
   boite: '-44 -1 88 145', gros: [[haut, 67], [bas, 141]],
@@ -181,10 +181,10 @@ const heureEnFrancais = ([haut, bas]) => ({
 const heureEnAnglais = ([haut, bas]) => {
   const texte = `${((Number(haut) + 11) % 12) + 1}:${bas}`;
   // La même boîte pour toutes les heures (« 8:45 ») : « 1:30 » ne grossit pas ; plus large seulement pour « 12:30 ».
-  const large = Math.max(154, Math.round([...texte].reduce((s, c) => s + LARGEURS[c] * 100 - 3, 0)));
-  return { boite: `-${n1(large / 2)} -1 ${large} 112`, gros: [[texte, 67]], signe: `<text x="-1.5" y="108" font-size="48" letter-spacing="-1">${Number(haut) < 12 ? 'am' : 'pm'}</text>`, classe: ' heure--en' };
+  const large = Math.max(166, Math.round([...texte].reduce((s, c) => s + LARGEURS[c] * 100, 0)));
+  return { boite: `-${n1(large / 2)} -1 ${large} 112`, gros: [[texte, 67]], signe: `<text x="0" y="108" font-size="48">${Number(haut) < 12 ? 'am' : 'pm'}</text>`, classe: ' heure--en' };
 };
-const jourSansHeure = ([jour, mois]) => ({ boite: '-44 -1 88 145', gros: [[jour, 67], [mois, 112, ' font-size="42" letter-spacing="-1"']], signe: '' });
+const jourSansHeure = ([jour, mois]) => ({ boite: '-44 -1 88 145', gros: [[jour, 67], [mois, 112, ' font-size="42"']], signe: '' });
 export const afficheDuMatch = (match, { niveau = 'span', jours = 7, classe = '', suite = '', eclipse = false, langue = 'fr' } = {}) => {
   const p = encresDuMatch(match.domicile, match.exterieur);
   const noms = [['a', match.domicile.court], ['b', match.exterieur.court]].map(([c, nom]) => ({ c, ...lignesDuNom(nom) }));
@@ -194,7 +194,7 @@ export const afficheDuMatch = (match, { niveau = 'span', jours = 7, classe = '',
   // Sans heure confirmée : le jour, qu’on connaît ; jamais une heure devinée.
   const dit = (!match.heureConfirmee ? jourSansHeure : langue === 'en' ? heureEnAnglais : heureEnFrancais)(heureOuJour(match, langue));
   // L’heure : un cheveu de chaque encre à ses bords, comme deux passages qui ne tombent jamais pile ; son « h », une fois, en réserve.
-  const passage = ([x, y, c]) => `<g fill="${c}" text-anchor="middle">${dit.gros.map(([texte, base, plus = '']) => `<text x="${n1(x - 1.5)}" y="${n1(base + y)}"${plus}>${e(texte)}</text>`).join('')}${x ? '' : dit.signe}</g>`;
+  const passage = ([x, y, c]) => `<g fill="${c}" text-anchor="middle">${dit.gros.map(([texte, base, plus = '']) => `<text x="${n1(x)}" y="${n1(base + y)}"${plus}>${e(texte)}</text>`).join('')}${x ? '' : dit.signe}</g>`;
   const chiffres = `<svg class="heure${dit.classe ?? ''}" viewBox="${dit.boite}" focusable="false">${[[-0.9, 0.7, p.a.encre], [0.9, -0.7, p.b.encre], [0, 0, RESERVE]].map(passage).join('')}</svg>`;
   // L’anneau du coup d’envoi : une moitié par club, dans l’encre du poster (une encre de nuit : sa seconde couleur, ou le carton).
   const vive = ({ encre, seconde }) => (luminance(encre) >= 0.02 ? encre : seconde && luminance(seconde) >= 0.02 ? seconde : CARTON);

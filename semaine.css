@@ -29,14 +29,14 @@
 /* Les jours */
 .semaine__compte { margin: 14px 0 0; color: var(--texte-doux); font-size: 0.9375rem; }
 .date { padding-top: 30px; }
-.date__h { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: 12px; margin: 0 0 14px; padding-top: 16px; border-top: 4px solid var(--nuit); font-size: 1.5rem; font-weight: 800; font-stretch: 90%; line-height: 1.02; letter-spacing: -0.025em; scroll-margin-top: 12px; }
+.date__h { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: 12px; margin: 0 0 14px; padding-top: 16px; border-top: 4px solid var(--nuit); font-size: 1.5rem; font-weight: 800; font-stretch: 90%; line-height: 1.02; letter-spacing: -0.015em; scroll-margin-top: 12px; }
 .semaine__compte + .date { padding-top: 0; }
 .semaine__compte + .date .date__h { padding-top: 14px; border: 0; }
-.date__h b { grid-area: 1 / 1 / span 2; font-size: 7.5rem; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.76; letter-spacing: -0.045em; }
+.date__h b { grid-area: 1 / 1 / span 2; font-size: 7.5rem; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.76; letter-spacing: -0.005em; }
 .date__h b small { font-size: 0.26em; vertical-align: 1.5em; letter-spacing: 0; }
 .date__h span { grid-column: 2; }
 .date__h span:last-child { align-self: start; color: var(--texte-doux); font-weight: 500; }
-.date__h--mots { display: block; font-size: clamp(2rem, 9vw, 3.25rem); font-stretch: 100%; line-height: 0.98; letter-spacing: -0.03em; }
+.date__h--mots { display: block; font-size: clamp(2rem, 9vw, 3.25rem); font-stretch: 100%; line-height: 0.98; letter-spacing: -0.015em; }
 .date > p:not([class]) { margin: 0 0 16px; font-size: 1.125rem; }
 .date--affiche { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; }
 .date--affiche .date__h { grid-column: 1 / -1; grid-row: 1; align-content: center; min-height: 176px; margin: 0; }
@@ -112,7 +112,7 @@ section:has(> .pli--chap) + .regarder-retour { border-top: 0; }
 /* À l’ordinateur */
 @media (min-width: 900px) {
   .p-semaine .titre { max-width: calc(var(--page) + 2 * var(--gouttiere)); margin-inline: auto; }
-  .p-semaine .titre__h { font-size: max(3rem, min(12.2cqi, 21svh)); letter-spacing: -0.03em; }
+  .p-semaine .titre__h { font-size: max(3rem, min(12.2cqi, 21svh)); letter-spacing: -0.015em; }
   .p-semaine .titre__h .aj { display: inline; margin: 0; font-size: inherit; }
   .p-semaine .titre__h > .aj + .aj + .aj { display: block; margin: 0.06em 0 0; }
   .p-semaine .titre__h:has(> .aj + .aj + .aj) { font-size: max(3rem, min(12.2cqi, 14svh)); }

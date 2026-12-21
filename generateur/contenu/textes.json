@@ -286,6 +286,13 @@
     "pasEncore": "Baromatch commence à Paris, et n’a pas de date pour {ville}.",
     "laisseTonAdresse": "Laisse ton adresse : on t’écrit seulement si l’appli y arrive.",
     "titrePatron": "Tu tiens un bar à {ville} ?",
+    "desAujourdhui": "À {ville}, dès aujourd’hui",
+    "gestes": {
+      "prevenir": ["Le jour où l’appli y arrive", "Être prévenu en premier"],
+      "agenda": ["Dans ton téléphone, à l’heure de Paris", "Les matchs {de} dans ton agenda"],
+      "patron": ["Pour le patron du bar où tu vas", "La feuille à lui laisser"],
+      "monBar": ["Tu tiens un bar à {ville} ?", "Proposer mon bar"]
+    },
     "soisLePremier": "Sois le premier sur Baromatch.",
     "barsIci": "{bars} de {ville} est sur Baromatch.",
     "barsIciPluriel": "{bars} de {ville} sont sur Baromatch.",

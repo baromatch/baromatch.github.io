@@ -102,7 +102,7 @@ export const sectionDesArrondissements = ({ donnees, ville, courant = null, t = 
     const classe = [nombre && 'est-allume', voisins.includes(n) && 'est-voisin'].filter(Boolean).join(' ');
     return `<li><a href="${cheminDeLArrondissement(ville.cle, n, t)}"${classe ? ` class="${classe}"` : ''}${n === courant ? ' aria-current="page"' : ''}${courant ? '' : ' tabindex="-1"'}>${n}<sup>${n === 1 ? 'er' : 'e'}</sup>${compteDesBars}</a></li>`;
   });
-  const v = { ville: ville.nom, arr: nomDeLArrondissement(courant), voisins: enumerer(voisins.map((n) => `le ${nomDeLArrondissement(n)}`)) };
+  const v = { ville: ville.nom, arr: nomDeLArrondissement(courant), voisins: enumerer(voisins.map((n) => `le ${nomDeLArrondissement(n)}`)), quartiers: enumerer(reglage.quartiers?.[courant] ?? []) };
   const aCote = voisins.filter((n) => parNumero.has(n)).map((n) => [cheminDeLArrondissement(ville.cle, n, t), remplir(t.barsDuVoisin, { bars: accorder(parNumero.get(n).length, 'bar'), arr: nomDeLArrondissement(n) }), t.aCote]);
   return `<section class="chap regarder-section" aria-labelledby="arrondissements">
 <h2 id="arrondissements">${e(remplir(courant ? t.titreVoisins : t.titreArrondissements, v))}</h2>
@@ -191,9 +191,11 @@ ${lignes.length ? rangs(lignes) : `<p class="chap__intro">${e(remplir(bars.lengt
 ${sommaire([['/ce-soir/', donnees.bars.length ? textes.ceSoir.lien : textes.premiersBars.ceSoir], ['/matchs/', t.tousLesMatchs], [cheminDeLaVille(ville), remplir(t.retour, v)]])}
 </section>`;
     const attente = ouverte ? '' : enChapitre(listeDAttente({ cle: ville.cle, nom: ville.nom, textes, clesAvecBars, ouverte }));
-    // Avec des bars, ils passent devant ; sans bar, le même ordre que la page de la ville : où l’on est, ce qui se joue, le patron, la liste.
+    // Les matchs d’abord (les bars du quartier avant eux, quand il en a), puis où l’on est, le patron, la liste d’attente : au
+    // téléphone dans cet ordre, à l’ordinateur sur deux pages.
     const autour = sectionDesArrondissements({ donnees, ville, courant: n, t });
-    const pages = bars.length ? [[sectionBars, autour], [sectionSemaine, attente]] : [[autour, sectionSemaine], [sectionBars, attente, enChapitre(commentCaMarche(textes, marque))]];
+    const pages = bars.length ? [[sectionBars, sectionSemaine], [autour, attente]]
+      : [[sectionSemaine], [autour, sectionBars], ...(attente ? [[attente]] : []), [enChapitre(commentCaMarche(textes, marque))]];
 
     return {
       type: 'arrondissement', cle: `${ville.cle}-${n}`, date: null, chemin, indexable: bars.length >= BARS_POUR_L_INDEX, titre: titrePage, description: desc,
@@ -202,7 +204,8 @@ ${sommaire([['/ce-soir/', donnees.bars.length ? textes.ceSoir.lien : textes.prem
       ...(ville.cle === 'paris' ? { apercu: { sorte: 'arrondissement', numero: n, nom: arr, ville: { cle: ville.cle, nom: ville.nom }, bars } } : {}),
       jsonld: [
         pageWeb({ type: 'CollectionPage', chemin, titre: titrePage, description: desc }),
-        filDAriane(etapes),
+        // Le fil lu seul (dans un résultat de recherche) : « Paris 11e », pas « 11e ».
+        filDAriane([...etapes.slice(0, -1), { nom: `${ville.nom} ${arr}`, chemin }]),
         ...(bars.length ? [listeDesBars(remplir(t.titreBars, v), bars)] : []),
       ],
       piece: 'arrondissement', feuilles: [FEUILLE_DE_LA_VILLE],

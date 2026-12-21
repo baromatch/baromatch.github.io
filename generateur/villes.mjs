@@ -8,7 +8,7 @@
 // (ou le fait qu’il n’y en a pas encore), la liste d’attente, le guide écrit, les questions.
 // Ce fichier écrit le corps des pages ; pages.mjs dit leurs titres, leur index et leurs données structurées.
 import { largeurDAffiche } from './ajuster.mjs';
-import { CHEMIN_AGENDA, TEXTES as TEXTES_AGENDA } from './agenda.mjs';
+import { ancreDuClub, CHEMIN_AGENDA, clubsDeLigue1, TEXTES as TEXTES_AGENDA } from './agenda.mjs';
 import { APPLI_FERMEE, MAGASINS, TEXTES_DE_L_APPLI, texteSelonLEtat } from './appli.mjs';
 import { listeDAttente } from './attente.mjs';
 import { appel, carteDuBar, commentCaMarche, REPERE_DU_PARTAGE, statutDuMatch } from './gabarits.mjs';
@@ -17,6 +17,7 @@ import { heureDeParis, jourEnLettres } from './heure.mjs';
 import { clubDuDisque, dessinDe, insigne, paireDInsignes, TAILLES } from './insigne.mjs';
 import { ancreDeLaSoiree, cheminDeLaVille, cheminDuBar, cheminDuMatch, debutDe } from './jsonld.mjs';
 import { encre, feuille, galet, lieux, rangDuMatch, rangs, scene, sommaire, titreEnLignes } from './scene.mjs';
+import { lienDuClub } from './suivre.mjs';
 import { accorder, capitale, echapper as e } from './texte.mjs';
 import { villeATOucher } from './ville-en-carton.mjs';
 
@@ -130,7 +131,8 @@ export const parMatch = (soirees) => {
 
 const lesSoirees = ({ ville, textes, clubs, aVenir, aUnePage, clubsAvecPage, lienCeSoir }) => {
   const t = textes.ville;
-  const liens = sommaire([['/ce-soir/', lienCeSoir], [CHEMIN_AGENDA, TEXTES_AGENDA.lien], ['/regarder-le-match/', t.toutesLesVilles]]);
+  const [sonClub] = clubsDe(ville, clubs).map((c) => clubsAvecPage.get(c.cle)).filter(Boolean);
+  const liens = sommaire([['/ce-soir/', lienCeSoir], sonClub && lienDuClub(sonClub), [CHEMIN_AGENDA, TEXTES_AGENDA.lien], ['/regarder-le-match/', t.toutesLesVilles]]);
   if (ville.soirees.length) {
     const montrees = parMatch(ville.soirees.slice(0, SOIREES_PAR_VILLE));
     const vus = new Set(montrees.map(([m]) => m.slug));
@@ -168,7 +170,7 @@ const enAffiche = (match, { avecPage, textes }) => {
 // ---------- Les bars, la liste d’attente ----------
 
 // Sans bar, le chapitre parle à qui en tient un : la scène de Paris a déjà dit qu’il n’y en a pas encore (une autre ville le dit ici).
-const lesBars = ({ ville, groupes, textes }) => {
+const lesBars = ({ ville, groupes, textes, clubs, clubsAvecPage, aVenir }) => {
   const t = textes.ville;
   const paris = ville.cle === 'paris';
   if (ville.bars.length) {
@@ -177,12 +179,25 @@ const lesBars = ({ ville, groupes, textes }) => {
       corps: lieux(groupes.flatMap((g) => g.quartiers), (b, niveau) => carteDuBar(b, textes, { niveau, rue: true }), { niveau: 3, ancres: true }),
     });
   }
+  // Une autre ville : le fait, puis ce que son fan peut déjà faire aujourd’hui, et le patron.
+  if (!paris) {
+    const club = clubsDe(ville, clubs).map((c) => clubsAvecPage.get(c.cle)).find((c) => c?.de);
+    const g = t.gestes;
+    const geste = (adresse, [petit, texte], valeurs = { ville: ville.nom }) => [adresse, remplir(texte, valeurs), remplir(petit, valeurs)];
+    return chapitre({
+      id: 'titre-bars', titre: remplir(t.desAujourdhui, { ville: ville.nom }),
+      corps: `<p class="regarder-vide">${e(remplir(t.sansBar, { ville: ville.nom }))}</p>
+${sommaire([geste('#attente', g.prevenir), club && geste(`${CHEMIN_AGENDA}${aSonAgenda(club, aVenir) ? `#${ancreDuClub(club.cle)}` : ''}`, g.agenda, { de: club.de }), geste('/matchs/affiche/pour-le-patron/', g.patron), geste('/pour-les-bars.html#proposer', g.monBar)])}`,
+    });
+  }
   return chapitre({
     id: 'titre-bars', titre: remplir(t.titrePatron, { ville: ville.nom }),
-    corps: `<p class="regarder-vide">${e(remplir(paris ? t.soisLePremier : t.sansBar, { ville: ville.nom }))}</p>
+    corps: `<p class="regarder-vide">${e(t.soisLePremier)}</p>
 ${lignesSansBar(textes)}`,
   });
 };
+// Un club a son agenda (agenda.mjs) s’il joue en Ligue 1 : le lien va droit à sa ligne.
+const aSonAgenda = (club, aVenir) => clubsDeLigue1(aVenir).some((c) => c.cle === club.cle);
 // Les deux lignes utiles tant qu’il n’y a pas de bar : au patron, puis au fan.
 export const lignesSansBar = (textes) => sommaire([
   ['/pour-les-bars.html#proposer', textes.match.proposerMonBar, textes.match.tuTiensUnBarSuite.replace(/\.$/, '')],
@@ -236,10 +251,9 @@ export const corpsDeLaVille = (ville, contexte) => {
   const guide = leGuide({ ville, ...contexte });
   const comment = enChapitre(commentCaMarche(textes, marque));
   const questions = `${lesQuestions(contexte.faq, textes)}\n${REPERE_DU_PARTAGE}`;
-  // Avec des bars, ils passent devant ; sans bar, ce qui se joue d’abord, puis le patron et la liste d’attente.
-  const pages = ville.bars.length
-    ? [[arrondissements, bars], [soirees, liste], [guide], [comment, questions]]
-    : [[arrondissements, soirees], [bars, liste, comment], [guide], [questions]];
+  // Les matchs d’abord, à portée du premier geste ; à côté (après, au téléphone) les arrondissements, puis les bars, ou ce qu’on
+  // peut faire tant qu’il n’y en a pas ; le guide et le reste ensuite, sur une seconde paire de pages.
+  const pages = [[soirees], [arrondissements, bars], [guide], [liste, comment, questions]];
   return `${sceneDeLaVille({ ville, ...contexte })}
 ${feuille({ tete: e(ville.nom), pages: ouvrir(pages.map((p) => p.filter(Boolean).join('\n'))), fil })}`;
 };

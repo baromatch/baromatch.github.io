@@ -113,7 +113,7 @@ ${motsDeLaVille({ ...mots, phrase: textes.match.quoi, verite: ville.bars.length 
     lum: club ? lumiereDe(club) : '',
     dedans: `${titreEnLignes(lignesDuTitre(titre))}
 <div class="objet" aria-hidden="true">${sousBockDeVille(ville, clubs, { id: 'sbv' })}</div>
-${motsDeLaVille({ ...mots, phrase: ville.bars.length ? ville.resume : [remplir(t.pasEncore, { ville: ville.nom }), marque.appli?.ouverte ? '' : t.laisseTonAdresse].filter(Boolean).join(' ') })}`,
+${motsDeLaVille({ ...mots, phrase: ville.bars.length ? ville.resume : remplir(t.pasEncore, { ville: ville.nom }) })}`,
   });
 };
 

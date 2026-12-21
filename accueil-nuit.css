@@ -210,25 +210,44 @@ body > .pied { position: relative; z-index: 2; }
 .ecran { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .ecran:not([src]) { visibility: hidden; }
 
-/* 2 bis. Garde la soirée : le film de l’album, puis la liste d’attente. */
-.souvenir { display: grid; gap: 26px; padding: 48px var(--marge) 56px; border-top: 1px solid rgba(247, 247, 249, 0.12); }
+/* 3. La feuille : après 21:00, la page continue sur le papier du programme (celui des autres pages), posé sur la table : garde la
+   soirée, le bulletin de la liste d’attente, les bars, la presse. */
+.souvenir, .patron, .portes { --papier: #FAF7F1; --texte: #0A0B10; --texte-doux: rgba(10, 11, 16, 0.72); --texte-discret: rgba(10, 11, 16, 0.66); --texte-doux-scene: rgba(10, 11, 16, 0.76); --erreur: #B3261E; --focus: #0A0B10; --goutte: #0A0B10; --blanc-nuit: #FFFFFF; position: relative; z-index: 2; width: min(100% - 10px, 1240px); margin: 0 auto; padding-inline: calc(var(--marge) - 5px); background: linear-gradient(rgba(250, 247, 241, 0.945), rgba(250, 247, 241, 0.945)), url(/img/carton/grain.svg) 0 0 / 130px, var(--papier); color: var(--texte); color-scheme: light; }
+.souvenir { display: grid; gap: 30px; padding-top: 40px; padding-bottom: 44px; border-radius: 2px 2px 0 0; box-shadow: 0 -1px 0 #FFFFFF, 0 -12px 34px rgba(0, 0, 0, 0.55); }
 .souvenir__mots { min-width: 0; }
+/* Sur le papier, une étiquette et un bouton de film sont imprimés, pas posés sur une pastille de nuit. */
+.souvenir .film3d__bouton { border-color: var(--texte); background: transparent; }
+.patron .appli > .exemple { position: static; display: block; min-height: 0; margin: 0 0 10px; padding: 0; background: none; box-shadow: none; color: var(--texte-doux-scene); font-size: 0.8125rem; font-weight: 600; letter-spacing: 0; text-align: left; }
 .souvenir__texte { margin: 12px 0 0; font-size: 1.0625rem; }
-.souvenir .attente { width: 100%; max-width: 34rem; margin: 0; }
-/* L’ambre plein est à « Me prévenir », au premier écran : ici, le second style, blanc. */
-.souvenir .attente__bouton { background: var(--texte); color: var(--nuit); }
-.souvenir .attente__bouton:hover { background: var(--goutte); color: var(--nuit); }
+/* Le bulletin imprimé des autres pages (programme.css) : des cases, une ligne pour écrire, un pavé d’encre. L’ambre plein est à « Me
+   prévenir », au premier écran. */
+/* « Me prévenir », en haut de la page, mène ici : la demande a son titre, à l’écran avec elle. */
+.souvenir__demande { margin: 0 0 -14px; padding-top: 18px; border-top: 4px solid var(--texte); font-size: 1.75rem; font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; }
+.souvenir .attente { width: 100%; max-width: 34rem; margin: 0; scroll-margin-top: 84px; }
+.souvenir .attente :is(legend, .attente__etiquette) { margin: 0 0 10px; font-size: 1.0625rem; font-weight: 750; }
+.souvenir .attente .attente__etiquette { margin-top: 22px; }
+.souvenir .attente__options { gap: 8px; }
+.souvenir .attente__ville span { min-width: 46px; min-height: 46px; padding: 0 13px; border: 1.5px solid var(--texte); border-radius: 4px; background: none; color: var(--texte); font-size: 1rem; }
+.souvenir .attente__ville input:checked + span { background: #FFFFFF; box-shadow: inset 0 0 0 1.5px var(--texte); }
+.souvenir .attente__ligne { display: flex; flex-direction: column; gap: 14px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.souvenir .attente__champ { height: auto; min-height: 54px; padding: 0 2px; border: 0; border-bottom: 2px solid var(--texte); border-radius: 0; background: none; font-size: 1.375rem; font-weight: 600; }
+.souvenir .attente__ligne:has(.attente__champ:focus-visible) { outline: none; }
+.souvenir .attente__champ:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.souvenir .attente__bouton { height: auto; min-height: 56px; padding: 8px 30px; border-radius: 4px; background: var(--texte); color: #FFFFFF; font-size: 1.125rem; font-weight: 800; }
+.souvenir .attente__bouton:hover { background: #23262F; }
+.souvenir .attente :is(.attente__plateformes, .attente__note, .attente__date) { margin: 14px 0 0; }
+.souvenir .attente__date { padding-left: 10px; border-left: 3px solid var(--texte); }
 
-/* 3. Pour les bars : la porte, dans la main du patron. */
-.patron { position: relative; display: grid; gap: 30px; padding: 64px var(--marge) 56px; border-top: 1px solid rgba(247, 247, 249, 0.12); }
+.patron, .portes { margin-top: -1px; }
+.patron { display: grid; gap: 30px; padding-top: 1px; padding-bottom: 44px; }
+.patron__mots { padding-top: 22px; border-top: 4px solid var(--texte); }
 .patron__texte { margin: 14px 0 16px; max-width: 26em; font-size: 1.0625rem; }
 .patron__liens { display: flex; flex-wrap: wrap; gap: 2px 24px; margin: 14px 0 0; }
-.appli--porte { width: min(220px, 60vw); justify-self: center; perspective: 900px; }
-.appli--porte .telephone { transform: rotateY(-14deg) rotateX(5deg) rotate(2deg); transform-origin: 30% 50%; }
+.appli--porte { width: min(300px, 78vw); justify-self: center; }
 .appli--porte .telephone__ecran { aspect-ratio: 300 / 450; }
 
-/* 4. La porte des partenaires. */
-.portes { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; margin: 0; padding: 22px var(--marge) 40px; border-top: 1px solid rgba(247, 247, 249, 0.12); font-size: 0.9375rem; color: var(--texte-doux-scene); }
+.portes { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; margin-bottom: 40px; padding-top: 1px; padding-bottom: 26px; border-radius: 0 0 2px 2px; box-shadow: 10px 18px 34px rgba(0, 0, 0, 0.6); clip-path: inset(0 -60px -60px); font-size: 0.9375rem; color: var(--texte-doux-scene); }
+.portes::before { content: ""; flex: 1 0 100%; margin-bottom: 10px; border-top: 1.5px solid var(--texte); }
 .portes a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--texte); text-underline-offset: 4px; }
 
 /* Les grands écrans : les mots à gauche, l’objet à droite, sur la marge du cadre. */
@@ -247,9 +266,14 @@ body > .pied { position: relative; z-index: 2; }
   .sept { grid-area: 3 / 1 / 4 / -1; }
   .affiches li:nth-child(n + 5) { display: block; }
   .appli { width: 240px; }
-  .souvenir { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 48px; padding-top: 96px; padding-bottom: 104px; }
-  .patron { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 48px; padding-top: 96px; padding-bottom: 96px; }
-  .appli--porte { width: 280px; }
+  .souvenir { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; gap: 24px 64px; padding-top: 72px; padding-bottom: 72px; }
+  .patron { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 64px; padding-bottom: 72px; }
+  .patron__mots { align-self: start; }
+  .souvenir__mots { grid-row: 1 / -1; }
+  .souvenir__demande { margin: 0; }
+  .souvenir .attente__ligne { flex-direction: row; align-items: flex-end; }
+  .souvenir .attente__champ { flex: 1; min-width: 0; }
+}
 }
 
 /* Texte agrandi (200 %) : la question sur toute la largeur ; « Ici. » plus petit, à droite, son sous-bock à côté des derniers
@@ -270,5 +294,4 @@ html.grand .bouton { padding: 0 20px; }
 /* Mouvement réduit : pas de chute ni de bascule. */
 @media (prefers-reduced-motion: reduce) {
   .galet--pose { animation: none; }
-  .appli--porte .telephone { transform: none; }
 }

@@ -146,14 +146,32 @@ test('« Les villes » : sous chaque ville, ses bars ou « Pas encore de bar »,
   for (const l of lignes) expect(l).toMatch(/^Pas encore de bar Prochain match : [^–]+ – [^,]+, (?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) \d+(?:er)? \p{L}+/u);
 });
 
-test('pendant un match, Paris et l’arrondissement disent « Commencé » à côté de son heure ; avant, non', async () => {
+test('pendant un match : la première ligne est toujours celui que la scène compte ; la soirée commencée passe en dernier, et le dit ; sans bar, un match commencé n’est plus un prochain match', async () => {
   test.setTimeout(120_000);
-  const premier = (html) => html.split('<ul class="rangs')[1].split('</li>')[0];
-  const avant = premier(pageDe('avecBars', CHEMINS[10]));
-  expect(texteDe(avant)).not.toContain('Commencé');
-  const debut = Date.parse(avant.match(/datetime="([^"]+)"/)[1]);
-  const pendant = await construireEnMemoire({ source: `scenario:${SCENARIO}`, maintenant: debut + 30 * 60_000, racine, contenu: contenuDuScenario() });
-  for (const chemin of [PARIS, CHEMINS[10]]) expect(texteDe(premier(pendant.pages.find((p) => p.chemin === chemin).contenu)), chemin).toMatch(/\d{2}:\d{2} · .+ · Commencé/);
+  const pageA = (site, chemin) => site.pages.find((p) => p.chemin === chemin).contenu;
+  const lignes = (html) => html.split('<ul class="rangs')[1].split('\n</ul>\n')[0].split(/<li>(?=<(?:div|a|span) class="rang)/).slice(1).map((l) => ({
+    match: l.match(/regarder-matchs__nom">([^<]+)</)[1], debut: Date.parse(l.match(/datetime="([^"]+)"/)[1]), commence: texteDe(l).includes('Commencé'),
+  }));
+  const compteDe = (html) => sceneDe(html).match(/<p class="prochain__match">\s*<(?:a|strong)[^>]*>([^<]+)</)?.[1];
+  // Trente minutes après le premier coup d’envoi de la liste : sans bar (la semaine enregistrée), puis avec des bars (le scénario).
+  const reglages = { sansBar: { source: `capture:${CAPTURE}`, contenu: chargerLeContenu(racine) }, avecBars: { source: `scenario:${SCENARIO}`, contenu: contenuDuScenario() } };
+  for (const etat of ['sansBar', 'avecBars']) {
+    const avant = lignes(pageDe(etat, CHEMINS[10]));
+    expect(compteDe(pageDe(etat, CHEMINS[10])), `${etat}, avant`).toBe(avant[0].match);
+    expect(avant.filter((l) => l.commence), `${etat}, avant`).toEqual([]);
+    const site = await construireEnMemoire({ ...reglages[etat], racine, maintenant: avant[0].debut + 30 * 60_000 });
+    const pendant = lignes(pageA(site, CHEMINS[10]));
+    expect(compteDe(pageA(site, CHEMINS[10])), `${etat}, pendant`).toBe(pendant[0].match);
+    if (etat === 'sansBar') {
+      expect(pendant.filter((l) => l.commence || l.debut <= avant[0].debut), 'sans bar').toEqual([]);
+    } else {
+      expect(pendant.map((l) => l.commence), 'les soirées commencées ferment la liste').toEqual([...pendant].map((l) => l.commence).sort((a, b) => a - b));
+      expect(pendant.at(-1)).toMatchObject({ match: avant[0].match, commence: true });
+      const paris = lignes(pageA(site, PARIS));
+      expect(paris[0].commence, 'Paris : la première ligne est à venir').toBe(false);
+      expect(paris.at(-1).commence, 'Paris : la dernière a commencé').toBe(true);
+    }
+  }
 });
 
 // Paris tel qu’il est : deux arrondissements qui partagent une rue ou la Seine ; et ceux qui ne se touchent qu’à un carrefour

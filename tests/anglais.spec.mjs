@@ -143,7 +143,7 @@ test.describe('le scénario : de vrais bars à Paris et à Lyon', () => {
     // Le fil passe par le guide de sa compétition.
     expect(graphe(en).find((n) => n['@type'] === 'BreadcrumbList').itemListElement.map((i) => i.name)).toEqual(['Baromatch', 'Football in Paris', 'Champions League', 'Paris Saint-Germain v FC Barcelona']);
     // L’image de partage de sa jumelle, décrite en anglais.
-    expect(meta(en.contenu, 'og:image')[0]).toMatch(/^https:\/\/baromatch\.fr\/matchs\/psg-barca-2026-10-24\/partage\.png\?v=[\w-]{10}$/);
+    expect(meta(en.contenu, 'og:image')[0]).toMatch(/^https:\/\/baromatch\.fr\/matchs\/psg-barca-2026-10-24\/partage\.jpg\?v=[\w-]{10}$/);
     expect(meta(en.contenu, 'og:image')).toEqual(meta(fr.contenu, 'og:image'));
     expect(meta(en.contenu, 'twitter:image')).toEqual(meta(fr.contenu, 'og:image'));
     expect(meta(en.contenu, 'og:image:alt')).toEqual(['The match card: Paris Saint-Germain v FC Barcelona, Sat 24 Oct, 9:00 pm (Paris time).']);
@@ -389,7 +389,7 @@ test.describe('le contrôle et l’écriture', () => {
 
   test('la liste blanche : en/ et ses pages, rien d’autre ; le plan du site les remplace sans les doubler', () => {
     for (const permis of ['en/index.html', 'en/premier-league/index.html', 'en/matches/psg-ol-2026-10-25/index.html']) expect(estPermis(permis), permis).toBe(true);
-    for (const refuse of ['en/partage.png', 'en/matches/x/badge.svg', 'en/x.html', 'en/../index.html', 'en/Matches/x/index.html', 'english/index.html']) expect(estPermis(refuse), refuse).toBe(false);
+    for (const refuse of ['en/partage.jpg', 'en/partage.png', 'en/matches/x/badge.svg', 'en/x.html', 'en/../index.html', 'en/Matches/x/index.html', 'english/index.html']) expect(estPermis(refuse), refuse).toBe(false);
     const ancien = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://baromatch.fr/</loc><lastmod>2026-10-19</lastmod></url>\n  <url><loc>https://baromatch.fr/en/</loc><lastmod>2026-10-20</lastmod></url>\n</urlset>\n';
     const plan = nouveauPlan(ancien, { pages: { '/en/': { indexable: true, change: '2026-10-23' }, '/en/premier-league/': { indexable: false, change: '2026-10-23' } } });
     expect(plan).toBe('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://baromatch.fr/</loc><lastmod>2026-10-19</lastmod></url>\n  <url><loc>https://baromatch.fr/en/</loc><lastmod>2026-10-23</lastmod></url>\n</urlset>\n');

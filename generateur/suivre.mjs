@@ -27,6 +27,7 @@ import { insigne, TAILLES } from './insigne.mjs';
 import { clubsDesPages, memoireDuClub } from './clubs.mjs';
 import { heureDeParis, jourDeParis, jourEnLettres } from './heure.mjs';
 import { adresseDe, cheminDeLaVille, cheminDuBar, cheminDuMatch, filDAriane, listeDesBars, pageWeb } from './jsonld.mjs';
+import { afficheDeLaPage } from './partage.mjs';
 import { accorder, capitale, echapper as e } from './texte.mjs';
 
 export const TEXTES_SUIVRE = JSON.parse(readFileSync(path.join(DOSSIER_GENERATEUR, 'contenu', 'suivre.json'), 'utf8'));
@@ -100,8 +101,9 @@ ${competitionsSuivies(t).map(([nom, c]) => `    ${ligneDeListe(e(nom), cheminDeL
 };
 
 // pages : celles du passage (les pages de matchs : un match qui a la sienne y mène).
-// anciens : ce que l’état garde (etat.mjs, anciensDe) ; ses clubs gardent leur page (clubs.mjs).
-export const fabriquerLesPagesSuivies = ({ donnees, contenu, cadre, avecPresse = false, pages = [], anciens = {} }) => {
+// anciens : ce que l’état garde (etat.mjs, anciensDe) ; ses clubs gardent leur page (clubs.mjs). images : le rendu des
+// images de partage est là : une page de l’index a son affiche (partage.mjs), les autres l’image générale du site.
+export const fabriquerLesPagesSuivies = ({ donnees, contenu, cadre, avecPresse = false, pages = [], anciens = {}, images = false }) => {
   const t = contenu.suivre ?? TEXTES_SUIVRE;
   const { marque, textes, villes = {}, clubs = {} } = contenu;
   const clubsAvecPage = clubsDesPages({ matchs: donnees.matchs, maintenant: donnees.maintenant, suivre: t, clubs, anciens: anciens.clubs ?? [] });
@@ -178,7 +180,10 @@ ${matchs.length ? liste : `  <p>${e(t.sansMatch)}</p>`}${liens.map((lien) => `\n
   const chapeau = (modele, matchs, soirees) => (matchs.length
     ? remplir(modele, { n: capitale(accorder(matchs.length, 'match', 'matchs')), jour: jourEnLettres(matchs.at(-1).debut), bars: soirees.length ? t.chapeauBars : '' })
     : t.chapeauSansMatch);
-  const ajouter = (p) => sortie.push({ ...p, contenu: page({ cadre, marque, avecPresse, ...p }) });
+  const ajouter = (p) => {
+    const { carte, image } = p.indexable ? afficheDeLaPage(p.chemin, p.apercu, { images, textes }) : { carte: null, image: null };
+    sortie.push({ ...p, carte, ...(image ? { imageDePartage: image } : {}), contenu: page({ cadre, marque, avecPresse, ...p, image }) });
+  };
   const titreDe = (texte) => (texte.length + ' — Baromatch'.length <= TITRE_MAX ? `${texte} — Baromatch` : texte);
   // La première description de 70 à 155 caractères ; sinon la dernière (le contrôle des pages vérifie ces bornes).
   const description = (...candidats) => candidats.find((d) => d.length >= DESCRIPTION_MIN && d.length <= DESCRIPTION_MAX) ?? candidats.at(-1);
@@ -232,6 +237,7 @@ ${guide}  <p>${e(t.chaine)}</p>
     const competitions = [...new Set(matchs.map((m) => m.competition))].map((nom) => lienDeLaCompetition(nom, t, { avecBars: competitionAvecBars(nom, aVenir) })).filter(Boolean);
     ajouter({
       type: 'club', cle, date: null, chemin, indexable, titre: titrePage, description: desc, barsNommes: soirees.map((s) => s.bar.id),
+      apercu: { sorte: 'club', club, prochain: prochain?.heureConfirmee ? prochain : null, maintenant },
       memoire: memoireDuClub(club),
       jsonld: [
         pageWeb({ type: 'CollectionPage', chemin, titre: titrePage, description: desc, about: { '@type': 'SportsTeam', name: nomComplet, sport: 'Football' } }),
@@ -279,6 +285,7 @@ ${lesClubs.map((c) => `    ${ligneDeListe(e(c.nom), cheminDuClub(c.cle), e(rempl
 </section>\n` : '';
     ajouter({
       type: 'competition', cle: competition.cle, date: null, chemin, indexable, titre: titrePage, description: desc, barsNommes: soirees.map((s) => s.bar.id),
+      apercu: { sorte: 'competition', nom, matchs: joues, maintenant },
       jsonld: [
         pageWeb({ type: 'CollectionPage', chemin, titre: titrePage, description: desc }),
         filDAriane(etapes),

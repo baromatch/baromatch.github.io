@@ -184,6 +184,8 @@ ${bars.length
     return {
       type: 'arrondissement', cle: `${ville.cle}-${n}`, date: null, chemin, indexable: bars.length >= BARS_POUR_L_INDEX, titre: titrePage, description: desc,
       barsNommes: bars.map((b) => b.id),
+      // Son affiche : son morceau de Paris sous la lampe (partage.mjs) ; Paris seulement, la ville découpée dans le carton.
+      ...(ville.cle === 'paris' ? { apercu: { sorte: 'arrondissement', numero: n, nom: arr, ville: { cle: ville.cle, nom: ville.nom }, bars } } : {}),
       jsonld: [
         pageWeb({ type: 'CollectionPage', chemin, titre: titrePage, description: desc }),
         filDAriane(etapes),

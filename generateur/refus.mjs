@@ -13,9 +13,9 @@ import path from 'node:path';
 import { HEURE_MS } from './donnees.mjs';
 import { fichierDuChemin } from './etat.mjs';
 import { page } from './gabarits.mjs';
-import { filDAriane, pageWeb } from './jsonld.mjs';
+import { adresseDe, filDAriane, pageWeb } from './jsonld.mjs';
 import { baliseDeLaMesure, lireLaMesure, mesureDuSite } from './mesure.mjs';
-import { adresseDeLImage, cheminDeLImage } from './partage.mjs';
+import { NOM_DU_FICHIER } from './partage.mjs';
 import { echapper as e } from './texte.mjs';
 
 export const GARDE_MAX_MS = 24 * HEURE_MS;
@@ -91,6 +91,10 @@ export const pageDeRepli = (refusee, { cadre, marque, avecPresse }) => {
   };
 };
 
+// L’image que la version précédente d’une page annonce : son affiche (partage.jpg), ou, dans une page d’avant le 21 décembre
+// 2026, son ancienne image (partage.png), qui reste avec elle tant qu’elle est gardée. Rien : l’image générale du site.
+const imageAnnoncee = (chemin, html) => [NOM_DU_FICHIER, 'partage.png'].map((nom) => `${chemin}${nom}`).find((image) => html?.includes(adresseDe(image)));
+
 // Pour chaque page refusée : sa version précédente gardée ({ chemin, entree }, avec son badge et son image), ou sa page
 // neutre.
 // controler : le contrôle de site.mjs, que la page neutre passe aussi (sinon, rien n’est écrit).
@@ -105,9 +109,9 @@ export const traiterLesRefus = ({ site, precedent, sortie, maintenant, controler
     const avant = precedent.pages?.[refusee.chemin];
     const fichier = path.join(sortie, fichierDuChemin(refusee.chemin));
     const html = avant && existsSync(fichier) ? readFileSync(fichier, 'utf8') : null;
-    const image = cheminDeLImage(refusee.chemin);
-    const imageLa = Boolean(precedent.pages?.[image]) && existsSync(path.join(sortie, fichierDuChemin(image)));
-    const imageManquante = html !== null && html.includes(adresseDeLImage(refusee.chemin)) && !imageLa;
+    const image = imageAnnoncee(refusee.chemin, html);
+    const imageLa = Boolean(image && precedent.pages?.[image]) && existsSync(path.join(sortie, fichierDuChemin(image)));
+    const imageManquante = Boolean(image) && !imageLa;
     const raison = raisonDeNePasGarder({ avant, html, publies, existantes, maintenant, imageManquante, mesure });
     const erreurs = refusee.erreurs.join(' ; ');
     if (!raison) {

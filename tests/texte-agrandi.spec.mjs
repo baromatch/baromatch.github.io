@@ -114,6 +114,9 @@ for (const [nom, chemin] of [['l’accueil', '/'], ['« Pour les bars »', '/pou
       for (const titre of titres) {
         const marcheur = document.createTreeWalker(titre, NodeFilter.SHOW_TEXT);
         for (let n = marcheur.nextNode(); n; n = marcheur.nextNode()) {
+          // Les mots imprimés en arc sur un sous-bock (un dessin aria-hidden) suivent le bord du carton : ils ne passent
+          // pas à la ligne. Tous les autres mots du titre se lisent.
+          if (n.parentElement.closest('svg[aria-hidden="true"]')) continue;
           for (const mot of n.data.matchAll(/\S+/g)) {
             const plage = document.createRange();
             plage.setStart(n, mot.index);

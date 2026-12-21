@@ -6,14 +6,13 @@
 // - le plan de Paris de « Ta soirée, heure par heure » : les vingt arrondissements (contenu/plan-paris.json, celui des
 //   pages générées), la Seine, les îles, et les quinze arrondissements qui s’allument, d’une lumière crème, jamais ambre :
 //   c’est un exemple, et l’ambre reste au visiteur ;
-// - les colonnes de lumière debout sur ces arrondissements, et leur place dans la feuille de style ;
-// - le sous-bock de l’album, l’exemple de la soirée gardée (Alvène – Orvèle, deux clubs inventés).
+// - les colonnes de lumière debout sur ces arrondissements, et leur place dans la feuille de style.
+// (L’album, lui, est un film depuis le « oui » du propriétaire, le même soir : img/film-3d/album-1x1.)
 // Tout est décoratif : chaque dessin a ses mots à côté, dans la page.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { DOSSIER_GENERATEUR } from './contenu.mjs';
-import { CLUBS_DE_DEMO, insigneDeFiche } from './insigne.mjs';
-import { ligneDuSousBock, sousBock, sousBockDeMarque } from './sous-bock.mjs';
+import { sousBock, sousBockDeMarque } from './sous-bock.mjs';
 
 const GEO = JSON.parse(readFileSync(path.join(DOSSIER_GENERATEUR, 'contenu', 'plan-paris.json'), 'utf8'));
 
@@ -21,7 +20,6 @@ const GEO = JSON.parse(readFileSync(path.join(DOSSIER_GENERATEUR, 'contenu', 'pl
 export const REPERES_DES_OBJETS = {
   pile: { fichier: 'index.html', debut: '<!-- objets:pile:debut -->', fin: '<!-- objets:pile:fin -->' },
   plan: { fichier: 'index.html', debut: '<!-- objets:plan:debut -->', fin: '<!-- objets:plan:fin -->' },
-  album: { fichier: 'index.html', debut: '<!-- objets:album:debut -->', fin: '<!-- objets:album:fin -->' },
   rais: { fichier: 'accueil-soiree.css', debut: '/* objets:rais:debut */', fin: '/* objets:rais:fin */' },
 };
 
@@ -73,19 +71,7 @@ export const raisDeLaSoiree = () => LUMIERES.flat().map((n) => {
   return `.r${n} { left: ${(((x - VUE.x) / VUE.l) * 100).toFixed(1)}%; top: ${(((y - VUE.y) / VUE.h) * 100).toFixed(1)}%;${hauteur} }`;
 }).join('\n');
 
-// Un disque de club inventé, posé dans le dessin du sous-bock ; ses identifiants prennent celui du sous-bock devant.
-const disque = (cle, x, prefixe) => insigneDeFiche(CLUBS_DE_DEMO.find((c) => c.cle === cle).fiche, { taille: 44, fond: 'light' })
-  .replace(/^<svg[^>]*?(viewBox="[^"]*")[^>]*>/, `<svg x="${x}" y="34" width="52" height="52" $1>`)
-  .replace(/ id="/g, ` id="${prefixe}-`).replace(/url\(#/g, `url(#${prefixe}-`).replace(/href="#/g, `href="#${prefixe}-`);
-
-// Le sous-bock de l’album : la soirée du récit, gardée, imprimé comme celui du soir sur la pile du premier écran (les
-// deux disques, l’heure, le nom). Ses deux couleurs sont celles des deux clubs inventés.
-export const sousBockDeLAlbum = () => sousBock({
-  id: 'sb-album', classe: 'sb--album', a: '#0F8B7E', b: '#3A3FA8', haut: 'Exemple', bas: 'Baromatch',
-  dedans: `${disque('alvene', 46, 'sb-album')}${disque('orvele', 102, 'sb-album')}${ligneDuSousBock('sb__heure', 117, '21:00')}${ligneDuSousBock('sb__nom', 137, 'Alvène – Orvèle')}`,
-});
-
-const OBJETS = { pile: pileDeLAccueil, plan: planDeLaSoiree, album: sousBockDeLAlbum, rais: raisDeLaSoiree };
+const OBJETS = { pile: pileDeLAccueil, plan: planDeLaSoiree, rais: raisDeLaSoiree };
 
 // Le texte avec chaque objet écrit entre ses repères ; une erreur qui dit lequel manque.
 export const avecLesObjets = (texte, fichier) => Object.entries(REPERES_DES_OBJETS)

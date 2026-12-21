@@ -782,11 +782,11 @@ test('À propos : les titres de rubrique gardent leur casse dans l’arbre d’a
   const cdp = await page.context().newCDPSession(page);
   const { nodes } = await cdp.send('Accessibility.getFullAXTree');
   const titres = nodes.filter((n) => n.role?.value === 'heading' && n.properties?.some((p) => p.name === 'level' && p.value.value === 2)).map((n) => n.name?.value);
-  // Les six de la page, puis les deux rubriques du pied de page qui restent des titres (« Les matchs », « Clubs »), chacun
-  // dans sa casse. Les trois autres (« Compétitions », « Villes », « Baromatch ») sont des plis (<details>) : fermés au
-  // téléphone, d’office ouverts à l’ordinateur, où leur titre n’est plus un contrôle (styles.css) ; leurs mots gardent leur casse.
+  // Les six de la page, puis les cinq rubriques du pied de page, chacun dans sa casse. Trois d’entre elles
+  // (« Compétitions », « Villes », « Baromatch ») sont des plis (<details>), fermés au téléphone, d’office ouverts à
+  // l’ordinateur : leur titre reste un titre, dans son pli.
   expect(titres).toEqual(['Pourquoi Baromatch existe', 'Ce que fait l’appli', 'Ce qu’on refuse', 'Le mot du fondateur', 'Où va Baromatch', 'Et maintenant',
-    'Les matchs', 'Clubs']);
+    'Les matchs', 'Clubs', 'Compétitions', 'Villes', 'Baromatch']);
   expect(await page.locator('.pied__pli summary').evaluateAll((l) => l.map((e) => [e.textContent.trim(), getComputedStyle(e).textTransform])))
     .toEqual([['Compétitions', 'none'], ['Villes', 'none'], ['Baromatch', 'none']]);
   expect(await page.locator('.apropos__rail').first().evaluate((e) => getComputedStyle(e).fontVariantCaps)).toBe('all-small-caps');

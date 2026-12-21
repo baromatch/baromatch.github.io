@@ -132,8 +132,10 @@ test('les écrans et le film : cinq écrans d’aujourd’hui chargés tard, cha
   await expect(page.locator('a.presse__affiche')).toHaveAttribute('href', '/baromatch-film.mp4');
   await expect(page.locator('a.presse__affiche img')).toHaveAttribute('src', '/baromatch-film.webp');
   // Le film est daté sous ses liens (21 décembre 2026) : sa dernière image dit « Bientôt sur Android, à Paris », la page
-  // dit l’appli en test sur iPhone et Android ; la date dit pourquoi (le film n’est pas refait).
-  await expect(page.locator('.presse__liens-film + .presse__film-date')).toHaveText('Le film date du 28 octobre 2026 : sa dernière image dit « Bientôt sur Android, à Paris ». Aujourd’hui, l’appli est en test sur iPhone et Android.');
+  // dit l’appli en test sur iPhone et Android ; la date dit pourquoi (le film n’est pas refait). La phrase reste vraie le
+  // jour des stores : elle ne recopie pas l’image de fin (citée une fois, dans « Ce que montre le film ») et ne dit ni
+  // « bientôt » ni « en test » (tests/jour-des-stores.spec.mjs).
+  await expect(page.locator('.presse__liens-film + .presse__film-date')).toHaveText('Le film date du 28 octobre 2026 : sa dernière image dit où en était l’appli ce jour-là.');
   expect(normaliser(await page.locator('#film-texte li').last().textContent())).toContain('« Bientôt sur Android, à Paris »');
   // La phrase du film, entière, et rien d’un attribut perdu dans le texte.
   await expect(page.locator('#film + p')).toHaveText('Le film de présentation de Baromatch : 15 secondes, sans le son, en portrait. Ses bars, ses clubs, ses pseudos et ses chiffres sont inventés.');
@@ -612,6 +614,9 @@ test.describe('le film en texte, sur la page Presse', () => {
   });
   test('l’accueil n’a plus le film ni son texte : l’ancre #film-texte n’y est plus', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('#film-texte, #film, video')).toHaveCount(0);
+    await expect(page.locator('#film-texte, #film')).toHaveCount(0);
+    // Les seules vidéos de l’accueil sont ses deux films 3D (21 décembre 2026, B2) ; le film de la page Presse n’y est pas.
+    expect(await page.locator('video').evaluateAll((l) => l.map((v) => v.closest('[data-film]')?.dataset.film ?? 'inconnue'))).toEqual(['sous-bock-9x16', 'album-1x1']);
+    expect(await page.content()).not.toContain('baromatch-film');
   });
 });

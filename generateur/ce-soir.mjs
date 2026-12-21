@@ -217,14 +217,16 @@ ${villes.map((v) => `    ${ligneDeListe(e(remplir(textes.ville.titre, { ville: v
     const disques = matchs.map((m) => ({ m, dessin: insigne(m.domicile, { taille: 30, fond: 'light' }) || insigne(m.exterieur, { taille: 30, fond: 'light' }) })).filter((x) => x.dessin);
     return { d, matchs, disques };
   });
-  const jourCourt = (d) => new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', weekday: 'short' }).format(d);
+  // Le jour sur deux lignes (« lun » puis « 21 »), sans le point de l’abréviation ; quand la colonne est trop étroite pour trois
+  // lettres (le texte agrandi sur un petit écran : regarder-tete.css), la première seulement : sept noms ne se touchent jamais.
+  const jourCourt = (d) => new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', weekday: 'short' }).format(d).replace('.', '');
   const semaineEnDisques = piles.some((x) => x.disques.length) ? `<section class="regarder-section regarder-semaine" aria-labelledby="titre-semaine-disques">
   <h2 id="titre-semaine-disques">${e(t.semaine.titre)}</h2>
   <p class="regarder-semaine__aide">${e(t.semaine.aide)}</p>
   <ol class="regarder-semaine__jours">
 ${piles.map(({ d, matchs, disques }) => {
     const reste = matchs.length - Math.min(disques.length, DISQUES_PAR_JOUR);
-    return `    <li class="regarder-semaine__jour"><ul class="regarder-semaine__pile">${disques.slice(0, DISQUES_PAR_JOUR).map(({ m, dessin }) => `<li><a href="${cheminDuMatch(m)}" aria-label="${e(`${nomCourt(m)}, ${jourEnLettres(m.debut)}, ${heureDeParis(m.debut)}`)}">${dessin}</a></li>`).join('')}${reste > 0 ? `<li><a class="regarder-semaine__plus" href="/matchs/" aria-label="${e(`${accorder(reste, 'match de plus', 'matchs de plus')}, ${jourEnLettres(d.getTime())}`)}">+${reste}</a></li>` : ''}</ul><span class="regarder-semaine__nom"><span class="visuellement-cache">${e(jourEnLettres(d.getTime()))}</span><span aria-hidden="true">${e(jourCourt(d))} ${d.getUTCDate()}</span></span></li>`;
+    return `    <li class="regarder-semaine__jour"><ul class="regarder-semaine__pile">${disques.slice(0, DISQUES_PAR_JOUR).map(({ m, dessin }) => `<li><a href="${cheminDuMatch(m)}" aria-label="${e(`${nomCourt(m)}, ${jourEnLettres(m.debut)}, ${heureDeParis(m.debut)}`)}">${dessin}</a></li>`).join('')}${reste > 0 ? `<li><a class="regarder-semaine__plus" href="/matchs/" aria-label="${e(`${accorder(reste, 'match de plus', 'matchs de plus')}, ${jourEnLettres(d.getTime())}`)}">+${reste}</a></li>` : ''}</ul><span class="regarder-semaine__nom"><span class="visuellement-cache">${e(jourEnLettres(d.getTime()))}</span><span aria-hidden="true" class="regarder-semaine__court">${e(jourCourt(d))}</span><span aria-hidden="true" class="regarder-semaine__initiale">${e(jourCourt(d).charAt(0).toUpperCase())}</span><span aria-hidden="true" class="regarder-semaine__date">${d.getUTCDate()}</span></span></li>`;
   }).join('\n')}
   </ol>
 </section>` : '';
@@ -298,11 +300,12 @@ ${piles.map(({ d, matchs, disques }) => {
   const jourDuProchain = prochainDeLaCarte
     ? (jourDeParis(prochainDeLaCarte.debut) === demain ? `${t.demain} · ${jourEnLettres(prochainDeLaCarte.debut)}` : capitale(jourEnLettres(prochainDeLaCarte.debut)))
     : '';
+  // Le jour sur une ligne, le match et son heure sur la suivante : aucun « · » ne reste en bout de ligne (« Lundi 21 décembre · »).
   const phraseDeLaCarte = premierAVenir
-    ? `${capitale(jourEnLettres(premierAVenir.debut))} · ${nomCourt(premierAVenir)} · ${heureDeParis(premierAVenir.debut)}`
-    : prochainDeLaCarte ? `${jourDuProchain} · <a href="${cheminDuMatch(prochainDeLaCarte)}">${e(nomCourt(prochainDeLaCarte))}</a> · ${heureDeParis(prochainDeLaCarte.debut)}` : '';
+    ? `${e(capitale(jourEnLettres(premierAVenir.debut)))}<br>${e(nomCourt(premierAVenir))} · ${heureDeParis(premierAVenir.debut)}`
+    : prochainDeLaCarte ? `${jourDuProchain}<br><a href="${cheminDuMatch(prochainDeLaCarte)}">${e(nomCourt(prochainDeLaCarte))}</a> · ${heureDeParis(prochainDeLaCarte.debut)}` : '';
   const carteDuCoupDEnvoi = premierAVenir || prochainDeLaCarte
-    ? quandOuTableau(premierAVenir ? e(phraseDeLaCarte) : phraseDeLaCarte, premierAVenir ?? prochainDeLaCarte, { maintenant, legende: COUP_D_ENVOI_DE_PARIS, objet: true })
+    ? quandOuTableau(phraseDeLaCarte, premierAVenir ?? prochainDeLaCarte, { maintenant, legende: COUP_D_ENVOI_DE_PARIS, objet: true, decompte: true })
     : '';
   // Sans match de ce soir à annoncer : le jour, sur le papier. Sans match ce soir, une ligne le dit, juste sous le titre.
   const jourSurLePapier = premierAVenir ? '' : `  <p class="regarder-quand">${e(capitale(jour))}</p>\n`;

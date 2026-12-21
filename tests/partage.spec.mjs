@@ -362,10 +362,12 @@ test.describe('les affiches', () => {
     expect(meta(vendredi.contenu, 'twitter:image')).toEqual(meta(vendredi.contenu, 'og:image'));
     expect(meta(vendredi.contenu, 'og:image:alt')).toEqual([vendredi.carte.alt]);
     expect(vendredi.contenu.split(SCRIPT_DU_PARTAGE)).toHaveLength(2);
-    // Le bloc, une fois, dans la tête de la page (sous la carte du coup d’envoi).
+    // 21 décembre 2026 (B2, D3 du verdict) : le partage est sous la carte du coup d’envoi, dans l’en-tête, juste après elle ;
+    // une seule fois dans la page.
     const tete = vendredi.contenu.match(/<header class="regarder-tete">[\s\S]*?<\/header>/)[0];
-    expect(tete).toMatch(/<div class="partage" role="group" aria-label="Partager la page"/);
-    expect(vendredi.contenu.split('<div class="partage"')).toHaveLength(2);
+    expect(vendredi.contenu.match(/<div class="partage" role="group" aria-label="Partager la page"/g)).toHaveLength(1);
+    expect(tete.indexOf('<div class="partage" role="group" aria-label="Partager la page"'), 'dans l’en-tête, sous la carte').toBeGreaterThan(tete.indexOf('<div class="tableau panneau'));
+    expect(tete.indexOf('<div class="tableau panneau'), 'la carte du coup d’envoi').toBeGreaterThan(0);
     expect(controlerLaPage(vendredi)).toEqual([]);
     // Après minuit, le samedi : son match et ses deux bars ; le match de la veille n’y est pas.
     expect((await pageDuJour('2026-10-23T23:15:00Z')).carte).toMatchObject({ titre: ['Samedi', '24 octobre'], programme: [{ heure: '21:00', nom: 'PSG – Barça' }], fort: '2 bars le diffusent à Paris' });
@@ -739,7 +741,7 @@ test('le contrôle des pages : partage.js, et lui seul, tel quel', async () => {
   expect(p.contenu.split(SCRIPT_DU_PARTAGE)).toHaveLength(2);
   expect(controlerLaPage(p)).toEqual([]);
   for (const autre of ['<script src="/partage.js"></script>', '<script src="/autre.js" defer></script>', '<script src="https://exemple.fr/partage.js" defer></script>', '<script>alert(1)</script>']) {
-    expect(controlerLaPage({ ...p, contenu: p.contenu.replace(SCRIPT_DU_PARTAGE, autre) }).join(), autre).toMatch(/un script autre que les données structurées, le partage, les places ou la mesure d’audience/);
+    expect(controlerLaPage({ ...p, contenu: p.contenu.replace(SCRIPT_DU_PARTAGE, autre) }).join(), autre).toMatch(/un script autre que les données structurées, le partage, les places, le décompte ou la mesure d’audience/);
   }
   // La semaine n’a pas de bloc « Partager », donc pas de script (sauf /mesure.js, si marque.json active la mesure).
   expect(site.pages.find((x) => x.chemin === '/matchs/').contenu.match(/<script src="[^"]*"/g) ?? []).toEqual(mesureDuSite().active ? ['<script src="/mesure.js"'] : []);

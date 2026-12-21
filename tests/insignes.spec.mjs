@@ -24,6 +24,7 @@ import * as specs from '../generateur/insignes/specs.mjs';
 import { chargerLeQr } from '../generateur/qr.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
 import { racine } from './outils/environnement.mjs';
+import { formeDesDessins } from './outils/insignes.mjs';
 import { demarrerServeur } from './outils/serveur.mjs';
 import { construireLeSiteDExemple, contenuDuScenario, MAINTENANT_DU_SCENARIO, SCENARIO } from './outils/site-genere.mjs';
 
@@ -372,11 +373,11 @@ test.describe('l’accueil', () => {
     expect(accueil).not.toContain('id="d-alvene"');
     expect(accueil).not.toMatch(/<img[^>]*(ecusson|blason|logo-club)/i);
     // L’accueil (21 décembre 2026) n’a ni écusson ni insigne en image : les écrans de démonstration de l’appli (img/appli/,
-    // chacun avec sa copie sans script), l’image fixe du film (img/film-3d/) et la porte du Mode bar (img/bars/) ; les
+    // chacun avec sa copie sans script), l’image fixe des deux films (img/film-3d/) et la porte du Mode bar (img/bars/) ; les
     // disques des clubs, vrais ou inventés, y sont dessinés par le générateur, jamais des fichiers.
     const images = accueil.match(/<img\b[^>]*>/g);
-    expect(images).toHaveLength(8);
-    for (const img of images) expect(img).toMatch(/ (?:data-)?src="\/img\/(?:appli\/(?:bar|ta-soiree|tu-y-es)-300|film-3d\/sous-bock-9x16-affiche|bars\/porte-c-est-bon-300)\.webp"/);
+    expect(images).toHaveLength(9);
+    for (const img of images) expect(img).toMatch(/ (?:data-)?src="\/img\/(?:appli\/(?:ce-soir|ta-soiree|tu-y-es)-300|film-3d\/(?:sous-bock-9x16|album-1x1)-affiche|bars\/porte-c-est-bon-300)\.webp"/);
   });
 });
 
@@ -529,17 +530,18 @@ test.describe('les pages générées : les insignes là où l’appli les montre
       }
     }
     // Le Havre – PSG, dans la semaine : exactement la paire de l’appli, sur le clair.
-    expect(pageDe('/matchs/')).toContain('<svg class="insignes" width="64" height="30" viewBox="0 0 426.6666666666667 200" aria-hidden="true" focusable="false">'
-      + `<g>${sansRacine(REFERENCES['le-havre-ac@30/light'])}</g><g transform="translate(226.66666666666666 0)">${sansRacine(REFERENCES['paris-saint-germain@30/light'])}</g></svg><span class="regarder-matchs__nom">Le Havre – PSG</span></a>`);
+    // (22 décembre 2026 : la page écrit ses tracés plus court, le dessin est le même : formeDesDessins, tests/traces.spec.mjs.)
+    expect(formeDesDessins(pageDe('/matchs/'))).toContain(formeDesDessins('<svg class="insignes" width="64" height="30" viewBox="0 0 426.6666666666667 200" aria-hidden="true" focusable="false">'
+      + `<g>${sansRacine(REFERENCES['le-havre-ac@30/light'])}</g><g transform="translate(226.66666666666666 0)">${sansRacine(REFERENCES['paris-saint-germain@30/light'])}</g></svg><span class="regarder-matchs__nom">Le Havre – PSG</span></a>`));
   });
 
   test('l’en-tête d’un club et l’agenda : l’insigne du club, à côté de son nom', () => {
-    expect(pageDe('/matchs/club/psg/')).toContain(`<header class="regarder-tete">\n  <div class="regarder-insignes">${ouverture('insigne', 58, 58, '0 0 200 200')}${sansRacine(REFERENCES['paris-saint-germain@58/light'])}</svg></div>`);
+    expect(formeDesDessins(pageDe('/matchs/club/psg/'))).toContain(formeDesDessins(`<header class="regarder-tete">\n  <div class="regarder-insignes">${ouverture('insigne', 58, 58, '0 0 200 200')}${sansRacine(REFERENCES['paris-saint-germain@58/light'])}</svg></div>`));
     const agenda = pageDe('/agenda/');
     const cartes = [...agenda.matchAll(/<h3 class="regarder-carte__nom">(<svg class="insigne" width="30" height="30" viewBox="0 0 200 200" aria-hidden="true" focusable="false">[\s\S]*?<\/svg>)([^<]+)<\/h3>/g)];
     expect(cartes.length).toBeGreaterThan(0);
     const psg = cartes.find(([, , nom]) => nom === 'PSG');
-    expect(psg[1]).toBe(`${ouverture('insigne', 30, 30, '0 0 200 200')}${sansRacine(REFERENCES['paris-saint-germain@30/light'])}</svg>`);
+    expect(formeDesDessins(psg[1])).toBe(formeDesDessins(`${ouverture('insigne', 30, 30, '0 0 200 200')}${sansRacine(REFERENCES['paris-saint-germain@30/light'])}</svg>`));
   });
 
   test('l’agenda : un club que l’appli connaît, absent de clubs.json, y a son insigne, le même que dans les lignes de match', async () => {
@@ -557,7 +559,7 @@ test.describe('les pages générées : les insignes là où l’appli les montre
       const farum = insigne({ slug: 'fc-nordsj-lland', nom: 'FC Nordsjælland' }, { taille: 30, fond: 'light' });
       expect(farum).not.toContain('fill="#1B1D27"');
       const agenda = avec.pages.find((p) => p.chemin === '/agenda/').contenu;
-      expect(agenda).toContain(`<h3 class="regarder-carte__nom">${farum}Nordsjælland</h3>`);
+      expect(formeDesDessins(agenda)).toContain(formeDesDessins(`<h3 class="regarder-carte__nom">${farum}Nordsjælland</h3>`));
     } finally {
       rmSync(dossier, { recursive: true, force: true });
     }
@@ -579,7 +581,7 @@ test.describe('les pages générées : les insignes là où l’appli les montre
     // Le PSG – OL du Zinc : exactement la paire que la semaine en donne.
     const zinc = deplierLesDessins(scenario.pages.find((p) => p.chemin === '/bar/le-zinc-des-amis-paris-11/').contenu);
     const psgOl = scenario.donnees.matchs.find((m) => m.slug === 'psg-ol-2026-10-25');
-    expect(zinc).toContain(`<h3 class="regarder-carte__nom">${paireDInsignes(psgOl.domicile, psgOl.exterieur, { fond: 'light' })}<a href="/matchs/psg-ol-2026-10-25/">PSG – OL</a></h3>`);
+    expect(formeDesDessins(zinc)).toContain(formeDesDessins(`<h3 class="regarder-carte__nom">${paireDInsignes(psgOl.domicile, psgOl.exterieur, { fond: 'light' })}<a href="/matchs/psg-ol-2026-10-25/">PSG – OL</a></h3>`));
   });
 
   test('chaque page : des identifiants uniques, chaque renvoi vers l’un d’eux, aucun dessin qui ne soit un insigne décoratif', async () => {

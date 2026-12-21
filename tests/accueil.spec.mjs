@@ -48,7 +48,7 @@ const lire = (page, selecteur) => page.locator(selecteur).first().textContent().
 test.describe('la page', () => {
   test('un seul h1, puis le tableau (le bloc du robot entre ses repères), le récit en cinq heures, l’album et la liste d’attente juste après, puis les bars et la porte des partenaires', () => {
     expect(ACCUEIL.match(/<h1\b/g)).toHaveLength(1);
-    const ordre = ['id="titre"', 'data-tableau', REPERES.debut, REPERES.fin, 'data-soiree', 'id="t-match"', 'id="t-ville"', 'href="#bars"', 'id="t-place"', 'data-tenir', 'id="t-porte"', 'id="t-envoi"', 'data-film=', 'id="t-souvenir"', 'id="attente"', 'id="bars"', 'class="portes"'];
+    const ordre = ['id="titre"', 'data-tableau', REPERES.debut, REPERES.fin, 'data-soiree', 'id="t-match"', 'id="t-ville"', 'href="#bars"', 'id="t-place"', 'data-tenir', 'id="t-porte"', 'id="t-envoi"', 'data-film="sous-bock-9x16"', 'id="t-souvenir"', 'data-film="album-1x1"', 'id="attente"', 'id="bars"', 'class="portes"'];
     const positions = ordre.map((m) => ACCUEIL.indexOf(m));
     for (const [i, p] of positions.entries()) expect(p, ordre[i]).toBeGreaterThan(0);
     expect([...positions].sort((a, b) => a - b)).toEqual(positions);
@@ -79,15 +79,16 @@ test.describe('la page', () => {
     expect(await page.locator('.soiree__exemple').allTextContents()).toEqual(['Exemple · bar et match inventés']);
     expect(await page.locator('.ici .exemple, .ici__exemple').count()).toBe(0);
     for (const e of await page.locator('.appli > .exemple').allTextContents()) expect(normaliser(e)).toBe('Écran de démonstration');
-    expect(await lire(page, '#t-ville ~ .recit__texte')).toContain('c’est un exemple.');
+    // « Exemple » une seule fois par scène (CORRECTIONS du verdict, point 2) : l’étiquette du coin le dit pour le récit.
+    expect(await page.locator('[data-soiree] .recit').evaluateAll((l) => l.map((c) => [...c.querySelectorAll('p, h2')].map((e) => e.textContent).join(' ')).join(' '))).not.toMatch(/exemple/i);
     expect(await lire(page, '[data-place] .recit__note')).toBe('Rien n’est réservé.');
-    // Les images : l’image fixe du film (ses mots dessous), les écrans de démonstration du récit (une page de bar et le
-    // pass à 20:15, « Tu y es » à 20:37, chacun avec sa copie sans script) et la porte du Mode bar.
+    // Les images : l’image fixe des deux films (leurs mots dessous), les trois écrans de démonstration du récit (« Ce soir »
+    // à 18:42, le pass à 20:15, « Tu y es » à 20:37, chacun avec sa copie sans script) et la porte du Mode bar.
     const images = ACCUEIL.match(/<img\b[^>]*>/g);
-    expect(images.filter((i) => /\/img\/film-3d\//.test(i))).toHaveLength(1);
+    expect(images.filter((i) => /\/img\/film-3d\//.test(i))).toHaveLength(2);
     expect(images.filter((i) => /\/img\/appli\//.test(i))).toHaveLength(6);
     expect(images.filter((i) => /\/img\/bars\//.test(i))).toHaveLength(1);
-    expect(images).toHaveLength(8);
+    expect(images).toHaveLength(9);
     for (const i of images) expect(i).toMatch(/\balt="[^"]+"/);
     const texte = normaliser(await page.locator('main').innerText());
     expect(texte).not.toMatch(/bière|pinte|verre offert|happy hour|tournée|apéro|!/i);

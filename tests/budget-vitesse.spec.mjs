@@ -187,18 +187,23 @@ const MAINTENANT_REEL = Date.parse('2026-12-21T15:30:00Z');
 // (32 Ko) ne partent qu’après : ils ont leur budget à eux (« apres »), et la page s’affiche entière sans eux.
 // 21 décembre 2026, le récit de la soirée (B2) : la scène 3D quitte l’accueil. Après « load » et le premier affichage ne
 // partent que la feuille et le script du récit (accueil-soiree.css et .js, 2 requêtes, 3 Ko de script compressé) ; les écrans
-// de l’appli et le film attendent d’être près de l’écran. Le budget « apres » garde ses plafonds (le script compte sous « scene »).
+// de l’appli et les films attendent d’être près de l’écran. « Oui » du propriétaire le même soir (question 2 du verdict) : les
+// images d’après le chargement passent de 33 à 85 Kio, pour les affiches des deux films (sous 30 Ko chacune) et rien d’autre,
+// et les requêtes de 3 à 4 (la feuille, le script, les deux affiches). Le script compte sous « scene », au même plafond.
 const PAGES = [
-  { nom: 'accueil', chemin: '/', budget: { requetes: 7, transfere: 170, js: 16, css: 74, images: 25 }, apres: { requetes: 3, scene: 60, images: 33 } },
-  { nom: 'accueil, une semaine pleine (25 matchs)', chemin: '/', semainePleine: true, budget: { requetes: 7, transfere: 177, js: 16, css: 74, images: 25 }, apres: { requetes: 3, scene: 60, images: 33 } },
+  { nom: 'accueil', chemin: '/', budget: { requetes: 7, transfere: 170, js: 16, css: 74, images: 25 }, apres: { requetes: 4, scene: 60, images: 85 } },
+  { nom: 'accueil, une semaine pleine (25 matchs)', chemin: '/', semainePleine: true, budget: { requetes: 7, transfere: 177, js: 16, css: 74, images: 25 }, apres: { requetes: 4, scene: 60, images: 85 } },
   { nom: 'page fixe (CGU)', chemin: '/cgu.html', budget: { requetes: 6, transfere: 143, js: 0, css: 87, images: 0 } },
   { nom: 'le guide (trouver un bar)', chemin: '/trouver-un-bar-qui-diffuse-le-match.html', budget: { requetes: 6, transfere: 143, js: 0, css: 87, images: 0 } },
   { nom: 'À propos', chemin: '/a-propos.html', budget: { requetes: 8, transfere: 176, js: 0, css: 99, images: 42 } },
   { nom: 'Presse et partenariats', chemin: '/presse.html', budget: { requetes: 11, transfere: 226, js: 2, css: 102, images: 96 } },
   { nom: 'pour les bars', chemin: '/pour-les-bars.html', budget: { requetes: 9, transfere: 180, js: 67, css: 116, images: 4 } },
   { nom: 'pour les bars, en anglais', chemin: '/en/for-bars/', budget: { requetes: 9, transfere: 180, js: 67, css: 116, images: 4 } },
-  { nom: '« Ce soir »', chemin: '/ce-soir/', genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
-  { nom: 'page de match', chemin: '/matchs/psg-ol-2026-10-25/', genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
+  // 21 décembre 2026, le temps qui reste avant le coup d’envoi (decompte.js, 0,9 Ko, une requête) : sur ces deux pages du scénario, qui
+  // chargent déjà partage.js, plan.css et plan.js ou places.js, la requête de plus fait 9 (mesuré 9) ; un club et un arrondissement restent à 7.
+  // Les lignes « une vraie semaine » gardent leurs seuils (mesuré : match 8 requêtes, 143 Ko ; « Ce soir » 8, 146 ; club 7, 142 ; arrondissement 7, 144).
+  { nom: '« Ce soir »', chemin: '/ce-soir/', genere: true, budget: { requetes: 9, transfere: 148, js: 4, css: 104, images: 4 } },
+  { nom: 'page de match', chemin: '/matchs/psg-ol-2026-10-25/', genere: true, budget: { requetes: 9, transfere: 148, js: 4, css: 104, images: 4 } },
   { nom: 'page d’un club', chemin: '/matchs/club/psg/', genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
   { nom: 'page d’une compétition', chemin: '/matchs/competition/ligue-1/', genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
   { nom: 'page d’un club hors de la liste', chemin: '/matchs/club/le-havre/', genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
@@ -401,18 +406,22 @@ for (const [nom, options, avant, { filmSeul, recitVivant }] of [
     // Le récit : vivant seulement sans « Réduire les animations ».
     await expect(onglet.locator('[data-soiree]')).toHaveClass(recitVivant ? /est-vivante/ : /^(?!.*est-vivante)/);
     // Le film : on descend jusqu’à lui, son affiche se montre ; la vidéo ne part d’elle-même que si rien ne la retient.
-    const film = onglet.locator('figure.film3d');
-    await film.scrollIntoViewIfNeeded();
-    await onglet.waitForTimeout(2500);
-    const affiche = film.locator('img');
-    await expect(affiche).toBeVisible();
-    expect(await affiche.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
-    const videos = demandes.filter((chemin) => chemin.startsWith('/img/film-3d/') && /\.(webm|mp4)$/.test(chemin));
-    if (filmSeul) expect(videos.length).toBeGreaterThan(0);
-    else {
-      expect(videos).toEqual([]);
-      await expect(film.locator('[data-film-bouton]')).toBeVisible();
-      await expect(film.locator('[data-film-bouton]')).toHaveText('Lire le film');
+    const films = onglet.locator('figure.film3d');
+    await expect(films).toHaveCount(2);
+    for (const film of await films.all()) {
+      await film.scrollIntoViewIfNeeded();
+      await onglet.waitForTimeout(2500);
+      const affiche = film.locator('img');
+      await expect(affiche).toBeVisible();
+      expect(await affiche.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
+      const cle = await film.getAttribute('data-film');
+      const videos = demandes.filter((chemin) => chemin.startsWith(`/img/film-3d/${cle}`) && /\.(webm|mp4)$/.test(chemin));
+      if (filmSeul) expect(videos.length).toBeGreaterThan(0);
+      else {
+        expect(videos).toEqual([]);
+        await expect(film.locator('[data-film-bouton]')).toBeVisible();
+        await expect(film.locator('[data-film-bouton]')).toHaveText('Lire le film');
+      }
     }
     expect(demandes).not.toContain('/accueil-scene.js');
     expect(await onglet.evaluate(() => window.__webgl)).toBe(0);

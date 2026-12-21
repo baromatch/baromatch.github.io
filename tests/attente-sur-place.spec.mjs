@@ -83,9 +83,9 @@ test('la page d’un match et « Ce soir » : un seul formulaire, celui des page
       expect(principal(p), cle).not.toContain('href="/#attente"');
       expect(p.contenu.match(/<a class="entete__attente[^"]*" href="([^"]+)"/)?.[1], cle).toBe('#attente');
       for (const [, cible] of principal(p).matchAll(/<a class="tenir__btn" href="([^"]+)"/g)) expect(cible, cle).toBe('#attente');
-      // Aucun script de plus : le partage, et les places sur « Ce soir » (controle.mjs les permet seuls).
+      // Aucun script de plus : le partage, les places sur « Ce soir » et le temps qui reste avant le coup d’envoi (controle.mjs les permet seuls).
       for (const [balise] of p.contenu.matchAll(/<script\b[^>]*>/g)) {
-        expect(balise, cle).toMatch(/^<script (?:src="\/(?:partage|places)\.js" defer|type="application\/ld\+json")>$/);
+        expect(balise, cle).toMatch(/^<script (?:src="\/(?:partage|places|decompte)\.js" defer|type="application\/ld\+json")>$/);
       }
       // L’envoi est permis vers Formspree seulement, comme sur les pages de ville.
       expect(p.contenu, cle).toContain('form-action https://formspree.io"');
@@ -123,9 +123,12 @@ test('le formulaire prend la place de l’appel : sous « Pas encore de bar » e
 test('les pages des clubs, des compétitions et la semaine gardent le lien vers la liste de l’accueil', () => {
   const autres = sites.capture.pages.filter((p) => ['club', 'competition', 'semaine'].includes(p.type));
   expect(autres.map((p) => p.type)).toEqual(expect.arrayContaining(['club', 'competition', 'semaine']));
+  // 21 décembre 2026 (B2) : la page d’un club porte la tête commune (la phrase de Baromatch) ; son bouton « Me prévenir »
+  // est ce lien. La semaine et les compétitions gardent leur capsule.
   for (const p of autres) {
     expect(p.contenu, p.chemin).not.toContain('<form');
-    expect(principal(p), p.chemin).toContain('<a class="capsule" href="/#attente">');
+    const lien = p.type === 'club' ? '<a class="regarder-quoi__bouton" href="/#attente">Me prévenir</a>' : '<a class="capsule" href="/#attente">';
+    expect(principal(p), p.chemin).toContain(lien);
   }
 });
 
@@ -228,7 +231,8 @@ test.describe('dans le navigateur', () => {
       await onglet.waitForLoadState('networkidle');
       const origine = new URL(site.serveur.adresse).origin;
       expect(requetes.filter(([, adresse]) => !adresse.startsWith(origine) && !adresse.startsWith('data:'))).toEqual([]);
-      expect(requetes.filter(([type]) => type === 'script').map(([, adresse]) => new URL(adresse).pathname)).toEqual(['/partage.js']);
+      // Le partage, et le temps qui reste avant le coup d’envoi (decompte.js) sur la page qui porte sa ligne : un script du site, rien d’autre.
+      expect(requetes.filter(([type]) => type === 'script').map(([, adresse]) => new URL(adresse).pathname)).toEqual(['/partage.js', ...((await onglet.locator('.decompte').count()) ? ['/decompte.js'] : [])]);
       expect(await contexte.cookies()).toEqual([]);
       expect(await onglet.evaluate(() => document.cookie)).toBe('');
       await contexte.close();

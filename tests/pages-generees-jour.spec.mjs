@@ -408,8 +408,8 @@ test.describe('le texte à 200 % sur 320 px', () => {
       const lu = await onglet.evaluate(() => {
         const ecran = document.documentElement.clientWidth;
         const dehors = [...document.querySelectorAll('main *')]
-          .filter((n) => n.checkVisibility() && n.getBoundingClientRect().width > 0 && n.getBoundingClientRect().right > ecran + 0.5 && !n.closest('.visuellement-cache, .attente__piege') && !(n.closest('.plan__svg, .lueur') && !n.matches('.plan__svg, .lueur')))
-          // (Le dessin du plan est coupé par son cadre : la Seine sort exprès de son viewBox.)
+          .filter((n) => n.checkVisibility() && n.getBoundingClientRect().width > 0 && n.getBoundingClientRect().right > ecran + 0.5 && !n.closest('.visuellement-cache, .attente__piege') && !(n.closest('.plan__svg, .reperage svg, .lueur') && !n.matches('.plan__svg, .reperage svg, .lueur')))
+          // (Le dessin du plan est coupé par son cadre : la Seine sort exprès de son viewBox ; le <svg> du repérage lui-même, lui, reste compté.)
           .map((n) => `${n.tagName.toLowerCase()}.${typeof n.className === 'string' ? n.className.split(' ')[0] : ''} (${Math.round(n.getBoundingClientRect().right)} px)`);
         return { defile: document.documentElement.scrollWidth - ecran, dehors: [...new Set(dehors)] };
       });
@@ -524,7 +524,9 @@ const motsCoupesEnPleinMot = (onglet) => onglet.evaluate(() => {
         plage.setEnd(n, mot.index + i + 1);
         const r = [...plage.getClientRects()].find((x) => x.width > 0);
         if (!r) continue;
-        if (haut !== null && Math.abs(r.top - haut) > 2) {
+        // Une nouvelle ligne descend d’au moins une demi-lettre. Un mot imprimé en arc sur un sous-bock ou penché avec lui
+        // (le pied, la carte du coup d’envoi) ne descend que de quelques pixels d’une lettre à l’autre : il n’est pas coupé.
+        if (haut !== null && Math.abs(r.top - haut) > Math.max(2, r.height / 2)) {
           if (!/[-‐]$/.test(mot[0].slice(0, i))) coupes.push(`« ${mot[0].slice(0, i)} / ${mot[0].slice(i)} » (${parent.tagName.toLowerCase()}.${String(parent.className).split(' ')[0]})`);
           break;
         }

@@ -184,13 +184,16 @@ test.describe('dans une semaine chargée (25 matchs, un samedi de 10)', () => {
     test(`à ${largeur} px, texte à 200 % : rien ne sort de l’écran, la page ne défile pas de côté`, async ({ page }) => {
       await ouvrir(page, largeur);
       await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+      // Pendant la chute du sous-bock du soir (0,8 s), la page ne défile déjà pas de côté ; au repos, rien ne sort de l’écran.
+      expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth), 'pendant la chute').toBe(false);
+      await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.timeline === document.timeline && Number.isFinite(a.effect.getComputedTiming().endTime)).map((a) => a.finished.catch(() => {}))));
       const lu = await lireLesDebordements(page);
       expect(lu.dehors).toEqual([]);
       expect(lu.defile, 'la page défile de côté').toBe(false);
     });
   }
 
-  test('à 390 px : le tableau (le premier match, la semaine) tient en un écran et demi au plus ; les trois lignes restent dans la page, la visible se touche du doigt (44 px)', async ({ page }) => {
+  test('à 390 px : le tableau (les deux premiers matchs, la semaine) tient en un écran et demi au plus ; les trois lignes restent dans la page, les visibles se touchent du doigt (44 px)', async ({ page }) => {
     await ouvrir(page, 390);
     const mesure = await page.evaluate(() => {
       const titre = document.querySelector('[data-tableau]').getBoundingClientRect();
@@ -198,10 +201,11 @@ test.describe('dans une semaine chargée (25 matchs, un samedi de 10)', () => {
       return { bloc: fin.bottom - titre.top, lignes: [...document.querySelectorAll('.match')].map((e) => e.getBoundingClientRect().height), semaine: fin.height };
     });
     expect(mesure.bloc).toBeLessThanOrEqual(1.5 * 844);
-    // Au téléphone (accueil-nuit.css), le tableau garde le premier match : les deux autres lignes restent dans la page (masquées), le
+    // Au téléphone (accueil-nuit.css), le tableau montre les deux premiers matchs (21 décembre 2026 : la phrase des bars parle
+    // de plusieurs matchs, le visiteur en voit plusieurs) : la troisième ligne reste dans la page (masquée), le
     // lien « Tous les matchs de ce soir » mène au reste. Chaque ligne que le visiteur voit fait 44 px au moins.
     expect(mesure.lignes).toHaveLength(3);
-    expect(mesure.lignes.filter((h) => h > 0)).toHaveLength(1);
+    expect(mesure.lignes.filter((h) => h > 0)).toHaveLength(2);
     for (const h of mesure.lignes.filter((x) => x > 0)) expect(h).toBeGreaterThanOrEqual(44);
     expect(mesure.semaine).toBeGreaterThanOrEqual(44);
     await expect(page.locator('.soir__suite a')).toHaveAttribute('href', '/ce-soir/');

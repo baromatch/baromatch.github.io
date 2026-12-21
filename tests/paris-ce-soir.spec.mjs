@@ -253,8 +253,8 @@ test.describe('l’accueil à 390 × 844', () => {
       const s = getComputedStyle(e);
       return { taille: parseFloat(s.fontSize), couleur: s.color, fond: getComputedStyle(document.body).backgroundColor };
     }));
-    // L’étiquette du récit, les trois cadres de l’appli (20:15, 20:37, la porte du Mode bar), la légende du film.
-    expect(etiquettes).toHaveLength(5);
+    // L’étiquette du récit, les quatre cadres de l’appli (18:42, 20:15, 20:37, la porte du Mode bar), la légende des deux films.
+    expect(etiquettes).toHaveLength(7);
     const lum = (c) => {
       const [r, g, b] = c.match(/\d+(\.\d+)?/g).slice(0, 3).map((v) => { const x = Number(v) / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });
       return 0.2126 * r + 0.7152 * g + 0.0722 * b;

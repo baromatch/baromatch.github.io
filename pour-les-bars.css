@@ -52,7 +52,7 @@
    légende, à leur place dès le premier affichage, prennent ici les couleurs des sièges, en même temps qu’eux. Les sièges
    sont à leur état de 21:00 d’emblée, avant comme après le script. */
 .salle{ overflow-x: clip; perspective: 1100px; perspective-origin: 50% 10%; }
-.salle__sol{ visibility: visible; position: absolute; left: 50%; top: 50%; width: 440px; height: 300px; margin: -150px 0 0 -220px; border-radius: 26px; transform-style: preserve-3d; transform: scale(0.55) rotateX(56deg) rotateZ(-30deg); background: radial-gradient(120% 90% at 30% 20%, rgba(255, 255, 255, 0.1), transparent 60%), linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.025)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 0 80px rgba(0, 0, 0, 0.55); }
+.salle__sol{ visibility: visible; position: absolute; left: 50%; top: 50%; width: 440px; height: 300px; margin: -150px 0 0 -220px; border-radius: 26px; transform-style: preserve-3d; transform: scale(0.55) rotateX(56deg) rotateZ(-30deg); background: radial-gradient(40% 50% at 50% 8%, rgba(140, 190, 220, 0.22), transparent), linear-gradient(160deg, #232838, #141824); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.26); }
 @media (min-width: 360px) {
 .salle__sol{ transform: scale(0.6) rotateX(56deg) rotateZ(-30deg); }
 }
@@ -381,13 +381,17 @@
 .affiche-demo .legende{ margin-top: 30px; color: var(--texte-doux); }
 .affiche-demo__papier{ position: relative; display: grid; gap: 10px; max-width: 18rem; margin: 0 auto; padding: 20px 20px 18px; border-radius: 6px; background: #FFFDF8; box-shadow: inset 0 0 0 1px rgba(10, 11, 16, 0.12), 0 2px 3px rgba(10, 11, 16, 0.14), 0 16px 24px -20px rgba(70, 38, 4, 0.5); color: var(--nuit); }
 .affiche-demo__titre{ font-size: 1.5rem; font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; }
-.affiche-demo__exemple{ position: absolute; top: 20px; right: 16px; font-size: 0.75rem; font-style: normal; font-weight: 700; letter-spacing: 0.04em; color: #4B4E5A; }
+.affiche-demo__exemple{ order: -1; justify-self: end; margin-bottom: -4px; font-size: 0.75rem; font-style: normal; font-weight: 700; letter-spacing: 0.04em; color: #4B4E5A; }
 .affiche-demo__ligne{ display: flex; align-items: center; gap: 10px; min-height: 30px; font-size: 0.9375rem; font-weight: 650; }
 .affiche-demo__ligne u{ position: relative; flex: none; width: 20px; height: 20px; border-radius: 4px; box-shadow: inset 0 0 0 2px #14161F; }
 .affiche-demo__ligne u::after{ content: ""; position: absolute; left: 6px; top: 1px; width: 6px; height: 12px; border: solid #14161F; border-width: 0 3px 3px 0; transform: rotate(40deg); }
 .affiche-demo__ligne s{ flex: 1; height: 8px; border-radius: 4px; background: rgba(10, 11, 16, 0.12); }
 .affiche-demo__ligne--vide u::after{ display: none; }
-.affiche-demo__qr{ justify-self: end; width: 44px; height: 44px; margin-top: 6px; background: repeating-conic-gradient(#14161F 0 25%, #FFFDF8 0 50%) 0 0 / 11px 11px; box-shadow: 0 0 0 3px #FFFDF8, 0 0 0 4px rgba(10, 11, 16, 0.2); }
+.affiche-demo__qr{ justify-self: end; width: 66px; height: 66px; margin-top: 6px; background: #FFFDF8 center / 100% 100% no-repeat; box-shadow: 0 0 0 3px #FFFDF8, 0 0 0 4px rgba(10, 11, 16, 0.2); }
+/* Le vrai QR code de l’affiche (celui de /matchs/affiche/, vers baromatch.fr), un petit fichier du site : demandé quand la
+   figure est à 40 px de l’écran (data-arme, pour-les-bars.js), tout de suite sans script. La case garde sa place d’avance. */
+.affiche-demo[data-arme] .affiche-demo__qr{ background-image: url(/img/bars/affiche-qr.svg); }
+@media (scripting: none){ .affiche-demo__qr{ background-image: url(/img/bars/affiche-qr.svg); } }
 [data-vu-vivant] .affiche-demo:not(.est-vu) .affiche-demo__ligne:first-of-type u::after{ opacity: 0; }
 @media (prefers-reduced-motion: no-preference){ .affiche-demo.est-vu .affiche-demo__ligne:first-of-type u::after{ animation: coche 320ms cubic-bezier(0.2, 0.8, 0.2, 1) 500ms both; } }
 @keyframes coche{ from{ opacity: 0; transform: rotate(40deg) scale(0.4); } to{ opacity: 1; transform: rotate(40deg) scale(1); } }
@@ -410,18 +414,22 @@
 @container tableau (max-width: 34rem){ .veillee__salle .salle__sol{ transform: scale(0.7) rotateX(56deg) rotateZ(-30deg); } }
 @container tableau (min-width: 34rem){ .veillee__salle .salle__sol{ transform: scale(0.44) rotateX(56deg) rotateZ(-30deg); } }
 @container tableau (min-width: 50rem){ .veillee__salle .salle__sol{ transform: scale(0.62) rotateX(56deg) rotateZ(-30deg); } }
+/* À partir de 1100 px la salle prend toute la largeur du tableau (sa boîte est dans le style de la page) : le sol, plus grand, se décale vers la droite. */
+@media (min-width: 1100px){ .veillee__salle .salle__sol{ left: 55%; transform: scale(0.78) rotateX(56deg) rotateZ(-30deg); } }
 /* La phrase des chiffres garde la place de son état le plus long (21:00) : « Rejouer » ne pousse rien d'une ligne à l'autre. */
 .veillee__dits{ display: grid; }
 .veillee__dits > *{ grid-area: 1 / 1; }
 .veillee__dits::after{ content: attr(data-max); grid-area: 1 / 1; visibility: hidden; font-size: 0.9375rem; font-weight: 600; line-height: 1.35; font-variant-numeric: tabular-nums; }
 /* Le tableau est de nuit (le jour redéfinit le verre pour le clair) : ses boutons et sa légende gardent le verre de la nuit. */
 .tableau--bars{ --verre: rgba(255, 255, 255, 0.07); --verre-fort: rgba(255, 255, 255, 0.10); --verre-bord: rgba(255, 255, 255, 0.14); --verre-bord-fort: rgba(255, 255, 255, 0.22); }
+/* La case du scan (cachée, 1 px) est au milieu de l’image de la porte au téléphone, et à hauteur du bouton à l’ordinateur, pas en haut du bloc : au clic sur « Scanner un pass », le navigateur
+   y met le focus et ne fait défiler la page que si elle n’est pas déjà à l’écran (sinon il remontait au haut du bloc, de 400 à 800 px). */
 /* La porte et la Console, dans la main du patron : deux vrais écrans de démonstration, chacun dans son cadre, penchés
    comme des objets posés (une perspective fixe, rien ne bouge seul). Le scan se joue sans script : la case cochée fait
    monter l’écran « C’est bon » (opacity et transform seulement). Dessous, la réponse au fan qui ne vient pas. */
 .outils__grille{ display: grid; gap: 44px; margin-top: 30px; }
 .outil{ position: relative; display: grid; gap: 22px; align-items: center; }
-.outil__case{ position: absolute; top: 0; left: 0; width: 1px; height: 1px; margin: 0; opacity: 0; }
+.outil__case{ position: absolute; top: 240px; left: 0; width: 1px; height: 1px; margin: 0; opacity: 0; }
 .outil__cadre{ position: relative; margin: 0; padding: 8px; border-radius: 30px; background: #151722; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 26px 48px -18px rgba(10, 11, 16, 0.55); }
 .outil__cadre--porte{ justify-self: center; width: min(230px, 62vw); transform: perspective(900px) rotateY(12deg) rotateX(4deg) rotate(-1.5deg); }
 .outil__cadre--console{ padding: 6px; border-radius: 18px; transform: perspective(1100px) rotateY(-8deg) rotateX(3deg); }
@@ -430,6 +438,7 @@
 .outil__ecran{ position: relative; display: block; overflow: hidden; border-radius: 22px; aspect-ratio: 300 / 649; }
 .outil__ecran--large{ border-radius: 12px; aspect-ratio: 640 / 326; }
 .outil__apres{ position: absolute; inset: 0; opacity: 0; transform: translateY(24px); transition: opacity 0.2s linear, transform 0.42s cubic-bezier(0.22, 1.3, 0.42, 1); }
+.outil__case:focus-visible{ top: 0; } /* au clavier, comme avant : le bloc entier vient à l’écran, au-dessus du bandeau du bas */
 .outil__case:checked ~ .outil__cadre .outil__apres{ opacity: 1; transform: none; }
 .outil__demo{ position: absolute; top: -12px; right: 14px; z-index: 1; padding: 5px 14px; border-radius: 999px; background: #0A0B10; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32); color: #F7F7F9; font-size: 0.75rem; font-weight: 700; line-height: 1.5; white-space: nowrap; }
 .outil__titre{ margin: 0 0 6px; font-size: 1.375rem; font-weight: 800; line-height: 1.15; }
@@ -442,5 +451,13 @@
 @media (min-width: 60em) {
 .outils__grille{ grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); align-items: start; gap: 56px; }
 .outil:first-child{ grid-template-columns: auto minmax(0, 1fr); gap: 32px; }
+.outil__case{ top: calc(100% - 100px); }
 }
 @media (prefers-reduced-motion: reduce) { .outil__apres{ transform: none; transition: opacity 0.15s linear; } }
+/* L’étiquette « Écran de démonstration » d’un cadre étroit (le téléphone, la Console, quand le texte est agrandi ou l’écran petit) : centrée sur
+   le bord du cadre, et sur deux lignes si l’écran ne lui laisse pas la place, au lieu de sortir à gauche et d’être coupée. Le seuil
+   est en rem : il suit le texte agrandi. */
+.outil__cadre{ container-type: inline-size; }
+@container (max-width: 13rem){
+  .outil__demo{ right: auto; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 40px); border-radius: 18px; text-align: center; white-space: normal; }
+}

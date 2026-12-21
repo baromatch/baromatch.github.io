@@ -111,7 +111,7 @@ export const pied = (cadre, { marque, chemin = '', avecPresse = true, langue = '
   const x = marque.profils?.x;
   const clubs = `<ul class="pied__clubs">\n${cadre.clubs.map((c) => `<li>${lien(`/matchs/club/${c.cle}/`, `${insigneDuPied(c)}${e(c.nom)}`, chemin, 'pied__club')}</li>`).join('\n')}\n</ul>`;
   // Un pli : fermé au téléphone (le pied tient sur un écran), ouvert d’office sur un grand écran (styles.css).
-  const pli = (titre, contenu) => `<details class="pied__pli">\n<summary>${e(titre)}</summary>\n${contenu}\n</details>`;
+  const pli = (titre, contenu) => `<details class="pied__pli">\n<summary><h2>${e(titre)}</h2></summary>\n${contenu}\n</details>`;
   return `<footer class="pied page"${langue === 'en' ? ' lang="fr"' : ''}>${langue === 'en' ? `
 <p class="pied__langue" lang="en">${e(t.langue)}</p>` : ''}
 <div class="pied__tete">

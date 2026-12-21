@@ -251,6 +251,8 @@ html.grand .recit__titre { font-size: 1.5rem; line-height: 1.05; }
 html.grand .recit { max-width: none; }
 /* Au téléphone, l’étiquette passe sur deux lignes : l’horloge se pose dessous, jamais sous elle. */
 @media (max-width: 899.98px) { html.grand .est-vivante .horloge { top: calc(max(12px, env(safe-area-inset-top)) + 3.2rem); } }
+/* Le téléphone couché : un film et son bouton tiennent dans l’écran ; il part donc entier. */
+@media (orientation: landscape) and (max-height: 500px) { .film3d { max-width: calc((100vh - 130px) * 0.667); max-width: calc((100svh - 130px) * 0.667); } .film3d--album { max-width: calc(100svh - 130px); } }
 /* Sans script : le pass de 20:15 (sa copie dans <noscript>), sans le bouton à tenir. */
 @media (scripting: none) {
   .tenir, .recit__dit, .recit__note, .recit__essai, .ecran__attend { display: none; }

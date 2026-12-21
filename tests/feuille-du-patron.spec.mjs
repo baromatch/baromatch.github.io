@@ -148,7 +148,7 @@ test('sans l’encodeur des QR codes : ni feuille, ni lien vers elle', async () 
 test('le QR code : exactement le formulaire de la page des bars, sans paramètre, et jsQR le lit ; l’adresse en clair dessous', async () => {
   expect(ADRESSE_DU_QR_DU_PATRON).toBe(QR_ATTENDU);
   // L’ancre existe sur la page des bars : le formulaire.
-  expect(readFileSync(path.join(racine, 'pour-les-bars.html'), 'utf8')).toContain('<section class="contact bloc page" id="proposer"');
+  expect(readFileSync(path.join(racine, 'pour-les-bars.html'), 'utf8')).toContain('<section class="contact" id="proposer"');
   const p = pageDe(await enMemoire(), FEUILLE);
   const svgs = [...p.contenu.matchAll(/<svg class="affiche-qr__code"[\s\S]*?<\/svg>/g)].map((m) => m[0]);
   // La feuille et sa copie : le même code.

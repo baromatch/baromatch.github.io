@@ -73,7 +73,19 @@ body > .pied { position: relative; z-index: 2; }
 }
 @keyframes pile-penche { to { transform: rotateX(16deg) rotateY(-12deg); } }
 @keyframes pile-reflet { to { transform: translate(20%, 16%); } }
-@keyframes tampon { from { opacity: 0; transform: scale(1.8) rotate(-8deg); } 55% { opacity: 1; transform: scale(0.96) rotate(1deg); } to { opacity: 1; transform: none; } }
+/* Le sous-bock du soir se pose : il vient d’un peu plus haut et d’un peu plus grand, sans jamais sortir de l’écran (à 320 px, texte à 200 %). */
+@keyframes tampon { from { opacity: 0; transform: scale(1.15) rotate(-4deg); } 55% { opacity: 1; transform: scale(0.98) rotate(0.5deg); } to { opacity: 1; transform: none; } }
+
+/* Le bouton du geste (20:15) : sa taille dès le premier chargement, avant la feuille du récit (une cible de 56 px, jamais un
+   bouton du navigateur de 21 px). */
+.tenir { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; margin-top: 16px; min-height: 56px; padding: 0 26px; border: 2px solid var(--texte); border-radius: 999px; background: transparent; color: var(--texte); font: inherit; font-size: 1.0625rem; font-weight: 800; line-height: 1.15; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+
+/* Le cadre du film (21:00) : sa boîte est posée dès le premier chargement, avant la feuille du récit, pour que son affiche
+   et sa vidéo (720 × 1280) ne s’étalent jamais à leur taille propre. */
+.film3d { width: min(300px, 100%); margin: 22px 0 0; }
+.film3d__cadre { position: relative; overflow: hidden; aspect-ratio: 9 / 16; border-radius: 22px; background: var(--nuit-releve); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 24px 54px rgba(0, 0, 0, 0.6); }
+.film3d__cadre img, .film3d__cadre video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.film3d__cadre video { opacity: 0; transition: opacity 0.3s linear; }
 
 /* Le tableau du soir : le vrai bloc que le robot écrit, sur la nuit. */
 .tableau { position: relative; margin: 18px 0 0; padding: 10px 14px 2px; border: 1px solid var(--trait-nuit); border-radius: 18px; background: var(--nuit); }
@@ -120,6 +132,10 @@ body > .pied { position: relative; z-index: 2; }
 .souvenir__texte { margin: 12px 0 0; font-size: 1.0625rem; }
 .souvenir__objet { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
 .souvenir__objet .sb { --sb: min(34vw, 150px); transform: rotate(-6deg); }
+/* À texte agrandi, « Garde la soirée. » prend toute la largeur et le sous-bock passe dessous. La requête suit la taille du
+   texte (20em de large au plus), même changée après le chargement : elle n’attend pas le script de l’en-tête (html.grand). */
+.souvenir { container-type: inline-size; }
+@container (max-width: 20em) { .souvenir__mots { display: block; } .souvenir__objet { margin-top: 14px; } }
 .souvenir .attente { width: 100%; max-width: 34rem; margin: 0; }
 /* Un seul bouton ambre par page, celui du premier écran (« Me prévenir ») : l’envoi de la liste d’attente prend le
    second style plein, blanc et l’étiquette de nuit, de la même taille. */

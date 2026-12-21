@@ -123,9 +123,12 @@ test('le formulaire prend la place de l’appel : sous « Pas encore de bar » e
 test('les pages des clubs, des compétitions et la semaine gardent le lien vers la liste de l’accueil', () => {
   const autres = sites.capture.pages.filter((p) => ['club', 'competition', 'semaine'].includes(p.type));
   expect(autres.map((p) => p.type)).toEqual(expect.arrayContaining(['club', 'competition', 'semaine']));
+  // 21 décembre 2026 (B2) : la page d’un club porte la tête commune (la phrase de Baromatch) ; son bouton « Me prévenir »
+  // est ce lien. La semaine et les compétitions gardent leur capsule.
   for (const p of autres) {
     expect(p.contenu, p.chemin).not.toContain('<form');
-    expect(principal(p), p.chemin).toContain('<a class="capsule" href="/#attente">');
+    const lien = p.type === 'club' ? '<a class="regarder-quoi__bouton" href="/#attente">Me prévenir</a>' : '<a class="capsule" href="/#attente">';
+    expect(principal(p), p.chemin).toContain(lien);
   }
 });
 

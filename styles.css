@@ -1100,8 +1100,9 @@ body{ --bandeau: max(2rem, 1.5813rem + 12px); }
 .sb__nom{ font-size: 13.5px; font-weight: 800; }
 .sb__lieu{ font-size: 10.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .sb__heure{ font-size: 27px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.5px; }
-.tampon{ display: inline-block; max-width: 100%; margin: 0; padding: 6px 10px 5px; border: 1.5px solid currentColor; border-radius: 6px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; line-height: 1.25; text-transform: uppercase; transform: rotate(-2deg); transform-origin: 0 50%; }
-.tampon--fort{ padding: 8px 14px 7px; border-width: 2px; font-size: 0.9375rem; letter-spacing: 0.04em; }
+/* Le tampon garde sa casse : rien n’est mis en capitales par le style (tests/surtitres.spec.mjs, un lecteur d’écran épellerait). */
+.tampon{ display: inline-block; max-width: 100%; margin: 0; padding: 6px 10px 5px; border: 1.5px solid currentColor; border-radius: 6px; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.01em; line-height: 1.25; transform: rotate(-2deg); transform-origin: 0 50%; }
+.tampon--fort{ padding: 8px 14px 7px; border-width: 2px; font-size: 1rem; letter-spacing: 0; }
 /* Le pied : le sous-bock avec sa phrase en vrai texte, puis le plan. */
 footer.pied{ padding-top: 16px; padding-bottom: 40px; }
 .pied__tete{ gap: 8px 16px; }

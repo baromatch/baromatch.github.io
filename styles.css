@@ -1100,7 +1100,8 @@ body{ --bandeau: max(2rem, 1.5813rem + 12px); }
 .tampon--fort{ padding: 8px 14px 7px; border-width: 2px; font-size: 1rem; letter-spacing: 0; }
 /* Le pied : le sous-bock avec sa phrase en vrai texte, puis le plan. */
 footer.pied{ padding-top: 16px; padding-bottom: 40px; }
-.pied__tete{ gap: 8px 16px; }
+/* La photo du sous-bock ne se charge qu’à l’approche du pied (7 Ko de moins à l’arrivée, sur chaque page). */
+.pied__tete{ gap: 8px 16px; content-visibility: auto; contain-intrinsic-size: auto 240px; overflow-clip-margin: 24px; }
 .pied__signe{ display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
 .pied__sb{ --sb: 7.5rem; display: grid; place-items: center; flex: none; transform: rotate(-6deg); }
 .pied__sb > *{ grid-area: 1 / 1; }

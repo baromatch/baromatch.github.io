@@ -61,7 +61,7 @@ test('un club avec des matchs à venir et de vrais bars : indexable, ses matchs 
   expect(psg.indexable).toBe(true);
   expect(robotsDe(psg)).toBe('max-image-preview:large');
   // Un vrai bar de Paris diffuse ses matchs : « à Paris ».
-  expect(psg.titre).toBe('Où regarder les matchs du PSG à Paris — Baromatch');
+  expect(psg.titre).toBe('Où regarder les matchs du PSG dans un bar à Paris');
   expect(h1De(psg)).toBe('Où regarder les matchs du PSG à Paris');
   expect(psg.description).toBe('4 matchs du PSG au programme, à l’heure de Paris, et 3 bars qui en diffusent sur Baromatch. Le prochain : PSG – Barça, samedi 24 octobre à 21:00.');
   expect(lignesDe(psg)).toContainEqual(expect.objectContaining({ nom: 'PSG – OL', url: '/matchs/psg-ol-2026-10-25/' }));
@@ -122,15 +122,15 @@ test('sans match à venir : la page reste, en noindex, et le dit', () => {
   const lille = pageDe(scenario, '/matchs/club/lille/');
   expect(lille.indexable).toBe(false);
   expect(robotsDe(lille)).toBe('noindex');
-  expect(lille.titre).toBe('Matchs de Lille : quand les regarder — Baromatch');
+  expect(lille.titre).toBe('Prochain match de Lille : date, heure et calendrier');
 });
 
 test('aujourd’hui, sans aucun bar publié : indexable avec des matchs à venir, sans rien promettre, titre compris', () => {
   for (const chemin of CHEMINS) {
     const p = pageDe(capture, chemin);
     expect(p.indexable, chemin).toBe(true);
-    // Ni bar, ni « où » : « Prochain match du PSG : date et heure (heure de Paris) », « Ligue 1 ce week-end : les matchs
-    // et l’heure » ; en grand sur la page, « Le prochain match du PSG », « Les matchs de la Ligue 1 ».
+    // Ni bar, ni « où » : « Prochain match du PSG : date, heure et calendrier », « Ligue 1 ce week-end : programme et
+    // horaires » ; en grand sur la page, « Le prochain match du PSG », « Les matchs de la Ligue 1 ».
     expect(`${p.titre} · ${h1De(p)}`, chemin).not.toMatch(/(?<!\p{L})bars?(?!\p{L})|diffus|(?<!\p{L})où(?!\p{L})/iu);
     const club = chemin.startsWith('/matchs/club/');
     // Le premier écran dit la vérité à côté du bouton : aucun bar n’annonce encore ce match ; le bouton prend l’adresse sur
@@ -223,14 +223,19 @@ test('le titre d’une compétition dit « ce week-end » seulement quand c’es
 });
 
 test('aujourd’hui, sans aucun bar publié : les titres des clubs et des compétitions, et les liens des pages des matchs', () => {
-  expect(pageDe(capture, '/matchs/club/psg/').titre).toBe('Prochain match du PSG : date et heure (heure de Paris)');
+  expect(pageDe(capture, '/matchs/club/psg/').titre).toBe('Prochain match du PSG : date, heure et calendrier');
+  // La description commence par la réponse, et ne promet l’agenda qu’à un club qui a le sien (la Ligue 1).
+  expect(pageDe(capture, '/matchs/club/psg/').description).toBe('Le prochain match du PSG : Strasbourg – PSG, samedi 17 octobre à 17:15. Puis ses 5 matchs suivants, à l’heure de Paris, et son agenda pour ton téléphone.');
+  expect(pageDe(capture, '/matchs/club/arsenal/').description).not.toContain('agenda');
   // En grand sur la page, le même fait en quatre mots ; l’heure de Paris est dite au-dessus de la liste.
   expect(h1De(pageDe(capture, '/matchs/club/om/'))).toBe('Le prochain match de l’OM');
   expect(lu(chapitre(pageDe(capture, '/matchs/club/om/'), 'titre-matchs'))).toMatch(/\d+ matchs à venir\. Toutes les heures sont celles de Paris\./);
-  // Hors de la liste, même avec ses matchs : « quand les regarder ».
-  expect(pageDe(capture, '/matchs/club/arsenal/').titre).toBe('Matchs d’Arsenal : quand les regarder — Baromatch');
+  // Son nom entier, une fois, au-dessus de la liste : « Olympique de Marseille : 6 matchs à venir. »
+  expect(lu(chapitre(pageDe(capture, '/matchs/club/om/'), 'titre-matchs'))).toMatch(/Olympique de Marseille : \d+ matchs à venir\. Toutes les heures sont celles de Paris\./);
+  // Hors de la liste, un club avec un match à venir dit la même chose.
+  expect(pageDe(capture, '/matchs/club/arsenal/').titre).toBe('Prochain match d’Arsenal : date, heure et calendrier');
   // Le jeudi 15 octobre au soir, la Ligue 1 joue ce week-end ; la Ligue des champions, la semaine d’après seulement.
-  expect(pageDe(capture, '/matchs/competition/ligue-1/').titre).toBe('Ligue 1 ce week-end : les matchs et l’heure — Baromatch');
+  expect(pageDe(capture, '/matchs/competition/ligue-1/').titre).toBe('Ligue 1 ce week-end : programme et horaires — Baromatch');
   expect(h1De(pageDe(capture, '/matchs/competition/ligue-1/'))).toBe('Les matchs de la Ligue 1');
   const match = pageDe(capture, '/matchs/psg-barca-2026-10-20/');
   expect(match.contenu).toContain('<a href="/matchs/club/psg/">Les matchs du PSG</a>');

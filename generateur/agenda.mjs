@@ -30,6 +30,7 @@ import { insigne, TAILLES } from './insigne.mjs';
 import { heureDeParis, jourDeParis, jourEnLettres } from './heure.mjs';
 import { echapperTexte, ecrireLeFichier, instantUtc, jourIcal, lendemain } from './ical.mjs';
 import { adresseDe, cheminDuMatch, filDAriane, pageWeb } from './jsonld.mjs';
+import { afficheDeLaPage } from './partage.mjs';
 import { chapitre, feuille, motsDeLaScene, scene, sommaire } from './scene.mjs';
 import { accorder, echapper as e, enumerer, nettoyer } from './texte.mjs';
 import { titreJustifie } from './titre.mjs';
@@ -112,25 +113,6 @@ export const resumerLesAgendas = (donnees) => {
   };
 };
 
-// ---------- Sur la page d’un match ----------
-
-// Sous le jour et l’heure du match : « Ajouter à mon agenda » (son fichier, quand il en a un), et l’agenda de chacun de
-// ses clubs de Ligue 1 (sinon, la page agenda/). Des liens, rien qui dépende de JavaScript ; chaque club, une capsule de
-// 44 px (regarder.css), sans virgule entre elles.
-export const blocDuMatch = (match, { clubsSuivis, fichier }) => {
-  const t = TEXTES.match;
-  const clubs = [match.domicile, match.exterieur].filter((c) => clubsSuivis.has(c.cle));
-  const suite = clubs.length
-    ? `<p class="regarder-agenda__clubs">${e(t.suis)} ${clubs.map((c) => `<a href="${CHEMIN_AGENDA}#${ancreDuClub(c.cle)}">${e(c.court)}</a>`).join(' ')}</p>`
-    : `<p class="regarder-agenda__clubs"><a href="${CHEMIN_AGENDA}">${e(TEXTES.lien)}</a></p>`;
-  return `<div class="regarder-agenda">
-    ${fichier ? `<a class="regarder-agenda__bouton" href="${cheminDuFichierDuMatch(match)}" type="text/calendar">${e(t.ajouter)}</a>\n    ` : ''}${suite}
-  </div>`;
-};
-
-// Le lien vers la page agenda/, seul sous un bloc (la page d’une ville).
-export const lienVersLAgenda = () => `<p class="regarder-suite"><a href="${CHEMIN_AGENDA}">${e(TEXTES.lien)}</a></p>`;
-
 // ---------- La page agenda/ ----------
 
 const ligneDesCompetitions = (competitions) => (competitions.length > 1 && competitions[0] === LIGUE_1 && competitions.slice(1).every((c) => COUPES_D_EUROPE.has(c))
@@ -142,7 +124,7 @@ const ligneDesCompetitions = (competitions) => (competitions.length > 1 && compe
 // #club-psg, celle que donnent aussi les pages des matchs), la seule affichée (agenda.css, :target) : s’abonner, copier
 // l’adresse. Sans choix, celle de toute la Ligue 1. Aucun script ; chaque entrée est dans le HTML. Puis la marche à suivre par
 // téléphone et ce qu’il y a dedans, en plis.
-export const fabriquerLaPageAgenda = ({ donnees, contenu, cadre, avecPresse = false }) => {
+export const fabriquerLaPageAgenda = ({ donnees, contenu, cadre, avecPresse = false, images = false }) => {
   const { marque, textes } = contenu;
   const t = TEXTES.page;
   const { maintenant } = donnees;
@@ -222,7 +204,9 @@ ${feuille({
       ],
     })}`,
   };
-  return { ...p, contenu: page({ cadre, marque, avecPresse, ...p }) };
+  // Son affiche (partage.mjs) : ce qu’elle propose, et le prochain match de Ligue 1 sur un sous-bock, comme une page de calendrier.
+  const { carte, image } = afficheDeLaPage(chemin, { sorte: 'agenda', prochain, maintenant }, { images, textes });
+  return { ...p, carte, ...(image ? { imageDePartage: image } : {}), contenu: page({ cadre, marque, avecPresse, ...p, image }) };
 };
 
 // ---------- Les évènements ----------

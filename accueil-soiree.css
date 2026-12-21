@@ -13,7 +13,7 @@
 @supports (background-image: image-set(url(/img/carton/table.avif) type("image/avif"))) { .soiree { --bois: image-set(url(/img/carton/table.avif) type("image/avif"), url(/img/carton/table.webp) type("image/webp")); } }
 /* Le même comptoir, la lampe baissée ; dessus, Paris en carton. Sa photo vient dès que la page défile (.est-proche, posé par
    accueil-soiree.js) : qui ne défile pas ne la télécharge pas. */
-.ciel { position: relative; z-index: 0; height: min(92vw, 620px); overflow: hidden; visibility: visible; background: radial-gradient(90vmax 70vmax at 50% 34%, rgba(10, 11, 16, 0.36), rgba(10, 11, 16, 0.84) 70%, var(--nuit)), var(--bois) 40% 0 / var(--planche) auto, var(--nuit); }
+.ciel { position: relative; z-index: 0; height: min(92vw, 620px); overflow: hidden; visibility: visible; background: radial-gradient(100vmax 74vmax at 50% 34%, rgba(10, 11, 16, 0.22), rgba(10, 11, 16, 0.72) 66%, var(--nuit) 112%), var(--bois) 40% 0 / var(--planche) auto, var(--nuit); }
 .ciel__cam { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
 .paris { --l: min(104vw, 680px); position: absolute; left: calc(var(--l) * -0.5); top: calc(var(--l) * -0.42); width: var(--l); height: calc(var(--l) * 0.8267); font-size: calc(var(--l) / 100); }
 .paris::before { content: ""; position: absolute; inset: 0; background: url(/img/carton/ville.webp) 0 0 / 100% 100% no-repeat; background-image: image-set(url(/img/carton/ville.avif) type("image/avif"), url(/img/carton/ville.webp) type("image/webp")); filter: brightness(0.36) saturate(0.9); }
@@ -67,10 +67,12 @@
 .recit::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 2px; background: linear-gradient(rgba(250, 247, 241, 0.945), rgba(250, 247, 241, 0.945)), url(/img/carton/grain.svg) 0 0 / 130px, var(--papier); box-shadow: 0 -1px 0 #FFFFFF, 0 1px 0 #C9BFAB, 0 3px 5px rgba(0, 0, 0, 0.45), 0 30px 50px -10px rgba(0, 0, 0, 0.7); }
 .recit__etape { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 0 0 14px; padding-bottom: 10px; border-bottom: 4px solid var(--texte); font-size: 1.0625rem; font-weight: 750; line-height: 1; }
 .recit__etape time { margin-left: -0.03em; font-size: clamp(4rem, 23vw, 6rem); font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; font-variant-numeric: tabular-nums; line-height: 0.72; letter-spacing: -0.045em; }
+/* L’heure est déjà imprimée en grand au-dessus : à 21:00, le titre ne la redit qu’aux lecteurs d’écran. */
+.chapitre--envoi .recit__titre .insecable:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .recit__titre { margin: 0; font-size: clamp(1.75rem, 7.6vw, 2.5rem); font-weight: 800; line-height: 1; letter-spacing: -0.03em; text-wrap: balance; }
 .recit__texte { margin: 10px 0 0; font-size: 1.0625rem; line-height: 1.4; text-wrap: pretty; }
 .recit__lien { margin: 4px 0 0; }
-.recit__note { margin: 8px 0 0; font-size: 0.9375rem; font-weight: 700; }
+.recit__note { margin: 6px 0 0; font-size: 0.9375rem; font-weight: 700; line-height: 1.4; }
 .recit__dit { margin: 6px 0 0; min-height: 1.4em; font-size: 0.9375rem; line-height: 1.4; color: var(--texte-doux-scene); }
 .recit__dit a { display: inline-block; padding: 12px 0; margin: -12px 0; color: var(--texte); font-weight: 700; text-underline-offset: 4px; }
 .recit__suite[hidden] { display: none; }
@@ -92,16 +94,23 @@
 .tenir.plein { cursor: default; }
 .tenir.plein .tenir__liq { transform: scaleX(1); }
 .est-gardee .recit__note { display: none; }
+/* Sur deux lignes (une colonne étroite, un texte agrandi), elles s’équilibrent, et la jauge reste sous les mots. */
+.tenir { padding-block: 8px 12px; text-wrap: balance; }
 .tenir:focus-visible { outline: 3px solid var(--texte); outline-offset: 3px; border-radius: 999px; }
 /* 20:15 : ta place. Tu tiens, et la pièce de ton bar monte de la ville, en ambre, sous une colonne de lumière ; gardée, elle
    reste en haut, allumée, jusqu’à 21:00 : l’ambre, c’est ton geste et ta place. Le générateur n’écrit que la lumière crème ;
    ces deux-là sont dans la page. */
 .toi { opacity: 0; transition: transform 0.25s ease-out, opacity 0.2s linear; }
-.toi--halo { z-index: 2; transform-origin: 50% 80%; }
+.toi--halo { z-index: 3; transform-origin: 50% 80%; }
 .toi--halo::before { background: radial-gradient(90% 90% at 46% 40%, #FFD894, #FFB13D 62%, #E8942A); }
 .toi--halo::after { inset: -90%; background: radial-gradient(closest-side, rgba(255, 177, 61, 0.7), rgba(255, 177, 61, 0.26) 50%, rgba(255, 177, 61, 0)); }
 .toi b { left: 47%; top: 52%; font-size: 3.5em; line-height: 0.92; white-space: normal; width: min-content; text-align: center; }
-.toi--rai { z-index: 1; left: 76.4%; top: 46%; width: 13em; height: 62em; margin: -62em 0 0 -6.5em; transform-origin: 50% 100%; transform: scaleY(0); background: linear-gradient(to top, #FFB13D, rgba(255, 177, 61, 0.62) 30%, rgba(255, 177, 61, 0) 96%) 50% 100% / 1.1em 100% no-repeat, radial-gradient(50% 100% at 50% 100%, rgba(255, 177, 61, 0.62), rgba(255, 177, 61, 0.2) 46%, rgba(255, 177, 61, 0) 74%); }
+.toi--rai { z-index: 2; left: 76.4%; top: 46%; width: 13em; height: 62em; margin: -62em 0 0 -6.5em; transform-origin: 50% 100%; transform: scaleY(0); background: linear-gradient(to top, #FFB13D, rgba(255, 177, 61, 0.62) 30%, rgba(255, 177, 61, 0) 96%) 50% 100% / 1.1em 100% no-repeat, radial-gradient(50% 100% at 50% 100%, rgba(255, 177, 61, 0.62), rgba(255, 177, 61, 0.2) 46%, rgba(255, 177, 61, 0) 74%); }
+/* Quand ton bar monte, les autres baissent : une seule lumière est à toi. */
+.paris::after { content: ""; position: absolute; inset: -70%; z-index: 1; background: rgba(8, 8, 12, 0.66); opacity: 0; transition: opacity 0.6s linear; }
+.soiree:has(.tenir.se-remplit) .paris::after { opacity: 1; transition: opacity 1.2s linear; }
+.soiree:has(.est-gardee) .paris::after { opacity: 0.6; }
+.soiree:has(.tenir.se-remplit, .est-gardee) .r11 { visibility: hidden; transition: visibility 0s 0.12s; }
 .soiree:has(.tenir.se-remplit) .toi { opacity: 1; transition: transform 1.4s cubic-bezier(0.3, 0, 0.6, 1), opacity 0.15s linear; }
 .soiree:has(.tenir.se-remplit) .toi--halo { transform: translateY(-3.4em) scale(1.12); }
 .soiree:has(.tenir.se-remplit) .toi--rai { transform: scaleY(0.8); }
@@ -110,11 +119,15 @@
 .soiree:has(.est-gardee) .toi--rai { transform: scaleY(1); }
 /* Sous ta main, la feuille s’efface : la ville et ton bar sont derrière, où que tu tiennes le bouton. */
 .recit > *, .recit::before, .recit::after { transition: opacity 0.3s linear; }
-.recit:has(> .tenir.se-remplit) > :not(.tenir), .recit:has(> .tenir.se-remplit)::before { opacity: 0.05; }
+.recit:has(> .tenir.se-remplit) > :not(.tenir), .recit:has(> .tenir.se-remplit)::before { opacity: 0; }
 .recit > .tenir { background: var(--papier); }
 /* Les deux films : leur image fixe d’abord (leur première image), le film par-dessus quand il joue. */
 .film3d.joue video, .film3d.vu video { opacity: 1; }
 
+
+/* Le premier écran finit dans la nuit : la table en ressort ici. */
+.soiree::before { content: ""; position: absolute; inset: 0 0 auto; height: 220px; z-index: 0; pointer-events: none; background: linear-gradient(var(--nuit), rgba(10, 11, 16, 0)); }
+.soiree > :not(.ciel) { position: relative; z-index: 1; }
 
 /* ---------- Vivant : le plan épinglé derrière le récit, qui s’allume au défilement ---------- */
 @media (prefers-reduced-motion: no-preference) {
@@ -161,12 +174,18 @@
     .est-vivante .ciel__cam { transform: translate3d(86vw, 50vh, 0) scale(0.6); }
     .est-vivante .paris { --l: 96vw; }
     .est-vivante :is(.chapitre, .chapitre:first-of-type, .chapitre:nth-of-type(2), .chapitre[data-place]) { justify-content: center; min-height: 86vh; min-height: 86svh; padding: 56px 0 56px var(--marge); }
-    /* Les mots à gauche, l’écran ou le film à droite : une carte tient entière dans l’écran d’un ordinateur portable. */
-    .est-vivante .recit:has(> figure) { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr repeat(7, auto) 1fr; column-gap: 28px; width: min(44rem, 58vw); max-width: none; }
-    .est-vivante .recit:has(> figure)::before { content: ""; grid-column: 1; grid-row: 1; }
+    /* La feuille : l’heure en tête sur toute sa largeur, les mots à gauche, l’écran ou le film à droite ; elle tient entière dans
+       l’écran d’un ordinateur portable. */
+    .est-vivante .recit { max-width: 31rem; padding: 28px 32px 30px; }
+    .est-vivante .recit:has(> figure) { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: repeat(8, auto) 1fr; column-gap: 40px; width: min(50rem, 58vw); max-width: none; padding-bottom: 0; }
     .est-vivante .recit:has(> figure) > * { grid-column: 1; justify-self: start; }
-    .est-vivante .recit:has(> figure) > figure { grid-column: 2; grid-row: 1 / -1; margin: 6px 4px 0 0; }
-    .est-vivante .film3d { width: min(400px, 28vw); }
+    .est-vivante .recit:has(> figure) > .recit__etape { grid-column: 1 / -1; justify-self: stretch; }
+    .est-vivante .recit:has(> figure) > figure { grid-column: 2; grid-row: 2 / -1; margin: 0; }
+    .est-vivante .recit .appli { width: min(20rem, 24vw, 100svh * 0.44); }
+    .est-vivante .film3d { width: min(20rem, 24vw, (100svh - 330px) * 0.667); padding-bottom: 22px; }
+    .est-vivante .recit__etape time { font-size: min(6rem, 13svh); }
+    .est-vivante .chapitre--envoi .recit__titre { font-size: min(5rem, 5.4vw); }
+    .tenir { padding-inline: 20px; font-size: 1rem; }
     /* L’étiquette passe à droite, à côté de l’horloge : les cartes, à gauche, ne la croisent jamais. */
     .est-vivante .soiree__exemple { margin-left: auto; margin-right: calc(var(--marge) + 9.5rem); }
     /* Les cartes y sont moins hautes que l’écran : 19:30 arrive plus tôt, les lumières aussi. */
@@ -193,8 +212,9 @@
   13% { transform: translate3d(79vw, 43svh, 0) scale(0.5) rotate(-2deg); }
   25% { transform: translate3d(81vw, 45svh, 0) scale(0.6); }
   36% { transform: translate3d(78vw, 34svh, 0) scale(0.66); }
-  46% { transform: translate3d(74vw, 27svh, 0) scale(0.76) rotate(1deg); }
-  60% { transform: translate3d(70vw, 33svh, 0) scale(0.8) rotate(1deg); }
+  45% { transform: translate3d(71vw, 20svh, 0) scale(0.76) rotate(1deg); }
+  59% { transform: translate3d(70vw, 18svh, 0) scale(0.78) rotate(1deg); }
+  64% { transform: translate3d(69vw, 31svh, 0) scale(0.84) rotate(1deg); }
   72% { transform: translate3d(66vw, 36svh, 0) scale(0.92) rotate(2deg); }
   90% { transform: translate3d(62vw, 36svh, 0) scale(1) rotate(3deg); }
   100% { transform: translate3d(66vw, 17svh, 0) scale(1) rotate(3deg); }

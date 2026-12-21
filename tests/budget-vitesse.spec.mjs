@@ -197,6 +197,10 @@ const PAGES = [
   { nom: 'le guide (trouver un bar)', chemin: '/trouver-un-bar-qui-diffuse-le-match.html', budget: { requetes: 6, transfere: 143, js: 0, css: 87, images: 0 } },
   { nom: 'À propos', chemin: '/a-propos.html', budget: { requetes: 8, transfere: 176, js: 0, css: 99, images: 42 } },
   { nom: 'Presse et partenariats', chemin: '/presse.html', budget: { requetes: 11, transfere: 226, js: 2, css: 102, images: 96 } },
+  // 21 décembre 2026, la boutique et l’adresse inconnue passent sous la lampe (carton.css, la table, le sous-bock du pied ; les six pièces en
+  // carton découpé sont des dessins de la page, sans une image de plus) : elles prennent leur ligne ici, au plus juste de la mesure.
+  { nom: 'la boutique', chemin: '/boutique.html', budget: { requetes: 10, transfere: 170, js: 29, css: 106, images: 15 } },
+  { nom: 'une adresse inconnue (404.html)', chemin: '/une-adresse-qui-n-existe-pas', budget: { requetes: 10, transfere: 168, js: 48, css: 96, images: 12 } },
   { nom: 'pour les bars', chemin: '/pour-les-bars.html', budget: { requetes: 9, transfere: 180, js: 67, css: 116, images: 4 } },
   { nom: 'pour les bars, en anglais', chemin: '/en/for-bars/', budget: { requetes: 9, transfere: 180, js: 67, css: 116, images: 4 } },
   // 21 décembre 2026, le temps qui reste avant le coup d’envoi (decompte.js, 0,9 Ko, une requête) : sur ces deux pages du scénario, qui

@@ -98,7 +98,7 @@ test('« Choisir mes pièces » mène à la collection, et le focus la suit', as
 
 // Le premier écran d’un téléphone porte tout : le titre sur deux lignes, l’étiquette et ses trois promesses, et le bouton ;
 // rien ne se recouvre, même sur un écran court.
-for (const [largeur, hauteur] of [[390, 844], [390, 664], [360, 640]]) {
+for (const [largeur, hauteur] of [[390, 844], [390, 664], [360, 640], [320, 640]]) {
   test(`premier écran à ${largeur} × ${hauteur} : le titre, l’étiquette et ses promesses, le bouton, sans se recouvrir`, async ({ page }) => {
     await page.setViewportSize({ width: largeur, height: hauteur });
     await page.emulateMedia({ reducedMotion: 'reduce' });

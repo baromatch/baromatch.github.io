@@ -463,6 +463,24 @@ test.describe('dans le navigateur', () => {
   const visibles = (onglet, selecteur) => onglet.locator(selecteur).evaluateAll((elements) => elements.filter((el) => el.getClientRects().length > 0).length);
   const pagesDuPdf = (pdf) => (pdf.toString('latin1').match(/\/Type\s*\/Page\b/g) ?? []).length;
 
+  // Les cases du patron au style du site (21 décembre 2026) : un carré de 22 px bordé d’encre (2 px), plein d’encre une
+  // fois coché ; la case du système en couleurs forcées. Chaque ligne et chaque choix du papier se touchent sur 44 px.
+  test('les cases du patron au style du site, et des cibles de 44 px pour les lignes et le papier', async ({ page: onglet }) => {
+    await onglet.setViewportSize({ width: 390, height: 844 });
+    await onglet.goto(`${serveur.adresse}${OUVERTE}`);
+    const premiere = onglet.locator('.affiche-case').first();
+    const style = () => premiere.evaluate((c) => { const s = getComputedStyle(c); return { apparence: s.appearance, bord: s.borderTopWidth, encre: s.borderTopColor, fond: s.backgroundColor }; });
+    expect(await style()).toEqual({ apparence: 'none', bord: '2px', encre: 'rgb(10, 11, 16)', fond: 'rgba(0, 0, 0, 0)' });
+    await onglet.locator('.affiche-ligne__texte').first().click();
+    await expect(premiere).toBeChecked();
+    expect((await style()).fond).toBe('rgb(10, 11, 16)');
+    const hauteurs = await onglet.locator('label.affiche-ligne__texte, .affiche-format__choix').evaluateAll((l) => l.map((e) => e.getBoundingClientRect().height));
+    expect(hauteurs.length).toBeGreaterThan(5);
+    for (const h of hauteurs) expect(h).toBeGreaterThanOrEqual(44);
+    await onglet.emulateMedia({ forcedColors: 'active' });
+    expect((await style()).apparence).toBe('auto');
+  });
+
   test('à l’impression : seulement la feuille ; trois cases cochées, trois matchs et les deux lignes vides ; rien de coché, tous', async ({ page: onglet }) => {
     const ailleurs = surveiller(onglet);
     await onglet.goto(`${serveur.adresse}${OUVERTE}`);

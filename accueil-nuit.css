@@ -59,8 +59,10 @@ body > .pied { position: relative; z-index: 2; }
 .ici::before { content: ""; position: absolute; inset: 0; z-index: -2; background: linear-gradient(rgba(10, 11, 16, 0) calc(100% - 190px), var(--nuit) calc(100% - 20px)), radial-gradient(78vw 62vw at 62% calc(var(--tete, 109px) + var(--f) * 0.3), rgba(255, 208, 150, 0.27), rgba(255, 208, 150, 0)), radial-gradient(150vw 1150px at 58% calc(var(--tete, 109px) + var(--f) * 0.36), rgba(10, 11, 16, 0) 12%, rgba(10, 11, 16, 0.44) 46%, rgba(10, 11, 16, 0.62) 72%, rgba(10, 11, 16, 0.86) 100%), var(--bois) 40% -34px / var(--planche) auto, var(--nuit); }
 /* Sous les mots, la lumière baisse encore : chacun se lit à 4,5:1 sur le bois. */
 .ici::after { content: ""; position: absolute; inset: calc(var(--tete, 109px) + var(--f) * 1.18) 0 auto; z-index: -1; height: 300px; background: linear-gradient(rgba(10, 11, 16, 0), rgba(10, 11, 16, 0.5) 60px, rgba(10, 11, 16, 0.5) 190px, rgba(10, 11, 16, 0)); }
+/* Le titre ne dit que ses deux morceaux ; le sous-bock est à côté de lui, dans la même case : ses mots n’entrent pas dans le h1. */
 .ici__titre { display: grid; height: calc(var(--f) * 1.245); margin: -14px 0 0; font-weight: 800; }
-.ici__titre > * { grid-area: 1 / 1; }
+.ici__titre h1 { display: grid; margin: 0; font-size: inherit; font-weight: 800; }
+.ici__titre > *, .ici__titre h1 > * { grid-area: 1 / 1; }
 .ici__question { align-self: start; justify-self: start; max-width: 5.4em; margin-top: calc(var(--f) * 0.175); font-size: max(1.0625rem, var(--f) * 0.096); font-variation-settings: "opsz" 48; line-height: 1.05; font-weight: 700; letter-spacing: -0.02em; }
 /* Le « i » laisse son point au sous-bock (le mot, lui, reste entier). Sa ligne a la hauteur d’une capitale : le pied des lettres est le bas du bloc. Peint sur la table : la crème du carton, et le fil
    du bois au travers, à peine. */
@@ -255,9 +257,12 @@ body > .pied { position: relative; z-index: 2; }
 /* Texte agrandi (200 %) : la question sur toute la largeur ; « Ici. » plus petit, à droite, son sous-bock à côté des derniers
    mots de la question. */
 html.grand .ici { --f: 44vw; }
-html.grand .ici__titre { --x: calc(100vw - 2 * var(--marge) - var(--f) * 1.132); grid-template-rows: auto calc(var(--f) * 1.245); height: auto; }
+html.grand .ici__titre { --x: calc(100vw - 2 * var(--marge) - var(--f) * 1.132); height: auto; }
+html.grand .ici__titre h1 { grid-template-rows: auto calc(var(--f) * 1.245); }
 html.grand .ici__question { max-width: none; margin-bottom: -34px; }
-html.grand :is(.ici__reponse, .ici__objet) { grid-row: 2; }
+html.grand .ici__reponse { grid-row: 2; }
+/* À la hauteur du haut de la ligne de « Ici. », comptée depuis le bas. */
+html.grand .ici__objet { align-self: end; margin-bottom: calc(var(--f) * 1.245 + var(--d) * 0.0276 - var(--d) / 0.834); }
 html.grand .ici__phrase { font-size: 1rem; }
 html.grand .titre { font-size: 1.5rem; line-height: 1.05; letter-spacing: -0.02em; }
 html.grand .bouton { padding: 0 20px; }

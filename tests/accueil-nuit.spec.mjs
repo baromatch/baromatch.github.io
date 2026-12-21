@@ -1,19 +1,20 @@
-// L’accueil de nuit (« Ici. », index.html, accueil-nuit.css, accueil-nuit.js, et le récit : accueil-soiree.css,
-// accueil-soiree.js, le plan dessiné par generateur/accueil-objets.mjs) : ce qui doit tenir chaque jour :
-// - le bloc du robot (generateur/accueil.mjs) dans la page, quatre jours : un match ce soir, demain, plus tard dans la
-//   semaine, aucun ; et la phrase du jour sans match, vraie ;
+// L’accueil (« Ici. », index.html, accueil-nuit.css, accueil-nuit.js, et le récit : accueil-soiree.css, accueil-soiree.js, la ville en
+// carton placée par generateur/accueil-objets.mjs) : ce qui doit tenir chaque jour :
+// - le bloc du robot (generateur/accueil.mjs) dans la page, neuf jours : un match ce soir, demain, plus tard dans la semaine,
+//   commencé, fini, aucun ; la question du haut et la ligne disent le même jour ;
 // - « Ta soirée, heure par heure » : sa feuille et son script après le chargement et le premier affichage ; fixe sans
-//   script et avec « Réduire les animations » (le plan allumé, les heures l’une sous l’autre) ; vivant sinon (le plan
-//   épinglé, éteint à 18:42, allumé à 21:00, d’une lumière crème ; l’horloge à l’heure de chaque carte, qui bascule à
-//   chaque heure) ; les trois écrans de l’appli à leur approche ; une seule étiquette « Exemple » pour la scène ;
-// - « Maintiens » : tenu 1,4 s, ou un appui, au pointeur et au clavier ; un bouton en mouvement réduit ;
+//   script et avec « Réduire les animations » (la ville allumée, les heures l’une sous l’autre) ; vivant sinon (la ville
+//   épinglée, éteinte à 18:42, allumée à 21:00, d’une lumière crème ; l’horloge à l’heure de chaque feuille, qui bascule à
+//   chaque heure) ; les trois écrans de l’appli à leur approche ; une seule étiquette « Exemple » pour la scène, jamais coupée ;
+// - « Maintiens » : tenu 1,4 s, ou un appui, à la souris, au doigt et au clavier ; sous la main la feuille s’efface, ton bar monte en
+//   ambre, visible où que soit le bouton ; rien ne saute ; un bouton en mouvement réduit ;
 // - les deux films (21:00, l’album) : jamais au premier chargement, à un écran d’eux, une fois, muets, sans boucle, jamais
 //   ensemble ; leur bouton (44 px, sous leur coin, au clavier) ; l’image fixe seule et un toucher en mouvement réduit et en
 //   économie de données ;
 // - rien d’un autre site ; le premier chargement à 180 Ko au plus, ses scripts à 16 Ko au plus, aucun décalage (CLS 0) ;
 // - une seule ambre pleine par vue, et un seul bouton ambre dans la page.
-// (Réécrit le 21 décembre 2026 avec la direction gagnante : la scène WebGL, son image fixe et sa pause ont quitté
-// l’accueil ; chaque vérification d’hier qui a encore un objet le garde, au moins aussi stricte.)
+// (Réécrit le 21 décembre 2026 avec la direction gagnante, puis le 22 avec le comptoir, le papier et la ville en carton : chaque
+// vérification qui a encore un objet le garde, au moins aussi stricte.)
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -43,48 +44,49 @@ test.describe('le bloc du robot dans l’accueil de nuit', () => {
   test('le soir sans aucun match : la phrase dit ce que les données savent, et ne promet rien', async () => {
     const html = await accueilDu(Date.parse('2026-10-31T07:00:00Z'), () => false);
     const bloc = html.split('<!-- semaine:debut -->')[1].split('<!-- semaine:fin -->')[0];
-    expect(normaliser(bloc.match(/data-soir-phrase>([^<]*)</)[1])).toBe('Aucun match annoncé pour l’instant.');
-    expect(normaliser(bloc.match(/data-dit>([^<]*)</)[1])).toBe('Aucun match annoncé pour l’instant.');
+    expect(normaliser(bloc.match(/<p class="ligne__match">([^<]*)</)[1])).toBe('Aucun match annoncé pour l’instant.');
     expect(bloc).not.toMatch(/arrivent|bientôt|prochains/);
   });
 
-  // Les jours possibles : ce que le tableau dit, lu au téléphone et à l’ordinateur, sans débordement ; la ligne du soir
-  // seulement quand le prochain coup d’envoi n’est pas aujourd’hui. « Aucun match annoncé ce soir. » n’est vrai qu’un soir
-  // qui n’en a pas eu : une fois ses matchs commencés, la ligne le dit, puis « Fini pour ce soir. », comme « Ce soir ».
+  // Les jours possibles : ce que disent la question et la ligne, lues au téléphone et à l’ordinateur, sans débordement. Un soir sans
+  // match, commencé ou fini, elles parlent du prochain, avec son jour : jamais « ce soir » pour le match de demain.
   const JOURS = [
-    { nom: 'des matchs ce soir', maintenant: Date.parse('2026-10-31T17:30:00Z'), garder: (m) => jourUTC(m) !== '2026-10-31' || m.startAt === '2026-10-31T19:45:00.000Z', quand: /^Ce soir · samedi 31 octobre$/, ligne: null, match: true },
-    { nom: 'aucun match ce soir, le prochain demain', maintenant: Date.parse('2026-10-30T21:30:00Z'), garder: (m) => jourUTC(m) !== '2026-10-30', quand: /^Demain · samedi 31 octobre$/, ligne: 'Aucun match annoncé ce soir.', match: true },
-    { nom: 'les matchs de ce soir ont commencé, le prochain demain', maintenant: Date.parse('2026-10-30T21:30:00Z'), garder: () => true, quand: /^Demain · samedi 31 octobre$/, ligne: 'Les matchs de ce soir ont commencé.', match: true },
-    { nom: 'le seul match de ce soir a commencé', maintenant: Date.parse('2026-10-30T21:30:00Z'), garder: (m) => jourUTC(m) !== '2026-10-30' || m.startAt === '2026-10-30T20:05:00.000Z', quand: /^Demain · samedi 31 octobre$/, ligne: 'Le match de ce soir a commencé.', match: true },
-    { nom: 'le match de ce soir est fini', maintenant: Date.parse('2026-10-30T21:30:00Z'), garder: (m) => jourUTC(m) !== '2026-10-30' || m.startAt === '2026-10-30T18:00:00.000Z', quand: /^Demain · samedi 31 octobre$/, ligne: 'Fini pour ce soir.', match: true },
-    { nom: 'des matchs l’après-midi, aucun le soir', maintenant: Date.parse('2026-10-31T19:00:00Z'), garder: (m) => jourUTC(m) !== '2026-10-31' || m.startAt < '2026-10-31T15:00', quand: /^Demain · dimanche 1(er)? novembre$/, ligne: 'Aucun match annoncé ce soir.', match: true },
-    // Le bloc d’hier soir, lu le lendemain (le robot est en retard) : sa phrase ne vaut que pour hier.
-    { nom: 'le bloc d’hier, lu un soir sans match', maintenant: Date.parse('2026-10-30T21:30:00Z'), lu: Date.parse('2026-10-31T19:00:00Z'), garder: (m) => !['2026-10-31', '2026-11-01'].includes(jourUTC(m)), quand: /lundi 2 novembre$/i, ligne: 'Aucun match annoncé ce soir.', match: true },
-    { nom: 'le prochain plus tard dans la semaine', maintenant: Date.parse('2026-10-31T07:00:00Z'), garder: (m) => !['2026-10-31', '2026-11-01'].includes(jourUTC(m)), quand: /lundi 2 novembre$/i, ligne: 'Aucun match annoncé ce soir.', match: true },
-    { nom: 'aucun match', maintenant: Date.parse('2026-10-31T07:00:00Z'), garder: () => false, quand: /^La semaine$/, ligne: null, match: false },
+    { nom: 'des matchs ce soir', maintenant: Date.parse('2026-10-31T17:30:00Z'), garder: (m) => jourUTC(m) !== '2026-10-31' || m.startAt === '2026-10-31T19:45:00.000Z', quand: 'Ce soir', ou: 'ce soir' },
+    { nom: 'aucun match ce soir, le prochain demain', maintenant: Date.parse('2026-10-30T21:30:00Z'), garder: (m) => jourUTC(m) !== '2026-10-30', quand: 'Demain', ou: 'demain' },
+    { nom: 'les matchs de ce soir ont commencé, le prochain demain', maintenant: Date.parse('2026-10-30T21:30:00Z'), garder: () => true, quand: 'Demain', ou: 'demain' },
+    { nom: 'le seul match de ce soir a commencé', maintenant: Date.parse('2026-10-30T21:30:00Z'), garder: (m) => jourUTC(m) !== '2026-10-30' || m.startAt === '2026-10-30T20:05:00.000Z', quand: 'Demain', ou: 'demain' },
+    { nom: 'le match de ce soir est fini', maintenant: Date.parse('2026-10-30T21:30:00Z'), garder: (m) => jourUTC(m) !== '2026-10-30' || m.startAt === '2026-10-30T18:00:00.000Z', quand: 'Demain', ou: 'demain' },
+    { nom: 'des matchs l’après-midi, aucun le soir', maintenant: Date.parse('2026-10-31T19:00:00Z'), garder: (m) => jourUTC(m) !== '2026-10-31' || m.startAt < '2026-10-31T15:00', quand: 'Demain', ou: 'demain' },
+    // Le bloc d’hier soir, lu le lendemain (le robot est en retard) : le jour se compte de l’heure du visiteur.
+    { nom: 'le bloc d’hier, lu un soir sans match', maintenant: Date.parse('2026-10-30T21:30:00Z'), lu: Date.parse('2026-10-31T19:00:00Z'), garder: (m) => !['2026-10-31', '2026-11-01'].includes(jourUTC(m)), quand: 'Lundi', ou: 'lundi' },
+    { nom: 'le prochain plus tard dans la semaine', maintenant: Date.parse('2026-10-31T07:00:00Z'), garder: (m) => !['2026-10-31', '2026-11-01'].includes(jourUTC(m)), quand: 'Lundi', ou: 'lundi' },
+    { nom: 'aucun match', maintenant: Date.parse('2026-10-31T07:00:00Z'), garder: () => false, quand: null, ou: 'ce soir' },
   ];
   for (const jour of JOURS) {
     for (const [largeur, hauteur] of [[390, 844], [1440, 900]]) {
-      test(`${jour.nom}, à ${largeur} px : le tableau le dit, sans débordement`, async ({ page }) => {
+      test(`${jour.nom}, à ${largeur} px : la question et la ligne le disent, sans débordement`, async ({ page }) => {
         const html = await accueilDu(jour.maintenant, jour.garder);
         await page.setViewportSize({ width: largeur, height: hauteur });
         await page.clock.setFixedTime(jour.lu ?? jour.maintenant);
         await servir(page, html);
         await page.goto('/');
-        const tableau = page.locator('[data-tableau]');
-        await expect(tableau).toBeVisible();
-        await expect(tableau.locator('[data-quand]')).toHaveText(jour.quand);
-        await expect(tableau.locator('[data-aucun]')).toBeVisible({ visible: Boolean(jour.ligne) });
-        if (jour.ligne) await expect(tableau.locator('[data-aucun]')).toHaveText(jour.ligne);
-        await expect(tableau.locator('a.match').first()).toBeVisible({ visible: jour.match });
-        if (!jour.match) await expect(tableau.locator('[data-soir-phrase]')).toHaveText('Aucun match annoncé pour l’instant.');
-        // Sous un vrai match, la phrase vraie des bars, que le robot écrit entre ses repères, se voit.
-        else await expect(tableau.locator('[data-soir-phrase]')).toHaveText(await tableau.locator('[data-reste]').getAttribute('data-n') === '1'
-          ? 'Aucun bar ne l’annonce encore sur Baromatch : le match a déjà sa page.'
-          : 'Aucun bar ne les annonce encore sur Baromatch : chaque match a déjà sa page.', { useInnerText: true });
-        if (jour.match) await expect(tableau.locator('[data-soir-phrase]')).toBeVisible();
+        await expect(page.locator('.ici__question')).toHaveText(`Ton match passe où ${jour.ou} ?`);
+        const ligne = page.locator('[data-ligne]');
+        await expect(ligne).toBeVisible();
+        await expect(ligne.locator('.ligne__porte')).toBeVisible();
+        if (jour.quand) {
+          await expect(ligne.locator('[data-quand]')).toHaveText(jour.quand);
+          await expect(ligne.locator('a.match')).toBeVisible();
+          // La phrase vraie des bars, que le robot écrit entre ses repères, se voit.
+          await expect(ligne.locator('[data-soir-phrase]')).toHaveText(/^Pas encore de bar pour ce(s matchs| match)\. Tu tiens un bar\s\? Sois le premier à (les annoncer|l’annoncer)\.$/);
+          await expect(page.locator('[data-sb-soir]')).toBeVisible();
+        } else {
+          await expect(ligne.locator('.ligne__match')).toHaveText('Aucun match annoncé pour l’instant.');
+          await expect(page.locator('a.match')).toHaveCount(0);
+          await expect(page.locator('[data-sb-soir]')).toBeHidden();
+        }
         expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-        const boite = await tableau.boundingBox();
+        const boite = await page.locator('[data-tableau]').boundingBox();
         expect(boite.x).toBeGreaterThanOrEqual(0);
         expect(boite.x + boite.width).toBeLessThanOrEqual(largeur);
       });
@@ -108,8 +110,8 @@ const allerA = async (page, y) => {
   await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
   await page.waitForTimeout(250);
 };
-// L’opacité de chaque lumière de la ville (arrondissements et colonnes), telle qu’elle est peinte.
-const lumieres = (page) => page.evaluate(() => [...document.querySelectorAll('.ciel .q, .ciel .rai')].map((e) => Number(getComputedStyle(e).opacity)));
+// L’opacité de chaque lumière de la ville (une pièce de carton par arrondissement qui s’allume), telle qu’elle est peinte.
+const lumieres = (page) => page.evaluate(() => [...document.querySelectorAll('.ciel .rai')].map((e) => Number(getComputedStyle(e).opacity)));
 
 test.describe('le récit de la soirée : sa feuille et son script après le premier affichage, fixe sans eux', () => {
   test('cinq heures, dans l’ordre, avec les mots du verdict ; la feuille et le script du récit partent après le chargement et le premier affichage', async ({ page }) => {
@@ -119,8 +121,8 @@ test.describe('le récit de la soirée : sa feuille et son script après le prem
     await expect(page.locator('[data-soiree] .recit__texte').nth(3)).toHaveText('À l’entrée, tu scannes le QR du bar. Ton arrivée est validée, et la soirée se colle dans ton album, en sous-bock.');
     await expect(page.locator('[data-soiree] .recit__texte').nth(1)).toHaveText('L’appli te montre les bars qui annoncent ton match, près de toi.');
     await expect(page.locator('[data-soiree] .recit__texte').nth(4)).toHaveText('Le match sur l’écran, ta place gardée, ta bande autour.');
-    // 19:30 : la porte des bars, vers leur section plus bas.
-    await expect(page.locator('[data-soiree] a[href="#bars"]')).toHaveText('Tu tiens un bar ? Allume le tien.');
+    // 19:30 : la porte des bars, vers leur page.
+    await expect(page.locator('[data-soiree] a[href="/pour-les-bars.html"]')).toHaveText('Tu tiens un bar ? Allume le tien.');
     const t = await page.evaluate(() => {
       const nav = performance.getEntriesByType('navigation')[0];
       const de = (fin) => performance.getEntriesByType('resource').find((r) => r.name.endsWith(fin))?.startTime ?? null;
@@ -143,7 +145,7 @@ test.describe('le récit de la soirée : sa feuille et son script après le prem
     await expect(page.locator('[data-horloge]')).toBeHidden();
     expect(await page.locator('.ciel').evaluate((c) => getComputedStyle(c).position)).not.toBe('sticky');
     const vues = await lumieres(page);
-    expect(vues.length).toBe(30);
+    expect(vues.length).toBe(15);
     expect(Math.min(...vues)).toBe(1);
     const y = await sommets(page);
     expect([...y].sort((a, b) => a - b)).toEqual(y);
@@ -158,8 +160,10 @@ test.describe('le récit de la soirée : sa feuille et son script après le prem
     const page = await contexte.newPage();
     await page.goto('/');
     await page.waitForLoadState('networkidle');
-    expect(await page.locator('[data-soiree] .recit').first().evaluate((c) => getComputedStyle(c).borderRadius)).toBe('24px');
-    await expect(page.locator('[data-tenir]')).toBeHidden();
+    // La feuille du récit s’applique : la ville se montre, sur sa photo.
+    expect(await page.locator('.cite').evaluate((c) => [getComputedStyle(c.closest('.ciel')).visibility, getComputedStyle(c, '::before').backgroundImage])).toEqual(['visible', expect.stringMatching(/\/img\/carton\/ville\.webp/)]);
+    // Ni bouton à tenir, ni phrase qui en parle.
+    for (const s of ['[data-tenir]', '.recit__essai', '[data-place] .recit__note', '.ecran__attend']) await expect(page.locator(s)).toBeHidden();
     await expect(page.locator('[data-horloge]')).toBeHidden();
     const pass = page.locator('[data-place] noscript').last();
     expect(await pass.count()).toBe(1);
@@ -189,11 +193,12 @@ test.describe('le récit de la soirée : sa feuille et son script après le prem
   test('la lumière de la ville est crème : aucun ambre dans le plan ni dans ses colonnes, et une seule étiquette « Exemple » pour la scène', async ({ page }) => {
     await ouvrirVivant(page);
     const plan = INDEX.slice(INDEX.indexOf('<!-- objets:plan:debut -->'), INDEX.indexOf('<!-- objets:plan:fin -->'));
-    expect(plan).toMatch(/<svg class="carte"/);
+    // Quinze arrondissements, chacun son numéro imprimé, à sa place (generateur/contenu/paris-carton.json).
+    expect([...plan.matchAll(/<i class="rai r(\d+) k\d+"><b>(\d+)<sup>(?:e|er)<\/sup><\/b><\/i>/g)].map((m) => [m[1], m[2]]).filter(([a, b]) => a === b)).toHaveLength(15);
     expect(plan).not.toMatch(/#FFB13D|#FFC266|255, ?177, ?61/i);
-    const fonds = await page.locator('.ciel .rai').evaluateAll((l) => l.map((e) => getComputedStyle(e).backgroundImage));
+    const fonds = await page.locator('.ciel .rai').evaluateAll((l) => l.map((e) => `${getComputedStyle(e, '::before').backgroundImage} ${getComputedStyle(e, '::after').backgroundImage}`));
     expect(fonds.length).toBe(15);
-    for (const f of fonds) expect(f).not.toMatch(/255, 177, 61|255, 194, 102/);
+    for (const f of fonds) { expect(f).toMatch(/gradient/); expect(f).not.toMatch(/255, 177, 61|255, 194, 102/); }
     await expect(page.locator('.soiree__exemple')).toHaveText('Exemple · bar et match inventés');
     expect(INDEX.match(/bar et match inventés/g)).toHaveLength(1);
   });
@@ -300,8 +305,8 @@ test('le plan, les mots du récit, le film et l’album : rien à boire, rien qu
 
 test.describe('« Maintiens » pour garder ta place (un exemple)', () => {
   const garde = (page) => page.locator('[data-tenir]');
-  const DIT = 'Voici ton pass. C’est un exemple : rien n’est réservé.';
-  // Ta place dans la ville : le halo et la colonne ambre du bar que tu gardes.
+  const DIT = 'Voici ton pass. Rien n’est réservé.';
+  // Ta place dans la ville : la pièce de ton bar, ambre, et sa colonne de lumière.
   const taPlace = (page) => page.locator('.ciel .toi').evaluateAll((l) => l.map((e) => Number(getComputedStyle(e).opacity)));
   // Le pass de 20:15, dans la pénombre tant que la place n’est pas gardée.
   const pass = (page) => page.locator('[data-place] img.ecran--apres').first();
@@ -387,7 +392,102 @@ test.describe('« Maintiens » pour garder ta place (un exemple)', () => {
       await expect(garde(page)).toHaveText('Place gardée');
       await expect(page.locator('[data-tenir-dit]')).toHaveText(DIT);
     });
+
+    // Relevé par quatre relectures : la touche tenue ne montrait rien.
+    test(`au clavier (${touche}), tenue : le même geste qu’au doigt ; le bouton se remplit, ton bar monte, la place est gardée la touche encore enfoncée ; la page ne défile pas`, async ({ page }) => {
+      await ouvrirVivant(page);
+      await garde(page).evaluate((b) => { b.scrollIntoView({ block: 'center', behavior: 'instant' }); b.focus({ preventScroll: true }); });
+      await page.waitForTimeout(300);
+      const y = await page.evaluate(() => scrollY);
+      await page.keyboard.down(touche);
+      await expect(garde(page)).toHaveClass(/se-remplit/);
+      await expect.poll(() => taPlace(page)).toEqual([1, 1]);
+      // Une touche tenue se répète : cela ne garde rien plus tôt, ni ne recommence le geste.
+      await page.keyboard.down(touche);
+      expect(await garde(page).evaluate((g) => g.classList.contains('se-remplit'))).toBe(true);
+      await expect(garde(page)).toHaveText('Place gardée');
+      await page.keyboard.up(touche);
+      expect(await page.evaluate(() => scrollY)).toBe(y);
+      await expect(garde(page)).toBeFocused();
+    });
   }
+
+  test('au doigt : posé et tenu, la place est gardée le doigt encore posé ; la page ne défile pas', async ({ browser }) => {
+    const contexte = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const page = await contexte.newPage();
+    await page.goto('/');
+    await attendreLeRecit(page);
+    await garde(page).evaluate((b) => b.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await page.waitForTimeout(300);
+    const b = await garde(page).boundingBox();
+    const y = await page.evaluate(() => scrollY);
+    const doigt = await contexte.newCDPSession(page);
+    await doigt.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: b.x + b.width / 2, y: b.y + b.height / 2 }] });
+    await expect(garde(page)).toHaveClass(/se-remplit/);
+    await expect(garde(page)).toHaveText('Place gardée');
+    await doigt.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await expect.poll(() => taPlace(page)).toEqual([1, 1]);
+    expect(await page.evaluate(() => scrollY)).toBe(y);
+    await contexte.close();
+  });
+
+  // Le geste de la page : sous la main, la feuille s’efface, et la ville, où ton bar monte, est derrière. Où que soit le bouton
+  // dans l’écran, texte agrandi compris, la pièce ambre s’y voit ; seuls transform, opacity et visibility bougent.
+  for (const [largeur, hauteur, texte] of [[390, 844, ''], [390, 664, ''], [390, 844, '200%'], [844, 390, ''], [1440, 900, '']]) {
+    test(`${largeur} × ${hauteur}, texte à ${texte || '100%'} : tenu, la feuille s’efface sauf le bouton, et ton bar se voit, le bouton en haut, au milieu ou en bas de l’écran`, async ({ page }) => {
+      await ouvrirVivant(page, largeur, hauteur);
+      await page.evaluate((t) => { document.documentElement.style.fontSize = t; }, texte);
+      await page.waitForTimeout(300);
+      for (const part of [0.22, 0.5, 0.72]) {
+        await garde(page).evaluate((b, k) => { const r = b.getBoundingClientRect(); scrollTo({ top: r.top + scrollY - innerHeight * k, behavior: 'instant' }); b.classList.add('se-remplit'); }, part);
+        // Le geste au bout de sa course (les transitions de temps ; la caméra, elle, suit le défilement).
+        const lu = await page.evaluate(async () => {
+          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+          const temps = document.getAnimations().filter((a) => a.timeline === document.timeline);
+          const proprietes = [...new Set(temps.map((a) => a.transitionProperty ?? a.animationName))];
+          for (const a of temps) a.finish();
+          await new Promise((r) => requestAnimationFrame(r));
+          const piece = document.querySelector('.toi--halo').getBoundingClientRect();
+          const vue = Math.max(0, Math.min(piece.right, innerWidth) - Math.max(piece.left, 0)) * Math.max(0, Math.min(piece.bottom, innerHeight) - Math.max(piece.top, 0)) / (piece.width * piece.height);
+          const recit = document.querySelector('[data-place] .recit');
+          return { proprietes, vue, feuille: Number(getComputedStyle(recit, '::before').opacity), reste: [...recit.children].filter((e) => !e.matches('.tenir')).map((e) => Number(getComputedStyle(e).opacity)), bouton: Number(getComputedStyle(document.querySelector('.tenir')).opacity) };
+        });
+        await garde(page).evaluate((b) => b.classList.remove('se-remplit'));
+        expect(lu.proprietes.filter((p) => !['transform', 'opacity', 'visibility', 'volet'].includes(p)), `bouton à ${part}`).toEqual([]);
+        expect(Math.max(lu.feuille, ...lu.reste), `bouton à ${part} : la feuille s’efface`).toBe(0);
+        expect(lu.bouton).toBe(1);
+        expect(lu.vue, `bouton à ${part} : la pièce de ton bar, dans l’écran`).toBeGreaterThanOrEqual(0.5);
+      }
+    });
+  }
+
+  test('la place gardée, rien ne saute : le bouton, les deux lignes dessous et le pass restent où ils étaient, à 390 px et à l’ordinateur', async ({ page }) => {
+    for (const [largeur, hauteur] of [[390, 844], [360, 740], [1440, 900]]) {
+      await ouvrirVivant(page, largeur, hauteur);
+      await garde(page).evaluate((b) => b.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await page.waitForTimeout(300);
+      const places = () => page.evaluate(() => ['[data-tenir]', '[data-tenir-dit]', '[data-place] .telephone'].map((s) => Math.round(document.querySelector(s).getBoundingClientRect().top)));
+      const avant = await places();
+      await garde(page).click();
+      await expect(garde(page)).toHaveText('Place gardée');
+      await expect(page.locator('[data-suite]')).toBeVisible();
+      for (const [i, y] of (await places()).entries()) expect(Math.abs(y - avant[i]), `${largeur} px : ${avant} → ${await places()}`).toBeLessThanOrEqual(1);
+      await page.goto('about:blank');
+    }
+  });
+
+  test('« Réduire les animations » : l’image fixe dit la même chose ; un appui, et la pièce ambre est levée dans la ville allumée, sans mouvement', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await attendreLeRecit(page);
+    await garde(page).click();
+    await expect.poll(() => taPlace(page)).toEqual([1, 1]);
+    const piece = await page.locator('.toi--halo').evaluate((e) => ({ mot: e.textContent, leve: getComputedStyle(e).transform, bouge: getComputedStyle(e).transitionProperty, dans: (() => { const [a, b] = [e.getBoundingClientRect(), e.closest('.ciel').getBoundingClientRect()]; return a.left >= b.left && a.right <= b.right && a.top >= b.top && a.bottom <= b.bottom; })() }));
+    expect(piece).toEqual({ mot: 'Ton bar', leve: expect.stringMatching(/^matrix\(/), bouge: 'opacity', dans: true });
+    // Et la feuille, elle, n’a pas bougé sous la main.
+    expect(await page.locator('[data-place] .recit__titre').evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
+  });
 });
 
 // Les deux films 3D (« oui » du propriétaire, question 2 du verdict) : « Le sous-bock du soir » à 21:00, « L’album » juste
@@ -598,8 +698,8 @@ test.describe('le poids, les hôtes, la stabilité', () => {
           return sorties;
         }, AMBRE);
         expect(Math.max(...vues), `à ${largeur} px (${reduit}), par demi-écran : ${vues.join(' ')}`).toBeLessThanOrEqual(1);
-        // Le seul bouton ambre de la page est « Me prévenir », au premier écran ; l’envoi de la liste d’attente est blanc.
-        expect(await page.locator('.attente__bouton').evaluate((b) => getComputedStyle(b).backgroundColor)).toBe('rgb(247, 247, 249)');
+        // Le seul bouton ambre de la page est « Me prévenir », au premier écran ; l’envoi de la liste d’attente est un pavé d’encre.
+        expect(await page.locator('.attente__bouton').evaluate((b) => getComputedStyle(b).backgroundColor)).toBe('rgb(10, 11, 16)');
         await contexte.close();
       }
     }
@@ -622,9 +722,12 @@ test.describe('l’inscription, les étiquettes « Exemple », le texte agrandi,
     await expect(formulaire.locator('a[href="/confidentialite.html#liste-attente"]')).toHaveCount(1);
     // Juste après le récit, sous « Garde la soirée. » : la demande suit le moment fort.
     expect(await formulaire.evaluate((f) => f.closest('.souvenir')?.querySelector('h2')?.textContent)).toBe('Garde la soirée.');
+    // La demande a son titre, juste au-dessus d’elle, à l’écran quand on arrive du premier écran.
+    await expect(page.locator('.souvenir__demande')).toHaveText('Me prévenir');
     await expect(formulaire.locator('button[type="submit"]')).toHaveText('Me prévenir');
     await page.getByRole('link', { name: 'Me prévenir' }).click();
     await expect(formulaire.locator('#attente-mail')).toBeInViewport();
+    await expect(page.locator('.souvenir__demande')).toBeInViewport();
   });
 
   test('une inscription, l’envoi intercepté : il part à l’adresse d’hier, et la page dit merci', async ({ page }) => {
@@ -657,14 +760,14 @@ test.describe('l’inscription, les étiquettes « Exemple », le texte agrandi,
           }
           return textes.join(' ');
         });
-        expect(vus, taille || '100%').toContain('Ton match passe où ce soir');
+        expect(vus.replace(/\s+/g, ' '), taille || '100%').toMatch(/Ton match passe où (ce soir |demain |lundi |mardi |mercredi |jeudi |vendredi |samedi |dimanche )?\?/);
         expect(vus, taille || '100%').not.toMatch(/Alvène|Orvèle|scène imaginée/);
         const lu = await page.evaluate(() => {
           const dedans = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight; };
           const etiquette = document.querySelector('.soiree__exemple').getBoundingClientRect();
           const tableau = document.querySelector('[data-tableau]').getBoundingClientRect();
           return {
-            allumees: [...document.querySelectorAll('.ciel .q, .ciel .rai')].filter((e) => dedans(e) && Number(getComputedStyle(e).opacity) > 0.05).length,
+            allumees: [...document.querySelectorAll('.ciel .rai')].filter((e) => dedans(e) && Number(getComputedStyle(e).opacity) > 0.05).length,
             etiquetteVue: etiquette.top < innerHeight,
             sousLeTableau: etiquette.top >= tableau.bottom,
           };
@@ -675,14 +778,14 @@ test.describe('l’inscription, les étiquettes « Exemple », le texte agrandi,
     });
   }
 
-  // 5 et 7. À 360 px et 200 % : « Proposer mon bar » au premier écran ; les phrases ne se coupent pas en leur milieu.
-  test('à 360 px et 200 % : « Proposer mon bar » au premier écran ; « 21:00. Tu y es. » se coupe au point', async ({ page }) => {
+  // 5 et 7. À 360 px et 200 % : « Me prévenir » entier au premier écran ; les phrases ne se coupent pas en leur milieu.
+  test('à 360 px et 200 % : « Me prévenir » au premier écran ; « 21:00. Tu y es. » se coupe au point', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await page.goto('/');
     await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
     await page.waitForTimeout(200);
-    const proposer = await page.locator('.ici__action .trait').boundingBox();
-    expect(proposer.y + proposer.height).toBeLessThanOrEqual(740);
+    const prevenir = await page.locator('.ici__action .bouton').boundingBox();
+    expect(prevenir.y + prevenir.height).toBeLessThanOrEqual(740);
     const lignes = await page.locator('#t-envoi').evaluate((el, ph) => {
       const noeuds = [];
       const marche = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
@@ -735,30 +838,29 @@ test.describe('l’inscription, les étiquettes « Exemple », le texte agrandi,
     await allerA(page, y[4] + 300);
     await page.waitForTimeout(500);
     const carte = await page.locator('.chapitre--envoi .recit').boundingBox();
-    // Depuis le film à droite des mots (le verdict : 360 px dans la colonne de droite), la carte prend trois cinquièmes de
-    // l’écran au plus ; la ville garde le reste.
-    expect(carte.x + carte.width).toBeLessThanOrEqual(1440 * 0.6);
+    // La feuille (l’heure en tête, les mots, le film) prend les deux tiers de l’écran au plus ; la ville garde le reste.
+    expect(carte.x + carte.width).toBeLessThanOrEqual(1440 * 0.67);
     const image = await page.screenshot();
     const droite = await page.evaluate(async (octets) => {
       const bitmap = await createImageBitmap(new Blob([new Uint8Array(octets)], { type: 'image/png' }));
       const toile = new OffscreenCanvas(bitmap.width, bitmap.height);
       const x = toile.getContext('2d');
       x.drawImage(bitmap, 0, 0);
-      const d = x.getImageData(880, 150, 540, 600).data;
+      const d = x.getImageData(980, 150, 440, 600).data;
       let clarte = 0, claires = 0;
       for (let i = 0; i < d.length; i += 4) { const l = (d[i] + d[i + 1] + d[i + 2]) / 3; clarte += l; if (l > 140) claires += 1; }
       return { clarte: clarte / (d.length / 4), claires: claires / (d.length / 4) };
     }, [...image]);
-    // La ville allumée : une moyenne au-dessus du noir de la nuit, et des lumières claires.
-    expect(droite.clarte, JSON.stringify(droite)).toBeGreaterThan(18);
-    expect(droite.claires, JSON.stringify(droite)).toBeGreaterThan(0.01);
+    // La ville allumée : du carton éclairé sur la moitié de cette part de l’écran, au moins.
+    expect(droite.clarte, JSON.stringify(droite)).toBeGreaterThan(90);
+    expect(droite.claires, JSON.stringify(droite)).toBeGreaterThan(0.4);
   });
 
   // 11. Le premier affichage est de nuit : les feuilles bloquent l’affichage, la page dit sa nuit au navigateur ; la
   // feuille du récit vient après (ou par <noscript>).
   test('le premier affichage est de nuit : color-scheme sombre, les feuilles dans la tête, la racine de nuit', async ({ page }) => {
     expect(INDEX).toContain('<meta name="color-scheme" content="dark">');
-    expect(INDEX.split('</head>')[0]).toMatch(/<link rel="stylesheet" href="\/styles\.css">\n<link rel="stylesheet" href="\/accueil-nuit\.css">\n<noscript><link rel="stylesheet" href="\/accueil-soiree\.css"><\/noscript>/);
+    expect(INDEX.split('</head>')[0]).toMatch(/<link rel="stylesheet" href="\/styles\.css">\n<link rel="stylesheet" href="\/accueil-nuit\.css">\n<link rel="stylesheet" href="\/deux-encres\.css">\n<noscript><link rel="stylesheet" href="\/accueil-soiree\.css"><\/noscript>/);
     await page.goto('/');
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)).toBe('rgb(10, 11, 16)');
   });
@@ -912,6 +1014,32 @@ test.describe('la liste d’attente au téléphone : son message à l’écran, 
   }
 });
 
+// L’étiquette et l’horloge ne sont jamais coupées par une feuille : elles s’effacent ensemble avant elle, et reviennent avec la ville.
+test.describe('l’étiquette et l’horloge du récit : entières, ou absentes, jamais coupées par une feuille', () => {
+  for (const [largeur, hauteur] of [[390, 844], [1440, 900], [1024, 768]]) {
+    test(`${largeur} × ${hauteur}, à chaque pas du défilement`, async ({ page }) => {
+      test.slow();
+      await ouvrirVivant(page, largeur, hauteur);
+      const { haut, course } = await page.evaluate(() => { const r = document.querySelector('[data-soiree]').getBoundingClientRect(); return { haut: r.top + scrollY, course: r.height - innerHeight }; });
+      const fautes = []; let vues = 0;
+      for (let k = 0; k <= 40; k += 1) {
+        await allerA(page, Math.round(haut + (course * k) / 40));
+        const lu = await page.evaluate(() => {
+          const coins = ['.soiree__exemple', '[data-horloge]'].map((s) => document.querySelector(s));
+          const opacites = coins.map((e) => Number(getComputedStyle(e).opacity));
+          const coupe = coins.some((e) => { const b = e.getBoundingClientRect(); return [...document.querySelectorAll('.recit')].some((c) => { const r = c.getBoundingClientRect(); return r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top; }); });
+          return { opacites, coupe };
+        });
+        if (lu.coupe && Math.max(...lu.opacites) > 0.02) fautes.push(`${k * 2.5} % : ${lu.opacites}`);
+        if (Math.abs(lu.opacites[0] - lu.opacites[1]) > 0.35) fautes.push(`${k * 2.5} % : l’une sans l’autre, ${lu.opacites}`);
+        if (Math.min(...lu.opacites) > 0.98) vues += 1;
+      }
+      expect(fautes).toEqual([]);
+      expect(vues, 'elles se voient avec la ville').toBeGreaterThanOrEqual(6);
+    });
+  }
+});
+
 // « Exemple · bar et match inventés » ne cache jamais le texte des cartes : à chaque pas du défilement, chaque ligne de
 // carte qui croise l’étiquette est devant elle (les cartes passent devant les coins de la ville) ; fixe et vivant.
 const sousLEtiquette = () => {
@@ -958,27 +1086,22 @@ test.describe('l’étiquette « Exemple » ne cache pas le texte des cartes', (
   }
 });
 
-test.describe('« Ce soir » : tous les matchs du soir sur un ordinateur, les deux premiers au téléphone', () => {
-  for (const [largeur, hauteur, tous] of [[1440, 900, true], [1024, 1200, true], [390, 900, false]]) {
-    test(`${largeur} × ${hauteur} : ${tous ? 'chaque match du soir se voit' : 'les deux premiers matchs du soir se voient'}`, async ({ page }) => {
+test.describe('un grand soir : tous ses matchs sur un ordinateur, les cinq premiers au téléphone', () => {
+  // La ligne montre le premier ; les affiches, les autres du même jour avant ceux de la semaine.
+  for (const [largeur, hauteur, combien] of [[1440, 900, 7], [1024, 1200, 7], [390, 900, 5]]) {
+    test(`${largeur} × ${hauteur} : un samedi de sept matchs, ${combien} se voient`, async ({ page }) => {
+      const samedi = SEMAINE_PLEINE.matches.filter((m) => jourUTC(m) === '2026-10-31').slice(0, 7).map((m) => m.id);
+      const maintenant = Date.parse('2026-10-31T07:00:00Z');
+      await servir(page, await accueilDu(maintenant, (m) => jourUTC(m) !== '2026-10-31' || samedi.includes(m.id)));
+      await page.clock.setFixedTime(maintenant);
       await page.setViewportSize({ width: largeur, height: hauteur });
       await page.goto('/');
-      // Un soir à trois matchs : le premier rang du bloc recopié, ou, un soir sans match, un rang d’exemple.
-      const n = await page.evaluate(() => {
-        let liste = document.querySelector('.soir');
-        if (!liste) {
-          liste = Object.assign(document.createElement('ul'), { className: 'soir rangees' });
-          document.querySelector('.tableau').append(liste);
-        }
-        const rang = liste.firstElementChild ?? Object.assign(document.createElement('li'), { textContent: '21:00 Alvène – Orvèle (exemple)' });
-        if (!rang.parentElement) liste.append(rang);
-        while (liste.children.length < 3) liste.append(rang.cloneNode(true));
-        document.querySelector('.tableau')?.classList.remove('tableau--passe');
-        return liste.children.length;
-      });
-      expect(n).toBe(3);
-      const vus = await page.locator('.soir > li').evaluateAll((l) => l.map((e) => e.checkVisibility()));
-      expect(vus).toEqual(tous ? [true, true, true] : [true, true, false]);
+      const liens = await page.locator('a.match, .affiche').evaluateAll((l) => l.filter((e) => e.checkVisibility()).map((e) => e.getAttribute('href')));
+      expect(liens).toHaveLength(combien);
+      expect(new Set(liens).size).toBe(combien);
+      for (const lien of liens) expect(lien).toMatch(/-2026-10-31\/$/);
+      // Et le lien vers tous ceux du soir se voit aussi.
+      await expect(page.locator('.soir__suite a')).toBeVisible();
     });
   }
 });

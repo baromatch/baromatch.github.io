@@ -9,7 +9,9 @@
 //   noindex, et le dit ;
 // - les pages des matchs et des compétitions mènent à chaque club qui a sa page.
 import { test, expect } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { racine } from './outils/environnement.mjs';
 import { CAPTURE, MAINTENANT_DE_LA_CAPTURE, MAINTENANT_DU_SCENARIO, SCENARIO, contenuDuScenario } from './outils/site-genere.mjs';
 import { clubsDesPages, deDuNom } from '../generateur/clubs.mjs';
@@ -23,7 +25,9 @@ import { preparer } from '../generateur/donnees.mjs';
 
 const robotsDe = (p) => p.contenu.match(/<meta name="robots" content="([^"]*)">/)[1];
 // Un morceau de page, tel qu’il se lit : sans ses balises.
-const lu = (html) => texteVisible(`<body>${html}`);
+const lu = (html) => texteVisible(`<body>${html}`).replace(/\u00A0/g, ' ');
+// Les mots d’un dessin, dans leur ordre.
+const texteDuDessin = (svg) => [...svg.matchAll(/<(?:textPath|text)\b[^>]*>([^<]+)</g)].map((m) => m[1]).join(' ');
 // Le titre de la page, tel qu’il se lit : ses lignes (generateur/titre.mjs) font une phrase.
 const h1De = (p) => lu(p.contenu.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1]);
 const SUIVIS = Object.keys(TEXTES_SUIVRE.clubs).filter((cle) => !cle.startsWith('_'));
@@ -129,9 +133,11 @@ test('aujourd’hui, sans aucun bar publié : les huit clubs de la liste dans l�
     const suivi = SUIVIS.includes(p.cle);
     expect(p.indexable, p.chemin).toBe(suivi);
     expect(robotsDe(p), p.chemin).toBe(suivi ? 'max-image-preview:large' : 'noindex');
-    // Les huit : « Prochain match du PSG : date et heure (heure de Paris) », ce qu’on cherche et ce que la page donne
-    // (21 décembre 2026) ; les autres : « quand les regarder ». Jamais « où » sans un vrai bar.
-    expect(p.titre, p.chemin).toMatch(suivi ? /^Prochain match (?:du |de l’|de )\S.* : date et heure \(heure de Paris\)$/ : /: quand (?:les regarder|regarder ses matchs)/);
+    // Un club avec un match à venir : « Prochain match du PSG : date, heure et calendrier », ce qu’on cherche et ce que la page
+    // donne ; sans match : « quand les regarder ». Jamais « où » sans un vrai bar.
+    const aVenir = h1De(p).startsWith('Le prochain match ');
+    expect(p.titre, p.chemin).toMatch(aVenir ? /^Prochain match (?:du |de l’|de la |des |de |d’)\S.*(?: : date, heure et calendrier| — Baromatch)$/ : /: quand (?:les regarder|regarder ses matchs) — Baromatch$/);
+    if (suivi) expect(aVenir, p.chemin).toBe(true);
     expect(p.contenu, p.chemin).toContain('Pas encore de bar sur Baromatch');
     // « Me prévenir » et « Tu tiens un bar ? » : la liste d’attente, sur la page même (22 décembre 2026), et le formulaire des bars.
     expect(p.contenu, p.chemin).toContain('<a class="scene__bouton" href="#attente">Me prévenir</a>');
@@ -140,7 +146,7 @@ test('aujourd’hui, sans aucun bar publié : les huit clubs de la liste dans l�
     expect(p.contenu, p.chemin).toContain('href="/pour-les-bars.html#proposer"');
   }
   const arsenal = pageDe(capture, '/matchs/club/arsenal/');
-  expect(arsenal.titre).toBe('Matchs d’Arsenal : quand les regarder — Baromatch');
+  expect(arsenal.titre).toBe('Prochain match d’Arsenal : date, heure et calendrier');
   // En grand sur la page, pour chaque club qui a un match à venir : « Le prochain match du … ».
   expect(h1De(arsenal)).toBe('Le prochain match d’Arsenal');
   expect(h1De(pageDe(capture, '/matchs/club/le-havre/'))).toBe('Le prochain match du Havre');
@@ -155,7 +161,7 @@ test('un club hors de la liste reste hors de l’index, même avec un vrai bar ;
   const havre = pageDe(scenario, '/matchs/club/le-havre/');
   expect(havre.indexable).toBe(false);
   expect(robotsDe(havre)).toBe('noindex');
-  expect(havre.titre).toBe('Où regarder les matchs du Havre à Paris — Baromatch');
+  expect(havre.titre).toBe('Où regarder les matchs du Havre dans un bar à Paris');
   expect(havre.contenu).toContain('<a href="/bar/le-comptoir-du-canal-paris-10/">Le Comptoir du Canal</a>');
   expect(havre.contenu).toContain('<p class="regarder-carte__lieu">Paris 10e · 5 Quai de Valmy, 75010 Paris</p>');
   // Avec un bar publié, aucune page de club hors de la liste n’est indexable.
@@ -168,7 +174,7 @@ test('un club hors de la liste reste hors de l’index, même avec un vrai bar ;
   // Sans bar : hors de l’index, et « quand ».
   const angers = pageDe(scenario, '/matchs/club/angers/');
   expect(angers.indexable).toBe(false);
-  expect(angers.titre).toBe('Matchs d’Angers : quand les regarder — Baromatch');
+  expect(angers.titre).toBe('Prochain match d’Angers : date, heure et calendrier');
 });
 
 test('chaque club de Ligue 1 a, sur sa page, l’abonnement à son propre agenda, et à aucun autre', () => {
@@ -226,6 +232,103 @@ test('chaque page de match mène aux pages de ses deux clubs, et chaque compéti
   const premier = pageDe(capture, '/matchs/competition/premier-league/');
   expect(premier.contenu).toContain('<h2 id="titre-clubs">Les clubs de la Premier League</h2>');
   for (const cle of ['arsenal', 'chelsea', 'man-city']) expect(premier.contenu).toContain(`href="/matchs/club/${cle}/"`);
+});
+
+// ---------- Ce qui n’arrive que certains jours : un match qui se joue, un report, un club sans couleurs connues ----------
+
+const CLUBS_DES_CAS = { psg: ['paris-saint-germain', 'Paris Saint-Germain'], ol: ['olympique-lyonnais', 'Olympique Lyonnais'], om: ['olympique-de-marseille', 'Olympique de Marseille'], lens: ['rc-lens', 'RC Lens'], inconnu: [null, 'Football Club de Saint-Exemple-les-Bois'] };
+// Le lundi 21 décembre 2026, à 21:00 à Paris : PSG – OL a commencé à 20:45, et l’OL n’a plus d’autre match.
+const soirDeMatch = async (matchs, maintenant = '2026-12-21T20:00:00Z') => {
+  const club = (cle) => { const [slug, nom] = CLUBS_DES_CAS[cle]; return { nom, fiche: { ...(slug ? { slug } : {}), canonicalName: nom } }; };
+  const dossier = mkdtempSync(path.join(tmpdir(), 'clubs-'));
+  try {
+    const fichier = path.join(dossier, 'cas.json');
+    writeFileSync(fichier, JSON.stringify({ bars: [], matchNights: [], matches: matchs.map(([startAt, league, a, b, plus = {}], i) => ({ id: `cas-${i}`, startAt, league, homeTeam: club(a).nom, awayTeam: club(b).nom, homeClub: club(a).fiche, awayClub: club(b).fiche, ...plus })) }));
+    return await construireEnMemoire({ source: `scenario:${fichier}`, maintenant: Date.parse(maintenant), racine, contenu: chargerLeContenu(racine) });
+  } finally { rmSync(dossier, { recursive: true, force: true }); }
+};
+const PENDANT_LE_MATCH = [
+  ['2026-12-21T19:45:00.000Z', 'Ligue 1', 'psg', 'ol'],
+  ['2026-12-28T19:45:00.000Z', 'Ligue 1', 'psg', 'om'],
+  ['2026-12-23T19:00:00.000Z', 'Ligue 1', 'lens', 'om', { status: 'POSTPONED' }],
+  ['2026-12-29T17:45:00.000Z', 'Ligue Conférence', 'inconnu', 'lens'],
+];
+const sceneDe = (p) => p.contenu.match(/<section class="scene [\s\S]*?<\/section>/)[0];
+const listeDe = (p) => p.contenu.match(/<section class="chap[^"]*" aria-labelledby="titre-matchs">[\s\S]*?<\/section>/)[0];
+
+test('un match commencé n’est plus « le prochain » : il dit « Commencé à 20:45 », et le prochain est toujours à venir', async () => {
+  const site = await soirDeMatch(PENDANT_LE_MATCH);
+  expect(site.refusees).toEqual([]);
+  // Le PSG a un autre match : la scène l’annonce et le compte ; celui qui se joue est en tête de la liste.
+  const psg = pageDe(site, '/matchs/club/psg/');
+  expect(h1De(psg)).toBe('Le prochain match du PSG');
+  expect(lu(sceneDe(psg))).toContain('Le prochain : PSG – OM Lundi 28 décembre à 20:45');
+  expect(psg.contenu.match(/data-decompte="([^"]*)"/)[1]).toBe('2026-12-28T20:45:00+01:00');
+  expect(psg.description).toContain('PSG – OM, lundi 28 décembre à 20:45');
+  expect(lu(listeDe(psg))).toMatch(/Paris Saint-Germain : 1 match à venir\..*PSG – OL Commencé à 20:45.*PSG – OM 20:45/);
+  // L’OL n’en a plus d’autre : ni « prochain », ni temps qui reste ; la scène montre le match qui se joue.
+  const ol = pageDe(site, '/matchs/club/ol/');
+  expect(h1De(ol)).toBe('Les matchs de l’OL');
+  expect(`${ol.titre} ${lu(sceneDe(ol))} ${ol.description}`).not.toMatch(/prochain/i);
+  expect(lu(sceneDe(ol))).toContain('PSG – OL Commencé à 20:45 À l’extérieur, en Ligue 1');
+  expect(ol.contenu).not.toContain('data-decompte');
+  expect(lu(listeDe(ol))).toContain('Olympique Lyonnais : 1 match en cours.');
+  // La compétition : le prochain, et « Commencé » sous l’heure de celui qui se joue.
+  const ligue1 = pageDe(site, '/matchs/competition/ligue-1/');
+  expect(lu(sceneDe(ligue1))).toContain('Le prochain : PSG – OM Lundi 28 décembre à 20:45');
+  expect(lu(listeDe(ligue1))).toMatch(/20:45 PSG – OL Commencé/);
+});
+
+test('un match reporté le dit à la place de son heure, et ne compte pas', async () => {
+  const site = await soirDeMatch(PENDANT_LE_MATCH);
+  const om = pageDe(site, '/matchs/club/om/');
+  expect(lu(listeDe(om))).toContain('Olympique de Marseille : 1 match à venir.');
+  const [reporte] = [...listeDe(om).matchAll(/<li id="m-2026-12-23">[\s\S]*?<\/li>/g)].map((m) => m[0]);
+  expect(lu(reporte)).toMatch(/Lens – OM Match reporté Ligue 1, à l’extérieur$/);
+  expect(lu(reporte)).not.toMatch(/\d\d:\d\d/);
+});
+
+test('un club dont l’appli ne connaît pas les couleurs : un carton nu à son nom, sur sa page et sur la table, jamais une couleur devinée', async () => {
+  const site = await soirDeMatch(PENDANT_LE_MATCH);
+  const inconnu = pageDe(site, '/matchs/club/football-club-de-saint-exemple-les-bois/');
+  const pile = inconnu.contenu.match(/<div class="disque__pile">([\s\S]*?)<\/div>/)[1];
+  expect(texteDuDessin(pile)).toBe('Saison 26/27 Baromatch Football Club de Saint-Exemple-les-Bois');
+  expect([...new Set([...pile.matchAll(/(?:fill|stroke)="(#[0-9A-Fa-f]{6})"/g)].map((m) => m[1]))]).toEqual(['#14151F']);
+  expect(inconnu.contenu).not.toContain('class="scene__ecrans"');
+  const table = pageDe(site, '/matchs/competition/ligue-conference/').contenu.match(/<ul class="etal__clubs"[\s\S]*?<\/ul>/)[0];
+  expect(table.match(/<li\b/g)).toHaveLength(2);
+  expect(table).toMatch(/<a class="jeton" href="\/matchs\/club\/football-club-de-saint-exemple-les-bois\/"><svg class="jeton__nu"/);
+});
+
+test('une compétition dont le prochain match oppose deux noms très longs garde sa page : sa description tient dans ses bornes', async () => {
+  const site = await soirDeMatch([['2026-12-29T17:45:00.000Z', 'Ligue Conférence', 'inconnu', 'lens'], ['2026-12-30T17:45:00.000Z', 'Ligue Conférence', 'om', 'inconnu']]);
+  expect(site.refusees).toEqual([]);
+  const { description } = pageDe(site, '/matchs/competition/ligue-conference/');
+  expect(description.length).toBeGreaterThanOrEqual(70);
+  expect(description.length).toBeLessThanOrEqual(155);
+});
+
+test('le mois d’un club : chaque jour de match porte le disque de l’adversaire et mène au match ; les autres jours ne sont pas du texte', () => {
+  const psg = pageDe(capture, '/matchs/club/psg/');
+  const mois = [...psg.contenu.matchAll(/<table class="mois" data-mois="(\d{4}-\d\d)">([\s\S]*?)<\/table>/g)];
+  expect(mois.map((m) => m[1])).toEqual(['2026-10', '2026-11']);
+  const [, , octobre] = mois[0];
+  // Octobre 2026 commence un jeudi et a trente et un jours, chacun une fois, dans l’ordre.
+  expect([...octobre.matchAll(/data-j="(\d+)"/g)].map((m) => Number(m[1]))).toEqual(Array.from({ length: 31 }, (_, i) => i + 1));
+  expect(octobre.match(/<tbody>\n<tr>((?:<td><\/td>)*)/)[1]).toBe('<td></td>'.repeat(3));
+  expect([...octobre.matchAll(/<th scope="col" aria-label="(\w+)">(\w)<\/th>/g)].map((m) => `${m[2]}${m[1]}`)).toEqual(['Llundi', 'Mmardi', 'Mmercredi', 'Jjeudi', 'Vvendredi', 'Ssamedi', 'Ddimanche']);
+  const jours = [...octobre.matchAll(/<td class="mois__match" data-j="(\d+)"><a href="([^"]+)">([\s\S]*?)<\/a><\/td>/g)];
+  expect(jours.map((m) => lu(m[3]))).toEqual(['17 : Strasbourg – PSG, 17:15', '20 : PSG – Barça, 21:00', '25 : PSG – OL, 20:45', '30 : Le Havre – PSG, 19:00']);
+  // L’adversaire, jamais le club de la page : son disque est partout ailleurs.
+  const code = (html) => html.match(/<svg class="insigne"[\s\S]*?<\/svg>/)[0].replace(/\bid="[^"]*"|url\([^)]*\)|href="[^"]*"/g, '');
+  expect(new Set(jours.map((m) => code(m[3]))).size).toBeGreaterThan(1);
+  // Le match qui a sa page y mène ; un autre, à sa ligne, qui existe.
+  for (const [, , adresse] of jours) {
+    if (adresse.startsWith('#')) expect(psg.contenu).toContain(`<li id="${adresse.slice(1)}">`);
+    else expect(capture.pages.some((p) => p.chemin === adresse), adresse).toBe(true);
+  }
+  // Une page ne change pas chaque jour : « aujourd’hui » n’y est pas écrit (decompte.js le cercle).
+  expect(psg.contenu).not.toMatch(/est-auj|aujourd’hui/);
 });
 
 test('le lisez-moi de clubs.json dit à quoi sert « de »', () => {

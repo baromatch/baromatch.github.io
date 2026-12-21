@@ -3,8 +3,8 @@
 // match quand il en a une, sinon vers sa ligne, juste au-dessus. Les autres jours sont là, en petit, pour qu’on compte les
 // semaines (data-j, écrit par club.css : une case vide n’est pas du texte de la page, la même d’un club à l’autre) ; une semaine
 // sans match est moins haute. Ce sont les mêmes matchs que la liste : rien de plus.
-// Une page ne change pas chaque jour : elle ne dit pas « aujourd’hui ». data-mois et l’ordre des cases suffisent à un script
-// pour le cercler (club.css, .est-auj).
+// Une page ne change pas chaque jour : elle ne dit pas « aujourd’hui ». /decompte.js, déjà là pour le temps qui reste, retrouve sa
+// case (data-mois, data-j) et la cercle à l’encre (club.css, .est-auj) ; sans lui, rien ne manque.
 import { heureDeParis, jourDeParis, jourEnLettres } from './heure.mjs';
 import { insigne, TAILLES } from './insigne.mjs';
 import { capitale, echapper as e } from './texte.mjs';
@@ -32,7 +32,7 @@ export const lesMoisDuClub = (matchs, { cle, adresse, max = 2 }) => {
       const m = parJour.get(`${unMois}-${String(n).padStart(2, '0')}`);
       if (!m) return `<td data-j="${n}"></td>`;
       const adverse = m.domicile.cle === cle ? m.exterieur : m.domicile;
-      return `<td class="mois__match"><a href="${adresse(m) ?? `#${ancreDuMatch(m)}`}"><b>${n}</b>${insigne(adverse, { taille: TAILLES.liste, fond: 'light' }) || '<i aria-hidden="true"></i>'}<span class="visuellement-cache"> : ${e(m.domicile.court)} – ${e(m.exterieur.court)}${m.heureConfirmee ? `, ${heureDeParis(m.debut)}` : ''}</span></a></td>`;
+      return `<td class="mois__match" data-j="${n}"><a href="${adresse(m) ?? `#${ancreDuMatch(m)}`}"><b>${n}</b>${insigne(adverse, { taille: TAILLES.liste, fond: 'light' }) || '<i aria-hidden="true"></i>'}<span class="visuellement-cache"> : ${e(m.domicile.court)} – ${e(m.exterieur.court)}${m.heureConfirmee ? `, ${heureDeParis(m.debut)}` : ''}</span></a></td>`;
     };
     return `<table class="mois" data-mois="${unMois}">
 <caption>${nom}</caption>

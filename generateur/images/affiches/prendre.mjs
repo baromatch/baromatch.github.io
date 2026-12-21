@@ -9,7 +9,7 @@ import path from 'node:path';
 import { CHROMIUM, racine } from '../../../tests/outils/environnement.mjs';
 import { demarrerServeur } from '../../../tests/outils/serveur.mjs';
 
-export const AFFICHES = { accueil: 'img/og-image.jpg' };
+export const AFFICHES = { accueil: 'img/og-image.jpg', bars: 'img/og-bars-2026-12.jpg', 'for-bars': 'img/og-for-bars-2026-12.jpg' };
 const TAILLE = { width: 1200, height: 630 };
 const QUALITE = 88;
 

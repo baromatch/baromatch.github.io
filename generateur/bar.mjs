@@ -47,7 +47,12 @@ const enseigne = (nom) => {
 };
 
 // La photo de la devanture, allumée ou éteinte. Décorative : son nom est le titre de la page.
-const photo = (fichier) => `<picture aria-hidden="true"><source type="image/avif" srcset="/img/carton/${fichier}.avif"><img src="/img/carton/${fichier}.webp" width="1200" height="1020" fetchpriority="high" alt=""></picture>`;
+// Au téléphone, la devanture allumée se charge en 800 px (7 Ko au lieu de 15) : la page reste sous 160 Kio.
+const tailles = (ext) => `srcset="/img/carton/devanture-800.${ext} 800w, /img/carton/devanture.${ext} 1200w" sizes="(min-width: 900px) 58vw, 108vw"`;
+const photo = (fichier) => {
+  const allumee = fichier === 'devanture';
+  return `<picture aria-hidden="true"><source type="image/avif" ${allumee ? tailles('avif') : `srcset="/img/carton/${fichier}.avif"`}><img src="/img/carton/${fichier}.webp"${allumee ? ` ${tailles('webp')}` : ''} width="1200" height="1020" fetchpriority="high" alt=""></picture>`;
+};
 
 // ---------- La scène ----------
 
@@ -87,8 +92,10 @@ const laProchaine = (soirees) => soirees.find((s) => !s.match.statut) ?? null;
 const quandDeLaScene = (soirees, textes) => {
   const prochaine = laProchaine(soirees);
   if (!prochaine) {
-    const statut = soirees[0]?.match.statut;
-    return `<p class="scene__quand">${e(statut ? `${textes.match[statut]}.` : textes.bar.sansSoiree)}</p>`;
+    // Toutes reportées ou annulées : la page dit quel match, et ce qui lui arrive.
+    const premiere = soirees[0]?.match;
+    const dit = premiere ? `${premiere.domicile.court} – ${premiere.exterieur.court} : ${textes.match[premiere.statut].toLowerCase()}.` : textes.bar.sansSoiree;
+    return `<p class="scene__quand">${e(dit)}</p>`;
   }
   const { match } = prochaine;
   const quand = `${capitale(jourEnLettres(match.debut))} · ${match.heureConfirmee ? heureDeParis(match.debut) : textes.match.aConfirmer}`;

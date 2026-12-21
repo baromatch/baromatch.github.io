@@ -23,10 +23,10 @@ const ADRESSE = `${API}/api/public/bar-contact`;
 
 // Le titre choisi par le fondateur (26 octobre 2026) : celui de l’onglet, de la carte de partage et de la FAQ balisée.
 const TITRE = 'Les soirs de match, ton bar sur Baromatch — Pour les bars';
-// L’image de partage porte ce titre ; un nouveau nom de fichier, pour que les aperçus déjà vus se refassent.
-const IMAGE_OG = '/img/og-bars-2026-10.jpg';
+// L’image de partage : la devanture et son enseigne (22 décembre 2026) ; un nouveau nom de fichier, pour que les aperçus déjà vus se refassent.
+const IMAGE_OG = '/img/og-bars-2026-12.jpg';
 const DESCRIPTION = 'Baromatch montre ton bar aux fans qui cherchent où regarder le match et garde leurs places. Gratuit pendant le lancement. Propose ton bar.';
-const IMAGE_OG_ALT = 'La Console de Baromatch : pour un match, les places sur Baromatch, l’ouverture des réservations et l’heure jusqu’à laquelle une place est gardée. Exemple.';
+const IMAGE_OG_ALT = 'La devanture d’un bar en carton, la nuit : la salle est allumée, « Ton bar » est écrit sur l’enseigne. À côté : « Ton bar, un soir de match. Sache qui vient avant le coup d’envoi. »';
 // Le style du premier écran, en ligne dans la tête : la politique ne l’autorise que par son empreinte.
 const SOURCE = readFileSync('pour-les-bars.html', 'utf8');
 const PREMIER_ECRAN = SOURCE.match(/<style>([\s\S]*?)<\/style>/)?.[1] ?? '';
@@ -155,14 +155,16 @@ test.describe('ce que la page dit', () => {
     expect(autres.filter((f) => readFileSync(f, 'utf8').includes('pour-les-bars.css'))).toEqual([]);
   });
 
-  test('un seul titre h1, qui parle du bar et du match', async ({ page }) => {
+  test('un seul titre h1, ce que le bar gagne ; juste après, la phrase qui parle du bar et du match', async ({ page }) => {
     await page.goto(PAGE);
     const titres = await page.locator('h1').allTextContents();
     expect(titres).toHaveLength(1);
-    expect(titres[0]).toMatch(/\bbar\b/i);
-    expect(titres[0]).toMatch(/\bmatch\b/i);
-    // Deux lignes, comme sur l’image de partage.
-    expect(await page.locator('h1 > span').allTextContents()).toEqual(['Les soirs de match,', 'ton bar sur Baromatch.']);
+    // Le gain d’abord (22 décembre 2026), sur deux lignes ; puis le titre du fondateur, qui est aussi celui de l’onglet.
+    expect(await page.locator('h1 > span').allTextContents()).toEqual(['Sache qui vient', 'avant le coup d’envoi.']);
+    const suite = await page.evaluate(() => [...document.querySelectorAll('main :is(h1, p)')].slice(0, 2).map((e) => [e.tagName, e.textContent]));
+    expect(suite).toEqual([['H1', 'Sache qui vient avant le coup d’envoi.'], ['P', 'Les soirs de match, ton bar sur Baromatch.']]);
+    expect(suite[1][1]).toMatch(/\bbar\b/i);
+    expect(suite[1][1]).toMatch(/\bmatch\b/i);
     // L’ancien titre ne se lit plus nulle part : ni l’onglet, ni la carte de partage, ni la FAQ balisée. Sa nouvelle
     // image est dans le dépôt.
     expect(await page.content()).not.toContain('Remplis ton bar');
@@ -181,7 +183,7 @@ test.describe('ce que la page dit', () => {
       premier: s.querySelector('h1, h2').id,
     })));
     expect(sections.map((s) => [s.titre, s.id])).toEqual([
-      ['Les soirs de match, ton bar sur Baromatch.', ''],
+      ['Sache qui vient avant le coup d’envoi.', ''],
       ['Un soir de match dans ton bar', 'veillee'],
       ['Un téléphone à la porte, un écran pour le reste.', 'outils'],
       ['Et si un fan ne vient pas ?', 'absent'],
@@ -355,8 +357,9 @@ test.describe('ce qu’un patron pressé lit sans chercher', () => {
     await page.goto(PAGE);
     await page.waitForFunction(laPoliceEstLa);
     const ouverture = page.locator('.ouverture-bars');
-    // Le titre du fondateur, puis la valeur : « Sache qui vient avant le coup d’envoi. », ce que le bar ouvre, et le prix.
-    await expect(ouverture.locator('.ouverture-bars__valeur')).toHaveText('Sache qui vient avant le coup d’envoi.');
+    // Le gain en titre, puis le titre du fondateur, ce que le bar ouvre, et le prix.
+    await expect(ouverture.locator('h1')).toHaveText('Sache qui vient avant le coup d’envoi.');
+    await expect(ouverture.locator('.ouverture-bars__valeur')).toHaveText('Les soirs de match, ton bar sur Baromatch.');
     await expect(ouverture.locator('.ouverture-bars__texte')).toHaveText('Les fans qui cherchent où voir le match trouveront ton bar dans l’appli. Toi, tu choisis combien de places tu ouvres.');
     await expect(ouverture.locator('.ouverture-bars__prix')).toHaveText(CONDITIONS_COURTES);
     // Tant que l’appli n’est pas ouverte (marque.json), la page dit que les fans ne réservent pas encore. Le jour où
@@ -370,7 +373,7 @@ test.describe('ce qu’un patron pressé lit sans chercher', () => {
     await expect(bouton).toHaveText('Proposer mon bar');
     expect(await ouverture.locator('a, button').evaluateAll((l) => l.map((a) => a.getAttribute('href')))).toEqual(['#proposer', '/en/for-bars/']);
     // Tout ça sans défiler : la devanture entière, la valeur, le bouton et la phrase du prix.
-    for (const element of [ouverture.locator('.devanture'), ouverture.locator('.ouverture-bars__valeur'), bouton, ouverture.locator('.ouverture-bars__prix')]) await expect(element).toBeInViewport({ ratio: 0.99 });
+    for (const element of [ouverture.locator('h1'), ouverture.locator('.devanture'), ouverture.locator('.ouverture-bars__valeur'), bouton, ouverture.locator('.ouverture-bars__prix')]) await expect(element).toBeInViewport({ ratio: 0.99 });
     // Plus de lien du fan égaré, ni de pastilles : une seule navigation, celle de l’en-tête.
     await expect(ouverture.locator('a[href="/#attente"]')).toHaveCount(0);
     expect(await page.locator('nav').count()).toBe(await page.locator('header nav, footer nav').count());
@@ -412,7 +415,7 @@ test.describe('ce qu’un patron pressé lit sans chercher', () => {
 
   // Le titre tient sur deux lignes, à chaque largeur : chacune à la largeur de sa colonne, la seconde un peu plus petite (sa taille
   // suit la colonne, en cqi). La police de secours coupe le titre au même endroit (tests/pour-les-bars-jour.spec.mjs : rien ne bouge).
-  const DEUX_LIGNES = ['Les soirs de match,', 'ton bar sur Baromatch.'];
+  const DEUX_LIGNES = ['Sache qui vient', 'avant le coup d’envoi.'];
   for (const [largeur, lignes, taille] of [
     [320, DEUX_LIGNES], [360, DEUX_LIGNES], [390, DEUX_LIGNES], [768, DEUX_LIGNES],
     [1024, DEUX_LIGNES], [1100, DEUX_LIGNES], [1280, DEUX_LIGNES], [1440, DEUX_LIGNES], [1920, DEUX_LIGNES],
@@ -699,13 +702,11 @@ test.describe('ce que la page charge', () => {
 // (pour-les-bars-amorce.js). Lighthouse mobile : 93–97 quand ils partaient avec le reste, 98–99 depuis.
 test.describe('le premier écran d’abord', () => {
   // La part de chaque boîte qui est à l’écran (un conteneur peut grandir sous l’écran sans que rien ne bouge). La salle
-  // (.salle, aria-hidden), loin sous le premier écran, compterait par sa boîte seule. Le bandeau de l’action, caché tant qu’on n’a
-  // pas passé la salle, ne se voit pas : il reçoit sa place avec la feuille. La réponse d’une question fermée non plus (Chrome lui
-  // donne pourtant une boîte : checkVisibility), ni une boîte qui montre moins d’un demi-pixel.
+  // (.salle, aria-hidden), loin sous le premier écran, compterait par sa boîte seule.
   const boitesALEcran = (page) => page.evaluate(() => [...document.querySelectorAll('body *')]
-    .filter((e) => e.checkVisibility() && !e.parentElement.closest('.salle') && !e.closest('.bandeau:not(.est-la)'))
+    .filter((e) => !e.parentElement.closest('.salle'))
     .map((e) => [e, e.getBoundingClientRect()])
-    .filter(([, b]) => b.width > 0 && b.height > 0 && b.top < window.innerHeight && b.bottom >= 0.5)
+    .filter(([, b]) => b.width > 0 && b.height > 0 && b.top < window.innerHeight && b.bottom > 0)
     .map(([e, b]) => {
       const haut = Math.max(b.top, 0);
       const bas = Math.min(b.bottom, window.innerHeight);
@@ -994,6 +995,29 @@ test.describe('le premier écran d’abord', () => {
     });
   }
 
+  // « Proposer mon bar » touché avant que la feuille soit là, ou un lien #proposer ouvert sur un iPhone : la page raccourcit ensuite de
+  // 300 px au téléphone, de 1 700 px à l’ordinateur. Chrome garde la place tout seul (l’ancrage du défilement) ; Safari, non : le test l’éteint, comme lui.
+  for (const [comment, chemin] of [['le bouton touché tout de suite', PAGE], ['un lien vers #proposer', `${PAGE}#proposer`]]) {
+    test(`${comment}, sans l’ancrage du défilement (Safari) : le formulaire est encore sous les yeux quand la feuille est arrivée`, async ({ page }) => {
+      const lacher = await retenir(page, '**/pour-les-bars.css');
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.addInitScript(() => { const f = new CSSStyleSheet(); f.replaceSync('* { overflow-anchor: none !important; }'); document.adoptedStyleSheets = [f]; });
+      const demande = page.waitForRequest('**/pour-les-bars.css');
+      await page.goto(chemin, { waitUntil: 'domcontentloaded' });
+      await demande;
+      await page.waitForFunction(laPoliceEstLa);
+      if (chemin === PAGE) await page.locator('.ouverture-bars .capsule').click();
+      await expect(page.locator('#demande-bar')).toBeInViewport();
+      const avant = await page.evaluate(() => document.documentElement.scrollHeight);
+      lacher();
+      await pret(page);
+      await page.waitForTimeout(300);
+      expect(avant - await page.evaluate(() => document.documentElement.scrollHeight), 'la page a bien raccourci').toBeGreaterThan(200);
+      expect(Math.abs(await page.evaluate(() => document.querySelector('#proposer').getBoundingClientRect().top)), 'le haut du formulaire, au haut de l’écran').toBeLessThanOrEqual(6);
+      await expect(page.locator('#demande-bar')).toBeInViewport();
+    });
+  }
+
   test('pour-les-bars.css perdue en route : la suite paraît quand même, et se lit', async ({ page }) => {
     await page.route('**/pour-les-bars.css', (route) => route.abort());
     await page.goto(PAGE);
@@ -1032,6 +1056,36 @@ test.describe('le premier écran d’abord', () => {
         // Un pixel près : la hauteur de ce qui est au-dessus change, et la position de défilement s’arrondit.
         expect(bougees(avant, await boitesALEcran(page), 1)).toEqual([]);
       }
+    });
+  }
+});
+
+// Une page rechargée au milieu (ou rouverte par le téléphone, qui l’avait jetée) : la feuille arrive après coup et change la hauteur de la
+// page ; le navigateur, seul, rendait une place jusqu’à 1 300 px plus haut. La page note la sienne en partant et y revient.
+test.describe('rechargée, la page revient où l’on était', () => {
+  for (const [largeur, hauteur] of [[390, 844], [1440, 900]]) {
+    test(`à ${largeur}×${hauteur}, au milieu des questions, la feuille ralentie : la même ligne est au même endroit ; un visiteur qui a déjà bougé n’est pas ramené`, async ({ page }) => {
+      await page.route('**/pour-les-bars.css', async (route) => { await new Promise((suite) => { setTimeout(suite, 500); }); await route.continue(); });
+      await page.setViewportSize({ width: largeur, height: hauteur });
+      await page.goto(PAGE);
+      await pret(page);
+      const haut = () => page.evaluate(() => Math.round(document.querySelector('#titre-questions').getBoundingClientRect().top));
+      await page.evaluate(() => window.scrollTo(0, document.querySelector('#titre-questions').getBoundingClientRect().top + window.scrollY - 200));
+      await page.waitForTimeout(300);
+      const avant = await haut();
+      expect(Math.abs(avant - 200)).toBeLessThanOrEqual(1);
+      await page.reload();
+      await pret(page);
+      await page.waitForTimeout(400);
+      expect(Math.abs((await haut()) - avant), 'la même ligne, au même endroit').toBeLessThanOrEqual(2);
+      // Rechargée, puis une molette avant que la feuille arrive : la main du visiteur gagne.
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await page.mouse.move(200, 300);
+      await page.mouse.wheel(0, -20000);
+      await pret(page);
+      await page.waitForTimeout(700);
+      expect(await page.evaluate(() => window.scrollY)).toBeLessThan(avant + 2000);
+      expect(await page.evaluate(() => window.scrollY < document.querySelector('#titre-questions').getBoundingClientRect().top + window.scrollY - 900)).toBe(true);
     });
   }
 });
@@ -1566,7 +1620,8 @@ test.describe('l’enseigne à son nom, au-dessus du formulaire', () => {
     await envoyerUneDemande(page);
     await expect(page.locator('#demande-envoyee')).toBeVisible();
     const lue = await enseigne(page);
-    expect([lue.texte, lue.encre, lue.allumee]).toEqual(['Le Zinc des Amis', 1, 1]);
+    expect([lue.texte, lue.encre]).toEqual(['Le Zinc des Amis', 1]);
+    await attendreLAllumage(page, 1);
     // « C’est envoyé. » et l’enseigne sont ensemble à l’écran.
     await expect(page.locator('.merci__titre')).toBeInViewport({ ratio: 1 });
     await expect(page.locator('#enseigne')).toBeInViewport({ ratio: 0.9 });

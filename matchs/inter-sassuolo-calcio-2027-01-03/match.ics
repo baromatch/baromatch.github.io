@@ -4,11 +4,11 @@ PRODID:-//Baromatch//Ton club dans ton agenda//FR
 CALSCALE:GREGORIAN
 BEGIN:VEVENT
 UID:cmxeoy1su006gqxcbdwdfpq6d@baromatch.fr
-DTSTAMP:20261220T120624Z
-SEQUENCE:0
+DTSTAMP:20261221T231117Z
+SEQUENCE:1
 DTSTART:20270103T113000Z
 DTEND:20270103T133000Z
-SUMMARY:Inter – Sassuolo Calcio
+SUMMARY:Inter – Sassuolo
 DESCRIPTION:Serie A · FC Internazionale Milano – US Sassuolo Calcio\nCou
  p d’envoi dimanche 3 janvier à 12:30\, heure de Paris.\nLa page du matc
  h : https://baromatch.fr/matchs/inter-sassuolo-calcio-2027-01-03/

@@ -116,6 +116,9 @@ for (const [nom, chemin] of [['en français', FR], ['en anglais', EN]]) {
   test.describe(`les boutons pleins, ${nom}`, () => {
     test('un seul bouton plein ambre sur la page, « Proposer mon bar » du premier écran ; l’envoi est de nuit sur le papier, le bandeau de papier sur la nuit, du rayon de la capsule', async ({ page }) => {
       await ouvrir(page, chemin, 390, 844);
+      // Le bandeau n’est dans la page qu’une fois la salle et le bouton partis : on y descend, puis on lit tout.
+      await page.evaluate(() => document.querySelector('.conditions').scrollIntoView());
+      await expect(page.locator('.bandeau')).toHaveClass(/est-la/);
       const lu = await page.evaluate((ambre) => {
         const dedans = (e) => e.closest('.pied, .lien-evitement');
         const pleins = [...document.querySelectorAll('a, button, input, [role=button]')].filter((e) => !dedans(e) && getComputedStyle(e).backgroundColor === ambre)
@@ -172,7 +175,8 @@ test.describe('le bandeau, au téléphone', () => {
     expect(await page.locator('.bandeau__barre').evaluate((b) => b.getBoundingClientRect().height)).toBeGreaterThanOrEqual(52);
     expect(await page.locator('.bandeau__barre').evaluate((b) => getComputedStyle(b).backgroundColor)).toBe(NUIT);
     expect(await page.locator('.bandeau__barre').evaluate((b) => getComputedStyle(b).boxShadow)).toMatch(/^rgba\(255, 255, 255, 0\.\d+\) 0px -1px 0px 0px/);
-    for (const selecteur of ['.conditions__liste a', '.marche .chapo', '.questions']) {
+    // (Plus bas que la deuxième question, le formulaire arrive à l’écran, et la bande s’efface devant lui.)
+    for (const selecteur of ['.conditions__liste a', '.marche .chapo', '.question:nth-child(2)']) {
       const bas = await page.locator(selecteur).first().evaluate((e) => { e.scrollIntoView({ block: 'end' }); return e.getBoundingClientRect().bottom; });
       await expect(bandeau).toHaveClass(/est-la/);
       expect(bas, `${selecteur} : son bord bas, amené en bas de l’écran, est au-dessus de la bande (${haut})`).toBeLessThanOrEqual(haut + 1);

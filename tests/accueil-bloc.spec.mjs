@@ -20,7 +20,7 @@ test.describe('le bloc, entre ses repères', () => {
     expect(ACCUEIL.split(REPERES.fin)).toHaveLength(2);
     const dedans = ACCUEIL.split(REPERES.debut)[1].split(REPERES.fin)[0];
     expect(controlerLaSemaine(dedans)).toEqual([]);
-    // Le bloc est le corps du tableau de ce soir : sous son titre (écrit à la main), avant la liste d’attente.
+    // Le bloc suit le bouton du premier écran : sous son titre (écrit à la main), avant la liste d’attente.
     expect(ACCUEIL.indexOf(REPERES.debut)).toBeGreaterThan(ACCUEIL.indexOf('id="titre-tableau"'));
     expect(ACCUEIL.indexOf(REPERES.fin)).toBeLessThan(ACCUEIL.indexOf('<!-- appli:accueil:debut -->'));
     expect(ACCUEIL.indexOf(REPERES.fin)).toBeLessThan(ACCUEIL.indexOf('id="attente"'));
@@ -74,7 +74,7 @@ test.describe('un passage du générateur', () => {
       const hors = (html) => html.slice(0, html.indexOf(REPERES.debut)) + html.slice(html.indexOf(REPERES.fin));
       expect(hors(ecrit)).toBe(hors(ACCUEIL));
       expect(ecrit).toContain(premier.accueil.bloc);
-      expect(premier.accueil.bloc).toMatch(/<ul class="soir[^"]*">\s*<li><a class="match" href="\/matchs\//);
+      expect(premier.accueil.bloc).toMatch(/<p class="ligne__match"><a class="match" href="\/matchs\//);
       expect(premier.accueil.bloc).toContain('<a class="sept" href="/matchs/">');
       // Chaque lien du bloc mène à un fichier que ce même passage a écrit, et chaque ancre à un id de la page visée.
       const liensDuBloc = [...premier.accueil.bloc.matchAll(/href="(\/[^"]*)"/g)].map((m) => m[1]).filter((l) => !l.startsWith('/confidentialite'));

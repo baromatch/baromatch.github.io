@@ -4,11 +4,11 @@ PRODID:-//Baromatch//Ton club dans ton agenda//FR
 CALSCALE:GREGORIAN
 BEGIN:VEVENT
 UID:cmxeoy21r00fuqxcbtf0gw1id@baromatch.fr
-DTSTAMP:20261220T171729Z
-SEQUENCE:0
+DTSTAMP:20261221T231117Z
+SEQUENCE:1
 DTSTART:20270103T140000Z
 DTEND:20270103T160000Z
-SUMMARY:Como 1907 – Lecce
+SUMMARY:Côme – Lecce
 DESCRIPTION:Serie A · Como 1907 – US Lecce\nCoup d’envoi dimanche 3 ja
  nvier à 15:00\, heure de Paris.\nLa page du match : https://baromatch.fr
  /matchs/como-1907-lecce-2027-01-03/

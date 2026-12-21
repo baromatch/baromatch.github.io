@@ -188,15 +188,15 @@ export const rangerLesClubs = (n) => {
   const premier = auDessus - (fond - 1) * c;
   return { c, rangs: fond + h, premier: fond ? premier : 0, depart: fond ? c - premier + 1 : 1 };
 };
-// adresse(club) : la page du club, ou rien ; titre : le nom de la liste, pour un lecteur d’écran.
-export const etalDeLaCompetition = (matchs, prochain, { titre, adresse }) => {
+// adresse(club) : la page du club, ou rien ; titre : le nom de la liste, pour un lecteur d’écran ; dit(club) : ce que dit son disque.
+export const etalDeLaCompetition = (matchs, prochain, { titre, adresse, dit = (club) => club.court, langue = 'fr' }) => {
   const devant = [prochain.domicile, prochain.exterieur];
   const vus = new Set(devant.map((club) => club.cle));
   const autour = matchs.flatMap((m) => [m.domicile, m.exterieur]).filter((club) => !vus.has(club.cle) && vus.add(club.cle));
   const { c, rangs, premier, depart } = rangerLesClubs(autour.length);
   const vers = (club, classe, dedans) => {
     const page = adresse(club);
-    const contenu = `${dedans}<span class="visuellement-cache">${e(club.court)}</span>`;
+    const contenu = `${dedans}<span class="visuellement-cache">${e(dit(club))}</span>`;
     return page ? `<a class="${classe}" href="${page}">${contenu}</a>` : `<span class="${classe}">${contenu}</span>`;
   };
   const jeton = (club, classe) => {
@@ -211,6 +211,6 @@ export const etalDeLaCompetition = (matchs, prochain, { titre, adresse }) => {
 <ul class="etal__clubs" aria-label="${e(titre)}">
 ${jetons.join('\n')}
 </ul>
-<div class="etal__envoi j7 se-pose" aria-hidden="true">${afficheDuMatch(prochain, { niveau: 'span', jours: null, classe: 'belle--petite' })}</div>
+<div class="etal__envoi j7 se-pose" aria-hidden="true">${afficheDuMatch(prochain, { niveau: 'span', jours: null, classe: 'belle--petite', langue })}</div>
 </div></div>`;
 };

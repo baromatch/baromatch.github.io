@@ -33,12 +33,14 @@ const ORIGINE = 'https://baromatch.fr';
 const contenu = contenuDuScenario();
 const IMAGE_DU_SITE = `${ORIGINE}/img/og-image.jpg`;
 
+// « 9:00 pm » : l’espace insécable du contenu est lue comme une espace.
+const lisible = (p) => ({ ...p, contenu: p.contenu.replace(/\u00a0(?=[ap]m\b)/g, ' ') });
 const pageDe = (site, chemin) => {
   const trouvee = site.pages.find((p) => p.chemin === chemin);
   expect(trouvee, chemin).toBeTruthy();
-  return trouvee;
+  return lisible(trouvee);
 };
-const anglaises = (site) => site.pages.filter((p) => p.langue === 'en');
+const anglaises = (site) => site.pages.filter((p) => p.langue === 'en').map(lisible);
 const robotsDe = (p) => p.contenu.match(/<meta name="robots" content="([^"]*)">/)[1];
 const meta = (html, propriete) => [...html.matchAll(new RegExp(`<meta (?:property|name)="${propriete}" content="([^"]*)">`, 'g'))].map((m) => m[1]);
 // Les hreflang de la tête d’une page : [langue, adresse].
@@ -104,6 +106,11 @@ test.describe('le scénario : de vrais bars à Paris et à Lyon', () => {
       expect(site.pages.some((p) => p.chemin === `/matchs/${slug}/`), slug).toBe(true);
       expect(site.pages.some((p) => p.chemin === `/en/matches/${slug}/`), slug).toBe(false);
       expect(lienDeLangue(pageDe(site, `/matchs/${slug}/`)), slug).toBeNull();
+    }
+    // Un lien dans la page trouve sa place (« #attente », « #titre-bars », les vingt pièces de Paris) ; l’heure et son « pm » ne se coupent pas.
+    for (const p of site.pages.filter((q) => q.langue === 'en')) {
+      for (const [, ancre] of p.contenu.matchAll(/href="#([^"]+)"/g)) expect(p.contenu.split(` id="${ancre}"`).length - 1, `${p.chemin} #${ancre}`).toBe(1);
+      expect(p.contenu.split('<main ')[1].split('</main>')[0], p.chemin).not.toMatch(/\d [ap]m\b/);
     }
     // Aucune page refusée : chaque page en anglais passe le contrôle et la validation de ses données structurées.
     expect(site.refusees).toEqual([]);
@@ -490,6 +497,9 @@ test.describe('le contrôle et l’écriture', () => {
     expect(en).toContain('<meta name="robots" content="noindex">');
     expect(en).not.toContain('hreflang="x-default"');
     expect(en).toContain('<p class="regarder-langue"><a href="/matchs/psg-barca-2026-10-24/" hreflang="fr" lang="fr">Français</a></p>');
+    // « Notify me » mène à la liste d’attente de la page, en anglais, même une fois le match joué.
+    expect(en).toContain('<a class="scene__bouton" href="#attente">Notify me</a>');
+    expect(en.match(/<form class="attente" id="attente"/g)).toHaveLength(1);
     // Il reste son sous-bock, daté, sans score ; et le prochain match d’un des deux clubs, sur la table et sur le papier.
     expect(en).toContain('<section class="scene scene--match scene--souvenir">');
     expect(en).toMatch(/<text class="sb__heure sb__date"[^>]*>24 Oct 2026<\/text>/);

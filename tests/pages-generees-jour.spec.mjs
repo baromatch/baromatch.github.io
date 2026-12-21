@@ -1,13 +1,15 @@
-// Les pages du générateur au jour (<html class="jour">, generateur/gabarits.mjs ; leurs règles du jour dans regarder.css et
-// affiche.css) : la semaine, un match (avec un bar inventé, et sans bar), « Ce soir », l’agenda, un club, une
-// compétition, une ville et la liste des villes, la page d’un bar et son code, les affiches, la feuille du patron, la
-// page neutre, les pages en anglais, et les pages telles qu’elles sont sans aucun bar publié (la copie enregistrée des
-// listes publiques). Le crème, le bleu nuit pour le texte, l’ambre seulement pour l’action ; le pied de page de nuit.
-// Mesuré tel qu’il est peint : chaque texte à 4,5:1 (tests/outils/textes-peints.mjs ; au pixel près, texte à 200 %, avec
-// tests/outils/pixels-peints.mjs), chaque contour de focus et chaque bord de champ à 3:1, chaque survol lisible et
-// visible ; le premier affichage déjà au jour ; le texte à 200 % à 320 px qui reste dans l’écran ; de 320 à 1280 px,
-// texte à 100 et 200 %, des cibles de 44 × 44 px et aucun mot coupé en plein mot ; les boutons qui gardent leur forme
-// en couleurs forcées ; et CLS 0 sans la police.
+// Les pages du générateur, telles qu’elles sont peintes (generateur/gabarits.mjs) : la semaine, un match (avec un bar inventé, et
+// sans bar), « Ce soir », l’agenda, un club, une compétition, une ville et la liste des villes, la page d’un bar et son code, les
+// affiches, la feuille du patron, la page neutre, les pages en anglais, et les pages telles qu’elles sont sans aucun bar publié (la
+// copie enregistrée des listes publiques).
+// Une page mise en scène (<body class="carton">, carton.css) a deux moments : la nuit (la table sous la lampe, le premier écran, et
+// ses rappels plus bas), puis le jour (la feuille de papier : le crème, le bleu nuit pour le texte). Les autres (la feuille du
+// patron, la page neutre) sont de jour d’un bout à l’autre. Partout l’ambre seulement pour l’action, et le pied de page de nuit.
+// Mesuré tel qu’il est peint, la nuit comme le jour : chaque texte à 4,5:1 (tests/outils/textes-peints.mjs ; au pixel près, sur le
+// bois, le carton et l’encre des affiches, avec tests/outils/pixels-peints.mjs), chaque contour de focus et chaque bord de champ à
+// 3:1, chaque survol lisible et visible ; le premier affichage déjà le bon ; le texte à 200 % à 320 px qui reste dans l’écran ; de
+// 320 à 1280 px, texte à 100 et 200 %, des cibles de 44 × 44 px et aucun mot coupé en plein mot ; les boutons qui gardent leur
+// forme en couleurs forcées ; et CLS 0 sans la police.
 import { test, expect } from '@playwright/test';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
@@ -28,6 +30,7 @@ import { pageDeRepli } from '../generateur/refus.mjs';
 // partage : la page a le bloc « Partager » (et partage.js).
 // etat : ce qui amène un second état à mesurer (une case cochée, une autre ville choisie). textes : le moins de textes
 // que la mesure doit lire (une mesure qui ne lit presque rien ne prouve rien) ; la page neutre n’en a que quelques-uns.
+// jour : la page n’est pas mise en scène (une feuille à imprimer, une page refusée) ; toutes les autres le sont.
 const cocherLaPremiereCase = (onglet) => onglet.locator('.affiche-case').first().check();
 const TYPES = [
   { nom: 'la semaine', chemin: '/matchs/' },
@@ -44,8 +47,8 @@ const TYPES = [
   { nom: 'la page d’un bar et son code', chemin: '/bar/le-zinc-des-amis-paris-11/', partage: true },
   { nom: 'l’affiche de la semaine', chemin: '/matchs/affiche/', etat: cocherLaPremiereCase },
   { nom: 'l’affiche d’un bar', chemin: '/bar/le-zinc-des-amis-paris-11/affiche/' },
-  { nom: 'la feuille du patron', chemin: '/matchs/affiche/pour-le-patron/' },
-  { nom: 'la page neutre', chemin: '/matchs/page-neutre/', textes: 6 },
+  { nom: 'la feuille du patron', chemin: '/matchs/affiche/pour-le-patron/', jour: true },
+  { nom: 'la page neutre', chemin: '/matchs/page-neutre/', textes: 6, jour: true },
   { nom: 'Paris en anglais', chemin: '/en/', partage: true },
   { nom: 'un match en anglais', chemin: '/en/matches/psg-barca-2026-10-24/', partage: true },
   { nom: 'une ligue en anglais', chemin: '/en/premier-league/', partage: true },
@@ -55,14 +58,23 @@ const TYPES = [
   { nom: 'sans bar publié, une ville et sa liste d’attente', chemin: '/regarder-le-match/paris/', site: 'sansBar', partage: true, etat: (onglet) => onglet.locator('.attente__ville', { hasText: 'Lyon' }).click() },
 ];
 const LARGEURS = [390, 1280];
-// Les moments de nuit d’une page générée : le pied de page. Et ce qui n’est pas à voir : le piège à robots de la liste.
-// Le tableau (tableau.mjs) est de nuit comme le pied : le bandeau du bas, quand il passe devant une de ses lignes, la voisine
-// d’un dégradé de papier que la mesure au pixel lirait sous du texte clair. Son texte est mesuré à part, sur le pire halo de chaque
-// club (tests/tableau-pages.spec.mjs).
-const NUIT = '.nuit, .pied, .attente__piege, .tableau';
+// Ce que les mesures laissent de côté : le pied de page (de nuit, le même partout : tests/cadre.spec.mjs) et ce qui n’est pas à
+// voir, le piège à robots de la liste.
+const NUIT = '.pied, .attente__piege';
+// Ce que la mesure des couleurs de fond empilées ne sait pas lire, parce que son fond est une image (le bois de la table, une photo
+// de carton, l’encre d’une affiche) : c’est la mesure au pixel qui le juge, sur ce que le navigateur peint.
+const SUR_UNE_IMAGE = '.entete, .scene, .nappe, .galet, .belle, .affiche-zone, svg';
+// Chaque ligne de texte à 4,5:1 au moins. Une exception, écrite dans la norme (WCAG 1.4.3) : un grand texte tient 3:1. Elle ne vaut
+// ici que pour les deux noms imprimés sur l’affiche d’un match, à l’encre des deux clubs (24 px au moins) ; pour tous les clubs,
+// tests/deux-encres.spec.mjs garantit ces 3:1. Partout ailleurs, un grand texte tient 4,5:1 comme les petits.
+const SEUIL = (ligne) => (ligne.affiche && ligne.taille >= 24 ? 3 : 4.5);
 
 const NUIT_RGB = 'rgb(10, 11, 16)';
 const CREME = 'rgb(250, 247, 241)';
+const BLANC_NUIT = 'rgb(247, 247, 249)';
+// Les deux noms d’un match, sur son affiche : le papier laissé par l’encre.
+const PAPIER_DE_L_AFFICHE = 'rgb(246, 238, 221)';
+const UN_MATCH = /^\/(?:matchs|en\/matches)\/[a-z0-9-]+-20\d\d-\d\d-\d\d\/$/;
 // L’ambre (#FFB13D), plein ou translucide, tel que getComputedStyle l’écrit.
 const AMBRE = '^rgba?\\(255, 177, 61(?:, (?!0\\))[\\d.]+)?\\)$';
 
@@ -100,6 +112,7 @@ test.afterAll(async () => {
 });
 
 const adresseDe = (type) => `${sites[type.site ?? 'bars'].serveur.adresse}${type.chemin}`;
+const leType = (chemin, site = 'bars') => TYPES.find((t) => t.chemin === chemin && (t.site ?? 'bars') === site);
 
 // La page ouverte comme un visiteur la voit, au mouvement réduit (une couleur lue est celle de l’état posé), la police
 // arrivée ; ses <details> ouverts (le code du badge, les réponses des questions) pour que tout passe à la mesure.
@@ -131,49 +144,66 @@ test.beforeEach(async ({ page: onglet }) => {
 });
 const contraste = (dessus, dessous) => Math.round(rapport(poser(lireCouleur(dessus), lireCouleur(dessous)), lireCouleur(dessous)) * 100) / 100;
 
-test.describe('le jour posé', () => {
+// La nuit d’abord, le jour ensuite : la barre du navigateur et le fond suivent le premier écran, le papier est crème, son encre bleu
+// nuit, et la page garde les champs et les ascenseurs clairs du jour (color-scheme) ; le pied est de nuit partout.
+test.describe('la page posée', () => {
   for (const type of TYPES) {
-    test(`${type.nom} : la classe jour, la barre du navigateur crème, le fond crème, le titre bleu nuit, le pied de page de nuit`, async ({ page: onglet }) => {
+    test(`${type.nom} : ${type.jour ? 'le jour partout, la barre crème, le titre bleu nuit' : 'la scène de nuit et sa barre, le titre clair, le papier crème et son encre'}, le pied de nuit`, async ({ page: onglet }) => {
       await ouvrir(onglet, type, 390);
-      const lu = await onglet.evaluate(() => ({
-        classe: document.documentElement.className,
-        barre: document.querySelector('meta[name="theme-color"]').content,
-        fond: getComputedStyle(document.body).backgroundColor,
-        titre: getComputedStyle(document.querySelector('h1')).color,
-        pied: getComputedStyle(document.querySelector('.pied')).backgroundColor,
-        schema: getComputedStyle(document.documentElement).colorScheme,
-      }));
-      expect(lu).toEqual({ classe: 'jour', barre: '#FAF7F1', fond: CREME, titre: NUIT_RGB, pied: NUIT_RGB, schema: 'light' });
+      const lu = await onglet.evaluate(() => {
+        const papiers = [...document.querySelectorAll('.feuille')].map((f) => `${getComputedStyle(f).backgroundColor}, ${getComputedStyle(f).color}`);
+        return {
+          classe: document.documentElement.className,
+          enScene: document.body.classList.contains('carton'),
+          barre: document.querySelector('meta[name="theme-color"]').content,
+          fond: getComputedStyle(document.body).backgroundColor,
+          titre: getComputedStyle(document.querySelector('h1')).color,
+          papier: [...new Set(papiers)],
+          pied: getComputedStyle(document.querySelector('.pied')).backgroundColor,
+          schema: getComputedStyle(document.documentElement).colorScheme,
+        };
+      });
+      expect(lu).toEqual(type.jour
+        ? { classe: 'jour', enScene: false, barre: '#FAF7F1', fond: CREME, titre: NUIT_RGB, papier: [], pied: NUIT_RGB, schema: 'light' }
+        : { classe: 'jour', enScene: true, barre: '#0A0B10', fond: NUIT_RGB, titre: UN_MATCH.test(type.chemin) ? PAPIER_DE_L_AFFICHE : BLANC_NUIT, papier: [`${CREME}, ${NUIT_RGB}`], pied: NUIT_RGB, schema: 'light' });
     });
   }
 });
 
-test.describe('le contraste de chaque texte sur le clair, mesuré', () => {
+// Deux mesures. Les couleurs empilées, sur le papier (elle lit aussi le texte de remplacement des champs) ; et, sur une page mise en
+// scène, ce que le navigateur peint derrière chaque ligne, pixel par pixel, d’un bout à l’autre : l’en-tête et le titre sur le bois,
+// les mots imprimés sur le carton, les noms sur l’affiche, la nuit entre deux feuilles.
+test.describe('le contraste de chaque texte, la nuit comme le jour, mesuré', () => {
   for (const type of TYPES) {
     for (const largeur of LARGEURS) {
       test(`${type.nom}, à ${largeur} px : chaque texte à 4,5:1 au moins${type.etat ? ', au repos et après un choix' : ''}`, async ({ page: onglet }, infos) => {
+        test.setTimeout(120_000);
         await ouvrir(onglet, type, largeur);
-        const mesures = await mesurerLesTextes(onglet, NUIT);
+        const empiles = type.jour ? NUIT : `${NUIT}, ${SUR_UNE_IMAGE}`;
+        const mesures = await mesurerLesTextes(onglet, empiles);
+        const peintes = type.jour ? [] : await mesurerAuPixel(onglet, NUIT, { grandTexte: 'à l’encre' });
         if (type.etat) {
           await type.etat(onglet);
-          mesures.push(...await mesurerLesTextes(onglet, NUIT));
+          mesures.push(...await mesurerLesTextes(onglet, empiles));
         }
         expect(mesures.length).toBeGreaterThan(type.textes ?? 15);
+        // Au pixel, plus de lignes encore : le premier écran en plus du papier.
+        if (!type.jour) expect(peintes.length).toBeGreaterThan(25);
         infos.annotations.push({ type: 'contraste', description: decrireLesCouples(mesures) });
+        infos.annotations.push({ type: 'contraste peint', description: decrireLesPlusFaibles(peintes) });
         expect(textesTropFaibles(mesures)).toEqual([]);
+        expect(lignesTropFaibles(peintes, SEUIL)).toEqual([]);
       });
     }
   }
 });
 
-// L’ambre marque l’action (l’appel des fans, l’envoi de la liste d’attente) et le choix du visiteur (la ville cochée),
-// rien d’autre : ni un texte, ni un bord, ni un soulignement, ni une case (le contour du focus a son test plus bas). Sur le
-// crème, il ne ferait que 1,7:1.
+// L’ambre marque l’action, rien d’autre : ni un texte, ni un bord, ni un soulignement, ni une case (le contour du focus a son test
+// plus bas). Sur le crème, il ne ferait que 1,7:1. Une page mise en scène n’en a qu’un, le bouton de son premier écran
+// (.scene__bouton) : sur le papier, l’envoi de la liste d’attente et la ville cochée sont à l’encre. La feuille du patron et la page
+// neutre n’en ont pas.
 test.describe('l’ambre seulement pour l’action', () => {
-  // « Me prévenir » de la tête (.regarder-quoi__bouton) est l’action du premier écran des pages d’un match, de « Ce soir »,
-  // d’un club et d’un arrondissement ; le bouton d’envoi de la liste d’attente y prend le second style (nuit, étiquette
-  // blanche). Une page sans ce bouton (une ville, Paris en anglais) n’a que sa liste d’attente : l’ambre est à son envoi.
-  const ACTIONS = '.capsule, .regarder-quoi__bouton, .regarder:not(:has(.regarder-quoi__bouton)) .attente__bouton, .attente__ville input:checked + span';
+  const ACTIONS = '.scene__bouton';
   for (const type of TYPES) {
     test(`${type.nom} : aucun texte, bord, soulignement ni case en ambre ; un fond ambre seulement sous une action`, async ({ page: onglet }) => {
       await ouvrir(onglet, type, 1280);
@@ -197,18 +227,12 @@ test.describe('l’ambre seulement pour l’action', () => {
         return [...new Set(trouves)];
       }, { nuit: NUIT, actions: ACTIONS, motif: AMBRE });
       expect(ambres).toEqual([]);
-      // Un seul bouton plein ambre par page.
+      // Un seul bouton plein ambre par page, celui de la scène ; l’envoi de la liste d’attente est un pavé d’encre.
       const pleins = await onglet.evaluate(() => [...document.querySelectorAll('main a, main button')]
         .filter((e) => e.checkVisibility() && /^rgb\(255, 177, 61\)$/.test(getComputedStyle(e).backgroundColor)).map((e) => e.className));
-      // Les quatre pages à tête commune (match, « Ce soir », club, arrondissement) et le match en anglais ; la semaine, une
-      // compétition et une ville gardent leur appel (leur tête n’a pas « Me prévenir »).
-      if (/^\/(?:en\/matches\/|matchs\/(?:20|[a-z0-9-]+-20\d\d-\d\d-\d\d\/)|ce-soir\/|matchs\/club\/|regarder-le-match\/paris\/\d)/.test(type.chemin)) expect(pleins.length, pleins.join(' · ')).toBeLessThanOrEqual(1);
-      const tete = await onglet.locator('.regarder-quoi__bouton').count();
+      expect(pleins).toEqual(type.jour ? [] : ['scene__bouton']);
       for (const b of await onglet.locator('.attente__bouton').all()) {
-        const [fond, texte] = await b.evaluate((n) => [getComputedStyle(n).backgroundColor, getComputedStyle(n).color]);
-        expect([fond, texte]).toEqual(tete ? ['rgb(10, 11, 16)', 'rgb(247, 247, 249)'] : ['rgb(255, 177, 61)', 'rgb(10, 11, 16)']);
-        // L’envoi en ambre : le seul bouton plein de la page.
-        if (!tete) expect(pleins, 'un seul bouton plein ambre').toHaveLength(1);
+        expect(await b.evaluate((n) => [getComputedStyle(n).backgroundColor, getComputedStyle(n).color])).toEqual([NUIT_RGB, BLANC_NUIT]);
       }
     });
   }
@@ -229,10 +253,10 @@ const lireLeFocus = (onglet) => onglet.evaluate(() => {
   return { quoi, contour: getComputedStyle(peint).outlineColor, fond: window.fondPeint(peint, false) };
 });
 
-test.describe('le focus au clavier sur le clair', () => {
+test.describe('le focus au clavier, la nuit comme le jour', () => {
   for (const type of TYPES) {
     for (const largeur of LARGEURS) {
-      test(`${type.nom}, à ${largeur} px : chaque arrêt a son contour, et sur le clair il s’en détache à 3:1 au moins`, async ({ page: onglet }) => {
+      test(`${type.nom}, à ${largeur} px : chaque arrêt a son contour, qui se détache de ce qui l’entoure à 3:1 au moins`, async ({ page: onglet }) => {
         await ouvrir(onglet, type, largeur);
         const arrets = [];
         for (let i = 0; i < 600; i += 1) {
@@ -245,7 +269,9 @@ test.describe('le focus au clavier sur le clair', () => {
         expect(arrets.filter((a) => !a.contour).map((a) => a.quoi), 'un arrêt sans contour').toEqual([]);
         const clairs = arrets.filter((a) => luminance(lireCouleur(a.fond)) > 0.5);
         expect(clairs.length).toBeGreaterThan(5);
-        const faibles = clairs.filter((a) => contraste(a.contour, a.fond) < 3).map((a) => `${a.quoi} : ${a.contour} sur ${a.fond}, ${contraste(a.contour, a.fond)}:1`);
+        // La nuit compte aussi : l’en-tête, le premier écran et le pied (avant, seuls les arrêts sur le clair étaient mesurés).
+        if (!type.jour) expect(arrets.length - clairs.length).toBeGreaterThan(5);
+        const faibles = arrets.filter((a) => contraste(a.contour, a.fond) < 3).map((a) => `${a.quoi} : ${a.contour} sur ${a.fond}, ${contraste(a.contour, a.fond)}:1`);
         expect([...new Set(faibles)]).toEqual([]);
       });
     }
@@ -253,11 +279,11 @@ test.describe('le focus au clavier sur le clair', () => {
 });
 
 // Le bord d’un champ, d’un choix ou d’une case, peint sur ce qui l’entoure et sur son propre fond : 3:1 au moins
-// (WCAG 1.4.11), au repos, choisi et, pour la pilule de la liste d’attente, quand on y écrit.
-const lireLesBords = (onglet, selecteur) => onglet.locator(selecteur).evaluateAll((elements) => elements.filter((e) => e.checkVisibility()).map((e) => {
+// (WCAG 1.4.11), au repos et choisi. Le champ de l’e-mail est une ligne pour écrire : c’est son bord du bas (`cote`).
+const lireLesBords = (onglet, selecteur, cote = 'Top') => onglet.locator(selecteur).evaluateAll((elements, c) => elements.filter((e) => e.checkVisibility()).map((e) => {
   const s = getComputedStyle(e);
-  return { quoi: `${e.tagName.toLowerCase()}.${e.className.split(' ')[0]} « ${e.textContent.trim().slice(0, 20)} »`, largeur: s.borderTopWidth, bord: s.borderTopColor, dehors: window.fondPeint(e, false), dedans: window.fondPeint(e, true) };
-}));
+  return { quoi: `${e.tagName.toLowerCase()}.${e.className.split(' ')[0]} « ${e.textContent.trim().slice(0, 20)} »`, largeur: s[`border${c}Style`] === 'none' ? '0px' : s[`border${c}Width`], bord: s[`border${c}Color`], dehors: window.fondPeint(e, false), dedans: window.fondPeint(e, true) };
+}), cote);
 // Le bord, posé sur le propre fond de l’élément (il est peint dessus), contre ce fond et contre ce qui l’entoure.
 const bordsTropFaibles = (bords) => bords.map((b) => {
   const peint = poser(lireCouleur(b.bord), lireCouleur(b.dedans));
@@ -269,16 +295,23 @@ const bordsTropFaibles = (bords) => bords.map((b) => {
 const casesTropFaibles = (onglet, selecteur) => onglet.locator(selecteur).evaluateAll((cases) => cases
   .map((c) => ({ quoi: c.id || c.className, accent: getComputedStyle(c).accentColor, fond: window.fondPeint(c, false) }))).then((cases) => cases.filter((c) => c.accent === 'auto' || contraste(c.accent, c.fond) < 3).map((c) => `${c.quoi} : ${c.accent} sur ${c.fond}`));
 
-test.describe('les bords des champs et des choix sur le clair', () => {
+test.describe('les bords des champs et des choix', () => {
   for (const largeur of LARGEURS) {
-    test(`la liste d’attente d’une ville, à ${largeur} px : le champ, les villes (au repos et choisie), et la pilule quand on y écrit`, async ({ page: onglet }) => {
-      await ouvrir(onglet, TYPES.find((t) => t.site === 'sansBar' && t.chemin === '/regarder-le-match/paris/'), largeur);
-      const champ = largeur >= 560 ? '.attente__ligne' : '.attente__champ';
-      const bords = [...await lireLesBords(onglet, champ), ...await lireLesBords(onglet, '.attente__ville span')];
+    test(`la liste d’attente d’une ville, à ${largeur} px : la ligne où l’on écrit (au repos et quand on y est), les villes (au repos et choisie)`, async ({ page: onglet }) => {
+      await ouvrir(onglet, leType('/regarder-le-match/paris/', 'sansBar'), largeur);
+      const bords = [...await lireLesBords(onglet, '.attente__champ', 'Bottom'), ...await lireLesBords(onglet, '.attente__ville span')];
       expect(bords.length).toBe(6);
       await onglet.locator('#attente-mail').focus();
-      bords.push(...await lireLesBords(onglet, champ));
+      bords.push(...await lireLesBords(onglet, '.attente__champ', 'Bottom'));
       expect(bordsTropFaibles(bords)).toEqual([]);
+      // La ville choisie se distingue des autres autrement que par une couleur : son bord est deux fois plus épais.
+      const epaisseurs = await onglet.locator('.attente__ville').evaluateAll((villes) => villes.map((v) => {
+        const s = getComputedStyle(v.querySelector('span'));
+        return { choisie: v.querySelector('input').checked, trait: parseFloat(s.borderTopWidth) + (/inset/.test(s.boxShadow) ? parseFloat(s.boxShadow.match(/([\d.]+)px inset/)[1]) : 0) };
+      }));
+      const [choisie, ...reste] = [...epaisseurs].sort((x, y) => Number(y.choisie) - Number(x.choisie));
+      expect(choisie.choisie).toBe(true);
+      expect(Math.min(choisie.trait / reste[0].trait, choisie.trait)).toBeGreaterThanOrEqual(1.9);
     });
   }
 
@@ -290,18 +323,26 @@ test.describe('les bords des champs et des choix sur le clair', () => {
     });
   }
 
-  // Un bouton en verre n’a que son bord pour se détacher du crème : à 3:1 au moins, comme un champ. Le bouton des bars
-  // pro dessine le sien d’une ombre intérieure (box-shadow inset), lue ici comme un bord.
-  test('un match : les boutons en verre seuls (partager, agenda, bars pro), leur bord à 3:1 au moins', async ({ page: onglet }) => {
+  // Sur le papier, un geste n’est plus une boîte : c’est une ligne réglée, avec son chevron au bout, ou un mot souligné. Ce qui le
+  // fait reconnaître (le trait souligné, le chevron et le filet au-dessus de lui) se voit à 3:1 au moins, comme le bord d’un champ.
+  test('un match : chaque geste du papier (partager, agenda, patron) se reconnaît à un trait de 3:1 au moins', async ({ page: onglet }) => {
     await ouvrir(onglet, { chemin: '/matchs/lille-lens-2026-10-26/' }, 1280);
-    const bords = await lireLesBords(onglet, '.partage__bouton, .regarder-agenda__bouton');
-    const pro = await onglet.locator('.regarder-bars-pro__bouton').evaluateAll((elements) => elements.map((e) => {
-      const ombre = getComputedStyle(e).boxShadow.match(/(rgba?\([^)]*\))[^,]*\binset\b/);
-      return { quoi: 'a.regarder-bars-pro__bouton', largeur: ombre ? '1px' : '0px', bord: ombre?.[1] ?? 'transparent', dehors: window.fondPeint(e, false), dedans: window.fondPeint(e, true) };
+    const traits = await onglet.locator('.partage__bouton, .regarder-agenda__bouton, .patron a, .patron button').evaluateAll((elements) => elements.filter((e) => e.checkVisibility()).map((e) => {
+      const s = getComputedStyle(e);
+      const chevron = getComputedStyle(e, '::after');
+      const fond = window.fondPeint(e, true);
+      const vus = [];
+      if (s.textDecorationLine === 'underline') vus.push(['souligné', s.textDecorationColor]);
+      if (chevron.content !== 'none' && parseFloat(chevron.borderTopWidth) >= 1.5) vus.push(['chevron', chevron.borderTopColor]);
+      return { quoi: e.textContent.trim().slice(0, 40), vus, fond };
     }));
-    expect(bords.length).toBeGreaterThan(2);
-    expect(pro.length).toBeGreaterThan(0);
-    expect(bordsTropFaibles([...bords, ...pro])).toEqual([]);
+    expect(traits.length).toBeGreaterThan(5);
+    expect(traits.filter((t) => !t.vus.length).map((t) => t.quoi), 'un geste sans trait').toEqual([]);
+    expect(traits.flatMap((t) => t.vus.filter(([, couleur]) => contraste(couleur, t.fond) < 3).map(([quoi, couleur]) => `${t.quoi} : ${quoi} ${couleur} sur ${t.fond}`))).toEqual([]);
+    // Et le filet au-dessus de chaque groupe de gestes.
+    const filets = [...await lireLesBords(onglet, '.partage'), ...await lireLesBords(onglet, '.regarder-agenda'), ...await lireLesBords(onglet, '.patron a, .patron button')];
+    expect(filets.length).toBeGreaterThan(3);
+    expect(bordsTropFaibles(filets)).toEqual([]);
   });
 
   test('la page d’un bar : la boîte du code du badge, son bord et son texte', async ({ page: onglet }) => {
@@ -313,22 +354,23 @@ test.describe('les bords des champs et des choix sur le clair', () => {
 // Chaque bouton et chaque lien survolé : son texte reste à 4,5:1 sur le fond survolé ; un bouton (une capsule) montre
 // le survol par son fond ou sa couleur, sans devenir blanc sur blanc.
 const SURVOLS = [
-  { chemin: '/matchs/lille-lens-2026-10-26/', boutons: ['.regarder-bars-pro__bouton', '.partage__bouton:visible', '.regarder-agenda__bouton', '.regarder-agenda__clubs a', '.attente__bouton'], liens: ['.attente__note a', '.regarder-fil a', '.regarder-suite a'] },
-  { chemin: '/matchs/psg-ol-2026-10-25/', liens: ['.regarder-carte__nom a', '.regarder-ville a', '.regarder-langue a', '.regarder-compte a'] },
-  { chemin: '/ce-soir/', liens: ['.regarder-soir__match a', '.regarder-carte__nom a', '.regarder-suite a'] },
-  { chemin: '/agenda/', boutons: ['.regarder-agenda__bouton'], liens: ['.regarder-retour a'], resumes: ['.regarder-agenda__adresse summary'] },
-  { chemin: '/regarder-le-match/paris/', boutons: ['.attente__bouton'], liens: ['.regarder-langue a', '.attente__note a'], resumes: ['.regarder-faq summary'] },
-  { chemin: '/bar/le-zinc-des-amis-paris-11/', liens: ['.regarder-suite a'], resumes: ['.regarder-badge summary'] },
-  { chemin: '/matchs/club/psg/', liens: ['.regarder-carte__suite a', '.regarder-matchs a'] },
-  { chemin: '/matchs/affiche/', boutons: ['.affiche-format__choix'] },
-  { chemin: '/en/', liens: ['.regarder-carte__suite a', '.regarder-langue a'] },
+  { chemin: '/matchs/lille-lens-2026-10-26/', boutons: ['.scene__bouton', '.patron a', '.patron button', '.partage__bouton:visible', '.regarder-agenda__bouton', '.regarder-agenda__clubs a', '.attente__bouton'], liens: ['.attente__note a', '.regarder-fil a', '.sommaire a'] },
+  { chemin: '/matchs/psg-ol-2026-10-25/', liens: ['.regarder-carte__nom a', '.regarder-ville a', '.regarder-langue a', '.regarder-compte a', '.sommaire a'] },
+  { chemin: '/ce-soir/', boutons: ['.scene__bouton', '.attente__bouton'], liens: ['.regarder-carte__nom a', '.villes a', 'a.pile'] },
+  { chemin: '/matchs/', boutons: ['.scene__bouton'], liens: ['a.pile', 'a.rang', '.nappe a'] },
+  { chemin: '/agenda/', boutons: ['.scene__bouton', '.regarder-agenda__bouton'], liens: ['.geste', '.sommaire a'], resumes: ['.regarder-agenda__adresse summary'] },
+  { chemin: '/regarder-le-match/paris/', boutons: ['.scene__bouton', '.attente__bouton'], liens: ['.regarder-langue a', '.attente__note a', '.sommaire a'], resumes: ['.regarder-faq summary'] },
+  { chemin: '/bar/le-zinc-des-amis-paris-11/', boutons: ['.scene__bouton'], liens: ['.sommaire a', '.regarder-carte__nom a'], resumes: ['.regarder-badge summary'] },
+  { chemin: '/matchs/club/psg/', boutons: ['.scene__bouton', '.geste'], liens: ['.regarder-carte__suite a', 'a.rang'] },
+  { chemin: '/matchs/affiche/', boutons: ['.scene__bouton', '.affiche-format__choix'] },
+  { chemin: '/en/', boutons: ['.scene__bouton'], liens: ['.regarder-carte__suite a', '.regarder-langue a', 'a.rang'] },
 ];
 const lireLeSurvol = (locator) => locator.evaluate((e) => {
   const s = getComputedStyle(e);
-  return { couleur: s.color, fond: window.fondPeint(e, true), ombre: s.boxShadow, bord: s.borderTopColor, soulignement: `${s.textDecorationLine} ${s.textDecorationColor}` };
+  return { couleur: s.color, fond: window.fondPeint(e, true), ombre: s.boxShadow, bord: s.borderTopColor, soulignement: `${s.textDecorationLine} ${s.textDecorationColor} ${s.textDecorationThickness}` };
 });
 
-test.describe('les survols sur le clair', () => {
+test.describe('les survols', () => {
   for (const { chemin, boutons = [], liens = [], resumes = [] } of SURVOLS) {
     test(`${chemin} : chaque survol se lit à 4,5:1${boutons.length ? ', et chaque bouton le montre' : ''}`, async ({ page: onglet }) => {
       await ouvrir(onglet, { chemin }, 1280);
@@ -349,24 +391,26 @@ test.describe('les survols sur le clair', () => {
   }
 });
 
-// Le premier affichage est déjà le jour : la classe est dans le HTML (jamais posée par un script) et chaque feuille de
-// style bloque l’affichage. Les feuilles des pages générées arrivent ici en retard (400 ms) : la première image que le
-// navigateur peint (le premier requestAnimationFrame où le titre existe) a déjà le crème, le bleu nuit et les cartes
-// blanches.
+// Le premier affichage est déjà le bon : les classes sont dans le HTML (jamais posées par un script) et chaque feuille de style
+// bloque l’affichage. Toutes les feuilles de la page, sauf la première (styles.css), arrivent ici en retard (400 ms) : la première
+// image que le navigateur peint (le premier requestAnimationFrame où le titre existe) a déjà son fond (la nuit de la scène, ou le
+// crème d’une page de jour), son titre et son papier.
 test.describe('le premier affichage', () => {
-  const noterLaPremiereImage = (onglet) => onglet.addInitScript(() => {
+  // Ce qui porte le papier d’une page : sa feuille ; sur une page de jour, la première carte blanche.
+  const PAPIER = '.feuille, body:not(.carton) :is(.affiche, .regarder-badge)';
+  const noterLaPremiereImage = (onglet) => onglet.addInitScript((selecteur) => {
     const lire = () => {
       const titre = document.querySelector('h1');
       if (!titre) { requestAnimationFrame(lire); return; }
-      const carte = document.querySelector('.regarder-carte, .regarder-bars-pro, .regarder-ce-soir, .affiche, .regarder-badge');
+      const papier = document.querySelector(selecteur);
       window.premiereImage = {
         fond: getComputedStyle(document.body).backgroundColor,
         titre: getComputedStyle(titre).color,
-        carte: carte ? getComputedStyle(carte).backgroundColor : null,
+        papier: papier ? getComputedStyle(papier).backgroundColor : null,
       };
     };
     requestAnimationFrame(lire);
-  });
+  }, PAPIER);
 
   // Le témoin : une feuille qui ne bloque pas l’affichage et arrive en retard ; la première image n’a pas encore son fond.
   test('témoin : la première image peinte est lue avant une feuille de style qui arrive en retard sans bloquer', async ({ page: onglet }) => {
@@ -383,8 +427,10 @@ test.describe('le premier affichage', () => {
   });
 
   for (const type of TYPES) {
-    test(`${type.nom} : la première image peinte est déjà au jour`, async ({ page: onglet }) => {
-      await onglet.route(/\/(regarder|affiche)\.css$/, async (route) => {
+    test(`${type.nom} : la première image peinte est déjà la bonne`, async ({ page: onglet }) => {
+      let retenues = 0;
+      await onglet.route(/\/(?!styles\.css)[a-z-]+\.css$/, async (route) => {
+        retenues += 1;
         await new Promise((r) => { setTimeout(r, 400); });
         await route.continue();
       });
@@ -393,32 +439,63 @@ test.describe('le premier affichage', () => {
       await onglet.goto(adresseDe(type));
       await onglet.waitForFunction(() => window.premiereImage);
       const premiere = await onglet.evaluate(() => window.premiereImage);
-      const finale = await onglet.evaluate(() => {
-        const carte = document.querySelector('.regarder-carte, .regarder-bars-pro, .regarder-ce-soir, .affiche, .regarder-badge');
-        return carte ? getComputedStyle(carte).backgroundColor : null;
-      });
-      expect(premiere).toEqual({ fond: CREME, titre: NUIT_RGB, carte: finale });
-      if (finale) expect(finale).toBe('rgb(255, 255, 255)');
+      const papier = await onglet.evaluate((selecteur) => { const p = document.querySelector(selecteur); return p ? getComputedStyle(p).backgroundColor : null; }, PAPIER);
+      expect(retenues, 'les feuilles de la page arrivées en retard').toBeGreaterThan(0);
+      if (type.jour && papier) expect(papier).toBe('rgb(255, 255, 255)');
+      expect(premiere).toEqual(type.jour
+        ? { fond: CREME, titre: NUIT_RGB, papier }
+        : { fond: NUIT_RGB, titre: UN_MATCH.test(type.chemin) ? PAPIER_DE_L_AFFICHE : BLANC_NUIT, papier: CREME });
     });
   }
 });
 
-// Le texte agrandi à 200 % (la méthode de texte-agrandi.spec.mjs) sur un écran de 320 px : rien ne sort de l’écran, la
-// page ne défile pas de côté.
+// Le texte agrandi à 200 % (la méthode de texte-agrandi.spec.mjs) sur un écran de 320 px : rien ne sort de l’écran, à gauche comme à
+// droite, la page ne défile pas de côté, et aucun texte n’est coupé par son cadre. Un dessin, lui, peut être plus grand que le cadre
+// qui le coupe (l’encre d’une affiche, la Seine d’un plan) : ce que l’œil en voit s’arrête au cadre, et c’est le cadre qui se mesure.
 test.describe('le texte à 200 % sur 320 px', () => {
   for (const type of TYPES) {
-    test(`${type.nom} : rien ne sort de l’écran`, async ({ page: onglet }) => {
+    test(`${type.nom} : rien ne sort de l’écran, aucun texte n’est coupé`, async ({ page: onglet }) => {
       await ouvrir(onglet, type, 320);
       await onglet.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
       const lu = await onglet.evaluate(() => {
         const ecran = document.documentElement.clientWidth;
-        const dehors = [...document.querySelectorAll('main *')]
-          .filter((n) => n.checkVisibility() && n.getBoundingClientRect().width > 0 && n.getBoundingClientRect().right > ecran + 0.5 && !n.closest('.visuellement-cache, .attente__piege') && !(n.closest('.plan__svg, .reperage svg, .lueur') && !n.matches('.plan__svg, .reperage svg, .lueur')))
-          // (Le dessin du plan est coupé par son cadre : la Seine sort exprès de son viewBox ; le <svg> du repérage lui-même, lui, reste compté.)
-          .map((n) => `${n.tagName.toLowerCase()}.${typeof n.className === 'string' ? n.className.split(' ')[0] : ''} (${Math.round(n.getBoundingClientRect().right)} px)`);
-        return { defile: document.documentElement.scrollWidth - ecran, dehors: [...new Set(dehors)] };
+        const main = document.querySelector('main');
+        // Le cadre le plus serré qui coupe un élément (overflow), dans la page ; `main` lui-même n’en est pas un : ce qu’il couperait
+        // au bord de l’écran est justement ce qu’on cherche.
+        const cadreDe = (element) => {
+          const cadre = { gauche: -Infinity, droite: Infinity };
+          for (let e = element.parentElement; e && e !== main; e = e.parentElement) {
+            if (getComputedStyle(e).overflowX === 'visible') continue;
+            const r = e.getBoundingClientRect();
+            cadre.gauche = Math.max(cadre.gauche, r.left);
+            cadre.droite = Math.min(cadre.droite, r.right);
+          }
+          return cadre;
+        };
+        const nommer = (n) => `${n.tagName.toLowerCase()}.${String(n.className.baseVal ?? n.className).split(' ')[0]}`;
+        const dehors = new Set();
+        const coupes = new Set();
+        for (const n of document.querySelectorAll('main *')) {
+          if (!n.checkVisibility() || n.closest('.visuellement-cache, .attente__piege')) continue;
+          const r = n.getBoundingClientRect();
+          if (!r.width) continue;
+          const cadre = cadreDe(n);
+          const [gauche, droite] = [Math.max(r.left, cadre.gauche), Math.min(r.right, cadre.droite)];
+          if (gauche < droite && (droite > ecran + 0.5 || gauche < -0.5)) dehors.add(`${nommer(n)} (de ${Math.round(gauche)} à ${Math.round(droite)} px)`);
+          // Un texte que son cadre coupe (« … », le dernier mot du fil d’une page, est dit en entier par le titre).
+          if (getComputedStyle(n).textOverflow === 'ellipsis') continue;
+          for (const texte of n.childNodes) {
+            if (texte.nodeType !== 3 || !texte.data.trim()) continue;
+            const plage = document.createRange();
+            plage.selectNodeContents(texte);
+            for (const ligne of plage.getClientRects()) {
+              if (ligne.width && (ligne.right > Math.min(cadre.droite, ecran) + 1 || ligne.left < Math.max(cadre.gauche, 0) - 1)) coupes.add(`${nommer(n)} « ${texte.data.trim().slice(0, 30)} »`);
+            }
+          }
+        }
+        return { defile: document.documentElement.scrollWidth - ecran, dehors: [...dehors], coupes: [...coupes] };
       });
-      expect(lu).toEqual({ defile: 0, dehors: [] });
+      expect(lu).toEqual({ defile: 0, dehors: [], coupes: [] });
     });
   }
 });
@@ -481,13 +558,15 @@ const agrandir = (onglet, pourcent) => onglet.evaluate((p) => { document.documen
 
 // Chaque cible : un lien, un bouton, un résumé dépliable, un champ, ou l’étiquette d’un choix (sa case, son rond, s’ils
 // en ont une, ne sont pas la cible). Hors jeu : un lien pris dans une phrase (son parent dit plus que lui, il reste en
-// ligne), le lien d’évitement, le piège à robots et le pied de page de nuit (le même partout, tests/cibles-tactiles).
+// ligne), le lien d’évitement, le piège à robots et le pied de page de nuit (le même partout, tests/cibles-tactiles) ; et une pièce
+// de la ville en carton, quand la même adresse est ailleurs sur la page en grand (la liste des arrondissements ; WCAG 2.5.8, « équivalent »).
 const lireLesCibles = (onglet) => onglet.evaluate(() => [...document.querySelectorAll('a[href], button, summary, input:not([type="hidden"]), select, textarea, label:has(> input)')]
   .filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && !e.closest('.lien-evitement, .attente__piege, .pied'))
+  .filter((e) => !(e.closest('svg') && [...document.querySelectorAll('main a[href]')].some((a) => !a.closest('svg') && a.getAttribute('href') === e.getAttribute('href') && a.checkVisibility())))
   .filter((e) => !(e.matches('input[type="checkbox"], input[type="radio"]') && e.labels?.length))
   .filter((e) => !(e.tagName === 'A' && getComputedStyle(e).display === 'inline'
     && e.parentElement.textContent.replace(/\s+/g, ' ').trim() !== e.textContent.replace(/\s+/g, ' ').trim()))
-  .map((e) => { const r = e.getBoundingClientRect(); return { quoi: `${e.tagName.toLowerCase()}.${String(e.className).split(' ')[0]} « ${(e.textContent || e.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim().slice(0, 30)} »`, largeur: r.width, hauteur: r.height }; }));
+  .map((e) => { const r = e.getBoundingClientRect(); return { quoi: `${e.tagName.toLowerCase()}.${String(e.className.baseVal ?? e.className).split(' ')[0]} « ${(e.textContent || e.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim().slice(0, 30)} »`, largeur: r.width, hauteur: r.height }; }));
 
 // Chaque cible se touche du doigt sur 44 × 44 px au moins : un club de deux lettres (« OL ») ou une ville courte
 // (« Lille ») comme les autres. Avant, le lien d’un club faisait la largeur de son nom (21 px pour « OL »).
@@ -569,19 +648,20 @@ test.describe('le contraste peint, texte à 200 %', () => {
         test.setTimeout(120_000);
         await ouvrir(onglet, type, largeur);
         await agrandir(onglet, 200);
-        const mesures = await mesurerAuPixel(onglet, NUIT);
+        const mesures = await mesurerAuPixel(onglet, NUIT, { grandTexte: type.jour ? undefined : 'à l’encre' });
         expect(mesures.length).toBeGreaterThan(type.textes ?? 15);
         infos.annotations.push({ type: 'contraste peint', description: decrireLesPlusFaibles(mesures) });
-        expect(lignesTropFaibles(mesures)).toEqual([]);
+        expect(lignesTropFaibles(mesures, SEUIL)).toEqual([]);
       });
     }
   }
 });
 
-// Les pilules en verre, texte à 200 % : passé sur deux lignes, chaque ligne de texte reste dans la forme de son bord, coins
-// arrondis compris. Avant, « Ajouter à mon agenda », « Envoyer sur WhatsApp » et les atouts d’un bar (« Les deux camps
-// bienvenus ») gardaient un arrondi de pilule (999 px) : sur deux lignes, le bord coupait le haut et le bas du texte.
-const PILULES = '.partage__bouton, .regarder-agenda__bouton, .regarder-atouts li, .regarder-bars-pro__bouton, .affiche-format__choix';
+// Ce qui a un bord ou un fond à lui, texte à 200 % : passé sur deux lignes, chaque ligne de texte reste dans la forme de son bord,
+// coins arrondis compris. Avant, « Ajouter à mon agenda », « Envoyer sur WhatsApp » et les atouts d’un bar gardaient un arrondi de
+// pilule (999 px) : sur deux lignes, le bord coupait le haut et le bas du texte. Ces trois-là sont devenus des lignes réglées, sans
+// boîte ; restent le bouton de la scène (la seule pilule), l’envoi de la liste, les villes, l’offre d’un bar et le choix du papier.
+const PILULES = '.scene__bouton, .attente__bouton, .attente__ville span, .regarder-offre:not(.regarder-offre--appli), .affiche-format__choix';
 const textesQuiTouchentLeBord = (onglet) => onglet.evaluate((selecteur) => {
   const fautes = [];
   let vues = 0;
@@ -608,8 +688,8 @@ const textesQuiTouchentLeBord = (onglet) => onglet.evaluate((selecteur) => {
   return { vues, fautes: [...new Set(fautes)] };
 }, PILULES);
 
-test.describe('les pilules en verre, texte à 200 %', () => {
-  for (const type of TYPES.filter((t) => t.partage || /affiche|bar/.test(t.chemin))) {
+test.describe('les boutons, les choix et l’offre d’un bar, texte à 200 %', () => {
+  for (const type of TYPES.filter((t) => t.chemin !== '/matchs/page-neutre/')) {
     test(`${type.nom}, à 320 et 390 px : chaque ligne de texte reste dans le bord`, async ({ page: onglet }) => {
       const fautes = [];
       let vues = 0;
@@ -646,35 +726,42 @@ test('la feuille du patron, texte à 100 % : chaque choix du papier garde 44 px 
   expect(hauteurs).toEqual([44, 44, 44, 44]);
 });
 
-// En couleurs forcées (Windows, contraste élevé), le fond d’un bouton disparaît : l’appel ambre et « Me prévenir » gardent
-// un bord, donc leur forme de bouton, comme « Proposer mon bar » (tests/pages-generees.spec.mjs).
+// En couleurs forcées (Windows, contraste élevé), le fond d’un bouton disparaît : le bouton de la scène et l’envoi de la liste
+// d’attente gardent un bord, donc leur forme de bouton, sur chaque page qui les a.
 test.describe('en couleurs forcées', () => {
   for (const largeur of [390, 1280]) {
-    test(`à ${largeur} px : l’appel des fans et « Me prévenir » gardent un bord`, async ({ page: onglet }) => {
+    test(`à ${largeur} px : le bouton de la scène et « Me prévenir » gardent un bord`, async ({ page: onglet }) => {
       await onglet.emulateMedia({ forcedColors: 'active' });
       const bords = [];
-      // L’appel ambre de la semaine (le lien vers la liste de l’accueil) ; « Me prévenir », la liste d’attente sur la page
-      // d’un match (tests/attente-sur-place.spec.mjs) et sur celle d’une ville sans bar.
-      for (const [type, selecteur] of [[TYPES.find((t) => t.nom === 'la semaine'), 'main .regarder-appel .capsule'], [TYPES.find((t) => t.nom === 'un match avec un bar inventé'), 'main .attente__bouton'], [TYPES.find((t) => t.site === 'sansBar' && t.chemin === '/regarder-le-match/paris/'), 'main .attente__bouton']]) {
+      for (const type of [leType('/matchs/'), leType('/matchs/psg-ol-2026-10-25/'), leType('/ce-soir/'), leType('/regarder-le-match/paris/', 'sansBar')]) {
         await onglet.setViewportSize({ width: largeur, height: 900 });
         await onglet.goto(adresseDe(type));
-        await expect(onglet.locator(selecteur)).toHaveCount(1);
-        bords.push(await onglet.locator(selecteur).evaluate((b) => {
-          const s = getComputedStyle(b);
-          return `${b.textContent.trim().slice(0, 24)} : ${s.borderTopStyle} ${parseFloat(s.borderTopWidth) >= 1 ? 'visible' : s.borderTopWidth}`;
-        }));
+        for (const selecteur of ['main .scene__bouton', 'main .attente__bouton']) {
+          await expect(onglet.locator(selecteur)).toHaveCount(1);
+          bords.push(await onglet.locator(selecteur).evaluate((b, chemin) => {
+            const s = getComputedStyle(b);
+            return `${chemin} ${b.textContent.trim().slice(0, 24)} : ${s.borderTopStyle} ${parseFloat(s.borderTopWidth) >= 1 ? 'visible' : s.borderTopWidth}`;
+          }, type.chemin));
+        }
       }
+      expect(bords).toHaveLength(8);
       expect(bords.filter((b) => !/ : solid visible$/.test(b))).toEqual([]);
     });
   }
 });
 
-// Les villes de la liste d’attente (styles.css, comme sur l’accueil) : 8 px de côté à 100 %, comme avant ; plus quand le
-// texte grandit, pour que le bord arrondi ne touche pas le nom (16 px à 200 %).
-test('les villes de la liste d’attente : 8 px de côté à 100 %, 16 px à 200 %', async ({ page: onglet }) => {
-  await ouvrir(onglet, TYPES.find((t) => t.site === 'sansBar' && t.chemin === '/regarder-le-match/paris/'), 390);
-  const cotes = () => onglet.locator('.attente__ville span').evaluateAll((villes) => [...new Set(villes.map((v) => getComputedStyle(v).paddingLeft))]);
-  expect(await cotes()).toEqual(['8px']);
-  await agrandir(onglet, 200);
-  expect((await cotes()).map((c) => Math.round(parseFloat(c)))).toEqual([16]);
+// Les villes de la liste d’attente, sur le papier (programme.css) : 13 px de côté, un angle de 4 px. Le nom ne touche jamais le bord, à
+// 200 % non plus (les lignes de texte elles-mêmes se mesurent plus haut, avec les boutons).
+test('les villes de la liste d’attente : 13 px de côté au moins, bien plus que leur angle, à 100 et 200 %', async ({ page: onglet }) => {
+  await ouvrir(onglet, leType('/regarder-le-match/paris/', 'sansBar'), 390);
+  const cotes = () => onglet.locator('.attente__ville span').evaluateAll((villes) => villes.map((v) => {
+    const s = getComputedStyle(v);
+    return { cote: Math.min(parseFloat(s.paddingLeft), parseFloat(s.paddingRight)), angle: parseFloat(s.borderTopLeftRadius) };
+  }));
+  for (const pourcent of [100, 200]) {
+    await agrandir(onglet, pourcent);
+    const lus = await cotes();
+    expect(lus).toHaveLength(5);
+    expect(lus.filter((l) => l.cote < 13 || l.cote < l.angle * 2), `texte à ${pourcent} %`).toEqual([]);
+  }
 });

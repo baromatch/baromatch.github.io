@@ -9,8 +9,8 @@ const normaliser = (texte) => texte.replace(/\s+/g, ' ').trim();
 // Sur l’accueil de nuit (depuis le 17 décembre 2026), le moment des bars est dans le récit, au temps « La ville répond » :
 // « Tu tiens un bar ? », sous la carte du fan.
 // 21 décembre 2026, le récit de la soirée (B2) : le récit raconte la soirée d’un fan, heure par heure. À 19:30, « La ville
-// s’allume. », il invite le patron vers son moment (#bars, « Tu tiens un bar ? ») ; ce moment suit le récit et l’album, avec
-// le même texte, au futur tant que l’appli n’est pas ouverte, et le même lien vers le formulaire.
+// s’allume. », il invite le patron vers sa page (« Tu tiens un bar ? Allume le tien. ») ; le moment des bars (#bars) suit le récit
+// et l’album, avec le même texte, au futur tant que l’appli n’est pas ouverte, et le même lien vers le formulaire.
 test.describe('le moment « bars » de l’accueil, au temps « La ville répond »', () => {
   test('il garde son ancre #bars et parle « tu », sans « vous »', async ({ page }) => {
     await page.goto('/?fixe#bars');
@@ -46,9 +46,9 @@ test.describe('le moment « bars » de l’accueil, au temps « La ville répond
     await page.goto('/');
     const ordre = await page.$$eval('[data-soiree] .chapitre h2', (titres) => titres.map((t) => t.textContent.replace(/\s+/g, ' ').trim()));
     expect(ordre).toEqual(['Tu choisis ton match.', 'La ville s’allume.', 'Tu gardes ta place.', 'Tu arrives, tu scannes.', '21:00. Tu y es.']);
-    // Le temps « La ville » (19:30) appelle le patron vers son moment ; aucun autre temps du récit ne le fait.
-    const versLesBars = await page.$$eval('[data-soiree] a[href="#bars"]', (a) => a.map((l) => l.closest('.chapitre').querySelector('h2').textContent.trim()));
-    expect(versLesBars).toEqual(['La ville s’allume.']);
+    // Le temps « La ville » (19:30) appelle le patron, droit vers sa page ; aucun autre temps du récit ne le fait.
+    const versLesBars = await page.$$eval('[data-soiree] a[href="/pour-les-bars.html"], [data-soiree] a[href="#bars"]', (a) => a.map((l) => [l.closest('.chapitre').querySelector('h2').textContent.trim(), l.getAttribute('href')]));
+    expect(versLesBars).toEqual([['La ville s’allume.', '/pour-les-bars.html']]);
     // Le moment lui-même suit le récit, et vient avant la porte de la presse.
     const rang = await page.evaluate(() => {
       const avant = (a, b) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);

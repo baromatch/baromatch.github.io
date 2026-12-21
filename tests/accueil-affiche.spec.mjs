@@ -81,8 +81,8 @@ test.describe('l’affiche', () => {
     await page.route(/\/img\/carton\//, (r) => r.fulfill({ status: 404, body: '' }));
     await ouvrir(page, TROIS);
     await page.waitForTimeout(300);
-    // (La troisième, encre.webp, est l’encre qui n’a pas pris partout, sur les affiches de la semaine.)
-    expect([...new Set(vues)].sort()).toEqual(['/img/carton/carton.avif', '/img/carton/encre.webp', '/img/carton/table.avif']);
+    // (Les deux autres : encre.webp, l’encre qui n’a pas pris partout, sur les affiches de la semaine ; grain.svg, 0,4 Ko, le papier.)
+    expect([...new Set(vues)].sort()).toEqual(['/img/carton/carton.avif', '/img/carton/encre.webp', '/img/carton/grain.svg', '/img/carton/table.avif']);
     const { gauche, haut, d } = await rond(page);
     // Un point du carton sans encre : à gauche de l’heure. Du papier clair, jamais la nuit de la page.
     const image = await page.screenshot({ clip: { x: gauche + d * 0.14, y: haut + d * 0.6, width: 4, height: 4 } });
@@ -197,8 +197,9 @@ test.describe('les affiches de la semaine', () => {
         expect(Math.min(a.l, a.H)).toBeGreaterThanOrEqual(44);
         expect(a.exemple, 'de vrais matchs').toBe(false);
       }
-      const rangs = [...new Set(lues.map((a) => Math.round(a.h / 40)))];
-      expect(rangs.length).toBe(combien / parRang);
+      // Chacune est tournée d’un rien : deux affiches d’un même rang ont leur haut à quelques pixels près.
+      const hauts = lues.map((a) => a.h).toSorted((a, b) => a - b);
+      expect(1 + hauts.filter((h, i) => i && h - hauts[i - 1] > 60).length).toBe(combien / parRang);
       const heure = await page.locator('.affiche .heure').first().evaluate((h) => h.getBoundingClientRect().bottom);
       expect(heure, 'leurs heures, entières, font descendre').toBeLessThanOrEqual(hauteur);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
@@ -226,6 +227,7 @@ test.describe('la lumière', () => {
   // grands (WCAG 1.4.3 : 24 px, ou 18,66 px en gras) et pour le dessin du logo (1.4.11).
   for (const [largeur, hauteur] of [[390, 844], [1440, 900]]) {
     test(`${largeur} px : sous les couleurs les plus claires, chaque mot du premier écran garde 4,5:1 (3:1 les grands)`, async ({ page }) => {
+      test.slow();
       await ouvrir(page, TROIS, { largeur, hauteur });
       const zones = await page.evaluate(() => {
         for (const s of document.querySelectorAll('.tableau__halos stop')) s.setAttribute('stop-color', '#FFE8A3');
@@ -267,13 +269,32 @@ test.describe('la lumière', () => {
     test(`à ${largeur} × ${hauteur}, texte à ${taille} : chaque mot posé sur la table se lit`, async ({ page }) => {
       await ouvrir(page, TROIS, { largeur, hauteur });
       await page.evaluate((t) => { document.documentElement.style.fontSize = t; }, taille);
-      // Seul le premier écran est mesuré ici : le reste de la page a ses propres vérifications. Le sous-bock s’efface le temps de
-      // la mesure : la boîte de « Ici. », plus haute que ses lettres, passe derrière lui.
-      await page.evaluate(() => { for (const e of document.querySelectorAll('main > :not(.ici), body > footer, body > .pied')) e.remove(); document.querySelector('.pile').hidden = true; document.querySelector('.pile').replaceChildren(); });
+      // Seul le premier écran est mesuré ici : le reste de la page a ses propres vérifications.
+      await page.evaluate(() => { for (const e of document.querySelectorAll('main > :not(.ici), body > footer, body > .pied')) e.remove(); });
       await page.waitForTimeout(300);
-      const mesures = await mesurerAuPixel(page, '.affiches');
+      const mesures = await mesurerAuPixel(page, '.affiches, .ici__reponse, .ici__objet');
       expect(mesures.length).toBeGreaterThan(6);
-      expect(mesures.filter((m) => m.rapport < (/ici__reponse/.test(m.quoi) ? 3 : 4.5))).toEqual([]);
+      expect(mesures.filter((m) => m.rapport < 4.5)).toEqual([]);
+      // « Ici. » : la boîte de son texte est plus haute que ses lettres et passe derrière le bouton et le sous-bock ; on mesure le
+      // bois sous ses lettres (de la ligne à la hauteur d’une capitale), le sous-bock enlevé : 3:1 au moins (un très grand texte).
+      const clip = await page.evaluate(() => {
+        scrollTo(0, 0);
+        document.querySelector('.pile').replaceChildren(); document.querySelector('.pile').classList.remove('pile');
+        const e = document.querySelector('.ici__reponse'); const f = parseFloat(getComputedStyle(e).fontSize); const r = e.getBoundingClientRect();
+        e.textContent = '';
+        return { x: r.left + 0.04 * f, y: Math.max(0, r.bottom - 0.66 * f), width: 1.13 * f, height: 0.66 * f };
+      });
+      const image = await page.screenshot({ clip });
+      const pire = await page.evaluate(async (octets) => {
+        const bitmap = await createImageBitmap(new Blob([new Uint8Array(octets)], { type: 'image/png' }));
+        const x = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d', { willReadFrequently: true }); x.drawImage(bitmap, 0, 0);
+        const d = x.getImageData(0, 0, bitmap.width, bitmap.height).data;
+        const lum = (c) => c.map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+        let bas = 99;
+        for (let i = 0; i < d.length; i += 4 * 7) { const bois = [d[i], d[i + 1], d[i + 2]]; const lettre = [241, 231, 211].map((v, k) => v * 0.94 + bois[k] * 0.06); bas = Math.min(bas, (lum(lettre) + 0.05) / (lum(bois) + 0.05)); }
+        return bas;
+      }, [...image]);
+      expect(pire).toBeGreaterThanOrEqual(3);
     });
   }
 

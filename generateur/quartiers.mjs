@@ -22,14 +22,14 @@ import { DESCRIPTION_MAX, DESCRIPTION_MIN, TITRE_MAX } from './bornes.mjs';
 import { DOSSIER_GENERATEUR } from './contenu.mjs';
 import { DUREE_MATCH_MS, JOUR_MS } from './donnees.mjs';
 import { listeDAttente } from './attente.mjs';
-import { carteDuBar, commentCaMarche, fil, quand, statutDuMatch } from './gabarits.mjs';
+import { carteDuBar, commentCaMarche, fil, quand } from './gabarits.mjs';
 import { jourDeParis } from './heure.mjs';
 import { cheminDeLaVille, cheminDuMatch, filDAriane, listeDesBars, pageWeb } from './jsonld.mjs';
 import { compte, feuille, lieux, rangDuMatch, rangs, scene, sommaire, titreEnLignes } from './scene.mjs';
 import { tableauPossible } from './tableau.mjs';
 import { accorder, capitale, echapper as e, enumerer } from './texte.mjs';
 import { pieceEnMain, voisinsDe } from './ville-en-carton.mjs';
-import { enChapitre, FEUILLES_D_UN_ARRONDISSEMENT, lignesSansBar, motsDeLaVille, ouvrir, parMatch, rangDesSoirees, sansCouper } from './villes.mjs';
+import { enChapitre, FEUILLES_D_UN_ARRONDISSEMENT, lignesSansBar, motsDeLaVille, ouvrir, parMatch, rangDesSoirees, sansCouper, suiteDuMatch } from './villes.mjs';
 
 export const TEXTES_QUARTIERS = JSON.parse(readFileSync(path.join(DOSSIER_GENERATEUR, 'contenu', 'quartiers.json'), 'utf8'));
 // En dessous, la page d’un arrondissement est en noindex.
@@ -183,8 +183,8 @@ ${lignesSansBar(textes)}
     // partagent pas la même liste) ; sans bar, les premiers matchs à venir.
     const autres = bars.length ? [] : laSemaine.slice(0, MATCHS_MAX);
     const lignes = bars.length
-      ? parMatch(soirees).map(([m, s]) => rangDesSoirees(m, s, { avecPage: aUnePage(m), textes, lieu: () => '' }))
-      : autres.map((m) => rangDuMatch(m, { avecPage: aUnePage(m), suite: statutDuMatch(m, textes) }));
+      ? parMatch(soirees).map(([m, s]) => rangDesSoirees(m, s, { avecPage: aUnePage(m), textes, maintenant, lieu: () => '' }))
+      : autres.map((m) => rangDuMatch(m, { avecPage: aUnePage(m), suite: suiteDuMatch(m, textes, maintenant) }));
     const sectionSemaine = `<section class="chap regarder-section" aria-labelledby="titre-semaine">
 <h2 id="titre-semaine">${e(remplir(bars.length ? t.titreSemaineAvecBars : t.titreSemaine, v))}</h2>
 ${lignes.length ? rangs(lignes) : `<p class="chap__intro">${e(remplir(bars.length ? t.sansSoiree : t.sansMatch, v))}</p>`}

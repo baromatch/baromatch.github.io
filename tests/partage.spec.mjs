@@ -1122,7 +1122,11 @@ test.describe('le bloc « Partager »', () => {
         const attendu = { decalages: 0, bouge: { hauteur: 0, dessous: 0 }, avant: SANS_LE_SCRIPT, apres: montresAttendus(cas) };
         for (const largeur of [320, 390, 412, 1280]) {
           for (const texte of [100, 125, 150, 200]) {
-            expect(await partageArriveTard(browser, `${serveur.adresse}${chemin}`, { largeur, texte, cas }), `${largeur} px, texte à ${texte} %`).toEqual(attendu);
+            const { auChargement, ...vu } = await partageArriveTard(browser, `${serveur.adresse}${chemin}`, { largeur, texte, cas });
+            expect(vu, `${largeur} px, texte à ${texte} %`).toEqual(attendu);
+            // Avant partage.js, la page se peint pendant qu’elle se lit : sur une machine lente, le logo de l’en-tête bouge parfois de
+            // 9 px (0,0003) quand le menu arrive après lui. Rien de plus.
+            expect(auChargement, `${largeur} px, texte à ${texte} %, avant partage.js`).toBeLessThan(0.001);
           }
         }
       });

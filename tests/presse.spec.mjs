@@ -245,6 +245,8 @@ test('les images à publier : le petit bar et le sous-bock, 1 500 px, marqués �
     ['Le petit bar', '/presse/baromatch-petit-bar.jpg', true, 'Image de synthèse', 'lazy'],
     ['Le sous-bock', '/presse/baromatch-sous-bock.jpg', true, 'Image de synthèse', 'lazy'],
   ]);
+  // L’aperçu en deux tailles : 900 px, et 1 500 pour un écran fin.
+  expect(images.map((i) => i.apercu[0])).toEqual(['bar', 'bock'].map((n) => `/img/carton/presse-${n}.avif 900w, /img/carton/presse-${n}-1500.avif 1500w`));
   for (const image of images) {
     expect(image.alt.length, image.nom).toBeGreaterThan(40);
     expect(image.alt, image.nom).not.toMatch(/verre|bière|bouteille|mousse|pression/i);

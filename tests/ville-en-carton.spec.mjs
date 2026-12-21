@@ -1,4 +1,4 @@
-// Paris en carton (generateur/ville-en-carton.mjs, villes.mjs, quartiers.mjs ; ville.css, paris.css, arrondissement.css) : le plan qu’on touche, la pièce d’un
+// Paris en carton (generateur/ville-en-carton.mjs, villes.mjs, quartiers.mjs ; ville.css, paris.css, arrondissement.css, autres-villes.css) : le plan qu’on touche, la pièce d’un
 // arrondissement dans la main, le sous-bock d’une ville. Ce qui doit rester vrai, sans bar publié (la réalité d’aujourd’hui) et avec
 // un bar dans le 10e et un dans le 11e (le scénario inventé) :
 // - la vérité : une pièce n’est allumée que si un bar publié est dans l’arrondissement ; la scène dit combien, ou qu’il n’y en a pas ;
@@ -28,7 +28,7 @@ const VINGT = Array.from({ length: 20 }, (_, i) => i + 1);
 const CHEMINS = VINGT.map((n) => `${PARIS}${nomDe(n)}/`);
 const AUTRES = [['lyon', 'Lyon', 'l’OL', 'ol'], ['marseille', 'Marseille', 'l’OM', 'om'], ['lille', 'Lille', 'Lille', 'lille']];
 const AMBRE = 'rgb(255, 177, 61)';
-const VILLE_CSS = ['ville.css', 'paris.css', 'arrondissement.css'].map((f) => readFileSync(path.join(racine, f), 'utf8')).join('\n');
+const VILLE_CSS = ['ville.css', 'paris.css', 'arrondissement.css', 'autres-villes.css'].map((f) => readFileSync(path.join(racine, f), 'utf8')).join('\n');
 
 const sites = {};
 test.beforeAll(async () => {
@@ -116,6 +116,22 @@ test('Lyon, Marseille, Lille : pas de date, aucune promesse, et ce que leur fan 
   for (const [, , , cle] of AUTRES) expect(agenda).toContain(`id="club-${cle}"`);
 });
 
+test('« Les villes » : sous chaque ville, ses bars ou « Pas encore de bar », puis le prochain match d’un de ses clubs, avec son jour', () => {
+  const lignes = [...pageDe('sansBar', '/regarder-le-match/').matchAll(/<p class="regarder-carte__lieu">(.*?)<\/p>/gs)].map(([, l]) => texteDe(l).trim());
+  expect(lignes).toHaveLength(4);
+  for (const l of lignes) expect(l).toMatch(/^Pas encore de bar Prochain match : [^–]+ – [^,]+, (?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) \d+(?:er)? \p{L}+/u);
+});
+
+test('pendant un match, Paris et l’arrondissement disent « Commencé » à côté de son heure ; avant, non', async () => {
+  test.setTimeout(120_000);
+  const premier = (html) => html.split('<ul class="rangs')[1].split('</li>')[0];
+  const avant = premier(pageDe('avecBars', CHEMINS[10]));
+  expect(texteDe(avant)).not.toContain('Commencé');
+  const debut = Date.parse(avant.match(/datetime="([^"]+)"/)[1]);
+  const pendant = await construireEnMemoire({ source: `scenario:${SCENARIO}`, maintenant: debut + 30 * 60_000, racine, contenu: contenuDuScenario() });
+  for (const chemin of [PARIS, CHEMINS[10]]) expect(texteDe(premier(pendant.pages.find((p) => p.chemin === chemin).contenu)), chemin).toMatch(/\d{2}:\d{2} · .+ · Commencé/);
+});
+
 // Paris tel qu’il est : deux arrondissements qui partagent une rue ou la Seine ; et ceux qui ne se touchent qu’à un carrefour
 // (Belleville, la place de Clichy, le pont Saint-Michel), que le plan peut nommer ou non.
 const BORDS = {
@@ -194,14 +210,22 @@ test.describe('le plan de Paris', () => {
       expect([...new Set(lus.map((l) => `${l.encre} ${l.opacite}`))], 'la même encre, pleine, partout').toEqual(['rgb(20, 21, 31) 1']);
       expect(Math.min(...lus.map((l) => l.taille)), 'le plus petit numéro').toBeGreaterThanOrEqual(corps);
       expect(lus.filter((l) => !l.ecran).map((l) => l.dit), 'une pièce qui sort de l’écran').toEqual([]);
-      // Aucune pièce ne passe sur un mot : le long de chaque ligne du titre, de la phrase et du bouton, on touche bien la ligne.
-      const couverts = await onglet.evaluate(() => [...document.querySelectorAll('.titre__h > span, .scene__phrase, .scene__verite, .scene__bouton, .entete a')].flatMap((n) => {
-        const plage = document.createRange();
-        plage.selectNodeContents(n);
-        return [...plage.getClientRects()].filter((r) => r.width > 4 && r.top < innerHeight).flatMap((r) => Array.from({ length: 12 }, (_, i) => [r.left + (r.width * (i + 0.5)) / 12, r.top + r.height / 2]))
-          .filter(([x, y]) => document.elementFromPoint(x, y)?.closest('.ville')).map(() => n.textContent.trim().slice(0, 24));
-      }));
-      expect([...new Set(couverts)], 'des mots sous le plan').toEqual([]);
+      // Aucune pièce ne passe sur un mot, ni à moins de 14 px sur sa ligne (la hauteur d’une capitale autour de son milieu) ; et rien ne
+      // se pose sur le bouton.
+      const couverts = await onglet.evaluate(() => {
+        const pieces = [...document.querySelectorAll('.trou')].map((t) => [t, t.getScreenCTM().inverse()]);
+        const surUnePiece = (x, y) => pieces.some(([t, vers]) => t.isPointInFill(new DOMPoint(x, y).matrixTransform(vers)));
+        const mots = [...document.querySelectorAll('.titre__h > span, .scene__phrase, .scene__verite, .scene__bouton, .scene__etat, .entete a')].filter((n) => n.checkVisibility()).flatMap((n) => {
+          const plage = document.createRange();
+          plage.selectNodeContents(n);
+          const capitale = parseFloat(getComputedStyle(n).fontSize) * 0.36;
+          return [...plage.getClientRects()].filter((r) => r.width > 4 && r.top < innerHeight).flatMap((r) => Array.from({ length: 25 }, (_, i) => r.left - 14 + ((r.width + 28) * i) / 24)
+            .flatMap((x) => [-1, 0, 1].map((k) => [x, (r.top + r.bottom) / 2 + k * capitale]))).filter(([x, y]) => surUnePiece(x, y)).map(() => n.textContent.trim().slice(0, 24));
+        });
+        const b = document.querySelector('.scene__bouton').getBoundingClientRect();
+        return [...new Set([...mots, ...[0.1, 0.5, 0.9].filter((k) => document.elementFromPoint(b.left + b.width * k, (b.top + b.bottom) / 2)?.className !== 'scene__bouton').map(() => 'le bouton')])];
+      });
+      expect(couverts, 'des mots sous le plan, ou trop près').toEqual([]);
     });
   }
 
@@ -232,19 +256,23 @@ test.describe('le plan de Paris', () => {
     expect(await etat()).toEqual([]);
   });
 
-  test('au doigt : la pièce touchée répond sous le doigt avant même la fin de la vague, puis ouvre son arrondissement', async ({ browser, baseURL }) => {
+  test('au doigt : la pièce touchée se soulève avant même la fin de la vague, le reste tant que sa page arrive, puis l’ouvre', async ({ browser, baseURL }) => {
     const contexte = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
     const onglet = await contexte.newPage();
     await ouvrir(onglet, 'sansBar', PARIS, { calme: false });
     const b = await onglet.locator('.ville__pieces a[href$="/13e/"] .leve text').boundingBox();
     const [x, y] = [b.x + b.width / 2, b.y + b.height / 2];
-    // La vague arrêtée en route : la pièce touchée n’attend pas son tour. Un doigt posé une seconde, puis levé.
-    await onglet.evaluate(() => { for (const a of document.getAnimations()) if (a.timeline === document.timeline) { a.pause(); a.currentTime = 300; } });
-    const doigt = await contexte.newCDPSession(onglet);
-    const geste = doigt.send('Input.synthesizeTapGesture', { x: Math.round(x), y: Math.round(y), duration: 1500, tapCount: 1, gestureSourceType: 'touch' });
-    await expect.poll(() => onglet.locator('.ville__pieces a[href$="/13e/"]').evaluate((a) => [getComputedStyle(a.querySelector('.leve')).animationName, getComputedStyle(a.querySelector('.corps')).opacity]), { intervals: [50] })
-      .toEqual(['none', '1']);
-    await geste;
+    // La vague arrêtée en route : la pièce touchée n’attend pas son tour. Le premier toucher est retenu, comme par un réseau lent : on voit
+    // la pièce levée, elle seule. Le second passe.
+    await onglet.evaluate(() => {
+      for (const a of document.getAnimations()) if (a.timeline === document.timeline) { a.pause(); a.currentTime = 300; }
+      document.addEventListener('click', (clic) => clic.preventDefault(), { once: true, capture: true });
+    });
+    await onglet.touchscreen.tap(x, y);
+    await expect.poll(() => onglet.evaluate(() => [...document.querySelectorAll('.ville__pieces a')].filter((a) => getComputedStyle(a.querySelector('.leve')).animationName === 'none' && getComputedStyle(a.querySelector('.corps')).opacity === '1').map((a) => a.getAttribute('href'))))
+      .toEqual([CHEMINS[12]]);
+    expect(new URL(onglet.url()).pathname).toBe(PARIS);
+    await onglet.touchscreen.tap(x, y);
     await onglet.waitForURL(`**${CHEMINS[12]}`);
     await expect(onglet.locator('h1')).toHaveText('Où regarder le match dans le 13e');
     await contexte.close();

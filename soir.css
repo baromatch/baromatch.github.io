@@ -1,6 +1,8 @@
 /* « Ce soir » : generateur/ce-soir.mjs dit comment elle se mesure. */
 /* La lampe */
 .p-soir .scene__fixe::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(130% 70% at 20% -4%, rgba(255, 214, 150, 0.4), rgba(255, 196, 122, 0.17) 44%, rgba(255, 196, 122, 0) 78%); }
+/* Les deux clubs s’éteignent avant la feuille */
+.p-soir .scene__ecrans { -webkit-mask-image: linear-gradient(#000 76%, transparent); mask-image: linear-gradient(#000 76%, transparent); }
 /* La table */
 .p-soir { --pris: calc(var(--tete) + 377px); --titre: 30svh; }
 .p-soir .titre { max-width: calc(var(--titre) + 2 * var(--gouttiere)); margin-inline: 0; }
@@ -12,6 +14,7 @@
 .affiche > :is(a, .belle) { display: block; transform: rotate(var(--a, 0deg)); }
 .affiche > a { position: relative; color: inherit; text-decoration: none; transition: transform 0.24s var(--pose); }
 .affiche > a:is(:hover, :focus-visible) { transform: rotate(calc(var(--a, 0deg) * 0.4)) translateY(-1.5%); }
+.scene--soir.eclipse .reste .reste__mots { font-size: 15.5cqi; line-height: 1.05; }
 .affiche .reste { position: absolute; left: calc(var(--rx) * 1%); top: calc(var(--ry) * 1%); width: calc(var(--rl) * 1%); pointer-events: none; }
 .p-soir .scene__mots { position: relative; z-index: 1; gap: 6px; padding-top: 14px; }
 .p-soir .scene__quand { font-size: 1.125rem; }

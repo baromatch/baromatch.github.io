@@ -230,9 +230,12 @@ test.describe('les données', () => {
     expect(clubDe(index, { slug: 'paris-saint-germain', canonicalName: 'Paris Saint-Germain' })).toEqual({ cle: 'psg', court: 'PSG', nom: 'Paris Saint-Germain', slug: 'paris-saint-germain' });
     expect(clubDe(index, { slug: 'havre-ac', canonicalName: 'Havre AC' })).toEqual({ cle: 'le-havre', court: 'Le Havre', nom: 'Le Havre AC', slug: 'le-havre-ac' });
     expect(clubDe(index, { slug: 'fk-bod-glimt', canonicalName: 'FK Bodø/Glimt' })).toEqual({ cle: 'bodo-glimt', court: 'Bodø/Glimt', nom: 'FK Bodø/Glimt', slug: 'fk-bod-glimt' });
-    expect(clubDe(index, null, 'Como 1907')).toEqual({ cle: 'como-1907', court: 'Como 1907', nom: 'Como 1907' });
+    // Un club étranger que la France appelle autrement : son nom d’ici, la même clé (donc la même adresse) qu’avant.
+    expect(clubDe(index, null, 'Como 1907')).toEqual({ cle: 'como-1907', court: 'Côme', nom: 'Como 1907', slug: 'como-1907' });
+    // Un club que clubs.json ne connaît pas : le nom des données, tel quel.
+    expect(clubDe(index, null, 'Exemple 1907')).toEqual({ cle: 'exemple-1907', court: 'Exemple 1907', nom: 'Exemple 1907' });
     expect(clubDe(index, { slug: 'sk-sturm-graz', canonicalName: 'SK Sturm Graz' }).court).toBe('Sturm Graz');
-    expect(clubDe(index, null, 'Como 1907').court).toBe('Como 1907');
+    expect(clubDe(index, null, 'Exemple 1907').court).toBe('Exemple 1907');
     // Chaque club de la copie de ce soir a un nom court sans sigle (sauf le Paris FC, dont c’est le nom).
     const capture = await donneesDu(`capture:${CAPTURE}`, ENREGISTREMENT);
     const courts = new Set(capture.matchs.flatMap((m) => [m.domicile.court, m.exterieur.court]));
@@ -609,11 +612,12 @@ test.describe('les pages', () => {
   test('un match sans vrai bar : noindex, le dit dès le premier écran, et demande au patron si son bar le diffuse', () => {
     const p = pageDe('/matchs/lille-lens-2026-10-26/');
     expect(p.indexable).toBe(false);
-    // Son titre, son h1, son aperçu et le texte envoyé sur WhatsApp ne disent pas « où » : le match et son jour.
+    // Son titre, son h1 et son aperçu ne disent pas « où » : le match et son jour. Le message à envoyer, lui, pose la question que le
+    // fan pose à ses amis (le match, le jour, l’heure du coup d’envoi, l’adresse de la page) : il n’annonce aucun bar.
     expect(p.titre).toBe('Lille – Lens, lundi 26 octobre — Baromatch');
     expect(titreDe(p)).toBe('Lille – Lens');
     expect(p.contenu).toContain(`<meta property="og:title" content="${insecables(p.titre)}">`);
-    expect(p.contenu).toContain(`https://wa.me/?text=${encodeURIComponent(`${p.titre} https://baromatch.fr${p.chemin}`)}`);
+    expect(p.contenu).toContain(`https://wa.me/?text=${encodeURIComponent(`On le regarde où\u00a0? Lille – Lens, lundi 26 octobre à 20:00. https://baromatch.fr${p.chemin}`)}`);
     expect(`${p.titre} ${titreDe(p)}`).not.toMatch(/bars? qui|diffus/);
     expect(robotsDe(p)).toBe('noindex');
     // Dès le premier écran, sous l’affiche du match ; puis en tête de la place des bars, avec ce qui est vrai (d’autres bars sont
@@ -635,7 +639,7 @@ test.describe('les pages', () => {
     expect(match.indexable).toBe(true);
     expect(titreDe(match)).toBe(insecables('PSG – OL : où regarder le match'));
     expect(match.titre).toBe('PSG – OL, 25 octobre : où regarder le match — Baromatch');
-    expect(match.contenu).toContain(`https://wa.me/?text=${encodeURIComponent(`${match.titre} https://baromatch.fr${match.chemin}`)}`);
+    expect(match.contenu).toContain(`https://wa.me/?text=${encodeURIComponent(`On le regarde où\u00a0? PSG – OL, dimanche 25 octobre à 20:45. https://baromatch.fr${match.chemin}`)}`);
     expect(pageDe('/matchs/brest-nice-2026-10-23/').indexable).toBe(false);
     // Le maillage : les villes et les décomptes mènent à la page de la ville.
     expect(match.contenu).toContain('<h3 class="regarder-ville"><a href="/regarder-le-match/lyon/">Lyon</a></h3>');
@@ -841,7 +845,7 @@ test.describe('les pages', () => {
     const lilleLens = de('/matchs/lille-lens-2026-10-26/');
     expect(lilleLens.titre).toBe('Lille – Lens, lundi 26 octobre — Baromatch');
     expect(titreDe(lilleLens)).toBe('Lille – Lens');
-    expect(lilleLens.contenu).toContain(`https://wa.me/?text=${encodeURIComponent(`${lilleLens.titre} https://baromatch.fr${lilleLens.chemin}`)}`);
+    expect(lilleLens.contenu).toContain(`https://wa.me/?text=${encodeURIComponent(`On le regarde où\u00a0? Lille – Lens, lundi 26 octobre à 20:00. https://baromatch.fr${lilleLens.chemin}`)}`);
     // Les pages des clubs et des compétitions, sans bar : le prochain match et son heure pour un club de la liste,
     // « quand les regarder » pour les autres ; les liens vers elles depuis les pages
     // des matchs, « Les matchs du PSG », sans « et où les voir » (et le test d’après, avec des bars).
@@ -899,8 +903,10 @@ test.describe('les pages', () => {
     const sansCeBar = unBar.pages.filter((p) => p.contenu.includes('id="titre-premiers"'));
     expect(sansCeBar.length).toBeGreaterThan(2);
     for (const p of sansCeBar) {
-      expect([p.type, p.barsNommes], p.chemin).toEqual(['match', []]);
-      expect(p.contenu, p.chemin).toContain(`<h2 id="titre-premiers">${t.titreMatch}</h2>\n<p class="chap__intro">${t.ailleurs}</p>`);
+      // La page d’un match, en français ou en anglais, chacune avec ses mots (contenu/textes.json, contenu/en.json).
+      const mots = p.type === 'match-en' ? TEXTES_EN.premiersBars : t;
+      expect([p.type.replace(/-en$/, ''), p.barsNommes], p.chemin).toEqual(['match', []]);
+      expect(p.contenu, p.chemin).toContain(`<h2 id="titre-premiers">${mots.titreMatch}</h2>\n<p class="chap__intro">${mots.ailleurs}</p>`);
     }
     expect(unBar.pages.find((p) => p.chemin === '/matchs/').titre).toBe(contenu.textes.semaine.titrePage);
     // Ce bar ne montre aucun match ce soir : « Ce soir » ne dit pas « où ». Avec un bar ce soir (le scénario entier), oui.
@@ -1019,8 +1025,8 @@ test.describe('les pages', () => {
     expect(dit(ligneDe(prochains, 'Le Havre – PSG'))).toMatch(/19:00 · Ligue 1 · Match annulé$/);
     expect(dit(ligneDe(prochains, 'PSG – OM'))).toMatch(/21:00 · Ligue 1$/);
     const enAnglais = laSuite(page('/en/matches/psg-barca-2026-10-24/'), 'titre-prochains');
-    expect(dit(ligneDe(enAnglais, 'Paris Saint-Germain v Olympique Lyonnais'))).toMatch(/ · Ligue 1 · Match postponed$/);
-    expect(dit(ligneDe(enAnglais, 'Le Havre AC v Paris Saint-Germain'))).toMatch(/ · Ligue 1 · Match cancelled$/);
+    expect(dit(ligneDe(enAnglais, 'PSG v Lyon'))).toMatch(/8:45 pm · Ligue 1 · Match postponed$/);
+    expect(dit(ligneDe(enAnglais, 'Le Havre v PSG'))).toMatch(/7:00 pm · Ligue 1 · Match cancelled$/);
     // Le lundi, PSG – Barça est passé : « le prochain match » de sa page le dit aussi, en français et en anglais ; et sa table ne
     // montre pas l’affiche d’un match qui ne se joue pas.
     const lundi = await enMemoire('2026-10-26T08:00:00Z', {
@@ -1032,8 +1038,14 @@ test.describe('les pages', () => {
     expect(leProchain).toContain('<time class="rang__quand" datetime="2026-10-30T19:00:00+01:00">');
     expect(dit(leProchain)).toMatch(/19:00 · Ligue 1 · Match annulé$/);
     expect(dit(sceneDe(passe))).not.toMatch(/Le Havre|vendredi 30 octobre/);
-    const passeEnAnglais = dit(lundi.pages.find((p) => p.chemin === '/en/matches/psg-barca-2026-10-24/').contenu.split('id="titre-passe"')[1].split('</section>')[0]);
-    expect(passeEnAnglais).toMatch(/Le Havre AC v Paris Saint-Germain.*Fri 30 Oct, 7:00 pm \(Paris time\).*Match cancelled/);
+    const passeEnAnglais = lundi.pages.find((p) => p.chemin === '/en/matches/psg-barca-2026-10-24/');
+    const leSuivant = ligneDe(laSuite(passeEnAnglais.contenu, 'titre-passe'), 'Le Havre v PSG');
+    expect(leSuivant).toContain('href="/en/matches/le-havre-psg-2026-10-30/"');
+    expect(leSuivant).toContain('<time class="rang__quand" datetime="2026-10-30T19:00:00+01:00">');
+    expect(dit(leSuivant)).toMatch(/Friday 30 October.*7:00 pm · Ligue 1 · Match cancelled$/);
+    expect(dit(sceneDe(passeEnAnglais))).not.toMatch(/Le Havre|30 October/);
+    // Un visiteur d’un autre pays lit de quelle heure il s’agit.
+    expect(dit(passeEnAnglais.contenu)).toContain('in Paris time');
     // Chaque page passe toujours le contrôle.
     expect([...autre.refusees, ...lundi.refusees]).toEqual([]);
   });

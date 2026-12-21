@@ -55,6 +55,8 @@ const portLibre = () => new Promise((resoudre) => {
 let dossier;
 let serveur;
 test.beforeAll(async () => {
+  // Tout un site à construire, images comprises : plus que les 30 s d’un crochet ordinaire, sur une machine chargée.
+  test.setTimeout(180_000);
   dossier = mkdtempSync(path.join(tmpdir(), 'site-genere-'));
   await construireLeSiteDExemple(dossier);
   // La page neutre, écrite à une adresse à elle dans le site d’exemple.
@@ -132,6 +134,10 @@ for (const page of PAGES) {
         // Le bloc « Partager » est le seul que JavaScript change (tests/partage.spec.mjs le suit avec et sans).
         expect(await onglet.locator('.partage').count()).toBe(page.partage ? 1 : 0);
         await onglet.locator('.partage').evaluateAll((blocs) => blocs.forEach((bloc) => bloc.remove()));
+        // « Imprimer l’affiche de ce match » ne marche qu’avec un script : sans lui, le bouton n’est pas là, plutôt que mort.
+        const imprimer = onglet.locator('[data-imprimer]');
+        for (const bouton of await imprimer.all()) expect(await bouton.isVisible(), 'le bouton « Imprimer »').toBe(avecScript);
+        await imprimer.evaluateAll((boutons) => boutons.forEach((bouton) => (bouton.closest('li') ?? bouton).remove()));
         // Le plan de « Ce soir » et de la page d’un match se lit sans script : ni état d’horloge (« dans 1 h 42 »), ni heure
         // qui avance, ni geste ; la page ne charge pas plan.js (budget de vitesse), seul l’accueil le charge.
         expect(await onglet.locator('.prog__etat, .plan__heure').count(), 'rien de ce que plan.js écrit').toBe(0);

@@ -160,8 +160,19 @@ a.jeton:is(:hover, :focus-visible, :active) { transform: translateY(-7%); }
 .date b { grid-area: 1 / 1 / span 2; font-size: 6.5rem; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.76; letter-spacing: -0.05em; }
 .date sup { font-size: 0.32em; letter-spacing: 0; line-height: 1; vertical-align: 1.35em; }
 .date > span:last-child { align-self: start; color: var(--texte-doux); font-weight: 600; }
+/* La journée qui vient, en affiches : le jour en grand, puis un mur ; chacune mène à son match. Posées à la main. */
+.journee + .journee { margin-top: 34px; }
+.affiches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 11px; margin: 0; padding: 0; list-style: none; }
+.affiches__match { display: block; color: inherit; text-decoration: none; }
+.affiches .belle { transition: transform 0.26s var(--pose); }
+.affiches li:nth-child(3n + 1) .belle { rotate: -1.1deg; }
+.affiches li:nth-child(4n + 2) .belle { rotate: 0.9deg; }
+a.affiches__match:is(:hover, :focus-visible) .belle { transform: translateY(-5px); }
+.affiches small { display: block; margin-top: 9px; font-size: 0.8125rem; font-weight: 700; line-height: 1.2; }
+.affiches .regarder-compte { margin: 0; font-size: inherit; }
+.affiches + .rangs { margin-top: 22px; }
 .pli { border-top: 1px solid var(--filet); }
-.rangs + .pli { margin-top: 34px; border-top: 1.5px solid var(--nuit); }
+h2 + .pli { margin-top: 18px; border-top: 1.5px solid var(--nuit); }
 .pli summary { display: flex; align-items: center; gap: 12px; min-height: 76px; list-style: none; cursor: pointer; }
 .pli summary::-webkit-details-marker { display: none; }
 .pli summary::after { content: ""; flex: none; width: 18px; height: 18px; background: linear-gradient(currentColor, currentColor) 50% / 100% 2.5px no-repeat, linear-gradient(currentColor, currentColor) 50% / 2.5px 100% no-repeat; }
@@ -184,12 +195,14 @@ a.jeton:is(:hover, :focus-visible, :active) { transform: translateY(-7%); }
   .p-club .rang--affiche .rang__affiche { grid-area: auto / 1 / auto / -1; width: 148px; }
   .p-club .rang--affiche .rang__quand, .p-club .rang--affiche .rang__match { grid-area: auto / 1 / auto / -1; }
   .date b { font-size: 4.25rem; }
+  .affiches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pli summary { flex-wrap: wrap; padding: 10px 0; }
   .pli small { margin-left: 0; }
 }
 
 /* Une tablette debout : l’objet est au milieu, le sous-bock qui compte reste sur son bord. */
 @media (min-width: 560px) and (max-width: 899.98px) {
+  .affiches { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .prochain__reste { right: auto; left: calc(50% + 84px); bottom: calc(100% - 45px); width: 156px; }
   .prochain:has(.prochain__reste) .prochain__nom { margin-right: 0; }
 }
@@ -197,7 +210,28 @@ a.jeton:is(:hover, :focus-visible, :active) { transform: translateY(-7%); }
 /* ---------- À l’ordinateur : les mots à gauche, l’objet à droite ---------- */
 @media (min-width: 900px) {
   /* Le deuxième rang de pages garde son filet : carton.css ne l’ôte qu’aux deux premières. */
-  .feuille--double > .feuille__page:nth-of-type(n + 4) > :first-child.chap h2 { border-top: 4px solid var(--nuit); }
+  .feuille--double > .feuille__page:nth-of-type(n + 4) > :first-child.chap h2, .feuille__large ~ .feuille__page > :first-child.chap h2 { border-top: 4px solid var(--nuit); }
+  .feuille__large ~ .feuille__page > :first-child.chap { padding-top: 64px; }
+  /* En tête, le titre sur la page de gauche, la phrase sur celle de droite. */
+  .p-competition .feuille__large > .chap--ouvre { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 112px; row-gap: 30px; padding-top: 16px; }
+  .p-competition .feuille--double .feuille__large > .chap.chap--ouvre > :is(h2, .chap__intro) { max-width: none; }
+  .p-competition .feuille__large > .chap--ouvre > .chap__intro { align-self: end; margin: 0; }
+  .p-competition .feuille__large > .chap--ouvre > .jours { grid-column: 1 / -1; }
+  /* Le mur tient les deux pages du programme : à gauche le jour, très grand ; à droite ses affiches, cinq de front. */
+  .jours { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px 112px; }
+  .journee { display: grid; grid-template-columns: 11.5rem minmax(0, 1fr); column-gap: 24px; align-items: start; }
+  .journee + .journee { margin: 0; }
+  /* Un jour de trois affiches ou plus tient toute la largeur ; un petit jour, une page. */
+  .journee:has(.affiches > :nth-child(3)) { grid-column: 1 / -1; }
+  .journee:not(:has(.affiches > :nth-child(3))) .affiches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Les clubs, à la fin, sur les deux pages. */
+  .feuille__large .ecurie { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 30px 12px; margin-top: 30px; }
+  .feuille__large .ecurie svg { width: 80px; height: 80px; margin-bottom: 9px; }
+  .journee .date { display: block; margin: 0; }
+  .journee .date b { display: block; margin-bottom: 14px; font-size: 9.5rem; }
+  .journee .date > span { display: inline; }
+  .affiches { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 28px 24px; }
+  .affiches + .rangs { grid-column: 2; }
   /* Les mots commencent sur l’axe du logo, comme sur toutes les pages ; l’objet garde la moitié droite de l’écran. */
   :is(.p-club, .p-competition, .p-agenda) .scene__fixe { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; column-gap: 24px; padding-inline: max(var(--gouttiere), calc((100vw - var(--page)) / 2)) max(0px, calc((100vw - 1640px) / 2)); padding-bottom: 40px; }
   :is(.p-club, .p-competition, .p-agenda) :is(.titre, .scene__mots) { grid-column: 1; width: auto; margin: 0; padding: 0; }

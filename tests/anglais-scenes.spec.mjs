@@ -6,13 +6,18 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { racine } from './outils/environnement.mjs';
 import { demarrerServeur } from './outils/serveur.mjs';
 import { construireLeSiteDExemple, MAINTENANT_DU_SCENARIO } from './outils/site-genere.mjs';
 
 const MATCH = '/en/matches/psg-barca-2026-10-24/';
 const PAGES = ['/en/', MATCH, '/en/champions-league/', '/en/premier-league/'];
+// Le scénario inventé (de vrais bars), et une vraie semaine, sans bar (celle du budget de vitesse) : les pages les plus longues.
+const SEMAINE_REELLE = path.join(racine, 'tests', 'donnees', 'semaine-reelle.json');
 let dossier;
 let serveur;
+let dossierReel;
+let serveurReel;
 const portLibre = () => new Promise((resoudre) => {
   const sonde = createServer();
   sonde.listen(0, '127.0.0.1', () => { const { port } = sonde.address(); sonde.close(() => resoudre(port)); });
@@ -21,10 +26,14 @@ test.beforeAll(async () => {
   dossier = mkdtempSync(path.join(tmpdir(), 'anglais-scenes-'));
   await construireLeSiteDExemple(dossier, { rendu: null });
   serveur = await demarrerServeur(await portLibre(), -1, { dossier });
+  dossierReel = mkdtempSync(path.join(tmpdir(), 'anglais-scenes-'));
+  await construireLeSiteDExemple(dossierReel, { source: `scenario:${SEMAINE_REELLE}`, maintenant: Date.parse('2026-12-21T15:30:00Z'), rendu: null });
+  serveurReel = await demarrerServeur(await portLibre(), -1, { dossier: dossierReel });
 });
 test.afterAll(async () => {
   await serveur?.arreter();
-  rmSync(dossier, { recursive: true, force: true });
+  await serveurReel?.arreter();
+  for (const d of [dossier, dossierReel].filter(Boolean)) rmSync(d, { recursive: true, force: true });
 });
 const ouvrir = async (browser, chemin, options = {}) => {
   const contexte = await browser.newContext({ viewport: { width: 390, height: 664 }, locale: 'en-GB', timezoneId: 'Europe/Paris', reducedMotion: 'reduce', ...options });
@@ -121,6 +130,58 @@ test('à l’ordinateur, aucun texte ne touche la ville : 24 px d’air autour d
     expect(touchees, `${largeur} × ${hauteur}`).toEqual([]);
     // Le contrôle voit bien les pièces : le milieu de la ville en est une.
     expect(await onglet.locator('.ville__pieces').evaluate((v) => { const r = v.getBoundingClientRect(); return document.elementsFromPoint(r.left + r.width * 0.3, r.top + r.height * 0.6).some((e) => e.closest('.ville__pieces')); }), `${largeur} × ${hauteur}`).toBe(true);
+    await contexte.close();
+  }
+});
+
+// « Champions League » est le plus long mot du menu : au téléphone, à chaque taille de texte, il tient entier, sans toucher « For bars »,
+// et le titre de la page commence sous le menu, sur un rang comme sur deux.
+test('le menu au téléphone, texte de 100 à 200 % : aucun mot coupé ni couvert, le titre dessous', async ({ browser }) => {
+  test.setTimeout(90_000);
+  for (const largeur of [320, 360, 375, 390, 412, 640]) {
+    for (const chemin of ['/en/', MATCH]) {
+      const { contexte, onglet } = await ouvrir(browser, chemin, { viewport: { width: largeur, height: 800 } });
+      for (const texte of [100, 106, 112, 125, 143, 150, 200]) {
+        await onglet.evaluate((t) => { document.documentElement.style.fontSize = `${t}%`; return new Promise((suite) => { requestAnimationFrame(() => requestAnimationFrame(suite)); }); }, texte);
+        const lu = await onglet.evaluate(() => {
+          const mots = [...document.querySelectorAll('.entete .menu__lien')].map((a) => {
+            const rang = document.createRange();
+            rang.selectNodeContents(a);
+            const r = [...rang.getClientRects()];
+            const cible = a.getBoundingClientRect();
+            return { g: Math.min(...r.map((x) => x.left)), d: Math.max(...r.map((x) => x.right)), h: Math.min(...r.map((x) => x.top)), b: Math.max(...r.map((x) => x.bottom)), large: cible.width, haut: cible.height };
+          });
+          const proches = [];
+          mots.forEach((a, i) => mots.slice(i + 1).forEach((z, j) => { if (a.h < z.b - 1 && z.h < a.b - 1 && Math.max(z.g - a.d, a.g - z.d) < 4) proches.push([i, i + 1 + j]); }));
+          return {
+            combien: mots.length, proches, dehors: mots.filter((m) => m.g < 0 || m.d > innerWidth).length, etroits: mots.filter((m) => m.large < 44 || m.haut < 43.5).length,
+            titreDessous: document.querySelector('h1').getBoundingClientRect().top >= Math.max(...mots.map((m) => m.b)),
+          };
+        });
+        expect(lu, `${chemin} à ${largeur} px, texte à ${texte} %`).toEqual({ combien: 4, proches: [], dehors: 0, etroits: 0, titreDessous: true });
+      }
+      await contexte.close();
+    }
+  }
+});
+
+// Une feuille ouverte sur deux pages : aucune des deux ne reste à moitié vide à côté de l’autre, une vraie semaine sans bar.
+test('à l’ordinateur, deux pages côte à côte se finissent presque ensemble', async ({ browser }) => {
+  for (const chemin of ['/en/', '/en/premier-league/', '/en/champions-league/']) {
+    const contexte = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const onglet = await contexte.newPage();
+    await onglet.goto(`${serveurReel.adresse}${chemin}`);
+    await onglet.evaluate(() => document.fonts.ready);
+    const pages = await onglet.locator('.feuille__page').evaluateAll((liste) => liste.map((page) => {
+      const r = [...page.children].map((e) => e.getBoundingClientRect()).filter((b) => b.height);
+      return Math.max(...r.map((b) => b.bottom)) - Math.min(...r.map((b) => b.top));
+    }));
+    expect(pages.length % 2, chemin).toBe(0);
+    expect(pages.length, chemin).toBeGreaterThanOrEqual(2);
+    for (let i = 0; i < pages.length; i += 2) {
+      const [gauche, droite] = pages.slice(i, i + 2).map(Math.round);
+      expect(Math.min(gauche, droite) / Math.max(gauche, droite), `${chemin}, rangée ${i / 2 + 1} : ${gauche} px à gauche, ${droite} px à droite`).toBeGreaterThan(0.75);
+    }
     await contexte.close();
   }
 });

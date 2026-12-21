@@ -44,22 +44,23 @@ body > .pied { position: relative; z-index: 2; }
    --d : le rond du sous-bock, un ruban de bois au-dessus de la hampe ; --tete : la hauteur de l’en-tête, sans script. */
 @media (max-width: 359.98px) { :root { --tete: 160px; } }
 @media (min-width: 720px) and (max-width: 959.98px) { :root { --tete: 146px; } }
-.ici { --vh: 1vh; --bas: calc(214px + 40vw); --f: min(74vw, max(24 * var(--vh), (100 * var(--vh) - var(--tete, 109px) - var(--bas)) / 1.245)); --d: calc(var(--f) * 0.63); --creme: #F1E7D3; position: relative; isolation: isolate; overflow: clip; padding: calc(max(10px, env(safe-area-inset-top)) + var(--tete, 109px) + 10px) var(--marge) 18px; }
+.ici { --vh: 1vh; --bas: calc(214px + 40vw); --f: min(74vw, max(var(--moins, 24) * var(--vh), (100 * var(--vh) - var(--tete, 109px) - var(--bas)) / 1.245)); --d: calc(var(--f) * 0.63); --creme: #F1E7D3; position: relative; isolation: isolate; overflow: clip; padding: calc(max(10px, env(safe-area-inset-top)) + var(--tete, 109px) + 10px) var(--marge) 18px; }
 /* Étroit, une ligne de plus. Trop bas, les affiches s’arrêtent sous leurs noms : une heure n’est jamais coupée. */
 @media (max-width: 375.98px) { .ici { --bas: calc(280px + 40vw); } }
-@media (max-height: 743.98px), (max-width: 375.98px) and (max-height: 771.98px) { .ici { --bas: 276px; } }
+@media (min-width: 600px) { .ici { --bas: calc(206px + 23vw); } }
+@media (max-height: 743.98px), (max-width: 375.98px) and (max-height: 771.98px) { .ici { --bas: 276px; --moins: 32; } }
 @supports (height: 1svh) { .ici { --vh: 1svh; } }
 /* La table (deux planches qui se répètent), sous une seule lampe ; la nuit gagne les bords. */
 .ici { --bois: url(/img/carton/table.webp); --planche: clamp(480px, 66vw, 960px); }
 @supports (background-image: image-set(url(/img/carton/table.avif) type("image/avif"))) { .ici { --bois: image-set(url(/img/carton/table.avif) type("image/avif"), url(/img/carton/table.webp) type("image/webp")); } }
-.ici::before { content: ""; position: absolute; inset: 0; z-index: -2; background: linear-gradient(rgba(10, 11, 16, 0) calc(100% - 190px), var(--nuit) calc(100% - 20px)), radial-gradient(78vw 62vw at 62% calc(var(--tete, 109px) + var(--f) * 0.3), rgba(255, 208, 150, 0.27), rgba(255, 208, 150, 0)), radial-gradient(150vw 1150px at 58% calc(var(--tete, 109px) + var(--f) * 0.36), rgba(10, 11, 16, 0) 12%, rgba(10, 11, 16, 0.44) 46%, rgba(10, 11, 16, 0.62) 72%, rgba(10, 11, 16, 0.86) 100%), var(--bois) 40% -34px / var(--planche) auto, var(--nuit); }
+.ici::before { content: ""; position: absolute; inset: 0; z-index: -2; background: linear-gradient(rgba(10, 11, 16, 0) calc(100% - 190px), var(--nuit) calc(100% - 20px)), radial-gradient(78vw 62vw at 62% calc(var(--tete, 109px) + var(--f) * 0.3), rgba(255, 208, 150, 0.24), rgba(255, 208, 150, 0)), radial-gradient(150vw 1150px at 58% calc(var(--tete, 109px) + var(--f) * 0.36), rgba(10, 11, 16, 0) 12%, rgba(10, 11, 16, 0.44) 46%, rgba(10, 11, 16, 0.62) 72%, rgba(10, 11, 16, 0.86) 100%), var(--bois) 40% -34px / var(--planche) auto, var(--nuit); }
 /* Sous les mots, la lumière baisse encore : chacun se lit à 4,5:1 sur le bois. */
 .ici::after { content: ""; position: absolute; inset: calc(var(--tete, 109px) + var(--f) * 1.18) 0 auto; z-index: -1; height: 300px; background: linear-gradient(rgba(10, 11, 16, 0), rgba(10, 11, 16, 0.5) 60px, rgba(10, 11, 16, 0.5) 190px, rgba(10, 11, 16, 0)); }
 /* Le titre ne dit que ses deux morceaux ; le sous-bock est à côté de lui, dans la même case : ses mots n’entrent pas dans le h1. */
 .ici__titre { display: grid; height: calc(var(--f) * 1.245); margin: -14px 0 0; font-weight: 800; }
 .ici__titre h1 { display: grid; margin: 0; font-size: inherit; font-weight: 800; }
 .ici__titre > *, .ici__titre h1 > * { grid-area: 1 / 1; }
-.ici__question { align-self: start; justify-self: start; max-width: 5.4em; margin-top: calc(var(--f) * 0.175); font-size: max(1.0625rem, var(--f) * 0.096); font-variation-settings: "opsz" 48; line-height: 1.05; font-weight: 700; letter-spacing: -0.02em; }
+.ici__question { align-self: start; justify-self: start; max-width: 5.4em; margin-top: calc(var(--f) * 0.175); font-size: max(1rem, var(--f) * 0.092); font-variation-settings: "opsz" 48; line-height: 1.05; font-weight: 700; letter-spacing: -0.02em; }
 /* Le « i » laisse son point au sous-bock. Sa ligne a la hauteur d’une capitale. Peint : la crème du carton, le fil du bois au travers. */
 .ici__reponse { align-self: end; color: var(--creme); opacity: 0.94; white-space: nowrap; margin-left: calc(var(--x, 0px) - 0.04em); font-size: var(--f); line-height: 0.66; letter-spacing: -0.03em; clip-path: polygon(-1em -1em, 0.5em -1em, 0.5em 0.113em, 2em 0.113em, 2em 1em, -1em 1em); }
 .ici__objet { position: relative; align-self: start; width: calc(var(--d) / 0.834); aspect-ratio: 1; margin: calc(var(--d) * -0.0276) 0 0 calc(var(--x, 0px) + var(--f) * 0.7985 - var(--d) * 0.5995); }
@@ -199,7 +200,7 @@ body > .pied { position: relative; z-index: 2; }
 .ecran:not([src]) { visibility: hidden; }
 
 /* 3. Après 21:00, la page continue sur le papier du programme. */
-.souvenir, .patron, .portes { --papier: #FAF7F1; --texte: #0A0B10; --texte-doux: rgba(10, 11, 16, 0.72); --texte-discret: rgba(10, 11, 16, 0.66); --texte-doux-scene: rgba(10, 11, 16, 0.76); --erreur: #B3261E; --focus: #0A0B10; --goutte: #0A0B10; --blanc-nuit: #FFFFFF; position: relative; z-index: 2; width: min(100% - 10px, 1240px); margin: 0 auto; padding-inline: calc(var(--marge) - 5px); background: linear-gradient(rgba(250, 247, 241, 0.945), rgba(250, 247, 241, 0.945)), url(/img/carton/grain.svg) 0 0 / 130px, var(--papier); color: var(--texte); color-scheme: light; }
+.souvenir, .patron, .portes { --papier: #FAF7F1; --texte: #0A0B10; --texte-doux: rgba(10, 11, 16, 0.72); --texte-discret: rgba(10, 11, 16, 0.66); --texte-doux-scene: rgba(10, 11, 16, 0.76); --erreur: #B42318; --focus: #0A0B10; --goutte: #0A0B10; --blanc-nuit: #FFFFFF; position: relative; z-index: 2; width: min(100% - 10px, 1240px); margin: 0 auto; padding-inline: calc(var(--marge) - 5px); background: linear-gradient(rgba(250, 247, 241, 0.945), rgba(250, 247, 241, 0.945)), url(/img/carton/grain.svg) 0 0 / 130px, var(--papier); color: var(--texte); color-scheme: light; }
 .souvenir { display: grid; gap: 30px; padding-top: 40px; padding-bottom: 44px; border-radius: 2px 2px 0 0; box-shadow: 0 -1px 0 #FFFFFF, 0 -12px 34px rgba(0, 0, 0, 0.55); }
 .souvenir__mots { min-width: 0; }
 /* Sur le papier, une étiquette et un bouton de film sont imprimés, pas posés sur une pastille de nuit. */
@@ -214,11 +215,14 @@ body > .pied { position: relative; z-index: 2; }
 .souvenir .attente .attente__etiquette { margin-top: 22px; }
 .souvenir .attente__options { gap: 8px; }
 .souvenir .attente__ville span { min-width: 46px; min-height: 46px; padding: 0 13px; border: 1.5px solid var(--texte); border-radius: 4px; background: none; color: var(--texte); font-size: 1rem; }
-.souvenir .attente__ville input:checked + span { background: #FFFFFF; box-shadow: inset 0 0 0 1.5px var(--texte); }
+.souvenir .attente__ville input:checked + span { border-color: var(--texte); background: #FFFFFF; box-shadow: inset 0 0 0 1.5px var(--texte); }
 .souvenir .attente__ligne { display: flex; flex-direction: column; gap: 14px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
 .souvenir .attente__champ { height: auto; min-height: 54px; padding: 0 2px; border: 0; border-bottom: 2px solid var(--texte); border-radius: 0; background: none; font-size: 1.375rem; font-weight: 600; }
 .souvenir .attente__ligne:has(.attente__champ:focus-visible) { outline: none; }
 .souvenir .attente__champ:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+/* Une adresse refusée : un bord entier, sans rien déplacer ; en contraste élevé, il se reconnaît à ses tirets. */
+.souvenir .attente__champ[aria-invalid="true"] { padding: 0; border: 2px solid var(--erreur); }
+@media (forced-colors: active) { .souvenir .attente__champ { border: 1px solid; } .souvenir .attente__champ[aria-invalid="true"] { border: 3px dashed CanvasText; } }
 .souvenir .attente__bouton { height: auto; min-height: 56px; padding: 8px 30px; border-radius: 4px; background: var(--texte); color: #FFFFFF; font-size: 1.125rem; font-weight: 800; }
 .souvenir .attente__bouton:hover { background: #23262F; }
 .souvenir .attente :is(.attente__plateformes, .attente__note, .attente__date) { margin: 14px 0 0; }

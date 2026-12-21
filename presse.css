@@ -108,11 +108,11 @@
 .planche ul { display: contents; }
 .ecran, .ecran figure { display: contents; }
 /* Un écran au plus large de ce que ses fichiers permettent : net, à toute taille de texte. */
-.ecran__pose { order: 1; max-width: 141px; margin-bottom: 24px; }
+.ecran__pose { order: 1; max-width: max(141px, 5.25rem); margin-bottom: 24px; }
 .presse__autre-format { order: 1; align-self: start; margin: 0; font-size: 0.9375rem; line-height: 1.4; }
 .ecran figcaption { order: 2; grid-column: 1 / -1; }
 .ecran:first-child .prise { border-top: 1.5px solid; }
-.ecran .telephone { max-width: none; padding: 4px; border-radius: 18px; }
+.ecran .telephone { max-width: 141px; padding: 4px; border-radius: 18px; }
 .ecran .telephone__ecran { border-radius: 15px; }
 /* L’étiquette : la bande de carton de la photo, posée sous le téléphone. */
 .ecran .exemple { position: static; display: block; margin-top: 9px; padding: 5px 2px 6px; border-radius: 1.5px; background: var(--carton); box-shadow: 0 1px 0 #D2C5A8, 0 2.5px 0 var(--tranche), 0 7px 10px rgba(0, 0, 0, 0.6); color: var(--nuit); font-size: 0.75rem; font-stretch: 88%; line-height: 1.15; text-align: center; }
@@ -123,7 +123,7 @@
 /* Le film : la carte de la photo, à toucher ; ses lignes, et ses mots. */
 .presse .presse__film { margin-top: 84px; }
 .presse__film-droits { margin: 12px 0 0; font-weight: 700; }
-.film-pose { display: grid; justify-items: center; margin: 34px 0 38px; }
+.film-pose { display: grid; align-items: start; align-self: start; justify-items: center; margin: 34px 0 38px; }
 .film-carte { display: flex; flex-direction: column; width: min(100%, 264px); aspect-ratio: 600 / 1140; padding: 5.4% 5.2% 3.4%; background: url(/img/carton/carte-haute.webp) 0 0 / 100% 100%; background-image: image-set(url(/img/carton/carte-haute.avif) type("image/avif"), url(/img/carton/carte-haute.webp) type("image/webp")); filter: drop-shadow(0 3px 2px rgba(3, 3, 5, 0.7)) drop-shadow(6px 26px 20px rgba(3, 3, 5, 0.75)); text-decoration: none; transform: rotate(1.4deg); }
 .nappe .film-carte { color: var(--nuit); }
 .film-carte :is(img, video) { display: block; width: 100%; height: auto; border-radius: 2px; }
@@ -256,7 +256,7 @@
   .planche::before { top: 250px; width: 148%; height: 1040px; }
   .ecran__pose { max-width: none; }
   .ecran figcaption { grid-column: auto; }
-  .ecran .telephone { padding: 6px; border-radius: 30px; }
+  .ecran .telephone { max-width: none; padding: 6px; border-radius: 30px; }
   .ecran .telephone__ecran { border-radius: 25px; }
   .ecran .exemple { padding-block: 6px 7px; font-size: 0.8125rem; font-stretch: 100%; }
   .prise--ecran { height: 100%; grid-template-columns: minmax(0, 1fr) 14px; grid-template-rows: auto 1fr auto; align-items: start; border-block: 1.5px solid; }
@@ -273,7 +273,6 @@
   .icone { width: 6.5rem; margin-bottom: 14px; }
   .planche { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ecran__pose { max-width: none; }
-  .ecran .telephone { max-width: 141px; }
   .ecran .exemple { width: fit-content; max-width: 100%; padding-inline: 8px; font-size: min(0.75rem, 6cqi); }
   .prise, .film__texte summary { grid-template-columns: minmax(0, 1fr) 14px; }
   .prise small { grid-area: auto / 1; text-align: left; }

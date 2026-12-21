@@ -146,3 +146,94 @@ test('au clavier, dans l’ordre de la page : chaque objet du kit dit son nom, p
   expect(auTelephone).toEqual([...auTelephone].sort((x, y) => x - y));
   expect(hauts).toHaveLength(6);
 });
+
+// Le contour du focus, à 3:1 sur le fond de l’élément qui le porte, et 44 px pour chaque action hors d’une phrase.
+for (const largeur of [390, 1280]) {
+  test(`à ${largeur} px : au clavier, chaque contour du focus fait 2 px et se voit à 3:1 ; chaque action se touche sur 44 px`, async ({ page }) => {
+    await ouvrir(page, PAGE, largeur);
+    const lireLArret = () => {
+      const actif = document.activeElement;
+      if (!actif || actif === document.body) return null;
+      const lire = (css) => { const [r, v, b, a = 1] = css.match(/[\d.]+/g).map(Number); return { r, v, b, a }; };
+      const lum = ({ r, v, b }) => [r, v, b].map((c) => c / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
+      let fond = { r: 255, v: 255, b: 255 };
+      for (let e = actif.parentElement; e; e = e.parentElement) { const f = lire(getComputedStyle(e).backgroundColor); if (f.a === 1) { fond = f; break; } }
+      const s = getComputedStyle(actif);
+      const [clair, sombre] = [lum(lire(s.outlineColor)), lum(fond)].sort((x, y) => y - x);
+      return { quoi: `${actif.tagName} « ${actif.textContent.replace(/\s+/g, ' ').trim().slice(0, 40)} »`, contour: s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2, rapport: (clair + 0.05) / (sombre + 0.05) };
+    };
+    const arrets = [];
+    for (let i = 0; i < 90; i += 1) {
+      await page.keyboard.press('Tab');
+      const arret = await page.evaluate(lireLArret);
+      if (!arret) break;
+      arrets.push(arret);
+    }
+    expect(arrets.length).toBeGreaterThan(35);
+    expect(arrets.filter((a) => !a.contour).map((a) => a.quoi), 'un arrêt sans contour').toEqual([]);
+    expect(arrets.filter((a) => a.rapport < 3).map((a) => `${a.quoi} : ${a.rapport.toFixed(2)}:1`)).toEqual([]);
+    const petites = await page.evaluate(() => {
+      const mots = (e) => e.textContent.replace(/[\s  ]+/g, ' ').trim();
+      return [...document.querySelectorAll('main a[href], main button, main summary')].filter((e) => e.checkVisibility({ visibilityProperty: true })).filter((e) => {
+        const r = e.getBoundingClientRect();
+        const dansUnePhrase = getComputedStyle(e).display === 'inline' && mots(e.parentElement) !== mots(e);
+        return !dansUnePhrase && Math.min(r.height, r.width) < 43.5;
+      }).map((e) => `${mots(e).slice(0, 40)} : ${Math.round(e.getBoundingClientRect().width)} × ${Math.round(e.getBoundingClientRect().height)} px`);
+    });
+    expect(petites).toEqual([]);
+  });
+}
+
+// Le premier écran d’un téléphone, mesuré : le kit, « Écrire pour la presse » entier ; et, dès 360 px de large, l’adresse. Au
+// téléphone comme à l’ordinateur, un journaliste a de quoi écrire sans défiler.
+for (const [largeur, hauteur, adresse] of [[320, 568, false], [360, 640, true], [375, 667, true], [390, 844, true], [393, 659, true], [430, 739, true], [768, 1024, true], [1280, 720, true], [1440, 900, true]]) {
+  test(`à ${largeur} × ${hauteur} : le premier écran montre le kit et « Écrire pour la presse »${adresse ? ', et l’adresse à qui écrire' : ''}`, async ({ page }) => {
+    await ouvrir(page, PAGE, largeur, hauteur);
+    const bas = async (selecteur) => { const r = await page.locator(selecteur).first().boundingBox(); return r.y + r.height; };
+    expect(await bas('.scene__bouton')).toBeLessThanOrEqual(hauteur);
+    expect(await bas('.scene__autre')).toBeLessThanOrEqual(hauteur);
+    if (adresse) expect(await bas('.feuille__tete a')).toBeLessThanOrEqual(hauteur);
+    // Le kit garde une vraie place : au moins 70 % de la largeur du téléphone, ou la moitié d’un écran couché.
+    const kit = await page.locator('.kit').boundingBox();
+    expect(kit.width).toBeGreaterThanOrEqual(largeur < 600 ? largeur * 0.7 : largeur * 0.5);
+  });
+}
+
+// Les deux gestes de l’ouverture ne se touchent jamais : le bouton d’abord, le partenariat à côté ou dessous, 12 px d’air ou plus
+// côte à côte, chacun entier dans l’écran. De 320 à 1 440 px, texte à 100 et 200 %.
+test('de 320 à 1 440 px, texte à 100 et 200 % : « Écrire pour la presse » puis le partenariat, à côté ou dessous, jamais l’un sur l’autre', async ({ page }) => {
+  test.setTimeout(120_000);
+  await ouvrir(page, PAGE, 320);
+  const fautes = [];
+  for (const pourcent of [100, 200]) {
+    await agrandir(page, pourcent);
+    for (let largeur = 320; largeur <= 1440; largeur += 8) {
+      await page.setViewportSize({ width: largeur, height: 900 });
+      const [a, b] = await page.evaluate(() => ['.scene__bouton', '.scene__autre'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return { g: r.left, h: r.top, d: r.right, b: r.bottom }; }));
+      const aCote = b.g >= a.d + 11.5 && b.h < a.b;
+      const dessous = b.h >= a.b;
+      if (!(aCote || dessous) || b.d > largeur || a.d > largeur) fautes.push(`${largeur} px, ${pourcent} % : ${JSON.stringify([a, b])}`);
+    }
+  }
+  expect(fautes).toEqual([]);
+});
+
+const TEXTE_AGRANDI = [[[320, 336, 344, 360], [200]], [[375, 390, 412], [150, 200]], [[600, 768], [150, 200]], [[900, 960, 1024], [125, 200]], [[1280, 1440], [125, 150, 200]], [[1728, 1920, 2560], [150, 200]]];
+for (const [largeurs, pourcents] of [[[320, 360, 390, 600, 768, 900, 1024, 1280, 1440, 1920], [100]], ...TEXTE_AGRANDI]) {
+  test(`à ${largeurs.join(', ')} px, texte à ${pourcents.join(', ')} % : rien ne sort de l’écran, aucun mot coupé, chaque étiquette garde son texte`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await ouvrir(page, PAGE, largeurs[0], 700);
+    await page.evaluate(() => { document.querySelector('#film-texte').open = true; });
+    for (const largeur of largeurs) for (const pourcent of pourcents) {
+      const ici = `${largeur} px, ${pourcent} %`;
+      await page.setViewportSize({ width: largeur, height: 700 });
+      await agrandir(page, pourcent);
+      const lu = await page.evaluate(lireLaMiseEnPage);
+      expect(lu.dehors, ici).toEqual([]);
+      expect(lu.defile, `${ici} : la page défile de côté`).toBe(false);
+      expect(lu.signes, ici).toBeGreaterThan(3000);
+      expect(lu.coupes, `${ici} : des mots coupés`).toEqual([]);
+      expect(lu.etiquettes, ici).toEqual([0, 0, 0, 0, 0]);
+    }
+  });
+}

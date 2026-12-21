@@ -50,8 +50,7 @@
 .presse .chap h2 { font-size: min(clamp(2rem, 9vw, 3.25rem), 15.5cqi); }
 .presse .nappe__titre { font-size: min(clamp(2.375rem, 10.6vw, 4.5rem), 15.5cqi); font-stretch: 100%; font-variation-settings: normal; line-height: 0.98; letter-spacing: -0.03em; text-wrap: balance; }
 .presse .feuille__tete + .feuille__page > .chap:first-child { padding-top: 22px; }
-.presse .feuille__tete + .feuille__page > .chap:first-child h2, .presse .feuille__tete + .feuille__page + .feuille__page > .chap:first-child h2 { padding-top: 0; }
-.presse .feuille__tete + .feuille__page > .chap:first-child h2 { border-top: 0; }
+.presse .feuille__tete + .feuille__page > .chap:first-child h2 { padding-top: 0; border-top: 0; }
 .presse h3 { letter-spacing: -0.02em; }
 
 /* La fiche : les questions d’un article, en très grand ; la réponse à côté. */
@@ -233,6 +232,7 @@
   .presse .feuille [id] { scroll-margin-top: 72px; }
 
   .presse .feuille__tete + .feuille__page + .feuille__page > .chap:first-child { padding-top: 22px; }
+  .presse .feuille__tete + .feuille__page + .feuille__page > .chap:first-child h2 { padding-top: 0; }
   .presse .feuille__page + .feuille__page + .feuille__page > .chap:first-child { padding-top: 72px; }
   .presse .feuille__page + .feuille__page + .feuille__page > .chap:first-child h2 { padding-top: 18px; border-top: 4px solid var(--nuit); }
   .presse .refus li { display: block; padding: 20px 0 22px; }

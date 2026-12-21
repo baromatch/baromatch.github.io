@@ -258,6 +258,43 @@ test('la feuille : le jour en grand, puis « Partager », l’agenda, les bars o
   niveaux.forEach((n, i) => { if (i) expect(n - niveaux[i - 1]).toBeLessThanOrEqual(1); });
 });
 
+// « Imprimer l’affiche de ce match » (partage.js, match.css) : l’affiche seule, sur une feuille en A4 et en A3, « Ici. », le jour, et
+// rien d’autre de la page ; après, la page redevient elle-même. Un match déjà commencé quand on l’imprime garde ses deux encres.
+test('l’affiche seule s’imprime sur une feuille, en A4 et en A3, avec « Ici. » et le jour ; puis la page redevient elle-même', async ({ page: onglet }) => {
+  test.setTimeout(90_000);
+  await onglet.setViewportSize({ width: 1280, height: 900 });
+  for (const { chemin, quand } of [ETATS[1], ETATS[4]]) {
+    await onglet.goto(`${cas.serveur.adresse}${chemin}`);
+    await onglet.evaluate(() => { window.imprime = 0; window.print = () => { window.imprime += 1; }; });
+    const imprimer = async () => { await onglet.getByRole('button', { name: 'Imprimer l’affiche de ce match' }).click(); await expect(onglet.locator('html')).toHaveClass(/imprime-l-affiche/); };
+    for (const [i, format] of ['A4', 'A3'].entries()) {
+      await imprimer();
+      expect(await onglet.evaluate(() => window.imprime)).toBe(i + 1);
+      const pdf = (await onglet.pdf({ format, printBackground: true })).toString('latin1');
+      expect(pdf.match(/\/Type\s*\/Page(?!s)/g), `${chemin} en ${format}`).toHaveLength(1);
+      // Imprimée (« afterprint »), la page redevient elle-même.
+      await expect(onglet.locator('html')).not.toHaveClass(/imprime-l-affiche/);
+    }
+    await imprimer();
+    await onglet.emulateMedia({ media: 'print' });
+    await onglet.setViewportSize({ width: 718, height: 1047 }); // une feuille A4, marges de 10 mm déduites
+    // Ce qui reste de la page : les deux noms, l’heure, le jour. Rien d’autre ne se voit.
+    const vus = await onglet.evaluate(() => [...document.querySelectorAll('body *')].filter((x) => !x.closest('svg') && x.checkVisibility() && !x.classList.contains('visuellement-cache') && [...x.childNodes].some((n) => n.nodeType === 3 && n.data.trim())).map((x) => x.textContent.trim()));
+    expect(vus.at(-1)).toBe(quand);
+    expect(vus.slice(0, -1).join(' ')).toBe((await onglet.locator('h1 .nom > span').allTextContents()).join(' '));
+    const affiche = await onglet.locator('.scene .belle').boundingBox();
+    expect([Math.round(affiche.x), Math.round(affiche.y), Math.round(affiche.width)]).toEqual([0, 0, 718]);
+    const dessous = await onglet.locator('.scene__quand').evaluate((x) => ({ haut: x.getBoundingClientRect().top, bas: x.getBoundingClientRect().bottom, ici: getComputedStyle(x, '::before').content }));
+    expect(dessous.haut).toBeGreaterThanOrEqual(affiche.y + affiche.height - 1);
+    expect(dessous.bas).toBeLessThanOrEqual(1047);
+    expect(dessous.ici).toBe('"Ici."');
+    await onglet.locator('.scene').evaluate((x) => x.classList.add('eclipse'));
+    expect(await onglet.locator('.scene .plaque--a').evaluate((x) => getComputedStyle(x).opacity)).toBe('1');
+    await onglet.emulateMedia({ media: 'screen' });
+    await onglet.setViewportSize({ width: 1280, height: 900 });
+  }
+});
+
 // ---------- Le fil, en tête de la feuille ----------
 
 const chevauchent = (a, b) => a.gauche < b.droite - 0.5 && b.gauche < a.droite - 0.5 && a.haut < b.bas - 0.5 && b.haut < a.bas - 0.5;

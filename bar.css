@@ -1,5 +1,15 @@
 /* La page d’un bar (generateur/bar.mjs), après carton.css et programme.css : la devanture en carton la nuit, son nom sur
    l’enseigne, l’affiche du prochain match dans la vitrine ; puis les soirées sur le papier. */
+/* Le badge pour le site du bar */
+.regarder-badge { margin-top: 18px; border-block: 1.5px solid var(--nuit); }
+.regarder-badge summary { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 12px 0; font-size: 1.1875rem; font-weight: 750; line-height: 1.2; letter-spacing: -0.015em; list-style: none; cursor: pointer; }
+.regarder-badge summary::-webkit-details-marker { display: none; }
+.regarder-badge summary::after { content: ""; flex: none; width: 18px; height: 18px; margin-left: auto; background: linear-gradient(currentColor, currentColor) 50% / 100% 2.5px no-repeat, linear-gradient(currentColor, currentColor) 50% / 2.5px 100% no-repeat; }
+.regarder-badge[open] > summary::after { background-size: 100% 2.5px, 0 0; }
+.regarder-badge__image { height: auto; margin: 16px 0; }
+.regarder-badge__etiquette { display: block; margin-bottom: 6px; font-weight: 700; }
+.regarder-badge__code { width: 100%; margin-bottom: 18px; padding: 10px 12px; border: 1.5px solid var(--nuit); border-radius: 0; background: #FFFFFF; color: var(--nuit); font: 0.8125rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; field-sizing: content; resize: vertical; }
+@media (forced-colors: active) { .regarder-badge summary::after { forced-color-adjust: none; color: CanvasText; } }
 
 /* ---------- La scène ---------- */
 .bar__tete { margin-top: 6px; }

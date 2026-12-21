@@ -5,6 +5,15 @@
    la porte est ouverte et rien ne bouge. Le mouvement vient après, en transform et opacity seulement.
    La page est un conteneur : ses seuils sont en rem, ils suivent la taille du texte (tests/pages-du-jour.spec.mjs).
    Repère des images : celui de la caméra, 1400 × 1120 ; le milieu de la porte est à 47,52 % et 47,5 %, son seuil à 64 %. */
+/* Des colonnes réglées (elles étaient dans carton.css, une seule page les a). */
+.trois { display: grid; margin: 34px 0 0; padding: 0; list-style: none; }
+.trois > li { padding: 16px 0 22px; border-top: 1.5px solid var(--nuit); }
+.trois h3 { margin: 0 0 6px; font-size: 1.5rem; font-weight: 800; font-stretch: 90%; line-height: 1.08; letter-spacing: -0.025em; text-wrap: balance; }
+.trois p { margin: 0; color: var(--texte-doux); text-wrap: pretty; }
+@media (min-width: 900px) {
+  .trois:not(.trois--deux) { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 32px; margin-top: 64px; }
+  .trois--deux { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+}
 
 .carton .entete { position: static; }
 .apropos { container: apropos / inline-size; }

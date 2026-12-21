@@ -1,5 +1,16 @@
 /* Les villes (generateur/villes.mjs, quartiers.mjs, ville-en-carton.mjs) : Paris en carton, qu’on touche ; un arrondissement, dans la
    main ; le sous-bock d’une ville. Après carton.css et programme.css. */
+/* Le guide, les questions */
+.regarder-guide p { max-width: 40rem; margin: 16px 0 0; font-size: 1.125rem; line-height: 1.5; }
+.regarder-faq details { border-top: 1px solid var(--filet); }
+.regarder-faq details:first-of-type { margin-top: 18px; border-top: 1.5px solid var(--nuit); }
+.regarder-faq details:last-of-type { border-bottom: 1.5px solid var(--nuit); }
+.regarder-faq summary { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 12px 0; font-size: 1.1875rem; font-weight: 750; line-height: 1.2; letter-spacing: -0.015em; list-style: none; cursor: pointer; }
+.regarder-faq summary::-webkit-details-marker { display: none; }
+.regarder-faq summary::after { content: ""; flex: none; width: 18px; height: 18px; margin-left: auto; background: linear-gradient(currentColor, currentColor) 50% / 100% 2.5px no-repeat, linear-gradient(currentColor, currentColor) 50% / 2.5px 100% no-repeat; }
+.regarder-faq details[open] > summary::after { background-size: 100% 2.5px, 0 0; }
+.regarder-faq details p { max-width: 40rem; margin: 0 0 18px; color: var(--texte-doux); }
+@media (forced-colors: active) { .regarder-faq summary::after { forced-color-adjust: none; color: CanvasText; } }
 
 /* ---------- Le plan qu’on touche : vingt pièces, vingt liens ---------- */
 .ville { position: relative; aspect-ratio: 1000 / 826.7; }

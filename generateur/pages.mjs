@@ -27,7 +27,7 @@ import { clubsDesPages } from './clubs.mjs';
 import { quandOuTableau, sousBockDuTableau, tableauPossible } from './tableau.mjs';
 import { TEXTES_SUIVRE, cheminDeLaCompetition, clubAvecBars, competitionAvecBars, lienDeLaCompetition, lienDuClub, sectionDesPagesSuivies } from './suivre.mjs';
 import { chapitre, feuille, motsDeLaScene, rangDuMatch, scene, titreEnLignes } from './scene.mjs';
-import { afficheDuJour, enChapitre, enPli, FEUILLE_DE_LA_SEMAINE, joursSansMatch, lignesDuJour, nappeDeLAffiche, parClubEtCompetition, parJour, piles, PLANCHE_DES_TOURS, plis, premierDuGrandJour, titreDuJour, versWhatsApp } from './semaine.mjs';
+import { afficheDuJour, depuisSonDebut, enChapitre, enPli, FEUILLE_DE_LA_SEMAINE, joursSansMatch, lignesDuJour, nappeDeLAffiche, parClubEtCompetition, parJour, piles, PLANCHE_DES_TOURS, plis, premierDuGrandJour, titreDuJour, versWhatsApp } from './semaine.mjs';
 import { corpsDeLaVille, corpsDesVilles, FEUILLE_DE_LA_VILLE } from './villes.mjs';
 
 export const FENETRE_MS = 14 * JOUR_MS;
@@ -276,8 +276,10 @@ export const fabriquerLesPages = ({
     const indexable = donnees.bars.length >= SEUILS.barsPourLaSemaine;
     // Chaque liste est sous le titre de son jour : la ligne ne donne que l’heure. Un match reporté ou annulé dit son statut à la
     // place de ses bars ; la ligne entière mène à la page du match, qui a ses bars : ici, leur compte seulement.
-    const ligne = (m) => rangDuMatch(m, { avecPage: aUnePage(m), sousUnJour: true, suite: statutDuMatch(m, textes) || (sansAucunBar ? ''
+    const rang = (m) => rangDuMatch(m, { avecPage: aUnePage(m), sousUnJour: true, suite: statutDuMatch(m, textes) || (sansAucunBar ? ''
       : m.soirees.length ? ` <b class="rang__bars">${e(compteDesBars(m.soirees))}</b>` : ` · <span class="regarder-compte">${e(t.pasDeBar)}</span>`) });
+    // Un match commencé le dit : « Commencé à 21:00 ».
+    const ligne = (m) => (!m.statut && m.heureConfirmee && m.debut <= maintenant ? depuisSonDebut(rang(m), textes.ceSoir.scene.commence) : rang(m));
     const [ceSoir, ...suivants] = semaine;
     // Le premier bloc : « Aujourd’hui, vendredi 23 octobre » avant 17 h, « Ce soir, … » ensuite ; quand tous les matchs
     // du jour ont commencé depuis plus de trois heures, « Fini pour ce soir », et la suite commence au lendemain.
@@ -405,7 +407,7 @@ ${enPli(commentCaMarche(textes, marque))}
       titre: remplir(textes.ville.titre, { ville: nomVille }), textes, marque, clubs: contenu.clubs, clesAvecBars, faq, fil: fil(etapes), quandCourt,
       groupes: grouperParLieu(ville.bars, (b) => b), aVenir, aUnePage, clubsAvecPage, lienCeSoir,
       // Ses clubs, chacun vers sa page : « Les matchs du PSG ».
-      pagesDesClubs: (ville.guide?.clubs ?? []).map(laPageDuClub).filter(Boolean),
+      pagesDesClubs: (ville.guide?.clubs ?? []).map((cle) => laPageDuClub(cle)).filter(Boolean),
       // Ses arrondissements, chacun vers sa page (Paris : quartiers.mjs ; rien pour une autre ville).
       arrondissements: sectionDesArrondissements({ donnees, ville }) ?? '', ...arrondissementsDe({ donnees, ville }),
     });

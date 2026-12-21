@@ -193,7 +193,7 @@ html.grand .ici__exemple span { display: none; }
 .patron__liens { display: flex; flex-wrap: wrap; gap: 2px 24px; margin: 14px 0 0; }
 .appli--porte { width: min(220px, 60vw); justify-self: center; perspective: 900px; }
 .appli--porte .telephone { transform: rotateY(-14deg) rotateX(5deg) rotate(2deg); transform-origin: 30% 50%; }
-.appli--porte .telephone__ecran { aspect-ratio: 300 / 388; }
+.appli--porte .telephone__ecran { aspect-ratio: 300 / 450; }
 
 /* 4. La porte des partenaires. */
 .portes { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; margin: 0; padding: 22px var(--marge) 40px; border-top: 1px solid rgba(247, 247, 249, 0.12); font-size: 0.9375rem; color: var(--texte-doux-scene); }

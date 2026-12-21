@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- La page des bars en anglais : la même page, le même formulaire, le même serveur que pour-les-bars.html (tests/for-bars-en.spec.mjs). Le style du premier écran est le sien, plus une règle (sans la salle en 3D), son empreinte est dans la politique. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-CKlhcE//YO9kustiMBlGN0AD6WhU3AuvfV2GIyHZFXU='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-527ZyjISaerRFcjaLitzc4nIVh2qNaR32Z3G6qYeubs='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>Match nights, your bar on Baromatch — For bars</title>
 <meta name="description" content="Baromatch shows your bar to fans looking for where to watch the match, and holds their places. Free while we launch. Request to join.">
 <meta name="robots" content="max-image-preview:large">
@@ -41,12 +41,12 @@
   .capsule:active, .pour-bars .panier__envoyer:not([aria-disabled="true"]):active:active { transform: scale(0.96); }
 }
 .capsule--verre { background: var(--verre-fort); color: var(--texte); box-shadow: inset 0 0 0 1px var(--verre-bord-fort); }
+:where(.carte-formulaire) :is(.capsule, .panier__envoyer):not(.capsule--verre) { min-height: 52px; background: var(--nuit); color: #F7F7F9; }
+.bandeau .bandeau__action { min-height: 52px; padding: 0 18px; font-size: 0.9375rem; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin-top: 28px; }
 main figure { position: relative; }
 @media (min-width: 720px) { .ouverture-bars { padding-top: 48px; padding-bottom: 96px; } }
 @media (min-width: 1100px) { .ouverture-bars { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 56px; align-items: center; min-height: 100svh; padding-top: 32px; } }
-@media (min-width: 1100px) { .ouverture-bars__titre { font-size: min(5rem, 6.6vw); } }
-@media (max-width: 359px) { .ouverture-bars__titre { font-size: clamp(2rem, 13.4vw, 5.5rem); } }
 @media (min-width: 720px) { .ouverture-bars__texte { font-size: 1.25rem; } }
 .insecable { white-space: nowrap; }
 @media (min-width: 960px) { .contact { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; align-items: start; } }
@@ -106,8 +106,9 @@ textarea.panier__champ { height: auto; min-height: 100px; padding: 13px 16px; li
   .ouverture-bars__promesse { grid-column: 1; grid-row: 3; }
   .ouverture-bars .tableau--bars { grid-column: 2; grid-row: 3; margin: 0; }
 }
-.ouverture-bars__titre { margin: 0; font-weight: 800; font-stretch: 88%; font-variation-settings: "opsz" 96; font-size: min(12vw, 5rem); line-height: 0.98; letter-spacing: -0.02em; }
-@media (min-width: 720px) { .ouverture-bars__titre { font-size: min(5rem, 8vw); } }
+.ouverture-bars__titre { margin: 0; font-weight: 800; font-stretch: 88%; font-variation-settings: "opsz" 96; font-size: calc(min(12vw, 5rem) + (1rem - 16px) * 2); line-height: 0.98; letter-spacing: -0.02em; }
+@media (max-width: 359px) { .ouverture-bars__titre { font-size: calc(min(12vw, 5rem) + (1rem - 16px) * 1.7); } }
+@media (min-width: 720px) { .ouverture-bars__titre { font-size: calc(min(5rem, 8vw) + (1rem - 16px) * 2); } }
 .ouverture-bars__titre span { display: block; }
 .ouverture-bars__valeur { max-width: 36rem; margin: 14px 0 0; font-size: 1.375rem; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; }
 .ouverture-bars__texte { max-width: 36rem; margin: 8px 0 0; color: var(--texte-doux); font-size: 1.0625rem; }
@@ -126,7 +127,7 @@ textarea.panier__champ { height: auto; min-height: 100px; padding: 13px 16px; li
 .veillee { position: relative; display: grid; gap: 10px; padding-top: 14px; container-type: inline-size; }
 .veillee__chiffre { display: flex; align-items: center; gap: 14px; }
 .veillee__chiffre .tableau__heure { flex: none; width: 5.9rem; }
-.veillee__chiffre .volets { --l: 2.6rem; --jeu: 6px; padding: 0; }
+.veillee__chiffre .volets { --l: min(2.6rem, 10.5vw, 51px); --jeu: 6px; padding: 0; }
 .veillee__dit { margin: 0; font-variant-numeric: tabular-nums; color: var(--texte-doux); font-size: 0.9375rem; line-height: 1.35; }
 .veillee__dit strong { color: var(--texte); font-weight: 750; }
 .etapes { display: grid; margin: 0; padding: 0; list-style: none; }
@@ -169,11 +170,11 @@ textarea.panier__champ { height: auto; min-height: 100px; padding: 13px 16px; li
   @container tableau (min-width: 34rem) { .pas__nom { display: none; } }
   @container tableau (max-width: 34rem) { .veillee { grid-template-columns: minmax(0, 1fr); } .veillee__comptoir { display: none; } .salle-soir .veillee__chiffre, .veillee__salle { grid-column: 1; grid-row: auto; } .veillee__salle .salle { height: 224px; } }
 }
-[data-vu-vivant] .etape:not(.est-vu) .mini b { opacity: 0; }
-[data-vu-vivant] .etape:not(.est-vu) .mini::before { opacity: 1; }
+[data-vu-vivant] .etape[data-arme]:not(.est-vu) .mini b { opacity: 0; }
+[data-vu-vivant] .etape[data-arme]:not(.est-vu) .mini::before { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) { .etape.est-vu .mini b { animation: mini-pose 380ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--t, 0ms) both; } }
 @keyframes mini-pose { 0% { opacity: 0; transform: rotateX(90deg); } 70% { opacity: 1; transform: rotateX(-6deg); } 100% { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { [data-vu-vivant] .etape:not(.est-vu) .mini b { opacity: 1; } [data-vu-vivant] .etape:not(.est-vu) .mini::before { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { [data-vu-vivant] .etape[data-arme]:not(.est-vu) .mini b { opacity: 1; } [data-vu-vivant] .etape[data-arme]:not(.est-vu) .mini::before { opacity: 0; } }
 .salle { position: relative; height: 196px; margin: 4px -8px 0; }
 @media (min-width: 420px) { .salle { height: 224px; } }
 @media (min-width: 720px) { .salle { height: 300px; } }

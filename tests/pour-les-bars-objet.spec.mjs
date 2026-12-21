@@ -76,3 +76,144 @@ test.describe('C6 : les écrans de la porte et de la Console', () => {
     await contexte.close();
   });
 });
+
+for (const [nom, chemin] of [['en français', FR], ['en anglais', EN]]) {
+  test.describe(`le titre, ${nom}`, () => {
+    for (const largeur of [320, 360, 390, 768, 1440]) {
+      test(`à ${largeur} px, il grandit avec le texte et reste le plus grand à 150 % et à 200 %, sans mot coupé`, async ({ page }) => {
+        await ouvrir(page, chemin, largeur, 800);
+        const lire = () => page.evaluate(() => {
+          const h1 = document.querySelector('h1');
+          let max = 0;
+          let qui = '';
+          for (const e of document.querySelectorAll('main *, .pied *')) {
+            if (e.closest('h1, svg') || !e.checkVisibility({ checkVisibilityCSS: true })) continue;
+            if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+            const f = parseFloat(getComputedStyle(e).fontSize);
+            if (f > max) { max = f; qui = `${e.tagName.toLowerCase()}.${e.className}`; }
+          }
+          return { titre: parseFloat(getComputedStyle(h1).fontSize), max, qui, coupe: [...h1.querySelectorAll('span')].filter((s) => s.scrollWidth > s.clientWidth + 1).length, deborde: h1.scrollWidth > h1.clientWidth + 1 };
+        });
+        const tailles = [];
+        for (const pourcent of [100, 150, 200]) {
+          await page.evaluate((p) => { document.documentElement.style.fontSize = `${p}%`; }, pourcent);
+          const lu = await lire();
+          tailles.push(lu.titre);
+          expect(lu.titre, `à ${pourcent} % : le titre (${lu.titre} px) est le plus grand texte, devant ${lu.qui} (${lu.max} px)`).toBeGreaterThanOrEqual(lu.max);
+          expect(lu.coupe, `à ${pourcent} % : une ligne du titre dépasse sa boîte (un mot coupé)`).toBe(0);
+          expect(lu.deborde, `à ${pourcent} % : le titre déborde`).toBe(false);
+        }
+        expect(tailles[1], 'le titre grandit à 150 %').toBeGreaterThan(tailles[0]);
+        expect(tailles[2], 'et à 200 %').toBeGreaterThan(tailles[1]);
+      });
+    }
+  });
+
+  test.describe(`les boutons pleins, ${nom}`, () => {
+    test('un seul bouton plein ambre sur la page, « Proposer mon bar » du premier écran ; l’envoi et le bandeau sont de nuit, le texte blanc, du rayon de la capsule', async ({ page }) => {
+      await ouvrir(page, chemin, 390, 844);
+      const lu = await page.evaluate((ambre) => {
+        const dedans = (e) => e.closest('.pied, .lien-evitement');
+        const pleins = [...document.querySelectorAll('a, button, input, [role=button]')].filter((e) => !dedans(e) && getComputedStyle(e).backgroundColor === ambre)
+          .map((e) => `${e.tagName.toLowerCase()}.${e.className}`);
+        const s = (selecteur) => { const e = document.querySelector(selecteur); const c = getComputedStyle(e); const r = e.getBoundingClientRect(); return { fond: c.backgroundColor, texte: c.color, rayon: c.borderTopLeftRadius, hauteur: Math.round(r.height) }; };
+        return { pleins, capsule: s('.ouverture-bars .actions .capsule'), envoi: s('#demande-envoyer'), bandeau: s('.bandeau__action') };
+      }, AMBRE);
+      expect(lu.pleins).toEqual(['a.capsule']);
+      expect(lu.capsule.fond).toBe(AMBRE);
+      for (const bouton of [lu.envoi, lu.bandeau]) {
+        expect(bouton.fond).toBe(NUIT);
+        expect(bouton.texte).toBe(BLANC);
+        expect(bouton.rayon).toBe(lu.capsule.rayon);
+        expect(bouton.hauteur, 'au moins 44 px').toBeGreaterThanOrEqual(44);
+      }
+      expect(lu.envoi.hauteur, 'l’envoi a la hauteur de la capsule').toBe(lu.capsule.hauteur);
+      expect(rapport(lireCouleur(BLANC), lireCouleur(NUIT))).toBeGreaterThan(15);
+    });
+
+    test('survolés, l’envoi et le bandeau restent de nuit (#23252F, le texte blanc à 4,5:1 au moins) ; l’ambre ne revient pas', async ({ page }) => {
+      await ouvrir(page, chemin, 1280, 900);
+      const lire = (selecteur) => page.locator(selecteur).evaluate((e) => ({ survole: e.matches(':hover'), fond: getComputedStyle(e).backgroundColor, texte: getComputedStyle(e).color }));
+      // Le bandeau (en haut à l’ordinateur) : il paraît quand le tableau et le bouton de la page sont partis.
+      await page.locator('.conditions').first().scrollIntoViewIfNeeded();
+      await page.evaluate(() => window.scrollBy(0, 500));
+      await expect(page.locator('.bandeau')).toHaveClass(/est-la/);
+      await page.locator('.bandeau__action').hover();
+      await expect.poll(async () => (await lire('.bandeau__action')).fond).toBe('rgb(35, 37, 47)');
+      const bandeau = await lire('.bandeau__action');
+      await page.locator('#demande-envoyer').scrollIntoViewIfNeeded();
+      await page.locator('#demande-envoyer').hover();
+      await expect.poll(async () => (await lire('#demande-envoyer')).fond).toBe('rgb(35, 37, 47)');
+      const envoi = await lire('#demande-envoyer');
+      for (const lu of [bandeau, envoi]) {
+        expect(lu.survole).toBe(true);
+        expect(lu.fond).toBe('rgb(35, 37, 47)');
+        expect(lu.texte).toBe(BLANC);
+        expect(rapport(lireCouleur(lu.texte), lireCouleur(lu.fond))).toBeGreaterThanOrEqual(4.5);
+      }
+    });
+  });
+}
+
+test.describe('le bandeau, au téléphone', () => {
+  test('ce qu’on amène en bas de l’écran s’arrête au-dessus de la bande, et rien d’autre n’est fixe en bas', async ({ page }) => {
+    await ouvrir(page, FR, 390, 844);
+    await page.locator('.conditions').scrollIntoViewIfNeeded();
+    await page.evaluate(() => window.scrollBy(0, 400));
+    const bandeau = page.locator('.bandeau');
+    await expect(bandeau).toHaveClass(/est-la/);
+    const haut = await page.locator('.bandeau__barre').evaluate((b) => b.getBoundingClientRect().top);
+    // La bande fait plus de 44 px, sa couleur est celle de la page (du papier, comme le bandeau du bas qu’elle remplace).
+    expect(await page.locator('.bandeau__barre').evaluate((b) => b.getBoundingClientRect().height)).toBeGreaterThanOrEqual(52);
+    expect(await page.locator('.bandeau__barre').evaluate((b) => getComputedStyle(b).backgroundColor)).toBe('rgb(250, 247, 241)');
+    for (const selecteur of ['.conditions__suite a', '.marche .chapo', '.kit']) {
+      const bas = await page.locator(selecteur).first().evaluate((e) => { e.scrollIntoView({ block: 'end' }); return e.getBoundingClientRect().bottom; });
+      await expect(bandeau).toHaveClass(/est-la/);
+      expect(bas, `${selecteur} : son bord bas, amené en bas de l’écran, est au-dessus de la bande (${haut})`).toBeLessThanOrEqual(haut + 1);
+    }
+  });
+});
+
+test.describe('les contours : 3:1 au moins', () => {
+  test('les champs, le compteur de places, ses boutons et la lecture ; l’ambre ne cerne aucun d’eux', async ({ page }) => {
+    await ouvrir(page, FR, 1280, 900);
+    await page.locator('.pas').scrollIntoViewIfNeeded();
+    const lu = await page.evaluate(() => {
+      // Le fond tel qu’il est peint : les fonds translucides des parents posés les uns sur les autres, du plus proche au crème de la page.
+      const fondDe = (e) => {
+        const couches = [];
+        for (let n = e; n; n = n.parentElement) { const c = getComputedStyle(n).backgroundColor; if (c !== 'rgba(0, 0, 0, 0)') couches.push(c); if (/^rgb\(/.test(c)) break; }
+        const nombres = (c) => c.match(/[\d.]+/g).map(Number);
+        let dessous = [250, 247, 241];
+        for (const c of couches.reverse()) { const [r, v, b, a = 1] = nombres(c); dessous = [r * a + dessous[0] * (1 - a), v * a + dessous[1] * (1 - a), b * a + dessous[2] * (1 - a)]; }
+        return `rgb(${dessous.join(', ')})`;
+      };
+      // Le contour d’une commande : la bordure, ou le trait intérieur de son ombre (« inset 0 0 0 1px … »).
+      const contour = (selecteur) => {
+        const e = document.querySelector(selecteur); const c = getComputedStyle(e);
+        const ombre = c.boxShadow.match(/(rgba?\([^)]+\)) 0px 0px 0px 1\.?\d*px inset/);
+        return { quoi: selecteur, contour: parseFloat(c.borderTopWidth) > 0 && c.borderTopColor !== 'rgba(0, 0, 0, 0)' ? c.borderTopColor : ombre?.[1], fond: fondDe(e.parentElement) };
+      };
+      return ['#demande-bar', '.pas', '.pas__bouton', '.lecture__bouton'].map(contour);
+    });
+    for (const { quoi, contour, fond } of lu) {
+      expect(contour, `${quoi} : un contour`).toBeTruthy();
+      const c = lireCouleur(contour);
+      const f = lireCouleur(fond);
+      const vu = poser(c, f);
+      expect(rapport(vu, f), `${quoi} : ${contour} sur ${fond}`).toBeGreaterThanOrEqual(3);
+      expect(`${c.r},${c.v},${c.b}`).not.toBe('255,177,61');
+    }
+  });
+});
+
+test.describe('le tableau de la soirée, anglais compris : chaque heure est écrite au repos', () => {
+  for (const [nom, chemin] of [['en français', FR], ['en anglais', EN]]) {
+    test(`${nom} : les trois heures ont leur chiffre sur la page au repos, sous le premier écran du téléphone`, async ({ page }) => {
+      await ouvrir(page, chemin, 390, 844);
+      const chiffres = await page.locator('.etape .mini b').evaluateAll((l) => l.map((b) => getComputedStyle(b).opacity));
+      expect(chiffres).toHaveLength(12);
+      expect(new Set(chiffres)).toEqual(new Set(['1']));
+    });
+  }
+});

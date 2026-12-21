@@ -267,8 +267,8 @@ test.describe('le jour posé', () => {
       }
       return { fonds, textes };
     }, AMBRE);
-    // « Proposer mon bar » (en haut), et « Envoyer ma demande ».
-    expect(lu.fonds).toEqual(['a.capsule', 'button.panier__envoyer']);
+    // « Proposer mon bar » (en haut), seul : « Envoyer ma demande » et le bouton du bandeau sont de nuit, texte blanc (C3, 21 décembre 2026).
+    expect(lu.fonds).toEqual(['a.capsule']);
     expect(lu.textes).toEqual([]);
   });
 

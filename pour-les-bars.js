@@ -1185,8 +1185,8 @@
   figure.querySelectorAll(".salle-soir__commandes [disabled]").forEach(function (e) { e.disabled = false; });
 })();
 
-/* Les heures du tableau de la soirée et l'affiche de démonstration : posées dans la page ; avec ce script, un « – » jusqu'à
-   ce que l'élément paraisse à l'écran, puis il tombe ou se coche une fois (pour-les-bars.css). */
+/* Les heures du tableau de la soirée et l'affiche de démonstration : posées dans la page ; avec ce script, un « – » quand
+   l'élément arrive à l'écran, jusqu'à ce qu'il soit bien en vue, puis il tombe ou se coche une fois (pour-les-bars.css). */
 (function () {
   "use strict";
   var vus = document.querySelectorAll("[data-vu]");
@@ -1206,16 +1206,21 @@
       observateur.unobserve(e.target);
     });
   }, { threshold: 0.6 });
+  // « – » seulement à 40 px de l'écran : plus loin, une heure garde son chiffre (la page au repos est écrite).
+  var armeur = new window.IntersectionObserver(function (entrees) {
+    entrees.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      e.target.setAttribute("data-arme", "");
+      armeur.unobserve(e.target);
+    });
+  }, { rootMargin: "0px 0px 40px 0px" });
   document.documentElement.setAttribute("data-vu-vivant", "");
-  [].forEach.call(vus, function (v) { observateur.observe(v); });
+  [].forEach.call(vus, function (v) { observateur.observe(v); armeur.observe(v); });
 })();
 
-/* Les écrans de la porte et de la Console (« La porte et la Console, dans ta main ») : trois images de 25 à 33 Ko,
-   sous le premier écran. Le HTML les garde dans un <noscript data-ecrans> (sans script, le navigateur les montre et les
-   charge comme toute image) ; avec ce script, elles ne sont demandées que quand leur bloc approche de l’écran (600 px
-   avant). Le chargement paresseux du navigateur ne suffit pas : à 1 250 px du bas de l’écran il les demande déjà,
-   et le bloc est à 800 px du premier écran. La place des écrans est gardée par le style (aspect-ratio), rien ne bouge
-   quand l’image arrive. */
+/* Les écrans de la porte et de la Console : trois images de 25 à 33 Ko sous le premier écran, gardées dans un
+   <noscript data-ecrans> (sans script, le navigateur les montre). Le chargement paresseux du navigateur les demande déjà
+   (à 1 250 px de l'écran, le bloc est à 800 px) : ce script les pose 600 px avant l'écran ; aspect-ratio garde leur place. */
 (function () {
   "use strict";
   var notes = document.querySelectorAll("noscript[data-ecrans]");

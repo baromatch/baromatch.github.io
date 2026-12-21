@@ -5,6 +5,7 @@
 // (pour-les-bars-formulaire, pour-les-bars.spec).
 import { test, expect } from '@playwright/test';
 import { laPoliceEstLa } from './outils/attente.mjs';
+import { lirePng } from './outils/pixels-peints.mjs';
 
 const PAGE = '/pour-les-bars.html';
 // Des mots qui poussent à boire : aucun, ni dans le tableau, ni sur l’affiche.
@@ -22,7 +23,8 @@ const boite = (page, selecteur) => page.locator(selecteur).first().evaluate((e) 
 
 test.describe('le premier écran : la devanture, la promesse, le bouton, la confiance', () => {
   // Les hauteurs que Safari et Chrome montrent vraiment (leurs barres ôtées), puis l’écran entier. La devanture cède la place :
-  // le bouton est toujours entier, et les trois faits se lisent sous lui dès 664 px de haut.
+  // le bouton et l’affiche gratuite sont toujours entiers ; dès 640 px de haut, le prix se lit jusqu’au bout de sa phrase
+  // (22 décembre 2026 : « Gratuit pendant le lancement » s’arrêtait avant la suite ; les deux autres faits viennent juste après).
   for (const [largeur, hauteur] of [[320, 568], [360, 640], [375, 553], [375, 667], [390, 664], [390, 844], [412, 839]]) {
     test(`à ${largeur} × ${hauteur} : la devanture et « Proposer mon bar » sont entiers, et la confiance se lit sous lui`, async ({ page }) => {
       await ouvrir(page, largeur, hauteur);
@@ -32,19 +34,25 @@ test.describe('le premier écran : la devanture, la promesse, le bouton, la conf
       expect(await page.locator('.ouverture-bars .devanture').evaluate((d) => d.getBoundingClientRect().height), 'la devanture garde sa présence').toBeGreaterThanOrEqual(150);
       const confiance = page.locator('.ouverture-bars__confiance li');
       await expect(confiance).toHaveText([
-        'Gratuit pendant le lancement, sans engagement.',
+        'Gratuit pendant le lancement, sans engagement. Si ça devient payant, on te propose un tarif : tu acceptes, ou tu arrêtes.',
         'Réponse sous 48 h, par une personne.',
         'Rien sans ton accord écrit.',
       ]);
       // Sous le bouton, dans l’ordre : le bouton d’abord.
-      expect((await boite(page, '.ouverture-bars__confiance')).haut).toBeGreaterThan(bouton.bas);
-      // « accord » et « 48 h » se lisent sans défiler (à 390 px, dès la hauteur de Safari).
-      if (largeur >= 390) for (const li of await confiance.all()) await expect(li).toBeInViewport({ ratio: 0.95 });
+      const affiche = page.locator('.ouverture-bars__affiche');
+      expect((await boite(page, '.ouverture-bars__affiche')).haut).toBeGreaterThanOrEqual(bouton.bas);
+      expect((await boite(page, '.ouverture-bars__confiance')).haut).toBeGreaterThan((await boite(page, '.ouverture-bars__affiche')).bas);
+      await expect(affiche).toHaveAttribute('href', '/matchs/affiche/');
+      await expect(affiche).toBeInViewport({ ratio: 1 });
+      expect((await boite(page, '.ouverture-bars__affiche')).hauteur, 'on la touche du pouce').toBeGreaterThanOrEqual(44);
+      // Sa vignette est la vraie affiche, en petit ; elle ne pousse pas le bouton, et l’image se tait (le lien dit tout).
+      expect(await affiche.locator('img').evaluate(async (i) => { await i.decode(); return [i.naturalWidth, i.width, i.alt]; })).toEqual([90, 30, '']);
+      if (hauteur >= 640) await expect(confiance.first()).toBeInViewport({ ratio: 1 });
     });
   }
 
-  for (const [largeur, hauteur] of [[1366, 768], [1440, 900]]) {
-    test(`à ${largeur} × ${hauteur} : le titre à 72 px au moins sur deux lignes ; la devanture, le bouton et les trois faits dans l’écran`, async ({ page }) => {
+  for (const [largeur, hauteur] of [[1280, 800], [1366, 768], [1440, 900], [1920, 1080]]) {
+    test(`à ${largeur} × ${hauteur} : le titre à 72 px au moins sur deux lignes ; la devanture entière, le bouton et les trois faits dans l’écran`, async ({ page }) => {
       await ouvrir(page, largeur, hauteur);
       const titre = await page.locator('h1').evaluate((h1) => ({ taille: parseFloat(getComputedStyle(h1).fontSize), lignes: [...h1.querySelectorAll('span')].map((s) => Math.round(s.getBoundingClientRect().height / parseFloat(getComputedStyle(s).lineHeight))) }));
       expect(titre.taille).toBeGreaterThanOrEqual(72);
@@ -56,6 +64,14 @@ test.describe('le premier écran : la devanture, la promesse, le bouton, la conf
       expect(devanture.droite - devanture.gauche).toBeGreaterThanOrEqual(600);
       expect(devanture.gauche).toBeGreaterThanOrEqual((await boite(page, '.ouverture-bars__texte')).gauche + 480);
       expect(devanture.bas, 'l’enseigne et la salle sont dans l’écran').toBeLessThanOrEqual(hauteur + 60);
+      // Entière, son toit compris (22 décembre 2026) : coupée de quelques pixels par le bord de la fenêtre, elle avait l’air d’une erreur.
+      // Lu sur l’écran peint : les 40 derniers pixels à droite sont de la nuit, du menu au bas de la photo ; puis vient la devanture.
+      const depuis = 90;
+      const bande = lirePng(await page.screenshot({ clip: { x: largeur - 120, y: depuis, width: 120, height: Math.min(devanture.bas, hauteur) - depuis } }));
+      const clairs = Array.from({ length: bande.largeur }, () => 0);
+      for (let i = 0; i < bande.pixels.length; i += 4) if (Math.max(bande.pixels[i], bande.pixels[i + 1], bande.pixels[i + 2]) > 60) clairs[(i / 4) % bande.largeur] += 1;
+      expect(clairs.slice(-40).reduce((a, b) => a + b, 0), 'de la nuit à droite de la devanture').toBe(0);
+      expect(clairs.slice(0, 80).reduce((a, b) => a + b, 0), 'la devanture va jusque-là, en grand').toBeGreaterThan(200);
       // Une seule soirée d’exemple : une salle, une heure de démonstration.
       await expect(page.locator('.salle')).toHaveCount(1);
       await expect(page.locator('.salle-soir__heure')).toHaveCount(1);
@@ -113,10 +129,12 @@ test.describe('le bandeau de la page', () => {
     const action = bandeau.locator('.bandeau__action');
     await expect(action).toHaveText('Proposer mon bar');
     await expect(action).toHaveAttribute('href', '#proposer');
-    const ligne = await bandeau.locator('.bandeau__texte').evaluate((e) => Math.round(e.getBoundingClientRect().height));
-    expect(ligne, 'le texte du bandeau reste sur une ligne').toBeLessThanOrEqual(24);
+    // Deux lignes au plus, dans la hauteur du bouton : les mots du premier écran et des conditions, en entier (« Gratuit au
+    // lancement » les raccourcissait, 22 décembre 2026).
+    const lignes = await bandeau.locator('.bandeau__texte').evaluate((e) => Math.round(e.getBoundingClientRect().height));
+    expect(lignes, 'le texte du bandeau tient dans la hauteur du bouton').toBeLessThanOrEqual(36);
     expect((await boite(page, '.bandeau__action')).droite, 'son bord droit à 16 px du bord').toBeLessThanOrEqual(374);
-    expect((await bandeau.locator('.bandeau__texte').innerText()).replace(/\s+/g, ' ')).toBe('Gratuit au lancement');
+    expect((await bandeau.locator('.bandeau__texte').innerText()).replace(/\s+/g, ' ')).toBe('Gratuit pendant le lancement');
     // Le texte ne passe jamais sous le bouton : il finit avant lui.
     expect(await bandeau.locator('.bandeau__texte').evaluate((t) => t.scrollWidth <= t.clientWidth)).toBe(true);
     // Le bandeau est de nuit, son bouton de papier (le texte de nuit), 44 px au moins, le rayon de la capsule ; aucun bouton plein

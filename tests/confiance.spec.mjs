@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { racine } from './outils/environnement.mjs';
 import { MOT_DU_FONDATEUR, motPourMot, SIGNATURE_DU_FONDATEUR } from './outils/fondateur.mjs';
-import { liensDuPied, PIED } from './outils/pied.mjs';
+import { liensDuPied, PIED, PIED_EN } from './outils/pied.mjs';
 import { contenuDuScenario, MAINTENANT_DU_SCENARIO, SCENARIO } from './outils/site-genere.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
 
@@ -101,6 +101,15 @@ test('à propos : ce qu’est Baromatch avec les mots de marque.json, où il en 
 test('à propos : le mot du fondateur, mot pour mot, signé, tout de suite après la porte', async ({ page }) => {
   await page.goto(A_PROPOS);
   await expect(page.locator('main > .porte + .feuille > section:first-child > h2:first-child')).toHaveAttribute('id', 'mot-du-fondateur');
+  // Sa question en grand, la suite dans la police de lecture (23 décembre 2026 : dix lignes serrées et grasses, « les mots qui devraient
+  // me convaincre sont les plus durs à lire ») : 20 sur 30 au téléphone, 24 sur 36 à l’ordinateur.
+  const enGrand = page.locator('.apropos__mot > .manchette');
+  expect(normaliser(await enGrand.textContent())).toBe('Baromatch est né d’une question simple : où voir le match ce soir, et est-ce qu’il reste de la place ?');
+  for (const [largeur, taille, ligne] of [[390, '20px', '30px'], [1440, '24px', '36px']]) {
+    await page.setViewportSize({ width: largeur, height: 900 });
+    expect(await page.locator('.apropos__mot').evaluate((e) => { const s = getComputedStyle(e); return [s.fontSize, s.lineHeight, s.fontStretch]; }), `${largeur} px`).toEqual([taille, ligne, '100%']);
+    expect(await enGrand.evaluate((e) => parseFloat(getComputedStyle(e).fontSize)), `${largeur} px`).toBeGreaterThan(30);
+  }
   // Une personne, vraie, sans un chiffre.
   expect(await page.locator('.apropos__citation').textContent()).not.toMatch(/\d/);
   const mot = page.locator('#mot-du-fondateur + figure');
@@ -158,9 +167,16 @@ test('à propos : ce qu’on refuse, des phrases déjà publiées, et plus de «
 // jamais celle du fan (21 décembre 2026 : « qu’il a choisie » se lisait des deux façons).
 test('à propos : des phrases qui se lisent seules, et l’arrivée d’un bar sans promesse de moyen', async ({ page }) => {
   await page.goto(A_PROPOS);
-  // La phrase de la porte, là où la porte s’ouvre : une seule fois dans la page.
-  expect(normaliser(await page.locator('.porte .porte__phrase').textContent())).toBe('Pour voir un match au bar, il faut en trouver un qui le diffuse, et de la place pour toute la bande. Souvent, on ne le sait qu’en poussant la porte.');
-  expect(normaliser(await page.locator('main').textContent()).split('en poussant la porte').length - 1).toBe(1);
+  // La phrase de la porte, là où la porte s’ouvre, une seule fois dans la page. Elle répond au titre (« Savoir où voir le match… et s’il reste
+  // une place ») sans reposer la question : le titre et le fondateur la posent déjà (23 décembre 2026 : trois fois en trois écrans). Sa
+  // première moitié est partie ; ce qu’elle disait reste écrit, dans « Ce que fait l’appli ».
+  expect(normaliser(await page.locator('.porte .porte__phrase').textContent())).toBe('Souvent, on ne le sait qu’en poussant la porte.');
+  const toute = normaliser(await page.locator('main').textContent());
+  expect(toute.split('en poussant la porte').length - 1).toBe(1);
+  expect(toute).not.toContain('Pour voir un match au bar');
+  const appli = normaliser(await page.locator('.apropos__appli').textContent());
+  expect(appli).toContain('trouver un bar qui le diffuse');
+  expect(appli).toContain('pour toi seul ou pour la bande, jusqu’à 8 personnes');
   const pourquoi = (await page.locator('section[aria-labelledby="pourquoi"] p').allTextContents()).map(normaliser);
   expect(pourquoi).toEqual([
     'Avant de sortir, tu sais quels bars passent ton match, combien de places il leur reste, et une place t’attend.',
@@ -295,5 +311,5 @@ test('comment on choisit les bars : datée du 1er novembre 2026, sur la page, da
 test('les pages générées ont le pied de page commun, avec « À propos » et « Comment on choisit les bars »', async () => {
   const { pages } = await construireEnMemoire({ source: `scenario:${SCENARIO}`, maintenant: MAINTENANT_DU_SCENARIO, racine, contenu: contenuDuScenario() });
   expect(pages.length).toBeGreaterThan(0);
-  for (const p of pages.filter((q) => q.chemin.endsWith('/'))) expect(liensDuPied(p.contenu), p.chemin).toEqual(PIED);
+  for (const p of pages.filter((q) => q.chemin.endsWith('/'))) expect(liensDuPied(p.contenu), p.chemin).toEqual(p.langue === 'en' ? PIED_EN : PIED);
 });

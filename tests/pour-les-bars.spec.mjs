@@ -366,14 +366,16 @@ test.describe('ce qu’un patron pressé lit sans chercher', () => {
     // l’appli ouvre, ce test échoue tant que la ligne n’a pas changé : la page ne dit jamais « pas encore » d’une appli ouverte.
     expect(MARQUE.appli.ouverte, 'l’appli est ouverte : réécrire la ligne « Les fans ne réservent pas encore » de pour-les-bars.html').toBe(false);
     await expect(ouverture.locator('.ouverture-bars__etat')).toHaveText('Les fans ne réservent pas encore : on prépare l’ouverture avec les premiers bars.');
-    // Un seul « Proposer mon bar » dans la page (le bandeau le reprend quand il est parti), et la première chose qu’on
-    // touche dans l’ouverture ; après lui, seulement la page en anglais.
+    // Un seul « Proposer mon bar » dans la page (le bandeau le reprend quand il est parti), et la première chose qu’on touche
+    // dans l’ouverture ; après lui, l’affiche gratuite (ce qu’un bar peut prendre sans rien nous confier), notre adresse, la page en anglais.
     const bouton = page.locator('main a[href="#proposer"]');
     await expect(bouton).toHaveCount(1);
     await expect(bouton).toHaveText('Proposer mon bar');
-    expect(await ouverture.locator('a, button').evaluateAll((l) => l.map((a) => a.getAttribute('href')))).toEqual(['#proposer', '/en/for-bars/']);
-    // Tout ça sans défiler : la devanture entière, la valeur, le bouton et la phrase du prix.
-    for (const element of [ouverture.locator('h1'), ouverture.locator('.devanture'), ouverture.locator('.ouverture-bars__valeur'), bouton, ouverture.locator('.ouverture-bars__prix')]) await expect(element).toBeInViewport({ ratio: 0.99 });
+    expect(await ouverture.locator('a, button').evaluateAll((l) => l.map((a) => a.getAttribute('href')))).toEqual(['#proposer', '/matchs/affiche/', 'mailto:contact@baromatch.fr', '/en/for-bars/']);
+    await expect(ouverture.locator('.ouverture-bars__affiche')).toHaveText('Affiche gratuite pour ton comptoir, sans compte');
+    await expect(ouverture.locator('.ouverture-bars__question')).toHaveText('Une question d’abord ? contact@baromatch.fr');
+    // Tout ça sans défiler : la devanture entière, la valeur, le bouton, l’affiche, le prix et ce qui se passe s’il change.
+    for (const element of [ouverture.locator('h1'), ouverture.locator('.devanture'), ouverture.locator('.ouverture-bars__valeur'), bouton, ouverture.locator('.ouverture-bars__affiche'), ouverture.locator('.ouverture-bars__prix'), ouverture.locator('.ouverture-bars__confiance small')]) await expect(element).toBeInViewport({ ratio: 0.99 });
     // Plus de lien du fan égaré, ni de pastilles : une seule navigation, celle de l’en-tête.
     await expect(ouverture.locator('a[href="/#attente"]')).toHaveCount(0);
     expect(await page.locator('nav').count()).toBe(await page.locator('header nav, footer nav').count());
@@ -404,6 +406,10 @@ test.describe('ce qu’un patron pressé lit sans chercher', () => {
       await expect(page.locator('.ouverture-bars__prix')).toHaveText(CONDITIONS_COURTES);
       await expect(page.locator('.ouverture-bars__prix')).toBeInViewport({ ratio: 1 });
       await expect(page.locator('.ouverture-bars .actions .capsule')).toBeInViewport({ ratio: 1 });
+      // Le prix va jusqu’au bout de sa phrase, dans le même écran : les mots des conditions, plus bas, à la lettre.
+      const suite = page.locator('.ouverture-bars__confiance small');
+      await expect(suite).toBeInViewport({ ratio: 1 });
+      await expect(suite).toHaveText(await page.locator('.conditions__liste li').first().locator('p').innerText());
       // Le prix se voit : la couleur du texte (blanc sur la nuit, jamais l’ambre), en gras, d’au moins 15 px (sous le bouton, avec « Réponse sous 48 h » et « Rien sans ton accord écrit »).
       const prix = await page.locator('.ouverture-bars__prix').evaluate((p) => {
         const style = getComputedStyle(p);
@@ -1418,8 +1424,12 @@ test.describe('le mouvement', () => {
       await page.goto(PAGE);
       if (options.javaScriptEnabled === false) {
         expect(await salle(page), JSON.stringify(options)).toEqual(A_21_H);
-        // Sans script, les boutons sont là, inactifs : rien ne les branche.
+        // Sans script, les boutons sont dans le HTML, inactifs : rien ne les branche. La page n’invite donc pas à les essayer : ni la
+        // ligne « Essaie », ni eux, ne se montrent.
         await expect(page.locator('.salle-soir__commandes button:not([disabled])')).toHaveCount(0);
+        await expect(page.locator('.salle-soir__commandes')).toBeHidden();
+        await expect(page.locator('.salle-soir__essai')).toBeHidden();
+        await expect(page.locator('.salle-soir__legende')).toBeVisible();
         await contexte.close();
         continue;
       }

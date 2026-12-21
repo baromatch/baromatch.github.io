@@ -63,7 +63,7 @@ const LARGEURS = [390, 1280];
 const NUIT = '.pied, .attente__piege';
 // Ce que la mesure des couleurs de fond empilées ne sait pas lire, parce que son fond est une image (le bois de la table, une photo
 // de carton, l’encre d’une affiche) : c’est la mesure au pixel qui le juge, sur ce que le navigateur peint.
-const SUR_UNE_IMAGE = '.entete, .scene, .nappe, .galet, .belle, .affiche-zone, svg';
+const SUR_UNE_IMAGE = '.entete, .scene, .nappe, .galet, .belle, .affiche-zone > :not(:has(.affiche), .affiche), svg';
 // Chaque ligne de texte à 4,5:1 au moins. Une exception, écrite dans la norme (WCAG 1.4.3) : un grand texte tient 3:1. Elle ne vaut
 // ici que pour les deux noms imprimés sur l’affiche d’un match, à l’encre des deux clubs (24 px au moins) ; pour tous les clubs,
 // tests/deux-encres.spec.mjs garantit ces 3:1. Partout ailleurs, un grand texte tient 4,5:1 comme les petits.
@@ -249,6 +249,11 @@ const lireLeFocus = (onglet) => onglet.evaluate(() => {
     .filter((e) => e && visible(e) && contoure(e) && (e === actif || e === actif.nextElementSibling || [...(actif.labels ?? [])].includes(e) || e.matches(':has(:focus-visible)')));
   const peint = candidats[0];
   const quoi = `${actif.tagName.toLowerCase()}${actif.className && typeof actif.className === 'string' ? `.${actif.className.split(' ')[0]}` : ''} « ${(actif.textContent || actif.getAttribute('aria-label') || actif.value || '').trim().slice(0, 30)} »`;
+  // Une pièce de la ville en carton est un dessin : son contour est un trait clair autour de la place qu’elle laisse, sur la table.
+  const place = !peint && actif.closest('svg') && actif.querySelector('.trou');
+  if (place && getComputedStyle(place).stroke !== 'none' && parseFloat(getComputedStyle(place).strokeWidth) >= 2 && Number(getComputedStyle(place).opacity) > 0.9) {
+    return { quoi, contour: getComputedStyle(place).stroke, fond: window.fondPeint(actif.closest('svg'), false) };
+  }
   if (!peint) return { quoi, contour: null };
   return { quoi, contour: getComputedStyle(peint).outlineColor, fond: window.fondPeint(peint, false) };
 });
@@ -268,7 +273,9 @@ test.describe('le focus au clavier, la nuit comme le jour', () => {
         expect(arrets.length).toBeGreaterThan(10);
         expect(arrets.filter((a) => !a.contour).map((a) => a.quoi), 'un arrêt sans contour').toEqual([]);
         const clairs = arrets.filter((a) => luminance(lireCouleur(a.fond)) > 0.5);
-        expect(clairs.length).toBeGreaterThan(5);
+        // Plus de cinq arrêts sur le papier ; chacun de ses liens quand il en a moins (l’affiche d’un bar : quatre).
+        const liensDuPapier = type.jour ? Infinity : await onglet.locator('.feuille a[href]:visible:not([tabindex="-1"])').count();
+        expect(clairs.length).toBeGreaterThan(Math.min(5, liensDuPapier - 1));
         // La nuit compte aussi : l’en-tête, le premier écran et le pied (avant, seuls les arrêts sur le clair étaient mesurés).
         if (!type.jour) expect(arrets.length - clairs.length).toBeGreaterThan(5);
         const faibles = arrets.filter((a) => contraste(a.contour, a.fond) < 3).map((a) => `${a.quoi} : ${a.contour} sur ${a.fond}, ${contraste(a.contour, a.fond)}:1`);
@@ -450,8 +457,9 @@ test.describe('le premier affichage', () => {
 });
 
 // Le texte agrandi à 200 % (la méthode de texte-agrandi.spec.mjs) sur un écran de 320 px : rien ne sort de l’écran, à gauche comme à
-// droite, la page ne défile pas de côté, et aucun texte n’est coupé par son cadre. Un dessin, lui, peut être plus grand que le cadre
-// qui le coupe (l’encre d’une affiche, la Seine d’un plan) : ce que l’œil en voit s’arrête au cadre, et c’est le cadre qui se mesure.
+// droite, la page ne défile pas de côté, et aucun texte n’est coupé par son cadre. Se mesurent : chaque mot, chaque cible, chaque bloc
+// qui se voit (un fond, un bord), chaque image qui dit quelque chose. Un dessin peut être plus grand que le cadre qui le coupe (l’encre
+// d’une affiche, la Seine d’un plan) ou que l’écran (Paris en carton, la devanture d’un bar) : ses mots et ses liens, eux, y restent.
 test.describe('le texte à 200 % sur 320 px', () => {
   for (const type of TYPES) {
     test(`${type.nom} : rien ne sort de l’écran, aucun texte n’est coupé`, async ({ page: onglet }) => {
@@ -473,6 +481,11 @@ test.describe('le texte à 200 % sur 320 px', () => {
           return cadre;
         };
         const nommer = (n) => `${n.tagName.toLowerCase()}.${String(n.className.baseVal ?? n.className).split(' ')[0]}`;
+        const seVoit = (n) => {
+          if (n.matches('a, button, summary, input, select, textarea, label, img[alt]:not([alt=""]), [role="img"]')) return true;
+          const s = getComputedStyle(n);
+          return !/^rgba\(.*, 0\)$/.test(s.backgroundColor) || ['Top', 'Right', 'Bottom', 'Left'].some((c) => s[`border${c}Style`] !== 'none' && parseFloat(s[`border${c}Width`]) > 0);
+        };
         const dehors = new Set();
         const coupes = new Set();
         for (const n of document.querySelectorAll('main *')) {
@@ -481,7 +494,7 @@ test.describe('le texte à 200 % sur 320 px', () => {
           if (!r.width) continue;
           const cadre = cadreDe(n);
           const [gauche, droite] = [Math.max(r.left, cadre.gauche), Math.min(r.right, cadre.droite)];
-          if (gauche < droite && (droite > ecran + 0.5 || gauche < -0.5)) dehors.add(`${nommer(n)} (de ${Math.round(gauche)} à ${Math.round(droite)} px)`);
+          if (seVoit(n) && gauche < droite && (droite > ecran + 0.5 || gauche < -0.5)) dehors.add(`${nommer(n)} (de ${Math.round(gauche)} à ${Math.round(droite)} px)`);
           // Un texte que son cadre coupe (« … », le dernier mot du fil d’une page, est dit en entier par le titre).
           if (getComputedStyle(n).textOverflow === 'ellipsis') continue;
           for (const texte of n.childNodes) {
@@ -544,7 +557,7 @@ test.describe('CLS 0 sans la police', () => {
       test(`${type.nom}, partage.js en retard, ${cas.nom} : rien ne bouge, à 100 et 200 %`, async ({ browser }) => {
         for (const [largeur, texte] of [[320, 200], [390, 100], [390, 200], [1280, 100]]) {
           expect(await partageArriveTard(browser, adresseDe(type), { largeur, texte, cas }), `${largeur} px, texte à ${texte} %`)
-            .toEqual({ decalages: 0, bouge: { hauteur: 0, dessous: 0 }, avant: SANS_LE_SCRIPT, apres: montresAttendus(cas) });
+            .toEqual({ decalages: 0, auChargement: 0, bouge: { hauteur: 0, dessous: 0 }, avant: SANS_LE_SCRIPT, apres: montresAttendus(cas) });
         }
       });
     }
@@ -558,15 +571,34 @@ const agrandir = (onglet, pourcent) => onglet.evaluate((p) => { document.documen
 
 // Chaque cible : un lien, un bouton, un résumé dépliable, un champ, ou l’étiquette d’un choix (sa case, son rond, s’ils
 // en ont une, ne sont pas la cible). Hors jeu : un lien pris dans une phrase (son parent dit plus que lui, il reste en
-// ligne), le lien d’évitement, le piège à robots et le pied de page de nuit (le même partout, tests/cibles-tactiles) ; et une pièce
-// de la ville en carton, quand la même adresse est ailleurs sur la page en grand (la liste des arrondissements ; WCAG 2.5.8, « équivalent »).
+// ligne), le lien d’évitement, le piège à robots et le pied de page de nuit (le même partout, tests/cibles-tactiles). Une cible plus
+// petite à l’œil compte pour ce que le doigt touche : de son centre, jusqu’où un point mène encore à elle, à gauche, à droite, en haut
+// et en bas (un lien étendu à tout son bloc).
+// Et l’exception écrite dans la norme (WCAG 2.5.5, « équivalent »), pour trois dessins seulement, une pièce de la ville en carton, un
+// jour du calendrier d’un club et un jeton de club : la même adresse est ailleurs sur la page, sur 44 × 44 px (la liste) ; ou le lien
+// ne mène qu’à une ligne de la même page (un match du calendrier, dans la liste dessous). Ils font 36 px au moins.
 const lireLesCibles = (onglet) => onglet.evaluate(() => [...document.querySelectorAll('a[href], button, summary, input:not([type="hidden"]), select, textarea, label:has(> input)')]
   .filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && !e.closest('.lien-evitement, .attente__piege, .pied'))
-  .filter((e) => !(e.closest('svg') && [...document.querySelectorAll('main a[href]')].some((a) => !a.closest('svg') && a.getAttribute('href') === e.getAttribute('href') && a.checkVisibility())))
   .filter((e) => !(e.matches('input[type="checkbox"], input[type="radio"]') && e.labels?.length))
   .filter((e) => !(e.tagName === 'A' && getComputedStyle(e).display === 'inline'
     && e.parentElement.textContent.replace(/\s+/g, ' ').trim() !== e.textContent.replace(/\s+/g, ' ').trim()))
-  .map((e) => { const r = e.getBoundingClientRect(); return { quoi: `${e.tagName.toLowerCase()}.${String(e.className.baseVal ?? e.className).split(' ')[0]} « ${(e.textContent || e.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim().slice(0, 30)} »`, largeur: r.width, hauteur: r.height }; }));
+  .map((e) => {
+    const nom = `${e.tagName.toLowerCase()}.${String(e.className.baseVal ?? e.className).split(' ')[0]} « ${(e.textContent || e.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim().slice(0, 30)} »`;
+    const grande = (n) => { const b = n.getBoundingClientRect(); return b.width >= 43.5 && b.height >= 43.5; };
+    const r = e.getBoundingClientRect();
+    if (grande(e)) return { quoi: nom, largeur: r.width, hauteur: r.height };
+    // Le même lien, en grand, ailleurs sur la page.
+    const adresse = e.getAttribute('href') ?? '';
+    const ailleurs = () => (adresse.startsWith('#') ? Boolean(document.getElementById(adresse.slice(1)))
+      : [...document.querySelectorAll('main a[href]')].some((a) => a !== e && !a.closest('svg, .mois, .jeton') && a.getAttribute('href') === adresse && a.checkVisibility() && grande(a)));
+    if (e.closest('svg, .mois, .jeton') && (e.closest('svg') || Math.min(r.width, r.height) >= 36) && ailleurs()) return { quoi: nom, largeur: 44, hauteur: 44 };
+    // Ce que le doigt touche, de son centre vers les quatre côtés.
+    e.scrollIntoView({ block: 'center', behavior: 'instant' });
+    const c = e.getBoundingClientRect();
+    const [x, y] = [c.left + c.width / 2, c.top + c.height / 2];
+    const jusquA = (dx, dy) => { let n = 0; while (n < 44 && e.contains(document.elementFromPoint(x + dx * (n + 1), y + dy * (n + 1)))) n += 1; return n; };
+    return { quoi: nom, largeur: Math.max(r.width, jusquA(-1, 0) + jusquA(1, 0)), hauteur: Math.max(r.height, jusquA(0, -1) + jusquA(0, 1)) };
+  }));
 
 // Chaque cible se touche du doigt sur 44 × 44 px au moins : un club de deux lettres (« OL ») ou une ville courte
 // (« Lille ») comme les autres. Avant, le lien d’un club faisait la largeur de son nom (21 px pour « OL »).
@@ -599,6 +631,8 @@ const motsCoupesEnPleinMot = (onglet) => onglet.evaluate(() => {
     const parent = n.parentElement;
     if (!parent || !n.data.trim() || parent.closest('script, style, [hidden], .lien-evitement, .attente__piege, .visuellement-cache')) continue;
     if (!parent.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+    // Un texte rangé dans une boîte de 1 px (l’heure d’un match, déjà dite par la ligne d’avant) est pour les lecteurs d’écran.
+    if (parent.getBoundingClientRect().width <= 1.5) continue;
     for (const mot of n.data.matchAll(/\S+/g)) {
       if (/[@/]|\.[a-z]{2,}/.test(mot[0])) continue;
       let haut = null;

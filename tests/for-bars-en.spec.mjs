@@ -152,12 +152,12 @@ test.describe('the head, and the two languages', () => {
     expect(nouveauPlan(avecGuide, { pages: {} })).not.toContain('/en/premier-league/');
   });
 
-  test('a hand-written page: its frame is the generator’s (French header and footer, with the English line), and the audience measurement reaches it', () => {
+  test('a hand-written page: its frame is the generator’s, in English, with the line that says the rest is in French, and the audience measurement reaches it', () => {
     expect(pagesEcritesALaMain(racine)).toContain(FICHIER);
     expect(PAGES_DU_CADRE.find((p) => p.fichier === FICHIER)).toEqual({ fichier: FICHIER, chemin: PAGE, action: false, langue: 'en' });
-    expect(SOURCE).toContain('<header class="entete page" lang="fr">');
-    expect(SOURCE).toContain('<footer class="pied page" lang="fr">');
-    expect(SOURCE).toContain('<p class="pied__langue" lang="en">The rest of baromatch.fr is in French.</p>');
+    expect(SOURCE).toContain('<header class="entete page">');
+    expect(SOURCE).toContain('<footer class="pied page">');
+    expect(SOURCE).toContain('<p class="pied__langue">The rest of baromatch.fr is in French.</p>');
     for (const repere of ['<!-- entete:debut -->', '<!-- entete:fin -->', '<!-- pied:debut -->', '<!-- pied:fin -->']) expect(SOURCE.split(repere).length - 1, repere).toBe(1);
   });
 });
@@ -393,7 +393,7 @@ test.describe('what the page says', () => {
     for (const mot of ['happy hour', 'verre offert', 'tournée', 'free drink', 'cheers']) expect(SOURCE.toLowerCase()).not.toContain(mot);
   });
 
-  test('every French word is in a French element: the header, the footer, the links and quotes to the French pages carry lang="fr"; the rest of the page is English', async ({ page }) => {
+  test('every French word is in a French element (the links and quotes to the French pages carry lang="fr"); the rest of the page, its header and its footer included, is English', async ({ page }) => {
     await page.goto(PAGE);
     const francaisHorsDeSaLangue = await page.evaluate(() => {
       const mots = /\b(?:les|des|pour|nous|une|est|que|avec|dans|sur|ton|tes|votre|bars?\s+que)\b/i;
@@ -407,8 +407,8 @@ test.describe('what the page says', () => {
       return trouves;
     });
     expect(francaisHorsDeSaLangue).toEqual([]);
-    expect(await page.locator('header.entete').getAttribute('lang')).toBe('fr');
-    expect(await page.locator('footer.pied').getAttribute('lang')).toBe('fr');
+    expect(await page.locator('header.entete').getAttribute('lang')).toBeNull();
+    expect(await page.locator('footer.pied').getAttribute('lang')).toBeNull();
   });
 
   test('the room draws each place once: 23 arrived, 7 held, 18 walk-ins, 5 still open on Baromatch, 27 for the rest of the room; its label names each kind, and so does the key', async ({ page }) => {
@@ -534,6 +534,12 @@ test.describe('what a busy owner reads without looking', () => {
     expect(ambres).toEqual(['Request to join']);
     const boite = await bouton.boundingBox();
     expect(boite.height).toBeGreaterThanOrEqual(44);
+    // The price goes to the end of its sentence, word for word as in the conditions; the poster needs no account; our address for a question.
+    await expect(ouverture.locator('.ouverture-bars__confiance small')).toHaveText(await page.locator('.conditions__liste li').first().locator('p').innerText());
+    await expect(ouverture.locator('.ouverture-bars__affiche')).toHaveText('Free poster for your counter, no account (in French)');
+    await expect(ouverture.locator('.ouverture-bars__affiche')).toHaveAttribute('href', '/matchs/affiche/');
+    await expect(ouverture.locator('.ouverture-bars__affiche')).toHaveAttribute('hreflang', 'fr');
+    await expect(ouverture.locator('.ouverture-bars__question')).toHaveText('A question first? contact@baromatch.fr');
   });
 
   test('the sentence beside the flaps names each number the room draws: 41 in the bar, 23 with Baromatch, 18 walk-ins, 7 still expected', async ({ page }) => {
@@ -542,12 +548,13 @@ test.describe('what a busy owner reads without looking', () => {
     expect(phrase).toMatch(/^41 in the bar at 21:00, of 80 places\. 23 with Baromatch, 18 walk-ins, 7 still expected\.$/);
   });
 
-  test('on a phone (390 × 844) the front, the button and the three facts are all in the first screen; the price and the button at 390 × 664 too', async ({ page }) => {
-    for (const [hauteur, faits] of [[844, 3], [664, 1]]) {
+  // 22 December 2026: the price is read to the end of its sentence, and the free poster is one tap away; the two other facts come just below.
+  test('on a phone (390 × 844, and 390 × 664 under the browser’s bars) the front, the button, the free poster and the whole price are all in the first screen', async ({ page }) => {
+    for (const hauteur of [844, 664]) {
       await page.setViewportSize({ width: 390, height: hauteur });
       await page.goto(PAGE);
       await page.evaluate(() => document.fonts.ready);
-      for (const element of ['.devanture', '.actions .capsule', ...['.ouverture-bars__prix', '.ouverture-bars__delai', '.ouverture-bars__confiance li:last-child'].slice(0, faits)]) await expect(page.locator(`.ouverture-bars ${element}`), `${hauteur} : ${element}`).toBeInViewport({ ratio: 0.99 });
+      for (const element of ['.devanture', '.actions .capsule', '.ouverture-bars__affiche', '.ouverture-bars__prix', '.ouverture-bars__confiance small']) await expect(page.locator(`.ouverture-bars ${element}`), `${hauteur} : ${element}`).toBeInViewport({ ratio: 0.99 });
     }
   });
 

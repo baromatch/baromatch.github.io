@@ -301,9 +301,12 @@ export const afficheDeLaPage = (chemin, partage, { images = false, textes = {} }
 // à venir : « On le regarde où ? Lens – PSG, dimanche 3 janvier à 20:45. »). Chaque place garde ses deux possibles, l’un caché mais à sa place
 // (regarder.css) : partage.js choisit sans que rien ne bouge. L’adresse partagée est l’adresse canonique, telle
 // quelle : aucun paramètre de suivi.
+const surWhatsApp = ({ titre, chemin, message = '' }) => `https://wa.me/?text=${encodeURIComponent(`${message || titre} ${adresseDe(chemin)}`)}`;
+// Le même envoi, d’un seul lien, à côté du bouton du premier écran : la page part au groupe sans qu’on la fasse défiler.
+export const lienPourEnvoyer = (partage, textes = TEXTES) => `<a class="scene__envoyer" href="${e(surWhatsApp(partage))}" rel="noopener">${e(textes.bouton.whatsapp)}</a>`;
 export const blocPartager = ({ titre, chemin, message = '' }, textes = TEXTES) => {
   const adresse = adresseDe(chemin);
-  const whatsapp = `https://wa.me/?text=${encodeURIComponent(`${message || titre} ${adresse}`)}`;
+  const whatsapp = surWhatsApp({ titre, chemin, message });
   const t = textes.bouton;
   return `<div class="partage" role="group" aria-label="${e(t.titre)}" data-titre="${e(titre)}"${message ? ` data-message="${e(message)}"` : ''} data-adresse="${e(adresse)}" data-copie="${e(t.copie)}" data-echec="${e(t.echec)}">
   <span class="partage__place">

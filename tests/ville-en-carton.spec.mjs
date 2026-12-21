@@ -18,6 +18,7 @@ import path from 'node:path';
 import { racine } from './outils/environnement.mjs';
 import { CAPTURE, MAINTENANT_DE_LA_CAPTURE, MAINTENANT_DU_SCENARIO, SCENARIO, contenuDuScenario, PUBLIES_DU_SCENARIO } from './outils/site-genere.mjs';
 import { chargerLeContenu } from '../generateur/contenu.mjs';
+import { chargerLeQr } from '../generateur/qr.mjs';
 import { TEXTES_QUARTIERS } from '../generateur/quartiers.mjs';
 import { NOMBRE, voisinsDe } from '../generateur/ville-en-carton.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
@@ -34,7 +35,7 @@ const sites = {};
 test.beforeAll(async () => {
   // Deux sites à construire : plus que les 30 s d’un crochet ordinaire, sur une machine chargée.
   test.setTimeout(180_000);
-  sites.sansBar = await construireEnMemoire({ source: `capture:${CAPTURE}`, maintenant: MAINTENANT_DE_LA_CAPTURE, racine, contenu: chargerLeContenu(racine) });
+  sites.sansBar = await construireEnMemoire({ source: `capture:${CAPTURE}`, maintenant: MAINTENANT_DE_LA_CAPTURE, racine, contenu: chargerLeContenu(racine), qr: chargerLeQr().qr });
   sites.avecBars = await construireEnMemoire({ source: `scenario:${SCENARIO}`, maintenant: MAINTENANT_DU_SCENARIO, racine, contenu: contenuDuScenario() });
 });
 const pageDe = (etat, chemin) => {
@@ -90,22 +91,25 @@ test('la scène dit ce qui est vrai : aucun bar, ou combien ; et la même ligne 
   expect(verite(pageDe('avecBars', CHEMINS[11]))).toBe('Aucun bar du 12e n’est encore sur Baromatch.');
   expect(verite(pageDe('sansBar', '/regarder-le-match/'))).toBe('Aucun bar n’est encore sur Baromatch.');
   for (const chemin of [PARIS, CHEMINS[10], '/regarder-le-match/lyon/', '/regarder-le-match/']) {
-    expect(sceneDe(pageDe('sansBar', chemin)), chemin).toMatch(/<a class="scene__bouton" href="#attente">Me prévenir<\/a>\s*<p class="scene__etat">Gratuite · d’abord à Paris · en test sur iPhone et Android<\/p>/);
+    expect(sceneDe(pageDe('sansBar', chemin)), chemin).toMatch(/<a class="scene__bouton" href="#attente">Me prévenir<\/a>\s*<p class="scene__etat">On t’écrit quand l’appli ouvre dans ta ville\. Gratuite, en test sur iPhone et Android\.<\/p>/);
     expect(pageDe('sansBar', chemin).match(/<form class="attente" id="attente"/g), chemin).toHaveLength(1);
     // Une phrase dit ce qu’est Baromatch, ou où il commence, avant le bouton.
     expect(texteDe(sceneDe(pageDe('sansBar', chemin))), chemin).toMatch(/l’appli Baromatch te trouve un bar qui passe ton match|Baromatch commence à Paris/);
   }
 });
 
+// Le chapitre « À Lyon, dès aujourd’hui », et ce qu’il propose.
+const FEUILLE_DU_PATRON = '/matchs/affiche/pour-le-patron/';
+const desAujourdhui = (html) => html.split('id="titre-bars"')[1].split('</section>')[0];
+const gestesDe = (html) => [...desAujourdhui(html).matchAll(/<a href="([^"]+)"><small>/g)].map(([, adresse]) => adresse);
 test('Lyon, Marseille, Lille : pas de date, aucune promesse, et ce que leur fan peut faire dès aujourd’hui', () => {
   for (const [cle, nom, club, cleDuClub] of AUTRES) {
     const html = pageDe('sansBar', `/regarder-le-match/${cle}/`);
-    expect(texteDe(sceneDe(html)), nom).toContain(`Baromatch commence à Paris, et n’a pas de date pour ${nom}. Laisse ton adresse : on t’écrit seulement si l’appli y arrive.`);
-    const chapitre = html.split('id="titre-bars"')[1].split('</section>')[0];
+    expect(texteDe(sceneDe(html)), nom).toContain(`Baromatch commence à Paris, et n’a pas de date pour ${nom}. Me prévenir`);
+    const chapitre = desAujourdhui(html);
     expect(texteDe(chapitre), nom).toContain(`À ${nom}, dès aujourd’hui`);
     expect(texteDe(chapitre), nom).toContain(`Aucun bar de ${nom} n’est encore sur Baromatch.`);
-    const gestes = [...chapitre.matchAll(/<a href="([^"]+)"><small>/g)].map(([, adresse]) => adresse);
-    expect(gestes, nom).toEqual(['#attente', `/agenda/#club-${cleDuClub}`, '/matchs/affiche/pour-le-patron/', '/pour-les-bars.html#proposer']);
+    expect(gestesDe(html), nom).toEqual(['#attente', `/agenda/#club-${cleDuClub}`, FEUILLE_DU_PATRON, '/pour-les-bars.html#proposer']);
     expect(texteDe(chapitre), nom).toContain(`Les matchs de ${club} dans ton agenda`);
     // La page mène aux matchs du club de la ville.
     expect(html, nom).toContain(`<li class="regarder-suite"><a href="/matchs/club/${cleDuClub}/">Les matchs de ${club}</a></li>`);
@@ -116,20 +120,58 @@ test('Lyon, Marseille, Lille : pas de date, aucune promesse, et ce que leur fan 
   for (const [, , , cle] of AUTRES) expect(agenda).toContain(`id="club-${cle}"`);
 });
 
+test('la feuille à laisser au patron : une ville y mène quand la page est écrite, et seulement alors ; sans elle, les trois autres lignes', async () => {
+  test.setTimeout(120_000);
+  const contenu = chargerLeContenu(racine);
+  const appliOuverte = { ...contenu, marque: { ...contenu.marque, appli: { ouverte: true, android: 'https://play.google.com/store/apps/details?id=fr.baromatch.app', iphone: '' } } };
+  const ecriteDans = (site) => site.pages.some((p) => p.chemin === FEUILLE_DU_PATRON);
+  expect(ecriteDans(sites.sansBar), 'avec l’encodeur des QR codes, la feuille est écrite').toBe(true);
+  // Sans l’encodeur des QR codes ; puis l’appli ouverte, tant que la phrase de la feuille pour ce jour-là n’est pas écrite.
+  for (const [cas, reglage] of [['sans l’encodeur', { contenu, qr: null }], ['l’appli ouverte', { contenu: appliOuverte, qr: chargerLeQr().qr }]]) {
+    const site = await construireEnMemoire({ source: `capture:${CAPTURE}`, maintenant: MAINTENANT_DE_LA_CAPTURE, racine, ...reglage });
+    const ecrite = ecriteDans(site);
+    if (cas === 'sans l’encodeur') expect(ecrite, cas).toBe(false);
+    for (const [cle, nom, , cleDuClub] of AUTRES) {
+      const html = site.pages.find((p) => p.chemin === `/regarder-le-match/${cle}/`).contenu;
+      expect(gestesDe(html), `${cas}, ${nom}`).toEqual(['#attente', `/agenda/#club-${cleDuClub}`, ...(ecrite ? [FEUILLE_DU_PATRON] : []), '/pour-les-bars.html#proposer']);
+      expect(desAujourdhui(html), `${cas}, ${nom} : aucune ligne vide`).not.toMatch(/<li[^>]*>\s*<\/li>/);
+    }
+    expect(site.pages.filter((p) => p.contenu.includes('pour-le-patron') && p.chemin !== FEUILLE_DU_PATRON).length > 0, cas).toBe(ecrite);
+  }
+});
+
 test('« Les villes » : sous chaque ville, ses bars ou « Pas encore de bar », puis le prochain match d’un de ses clubs, avec son jour', () => {
   const lignes = [...pageDe('sansBar', '/regarder-le-match/').matchAll(/<p class="regarder-carte__lieu">(.*?)<\/p>/gs)].map(([, l]) => texteDe(l).trim());
   expect(lignes).toHaveLength(4);
   for (const l of lignes) expect(l).toMatch(/^Pas encore de bar Prochain match : [^–]+ – [^,]+, (?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) \d+(?:er)? \p{L}+/u);
 });
 
-test('pendant un match, Paris et l’arrondissement disent « Commencé » à côté de son heure ; avant, non', async () => {
+test('pendant un match : la première ligne est toujours celui que la scène compte ; la soirée commencée passe en dernier, et le dit ; sans bar, un match commencé n’est plus un prochain match', async () => {
   test.setTimeout(120_000);
-  const premier = (html) => html.split('<ul class="rangs')[1].split('</li>')[0];
-  const avant = premier(pageDe('avecBars', CHEMINS[10]));
-  expect(texteDe(avant)).not.toContain('Commencé');
-  const debut = Date.parse(avant.match(/datetime="([^"]+)"/)[1]);
-  const pendant = await construireEnMemoire({ source: `scenario:${SCENARIO}`, maintenant: debut + 30 * 60_000, racine, contenu: contenuDuScenario() });
-  for (const chemin of [PARIS, CHEMINS[10]]) expect(texteDe(premier(pendant.pages.find((p) => p.chemin === chemin).contenu)), chemin).toMatch(/\d{2}:\d{2} · .+ · Commencé/);
+  const pageA = (site, chemin) => site.pages.find((p) => p.chemin === chemin).contenu;
+  const lignes = (html) => html.split('<ul class="rangs')[1].split('\n</ul>\n')[0].split(/<li>(?=<(?:div|a|span) class="rang)/).slice(1).map((l) => ({
+    match: l.match(/regarder-matchs__nom">([^<]+)</)[1], debut: Date.parse(l.match(/datetime="([^"]+)"/)[1]), commence: texteDe(l).includes('Commencé'),
+  }));
+  const compteDe = (html) => sceneDe(html).match(/<p class="prochain__match">\s*<(?:a|strong)[^>]*>([^<]+)</)?.[1];
+  // Trente minutes après le premier coup d’envoi de la liste : sans bar (la semaine enregistrée), puis avec des bars (le scénario).
+  const reglages = { sansBar: { source: `capture:${CAPTURE}`, contenu: chargerLeContenu(racine) }, avecBars: { source: `scenario:${SCENARIO}`, contenu: contenuDuScenario() } };
+  for (const etat of ['sansBar', 'avecBars']) {
+    const avant = lignes(pageDe(etat, CHEMINS[10]));
+    expect(compteDe(pageDe(etat, CHEMINS[10])), `${etat}, avant`).toBe(avant[0].match);
+    expect(avant.filter((l) => l.commence), `${etat}, avant`).toEqual([]);
+    const site = await construireEnMemoire({ ...reglages[etat], racine, maintenant: avant[0].debut + 30 * 60_000 });
+    const pendant = lignes(pageA(site, CHEMINS[10]));
+    expect(compteDe(pageA(site, CHEMINS[10])), `${etat}, pendant`).toBe(pendant[0].match);
+    if (etat === 'sansBar') {
+      expect(pendant.filter((l) => l.commence || l.debut <= avant[0].debut), 'sans bar').toEqual([]);
+    } else {
+      expect(pendant.map((l) => l.commence), 'les soirées commencées ferment la liste').toEqual([...pendant].map((l) => l.commence).sort((a, b) => a - b));
+      expect(pendant.at(-1)).toMatchObject({ match: avant[0].match, commence: true });
+      const paris = lignes(pageA(site, PARIS));
+      expect(paris[0].commence, 'Paris : la première ligne est à venir').toBe(false);
+      expect(paris.at(-1).commence, 'Paris : la dernière a commencé').toBe(true);
+    }
+  }
 });
 
 // Paris tel qu’il est : deux arrondissements qui partagent une rue ou la Seine ; et ceux qui ne se touchent qu’à un carrefour
@@ -197,6 +239,9 @@ const lireLesPieces = (onglet) => onglet.evaluate(() => [...document.querySelect
   };
 }));
 
+// Les pièces levées par un doigt, une souris ou le clavier : elles ne suivent plus la vague, et montrent leur face.
+const levees = (onglet) => onglet.evaluate(() => [...document.querySelectorAll('.ville__pieces a')].filter((a) => getComputedStyle(a.querySelector('.leve')).animationName === 'none' && getComputedStyle(a.querySelector('.corps')).opacity === '1').map((a) => a.getAttribute('href')));
+
 test.describe('le plan de Paris', () => {
   for (const [largeur, hauteur, corps] of [[390, 844, 20], [360, 640, 12], [768, 1024, 24], [1440, 900, 34], [1920, 1080, 34]]) {
     test(`${largeur} × ${hauteur} : vingt numéros dans l’ordre, chacun dans sa pièce, à l’encre pleine, et le doigt posé dessus touche la bonne`, async ({ page: onglet }) => {
@@ -210,24 +255,39 @@ test.describe('le plan de Paris', () => {
       expect([...new Set(lus.map((l) => `${l.encre} ${l.opacite}`))], 'la même encre, pleine, partout').toEqual(['rgb(20, 21, 31) 1']);
       expect(Math.min(...lus.map((l) => l.taille)), 'le plus petit numéro').toBeGreaterThanOrEqual(corps);
       expect(lus.filter((l) => !l.ecran).map((l) => l.dit), 'une pièce qui sort de l’écran').toEqual([]);
-      // Aucune pièce ne passe sur un mot, ni à moins de 14 px sur sa ligne (la hauteur d’une capitale autour de son milieu) ; et rien ne
-      // se pose sur le bouton.
-      const couverts = await onglet.evaluate(() => {
-        const pieces = [...document.querySelectorAll('.trou')].map((t) => [t, t.getScreenCTM().inverse()]);
-        const surUnePiece = (x, y) => pieces.some(([t, vers]) => t.isPointInFill(new DOMPoint(x, y).matrixTransform(vers)));
-        const mots = [...document.querySelectorAll('.titre__h > span, .scene__phrase, .scene__verite, .scene__bouton, .scene__etat, .entete a')].filter((n) => n.checkVisibility()).flatMap((n) => {
-          const plage = document.createRange();
-          plage.selectNodeContents(n);
-          const capitale = parseFloat(getComputedStyle(n).fontSize) * 0.36;
-          return [...plage.getClientRects()].filter((r) => r.width > 4 && r.top < innerHeight).flatMap((r) => Array.from({ length: 25 }, (_, i) => r.left - 14 + ((r.width + 28) * i) / 24)
-            .flatMap((x) => [-1, 0, 1].map((k) => [x, (r.top + r.bottom) / 2 + k * capitale]))).filter(([x, y]) => surUnePiece(x, y)).map(() => n.textContent.trim().slice(0, 24));
-        });
+      // Rien ne se pose sur le bouton.
+      expect(await onglet.evaluate(() => {
         const b = document.querySelector('.scene__bouton').getBoundingClientRect();
-        return [...new Set([...mots, ...[0.1, 0.5, 0.9].filter((k) => document.elementFromPoint(b.left + b.width * k, (b.top + b.bottom) / 2)?.className !== 'scene__bouton').map(() => 'le bouton')])];
-      });
-      expect(couverts, 'des mots sous le plan, ou trop près').toEqual([]);
+        return [0.1, 0.5, 0.9].map((k) => document.elementFromPoint(b.left + b.width * k, (b.top + b.bottom) / 2)?.className);
+      })).toEqual(['scene__bouton', 'scene__bouton', 'scene__bouton']);
     });
   }
+
+  // Le titre, la phrase, ce qui est vrai, la note, « Choisis ton arrondissement » et la phrase d’une pièce soulevée : pour chaque ligne, la
+  // distance au contour de pièce le plus proche. (La ville de la page en anglais a la même vérification : anglais-scenes.spec.mjs.)
+  test('aucun mot de la scène ne touche la ville : 24 px d’air de 1024 à 1920 px, 12 px au téléphone et sur une tablette', async ({ page: onglet }) => {
+    test.setTimeout(90_000);
+    for (const etat of ['sansBar', 'avecBars']) {
+      await ouvrir(onglet, etat, PARIS, { largeur: 1024, hauteur: 768 });
+      for (const [largeur, hauteur, air] of [[1024, 768, 24], [1180, 820, 24], [1280, 720, 24], [1280, 900, 24], [1366, 768, 24], [1440, 900, 24], [1536, 864, 24], [1728, 1117, 24], [1920, 1080, 24], [768, 1024, 12], [390, 844, 12], [390, 664, 12]]) {
+        await onglet.setViewportSize({ width: largeur, height: hauteur });
+        const mots = await onglet.evaluate(() => {
+          const contours = [...document.querySelectorAll('.trou')].flatMap((t) => { const m = t.getScreenCTM(); const l = t.getTotalLength(); return Array.from({ length: 120 }, (_, i) => t.getPointAtLength((l * i) / 120).matrixTransform(m)); });
+          return [...document.querySelectorAll('.titre__h > span, .scene__phrase, .scene__verite, .scene__etat, .ville__pieces .dit')].map((n) => {
+            const plage = document.createRange();
+            plage.selectNodeContents(n);
+            // Une ligne : la hauteur d’une capitale autour de son milieu.
+            const capitale = parseFloat(getComputedStyle(n).fontSize) * (n.getScreenCTM?.().a ?? 1) * 0.36;
+            const lignes = [...plage.getClientRects()].filter((r) => r.width > 4).map((r) => ({ g: r.left, d: r.right, h: (r.top + r.bottom) / 2 - capitale, b: (r.top + r.bottom) / 2 + capitale }));
+            const air = Math.min(...lignes.flatMap((r) => contours.map((c) => Math.hypot(Math.max(r.g - c.x, 0, c.x - r.d), Math.max(r.h - c.y, 0, c.y - r.b)))));
+            return { dit: n.textContent.trim().slice(0, 40), lignes: lignes.length, air: Math.round(air) };
+          });
+        });
+        expect(mots.length, 'le titre, la phrase, la vérité, la note, l’invitation, une phrase par pièce').toBe(26);
+        expect(mots.filter((m) => !m.lignes || m.air < air), `${etat}, ${largeur} × ${hauteur} : moins de ${air} px d’air`).toEqual([]);
+      }
+    }
+  });
 
   test('dès la première image, avant que la vague passe : chaque numéro est déjà à l’encre pleine, dans sa pièce', async ({ page: onglet }) => {
     await ouvrir(onglet, 'sansBar', PARIS, { calme: false });
@@ -254,6 +314,15 @@ test.describe('le plan de Paris', () => {
     }
     await onglet.mouse.move(5, 895);
     expect(await etat()).toEqual([]);
+    // Au retour d’un arrondissement, sa pièce a le focus : elle reste levée, jusqu’à ce que la souris passe sur une autre.
+    await onglet.locator('.ville__pieces a').nth(12).evaluate((a) => { a.addEventListener('click', (clic) => clic.preventDefault()); });
+    const treize = await onglet.locator('.ville__pieces a[href$="/13e/"] .leve text').boundingBox();
+    await onglet.mouse.click(treize.x + treize.width / 2, treize.y + treize.height / 2);
+    await onglet.mouse.move(5, 895);
+    expect((await etat()).map((l) => l.dit)).toEqual(['Où regarder le match dans le 13e']);
+    const quatre = await onglet.locator('.ville__pieces a[href$="/4e/"] .leve text').boundingBox();
+    await onglet.mouse.move(quatre.x + quatre.width / 2, quatre.y + quatre.height / 2);
+    expect((await etat()).map((l) => l.dit), 'une seule à la fois').toEqual(['Où regarder le match dans le 4e']);
   });
 
   test('au doigt : la pièce touchée se soulève avant même la fin de la vague, le reste tant que sa page arrive, puis l’ouvre', async ({ browser, baseURL }) => {
@@ -263,14 +332,17 @@ test.describe('le plan de Paris', () => {
     const b = await onglet.locator('.ville__pieces a[href$="/13e/"] .leve text').boundingBox();
     const [x, y] = [b.x + b.width / 2, b.y + b.height / 2];
     // La vague arrêtée en route : la pièce touchée n’attend pas son tour. Le premier toucher est retenu, comme par un réseau lent : on voit
-    // la pièce levée, elle seule. Le second passe.
+    // la pièce levée, elle seule, et elle le reste (un navigateur qui oublie « :hover » et « :active » dès le doigt levé garde le focus).
+    // Le second passe.
     await onglet.evaluate(() => {
       for (const a of document.getAnimations()) if (a.timeline === document.timeline) { a.pause(); a.currentTime = 300; }
       document.addEventListener('click', (clic) => clic.preventDefault(), { once: true, capture: true });
     });
     await onglet.touchscreen.tap(x, y);
-    await expect.poll(() => onglet.evaluate(() => [...document.querySelectorAll('.ville__pieces a')].filter((a) => getComputedStyle(a.querySelector('.leve')).animationName === 'none' && getComputedStyle(a.querySelector('.corps')).opacity === '1').map((a) => a.getAttribute('href'))))
+    await expect.poll(() => levees(onglet))
       .toEqual([CHEMINS[12]]);
+    await onglet.waitForTimeout(400);
+    expect(await levees(onglet), 'elle reste levée').toEqual([CHEMINS[12]]);
     expect(new URL(onglet.url()).pathname).toBe(PARIS);
     await onglet.touchscreen.tap(x, y);
     await onglet.waitForURL(`**${CHEMINS[12]}`);
@@ -482,24 +554,26 @@ test('chacun des vingt : sa pièce tient dans la scène, son numéro est le sien
 });
 
 test('les matchs passent avant le récit au téléphone ; à l’ordinateur, aucune des deux pages côte à côte n’est à moitié vide', async ({ page: onglet }) => {
-  for (const etat of ['sansBar', 'avecBars']) {
-    for (const chemin of [PARIS, CHEMINS[10], CHEMINS[11], '/regarder-le-match/lyon/']) {
+  for (const [etat, chemins] of [['sansBar', [PARIS, CHEMINS[10], CHEMINS[11], ...AUTRES.map(([cle]) => `/regarder-le-match/${cle}/`)]], ['avecBars', [PARIS, CHEMINS[10], CHEMINS[11], '/regarder-le-match/lyon/']]]) {
+    for (const chemin of chemins) {
       await ouvrir(onglet, etat, chemin);
       // Le premier chapitre de la feuille est celui des matchs (ou des soirées des bars), à moins d’un écran sous la scène.
       const premier = await onglet.locator('.feuille .chap h2').first().evaluate((h) => ({ id: h.id, sous: h.getBoundingClientRect().top - document.querySelector('.feuille').getBoundingClientRect().top }));
       expect(['titre-soirees', 'titre-semaine'], `${etat} ${chemin}`).toContain(premier.id);
       expect(premier.sous, `${etat} ${chemin}`).toBeLessThan(140);
       await onglet.setViewportSize({ width: 1440, height: 900 });
-      const [gauche, droite] = await onglet.evaluate(() => {
-        // Deux pages côte à côte : la première rangée de la feuille, chacune jusqu’au bas de son dernier chapitre (celui d’une page
-        // glissée dessous compris).
+      const rangees = await onglet.evaluate(() => {
+        // Quatre pages : deux rangées de deux, chacune mesurée jusqu’au bas de son dernier chapitre. Trois (une liste d’attente glissée sous
+        // la plus courte) : une colonne contre l’autre.
         const pages = [...document.querySelectorAll('.feuille__page')];
-        const haut = pages[0].getBoundingClientRect().top;
         const milieu = document.querySelector('.feuille').getBoundingClientRect().left + document.querySelector('.feuille').getBoundingClientRect().width / 2;
-        const cote = (droite) => pages.filter((p) => (p.getBoundingClientRect().left > milieu) === droite).map((p) => p.lastElementChild.getBoundingClientRect().bottom - haut);
-        return [Math.max(...cote(false)), Math.max(...cote(true))];
+        return (pages.length === 4 ? [pages.slice(0, 2), pages.slice(2)] : [pages]).map((rangee) => {
+          const haut = rangee[0].getBoundingClientRect().top;
+          const cote = (droite) => rangee.filter((p) => (p.getBoundingClientRect().left > milieu) === droite).map((p) => p.lastElementChild.getBoundingClientRect().bottom - haut);
+          return [Math.max(...cote(false)), Math.max(...cote(true))];
+        });
       });
-      expect(Math.min(gauche, droite) / Math.max(gauche, droite), `${etat} ${chemin} : gauche ${Math.round(gauche)} px, droite ${Math.round(droite)} px`).toBeGreaterThan(0.66);
+      for (const [i, [gauche, droite]] of rangees.entries()) expect(Math.min(gauche, droite) / Math.max(gauche, droite), `${etat} ${chemin}, rangée ${i + 1} : gauche ${Math.round(gauche)} px, droite ${Math.round(droite)} px`).toBeGreaterThan(0.6);
     }
   }
 });

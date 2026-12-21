@@ -52,7 +52,7 @@ test('la devanture porte le nom du bar, en titre et sur l’enseigne ; son proch
   expect(p.contenu).toContain('/deux-encres.css');
   // Un seul bouton ambre, et sous lui la ligne de l’accueil, telle quelle.
   expect(boutons(p.contenu)).toEqual([['/#attente', 'Me prévenir']]);
-  expect(p.contenu.replace(/\u00A0/g, ' ')).toContain('<p class="scene__etat">Gratuite · d’abord à Paris · en test sur iPhone et Android</p>');
+  expect(p.contenu.replace(/\u00A0/g, ' ')).toContain('<p class="scene__etat"><span>On t’écrit quand l’appli ouvre dans ta ville.</span> <span>Gratuite, en test sur iPhone et Android.</span></p>');
   expect(p.contenu).not.toContain('class="capsule"');
   expect(controlerLaPage(p)).toEqual([]);
 });

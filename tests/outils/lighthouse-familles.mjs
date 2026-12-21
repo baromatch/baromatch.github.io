@@ -25,7 +25,8 @@ const FAMILLES = [
 const choisies = mots.filter((m) => !m.startsWith('--')).map((m) => (m.includes('=') ? m.split(/=(.*)/s).slice(0, 2) : FAMILLES.find(([nom]) => nom === m))).filter(Boolean);
 const milieu = (l) => [...l].sort((a, b) => a - b)[Math.floor(l.length / 2)];
 
-const { adresse, arreter } = await demarrerServeur(4279, 600);
+// Compressé comme GitHub Pages (gzip), comme lighthouse.mjs : sans compression, on mesurerait un transfert qu’aucun visiteur ne reçoit.
+const { adresse, arreter } = await demarrerServeur(4279, 600, { commande: [process.execPath, path.join(racine, 'tests', 'outils', 'serveur-compresse.mjs'), racine, '4279', '600'] });
 const dossier = mkdtempSync(path.join(tmpdir(), 'lighthouse-familles-'));
 console.log('page | vitesse (essais) | accessibilité | bonnes pratiques | SEO | plus grand élément | saut | blocage | poids | à voir');
 for (const [nom, chemin] of choisies.length ? choisies : FAMILLES) {

@@ -133,17 +133,18 @@ test.describe('le sous-bock du soir', () => {
     }
     const s = await lu(page);
     expect(s).toEqual({ heure: ligne.heure, noms: [ligne.nom], jour: 'sam. 31 oct.', reste: 'dans 12 h 45', disques: ligne.disques, tour: ligne.tour, lien: ligne.lien, cache: true, arret: -1 });
-    // Le même lien, dans la ligne, se prend au clavier ; le sous-bock n’ajoute aucun arrêt.
+    // Le même lien, dans la ligne, se prend au clavier, après les deux du premier écran ; le sous-bock n’ajoute aucun arrêt.
     await page.locator('.ici__action .bouton').focus();
-    await page.keyboard.press('Tab');
-    expect(await page.evaluate(() => document.activeElement.getAttribute('href'))).toBe(ligne.lien);
+    const arrets = [];
+    for (let i = 0; i < 2; i += 1) { await page.keyboard.press('Tab'); arrets.push(await page.evaluate(() => document.activeElement.getAttribute('href'))); }
+    expect(arrets).toEqual(['/pour-les-bars.html#proposer', ligne.lien]);
     await page.locator('[data-sb-soir]').click({ position: { x: 90, y: 90 } });
     await expect(page).toHaveURL(new RegExp(`${ligne.lien}$`));
   });
 
   test('un nom long passe sur deux lignes, un club par ligne ; un club sans disque connu : ni disque ni tour, jamais une couleur devinée', async ({ page }) => {
     // Le même accueil, le robot n’ayant ni disque ni couleur pour ce match au nom long.
-    const html = (await UN.html()).replace(/ data-tour="[^"]*"/, '').replace(/ data-disques="[^"]*"/, '').replace(/(<span class="match__nom">)[\s\S]*?(<\/span><\/a>)/, '$1Servette Chênois féminines – Paris féminines$2');
+    const html = (await UN.html()).replace(/ data-tour="[^"]*"/, '').replace(/ data-disques="[^"]*"/, '').replace(/(<span class="match__nom">)[\s\S]*?(<\/span> · )/, '$1Servette Chênois féminines – Paris féminines$2');
     await ouvrir(page, { html: async () => html, maintenant: UN.maintenant });
     const s = await lu(page);
     expect(s.noms).toEqual(['Servette Chênois féminines', 'Paris féminines']);
@@ -210,7 +211,7 @@ test.describe('les affiches de la semaine', () => {
     await ouvrir(page, TROIS, { largeur: 1440, hauteur: 900 });
     const premiere = page.locator('.affiche').first();
     const avant = await premiere.locator('.belle').evaluate((b) => getComputedStyle(b).transform);
-    await page.locator('.ligne__porte').focus();
+    await page.locator('a.match').focus();
     await page.keyboard.press('Tab');
     await expect(premiere).toBeFocused();
     expect(await premiere.evaluate((a) => getComputedStyle(a).outlineStyle)).toBe('solid');

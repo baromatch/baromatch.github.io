@@ -1,5 +1,6 @@
 {
-  "_lisezMoi": "Les mots de l’en-tête et du pied de page, les mêmes sur toutes les pages du site. Après une retouche ici (ou dans marque.json, ou dans les listes des clubs, des compétitions et des villes), lance « npm run cadre » : les pages écrites à la main sont réécrites entre leurs repères, et le générateur reprend ces mots au passage suivant. « etat » : la ligne du pied de page selon l’état de l’appli dans marque.json (« ouverte » : false ou true) ; vide, la ligne n’est pas écrite. « actionSuite » complète « Préviens-moi » pour un lecteur d’écran (le texte n’est pas affiché). Aucun « ! », tutoiement, phrases courtes.",
+  "_lisezMoi": "Les mots de l’en-tête et du pied de page, les mêmes sur toutes les pages du site. Après une retouche ici (ou dans marque.json, ou dans les listes des clubs, des compétitions et des villes), lance « npm run cadre » : les pages écrites à la main sont réécrites entre leurs repères, et le générateur reprend ces mots au passage suivant. « etat » : la ligne du pied de page selon l’état de l’appli dans marque.json (« ouverte » : false ou true) ; vide, la ligne n’est pas écrite. « actionSuite » complète « Préviens-moi » pour un lecteur d’écran (le texte n’est pas affiché). « en » : les mêmes mots pour les pages en anglais (/en/), avec leurs propres portes (generateur/cadre.mjs, PORTES) ; la phrase de la marque en anglais est celle de la fiche App Store. Aucun « ! », tutoiement, phrases courtes.",
+  "accueil": "Baromatch, accueil",
   "menu": {
     "nom": "Navigation principale",
     "ceSoir": "Ce soir",
@@ -37,5 +38,46 @@
     "supprimer": "Supprimer mon compte",
     "droits": "© 2026 Baromatch",
     "langue": "The rest of baromatch.fr is in French."
+  },
+  "en": {
+    "accueil": "Baromatch, home",
+    "slogan": "Your match. Your bar. Tonight.",
+    "menu": {
+      "nom": "Main navigation",
+      "matchs": "Matches",
+      "premierLeague": "Premier League",
+      "championsLeague": "Champions League",
+      "bars": "For bars"
+    },
+    "pied": {
+      "etat": {
+        "fermee": "iPhone and Android · Coming soon",
+        "ouverte": ""
+      },
+      "attente": "Notify me when the app opens in Paris",
+      "proposer": "Suggest your bar",
+      "testeur": "Become an Android tester",
+      "contact": "Press and partnerships",
+      "plan": "Site map",
+      "matchs": "Matches",
+      "paris": "In Paris",
+      "clubs": "Clubs",
+      "competitions": "Competitions",
+      "villes": "Cities",
+      "toutesLesVilles": "All cities",
+      "baromatch": "Baromatch",
+      "aPropos": "About",
+      "presse": "Press and partnerships",
+      "choisir": "How we choose bars",
+      "guide": "How to find a bar showing the match",
+      "boutique": "Shop",
+      "legal": "Legal information",
+      "mentions": "Legal notice",
+      "cgu": "App rules (terms)",
+      "confidentialite": "Privacy",
+      "supprimer": "Delete my account",
+      "droits": "© 2026 Baromatch",
+      "langue": "The rest of baromatch.fr is in French."
+    }
   }
 }

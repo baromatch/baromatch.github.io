@@ -1,10 +1,8 @@
-/* Presse et partenariats : le kit est posé sur la table, et la table est la table des matières. Chaque objet de la photo
-   mène à sa partie de la page, où on le retrouve en grand : la carte du logo, le téléphone, la carte du film, les cartons
-   de couleur, le sous-bock. Après styles.css et carton.css ; chargée seulement par presse.html. */
+/* Presse et partenariats : la table est la table des matières. Chaque objet de la photo mène à sa partie de la page, où on le
+   retrouve en grand. Après styles.css et carton.css ; chargée seulement par presse.html. */
 
 /* ---------- La scène : le titre, ce qu’est Baromatch, le kit, à qui écrire ---------- */
-/* L’en-tête dans le flux : à 320 px ou avec un texte agrandi, il prend sa place et le titre descend ; et le menu, devenu la bande
-   du bas, reste devant le pied de page. */
+/* L’en-tête dans le flux : texte agrandi, il prend sa place et le titre descend. */
 .p-presse .entete { position: static; }
 .p-presse .scene__fixe { min-height: calc(100vh - var(--peche) - var(--tete)); min-height: calc(100svh - var(--peche) - var(--tete)); padding-top: 0; background: var(--nuit); container: scene / inline-size; }
 .presse .titre, .presse__fait, .presse .scene__mots { position: relative; z-index: 1; width: 100%; max-width: calc(1240px + 2 * var(--gouttiere)); }
@@ -15,13 +13,12 @@
 .presse .t-2 { width: 1.96em; }
 .presse .t-3 { width: 0.947em; font-size: 1.13em; }
 .presse .t-4 { width: 3.578em; font-size: 1.13em; }
-/* Sa largeur avance de 3 em en 3 em, avec un pas de plus à 20,8 em, la largeur d’un téléphone : à ces longueurs-là, la police de
-   secours coupe la phrase aux mêmes mots. */
+/* Sa largeur avance de 3 em en 3 em, avec un pas à 20,8 em (un téléphone) : là, la police de secours coupe aux mêmes mots. */
 .presse__fait span { display: block; max-width: max(9.3em, round(down, 100%, 3em), round(down, min(100%, 20.8em), 20.8em)); }
 .presse__fait { margin-block: 9px 4px; font-size: clamp(0.9375rem, 4.35vw, 1.0625rem); font-weight: 560; line-height: 1.34; text-wrap: pretty; }
 
-/* Le kit prend la place qui reste, entre les mots et les boutons : la photo y tient ses objets (--zone : leur part de la photo),
-   et son bois nu, --dessus et dessous, passe sous les mots. */
+/* Le kit prend la place qui reste entre les mots et les boutons : ses objets y tiennent (--zone : leur part de la photo), son bois
+   nu (--dessus) passe sous les mots. */
 .kit-zone { position: relative; flex: 1 1 0; min-height: min(44.6vw, 190px); container-type: size; }
 .kit { --forme: 1000 / 1030; --zone: 0.834; --dessus: 0.086; --l: min(100cqw, 1440px, 100cqh / var(--zone)); position: absolute; left: 50%; top: calc((100cqh - var(--l) * var(--zone)) / 2 - var(--l) * var(--dessus)); width: var(--l); aspect-ratio: var(--forme); transform: translateX(-50%); }
 .kit__photo { width: 100%; height: 100%; }
@@ -33,7 +30,7 @@
 .kit a span { --x: -50%; position: absolute; left: 50%; bottom: -13px; padding: 5px 9px 6px; border-radius: 2px; background: var(--carton); box-shadow: 0 1px 0 #D2C5A8, 0 2px 0 var(--tranche), 0 8px 14px rgba(0, 0, 0, 0.6); color: var(--nuit); font-size: 0.9375rem; font-weight: 750; line-height: 1.1; white-space: nowrap; opacity: 0; transform: translate(var(--x), 6px); }
 .kit a:is(:hover, :active, :focus-visible) span { opacity: 1; transform: translate(var(--x), 0); }
 .kit__logo { left: 4.9%; top: 8.3%; width: 46.7%; height: 26.8%; }
-.kit__ecrans { left: 53.8%; top: 9.6%; width: 19.3%; height: 44.9%; }
+.kit__ecrans { left: 53.8%; top: 9.6%; width: 19.4%; height: 40.3%; }
 .kit__film { left: 75.4%; top: 10.3%; width: 19.6%; height: 31.7%; }
 .kit__fiche { left: 4.9%; top: 35.8%; width: 39%; height: 53.2%; }
 .kit .kit__couleurs { left: 48.8%; top: 36.3%; width: 9.2%; height: 28.6%; transform: translateX(-50%); }
@@ -43,17 +40,18 @@
 .kit .kit__film span { --x: 0; left: auto; right: 0; }
 
 .presse .scene__mots { display: flex; align-items: center; gap: 2px clamp(12px, 4.1vw, 16px); margin-top: auto; padding-top: 10px; }
-.presse .scene__bouton { margin: 0; padding-inline: clamp(18px, 6vw, 24px); font-size: clamp(1.0625rem, 4.6vw, 1.125rem); }
+/* La largeur de ces deux textes dans la vraie police (en em) : quand elle arrive, ni eux ni leur voisin ne bougent. */
+.presse .scene__bouton { min-width: min(100%, 9.995em + 2 * clamp(18px, 6vw, 24px)); margin: 0; padding-inline: clamp(18px, 6vw, 24px); font-size: clamp(1.0625rem, 4.6vw, 1.125rem); }
+.presse .feuille__tete a { min-width: min(100%, 11.26em); }
 .scene__autre { display: inline-flex; flex: 1 1 6.9em; align-items: center; min-height: 44px; color: inherit; font-size: clamp(0.875rem, 3.85vw, 0.9375rem); font-weight: 700; line-height: 1.25; overflow-wrap: normal; text-underline-offset: 4px; }
 @container scene (max-width: 22.25rem) { .presse .scene__mots { flex-wrap: wrap; } .presse .scene__autre { flex-basis: 100%; } }
 .scene__autre:hover { color: inherit; text-decoration-thickness: 2.5px; }
 
 /* ---------- Les feuilles ---------- */
 .presse [id] { scroll-margin-top: 18px; }
-.presse .feuille__tete { flex-wrap: wrap; font-size: clamp(0.8125rem, 3.7vw, 0.9375rem); }
+.presse .feuille__tete { font-size: clamp(0.8125rem, 3.7vw, 0.9375rem); }
 .presse .chap, .presse .nappe .page, .presse__film-lignes { container-type: inline-size; }
-/* Un titre de partie, sur la feuille comme sur la table : les lettres de l’accueil ; un texte agrandi ne coupe aucun mot. Les
-   lettres étroites sont pour le titre de la scène, les questions de la fiche et les phrases en grand. */
+/* Un titre de partie : les lettres de l’accueil ; agrandi, il ne coupe aucun mot. */
 .presse .chap h2 { font-size: min(clamp(2rem, 9vw, 3.25rem), 15.5cqi); }
 .presse .nappe__titre { font-size: min(clamp(2.375rem, 10.6vw, 4.5rem), 15.5cqi); font-stretch: 100%; font-variation-settings: normal; line-height: 0.98; letter-spacing: -0.03em; text-wrap: balance; }
 .presse .feuille__tete + .feuille__page > .chap:first-child { padding-top: 22px; }
@@ -94,7 +92,7 @@
 .prises { margin: 0; padding: 0; border-bottom: 1.5px solid; list-style: none; }
 .prise, .film__texte summary { display: grid; grid-template-columns: minmax(0, 1fr) auto 14px; align-items: center; gap: 2px 14px; min-height: 56px; padding: 8px 2px 8px 0; border-top: 1px solid var(--filet); color: inherit; text-decoration: none; }
 .prises li:first-child .prise { border-top: 1.5px solid; }
-.prise b, .presse .film__texte summary { font-size: 1.5rem; font-weight: 800; font-stretch: 82%; font-variation-settings: "opsz" 96; line-height: 1; letter-spacing: -0.02em; }
+.prise b, .presse .film__texte summary, .presse__teintes .presse__teinte-nom, .presse__appel { font-size: 1.5rem; font-weight: 800; font-stretch: 82%; font-variation-settings: "opsz" 96; line-height: 1; letter-spacing: -0.02em; }
 .prise small { font-size: 0.9375rem; font-weight: 600; line-height: 1.25; text-align: right; }
 .prise::after { content: ""; grid-column: 3; width: 14px; height: 17px; background: linear-gradient(currentColor, currentColor) 50% 0 / 2.5px 10px no-repeat, conic-gradient(from -50deg at 50% 100%, currentColor 100deg, transparent 0) 50% 6px / 12px 6px no-repeat, linear-gradient(currentColor, currentColor) 0 100% / 100% 2.5px no-repeat; }
 .prise:hover { color: inherit; }
@@ -103,7 +101,7 @@
 
 /* ---------- La table, de nouveau : les écrans et le film ---------- */
 .presse .nappe { --texte: var(--blanc-nuit); --texte-doux: rgba(247, 247, 249, 0.86); --filet: rgba(247, 247, 249, 0.32); background: var(--nuit); }
-/* La lampe est sur les objets : un rond de bois éclairé sous les écrans, un autre sous le film. Les mots restent dans l’ombre. */
+/* La lampe est sur les objets : un rond de bois éclairé. Les mots restent dans l’ombre. */
 .planche, .film-pose { position: relative; }
 .planche::before, .film-pose::before { content: ""; position: absolute; z-index: -1; left: 50%; width: 900px; height: 900px; background: radial-gradient(closest-side, rgba(10, 11, 16, 0.04), rgba(10, 11, 16, 0.42) 52%, var(--nuit) 98%), var(--bois) 50% 50% / var(--planche) auto var(--nuit); transform: translate(-50%, -50%); }
 .planche::before { top: 290px; }
@@ -128,7 +126,7 @@
 .prise--ecran small, .prise--ecran::after { grid-row: 1 / span 2; }
 
 /* Les images à publier : deux tirages, l’un sous l’autre, puis côte à côte. */
-.presse .presse__images { margin-top: 84px; }
+.presse :is(.presse__images, .presse__film) { margin-top: 84px; }
 .tirages { display: grid; gap: 34px; margin: 28px 0 0; padding: 0; list-style: none; }
 .tirage { max-width: 750px; container-type: inline-size; }
 .tirage figure { margin: 0; }
@@ -136,14 +134,16 @@
 .mention { width: fit-content; padding-inline: 10px; font-weight: 700; }
 .tirage .prise { margin-top: 16px; border-block: 1.5px solid; }
 
-/* Le film : la carte de la photo, à toucher ; ses lignes, et ses mots. */
-.presse .presse__film { margin-top: 84px; }
+/* Les films : deux cartes à toucher, l’une sous l’autre, puis côte à côte. */
+.films { display: grid; gap: 64px 6%; margin-top: 34px; }
+/* L’étiquette, au-dessus de l’ombre de la carte : elle se lit. */
+.film-pose .mention { position: relative; margin-top: 14px; }
 .presse__film-droits { margin: 12px 0 0; font-weight: 700; }
-.film-pose { display: grid; align-items: start; align-self: start; justify-items: center; margin: 34px 0 38px; }
+.film-pose { display: grid; justify-items: center; margin-bottom: 30px; }
 .film-carte { display: flex; flex-direction: column; width: min(100%, 264px); aspect-ratio: 600 / 1140; padding: 5.4% 5.2% 3.4%; background: url(/img/carton/carte-haute.webp) 0 0 / 100% 100%; background-image: image-set(url(/img/carton/carte-haute.avif) type("image/avif"), url(/img/carton/carte-haute.webp) type("image/webp")); filter: drop-shadow(0 3px 2px rgba(3, 3, 5, 0.7)) drop-shadow(6px 26px 20px rgba(3, 3, 5, 0.75)); text-decoration: none; transform: rotate(1.4deg); }
 .nappe .film-carte { color: var(--nuit); }
 .film-carte :is(img, video) { display: block; width: 100%; height: auto; border-radius: 2px; }
-.film-carte__pied { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 0 10px; padding-inline: 2px; }
+.film-carte__pied { display: flex; flex: 1; flex-wrap: wrap; align-content: center; align-items: center; gap: 0 10px; padding-inline: 2px; }
 .film-carte__pied::before { content: ""; }
 .film-carte__pied b { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
 .film-carte__pied small { margin-left: auto; font-size: 0.9375rem; font-weight: 650; }
@@ -153,10 +153,10 @@
 .presse .film__texte summary::after { content: ""; grid-column: 3; width: 15px; height: 15px; background: linear-gradient(currentColor, currentColor) 50% / 100% 2.5px no-repeat, linear-gradient(currentColor, currentColor) 50% / 2.5px 100% no-repeat; transition: none; }
 .presse .film__texte[open] summary::after { background-size: 100% 2.5px, 0 0; transform: none; }
 .presse .film__texte ol { margin: 6px 0 20px; }
-.presse__film-date { margin: 18px 0 0; color: var(--texte-doux); font-size: 0.9375rem; }
+.presse__film-date { margin: 18px 0 0; color: var(--texte-doux); font-size: 0.9375rem; text-wrap: pretty; }
 
 /* ---------- La seconde feuille ---------- */
-.presse__appel { margin: 18px 0 0; font-size: 2rem; font-weight: 800; font-stretch: 82%; font-variation-settings: "opsz" 96; line-height: 1; letter-spacing: -0.02em; text-wrap: balance; }
+.presse .presse__appel { margin: 18px 0 0; font-size: 2rem; text-wrap: balance; }
 .presse__partenariat { margin: 22px 0 0; }
 
 /* Les trois cartons de couleur, ceux de la photo. */
@@ -167,7 +167,7 @@
 .presse__disque--creme { background: #F3EBD9; }
 .presse__teintes p { margin: 0; font-size: 0.9375rem; line-height: 1.4; }
 .presse__teintes code { display: block; }
-.presse__teintes .presse__teinte-nom { margin-bottom: 4px; font-size: 1.5rem; font-weight: 800; font-stretch: 82%; font-variation-settings: "opsz" 96; line-height: 1; letter-spacing: -0.02em; }
+.presse__teintes .presse__teinte-nom { margin-bottom: 4px; }
 .presse code { font: inherit; font-weight: 700; white-space: nowrap; -webkit-user-select: all; user-select: all; }
 .presse__role { color: var(--texte-doux); text-wrap: pretty; }
 .presse__police { margin-top: 38px; padding-top: 18px; border-top: 1.5px solid var(--nuit); }
@@ -202,21 +202,29 @@
 .presse__adresse { display: inline-block; max-width: 100%; white-space: nowrap; }
 .presse .document__date { margin: 18px 0 0; }
 
-/* Le point ambre de « Préviens-moi » s’efface ici : le seul ambre de la page est « Écrire pour la presse ». */
+/* Le point ambre de « Me prévenir » s’efface ici : le seul ambre de la page est « Écrire pour la presse ». */
 .entete__attente::before { display: none; }
-/* Le lien d’évitement se pose sur la nuit : son contour y est ambre, comme dans l’en-tête. */
-.p-presse .lien-evitement { --focus: var(--ambre); }
 
 /* Un très petit écran : le bouton d’abord, puis la phrase, sous lui. */
-@media (max-width: 359.98px) { .p-presse { --tete: 160px; } .presse__fait { order: 1; } .presse__adresse { display: inline; white-space: normal; } }
+@media (max-width: 359.98px) { .presse__fait { order: 1; } .presse__adresse { display: inline; white-space: normal; } }
 @media (max-width: 359.98px) and (max-aspect-ratio: 11/20) { .kit-zone { min-height: 190px; } }
-@media (min-width: 720px) and (max-width: 959.98px) { .p-presse { --tete: 146px; } }
+
+/* La feuille monte : avant qu’elle les touche, la phrase s’efface, puis le titre. Où qu’on s’arrête, aucun mot n’est coupé. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .presse { timeline-scope: --feuille; }
+    .presse .scene + .feuille { view-timeline: --feuille block; }
+    .presse__fait, .presse .titre { animation: partir linear both; animation-timeline: --feuille; animation-range: entry 47% entry 60%; }
+    .presse .titre { animation-range: entry 63% entry 75%; }
+  }
+}
+@keyframes partir { to { opacity: 0; } }
 
 /* ---------- La photo large : dès que l’écran n’est pas plus haut que ne l’est un grand téléphone ---------- */
 @media (min-aspect-ratio: 11/20) {
   .kit { --forme: 1600 / 1000; --zone: 0.446; --dessus: 0.072; }
   .kit__logo { left: 39.4%; top: 11.8%; width: 36.4%; height: 34.2%; }
-  .kit__ecrans { left: 78%; top: 13.4%; width: 14.9%; height: 57.4%; }
+  .kit__ecrans { left: 77.9%; top: 13.4%; width: 15.2%; height: 51.7%; }
   .kit__film { left: 62.2%; top: 48.4%; width: 13.2%; height: 34.6%; }
   .kit__fiche { left: 7%; top: 13.6%; width: 30.3%; height: 68.4%; }
   .kit .kit__couleurs { left: 85.3%; top: 77.1%; width: 15.1%; height: 11.4%; transform: translate(-50%, -50%); }
@@ -249,11 +257,13 @@
   .presse .refus li { display: block; padding: 20px 0 22px; }
   .presse .refus h3 { font-size: 2.25rem; }
 
-  .presse .presse__images { margin-top: 110px; }
-  .presse .presse__film { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 336px); grid-template-rows: auto 1fr; column-gap: 8.5%; margin-top: 110px; }
-  .presse__film-lignes { margin-top: 36px; }
-  .film-pose { grid-area: 1 / 2 / span 2; margin: 0; }
-  .film-carte { width: 100%; }
+  .presse :is(.presse__images, .presse__film) { margin-top: 110px; }
+  .films { position: relative; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 44px; }
+  /* Une seule lampe pour les deux cartes. */
+  .film-pose { position: static; }
+  .film-pose::before { top: 330px; width: 1300px; height: 920px; }
+  .film-bloc + .film-bloc .film-pose::before { display: none; }
+  .film-carte { width: 336px; }
 }
 /* ---------- Selon la place, comptée en lettres : un texte agrandi la réduit comme un écran étroit ---------- */
 @container (min-width: 27rem) {

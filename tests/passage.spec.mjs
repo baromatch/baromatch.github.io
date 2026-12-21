@@ -57,7 +57,8 @@ test('trois noms voyagent d’une page à l’autre, dans toutes les feuilles du
 
 // Sur les pages elles-mêmes : un nom, un élément. L’accueil a le logo et son sous-bock (celui du match, ou celui de la marque quand
 // il est seul) ; la page d’un match, le logo et le sien.
-const nommes = (page) => page.evaluate(() => [...document.querySelectorAll('*')].filter((e) => getComputedStyle(e).viewTransitionName !== 'none' && e.checkVisibility()).map((e) => getComputedStyle(e).viewTransitionName).sort());
+// (la racine à part : « root » est le nom que le navigateur donne lui-même à toute la page.)
+const nommes = (page) => page.evaluate(() => [...document.querySelectorAll('*:not(:root)')].filter((e) => getComputedStyle(e).viewTransitionName !== 'none' && e.checkVisibility()).map((e) => getComputedStyle(e).viewTransitionName).sort());
 for (const largeur of [390, 1440]) {
   test(`à ${largeur} px : l’accueil et la page de son match ont chacun un logo et un sous-bock, et rien d’autre qui voyage ; aucun avec « réduire les animations »`, async ({ page }) => {
     await page.setViewportSize({ width: largeur, height: 900 });

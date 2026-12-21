@@ -8,6 +8,7 @@
 .regarder-faq summary::after { content: ""; flex: none; width: 18px; height: 18px; margin-left: auto; background: linear-gradient(currentColor, currentColor) 50% / 100% 2.5px no-repeat, linear-gradient(currentColor, currentColor) 50% / 2.5px 100% no-repeat; }
 .regarder-faq details[open] > summary::after { background-size: 100% 2.5px, 0 0; }
 .regarder-faq details p { max-width: 40rem; margin: 0 0 18px; color: var(--texte-doux); }
+.regarder-faq .partage { margin-top: 0; border-top: 0; }
 @media (forced-colors: active) { .regarder-faq summary::after { forced-color-adjust: none; color: CanvasText; } }
 /* Les scènes, au téléphone */
 :is(.p-paris, .p-ville, .p-villes, .p-arrondissement) .titre__h > span + span { margin-top: 0.12em; }
@@ -18,25 +19,27 @@
 .scene__geste .capsule { max-width: 100%; min-height: 54px; padding: 8px 22px; font-size: 1rem; line-height: 1.2; text-align: center; }
 .scene__geste .capsule ~ .capsule { background: none; box-shadow: inset 0 0 0 2px rgba(247, 247, 249, 0.62); color: var(--blanc-nuit); }
 .scene__geste .capsule ~ .capsule:hover { background: rgba(247, 247, 249, 0.12); color: var(--blanc-nuit); }
-.scene__etat { flex: 1 1 10.5rem; margin: 0; color: rgba(247, 247, 249, 0.8); font-size: 0.875rem; line-height: 1.3; text-wrap: balance; }
+.scene__etat { flex: 1 1 10.5rem; margin: 0; color: rgba(247, 247, 249, 0.8); font-size: 0.875rem; font-stretch: 88%; line-height: 1.4; text-wrap: balance; }
+@media (max-width: 719.98px) { .scene__etat { flex-basis: 100%; margin-top: -2px; } .scene__fixe { padding-bottom: 14px; } }
 @media (max-width: 389.98px) { .scene__phrase { font-size: 1rem; } }
-@media (max-width: 719.98px) and (max-height: 830px) { .scene__fixe { padding-bottom: 16px; } }
 /* La feuille */
 .feuille { font-variant-numeric: normal; }
 .sommaire small, .regarder-jour { text-wrap: balance; }
-.feuille__page, .feuille__large { container-type: inline-size; }
+.feuille__page { container-type: inline-size; }
 .feuille .chap h2 { font-size: min(clamp(2rem, 9vw, 3.25rem), 15cqi); }
 /* Les vingt numéros */
 .numeros { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 18px 0 0; padding: 0; border-top: 1.5px solid var(--nuit); list-style: none; }
 .numeros li { border-bottom: 1px solid var(--filet); border-left: 1px solid var(--filet); }
 .numeros li:nth-child(5n + 1) { border-left: 0; }
 .numeros li:nth-child(n + 16) { border-bottom: 1.5px solid var(--nuit); }
-.numeros a { display: grid; justify-content: center; align-content: center; grid-template-columns: auto auto; min-height: 74px; padding: 12px 0 10px; font-size: min(3.25rem, 16cqi); font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; font-variant-numeric: normal; line-height: 0.8; letter-spacing: -0.025em; text-decoration: none; }
+.numeros a { display: grid; justify-content: center; align-content: center; grid-template-columns: auto auto; min-height: 74px; padding: 12px 0 10px; font-size: min(3.25rem, 16cqi); font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; font-variant-numeric: normal; line-height: 0.8; letter-spacing: -0.005em; text-decoration: none; }
 .numeros sup { margin-left: 0.12em; font-size: 0.32em; font-weight: 700; font-stretch: 90%; line-height: 1; letter-spacing: 0; vertical-align: 0; }
-.regarder-arrondissements__compte { grid-column: 1 / -1; justify-self: center; margin-top: 7px; font-size: 0.875rem; font-weight: 700; font-stretch: 90%; font-variation-settings: "opsz" 16; line-height: 1; letter-spacing: 0; }
+.regarder-arrondissements__compte { grid-column: 1 / -1; justify-self: center; margin-top: 7px; padding-bottom: 0.2em; font-size: 0.875rem; font-weight: 700; font-stretch: 90%; font-variation-settings: "opsz" 16; line-height: 1; letter-spacing: 0; }
 .numeros .est-allume { background: radial-gradient(80% 80% at 50% 42%, #FFF9EC, #FFE7BF 78%, #F7D59E); box-shadow: inset 0 0 0 2px var(--nuit); }
 .numeros a:is(:hover, :active) { background: var(--nuit); color: var(--blanc-nuit); }
 /* Les soirées */
+:is(.rangs, .numeros) + .sommaire { margin-top: 0; }
+:is(.rangs, .numeros) + .sommaire li:first-child a { border-top: 0; }
 .rang--soir { align-items: start; padding: 14px 0 0; }
 .rang--soir .rang__quand { padding-top: 3px; }
 .rang--soir a.regarder-matchs__match { display: flex; align-items: center; min-height: 44px; margin: -9px 0 -4px; text-decoration: none; }
@@ -52,7 +55,7 @@
 .recit p { max-width: 38rem; margin: 0; padding: 20px 0 22px; border-top: 1px solid var(--filet); color: var(--texte-doux); font-size: 1rem; line-height: 1.5; }
 .recit .recit__accroche { padding: 14px 0 26px; border-top: 0; color: var(--nuit); font-size: 1.1875rem; font-weight: 600; line-height: 1.36; letter-spacing: -0.01em; text-wrap: pretty; }
 .recit__accroche + p { border-top: 1.5px solid var(--nuit); }
-.recit strong { display: block; margin-bottom: 8px; color: var(--nuit); font-size: 1.625rem; font-weight: 800; line-height: 1.08; letter-spacing: -0.03em; text-wrap: balance; }
+.recit strong { display: block; margin-bottom: 8px; color: var(--nuit); font-size: min(1.625rem, 13vw); font-weight: 800; line-height: 1.08; letter-spacing: -0.03em; text-wrap: balance; }
 .d-un-bloc { display: inline-block; max-width: 100%; }
 @container (max-width: 19rem) {
   .feuille__tete li:last-child { min-width: min-content; }
@@ -81,8 +84,17 @@
   .feuille--double:has(> .feuille__page:nth-child(4):last-child) { grid-template-rows: auto auto 1fr; }
   .feuille--double > .feuille__page:nth-child(3):nth-last-child(2) { grid-area: 2 / 2 / span 2; }
   .feuille--double > .feuille__page:nth-child(4):last-child { grid-column: 1; }
-  .feuille .chap--large h2 { font-size: min(3.25rem, 6cqi); }
-  .chap--large details:first-of-type { margin-top: 0; border-top: 0; }
   .feuille__page:nth-child(n + 4) > .chap:first-child { padding-top: 64px; }
   .feuille__page:nth-child(n + 4) > .chap:first-child h2 { border-top: 4px solid var(--nuit); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    @media (min-width: 900px) { .scene__fixe > :is(.objet, .cartons) { animation: s-eteindre linear both; animation-timeline: --scene; animation-range: exit 22% exit 42%; } }
+  }
+}
+@keyframes s-eteindre { to { opacity: 0; } }
+@media print {
+  :is(.p-paris, .p-arrondissement) .scene > .scene__fixe { background: none; }
+  .scene :is(.scene__etat, .prochain__match, .prochain__match *) { color: var(--nuit); }
+  .prochain .compte, .ville__pieces .dit, .tenue :is(image, a, .nuit) { display: none; }
 }

@@ -1,58 +1,30 @@
 // « Ta soirée, heure par heure » : ce que le récit de l’accueil fait avec un script. Il arrive après le premier
-// affichage, avec sa feuille (accueil-nuit.js) : sans lui, le récit est entier et fixe. Rien ne bouge seul : le plan et
-// l’horloge suivent le défilement ; chaque film joue une fois, muet, et a son bouton.
+// affichage, avec sa feuille (accueil-nuit.js) : sans lui, le récit est entier et fixe. Rien ne bouge seul : la ville
+// suit le défilement ; le film joue une fois, muet, et a son bouton.
 const $ = (s, d = document) => d.querySelector(s);
 const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const econome = Boolean(navigator.connection && navigator.connection.saveData);
 const soiree = $('[data-soiree]');
-const pas = [...soiree.querySelectorAll('.chapitre')];
 
-// Vivant (accueil-nuit.js l’a posé avec la feuille, jamais en mouvement réduit) : le plan épinglé derrière le récit,
-// éteint à 18:42, qui s’allume au défilement ; l’horloge dit l’heure de la carte à l’écran, et bascule à chaque heure.
-if (soiree.classList.contains('est-vivante')) {
-  const horloge = $('[data-horloge]', soiree);
-  const etiquette = $('.soiree__exemple', soiree);
-  const volets = [...horloge.querySelectorAll('b')];
-  const cartes = pas.map((c) => $('.recit', c));
-  const heures = pas.map((c) => $('time', c).textContent.replace(':', ''));
-  // Un navigateur qui ne lie pas une animation au défilement : le script éteint puis rallume les arrondissements, aux
-  // mêmes seuils que la feuille.
+// Vivant (accueil-nuit.js l’a posé avec la feuille, jamais en mouvement réduit) : le plan épinglé derrière le récit, éteint à 18:42,
+// s’allume au défilement, puis le bar de 21:00 prend sa place : la feuille s’en charge. Un navigateur qui ne lie pas une animation au
+// défilement : le script éteint et rallume, aux mêmes seuils.
+if (soiree.classList.contains('est-vivante') && !CSS.supports('animation-timeline: view()')) {
+  const part = parseFloat(getComputedStyle(soiree).getPropertyValue('--p'));
   const seuils = (matchMedia('(min-width: 900px) and (min-aspect-ratio: 1/1)').matches
-    ? [15, 18, 19.5, 21, 22.5, 24, 25.5, 27, 28.5, 36, 59, 83] : [15.5, 17, 18.2, 19.4, 20.6, 21.8, 23, 24.2, 25.4, 41, 62, 85]).map((s) => s / 100);
-  const lampes = !CSS.supports('animation-timeline: view()') && seuils.map((s, k) => soiree.querySelectorAll(`.k${k}`));
-  // Une demi-seconde, une seule fois par volet qui change.
-  const tourner = (b) => { b.classList.remove('tourne'); void b.offsetWidth; b.classList.add('tourne'); };
-  volets.forEach((b) => b.addEventListener('animationend', () => b.classList.remove('tourne')));
+    ? [15, 18, 19.5, 21, 22.5, 24, 25.5, 27, 28.5, 36, 59, 83] : [15.5, 17, 18.2, 19.4, 20.6, 21.8, 23, 24.2, 25.4, 41, 62, 85]).map((s) => s * part / 100);
+  const lampes = seuils.map((s, k) => soiree.querySelectorAll(`.k${k}`));
+  const salle = $('.salle', soiree);
   let trame = 0;
   const avancer = () => {
     trame = 0;
-    // L’heure passe à la carte suivante quand elle monte dans les deux tiers de l’écran, ou quand la précédente s’en va :
-    // il est 19:30 dès que la ville s’allume, seule.
-    let i = 0;
-    while (i < pas.length - 1 && (cartes[i + 1].getBoundingClientRect().top <= innerHeight * 0.66 || cartes[i].getBoundingClientRect().bottom <= innerHeight * 0.4)) i += 1;
-    volets.forEach((b, k) => { if (b.textContent !== heures[i][k]) { b.textContent = heures[i][k]; tourner(b); } });
-    // Une feuille arrive sur l’étiquette ou l’horloge : elles s’effacent ensemble, avant d’être coupées.
-    const coins = [etiquette, horloge].map((e) => e.getBoundingClientRect());
-    soiree.classList.toggle('est-couvert', cartes.some((c) => {
-      const r = c.getBoundingClientRect();
-      return coins.some((b) => r.left < b.right + 8 && r.right > b.left - 8 && r.top < b.bottom + 44 && r.bottom > b.top - 4);
-    }));
-    if (lampes) {
-      const r = soiree.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
-      lampes.forEach((liste, k) => liste.forEach((l) => l.classList.toggle('eteint', p < seuils[k])));
-    }
+    const r = soiree.getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+    lampes.forEach((liste, k) => liste.forEach((l) => l.classList.toggle('eteint', p < seuils[k])));
+    salle.classList.toggle('eteint', salle.getBoundingClientRect().top > 0);
   };
-  horloge.hidden = false;
   addEventListener('scroll', () => { trame ||= requestAnimationFrame(avancer); }, { passive: true });
   avancer();
-  // À l’arrivée du récit, les quatre volets de 18:42 se posent une fois.
-  const vue = new IntersectionObserver((vus) => {
-    if (!vus.some((v) => v.isIntersecting)) return;
-    vue.disconnect();
-    volets.forEach(tourner);
-  }, { threshold: 0.2 });
-  vue.observe(pas[0]);
 }
 
 // Les écrans de l’appli (sans script, leur copie dans <noscript>) : chacun vient s’il est à l’écran ; et, dès que la page
@@ -83,6 +55,8 @@ if (place) {
   const garder = () => {
     if (gardee()) return;
     clearTimeout(tenue);
+    // « Place gardée » est plus court : le bouton garde sa taille, rien ne remonte sous la main.
+    bouton.style.minHeight = `${bouton.offsetHeight}px`;
     bouton.classList.remove('se-remplit');
     bouton.classList.add('plein');
     bouton.setAttribute('aria-disabled', 'true');
@@ -110,22 +84,15 @@ if (place) {
   bouton.addEventListener('contextmenu', (e) => e.preventDefault());
 }
 
-// Les deux films (21:00, puis l’album) : chacun vient quand il approche (à un écran), joue une fois, muet, quand son
-// image et son bouton sont à l’écran, et ne boucle pas. Jamais les deux ensemble : l’un part, l’autre s’arrête ; un film sorti de l’écran
-// s’arrête aussi. Son bouton, sous son coin : « Pause », « Lecture », puis « Rejouer » à la fin. En mouvement réduit ou en
-// économie de données, son image fixe reste, et il ne joue que sur un toucher.
-const films = [...document.querySelectorAll('[data-film]')];
-const arreter = (film) => {
+// Le film « L’album » : il vient quand il approche (à un écran), joue une fois, muet, quand son image et son bouton sont à l’écran, et
+// ne boucle pas ; sorti de l’écran, il s’arrête. Son bouton, sous son coin : « Pause », « Lecture », puis « Rejouer » à la fin. En
+// mouvement réduit ou en économie de données, son image fixe reste, et il ne joue que sur un toucher.
+const film = $('[data-film]');
+if (film) {
   const video = $('video', film);
-  if (video.paused || video.ended) return;
-  video.pause();
-  $('[data-film-bouton]', film).textContent = 'Lecture';
-};
-films.forEach((film) => {
-  const video = $('video', film);
-  const cadre = $('.film3d__cadre', film);
   const bouton = $('[data-film-bouton]', film);
   const dire = (texte) => { bouton.textContent = texte; };
+  const arreter = () => { if (video.paused || video.ended) return; video.pause(); dire('Lecture'); };
   let charge = false;
   const charger = () => {
     if (charge) return;
@@ -141,7 +108,6 @@ films.forEach((film) => {
   };
   const jouer = () => {
     charger();
-    films.forEach((autre) => { if (autre !== film) arreter(autre); });
     film.classList.add('joue');
     dire('Pause');
     // Le navigateur refuse de le lancer seul : son image fixe reste. (Arrêté par nous avant sa première image : « Lecture » reste.)
@@ -149,15 +115,16 @@ films.forEach((film) => {
   };
   bouton.hidden = false;
   bouton.addEventListener('click', () => {
-    if (video.ended) { video.currentTime = 0; jouer(); } else if (!video.paused) arreter(film); else jouer();
+    if (video.ended) { video.currentTime = 0; jouer(); } else if (!video.paused) arreter(); else jouer();
   });
   video.addEventListener('ended', () => { film.classList.replace('joue', 'vu'); dire('Rejouer'); });
-  new IntersectionObserver((vus) => { if (vus.every((v) => !v.isIntersecting)) arreter(film); }).observe(cadre);
-  if (calme || econome) return;
-  const proche = new IntersectionObserver((vus) => { if (vus.some((v) => v.isIntersecting)) { proche.disconnect(); charger(); } }, { rootMargin: '100% 0px' });
-  proche.observe(film);
-  // Son bouton est juste sous l’image : quand il est entier à l’écran (au-dessus du bandeau du bas), le sous-bock et sa
-  // pause se voient tous les deux.
-  const entier = new IntersectionObserver((vus) => { if (vus.some((v) => v.isIntersecting)) { entier.disconnect(); jouer(); } }, { rootMargin: '0px 0px -72px', threshold: 1 });
-  entier.observe(bouton);
-});
+  new IntersectionObserver((vus) => { if (vus.every((v) => !v.isIntersecting)) arreter(); }).observe($('.film3d__cadre', film));
+  if (!calme && !econome) {
+    const proche = new IntersectionObserver((vus) => { if (vus.some((v) => v.isIntersecting)) { proche.disconnect(); charger(); } }, { rootMargin: '100% 0px' });
+    proche.observe(film);
+    // Son bouton est juste sous l’image : quand il est entier à l’écran (au-dessus du bandeau du bas), le sous-bock et sa
+    // pause se voient tous les deux.
+    const entier = new IntersectionObserver((vus) => { if (vus.some((v) => v.isIntersecting)) { entier.disconnect(); jouer(); } }, { rootMargin: '0px 0px -72px', threshold: 1 });
+    entier.observe(bouton);
+  }
+}

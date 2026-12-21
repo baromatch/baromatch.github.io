@@ -73,5 +73,7 @@
   "athens": { "court": "AEK Athènes", "de": "de l’AEK Athènes", "slugs": ["aek-athens-fc"] },
   "dinamo": { "court": "Dinamo Zagreb", "de": "du Dinamo Zagreb", "slugs": ["gnk-dinamo"] },
   "deportivo-de-coruna": { "court": "La Corogne", "de": "de La Corogne", "slugs": ["rc-deportivo-de-a-coruna"] },
-  "athletic-club": { "court": "Athletic Bilbao", "de": "de l’Athletic Bilbao", "slugs": ["athletic-club"] }
+  "athletic-club": { "court": "Athletic Bilbao", "de": "de l’Athletic Bilbao", "slugs": ["athletic-club"] },
+  "jagiellonia-bialystok": { "court": "Jagiellonia", "slugs": ["jagiellonia-bia-ystok"] },
+  "sk-slovan-bratislava": { "court": "Slovan Bratislava", "de": "du Slovan Bratislava", "slugs": ["sk-slovan-bratislava"] }
 }

@@ -15,6 +15,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { attendreLeRecit } from './outils/attente.mjs';
 import { racine } from './outils/environnement.mjs';
 import { demarrerServeur } from './outils/serveur.mjs';
 import { construireLeSiteDExemple, contenuDuScenario } from './outils/site-genere.mjs';
@@ -55,11 +56,11 @@ test.describe('sans aucun bar publié : jamais un bar inventé sur le plan', () 
     for (const p of site.pages) expect(p.contenu, p.chemin).not.toMatch(/Lucarne Lunaire|Poteau Rentrant|Reprise de Volée|Petit Pont|Grand Filet/);
   });
 
-  test('l’accueil : le bloc des matchs dit « Aucun bar ne les annonce encore sur Baromatch », sans bar posé ni inventé', async () => {
+  test('l’accueil : le bloc des matchs dit qu’aucun bar ne les annonce encore sur Baromatch (un seul match ce jour-là : au singulier), sans bar posé ni inventé', async () => {
     const site = await fabriquer(sansBarPublie);
     const { blocDeLaSemaine } = await import('../generateur/accueil.mjs');
     const bloc = blocDeLaSemaine({ donnees: site.donnees, textes: sansBarPublie.textes, marque: sansBarPublie.marque, maintenant: VENDREDI });
-    expect(bloc).toContain('Aucun bar ne les annonce encore sur Baromatch');
+    expect(bloc.replace(/\u00a0/g, ' ')).toContain('Aucun bar ne l’annonce encore sur Baromatch : le match a déjà sa page.');
     expect(bloc).not.toContain('class="pin');
     expect(bloc).not.toMatch(/match__bars|Voir les bars|data-voir-bars/);
   });
@@ -248,7 +249,7 @@ test.describe('l’accueil à 390 × 844', () => {
 
   test('chaque mention « Exemple » (le récit, son film, les écrans de démonstration) fait au moins 12 px, et son contraste est d’au moins 4,5:1', async ({ page }) => {
     await page.goto('/');
-    await page.waitForFunction(() => [...document.styleSheets].some((f) => f.href?.endsWith('/accueil-soiree.css') && f.media.mediaText !== 'print'), null, { timeout: 15_000 });
+    await attendreLeRecit(page);
     const etiquettes = await page.$$eval('.soiree__exemple, .appli > .exemple, .film3d figcaption > span', (liste) => liste.filter((e) => e.offsetParent !== null).map((e) => {
       const s = getComputedStyle(e);
       return { taille: parseFloat(s.fontSize), couleur: s.color, fond: getComputedStyle(document.body).backgroundColor };

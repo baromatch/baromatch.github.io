@@ -20,6 +20,7 @@ import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { accueilAvecLaSemaine, blocDeLaSemaine } from '../generateur/accueil.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
+import { attendreLeRecit } from './outils/attente.mjs';
 import { racine } from './outils/environnement.mjs';
 
 const KO = 1024;
@@ -47,30 +48,40 @@ test.describe('le bloc du robot dans l’accueil de nuit', () => {
     expect(bloc).not.toMatch(/arrivent|bientôt|prochains/);
   });
 
-  // Les quatre jours : ce que le tableau dit, lu au téléphone et à l’ordinateur, sans débordement ; la ligne de la page
-  // (« Aucun match annoncé ce soir. ») seulement quand le prochain coup d’envoi n’est pas aujourd’hui.
+  // Les jours possibles : ce que le tableau dit, lu au téléphone et à l’ordinateur, sans débordement ; la ligne du soir
+  // seulement quand le prochain coup d’envoi n’est pas aujourd’hui. « Aucun match annoncé ce soir. » n’est vrai qu’un soir
+  // qui n’en a pas eu : une fois ses matchs commencés, la ligne le dit, puis « Fini pour ce soir. », comme « Ce soir ».
   const JOURS = [
-    { nom: 'des matchs ce soir', maintenant: Date.parse('2026-10-31T17:30:00Z'), garder: (m) => jourUTC(m) !== '2026-10-31' || m.startAt === '2026-10-31T19:45:00.000Z', quand: /^Ce soir · samedi 31 octobre$/, aucun: false, match: true },
-    { nom: 'le prochain demain', maintenant: Date.parse('2026-10-30T21:30:00Z'), garder: (m) => jourUTC(m) !== '2026-10-30', quand: /^Demain · samedi 31 octobre$/, aucun: true, match: true },
-    { nom: 'le prochain plus tard dans la semaine', maintenant: Date.parse('2026-10-31T07:00:00Z'), garder: (m) => !['2026-10-31', '2026-11-01'].includes(jourUTC(m)), quand: /lundi 2 novembre$/i, aucun: true, match: true },
-    { nom: 'aucun match', maintenant: Date.parse('2026-10-31T07:00:00Z'), garder: () => false, quand: /^La semaine$/, aucun: false, match: false },
+    { nom: 'des matchs ce soir', maintenant: Date.parse('2026-10-31T17:30:00Z'), garder: (m) => jourUTC(m) !== '2026-10-31' || m.startAt === '2026-10-31T19:45:00.000Z', quand: /^Ce soir · samedi 31 octobre$/, ligne: null, match: true },
+    { nom: 'aucun match ce soir, le prochain demain', maintenant: Date.parse('2026-10-30T21:30:00Z'), garder: (m) => jourUTC(m) !== '2026-10-30', quand: /^Demain · samedi 31 octobre$/, ligne: 'Aucun match annoncé ce soir.', match: true },
+    { nom: 'les matchs de ce soir ont commencé, le prochain demain', maintenant: Date.parse('2026-10-30T21:30:00Z'), garder: () => true, quand: /^Demain · samedi 31 octobre$/, ligne: 'Les matchs de ce soir ont commencé.', match: true },
+    { nom: 'le seul match de ce soir a commencé', maintenant: Date.parse('2026-10-30T21:30:00Z'), garder: (m) => jourUTC(m) !== '2026-10-30' || m.startAt === '2026-10-30T20:05:00.000Z', quand: /^Demain · samedi 31 octobre$/, ligne: 'Le match de ce soir a commencé.', match: true },
+    { nom: 'le match de ce soir est fini', maintenant: Date.parse('2026-10-30T21:30:00Z'), garder: (m) => jourUTC(m) !== '2026-10-30' || m.startAt === '2026-10-30T18:00:00.000Z', quand: /^Demain · samedi 31 octobre$/, ligne: 'Fini pour ce soir.', match: true },
+    { nom: 'des matchs l’après-midi, aucun le soir', maintenant: Date.parse('2026-10-31T19:00:00Z'), garder: (m) => jourUTC(m) !== '2026-10-31' || m.startAt < '2026-10-31T15:00', quand: /^Demain · dimanche 1(er)? novembre$/, ligne: 'Aucun match annoncé ce soir.', match: true },
+    // Le bloc d’hier soir, lu le lendemain (le robot est en retard) : sa phrase ne vaut que pour hier.
+    { nom: 'le bloc d’hier, lu un soir sans match', maintenant: Date.parse('2026-10-30T21:30:00Z'), lu: Date.parse('2026-10-31T19:00:00Z'), garder: (m) => !['2026-10-31', '2026-11-01'].includes(jourUTC(m)), quand: /lundi 2 novembre$/i, ligne: 'Aucun match annoncé ce soir.', match: true },
+    { nom: 'le prochain plus tard dans la semaine', maintenant: Date.parse('2026-10-31T07:00:00Z'), garder: (m) => !['2026-10-31', '2026-11-01'].includes(jourUTC(m)), quand: /lundi 2 novembre$/i, ligne: 'Aucun match annoncé ce soir.', match: true },
+    { nom: 'aucun match', maintenant: Date.parse('2026-10-31T07:00:00Z'), garder: () => false, quand: /^La semaine$/, ligne: null, match: false },
   ];
   for (const jour of JOURS) {
     for (const [largeur, hauteur] of [[390, 844], [1440, 900]]) {
       test(`${jour.nom}, à ${largeur} px : le tableau le dit, sans débordement`, async ({ page }) => {
         const html = await accueilDu(jour.maintenant, jour.garder);
         await page.setViewportSize({ width: largeur, height: hauteur });
-        await page.clock.setFixedTime(jour.maintenant);
+        await page.clock.setFixedTime(jour.lu ?? jour.maintenant);
         await servir(page, html);
         await page.goto('/');
         const tableau = page.locator('[data-tableau]');
         await expect(tableau).toBeVisible();
         await expect(tableau.locator('[data-quand]')).toHaveText(jour.quand);
-        await expect(tableau.locator('[data-aucun]')).toBeVisible({ visible: jour.aucun });
+        await expect(tableau.locator('[data-aucun]')).toBeVisible({ visible: Boolean(jour.ligne) });
+        if (jour.ligne) await expect(tableau.locator('[data-aucun]')).toHaveText(jour.ligne);
         await expect(tableau.locator('a.match').first()).toBeVisible({ visible: jour.match });
         if (!jour.match) await expect(tableau.locator('[data-soir-phrase]')).toHaveText('Aucun match annoncé pour l’instant.');
         // Sous un vrai match, la phrase vraie des bars, que le robot écrit entre ses repères, se voit.
-        else await expect(tableau.locator('[data-soir-phrase]')).toHaveText('Aucun bar ne les annonce encore sur Baromatch : chaque match a déjà sa page.', { useInnerText: true });
+        else await expect(tableau.locator('[data-soir-phrase]')).toHaveText(await tableau.locator('[data-reste]').getAttribute('data-n') === '1'
+          ? 'Aucun bar ne l’annonce encore sur Baromatch : le match a déjà sa page.'
+          : 'Aucun bar ne les annonce encore sur Baromatch : chaque match a déjà sa page.', { useInnerText: true });
         if (jour.match) await expect(tableau.locator('[data-soir-phrase]')).toBeVisible();
         expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
         const boite = await tableau.boundingBox();
@@ -87,7 +98,8 @@ const CHAPITRES = ['18:42', '19:30', '20:15', '20:37', '21:00'];
 const ouvrirVivant = async (page, largeur = 390, hauteur = 844) => {
   await page.setViewportSize({ width: largeur, height: hauteur });
   await page.goto('/');
-  await page.waitForFunction(() => document.querySelector('[data-soiree]')?.classList.contains('est-vivante'), null, { timeout: 15_000 });
+  await attendreLeRecit(page);
+  await expect(page.locator('[data-soiree]')).toHaveClass(/est-vivante/);
 };
 // Les sommets des cinq heures, dans la page.
 const sommets = (page) => page.evaluate(() => [...document.querySelectorAll('[data-soiree] .chapitre')].map((c) => Math.round(c.getBoundingClientRect().top + scrollY)));
@@ -126,8 +138,7 @@ test.describe('le récit de la soirée : sa feuille et son script après le prem
     const contexte = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
     const page = await contexte.newPage();
     await page.goto('/');
-    await page.waitForFunction(() => [...document.styleSheets].some((f) => f.href?.endsWith('/accueil-soiree.css')), null, { timeout: 15_000 });
-    await page.waitForTimeout(500);
+    await attendreLeRecit(page);
     expect(await page.locator('[data-soiree]').evaluate((s) => s.classList.contains('est-vivante'))).toBe(false);
     await expect(page.locator('[data-horloge]')).toBeHidden();
     expect(await page.locator('.ciel').evaluate((c) => getComputedStyle(c).position)).not.toBe('sticky');
@@ -259,8 +270,7 @@ test.describe('le récit de la soirée : sa feuille et son script après le prem
     const contexte = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
     const page = await contexte.newPage();
     await page.goto('/');
-    await page.waitForFunction(() => [...document.styleSheets].some((f) => f.href?.endsWith('/accueil-soiree.css') && f.media.mediaText !== 'print'), null, { timeout: 15_000 });
-    await page.waitForTimeout(500);
+    await attendreLeRecit(page);
     const cartes = await page.locator('[data-soiree] .recit').evaluateAll((l) => l.map((c) => { const r = c.getBoundingClientRect(); return { g: r.left, d: r.right, h: r.top + scrollY, b: r.bottom + scrollY }; }));
     const [gauche, droite] = [cartes.filter((c) => c.d <= 720), cartes.filter((c) => c.g >= 720)];
     expect(gauche.length + droite.length).toBe(5);
@@ -569,7 +579,7 @@ test.describe('le poids, les hôtes, la stabilité', () => {
         const contexte = await browser.newContext({ viewport: { width: largeur, height: hauteur }, reducedMotion: reduit });
         const page = await contexte.newPage();
         await page.goto('/');
-        await page.waitForFunction(() => [...document.styleSheets].some((f) => f.href?.endsWith('/accueil-soiree.css')), null, { timeout: 15_000 });
+        await attendreLeRecit(page);
         const vues = await page.evaluate(async (ambre) => {
           const sorties = [];
           const H = innerHeight;
@@ -780,12 +790,94 @@ test('390 px : la feuille du récit arrive pendant que le message de la liste d�
   await expect.poll(() => page.evaluate(messageALEcran)).toBe(true);
   const avant = await page.locator('#attente-retour').evaluate((e) => e.getBoundingClientRect().top);
   await tenue.continue();
-  await page.waitForFunction(() => document.querySelector('[data-soiree]').classList.contains('est-vivante'), null, { timeout: 15_000 });
-  await page.waitForTimeout(300);
+  await attendreLeRecit(page);
+  await expect(page.locator('[data-soiree]')).toHaveClass(/est-vivante/);
   const apres = await page.locator('#attente-retour').evaluate((e) => e.getBoundingClientRect().top);
   expect(Math.abs(apres - avant), `le message est passé de ${Math.round(avant)} à ${Math.round(apres)} px`).toBeLessThan(2);
   expect(await page.evaluate(messageALEcran)).toBe(true);
 });
+
+// Tout en bas de la page, la même promesse ; et chez un navigateur qui n’applique la feuille qu’un instant après l’avoir
+// reçue (Chromium 141, celui des vérifications sur GitHub : le pied descendait de 1 700 px sous le lecteur). Le retard est
+// joué ici : le passage de la feuille à media="all" n’a lieu que 400 ms plus tard.
+const appliquerPlusTard = (retard) => {
+  const media = Object.getOwnPropertyDescriptor(HTMLLinkElement.prototype, 'media');
+  Object.defineProperty(HTMLLinkElement.prototype, 'media', {
+    ...media,
+    set(valeur) { if (valeur === 'all') setTimeout(() => media.set.call(this, valeur), retard); else media.set.call(this, valeur); },
+  });
+};
+for (const [nom, retard] of [['appliquée dès qu’elle arrive', 0], ['appliquée 400 ms après', 400]]) {
+  for (const [largeur, hauteur] of [[390, 844], [1440, 900]]) {
+    for (const avantElle of [true, false]) {
+      test(`${largeur} px, tout en bas ${avantElle ? 'avant' : 'juste après'} l’arrivée de la feuille du récit, ${nom} : le pied ne bouge pas`, async ({ page }) => {
+        let tenue;
+        const demandee = new Promise((ok) => { page.route('**/accueil-soiree.css', (r) => { tenue = r; ok(); }); });
+        if (retard) await page.addInitScript(appliquerPlusTard, retard);
+        await page.setViewportSize({ width: largeur, height: hauteur });
+        await page.goto('/');
+        await demandee;
+        const enBas = () => page.evaluate(() => {
+          scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+          return document.querySelector('.pied').getBoundingClientRect().bottom;
+        });
+        // Chaque image peinte, du geste jusqu’à la page finie : le pied reste où le lecteur l’a laissé. L’observateur lit
+        // la place du pied dans l’image, juste avant sa peinture, et parle dès qu’elle change de 1 % de sa hauteur.
+        const suivre = () => page.evaluate(() => {
+          window.bas = [];
+          new IntersectionObserver((vus) => vus.forEach((v) => window.bas.push(Math.round(v.boundingClientRect.bottom))), { threshold: Array.from({ length: 101 }, (_, i) => i / 100) }).observe(document.querySelector('.pied'));
+        });
+        if (avantElle) { await enBas(); await suivre(); }
+        await tenue.continue();
+        await page.waitForFunction(() => document.querySelector('[data-soiree]').classList.contains('est-vivante'), null, { timeout: 15_000 });
+        if (!avantElle) { await enBas(); await suivre(); }
+        await attendreLeRecit(page);
+        await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
+        const { peintes, enfin } = await page.evaluate(() => ({ peintes: window.bas, enfin: Math.round(document.querySelector('.pied').getBoundingClientRect().bottom) }));
+        expect(peintes.length, 'le pied est lu').toBeGreaterThan(0);
+        expect(peintes.filter((b) => Math.abs(b - hauteur) > 1), 'le bas du pied dans les images peintes, au bord de l’écran').toEqual([]);
+        expect(Math.abs(enfin - hauteur), 'le bas du pied, la page finie').toBeLessThanOrEqual(1);
+      });
+    }
+  }
+}
+
+// Un lecteur qui remonte pendant que le script du récit arrive garde sa place : seule la hauteur gagnée se corrige.
+test('390 px : le lecteur remonte en haut de la page entre la feuille et le script du récit, il y reste', async ({ page }) => {
+  let tenue;
+  const demande = new Promise((ok) => { page.route('**/accueil-soiree.js', (r) => { tenue = r; ok(); }); });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+  await demande;
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await tenue.continue();
+  await attendreLeRecit(page);
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+});
+
+// Au premier écran d’un téléphone, on voit déjà le haut du récit (son trait, son étiquette) : la feuille arrive, rien n’y
+// bouge (Lighthouse, à 412 × 823, y lisait un décalage de 0,00125).
+for (const [largeur, hauteur] of [[412, 823], [390, 844], [360, 800], [1440, 900], [820, 1180]]) {
+  test(`${largeur} × ${hauteur} : la feuille et le script du récit arrivent, rien ne bouge au premier écran (CLS 0)`, async ({ page }) => {
+    let tenue;
+    const demandee = new Promise((ok) => { page.route('**/accueil-soiree.css', (r) => { tenue = r; ok(); }); });
+    await page.addInitScript(() => {
+      window.decalages = [];
+      new PerformanceObserver((l) => { for (const d of l.getEntries()) window.decalages.push({ valeur: d.value, quoi: d.sources?.map((s) => s.node?.className || s.node?.nodeName) }); }).observe({ type: 'layout-shift', buffered: true });
+    });
+    await page.setViewportSize({ width: largeur, height: hauteur });
+    await page.goto('/');
+    await demandee;
+    const etiquette = () => page.locator('.soiree__exemple').evaluate((e) => { const r = e.getBoundingClientRect(); return [r.top, r.width, r.height].map(Math.round); });
+    const avant = await etiquette();
+    await tenue.continue();
+    await attendreLeRecit(page);
+    await page.waitForTimeout(200);
+    expect(await etiquette(), 'l’étiquette du récit').toEqual(avant);
+    expect(await page.evaluate(() => window.decalages)).toEqual([]);
+  });
+}
 
 test.describe('la liste d’attente au téléphone : son message à l’écran, depuis les deux entrées', () => {
   for (const [largeur, hauteur] of [[390, 844], [360, 640]]) {
@@ -850,7 +942,7 @@ test.describe('l’étiquette « Exemple » ne cache pas le texte des cartes', (
         const contexte = await browser.newContext({ viewport: { width: largeur, height: hauteur }, reducedMotion: reduit });
         const page = await contexte.newPage();
         await page.goto('/');
-        await page.waitForFunction(() => [...document.styleSheets].some((f) => f.href?.endsWith('/accueil-soiree.css')), null, { timeout: 15_000 });
+        await attendreLeRecit(page);
         await page.evaluate((t) => { document.documentElement.style.fontSize = t; }, texte);
         const fin = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
         const trouves = [];

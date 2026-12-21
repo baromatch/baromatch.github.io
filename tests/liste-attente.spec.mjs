@@ -6,6 +6,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { attendreLaPageFinie } from './outils/attente.mjs';
 import { racine } from './outils/environnement.mjs';
 import { champDe, FORMSPREE, simulerFormspree } from './outils/formspree.mjs';
 import { arreterLHorloge } from './outils/horloge.mjs';
@@ -37,6 +38,8 @@ for (const largeur of [320, 360, 1280]) {
     // Sans l’animation d’ouverture de l’accueil, qui déplace encore le formulaire pendant ses premières secondes.
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
+    // Le récit, au-dessus, prend sa hauteur avec sa feuille : la place du champ dans la page se lit une fois la page finie.
+    await attendreLaPageFinie(page);
     const cadre = pilule(largeur) ? page.locator('#attente .attente__ligne') : champ(page);
     expect(await page.locator('#attente .attente__ligne').evaluate((e) => getComputedStyle(e).flexDirection)).toBe(pilule(largeur) ? 'row' : 'column');
     await champ(page).focus();
@@ -68,6 +71,7 @@ for (const largeur of [320, 360, 1280]) {
     await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
     await page.setViewportSize({ width: largeur, height: 800 });
     await page.goto('/');
+    await attendreLaPageFinie(page);
     const cadre = pilule(largeur) ? page.locator('#attente .attente__ligne') : champ(page);
     expect(await cadre.evaluate((e) => getComputedStyle(e).borderTopStyle)).toBe('solid');
     const place = () => champ(page).evaluate((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top + window.scrollY, r.width, r.height]; });

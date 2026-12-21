@@ -1,3 +1,0 @@
-{"fps": 24, "frames": 168, "note": "Fenêtres où le héros bouge de moins de 2 px à 720 (depuis la première image de la fenêtre), net : le bouton pause peut chercher n'importe quelle image d'une fenêtre. Image 1 = l'affiche.",
- "sous-bock-9x16": [[1, 14], [15, 24], [50, 72], [73, 83], [84, 91], [92, 98], [99, 108], [109, 157], [158, 168]],
- "album-1x1": [[1, 13], [30, 69], [86, 125], [142, 168]]}

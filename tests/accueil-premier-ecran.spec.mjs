@@ -1,10 +1,10 @@
-// Le premier écran de l’accueil au téléphone : à 390 ×
-// 844, texte à 100 %, le premier écran montre le match (le titre et le premier match du tableau), la ligne vraie des bars,
-// ce soir (l’heure) et l’unique bouton ambre « Me prévenir », jamais un second ; rien n’est fixe à l’arrivée. Le tableau
-// garde ses autres matchs dans la page (sans script comme avec) et les rend par un lien (« Tous les matchs de ce soir ») ;
-// à l’ordinateur, il montre tout. À 200 %, le bouton et le tableau tiennent sans mot coupé.
-// Chaque promesse est vérifiée sur des accueils fixes (tests/outils/accueils-fixes.mjs : trois matchs ce soir, un seul match un
-// autre jour, la semaine du 16 décembre), jamais sur la dernière semaine du robot, qui change à chaque passage.
+// Le premier écran de l’accueil au téléphone (réécrit le 22 décembre 2026 : une ligne vraie à la place du tableau, les affiches de la
+// semaine montées dans l’écran). À 390 × 844, texte à 100 % : la question du jour du match, l’unique bouton ambre « Me
+// prévenir », jamais un second, la ligne du match (son lien, ce qu’il en est des bars, la porte du bar), et les affiches de la
+// semaine, leurs heures entières ; rien n’est fixe à l’arrivée. À toutes les hauteurs, une heure n’est jamais coupée après sa
+// première ligne (« 13 » pour « 13 h 30 »). À 200 %, aucun mot coupé.
+// Chaque promesse est vérifiée sur des accueils fixes (tests/outils/accueils-fixes.mjs), jamais sur la dernière semaine du robot,
+// qui change à chaque passage.
 import { test, expect } from '@playwright/test';
 import { jourDeLAccueil } from './outils/horloge.mjs';
 import { CAS, servirLAccueil } from './outils/accueils-fixes.mjs';
@@ -28,20 +28,19 @@ for (const cas of CAS) {
   test.describe(cas.nom, () => {
     test.beforeAll(async () => { cas.page = await cas.html(); });
 
-  test('à 390 × 844, texte à 100 % : le bouton ambre « Me prévenir » est dans le premier écran, seul, et rien n’est fixe', async ({ page: onglet }) => {
+  test('à 390 × 844, texte à 100 % : la question suit le match, le bouton ambre « Me prévenir » est seul, la ligne du match et les heures des affiches sont entières dans l’écran, rien n’est fixe', async ({ page: onglet }) => {
     await ouvrir(onglet, cas, 390, 844);
     const lu = await onglet.evaluate(() => {
       const boite = (e) => { const r = e.getBoundingClientRect(); return { haut: r.top, bas: r.bottom }; };
+      const dit = (s) => document.querySelector(s).textContent.replace(/\s+/g, ' ').trim();
       const bouton = document.querySelector('.ici__action .bouton');
       const ambres = [...document.querySelectorAll('a, button')].filter((e) => getComputedStyle(e).backgroundColor === 'rgb(255, 177, 61)' && e.getClientRects().length > 0 && e.getBoundingClientRect().top < innerHeight && e.getBoundingClientRect().bottom > 0).map((e) => e.textContent.trim());
       const fixes = [...document.querySelectorAll('body *')].filter((e) => getComputedStyle(e).position === 'fixed' && getComputedStyle(e).visibility !== 'hidden' && e.getClientRects().length > 0 && e.getBoundingClientRect().height > 0 && Number(getComputedStyle(e).opacity) > 0 && e.getBoundingClientRect().top < innerHeight).map((e) => e.className);
-      const rangees = [...document.querySelectorAll('[data-tableau] .rangees > li')].map((li) => li.getClientRects().length > 0);
-      const bars = document.querySelector('.tableau__note');
       return {
-        ecran: innerHeight, bouton: boite(bouton), ambres, fixes, rangees,
-        titre: boite(document.querySelector('.ici__titre')), semaine: boite(document.querySelector('[data-tableau] .sept')), affiches: [...document.querySelectorAll('[data-tableau] .affiche .belle')].filter((a) => a.getClientRects().length > 0).map(boite), heure: boite(document.querySelector('.tableau__heure')),
-        bars: boite(bars), barsTexte: bars.textContent.trim(),
-        lien: (() => { const a = document.querySelector('.soir__suite--telephone a'); return a ? { texte: a.textContent.trim(), href: a.getAttribute('href'), affiche: a.getClientRects().length > 0 } : null; })(),
+        ecran: innerHeight, bouton: boite(bouton), ambres, fixes, titre: boite(document.querySelector('.ici__titre')), question: dit('.ici__question'), quand: dit('[data-quand]'),
+        match: boite(document.querySelector('.ligne__match')), bars: boite(document.querySelector('.ligne__bars')), barsTexte: dit('.ligne__bars'),
+        porte: document.querySelector('.ligne__porte').getAttribute('href'), semaine: boite(document.querySelector('[data-tableau] .sept')),
+        affiches: [...document.querySelectorAll('[data-tableau] .affiche .tirage')].filter((a) => a.getClientRects().length > 0).map(boite), heures: [...document.querySelectorAll('[data-tableau] .affiche .heure')].filter((a) => a.getClientRects().length > 0).map(boite),
         pageDefile: document.documentElement.scrollWidth > document.documentElement.clientWidth,
       };
     });
@@ -50,49 +49,46 @@ for (const cas of CAS) {
     expect(lu.ambres, 'un seul bouton ambre dans l’écran').toEqual(['Me prévenir']);
     expect(lu.fixes, 'rien de fixe à l’arrivée').toEqual([]);
     expect(lu.titre.haut).toBeLessThan(lu.ecran);
-    expect(lu.heure.bas, 'l’heure du match est dans le premier écran').toBeLessThan(lu.ecran);
-    expect(lu.bars.bas, 'la ligne vraie des bars est dans le premier écran').toBeLessThan(lu.ecran);
-    expect(lu.barsTexte).toMatch(/bar/);
-    expect(lu.rangees, 'au téléphone, les deux premiers matchs se voient, les autres sont dans la page').toEqual(cas.rangeesAuTelephone);
-    // Le lien vers tous les matchs de ce soir reste dans la page (sans script, à l’ordinateur) ; au téléphone, l’accueil de
-    // nuit le laisse à la ligne de la semaine, qui mène à tous les matchs. Depuis le 22 décembre 2026, la semaine se montre en
-    // affiches : le haut des deux premières (leurs couleurs, 24 px au moins) se voit dans le premier écran, c’est ce qui fait
-    // descendre, et la ligne vers tous les matchs les suit, à moins d’un écran et demi. Une semaine sans autre match (ou un
-    // bloc écrit avant les affiches) : la ligne elle-même est dans le premier écran, comme avant.
-    expect(lu.lien, 'le lien vers tous les matchs de ce soir (aucun quand le tableau n’a qu’un match)').toEqual(cas.lien && { ...cas.lien, affiche: false });
+    expect([lu.question, lu.quand, lu.barsTexte]).toEqual([cas.question, cas.quand, cas.bars]);
+    expect(lu.porte, 'la porte du bar').toBe('/pour-les-bars.html');
+    for (const b of [lu.match, lu.bars]) expect(b.bas, 'la ligne vraie du match et des bars est dans le premier écran').toBeLessThan(lu.ecran);
+    // Les deux premières affiches : leur heure entière, ses deux lignes, dans le premier écran ; la ligne vers tous les matchs
+    // les suit, à moins d’un écran et demi. (Une semaine sans autre match : cette ligne est elle-même dans le premier écran.)
     if (lu.affiches.length) {
-      for (const a of lu.affiches.slice(0, 2)) expect(lu.ecran - a.haut, 'le haut des premières affiches dans le premier écran').toBeGreaterThanOrEqual(24);
+      for (const h of lu.heures.slice(0, 2)) expect(h.bas, 'l’heure des premières affiches').toBeLessThanOrEqual(lu.ecran);
       expect(lu.semaine.haut, 'la ligne de la semaine, sous les affiches').toBeGreaterThanOrEqual(Math.max(...lu.affiches.map((a) => a.bas)));
       expect(lu.semaine.bas, 'et à moins d’un écran et demi du haut').toBeLessThanOrEqual(1.5 * lu.ecran);
     } else expect(lu.semaine.bas, 'la ligne de la semaine, vers tous les matchs, dans le premier écran').toBeLessThanOrEqual(lu.ecran);
     expect(lu.pageDefile).toBe(false);
   });
 
-  test(`sans script, le tableau garde ${cas.matchs === 1 ? 'son match' : `ses ${cas.matchs} matchs`} dans la page et le même premier écran`, async ({ browser }) => {
+  test('sans script : le match, son jour en toutes lettres et sa page, dans le même premier écran', async ({ browser }) => {
     const contexte = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 }, locale: 'fr-FR', timezoneId: 'Europe/Paris' });
     await servirLAccueil(contexte, cas.page);
     const onglet = await contexte.newPage();
     await onglet.goto('/');
-    const lu = await onglet.evaluate(() => ({
-      lignes: document.querySelectorAll('[data-tableau] .rangees > li').length,
-      bouton: document.querySelector('.ici__action .bouton').getBoundingClientRect().bottom,
-      ecran: innerHeight,
-    }));
-    expect(lu.lignes, 'les rangées sont dans la page').toBeGreaterThanOrEqual(cas.lignesSansScript);
+    const lu = await onglet.evaluate(() => {
+      const a = document.querySelector('[data-tableau] a.match');
+      return { ligne: a.textContent.replace(/\s+/g, ' ').trim(), lien: a.getAttribute('href'), bas: document.querySelector('.ligne').getBoundingClientRect().bottom, bouton: document.querySelector('.ici__action .bouton').getBoundingClientRect().bottom, ecran: innerHeight };
+    });
+    expect(lu.ligne).toMatch(/^(Lundi|Mardi|Mercredi|Jeudi|Vendredi|Samedi|Dimanche) \d{1,2}(er)? [a-zéû]+ \d\d:\d\d · \S.* – \S/);
+    expect(lu.lien).toMatch(/^\/matchs\/[a-z0-9-]+-\d{4}-\d\d-\d\d\/$/);
     expect(lu.bouton, 'le bouton dans le premier écran, sans script').toBeLessThanOrEqual(lu.ecran);
+    expect(lu.bas, 'la ligne aussi').toBeLessThanOrEqual(lu.ecran);
     await contexte.close();
   });
 
-  test(`à 1440 × 900, tout le tableau se voit : ${cas.matchs === 1 ? 'le match' : `les ${cas.matchs} matchs`}, et pas le lien du téléphone`, async ({ page: onglet }) => {
+  test('à 1440 × 900 : la ligne du match à côté de « Ici. », six affiches, leurs heures entières, dans le premier écran', async ({ page: onglet }) => {
     await ouvrir(onglet, cas, 1440, 900);
     const lu = await onglet.evaluate(() => ({
-      rangees: [...document.querySelectorAll('[data-tableau] .rangees > li')].map((li) => li.getClientRects().length > 0),
-      lienTelephone: [...document.querySelectorAll('.soir__suite--telephone')].some((p) => p.getClientRects().length > 0),
+      ligne: document.querySelector('.ligne').getBoundingClientRect().bottom, gauche: document.querySelector('.ligne').getBoundingClientRect().left, ici: document.querySelector('.ici__reponse').getBoundingClientRect().right,
+      heures: [...document.querySelectorAll('.affiche .heure')].filter((h) => h.getClientRects().length > 0).map((h) => h.getBoundingClientRect().bottom),
       semaine: document.querySelector('[data-tableau] .sept').getClientRects().length > 0,
     }));
-    expect(lu.rangees, `les ${cas.matchs} matchs du tableau`).toHaveLength(Math.min(cas.matchs, 3));
-    expect(lu.rangees.every(Boolean)).toBe(true);
-    expect(lu.lienTelephone).toBe(false);
+    expect(lu.ligne).toBeLessThanOrEqual(900);
+    expect(lu.gauche).toBeGreaterThan(lu.ici);
+    expect(lu.heures).toHaveLength(6);
+    for (const h of lu.heures) expect(h).toBeLessThanOrEqual(900);
     expect(lu.semaine, 'la ligne de la semaine, à l’ordinateur').toBe(true);
   });
 
@@ -118,6 +114,23 @@ for (const cas of CAS) {
   });
   });
 }
+
+// Une heure coupée se lit de travers : « 13 » entier, « 30 » sous le bord de l’écran. À chaque hauteur de téléphone, les affiches
+// montrent leur heure entière, ou s’arrêtent avant sa première ligne ; et le bouton ambre est toujours entier.
+test('de 600 à 960 px de haut : l’heure d’une affiche est entière dans le premier écran, ou n’y paraît pas ; le bouton ambre y est entier', async ({ page: onglet }) => {
+  CAS[0].page = await CAS[0].html();
+  const fautes = [];
+  for (const largeur of [360, 390, 430]) {
+    await ouvrir(onglet, CAS[0], largeur, 844);
+    for (let hauteur = 600; hauteur <= 960; hauteur += 12) {
+      await onglet.setViewportSize({ width: largeur, height: hauteur });
+      const { haut, bas, bouton } = await onglet.evaluate(() => { const r = document.querySelector('.affiche .heure').getBoundingClientRect(); return { haut: r.top, bas: r.bottom, bouton: document.querySelector('.ici__action .bouton').getBoundingClientRect().bottom }; });
+      if (haut + (bas - haut) * 0.12 < hauteur && bas > hauteur) fautes.push(`${largeur} × ${hauteur} : ${Math.round(((hauteur - haut) / (bas - haut)) * 100)} % de l’heure`);
+      if (bouton > hauteur) fautes.push(`${largeur} × ${hauteur} : le bouton`);
+    }
+  }
+  expect(fautes).toEqual([]);
+});
 
 test('l’horloge des tests trouve le jour de l’accueil du dépôt, et s’arrête sans lui', () => {
   const accueil = readFileSync(new URL('../index.html', import.meta.url), 'utf8');

@@ -4,9 +4,10 @@
 // page y met ses mots. Aucun style n’est écrit dans la page (la politique de sécurité n’en laisse passer aucun) : les couleurs
 // des clubs sont des attributs SVG. Un objet est toujours décoratif (aria-hidden) : ses mots sont à côté, dans la page.
 import { classesDeLaLigne } from './ajuster.mjs';
-import { cheminDeLaVille, cheminDuMatch, debutDe } from './jsonld.mjs';
-import { heureDeParis, isoDeParis, jourEnLettres } from './heure.mjs';
+import { cheminDeLaVille, debutDe } from './jsonld.mjs';
+import { heureDeParis, isoDeParis } from './heure.mjs';
 import { clubDuDisque, dessinDe, insigne, paireDInsignes, TAILLES } from './insigne.mjs';
+import { grandeHeure, VOIX } from './langue.mjs';
 import { couleurVive } from './tableau.mjs';
 import { capitale, echapper as e } from './texte.mjs';
 
@@ -74,8 +75,9 @@ const arcs = (id) => `<defs><path id="${id}-h" d="M25 100A75 75 0 0 1 175 100"/>
 const ligne = (classe, y, texte, { n = 99, max = 150 } = {}) => `<text class="${classe}" x="100" y="${y}" text-anchor="middle"${texte.length > n ? ` textLength="${max}" lengthAdjust="spacingAndGlyphs"` : ''}>${e(texte)}</text>`;
 // Sans les couleurs des deux clubs, le tour porte quatre-vingt-dix traits : les minutes d’un match.
 const MINUTES = '<circle cx="100" cy="100" r="95.6" fill="none" stroke="#14151F" stroke-width="5" pathLength="90" stroke-dasharray=".3 .7"/>';
-const jourDuMois = (debut, langue) => new Intl.DateTimeFormat(langue === 'en' ? 'en-GB' : 'fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'short' }).format(debut);
-const jourCourt = (debut, langue) => new Intl.DateTimeFormat(langue === 'en' ? 'en-GB' : 'fr-FR', { timeZone: 'Europe/Paris', weekday: 'short', day: 'numeric', month: 'short' }).format(debut);
+const dater = (debut, langue, options) => new Intl.DateTimeFormat(VOIX[langue].locale, { timeZone: 'Europe/Paris', ...options }).format(debut);
+const jourDuMois = (debut, langue) => dater(debut, langue, { day: 'numeric', month: 'short' });
+const jourCourt = (debut, langue) => dater(debut, langue, { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
 
 // L’encre d’un sous-bock : un SVG de 200 unités, posé par carton.css (.encre) sur la face du carton, un peu tourné.
 export const encre = (dedans, { classe = '' } = {}) => `<svg class="encre${classe ? ` ${classe}` : ''}" viewBox="0 0 200 200" aria-hidden="true" focusable="false">${dedans}</svg>`;
@@ -86,16 +88,16 @@ export const galet = (dessus = '', { classe = '' } = {}) => `<span class="galet$
 // confirmée, son jour), son nom, son jour sur le bord. Sans disque connu pour les deux clubs : leurs deux noms, et l’heure entre eux.
 // petit : dans une pile ou à côté d’une ligne, deux disques et l’heure seulement. sansHeure : un match reporté, annulé ou sorti du
 // programme. souvenir : un match joué ; sa date à la place de l’heure, sa compétition sur le bord, jamais un score.
-const dateDuSouvenir = (debut) => new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'short', year: 'numeric' }).format(debut);
-export const encreDuMatch = (match, { id = 'sbm', langue = 'fr', petit = false, sansHeure = false, souvenir = false, heure = heureDeParis(match.debut) } = {}) => {
+const dateDuSouvenir = (debut, langue) => dater(debut, langue, { day: 'numeric', month: 'short', year: 'numeric' });
+export const encreDuMatch = (match, { id = 'sbm', langue = 'fr', petit = false, sansHeure = false, souvenir = false, heure = VOIX[langue].heure(match.debut) } = {}) => {
   const avecDisques = Boolean(insigne(match.domicile, { taille: TAILLES.liste, fond: FOND }) && insigne(match.exterieur, { taille: TAILLES.liste, fond: FOND }));
   const lHeure = match.heureConfirmee && !sansHeure ? heure : '';
   if (petit) {
     return encre(`${tour(match, { epaisseur: 12 })}${avecDisques ? `${disque(match.domicile, 24, 36, 74)}${disque(match.exterieur, 102, 36, 74)}` : ''}${lHeure ? `<text class="pile__h" x="100" y="${avecDisques ? 154 : 116}" text-anchor="middle">${e(lHeure)}</text>` : ''}`);
   }
   const [a, b] = [match.domicile.court, match.exterieur.court];
-  const nom = `${a} – ${b}`;
-  const dit = souvenir ? dateDuSouvenir(match.debut) : lHeure || (sansHeure ? '' : jourDuMois(match.debut, langue));
+  const nom = `${a}${VOIX[langue].entre}${b}`;
+  const dit = souvenir ? dateDuSouvenir(match.debut, langue) : lHeure || (sansHeure ? '' : jourDuMois(match.debut, langue));
   const milieu = dit ? ligne(`sb__heure${dit === lHeure ? '' : ' sb__date'}${avecDisques ? '' : ' sb__heure--seule'}`, avecDisques ? 124 : 115, dit) : '';
   const bas = milieu ? 144 : 152;
   const noms = !avecDisques ? `${ligne('sb__club', 70, a, { n: 16, max: 142 })}${ligne('sb__club', 144, b, { n: 16, max: 142 })}`
@@ -117,11 +119,13 @@ export const VOYAGE = 'voyage';
 // lecteur d’écran ; le premier <span>, caché, reçoit la phrase entière, une fois. C’est lui, le sous-bock qui voyage (VOYAGE).
 // mots : deux mots à la place du jour ; « heure à / confirmer », pour un match dont l’heure n’est pas fixée : rien à compter ;
 // « Commencé / à 20:45 » (compter : vrai), pour une page écrite pendant le match : decompte.js éteint l’éclipse à la fin.
-export const resteSurCarton = (match, { classe = '', id = 'rst', mots = null, compter = !mots } = {}) => {
-  const jour = (options) => new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', ...options }).format(match.debut);
-  const bord = encre(`${LISERE}${arcs(id)}${arc(id, 'Coup d’envoi', false)}${arc(id, 'Baromatch', true)}`);
+// langue : celle de la page ; /decompte.js la lit sur <html lang>, et compte dans la même.
+const COMPTE = { fr: { envoi: 'Coup d’envoi', dans: 'dans' }, en: { envoi: 'Kick-off', dans: 'in' } };
+export const resteSurCarton = (match, { classe = '', id = 'rst', mots = null, compter = !mots, langue = 'fr' } = {}) => {
+  const jour = (options) => dater(match.debut, langue, options);
+  const bord = encre(`${LISERE}${arcs(id)}${arc(id, COMPTE[langue].envoi, false)}${arc(id, 'Baromatch', true)}`);
   const [haut, bas] = mots ?? [jour({ weekday: 'short', day: 'numeric' }), jour({ month: 'short' })];
-  const dits = `<span class="reste__mots${mots ? ' reste__mots--longs' : ''}">${mots ? '' : '<small>dans</small>'}<span><b>${e(haut)}</b><i></i></span><span><b>${e(bas)}</b><i></i></span></span>`;
+  const dits = `<span class="reste__mots${mots ? ' reste__mots--longs' : ''}">${mots ? '' : `<small>${COMPTE[langue].dans}</small>`}<span><b>${e(haut)}</b><i></i></span><span><b>${e(bas)}</b><i></i></span></span>`;
   const carton = `<span class="galet ${VOYAGE}" aria-hidden="true">${bord}${dits}</span>`;
   if (!compter) return `<div class="reste objet${classe ? ` ${classe}` : ''}">${carton}</div>`;
   return `<div class="decompte reste objet${classe ? ` ${classe}` : ''}" data-decompte="${isoDeParis(match.debut)}"><span class="visuellement-cache"></span>${carton}</div>`;
@@ -180,10 +184,10 @@ ${dedans}
 // Les bars d’un match ou d’une ville, rangés par lieu : à gauche l’arrondissement en grand (« 11e »), à droite ses bars, chacun une
 // entrée du programme (gabarits.mjs, carteDuBar). quartiers : [{ arrondissement, elements }] (pages.mjs, grouperParLieu) ; carte :
 // l’élément (une soirée ou un bar) → son HTML ; niveau : celui du titre de l’arrondissement, un sous celui de la ville.
-export const lieux = (quartiers, carte, { niveau = 4, ancres = false } = {}) => quartiers.map(({ arrondissement, elements }) => {
-  const grand = arrondissement?.numero === 1 ? '1er' : `${arrondissement?.numero}e`;
+export const lieux = (quartiers, carte, { niveau = 4, ancres = false, langue = 'fr' } = {}) => quartiers.map(({ arrondissement, elements }) => {
+  const enFrancais = `${arrondissement?.numero}${VOIX.fr.rang(arrondissement?.numero)}`;
   return `<div class="lieu">
-${arrondissement ? `<h${niveau} class="regarder-quartier"${ancres ? ` id="${arrondissement.ancre}"` : ''}>${e(arrondissement.libelle.slice(0, -grand.length))}<b>${grand}</b></h${niveau}>\n` : ''}<ul class="regarder-cartes">
+${arrondissement ? `<h${niveau} class="regarder-quartier"${ancres ? ` id="${arrondissement.ancre}"` : ''}>${e(arrondissement.libelle.slice(0, -enFrancais.length))}<b>${arrondissement.numero}${VOIX[langue].rang(arrondissement.numero)}</b></h${niveau}>\n` : ''}<ul class="regarder-cartes">
     ${elements.map((element) => carte(element, arrondissement ? niveau + 1 : niveau)).join('\n    ')}
 </ul>
 </div>`;
@@ -197,16 +201,18 @@ export const chapitre = ({ id, titre, intro = '', corps = '', classe = '', nivea
 
 // Une ligne de match du programme : un grand repère à gauche (l’heure sous le titre d’un jour ; ailleurs, le jour), le match et sa
 // compétition, ses insignes. avecPage : la ligne entière mène à la page du match. suite : ses bars, ou son statut (du HTML).
-const JOUR = (debut, options) => new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', ...options }).format(debut);
-export const rangDuMatch = (match, { avecPage = false, sousUnJour = false, sansCompetition = false, suite = '' } = {}) => {
-  const heure = match.heureConfirmee ? heureDeParis(match.debut) : 'heure à confirmer';
-  const [grand, petit] = sousUnJour
-    ? [match.heureConfirmee ? heure : '–', match.heureConfirmee ? '' : heure]
-    : [JOUR(match.debut, { day: 'numeric' }), `${JOUR(match.debut, { weekday: 'long' })}<br>${JOUR(match.debut, { month: 'long' })}`];
-  const dit = sousUnJour ? '' : `<span class="visuellement-cache">${e(capitale(jourEnLettres(match.debut)))} · </span>`;
+const A_CONFIRMER = { fr: 'heure à confirmer', en: 'time to be confirmed' };
+export const rangDuMatch = (match, { avecPage = false, sousUnJour = false, sansCompetition = false, suite = '', langue = 'fr' } = {}) => {
+  const voix = VOIX[langue];
+  const heure = match.heureConfirmee ? voix.heure(match.debut) : A_CONFIRMER[langue];
+  const jour = (options) => dater(match.debut, langue, options);
+  const [grand, petit = ''] = sousUnJour
+    ? (match.heureConfirmee ? grandeHeure(heure) : ['–', heure])
+    : [jour({ day: 'numeric' }), `${jour({ weekday: 'long' })}<br>${jour({ month: 'long' })}`];
+  const dit = sousUnJour ? '' : `<span class="visuellement-cache">${e(capitale(voix.jour(match.debut)))} · </span>`;
   const infos = [sousUnJour ? '' : `<span class="rang__heure">${e(heure)}</span>`, sansCompetition ? '' : e(match.competition)].filter(Boolean).join(' · ');
-  const dedans = `<time class="rang__quand" datetime="${debutDe(match)}">${dit}<b${sousUnJour ? '' : ' aria-hidden="true"'}>${e(grand)}</b>${petit ? `<span${sousUnJour ? '' : ' aria-hidden="true"'}>${petit}</span>` : ''}</time> <span class="rang__match"><span class="regarder-matchs__nom">${e(match.domicile.court)} – ${e(match.exterieur.court)}</span><small class="regarder-matchs__infos">${infos}${suite}</small></span>${paireDInsignes(match.domicile, match.exterieur, { fond: FOND })}`;
-  return `<li>${avecPage ? `<a class="rang regarder-matchs__match" href="${cheminDuMatch(match)}">${dedans}</a>` : `<span class="rang regarder-matchs__match">${dedans}</span>`}</li>`;
+  const dedans = `<time class="rang__quand" datetime="${debutDe(match)}">${dit}<b${sousUnJour ? '' : ' aria-hidden="true"'}>${e(grand)}</b>${petit ? `<span${sousUnJour ? '' : ' aria-hidden="true"'}>${petit}</span>` : ''}</time> <span class="rang__match"><span class="regarder-matchs__nom">${e(match.domicile.court)}${voix.entre}${e(match.exterieur.court)}</span><small class="regarder-matchs__infos">${infos}${suite}</small></span>${paireDInsignes(match.domicile, match.exterieur, { fond: FOND })}`;
+  return `<li>${avecPage ? `<a class="rang regarder-matchs__match" href="${voix.adresse(match)}">${dedans}</a>` : `<span class="rang regarder-matchs__match">${dedans}</span>`}</li>`;
 };
 export const rangs = (lignes) => `<ul class="rangs regarder-matchs">\n${lignes.join('\n')}\n</ul>`;
 

@@ -86,7 +86,6 @@
   "titreMatchs": "Les prochains matchs {de}",
   "titreMatchsCompetition": "Les prochains matchs de {nom}",
   "sansMatch": "Pas de match au programme pour l’instant.",
-  "coupsDEnvoi": "Les coups d’envoi de ces matchs, à l’heure de Paris : {heures}.",
   "titreBars": "Les bars qui diffusent ses matchs",
   "sansBar": "Aucun bar ne diffuse encore un de ces matchs sur Baromatch.",
   "prochaineSoiree": "Son prochain match {de} :",

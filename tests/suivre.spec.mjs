@@ -201,6 +201,12 @@ test('le maillage : la semaine et chaque page de match y mènent, le guide aussi
   const guide = readFileSync(path.join(racine, CHEMIN_DU_GUIDE.slice(1)), 'utf8');
   for (const chemin of CHEMINS) expect(guide, chemin).toContain(`href="${chemin}"`);
   const competition = pageDe(scenario, '/matchs/competition/ligue-1/');
-  expect(competition.contenu).toContain('<a class="regarder-matchs__match" href="/matchs/club/psg/">PSG</a> <span class="regarder-matchs__infos">3 matchs à venir en Ligue 1</span>');
-  expect(competition.contenu).toContain(fine('Les coups d’envoi de ces matchs, à l’heure de Paris :'));
+  expect(sansInsignes(competition.contenu)).toContain('<a class="regarder-matchs__match" href="/matchs/club/psg/">PSG</a> <span class="regarder-matchs__infos">3 matchs à venir en Ligue 1</span>');
+  // Depuis le 21 décembre 2026 : chaque club de la liste a son disque devant son nom ; les matchs sont groupés par jour,
+  // un titre par jour, l’heure seule sur chaque ligne, sans « · Ligue 1 » ; plus de phrase qui redit les heures.
+  expect(competition.contenu).toMatch(/<a class="regarder-matchs__match" href="\/matchs\/club\/psg\/"><svg class="insigne" /);
+  const section = sansInsignes(competition.contenu.match(/<section class="regarder-section" aria-labelledby="titre-matchs">[\s\S]*?<\/section>/)[0]);
+  expect(section).toMatch(/<h3 class="regarder-jour">[A-Z][a-z]+ \d+ \w+<\/h3>/u);
+  expect(section).not.toContain('· Ligue 1');
+  for (const p of [competition, pageDe(scenario, '/matchs/club/psg/')]) expect(p.contenu, p.chemin).not.toContain('Les coups d’envoi de ces matchs');
 });

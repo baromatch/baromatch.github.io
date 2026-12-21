@@ -62,13 +62,11 @@ for (const mouvement of ['no-preference', 'reduce']) {
 
 // ---------- Le mouvement, pas à pas ----------
 
-// Les images de la porte que l’on voit, avec leur taille à l’écran et celle de leur fichier. Le mur et la lumière de la table ne
-// comptent que tant que l’image du seuil, plus fine, ne les couvre pas.
+// Les images de la porte que l’on voit, avec leur taille à l’écran et celle de leur fichier : la salle et la façade porte ouverte,
+// toujours là ; et, tant que la porte n’est pas ouverte, ce qui les cache (le mur, la porte fermée, ses trois pas, la table).
 const lireLesImages = () => {
   const vu = (e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true });
-  const ouverte = vu(document.querySelector('.porte__ouverte'));
-  const images = ouverte ? ['.porte__salle img', '.porte__ouverte'] : ['.porte__salle img', '.porte__mur', '.porte__fermee', '.porte__battant img', '.porte__rayon img'];
-  return images.map((s) => document.querySelector(s)).filter(vu).map((i) => ({ nom: i.currentSrc.replace(/^.*\//, ''), place: i.getBoundingClientRect().width * devicePixelRatio, fichier: i.naturalWidth }));
+  return ['.porte__salle img', '.porte__ouverte', '.porte__mur', '.porte__fermee', '.porte__battant img', '.porte__rayon img'].map((s) => document.querySelector(s)).filter(vu).map((i) => ({ nom: i.currentSrc.replace(/^.*\//, ''), place: i.getBoundingClientRect().width * devicePixelRatio, fichier: i.naturalWidth }));
 };
 for (const [nom, options] of [['un téléphone ×3 (390 × 844)', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }],
   ['un iPhone sous les barres de Safari ×3 (390 × 664)', { viewport: { width: 390, height: 664 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }],
@@ -88,7 +86,8 @@ for (const [nom, options] of [['un téléphone ×3 (390 × 844)', { viewport: { 
         vues += images.length;
         agrandies.push(...images.filter((i) => i.place > i.fichier * 1.01).map((i) => `au pas ${pas}, ${i.nom} : ${i.fichier} px pour ${Math.round(i.place)}`));
       }
-      expect(vues).toBeGreaterThan(70);
+      // Deux images à chacun des 34 pas, et celles des premiers pas en plus.
+      expect(vues).toBeGreaterThan(85);
       expect(agrandies).toEqual([]);
     } finally {
       await contexte.close();
@@ -102,12 +101,13 @@ test('la porte s’ouvre dans l’ordre, les mots s’effacent, la page s’arr�
   const lire = () => page.evaluate(() => {
     const vu = (s) => { const e = document.querySelector(s); return getComputedStyle(e).display !== 'none' && Number(getComputedStyle(e).opacity) > 0.99; };
     const decale = new DOMMatrixReadOnly(getComputedStyle(document.querySelector('.porte__battant img')).transform).m41 / document.querySelector('.porte__battant img').offsetWidth;
-    const porte = ['fermee', 'battant', 'ouverte'].filter((n) => vu(`.porte__${n}`)).map((n) => (n === 'battant' ? `battant ${Math.round(-decale * 3) + 1}` : n));
-    return { porte: porte.join(' + '), mots: Number(getComputedStyle(document.querySelector('.apropos__ouverture')).opacity), phrases: [...document.querySelectorAll('.porte__phrase span')].filter((e) => Number(getComputedStyle(e).opacity) > 0.99).length, largeur: document.querySelector('.porte__facade').getBoundingClientRect().width };
+    // Ce que l’on voit de la porte : ce qui est posé dessus (fermée, puis ses trois pas), sinon la façade porte ouverte, dessous.
+    const dessus = ['fermee', 'battant'].filter((n) => vu(`.porte__${n}`)).map((n) => (n === 'battant' ? `battant ${Math.round(-decale * 3) + 1}` : n));
+    return { porte: [...dessus, ...(vu('.porte__mur') ? ['mur'] : []), ...(vu('.porte__ouverte') ? [] : ['façade absente'])].join(' + ') || 'ouverte', mots: Number(getComputedStyle(document.querySelector('.apropos__ouverture')).opacity), phrases: [...document.querySelectorAll('.porte__phrase span')].filter((e) => Number(getComputedStyle(e).opacity) > 0.99).length, largeur: document.querySelector('.porte__facade').getBoundingClientRect().width };
   });
   const pas = {};
   for (const p of [0, 5, 11, 17, 25, 40, 57, 64, 75, 100]) { await allerA(page, p); pas[p] = await lire(); }
-  expect(Object.values(pas).map((p) => p.porte)).toEqual(['fermee', 'battant 1', 'battant 2', 'battant 3', 'ouverte', 'ouverte', 'ouverte', 'ouverte', 'ouverte', 'ouverte']);
+  expect(Object.values(pas).map((p) => p.porte)).toEqual(['fermee + mur', 'battant 1 + mur', 'battant 2 + mur', 'battant 3 + mur', 'ouverte', 'ouverte', 'ouverte', 'ouverte', 'ouverte', 'ouverte']);
   expect(pas[0].mots).toBe(1);
   expect(pas[17].mots).toBe(0);
   // La phrase vient quand la lumière est là, en deux temps, et reste.
@@ -186,7 +186,7 @@ for (const [nom, preparer] of [
         const montre = (s) => { const e = document.querySelector(s); const c = getComputedStyle(e); return c.display !== 'none' && Number(c.opacity) === 1; };
         return {
           animations: document.getAnimations().filter((a) => a.effect.target.closest('main')).length,
-          porte: ['fermee', 'battant', 'ouverte'].filter((n) => montre(`.porte__${n}`)),
+          porte: ['mur', 'fermee', 'battant', 'rayon', 'ouverte'].filter((n) => montre(`.porte__${n}`)),
           scene: getComputedStyle(document.querySelector('.porte__scene')).position,
           phrases: [...document.querySelectorAll('.porte__phrase span')].filter((e) => Number(getComputedStyle(e).opacity) === 1).length,
           // Les mots, puis la porte dessous (au téléphone) ou à côté : jamais l’un sur l’autre.
@@ -215,9 +215,11 @@ test('sans script : la page n’en charge aucun, et la porte s’ouvre quand mê
     await page.goto(PAGE);
     expect(await page.locator('script:not([type="application/ld+json"])').count()).toBe(0);
     await expect(page.locator('.porte__fermee')).toHaveCSS('opacity', '1');
+    await expect(page.locator('.porte__mur')).toHaveCSS('opacity', '1');
     await page.mouse.move(200, 400);
     await page.mouse.wheel(0, 900);
-    await expect(page.locator('.porte__ouverte')).toHaveCSS('opacity', '1');
+    for (const nom of ['fermee', 'battant', 'mur']) await expect(page.locator(`.porte__${nom}`)).toHaveCSS('opacity', '0');
+    await expect(page.locator('.porte__ouverte')).toBeVisible();
     await expect(page.locator('.porte__phrase span').last()).toHaveCSS('opacity', '1');
     expect(scripts).toEqual([]);
   } finally {

@@ -276,13 +276,13 @@ ${allumes.length >= ARRONDISSEMENTS_POUR_LE_PLAN ? `${planDeCarton({ allumes, le
   // Des jours et leurs matchs : le jour en petit titre, puis ses lignes. suite : ce qui se lit sous une ligne (ses bars).
   const parJours = (jours, matchs, suite = () => '') => jours.map((j) => `<h3 class="regarder-jour">${e(capitale(jourEnLettres(Date.parse(`${j}T12:00:00Z`))))}</h3>
 ${lignesDuJour(matchs.filter((m) => jourDeParis(m.debut) === j), (m) => rangDuMatch(m, { avecPage: aUnePage(m), sousUnJour: true }).replace(/<\/li>$/, () => `${suite(m)}</li>`))}`).join('\n');
-  const sectionSoirsAuBar = joursAuBar.length ? `<section class="chap regarder-section" aria-labelledby="titre-soirs">
+  const sectionSoirsAuBar = joursAuBar.length ? `<section class="chap regarder-section soirs" aria-labelledby="titre-soirs">
 <h2 id="titre-soirs">${e(t.soirsAuBar)}</h2>
 ${parJours(joursAuBar, soirsAuBar, (m) => `<p class="soirs__bars">${lesBarsDu(m)}</p>`)}
 </section>` : '';
   // Un soir sans match, ou fini : les prochains, dans l’ordre.
   const joursProchains = [...new Set(prochains.map((m) => jourDeParis(m.debut)))];
-  const sectionProchains = joues.length ? '' : `<section class="chap regarder-section" aria-labelledby="titre-prochains">
+  const sectionProchains = joues.length ? '' : `<section class="chap regarder-section soirs" aria-labelledby="titre-prochains">
 <h2 id="titre-prochains">${e(t.prochains)}</h2>
 ${prochains.length ? parJours(joursProchains, prochains) : `<p class="chap__intro">${e(t.aucunProchain)}</p>`}
 </section>`;

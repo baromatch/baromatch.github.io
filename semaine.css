@@ -1,6 +1,5 @@
 /* « La semaine » (/matchs/), et les sept piles que « Ce soir » reprend en petit (generateur/semaine.mjs), après carton.css et
    programme.css. */
-.carton .menu::after { background: none; }
 .tours { position: absolute; width: 0; height: 0; overflow: hidden; }
 
 /* ---------- Les piles ----------
@@ -143,6 +142,29 @@ section:has(> .pli--chap) + .regarder-retour { border-top: 0; }
 .affiche-en-petit .affiche-en-petit__dates { font-size: 8px; font-weight: 600; }
 .affiche-en-petit .affiche-en-petit__pied { font-size: 7px; }
 .affiche-en-petit path { fill: none; stroke: var(--nuit); stroke-width: 0.7; }
+
+/* ---------- Texte agrandi : ce qui était côte à côte passe l’un sous l’autre, aucun mot n’est coupé ni ne sort de l’écran ----------
+   Mesuré en rem dans la place qui reste : 200 % sur un téléphone, 130 % sur le plus petit. */
+.scene--semaine, .nappe--semaine, .suivre, .date, .pli, .regarder-programme, .soirs { container-type: inline-size; }
+@container (max-width: 17rem) {
+  .piles { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 8px; }
+  .piles > li { flex: 0 1 calc(50% - 4px); }
+  .pile__jour { font-size: 0.875rem; white-space: normal; }
+  .pile__marque { font-size: 0.75rem; }
+  .p-semaine .scene__mots { grid-template-columns: minmax(0, 1fr); }
+}
+@container (max-width: 14rem) {
+  .rang, :is(.date, .pli) .rang, .p-soir .rang { grid-template-columns: minmax(0, 1fr) auto; }
+  .rang__quand { grid-column: 1 / -1; }
+  .meme-heure .rang__quand { position: absolute; }
+  .collection { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .index { columns: 1; }
+  .date__h { grid-template-columns: minmax(0, 1fr); }
+  .date__h b { grid-area: auto; font-size: 5rem; }
+  .date__h span { grid-column: 1; }
+  .date--affiche { display: block; }
+  .date__affiche { width: min(100%, 220px); }
+}
 
 /* ---------- À l’ordinateur : le titre sur une ligne, les sept piles sur un rang ---------- */
 @media (min-width: 900px) {

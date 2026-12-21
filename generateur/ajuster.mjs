@@ -7,8 +7,8 @@ const AVANCES = Object.fromEntries('0444 1252 2431 3420 4465 5439 6461 7377 8449
   .split(' ').map((m) => [m[0], Number(m.slice(1))]).concat([[' ', 158], ['\u00a0', 158]]));
 // Un signe que la table ne connaît pas : le plus large des courants, pour ne jamais sortir.
 const INCONNU = 760;
-// L’approche d’une ligne (carton.css, .aj : letter-spacing -0.03em), une fois par signe.
-export const APPROCHE = 0.03;
+// L’approche d’une ligne (carton.css, .aj : letter-spacing -0.015em), une fois par signe : un fil d’air entre deux lettres, toujours.
+export const APPROCHE = 0.015;
 
 // La longueur d’une ligne, en em.
 export const largeurDAffiche = (texte) => [...texte].reduce((em, signe) => em + (AVANCES[signe] ?? AVANCES[signe.normalize('NFD')[0]] ?? INCONNU) / 1000 - APPROCHE, 0);

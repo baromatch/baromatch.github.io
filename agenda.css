@@ -18,10 +18,10 @@
 .bloc__encre { position: absolute; left: 2.1%; top: 6%; width: 95.9%; height: auto; mix-blend-mode: multiply; }
 .bloc__encre text { fill: #14151F; font-weight: 800; }
 .bloc__mot { font-size: 26px; letter-spacing: -0.02em; }
-.bloc__numero { font-size: 232px; font-stretch: 78%; font-variation-settings: "opsz" 96; letter-spacing: -0.06em; }
+.bloc__numero { font-size: 232px; font-stretch: 78%; font-variation-settings: "opsz" 96; letter-spacing: -0.015em; }
 .bloc__numero--deux { font-size: 204px; }
-.bloc__heure { font-size: 50px; font-stretch: 78%; font-variation-settings: "opsz" 96; letter-spacing: -0.03em; }
-.bloc__seul { font-size: 92px; font-stretch: 78%; font-variation-settings: "opsz" 96; letter-spacing: -0.04em; }
+.bloc__heure { font-size: 50px; font-stretch: 78%; font-variation-settings: "opsz" 96; letter-spacing: -0.005em; }
+.bloc__seul { font-size: 92px; font-stretch: 78%; font-variation-settings: "opsz" 96; letter-spacing: -0.015em; }
 /* La bande, agrafée deux fois : la lampe accroche le métal. */
 .bloc__bande { left: 18.2%; right: 19.4%; top: 17.6%; height: 10%; border-radius: 2px; box-shadow: 0 1px 0 #F2E8CF, 0 2px 0 #B09664, 0 3px 0 #8C7449, 2px 9px 8px rgba(40, 26, 8, 0.5); }
 .bloc__bande i { position: absolute; top: 40%; width: 12%; height: max(3px, 5%); border-radius: 2px; background: linear-gradient(180deg, #FFFFFF, #B9BCC4 45%, #6F737E); box-shadow: 0 1.5px 1.5px rgba(0, 0, 0, 0.5); }
@@ -29,7 +29,7 @@
 .bloc__bande i:last-child { right: 14%; rotate: -2deg; }
 
 /* ---------- Le plateau : un disque par club, toute la Ligue 1 d’abord ---------- */
-.toute { display: grid; place-items: center; width: 64px; height: 64px; margin-bottom: 6px; border: 2px solid rgba(20, 21, 31, 0.75); border-radius: 50%; background: #E9DFC8; color: var(--nuit); font-size: 1.625rem; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; letter-spacing: -0.03em; line-height: 1; }
+.toute { display: grid; place-items: center; width: 64px; height: 64px; margin-bottom: 6px; border: 2px solid rgba(20, 21, 31, 0.75); border-radius: 50%; background: #E9DFC8; color: var(--nuit); font-size: 1.625rem; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; letter-spacing: -0.01em; line-height: 1; }
 /* Le club choisi est le seul allumé : un anneau d’ambre, son disque plus près, son nom souligné à l’encre ; les autres s’éteignent à
    moitié. Le plateau et les entrées sont dans le même ordre (agenda.mjs) : la k-ième entrée ouverte allume le k-ième disque. Sans
    choix, toute la Ligue 1, sans éteindre personne. */

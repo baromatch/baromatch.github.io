@@ -112,6 +112,8 @@ for (const [largeur, hauteur] of [[390, 844], [390, 664], [360, 640], [320, 640]
     expect(carton.gauche).toBeGreaterThanOrEqual(0);
     expect(carton.droite).toBeLessThanOrEqual(largeur);
     await expect(page.locator('.boutique-promesses li')).toHaveText([/^Aucun paiement.*aujourd’hui$/, /^Sans engagement.*tu confirmes à l’ouverture$/, /^Fabriqué à la demande.*rien ne dort en stock$/]);
+    // Le premier écran dit d’un même souffle que rien n’est en vente : au-dessus du bouton, et sur l’étiquette.
+    await expect(page.locator('.scene__phrase')).toHaveText('Rien n’est encore en vente : choisis, on t’écrit à l’ouverture.');
     // Le premier mot de l’étiquette passe sous le bas du titre : les lettres se lisent.
     expect(await page.locator('.boutique-sur').evaluate((e) => e.getBoundingClientRect().top)).toBeGreaterThan(titre.bas);
   });
@@ -200,6 +202,24 @@ test('aucune pièce ne porte un nom de boisson ou de verre : « Le T-shirt », p
   const mots = /\b(verres?|pintes?|demis?|bières?|mousse|pression|boire|cocktails?|vins?)\b/i;
   expect(await page.locator('main').evaluate((m) => m.textContent)).not.toMatch(mots);
   expect(await page.locator('.boutique-grille [aria-label]').evaluateAll((l) => l.map((e) => e.getAttribute('aria-label')).join(' '))).not.toMatch(mots);
+});
+
+// Un prix n’est jamais seul : « prix indicatif » dessous, en gras, de la couleur du prix, à 17 px au moins (il se lit à bout de bras) ;
+// et la feuille s’ouvre sur « Pas encore en vente » (le premier jury, 21 décembre 2026).
+test('chaque prix porte « prix indicatif », aussi lisible que lui, et la feuille s’ouvre sur « Pas encore en vente »', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/boutique.html');
+  await expect(page.locator('.feuille__tete')).toHaveText(/^La collection\s*Pas encore en vente$/);
+  const prix = page.locator('.boutique-produit__prix');
+  await expect(prix).toHaveCount(6);
+  for (const p of await prix.all()) {
+    await expect(p).toHaveText(/^\d+\s€\s*prix indicatif$/);
+    const lu = await p.locator('span').evaluate((s) => ({ corps: parseFloat(getComputedStyle(s).fontSize), gras: Number(getComputedStyle(s).fontWeight), encre: getComputedStyle(s).color, prix: getComputedStyle(s.parentElement).color, lignes: s.getClientRects().length }));
+    expect(lu.corps).toBeGreaterThanOrEqual(17);
+    expect(lu.gras).toBeGreaterThanOrEqual(700);
+    expect(lu.encre).toBe(lu.prix);
+    expect(lu.lignes).toBe(1);
+  }
 });
 
 test('les questions : la date et la livraison sans ambiguïté', async ({ page }) => {

@@ -297,8 +297,8 @@ test('les pages en anglais au téléphone : le lien de langue, le fil, les match
   const hauteurs = (selecteur) => onglet.locator(selecteur).evaluateAll((liens) => liens.map((a) => Math.round(a.getBoundingClientRect().height)));
   for (const [chemin, selecteurs] of [
     ['/en/', ['.regarder-langue a', '.regarder-matchs a', '.regarder-suite a', '.regarder-carte__nom a', '.regarder-carte__suite a']],
-    ['/en/matches/psg-barca-2026-10-24/', ['.regarder-langue a', '.regarder-fil a', '.regarder-carte__nom a', '.regarder-matchs a', '.regarder-retour a']],
-    ['/en/premier-league/', ['.regarder-fil a', '.regarder-retour a']],
+    ['/en/matches/psg-barca-2026-10-24/', ['.scene__bouton', '.regarder-langue a', '.regarder-fil a', '.regarder-carte__nom a', '.mur a', '.sommaire a']],
+    ['/en/premier-league/', ['.scene__bouton', '.regarder-fil a', '.regarder-suite a', '.sommaire a']],
     // Les jumelles en français mènent à leur version en anglais par un lien seul, lui aussi de 44 px.
     ['/regarder-le-match/paris/', ['.regarder-langue a']],
     ['/matchs/psg-barca-2026-10-24/', ['.regarder-langue a']],
@@ -315,10 +315,10 @@ test('les pages en anglais au téléphone : le lien de langue, le fil, les match
   await expect(onglet.locator('.regarder-langue a')).toHaveText('English');
   expect(await onglet.locator('.regarder-langue a').evaluate((a) => [a.getAttribute('href'), a.lang, a.hreflang])).toEqual(['/en/', 'en', 'en']);
   await onglet.goto(`${serveur.adresse}/en/`);
-  // Depuis le 21 décembre 2026, l’en-tête et le pied d’une page en anglais sont en anglais ; ce qui y reste en français le dit (lang).
+  // Depuis le 21 décembre 2026, l’en-tête et le pied d’une page en anglais sont en anglais ; un lien vers une page en français le dit (hreflang).
   expect(await onglet.evaluate(() => [document.documentElement, document.querySelector('.entete'), document.querySelector('.pied')].map((e) => e.closest('[lang]').lang))).toEqual(['en', 'en', 'en']);
   await expect(onglet.getByRole('navigation', { name: 'Main navigation' })).toHaveCount(1);
-  expect(await onglet.locator('.pied [lang="fr"]').count()).toBeGreaterThan(0);
+  expect(await onglet.locator('.pied a[hreflang="fr"]').count()).toBeGreaterThan(0);
   await expect(onglet.locator('.regarder-langue a')).toHaveText('Français');
   expect(await onglet.locator('.regarder-langue a').evaluate((a) => [a.getAttribute('href'), a.lang, a.hreflang])).toEqual(['/regarder-le-match/paris/', 'fr', 'fr']);
 });

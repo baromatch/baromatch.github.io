@@ -180,7 +180,7 @@ test('à partir de deux bars publiés, l’arrondissement entre dans l’index, 
 
 test('la page de Paris, celle d’un bar et la page d’un club mènent aux arrondissements', () => {
   const paris = pageDe(scenario, '/regarder-le-match/paris/');
-  expect(paris.contenu).toContain('<h2 id="arrondissements">Paris, quartier par quartier</h2>');
+  expect(paris.contenu).toContain('<h2 id="arrondissements">Les 20 arrondissements</h2>');
   for (const chemin of CHEMINS) expect(paris.contenu, chemin).toContain(`href="${chemin}"`);
   expect(pageDe(scenario, '/bar/le-zinc-des-amis-paris-11/').contenu).toContain('<p class="regarder-suite"><a href="/regarder-le-match/paris/11e/">Les bars du 11e sur Baromatch</a></p>');
   // La page d’un match que des bars de Paris annoncent mène à l’arrondissement de chacun, une fois, sous leurs cartes ; un match sans

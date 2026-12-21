@@ -434,8 +434,11 @@ test.describe('le contact du pied de page', () => {
     const ligne = (html) => html.match(PIED)[0].match(/<div class="pied__contact">[\s\S]*?<\/div>/)[0];
     for (const p of PAGES_DU_CADRE) {
       const contact = ligne(lire(p.fichier));
-      expect(contact, p.fichier).toMatch(new RegExp(`<p><a href="/presse\\.html"( aria-current="page")?>${TEXTES.pied.contact}</a>\u00A0: <a href="mailto:${MARQUE.contact}">`));
-      expect([...contact.matchAll(/class="pied__action" href="([^"]+)"/g)].map((m) => m[1]), p.fichier).toEqual(['/#attente', '/pour-les-bars.html#proposer']);
+      const enAnglais = p.langue === 'en';
+      expect(contact, p.fichier).toMatch(enAnglais
+        ? new RegExp(`<p><a href="/presse\\.html" hreflang="fr">${TEXTES.en.pied.contact}</a>: <a href="mailto:${MARQUE.contact}">`)
+        : new RegExp(`<p><a href="/presse\\.html"( aria-current="page")?>${TEXTES.pied.contact}</a>\u00A0: <a href="mailto:${MARQUE.contact}">`));
+      expect([...contact.matchAll(/class="pied__action" href="([^"]+)"/g)].map((m) => m[1]), p.fichier).toEqual(enAnglais ? ['/en/#attente', '/en/for-bars/#proposer'] : ['/#attente', '/pour-les-bars.html#proposer']);
       expect(lire(p.fichier).match(PIED)[0].match(/pied__action/g), p.fichier).toHaveLength(2);
     }
     expect(ligne(pied(cadre, { marque: MARQUE, avecPresse: false }))).toContain(`<p>${TEXTES.pied.contact}\u00A0: <a href="mailto:`);
@@ -558,9 +561,10 @@ test('plus d’ancien cadre : aucune page publiée ne le porte, styles.css ne le
 
 test.describe('la ligne d’état du pied de page suit marque.json', () => {
   test('sur chaque page écrite à la main : celle de l’état de l’appli ; l’accueil n’a plus de pastille « Arrive bientôt » en haut', () => {
-    const etat = TEXTES.pied.etat[MARQUE.appli.ouverte ? 'ouverte' : 'fermee'];
-    expect(etat).toBeTruthy();
-    for (const p of PAGES_DU_CADRE) expect(lire(p.fichier).match(PIED)[0], p.fichier).toContain(`<p class="pied__etat">${etat}</p>`);
+    const etat = (mots) => mots.pied.etat[MARQUE.appli.ouverte ? 'ouverte' : 'fermee'];
+    expect(etat(TEXTES)).toBeTruthy();
+    expect(etat(TEXTES.en)).toBeTruthy();
+    for (const p of PAGES_DU_CADRE) expect(lire(p.fichier).match(PIED)[0], p.fichier).toContain(`<p class="pied__etat">${etat(p.langue === 'en' ? TEXTES.en : TEXTES)}</p>`);
     // Décision du propriétaire : la promesse, puis une ligne honnête dans la phrase d’ouverture, jamais une pastille d’état.
     expect(lire('index.html')).not.toContain('ouverture__statut');
   });
@@ -590,8 +594,9 @@ test.describe('la ligne d’état du pied de page suit marque.json', () => {
     for (const p of [...generees, ...ecrites]) {
       expect(actionDe(p.contenu), `${p.chemin} : l’action de l’en-tête`).toBeNull();
       const lePied = p.contenu.match(PIED)[0];
-      expect(lePied, p.chemin).not.toContain(attente);
-      expect(lePied, p.chemin).toContain('<a class="pied__action" href="/pour-les-bars.html#proposer">');
+      const enAnglais = p.chemin.startsWith('/en/');
+      expect(lePied, p.chemin).not.toContain(enAnglais ? TEXTES.en.pied.attente : attente);
+      expect(lePied, p.chemin).toContain(`<a class="pied__action" href="${enAnglais ? '/en/for-bars/' : '/pour-les-bars.html'}#proposer">`);
     }
     // L’appli pas encore ouverte : les deux, comme aujourd’hui.
     expect(pied(lireLeCadre(), { marque: MARQUE })).toContain(`<a class="pied__action" href="/#attente">${attente}</a>`);
@@ -758,7 +763,8 @@ test.describe('les bords de l’en-tête, tels qu’ils sont peints', () => {
 // (construites ici, à part : les pages générées du dépôt prennent le pied neuf au prochain passage du générateur).
 const A_LA_MAIN = ['/', '/pour-les-bars.html', '/a-propos.html', '/presse.html', '/cgu.html', '/confidentialite.html', '/mentions-legales.html', '/supprimer-mon-compte.html', '/404.html', '/en/for-bars/'];
 const GENEREES = ['/matchs/brest-nice-2026-10-23/', '/ce-soir/', '/matchs/', '/matchs/club/psg/', '/matchs/competition/ligue-1/', '/regarder-le-match/paris/1er/', '/agenda/', '/en/matches/psg-barca-2026-10-24/'];
-const PHRASES = MARQUE.slogan.match(/[^.!?]+[.!?]*/g).map((x) => x.trim());
+const PHRASES_FR = MARQUE.slogan.match(/[^.!?]+[.!?]*/g).map((x) => x.trim());
+const PHRASES_EN = TEXTES.en.slogan.match(/[^.!?]+[.!?]*/g).map((x) => x.trim());
 
 test.describe('le pied de page : le sous-bock, ses plis, son bas', () => {
   let site = null;
@@ -782,12 +788,15 @@ test.describe('le pied de page : le sous-bock, ses plis, son bas', () => {
   };
   // C5 : la phrase de la marque est du vrai texte du HTML, posé sur le sous-bock, une seule fois dans le pied ; le dessin n’en porte plus.
   test('la phrase de la marque : une fois dans le pied, en vrai texte, une phrase par ligne ; le dessin du sous-bock ne l’écrit pas', async () => {
-    expect(PHRASES).toHaveLength(3);
+    expect([PHRASES_FR.length, PHRASES_EN.length]).toEqual([3, 3]);
     const { pages } = await scenario();
     const blocs = [...PAGES_DU_CADRE.map((p) => [p.fichier, lire(p.fichier)]), ...pagesHtml(pages).map((p) => [p.chemin, p.contenu])];
     for (const [nom, html] of blocs) {
       const lePied = html.match(PIED)[0];
-      expect(lePied.split(MARQUE.slogan).length - 1, `${nom} : la phrase entière, une fois dans le pied, en bloc`).toBe(0);
+      // En anglais, la phrase de la fiche App Store ; ailleurs, celle de marque.json.
+      const enAnglais = nom.replace(/^\//, '').startsWith('en/');
+      const PHRASES = enAnglais ? PHRASES_EN : PHRASES_FR;
+      expect(lePied.split(enAnglais ? TEXTES.en.slogan : MARQUE.slogan).length - 1, `${nom} : la phrase entière, une fois dans le pied, en bloc`).toBe(0);
       expect(lePied.match(/<p class="pied__slogan">/g), `${nom} : un seul paragraphe de phrase`).toHaveLength(1);
       expect(lePied, nom).toContain(`<p class="pied__slogan">${PHRASES.map((x) => `<span>${echapper(x)}</span>`).join('')}</p>`);
       for (const phrase of PHRASES) expect(lePied.split(phrase).length - 1, `${nom} : « ${phrase} » une seule fois`).toBe(1);

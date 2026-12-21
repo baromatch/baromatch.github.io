@@ -9,6 +9,7 @@
 import { test, expect } from '@playwright/test';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
+import { chargerLesImages } from './outils/attente.mjs';
 import { racine } from './outils/environnement.mjs';
 import { MOT_DU_FONDATEUR, motPourMot, SIGNATURE_DU_FONDATEUR } from './outils/fondateur.mjs';
 
@@ -83,7 +84,7 @@ test('ce que Baromatch n’est pas : ni paris sportifs, ni diffuseur, ni vente d
 test('le mot du fondateur : ses mots, mot pour mot, signés, juste après « Ce que Baromatch n’est pas »', async ({ page }) => {
   await page.goto(PAGE);
   const titres = (await page.locator('main h2').allTextContents()).map(normaliser);
-  expect(titres).toEqual(['La fiche', 'Le logo', 'Les écrans de l’appli', 'Les images', 'Le film', 'Partenariats', 'Les couleurs et la police', 'Le texte à copier', 'Ce que Baromatch n’est pas', 'Le mot du fondateur', 'Écrire à Baromatch']);
+  expect(titres).toEqual(['La fiche', 'Le logo', 'Les écrans de l’appli', 'Les images', 'Les films', 'Partenariats', 'Les couleurs et la police', 'Le texte à copier', 'Ce que Baromatch n’est pas', 'Le mot du fondateur', 'Écrire à Baromatch']);
   const mot = page.locator('#mot-du-fondateur + figure');
   const cite = await mot.locator('blockquote').textContent();
   expect(motPourMot(cite)).toBe(MOT_DU_FONDATEUR);
@@ -125,14 +126,14 @@ test('les logos : fond clair, fond sombre et icône, chacun en SVG et en PNG à 
 test('chaque fichier à prendre est une ligne qui dit son format et son vrai poids', async ({ page }) => {
   await page.goto(PAGE);
   const lignes = await page.$$eval('main .prise', (liens) => liens.map((a) => [a.getAttribute('href'), a.hasAttribute('download'), a.textContent.replace(/[\s\u00a0\u202f]+/g, ' ').trim()]));
-  // Trois logos en deux formats, cinq écrans, deux images, le film et son affiche.
-  expect(lignes).toHaveLength(15);
-  expect(new Set(lignes.map(([href]) => href)).size).toBe(15);
+  // Trois logos en deux formats, cinq écrans, deux images, deux films et leurs affiches.
+  expect(lignes).toHaveLength(17);
+  expect(new Set(lignes.map(([href]) => href)).size).toBe(17);
   const FORMATS = { svg: 'SVG', png: 'PNG', jpg: 'JPEG', webp: 'WebP', mp4: 'MP4' };
   for (const [href, telecharge, texte] of lignes) {
     expect(texte, href).toContain(FORMATS[href.split('.').pop()]);
     expect(texte.endsWith(` ${poidsDit(href.slice(1))}`) || texte.endsWith(`px${poidsDit(href.slice(1))}`), `${href} : « ${texte} », le fichier pèse ${poidsDit(href.slice(1))}`).toBe(true);
-    // Le film se regarde, il ne se télécharge pas ; tout le reste se télécharge.
+    // Un film se regarde, il ne se télécharge pas ; tout le reste se télécharge.
     expect(telecharge, href).toBe(!href.endsWith('.mp4'));
     expect(texte.replace(/ .*$/, '').length, href).toBeGreaterThan(1);
   }
@@ -141,7 +142,7 @@ test('chaque fichier à prendre est une ligne qui dit son format et son vrai poi
 // Les écrans d’aujourd’hui, ceux de l’accueil (des clubs, des bars et des rues inventés), chacun marqué « Écran de
 // démonstration » et téléchargeable en 600 px. Les anciennes captures (un bar inventé à une vraie adresse, de vrais
 // clubs à une date passée, « 1 place par compte ») ne sont plus ni sur la page, ni dans le site.
-test('les écrans et le film : cinq écrans d’aujourd’hui chargés tard, chacun marqué et à télécharger, le film à un clic', async ({ page }) => {
+test('les écrans et le film : cinq écrans d’aujourd’hui chargés tard, chacun marqué et à télécharger, le film daté', async ({ page }) => {
   await page.goto(PAGE);
   const ecrans = await page.$$eval('#ecrans ~ .planche figure', (figures) => figures.map((figure) => {
     const img = figure.querySelector('img');
@@ -168,17 +169,50 @@ test('les écrans et le film : cinq écrans d’aujourd’hui chargés tard, cha
   const source = readFileSync(path.join(racine, 'presse.html'), 'utf8');
   expect(source).not.toMatch(/capture-|Oberkampf|1 place par compte/);
   expect(readdirSync(path.join(racine, 'presse')).filter((nom) => nom.startsWith('capture-'))).toEqual([]);
-  await expect(page.locator('a.film-carte')).toHaveAttribute('href', '/baromatch-film.mp4');
-  await expect(page.locator('a.film-carte img')).toHaveAttribute('src', '/baromatch-film.webp');
   // Le film est daté sous ses liens (21 décembre 2026) : sa dernière image dit « Bientôt sur Android, à Paris », la page
   // dit l’appli en test sur iPhone et Android ; la date dit pourquoi (le film n’est pas refait). La phrase reste vraie le
   // jour des stores : elle ne recopie pas l’image de fin (citée une fois, dans « Ce que montre le film ») et ne dit ni
   // « bientôt » ni « en test » (tests/jour-des-stores.spec.mjs).
   await expect(page.locator('.film__texte + .presse__film-date')).toHaveText('Le film date du 28 octobre 2026 : sa dernière image dit où en était l’appli ce jour-là.');
   expect(normaliser(await page.locator('#film-texte li').last().textContent())).toContain('« Bientôt sur Android, à Paris »');
-  // La phrase du film, entière, et rien d’un attribut perdu dans le texte.
-  await expect(page.locator('#film + p')).toHaveText('Le film de présentation de Baromatch : 15 secondes, sans le son, en portrait. Ses bars, ses clubs, ses pseudos et ses chiffres sont inventés.');
+  // La phrase des films, entière, et rien d’un attribut perdu dans le texte.
+  await expect(page.locator('#film + p')).toHaveText('Le film de présentation de Baromatch, 15 secondes, et le sous-bock du soir, 7 secondes : sans le son, en portrait. Leurs bars, leurs clubs, leurs pseudos et leurs chiffres sont inventés.');
   expect(await page.locator('.presse__film > *').evaluateAll((e) => e.map((x) => x.textContent).join(' '))).not.toMatch(/">|<\/a>|alt=/);
+});
+
+// Les deux films (21 décembre 2026 : « Le sous-bock du soir » rejoint le film de présentation, il était sur l’accueil). Une carte
+// chacun, avec son affiche, son nom et sa durée ; dessous, ce qu’il montre, et ses deux lignes.
+const FILMS = [
+  { fichier: 'baromatch-film.mp4', affiche: 'baromatch-film.webp', secondes: 15, carte: 'Le film 15 secondes', etiquette: 'Écrans de démonstration', voir: 'Voir le film', telecharger: 'Télécharger l’affiche du film,', nom: 'Le film de Baromatch, 15 secondes, sans le son' },
+  { fichier: 'img/film-3d/sous-bock-9x16.mp4', affiche: 'img/film-3d/sous-bock-9x16-affiche.webp', secondes: 7, carte: 'Le sous-bock du soir 7 secondes, sans son', etiquette: 'Exemple · match inventé', voir: 'Voir le film « Le sous-bock du soir »,', telecharger: 'Télécharger l’affiche du sous-bock du soir,', nom: 'Le sous-bock du soir, 7 secondes, sans le son' },
+];
+// La durée écrite dans le fichier (la boîte mvhd du MP4), et s’il porte une piste de son.
+const lireLeFilm = (fichier) => {
+  const o = readFileSync(path.join(racine, fichier));
+  const i = o.indexOf('mvhd');
+  return { secondes: o[i + 4] ? Number(o.readBigUInt64BE(i + 28)) / o.readUInt32BE(i + 24) : o.readUInt32BE(i + 20) / o.readUInt32BE(i + 16), son: o.includes('soun') };
+};
+test('deux films, chacun sur sa carte : son nom, sa vraie durée, ce qu’il montre, un lien pour le voir et un pour son affiche', async ({ page }) => {
+  await page.goto(PAGE);
+  const lus = await page.$$eval('.film-bloc', (blocs) => blocs.map((b) => {
+    const mots = (e) => e.textContent.replace(/[\s\u00a0\u202f]+/g, ' ').trim();
+    return {
+      vers: b.querySelector('a.film-carte').getAttribute('href'), affiche: b.querySelector('a.film-carte img').getAttribute('src'), paresseuse: b.querySelector('a.film-carte img').loading,
+      alt: b.querySelector('a.film-carte img').alt.replace(/\s+/g, ' '), carte: mots(b.querySelector('.film-carte__pied')), etiquette: mots(b.querySelector('.mention')),
+      lignes: [...b.querySelectorAll('.presse__liens-film a')].map((a) => [a.getAttribute('href'), mots(a)]),
+    };
+  }));
+  expect(lus).toHaveLength(FILMS.length);
+  for (const [i, f] of FILMS.entries()) {
+    expect(lireLeFilm(f.fichier), f.fichier).toEqual({ secondes: expect.closeTo(f.secondes, 0), son: false });
+    expect(lus[i]).toEqual({
+      vers: `/${f.fichier}`, affiche: `/${f.affiche}`, paresseuse: 'lazy', alt: expect.stringMatching(/^Voir .+ : son affiche, /), carte: f.carte, etiquette: f.etiquette,
+      lignes: [[`/${f.fichier}`, `${f.voir} MP4, ${poidsDit(f.fichier)}`], [`/${f.affiche}`, `${f.telecharger} WebP, ${poidsDit(f.affiche)}`]],
+    });
+  }
+  // « Le sous-bock du soir » n’a pas de texte replié : sa phrase dit tout ce qu’il montre.
+  await expect(page.locator('.film-bloc').last().locator('.presse__film-date')).toHaveText('Un sous-bock tombe sur la table d’un bar, sous des lumières chaudes : Alvène – Orvèle, ce soir, 21:00.');
+  await expect(page.locator('video')).toHaveCount(0);
 });
 
 // Un écran téléchargé quitte la page qui dit qu’il est inventé : le fichier le dit lui-même. Chaque PNG est l’écran de
@@ -346,15 +380,15 @@ test('données structurées : une page « à propos » de l’Organization de l�
 test('le film en texte, les droits des visuels, et une adresse qui passe à la ligne à 200 %', async ({ page }) => {
   await page.goto(PAGE);
   await expect(page.locator('.presse__film #film-texte > summary')).toHaveText('Ce que montre le film, en texte');
-  // Le film reste à regarder, et la page le dit : un lien pour le voir, aucun pour le télécharger ; l’affiche, elle,
-  // se télécharge, et c’est elle que la description de la page nomme.
-  await expect(page.locator('#film ~ p.presse__film-droits')).toHaveText('Le film se regarde, il ne se reprend pas. Seule son affiche peut être utilisée.');
+  // Les films restent à regarder, et la page le dit : un lien pour les voir, aucun pour les télécharger ; leurs affiches,
+  // elles, se téléchargent, et la description de la page nomme celle du film de présentation.
+  await expect(page.locator('#film ~ p.presse__film-droits')).toHaveText('Les films se regardent, ils ne se reprennent pas. Seules leurs affiches peuvent être utilisées.');
   const description = 'Le kit de Baromatch, l’appli gratuite pour trouver un bar qui diffuse ton match à Paris : logos, écrans, affiche du film, texte à copier et contact.';
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', description);
   await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', description);
   expect(JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())['@graph'].find((n) => n['@type'] === 'AboutPage').description).toBe(description);
   // L’affiche du film, en 540 et 720 px : jamais agrandie sur un téléphone à ×3 (tests/presse-mesures.spec.mjs).
-  await expect(page.locator('a.film-carte img')).toHaveAttribute('srcset', '/baromatch-film.webp 540w, /baromatch-film-720.webp 720w');
+  await expect(page.locator('a.film-carte img').first()).toHaveAttribute('srcset', '/baromatch-film.webp 540w, /baromatch-film-720.webp 720w');
   // Le film reste à regarder : un lien pour le voir, aucun pour le télécharger ; l’affiche, elle, se télécharge.
   expect(normaliser(await page.locator('.presse__liens-film a[href="/baromatch-film.mp4"]').textContent())).toBe(`Voir le film MP4, ${poidsDit('baromatch-film.mp4')}`);
   expect(await page.locator('a[download][href$=".mp4"]').count()).toBe(0);
@@ -563,30 +597,40 @@ test.describe('le film, en texte et dans sa carte', () => {
   });
   test.describe('avec le script', () => {
     test.use({ javaScriptEnabled: true });
-    for (const lien of ['.film-carte', '.prise--voir']) {
-      test(`toucher « ${lien === '.film-carte' ? 'la carte' : 'Voir le film'} » joue le film dans la carte, sans le son, sans quitter la page ni proposer de le télécharger`, async ({ page }) => {
+    test('rien ne se joue seul : la page ouverte et parcourue jusqu’en bas, aucun film n’est demandé', async ({ page }) => {
+      const videos = [];
+      page.on('request', (q) => { if (/\.(?:mp4|webm)(?:$|\?)/.test(q.url())) videos.push(q.url()); });
+      await page.goto(PAGE);
+      await chargerLesImages(page);
+      await expect(page.locator('video')).toHaveCount(0);
+      expect(videos).toEqual([]);
+    });
+    for (const [rang, f] of FILMS.entries()) for (const lien of ['.film-carte', '.prise--voir']) {
+      test(`« ${f.carte} » : toucher « ${lien === '.film-carte' ? 'la carte' : 'Voir le film'} » joue le film dans sa carte, sans le son, sans quitter la page ni proposer de le télécharger`, async ({ page }) => {
         await page.goto(PAGE);
         await expect(page.locator('video')).toHaveCount(0);
-        const avant = await page.locator('.film-carte').boundingBox();
-        await page.locator(lien).click();
-        const film = page.locator('.film-carte video');
+        const bloc = page.locator('.film-bloc').nth(rang);
+        const avant = await bloc.locator('.film-carte').boundingBox();
+        await bloc.locator(lien).click();
+        const film = bloc.locator('.film-carte video');
         await expect(film).toHaveCount(1);
+        await expect(page.locator('video')).toHaveCount(1);
         await expect(film).toBeFocused();
         expect(await film.evaluate((v) => ({ src: new URL(v.src).pathname, controles: v.controls, muet: v.muted, enPlace: v.playsInline, sansTelechargement: v.getAttribute('controlslist'), nom: v.getAttribute('aria-label') })))
-          .toEqual({ src: '/baromatch-film.mp4', controles: true, muet: true, enPlace: true, sansTelechargement: 'nodownload', nom: 'Le film de Baromatch, 15 secondes, sans le son' });
+          .toEqual({ src: `/${f.fichier}`, controles: true, muet: true, enPlace: true, sansTelechargement: 'nodownload', nom: f.nom });
         await expect(page).toHaveURL(new RegExp(`${PAGE.replace('.', '\\.')}$`));
         // La carte garde sa place et sa taille : rien ne saute.
-        const apres = await page.locator('.film-carte').boundingBox();
+        const apres = await bloc.locator('.film-carte').boundingBox();
         expect([Math.round(apres.width), Math.round(apres.height)]).toEqual([Math.round(avant.width), Math.round(avant.height)]);
-        await expect(page.locator('.prise--voir')).toHaveAttribute('href', '/baromatch-film.mp4');
+        await expect(bloc.locator('.prise--voir')).toHaveAttribute('href', `/${f.fichier}`);
       });
     }
   });
   test('l’accueil n’a plus le film ni son texte : l’ancre #film-texte n’y est plus', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('#film-texte, #film')).toHaveCount(0);
-    // Les seules vidéos de l’accueil sont ses deux films 3D (21 décembre 2026, B2) ; le film de la page Presse n’y est pas.
-    expect(await page.locator('video').evaluateAll((l) => l.map((v) => v.closest('[data-film]')?.dataset.film ?? 'inconnue'))).toEqual(['sous-bock-9x16', 'album-1x1']);
+    // Les seules vidéos de l’accueil sont ses films 3D ; le film de la page Presse n’y est pas.
+    expect(await page.locator('video').evaluateAll((l) => l.map((v) => v.closest('[data-film]')?.dataset.film ?? 'inconnue'))).not.toContain('inconnue');
     expect(await page.content()).not.toContain('baromatch-film');
   });
 });

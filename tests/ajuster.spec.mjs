@@ -34,15 +34,15 @@ test('les classes d’une ligne sont toutes dans carton.css, et l’approche des
 
 test('la longueur calculée est celle de la police servie : chaque nom de club, à 6 % près, jamais plus court que le vrai', async ({ page }) => {
   await page.goto('/cgu.html');
-  const vrais = await page.evaluate(async (noms) => {
+  const vrais = await page.evaluate(async ({ noms, approche }) => {
     const s = document.createElement('span');
-    s.style.cssText = 'position:absolute;white-space:pre;font-weight:800;font-stretch:78%;font-variation-settings:"opsz" 96;font-size:1000px;letter-spacing:-0.03em';
+    s.style.cssText = `position:absolute;white-space:pre;font-weight:800;font-stretch:78%;font-variation-settings:"opsz" 96;font-size:1000px;letter-spacing:-${approche}em`;
     document.body.append(s);
     s.textContent = noms.join('');
     await document.fonts.load('800 20px "Bricolage Grotesque"', s.textContent);
     await document.fonts.ready;
     return noms.map((nom) => { s.textContent = nom; return s.getBoundingClientRect().width / 1000; });
-  }, NOMS);
+  }, { noms: NOMS, approche: APPROCHE });
   const ecarts = NOMS.map((nom, i) => [nom, largeurDAffiche(nom) / vrais[i]]);
   expect(ecarts.filter(([, r]) => r < 0.995 || r > 1.06).map(([nom, r]) => `${nom} : ${r.toFixed(3)}`)).toEqual([]);
 });

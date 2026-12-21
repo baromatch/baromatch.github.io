@@ -101,14 +101,14 @@ test.describe('rien ne viole la politique en parcourant les pages', () => {
     await page.locator('[data-tenir]').click();
     await expect(page.locator('[data-tenir-dit]')).toHaveText(/^Voici ton pass\. (?:C’est un exemple\s: r|R)ien n’est réservé\.$/);
     await page.locator('#bars').scrollIntoViewIfNeeded();
-    // Le récit vivant : sa feuille et son script arrivés après le chargement, le plan épinglé, les écrans de l’appli et les
-    // deux films (21:00, l’album) qui jouent l’un après l’autre, sous la même politique.
+    // Le récit vivant : sa feuille et son script arrivés après le chargement, le plan épinglé, les écrans de l’appli et le
+    // film de l’album, sous la même politique.
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('/');
     await attendreLeRecit(page);
     await expect(page.locator('[data-soiree]')).toHaveClass(/est-vivante/);
     // Un film part quand son bouton, sous l’image, est à l’écran (accueil-soiree.js) : on descend jusqu’à lui, comme un visiteur.
-    for (const sel of ['[data-place]', '[data-film="sous-bock-9x16"] [data-film-bouton]', '[data-film="album-1x1"] [data-film-bouton]']) {
+    for (const sel of ['[data-place]', '[data-film="album-1x1"] [data-film-bouton]']) {
       await page.evaluate((s) => document.querySelector(s).scrollIntoView({ block: 'center', behavior: 'instant' }), sel);
       if (sel !== '[data-place]') await expect.poll(() => page.locator(sel).evaluate((b) => { const v = b.closest('[data-film]').querySelector('video'); return v.currentSrc !== '' && v.currentTime > 0; }), { timeout: 15_000 }).toBe(true);
     }

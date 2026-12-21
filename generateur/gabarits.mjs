@@ -13,7 +13,7 @@ import { FEUILLE_DES_ENCRES, plancheDesTrames } from './deux-encres.mjs';
 import { COULEUR_DU_CARTON, FEUILLES_DU_CARTON } from './scene.mjs';
 import { allegerLesTraces } from './traces.mjs';
 import { baliseDeLaMesure, lireLaMesure, politiqueAvecLaMesure } from './mesure.mjs';
-import { blocPartager, SCRIPT_DU_PARTAGE } from './partage.mjs';
+import { blocPartager, lienPourEnvoyer, SCRIPT_DU_PARTAGE } from './partage.mjs';
 import { identifiantsUniques, insigne, paireDInsignes, partagerLesDessins, TAILLES } from './insigne.mjs';
 
 // form-action : la liste d’attente des pages de ville part vers Formspree, sans JavaScript (attente.mjs).
@@ -77,7 +77,10 @@ export { insecables };
 // REPERE_DU_PARTAGE : les quatre pages à deux colonnes (match, « Ce soir », club, arrondissement) posent le bloc sous leur
 // agenda, dans la colonne de gauche de la tête, à l’endroit de ce repère ; les autres, juste sous leur tête.
 export const REPERE_DU_PARTAGE = '<!--partage-->';
-const avecLePartage = (corps, { partage, titre, chemin, textesDuPartage }) => {
+// REPERE_DE_L_ENVOI : « Envoyer sur WhatsApp », le même message, à côté du bouton d’une scène (la page d’un match).
+export const REPERE_DE_L_ENVOI = '<!--envoi-->';
+const avecLePartage = (page, { partage, titre, chemin, textesDuPartage }) => {
+  const corps = page.replace(REPERE_DE_L_ENVOI, () => (partage ? lienPourEnvoyer({ titre, chemin, message: partage.message }, textesDuPartage) : ''));
   if (!partage) return corps.split(REPERE_DU_PARTAGE).join('');
   if (corps.includes(REPERE_DU_PARTAGE)) return corps.replace(REPERE_DU_PARTAGE, () => blocPartager({ titre, chemin, message: partage.message }, textesDuPartage));
   if (!corps.includes('<header class="regarder-tete">')) throw new Error(`${chemin} : une page mise en scène pose son bloc « Partager » elle-même (REPERE_DU_PARTAGE), sinon il se perdrait.`);

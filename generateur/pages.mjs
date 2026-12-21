@@ -28,7 +28,7 @@ import { quandOuTableau, sousBockDuTableau, tableauPossible } from './tableau.mj
 import { TEXTES_SUIVRE, cheminDeLaCompetition, clubAvecBars, competitionAvecBars, lienDeLaCompetition, lienDuClub, sectionDesPagesSuivies } from './suivre.mjs';
 import { chapitre, feuille, motsDeLaScene, rangDuMatch, scene, titreEnLignes } from './scene.mjs';
 import { afficheDuJour, enChapitre, enPli, FEUILLE_DE_LA_SEMAINE, joursSansMatch, lignesDuJour, nappeDeLAffiche, parClubEtCompetition, parJour, piles, PLANCHE_DES_TOURS, plis, premierDuGrandJour, titreDuJour, versWhatsApp } from './semaine.mjs';
-import { corpsDeLaVille, corpsDesVilles, FEUILLE_DE_LA_VILLE } from './villes.mjs';
+import { corpsDeLaVille, corpsDesVilles, FEUILLE_DE_LA_VILLE, FEUILLES_DE_PARIS } from './villes.mjs';
 
 export const FENETRE_MS = 14 * JOUR_MS;
 export const SEMAINE_JOURS = 7;
@@ -415,7 +415,7 @@ ${enPli(commentCaMarche(textes, marque))}
       partage: { sorte: 'ville', ville },
       memoire: { nom: ville.nom },
       jsonld: [principal, filDAriane(etapes), ...(ville.bars.length ? [listeDesBars(remplir(textes.ville.titreBars, { ville: nomVille }), ville.bars)] : [])],
-      piece: ville.cle === 'paris' ? 'paris' : 'ville', feuilles: [FEUILLE_DE_LA_VILLE], corps,
+      piece: ville.cle === 'paris' ? 'paris' : 'ville', feuilles: ville.cle === 'paris' ? FEUILLES_DE_PARIS : [FEUILLE_DE_LA_VILLE], corps,
     });
   }
 

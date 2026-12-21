@@ -1,0 +1,96 @@
+/* Un arrondissement dans la main (ville-en-carton.mjs), après ville.css */
+.tenue { position: relative; }
+.tenue text { font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; font-variant-numeric: normal; letter-spacing: -0.02em; text-anchor: middle; pointer-events: none; }
+.tenue svg { width: 100%; height: 100%; max-width: none; overflow: visible; }
+.voisins path { fill: #FFF3DC; fill-opacity: 0; }
+.voisins text { fill: #E9DFCE; }
+.voisins a:hover path { fill-opacity: 0.16; }
+.place { fill: #040405; opacity: 0.9; }
+.portee { opacity: 0.62; filter: blur(11px); }
+.en-main { transform-box: fill-box; transform-origin: 50% 70%; }
+.tenue .tranche use:nth-child(odd) { fill: #B98E5E; }
+.tenue .tranche use:nth-child(even) { fill: #DDBE97; }
+.tenue .tranche use:nth-child(1) { fill: #6E4C29; }
+.tenue .tranche use:nth-child(2) { fill: #A57A4A; }
+.dessus { fill: url(#lampe); }
+.l1 { stop-color: #F8EFDF; }
+.l2 { stop-color: #E3D2B8; }
+.fibres { fill: url(#fibres); }
+.rebord { fill: #FFFAEE; }
+.paroi { fill: #A87D4C; }
+.strate { fill: #7C5731; }
+.fond { fill: #0B0909; }
+.nuit { fill: url(#nuit); pointer-events: none; }
+:is(.s1, .s2, .s3) { stop-color: #0A0B10; }
+.s1 { stop-opacity: 0; }
+.s2 { stop-opacity: 0.6; }
+.s3 { stop-opacity: 0.93; }
+/* Il a un bar */
+.halo { fill: #FFE7C2; stroke: #FFE3B8; stroke-width: 54; stroke-linejoin: round; opacity: 0.62; filter: blur(24px); }
+.tenue--allumee .place { fill: #FFF1D6; opacity: 1; }
+.tenue--allumee .portee { opacity: 0; }
+.tenue--allumee .l1 { stop-color: #7D6F5C; }
+.tenue--allumee .l2 { stop-color: #5E5243; }
+.tenue--allumee .fibres { opacity: 0.4; }
+.tenue--allumee .tranche use:nth-child(odd) { fill: #C9A477; }
+.tenue--allumee .tranche use:nth-child(even) { fill: #A8875F; }
+.tenue--allumee .tranche use:nth-child(1) { fill: #FFF3DC; }
+.tenue--allumee .tranche use:nth-child(2) { fill: #F4D9AE; }
+.tenue--allumee .tranche use:nth-child(3) { fill: #E5C594; }
+.tenue--allumee .rebord { fill: #C5B08F; }
+.tenue--allumee .paroi { fill: #E9C793; }
+.tenue--allumee .strate { fill: #F7DFB6; }
+.tenue--allumee .fond { fill: #FFF7E6; }
+.tenue .lueurs { fill: #EBD3A8; stroke: none; opacity: 0.72; filter: blur(2.5px); }
+.voisins .est-allume text { fill: #14151F; }
+/* La scène */
+.p-arrondissement .titre__h > span + span { margin-top: 0.07em; }
+.p-arrondissement .objet::before { content: none; }
+.p-arrondissement .scene__fixe { overflow: clip; background: var(--nuit); }
+.p-arrondissement .titre__h { --haut: 12.4svh; }
+.p-arrondissement .objet { flex: 1; min-height: 210px; z-index: -1; }
+.p-arrondissement .tenue { position: absolute; inset: 4px 0 -4px; }
+/* La place des volets est prise dès l’arrivée */
+.prochain { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); align-items: end; gap: 14px; margin-bottom: 4px; }
+.prochain .compte { font-size: 1.625rem; }
+.prochain .compte__volets { display: flex; flex-wrap: wrap; align-items: end; }
+.prochain .compte small { flex: 1 0 100%; width: auto; min-width: 0; color: rgba(247, 247, 249, 0.84); font-size: 0.8125rem; font-weight: 600; white-space: nowrap; }
+.prochain__match { margin: 0; color: rgba(247, 247, 249, 0.84); font-size: 0.9375rem; line-height: 1.25; }
+.prochain__match :is(a, strong) { display: block; margin-bottom: 3px; color: var(--blanc-nuit); font-size: 1.3125rem; font-weight: 800; font-stretch: 86%; line-height: 1.02; letter-spacing: -0.02em; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.p-arrondissement .scene__mots { container-type: inline-size; }
+@container (max-width: 15rem) { .prochain { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 719.98px) and (max-height: 830px) {
+  .p-arrondissement .objet { min-height: 164px; }
+}
+@media (min-width: 900px) {
+  .p-arrondissement .scene__fixe > .objet { align-self: stretch; justify-self: stretch; }
+}
+/* Le mouvement : la caméra a plongé vers la pièce touchée (son centre sur le plan), la voici dans la main */
+@media (prefers-reduced-motion: no-preference) {
+  .en-main { animation: en-main 0.7s 0.1s var(--pose) backwards; }
+  .portee { animation: paraitre-une-fois 0.6s 0.2s ease-out backwards; }
+  ::view-transition-old(paris) { animation: plonger 0.4s cubic-bezier(0.5, 0, 0.9, 0.6) both; }
+  :root:has(.n1)::view-transition-old(paris) { transform-origin: 51% 42%; }
+  :root:has(.n2)::view-transition-old(paris) { transform-origin: 57% 36%; }
+  :root:has(.n3)::view-transition-old(paris) { transform-origin: 66% 41%; }
+  :root:has(.n4)::view-transition-old(paris) { transform-origin: 66% 52%; }
+  :root:has(.n5)::view-transition-old(paris) { transform-origin: 59% 62%; }
+  :root:has(.n6)::view-transition-old(paris) { transform-origin: 48% 58%; }
+  :root:has(.n7)::view-transition-old(paris) { transform-origin: 37% 50%; }
+  :root:has(.n8)::view-transition-old(paris) { transform-origin: 38% 33%; }
+  :root:has(.n9)::view-transition-old(paris) { transform-origin: 50% 26%; }
+  :root:has(.n10)::view-transition-old(paris) { transform-origin: 66% 28%; }
+  :root:has(.n11)::view-transition-old(paris) { transform-origin: 75% 49%; }
+  :root:has(.n12)::view-transition-old(paris) { transform-origin: 84% 63%; }
+  :root:has(.n13)::view-transition-old(paris) { transform-origin: 62% 78%; }
+  :root:has(.n14)::view-transition-old(paris) { transform-origin: 45% 74%; }
+  :root:has(.n15)::view-transition-old(paris) { transform-origin: 28% 65%; }
+  :root:has(.n16)::view-transition-old(paris) { transform-origin: 20% 41%; }
+  :root:has(.n17)::view-transition-old(paris) { transform-origin: 40% 17%; }
+  :root:has(.n18)::view-transition-old(paris) { transform-origin: 58% 9%; }
+  :root:has(.n19)::view-transition-old(paris) { transform-origin: 76% 14%; }
+  :root:has(.n20)::view-transition-old(paris) { transform-origin: 86% 38%; }
+}
+@keyframes plonger { 45% { opacity: 1; } to { opacity: 0; transform: scale(3); } }
+@keyframes paraitre-une-fois { from { opacity: 0; } }
+@keyframes en-main { from { transform: translateY(46px) scale(0.9); } }

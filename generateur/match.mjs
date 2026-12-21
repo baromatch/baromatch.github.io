@@ -173,17 +173,19 @@ ${appelSurPlace(marque, textes, { bars: donnees.bars, sansBar: true })}
 ${lignesDuPatron(textes, { ceMatch })}${ceMatch ? `\n${surLesDeuxPages(planDeCarton({ legende: p.plan }))}` : ''}
 </section>`;
 };
-// Des bars l’annoncent : leur nombre et Paris, leurs arrondissements allumés ; puis chacun, sa rue, ce qu’il dit de lui, son offre.
+// Des bars l’annoncent : leur nombre et Paris, leurs arrondissements allumés ; puis chacun, sa rue, ce qu’il dit de lui, son offre ;
+// et les lignes du patron. La ville qui en a le plus d’abord, comme dans leur nombre.
+const combien = ({ quartiers }) => quartiers.reduce((n, q) => n + q.elements.length, 0);
 const avecLesBars = (match, { marque, textes, soirees, groupes, compteDesBars }) => {
   const allumes = match.statut ? [] : soirees.filter((s) => s.bar.ville.cle === 'paris' && s.bar.arrondissement).map((s) => s.bar.arrondissement.numero);
-  const villes = groupes.map(({ ville, quartiers }) => `${titreDeLaVille(ville)}\n${lieux(quartiers, (s, niveau) => carteDuBar(s.bar, textes, { soiree: s, niveau, rue: true }))}`).join('\n');
+  const villes = groupes.map(({ ville, quartiers }) => `${titreDeLaVille(ville)}\n<div class="lieux">\n${lieux(quartiers, (s, niveau) => carteDuBar(s.bar, textes, { soiree: s, niveau, rue: true }))}\n</div>`).join('\n');
   return `<section class="regarder-section sur-deux-pages" aria-labelledby="titre-bars">
 ${pageDeLaFeuille(`<div class="chap">
 <h2 id="titre-bars">${e(textes.match.titreBars)}</h2>
 <p class="regarder-compte">${compteDesBars}</p>${allumes.length ? `\n${planDeCarton({ allumes, legende: textes.premiersBars.planAllume })}` : ''}
 </div>`)}
+${surLesDeuxPages(`<div class="chap les-bars">\n${villes}${marque.appli?.ouverte ? `\n<p class="regarder-note">${e(textes.places)}</p>` : ''}\n</div>`)}
 ${lignesDuPatron(textes, { ceMatch: !match.statut, guide: false })}
-${surLesDeuxPages(`${villes}${marque.appli?.ouverte ? `\n<p class="regarder-note">${e(textes.places)}</p>` : ''}`)}
 </section>`;
 };
 
@@ -204,7 +206,7 @@ const prochainsMatchs = (match, { prochains, aUnePage, statutDuMatch, clubsSuivi
   const mur = affiches.length ? `<ul class="mur">
 ${affiches.map((m) => `<li><a href="${cheminDuMatch(m)}">${afficheDuMatch(m, { classe: 'belle--petite' })}<span class="mur__quand"><time datetime="${debutDe(m)}">${e(capitale(jourEtHeure(m, t)))}</time> <span>${e(m.competition)}</span></span></a></li>`).join('\n')}
 </ul>\n` : '';
-  return `<section class="chap regarder-section prochains" aria-labelledby="titre-prochains">
+  return `<section class="chap regarder-section prochains${affiches.length && reste.length ? ' prochains--deux' : ''}" aria-labelledby="titre-prochains">
 <h2 id="titre-prochains">${e(t.prochains.replace('{clubs}', `${match.domicile.court} et ${match.exterieur.court}`))}</h2>
 ${mur}${reste.length ? `${rangs(reste.map((m) => rangDuMatch(m, { avecPage: aUnePage(m), suite: statutDuMatch(m) })))}\n` : ''}${montres.length ? '' : `<p class="chap__intro">${e(t.aucunProchain)}</p>\n`}<p class="regarder-agenda__clubs">${clubs}</p>
 </section>`;
@@ -218,7 +220,8 @@ export const corpsDuMatch = (match, recu) => {
   const t = textes.match;
   const etat = passe ? 'passe' : !vivant ? 'disparu' : match.statut ?? (match.debut <= maintenant && match.debut + DUREE_MATCH_MS > maintenant ? 'commence' : 'avenir');
   const suivant = deplace ?? recu.prochains[0];
-  const contexte = { ...recu, t, etat, suivant, ouverte: Boolean(marque.appli?.ouverte), villes: groupes.map((g) => g.ville.nom) };
+  const parVille = [...groupes].sort((a, b) => combien(b) - combien(a));
+  const contexte = { ...recu, t, etat, suivant, groupes: parVille, ouverte: Boolean(marque.appli?.ouverte), villes: parVille.map((g) => g.ville.nom) };
   if (passe || !vivant) {
     const suite = suivant
       ? `<p class="chap__intro">${e(deplace ? t.deplace : t.passeSuite)}</p>\n${rangs([rangDuMatch(suivant, { avecPage: contexte.aUnePage(suivant), suite: contexte.statutDuMatch(suivant) })])}`
@@ -233,10 +236,11 @@ ${sommaire([...liens, ['/matchs/', textes.fil.matchs]])}`],
     })}`;
   }
   const soiree = surLesDeuxPages(match.statut ? commentCaMarche(textes, marque) : soireeEnQuatre(match, textes));
-  const suite = surLesDeuxPages(`${prochainsMatchs(match, contexte)}\n${sommaire(liens)}`);
   const premiere = pageDeLaFeuille(leMatch(match, contexte));
+  const renvois = surLesDeuxPages(sommaire(liens));
+  const prochains = prochainsMatchs(match, contexte);
   const corps = soirees.length
-    ? [premiere, avecLesBars(match, contexte), soiree, surLesDeuxPages(`<div class="chap liste-au-pied">\n${appelSurPlace(marque, textes, { bars: contexte.donnees.bars })}\n</div>`), suite]
-    : [premiere, sansBar(match, contexte), soiree, suite];
+    ? [premiere, avecLesBars(match, contexte), soiree, pageDeLaFeuille(`<div class="chap">\n${appelSurPlace(marque, textes, { bars: contexte.donnees.bars })}\n</div>`), pageDeLaFeuille(prochains), renvois]
+    : [premiere, sansBar(match, contexte), soiree, surLesDeuxPages(prochains), renvois];
   return `${sceneDeLAffiche(match, contexte)}\n${feuille({ fil, corps: corps.join('\n') })}`;
 };

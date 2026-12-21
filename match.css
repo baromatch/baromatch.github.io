@@ -74,6 +74,9 @@ a.plateau__suivant:hover { color: var(--blanc-nuit); text-decoration: underline;
 .reperage figcaption { margin-top: 14px; font-size: 1.1875rem; font-weight: 750; line-height: 1.25; letter-spacing: -0.01em; text-wrap: balance; }
 .reperage figcaption span { display: block; margin-bottom: 4px; color: rgba(247, 247, 249, 0.8); font-size: 0.9375rem; font-weight: 500; letter-spacing: 0; }
 
+/* ---------- Les bars de ce match ---------- */
+.les-bars { padding-top: 20px; }
+
 /* ---------- Les prochains matchs : leur petite affiche ---------- */
 .mur { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 18px; margin: 22px 0 26px; padding: 0; list-style: none; }
 .mur a { display: grid; gap: 12px; text-decoration: none; }
@@ -109,6 +112,8 @@ a.plateau__suivant:hover { color: var(--blanc-nuit); text-decoration: underline;
   .p-match .feuille__tete + .feuille__page { grid-area: 2 / 1; }
   .sur-deux-pages > .feuille__page { grid-area: 2 / 2 / span 2; }
   .sur-deux-pages > .patron { grid-area: 3 / 1; align-self: end; }
+  /* Une autre double page, plus bas : la liste d’attente et les prochains matchs, sous le même filet. */
+  .feuille__large ~ .feuille__page { margin-top: 64px; border-top: 4px solid var(--nuit); }
   .le-match { padding-top: 30px; }
   .feuille__page > .chap:first-child { padding-top: 26px; }
   .feuille__page > .chap:first-child h2 { padding-top: 0; border-top: 0; }
@@ -128,11 +133,20 @@ a.plateau__suivant:hover { color: var(--blanc-nuit); text-decoration: underline;
   .feuille__large > .reperage figcaption { margin: 0; font-size: 2.125rem; font-weight: 800; line-height: 1.06; letter-spacing: -0.03em; }
   .feuille__large > .reperage figcaption span { margin-bottom: 14px; font-size: 1.0625rem; letter-spacing: 0; }
   /* Les lignes des prochains matchs : une colonne par page, le pli au milieu. */
-  .prochains .rangs { columns: 2; column-gap: 112px; margin-top: 24px; border-top: 1.5px solid var(--nuit); }
+  .feuille__large > .prochains .rangs { columns: 2; column-gap: 112px; margin-top: 24px; border-top: 1.5px solid var(--nuit); }
   .prochains .rangs li { break-inside: avoid; }
-  .prochains .rangs .rang { border-top: 0; border-bottom: 1px solid var(--filet); }
-  .mur { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; margin-top: 32px; }
+  .feuille__large > .prochains .rangs .rang { border-top: 0; border-bottom: 1px solid var(--filet); }
+  .feuille__large > .prochains .mur { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; margin-top: 32px; }
+  /* Des affiches et des lignes : les affiches sous le titre, à gauche ; les lignes sur la page de droite. */
+  .feuille__large > .prochains--deux { display: grid; grid-template: auto 1fr auto / minmax(0, 1fr) minmax(0, 1fr); column-gap: 112px; }
+  .feuille__large > .prochains--deux h2 { max-width: none; }
+  .feuille__large > .prochains--deux .mur { grid-area: 2 / 1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .feuille__large > .prochains--deux .rangs { grid-area: 1 / 2 / span 2; columns: auto; align-self: start; margin: 0; }
+  .feuille__large > .prochains--deux .regarder-agenda__clubs { grid-column: 1 / -1; }
+  /* Les bars, sur les deux pages. */
+  .les-bars { padding-top: 40px; }
+  .lieux { columns: 2; column-gap: 112px; }
+  .lieux .lieu { break-inside: avoid; margin-top: 0; }
   .feuille__large > .sommaire { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); column-gap: 40px; margin-top: 56px; }
-  .lieux { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; column-gap: 112px; }
 }
 @media (forced-colors: active) { .barre { border: 2px solid CanvasText; } }

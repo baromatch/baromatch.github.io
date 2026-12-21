@@ -468,6 +468,8 @@ test.describe('l’ouverture de l’accueil', () => {
     expect(tout.autres, 'rien ne bouge autour du sous-bock').toEqual([]);
     expect(tout.objet.filter((n) => !['chute', 'pile-penche', 'pile-reflet', 'lueur', 'transition transform', 'transition opacity'].includes(n))).toEqual([]);
     for (const [n, fin] of tout.seulesDansLObjet) { expect(['chute', 'transition transform', 'transition opacity']).toContain(n); expect(fin, n).toBeLessThanOrEqual(1000); }
+    // Le sous-bock se pose (une seule fois, moins d’une seconde : plus haut), et rien ne repart ensuite.
+    await expect.poll(async () => (await lire()).seulesDansLObjet.length, { timeout: 8000 }).toBe(0);
     await onglet.waitForTimeout(1300);
     const apres = await lire();
     expect(apres).toMatchObject(peints);

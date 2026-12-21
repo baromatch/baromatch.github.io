@@ -154,6 +154,9 @@ ${lum ? `${lum}\n` : ''}${dedans}
 
 // ---------- La feuille ----------
 
+// Une page du programme (la moitié de la feuille, à l’ordinateur), ou ce qui tient sur les deux.
+export const pageDeLaFeuille = (html) => `<div class="feuille__page">\n${html}\n</div>`;
+export const surLesDeuxPages = (html) => `<div class="feuille__large">\n${html}\n</div>`;
 // fil : le fil d’Ariane (gabarits.mjs, fil), sur la bande en tête de la feuille, à gauche ; « English » vient se poser à droite quand
 // la page a une jumelle (anglais.mjs, avecLesLangues) ; tete : une rubrique à sa place, sur une page sans fil. pages : une ou deux
 // colonnes (deux pages du programme à l’ordinateur, l’une après l’autre au téléphone) ; large : ce qui tient ensuite toute la

@@ -198,13 +198,18 @@ test.describe('chaque caractère que le site dessine avec Bricolage Grotesque es
 // minuteur : la charge de la machine n’y change rien). Sans police de secours (jusqu’au 30 octobre 2026), à 390 px, la
 // Confidentialité se décalait de 0,20, une page de match de 0,16, « Pour les bars » de 0,04 à 0,05 ; avec elle, 0,085,
 // 0,032 et 0,001. Deux polices ne coupent jamais leurs lignes tout à fait aux mêmes mots : le seuil est celui que Google
-// dit « bon », 0,1 (web.dev/cls), et serré pour « Pour les bars », qui ne bouge presque plus.
+// dit « bon », 0,1 (web.dev/cls), et serré pour les pages mises en scène, qui ne bougent presque plus : leur titre tient la
+// largeur de l’écran, et son repli (« Repli des titres », styles.css) n’est jamais plus large que lui. Sans ce repli
+// (21 décembre 2026), « La semaine », « Ce soir » et Paris se décalaient de 0,11 à 0,12 à 390 px.
 const SEUIL_DECALAGE = 0.1;
-const SEUILS = { '/pour-les-bars.html': 0.01 };
+const SEUIL_EN_SCENE = 0.01;
+// Un vrai match du dépôt, le plus lointain (son adresse change avec le calendrier ; un match passé perd son affiche).
+const UN_MATCH = readdirSync(path.join(racine, 'matchs')).filter((d) => /-20\d\d-\d\d-\d\d$/.test(d)).sort((a, b) => a.slice(-10).localeCompare(b.slice(-10)) || a.localeCompare(b)).at(-1);
+const EN_SCENE = ['/', `/matchs/${UN_MATCH}/`, '/matchs/', '/ce-soir/', '/matchs/club/psg/', '/matchs/competition/ligue-1/', '/regarder-le-match/paris/', '/pour-les-bars.html', '/a-propos.html', '/boutique.html', '/capitaines.html'];
 test.describe('la police de secours : quand Bricolage Grotesque arrive tard, la page bouge à peine', () => {
   for (const [largeur, hauteur] of [[390, 844], [1280, 800]]) {
-    for (const chemin of ['/', '/cgu.html', '/confidentialite.html', '/matchs/psg-ol-2026-10-25/', '/pour-les-bars.html']) {
-      const seuil = SEUILS[chemin] ?? SEUIL_DECALAGE;
+    for (const chemin of [...EN_SCENE, '/cgu.html', '/confidentialite.html']) {
+      const seuil = EN_SCENE.includes(chemin) ? SEUIL_EN_SCENE : SEUIL_DECALAGE;
       test(`${chemin} à ${largeur} px : décalage sous ${seuil}`, async ({ browser, baseURL }) => {
         const contexte = await browser.newContext({ baseURL, viewport: { width: largeur, height: hauteur }, reducedMotion: 'reduce', locale: 'fr-FR' });
         await contexte.addInitScript(() => {
@@ -259,7 +264,7 @@ test('la boîte d’un titre est la même avec Bricolage Grotesque et avec la po
       await onglet.goto(chemin);
       await attendreLaPageFinie(onglet);
       if (!sansLaPolice) await onglet.waitForFunction(laPoliceEstLa);
-      largeurs[chemin] = await onglet.evaluate(() => [...document.querySelectorAll('.titre-section, .regarder-titre, .moment__titre')]
+      largeurs[chemin] = await onglet.evaluate(() => [...document.querySelectorAll('.titre-section, .regarder-titre, .moment__titre, .titre__h > span, .ici__titre > span, main h2')]
         .filter((titre) => titre.getClientRects().length > 0).map((titre) => Math.round(titre.getBoundingClientRect().width * 10) / 10));
     }
     await contexte.close();

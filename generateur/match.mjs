@@ -46,9 +46,11 @@ const sceneDeLAffiche = (match, contexte) => {
   const t = textes.match;
   const joue = etat === 'avenir' || etat === 'commence';
   const date = (texte) => `<time datetime="${debutDe(match)}">${e(texte)}</time>`;
+  // Pendant le match : « Commencé à 21:00 », dessous et sur le sous-bock, à la place du coup d’envoi à venir.
+  const commence = etat === 'commence' ? [t.commence, `${t.a} ${heureDeParis(match.debut)}`] : null;
   const dit = joue
     ? {
-      quand: date(match.heureConfirmee ? `${t.coupDEnvoi} ${jourEtHeure(match, t)}` : capitale(jourEtHeure(match, t))),
+      quand: date(commence ? commence.join(' ') : match.heureConfirmee ? `${t.coupDEnvoi} ${jourEtHeure(match, t)}` : capitale(jourEtHeure(match, t))),
       verite: soirees.length ? `<a href="#titre-bars">${e(`${accorder(soirees.length, 'bar')} ${soirees.length > 1 ? t.lAnnoncent : t.lAnnonce}, à ${enumerer(villes)}.`)}</a>` : e(`${textes.premiersBars.titreMatch}.`),
     }
     // Reporté ou annulé : ce qui lui arrive d’abord, puis le jour prévu.
@@ -58,7 +60,7 @@ const sceneDeLAffiche = (match, contexte) => {
   const jour = etat === 'commence' ? 'j0 eclipse' : 'j7';
   const affiche = afficheDuMatch(match, { niveau: 'h1', jours: null, classe: `belle--couchee belle--imprime${joue ? '' : ' belle--barree'}`, suite: promesse, eclipse: joue });
   const bande = joue ? '' : `\n<span class="barre" aria-hidden="true">${e(t[`${etat}Court`])}</span>`;
-  const sousBock = !joue ? '' : `\n${resteSurCarton(match, { classe: 'plateau__sb', mots: match.heureConfirmee ? null : t.aConfirmerCourt })}`;
+  const sousBock = !joue ? '' : `\n${resteSurCarton(match, { classe: 'plateau__sb', ...(commence ? { mots: commence, compter: true } : { mots: match.heureConfirmee ? null : t.aConfirmerCourt }) })}`;
   return scene({
     classe: `match ${jour}`,
     lum: joue ? lumiere(match.domicile, match.exterieur) : '',
@@ -78,7 +80,8 @@ const sceneDuSouvenir = (match, contexte) => {
   const lien = suivant && aUnePage(suivant);
   // Joué : son sous-bock, daté. Sorti du programme : le jour prévu, et « Déplacé » quand sa nouvelle date est connue.
   const sousBock = passe ? sousBockPhoto(match, { classe: VOYAGE, souvenir: true }) : sousBockPhoto({ ...match, heureConfirmee: false }, { classe: VOYAGE, ...(deplace && { sansHeure: true, bande: t.deplaceCourt }) });
-  const petite = suivant ? `\n${lien ? `<a class="plateau__suivant" href="${cheminDuMatch(suivant)}">` : '<div class="plateau__suivant">'}${afficheDuMatch(suivant, { classe: 'belle--petite' })}<span class="plateau__dit">${e(deplace ? t.nouvelleDateCourte : t.leSuivant)} <time datetime="${debutDe(suivant)}">${e(jourEtHeure(suivant, t))}</time></span>${lien ? '</a>' : '</div>'}` : '';
+  // Reporté ou annulé, le suivant n’a pas d’affiche : la feuille dit ce qui lui arrive.
+  const petite = suivant && !suivant.statut ? `\n${lien ? `<a class="plateau__suivant" href="${cheminDuMatch(suivant)}">` : '<div class="plateau__suivant">'}${afficheDuMatch(suivant, { classe: 'belle--petite' })}<span class="plateau__dit">${e(deplace ? t.nouvelleDateCourte : t.leSuivant)} <time datetime="${debutDe(suivant)}">${e(jourEtHeure(suivant, t))}</time></span>${lien ? '</a>' : '</div>'}` : '';
   return scene({
     classe: 'match scene--souvenir',
     dedans: `<div class="titre page"><h1 class="regarder-titre titre__h">${lignes.map((l) => ligneAjustee(l)).join(' ')}</h1></div>
@@ -144,6 +147,8 @@ export const soireeEnQuatre = (match, textes) => {
     eclipse(lueurDe(match.domicile) ?? SANS_COULEUR, lueurDe(match.exterieur) ?? SANS_COULEUR),
     galet(encreDuMatch(match, { petit: true }), { classe: 'phase phase--carton' }),
   ];
+  // Un match de l’après-midi n’est pas une soirée : « Le match reste. »
+  const apres = dansLaJournee && f.apres.titreJour ? { ...f.apres, titre: f.apres.titreJour } : f.apres;
   const pas = (quand, heure, { titre, texte }, dessin, classe = '') => `<li${classe ? ` class="${classe}"` : ''}><span class="soir__h${heure ? '' : ' soir__h--mot'}">${e(quand)}</span>${dessin}<p><strong>${e(titre)}</strong> ${e(texte)}</p></li>`;
   const heureOuMot = (instant, mot) => (match.heureConfirmee ? [heureDeParis(instant), true] : [mot, false]);
   return `<section class="chap regarder-section fil-soir" aria-labelledby="titre-fil">
@@ -153,7 +158,7 @@ export const soireeEnQuatre = (match, textes) => {
 ${pas(f.avant.mot, false, f.avant, dessins[0])}
 ${pas(...heureOuMot(match.debut - HEURE_MS, f.rappel.mot), f.rappel, dessins[1])}
 ${pas(...heureOuMot(match.debut, f.envoi.mot), f.envoi, dessins[2], 'soir__envoi')}
-${pas(f.apres.mot, false, f.apres, dessins[3])}
+${pas(apres.mot, false, apres, dessins[3])}
 </ol>
 </section>`;
 };
@@ -175,10 +180,12 @@ const sansBar = (match, { donnees, marque, textes }) => {
   const p = textes.premiersBars;
   const ceMatch = !match.statut;
   const aucun = donnees.bars.length === 0;
+  // Reporté ou annulé : jamais « pas encore », ni « dès qu’un bar l’annonce ».
+  const intro = aucun ? p.match : ceMatch ? p.ailleurs : '';
   return `<section class="regarder-section sur-deux-pages${aucun ? ' regarder-premiers' : ''}" aria-labelledby="titre-premiers">
 ${pageDeLaFeuille(`<div class="chap">
-<h2 id="titre-premiers">${e(ceMatch || !aucun ? p.titreMatch : p.titre)}</h2>
-<p class="chap__intro">${e(aucun ? p.match : p.ailleurs)}</p>
+<h2 id="titre-premiers">${e(ceMatch ? p.titreMatch : aucun ? p.titre : p.titreSansMatch)}</h2>${intro ? `
+<p class="chap__intro">${e(intro)}</p>` : ''}
 ${appelSurPlace(marque, textes, { bars: donnees.bars, sansBar: true, id: 'appli' })}
 </div>`)}
 ${lignesDuPatron(textes, { ceMatch })}${ceMatch ? `\n${surLesDeuxPages(planDeCarton({ legende: p.plan }))}` : ''}
@@ -231,7 +238,7 @@ ${mur}${reste.length ? `${rangs(reste.map((m) => rangDuMatch(m, { avecPage: aUne
 export const corpsDuMatch = (match, recu) => {
   const { textes, marque, fil, liens, vivant, passe, deplace, maintenant, soirees, groupes } = recu;
   const t = textes.match;
-  const etat = passe ? 'passe' : !vivant ? 'disparu' : match.statut ?? (match.debut <= maintenant && match.debut + DUREE_MATCH_MS > maintenant ? 'commence' : 'avenir');
+  const etat = passe ? 'passe' : !vivant ? 'disparu' : match.statut ?? (match.heureConfirmee && match.debut <= maintenant && match.debut + DUREE_MATCH_MS > maintenant ? 'commence' : 'avenir');
   const suivant = deplace ?? recu.prochains[0];
   const parVille = [...groupes].sort((a, b) => combien(b) - combien(a));
   const contexte = { ...recu, t, etat, suivant, groupes: parVille, action: actionDuJour(marque), villes: parVille.map((g) => g.ville.nom) };

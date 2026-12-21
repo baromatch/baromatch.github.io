@@ -2,13 +2,11 @@
    mène à sa partie de la page, où on le retrouve en grand : la carte du logo, le téléphone, la carte du film, les cartons
    de couleur, le sous-bock. Après styles.css et carton.css ; chargée seulement par presse.html. */
 
-/* ---------- La scène : le titre, le kit, à qui écrire ---------- */
-/* L’en-tête dans le flux : à 320 px ou avec un texte agrandi, il prend sa place et le titre descend. --w : la largeur du titre ;
-   --lignes : sa hauteur, en part de cette largeur. */
-.p-presse { --w: min(100vw - 2 * var(--gouttiere), 1240px); --lignes: 0.334; }
+/* ---------- La scène : le titre, ce qu’est Baromatch, le kit, à qui écrire ---------- */
+/* L’en-tête dans le flux : à 320 px ou avec un texte agrandi, il prend sa place et le titre descend. */
 .p-presse .entete { position: relative; }
-.p-presse .scene__fixe { min-height: calc(100vh - var(--peche) - var(--tete)); min-height: calc(100svh - var(--peche) - var(--tete)); padding-top: 0; background: var(--nuit); }
-.presse .titre, .presse .scene__mots { position: relative; z-index: 1; max-width: calc(1240px + 2 * var(--gouttiere)); }
+.p-presse .scene__fixe { min-height: calc(100vh - var(--peche) - var(--tete)); min-height: calc(100svh - var(--peche) - var(--tete)); padding-top: 0; background: var(--nuit); container: scene / inline-size; }
+.presse .titre, .presse__fait, .presse .scene__mots { position: relative; z-index: 1; width: 100%; max-width: calc(1240px + 2 * var(--gouttiere)); }
 /* Chaque ligne tient la largeur. Chaque mot a sa longueur (en em, mesurée dans la police) : rien ne glisse quand elle arrive. */
 .presse .titre__h { font-size: calc(100cqi / 5.13); letter-spacing: -0.02em; }
 .presse .titre__h > span { display: inline-block; white-space: nowrap; }
@@ -16,18 +14,20 @@
 .presse .t-2 { width: 1.96em; }
 .presse .t-3 { width: 0.947em; font-size: 1.13em; }
 .presse .t-4 { width: 3.578em; font-size: 1.13em; }
+/* Sa largeur avance de 3 em en 3 em : à ces longueurs-là, la police de secours coupe la phrase aux mêmes mots. */
+.presse__fait span { display: block; max-width: max(9.3em, round(down, 100%, 3em)); }
+.presse__fait { margin-block: 12px 6px; font-size: clamp(0.9375rem, 4.35vw, 1.0625rem); font-weight: 560; line-height: 1.34; text-wrap: pretty; }
 
-/* La photo, aussi grande que la hauteur le permet (95 px : les boutons et l’air autour) : son haut passe sous le titre, son
-   bas sous les boutons. --zone : la part des objets dans la photo ; --dessus, --dessous : le bois nu, en haut et en bas. */
-.kit { --forme: 1000 / 1030; --zone: 0.834; --dessus: 0.086; --dessous: 0.1; --mini: 230px; --l: clamp(var(--mini), (100svh - var(--tete) - var(--peche) - 95px - var(--lignes) * var(--w)) / var(--zone), min(100vw, 1440px)); position: relative; width: min(100%, var(--l)); margin: calc(var(--l) * var(--dessus) * -1 - 9px) auto calc(var(--l) * var(--dessous) * -1); aspect-ratio: var(--forme); }
+/* Le kit prend la place qui reste, entre les mots et les boutons : la photo y tient ses objets (--zone : leur part de la photo),
+   et son bois nu, --dessus et dessous, passe sous les mots. */
+.kit-zone { position: relative; flex: 1 1 0; min-height: min(44.6vw, 190px); container-type: size; }
+.kit { --forme: 1000 / 1030; --zone: 0.834; --dessus: 0.086; --l: min(100cqw, 1440px, 100cqh / var(--zone)); position: absolute; left: 50%; top: calc((100cqh - var(--l) * var(--zone)) / 2 - var(--l) * var(--dessus)); width: var(--l); aspect-ratio: var(--forme); transform: translateX(-50%); }
 .kit__photo { width: 100%; height: 100%; }
-/* Par-dessus le titre, les objets seuls (la même photo, coupée à leur bord) : les lettres sont peintes sur la table. */
-.kit::after { content: ""; position: absolute; inset: 0; z-index: 2; background: url(/img/carton/kit.webp) 0 0 / 100% 100%; background-image: image-set(url(/img/carton/kit.avif) type("image/avif"), url(/img/carton/kit.webp) type("image/webp")); clip-path: polygon(5% 26%, 5% 9%, 5.6% 8.35%, 50.8% 8.75%, 51.5% 9.4%, 51.4% 26%, 54% 26%, 54% 12.4%, 54.6% 10.8%, 55.8% 9.9%, 57% 9.65%, 70.4% 9.65%, 71.6% 9.95%, 72.5% 10.8%, 72.9% 12.4%, 72.9% 26%, 75.5% 26%, 75.5% 11.2%, 76% 10.55%, 94% 10.35%, 94.6% 11%, 94.6% 26%); pointer-events: none; }
 .kit ul { margin: 0; padding: 0; list-style: none; }
 .kit a { position: absolute; z-index: 3; min-width: 44px; min-height: 44px; border-radius: 3px; }
 /* Le nom de l’objet : une étiquette de carton, sous la souris ou le clavier. */
-.kit a span { position: absolute; left: 50%; bottom: -13px; padding: 5px 9px 6px; border-radius: 2px; background: var(--carton); box-shadow: 0 1px 0 #D2C5A8, 0 2px 0 var(--tranche), 0 8px 14px rgba(0, 0, 0, 0.6); color: var(--nuit); font-size: 0.9375rem; font-weight: 750; line-height: 1.1; white-space: nowrap; opacity: 0; transform: translate(-50%, 6px); }
-.kit a:is(:hover, :active, :focus-visible) span { opacity: 1; transform: translate(-50%, 0); }
+.kit a span { --x: -50%; position: absolute; left: 50%; bottom: -13px; padding: 5px 9px 6px; border-radius: 2px; background: var(--carton); box-shadow: 0 1px 0 #D2C5A8, 0 2px 0 var(--tranche), 0 8px 14px rgba(0, 0, 0, 0.6); color: var(--nuit); font-size: 0.9375rem; font-weight: 750; line-height: 1.1; white-space: nowrap; opacity: 0; transform: translate(var(--x), 6px); }
+.kit a:is(:hover, :active, :focus-visible) span { opacity: 1; transform: translate(var(--x), 0); }
 .kit__logo { left: 4.9%; top: 8.3%; width: 46.7%; height: 26.8%; }
 .kit__ecrans { left: 53.8%; top: 9.6%; width: 19.3%; height: 44.9%; }
 .kit__film { left: 75.4%; top: 10.3%; width: 19.6%; height: 31.7%; }
@@ -35,10 +35,13 @@
 .kit .kit__couleurs { left: 48.8%; top: 36.3%; width: 9.2%; height: 28.6%; transform: translateX(-50%); }
 .kit__texte { left: 55.6%; top: 56%; width: 33%; height: 33.4%; }
 .kit .kit__texte { border-radius: 50%; }
+/* Au bord droit de la photo, l’étiquette s’aligne sur son objet : agrandie, elle reste dans l’écran. */
+.kit .kit__film span { --x: 0; left: auto; right: 0; }
 
-.presse .scene__mots { display: flex; flex-wrap: wrap; align-items: center; gap: 2px clamp(12px, 4.1vw, 16px); margin-top: auto; padding-top: 10px; }
+.presse .scene__mots { display: flex; align-items: center; gap: 2px clamp(12px, 4.1vw, 16px); margin-top: auto; padding-top: 10px; }
 .presse .scene__bouton { margin: 0; padding-inline: clamp(18px, 6vw, 24px); font-size: clamp(1.0625rem, 4.6vw, 1.125rem); }
 .scene__autre { display: inline-flex; flex: 1 1 6.9em; align-items: center; min-height: 44px; color: inherit; font-size: clamp(0.875rem, 3.85vw, 0.9375rem); font-weight: 700; line-height: 1.25; overflow-wrap: normal; text-underline-offset: 4px; }
+@container scene (max-width: 22.25rem) { .presse .scene__mots { flex-wrap: wrap; } .presse .scene__autre { flex-basis: 100%; } }
 .scene__autre:hover { color: inherit; text-decoration-thickness: 2.5px; }
 
 /* ---------- Les feuilles ---------- */
@@ -98,7 +101,7 @@
 .presse .nappe { --texte: var(--blanc-nuit); --texte-doux: rgba(247, 247, 249, 0.86); --filet: rgba(247, 247, 249, 0.32); background: var(--nuit); }
 /* La lampe est sur les objets : un rond de bois éclairé sous les écrans, un autre sous le film. Les mots restent dans l’ombre. */
 .planche, .film-pose { position: relative; }
-.planche::before, .film-pose::before { content: ""; position: absolute; z-index: -1; left: 50%; width: 900px; height: 900px; background: radial-gradient(closest-side, rgba(10, 11, 16, 0) 62%, var(--nuit) 98%), url(/img/carton/table.webp) 0 0 / 100% 100%; background-image: radial-gradient(closest-side, rgba(10, 11, 16, 0) 62%, var(--nuit) 98%), image-set(url(/img/carton/table.avif) type("image/avif"), url(/img/carton/table.webp) type("image/webp")); transform: translate(-50%, -50%); }
+.planche::before, .film-pose::before { content: ""; position: absolute; z-index: -1; left: 50%; width: 900px; height: 900px; background: radial-gradient(closest-side, rgba(10, 11, 16, 0.04), rgba(10, 11, 16, 0.42) 52%, var(--nuit) 98%), var(--bois) 50% 50% / var(--planche) auto var(--nuit); transform: translate(-50%, -50%); }
 .planche::before { top: 290px; }
 .film-pose::before { top: 56%; }
 .nappe__intro { max-width: 34rem; margin: 18px 0 0; font-size: 1.0625rem; line-height: 1.42; text-wrap: pretty; }
@@ -115,10 +118,19 @@
 .ecran .telephone { max-width: 141px; padding: 4px; border-radius: 18px; }
 .ecran .telephone__ecran { border-radius: 15px; }
 /* L’étiquette : la bande de carton de la photo, posée sous le téléphone. */
-.ecran .exemple { position: static; display: block; margin-top: 9px; padding: 5px 2px 6px; border-radius: 1.5px; background: var(--carton); box-shadow: 0 1px 0 #D2C5A8, 0 2.5px 0 var(--tranche), 0 7px 10px rgba(0, 0, 0, 0.6); color: var(--nuit); font-size: 0.75rem; font-stretch: 88%; line-height: 1.15; text-align: center; }
+.ecran .exemple, .mention { position: static; display: block; margin-top: 9px; padding: 5px 2px 6px; border-radius: 1.5px; background: var(--carton); box-shadow: 0 1px 0 #D2C5A8, 0 2.5px 0 var(--tranche), 0 7px 10px rgba(0, 0, 0, 0.6); color: var(--nuit); font-size: 0.75rem; font-stretch: 88%; line-height: 1.15; text-align: center; }
 .prise--ecran { padding-block: 12px; }
 .prise--ecran span:not(.visuellement-cache) { grid-area: 2 / 1; color: var(--texte-doux); font-size: 0.9375rem; line-height: 1.35; }
 .prise--ecran small, .prise--ecran::after { grid-row: 1 / span 2; }
+
+/* Les images à publier : deux tirages, l’un sous l’autre, puis côte à côte. */
+.presse .presse__images { margin-top: 84px; }
+.tirages { display: grid; gap: 34px; margin: 28px 0 0; padding: 0; list-style: none; }
+.tirage { container-type: inline-size; }
+.tirage figure { margin: 0; }
+.tirage img { display: block; width: 100%; height: auto; border-radius: 3px; }
+.mention { width: fit-content; padding-inline: 10px; font-weight: 700; }
+.tirage .prise { margin-top: 16px; border-block: 1.5px solid; }
 
 /* Le film : la carte de la photo, à toucher ; ses lignes, et ses mots. */
 .presse .presse__film { margin-top: 84px; }
@@ -188,42 +200,37 @@
 
 /* Le point ambre de « Préviens-moi » s’efface ici : le seul ambre de la page est « Écrire pour la presse ». */
 .entete__attente::before { display: none; }
+/* Le lien d’évitement se pose sur la nuit : son contour y est ambre, comme dans l’en-tête. */
+.p-presse .lien-evitement { --focus: var(--ambre); }
 
-@media (max-width: 359.98px) { .p-presse { --tete: 160px; } .presse__adresse { display: inline; white-space: normal; } }
+/* Un très petit écran : le bouton d’abord, puis la phrase, sous lui. */
+@media (max-width: 359.98px) { .p-presse { --tete: 160px; } .presse__fait { order: 1; } .presse__adresse { display: inline; white-space: normal; } }
+@media (max-width: 359.98px) and (max-aspect-ratio: 11/20) { .kit-zone { min-height: 190px; } }
 @media (min-width: 720px) and (max-width: 959.98px) { .p-presse { --tete: 146px; } }
 
-/* ---------- Un téléphone très haut : le titre sur trois lignes ---------- */
-@media (max-width: 899.98px) and (max-aspect-ratio: 19/40) {
-  .p-presse { --lignes: 0.792; }
-  .presse .titre__h { font-size: calc(100cqi / 3.59); }
-  .presse .t-1 { width: 3.02em; font-size: 1.16em; }
-  .presse .t-2 { width: 2.096em; font-size: 1.21em; }
-  .presse .t-3 { width: 0.82em; font-size: 1.21em; }
-  .presse .t-4 { font-size: 1em; line-height: 0.93; }
-}
-
-/* ---------- La photo large : un écran couché, un petit téléphone ---------- */
-@media (min-aspect-ratio: 1/1), (max-width: 599px) and (min-aspect-ratio: 13/20) {
-  .kit { --forme: 1600 / 1000; --zone: 0.446; --dessus: 0.072; --dessous: 0.1; }
-  .kit::after { background-image: url(/img/carton/kit-large.webp); background-image: image-set(url(/img/carton/kit-large.avif) type("image/avif"), url(/img/carton/kit-large.webp) type("image/webp")); clip-path: polygon(7% 26%, 7% 14.1%, 36.9% 13.6%, 37% 26%, 39.6% 26%, 39.6% 12.4%, 40.1% 11.8%, 75.3% 12.3%, 75.7% 13%, 75.7% 26%, 78.1% 26%, 78.1% 17.4%, 78.5% 15.2%, 79.3% 14%, 80.4% 13.45%, 90.4% 13.45%, 91.5% 14%, 92.3% 15.2%, 92.7% 17.4%, 92.7% 26%); }
+/* ---------- La photo large : dès que l’écran n’est pas plus haut que ne l’est un grand téléphone ---------- */
+@media (min-aspect-ratio: 11/20) {
+  .kit { --forme: 1600 / 1000; --zone: 0.446; --dessus: 0.072; }
   .kit__logo { left: 39.4%; top: 11.8%; width: 36.4%; height: 34.2%; }
   .kit__ecrans { left: 78%; top: 13.4%; width: 14.9%; height: 57.4%; }
   .kit__film { left: 62.2%; top: 48.4%; width: 13.2%; height: 34.6%; }
   .kit__fiche { left: 7%; top: 13.6%; width: 30.3%; height: 68.4%; }
   .kit .kit__couleurs { left: 85.3%; top: 77.1%; width: 15.1%; height: 11.4%; transform: translate(-50%, -50%); }
   .kit__texte { left: 39.6%; top: 47.4%; width: 21.1%; height: 35.3%; }
+  .kit :is(.kit__ecrans, .kit__couleurs) span { --x: 0; left: auto; right: 0; }
+  .kit .kit__film span { --x: -50%; left: 50%; right: auto; }
 }
 /* Et le titre sur une ligne, d’un bord à l’autre de la feuille. */
 @media (min-aspect-ratio: 1/1) {
-  .p-presse { --lignes: 0.082; }
   .presse .titre__h { font-size: calc(100cqi / 9.8); }
   .presse .t-2 { width: 2.096em; }
   .presse .t-3, .presse .t-4 { font-size: 1em; }
-  .kit { --mini: min(100vw, 560px); }
+  .kit-zone { min-height: 250px; }
 }
 
 @media (min-width: 900px) {
-  .presse .scene__mots { gap: 28px; padding-top: 16px; }
+  .presse__fait { margin-block: 14px 10px; font-size: 1.1875rem; text-wrap: balance; }
+  .presse .scene__mots { gap: 28px; padding-top: 14px; }
   .scene__autre { flex: none; font-size: 1.0625rem; }
 
   /* Le titre courant du programme reste en haut de sa feuille : l’adresse est toujours là. */
@@ -238,6 +245,7 @@
   .presse .refus li { display: block; padding: 20px 0 22px; }
   .presse .refus h3 { font-size: 2.25rem; }
 
+  .presse .presse__images { margin-top: 110px; }
   .presse .presse__film { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 336px); grid-template-rows: auto 1fr; column-gap: 8.5%; margin-top: 110px; }
   .presse__film-lignes { margin-top: 36px; }
   .film-pose { grid-area: 1 / 2 / span 2; margin: 0; }
@@ -252,6 +260,7 @@
   .logo--icone { grid-template-columns: 8.25rem minmax(0, 1fr); }
 }
 @container (min-width: 42rem) {
+  .tirages { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(20px, 3.5cqi, 40px); margin-top: 40px; }
   .planche { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: auto auto; column-gap: clamp(16px, 2.6cqi, 30px); margin-top: 46px; border: 0; }
   .planche::before { top: 250px; width: 148%; height: 1040px; }
   .ecran__pose { max-width: none; }
@@ -303,9 +312,10 @@
 @media print {
   .presse .nappe { --texte: var(--nuit); --texte-doux: #3E4152; --filet: rgba(10, 11, 16, 0.24); background: none; }
   .presse .nappe a, .presse .nappe__titre { color: var(--nuit); }
-  .kit { width: 100%; margin-block: 14px 0; aspect-ratio: auto; }
+  .kit-zone { flex: none; min-height: 0; container-type: normal; }
+  .kit { position: static; width: 100%; aspect-ratio: auto; transform: none; }
   .kit__photo { height: auto; }
-  .kit::after, .planche::before, .film-pose::before, .copier, .presse .scene__mots { display: none; }
+  .planche::before, .film-pose::before, .copier, .presse .scene__mots { display: none; }
   .presse .feuille__tete { position: static; }
   .kit, .carte, .presse__bock, .presse__disque, .film-carte, .ecran .exemple { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .logo, .film-carte, .ecran, .presse__teintes, .presse__copie > div, .presse__faits > div, .refus li { break-inside: avoid; }

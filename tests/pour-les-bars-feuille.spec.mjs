@@ -116,7 +116,7 @@ test.describe('le bandeau de la page', () => {
     const ligne = await bandeau.locator('.bandeau__texte').evaluate((e) => Math.round(e.getBoundingClientRect().height));
     expect(ligne, 'le texte du bandeau reste sur une ligne').toBeLessThanOrEqual(24);
     expect((await boite(page, '.bandeau__action')).droite, 'son bord droit à 16 px du bord').toBeLessThanOrEqual(374);
-    expect(await bandeau.locator('.bandeau__texte').innerText()).toMatch(/^Gratuit, sans engagement/);
+    expect((await bandeau.locator('.bandeau__texte').innerText()).replace(/\s+/g, ' ')).toBe('Gratuit au lancement');
     // Le texte ne passe jamais sous le bouton : il finit avant lui.
     expect(await bandeau.locator('.bandeau__texte').evaluate((t) => t.scrollWidth <= t.clientWidth)).toBe(true);
     // Le bandeau est de nuit, son bouton de papier (le texte de nuit), 44 px au moins, le rayon de la capsule ; aucun bouton plein

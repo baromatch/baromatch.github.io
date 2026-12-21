@@ -22,6 +22,7 @@ import { construire } from '../generateur/construire.mjs';
 import { estEffacable, estPermis } from '../generateur/etat.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
 import { controlerLaPage } from '../generateur/controle.mjs';
+import { IMAGE_ALT } from '../generateur/gabarits.mjs';
 import { mesureDuSite } from '../generateur/mesure.mjs';
 import { afficheAEncres } from '../generateur/affiche-encres.mjs';
 import { disposer, placeLibre, PLAQUES } from '../generateur/affiche-partagee.mjs';
@@ -37,6 +38,7 @@ const ENREGISTREMENT = Date.parse('2026-10-15T19:44:29Z');
 const SEMAINE_REELLE = path.join(racine, 'tests', 'donnees', 'semaine-reelle.json');
 const LE_21_DECEMBRE = Date.parse('2026-12-21T15:30:00Z');
 const contenu = contenuDuScenario();
+const TEXTES_EN = JSON.parse(readFileSync(path.join(racine, 'generateur', 'contenu', 'en.json'), 'utf8'));
 
 // Lu dans le fichier lui-même : un JPEG de base (SOF0), sa largeur et sa hauteur.
 const lireJpeg = (fichier) => {
@@ -71,7 +73,7 @@ const dossierVide = () => {
 test.afterAll(() => { for (const dossier of dossiers) rmSync(dossier, { recursive: true, force: true }); });
 
 // Les sortes de pages qui ont leur affiche ; toutes les autres gardent l’image générale du site.
-const SORTES = ['match', 'ce-soir', 'club', 'competition', 'semaine', 'ville', 'arrondissement', 'bar', 'affiche'];
+const SORTES = ['match', 'ce-soir', 'club', 'competition', 'semaine', 'ville', 'arrondissement', 'bar', 'affiche', 'agenda'];
 
 test.describe('les affiches', () => {
   let sortie;
@@ -90,7 +92,7 @@ test.describe('les affiches', () => {
     const pageDeLImage = (image) => pageDe(image.chemin.replace(/partage\.jpg$/, ''));
     expect([...new Set(images.map((f) => pageDeLImage(f).type))].sort()).toEqual([...SORTES].sort());
     for (const image of images) {
-      expect(image.chemin).toMatch(/^\/(?:(?:matchs|regarder-le-match|bar)\/(?:[a-z0-9-]+\/)*|ce-soir\/)partage\.jpg$/);
+      expect(image.chemin).toMatch(/^\/(?:(?:matchs|regarder-le-match|bar)\/(?:[a-z0-9-]+\/)*|ce-soir\/|agenda\/)partage\.jpg$/);
       const lu = lireJpeg(path.join(sortie, image.chemin));
       expect(lu, image.chemin).toEqual({ jpeg: true, largeur: 1200, hauteur: 630, poids: expect.any(Number) });
       expect(lu.poids, image.chemin).toBeLessThanOrEqual(POIDS_MAX);
@@ -106,9 +108,9 @@ test.describe('les affiches', () => {
       expect(chemins.filter((c) => deCetteSorte.some((f) => f.chemin === c))).toEqual(deCetteSorte.filter((f) => f.indexable).map((f) => f.chemin).sort());
       expect(deCetteSorte.some((f) => f.indexable) && deCetteSorte.some((f) => !f.indexable), type).toBe(true);
     }
-    // L’affiche d’un bar (une feuille à imprimer), l’index des villes, l’agenda, les guides en anglais et une page de match
-    // passé : l’image générale.
-    for (const chemin of ['bar/le-zinc-des-amis-paris-11/affiche/index.html', 'regarder-le-match/index.html', 'agenda/index.html', 'en/index.html', 'matchs/club/auxerre/index.html']) {
+    // L’affiche d’un bar (une feuille à imprimer), l’index des villes, les guides en anglais et la page d’un club hors de l’index :
+    // l’image générale.
+    for (const chemin of ['bar/le-zinc-des-amis-paris-11/affiche/index.html', 'regarder-le-match/index.html', 'en/index.html', 'matchs/club/auxerre/index.html']) {
       expect(meta(lire(chemin), 'og:image'), chemin).toEqual([IMAGE_DU_SITE]);
       expect(existsSync(path.join(sortie, chemin.replace(/index\.html$/, 'partage.jpg'))), chemin).toBe(false);
     }
@@ -135,6 +137,20 @@ test.describe('les affiches', () => {
     }
     // Le bloc « Partager » n’a pas bougé : les pages qui l’avaient, et elles seules (l’affiche d’une page ne l’ajoute pas).
     expect([...new Set(pages.filter((p) => p.contenu.includes('class="partage"')).map((p) => p.type))].sort()).toEqual(['bar', 'ce-soir', 'match', 'ville']);
+  });
+
+  // Les autres pages montrent toutes la même image, img/og-image.jpg, faite de generateur/images/affiches/accueil.html. (L’accueil
+  // la décrit lui-même, dans index.html.)
+  test('l’image générale du site : chaque page qui la montre la décrit pareil, et sa description dit les mots qui y sont vraiment', () => {
+    const dessinee = readFileSync(path.join(racine, 'generateur/images/affiches/accueil.html'), 'utf8').replace(/<style[\s\S]*?<\/style>|<title>.*?<\/title>/g, '').replace(/<br>|&nbsp;/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    const cites = [...IMAGE_ALT.matchAll(/« ([^»]+) »/g)].map((m) => m[1]);
+    expect(cites).toEqual(['Ton match passe où ce soir ? Ici.', 'Ton match. Ton bar. Ce soir.']);
+    for (const mots of cites) for (const mot of mots.split(/(?<=[.?]) /)) expect(dessinee, mot).toContain(mot);
+    const ecrites = readdirSync(racine).filter((f) => f.endsWith('.html') && f !== 'index.html').map((f) => [f, readFileSync(path.join(racine, f), 'utf8')]);
+    const generees = resultat.fichiers.filter((f) => typeof f.contenu === 'string' && f.contenu.startsWith('<!doctype html>')).map((f) => [f.chemin, f.contenu]);
+    const generales = [...ecrites, ...generees].filter(([, html]) => meta(html, 'og:image')[0]?.startsWith(IMAGE_DU_SITE));
+    expect(generales.length).toBeGreaterThan(20);
+    for (const [nom, html] of generales) expect([IMAGE_ALT, TEXTES_EN.imageAlt].map((t) => t.replace(/\u00A0/g, ' ')), nom).toContain(meta(html, 'og:image:alt')[0]);
   });
 
   test('les mots d’un match : ses deux noms, son heure, son jour, le vrai nombre de vrais bars ; sans bar, ni nombre ni promesse', () => {
@@ -195,6 +211,12 @@ test.describe('les affiches', () => {
     // Un bar : son nom sur le sous-bock ; à gauche, le match qu’il annonce, ou qu’il diffuse le match.
     expect(carteDe('/bar/le-zinc-des-amis-paris-11/')).toMatchObject({ plaque: 'un', surtitre: 'Prochain match', titre: ['PSG', 'Barça'], ligne: 'Samedi 24 octobre · 21:00', cartons: [{ sorte: 'mots', mots: 'Le Zinc des Amis', haut: 'Paris 11e', bas: 'Baromatch' }] });
     expect(carteDe('/bar/au-bon-coin-lyon-2/')).toMatchObject({ titre: ['On diffuse', 'le match'], cartons: [{ sorte: 'mots', mots: 'Au Bon Coin', haut: 'Lyon 2e' }], alt: 'Au Bon Coin, Lyon 2e. On diffuse le match.' });
+    // L’agenda : ce que la page propose, et la date du prochain match de Ligue 1 en grand sur le sous-bock, ses deux clubs et son jour.
+    expect(carteDe('/agenda/')).toMatchObject({
+      plaque: 'un', titre: ['Ton club', 'dans ton', 'agenda'], ligne: 'Chaque match, à l’heure de Paris',
+      cartons: [{ sorte: 'match', noms: true, haut: 'Vendredi', grand: '23 oct.', domicile: { court: 'Brest' }, exterieur: { court: 'Nice' } }],
+      alt: 'Ton club dans ton agenda. Prochain match de Ligue 1 : Brest – Nice, vendredi 23 octobre.',
+    });
     // L’affiche de la semaine, telle qu’un bar la reçoit : ce qu’elle est, les dates de sa semaine, gratuite. Ni
     // « sur Baromatch », ni place promise, ni un nombre de bars.
     const affiche = carteDe('/matchs/affiche/');
@@ -214,9 +236,10 @@ test.describe('les affiches', () => {
       // Des formes et des mots : aucune image, aucun lien, rien d’un autre site.
       for (const calque of [dessin.encre, dessin.lumiere, dessin.lettres].filter(Boolean)) expect(calque, p.chemin).not.toMatch(/<image|https?:\/\/(?!www\.w3\.org)|href="(?!#)/);
       if (p.type === 'match') {
-        // Un match : l’heure, les deux noms, le jour, les bars (la plus longue phrase qui reste lisible), et rien d’autre.
+        // Un match : l’heure et son « h », les deux noms, le jour, les bars (la plus longue phrase qui reste lisible), et rien d’autre.
         const { milieu, titre, jour, bars } = plat(p.carte);
-        const attendus = (bars?.suites ?? [null]).map((suite) => [...milieu, ...titre, ...jour, ...(suite ? [bars.nombre, suite] : [])].join(' '));
+        const heure = milieu.every((t) => /^\d+$/.test(t)) ? ['h'] : [];
+        const attendus = (bars?.suites ?? [null]).map((suite) => [...milieu, ...heure, ...titre, ...jour, ...(suite ? [bars.nombre, suite] : [])].join(' '));
         expect(attendus, p.chemin).toContain(texteDessine(dessin).replaceAll(' · ', ' '));
         continue;
       }
@@ -290,7 +313,9 @@ test.describe('les affiches', () => {
       const texte = decoder(m[5]);
       const [gauche, droite] = [x + titre.blanc(texte, taille), x + titre.largeur(texte, taille, serre)];
       const [haut, bas] = [base - 0.66 * taille, base + (/[gjpqyç,;&@()]/.test(texte) ? 0.14 * taille : 0)];
-      return { texte, taille, gauche, droite, haut, bas, zones: [...new Set([[gauche, haut], [droite, haut], [gauche, bas], [droite, bas]].map(([px, py]) => zone(px, py)))].sort() };
+      // Un « h » : sa hampe, à gauche, monte plus haut que sa jambe ; il lui faut 10 px d’air de chaque côté.
+      const coins = texte === 'h' ? [[gauche - 10, base - 0.69 * taille], [gauche + 0.17 * taille, base - 0.69 * taille], [droite + 10, base - 0.42 * taille], [gauche - 10, bas], [droite + 10, bas]] : [[gauche, haut], [droite, haut], [gauche, bas], [droite, bas]];
+      return { texte, taille, gauche, droite, haut, bas, zones: [...new Set(coins.map(([px, py]) => zone(px, py)))].sort() };
     });
     const [, x, y, large, bord] = svg.match(/<svg x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)" viewBox="0 0 1122 220">/).map(Number);
     const logo = { gauche: x + (24 / 1122) * large, droite: x + (1098 / 1122) * large, haut: y + (18 / 220) * bord, bas: y + (150 / 220) * bord };
@@ -322,9 +347,18 @@ test.describe('les affiches', () => {
       const { mots, logo, points } = lireLAffiche(svg);
       const fautes = [];
       const exiger = (vrai, faute) => { if (!vrai) fautes.push(faute); };
-      // Dans l’ordre du dessin : le milieu (deux lignes), les noms, le jour, les bars.
+      // Dans l’ordre du dessin : le milieu (deux lignes, et le « h » d’une heure), les noms, le jour, les bars.
       const milieu = mots.slice(0, 2);
-      const suite = mots.slice(2);
+      const uneHeure = milieu.every((m) => /^\d+$/.test(m.texte));
+      exiger((mots[2].texte === 'h') === uneHeure, 'une heure, et elle seule, porte son « h »');
+      const suite = mots.slice(uneHeure ? 3 : 2);
+      if (uneHeure) {
+        const [h, nombre] = [mots[2], milieu[0]];
+        exiger(h.zones.join() === 'nuit', `le « h » sur ${h.zones}`);
+        exiger(h.gauche - nombre.droite >= 6 && h.gauche - nombre.droite <= 24 && Math.abs(h.bas - 0.69 * h.taille - nombre.haut) < 3, 'le « h » est en haut à droite du premier nombre');
+        exiger(h.taille / 4 >= 32, `le « h » : ${h.taille / 4} px`);
+        exiger(!suite.some((m) => seCroisent(h, m)), 'le « h » touche un mot');
+      }
       const jour = suite.filter((m) => m.zones.join() === 'nuit');
       const bars = suite.filter((m) => m.zones.join() === 'exterieur' && m.bas < 200);
       const noms = suite.filter((m) => !jour.includes(m) && !bars.includes(m));
@@ -371,7 +405,7 @@ test.describe('les affiches', () => {
   });
 
   test('l’affiche d’un match : un long nom se coupe entre deux mots, ou après un trait d’union ; il reste entier', () => {
-    const nomsDe = (a, b) => lireLAffiche(afficheAEncres(matchDe(a, b))).mots.slice(2, -1).map((m) => m.texte);
+    const nomsDe = (a, b) => lireLAffiche(afficheAEncres(matchDe(a, b))).mots.slice(3, -1).map((m) => m.texte);
     expect(nomsDe(club('Lens', 'rc-lens'), club('PSG', 'paris-saint-germain'))).toEqual(['Lens', 'PSG']);
     expect(nomsDe(...LONGS[0])).toEqual(['Brighton &', 'Hove Albion', 'Nottingham', 'Forest']);
     expect(nomsDe(...LONGS[1])).toEqual(['Royale Union', 'Saint-Gilloise', 'Borussia', 'Mönchengladbach']);
@@ -379,7 +413,7 @@ test.describe('les affiches', () => {
     expect(nomsDe(...LONGS[3])).toEqual(['Saint-', 'Étienne', 'Real Racing Club', 'de Santander']);
     // Deux noms d’un même match gardent un air de famille : le plus grand ne fait pas le double de l’autre.
     for (const [a, b] of [[club('OM'), club('Borussia Mönchengladbach')], [club('PSG'), club('Wolverhampton Wanderers')]]) {
-      const tailles = lireLAffiche(afficheAEncres(matchDe(a, b))).mots.slice(2, -1).map((m) => m.taille);
+      const tailles = lireLAffiche(afficheAEncres(matchDe(a, b))).mots.slice(3, -1).map((m) => m.taille);
       expect(Math.max(...tailles) / Math.min(...tailles)).toBeLessThan(2);
     }
   });
@@ -449,11 +483,11 @@ test.describe('les affiches', () => {
   });
 
   test('la liste blanche : partage.jpg à côté d’une page, rien d’autre ; l’ancien partage.png s’efface encore, et ne s’écrit plus', () => {
-    for (const permis of ['matchs/partage.jpg', 'matchs/psg-ol-2026-10-25/partage.jpg', 'matchs/club/psg/partage.jpg', 'regarder-le-match/paris/11e/partage.jpg', 'bar/le-zinc-des-amis-paris-11/partage.jpg', 'ce-soir/partage.jpg']) {
+    for (const permis of ['matchs/partage.jpg', 'matchs/psg-ol-2026-10-25/partage.jpg', 'matchs/club/psg/partage.jpg', 'regarder-le-match/paris/11e/partage.jpg', 'bar/le-zinc-des-amis-paris-11/partage.jpg', 'ce-soir/partage.jpg', 'agenda/partage.jpg']) {
       expect(estPermis(permis), permis).toBe(true);
       expect(estEffacable(permis), permis).toBe(true);
     }
-    for (const refuse of ['partage.jpg', 'img/partage.jpg', 'matchs/x/partage.jpeg', 'matchs/x/autre.jpg', 'tests/x/partage.jpg', 'matchs/../partage.jpg', 'ce-soir/x/partage.jpg', 'ce-soir/autre.jpg', 'en/partage.jpg', 'agenda/partage.jpg']) {
+    for (const refuse of ['partage.jpg', 'img/partage.jpg', 'matchs/x/partage.jpeg', 'matchs/x/autre.jpg', 'tests/x/partage.jpg', 'matchs/../partage.jpg', 'ce-soir/x/partage.jpg', 'ce-soir/autre.jpg', 'en/partage.jpg', 'agenda/psg/partage.jpg', 'agenda/autre.jpg']) {
       expect(estPermis(refuse), refuse).toBe(false);
       expect(estEffacable(refuse), refuse).toBe(false);
     }
@@ -481,12 +515,16 @@ test.describe('les affiches', () => {
     expect(meta(vendredi.contenu, 'twitter:image')).toEqual(meta(vendredi.contenu, 'og:image'));
     expect(meta(vendredi.contenu, 'og:image:alt')).toEqual([vendredi.carte.alt]);
     expect(vendredi.contenu.split(SCRIPT_DU_PARTAGE)).toHaveLength(2);
-    // 21 décembre 2026 (B2, D3 du verdict) : le partage est sous la carte du coup d’envoi, dans l’en-tête, juste après elle ;
-    // une seule fois dans la page.
-    const tete = vendredi.contenu.match(/<header class="regarder-tete">[\s\S]*?<\/header>/)[0];
-    expect(vendredi.contenu.match(/<div class="partage" role="group" aria-label="Partager la page"/g)).toHaveLength(1);
-    expect(tete.indexOf('<div class="partage" role="group" aria-label="Partager la page"'), 'dans l’en-tête, sous la carte').toBeGreaterThan(tete.indexOf('<div class="tableau panneau'));
-    expect(tete.indexOf('<div class="tableau panneau'), 'la carte du coup d’envoi').toBeGreaterThan(0);
+    // 21 décembre 2026, deuxième passage : le partage est sur la feuille, une seule fois, juste après les bars du soir et avant
+    // tout le reste ; jamais dans la scène.
+    const BLOC = '<div class="partage" role="group" aria-label="Partager la page"';
+    expect(vendredi.contenu.split(BLOC)).toHaveLength(2);
+    const [avant, apres] = vendredi.contenu.split(BLOC);
+    const titres = (html) => [...html.matchAll(/<section [^>]*aria-labelledby="([\w-]+)"/g)].map((m) => m[1]);
+    expect(titres(avant)).toEqual(['titre-bars']);
+    expect(titres(apres).length).toBeGreaterThanOrEqual(3);
+    expect(avant.trimEnd().endsWith('</section>'), 'juste après la section des bars').toBe(true);
+    expect(avant.match(/<section /g).length - avant.match(/<\/section>/g).length, 'hors de toute section').toBe(0);
     expect(controlerLaPage(vendredi)).toEqual([]);
     // Après minuit, le samedi : son match et ses deux bars ; le match de la veille n’y est pas.
     expect((await pageDuJour('2026-10-23T23:15:00Z')).carte).toMatchObject({ titre: ['Samedi', '24 octobre'], programme: [{ heure: '21:00', nom: 'PSG – Barça' }], fort: '2 bars le diffusent à Paris' });
@@ -666,7 +704,7 @@ test.describe('d’un passage à l’autre', () => {
     }
     // Les textes des affiches eux-mêmes (generateur/contenu/partage.json, hors du bloc « Partager ») : aucun non plus.
     const { bouton, _lisezMoi, ...dessines } = JSON.parse(readFileSync(path.join(racine, 'generateur/contenu/partage.json'), 'utf8'));
-    expect(Object.keys(dessines).sort()).toEqual(['affiche', 'arrondissement', 'bar', 'carton', 'ceSoir', 'club', 'competition', 'match', 'semaine', 'ville']);
+    expect(Object.keys(dessines).sort()).toEqual(['affiche', 'agenda', 'arrondissement', 'bar', 'carton', 'ceSoir', 'club', 'competition', 'match', 'semaine', 'ville']);
     for (const [sorte, cles] of Object.entries(dessines)) for (const [cle, texte] of Object.entries(cles)) expect([texte].flat().join(' '), `${sorte}.${cle}`).not.toMatch(RELATIFS);
     // Une affiche de chaque sorte, imprimée deux fois par deux rendus chargés à part : octet pour octet, la même.
     const sortes = [...new Map(vues.map((v) => [v.type, v])).values()];
@@ -1013,18 +1051,22 @@ test.describe('le bloc « Partager »', () => {
     expect(boiteDuLien.y).toBeGreaterThanOrEqual(boiteDuBouton.y + boiteDuBouton.height);
   });
 
-  // Un navigateur qui ne connaît pas :has() (Firefox avant la 121, Safari avant la 15.4) jette toute règle qui l’emploie :
-  // regarder.css est servi sans elles. La copie refusée garde l’adresse sous « Copier le lien », sans le recouvrir.
+  // Un navigateur qui ne connaît pas :has() (Firefox avant la 121, Safari avant la 15.4) jette toute règle qui l’emploie : chaque
+  // feuille de la page est servie sans elles. La copie refusée garde l’adresse sous « Copier le lien », sans le recouvrir.
   test('sans :has() (un navigateur plus ancien) : la copie refusée, l’adresse toujours sous « Copier le lien »', async ({ page: onglet }) => {
-    await onglet.route('**/regarder.css', async (route) => {
+    const servies = [];
+    await onglet.route('**/*.css', async (route) => {
       const reponse = await route.fetch();
       const feuille = await reponse.text();
       const sansHas = feuille.replace(/[^{}]*:has\([^{}]*\{[^{}]*\}/g, '');
-      expect(sansHas.length).toBeLessThan(feuille.length);
+      servies.push([new URL(route.request().url()).pathname, feuille.length - sansHas.length]);
       await route.fulfill({ response: reponse, body: sansHas });
     });
     await sansLeBoutonDuTelephone(onglet, { copieRefusee: true });
     const { copier, lien, statut } = await ouvrir(onglet);
+    // La feuille du bloc est du nombre, et des règles ont bien été retirées.
+    expect(servies.map(([feuille]) => feuille)).toContain('/programme.css');
+    expect(servies.reduce((somme, [, retire]) => somme + retire, 0)).toBeGreaterThan(0);
     await copier.click();
     await expect(statut).not.toBeEmpty();
     await expect(lien).toBeVisible();
@@ -1054,41 +1096,50 @@ test.describe('le bloc « Partager »', () => {
     }
   }
 
-  // Le jour de la fusion des pages au jour, en attendant que l’Action les réécrive (quelques minutes ; des heures si les
-  // listes de l’appli ne répondent pas), et pour une page refusée dont la version précédente reste en ligne (refus.mjs,
-  // 24 heures au plus) : des pages écrites par les gabarits de nuit (<html> sans la classe jour, le bloc sans ses deux
-  // places, ses quatre possibles côte à côte) sont servies avec les feuilles du jour. Leur bloc reste celui d’avant :
-  // sans JavaScript, WhatsApp et l’adresse ; avec, les bons boutons et seulement eux, l’un sous l’autre. (Avant la
-  // correction, « Partager » et « Copier le lien », cachés par leur attribut hidden, se montraient tous les quatre, sans
-  // JavaScript aussi.)
-  const ecriteALaNuit = (html) => html.replace(/<html lang="(fr|en)" class="jour">/, '<html lang="$1">')
-    .replace(/\n {2}<span class="partage__place">\n((?: {4}.*\n)+?) {2}<\/span>/g, (_, dedans) => `\n${dedans.replace(/^ {4}/gm, '  ').replace(/\n$/, '')}`);
+  // Le jour d’une fusion, en attendant que l’Action réécrive les pages (quelques minutes ; des heures si les listes de l’appli ne
+  // répondent pas), et pour une page refusée dont la version précédente reste en ligne (refus.mjs, 24 heures au plus) : une page
+  // d’avant, avec ses feuilles à elle (styles.css et regarder.css, toujours servies), reçoit les feuilles et le partage.js
+  // d’aujourd’hui. Deux versions d’avant : celle du premier passage (la classe jour, les deux places du bloc) et celle des
+  // gabarits de nuit (<html> sans classe, les quatre possibles côte à côte). Leur bloc reste juste : sans JavaScript, WhatsApp et
+  // l’adresse ; avec, les bons boutons et seulement eux, l’un sous l’autre. (Avant la correction, « Partager » et « Copier le
+  // lien », cachés par leur attribut hidden, se montraient tous les quatre, sans JavaScript aussi.)
+  const avecSesFeuilles = (html) => html.replace(/<link rel="stylesheet" href="\/(?!styles\.css)[\w-]+\.css">\n/g, '').replace('<link rel="stylesheet" href="/styles.css">\n', '$&<link rel="stylesheet" href="/regarder.css">\n');
+  const VERSIONS_D_AVANT = [
+    { nom: 'par le premier passage', classe: 'jour', places: 2, ecrire: (html) => avecSesFeuilles(html).replace(/<html lang="(fr|en)"[^>]*>/, '<html lang="$1" class="jour">') },
+    {
+      nom: 'par les gabarits de nuit', classe: '', places: 0,
+      ecrire: (html) => avecSesFeuilles(html).replace(/<html lang="(fr|en)"[^>]*>/, '<html lang="$1">')
+        .replace(/\n {2}<span class="partage__place">\n((?: {4}.*\n)+?) {2}<\/span>/g, (_, dedans) => `\n${dedans.replace(/^ {4}/gm, '  ').replace(/\n$/, '')}`),
+    },
+  ];
   for (const chemin of [MATCH, '/regarder-le-match/paris/', '/en/']) {
-    test(`${chemin} écrite par les gabarits de nuit, servie avec les feuilles du jour : sans JavaScript, WhatsApp et l’adresse ; avec, les bons boutons, l’un sous l’autre`, async ({ browser }) => {
-      for (const cas of [null, ...CAS_DU_PARTAGE]) {
-        const contexte = await browser.newContext({ javaScriptEnabled: Boolean(cas) });
-        const onglet = await contexte.newPage();
-        if (cas) await poserLeCas(onglet, cas);
-        await onglet.route(`${serveur.adresse}${chemin}`, async (route) => {
-          const reponse = await route.fetch();
-          await route.fulfill({ response: reponse, body: ecriteALaNuit(await reponse.text()) });
-        });
-        await onglet.goto(`${serveur.adresse}${chemin}`, { waitUntil: 'load' });
-        const nom = cas ? cas.nom : 'sans JavaScript';
-        // La page est bien celle des gabarits de nuit : ni la classe jour, ni les places ; les quatre possibles, enfants
-        // du bloc.
-        expect(await onglet.evaluate(() => [
-          document.documentElement.className,
-          document.querySelectorAll('.partage__place').length,
-          document.querySelectorAll('.partage > :is(.partage__natif, .partage__whatsapp, .partage__copier, .partage__lien)').length,
-        ]), nom).toEqual(['', 0, 4]);
-        expect(await lireCeQuiSeMontre(onglet), nom).toEqual(cas ? montresAttendus(cas) : SANS_LE_SCRIPT);
-        const [haut, bas] = await onglet.locator('.partage a, .partage button').evaluateAll((elements) => elements
-          .filter((e) => e.checkVisibility({ visibilityProperty: true })).map((e) => e.getBoundingClientRect().toJSON()));
-        expect(bas.top, nom).toBeGreaterThanOrEqual(haut.bottom);
-        await contexte.close();
-      }
-    });
+    for (const version of VERSIONS_D_AVANT) {
+      test(`${chemin} écrite ${version.nom}, servie avec les feuilles d’aujourd’hui : sans JavaScript, WhatsApp et l’adresse ; avec, les bons boutons, l’un sous l’autre`, async ({ browser }) => {
+        for (const cas of [null, ...CAS_DU_PARTAGE]) {
+          const contexte = await browser.newContext({ javaScriptEnabled: Boolean(cas) });
+          const onglet = await contexte.newPage();
+          if (cas) await poserLeCas(onglet, cas);
+          await onglet.route(`${serveur.adresse}${chemin}`, async (route) => {
+            const reponse = await route.fetch();
+            await route.fulfill({ response: reponse, body: version.ecrire(await reponse.text()) });
+          });
+          await onglet.goto(`${serveur.adresse}${chemin}`, { waitUntil: 'load' });
+          const nom = cas ? cas.nom : 'sans JavaScript';
+          // La page est bien celle d’avant : sa classe, ses deux feuilles, ses places ou non, ses quatre possibles.
+          expect(await onglet.evaluate(() => [
+            document.documentElement.className,
+            [...document.querySelectorAll('link[rel="stylesheet"]')].map((l) => l.getAttribute('href')).join(' '),
+            document.querySelectorAll('.partage__place').length,
+            document.querySelectorAll('.partage :is(.partage__natif, .partage__whatsapp, .partage__copier, .partage__lien)').length,
+          ]), nom).toEqual([version.classe, '/styles.css /regarder.css', version.places, 4]);
+          expect(await lireCeQuiSeMontre(onglet), nom).toEqual(cas ? montresAttendus(cas) : SANS_LE_SCRIPT);
+          const [haut, bas] = await onglet.locator('.partage a, .partage button').evaluateAll((elements) => elements
+            .filter((e) => e.checkVisibility({ visibilityProperty: true })).map((e) => e.getBoundingClientRect().toJSON()));
+          expect(bas.top, nom).toBeGreaterThanOrEqual(haut.bottom);
+          await contexte.close();
+        }
+      });
+    }
   }
 
   // Le bloc au texte agrandi, de 320 à 1280 px (tous les 10 px), le texte à 100, 125, 150 et 200 % (le réglage du

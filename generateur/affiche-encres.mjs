@@ -36,6 +36,7 @@ const AIR = 34; // entre un nom et l’heure
 const RETRAIT = 17; // entre un mot et le bord de son encre
 const HEURE = 282;
 const INTERLIGNE_HEURE = 0.741;
+const H_DE_L_HEURE = { taille: 0.53, ecart: 0.036, hampe: 0.69 }; // en part de l’heure ; hampe : la hauteur du « h », pour une taille de 1
 const JOUR = { max: 46, ecart: 30, pas: 1.02 };
 const AU_DESSUS = 12; // l’heure et son jour, un peu plus haut que le milieu : la nuit se resserre en bas
 const NOM_MAX = 232;
@@ -165,7 +166,11 @@ export const afficheAEncres = (match, { milieu = heureOuJour(match), jour = lign
   const poser = (l, serre) => ecrire(l.texte, (L - largeur(l.texte, l.taille, serre)) / 2, l.base, l.taille, serre);
   // L’heure : un cheveu de chaque encre à ses bords, comme deux passages qui ne tombent jamais pile.
   const grosses = lignes.filter((l) => l.gros).map((l) => poser(l, SERRE)).join('');
-  const heure = [[-2.6, 2, surCarton(p.a.encre)], [2.6, -2, surCarton(p.b.encre)], [0, 0, RESERVE]].map(([x, y, c]) => `<g fill="${c}"${x ? ` transform="translate(${x} ${y})"` : ''}>${grosses}</g>`).join('');
+  // Et son « h », en haut à droite du premier nombre, comme sur la page (deux-encres.mjs) : deux nombres seuls se lisent comme un
+  // score. Le haut de sa hampe est celui du nombre ; un peu plus petit que sur la page, il reste à 10 px au moins du bord de la nuit.
+  const [premier, second] = lignes.filter((l) => l.gros);
+  const signe = second && [premier, second].every((l) => /^\d+$/.test(l.texte)) ? ecrire('h', (L + largeur(premier.texte, premier.taille)) / 2 + H_DE_L_HEURE.ecart * premier.taille, premier.base - (CAPITALE - H_DE_L_HEURE.hampe * H_DE_L_HEURE.taille) * premier.taille, H_DE_L_HEURE.taille * premier.taille) : '';
+  const heure = [[-2.6, 2, surCarton(p.a.encre)], [2.6, -2, surCarton(p.b.encre)], [0, 0, RESERVE]].map(([x, y, c]) => `<g fill="${c}"${x ? ` transform="translate(${x} ${y})"` : ''}>${grosses}${x ? '' : signe}</g>`).join('');
   const petites = lignes.filter((l) => !l.gros).map((l) => poser(l, SERRE_PETIT)).join('');
 
   // Les noms, de part et d’autre, à mi-hauteur.

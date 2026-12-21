@@ -375,7 +375,7 @@ test('les places : seulement l’appli ouverte, quand les listes les donnent, à
   // La page charge places.js, et seulement quand elle dit des places.
   expect(p.contenu).toContain('<script src="/places.js" defer></script>');
   // Le contrôle des pages ne permet places.js que sur « Ce soir ».
-  expect(controlerLaPage({ ...p, type: 'match' }).join()).toMatch(/un script autre que les données structurées, le partage, les places ou la mesure d’audience/);
+  expect(controlerLaPage({ ...p, type: 'match' }).join()).toMatch(/un script autre que les données structurées, le partage, les places, le décompte ou la mesure d’audience/);
   // Rien dans les listes, ou une soirée fermée par le bar : la carte ne dit rien des places.
   expect(carte(p, 'Le Comptoir du Canal')).not.toContain('regarder-carte__places');
   expect(carte(p, 'Le Café des Sports')).not.toContain('regarder-carte__places');

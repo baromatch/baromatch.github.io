@@ -44,6 +44,15 @@ const reperage = (n, arr, legende) => {
   return `<figure class="reperage"><svg viewBox="22 30 970 772" role="img" aria-label="${e(legende)}" focusable="false"><g class="reperage__paris">${autres}</g><path class="reperage__seine" d="${GEO_PARIS.seineExt}"/><path class="reperage__ici" d="${ici}"/><text class="reperage__nom" x="${x}" y="${y}">${e(arr)}</text></svg></figure>`;
 };
 
+// Le même plan, éteint, sous la ligne « pas encore de bar » d’une page de match : les vingt arrondissements, aucun cerné, chacun
+// avec son nom (blanc sur le gris du plan, 16 contre 1). Il s’allumera le jour où un bar annonce le match (plan.mjs). Le texte
+// dit tout ce que le dessin montre : le dessin lui-même est caché aux lecteurs d’écran.
+export const planEteint = (legende) => {
+  const cellules = Object.values(GEO_PARIS.cells).map((d) => `<path d="${d}"/>`).join('');
+  const noms = Object.entries(GEO_PARIS.labels).map(([k, [x, y]]) => `<text x="${x}" y="${y}">${k === '1' ? '1er' : `${k}e`}</text>`).join('');
+  return `<figure class="reperage reperage--eteint"><svg viewBox="22 30 970 772" aria-hidden="true" focusable="false"><g class="reperage__paris">${cellules}</g><path class="reperage__seine" d="${GEO_PARIS.seineExt}"/><g class="reperage__noms">${noms}</g></svg><figcaption>${e(legende)}</figcaption></figure>`;
+};
+
 const remplir = (texte, valeurs) => texte.replace(/\{(\w+)\}/g, (_, cle) => valeurs[cle] ?? '');
 const nomCourt = (m) => `${m.domicile.court} – ${m.exterieur.court}`;
 
@@ -161,7 +170,7 @@ ${bars.length ? `  <ul class="regarder-cartes">
     const nomDuPremier = premier ? (aUnePage(premier) ? `<a href="${cheminDuMatch(premier)}">${e(nomCourt(premier))}</a>` : e(nomCourt(premier))) : '';
     const plan = ville.cle === 'paris' ? reperage(n, arr, remplir(t.reperage, v)) : '';
     const carte = premier
-      ? tableau({ phrase: remplir(e(t.prochain), { match: nomDuPremier, quand: quand(premier).replace(/<\/?time[^>]*>/g, ''), competition: e(premier.competition) }), match: premier, objet: true, avant: plan })
+      ? tableau({ phrase: remplir(e(t.prochain), { match: nomDuPremier, quand: quand(premier).replace(/<\/?time[^>]*>/g, ''), competition: e(premier.competition) }), match: premier, objet: true, avant: plan, decompte: true })
       : (plan ? `  <div class="tableau panneau panneau--plan panneau--sans-heure">\n    ${plan}\n  </div>\n` : '');
     const listeDesAutres = suivants.length ? `  <ul class="regarder-matchs">\n${suivants.map(ligneDAutre).join('\n')}\n  </ul>` : '';
     const sectionSemaine = `<section class="regarder-section" aria-labelledby="titre-semaine">

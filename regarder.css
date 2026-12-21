@@ -421,6 +421,11 @@
 .tableau__heure{ container-type: inline-size; min-width: 0; max-width: 20rem; }
 .tableau__heure .volets{ --l: min(calc((100cqi - 4 * var(--jeu) - var(--points)) / 4), 3.6rem); }
 .tableau__lieu{ margin: 10px 0 0; color: var(--texte-doux); font-size: 0.875rem; font-weight: 650; letter-spacing: 0.02em; }
+/* Le temps qui reste avant le coup d'envoi (decompte.js) : la ligne a sa hauteur d'avance, rien ne bouge quand elle se remplit ; sans script, elle n'est pas là. */
+.decompte{ margin: 6px 0 0; min-height: 1.3em; color: var(--texte-doux); font-size: 0.875rem; font-weight: 650; line-height: 1.3; font-variant-numeric: tabular-nums; }
+@media (scripting: none){ .decompte{ display: none; } }
+/* Étroit, le sous-bock prend la droite du panneau : la ligne peut tenir sur deux lignes, et les garde d'avance. */
+@container (max-width: 37.99rem){ .decompte{ min-height: 2.6em; } }
 @media (min-width: 720px){
   .regarder-tete > .tableau{ grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 22px 28px 24px; }
   .tableau__heure{ width: 17rem; }

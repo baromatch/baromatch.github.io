@@ -211,7 +211,11 @@ const PAGES = [
   { nom: 'testeurs Android', chemin: '/testeurs-android.html', budget: { requetes: 10, transfere: 160, js: 0, css: 100, images: 21 } },
   { nom: '« Comment on choisit les bars »', chemin: '/comment-on-choisit-les-bars.html', budget: { requetes: 10, transfere: 160, js: 0, css: 100, images: 21 } },
   { nom: 'capitaines', chemin: '/capitaines.html', budget: { requetes: 10, transfere: 160, js: 0, css: 100, images: 21 } },
-  { nom: 'À propos', chemin: '/a-propos.html', budget: { requetes: 8, transfere: 176, js: 0, css: 99, images: 42 } },
+  // 22 décembre 2026, « Pousse la porte » (deuxième passage) : la page gagne la porte d’un bar en carton, rendue en 3D (quatre images, 47 Ko en
+  // tout ; sans elles, la page pèse moins qu’avant), et carton.css, la feuille commune des pages de carton (21 Ko, 6 compressés). L’image du
+  // premier écran fait 12 Ko ; les trois autres (la façade ouverte, la porte qui s’ouvre, la salle) partent après elle (fetchpriority="low").
+  // Mesuré (Ko) : 12 requêtes, 196 transférés, CSS 99, images 55. Seuils : 12, 198, 99, 56 ; le plafond du site au premier chargement, 200, tient.
+  { nom: 'À propos', chemin: '/a-propos.html', budget: { requetes: 12, transfere: 198, js: 0, css: 99, images: 56 } },
   // 21 décembre 2026, Presse passe sur la table, sous la lampe : la photo du kit (39 Ko), puis les petites photos du fond (le bois, le
   // sous-bock, les deux cartes : 22 Ko) à la place de feuille.css, de feuille.js et des écrans qui arrivaient trop tôt. Mesuré : 13
   // requêtes, 206 Ko transférés (226 permis avant), JS 2,3 (« Copier », le film dans sa carte), CSS 104 (carton.css, commune), images 61

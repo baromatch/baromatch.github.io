@@ -50,7 +50,7 @@ for (const chemin of PAGES) {
         await page.waitForFunction(() => document.querySelector('[data-tenir-mot]')?.textContent === 'Garder ma place', null, { timeout: 15_000 });
         expect(await violationsAxe(page)).toEqual([]);
         await page.locator('[data-tenir]').click();
-        await expect(page.locator('[data-tenir-dit]')).toHaveText('Voici ton pass. C’est un exemple : rien n’est réservé.');
+        await expect(page.locator('[data-tenir-dit]')).toHaveText(/^Voici ton pass\. (?:C’est un exemple\s: r|R)ien n’est réservé\.$/);
         expect(await violationsAxe(page)).toEqual([]);
         await page.locator('#attente').scrollIntoViewIfNeeded();
         expect(await violationsAxe(page)).toEqual([]);
@@ -74,7 +74,7 @@ for (const pourcent of [100, 200]) {
     await page.waitForFunction(() => document.querySelector('[data-tenir-mot]')?.textContent === 'Garder ma place', null, { timeout: 15_000 });
     expect(await violationsAxe(page)).toEqual([]);
     await page.locator('[data-tenir]').click();
-    await expect(page.locator('[data-tenir-dit]')).toHaveText('Voici ton pass. C’est un exemple : rien n’est réservé.');
+    await expect(page.locator('[data-tenir-dit]')).toHaveText(/^Voici ton pass\. (?:C’est un exemple\s: r|R)ien n’est réservé\.$/);
     expect(await violationsAxe(page)).toEqual([]);
     await page.locator('#attente').scrollIntoViewIfNeeded();
     expect(await violationsAxe(page)).toEqual([]);

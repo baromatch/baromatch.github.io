@@ -217,14 +217,14 @@ export const planDeParis = ({ matchs, donnees, marque, chemin, maintenant, jour 
   const racine = chemin === '/' ? '' : '/';
   const versLaListe = attente ?? `${racine}#attente`;
   const essai = marque.appli?.ouverte ? '' : `<div class="essai-place">${titre(3, 'soir-etape3', T.etape3, '')}
-<p class="essai-place__texte">${e(T.essai.texte)}</p>
+<p class="essai-place__texte">${e(script ? T.essai.texte : T.essai.texteSansScript)}</p>
 <div class="tenir">
 ${script
     ? `<a class="tenir__btn" href="${versLaListe}" data-hold><span class="tenir__liq" aria-hidden="true"></span><span class="tenir__txt">${e(T.fiche.tenir)}</span><span class="tenir__ok" aria-hidden="true">${e(T.fiche.ok)}</span></a>
 <p class="tenir__note">${e(T.fiche.demo)}</p>
 <p class="tenir__suite" role="status" data-attente="${versLaListe}"></p>`
-    : `<a class="tenir__btn" href="${versLaListe}"><span class="tenir__txt">${e(T.fiche.tenirSansScript)}</span></a>
-<p class="tenir__note">${e(T.fiche.demo)}</p>`}
+    : `<a class="tenir__btn" href="/#demo"><span class="tenir__txt">${e(T.fiche.tenirSansScript)}</span></a>
+<p class="tenir__note">${e(T.fiche.essayerNote)}</p>`}
 </div>
 </div>
 `;

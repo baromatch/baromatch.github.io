@@ -3,7 +3,7 @@
    est visible, et les états qui dépendent de l'heure du visiteur : « Ce soir », « Demain à 21:00 », « Les matchs de
    21:00 ont commencé », et « Choisis ton match » quand le soir est passé et que le robot n'a pas encore écrit le
    suivant (une heure passée ne se dit jamais « ce soir »). Puis la semaine (aujourd'hui marqué, les jours passés
-   éteints), et le geste « Maintiens », qui allume ta place dans la salle (une démo : rien n'est réservé). */
+   éteints). */
 (function () {
 "use strict";
 var doc = document, calme = matchMedia("(prefers-reduced-motion: reduce)").matches, NB = " ", P = "Europe/Paris";
@@ -79,37 +79,5 @@ var auj = jourDe.format(Date.now());
   c.classList.toggle("est-passe", j < auj);
   c.classList.toggle("est-aujourdhui", j === auj);
 });
-
-/* Le geste : tenir 1,4 s remplit le bouton et allume ta place ; lâché avant, il se vide. Doigt, souris, barre
-   d'espace ou Entrée. « Réduire les animations » : un appui suffit. */
-var bouton = $("[data-maintiens]");
-if (bouton) {
-  var statut = $("[data-statut]"), mot = $(".tenir__mot", bouton), salle = $("[data-salle]"), tenu = false, attente = 0, cl = bouton.classList;
-  var fini = function () {
-    tenu = false; cl.remove("se-remplit"); cl.add("plein");
-    if (salle) salle.classList.add("est-gardee");
-    texte(statut, "Place gardée. Démo : rien n’est réservé.");
-    texte(mot, "Place gardée (démo)");
-  };
-  var commencer = function () {
-    if (tenu || cl.contains("plein")) return;
-    if (calme) return fini();
-    tenu = true; cl.add("se-remplit"); attente = setTimeout(fini, 1400);
-  };
-  var lacher = function (e) {
-    if (!tenu) return;
-    tenu = false; clearTimeout(attente); cl.remove("se-remplit");
-    if (!e || e.type !== "pointercancel") texte(statut, "Trop tôt. Maintiens jusqu’au bout.");
-  };
-  var touche = function (e) { return e.key === " " || e.key === "Enter"; };
-  bouton.addEventListener("pointerdown", function (e) {
-    if (e.pointerType === "mouse" && e.button) return;
-    e.preventDefault(); if (bouton.setPointerCapture) bouton.setPointerCapture(e.pointerId); commencer();
-  });
-  ["pointerup", "pointercancel", "lostpointercapture", "blur"].forEach(function (t) { bouton.addEventListener(t, lacher); });
-  bouton.addEventListener("contextmenu", function (e) { e.preventDefault(); });
-  bouton.addEventListener("keydown", function (e) { if (touche(e) && !e.repeat) { e.preventDefault(); commencer(); } });
-  bouton.addEventListener("keyup", function (e) { if (touche(e)) lacher(e); });
-}
 
 })();

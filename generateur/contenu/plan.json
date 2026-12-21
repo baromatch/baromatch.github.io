@@ -38,7 +38,8 @@
   "fiche": {
     "diffuse": "Diffuse ce soir",
     "tenir": "Maintiens pour garder ta place",
-    "tenirSansScript": "Garder ta place dans l’appli",
+    "tenirSansScript": "Essayer le geste",
+    "essayerNote": "Sur l’accueil, tu le fais toi-même, en démo. Pour de vrai, c’est dans l’appli.",
     "tenirNom": "Maintiens pour garder ta place, en démo",
     "ok": "Place gardée.",
     "demo": "Démo : rien n’est réservé. Pour de vrai, c’est dans l’appli.",
@@ -60,7 +61,8 @@
   },
   "essai": {
     "titre": "Maintiens à l’essai",
-    "texte": "Le geste de l’appli : tu maintiens, le verre monte, ta place est gardée."
+    "texte": "Le geste de l’appli : tu maintiens, le verre monte, ta place est gardée.",
+    "texteSansScript": "Dans l’appli, tu maintiens le bouton, et ta place est gardée."
   },
   "programme": "Le programme du soir, à faire défiler"
 }

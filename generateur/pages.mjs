@@ -21,7 +21,7 @@ import { carteDessinable, imageDeLaCarte, lignesDeLaCarte } from './partage.mjs'
 import { FEUILLE_DU_PLAN, planDeParis } from './plan.mjs';
 import { lienVersLArrondissement, pagesDesArrondissements, sectionDesArrondissements } from './quartiers.mjs';
 import { clubsDesPages } from './clubs.mjs';
-import { quandOuTableau } from './tableau.mjs';
+import { quandOuTableau, sousBockDuTableau, tableauPossible } from './tableau.mjs';
 import { TEXTES_SUIVRE, clubAvecBars, competitionAvecBars, lienDeLaCompetition, lienDuClub, sectionDesPagesSuivies } from './suivre.mjs';
 
 export const FENETRE_MS = 14 * JOUR_MS;
@@ -178,11 +178,14 @@ export const fabriquerLesPages = ({
     // jour dans le titre de la page. Comme les pages des clubs et des compétitions (suivre.mjs, barsDe).
     const ouRegarder = !passe && vivant && !match.statut && soirees.length > 0;
     const promesse = ouRegarder ? ' : où regarder le match' : '';
+    // Ce qu’est Baromatch, et l’action de la page, dans le premier écran (%attente% : la liste d’attente de la page, sinon celle de l’accueil).
+    const quoi = marque.appli?.ouverte ? `  <p class="regarder-quoi"><span class="regarder-quoi__texte">${e(textes.match.quoi)}</span></p>\n` : `  <p class="regarder-quoi"><span class="regarder-quoi__texte">${e(textes.match.quoi)}</span> <a class="regarder-quoi__bouton" href="%attente%">${e(textes.match.prevenir)}</a></p>\n`;
+    const avecLAttente = (corps) => corps.replace('%attente%', corps.includes('id="attente"') ? '#attente' : '/#attente');
     const enTete = `<header class="regarder-tete">
-${insignesDeLEnTete(match.domicile, match.exterieur)}  <p class="regarder-surtitre">${e(match.competition)}</p>
+${tableauPossible(match, { passe, maintenant }) && sousBockDuTableau(match) ? '' : insignesDeLEnTete(match.domicile, match.exterieur)}  <p class="regarder-surtitre">${e(match.competition)}</p>
   <h1 class="regarder-titre">${e(nom)}${promesse}</h1>
   <p class="regarder-affiche">${e(match.domicile.nom)} – ${e(match.exterieur.nom)}</p>
-${quandOuTableau(quand(match, { majuscule: true }), match, { passe, maintenant })}${match.heureConfirmee || passe ? '' : `  <p class="regarder-note">${e(textes.match.heureAConfirmer)}</p>\n`}${match.statut ? `  <p class="regarder-note"><strong>${e(textes.match[match.statut])}.</strong>${soirees.length ? ` ${e(textes.match.statutSuite)}` : ''}</p>\n` : ''}  ${blocDuMatch(match, { clubsSuivis, fichier: evenement })}
+${quandOuTableau(quand(match, { majuscule: true }), match, { passe, maintenant, objet: true })}${quoi}${match.heureConfirmee || passe ? '' : `  <p class="regarder-note">${e(textes.match.heureAConfirmer)}</p>\n`}${match.statut ? `  <p class="regarder-note"><strong>${e(textes.match[match.statut])}.</strong>${soirees.length ? ` ${e(textes.match.statutSuite)}` : ''}</p>\n` : ''}  ${blocDuMatch(match, { clubsSuivis, fichier: evenement })}
 </header>`;
 
     if (passe || !vivant) {
@@ -203,12 +206,12 @@ ${quandOuTableau(quand(match, { majuscule: true }), match, { passe, maintenant }
       ajouter({
         type: 'match', cle: match.slug, date: memoire.debut, memoire, chemin, indexable: false, titre: titrePage, description: desc,
         jsonld: [pageWeb({ chemin, titre: titrePage, description: desc }), filDAriane(etapes)],
-        corps: `${fil(etapes, { court: true })}
+        corps: avecLAttente(`${fil(etapes, { court: true })}
 ${enTete}
 <section class="regarder-section regarder-passe" aria-labelledby="titre-passe">
   <h2 id="titre-passe">${e(passe ? textes.match.passe : textes.match.plusAnnonce)}</h2>
   ${suite}
-</section>`,
+</section>`),
       });
       continue;
     }
@@ -261,6 +264,9 @@ ${places}  ${appelSurPlace(marque, textes, { bars: donnees.bars })}
   ${tuTiensUnBar(textes)}
   ${appelSurPlace(marque, textes, { bars: donnees.bars })}
 </section>`;
+    // Le plan de Paris ne s’affiche que s’il a de vrais bars à allumer pour ce match : sous un vrai match, jamais d’exemple
+    // allumé, et « aucun bar » ne se dit qu’une fois dans la page (la section dessous, avec son rendez-vous).
+    const avecLePlan = !match.statut && soirees.length > 0;
     // Le SportsEvent du match : seulement avec un stade connu (jsonld.mjs, evenementDuMatch) ; aujourd’hui, jamais.
     const sportif = evenementDuMatch(match);
     const clubs = `${match.domicile.court} et ${match.exterieur.court}`;
@@ -274,14 +280,14 @@ ${prochains.slice(0, 6).map((m) => `    ${ligneDeMatch(m, { avecPage: aUnePage(m
     ajouter({
       // Reporté ou annulé : la page reste lisible (pas de noindex forcé si des bars l’annonçaient), hors du plan du site.
       type: 'match', cle: match.slug, date: memoire.debut, memoire, chemin, indexable, horsPlan: Boolean(match.statut), titre: titrePage, description: desc,
-      barsNommes: soirees.map((s) => s.bar.id), evenement: evenement ? match : null, feuilles: [FEUILLE_DU_PLAN],
+      barsNommes: soirees.map((s) => s.bar.id), evenement: evenement ? match : null, feuilles: avecLePlan ? [FEUILLE_DU_PLAN] : [],
       partage: { sorte: 'match', match, soirees, maintenant },
       jsonld: [pageWeb({ chemin, titre: titrePage, description: desc, ...(sportif ? { mainEntity: { '@id': adresseDuMatch(match) } } : {}) }), filDAriane(etapes), ...(sportif ? [sportif] : []), ...soirees.map((s) => evenementDeLaSoiree(s, contenu, { matchDansLaPage: Boolean(sportif) }))],
-      corps: `${fil(etapes, { court: true })}
+      corps: avecLAttente(`${fil(etapes, { court: true })}
 ${enTete}
-${match.statut ? '' : `${planDeParis({ matchs: [match], donnees, marque, chemin, maintenant, fixe: true, script: false, aUnePage: () => false, attente: '#attente' })}\n`}${sectionBars}
+${avecLePlan ? `${planDeParis({ matchs: [match], donnees, marque, chemin, maintenant, fixe: true, script: false, aUnePage: () => false, attente: '#attente' })}\n` : ''}${sectionBars}
 ${sectionProchains}
-${commentCaMarche(textes, marque)}`,
+${commentCaMarche(textes, marque)}`),
     });
   }
 

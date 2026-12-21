@@ -442,3 +442,38 @@
 }
 .regarder-tete > .tableau + :is(p, div){ margin-top: 16px; }
 /* ===== Fin du tableau ===== */
+
+/* La page d’un match : son sous-bock, posé sur le panneau (generateur/sous-bock.mjs). Les deux disques du match y sont
+   dessinés une seule fois ; le jour est sur le bord, l’heure reste sur les volets. Il déborde du panneau, comme un objet
+   posé dessus, et ne bouge pas. */
+/* L’en-tête mesure sa propre largeur : un texte agrandi ou un écran étroit rend la place aux mots. */
+.regarder-tete{ container-type: inline-size; }
+.regarder-tete > .panneau--objet{ grid-template-columns: minmax(0, 1fr) auto; align-items: center; overflow: visible; margin-top: 30px; }
+.panneau--objet > .tableau__halos{ border-radius: inherit; }
+.panneau--objet > .regarder-quand{ grid-column: 1; }
+.panneau--objet > .tableau__heure{ grid-column: 1; }
+.panneau--objet > .sb{ --sb: clamp(116px, 34vw, 144px); grid-column: 2; grid-row: 1 / span 2; align-self: start; margin: -34px -6px 0 0; transform: rotate(6deg); }
+/* Une phrase longue garde la largeur du panneau : le sous-bock se pose à côté des volets, et déborde par le bas. */
+.regarder-tete > .panneau--objet-bas{ margin-top: 18px; margin-bottom: 34px; }
+.panneau--objet-bas > .regarder-quand{ grid-column: 1 / -1; }
+.panneau--objet-bas > .tableau__heure{ grid-row: 2; }
+.panneau--objet-bas > .sb{ grid-row: 2; align-self: center; margin: 0 -6px -48px 0; }
+@container (max-width: 19rem) {
+  .regarder-tete > .panneau--objet{ grid-template-columns: minmax(0, 1fr); margin-bottom: 0; }
+  .panneau--objet > .sb{ display: none; }
+}
+@container (min-width: 38rem) {
+  .regarder-tete > .panneau--objet{ grid-template-columns: minmax(0, 1fr) auto auto; margin-top: 44px; }
+  .panneau--objet > .regarder-quand{ grid-column: 1; }
+  .panneau--objet > .tableau__heure{ grid-column: 2; grid-row: 1; }
+  .panneau--objet > .sb{ --sb: 200px; grid-column: 3; grid-row: 1; align-self: center; margin: -52px 0 -40px 12px; }
+  .regarder-tete > .panneau--objet-bas{ margin-top: 44px; margin-bottom: 0; }
+}
+/* Le prochain coup d’envoi d’une page de quartier : le même panneau et son sous-bock, en tête de la liste. */
+.regarder-tete.regarder-prochain{ padding: 0 0 6px; border-bottom: 0; }
+.regarder-prochain > .panneau--objet{ margin-top: 22px; }
+/* Ce qu’est Baromatch, et l’action de la page, dans le premier écran d’une page de match. */
+.regarder-quoi{ display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; max-width: 44rem; margin: 18px 0 0; font-size: 1.0625rem; font-weight: 600; line-height: 1.35; }
+.regarder-quoi__texte{ flex: 1 1 15rem; }
+.regarder-quoi__bouton{ display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border-radius: 999px; background: var(--ambre); color: var(--nuit); font-weight: 800; text-decoration: none; }
+.regarder-quoi__bouton:hover{ background: #FFC163; color: var(--nuit); }

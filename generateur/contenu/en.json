@@ -144,6 +144,8 @@
     "descriptionSansBar": "The Champions League matches in Baromatch’s calendar for the next two weeks, with kick-off in Paris time. No Paris bar is listed for them yet."
   },
   "match": {
+    "quoi": "Baromatch is the app that finds you a bar in Paris showing your match, and holds your seat there.",
+    "prevenir": "Notify me",
     "titreH1": "{match}: where to watch it in Paris",
     "agenda": "Add to calendar",
     "titreBars": "Paris bars showing it",

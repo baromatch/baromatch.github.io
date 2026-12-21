@@ -272,15 +272,16 @@ ${villes.map((v) => `    ${ligneDeListe(e(remplir(textes.ville.titre, { ville: v
     scripts: [...(soirees.some((s) => placesDe(s)?.jusqua) ? [SCRIPT_DES_PLACES] : [])],
     feuilles: planDuSoir ? [FEUILLE_DU_PLAN] : [],
     jsonld: [pageWeb({ type: 'CollectionPage', chemin, titre: titrePage, description: desc }), filDAriane(etapes), ...listes.filter((l) => l.numberOfItems > 0)],
-    corps: `${fil(etapes)}
+    // %attente% : la liste d’attente de la page quand elle y est, sinon celle de l’accueil.
+    corps: ((c) => c.replace('%attente%', c.includes('id="attente"') ? '#attente' : '/#attente'))(`${fil(etapes)}
 <header class="regarder-tete">
   <h1 class="regarder-titre">${e(titreDuSoir)}</h1>
-${quandOuTableau(e(phraseDuTableau), premierAVenir, { maintenant, legende: COUP_D_ENVOI_DE_PARIS })}  <p class="regarder-chapeau">${e(sansAucunBar ? textes.premiersBars.ceSoirChapeau : avecBars.length ? t.chapeau : aVenirAvecBars.length ? t.chapeauProchainsSoirs : t.chapeauSansBar)}</p>
-</header>
+${quandOuTableau(e(phraseDuTableau), premierAVenir, { maintenant, legende: COUP_D_ENVOI_DE_PARIS, objet: true })}  <p class="regarder-chapeau">${e(sansAucunBar ? textes.premiersBars.ceSoirChapeau : avecBars.length ? t.chapeau : aVenirAvecBars.length ? t.chapeauProchainsSoirs : t.chapeauSansBar)}</p>
+${marque.appli?.ouverte ? '' : `  <p class="regarder-quoi"><span class="regarder-quoi__texte">${e(textes.match.quoi)}</span> <a class="regarder-quoi__bouton" href="%attente%">${e(textes.match.prevenir)}</a></p>\n`}</header>
 ${planDuSoir}${sectionDuSoir}
 ${sansAucunBar ? `${enAttenteDesBars(marque, textes, { guide: true, bars: donnees.bars })}\n` : ''}${sectionSoirsAuBar}${sectionProchains}
 ${sectionVilles}
-${appelDuBas}${commentCaMarche(textes, marque)}`,
+${appelDuBas}${commentCaMarche(textes, marque)}`),
   };
   return { ...p, carte, ...(image ? { imageDePartage: image } : {}), contenu: page({ cadre, marque, avecPresse, ...p, image }) };
 };

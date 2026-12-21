@@ -94,6 +94,8 @@
     "food": "De quoi manger"
   },
   "match": {
+    "quoi": "Baromatch, c’est l’appli qui te trouve à Paris un bar qui passe ton match, et t’y garde une place.",
+    "prevenir": "Me prévenir",
     "titreBars": "Où le regarder",
     "sansBar": "Pas encore de bar pour ce match sur Baromatch",
     "tuTiensUnBar": "Tu tiens un bar ?",

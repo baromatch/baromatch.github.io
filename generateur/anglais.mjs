@@ -24,7 +24,7 @@ import { cheminDuFichierDuMatch } from './agenda.mjs';
 import { ENVOI_DE_LA_LISTE } from './attente.mjs';
 import { DOSSIER_GENERATEUR } from './contenu.mjs';
 import { DUREE_MATCH_MS, JOUR_MS } from './donnees.mjs';
-import { quandOuTableau } from './tableau.mjs';
+import { quandOuTableau, sousBockDuTableau, tableauPossible } from './tableau.mjs';
 import { insignesDeLEnTete, insignesDuMatch, ligneDeListe, page } from './gabarits.mjs';
 import { jourDeParis } from './heure.mjs';
 import { adresseDe, cheminDuBar, debutDe, filDAriane, IMAGE, listeDesBars, pageWeb } from './jsonld.mjs';
@@ -248,9 +248,9 @@ ${etapes.map((etape) => `    <li><strong>${e(etape.titre)}</strong> ${e(etape.te
     const prochains = donnees.matchs.filter((m) => m.slug !== match.slug && m.debut > Math.max(match.debut, maintenant - DUREE_MATCH_MS) && enCoursOuAVenir(m)
       && [m.domicile.cle, m.exterieur.cle].some((cle) => clubs.includes(cle))).sort((a, b) => a.debut - b.debut);
     const enTete = `<header class="regarder-tete">
-${insignesDeLEnTete(match.domicile, match.exterieur)}  <p class="regarder-surtitre">${e(competition)}</p>
+${tableauPossible(match, { passe: !vivant || passe, maintenant }) && sousBockDuTableau(match, 'en') ? '' : insignesDeLEnTete(match.domicile, match.exterieur)}  <p class="regarder-surtitre">${e(competition)}</p>
   <h1 class="regarder-titre">${e(vivant ? remplir(t.match.titreH1, { match: nom }) : nom)}</h1>
-${quandOuTableau(temps(match), match, { langue: 'en', passe: !vivant || passe, maintenant })}${vivant && match.heureConfirmee ? `  <p class="regarder-note">${e(remplir(t.quand.royaumeUni, { heure: heureALAnglaise(match.debut, 'Europe/London') }))}</p>\n` : ''}${vivant && !match.heureConfirmee ? `  <p class="regarder-note">${e(t.match.heureAConfirmer)}</p>\n` : ''}${vivant && match.statut ? `  <p class="regarder-note"><strong>${e(t.match[match.statut])}.</strong> ${e(t.match.statutSuite)}</p>\n` : ''}${vivant && fr.evenement ? `  <div class="regarder-agenda">
+${quandOuTableau(temps(match), match, { langue: 'en', passe: !vivant || passe, maintenant, objet: true })}${vivant && !ouverte ? `  <p class="regarder-quoi"><span class="regarder-quoi__texte">${e(t.match.quoi)}</span> <a class="regarder-quoi__bouton" href="#attente">${e(t.match.prevenir)}</a></p>\n` : ''}${vivant && match.heureConfirmee ? `  <p class="regarder-note">${e(remplir(t.quand.royaumeUni, { heure: heureALAnglaise(match.debut, 'Europe/London') }))}</p>\n` : ''}${vivant && !match.heureConfirmee ? `  <p class="regarder-note">${e(t.match.heureAConfirmer)}</p>\n` : ''}${vivant && match.statut ? `  <p class="regarder-note"><strong>${e(t.match[match.statut])}.</strong> ${e(t.match.statutSuite)}</p>\n` : ''}${vivant && fr.evenement ? `  <div class="regarder-agenda">
     <a class="regarder-agenda__bouton" href="${cheminDuFichierDuMatch(match)}" type="text/calendar">${e(t.match.agenda)}</a>
   </div>\n` : ''}${vivant ? `${noteDeLAppli}\n` : ''}</header>`;
 

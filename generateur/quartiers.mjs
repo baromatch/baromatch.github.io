@@ -22,6 +22,7 @@ import { DUREE_MATCH_MS, JOUR_MS } from './donnees.mjs';
 import { appel, carteDuBar, enAttenteDesBars, fil, insignesDuMatch, ligneDeListe, ligneDeMatch, quand, statutDuMatch, tuTiensUnBar } from './gabarits.mjs';
 import { jourDeParis } from './heure.mjs';
 import { ancreDeLaSoiree, cheminDeLaVille, cheminDuBar, cheminDuMatch, filDAriane, listeDesBars, pageWeb } from './jsonld.mjs';
+import { tableau, tableauPossible } from './tableau.mjs';
 import { accorder, capitale, echapper as e } from './texte.mjs';
 
 export const TEXTES_QUARTIERS = JSON.parse(readFileSync(path.join(DOSSIER_GENERATEUR, 'contenu', 'quartiers.json'), 'utf8'));
@@ -141,7 +142,13 @@ ${bars.length ? `  <ul class="regarder-cartes">
       `${quand(s.match, { majuscule: true })} · ${e(s.match.competition)}${statutDuMatch(s.match, textes)} · <a href="${cheminDuBar(s.bar)}#${ancreDeLaSoiree(s.match)}">${e(s.bar.nom)}</a>`,
       insignesDuMatch(s.match))}`;
     const ligneDAutre = (m) => `    ${ligneDeMatch(m, { avecPage: aUnePage(m), suite: statutDuMatch(m, textes) })}`;
-    const listeDesAutres = autres.length ? `  <ul class="regarder-matchs">\n${autres.map(ligneDAutre).join('\n')}\n  </ul>` : '';
+    // Sans bar, le premier match à venir est posé en objet : son panneau, ses volets, son sous-bock. La liste donne la suite.
+    // Le jour est écrit sans balise <time> : une virgule ne doit pas pouvoir passer seule à la ligne après lui.
+    const premier = autres[0] && tableauPossible(autres[0], { maintenant }) ? autres[0] : null;
+    const suivants = premier ? autres.slice(1) : autres;
+    const nomDuPremier = premier ? (aUnePage(premier) ? `<a href="${cheminDuMatch(premier)}">${e(nomCourt(premier))}</a>` : e(nomCourt(premier))) : '';
+    const objetDuPremier = premier ? `  <div class="regarder-tete regarder-prochain">\n${tableau({ phrase: remplir(e(t.prochain), { match: nomDuPremier, quand: quand(premier).replace(/<\/?time[^>]*>/g, ''), competition: e(premier.competition) }), match: premier, objet: true })}  </div>\n` : '';
+    const listeDesAutres = `${objetDuPremier}${suivants.length ? `  <ul class="regarder-matchs">\n${suivants.map(ligneDAutre).join('\n')}\n  </ul>` : ''}`;
     const sectionSemaine = `<section class="regarder-section" aria-labelledby="titre-semaine">
   <h2 id="titre-semaine">${e(remplir(bars.length ? t.titreSemaineAvecBars : t.titreSemaine, v))}</h2>
 ${bars.length

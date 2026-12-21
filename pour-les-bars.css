@@ -390,3 +390,30 @@
 .veillee__dits::after{ content: attr(data-max); grid-area: 1 / 1; visibility: hidden; font-size: 0.9375rem; font-weight: 600; line-height: 1.35; font-variant-numeric: tabular-nums; }
 /* Le tableau est de nuit (le jour redéfinit le verre pour le clair) : ses boutons et sa légende gardent le verre de la nuit. */
 .tableau--bars{ --verre: rgba(255, 255, 255, 0.07); --verre-fort: rgba(255, 255, 255, 0.10); --verre-bord: rgba(255, 255, 255, 0.14); --verre-bord-fort: rgba(255, 255, 255, 0.22); }
+/* La porte et la Console, dans la main du patron : deux vrais écrans de démonstration, chacun dans son cadre, penchés
+   comme des objets posés (une perspective fixe, rien ne bouge seul). Le scan se joue sans script : la case cochée fait
+   monter l’écran « C’est bon » (opacity et transform seulement). Dessous, la réponse au fan qui ne vient pas. */
+.outils__grille{ display: grid; gap: 44px; margin-top: 30px; }
+.outil{ position: relative; display: grid; gap: 22px; align-items: center; }
+.outil__case{ position: absolute; top: 0; left: 0; width: 1px; height: 1px; margin: 0; opacity: 0; }
+.outil__cadre{ position: relative; margin: 0; padding: 8px; border-radius: 30px; background: #151722; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 26px 48px -18px rgba(10, 11, 16, 0.55); }
+.outil__cadre--porte{ justify-self: center; width: min(230px, 62vw); transform: perspective(900px) rotateY(12deg) rotateX(4deg) rotate(-1.5deg); }
+.outil__cadre--console{ padding: 6px; border-radius: 18px; transform: perspective(1100px) rotateY(-8deg) rotateX(3deg); }
+.outil__cadre img{ display: block; width: 100%; height: auto; border-radius: 22px; }
+.outil__cadre--console img{ border-radius: 12px; }
+.outil__ecran{ position: relative; display: block; overflow: hidden; border-radius: 22px; }
+.outil__apres{ position: absolute; inset: 0; opacity: 0; transform: translateY(24px); transition: opacity 0.2s linear, transform 0.42s cubic-bezier(0.22, 1.3, 0.42, 1); }
+.outil__case:checked ~ .outil__cadre .outil__apres{ opacity: 1; transform: none; }
+.outil__demo{ position: absolute; top: -12px; right: 14px; z-index: 1; padding: 3px 10px; border-radius: 999px; background: #0A0B10; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32); color: #F7F7F9; font-size: 0.75rem; font-weight: 700; line-height: 1.5; white-space: nowrap; }
+.outil__titre{ margin: 0 0 6px; font-size: 1.375rem; font-weight: 800; line-height: 1.15; }
+.outil__mots p{ margin: 0; max-width: 30em; }
+.outil__bouton{ display: inline-flex; align-items: center; min-height: 48px; margin-top: 14px; padding: 0 22px; border: 2px solid currentColor; border-radius: 999px; font-weight: 800; cursor: pointer; }
+.outil__retour, .outil__case:checked ~ .outil__mots .outil__avant{ display: none; }
+.outil__case:checked ~ .outil__mots .outil__retour{ display: inline; }
+.outil__case:focus-visible ~ .outil__mots .outil__bouton{ outline: 3px solid var(--focus, currentColor); outline-offset: 3px; }
+.outils__absents{ max-width: 46rem; margin: 40px 0 0; padding: 16px 18px; border-left: 3px solid currentColor; border-radius: 0 12px 12px 0; background: var(--fond-releve, rgba(255, 255, 255, 0.06)); }
+@media (min-width: 60em) {
+.outils__grille{ grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); align-items: start; gap: 56px; }
+.outil:first-child{ grid-template-columns: auto minmax(0, 1fr); gap: 32px; }
+}
+@media (prefers-reduced-motion: reduce) { .outil__apres{ transform: none; transition: opacity 0.15s linear; } }

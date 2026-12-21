@@ -17,6 +17,7 @@ import { DOSSIER_GENERATEUR, RACINE } from './contenu.mjs';
 import { insigne } from './insigne.mjs';
 import { pagesEcritesALaMain } from './mesure.mjs';
 import { echapper as e } from './texte.mjs';
+import { sousBockDeMarque } from './sous-bock.mjs';
 
 const lire = (fichier) => readFileSync(path.join(DOSSIER_GENERATEUR, 'contenu', fichier), 'utf8');
 const lireJson = (fichier) => JSON.parse(lire(fichier));
@@ -102,13 +103,17 @@ export const pied = (cadre, { marque, chemin = '', avecPresse = true, langue = '
   const etat = t.etat[marque.appli?.ouverte ? 'ouverte' : 'fermee'];
   const x = marque.profils?.x;
   const clubs = `<ul class="pied__clubs">\n${cadre.clubs.map((c) => `<li>${lien(`/matchs/club/${c.cle}/`, `${insigneDuPied(c)}${e(c.nom)}`, chemin, 'pied__club')}</li>`).join('\n')}\n</ul>`;
+  // Un pli : fermé au téléphone (le pied tient sur un écran), ouvert d’office sur un grand écran (styles.css).
+  const pli = (titre, contenu) => `<details class="pied__pli">\n<summary>${e(titre)}</summary>\n${contenu}\n</details>`;
   return `<footer class="pied page"${langue === 'en' ? ' lang="fr"' : ''}>${langue === 'en' ? `
 <p class="pied__langue" lang="en">${e(t.langue)}</p>` : ''}
 <div class="pied__tete">
+<div class="pied__signe">
+${sousBockDeMarque('sb-pied')}
 <div>
-<div class="pied__marque">${cadre.verre}<span>${e(marque.nom)}</span></div>
 <p class="pied__slogan">${e(marque.slogan)}</p>${etat ? `
 <p class="pied__etat">${e(etat)}</p>` : ''}
+</div>
 </div>
 <div class="pied__contact">
 <ul>
@@ -121,9 +126,9 @@ ${androidOuvert(marque) ? '' : `<li>${lien('/testeurs-android.html', e(t.testeur
 <nav class="pied__plan" aria-label="${e(t.plan)}">
 ${colonne(t.matchs, liste([['/ce-soir/', m.ceSoir], ['/matchs/', m.semaine], ['/agenda/', t.agenda]]))}
 ${colonne(t.clubs, clubs)}
-${colonne(t.competitions, liste(cadre.competitions.map((c) => [`/matchs/competition/${c.cle}/`, c.nom])))}
-${colonne(t.villes, liste([...cadre.villes.map((v) => [`/regarder-le-match/${v.cle}/`, v.nom]), ['/regarder-le-match/', t.toutesLesVilles]]))}
-${colonne(t.baromatch, liste([
+${pli(t.competitions, liste(cadre.competitions.map((c) => [`/matchs/competition/${c.cle}/`, c.nom])))}
+${pli(t.villes, liste([...cadre.villes.map((v) => [`/regarder-le-match/${v.cle}/`, v.nom]), ['/regarder-le-match/', t.toutesLesVilles]]))}
+${pli(t.baromatch, liste([
     ['/pour-les-bars.html', m.bars],
     ['/a-propos.html', m.aPropos],
     ...(avecPresse ? [['/presse.html', t.presse]] : []),

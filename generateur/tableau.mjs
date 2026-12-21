@@ -10,6 +10,7 @@
 // générées ») : feuille.css n’est pas chargée par les pages générées.
 import { heureDeParis } from './heure.mjs';
 import { clubDuDisque, dessinDe } from './insigne.mjs';
+import { sousBockDuMatch } from './sous-bock.mjs';
 
 const LEGENDE_DE_L_HEURE = { fr: 'Heure de Paris', en: 'Kick-off · Paris time' };
 // « Ce soir » : la phrase nomme le match que les volets chronomètrent ; la légende ne dit pas « prochain » (la page peut être
@@ -63,13 +64,20 @@ const sansLHeure = (phrase, match, langue) => {
 
 // Le tableau : phrase = le HTML de la phrase vraie de la page (il remplace le paragraphe « regarder-quand » de l’en-tête, qui
 // garde sa classe : la phrase est lue telle quelle) ; match = le match dont on annonce le coup d’envoi.
-export const tableau = ({ phrase, match, langue = 'fr', legende = LEGENDE_DE_L_HEURE[langue] }) => `  <div class="tableau panneau">
+// objet : la page d’un match pose son sous-bock sur le panneau (ses deux disques, une seule fois dans la page).
+export const sousBockDuTableau = (match, langue = 'fr') => sousBockDuMatch(match, { a: couleurVive(match.domicile), b: couleurVive(match.exterieur), langue, classe: 'sb--panneau' });
+export const tableau = ({ phrase, match, langue = 'fr', legende = LEGENDE_DE_L_HEURE[langue], objet = false }) => {
+  const sousBock = objet ? sousBockDuTableau(match, langue) : '';
+  // Une phrase longue (la page d’un club, d’une compétition, « Ce soir ») garde toute la largeur : le sous-bock se pose à côté des volets.
+  const longue = phrase.replace(/<[^>]*>/g, '').length > 30;
+  return `  <div class="tableau panneau${sousBock ? ` panneau--objet${longue ? ' panneau--objet-bas' : ''}` : ''}">
 ${halos(match) ? `    ${halos(match)}\n` : ''}    <p class="regarder-quand">${sansLHeure(phrase, match, langue)}</p>
     <div class="tableau__heure">${volets(heureDeParis(match.debut))}<p class="tableau__lieu">${legende}</p></div>
-  </div>
+${sousBock ? `    ${sousBock}\n` : ''}  </div>
 `;
+};
 
 // La phrase vraie d’un en-tête : sur le tableau quand le match le permet, sinon sur le papier (le paragraphe d’avant).
-export const quandOuTableau = (phrase, match, { langue = 'fr', passe = false, maintenant, legende } = {}) => (tableauPossible(match, { passe, maintenant })
-  ? tableau({ phrase, match, langue, ...(legende ? { legende } : {}) })
+export const quandOuTableau = (phrase, match, { langue = 'fr', passe = false, maintenant, legende, objet = false } = {}) => (tableauPossible(match, { passe, maintenant })
+  ? tableau({ phrase, match, langue, objet, ...(legende ? { legende } : {}) })
   : `  <p class="regarder-quand">${phrase}</p>\n`);

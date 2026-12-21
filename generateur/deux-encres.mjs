@@ -201,6 +201,6 @@ export const afficheDuMatch = (match, { niveau = 'span', jours = 7, classe = '',
   const anneau = eclipse ? `<svg class="anneau" viewBox="-100 -100 200 200" focusable="false"><circle r="96" fill="#0A0B10"/><g fill="none" stroke-width="7"><path d="M0-96A96 96 0 0 0 0 96" stroke="${vive(p.a)}"/><path d="M0-96A96 96 0 0 1 0 96" stroke="${vive(p.b)}"/></g></svg>` : '';
   return `<${niveau === 'span' ? 'span' : 'div'} class="${['belle', jours !== null && classeDuJour(jours), noms.some((v) => v.lignes.length > 1) && 'belle--serree', noms.some((v) => v.large > LONG) && 'belle--longue', classe].filter(Boolean).join(' ')}">`
     + `<span class="tirage" aria-hidden="true">${plaque('a', p.a, da)}${plaque('b', p.b, db)}<span class="croisee"><svg viewBox="-1 -1 2 2" focusable="false"><circle r="1" fill="${milieu}"/></svg></span>${anneau}${chiffres}</span>`
-    + `<${niveau} class="belle__noms${niveau === 'h1' ? ' regarder-titre' : ''}">${nom(noms[0])}<span class="visuellement-cache"> – </span>${nom(noms[1])}${suite ? `<span class="visuellement-cache">${e(suite)}</span>` : ''}</${niveau}>`
+    + `<${niveau} class="belle__noms${niveau === 'h1' ? ' regarder-titre' : ''}">${nom(noms[0])}<span class="visuellement-cache">${langue === 'en' ? ' v ' : ' – '}</span>${nom(noms[1])}${suite ? `<span class="visuellement-cache">${e(suite)}</span>` : ''}</${niveau}>`
     + `</${niveau === 'span' ? 'span' : 'div'}>`;
 };

@@ -3,7 +3,8 @@
    bar-du-lien.css). Le script de tête pose la classe du visage sur <html> avant le premier affichage ; les autres ne s’affichent
    pas. Le même monde partout : un carton posé sur la table, puis une feuille. */
 .visages { position: relative; z-index: 0; display: flow-root; }
-:is(.est-tablee, .est-demande) .visages { min-height: calc(100vh - var(--tete)); min-height: calc(100svh - var(--tete)); }
+/* Le pied reste sous l’écran pendant la lecture : la carte et la feuille arrivent sans rien pousser de ce qu’on voit. */
+:is(.est-tablee, .est-demande) .visages { min-height: 100vh; min-height: 100svh; }
 .visages > div { display: none; }
 html:not(.est-tablee, .est-demande, .est-bar) .perdu__introuvable, .est-tablee .invitation, .est-demande .demande, .est-bar .bar-lien { display: block; }
 .visages [hidden]:not(#bar-lien) { display: none !important; }
@@ -72,8 +73,8 @@ html:not([data-tablee], [data-demande]) .pose :is(.tablee__etat, .demande__etat)
 .tablee__vote p { margin: 14px 0 0; color: var(--texte-doux); line-height: 1.42; }
 .tablee__vote .tablee__vote-match { margin: 0; }
 .tablee__vote-match strong { display: block; color: #14151F; font-size: 1.25rem; font-weight: 750; line-height: 1.2; letter-spacing: -0.015em; overflow-wrap: anywhere; }
-.tablee__vote-liste { margin: 16px -10px 0; padding: 0; border-bottom: 1.5px solid #14151F; list-style: none; }
-.tablee__vote-bar { display: grid; gap: 4px; width: 100%; min-height: 64px; padding: 13px 10px 12px; border: 0; border-top: 1.5px solid #14151F; border-radius: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.tablee__vote-liste { margin: 16px -20px 0; padding: 0; border-bottom: 1.5px solid #14151F; list-style: none; }
+.tablee__vote-bar { display: grid; gap: 4px; width: 100%; min-height: 64px; padding: 13px 20px 12px; border: 0; border-top: 1.5px solid #14151F; border-radius: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .tablee__vote-bar span { display: block; overflow-wrap: anywhere; }
 .tablee__vote-nom { font-size: 1.75rem; line-height: 0.96; }
 .tablee__vote-bar:hover .tablee__vote-nom { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }

@@ -8,6 +8,17 @@
 // L’adresse partagée est l’adresse canonique de la page, telle quelle, sans aucun paramètre ; rien n’est envoyé
 // ailleurs, rien n’est gardé.
 (() => {
+  // « Imprimer l’affiche de ce match » (la page d’un match) : l’affiche seule, sur une feuille (deux-encres.css).
+  const imprimer = document.querySelector('[data-imprimer]');
+  if (imprimer) {
+    imprimer.addEventListener('click', () => {
+      const { classList } = document.documentElement;
+      classList.add('imprime-l-affiche');
+      window.addEventListener('afterprint', () => classList.remove('imprime-l-affiche'), { once: true });
+      window.print();
+    });
+  }
+
   const bloc = document.querySelector('.partage');
   if (!bloc) return;
   const { titre, adresse, copie, echec } = bloc.dataset;

@@ -101,35 +101,75 @@ test('au coup d’envoi, l’anneau : une moitié par club ; sans l’option, il
   expect(html).toMatch(/^<span class="belle">/);
 });
 
-// « Imprimer l’affiche de ce match » : le bouton (posé par la page d’un match) appelle l’impression avec l’affiche seule ; une seule
-// feuille en A4 et en A3, les deux noms, l’heure, « Ici. », le jour, et rien d’autre de la page ; après, la page redevient elle-même.
-test('l’affiche seule s’imprime sur une feuille, en A4 et en A3, puis la page redevient elle-même', async ({ page }) => {
-  const lens = club('Lens', 'rc-lens'); const psg = club('PSG', 'paris-saint-germain');
-  const affiche = afficheDuMatch(match(lens, psg), { niveau: 'h1', jours: null, eclipse: true, classe: 'belle--couchee belle--imprime' });
+// « 20 » sur « 45 » s’est lu comme un score : l’heure porte son signe, partout où elle s’imprime.
+test('l’heure se lit comme une heure : « 20 h 45 » en français, « 8:45 pm » en anglais, midi et minuit compris ; sans heure, aucun signe', () => {
+  const [lens, psg] = [club('Lens', 'rc-lens'), club('PSG', 'paris-saint-germain')];
+  const mots = (iso, options, plus) => {
+    const html = afficheDuMatch({ ...match(lens, psg, plus), debut: Date.parse(iso) }, options);
+    return [...html.match(/<svg class="heure[\s\S]*?<\/svg>/)[0].matchAll(/<g fill="#F6EEDD"[^>]*>([\s\S]*?)<\/g>/g)].flatMap((g) => [...g[1].matchAll(/>([^<]+)<\/text>/g)].map((x) => x[1]));
+  };
+  expect(mots('2027-01-03T19:45:00Z')).toEqual(['20', '45', 'h']);
+  expect(mots('2026-12-26T12:30:00Z')).toEqual(['13', '30', 'h']);
+  expect(mots('2027-01-03T19:45:00Z', { langue: 'en' })).toEqual(['8:45', 'pm']);
+  expect(mots('2027-01-03T11:00:00Z', { langue: 'en' })).toEqual(['12:00', 'pm']);
+  expect(mots('2027-01-02T23:15:00Z', { langue: 'en' })).toEqual(['12:15', 'am']);
+  expect(mots('2027-01-03T10:00:00Z', { langue: 'en' })).toEqual(['11:00', 'am']);
+  expect(mots('2027-01-03T19:45:00Z', {}, { heureConfirmee: false })).toEqual(['3', 'janv.']);
+  expect(mots('2027-01-03T19:45:00Z', { langue: 'en' }, { heureConfirmee: false })).toEqual(['3', 'Jan']);
+});
+
+// L’encre des noms et celle de l’heure, mesurées sur l’image : les noms en rouge, épaissis de l’air qu’on leur veut, l’heure (et
+// l’anneau du coup d’envoi) en bleu ; un pixel des deux couleurs serait un nom qui touche.
+// Des affiches, seules sur une page, avec une feuille d’essai (posée par le script : la politique de sécurité refuse un <style>).
+const poser = async (page, affiches, feuille) => {
   await page.goto('/404.html');
-  await page.setContent(`<!doctype html><html lang="fr" class="jour"><head><base href="${new URL(page.url()).origin}/"><meta charset="utf-8"><title>Essai</title><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/carton.css"><link rel="stylesheet" href="/deux-encres.css"></head><body class="carton p-match"><header class="entete"><a href="/">Accueil</a></header><main>${plancheDesTrames(affiche)}<section class="scene j7">${affiche}<p class="scene__quand">Dimanche 3 janvier à 20:45</p><p>La phrase de la page</p></section><div class="feuille"><h2>Un chapitre</h2><button type="button" data-imprimer>Imprimer l’affiche de ce match</button></div></main><script src="/partage.js"></script></body></html>`);
-  await page.evaluate(() => { window.imprime = 0; window.print = () => { window.imprime += 1; }; });
-  const imprimer = async () => { await page.getByRole('button', { name: 'Imprimer l’affiche de ce match' }).click(); await expect(page.locator('html')).toHaveClass(/imprime-l-affiche/); };
-  for (const [i, format] of ['A4', 'A3'].entries()) {
-    await imprimer();
-    expect(await page.evaluate(() => window.imprime)).toBe(i + 1);
-    const pdf = (await page.pdf({ format })).toString('latin1');
-    expect(pdf.match(/\/Type\s*\/Page(?!s)/g), format).toHaveLength(1);
-    // Imprimée (« afterprint »), la page redevient elle-même.
-    await expect(page.locator('html')).not.toHaveClass(/imprime-l-affiche/);
-  }
-  await imprimer();
-  await page.emulateMedia({ media: 'print' });
-  await page.setViewportSize({ width: 718, height: 1047 }); // une feuille A4, marges de 10 mm déduites
-  const vus = await page.evaluate(() => [...document.querySelectorAll('header a, .scene > p, h2, button, .nom, .belle')].filter((x) => getComputedStyle(x).visibility === 'visible').map((x) => x.className || x.tagName));
-  expect(vus).toEqual(['belle belle--couchee belle--imprime', expect.stringMatching(/^nom nom--a/), expect.stringMatching(/^nom nom--b/), 'scene__quand']);
-  const boite = await page.locator('.belle').boundingBox();
-  expect([Math.round(boite.x), Math.round(boite.y), Math.round(boite.width)]).toEqual([0, 0, 718]);
-  const quand = await page.locator('.scene__quand').evaluate((x) => ({ haut: x.getBoundingClientRect().top, bas: x.getBoundingClientRect().bottom, ici: getComputedStyle(x, '::before').content }));
-  expect(quand.haut).toBeGreaterThanOrEqual(boite.y + boite.height);
-  expect(quand.bas).toBeLessThanOrEqual(1047);
-  expect(quand.ici).toBe('"Ici."');
-  // Le match commencé (l’éclipse) : l’affiche imprimée garde ses deux encres.
-  await page.locator('.scene').evaluate((x) => x.classList.add('eclipse'));
-  expect(await page.locator('.plaque--a').evaluate((x) => getComputedStyle(x).opacity)).toBe('1');
+  await page.setContent(`<!doctype html><html lang="fr"><head><base href="${new URL(page.url()).origin}/"><meta charset="utf-8"><title>Essai</title><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/deux-encres.css"></head><body>${affiches.map((h) => `<div class="essai">${h}</div>`).join('')}</body></html>`, { waitUntil: 'load' });
+  await page.evaluate((texte) => { const f = new CSSStyleSheet(); f.replaceSync(texte); document.adoptedStyleSheets = [f]; return document.fonts.ready.then(() => {}); }, feuille);
+};
+const NOMS_LONGS = [['Brighton & Hove Albion', 'Nottingham Forest'], ['Nottingham Forest', 'Brighton & Hove Albion'], ['Coventry City', 'Leeds United'], ['Borussia Mönchengladbach', 'Wolverhampton Wanderers'], ['La Saint-Pierre de Milizac', 'Voltigeurs de Châteaubriant'], ['Lens', 'PSG'], ['OL', 'Olympique Lyonnais Féminin']];
+const HEURES = ['2026-12-26T12:30:00Z', '2026-12-26T19:00:00Z', '2026-12-26T10:00:00Z'];
+for (const [forme, largeur, ecran] of [['debout', 220, 1000], ['couchée', 640, 1400]]) {
+  test(`un nom, même long, ne touche jamais l’heure ni l’anneau du coup d’envoi : affiche ${forme}, en français et en anglais`, async ({ page }) => {
+    const affiches = ['fr', 'en'].flatMap((langue) => ['', 'belle--eclipse'].flatMap((etat) => NOMS_LONGS.map(([a, b], i) => afficheDuMatch({ ...match(club(a), club(b)), debut: Date.parse(HEURES[i % HEURES.length]) }, { langue, eclipse: true, classe: `${forme === 'debout' ? 'belle--petite' : 'belle--couchee'} ${etat}` }))));
+    await page.setViewportSize({ width: ecran, height: 900 });
+    await poser(page, affiches, `body { background: #000; } .essai { width: ${largeur}px; float: left; margin: 0 6px 6px 0; }
+      .plaque, .croisee, .belle::after, .tirage::after { display: none !important; } .belle, .tirage { background: #000 !important; box-shadow: none !important; } .anneau circle { display: none; } .anneau { filter: none !important; }
+      .belle__noms { mix-blend-mode: lighten; } .nom { color: #F00 !important; -webkit-text-stroke: 1.2cqi #F00; } .heure g { fill: #00F; } .anneau path { stroke: #00F; }`);
+    const image = (await page.screenshot({ fullPage: true })).toString('base64');
+    const cadres = await page.evaluate(() => [...document.querySelectorAll('.belle')].map((x) => { const r = x.getBoundingClientRect(); return { x: Math.round(r.x + scrollX), y: Math.round(r.y + scrollY), l: Math.round(r.width), h: Math.round(r.height), nom: x.querySelector('.belle__noms').textContent.replace(/\s+/g, ' '), classe: x.className }; }));
+    const vus = await page.evaluate(async ([png, liste]) => {
+      const bitmap = await createImageBitmap(new Blob([Uint8Array.from(atob(png), (c) => c.charCodeAt(0))], { type: 'image/png' }));
+      const toile = Object.assign(document.createElement('canvas'), { width: bitmap.width, height: bitmap.height }).getContext('2d');
+      toile.drawImage(bitmap, 0, 0);
+      return liste.map(({ x, y, l, h }) => {
+        const { data } = toile.getImageData(x, y, l, h);
+        const compte = { noms: 0, heure: 0, deux: 0 };
+        for (let i = 0; i < data.length; i += 4) { const [r, b] = [data[i] > 110, data[i + 2] > 110]; if (r && b) compte.deux += 1; else if (r) compte.noms += 1; else if (b) compte.heure += 1; }
+        return compte;
+      });
+    }, [image, cadres]);
+    expect(cadres).toHaveLength(affiches.length);
+    cadres.forEach((cadre, i) => {
+      expect(vus[i].noms, `${cadre.nom} : les noms sont là`).toBeGreaterThan(200);
+      expect(vus[i].heure, `${cadre.nom} : l’heure est là`).toBeGreaterThan(200);
+      expect(vus[i].deux, `${cadre.nom}, ${cadre.classe} : un nom touche l’heure`).toBeLessThanOrEqual(3);
+    });
+  });
+}
+
+test('couchée, chaque nom reste sur l’encre de son club, quel que soit le jour', async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 900 });
+  const jours = [0, 1, 3, 7, 14];
+  await poser(page, jours.flatMap((j) => NOMS_LONGS.map(([a, b]) => afficheDuMatch(match(club(a), club(b)), { jours: j, classe: 'belle--couchee' }))), '.essai { width: 640px; }');
+  const fautes = await page.evaluate(() => [...document.querySelectorAll('.belle')].flatMap((affiche) => ['a', 'b'].flatMap((cote) => {
+    const disque = affiche.querySelector(`.plaque--${cote}`).getBoundingClientRect();
+    const [cx, cy, r] = [disque.x + disque.width / 2, disque.y + disque.height / 2, disque.width / 2];
+    // Ce que couvrent les lettres : du haut d’une capitale (0,07 du corps sous le haut de la ligne) à la ligne de base (0,73).
+    return [...affiche.querySelectorAll(`.nom--${cote} > span`)].flatMap((ligne) => {
+      const corps = parseFloat(getComputedStyle(ligne).fontSize); const boite = ligne.getBoundingClientRect(); const plage = document.createRange(); plage.selectNodeContents(ligne); const texte = plage.getBoundingClientRect();
+      const x = cote === 'a' ? texte.left : texte.right;
+      return [boite.top + 0.07 * corps, boite.top + 0.73 * corps].filter((y) => Math.hypot(x - cx, y - cy) > r - 1).map(() => `${affiche.className} ${ligne.textContent}`);
+    });
+  })));
+  expect(fautes).toEqual([]);
 });

@@ -11,6 +11,7 @@ const pas = [...soiree.querySelectorAll('.chapitre')];
 // éteint à 18:42, qui s’allume au défilement ; l’horloge dit l’heure de la carte à l’écran, et bascule à chaque heure.
 if (soiree.classList.contains('est-vivante')) {
   const horloge = $('[data-horloge]', soiree);
+  const etiquette = $('.soiree__exemple', soiree);
   const volets = [...horloge.querySelectorAll('b')];
   const cartes = pas.map((c) => $('.recit', c));
   const heures = pas.map((c) => $('time', c).textContent.replace(':', ''));
@@ -30,6 +31,12 @@ if (soiree.classList.contains('est-vivante')) {
     let i = 0;
     while (i < pas.length - 1 && (cartes[i + 1].getBoundingClientRect().top <= innerHeight * 0.66 || cartes[i].getBoundingClientRect().bottom <= innerHeight * 0.4)) i += 1;
     volets.forEach((b, k) => { if (b.textContent !== heures[i][k]) { b.textContent = heures[i][k]; tourner(b); } });
+    // Une feuille arrive sur l’étiquette ou l’horloge : elles s’effacent ensemble, avant d’être coupées.
+    const coins = [etiquette, horloge].map((e) => e.getBoundingClientRect());
+    soiree.classList.toggle('est-couvert', cartes.some((c) => {
+      const r = c.getBoundingClientRect();
+      return coins.some((b) => r.left < b.right + 8 && r.right > b.left - 8 && r.top < b.bottom + 44 && r.bottom > b.top - 4);
+    }));
     if (lampes) {
       const r = soiree.getBoundingClientRect();
       const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
@@ -58,12 +65,12 @@ const guetter = (marge) => {
   }), { rootMargin: marge });
   soiree.querySelectorAll('.telephone__ecran').forEach((e) => vue.observe(e));
 };
-const approcher = () => guetter('60% 0px');
+const approcher = () => { soiree.classList.add('est-proche'); guetter('60% 0px'); };
 guetter('0px');
 if (scrollY > 0) approcher(); else addEventListener('scroll', approcher, { once: true, passive: true });
 
-// 20:15, ta place : tenir le bouton 1,4 s la garde ; un appui, Entrée ou la barre d’espace aussi (au lecteur d’écran et
-// en mouvement réduit, un appui). Ton pass, dans la pénombre, s’allume. Un exemple : rien n’est réservé.
+// 20:15, ta place : tenir le bouton 1,4 s la garde, au doigt, à la souris, à la barre d’espace ou à Entrée ; un appui bref aussi (au
+// lecteur d’écran et en mouvement réduit, un appui). Ton pass, dans la pénombre, s’allume. Un exemple : rien n’est réservé.
 const place = $('[data-place]');
 if (place) {
   const bouton = $('[data-tenir]', place);
@@ -72,25 +79,33 @@ if (place) {
   const suite = $('[data-suite]', place);
   if (calme) { mot.textContent = 'Garder ma place'; dit.textContent = 'Un appui suffit.'; }
   let tenue = 0;
+  const gardee = () => place.classList.contains('est-gardee');
   const garder = () => {
-    if (place.classList.contains('est-gardee')) return;
+    if (gardee()) return;
     clearTimeout(tenue);
     bouton.classList.remove('se-remplit');
     bouton.classList.add('plein');
     bouton.setAttribute('aria-disabled', 'true');
     place.classList.add('est-gardee');
     mot.textContent = 'Place gardée';
-    dit.textContent = 'Voici ton pass. C’est un exemple : rien n’est réservé.';
+    dit.textContent = 'Voici ton pass. Rien n’est réservé.';
     suite.hidden = false;
     if (navigator.vibrate) navigator.vibrate([14, 40, 26]);
   };
-  bouton.addEventListener('pointerdown', (e) => {
-    if (e.button > 0 || calme || place.classList.contains('est-gardee')) return;
+  const tenir = () => {
+    if (calme || gardee()) return;
     bouton.classList.add('se-remplit');
+    clearTimeout(tenue);
     tenue = setTimeout(garder, 1400);
-  });
+  };
+  const lacher = () => { clearTimeout(tenue); bouton.classList.remove('se-remplit'); };
+  bouton.addEventListener('pointerdown', (e) => { if (!(e.button > 0)) tenir(); });
   // Relâché avant, ou le doigt sorti du bouton : le geste s’annule (un appui bref garde quand même la place, par le clic).
-  ['pointerup', 'pointerleave', 'pointercancel', 'lostpointercapture'].forEach((n) => bouton.addEventListener(n, () => { clearTimeout(tenue); bouton.classList.remove('se-remplit'); }));
+  ['pointerup', 'pointerleave', 'pointercancel', 'lostpointercapture', 'blur'].forEach((n) => bouton.addEventListener(n, lacher));
+  // Au clavier, le même geste : la touche tenue remplit le bouton ; relâchée avant, elle garde aussi la place, comme un appui.
+  const touche = (e) => e.key === ' ' || e.key === 'Enter';
+  bouton.addEventListener('keydown', (e) => { if (!touche(e) || gardee()) return; e.preventDefault(); if (!e.repeat) { if (calme) garder(); else tenir(); } });
+  bouton.addEventListener('keyup', (e) => { if (!touche(e)) return; e.preventDefault(); if (bouton.classList.contains('se-remplit')) { lacher(); garder(); } });
   bouton.addEventListener('click', garder);
   bouton.addEventListener('contextmenu', (e) => e.preventDefault());
 }
@@ -129,7 +144,8 @@ films.forEach((film) => {
     films.forEach((autre) => { if (autre !== film) arreter(autre); });
     film.classList.add('joue');
     dire('Pause');
-    video.play().catch(() => { if (!video.played.length) { film.classList.remove('joue'); dire('Lire le film'); } });
+    // Le navigateur refuse de le lancer seul : son image fixe reste. (Arrêté par nous avant sa première image : « Lecture » reste.)
+    video.play().catch((e) => { if (e.name !== 'AbortError') { film.classList.remove('joue'); dire('Lire le film'); } });
   };
   bouton.hidden = false;
   bouton.addEventListener('click', () => {

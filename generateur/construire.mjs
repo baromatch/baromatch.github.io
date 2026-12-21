@@ -149,6 +149,18 @@ export const construire = async ({
   const agendas = fabriquerLesAgendas({ donnees: site.donnees, pages: [...site.pages, ...site.refusees], precedent, maintenant });
   fichiers.push(...agendas.fichiers);
 
+  // L’ancienne image partagée d’une page (partage.png, jusqu’au 21 décembre 2026) : son adresse est dans des liens déjà envoyés.
+  // Elle reste telle quelle tant que sa page est là, et part avec elle. Jamais celle d’une page qui nommait un bar : un bar qui
+  // quitte Baromatch n’y laisse pas son nom (sansBar, gardé dans l’état : vu au premier passage, l’image ne change plus).
+  const enLigne = new Set(fichiers.filter((f) => f.chemin.endsWith('/') && !f.repli).map((f) => f.chemin));
+  const dejaGardees = new Set(gardees.map((g) => g.chemin));
+  for (const [chemin, entree] of Object.entries(precedent.pages ?? {})) {
+    const sienne = chemin.replace(/partage\.png$/, '');
+    if (sienne === chemin || dejaGardees.has(chemin) || !enLigne.has(sienne)) continue;
+    const sansBar = entree.sansBar ?? !precedent.pages[sienne]?.bars?.length;
+    if (sansBar && existsSync(path.join(sortie, fichierDuChemin(chemin)))) gardees.push({ chemin, entree: { ...entree, sansBar } });
+  }
+
   // La prudence : jamais plus de la moitié des pages publiées supprimées d’un coup. Les pages des clubs et des
   // arrondissements (HORS_DU_COMPTE) ne comptent pas dans le total : plus d’une centaine, qui restent des mois ou
   // toujours, elles laisseraient passer sous le seuil la perte de toutes les pages des matchs ; leur suppression, elle,

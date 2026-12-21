@@ -30,42 +30,28 @@ export const CAS = [
     nom: 'trois matchs au prochain coup d’envoi, ce soir',
     maintenant: AVANT,
     html: () => depuisLaSemainePleine((m) => jourUTC(m) !== '2026-10-31' || TROIS_DU_SOIR.has(m.id), AVANT),
-    // Ce que le tableau montre : trois rangées (les deux premières au téléphone) et le lien vers ce soir.
-    matchs: 3,
-    rangeesAuTelephone: [true, true, false],
-    lien: { texte: 'Tous les matchs de ce soir', href: '/ce-soir/', affiche: true },
-    lignesSansScript: 2,
+    // Ce que la ligne montre : le premier match du soir, son jour dit au visiteur, et la phrase vraie des bars.
+    quand: 'Ce soir', question: 'Ton match passe où ce soir ?', bars: 'Pas encore de bar pour ces matchs. Tu tiens un bar ? Sois le premier à les annoncer.',
   },
   {
     nom: 'un seul match au prochain coup d’envoi, un autre jour',
     maintenant: AVANT,
     // Ni le samedi ni le dimanche : le prochain coup d’envoi est le lundi 2 novembre à 21 h, un match (la forme du jeudi 17 décembre).
     html: () => depuisLaSemainePleine((m) => !['2026-10-31', '2026-11-01'].includes(jourUTC(m)), AVANT),
-    matchs: 1,
-    rangeesAuTelephone: [true],
-    // Un match : rien à ajouter, le générateur n’écrit aucun lien (generateur/accueil.mjs, « suite » et « programme »).
-    lien: null,
-    lignesSansScript: 1,
+    quand: 'Lundi', question: 'Ton match passe où lundi ?', bars: 'Pas encore de bar pour ce match. Tu tiens un bar ? Sois le premier à l’annoncer.',
   },
   {
-    nom: 'la semaine du 16 décembre à 18 h 09 (trois matchs à 21 h, lu à 20 h 40)',
-    maintenant: Date.parse('2026-12-16T19:40:00Z'),
-    html: async () => accueilAvecLaSemaine(INDEX, lire('tests', 'donnees', 'semaine-du-16-decembre.html').trimEnd()),
-    matchs: 3,
-    rangeesAuTelephone: [true, true, false],
-    lien: { texte: 'Tous les matchs de ce soir', href: '/ce-soir/', affiche: true },
-    lignesSansScript: 2,
+    nom: 'le même soir de trois matchs, lu dix minutes avant le coup d’envoi',
+    maintenant: Date.parse('2026-10-31T19:35:00Z'),
+    html: () => depuisLaSemainePleine((m) => jourUTC(m) !== '2026-10-31' || TROIS_DU_SOIR.has(m.id), AVANT),
+    quand: 'Ce soir', question: 'Ton match passe où ce soir ?', bars: 'Pas encore de bar pour ces matchs. Tu tiens un bar ? Sois le premier à les annoncer.',
   },
   {
-    // La même semaine, une fois les matchs commencés (jusqu’à trois heures après le coup d’envoi) : la ligne sous les volets
-    // dit « Les matchs de 21:00 ont commencé », plus longue, et passe sur deux lignes au téléphone.
-    nom: 'la même semaine, lue à 21 h 30 (les matchs de 21 h ont commencé)',
-    maintenant: Date.parse('2026-12-16T20:30:00Z'),
-    html: async () => accueilAvecLaSemaine(INDEX, lire('tests', 'donnees', 'semaine-du-16-decembre.html').trimEnd()),
-    matchs: 3,
-    rangeesAuTelephone: [true, true, false],
-    lien: { texte: 'Tous les matchs de ce soir', href: '/ce-soir/', affiche: true },
-    lignesSansScript: 2,
+    // Le robot n’est pas repassé : les matchs ont commencé, la ligne le dit.
+    nom: 'le même soir, lu à 21 h 30 (les matchs de 20 h 45 ont commencé)',
+    maintenant: Date.parse('2026-10-31T20:30:00Z'),
+    html: () => depuisLaSemainePleine((m) => jourUTC(m) !== '2026-10-31' || TROIS_DU_SOIR.has(m.id), AVANT),
+    quand: 'Commencé à', question: 'Ton match passe où ce soir ?', bars: 'Pas encore de bar pour ces matchs. Tu tiens un bar ? Sois le premier à les annoncer.',
   },
 ];
 

@@ -1,10 +1,11 @@
-// Paris découpé dans le carton : l’objet de la page de Paris et des vingt pages d’arrondissement (ville.css). Une seule photo
+// Paris découpé dans le carton : l’objet de la page de Paris et des vingt pages d’arrondissement (paris.css, arrondissement.css). Une seule photo
 // (img/carton/ville.avif, puis .webp), les vingt contours de ses pièces (contenu/paris-carton.json) et le plan d’où elles
 // viennent (contenu/plan-paris.json, qui dit les vrais voisins). Rien d’autre n’est dessiné à la main : la place et la taille de
 // chaque numéro, le cadre de chaque page et la liste des voisins se calculent ici, à la fabrication.
 // La vérité : une pièce est éteinte tant qu’aucun bar publié n’est dans l’arrondissement ; allumée de l’intérieur, en crème, le
 // jour où il y en a un. Jamais une adresse, jamais d’ambre. Aucun style ni script en ligne : des attributs SVG et des classes.
 import { readFileSync } from 'node:fs';
+import { VOIX } from './langue.mjs';
 import { accorder, echapper as e } from './texte.mjs';
 
 const lire = (fichier) => JSON.parse(readFileSync(new URL(`./contenu/${fichier}`, import.meta.url), 'utf8'));
@@ -94,17 +95,18 @@ export const voisinsDe = uneFois((n) => NUMEROS.filter((m) => m !== n && partage
 
 // ---------- Un numéro ----------
 
-// Les avances des chiffres et de « er » dans la police du titre (graisse 800, largeur 78 %), en em, et la hauteur d’un chiffre.
-const AVANCE = { 0: 0.444, 1: 0.252, 2: 0.431, 3: 0.42, 4: 0.465, 5: 0.439, 6: 0.461, 7: 0.377, 8: 0.449, 9: 0.454, e: 0.414, r: 0.309 };
+// Les avances des chiffres, et de « er » ou de « st, nd, rd, th », dans la police du titre (graisse 800, largeur 78 %), en em, et la
+// hauteur d’un chiffre.
+const AVANCE = { 0: 0.444, 1: 0.252, 2: 0.431, 3: 0.42, 4: 0.465, 5: 0.439, 6: 0.461, 7: 0.377, 8: 0.449, 9: 0.454, d: 0.435, e: 0.414, h: 0.428, n: 0.429, r: 0.309, s: 0.402, t: 0.275 };
 const HAUTEUR_DU_CHIFFRE = 0.66;
 const EXPOSANT = 0.4;
-export const rangDe = (n) => (n === 1 ? 'er' : 'e');
+export const rangDe = (n, langue = 'fr') => VOIX[langue].rang(n);
 const longueur = (texte) => [...String(texte)].reduce((l, c) => l + AVANCE[c], 0);
-const proportion = (n) => (longueur(n) + 0.03 + longueur(rangDe(n)) * EXPOSANT) / HAUTEUR_DU_CHIFFRE;
+const proportion = (n, langue) => (longueur(n) + 0.03 + longueur(rangDe(n, langue)) * EXPOSANT) / HAUTEUR_DU_CHIFFRE;
 const un = (x) => Number(x.toFixed(1));
 // Le numéro dans une forme : son corps (la taille de la police) et le milieu de sa ligne de base.
-export const numeroDans = (n, poly, { max = Infinity, ...cadre }) => {
-  const { x, y, h } = plusGrandCadre(poly, proportion(n), cadre);
+export const numeroDans = (n, poly, { max = Infinity, langue = 'fr', ...cadre }) => {
+  const { x, y, h } = plusGrandCadre(poly, proportion(n, langue), cadre);
   const corps = Math.min(max, h / HAUTEUR_DU_CHIFFRE);
   return { x: un(x), y: un(y + (corps * HAUTEUR_DU_CHIFFRE) / 2), corps: un(corps) };
 };
@@ -113,9 +115,9 @@ const face = (n) => points(CARTON.arrondissements[n].haut);
 // ---------- Le dessin ----------
 
 const PHOTO = '/img/carton/ville';
-const nomDe = (n) => `${n}${rangDe(n)}`;
-// Un numéro du dessin : ses chiffres, et « e » ou « er » plus petit, en haut.
-const numero = (n, { x, y, corps }, classe = '') => `<text${classe ? ` class="${classe}"` : ''} x="${x}" y="${y}" font-size="${corps}">${n}<tspan dy="${un(-corps * 0.25)}" font-size="${un(corps * EXPOSANT)}">${rangDe(n)}</tspan></text>`;
+const nomDe = (n, langue) => `${n}${rangDe(n, langue)}`;
+// Un numéro du dessin : ses chiffres, et « e » ou « er » (« th » en anglais) plus petit, en haut.
+const numero = (n, { x, y, corps }, classe = '', langue = 'fr') => `<text${classe ? ` class="${classe}"` : ''} x="${x}" y="${y}" font-size="${corps}">${n}<tspan dy="${un(-corps * 0.25)}" font-size="${un(corps * EXPOSANT)}">${rangDe(n, langue)}</tspan></text>`;
 
 // La photo de la ville : l’AVIF, puis le WebP. Elle est toujours décorative : les noms sont dans les liens posés dessus.
 const photo = ({ attributs = '' } = {}) => `<picture class="ville__photo"><source srcset="${PHOTO}.avif" type="image/avif"><img src="${PHOTO}.webp" width="900" height="744" alt=""${attributs}></picture>`;
@@ -127,14 +129,16 @@ const tranche = (id, pas) => Array.from({ length: TRANCHE }, (_, i) => `<use hre
 // Le plan qu’on touche : chaque arrondissement est un lien, dans l’ordre du 1er au 20e ; sous le doigt, la souris ou le clavier,
 // sa pièce se soulève et la phrase de sa page s’écrit sous la ville (phrase : « Où regarder le match dans le {arr} »). adresse(n) :
 // sa page ; bars(n) : combien de bars publiés il a (0 : éteint). invite : ce que dit cette ligne tant que rien n’est soulevé.
-const placeSurLePlan = uneFois((n) => numeroDans(n, face(n), { marge: n === 1 || n === 4 ? 4 : n < 5 ? 9 : 15, max: n < 5 ? 52 : 62 }));
-export const villeATOucher = ({ adresse, bars = () => 0, legende, phrase, invite }) => {
+const placerSurLePlan = (langue) => uneFois((n) => numeroDans(n, face(n), { langue, marge: n === 1 || n === 4 ? 4 : n < 5 ? 9 : 15, max: n < 5 ? 52 : 62 }));
+const PLACES_SUR_LE_PLAN = { fr: placerSurLePlan('fr'), en: placerSurLePlan('en') };
+// phraseDe(n, combien) : la phrase d’une pièce, quand « phrase » ne suffit pas (la page en anglais nomme ses quartiers).
+export const villeATOucher = ({ adresse, bars = () => 0, legende, phrase, invite, langue = 'fr', phraseDe = (n, combien) => `${phrase.replace('{arr}', nomDe(n, langue))}${combien ? ` · ${accorder(combien, 'bar')}` : ''}` }) => {
   const pieces = NUMEROS.map((n) => {
     const { haut, piece } = CARTON.arrondissements[n];
     const combien = bars(n);
-    const place = placeSurLePlan(n);
-    const dit = `${phrase.replace('{arr}', nomDe(n))}${combien ? ` · ${accorder(combien, 'bar')}` : ''}`;
-    return `<a href="${adresse(n)}"${combien ? ' class="est-allume"' : ''} aria-label="${e(dit)}"><path class="trou" d="${piece}"/><use class="ombre" href="#h${n}"/><g class="leve"><g class="corps"><g class="tranche">${tranche(`h${n}`, 3.2)}</g><g class="face"><path id="h${n}" d="${haut}"/></g></g>${numero(n, place)}</g><text class="dit" x="${LARGEUR / 2}" y="${HAUTEUR - 6}" font-size="31">${e(dit)}</text></a>`;
+    const place = PLACES_SUR_LE_PLAN[langue](n);
+    const dit = phraseDe(n, combien);
+    return `<a href="${adresse(n)}"${combien ? ' class="est-allume"' : ''} aria-label="${e(dit)}"><path class="trou" d="${piece}"/><use class="ombre" href="#h${n}"/><g class="leve"><g class="corps"><g class="tranche">${tranche(`h${n}`, 3.2)}</g><g class="face"><path id="h${n}" d="${haut}"/></g></g>${numero(n, place, '', langue)}</g><text class="dit" x="${LARGEUR / 2}" y="${HAUTEUR - 6}" font-size="31">${e(dit)}</text></a>`;
   });
   return `<div class="ville${NUMEROS.some((n) => bars(n)) ? ' ville--allumee' : ''}" role="group" aria-label="${e(legende)}">
 ${photo({ attributs: ' fetchpriority="high"' })}
@@ -147,7 +151,7 @@ ${NUMEROS.some((n) => bars(n)) ? `<g class="lueurs" aria-hidden="true">${NUMEROS
 
 // ---------- Une pièce dans la main ----------
 
-// Le plateau de tout près, hors de la mise au point, la lampe basse : une seule petite image pour les vingt pages, posée à sa
+// Le plateau de tout près, la lampe basse, ses pièces nettes (1360 px, 8 Ko) : une seule image pour les vingt pages, posée à sa
 // place et déplacée par le cadre (viewBox) de chaque page. Son cadre, en unités du plan.
 const PLATEAU = { adresse: '/img/carton/plateau.webp', x: -300, y: -300, l: 1500, h: 1360 };
 // La pièce soulevée se rapproche de l’œil, et sa tranche se voit : d’autant plus haute que son quartier est une colline. La main
@@ -192,9 +196,9 @@ export const pieceEnMain = (n, { adresse, bars = () => 0 }) => {
   const nombre = (classe, dy) => numero(n, { ...place, y: un(place.y + dy) }, classe);
   const voisins = autour.map(({ m, place: p, lisible }) => `<a href="${adresse(m)}" tabindex="-1"${bars(m) ? ' class="est-allume"' : ''}><path id="v${m}" d="${CARTON.arrondissements[m].haut}"/>${lisible ? numero(m, p) : ''}</a>`);
   const allumes = autour.filter(({ m }) => bars(m));
-  return `<div class="tenue${bars(n) ? ' tenue--allumee' : ''}" aria-hidden="true">
+  return `<div class="tenue n${n}${bars(n) ? ' tenue--allumee' : ''}" aria-hidden="true">
 <svg viewBox="${[vue.x, vue.y, vue.l, vue.h].map(un).join(' ')}" focusable="false">
-<defs><clipPath id="creux">${numero(n, place)}</clipPath><path id="face" d="${chemin(poly)}"/><pattern id="fibres" width="86" height="86" patternUnits="userSpaceOnUse"><image href="/img/carton/fibres.svg" width="86" height="86"/></pattern><linearGradient id="lampe" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" class="l1"/><stop offset="1" class="l2"/></linearGradient><radialGradient id="nuit" gradientUnits="userSpaceOnUse" cx="${un(vue.x + vue.l * 0.48)}" cy="${un(vue.y + vue.h * 0.46)}" r="${un(vue.l * 0.74)}"><stop offset=".34" class="n1"/><stop offset=".66" class="n2"/><stop offset="1" class="n3"/></radialGradient></defs>
+<defs><clipPath id="creux">${numero(n, place)}</clipPath><path id="face" d="${chemin(poly)}"/><pattern id="fibres" width="86" height="86" patternUnits="userSpaceOnUse"><image href="/img/carton/fibres.svg" width="86" height="86"/></pattern><linearGradient id="lampe" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" class="l1"/><stop offset="1" class="l2"/></linearGradient><radialGradient id="nuit" gradientUnits="userSpaceOnUse" cx="${un(vue.x + vue.l * 0.48)}" cy="${un(vue.y + vue.h * 0.46)}" r="${un(vue.l * 0.74)}"><stop offset=".34" class="s1"/><stop offset=".66" class="s2"/><stop offset="1" class="s3"/></radialGradient></defs>
 <image href="${PLATEAU.adresse}" x="${PLATEAU.x}" y="${PLATEAU.y}" width="${PLATEAU.l}" height="${PLATEAU.h}" preserveAspectRatio="none"/>${allumes.length ? `<g class="lueurs">${allumes.map(({ m }) => `<use href="#v${m}"/>`).join('')}</g>` : ''}<rect class="nuit" x="${PLATEAU.x}" y="${PLATEAU.y}" width="${PLATEAU.l}" height="${PLATEAU.h}"/>
 <g class="voisins">
 ${voisins.join('\n')}

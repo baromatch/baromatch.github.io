@@ -8,7 +8,7 @@ import { test, expect } from '@playwright/test';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { blocDeLaSemaine, controlerLaSemaine, jourDit, matchsDeLAccueil, MATCHS_DE_L_ACCUEIL, INSIGNES_PAR_PILE } from '../generateur/accueil.mjs';
+import { AFFICHES_DE_L_ACCUEIL, blocDeLaSemaine, controlerLaSemaine, jourDit, matchsDeLAccueil, MATCHS_DE_L_ACCUEIL, INSIGNES_PAR_PILE } from '../generateur/accueil.mjs';
 import { texteVisible } from '../generateur/controle.mjs';
 import { DUREE_MATCH_MS } from '../generateur/donnees.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
@@ -157,6 +157,56 @@ test.describe('la liste du jour', () => {
     // Un match en cours reste dans la liste du jour ; fini, il en sort.
     expect(matchsDeLAccueil(site.donnees, m0.debut + 1000).includes(m0)).toBe(true);
     expect(matchsDeLAccueil(site.donnees, m0.debut + DUREE_MATCH_MS + 1000).includes(m0)).toBe(false);
+  });
+});
+
+// La semaine en affiches (22 décembre 2026) : de vrais matchs, ceux que le tableau ne montre pas déjà.
+test.describe('les affiches de la semaine', () => {
+  const lire = (b) => [...b.matchAll(/<li><a class="affiche" href="(\/matchs\/[a-z0-9-]+-(\d{4}-\d\d-\d\d)\/)">([\s\S]*?)<\/a><\/li>/g)].map(([, lien, jour, dedans]) => ({ lien, jour, dedans, dit: normaliser(dedans.replace(/<span class="tirage" aria-hidden="true">[\s\S]*?<\/span><span class="belle__noms">/, '').replace(/<span class="affiche__jour" aria-hidden="true">[^<]*<\/span>/, '').replace(/<[^>]+>/g, '')), vu: normaliser(/<span class="affiche__jour" aria-hidden="true">([^<]*)</.exec(dedans)[1]) }));
+
+  test('six au plus, dans l’ordre de la semaine, sans ceux que le tableau montre ; le premier match de chaque coup d’envoi d’abord ; chacune dit son match, son jour et son heure', () => {
+    const maintenant = Date.parse('2026-10-31T07:00:00Z');
+    const b = bloc('2026-10-31T07:00:00Z');
+    const affiches = lire(b);
+    expect(affiches).toHaveLength(AFFICHES_DE_L_ACCUEIL);
+    expect(b.match(/class="affiche"/g)).toHaveLength(AFFICHES_DE_L_ACCUEIL);
+    const duTableau = [...b.matchAll(/<a class="match" href="([^"]+)"/g)].map((m) => m[1]);
+    for (const a of affiches) expect(duTableau).not.toContain(a.lien);
+    const matchs = affiches.map((a) => site.donnees.matchs.find((m) => a.lien === `/matchs/${m.slug}/`));
+    expect(matchs.every((m) => m && m.debut > maintenant && m.heureConfirmee && !m.statut)).toBe(true);
+    expect(matchs.map((m) => m.debut)).toEqual(matchs.map((m) => m.debut).toSorted((x, y) => x - y));
+    // Autant de coups d’envoi différents que la semaine en offre : jamais deux affiches de la même heure s’il en reste une autre.
+    const libres = new Set(site.donnees.matchs.filter((m) => m.debut > maintenant && m.debut < maintenant + 7 * 86_400_000 && m.heureConfirmee && !m.statut && !duTableau.includes(`/matchs/${m.slug}/`)).map((m) => m.debut));
+    expect(new Set(matchs.map((m) => m.debut)).size).toBe(Math.min(AFFICHES_DE_L_ACCUEIL, libres.size));
+    for (const [i, a] of affiches.entries()) {
+      const m = matchs[i];
+      const quand = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long' }).format(m.debut).replace(/ 1 /, ' 1er ');
+      const heure = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }).format(m.debut);
+      expect(a.dit).toBe(`${m.domicile.court} – ${m.exterieur.court}, ${quand} à ${heure}`.replace(/&/g, '&amp;'));
+      expect(a.vu).toMatch(/^(Lun|Mar|Mer|Jeu|Ven|Sam|Dim)\. \d{1,2} \S+$/);
+    }
+  });
+
+  test('la page ne change pas chaque jour pour elles (j7, sur la liste) ; leurs trames sont dessinées une fois ; le bloc passe son contrôle', () => {
+    const b = bloc('2026-10-30T07:00:00Z');
+    expect(b.match(/<ul class="affiches j7" aria-label="Les prochains matchs de la semaine">/g)).toHaveLength(1);
+    expect(b.match(/class="belle[^"]*"/g).every((c) => !/\bj\d/.test(c))).toBe(true);
+    const ids = [...b.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
+    expect(ids.length).toBe(new Set(ids).size);
+    for (const [, trame] of b.matchAll(/url\(#(trame-[ab][012])\)/g)) expect(ids).toContain(trame);
+    // Après le tableau du soir, avant la ligne vers tous les matchs.
+    expect(b.indexOf('class="affiches')).toBeGreaterThan(b.indexOf('data-soir-phrase'));
+    expect(b.indexOf('class="affiches')).toBeLessThan(b.indexOf('<a class="sept"'));
+    expect(controlerLaSemaine(b)).toEqual([]);
+  });
+
+  test('une semaine dont le tableau montre déjà tous les matchs, ou sans match : aucune affiche, la ligne de la semaine seule', () => {
+    const vendredi = { ...site.donnees, matchs: site.donnees.matchs.filter((m) => new Date(m.debut).toISOString().startsWith('2026-10-30')) };
+    const seul = bloc('2026-10-30T07:00:00Z', vendredi);
+    expect(lire(seul)).toHaveLength(0);
+    expect(seul).not.toMatch(/affiche|trame-/);
+    expect(seul).toContain('<a class="sept" href="/matchs/">');
+    expect(bloc('2026-12-30T10:00:00Z')).not.toMatch(/affiche|trame-/);
   });
 });
 

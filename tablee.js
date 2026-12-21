@@ -144,7 +144,7 @@
     var morceaux = heureMinute.format(d).match(/(\d+)\D+(\d+)/);
     if (!morceaux) return heureMinute.format(d);
     var h = Number(morceaux[1]);
-    return h + " h" + (morceaux[2] === "00" ? "" : " " + morceaux[2]);
+    return h + "\u00a0h" + (morceaux[2] === "00" ? "" : "\u00a0" + morceaux[2]);
   }
 
   // La date du calendrier de Paris, en nombres : [année, mois, jour].

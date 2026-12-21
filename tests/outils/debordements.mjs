@@ -8,6 +8,8 @@
 // moments de la soirée au téléphone ; la page, elle, ne défile pas de côté : `defile`.)
 // (Et le plan de Paris de l’accueil, dans son ciel aria-hidden, .ciel : plus large que l’écran exprès, tant que le ciel le
 // coupe à son bord ; le ciel lui-même se mesure.)
+// (Et l’encre d’une affiche de match, dans son cadre aria-hidden, .tirage, qui la coupe : l’affiche, elle, se mesure ; et le
+// sous-bock de la marque quand il glisse sous celui du soir, coupé au bord par le premier écran : celui du soir se mesure.)
 // (Et l’image de la porte d’À propos, dans sa scène, .porte__scene : le bar en carton, plus large que l’écran exprès, tant que la
 // scène le coupe à son bord ; la scène et sa phrase, elles, se mesurent.)
 export const lireLesDebordements = (onglet) => onglet.evaluate(() => {
@@ -18,6 +20,10 @@ export const lireLesDebordements = (onglet) => onglet.evaluate(() => {
     if (e.closest('.verre, svg, .lien-evitement, .attente__piege, .formulaire__piege, .visuellement-cache, .guide__rail, .instants, .geste__lumiere, .coup__lumiere, .g-ecran__halo, .g-verre__vague')) continue;
     const ciel = e.closest('.ciel');
     if (ciel && ciel !== e && ciel.getAttribute('aria-hidden') === 'true' && getComputedStyle(ciel).overflow === 'hidden') continue;
+    const tirage = e.closest('.tirage[aria-hidden="true"]');
+    if (tirage && tirage !== e && getComputedStyle(tirage).overflow === 'hidden') continue;
+    const dessous = e.closest('[aria-hidden="true"] .galet--marque');
+    if (dessous && document.querySelector('.galet--soir:not([hidden])') && getComputedStyle(dessous.closest('.ici')).overflowX === 'clip') continue;
     const scene = e.closest('.porte__facade, .porte__salle')?.closest('.porte__scene');
     if (scene && getComputedStyle(scene).overflow === 'hidden') continue;
     const r = e.getBoundingClientRect();

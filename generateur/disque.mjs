@@ -17,6 +17,7 @@ import { svgString } from './insignes/svg.mjs';
 import { layoutText } from './insignes/type.mjs';
 import { clubDuDisque, dessinDe, insigne, saisonDe, TAILLES } from './insigne.mjs';
 import { afficheDuMatch } from './deux-encres.mjs';
+import { forceDe } from './scene.mjs';
 import { echapper as e } from './texte.mjs';
 
 // ---------- La lumière du club ----------
@@ -65,14 +66,15 @@ export const lumieresDuClub = (club) => {
 };
 // Les deux lumières sur la table : un SVG sous l’objet (carton.css, .scene__ecrans). Le blanc éclaire deux fois plus fort
 // qu’une couleur : sa force est moindre, et le titre blanc reste lisible dessus. Un jaune s’éteint en or : assombri tel
-// quel sur le bois, il virerait à l’olive.
+// quel sur le bois, il virerait à l’olive. Et aucune lumière n’est plus forte que ce que supporte le menu, posé dessus
+// (scene.mjs, forceDe) : pour un club en jaune (Villarreal, Fenerbahçe), « Ce soir » descendait à 3,6 contre 1.
 const enSEteignant = (hex) => {
   const c = tsl(hex);
   return c.t > 40 && c.t < 70 ? hexa({ t: c.t - 16, s: c.s, l: c.l * 0.86 }) : hex;
 };
 const surLaTable = (deux) => {
   const degrade = (n, c, force) => {
-    const f = c === BLANC_DE_LA_LAMPE ? force * 0.42 : force;
+    const f = Math.min(c === BLANC_DE_LA_LAMPE ? force * 0.42 : force, forceDe(c, force));
     return `<radialGradient id="lum-${n}"><stop offset="0" stop-color="${c}" stop-opacity="${f.toFixed(2)}"/><stop offset="0.5" stop-color="${enSEteignant(c)}" stop-opacity="${(f * 0.42).toFixed(2)}"/><stop offset="1" stop-color="${enSEteignant(c)}" stop-opacity="0"/></radialGradient>`;
   };
   return `<svg class="scene__ecrans" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs>${degrade('a', deux[0], 0.74)}${degrade('b', deux[1], 0.7)}</defs><circle cx="-8" cy="22" r="62" fill="url(#lum-a)"/><circle cx="108" cy="64" r="62" fill="url(#lum-b)"/></svg>`;
@@ -96,10 +98,10 @@ const arrondi = (v) => Number(v.toFixed(2));
 const svg = (classe, dedans) => `<svg class="${classe}" viewBox="${BOITE}" aria-hidden="true" focusable="false">${dedans}</svg>`;
 const decoupe = (id) => `<defs><clipPath id="${id}-face"><circle cx="100" cy="100" r="80"/></clipPath></defs>`;
 // Le bord du carton, imprimé en petit : la saison en haut (celle de l’instant du passage), Baromatch en bas.
-const bord = (id, maintenant) => {
+const bord = (id, maintenant, langue = 'fr') => {
   const saison = saisonDe(maintenant);
   const arc = (cote, d, texte) => `<path id="${id}-${cote}" d="${d}" fill="none"/><text class="disque__bord"><textPath href="#${id}-${cote}" startOffset="50%" text-anchor="middle">${e(texte)}</textPath></text>`;
-  return `${saison ? arc('haut', 'M16 100A84 84 0 0 1 184 100', `Saison ${saison}`) : ''}${arc('bas', 'M11 100A89 89 0 0 0 189 100', 'Baromatch')}`;
+  return `${saison ? arc('haut', 'M16 100A84 84 0 0 1 184 100', `${langue === 'en' ? 'Season' : 'Saison'} ${saison}`) : ''}${arc('bas', 'M11 100A89 89 0 0 0 189 100', 'Baromatch')}`;
 };
 const FILET = '<circle cx="100" cy="100" r="80" fill="none" stroke="#14151F" stroke-opacity=".3" stroke-width=".6"/>';
 
@@ -153,14 +155,14 @@ const nomImprime = (nom) => {
 };
 
 // La face du carton du dessus : ce qui s’imprime, et la bande collée. colore : l’encre a son blanc d’apprêt dessous.
-export const faceDuClub = (club, { maintenant } = {}) => {
+export const faceDuClub = (club, { maintenant, langue } = {}) => {
   const id = 'disque';
   const connu = clubDuDisque(club);
-  if (!connu) return { encre: svg('encre', `${bord(id, maintenant)}${nomImprime(club.nom)}`), bande: '', colore: false };
+  if (!connu) return { encre: svg('encre', `${bord(id, maintenant, langue)}${nomImprime(club.nom)}`), bande: '', colore: false };
   const { bandes, fiche } = dessinDe(connu);
-  if (bandes) return { encre: svg('encre', `${bord(id, maintenant)}${drapeau(bandes)}${FILET}`), bande: '', colore: true };
+  if (bandes) return { encre: svg('encre', `${bord(id, maintenant, langue)}${drapeau(bandes)}${FILET}`), bande: '', colore: true };
   const palette = badgePalette(fiche);
-  return { encre: svg('encre', `${bord(id, maintenant)}${motif(id, fiche, palette)}${FILET}`), bande: bande(id, fiche, palette), colore: true };
+  return { encre: svg('encre', `${bord(id, maintenant, langue)}${motif(id, fiche, palette)}${FILET}`), bande: bande(id, fiche, palette), colore: true };
 };
 
 // L’objet de la page d’un club : deux cartons nus, et le sien posé dessus (carton.css, .galet ; club.css, .disque).
@@ -188,19 +190,20 @@ export const rangerLesClubs = (n) => {
   const premier = auDessus - (fond - 1) * c;
   return { c, rangs: fond + h, premier: fond ? premier : 0, depart: fond ? c - premier + 1 : 1 };
 };
-// adresse(club) : la page du club, ou rien ; titre : le nom de la liste, pour un lecteur d’écran.
-export const etalDeLaCompetition = (matchs, prochain, { titre, adresse }) => {
+// adresse(club) : la page du club, ou rien ; titre : le nom de la liste, pour un lecteur d’écran ; dit(club) : ce que dit son disque.
+export const etalDeLaCompetition = (matchs, prochain, { titre, adresse, dit = (club) => club.court, langue = 'fr' }) => {
   const devant = [prochain.domicile, prochain.exterieur];
   const vus = new Set(devant.map((club) => club.cle));
   const autour = matchs.flatMap((m) => [m.domicile, m.exterieur]).filter((club) => !vus.has(club.cle) && vus.add(club.cle));
   const { c, rangs, premier, depart } = rangerLesClubs(autour.length);
   const vers = (club, classe, dedans) => {
     const page = adresse(club);
-    const contenu = `${dedans}<span class="visuellement-cache">${e(club.court)}</span>`;
+    const contenu = `${dedans}<span class="visuellement-cache">${e(dit(club))}</span>`;
     return page ? `<a class="${classe}" href="${page}">${contenu}</a>` : `<span class="${classe}">${contenu}</span>`;
   };
   const jeton = (club, classe) => {
-    const dessin = insigne(club, { taille: TAILLES.liste, fond: 'light' }) || `<span class="jeton__nom" aria-hidden="true">${e(club.court)}</span>`;
+    // Un club dont l’appli ne connaît pas les couleurs : un carton nu, son nom imprimé, comme sur sa page.
+    const dessin = insigne(club, { taille: TAILLES.liste, fond: 'light' }) || svg('jeton__nu', nomImprime(club.court));
     return `<li${classe ? ` class="${classe}"` : ''}>${vers(club, 'jeton', dessin)}</li>`;
   };
   const jetons = [
@@ -211,6 +214,6 @@ export const etalDeLaCompetition = (matchs, prochain, { titre, adresse }) => {
 <ul class="etal__clubs" aria-label="${e(titre)}">
 ${jetons.join('\n')}
 </ul>
-<div class="etal__envoi j7 se-pose" aria-hidden="true">${afficheDuMatch(prochain, { niveau: 'span', jours: null, classe: 'belle--petite' })}</div>
+<div class="etal__envoi j7 se-pose" aria-hidden="true">${afficheDuMatch(prochain, { niveau: 'span', jours: null, classe: 'belle--petite', langue })}</div>
 </div></div>`;
 };

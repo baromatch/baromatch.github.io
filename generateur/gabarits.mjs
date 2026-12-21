@@ -21,7 +21,8 @@ export const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img
 // La politique d’une page générée selon la mesure d’audience de marque.json (mesure.mjs) : CSP, et l’adresse du compte
 // GoatCounter dans connect-src quand elle est active.
 export const politiqueDesPages = (mesure) => politiqueAvecLaMesure(CSP, mesure);
-const IMAGE_ALT = 'Le verre de lumière de Baromatch et la phrase : Ton match. Ton bar. Ce soir.';
+// L’image générale du site (img/og-image.jpg, dessinée dans generateur/images/affiches/accueil.html) : ce qu’elle montre.
+export const IMAGE_ALT = 'Une table de bois sous une lampe : « Ton match passe où ce soir ? Ici. », et un grand sous-bock de carton imprimé « Ton match. Ton bar. Ce soir. »';
 
 // ---------- Tête, en-tête, pied ----------
 
@@ -72,15 +73,15 @@ ${partage ? `${SCRIPT_DU_PARTAGE}\n` : ''}${scripts.map((script) => `${script}\n
 export { insecables };
 
 // Une page qui se partage (partage) : le bloc « Partager » juste sous sa tête (la première <header> du corps), avec ses
-// textes (textesDuPartage : ceux d’une page en anglais ; sinon ceux de partage.json).
+// textes (textesDuPartage : ceux d’une page en anglais ; sinon ceux de partage.json) et son message (partage.message), s’il y en a un.
 // REPERE_DU_PARTAGE : les quatre pages à deux colonnes (match, « Ce soir », club, arrondissement) posent le bloc sous leur
 // agenda, dans la colonne de gauche de la tête, à l’endroit de ce repère ; les autres, juste sous leur tête.
 export const REPERE_DU_PARTAGE = '<!--partage-->';
 const avecLePartage = (corps, { partage, titre, chemin, textesDuPartage }) => {
   if (!partage) return corps.split(REPERE_DU_PARTAGE).join('');
-  if (corps.includes(REPERE_DU_PARTAGE)) return corps.replace(REPERE_DU_PARTAGE, () => blocPartager({ titre, chemin }, textesDuPartage));
+  if (corps.includes(REPERE_DU_PARTAGE)) return corps.replace(REPERE_DU_PARTAGE, () => blocPartager({ titre, chemin, message: partage.message }, textesDuPartage));
   if (!corps.includes('<header class="regarder-tete">')) throw new Error(`${chemin} : une page mise en scène pose son bloc « Partager » elle-même (REPERE_DU_PARTAGE), sinon il se perdrait.`);
-  return corps.replace(/<header class="regarder-tete">[\s\S]*?<\/header>/, (enTete) => `${enTete}\n${blocPartager({ titre, chemin }, textesDuPartage)}`);
+  return corps.replace(/<header class="regarder-tete">[\s\S]*?<\/header>/, (enTete) => `${enTete}\n${blocPartager({ titre, chemin, message: partage.message }, textesDuPartage)}`);
 };
 
 // L’en-tête et le pied de page : ceux de cadre.mjs, avec « Préviens-moi » (vers la liste d’attente de la page quand elle

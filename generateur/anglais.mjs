@@ -1,8 +1,10 @@
 // Les pages en anglais, pour qui vient voir un match à Paris (touristes, expatriés) : faites au même passage, des mêmes
-// données, par le même gabarit que les pages en français, avec leurs textes à elles (contenu/en.json).
-//   /en/                    Where to watch football in Paris : la jumelle de /regarder-le-match/paris/.
-//   /en/premier-league/     Premier League in Paris bars.
-//   /en/champions-league/   Champions League nights in Paris, puis la Ligue Europa et la Ligue Conférence.
+// données, avec les mêmes scènes que les pages en français (scene.mjs, match.mjs, ville-en-carton.mjs, disque.mjs), dans leurs
+// mots à elles (contenu/en.json).
+//   /en/                    Where to watch football in Paris : la jumelle de /regarder-le-match/paris/. Paris en carton, qu’on
+//                           touche : chaque numéro mène, dans la page, à ses bars, ou à ce qu’on trouve autour.
+//   /en/premier-league/     la Premier League à l’heure de Paris : ses clubs sur la table, chacun vers son prochain match.
+//   /en/champions-league/   la Ligue des champions, puis la Ligue Europa et la Ligue Conférence.
 //   /en/matches/<slug>/     la version anglaise d’une page de match (la jumelle de /matchs/<slug>/), seulement pour la
 //                           Premier League, les coupes d’Europe et les matchs du PSG (en.json : selection, clubsSuivis).
 // Paris seulement : une page en anglais ne montre que les vrais bars publiés de Paris. Une page de match en anglais est
@@ -14,27 +16,36 @@
 // encore après le coup d’envoi du dernier (l’état le garde : memoire.derniereSoiree), tant que Paris a un vrai bar.
 // Aucun n’entre ni ne sort de l’index d’un soir à l’autre, et jamais un guide sans bar à Paris dans l’index. hreflang
 // (fr ↔ en, x-default vers le français) seulement entre deux jumelles indexables qui passent le contrôle, et le lien
-// visible « English » / « Version française » dès qu’elles le passent (lierLesLangues, appelé par site.mjs après le
-// contrôle).
-// Ni offre de bar, ni mot de boisson (loi Evin), ni score ; l’heure de Paris écrite à l’anglaise (« Sat 24 Oct, 9:00 pm
-// (Paris time) ») ; les clubs sous leur nom des données ; l’état de l’appli dit dès la tête de chaque page.
+// visible « English » / « Français » dès qu’elles le passent (lierLesLangues, appelé par site.mjs après le contrôle).
+// Un titre ne dit « where to watch » (match, compétition) que si la page montre un vrai bar de Paris, comme en français.
+// Ni offre de bar, ni mot de boisson (loi Evin), ni score ; l’heure de Paris écrite à l’anglaise ; les clubs sous le nom
+// qu’un Anglais leur donne (nomAnglais) ; l’état de l’appli dit dès la scène de chaque page.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { cheminDuFichierDuMatch } from './agenda.mjs';
 import { ENVOI_DE_LA_LISTE } from './attente.mjs';
-import { DOSSIER_GENERATEUR } from './contenu.mjs';
-import { DUREE_MATCH_MS, JOUR_MS } from './donnees.mjs';
-import { quandOuTableau, sousBockDuTableau, tableauPossible } from './tableau.mjs';
-import { corpsEnDeuxColonnes, filDuSoir, insignesDeLEnTete, insignesDuMatch, ligneDeListe, page, quoi, REPERE_DU_PARTAGE } from './gabarits.mjs';
-import { jourDeParis } from './heure.mjs';
-import { adresseDe, cheminDuBar, debutDe, filDAriane, IMAGE, listeDesBars, pageWeb } from './jsonld.mjs';
 import { DESCRIPTION_MAX, DESCRIPTION_MIN, TITRE_MAX, TITRE_MIN } from './bornes.mjs';
-import { couper, SEUILS } from './pages.mjs';
-import { capitale, echapper as e } from './texte.mjs';
+import { DOSSIER_GENERATEUR } from './contenu.mjs';
+import { cartonDeLaCompetition, etalDeLaCompetition, lumiereDuMatch } from './disque.mjs';
+import { DUREE_MATCH_MS, JOUR_MS } from './donnees.mjs';
+import { commentCaMarche, FOND_DES_PAGES, page, REPERE_DU_PARTAGE } from './gabarits.mjs';
+import { heureDuJour, jourDeParis } from './heure.mjs';
+import { insigne, TAILLES } from './insigne.mjs';
+import { adresseDe, cheminDuBar, debutDe, filDAriane, IMAGE, listeDesBars, pageWeb } from './jsonld.mjs';
+import { cheminEnAnglais, heureALAnglaise, jourALAnglaise, jourEntierALAnglaise, VOIX } from './langue.mjs';
+import { corpsDuMatch, FEUILLE_DU_MATCH } from './match.mjs';
+import { couper, grouperParLieu, SEUILS } from './pages.mjs';
+import { chapitre, feuille, lieux, motsDeLaScene, rangDuMatch, rangs, scene, sommaire, titreEnLignes } from './scene.mjs';
+import { FEUILLE_DU_CLUB } from './suivre.mjs';
+import { LIGNE_DU_DECOMPTE, tableauPossible } from './tableau.mjs';
+import { echapper as e, slug as motsDuNom } from './texte.mjs';
+import { titreJustifie } from './titre.mjs';
+import { villeATOucher } from './ville-en-carton.mjs';
+import { enChapitre, FEUILLES_DE_PARIS, ouvrir } from './villes.mjs';
 
+export { cheminEnAnglais, heureALAnglaise, jourALAnglaise, jourEntierALAnglaise };
 export const TEXTES_EN = JSON.parse(readFileSync(path.join(DOSSIER_GENERATEUR, 'contenu', 'en.json'), 'utf8'));
 export const CHEMINS_EN = { paris: '/en/', premierLeague: '/en/premier-league/', championsLeague: '/en/champions-league/' };
-export const cheminEnAnglais = (slug) => `/en/matches/${slug}/`;
+const POUR_LES_BARS = '/en/for-bars/#proposer';
 // La ville des pages en anglais, et sa page en français.
 const VILLE = 'paris';
 const PARIS_EN_FRANCAIS = '/regarder-le-match/paris/';
@@ -42,29 +53,11 @@ const PARIS_EN_FRANCAIS = '/regarder-le-match/paris/';
 const CHAMPIONNAT_FRANCAIS = 'Ligue 1';
 // Le guide d’une compétition reste indexable 30 jours après le dernier de ses matchs qu’un vrai bar de Paris a montré.
 export const GRACE_DES_GUIDES_MS = 30 * JOUR_MS;
+// Dans une liste de matchs, les premiers jours sont ouverts jusqu’à ce nombre de matchs ; les suivants sont des plis.
+const JOURNEE_OUVERTE = 9;
 
 const remplir = (texte, valeurs) => texte.replace(/\{(\w+)\}/g, (_, cle) => valeurs[cle] ?? '');
 
-// ---------- L’heure de Paris, à l’anglaise ----------
-
-const morceaux = (instant, fuseau, options) => Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: fuseau, ...options })
-  .formatToParts(new Date(instant)).filter((m) => m.type !== 'literal').map((m) => [m.type, m.value]));
-// « 9:00 pm », à Paris (ou au Royaume-Uni : fuseau « Europe/London »).
-export const heureALAnglaise = (instant, fuseau = 'Europe/Paris') => {
-  const { hour, minute } = morceaux(instant, fuseau, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-  const heure = Number(hour);
-  return `${heure % 12 || 12}:${minute} ${heure < 12 ? 'am' : 'pm'}`;
-};
-// « Sat 24 Oct ».
-export const jourALAnglaise = (instant) => {
-  const { weekday, day, month } = morceaux(instant, 'Europe/Paris', { weekday: 'short', day: 'numeric', month: 'short' });
-  return `${weekday} ${day} ${month}`;
-};
-// « Saturday 24 October ».
-export const jourEntierALAnglaise = (instant) => {
-  const { weekday, day, month } = morceaux(instant, 'Europe/Paris', { weekday: 'long', day: 'numeric', month: 'long' });
-  return `${weekday} ${day} ${month}`;
-};
 // « Sat 24 Oct, 9:00 pm (Paris time) » ; sans heure fixée : « Sat 31 Oct, kick-off time to be confirmed ».
 export const quandALAnglaise = (match, t = TEXTES_EN) => (match.heureConfirmee
   ? `${jourALAnglaise(match.debut)}, ${heureALAnglaise(match.debut)} ${t.quand.heureDeParis}`
@@ -80,11 +73,18 @@ export const sorteDuMatch = (match, { competitions = {}, t = TEXTES_EN } = {}) =
   return t.clubsSuivis.some((cle) => cle === match.domicile.cle || cle === match.exterieur.cle) ? 'club' : null;
 };
 
-// Les clubs sous leur nom des données, à l’anglaise : « Paris Saint-Germain v FC Barcelona ».
-const nomDuMatch = (m) => `${m.domicile.nom} v ${m.exterieur.nom}`;
-const nombreOrdinal = (n) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] ?? 'th')}`;
-const quartierDe = (bar) => (bar.arrondissement ? `${nombreOrdinal(bar.arrondissement.numero)} arrondissement` : bar.ville.nom);
+// Le nom court d’un club tel qu’un Anglais le dit : celui d’en.json (« noms ») ; sinon le nom court du site (« Man City »), quand il
+// vient des données ; un nom que clubs.json dit en français (« Mayence ») cède au nom que donnent les données, sans son sigle.
+export const nomAnglais = (club, t = TEXTES_EN) => {
+  if (Object.hasOwn(t.noms, club.cle)) return t.noms[club.cle];
+  const duNom = motsDuNom(club.nom ?? '').split('-');
+  const vientDesDonnees = motsDuNom(club.court ?? '').split('-').every((mot) => duNom.some((m) => m.startsWith(mot)));
+  return vientDesDonnees || !club.nom ? club.court : club.nom.replace(/\b(?:A?FC|CF)\b/g, '').replace(/\s+/g, ' ').trim();
+};
+// « PSG v Barcelona ».
+const nomDuMatch = (m) => `${m.domicile.court}${VOIX.en.entre}${m.exterieur.court}`;
 const parLieu = (a, b) => (a.arrondissement?.numero ?? 0) - (b.arrondissement?.numero ?? 0) || a.nom.localeCompare(b.nom, 'fr');
+const parDebut = (a, b) => a.debut - b.debut || a.slug.localeCompare(b.slug);
 
 // Le premier texte dont la longueur va (un titre de 15 à 60 caractères, une description de 70 à 155) ; sinon le dernier,
 // coupé proprement : les bornes que le contrôle vérifie.
@@ -95,7 +95,7 @@ const choisir = (candidats, min, max, suite) => {
   return couper(dernier.length < min ? `${dernier}${suite}` : dernier, max);
 };
 const titre = (...candidats) => choisir(candidats, TITRE_MIN, TITRE_MAX, ' — Baromatch');
-const description = (...candidats) => choisir(candidats, DESCRIPTION_MIN, DESCRIPTION_MAX, ' Paris bars showing the match, on Baromatch.');
+const description = (...candidats) => choisir(candidats, DESCRIPTION_MIN, DESCRIPTION_MAX, ' Kick-off times in Paris, on Baromatch.');
 
 // ---------- Les pages ----------
 
@@ -109,99 +109,107 @@ export const fabriquerLesPagesAnglaises = ({ donnees, contenu, cadre, avecPresse
   const ouverte = Boolean(marque.appli?.ouverte);
   const enCoursOuAVenir = (m) => m.debut + DUREE_MATCH_MS > maintenant;
   const deParis = (s) => s.bar.ville.cle === VILLE;
-  const sorte = (m) => sorteDuMatch(m, { competitions, t });
-  const competitionDe = (m) => t.competitions[m.competition] ?? m.competition;
   const sortie = [];
+
+  // Un match dit en anglais : ses deux clubs et sa compétition, et sa sorte (lue sur ses noms d’origine).
+  const enAnglais = (m) => ({
+    ...m, sorte: sorteDuMatch(m, { competitions, t }), competition: t.competitions[m.competition] ?? m.competition,
+    domicile: { ...m.domicile, court: nomAnglais(m.domicile, t) }, exterieur: { ...m.exterieur, court: nomAnglais(m.exterieur, t) },
+  });
+  const tous = donnees.matchs.map(enAnglais);
+  const deSorte = (sorte) => tous.filter((m) => m.sorte === sorte && enCoursOuAVenir(m)).sort(parDebut);
 
   // Les matchs choisis qui ont leur page en français : leur page en anglais. Un match encore au programme garde son objet
   // (ses soirées) ; un match passé ou retiré, ce que l’état en garde.
   const jumelles = pages.filter((p) => p.type === 'match')
-    .map((fr) => ({ fr, match: fr.partage?.match ?? { ...fr.memoire, debut: Date.parse(fr.memoire.debut), soirees: [] } }))
-    .filter(({ match }) => sorte(match));
+    .map((fr) => ({ fr, match: enAnglais(fr.partage?.match ?? { ...fr.memoire, debut: Date.parse(fr.memoire.debut), soirees: [] }) }))
+    .filter(({ match }) => match.sorte);
   const avecPage = new Set(jumelles.map(({ match }) => match.slug));
+  const aUnePage = (m) => avecPage.has(m.slug);
   // Les matchs à venir qui ont leur page, dans l’ordre du coup d’envoi.
-  const aVenir = jumelles.filter(({ fr }) => fr.partage).map(({ match }) => match).sort((a, b) => a.debut - b.debut || a.slug.localeCompare(b.slug));
+  const aVenir = jumelles.filter(({ fr }) => fr.partage).map(({ match }) => match).sort(parDebut);
   // Les vrais bars de Paris qui montrent un de ces matchs (un match reporté ou annulé ne compte pas).
   const barsDe = (matchs) => [...new Map(matchs.filter((m) => !m.statut).flatMap((m) => m.soirees.filter(deParis)).map((s) => [s.bar.id, s.bar])).values()].sort(parLieu);
+  const barsDeParis = donnees.bars.filter((b) => b.ville.cle === VILLE).sort(parLieu);
 
   // ---------- Les morceaux ----------
   const accueil = { nom: t.fil.accueil, chemin: '/' };
   const paris = { nom: t.fil.paris, chemin: CHEMINS_EN.paris };
-  // court : la page d’un match, comme en français (gabarits.mjs, fil).
-  const fil = (etapes, { court = false } = {}) => `<nav class="regarder-fil${court ? ' regarder-fil--court' : ''}" aria-label="${e(t.fil.ariane)}">
+  const parisCourt = { nom: t.fil.parisCourt, chemin: CHEMINS_EN.paris };
+  // Le fil, en tête de la feuille, depuis Paris ; les données structurées le disent depuis l’accueil (filDAriane), où mène le logo.
+  const fil = (etapes) => `<nav class="regarder-fil" aria-label="${e(t.fil.ariane)}">
   <ol>
 ${etapes.map((etape, i) => (i === etapes.length - 1
     ? `    <li aria-current="page">${e(etape.nom)}</li>`
     : `    <li><a href="${etape.chemin}">${e(etape.nom)}</a></li>`)).join('\n')}
   </ol>
 </nav>`;
-  // majuscule : en tête de ligne (« Time to be confirmed »).
-  const temps = (m, { heureSeule = false, majuscule = false } = {}) => {
-    const texte = heureSeule ? (m.heureConfirmee ? heureALAnglaise(m.debut) : t.quand.aConfirmerCourt) : quandALAnglaise(m, t);
-    return `<time datetime="${debutDe(m)}">${e(majuscule ? capitale(texte) : texte)}</time>`;
-  };
-  // Une ligne d’une liste de matchs : le match seul sur sa ligne, ses détails dessous (gabarits.mjs).
-  const ligneDuMatch = (m, infos) => ligneDeListe(e(nomDuMatch(m)), avecPage.has(m.slug) ? cheminEnAnglais(m.slug) : null, infos, insignesDuMatch(m));
-  const lienDuMatch = (m) => (avecPage.has(m.slug) ? `<a href="${cheminEnAnglais(m.slug)}">${e(nomDuMatch(m))}</a>` : e(nomDuMatch(m)));
-  const compte = (n) => remplir(n > 1 ? t.bars.comptePluriel : t.bars.compte, { n });
-  // Un match reporté ou annulé le dit partout où il est listé : « · Match postponed » après son jour et son heure.
+  const nombre = (n, un, plusieurs) => remplir(n === 1 ? un : plusieurs, { n });
+  const compte = (n) => nombre(n, t.bars.compte, t.bars.comptePluriel);
+  // « Tuesday 22 December at 9:00 pm » ; sans heure fixée : « …, kick-off time to be confirmed ».
+  const enEntier = (m) => `${VOIX.en.jour(m.debut)}${m.heureConfirmee ? ` ${t.match.a} ${VOIX.en.heure(m.debut)}` : `, ${t.match.aConfirmer}`}`;
+  // Ce qu’on envoie à un ami avec l’adresse d’un match à venir : une question, comme en français.
+  const messageDuPartage = (m) => remplir(t.guide.message, { match: nomDuMatch(m), quand: enEntier(m) });
+  // Un match reporté ou annulé le dit partout où il est listé ; sinon ses bars de Paris, quand Paris en a.
   const statut = (m) => (m.statut ? ` · <strong>${e(t.match[m.statut])}</strong>` : '');
-  // Ce qu’on sait d’un match dans une liste : ses bars de Paris, ou son statut.
-  const etatDuMatch = (m) => (m.statut
-    ? `<strong>${e(t.match[m.statut])}</strong>`
-    : `<span class="regarder-compte">${e(barsDe([m]).length ? compte(barsDe([m]).length) : t.bars.pasDeBar)}</span>`);
+  const etatDuMatch = (m) => statut(m) || (barsDeParis.length
+    ? ` · <span class="regarder-compte">${e(barsDe([m]).length ? compte(barsDe([m]).length) : t.bars.pasDeBar)}</span>` : '');
   const atouts = (bar) => {
     const liste = [];
-    if (Number.isInteger(bar.atouts.screens) && bar.atouts.screens > 0) liste.push(remplir(bar.atouts.screens > 1 ? t.atouts.screensPluriel : t.atouts.screens, { n: bar.atouts.screens }));
+    if (Number.isInteger(bar.atouts.screens) && bar.atouts.screens > 0) liste.push(nombre(bar.atouts.screens, t.atouts.screens, t.atouts.screensPluriel));
     for (const cle of ['sound', 'bothCamps', 'outdoor', 'food', 'standing']) if (bar.atouts[cle] === true) liste.push(t.atouts[cle]);
     return liste.length ? `\n      <ul class="regarder-atouts">${liste.map((a) => `<li>${e(a)}</li>`).join('')}</ul>` : '';
   };
-  // La carte d’un bar : son nom (vers sa page, en français), son quartier et son adresse, ce qu’il dit de lui ; jamais
-  // son offre.
-  const carteDuBar = (bar, { niveau = 3, suite = '' } = {}) => `<li class="regarder-carte">
+  // Un bar, sous le grand numéro de son arrondissement (scene.mjs, lieux) : son nom (vers sa page, en français), sa rue, ce qu’il dit
+  // de lui, et sur un guide sa prochaine soirée ; jamais son offre.
+  const carteDuBar = (bar, { niveau, suite = '' }) => `<li class="regarder-carte">
       <h${niveau} class="regarder-carte__nom"><a href="${cheminDuBar(bar)}" hreflang="fr">${e(bar.nom)}</a></h${niveau}>
-      <p class="regarder-carte__lieu">${e(quartierDe(bar))} · ${e(bar.adresse)}</p>${atouts(bar)}${suite}
+      <p class="regarder-carte__lieu">${e(bar.adresse)}</p>${atouts(bar)}${suite}
     </li>`;
-  const cartes = (bars, options) => `  <ul class="regarder-cartes">
-    ${bars.map((bar) => carteDuBar(bar, options)).join('\n    ')}
-  </ul>
-  <p class="regarder-note">${e(t.bars.enFrancais)}</p>`;
-  const tuTiensUnBar = `<div class="regarder-bars-pro">
-    <p><strong>${e(t.bars.tuTiensUnBar)}</strong> ${e(t.bars.tuTiensUnBarSuite)}</p>
-    <a class="regarder-bars-pro__bouton" href="/en/for-bars/#proposer">${e(t.bars.proposerMonBar)}</a>
-  </div>`;
-  // Les matchs, sous le titre de leur jour à Paris : la ligne ne donne que l’heure.
-  const parJour = (matchs) => [...new Set(matchs.map((m) => jourDeParis(m.debut)))].map((jour) => `  <h3 class="regarder-jour">${e(jourEntierALAnglaise(Date.parse(`${jour}T12:00:00Z`)))}</h3>
-  <ul class="regarder-matchs">
-${matchs.filter((m) => jourDeParis(m.debut) === jour).map((m) => `    ${ligneDuMatch(m, `${temps(m, { heureSeule: true, majuscule: true })} · ${e(competitionDe(m))} · ${etatDuMatch(m)}`)}`).join('\n')}
-  </ul>`).join('\n');
+  const enFrancais = `<p class="regarder-note">${e(t.bars.enFrancais)}</p>`;
+  const lienDuMatch = (m) => (aUnePage(m) ? `<a href="${cheminEnAnglais(m.slug)}">${e(nomDuMatch(m))}</a>` : e(nomDuMatch(m)));
+  const prochaineSoiree = (m) => `\n      <p class="regarder-carte__suite">${m
+    ? `${e(t.bars.prochaine)} ${lienDuMatch(m)}, <time datetime="${debutDe(m)}">${e(quandALAnglaise(m, t))}</time>${statut(m)}.` : e(t.bars.sansSoiree)}</p>`;
+  // Les bars d’un guide, chacun avec le prochain de ces matchs qu’il montre.
+  const lesBars = (bars, matchs) => {
+    const carte = (bar, niveau) => carteDuBar(bar, { niveau, suite: prochaineSoiree(matchs.find((m) => m.soirees.some((s) => s.bar.id === bar.id))) });
+    return `${grouperParLieu(bars, (b) => b).map(({ quartiers }) => lieux(quartiers, carte, { niveau: 3, ancres: true, langue: 'en' })).join('\n')}\n${enFrancais}`;
+  };
+  const tuTiensUnBar = sommaire([[POUR_LES_BARS, t.bars.proposerMonBar, t.bars.tuTiensUnBar]]);
   const listeDesMatchs = (nom, matchs) => ({
     '@type': 'ItemList',
     name: nom,
     numberOfItems: matchs.length,
-    itemListElement: matchs.map((m, i) => ({ '@type': 'ListItem', position: i + 1, name: nomDuMatch(m), url: adresseDe(cheminEnAnglais(m.slug)) })),
+    itemListElement: matchs.map((m, i) => ({ '@type': 'ListItem', position: i + 1, name: nomDuMatch(m), ...(aUnePage(m) ? { url: adresseDe(cheminEnAnglais(m.slug)) } : {}) })),
   });
-  // L’état de l’appli, dès la tête de la page : en test sur iPhone et Android, à Paris (marque.json).
+
+  // Où en est l’appli (marque.json) : une ligne sous l’action de la scène ; la phrase entière sur la feuille.
   const plateformes = [marque.appli?.android && 'Android', marque.appli?.iphone && 'iPhone'].filter(Boolean).join(' and ');
-  const noteDeLAppli = `  <p class="regarder-note">${e(ouverte ? remplir(t.appli.ouverte, { plateformes }) : t.appli.fermee)}</p>`;
-  // Sur un guide (/en/ et ses deux compétitions), tant que l’appli n’est pas ouverte, l’action de la page dès sa tête
-  // (21 décembre 2026 : le premier écran n’avait que les boutons de partage) : un lien vers sa liste d’attente, plus bas.
-  const versLaListe = ouverte ? '' : `\n  <p class="regarder-suite"><a href="#attente">${e(t.attente.lienDeTete)}</a></p>`;
-  // Être prévenu : tant que l’appli n’est pas ouverte, la liste d’attente de Paris (l’adresse et la ville, comme sur
-  // l’accueil, rien d’autre) ; ensuite, les magasins.
-  // L’essentiel de la confidentialité de la liste d’attente, en anglais (la page Confidentialité est en français) :
-  // qui, pourquoi, quoi, le prestataire, combien de temps, les droits et l’adresse à qui écrire.
+  const etatDeLAppli = e(ouverte ? remplir(t.appli.etatOuverte, { plateformes }) : t.appli.etat);
+  const noteDeLAppli = `<p class="regarder-note">${e(ouverte ? remplir(t.appli.ouverte, { plateformes }) : t.appli.fermee)}</p>`;
+  const magasins = [['Android', marque.appli?.android], ['iPhone', marque.appli?.iphone]].filter(([, lien]) => ouverte && lien)
+    .map(([nom, lien]) => `<a class="capsule" href="${e(lien)}">${e(t.appel.ouverte)} · ${nom}</a>`).join('\n  ');
+
+  // Être prévenu : tant que l’appli n’est pas ouverte, la liste d’attente de Paris (l’adresse et la ville, comme sur l’accueil, rien
+  // d’autre) ; ensuite, les magasins. Sous le formulaire, l’essentiel de la confidentialité en anglais (la page Confidentialité est en
+  // français) : qui, pourquoi, quoi, le prestataire, combien de temps, les droits et l’adresse à qui écrire.
+  // niveau : 2, un chapitre ; 3, un bloc dans le chapitre qui le porte (la page d’un match).
   const contact = `<a href="mailto:${e(t.attente.viePriveeContact)}">${e(t.attente.viePriveeContact)}</a>`;
   const viePrivee = `<ul class="attente__vie-privee">
-${t.attente.viePrivee.map(([titre, texte]) => `    <li><strong>${e(titre)}</strong> ${texte.split('{contact}').map(e).join(contact)}</li>`).join('\n')}
+${t.attente.viePrivee.map(([nom, texte]) => `    <li><strong>${e(nom)}</strong> ${texte.split('{contact}').map(e).join(contact)}</li>`).join('\n')}
   </ul>`;
-  const appel = ouverte
-    ? `<div class="regarder-appel">
-  ${[['Android', marque.appli.android], ['iPhone', marque.appli.iphone]].filter(([, lien]) => lien).map(([nom, lien]) => `<a class="capsule" href="${e(lien)}">${e(t.appel.ouverte)} · ${nom}</a>`).join('\n  ')}
+  const appel = (niveau) => {
+    if (ouverte) {
+      const lesMagasins = `<div class="regarder-appel" id="appli">
+  ${magasins}
   <p>${e(t.appel.ouverteNote)}</p>
-</div>`
-    : `<section class="regarder-section regarder-attente" aria-labelledby="titre-attente">
-  <h2 id="titre-attente">${e(t.attente.titre)}</h2>
+</div>
+${noteDeLAppli}`;
+      return niveau === 3 ? lesMagasins : `<div class="chap">\n${lesMagasins}\n</div>`;
+    }
+    const [avant, apres] = niveau === 3 ? ['<div class="regarder-attente regarder-attente--bloc">\n  <h3 id="titre-attente">', '</div>']
+      : ['<section class="chap regarder-section regarder-attente" aria-labelledby="titre-attente">\n  <h2 id="titre-attente">', '</section>'];
+    return `${avant}${e(t.attente.titre)}</h${niveau}>
   <form class="attente" id="attente" action="${ENVOI_DE_LA_LISTE}" method="POST">
     <label class="attente__etiquette" for="attente-mail">${e(t.attente.etiquette)}</label>
     <div class="attente__ligne">
@@ -213,18 +221,10 @@ ${t.attente.viePrivee.map(([titre, texte]) => `    <li><strong>${e(titre)}</stro
     <input type="hidden" name="ville" value="Paris">
     <p class="attente__note" id="attente-usage">${e(t.attente.note)} <a href="/confidentialite.html#liste-attente" hreflang="fr">${e(t.attente.lienNote)}</a>.</p>
   </form>
+  ${noteDeLAppli}
   ${viePrivee}
-</section>`;
-  const commentCaMarche = () => {
-    const { intro, etapes } = t.commentCaMarche[ouverte ? 'ouverte' : 'fermee'];
-    return `<section class="regarder-section" aria-labelledby="titre-comment">
-  <h2 id="titre-comment">${e(t.commentCaMarche.titre)}</h2>
-${intro ? `  <p>${e(intro)}</p>\n` : ''}  <ol class="regarder-etapes">
-${etapes.map((etape) => `    <li><strong>${e(etape.titre)}</strong> ${e(etape.texte)}</li>`).join('\n')}
-  </ol>
-</section>`;
+${apres}`;
   };
-  const retour = `<p class="regarder-retour"><a href="${CHEMINS_EN.paris}">${e(t.retour)}</a></p>`;
   const imageGenerale = { adresse: IMAGE, alt: t.imageAlt };
   const ajouter = (p) => {
     const rendue = { ...p, langue: 'en', partage: p.partage ?? false };
@@ -233,201 +233,238 @@ ${etapes.map((etape) => `    <li><strong>${e(etape.titre)}</strong> ${e(etape.te
     // prête (lierLesLangues la prend sinon).
     if (p.image) sortie.at(-1).sansImageDeLaJumelle = page({ cadre, marque, avecPresse, textesDuPartage: { bouton: t.partage }, ...rendue, image: imageGenerale });
   };
+  // Les deux guides d’une compétition : leurs textes, leur nom dans le fil, leur adresse. Leur titre ne parle de bars que s’ils en ont.
+  const GUIDES = {
+    'premier-league': { textes: t.premierLeague, nom: t.fil.premierLeague, chemin: CHEMINS_EN.premierLeague },
+    'champions-league': { textes: t.championsLeague, nom: t.fil.championsLeague, chemin: CHEMINS_EN.championsLeague },
+  };
+  const versLeGuide = (sorte) => { const g = GUIDES[sorte]; return [g.chemin, barsDe(deSorte(sorte)).length ? g.textes.titre : g.textes.titreSansBar]; };
 
-  // ---------- Les pages des matchs ----------
+  // ---------- Les pages des matchs : la scène et la feuille de la page en français (match.mjs) ----------
+  const textesDuMatch = { match: t.match, premiersBars: t.premiersBars, filDuSoir: t.filDuSoir, commentCaMarche: t.commentCaMarche, places: t.appel.lesPlaces };
   for (const { fr, match } of jumelles) {
     const chemin = cheminEnAnglais(match.slug);
     const nom = nomDuMatch(match);
-    const competition = competitionDe(match);
     const vivant = Boolean(fr.partage);
     const passe = !enCoursOuAVenir(match);
-    const guide = { 'premier-league': { nom: t.fil.premierLeague, chemin: CHEMINS_EN.premierLeague }, 'champions-league': { nom: t.fil.championsLeague, chemin: CHEMINS_EN.championsLeague } }[sorte(match)];
+    const guide = GUIDES[match.sorte];
     const etapes = [accueil, paris, ...(guide ? [guide] : []), { nom, chemin }];
     const quand = quandALAnglaise(match, t);
     const clubs = [match.domicile.cle, match.exterieur.cle];
-    const prochains = donnees.matchs.filter((m) => m.slug !== match.slug && m.debut > Math.max(match.debut, maintenant - DUREE_MATCH_MS) && enCoursOuAVenir(m)
+    const prochains = tous.filter((m) => m.slug !== match.slug && m.debut > Math.max(match.debut, maintenant - DUREE_MATCH_MS) && enCoursOuAVenir(m)
       && [m.domicile.cle, m.exterieur.cle].some((cle) => clubs.includes(cle))).sort((a, b) => a.debut - b.debut);
-    const enTete = `<header class="regarder-tete">
-${tableauPossible(match, { passe: !vivant || passe, maintenant }) && sousBockDuTableau(match, 'en') ? '' : insignesDeLEnTete(match.domicile, match.exterieur)}  <p class="regarder-surtitre">${e(competition)}</p>
-  <h1 class="regarder-titre">${e(vivant ? remplir(t.match.titreH1, { match: nom }) : nom)}</h1>
-${vivant ? quoi(t.match, { ouverte, cible: '#attente' }) : ''}${vivant && match.heureConfirmee ? `  <p class="regarder-note">${e(remplir(t.quand.royaumeUni, { heure: heureALAnglaise(match.debut, 'Europe/London') }))}</p>\n` : ''}${vivant && !match.heureConfirmee ? `  <p class="regarder-note">${e(t.match.heureAConfirmer)}</p>\n` : ''}${vivant && match.statut ? `  <p class="regarder-note"><strong>${e(t.match[match.statut])}.</strong> ${e(t.match.statutSuite)}</p>\n` : ''}${quandOuTableau(temps(match), match, { langue: 'en', passe: !vivant || passe, maintenant, objet: true })}${vivant && fr.evenement ? `  <div class="regarder-agenda">
-    <a class="regarder-agenda__bouton" href="${cheminDuFichierDuMatch(match)}" type="text/calendar">${e(t.match.agenda)}</a>
-  </div>\n` : ''}${vivant ? `${noteDeLAppli}\n  ${REPERE_DU_PARTAGE}\n` : ''}</header>`;
+    const soirees = vivant && !passe ? match.soirees.filter(deParis) : [];
+    const bars = soirees.map((s) => s.bar).sort(parLieu);
+    const ailleurs = vivant && match.soirees.length > soirees.length
+      ? `<p class="regarder-note">${e(t.match.ailleurs)} <a href="${fr.chemin}" hreflang="fr">${e(t.match.ailleursLien)}</a>.</p>\n` : '';
+    // « where to watch it » : seulement avec un vrai bar de Paris, pour un match qui se joue.
+    const ou = bars.length > 0 && !match.statut;
+    const corps = () => corpsDuMatch(match, {
+      langue: 'en', donnees, textes: textesDuMatch, marque, maintenant, vivant, passe, soirees, groupes: grouperParLieu(soirees, (s) => s.bar),
+      prochains, aUnePage, clubsSuivis: null, semaine: null, etatDeLAppli, statutDuMatch: statut, fichier: Boolean(fr.evenement), promesse: ou ? t.match.ou : '',
+      deplace: !passe && !vivant ? tous.find((m) => m.ids.some((id) => match.ids?.includes(id)) && aUnePage(m)) : null,
+      compteDesBars: e(compte(bars.length)), lesBars: remplir(bars.length === 1 ? t.bars.leMontre : t.bars.leMontrent, { bars: compte(bars.length) }),
+      carte: (s, niveau) => carteDuBar(s.bar, { niveau }), apresLesBars: `\n${ailleurs}${enFrancais}`,
+      liste: `${bars.length ? '' : ailleurs}${appel(3)}`, aucun: barsDeParis.length === 0,
+      enPlus: match.heureConfirmee && !match.statut ? remplir(t.quand.royaumeUni, { heure: heureALAnglaise(match.debut, 'Europe/London') }) : '',
+      liens: [...(guide ? [versLeGuide(match.sorte)] : []), [CHEMINS_EN.paris, t.retour]], fil: fil([parisCourt, ...(guide ? [guide] : []), { nom, chemin }]),
+    }).replace('%attente%', '#attente');
+    const commun = { type: 'match-en', cle: match.slug, jumelle: fr.chemin, date: new Date(match.debut).toISOString(), chemin, piece: 'match', feuilles: [FEUILLE_DU_MATCH], corps: corps() };
 
-    if (!vivant) {
+    if (!vivant || passe) {
       // Passé, ou plus au programme : la page le dit, sans score, et mène au prochain match d’un des deux clubs.
-      const suivant = prochains[0];
       const etat = passe ? t.match.passe : t.match.plusAnnonce;
-      const club = suivant && ([suivant.domicile.cle, suivant.exterieur.cle].includes(match.domicile.cle) ? match.domicile.nom : match.exterieur.nom);
-      const suite = suivant
-        ? `<p>${e(remplir(t.match.passeSuite, { club }))} ${lienDuMatch(suivant)}, ${temps(suivant)}${statut(suivant)}.</p>`
-        : `<p>${e(t.match.passeSansSuite)} <a href="${CHEMINS_EN.paris}">${e(t.retour)}</a></p>`;
-      const titrePage = titre(`${nom}, ${jourALAnglaise(match.debut)}: match played — Baromatch`, `${nom}: match played`, nom);
+      const titrePage = passe ? titre(`${nom}, ${jourALAnglaise(match.debut)}: match played — Baromatch`, `${nom}: match played`, nom) : titre(`${nom}: no longer in the calendar — Baromatch`, `${nom}: no longer in the calendar`, nom);
       const desc = description(
-        remplir(t.match.descriptionPasse, { match: `${nom} (${competition})`, quand, etat }),
+        remplir(t.match.descriptionPasse, { match: `${nom} (${match.competition})`, quand, etat }),
         remplir(t.match.descriptionPasse, { match: nom, quand, etat }),
         remplir(t.match.descriptionPasse, { match: nom, quand: jourALAnglaise(match.debut), etat }),
       );
-      ajouter({
-        type: 'match-en', cle: match.slug, jumelle: fr.chemin, date: new Date(match.debut).toISOString(), chemin, indexable: false, titre: titrePage, description: desc,
-        jsonld: [pageWeb({ chemin, titre: titrePage, description: desc, inLanguage: 'en' }), filDAriane(etapes)],
-        corps: `${fil(etapes, { court: true })}
-${enTete}
-<section class="regarder-section regarder-passe" aria-labelledby="titre-passe">
-  <h2 id="titre-passe">${e(etat)}</h2>
-  ${suite}
-</section>
-${retour}`,
-      });
+      ajouter({ ...commun, indexable: false, titre: titrePage, description: desc, jsonld: [pageWeb({ chemin, titre: titrePage, description: desc, inLanguage: 'en' }), filDAriane(etapes)] });
       continue;
     }
 
-    const soirees = match.soirees.filter(deParis);
-    const bars = soirees.map((s) => s.bar).sort(parLieu);
-    const ailleurs = match.soirees.length > soirees.length
-      ? `\n  <p>${e(t.match.ailleurs)} <a href="${fr.chemin}" hreflang="fr">${e(t.match.ailleursLien)}</a>.</p>` : '';
-    const indexable = bars.length >= SEUILS.barsParMatch;
-    const titrePage = titre(`${remplir(t.match.titreH1, { match: nom })} — Baromatch`, remplir(t.match.titreH1, { match: nom }), `${nom}: where to watch in Paris`, `${nom} in Paris`, nom);
+    const promesse = remplir(ou ? t.match.titrePage : t.match.titrePageSansBar, { match: nom });
+    const titrePage = titre(`${promesse} — Baromatch`, promesse, `${nom}: Paris time`, nom);
     const valeurs = { bars: compte(bars.length), verbe: bars.length > 1 ? 'are' : 'is' };
     const modele = bars.length ? t.match.descriptionAvecBars : t.match.descriptionSansBar;
     const desc = description(
-      remplir(modele, { ...valeurs, match: `${nom} (${competition})`, quand }),
+      remplir(modele, { ...valeurs, match: `${nom} (${match.competition})`, quand }),
       remplir(modele, { ...valeurs, match: nom, quand }),
       remplir(modele, { ...valeurs, match: nom, quand: jourALAnglaise(match.debut) }),
     );
-    const sectionBars = `<section class="regarder-section" aria-labelledby="titre-bars">
-  <h2 id="titre-bars">${e(t.match.titreBars)}</h2>
-${bars.length ? `  <p class="regarder-compte">${e(compte(bars.length))}</p>\n${cartes(bars)}${ailleurs}` : `  <p class="regarder-vide">${e(t.match.sansBar)}</p>${ailleurs}
-  ${tuTiensUnBar}`}
-</section>`;
-    const sectionProchains = `<section class="regarder-section" aria-labelledby="titre-prochains">
-  <h2 id="titre-prochains">${e(remplir(t.match.prochains, { clubs: `${match.domicile.nom} and ${match.exterieur.nom}` }))}</h2>
-${prochains.length ? `  <ul class="regarder-matchs">
-${prochains.slice(0, 6).map((m) => `    ${ligneDuMatch(m, `${temps(m, { majuscule: true })} · ${e(competitionDe(m))}${statut(m)}`)}`).join('\n')}
-  </ul>` : `  <p>${e(t.match.aucunProchain)}</p>`}
-</section>`;
     // L’image de la jumelle (sa carte), quand le rendu des images est là : celle que montre WhatsApp à côté du lien.
     const image = images && fr.imageDePartage ? { adresse: fr.imageDePartage.adresse, alt: remplir(t.match.alt, { match: nom, quand }) } : null;
     ajouter({
-      type: 'match-en', cle: match.slug, jumelle: fr.chemin, date: new Date(match.debut).toISOString(), chemin, indexable, horsPlan: Boolean(match.statut),
-      titre: titrePage, description: desc, barsNommes: bars.map((b) => b.id), partage: true, image,
+      ...commun, indexable: bars.length >= SEUILS.barsParMatch, horsPlan: Boolean(match.statut), titre: titrePage, description: desc, barsNommes: bars.map((b) => b.id), image,
+      partage: { message: match.statut || match.debut <= maintenant ? '' : messageDuPartage(match) },
       jsonld: [pageWeb({ chemin, titre: titrePage, description: desc, inLanguage: 'en' }), filDAriane(etapes), ...(bars.length ? [listeDesBars(t.match.titreBars, bars)] : [])],
-      corps: `${fil(etapes, { court: true })}
-${enTete}
-${corpsEnDeuxColonnes({ histoire: `${match.statut ? '' : `${filDuSoir(match, t)}\n`}${sectionBars}`, liste: sectionProchains })}${match.statut ? `\n${commentCaMarche()}` : ''}
-${appel}
-${retour}`,
     });
   }
 
   // ---------- Les guides : Paris, la Premier League, la Ligue des champions ----------
-  // bars : les vrais bars de Paris qui montrent un match à venir du guide (son index, sa description) ; cartes : les bars
-  // montrés, chacun avec sa prochaine soirée du guide.
-  const prochaineLigne = (soiree) => (soiree
-    ? `\n      <p class="regarder-carte__suite">${e(t.bars.prochaine)} ${lienDuMatch(soiree.match)}, ${temps(soiree.match)}${statut(soiree.match)}.</p>`
-    : `\n      <p class="regarder-carte__suite">${e(t.bars.sansSoiree)}</p>`);
-  const soireeDuGuide = (bar, matchs) => bar.soirees.find((s) => enCoursOuAVenir(s.match) && (!matchs || matchs.includes(s.match)));
-  const ajouterUnGuide = ({ cle, chemin, jumelle, tg, matchs, sections, apres = '', bars, cartes: cartesDuGuide, sansBar, indexable, memoire = null }) => {
-    const titrePage = `${tg.titre} — Baromatch`;
+  // Une liste par jour : le jour, puis ses heures. Les premiers jours sont ouverts, jusqu’à JOURNEE_OUVERTE matchs ; les suivants sont
+  // des plis, chacun avec son nombre de matchs. grand : le chiffre du jour en très grand (club.css, .date) ; sinon, une ligne, et
+  // « Tonight, Tuesday 22 December » pour le jour même.
+  const aujourdhui = jourDeParis(maintenant);
+  const parJour = (matchs, { grand = false, sansCompetition = false } = {}) => {
+    // Sans sa compétition, une ligne commence par ce qui la suit : sans « · ».
+    const ligne = (m) => rangDuMatch(m, { avecPage: aUnePage(m), sousUnJour: true, sansCompetition, langue: 'en', suite: sansCompetition ? etatDuMatch(m).replace(/^ · /, '') : etatDuMatch(m) });
+    const [ouverts, plis] = [[], []];
+    let avant = 0;
+    for (const jour of new Set(matchs.map((m) => jourDeParis(m.debut)))) {
+      const duJour = matchs.filter((m) => jourDeParis(m.debut) === jour);
+      const ouvert = avant < JOURNEE_OUVERTE;
+      avant += duJour.length;
+      const leJour = jourEntierALAnglaise(Date.parse(`${jour}T12:00:00Z`));
+      const [semaine, numero, mois] = leJour.split(' ');
+      const enLettres = jour === aujourdhui ? `${duJour.every((m) => heureDuJour(m.debut) >= 17) ? t.guide.ceSoir : t.guide.aujourdhui} ${leJour}` : leJour;
+      const date = grand ? `<h3 class="regarder-jour date"><span>${semaine}</span> <b>${numero}</b> <span>${mois}</span></h3>` : `<h3 class="regarder-jour">${enLettres}</h3>`;
+      const lignes = rangs(duJour.map(ligne));
+      if (ouvert) ouverts.push(`${date}\n${lignes}`);
+      else plis.push(`<details class="${grand ? 'pli' : 'question'}"><summary>${grand ? date : `<span>${enLettres}</span>`} <small>${e(nombre(duJour.length, t.guide.matchs, t.guide.matchsPluriel))}</small></summary>\n${lignes}\n</details>`);
+    }
+    const suite = plis.join('\n');
+    return [...ouverts, suite && !grand ? `<div class="questions">\n${suite}\n</div>` : suite].filter(Boolean).join('\n');
+  };
+  // avecBars : les vrais bars de Paris qui montrent un match du guide (sa description) ; montres : ceux que la page montre.
+  const ajouterUnGuide = ({ textes: tg, titrePage: nomDeLaPage, matchs, bars, montres, nom, ...p }) => {
+    const titrePage = `${nomDeLaPage} — Baromatch`;
     const desc = description(bars.length ? remplir(tg.descriptionAvecBars, { bars: compte(bars.length), verbe: bars.length > 1 ? 'are' : 'is' }) : tg.descriptionSansBar);
-    const etapes = chemin === CHEMINS_EN.paris ? [accueil, paris] : [accueil, paris, { nom: tg.titre, chemin }];
     ajouter({
-      type: 'guide-en', cle, ...(jumelle ? { jumelle } : {}), chemin, indexable, ...(memoire ? { memoire } : {}), titre: titrePage, description: desc,
-      barsNommes: cartesDuGuide.map((c) => c.bar.id), partage: true,
+      type: 'guide-en', ...p, titre: titrePage, description: desc, barsNommes: montres.map((b) => b.id), partage: true,
       jsonld: [
-        pageWeb({ type: 'CollectionPage', chemin, titre: titrePage, description: desc, inLanguage: 'en' }),
-        filDAriane(etapes),
+        pageWeb({ type: 'CollectionPage', chemin: p.chemin, titre: titrePage, description: desc, inLanguage: 'en' }),
+        filDAriane([accueil, paris, ...(nom ? [{ nom, chemin: p.chemin }] : [])]),
         ...(matchs.length ? [listeDesMatchs(tg.titreMatchs, matchs)] : []),
-        ...(cartesDuGuide.length ? [listeDesBars(tg.titreBars, cartesDuGuide.map((c) => c.bar))] : []),
+        ...(montres.length ? [listeDesBars(tg.titreBars, montres)] : []),
       ],
-      corps: `${fil(etapes)}
-<header class="regarder-tete">
-  <h1 class="regarder-titre">${e(tg.titre)}</h1>
-  <p class="regarder-chapeau">${e(tg.chapeau)}</p>
-${noteDeLAppli}${versLaListe}
-</header>
-${sections}
-<section class="regarder-section" aria-labelledby="titre-bars">
-  <h2 id="titre-bars">${e(tg.titreBars)}</h2>
-${cartesDuGuide.length ? `  <ul class="regarder-cartes">
-    ${cartesDuGuide.map((c) => carteDuBar(c.bar, { suite: prochaineLigne(c.soiree) })).join('\n    ')}
-  </ul>
-  <p class="regarder-note">${e(t.bars.enFrancais)}</p>` : `  <p class="regarder-vide">${e(sansBar)}</p>
-  ${tuTiensUnBar}`}
-</section>${apres}
-${appel}
-${commentCaMarche()}${chemin === CHEMINS_EN.paris ? '' : `\n${retour}`}`,
     });
   };
-  const sectionDesMatchs = (id, titreSection, matchs, vide, suite = '') => `<section class="regarder-section" aria-labelledby="${id}">
-  <h2 id="${id}">${e(titreSection)}</h2>
-${matchs.length ? parJour(matchs) : `  <p>${e(vide)}</p>`}${suite}
-</section>`;
 
-  // Les vrais bars publiés de Paris. Le guide d’une compétition : indexable tant que l’un d’eux montre un de ses matchs à
-  // venir, puis 30 jours après le coup d’envoi du dernier (gardé dans l’état), et jamais sans vrai bar à Paris.
-  const barsDeParis = donnees.bars.filter((b) => b.ville.cle === VILLE).sort(parLieu);
+  // Paris : la ville en carton, qu’on touche ; les matchs choisis à venir ; tous ses vrais bars, chacun avec sa prochaine soirée ; ce
+  // qu’on trouve autour de chaque numéro ; ce qu’il faut savoir. Indexable comme sa jumelle, la page de Paris (pages.mjs) : avec son
+  // guide écrit, dès son premier vrai bar.
+  {
+    const tp = t.paris;
+    const barsDu = (n) => barsDeParis.filter((b) => b.arrondissement?.numero === n).length;
+    const nBars = (n) => nombre(n, t.bars.bar, t.bars.barPluriel);
+    // Chaque numéro mène dans la page : à ses bars s’il en a, sinon à ce qu’on trouve autour.
+    const ancre = (n) => `${VILLE}-${n}`;
+    const ville = villeATOucher({
+      langue: 'en', adresse: (n) => `#${ancre(n)}`, bars: barsDu, legende: tp.plan, invite: tp.choisis,
+      phraseDe: (n, combien) => `${n}${VOIX.en.rang(n)}: ${t.numeros[n - 1]}${combien ? ` · ${nBars(combien)}` : ''}`,
+    });
+    const laScene = scene({
+      classe: 'paris',
+      dedans: `${titreEnLignes(tp.lignes)}
+<div class="objet">${ville}</div>
+<div class="scene__mots page">
+<p class="scene__phrase">${e(t.match.quoi)}</p>
+<p class="scene__verite">${e(barsDeParis.length ? remplir(barsDeParis.length === 1 ? t.bars.estIci : t.bars.sontIci, { bars: compte(barsDeParis.length) }) : tp.sansBarCourt)}</p>
+<div class="scene__geste">
+${ouverte ? `<div class="regarder-appel">\n  ${magasins}\n</div>` : `<a class="scene__bouton" href="#attente">${e(t.match.prevenir)}</a>`}
+<p class="scene__etat">${etatDeLAppli}</p>
+</div>
+</div>`,
+    });
+    const matchs = chapitre({
+      id: 'titre-matchs', titre: tp.titreMatchs, intro: aVenir.length ? tp.chapeau : tp.sansMatch,
+      corps: `${aVenir.length ? `${parJour(aVenir)}\n` : ''}${sommaire([versLeGuide('premier-league'), versLeGuide('champions-league')])}`,
+    });
+    const sesBars = chapitre(barsDeParis.length ? { id: 'titre-bars', titre: tp.titreBars, corps: `${lesBars(barsDeParis, tous.filter(enCoursOuAVenir).sort(parDebut))}\n${tuTiensUnBar}` }
+      : { id: 'titre-bars', titre: tp.titreBars, intro: tp.sansBar, corps: tuTiensUnBar });
+    const numeros = chapitre({
+      id: 'titre-numeros', titre: tp.titreNumeros, intro: tp.chapeauNumeros,
+      corps: `<ol class="par-numero">
+${t.numeros.map((autour, i) => { const n = i + 1; return `<li${barsDu(n) ? '' : ` id="${ancre(n)}"`}><b>${n}<sup>${VOIX.en.rang(n)}</sup></b> <span>${e(autour).replace(', ', ',<br>')}${barsDu(n) ? ` <a href="#${ancre(n)}">${nBars(barsDu(n))}</a>` : ''}</span></li>`; }).join('\n')}
+</ol>`,
+    });
+    const conseils = `<div class="chap recit"><section class="regarder-section regarder-guide" aria-labelledby="titre-conseils">
+<h2 id="titre-conseils">${e(tp.titreConseils)}</h2>
+${tp.conseils.map((conseil) => { const [, phrase, reste] = /^(.+?\.) (.+)$/.exec(conseil); return `<p><strong>${e(phrase)}</strong> ${e(reste)}</p>`; }).join('\n')}
+</section></div>`;
+    const comment = `${enChapitre(commentCaMarche(t, marque))}\n${REPERE_DU_PARTAGE}`;
+    // Avec des bars, ils passent devant ; sans bar, ce qui se joue d’abord, puis la liste d’attente et le patron.
+    const colonnes = barsDeParis.length ? [[sesBars], [matchs, appel(2)], [numeros], [conseils, comment]] : [[matchs], [appel(2), sesBars], [numeros], [conseils, comment]];
+    ajouterUnGuide({
+      textes: tp, cle: VILLE, chemin: CHEMINS_EN.paris, jumelle: PARIS_EN_FRANCAIS, titrePage: tp.titre, matchs: aVenir, bars: barsDe(aVenir), montres: barsDeParis,
+      indexable: barsDeParis.length >= (contenu.villes?.[VILLE] ? SEUILS.barsParVilleAvecGuide : SEUILS.barsParVilleSansGuide), piece: 'paris', feuilles: FEUILLES_DE_PARIS,
+      corps: `${laScene}\n${feuille({ fil: fil([accueil, paris]), pages: ouvrir(colonnes.map((p) => p.join('\n'))) })}`,
+    });
+  }
+
+  // Le guide d’une compétition : indexable tant qu’un vrai bar de Paris montre un de ses matchs à venir, puis 30 jours après le coup
+  // d’envoi du dernier (gardé dans l’état), et jamais sans vrai bar à Paris.
   const indexDuGuide = (cle, matchs) => {
     const reperes = [...matchs.filter((m) => barsDe([m]).length).map((m) => m.debut), Date.parse(anciens.guides?.[cle]?.derniereSoiree ?? '')].filter(Number.isFinite);
     const derniere = reperes.length ? Math.max(...reperes) : null;
     return {
       indexable: barsDeParis.length > 0 && derniere !== null && derniere + GRACE_DES_GUIDES_MS > maintenant,
-      memoire: derniere === null ? null : { derniereSoiree: new Date(derniere).toISOString() },
+      ...(derniere === null ? {} : { memoire: { derniereSoiree: new Date(derniere).toISOString() } }),
     };
   };
-
-  // Paris : tous ses vrais bars, chacun avec sa prochaine soirée ; les matchs choisis à venir ; ce qu’il faut savoir.
-  // Indexable comme sa jumelle, la page de Paris (pages.mjs) : avec son guide écrit, dès son premier vrai bar.
-  {
-    const tp = t.paris;
-    const sections = `${sectionDesMatchs('titre-matchs', tp.titreMatchs, aVenir, tp.sansMatch, `
-  <p class="regarder-suite"><a href="${CHEMINS_EN.premierLeague}">${e(t.premierLeague.titre)}</a></p>
-  <p class="regarder-suite"><a href="${CHEMINS_EN.championsLeague}">${e(t.championsLeague.titre)}</a></p>`)}`;
-    const apres = `
-<section class="regarder-section regarder-guide" aria-labelledby="titre-conseils">
-  <h2 id="titre-conseils">${e(tp.titreConseils)}</h2>
-${tp.conseils.map((conseil) => `  <p>${e(conseil)}</p>`).join('\n')}
-</section>`;
-    ajouterUnGuide({
-      cle: VILLE, chemin: CHEMINS_EN.paris, jumelle: PARIS_EN_FRANCAIS, tg: tp, matchs: aVenir, sections, apres, bars: barsDe(aVenir), sansBar: tp.sansBar,
-      indexable: barsDeParis.length >= (contenu.villes?.[VILLE] ? SEUILS.barsParVilleAvecGuide : SEUILS.barsParVilleSansGuide),
-      cartes: barsDeParis.map((bar) => ({ bar, soiree: soireeDuGuide(bar) })),
-    });
-  }
-
-  // La Premier League : une sélection de ses matchs (jamais « tous »), une heure de plus qu’au Royaume-Uni.
-  {
-    const tp = t.premierLeague;
-    const matchs = aVenir.filter((m) => sorte(m) === 'premier-league');
+  // La scène d’une compétition est celle de sa page en français (suivre.mjs, disque.mjs) : ses clubs sur la table, sans aucun logo ;
+  // devant, le prochain match. Chaque disque mène au prochain match de son club, en anglais.
+  // autres : une seconde liste (la Ligue Europa et la Ligue Conférence) ; intro : ce que la première compte, et ce qu’elle ne dit pas.
+  const ajouterUneCompetition = (cle, { autres = [], intro }) => {
+    const { textes: tg, nom, chemin } = GUIDES[cle];
+    const matchs = deSorte(cle);
+    const joues = matchs.filter((m) => !m.statut);
+    const prochain = joues.find((m) => m.debut > maintenant) ?? joues[0];
     const bars = barsDe(matchs);
-    ajouterUnGuide({
-      cle: 'premier-league', chemin: CHEMINS_EN.premierLeague, tg: tp, matchs, bars, sansBar: tp.sansBar, ...indexDuGuide('premier-league', matchs),
-      sections: sectionDesMatchs('titre-matchs', tp.titreMatchs, matchs, tp.sansMatch, `
-  <p class="regarder-note">${e(tp.selection)}</p>
-  <p class="regarder-note">${e(tp.heure)}</p>`),
-      cartes: bars.map((bar) => ({ bar, soiree: soireeDuGuide(bar, matchs) })),
+    const tousLesMatchs = [...matchs, ...autres].sort(parDebut);
+    const montres = barsDe(tousLesMatchs);
+    const leSien = (club) => joues.find((m) => aUnePage(m) && [m.domicile.cle, m.exterieur.cle].includes(club.cle));
+    const leProchain = () => {
+      const classe = `prochain__nom${nomDuMatch(prochain).length > 24 ? ' prochain__nom--long' : ''}`;
+      const n = barsDe([prochain]).length;
+      return `<div class="prochain">
+<p class="regarder-quand"><span class="visuellement-cache">${e(t.guide.leProchain)} </span>${aUnePage(prochain) ? `<a class="${classe}" href="${cheminEnAnglais(prochain.slug)}">${e(nomDuMatch(prochain))}</a>` : `<span class="${classe}">${e(nomDuMatch(prochain))}</span>`} <time class="prochain__jour" datetime="${debutDe(prochain)}">${e(enEntier(prochain))}</time></p>
+${tableauPossible(prochain, { maintenant }) ? `${LIGNE_DU_DECOMPTE(prochain)}\n` : ''}</div>
+<p class="scene__fait">${n ? `<a href="#titre-bars">${e(remplir(n === 1 ? t.bars.leMontre : t.bars.leMontrent, { bars: compte(n) }))}</a>` : `${e(t.premiersBars.titreMatch)}.`}</p>`;
+    };
+    const surWhatsApp = () => `https://wa.me/?text=${encodeURIComponent(`${messageDuPartage(prochain)} ${adresseDe(chemin)}`)}`;
+    const laScene = scene({
+      classe: 'competition', lum: prochain ? lumiereDuMatch(prochain) : '',
+      dedans: `${titreJustifie(bars.length ? tg.affiche : tg.afficheSansBar)}
+${prochain ? etalDeLaCompetition(joues, prochain, {
+    titre: tg.titreClubs, langue: 'en', adresse: (club) => (leSien(club) ? cheminEnAnglais(leSien(club).slug) : null), dit: (club) => (leSien(club) ? remplir(t.guide.sonProchain, { club: club.court }) : club.court),
+  }) : cartonDeLaCompetition(nom, { maintenant, langue: 'en' })}
+${motsDeLaScene({
+    avant: prochain ? leProchain() : `<p class="scene__fait">${e(tg.sansMatch)}</p>`, phrase: t.match.quoi, bouton: ouverte ? '' : t.match.prevenir, cible: '#attente',
+    apres: `${prochain ? `<a class="scene__envoyer partage__whatsapp" href="${e(surWhatsApp())}" rel="noopener">${e(t.partage.whatsapp)}</a>\n` : ''}<p class="scene__etat">${etatDeLAppli}</p>`,
+  })}`,
     });
-  }
-
-  // La Ligue des champions, puis la Ligue Europa et la Ligue Conférence. Une sélection elle aussi ; quand chaque match
-  // européen des données a un club du championnat de France, la page le dit.
-  {
-    const tp = t.championsLeague;
-    const ligue = aVenir.filter((m) => sorte(m) === 'champions-league');
-    const autres = aVenir.filter((m) => sorte(m) === 'europe');
-    const francais = new Set(donnees.matchs.filter((m) => m.competition === CHAMPIONNAT_FRANCAIS).flatMap((m) => [m.domicile.cle, m.exterieur.cle]));
-    const europeens = donnees.matchs.filter((m) => ['champions-league', 'europe'].includes(sorte(m)));
-    const toutFrancais = europeens.length > 0 && europeens.every((m) => francais.has(m.domicile.cle) || francais.has(m.exterieur.cle));
-    const bars = barsDe(ligue);
-    const montres = barsDe([...ligue, ...autres]);
+    const lesClubs = [...new Map(joues.flatMap((m) => [m.domicile, m.exterieur]).map((club) => [club.cle, club])).values()].filter(leSien).sort((a, b) => a.court.localeCompare(b.court, 'en'));
+    const programme = [chapitre({
+      id: 'titre-matchs', titre: tg.titreMatchs, classe: 'chap--ouvre', intro: matchs.length ? `${nombre(joues.length, t.guide.aVenir, t.guide.aVenirPluriel)} ${intro}` : tg.sansMatch,
+      corps: matchs.length ? parJour(matchs, { grand: true, sansCompetition: true }) : '',
+    }), autres.length && chapitre({ id: 'titre-autres', titre: tg.titreAutres, corps: parJour(autres, { grand: true }) })];
+    const suite = [
+      chapitre(montres.length ? { id: 'titre-bars', titre: tg.titreBars, corps: `${lesBars(montres, tousLesMatchs)}\n${tuTiensUnBar}` }
+        : { id: 'titre-bars', titre: barsDeParis.length ? tg.titreBars : t.premiersBars.titre, intro: tg.sansBar, corps: tuTiensUnBar }),
+      appel(2),
+      lesClubs.length && chapitre({
+        id: 'titre-clubs', titre: tg.titreClubs, corps: `<ul class="ecurie">
+${lesClubs.map((club) => `<li><a href="${cheminEnAnglais(leSien(club).slug)}">${insigne(club, { taille: TAILLES.liste, fond: FOND_DES_PAGES })}<b>${e(club.court)}</b> <small>${e(jourALAnglaise(leSien(club).debut))}</small></a></li>`).join('\n')}
+</ul>`,
+      }),
+      `${sommaire([versLeGuide(cle === 'premier-league' ? 'champions-league' : 'premier-league'), [CHEMINS_EN.paris, t.retour]])}\n${REPERE_DU_PARTAGE}`,
+    ];
     ajouterUnGuide({
-      cle: 'champions-league', chemin: CHEMINS_EN.championsLeague, tg: tp, matchs: [...ligue, ...autres], bars, sansBar: tp.sansBar, ...indexDuGuide('champions-league', ligue),
-      sections: `${sectionDesMatchs('titre-matchs', tp.titreMatchs, ligue, tp.sansMatch, `
-  <p class="regarder-note">${e(tp.selection)}${toutFrancais ? ` ${e(tp.clubsFrancais)}` : ''}</p>`)}${autres.length ? `
-${sectionDesMatchs('titre-autres', tp.titreAutres, autres, '')}` : ''}`,
-      cartes: montres.map((bar) => ({ bar, soiree: soireeDuGuide(bar, [...ligue, ...autres]) })),
+      textes: tg, cle, nom, chemin, titrePage: bars.length ? tg.titrePage : tg.titrePageSansBar, matchs: tousLesMatchs, bars, montres, ...indexDuGuide(cle, matchs), piece: 'competition', feuilles: [FEUILLE_DU_CLUB],
+      corps: `${laScene}\n${feuille({ fil: fil([parisCourt, { nom, chemin }]), pages: [programme, suite].map((p) => p.filter(Boolean).join('\n')) })}`,
     });
-  }
+  };
+  // La Premier League : une sélection de ses matchs (jamais « tous »), une heure de plus qu’au Royaume-Uni.
+  ajouterUneCompetition('premier-league', { intro: `${t.premierLeague.selection} ${t.premierLeague.heure}` });
+  // La Ligue des champions, puis la Ligue Europa et la Ligue Conférence. Une sélection elle aussi ; quand chaque match européen des
+  // données a un club du championnat de France, la page le dit.
+  const francais = new Set(donnees.matchs.filter((m) => m.competition === CHAMPIONNAT_FRANCAIS).flatMap((m) => [m.domicile.cle, m.exterieur.cle]));
+  const europeens = tous.filter((m) => ['champions-league', 'europe'].includes(m.sorte));
+  const toutFrancais = europeens.length > 0 && europeens.every((m) => francais.has(m.domicile.cle) || francais.has(m.exterieur.cle));
+  ajouterUneCompetition('champions-league', { autres: deSorte('europe'), intro: `${t.championsLeague.selection}${toutFrancais ? ` ${t.championsLeague.clubsFrancais}` : ''}` });
   return sortie;
 };
 

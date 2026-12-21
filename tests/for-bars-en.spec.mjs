@@ -534,6 +534,12 @@ test.describe('what a busy owner reads without looking', () => {
     expect(ambres).toEqual(['Request to join']);
     const boite = await bouton.boundingBox();
     expect(boite.height).toBeGreaterThanOrEqual(44);
+    // The price goes to the end of its sentence, word for word as in the conditions; the poster needs no account; our address for a question.
+    await expect(ouverture.locator('.ouverture-bars__confiance small')).toHaveText(await page.locator('.conditions__liste li').first().locator('p').innerText());
+    await expect(ouverture.locator('.ouverture-bars__affiche')).toHaveText('Free poster for your counter, no account (in French)');
+    await expect(ouverture.locator('.ouverture-bars__affiche')).toHaveAttribute('href', '/matchs/affiche/');
+    await expect(ouverture.locator('.ouverture-bars__affiche')).toHaveAttribute('hreflang', 'fr');
+    await expect(ouverture.locator('.ouverture-bars__question')).toHaveText('A question first? contact@baromatch.fr');
   });
 
   test('the sentence beside the flaps names each number the room draws: 41 in the bar, 23 with Baromatch, 18 walk-ins, 7 still expected', async ({ page }) => {
@@ -542,12 +548,13 @@ test.describe('what a busy owner reads without looking', () => {
     expect(phrase).toMatch(/^41 in the bar at 21:00, of 80 places\. 23 with Baromatch, 18 walk-ins, 7 still expected\.$/);
   });
 
-  test('on a phone (390 × 844) the front, the button and the three facts are all in the first screen; the price and the button at 390 × 664 too', async ({ page }) => {
-    for (const [hauteur, faits] of [[844, 3], [664, 1]]) {
+  // 22 December 2026: the price is read to the end of its sentence, and the free poster is one tap away; the two other facts come just below.
+  test('on a phone (390 × 844, and 390 × 664 under the browser’s bars) the front, the button, the free poster and the whole price are all in the first screen', async ({ page }) => {
+    for (const hauteur of [844, 664]) {
       await page.setViewportSize({ width: 390, height: hauteur });
       await page.goto(PAGE);
       await page.evaluate(() => document.fonts.ready);
-      for (const element of ['.devanture', '.actions .capsule', ...['.ouverture-bars__prix', '.ouverture-bars__delai', '.ouverture-bars__confiance li:last-child'].slice(0, faits)]) await expect(page.locator(`.ouverture-bars ${element}`), `${hauteur} : ${element}`).toBeInViewport({ ratio: 0.99 });
+      for (const element of ['.devanture', '.actions .capsule', '.ouverture-bars__affiche', '.ouverture-bars__prix', '.ouverture-bars__confiance small']) await expect(page.locator(`.ouverture-bars ${element}`), `${hauteur} : ${element}`).toBeInViewport({ ratio: 0.99 });
     }
   });
 

@@ -276,12 +276,13 @@
    (display: none, dans le <style> de la page) : il part d’un coup, et ne couvre jamais le menu. */
 .bandeau { position: fixed; z-index: 29; left: 0; right: 0; top: 0; pointer-events: none; }
 .bandeau__barre { --texte: #F7F7F9; --focus: var(--ambre); pointer-events: auto; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: max(6px, env(safe-area-inset-top)) max(var(--gouttiere), calc(50% - var(--page) / 2)) 6px; background: var(--nuit); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.36), 0 14px 24px -14px #000000; color: var(--texte); color-scheme: dark; container-type: inline-size; }
-.bandeau__texte { flex: 1 1 auto; min-width: 0; margin: 0; overflow: hidden; font-size: 0.875rem; font-weight: 700; font-stretch: 90%; line-height: 1.25; white-space: nowrap; text-overflow: ellipsis; }
+.bandeau__texte { flex: 1 1 0; min-width: 0; margin: 0; font-size: 0.875rem; font-weight: 700; font-stretch: 90%; line-height: 1.25; text-wrap: balance; }
 .bandeau .bandeau__action { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 50px; margin-left: auto; padding: 0 16px; border-radius: 999px; background: var(--papier); color: var(--nuit); font-size: 1rem; font-weight: 750; line-height: 1.2; text-decoration: none; white-space: nowrap; }
 .bandeau .bandeau__action:hover { background: #FFFFFF; }
+/* Les mêmes mots partout ; le délai s’ajoute quand la place y est. */
 .bandeau__long { display: none; }
-@container (min-width: 34rem) { .bandeau__long { display: inline; } .bandeau__court { display: none; } }
-@container (max-width: 22rem) { .bandeau__texte { display: none; } }
+@container (min-width: 34rem) { .bandeau__long { display: inline; } }
+@container (max-width: 19.5rem) { .bandeau__texte { display: none; } }
 @container (max-width: 14rem) { .bandeau .bandeau__action { flex: 1 1 auto; min-width: 0; text-align: center; white-space: normal; } }
 @media (prefers-reduced-motion: no-preference) { .bandeau__barre { animation: bandeau-paraitre 240ms var(--sortie-douce); } }
 @keyframes bandeau-paraitre { from { opacity: 0; transform: translateY(var(--d-ou, -100%)); } }

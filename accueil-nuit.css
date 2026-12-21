@@ -191,8 +191,9 @@ body > .pied { position: relative; z-index: 2; }
 
 /* Sous 371 px, elle passe sur deux lignes, à côté de l’horloge. */
 @media (max-width: 899.98px) { html:not(.grand) .soiree__exemple { max-width: calc(100% - 2 * var(--marge) - 8.25rem); } }
-/* À l’ordinateur, à droite, sous l’horloge, avant même la feuille du récit : elle n’y bouge pas. */
-@media (min-width: 900px) and (min-aspect-ratio: 1/1) { .soiree__exemple { margin: 56px var(--marge) 0 auto; } }
+/* À l’ordinateur, à gauche de l’horloge (6,525rem de volets, 16 px entre eux, 12 px d’air), avant même la feuille du récit : elle n’y
+   bouge pas. */
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) { .soiree__exemple { margin: 56px calc(var(--marge) + 6.525rem + 28px) 0 auto; } }
 
 /* L’appli, dans son cadre de verre (le récit, la porte). */
 .appli { position: relative; flex: none; width: min(196px, 54vw); margin: 0; container-type: inline-size; }

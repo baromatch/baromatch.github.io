@@ -300,7 +300,7 @@ const SURVOLS = [
   { chemin: '/matchs/lille-lens-2026-10-26/', boutons: ['.regarder-bars-pro__bouton', '.partage__bouton:visible', '.regarder-agenda__bouton', '.regarder-agenda__clubs a', '.attente__bouton'], liens: ['.attente__note a', '.regarder-fil a', '.regarder-suite a'] },
   { chemin: '/matchs/psg-ol-2026-10-25/', liens: ['.regarder-carte__nom a', '.regarder-ville a', '.regarder-langue a', '.regarder-compte a'] },
   { chemin: '/ce-soir/', liens: ['.regarder-soir__match a', '.regarder-carte__nom a', '.regarder-suite a'] },
-  { chemin: '/agenda/', boutons: ['.regarder-agenda__bouton'], liens: ['.regarder-agenda__adresse a', '.regarder-retour a'] },
+  { chemin: '/agenda/', boutons: ['.regarder-agenda__bouton'], liens: ['.regarder-retour a'], resumes: ['.regarder-agenda__adresse summary'] },
   { chemin: '/regarder-le-match/paris/', boutons: ['.attente__bouton'], liens: ['.regarder-langue a', '.attente__note a'], resumes: ['.regarder-faq summary'] },
   { chemin: '/bar/le-zinc-des-amis-paris-11/', liens: ['.regarder-suite a'], resumes: ['.regarder-badge summary'] },
   { chemin: '/matchs/club/psg/', liens: ['.regarder-carte__suite a', '.regarder-matchs a'] },

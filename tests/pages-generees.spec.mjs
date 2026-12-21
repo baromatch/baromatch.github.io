@@ -219,7 +219,10 @@ test('« Ton club dans ton agenda » : ses boutons et ses liens sur 44 px, chaqu
   await onglet.setViewportSize({ width: 360, height: 800 });
   const hauteurs = (selecteur) => onglet.locator(selecteur).evaluateAll((liens) => liens.map((a) => Math.round(a.getBoundingClientRect().height)));
   await onglet.goto(`${serveur.adresse}/agenda/`);
-  for (const selecteur of ['.regarder-agenda__bouton', '.regarder-agenda__adresse a', '.regarder-retour a']) {
+  // L’adresse à copier est rangée derrière « Copier l’adresse » (21 décembre 2026) : le dépli se touche sur 44 px, et son
+  // lien aussi une fois ouvert.
+  for (const resume of await onglet.locator('.regarder-agenda__adresse summary').all()) await resume.click();
+  for (const selecteur of ['.regarder-agenda__bouton', '.regarder-agenda__adresse summary', '.regarder-agenda__adresse a', '.regarder-retour a']) {
     const mesures = await hauteurs(selecteur);
     expect(mesures.length, selecteur).toBeGreaterThan(0);
     expect(mesures.filter((h) => h < 44), selecteur).toEqual([]);

@@ -317,6 +317,8 @@
 }
 .regarder-agenda__adresse { margin: 4px 0 0; font-size: 0.9375rem; overflow-wrap: anywhere; }
 .regarder-agenda__adresse a { display: inline-block; padding: 11px 0; color: var(--texte-doux); }
+.regarder-agenda__adresse summary { display: inline-flex; align-items: center; min-height: 44px; color: var(--texte-doux); font-weight: 650; cursor: pointer; }
+.regarder-agenda__adresse p { margin: 0; }
 .regarder-carte .regarder-agenda { margin-top: 12px; }
 .regarder-tete .regarder-chapeau + .regarder-chapeau { margin-top: 8px; }
 .regarder-langue { margin: 0; text-align: right; }

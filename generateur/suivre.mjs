@@ -18,7 +18,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { DESCRIPTION_MAX, DESCRIPTION_MIN, TITRE_MAX } from './bornes.mjs';
-import { cheminDuCalendrier, clubsDeLigue1, lienVersLAgenda, webcalDe } from './agenda.mjs';
+import { adresseACopier, cheminDuCalendrier, clubsDeLigue1, lienVersLAgenda, webcalDe } from './agenda.mjs';
 import { DOSSIER_GENERATEUR } from './contenu.mjs';
 import { DUREE_MATCH_MS } from './donnees.mjs';
 import { quandOuTableau } from './tableau.mjs';
@@ -210,7 +210,7 @@ ${guide}  <p>${e(t.chaine)}</p>
   <h2 id="titre-agenda">${e(remplir(t.agenda, { de: club.de }))}</h2>
   <p>${e(remplir(t.agendaTexte, { de: club.de }))}</p>
   <p class="regarder-agenda"><a class="regarder-agenda__bouton" href="${webcalDe(cle)}">${e('S’abonner')}<span class="visuellement-cache"> : ${e(court)}</span></a></p>
-  <p class="regarder-agenda__adresse"><a href="${adresseDe(cheminDuCalendrier(cle))}">${e(adresseDe(cheminDuCalendrier(cle)))}</a></p>
+  ${adresseACopier(adresseDe(cheminDuCalendrier(cle)), court)}
   ${lienVersLAgenda()}
 </section>\n` : '';
     const competitions = [...new Set(matchs.map((m) => m.competition))].map((nom) => lienDeLaCompetition(nom, t, { avecBars: competitionAvecBars(nom, aVenir) })).filter(Boolean);

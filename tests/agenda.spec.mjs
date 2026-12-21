@@ -418,8 +418,10 @@ test('la page agenda/ : trois lignes d’explication, les clubs, chaque téléph
     'Un horaire change, un match est reporté : ton agenda suit, sans rien refaire.',
     'Ligue 1 et coupes d’Europe, pour l’instant jusqu’au vendredi 20 novembre.',
   ]);
-  // Les clubs, par leur nom court ; pour chacun, l’abonnement (webcal) et l’adresse à copier (https).
-  expect([...page.matchAll(/<li class="regarder-carte" id="club-([a-z0-9-]+)">/g)].map((m) => m[1])).toEqual(['angers', 'auxerre', 'brest', 'le-havre', 'lens', 'lille', 'nice', 'ol', 'om', 'psg']);
+  // Les clubs les plus suivis d’abord (l’ordre de suivre.json), puis les autres par leur nom court (21 décembre 2026) ;
+  // pour chacun, l’abonnement (webcal) et l’adresse à copier (https), rangée derrière « Copier l’adresse ».
+  expect([...page.matchAll(/<li class="regarder-carte" id="club-([a-z0-9-]+)">/g)].map((m) => m[1])).toEqual(['psg', 'om', 'ol', 'lille', 'lens', 'nice', 'angers', 'auxerre', 'brest', 'le-havre']);
+  expect(page).toContain(insecables('<details class="regarder-agenda__adresse"><summary>Copier l’adresse<span class="visuellement-cache"> de l’agenda : PSG</span></summary><p><a href="https://baromatch.fr/agenda/psg.ics">https://baromatch.fr/agenda/psg.ics</a></p></details>'));
   expect(page).toContain('<a class="regarder-agenda__bouton" href="webcal://baromatch.fr/agenda/psg.ics">S’abonner<span class="visuellement-cache"> : PSG</span></a>');
   expect(page).toContain('<a href="https://baromatch.fr/agenda/psg.ics">https://baromatch.fr/agenda/psg.ics</a>');
   expect(page).toContain('<p class="regarder-carte__lieu">Paris Saint-Germain · 4 matchs à venir</p>');

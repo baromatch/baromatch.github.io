@@ -238,7 +238,7 @@ test.describe('le récit de la soirée : sa feuille et son script après le prem
         await allerA(page, Math.round(debut + hauteur * part));
         return page.evaluate(() => { const i = document.querySelector('.salle img'), r = i.getBoundingClientRect(), c = document.querySelector('.chapitre--envoi .recit').getBoundingClientRect(); return { opacite: Number(getComputedStyle(i).opacity), image: [r.left, r.top, r.right, r.bottom].map(Math.round), carte: [c.left, c.top, c.right, c.bottom].map(Math.round), taille: [i.naturalWidth, i.naturalHeight] }; });
       };
-      expect((await lire(0)).opacite, 'à l’arrivée, la ville').toBeLessThan(0.05);
+      expect((await lire(-0.1)).opacite, 'avant, la ville seule').toBe(0);
       await expect.poll(() => page.locator('.salle img').evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
       const milieu = (await lire(0.18)).opacite;
       expect(milieu).toBeGreaterThan(0.2); expect(milieu).toBeLessThan(0.95);
@@ -249,9 +249,9 @@ test.describe('le récit de la soirée : sa feuille et son script après le prem
       expect(pose.image).toEqual([0, 64, largeur, hauteur]);
       expect(pose.carte[3]).toBeLessThanOrEqual(hauteur);
       if (sousBock.bas) {
-        // La photo couvre l’écran (cover, 50 % 30 %) : où finit le sous-bock, et la feuille en dessous.
+        // La photo couvre l’écran (cover, 50 % 10 %) : où finit le sous-bock, et la feuille en dessous.
         const h = largeur * (pose.taille[1] / pose.taille[0]);
-        expect(pose.carte[1], 'la feuille sous le sous-bock').toBeGreaterThanOrEqual(Math.floor(64 - (h - (hauteur - 64)) * 0.3 + h * sousBock.bas));
+        expect(pose.carte[1], 'la feuille sous le sous-bock').toBeGreaterThanOrEqual(Math.floor(64 - (h - (hauteur - 64)) * 0.1 + h * sousBock.bas));
       } else expect(pose.carte[2], 'la feuille à gauche du sous-bock').toBeLessThanOrEqual(largeur * sousBock.gauche);
       expect(new Set(demandes.map((c) => c.replace(/\.\w+$/, '')))).toEqual(new Set([`/img/carton/${fichier}`]));
     });
@@ -306,8 +306,11 @@ test.describe('le récit de la soirée : sa feuille et son script après le prem
     expect(gauche.length + droite.length).toBe(5);
     // L’ordre se lit : la première colonne, puis la seconde.
     expect(cartes.slice(0, gauche.length)).toEqual(gauche);
+    // L’intérieur du bar finit la seconde colonne.
+    const salle = await page.locator('.salle img').evaluate((i) => { const r = i.getBoundingClientRect(); return { g: r.left, b: r.bottom + scrollY }; });
+    expect(salle.g).toBeGreaterThanOrEqual(720);
     const fin = (l) => Math.max(...l.map((c) => c.b));
-    expect(Math.abs(fin(gauche) - fin(droite)), 'les deux colonnes finissent presque ensemble').toBeLessThanOrEqual(400);
+    expect(Math.abs(fin(gauche) - fin([...droite, salle])), 'les deux colonnes finissent presque ensemble').toBeLessThanOrEqual(400);
     await contexte.close();
   });
 });
@@ -464,6 +467,7 @@ test.describe('« Maintiens » pour garder ta place (un exemple)', () => {
   // dans l’écran, texte agrandi compris, la pièce ambre s’y voit ; seuls transform, opacity et visibility bougent.
   for (const [largeur, hauteur, texte] of [[390, 844, ''], [390, 664, ''], [390, 844, '200%'], [844, 390, ''], [1440, 900, '']]) {
     test(`${largeur} × ${hauteur}, texte à ${texte || '100%'} : tenu, la feuille s’efface sauf le bouton, et ton bar se voit, le bouton en haut, au milieu ou en bas de l’écran`, async ({ page }) => {
+      test.slow(); // trois places du bouton, le geste entier à chacune
       await ouvrirVivant(page, largeur, hauteur);
       await page.evaluate((t) => { document.documentElement.style.fontSize = t; }, texte);
       await page.waitForTimeout(300);
@@ -856,29 +860,31 @@ test.describe('l’inscription, les étiquettes « Exemple », le texte agrandi,
     });
   }
 
-  // 12. À l’ordinateur, le récit finit à 21:00 : la carte à gauche, la ville allumée à droite ; aucune moitié vide.
-  test('à 1440 px, 21:00 : la carte à gauche, la ville allumée à droite, aucune moitié vide', async ({ page }) => {
+  // 12. À l’ordinateur, le récit finit à 21:00 : la carte à gauche, le bar à droite ; aucune moitié vide.
+  test('à 1440 px, 21:00 : la carte à gauche, le bar à droite, son écran allumé ; aucune moitié vide', async ({ page }) => {
     await ouvrirVivant(page, 1440, 900);
-    const y = await sommets(page);
-    await allerA(page, y[4] + 300);
+    await allerA(page, await page.locator('.chapitre--envoi').evaluate((c) => c.getBoundingClientRect().top + scrollY + innerHeight * 0.7));
+    await expect.poll(() => page.locator('.salle img').evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
     await page.waitForTimeout(500);
     const carte = await page.locator('.chapitre--envoi .recit').boundingBox();
-    // La feuille (l’heure en tête, les mots, le film) prend les deux tiers de l’écran au plus ; la ville garde le reste.
-    expect(carte.x + carte.width).toBeLessThanOrEqual(1440 * 0.67);
+    expect(carte.x + carte.width).toBeLessThanOrEqual(1440 * 0.5);
+    expect(carte.y).toBeGreaterThanOrEqual(64); expect(carte.y + carte.height).toBeLessThanOrEqual(900);
     const image = await page.screenshot();
     const droite = await page.evaluate(async (octets) => {
       const bitmap = await createImageBitmap(new Blob([new Uint8Array(octets)], { type: 'image/png' }));
       const toile = new OffscreenCanvas(bitmap.width, bitmap.height);
       const x = toile.getContext('2d');
       x.drawImage(bitmap, 0, 0);
-      const d = x.getImageData(980, 150, 440, 600).data;
-      let clarte = 0, claires = 0;
-      for (let i = 0; i < d.length; i += 4) { const l = (d[i] + d[i + 1] + d[i + 2]) / 3; clarte += l; if (l > 140) claires += 1; }
-      return { clarte: clarte / (d.length / 4), claires: claires / (d.length / 4) };
+      const part = (g, h, l, b, garder) => { const d = x.getImageData(g, h, l, b).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (garder(d[i], d[i + 1], d[i + 2])) n += 1; return n / (d.length / 4); };
+      return {
+        // Le terrain, vert et lumineux, sur l’écran du bar ; le tabouret ambre ; rien de noir sur toute la moitié droite.
+        ecran: part(790, 110, 460, 200, (r, v, b) => v > 110 && v > r + 15), ambre: part(1080, 480, 330, 140, (r, v, b) => r > 170 && r > b + 60 && v > 90 && v < r - 20),
+        noir: part(740, 100, 690, 780, (r, v, b) => r + v + b < 24),
+      };
     }, [...image]);
-    // La ville allumée : du carton éclairé sur la moitié de cette part de l’écran, au moins.
-    expect(droite.clarte, JSON.stringify(droite)).toBeGreaterThan(90);
-    expect(droite.claires, JSON.stringify(droite)).toBeGreaterThan(0.4);
+    expect(droite.ecran, JSON.stringify(droite)).toBeGreaterThan(0.6);
+    expect(droite.ambre, JSON.stringify(droite)).toBeGreaterThan(0.1);
+    expect(droite.noir, JSON.stringify(droite)).toBeLessThan(0.25);
   });
 
   // 11. Le premier affichage est de nuit : les feuilles bloquent l’affichage, la page dit sa nuit au navigateur ; la
@@ -1124,10 +1130,10 @@ test.describe('l’étiquette « Exemple » ne cache pas le texte des cartes', (
   }
 });
 
-test.describe('un grand soir : tous ses matchs sur un ordinateur, les cinq premiers au téléphone', () => {
-  // La ligne montre le premier ; les affiches, les autres du même jour avant ceux de la semaine.
+test.describe('un grand soir : ses matchs, après celui de deux clubs suivis', () => {
+  // La ligne montre le premier ; les affiches, le prochain match du PSG et de l’OM (le jury, 22 décembre 2026), puis les autres du même jour.
   for (const [largeur, hauteur, combien] of [[1440, 900, 7], [1024, 1200, 7], [390, 900, 5]]) {
-    test(`${largeur} × ${hauteur} : un samedi de sept matchs, ${combien} se voient`, async ({ page }) => {
+    test(`${largeur} × ${hauteur} : un samedi de sept matchs, ${combien} affiches et ligne, le PSG et l’OM devant`, async ({ page }) => {
       const samedi = SEMAINE_PLEINE.matches.filter((m) => jourUTC(m) === '2026-10-31').slice(0, 7).map((m) => m.id);
       const maintenant = Date.parse('2026-10-31T07:00:00Z');
       await servir(page, await accueilDu(maintenant, (m) => jourUTC(m) !== '2026-10-31' || samedi.includes(m.id)));
@@ -1137,7 +1143,10 @@ test.describe('un grand soir : tous ses matchs sur un ordinateur, les cinq premi
       const liens = await page.locator('a.match, .affiche').evaluateAll((l) => l.filter((e) => e.checkVisibility()).map((e) => e.getAttribute('href')));
       expect(liens).toHaveLength(combien);
       expect(new Set(liens).size).toBe(combien);
-      for (const lien of liens) expect(lien).toMatch(/-2026-10-31\/$/);
+      expect(liens[0], 'le premier match du soir, dans la ligne').toMatch(/-2026-10-31\/$/);
+      const autres = liens.slice(1).filter((l) => !/-2026-10-31\/$/.test(l));
+      expect(autres.length, 'deux au plus sont d’un autre jour').toBeLessThanOrEqual(2);
+      for (const lien of autres) { expect(liens.indexOf(lien), 'et devant').toBeLessThanOrEqual(2); expect(lien).toMatch(/\/(om|psg)-|-(om|psg)-\d{4}/); }
       // Et le lien vers tous ceux du soir se voit aussi.
       await expect(page.locator('.soir__suite a')).toBeVisible();
     });

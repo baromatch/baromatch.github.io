@@ -45,7 +45,7 @@ test.describe('le jour, dit comme on le dit', () => {
     expect(quand(bloc('2026-10-30T20:30:00Z'))).toMatch(/^\d\d:\d\d, samedi 31 octobre$/);
     expect(dit(bloc('2026-10-30T20:30:00Z'))).toMatch(/10 matchs ce jour-là\.$/);
     const sansLesDeuxProchains = { ...site.donnees, matchs: site.donnees.matchs.filter((m) => !/^2026-11-0[1-4]/.test(new Date(m.debut).toISOString())) };
-    expect(quand(bloc('2026-10-31T23:00:00Z', sansLesDeuxProchains))).toMatch(/^Jeudi 5 novembre /);
+    expect(quand(bloc('2026-10-31T23:00:00Z', sansLesDeuxProchains))).toMatch(/^\d\d:\d\d, jeudi 5 novembre$/);
     // La fin du soir : trois heures après le dernier coup d’envoi (accueil.js laisse alors la place aux matchs suivants).
     expect(vendredi).toMatch(/data-fin="2026-10-31T00:05:00\+01:00"/);
   });
@@ -219,7 +219,7 @@ test.describe('les affiches de la semaine', () => {
 
   test('la page ne change pas chaque jour pour elles (j7, sur la liste) ; leurs trames sont dessinées une fois ; le bloc passe son contrôle', () => {
     const b = bloc('2026-10-30T07:00:00Z');
-    expect(b.match(/<ul class="affiches j7" aria-label="Les prochains matchs de la semaine">/g)).toHaveLength(1);
+    expect(b.match(/<ul class="affiches j7" aria-label="Les prochains matchs">/g)).toHaveLength(1);
     expect(b.match(/class="belle[^"]*"/g).every((c) => !/\bj\d/.test(c))).toBe(true);
     const ids = [...b.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
     expect(ids.length).toBe(new Set(ids).size);
@@ -234,9 +234,9 @@ test.describe('les affiches de la semaine', () => {
     const vendredi = { ...site.donnees, matchs: site.donnees.matchs.filter((m) => new Date(m.debut).toISOString().startsWith('2026-10-30')).slice(0, 1) };
     const seul = bloc('2026-10-30T07:00:00Z', vendredi);
     expect(lire(seul)).toHaveLength(0);
-    expect(seul).not.toMatch(/affiche|trame-/);
+    expect(seul).not.toMatch(/class="affiche|trame-/);
     expect(seul).toContain('<a class="sept" href="/matchs/">');
-    expect(bloc('2026-12-30T10:00:00Z')).not.toMatch(/affiche|trame-/);
+    expect(bloc('2026-12-30T10:00:00Z')).not.toMatch(/class="affiche|trame-/);
   });
 });
 

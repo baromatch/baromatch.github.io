@@ -1,19 +1,15 @@
-/* Le programme : ce que chaque page mise en scène pose sur sa feuille (les bars, leurs offres, la liste d’attente, le partage, l’agenda,
-   les renvois, les questions, le badge), composé comme le programme d’un match : des filets, un grand repère à gauche, des mots ; aucune
-   carte, aucune ombre, aucun arrondi. Après carton.css, à la place de regarder.css, que gardent les pages générées sans scène.
-   Un élément qui joue le même rôle garde son nom : les scripts et les tests le connaissent. */
+/* Le programme : ce que les pages générées posent sur la feuille. Après carton.css, à la place de regarder.css. */
 .planche { position: absolute; width: 0; height: 0; overflow: hidden; }
 .feuille p { text-wrap: pretty; }
 .feuille a { color: inherit; }
-.regarder-chapeau, .regarder-premiers > p, .regarder-compte, .regarder-vide { margin: 14px 0 0; font-size: 1.125rem; line-height: 1.42; }
+.regarder-premiers > p, .regarder-compte, .regarder-vide { margin: 14px 0 0; font-size: 1.125rem; line-height: 1.42; }
 .regarder-vide { font-weight: 650; }
-.regarder-note, .regarder-premiers__note { margin: 14px 0 0; color: var(--texte-doux); font-size: 0.9375rem; line-height: 1.45; }
+.regarder-note { margin: 14px 0 0; color: var(--texte-doux); font-size: 0.9375rem; line-height: 1.45; }
 .regarder-note strong { color: var(--nuit); }
 .regarder-compte a { display: inline-block; padding: 10px 0; font-weight: 750; text-underline-offset: 4px; }
 .regarder-jour { margin: 34px 0 10px; font-size: 1.375rem; font-weight: 750; line-height: 1.15; letter-spacing: -0.02em; }
 .regarder-langue { margin: 0; }
-
-/* ---------- Les bars : une entrée du programme. À gauche l’arrondissement, en grand ; à droite le nom, la rue, ce que le bar dit de lui ---------- */
+/* Les bars, leurs offres */
 .chap .regarder-ville { margin: 30px 0 0; font-size: 2.125rem; font-weight: 800; font-stretch: 80%; font-variation-settings: "opsz" 96; line-height: 1; letter-spacing: -0.03em; }
 .regarder-ville a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; text-decoration-thickness: 3px; text-underline-offset: 6px; }
 .lieu { display: grid; grid-template-columns: 5.4rem minmax(0, 1fr); gap: 0 12px; margin-top: 8px; border-top: 1.5px solid var(--nuit); }
@@ -27,39 +23,30 @@
 .regarder-carte p { margin: 0; }
 .chap .regarder-carte__nom { margin: 0; font-size: 1.625rem; font-weight: 800; font-stretch: 84%; font-variation-settings: "opsz" 96; line-height: 1.02; letter-spacing: -0.025em; }
 .regarder-carte__nom a { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 48px; text-decoration: none; }
-.regarder-carte__nom a::after { content: ""; flex: none; width: 9px; height: 9px; margin-right: 4px; border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg); }
 .regarder-carte__nom a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
 .regarder-carte__lieu, .regarder-carte__suite { color: var(--texte-doux); font-size: 0.9375rem; line-height: 1.4; }
 .regarder-carte .regarder-carte__places { margin-top: 10px; font-weight: 750; }
 .regarder-atouts { margin: 6px 0 0; padding: 0; font-size: 0.9375rem; line-height: 1.45; list-style: none; }
 .regarder-atouts li { display: inline; }
 .regarder-atouts li:not(:last-child)::after { content: " · "; }
-/* L’offre : une ligne encadrée d’un filet fin, comme une annonce dans un programme ; écrite par le bar, étiquetée comme telle. */
 .regarder-offre { display: inline-block; margin-top: 12px; padding: 8px 12px 9px; border: 1px solid var(--nuit); }
 .regarder-offre__etiquette { display: block; color: var(--texte-doux); font-size: 0.8125rem; font-weight: 600; }
 .regarder-offre__texte { font-weight: 700; line-height: 1.35; }
 .regarder-offre--appli { padding: 0; border: 0; }
 .regarder-offre--appli .regarder-offre__texte { color: var(--texte-doux); font-size: 0.9375rem; font-weight: 500; }
-
-/* ---------- Une phrase et son lien, sur une ligne réglée qui se touche en entier (« Ton bar diffuse ce match ? ») ---------- */
-.regarder-bars-pro { margin-top: 24px; padding: 14px 0 0; border-top: 1.5px solid var(--nuit); }
-.regarder-bars-pro p { margin: 0; color: var(--texte-doux); }
-.regarder-bars-pro strong { color: var(--nuit); }
-:is(.regarder-bars-pro__bouton, p.regarder-suite > a, .regarder-retour > a, .regarder-premiers__bars a) { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 52px; padding: 8px 0; font-size: 1.125rem; font-weight: 700; line-height: 1.2; text-decoration: none; }
-:is(.regarder-bars-pro__bouton, p.regarder-suite > a, .regarder-retour > a, .regarder-premiers__bars a)::after { content: ""; flex: none; width: 9px; height: 9px; margin-right: 4px; border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg); }
-:is(.regarder-bars-pro__bouton, p.regarder-suite > a, .regarder-retour > a, .regarder-premiers__bars a):hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+/* Une phrase et son lien */
+:is(p.regarder-suite > a, .regarder-retour > a, .regarder-premiers__bars a) { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 52px; padding: 8px 0; font-size: 1.125rem; font-weight: 700; line-height: 1.2; text-decoration: none; }
+:is(p.regarder-suite > a, .regarder-retour > a, .regarder-premiers__bars a):hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .regarder-suite, .regarder-retour { margin: 0; }
 p:is(.regarder-suite, .regarder-retour) { border-top: 1.5px solid var(--nuit); }
 .regarder-premiers__bars { margin: 0; }
 .regarder-premiers__guide a { font-weight: 700; text-underline-offset: 4px; }
-
-/* ---------- Les magasins, une fois l’appli ouverte : deux pavés d’encre (l’ambre est sur la scène) ---------- */
+/* L’appli ouverte, ses magasins */
 .regarder-appel { display: grid; justify-items: start; gap: 10px; margin-top: 22px; }
 .regarder-appel p { margin: 4px 0 0; color: var(--texte-doux); }
 .feuille .capsule { max-width: 100%; min-height: 54px; padding: 10px 26px; border-radius: 4px; background: var(--nuit); color: var(--blanc-nuit); font-size: 1.0625rem; font-weight: 750; line-height: 1.2; text-align: center; }
 .feuille .capsule:hover { background: var(--nuit-releve); color: var(--blanc-nuit); }
-
-/* ---------- La liste d’attente : un bulletin imprimé. Des cases, une ligne pour écrire, un pavé d’encre ---------- */
+/* La liste d’attente */
 .feuille .attente { max-width: none; margin: 0; }
 .regarder-attente--bloc { margin-top: 30px; }
 .feuille .attente :is(legend, .attente__etiquette) { margin: 0 0 10px; font-size: 1.0625rem; font-weight: 750; }
@@ -77,8 +64,7 @@ p:is(.regarder-suite, .regarder-retour) { border-top: 1.5px solid var(--nuit); }
 .feuille .attente :is(.attente__note, .attente__envoi) { margin-top: 10px; color: var(--texte-doux); font-size: 0.875rem; line-height: 1.45; }
 .feuille .attente__date { border-left: 3px solid var(--nuit); padding-left: 10px; }
 .attente__vie-privee { margin: 14px 0 0; padding-left: 1.2em; color: var(--texte-doux); font-size: 0.875rem; }
-
-/* ---------- Partager, puis l’agenda : des lignes réglées ---------- */
+/* Partager, l’agenda */
 .partage { display: flex; flex-wrap: wrap; gap: 0 26px; margin-top: 20px; border-top: 1.5px solid var(--nuit); }
 .partage__place { display: grid; max-width: 100%; }
 .partage__place + .partage__place { flex: 1 1 7.5rem; min-width: 0; }
@@ -92,7 +78,6 @@ p:is(.regarder-suite, .regarder-retour) { border-top: 1.5px solid var(--nuit); }
 .partage__statut:empty { display: none; }
 .regarder-agenda { border-top: 1.5px solid var(--nuit); }
 .regarder-agenda__bouton { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 58px; padding: 8px 0; font-size: 1.125rem; font-weight: 750; line-height: 1.2; text-decoration: none; }
-.regarder-agenda__bouton::after { content: ""; flex: none; width: 9px; height: 9px; margin-right: 4px; border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg); }
 .regarder-agenda__clubs { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; margin: 0; padding: 10px 0 8px; border-bottom: 1.5px solid var(--nuit); color: var(--texte-doux); font-size: 0.9375rem; }
 .regarder-agenda__clubs > span { flex: 1 0 100%; padding-top: 6px; }
 @media (min-width: 600px) { .regarder-agenda__clubs > span { flex: none; padding: 0; } }
@@ -101,34 +86,13 @@ p:is(.regarder-suite, .regarder-retour) { border-top: 1.5px solid var(--nuit); }
 .regarder-agenda :is(.regarder-agenda__bouton, .regarder-agenda__clubs a):hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .regarder-agenda__adresse { margin: 4px 0 0; font-size: 0.9375rem; overflow-wrap: anywhere; }
 .regarder-agenda__adresse :is(a, summary) { display: inline-flex; align-items: center; min-height: 44px; color: var(--texte-doux); font-weight: 650; cursor: pointer; }
-
-/* ---------- Le guide, les questions, « Comment ça marche », le code du badge ---------- */
-.regarder-guide p { max-width: 40rem; margin: 16px 0 0; font-size: 1.125rem; line-height: 1.5; }
-:is(.regarder-faq details, .regarder-badge) { border-top: 1px solid var(--filet); }
-.regarder-faq details:first-of-type, .regarder-badge { margin-top: 18px; border-top: 1.5px solid var(--nuit); }
-.regarder-faq details:last-of-type, .regarder-badge { border-bottom: 1.5px solid var(--nuit); }
-:is(.regarder-faq, .regarder-badge) summary { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 12px 0; font-size: 1.1875rem; font-weight: 750; line-height: 1.2; letter-spacing: -0.015em; list-style: none; cursor: pointer; }
-:is(.regarder-faq, .regarder-badge) summary::-webkit-details-marker { display: none; }
-:is(.regarder-faq, .regarder-badge) summary::after { content: ""; flex: none; width: 18px; height: 18px; margin-left: auto; background: linear-gradient(currentColor, currentColor) 50% / 100% 2.5px no-repeat, linear-gradient(currentColor, currentColor) 50% / 2.5px 100% no-repeat; }
-:is(.regarder-faq details, .regarder-badge)[open] > summary::after { background-size: 100% 2.5px, 0 0; }
-.regarder-faq details p { max-width: 40rem; margin: 0 0 18px; color: var(--texte-doux); }
-.regarder-etapes { margin: 18px 0 0; padding: 0; border-bottom: 1.5px solid var(--nuit); list-style: none; counter-reset: etape; }
-.regarder-etapes li { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr); padding: 16px 0; border-top: 1px solid var(--filet); color: var(--texte-doux); counter-increment: etape; }
-.regarder-etapes li:first-child { border-top: 1.5px solid var(--nuit); }
-.regarder-etapes li::before { content: counter(etape); content: counter(etape) / ""; grid-row: 1 / span 9; color: var(--nuit); font-size: 4.5rem; font-weight: 800; font-stretch: 76%; font-variation-settings: "opsz" 96; line-height: 0.76; letter-spacing: -0.05em; }
-.regarder-etapes strong { grid-column: 2; color: var(--nuit); font-size: 1.25rem; font-weight: 750; line-height: 1.2; letter-spacing: -0.015em; }
-.regarder-badge__image { height: auto; margin: 16px 0; }
-.regarder-badge__etiquette { display: block; margin-bottom: 6px; font-weight: 700; }
-.regarder-badge__code { width: 100%; margin-bottom: 18px; padding: 10px 12px; border: 1.5px solid var(--nuit); border-radius: 0; background: #FFFFFF; color: var(--nuit); font: 0.8125rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; field-sizing: content; resize: vertical; }
-
 @media (min-width: 560px) {
   .feuille .attente__ligne { flex-direction: row; align-items: flex-end; }
   .feuille .attente__bouton { flex: none; }
   .lieu { grid-template-columns: 6.6rem minmax(0, 1fr); }
 }
-/* Texte agrandi sur un petit écran : le repère passe au-dessus, aucun mot n’est coupé. */
-@media (max-width: 22em) { .lieu { grid-template-columns: minmax(0, 1fr); } }
+:is(.lieux, .chap):has(> .lieu) { container-type: inline-size; }
+@container (max-width: 15rem) { .lieu { grid-template-columns: minmax(0, 1fr); } }
 @media (forced-colors: active) {
   .regarder :is(.capsule, .attente__bouton) { border: 2px solid; }
-  :is(.regarder-faq, .regarder-badge) summary::after { forced-color-adjust: none; color: CanvasText; }
 }

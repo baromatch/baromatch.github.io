@@ -84,3 +84,15 @@ test('sur le lien d’une tablée, ces liens se cachent : seule l’invitation c
   await expect(page.locator('#tablee')).toBeVisible();
   await expect(page.locator('nav.perdu__liens')).toBeHidden();
 });
+
+// En couleurs forcées (contraste élevé de Windows), la photo du carton s’efface : le titre prend la couleur du système et ne se
+// multiplie plus avec le fond, sinon il disparaît (vu le 21 décembre 2026).
+test('en couleurs forcées, le titre se lit : la couleur du système, posée sur le fond sans s’y multiplier', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active', colorScheme: 'dark', reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/une-adresse-qui-n-existe-pas/');
+  const lu = await page.locator('h1.perdu__titre').evaluate((h) => { const s = getComputedStyle(h); return { encre: s.color, fusion: s.mixBlendMode, systeme: getComputedStyle(document.querySelector('.scene--perdu .scene__fixe > p')).color }; });
+  expect(lu.fusion).toBe('normal');
+  expect(lu.encre).toBe(lu.systeme);
+  await expect(page.locator('a.perdu__accueil')).toBeVisible();
+});

@@ -175,7 +175,8 @@ test.describe('le bandeau, au téléphone', () => {
     expect(await page.locator('.bandeau__barre').evaluate((b) => b.getBoundingClientRect().height)).toBeGreaterThanOrEqual(52);
     expect(await page.locator('.bandeau__barre').evaluate((b) => getComputedStyle(b).backgroundColor)).toBe(NUIT);
     expect(await page.locator('.bandeau__barre').evaluate((b) => getComputedStyle(b).boxShadow)).toMatch(/^rgba\(255, 255, 255, 0\.\d+\) 0px -1px 0px 0px/);
-    for (const selecteur of ['.conditions__liste a', '.marche .chapo', '.questions']) {
+    // (Plus bas que la deuxième question, le formulaire arrive à l’écran, et la bande s’efface devant lui.)
+    for (const selecteur of ['.conditions__liste a', '.marche .chapo', '.question:nth-child(2)']) {
       const bas = await page.locator(selecteur).first().evaluate((e) => { e.scrollIntoView({ block: 'end' }); return e.getBoundingClientRect().bottom; });
       await expect(bandeau).toHaveClass(/est-la/);
       expect(bas, `${selecteur} : son bord bas, amené en bas de l’écran, est au-dessus de la bande (${haut})`).toBeLessThanOrEqual(haut + 1);

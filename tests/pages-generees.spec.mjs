@@ -55,6 +55,8 @@ const portLibre = () => new Promise((resoudre) => {
 let dossier;
 let serveur;
 test.beforeAll(async () => {
+  // Tout un site à construire, images comprises : plus que les 30 s d’un crochet ordinaire, sur une machine chargée.
+  test.setTimeout(180_000);
   dossier = mkdtempSync(path.join(tmpdir(), 'site-genere-'));
   await construireLeSiteDExemple(dossier);
   // La page neutre, écrite à une adresse à elle dans le site d’exemple.

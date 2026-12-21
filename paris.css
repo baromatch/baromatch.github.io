@@ -1,4 +1,4 @@
-/* Paris, sur la page de Paris : vingt pièces, vingt liens (ville-en-carton.mjs), après ville.css */
+/* La page de Paris (villes.mjs, ville-en-carton.mjs), après ville.css */
 .ville { position: relative; aspect-ratio: 1000 / 826.7; }
 .ville__photo img { width: 100%; height: auto; max-width: none; }
 .ville__pieces { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; overflow: visible; }
@@ -9,12 +9,12 @@
 .leve { transform-box: fill-box; transform-origin: 50% 100%; }
 .corps { opacity: 0; pointer-events: none; }
 .face { fill: #F1E6D4; stroke: #C9AD86; stroke-width: 2; }
-.tranche use { fill: #E0C7A9; }
-.tranche use:nth-child(1) { fill: #7E5A33; }
-.tranche use:nth-child(2) { fill: #C79F70; }
-.tranche use:nth-child(3) { fill: #AE8453; }
-.tranche use:nth-child(4) { fill: #D6B58D; }
-.tranche use:nth-child(5) { fill: #BC9263; }
+.tranche use { fill: #E0C7A9; transform: translateY(3.2px); }
+.tranche use:nth-child(1) { fill: #7E5A33; transform: translateY(19.2px); }
+.tranche use:nth-child(2) { fill: #C79F70; transform: translateY(16px); }
+.tranche use:nth-child(3) { fill: #AE8453; transform: translateY(12.8px); }
+.tranche use:nth-child(4) { fill: #D6B58D; transform: translateY(9.6px); }
+.tranche use:nth-child(5) { fill: #BC9263; transform: translateY(6.4px); }
 .ville__pieces .dit { font-weight: 700; font-stretch: 100%; font-variation-settings: "opsz" 24; letter-spacing: -0.01em; opacity: 0; }
 .ville .ville__pieces .dit { fill: #F7F7F9; }
 .ville__pieces .dit--invite { opacity: 0.82; }
@@ -26,7 +26,7 @@
 .ville a:focus-visible { outline: none; }
 .ville a:focus-visible .face { stroke: #0A0B10; stroke-width: 9; }
 .ville a:focus-visible .trou { stroke: #F7F7F9; stroke-width: 9; }
-/* Un bar publié : la pièce s’allume, la lampe baisse */
+/* Un bar publié */
 .ville--allumee .ville__photo { filter: brightness(0.4) saturate(0.85); }
 .ville--allumee .ville__pieces text { fill: #EFE6D6; }
 .lueurs { fill: #FFE6BE; stroke: #FFDFAF; stroke-width: 46; stroke-linejoin: round; opacity: 0.34; filter: blur(17px); }
@@ -34,7 +34,6 @@
 .est-allume .face { fill: #FFEFD2; stroke: #E3BE88; }
 .ville--allumee .est-allume .leve text { fill: #14151F; }
 .ville a.est-allume:is(:hover, :focus-visible, :active) .trou { fill: #FFF3DC; }
-/* Soulevée sans bar : dans l’ombre */
 .ville--allumee a:not(.est-allume) .face { fill: #6A6052; }
 .ville--allumee a:not(.est-allume) .tranche use { fill: #54493A; }
 .ville--allumee a:not(.est-allume) .tranche use:nth-child(even) { fill: #7B6A50; }
@@ -51,10 +50,10 @@
   .p-paris .objet { width: clamp(260px, 121svh - 510px, 109vw); }
 }
 @media (min-width: 900px) {
+  .p-paris .titre__h { --haut: min(13svh, 7.5vw); }
   .p-paris .scene__fixe > .objet { justify-self: end; width: min(56vw, 88svh, 60vw - var(--bord) + 60px); margin: 0 6px 0 0; }
   .ville__pieces .dit--invite { font-size: 24px; }
 }
-/* Le mouvement (villes.mjs dit pourquoi) */
 @media (prefers-reduced-motion: no-preference) {
   .leve { transition: transform 0.26s var(--pose); }
   .ville a:nth-of-type(2) { --i: 2; } .ville a:nth-of-type(3) { --i: 3; } .ville a:nth-of-type(4) { --i: 4; } .ville a:nth-of-type(5) { --i: 5; } .ville a:nth-of-type(6) { --i: 6; } .ville a:nth-of-type(7) { --i: 7; } .ville a:nth-of-type(8) { --i: 8; } .ville a:nth-of-type(9) { --i: 9; } .ville a:nth-of-type(10) { --i: 10; } .ville a:nth-of-type(11) { --i: 11; } .ville a:nth-of-type(12) { --i: 12; } .ville a:nth-of-type(13) { --i: 13; } .ville a:nth-of-type(14) { --i: 14; } .ville a:nth-of-type(15) { --i: 15; } .ville a:nth-of-type(16) { --i: 16; } .ville a:nth-of-type(17) { --i: 17; } .ville a:nth-of-type(18) { --i: 18; } .ville a:nth-of-type(19) { --i: 19; } .ville a:nth-of-type(20) { --i: 20; }

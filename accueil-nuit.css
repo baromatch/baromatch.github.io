@@ -39,33 +39,29 @@ body > .pied { position: relative; z-index: 2; }
 .trait { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .trait--fin { font-weight: 600; text-decoration-thickness: 1px; color: var(--texte-doux-scene); }
 
-/* 1. Le premier écran : l’affiche, celle de l’image de partage. Une table de bois sous une lampe, la question, « Ici. » peint
-   en aussi grand que l’écran le permet, et le sous-bock du soir posé au-dessus de la hampe : il est le point du « i ».
-   --f : la taille de « Ici. » (sa largeur, ou ce que la hauteur laisse à --bas : les mots, le bouton, la ligne du match, et assez
-   des affiches de la semaine pour lire leurs heures entières) ; --d : le rond du sous-bock, plus petit que l’écart entre le haut
-   de l’affiche et la hampe : un ruban de bois passe entre eux, et on lit « Ici. », jamais « Icl. ».
-   --tete : la hauteur de l’en-tête, 109 px au téléphone, plus haute sous 360 px et de 720 à 959 px : la page commence d’emblée
-   à sa place, sans attendre un script. */
+/* 1. Le premier écran : l’affiche. « Ici. » aussi grand que l’écran le permet ; le sous-bock est le point du « i ».
+   --f : sa taille (la largeur, ou ce que la hauteur laisse à --bas : les mots et les heures entières des affiches) ;
+   --d : le rond du sous-bock, un ruban de bois au-dessus de la hampe ; --tete : la hauteur de l’en-tête, sans script. */
 @media (max-width: 359.98px) { :root { --tete: 160px; } }
 @media (min-width: 720px) and (max-width: 959.98px) { :root { --tete: 146px; } }
-.ici { --vh: 1vh; --bas: 380px; --f: min(74vw, max(32 * var(--vh), (100 * var(--vh) - var(--tete, 109px) - var(--bas)) / 1.245)); --d: calc(var(--f) * 0.63); --creme: #F1E7D3; position: relative; isolation: isolate; overflow: clip; padding: calc(max(10px, env(safe-area-inset-top)) + var(--tete, 109px) + 10px) var(--marge) 18px; }
-/* Trop bas pour les heures des affiches (un téléphone et les barres de son navigateur) : elles s’arrêtent avant, sous les noms. */
-@media (max-height: 759.98px) { .ici { --bas: 276px; } }
+.ici { --vh: 1vh; --bas: calc(214px + 40vw); --f: min(74vw, max(var(--moins, 24) * var(--vh), (100 * var(--vh) - var(--tete, 109px) - var(--bas)) / 1.245)); --d: calc(var(--f) * 0.63); --creme: #F1E7D3; position: relative; isolation: isolate; overflow: clip; padding: calc(max(10px, env(safe-area-inset-top)) + var(--tete, 109px) + 10px) var(--marge) 18px; }
+/* Étroit, une ligne de plus. Trop bas, les affiches s’arrêtent sous leurs noms : une heure n’est jamais coupée. */
+@media (max-width: 375.98px) { .ici { --bas: calc(280px + 40vw); } }
+@media (min-width: 600px) { .ici { --bas: calc(206px + 23vw); } }
+@media (max-height: 743.98px), (max-width: 375.98px) and (max-height: 771.98px) { .ici { --bas: 276px; --moins: 32; } }
 @supports (height: 1svh) { .ici { --vh: 1svh; } }
-/* La table : le comptoir de chêne de la maison (img/carton/table.*, deux planches qui se répètent, nettes à toutes les tailles),
-   sous une seule lampe, au-dessus du sous-bock ; la nuit gagne les bords, et le bas, où la page continue. */
+/* La table (deux planches qui se répètent), sous une seule lampe ; la nuit gagne les bords. */
 .ici { --bois: url(/img/carton/table.webp); --planche: clamp(480px, 66vw, 960px); }
 @supports (background-image: image-set(url(/img/carton/table.avif) type("image/avif"))) { .ici { --bois: image-set(url(/img/carton/table.avif) type("image/avif"), url(/img/carton/table.webp) type("image/webp")); } }
-.ici::before { content: ""; position: absolute; inset: 0; z-index: -2; background: linear-gradient(rgba(10, 11, 16, 0) calc(100% - 190px), var(--nuit) calc(100% - 20px)), radial-gradient(78vw 62vw at 62% calc(var(--tete, 109px) + var(--f) * 0.3), rgba(255, 208, 150, 0.27), rgba(255, 208, 150, 0)), radial-gradient(150vw 1150px at 58% calc(var(--tete, 109px) + var(--f) * 0.36), rgba(10, 11, 16, 0) 12%, rgba(10, 11, 16, 0.44) 46%, rgba(10, 11, 16, 0.62) 72%, rgba(10, 11, 16, 0.86) 100%), var(--bois) 40% -34px / var(--planche) auto, var(--nuit); }
+.ici::before { content: ""; position: absolute; inset: 0; z-index: -2; background: linear-gradient(rgba(10, 11, 16, 0) calc(100% - 190px), var(--nuit) calc(100% - 20px)), radial-gradient(78vw 62vw at 62% calc(var(--tete, 109px) + var(--f) * 0.3), rgba(255, 208, 150, 0.24), rgba(255, 208, 150, 0)), radial-gradient(150vw 1150px at 58% calc(var(--tete, 109px) + var(--f) * 0.36), rgba(10, 11, 16, 0) 12%, rgba(10, 11, 16, 0.44) 46%, rgba(10, 11, 16, 0.62) 72%, rgba(10, 11, 16, 0.86) 100%), var(--bois) 40% -34px / var(--planche) auto, var(--nuit); }
 /* Sous les mots, la lumière baisse encore : chacun se lit à 4,5:1 sur le bois. */
 .ici::after { content: ""; position: absolute; inset: calc(var(--tete, 109px) + var(--f) * 1.18) 0 auto; z-index: -1; height: 300px; background: linear-gradient(rgba(10, 11, 16, 0), rgba(10, 11, 16, 0.5) 60px, rgba(10, 11, 16, 0.5) 190px, rgba(10, 11, 16, 0)); }
 /* Le titre ne dit que ses deux morceaux ; le sous-bock est à côté de lui, dans la même case : ses mots n’entrent pas dans le h1. */
 .ici__titre { display: grid; height: calc(var(--f) * 1.245); margin: -14px 0 0; font-weight: 800; }
 .ici__titre h1 { display: grid; margin: 0; font-size: inherit; font-weight: 800; }
 .ici__titre > *, .ici__titre h1 > * { grid-area: 1 / 1; }
-.ici__question { align-self: start; justify-self: start; max-width: 5.4em; margin-top: calc(var(--f) * 0.175); font-size: max(1.0625rem, var(--f) * 0.096); font-variation-settings: "opsz" 48; line-height: 1.05; font-weight: 700; letter-spacing: -0.02em; }
-/* Le « i » laisse son point au sous-bock (le mot, lui, reste entier). Sa ligne a la hauteur d’une capitale : le pied des lettres est le bas du bloc. Peint sur la table : la crème du carton, et le fil
-   du bois au travers, à peine. */
+.ici__question { align-self: start; justify-self: start; max-width: 5.4em; margin-top: calc(var(--f) * 0.175); font-size: max(1rem, var(--f) * 0.092); font-variation-settings: "opsz" 48; line-height: 1.05; font-weight: 700; letter-spacing: -0.02em; }
+/* Le « i » laisse son point au sous-bock. Sa ligne a la hauteur d’une capitale. Peint : la crème du carton, le fil du bois au travers. */
 .ici__reponse { align-self: end; color: var(--creme); opacity: 0.94; white-space: nowrap; margin-left: calc(var(--x, 0px) - 0.04em); font-size: var(--f); line-height: 0.66; letter-spacing: -0.03em; clip-path: polygon(-1em -1em, 0.5em -1em, 0.5em 0.113em, 2em 0.113em, 2em 1em, -1em 1em); }
 .ici__objet { position: relative; align-self: start; width: calc(var(--d) / 0.834); aspect-ratio: 1; margin: calc(var(--d) * -0.0276) 0 0 calc(var(--x, 0px) + var(--f) * 0.7985 - var(--d) * 0.5995); }
 .ici__phrase { position: relative; margin: 14px 0 12px; max-width: 24em; font-size: 1.0625rem; line-height: 1.34; font-weight: 500; text-wrap: pretty; }
@@ -76,9 +72,8 @@ body > .pied { position: relative; z-index: 2; }
 .ici__etat span { display: inline-block; }
 .ici__etat span:first-child { padding-right: 0.5em; }
 .ici__etat span + span { margin-left: -0.5em; }
-/* La pile : le sous-bock de la marque dessous, celui du soir dessus. Le carton est une photo (son rond : 8,3 % à gauche,
-   2,3 % en haut, 83,4 % de large) ; si elle ne vient pas, un rond de papier peint par la feuille, dessous, prend sa place.
-   L’encre se multiplie sur les fibres. */
+/* La pile : la marque dessous, le soir dessus. Une photo de carton (son rond : 8,3 % à gauche, 2,3 % en haut, 83,4 % de large), ou un
+   rond de papier peint si elle ne vient pas ; l’encre s’y multiplie. */
 .pile { position: absolute; inset: 0; display: block; }
 .galet { --papier: radial-gradient(circle closest-side at 50% 44%, #E9DFC8 94%, transparent 94.6%), radial-gradient(circle closest-side at 50% 45.4%, #B5A886 90%, transparent 90.6%); position: absolute; inset: 0; display: block; isolation: isolate; background: url(/img/carton/carton.webp) 50% / 100% 100%, var(--papier); background-image: image-set(url(/img/carton/carton.avif) type("image/avif"), url(/img/carton/carton.webp) type("image/webp")), var(--papier); }
 .galet[hidden] { display: none; }
@@ -91,8 +86,7 @@ body > .pied { position: relative; z-index: 2; }
 .encre .sb__nom { font-size: 15px; letter-spacing: -0.2px; }
 .galet--sans-disque use { display: none; }
 .galet--sans-disque text:not(.sb__bord) { transform: translateY(-24px); }
-/* La lampe : en haut, un peu à gauche ; sa lueur sur le carton, l’ombre large de l’autre côté. Sous la souris, la lampe suit
-   la main (--lx et --ly, de -1 à 1 : accueil-nuit.js) : la lueur glisse, l’ombre part à l’opposé, la pile bouge d’un rien. */
+/* La lampe suit la souris (--lx et --ly, de -1 à 1 : accueil-nuit.js) : la lueur glisse, l’ombre part à l’opposé. */
 .galet__lueur { background: linear-gradient(156deg, rgba(40, 26, 8, 0) 50%, rgba(40, 26, 8, 0.26)); }
 .galet__lueur::before { content: ""; position: absolute; inset: -40%; background: radial-gradient(34% 31% at 41% 29%, rgba(255, 252, 242, 0.42), rgba(255, 252, 242, 0)); transform: translate(calc(var(--lx, 0) * 17%), calc(var(--ly, 0) * 14%)); }
 .pile::before { content: ""; position: absolute; inset: 8% -16% -9% 0; pointer-events: none; border-radius: 50%; background: radial-gradient(closest-side, rgba(3, 3, 5, 0.5) 66%, rgba(3, 3, 5, 0)); transform: translate(calc(var(--lx, 0) * -3%), calc(var(--ly, 0) * -3%)); }
@@ -107,8 +101,7 @@ body > .pied { position: relative; z-index: 2; }
 @media (prefers-reduced-motion: no-preference) {
   .galet--soir, .pile:not(:has(.galet--soir:not([hidden]))) .galet--marque { view-transition-name: sous-bock; }
 }
-/* Il se jette sur la pile comme un carton sur une table : il tombe, touche et pousse celui du dessous, se relève d’un rien,
-   se pose. La page ne défile jamais de côté pendant sa chute (.ici le coupe à son bord). */
+/* Il tombe, touche, pousse celui du dessous, se pose ; .ici le coupe à son bord. */
 .galet--pose { animation: chute 0.78s 0.2s both; }
 .pile:has(.galet--pose) .galet--marque { transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) 0.54s; }
 .pile:has(.galet--pose) .galet--marque text { transition: opacity 0.02s linear 0.54s; }
@@ -120,8 +113,7 @@ body > .pied { position: relative; z-index: 2; }
   86% { transform: translate(0, -0.8%) scale(1.006); }
   100% { transform: none; }
 }
-/* Au téléphone, la lampe passe au défilement (sans script ; jamais en mouvement réduit ; un navigateur qui ne lie pas
-   l’animation au défilement garde la lumière où elle est). */
+/* Au téléphone, la lampe passe au défilement. */
 @supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) and (hover: none) {
     .galet__lueur::before { animation: lueur linear both; animation-timeline: scroll(root); animation-range: 0 420px; }
@@ -165,19 +157,16 @@ body > .pied { position: relative; z-index: 2; }
 .soir__suite { margin-left: 0.5em; }
 .match__quand { white-space: nowrap; }
 .ligne--passee > :not([data-dit]) { display: none; }
-/* Les deux couleurs vraies du match du soir (écrites par le robot dans son bloc) : deux écrans qui éclairent la table, un de
-   chaque côté. Un soir sans match, le bloc n’en écrit pas : la lampe seule. */
+/* Les deux couleurs du match (le robot les écrit) éclairent la table, une de chaque côté. */
 .tableau__halos { position: absolute; inset: 0; z-index: -1; display: block; width: 100%; height: 100%; opacity: 0.58; }
 .tableau__halo--a { cx: -8px; cy: 20px; rx: 58px; ry: 40px; }
 .tableau__halo--b { cx: 108px; cy: 50px; rx: 58px; ry: 38px; }
-.sept__jours { display: none; }
 .sept { display: flex; align-items: center; min-height: 58px; border-top: 1.5px solid var(--texte); text-decoration: none; }
 .sept__texte { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; width: 100%; }
 .sept__texte b { font-size: 1.125rem; font-weight: 800; }
 .sept__lien { color: var(--texte-doux-scene); font-size: 0.875rem; text-decoration: underline; text-underline-offset: 4px; }
 
-/* La semaine, en affiches (deux-encres.css) : de vrais matchs, posés sur la même table. Chacune est
-   tournée d’un rien, comme posée à la main ; sous la souris ou le clavier, elle se redresse et se lève. */
+/* La semaine, en affiches (deux-encres.css), posées à la main ; sous la souris ou le clavier, elles se lèvent. */
 .affiches { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 18px; margin: 0 calc(var(--marge) * -1); padding: 20px calc(var(--marge) + 4px) 26px; list-style: none; }
 .affiches li:nth-child(n + 5) { display: none; }
 /* Au téléphone, une semaine courte : une seule affiche au milieu, la troisième seule sur son rang aussi. */
@@ -193,9 +182,7 @@ body > .pied { position: relative; z-index: 2; }
 @media (hover: hover) { .affiches .affiche:hover .belle { transform: translateY(-6px) scale(1.025); } }
 .affiches .affiche:focus-visible .belle { transform: translateY(-6px) scale(1.025); }
 
-/* 2. Ta soirée, heure par heure : sa place avant que sa feuille arrive (le plan borné, rien ne déborde ; il se montre avec
-   elle, debout). Son étiquette, au bord du premier écran d’un téléphone, y a déjà sa place : rien n’y bouge quand la feuille
-   arrive. Pas de trait : la nuit de la table continue. */
+/* 2. Ta soirée, heure par heure, avant sa feuille : le plan borné et caché, l’étiquette à sa place. */
 .soiree { position: relative; display: flow-root; padding: 0 0 8px; }
 .soiree__exemple { width: fit-content; margin: 28px var(--marge) 0; padding: 5px 11px; border-radius: 18px; background: rgba(10, 11, 16, 0.86); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32); font-size: 0.8125rem; font-weight: 600; line-height: 1.2; }
 .ciel { position: relative; height: min(78vw, 460px); overflow: hidden; visibility: hidden; }
@@ -212,17 +199,15 @@ body > .pied { position: relative; z-index: 2; }
 .ecran { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .ecran:not([src]) { visibility: hidden; }
 
-/* 3. La feuille : après 21:00, la page continue sur le papier du programme (celui des autres pages), posé sur la table : garde la
-   soirée, le bulletin de la liste d’attente, les bars, la presse. */
-.souvenir, .patron, .portes { --papier: #FAF7F1; --texte: #0A0B10; --texte-doux: rgba(10, 11, 16, 0.72); --texte-discret: rgba(10, 11, 16, 0.66); --texte-doux-scene: rgba(10, 11, 16, 0.76); --erreur: #B3261E; --focus: #0A0B10; --goutte: #0A0B10; --blanc-nuit: #FFFFFF; position: relative; z-index: 2; width: min(100% - 10px, 1240px); margin: 0 auto; padding-inline: calc(var(--marge) - 5px); background: linear-gradient(rgba(250, 247, 241, 0.945), rgba(250, 247, 241, 0.945)), url(/img/carton/grain.svg) 0 0 / 130px, var(--papier); color: var(--texte); color-scheme: light; }
+/* 3. Après 21:00, la page continue sur le papier du programme. */
+.souvenir, .patron, .portes { --papier: #FAF7F1; --texte: #0A0B10; --texte-doux: rgba(10, 11, 16, 0.72); --texte-discret: rgba(10, 11, 16, 0.66); --texte-doux-scene: rgba(10, 11, 16, 0.76); --erreur: #B42318; --focus: #0A0B10; --goutte: #0A0B10; --blanc-nuit: #FFFFFF; position: relative; z-index: 2; width: min(100% - 10px, 1240px); margin: 0 auto; padding-inline: calc(var(--marge) - 5px); background: linear-gradient(rgba(250, 247, 241, 0.945), rgba(250, 247, 241, 0.945)), url(/img/carton/grain.svg) 0 0 / 130px, var(--papier); color: var(--texte); color-scheme: light; }
 .souvenir { display: grid; gap: 30px; padding-top: 40px; padding-bottom: 44px; border-radius: 2px 2px 0 0; box-shadow: 0 -1px 0 #FFFFFF, 0 -12px 34px rgba(0, 0, 0, 0.55); }
 .souvenir__mots { min-width: 0; }
 /* Sur le papier, une étiquette et un bouton de film sont imprimés, pas posés sur une pastille de nuit. */
 .souvenir .film3d__bouton { border-color: var(--texte); background: transparent; }
 .patron .appli > .exemple { position: static; display: block; min-height: 0; margin: 0 0 10px; padding: 0; background: none; box-shadow: none; color: var(--texte-doux-scene); font-size: 0.8125rem; font-weight: 600; letter-spacing: 0; text-align: left; }
 .souvenir__texte { margin: 12px 0 0; font-size: 1.0625rem; }
-/* Le bulletin imprimé des autres pages (programme.css) : des cases, une ligne pour écrire, un pavé d’encre. L’ambre plein est à « Me
-   prévenir », au premier écran. */
+/* Le bulletin des autres pages (programme.css). */
 /* « Me prévenir », en haut de la page, mène ici : la demande a son titre, à l’écran avec elle. */
 .souvenir__demande { margin: 0 0 -14px; padding-top: 18px; border-top: 4px solid var(--texte); font-size: 1.75rem; font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; }
 .souvenir .attente { width: 100%; max-width: 34rem; margin: 0; scroll-margin-top: 84px; }
@@ -230,11 +215,14 @@ body > .pied { position: relative; z-index: 2; }
 .souvenir .attente .attente__etiquette { margin-top: 22px; }
 .souvenir .attente__options { gap: 8px; }
 .souvenir .attente__ville span { min-width: 46px; min-height: 46px; padding: 0 13px; border: 1.5px solid var(--texte); border-radius: 4px; background: none; color: var(--texte); font-size: 1rem; }
-.souvenir .attente__ville input:checked + span { background: #FFFFFF; box-shadow: inset 0 0 0 1.5px var(--texte); }
+.souvenir .attente__ville input:checked + span { border-color: var(--texte); background: #FFFFFF; box-shadow: inset 0 0 0 1.5px var(--texte); }
 .souvenir .attente__ligne { display: flex; flex-direction: column; gap: 14px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
 .souvenir .attente__champ { height: auto; min-height: 54px; padding: 0 2px; border: 0; border-bottom: 2px solid var(--texte); border-radius: 0; background: none; font-size: 1.375rem; font-weight: 600; }
 .souvenir .attente__ligne:has(.attente__champ:focus-visible) { outline: none; }
 .souvenir .attente__champ:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+/* Une adresse refusée : un bord entier, sans rien déplacer ; en contraste élevé, il se reconnaît à ses tirets. */
+.souvenir .attente__champ[aria-invalid="true"] { padding: 0; border: 2px solid var(--erreur); }
+@media (forced-colors: active) { .souvenir .attente__champ { border: 1px solid; } .souvenir .attente__champ[aria-invalid="true"] { border: 3px dashed CanvasText; } }
 .souvenir .attente__bouton { height: auto; min-height: 56px; padding: 8px 30px; border-radius: 4px; background: var(--texte); color: #FFFFFF; font-size: 1.125rem; font-weight: 800; }
 .souvenir .attente__bouton:hover { background: #23262F; }
 .souvenir .attente :is(.attente__plateformes, .attente__note, .attente__date) { margin: 14px 0 0; }
@@ -248,8 +236,10 @@ body > .pied { position: relative; z-index: 2; }
 .appli--porte { width: min(300px, 78vw); justify-self: center; }
 .appli--porte .telephone__ecran { aspect-ratio: 300 / 450; }
 
-.portes { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; margin-bottom: 40px; padding-top: 1px; padding-bottom: 26px; border-radius: 0 0 2px 2px; box-shadow: 10px 18px 34px rgba(0, 0, 0, 0.6); clip-path: inset(0 -60px -60px); font-size: 0.9375rem; color: var(--texte-doux-scene); }
-.portes::before { content: ""; flex: 1 0 100%; margin-bottom: 10px; border-top: 1.5px solid var(--texte); }
+.portes { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; padding-block: 0; font-size: 0.9375rem; color: var(--texte-doux-scene); }
+.patron + .portes::before { content: ""; flex: 1 0 100%; margin-bottom: 10px; border-top: 1.5px solid var(--texte); }
+/* La dernière ligne est le bord de la feuille. */
+.portes:last-of-type { margin-bottom: 40px; padding-bottom: 26px; border-radius: 0 0 2px 2px; box-shadow: 10px 18px 34px rgba(0, 0, 0, 0.6); clip-path: inset(0 -60px -60px); }
 .portes a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--texte); text-underline-offset: 4px; }
 
 /* Les grands écrans : les mots à gauche, l’objet à droite, sur la marge du cadre. */
@@ -278,8 +268,7 @@ body > .pied { position: relative; z-index: 2; }
 }
 }
 
-/* Texte agrandi (200 %) : la question sur toute la largeur ; « Ici. » plus petit, à droite, son sous-bock à côté des derniers
-   mots de la question. */
+/* Texte agrandi : la question sur toute la largeur, « Ici. » plus petit, à droite. */
 html.grand .ici { --f: 44vw; }
 html.grand .ici__titre { --x: calc(100vw - 2 * var(--marge) - var(--f) * 1.132); height: auto; }
 html.grand .ici__titre h1 { grid-template-rows: auto calc(var(--f) * 1.245); }

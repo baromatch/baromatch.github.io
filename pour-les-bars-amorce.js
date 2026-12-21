@@ -44,7 +44,7 @@
   var SCRIPT = "/pour-les-bars.js";
   // Le formulaire s’affiche en 3 s environ sur une 4G lente : au-delà de 12 s, on ne fait plus attendre une carte vide.
   var ATTENTE_MS = 12000;
-  // Le premier affichage arrive bien avant sur la page normale : ce délai ne joue que s’il n’est jamais signalé.
+  // Ce délai ne joue que si le premier affichage n’est jamais signalé.
   var SANS_AFFICHAGE_MS = 3000;
   var SANS_FEUILLE_MS = 4000;
   var demandee = false;
@@ -65,6 +65,8 @@
 
   var page = document.getElementById("contenu");
   function montrerLaSuite() { page.removeAttribute("data-attente"); }
+  page.setAttribute("data-attente", "");
+  window.setTimeout(montrerLaSuite, SANS_FEUILLE_MS);
 
   // La feuille change la hauteur de la page après coup. Rechargée au milieu, ou rouverte par le téléphone, la page revient où
   // l’on était (la place est notée quand le défilement se pose : en partant, il est trop tard pour Chrome) ; « Proposer mon

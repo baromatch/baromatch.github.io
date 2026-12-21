@@ -102,7 +102,7 @@ test.describe('« Scanner un pass » ne jette pas la page', () => {
 
 // Une photo de maquette, le toit ôté : la caméra regarde droit d’en haut (à peine penchée), un rond y reste un rond. Les places sont posées
 // dessus en pourcentages ; ces nombres viennent de la caméra de l’image (sa première place, sa dernière, en % de l’image).
-const PLACES_DE_LA_PHOTO = { premiere: [13.9, 32.62], derniere: [71.33, 83.13] };
+const PLACES_DE_LA_PHOTO = { premiere: [13.42, 32.62], derniere: [71.33, 83.59] };
 
 test.describe('la salle, vue d’en haut', () => {
   for (const [nom, page_, tailles] of [['en français', FR, [[320, 700], [390, 844], [768, 1024], [1440, 900], [1920, 1080]]], ['en anglais', EN, [[390, 844], [1440, 900]]]]) {

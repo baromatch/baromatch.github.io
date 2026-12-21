@@ -1,12 +1,8 @@
-/* La page d’un match, mise en scène (generateur/match.mjs), après carton.css, programme.css et deux-encres.css. */
-
-/* ---------- La scène : l’affiche sur la table, le sous-bock du temps qui reste sur son coin, les mots dessous ----------
-   L’affiche cède la place : le bouton est entier sur un petit écran (390 × 664, Safari avec ses barres). */
+/* La page d’un match (generateur/match.mjs), après carton.css, programme.css et deux-encres.css. */
+/* La scène : l’affiche, le sous-bock sur son coin, les mots */
 .plateau { --p: clamp(216px, (100svh - var(--tete) - 233px) / 1.14, 82vw); position: relative; display: block; padding-top: 14px; }
 .plateau > .belle { width: var(--p); transform: rotate(-2.4deg); }
-/* Le sous-bock, sur le coin de l’affiche, un peu en dehors ; au bord de l’écran quand elle le touche presque. */
 .plateau__sb { --sb: min(33vw, 150px); position: absolute; top: 0; left: min(var(--gouttiere) + var(--p) - var(--sb) * 0.28, 100% - var(--sb) - 3px); width: var(--sb); }
-/* Le plus petit téléphone : le menu tient deux lignes, les mots une de plus ; l’affiche leur laisse la place, le bouton reste entier. */
 @media (max-width: 359.98px) { .plateau { --p: clamp(168px, (100svh - var(--tete) - 288px) / 1.14, 82vw); } }
 .p-match .scene__mots { position: relative; z-index: 2; padding-top: 22px; }
 .plateau:has(.barre) { --p: clamp(216px, (100svh - var(--tete) - 268px) / 1.14, 82vw); }
@@ -16,15 +12,13 @@
 .scene__etat { margin: 2px 0 0; color: rgba(247, 247, 249, 0.8); font-size: 0.875rem; font-stretch: 88%; line-height: 1.4; text-wrap: balance; }
 .scene__etat a { color: inherit; }
 .reste__mots--longs, .eclipse .reste__mots { font-size: 15.5cqi; line-height: 1.05; }
-/* Les deux disques glissent jusqu’à leur vraie place, une fois, quand la page apprend le jour (decompte.js). */
 @media (prefers-reduced-motion: no-preference) {
   .scene--match :is(.plaque, .croisee, .croisee > svg) { transition: transform 0.9s var(--sortie-douce); }
 }
-/* Reporté, annulé : une bande de papier collée en travers. L’affiche d’un match qui n’aura pas lieu ce jour-là s’éteint. */
 .belle--barree .tirage { filter: grayscale(0.55) brightness(0.72); }
+/* Reporté, annulé : une bande de papier */
 .barre { position: absolute; z-index: 1; left: 0; top: calc(14px + var(--p) * 0.57); width: calc(var(--p) + 22px); margin-left: 5px; padding: 0.14em 0 0.2em; background: #FAF7F1; color: #14151F; font-size: calc(var(--p) * 0.17); font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 1; letter-spacing: -0.03em; text-align: center; box-shadow: 3px 7px 12px rgba(0, 0, 0, 0.5); transform: translateY(-50%) rotate(-9deg); }
-
-/* Le match est joué : il reste le sous-bock, daté ; et la petite affiche du suivant. */
+/* Joué : le sous-bock daté, la petite affiche du suivant */
 .scene--souvenir .titre__h .aj { --haut: min(12svh, 7rem); }
 .scene--souvenir .plateau { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 0; padding-top: 10px; }
 .plateau__souvenir { grid-area: 1 / 1 / 2 / 3; width: clamp(190px, 100svh - 500px, 74vw); margin-left: -8px; }
@@ -34,8 +28,7 @@
 .plateau__dit time { display: block; color: rgba(247, 247, 249, 0.84); font-weight: 500; }
 .plateau__dit time { text-wrap: balance; }
 a.plateau__suivant:hover { color: var(--blanc-nuit); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-
-/* ---------- Le match, sur le papier : le jour en grand, comme un feuillet de calendrier ---------- */
+/* La feuille : le jour en grand */
 .le-match { container-type: inline-size; padding-top: 18px; }
 .jour-du-match { display: flex; align-items: flex-end; gap: 0.1em; margin: 0; font-size: min(46cqi, 15rem); font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.74; letter-spacing: -0.04em; }
 .jour-du-match > span:not(.visuellement-cache, .aj) { font-size: 0.29em; line-height: 0.9; letter-spacing: -0.03em; }
@@ -44,15 +37,12 @@ a.plateau__suivant:hover { color: var(--blanc-nuit); text-decoration: underline;
 .le-match__quand { margin: 4px 0 0; color: var(--texte-doux); }
 .jour-du-match + .le-match__quand { margin-top: 24px; color: var(--nuit); font-size: 1.1875rem; font-weight: 650; line-height: 1.3; }
 .le-match .regarder-agenda { border-bottom: 1.5px solid var(--nuit); }
-
-/* « Imprimer l’affiche de ce match » : un bouton, avec le visage des lignes autour de lui. */
 .patron button { width: 100%; border-width: 1.5px 0 0; border-radius: 0; background: none; color: inherit; font-family: inherit; text-align: left; cursor: pointer; }
-
-/* ---------- La soirée : l’heure grandit jusqu’au coup d’envoi, et les deux clubs se rapprochent ---------- */
+/* La soirée, heure par heure */
 .soir { margin: 18px 0 0; padding: 0; border-bottom: 1.5px solid var(--nuit); list-style: none; }
 .soir li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; padding: 14px 0 18px; border-top: 1px solid var(--filet); }
 .soir li:first-child { border-top: 1.5px solid var(--nuit); }
-.soir__h { font-size: 3.75rem; font-weight: 800; font-stretch: 78%; font-variant-numeric: normal; font-variation-settings: "opsz" 96; line-height: 0.8; letter-spacing: -0.03em; }
+.soir__h { font-size: 3.75rem; font-weight: 800; font-stretch: 78%; font-variant-numeric: normal; font-variation-settings: "opsz" 96; line-height: 0.8; letter-spacing: -0.03em; white-space: nowrap; }
 .soir__h--mot { font-size: 2.375rem; }
 .soir p { grid-column: 1 / -1; margin: 10px 0 0; color: var(--texte-doux); }
 .soir strong { display: block; color: var(--nuit); font-size: 1.25rem; font-weight: 750; line-height: 1.2; letter-spacing: -0.015em; }
@@ -62,12 +52,11 @@ a.plateau__suivant:hover { color: var(--blanc-nuit); text-decoration: underline;
 .phase--nuit { overflow: visible; }
 .phase--carton { width: 92px; margin: -4px 4px -8px 0; }
 .soir .soir__envoi { margin-inline: calc(var(--marge) * -1); padding: 18px var(--marge) 22px; border: 0; background: var(--nuit); }
-.soir__envoi .soir__h { color: var(--blanc-nuit); font-size: clamp(5rem, 31vw, 9rem); }
+.soir__envoi .soir__h { color: var(--blanc-nuit); font-size: min(31vw, 9rem); }
 .soir__envoi p { color: rgba(247, 247, 249, 0.84); }
 .soir__envoi strong { color: var(--blanc-nuit); font-size: 1.5rem; }
 .soir .soir__envoi + li { border: 0; }
-
-/* ---------- Le plan de Paris en carton, la nuit : il s’allume quand un bar annonce ce match ---------- */
+/* Paris en carton, la nuit */
 .reperage { margin: 24px calc(var(--marge) * -1) 0; padding: 26px var(--marge) 24px; background: var(--nuit); color: var(--blanc-nuit); }
 .reperage__ville { position: relative; max-width: 34rem; margin-inline: auto; }
 .reperage__ville img { width: 100%; height: auto; opacity: 0.3; }
@@ -77,30 +66,30 @@ a.plateau__suivant:hover { color: var(--blanc-nuit); text-decoration: underline;
 .reperage__noms .nom--allume { fill: #0A0B10; }
 .reperage figcaption { margin-top: 14px; font-size: 1.1875rem; font-weight: 750; line-height: 1.25; letter-spacing: -0.01em; text-wrap: balance; }
 .reperage figcaption span { display: block; margin-bottom: 4px; color: rgba(247, 247, 249, 0.8); font-size: 0.9375rem; font-weight: 500; letter-spacing: 0; }
-
-/* ---------- Les bars de ce match ---------- */
 .les-bars { padding-top: 20px; }
-
-/* ---------- Les prochains matchs : leur petite affiche ---------- */
+/* Les prochains matchs, leur petite affiche */
 .mur { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 18px; margin: 22px 0 26px; padding: 0; list-style: none; }
 .mur a { display: grid; gap: 12px; text-decoration: none; }
 .mur__quand { font-size: 0.9375rem; font-weight: 750; line-height: 1.25; }
 .mur__quand span { display: block; color: var(--texte-doux); font-weight: 500; }
 .mur a:hover .mur__quand time { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-
-/* ---------- À l’ordinateur : l’affiche couchée, les mots en deux colonnes, le programme ouvert ---------- */
+/* L’encre d’un sous-bock daté, ou de deux clubs sans disque ; sa bande */
+.encre .sb__date { font-size: 21px; }
+.encre .sb__heure--seule { font-size: 34px; font-stretch: 84%; }
+.encre .sb__club { fill: #14151F; font-size: 16.5px; font-weight: 800; font-stretch: 88%; letter-spacing: -0.2px; }
+.bande { position: absolute; left: 1%; top: 41%; width: 98%; height: auto; overflow: visible; filter: drop-shadow(0 3px 3px rgba(30, 20, 6, 0.45)); transform: rotate(-12deg); }
+.bande text { fill: #14151F; font-size: 27px; font-weight: 800; font-stretch: 84%; letter-spacing: -0.4px; }
+/* À l’ordinateur */
 @media (min-width: 900px) {
   .plateau, .plateau:has(.barre) { --p: min(1400px, 100vw - 160px, (100svh - var(--tete) - 260px) / 0.48); display: grid; justify-content: center; padding-top: 16px; }
   .plateau > .belle { transform: rotate(-1.4deg); }
   .plateau__sb { --sb: clamp(120px, var(--p) * 0.17, 230px); top: auto; right: calc(50% - var(--p) / 2 - 14px); bottom: -44px; left: auto; }
-  /* Les deux noms sont de part et d’autre de l’heure : la bande ne couvre qu’elle. */
   .barre { left: 50%; top: calc(16px + var(--p) * 0.24); width: calc(var(--p) * 0.3); margin-left: 0; font-size: calc(var(--p) * 0.085); transform: translate(-50%, -50%) rotate(-6deg); }
   .p-match .scene__mots { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 40px; max-width: calc(var(--page) + 2 * var(--gouttiere)); padding-top: 34px; }
   .p-match .scene__mots > * { grid-column: 1; }
   .p-match .scene__quand { font-size: 1.75rem; line-height: 1.1; }
   .p-match .scene__phrase { max-width: none; }
   .p-match .scene__mots > .scene__bouton { grid-area: 1 / 2 / span 3; margin: 0; }
-  /* Le souvenir : les mots à gauche, le sous-bock à droite, en grand, la petite affiche du match suivant glissée dessous. */
   .scene--souvenir .scene__fixe { display: grid; grid-template: auto 1fr / minmax(var(--gouttiere), 1fr) minmax(0, calc(var(--page) * 0.46)) minmax(0, calc(var(--page) * 0.54)) minmax(var(--gouttiere), 1fr); align-items: start; }
   .scene--souvenir .scene__fixe > .page { width: auto; max-width: none; margin: 0; padding-inline: 0; }
   .scene--souvenir .titre { grid-area: 1 / 2; padding-top: 7svh; }
@@ -110,18 +99,14 @@ a.plateau__suivant:hover { color: var(--blanc-nuit); text-decoration: underline;
   .scene--souvenir .plateau { grid-area: 1 / 3 / span 2; align-self: center; grid-template-columns: minmax(0, 1fr) auto; padding: 0 0 24px 56px; }
   .plateau__souvenir { width: min(100%, 100svh - var(--tete) - 210px); margin: 0; }
   .plateau__suivant { width: clamp(150px, 15vw, 210px); margin: 0 0 -36px -96px; font-size: 1rem; }
-
   .sur-deux-pages { display: contents; }
-  /* La première double page : le match, son affiche et le patron à gauche ; le fan, sa liste ou ses bars à droite. */
   .p-match .feuille__tete + .feuille__page { grid-area: 2 / 1; }
   .sur-deux-pages > .feuille__page { grid-area: 2 / 2 / span 2; }
   .sur-deux-pages > .patron { grid-area: 3 / 1; align-self: end; }
-  /* Une autre double page, plus bas : la liste d’attente et les prochains matchs, sous le même filet. */
   .feuille__large ~ .feuille__page { margin-top: 64px; border-top: 4px solid var(--nuit); }
   .le-match { padding-top: 30px; }
   .feuille__page > .chap:first-child { padding-top: 26px; }
   .feuille__page > .chap:first-child h2 { padding-top: 0; border-top: 0; }
-  /* Quatre colonnes : la soirée se lit d’un coup, de gauche à droite, et la troisième est la nuit. */
   .soir { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 30px; }
   .soir li, .soir .soir__envoi { grid-template: auto auto 1fr / minmax(0, 1fr); align-items: end; margin: 0; padding: 26px 24px 28px; border: 0; border-top: 1.5px solid var(--nuit); }
   .soir li:first-child { padding-left: 0; }
@@ -131,23 +116,19 @@ a.plateau__suivant:hover { color: var(--blanc-nuit); text-decoration: underline;
   .soir__h, .soir__h--mot, .soir__envoi .soir__h { grid-row: 2; font-size: 4.5rem; }
   .soir__envoi .soir__h { font-size: 6rem; }
   .soir p { grid-row: 3; align-self: start; }
-  /* Paris, sur toute la largeur : la ville à gauche, sa phrase à droite. */
   .feuille__large > .reperage { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; column-gap: 64px; margin-top: 56px; padding-block: 44px; }
   .feuille__large > .reperage .reperage__ville { max-width: 40rem; }
   .feuille__large > .reperage figcaption { margin: 0; font-size: 2.125rem; font-weight: 800; line-height: 1.06; letter-spacing: -0.03em; }
   .feuille__large > .reperage figcaption span { margin-bottom: 14px; font-size: 1.0625rem; letter-spacing: 0; }
-  /* Les lignes des prochains matchs : une colonne par page, le pli au milieu. */
   .feuille__large > .prochains .rangs { columns: 2; column-gap: 112px; margin-top: 24px; border-top: 1.5px solid var(--nuit); }
   .prochains .rangs li { break-inside: avoid; }
   .feuille__large > .prochains .rangs .rang { border-top: 0; border-bottom: 1px solid var(--filet); }
   .feuille__large > .prochains .mur { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; margin-top: 32px; }
-  /* Des affiches et des lignes : les affiches sous le titre, à gauche ; les lignes sur la page de droite. */
   .feuille__large > .prochains--deux { display: grid; grid-template: auto 1fr auto / minmax(0, 1fr) minmax(0, 1fr); column-gap: 112px; }
   .feuille__large > .prochains--deux h2 { max-width: none; }
   .feuille__large > .prochains--deux .mur { grid-area: 2 / 1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .feuille__large > .prochains--deux .rangs { grid-area: 1 / 2 / span 2; columns: auto; align-self: start; margin: 0; }
   .feuille__large > .prochains--deux .regarder-agenda__clubs { grid-column: 1 / -1; }
-  /* Les bars, sur les deux pages. */
   .les-bars { padding-top: 40px; }
   .lieux { columns: 2; column-gap: 112px; }
   .lieux .lieu { break-inside: avoid; margin-top: 0; }
@@ -159,3 +140,21 @@ a.plateau__suivant:hover { color: var(--blanc-nuit); text-decoration: underline;
 .soir__h:has(small) { white-space: nowrap; }
 .soir__envoi .soir__h:has(small) { font-size: min(22.5vw, 8rem); }
 @media (min-width: 900px) { .soir__envoi .soir__h:has(small) { font-size: 6rem; } }
+/* « Imprimer l’affiche de ce match » (partage.js) : elle seule, sur une feuille A4 ou A3, « Ici. », le jour, une ligne pour le nom du bar */
+@media (scripting: none) { [data-imprimer] { display: none; } }
+@page affiche { margin: 10mm; }
+@media print {
+  :is(.belle, .reperage, .soir__envoi) { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .imprime-l-affiche body { page: affiche; }
+  .imprime-l-affiche :is(body > :not(main), .feuille, .scene__ecrans, .plateau__sb, .scene__mots > :not(.scene__quand), .belle::after, .tirage::after, .anneau) { display: none; }
+  .imprime-l-affiche :is(.scene, .scene__fixe, .plateau, .scene__mots) { display: block; max-width: none; min-height: 0; margin: 0; padding: 0; transform: none; animation: none; }
+  .imprime-l-affiche .scene__fixe { container-type: inline-size; }
+  .imprime-l-affiche .scene .belle { --k: 0.23; --h: 31cqi; width: 100%; transform: none; box-shadow: none; }
+  .imprime-l-affiche .scene .belle--serree { --h: 29cqi; }
+  .imprime-l-affiche .scene .belle .tirage { background: #E9DFC8; }
+  .imprime-l-affiche .scene .belle :is(.plaque, .croisee, .heure) { opacity: 1; animation: none; transition: none; }
+  .imprime-l-affiche .scene .scene__quand { position: relative; margin: 0; padding: 7.4cqi 0 0 47cqi; color: #0A0B10; font-size: 3.6cqi; font-weight: 700; line-height: 1.2; text-wrap: wrap; }
+  .imprime-l-affiche .scene__quand::before { content: "Ici."; position: absolute; left: 0; top: 0; font-size: 24cqi; font-weight: 800; line-height: 1; letter-spacing: -0.055em; }
+  .imprime-l-affiche:lang(en) .scene__quand::before { content: "Here."; }
+  .imprime-l-affiche .scene__quand::after { content: "baromatch.fr"; display: block; margin-top: 10cqi; padding-top: 1cqi; border-top: 0.35cqi solid #0A0B10; font-size: 2.4cqi; font-weight: 600; }
+}

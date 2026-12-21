@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- La page des bars en anglais : la même page, le même formulaire, le même serveur que pour-les-bars.html (tests/for-bars-en.spec.mjs). Le style du premier écran est le sien, octet pour octet ; son empreinte est dans la politique. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-s1D5itRCtRqSKC8E/CQZiamMHlrQkv+2YeebIKFBhF8='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-DKn0cY0vRYzmxDfLn42bzJDh5rDzsdizIlFHPvgOpMY='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>Match nights, your bar on Baromatch — For bars</title>
 <meta name="description" content="Baromatch shows your bar to fans looking for where to watch the match, and holds their places. Free while we launch. Request to join.">
 <meta name="robots" content="max-image-preview:large">
@@ -35,7 +35,7 @@
 .pour-bars :is(.nappe__titre, .chap h2, .manchette) { font-size: calc(min(9vw, 4.25rem, 5vw + 1rem) + (1rem - 16px)); font-stretch: 100%; font-variation-settings: "opsz" 72; line-height: 0.98; letter-spacing: -0.035em; }
 .chapo { max-width: 34rem; margin: 14px 0 0; font-size: 1.0625rem; line-height: 1.45; }
 .pour-bars .scene__fixe { display: block; padding-bottom: 20px; background: var(--nuit); animation: none; }
-.ouverture-bars__titre { margin: 8px 0 0; font-size: calc(19.6cqi + (1rem - 16px) * 2.7); line-height: 0.88; letter-spacing: -0.03em; }
+.ouverture-bars__titre { margin: 8px 0 0; font-size: calc(19cqi + (1rem - 16px) * 2.7); line-height: 0.88; letter-spacing: -0.03em; }
 .ouverture-bars__titre span + span, :lang(en) .ouverture-bars__titre span:first-child { font-size: 0.71em; }
 :lang(en) .ouverture-bars__titre span + span { font-size: 1em; }
 .devanture { position: relative; isolation: isolate; width: auto; height: min(clamp(9.5rem, calc(100svh - 31.6rem), 22rem), 85vw); aspect-ratio: 1200 / 1020; margin: 8px 50% 0; transform: translateX(-50%); }
@@ -317,7 +317,7 @@
 </div>
 <ul class="kit__liste">
 <li class="kit__piece kit__piece--affiche">
-<figure class="affiche-demo"><picture><source type="image/avif" srcset="/img/carton/affiche.avif"><img src="/img/carton/affiche.webp" width="800" height="1100" loading="lazy" decoding="async" alt="The poster, unfolded on a table: the week’s matches, day by day, and a QR code to baromatch.fr. Invented clubs and matches."></picture><figcaption>Example: invented clubs and matches.</figcaption></figure>
+<figure class="affiche-demo"><picture><source type="image/avif" srcset="/img/carton/affiche.avif"><img src="/img/carton/affiche.webp" width="900" height="1200" loading="lazy" decoding="async" alt="The poster, unfolded on a table: the week’s matches, day by day, and a QR code to baromatch.fr. Invented clubs and matches."></picture><figcaption>Example: invented clubs and matches.</figcaption></figure>
 <div>
 <h3 class="kit__titre">The week’s poster</h3>
 <p>The matches of the next seven days, at Paris time. Tick the ones you show, then print. Even if your bar is not on Baromatch yet.</p>
@@ -485,7 +485,7 @@
 <div class="pied__tete">
 <div class="pied__signe">
 <div class="pied__sb">
-<span class="sb"><span class="sb__carton"><svg class="sb__dessin" viewBox="0 0 200 200" width="200" height="200" aria-hidden="true" focusable="false"><path class="sb__a" d="M100 0A100 100 0 0 0 100 200Z" fill="#D2C5A8"/><path class="sb__b" d="M100 0A100 100 0 0 1 100 200Z" fill="#D2C5A8"/><circle cx="100" cy="100" r="93" fill="#E9DFC8"/><circle cx="100" cy="100" r="90" fill="none" stroke="#F3EBD9" stroke-width="3"/><circle cx="100" cy="100" r="88" fill="none" stroke="#D2C5A8"/><defs><path id="sb-pied-h" d="M25 100A75 75 0 0 1 175 100"/><path id="sb-pied-b" d="M17 100A83 83 0 0 0 183 100"/></defs><text class="sb__bord"><textPath href="#sb-pied-h" startOffset="50%" text-anchor="middle">Baromatch</textPath></text><text class="sb__bord"><textPath href="#sb-pied-b" startOffset="50%" text-anchor="middle">baromatch.fr</textPath></text></svg></span></span>
+<span class="sb"><span class="sb__carton"><picture><source type="image/avif" srcset="/img/carton/carton.avif"><img class="sb__photo" src="/img/carton/carton.webp" width="640" height="640" alt="" loading="lazy" decoding="async"></picture><svg class="sb__dessin" viewBox="0 0 200 200" width="200" height="200" aria-hidden="true" focusable="false"><path class="sb__a" d="M100 0A100 100 0 0 0 100 200Z" fill="#D2C5A8"/><path class="sb__b" d="M100 0A100 100 0 0 1 100 200Z" fill="#D2C5A8"/><circle cx="100" cy="100" r="93" fill="#E9DFC8"/><circle cx="100" cy="100" r="90" fill="none" stroke="#F3EBD9" stroke-width="3"/><circle cx="100" cy="100" r="88" fill="none" stroke="#D2C5A8"/><defs><path id="sb-pied-h" d="M25 100A75 75 0 0 1 175 100"/><path id="sb-pied-b" d="M17 100A83 83 0 0 0 183 100"/></defs><text class="sb__bord"><textPath href="#sb-pied-h" startOffset="50%" text-anchor="middle">Baromatch</textPath></text><text class="sb__bord"><textPath href="#sb-pied-b" startOffset="50%" text-anchor="middle">baromatch.fr</textPath></text></svg></span></span>
 <p class="pied__slogan"><span>Ton match.</span><span>Ton bar.</span><span>Ce soir.</span></p>
 </div>
 <p class="pied__etat">iPhone et Android · Arrive bientôt</p>

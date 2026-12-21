@@ -117,16 +117,17 @@ export const VOYAGE = 'voyage';
 // déjà l’heure), et /decompte.js l’imprime une fois en temps qui reste (« dans 12 j / 22 h »), puis change les chiffres à la minute.
 // Sans lui, avec une horloge fausse, à plus de cent jours ou le match commencé : le jour, toujours vrai. Le dessin se tait pour un
 // lecteur d’écran ; le premier <span>, caché, reçoit la phrase entière, une fois. C’est lui, le sous-bock qui voyage (VOYAGE).
-// mots : deux mots à la place du compte (« heure à / confirmer »), pour un match dont l’heure n’est pas fixée : rien à compter.
+// mots : deux mots à la place du jour ; « heure à / confirmer », pour un match dont l’heure n’est pas fixée : rien à compter ;
+// « Commencé / à 20:45 » (compter : vrai), pour une page écrite pendant le match : decompte.js éteint l’éclipse à la fin.
 // langue : celle de la page ; /decompte.js la lit sur <html lang>, et compte dans la même.
 const COMPTE = { fr: { envoi: 'Coup d’envoi', dans: 'dans' }, en: { envoi: 'Kick-off', dans: 'in' } };
-export const resteSurCarton = (match, { classe = '', id = 'rst', mots = null, langue = 'fr' } = {}) => {
+export const resteSurCarton = (match, { classe = '', id = 'rst', mots = null, compter = !mots, langue = 'fr' } = {}) => {
   const jour = (options) => dater(match.debut, langue, options);
   const bord = encre(`${LISERE}${arcs(id)}${arc(id, COMPTE[langue].envoi, false)}${arc(id, 'Baromatch', true)}`);
   const [haut, bas] = mots ?? [jour({ weekday: 'short', day: 'numeric' }), jour({ month: 'short' })];
   const dits = `<span class="reste__mots${mots ? ' reste__mots--longs' : ''}">${mots ? '' : `<small>${COMPTE[langue].dans}</small>`}<span><b>${e(haut)}</b><i></i></span><span><b>${e(bas)}</b><i></i></span></span>`;
   const carton = `<span class="galet ${VOYAGE}" aria-hidden="true">${bord}${dits}</span>`;
-  if (mots) return `<div class="reste objet${classe ? ` ${classe}` : ''}">${carton}</div>`;
+  if (!compter) return `<div class="reste objet${classe ? ` ${classe}` : ''}">${carton}</div>`;
   return `<div class="decompte reste objet${classe ? ` ${classe}` : ''}" data-decompte="${isoDeParis(match.debut)}"><span class="visuellement-cache"></span>${carton}</div>`;
 };
 

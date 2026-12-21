@@ -15,7 +15,7 @@
 .feuille__tete p { flex: 0 1 auto; margin: 0; }
 .carton .document__date { color: inherit; font-size: inherit; }
 .document__chapeau { margin: 22px 0 0; font-size: 1.4375rem; font-weight: 650; line-height: 1.2; letter-spacing: -0.02em; text-wrap: pretty; }
-.document__chapeau span { display: block; margin-top: 10px; font-size: 1.0625rem; font-weight: 400; line-height: 1.5; letter-spacing: 0; }
+.document__suite { margin: 14px 0 0; }
 /* Un titre de chapitre a la largeur de lettre de l’accueil ; les lettres étroites restent à la scène, aux grands chiffres et aux affiches. */
 .chap h2, .nappe h2 { font-size: min(clamp(2rem, 9vw, 3.25rem), 13.4vw); line-height: 1.02; }
 .nappe h2 { font-weight: 800; font-stretch: 100%; font-variation-settings: normal; letter-spacing: -0.03em; text-wrap: balance; }

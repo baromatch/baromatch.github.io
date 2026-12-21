@@ -133,7 +133,7 @@ const MOT_LONG = 8;
 export const titreDuJour = (jour, { id, avant = '', niveau = 2 } = {}) => {
   const [nom, ...date] = jourEnLettres(midiDe(jour)).split(' ');
   const [grand, petit] = avant ? [avant, [nom, ...date]] : [capitale(nom), date];
-  return `<h${niveau} class="date__h${grand.length > MOT_LONG ? ' date__h--long' : ''}" id="${id}"><b>${e(grand)}</b><span class="visuellement-cache">${avant ? ', ' : ' '}</span><span>${e(petit.join(' '))}</span></h${niveau}>`;
+  return `<h${niveau} class="date__h${grand.length > MOT_LONG ? ' date__h--long' : ''}" id="${id}"><b>${e(grand)}</b> <span>${e(petit.join(' '))}</span></h${niveau}>`;
 };
 
 // Un grand jour (plus de trois matchs) a son affiche : celle du premier coup d’envoi, la règle des piles. C’est l’image du jour : sa

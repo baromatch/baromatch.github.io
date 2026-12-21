@@ -94,6 +94,8 @@
 .tenir.plein { cursor: default; }
 .tenir.plein .tenir__liq { transform: scaleX(1); }
 .est-gardee .recit__note { display: none; }
+/* Sur deux lignes (une colonne étroite, un texte agrandi), elles s’équilibrent, et la jauge reste sous les mots. */
+.tenir { padding-block: 8px 12px; text-wrap: balance; }
 .tenir:focus-visible { outline: 3px solid var(--texte); outline-offset: 3px; border-radius: 999px; }
 /* 20:15 : ta place. Tu tiens, et la pièce de ton bar monte de la ville, en ambre, sous une colonne de lumière ; gardée, elle
    reste en haut, allumée, jusqu’à 21:00 : l’ambre, c’est ton geste et ta place. Le générateur n’écrit que la lumière crème ;
@@ -122,6 +124,10 @@
 /* Les deux films : leur image fixe d’abord (leur première image), le film par-dessus quand il joue. */
 .film3d.joue video, .film3d.vu video { opacity: 1; }
 
+
+/* Le premier écran finit dans la nuit : la table en ressort ici. */
+.soiree::before { content: ""; position: absolute; inset: 0 0 auto; height: 220px; z-index: 0; pointer-events: none; background: linear-gradient(var(--nuit), rgba(10, 11, 16, 0)); }
+.soiree > :not(.ciel) { position: relative; z-index: 1; }
 
 /* ---------- Vivant : le plan épinglé derrière le récit, qui s’allume au défilement ---------- */
 @media (prefers-reduced-motion: no-preference) {
@@ -168,12 +174,18 @@
     .est-vivante .ciel__cam { transform: translate3d(86vw, 50vh, 0) scale(0.6); }
     .est-vivante .paris { --l: 96vw; }
     .est-vivante :is(.chapitre, .chapitre:first-of-type, .chapitre:nth-of-type(2), .chapitre[data-place]) { justify-content: center; min-height: 86vh; min-height: 86svh; padding: 56px 0 56px var(--marge); }
-    /* Les mots à gauche, l’écran ou le film à droite : une carte tient entière dans l’écran d’un ordinateur portable. */
-    .est-vivante .recit:has(> figure) { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr repeat(7, auto) 1fr; column-gap: 28px; width: min(44rem, 58vw); max-width: none; }
-    .est-vivante .recit:has(> figure)::before { content: ""; grid-column: 1; grid-row: 1; }
+    /* La feuille : l’heure en tête sur toute sa largeur, les mots à gauche, l’écran ou le film à droite ; elle tient entière dans
+       l’écran d’un ordinateur portable. */
+    .est-vivante .recit { max-width: 31rem; padding: 28px 32px 30px; }
+    .est-vivante .recit:has(> figure) { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: repeat(8, auto) 1fr; column-gap: 40px; width: min(50rem, 58vw); max-width: none; padding-bottom: 0; }
     .est-vivante .recit:has(> figure) > * { grid-column: 1; justify-self: start; }
-    .est-vivante .recit:has(> figure) > figure { grid-column: 2; grid-row: 1 / -1; margin: 6px 4px 0 0; }
-    .est-vivante .film3d { width: min(400px, 28vw); }
+    .est-vivante .recit:has(> figure) > .recit__etape { grid-column: 1 / -1; justify-self: stretch; }
+    .est-vivante .recit:has(> figure) > figure { grid-column: 2; grid-row: 2 / -1; margin: 0; }
+    .est-vivante .recit .appli { width: min(20rem, 24vw, 100svh * 0.44); }
+    .est-vivante .film3d { width: min(20rem, 24vw, (100svh - 330px) * 0.667); padding-bottom: 22px; }
+    .est-vivante .recit__etape time { font-size: min(6rem, 13svh); }
+    .est-vivante .chapitre--envoi .recit__titre { font-size: min(5rem, 5.4vw); }
+    .tenir { padding-inline: 20px; font-size: 1rem; }
     /* L’étiquette passe à droite, à côté de l’horloge : les cartes, à gauche, ne la croisent jamais. */
     .est-vivante .soiree__exemple { margin-left: auto; margin-right: calc(var(--marge) + 9.5rem); }
     /* Les cartes y sont moins hautes que l’écran : 19:30 arrive plus tôt, les lumières aussi. */

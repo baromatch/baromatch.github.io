@@ -47,6 +47,7 @@
 .p-arrondissement .titre__h > span + span { margin-top: 0.07em; }
 .p-arrondissement .objet::before { content: none; }
 .p-arrondissement .scene__fixe { overflow: clip; background: var(--nuit); }
+.p-arrondissement .scene__fixe::after { height: 90px; }
 .p-arrondissement .titre__h { --haut: 12.4svh; }
 .p-arrondissement .objet { flex: 1; min-height: 210px; z-index: -1; }
 .p-arrondissement .tenue { position: absolute; inset: 4px 0 -4px; }

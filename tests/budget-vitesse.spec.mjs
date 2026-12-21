@@ -229,7 +229,10 @@ const PAGES = [
   // sous-bock, les deux cartes : 22 Ko) à la place de feuille.css, de feuille.js et des écrans qui arrivaient trop tôt. Mesuré : 13
   // requêtes, 206 Ko transférés (226 permis avant), JS 2,3 (« Copier », le film dans sa carte), CSS 104 (carton.css, commune), images 61
   // (96 permises avant).
-  { nom: 'Presse et partenariats', chemin: '/presse.html', budget: { requetes: 13, transfere: 208, js: 3, css: 106, images: 63 } },
+  // Le même soir : un second film dans la page (son affiche et sa vidéo arrivent plus tard, rien ne pèse sur la première ouverture) et le
+  // titre qui s’efface sous la feuille, sans que presse.css grossisse (27,0 Ko). Les feuilles communes ont pris 3,2 Ko (les menus en
+  // anglais, les pages de ville) : CSS mesuré 107,7, le seuil passe de 106 à 109, comme la boutique. Les autres seuils restent.
+  { nom: 'Presse et partenariats', chemin: '/presse.html', budget: { requetes: 13, transfere: 208, js: 3, css: 109, images: 63 } },
   // 21 décembre 2026, la boutique et l’adresse inconnue passent sous la lampe (carton.css, la table, le sous-bock ; les six pièces en carton
   // découpé sont des dessins de la page, sans une image de plus) : elles prennent leur ligne ici, au plus juste de la mesure : la boutique
   // 163 Ko transférés, CSS 108 ; l’adresse inconnue 166, CSS 98, et JS 48 (tablee.js et demande.js, pour les liens /t/ et /d/ qu’elle sert).

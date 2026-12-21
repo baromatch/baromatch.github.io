@@ -92,3 +92,35 @@ for (const [nom, options] of [['320 px', { viewport: { width: 320, height: 640 }
     }
   });
 }
+
+// Le titre, l’anglais y est plus long, et chaque mot posé à côté de la ville : 24 px d’air au moins autour de chaque ligne, sans une pièce
+// dessous. (La ville de la page en français a sa vérification : ville-en-carton.spec.mjs.)
+test('à l’ordinateur, aucun texte ne touche la ville : 24 px d’air autour de chaque ligne, de 1024 à 1920 px', async ({ browser }) => {
+  test.setTimeout(90_000);
+  for (const [largeur, hauteur] of [[1024, 768], [1180, 820], [1280, 720], [1366, 768], [1440, 900], [1536, 864], [1680, 1050], [1920, 1080]]) {
+    const { contexte, onglet } = await ouvrir(browser, '/en/', { viewport: { width: largeur, height: hauteur } });
+    const { lignes, touchees } = await onglet.evaluate(() => {
+      const AIR = 24;
+      const lignes = [];
+      const textes = document.createTreeWalker(document.querySelector('.scene'), NodeFilter.SHOW_TEXT);
+      while (textes.nextNode()) {
+        const noeud = textes.currentNode;
+        if (!noeud.data.trim() || noeud.parentElement.closest('.ville, .visuellement-cache')) continue;
+        const rang = document.createRange();
+        rang.selectNodeContents(noeud);
+        for (const r of rang.getClientRects()) if (r.width > 2 && r.bottom > 0 && r.top < innerHeight) lignes.push({ dit: noeud.data.trim().slice(0, 30), r });
+      }
+      const surUnePiece = (x, y) => document.elementsFromPoint(x, y).some((e) => e.closest('.ville__pieces') && /^(?:path|polygon)$/i.test(e.tagName));
+      const touchees = lignes.filter(({ r }) => {
+        for (let y = r.top - AIR; y <= r.bottom + AIR; y += 6) for (let x = r.left - AIR; x <= r.right + AIR; x += 6) if (surUnePiece(x, y)) return true;
+        return false;
+      }).map((l) => l.dit);
+      return { lignes: lignes.length, touchees };
+    });
+    expect(lignes, `${largeur} × ${hauteur} : les lignes lues`).toBeGreaterThanOrEqual(6);
+    expect(touchees, `${largeur} × ${hauteur}`).toEqual([]);
+    // Le contrôle voit bien les pièces : le milieu de la ville en est une.
+    expect(await onglet.locator('.ville__pieces').evaluate((v) => { const r = v.getBoundingClientRect(); return document.elementsFromPoint(r.left + r.width * 0.3, r.top + r.height * 0.6).some((e) => e.closest('.ville__pieces')); }), `${largeur} × ${hauteur}`).toBe(true);
+    await contexte.close();
+  }
+});

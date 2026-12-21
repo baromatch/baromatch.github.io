@@ -117,6 +117,29 @@ for (const [largeur, hauteur] of [[390, 844], [390, 664], [360, 640], [320, 640]
   });
 }
 
+// En défilant, la feuille monte plus vite que la scène : le titre sort par le haut, ou la lampe est éteinte ; jamais un mot à moitié
+// couvert (le premier jury, 21 décembre 2026).
+for (const [largeur, hauteur] of [[390, 844], [1440, 900]]) {
+  test(`en défilant à ${largeur} px, la feuille ne couvre jamais le titre à moitié`, async ({ page }) => {
+    await page.setViewportSize({ width: largeur, height: hauteur });
+    await page.goto('/boutique.html');
+    await page.evaluate(() => document.fonts.ready);
+    const lu = await page.evaluate(async () => {
+      const [titre, feuille, scene] = ['#titre', '.feuille', '.scene__fixe'].map((s) => document.querySelector(s));
+      const couvert = [];
+      for (let y = 0; y <= innerHeight * 1.2; y += 30) {
+        window.scrollTo({ top: y, behavior: 'instant' });
+        await new Promise((suite) => requestAnimationFrame(() => requestAnimationFrame(suite)));
+        const [mots, bord] = [titre.getBoundingClientRect(), feuille.getBoundingClientRect().top];
+        const eteinte = Number(getComputedStyle(scene, '::after').opacity) >= 0.9;
+        if (mots.bottom > 0 && bord < mots.bottom - 1 && !eteinte) couvert.push(`${y} px : le titre finit à ${Math.round(mots.bottom)}, la feuille commence à ${Math.round(bord)}`);
+      }
+      return couvert;
+    });
+    expect(lu).toEqual([]);
+  });
+}
+
 // La maquette suit la couleur choisie ; une photo qui ne se charge pas laisse la place au dessin.
 test('une autre couleur change la maquette, et son nom pour un lecteur d’écran', async ({ page }) => {
   await page.goto('/boutique.html');

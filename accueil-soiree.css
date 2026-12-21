@@ -121,7 +121,7 @@
 .soiree:has(.est-gardee) .toi--halo { transform: translateY(-2.6em) scale(1.1); }
 .soiree:has(.est-gardee) .toi--rai { transform: scaleY(1); }
 /* Sous ta main, la feuille s’efface : la ville et ton bar sont derrière, où que tu tiennes le bouton. */
-.recit > *, .recit::before, .recit::after { transition: opacity 0.3s linear; }
+.recit > :where(:not(.tenir)), .recit::before, .recit::after { transition: opacity 0.3s linear; }
 .recit:has(> .tenir.se-remplit) > :not(.tenir), .recit:has(> .tenir.se-remplit)::before { opacity: 0; }
 .recit > .tenir { background: var(--papier); }
 /* Les deux films : leur image fixe d’abord (leur première image), le film par-dessus quand il joue. */
@@ -260,10 +260,10 @@ html.grand .recit { max-width: none; }
 }
 /* Mouvement réduit : rien d’épinglé, le pass allumé d’emblée (rien ne manque à l’image fixe), des fondus courts. */
 @media (prefers-reduced-motion: reduce) {
-  .ecran--apres, .tenir__liq, .tenir.se-remplit .tenir__liq, .film3d__cadre video { transition-duration: 0.15s; }
+  .ecran--apres, .tenir__liq, .tenir.se-remplit .tenir__liq, .film3d__cadre video, .recit > :where(:not(.tenir)), .recit::before, .recit::after { transition-duration: 0.15s; }
   .ecran--apres { opacity: 1; }
   .ecran__attend { display: none; }
-  .soiree .toi { transition: opacity 0.15s linear; }
+  .toi { transition: opacity 0.15s linear !important; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .soiree__exemple { background: var(--nuit); }

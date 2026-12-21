@@ -31,27 +31,27 @@ export const CAS = [
     maintenant: AVANT,
     html: () => depuisLaSemainePleine((m) => jourUTC(m) !== '2026-10-31' || TROIS_DU_SOIR.has(m.id), AVANT),
     // Ce que la ligne montre : le premier match du soir, son jour dit au visiteur, et la phrase vraie des bars.
-    quand: 'Ce soir', question: 'Ton match passe où ce soir ?', bars: 'Pas encore de bar pour ces matchs. Tu tiens un bar ? Sois le premier à les annoncer.',
+    quand: 'ce soir', question: 'Ton match passe où ce soir ?', bars: 'Pas encore de bar pour ces matchs. Tu tiens un bar ? Sois le premier à les annoncer.',
   },
   {
     nom: 'un seul match au prochain coup d’envoi, un autre jour',
     maintenant: AVANT,
     // Ni le samedi ni le dimanche : le prochain coup d’envoi est le lundi 2 novembre à 21 h, un match (la forme du jeudi 17 décembre).
     html: () => depuisLaSemainePleine((m) => !['2026-10-31', '2026-11-01'].includes(jourUTC(m)), AVANT),
-    quand: 'Lundi', question: 'Ton match passe où lundi ?', bars: 'Pas encore de bar pour ce match. Tu tiens un bar ? Sois le premier à l’annoncer.',
+    quand: 'lundi', question: 'Ton match passe où lundi ?', bars: 'Pas encore de bar pour ce match. Tu tiens un bar ? Sois le premier à l’annoncer.',
   },
   {
     nom: 'le même soir de trois matchs, lu dix minutes avant le coup d’envoi',
     maintenant: Date.parse('2026-10-31T19:35:00Z'),
     html: () => depuisLaSemainePleine((m) => jourUTC(m) !== '2026-10-31' || TROIS_DU_SOIR.has(m.id), AVANT),
-    quand: 'Ce soir', question: 'Ton match passe où ce soir ?', bars: 'Pas encore de bar pour ces matchs. Tu tiens un bar ? Sois le premier à les annoncer.',
+    quand: 'ce soir', question: 'Ton match passe où ce soir ?', bars: 'Pas encore de bar pour ces matchs. Tu tiens un bar ? Sois le premier à les annoncer.',
   },
   {
     // Le robot n’est pas repassé : les matchs ont commencé, la ligne le dit.
     nom: 'le même soir, lu à 21 h 30 (les matchs de 20 h 45 ont commencé)',
     maintenant: Date.parse('2026-10-31T20:30:00Z'),
     html: () => depuisLaSemainePleine((m) => jourUTC(m) !== '2026-10-31' || TROIS_DU_SOIR.has(m.id), AVANT),
-    quand: 'Commencé à', question: 'Ton match passe où ce soir ?', bars: 'Pas encore de bar pour ces matchs. Tu tiens un bar ? Sois le premier à les annoncer.',
+    quand: 'c’est commencé', question: 'Ton match passe où ce soir ?', bars: 'Pas encore de bar pour ces matchs. Tu tiens un bar ? Sois le premier à les annoncer.',
   },
 ];
 

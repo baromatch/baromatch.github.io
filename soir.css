@@ -121,7 +121,7 @@
   .p-soir .scene__fixe:has(.table--1) .titre { max-width: calc(var(--page) + 2 * var(--gouttiere)); margin-inline: auto; }
   .p-soir .scene__fixe:has(.table--1) .titre__h { margin: 0; font-size: min(5.5rem, 10.5svh); letter-spacing: -0.03em; }
   .p-soir .scene__fixe:has(.table--1) .aj { display: inline; font-size: inherit; }
-  .p-soir .table--1 { --f: 1.95; --t: calc(100svh - var(--tete) - 272px); width: min(var(--page), 100% - 2 * var(--gouttiere), var(--t) * var(--f)); margin: 14px auto 0; }
+  .p-soir .table--1 { --f: 1.95; --t: calc(100svh - var(--tete) - 292px); width: min(var(--page), 100% - 2 * var(--gouttiere), var(--t) * var(--f)); margin: 14px auto 0; }
   .table--1 .affiche { --x: 1; --y: 0.5; --l: 98; --a: -1.1deg; --rx: 86; --ry: 72; --rl: 14.5; }
   .p-soir .scene__fixe:has(.table--1) .scene__mots { grid-template: auto auto / minmax(0, 1fr) auto; align-items: center; gap: 8px 40px; margin-top: auto; padding-top: 22px; }
   .p-soir .scene__fixe:has(.table--1) .scene__bouton { grid-area: 1 / 2 / span 2; margin: 0; }

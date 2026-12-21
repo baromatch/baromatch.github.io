@@ -67,6 +67,12 @@ if (zone && !calme && matchMedia('(hover: hover) and (pointer: fine)').matches) 
 // demande se charge après le premier écran). Sans script, sa feuille vient par <noscript> et le récit reste fixe.
 const soiree = $('[data-soiree]');
 if (soiree) {
+  // Rechargée au milieu, ou rouverte par le téléphone : une fois le récit à sa taille, la page revient où l’on était (la place
+  // se note quand le défilement se pose ; en partant, il est trop tard pour Chrome). Sauf si l’on a bougé depuis.
+  const place = /reload|back/.test(performance.getEntriesByType('navigation')[0]?.type) && history.state?.y;
+  let bouge = false, pose = 0;
+  ['wheel', 'touchstart', 'keydown', 'hashchange'].forEach((n) => addEventListener(n, () => { bouge = true; }, { passive: true, once: true }));
+  addEventListener('scroll', () => { clearTimeout(pose); pose = setTimeout(() => history.replaceState({ y: scrollY }, ''), 200); }, { passive: true });
   const venir = () => {
     const feuille = document.createElement('link');
     feuille.rel = 'stylesheet';
@@ -99,7 +105,11 @@ if (soiree) {
         garder();
         await image();
         await image();
-      })().catch(() => {}).then(() => { veille.disconnect(); racine.style.removeProperty('overflow-anchor'); });
+      })().catch(() => {}).then(() => {
+        veille.disconnect();
+        if (place && !bouge) scrollTo({ top: place, behavior: 'instant' });
+        racine.style.removeProperty('overflow-anchor');
+      });
     };
     document.head.append(feuille);
   };

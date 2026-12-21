@@ -43,6 +43,9 @@ const PAGES_SUIVIES = [
   ...['ligue-1', 'ligue-des-champions', 'ligue-europa', 'ligue-conference', 'premier-league', 'liga', 'serie-a', 'bundesliga'].map((cle) => `/matchs/competition/${cle}/`),
 ];
 
+// Le titre (h1) d’une page, lu en entier : une page mise en scène l’écrit ligne par ligne, chacune dans son élément.
+const titreDe = (p) => p.contenu.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1].replace(/<[^>]+>/g, '').trim();
+
 const donneesDu = async (source, maintenant) => preparer(await lireLaSource(source), { maintenant, ...contenu });
 
 test.describe('les données', () => {
@@ -494,7 +497,11 @@ test.describe('les pages', () => {
     const { pages } = fabriquerLesPages({ donnees, contenu, cadre: lireLeCadre() });
     const paris = pages.find((p) => p.chemin === '/regarder-le-match/paris/').contenu;
     const soirees = paris.split('id="titre-soirees"')[1].split('</section>')[0];
-    const lignes = [...sansInsignes(soirees).matchAll(/<li><(?:a|span) class="regarder-matchs__match"(?: href="[^"]+")?>([^<]+)<\/(?:a|span)> <span class="regarder-matchs__infos"><time[^>]*>[^<]*<\/time> · <a href="\/bar\/[^"]+">([^<]+)<\/a>, ([^<]+)<\/span><\/li>/g)].map((m) => `${m[1]} · ${m[2]}, ${m[3]}`);
+    // Un match par ligne, puis ses bars, chacun vers sa soirée.
+    const lignes = soirees.split('<div class="rang rang--soir">').slice(1).flatMap((ligne) => {
+      const nom = ligne.match(/<(?:a|span) class="regarder-matchs__match"(?: href="[^"]+")?><span class="regarder-matchs__nom">([^<]+)<\/span>/)[1];
+      return [...ligne.matchAll(/<li><a href="\/bar\/[^"]+#soiree-[^"]+">([^<]+) <span>([^<]+)<\/span><\/a><\/li>/g)].map((m) => `${nom} · ${m[1]}, ${m[2]}`);
+    });
     expect(lignes).toEqual([
       'PSG – Barça · Le Comptoir du Canal, Paris 10e',
       'PSG – Barça · À la Lucarne, Paris 11e',
@@ -508,10 +515,10 @@ test.describe('les pages', () => {
     const paris = pageDe('/regarder-le-match/paris/');
     expect(paris.indexable).toBe(true);
     expect(robotsDe(paris)).toBe('max-image-preview:large');
-    expect(paris.contenu).toContain('<h1 class="regarder-titre">Où regarder le match à Paris</h1>');
+    expect(titreDe(paris)).toBe('Où regarder le match à Paris');
     for (const ancre of ['paris-10', 'paris-11']) expect(paris.contenu).toContain(`id="${ancre}"`);
     expect(paris.contenu).toContain('<a href="/bar/le-zinc-des-amis-paris-11/">Le Zinc des Amis</a>');
-    expect(paris.contenu).toContain('<a href="/bar/le-zinc-des-amis-paris-11/#soiree-psg-ol-2026-10-25">Le Zinc des Amis</a>');
+    expect(paris.contenu).toContain('<a href="/bar/le-zinc-des-amis-paris-11/#soiree-psg-ol-2026-10-25">Le Zinc des Amis <span>Paris 11e</span></a>');
     const [liste] = deType(paris, 'ItemList');
     expect(liste.itemListElement.map((i) => i.url)).toEqual(['https://baromatch.fr/bar/le-comptoir-du-canal-paris-10/', 'https://baromatch.fr/bar/le-zinc-des-amis-paris-11/']);
     // La FAQ balisée répète mot pour mot les questions et réponses lisibles (villes.json), dans l’ordre.
@@ -533,7 +540,9 @@ test.describe('les pages', () => {
     }
     // Le guide écrit est là, tel quel ; il ne dit rien qui dépende du moment, et le contrôle refuse une page de ville
     // indexable dont le guide le ferait.
-    for (const paragraphe of contenu.villes.paris.guide) expect(paris.contenu).toContain(insecables(echapper(paragraphe)));
+    // Sa première phrase est en grand, dans le même paragraphe : les mots, eux, ne changent pas.
+    const guide = paris.contenu.split('id="titre-guide"')[1].split('</section>')[0].replace(/<(?!\/?p\b)[^>]+>/g, '');
+    for (const paragraphe of contenu.villes.paris.guide) expect(guide).toContain(`<p>${insecables(echapper(paragraphe))}</p>`);
     for (const ville of Object.keys(contenu.villes).filter((c) => !c.startsWith('_'))) {
       const { guide, faq: questions } = contenu.villes[ville];
       expect([...guide, ...questions.flatMap((q) => [q.question, q.reponse])].join(' '), ville).not.toMatch(/pas encore|premiers bars|pas ouverte|places|réserv|garde ta place/i);
@@ -923,10 +932,12 @@ test.describe('les pages', () => {
     expect(ligneDe(page('/matchs/'), '>PSG – OL</a>')).not.toContain('regarder-compte');
     expect(ligneDe(page('/matchs/'), '>Le Havre – PSG</a>')).toContain(` · ${annule}</span></li>`);
     expect(ligneDe(page('/matchs/'), '>PSG – Barça</a>')).not.toMatch(/Match reporté|Match annulé/);
-    // « Les prochaines soirées à Paris » : chaque soirée du match.
-    const soirees = page('/regarder-le-match/paris/').split('id="titre-soirees"')[1].split('</section>')[0];
-    expect(ligneDe(soirees, '>PSG – OL</a>')).toMatch(new RegExp(`</time> · ${reporte} · <a href="/bar/le-zinc-des-amis-paris-11/#soiree-psg-ol-2026-10-25">`));
-    expect(ligneDe(soirees, '>Le Havre – PSG</a>')).toContain(`</time> · ${annule} · <a href="/bar/le-comptoir-du-canal-paris-10/`);
+    // « Les prochaines soirées à Paris » : le match, son statut, puis les bars qui l’avaient annoncé.
+    const soirees = page('/regarder-le-match/paris/').split('id="titre-soirees"')[1].split('</section>')[0].split('<div class="rang rang--soir">');
+    const soireeDe = (nom) => soirees.find((l) => l.includes(`<span class="regarder-matchs__nom">${nom}</span>`));
+    expect(soireeDe('PSG – OL')).toMatch(new RegExp(`20:45 · Ligue 1 · ${reporte}</small>[\\s\\S]*<a href="/bar/le-zinc-des-amis-paris-11/#soiree-psg-ol-2026-10-25">`));
+    expect(soireeDe('Le Havre – PSG')).toMatch(new RegExp(` · ${annule}</small>[\\s\\S]*<a href="/bar/le-comptoir-du-canal-paris-10/`));
+    expect(soireeDe('PSG – Barça')).not.toMatch(/Match reporté|Match annulé/);
     // La page du bar : la soirée, sous son jour et sa compétition.
     expect(page('/bar/le-zinc-des-amis-paris-11/')).toContain(`<p class="regarder-carte__lieu"><time datetime="2026-10-25T20:45:00+01:00">Dimanche 25 octobre · 20:45</time> · Ligue 1 · ${reporte}</p>`);
     expect(page('/bar/le-comptoir-du-canal-paris-10/')).toContain(`· Ligue 1 · ${annule}</p>`);
@@ -979,7 +990,8 @@ test.describe('les pages', () => {
     const sansBar = capture.pages.filter((p) => ['match', 'match-en', 'ville', 'club', 'competition'].includes(p.type));
     expect(sansBar.length).toBeGreaterThan(40);
     for (const p of sansBar) {
-      expect(`${p.titre} · ${p.contenu.match(/<h1[^>]*>([^<]*)/)[1]}`, p.chemin).not.toMatch(/(?<!\p{L})bars?(?!\p{L})|diffus/iu);
+      expect(titreDe(p).length, p.chemin).toBeGreaterThan(5);
+      expect(`${p.titre} · ${titreDe(p)}`, p.chemin).not.toMatch(/(?<!\p{L})bars?(?!\p{L})|diffus/iu);
       expect(p.titre.length, p.chemin).toBeLessThanOrEqual(60);
     }
     expect(capture.pages.filter((p) => p.type === 'bar')).toEqual([]);

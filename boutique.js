@@ -31,17 +31,21 @@
     selection: "Ta sélection est pleine (" + CONFIG.piecesMax + " pièces au plus)."
   };
 
+  // tissu : la teinte de la pastille ; les couleurs de la maquette sont dans boutique.css (.maquette--nuit, .maquette--creme…).
   var COULEURS = {
-    nuit: { nom: "Nuit", tissu: "#161925", contour: "rgba(255,255,255,0.20)", encre: "#F7F7F9", marque: "bq-marque" },
-    creme: { nom: "Crème", tissu: "#EFE6D6", contour: "rgba(10,11,16,0.16)", encre: "#12141C", marque: "bq-marque-nuit" },
-    naturel: { nom: "Naturel", tissu: "#E8DCC3", contour: "rgba(10,11,16,0.16)", encre: "#12141C", marque: "bq-marque-nuit" },
-    nuitAmbre: { nom: "Nuit et ambre", tissu: "#161925", contour: "rgba(255,255,255,0.20)", encre: "#F7F7F9", marque: "bq-marque" }
+    nuit: { nom: "Nuit", tissu: "#161925" },
+    creme: { nom: "Crème", tissu: "#EFE6D6" },
+    naturel: { nom: "Naturel", tissu: "#E8DCC3" },
+    nuitAmbre: { nom: "Nuit et ambre", tissu: "#161925" }
   };
 
   var TAILLES = ["XS", "S", "M", "L", "XL", "XXL"];
 
   // Le nom, le type, le prix et le texte de chaque pièce sont aussi écrits dans le <noscript> de boutique.html,
   // pour qui lit la page sans JavaScript : change les deux ensemble (tests/seo.spec.mjs les compare).
+  // photos : la photo de la maquette dans chaque couleur, sans son extension (« .avif » et « .webp », 900 × 900, fond
+  // transparent, ombre comprise). Une ligne par pièce, par exemple { nuit: "/img/boutique/pieces-tshirt-nuit", creme:
+  // "/img/boutique/pieces-tshirt-creme" } ; null : le dessin.
   var PRODUITS = [
     {
       id: "tshirt-le-verre",
@@ -52,6 +56,7 @@
       couleurs: ["nuit", "creme"],
       tailles: TAILLES,
       dessin: "tshirt",
+      photos: null,
       lienAchat: null
     },
     {
@@ -63,6 +68,7 @@
       couleurs: ["nuit", "creme"],
       tailles: TAILLES,
       dessin: "sweat",
+      photos: null,
       lienAchat: null
     },
     {
@@ -74,6 +80,7 @@
       couleurs: ["nuit", "creme"],
       tailles: null,
       dessin: "casquette",
+      photos: null,
       lienAchat: null
     },
     {
@@ -85,6 +92,7 @@
       couleurs: ["nuitAmbre"],
       tailles: null,
       dessin: "echarpe",
+      photos: null,
       lienAchat: null
     },
     {
@@ -96,6 +104,7 @@
       couleurs: ["naturel"],
       tailles: null,
       dessin: "tote",
+      photos: null,
       lienAchat: null
     },
     {
@@ -107,91 +116,48 @@
       couleurs: null,
       tailles: null,
       dessin: "sousbocks",
+      photos: null,
       lienAchat: null
     }
   ];
 
-  // ---------- Les dessins (SVG, 320 × 320) ----------
+  // ---------- Les maquettes ----------
 
-  function attrs(c) {
-    return 'fill="' + c.tissu + '" stroke="' + c.contour + '" stroke-width="2" stroke-linejoin="round"';
-  }
-
-  function volume(d) {
-    return '<path d="' + d + '" fill="url(#bq-ombre)"/><path d="' + d + '" fill="url(#bq-pli)"/>';
-  }
-
+  // Le cadre de chaque dessin (viewBox). Les dessins eux-mêmes, des cartons découpés, sont dans boutique.html (« dessins:debut ») :
+  // la collection sans JavaScript montre les mêmes.
   var DESSINS = {
-    tshirt: function (c) {
-      var corps = "M112 50 L72 64 L30 104 L60 142 L86 126 L86 282 Q160 292 234 282 L234 126 L260 142 L290 104 L248 64 L208 50 Q196 80 160 80 Q124 80 112 50 Z";
-      return '<path d="' + corps + '" ' + attrs(c) + "/>" + volume(corps) +
-        '<path d="M112 50 Q124 80 160 80 Q196 80 208 50" fill="none" stroke="rgba(0,0,0,0.28)" stroke-width="7" stroke-linecap="round"/>' +
-        '<path d="M86 126 L86 140 M234 126 L234 140" stroke="rgba(0,0,0,0.18)" stroke-width="2"/>' +
-        '<use href="#' + c.marque + '" x="184" y="104" width="36" height="36"/>';
-    },
-    sweat: function (c) {
-      var corps = "M104 74 L66 88 L40 150 L36 262 L64 268 L74 168 L86 156 L86 288 Q160 298 234 288 L234 156 L246 168 L256 268 L284 262 L280 150 L254 88 L216 74 Z";
-      var capuche = "M112 78 Q106 26 160 24 Q214 26 208 78 Q186 100 160 100 Q134 100 112 78 Z";
-      return '<path d="' + corps + '" ' + attrs(c) + "/>" + volume(corps) +
-        '<path d="M36 262 L64 268 L63 282 L35 276 Z M284 262 L256 268 L257 282 L285 276 Z M86 288 Q160 298 234 288 L234 302 Q160 312 86 302 Z" ' + attrs(c) + "/>" +
-        '<path d="M36 262 L64 268 L63 282 L35 276 Z M284 262 L256 268 L257 282 L285 276 Z M86 288 Q160 298 234 288 L234 302 Q160 312 86 302 Z" fill="rgba(0,0,0,0.18)"/>' +
-        '<path d="' + capuche + '" ' + attrs(c) + "/>" + volume(capuche) +
-        '<path d="M128 76 Q128 44 160 42 Q192 44 192 76 Q178 90 160 90 Q142 90 128 76 Z" fill="rgba(0,0,0,0.38)"/>' +
-        '<path d="M146 98 L142 136 M174 98 L178 136" stroke="' + c.encre + '" stroke-opacity="0.7" stroke-width="3" stroke-linecap="round"/>' +
-        '<path d="M114 214 L206 214 L220 262 L100 262 Z" fill="none" stroke="rgba(0,0,0,0.3)" stroke-width="3" stroke-linejoin="round"/>' +
-        '<use href="#' + c.marque + '" x="141" y="140" width="38" height="38"/>' +
-        '<text x="160" y="198" text-anchor="middle" font-size="11" font-weight="700" letter-spacing="2.2" fill="#FFB13D">COUP D’ENVOI</text>';
-    },
-    casquette: function (c) {
-      var calotte = "M64 196 Q60 100 160 92 Q260 100 256 196 Z";
-      var visiere = "M48 196 Q160 176 272 196 Q280 222 244 232 Q160 214 76 232 Q40 222 48 196 Z";
-      return '<path d="' + calotte + '" ' + attrs(c) + "/>" + volume(calotte) +
-        '<path d="M160 94 L160 192 M112 104 Q100 150 104 194 M208 104 Q220 150 216 194" fill="none" stroke="rgba(0,0,0,0.22)" stroke-width="2"/>' +
-        '<circle cx="160" cy="94" r="7" ' + attrs(c) + "/>" +
-        '<path d="' + visiere + '" ' + attrs(c) + '/><path d="' + visiere + '" fill="rgba(0,0,0,0.24)"/>' +
-        '<path d="M64 196 Q160 182 256 196" fill="none" stroke="rgba(0,0,0,0.32)" stroke-width="3"/>' +
-        '<use href="#' + c.marque + '" x="132" y="118" width="56" height="56"/>';
-    },
-    echarpe: function () {
-      var franges = "";
-      for (var y = 124; y <= 196; y += 8) {
-        franges += "M24 " + y + " L8 " + (y + 3) + " M296 " + y + " L312 " + (y + 3) + " ";
-      }
-      return '<path d="' + franges + '" stroke="#FFB13D" stroke-width="3" stroke-linecap="round"/>' +
-        '<rect x="24" y="118" width="272" height="84" rx="6" fill="#161925" stroke="rgba(255,255,255,0.20)" stroke-width="2"/>' +
-        '<rect x="24" y="118" width="46" height="84" rx="6" fill="url(#bq-ambre)"/><rect x="250" y="118" width="46" height="84" rx="6" fill="url(#bq-ambre)"/>' +
-        '<rect x="54" y="118" width="6" height="84" fill="#161925"/><rect x="260" y="118" width="6" height="84" fill="#161925"/>' +
-        '<path d="M24 132 H296 M24 188 H296" stroke="rgba(255,255,255,0.08)" stroke-width="2"/>' +
-        '<rect x="24" y="118" width="272" height="84" rx="6" fill="url(#bq-ombre)"/>' +
-        '<text x="160" y="168" text-anchor="middle" font-size="20" font-weight="800" letter-spacing="3" fill="#F7F7F9">BAROMATCH</text>';
-    },
-    tote: function (c) {
-      var sac = "M78 104 L242 104 L250 292 Q160 298 70 292 Z";
-      return '<path d="M118 112 Q116 44 160 44 Q204 44 202 112" fill="none" stroke="#D3C3A3" stroke-width="12" stroke-linecap="round"/>' +
-        '<path d="' + sac + '" ' + attrs(c) + "/>" + volume(sac) +
-        '<path d="M110 104 H128 V126 H110 Z M192 104 H210 V126 H192 Z" fill="rgba(0,0,0,0.08)"/>' +
-        '<g font-weight="800" font-size="25" letter-spacing="-0.4" fill="#12141C">' +
-        '<text x="94" y="170">Ton match.</text><text x="94" y="202">Ton bar.</text><text x="94" y="234" fill="#C76E08">Ce soir.</text></g>' +
-        '<use href="#bq-marque-nuit" x="204" y="252" width="28" height="28"/>';
-    },
-    sousbocks: function () {
-      return '<circle cx="118" cy="138" r="80" fill="#E3D6BD" stroke="rgba(10,11,16,0.16)" stroke-width="2"/>' +
-        '<circle cx="118" cy="138" r="66" fill="none" stroke="#12141C" stroke-opacity="0.22" stroke-width="2" stroke-dasharray="2 6"/>' +
-        '<text x="98" y="110" text-anchor="middle" font-size="24" font-weight="800" fill="#12141C" fill-opacity="0.72">N°12</text>' +
-        '<circle cx="202" cy="186" r="88" fill="rgba(0,0,0,0.35)"/>' +
-        '<circle cx="196" cy="178" r="88" fill="#F3EBDD" stroke="rgba(10,11,16,0.16)" stroke-width="2"/>' +
-        '<circle cx="196" cy="178" r="76" fill="none" stroke="#12141C" stroke-opacity="0.22" stroke-width="2" stroke-dasharray="2 6"/>' +
-        '<use href="#bq-marque-nuit" x="162" y="122" width="68" height="68"/>' +
-        '<text x="196" y="222" text-anchor="middle" font-size="12" font-weight="800" letter-spacing="2.4" fill="#12141C">BAROMATCH</text>' +
-        '<text x="196" y="240" text-anchor="middle" font-size="11" font-weight="600" fill="#12141C" fill-opacity="0.6">N°08</text>';
-    }
+    tshirt: "24 76 592 520",
+    sweat: "18 18 604 612",
+    casquette: "56 88 528 400",
+    echarpe: "0 0 760 200",
+    tote: "60 24 520 600"
   };
 
-  function dessin(produit, cleCouleur) {
-    var c = COULEURS[cleCouleur || "nuit"] || COULEURS.nuit;
-    var nomCouleur = produit.couleurs && produit.couleurs.length > 1 ? ", coloris " + c.nom : "";
-    return '<svg viewBox="0 0 320 320" role="img" aria-label="' + echapper(produit.type + " " + produit.nom + nomCouleur) + '">' +
-      DESSINS[produit.dessin](c) + "</svg>";
+  // La maquette d’une pièce : la photo du carton, si la pièce en a une dans cette couleur (photos), sinon le dessin
+  // (sansPhoto : la photo ne s’est pas chargée).
+  function maquette(produit, cleCouleur, sansPhoto) {
+    var nom = COULEURS[cleCouleur] ? cleCouleur : "nuit";
+    var titre = echapper(produit.type + " " + produit.nom +
+      (produit.couleurs && produit.couleurs.length > 1 ? ", coloris " + COULEURS[nom].nom : ""));
+    var photo = !sansPhoto && produit.photos && produit.photos[nom];
+    if (photo) {
+      return '<picture><source srcset="' + photo + '.avif" type="image/avif"><img class="maquette" src="' + photo +
+        '.webp" width="900" height="900" loading="lazy" decoding="async" alt="' + titre + '"></picture>';
+    }
+    if (produit.dessin === "sousbocks") return pile(titre);
+    return '<svg class="maquette maquette--' + nom + '" viewBox="' + DESSINS[produit.dessin] + '" role="img" aria-label="' + titre + '">' +
+      '<use href="#m-' + produit.dessin + '"/></svg>';
+  }
+
+  // Le lot de six : six sous-bocks de carton, chacun son numéro, imprimés de nuit une fois sur deux (boutique.css). La photo du
+  // carton attend l’approche (loading="lazy") : la pile ferme la page, elle ne pèse rien à l’ouverture.
+  function pile(titre) {
+    var html = '<span class="pile" role="img" aria-label="' + titre + '">';
+    for (var i = 1; i <= 6; i++) {
+      html += '<span class="galet"><picture><source srcset="/img/carton/carton.avif" type="image/avif"><img src="/img/carton/carton.webp" width="640" height="640" ' +
+        'loading="lazy" decoding="async" alt=""></picture><svg class="encre" viewBox="0 0 200 200" aria-hidden="true"><use href="#m-sb"/><text x="100" y="134" text-anchor="middle">' + i + "</text></svg></span>";
+    }
+    return html + "</span>";
   }
 
   // ---------- Outils ----------
@@ -264,10 +230,10 @@
 
   PRODUITS.forEach(function (p) {
     var article = document.createElement("article");
-    article.className = "boutique-produit";
+    article.className = "boutique-produit boutique-produit--" + p.dessin;
     article.setAttribute("aria-labelledby", "nom-" + p.id);
     var premiere = p.couleurs ? p.couleurs[0] : null;
-    var html = '<div class="boutique-produit__vitrine" data-vitrine>' + dessin(p, premiere) + "</div>" +
+    var html = '<div class="boutique-produit__vitrine" data-vitrine>' + maquette(p, premiere) + "</div>" +
       '<div class="boutique-produit__corps">' +
       '<p class="boutique-produit__type">' + echapper(p.type) + "</p>" +
       '<h3 class="boutique-produit__nom" id="nom-' + p.id + '">' + echapper(p.nom) + "</h3>" +
@@ -294,6 +260,10 @@
     grille.appendChild(article);
 
     var vitrine = article.querySelector("[data-vitrine]");
+    var enVue = premiere;
+    vitrine.addEventListener("error", function (event) {
+      if (event.target.classList.contains("maquette")) vitrine.innerHTML = maquette(p, enVue, true);
+    }, true);
     var retour = article.querySelector(".boutique-produit__retour");
     var tailles = article.querySelectorAll('input[name="' + p.id + '-taille"]');
 
@@ -309,7 +279,11 @@
     }
 
     article.addEventListener("change", function (event) {
-      if (event.target.name === p.id + "-couleur") vitrine.innerHTML = dessin(p, event.target.value);
+      if (event.target.name === p.id + "-couleur") {
+        enVue = event.target.value;
+        vitrine.classList.add("boutique-produit__vitrine--retournee");
+        vitrine.innerHTML = maquette(p, enVue);
+      }
       if (event.target.name === p.id + "-taille") dire("", false, false);
     });
 
@@ -402,7 +376,8 @@
       var li = document.createElement("li");
       li.className = "panier__ligne";
       var detail = detailLigne(l);
-      li.innerHTML = '<div><p class="panier__nom">' + echapper(p.nom) + " <span>" + echapper(p.type) + "</span></p>" +
+      li.innerHTML = '<span class="panier__vignette" aria-hidden="true">' + maquette(p, l.couleur) + "</span>" +
+        '<div><p class="panier__nom">' + echapper(p.nom) + " <span>" + echapper(p.type) + "</span></p>" +
         (detail ? '<p class="panier__detail">' + echapper(detail) + "</p>" : "") +
         '<button class="panier__retirer" type="button" data-retirer="' + i + '">Retirer</button></div>' +
         '<div class="panier__droite"><div class="panier__quantite" role="group" aria-label="Quantité de ' + echapper(p.nom) + '">' +

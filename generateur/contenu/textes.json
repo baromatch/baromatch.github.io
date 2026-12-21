@@ -82,6 +82,7 @@
     "accueil": "Accueil",
     "matchs": "Les matchs de la semaine",
     "semaine": "La semaine",
+    "lesMatchs": "Matchs",
     "villes": "Les villes"
   },
   "atouts": {
@@ -94,8 +95,9 @@
     "food": "De quoi manger"
   },
   "match": {
-    "quoi": "Baromatch, c’est l’appli qui te trouve à Paris un bar qui passe ton match, et t’y garde une place.",
+    "quoi": "À Paris, l’appli Baromatch te trouve un bar qui passe ton match et t’y garde une place.",
     "prevenir": "Me prévenir",
+    "telecharger": "Télécharger l’appli",
     "titreBars": "Où le regarder",
     "sansBar": "Pas encore de bar pour ce match sur Baromatch",
     "tuTiensUnBar": "Tu tiens un bar ?",
@@ -103,6 +105,7 @@
     "proposerMonBar": "Proposer mon bar",
     "tonBarDiffuse": "Ton bar diffuse ce match ?",
     "ajouteLeGratuitement": "Ajoute-le gratuitement",
+    "imprimer": "Imprimer l’affiche de ce match",
     "prochains": "{clubs} : leurs prochains matchs",
     "aucunProchain": "Pas d’autre match annoncé pour l’instant.",
     "passe": "Ce match est passé",
@@ -112,7 +115,23 @@
     "plusAnnonce": "Ce match n’est plus au programme.",
     "reporte": "Match reporté",
     "annule": "Match annulé",
-    "statutSuite": "Vérifie auprès du bar avant de te déplacer."
+    "statutSuite": "Vérifie auprès du bar avant de te déplacer.",
+    "reporteCourt": "Reporté",
+    "annuleCourt": "Annulé",
+    "deplaceCourt": "Déplacé",
+    "prevuLe": "Il était prévu le",
+    "aConfirmer": "heure à confirmer",
+    "aConfirmerCourt": ["heure à", "confirmer"],
+    "coupDEnvoi": "Coup d’envoi",
+    "a": "à",
+    "lAnnonce": "l’annonce",
+    "lAnnoncent": "l’annoncent",
+    "leSuivant": "Le prochain match",
+    "nouvelleDateCourte": "Sa nouvelle date",
+    "ceMatchEst": "Ce match est",
+    "nouvelleDate": "Dès que sa nouvelle date est au programme, cette page te la donne.",
+    "heureDeParis": "heure de Paris.",
+    "deplace": "Il se joue à une autre date :"
   },
   "filDuSoir": {
     "titre": "Ta soirée, heure par heure",
@@ -121,7 +140,7 @@
     "chapeauJour": "Avec l’appli, un jour de match se passe comme ça.",
     "avant": { "mot": "Avant", "titre": "Tu choisis ton bar.", "texte": "Ceux qui passent le match, près de toi. Tu maintiens le bouton\u00a0: ta place est gardée, pour toi ou pour la bande." },
     "rappel": { "mot": "Une heure avant", "titre": "Le rappel.", "texte": "Sur Android, si tu acceptes les notifications, ta place s’affiche sur ton écran verrouillé." },
-    "envoi": { "mot": "Coup d’envoi", "titre": "Coup d’envoi. Tu y es.", "texte": "Un scan à l’entrée, et le bar sait que tu es là." },
+    "envoi": { "mot": "Coup d’envoi", "titre": "Coup d’envoi. Tu\u00a0y\u00a0es.", "texte": "Un scan à l’entrée, et le bar sait que tu es là." },
     "apres": { "mot": "Après", "titre": "La soirée reste.", "texte": "Dans ton album, en sous-bock, aux couleurs des deux clubs." }
   },
   "premiersBars": {
@@ -130,6 +149,8 @@
     "titreMatch": "Pas encore de bar pour ce match",
     "match": "Baromatch cherche ses premiers bars à Paris.",
     "plan": "Plan de Paris, par arrondissement. Il s’allume quand un bar annonce ce match.",
+    "planAllume": "Plan de Paris, par arrondissement. Allumés : ceux où un bar annonce ce match.",
+    "ailleurs": "D’autres bars sont déjà sur Baromatch. Dès que l’un d’eux annonce ce match, il s’affiche ici.",
     "matchs": "Baromatch cherche ses premiers bars à Paris. Dès qu’un bar annonce un match, il s’affiche ici.",
     "seul": "Baromatch cherche ses premiers bars à Paris.",
     "enAttendant": "En attendant :",
@@ -154,7 +175,24 @@
     "fini": "Fini pour ce soir",
     "finiSuite": "Les matchs de ce soir sont terminés. La suite commence demain, juste en dessous.",
     "toutesLesVilles": "Toutes les villes",
-    "ensuite": "La semaine d’après"
+    "ensuite": "La semaine d’après",
+    "tete": "{matchs} en sept jours, à l’heure de Paris.",
+    "auJour": { "soir": "ce soir", "jour": "aujourd’hui" },
+    "avantLeJour": { "soir": "Ce soir", "jour": "Aujourd’hui" },
+    "piles": {
+      "_lisezMoi": "Les sept piles de sous-bocks de « La semaine » et de « Ce soir » (generateur/semaine.mjs). « dit » et « ditUn » sont lus à voix haute : {heure} vaut « à 21:00 », ou rien quand l’heure n’est pas confirmée.",
+      "titre": "Les sept jours",
+      "pasDeMatch": "pas de match",
+      "duAu": "du {debut} au {fin}",
+      "dit": "{jour}, {matchs}, le premier{heure}, {match}",
+      "ditUn": "{jour}, {matchs}{heure}, {match}",
+      "statuts": { "reporte": "match reporté", "annule": "match annulé" }
+    },
+    "affiche": {
+      "pour": "Tu tiens un bar ?",
+      "titre": "L’affiche de la semaine",
+      "suite": "Les matchs de la semaine, à imprimer en A4 ou en A3. Gratuite, sans compte."
+    }
   },
   "ceSoir": {
     "fil": "Ce soir",
@@ -170,7 +208,8 @@
       "autres": "Les autres matchs de ce soir",
       "sansBar": "Pas encore de bar sur Baromatch pour les matchs de ce soir.",
       "commence": "Le match de ce soir a commencé.",
-      "commences": "Les matchs de ce soir ont commencé."
+      "commences": "Les matchs de ce soir ont commencé.",
+      "etAussi": "Et aussi ce soir"
     },
     "jour": {
       "moment": "aujourd’hui",
@@ -179,7 +218,34 @@
       "autres": "Les autres matchs d’aujourd’hui",
       "sansBar": "Pas encore de bar sur Baromatch pour les matchs d’aujourd’hui.",
       "commence": "Le match d’aujourd’hui a commencé.",
-      "commences": "Les matchs d’aujourd’hui ont commencé."
+      "commences": "Les matchs d’aujourd’hui ont commencé.",
+      "etAussi": "Et aussi aujourd’hui"
+    },
+    "scene": {
+      "_lisezMoi": "La table de « Ce soir » (generateur/ce-soir.mjs) : les titres, une ligne d’affiche par élément ; la ligne du jour (« Lundi 21 décembre : 2 matchs à 21:00 ») ; ce que la page sait des bars, vrai au passage ; la ligne de l’accueil sous le bouton (« etat », tant que l’appli est en test).",
+      "titre": ["Les matchs", "de ce soir"],
+      "titreUn": ["Le match", "de ce soir"],
+      "titreBars": ["Où regarder", "le match ce soir"],
+      "titreRien": ["Pas de match", "ce soir."],
+      "titreFini": ["Fini pour", "ce soir."],
+      "ensemble": "{matchs} à {heure}",
+      "aLaSuite": "{matchs}, de {debut} à {fin}",
+      "prochain": "Prochain match : {jour}{heure}",
+      "aucunProchain": "Pas encore de prochain match annoncé.",
+      "leProchain": "Le prochain match",
+      "commence": "commencé",
+      "commenceHier": "commencé hier",
+      "aucunBar": "Aucun bar de Paris n’annonce encore ses matchs sur Baromatch.",
+      "aucunBarApres": "Aucun bar n’annonce encore les prochains matchs sur Baromatch.",
+      "bars": "{moment}, {bars} passe {match}.",
+      "barsPluriel": "{moment}, {bars} passent {match}.",
+      "unDeCesMatchs": "un de ces matchs",
+      "barsApres": "{bars} annonce déjà un prochain match.",
+      "barsApresPluriel": "{bars} annoncent déjà un prochain match.",
+      "voirLeBar": "Voir le bar",
+      "voirLesBars": "Voir les bars",
+      "etat": "Gratuite · d’abord à Paris · en test sur iPhone et Android",
+      "etatOuverte": "Gratuite · d’abord à Paris · {magasins}"
     },
     "demain": "Demain",
     "semaine": { "titre": "La semaine en un coup d’œil", "aide": "Un disque par match, un jour par colonne\u00a0: touche un disque pour ouvrir la page du match." },
@@ -202,6 +268,8 @@
     "titre": "Les villes où regarder le match",
     "chapeau": "Ville par ville, les bars qui diffusent le match sur Baromatch, et ce qu’il faut savoir avant d’y aller.",
     "sansBar": "Pas encore de bar",
+    "villeParVille": "Ville par ville",
+    "sousBocks": "Les villes, un sous-bock chacune",
     "voirLaSemaine": "Tous les matchs de la semaine"
   },
   "ville": {
@@ -210,7 +278,19 @@
     "sansBar": "Aucun bar de {ville} n’est encore sur Baromatch.",
     "titreSoirees": "Les prochaines soirées à {ville}",
     "sansSoiree": "Pas de soirée annoncée pour l’instant.",
+    "titreMatchs": "Les prochains matchs",
+    "titreMatchsClubs": "Les prochains matchs {de}",
     "aussi": "Les autres matchs annoncés à {ville}",
+    "aConfirmer": "heure à confirmer",
+    "plan": "Paris découpé dans le carton, ses vingt arrondissements",
+    "pasEncore": "Baromatch commence à Paris, et n’a pas de date pour {ville}.",
+    "laisseTonAdresse": "Laisse ton adresse : on t’écrit seulement si l’appli y arrive.",
+    "titrePatron": "Tu tiens un bar à {ville} ?",
+    "soisLePremier": "Sois le premier sur Baromatch.",
+    "barsIci": "{bars} de {ville} est sur Baromatch.",
+    "barsIciPluriel": "{bars} de {ville} sont sur Baromatch.",
+    "choisis": "Choisis ton arrondissement",
+    "dansLe": "Où regarder le match dans le {arr}",
     "titreFaq": "Les questions qu’on nous pose",
     "titreSansGuide": "{ville}, les soirs de match",
     "toutesLesVilles": "Toutes les villes",
@@ -223,6 +303,8 @@
   },
   "bar": {
     "titreSoirees": "Ses prochaines soirées",
+    "prochaine": "Prochaine soirée de match",
+    "titreAdresse": "Son adresse",
     "sansSoiree": "Pas de soirée annoncée pour l’instant.",
     "titreAtouts": "Sur place, d’après le bar",
     "parti": "Ce bar n’est plus sur Baromatch.",

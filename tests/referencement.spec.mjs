@@ -152,10 +152,10 @@ for (const site of SITES) {
         expect(lu['twitter:image'], chemin).toEqual(lu['og:image']);
         expect(lu['og:image'][0].startsWith(`${ORIGINE}/`), chemin).toBe(true);
         expect([lu['og:image:width'][0], lu['og:image:height'][0]], chemin).toEqual(['1200', '630']);
-        // Une image de l’état courant du site : celle de la page (partage.png, écrite avec elle) ou l’image générale, jamais
+        // Une image de l’état courant du site : celle de la page (partage.jpg, écrite avec elle) ou l’image générale, jamais
         // un écusson ni un logo ajouté pour l’occasion.
         const fichier = decodeURIComponent(new URL(lu['og:image'][0]).pathname);
-        expect(existsSync(path.join(dossier, fichier)) || /^\/(?:matchs|regarder-le-match|bar|ce-soir|en)\/.*partage\.png$/.test(fichier), `${chemin} : ${fichier}`).toBe(true);
+        expect(existsSync(path.join(dossier, fichier)) || /^\/(?:matchs|regarder-le-match|bar|ce-soir|en)\/.*partage\.jpg$/.test(fichier), `${chemin} : ${fichier}`).toBe(true);
       }
     });
 
@@ -180,7 +180,7 @@ for (const site of SITES) {
         const questions = deType(html, 'Question');
         if (!questions.length) continue;
         faq += 1;
-        const corps = normaliser(html.split('<body>')[1].replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' '));
+        const corps = normaliser(html.split(/<body[^>]*>/)[1].replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' '));
         for (const question of questions) {
           expect(corps, `${chemin} : ${question.name}`).toContain(normaliser(question.name));
           expect(corps, `${chemin} : ${question.acceptedAnswer.text}`).toContain(normaliser(question.acceptedAnswer.text));
@@ -262,7 +262,7 @@ for (const site of SITES) {
     });
 
     test('les liens qui relient l’accueil, « Ce soir », les pages des matchs et « Pour les bars », avec un texte qui dit où l’on va', () => {
-      const liens = (html) => [...html.split('<body>')[1].replace(/<textarea[\s\S]*?<\/textarea>/g, '').matchAll(/<a\b[^>]*?\shref="([^"#]*)[^"]*"[^>]*>([\s\S]*?)<\/a>/g)]
+      const liens = (html) => [...html.split(/<body[^>]*>/)[1].replace(/<textarea[\s\S]*?<\/textarea>/g, '').matchAll(/<a\b[^>]*?\shref="([^"#]*)[^"]*"[^>]*>([\s\S]*?)<\/a>/g)]
         .map((m) => ({
           href: decoder(m[1]),
           // Le texte du lien, sinon son nom parlé (le lien du logo n’a que celui-là).

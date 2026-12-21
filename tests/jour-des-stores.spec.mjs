@@ -269,7 +269,10 @@ test('5. les testeurs Android, Google Play ouvert : plus de formulaire, un lien 
     expect(apropos).not.toContain('Deviens testeur');
     expect(apropos.split('18 ans').length - 1, 'À propos : « 18 ans », une fois').toBe(1);
     expect(page).not.toMatch(/<form\b|<input\b|<button\b/);
-    expect(page).toContain('<h1>Le test Android est fini</h1>');
+    // Un seul grand titre, sur la scène, une ligne d’affiche par mot ; la maquette dit l’appli ouverte, et ne dit plus « version de test ».
+    expect([...page.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => m[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim())).toEqual(['Le test Android est fini']);
+    expect(page.match(/<p class="maquette__version">([^<]*)<\/p>/g)).toEqual(['<p class="maquette__version">Ouverte au public</p>']);
+    expect(visible(page)).not.toMatch(/version de test/i);
     expect(page).toContain('<title>Le test Android de Baromatch est fini</title>');
     expect(visible(page)).toContain('Le test fermé de Baromatch sur Google Play est fini : merci à chaque testeur.');
     expect(liensVers(page, ANDROID)).toEqual(['Sur Google Play']);

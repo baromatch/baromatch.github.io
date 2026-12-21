@@ -11,12 +11,13 @@
 <meta name="description" content="Pourquoi Baromatch existe, ce que fait l’appli, où elle en est, Paris d’abord, les règles qu’on s’impose et qui la publie.">
 <meta name="robots" content="max-image-preview:large">
 <link rel="canonical" href="https://baromatch.fr/a-propos.html">
-<meta name="theme-color" content="#FAF7F1">
+<meta name="theme-color" content="#0A0B10">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/carton.css">
 <link rel="stylesheet" href="/a-propos.css">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
@@ -49,7 +50,7 @@
 ]}
 </script>
 </head>
-<body>
+<body class="carton">
 <a class="lien-evitement" href="#contenu">Aller au contenu</a>
 <!-- entete:debut -->
 <header class="entete page">
@@ -71,172 +72,160 @@
 <!-- entete:fin -->
 
 <main id="contenu" class="apropos">
-  <section class="apropos__ouverture page" aria-labelledby="titre">
-    <p class="surtitre">À propos de Baromatch</p>
-    <h1 class="apropos__titre" id="titre">Savoir où voir le match avant de sortir, et s’il reste une place.</h1>
-    <p class="apropos__chapo">Baromatch est une appli gratuite pour les fans de foot&nbsp;: choisir un match, trouver un bar qui le diffuse, garder sa place, puis garder la soirée en souvenir. En test sur iPhone et Android, bientôt sur les stores.</p>
-    <ul class="apropos__entrees" aria-label="Par où commencer">
-      <li><a href="/pour-les-bars.html#proposer"><span class="apropos__qui">Tu tiens un bar<span class="visuellement-cache">&nbsp;:</span></span> <span class="apropos__quoi">Proposer mon bar</span></a></li>
-      <li><a href="/#attente"><span class="apropos__qui">Tu es fan<span class="visuellement-cache">&nbsp;:</span></span> <span class="apropos__quoi">Me prévenir</span></a></li>
-      <li><a href="/presse.html"><span class="apropos__qui">Presse ou partenaire<span class="visuellement-cache">&nbsp;:</span></span> <span class="apropos__quoi">Logos, écrans et contact</span></a></li>
-    </ul>
-  </section>
-
-  <section class="apropos__rubrique page" aria-labelledby="pourquoi">
-    <h2 class="apropos__rail" id="pourquoi">Pourquoi Baromatch existe</h2>
-    <div class="apropos__corps">
-      <p class="apropos__lead apropos__lead--premier">Pour voir un match au bar, il faut en trouver un qui le diffuse, et de la place pour toute la bande. Souvent, on ne le sait qu’en poussant la porte.</p>
-      <div class="apropos__trois">
-        <div>
-          <h3 class="apropos__petit-titre">Pour toi</h3>
-          <p>Avant de sortir, tu sais quels bars passent ton match, combien de places il leur reste, et une place t’attend.</p>
-        </div>
-        <div>
-          <h3 class="apropos__petit-titre">Pour le bar</h3>
-          <p>Il sait à l’avance combien de fans viennent. Une place gardée pour quelqu’un qui ne vient pas est libérée à l’heure que le bar a fixée. Gratuit pendant le lancement, sans engagement.</p>
-        </div>
-        <div>
-          <h3 class="apropos__petit-titre">Pour s’en souvenir</h3>
-          <p>Un soir de match se raconte longtemps&nbsp;: chaque soirée validée devient un sous-bock dans ton album, avec le match, le bar et la date.</p>
-        </div>
+  <section class="porte" aria-labelledby="titre">
+    <div class="apropos__ouverture page">
+      <p class="surtitre">À propos de Baromatch</p>
+      <div class="titre"><h1 class="titre__h apropos__titre" id="titre"><span class="aj u7 d2 v3">Savoir où voir le match</span> <span class="aj u4 d8 v2">avant de sortir,</span> <span class="aj u6 d8 v2">et s’il reste une place.</span></h1></div>
+      <div class="apropos__mots">
+        <p class="scene__phrase apropos__chapo">Baromatch est une appli gratuite pour les fans de foot. En test sur iPhone et Android, bientôt sur les stores.</p>
+        <ul class="apropos__entrees" aria-label="Par où commencer">
+          <li><span class="apropos__qui">Tu tiens un bar<span class="visuellement-cache">&nbsp;:</span></span> <a class="scene__bouton" href="/pour-les-bars.html#proposer">Proposer mon bar</a></li>
+          <li><a href="/#attente"><span class="apropos__qui">Tu es fan<span class="visuellement-cache">&nbsp;:</span></span> <span class="apropos__quoi">Me prévenir</span></a></li>
+          <li><a href="/presse.html"><span class="apropos__qui">Presse ou partenaire<span class="visuellement-cache">&nbsp;:</span></span> <span class="apropos__quoi">Logos, écrans et contact</span></a></li>
+        </ul>
       </div>
     </div>
+    <div class="porte__scene">
+      <div class="porte__salle"><picture><source srcset="/img/carton/bar-salle.avif" type="image/avif"><img src="/img/carton/bar-salle.webp" width="502" height="1190" fetchpriority="low" decoding="async" alt=""></picture></div>
+      <div class="porte__facade">
+        <picture><source srcset="/img/carton/bar.avif" type="image/avif"><img class="porte__mur" src="/img/carton/bar.webp" width="1448" height="1422" alt="Un bar en carton, une maquette, la nuit, sous une lampe. Son enseigne dit «&nbsp;Ton bar&nbsp;». Derrière la porte qui s’ouvre&nbsp;: un terrain de foot sur l’écran, un comptoir, un sous-bock, et un tabouret ambre, ta place."></picture>
+        <picture><source srcset="/img/carton/bar.avif" type="image/avif"><img class="porte__fermee" src="/img/carton/bar.webp" width="1448" height="1422" alt=""></picture>
+        <div class="porte__rayon"><picture><source srcset="/img/carton/bar-porte.avif" type="image/avif"><img src="/img/carton/bar-porte.webp" width="1068" height="1166" fetchpriority="low" decoding="async" alt=""></picture></div>
+        <div class="porte__battant"><picture><source srcset="/img/carton/bar-porte.avif" type="image/avif"><img src="/img/carton/bar-porte.webp" width="1068" height="1166" fetchpriority="low" decoding="async" alt=""></picture></div>
+        <picture><source media="(min-width: 900px)" srcset="/img/carton/bar-seuil-large.avif" type="image/avif"><source media="(min-width: 900px)" srcset="/img/carton/bar-seuil-large.webp"><source srcset="/img/carton/bar-seuil.avif" type="image/avif"><img class="porte__ouverte" src="/img/carton/bar-seuil.webp" width="1342" height="1672" fetchpriority="low" decoding="async" alt=""></picture>
+        <svg class="porte__enseigne" viewBox="0 0 1400 1120" aria-hidden="true" focusable="false"><text transform="translate(681 218.5) rotate(-1.15)">Ton bar</text></svg>
+        <div class="porte__lumiere"><div></div></div>
+      </div>
+      <p class="manchette porte__phrase"><i aria-hidden="true"></i><i aria-hidden="true"></i><span>Pour voir un match au&nbsp;bar, il faut en trouver un qui le diffuse, et de la place pour toute la&nbsp;bande.</span> <span>Souvent, on ne le sait qu’en&nbsp;poussant la&nbsp;porte.</span></p>
+    </div>
   </section>
 
-  <section class="apropos__appli nuit page" aria-labelledby="ce-que-fait-l-appli">
-    <h2 class="apropos__rail" id="ce-que-fait-l-appli">Ce que fait l’appli</h2>
-    <ul class="apropos__ecrans">
-      <li class="apropos__ecran">
-        <figure>
-          <div class="apropos__cadre"><span class="exemple">Écran de démonstration</span>
-            <div class="telephone"><div class="telephone__ecran"><img src="/img/appli/ce-soir-300.webp" srcset="/img/appli/ce-soir-300.webp 300w, /img/appli/ce-soir-600.webp 600w" sizes="(min-width: 960px) 272px, (min-width: 700px) 30vw, 152px" width="300" height="649" loading="lazy" decoding="async" alt="L’écran Ce soir de l’appli&nbsp;: Alvène – Orvèle à 21:00, en Coupe des Faubourgs, puis Près de toi&nbsp;: La Lucarne Lunaire à 6 min à pied, encore 7 places, et Le Onze Étoilé à 9 min, encore 12 places."></div></div>
-          </div>
-          <figcaption>
-            <p><strong>Tu choisis ton match,</strong> avec l’heure du coup d’envoi, à l’heure de Paris. <strong>Tu trouves ton bar&nbsp;:</strong> ceux qui le diffusent près de toi, et les places qui leur restent.</p>
-            <p class="apropos__cote-bar"><strong>Côté bar&nbsp;:</strong> chaque bar choisit ses matchs et combien de places il ouvre.</p>
-          </figcaption>
-        </figure>
-      </li>
-      <li class="apropos__ecran">
-        <figure>
-          <div class="apropos__cadre"><span class="exemple">Écran de démonstration</span>
-            <div class="telephone"><div class="telephone__ecran"><img src="/img/appli/ta-soiree-300.webp" srcset="/img/appli/ta-soiree-300.webp 300w, /img/appli/ta-soiree-600.webp 600w" sizes="(min-width: 960px) 272px, (min-width: 700px) 30vw, 152px" width="300" height="649" loading="lazy" decoding="async" alt="Ta soirée dans l’appli&nbsp;: Alvène – Orvèle à 21:00, à La Lucarne Lunaire, pour 1 personne, le QR code du pass et son code, et le bouton «&nbsp;Y aller · 6 min à pied&nbsp;»."></div></div>
-          </div>
-          <figcaption>
-            <p><strong>Tu gardes ta place,</strong> gratuitement, pour toi seul ou pour la bande, jusqu’à 8&nbsp;personnes. <strong>Tu arrives et tu montres ton pass&nbsp;:</strong> l’équipe du bar le scanne, ou tu scannes le QR du bar.</p>
-            <p class="apropos__cote-bar"><strong>Côté bar&nbsp;:</strong> à la porte, l’équipe voit ton pseudo et le nombre de personnes.</p>
-          </figcaption>
-        </figure>
-      </li>
-      <li class="apropos__ecran">
-        <figure>
-          <div class="apropos__cadre"><span class="exemple">Écran de démonstration</span>
-            <div class="telephone"><div class="telephone__ecran"><img src="/img/appli/tu-y-es-300.webp" srcset="/img/appli/tu-y-es-300.webp 300w, /img/appli/tu-y-es-600.webp 600w" sizes="(min-width: 960px) 272px, (min-width: 700px) 30vw, 152px" width="300" height="649" loading="lazy" decoding="async" alt="Tu y es&nbsp;: arrivée validée à 20:37 à La Lucarne Lunaire, coup d’envoi dans 23 minutes. Sous-bock n°08 collé."></div></div>
-          </div>
-          <figcaption>
-            <p><strong>Tu gardes la soirée,</strong> en sous-bock dans ton album.</p>
-            <p class="apropos__cote-bar"><strong>Côté bar&nbsp;:</strong> après le match, l’Historique compte les réservations, les arrivées et les absents.</p>
-          </figcaption>
-        </figure>
-      </li>
-    </ul>
-    <p class="apropos__note">Sur ces écrans, les bars, les clubs, les pseudos et les chiffres sont inventés. Les fans ne réservent pas encore&nbsp;: on prépare l’ouverture avec les premiers bars.</p>
-  </section>
+  <div class="feuille feuille--jour">
+    <section class="chap chap--ouvre apropos__fondateur" aria-labelledby="mot-du-fondateur">
+      <h2 class="apropos__rubrique" id="mot-du-fondateur">Le mot du fondateur</h2>
+      <figure class="apropos__citation">
+        <blockquote><p class="manchette">Baromatch est né d’une question simple&nbsp;: où voir le match ce soir, et est-ce qu’il reste de la place&nbsp;? Je m’appelle Skander, je suis fan de foot et je construis Baromatch à Paris. Le bar garde la main sur ses places, le fan sait avant de partir s’il y a de la place pour lui. On commence à Paris, bar par bar, avec ceux qui veulent le lancer avec nous.</p></blockquote>
+        <figcaption>Skander, fondateur de Baromatch</figcaption>
+      </figure>
+      <div class="apropos__qui-publie">
+        <p id="qui">Édité par Skander Kamoun, son fondateur, à titre personnel pour le moment. Détails dans les <a href="/mentions-legales.html">mentions légales</a>.</p>
+        <p class="document__date">Mise à jour le 21 décembre 2026</p>
+      </div>
+    </section>
 
-  <section class="apropos__rubrique page" aria-labelledby="regles">
-    <h2 class="apropos__rail" id="regles">Ce qu’on refuse</h2>
-    <div class="apropos__corps">
-      <ul class="apropos__refus">
-        <li>
-          <h3 class="apropos__refus-titre">Aucun bar ne paie pour passer devant un autre.</h3>
-          <p>Sur ce site, les bars sont rangés par ville, par arrondissement, puis par nom. Rien d’autre ne change cet ordre&nbsp;: ni une note, ni un avis, ni de l’argent.</p>
+    <section class="chap" aria-labelledby="pourquoi">
+      <h2 id="pourquoi">Pourquoi Baromatch existe</h2>
+      <ul class="trois">
+        <li><h3>Pour toi</h3><p>Avant de sortir, tu sais quels bars passent ton match, combien de places il leur reste, et une place t’attend.</p></li>
+        <li><h3>Pour le bar</h3><p>Il sait à l’avance combien de fans viennent. Une place gardée pour quelqu’un qui ne vient pas est libérée à l’heure que le bar a fixée. Gratuit pendant le lancement, sans engagement.</p></li>
+        <li><h3>Pour s’en souvenir</h3><p>Un soir de match se raconte longtemps&nbsp;: chaque soirée validée devient un sous-bock dans ton album, avec le match, le bar et la date.</p></li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="nappe apropos__appli" aria-labelledby="ce-que-fait-l-appli">
+    <div class="page">
+      <h2 class="nappe__titre" id="ce-que-fait-l-appli">Ce que fait l’appli</h2>
+      <p class="apropos__lead">Choisir un match, trouver un bar qui le diffuse, garder sa place, puis garder la soirée en souvenir.</p>
+      <ul class="apropos__ecrans">
+        <li class="apropos__ecran">
+          <figure>
+            <div class="apropos__cadre"><span class="exemple">Écran de démonstration</span>
+              <div class="telephone"><div class="telephone__ecran"><img src="/img/appli/ce-soir-300.webp" srcset="/img/appli/ce-soir-300.webp 300w, /img/appli/ce-soir-600.webp 600w" sizes="(min-width: 960px) 272px, (min-width: 700px) 30vw, 152px" width="300" height="649" loading="lazy" decoding="async" alt="L’écran Ce soir de l’appli&nbsp;: Alvène – Orvèle à 21:00, en Coupe des Faubourgs, puis Près de toi&nbsp;: La Lucarne Lunaire à 6 min à pied, encore 7 places, et Le Onze Étoilé à 9 min, encore 12 places."></div></div>
+            </div>
+            <figcaption>
+              <p><strong>Tu choisis ton match,</strong> avec l’heure du coup d’envoi, à l’heure de Paris. <strong>Tu trouves ton bar&nbsp;:</strong> ceux qui le diffusent près de toi, et les places qui leur restent.</p>
+              <p class="apropos__cote-bar"><strong>Côté bar&nbsp;:</strong> chaque bar choisit ses matchs et combien de places il ouvre.</p>
+            </figcaption>
+          </figure>
         </li>
-        <li>
-          <h3 class="apropos__refus-titre">Aucun bar sans son accord.</h3>
-          <p>Un bar n’apparaît sur ce site qu’avec son accord écrit. Il peut partir quand il veut.</p>
+        <li class="apropos__ecran">
+          <figure>
+            <div class="apropos__cadre"><span class="exemple">Écran de démonstration</span>
+              <div class="telephone"><div class="telephone__ecran"><img src="/img/appli/ta-soiree-300.webp" srcset="/img/appli/ta-soiree-300.webp 300w, /img/appli/ta-soiree-600.webp 600w" sizes="(min-width: 960px) 272px, (min-width: 700px) 30vw, 152px" width="300" height="649" loading="lazy" decoding="async" alt="Ta soirée dans l’appli&nbsp;: Alvène – Orvèle à 21:00, à La Lucarne Lunaire, pour 1 personne, le QR code du pass et son code, et le bouton «&nbsp;Y aller · 6 min à pied&nbsp;»."></div></div>
+            </div>
+            <figcaption>
+              <p><strong>Tu gardes ta place,</strong> gratuitement, pour toi seul ou pour la bande, jusqu’à 8&nbsp;personnes. <strong>Tu arrives et tu montres ton pass&nbsp;:</strong> l’équipe du bar le scanne, ou tu scannes le QR du bar.</p>
+              <p class="apropos__cote-bar"><strong>Côté bar&nbsp;:</strong> à la porte, l’équipe voit ton pseudo et le nombre de personnes.</p>
+            </figcaption>
+          </figure>
         </li>
-        <li>
-          <h3 class="apropos__refus-titre">Rien qui pousse à boire.</h3>
-          <p>Baromatch ne vend pas d’alcool, n’en fait pas la promotion et n’en donne jamais en récompense.</p>
-        </li>
-        <li>
-          <h3 class="apropos__refus-titre">Pas de faux avis. Pas de faux bar.</h3>
-          <p>Pas de chiffre sorti de nulle part. Ce site n’affiche ni note ni avis, et Baromatch n’en écrit pas à la place des fans.</p>
-        </li>
-        <li>
-          <h3 class="apropos__refus-titre">Pas de paris.</h3>
-          <p>Ni mise, ni cote, ni argent en jeu.</p>
-        </li>
-        <li>
-          <h3 class="apropos__refus-titre">Sans l’appli, on entre comme d’habitude.</h3>
-          <p>Les places de l’appli sont celles que le bar met de côté pour Baromatch. Le reste de la salle est pour ceux qui passent la porte sans avoir réservé.</p>
+        <li class="apropos__ecran">
+          <figure>
+            <div class="apropos__cadre"><span class="exemple">Écran de démonstration</span>
+              <div class="telephone"><div class="telephone__ecran"><img src="/img/appli/tu-y-es-300.webp" srcset="/img/appli/tu-y-es-300.webp 300w, /img/appli/tu-y-es-600.webp 600w" sizes="(min-width: 960px) 272px, (min-width: 700px) 30vw, 152px" width="300" height="649" loading="lazy" decoding="async" alt="Tu y es&nbsp;: arrivée validée à 20:37 à La Lucarne Lunaire, coup d’envoi dans 23 minutes. Sous-bock n°08 collé."></div></div>
+            </div>
+            <figcaption>
+              <p><strong>Tu gardes la soirée,</strong> en sous-bock dans ton album.</p>
+              <p class="apropos__cote-bar"><strong>Côté bar&nbsp;:</strong> après le match, l’Historique compte les réservations, les arrivées et les absents.</p>
+            </figcaption>
+          </figure>
         </li>
       </ul>
-      <p class="apropos__suite">Le détail, et ce qu’on refuse de montrer&nbsp;: <a href="/comment-on-choisit-les-bars.html">comment on choisit les bars</a>. Les règles de l’appli sont dans les <a href="/cgu.html">CGU</a>, et ce qu’on fait de tes données dans la page <a href="/confidentialite.html">Confidentialité</a>.</p>
+      <p class="nappe__note apropos__note">Sur ces écrans, les bars, les clubs, les pseudos et les chiffres sont inventés. Les fans ne réservent pas encore&nbsp;: on prépare l’ouverture avec les premiers bars.</p>
     </div>
   </section>
 
-  <section class="apropos__rubrique apropos__releve page" aria-labelledby="mot-du-fondateur">
-    <h2 class="apropos__rail" id="mot-du-fondateur">Le mot du fondateur</h2>
-    <figure class="apropos__citation">
-      <blockquote>
-        <p>Baromatch est né d’une question simple&nbsp;: où voir le match ce soir, et est-ce qu’il reste de la place&nbsp;? Je m’appelle Skander, je suis fan de foot et je construis Baromatch à Paris. Le bar garde la main sur ses places, le fan sait avant de partir s’il y a de la place pour lui. On commence à Paris, bar par bar, avec ceux qui veulent le lancer avec nous.</p>
-      </blockquote>
-      <figcaption>Skander, fondateur de Baromatch</figcaption>
-    </figure>
-    <div class="apropos__qui-publie">
-      <p id="qui">Édité par Skander Kamoun, son fondateur, à titre personnel pour le moment. Détails dans les <a href="/mentions-legales.html">mentions légales</a>.</p>
-      <p class="document__date">Mise à jour le 21 décembre 2026</p>
-    </div>
-  </section>
+  <div class="feuille">
+    <section class="chap chap--ouvre" aria-labelledby="regles">
+      <h2 id="regles">Ce qu’on refuse</h2>
+      <ul class="refus apropos__refus">
+        <li><h3>Aucun bar ne paie pour passer devant un autre.</h3><p>Sur ce site, les bars sont rangés par ville, par arrondissement, puis par nom. Rien d’autre ne change cet ordre&nbsp;: ni une note, ni un avis, ni de l’argent.</p></li>
+        <li><h3>Aucun bar sans son accord.</h3><p>Un bar n’apparaît sur ce site qu’avec son accord écrit. Il peut partir quand il veut.</p></li>
+        <li><h3>Rien qui pousse à boire.</h3><p>Baromatch ne vend pas d’alcool, n’en fait pas la promotion et n’en donne jamais en récompense.</p></li>
+        <li><h3>Pas de faux avis. Pas de faux bar.</h3><p>Pas de chiffre sorti de nulle part. Ce site n’affiche ni note ni avis, et Baromatch n’en écrit pas à la place des fans.</p></li>
+        <li><h3>Pas de paris.</h3><p>Ni mise, ni cote, ni argent en jeu.</p></li>
+        <li><h3>Sans l’appli, on entre comme d’habitude.</h3><p>Les places de l’appli sont celles que le bar met de côté pour Baromatch. Le reste de la salle est pour ceux qui passent la porte sans avoir réservé.</p></li>
+      </ul>
+      <p class="chap__intro apropos__suite">Le détail, et ce qu’on refuse de montrer&nbsp;: <a href="/comment-on-choisit-les-bars.html">comment on choisit les bars</a>. Les règles de l’appli sont dans les <a href="/cgu.html">CGU</a>, et ce qu’on fait de tes données dans la page <a href="/confidentialite.html">Confidentialité</a>.</p>
+    </section>
 
-  <section class="apropos__rubrique page" aria-labelledby="paris">
-    <h2 class="apropos__rail" id="paris">Où va Baromatch</h2>
-    <div class="apropos__corps">
-      <p class="apropos__enonce">Paris d’abord.</p>
-      <p class="apropos__lead">Baromatch commence à Paris&nbsp;: les bars de l’appli sont à Paris, et c’est là qu’on cherche les premiers. Chaque bar arrive après un échange avec nous&nbsp;: pas de compte à créer en ligne.</p>
-      <div class="apropos__deux">
-        <div class="apropos__note-carte">
-          <h3 class="apropos__petit-titre" id="aujourd-hui">Aujourd’hui</h3>
-          <p>L’appli tourne déjà en test sur iPhone et Android. Elle arrive bientôt sur l’App Store et Google Play, d’abord à Paris.</p>
+    <section class="chap apropos__paris" aria-labelledby="paris">
+      <h2 class="apropos__rubrique" id="paris">Où va Baromatch</h2>
+      <div class="apropos__corps">
+        <p class="manchette apropos__enonce">Paris d’abord.</p>
+        <p class="chap__intro apropos__lead">Baromatch commence à Paris&nbsp;: les bars de l’appli sont à Paris, et c’est là qu’on cherche les premiers. Chaque bar arrive après un échange avec nous&nbsp;: pas de compte à créer en ligne.</p>
+        <ul class="trois trois--deux apropos__deux">
+          <li>
+            <h3 id="aujourd-hui">Aujourd’hui</h3>
+            <p>L’appli tourne déjà en test sur iPhone et Android. Elle arrive bientôt sur l’App Store et Google Play, d’abord à Paris.</p>
 <!-- appli:apropos-testeur:debut -->
           <p>Tu as un téléphone Android&nbsp;? <a href="/testeurs-android.html">Deviens testeur</a>.</p>
 <!-- appli:apropos-testeur:fin -->
-        </div>
-        <div class="apropos__note-carte">
-          <h3 class="apropos__petit-titre">Ailleurs qu’à Paris</h3>
-          <p>Pas de date pour d’autres villes. Tu tiens un bar ailleurs&nbsp;? <a href="/pour-les-bars.html#proposer">Écris-nous quand même</a>.</p>
-        </div>
+          </li>
+          <li>
+            <h3>Ailleurs qu’à Paris</h3>
+            <p>Pas de date pour d’autres villes. Tu tiens un bar ailleurs&nbsp;? <a href="/pour-les-bars.html#proposer">Écris-nous quand même</a>.</p>
+          </li>
+        </ul>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="apropos__rubrique apropos__releve page" aria-labelledby="contact">
-    <h2 class="apropos__rail" id="contact">Et maintenant</h2>
-    <div class="apropos__corps">
-      <p class="apropos__enonce">Par où commencer&nbsp;?</p>
-      <ul class="apropos__cartes">
+    <section class="chap apropos__maintenant" aria-labelledby="contact">
+      <h2 class="apropos__rubrique" id="contact">Et maintenant</h2>
+      <p class="manchette apropos__enonce">Par où commencer&nbsp;?</p>
+      <ul class="trois apropos__cartes">
         <li class="apropos__carte">
-          <h3 class="apropos__petit-titre">Tu tiens un bar</h3>
+          <h3>Tu tiens un bar</h3>
           <p>Baromatch cherche ses premiers bars à Paris. Tu choisis combien de places tu ouvres. Gratuit pendant le lancement, sans engagement.</p>
-          <p class="apropos__action"><a class="capsule" href="/pour-les-bars.html#proposer">Proposer mon bar</a></p>
+          <p class="apropos__action"><a class="bouton-encre" href="/pour-les-bars.html#proposer">Proposer mon bar</a></p>
           <p class="apropos__rassure">Une réponse sous 48&nbsp;h.</p>
         </li>
         <li class="apropos__carte">
-          <h3 class="apropos__petit-titre">Tu es fan</h3>
+          <h3>Tu es fan</h3>
           <p>L’appli arrive bientôt sur l’App Store et Google Play. Laisse ton adresse&nbsp;: on te prévient le jour où elle y est.</p>
           <p class="apropos__action"><a class="apropos__bouton" href="/#attente">Me prévenir</a></p>
           <p class="apropos__rassure">L’appli est pour les 18&nbsp;ans et plus.</p>
         </li>
         <li class="apropos__carte">
-          <h3 class="apropos__petit-titre">Presse, partenaire, club ou ville</h3>
+          <h3>Presse, partenaire, club ou ville</h3>
           <p>Une question, une interview, des images en plus grand&nbsp;: écris-nous, c’est le fondateur qui répond.</p>
           <p class="apropos__action"><a class="apropos__bouton" href="mailto:contact@baromatch.fr?subject=Partenariat%20ou%20presse%20%E2%80%93%20Baromatch">Écrire à Baromatch</a></p>
           <p class="apropos__rassure">Logos et écrans&nbsp;: <a href="/presse.html">la page Presse</a></p>
         </li>
       </ul>
-    </div>
-  </section>
+    </section>
+  </div>
 </main>
 <!-- pied:debut -->
 <footer class="pied page">

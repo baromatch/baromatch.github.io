@@ -25,10 +25,11 @@ import { DOSSIER_GENERATEUR } from './contenu.mjs';
 import { DUREE_MATCH_MS, JOUR_MS } from './donnees.mjs';
 import { fil, page } from './gabarits.mjs';
 import { paireDInsignes, TAILLES } from './insigne.mjs';
+import { feuille } from './scene.mjs';
 import { heureDeParis, heureDuJour, jourDeParis, jourEnLettres } from './heure.mjs';
 import { adresseDe, cheminDeLaVille, cheminDuBar, debutDe, filDAriane, pageWeb } from './jsonld.mjs';
 import { description as decrire, SEMAINE_JOURS, titre as intituler } from './pages.mjs';
-import { carteDessinable, imageDeLaCarte, LONGUEUR_DE_LA_VERSION, lignesDeLaCarte } from './partage.mjs';
+import { afficheDeLaPage, datesEnLettres, LONGUEUR_DE_LA_VERSION } from './partage.mjs';
 import { svgDuQr } from './qr.mjs';
 import { CHEMIN_DE_L_APERCU, CHEMIN_DE_LA_STORY, donneesDeLaStory, empreinteDeLaStory, HAUTEUR_DE_L_APERCU, LARGEUR_DE_L_APERCU } from './story.mjs';
 import { capitale, echapper as e } from './texte.mjs';
@@ -43,6 +44,11 @@ export const TEXTES_DES_AFFICHES = JSON.parse(readFileSync(path.join(DOSSIER_GEN
 // L’adresse du QR code de l’affiche ouverte : l’accueil, telle quelle (aucun paramètre de suivi).
 export const ADRESSE_DU_QR = adresseDe('/');
 export const FEUILLE_DE_STYLE = '/affiche.css';
+// À l’écran, les deux affiches à imprimer sont posées sur la table, sous la lampe (la feuille du patron garde son écran).
+export const FEUILLE_DE_LA_TABLE = '/affiche-table.css';
+// Le bouton « Imprimer » ouvre la fenêtre d’impression (imprimer.js) ; sans script, il ne paraît pas et le mode d’emploi
+// dit comment imprimer.
+export const SCRIPT_DE_L_IMPRESSION = '<script src="/imprimer.js" defer></script>';
 // La feuille du patron : son adresse et ses textes (feuille-du-patron.json). Sa ligne « Où on en est » suit l’état de
 // l’appli (marque.json) : sans la phrase de cet état, ni la feuille, ni le lien qui y mène ; sans l’encodeur des QR
 // codes non plus, comme les affiches.
@@ -72,11 +78,7 @@ export const matchsDeLAffiche = (donnees) => {
 };
 
 // « Du vendredi 23 au jeudi 29 octobre », « Du vendredi 30 octobre au jeudi 5 novembre ».
-const lesDates = (jours) => {
-  const [debut, fin] = [jours[0], jours.at(-1)].map((j) => jourEnLettres(midiDe(j)));
-  const memeMois = jours[0].slice(0, 7) === jours.at(-1).slice(0, 7);
-  return remplir(TEXTES_DES_AFFICHES.feuille.dates, { debut: memeMois ? debut.split(' ').slice(0, 2).join(' ') : debut, fin });
-};
+const lesDates = (jours) => datesEnLettres(jours[0], jours.at(-1), TEXTES_DES_AFFICHES.feuille.dates);
 
 // ---------- Le moteur : la feuille ----------
 
@@ -134,18 +136,29 @@ const choixDuFormat = () => {
   </fieldset>`;
 };
 
-const modeDEmploi = (etapes, notes) => `<section class="regarder-section affiche-mode" aria-labelledby="titre-mode">
+const modeDEmploi = (chapeau, etapes, notes) => `<section class="chap chap--ouvre regarder-section affiche-mode" aria-labelledby="titre-mode">
   <h2 id="titre-mode">${e(TEXTES_DES_AFFICHES.ouverte.modeTitre)}</h2>
+  <p class="chap__intro">${e(chapeau)}</p>
   <ol class="regarder-etapes">
 ${etapes.map((etape) => `    <li>${e(etape)}</li>`).join('\n')}
   </ol>
 ${notes.map((note) => `  <p class="regarder-note">${e(note)}</p>`).join('\n')}
-  ${choixDuFormat()}
 </section>`;
+
+// Le haut de la table : le titre, une ligne, le seul bouton ambre (« Imprimer ») et le choix du papier. Rien de tout cela
+// ne s’imprime (affiche.css masque tout sauf la feuille).
+const hautDeLaTable = ({ surtitre = '', titre, mot }) => `<header class="regarder-tete atelier__tete">
+${surtitre ? `  <p class="regarder-surtitre">${e(surtitre)}</p>\n` : ''}  <h1 class="regarder-titre">${e(titre)}</h1>
+  <p class="atelier__mot">${e(mot)}</p>
+  <div class="atelier__gestes">
+  <button type="button" class="scene__bouton" data-imprimer>${e(TEXTES_DES_AFFICHES.imprimer)}</button>
+  ${choixDuFormat()}
+  </div>
+</header>`;
 
 const avecLaFeuille = (pageDeBase, { cadre, marque, avecPresse }) => ({
   ...pageDeBase,
-  contenu: page({ cadre, marque, avecPresse, ...pageDeBase, feuilles: [FEUILLE_DE_STYLE] }),
+  contenu: page({ cadre, marque, avecPresse, ...pageDeBase, piece: 'affiche', feuilles: [FEUILLE_DE_STYLE, FEUILLE_DE_LA_TABLE], scripts: [SCRIPT_DE_L_IMPRESSION] }),
 });
 
 // ---------- L’affiche de la semaine, pour tous les bars ----------
@@ -194,14 +207,14 @@ export const fabriquerLAfficheOuverte = ({ donnees, contenu, cadre, avecPresse =
   // La phrase pour les bars inscrits : seulement quand il en existe au moins un vrai, publié. Puis le lien vers la
   // feuille à laisser au patron, quand elle est écrite.
   const inscrits = `${donnees.bars.length > 0 ? `\n  <p>${e(t.barInscrit)}</p>` : ''}${lienVersLaFeuilleDuPatron(feuilleDuPatronEcrite({ qr, marque: contenu.marque }))}`;
-  const corps = `${fil(etapes)}
-<header class="regarder-tete">
-  <h1 class="regarder-titre">${e(t.titre)}</h1>
-  <p class="regarder-chapeau">${e(t.chapeau)}</p>
-</header>
-${modeDEmploi(t.etapes, [t.deuxPages])}
-<section class="regarder-section affiche-zone" aria-labelledby="titre-feuille">
-  <h2 id="titre-feuille">${e(t.titreFeuille)}</h2>
+  const apres = `<section class="chap regarder-section" aria-labelledby="titre-apres">
+  <h2 id="titre-apres">${e(t.titreApres)}</h2>
+  <p class="chap__intro">${e(t.droits)}</p>
+  <p class="regarder-suite"><a href="/pour-les-bars.html#proposer">${e(t.proposer)}</a></p>${inscrits}
+</section>`;
+  const corps = `<section class="regarder-section affiche-zone" aria-labelledby="titre-feuille">
+${hautDeLaTable({ titre: t.titre, mot: t.mot })}
+  <h2 id="titre-feuille" class="visuellement-cache">${e(t.titreFeuille)}</h2>
   <div class="affiche${matchs.length ? '' : ' affiche--vide'}">
   <div class="affiche-tete">
     <h3 class="affiche-titre">${e(f.titre)}</h3>
@@ -211,17 +224,11 @@ ${matchs.length ? lesJours(matchs, { cochable: true }) : `  <p class="affiche-vi
 ${piedDeLaFeuille({ phrase: remplir(f.prepare, { jour: jourEnLettres(maintenant) }), svg: svgDuQr(qr.matrice(ADRESSE_DU_QR), { etiquette: f.qr }), adresse: f.adresse, blanc: f.stylo })}
   </div>
 </section>
-${story ? `${sectionDeLaStory(story, { verre: cadre.verre, signature: images.signature })}\n` : ''}<section class="regarder-section" aria-labelledby="titre-apres">
-  <h2 id="titre-apres">${e(t.titreApres)}</h2>
-  <p>${e(t.droits)}</p>
-  <p class="regarder-suite"><a href="/pour-les-bars.html#proposer">${e(t.proposer)}</a></p>${inscrits}
-</section>`;
-  // Son image de partage, celle que voit un bar à qui on l’envoie : ce qu’elle est et ses dates de la semaine (refaite
-  // quand elles changent, partage.png?v=…). Sans le rendu des images (images false), l’image générale du site.
-  const partage = { sorte: 'affiche', dates: lesDates(joursDeLaSemaine(maintenant)) };
-  const lignes = lignesDeLaCarte(partage, undefined, contenu.textes);
-  const carte = carteDessinable(lignes) ? lignes : null;
-  const image = images && carte ? imageDeLaCarte(chemin, carte, { verre: cadre.verre, signature: images.signature }) : null;
+${story ? `${sectionDeLaStory(story, { verre: cadre.verre, signature: images.signature })}\n` : ''}${feuille({ fil: fil(etapes), pages: [modeDEmploi(t.chapeau, t.etapes, [t.deuxPages]), apres] })}`;
+  // Celle que voit un bar à qui on envoie le lien : ce qu’elle est, ses dates et trois de ses matchs (refaite quand ils
+  // changent, partage.jpg?v=…). Sans le rendu des images (images false), l’image générale du site.
+  const partage = { sorte: 'affiche', dates: lesDates(joursDeLaSemaine(maintenant)), matchs, maintenant };
+  const { carte, image } = afficheDeLaPage(chemin, partage, { images, textes: contenu.textes });
   // Indexable même sans aucun vrai bar publié : c’est un outil, fait des vrais matchs de la semaine (leurs vraies
   // heures), qui ne dit d’aucun bar qu’il est sur Baromatch. Exception à la règle « pas de vrai bar, pas d’index »,
   // voulue (tests/affiche.spec.mjs la vérifie). Mais avec moins de 3 matchs à montrer, la page est mince :
@@ -272,15 +279,9 @@ export const fabriquerLAfficheDuBar = ({ bar, donnees, contenu, cadre, avecPress
       <p class="affiche-appel__suite">${e(ouverte ? t.ouverteSuite : t.fermeeSuite)}</p>
 `;
   const adresse = adresseDe(cheminDuBar(bar));
-  const corps = `${fil(etapes)}
-<header class="regarder-tete">
-  <p class="regarder-surtitre">${e(bar.quartier)}</p>
-  <h1 class="regarder-titre">${e(remplir(t.titre, { bar: bar.nom }))}</h1>
-  <p class="regarder-chapeau">${e(t.chapeau)}</p>
-</header>
-${modeDEmploi(t.etapes, [t.miseAJour])}
-<section class="regarder-section affiche-zone" aria-labelledby="titre-feuille">
-  <h2 id="titre-feuille">${e(t.titreFeuille)}</h2>
+  const corps = `<section class="regarder-section affiche-zone" aria-labelledby="titre-feuille">
+${hautDeLaTable({ surtitre: bar.quartier, titre: remplir(t.titre, { bar: bar.nom }), mot: t.mot })}
+  <h2 id="titre-feuille" class="visuellement-cache">${e(t.titreFeuille)}</h2>
   <div class="affiche affiche--bar">
   <div class="affiche-tete">
     <p class="affiche-bar">${e(bar.nom)}</p>
@@ -288,7 +289,8 @@ ${modeDEmploi(t.etapes, [t.miseAJour])}
 ${prochaine ? `    <p class="affiche-prochain"><span class="affiche-prochain__match">${paireDInsignes(prochaine.match.domicile, prochaine.match.exterieur, { taille: TAILLES.entete, fond: 'light' })}${e(nomCourt(prochaine.match))}</span> <span class="affiche-prochain__quand">${e(capitale(jourEnLettres(prochaine.match.debut)))} · ${heureDeLaLigne(prochaine.match)}</span> <span class="affiche-competition">${e(prochaine.match.competition)}</span></p>\n` : ''}  </div>
 ${suivantes.length ? `  <h4 class="affiche-sous-titre">${e(t.suivantes)}</h4>\n${lesJours(suivantes, { cochable: false, niveau: 5 })}\n` : ''}${piedDeLaFeuille({ phrase: remplir(t.prepare, { jour: jourEnLettres(maintenant) }), svg: svgDuQr(qr.matrice(adresse), { etiquette: remplir(t.qr, { bar: bar.nom }) }), adresse: adresse.replace(/^https:\/\//, ''), appel })}
   </div>
-</section>`;
+</section>
+${feuille({ fil: fil(etapes), pages: [modeDEmploi(t.chapeau, t.etapes, [t.miseAJour])] })}`;
   // Une page utilitaire, à imprimer : jamais dans l’index ni dans le plan du site (la page du bar, elle, y est).
   return avecLaFeuille({
     type: 'affiche-bar', cle: bar.slug, date: null, chemin, indexable: false, titre: titrePage, description: desc, barsNommes: [bar.id],

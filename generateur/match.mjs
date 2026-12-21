@@ -1,0 +1,256 @@
+// La page d’un match (/matchs/<slug>/), mise en scène (scene.mjs) : son affiche à deux encres (deux-encres.mjs) posée sur la table,
+// le sous-bock du temps qui reste sur son coin, et la vérité dessous (le jour, l’heure, ce qu’est Baromatch, aucun bar encore) ;
+// puis, sur le papier, le jour en grand, « Partager », l’agenda, les bars qui l’annoncent (ou aucun, dit simplement, avec la liste
+// d’attente et le plan éteint), la soirée heure par heure, les prochains matchs des deux clubs. « Une affiche, c’est un match ; un
+// sous-bock, c’est ta soirée » : une fois le match joué, l’affiche s’en va, il reste le sous-bock daté, sans score, et la petite
+// affiche du match suivant. Ce fichier écrit le corps ; pages.mjs dit quand et avec quelles données (titres, index, robots).
+import { ancreDuClub, CHEMIN_AGENDA, cheminDuFichierDuMatch, TEXTES as TEXTES_AGENDA } from './agenda.mjs';
+import { largeurDAffiche } from './ajuster.mjs';
+import { afficheDuMatch } from './deux-encres.mjs';
+import { DUREE_MATCH_MS } from './donnees.mjs';
+import { appelSurPlace, carteDuBar, commentCaMarche, REPERE_DU_PARTAGE } from './gabarits.mjs';
+import { heureDeParis, heureDuJour, jourEnLettres } from './heure.mjs';
+import { clubDuDisque, dessinDe, insigne, TAILLES } from './insigne.mjs';
+import { cheminDuMatch, debutDe } from './jsonld.mjs';
+import { planDeCarton } from './plan-de-carton.mjs';
+import { encreDuMatch, feuille, galet, lieux, ligneAjustee, lueurDe, lumiere, pageDeLaFeuille, rangDuMatch, rangs, resteSurCarton, scene, sommaire, sousBockPhoto, surLesDeuxPages, titreDeLaVille, VOYAGE } from './scene.mjs';
+import { couleurVive } from './tableau.mjs';
+import { accorder, capitale, echapper as e, enumerer } from './texte.mjs';
+
+export const FEUILLE_DU_MATCH = '/match.css';
+const HEURE_MS = 3_600_000;
+const nomCourt = (m) => `${m.domicile.court} – ${m.exterieur.court}`;
+const jourEtHeure = (m, t) => `${jourEnLettres(m.debut)}${m.heureConfirmee ? ` ${t.a} ${heureDeParis(m.debut)}` : `, ${t.aConfirmer}`}`;
+
+// ---------- La scène ----------
+
+// L’action de la page, une fois, en ambre : la liste d’attente (%attente%, remplacé par la page) ; l’appli ouverte, son magasin, ou les
+// deux, dans la feuille.
+const actionDuJour = ({ appli }) => {
+  if (!appli?.ouverte) return '%attente%';
+  const magasins = [appli.android, appli.iphone].filter(Boolean);
+  return magasins.length === 1 ? magasins[0] : '#appli';
+};
+// Sous l’affiche : le jour et l’heure, une fois ; ce qu’est Baromatch ; la vérité sur les bars de ce match ; puis le bouton, et où en
+// est l’appli. etat : « avenir », « commence », « reporte », « annule », « passe » ou « disparu ».
+const mots = ({ quand, note = '', verite = '' }, { t, action, etatDeLAppli }) => `<div class="scene__mots page">
+<p class="scene__quand">${quand}</p>${note ? `\n<p class="regarder-note">${note}</p>` : ''}
+<p class="scene__phrase">${e(t.quoi)}</p>${verite ? `\n<p class="scene__verite">${verite}</p>` : ''}
+<a class="scene__bouton" href="${e(action)}">${e(action === '%attente%' ? t.prevenir : t.telecharger)}</a>
+<p class="scene__etat">${etatDeLAppli}</p>
+</div>`;
+
+const sceneDeLAffiche = (match, contexte) => {
+  const { etat, promesse, textes, soirees, villes } = contexte;
+  const t = textes.match;
+  const joue = etat === 'avenir' || etat === 'commence';
+  const date = (texte) => `<time datetime="${debutDe(match)}">${e(texte)}</time>`;
+  const dit = joue
+    ? {
+      quand: date(match.heureConfirmee ? `${t.coupDEnvoi} ${jourEtHeure(match, t)}` : capitale(jourEtHeure(match, t))),
+      verite: soirees.length ? `<a href="#titre-bars">${e(`${accorder(soirees.length, 'bar')} ${soirees.length > 1 ? t.lAnnoncent : t.lAnnonce}, à ${enumerer(villes)}.`)}</a>` : e(`${textes.premiersBars.titreMatch}.`),
+    }
+    // Reporté ou annulé : ce qui lui arrive d’abord, puis le jour prévu.
+    : { quand: e(t[etat]), note: `${date(`${t.prevuLe} ${jourEtHeure(match, t)}.`)}${soirees.length ? ` ${e(t.statutSuite)}` : ''}` };
+  // La page d’un match ne change pas chaque jour : la scène prend j7, et decompte.js met le vrai jour. Un match déjà commencé quand
+  // la page s’écrit : l’éclipse, tout de suite.
+  const jour = etat === 'commence' ? 'j0 eclipse' : 'j7';
+  const affiche = afficheDuMatch(match, { niveau: 'h1', jours: null, classe: `belle--couchee belle--imprime${joue ? '' : ' belle--barree'}`, suite: promesse, eclipse: joue });
+  const bande = joue ? '' : `\n<span class="barre" aria-hidden="true">${e(t[`${etat}Court`])}</span>`;
+  const sousBock = !joue ? '' : `\n${resteSurCarton(match, { classe: 'plateau__sb', mots: match.heureConfirmee ? null : t.aConfirmerCourt })}`;
+  return scene({
+    classe: `match ${jour}`,
+    lum: joue ? lumiere(match.domicile, match.exterieur) : '',
+    dedans: `<div class="plateau page">\n${affiche}${bande}${sousBock}\n</div>\n${mots(dit, contexte)}`,
+  });
+};
+
+// Une fois le match joué (ou sorti du programme) : son nom, son sous-bock daté, et la petite affiche du match suivant, qui y mène.
+const sceneDuSouvenir = (match, contexte) => {
+  const { etat, textes, suivant, aUnePage, deplace } = contexte;
+  const t = textes.match;
+  const passe = etat === 'passe';
+  const nom = nomCourt(match);
+  const lignes = largeurDAffiche(nom) <= 4.4 ? [nom] : [`${match.domicile.court} –`, match.exterieur.court];
+  const jour = jourEnLettres(match.debut);
+  const date = `<time datetime="${debutDe(match)}">${e(passe ? `${capitale(jour)}.` : `${t.prevuLe} ${jour}.`)}</time>`;
+  const lien = suivant && aUnePage(suivant);
+  // Joué : son sous-bock, daté. Sorti du programme : le jour prévu, et « Déplacé » quand sa nouvelle date est connue.
+  const sousBock = passe ? sousBockPhoto(match, { classe: VOYAGE, souvenir: true }) : sousBockPhoto({ ...match, heureConfirmee: false }, { classe: VOYAGE, ...(deplace && { sansHeure: true, bande: t.deplaceCourt }) });
+  const petite = suivant ? `\n${lien ? `<a class="plateau__suivant" href="${cheminDuMatch(suivant)}">` : '<div class="plateau__suivant">'}${afficheDuMatch(suivant, { classe: 'belle--petite' })}<span class="plateau__dit">${e(deplace ? t.nouvelleDateCourte : t.leSuivant)} <time datetime="${debutDe(suivant)}">${e(jourEtHeure(suivant, t))}</time></span>${lien ? '</a>' : '</div>'}` : '';
+  return scene({
+    classe: 'match scene--souvenir',
+    dedans: `<div class="titre page"><h1 class="regarder-titre titre__h">${lignes.map((l) => ligneAjustee(l)).join(' ')}</h1></div>
+<div class="plateau page">
+<div class="objet plateau__souvenir" aria-hidden="true">${sousBock}</div>${petite}
+</div>
+${mots({ quand: e(passe ? t.passe : t.plusAnnonce.replace(/\.$/, '')), note: date }, contexte)}`,
+  });
+};
+
+// ---------- La feuille : le match ----------
+
+// Le nom entier des deux clubs, sauf s’il ne dit rien de plus que l’affiche (« Leeds United », « Leeds United FC »).
+const sansSigle = (texte) => texte.replace(/\b(?:A?FC|CF)\b/g, '').replace(/\s+/g, ' ').trim();
+const nomEntier = (match) => {
+  const clubs = [match.domicile, match.exterieur];
+  return clubs.every((c) => sansSigle(c.nom) === sansSigle(c.court)) ? '' : `<p class="regarder-affiche">${clubs.map((c) => e(c.nom)).join(' – ')}</p>\n`;
+};
+// Le jour, comme un feuillet de calendrier : l’affiche dit déjà l’heure en grand. Un match reporté ou annulé : ce qui lui arrive.
+const leMatch = (match, { fichier, textes }) => {
+  const t = textes.match;
+  const [semaine, numero, mois] = jourEnLettres(match.debut).split(' ');
+  const titre = match.statut
+    ? `<h2 class="jour-du-match" id="titre-match"><span class="visuellement-cache">${e(t.ceMatchEst)} </span>${ligneAjustee(t[`${match.statut}Court`])}</h2>`
+    : `<h2 class="jour-du-match" id="titre-match"><span class="visuellement-cache">${e(capitale(`${semaine} ${numero} ${mois}`))}</span><b aria-hidden="true">${numero.replace(/\D+$/, '')}</b><span aria-hidden="true">${e(semaine)}<br>${e(mois)}</span></h2>`;
+  const phrase = match.statut
+    ? `${t.prevuLe} ${jourEtHeure(match, t)}.${match.statut === 'reporte' ? ` ${t.nouvelleDate}` : ''}`
+    : `${match.competition}, ${match.heureConfirmee ? `${heureDeParis(match.debut)}, ${t.heureDeParis}` : `${t.aConfirmer}. ${t.heureAConfirmer}`}`;
+  return `<section class="le-match" aria-labelledby="titre-match">
+${titre}
+${nomEntier(match)}<p class="le-match__quand">${e(phrase)}</p>
+${REPERE_DU_PARTAGE}${fichier ? `
+<div class="regarder-agenda"><a class="regarder-agenda__bouton" href="${cheminDuFichierDuMatch(match)}" type="text/calendar">${e(TEXTES_AGENDA.match.ajouter)}</a></div>` : ''}
+</section>`;
+};
+
+// ---------- La soirée, heure par heure : les deux clubs se rapprochent ----------
+
+// Quatre dessins, les mêmes deux disques, dans l’encre de chaque club : loin l’un de l’autre avant, l’un sur l’autre une heure avant,
+// confondus au coup d’envoi (il fait nuit : une éclipse, et la lumière des deux clubs autour) ; après, le sous-bock. Aucun mot : ce
+// sont ceux d’à côté.
+const SANS_COULEUR = '#B5A886';
+const encreDuClub = (club) => {
+  const connu = clubDuDisque(club);
+  if (!connu) return SANS_COULEUR;
+  const { bandes, fiche } = dessinDe(connu);
+  const sombre = (bandes ? bandes.bands : [fiche.colours.primary, fiche.colours.secondary]).find((c) => c && [1, 3, 5].reduce((s, i) => s + parseInt(c.slice(i, i + 2), 16), 0) < 540);
+  return couleurVive(club) ?? sombre ?? SANS_COULEUR;
+};
+const phase = (dedans, classe = '') => `<svg class="phase${classe}" viewBox="-60 -44 120 88" aria-hidden="true" focusable="false">${dedans}</svg>`;
+const deuxDisques = (a, b, dx, dy) => phase(`<circle cx="${-dx}" cy="${-dy}" r="29" fill="${a}"/><circle class="phase__encre" cx="${dx}" cy="${dy}" r="29" fill="${b}"/>`);
+const eclipse = (a, b) => {
+  const halo = (id, c, x) => `<radialGradient id="ec-${id}" cx="${x}" cy="0" r="43" gradientUnits="userSpaceOnUse"><stop offset=".56" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
+  return phase(`<defs>${halo('a', a, -5)}${halo('b', b, 5)}</defs><circle cx="-5" r="43" fill="url(#ec-a)"/><circle class="phase__lueur" cx="5" r="43" fill="url(#ec-b)"/><circle r="29" fill="#050609"/>`, ' phase--nuit');
+};
+export const soireeEnQuatre = (match, textes) => {
+  const f = textes.filDuSoir;
+  const dansLaJournee = match.heureConfirmee && heureDuJour(match.debut) < 17;
+  const [a, b] = [match.domicile, match.exterieur].map(encreDuClub);
+  const dessins = [
+    deuxDisques(a, b, 27, 14),
+    deuxDisques(a, b, 11, 6),
+    eclipse(lueurDe(match.domicile) ?? SANS_COULEUR, lueurDe(match.exterieur) ?? SANS_COULEUR),
+    galet(encreDuMatch(match, { petit: true }), { classe: 'phase phase--carton' }),
+  ];
+  const pas = (quand, heure, { titre, texte }, dessin, classe = '') => `<li${classe ? ` class="${classe}"` : ''}><span class="soir__h${heure ? '' : ' soir__h--mot'}">${e(quand)}</span>${dessin}<p><strong>${e(titre)}</strong> ${e(texte)}</p></li>`;
+  const heureOuMot = (instant, mot) => (match.heureConfirmee ? [heureDeParis(instant), true] : [mot, false]);
+  return `<section class="chap regarder-section fil-soir" aria-labelledby="titre-fil">
+<h2 id="titre-fil">${e(dansLaJournee ? f.titreJour : f.titre)}</h2>
+<p class="chap__intro">${e(dansLaJournee ? f.chapeauJour : f.chapeau)}</p>
+<ol class="soir">
+${pas(f.avant.mot, false, f.avant, dessins[0])}
+${pas(...heureOuMot(match.debut - HEURE_MS, f.rappel.mot), f.rappel, dessins[1])}
+${pas(...heureOuMot(match.debut, f.envoi.mot), f.envoi, dessins[2], 'soir__envoi')}
+${pas(f.apres.mot, false, f.apres, dessins[3])}
+</ol>
+</section>`;
+};
+
+// ---------- Les bars, ou leur absence dite simplement ----------
+
+// Les lignes du patron (« Ton bar diffuse ce match ? ») : une ligne réglée par geste. « Imprimer l’affiche de ce match » est un bouton
+// (partage.js, deux-encres.css) : sans script, il n’est pas là.
+const lignesDuPatron = (textes, { ceMatch, guide = ceMatch }) => `<div class="patron">
+${sommaire([
+    ceMatch ? ['/pour-les-bars.html', textes.match.ajouteLeGratuitement, textes.match.tonBarDiffuse] : ['/pour-les-bars.html#proposer', textes.match.proposerMonBar, textes.match.tuTiensUnBar],
+    ceMatch && `<button class="geste" type="button" data-imprimer>${e(textes.match.imprimer)}</button>`,
+    guide && ['/trouver-un-bar-qui-diffuse-le-match.html', capitale(textes.premiersBars.guide), textes.premiersBars.enAttendant.replace(/\s*:$/, '')],
+  ])}
+</div>`;
+// Aucun bar pour ce match : la phrase et la liste d’attente ; les lignes du patron (à l’ordinateur, au pied de la page de gauche, sous
+// le match et son affiche) ; puis Paris, éteint, sur les deux pages.
+const sansBar = (match, { donnees, marque, textes }) => {
+  const p = textes.premiersBars;
+  const ceMatch = !match.statut;
+  const aucun = donnees.bars.length === 0;
+  return `<section class="regarder-section sur-deux-pages${aucun ? ' regarder-premiers' : ''}" aria-labelledby="titre-premiers">
+${pageDeLaFeuille(`<div class="chap">
+<h2 id="titre-premiers">${e(ceMatch || !aucun ? p.titreMatch : p.titre)}</h2>
+<p class="chap__intro">${e(aucun ? p.match : p.ailleurs)}</p>
+${appelSurPlace(marque, textes, { bars: donnees.bars, sansBar: true, id: 'appli' })}
+</div>`)}
+${lignesDuPatron(textes, { ceMatch })}${ceMatch ? `\n${surLesDeuxPages(planDeCarton({ legende: p.plan }))}` : ''}
+</section>`;
+};
+// Des bars l’annoncent : leur nombre et Paris, leurs arrondissements allumés ; puis chacun, sa rue, ce qu’il dit de lui, son offre ;
+// et les lignes du patron. La ville qui en a le plus d’abord, comme dans leur nombre.
+const combien = ({ quartiers }) => quartiers.reduce((n, q) => n + q.elements.length, 0);
+const avecLesBars = (match, { marque, textes, soirees, groupes, compteDesBars }) => {
+  const allumes = match.statut ? [] : soirees.filter((s) => s.bar.ville.cle === 'paris' && s.bar.arrondissement).map((s) => s.bar.arrondissement.numero);
+  const villes = groupes.map(({ ville, quartiers }) => `${titreDeLaVille(ville)}\n<div class="lieux">\n${lieux(quartiers, (s, niveau) => carteDuBar(s.bar, textes, { soiree: s, niveau, rue: true }))}\n</div>`).join('\n');
+  return `<section class="regarder-section sur-deux-pages" aria-labelledby="titre-bars">
+${pageDeLaFeuille(`<div class="chap">
+<h2 id="titre-bars">${e(textes.match.titreBars)}</h2>
+<p class="regarder-compte">${compteDesBars}</p>${allumes.length ? `\n${planDeCarton({ allumes, legende: textes.premiersBars.planAllume })}` : ''}
+</div>`)}
+${surLesDeuxPages(`<div class="chap les-bars">\n${villes}${marque.appli?.ouverte ? `\n<p class="regarder-note">${e(textes.places)}</p>` : ''}\n</div>`)}
+${lignesDuPatron(textes, { ceMatch: !match.statut, guide: false })}
+</section>`;
+};
+
+// ---------- La suite ----------
+
+// Les matchs qui ont leur page : leur petite affiche, qui y mène. Les suivants, plus loin : une ligne du programme, sans lien.
+const AFFICHES_MAX = 4;
+const LIGNES_MAX = 6;
+const prochainsMatchs = (match, { prochains, aUnePage, statutDuMatch, clubsSuivis, textes }) => {
+  const t = textes.match;
+  const suivis = [match.domicile, match.exterieur].filter((c) => clubsSuivis.has(c.cle));
+  const clubs = suivis.length
+    ? `<span>${e(TEXTES_AGENDA.match.suis)}</span> ${suivis.map((c) => `<a href="${CHEMIN_AGENDA}#${ancreDuClub(c.cle)}">${insigne(c, { taille: TAILLES.liste, fond: 'light' })}${e(c.court)}</a>`).join(' ')}`
+    : `<a href="${CHEMIN_AGENDA}">${e(TEXTES_AGENDA.lien)}</a>`;
+  const montres = prochains.slice(0, LIGNES_MAX);
+  const affiches = montres.filter((m) => aUnePage(m) && !m.statut).slice(0, AFFICHES_MAX);
+  const reste = montres.filter((m) => !affiches.includes(m));
+  const mur = affiches.length ? `<ul class="mur">
+${affiches.map((m) => `<li><a href="${cheminDuMatch(m)}">${afficheDuMatch(m, { classe: 'belle--petite' })}<span class="mur__quand"><time datetime="${debutDe(m)}">${e(capitale(jourEtHeure(m, t)))}</time> <span>${e(m.competition)}</span></span></a></li>`).join('\n')}
+</ul>\n` : '';
+  return `<section class="chap regarder-section prochains${affiches.length && reste.length ? ' prochains--deux' : ''}" aria-labelledby="titre-prochains">
+<h2 id="titre-prochains">${e(t.prochains.replace('{clubs}', `${match.domicile.court} et ${match.exterieur.court}`))}</h2>
+${mur}${reste.length ? `${rangs(reste.map((m) => rangDuMatch(m, { avecPage: aUnePage(m), suite: statutDuMatch(m) })))}\n` : ''}${montres.length ? '' : `<p class="chap__intro">${e(t.aucunProchain)}</p>\n`}<p class="regarder-agenda__clubs">${clubs}</p>
+</section>`;
+};
+
+// ---------- La page ----------
+
+// contexte : ce que pages.mjs sait déjà (les soirées, les prochains matchs, les renvois, le fil…).
+export const corpsDuMatch = (match, recu) => {
+  const { textes, marque, fil, liens, vivant, passe, deplace, maintenant, soirees, groupes } = recu;
+  const t = textes.match;
+  const etat = passe ? 'passe' : !vivant ? 'disparu' : match.statut ?? (match.debut <= maintenant && match.debut + DUREE_MATCH_MS > maintenant ? 'commence' : 'avenir');
+  const suivant = deplace ?? recu.prochains[0];
+  const parVille = [...groupes].sort((a, b) => combien(b) - combien(a));
+  const contexte = { ...recu, t, etat, suivant, groupes: parVille, action: actionDuJour(marque), villes: parVille.map((g) => g.ville.nom) };
+  if (passe || !vivant) {
+    const suite = suivant
+      ? `<p class="chap__intro">${e(deplace ? t.deplace : t.passeSuite)}</p>\n${rangs([rangDuMatch(suivant, { avecPage: contexte.aUnePage(suivant), suite: contexte.statutDuMatch(suivant) })])}`
+      : `<p class="chap__intro">${e(t.passeSansSuite)}</p>`;
+    return `${sceneDuSouvenir(match, contexte)}\n${feuille({
+      fil,
+      pages: [`<section class="chap regarder-section regarder-passe" aria-labelledby="titre-passe">
+<h2 id="titre-passe">${e(passe ? t.passe : t.plusAnnonce)}</h2>
+${suite}
+</section>
+${sommaire([...liens, ['/matchs/', textes.fil.matchs]])}`],
+    })}`;
+  }
+  const soiree = surLesDeuxPages(match.statut ? commentCaMarche(textes, marque) : soireeEnQuatre(match, textes));
+  const premiere = pageDeLaFeuille(leMatch(match, contexte));
+  const renvois = surLesDeuxPages(sommaire(liens));
+  const prochains = prochainsMatchs(match, contexte);
+  const corps = soirees.length
+    ? [premiere, avecLesBars(match, contexte), soiree, pageDeLaFeuille(`<div class="chap">\n${appelSurPlace(marque, textes, { bars: contexte.donnees.bars, id: 'appli' })}\n</div>`), pageDeLaFeuille(prochains), renvois]
+    : [premiere, sansBar(match, contexte), soiree, surLesDeuxPages(prochains), renvois];
+  return `${sceneDeLAffiche(match, contexte)}\n${feuille({ fil, corps: corps.join('\n') })}`;
+};

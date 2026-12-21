@@ -7,6 +7,10 @@
    et le script partent ensemble, et le script n’attend pas la feuille : le formulaire au repos a toutes ses règles
    dans le style de la page (sa grille, ses marges, le bord de ses champs), il s’affiche donc tel quel.
 
+   En attendant sa feuille, la suite de la page (tout, sauf le premier écran et le formulaire) garde sa place sans se
+   montrer (data-attente aussi) : qui descend avant elle ne voit rien sauter. Elle paraît avec la feuille, ou sans elle
+   si le réseau la perd, au plus tard SANS_FEUILLE_MS après.
+
    Arrivé sur une ancre (#proposer depuis une affiche, ou un lien partagé), on n’attend pas le premier affichage : la
    feuille et le script partent aussitôt. Un navigateur qui ne dit pas quand il affiche (sans PerformanceObserver
    « paint », ou qui le refuse) fait pareil ; s’il le promet sans jamais le dire, la suite part au bout de
@@ -44,6 +48,7 @@
   var ATTENTE_MS = 12000;
   // Le premier affichage arrive bien avant sur la page normale : ce délai ne joue que s’il n’est jamais signalé.
   var SANS_AFFICHAGE_MS = 3000;
+  var SANS_FEUILLE_MS = 4000;
   var demandee = false;
 
   var formulaire = document.getElementById("demande");
@@ -60,6 +65,11 @@
     if (secours) secours.hidden = false;
   }
 
+  var page = document.getElementById("contenu");
+  function montrerLaSuite() { page.removeAttribute("data-attente"); }
+  page.setAttribute("data-attente", "");
+  window.setTimeout(montrerLaSuite, SANS_FEUILLE_MS);
+
   if (formulaire) {
     formulaire.setAttribute("data-attente", "");
     formulaire.hidden = false;
@@ -73,6 +83,7 @@
     var feuille = document.createElement("link");
     feuille.rel = "stylesheet";
     feuille.href = FEUILLE;
+    feuille.onload = feuille.onerror = montrerLaSuite;
     document.head.appendChild(feuille);
     // « load » vient après l’exécution du script : si le formulaire est encore invisible, le script s’est arrêté.
     var script = document.createElement("script");

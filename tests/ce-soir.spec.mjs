@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { racine } from './outils/environnement.mjs';
 import { sansInsignes } from './outils/insignes.mjs';
-import { contenuDuScenario, PUBLIES_DU_SCENARIO } from './outils/site-genere.mjs';
+import { contenuDuScenario, PUBLIES_DU_SCENARIO, renduDesTests } from './outils/site-genere.mjs';
 import { chargerLeContenu } from '../generateur/contenu.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
 import { construire } from '../generateur/construire.mjs';
@@ -115,7 +115,7 @@ test('les données structurées : la page, son fil, la liste des matchs de ce so
   // Les soirées (Event) restent sur les pages des matchs et des bars : une page de liste n’en répète aucune.
   expect(deType(p, 'Event')).toEqual([]);
   expect(deType(p, 'SportsEvent')).toEqual([]);
-  expect(p.contenu.split('<body>')[0]).not.toMatch(/Pinte|Menu burger|offre/i);
+  expect(p.contenu.split(/<body[^>]*>/)[0]).not.toMatch(/Pinte|Menu burger|offre/i);
 });
 
 test('un jour sans vrai bar : noindex, les matchs du jour et les suivants vers leurs pages, les villes, la liste d’attente', async () => {
@@ -409,7 +409,7 @@ test('les places : seulement l’appli ouverte, quand les listes les donnent, à
   expect(carte(p, 'Le Comptoir du Canal')).not.toContain('regarder-carte__places');
   expect(carte(p, 'Le Café des Sports')).not.toContain('regarder-carte__places');
   // Aucun nombre dans la tête de la page ni dans ses données structurées : il change d’un passage à l’autre.
-  expect(p.contenu.split('<body>')[0]).not.toMatch(/places? à réserver|\b12 places\b/);
+  expect(p.contenu.split(/<body[^>]*>/)[0]).not.toMatch(/places? à réserver|\b12 places\b/);
   // L’appli fermée : aucun nombre, même donné par les listes.
   const fermee = await ceSoir({ source, maintenant: '2026-10-23T17:17:00Z' });
   expect(fermee.contenu).not.toContain('regarder-carte__places');
@@ -531,10 +531,10 @@ test('dans le navigateur : la phrase des places tient ses trois heures, puis lai
 });
 
 test('écrite : dans la liste blanche, au plan du site et à IndexNow seulement indexable, et sortie quand elle ne l’est plus', async () => {
-  for (const permis of ['ce-soir/index.html', 'ce-soir/partage.png']) expect(estPermis(permis), permis).toBe(true);
-  for (const refuse of ['ce-soir/autre.html', 'ce-soir/x/index.html', 'ce-soir/badge.svg', 'ce-soir/../index.html', 'ce-soir/x/partage.png']) expect(estPermis(refuse), refuse).toBe(false);
+  for (const permis of ['ce-soir/index.html', 'ce-soir/partage.jpg']) expect(estPermis(permis), permis).toBe(true);
+  for (const refuse of ['ce-soir/autre.html', 'ce-soir/x/index.html', 'ce-soir/badge.svg', 'ce-soir/../index.html', 'ce-soir/x/partage.jpg', 'ce-soir/partage.png']) expect(estPermis(refuse), refuse).toBe(false);
   const sortie = dossierVide();
-  const passer = (maintenant, avec) => construire({ source: `scenario:${SCENARIO}`, sortie, maintenant: Date.parse(maintenant), racine, contenu: avec });
+  const passer = async (maintenant, avec) => construire({ source: `scenario:${SCENARIO}`, sortie, maintenant: Date.parse(maintenant), racine, contenu: avec, rendu: await renduDesTests() });
   const plan = () => readFileSync(path.join(sortie, 'sitemap.xml'), 'utf8');
   const adresse = 'https://baromatch.fr/ce-soir/';
   const indexable = await passer(VENDREDI, contenu);

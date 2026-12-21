@@ -48,6 +48,36 @@ test('les mots disent une sélection et une demande d’être prévenu, pas une 
   await expect(page.locator('.pied a[href="/boutique.html"]')).toHaveText('Boutique');
 });
 
+// L’ambre marque l’action du visiteur, une fois par page (21 décembre 2026) : seul « Me prévenir à l’ouverture » est
+// ambre ; les six boutons des pièces et « Voir ma sélection » sont en verre ; la puce choisie est blanche au texte de nuit ;
+// le surtitre « La boutique » est gris ; les liens du texte (« confidentialité ») sont de sa couleur ; la vitrine d’une
+// pièce n’a plus de halo ambré.
+test('une seule action en ambre : la puce choisie blanche, les boutons des pièces en verre, le surtitre gris, sans halo', async ({ page }) => {
+  const AMBRE = 'rgb(255, 177, 61)';
+  const ambres = () => page.evaluate((ambre) => [...document.querySelectorAll('main *, #panier *')]
+    .filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden')
+    .filter((e) => { const s = getComputedStyle(e); return s.backgroundColor === ambre || s.borderTopColor === ambre || s.color === ambre; })
+    .map((e) => `${e.tagName.toLowerCase()}.${[...e.classList].join('.')}`), AMBRE);
+  await page.goto('/boutique.html');
+  await expect(page.locator('.boutique-produit__ajouter')).toHaveCount(6);
+  const tshirt = page.locator('article', { has: page.locator('#nom-tshirt-le-verre') });
+  await tshirt.locator('label', { hasText: /^M$/ }).click();
+  const puce = await tshirt.locator('.boutique-puce input:checked + span').first().evaluate((e) => [getComputedStyle(e).backgroundColor, getComputedStyle(e).color]);
+  expect(puce).toEqual(['rgb(247, 247, 249)', 'rgb(10, 11, 16)']);
+  for (const fond of await page.locator('.boutique-produit__ajouter').evaluateAll((l) => l.map((b) => getComputedStyle(b).backgroundColor))) expect(fond).not.toBe(AMBRE);
+  expect(await page.locator('.boutique-sur').evaluate((e) => getComputedStyle(e).color)).not.toBe(AMBRE);
+  for (const fond of await page.locator('.boutique-produit__vitrine').evaluateAll((l) => l.map((v) => getComputedStyle(v).backgroundImage))) expect(fond).not.toContain('radial-gradient');
+  // Rien d’ambre avant la sélection (le focus mis à part) ; la sélection ouverte, son seul bouton ambre est l’envoi.
+  await page.mouse.click(1, 1);
+  expect(await ambres()).toEqual([]);
+  await tshirt.locator('.boutique-produit__ajouter').click();
+  await page.locator('#barre-ouvrir').click();
+  await expect(page.locator('#panier')).toBeVisible();
+  await page.mouse.move(1, 1);
+  expect((await ambres()).filter((e) => !e.startsWith('button.panier__envoyer'))).toEqual([]);
+  expect(await page.locator('#panier-form button[type="submit"]').evaluate((b) => getComputedStyle(b).backgroundColor)).toBe(AMBRE);
+});
+
 test('les questions : la date et la livraison sans ambiguïté', async ({ page }) => {
   await page.goto('/boutique.html');
   const reponse = (question) => page.locator('.boutique-questions details', { has: page.locator('summary', { hasText: question }) }).locator('p');

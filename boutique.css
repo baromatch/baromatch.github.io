@@ -50,9 +50,7 @@
   display: grid;
   place-items: center;
   aspect-ratio: 1 / 1;
-  background:
-    radial-gradient(60% 55% at 50% 44%, rgba(255, 177, 61, 0.18), rgba(255, 177, 61, 0) 72%),
-    linear-gradient(180deg, #1E2130 0%, #12141C 100%);
+  background: linear-gradient(180deg, #1E2130 0%, #12141C 100%);
 }
 .boutique-produit__vitrine svg { width: 86%; height: auto; }
 
@@ -90,7 +88,8 @@
   font-size: 0.9375rem;
   font-weight: 600;
 }
-.boutique-puce input:checked + span { border-color: var(--ambre); background: rgba(255, 177, 61, 0.12); color: var(--texte); }
+.boutique-puce input:checked + span { border-color: var(--texte); background: var(--texte); color: var(--nuit); }
+@media not (forced-colors: active) { .boutique-puce input:checked + span .boutique-pastille { border-color: rgba(10, 11, 16, 0.5); } }
 .boutique-puce input:focus-visible + span { outline: 2px solid var(--ambre); outline-offset: 2px; }
 .boutique-pastille { width: 16px; height: 16px; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 50%; }
 /* En couleurs forcées (contraste élevé de Windows), le fond ambré de la puce choisie et la teinte des pastilles
@@ -240,3 +239,17 @@ html:has(body.avec-barre) { scroll-padding-bottom: calc(4rem + 48px); }
   cursor: pointer;
 }
 .panier__corriger:hover { color: var(--ambre); }
+
+/* L’ambre marque l’action du visiteur, une fois par page (21 décembre 2026) : « Me prévenir à l’ouverture », le bouton
+   qui envoie la sélection. Les boutons des pièces et de la barre sont en verre (le bouton second du site), la puce
+   choisie est blanche au texte de nuit (comme « Paris » à l’accueil), le surtitre est du gris des étiquettes, les liens
+   du texte sont de sa couleur, et la vitrine n’a plus de halo ambré. */
+.boutique-sur { color: var(--texte-discret); }
+/* Les liens du texte (« confidentialité ») : soulignés, de la couleur du texte, comme dans les pages au jour. */
+:is(main, .panier) a:not([class]) { color: var(--texte); }
+:is(main, .panier) a:not([class]):hover { color: var(--goutte); }
+.boutique-produit__ajouter, .boutique-barre__bouton { background: var(--verre-fort); color: var(--texte); box-shadow: inset 0 0 0 1px var(--verre-bord-fort); }
+.boutique-produit__ajouter:hover, .boutique-barre__bouton:hover { background: rgba(255, 255, 255, 0.15); color: var(--texte); }
+@media (forced-colors: active) {
+  .boutique-produit__ajouter, .boutique-barre__bouton { border: 1px solid ButtonText; }
+}

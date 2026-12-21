@@ -128,8 +128,8 @@
 .film3d.joue video, .film3d.vu video { opacity: 1; }
 
 
-/* Le premier écran finit dans la nuit : la table en ressort ici. */
-.soiree::before { content: ""; position: absolute; inset: 0 0 auto; height: 220px; z-index: 0; pointer-events: none; background: linear-gradient(var(--nuit), rgba(10, 11, 16, 0)); }
+/* Le premier écran finit dans la nuit : la table en ressort ici, sous la ville et l’horloge, et y retourne en bas. */
+.ciel::before { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--nuit), rgba(10, 11, 16, 0) 240px calc(100% - 130px), var(--nuit)); }
 .soiree > :not(.ciel) { position: relative; z-index: 1; }
 
 /* ---------- Vivant : le plan épinglé derrière le récit, qui s’allume au défilement ---------- */
@@ -164,6 +164,7 @@
   @supports (animation-timeline: view()) {
     .est-vivante .ciel__cam { animation: approche linear both; animation-timeline: --soiree; animation-range: contain 0% contain 100%; }
     .est-vivante .rai { animation: allume linear both; animation-timeline: --soiree; }
+    .est-vivante .ciel::before { animation: partir linear both; animation-timeline: --soiree; animation-range: contain 0% contain 6%; }
     .est-vivante .k0 { animation-range: contain 15.5% contain 17.5%; }
     .est-vivante .k1 { animation-range: contain 17% contain 18.4%; }
     .est-vivante .k2 { animation-range: contain 18.2% contain 19.6%; }
@@ -212,6 +213,7 @@
   }
 }
 @keyframes allume { from { opacity: 0; } }
+@keyframes partir { to { opacity: 0; } }
 @keyframes volet { from { transform: rotateX(-90deg); } }
 /* Au téléphone : la ville entière, éteinte, au-dessus de la feuille de 18:42 ; seule au milieu de l’écran quand elle s’allume ; puis
    on s’approche de ton bar. Elle dépasse des feuilles, posées devant elle. */

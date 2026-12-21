@@ -71,7 +71,8 @@
 .film3d__cadre img, .film3d__cadre video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
 .film3d__cadre video { opacity: 0; transition: opacity 0.3s linear; }
 .film3d.joue video, .film3d.vu video { opacity: 1; }
-.film3d__bas { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.film3d__bas { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 12px; margin-top: 10px; }
+.film3d__bas > span { flex: 1 1 11rem; }
 .film3d figcaption { font-size: 0.875rem; line-height: 1.4; color: var(--texte-doux-scene); }
 .film3d__bouton { flex: none; min-width: 44px; min-height: 44px; padding: 0 16px; border: 1.5px solid var(--trait-nuit); border-radius: 999px; background: var(--nuit); color: var(--texte); font: inherit; font-size: 0.9375rem; font-weight: 700; cursor: pointer; }
 .film3d__bouton[hidden] { display: none; }

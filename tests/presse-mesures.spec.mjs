@@ -470,6 +470,11 @@ test('l’adresse suit la page à l’ordinateur ; au téléphone, une seule ban
     const fixes = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => getComputedStyle(e).position === 'fixed' && e.checkVisibility() && e.getBoundingClientRect().height > 30).map((e) => e.className.split(' ')[0]));
     expect(fixes.filter((c) => !/^menu/.test(c)), `${largeur} px`).toEqual([]);
     if (largeur === 1440) await expect(page.locator('.feuille__tete a').last()).toBeInViewport({ ratio: 1 });
-    else expect(await page.locator('.feuille__tete').last().evaluate((t) => getComputedStyle(t).position)).not.toBe('sticky');
+    else {
+      expect(await page.locator('.feuille__tete').last().evaluate((t) => getComputedStyle(t).position)).not.toBe('sticky');
+      // Au bas de la page, le menu reste devant le pied, et se touche (l’en-tête, sur la nuit, passait dessous).
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight - innerHeight - 300));
+      await expect.poll(() => page.evaluate(() => document.elementFromPoint(60, innerHeight - 20)?.className)).toBe('menu__lien');
+    }
   }
 });

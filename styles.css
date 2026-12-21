@@ -140,6 +140,10 @@ a:hover{ color: var(--goutte); }
 .entete__logo{ width: 156px; }
 }
 .entete__logo svg{ width: 100%; height: auto; }
+.entete__logo{ display: flex; align-items: center; min-height: 70px; }
+@media (min-width: 60em) {
+.entete__logo{ min-height: 74px; }
+}
 .menu{ flex: 1 0 100%; order: 2; min-width: 0; }
 .menu__liste, .menu__matchs{ display: flex; flex-wrap: wrap; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .menu__liste{ padding: 0; box-shadow: inset 0 -1px 0 var(--trait); }
@@ -526,7 +530,7 @@ a:hover{ color: var(--goutte); }
 @media screen and (min-width: 22.5em) and (max-width: 44.99em) {
 :root{ --seuil: calc(6.71vw - 5.5px); --bandeau: clamp(max(44px, 1.2rem + 18px), 44px + (1rem - var(--seuil)) * 1000, max(108px, 11.5rem - 262px)); }
 .entete{ row-gap: 6px; padding-top: 12px; padding-bottom: 0; }
-.entete__logo{ padding: 12px 0 9px; margin: -12px 0 -6px; }
+.entete__logo{ min-height: 65px; padding: 12px 0 9px; margin: -12px 0 -6px; }
 /* « Préviens-moi » a son milieu à la hauteur de celui du logo ; la hauteur de l’en-tête ne bouge pas. */
 .entete__attente{ margin-block: -1.5px 4.5px; }
 .menu{ min-height: var(--bandeau); }
@@ -536,7 +540,7 @@ a:hover{ color: var(--goutte); }
 }
 @media screen and (max-width: 22.49em) {
 .entete{ padding-top: 12px; padding-bottom: 0; }
-.entete__logo{ padding-top: 12px; margin-top: -12px; }
+.entete__logo{ min-height: 69px; padding-top: 12px; margin-top: -12px; }
 .menu__liste > li, .menu__matchs > li{ flex: 1 1 calc(50% - 1px); }
 .menu__liste > .menu__groupe{ flex-basis: 100%; }
 }

@@ -939,11 +939,11 @@ test.describe('les pages', () => {
     expect(soireeDe('Le Havre – PSG')).toMatch(new RegExp(` · ${annule}</small>[\\s\\S]*<a href="/bar/le-comptoir-du-canal-paris-10/`));
     expect(soireeDe('PSG – Barça')).not.toMatch(/Match reporté|Match annulé/);
     // La page du bar : la soirée, sous son jour et sa compétition.
-    const soireeDe = (chemin, id) => page(chemin).split(`id="${id}"`)[1].split('</li>')[0];
-    const duZinc = soireeDe('/bar/le-zinc-des-amis-paris-11/', 'soiree-psg-ol-2026-10-25');
+    const soireeDuBar = (chemin, id) => page(chemin).split(`id="${id}"`)[1].split('</li>')[0];
+    const duZinc = soireeDuBar('/bar/le-zinc-des-amis-paris-11/', 'soiree-psg-ol-2026-10-25');
     expect(duZinc).toContain('<p class="soiree__quand"><time datetime="2026-10-25T20:45:00+01:00"><span class="soiree__jour">Dimanche 25 octobre</span> <span class="soiree__heure">20:45</span></time></p>');
     expect(duZinc).toContain(`<p class="regarder-carte__lieu">Ligue 1 · ${reporte}</p>`);
-    expect(soireeDe('/bar/le-comptoir-du-canal-paris-10/', 'soiree-le-havre-psg-2026-10-30')).toContain(`<p class="regarder-carte__lieu">Ligue 1 · ${annule}</p>`);
+    expect(soireeDuBar('/bar/le-comptoir-du-canal-paris-10/', 'soiree-le-havre-psg-2026-10-30')).toContain(`<p class="regarder-carte__lieu">Ligue 1 · ${annule}</p>`);
     // « PSG et Barça : leurs prochains matchs », et en anglais « What’s next ».
     const prochains = page('/matchs/psg-barca-2026-10-24/').split('id="titre-prochains"')[1].split('</section>')[0];
     expect(ligneDe(prochains, '>PSG – OL</a>')).toContain(` · Ligue 1 · ${reporte}</span></li>`);

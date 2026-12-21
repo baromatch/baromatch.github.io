@@ -101,6 +101,15 @@ test('à propos : ce qu’est Baromatch avec les mots de marque.json, où il en 
 test('à propos : le mot du fondateur, mot pour mot, signé, tout de suite après la porte', async ({ page }) => {
   await page.goto(A_PROPOS);
   await expect(page.locator('main > .porte + .feuille > section:first-child > h2:first-child')).toHaveAttribute('id', 'mot-du-fondateur');
+  // Sa question en grand, la suite dans la police de lecture (23 décembre 2026 : dix lignes serrées et grasses, « les mots qui devraient
+  // me convaincre sont les plus durs à lire ») : 20 sur 30 au téléphone, 24 sur 36 à l’ordinateur.
+  const enGrand = page.locator('.apropos__mot > .manchette');
+  expect(normaliser(await enGrand.textContent())).toBe('Baromatch est né d’une question simple : où voir le match ce soir, et est-ce qu’il reste de la place ?');
+  for (const [largeur, taille, ligne] of [[390, '20px', '30px'], [1440, '24px', '36px']]) {
+    await page.setViewportSize({ width: largeur, height: 900 });
+    expect(await page.locator('.apropos__mot').evaluate((e) => { const s = getComputedStyle(e); return [s.fontSize, s.lineHeight, s.fontStretch]; }), `${largeur} px`).toEqual([taille, ligne, '100%']);
+    expect(await enGrand.evaluate((e) => parseFloat(getComputedStyle(e).fontSize)), `${largeur} px`).toBeGreaterThan(30);
+  }
   // Une personne, vraie, sans un chiffre.
   expect(await page.locator('.apropos__citation').textContent()).not.toMatch(/\d/);
   const mot = page.locator('#mot-du-fondateur + figure');

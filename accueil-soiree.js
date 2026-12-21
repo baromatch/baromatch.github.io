@@ -123,7 +123,8 @@ films.forEach((film) => {
     films.forEach((autre) => { if (autre !== film) arreter(autre); });
     film.classList.add('joue');
     dire('Pause');
-    video.play().catch(() => { if (!video.played.length) { film.classList.remove('joue'); dire('Lire le film'); } });
+    // Le navigateur refuse de le lancer seul : son image fixe reste. (Arrêté par nous avant sa première image : « Lecture » reste.)
+    video.play().catch((e) => { if (e.name !== 'AbortError') { film.classList.remove('joue'); dire('Lire le film'); } });
   };
   bouton.hidden = false;
   bouton.addEventListener('click', () => {

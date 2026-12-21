@@ -26,48 +26,50 @@ if (premier) {
   }
 }
 
-// Le sous-bock du soir : le prochain coup d’envoi que le robot a écrit dans le tableau (ses disques, son heure, son nom,
-// ses deux couleurs), imprimé sur le carton et posé sur celui de la marque. Une fois, après le premier affichage ; posé
-// d’emblée en mouvement réduit et en économie de données. Le match fini, le carton de la marque reste seul.
+// Le sous-bock du soir : le prochain coup d’envoi que le robot a écrit dans le tableau (ses disques, son heure, son nom, les
+// couleurs de son tour), imprimé sur le carton et posé sur celui de la marque ; il mène à la page du match. Une fois, après le
+// premier affichage ; posé d’emblée en mouvement réduit et en économie de données. Le match fini, le carton de la marque reste seul.
 const soir = $('[data-sb-soir]');
 const ligne = $('[data-tableau] a.match');
 if (soir && premier && ligne && Date.now() < Date.parse(premier.dataset.fin)) {
   const quand = ligne.querySelector('time');
   const disques = ligne.querySelectorAll('use');
   const nom = ligne.querySelector('.match__nom').textContent;
-  const places = soir.querySelectorAll('use');
-  if (disques.length === 2) disques.forEach((d, i) => places[i].setAttribute('href', d.getAttribute('href')));
-  else soir.classList.add('sb--sans-disque');
+  if (disques.length === 2) soir.querySelectorAll('[data-d]').forEach((d, i) => d.setAttribute('href', disques[i].getAttribute('href')));
+  else soir.classList.add('galet--sans-disque');
+  const tour = premier.dataset.tour?.split(' ') ?? [];
+  if (tour.length === 4) soir.querySelectorAll('[data-t]').forEach((t, i) => t.setAttribute('stroke', tour[i]));
   $('[data-h]', soir).textContent = quand.textContent;
-  const mot = $('[data-n]', soir);
-  mot.textContent = nom;
-  if (nom.length > 19) { mot.setAttribute('textLength', '150'); mot.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
-  $('textPath', soir).textContent = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(quand.dateTime));
-  [['.sb__a', '#halo-a stop'], ['.sb__b', '#halo-b stop']].forEach(([moitie, halo]) => {
-    const couleur = $(halo)?.getAttribute('stop-color');
-    if (couleur && $('#halo-b stop')) $(moitie, soir).setAttribute('fill', couleur);
+  // Un nom long passe sur deux lignes, un club par ligne.
+  const lignes = nom.length > 19 ? nom.split(' – ') : [nom];
+  soir.querySelectorAll('[data-n]').forEach((t, i) => {
+    t.textContent = lignes[i] ?? '';
+    if (t.textContent.length > 17) { t.setAttribute('textLength', 132); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
   });
-  const poser = () => { if (!calme && !econome) soir.classList.add('sb--pose'); soir.hidden = false; };
+  $('textPath', soir).textContent = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(quand.dateTime));
+  soir.href = ligne.href;
+  // Posé, il ne garde rien de sa chute : la pile suit la lampe sans retard.
+  soir.addEventListener('animationend', () => soir.classList.remove('galet--pose'), { once: true });
+  const poser = () => { if (!calme && !econome) soir.classList.add('galet--pose'); soir.hidden = false; };
   if (document.readyState === 'complete') poser(); else addEventListener('load', poser, { once: true });
 }
-// La pile penche sous le pointeur, et sa lumière glisse : un objet, pas une image. Souris seulement, jamais en mouvement réduit.
-const pile = $('[data-pile]');
-if (pile && !calme && matchMedia('(hover: hover) and (pointer: fine)').matches) {
-  const zone = $('[data-ici]');
+// La lampe suit la main : la lueur glisse sur le carton, l’ombre part de l’autre côté (accueil-nuit.css, --lx et --ly). Elle
+// rejoint la souris en douceur, puis tout s’arrête. Souris seulement, jamais en mouvement réduit.
+const zone = $('[data-ici]');
+if (zone && !calme && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  const lampe = { x: 0, y: 0 }, main = { x: 0, y: 0 };
   let image = 0;
-  zone.addEventListener('pointermove', (e) => {
-    cancelAnimationFrame(image);
-    image = requestAnimationFrame(() => {
-      const r = pile.getBoundingClientRect();
-      const x = Math.max(-1, Math.min(1, (e.clientX - r.left - r.width / 2) / innerWidth * 2));
-      const y = Math.max(-1, Math.min(1, (e.clientY - r.top - r.height / 2) / innerHeight * 2));
-      pile.style.setProperty('--ry', `${(x * 16).toFixed(1)}deg`);
-      pile.style.setProperty('--rx', `${(-y * 14).toFixed(1)}deg`);
-      pile.style.setProperty('--lx', `${(x * 22).toFixed(1)}%`);
-      pile.style.setProperty('--ly', `${(y * 22).toFixed(1)}%`);
-    });
-  });
-  zone.addEventListener('pointerleave', () => ['--rx', '--ry', '--lx', '--ly'].forEach((p) => pile.style.removeProperty(p)));
+  const suivre = () => {
+    image = 0;
+    for (const axe of ['x', 'y']) {
+      lampe[axe] += (main[axe] - lampe[axe]) * 0.14;
+      zone.style.setProperty(`--l${axe}`, lampe[axe].toFixed(3));
+    }
+    if (Math.abs(main.x - lampe.x) + Math.abs(main.y - lampe.y) > 0.004) image = requestAnimationFrame(suivre);
+  };
+  const viser = (x, y) => { main.x = x; main.y = y; image ||= requestAnimationFrame(suivre); };
+  zone.addEventListener('pointermove', (e) => viser(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1));
+  zone.addEventListener('pointerleave', () => viser(0, 0));
 }
 
 // « Ta soirée, heure par heure » : sa feuille et son script arrivent après le premier affichage (ce que le récit

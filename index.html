@@ -18,6 +18,8 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/img/carton/table.avif" as="image" type="image/avif">
+<link rel="preload" href="/img/carton/carton.avif" as="image" type="image/avif">
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/accueil-nuit.css">
 <noscript><link rel="stylesheet" href="/accueil-soiree.css"></noscript>
@@ -27,13 +29,13 @@
 <meta property="og:title" content="Baromatch — Trouve un bar qui diffuse ton match, à Paris">
 <meta property="og:description" content="Ton match passe où ce soir ? Baromatch, l’appli gratuite qui te trouve un bar qui le passe, à Paris. En test sur iPhone et Android.">
 <meta property="og:url" content="https://baromatch.fr/">
-<meta property="og:image" content="https://baromatch.fr/img/og-image.jpg">
+<meta property="og:image" content="https://baromatch.fr/img/og-image.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Le verre de lumière de Baromatch et la phrase : Ton match. Ton bar. Ce soir.">
+<meta property="og:image:alt" content="Une table de bois sous une lampe : « Ton match passe où ce soir ? Ici. », et un grand sous-bock de carton imprimé « Ton match. Ton bar. Ce soir. »">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@baromatchapp">
-<meta name="twitter:image" content="https://baromatch.fr/img/og-image.jpg">
+<meta name="twitter:image" content="https://baromatch.fr/img/og-image.jpg?v=2">
 <script type="application/ld+json">{
 "@context": "https://schema.org",
 "@graph": [
@@ -102,12 +104,13 @@
 <!-- entete:fin -->
 
 <main id="contenu">
-<!-- Le premier écran : la question, la réponse, et l’objet de la marque. Le sous-bock du dessus prend, après le premier
-     affichage, le prochain coup d’envoi que le robot a écrit dessous (accueil-nuit.js) ; sans script, celui de la marque.
-     La pile est dessinée par generateur/accueil-objets.mjs (« npm run cadre »). -->
+<!-- Le premier écran : l’affiche de l’image de partage. La question, la réponse, et le sous-bock posé sur la table (au
+     téléphone comme à l’ordinateur, il est le point du « i » de « Ici. »). Celui du dessus prend, après le premier affichage,
+     le prochain coup d’envoi que le robot a écrit dessous (accueil-nuit.js) ; sans script, celui de la marque reste seul.
+     Leur encre est dessinée par generateur/accueil-objets.mjs (« npm run cadre »). -->
 <section class="ici" aria-labelledby="titre" data-ici>
 <h1 class="ici__titre" id="titre"><span class="ici__question">Ton match passe où ce soir&nbsp;?</span> <span class="ici__reponse">Ici.</span> <span class="ici__objet" aria-hidden="true"><!-- objets:pile:debut -->
-<span class="pile" data-pile><span class="sb sb--marque"><span class="sb__carton"><svg class="sb__dessin" viewBox="0 0 200 200" width="200" height="200" aria-hidden="true" focusable="false"><path class="sb__a" d="M100 0A100 100 0 0 0 100 200Z" fill="#D2C5A8"/><path class="sb__b" d="M100 0A100 100 0 0 1 100 200Z" fill="#D2C5A8"/><circle cx="100" cy="100" r="93" fill="#E9DFC8"/><circle cx="100" cy="100" r="90" fill="none" stroke="#F3EBD9" stroke-width="3"/><circle cx="100" cy="100" r="88" fill="none" stroke="#D2C5A8"/><defs><path id="sb-ici-h" d="M25 100A75 75 0 0 1 175 100"/><path id="sb-ici-b" d="M17 100A83 83 0 0 0 183 100"/></defs><text class="sb__bord"><textPath href="#sb-ici-h" startOffset="50%" text-anchor="middle">Baromatch</textPath></text><text class="sb__bord"><textPath href="#sb-ici-b" startOffset="50%" text-anchor="middle">baromatch.fr</textPath></text></svg></span></span><span class="sb sb--match" data-sb-soir hidden><span class="sb__carton"><svg class="sb__dessin" viewBox="0 0 200 200" width="200" height="200" aria-hidden="true" focusable="false"><path class="sb__a" d="M100 0A100 100 0 0 0 100 200Z" fill="#D2C5A8"/><path class="sb__b" d="M100 0A100 100 0 0 1 100 200Z" fill="#D2C5A8"/><circle cx="100" cy="100" r="93" fill="#E9DFC8"/><circle cx="100" cy="100" r="90" fill="none" stroke="#F3EBD9" stroke-width="3"/><circle cx="100" cy="100" r="88" fill="none" stroke="#D2C5A8"/><defs><path id="sb-soir-h" d="M25 100A75 75 0 0 1 175 100"/><path id="sb-soir-b" d="M17 100A83 83 0 0 0 183 100"/></defs><text class="sb__bord"><textPath href="#sb-soir-h" startOffset="50%" text-anchor="middle">·</textPath></text><text class="sb__bord"><textPath href="#sb-soir-b" startOffset="50%" text-anchor="middle">Baromatch</textPath></text><use data-d x="46" y="34" width="52" height="52"/><use data-d x="102" y="34" width="52" height="52"/><text class="sb__heure" x="100" y="117" text-anchor="middle" data-h></text><text class="sb__nom" x="100" y="137" text-anchor="middle" data-n></text></svg></span></span></span>
+<span class="pile" data-pile><span class="galet galet--marque"><svg class="encre" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><defs><path id="sb-ici-h" d="M23 100A77 77 0 0 1 177 100"/><path id="sb-ici-b" d="M15 100A85 85 0 0 0 185 100"/></defs><g fill="none" stroke="#14151F"><circle cx="100" cy="100" r="95.5" stroke-width="1.1"/><circle cx="100" cy="100" r="92.6" stroke-width=".35"/></g><text class="sb__mot" x="100" y="82" text-anchor="middle">Ton match.</text><text class="sb__mot" x="100" y="114" text-anchor="middle">Ton bar.</text><text class="sb__mot" x="100" y="146" text-anchor="middle">Ce soir.</text><text class="sb__bord"><textPath href="#sb-ici-h" startOffset="50%" text-anchor="middle">Baromatch</textPath></text><text class="sb__bord"><textPath href="#sb-ici-b" startOffset="50%" text-anchor="middle">baromatch.fr</textPath></text></svg><i class="galet__lueur"></i></span><a class="galet galet--soir" data-sb-soir tabindex="-1" hidden><svg class="encre" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><defs><path id="sb-soir-h" d="M23 100A77 77 0 0 1 177 100"/><path id="sb-soir-b" d="M15 100A85 85 0 0 0 185 100"/></defs><g fill="none" stroke-width="7.6"><path data-t d="M100 3.8A96.2 96.2 0 0 0 100 196.2"/><path data-t d="M100 3.8A96.2 96.2 0 0 0 100 196.2" pathLength="100" stroke-dasharray="30 9 11 9 41"/><path data-t d="M100 3.8A96.2 96.2 0 0 1 100 196.2"/><path data-t d="M100 3.8A96.2 96.2 0 0 1 100 196.2" pathLength="100" stroke-dasharray="30 9 11 9 41"/></g><circle cx="100" cy="100" r="89" fill="none" stroke="#BBA77E" stroke-width=".8"/><use data-d x="40" y="33" width="58" height="58"/><use data-d x="102" y="33" width="58" height="58"/><text class="sb__heure" x="100" y="124" text-anchor="middle" data-h></text><text class="sb__nom" x="100" y="143" text-anchor="middle" data-n></text><text class="sb__nom" x="100" y="159" text-anchor="middle" data-n></text><text class="sb__bord"><textPath href="#sb-soir-h" startOffset="50%" text-anchor="middle">·</textPath></text><text class="sb__bord"><textPath href="#sb-soir-b" startOffset="50%" text-anchor="middle">Baromatch</textPath></text></svg><i class="galet__lueur"></i></a></span>
 <!-- objets:pile:fin --></span></h1>
 <p class="ici__phrase">À Paris, l’appli Baromatch te trouve un bar qui passe ton match et t’y garde une place.</p>
 <p class="ici__action"><a class="bouton" href="#attente">Me prévenir</a> <a class="trait" href="/pour-les-bars.html#proposer">Proposer mon bar</a></p>
@@ -125,7 +128,7 @@
 <div class="tableau__heure">
 <p class="visuellement-cache" data-dit>Prochain coup d’envoi : mardi 22 décembre à 21:00, heure de Paris. 1 match à 21:00.</p>
 <p class="volets" aria-hidden="true"><span class="volet"><b data-n="2">2</b></span><span class="volet"><b data-n="1">1</b></span><span class="volets__points"><i></i><i></i></span><span class="volet"><b data-n="0">0</b></span><span class="volet"><b data-n="0">0</b></span></p>
-<p class="tableau__reste" data-reste data-coup-d-envoi="2026-12-22T21:00:00+01:00" data-fin="2026-12-23T00:00:00+01:00" data-n="1">1 match à 21:00</p>
+<p class="tableau__reste" data-reste data-coup-d-envoi="2026-12-22T21:00:00+01:00" data-fin="2026-12-23T00:00:00+01:00" data-tour="#111111 #0B1560 #FFFFFF #87D8F7" data-n="1">1 match à 21:00</p>
 </div>
 <div class="tableau__matchs">
 <ul class="soir rangees rangees--meme-heure">

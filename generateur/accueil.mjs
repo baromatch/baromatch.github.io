@@ -128,6 +128,19 @@ const halos = (match) => {
   return `<svg class="tableau__halos" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs>${a ? degrade('halo-a', a) : ''}${b ? degrade('halo-b', b) : ''}</defs>${a ? '<ellipse class="tableau__halo tableau__halo--a" cx="2" cy="4" rx="44" ry="46" fill="url(#halo-a)"/>' : ''}${b ? '<ellipse class="tableau__halo tableau__halo--b" cx="98" cy="98" rx="46" ry="50" fill="url(#halo-b)"/>' : ''}</svg>`;
 };
 
+// Le tour du sous-bock du soir (accueil-nuit.js l’imprime sur le carton) : pour chaque club, sa seconde couleur puis sa
+// première ; pour une sélection, deux de ses bandes. Rien si l’un des deux n’a pas de couleur connue.
+const tourDuSousBock = (match) => {
+  const cotes = [match.domicile, match.exterieur].map((club) => {
+    const dessine = clubDessine(club);
+    if (!dessine) return null;
+    const { bandes, fiche } = dessinDe(dessine);
+    const [premiere, seconde] = bandes ? bandes.bands : [fiche.colours.primary, fiche.colours.secondary];
+    return [seconde ?? premiere, premiere];
+  });
+  return cotes.every(Boolean) ? ` data-tour="${e(cotes.flat().join(' '))}"` : '';
+};
+
 // L’heure en volets : chaque chiffre écrit en texte (le tableau se lit sans script) et dans data-n, que la feuille
 // de style (feuille.css) fait tomber une fois, de « – » au chiffre.
 const volets = (heure) => {
@@ -218,7 +231,7 @@ ${halos(premier)}
 <div class="tableau__heure">
 <p class="visuellement-cache" data-dit>${e(dit)}</p>
 ${volets(heure)}
-<p class="tableau__reste" data-reste data-coup-d-envoi="${isoDeParis(premier.debut)}" data-fin="${isoDeParis(dernier.debut + DUREE_MATCH_MS)}" data-n="${duJour.length}">${e(reste)}</p>
+<p class="tableau__reste" data-reste data-coup-d-envoi="${isoDeParis(premier.debut)}" data-fin="${isoDeParis(dernier.debut + DUREE_MATCH_MS)}"${tourDuSousBock(premier)} data-n="${duJour.length}">${e(reste)}</p>
 </div>
 <div class="tableau__matchs">
 <ul class="soir rangees${memeHeure ? ' rangees--meme-heure' : ''}">

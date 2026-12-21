@@ -43,50 +43,76 @@ body > .pied { position: relative; z-index: 2; }
 .trait { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .trait--fin { font-weight: 600; text-decoration-thickness: 1px; color: var(--texte-doux-scene); }
 
-/* 1. Le premier écran : la question, « Ici. », et le sous-bock posé à côté. */
-.ici { position: relative; isolation: isolate; padding: calc(max(10px, env(safe-area-inset-top)) + var(--tete, 109px) + 10px) var(--marge) 22px; background: radial-gradient(120% 60% at 88% 34%, rgba(255, 240, 214, 0.09), rgba(255, 240, 214, 0) 62%); }
-.ici__titre { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 6px; margin: 0; font-weight: 800; }
-.ici__question { grid-column: 1 / -1; display: block; max-width: 13em; font-size: clamp(1.375rem, 6.4vw, 2.25rem); line-height: 1.12; font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
-.ici__reponse { display: block; white-space: nowrap; font-size: clamp(84px, 30vw, 11rem); line-height: 0.9; letter-spacing: -0.055em; }
-.ici__objet { position: relative; display: block; width: min(52vw, 228px); aspect-ratio: 1; margin: -26px -14px 6px 0; }
-.ici__phrase { position: relative; margin: 4px 0 14px; max-width: 21em; font-size: 1.125rem; line-height: 1.36; font-weight: 500; text-wrap: pretty; }
-.ici__action { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin: 0 0 10px; }
-.ici__etat { margin: 0; font-size: 0.875rem; color: var(--texte-doux-scene); text-wrap: balance; }
-/* La pile : le sous-bock de la marque dessous, celui du soir dessus. Elle penche sous le pointeur (accueil-nuit.js). */
-.pile { position: absolute; inset: 0; display: block; perspective: 640px; }
-.pile .sb { position: absolute; inset: 3%; width: auto; transition: transform 0.25s ease-out; }
-.pile .sb--marque { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) rotate(5deg); }
-.pile .sb--match { transform: translate(-7%, -5%) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) rotate(-6deg); }
-.pile .sb--match[hidden] { display: none; }
-.pile .sb--match ~ .sb--marque, .pile:has(.sb--match:not([hidden])) .sb--marque { transform: translate(7%, 6%) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) rotate(7deg); }
-.sb--pose .sb__carton { animation: chute 0.78s 0.2s both; }
-/* L’épaisseur du carton, sur sa tranche. */
-.pile .sb__carton { box-shadow: 0 1px 0 #D2C5A8, 0 2px 0 #B5A886, 0 3px 0 #8F8265, 0 22px 34px -8px rgba(0, 0, 0, 0.75); }
-.sb--sans-disque use { display: none; }
-.sb--sans-disque text:not(.sb__bord) { transform: translateY(-22px); }
-/* Au défilement des 600 premiers pixels, la pile penche un peu vers le visiteur et sa lumière glisse sur le carton
-   (sans script ; jamais en mouvement réduit ; un navigateur qui ne lie pas l’animation au défilement la garde droite). */
-@supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .ici__objet { perspective: 900px; }
-    .pile { animation: pile-penche linear both; animation-timeline: scroll(root); animation-range: 0 600px; }
-    .pile .sb__carton::after { animation: pile-reflet linear both; animation-timeline: scroll(root); animation-range: 0 600px; }
-  }
+/* 1. Le premier écran : l’affiche, celle de l’image de partage. Une table de bois sous une lampe, la question, « Ici. » peint
+   en aussi grand que l’écran le permet, et le sous-bock du soir posé dessus : au téléphone, il est le point du « i ».
+   --f : la taille de « Ici. » (sa largeur, ou ce que la hauteur laisse aux mots et au tableau) ; --d : le rond du sous-bock. */
+.ici { --vh: 1vh; --f: min(74vw, max(32 * var(--vh), (100 * var(--vh) - 508px) / 1.245)); --d: calc(var(--f) * 0.7); position: relative; isolation: isolate; overflow: clip; padding: calc(max(10px, env(safe-area-inset-top)) + var(--tete, 109px) + 10px) var(--marge) 18px; }
+@supports (height: 1svh) { .ici { --vh: 1svh; } }
+/* La table : une photo ; la nuit la gagne en bas, où l’on lit. */
+.ici::before { content: ""; position: absolute; inset: 0 0 auto; z-index: -2; height: min(100%, 120 * var(--vh)); background: var(--nuit) url(/img/carton/table.webp) 39% 74% / auto 140% no-repeat; background-image: image-set(url(/img/carton/table.avif) type("image/avif"), url(/img/carton/table.webp) type("image/webp")); background-blend-mode: lighten; }
+.ici::after { content: ""; position: absolute; inset: 42% 0 0; z-index: -1; background: linear-gradient(rgba(10, 11, 16, 0), rgba(10, 11, 16, 0.86) 52%, var(--nuit) 96%); }
+.ici__titre { display: grid; height: calc(var(--f) * 1.245); margin: -14px 0 0; font-weight: 800; }
+.ici__titre > * { grid-area: 1 / 1; }
+.ici__question { align-self: start; justify-self: start; max-width: 4.9em; margin-top: 14px; font-size: max(1.0625rem, var(--f) * 0.104); font-variation-settings: "opsz" 48; line-height: 1.05; font-weight: 700; letter-spacing: -0.02em; }
+/* Sa ligne a la hauteur d’une capitale : le pied des lettres est le bas du bloc. */
+.ici__reponse { align-self: end; white-space: nowrap; margin-left: calc(var(--x, 0px) - 0.04em); font-size: var(--f); line-height: 0.66; letter-spacing: -0.03em; }
+.ici__objet { position: relative; align-self: start; width: calc(var(--d) / 0.834); aspect-ratio: 1; margin: calc(var(--d) * -0.0276) 0 0 calc(var(--x, 0px) + var(--f) * 0.7985 - var(--d) * 0.5995); }
+.ici__phrase { position: relative; margin: 13px 0 11px; max-width: 24em; font-size: 1.0625rem; line-height: 1.34; font-weight: 500; text-wrap: pretty; }
+.ici__action .bouton { min-width: 9.75rem; }
+.ici__action { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin: 0 0 8px; }
+.ici__etat { margin: 0; font-size: 0.8125rem; color: var(--texte-doux-scene); text-wrap: balance; }
+/* La pile : le sous-bock de la marque dessous, celui du soir dessus. Le carton est une photo (son rond : 8,3 % à gauche,
+   2,3 % en haut, 83,4 % de large) ; si elle ne vient pas, un rond de papier peint par la feuille, dessous, prend sa place.
+   L’encre se multiplie sur les fibres. */
+.pile { position: absolute; inset: 0; display: block; }
+.galet { --papier: radial-gradient(circle closest-side at 50% 44%, #E9DFC8 94%, transparent 94.6%), radial-gradient(circle closest-side at 50% 45.4%, #B5A886 90%, transparent 90.6%); position: absolute; inset: 0; display: block; isolation: isolate; background: url(/img/carton/carton.webp) 50% / 100% 100%, var(--papier); background-image: image-set(url(/img/carton/carton.avif) type("image/avif"), url(/img/carton/carton.webp) type("image/webp")), var(--papier); }
+.galet[hidden] { display: none; }
+.encre, .galet__lueur { position: absolute; left: 8.3%; top: 2.3%; width: 83.4%; height: auto; aspect-ratio: 1; border-radius: 50%; overflow: hidden; }
+.encre { mix-blend-mode: multiply; transform: rotate(-7deg); }
+.encre text { fill: #14151F; }
+.encre .sb__bord { font-size: 10px; letter-spacing: 2.2px; }
+.encre .sb__mot { font-size: 35.5px; font-stretch: 88%; font-variation-settings: "opsz" 96; letter-spacing: -1.35px; }
+.encre .sb__heure { font-size: 38px; font-stretch: 90%; letter-spacing: -1.4px; }
+.encre .sb__nom { font-size: 15px; letter-spacing: -0.2px; }
+.galet--sans-disque use { display: none; }
+.galet--sans-disque text:not(.sb__bord) { transform: translateY(-24px); }
+/* La lampe : en haut, un peu à gauche ; sa lueur sur le carton, l’ombre large de l’autre côté. Sous la souris, la lampe suit
+   la main (--lx et --ly, de -1 à 1 : accueil-nuit.js) : la lueur glisse, l’ombre part à l’opposé, la pile bouge d’un rien. */
+.galet__lueur { background: linear-gradient(156deg, rgba(40, 26, 8, 0) 50%, rgba(40, 26, 8, 0.26)); }
+.galet__lueur::before { content: ""; position: absolute; inset: -40%; background: radial-gradient(34% 31% at 41% 29%, rgba(255, 252, 242, 0.42), rgba(255, 252, 242, 0)); transform: translate(calc(var(--lx, 0) * 17%), calc(var(--ly, 0) * 14%)); }
+.pile::before { content: ""; position: absolute; inset: 8% -16% -9% 0; pointer-events: none; border-radius: 50%; background: radial-gradient(closest-side, rgba(3, 3, 5, 0.5) 66%, rgba(3, 3, 5, 0)); transform: translate(calc(var(--lx, 0) * -3%), calc(var(--ly, 0) * -3%)); }
+/* Sa lumière sur le bois, sous la main : elle double la clarté de la table là où elle passe, jamais celle des mots. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .pile::after { content: ""; position: absolute; inset: -55%; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, #8C7857, #000); mix-blend-mode: color-dodge; transform: translate(calc(var(--lx, 0) * 44vw), calc(var(--ly, 0) * 42vh)); }
 }
-@keyframes pile-penche { to { transform: rotateX(16deg) rotateY(-12deg); } }
-@keyframes pile-reflet { to { transform: translate(20%, 16%); } }
-/* Le sous-bock du soir se jette sur la pile comme un carton sur un comptoir : il tombe, touche, se relève d’un rien, se
-   pose. La page ne défile jamais de côté pendant sa chute (.ici le coupe à son bord, au téléphone). */
+/* Sous le sous-bock du soir, celui de la marque glisse d’un côté, sans mot coupé. */
+.pile:has(.galet--soir:not([hidden])) .galet--marque { transform: translate(calc(var(--cote, 17%) + var(--lx, 0) * -0.5%), calc(-1% + var(--ly, 0) * -0.5%)) rotate(4deg); }
+.pile:has(.galet--soir:not([hidden])) .galet--marque text { opacity: 0; }
+/* Celui du dessus est le grand carton de la page : il s’envole vers la page du match ou « Ce soir » (styles.css). */
+@media (prefers-reduced-motion: no-preference) {
+  .galet--soir, .pile:not(:has(.galet--soir:not([hidden]))) .galet--marque { view-transition-name: sous-bock; }
+}
+/* Il se jette sur la pile comme un carton sur une table : il tombe, touche et pousse celui du dessous, se relève d’un rien,
+   se pose. La page ne défile jamais de côté pendant sa chute (.ici le coupe à son bord). */
+.galet--pose { animation: chute 0.78s 0.2s both; }
+.pile:has(.galet--pose) .galet--marque { transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) 0.54s; }
+.pile:has(.galet--pose) .galet--marque text { transition: opacity 0.02s linear 0.54s; }
 @keyframes chute {
-  0% { opacity: 0; transform: translate(14%, -26%) scale(1.25) rotate(22deg); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.55); }
-  14% { opacity: 1; }
-  46% { opacity: 1; transform: rotate(-3deg); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+  0% { transform: translate(64%, -152%) scale(1.5) rotate(46deg); animation-timing-function: cubic-bezier(0.45, 0.1, 0.85, 0.7); }
+  46% { transform: rotate(-3deg); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
   60% { transform: translate(0, -3.5%) scale(1.025) rotate(1.5deg); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6); }
   76% { transform: none; }
   86% { transform: translate(0, -0.8%) scale(1.006); }
-  100% { opacity: 1; transform: none; }
+  100% { transform: none; }
 }
-@media (max-width: 899.98px) { .ici { overflow-x: clip; } }
+/* Au téléphone, la lampe passe au défilement (sans script ; jamais en mouvement réduit ; un navigateur qui ne lie pas
+   l’animation au défilement garde la lumière où elle est). */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) and (hover: none) {
+    .galet__lueur::before { animation: lueur linear both; animation-timeline: scroll(root); animation-range: 0 420px; }
+  }
+}
+@keyframes lueur { to { transform: translate(20%, 26%); } }
 
 /* Le bouton du geste (20:15) : sa taille dès le premier chargement, avant la feuille du récit (une cible de 56 px, jamais un
    bouton du navigateur de 21 px). */
@@ -114,27 +140,32 @@ body > .pied { position: relative; z-index: 2; }
 .film3d--album { max-width: 22rem; margin-left: 0; }
 .film3d--album .film3d__cadre { aspect-ratio: 1; }
 
-/* Le tableau du soir : le vrai bloc que le robot écrit, sur la nuit. */
-.tableau { margin: 14px 0 0; padding: 10px 14px 8px; border: 1px solid var(--trait-nuit); border-radius: 18px; background: var(--nuit); }
-/* Les deux couleurs vraies du match du soir (écrites par le robot dans son bloc) : derrière tout le premier écran. Un soir
-   sans match, le bloc n’en écrit pas, et la nuit reste la nuit. */
-.tableau__halos { position: absolute; inset: 0; z-index: -1; display: block; width: 100%; height: 100%; opacity: 0.42; }
+/* Le tableau du soir : le vrai bloc que le robot écrit, des lignes réglées au pied de l’affiche, sans boîte. */
+.tableau { display: flex; flex-direction: column; margin: 10px 0 0; padding: 6px 0 0; border-top: 1.5px solid var(--texte); }
+.tableau__corps, .tableau__matchs { display: contents; }
+/* La grande ligne d’abord : le temps qui reste, ou « Aucun match annoncé ce soir. », à la même place et de la même taille : rien
+   ne bouge quand le script choisit. */
+.tableau__aucun, .tableau__heure { order: -1; }
+/* Les deux couleurs vraies du match du soir (écrites par le robot dans son bloc) : deux écrans qui éclairent la table, un de
+   chaque côté. Un soir sans match, le bloc n’en écrit pas : la lampe seule. */
+.tableau__halos { position: absolute; inset: 0; z-index: -1; display: block; width: 100%; height: 100%; opacity: 0.58; }
+.tableau__halo--a { cx: -8px; cy: 20px; rx: 58px; ry: 40px; }
+.tableau__halo--b { cx: 108px; cy: 50px; rx: 58px; ry: 38px; }
 .volets, .tableau__lieu, .sept__jours, .soir ~ .soir__suite { display: none; }
-.soir ~ .tableau__note { display: block; margin: 2px 0 8px; }
+.soir ~ .tableau__note { display: block; margin: 1px 0 7px; }
 .tableau--demain [data-reste] { display: none; }
 .tableau--passe .rangees, .tableau--passe .soir__suite, .tableau--passe .tableau__note { display: none; }
-.tableau__aucun { margin: 0 0 2px; font-weight: 700; }
 .tableau__quand, .tableau__note { margin: 0; color: var(--texte-doux-scene); font-size: 0.8125rem; font-weight: 600; }
-.tableau__reste { margin: 1px 0 0; font-size: 1.0625rem; font-weight: 800; line-height: 1.3; font-variant-numeric: tabular-nums; }
-.soir { margin: 2px 0 0; padding: 0; list-style: none; }
+.tableau__aucun, .tableau__reste { margin: 0; font-size: 1.125rem; font-weight: 800; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.soir { margin: 0; padding: 0; list-style: none; }
 .soir li:nth-child(n + 3) { display: none; }
-.match { display: flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; }
-.match__heure { font-weight: 700; font-variant-numeric: tabular-nums; }
+.match { display: flex; align-items: center; gap: 12px; min-height: 44px; text-decoration: none; }
+.match__heure { min-width: 2.15em; font-size: 1.5rem; font-weight: 800; font-stretch: 80%; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .match__paire { display: flex; flex: none; }
 @media (max-width: 259px) { .match__paire { display: none; } }
-.insigne { display: block; width: 26px; height: 26px; border-radius: 50%; }
-.insigne + .insigne { margin-left: -6px; }
-.match__nom { font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.insigne { display: block; width: 28px; height: 28px; border-radius: 50%; }
+.insigne + .insigne { margin-left: 3px; }
+.match__nom { font-size: 1.0625rem; font-weight: 700; font-stretch: 82%; line-height: 1.2; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .soir__suite { margin: 4px 0 8px; }
 .lien-trait { font-weight: 700; }
 .sept { display: flex; align-items: center; min-height: 44px; border-top: 1px solid rgba(247, 247, 249, 0.14); text-decoration: none; }
@@ -144,6 +175,7 @@ body > .pied { position: relative; z-index: 2; }
 @media (min-width: 60em) { .soir li:nth-child(n + 3) { display: list-item; } }
 
 /* 2. Ta soirée, heure par heure : sa place avant que sa feuille arrive (le plan borné, rien ne déborde). */
+.soiree { display: flow-root; }
 .ciel { position: relative; height: min(78vw, 460px); overflow: hidden; }
 
 /* L’appli, dans son cadre de verre : l’écran entier, « Écran de démonstration » sur le bord du cadre (le récit, la porte). */
@@ -179,36 +211,44 @@ body > .pied { position: relative; z-index: 2; }
 
 /* Les grands écrans : les mots à gauche, l’objet à droite, sur la marge du cadre. */
 @media (min-width: 900px) {
-  .ici { min-height: min(100vh, 860px); padding-top: max(128px, 15vh); padding-bottom: 40px; }
-  .ici__titre { display: block; max-width: 46rem; }
-  .ici__question { font-size: clamp(1.75rem, 2.5vw, 2.625rem); }
-  .ici__reponse { font-size: clamp(8rem, 14vw, 13.5rem); }
-  .ici__objet { position: absolute; top: max(104px, 12vh); right: calc(var(--marge) - 32px); width: min(39vw, 560px); margin: 0; }
-  .pile .sb__carton { box-shadow: 0 2px 0 #D2C5A8, 0 4px 0 #B5A886, 0 6px 0 #8F8265, 0 44px 60px -14px rgba(0, 0, 0, 0.75); }
-  .ici__phrase { max-width: 24em; margin-top: 18px; font-size: 1.3125rem; }
-  .tableau { max-width: 30rem; margin-top: 26px; }
+  .ici { --f: min((100vw - 2 * var(--marge) - 452px) / 1.132, (100 * var(--vh) - 148px) / 1.245, 660px); display: grid; grid-template-columns: calc(var(--f) * 1.132) minmax(0, 1fr); grid-template-rows: 1fr repeat(4, auto); column-gap: clamp(40px, 6.4vw, 96px); align-items: end; padding: 100px var(--marge) 34px; }
+  .ici::before { background-position: 50% 57%; background-size: auto 178%; }
+  .ici::after { inset: 0; background: linear-gradient(rgba(10, 11, 16, 0) 76%, var(--nuit)), linear-gradient(90deg, rgba(10, 11, 16, 0) 56%, rgba(10, 11, 16, 0.72) 74%); }
+  .ici__titre { grid-area: 1 / 1 / -1; margin: 0; }
+  .ici :is(.ici__phrase, .ici__action, .ici__etat, .tableau) { grid-column: 2; }
+  .ici__phrase { grid-row: 2; margin: 0 0 18px; font-size: 1.3125rem; line-height: 1.32; }
+  .ici__action { grid-row: 3; }
+  .ici__etat { grid-row: 4; }
+  .tableau { grid-row: 5; margin-top: 26px; padding-top: 12px; }
+  .pile { --cote: 11%; }
+  .match { gap: 16px; min-height: 54px; }
+  .match__heure { font-size: 2rem; }
+  .match__nom { font-size: 1.3125rem; }
+  .insigne { width: 32px; height: 32px; }
+  .tableau__quand, .tableau__note { font-size: 0.9375rem; }
   .appli { width: 240px; }
   .souvenir { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 48px; padding-top: 96px; padding-bottom: 104px; }
   .patron { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 48px; padding-top: 96px; padding-bottom: 96px; }
   .appli--porte { width: 280px; }
 }
 
-/* Texte agrandi (200 %) : « Ici. » et les titres plus petits, le sous-bock sous la réponse. */
-html.grand .ici__reponse { font-size: 24vw; }
-html.grand .ici__question { font-size: 1.0625rem; }
+/* Texte agrandi (200 %) : la question sur toute la largeur ; « Ici. » plus petit, à droite, son sous-bock à côté des derniers
+   mots de la question. */
+html.grand .ici { --f: 44vw; }
+html.grand .ici__titre { --x: calc(100vw - 2 * var(--marge) - var(--f) * 1.132); grid-template-rows: auto calc(var(--f) * 1.245); height: auto; }
+html.grand .ici__question { max-width: none; margin-bottom: -34px; }
+html.grand :is(.ici__reponse, .ici__objet) { grid-row: 2; }
 html.grand .ici__phrase { font-size: 1rem; }
 html.grand .titre { font-size: 1.5rem; line-height: 1.05; letter-spacing: -0.02em; }
-html.grand .ici__objet { width: 36vw; margin: 10px 2px 8px 0; }
 html.grand .bouton { padding: 0 20px; }
-/* À l’ordinateur, à 200 % : les mots s’arrêtent avant le sous-bock, un peu plus petit. */
 @media (min-width: 900px) {
-  html.grand .ici__objet { width: min(30vw, 380px); }
-  html.grand :is(.ici__phrase, .ici__etat, .ici__question) { max-width: calc(100% - min(30vw, 380px) - 64px); }
+  html.grand .ici { --f: min(25vw, 60 * var(--vh)); align-items: start; padding-top: calc(var(--tete, 80px) + 20px); }
+  html.grand .ici__titre { --x: 0px; }
+  html.grand .ici__question { margin-bottom: 8px; }
 }
 
 /* Mouvement réduit : pas de chute ni de bascule. */
 @media (prefers-reduced-motion: reduce) {
-  .pile .sb { transition: none; }
-  .sb--pose .sb__carton { animation: none; }
+  .galet--pose { animation: none; }
   .appli--porte .telephone { transform: none; }
 }

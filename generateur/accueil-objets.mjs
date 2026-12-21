@@ -1,8 +1,9 @@
 // Les objets de l’accueil que le générateur dessine (21 décembre 2026) : ils étaient collés à la main dans index.html
 // depuis un outil du labo ; ils viennent maintenant des mêmes modules que le reste du site, et « npm run cadre » les
 // écrit entre leurs repères (index.html et accueil-soiree.css), rien d’autre.
-// - la pile du premier écran : le sous-bock de la marque, et dessus celui du soir, que accueil-nuit.js remplit avec le
-//   prochain coup d’envoi écrit par le robot (ses deux disques, son heure, son nom) ;
+// - la pile du premier écran : le sous-bock de la marque, celui de l’image de partage (generateur/images/affiches/), et
+//   dessus celui du soir, que accueil-nuit.js remplit avec le prochain coup d’envoi écrit par le robot (ses deux disques,
+//   son heure, son nom, les couleurs de son tour) ; seule l’encre est dessinée, le carton est une photo (accueil-nuit.css) ;
 // - le plan de Paris de « Ta soirée, heure par heure » : les vingt arrondissements (contenu/plan-paris.json, celui des
 //   pages générées), la Seine, les îles, et les quinze arrondissements qui s’allument, d’une lumière crème, jamais ambre :
 //   c’est un exemple, et l’ambre reste au visiteur ;
@@ -12,7 +13,6 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { DOSSIER_GENERATEUR } from './contenu.mjs';
-import { sousBock, sousBockDeMarque } from './sous-bock.mjs';
 
 const GEO = JSON.parse(readFileSync(path.join(DOSSIER_GENERATEUR, 'contenu', 'plan-paris.json'), 'utf8'));
 
@@ -30,13 +30,31 @@ const VUE = { x: 22, y: 30, l: 970, h: 772 };
 const COURTES = new Set([18, 5, 13, 2, 3]);
 const HAUTES = new Set([6, 20, 9]);
 
-// La pile : la marque dessous, le soir dessus (caché tant que accueil-nuit.js ne l’a pas rempli).
+// L’encre d’un sous-bock : un SVG de 200 unités, que la feuille de style multiplie sur la photo du carton (.encre).
+const encre = (id, { haut, bas, dedans }) => {
+  const arc = (cle, texte) => `<text class="sb__bord"><textPath href="#${id}-${cle}" startOffset="50%" text-anchor="middle">${texte}</textPath></text>`;
+  return `<svg class="encre" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><defs><path id="${id}-h" d="M23 100A77 77 0 0 1 177 100"/><path id="${id}-b" d="M15 100A85 85 0 0 0 185 100"/></defs>${dedans}${arc('h', haut)}${arc('b', bas)}</svg>`;
+};
+// Le tour aux couleurs du match : d’un côté chaque club, sa seconde couleur dessous, sa première dessus, par traits (sans
+// couleur connue, rien ne s’imprime) ; puis le liseré.
+const COTES = ['M100 3.8A96.2 96.2 0 0 0 100 196.2', 'M100 3.8A96.2 96.2 0 0 1 100 196.2'];
+const TOUR = `<g fill="none" stroke-width="7.6">${COTES.map((d) => `<path data-t d="${d}"/><path data-t d="${d}" pathLength="100" stroke-dasharray="30 9 11 9 41"/>`).join('')}</g><circle cx="100" cy="100" r="89" fill="none" stroke="#BBA77E" stroke-width=".8"/>`;
+const ligne = (classe, y, texte = '', donnee = '') => `<text class="${classe}" x="100" y="${y}" text-anchor="middle"${donnee}>${texte}</text>`;
+
+// La pile : la marque dessous (sa phrase, celle de l’image de partage), le soir dessus : un lien vers la page du match,
+// pour la souris et le doigt (le tableau, juste dessous, porte le même lien pour le clavier et les lecteurs d’écran), caché
+// tant que accueil-nuit.js ne l’a pas rempli.
 export const pileDeLAccueil = () => {
-  const soir = sousBock({
-    id: 'sb-soir', classe: 'sb--match', haut: '·', bas: 'Baromatch',
-    dedans: '<use data-d x="46" y="34" width="52" height="52"/><use data-d x="102" y="34" width="52" height="52"/><text class="sb__heure" x="100" y="117" text-anchor="middle" data-h></text><text class="sb__nom" x="100" y="137" text-anchor="middle" data-n></text>',
-  }).replace('<span class="sb sb--match">', '<span class="sb sb--match" data-sb-soir hidden>');
-  return `<span class="pile" data-pile>${sousBockDeMarque('sb-ici', { classe: 'sb--marque' })}${soir}</span>`;
+  const marque = encre('sb-ici', {
+    haut: 'Baromatch', bas: 'baromatch.fr',
+    dedans: `<g fill="none" stroke="#14151F"><circle cx="100" cy="100" r="95.5" stroke-width="1.1"/><circle cx="100" cy="100" r="92.6" stroke-width=".35"/></g>${['Ton match.', 'Ton bar.', 'Ce soir.'].map((mots, i) => ligne('sb__mot', 82 + 32 * i, mots)).join('')}`,
+  });
+  const soir = encre('sb-soir', {
+    haut: '·', bas: 'Baromatch',
+    dedans: `${TOUR}<use data-d x="40" y="33" width="58" height="58"/><use data-d x="102" y="33" width="58" height="58"/>${ligne('sb__heure', 124, '', ' data-h')}${ligne('sb__nom', 143, '', ' data-n')}${ligne('sb__nom', 159, '', ' data-n')}`,
+  });
+  const lueur = '<i class="galet__lueur"></i>';
+  return `<span class="pile" data-pile><span class="galet galet--marque">${marque}${lueur}</span><a class="galet galet--soir" data-sb-soir tabindex="-1" hidden>${soir}${lueur}</a></span>`;
 };
 
 // Le plan : un SVG, chaque couleur en attribut (la politique de sécurité de la page n’admet aucun style écrit dedans).

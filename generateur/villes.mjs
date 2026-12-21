@@ -10,7 +10,8 @@
 // Le mouvement (paris.css, arrondissement.css, autres-villes.css ; rien sous « réduire les animations » ; l’opacité et le transform seuls) : à l’arrivée sur Paris, une vague court
 // dans la ville, une fois, en moins de deux secondes, du 1er au 20e, en escargot : elle dit que les pièces se touchent, et les numéros
 // montent avec elles, jamais plus pâles. Du plan à un arrondissement, la caméra plonge vers la pièce touchée (son centre, un par page) et
-// la page suivante la tient dans la main ; au retour, elle recule. Un sous-bock tombe sur la table, comme sur l’accueil.
+// la page suivante la tient dans la main ; au retour, elle recule. À l’ordinateur, quand la feuille passe devant la scène, son objet
+// s’éteint avant de dépasser derrière elle (ville.css). Un sous-bock tombe sur la table, comme sur l’accueil.
 import { largeurDAffiche } from './ajuster.mjs';
 import { ancreDuClub, CHEMIN_AGENDA, clubsDeLigue1, TEXTES as TEXTES_AGENDA } from './agenda.mjs';
 import { APPLI_FERMEE, MAGASINS, TEXTES_DE_L_APPLI, texteSelonLEtat } from './appli.mjs';

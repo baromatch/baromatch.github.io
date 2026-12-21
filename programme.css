@@ -6,7 +6,7 @@
 .regarder-vide { font-weight: 650; }
 .regarder-note { margin: 14px 0 0; color: var(--texte-doux); font-size: 0.9375rem; line-height: 1.45; }
 .regarder-note strong { color: var(--nuit); }
-.regarder-compte a { display: inline-block; padding: 8px 0; font-weight: 750; text-underline-offset: 4px; }
+.regarder-compte a { display: inline-block; padding: 10px 0; font-weight: 750; text-underline-offset: 4px; }
 .regarder-jour { margin: 34px 0 10px; font-size: 1.375rem; font-weight: 750; line-height: 1.15; letter-spacing: -0.02em; }
 .regarder-langue { margin: 0; }
 /* Les bars, leurs offres */

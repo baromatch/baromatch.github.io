@@ -27,12 +27,12 @@ test('avant l’ouverture, ni le guide ni les pages générées ne disent aux ba
   expect(TEXTES.match.tuTiensUnBarSuite).toBe('Baromatch cherche ses premiers bars à Paris.');
 });
 
-// De même sur la page presse, que les journalistes citent : « Pour les bars » dit ce qui est vrai avant l’ouverture,
-// avec les mots de la page des bars, et y mène toujours.
+// De même sur la page presse, que les journalistes citent : « Avec qui » (« Pour les bars » jusqu’au 21 décembre 2026) dit ce
+// qui est vrai avant l’ouverture, avec les mots de la page des bars, et y mène toujours.
 test('avant l’ouverture, la page presse ne dit pas que des fans trouvent les bars', async ({ page }) => {
   expect(JSON.parse(lire('marque.json')).appli.ouverte, 'l’appli est ouverte : relire ce que la page presse dit des bars').toBe(false);
   await page.goto('/presse.html');
-  const bars = page.locator('.presse__faits > div').filter({ has: page.locator('dt', { hasText: 'Pour les bars' }) }).locator('dd');
+  const bars = page.locator('.presse__faits > div').filter({ has: page.locator('dt', { hasText: /^Avec qui$/ }) }).locator('dd');
   const texte = normaliser(await bars.textContent());
   expect(texte).toMatch(/^Baromatch cherche ses premiers bars à Paris\. Chaque bar choisit ses matchs et combien de places il ouvre\. /);
   expect(texte).not.toMatch(/trouvent|annoncent|gardées avant l’arrivée/);
@@ -57,8 +57,7 @@ test('le récit, les écrans de l’appli, le film et le geste de l’accueil di
     'Exemple · le sous-bock de ce soir : Alvène – Orvèle, 21:00. Match inventé.',
     'Exemple · un album : le dernier sous-bock, Orvèle – Alvène, 8 déc. Matchs inventés.',
   ]);
-  // (Sans script, comme tout ce fichier : le message du geste tenu, « Voici ton pass. C’est un
-  // exemple : rien n’est réservé. », est vérifié avec le
+  // (Sans script, comme tout ce fichier : le message du geste tenu, « Voici ton pass. Rien n’est réservé. », est vérifié avec le
   // script dans tests/accueil-nuit.spec.mjs.)
   // La page de confiance le promet pour chaque capture de l’appli.
   await page.goto(CONFIANCE);

@@ -6,7 +6,8 @@
 // - Le kit est la table des matières : chaque objet de la photo mène à sa partie, son lien est posé sur lui et fait 44 px.
 // - Le premier écran d’un téléphone : le titre, le kit, le bouton ambre entier, l’adresse.
 // - Texte agrandi, de 320 à 2 560 px : rien ne sort de l’écran, aucun mot coupé.
-// - Rien ne bouge seul, rien ne saute, même quand la police arrive tard.
+// - Rien ne bouge seul, rien ne saute, même quand la police arrive tard ; aucune image plus grande que son fichier.
+// - Imprimée, en couleurs forcées, au clavier : la page reste entière.
 import { test, expect } from '@playwright/test';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -237,3 +238,238 @@ for (const [largeurs, pourcents] of [[[320, 360, 390, 600, 768, 900, 1024, 1280,
     }
   });
 }
+
+// Rien ne bouge seul. Avec « réduire les animations », rien du tout ; sinon, deux choses que le visiteur fait lui-même : la scène
+// qui reste sous la feuille quand il défile (carton.css, une animation du défilement), et le nom d’un objet du kit sous sa main.
+for (const mouvement of ['reduce', 'no-preference']) {
+  test(`rien ne bouge seul (« ${mouvement} ») ; et rien ne saute au chargement (CLS 0)`, async ({ page }) => {
+    await page.route('**/fonts/bricolage-grotesque.woff2', (route) => route.abort());
+    await page.addInitScript(() => {
+      window.decalages = 0;
+      new PerformanceObserver((liste) => { for (const e of liste.getEntries()) if (!e.hadRecentInput) window.decalages += e.value; }).observe({ type: 'layout-shift', buffered: true });
+    });
+    for (const largeur of [390, 1280]) {
+      await page.setViewportSize({ width: largeur, height: 900 });
+      await page.emulateMedia({ reducedMotion: mouvement });
+      await page.goto(PAGE);
+      await chargerLesImages(page);
+      const bouge = await page.evaluate(() => ({
+        seules: document.getAnimations().filter((a) => a.timeline === document.timeline).length,
+        animes: [...document.querySelectorAll('main, main *')].filter((e) => getComputedStyle(e).animationName !== 'none').map((e) => `${e.className} : ${getComputedStyle(e).animationName}`),
+        glissent: [...document.querySelectorAll('main, main *')].filter((e) => getComputedStyle(e).transitionDuration.split(',').some((d) => parseFloat(d) > 0)).map((e) => `${e.parentElement.className} : ${getComputedStyle(e).transitionDuration}`),
+      }));
+      const libre = mouvement === 'no-preference';
+      expect(bouge, `${largeur} px`).toEqual({
+        seules: 0,
+        animes: libre ? ['scene__fixe : tenir'] : [],
+        glissent: libre ? ['kit__fiche', 'kit__logo', 'kit__ecrans', 'kit__film', 'kit__couleurs', 'kit__texte'].map((c) => `${c} : 0.16s, 0.16s`) : [],
+      });
+      expect(await page.evaluate(() => window.decalages), `${largeur} px`).toBe(0);
+    }
+  });
+}
+
+// La police retenue jusqu’au premier affichage : quand elle arrive, le titre, la phrase, le kit et les boutons ne bougent pas.
+for (const [largeur, hauteur] of [[320, 568], [390, 844], [576, 900], [912, 900], [1440, 900]]) {
+  test(`à ${largeur} × ${hauteur} : quand la police arrive tard, le premier écran ne saute pas (CLS sous 0,0005)`, async ({ browser, baseURL }) => {
+    expect(await decalageQuandLaPoliceArrive(browser, baseURL, PAGE, largeur, hauteur)).toBeLessThanOrEqual(0.0005);
+  });
+}
+// À 200 %, les boutons sont au bas du premier écran ou dessous : le titre et la phrase seulement.
+test('de 320 à 1 440 px, texte à 100 et 200 % : dans les deux polices, le titre a la même hauteur, et la phrase et les boutons les mêmes lignes', async ({ browser, baseURL }) => {
+  test.setTimeout(240_000);
+  const { onglets, fermer } = await deuxPolices(browser, baseURL, PAGE, 320);
+  const lire = (onglet, blocs) => onglet.evaluate((s) => s.map((x) => document.querySelector(x).getBoundingClientRect().height), blocs);
+  const ecarts = [];
+  try {
+    for (const pourcent of [100, 200]) {
+      const blocs = ['.titre__h', '.presse__fait', '.presse .scene__mots'].slice(0, pourcent === 100 ? 3 : 2);
+      for (const onglet of onglets) await agrandir(onglet, pourcent);
+      for (let largeur = 320; largeur <= 1440; largeur += pourcent === 100 ? 5 : 16) {
+        for (const onglet of onglets) await onglet.setViewportSize({ width: largeur, height: 900 });
+        const [secours, bricolage] = [await lire(onglets[0], blocs), await lire(onglets[1], blocs)];
+        blocs.forEach((nom, i) => { if (Math.abs(secours[i] - bricolage[i]) > 1) ecarts.push(`${largeur} px, ${pourcent} %, ${nom} : ${Math.round(secours[i])} puis ${Math.round(bricolage[i])} px`); });
+      }
+    }
+  } finally { await fermer(); }
+  expect(ecarts).toEqual([]);
+});
+
+// Les six liens pris dans une phrase : « Baromatch pour les bars », « mentions légales », « Écris-nous », « Lire la licence »,
+// « comment on choisit les bars », « pourquoi Baromatch existe ».
+for (const [debut, fin, pas] of [[320, 480, 16], [496, 960, 32], [976, 1440, 32]]) {
+  test(`de ${debut} à ${fin} px, texte à 100, 150 et 200 % : toucher un lien pris dans une phrase ouvre ce lien, sur toute la hauteur de sa ligne`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await ouvrir(page, PAGE, debut);
+    const fautes = [];
+    for (let largeur = debut; largeur <= fin; largeur += pas) {
+      await page.setViewportSize({ width: largeur, height: 900 });
+      for (const pourcent of [100, 150, 200]) {
+        await agrandir(page, pourcent);
+        const lu = await page.evaluate(toucherLesLiens);
+        expect(lu.liens, `${largeur} px, ${pourcent} %`).toBe(6);
+        fautes.push(...lu.fautes.map((f) => `${largeur} px, ${pourcent} % : ${f}`));
+      }
+    }
+    expect(fautes).toEqual([]);
+  });
+}
+
+// Aucune image plus grande que son fichier : les écrans et l’affiche du film, sur un iPhone SE (×2) et un iPhone 15 (×3), à 100
+// et 200 % ; puis toutes les images, ×1 et ×2, de 320 à 1 920 px. La photo du kit, elle, emplit l’écran : ×2, elle est montrée au
+// plus 1,3 fois plus grande que son fichier (une photo sombre, dont chaque ko compte au premier affichage).
+for (const [appareil, largeur, hauteur, ratio] of [['iPhone SE', 320, 568, 2], ['iPhone 15', 393, 659, 3]]) for (const pourcent of [100, 200]) {
+  test(`${appareil} (×${ratio}), texte à ${pourcent} % : les écrans et l’affiche du film, chargés assez grands pour leur place`, async ({ browser, baseURL }) => {
+    const contexte = await browser.newContext({ baseURL, viewport: { width: largeur, height: hauteur }, deviceScaleFactor: ratio, reducedMotion: 'reduce' });
+    try {
+      const onglet = await contexte.newPage();
+      await onglet.goto(PAGE);
+      await agrandir(onglet, pourcent);
+      await chargerLesImages(onglet);
+      const images = await onglet.$$eval('main img[src^="/img/appli/"], main img[src="/baromatch-film.webp"]', (l) => l.map((img) => ({
+        src: img.currentSrc.replace(/^.*\//, ''), fichier: Number(img.currentSrc.match(/-(\d+)\.webp$/)?.[1] ?? 540), place: Math.round(img.offsetWidth * devicePixelRatio),
+      })));
+      expect(images).toHaveLength(6);
+      expect(images.filter((i) => i.fichier + 1 < i.place).map((i) => `${i.src} : ${i.fichier} px pour ${i.place}`)).toEqual([]);
+    } finally { await contexte.close(); }
+  });
+}
+for (const ratio of [1, 2]) {
+  test(`×${ratio}, de 320 à 1 920 px, texte à 100 et 200 % : aucune image plus grande que son fichier, la photo du kit au plus 1,3 fois`, async ({ browser, baseURL }) => {
+    test.setTimeout(180_000);
+    const contexte = await browser.newContext({ baseURL, viewport: { width: 320, height: 900 }, deviceScaleFactor: ratio, reducedMotion: 'reduce' });
+    const agrandies = [];
+    let mesurees = 0;
+    try {
+      const onglet = await contexte.newPage();
+      for (const largeur of [320, 375, 390, 430, 540, 600, 700, 768, 820, 899, 900, 1024, 1180, 1280, 1440, 1680, 1920]) {
+        await onglet.setViewportSize({ width: largeur, height: 900 });
+        await onglet.goto(PAGE);
+        await onglet.evaluate(() => { for (const image of document.querySelectorAll('main img')) image.loading = 'eager'; });
+        await onglet.waitForFunction(() => [...document.querySelectorAll('main img')].every((i) => i.complete && i.naturalWidth > 0));
+        for (const pourcent of [100, 200]) {
+          await agrandir(onglet, pourcent);
+          const images = await onglet.evaluate(() => Promise.all([...document.querySelectorAll('main img')].filter((i) => !/\.svg$/.test(i.currentSrc)).map(async (image) => {
+            const fichier = new Image();
+            fichier.src = image.currentSrc;
+            await fichier.decode();
+            return { src: image.currentSrc.replace(/^.*\//, ''), kit: image.matches('.kit__photo'), fichier: fichier.naturalWidth, place: image.offsetWidth * devicePixelRatio };
+          })));
+          mesurees += images.length;
+          for (const i of images) if (i.place > i.fichier * (i.kit && ratio === 2 ? 1.3 : 1) + 1) agrandies.push(`${largeur} px, ${pourcent} % : ${i.src} (${i.fichier} px) sur ${Math.round(i.place)} px`);
+        }
+      }
+    } finally { await contexte.close(); }
+    expect(mesurees).toBeGreaterThan(200);
+    expect(agrandies).toEqual([]);
+  });
+}
+
+// « Écran de démonstration » : une bande de carton sous chaque téléphone, jamais sur l’écran, à toute taille.
+test('de 320 à 1 440 px, texte à 100 et 200 % : chaque « Écran de démonstration » est sous son téléphone, jamais sur l’écran', async ({ page }) => {
+  await ouvrir(page, PAGE, 320);
+  const fautes = [];
+  for (let largeur = 320; largeur <= 1440; largeur += 16) {
+    await page.setViewportSize({ width: largeur, height: 900 });
+    for (const pourcent of [100, 200]) {
+      await agrandir(page, pourcent);
+      const lu = await page.$$eval('.ecran', (ecrans) => ecrans.map((e) => {
+        const [etiquette, telephone, ligne] = ['.exemple', '.telephone', '.prise'].map((s) => e.querySelector(s).getBoundingClientRect());
+        return { visible: e.querySelector('.exemple').checkVisibility(), mot: e.querySelector('.exemple').textContent, dessous: etiquette.top - telephone.bottom, aligne: Math.abs(etiquette.left - telephone.left), avantLaLigne: ligne.top - etiquette.bottom };
+      }));
+      expect(lu).toHaveLength(5);
+      for (const [i, e] of lu.entries()) if (!e.visible || e.mot !== 'Écran de démonstration' || e.dessous < 0 || e.dessous > 24 || e.aligne > 1 || e.avantLaLigne < 0) fautes.push(`${largeur} px, ${pourcent} %, écran ${i + 1} : ${JSON.stringify(e)}`);
+    }
+  }
+  expect(fautes).toEqual([]);
+});
+
+test('à 320 px, texte à 200 % : chaque carton de couleur est au-dessus de son nom ; l’adresse de secours d’un seul tenant dès 360 px', async ({ page }) => {
+  await ouvrir(page, PAGE, 320, 700);
+  await agrandir(page, 200);
+  expect(await page.$$eval('.presse__teintes li', (li) => li.map((l) => l.querySelector('.presse__disque').getBoundingClientRect().bottom <= l.querySelector('.presse__teinte-nom').getBoundingClientRect().top + 0.5))).toEqual([true, true, true]);
+  for (const largeur of [320, 360, 390, 820, 1280]) {
+    await ouvrir(page, PAGE, largeur);
+    const lignes = await page.locator('.presse__adresse').evaluate((e) => { const p = document.createRange(); p.selectNodeContents(e); return new Set([...p.getClientRects()].map((r) => Math.round(r.top))).size; });
+    if (largeur >= 360) expect(lignes, `${largeur} px`).toBe(1);
+  }
+});
+
+// Couleurs forcées (contraste élevé de Windows) : le bouton ambre garde un bord, ce qui est imprimé garde son encre.
+test('couleurs forcées : « Écrire pour la presse » a un bord ; les cartons de couleur et la carte de nuit gardent leurs couleurs', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  await page.goto(PAGE);
+  expect(await page.locator('.scene__bouton').evaluate((e) => parseFloat(getComputedStyle(e).borderTopWidth))).toBeGreaterThanOrEqual(1);
+  expect(await page.locator('.copier').first().evaluate((e) => parseFloat(getComputedStyle(e).borderTopWidth))).toBeGreaterThanOrEqual(1);
+  expect(await page.evaluate(() => [['.presse__disque--ambre'], ['.presse__disque--nuit'], ['.presse__disque--creme']].map(([s]) => getComputedStyle(document.querySelector(s)).backgroundColor))).toEqual([AMBRE, 'rgb(10, 11, 16)', 'rgb(243, 235, 217)']);
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('.carte--nuit'), '::before').backgroundColor)).toBe('rgba(10, 11, 16, 0.957)');
+});
+
+// Imprimée (un dossier de presse s’imprime) : les mots en noir sur le papier, la table disparaît, les cartons gardent leurs couleurs.
+test('imprimée : le film et les écrans écrits en noir, sans la table ni les boutons', async ({ page }) => {
+  await page.emulateMedia({ media: 'print' });
+  await page.goto(PAGE);
+  const lu = await page.evaluate(() => ({
+    nappe: getComputedStyle(document.querySelector('.nappe')).backgroundColor, mots: getComputedStyle(document.querySelector('.presse__film-droits')).color,
+    ligne: getComputedStyle(document.querySelector('.prise--ecran')).color, boutons: [...document.querySelectorAll('.copier, .scene__mots')].filter((e) => e.checkVisibility()).length,
+    bois: getComputedStyle(document.querySelector('.planche'), '::before').display,
+  }));
+  expect(lu).toEqual({ nappe: 'rgba(0, 0, 0, 0)', mots: 'rgb(10, 11, 16)', ligne: 'rgb(10, 11, 16)', boutons: 0, bois: 'none' });
+});
+
+test('rien que des fichiers du site, et sa propre feuille, qu’aucune autre page ne charge', async ({ page, baseURL }) => {
+  const demandes = [];
+  page.on('request', (r) => demandes.push(r.url()));
+  await ouvrir(page, PAGE, 390);
+  await chargerLesImages(page);
+  expect(demandes.filter((u) => new URL(u).origin !== new URL(baseURL).origin)).toEqual([]);
+  expect(await page.$$eval('link[rel="stylesheet"]', (l) => l.map((x) => x.getAttribute('href')))).toEqual(['/styles.css', '/carton.css', '/presse.css']);
+  for (const f of readdirSync(racine).filter((x) => x.endsWith('.html') && x !== 'presse.html')) {
+    expect(readFileSync(path.join(racine, f), 'utf8'), f).not.toMatch(/\/presse\.(?:css|js)"/);
+  }
+  await expect(page.locator('html')).toHaveClass('jour');
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#0A0B10');
+});
+
+test('rien de ce qu’on ne dit jamais, et le tutoiement', async ({ page }) => {
+  await ouvrir(page, PAGE, 390);
+  const texte = normaliser(await page.locator('main').textContent());
+  const alt = normaliser((await page.$$eval('main img', (i) => i.map((x) => x.alt))).join(' '));
+  for (const lu of [texte, alt]) {
+    expect(lu).not.toMatch(/!|%/);
+    expect(lu).not.toMatch(/\bvous\b|\bvotre\b|\bvos\b/i);
+    expect(lu).not.toMatch(/Soir de Match/);
+    expect(lu).not.toMatch(/ne paies rien|ne payez rien/i);
+    expect(lu).not.toMatch(/disponible sur Google Play|télécharge(?:r|z)? (?:l’appli )?sur Google Play/i);
+    expect(lu).not.toMatch(/avis vérifiés?|affiche (?:QR|imprimée)|QR imprimé|notifications?/i);
+    expect(lu).not.toMatch(/happy[\s-]*hour|tournée|verre offert|\b(?:bières?|pintes?|cocktails?|whisky|vodka|rhum|pastis|apéro|apéritif)\b/i);
+    expect(lu).not.toMatch(/\b(?:en|dès|d’ici|avant) (?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre|20\d\d)\b/i);
+  }
+});
+
+// Au téléphone, une seule bande fixe, le menu du site ; à l’ordinateur, la tête de la feuille suit la page avec l’adresse, et un
+// lien du kit amène le titre de sa partie sous elle, jamais derrière.
+test('l’adresse suit la page à l’ordinateur ; au téléphone, une seule bande fixe, le menu ; un lien du kit montre le titre de sa partie', async ({ page }) => {
+  for (const [largeur, hauteur] of [[390, 844], [1440, 900]]) {
+    await ouvrir(page, PAGE, largeur, hauteur);
+    for (const ancre of PARTIES) {
+      await page.goto(PAGE);
+      await page.locator(`.kit a[href="${ancre}"]`).click();
+      await expect(page).toHaveURL(new RegExp(`${ancre}$`));
+      const lu = await page.evaluate((a) => {
+        const cible = document.querySelector(a);
+        const titre = (cible.matches('h2') ? cible : cible.querySelector('h2')).getBoundingClientRect();
+        const tetes = [...document.querySelectorAll('.feuille__tete')].filter((t) => getComputedStyle(t).position === 'sticky').map((t) => t.getBoundingClientRect()).filter((r) => r.top <= 0.5 && r.bottom > 0);
+        return { haut: titre.top, bas: titre.bottom, sousLaTete: Math.max(0, ...tetes.map((r) => r.bottom)), ecran: innerHeight };
+      }, ancre);
+      expect(lu.haut, `${largeur} px, ${ancre}`).toBeGreaterThanOrEqual(lu.sousLaTete);
+      expect(lu.bas, `${largeur} px, ${ancre}`).toBeLessThan(lu.ecran * 0.6);
+    }
+    await page.locator('#couleurs').scrollIntoViewIfNeeded();
+    await page.evaluate(() => window.scrollBy(0, 400));
+    const fixes = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => getComputedStyle(e).position === 'fixed' && e.checkVisibility() && e.getBoundingClientRect().height > 30).map((e) => e.className.split(' ')[0]));
+    expect(fixes.filter((c) => !/^menu/.test(c)), `${largeur} px`).toEqual([]);
+    if (largeur === 1440) await expect(page.locator('.feuille__tete a').last()).toBeInViewport({ ratio: 1 });
+    else expect(await page.locator('.feuille__tete').last().evaluate((t) => getComputedStyle(t).position)).not.toBe('sticky');
+  }
+});

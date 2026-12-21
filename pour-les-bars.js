@@ -5,8 +5,7 @@
    du serveur : si l’un change, change l’autre avec lui.
 
    Le serveur n’accepte que l’origine exacte https://baromatch.fr : ouverte depuis www.baromatch.fr ou en http, la
-   page renvoie d’abord vers cette adresse (pour-les-bars-amorce.js, qui demande ensuite pour-les-bars.css et ce
-   script en même temps, une fois le premier écran affiché : ce script n’attend pas la feuille). Si le serveur ne
+   page renvoie d’abord vers cette adresse (pour-les-bars-amorce.js, qui demande ensuite ce script). Si le serveur ne
    répond pas (le navigateur voit un échec réseau ; un 404, 405 ou 501 compte de même), ou s’il répond ce que la
    page ne sait pas corriger (403, 5xx après un nouvel essai, 429, REQUETE_INVALIDE), la page propose d’envoyer la
    même demande depuis la messagerie du visiteur, déjà écrite (lireReponse et refus, cas par cas).
@@ -19,8 +18,7 @@
    seul nouvel essai.
 
    Le balisage que ce script attend : les éléments qu’il lit par leur id (demande-…), dont les deux zones de
-   message, présentes et vides dès le HTML (tests/pour-les-bars-formulaire.spec.mjs le vérifie). À savoir pour lire
-   ce script : le formulaire n’a qu’un état à la fois (`etat`, « Les états du formulaire »), que seul `rendre`
+   message, présentes et vides dès le HTML. À savoir pour lire ce script : le formulaire n’a qu’un état à la fois (`etat`, « Les états du formulaire »), que seul `rendre`
    affiche ; le libellé d’un bouton est dans son élément [data-libelle] ; pour-les-bars-amorce.js garde la place du
    formulaire (l’attribut data-attente) et ce script la lui rend en l’affichant.
 
@@ -1039,15 +1037,16 @@
   if (sieges.length !== 80) return;
   var calme = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
-  // L’ordre de la soirée : un tirage fixe (Park-Miller, graine 11), le même qui a écrit les places du HTML.
-  var graine = 11;
-  var tirage = [];
-  for (var n = 0; n < 80; n += 1) {
-    graine = (graine * 16807) % 2147483647;
-    tirage.push([graine, n]);
-  }
-  tirage.sort(function (a, b) { return a[0] - b[0]; });
-  var ordre = tirage.map(function (t) { return sieges[t[1]]; });
+  // L’ordre de la soirée, le même qui a écrit les places du HTML : les tables du milieu d’abord, les coins à la fin, un
+  // groupe par table ([table, combien ils sont]) ; puis les tabourets restés vides.
+  var GROUPES = [[7, 4], [12, 3], [6, 2], [8, 4], [2, 2], [11, 4], [13, 4], [1, 4], [3, 3], [17, 3],
+    [5, 2], [9, 4], [16, 3], [18, 2], [10, 4], [14, 3], [0, 2], [4, 4], [15, 4], [19, 4]];
+  var ordre = [];
+  [true, false].forEach(function (assis) {
+    GROUPES.forEach(function (g) {
+      [0, 1, 3, 2].forEach(function (place, k) { if (k < g[1] === assis) ordre.push(sieges[g[0] * 4 + place]); });
+    });
+  });
 
   var CAPACITE = 80;
   var ENVOI = 240; // les minutes depuis 17:00 : 21:00
@@ -1183,8 +1182,7 @@
   figure.querySelectorAll(".salle-soir__commandes [disabled]").forEach(function (e) { e.disabled = false; });
 })();
 
-/* Les écrans de la porte et de la Console (dans un <noscript data-ecrans> : sans script, ils se montrent) : posés 600 px avant
-   l'écran ; le chargement paresseux du navigateur les demande alors (aspect-ratio garde leur place). */
+/* Les écrans de la porte et de la Console (dans un <noscript data-ecrans>) : posés 600 px avant l'écran, à leur place gardée. */
 (function () {
   "use strict";
   var notes = document.querySelectorAll("noscript[data-ecrans]");

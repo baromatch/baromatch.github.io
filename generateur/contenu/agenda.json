@@ -2,8 +2,8 @@
   "_lisezMoi": "Les textes de « Ton club dans ton agenda » : la page agenda/ qui l’explique, le lien de chaque page de match, et ce que disent les fichiers d’agenda (.ics) d’un club ou d’un match. Garde les clés et les mots entre accolades ({club}, {jour}…) : le générateur y met les vraies données. Tutoiement, phrases courtes, aucun point d’exclamation. Un fichier d’agenda ne parle de bars que quand de vrais bars diffusent le match : le générateur écrit alors leur vrai nombre.",
   "lien": "Ton club dans ton agenda",
   "page": {
-    "titre": "Calendrier de ton club de Ligue 1, sur iPhone et Android",
-    "description": "Le calendrier des matchs de ton club de Ligue 1 dans l’agenda de ton iPhone ou de ton Android, à l’heure de Paris : il suit chaque changement d’horaire.",
+    "titre": "Calendrier Ligue 1 : ton club sur iPhone et Google Agenda",
+    "description": "PSG, OM, OL, un autre club ou toute la Ligue 1 : les matchs dans le calendrier de ton iPhone ou dans Google Agenda. Un horaire change, ton agenda suit.",
     "fil": "Ton club dans ton agenda",
     "affiche": ["Ton club", "dans ton agenda"],
     "prochain": "Prochain match de Ligue 1 : {match}, {quand}.",

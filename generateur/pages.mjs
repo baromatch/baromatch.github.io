@@ -161,8 +161,8 @@ export const fabriquerLesPages = ({
   // matchs du PSG et où les voir » si la page du PSG montre un vrai bar, sinon « Les matchs du PSG ».
   const aVenir = donnees.matchs.filter(enCoursOuAVenir);
   const clubsAvecPage = clubsDesPages({ matchs: donnees.matchs, maintenant, suivre: contenu.suivre ?? TEXTES_SUIVRE, clubs: contenu.clubs, anciens: anciens.clubs ?? [] });
-  const suivis = (match) => [lienDuClub(clubsAvecPage.get(match.domicile.cle), undefined, { avecBars: clubAvecBars(match.domicile.cle, aVenir) }),
-    lienDuClub(clubsAvecPage.get(match.exterieur.cle), undefined, { avecBars: clubAvecBars(match.exterieur.cle, aVenir) }),
+  const laPageDuClub = (cle) => lienDuClub(clubsAvecPage.get(cle), undefined, { avecBars: clubAvecBars(cle, aVenir) });
+  const suivis = (match) => [laPageDuClub(match.domicile.cle), laPageDuClub(match.exterieur.cle),
     lienDeLaCompetition(match.competition, undefined, { avecBars: competitionAvecBars(match.competition, aVenir) })]
     .filter(Boolean);
 
@@ -198,7 +198,7 @@ export const fabriquerLesPages = ({
     const corps = () => avecLAttente(corpsDuMatch(match, {
       donnees, textes, marque, maintenant, vivant, passe, soirees, groupes, prochains, deplace, aUnePage, clubsSuivis,
       fichier: evenement, promesse, compteDesBars: barsParVille(soirees), statutDuMatch: (m) => statutDuMatch(m, textes),
-      liens: [...suivis(match), ['/ce-soir/', lienCeSoir]], fil: fil(etapes), etatDeLAppli,
+      liens: [...suivis(match), ['/ce-soir/', lienCeSoir], ...(guides.paris ? [[cheminDeLaVille({ cle: 'paris' }), remplir(textes.ville.titre, { ville: guides.paris.nom })]] : [])], fil: fil(etapes), etatDeLAppli,
     }));
 
     if (passe || !vivant) {
@@ -254,7 +254,8 @@ export const fabriquerLesPages = ({
       type: 'match', cle: match.slug, date: memoire.debut, memoire, chemin, indexable, horsPlan: Boolean(match.statut), titre: titrePage, description: desc,
       barsNommes: soirees.map((s) => s.bar.id), evenement: evenement ? match : null, piece: 'match', feuilles: [FEUILLE_DU_MATCH],
       partage: { sorte: 'match', match, soirees, maintenant },
-      jsonld: [pageWeb({ chemin, titre: titrePage, description: desc, ...(sportif ? { mainEntity: { '@id': adresseDuMatch(match) } } : {}) }), filDAriane([accueil, ...etapes]), ...(sportif ? [sportif] : []), ...soirees.map((s) => evenementDeLaSoiree(s, contenu, { matchDansLaPage: Boolean(sportif) }))],
+      // De quoi parle la page : les deux clubs, par leur nom entier (le match lui-même n’est écrit qu’avec un lieu, jsonld.mjs).
+      jsonld: [pageWeb({ chemin, titre: titrePage, description: desc, about: [match.domicile, match.exterieur].map((c) => ({ '@type': 'SportsTeam', name: c.nom, sport: 'Football' })), ...(sportif ? { mainEntity: { '@id': adresseDuMatch(match) } } : {}) }), filDAriane([accueil, ...etapes]), ...(sportif ? [sportif] : []), ...soirees.map((s) => evenementDeLaSoiree(s, contenu, { matchDansLaPage: Boolean(sportif) }))],
       corps: corps(),
     });
   }
@@ -403,6 +404,8 @@ ${enPli(commentCaMarche(textes, marque))}
     const corps = corpsDeLaVille(ville, {
       titre: remplir(textes.ville.titre, { ville: nomVille }), textes, marque, clubs: contenu.clubs, clesAvecBars, faq, fil: fil(etapes), quandCourt,
       groupes: grouperParLieu(ville.bars, (b) => b), aVenir, aUnePage, clubsAvecPage, lienCeSoir,
+      // Ses clubs, chacun vers sa page : « Les matchs du PSG ».
+      pagesDesClubs: (ville.guide?.clubs ?? []).map(laPageDuClub).filter(Boolean),
       // Ses arrondissements, chacun vers sa page (Paris : quartiers.mjs ; rien pour une autre ville).
       arrondissements: sectionDesArrondissements({ donnees, ville }) ?? '', ...arrondissementsDe({ donnees, ville }),
     });

@@ -147,14 +147,15 @@ test('à propos : ce qu’on refuse, des phrases déjà publiées, et plus de «
 });
 
 // Pourquoi Baromatch existe, sans redire la question du titre : chaque phrase se lit seule. Paris d’abord, sans dire
-// comment un bar nous joint (rien ne prouve le téléphone).
+// comment un bar nous joint (rien ne prouve le téléphone). L’heure qui libère une place est celle que le bar a fixée,
+// jamais celle du fan (21 décembre 2026 : « qu’il a choisie » se lisait des deux façons).
 test('à propos : des phrases qui se lisent seules, et l’arrivée d’un bar sans promesse de moyen', async ({ page }) => {
   await page.goto(A_PROPOS);
   const pourquoi = (await page.locator('section[aria-labelledby="pourquoi"] p').allTextContents()).map(normaliser);
   expect(pourquoi).toEqual([
     'Pour voir un match au bar, il faut en trouver un qui le diffuse, et de la place pour toute la bande. Souvent, on ne le sait qu’en poussant la porte.',
     'Avant de sortir, tu sais quels bars passent ton match, combien de places il leur reste, et une place t’attend.',
-    'Il sait à l’avance combien de fans viennent. Une place gardée pour quelqu’un qui ne vient pas est libérée à l’heure qu’il a choisie. Gratuit pendant le lancement, sans engagement.',
+    'Il sait à l’avance combien de fans viennent. Une place gardée pour quelqu’un qui ne vient pas est libérée à l’heure que le bar a fixée. Gratuit pendant le lancement, sans engagement.',
     'Un soir de match se raconte longtemps : chaque soirée validée devient un sous-bock dans ton album, avec le match, le bar et la date.',
   ]);
   const paris = normaliser(await page.locator('#paris ~ .apropos__corps .apropos__lead').textContent());

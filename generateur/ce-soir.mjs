@@ -14,7 +14,7 @@
 // des matchs qu’elle montre, chacun vers sa page ; les soirées (Event) restent sur les pages des matchs et des bars, où
 // elles sont décrites. Comme une page de match, elle a le bloc « Partager » et son image d’aperçu (partage.mjs) : le jour
 // écrit en entier, ses matchs, le vrai nombre de vrais bars.
-import { DUREE_MATCH_MS, HEURE_MS, JOUR_MS } from './donnees.mjs';
+import { DUREE_MATCH_MS, HEURE_MS, JOUR_MS, soirEntame } from './donnees.mjs';
 import { heureDeParis, heureDuJour, jourDeParis, jourEnLettres } from './heure.mjs';
 import { accorder, capitale, echapper as e, enumerer } from './texte.mjs';
 import { adresseDe, ancreDeLaSoiree, cheminDuBar, cheminDuMatch, filDAriane, pageWeb } from './jsonld.mjs';
@@ -311,9 +311,12 @@ ${piles.map(({ d, matchs, disques }) => {
     : '';
   // Sans match de ce soir à annoncer : le jour, sur le papier. Sans match ce soir, une ligne le dit, juste sous le titre.
   const jourSurLePapier = premierAVenir ? '' : `  <p class="regarder-quand">${e(capitale(jour))}</p>\n`;
-  const ligneDuChapeau = ceSoir.length
+  let ligneDuChapeau = ceSoir.length
     ? (sansAucunBar ? textes.premiersBars.ceSoirChapeau : avecBars.length ? t.chapeau : aVenirAvecBars.length ? t.chapeauProchainsSoirs : t.chapeauSansBar)
     : `${fini ? t.fini : t.rien}.`;
+  // Tous les matchs du jour ont commencé : la ligne le dit, juste au-dessus de la carte du prochain (« Demain · … »).
+  const entame = soirEntame(donnees.matchs, maintenant);
+  if (ceSoir.length && entame && !entame.fini) ligneDuChapeau = entame.nombre > 1 ? moment.commences : moment.commence;
   const p = {
     type: 'ce-soir', cle: 'ce-soir', date: null, chemin, indexable, titre: titrePage, description: desc, partage, barsNommes,
     scripts: [...(soirees.some((s) => placesDe(s)?.jusqua) ? [SCRIPT_DES_PLACES] : [])],

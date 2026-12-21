@@ -18,9 +18,9 @@
 .carte__halos { opacity: 0.4; }
 .carte__joints { fill: none; stroke: #0A0B10; stroke-width: 5; stroke-linejoin: round; }
 .carte__arrs { fill: none; stroke: rgba(247, 247, 249, 0.2); stroke-width: 1.2; }
-.carte__bord { fill: none; stroke: rgba(247, 247, 249, 0.5); stroke-width: 2.2; }
+.carte__bord { fill: none; stroke: rgba(247, 247, 249, 0.72); stroke-width: 2.4; }
 .carte__seine { fill: none; stroke: #07080C; stroke-width: 17; stroke-linecap: round; }
-.carte__reflet { fill: none; stroke: rgba(170, 196, 255, 0.34); stroke-width: 1.6; }
+.carte__reflet { fill: none; stroke: rgba(170, 196, 255, 0.62); stroke-width: 2.6; }
 .carte__ile { stroke: rgba(247, 247, 249, 0.3); stroke-width: 1; }
 /* Une colonne de lumière, debout sur son arrondissement (sa place est écrite par le générateur, plus bas). */
 .rai { position: absolute; width: 7em; height: 31em; margin: -31em 0 0 -3.5em; pointer-events: none; transform-origin: 50% 100%; transform: rotateZ(5deg) rotateX(-90deg); background: linear-gradient(to top, rgba(255, 246, 228, 0), #FFF6E4 3%, rgba(255, 243, 218, 0.55) 38%, rgba(255, 243, 218, 0) 94%) 50% 100% / 0.8em 100% no-repeat, radial-gradient(50% 100% at 50% 100%, rgba(255, 236, 196, 0.78), rgba(255, 226, 176, 0.28) 40%, rgba(255, 226, 176, 0) 72%); }
@@ -150,17 +150,21 @@
 }
 @keyframes allume { from { opacity: 0; } }
 @keyframes volet { from { transform: rotateX(-90deg); } }
-@keyframes tourne { from { transform: rotateX(56deg) rotateZ(-14deg); } to { transform: rotateX(62deg) rotateZ(4deg); } }
-/* Au téléphone : la ville reste au milieu de l’écran tant qu’elle s’allume seule ; la carte de 19:30 la pousse en haut. */
+@keyframes tourne { from { transform: rotateX(38deg) rotateZ(-10deg); } 34% { transform: rotateX(44deg) rotateZ(-7deg); } to { transform: rotateX(60deg) rotateZ(4deg); } }
+/* Au téléphone : la ville remplit l’écran. On la voit d’abord d’en haut, éteinte, au-dessus de la carte de 18:42 ; elle descend au
+   milieu et s’allume seule ; puis la caméra se couche et s’approche de ton bar. Elle dépasse des cartes, devant elle : on la
+   voit toujours au-dessus ou au-dessous d’elles. */
 @keyframes approche {
-  0% { transform: translate3d(30.5vw, 10svh, 0) scale(1); }
-  24% { transform: translate3d(30.5vw, 8svh, 0) scale(1.14); }
-  31% { transform: translate3d(30.5vw, -13svh, 0) scale(1.16); }
-  58% { transform: translate3d(30.5vw, -13svh, 0) scale(1.2); }
-  68% { transform: translate3d(10vw, -9svh, 0) scale(2); }
-  100% { transform: translate3d(6vw, -8svh, 0) scale(2.5); }
+  0% { transform: translate3d(30.5vw, -11svh, 0) scale(1.3); }
+  13% { transform: translate3d(30.5vw, 12svh, 0) scale(1.5); }
+  25% { transform: translate3d(30.5vw, 11svh, 0) scale(1.62); }
+  34% { transform: translate3d(30.5vw, -1svh, 0) scale(1.66); }
+  58% { transform: translate3d(30.5vw, -2svh, 0) scale(1.74); }
+  68% { transform: translate3d(14vw, 0, 0) scale(2.1); }
+  100% { transform: translate3d(8vw, 0, 0) scale(2.5); }
 }
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  @keyframes tourne { from { transform: rotateX(56deg) rotateZ(-14deg); } to { transform: rotateX(62deg) rotateZ(4deg); } }
   @keyframes approche {
     0% { transform: translate3d(31vw, 0, 0) scale(1); }
     40% { transform: translate3d(31vw, 0, 0) scale(1.06); }

@@ -77,7 +77,8 @@ const sceneDuSouvenir = (match, contexte) => {
   const lien = suivant && aUnePage(suivant);
   // Joué : son sous-bock, daté. Sorti du programme : le jour prévu, et « Déplacé » quand sa nouvelle date est connue.
   const sousBock = passe ? sousBockPhoto(match, { classe: VOYAGE, souvenir: true }) : sousBockPhoto({ ...match, heureConfirmee: false }, { classe: VOYAGE, ...(deplace && { sansHeure: true, bande: t.deplaceCourt }) });
-  const petite = suivant ? `\n${lien ? `<a class="plateau__suivant" href="${cheminDuMatch(suivant)}">` : '<div class="plateau__suivant">'}${afficheDuMatch(suivant, { classe: 'belle--petite' })}<span class="plateau__dit">${e(deplace ? t.nouvelleDateCourte : t.leSuivant)} <time datetime="${debutDe(suivant)}">${e(jourEtHeure(suivant, t))}</time></span>${lien ? '</a>' : '</div>'}` : '';
+  // Reporté ou annulé, le suivant n’a pas d’affiche : la feuille dit ce qui lui arrive.
+  const petite = suivant && !suivant.statut ? `\n${lien ? `<a class="plateau__suivant" href="${cheminDuMatch(suivant)}">` : '<div class="plateau__suivant">'}${afficheDuMatch(suivant, { classe: 'belle--petite' })}<span class="plateau__dit">${e(deplace ? t.nouvelleDateCourte : t.leSuivant)} <time datetime="${debutDe(suivant)}">${e(jourEtHeure(suivant, t))}</time></span>${lien ? '</a>' : '</div>'}` : '';
   return scene({
     classe: 'match scene--souvenir',
     dedans: `<div class="titre page"><h1 class="regarder-titre titre__h">${lignes.map((l) => ligneAjustee(l)).join(' ')}</h1></div>

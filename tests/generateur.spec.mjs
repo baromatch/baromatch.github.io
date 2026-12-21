@@ -20,7 +20,7 @@ import { construireEnMemoire } from '../generateur/site.mjs';
 import { fabriquerLesPages, SEUILS } from '../generateur/pages.mjs';
 import { blocsDe, chargerLeVocabulaire, validerLaPage, validerUnBloc } from '../generateur/validateur.mjs';
 import { controlerLaPage, texteVisible } from '../generateur/controle.mjs';
-import { lireLeCadre } from '../generateur/cadre.mjs';
+import { lireLeCadre, PAGES_DU_CADRE } from '../generateur/cadre.mjs';
 import { insecables, offre as offreAffichee } from '../generateur/gabarits.mjs';
 import { echapper } from '../generateur/texte.mjs';
 import { auBar } from '../generateur/jsonld.mjs';
@@ -1083,9 +1083,12 @@ test.describe('d’un passage à l’autre', () => {
       return statSync(path.join(sortie, relatif)).isDirectory() ? fichiersGeneres(sortie, relatif) : [relatif];
     });
   // Chaque lien (et chaque adresse des données structurées) d’une page écrite vers une page générée qui n’existe pas.
+  // Une page écrite à la main dans un de ces dossiers (la page des bars en anglais, /en/for-bars/, où mène le bloc des
+  // bars des pages en anglais) n’est pas écrite par le générateur : elle est dans le dépôt.
+  const ECRITES_A_LA_MAIN = new Set(PAGES_DU_CADRE.map((p) => p.chemin).filter((chemin) => chemin.endsWith('/')));
   const liensVersDesPagesAbsentes = (sortie) => fichiersGeneres(sortie).filter((f) => f.endsWith('.html'))
     .flatMap((f) => [...lire(sortie, f).matchAll(/(?:href="|"https:\/\/baromatch\.fr)(\/(?:matchs|regarder-le-match|bar|ce-soir|en|agenda)\/(?:[a-z0-9-]+\/)*)/g)]
-      .map((m) => m[1]).filter((chemin) => !existsSync(path.join(sortie, chemin, 'index.html'))).map((chemin) => `${f} → ${chemin}`));
+      .map((m) => m[1]).filter((chemin) => !existsSync(path.join(sortie, chemin, 'index.html')) && !ECRITES_A_LA_MAIN.has(chemin)).map((chemin) => `${f} → ${chemin}`));
 
   test('l’adresse de page d’un bar est stable : gardée s’il change de nom, jamais redonnée, « -2 » exclu', async () => {
     const sortie = dossierVide();

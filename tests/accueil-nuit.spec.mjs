@@ -781,6 +781,35 @@ test.describe('l’inscription, les étiquettes « Exemple », le texte agrandi,
     });
   }
 
+  // Relevé par le premier jury du site entier : à 18:42 l’étiquette couvrait l’horloge, puis les deux couvraient un numéro de la ville.
+  test('à l’ordinateur : l’étiquette, puis l’horloge à 12 px, sur une seule ligne au bord droit de la colonne, à la même place d’une scène à l’autre, jamais sur un numéro de la ville', async ({ page }) => {
+    for (const [largeur, hauteur] of [[1440, 900], [1280, 720], [1920, 1080]]) {
+      await ouvrirVivant(page, largeur, hauteur);
+      const places = [];
+      for (let k = 0; k < 5; k += 1) {
+        const lu = await page.evaluate(async (i) => {
+          const carte = document.querySelectorAll('.chapitre .recit')[i].getBoundingClientRect();
+          scrollTo({ top: carte.top + scrollY + carte.height / 2 - innerHeight / 2, behavior: 'instant' });
+          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))));
+          const [e, h] = ['.soiree__exemple', '.horloge'].map((s) => document.querySelector(s).getBoundingClientRect());
+          const haut = Math.min(e.top, h.top), bas = Math.max(e.bottom, h.bottom);
+          const dessous = [...document.querySelectorAll('.cite b')].filter((n) => { const r = n.getBoundingClientRect(); return r.width > 0 && r.left < h.right && r.right > e.left && r.top < bas && r.bottom > haut; }).map((n) => n.textContent);
+          return { ecart: h.left - e.right, ligne: Math.abs((e.top + e.bottom - h.top - h.bottom) / 2), bord: Math.abs(h.right - (document.documentElement.clientWidth - carte.left)), x: Math.round(e.left), y: Math.round(e.top), dessous };
+        }, k);
+        expect(lu.ecart, `${largeur} px, scène ${k + 1} : l’écart`).toBeGreaterThanOrEqual(11);
+        expect(lu.ecart, `${largeur} px, scène ${k + 1} : l’écart`).toBeLessThanOrEqual(13);
+        expect(lu.ligne, `${largeur} px, scène ${k + 1} : une seule ligne`).toBeLessThanOrEqual(1);
+        expect(lu.bord, `${largeur} px, scène ${k + 1} : au bord de la colonne`).toBeLessThanOrEqual(1);
+        expect(lu.dessous, `${largeur} px, scène ${k + 1} : un numéro de la ville dessous`).toEqual([]);
+        places.push([lu.x, lu.y]);
+      }
+      // À 18:42, le groupe monte encore avec la page ; ensuite il ne bouge plus.
+      expect(new Set(places.slice(1).map(String)).size, `${largeur} px : ${places.join(' / ')}`).toBe(1);
+      expect(places[0][0]).toBe(places[1][0]);
+      await page.goto('about:blank');
+    }
+  });
+
   // 5 et 7. À 360 px et 200 % : « Me prévenir » entier au premier écran ; les phrases ne se coupent pas en leur milieu.
   test('à 360 px et 200 % : « Me prévenir » au premier écran ; « 21:00. Tu y es. » se coupe au point', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });

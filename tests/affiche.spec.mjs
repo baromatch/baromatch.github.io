@@ -758,8 +758,9 @@ test.describe('dans le navigateur', () => {
       onglet.on('request', (r) => { if (r.resourceType() === 'script') scripts.push(r.url()); });
       await onglet.setViewportSize({ width: 360, height: 800 });
       await onglet.goto(`${serveur.adresse}${chemin}`);
-      // Seulement /mesure.js, si marque.json active la mesure d’audience (hors de baromatch.fr, elle ne compte rien).
-      expect(scripts, chemin).toEqual(mesureDuSite().active ? [`${serveur.adresse}/mesure.js`] : []);
+      // Seulement /imprimer.js (le bouton « Imprimer »), et /mesure.js si marque.json active la mesure d’audience (hors de
+      // baromatch.fr, elle ne compte rien).
+      expect(scripts, chemin).toEqual([`${serveur.adresse}/imprimer.js`, ...(mesureDuSite().active ? [`${serveur.adresse}/mesure.js`] : [])]);
       expect(ailleurs, chemin).toEqual([]);
       const hauteurs = await onglet.locator('label.affiche-ligne__texte, .affiche-format__choix, main .regarder-suite a').evaluateAll((el) => el.map((x) => Math.round(x.getBoundingClientRect().height)));
       expect(hauteurs.length, chemin).toBeGreaterThanOrEqual(chemin === OUVERTE ? 18 : 2);
@@ -768,7 +769,8 @@ test.describe('dans le navigateur', () => {
     // Les liens qui y mènent, depuis la semaine et depuis la page du bar : seuls sur leur ligne, 44 px.
     for (const [chemin, cible] of [['/matchs/', OUVERTE], [ZINC, AFFICHE_DU_ZINC]]) {
       await onglet.goto(`${serveur.adresse}${chemin}`);
-      const boite = await onglet.locator(`main .regarder-suite a[href="${cible}"]`).boundingBox();
+      // Sur la semaine, l’affiche est un bloc entier (une feuille en petit et ses mots), un seul lien.
+      const boite = await onglet.locator(chemin === '/matchs/' ? `main a[href="${cible}"]` : `main .regarder-suite a[href="${cible}"]`).boundingBox();
       expect(Math.round(boite.height), chemin).toBeGreaterThanOrEqual(44);
     }
   });

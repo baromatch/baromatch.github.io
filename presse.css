@@ -1,326 +1,311 @@
-/* Presse et partenariats, « le kit sur la page » : la page est le kit. Le jour (styles.css), un seul bouton ambre,
-   « Écrire pour la presse » ; toute autre action a un contour à 3,5:1 au moins. La nuit revient pour les écrans et le
-   film, sans lien ambre. Les deux couleurs se montrent en disques, pas en surfaces. Ni animation ; le seul script est celui du bandeau (feuille.js).
-   Les grands textes en rem et en vw, les grilles d’écrans en em : à 200 % sur 320 px, le plus long mot tient sur sa
-   ligne. Les colonnes suivent la taille du texte : la page est un conteneur (« presse ») large comme le texte, ses
-   seuils en rem (ceux d’avant en px divisés par 16). Chargée seulement par presse.html (tests/pages-du-jour.spec.mjs). */
+/* Presse et partenariats : le kit est posé sur la table, et la table est la table des matières. Chaque objet de la photo
+   mène à sa partie de la page, où on le retrouve en grand : la carte du logo, le téléphone, la carte du film, les cartons
+   de couleur, le sous-bock. Après styles.css et carton.css ; chargée seulement par presse.html. */
 
-.presse { --presse-air: clamp(40px, 6.5vw, 88px); container: presse / inline-size; max-width: calc(var(--page) + 2 * var(--gouttiere)); margin-inline: auto; }
-.presse p, .presse ul, .presse dl, .presse figure { margin: 0; }
+/* ---------- La scène : le titre, le kit, à qui écrire ---------- */
+/* L’en-tête dans le flux : à 320 px ou avec un texte agrandi, il prend sa place et le titre descend. --w : la largeur du titre ;
+   --lignes : sa hauteur, en part de cette largeur. */
+.p-presse { --w: min(100vw - 2 * var(--gouttiere), 1240px); --lignes: 0.334; }
+.p-presse .entete { position: relative; }
+.p-presse .scene__fixe { min-height: calc(100vh - var(--peche) - var(--tete)); min-height: calc(100svh - var(--peche) - var(--tete)); padding-top: 0; background: var(--nuit); }
+.presse .titre, .presse .scene__mots { position: relative; z-index: 1; max-width: calc(1240px + 2 * var(--gouttiere)); }
+/* Chaque ligne tient la largeur (les longueurs, en em, mesurées dans la police) ; la même coupe quand la police arrive. */
+.presse .titre__h { font-size: calc(100cqi / 5.1); letter-spacing: -0.02em; white-space: nowrap; }
+.presse .titre__h > span { display: inline; }
+.presse .t-3::before { content: "\A"; white-space: pre; }
+.t-3, .t-4 { font-size: 1.13em; }
 
-/* ---------- L’ouverture : ce que c’est, ce qu’on peut en faire, à qui écrire ---------- */
+/* La photo, aussi grande que la hauteur le permet (95 px : les boutons et l’air autour) : son haut passe sous le titre, son
+   bas sous les boutons. --zone : la part des objets dans la photo ; --dessus, --dessous : le bois nu, en haut et en bas. */
+.kit { --forme: 1000 / 1030; --zone: 0.834; --dessus: 0.086; --dessous: 0.1; --mini: 230px; --l: clamp(var(--mini), (100svh - var(--tete) - var(--peche) - 95px - var(--lignes) * var(--w)) / var(--zone), min(100vw, 1440px)); position: relative; width: min(100%, var(--l)); margin: calc(var(--l) * var(--dessus) * -1 - 9px) auto calc(var(--l) * var(--dessous) * -1); aspect-ratio: var(--forme); }
+.kit__photo { width: 100%; height: 100%; }
+/* Par-dessus le titre, les objets seuls (la même photo, coupée à leur bord) : les lettres sont peintes sur la table. */
+.kit::after { content: ""; position: absolute; inset: 0; z-index: 2; background: url(/img/carton/kit.webp) 0 0 / 100% 100%; background-image: image-set(url(/img/carton/kit.avif) type("image/avif"), url(/img/carton/kit.webp) type("image/webp")); clip-path: polygon(5% 26%, 5% 9%, 5.6% 8.35%, 50.8% 8.75%, 51.5% 9.4%, 51.4% 26%, 54% 26%, 54% 12.4%, 54.6% 10.8%, 55.8% 9.9%, 57% 9.65%, 70.4% 9.65%, 71.6% 9.95%, 72.5% 10.8%, 72.9% 12.4%, 72.9% 26%, 75.5% 26%, 75.5% 11.2%, 76% 10.55%, 94% 10.35%, 94.6% 11%, 94.6% 26%); pointer-events: none; }
+.kit ul { margin: 0; padding: 0; list-style: none; }
+.kit a { position: absolute; z-index: 3; border-radius: 3px; }
+/* Le nom de l’objet : une étiquette de carton, sous la souris ou le clavier. */
+.kit a span { position: absolute; left: 50%; bottom: -13px; padding: 5px 9px 6px; border-radius: 2px; background: var(--carton); box-shadow: 0 1px 0 #D2C5A8, 0 2px 0 var(--tranche), 0 8px 14px rgba(0, 0, 0, 0.6); color: var(--nuit); font-size: 0.9375rem; font-weight: 750; line-height: 1.1; white-space: nowrap; opacity: 0; transform: translate(-50%, 6px); }
+.kit a:is(:hover, :active, :focus-visible) span { opacity: 1; transform: translate(-50%, 0); }
+.kit__logo { left: 4.9%; top: 8.3%; width: 46.7%; height: 26.8%; }
+.kit__ecrans { left: 53.8%; top: 9.6%; width: 19.3%; height: 44.9%; }
+.kit__film { left: 75.4%; top: 10.3%; width: 19.6%; height: 31.7%; }
+.kit__fiche { left: 4.9%; top: 35.8%; width: 39%; height: 53.2%; }
+.kit__couleurs { left: 44.2%; top: 36.3%; width: 9.2%; height: 28.6%; }
+.kit__texte { left: 55.6%; top: 56%; width: 33%; height: 33.4%; }
+.kit .kit__texte { border-radius: 50%; }
 
-.presse__ouverture {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "texte" "fiche" "reste";
-  gap: 24px;
-  padding-top: clamp(24px, 5vw, 64px);
-  padding-bottom: var(--presse-air);
-}
-.presse__ouverture-texte { grid-area: texte; min-width: 0; container-type: inline-size; }
-.presse__ouverture-reste { grid-area: reste; min-width: 0; container-type: inline-size; }
-.presse__ouverture-reste > p { max-width: 32rem; max-width: min(32rem, calc(round(down, 100% - .875rem, 1.3125rem) + .875rem)); margin-top: 12px; color: var(--texte-doux); text-wrap: pretty; }
-@container presse (min-width: 56.25rem) {
-  .presse__ouverture { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: auto 1fr; grid-template-areas: "texte fiche" "reste fiche"; gap: 0 56px; align-items: start; }
-}
+.presse .scene__mots { display: flex; flex-wrap: wrap; align-items: center; gap: 2px clamp(12px, 4.1vw, 16px); margin-top: auto; padding-top: 10px; }
+.presse .scene__bouton { margin: 0; padding-inline: clamp(18px, 6vw, 24px); font-size: clamp(1.0625rem, 4.6vw, 1.125rem); }
+.scene__autre { display: inline-flex; flex: 1 1 6.9em; align-items: center; min-height: 44px; color: inherit; font-size: clamp(0.875rem, 3.85vw, 0.9375rem); font-weight: 700; line-height: 1.25; overflow-wrap: normal; text-underline-offset: 4px; }
+.scene__autre:hover { color: inherit; text-decoration-thickness: 2.5px; }
 
-.presse__titre {
-  max-width: 7.62em;
-  max-width: min(7.62em, calc(round(down, 100% - .25em, .5em) + .25em));
-  margin: 0;
-  font-size: clamp(2rem, 1rem + 4.4vw, 4.25rem);
-  font-weight: 750;
-  font-stretch: 90%;
-  font-variation-settings: "opsz" 72;
-  line-height: 1.04;
-  letter-spacing: -0.025em;
-  text-wrap: balance;
-}
-/* La police arrive tard : l’ouverture ne bouge pas. Le titre en em (pas en ch, la largeur du « 0 ») ; le chapô et les
-   phrases calés sur des pas en rem où Bricolage et ses secours (Arial, Roboto) coupent pareil, à 100 et 200 % ; les
-   capsules du sommaire assez larges dans les trois polices. */
-.presse__ouverture-texte > p { max-width: 32rem; max-width: min(32rem, calc(round(down, 100% - .9375rem, 1.3125rem) + .9375rem)); color: var(--texte-doux); text-wrap: pretty; }
-.presse__ouverture-texte > .surtitre { color: var(--texte-discret); }
-.presse__ouverture-texte > .presse__chapo { max-width: min(32rem, calc(round(down, 100% - .875rem, 1.5rem) + .875rem)); margin-top: 20px; color: var(--texte); font-size: 1.1875rem; }
-@media (min-width: 720px) { .presse__ouverture-texte > .presse__chapo { font-size: 1.3125rem; } }
+/* ---------- Les feuilles ---------- */
+.presse [id] { scroll-margin-top: 18px; }
+/* L’ombre des feuilles tombe vers le bas : elle ne salit pas l’ambre du bouton, juste au-dessus. */
+.presse .feuille { box-shadow: 0 -1px 0 #FFFFFF, 0 0 14px rgba(0, 0, 0, 0.5), 10px 18px 34px rgba(0, 0, 0, 0.6); }
+.presse .feuille__tete { flex-wrap: wrap; font-size: clamp(0.8125rem, 3.7vw, 0.9375rem); }
+.presse .chap, .presse .nappe .page, .presse__film-lignes { container-type: inline-size; }
+/* Un titre de partie : la largeur normale de la police, comme à l’accueil. Les lettres étroites sont pour le titre de la scène,
+   les questions de la fiche et les phrases en grand. */
+.presse .chap h2, .presse .nappe__titre { font-size: min(clamp(2rem, 9vw, 3.25rem), 15.5cqi); font-stretch: 100%; font-variation-settings: "opsz" 16; line-height: 0.98; letter-spacing: -0.03em; text-wrap: balance; }
+.presse .chap h2 { padding-top: 16px; }
+.presse .nappe__titre { font-size: min(clamp(2.375rem, 10.6vw, 4.5rem), 15.5cqi); }
+.presse .feuille__tete + .feuille__page > .chap:first-child { padding-top: 22px; }
+.presse .feuille__tete + .feuille__page > .chap:first-child h2, .presse .feuille__tete + .feuille__page + .feuille__page > .chap:first-child h2 { padding-top: 0; }
+.presse .feuille__tete + .feuille__page > .chap:first-child h2 { border-top: 0; }
+.presse h3 { letter-spacing: -0.02em; }
 
-/* Les deux boutons l’un sous l’autre, de la largeur du plus grand ; côte à côte dès 36 rem (16 px d’air au moins). */
-.presse .presse__actions { display: grid; grid-template-columns: fit-content(100%); gap: 10px 12px; margin-top: 28px; padding: 0; list-style: none; }
-.presse__actions li { display: grid; min-width: 0; }
-@container (min-width: 36rem) { .presse .presse__actions { grid-template-columns: repeat(2, max-content); } }
-.presse .capsule, .presse__bouton { max-width: 100%; padding: 12px 24px; line-height: 1.25; text-align: center; }
-.presse__bouton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 52px;
-  border: 1.5px solid var(--champ-bord);
-  border-radius: 999px;
-  background: var(--carte);
-  color: var(--texte);
-  font-weight: 700;
-  text-decoration: none;
-}
-.presse__bouton:hover { background: var(--fond-releve); color: var(--texte); }
-.presse__ouverture-reste > .presse__bar { margin-top: 12px; }
-/* Les droits du kit, sous les boutons : les deux boutons restent dans le premier écran d’un iPhone (SE compris). */
-.presse__ouverture-reste > .presse__bar + p { margin-top: 16px; }
+/* La fiche : les questions d’un article, en très grand ; la réponse à côté. */
+.presse__faits { margin: 20px 0 0; border-bottom: 1.5px solid var(--nuit); }
+.presse__faits > div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 4px 12px; padding: 13px 0 15px; border-top: 1px solid var(--filet); }
+.presse__faits > div:first-child { border-top: 1.5px solid var(--nuit); }
+.presse__faits dt { font-size: 2.375rem; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.92; letter-spacing: -0.03em; }
+.presse__faits dd { margin: 0; padding-top: 3px; font-size: 1.0625rem; line-height: 1.38; text-wrap: pretty; }
+.presse__faits .presse__chapo { font-size: 1.1875rem; font-weight: 620; line-height: 1.32; }
+.presse .presse__suite { margin-top: 0; }
+.presse .presse__suite li:first-child a { border-top: 0; }
 
-/* Sous 600 px, l’icône s’efface (elle reste dans « Le logo ») : les deux boutons tiennent dans le premier écran d’un
-   iPhone 15 ; sous 360 px, le texte se resserre : « Écrire pour la presse » tient dans celui d’un iPhone SE. */
-@media (max-width: 599px) {
-  .presse__ouverture { padding-top: 16px; gap: 16px; }
-  .presse .presse__actions { margin-top: 20px; }
-}
-@media (max-width: 359px) {
-  .presse__ouverture { padding-top: 16px; }
-  .presse__titre { font-size: 1.875rem; }
-  .presse__ouverture-texte > .presse__chapo { margin-top: 12px; font-size: 1rem; line-height: 1.5; }
-  .presse__ouverture-reste > .presse__bar + p { font-size: 0.9375rem; }
-  /* La question et son lien l’un sous l’autre : le lien ne glisse pas de côté quand la police arrive (CLS 0 à 320 px). */
-  .presse__ouverture-reste > .presse__bar { display: grid; justify-items: start; }
-  .presse .presse__actions { margin-top: 14px; }
-}
-/* Dans la fiche, le HTML et le clavier vont dans l’ordre de l’œil : les boutons, puis « Le fondateur te répond. », puis l’adresse.
-   Sous 22,4 rem, c’est aussi ce que l’on voit, et « Écrire pour la presse » tient dans le premier écran d’un iPhone SE (le bas de la
-   capsule à 568 au plus, même quand la police arrive). Plus large, seul « Le fondateur te répond. », qui ne prend pas le foyer, passe
-   devant (order) : le foyer ne remonte jamais. */
-.fiche__ligne:first-child dd { display: flex; flex-direction: column; }
-.fiche__ligne:first-child .fiche__dit { order: -1; }
-.fiche__ligne:first-child .fiche__boutons { margin-top: 6px; }
-@container presse (max-width: 22.4rem) {
-  .fiche__ligne:first-child .fiche__dit { order: 0; }
-  .fiche__ligne:first-child .fiche__boutons { margin: 0 0 4px; }
-}
-/* La fiche : le tableau de nuit de la feuille de match (feuille.css), posé dans le jour. Ce qu’est Baromatch, pour qui, où, à qui
-   écrire, le kit en trois pièces à prendre, ce que Baromatch n’est pas. Deux volets en figures (18) ; aucun titre en capitales ;
-   le seul bouton ambre de la page est « Écrire pour la presse ». Sans script, tout y est ; le bandeau (feuille.js) la remplace
-   quand elle est sortie de l’écran. */
-.tableau--fiche { grid-area: fiche; min-width: 0; padding: 14px 0 6px; }
-.tableau--fiche .tableau__tete { margin: 0 16px; }
-.presse .fiche { margin: 0 16px; }
-.fiche__ligne { display: grid; gap: 2px 16px; padding: 8px 0; border-top: 1px solid var(--trait); }
-.fiche__ligne:first-child { border-top: 0; }
-.fiche dt { color: var(--texte-discret); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.02em; }
-.fiche dd { min-width: 0; margin: 0; color: var(--texte); font-size: 0.9375rem; line-height: 1.4; }
-.fiche dd a { color: var(--texte); }
-.fiche__ligne--chiffre dd { display: flex; align-items: center; gap: 14px; }
-.fiche__ligne--chiffre .tableau__heure { flex: none; width: 4.2rem; }
-.fiche__ligne--chiffre .volets { --l: 1.8rem; --jeu: 4px; padding: 0; }
-.fiche__ligne--chiffre dd > span:last-child { max-width: 22rem; }
-.fiche__dit { display: block; }
-.fiche__adresse { display: flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; overflow-wrap: anywhere; }
-.fiche__boutons { display: grid; grid-template-columns: fit-content(100%); gap: 8px; margin-top: 2px; }
-.fiche .capsule, .fiche .presse__bouton { min-height: 44px; padding-block: 6px; }
-.fiche .capsule { background: var(--ambre); color: var(--nuit); }
-.fiche .presse__bouton { background: transparent; border-color: rgba(255, 255, 255, 0.6); color: var(--texte); }
-.fiche .presse__bouton:hover { background: rgba(255, 255, 255, 0.1); color: var(--texte); }
-.fiche__kit { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
-.fiche__kit a { display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 76px; padding: 8px 6px; border-radius: 12px; background: rgba(255, 255, 255, 0.07); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); font-size: 0.8125rem; font-weight: 650; line-height: 1.2; text-align: center; text-decoration: none; }
-.fiche__kit a:hover { background: rgba(255, 255, 255, 0.12); }
-.fiche__kit img { display: block; width: auto; max-width: 100%; height: 34px; object-fit: contain; }
-.fiche__kit li:first-child img { width: 100%; max-width: 6.5rem; padding: 6px 8px; border-radius: 6px; background: #FFFDF8; }
-.fiche__kit li:nth-child(2) img { height: 34px; border-radius: 5px; }
-.fiche__lecture { position: relative; display: block; width: 34px; height: 34px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.5); }
-.fiche__lecture::after { content: ""; position: absolute; left: 13px; top: 9px; border: solid transparent; border-width: 8px 0 8px 12px; border-left-color: var(--texte); }
-.fiche__etiquettes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(7rem, 100%), 1fr)); gap: 0 12px; margin: 4px 0 0; padding: 0; list-style: none; }
-.fiche__etiquettes a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; color: var(--texte-doux); font-size: 0.875rem; font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; }
-.fiche__kit-lien { display: inline-flex; align-items: center; min-height: 44px; padding-block: 4px; text-decoration: underline; text-underline-offset: 0.2em; }
-.fiche__nest-pas { display: inline-flex; align-items: center; min-height: 44px; padding-block: 4px; text-decoration: underline; text-underline-offset: 0.2em; }
-/* Le kit : trois pièces côte à côte seulement quand leur ligne a 20 rem de large au moins (en rem : la largeur suit le texte
-   agrandi) ; sinon l’une sous l’autre, et « Écran de démonstration » reste dans sa pièce. */
-.fiche dd:has(> .fiche__kit) { container-type: inline-size; }
-@container (max-width: 19.99rem) { .fiche__kit { grid-template-columns: minmax(0, 1fr); } }
-@container presse (min-width: 36rem) and (max-width: 56.24rem) { .fiche__boutons { grid-template-columns: repeat(2, max-content); } }
-/* Sur un téléphone, la ligne d’écriture se lit sans son nom : « Le fondateur te répond. » porte la ligne (le nom reste pour les lecteurs d’écran). */
-@container presse (max-width: 56.24rem) { .fiche__ligne:first-child dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
-@container presse (min-width: 56.25rem) {
-  .tableau--fiche { padding: 18px 0 10px; }
-  .tableau--fiche .tableau__tete { margin: 0 28px; }
-  .presse .fiche { margin: 0 28px; }
-  .fiche__ligne { grid-template-columns: 7.25rem minmax(0, 1fr); padding: 14px 0; }
-  .fiche__ligne--chiffre dd { align-items: flex-start; }
-  .fiche__kit a { min-height: 96px; }
-  .fiche__kit img, .fiche__lecture { height: 40px; } .fiche__lecture { width: 40px; }
-}
-.presse [id] { scroll-margin-top: 16px; }
+/* Un lien dans une phrase : toute la hauteur de sa ligne, sans toucher la suivante. */
+.presse :is(.presse__faits, .presse__detail, .presse__police, .presse__autre-format) a { padding-block: max(0px, (1lh - 1.25em) / 2); font-weight: 650; }
+.presse :is(.presse__faits, .presse__detail, .presse__police, .presse__autre-format) a:focus-visible { padding-block: 0; }
 
-/* ---------- Une section du kit ---------- */
+/* Le droit de reprendre, en grand : la règle du jeu avant les fichiers. */
+.droits { margin-top: 52px; padding-top: 16px; border-top: 4px solid var(--nuit); }
+.droits p { margin: 0; font-size: 1.75rem; font-weight: 800; font-stretch: 80%; font-variation-settings: "opsz" 96; line-height: 1.02; letter-spacing: -0.025em; text-wrap: pretty; }
 
-.presse__bloc { padding-top: var(--presse-air); padding-bottom: var(--presse-air); }
-.presse__titre-section {
-  max-width: 20ch;
-  margin: 0;
-  font-size: clamp(1.75rem, 1rem + 2.4vw, 2.75rem);
-  font-weight: 750;
-  font-stretch: 90%;
-  font-variation-settings: "opsz" 72;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
-.presse .presse__intro { max-width: 40rem; margin-top: 12px; color: var(--texte-doux); text-wrap: pretty; }
-.presse .presse__sous-titre { margin: 40px 0 0; font-size: 1.25rem; font-weight: 750; line-height: 1.25; }
+/* Le logo, imprimé sur une carte : une photo de carton nu, l’encre par-dessus. */
+.logos { display: grid; gap: 38px; margin: 24px 0 0; padding: 0; list-style: none; }
+.carte { position: relative; isolation: isolate; aspect-ratio: 16 / 9; margin-inline: -1.2%; background: url(/img/carton/carte.webp) 0 0 / 100% 100%; background-image: image-set(url(/img/carton/carte.avif) type("image/avif"), url(/img/carton/carte.webp) type("image/webp")); filter: drop-shadow(0 2px 1px rgba(74, 54, 20, 0.35)) drop-shadow(0 14px 12px rgba(74, 54, 20, 0.34)); }
+.carte img { position: absolute; left: 12.5%; top: 39.6%; width: 75%; height: auto; mix-blend-mode: multiply; transform: rotate(0.35deg); }
+.carte--nuit::before { content: ""; position: absolute; inset: 0; background: rgba(10, 11, 16, 0.955); clip-path: polygon(1.5% 2.6%, 1.9% 1.7%, 2.4% 1.5%, 97.9% 2.55%, 98.5% 2.85%, 98.75% 3.6%, 98.45% 92.2%, 98.1% 92.9%, 97.6% 93.15%, 2.1% 92.1%, 1.5% 91.8%, 1.2% 91%); }
+.carte--nuit img { mix-blend-mode: normal; }
+.presse .logo h3 { margin: 18px 0 8px; }
+.logo--icone { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0 22px; }
+.icone { grid-row: 1 / span 2; }
+.icone img { width: 100%; height: auto; border-radius: 22%; box-shadow: 0 12px 16px -6px rgba(74, 54, 20, 0.6); }
+.presse .logo--icone h3 { margin-top: 0; }
 
-/* Un fond relevé sur toute la largeur de l’écran (le mot du fondateur, « Écrire à Baromatch »). */
-.presse__releve { background: var(--fond-releve); box-shadow: 0 0 0 100vmax var(--fond-releve); clip-path: inset(0 -100vmax); }
+/* Une ligne à prendre : ce que c’est, son poids, la flèche. */
+.prises { margin: 0; padding: 0; border-bottom: 1.5px solid; list-style: none; }
+.prise, .film__texte summary { display: grid; grid-template-columns: minmax(0, 1fr) auto 14px; align-items: center; gap: 2px 14px; min-height: 56px; padding: 8px 2px 8px 0; border-top: 1px solid var(--filet); color: inherit; text-decoration: none; }
+.prises li:first-child .prise { border-top: 1.5px solid; }
+.prise b, .presse .film__texte summary { font-size: 1.5rem; font-weight: 800; font-stretch: 82%; font-variation-settings: "opsz" 96; line-height: 1; letter-spacing: -0.02em; }
+.prise small { font-size: 0.9375rem; font-weight: 600; line-height: 1.25; text-align: right; }
+.prise::after { content: ""; grid-column: 3; width: 14px; height: 17px; background: linear-gradient(currentColor, currentColor) 50% 0 / 2.5px 10px no-repeat, conic-gradient(from -50deg at 50% 100%, currentColor 100deg, transparent 0) 50% 6px / 12px 6px no-repeat, linear-gradient(currentColor, currentColor) 0 100% / 100% 2.5px no-repeat; }
+.prise:hover { color: inherit; }
+.prise:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.prise--voir::after, .film-carte__pied::before { width: 0; height: 0; border: solid transparent; border-width: 8px 0 8px 13px; border-left-color: currentColor; background: none; }
 
-/* ---------- Le logo ---------- */
+/* ---------- La table, de nouveau : les écrans et le film ---------- */
+.presse .nappe { --texte: var(--blanc-nuit); --texte-doux: rgba(247, 247, 249, 0.86); --filet: rgba(247, 247, 249, 0.32); background: var(--nuit); }
+/* La lampe est sur les objets : un rond de bois éclairé sous les écrans, un autre sous le film. Les mots restent dans l’ombre. */
+.planche, .film-pose { position: relative; }
+.planche::before, .film-pose::before { content: ""; position: absolute; z-index: -1; left: 50%; width: 900px; height: 900px; background: radial-gradient(closest-side, rgba(10, 11, 16, 0) 62%, var(--nuit) 98%), url(/img/carton/table.webp) 0 0 / 100% 100%; background-image: radial-gradient(closest-side, rgba(10, 11, 16, 0) 62%, var(--nuit) 98%), image-set(url(/img/carton/table.avif) type("image/avif"), url(/img/carton/table.webp) type("image/webp")); transform: translate(-50%, -50%); }
+.planche::before { top: 290px; }
+.film-pose::before { top: 56%; }
+.nappe__intro { max-width: 34rem; margin: 18px 0 0; font-size: 1.0625rem; line-height: 1.42; text-wrap: pretty; }
 
-/* Deux cartes par ligne au téléphone (des colonnes de 9 em : une seule avec le texte à 200 %), trois sur ordinateur. */
-.presse .presse__logos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9em), 1fr)); gap: 12px; margin-top: 28px; padding: 0; list-style: none; }
-@container presse (min-width: 47.5rem) { .presse .presse__logos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
-.presse__logo { display: grid; align-content: start; gap: 10px; padding: 12px 12px 16px; border: 1px solid var(--trait); border-radius: 20px; background: var(--carte); box-shadow: var(--ombre-carte); }
-/* Au téléphone, un aperçu plus bas (5:2) : les trois cartes tiennent en moins de deux écrans. */
-.presse__apercu { display: flex; align-items: center; justify-content: center; aspect-ratio: 5 / 2; padding: 16px 20px; border-radius: 12px; }
-@container presse (min-width: 47.5rem) { .presse__apercu { aspect-ratio: 16 / 9; padding: 20px; } }
-.presse__apercu img { width: min(100%, 300px); height: auto; }
-.presse__apercu--clair { background: var(--fond); box-shadow: inset 0 0 0 1px var(--trait); }
-.presse__apercu--sombre { background: var(--nuit); }
-.presse__apercu--icone { background: var(--fond-releve); }
-.presse__apercu--icone img { width: auto; height: 100%; border-radius: 22%; }
-.presse__legende { font-weight: 700; }
-.presse .presse__fichiers { display: flex; flex-wrap: wrap; gap: 8px; }
-.presse__fichiers a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1.5px solid var(--champ-bord);
-  border-radius: 999px;
-  background: var(--carte);
-  font-weight: 650;
-  text-decoration: none;
-}
-.presse__fichiers a:hover { background: var(--fond-releve); }
+/* Les cinq écrans côte à côte, comme une planche-contact ; dessous, une ligne à prendre pour chacun. */
+.planche { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 14px; margin-top: 30px; border-bottom: 1.5px solid; }
+.planche ul { display: contents; }
+.ecran, .ecran figure { display: contents; }
+.ecran__pose { order: 1; margin-bottom: 24px; }
+.presse__autre-format { order: 1; align-self: start; margin: 0; font-size: 0.9375rem; line-height: 1.4; }
+.ecran figcaption { order: 2; grid-column: 1 / -1; }
+.ecran:first-child .prise { border-top: 1.5px solid; }
+.ecran .telephone { max-width: none; padding: 4px; border-radius: 18px; }
+.ecran .telephone__ecran { border-radius: 15px; }
+/* L’étiquette : la bande de carton de la photo, posée sous le téléphone. */
+.ecran .exemple { position: static; display: block; margin-top: 9px; padding: 5px 2px 6px; border-radius: 1.5px; background: var(--carton); box-shadow: 0 1px 0 #D2C5A8, 0 2.5px 0 var(--tranche), 0 7px 10px rgba(0, 0, 0, 0.6); color: var(--nuit); font-size: 0.75rem; font-stretch: 88%; line-height: 1.15; text-align: center; }
+.prise--ecran { padding-block: 12px; }
+.prise--ecran span:not(.visuellement-cache) { grid-area: 2 / 1; color: var(--texte-doux); font-size: 0.9375rem; line-height: 1.35; }
+.prise--ecran small, .prise--ecran::after { grid-row: 1 / span 2; }
 
-/* ---------- La nuit : les écrans et le film ---------- */
+/* Le film : la carte de la photo, à toucher ; ses lignes, et ses mots. */
+.presse .presse__film { margin-top: 84px; }
+.presse__film-droits { margin: 12px 0 0; font-weight: 700; }
+.film-pose { display: grid; justify-items: center; margin: 34px 0 38px; }
+.film-carte { display: flex; flex-direction: column; width: min(100%, 17.5rem); aspect-ratio: 600 / 1140; padding: 5.4% 5.2% 3.4%; background: url(/img/carton/carte-haute.webp) 0 0 / 100% 100%; background-image: image-set(url(/img/carton/carte-haute.avif) type("image/avif"), url(/img/carton/carte-haute.webp) type("image/webp")); filter: drop-shadow(0 3px 2px rgba(3, 3, 5, 0.7)) drop-shadow(6px 26px 20px rgba(3, 3, 5, 0.75)); text-decoration: none; transform: rotate(1.4deg); }
+.nappe .film-carte { color: var(--nuit); }
+.film-carte :is(img, video) { display: block; width: 100%; height: auto; border-radius: 2px; }
+.film-carte__pied { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 0 10px; padding-inline: 2px; }
+.film-carte__pied::before { content: ""; }
+.film-carte__pied b { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
+.film-carte__pied small { margin-left: auto; font-size: 0.9375rem; font-weight: 650; }
+.presse__liens-film { border-bottom: 0; }
+.presse .film__texte { margin: 0; border-bottom: 1.5px solid; }
+.presse .film__texte summary { color: inherit; line-height: 1.05; }
+.presse .film__texte summary::after { content: ""; grid-column: 3; width: 15px; height: 15px; background: linear-gradient(currentColor, currentColor) 50% / 100% 2.5px no-repeat, linear-gradient(currentColor, currentColor) 50% / 2.5px 100% no-repeat; transition: none; }
+.presse .film__texte[open] summary::after { background-size: 100% 2.5px, 0 0; transform: none; }
+.presse .film__texte ol { margin: 6px 0 20px; }
+.presse__film-date { margin: 18px 0 0; color: var(--texte-doux); font-size: 0.9375rem; }
 
-/* Ses liens en blanc doux, soulignés (l’ambre est pour l’action, pas pour un lien). */
-.presse__nuit a { color: var(--texte-doux); }
-.presse__nuit a:hover { color: var(--texte); }
-.presse__nuit > .presse__bloc + .presse__bloc { padding-top: 0; }
-.presse__poids { white-space: nowrap; }
-.presse .presse__autre-format { max-width: 40rem; margin-top: 32px; color: var(--texte-doux); }
+/* ---------- La seconde feuille ---------- */
+.presse__appel { margin: 18px 0 0; font-size: 2rem; font-weight: 800; font-stretch: 82%; font-variation-settings: "opsz" 96; line-height: 1; letter-spacing: -0.02em; text-wrap: balance; }
+.presse__partenariat { margin: 22px 0 0; }
 
-/* Les écrans : des colonnes d’au moins 8 em (deux au téléphone, cinq sur ordinateur, une à 200 %). L’étiquette se
-   pose au-dessus de l’écran. */
-.presse .presse__ecrans { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8em), 1fr)); gap: 40px 16px; margin-top: 36px; padding: 0; list-style: none; }
-@container presse (min-width: 62.5rem) { .presse .presse__ecrans { gap: 40px 24px; } }
-.presse__ecran figure { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; }
-/* 206 px au plus : l’écran n’est jamais plus large que son WebP de 600 px, même à ×3. */
-.presse__cadre { width: min(100%, 13rem, 206px); }
-.presse__cadre .exemple { position: static; margin: 0 0 10px; }
-.presse__cadre .telephone { max-width: none; padding: 5px; border-radius: 28px; }
-.presse__cadre .telephone__ecran { border-radius: 23px; }
-.presse__ecran figcaption { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; color: var(--texte-doux); font-size: 0.9375rem; line-height: 1.4; }
-.presse__ecran figcaption strong { color: var(--texte); font-size: 1.0625rem; font-weight: 700; }
-.presse__ecran figcaption a { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 0.25em; justify-self: start; min-height: 44px; font-weight: 650; }
-
-.presse__film { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: center; }
-@container presse (min-width: 50rem) { .presse__film { grid-template-columns: minmax(0, 1fr) 260px; gap: 72px; } }
-.presse__film-texte > p { max-width: 36rem; margin-top: 12px; color: var(--texte-doux); text-wrap: pretty; }
-.presse .presse__liens-film { display: grid; justify-items: start; gap: 2px; margin-top: 20px; padding: 0; list-style: none; }
-.presse__liens-film a { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 0.25em; min-height: 44px; font-weight: 650; }
-.presse__affiche { display: block; width: min(100%, 240px); padding: 5px; border-radius: 28px; background: #15171F; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.26), var(--ombre-scene); }
-.presse__affiche img { width: 100%; height: auto; border-radius: 23px; }
-@container presse (min-width: 50rem) { .presse__affiche { width: 260px; } }
-
-/* ---------- Les couleurs et la police : une carte, deux disques ---------- */
-
-.presse__marque { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; margin-top: 28px; padding: 28px; border: 1px solid var(--trait); border-radius: 22px; background: var(--carte); box-shadow: var(--ombre-carte); }
-@container presse (min-width: 53.75rem) { .presse__marque { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 48px; } }
-.presse .presse__teintes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 0; list-style: none; }
-@container presse (min-width: 35rem) { .presse .presse__teintes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.presse__teintes li { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-content: start; column-gap: 16px; }
-/* Sous 30 rem de page (480 px à 100 %), le disque passe au-dessus de son texte : à 200 %, le texte garde toute la largeur. */
-@container presse (max-width: 30rem) {
-  .presse__teintes li { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
-  .presse__teintes .presse__disque { grid-row: auto; margin-bottom: 10px; }
-}
-.presse__disque { grid-row: span 4; width: 72px; height: 72px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(10, 11, 16, 0.14); }
+/* Les trois cartons de couleur, ceux de la photo. */
+.presse__teintes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 14px; margin: 26px 0 0; padding: 0; list-style: none; }
+.presse__disque { display: block; width: min(100%, 6.75rem); margin-bottom: 16px; aspect-ratio: 2 / 3; border-radius: 3px; box-shadow: 0 1px 0 #D2C5A8, 0 3px 0 var(--tranche), 0 12px 14px -6px rgba(74, 54, 20, 0.5); }
 .presse__disque--ambre { background: var(--ambre); }
 .presse__disque--nuit { background: var(--nuit); }
-.presse__teinte-nom { font-size: 1.125rem; font-weight: 750; }
-.presse .presse__role { color: var(--texte-doux); text-wrap: pretty; }
-.presse__police .presse__role { margin-top: 6px; font-variant-numeric: tabular-nums; }
-/* En ligne, agrandis au toucher sur toute leur ligne, sans déborder (comme dans a-propos.css). */
-.presse__police a, .presse__autre-format a, .presse__bar a, .presse__faits a, .presse__suite a { padding-block: max(0px, (1lh - 1.25em) / 2); font-weight: 650; }
-:is(.presse__police, .presse__autre-format, .presse__bar, .presse__faits, .presse__suite) a:focus-visible { padding-block: 0; }
+.presse__disque--creme { background: #F3EBD9; }
+.presse__teintes p { margin: 0; font-size: 0.9375rem; line-height: 1.4; }
+.presse__teintes code { display: block; }
+.presse__teintes .presse__teinte-nom { margin-bottom: 4px; font-size: 1.5rem; font-weight: 800; font-stretch: 82%; font-variation-settings: "opsz" 96; line-height: 1; letter-spacing: -0.02em; }
 .presse code { font: inherit; font-weight: 700; white-space: nowrap; -webkit-user-select: all; user-select: all; }
+.presse__role { color: var(--texte-doux); text-wrap: pretty; }
+.presse__police { margin-top: 38px; padding-top: 18px; border-top: 1.5px solid var(--nuit); }
+.presse__specimen { margin: 0 0 14px; font-size: min(clamp(3.5rem, 20vw, 6.5rem), 29cqi); font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.8; letter-spacing: -0.032em; }
+.presse__police .presse__role { margin: 8px 0 0; font-variant-numeric: tabular-nums; }
 
-/* ---------- Le texte à copier, et Baromatch en bref ---------- */
+/* Le texte à copier : un toucher sur un texte le prend en entier. */
+.presse__copie { margin: 20px 0 0; border-bottom: 1.5px solid var(--nuit); }
+.presse__copie > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 14px; padding: 10px 0 22px; border-top: 1px solid var(--filet); }
+.presse__copie > div:first-child { border-top: 1.5px solid var(--nuit); }
+.presse__copie dt { min-height: 44px; align-content: center; color: var(--texte-doux); font-size: 0.9375rem; font-weight: 700; }
+.presse__copie dd { grid-column: 1 / -1; margin: 4px 0 0; padding: 0; font-size: 1.25rem; font-weight: 560; line-height: 1.36; text-wrap: pretty; -webkit-user-select: all; user-select: all; }
+/* La phrase, imprimée sur le sous-bock de la photo. */
+.presse__copie .presse__bock { justify-self: center; width: min(100%, 21rem); margin: 8px 0 -14px; filter: drop-shadow(0 2px 1px rgba(74, 54, 20, 0.4)) drop-shadow(3px 14px 11px rgba(74, 54, 20, 0.4)); }
+/* L’ombre de la photo est celle de la nuit : sur le papier, on garde le disque et sa tranche. */
+.presse__bock .galet { clip-path: circle(42.15% at 49.9% 44.75%); }
+.presse__bock .encre { transform: rotate(-7deg); }
+.presse__phrase { position: absolute; left: 8.3%; top: 2.3%; display: grid; place-content: center; width: 83.4%; aspect-ratio: 1; font-size: min(3.1rem, 17cqi); font-weight: 800; font-stretch: 86%; font-variation-settings: "opsz" 96; line-height: 0.98; letter-spacing: -0.03em; text-align: center; mix-blend-mode: multiply; transform: rotate(-7deg); }
+.presse__phrase span { display: block; }
+.presse__copie .presse__geste { grid-area: 1 / 2; margin: 0; }
+.copier { min-height: 44px; padding: 8px 20px; border: 1.5px solid var(--nuit); border-radius: 999px; background: none; color: inherit; font: inherit; font-size: 1rem; font-weight: 750; line-height: 1.2; cursor: pointer; }
+.copier:hover, .copier.est-pris { background: var(--nuit); color: var(--blanc-nuit); }
 
-.presse .presse__copie { display: grid; gap: 20px; margin-top: 28px; padding: 28px; border: 1px solid var(--trait); border-radius: 22px; background: var(--carte); box-shadow: var(--ombre-carte); }
-@media (min-width: 720px) { .presse .presse__copie { padding: 36px 44px; } }
-.presse__copie div { display: grid; gap: 6px; }
-.presse__copie dt { color: var(--texte-discret); font-size: 0.875rem; font-weight: 700; letter-spacing: 0.02em; }
-.presse__copie dd { max-width: 44rem; margin: 0; font-size: 1.1875rem; line-height: 1.45; text-wrap: pretty; -webkit-user-select: all; user-select: all; }
-.presse__copie .presse__phrase { font-size: clamp(1.5rem, 1rem + 2vw, 2.25rem); font-weight: 750; font-stretch: 90%; line-height: 1.15; letter-spacing: -0.02em; }
-.presse__copie .presse__paragraphe { padding-left: 18px; border-left: 3px solid var(--texte); font-size: clamp(1.1875rem, 1rem + 0.6vw, 1.4375rem); }
-
-.presse .presse__faits { margin-top: 16px; border-top: 1px solid var(--trait); }
-.presse__faits > div { display: grid; gap: 2px 24px; padding: 14px 0; border-bottom: 1px solid var(--trait); }
-@container presse (min-width: 45rem) { .presse__faits > div { grid-template-columns: 10rem minmax(0, 1fr); } }
-.presse__faits dt { font-weight: 700; }
-.presse__faits dd { margin: 0; color: var(--texte-doux); text-wrap: pretty; }
-
-/* ---------- Partenariats : une phrase et son bouton ---------- */
-
-.presse .presse__partenariat { margin-top: 20px; }
-
-/* ---------- Ce que Baromatch n’est pas, et ce qu’il refuse ---------- */
-
-.presse .presse__liste { display: grid; gap: 12px; max-width: 44rem; margin-top: 24px; padding: 0; list-style: none; }
-.presse__liste li { position: relative; padding-left: 22px; color: var(--texte-doux); text-wrap: pretty; }
-.presse__liste li::before { content: ""; position: absolute; top: 0.7em; left: 2px; width: 7px; height: 7px; border-radius: 50%; background: var(--texte); }
-.presse__liste strong { color: var(--texte); font-weight: 700; }
-
-.presse .presse__suite { margin-top: 18px; color: var(--texte-doux); }
-
-/* ---------- Le mot du fondateur ---------- */
-
-.presse .presse__citation { max-width: 46rem; margin-top: 28px; }
+.presse .refus { margin-top: 20px; }
+.presse__detail { margin: 0; font-size: 1.0625rem; }
+.presse__citation { margin: 20px 0 0; }
 .presse__citation blockquote { margin: 0; }
-.presse__citation p { font-size: clamp(1.25rem, 1rem + 1.3vw, 1.875rem); font-weight: 540; font-stretch: 94%; font-variation-settings: "opsz" 36; line-height: 1.38; letter-spacing: -0.01em; text-wrap: pretty; }
-.presse__citation figcaption { margin-top: 18px; color: var(--texte-doux); font-weight: 700; }
-
-/* ---------- Écrire à Baromatch ---------- */
-
-.presse .presse__ecrire { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px 20px; max-width: 46rem; margin-top: 28px; padding: 0; list-style: none; }
-@container presse (min-width: 40rem) { .presse .presse__ecrire { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.presse__ecrire li { display: grid; align-content: start; gap: 8px; }
-.presse__ecrire p { color: var(--texte-discret); font-size: 0.9375rem; }
-/* L’adresse d’un seul tenant (un bloc en ligne : Chromium coupe à un <wbr> même en nowrap) ; sous 360 px, au <wbr>. */
+.presse__citation .manchette { margin: 0; font-size: min(clamp(1.75rem, 7.6vw, 2.5rem), 15cqi); font-weight: 750; font-stretch: 84%; line-height: 1.04; letter-spacing: -0.026em; text-wrap: pretty; }
+.presse__citation figcaption { margin-top: 18px; font-weight: 750; }
+.presse .presse__ecrire { margin-top: 20px; }
+.presse__secours { margin: 18px 0 0; color: var(--texte-doux); font-size: 0.9375rem; text-wrap: pretty; }
 .presse__adresse { display: inline-block; max-width: 100%; white-space: nowrap; }
-@media (max-width: 359px) { .presse__adresse { display: inline; white-space: normal; } }
-.presse .presse__secours { max-width: 44rem; margin-top: 22px; color: var(--texte-doux); font-size: 0.9375rem; }
-.presse .document__date { margin-top: 22px; }
+.presse .document__date { margin: 18px 0 0; }
 
+/* Le point ambre de « Préviens-moi » s’efface ici : le seul ambre de la page est « Écrire pour la presse ». */
+.entete__attente::before { display: none; }
+
+@media (max-width: 359.98px) { .p-presse { --tete: 160px; } .presse__adresse { display: inline; white-space: normal; } }
+@media (min-width: 720px) and (max-width: 959.98px) { .p-presse { --tete: 146px; } }
+
+/* ---------- Un téléphone très haut : le titre sur trois lignes ---------- */
+@media (max-width: 899.98px) and (max-aspect-ratio: 19/40) {
+  .p-presse { --lignes: 0.792; }
+  .presse .titre__h { font-size: calc(100cqi / 3.57); }
+  .t-1 { font-size: 1.16em; }
+  .t-2, .t-3 { font-size: 1.21em; }
+  .t-4 { font-size: 1em; line-height: 0.93; }
+  .presse .t-3::before { content: none; }
+  .presse :is(.t-2, .t-4)::before { content: "\A"; white-space: pre; }
+}
+
+/* ---------- La photo large : un écran couché, un petit téléphone ---------- */
+@media (min-aspect-ratio: 1/1), (max-width: 599px) and (min-aspect-ratio: 13/20) {
+  .kit { --forme: 1600 / 1000; --zone: 0.446; --dessus: 0.072; --dessous: 0.1; }
+  .kit::after { background-image: url(/img/carton/kit-large.webp); background-image: image-set(url(/img/carton/kit-large.avif) type("image/avif"), url(/img/carton/kit-large.webp) type("image/webp")); clip-path: polygon(7% 26%, 7% 14.1%, 36.9% 13.6%, 37% 26%, 39.6% 26%, 39.6% 12.4%, 40.1% 11.8%, 75.3% 12.3%, 75.7% 13%, 75.7% 26%, 78.1% 26%, 78.1% 17.4%, 78.5% 15.2%, 79.3% 14%, 80.4% 13.45%, 90.4% 13.45%, 91.5% 14%, 92.3% 15.2%, 92.7% 17.4%, 92.7% 26%); }
+  .kit__logo { left: 39.4%; top: 11.8%; width: 36.4%; height: 34.2%; }
+  .kit__ecrans { left: 78%; top: 13.4%; width: 14.9%; height: 57.4%; }
+  .kit__film { left: 62.2%; top: 48.4%; width: 13.2%; height: 34.6%; }
+  .kit__fiche { left: 7%; top: 13.6%; width: 30.3%; height: 68.4%; }
+  .kit__couleurs { left: 77.8%; top: 71.4%; width: 15.1%; height: 11.4%; }
+  .kit__texte { left: 39.6%; top: 47.4%; width: 21.1%; height: 35.3%; }
+}
+/* Et le titre sur une ligne, d’un bord à l’autre de la feuille. */
+@media (min-aspect-ratio: 1/1) {
+  .p-presse { --lignes: 0.082; }
+  .presse .titre__h { font-size: calc(100cqi / 9.8); }
+  .presse .t-3::before { content: none; }
+  .t-3, .t-4 { font-size: 1em; }
+  .kit { --mini: min(100vw, 560px); }
+}
+
+@media (min-width: 900px) {
+  .presse .scene__mots { gap: 28px; padding-top: 16px; }
+  .scene__autre { flex: none; font-size: 1.0625rem; }
+
+  /* Le titre courant du programme reste en haut de sa feuille : l’adresse est toujours là. */
+  .presse .feuille__tete { position: sticky; top: 0; z-index: 3; margin: 0 calc(var(--marge) * -1); padding: 0 var(--marge); border-bottom: 0; background: var(--papier); font-size: 0.9375rem; }
+  .presse .feuille__tete::after { content: ""; flex: 1 0 100%; height: 4px; background: var(--nuit); }
+  .presse .feuille [id] { scroll-margin-top: 72px; }
+
+  .presse .feuille__tete + .feuille__page + .feuille__page > .chap:first-child { padding-top: 22px; }
+  .presse .feuille__page + .feuille__page + .feuille__page > .chap:first-child { padding-top: 72px; }
+  .presse .feuille__page + .feuille__page + .feuille__page > .chap:first-child h2 { padding-top: 18px; border-top: 4px solid var(--nuit); }
+  .presse .refus li { display: block; padding: 20px 0 22px; }
+  .presse .refus h3 { font-size: 2.25rem; }
+
+  .presse .presse__film { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 336px); grid-template-rows: auto 1fr; column-gap: 8.5%; margin-top: 110px; }
+  .presse__film-lignes { margin-top: 36px; }
+  .film-pose { grid-area: 1 / 2 / span 2; margin: 0; }
+  .film-carte { width: 100%; }
+}
+/* ---------- Selon la place, comptée en lettres : un texte agrandi la réduit comme un écran étroit ---------- */
+@container (min-width: 27rem) {
+  .presse__faits > div { grid-template-columns: 9rem minmax(0, 1fr); padding: 15px 0 18px; }
+  .presse__faits dt { font-size: 3rem; }
+  .prises:not(.presse__liens-film) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; border: 0; }
+  .prises:not(.presse__liens-film) .prise { border-top: 1.5px solid; border-bottom: 1.5px solid; }
+  .logo--icone { grid-template-columns: 8.25rem minmax(0, 1fr); }
+}
+@container (min-width: 34rem) {
+  .planche { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: auto auto; column-gap: clamp(16px, 2.6cqi, 30px); margin-top: 46px; border: 0; }
+  .planche::before { top: 250px; width: 148%; height: 1040px; }
+  .ecran figcaption { grid-column: auto; }
+  .ecran .telephone { padding: 6px; border-radius: 30px; }
+  .ecran .telephone__ecran { border-radius: 25px; }
+  .ecran .exemple { padding-block: 6px 7px; font-size: 0.8125rem; font-stretch: 100%; }
+  .prise--ecran { height: 100%; grid-template-columns: minmax(0, 1fr) 14px; grid-template-rows: auto 1fr auto; align-items: start; border-block: 1.5px solid; }
+  .prise--ecran span:not(.visuellement-cache) { grid-area: 2 / 1 / 3 / 3; }
+  .prise--ecran small { grid-area: 3 / 1; margin-top: 10px; text-align: left; }
+  .prise--ecran::after { grid-area: 3 / 2; align-self: end; }
+  .presse__autre-format { order: 3; grid-column: 1 / -1; margin-top: 26px; font-size: 1.0625rem; }
+}
+@container (max-width: 19.5rem) {
+  .presse__faits > div { grid-template-columns: minmax(0, 1fr); }
+}
+@container (max-width: 17rem) {
+  .logo--icone { grid-template-columns: minmax(0, 1fr); }
+  .icone { width: 6.5rem; margin-bottom: 14px; }
+  .planche { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .prise, .film__texte summary { grid-template-columns: minmax(0, 1fr) 14px; }
+  .prise small { grid-area: auto / 1; text-align: left; }
+  .prise--ecran small { grid-row: 3; }
+  .prise::after, .presse .film__texte summary::after { grid-area: 1 / 2 / span 3; }
+  .presse__teintes { grid-template-columns: minmax(0, 1fr); }
+  .presse__teintes li { display: grid; grid-template-columns: 5rem minmax(0, 1fr); align-content: start; column-gap: 16px; }
+  .presse__disque { grid-row: 1 / span 5; margin: 0; }
+}
+@container (max-width: 13rem) {
+  .presse__teintes li { display: block; }
+  .presse__disque { width: 5rem; margin-bottom: 12px; }
+  .presse__copie > div { grid-template-columns: minmax(0, 1fr); }
+  .presse__copie .presse__geste { grid-area: auto; justify-self: start; }
+  .presse__copie .presse__geste:has(button:not([hidden])) { margin-top: 14px; }
+}
+@container (max-width: 11rem) {
+  .planche { grid-template-columns: minmax(0, 1fr); }
+  .ecran__pose { max-width: 6.5rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kit a span { transition: opacity 0.16s ease-out, transform 0.16s ease-out; }
+}
+/* Contrastes forcés : ce qui est imprimé garde son encre et ses couleurs. */
 @media (forced-colors: active) {
-  .presse__bouton, .presse__fichiers a, .fiche__kit a, .presse__disque, .presse .capsule { border: 1px solid CanvasText; }
-  .presse__apercu, .presse__disque { forced-color-adjust: none; }
+  .presse__disque, .carte, .presse__bock, .film-carte, .ecran .exemple { forced-color-adjust: none; }
 }
-
-
-/* Une seule couleur de marque en vue : le point ambre de « Préviens-moi » s’efface ici, le bouton « Écrire pour la presse » reste le seul ambre (MUST 9). */
-.entete__attente::before{ display: none; }
-/* Au téléphone, le bandeau replié part d'un coup : un bouton qui glisse sous le bandeau du bas pendant 240 ms y reste « visible » (il couvrirait le menu). */
-@media screen and (min-width: 22.5em) and (max-width: 44.99em) and (min-height: 25em){ .bandeau:not(.est-la), .bandeau:not(.est-la) .bandeau__barre{ transition: none; } }
-/* « Réduire les animations » : rien ne glisse, le bandeau n’attend donc pas 240 ms (le retard de sa visibilité, feuille.css) pour se cacher : aucune transition. */
-@media (prefers-reduced-motion: reduce){ .bandeau, .bandeau:not(.est-la) .bandeau__barre{ transition: none; } }
-
-/* Au téléphone, une seule bande fixe : le menu du site (21 décembre 2026). Le bandeau de la feuille de match s’y posait
-   (deux bandes, 104 px sur 844) et coupait « Presse et partenariats · le fondateur te répond ». « Écrire pour la
-   presse » reste dans la fiche du haut, dans « Partenariats » et dans le pied ; les marges que le bandeau réserve
-   (feuille.css) reprennent leur valeur sans lui. Ailleurs, le bandeau garde son texte entier : sa fin part quand la
-   bande est étroite. */
-@supports (animation-timeline: view()) {
-  @media screen and (min-width: 22.5em) and (max-width: 44.99em) and (min-height: 25em) {
-    .bandeau { display: none; }
-    html.avec-bandeau { scroll-padding-top: auto; scroll-padding-bottom: calc(var(--bandeau) + max(4px, var(--zone-basse)) + var(--fondu) + 14px); }
-    html.avec-bandeau .pied { padding-bottom: calc(40px + var(--bandeau) + var(--zone-basse) + 10px); }
-  }
+/* Sur le papier d’une imprimante : les mots en noir, et les cartons avec leurs couleurs. */
+@media print {
+  .presse .nappe { --texte: var(--nuit); --texte-doux: #3E4152; --filet: rgba(10, 11, 16, 0.24); background: none; }
+  .presse .nappe a, .presse .nappe__titre { color: var(--nuit); }
+  .kit { width: 100%; margin-block: 14px 0; aspect-ratio: auto; }
+  .kit__photo { height: auto; }
+  .kit::after, .planche::before, .film-pose::before, .copier, .presse .scene__mots { display: none; }
+  .presse .feuille__tete { position: static; }
+  .kit, .carte, .presse__bock, .presse__disque, .film-carte, .ecran .exemple { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .logo, .film-carte, .ecran, .presse__teintes, .presse__copie > div, .presse__faits > div, .refus li { break-inside: avoid; }
 }
-@container (max-width: 40rem) { .bandeau__plus { display: none; } }

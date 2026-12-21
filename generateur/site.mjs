@@ -5,7 +5,7 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fabriquerLaPageAgenda } from './agenda.mjs';
-import { fabriquerLesAffiches, lienVersLAffiche, lienVersLAfficheDeLaSemaine } from './affiche.mjs';
+import { CHEMIN_DE_LA_FEUILLE_DU_PATRON, fabriquerLesAffiches, feuilleDuPatronEcrite, lienVersLAffiche, lienVersLAfficheDeLaSemaine } from './affiche.mjs';
 import { fabriquerLesPagesAnglaises, lierLesLangues } from './anglais.mjs';
 import { fabriquerCeSoir, placesEnMots } from './ce-soir.mjs';
 import { chargerLeContenu, RACINE } from './contenu.mjs';
@@ -35,6 +35,7 @@ export const construireEnMemoire = async ({
   const avecPresse = existsSync(path.join(racine, 'presse.html'));
   const { pages, avertissements } = fabriquerLesPages({
     donnees, contenu, cadre, avecPresse, anciens, images, afficheDuBar: qr ? lienVersLAffiche : null, afficheDeLaSemaine: qr ? lienVersLAfficheDeLaSemaine : null,
+    feuilleDuPatron: feuilleDuPatronEcrite({ qr, marque: contenu.marque }) ? CHEMIN_DE_LA_FEUILLE_DU_PATRON : null,
     // La page d’un bar dit les places de ses soirées, comme « Ce soir » : elles viennent de la liste brute.
     placesDe: placesEnMots({ nuits: listes.matchNights, maintenant: donnees.maintenant, marque: contenu.marque, textes: contenu.textes }),
   });

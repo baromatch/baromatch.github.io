@@ -86,8 +86,8 @@ const avecLePartage = (corps, { partage, titre, chemin, textesDuPartage }) => {
 
 // L’en-tête et le pied de page : ceux de cadre.mjs, avec « Préviens-moi » (vers la liste d’attente de la page quand elle
 // en a une), sauf sur les affiches, les pages en anglais et
-// une fois l’appli ouverte (pageDuGenerateurAvecLAction). Une page en anglais garde l’en-tête et le pied du site, en
-// français : ils le disent (lang="fr"). Un insigne répété dans le contenu n’y est dessiné qu’une fois (partagerLesDessins),
+// une fois l’appli ouverte (pageDuGenerateurAvecLAction). Une page en anglais a son en-tête et son pied en anglais.
+// Un insigne répété dans le contenu n’y est dessiné qu’une fois (partagerLesDessins),
 // sauf sur une page qui s’imprime (affiche.css) : sa feuille d’impression masque tout sauf l’affiche, et un <use> ne
 // dessine rien quand sa planche est masquée. Les identifiants des insignes de la page (le corps et le pied) sont uniques
 // (identifiantsUniques).

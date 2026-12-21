@@ -24,8 +24,7 @@ import { encre, feuille, galet, lieux, rangDuMatch, rangs, scene, sommaire, titr
 import { accorder, capitale, echapper as e } from './texte.mjs';
 import { villeATOucher } from './ville-en-carton.mjs';
 
-// Leurs styles. Le sous-bock du pied (7,6 Ko) attend qu’on s’en approche sur Paris et ses arrondissements, qui n’en montrent pas d’autre
-// (ville.css, content-visibility). La feuille commune, puis celle de l’objet de la page : le plan de Paris, la pièce d’un arrondissement, les sous-bocks des autres villes.
+// Leurs styles : la feuille commune, puis celle de l’objet de la page : le plan de Paris, la pièce d’un arrondissement, les sous-bocks des autres villes.
 const FEUILLE_DE_LA_VILLE = '/ville.css';
 export const FEUILLES_DE_PARIS = [FEUILLE_DE_LA_VILLE, '/paris.css'];
 export const FEUILLES_D_UN_ARRONDISSEMENT = [FEUILLE_DE_LA_VILLE, '/arrondissement.css'];
@@ -181,7 +180,7 @@ const enAffiche = (match, { avecPage, textes, maintenant }) => {
 // ---------- Les bars, la liste d’attente ----------
 
 // Sans bar, le chapitre parle à qui en tient un : la scène de Paris a déjà dit qu’il n’y en a pas encore (une autre ville le dit ici).
-const lesBars = ({ ville, groupes, textes, clubs, clubsAvecPage, aVenir }) => {
+const lesBars = ({ ville, groupes, textes, clubs, clubsAvecPage, aVenir, feuilleDuPatron }) => {
   const t = textes.ville;
   const paris = ville.cle === 'paris';
   if (ville.bars.length) {
@@ -190,7 +189,8 @@ const lesBars = ({ ville, groupes, textes, clubs, clubsAvecPage, aVenir }) => {
       corps: lieux(groupes.flatMap((g) => g.quartiers), (b, niveau) => carteDuBar(b, textes, { niveau, rue: true }), { niveau: 3, ancres: true }),
     });
   }
-  // Une autre ville : le fait, puis ce que son fan peut déjà faire aujourd’hui, et le patron.
+  // Une autre ville : le fait, puis ce que son fan peut déjà faire aujourd’hui, et le patron. La feuille à lui laisser n’a sa ligne que
+  // quand elle est écrite.
   if (!paris) {
     const club = clubsDe(ville, clubs).map((c) => clubsAvecPage.get(c.cle)).find((c) => c?.de);
     const g = t.gestes;
@@ -198,7 +198,7 @@ const lesBars = ({ ville, groupes, textes, clubs, clubsAvecPage, aVenir }) => {
     return chapitre({
       id: 'titre-bars', titre: remplir(t.desAujourdhui, { ville: ville.nom }),
       corps: `<p class="regarder-vide">${e(remplir(t.sansBar, { ville: ville.nom }))}</p>
-${sommaire([geste('#attente', g.prevenir), club && geste(`${CHEMIN_AGENDA}${aSonAgenda(club, aVenir) ? `#${ancreDuClub(club.cle)}` : ''}`, g.agenda, { de: club.de }), geste('/matchs/affiche/pour-le-patron/', g.patron), geste('/pour-les-bars.html#proposer', g.monBar)])}`,
+${sommaire([geste('#attente', g.prevenir), club && geste(`${CHEMIN_AGENDA}${aSonAgenda(club, aVenir) ? `#${ancreDuClub(club.cle)}` : ''}`, g.agenda, { de: club.de }), feuilleDuPatron && geste(feuilleDuPatron, g.patron), geste('/pour-les-bars.html#proposer', g.monBar)])}`,
     });
   }
   return chapitre({
@@ -238,18 +238,15 @@ ${ville.guide.guide.map(enGrand).join('\n')}
 <p>${e(ville.resume)} ${prochaine ? e(`${accorder(ville.soirees.length, 'soirée annoncée', 'soirées annoncées')}, la prochaine ${quandCourt(prochaine.match)} : ${prochaine.match.domicile.court} – ${prochaine.match.exterieur.court}, ${prochaine.bar.nom}.`) : e(textes.ville.sansSoiree)}</p>
 </section></div>`;
 };
-// large : sur les deux pages de la feuille, à l’ordinateur, le titre à gauche, les questions à droite. « Partager » les suit.
-const lesQuestions = (faq, textes, { large = false } = {}) => {
-  const suite = `${faq.map(({ question, reponse }) => `<details>
+// « Partager » les suit.
+const lesQuestions = (faq, textes) => `<section class="chap regarder-section regarder-faq" aria-labelledby="titre-faq">
+<h2 id="titre-faq">${e(textes.ville.titreFaq)}</h2>
+${faq.map(({ question, reponse }) => `<details>
 <summary>${e(question)}</summary>
 <p>${e(reponse)}</p>
 </details>`).join('\n')}
-${REPERE_DU_PARTAGE}`;
-  return `<section class="chap ${large ? 'chap--large ' : ''}regarder-section regarder-faq" aria-labelledby="titre-faq">
-<h2 id="titre-faq">${e(textes.ville.titreFaq)}</h2>
-${large ? `<div class="chap__corps">\n${suite}\n</div>` : suite}
+${REPERE_DU_PARTAGE}
 </section>`;
-};
 
 // Le premier chapitre de la feuille s’ouvre sous le filet de sa tête : il n’en ajoute pas un second.
 export const ouvrir = ([premiere, ...autres]) => [premiere.replace('<section class="chap ', '<section class="chap chap--ouvre '), ...autres];
@@ -266,12 +263,17 @@ export const corpsDeLaVille = (ville, contexte) => {
   const liste = attente ? enChapitre(listeDAttente({ cle: ville.cle, nom: ville.nom, textes, clesAvecBars, ouverte: marque.appli?.ouverte })) : '';
   const guide = leGuide({ ville, ...contexte });
   // Les matchs d’abord, à portée du premier geste ; à côté (après, au téléphone) les arrondissements, puis les bars, ou ce qu’on
-  // peut faire tant qu’il n’y en a pas ; le guide et le reste ensuite, sur une seconde paire de pages. Paris, la plus lourde, laisse
+  // peut faire tant qu’il n’y en a pas ; le guide et le reste ensuite, sur une seconde paire de pages. Une autre ville que Paris n’a pas
+  // d’arrondissements : sa liste d’attente prend leur place, aucune des deux pages n’est à moitié vide. Paris, la plus lourde, laisse
   // « Comment ça marche » à ses arrondissements : sa scène dit déjà ce que fait l’appli.
-  const paris = ville.cle === 'paris';
-  const pages = [[soirees], [arrondissements, bars], [guide], [liste, paris ? lesQuestions(contexte.faq, textes) : enChapitre(commentCaMarche(textes, marque))]];
+  const questions = lesQuestions(contexte.faq, textes);
+  const comment = enChapitre(commentCaMarche(textes, marque));
+  const pages = ville.cle === 'paris' ? [[soirees], [arrondissements, bars], [guide], [liste, questions]]
+    : ville.guide ? [[soirees], [bars, liste], [guide], [comment, questions]]
+      // Une ville sans guide écrit : son seul paragraphe suit ses soirées.
+      : [[soirees, guide], [bars, liste], [comment], [questions]];
   return `${sceneDeLaVille({ ville, ...contexte })}
-${feuille({ pages: ouvrir(pages.map((p) => p.filter(Boolean).join('\n'))), large: paris ? '' : lesQuestions(contexte.faq, textes, { large: true }), fil })}`;
+${feuille({ pages: ouvrir(pages.map((p) => p.filter(Boolean).join('\n'))), fil })}`;
 };
 
 // ---------- La liste des villes ----------

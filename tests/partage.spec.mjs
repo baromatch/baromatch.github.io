@@ -636,7 +636,8 @@ test.describe('les affiches', () => {
 
 test.describe('d’un passage à l’autre', () => {
   const passer = async (sortie, maintenant, options = {}) => construire({ source: `scenario:${SCENARIO}`, sortie, maintenant: Date.parse(maintenant), racine, contenu, rendu: await renduDesTests(), ...options });
-  const images = (dossier) => ['matchs', 'regarder-le-match', 'bar'].flatMap((d) => readdirSync(path.join(dossier, d), { recursive: true }).filter((f) => f.endsWith('partage.jpg')).map((f) => `/${d}/${f}`)).sort();
+  // Chaque affiche écrite, dans tous les dossiers du générateur.
+  const images = (dossier) => ['matchs', 'regarder-le-match', 'bar', 'ce-soir', 'agenda'].flatMap((d) => readdirSync(path.join(dossier, d), { recursive: true }).filter((f) => f.endsWith('partage.jpg')).map((f) => `/${d}/${f}`)).sort();
   const etatDe = (dossier) => JSON.parse(readFileSync(path.join(dossier, 'regarder-le-match/etat.json'), 'utf8'));
 
   test('une affiche n’est refaite que si son dessin change, et part avec sa page', async () => {
@@ -811,9 +812,11 @@ test.describe('d’un passage à l’autre', () => {
     const sortie = dossierVide();
     await passer(sortie, '2026-10-21T08:00:00Z');
     // Un site d’avant, fait à la main : les pages qui avaient une image (un match, une ville, un bar, « Ce soir », l’affiche
-    // de la semaine) annoncent leur partage.png, que l’état et le disque ont ; les autres, l’image générale. Aucun .jpg.
+    // de la semaine) annoncent leur partage.png, que l’état et le disque ont ; les autres (la semaine, l’agenda, un club, un
+    // arrondissement…), l’image générale. Aucun .jpg.
     const etat = etatDe(sortie);
-    const toutes = images(sortie).concat(['/ce-soir/partage.jpg']);
+    const toutes = images(sortie);
+    expect(toutes).toEqual(expect.arrayContaining(['/ce-soir/partage.jpg', '/agenda/partage.jpg', '/matchs/partage.jpg']));
     const avaitUneImage = (chemin) => /^\/(?:ce-soir|bar\/[^/]+|matchs\/[^/]+|regarder-le-match\/[^/]+)\/partage\.jpg$/.test(chemin);
     const anciennes = toutes.filter(avaitUneImage);
     expect(anciennes.length).toBeGreaterThan(15);
@@ -856,11 +859,11 @@ test.describe('d’un passage à l’autre', () => {
     await passer(sortie, '2026-10-21T10:00:00Z');
     expect(pngs()).toEqual([]);
     expect(Object.keys(etatDe(sortie).pages).filter((c) => c.endsWith('partage.png'))).toEqual([]);
-    for (const chemin of [...images(sortie), '/ce-soir/partage.jpg']) {
+    for (const chemin of images(sortie)) {
       expect(etatDe(sortie).pages[chemin], chemin).toMatchObject({ type: 'partage', indexable: false });
       expect(meta(readFileSync(path.join(sortie, chemin.replace(/partage\.jpg$/, 'index.html')), 'utf8'), 'og:image')[0], chemin).toContain(`${chemin}?v=`);
     }
-    expect([...images(sortie), '/ce-soir/partage.jpg']).toEqual(toutes);
+    expect(images(sortie)).toEqual(toutes);
     // Un passage de plus n’écrit rien.
     expect((await passer(sortie, '2026-10-21T10:00:00Z')).ecrits).toEqual([]);
   });

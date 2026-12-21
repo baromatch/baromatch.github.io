@@ -1372,9 +1372,10 @@ test.describe('d’un passage à l’autre', () => {
     await passer(sortie, '2026-10-24T13:00:00Z');
     expect(titreDe({ contenu: lire(sortie, fichier) })).toBe('Au Bon Coin');
     expect(etatDe(sortie).pages['/bar/au-bon-coin-lyon-2/'].repli).toBeUndefined();
-    // Le fil d’Ariane de chaque page faux : toutes refusées, rien n’est écrit.
+    // Le fil d’Ariane de chaque page faux : toutes refusées, rien n’est écrit. Il part de l’accueil, et celui d’un match de « Matchs ».
     const gabarit = structuredClone(contenu);
     gabarit.textes.fil.accueil = 'Accueil !';
+    gabarit.textes.fil.lesMatchs = 'Matchs !';
     const etatAvant = lire(sortie, 'regarder-le-match/etat.json');
     await expect(passer(sortie, '2026-10-24T14:00:00Z', { contenu: gabarit })).rejects.toThrow(/Pages refusées, rien n’est écrit/);
     expect(lire(sortie, 'regarder-le-match/etat.json')).toBe(etatAvant);

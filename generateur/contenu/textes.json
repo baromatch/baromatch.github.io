@@ -183,7 +183,7 @@
     "auJour": { "soir": "ce soir", "jour": "aujourd’hui" },
     "avantLeJour": { "soir": "Ce soir", "jour": "Aujourd’hui" },
     "piles": {
-      "_lisezMoi": "Les sept piles de sous-bocks de « La semaine » et de « Ce soir » (generateur/semaine.mjs). « dit » et « ditUn » sont lus à voix haute : {heure} vaut « à 21:00 », ou rien quand l’heure n’est pas confirmée.",
+      "_lisezMoi": "Les sept piles de sous-bocks de « La semaine » et de « Ce soir » (generateur/semaine.mjs). « dit » et « ditUn » sont lus à voix haute : {heure} vaut « à 21:00 », ou rien quand l’heure n’est pas confirmée.",
       "titre": "Les sept jours",
       "pasDeMatch": "pas de match",
       "duAu": "du {debut} au {fin}",
@@ -192,7 +192,7 @@
       "statuts": { "reporte": "match reporté", "annule": "match annulé" }
     },
     "affiche": {
-      "pour": "Tu tiens un bar ?",
+      "pour": "Tu tiens un bar ?",
       "titre": "L’affiche de la semaine",
       "suite": "Les matchs de la semaine, à imprimer en A4 ou en A3. Gratuite, sans compte."
     }
@@ -228,7 +228,7 @@
       "etAussi": "Et aussi aujourd’hui"
     },
     "scene": {
-      "_lisezMoi": "La table de « Ce soir » (generateur/ce-soir.mjs) : les titres, une ligne d’affiche par élément ; la ligne du jour (« Lundi 21 décembre : 2 matchs à 21:00 ») ; ce que la page sait des bars, vrai au passage ; la ligne de l’accueil sous le bouton (« etat », tant que l’appli est en test).",
+      "_lisezMoi": "La table de « Ce soir » (generateur/ce-soir.mjs) : les titres, une ligne d’affiche par élément ; la ligne du jour (« Lundi 21 décembre : 2 matchs à 21:00 ») ; ce que la page sait des bars, vrai au passage ; la ligne de l’accueil sous le bouton (« etat », tant que l’appli est en test).",
       "titre": ["Les matchs", "de ce soir"],
       "titreUn": ["Le match", "de ce soir"],
       "titreBars": ["Où regarder", "le match ce soir"],
@@ -237,7 +237,7 @@
       "duJour": { "titre": ["Les matchs", "du jour"], "titreUn": ["Le match", "du jour"], "titreBars": ["Où regarder", "le match aujourd’hui"] },
       "ensemble": "{matchs} à {heure}",
       "aLaSuite": "{matchs}, de {debut} à {fin}",
-      "prochain": "Prochain match : {jour}{heure}",
+      "prochain": "Prochain match : {jour}{heure}",
       "aucunProchain": "Pas encore de prochain match annoncé.",
       "leProchain": "Le prochain match",
       "commence": "commencé à",

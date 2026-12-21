@@ -48,34 +48,106 @@ test('les mots disent une sélection et une demande d’être prévenu, pas une 
   await expect(page.locator('.pied a[href="/boutique.html"]')).toHaveText('Boutique');
 });
 
-// L’ambre marque l’action du visiteur, une fois par page (21 décembre 2026) : seul « Me prévenir à l’ouverture » est
-// ambre ; les six boutons des pièces et « Voir ma sélection » sont en verre ; la puce choisie est blanche au texte de nuit ;
-// le surtitre « La boutique » est gris ; les liens du texte (« confidentialité ») sont de sa couleur ; la vitrine d’une
-// pièce n’a plus de halo ambré.
-test('une seule action en ambre : la puce choisie blanche, les boutons des pièces en verre, le surtitre gris, sans halo', async ({ page }) => {
+// L’ambre marque l’action du visiteur, une fois par écran (22 décembre 2026) : la page fermée, le seul élément ambre est
+// « Choisir mes pièces » ; la fenêtre de la sélection ouverte, son seul bouton ambre est l’envoi. Les six boutons des pièces et
+// « Voir ma sélection » sont à l’encre, la case choisie aussi ; les liens du texte sont de sa couleur ; aucune pièce n’a de halo.
+test('une seule action en ambre : « Choisir mes pièces », puis l’envoi ; la case choisie et les autres boutons à l’encre, sans halo', async ({ page }) => {
   const AMBRE = 'rgb(255, 177, 61)';
-  const ambres = () => page.evaluate((ambre) => [...document.querySelectorAll('main *, #panier *')]
+  const [NUIT, PAPIER] = ['rgb(10, 11, 16)', 'rgb(250, 247, 241)'];
+  const ambres = (zone) => page.evaluate(([ambre, z]) => [...document.querySelectorAll(z)]
     .filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden')
-    .filter((e) => { const s = getComputedStyle(e); return s.backgroundColor === ambre || s.borderTopColor === ambre || s.color === ambre; })
-    .map((e) => `${e.tagName.toLowerCase()}.${[...e.classList].join('.')}`), AMBRE);
+    .filter((e) => { const s = getComputedStyle(e); return [s.backgroundColor, s.borderTopColor, s.color].includes(ambre) || s.backgroundImage.includes(ambre); })
+    .map((e) => `${e.tagName.toLowerCase()}.${[...e.classList].join('.')}`), [AMBRE, zone]);
+  const encre = (cible) => cible.evaluate((e) => [getComputedStyle(e).backgroundColor, getComputedStyle(e).color]);
   await page.goto('/boutique.html');
   await expect(page.locator('.boutique-produit__ajouter')).toHaveCount(6);
+  // La page, avant toute sélection : un seul élément ambre, et il mène à la collection.
+  await page.mouse.move(1, 1);
+  expect(await ambres('main *, #panier *, .boutique-barre, .boutique-barre *')).toEqual(['a.scene__bouton']);
+  const choisir = page.locator('a.scene__bouton');
+  await expect(choisir).toHaveText('Choisir mes pièces');
+  expect(await encre(choisir)).toEqual([AMBRE, NUIT]);
+  await expect(choisir).toHaveAttribute('href', '#titre-collection');
   const tshirt = page.locator('article', { has: page.locator('#nom-tshirt-le-verre') });
   await tshirt.locator('label', { hasText: /^M$/ }).click();
-  const puce = await tshirt.locator('.boutique-puce input:checked + span').first().evaluate((e) => [getComputedStyle(e).backgroundColor, getComputedStyle(e).color]);
-  expect(puce).toEqual(['rgb(247, 247, 249)', 'rgb(10, 11, 16)']);
-  for (const fond of await page.locator('.boutique-produit__ajouter').evaluateAll((l) => l.map((b) => getComputedStyle(b).backgroundColor))) expect(fond).not.toBe(AMBRE);
-  expect(await page.locator('.boutique-sur').evaluate((e) => getComputedStyle(e).color)).not.toBe(AMBRE);
-  for (const fond of await page.locator('.boutique-produit__vitrine').evaluateAll((l) => l.map((v) => getComputedStyle(v).backgroundImage))) expect(fond).not.toContain('radial-gradient');
-  // Rien d’ambre avant la sélection (le focus mis à part) ; la sélection ouverte, son seul bouton ambre est l’envoi.
-  await page.mouse.click(1, 1);
-  expect(await ambres()).toEqual([]);
+  for (const puce of await tshirt.locator('.boutique-puce input:checked + span').all()) expect(await encre(puce)).toEqual([NUIT, PAPIER]);
+  const boutons = page.locator('.boutique-produit__ajouter');
+  for (let i = 0; i < 6; i += 1) expect(await encre(boutons.nth(i))).toEqual(i < 5 ? [NUIT, PAPIER] : [PAPIER, NUIT]);
+  for (const fond of await page.locator('.boutique-produit__vitrine').evaluateAll((l) => l.map((v) => getComputedStyle(v).backgroundImage))) expect(fond).toBe('none');
   await tshirt.locator('.boutique-produit__ajouter').click();
+  await page.mouse.move(1, 1);
+  expect(await encre(page.locator('#barre-ouvrir'))).toEqual([NUIT, PAPIER]);
   await page.locator('#barre-ouvrir').click();
   await expect(page.locator('#panier')).toBeVisible();
   await page.mouse.move(1, 1);
-  expect((await ambres()).filter((e) => !e.startsWith('button.panier__envoyer'))).toEqual([]);
-  expect(await page.locator('#panier-form button[type="submit"]').evaluate((b) => getComputedStyle(b).backgroundColor)).toBe(AMBRE);
+  expect((await ambres('#panier *')).map((e) => e.split('.')[1])).toEqual(['panier__envoyer']);
+  expect((await encre(page.locator('#panier-form button[type="submit"]')))[0]).toBe(AMBRE);
+});
+
+// « Choisir mes pièces » mène à la collection, et le clavier avec : la tabulation suivante est dans la première pièce.
+test('« Choisir mes pièces » mène à la collection, et le focus la suit', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/boutique.html');
+  await expect(page.locator('.boutique-produit')).toHaveCount(6);
+  await page.locator('a.scene__bouton').click();
+  await expect(page.locator('#titre-collection')).toBeInViewport();
+  await expect(page.locator('#titre-collection')).toBeFocused();
+  await page.keyboard.press('Tab');
+  expect(await page.evaluate(() => document.activeElement.closest('.boutique-produit')?.getAttribute('aria-labelledby'))).toBe('nom-tshirt-le-verre');
+});
+
+// Le premier écran d’un téléphone porte tout : le titre sur deux lignes, l’étiquette et ses trois promesses, et le bouton ;
+// rien ne se recouvre, même sur un écran court.
+for (const [largeur, hauteur] of [[390, 844], [390, 664], [360, 640]]) {
+  test(`premier écran à ${largeur} × ${hauteur} : le titre, l’étiquette et ses promesses, le bouton, sans se recouvrir`, async ({ page }) => {
+    await page.setViewportSize({ width: largeur, height: hauteur });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/boutique.html');
+    await page.evaluate(() => document.fonts.ready);
+    const boite = (s) => page.locator(s).evaluate((e) => { const r = e.getBoundingClientRect(); return { haut: r.top, bas: r.bottom, gauche: r.left, droite: r.right }; });
+    const [titre, carton, phrase, bouton] = await Promise.all(['#titre', '.etiquette__carton', '.scene__phrase', 'a.scene__bouton'].map(boite));
+    expect(bouton.bas, 'le bouton est dans le premier écran').toBeLessThanOrEqual(hauteur);
+    expect(carton.bas, 'l’étiquette ne recouvre pas la phrase').toBeLessThanOrEqual(phrase.haut + 1);
+    expect(titre.droite).toBeLessThanOrEqual(largeur);
+    expect(carton.gauche).toBeGreaterThanOrEqual(0);
+    expect(carton.droite).toBeLessThanOrEqual(largeur);
+    await expect(page.locator('.boutique-promesses li')).toHaveText([/^Aucun paiement.*aujourd’hui$/, /^Sans engagement.*tu confirmes à l’ouverture$/, /^Fabriqué à la demande.*rien ne dort en stock$/]);
+    // Le premier mot de l’étiquette passe sous le bas du titre : les lettres se lisent.
+    expect(await page.locator('.boutique-sur').evaluate((e) => e.getBoundingClientRect().top)).toBeGreaterThan(titre.bas);
+  });
+}
+
+// La maquette suit la couleur choisie ; une photo qui ne se charge pas laisse la place au dessin.
+test('une autre couleur change la maquette, et son nom pour un lecteur d’écran', async ({ page }) => {
+  await page.goto('/boutique.html');
+  const tshirt = page.locator('article', { has: page.locator('#nom-tshirt-le-verre') });
+  const maquette = tshirt.locator('.boutique-produit__vitrine .maquette');
+  await expect(maquette).toHaveAttribute('aria-label', 'T-shirt Le verre, coloris Nuit');
+  await expect(maquette).toHaveClass('maquette maquette--nuit');
+  const tissu = () => maquette.evaluate((e) => getComputedStyle(e).getPropertyValue('--tissu').trim());
+  const nuit = await tissu();
+  await tshirt.locator('label', { hasText: 'Crème' }).click();
+  await expect(maquette).toHaveAttribute('aria-label', 'T-shirt Le verre, coloris Crème');
+  await expect(maquette).toHaveClass('maquette maquette--creme');
+  expect(await tissu()).not.toBe(nuit);
+  // Chaque maquette dessine quelque chose : son <use> mène à un dessin de la page.
+  const vides = await page.locator('.boutique-produit .maquette').evaluateAll((l) => l.filter((e) => { const b = e.querySelector('use').getBoundingClientRect(); return b.width < 100 || b.height < 40; }).length);
+  expect(vides).toBe(0);
+});
+
+test('une photo de maquette se branche en une ligne, et le dessin la remplace si elle ne se charge pas', async ({ page }) => {
+  await page.route('**/boutique.js', async (route) => {
+    const corps = (await (await route.fetch()).text()).replace('photos: null', 'photos: { nuit: "/img/boutique/essai-nuit", creme: "/img/boutique/essai-creme" }');
+    await route.fulfill({ body: corps, contentType: 'text/javascript' });
+  });
+  let demandees = 0;
+  await page.route('**/img/boutique/essai-*', (route) => { demandees += 1; return route.fulfill({ status: 404, body: '' }); });
+  await page.goto('/boutique.html');
+  await page.locator('#nom-tshirt-le-verre').scrollIntoViewIfNeeded();
+  const vitrine = page.locator('article', { has: page.locator('#nom-tshirt-le-verre') }).locator('.boutique-produit__vitrine');
+  await expect(vitrine.locator('svg.maquette')).toHaveAttribute('aria-label', 'T-shirt Le verre, coloris Nuit');
+  await expect(vitrine.locator('img')).toHaveCount(0);
+  expect(demandees).toBeGreaterThan(0);
 });
 
 test('les questions : la date et la livraison sans ambiguïté', async ({ page }) => {

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" class="jour">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -17,6 +17,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/carton.css">
 <link rel="stylesheet" href="/boutique.css">
 <noscript><style>.boutique-grille:empty { min-height: 0; }</style></noscript>
 <meta property="og:type" content="website">
@@ -44,7 +45,7 @@
 ]}
 </script>
 </head>
-<body>
+<body class="carton">
 <a class="lien-evitement" href="#contenu">Aller au contenu</a>
 <!-- entete:debut -->
 <header class="entete page">
@@ -64,70 +65,100 @@
 </nav>
 </header>
 <!-- entete:fin -->
+<!-- dessins:debut -->
 <svg class="visuellement-cache" aria-hidden="true" focusable="false"><defs>
-  <linearGradient id="bq-ambre" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD58A"/><stop offset="0.38" stop-color="#FFB13D"/><stop offset="1" stop-color="#D97A0C"/></linearGradient>
-  <linearGradient id="bq-verre" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.96"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0.52"/></linearGradient>
-  <linearGradient id="bq-ombre" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.07"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.22"/></linearGradient>
-  <linearGradient id="bq-pli" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000000" stop-opacity="0.16"/><stop offset="0.22" stop-color="#000000" stop-opacity="0"/><stop offset="0.78" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.16"/></linearGradient>
-  <clipPath id="bq-bol"><circle cx="100" cy="100" r="67"/></clipPath>
-  <symbol id="bq-marque" viewBox="0 0 200 200"><g clip-path="url(#bq-bol)"><path d="M0 108 q25 -6 50 0 t50 0 t50 0 t50 0 V200 H0 Z" fill="url(#bq-ambre)"/></g><path d="M68.3 28.7 A78 78 0 1 0 131.7 28.7" fill="none" stroke="url(#bq-verre)" stroke-width="24" stroke-linecap="round"/><circle cx="77" cy="105" r="6" fill="#FFF3DA"/></symbol>
-  <symbol id="bq-marque-nuit" viewBox="0 0 200 200"><g clip-path="url(#bq-bol)"><path d="M0 108 q25 -6 50 0 t50 0 t50 0 t50 0 V200 H0 Z" fill="url(#bq-ambre)"/></g><path d="M68.3 28.7 A78 78 0 1 0 131.7 28.7" fill="none" stroke="#12141C" stroke-width="24" stroke-linecap="round"/><circle cx="77" cy="105" r="6" fill="#FFF3DA"/></symbol>
+<!-- Les maquettes : des cartons découpés, vus de dessus sous la lampe (sa tranche se voit au sud, l’ombre tombe vers le bas). Une couleur, c’est une classe sur le dessin (.maquette--nuit, .maquette--creme… dans boutique.css). -->
+<filter id="m-carton" x="-10%" y="-8%" width="122%" height="134%" color-interpolation-filters="sRGB"><feOffset in="SourceAlpha" dy="3" result="a"/><feOffset in="SourceAlpha" dy="6" result="b"/><feOffset in="SourceAlpha" dy="8" result="c"/><feOffset in="SourceAlpha" dy="11" result="d"/><feFlood flood-color="#B48F62"/><feComposite in2="d" operator="in" result="e4"/><feFlood flood-color="#E0C49E"/><feComposite in2="c" operator="in" result="e3"/><feFlood flood-color="#C5A273"/><feComposite in2="b" operator="in" result="e2"/><feFlood flood-color="#EBD7BA"/><feComposite in2="a" operator="in" result="e1"/><feGaussianBlur in="d" stdDeviation="3"/><feOffset dx="2" dy="4"/><feColorMatrix values="0 0 0 0 .1 0 0 0 0 .07 0 0 0 0 .03 0 0 0 .5 0" result="o1"/><feGaussianBlur in="d" stdDeviation="16"/><feOffset dx="8" dy="24"/><feColorMatrix values="0 0 0 0 .16 0 0 0 0 .1 0 0 0 0 .03 0 0 0 .4 0" result="o2"/><feMerge><feMergeNode in="o2"/><feMergeNode in="o1"/><feMergeNode in="e4"/><feMergeNode in="e3"/><feMergeNode in="e2"/><feMergeNode in="e1"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="m-colle" x="-12%" y="-12%" width="126%" height="140%" color-interpolation-filters="sRGB"><feOffset in="SourceAlpha" dy="2" result="a"/><feOffset in="SourceAlpha" dy="4.5" result="b"/><feFlood flood-color="#B48F62"/><feComposite in2="b" operator="in" result="e2"/><feFlood flood-color="#E5CDAB"/><feComposite in2="a" operator="in" result="e1"/><feGaussianBlur in="b" stdDeviation="5"/><feOffset dx="3" dy="7"/><feColorMatrix values="0 0 0 0 .05 0 0 0 0 .03 0 0 0 0 .02 0 0 0 .55 0" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="e2"/><feMergeNode in="e1"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<pattern id="m-fibres" width="300" height="300" patternUnits="userSpaceOnUse"><image href="/img/carton/fibres.avif" width="300" height="300"/></pattern>
+<linearGradient id="m-jour" x1="0.2" y1="0" x2="0.75" y2="1"><stop offset="0" stop-color="#FFF" stop-opacity=".5"/><stop offset=".45" stop-color="#FFF" stop-opacity="0"/><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".34"/></linearGradient>
+<linearGradient id="m-creux" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A0F02" stop-opacity=".62"/><stop offset="1" stop-color="#1A0F02" stop-opacity=".12"/></linearGradient>
+<linearGradient id="m-ambre" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2BE6B"/><stop offset=".4" stop-color="#E9A23B"/><stop offset="1" stop-color="#C77A1C"/></linearGradient>
+<clipPath id="m-bol"><circle cx="100" cy="100" r="67"/></clipPath>
+<symbol id="m-marque" viewBox="0 0 200 200"><g clip-path="url(#m-bol)"><path d="M0 108q25-6 50 0t50 0 50 0 50 0V200H0Z" fill="url(#m-ambre)"/></g><path d="M68.3 28.7A78 78 0 1 0 131.7 28.7" fill="none" stroke="var(--verre-m)" stroke-width="24" stroke-linecap="round"/><circle cx="77" cy="105" r="6" fill="#FBE3B8"/></symbol>
+<filter id="m-long" x="-8%" y="-10%" width="118%" height="190%" color-interpolation-filters="sRGB"><feOffset in="SourceAlpha" dy="3" result="a"/><feOffset in="SourceAlpha" dy="6" result="b"/><feOffset in="SourceAlpha" dy="9" result="c"/><feFlood flood-color="#B48F62"/><feComposite in2="c" operator="in" result="e3"/><feFlood flood-color="#E0C49E"/><feComposite in2="b" operator="in" result="e2"/><feFlood flood-color="#EBD7BA"/><feComposite in2="a" operator="in" result="e1"/><feGaussianBlur in="c" stdDeviation="3"/><feOffset dx="2" dy="4"/><feColorMatrix values="0 0 0 0 .1 0 0 0 0 .07 0 0 0 0 .03 0 0 0 .5 0" result="o1"/><feGaussianBlur in="c" stdDeviation="14"/><feOffset dx="7" dy="22"/><feColorMatrix values="0 0 0 0 .16 0 0 0 0 .1 0 0 0 0 .03 0 0 0 .4 0" result="o2"/><feMerge><feMergeNode in="o2"/><feMergeNode in="o1"/><feMergeNode in="e3"/><feMergeNode in="e2"/><feMergeNode in="e1"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<path id="m-arc-h" d="M25 100A75 75 0 0 1 175 100"/><path id="m-arc-b" d="M17 100A83 83 0 0 0 183 100"/>
+<symbol id="m-sb" viewBox="0 0 200 200"><circle cx="100" cy="100" r="98" fill="var(--sb-fond)"/><circle cx="100" cy="100" r="88" fill="none" stroke="var(--sb-trait)" stroke-width="1.2" opacity=".55"/><g class="sb__bord" fill="var(--sb-trait)"><text><textPath href="#m-arc-h" startOffset="50%" text-anchor="middle">Le sous-bock</textPath></text><text><textPath href="#m-arc-b" startOffset="50%" text-anchor="middle">Baromatch</textPath></text></g></symbol>
+<path id="t-devant" d="M249 97C232 107 188 121 150 137C116 156 78 211 43 267L121 322C137 297 155 273 171 255C176 350 174 458 167 561C268 574 371 574 473 561C466 458 464 350 469 255C485 273 503 297 519 322L597 267C562 211 524 156 490 137C452 121 408 107 391 97Q379 152 320 154Q261 152 249 97Z"/><path id="t-dos" d="M249 97C232 107 188 121 150 137C116 156 78 211 43 267L121 322C137 297 155 273 171 255C176 350 174 458 167 561C268 574 371 574 473 561C466 458 464 350 469 255C485 273 503 297 519 322L597 267C562 211 524 156 490 137C452 121 408 107 391 97Q320 119 249 97Z"/><path id="t-col" d="M249 97Q261 152 320 154Q379 152 391 97L406 104Q391 170 320 172Q249 170 234 104Z"/><path id="s-corps" d="M228 168C200 182 168 190 142 204C98 232 74 292 62 352C50 420 42 486 36 548L104 560C112 500 122 440 140 384C146 362 152 340 160 322C166 410 164 500 160 596C268 606 372 606 480 596C476 500 474 410 480 322C488 340 494 362 500 384C518 440 528 500 536 560L604 548C598 486 590 420 578 352C566 292 542 232 498 204C472 190 440 182 412 168C380 196 260 196 228 168Z"/><path id="s-fond" d="M250 160C246 104 280 74 320 74C360 74 394 104 390 160C372 190 346 206 320 212C294 206 268 190 250 160Z"/><path id="s-poche" d="M230 424L410 424C418 456 432 486 452 512L450 556Q320 566 190 556L188 512C208 486 222 456 230 424Z"/><path id="c-calotte" d="M130 362C120 226 198 118 320 116C442 118 520 226 510 362L508 378Q320 330 132 378Z"/><path id="c-visiere" d="M110 372C188 326 452 326 530 372C564 392 578 432 556 458C544 471 524 470 506 462C410 422 230 422 134 462C116 470 96 471 84 458C62 432 76 392 110 372Z"/><path id="e-bande" d="M66 20C210 15 350 24 480 18C570 14 640 18 694 20L697 172C640 176 560 170 470 174C340 178 210 169 63 175Z"/><path id="b-sac" d="M146 214C260 206 380 206 494 214C500 340 506 470 512 598C384 606 256 606 128 598C134 470 140 340 146 214Z"/><path id="s-capuche" fill-rule="evenodd" d="M206 178C184 96 242 38 320 36C398 38 456 96 434 178C406 212 364 228 320 230C276 228 234 212 206 178ZM256 158C272 184 296 200 320 206C344 200 368 184 384 158C388 108 358 80 320 80C282 80 252 108 256 158Z"/><path id="b-anse" fill-rule="evenodd" d="M208 246C200 130 236 44 320 44C404 44 440 130 432 246L405 246C410 146 380 72 320 72C260 72 230 146 235 246Z"/>
+<g id="m-tshirt"><g filter="url(#m-carton)"><use href="#t-dos" fill="var(--dedans)"/><use href="#t-dos" fill="url(#m-fibres)" class="m-fibre"/></g><g filter="url(#m-colle)"><use href="#t-devant" fill="var(--tissu)"/><use href="#t-devant" fill="url(#m-fibres)" class="m-fibre"/><use href="#t-devant" fill="url(#m-jour)" class="m-fibre"/></g><path d="M150 137C116 156 78 211 43 267L121 322C137 297 155 273 171 255C170 214 162 176 150 137Z" fill="#FFF" opacity=".06"/><path d="M490 137C524 156 562 211 597 267L519 322C503 297 485 273 469 255C470 214 478 176 490 137Z" fill="#241603" opacity=".17"/><path d="M150 137C162 176 170 214 171 255M490 137C478 176 470 214 469 255" class="m-pli" stroke-opacity="0.5"/><path d="M152.5 137C164.5 176 172.5 214 173.5 255M492.5 137C480.5 176 472.5 214 471.5 255" class="m-pli m-pli--clair" stroke-opacity="0.28"/><path d="M55 249L134 305M585 249L506 305M170 543C270 556 370 556 470 543" class="m-couture"/><g filter="url(#m-colle)"><use href="#t-col" fill="var(--tissu)"/><use href="#t-col" fill="url(#m-fibres)" class="m-fibre"/></g><use href="#m-marque" x="378" y="208" width="66" height="66"/></g>
+<g id="m-sweat"><g filter="url(#m-carton)"><use href="#s-corps" fill="var(--tissu)"/><use href="#s-corps" fill="url(#m-fibres)" class="m-fibre"/><use href="#s-corps" fill="url(#m-jour)" class="m-fibre"/><path d="M142 204C98 232 74 292 62 352C50 420 42 486 36 548L104 560C112 500 122 440 140 384C146 362 152 340 160 322C158 280 152 240 142 204Z" fill="#FFF" opacity=".06"/><path d="M498 204C542 232 566 292 578 352C590 420 598 486 604 548L536 560C528 500 518 440 500 384C494 362 488 340 480 322C482 280 488 240 498 204Z" fill="#241603" opacity=".17"/></g><path d="M142 204C152 240 158 280 160 322M498 204C488 240 482 280 480 322M40 512L109 524M600 512L531 524M161 564C268 574 372 574 479 564" class="m-pli" stroke-opacity="0.5"/><path d="M144.5 204C154.5 240 160.5 280 162.5 322M500.5 204C490.5 240 484.5 280 482.5 322M41 514.4L109 526.4M600 514.4L531 526.4M161 566.4C268 576.4 372 576.4 479 566.4" class="m-pli m-pli--clair" stroke-opacity="0.28"/><path d="M176 573v24M194 574v24M212 575v24M230 576v24M248 577v24M266 577v24M284 578v24M302 578v24M320 578v24M338 578v24M356 578v24M374 577v24M392 577v24M410 576v24M428 575v24M446 574v24M464 573v24M48 522l-3 25M592 522l3 25M60 524l-3 25M580 524l3 25M72 526l-3 25M568 526l3 25M84 528l-3 25M556 528l3 25M96 530l-3 25M544 530l3 25" class="m-cotes"/><text class="m-titre" x="320" y="388" font-size="60" text-anchor="middle">Coup d’envoi</text><use href="#m-marque" x="289" y="262" width="62" height="62"/><g filter="url(#m-colle)"><use href="#s-poche" fill="var(--tissu)"/><use href="#s-poche" fill="url(#m-fibres)" class="m-fibre"/><use href="#s-poche" fill="url(#m-jour)" class="m-fibre"/></g><path d="M243 428C234 460 220 488 202 512M397 428C406 460 420 488 438 512" class="m-couture"/><use href="#s-fond" fill="var(--dedans)"/><use href="#s-fond" fill="url(#m-fibres)" class="m-fibre"/><use href="#s-fond" fill="url(#m-creux)"/><g filter="url(#m-colle)"><use href="#s-capuche" fill="var(--tissu)"/><use href="#s-capuche" fill="url(#m-fibres)" class="m-fibre"/><use href="#s-capuche" fill="url(#m-jour)" class="m-fibre"/></g><path d="M320 37V79" class="m-pli" stroke-opacity="0.5"/><path d="M322.4 37V79" class="m-pli m-pli--clair" stroke-opacity="0.28"/><circle cx="276" cy="209" r="6.5" fill="#0B0906"/><circle cx="364" cy="209" r="6.5" fill="#0B0906"/><use href="#m-c1" class="m-corde-o" transform="translate(3 6)"/><path id="m-c1" d="M276 210C266 240 280 272 268 316" class="m-corde-a"/><text class="m-corde" dy=".25em"><textPath href="#m-c1">ssssssssssssssssssssssssssssssssssss</textPath></text><use href="#m-c2" class="m-corde-o" transform="translate(3 6)"/><path id="m-c2" d="M364 210C376 236 360 262 374 298" class="m-corde-a"/><text class="m-corde" dy=".25em"><textPath href="#m-c2">ssssssssssssssssssssssssssssssssssss</textPath></text></g>
+<g id="m-casquette"><g filter="url(#m-carton)"><use href="#c-calotte" fill="var(--tissu)"/><use href="#c-calotte" fill="url(#m-fibres)" class="m-fibre"/><use href="#c-calotte" fill="url(#m-jour)" class="m-fibre"/><path d="M422 346C426 244 396 152 326 117C446 120 520 226 510 362L508 378Q466 356 422 346Z" fill="#241603" opacity=".19"/><path d="M218 346C214 244 244 152 314 117C194 120 120 226 130 362L132 378Q174 356 218 346Z" fill="#FFF" opacity=".06"/><path d="M320 117V334M314 117C244 152 214 244 218 346M326 117C396 152 426 244 422 346" class="m-pli" stroke-opacity="0.5"/><path d="M322.4 117V334M316.4 117C246.4 152 216.4 244 220.4 346M328.4 117C398.4 152 428.4 244 424.4 346" class="m-pli m-pli--clair" stroke-opacity="0.28"/><g fill="#0B0906"><circle cx="262" cy="176" r="5.5"/><circle cx="378" cy="176" r="5.5"/><circle cx="178" cy="218" r="5.5"/><circle cx="462" cy="218" r="5.5"/></g></g><use href="#m-marque" x="264" y="194" width="112" height="112"/><g filter="url(#m-colle)"><circle cx="320" cy="114" r="12" fill="var(--tissu)"/></g><g filter="url(#m-long)"><use href="#c-visiere" fill="var(--tissu)"/><use href="#c-visiere" fill="url(#m-fibres)" class="m-fibre"/><use href="#c-visiere" fill="url(#m-jour)" class="m-fibre"/><path d="M114 392C190 346 450 346 526 392M98 416C182 366 458 366 542 416M92 442C186 390 454 390 548 442" class="m-couture"/></g></g>
+<g id="m-echarpe"><g filter="url(#m-long)"><path d="M68 24l-49 -1v6l49 2ZM68 34l-44 2v6l44 -1ZM68 44l-49 -1v6l49 2ZM68 54l-45 -3v6l45 4ZM68 64l-47 2v6l47 -1ZM68 74l-50 3v6l50 -2ZM68 84l-46 -3v6l46 4ZM68 94l-51 -1v6l51 2ZM68 104l-46 3v6l46 -2ZM68 114l-51 -2v6l51 3ZM68 124l-44 -1v6l44 2ZM68 134l-42 0v6l42 1ZM68 144l-51 2v6l51 -1ZM68 154l-44 1v6l44 0ZM68 164l-49 -2v6l49 3ZM692 24l51 -2v6l-51 3ZM692 34l45 0v6l-45 1ZM692 44l48 3v6l-48 -2ZM692 54l47 1v6l-47 0ZM692 64l51 -1v6l-51 2ZM692 74l49 1v6l-49 0ZM692 84l50 2v6l-50 -1ZM692 94l50 1v6l-50 0ZM692 104l45 2v6l-45 -1ZM692 114l43 -3v6l-43 4ZM692 124l48 1v6l-48 0ZM692 134l46 3v6l-46 -2ZM692 144l51 0v6l-51 1ZM692 154l46 -3v6l-46 4ZM692 164l51 1v6l-51 0Z" fill="var(--dedans)"/><use href="#e-bande" fill="var(--tissu)"/><use href="#e-bande" fill="url(#m-fibres)" class="m-fibre"/><use href="#e-bande" fill="url(#m-jour)" class="m-fibre"/><path d="M84 19.6V174.6h22V18.8ZM118 18.6V174.4h7V18.5ZM654 18.2V174.6h22V19.4ZM635 17.6V174.4h7V17.8Z" fill="#D9963A"/><path d="M84 19.6V174.6h22V18.8ZM118 18.6V174.4h7V18.5ZM654 18.2V174.6h22V19.4ZM635 17.6V174.4h7V17.8Z" fill="url(#m-fibres)" class="m-fibre"/><path d="M380 21V175" class="m-pli" stroke-opacity="0.42"/><path d="M382.4 21V175" class="m-pli m-pli--clair" stroke-opacity="0.2"/><text class="m-titre" x="381" y="139" font-size="122" text-anchor="middle">Baromatch</text></g></g>
+<g id="m-tote"><g transform="translate(9 -9)" filter="url(#m-carton)"><use href="#b-anse" fill="var(--dedans)"/><use href="#b-anse" fill="url(#m-fibres)" class="m-fibre"/></g><g filter="url(#m-carton)"><use href="#b-sac" fill="var(--tissu)"/><use href="#b-sac" fill="url(#m-fibres)" class="m-fibre"/><use href="#b-sac" fill="url(#m-jour)" class="m-fibre"/><path d="M145 246C260 238 380 238 495 246" class="m-couture"/><g class="m-titre"><text x="172" y="346" font-size="90">Ton match.</text><text x="171" y="426" font-size="90">Ton bar.</text><text x="167" y="554" font-size="140">Ce soir.</text></g></g><g filter="url(#m-colle)"><use href="#b-anse" fill="var(--tissu)"/><use href="#b-anse" fill="url(#m-fibres)" class="m-fibre"/><use href="#b-anse" fill="url(#m-jour)" class="m-fibre"/></g><path d="M208 222L235 244M235 222L208 244M405 222L432 244M432 222L405 244" class="m-couture"/></g>
 </defs></svg>
+<!-- dessins:fin -->
 
 <main id="contenu" class="boutique">
-  <section class="boutique-ouverture page" aria-labelledby="titre">
-    <p class="boutique-sur">La boutique</p>
-    <h1 class="boutique-titre" id="titre">Porte le match.</h1>
-    <p class="boutique-texte">Des pièces Baromatch pour les soirs de match, sans aucun club dessus&nbsp;: tous les supporters sont les bienvenus. La boutique ouvre avec l’application. Choisis tes pièces dès maintenant&nbsp;: on t’écrit à l’ouverture, sans rien payer.</p>
-    <ul class="boutique-promesses">
-      <li><strong>Aucun paiement</strong> aujourd’hui</li>
-      <li><strong>Sans engagement</strong>&nbsp;: tu confirmes à l’ouverture</li>
-      <li><strong>Fabriqué à la demande</strong>, rien ne dort en stock</li>
-    </ul>
-  </section>
-
-  <section class="boutique-vitrine page" aria-labelledby="titre-collection">
-    <h2 class="boutique-intertitre" id="titre-collection" tabindex="-1">La collection</h2>
-    <div class="boutique-grille" id="boutique-grille"></div>
-    <noscript>
-      <!-- Les pièces, lisibles sans JavaScript (robots, navigateurs sans script). Les mêmes que PRODUITS dans boutique.js : tests/seo.spec.mjs compare les deux. -->
-      <div class="boutique-grille">
-        <article class="boutique-produit"><div class="boutique-produit__corps"><p class="boutique-produit__type">T-shirt</p><h3 class="boutique-produit__nom">Le verre</h3><p class="boutique-produit__texte">Coton bio épais, coupe droite. Le verre de Baromatch sur le cœur, rien d’autre.</p><p class="boutique-produit__prix">29&nbsp;€ <span>prix indicatif</span></p></div></article>
-        <article class="boutique-produit"><div class="boutique-produit__corps"><p class="boutique-produit__type">Sweat à capuche</p><h3 class="boutique-produit__nom">Coup d’envoi</h3><p class="boutique-produit__texte">Molleton doux pour les fins de match en terrasse. Le verre et «&nbsp;Coup d’envoi&nbsp;» sur la poitrine.</p><p class="boutique-produit__prix">59&nbsp;€ <span>prix indicatif</span></p></div></article>
-        <article class="boutique-produit"><div class="boutique-produit__corps"><p class="boutique-produit__type">Casquette brodée</p><h3 class="boutique-produit__nom">La casquette</h3><p class="boutique-produit__texte">Six pans, visière courbée, réglable à l’arrière. Le verre brodé devant.</p><p class="boutique-produit__prix">25&nbsp;€ <span>prix indicatif</span></p></div></article>
-        <article class="boutique-produit"><div class="boutique-produit__corps"><p class="boutique-produit__type">Écharpe tricotée</p><h3 class="boutique-produit__nom">L’écharpe</h3><p class="boutique-produit__texte">Aux couleurs de la nuit et de l’ambre. Aucun club dessus&nbsp;: elle va à tous les matchs.</p><p class="boutique-produit__prix">25&nbsp;€ <span>prix indicatif</span></p></div></article>
-        <article class="boutique-produit"><div class="boutique-produit__corps"><p class="boutique-produit__type">Tote bag</p><h3 class="boutique-produit__nom">Ce soir</h3><p class="boutique-produit__texte">Toile de coton épaisse, assez grande pour le maillot et l’écharpe.</p><p class="boutique-produit__prix">19&nbsp;€ <span>prix indicatif</span></p></div></article>
-        <article class="boutique-produit"><div class="boutique-produit__corps"><p class="boutique-produit__type">Lot de 6</p><h3 class="boutique-produit__nom">Les sous-bocks</h3><p class="boutique-produit__texte">Le sous-bock de l’appli, en vrai&nbsp;: carton épais, six numéros différents.</p><p class="boutique-produit__prix">12&nbsp;€ <span>prix indicatif</span></p></div></article>
+  <section class="scene scene--boutique" aria-labelledby="titre">
+    <div class="scene__fixe">
+      <div class="titre page"><h1 class="titre__h boutique-titre" id="titre"><span>Porte</span> <span>le match.</span></h1></div>
+      <!-- Le titre porte l’étiquette : sa ficelle passe dans le « a » de « match » (à l’ordinateur, dans le « e » de « Porte »). -->
+      <div class="etiquette se-pose">
+        <!-- cordes:debut --><svg class="corde corde--tel" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g class="corde__ombre"><use href="#c-1"/><use href="#c-2"/></g><g class="corde__ame"><path id="c-1" d="M52 27C62 38 68 51 61.5 63S52.6 76 52.2 92"/><path id="c-2" d="M48.5 6C45 20 33 40 37 56S47.4 74 47.9 92"/></g><text dy=".25em"><textPath href="#c-1">ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss</textPath></text><text dy=".25em"><textPath href="#c-2">ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss</textPath></text></svg><svg class="corde corde--ordi" viewBox="0 0 400 100" aria-hidden="true" focusable="false"><g class="corde__ombre"><use href="#c-3"/><use href="#c-4"/></g><g class="corde__ame"><path id="c-3" d="M165 44C188 38 208 13 240 14S288 44 316 43 340 36.4 351 33.6L363 31"/><path id="c-4" d="M140 33C156 35 173 52 206 60S270 58 294 38 334 19 351 28.4L363 31.4"/></g><text dy=".25em"><textPath href="#c-3">ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss</textPath></text><text dy=".25em"><textPath href="#c-4">ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss</textPath></text></svg><!-- cordes:fin -->
+        <div class="etiquette__carton">
+          <p class="boutique-sur">La boutique</p>
+          <ul class="boutique-promesses">
+            <li><strong>Aucun paiement</strong> aujourd’hui</li>
+            <li><strong>Sans engagement</strong><span class="visuellement-cache">&nbsp;:</span> tu confirmes à l’ouverture</li>
+            <li><strong>Fabriqué à la demande</strong><span class="visuellement-cache">,</span> rien ne dort en stock</li>
+          </ul>
+        </div>
       </div>
-      <p class="boutique-sans-js">Pour choisir tes pièces ici, la page a besoin de JavaScript. Tu peux aussi nous écrire à <a href="mailto:contact@baromatch.fr?subject=S%C3%A9lection%20boutique%20Baromatch">contact@baromatch.fr</a> avec les pièces, les couleurs et les tailles que tu veux.</p>
-    </noscript>
+      <div class="scene__mots page">
+        <p class="scene__phrase">Choisis, on t’écrit à l’ouverture.</p>
+        <a class="scene__bouton" href="#titre-collection">Choisir mes pièces</a>
+      </div>
+    </div>
   </section>
 
-  <section class="boutique-questions page" aria-labelledby="titre-questions">
-    <h2 class="boutique-intertitre" id="titre-questions">Les questions</h2>
-    <details>
-      <summary>Pourquoi je ne paie pas maintenant&nbsp;?</summary>
-      <p>La boutique n’est pas encore ouverte. Ta sélection nous dit quelles pièces fabriquer&nbsp;: chacune sera faite à la demande, sans stock perdu.</p>
-    </details>
-    <details>
-      <summary>Est-ce que je m’engage&nbsp;?</summary>
-      <p>Non. À l’ouverture, on t’écrit avec le prix final, les délais et les conditions de vente. Tu confirmes ta commande à ce moment-là, ou tu laisses tomber.</p>
-    </details>
-    <details>
-      <summary>Les prix vont-ils changer&nbsp;?</summary>
-      <p>Les prix affichés sont indicatifs. Avant toute commande, on te donne le prix final, frais de livraison compris s’il y en a.</p>
-    </details>
-    <details>
-      <summary>Quand ouvre la boutique&nbsp;?</summary>
-      <p>Pas de date pour l’instant&nbsp;: la boutique ouvre avec le lancement de l’appli à Paris. Tu seras parmi les premiers prévenus.</p>
-    </details>
-    <details>
-      <summary>Et mes données&nbsp;?</summary>
-      <p>On garde ton adresse, ton prénom si tu le donnes et ta sélection, seulement pour t’écrire à l’ouverture. Tout est expliqué dans la page <a href="/confidentialite.html#site">confidentialité</a>.</p>
-    </details>
-  </section>
+  <div class="feuille feuille--double">
+    <p class="feuille__tete"><span>La collection</span><span>Six pièces</span></p>
+    <section class="boutique-vitrine feuille__large" aria-labelledby="titre-collection">
+      <h2 class="boutique-affiche" id="titre-collection" tabindex="-1"><span>La collection,</span> <span>en maquette</span></h2>
+      <p class="boutique-texte"><span>Des pièces Baromatch pour les soirs de match, sans aucun club dessus&nbsp;: tous les supporters sont les bienvenus.</span> <span>La boutique ouvre avec l’application. Choisis tes pièces dès maintenant&nbsp;: on t’écrit à l’ouverture, sans rien payer.</span></p>
+      <div class="boutique-grille" id="boutique-grille"></div>
+      <noscript>
+        <!-- Les pièces, lisibles sans JavaScript (robots, navigateurs sans script). Les mêmes que PRODUITS dans boutique.js : tests/seo.spec.mjs compare les deux. -->
+        <div class="boutique-grille">
+          <article class="boutique-produit boutique-produit--tshirt"><div class="boutique-produit__vitrine"><svg class="maquette maquette--nuit" viewBox="24 76 592 520" role="img" aria-label="T-shirt Le verre"><use href="#m-tshirt"/></svg></div><div class="boutique-produit__corps"><p class="boutique-produit__type">T-shirt</p><h3 class="boutique-produit__nom">Le verre</h3><p class="boutique-produit__texte">Coton bio épais, coupe droite. Le verre de Baromatch sur le cœur, rien d’autre.</p><p class="boutique-produit__prix">29&nbsp;€ <span>prix indicatif</span></p></div></article>
+          <article class="boutique-produit boutique-produit--sweat"><div class="boutique-produit__vitrine"><svg class="maquette maquette--nuit" viewBox="18 18 604 612" role="img" aria-label="Sweat à capuche Coup d’envoi"><use href="#m-sweat"/></svg></div><div class="boutique-produit__corps"><p class="boutique-produit__type">Sweat à capuche</p><h3 class="boutique-produit__nom">Coup d’envoi</h3><p class="boutique-produit__texte">Molleton doux pour les fins de match en terrasse. Le verre et «&nbsp;Coup d’envoi&nbsp;» sur la poitrine.</p><p class="boutique-produit__prix">59&nbsp;€ <span>prix indicatif</span></p></div></article>
+          <article class="boutique-produit boutique-produit--casquette"><div class="boutique-produit__vitrine"><svg class="maquette maquette--nuit" viewBox="56 88 528 400" role="img" aria-label="Casquette brodée La casquette"><use href="#m-casquette"/></svg></div><div class="boutique-produit__corps"><p class="boutique-produit__type">Casquette brodée</p><h3 class="boutique-produit__nom">La casquette</h3><p class="boutique-produit__texte">Six pans, visière courbée, réglable à l’arrière. Le verre brodé devant.</p><p class="boutique-produit__prix">25&nbsp;€ <span>prix indicatif</span></p></div></article>
+          <article class="boutique-produit boutique-produit--echarpe"><div class="boutique-produit__vitrine"><svg class="maquette maquette--nuit" viewBox="0 0 760 200" role="img" aria-label="Écharpe tricotée L’écharpe"><use href="#m-echarpe"/></svg></div><div class="boutique-produit__corps"><p class="boutique-produit__type">Écharpe tricotée</p><h3 class="boutique-produit__nom">L’écharpe</h3><p class="boutique-produit__texte">Aux couleurs de la nuit et de l’ambre. Aucun club dessus&nbsp;: elle va à tous les matchs.</p><p class="boutique-produit__prix">25&nbsp;€ <span>prix indicatif</span></p></div></article>
+          <article class="boutique-produit boutique-produit--tote"><div class="boutique-produit__vitrine"><svg class="maquette maquette--naturel" viewBox="60 24 520 600" role="img" aria-label="Tote bag Ce soir"><use href="#m-tote"/></svg></div><div class="boutique-produit__corps"><p class="boutique-produit__type">Tote bag</p><h3 class="boutique-produit__nom">Ce soir</h3><p class="boutique-produit__texte">Toile de coton épaisse, assez grande pour le maillot et l’écharpe.</p><p class="boutique-produit__prix">19&nbsp;€ <span>prix indicatif</span></p></div></article>
+          <article class="boutique-produit boutique-produit--sousbocks"><div class="boutique-produit__vitrine"><span class="pile" role="img" aria-label="Lot de 6 Les sous-bocks"><span class="galet"><picture><source srcset="/img/carton/carton.avif" type="image/avif"><img src="/img/carton/carton.webp" width="640" height="640" loading="lazy" decoding="async" alt=""></picture><svg class="encre" viewBox="0 0 200 200" aria-hidden="true"><use href="#m-sb"/><text x="100" y="134" text-anchor="middle">1</text></svg></span><span class="galet"><picture><source srcset="/img/carton/carton.avif" type="image/avif"><img src="/img/carton/carton.webp" width="640" height="640" loading="lazy" decoding="async" alt=""></picture><svg class="encre" viewBox="0 0 200 200" aria-hidden="true"><use href="#m-sb"/><text x="100" y="134" text-anchor="middle">2</text></svg></span><span class="galet"><picture><source srcset="/img/carton/carton.avif" type="image/avif"><img src="/img/carton/carton.webp" width="640" height="640" loading="lazy" decoding="async" alt=""></picture><svg class="encre" viewBox="0 0 200 200" aria-hidden="true"><use href="#m-sb"/><text x="100" y="134" text-anchor="middle">3</text></svg></span><span class="galet"><picture><source srcset="/img/carton/carton.avif" type="image/avif"><img src="/img/carton/carton.webp" width="640" height="640" loading="lazy" decoding="async" alt=""></picture><svg class="encre" viewBox="0 0 200 200" aria-hidden="true"><use href="#m-sb"/><text x="100" y="134" text-anchor="middle">4</text></svg></span><span class="galet"><picture><source srcset="/img/carton/carton.avif" type="image/avif"><img src="/img/carton/carton.webp" width="640" height="640" loading="lazy" decoding="async" alt=""></picture><svg class="encre" viewBox="0 0 200 200" aria-hidden="true"><use href="#m-sb"/><text x="100" y="134" text-anchor="middle">5</text></svg></span><span class="galet"><picture><source srcset="/img/carton/carton.avif" type="image/avif"><img src="/img/carton/carton.webp" width="640" height="640" loading="lazy" decoding="async" alt=""></picture><svg class="encre" viewBox="0 0 200 200" aria-hidden="true"><use href="#m-sb"/><text x="100" y="134" text-anchor="middle">6</text></svg></span></span></div><div class="boutique-produit__corps"><p class="boutique-produit__type">Lot de 6</p><h3 class="boutique-produit__nom">Les sous-bocks</h3><p class="boutique-produit__texte">Le sous-bock de l’appli, en vrai&nbsp;: carton épais, six numéros différents.</p><p class="boutique-produit__prix">12&nbsp;€ <span>prix indicatif</span></p></div></article>
+        </div>
+        <p class="boutique-sans-js">Pour choisir tes pièces ici, la page a besoin de JavaScript. Tu peux aussi nous écrire à <a href="mailto:contact@baromatch.fr?subject=S%C3%A9lection%20boutique%20Baromatch">contact@baromatch.fr</a> avec les pièces, les couleurs et les tailles que tu veux.</p>
+      </noscript>
+    </section>
 
-  <p class="boutique-mention page">Rien n’est vendu ni réservé sur cette page&nbsp;: tu nous dis ce qui te plaît, sans paiement ni engagement. Les visuels montrent l’esprit des pièces, pas leur rendu exact.</p>
+    <section class="chap chap--large boutique-questions feuille__large" aria-labelledby="titre-questions">
+      <h2 id="titre-questions">Les questions</h2>
+      <div class="chap__corps questions">
+      <details class="question">
+        <summary>Pourquoi je ne paie pas maintenant&nbsp;?</summary>
+        <p>La boutique n’est pas encore ouverte. Ta sélection nous dit quelles pièces fabriquer&nbsp;: chacune sera faite à la demande, sans stock perdu.</p>
+      </details>
+      <details class="question">
+        <summary>Est-ce que je m’engage&nbsp;?</summary>
+        <p>Non. À l’ouverture, on t’écrit avec le prix final, les délais et les conditions de vente. Tu confirmes ta commande à ce moment-là, ou tu laisses tomber.</p>
+      </details>
+      <details class="question">
+        <summary>Les prix vont-ils changer&nbsp;?</summary>
+        <p>Les prix affichés sont indicatifs. Avant toute commande, on te donne le prix final, frais de livraison compris s’il y en a.</p>
+      </details>
+      <details class="question">
+        <summary>Quand ouvre la boutique&nbsp;?</summary>
+        <p>Pas de date pour l’instant&nbsp;: la boutique ouvre avec le lancement de l’appli à Paris. Tu seras parmi les premiers prévenus.</p>
+      </details>
+      <details class="question">
+        <summary>Et mes données&nbsp;?</summary>
+        <p>On garde ton adresse, ton prénom si tu le donnes et ta sélection, seulement pour t’écrire à l’ouverture. Tout est expliqué dans la page <a href="/confidentialite.html#site">confidentialité</a>.</p>
+      </details>
+      </div>
+    </section>
+
+    <p class="boutique-mention feuille__large">Rien n’est vendu ni réservé sur cette page&nbsp;: tu nous dis ce qui te plaît, sans paiement ni engagement. Les visuels montrent l’esprit des pièces, pas leur rendu exact.</p>
+  </div>
 </main>
 
 <div class="boutique-barre" id="boutique-barre" hidden>

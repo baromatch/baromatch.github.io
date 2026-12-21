@@ -239,6 +239,9 @@ const lireLesPieces = (onglet) => onglet.evaluate(() => [...document.querySelect
   };
 }));
 
+// Les pièces levées par un doigt, une souris ou le clavier : elles ne suivent plus la vague, et montrent leur face.
+const levees = (onglet) => onglet.evaluate(() => [...document.querySelectorAll('.ville__pieces a')].filter((a) => getComputedStyle(a.querySelector('.leve')).animationName === 'none' && getComputedStyle(a.querySelector('.corps')).opacity === '1').map((a) => a.getAttribute('href')));
+
 test.describe('le plan de Paris', () => {
   for (const [largeur, hauteur, corps] of [[390, 844, 20], [360, 640, 12], [768, 1024, 24], [1440, 900, 34], [1920, 1080, 34]]) {
     test(`${largeur} × ${hauteur} : vingt numéros dans l’ordre, chacun dans sa pièce, à l’encre pleine, et le doigt posé dessus touche la bonne`, async ({ page: onglet }) => {
@@ -311,6 +314,15 @@ test.describe('le plan de Paris', () => {
     }
     await onglet.mouse.move(5, 895);
     expect(await etat()).toEqual([]);
+    // Au retour d’un arrondissement, sa pièce a le focus : elle reste levée, jusqu’à ce que la souris passe sur une autre.
+    await onglet.locator('.ville__pieces a').nth(12).evaluate((a) => { a.addEventListener('click', (clic) => clic.preventDefault()); });
+    const treize = await onglet.locator('.ville__pieces a[href$="/13e/"] .leve text').boundingBox();
+    await onglet.mouse.click(treize.x + treize.width / 2, treize.y + treize.height / 2);
+    await onglet.mouse.move(5, 895);
+    expect((await etat()).map((l) => l.dit)).toEqual(['Où regarder le match dans le 13e']);
+    const quatre = await onglet.locator('.ville__pieces a[href$="/4e/"] .leve text').boundingBox();
+    await onglet.mouse.move(quatre.x + quatre.width / 2, quatre.y + quatre.height / 2);
+    expect((await etat()).map((l) => l.dit), 'une seule à la fois').toEqual(['Où regarder le match dans le 4e']);
   });
 
   test('au doigt : la pièce touchée se soulève avant même la fin de la vague, le reste tant que sa page arrive, puis l’ouvre', async ({ browser, baseURL }) => {
@@ -320,14 +332,17 @@ test.describe('le plan de Paris', () => {
     const b = await onglet.locator('.ville__pieces a[href$="/13e/"] .leve text').boundingBox();
     const [x, y] = [b.x + b.width / 2, b.y + b.height / 2];
     // La vague arrêtée en route : la pièce touchée n’attend pas son tour. Le premier toucher est retenu, comme par un réseau lent : on voit
-    // la pièce levée, elle seule. Le second passe.
+    // la pièce levée, elle seule, et elle le reste (un navigateur qui oublie « :hover » et « :active » dès le doigt levé garde le focus).
+    // Le second passe.
     await onglet.evaluate(() => {
       for (const a of document.getAnimations()) if (a.timeline === document.timeline) { a.pause(); a.currentTime = 300; }
       document.addEventListener('click', (clic) => clic.preventDefault(), { once: true, capture: true });
     });
     await onglet.touchscreen.tap(x, y);
-    await expect.poll(() => onglet.evaluate(() => [...document.querySelectorAll('.ville__pieces a')].filter((a) => getComputedStyle(a.querySelector('.leve')).animationName === 'none' && getComputedStyle(a.querySelector('.corps')).opacity === '1').map((a) => a.getAttribute('href'))))
+    await expect.poll(() => levees(onglet))
       .toEqual([CHEMINS[12]]);
+    await onglet.waitForTimeout(400);
+    expect(await levees(onglet), 'elle reste levée').toEqual([CHEMINS[12]]);
     expect(new URL(onglet.url()).pathname).toBe(PARIS);
     await onglet.touchscreen.tap(x, y);
     await onglet.waitForURL(`**${CHEMINS[12]}`);

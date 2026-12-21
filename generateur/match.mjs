@@ -15,6 +15,7 @@ import { clubDuDisque, dessinDe, insigne, TAILLES } from './insigne.mjs';
 import { debutDe } from './jsonld.mjs';
 import { grandeHeure, VOIX } from './langue.mjs';
 import { planDeCarton } from './plan-de-carton.mjs';
+import { lienVersLArrondissement } from './quartiers.mjs';
 import { encreDuMatch, feuille, galet, lieux, ligneAjustee, lueurDe, lumiere, pageDeLaFeuille, rangDuMatch, rangs, resteSurCarton, scene, sommaire, sousBockPhoto, surLesDeuxPages, titreDeLaVille, VOYAGE } from './scene.mjs';
 import { couleurVive } from './tableau.mjs';
 import { accorder, capitale, echapper as e, enumerer } from './texte.mjs';
@@ -199,8 +200,10 @@ ${lignesDuPatron(textes, { ceMatch, langue })}${ceMatch ? `\n${surLesDeuxPages(p
 // Des bars l’annoncent : leur nombre et Paris, leurs arrondissements allumés ; puis chacun, sa rue, ce qu’il dit de lui, son offre ;
 // et les lignes du patron. La ville qui en a le plus d’abord, comme dans leur nombre.
 const combien = ({ quartiers }) => quartiers.reduce((n, q) => n + q.elements.length, 0);
-// carte(soirée, niveau) : l’entrée d’un bar, quand la page a la sienne ; apresLesBars : une ligne sous eux.
-const avecLesBars = (match, { marque, textes, soirees, groupes, compteDesBars, voix: { langue }, apresLesBars = '', carte = (s, niveau) => carteDuBar(s.bar, textes, { soiree: s, niveau, rue: true }) }) => {
+// Sous les bars de Paris : la page de chaque arrondissement où ils sont (« Les bars du 11e sur Baromatch »).
+const versLeursArrondissements = (soirees) => [...new Set(soirees.map((s) => s.bar).sort((a, b) => (a.arrondissement?.numero ?? 0) - (b.arrondissement?.numero ?? 0)).map((b) => lienVersLArrondissement(b)).filter(Boolean))].map((lien) => `\n${lien}`).join('');
+// carte(soirée, niveau) : l’entrée d’un bar, quand la page a la sienne ; apresLesBars : ce qui suit les bars, à la place de ces liens.
+const avecLesBars = (match, { marque, textes, soirees, groupes, compteDesBars, voix: { langue }, apresLesBars = versLeursArrondissements(soirees), carte = (s, niveau) => carteDuBar(s.bar, textes, { soiree: s, niveau, rue: true }) }) => {
   const allumes = match.statut ? [] : soirees.filter((s) => s.bar.ville.cle === 'paris' && s.bar.arrondissement).map((s) => s.bar.arrondissement.numero);
   // La page en anglais ne montre que Paris : son nom est déjà dans le compte des bars.
   const villes = groupes.map(({ ville, quartiers }) => `${langue === 'fr' ? `${titreDeLaVille(ville)}\n` : ''}<div class="lieux">\n${lieux(quartiers, carte, { langue, ...(langue === 'fr' ? {} : { niveau: 3 }) })}\n</div>`).join('\n');
@@ -209,7 +212,7 @@ ${pageDeLaFeuille(`<div class="chap">
 <h2 id="titre-bars">${e(textes.match.titreBars)}</h2>
 <p class="regarder-compte">${compteDesBars}</p>${allumes.length ? `\n${planDeCarton({ allumes, legende: textes.premiersBars.planAllume, langue })}` : ''}
 </div>`)}
-${surLesDeuxPages(`<div class="chap les-bars">\n${villes}${marque.appli?.ouverte ? `\n<p class="regarder-note">${e(textes.places)}</p>` : ''}${apresLesBars}\n</div>`)}
+${surLesDeuxPages(`<div class="chap les-bars">\n${villes}${apresLesBars}${marque.appli?.ouverte ? `\n<p class="regarder-note">${e(textes.places)}</p>` : ''}\n</div>`)}
 ${lignesDuPatron(textes, { ceMatch: !match.statut, guide: false, langue })}
 </section>`;
 };

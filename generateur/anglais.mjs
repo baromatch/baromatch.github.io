@@ -148,6 +148,8 @@ ${etapes.map((etape, i) => (i === etapes.length - 1
   const compte = (n) => nombre(n, t.bars.compte, t.bars.comptePluriel);
   // « Tuesday 22 December at 9:00 pm » ; sans heure fixée : « …, kick-off time to be confirmed ».
   const enEntier = (m) => `${VOIX.en.jour(m.debut)}${m.heureConfirmee ? ` ${t.match.a} ${VOIX.en.heure(m.debut)}` : `, ${t.match.aConfirmer}`}`;
+  // Ce qu’on envoie à un ami avec l’adresse d’un match à venir : une question, comme en français.
+  const messageDuPartage = (m) => remplir(t.guide.message, { match: nomDuMatch(m), quand: enEntier(m) });
   // Un match reporté ou annulé le dit partout où il est listé ; sinon ses bars de Paris, quand Paris en a.
   const statut = (m) => (m.statut ? ` · <strong>${e(t.match[m.statut])}</strong>` : '');
   const etatDuMatch = (m) => statut(m) || (barsDeParis.length
@@ -294,7 +296,8 @@ ${apres}`;
     // L’image de la jumelle (sa carte), quand le rendu des images est là : celle que montre WhatsApp à côté du lien.
     const image = images && fr.imageDePartage ? { adresse: fr.imageDePartage.adresse, alt: remplir(t.match.alt, { match: nom, quand }) } : null;
     ajouter({
-      ...commun, indexable: bars.length >= SEUILS.barsParMatch, horsPlan: Boolean(match.statut), titre: titrePage, description: desc, barsNommes: bars.map((b) => b.id), partage: true, image,
+      ...commun, indexable: bars.length >= SEUILS.barsParMatch, horsPlan: Boolean(match.statut), titre: titrePage, description: desc, barsNommes: bars.map((b) => b.id), image,
+      partage: { message: match.statut || match.debut <= maintenant ? '' : messageDuPartage(match) },
       jsonld: [pageWeb({ chemin, titre: titrePage, description: desc, inLanguage: 'en' }), filDAriane(etapes), ...(bars.length ? [listeDesBars(t.match.titreBars, bars)] : [])],
     });
   }
@@ -421,7 +424,7 @@ ${tp.conseils.map((conseil) => { const [, phrase, reste] = /^(.+?\.) (.+)$/.exec
 ${tableauPossible(prochain, { maintenant }) ? `${LIGNE_DU_DECOMPTE(prochain)}\n` : ''}</div>
 <p class="scene__fait">${n ? `<a href="#titre-bars">${e(remplir(n === 1 ? t.bars.leMontre : t.bars.leMontrent, { bars: compte(n) }))}</a>` : `${e(t.premiersBars.titreMatch)}.`}</p>`;
     };
-    const message = () => `https://wa.me/?text=${encodeURIComponent(remplir(t.guide.message, { match: nomDuMatch(prochain), quand: quandALAnglaise(prochain, t), adresse: adresseDe(chemin) }))}`;
+    const surWhatsApp = () => `https://wa.me/?text=${encodeURIComponent(`${messageDuPartage(prochain)} ${adresseDe(chemin)}`)}`;
     const laScene = scene({
       classe: 'competition', lum: prochain ? lumiereDuMatch(prochain) : '',
       dedans: `${titreJustifie(bars.length ? tg.affiche : tg.afficheSansBar)}
@@ -430,7 +433,7 @@ ${prochain ? etalDeLaCompetition(joues, prochain, {
   }) : cartonDeLaCompetition(nom, { maintenant, langue: 'en' })}
 ${motsDeLaScene({
     avant: prochain ? leProchain() : `<p class="scene__fait">${e(tg.sansMatch)}</p>`, phrase: t.match.quoi, bouton: ouverte ? '' : t.match.prevenir, cible: '#attente',
-    apres: `${prochain ? `<a class="scene__envoyer partage__whatsapp" href="${e(message())}" rel="noopener">${e(t.partage.whatsapp)}</a>\n` : ''}<p class="scene__etat">${etatDeLAppli}</p>`,
+    apres: `${prochain ? `<a class="scene__envoyer partage__whatsapp" href="${e(surWhatsApp())}" rel="noopener">${e(t.partage.whatsapp)}</a>\n` : ''}<p class="scene__etat">${etatDeLAppli}</p>`,
   })}`,
     });
     const lesClubs = [...new Map(joues.flatMap((m) => [m.domicile, m.exterieur]).map((club) => [club.cle, club])).values()].filter(leSien).sort((a, b) => a.court.localeCompare(b.court, 'en'));

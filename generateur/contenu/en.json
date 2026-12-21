@@ -238,6 +238,7 @@
   "premiersBars": {
     "titre": "No Paris bar on Baromatch yet",
     "titreMatch": "No Paris bar for this match yet",
+    "titreSansMatch": "No Paris bar for this match",
     "match": "Baromatch is looking for its first bars in Paris.",
     "ailleurs": "Other Paris bars are already on Baromatch. As soon as one of them lists this match, it shows up here.",
     "plan": "Map of Paris, by arrondissement. It lights up when a bar lists this match.",
@@ -252,7 +253,7 @@
     "matchsPluriel": "{n} matches",
     "aVenir": "{n} match coming up.",
     "aVenirPluriel": "{n} matches coming up.",
-    "message": "{match}, {quand}. Where are we watching it? {adresse}"
+    "message": "Where are we watching it? {match}, {quand}."
   },
   "retour": "Where to watch football in Paris",
   "imageAlt": "Baromatch’s glass of light and its line: Ton match. Ton bar. Ce soir.",

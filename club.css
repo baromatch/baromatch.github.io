@@ -38,6 +38,8 @@ a.prochain__nom:hover { color: inherit; text-decoration: underline; text-decorat
 /* Au-dessus de l’ombre de l’objet (position). */
 :is(.p-club, .p-competition, .p-agenda) .scene__mots { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 5px 20px; padding-top: 10px; }
 :is(.p-club, .p-competition, .p-agenda) .scene__mots > :not(.scene__bouton, .scene__envoyer) { flex: 1 0 100%; max-width: 100%; }
+/* Le nom du prochain match commence sous la pile de cartons, pas dessus (« Le Havre – Auxerre », à 390 px, touchait son bord). */
+@media (max-width: 899.98px) and (min-height: 720.02px) { .p-club .scene__mots:has(> .prochain) { padding-top: 20px; } }
 .scene__fait { margin: 3px 0 0; font-size: 1rem; font-weight: 750; line-height: 1.3; }
 /* Sans match au programme : la phrase passe sous l’objet, pas dessus. */
 .scene__mots > .scene__fait:first-child { padding-top: 12px; }

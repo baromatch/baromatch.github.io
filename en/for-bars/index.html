@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- La page des bars en anglais : la même page, le même formulaire, le même serveur que pour-les-bars.html (tests/for-bars-en.spec.mjs). Le style du premier écran est le sien, octet pour octet ; son empreinte est dans la politique. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-GSEhGSJifGyMTZDuO/G/hfk/RS9r09P4oT4pTHt/WKI='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-RBOv64jhyi/VuMOsjbVRmf9ivV7vYobzOinXvVVqN4w='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>Match nights, your bar on Baromatch — For bars</title>
 <meta name="description" content="Baromatch shows your bar to fans looking for where to watch the match, and holds their places. Free while we launch. Request to join.">
 <meta name="robots" content="max-image-preview:large">
@@ -58,11 +58,11 @@
 .ouverture-bars__confiance small { display: block; max-width: 24rem; color: var(--texte-doux); font-size: 0.875rem; font-weight: 400; font-stretch: 100%; line-height: 1.36; }
 .ouverture-bars__promesse > :is(.ouverture-bars__etat, .ouverture-bars__question, .ouverture-bars__langue) { max-width: 34rem; margin: 10px 0 0; color: var(--texte-doux); font-size: 0.875rem; line-height: 1.4; }
 .ouverture-bars__promesse .ouverture-bars__question { margin: 0 0 -10px; }
-.ouverture-bars__langue span, .ouverture-bars__promesse p a { display: inline-block; }
+.ouverture-bars__confiance small span, .ouverture-bars__langue span, .ouverture-bars__promesse p a { display: inline-block; }
 .ouverture-bars__promesse p a { padding: 12px 0; text-underline-offset: 0.2em; }
 @media (max-width: 23.3em) { .ouverture-bars__confiance { font-stretch: 83%; } }
 /* Sous les barres du navigateur, au téléphone : le bouton, l’affiche et le prix jusqu’au bout, tous dans l’écran ; l’explication les suit. */
-@media (max-width: 30em) and (max-height: 47em) { .ouverture-bars__promesse { display: flex; flex-direction: column; align-items: flex-start; } .ouverture-bars__promesse > p:not(.ouverture-bars__valeur) { order: 1; } .pour-bars .ouverture-bars .devanture { height: clamp(9.5rem, calc(100svh - 28.6rem), 85vw); } }
+@media (max-width: 30em) and (max-height: 47em) { .ouverture-bars__promesse { display: flex; flex-direction: column; align-items: flex-start; } .ouverture-bars__promesse > p:not(.ouverture-bars__valeur) { order: 1; } .pour-bars .ouverture-bars .devanture { height: min(max(9.5rem, 100svh - 28.6rem), 85vw); } }
 @media (min-width: 960px) {
   .ouverture-bars .scene__fixe { display: grid; }
   .ouverture-bars__grille { position: relative; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); grid-template-rows: 1fr auto 1fr; column-gap: 24px; }
@@ -251,7 +251,7 @@
 <div class="actions" data-action><a class="capsule" href="#proposer">Request to join</a></div>
 <a class="ouverture-bars__affiche" href="/matchs/affiche/" hreflang="fr"><picture><source type="image/avif" srcset="/img/carton/affiche-mini.avif"><img src="/img/carton/affiche-mini.webp" width="90" height="122" alt=""></picture><span>Free poster for your counter, no account <span class="insecable">(in French)</span></span></a>
 <ul class="ouverture-bars__confiance">
-<li><div><span class="ouverture-bars__prix">Free while we launch, no commitment.</span> <small>If it becomes paid, we offer you a price: <span class="insecable">you accept, or you stop.</span></small></div></li>
+<li><div><span class="ouverture-bars__prix">Free while we launch, no commitment.</span> <small>If it becomes paid, we offer you a price: <span>you accept, or you stop.</span></small></div></li>
 <li class="ouverture-bars__delai">A reply within 48 hours, from a person.</li>
 <li>Nothing without your written consent.</li>
 </ul>

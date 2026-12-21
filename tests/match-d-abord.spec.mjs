@@ -161,7 +161,7 @@ for (const { nom, chemin, quand, verite = 'Pas encore de bar pour ce match.', st
       expect(vu.quand, ou).toBe(quand);
       expect(vu.phrase, ou).toBe('À Paris, l’appli Baromatch te trouve un bar qui passe ton match et t’y garde une place.');
       expect(vu.verite, ou).toBe(verite);
-      expect(vu.etat, ou).toBe('Gratuite · d’abord à Paris · en test sur iPhone et Android');
+      expect(vu.etat, ou).toBe('On t’écrit quand l’appli ouvre dans ta ville. Gratuite, en test sur iPhone et Android.');
       expect(vu.bouton, ou).toMatchObject({ texte: 'Me prévenir', ambres: 1 });
       expect(vu.mots.filter((m) => !m.dessus && m.bas <= height).map((m) => m.classe), `${ou} : des mots cachés`).toEqual([]);
       // Tout est dans l’écran, le bouton en entier.
@@ -188,7 +188,7 @@ for (const { nom, chemin, quand, verite = 'Pas encore de bar pour ce match.', st
 }
 
 test('la ligne sous le bouton est celle de l’accueil, qui dit où en est l’appli', () => {
-  expect(ACCUEIL.replace(/<[^>]*>/g, '')).toContain('Gratuite · d’abord à Paris · en test sur iPhone et Android');
+  expect(ACCUEIL.replace(/<[^>]*>/g, '')).toContain('On t’écrit quand l’appli ouvre dans ta ville. Gratuite, en test sur iPhone et Android.');
 });
 
 test('sans script, la page est entière : le sous-bock dit le jour, sans « dans » ; aucun bouton qui ne ferait rien', async ({ browser }) => {

@@ -289,10 +289,15 @@ export const fabriquerLesPages = ({
     // une ligne chacun, pour qu’aucune page de match ne reste sans lien depuis la semaine.
     const ensuite = parJour(donnees.matchs.filter((m) => enCoursOuAVenir(m) && aUnePage(m) && jourDeParis(m.debut) > jours.at(-1)));
     const etapes = [accueil, { nom: textes.fil.matchs, chemin }];
-    const titrePage = sansAucunBar ? `${textes.premiersBars.semaine} — Baromatch` : t.titrePage;
+    // « et où les voir », dans le titre et le h1, seulement quand un vrai bar diffuse un match de ces sept jours.
+    const ouLesVoir = dansLaSemaine.some((m) => !m.statut && m.soirees.length > 0);
+    const titrePage = ouLesVoir ? t.titrePage : `${textes.premiersBars.semaine} — Baromatch`;
     const desc = sansAucunBar ? description(`${dansLaSemaine.length
       ? `${capitale(accorder(dansLaSemaine.length, 'match', 'matchs'))} d’ici ${dernierJour}, à l’heure de Paris.`
-      : `Aucun match annoncé d’ici ${dernierJour}.`} ${textes.premiersBars.seul}`) : description(
+      : `Aucun match annoncé d’ici ${dernierJour}.`} ${textes.premiersBars.seul}`) : !ouLesVoir ? description(
+      dansLaSemaine.length ? `${capitale(accorder(dansLaSemaine.length, 'match', 'matchs'))} d’ici ${dernierJour}, à l’heure de Paris. ${t.desQuUnBar}`
+        : `Aucun match annoncé d’ici ${dernierJour}. ${t.desQuIlsArrivent}`,
+    ) : description(
       `${dansLaSemaine.length ? accorder(dansLaSemaine.length, 'match', 'matchs') : 'Aucun match'} d’ici ${dernierJour}, à l’heure de Paris : la compétition et les bars qui diffusent chaque match sur Baromatch.`,
       `${dansLaSemaine.length ? accorder(dansLaSemaine.length, 'match', 'matchs') : 'Aucun match'} cette semaine, à l’heure de Paris, et les bars qui les diffusent sur Baromatch.`,
     );
@@ -324,10 +329,10 @@ ${premier ? `${afficheDuJour(premier, { jours: jours.indexOf(jour), adresse: aUn
     });
     const corps = `${scene({
       classe: 'semaine',
-      dedans: `${titreEnLignes(sansAucunBar ? ['Les matchs', 'de la semaine'] : ['Les matchs', 'de la semaine', 'et où les voir'])}
+      dedans: `${titreEnLignes(ouLesVoir ? ['Les matchs', 'de la semaine', 'et où les voir'] : ['Les matchs', 'de la semaine'])}
 ${PLANCHE_DES_TOURS}
 ${piles(semaine, { adresseDe: (jour) => `#${ancre(jour)}`, auJour: t.auJour[moment], textes: t.piles, titre: t.piles.titre, classe: 'page' })}
-${motsDeLaScene({ phrase: textes.match.quoi, bouton: marque.appli?.ouverte ? '' : textes.match.prevenir, apres: versWhatsApp({ titre: sansAucunBar ? textes.premiersBars.semaine : t.titre, chemin }) })}`,
+${motsDeLaScene({ phrase: textes.match.quoi, bouton: marque.appli?.ouverte ? '' : textes.match.prevenir, apres: versWhatsApp({ titre: ouLesVoir ? t.titre : textes.premiersBars.semaine, chemin }) })}`,
     })}
 ${feuille({
       fil: fil(etapes),
@@ -342,7 +347,11 @@ ${enPli(commentCaMarche(textes, marque))}
     ajouter({
       type: 'semaine', cle: 'semaine', date: null, chemin, indexable, titre: titrePage, description: desc, piece: 'semaine', feuilles: [FEUILLE_DE_LA_SEMAINE],
       apercu: { sorte: 'semaine', dates: datesEnLettres(jours[0], jours.at(-1), TEXTES_DU_PARTAGE.semaine.dates), matchs: dansLaSemaine, maintenant },
-      jsonld: [pageWeb({ type: 'CollectionPage', chemin, titre: titrePage, description: desc }), filDAriane(etapes)],
+      // La liste de ses matchs, dans l’ordre de la page, chacun vers la sienne quand il en a une (comme un club, une compétition).
+      jsonld: [pageWeb({ type: 'CollectionPage', chemin, titre: titrePage, description: desc }), filDAriane(etapes), ...(dansLaSemaine.length ? [{
+        '@type': 'ItemList', name: textes.premiersBars.semaine, numberOfItems: dansLaSemaine.length,
+        itemListElement: dansLaSemaine.map((m, i) => ({ '@type': 'ListItem', position: i + 1, name: `${m.domicile.court} – ${m.exterieur.court}`, ...(aUnePage(m) ? { url: adresseDe(cheminDuMatch(m)) } : {}) })),
+      }] : [])],
       corps: corps.replace('%attente%', corps.includes('id="attente"') ? '#attente' : '/#attente'),
     });
   }

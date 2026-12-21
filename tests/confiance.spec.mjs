@@ -149,7 +149,7 @@ test('à propos : ce qu’on refuse, des phrases déjà publiées, et plus de «
     'Un bar peut partir quand il veut.',
     'Ce site n’affiche ni note ni avis, et Baromatch n’en écrit pas à la place des fans.',
     'Les places de l’appli sont celles que le bar met de côté pour Baromatch. Le reste de la salle est pour ceux qui passent la porte sans avoir réservé.',
-    'Sans l’appli, ils entrent comme d’habitude.',
+    'ceux qui n’ont pas l’appli ou pas de réservation entrent comme d’habitude',
   ]) expect(ailleurs, phrase).toContain(phrase);
 });
 
@@ -220,8 +220,10 @@ test('à propos : trois écrans de démonstration, ce qui se passe côté bar, e
   ]);
   expect(normaliser(await page.locator('.apropos__note').textContent())).toBe('Sur ces écrans, les bars, les clubs, les pseudos et les chiffres sont inventés. Les fans ne réservent pas encore : on prépare l’ouverture avec les premiers bars.');
   const bars = normaliser(readFileSync(path.join(racine, 'pour-les-bars.html'), 'utf8').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' '));
-  expect(bars).toContain('À la porte : le pseudo et le nombre de personnes.');
-  expect(bars).toContain('l’Historique fait les comptes : réservations, arrivées, absents');
+  // Les mêmes promesses, dans les mots de « Pour les bars » (récrite le 21 décembre 2026).
+  expect(bars).toContain('Tu vois un pseudo et un nombre de personnes, jamais un e-mail.');
+  expect(bars).toContain('une place dont l’arrivée n’est pas validée est libérée, et l’Historique compte l’absent');
+  expect(bars).toContain('ton Historique ne garde que des totaux');
   expect(bars).toContain('Les fans ne réservent pas encore : on prépare l’ouverture avec les premiers bars.');
 });
 

@@ -40,7 +40,7 @@ import { LIGNE_DU_DECOMPTE, tableauPossible } from './tableau.mjs';
 import { echapper as e, slug as motsDuNom } from './texte.mjs';
 import { titreJustifie } from './titre.mjs';
 import { villeATOucher } from './ville-en-carton.mjs';
-import { enChapitre, FEUILLE_DE_LA_VILLE, ouvrir } from './villes.mjs';
+import { enChapitre, FEUILLES_DE_PARIS, ouvrir } from './villes.mjs';
 
 export { cheminEnAnglais, heureALAnglaise, jourALAnglaise, jourEntierALAnglaise };
 export const TEXTES_EN = JSON.parse(readFileSync(path.join(DOSSIER_GENERATEUR, 'contenu', 'en.json'), 'utf8'));
@@ -389,7 +389,7 @@ ${tp.conseils.map((conseil) => { const [, phrase, reste] = /^(.+?\.) (.+)$/.exec
     const colonnes = barsDeParis.length ? [[sesBars], [matchs, appel(2)], [numeros], [conseils, comment]] : [[matchs], [appel(2), sesBars], [numeros], [conseils, comment]];
     ajouterUnGuide({
       textes: tp, cle: VILLE, chemin: CHEMINS_EN.paris, jumelle: PARIS_EN_FRANCAIS, titrePage: tp.titre, matchs: aVenir, bars: barsDe(aVenir), montres: barsDeParis,
-      indexable: barsDeParis.length >= (contenu.villes?.[VILLE] ? SEUILS.barsParVilleAvecGuide : SEUILS.barsParVilleSansGuide), piece: 'paris', feuilles: [FEUILLE_DE_LA_VILLE],
+      indexable: barsDeParis.length >= (contenu.villes?.[VILLE] ? SEUILS.barsParVilleAvecGuide : SEUILS.barsParVilleSansGuide), piece: 'paris', feuilles: FEUILLES_DE_PARIS,
       corps: `${laScene}\n${feuille({ fil: fil([accueil, paris]), pages: ouvrir(colonnes.map((p) => p.join('\n'))) })}`,
     });
   }

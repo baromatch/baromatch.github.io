@@ -45,7 +45,7 @@ test('la devanture porte le nom du bar, en titre et sur l’enseigne ; son proch
   expect(p.contenu).toMatch(/<h1 class="regarder-titre titre__h bar__nom"><span class="aj [^"]+">Le Zinc des Amis<\/span><\/h1>/);
   expect(enseigneDe(p.contenu)).toEqual(['Le Zinc des Amis']);
   // La photo est la même pour tous : décorative, le nom est dit par le titre.
-  expect(p.contenu).toMatch(/<picture aria-hidden="true"><source type="image\/avif" srcset="\/img\/carton\/devanture\.avif">/);
+  expect(p.contenu).toMatch(/<picture aria-hidden="true"><source type="image\/avif" srcset="\/img\/carton\/devanture-800\.avif 800w, \/img\/carton\/devanture\.avif 1200w"/);
   // La première soirée qui se joue : PSG – Barça, le samedi ; son affiche mène à sa page.
   expect(affiches(p.contenu)).toEqual(['/matchs/psg-barca-2026-10-24/']);
   expect(p.contenu).toMatch(/<p class="scene__quand"><small>Prochaine soirée de match<\/small> <time datetime="2026-10-24T21:00:00\+02:00">Samedi 24 octobre · 21:00<\/time><\/p>/);
@@ -76,6 +76,12 @@ test('un match reporté ou annulé ne passe pas en affiche : c’est le suivant 
   const p = pageDe(await construit({ brut }), ZINC);
   expect(affiches(p.contenu)).toEqual(['/matchs/psg-ol-2026-10-25/']);
   expect(p.contenu).toMatch(/<p class="regarder-carte__lieu">[^<]+ · <strong>Match reporté<\/strong><\/p>/);
+
+  // Toutes reportées ou annulées : la tête de la page le dit, avec le match ; aucune affiche.
+  for (const m of brut.matches) m.status = 'POSTPONED';
+  const toutes = pageDe(await construit({ brut }), ZINC);
+  expect(affiches(toutes.contenu)).toEqual([]);
+  expect(toutes.contenu.replace(/\u00A0/g, ' ')).toContain('<p class="scene__quand">PSG – Barça : match reporté.</p>');
 
   const vide = pageDe(await construit(), COIN);
   expect(affiches(vide.contenu)).toEqual([]);

@@ -7,6 +7,10 @@
 // Puis la feuille : les vingt numéros (quartiers.mjs), les soirées à venir ou les prochains matchs des clubs de la ville, ses bars
 // (ou le fait qu’il n’y en a pas encore), la liste d’attente, le guide écrit, les questions.
 // Ce fichier écrit le corps des pages ; pages.mjs dit leurs titres, leur index et leurs données structurées.
+// Le mouvement (paris.css, arrondissement.css, ville.css ; rien sous « réduire les animations » ; l’opacité et le transform seuls) : à l’arrivée sur Paris, une vague court
+// dans la ville, une fois, en moins de deux secondes, du 1er au 20e, en escargot : elle dit que les pièces se touchent, et les numéros
+// montent avec elles, jamais plus pâles. Du plan à un arrondissement, la caméra plonge vers la pièce touchée (son centre, un par page) et
+// la page suivante la tient dans la main ; au retour, elle recule. Un sous-bock tombe sur la table, comme sur l’accueil.
 import { largeurDAffiche } from './ajuster.mjs';
 import { ancreDuClub, CHEMIN_AGENDA, clubsDeLigue1, TEXTES as TEXTES_AGENDA } from './agenda.mjs';
 import { APPLI_FERMEE, MAGASINS, TEXTES_DE_L_APPLI, texteSelonLEtat } from './appli.mjs';
@@ -20,7 +24,10 @@ import { encre, feuille, galet, lieux, rangDuMatch, rangs, scene, sommaire, titr
 import { accorder, capitale, echapper as e } from './texte.mjs';
 import { villeATOucher } from './ville-en-carton.mjs';
 
+// La feuille commune, puis celle de l’objet de la page : le plan de Paris, ou la pièce d’un arrondissement.
 export const FEUILLE_DE_LA_VILLE = '/ville.css';
+export const FEUILLES_DE_PARIS = [FEUILLE_DE_LA_VILLE, '/paris.css'];
+export const FEUILLES_D_UN_ARRONDISSEMENT = [FEUILLE_DE_LA_VILLE, '/arrondissement.css'];
 // La page d’une ville liste ses vingt prochaines soirées ; sans soirée, les cinq prochains matchs de ses clubs.
 export const SOIREES_PAR_VILLE = 20;
 const MATCHS_DES_CLUBS = 5;
@@ -151,7 +158,8 @@ ${rangs(autres.map((m) => rangDuMatch(m, { avecPage: true, suite: statutDuMatch(
   const desClubs = aVenir.filter((m) => cles.has(m.domicile.cle) || cles.has(m.exterieur.cle)).slice(0, MATCHS_DES_CLUBS);
   const matchs = desClubs.length ? desClubs : aVenir.slice(0, MATCHS_DES_CLUBS);
   const de = siens.filter((c) => desClubs.some((m) => [m.domicile.cle, m.exterieur.cle].includes(c.cle))).map((c) => clubsAvecPage.get(c.cle)?.de).filter(Boolean).join(' et ');
-  const [premier, ...suite] = matchs;
+  // La petite affiche du prochain match (son style, son grain : 5 Ko) : pas sur Paris, dont la scène porte déjà la photo du plan (160 Ko au plus).
+  const [premier, ...suite] = ville.cle === 'paris' ? [null, ...matchs] : matchs;
   return chapitre({
     id: 'titre-soirees', titre: !matchs.length ? remplir(t.titreSoirees, { ville: ville.nom }) : de ? remplir(t.titreMatchsClubs, { de }) : t.titreMatchs,
     corps: `${ville.bars.length || !matchs.length ? `<p class="chap__intro">${e(t.sansSoiree)}</p>\n` : ''}${premier ? `${enAffiche(premier, { avecPage: aUnePage(premier), textes })}\n` : ''}${suite.length ? `${rangs(suite.map((m) => rangDuMatch(m, { avecPage: aUnePage(m), suite: statutDuMatch(m, textes) })))}\n` : ''}${liens}`,

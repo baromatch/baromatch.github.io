@@ -758,7 +758,7 @@ test.describe('l’inscription, les étiquettes « Exemple », le texte agrandi,
   // feuille du récit vient après (ou par <noscript>).
   test('le premier affichage est de nuit : color-scheme sombre, les feuilles dans la tête, la racine de nuit', async ({ page }) => {
     expect(INDEX).toContain('<meta name="color-scheme" content="dark">');
-    expect(INDEX.split('</head>')[0]).toMatch(/<link rel="stylesheet" href="\/styles\.css">\n<link rel="stylesheet" href="\/accueil-nuit\.css">\n<noscript><link rel="stylesheet" href="\/accueil-soiree\.css"><\/noscript>/);
+    expect(INDEX.split('</head>')[0]).toMatch(/<link rel="stylesheet" href="\/styles\.css">\n<link rel="stylesheet" href="\/accueil-nuit\.css">\n<link rel="stylesheet" href="\/deux-encres\.css">\n<noscript><link rel="stylesheet" href="\/accueil-soiree\.css"><\/noscript>/);
     await page.goto('/');
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)).toBe('rgb(10, 11, 16)');
   });

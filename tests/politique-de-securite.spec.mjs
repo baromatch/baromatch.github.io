@@ -107,9 +107,10 @@ test.describe('rien ne viole la politique en parcourant les pages', () => {
     await page.goto('/');
     await attendreLeRecit(page);
     await expect(page.locator('[data-soiree]')).toHaveClass(/est-vivante/);
-    for (const sel of ['[data-place]', '[data-film="sous-bock-9x16"]', '[data-film="album-1x1"]']) {
-      await page.evaluate((s) => document.querySelector(s).scrollIntoView({ block: 'center' }), sel);
-      if (sel !== '[data-place]') await expect.poll(() => page.locator(`${sel} video`).evaluate((v) => v.currentSrc !== '' && v.currentTime > 0), { timeout: 15_000 }).toBe(true);
+    // Un film part quand son bouton, sous l’image, est à l’écran (accueil-soiree.js) : on descend jusqu’à lui, comme un visiteur.
+    for (const sel of ['[data-place]', '[data-film="sous-bock-9x16"] [data-film-bouton]', '[data-film="album-1x1"] [data-film-bouton]']) {
+      await page.evaluate((s) => document.querySelector(s).scrollIntoView({ block: 'center', behavior: 'instant' }), sel);
+      if (sel !== '[data-place]') await expect.poll(() => page.locator(sel).evaluate((b) => { const v = b.closest('[data-film]').querySelector('video'); return v.currentSrc !== '' && v.currentTime > 0; }), { timeout: 15_000 }).toBe(true);
     }
     expect(await violations()).toEqual([]);
   });

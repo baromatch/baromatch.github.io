@@ -82,9 +82,10 @@ test.beforeAll(async () => {
   await construireLeSiteDExemple(dossier, { source: `capture:${CAPTURE}`, maintenant: MAINTENANT_DE_LA_CAPTURE, contenu: chargerLeContenu(racine), rendu: null });
   site = { dossier, serveur: await demarrerServeur(await portLibre(), -1, { dossier }) };
   const autre = mkdtempSync(path.join(tmpdir(), 'cas-match-d-abord-'));
-  const listes = path.join(autre, 'listes.json');
+  const listes = `${autre}.json`; // à côté : le dossier d’un site d’exemple est vidé avant d’être écrit
   writeFileSync(listes, JSON.stringify(CAS));
   await construireLeSiteDExemple(autre, { source: `scenario:${listes}`, maintenant: LUNDI, contenu: { ...chargerLeContenu(racine), publies: CAS.bars.map((b) => b.id) }, rendu: null });
+  rmSync(listes);
   cas = { dossier: autre, serveur: await demarrerServeur(await portLibre(), -1, { dossier: autre }) };
 });
 test.afterAll(async () => {

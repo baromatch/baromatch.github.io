@@ -49,10 +49,10 @@
   var PRODUITS = [
     {
       id: "tshirt-le-verre",
-      nom: "Le verre",
-      type: "T-shirt",
+      nom: "Le T-shirt",
+      type: "T-shirt en coton bio",
       prix: 29,
-      texte: "Coton bio épais, coupe droite. Le verre de Baromatch sur le cœur, rien d’autre.",
+      texte: "Coton épais, coupe droite. Le logo de Baromatch sur le cœur, rien d’autre.",
       couleurs: ["nuit", "creme"],
       tailles: TAILLES,
       dessin: "tshirt",
@@ -64,7 +64,7 @@
       nom: "Coup d’envoi",
       type: "Sweat à capuche",
       prix: 59,
-      texte: "Molleton doux pour les fins de match en terrasse. Le verre et «\u00a0Coup d’envoi\u00a0» sur la poitrine.",
+      texte: "Molleton doux pour les fins de match en terrasse. Le logo et «\u00a0Coup d’envoi\u00a0» sur la poitrine.",
       couleurs: ["nuit", "creme"],
       tailles: TAILLES,
       dessin: "sweat",
@@ -76,7 +76,7 @@
       nom: "La casquette",
       type: "Casquette brodée",
       prix: 25,
-      texte: "Six pans, visière courbée, réglable à l’arrière. Le verre brodé devant.",
+      texte: "Six pans, visière courbée, réglable à l’arrière. Le logo brodé devant.",
       couleurs: ["nuit", "creme"],
       tailles: null,
       dessin: "casquette",
@@ -137,7 +137,7 @@
   // (sansPhoto : la photo ne s’est pas chargée).
   function maquette(produit, cleCouleur, sansPhoto) {
     var nom = COULEURS[cleCouleur] ? cleCouleur : "nuit";
-    var titre = echapper(produit.type + " " + produit.nom +
+    var titre = echapper(produit.nom + " (" + produit.type + ")" +
       (produit.couleurs && produit.couleurs.length > 1 ? ", coloris " + COULEURS[nom].nom : ""));
     var photo = !sansPhoto && produit.photos && produit.photos[nom];
     if (photo) {
@@ -394,7 +394,7 @@
     envoyer.disabled = panier.length === 0;
   }
 
-  // Le nom d’une ligne, avec sa couleur et sa taille : « Le verre (Nuit, taille M) ».
+  // Le nom d’une ligne, avec sa couleur et sa taille : « Le T-shirt (Nuit, taille M) ».
   function nomLigne(l) {
     var detail = detailLigne(l);
     return produitPar(l.id).nom + (detail ? " (" + detail + ")" : "");

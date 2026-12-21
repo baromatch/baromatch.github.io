@@ -304,6 +304,7 @@ ${soirees.map((s) => carte(s, de)).join('\n')}
       ? description(
         ...(soirees.length ? [compter(leur), compter(nomCourt(prochain))]
           : puis ? [...(ligue1.has(cle) ? [t.descriptionSansBar, t.descriptionSansBarMoyenne] : [t.descriptionSansAgenda]), t.descriptionSansBarCourte].map((modele) => remplir(modele, { de: club.de, prochain: leur, suite: puis })) : []),
+        remplir(t.descriptionCourte, { de: club.de, prochain: leur }),
         remplir(t.descriptionCourte, { de: club.de, prochain: nomCourt(prochain) }),
       )
       : remplir(t.descriptionSansMatch, { de: club.de });

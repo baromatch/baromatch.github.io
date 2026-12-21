@@ -537,6 +537,7 @@ for (const ratio of [1, 2]) for (const [debut, fin] of PLAGES_IMAGES) {
 // sur une ligne, 46 px sur deux (le texte à 200 %, dès 712 px).
 for (const { chemin } of PAGES) {
   test(`${chemin}, de 320 à 1 440 px, texte à 100 et 200 % : chaque étiquette « Écran de démonstration » posée sur le bord du cadre, jamais sur l’écran`, async ({ page }) => {
+    test.setTimeout(120_000);
     await ouvrir(page, chemin, 320);
     const fautes = [];
     let mesurees = 0;

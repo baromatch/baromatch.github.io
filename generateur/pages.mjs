@@ -161,8 +161,8 @@ export const fabriquerLesPages = ({
   // matchs du PSG et où les voir » si la page du PSG montre un vrai bar, sinon « Les matchs du PSG ».
   const aVenir = donnees.matchs.filter(enCoursOuAVenir);
   const clubsAvecPage = clubsDesPages({ matchs: donnees.matchs, maintenant, suivre: contenu.suivre ?? TEXTES_SUIVRE, clubs: contenu.clubs, anciens: anciens.clubs ?? [] });
-  const suivis = (match) => [lienDuClub(clubsAvecPage.get(match.domicile.cle), undefined, { avecBars: clubAvecBars(match.domicile.cle, aVenir) }),
-    lienDuClub(clubsAvecPage.get(match.exterieur.cle), undefined, { avecBars: clubAvecBars(match.exterieur.cle, aVenir) }),
+  const suivis = (match) => [lienDuClub(clubsAvecPage.get(match.domicile.cle), undefined, { avecBars: clubAvecBars(match.domicile.cle, aVenir), court: match.domicile.court }),
+    lienDuClub(clubsAvecPage.get(match.exterieur.cle), undefined, { avecBars: clubAvecBars(match.exterieur.cle, aVenir), court: match.exterieur.court }),
     lienDeLaCompetition(match.competition, undefined, { avecBars: competitionAvecBars(match.competition, aVenir) })]
     .filter(Boolean);
 
@@ -253,7 +253,7 @@ export const fabriquerLesPages = ({
       // Reporté ou annulé : la page reste lisible (pas de noindex forcé si des bars l’annonçaient), hors du plan du site.
       type: 'match', cle: match.slug, date: memoire.debut, memoire, chemin, indexable, horsPlan: Boolean(match.statut), titre: titrePage, description: desc,
       barsNommes: soirees.map((s) => s.bar.id), evenement: evenement ? match : null, piece: 'match', feuilles: [FEUILLE_DU_MATCH],
-      partage: { sorte: 'match', match, soirees, maintenant },
+      partage: { sorte: 'match', match, soirees, maintenant, message: match.statut || match.debut <= maintenant ? '' : remplir(textes.match.messageDuPartage, { match: nom, quand: `${jourEnLettres(match.debut)}${match.heureConfirmee ? ` à ${heureDeParis(match.debut)}` : ''}` }) },
       jsonld: [pageWeb({ chemin, titre: titrePage, description: desc, ...(sportif ? { mainEntity: { '@id': adresseDuMatch(match) } } : {}) }), filDAriane([accueil, ...etapes]), ...(sportif ? [sportif] : []), ...soirees.map((s) => evenementDeLaSoiree(s, contenu, { matchDansLaPage: Boolean(sportif) }))],
       corps: corps(),
     });

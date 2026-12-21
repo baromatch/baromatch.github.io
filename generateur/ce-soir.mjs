@@ -330,7 +330,10 @@ ${lesVilles(villes.map((v) => ({ ...v, note: v.bars ? accorder(v.bars, 'bar') : 
   // Son affiche : les matchs de ce jour-là, finis ou pas (pas celui de la veille qui se joue encore après minuit) : elle
   // reste la même toute la journée, tant que les matchs et les bars du jour ne changent pas. Un jour dont aucun match ne
   // s’écrit avec les polices de l’affiche (un seul match, en cyrillique) : l’image générale du site.
-  const partage = { sorte: 'ce-soir', jour: maintenant, maintenant, matchs: donnees.matchs.filter((m) => jourDeParis(m.debut) === aujourdhui).sort(parDebut) };
+  // Ce qu’on envoie avec l’adresse : une question, tant qu’un match du jour est à venir (« On regarde quoi ce soir ? »).
+  const aVoir = ceSoir.filter((m) => !m.statut && m.debut > maintenant);
+  const question = !aVoir.length ? '' : aVoir.some((m) => heureDuJour(m.debut) < 17) ? t.messageDuJour : t.messageDuSoir;
+  const partage = { sorte: 'ce-soir', jour: maintenant, maintenant, matchs: donnees.matchs.filter((m) => jourDeParis(m.debut) === aujourdhui).sort(parDebut), message: question };
   const { carte, image } = afficheDeLaPage(chemin, partage, { images, textes });
 
   // Les bars que la page nomme (leurs cartes, et ceux des prochains soirs au bar), gardés dans l’état comme pour toute

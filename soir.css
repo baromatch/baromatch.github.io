@@ -6,7 +6,7 @@
 
 /* ---------- La scène : un titre, la table, trois lignes et un bouton, dans un écran de téléphone ----------
    --pris : ce que prennent l’en-tête, le titre, les mots et le bouton ; la table a le reste (--t), et garde ses proportions (--f). */
-.p-soir { --pris: 484px; --titre: 30svh; }
+.p-soir { --pris: calc(var(--tete) + 377px); --titre: 30svh; }
 .p-soir .titre { max-width: calc(var(--titre) + 2 * var(--gouttiere)); margin-inline: 0; }
 .p-soir .titre__h { --haut: 11.5svh; margin-top: 10px; }
 .p-soir .titre__h > span + span { margin-top: 0.05em; }
@@ -93,7 +93,7 @@
 .villes small { color: var(--texte-doux); font-size: 1rem; font-weight: 600; font-stretch: 100%; letter-spacing: 0; }
 
 @media (max-height: 740px) and (max-width: 899.98px) {
-  .p-soir { --pris: 374px; --titre: 27svh; }
+  .p-soir { --pris: calc(var(--tete) + 267px); --titre: 27svh; }
   .p-soir .titre__h { --haut: 9.4svh; margin-top: 5px; }
   .p-soir .scene__mots { gap: 4px; padding-top: 8px; }
   .p-soir .scene__quand { font-size: 1.0625rem; }
@@ -113,13 +113,13 @@
   .p-soir .scene__fixe:not(:has(.table--1)) .titre { grid-area: 2 / 1; }
   .p-soir .scene__fixe:not(:has(.table--1)) .titre__h { --haut: 19svh; margin: 0; }
   .p-soir .scene__fixe:not(:has(.table--1)) .scene__mots { grid-area: 3 / 1; gap: 12px; padding-top: 34px; }
-  .p-soir .table { --t: calc(100svh - 192px); }
+  .p-soir .table { --t: calc(100svh - var(--tete) - 104px); }
   .p-soir .table:not(.table--1) { grid-area: 1 / 2 / span 4; margin: auto; }
   .affiche__bande { font-size: 2.25rem; }
   .p-soir .scene__fixe:has(.table--1) .titre { max-width: calc(var(--page) + 2 * var(--gouttiere)); margin-inline: auto; }
   .p-soir .scene__fixe:has(.table--1) .titre__h { margin: 0; font-size: min(5.5rem, 10.5svh); letter-spacing: -0.03em; }
   .p-soir .scene__fixe:has(.table--1) .aj { display: inline; font-size: inherit; }
-  .p-soir .table--1 { --f: 1.95; --t: calc(100svh - 360px); width: min(var(--page), 100% - 2 * var(--gouttiere), var(--t) * var(--f)); margin: 14px auto 0; }
+  .p-soir .table--1 { --f: 1.95; --t: calc(100svh - var(--tete) - 272px); width: min(var(--page), 100% - 2 * var(--gouttiere), var(--t) * var(--f)); margin: 14px auto 0; }
   .table--1 .affiche { --x: 1; --y: 0.5; --l: 98; --a: -1.1deg; --rx: 86; --ry: 72; --rl: 14.5; }
   /* Ce soir, les deux disques sont au plus près : les noms rentrent avec eux. */
   .table--1 .belle--couchee .nom--a { left: 7.4cqi; }

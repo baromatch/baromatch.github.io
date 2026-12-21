@@ -29,19 +29,26 @@ test('la page Confidentialité : contact@ partout, aucune case à remplir', asyn
   expect(texte).not.toMatch(/\[|\]|à compléter|à préciser|TODO|⚠/i);
 });
 
-test('la page Confidentialité ne décrit comme destinataire ni Mapbox, ni Firebase, ni Anthropic', async ({ page }) => {
+test('la page Confidentialité ne décrit comme destinataire ni Mapbox ni Anthropic, et nomme Google là où il reçoit quelque chose', async ({ page }) => {
   const texte = await texteDe(page, '/confidentialite.html');
   // Le pseudo est vérifié par le serveur seul, avec une liste de mots ; les photos, seules envoyées à Anthropic, sont
   // fermées : la page ne le nomme pas tant qu’elle ne les décrit pas.
-  expect(texte).not.toMatch(/Mapbox|Firebase|Anthropic/);
-  // Google ne reçoit qu’une chose : l’adresse Gmail des testeurs Android (sa section, et sa ligne dans les prestataires).
-  const horsDuTest = await page.locator('main').evaluate((main) => {
+  expect(texte).not.toMatch(/Mapbox|Anthropic/);
+  // Google reçoit trois choses : l’adresse Gmail des testeurs Android ; sur Android, à partir de la version 0.2.1 de
+  // l’appli, les notifications de notre serveur (Firebase Cloud Messaging) ; et ce que ML Kit, qui lit les QR sur
+  // Android, peut lui envoyer. Il n’est nommé que là : ces parties, la ligne des notifications du serveur, ses lignes
+  // dans les prestataires et dans les durées, la déconnexion et la suppression du compte.
+  const horsDeGoogle = await page.locator('main').evaluate((main) => {
     const copie = main.cloneNode(true);
-    copie.querySelector('#testeurs-android + ul').remove();
-    for (const li of copie.querySelectorAll('#prestataires + ul > li')) if (li.textContent.startsWith('Google ')) li.remove();
+    for (const partie of ['#testeurs-android + ul', '#google', '#camera', '#notifications + ul > li:nth-child(2)', '#deconnexion + p + ul + p']) {
+      copie.querySelector(partie).remove();
+    }
+    for (const liste of ['#prestataires + ul', '#combien-de-temps ~ ul', '#suppression ~ ul']) {
+      for (const li of copie.querySelector(liste).querySelectorAll(':scope > li')) if (/Google|Firebase|ML Kit/.test(li.textContent)) li.remove();
+    }
     return copie.textContent;
   });
-  expect(horsDuTest).not.toMatch(/Google/);
+  expect(horsDeGoogle).not.toMatch(/Google|Firebase|ML Kit/);
   // Les rapports d’erreurs : Sentry, une fois allumé, en Europe, 30 jours, sans rien qui désigne quelqu’un.
   const plantages = normaliser(await page.locator('#plantages ~ ul').first().innerText());
   await expect(page.locator('#plantages + p')).toContainText('Tant qu’on ne l’a pas allumé, aucun rapport ne part chez lui.');
@@ -54,10 +61,10 @@ test('la page Confidentialité ne décrit comme destinataire ni Mapbox, ni Fireb
   await expect(page.locator('#prestataires + ul > li', { hasText: /^Sentry/ })).toContainText('une fois qu’on l’a allumé');
   // Les mails d’alerte, par Resend : des chiffres, jamais un fan.
   await expect(page.locator('#prestataires + ul > li', { hasText: /^Resend/ })).toContainText('ils ne disent que la sorte d’alerte et des chiffres, jamais un fan, un pseudo, une adresse mail, un code ni le nom d’un bar');
-  // Les notifications : celles du serveur sont allumées sur iPhone depuis le 1er novembre 2026 ; sur Android, pas encore,
-  // seuls les rappels programmés par le téléphone.
+  // Les notifications : celles du serveur sont allumées sur iPhone depuis le 1er novembre 2026 ; sur Android, elles
+  // passent par Google à partir de la version 0.2.1 de l’appli, celle de Google Play (aucune date d’allumage n’est dite).
   await expect(page.locator('#notifications + ul')).toContainText('sur iPhone, elles sont allumées depuis le 1er novembre 2026');
-  await expect(page.locator('#notifications + ul')).toContainText('Sur Android, pas encore : notre serveur n’en envoie aucune sur ton téléphone');
+  await expect(page.locator('#notifications + ul')).toContainText('Sur Android, à partir de la version 0.2.1 de l’appli, celle de Google Play, elles passent par le service de notifications de Google, Firebase Cloud Messaging');
   // Les photos : fermées, et la page sera mise à jour avant.
   expect(texte).toContain('Les photos de profil ne sont pas ouvertes pour l’instant.');
   expect(texte).toContain('Avant de les ouvrir, on mettra cette page à jour');
@@ -68,6 +75,13 @@ test('la page Confidentialité : l’hébergement aux Pays-Bas, et aucune garant
   await expect(page.locator('#prestataires + ul')).toContainText('en Europe (Pays-Bas)');
   expect(texte).not.toMatch(/clauses contractuelles types|Data Privacy Framework|mécanisme équivalent|pour notre compte/);
   expect(texte).toContain('Pour toute question sur ces transferts, écris-nous');
+  // Les transferts, prestataire par prestataire : chaque ligne des prestataires dit son pays ; le paragraphe qui suit dit
+  // qu’une société américaine peut transférer même ce qu’elle garde en Europe, et que l’IGN, en France, ne transfère rien.
+  // Aucune garantie n’y est nommée : aucune n’est encore établie.
+  const transferts = normaliser(await page.locator('#prestataires + ul + p').innerText());
+  expect(transferts).toContain('Avec ces sociétés américaines, tes données peuvent être transférées hors de l’Union européenne, notamment aux États-Unis, même quand elles sont gardées en Europe.');
+  expect(transferts).toContain('La Géoplateforme de l’IGN, elle, est en France : pas de transfert.');
+  expect(transferts).not.toMatch(/garanti|encadr|cadre|contrat|certifi/);
 });
 
 test('la page Confidentialité : les durées que l’effacement automatique applique depuis le 2 novembre 2026', async ({ page }) => {
@@ -84,8 +98,8 @@ test('la page Confidentialité : les durées que l’effacement automatique appl
 
 // La recherche de la carte (le besoin n° 40 de l’appli, 27 octobre 2026) : tout ce que le fan tape, dès 3 caractères,
 // part vers l’IGN, même un nom de bar ou de club ; la réponse reste 5 minutes, sans le compte. Et les messages de Baromatch
-// sur un match (le besoin n° 41) : à qui, combien, et comment les couper ; sur Android, aucun ne part tant que les
-// notifications du serveur n’y arrivent pas.
+// sur un match (le besoin n° 41) : à qui, combien, et comment les couper ; un accord, coupé au départ, sur iPhone comme
+// sur Android (les notifications du serveur y passent par Google à partir de la version 0.2.1 de l’appli).
 test('la page Confidentialité : tout texte de la recherche part vers l’IGN, et les messages de Baromatch sur un match', async ({ page }) => {
   await page.goto('/confidentialite.html');
   const ligneRecherche = page.locator('#position + ul > li', { hasText: 'La recherche de la carte' });
@@ -99,7 +113,7 @@ test('la page Confidentialité : tout texte de la recherche part vers l’IGN, e
   const texte = await texteDe(page, '/confidentialite.html');
   expect(texte).not.toContain('recherche d’adresse');
   const messages = normaliser(await page.locator('#messages-match').innerText());
-  expect(messages).toContain('sur iPhone, et sur Android quand les notifications de notre serveur y arriveront, Baromatch peut t’envoyer de temps en temps un message sur un match : un match qui approche, ou la mi-temps.');
+  expect(messages).toContain('sur iPhone comme sur Android, Baromatch peut t’envoyer de temps en temps un message sur un match : un match qui approche, ou la mi-temps.');
   expect(messages).toContain('Seulement si tu as allumé « Messages de Baromatch » dans Réglages (il est coupé au départ) : c’est ton accord, et notre serveur garde la date où tu l’as donné.');
   expect(messages).toContain('Et seulement si une de tes arrivées a été validée dans un bar ces 7 derniers jours');
   expect(messages).toContain('Par match, au plus une de ces notifications : ton club qui joue, une soirée qui ouvre, ou ce message. Aucune pour un match où tu as déjà ta place.');
@@ -107,13 +121,14 @@ test('la page Confidentialité : tout texte de la recherche part vers l’IGN, e
   expect(messages).toContain('Pour ne plus les recevoir, coupe « Messages de Baromatch » dans Réglages : ton accord est retiré.');
   // Couper les notifications du téléphone les cache, sans retirer l’accord gardé avec le compte.
   expect(messages).toContain('Couper les notifications de Baromatch dans les réglages de ton téléphone les cache aussi, sans retirer ton accord.');
-  // Sur Android, tant que les notifications du serveur n’y sont pas allumées, rien ne part : la page le dit, juste avant.
-  await expect(page.locator('#notifications + ul > li').nth(1)).toContainText('Sur Android, pas encore : notre serveur n’en envoie aucune sur ton téléphone');
+  // Sur Android, avec une version de l’appli plus ancienne que la 0.2.1, aucune n’arrive : la page le dit, juste avant.
+  await expect(page.locator('#notifications + ul > li').nth(1)).toContainText('Avec une version plus ancienne, aucune n’arrive sur Android : seules tes soirées sonnent, depuis ton téléphone.');
+  expect(texte).not.toMatch(/y arriveront|Sur Android, pas encore/);
   // Sa base est écrite, et le résumé « en clair » des intérêts légitimes, auquel renvoie le droit de s’opposer, la compte.
   const base = page.locator('#pourquoi + p + ul > li', { hasText: 'T’envoyer de temps en temps un message sur un match' });
   await expect(base).toHaveCount(1);
   // Un accord, coupé au départ, plus notre intérêt légitime.
-  await expect(base).toContainText('ton accord, donné en allumant « Messages de Baromatch » dans Réglages (il est coupé au départ), sur iPhone, et sur Android quand les notifications de notre serveur y arriveront');
+  await expect(base).toContainText('ton accord, donné en allumant « Messages de Baromatch » dans Réglages (il est coupé au départ), sur iPhone comme sur Android : te dire qu’un match approche');
   await expect(base).not.toContainText('intérêt légitime');
   await expect(base).toContainText('ou qu’il arrive à la mi-temps');
   await expect(page.locator('#pourquoi ~ p', { hasText: 'Nos intérêts légitimes, en clair' })).not.toContainText('mi-temps');
@@ -124,17 +139,42 @@ test('la page Confidentialité : tout texte de la recherche part vers l’IGN, e
 
 // Les notifications des iPhone, allumées le 1er novembre 2026 : celles de notre serveur passent par Apple. La page le dit :
 // ce qu’Apple reçoit (jamais qui tu es), combien de temps, Apple dans les prestataires et dans les durées ; rien chez
-// Apple pour un téléphone Android, où elles ne sont pas encore allumées, et la page ne nomme Apple nulle part ailleurs.
-test('la page Confidentialité : sur iPhone, les notifications de notre serveur sont allumées et passent par Apple ; sur Android, pas encore', async ({ page }) => {
+// Apple pour un téléphone Android, et la page ne nomme Apple nulle part ailleurs. Sur Android, à partir de la version
+// 0.2.1 de l’appli (celle de Google Play), elles passent par Google, Firebase Cloud Messaging : ce que Google reçoit,
+// l’identifiant d’installation de Firebase, ce qui est effacé à la déconnexion et ce qui reste ; aucune durée chiffrée
+// chez Google, que la page ne connaît pas.
+test('la page Confidentialité : les notifications de notre serveur passent par Apple sur iPhone, par Google sur Android à partir de la version 0.2.1', async ({ page }) => {
   await page.goto('/confidentialite.html');
   const serveur = normaliser(await page.locator('#notifications + ul > li').nth(1).innerText());
   expect(serveur).toContain('Les notifications de notre serveur : sur iPhone, elles sont allumées depuis le 1er novembre 2026. Elles passent par le service de notifications d’Apple (voir ci-dessous).');
-  expect(serveur).toContain('Sur Android, pas encore : notre serveur n’en envoie aucune sur ton téléphone, et seules tes soirées sonnent, depuis ton téléphone. Avant qu’elles arrivent sur Android, cette page le dira.');
-  // Plus aucune phrase ne dit qu’elles attendent d’être allumées partout : sur iPhone, elles le sont.
+  expect(serveur).toContain('Sur Android, à partir de la version 0.2.1 de l’appli, celle de Google Play, elles passent par le service de notifications de Google, Firebase Cloud Messaging (voir ci-dessous). Avec une version plus ancienne, aucune n’arrive sur Android : seules tes soirées sonnent, depuis ton téléphone.');
+  // Plus aucune phrase ne dit qu’elles attendent d’être allumées : sur iPhone, elles le sont ; sur Android, elles passent
+  // par Google avec la version de Google Play.
   const toute = await texteDe(page, '/confidentialite.html');
-  expect(toute).not.toMatch(/tant qu’on ne les a pas allumées|tant qu’on n’a pas allumé celles de notre serveur|une fois qu’on les a allumées|quand les notifications de notre serveur arriveront sur ton téléphone/);
+  expect(toute).not.toMatch(/tant qu’on ne les a pas allumées|tant qu’on n’a pas allumé celles de notre serveur|une fois qu’on les a allumées|quand les notifications de notre serveur arriveront sur ton téléphone|n’arrivent pas encore|pas encore allumées|Avant qu’elles arrivent sur Android/);
   await expect(page.locator('#notifications + ul > li').nth(2)).toHaveAttribute('id', 'apple');
+  await expect(page.locator('#notifications + ul > li').nth(3)).toHaveAttribute('id', 'google');
   await expect(page.locator('#notifications + ul > li').nth(1).locator('a[href="#apple"]')).toHaveCount(1);
+  await expect(page.locator('#notifications + ul > li').nth(1).locator('a[href="#google"]')).toHaveCount(1);
+  const google = normaliser(await page.locator('#google').innerText());
+  expect(google).toContain('Ce que Google reçoit, sur Android : pour chaque notification de notre serveur, le jeton de notifications de ton téléphone, le titre et le texte de la notification (celles des matchs de ton club et de « Ta semaine » nomment ton club), et de quoi ouvrir le bon écran de l’appli (le bar, le match ou la semaine concernés).');
+  expect(google).toContain('quand un bar valide ton arrivée, un signal qui ne s’affiche pas, pour mettre ton écran à jour : le bar, le match et le numéro de cette arrivée.');
+  expect(google).toContain('Jamais ton adresse mail, ton pseudo ni l’identifiant de ton compte.');
+  expect(google).toContain('Google garde une notification le temps qu’elle arrive sur ton téléphone, selon ses propres règles.');
+  // Sur Android 12 ou plus ancien, les notifications sont autorisées d’office, sans question : le jeton part dès que
+  // le fan est connecté.
+  expect(google).toContain('Rien ne part chez Google pour les notifications tant que tu n’es pas connecté, ni tant que les notifications de Baromatch ne sont pas autorisées sur ton téléphone : sur Android 13 et plus, il te pose la question ; sur Android 12 ou plus ancien, elles le sont d’office.');
+  expect(google).toContain('Google peut alors recevoir aussi un identifiant d’installation de Firebase, tiré au hasard, et l’adresse IP de ton téléphone.');
+  expect(google).toContain('Quand tu te déconnectes ou que tu supprimes ton compte, l’appli demande à Google d’effacer ce jeton, si ton téléphone est en ligne ; l’identifiant d’installation peut rester jusqu’à ce que tu désinstalles l’appli.');
+  expect(google).toContain('Pour un iPhone, rien de cela ne part chez Google.');
+  expect(google).not.toMatch(/\d+\s*(?:heures?|jours?|semaines?|mois)/);
+  const chezGoogle = page.locator('#prestataires + ul > li', { hasText: /^Google transmet/ });
+  await expect(chezGoogle).toHaveCount(1);
+  await expect(chezGoogle).toContainText('Google transmet à ton téléphone Android les notifications de notre serveur, par Firebase Cloud Messaging, à partir de la version 0.2.1 de l’appli');
+  await expect(chezGoogle).toContainText('Sur Android, son outil ML Kit lit aussi les QR dans l’appli');
+  await expect(chezGoogle).toContainText('Google est une société américaine.');
+  await expect(chezGoogle.locator('a')).toHaveCount(2);
+  expect(await chezGoogle.locator('a').evaluateAll((a) => a.map((l) => l.getAttribute('href')))).toEqual(['#google', '#camera']);
   const apple = normaliser(await page.locator('#apple').innerText());
   expect(apple).toContain('pour chaque notification de notre serveur, le jeton de notifications de ton iPhone, le titre et le texte de la notification (celles des matchs de ton club et de « Ta semaine » nomment ton club)');
   expect(apple).toContain('Jamais ton adresse mail, ton pseudo ni l’identifiant de ton compte.');
@@ -146,9 +186,20 @@ test('la page Confidentialité : sur iPhone, les notifications de notre serveur 
   await expect(prestataire).toContainText('Apple est une société américaine.');
   const durees = (await page.locator('#combien-de-temps ~ ul').first().locator('> li').allInnerTexts()).map(normaliser);
   expect(durees).toContain('Les notifications de notre serveur chez Apple, pour un iPhone : le temps qu’elles arrivent, 12 heures au plus.');
+  // Chez Google : le temps qu’elles arrivent, sans chiffre ; le jeton effacé à la déconnexion, si le téléphone est en
+  // ligne ; l’identifiant d’installation de Firebase, jusqu’à la désinstallation ; ce que ML Kit envoie, selon Google.
+  expect(durees).toContain('Les notifications de notre serveur chez Google, pour un téléphone Android : le temps qu’elles arrivent, selon les règles de Google.');
+  // L’appli demande à Google d’effacer le jeton ; ce que Google en fait suit ses propres règles.
+  expect(durees).toContain('Le jeton de notifications chez Google : selon les règles de Google. Quand tu te déconnectes ou que tu supprimes ton compte, l’appli lui demande de l’effacer, si ton téléphone est en ligne.');
+  expect(durees).toContain('L’identifiant d’installation de Firebase : il peut rester jusqu’à ce que tu désinstalles l’appli.');
+  expect(durees).toContain('Ce que ML Kit peut envoyer à Google, sur Android : selon les règles de Google.');
   const choix = normaliser(await page.locator('#notifications + ul > li', { hasText: 'Tes choix, dans Réglages' }).innerText());
-  expect(choix).toContain('Sur Android, ces cinq-là n’arrivent pas encore : les notifications de notre serveur n’y sont pas encore allumées.');
+  expect(choix).toContain('Ces cinq choix valent aussi sur Android, à partir de la version 0.2.1 de l’appli.');
   expect(choix).not.toContain('pour l’instant');
+  expect(choix).not.toContain('pas encore');
+  // La déconnexion et la suppression du compte : sur Android, l’appli demande à Google d’effacer le jeton.
+  await expect(page.locator('#deconnexion + p + ul + p')).toContainText('Sur Android, l’appli demande aussi à Google d’effacer ce jeton.');
+  await expect(page.locator('#suppression ~ ul').first().locator('> li', { hasText: /^Chez nos prestataires/ })).toContainText('Sur Android, l’appli demande à Google d’effacer le jeton de notifications, si ton téléphone est en ligne ; l’identifiant d’installation de Firebase peut rester jusqu’à ce que tu désinstalles l’appli.');
   // Apple n’est nommé que là : la ligne des notifications du serveur, ce qu’Apple reçoit, ses prestataires, sa durée.
   const ailleurs = await page.locator('main').evaluate((main) => {
     const copie = main.cloneNode(true);
@@ -158,6 +209,19 @@ test('la page Confidentialité : sur iPhone, les notifications de notre serveur 
     return copie.textContent;
   });
   expect(ailleurs).not.toMatch(/Apple/);
+});
+
+// La caméra (version des stores) : elle lit un QR ; l’image reste sur le téléphone, seul le code lu part chez Baromatch.
+// Sur iPhone, la lecture passe par le téléphone lui-même ; sur Android, par ML Kit, un outil de Google dans l’appli, qui
+// peut envoyer à Google des informations sur son fonctionnement et un identifiant d’installation, jamais l’image.
+test('la page Confidentialité : la caméra lit le QR sur le téléphone, et ML Kit sur Android n’envoie jamais l’image', async ({ page }) => {
+  await page.goto('/confidentialite.html');
+  await expect(page.locator('#camera')).toHaveCount(1);
+  // Juste après ce qu’on ne collecte pas, dans « Ce qu’on collecte ».
+  await expect(page.locator('#camera')).toHaveJSProperty('tagName', 'P');
+  expect(await page.locator('#camera').evaluate((p) => p.previousElementSibling.textContent.startsWith('Ce qu’on ne collecte pas'))).toBe(true);
+  const camera = normaliser(await page.locator('#camera').innerText());
+  expect(camera).toBe('La caméra : elle sert à lire un QR (celui du bar quand tu arrives ; pour l’équipe d’un bar, le pass d’un fan ou le QR du patron). L’image reste sur ton téléphone : seul le code lu part chez Baromatch. Sur iPhone, la lecture passe par le téléphone lui-même ; sur Android, par ML Kit, un outil de Google dans l’appli, qui peut envoyer à Google des informations sur son fonctionnement et son propre identifiant d’installation, jamais l’image.');
 });
 
 // Les sauvegardes : faites par nous, chiffrées, effacées une fois leurs 28 jours passés, à la sauvegarde suivante
@@ -309,7 +373,7 @@ test('la page Confidentialité : les personnes que tu bloques, et l’invitation
   expect(normaliser(await page.locator('#suppression ~ ul').first().innerText())).toContain('Les blocages que tu as faits, et ceux qui visaient ton compte, sont supprimés.');
   expect(normaliser(await page.locator('main').innerText())).toContain('Dans l’appli, la même invitation montre aussi les pseudos, seulement à une personne connectée');
   expect(tablee).toContain('Une personne bloquée par quelqu’un de la tablée ne peut pas la rejoindre, et, connectée, ne voit pas qui y est');
-  await expect(page.locator('.document__date')).toHaveText('Mise à jour le 15 décembre 2026');
+  await expect(page.locator('.document__date')).toHaveText('Mise à jour le 17 décembre 2026');
 });
 
 test('la page « Supprimer ton compte » : les blocages partent tout de suite, dans les deux sens', async ({ page }) => {
@@ -349,7 +413,7 @@ test('la page Confidentialité : les décisions de modération, leurs durées, e
   expect(suppression).toContain('Les décisions de modération qui te concernent restent 12 mois après la décision');
   expect(suppression).toContain('Sauf si l’équipe a fermé ton compte : pas avant 12 mois après la fermeture.');
   expect(normaliser(await page.locator('main').innerText())).toContain('Si ton compte est fermé (banni), tu ne peux plus te connecter, mais tu gardes tous tes droits. Écris-nous depuis l’adresse de ton compte, et on fait l’export ou la suppression pour toi. Un compte fermé est effacé au bout de 37 jours');
-  await expect(page.locator('.document__date')).toHaveText('Mise à jour le 15 décembre 2026');
+  await expect(page.locator('.document__date')).toHaveText('Mise à jour le 17 décembre 2026');
 });
 
 // « Tolérance zéro » : les mails de décision de modération y renvoient (cgu.html#respect), avec le blocage.
@@ -390,11 +454,13 @@ test('la page « Supprimer ton compte » : les décisions de modération restent
   await expect(page.locator('main li', { hasText: /^Pour l’instant/ })).toHaveText('Pour l’instant, les totaux des bars et les traces de sécurité sont gardés sans durée fixée.');
 });
 
-// « Ta semaine » : le push du lundi soir est un accord, coupé au départ, et la page dit ce qu’on garde, pourquoi et jusqu’à quand.
+// « Ta semaine » : le push du lundi soir est un accord, coupé au départ, et la page dit ce qu’on garde (la semaine, le
+// nombre de matchs annoncés, l’heure de l’envoi), pourquoi et jusqu’à quand (30 jours après l’envoi, ou avec le compte).
 test('la page Confidentialité : « Ta semaine » (ce qu’on garde, pourquoi, quand c’est effacé)', async ({ page }) => {
   await page.goto('/confidentialite.html');
   const durees = (await page.locator('#combien-de-temps ~ ul').first().locator('> li').allInnerTexts()).map(normaliser);
-  expect(durees).toContain('« Ta semaine » : Baromatch garde la semaine où il t’a envoyé le programme de ton club et le nombre de matchs annoncés, pour ne l’envoyer qu’une fois par semaine ; effacé 30 jours après, ou avec ton compte.');
+  // Une ligne est gardée même quand le programme n’est arrivé sur aucun téléphone (aucun match compté).
+  expect(durees).toContain('« Ta semaine » : pour chaque lundi où il t’envoie le programme de ton club (même s’il n’arrive sur aucun téléphone), Baromatch garde la semaine, le nombre de matchs annoncés et l’heure de l’envoi, pour ne l’envoyer qu’une fois par semaine ; effacés 30 jours après l’envoi, ou avec ton compte.');
   const base = normaliser(await page.locator('#pourquoi + p + ul').innerText());
   expect(base).toContain('le programme de la semaine de ton club (« Ta semaine ») : ton accord. Ce choix est coupé tant que tu ne l’allumes pas.');
   const notifs = normaliser(await page.locator('#notifications + ul').innerText());
@@ -407,5 +473,7 @@ test('la page Confidentialité : « Ta semaine » (ce qu’on garde, pourquoi, q
   expect(normaliser(await page.locator('#droits ~ ul').first().innerText())).toContain('(le match de ton club, ta semaine, les messages de Baromatch,');
   expect(notifs).toContain('La notification nomme toujours ton club et ses jours de match ; pour un seul match, elle peut aussi donner le match, l’heure et la chaîne, quand on les connaît. Quand des bars ont publié, elle dit combien les montrent à Paris.');
   expect(normaliser(await page.locator('#apple').innerText())).toContain('celles des matchs de ton club et de « Ta semaine » nomment ton club');
-  expect(normaliser(await page.locator('#suppression ~ ul').first().innerText())).toContain('« Ta semaine » : la semaine où le programme de ton club t’a été envoyé, et le nombre de matchs annoncés, sont effacés tout de suite.');
+  expect(normaliser(await page.locator('#suppression ~ ul').first().innerText())).toContain('« Ta semaine » : la semaine, le nombre de matchs annoncés et l’heure de l’envoi de chacun de tes programmes du lundi sont effacés tout de suite.');
+  // Ces trois choses sont dans le fichier de tes données (la semaine, le nombre de matchs, l’heure de l’envoi).
+  expect(notifs).toContain('Ce que Baromatch garde pour ne te l’envoyer qu’une fois par semaine est dit dans « Combien de temps », et se trouve dans le fichier de tes données.');
 });

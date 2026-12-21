@@ -4,7 +4,7 @@
     "fermee": {
       "texte": "L’appli arrive bientôt : préviens-moi",
       "adresse": "/#attente",
-      "note": "L’appli tourne déjà en test sur iPhone et Android, et arrive bientôt sur l’App Store et Google Play. Laisse ton adresse : on te prévient le jour où elle y est."
+      "note": "L’appli tourne déjà en test sur iPhone et Android, et arrive bientôt sur l’App Store et Google Play. Laisse ton adresse sur l’accueil : on te prévient le jour où elle y est."
     },
     "ouverte": {
       "texte": "Réserve ta place dans l’appli",
@@ -117,6 +117,8 @@
   "filDuSoir": {
     "titre": "Ta soirée, heure par heure",
     "chapeau": "Avec l’appli, un soir de match se passe comme ça.",
+    "titreJour": "Ton match, heure par heure",
+    "chapeauJour": "Avec l’appli, un jour de match se passe comme ça.",
     "avant": { "mot": "Avant", "titre": "Tu choisis ton bar.", "texte": "Ceux qui passent le match, près de toi. Tu maintiens le bouton\u00a0: ta place est gardée, pour toi ou pour la bande." },
     "rappel": { "mot": "Une heure avant", "titre": "Le rappel.", "texte": "Sur Android, si tu acceptes les notifications, ta place s’affiche sur ton écran verrouillé." },
     "envoi": { "mot": "Coup d’envoi", "titre": "Coup d’envoi. Tu y es.", "texte": "Un scan à l’entrée, et le bar sait que tu es là." },

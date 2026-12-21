@@ -182,11 +182,15 @@ export const fabriquerLesPages = ({
     const avecLAttente = (corps) => corps.replace('%attente%', corps.includes('id="attente"') ? '#attente' : '/#attente');
     // La tête, dans l’ordre du téléphone : le fil (dessus), les insignes ou le sous-bock, le titre, la phrase et son bouton,
     // puis la carte du coup d’envoi (le tableau), l’agenda et le partage. À l’ordinateur (regarder.css), la carte passe à droite.
+    // Le nom entier des deux clubs sous le titre, sauf s’il ne dit rien de plus : « Aston Villa – Leeds United » puis « Aston Villa – Leeds United FC » est la même ligne deux fois.
+    const sansSigle = (texte) => texte.replace(/\b(?:A?FC|CF)\b/g, '').split(/\s+[–-]\s+/).map((c) => c.replace(/\s+/g, ' ').trim()).join(' – ');
+    const entier = `${match.domicile.nom} – ${match.exterieur.nom}`;
+    const nomEntier = e(entier);
+    const redit = sansSigle(entier) === sansSigle(nom);
     const enTete = `<header class="regarder-tete">
 ${tableauPossible(match, { passe, maintenant }) && sousBockDuTableau(match) ? '' : insignesDeLEnTete(match.domicile, match.exterieur)}  <p class="regarder-surtitre">${e(match.competition)}</p>
   <h1 class="regarder-titre">${e(nom)}${promesse}</h1>
-  <p class="regarder-affiche">${e(match.domicile.nom)} – ${e(match.exterieur.nom)}</p>
-${quoi(textes.match, { ouverte: marque.appli?.ouverte })}${match.heureConfirmee || passe ? '' : `  <p class="regarder-note">${e(textes.match.heureAConfirmer)}</p>\n`}${match.statut ? `  <p class="regarder-note"><strong>${e(textes.match[match.statut])}.</strong>${soirees.length ? ` ${e(textes.match.statutSuite)}` : ''}</p>\n` : ''}${quandOuTableau(quand(match, { majuscule: true }), match, { passe, maintenant, objet: true, decompte: true })}  ${blocDuMatch(match, { clubsSuivis, fichier: evenement })}
+${redit ? '' : `  <p class="regarder-affiche">${nomEntier}</p>\n`}${quoi(textes.match, { ouverte: marque.appli?.ouverte })}${match.heureConfirmee || passe ? '' : `  <p class="regarder-note">${e(textes.match.heureAConfirmer)}</p>\n`}${match.statut ? `  <p class="regarder-note"><strong>${e(textes.match[match.statut])}.</strong>${soirees.length ? ` ${e(textes.match.statutSuite)}` : ''}</p>\n` : ''}${quandOuTableau(quand(match, { majuscule: true }), match, { passe, maintenant, objet: true, decompte: true })}  ${blocDuMatch(match, { clubsSuivis, fichier: evenement })}
   ${REPERE_DU_PARTAGE}
 </header>`;
 

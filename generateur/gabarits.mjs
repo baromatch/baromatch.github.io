@@ -7,7 +7,7 @@
 import { listeDAttenteDeParis } from './attente.mjs';
 import { cibleDeLAction, entete, pageDuGenerateurAvecLAction, pied } from './cadre.mjs';
 import { accorder, capitale, echapper as e, insecables } from './texte.mjs';
-import { jourEnLettres, quandEnLettres, heureDeParis } from './heure.mjs';
+import { jourEnLettres, quandEnLettres, heureDeParis, heureDuJour } from './heure.mjs';
 import { adresseDe, ancreDeLaSoiree, blocJsonLd, cheminDuBar, cheminDuMatch, cheminDeLaVille, debutDe, IMAGE } from './jsonld.mjs';
 import { baliseDeLaMesure, lireLaMesure, politiqueAvecLaMesure } from './mesure.mjs';
 import { blocPartager, SCRIPT_DU_PARTAGE } from './partage.mjs';
@@ -308,11 +308,13 @@ const heureEnVolets = (heure) => `<span class="mini-volets" aria-hidden="true">$
 export const filDuSoir = (match, t) => {
   const f = t.filDuSoir;
   const confirmee = match.heureConfirmee;
+  // Un match avant 17:00 à Paris n’est pas un soir : « Ton match », « un jour de match » (une heure à confirmer reste un soir).
+  const dansLaJournee = confirmee && heureDuJour(match.debut) < 17;
   const quandHeure = (heure, mot) => (confirmee ? heureEnVolets(heure) : `<span class="fil-soir__mot">${e(mot)}</span>`);
   const pas = (quand, pasTexte, classe = '') => `    <li${classe ? ` class="${classe}"` : ''}><span class="fil-soir__quand">${quand}</span><p><strong>${e(pasTexte.titre)}</strong> ${e(pasTexte.texte)}</p></li>`;
   return `<section class="regarder-section fil-soir" aria-labelledby="titre-fil">
-  <h2 id="titre-fil">${e(f.titre)}</h2>
-  <p class="fil-soir__chapeau">${e(f.chapeau)}</p>
+  <h2 id="titre-fil">${e(dansLaJournee ? f.titreJour : f.titre)}</h2>
+  <p class="fil-soir__chapeau">${e(dansLaJournee ? f.chapeauJour : f.chapeau)}</p>
   <ol class="fil-soir__liste">
 ${pas(`<span class="fil-soir__mot">${e(f.avant.mot)}</span>`, f.avant)}
 ${pas(quandHeure(heureDeParis(match.debut - HEURE_MS), f.rappel.mot), f.rappel)}

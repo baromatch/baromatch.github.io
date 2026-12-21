@@ -146,6 +146,8 @@
   "filDuSoir": {
     "titre": "Your evening, hour by hour",
     "chapeau": "With the app, a match night goes like this.",
+    "titreJour": "Your match, hour by hour",
+    "chapeauJour": "With the app, a match day goes like this.",
     "avant": { "mot": "Before", "titre": "You pick your bar.", "texte": "The ones showing the match, near you. You hold the button: your seat is kept, for you or for the group." },
     "rappel": { "mot": "One hour before", "titre": "The reminder.", "texte": "On Android, if you allow notifications, your seat shows on your lock screen." },
     "envoi": { "mot": "Kick-off", "titre": "Kick-off. You’re there.", "texte": "One scan at the door, and the bar knows you’re there." },

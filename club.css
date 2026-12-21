@@ -139,10 +139,12 @@ a.jeton:is(:hover, :focus-visible, :active) { transform: translateY(-7%); }
 .mois .est-auj { position: relative; color: var(--nuit); font-weight: 800; }
 .mois .est-auj::after { content: ""; position: absolute; left: 50%; top: 50%; width: 32px; height: 29px; border: 2px solid currentColor; border-radius: 52% 48% 55% 45% / 48% 56% 44% 52%; transform: translate(-50%, -50%) rotate(-8deg); pointer-events: none; }
 .mois .mois__match.est-auj::after { top: 14px; width: 34px; height: 25px; }
-/* L’adresse à copier : une ligne réglée comme les autres, qui s’ouvre. */
+/* L’adresse à copier : une ligne réglée comme les autres, et deux feuilles, le signe de la copie : le « + » est aux plis. */
 .gestes .regarder-agenda__adresse { margin: 0; border-top: 1.5px solid var(--nuit); }
 .gestes .regarder-agenda__adresse summary { display: flex; justify-content: space-between; gap: 14px; min-height: 58px; color: var(--nuit); font-size: 1.125rem; font-weight: 700; list-style: none; }
 .gestes .regarder-agenda__adresse summary::-webkit-details-marker { display: none; }
+.gestes .regarder-agenda__adresse summary::after { content: ""; flex: none; width: 19px; height: 19px; --feuilles: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 19 19' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M5 12.5H1V1h11.5v4M6.5 6.5H18V18H6.5z'/%3E%3C/svg%3E") 50% / contain no-repeat; background: currentColor; -webkit-mask: var(--feuilles); mask: var(--feuilles); }
+@media (forced-colors: active) { .gestes .regarder-agenda__adresse summary::after { forced-color-adjust: none; background: CanvasText; } }
 .gestes .regarder-agenda__adresse p { margin: 0 0 12px; }
 /* Ce que le match a de plus : sa ligne à lui, aucun point pour la commencer. Un match reporté ou annulé : son jour pâlit. */
 .rang .regarder-compte { display: block; margin-top: 2px; font-size: inherit; font-weight: 700; line-height: 1.2; }
@@ -155,8 +157,8 @@ a.jeton:is(:hover, :focus-visible, :active) { transform: translateY(-7%); }
 .rangs + .pli { margin-top: 34px; border-top: 1.5px solid var(--nuit); }
 .pli summary { display: flex; align-items: center; gap: 12px; min-height: 76px; list-style: none; cursor: pointer; }
 .pli summary::-webkit-details-marker { display: none; }
-:is(.pli, .gestes .regarder-agenda__adresse) summary::after { content: ""; flex: none; width: 18px; height: 18px; background: linear-gradient(currentColor, currentColor) 50% / 100% 2.5px no-repeat, linear-gradient(currentColor, currentColor) 50% / 2.5px 100% no-repeat; }
-:is(.pli, .gestes .regarder-agenda__adresse)[open] summary::after { background-size: 100% 2.5px, 0 0; }
+.pli summary::after { content: ""; flex: none; width: 18px; height: 18px; background: linear-gradient(currentColor, currentColor) 50% / 100% 2.5px no-repeat, linear-gradient(currentColor, currentColor) 50% / 2.5px 100% no-repeat; }
+.pli[open] summary::after { background-size: 100% 2.5px, 0 0; }
 .pli .date { margin: 0; font-size: 1.125rem; }
 .pli .date b { min-width: 1.05em; font-size: 3.25rem; }
 .pli small { margin-left: auto; color: var(--texte-doux); font-size: 0.9375rem; }

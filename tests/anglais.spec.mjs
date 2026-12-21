@@ -2,7 +2,9 @@
 // et les matchs de la Premier League, des coupes d’Europe et du PSG, rien d’autre), quand elles sont indexables (jamais
 // sans vrai bar de Paris), hreflang seulement entre deux jumelles indexables, l’heure de Paris à l’anglaise, l’état de
 // l’appli dit d’emblée, aucune offre ni mot de boisson, et leur vie d’un passage à l’autre (un match passé, retiré, puis
-// effacé avec sa jumelle française). Le scénario inventé (des vrais bars à Paris et à Lyon) se lit le vendredi
+// effacé avec sa jumelle française). Depuis le 22 décembre 2026, elles sont mises en scène comme les pages en français : la même
+// affiche, la même ville en carton, la même table de clubs (scene.mjs), dans leurs mots ; les clubs sous le nom qu’un Anglais leur
+// donne (« PSG v Barcelona »), et « where to watch » seulement avec un vrai bar de Paris. Le scénario inventé (des vrais bars à Paris et à Lyon) se lit le vendredi
 // 23 octobre 2026 ; la copie réduite des listes publiques (aucun vrai bar) à l’heure de son enregistrement.
 import { test, expect } from '@playwright/test';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -10,6 +12,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { racine } from './outils/environnement.mjs';
 import { sansInsignes } from './outils/insignes.mjs';
+import { VOIX } from '../generateur/langue.mjs';
+import { slug } from '../generateur/texte.mjs';
 import { liensDuPied, PIED } from './outils/pied.mjs';
 import { contenuDuScenario, PUBLIES_DU_SCENARIO } from './outils/site-genere.mjs';
 import { chargerLeContenu } from '../generateur/contenu.mjs';
@@ -18,7 +22,7 @@ import { construireEnMemoire } from '../generateur/site.mjs';
 import { construire } from '../generateur/construire.mjs';
 import { BOISSONS_EN_ANGLAIS, controlerLaPage, texteVisible } from '../generateur/controle.mjs';
 import { estPermis, nouveauPlan } from '../generateur/etat.mjs';
-import { avecLesLangues, heureALAnglaise, jourEntierALAnglaise, quandALAnglaise, TEXTES_EN } from '../generateur/anglais.mjs';
+import { avecLesLangues, heureALAnglaise, jourEntierALAnglaise, nomAnglais, quandALAnglaise, TEXTES_EN } from '../generateur/anglais.mjs';
 import { blocsDe } from '../generateur/validateur.mjs';
 
 const SCENARIO = path.join(racine, 'tests', 'donnees', 'scenario.json');
@@ -29,12 +33,14 @@ const ORIGINE = 'https://baromatch.fr';
 const contenu = contenuDuScenario();
 const IMAGE_DU_SITE = `${ORIGINE}/img/og-image.jpg`;
 
+// « 9:00 pm » : l’espace insécable du contenu est lue comme une espace.
+const lisible = (p) => ({ ...p, contenu: p.contenu.replace(/\u00a0(?=[ap]m\b)/g, ' ') });
 const pageDe = (site, chemin) => {
   const trouvee = site.pages.find((p) => p.chemin === chemin);
   expect(trouvee, chemin).toBeTruthy();
-  return trouvee;
+  return lisible(trouvee);
 };
-const anglaises = (site) => site.pages.filter((p) => p.langue === 'en');
+const anglaises = (site) => site.pages.filter((p) => p.langue === 'en').map(lisible);
 const robotsDe = (p) => p.contenu.match(/<meta name="robots" content="([^"]*)">/)[1];
 const meta = (html, propriete) => [...html.matchAll(new RegExp(`<meta (?:property|name)="${propriete}" content="([^"]*)">`, 'g'))].map((m) => m[1]);
 // Les hreflang de la tête d’une page : [langue, adresse].
@@ -45,6 +51,21 @@ const lienDeLangue = (p) => {
   return lien ? [lien[1], lien[2]] : null;
 };
 const graphe = (p) => blocsDe(p.contenu).flatMap((bloc) => bloc['@graph']);
+// Le titre d’une page, en une phrase : ses lignes (<span>), sans leurs balises. Un titre vide est une erreur, jamais une réussite.
+const h1De = (p) => {
+  const texte = p.contenu.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').trim();
+  expect(texte, p.chemin).toBeTruthy();
+  return texte;
+};
+// La scène d’une page : son haut, jusqu’à la feuille.
+const sceneDe = (p) => {
+  const [scene, reste] = p.contenu.split('<main id="contenu" class="regarder">')[1].split('<div class="feuille');
+  expect(reste, p.chemin).toBeTruthy();
+  return scene;
+};
+// Une ligne de match, sans ses dessins : [son nom, ses détails].
+const lignesDe = (html) => [...sansInsignes(html).matchAll(/<li><(a|span) class="rang regarder-matchs__match"(?: href="([^"]+)")?>([\s\S]*?)<\/\1><\/li>/g)]
+  .map(([, , adresse, dedans]) => ({ adresse: adresse ?? null, texte: dedans.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() }));
 const paire = (fr, en) => [['fr', `${ORIGINE}${fr}`], ['en', `${ORIGINE}${en}`], ['x-default', `${ORIGINE}${fr}`]];
 
 // Un scénario modifié, écrit à côté (la source « scenario: » lit un fichier).
@@ -86,6 +107,11 @@ test.describe('le scénario : de vrais bars à Paris et à Lyon', () => {
       expect(site.pages.some((p) => p.chemin === `/en/matches/${slug}/`), slug).toBe(false);
       expect(lienDeLangue(pageDe(site, `/matchs/${slug}/`)), slug).toBeNull();
     }
+    // Un lien dans la page trouve sa place (« #attente », « #titre-bars », les vingt pièces de Paris) ; l’heure et son « pm » ne se coupent pas.
+    for (const p of site.pages.filter((q) => q.langue === 'en')) {
+      for (const [, ancre] of p.contenu.matchAll(/href="#([^"]+)"/g)) expect(p.contenu.split(` id="${ancre}"`).length - 1, `${p.chemin} #${ancre}`).toBe(1);
+      expect(p.contenu.split('<main ')[1].split('</main>')[0], p.chemin).not.toMatch(/\d [ap]m\b/);
+    }
     // Aucune page refusée : chaque page en anglais passe le contrôle et la validation de ses données structurées.
     expect(site.refusees).toEqual([]);
   });
@@ -99,8 +125,13 @@ test.describe('le scénario : de vrais bars à Paris et à Lyon', () => {
       expect(meta(p.contenu, 'og:title'), p.chemin).toEqual([p.titre]);
       expect(p.contenu).toContain('<a class="lien-evitement" href="#contenu">Skip to content</a>');
       expect(p.contenu).toContain('<header class="entete page" lang="fr">');
-      // La page d’un match a le fil court (au téléphone, il s’arrête au parent : regarder.css) ; les autres, le fil entier.
-      expect(p.contenu, p.chemin).toContain(`<nav class="regarder-fil${p.type === 'match-en' ? ' regarder-fil--court' : ''}" aria-label="Breadcrumb">`);
+      // Le fil, en tête de la feuille : depuis Paris sur un match et une compétition, depuis l’accueil sur Paris.
+      expect(p.contenu, p.chemin).toMatch(new RegExp(`<div class="feuille__tete">\\n<nav class="regarder-fil" aria-label="Breadcrumb">\\s*<ol>\\s*<li><a href="${p.chemin === '/en/' ? '/">Baromatch' : '/en/">Paris'}</a></li>`));
+      // Une page mise en scène (les mêmes feuilles de style que les pages en français), un seul h1, un seul bouton ambre.
+      expect(p.contenu, p.chemin).toMatch(/<body class="carton p-(?:match|paris|competition)">/);
+      expect(p.contenu.match(/<h1[\s>]/g), p.chemin).toHaveLength(1);
+      expect(p.contenu.match(/class="scene__bouton"/g), p.chemin).toHaveLength(1);
+      expect(p.contenu, p.chemin).not.toMatch(/regarder\.css|regarder-tete|class="tableau/);
       const [page] = graphe(p);
       expect(page.inLanguage, p.chemin).toBe('en');
       const [fil] = graphe(p).filter((n) => n['@type'] === 'BreadcrumbList');
@@ -123,30 +154,37 @@ test.describe('le scénario : de vrais bars à Paris et à Lyon', () => {
     expect(robotsDe(en)).toBe('max-image-preview:large');
     expect(hreflangs(en)).toEqual(paire(fr.chemin, en.chemin));
     expect(hreflangs(fr)).toEqual(paire(fr.chemin, en.chemin));
-    expect(lienDeLangue(en)).toEqual([fr.chemin, 'Version française']);
+    expect(lienDeLangue(en)).toEqual([fr.chemin, 'Français']);
     expect(lienDeLangue(fr)).toEqual([en.chemin, 'English']);
-    // Les deux vrais bars de Paris, par arrondissement, vers leur page (en français) ; aucune offre.
-    expect([...en.contenu.matchAll(/<h3 class="regarder-carte__nom"><a href="([^"]+)" hreflang="fr">([^<]+)<\/a><\/h3>/g)].map((m) => [m[1], m[2]])).toEqual([
+    // Les deux vrais bars de Paris, chacun sous le numéro de son arrondissement, vers leur page (en français) ; aucune offre.
+    expect([...en.contenu.matchAll(/<h3 class="regarder-quartier">([^<]+)<b>([^<]+)<\/b><\/h3>/g)].map((m) => m[1] + m[2])).toEqual(['Paris 10th', 'Paris 11th']);
+    expect([...en.contenu.matchAll(/<h4 class="regarder-carte__nom"><a href="([^"]+)" hreflang="fr">([^<]+)<\/a><\/h4>/g)].map((m) => [m[1], m[2]])).toEqual([
       ['/bar/le-comptoir-du-canal-paris-10/', 'Le Comptoir du Canal'], ['/bar/le-zinc-des-amis-paris-11/', 'Le Zinc des Amis'],
     ]);
-    expect(en.contenu).toContain('<p class="regarder-carte__lieu">10th arrondissement · 5 Quai de Valmy, 75010 Paris</p>');
+    expect(en.contenu).toContain('<p class="regarder-carte__lieu">5 Quai de Valmy, 75010 Paris</p>');
     expect(en.contenu).toContain('<ul class="regarder-atouts"><li>3 screens</li><li>Match sound on</li><li>Terrace</li></ul>');
     expect(en.contenu).not.toMatch(/regarder-offre|burger|Une offre/i);
     expect(en.contenu).toContain('<p class="regarder-compte">2 bars in Paris</p>');
-    // L’heure de Paris, à l’anglaise, et celle du Royaume-Uni ; le titre et l’affiche disent les clubs des données.
-    // (L’heure y est dite par les volets du tableau ; dans la phrase, elle reste pour les lecteurs d’écran, invisible.)
-    expect(en.contenu).toContain('<p class="regarder-quand"><time datetime="2026-10-24T21:00:00+02:00">Sat 24 Oct<span class="visuellement-cache">, 9:00 pm (Paris time)</span></time></p>');
-    expect(en.contenu).toContain('<p class="regarder-note">That’s 8:00 pm in the UK.</p>');
-    expect(en.contenu).toContain('<h1 class="regarder-titre">Paris Saint-Germain v FC Barcelona: where to watch it in Paris</h1>');
-    expect(en.titre).toBe('Paris Saint-Germain v FC Barcelona: where to watch in Paris');
-    expect(en.description).toBe('Paris Saint-Germain v FC Barcelona, Sat 24 Oct. 2 bars in Paris on Baromatch are showing it: the addresses, and kick-off in Paris time.');
+    // Paris, éteint, sauf ces deux arrondissements ; ses numéros en anglais.
+    expect(en.contenu.match(/<path class="allume"/g)).toHaveLength(2);
+    expect([...en.contenu.matchAll(/<text class="nom--allume"[^>]*>([^<]+)</g)].map((m) => m[1])).toEqual(['10th', '11th']);
+    expect(sceneDe(en)).toContain('<p class="scene__verite"><a href="#titre-bars">2 bars in Paris are showing it.</a></p>');
+    // L’heure de Paris, à l’anglaise (sur l’affiche, sous elle et sur le papier), et celle du Royaume-Uni.
+    expect(sceneDe(en)).toContain('<p class="scene__quand"><time datetime="2026-10-24T21:00:00+02:00">Kick-off Saturday 24 October at 9:00 pm</time></p>');
+    expect(en.contenu).toContain('<p class="le-match__quand">Champions League, 9:00 pm, Paris time.</p>\n<p class="le-match__quand">That’s 8:00 pm in the UK.</p>');
+    expect(sceneDe(en)).not.toMatch(/\b(?:21|20):00\b|Coup d’envoi|dans<|>oct\.</);
+    // Le titre : les deux clubs, comme un Anglais les dit, et où regarder ; leurs noms entiers, une fois, sur le papier.
+    expect(h1De(en)).toBe('PSG v Barcelona: where to watch it in Paris');
+    expect(en.contenu.match(/<p class="regarder-affiche">Paris Saint-Germain v FC Barcelona<\/p>/g)).toHaveLength(1);
+    expect(en.titre).toBe('PSG v Barcelona: where to watch it in Paris — Baromatch');
+    expect(en.description).toBe('PSG v Barcelona, Sat 24 Oct, 9:00 pm (Paris time). 2 bars in Paris on Baromatch are showing it: the addresses, and kick-off in Paris time.');
     // Le fil passe par le guide de sa compétition.
-    expect(graphe(en).find((n) => n['@type'] === 'BreadcrumbList').itemListElement.map((i) => i.name)).toEqual(['Baromatch', 'Football in Paris', 'Champions League', 'Paris Saint-Germain v FC Barcelona']);
+    expect(graphe(en).find((n) => n['@type'] === 'BreadcrumbList').itemListElement.map((i) => i.name)).toEqual(['Baromatch', 'Football in Paris', 'Champions League', 'PSG v Barcelona']);
     // L’image de partage de sa jumelle, décrite en anglais.
     expect(meta(en.contenu, 'og:image')[0]).toMatch(/^https:\/\/baromatch\.fr\/matchs\/psg-barca-2026-10-24\/partage\.jpg\?v=[\w-]{10}$/);
     expect(meta(en.contenu, 'og:image')).toEqual(meta(fr.contenu, 'og:image'));
     expect(meta(en.contenu, 'twitter:image')).toEqual(meta(fr.contenu, 'og:image'));
-    expect(meta(en.contenu, 'og:image:alt')).toEqual(['The match card: Paris Saint-Germain v FC Barcelona, Sat 24 Oct, 9:00 pm (Paris time).']);
+    expect(meta(en.contenu, 'og:image:alt')).toEqual(['The match card: PSG v Barcelona, Sat 24 Oct, 9:00 pm (Paris time).']);
   });
 
   test('un seul vrai bar de Paris : noindex, donc aucun hreflang, ni sur elle ni sur sa jumelle indexable', () => {
@@ -158,14 +196,15 @@ test.describe('le scénario : de vrais bars à Paris et à Lyon', () => {
     expect(hreflangs(en)).toEqual([]);
     expect(hreflangs(fr)).toEqual([]);
     // Le lien visible reste, dans les deux sens.
-    expect(lienDeLangue(en)).toEqual([fr.chemin, 'Version française']);
+    expect(lienDeLangue(en)).toEqual([fr.chemin, 'Français']);
     expect(lienDeLangue(fr)).toEqual([en.chemin, 'English']);
     // Le bar de Lyon n’est pas sur la page : la version française le montre.
     expect(en.contenu).toContain('Le Zinc des Amis');
     expect(en.contenu).not.toContain('La Cave des Gones');
     expect(en.contenu).toContain(`Bars in other French cities showing it are on the <a href="${fr.chemin}" hreflang="fr">French version of this page</a>.`);
     // Après le changement d’heure, le décalage d’hiver, et toujours une heure de moins au Royaume-Uni.
-    expect(en.contenu).toContain('<time datetime="2026-10-25T20:45:00+01:00">Sun 25 Oct<span class="visuellement-cache">, 8:45 pm (Paris time)</span></time>');
+    expect(sceneDe(en)).toContain('<time datetime="2026-10-25T20:45:00+01:00">Kick-off Sunday 25 October at 8:45 pm</time>');
+    expect(sceneDe(en)).toContain('1 bar in Paris is showing it.');
     expect(en.contenu).toContain('That’s 7:45 pm in the UK.');
   });
 
@@ -178,9 +217,18 @@ test.describe('le scénario : de vrais bars à Paris et à Lyon', () => {
     expect(lienDeLangue(fr)).toEqual(['/en/', 'English']);
     expect(en.titre).toBe('Where to watch football in Paris — Baromatch');
     expect(en.description).toBe('2 bars in Paris on Baromatch are showing Premier League, European or PSG matches soon. Kick-off in Paris time, and the addresses.');
+    expect(h1De(en)).toBe('Where to watch football in Paris');
+    // Paris en carton : vingt pièces, chacune un lien dans la page (à ses bars, ou à ce qu’on trouve autour) ; deux allumées.
+    const ville = sceneDe(en).match(/<div class="ville ville--allumee"[\s\S]*?<\/svg>\n<\/div>/)[0];
+    const pieces = [...ville.matchAll(/<a href="#([^"]+)"( class="est-allume")? aria-label="([^"]+)">/g)];
+    expect(pieces.map((m) => m[1])).toEqual(Array.from({ length: 20 }, (_, i) => `paris-${i + 1}`));
+    for (const [, ancre] of pieces) expect(en.contenu.match(new RegExp(` id="${ancre}"`, 'g')), ancre).toHaveLength(1);
+    expect(pieces.filter((m) => m[2]).map((m) => m[3])).toEqual(['10th: Canal Saint-Martin, Gare du Nord · 1 bar', '11th: Oberkampf, Bastille · 1 bar']);
+    expect(pieces[0][3]).toBe('1st: Louvre, Les Halles');
+    expect(sceneDe(en)).toContain('<p class="scene__verite">2 bars in Paris are on Baromatch.</p>');
     // Les matchs à venir, sous leur jour ; les deux vrais bars de Paris, pas ceux de Lyon ni de Rennes.
     expect(en.contenu).toContain('<h3 class="regarder-jour">Saturday 24 October</h3>');
-    expect(sansInsignes(en.contenu)).toContain('<li><a class="regarder-matchs__match" href="/en/matches/psg-barca-2026-10-24/">Paris Saint-Germain v FC Barcelona</a> <span class="regarder-matchs__infos"><time datetime="2026-10-24T21:00:00+02:00">9:00 pm</time> · Champions League · <span class="regarder-compte">2 bars in Paris</span></span></li>');
+    expect(lignesDe(en.contenu)).toContainEqual({ adresse: '/en/matches/psg-barca-2026-10-24/', texte: '9:00 pm PSG v Barcelona Champions League · 2 bars in Paris' });
     expect(en.contenu).not.toMatch(/Cave des Gones|Bon Coin|Café des Sports/);
     expect(en.barsNommes.sort()).toEqual(['b-comptoir', 'b-zinc']);
   });
@@ -190,16 +238,21 @@ test.describe('le scénario : de vrais bars à Paris et à Lyon', () => {
     expect(ldc.indexable).toBe(true);
     expect(hreflangs(ldc)).toEqual([]);
     expect(lienDeLangue(ldc)).toBeNull();
+    // Un vrai bar de Paris : « where to watch » dans son titre. Ses clubs sur la table, chacun vers son prochain match, sans logo.
+    expect([h1De(ldc), ldc.titre]).toEqual(['Champions League nights in Paris', 'Where to watch the Champions League in Paris — Baromatch']);
+    expect([...sansInsignes(sceneDe(ldc)).matchAll(/<a class="jeton" href="([^"]+)">[\s\S]*?<span class="visuellement-cache">([^<]+)</g)].map((m) => [m[1], m[2]])).toEqual([
+      ['/en/matches/psg-barca-2026-10-24/', 'PSG: next match'], ['/en/matches/psg-barca-2026-10-24/', 'Barcelona: next match'],
+    ]);
     // Une sélection, jamais « tous les matchs » ; le calendrier européen des données ne suit que des clubs français.
-    expect(texteVisible(ldc.contenu)).toContain('The Champions League matches in Baromatch’s calendar for the next two weeks');
-    expect(ldc.contenu).toContain('Baromatch’s calendar has a selection of Champions League matches, not every one. For now, it follows the French clubs in Europe.');
+    expect(ldc.contenu).toContain('1 match coming up. Baromatch’s calendar has a selection of Champions League matches, not every one. For now, it follows the French clubs in Europe.');
     const pl = pageDe(site, '/en/premier-league/');
     expect(pl.indexable).toBe(false);
     expect(robotsDe(pl)).toBe('noindex');
-    expect(pl.contenu).toContain('No Premier League match in Baromatch’s calendar for the next two weeks.');
+    expect([h1De(pl), pl.titre]).toEqual(['Premier League, in Paris time', 'Premier League kick-off times in Paris — Baromatch']);
+    expect(sceneDe(pl)).toContain('No Premier League match in Baromatch’s calendar for now. The next ones show up here as soon as they are in.');
     // « For now », pas « yet » : vrai aussi quand un bar en a montré un, passé depuis (le guide reste alors 30 jours indexable).
     expect(pl.contenu).toContain('For now, no Paris bar on Baromatch has listed an upcoming Premier League match.');
-    expect(pl.description).toBe('The Premier League matches in Baromatch’s calendar for the next two weeks, with kick-off in Paris time, one hour ahead of the UK.');
+    expect(pl.description).toBe('The Premier League matches in Baromatch’s calendar, club by club, with kick-off in Paris time, one hour ahead of the UK.');
     // Les guides prennent l’image générale du site, décrite en anglais.
     for (const guide of [ldc, pl, pageDe(site, '/en/')]) {
       expect(meta(guide.contenu, 'og:image'), guide.chemin).toEqual([IMAGE_DU_SITE]);
@@ -209,8 +262,8 @@ test.describe('le scénario : de vrais bars à Paris et à Lyon', () => {
 
   test('ce que les pages disent : l’état de l’appli d’emblée, aucun « ! », aucun mot de boisson, aucun score, rien de promis', () => {
     for (const p of anglaises(site)) {
-      const tete = p.contenu.match(/<header class="regarder-tete">[\s\S]*?<\/header>/)[0];
-      expect(tete, p.chemin).toContain(`<p class="regarder-note">${TEXTES_EN.appli.fermee}</p>`);
+      expect(sceneDe(p), p.chemin).toContain(`<p class="scene__etat">${TEXTES_EN.appli.etat}</p>`);
+      expect(p.contenu, p.chemin).toContain(`<p class="regarder-note">${TEXTES_EN.appli.fermee}</p>`);
       const texte = `${p.titre} ${p.description} ${texteVisible(p.contenu)}`;
       expect(texte, p.chemin).not.toContain('!');
       expect(texte.replace(/Le Zinc des Amis|Le Comptoir du Canal/g, ''), p.chemin).not.toMatch(BOISSONS_EN_ANGLAIS);
@@ -225,12 +278,30 @@ test.describe('le scénario : de vrais bars à Paris et à Lyon', () => {
     }
   });
 
+  test('aucune phrase des pages en français dans le contenu d’une page en anglais : ni celles des scènes, ni celles de la feuille', () => {
+    // Les textes des pages en français (textes.json, suivre.json, agenda.json), mot pour mot, sans leurs valeurs entre accolades.
+    const phrases = (valeur) => (typeof valeur === 'string' ? valeur.split(/\{\w+\}/) : valeur && typeof valeur === 'object' ? Object.entries(valeur).filter(([cle]) => !cle.startsWith('_')).flatMap(([, v]) => phrases(v)) : []);
+    const francaises = ['textes', 'suivre', 'agenda'].flatMap((f) => phrases(JSON.parse(readFileSync(path.join(racine, 'generateur', 'contenu', `${f}.json`), 'utf8'))))
+      .map((p) => p.replace(/\u00a0/g, ' ').trim()).filter((p) => p.length > 7 && !/^https?:|^\/|^[a-z-]+$/.test(p));
+    expect(francaises.length).toBeGreaterThan(200);
+    const deTrop = [/Coup d’envoi/, /heure (?:de Paris|à confirmer)/, /\bmatchs?\b.{0,12}\bde\b/, /Accueil/, /arrondissements? (?:de|du)/, /\b(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|janvier|février|décembre)\b/i];
+    for (const p of anglaises(site)) {
+      const main = texteVisible(`<body>${p.contenu.split('<main ')[1].split('</main>')[0]}`.replace('<body>id=', '<body><main id=')).replace(/\u00a0/g, ' ');
+      expect(francaises.filter((f) => main.includes(f)), p.chemin).toEqual([]);
+      for (const motif of deTrop) expect(main, p.chemin).not.toMatch(motif);
+      // Les dessins non plus : ce qu’un sous-bock ou une affiche imprime est en anglais.
+      const imprime = [...p.contenu.matchAll(/<text(?:Path)?[^>]*>([^<]+)</g)].map((m) => m[1]).join(' | ');
+      expect(imprime, p.chemin).not.toMatch(/Coup|Saison|janv\.|févr\.|avr\.|juil\.|août|\bdéc\.|\b\d+(?:er|e)\b|(?:sam|dim|lun|mar|mer|jeu|ven)\. \d/);
+    }
+  });
+
   test('l’appli ouverte : son lien de magasin et « Get the app », plus de liste d’attente', async () => {
-    const ouverte = { ...contenu, marque: { ...contenu.marque, appli: { ouverte: true, android: 'https://magasin.exemple/baromatch-android', iphone: '' } } };
+    const ouverte = { ...contenu, marque: { ...contenu.marque, appli: { ouverte: true, android: 'https://play.google.com/store/apps/details?id=fr.baromatch.app', iphone: '' } } };
     const autre = await construireEnMemoire({ source: `scenario:${SCENARIO}`, maintenant: VENDREDI, racine, contenu: ouverte });
     const p = pageDe(autre, '/en/matches/psg-barca-2026-10-24/');
-    expect(p.contenu).toContain('<a class="capsule" href="https://magasin.exemple/baromatch-android">Get the app · Android</a>');
+    expect(p.contenu).toContain('<a class="capsule" href="https://play.google.com/store/apps/details?id=fr.baromatch.app">Get the app · Android</a>');
     expect(p.contenu).toContain('Good to know: the Baromatch app works in English as well as French, on Android.');
+    expect(sceneDe(p)).toContain('<a class="scene__bouton" href="https://play.google.com/store/apps/details?id=fr.baromatch.app">Get the app</a>\n<p class="scene__etat">Free, on Android</p>');
     expect(p.contenu).not.toContain('name="email"');
     expect(p.contenu).not.toContain('When the app opens');
   });
@@ -258,34 +329,35 @@ test.describe('d’autres jours', () => {
     }
     // Sans vrai bar : la page le dit, avec l’heure ; aucun nombre de bars.
     const pl = pageDe(site, '/en/matches/everton-chelsea-2026-10-17/');
-    expect(pl.contenu).toContain('No Paris bar has listed this match on Baromatch yet.');
-    // The bars card: what is true before the app opens, and a button straight to the English page for bars, at its
-    // request form (since 21 December 2026: it said « The page for bars is in French. » and sent a pub owner to the
-    // French form, while /en/for-bars/ exists).
-    expect(pl.contenu).toContain('<p><strong>Run a bar in Paris?</strong> Baromatch is looking for its first bars.</p>');
-    expect(pl.contenu).toContain('<a class="regarder-bars-pro__bouton" href="/en/for-bars/#proposer">Suggest your bar</a>');
-    for (const p of en) expect(p.contenu, p.chemin).not.toContain('The page for bars is in French');
-    // L’action de la page dès sa tête, sur chaque guide (21 décembre 2026, A-5 / T7) : un lien vers sa liste d’attente ;
-    // une page de match vivante a le sien dans sa tête, « Notify me » après la phrase (verdict D5) ; aucune autre page n’en a.
-    for (const p of en.filter((q) => q.type === 'guide-en')) {
-      const tete = p.contenu.match(/<header class="regarder-tete">[\s\S]*?<\/header>/)[0];
-      expect(tete, p.chemin).toContain('<p class="regarder-suite"><a href="#attente">Notify me when the app opens in Paris</a></p>');
-      expect(p.contenu, p.chemin).toContain('<form class="attente" id="attente"');
+    expect(sceneDe(pl)).toContain('<p class="scene__verite">No Paris bar for this match yet.</p>');
+    expect(pl.contenu).toContain('<h2 id="titre-premiers">No Paris bar for this match yet</h2>\n<p class="chap__intro">Baromatch is looking for its first bars in Paris.</p>');
+    // Aucun titre ne promet un bar : « where to watch » et « Paris bars » attendent un vrai bar de Paris (le titre de /en/ est celui de
+    // la page de Paris, comme en français).
+    for (const p of en.filter((q) => q.chemin !== '/en/')) expect(`${p.titre} ${h1De(p)}`, p.chemin).not.toMatch(/where to watch|\bbars?\b/i);
+    // The bars’ line: what is true before the app opens, and a link straight to the English page for bars (since 21 December 2026: it
+    // said « The page for bars is in French. » and sent a pub owner to the French form, while /en/for-bars/ exists).
+    expect(pl.contenu).toContain('<a href="/en/for-bars/"><small>Showing this match in your bar?</small> Add it for free</a>');
+    for (const p of en.filter((q) => q.type === 'guide-en')) expect(p.contenu, p.chemin).toContain('<a href="/en/for-bars/#proposer"><small>Run a bar in Paris?</small> Suggest your bar</a>');
+    // Aucun lien vers une page en français sans le dire (hreflang="fr"), hors de l’en-tête et du pied, qui le disent (lang="fr").
+    for (const p of en) {
+      const main = p.contenu.split('<main ')[1].split('</main>')[0];
+      const versLeFrancais = [...main.matchAll(/<a [^>]*href="(\/[^"]*)"[^>]*>/g)].filter((m) => !/^\/(?:en\/|$)/.test(m[1]) && !/hreflang="fr"|type="text\/calendar"/.test(m[0]));
+      expect(versLeFrancais.map((m) => m[0]), p.chemin).toEqual([]);
+      expect(p.contenu, p.chemin).not.toContain('The page for bars is in French');
     }
-    for (const p of en.filter((q) => q.type === 'match-en' && q.partage)) {
-      const tete = p.contenu.match(/<header class="regarder-tete">[\s\S]*?<\/header>/)[0];
-      expect(tete.match(/href="#attente"/g), p.chemin).toHaveLength(1);
-      expect(tete, p.chemin).toContain('<a class="regarder-quoi__bouton" href="#attente">Notify me</a>');
+    // L’action de la page, dès sa scène : le seul bouton ambre, vers la liste d’attente de la page (21 décembre 2026, A-5 / T7, D5).
+    for (const p of en) {
+      expect(sceneDe(p).match(/<a class="scene__bouton" href="#attente">Notify me<\/a>/g), p.chemin).toHaveLength(1);
+      expect(p.contenu.match(/href="#attente"/g), p.chemin).toHaveLength(1);
+      expect(p.contenu.match(/<form class="attente" id="attente"/g), p.chemin).toHaveLength(1);
     }
-    for (const p of en.filter((q) => q.type !== 'guide-en' && !(q.type === 'match-en' && q.partage))) expect(p.contenu, p.chemin).not.toContain('href="#attente"');
-    const boutons = en.flatMap((p) => [...p.contenu.matchAll(/<a class="regarder-bars-pro__bouton" href="([^"]+)"/g)].map(([, cible]) => `${p.chemin} → ${cible}`));
-    expect(boutons.length).toBeGreaterThan(3);
-    expect(boutons.filter((b) => !b.endsWith(' → /en/for-bars/#proposer'))).toEqual([]);
     expect(pl.contenu).not.toContain('List your match nights');
-    expect(pl.contenu).toContain('Sat 17 Oct, 1:30 pm (Paris time)');
+    expect(sceneDe(pl)).toContain('Kick-off Saturday 17 October at 1:30 pm');
     expect(pl.contenu).toContain('That’s 12:30 pm in the UK.');
     for (const p of en) expect(texteVisible(p.contenu), p.chemin).not.toMatch(/\d+ (?:Paris bars?|bars? in Paris)/);
+    expect(sceneDe(pageDe(site, '/en/'))).toContain('<p class="scene__verite">No Paris bar is on Baromatch yet.</p>');
     expect(pageDe(site, '/en/').contenu).toContain(TEXTES_EN.paris.sansBar);
+    expect(sceneDe(pageDe(site, '/en/'))).not.toContain('est-allume');
     expect(pageDe(site, '/en/champions-league/').contenu).toContain('For now, it follows the French clubs in Europe.');
   });
 
@@ -296,9 +368,14 @@ test.describe('d’autres jours', () => {
     const fr = pageDe(site, '/matchs/arsenal-chelsea-2026-10-24/');
     expect([en.indexable, fr.indexable]).toEqual([false, false]);
     expect([hreflangs(en), hreflangs(fr)]).toEqual([[], []]);
-    expect(en.contenu).toContain('<time datetime="2026-10-24T16:00:00+02:00">Sat 24 Oct<span class="visuellement-cache">, 4:00 pm (Paris time)</span></time>');
+    expect(sceneDe(en)).toContain('<time datetime="2026-10-24T16:00:00+02:00">Kick-off Saturday 24 October at 4:00 pm</time>');
     expect(en.contenu).toContain('That’s 3:00 pm in the UK.');
-    expect(sansInsignes(pageDe(site, '/en/premier-league/').contenu)).toContain('<a class="regarder-matchs__match" href="/en/matches/arsenal-chelsea-2026-10-24/">Arsenal FC v Chelsea FC</a> <span class="regarder-matchs__infos"><time datetime="2026-10-24T16:00:00+02:00">4:00 pm</time> · Premier League · <span class="regarder-compte">1 bar in Paris</span></span>');
+    // Le guide : ce match sous son jour, et la scène d’une compétition (son prochain match, l’heure de Paris).
+    const guide = pageDe(site, '/en/premier-league/');
+    expect(lignesDe(guide.contenu)).toEqual([{ adresse: '/en/matches/arsenal-chelsea-2026-10-24/', texte: '4:00 pm Arsenal v Chelsea 1 bar in Paris' }]);
+    expect(guide.contenu).toContain('<h3 class="regarder-jour date"><span>Saturday</span> <b>24</b> <span>October</span></h3>');
+    expect(sceneDe(guide)).toContain('<a class="prochain__nom" href="/en/matches/arsenal-chelsea-2026-10-24/">Arsenal v Chelsea</a> <time class="prochain__jour" datetime="2026-10-24T16:00:00+02:00">Saturday 24 October at 4:00 pm</time>');
+    expect([h1De(guide), guide.titre]).toEqual(['Premier League in Paris bars', 'Where to watch the Premier League in Paris — Baromatch']);
   });
 
   test('deux vrais bars de Paris le montrent : la page du match indexable, hreflang dans les deux sens', async () => {
@@ -329,7 +406,7 @@ test.describe('d’autres jours', () => {
     }));
     const site = await construireEnMemoire({ source, maintenant: VENDREDI, racine, contenu });
     const ldc = pageDe(site, '/en/champions-league/');
-    expect(ldc.contenu).toContain('Baromatch’s calendar has a selection of Champions League matches, not every one.</p>');
+    expect(ldc.contenu).toContain('2 matches coming up. Baromatch’s calendar has a selection of Champions League matches, not every one.</p>');
     expect(ldc.contenu).not.toContain('French clubs');
     expect(site.pages.some((p) => p.chemin === '/en/matches/real-madrid-bayern-2026-10-27/')).toBe(true);
   });
@@ -369,7 +446,9 @@ test.describe('le contrôle et l’écriture', () => {
     expect(avec((h) => h.replace('<html lang="en" class="jour">', '<html lang="en">'))).toMatch(/<html lang="en" class="jour"> attendu en tête/);
     expect(avec((h) => h.replace('<html lang="fr" class="jour">', '<html lang="fr">'), fr)).toMatch(/<html lang="fr" class="jour"> attendu en tête/);
     // hreflang sur une page en noindex : refusé, en anglais comme en français.
-    const lie = avecLesLangues(en.contenu, { autre: { chemin: fr.chemin, langue: 'fr', texte: 'Version française' }, alternatives: [{ hreflang: 'fr', chemin: fr.chemin }, { hreflang: 'en', chemin: en.chemin }] });
+    const sansLien = en.contenu.replace(/<p class="regarder-langue">.*<\/p>\n/, '');
+    expect(sansLien).not.toBe(en.contenu);
+    const lie = avecLesLangues(sansLien, { autre: { chemin: fr.chemin, langue: 'fr', texte: 'Version française' }, alternatives: [{ hreflang: 'fr', chemin: fr.chemin }, { hreflang: 'en', chemin: en.chemin }] });
     expect(controlerLaPage({ ...en, contenu: lie }).join()).toMatch(/hreflang sur une page en noindex/);
     const jumelle = pageDe(site, '/matchs/psg-barca-2026-10-24/');
     expect(hreflangs(jumelle)).toHaveLength(3);
@@ -382,7 +461,7 @@ test.describe('le contrôle et l’écriture', () => {
     const sortie = dossierVide();
     await construire({ source: `scenario:${SCENARIO}`, sortie, maintenant: VENDREDI, racine, contenu, rendu: null });
     const etatAvant = readFileSync(path.join(sortie, 'regarder-le-match', 'etat.json'), 'utf8');
-    const faux = { ...contenu, anglais: { ...TEXTES_EN, fil: { ...TEXTES_EN.fil, accueil: 'Baromatch !' } } };
+    const faux = { ...contenu, anglais: { ...TEXTES_EN, appli: { ...TEXTES_EN.appli, etat: 'Free !' } } };
     await expect(construire({ source: `scenario:${SCENARIO}`, sortie, maintenant: VENDREDI + 3_600_000, racine, contenu: faux, rendu: null })).rejects.toThrow(/Pages refusées, rien n’est écrit/);
     expect(readFileSync(path.join(sortie, 'regarder-le-match', 'etat.json'), 'utf8')).toBe(etatAvant);
   });
@@ -417,8 +496,15 @@ test.describe('le contrôle et l’écriture', () => {
     expect(en).toContain('<h2 id="titre-passe">This match has been played</h2>');
     expect(en).toContain('<meta name="robots" content="noindex">');
     expect(en).not.toContain('hreflang="x-default"');
-    expect(en).toContain('<p class="regarder-langue"><a href="/matchs/psg-barca-2026-10-24/" hreflang="fr" lang="fr">Version française</a></p>');
-    expect(en).toContain('Next for Paris Saint-Germain: <a href="/en/matches/le-havre-psg-2026-10-30/">Le Havre AC v Paris Saint-Germain</a>');
+    expect(en).toContain('<p class="regarder-langue"><a href="/matchs/psg-barca-2026-10-24/" hreflang="fr" lang="fr">Français</a></p>');
+    // « Notify me » mène à la liste d’attente de la page, en anglais, même une fois le match joué.
+    expect(en).toContain('<a class="scene__bouton" href="#attente">Notify me</a>');
+    expect(en.match(/<form class="attente" id="attente"/g)).toHaveLength(1);
+    // Il reste son sous-bock, daté, sans score ; et le prochain match d’un des deux clubs, sur la table et sur le papier.
+    expect(en).toContain('<section class="scene scene--match scene--souvenir">');
+    expect(en).toMatch(/<text class="sb__heure sb__date"[^>]*>24 Oct 2026<\/text>/);
+    expect(en).toContain('<a class="plateau__suivant" href="/en/matches/le-havre-psg-2026-10-30/">');
+    expect(lignesDe(en)).toEqual([{ adresse: '/en/matches/le-havre-psg-2026-10-30/', texte: 'Friday 30 October · 30 Friday October Le Havre v PSG 7:00 pm · Ligue 1' }]);
     expect(lire('matchs/psg-barca-2026-10-24/index.html')).not.toContain('hreflang="x-default"');
     expect(lundi.changees).toEqual(expect.arrayContaining([`${ORIGINE}/en/matches/psg-barca-2026-10-24/`, `${ORIGINE}/matchs/psg-barca-2026-10-24/`]));
     expect(lire('sitemap.xml')).not.toContain('psg-barca');
@@ -485,12 +571,40 @@ test.describe('les textes en anglais', () => {
     expect(tout).not.toMatch(BOISSONS_EN_ANGLAIS);
     expect(tout).not.toMatch(/\bscores?\b|\bplaces\b|every match|all (?:the )?matches/i);
     expect(tout.match(/.{20} [?:;]/g)).toBeNull();
-    expect(textes.premierLeague.chapeau).toContain('the Premier League matches in Baromatch’s calendar');
-    expect(textes.championsLeague.chapeau).toContain('The Champions League matches in Baromatch’s calendar');
+    expect(textes.premierLeague.selection).toBe('Baromatch’s calendar has a selection of Premier League matches, not every one.');
+    expect(textes.championsLeague.selection).toBe('Baromatch’s calendar has a selection of Champions League matches, not every one.');
     expect(Object.keys(textes.selection).sort()).toEqual(['Ligue Conférence', 'Ligue Europa', 'Ligue des champions', 'Premier League']);
     expect(textes.clubsSuivis).toEqual(['psg']);
     // Les bars du scénario publiés : le test ne dépend pas de la liste du dépôt, vide aujourd’hui.
     expect(PUBLIES_DU_SCENARIO).toEqual(expect.arrayContaining(['b-zinc', 'b-comptoir']));
+    // Vingt arrondissements, chacun avec ce qu’on trouve autour ; jamais un bar ni une promesse.
+    expect(textes.numeros).toHaveLength(20);
+    expect(new Set(textes.numeros).size).toBe(20);
+    expect(textes.numeros.join(' ')).not.toMatch(/\bbars?\b|\bpub\b|best|watch/i);
+  });
+
+  test('les clubs sous le nom qu’un Anglais leur donne : « Man City », « PSG » ; jamais « Séville » ni « Naples »', () => {
+    const { clubs } = chargerLeContenu(racine);
+    // Les noms d’en.json : une clé de club (celle de l’adresse d’un match), un nom que la police de la page sait écrire.
+    for (const [cle, nomDit] of Object.entries(TEXTES_EN.noms)) expect([slug(cle), /^[\u0020-\u00FF]+$/.test(nomDit)], cle).toEqual([cle, true]);
+    const nom = (cle, nomDesDonnees) => nomAnglais({ cle, nom: nomDesDonnees, court: clubs[cle]?.court ?? nomDesDonnees });
+    expect([['psg', 'Paris Saint-Germain'], ['om', 'Olympique de Marseille'], ['man-city', 'Manchester City'], ['seville', 'Sevilla FC'], ['naples', 'SSC Napoli'], ['barca', 'FC Barcelona'],
+      ['rennes', 'Stade Rennais FC'], ['brest', 'Stade Brestois 29'], ['arsenal', 'Arsenal FC']].map(([cle, n]) => nom(cle, n)))
+      .toEqual(['PSG', 'Marseille', 'Man City', 'Sevilla', 'Napoli', 'Barcelona', 'Rennes', 'Brest', 'Arsenal']);
+    // Un nom français ajouté demain à clubs.json cède de lui-même au nom des données (« Vérone », « Hellas Verona »).
+    expect(nomAnglais({ cle: 'hellas-verona', nom: 'Hellas Verona FC', court: 'Vérone' })).toBe('Hellas Verona');
+    // Comme les journaux anglais : sans les signes que la police de la page n’a pas (« Š », « ł » : 26 Ko de plus pour deux noms).
+    expect(nomAnglais({ cle: 'x', nom: 'ŠK Białystok', court: 'ŠK Białystok' })).toBe('SK Bialystok');
+    expect(nomAnglais({ cle: 'x', nom: 'Fenerbahçe SK', court: 'Fenerbahçe' })).toBe('Fenerbahçe');
+    // Chaque club que clubs.json nomme : son nom anglais est dans en.json, ou chacun de ses mots vient des données.
+    for (const [cle, { court, slugs }] of Object.entries(clubs).filter(([c]) => !c.startsWith('_') && !TEXTES_EN.noms[c])) {
+      const mots = slug(nomAnglais({ cle, nom: slugs[0].split('-').join(' '), court })).split('-');
+      expect(mots.filter((mot) => !slugs[0].split('-').some((m) => m.startsWith(mot))), cle).toEqual([]);
+    }
+  });
+
+  test('un numéro d’arrondissement à l’anglaise : 1st, 2nd, 3rd, 4th, 11th, 12th, 13th, 20th', () => {
+    expect([1, 2, 3, 4, 11, 12, 13, 20].map((n) => `${n}${VOIX.en.rang(n)}`)).toEqual(['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '20th']);
   });
 
   test('les noms de compétitions reçus en anglais ou en français mènent aux mêmes pages', async () => {

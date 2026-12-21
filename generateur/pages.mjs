@@ -28,7 +28,7 @@ import { quandOuTableau, sousBockDuTableau, tableauPossible } from './tableau.mj
 import { TEXTES_SUIVRE, cheminDeLaCompetition, clubAvecBars, competitionAvecBars, lienDeLaCompetition, lienDuClub, sectionDesPagesSuivies } from './suivre.mjs';
 import { chapitre, feuille, motsDeLaScene, rangDuMatch, scene, titreEnLignes } from './scene.mjs';
 import { afficheDuJour, depuisSonDebut, enChapitre, enPli, FEUILLE_DE_LA_SEMAINE, FEUILLE_DES_PILES, joursSansMatch, lignesDuJour, nappeDeLAffiche, parClubEtCompetition, parJour, piles, PLANCHE_DES_TOURS, plis, premierDuGrandJour, titreDuJour, versWhatsApp } from './semaine.mjs';
-import { corpsDeLaVille, corpsDesVilles, FEUILLE_DE_LA_VILLE, FEUILLES_DE_PARIS } from './villes.mjs';
+import { corpsDeLaVille, corpsDesVilles, FEUILLES_DE_PARIS, FEUILLES_D_UNE_AUTRE_VILLE } from './villes.mjs';
 
 export const FENETRE_MS = 14 * JOUR_MS;
 export const SEMAINE_JOURS = 7;
@@ -404,7 +404,7 @@ ${enPli(commentCaMarche(textes, marque))}
       : pageWeb({ chemin, titre: titrePage, description: desc });
     const corps = corpsDeLaVille(ville, {
       titre: remplir(textes.ville.titre, { ville: nomVille }), textes, marque, clubs: contenu.clubs, clesAvecBars, faq, fil: fil(etapes), quandCourt,
-      groupes: grouperParLieu(ville.bars, (b) => b), aVenir, aUnePage, clubsAvecPage, lienCeSoir,
+      groupes: grouperParLieu(ville.bars, (b) => b), aVenir, maintenant, aUnePage, clubsAvecPage, lienCeSoir,
       // Ses clubs, chacun vers sa page : « Les matchs du PSG ».
       pagesDesClubs: (ville.guide?.clubs ?? []).map((cle) => laPageDuClub(cle)).filter(Boolean),
       // Ses arrondissements, chacun vers sa page (Paris : quartiers.mjs ; rien pour une autre ville).
@@ -416,7 +416,7 @@ ${enPli(commentCaMarche(textes, marque))}
       partage: { sorte: 'ville', ville },
       memoire: { nom: ville.nom },
       jsonld: [principal, filDAriane(etapes), ...(ville.bars.length ? [listeDesBars(remplir(textes.ville.titreBars, { ville: nomVille }), ville.bars)] : [])],
-      piece: ville.cle === 'paris' ? 'paris' : 'ville', feuilles: ville.cle === 'paris' ? FEUILLES_DE_PARIS : [FEUILLE_DE_LA_VILLE], corps,
+      piece: ville.cle === 'paris' ? 'paris' : 'ville', feuilles: ville.cle === 'paris' ? FEUILLES_DE_PARIS : FEUILLES_D_UNE_AUTRE_VILLE, corps,
     });
   }
 
@@ -441,8 +441,8 @@ ${enPli(commentCaMarche(textes, marque))}
     ajouter({
       type: 'villes', cle: 'villes', date: null, chemin, indexable, titre: titrePage, description: desc,
       jsonld: [pageWeb({ type: 'CollectionPage', chemin, titre: titrePage, description: desc }), filDAriane(etapes)],
-      piece: 'villes', feuilles: [FEUILLE_DE_LA_VILLE],
-      corps: corpsDesVilles(liste, { textes, marque, clubs: contenu.clubs, titre: textes.villes.titre, fil: fil(etapes), clesAvecBars }),
+      piece: 'villes', feuilles: FEUILLES_D_UNE_AUTRE_VILLE,
+      corps: corpsDesVilles(liste, { textes, marque, clubs: contenu.clubs, titre: textes.villes.titre, fil: fil(etapes), clesAvecBars, aVenir }),
     });
   }
 

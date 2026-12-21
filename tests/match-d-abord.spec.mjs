@@ -108,8 +108,8 @@ const lireLeHaut = (onglet) => onglet.evaluate(() => {
   return {
     langue: boite(document.querySelector('.regarder-langue a')),
     liste: boite(liste),
-    // Le haut et le bas des pas visibles du fil (le dernier, caché au téléphone, n’en est pas).
-    pas: [...liste.querySelectorAll('li')].map((li) => ({ texte: li.textContent.trim(), ...boite(li) })),
+    // Les pas du fil qui se voient : ceux dont le rang est dans la bande (un pas qui n’a plus sa place passe dessous, où rien ne se voit).
+    pas: [...liste.querySelectorAll('li')].map((li) => ({ texte: li.textContent.trim(), ...boite(li) })).filter((p) => p.largeur > 1 && p.haut < boite(liste).bas - 1),
     titre: boite(document.querySelector('h1')),
     largeurDuDocument: document.documentElement.scrollWidth,
   };
@@ -188,7 +188,7 @@ for (const { nom, chemin, quand, verite = 'Pas encore de bar pour ce match.', st
 }
 
 test('la ligne sous le bouton est celle de l’accueil, qui dit où en est l’appli', () => {
-  expect(ACCUEIL).toContain('Gratuite · d’abord à Paris · en test sur iPhone et Android');
+  expect(ACCUEIL.replace(/<[^>]*>/g, '')).toContain('Gratuite · d’abord à Paris · en test sur iPhone et Android');
 });
 
 test('sans script, la page est entière : le sous-bock dit le jour, sans « dans » ; aucun bouton qui ne ferait rien', async ({ browser }) => {
@@ -207,7 +207,9 @@ test('rien ne bouge avec « Réduire les animations » ; sinon, tout est posé e
     const contexte = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion, timezoneId: 'Europe/Paris' });
     const onglet = await contexte.newPage();
     await onglet.goto(`${cas.serveur.adresse}/matchs/psg-om-2026-12-27/`);
-    const animations = await onglet.evaluate(() => document.getAnimations().map((a) => ({ fin: a.effect.getComputedTiming().endTime, proprietes: [...new Set(a.effect.getKeyframes().flatMap((k) => Object.keys(k)))].filter((k) => !['offset', 'computedOffset', 'easing', 'composite'].includes(k)) })));
+    // Celles de la page elle-même : l’en-tête et le pied, communs à tout le site, ont leurs propres tests. Une animation que le
+    // défilement conduit (pas l’heure) n’a pas de durée : rien n’y bouge tout seul.
+    const animations = await onglet.evaluate(() => document.querySelector('main').getAnimations({ subtree: true }).map((a) => ({ fin: a.timeline instanceof DocumentTimeline ? a.effect.getComputedTiming().endTime : 0, proprietes: [...new Set(a.effect.getKeyframes().flatMap((k) => Object.keys(k)))].filter((k) => !['offset', 'computedOffset', 'easing', 'composite'].includes(k)) })));
     if (reducedMotion === 'reduce') expect(animations).toEqual([]);
     for (const { fin, proprietes } of animations) {
       expect(fin).toBeLessThanOrEqual(5000);
@@ -258,6 +260,43 @@ test('la feuille : le jour en grand, puis « Partager », l’agenda, les bars o
   niveaux.forEach((n, i) => { if (i) expect(n - niveaux[i - 1]).toBeLessThanOrEqual(1); });
 });
 
+// « Imprimer l’affiche de ce match » (partage.js, match.css) : l’affiche seule, sur une feuille en A4 et en A3, « Ici. », le jour, et
+// rien d’autre de la page ; après, la page redevient elle-même. Un match déjà commencé quand on l’imprime garde ses deux encres.
+test('l’affiche seule s’imprime sur une feuille, en A4 et en A3, avec « Ici. » et le jour ; puis la page redevient elle-même', async ({ page: onglet }) => {
+  test.setTimeout(90_000);
+  await onglet.setViewportSize({ width: 1280, height: 900 });
+  for (const { chemin, quand } of [ETATS[1], ETATS[4]]) {
+    await onglet.goto(`${cas.serveur.adresse}${chemin}`);
+    await onglet.evaluate(() => { window.imprime = 0; window.print = () => { window.imprime += 1; }; });
+    const imprimer = async () => { await onglet.getByRole('button', { name: 'Imprimer l’affiche de ce match' }).click(); await expect(onglet.locator('html')).toHaveClass(/imprime-l-affiche/); };
+    for (const [i, format] of ['A4', 'A3'].entries()) {
+      await imprimer();
+      expect(await onglet.evaluate(() => window.imprime)).toBe(i + 1);
+      const pdf = (await onglet.pdf({ format, printBackground: true })).toString('latin1');
+      expect(pdf.match(/\/Type\s*\/Page(?!s)/g), `${chemin} en ${format}`).toHaveLength(1);
+      // Imprimée (« afterprint »), la page redevient elle-même.
+      await expect(onglet.locator('html')).not.toHaveClass(/imprime-l-affiche/);
+    }
+    await imprimer();
+    await onglet.emulateMedia({ media: 'print' });
+    await onglet.setViewportSize({ width: 718, height: 1047 }); // une feuille A4, marges de 10 mm déduites
+    // Ce qui reste de la page : les deux noms, l’heure, le jour. Rien d’autre ne se voit.
+    const vus = await onglet.evaluate(() => [...document.querySelectorAll('body *')].filter((x) => !x.closest('svg') && x.checkVisibility() && !x.classList.contains('visuellement-cache') && [...x.childNodes].some((n) => n.nodeType === 3 && n.data.trim())).map((x) => x.textContent.trim()));
+    expect(vus.at(-1)).toBe(quand);
+    expect(vus.slice(0, -1).join(' ')).toBe((await onglet.locator('h1 .nom > span').allTextContents()).join(' '));
+    const affiche = await onglet.locator('.scene .belle').boundingBox();
+    expect([Math.round(affiche.x), Math.round(affiche.y), Math.round(affiche.width)]).toEqual([0, 0, 718]);
+    const dessous = await onglet.locator('.scene__quand').evaluate((x) => ({ haut: x.getBoundingClientRect().top, bas: x.getBoundingClientRect().bottom, ici: getComputedStyle(x, '::before').content }));
+    expect(dessous.haut).toBeGreaterThanOrEqual(affiche.y + affiche.height - 1);
+    expect(dessous.bas).toBeLessThanOrEqual(1047);
+    expect(dessous.ici).toBe('"Ici."');
+    await onglet.locator('.scene').evaluate((x) => x.classList.add('eclipse'));
+    expect(await onglet.locator('.scene .plaque--a').evaluate((x) => getComputedStyle(x).opacity)).toBe('1');
+    await onglet.emulateMedia({ media: null });
+    await onglet.setViewportSize({ width: 1280, height: 900 });
+  }
+});
+
 // ---------- Le fil, en tête de la feuille ----------
 
 const chevauchent = (a, b) => a.gauche < b.droite - 0.5 && b.gauche < a.droite - 0.5 && a.haut < b.bas - 0.5 && b.haut < a.bas - 0.5;
@@ -268,9 +307,13 @@ test('le fil tient sur une ligne, « English » à sa droite sans le toucher, du
     await onglet.goto(`${site.serveur.adresse}${match.chemin}`);
     const haut = await lireLeHaut(onglet);
     const ou = `${match.nom} à ${taille.width} px`;
-    // Tous ses pas, le nom du match compris (un long nom se finit par « … » : le titre le dit en entier).
-    expect(haut.pas.filter((p) => p.largeur > 1).map((p) => p.texte), ou).toEqual(['Matchs', match.competition, match.nom]);
-    await expect(onglet.locator('.regarder-fil li[aria-current="page"]'), ou).toHaveText(match.nom);
+    // Tous ses pas, le nom du match compris (un long nom se finit par « … ») ; au téléphone, ceux qui ont leur place, dans l’ordre : le
+    // titre dit le match en entier, et le fil garde tous ses pas pour un lecteur d’écran.
+    const tous = ['Matchs', match.competition, match.nom];
+    const vus = haut.pas.map((p) => p.texte);
+    expect(vus, ou).toEqual(taille.width >= 560 ? tous : tous.slice(0, Math.max(1, vus.length)));
+    if (taille.width >= 390) expect(vus, ou).toContain(match.competition);
+    await expect(onglet.locator('.regarder-fil li'), ou).toHaveText(tous);
     expect(haut.liste.hauteur, `${ou} : le fil sur une seule ligne (${Math.round(haut.liste.hauteur)} px)`).toBeLessThanOrEqual(UNE_LIGNE);
     for (const pas of haut.pas) expect(pas.droite, `${ou} : « ${pas.texte} » dans l’écran`).toBeLessThanOrEqual(taille.width);
     if (match.jumelle) {
@@ -290,7 +333,7 @@ for (const largeur of [320, 390]) {
       await agrandir(onglet, 200);
       const haut = await lireLeHaut(onglet);
       expect(haut.largeurDuDocument, `${match.nom} : rien ne sort de l’écran`).toBeLessThanOrEqual(largeur);
-      for (const pas of haut.pas.filter((p) => p.largeur > 1)) {
+      for (const pas of haut.pas) {
         expect(pas.droite, `${match.nom} : « ${pas.texte} » dans l’écran`).toBeLessThanOrEqual(largeur);
         if (match.jumelle) expect(chevauchent(pas, haut.langue), `${match.nom} : « English » ne chevauche aucun pas du fil`).toBe(false);
       }
@@ -307,8 +350,9 @@ test('la page anglaise d’un match : le fil mène à sa compétition, « Versio
       await agrandir(onglet, pourcent);
       const haut = await lireLeHaut(onglet);
       const ou = `${chemin} à ${taille.width} px, ${pourcent} %`;
-      const visibles = haut.pas.filter((p) => p.largeur > 1);
-      expect(visibles.map((p) => p.texte), ou).toContain(parent);
+      const visibles = haut.pas;
+      if (taille.width >= 390 || pourcent === 200) expect(visibles.map((p) => p.texte), ou).toContain(parent);
+      await expect(onglet.locator('.regarder-fil li'), ou).toHaveText(['Paris', parent, / v /]);
       await expect(onglet.locator('.regarder-fil li[aria-current="page"]'), ou).toHaveText(/ v /);
       for (const pas of visibles) expect(chevauchent(pas, haut.langue), `${ou} : « ${pas.texte} »`).toBe(false);
       expect(haut.largeurDuDocument, ou).toBeLessThanOrEqual(taille.width);
@@ -321,7 +365,7 @@ test('la page de Paris prend « English » sur la ligne de son fil, au télépho
     await onglet.setViewportSize(taille);
     await onglet.goto(`${site.serveur.adresse}/regarder-le-match/paris/`);
     const haut = await lireLeHaut(onglet);
-    expect(haut.pas.filter((p) => p.largeur > 1).map((p) => p.texte), `${taille.width} px`).toEqual(['Accueil', 'Les villes', 'Paris']);
+    expect(haut.pas.map((p) => p.texte), `${taille.width} px`).toEqual(['Accueil', 'Les villes', 'Paris']);
     expect(Math.abs(haut.langue.haut - haut.liste.haut), `${taille.width} px`).toBeLessThanOrEqual(2);
     expect(haut.langue.gauche, `${taille.width} px`).toBeGreaterThanOrEqual(haut.liste.droite);
     expect(haut.liste.hauteur, `${taille.width} px`).toBeLessThanOrEqual(UNE_LIGNE);
@@ -352,8 +396,9 @@ const lireLaPhraseDuGuide = (onglet) => onglet.evaluate((guide) => {
   const bouton = document.querySelector('.regarder-premiers :is(.capsule, .regarder-attente)');
   return {
     texte: lien.textContent.trim(), phrase: lien.parentElement.textContent.replace(/\s+/g, ' ').trim(), finDuLien: fin.top, point: plage.getBoundingClientRect().top,
-    // Le bouton de l’appel d’abord, la ligne du guide dessous.
+    // Le bouton de l’appel d’abord, la ligne du guide dessous (à l’ordinateur, elle peut être à côté).
     basDuBouton: bouton.getBoundingClientRect().bottom, hautDeLaLigne: lien.parentElement.getBoundingClientRect().top,
+    aCote: lien.parentElement.getBoundingClientRect().left >= bouton.getBoundingClientRect().right || lien.parentElement.getBoundingClientRect().right <= bouton.getBoundingClientRect().left,
   };
 }, GUIDE);
 
@@ -378,7 +423,7 @@ for (const chemin of ['/ce-soir/', '/matchs/']) {
       expect(phrase, `${largeur} px, ${pourcent} % : le lien du guide`).not.toBeNull();
       expect(phrase.phrase).toBe('En attendant : comment trouver un bar qui diffuse le match.');
       expect(Math.abs(phrase.point - phrase.finDuLien), `${largeur} px, ${pourcent} % : le point reste sur la ligne du lien`).toBeLessThanOrEqual(2);
-      expect(phrase.hautDeLaLigne, `${largeur} px, ${pourcent} % : la ligne du guide sous le bouton de l’appel`).toBeGreaterThanOrEqual(phrase.basDuBouton);
+      if (largeur < 900 || !phrase.aCote) expect(phrase.hautDeLaLigne, `${largeur} px, ${pourcent} % : la ligne du guide sous le bouton de l’appel`).toBeGreaterThanOrEqual(phrase.basDuBouton);
     }
   });
 }

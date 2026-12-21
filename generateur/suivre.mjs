@@ -26,7 +26,7 @@ import { DUREE_MATCH_MS } from './donnees.mjs';
 import { LIGNE_DU_DECOMPTE, tableauPossible } from './tableau.mjs';
 import { appelSurPlace, fil, FOND_DES_PAGES, ligneDeListe, page, quand, statutDuMatch } from './gabarits.mjs';
 import { insigne, TAILLES } from './insigne.mjs';
-import { clubsDesPages, memoireDuClub } from './clubs.mjs';
+import { clubsDesPages, deDuNom, memoireDuClub } from './clubs.mjs';
 import { heureDeParis, jourDeParis, jourEnLettres } from './heure.mjs';
 import { adresseDe, cheminDeLaVille, cheminDuBar, cheminDuMatch, debutDe, filDAriane, listeDesBars, pageWeb } from './jsonld.mjs';
 import { lesMoisDuClub, ancreDuMatch } from './mois.mjs';
@@ -88,8 +88,9 @@ export const competitionAvecBars = (nom, aVenir) => barsDe(matchsDeLaCompetition
 // Le lien vers la page d’un club (club : son entrée de clubsDesPages ; rien, pour un club sans page : pas de lien), ou
 // de la compétition d’un match (pages.mjs : la page d’un match y mène).
 // avecBars : la page montre un vrai bar (clubAvecBars, competitionAvecBars) ; le lien dit alors « et où les voir ».
-export const lienDuClub = (club, t = TEXTES_SUIVRE, { avecBars = false } = {}) => (club
-  ? `<a href="${cheminDuClub(club.cle)}">${e(remplir(avecBars ? t.lienDuClub : t.lienDuClubSansBar, { de: club.de }))}</a>` : null);
+// court : le nom que la page donne déjà au club (« Leeds United » sur l’affiche, jamais « Leeds United FC » dans le lien dessous).
+export const lienDuClub = (club, t = TEXTES_SUIVRE, { avecBars = false, court = club?.nom } = {}) => (club
+  ? `<a href="${cheminDuClub(club.cle)}">${e(remplir(avecBars ? t.lienDuClub : t.lienDuClubSansBar, { de: court === club.nom ? club.de : deDuNom(court) }))}</a>` : null);
 const renvoiDeLaCompetition = (nom, t, { avecBars = false } = {}) => (t.competitions[nom]
   ? [cheminDeLaCompetition(t.competitions[nom].cle), remplir(avecBars ? t.lienDeLaCompetition : t.lienDeLaCompetitionSansBar, { nom: t.competitions[nom].nom })] : null);
 export const lienDeLaCompetition = (nom, t = TEXTES_SUIVRE, options = {}) => {

@@ -16,7 +16,6 @@
 <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/carton.css">
-<link rel="stylesheet" href="/tablee-vote.css">
 <link rel="stylesheet" href="/perdu.css">
 <script>/* Le lien d’une tablée (/t/‹code›, voir /tablee.js) et celui d’une demande de bande à un bar (/d/‹code›, voir
    /demande.js) passent par cette page. La demande, faite pour un patron, prend le thème des pages des bars (jour). L’API
@@ -83,12 +82,13 @@
 </header>
 <!-- entete:fin -->
 
-<main id="contenu" class="perdu">
+<main id="contenu" class="visages">
+  <svg class="visuellement-cache" aria-hidden="true" focusable="false"><defs><path id="pp-h" d="M25 100A75 75 0 0 1 175 100"/><path id="pp-b" d="M17 100A83 83 0 0 0 183 100"/></defs></svg>
   <!-- Un sous-bock vierge, « carton blanc », où la page imprime ce qu’elle sait. -->
   <div class="perdu__introuvable">
     <section class="scene scene--perdu">
       <div class="scene__fixe page">
-        <div class="perdu__objet objet se-pose"><span class="galet"><svg class="encre" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><defs><path id="pp-h" d="M25 100A75 75 0 0 1 175 100"/><path id="pp-b" d="M17 100A83 83 0 0 0 183 100"/></defs><circle cx="100" cy="100" r="90" fill="none" stroke="#14151F" stroke-width="1.2" opacity=".5"/><text class="sb__bord"><textPath href="#pp-h" startOffset="50%" text-anchor="middle">Carton blanc</textPath></text><text class="sb__bord"><textPath href="#pp-b" startOffset="50%" text-anchor="middle">Baromatch</textPath></text></svg></span></div>
+        <div class="perdu__objet objet se-pose"><span class="galet"><svg class="encre" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle cx="100" cy="100" r="90" fill="none" stroke="#14151F" stroke-width="1.2" opacity=".5"/><text class="sb__bord"><textPath href="#pp-h" startOffset="50%" text-anchor="middle">Carton blanc</textPath></text><text class="sb__bord"><textPath href="#pp-b" startOffset="50%" text-anchor="middle">Baromatch</textPath></text></svg></span></div>
         <h1 class="titre-section perdu__titre">Cette page n’existe pas.</h1>
         <p>Le lien est peut-être incomplet ou ancien. Les matchs, eux, sont juste ici.</p>
         <!-- Le bouton de la page, dans le premier écran du téléphone. -->
@@ -126,7 +126,8 @@
        « Ouvrir dans l’appli » sur Android seulement ; s’il ne se charge pas, le bloc de l’appli reste là. Le jour
        des stores (marque.json, « appli »), « npm run cadre » y écrit les liens des stores au lieu de « Me prévenir au
        lancement », et, Google Play ouvert, mène SANS_L_APPLI de tablee.js à sa fiche (generateur/contenu/appli.json). -->
-  <div class="tablee" id="tablee">
+  <div class="invitation" id="tablee">
+    <div class="invitation__table page"><div class="pose se-pose">
     <p class="tablee__sur">La tablée</p>
     <h1 class="titre-section tablee__titre" id="tablee-titre" tabindex="-1">Une tablée t’attend.</h1>
     <p class="tablee__etat" id="tablee-etat" role="status"></p>
@@ -152,6 +153,8 @@
       <h2 id="tablee-venir-titre">Tu n’as pas l’appli&nbsp;?</h2>
       <p>Tu peux venir quand même&nbsp;: arrive avec la personne qui t’invite. À l’entrée, son pass compte aussi pour toi.</p>
     </section>
+    </div></div>
+    <div class="feuille">
     <div class="tablee__appli" id="tablee-appli">
       <div id="tablee-appli-detail">
         <h2>L’appli Baromatch</h2>
@@ -164,6 +167,7 @@
       </div>
       <a class="tablee__bouton" href="/#attente">Me prévenir au lancement</a>
     </div>
+    </div>
   </div>
   <!-- La page d’une demande de bande (/d/‹code›) : un fan l’envoie au patron d’un bar qui n’est pas encore sur Baromatch.
        Dans l’ordre où le patron en a besoin : la demande (le match, la bande, le bar qu’elle a nommé) et son premier
@@ -174,6 +178,7 @@
        le code (rel="noreferrer"). Chaque phrase sur Baromatch est déjà dite par « Pour les bars » ; celle de l’appli en
        test est réécrite le jour des stores (generateur/contenu/appli.json). -->
   <div class="demande" id="demande">
+    <div class="invitation__table page"><div class="pose se-pose">
     <p class="demande__sur">Pour ton bar</p>
     <h1 class="titre-section demande__titre" id="demande-titre" tabindex="-1">Une bande veut venir chez toi.</h1>
     <p class="demande__etat" id="demande-etat" role="status"></p>
@@ -183,7 +188,8 @@
       <div class="demande__ligne"><dt>Le bar</dt><dd id="demande-bar"></dd></div>
     </dl>
     <button class="demande__reessayer" id="demande-reessayer" type="button" hidden>Réessayer</button>
-    <div class="demande__suite" id="demande-suite">
+    </div></div>
+    <div class="feuille feuille--double demande__suite" id="demande-suite">
       <p class="demande__repondre" id="demande-si-ouverte" hidden>Pour cette soirée, réponds directement à la personne qui t’a envoyé ce lien&nbsp;: c’est elle qui organise.</p>
       <section class="demande__bloc" aria-labelledby="demande-baromatch-titre">
         <h2 id="demande-baromatch-titre">Baromatch, en vingt secondes</h2>
@@ -211,9 +217,12 @@
        bar-du-lien.js y écrit le bar, ses soirées, ses places et son offre ; sans lui, bar-du-lien.css montre cette
        phrase au bout de 5 s. Aucune personne : rien n’est gardé, personne n’est suivi. -->
   <div class="bar-lien" id="bar-lien" hidden>
-    <p class="bar-lien__sur">Sur Baromatch</p>
-    <h1 class="titre-section bar-lien__titre" id="bar-lien-titre" tabindex="-1">Impossible de lire la page du bar.</h1>
-    <p class="bar-lien__etat" id="bar-lien-etat">Recharge la page pour réessayer.</p>
+    <div class="scene"><div class="scene__fixe page">
+      <p class="bar-lien__sur">Sur Baromatch</p>
+      <div class="bar-lien__objet objet se-pose"><span class="galet"><svg class="encre" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle cx="100" cy="100" r="90" fill="none" stroke="#14151F" stroke-width="1.2" opacity=".5"/><text class="sb__bord"><textPath href="#pp-b" startOffset="50%" text-anchor="middle">Baromatch</textPath></text></svg></span></div>
+      <h1 class="titre-section bar-lien__titre" id="bar-lien-titre" data-taille="3" tabindex="-1">Impossible de lire la page du bar.</h1>
+      <p class="bar-lien__etat" id="bar-lien-etat">Recharge la page pour réessayer.</p>
+    </div></div>
   </div>
 </main>
 <!-- pied:debut -->

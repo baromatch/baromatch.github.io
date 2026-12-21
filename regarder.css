@@ -467,9 +467,10 @@
 .regarder-quoi__bouton{ display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border-radius: 999px; background: var(--ambre); color: var(--nuit); font-weight: 800; text-decoration: none; }
 .regarder-quoi__bouton:hover{ background: #FFC163; color: var(--nuit); }
 
-/* La liste d'attente prend le second style plein (verdict C3) : */
-.regarder .attente__bouton{ background: var(--nuit); color: #F7F7F9; }
-.regarder .attente__bouton:hover{ background: #23262F; color: #F7F7F9; }
+/* La liste d'attente prend le second style plein quand la tête de la page a déjà son bouton ambre ; une page de ville n’en a
+   pas : là, l’ambre est à la liste. */
+.regarder:has(.regarder-quoi__bouton) .attente__bouton{ background: var(--nuit); color: #F7F7F9; }
+.regarder:has(.regarder-quoi__bouton) .attente__bouton:hover{ background: #23262F; color: #F7F7F9; }
 /* « La semaine » sans bar : le bloc de la première vue a le bouton plein ambre ; l’appel du bas prend le second style, un seul bouton ambre par page. */
 .regarder .regarder-premiers ~ .regarder-appel .capsule{ background: var(--nuit); color: #F7F7F9; }
 .regarder .regarder-premiers ~ .regarder-appel .capsule:hover{ background: #23262F; color: #F7F7F9; }

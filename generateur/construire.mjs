@@ -151,13 +151,14 @@ export const construire = async ({
 
   // L’ancienne image partagée d’une page (partage.png, jusqu’au 21 décembre 2026) : son adresse est dans des liens déjà envoyés.
   // Elle reste telle quelle tant que sa page est là, et part avec elle. Jamais celle d’une page qui nommait un bar : un bar qui
-  // quitte Baromatch n’y laisse pas son nom.
+  // quitte Baromatch n’y laisse pas son nom (sansBar, gardé dans l’état : vu au premier passage, l’image ne change plus).
   const enLigne = new Set(fichiers.filter((f) => f.chemin.endsWith('/') && !f.repli).map((f) => f.chemin));
   const dejaGardees = new Set(gardees.map((g) => g.chemin));
   for (const [chemin, entree] of Object.entries(precedent.pages ?? {})) {
     const sienne = chemin.replace(/partage\.png$/, '');
-    if (sienne === chemin || dejaGardees.has(chemin) || !enLigne.has(sienne) || precedent.pages[sienne]?.bars?.length) continue;
-    if (existsSync(path.join(sortie, fichierDuChemin(chemin)))) gardees.push({ chemin, entree });
+    if (sienne === chemin || dejaGardees.has(chemin) || !enLigne.has(sienne)) continue;
+    const sansBar = entree.sansBar ?? !precedent.pages[sienne]?.bars?.length;
+    if (sansBar && existsSync(path.join(sortie, fichierDuChemin(chemin)))) gardees.push({ chemin, entree: { ...entree, sansBar } });
   }
 
   // La prudence : jamais plus de la moitié des pages publiées supprimées d’un coup. Les pages des clubs et des

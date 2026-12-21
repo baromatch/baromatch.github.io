@@ -9,11 +9,13 @@
 .p-presse .entete { position: relative; }
 .p-presse .scene__fixe { min-height: calc(100vh - var(--peche) - var(--tete)); min-height: calc(100svh - var(--peche) - var(--tete)); padding-top: 0; background: var(--nuit); }
 .presse .titre, .presse .scene__mots { position: relative; z-index: 1; max-width: calc(1240px + 2 * var(--gouttiere)); }
-/* Chaque ligne tient la largeur (les longueurs, en em, mesurées dans la police) ; la même coupe quand la police arrive. */
-.presse .titre__h { font-size: calc(100cqi / 5.1); letter-spacing: -0.02em; white-space: nowrap; }
-.presse .titre__h > span { display: inline; }
-.presse .t-3::before { content: "\A"; white-space: pre; }
-.t-3, .t-4 { font-size: 1.13em; }
+/* Chaque ligne tient la largeur. Chaque mot a sa longueur (en em, mesurée dans la police) : rien ne glisse quand elle arrive. */
+.presse .titre__h { font-size: calc(100cqi / 5.13); letter-spacing: -0.02em; }
+.presse .titre__h > span { display: inline-block; white-space: nowrap; }
+.presse .t-1 { width: 3.152em; }
+.presse .t-2 { width: 1.96em; }
+.presse .t-3 { width: 0.947em; font-size: 1.13em; }
+.presse .t-4 { width: 3.578em; font-size: 1.13em; }
 
 /* La photo, aussi grande que la hauteur le permet (95 px : les boutons et l’air autour) : son haut passe sous le titre, son
    bas sous les boutons. --zone : la part des objets dans la photo ; --dessus, --dessous : le bois nu, en haut et en bas. */
@@ -22,7 +24,7 @@
 /* Par-dessus le titre, les objets seuls (la même photo, coupée à leur bord) : les lettres sont peintes sur la table. */
 .kit::after { content: ""; position: absolute; inset: 0; z-index: 2; background: url(/img/carton/kit.webp) 0 0 / 100% 100%; background-image: image-set(url(/img/carton/kit.avif) type("image/avif"), url(/img/carton/kit.webp) type("image/webp")); clip-path: polygon(5% 26%, 5% 9%, 5.6% 8.35%, 50.8% 8.75%, 51.5% 9.4%, 51.4% 26%, 54% 26%, 54% 12.4%, 54.6% 10.8%, 55.8% 9.9%, 57% 9.65%, 70.4% 9.65%, 71.6% 9.95%, 72.5% 10.8%, 72.9% 12.4%, 72.9% 26%, 75.5% 26%, 75.5% 11.2%, 76% 10.55%, 94% 10.35%, 94.6% 11%, 94.6% 26%); pointer-events: none; }
 .kit ul { margin: 0; padding: 0; list-style: none; }
-.kit a { position: absolute; z-index: 3; border-radius: 3px; }
+.kit a { position: absolute; z-index: 3; min-width: 44px; min-height: 44px; border-radius: 3px; }
 /* Le nom de l’objet : une étiquette de carton, sous la souris ou le clavier. */
 .kit a span { position: absolute; left: 50%; bottom: -13px; padding: 5px 9px 6px; border-radius: 2px; background: var(--carton); box-shadow: 0 1px 0 #D2C5A8, 0 2px 0 var(--tranche), 0 8px 14px rgba(0, 0, 0, 0.6); color: var(--nuit); font-size: 0.9375rem; font-weight: 750; line-height: 1.1; white-space: nowrap; opacity: 0; transform: translate(-50%, 6px); }
 .kit a:is(:hover, :active, :focus-visible) span { opacity: 1; transform: translate(-50%, 0); }
@@ -30,7 +32,7 @@
 .kit__ecrans { left: 53.8%; top: 9.6%; width: 19.3%; height: 44.9%; }
 .kit__film { left: 75.4%; top: 10.3%; width: 19.6%; height: 31.7%; }
 .kit__fiche { left: 4.9%; top: 35.8%; width: 39%; height: 53.2%; }
-.kit__couleurs { left: 44.2%; top: 36.3%; width: 9.2%; height: 28.6%; }
+.kit .kit__couleurs { left: 48.8%; top: 36.3%; width: 9.2%; height: 28.6%; transform: translateX(-50%); }
 .kit__texte { left: 55.6%; top: 56%; width: 33%; height: 33.4%; }
 .kit .kit__texte { border-radius: 50%; }
 
@@ -48,8 +50,7 @@
 .presse .chap h2 { font-size: min(clamp(2rem, 9vw, 3.25rem), 15.5cqi); }
 .presse .nappe__titre { font-size: min(clamp(2.375rem, 10.6vw, 4.5rem), 15.5cqi); font-stretch: 100%; font-variation-settings: normal; line-height: 0.98; letter-spacing: -0.03em; text-wrap: balance; }
 .presse .feuille__tete + .feuille__page > .chap:first-child { padding-top: 22px; }
-.presse .feuille__tete + .feuille__page > .chap:first-child h2, .presse .feuille__tete + .feuille__page + .feuille__page > .chap:first-child h2 { padding-top: 0; }
-.presse .feuille__tete + .feuille__page > .chap:first-child h2 { border-top: 0; }
+.presse .feuille__tete + .feuille__page > .chap:first-child h2 { padding-top: 0; border-top: 0; }
 .presse h3 { letter-spacing: -0.02em; }
 
 /* La fiche : les questions d’un article, en très grand ; la réponse à côté. */
@@ -106,11 +107,12 @@
 .planche { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 14px; margin-top: 30px; border-bottom: 1.5px solid; }
 .planche ul { display: contents; }
 .ecran, .ecran figure { display: contents; }
-.ecran__pose { order: 1; margin-bottom: 24px; }
+/* Un écran au plus large de ce que ses fichiers permettent : net, à toute taille de texte. */
+.ecran__pose { order: 1; max-width: max(141px, 5.25rem); margin-bottom: 24px; }
 .presse__autre-format { order: 1; align-self: start; margin: 0; font-size: 0.9375rem; line-height: 1.4; }
 .ecran figcaption { order: 2; grid-column: 1 / -1; }
 .ecran:first-child .prise { border-top: 1.5px solid; }
-.ecran .telephone { max-width: none; padding: 4px; border-radius: 18px; }
+.ecran .telephone { max-width: 141px; padding: 4px; border-radius: 18px; }
 .ecran .telephone__ecran { border-radius: 15px; }
 /* L’étiquette : la bande de carton de la photo, posée sous le téléphone. */
 .ecran .exemple { position: static; display: block; margin-top: 9px; padding: 5px 2px 6px; border-radius: 1.5px; background: var(--carton); box-shadow: 0 1px 0 #D2C5A8, 0 2.5px 0 var(--tranche), 0 7px 10px rgba(0, 0, 0, 0.6); color: var(--nuit); font-size: 0.75rem; font-stretch: 88%; line-height: 1.15; text-align: center; }
@@ -121,8 +123,8 @@
 /* Le film : la carte de la photo, à toucher ; ses lignes, et ses mots. */
 .presse .presse__film { margin-top: 84px; }
 .presse__film-droits { margin: 12px 0 0; font-weight: 700; }
-.film-pose { display: grid; justify-items: center; margin: 34px 0 38px; }
-.film-carte { display: flex; flex-direction: column; width: min(100%, 17.5rem); aspect-ratio: 600 / 1140; padding: 5.4% 5.2% 3.4%; background: url(/img/carton/carte-haute.webp) 0 0 / 100% 100%; background-image: image-set(url(/img/carton/carte-haute.avif) type("image/avif"), url(/img/carton/carte-haute.webp) type("image/webp")); filter: drop-shadow(0 3px 2px rgba(3, 3, 5, 0.7)) drop-shadow(6px 26px 20px rgba(3, 3, 5, 0.75)); text-decoration: none; transform: rotate(1.4deg); }
+.film-pose { display: grid; align-items: start; align-self: start; justify-items: center; margin: 34px 0 38px; }
+.film-carte { display: flex; flex-direction: column; width: min(100%, 264px); aspect-ratio: 600 / 1140; padding: 5.4% 5.2% 3.4%; background: url(/img/carton/carte-haute.webp) 0 0 / 100% 100%; background-image: image-set(url(/img/carton/carte-haute.avif) type("image/avif"), url(/img/carton/carte-haute.webp) type("image/webp")); filter: drop-shadow(0 3px 2px rgba(3, 3, 5, 0.7)) drop-shadow(6px 26px 20px rgba(3, 3, 5, 0.75)); text-decoration: none; transform: rotate(1.4deg); }
 .nappe .film-carte { color: var(--nuit); }
 .film-carte :is(img, video) { display: block; width: 100%; height: auto; border-radius: 2px; }
 .film-carte__pied { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 0 10px; padding-inline: 2px; }
@@ -193,12 +195,11 @@
 /* ---------- Un téléphone très haut : le titre sur trois lignes ---------- */
 @media (max-width: 899.98px) and (max-aspect-ratio: 19/40) {
   .p-presse { --lignes: 0.792; }
-  .presse .titre__h { font-size: calc(100cqi / 3.57); }
-  .t-1 { font-size: 1.16em; }
-  .t-2, .t-3 { font-size: 1.21em; }
-  .t-4 { font-size: 1em; line-height: 0.93; }
-  .presse .t-3::before { content: none; }
-  .presse :is(.t-2, .t-4)::before { content: "\A"; white-space: pre; }
+  .presse .titre__h { font-size: calc(100cqi / 3.59); }
+  .presse .t-1 { width: 3.02em; font-size: 1.16em; }
+  .presse .t-2 { width: 2.096em; font-size: 1.21em; }
+  .presse .t-3 { width: 0.82em; font-size: 1.21em; }
+  .presse .t-4 { font-size: 1em; line-height: 0.93; }
 }
 
 /* ---------- La photo large : un écran couché, un petit téléphone ---------- */
@@ -209,15 +210,15 @@
   .kit__ecrans { left: 78%; top: 13.4%; width: 14.9%; height: 57.4%; }
   .kit__film { left: 62.2%; top: 48.4%; width: 13.2%; height: 34.6%; }
   .kit__fiche { left: 7%; top: 13.6%; width: 30.3%; height: 68.4%; }
-  .kit__couleurs { left: 77.8%; top: 71.4%; width: 15.1%; height: 11.4%; }
+  .kit .kit__couleurs { left: 85.3%; top: 77.1%; width: 15.1%; height: 11.4%; transform: translate(-50%, -50%); }
   .kit__texte { left: 39.6%; top: 47.4%; width: 21.1%; height: 35.3%; }
 }
 /* Et le titre sur une ligne, d’un bord à l’autre de la feuille. */
 @media (min-aspect-ratio: 1/1) {
   .p-presse { --lignes: 0.082; }
   .presse .titre__h { font-size: calc(100cqi / 9.8); }
-  .presse .t-3::before { content: none; }
-  .t-3, .t-4 { font-size: 1em; }
+  .presse .t-2 { width: 2.096em; }
+  .presse .t-3, .presse .t-4 { font-size: 1em; }
   .kit { --mini: min(100vw, 560px); }
 }
 
@@ -231,6 +232,7 @@
   .presse .feuille [id] { scroll-margin-top: 72px; }
 
   .presse .feuille__tete + .feuille__page + .feuille__page > .chap:first-child { padding-top: 22px; }
+  .presse .feuille__tete + .feuille__page + .feuille__page > .chap:first-child h2 { padding-top: 0; }
   .presse .feuille__page + .feuille__page + .feuille__page > .chap:first-child { padding-top: 72px; }
   .presse .feuille__page + .feuille__page + .feuille__page > .chap:first-child h2 { padding-top: 18px; border-top: 4px solid var(--nuit); }
   .presse .refus li { display: block; padding: 20px 0 22px; }
@@ -249,11 +251,12 @@
   .prises:not(.presse__liens-film) .prise { border-top: 1.5px solid; border-bottom: 1.5px solid; }
   .logo--icone { grid-template-columns: 8.25rem minmax(0, 1fr); }
 }
-@container (min-width: 34rem) {
+@container (min-width: 42rem) {
   .planche { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: auto auto; column-gap: clamp(16px, 2.6cqi, 30px); margin-top: 46px; border: 0; }
   .planche::before { top: 250px; width: 148%; height: 1040px; }
+  .ecran__pose { max-width: none; }
   .ecran figcaption { grid-column: auto; }
-  .ecran .telephone { padding: 6px; border-radius: 30px; }
+  .ecran .telephone { max-width: none; padding: 6px; border-radius: 30px; }
   .ecran .telephone__ecran { border-radius: 25px; }
   .ecran .exemple { padding-block: 6px 7px; font-size: 0.8125rem; font-stretch: 100%; }
   .prise--ecran { height: 100%; grid-template-columns: minmax(0, 1fr) 14px; grid-template-rows: auto 1fr auto; align-items: start; border-block: 1.5px solid; }
@@ -269,6 +272,8 @@
   .logo--icone { grid-template-columns: minmax(0, 1fr); }
   .icone { width: 6.5rem; margin-bottom: 14px; }
   .planche { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ecran__pose { max-width: none; }
+  .ecran .exemple { width: fit-content; max-width: 100%; padding-inline: 8px; font-size: min(0.75rem, 6cqi); }
   .prise, .film__texte summary { grid-template-columns: minmax(0, 1fr) 14px; }
   .prise small { grid-area: auto / 1; text-align: left; }
   .prise--ecran small { grid-row: 3; }
@@ -286,7 +291,6 @@
 }
 @container (max-width: 11rem) {
   .planche { grid-template-columns: minmax(0, 1fr); }
-  .ecran__pose { max-width: 6.5rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .kit a span { transition: opacity 0.16s ease-out, transform 0.16s ease-out; }

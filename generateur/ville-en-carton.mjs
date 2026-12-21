@@ -122,9 +122,10 @@ const numero = (n, { x, y, corps }, classe = '', langue = 'fr') => `<text${class
 // La photo de la ville : l’AVIF, puis le WebP. Elle est toujours décorative : les noms sont dans les liens posés dessus.
 const photo = ({ attributs = '' } = {}) => `<picture class="ville__photo"><source srcset="${PHOTO}.avif" type="image/avif"><img src="${PHOTO}.webp" width="900" height="744" alt=""${attributs}></picture>`;
 
-// La tranche d’une pièce soulevée : sa face, reprise plus bas, un ton de carton par couche.
+// La tranche d’une pièce soulevée : sa face, reprise plus bas, un ton de carton par couche. pas : la descente de chaque couche ; sans
+// lui, paris.css la dit (la même pour les vingt pièces du plan).
 const TRANCHE = 6;
-const tranche = (id, pas) => Array.from({ length: TRANCHE }, (_, i) => `<use href="#${id}" y="${un((TRANCHE - i) * pas)}"/>`).join('');
+const tranche = (id, pas) => Array.from({ length: TRANCHE }, (_, i) => `<use href="#${id}"${pas ? ` y="${un((TRANCHE - i) * pas)}"` : ''}/>`).join('');
 
 // Le plan qu’on touche : chaque arrondissement est un lien, dans l’ordre du 1er au 20e ; sous le doigt, la souris ou le clavier,
 // sa pièce se soulève et la phrase de sa page s’écrit sous la ville (phrase : « Où regarder le match dans le {arr} »). adresse(n) :
@@ -136,9 +137,15 @@ export const villeATOucher = ({ adresse, bars = () => 0, legende, phrase, invite
   const pieces = NUMEROS.map((n) => {
     const { haut, piece } = CARTON.arrondissements[n];
     const combien = bars(n);
+<<<<<<< HEAD
     const place = PLACES_SUR_LE_PLAN[langue](n);
     const dit = phraseDe(n, combien);
     return `<a href="${adresse(n)}"${combien ? ' class="est-allume"' : ''} aria-label="${e(dit)}"><path class="trou" d="${piece}"/><use class="ombre" href="#h${n}"/><g class="leve"><g class="corps"><g class="tranche">${tranche(`h${n}`, 3.2)}</g><g class="face"><path id="h${n}" d="${haut}"/></g></g>${numero(n, place, '', langue)}</g><text class="dit" x="${LARGEUR / 2}" y="${HAUTEUR - 6}" font-size="31">${e(dit)}</text></a>`;
+=======
+    const place = placeSurLePlan(n);
+    const dit = `${phrase.replace('{arr}', nomDe(n))}${combien ? ` · ${accorder(combien, 'bar')}` : ''}`;
+    return `<a href="${adresse(n)}"${combien ? ' class="est-allume"' : ''} aria-label="${e(dit)}"><path class="trou" d="${piece}"/><use class="ombre" href="#h${n}"/><g class="leve"><g class="corps"><g class="tranche">${tranche(`h${n}`)}</g><g class="face"><path id="h${n}" d="${haut}"/></g></g>${numero(n, place)}</g><text class="dit" x="${LARGEUR / 2}" y="${HAUTEUR - 6}" font-size="31">${e(dit)}</text></a>`;
+>>>>>>> b3/villes
   });
   return `<div class="ville${NUMEROS.some((n) => bars(n)) ? ' ville--allumee' : ''}" role="group" aria-label="${e(legende)}">
 ${photo({ attributs: ' fetchpriority="high"' })}

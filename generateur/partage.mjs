@@ -259,6 +259,18 @@ export const verreDeLaCarte = (verre, x, y, cote) => verre
 
 export const cheminDeLImage = (cheminDeLaPage) => `${cheminDeLaPage}${NOM_DU_FICHIER}`;
 // Le seul script d’une page générée (hors données structurées) : un fichier du site, permis par sa politique de sécurité.
+// Ce que fait /partage.js (sa raison est écrite ici, pas dans le fichier que chaque visiteur télécharge) :
+// - le bloc « Partager » des pages des matchs, des villes et des bars a toujours deux rangées, de la même taille avant et après le script,
+//   à toute taille de texte : chaque rangée garde ses deux possibles, l’un caché mais à sa place (regarder.css). Rien ne bouge quand il
+//   arrive après le premier affichage. La première : le bouton « Partager » du téléphone (navigator.share) quand il existe, sinon
+//   « Envoyer sur WhatsApp » (sans script aussi) ; fermé sans partager, il ne dit rien ; refusé par le navigateur, WhatsApp prend sa
+//   place. La seconde : « Copier le lien » quand le navigateur sait copier, sinon l’adresse de la page en lien (sans script aussi) ; une
+//   copie refusée (permission, page en arrière-plan) ramène le lien, et la réponse est lue par les lecteurs d’écran ;
+// - un match à venir part avec sa question (data-message) : « On le regarde où ? Lens – PSG, dimanche 3 janvier à 20:45. » L’adresse
+//   partagée est l’adresse canonique de la page, telle quelle, sans aucun paramètre ; rien n’est envoyé ailleurs, rien n’est gardé ;
+// - « Imprimer l’affiche de ce match » (la page d’un match) : l’affiche seule, sur une feuille (deux-encres.css) ;
+// - il écoute le toucher sans rien en faire : sur iPhone, « :active » ne répond sous le doigt qu’à cette condition, et la pièce de Paris
+//   (paris.css) se soulève dès qu’on la touche, pas seulement quand on la lâche.
 export const SCRIPT_DU_PARTAGE = '<script src="/partage.js" defer></script>';
 export const adresseDeLImage = (cheminDeLaPage) => `${adresseDe(cheminDeLaPage)}${NOM_DU_FICHIER}`;
 // L’empreinte d’une image : celle de son dessin (un SVG, ou les calques d’une affiche) et du rendu (sa signature : la

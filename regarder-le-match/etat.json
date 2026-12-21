@@ -1430,7 +1430,7 @@
   "/matchs/affiche/": {
    "type": "affiche",
    "cle": "affiche",
-   "empreinte": "QuFqX0XWK-GvrnkW4ceU1A",
+   "empreinte": "5ic7KykdVxkyk5hE0oe7MA",
    "change": "2026-12-21",
    "indexable": true,
    "bars": []
@@ -1453,14 +1453,14 @@
   "/matchs/affiche/story-apercu.png": {
    "type": "story",
    "cle": "affiche-apercu",
-   "empreinte": "I4SqcuuF7XAx1q27tyMvgw",
+   "empreinte": "RSd5e3SGpwslZL1ebV4_sQ",
    "change": "2026-12-21",
    "indexable": false
   },
   "/matchs/affiche/story.png": {
    "type": "story",
    "cle": "affiche",
-   "empreinte": "PwvP8WB-3bps_iiogdJXuw",
+   "empreinte": "X4pdZC1y6HSvHw9lJo-jSA",
    "change": "2026-12-21",
    "indexable": false
   },

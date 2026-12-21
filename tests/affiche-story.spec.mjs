@@ -2,7 +2,7 @@
 // (/matchs/affiche/), en image verticale de 1080 × 1920 pour Instagram, faite par le même robot, des mêmes données.
 // Gratuite pour tout bar, même sans Baromatch. Dessinée en SVG avec la police du site, rendue en PNG par le rendu des
 // images de partage (generateur/images), écrite à côté de l’affiche : matchs/affiche/story.png (l’image entière) et
-// matchs/affiche/story-apercu.png (270 × 480, celle que montre la page). Les 270 px du haut et les 340 px du bas
+// matchs/affiche/story-apercu.png (540 × 960, celle que montre la page, deux fois sa place). Les 270 px du haut et les 340 px du bas
 // restent vides : Instagram y pose ses boutons.
 // Le scénario inventé (tests/donnees/scenario.json), complété de matchs pour remplir la semaine (dont un reporté, un
 // annulé et une heure provisoire), lu à l’heure du vendredi 23 octobre 2026, 10 h à Paris.
@@ -236,17 +236,21 @@ test('1080 × 1920 : la nuit, la police du site seule, des couleurs de la marque
   const textes = textesDe(svg);
   expect(textes.length).toBeGreaterThan(10);
   for (const t of textes) expect(polices.has(t.famille), t.famille).toBe(true);
-  // Les couleurs : la nuit, le blanc de la marque, l’ambre (pour une seule chose : les dates).
+  // Les couleurs : la nuit et le blanc de la marque ; aucun ambre (21 décembre 2026 : les dates étaient ambre, un halo
+  // ambré montait du bas ; une image qu’un bar publie sous son nom ne porte pas l’action d’un visiteur).
   const couleurs = new Set([...svg.matchAll(/(?:fill|stroke|stop-color)="(#[0-9A-Fa-f]{3,8})"/g)].map((m) => m[1].toUpperCase()));
-  const permises = new Set(['#0A0B10', '#F7F7F9', '#FFB13D', '#FFFFFF']);
+  const permises = new Set(['#0A0B10', '#F7F7F9', '#FFFFFF']);
+  // (Le verre de la marque, lui, garde son ambre : c’est le logo.)
   // Le verre de la marque (cadre.verre) garde les siennes.
   for (const m of site.cadre.verre.matchAll(/(?:fill|stroke|stop-color)="(#[0-9A-Fa-f]{3,8})"/g)) permises.add(m[1].toUpperCase());
   // Les insignes des clubs ont leurs couleurs (leur dessin) ; le reste du dessin n’a que celles de la marque.
   const horsInsignes = svg.slice(0, svg.indexOf('<g class="story-insignes"')) + svg.slice(svg.search(/<svg x="[\d.]+" y="[\d.]+" width="44"/));
   const propres = new Set([...horsInsignes.matchAll(/(?:fill|stroke|stop-color)="(#[0-9A-Fa-f]{3,8})"/g)].map((m) => m[1].toUpperCase()));
   for (const c of propres) expect(permises.has(c), c).toBe(true);
-  expect(couleurs.has('#FFB13D')).toBe(true);
-  expect(textes.filter((t) => t.couleur.toUpperCase() === '#FFB13D').map((t) => t.contenu)).toEqual([expect.stringMatching(/^Du /)]);
+  expect(couleurs.size).toBeGreaterThan(3);
+  expect(svg).not.toContain('story-halo-bas');
+  expect(textes.filter((t) => t.couleur.toUpperCase() === '#FFB13D').map((t) => t.contenu)).toEqual([]);
+  expect(textes.find((t) => /^Du /.test(t.contenu))?.couleur.toUpperCase()).toBe('#F7F7F9');
   // La zone libre : chaque texte (sa ligne de base, moins ses jambages), chaque insigne.
   const [haut, bas] = [ZONE_LIBRE.haut, HAUTEUR_STORY - ZONE_LIBRE.bas];
   for (const t of textes) {
@@ -297,7 +301,7 @@ test('le même passage, deux fois : le même dessin, octet pour octet', async ()
 
 // ---------- Le fichier ----------
 
-test('construire écrit story.png (1080 × 1920) et story-apercu.png (270 × 480), opaques, légers, dans la liste blanche, hors du plan et de l’index', async () => {
+test('construire écrit story.png (1080 × 1920) et story-apercu.png (540 × 960), opaques, légers, dans la liste blanche, hors du plan et de l’index', async () => {
   expect(estPermis(CHEMIN_DE_LA_STORY.slice(1))).toBe(true);
   expect(estPermis(CHEMIN_DE_L_APERCU.slice(1))).toBe(true);
   expect(estPermis('bar/x/story.png')).toBe(false);
@@ -311,10 +315,11 @@ test('construire écrit story.png (1080 × 1920) et story-apercu.png (270 × 480
   const g = lirePng(entiere);
   expect([g.largeur, g.hauteur]).toEqual([1080, 1920]);
   const a = lirePng(apercu);
-  expect([a.largeur, a.hauteur]).toEqual([270, 480]);
-  // Léger : celle qu’on télécharge pèse moins de 400 Ko, celle que la page montre moins de 60 Ko.
+  expect([a.largeur, a.hauteur]).toEqual([540, 960]);
+  // Léger : celle qu’on télécharge pèse moins de 400 Ko, celle que la page montre moins de 100 Ko (deux fois sa place
+  // depuis le 21 décembre 2026 : 90 Ko, chargée tard ; 57 Ko à 270 × 480, floue sur un écran à deux points par pixel).
   expect(entiere.length).toBeLessThan(400 * 1024);
-  expect(apercu.length).toBeLessThan(60 * 1024);
+  expect(apercu.length).toBeLessThan(100 * 1024);
   expect(POIDS_MAX).toBeGreaterThan(0);
   // L’état la connaît, hors index et hors plan du site.
   expect(resultat.etat.pages[CHEMIN_DE_LA_STORY]).toMatchObject({ type: 'story', cle: 'affiche', indexable: false });
@@ -372,7 +377,7 @@ test('la page de l’affiche montre la story : son aperçu à ses dimensions, so
   const section = /<section class="regarder-section affiche-story" aria-labelledby="titre-story" id="story">[\s\S]*?<\/section>/.exec(p.contenu)?.[0];
   expect(section).toBeTruthy();
   expect(section).toContain('<h2 id="titre-story">Pour ta story Instagram</h2>');
-  expect(section).toMatch(/<img class="affiche-story__image" src="\/matchs\/affiche\/story-apercu\.png\?v=[\w-]{10}" width="270" height="480" loading="lazy" decoding="async" alt="[^"]+">/);
+  expect(section).toMatch(/<img class="affiche-story__image" src="\/matchs\/affiche\/story-apercu\.png\?v=[\w-]{10}" width="540" height="960" loading="lazy" decoding="async" alt="[^"]+">/);
   expect(section).toMatch(/<a class="affiche-story__telecharger" href="\/matchs\/affiche\/story\.png\?v=[\w-]{10}" download="baromatch-affiche-de-la-semaine-story\.png">Télécharger l’image/);
   expect(section).toContain('même sans Baromatch');
   // L’image ne dit pas ce qu’un bar diffuse : la note le dit.
@@ -450,8 +455,8 @@ test.describe('dans le navigateur', () => {
       await expect(section.locator('h2')).toHaveText('Pour ta story Instagram');
       const image = section.locator('img');
       await expect(image).toBeVisible();
-      await expect.poll(() => image.evaluate((i) => i.complete && i.naturalWidth)).toBe(270);
-      expect(await image.evaluate((i) => i.naturalHeight)).toBe(480);
+      await expect.poll(() => image.evaluate((i) => i.complete && i.naturalWidth)).toBe(540);
+      expect(await image.evaluate((i) => i.naturalHeight)).toBe(960);
       const lien = section.getByRole('link', { name: /Télécharger l’image/ });
       const boite = await lien.boundingBox();
       expect(boite.height).toBeGreaterThanOrEqual(44);

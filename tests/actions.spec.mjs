@@ -320,8 +320,9 @@ test.describe('« Vérifications » : les tests du site sur GitHub', () => {
     expect(sansCommentaires).toMatch(/\npermissions:\n  contents: read\n\n/);
     expect(sansCommentaires.match(/permissions:/g)).toHaveLength(1);
     expect(sansCommentaires).not.toMatch(/secrets\.|github\.token|_TOKEN|JETON/);
-    // La seule expression : le nom de la branche, pour arrêter les vérifications d’un envoi remplacé.
-    expect([...sansCommentaires.matchAll(/\$\{\{([^}]*)\}\}/g)].map((m) => m[1].trim())).toEqual(['github.ref']);
+    // Les deux seules expressions : le nom de la branche, pour arrêter les vérifications d’un envoi remplacé, et le
+    // numéro de la part que chaque machine prend.
+    expect([...sansCommentaires.matchAll(/\$\{\{([^}]*)\}\}/g)].map((m) => m[1].trim())).toEqual(['github.ref', 'matrix.part']);
     expect(sansCommentaires).toContain('\nconcurrency:\n  group: verifications-${{ github.ref }}\n  cancel-in-progress: true\n');
     expect(sansCommentaires).toMatch(/ {6}- uses: actions\/checkout@v7\n {8}with:\n {10}persist-credentials: false\n/);
   });
@@ -336,8 +337,12 @@ test.describe('« Vérifications » : les tests du site sur GitHub', () => {
       'npm ci --ignore-scripts --no-audit --no-fund',
       'npx playwright install --with-deps chromium',
       'mkdir -p ~/paquets-ffmpeg/partial && sudo apt-get install -y --no-install-recommends -o Dir::Cache::Archives="$HOME/paquets-ffmpeg" ffmpeg',
-      'npx playwright test',
+      'npx playwright test --shard=${{ matrix.part }}/6',
     ]);
+    // Aucun test perdu entre deux machines : les parts vont de 1 à N, et chacune prend un N-ième de la suite.
+    const parts = JSON.parse(travaux.match(/\n {4}strategy:\n {6}fail-fast: false\n {6}matrix:\n {8}part: (\[[\d, ]+\])\n/)[1]);
+    const enCombien = Number(travaux.match(/--shard=\$\{\{ matrix\.part \}\}\/(\d+)/)[1]);
+    expect(parts).toEqual(Array.from({ length: enCombien }, (_, i) => i + 1));
     // Aucun test sauté faute d’outil : chaque « test.skip » des vérifications attend un outil que l’Action installe.
     const sautes = readdirSync(path.join(racine, 'tests')).filter((f) => f.endsWith('.spec.mjs'))
       .flatMap((f) => [...readFileSync(path.join(racine, 'tests', f), 'utf8').matchAll(/test\.skip\(([^,]+),/g)].map((m) => `${f} ${m[1].trim()}`));

@@ -121,13 +121,15 @@ test('un club que l’état garde, sans match : sa page reste 120 jours après s
   expect(pages.get('recent-fc').dernierMatch).toBe(Date.parse(jours(119)));
 });
 
-test('aujourd’hui, sans aucun bar publié : les huit clubs de la liste dans l’index, les autres hors de l’index, et tous disent « quand »', () => {
+test('aujourd’hui, sans aucun bar publié : les huit clubs de la liste dans l’index, les autres hors de l’index, et tous disent quand', () => {
   const clubs = capture.pages.filter((p) => p.type === 'club');
   for (const p of clubs) {
     const suivi = SUIVIS.includes(p.cle);
     expect(p.indexable, p.chemin).toBe(suivi);
     expect(robotsDe(p), p.chemin).toBe(suivi ? 'max-image-preview:large' : 'noindex');
-    expect(p.titre, p.chemin).toMatch(/: quand (?:les regarder|regarder ses matchs)/);
+    // Les huit : « Prochain match du PSG : date et heure (heure de Paris) », ce qu’on cherche et ce que la page donne
+    // (21 décembre 2026) ; les autres : « quand les regarder ». Jamais « où » sans un vrai bar.
+    expect(p.titre, p.chemin).toMatch(suivi ? /^Prochain match (?:du |de l’|de )\S.* : date et heure \(heure de Paris\)$/ : /: quand (?:les regarder|regarder ses matchs)/);
     expect(p.contenu, p.chemin).toContain('Pas encore de bar sur Baromatch');
     // Préviens-moi et « Tu tiens un bar ? » : la liste d’attente de l’accueil et le formulaire des bars.
     expect(p.contenu, p.chemin).toContain('href="/#attente"');

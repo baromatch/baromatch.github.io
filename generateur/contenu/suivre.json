@@ -121,6 +121,7 @@
   "prochainCompetition": "Le prochain : {match}, {quand}.",
   "clubDeLaCompetition": "{n} en {nom}",
   "titreSansBar": "Matchs {de} : quand les regarder",
+  "titreProchain": "Prochain match {de} : date et heure (heure de Paris)",
   "titreCompetitionSansBar": "{competition} : quand regarder les matchs",
   "villeSansBar": "Ce qu’il faut savoir pour regarder le match à {ville} :"
 }

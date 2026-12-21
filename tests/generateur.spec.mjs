@@ -775,9 +775,10 @@ test.describe('les pages', () => {
     expect(lilleLens.titre).toBe('Lille – Lens, lundi 26 octobre — Baromatch');
     expect(lilleLens.contenu).toContain('<h1 class="regarder-titre">Lille – Lens</h1>');
     expect(lilleLens.contenu).toContain(`https://wa.me/?text=${encodeURIComponent(`${lilleLens.titre} https://baromatch.fr${lilleLens.chemin}`)}`);
-    // Les pages des clubs et des compétitions, sans bar : « quand les regarder » ; les liens vers elles depuis les pages
+    // Les pages des clubs et des compétitions, sans bar : le prochain match et son heure pour un club de la liste,
+    // « quand les regarder » pour les autres ; les liens vers elles depuis les pages
     // des matchs, « Les matchs du PSG », sans « et où les voir » (et le test d’après, avec des bars).
-    expect(de('/matchs/club/psg/').titre).toBe('Matchs du PSG : quand les regarder — Baromatch');
+    expect(de('/matchs/club/psg/').titre).toBe('Prochain match du PSG : date et heure (heure de Paris)');
     expect(lilleLens.contenu).toContain('<a href="/matchs/club/lille/">Les matchs de Lille</a>');
     // Un soir sans match : le bloc du soir de la semaine ne mène pas à « Les matchs de ce soir ».
     const jeudi = await construireEnMemoire({ source: `capture:${CAPTURE}`, maintenant: ENREGISTREMENT, racine, contenu: chargerLeContenu(racine) });

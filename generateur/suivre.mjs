@@ -193,7 +193,9 @@ ${guide}  <p>${e(t.chaine)}</p>
     const indexable = club.suivi && joues.length >= MATCHS_POUR_L_INDEX;
     // « à Paris » seulement avec un vrai bar de Paris ; des bars d’ailleurs seulement : « dans un bar ».
     const aParis = soirees.some((s) => s.bar.ville.cle === 'paris');
-    const h1 = remplir(soirees.length ? (aParis ? t.titreParis : t.titre) : t.titreSansBar, { de: club.de });
+    // Un club suivi, dans l’index, sans bar : le titre dit ce qu’on cherche et ce que la page donne, « Prochain match du
+    // PSG : date et heure (heure de Paris) » (21 décembre 2026) ; jamais « où » sans un vrai bar.
+    const h1 = remplir(soirees.length ? (aParis ? t.titreParis : t.titre) : (indexable ? t.titreProchain : t.titreSansBar), { de: club.de });
     // Un nom très long (« Real Racing Club de Santander ») : le titre de la page prend la forme courte, puis le nom seul.
     const titrePage = [titreDe(h1), titreDe(remplir(soirees.length ? t.titreCourt : t.titreCourtSansBar, { nom: court })), titreDe(court)]
       .find((x) => x.length <= TITRE_MAX) ?? `${court.slice(0, TITRE_MAX - 1).trimEnd()}…`;

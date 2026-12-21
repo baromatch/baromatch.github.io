@@ -121,7 +121,7 @@ test('aujourd’hui, sans aucun bar publié : indexable avec des matchs à venir
   for (const chemin of CHEMINS) {
     const p = pageDe(capture, chemin);
     expect(p.indexable, chemin).toBe(true);
-    // Ni bar, ni « où » : « Matchs du PSG : quand les regarder », « Ligue 1 : quand regarder les matchs ».
+    // Ni bar, ni « où » : « Prochain match du PSG : date et heure (heure de Paris) », « Ligue 1 : quand regarder les matchs ».
     expect(`${p.titre} · ${p.contenu.match(/<h1[^>]*>([^<]*)/)[1]}`, chemin).not.toMatch(/(?<!\p{L})bars?(?!\p{L})|diffus|(?<!\p{L})où(?!\p{L})/iu);
     // La page le dit une fois, juste sous sa tête, avant ses matchs : « Pas encore de bar sur Baromatch », ce que la
     // page attend, l’appel des fans et une ligne pour les bars. Aucune ligne de match ne le répète, et la section des
@@ -182,8 +182,10 @@ test('des titres, des descriptions et des h1 tous différents, aux bonnes longue
 });
 
 test('aujourd’hui, sans aucun bar publié : les titres des clubs et des compétitions, et les liens des pages des matchs', () => {
-  expect(pageDe(capture, '/matchs/club/psg/').titre).toBe('Matchs du PSG : quand les regarder — Baromatch');
-  expect(pageDe(capture, '/matchs/club/om/').contenu).toContain(fine('<h1 class="regarder-titre">Matchs de l’OM : quand les regarder</h1>'));
+  expect(pageDe(capture, '/matchs/club/psg/').titre).toBe('Prochain match du PSG : date et heure (heure de Paris)');
+  expect(pageDe(capture, '/matchs/club/om/').contenu).toContain(fine('<h1 class="regarder-titre">Prochain match de l’OM : date et heure (heure de Paris)</h1>'));
+  // Hors de la liste, même avec ses matchs : « quand les regarder ».
+  expect(pageDe(capture, '/matchs/club/arsenal/').titre).toBe('Matchs d’Arsenal : quand les regarder — Baromatch');
   expect(pageDe(capture, '/matchs/competition/ligue-1/').titre).toBe('Ligue 1 : quand regarder les matchs — Baromatch');
   const match = pageDe(capture, '/matchs/psg-barca-2026-10-20/');
   expect(match.contenu).toContain('<a href="/matchs/club/psg/">Les matchs du PSG</a>');

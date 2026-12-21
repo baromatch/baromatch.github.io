@@ -152,12 +152,12 @@ test.describe('the head, and the two languages', () => {
     expect(nouveauPlan(avecGuide, { pages: {} })).not.toContain('/en/premier-league/');
   });
 
-  test('a hand-written page: its frame is the generator’s (French header and footer, with the English line), and the audience measurement reaches it', () => {
+  test('a hand-written page: its frame is the generator’s, in English, with the line that says the rest is in French, and the audience measurement reaches it', () => {
     expect(pagesEcritesALaMain(racine)).toContain(FICHIER);
     expect(PAGES_DU_CADRE.find((p) => p.fichier === FICHIER)).toEqual({ fichier: FICHIER, chemin: PAGE, action: false, langue: 'en' });
-    expect(SOURCE).toContain('<header class="entete page" lang="fr">');
-    expect(SOURCE).toContain('<footer class="pied page" lang="fr">');
-    expect(SOURCE).toContain('<p class="pied__langue" lang="en">The rest of baromatch.fr is in French.</p>');
+    expect(SOURCE).toContain('<header class="entete page">');
+    expect(SOURCE).toContain('<footer class="pied page">');
+    expect(SOURCE).toContain('<p class="pied__langue">The rest of baromatch.fr is in French.</p>');
     for (const repere of ['<!-- entete:debut -->', '<!-- entete:fin -->', '<!-- pied:debut -->', '<!-- pied:fin -->']) expect(SOURCE.split(repere).length - 1, repere).toBe(1);
   });
 });
@@ -393,7 +393,7 @@ test.describe('what the page says', () => {
     for (const mot of ['happy hour', 'verre offert', 'tournée', 'free drink', 'cheers']) expect(SOURCE.toLowerCase()).not.toContain(mot);
   });
 
-  test('every French word is in a French element: the header, the footer, the links and quotes to the French pages carry lang="fr"; the rest of the page is English', async ({ page }) => {
+  test('every French word is in a French element (the links and quotes to the French pages carry lang="fr"); the rest of the page, its header and its footer included, is English', async ({ page }) => {
     await page.goto(PAGE);
     const francaisHorsDeSaLangue = await page.evaluate(() => {
       const mots = /\b(?:les|des|pour|nous|une|est|que|avec|dans|sur|ton|tes|votre|bars?\s+que)\b/i;
@@ -407,8 +407,8 @@ test.describe('what the page says', () => {
       return trouves;
     });
     expect(francaisHorsDeSaLangue).toEqual([]);
-    expect(await page.locator('header.entete').getAttribute('lang')).toBe('fr');
-    expect(await page.locator('footer.pied').getAttribute('lang')).toBe('fr');
+    expect(await page.locator('header.entete').getAttribute('lang')).toBeNull();
+    expect(await page.locator('footer.pied').getAttribute('lang')).toBeNull();
   });
 
   test('the room draws each place once: 23 arrived, 7 held, 18 walk-ins, 5 still open on Baromatch, 27 for the rest of the room; its label names each kind, and so does the key', async ({ page }) => {

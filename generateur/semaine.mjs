@@ -81,7 +81,7 @@ const pile = ({ jour, matchs, adresse, nom, textes: t }) => {
   const [premier] = joues;
   const compte = joues.length ? accorder(joues.length, 'match', 'matchs') : matchs.length ? t.statuts[matchs[0].statut] : t.pasDeMatch;
   const dit = premier ? remplir(joues.length > 1 ? t.dit : t.ditUn, { jour: jourDit, matchs: compte, match: nomCourt(premier), heure: premier.heureConfirmee ? ` à ${heureDeParis(premier.debut)}` : '' }) : `${jourDit}, ${compte}`;
-  const dedans = `<span class="pile__carton" aria-hidden="true">${cartons.join('') || `<span class="pile__marque">${e(compte)}</span>`}</span><span class="visuellement-cache">${e(dit)}</span><span class="pile__jour" aria-hidden="true">${e(nom)}${cartons.length ? `<small>${e(compte)}</small>` : ''}</span>`;
+  const dedans = `<span class="pile__carton" aria-hidden="true">${cartons.join('') || `<span class="pile__marque">${e(compte)}</span>`}</span><span class="visuellement-cache">${e(dit)}</span><span class="pile__jour${nom.length > 9 ? ' pile__jour--long' : ''}" aria-hidden="true">${e(nom)}${cartons.length ? `<small>${e(compte)}</small>` : ''}</span>`;
   const classe = `pile${cartons.length > 4 ? ` tas${cartons.length}` : ''}${cartons.length ? '' : ' pile--vide'}`;
   return `<li>${adresse && matchs.length ? `<a class="${classe}" href="${adresse}">${dedans}</a>` : `<span class="${classe}">${dedans}</span>`}</li>`;
 };
@@ -115,8 +115,9 @@ export const lignesDuJour = (matchs, ligneDe) => rangs(matchs.map((m, i) => {
   const ligne = ligneDe(m).replace(/(<span class="regarder-matchs__nom">)([^<]*?) – ([^<]*)/, (_, avant, a, b) => `${avant}${dUnBloc(a)}\u00a0– ${dUnBloc(b)}`);
   return meme ? ligne.replace('<li>', '<li class="meme-heure">') : ligne;
 }));
-// Un match commencé le dit au-dessus de son heure : « Commencé à 21:00 ». mots : « commencé à », ou « commencé hier à ».
-export const depuisSonDebut = (ligne, mots) => ligne.replace(/<time class="rang__quand"([^>]*)>/, (_, reste) => `<time class="rang__quand rang__quand--depuis"${reste}><span>${e(capitale(mots))}</span> `);
+// Un match commencé le dit au-dessus de son heure : « Commencé à 21:00 ». mots : « commencé à », ou « commencé hier à » ; jusque : les
+// attributs qui disent jusqu’à quand c’est vrai, et ce qui le remplace (places.js).
+export const depuisSonDebut = (ligne, mots, jusque = '') => ligne.replace(/<time class="rang__quand"([^>]*)>/, (_, reste) => `<time class="rang__quand rang__quand--depuis"${reste}><span${jusque}>${e(capitale(mots))}</span> `);
 // Une section écrite par gabarits.mjs (« Pas encore de bar », « Comment ça marche »), composée en chapitre du programme.
 export const enChapitre = (section) => section.replace('<section class="regarder-section', '<section class="chap regarder-section');
 // La même, à l’ordinateur : son titre à gauche, tout le reste à droite (carton.css, .chap--large).

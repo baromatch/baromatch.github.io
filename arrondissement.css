@@ -62,7 +62,7 @@
 .p-arrondissement .scene__mots { container-type: inline-size; }
 @container (max-width: 15rem) { .prochain { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 719.98px) and (max-height: 830px) {
-  .p-arrondissement .objet { min-height: 164px; }
+  .p-arrondissement .objet { min-height: 158px; }
 }
 @media (min-width: 900px) {
   .p-arrondissement .scene__fixe > .objet { align-self: stretch; justify-self: stretch; }

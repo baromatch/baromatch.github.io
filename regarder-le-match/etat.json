@@ -210,7 +210,7 @@
   "/ce-soir/": {
    "type": "ce-soir",
    "cle": "ce-soir",
-   "empreinte": "nJWZRU5e8n2dPYleKBLjXQ",
+   "empreinte": "RocrEutjINviWyjJDkK7jA",
    "change": "2026-12-21",
    "indexable": false,
    "bars": []
@@ -458,8 +458,8 @@
    "type": "match-en",
    "cle": "chelsea-aston-villa-2026-12-21",
    "date": "2026-12-21T20:00:00.000Z",
-   "empreinte": "2A77UgdghorFYJz2r0THcw",
-   "change": "2026-12-20",
+   "empreinte": "w4LdMPIR_VP10_jkc2OWrA",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": []
   },
@@ -922,15 +922,6 @@
    "indexable": false,
    "bars": []
   },
-  "/en/matches/newcastle-arsenal-2026-11-21/": {
-   "type": "match-en",
-   "cle": "newcastle-arsenal-2026-11-21",
-   "date": "2026-11-21T17:30:00.000Z",
-   "empreinte": "mbjaR5n_Z-amQz_3ttao3A",
-   "change": "2026-12-20",
-   "indexable": false,
-   "bars": []
-  },
   "/en/matches/newcastle-man-city-2026-12-26/": {
    "type": "match-en",
    "cle": "newcastle-man-city-2026-12-26",
@@ -945,15 +936,6 @@
    "cle": "newcastle-nottingham-forest-2026-12-30",
    "date": "2026-12-30T19:30:00.000Z",
    "empreinte": "rczjmUtAp9RQZAdm3gIvew",
-   "change": "2026-12-20",
-   "indexable": false,
-   "bars": []
-  },
-  "/en/matches/nice-psg-2026-11-21/": {
-   "type": "match-en",
-   "cle": "nice-psg-2026-11-21",
-   "date": "2026-11-21T16:15:00.000Z",
-   "empreinte": "PF8g5vmDw4-hdDhK-kbByg",
    "change": "2026-12-20",
    "indexable": false,
    "bars": []
@@ -1212,7 +1194,7 @@
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "W5p2WTPgrlVN4Heb9xeGaw",
+   "empreinte": "xJ4HlQ-ajRU9tl-XX-b-jA",
    "change": "2026-12-21",
    "indexable": false,
    "bars": []
@@ -1960,8 +1942,8 @@
    "type": "match",
    "cle": "athletic-club-betis-2026-12-21",
    "date": "2026-12-21T20:00:00.000Z",
-   "empreinte": "0nWVeS6hh5S4NzflJL4Ltg",
-   "change": "2026-12-20",
+   "empreinte": "Hrl1D8pb5v3jSO-nlNOXlA",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -1985,13 +1967,6 @@
      "slug": "real-betis-balompie"
     }
    }
-  },
-  "/matchs/athletic-club-betis-2026-12-21/match.ics": {
-   "type": "evenement",
-   "cle": "athletic-club-betis-2026-12-21",
-   "empreinte": "d_KPNJcD8Vdn2eCqEfNQaw",
-   "change": "2026-12-08",
-   "indexable": false
   },
   "/matchs/athletic-club-betis-2026-12-21/partage.png": {
    "type": "partage",
@@ -2299,6 +2274,50 @@
      "slug": "como-1907"
     }
    }
+  },
+  "/matchs/betis-deportivo-alaves-2027-01-04/": {
+   "type": "match",
+   "cle": "betis-deportivo-alaves-2027-01-04",
+   "date": "2027-01-04T20:00:00.000Z",
+   "empreinte": "R2IHVBxIkcwkw5s1bzoILA",
+   "change": "2026-12-21",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "betis-deportivo-alaves-2027-01-04",
+    "ids": [
+     "cmxeoy1t4006yqxcbq3mpdydw"
+    ],
+    "debut": "2027-01-04T20:00:00.000Z",
+    "heureConfirmee": true,
+    "competition": "LaLiga",
+    "domicile": {
+     "cle": "betis",
+     "court": "Betis",
+     "nom": "Real Betis Balompié",
+     "slug": "real-betis-balompie"
+    },
+    "exterieur": {
+     "cle": "deportivo-alaves",
+     "court": "Deportivo Alavés",
+     "nom": "Deportivo Alavés",
+     "slug": "deportivo-alaves"
+    }
+   }
+  },
+  "/matchs/betis-deportivo-alaves-2027-01-04/match.ics": {
+   "type": "evenement",
+   "cle": "betis-deportivo-alaves-2027-01-04",
+   "empreinte": "MwXxJ8G3QTOCmM6Rq43_Cg",
+   "change": "2026-12-21",
+   "indexable": false
+  },
+  "/matchs/betis-deportivo-alaves-2027-01-04/partage.png": {
+   "type": "partage",
+   "cle": "betis-deportivo-alaves-2027-01-04",
+   "empreinte": "1CmM7ZFwAezJQbTJn1VtUA",
+   "change": "2026-12-21",
+   "indexable": false
   },
   "/matchs/betis-rayo-vallecano-2026-11-28/": {
    "type": "match",
@@ -3092,8 +3111,8 @@
    "type": "match",
    "cle": "chelsea-aston-villa-2026-12-21",
    "date": "2026-12-21T20:00:00.000Z",
-   "empreinte": "3T3-r-nBSpbx-GD-g0q3EQ",
-   "change": "2026-12-20",
+   "empreinte": "Jca-1--Ju7y4b75tGjM4Dg",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -3117,13 +3136,6 @@
      "slug": "aston-villa"
     }
    }
-  },
-  "/matchs/chelsea-aston-villa-2026-12-21/match.ics": {
-   "type": "evenement",
-   "cle": "chelsea-aston-villa-2026-12-21",
-   "empreinte": "zPXBxeu5UfLGVoVHM_nkrw",
-   "change": "2026-12-08",
-   "indexable": false
   },
   "/matchs/chelsea-aston-villa-2026-12-21/partage.png": {
    "type": "partage",
@@ -3277,8 +3289,8 @@
   "/matchs/club/aston-villa/": {
    "type": "club",
    "cle": "aston-villa",
-   "empreinte": "x0jrUMWo8-7rONY3KpR_9w",
-   "change": "2026-12-19",
+   "empreinte": "JGi0STtbQ3Ls33obfH3G2g",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -3319,8 +3331,8 @@
   "/matchs/club/athletic-club/": {
    "type": "club",
    "cle": "athletic-club",
-   "empreinte": "It9AUa8tgXGWNo6kcj_rFg",
-   "change": "2026-12-20",
+   "empreinte": "zQSeorrqCnQxvAcDmXC7HA",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -3403,8 +3415,8 @@
   "/matchs/club/betis/": {
    "type": "club",
    "cle": "betis",
-   "empreinte": "thkc7cbfRRwWBeb2Sk6u3Q",
-   "change": "2026-12-17",
+   "empreinte": "7-ZNb-WG0st5eferRz1T8Q",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -3571,8 +3583,8 @@
   "/matchs/club/chelsea/": {
    "type": "club",
    "cle": "chelsea",
-   "empreinte": "xrkrUoy7zzASojf5SRH6Kg",
-   "change": "2026-12-20",
+   "empreinte": "q8ne_xClNB5BpaaRUo67Uw",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -3627,8 +3639,8 @@
   "/matchs/club/deportivo-alaves/": {
    "type": "club",
    "cle": "deportivo-alaves",
-   "empreinte": "FxU0UYTwaGiBtFq5MNsPBQ",
-   "change": "2026-12-20",
+   "empreinte": "NHoo38oMA0beCzCC_k5MIQ",
+   "change": "2026-12-21",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4915,7 +4927,7 @@
   "/matchs/competition/liga/": {
    "type": "competition",
    "cle": "liga",
-   "empreinte": "aAm90gS-i9JJbyUxiyUqqA",
+   "empreinte": "Kk5di_sxlOFSLm3GifHeDg",
    "change": "2026-12-21",
    "indexable": true,
    "bars": []
@@ -4955,8 +4967,8 @@
   "/matchs/competition/premier-league/": {
    "type": "competition",
    "cle": "premier-league",
-   "empreinte": "MIwGEFEiwHkHQ0YyoECOow",
-   "change": "2026-12-20",
+   "empreinte": "brN3E2h4OOKddiliV000Eg",
+   "change": "2026-12-21",
    "indexable": true,
    "bars": []
   },
@@ -7394,36 +7406,6 @@
    "change": "2026-12-20",
    "indexable": false
   },
-  "/matchs/lens-toulouse-2026-11-21/": {
-   "type": "match",
-   "cle": "lens-toulouse-2026-11-21",
-   "date": "2026-11-21T19:45:00.000Z",
-   "empreinte": "W1VJgcgF64ZEf2cgP9JmTw",
-   "change": "2026-12-21",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "lens-toulouse-2026-11-21",
-    "ids": [
-     "cmvxramzy000ez71oqrr7wwe7"
-    ],
-    "debut": "2026-11-21T19:45:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Ligue 1",
-    "domicile": {
-     "cle": "lens",
-     "court": "Lens",
-     "nom": "RC Lens",
-     "slug": "rc-lens"
-    },
-    "exterieur": {
-     "cle": "toulouse",
-     "court": "Toulouse",
-     "nom": "Toulouse FC",
-     "slug": "toulouse-fc"
-    }
-   }
-  },
   "/matchs/levante-deportivo-alaves-2026-12-12/": {
    "type": "match",
    "cle": "levante-deportivo-alaves-2026-12-12",
@@ -7615,36 +7597,6 @@
      "court": "Bayern",
      "nom": "FC Bayern München",
      "slug": "fc-bayern-munchen"
-    }
-   }
-  },
-  "/matchs/lille-ol-2026-11-21/": {
-   "type": "match",
-   "cle": "lille-ol-2026-11-21",
-   "date": "2026-11-21T19:45:00.000Z",
-   "empreinte": "aedwEo2olkRAkCYg3ADlLg",
-   "change": "2026-12-20",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "lille-ol-2026-11-21",
-    "ids": [
-     "cmvxramzf000cz71o8hckykfg"
-    ],
-    "debut": "2026-11-21T19:45:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Ligue 1",
-    "domicile": {
-     "cle": "lille",
-     "court": "Lille",
-     "nom": "LOSC Lille",
-     "slug": "losc-lille"
-    },
-    "exterieur": {
-     "cle": "ol",
-     "court": "OL",
-     "nom": "Olympique Lyonnais",
-     "slug": "olympique-lyonnais"
     }
    }
   },
@@ -8376,36 +8328,6 @@
     }
    }
   },
-  "/matchs/monaco-auxerre-2026-11-21/": {
-   "type": "match",
-   "cle": "monaco-auxerre-2026-11-21",
-   "date": "2026-11-21T19:45:00.000Z",
-   "empreinte": "epr7X-UVKzyLghrZ2Sxeug",
-   "change": "2026-12-20",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "monaco-auxerre-2026-11-21",
-    "ids": [
-     "cmvxran0i000gz71oxtgnghl3"
-    ],
-    "debut": "2026-11-21T19:45:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Ligue 1",
-    "domicile": {
-     "cle": "monaco",
-     "court": "Monaco",
-     "nom": "AS Monaco",
-     "slug": "as-monaco"
-    },
-    "exterieur": {
-     "cle": "auxerre",
-     "court": "Auxerre",
-     "nom": "AJ Auxerre",
-     "slug": "aj-auxerre"
-    }
-   }
-  },
   "/matchs/monaco-lincoln-red-imps-2026-12-17/": {
    "type": "match",
    "cle": "monaco-lincoln-red-imps-2026-12-17",
@@ -8614,36 +8536,6 @@
     }
    }
   },
-  "/matchs/newcastle-arsenal-2026-11-21/": {
-   "type": "match",
-   "cle": "newcastle-arsenal-2026-11-21",
-   "date": "2026-11-21T17:30:00.000Z",
-   "empreinte": "WVQOPixHsdRwoTmQNHpmZw",
-   "change": "2026-12-20",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "newcastle-arsenal-2026-11-21",
-    "ids": [
-     "cmvxramy7000az71on8akabwo"
-    ],
-    "debut": "2026-11-21T17:30:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Premier League",
-    "domicile": {
-     "cle": "newcastle",
-     "court": "Newcastle",
-     "nom": "Newcastle United FC",
-     "slug": "newcastle-united-fc"
-    },
-    "exterieur": {
-     "cle": "arsenal",
-     "court": "Arsenal",
-     "nom": "Arsenal FC",
-     "slug": "arsenal-fc"
-    }
-   }
-  },
   "/matchs/newcastle-man-city-2026-12-26/": {
    "type": "match",
    "cle": "newcastle-man-city-2026-12-26",
@@ -8759,36 +8651,6 @@
      "court": "Lens",
      "nom": "RC Lens",
      "slug": "rc-lens"
-    }
-   }
-  },
-  "/matchs/nice-psg-2026-11-21/": {
-   "type": "match",
-   "cle": "nice-psg-2026-11-21",
-   "date": "2026-11-21T16:15:00.000Z",
-   "empreinte": "3zAs0sw7zkWndGBeVgcOfw",
-   "change": "2026-12-20",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "nice-psg-2026-11-21",
-    "ids": [
-     "cmvxramxm0008z71o33w3iy6d"
-    ],
-    "debut": "2026-11-21T16:15:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Ligue 1",
-    "domicile": {
-     "cle": "nice",
-     "court": "Nice",
-     "nom": "OGC Nice",
-     "slug": "ogc-nice"
-    },
-    "exterieur": {
-     "cle": "psg",
-     "court": "PSG",
-     "nom": "Paris Saint-Germain",
-     "slug": "paris-saint-germain"
     }
    }
   },
@@ -10644,36 +10506,6 @@
     }
    }
   },
-  "/matchs/strasbourg-brest-2026-11-21/": {
-   "type": "match",
-   "cle": "strasbourg-brest-2026-11-21",
-   "date": "2026-11-21T19:45:00.000Z",
-   "empreinte": "ISrcAoW7ts7wwU1_nw4WpA",
-   "change": "2026-12-19",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "strasbourg-brest-2026-11-21",
-    "ids": [
-     "cmvxran11000iz71ob27rygpq"
-    ],
-    "debut": "2026-11-21T19:45:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Ligue 1",
-    "domicile": {
-     "cle": "strasbourg",
-     "court": "Strasbourg",
-     "nom": "RC Strasbourg Alsace",
-     "slug": "rc-strasbourg-alsace"
-    },
-    "exterieur": {
-     "cle": "brest",
-     "court": "Brest",
-     "nom": "Stade Brestois 29",
-     "slug": "stade-brestois-29"
-    }
-   }
-  },
   "/matchs/stuttgart-1-union-berlin-2026-12-12/": {
    "type": "match",
    "cle": "stuttgart-1-union-berlin-2026-12-12",
@@ -12251,50 +12083,6 @@
    "sequence": 1,
    "modifie": "2026-12-20T21:32:23Z"
   },
-  "cmxeoy1mb000nqxcb5zmklcaj@baromatch.fr": {
-   "ids": [
-    "cmxeoy1mb000nqxcb5zmklcaj"
-   ],
-   "slug": "chelsea-aston-villa-2026-12-21",
-   "debut": "2026-12-21T20:00:00.000Z",
-   "heureConfirmee": true,
-   "competition": "Premier League",
-   "domicile": {
-    "cle": "chelsea",
-    "court": "Chelsea",
-    "nom": "Chelsea FC"
-   },
-   "exterieur": {
-    "cle": "aston-villa",
-    "court": "Aston Villa",
-    "nom": "Aston Villa"
-   },
-   "empreinte": "EThFoKWuZqj3V5BPu6sZag",
-   "sequence": 0,
-   "modifie": "2026-12-08T18:16:00Z"
-  },
-  "cmxeoy1ro004mqxcbk6m8vc4u@baromatch.fr": {
-   "ids": [
-    "cmxeoy1ro004mqxcbk6m8vc4u"
-   ],
-   "slug": "athletic-club-betis-2026-12-21",
-   "debut": "2026-12-21T20:00:00.000Z",
-   "heureConfirmee": true,
-   "competition": "LaLiga",
-   "domicile": {
-    "cle": "athletic-club",
-    "court": "Athletic Club",
-    "nom": "Athletic Club"
-   },
-   "exterieur": {
-    "cle": "betis",
-    "court": "Betis",
-    "nom": "Real Betis Balompié"
-   },
-   "empreinte": "5cFvmDEadn8XmeZ--TD-zg",
-   "sequence": 0,
-   "modifie": "2026-12-08T18:16:00Z"
-  },
   "cmxeoy1rp004oqxcb55oz5kik@baromatch.fr": {
    "ids": [
     "cmxeoy1rp004oqxcb55oz5kik"
@@ -13197,6 +12985,28 @@
    "sequence": 0,
    "modifie": "2026-12-20T21:32:23Z"
   },
+  "cmxeoy1t4006yqxcbq3mpdydw@baromatch.fr": {
+   "ids": [
+    "cmxeoy1t4006yqxcbq3mpdydw"
+   ],
+   "slug": "betis-deportivo-alaves-2027-01-04",
+   "debut": "2027-01-04T20:00:00.000Z",
+   "heureConfirmee": true,
+   "competition": "LaLiga",
+   "domicile": {
+    "cle": "betis",
+    "court": "Betis",
+    "nom": "Real Betis Balompié"
+   },
+   "exterieur": {
+    "cle": "deportivo-alaves",
+    "court": "Deportivo Alavés",
+    "nom": "Deportivo Alavés"
+   },
+   "empreinte": "3m4WPhupslplKojuAY9F3w",
+   "sequence": 0,
+   "modifie": "2026-12-21T22:36:33Z"
+  },
   "cmxeoy1ui009aqxcbbzvvieor@baromatch.fr": {
    "ids": [
     "cmxeoy1ui009aqxcbbzvvieor"
@@ -14079,7 +13889,7 @@
   }
  },
  "accueil": {
-  "empreinte": "Yn1VWGaPZF7w1VXl7C513w",
+  "empreinte": "e74zFanP3KNT264Rrq9bJA",
   "change": "2026-12-21"
  }
 }

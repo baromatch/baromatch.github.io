@@ -9,7 +9,7 @@
 // Ce fichier écrit le corps des pages ; pages.mjs dit leurs titres, leur index et leurs données structurées.
 import { largeurDAffiche } from './ajuster.mjs';
 import { CHEMIN_AGENDA, TEXTES as TEXTES_AGENDA } from './agenda.mjs';
-import { lireLEtatDeLAppli, TEXTES_DE_L_APPLI, texteSelonLEtat } from './appli.mjs';
+import { APPLI_FERMEE, MAGASINS, TEXTES_DE_L_APPLI, texteSelonLEtat } from './appli.mjs';
 import { listeDAttente } from './attente.mjs';
 import { appel, carteDuBar, commentCaMarche, REPERE_DU_PARTAGE, statutDuMatch } from './gabarits.mjs';
 import { afficheDuMatch } from './deux-encres.mjs';
@@ -72,7 +72,11 @@ export const sousBockDeVille = (ville, clubs, { id }) => {
 
 // Où en est l’appli, en une ligne, la même que sur l’accueil (contenu/appli.json, selon marque.json).
 const ETAT_DE_L_APPLI = TEXTES_DE_L_APPLI.phrases.find((p) => p.nom === 'l’accueil : l’état, sous l’action');
-export const etatDeLAppli = (marque) => texteSelonLEtat(ETAT_DE_L_APPLI, lireLEtatDeLAppli(marque)).replace(/<[^>]*>/g, '');
+export const etatDeLAppli = ({ appli }) => {
+  const ouverts = appli?.ouverte ? MAGASINS.filter((m) => appli[m.cle]) : [];
+  const etat = ouverts.length ? { ouverte: true, cas: ouverts.length === 2 ? 'les deux' : ouverts[0].cle, liens: Object.fromEntries(ouverts.map((m) => [m.cle, appli[m.cle]])) } : APPLI_FERMEE;
+  return texteSelonLEtat(ETAT_DE_L_APPLI, etat).replace(/<[^>]*>/g, '');
+};
 // Les mots de la scène : ce qu’est Baromatch, ce qui est vrai aujourd’hui (aucun bar encore, ou combien), l’action de la page,
 // puis où en est l’appli. L’appli fermée, le seul bouton ambre mène à la liste d’attente de la page ; ouverte, les magasins.
 export const motsDeLaVille = ({ avant = '', phrase, verite = '', marque, textes, sansBar }) => `<div class="scene__mots page">
@@ -195,18 +199,18 @@ const enGrand = (paragraphe) => {
 };
 const leGuide = ({ ville, textes, quandCourt }) => {
   if (ville.guide) {
-    return `<section class="chap regarder-section regarder-guide recit" aria-labelledby="titre-guide">
+    return `<div class="chap recit"><section class="regarder-section regarder-guide" aria-labelledby="titre-guide">
 <h2 id="titre-guide">${e(ville.guide.titreGuide)}</h2>
 <p class="recit__accroche">${e(ville.guide.accroche)}</p>
 ${ville.guide.guide.map(enGrand).join('\n')}
-</section>`;
+</section></div>`;
   }
   // Une ville sans guide écrit : un paragraphe fait de ses vraies données (bars, quartiers, prochaine soirée).
   const [prochaine] = ville.soirees;
-  return `<section class="chap regarder-section regarder-guide recit" aria-labelledby="titre-guide">
+  return `<div class="chap recit"><section class="regarder-section regarder-guide" aria-labelledby="titre-guide">
 <h2 id="titre-guide">${e(remplir(textes.ville.titreSansGuide, { ville: ville.nom }))}</h2>
 <p>${e(ville.resume)} ${prochaine ? e(`${accorder(ville.soirees.length, 'soirée annoncée', 'soirées annoncées')}, la prochaine ${quandCourt(prochaine.match)} : ${prochaine.match.domicile.court} – ${prochaine.match.exterieur.court}, ${prochaine.bar.nom}.`) : e(textes.ville.sansSoiree)}</p>
-</section>`;
+</section></div>`;
 };
 const lesQuestions = (faq, textes) => `<section class="chap regarder-section regarder-faq" aria-labelledby="titre-faq">
 <h2 id="titre-faq">${e(textes.ville.titreFaq)}</h2>

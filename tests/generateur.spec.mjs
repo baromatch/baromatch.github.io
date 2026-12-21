@@ -934,7 +934,7 @@ test.describe('les pages', () => {
     expect(ligneDe(page('/matchs/'), '>PSG – Barça</a>')).not.toMatch(/Match reporté|Match annulé/);
     // « Les prochaines soirées à Paris » : le match, son statut, puis les bars qui l’avaient annoncé.
     const soirees = page('/regarder-le-match/paris/').split('id="titre-soirees"')[1].split('</section>')[0].split('<div class="rang rang--soir">');
-    const soireeDe = (nom) => soirees.find((l) => l.includes(`<span class="regarder-matchs__nom">${nom}</span>`));
+    const soireeDe = (nom) => soirees.find((l) => l.includes(`>${nom}</a>`));
     expect(soireeDe('PSG – OL')).toMatch(new RegExp(`20:45 · Ligue 1 · ${reporte}</small>[\\s\\S]*<a href="/bar/le-zinc-des-amis-paris-11/#soiree-psg-ol-2026-10-25">`));
     expect(soireeDe('Le Havre – PSG')).toMatch(new RegExp(` · ${annule}</small>[\\s\\S]*<a href="/bar/le-comptoir-du-canal-paris-10/`));
     expect(soireeDe('PSG – Barça')).not.toMatch(/Match reporté|Match annulé/);

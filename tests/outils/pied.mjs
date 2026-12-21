@@ -45,6 +45,40 @@ export const PIED = [
   ['/supprimer-mon-compte.html', 'Supprimer mon compte'],
 ];
 
+// Le même, sur une page en anglais (/en/) : ses pages en anglais d’abord, ses mots en anglais (22 décembre 2026).
+export const PIED_EN = [
+  ['/en/#attente', 'Notify me when the app opens in Paris'],
+  ['/en/for-bars/#proposer', 'Suggest your bar'],
+  ['/testeurs-android.html', 'Become an Android tester'],
+  ['/presse.html', 'Press and partnerships'],
+  ['mailto:contact@baromatch.fr', 'contact@baromatch.fr'],
+  ['https://x.com/baromatchapp', 'X: @baromatchapp'],
+  ['/en/', 'In Paris'],
+  ['/en/premier-league/', 'Premier League'],
+  ['/en/champions-league/', 'Champions League'],
+  ...PIED.filter(([href]) => href.startsWith('/matchs/club/')),
+  ['/matchs/competition/ligue-1/', 'Ligue 1'],
+  ['/matchs/competition/ligue-des-champions/', 'Champions League'],
+  ['/matchs/competition/ligue-europa/', 'Europa League'],
+  ['/matchs/competition/ligue-conference/', 'Conference League'],
+  ['/matchs/competition/premier-league/', 'Premier League'],
+  ['/matchs/competition/liga/', 'LaLiga'],
+  ['/matchs/competition/serie-a/', 'Serie A'],
+  ['/matchs/competition/bundesliga/', 'Bundesliga'],
+  ...PIED.filter(([href]) => /^\/regarder-le-match\/[a-z]+\/$/.test(href)),
+  ['/regarder-le-match/', 'All cities'],
+  ['/en/for-bars/', 'For bars'],
+  ['/a-propos.html', 'About'],
+  ['/presse.html', 'Press and partnerships'],
+  ['/comment-on-choisit-les-bars.html', 'How we choose bars'],
+  ['/trouver-un-bar-qui-diffuse-le-match.html', 'How to find a bar showing the match'],
+  ['/boutique.html', 'Shop'],
+  ['/mentions-legales.html', 'Legal notice'],
+  ['/cgu.html', 'App rules (terms)'],
+  ['/confidentialite.html', 'Privacy'],
+  ['/supprimer-mon-compte.html', 'Delete my account'],
+];
+
 // Les deux seuls liens ambre du pied de page.
 export const ACTIONS_DU_PIED = ['/#attente', '/pour-les-bars.html#proposer'];
 

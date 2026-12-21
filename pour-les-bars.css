@@ -124,7 +124,7 @@
   .outil__ecran--large { aspect-ratio: 1280 / 655; }
   .outil--porte .outil__mots { grid-area: 2 / 2; }
   .outil--console .outil__mots { grid-area: 2 / 3; }
-  .outil__bouton { white-space: nowrap; }
+  @container (min-width: 50rem) { .outil__bouton { white-space: nowrap; } }
   .outil--porte .outil__case { left: 45%; }
   .outil--console .outil__case { top: 330px; left: 80%; }
   .outil__demo { font-size: 0.8125rem; }
@@ -165,7 +165,7 @@
 .pour-bars .chap .chapo { color: var(--nuit); }
 .conditions__liste { display: grid; margin: 22px 0 0; padding: 0; list-style: none; border-bottom: 1.5px solid var(--nuit); }
 .conditions__liste li { padding: 16px 0 18px; border-top: 1.5px solid var(--nuit); }
-.conditions__liste h3 { margin: 0 0 6px; font-size: 1.75rem; font-weight: 800; font-variation-settings: "opsz" 48; line-height: 1.02; letter-spacing: -0.035em; }
+.conditions__liste h3 { margin: 0 0 6px; font-size: min(1.75rem, 15vw); font-weight: 800; font-variation-settings: "opsz" 48; line-height: 1.02; letter-spacing: -0.035em; }
 .conditions__liste p { max-width: 38em; margin: 0; color: var(--texte-doux); line-height: 1.42; }
 .pour-bars .feuille a { text-underline-offset: 0.2em; }
 .marche__etapes p { margin: 6px 0 0; }

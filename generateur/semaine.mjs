@@ -102,10 +102,11 @@ ${jours.map(({ jour, matchs }, i) => pile({ jour, matchs, adresse: adresseDe(jou
 // ---------- Le programme ----------
 
 // Les lignes d’un jour : l’heure en grand, écrite une fois pour tous ses matchs (elle est lue à chacun). Un nom qui passe à la ligne se
-// coupe après le tiret, jamais devant.
+// coupe après le tiret, jamais devant ; un nom court (« Man City ») ne se coupe pas du tout.
+const dUnBloc = (nom) => (nom.length <= 10 ? nom.replace(/ /g, '\u00a0') : nom);
 export const lignesDuJour = (matchs, ligneDe) => rangs(matchs.map((m, i) => {
   const meme = i > 0 && m.heureConfirmee && matchs[i - 1].heureConfirmee && matchs[i - 1].debut === m.debut;
-  const ligne = ligneDe(m).replace(/(<span class="regarder-matchs__nom">[^<]*?) – /, '$1\u00a0– ');
+  const ligne = ligneDe(m).replace(/(<span class="regarder-matchs__nom">)([^<]*?) – ([^<]*)/, (_, avant, a, b) => `${avant}${dUnBloc(a)}\u00a0– ${dUnBloc(b)}`);
   return meme ? ligne.replace('<li>', '<li class="meme-heure">') : ligne;
 }));
 // Un match commencé le dit au-dessus de son heure : « Commencé à 21:00 ». mots : « commencé à », ou « commencé hier à ».

@@ -196,13 +196,9 @@ h2 + .pli { margin-top: 18px; border-top: 1.5px solid var(--nuit); }
   :is(.p-club, .p-competition) .rang .rang__match { grid-area: 2 / 1 / auto / -1; }
   .p-club .rang--affiche .rang__affiche { grid-area: auto / 1 / auto / -1; width: 148px; margin-top: 14px; }
   .p-club .rang--affiche .rang__quand, .p-club .rang--affiche .rang__match { grid-area: auto / 1 / auto / -1; }
-<<<<<<< HEAD
   .date { font-size: 1.125rem; }
   .date b { font-size: 3.5rem; }
-=======
-  .date b { font-size: 4.25rem; }
   .affiches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
->>>>>>> b3/clubs
   .pli summary { flex-wrap: wrap; padding: 10px 0; }
   .pli small { margin-left: 0; }
 }

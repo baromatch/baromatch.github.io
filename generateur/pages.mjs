@@ -15,8 +15,9 @@ import {
 } from './jsonld.mjs';
 import { aSonFichier, blocDuMatch, clubsDeLigue1, lienVersLAgenda } from './agenda.mjs';
 import { lignesDuBadge } from './badge.mjs';
+import { corpsDuBar, corpsDuBarParti, FEUILLE_DU_BAR } from './bar.mjs';
 import { listeDAttente } from './attente.mjs';
-import { appel, appelSurPlace, carteDuBar, commentCaMarche, corpsEnDeuxColonnes, enAttenteDesBars, fil, filDuSoir, insignesDeLEnTete, insignesDuMatch, ligneDeListe, ligneDeMatch, offre, page, quand, quoi, REPERE_DU_PARTAGE, statutDuMatch, tuTiensUnBar, atouts } from './gabarits.mjs';
+import { appel, appelSurPlace, carteDuBar, commentCaMarche, corpsEnDeuxColonnes, enAttenteDesBars, fil, filDuSoir, insignesDeLEnTete, insignesDuMatch, ligneDeListe, ligneDeMatch, offre, page, quand, quoi, REPERE_DU_PARTAGE, statutDuMatch, tuTiensUnBar, atouts, SCRIPT_DES_PLACES } from './gabarits.mjs';
 import { afficheDeLaPage, datesEnLettres, TEXTES as TEXTES_DU_PARTAGE } from './partage.mjs';
 import { lireLEtatDeLAppli, TEXTES_DE_L_APPLI, texteSelonLEtat } from './appli.mjs';
 import { corpsDuMatch, FEUILLE_DU_MATCH } from './match.mjs';
@@ -115,6 +116,7 @@ const parHeureEtLieu = (a, b) => a.match.debut - b.match.debut || a.match.slug.l
 // afficheDeLaSemaine : de même, le lien de la semaine vers l’affiche de ses matchs.
 export const fabriquerLesPages = ({
   donnees, contenu, cadre, avecPresse = false, anciens = { matchs: [], bars: [] }, images = false, afficheDuBar = null, afficheDeLaSemaine = null,
+  placesDe = () => null,
 }) => {
   const { maintenant } = donnees;
   const { textes, marque, villes: guides } = contenu;
@@ -446,17 +448,6 @@ ${enChapitre(commentCaMarche(textes, marque))}
         `${bar.nom}, ${bar.adresse} : un bar qui diffuse le match, sur Baromatch. ${textes.bar.sansSoiree}`,
         `${bar.nom.slice(0, 80)}, ${bar.quartier} : un bar qui diffuse le match, sur Baromatch. ${textes.bar.sansSoiree}`,
       );
-    const listeSoirees = soirees.length
-      ? `  <ul class="regarder-cartes">
-${soirees.map((s) => `    <li class="regarder-carte" id="${ancreDeLaSoiree(s.match)}">
-      <h3 class="regarder-carte__nom">${insignesDuMatch(s.match)}${aUnePage(s.match) ? `<a href="${cheminDuMatch(s.match)}">${e(nomCourt(s.match))}</a>` : e(nomCourt(s.match))}</h3>
-      <p class="regarder-carte__lieu">${quand(s.match, { majuscule: true })} · ${e(s.match.competition)}${statutDuMatch(s.match, textes)}</p>
-      ${offre(s.offre, textes)}
-    </li>`).join('\n')}
-  </ul>
-${places.trimEnd()}`
-      : `  <p>${e(textes.bar.sansSoiree)}</p>`;
-    const ce = atouts(bar, textes);
     const { apercu } = lignesDuBadge({ bar, soiree: prochaine ?? null, maintenant, marque, textes });
     ajouter({
       type: 'bar', cle: bar.slug, date: null, chemin, indexable, titre: titrePage, description: desc, bar, soirees, barsNommes: [bar.id],
@@ -468,21 +459,13 @@ ${places.trimEnd()}`
         filDAriane(etapes),
         ...soirees.map((s) => evenementDeLaSoiree(s, contenu)),
       ],
-      corps: `${fil(etapes)}
-<header class="regarder-tete">
-  <p class="regarder-surtitre">${e(bar.quartier)}</p>
-  <h1 class="regarder-titre">${e(bar.nom)}</h1>
-  <p class="regarder-affiche">${e(bar.adresse)}</p>
-</header>
-${ce ? `<section class="regarder-section" aria-labelledby="titre-atouts">
-  <h2 id="titre-atouts">${e(textes.bar.titreAtouts)}</h2>
-  ${ce}
-</section>\n` : ''}<section class="regarder-section" aria-labelledby="titre-soirees">
-  <h2 id="titre-soirees">${e(textes.bar.titreSoirees)}</h2>
-${listeSoirees}
-  ${appel(marque, textes)}
-${lienVersLArrondissement(bar) ? `  ${lienVersLArrondissement(bar)}\n` : ''}</section>
-${codeDuBadge(bar, textes, apercu, afficheDuBar ? afficheDuBar(bar) : '')}`,
+      piece: 'bar', feuilles: [FEUILLE_DU_BAR],
+      // places.js : seulement quand une soirée dit un nombre de places.
+      scripts: soirees.some((s) => placesDe(s)?.jusqua) ? [SCRIPT_DES_PLACES] : [],
+      corps: corpsDuBar(bar, {
+        soirees, textes, marque, fil: fil(etapes), aUnePage, placesDe, lienArrondissement: lienVersLArrondissement(bar),
+        patron: codeDuBadge(bar, textes, apercu, afficheDuBar ? afficheDuBar(bar) : ''),
+      }),
     });
   }
   for (const bar of partis) {
@@ -495,14 +478,8 @@ ${codeDuBadge(bar, textes, apercu, afficheDuBar ? afficheDuBar(bar) : '')}`,
       type: 'bar', cle: bar.slug, date: null, chemin, indexable: false, titre: titrePage, description: desc, parti: true, bar: null,
       memoire: { id: bar.id, ville, disparu: bar.disparu ?? new Date(maintenant).toISOString() },
       jsonld: [pageWeb({ chemin, titre: titrePage, description: desc }), filDAriane(etapes)],
-      corps: `${fil(etapes)}
-<header class="regarder-tete">
-  <h1 class="regarder-titre">${e(textes.bar.parti)}</h1>
-</header>
-<section class="regarder-section regarder-passe" aria-labelledby="titre-parti">
-  <h2 id="titre-parti">${e(remplir(textes.ville.titre, { ville: ville.nom }))}</h2>
-  <p>${e(remplir(textes.bar.partiSuite, { ville: ville.nom }))} <a href="${cheminDeLaVille(ville)}">${e(remplir(textes.ville.titre, { ville: ville.nom }))}</a></p>
-</section>`,
+      piece: 'bar', feuilles: [FEUILLE_DU_BAR],
+      corps: corpsDuBarParti(ville, { textes, fil: fil(etapes) }),
     });
   }
 
@@ -517,7 +494,7 @@ export const codeDuBadge = (bar, textes, apercu, affiche = '') => {
   const adresse = adresseDe(cheminDuBar(bar));
   const nom = `${bar.nom} sur Baromatch`;
   const code = `<a href="${adresse}" title="${e(nom)}"><img src="${adresse}badge.svg" width="360" height="72" alt="${e(nom)}"></a>`;
-  return `<section class="regarder-section regarder-patron" aria-labelledby="titre-patron">
+  return `<section class="chap regarder-section regarder-patron" aria-labelledby="titre-patron">
   <h2 id="titre-patron">${e(textes.bar.patron)}</h2>
 ${affiche ? `  ${affiche}
 ` : ''}  <details class="regarder-badge">

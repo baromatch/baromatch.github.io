@@ -79,6 +79,24 @@ const phraseDesPlaces = (places, { heure, t }) => {
   return remplir(places.restantes > 1 ? t.places : t.placesUne, { heure, n: places.restantes });
 };
 
+// Les places d’une soirée telles qu’une page les dit à l’heure de ce passage (« Ce soir » et la page d’un bar) : la phrase,
+// et, tant qu’elle porte un nombre, l’heure où elle cesse d’être dite et ce qui la remplace (places.js). Rien : null.
+export const placesEnMots = ({ nuits = [], maintenant, marque, textes }) => {
+  const places = lireLesPlaces(nuits);
+  const heure = heureDeParis(maintenant);
+  // La phrase porte l’heure où la page cesse d’être vraie (le passage et ses trois heures de vie, DUREE_DE_VIE_MS) : une
+  // page que le passage suivant n’a pas remplacée dit alors seulement que les places sont dans l’appli (places.js).
+  const jusqua = new Date(maintenant + DUREE_DE_VIE_MS).toISOString();
+  // Une soirée complète garde sa phrase : avec son heure, « plus de place » reste vrai, et la phrase sans nombre laisserait
+  // croire qu’il en reste.
+  return (s) => {
+    const lues = places.get(s.id);
+    const phrase = marque.appli?.ouverte && s.match.debut > maintenant ? phraseDesPlaces(lues, { heure, t: textes.ceSoir }) : '';
+    if (!phrase) return null;
+    return estComplete(lues) ? { phrase } : { phrase, jusqua, sinon: textes.places };
+  };
+};
+
 const listeDesMatchs = (nom, matchs) => ({
   '@type': 'ItemList',
   name: nom,
@@ -143,19 +161,7 @@ export const fabriquerCeSoir = ({ donnees, contenu, cadre, avecPresse = false, p
   const aVenirAvecBars = donnees.matchs.filter((m) => !ceSoir.includes(m) && m.debut > maintenant && !m.statut && m.soirees.length > 0).sort(parDebut);
 
   // ---------- Les places ----------
-  const places = lireLesPlaces(nuits);
-  const heure = heureDeParis(maintenant);
-  // La phrase porte l’heure où la page cesse d’être vraie (le passage et ses trois heures de vie, DUREE_DE_VIE_MS) : une
-  // page que le passage suivant n’a pas remplacée dit alors seulement que les places sont dans l’appli (places.js).
-  const jusqua = new Date(maintenant + DUREE_DE_VIE_MS).toISOString();
-  // Une soirée complète garde sa phrase : avec son heure, « plus de place » reste vrai, et la phrase sans nombre laisserait
-  // croire qu’il en reste.
-  const placesDe = (s) => {
-    const lues = places.get(s.id);
-    const phrase = marque.appli?.ouverte && !commence(s.match) ? phraseDesPlaces(lues, { heure, t }) : '';
-    if (!phrase) return null;
-    return estComplete(lues) ? { phrase } : { phrase, jusqua, sinon: textes.places };
-  };
+  const placesDe = placesEnMots({ nuits, maintenant, marque, textes });
 
   // ---------- La table : les affiches de ce soir ----------
   const s = t.scene;

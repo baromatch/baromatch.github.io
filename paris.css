@@ -72,6 +72,7 @@
 @keyframes ombrer { 0%, 100% { opacity: 0; } 38% { opacity: 0.5; } }
 @keyframes paraitre-une-fois { from { opacity: 0; } }
 /* La page en anglais (anglais.mjs) : les jours d’après, en plis ; ce qu’on trouve autour de chaque numéro, où mène la pièce touchée */
+.p-paris .rang .regarder-compte { margin: 0; font-size: inherit; font-weight: 700; line-height: inherit; }
 .p-paris .question summary::after { margin-left: 0; }
 .p-paris .question small { margin-left: auto; color: var(--texte-doux); font-size: 0.9375rem; font-weight: 500; letter-spacing: 0; white-space: nowrap; }
 .par-numero { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(9.4rem, 40%)), 1fr)); gap: 0 20px; margin: 18px 0 0; padding: 0; border-block: 1.5px solid var(--nuit); list-style: none; }
@@ -82,3 +83,9 @@
 .par-numero a { display: inline-flex; align-items: center; min-height: 44px; margin-block: -8px; font-weight: 750; }
 .par-numero li:target { background: var(--nuit); box-shadow: 0 0 0 7px var(--nuit); color: var(--blanc-nuit); }
 .par-numero li:target span { color: inherit; }
+/* Texte agrandi : l’heure et les deux disques sur une ligne, le match dessous */
+@container (max-width: 15rem) {
+  .p-paris .rang:not(.rang--soir) { grid-template-columns: minmax(0, 1fr) auto; }
+  .p-paris .rang:not(.rang--soir) .insignes { grid-area: 1 / 2; }
+  .p-paris .rang:not(.rang--soir) .rang__match { grid-area: 2 / 1 / auto / -1; }
+}

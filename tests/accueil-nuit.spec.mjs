@@ -1130,10 +1130,10 @@ test.describe('l’étiquette « Exemple » ne cache pas le texte des cartes', (
   }
 });
 
-test.describe('un grand soir : tous ses matchs sur un ordinateur, les cinq premiers au téléphone', () => {
-  // La ligne montre le premier ; les affiches, les autres du même jour avant ceux de la semaine.
+test.describe('un grand soir : ses matchs, après celui de deux clubs suivis', () => {
+  // La ligne montre le premier ; les affiches, le prochain match du PSG et de l’OM (le jury, 22 décembre 2026), puis les autres du même jour.
   for (const [largeur, hauteur, combien] of [[1440, 900, 7], [1024, 1200, 7], [390, 900, 5]]) {
-    test(`${largeur} × ${hauteur} : un samedi de sept matchs, ${combien} se voient`, async ({ page }) => {
+    test(`${largeur} × ${hauteur} : un samedi de sept matchs, ${combien} affiches et ligne, le PSG et l’OM devant`, async ({ page }) => {
       const samedi = SEMAINE_PLEINE.matches.filter((m) => jourUTC(m) === '2026-10-31').slice(0, 7).map((m) => m.id);
       const maintenant = Date.parse('2026-10-31T07:00:00Z');
       await servir(page, await accueilDu(maintenant, (m) => jourUTC(m) !== '2026-10-31' || samedi.includes(m.id)));
@@ -1143,7 +1143,10 @@ test.describe('un grand soir : tous ses matchs sur un ordinateur, les cinq premi
       const liens = await page.locator('a.match, .affiche').evaluateAll((l) => l.filter((e) => e.checkVisibility()).map((e) => e.getAttribute('href')));
       expect(liens).toHaveLength(combien);
       expect(new Set(liens).size).toBe(combien);
-      for (const lien of liens) expect(lien).toMatch(/-2026-10-31\/$/);
+      expect(liens[0], 'le premier match du soir, dans la ligne').toMatch(/-2026-10-31\/$/);
+      const autres = liens.slice(1).filter((l) => !/-2026-10-31\/$/.test(l));
+      expect(autres.length, 'deux au plus sont d’un autre jour').toBeLessThanOrEqual(2);
+      for (const lien of autres) { expect(liens.indexOf(lien), 'et devant').toBeLessThanOrEqual(2); expect(lien).toMatch(/\/(om|psg)-|-(om|psg)-\d{4}/); }
       // Et le lien vers tous ceux du soir se voit aussi.
       await expect(page.locator('.soir__suite a')).toBeVisible();
     });

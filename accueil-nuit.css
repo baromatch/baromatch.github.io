@@ -66,7 +66,7 @@ body > .pied { position: relative; z-index: 2; }
 .ici__titre { display: grid; height: calc(var(--f) * 1.245); margin: -14px 0 0; font-weight: 800; }
 .ici__titre h1 { display: grid; margin: 0; font-size: inherit; font-weight: 800; }
 .ici__titre > *, .ici__titre h1 > * { grid-area: 1 / 1; }
-.ici__question { align-self: start; justify-self: start; max-width: 5.4em; margin-top: calc(var(--f) * 0.175); font-size: max(1rem, var(--f) * 0.092); font-variation-settings: "opsz" 48; line-height: 1.05; font-weight: 700; letter-spacing: -0.02em; }
+.ici__question { align-self: start; justify-self: start; max-width: 5.4em; margin-top: calc(var(--f) * 0.175); font-size: max(1rem, var(--f) * 0.089); font-variation-settings: "opsz" 48; line-height: 1.05; font-weight: 700; letter-spacing: -0.02em; }
 /* Le « i » laisse son point au sous-bock. Sa ligne a la hauteur d’une capitale. Peint : la crème du carton, le fil du bois au travers. */
 .ici__reponse { align-self: end; color: var(--creme); opacity: 0.94; white-space: nowrap; margin-left: calc(var(--x, 0px) - 0.04em); font-size: var(--f); line-height: 0.66; letter-spacing: -0.03em; clip-path: polygon(-1em -1em, 0.5em -1em, 0.5em 0.113em, 2em 0.113em, 2em 1em, -1em 1em); }
 .ici__objet { position: relative; align-self: start; width: calc(var(--d) / 0.834); aspect-ratio: 1; margin: calc(var(--d) * -0.0276) 0 0 calc(var(--x, 0px) + var(--f) * 0.7985 - var(--d) * 0.5995); }

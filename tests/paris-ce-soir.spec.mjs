@@ -1,10 +1,9 @@
 // Le plan « Paris, ce soir » (generateur/plan.mjs, plan.css, plan.js) : ce qui doit rester vrai, vérifié sur les pages que
 // le générateur écrit (sans navigateur) et sur l’accueil au téléphone (avec).
-// - la vérité : tant qu’aucun bar n’est publié, aucun bar inventé n’est posé en un point du plan (ni pastille, ni nom, ni
-//   liste de bars) ; la démo allume des arrondissements entiers, marquée « Démo », sous « Aucun bar ne l’annonce encore
-//   sur Baromatch. » ; avec de vrais bars, la démo disparaît ;
-// - « Maintiens » : « Place gardée, en démo », jamais « réserv… » sur un bouton, une étiquette ou un titre, sauf
-//   « rien n’est réservé » ;
+// - la vérité : tant qu’aucun bar n’est publié, « Ce soir » et la page d’un match n’ont aucun plan (jamais un arrondissement
+//   allumé sous un vrai match : verdict, 21 décembre 2026, T-4) ; avec de vrais bars, le plan n’allume que leurs
+//   arrondissements ;
+// - le geste « Maintiens » à l’essai n’est plus sur ces pages (T-3) : aucun faux bouton « Essayer le geste » ;
 // - « Ce soir » et la page d’un match ne chargent pas plan.js (leur budget de vitesse : 4 Ko de JavaScript) : leur plan se
 //   lit sans lui, sa lumière allumée par plan.css, sans heure qui avance ni état d’horloge, le geste devenu un lien ;
 // - un match commencé dit « Le match a commencé. » (l’appli connaît l’heure, pas l’état du match), jamais « en cours » ;
@@ -37,37 +36,21 @@ const MENTION = /réserv/i;
 // Le bloc du plan : de sa première balise jusqu’à la première section suivante de la page.
 const LE_PLAN = /<div class="soir [\s\S]*?(?=<section class="regarder-section|<\/main>)/;
 
-test('un seul interrupteur de la démo : « arrondissements » ou « aucune »', () => {
-  expect(['arrondissements', 'aucune']).toContain(PLAN_DEMO);
+test('un seul interrupteur de la démo : « aucune » (le choix du verdict, 21 décembre 2026 : aucun arrondissement allumé sous un vrai match)', () => {
+  expect(PLAN_DEMO).toBe('aucune');
 });
 
 test.describe('sans aucun bar publié : jamais un bar inventé sur le plan', () => {
-  test('Ce soir et la page d’un match : le plan allume des arrondissements, aucune pastille, aucun nom de bar', async () => {
+  test('Ce soir et la page d’un match : aucun plan, aucun arrondissement allumé, aucune démo, aucun nom de bar inventé', async () => {
     const site = await fabriquer(sansBarPublie);
-    const matchs = site.pages.filter((p) => p.type === 'match' && p.contenu.includes('class="soir '));
-    expect(matchs.length, 'des pages de match avec le plan').toBeGreaterThan(0);
-    for (const p of [pageDe(site, '/ce-soir/'), ...matchs]) {
-      const plan = p.contenu.match(LE_PLAN)?.[0];
-      expect(plan, p.chemin).toBeTruthy();
-      expect(plan, `${p.chemin} : une pastille de bar`).not.toMatch(/class="pin |<circle class="dot"|class="bar__ligne" href=/);
-      expect(plan, `${p.chemin} : « Aucun bar ne l’annonce encore sur Baromatch. »`).toContain('Aucun bar ne l’annonce encore sur Baromatch.');
-      if (PLAN_DEMO === 'arrondissements') {
-        expect(plan, p.chemin).toContain('class="plan__demo">Démo<');
-        expect(plan, `${p.chemin} : des arrondissements entiers`).toMatch(/<use class="allume" href="#pl-a\d+"\/>/);
-        // Par scène (un match) : une seule ligne honnête qui nomme les arrondissements allumés, jamais une rangée de lignes
-        // toutes pareilles.
-        expect(plan, `${p.chemin} : plus de rangée de bars de démonstration`).not.toMatch(/bar--demo|bars--demo/);
-        const scenes = plan.split('<div class="scene"').slice(1);
-        expect(scenes.length, `${p.chemin} : des scènes`).toBeGreaterThan(0);
-        for (const scene of scenes) {
-          expect([...scene.matchAll(/class="liste__compte liste__compte--demo"/g)].length, `${p.chemin} : une seule ligne de démo`).toBe(1);
-          expect(scene.match(/<p class="liste__compte liste__compte--demo">([^<]*)<\/p>/)[1], p.chemin).toContain('Les bars publiés s’afficheront ici.');
-          expect([...scene.matchAll(/<use class="allume" href="#pl-a\d+"\/>/g)].length, `${p.chemin} : des arrondissements allumés`).toBeGreaterThanOrEqual(5);
-        }
-      } else {
-        expect(plan, p.chemin).not.toContain('class="allume"');
-      }
+    for (const p of [pageDe(site, '/ce-soir/'), ...site.pages.filter((x) => x.type === 'match')]) {
+      expect(p.contenu, `${p.chemin} : un plan sans bar`).not.toContain('<div class="soir ');
+      expect(p.contenu, `${p.chemin} : un arrondissement allumé`).not.toContain('class="allume"');
+      expect(texteVisible(p.contenu), `${p.chemin} : une démo`).not.toMatch(/Démo|Exemple/);
+      expect(p.contenu, p.chemin).not.toContain('plan.css');
     }
+    // Aucun bar ne se dit qu’une fois, sur chaque page de match : « Pas encore de bar pour ce match ».
+    for (const p of site.pages.filter((x) => x.type === 'match' && x.partage)) expect(texteVisible(p.contenu).match(/Aucun bar ne l’annonce|Pas encore de bar/g), p.chemin).toHaveLength(1);
     // Les exemples d’avant (des noms de bars inventés) ne reviennent nulle part.
     for (const p of site.pages) expect(p.contenu, p.chemin).not.toMatch(/Lucarne Lunaire|Poteau Rentrant|Reprise de Volée|Petit Pont|Grand Filet/);
   });
@@ -114,13 +97,16 @@ test.describe('ce que le plan ne dit jamais', () => {
     }
   });
 
-  test('« Garder ta place dans l’appli » : le lien de « Ce soir », la démo, jamais une réservation', async () => {
-    const site = await fabriquer(sansBarPublie);
-    const ceSoir = pageDe(site, '/ce-soir/').contenu;
-    expect(ceSoir).toContain('Garder ta place dans l’appli');
-    expect(ceSoir, 'pas de geste sans le script qui le fait').not.toContain('data-hold');
-    expect(ceSoir.replace(/\u00a0/g, ' ')).toContain('Démo : rien n’est réservé. Pour de vrai, c’est dans l’appli.');
-    for (const bouton of ceSoir.matchAll(/<a class="tenir__btn"[\s\S]*?<\/a>/g)) expect(texteVisible(`<body>${bouton[0]}`)).not.toMatch(MENTION);
+  test('le geste « Maintiens » à l’essai n’est plus sur « Ce soir » ni sur la page d’un match : aucun faux bouton, aucune « démo »', async () => {
+    for (const contenu of [sansBarPublie, avecBarsPublies]) {
+      const site = await fabriquer(contenu);
+      for (const p of [pageDe(site, '/ce-soir/'), ...site.pages.filter((x) => x.type === 'match')]) {
+        expect(p.contenu, `${p.chemin} : le geste`).not.toMatch(/data-hold|tenir__btn|essai-place/);
+        const texte = texteVisible(p.contenu).replace(/\u00a0/g, ' ');
+        expect(texte, p.chemin).not.toMatch(/Garder ta place dans l’appli|Essayer le geste|Démo : rien n’est réservé/);
+        expect(texte.replace(/rien n’est réservé/g, ''), `${p.chemin} : « réserv… »`).not.toMatch(MENTION);
+      }
+    }
   });
 
   test('la page d’un match : l’arrondissement le plus proche, jamais une adresse', async () => {
@@ -137,7 +123,9 @@ test.describe('« Ce soir » et la page d’un match : le plan sans plan.js', ()
     for (const contenu of [sansBarPublie, avecBarsPublies]) {
       const site = await fabriquer(contenu);
       const avecPlan = [pageDe(site, '/ce-soir/'), ...site.pages.filter((p) => p.type === 'match')].filter((p) => p.contenu.includes('<div class="soir '));
-      expect(avecPlan.length, 'des pages avec le plan').toBeGreaterThan(1);
+      // Sans bar publié, aucune page n’a de plan ; avec de vrais bars, « Ce soir » et leurs matchs l’ont.
+      expect(avecPlan.length, 'des pages avec le plan').toBe(contenu === sansBarPublie ? 0 : avecPlan.length);
+      if (contenu !== sansBarPublie) expect(avecPlan.length, 'des pages avec le plan').toBeGreaterThan(1);
       for (const p of site.pages) expect(p.contenu, `${p.chemin} : plan.js`).not.toContain('/plan.js');
       for (const p of avecPlan) {
         expect(p.contenu, p.chemin).toContain('<link rel="stylesheet" href="/plan.css">');
@@ -199,10 +187,13 @@ test.describe('« Ce soir » servi : le plan allumé sans plan.js', () => {
       await expect(action).toBeVisible();
       const vu = await action.evaluate((a) => ({ fond: getComputedStyle(a).backgroundColor, point: getComputedStyle(a, '::before').backgroundColor, souligne: getComputedStyle(a).textDecorationLine }));
       expect(vu).toEqual({ fond: 'rgba(0, 0, 0, 0)', point: 'rgb(255, 177, 61)', souligne: 'underline' });
-      const lien = onglet.locator('.essai-place .tenir__btn');
-      await expect(lien).toHaveText('Garder ta place dans l’appli');
-      // La liste d’attente de la page elle-même (tests/attente-sur-place.spec.mjs), plus celle de l’accueil.
-      await expect(lien).toHaveAttribute('href', '#attente');
+      // Plus de geste à l’essai, et un seul bouton plein ambre : « Me prévenir » de la tête, vers la liste d’attente de la page
+      // elle-même (tests/attente-sur-place.spec.mjs) ; le bouton d’envoi de la liste a le second style (nuit, étiquette blanche).
+      await expect(onglet.locator('.essai-place, .tenir__btn')).toHaveCount(0);
+      const ambres = await onglet.evaluate(() => [...document.querySelectorAll('main a, main button')].filter((e) => getComputedStyle(e).backgroundColor === 'rgb(255, 177, 61)').map((e) => e.className));
+      expect(ambres).toEqual(['regarder-quoi__bouton']);
+      await expect(onglet.locator('.regarder-quoi__bouton')).toHaveAttribute('href', '#attente');
+      expect(await onglet.locator('.attente__bouton').evaluate((b) => [getComputedStyle(b).backgroundColor, getComputedStyle(b).color])).toEqual(['rgb(10, 11, 16)', 'rgb(247, 247, 249)']);
       await contexte.close();
     });
   }

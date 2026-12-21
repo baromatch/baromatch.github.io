@@ -66,12 +66,13 @@ const sansLHeure = (phrase, match, langue) => {
 // garde sa classe : la phrase est lue telle quelle) ; match = le match dont on annonce le coup d’envoi.
 // objet : la page d’un match pose son sous-bock sur le panneau (ses deux disques, une seule fois dans la page).
 export const sousBockDuTableau = (match, langue = 'fr') => sousBockDuMatch(match, { a: couleurVive(match.domicile), b: couleurVive(match.exterieur), langue, classe: 'sb--panneau' });
-export const tableau = ({ phrase, match, langue = 'fr', legende = LEGENDE_DE_L_HEURE[langue], objet = false }) => {
+// avant : un morceau posé au-dessus de la phrase, dans le même panneau (le plan de Paris d’un arrondissement).
+export const tableau = ({ phrase, match, langue = 'fr', legende = LEGENDE_DE_L_HEURE[langue], objet = false, avant = '' }) => {
   const sousBock = objet ? sousBockDuTableau(match, langue) : '';
   // Une phrase longue (la page d’un club, d’une compétition, « Ce soir ») garde toute la largeur : le sous-bock se pose à côté des volets.
   const longue = phrase.replace(/<[^>]*>/g, '').length > 30;
-  return `  <div class="tableau panneau${sousBock ? ` panneau--objet${longue ? ' panneau--objet-bas' : ''}` : ''}">
-${halos(match) ? `    ${halos(match)}\n` : ''}    <p class="regarder-quand">${sansLHeure(phrase, match, langue)}</p>
+  return `  <div class="tableau panneau${sousBock ? ` panneau--objet${longue ? ' panneau--objet-bas' : ''}` : ''}${avant ? ' panneau--plan' : ''}">
+${halos(match) ? `    ${halos(match)}\n` : ''}${avant ? `    ${avant}\n` : ''}    <p class="regarder-quand">${sansLHeure(phrase, match, langue)}</p>
     <div class="tableau__heure">${volets(heureDeParis(match.debut))}<p class="tableau__lieu">${legende}</p></div>
 ${sousBock ? `    ${sousBock}\n` : ''}  </div>
 `;

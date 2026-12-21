@@ -16,7 +16,7 @@ import {
 import { aSonFichier, blocDuMatch, clubsDeLigue1, lienVersLAgenda } from './agenda.mjs';
 import { lignesDuBadge } from './badge.mjs';
 import { listeDAttente } from './attente.mjs';
-import { appel, appelSurPlace, carteDuBar, commentCaMarche, enAttenteDesBars, fil, insignesDeLEnTete, insignesDuMatch, ligneDeListe, ligneDeMatch, offre, page, quand, statutDuMatch, tuTiensUnBar, atouts } from './gabarits.mjs';
+import { appel, appelSurPlace, carteDuBar, commentCaMarche, corpsEnDeuxColonnes, enAttenteDesBars, fil, filDuSoir, insignesDeLEnTete, insignesDuMatch, ligneDeListe, ligneDeMatch, offre, page, quand, quoi, REPERE_DU_PARTAGE, statutDuMatch, tuTiensUnBar, atouts } from './gabarits.mjs';
 import { carteDessinable, imageDeLaCarte, lignesDeLaCarte } from './partage.mjs';
 import { FEUILLE_DU_PLAN, planDeParis } from './plan.mjs';
 import { lienVersLArrondissement, pagesDesArrondissements, sectionDesArrondissements } from './quartiers.mjs';
@@ -179,13 +179,15 @@ export const fabriquerLesPages = ({
     const ouRegarder = !passe && vivant && !match.statut && soirees.length > 0;
     const promesse = ouRegarder ? ' : où regarder le match' : '';
     // Ce qu’est Baromatch, et l’action de la page, dans le premier écran (%attente% : la liste d’attente de la page, sinon celle de l’accueil).
-    const quoi = marque.appli?.ouverte ? `  <p class="regarder-quoi"><span class="regarder-quoi__texte">${e(textes.match.quoi)}</span></p>\n` : `  <p class="regarder-quoi"><span class="regarder-quoi__texte">${e(textes.match.quoi)}</span> <a class="regarder-quoi__bouton" href="%attente%">${e(textes.match.prevenir)}</a></p>\n`;
     const avecLAttente = (corps) => corps.replace('%attente%', corps.includes('id="attente"') ? '#attente' : '/#attente');
+    // La tête, dans l’ordre du téléphone : le fil (dessus), les insignes ou le sous-bock, le titre, la phrase et son bouton,
+    // puis la carte du coup d’envoi (le tableau), l’agenda et le partage. À l’ordinateur (regarder.css), la carte passe à droite.
     const enTete = `<header class="regarder-tete">
 ${tableauPossible(match, { passe, maintenant }) && sousBockDuTableau(match) ? '' : insignesDeLEnTete(match.domicile, match.exterieur)}  <p class="regarder-surtitre">${e(match.competition)}</p>
   <h1 class="regarder-titre">${e(nom)}${promesse}</h1>
   <p class="regarder-affiche">${e(match.domicile.nom)} – ${e(match.exterieur.nom)}</p>
-${quandOuTableau(quand(match, { majuscule: true }), match, { passe, maintenant, objet: true })}${quoi}${match.heureConfirmee || passe ? '' : `  <p class="regarder-note">${e(textes.match.heureAConfirmer)}</p>\n`}${match.statut ? `  <p class="regarder-note"><strong>${e(textes.match[match.statut])}.</strong>${soirees.length ? ` ${e(textes.match.statutSuite)}` : ''}</p>\n` : ''}  ${blocDuMatch(match, { clubsSuivis, fichier: evenement })}
+${quoi(textes.match, { ouverte: marque.appli?.ouverte })}${match.heureConfirmee || passe ? '' : `  <p class="regarder-note">${e(textes.match.heureAConfirmer)}</p>\n`}${match.statut ? `  <p class="regarder-note"><strong>${e(textes.match[match.statut])}.</strong>${soirees.length ? ` ${e(textes.match.statutSuite)}` : ''}</p>\n` : ''}${quandOuTableau(quand(match, { majuscule: true }), match, { passe, maintenant, objet: true })}  ${blocDuMatch(match, { clubsSuivis, fichier: evenement })}
+  ${REPERE_DU_PARTAGE}
 </header>`;
 
     if (passe || !vivant) {
@@ -285,9 +287,10 @@ ${prochains.slice(0, 6).map((m) => `    ${ligneDeMatch(m, { avecPage: aUnePage(m
       jsonld: [pageWeb({ chemin, titre: titrePage, description: desc, ...(sportif ? { mainEntity: { '@id': adresseDuMatch(match) } } : {}) }), filDAriane(etapes), ...(sportif ? [sportif] : []), ...soirees.map((s) => evenementDeLaSoiree(s, contenu, { matchDansLaPage: Boolean(sportif) }))],
       corps: avecLAttente(`${fil(etapes, { court: true })}
 ${enTete}
-${avecLePlan ? `${planDeParis({ matchs: [match], donnees, marque, chemin, maintenant, fixe: true, script: false, aUnePage: () => false, attente: '#attente' })}\n` : ''}${sectionBars}
-${sectionProchains}
-${commentCaMarche(textes, marque)}`),
+${corpsEnDeuxColonnes({
+    histoire: `${match.statut ? '' : `${filDuSoir(match, textes)}\n`}${avecLePlan ? `${planDeParis({ matchs: [match], donnees, marque, chemin, maintenant, fixe: true, script: false, aUnePage: () => false, attente: '#attente' })}\n` : ''}${sectionBars}`,
+    liste: sectionProchains,
+  })}${match.statut ? `\n${commentCaMarche(textes, marque)}` : ''}`),
     });
   }
 

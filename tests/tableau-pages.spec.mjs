@@ -38,7 +38,9 @@ const pageDuMatch = (id) => {
   const m = site.donnees.matchs.find((x) => x.id === id);
   return site.pages.find((p) => p.chemin === `/matchs/${m.slug}/`);
 };
-const tableauDe = (html) => html.match(/<div class="tableau panneau">[\s\S]*?\n  <\/div>\n/)?.[0] ?? '';
+// Le panneau garde « tableau panneau » en tête de sa classe ; la page d’un match y ajoute « panneau--objet » (son sous-bock) et un
+// arrondissement « panneau--plan » (son plan), sans quoi cette lecture ne trouvait plus aucun tableau.
+const tableauDe = (html) => html.match(/<div class="tableau panneau[^"]*">[\s\S]*?\n  <\/div>\n/)?.[0] ?? '';
 
 test.describe('quand il paraît', () => {
   test('un match à venir à l’heure confirmée : le tableau remplace la ligne du jour, qui garde sa classe et son texte', () => {
@@ -59,14 +61,14 @@ test.describe('quand il paraît', () => {
     for (const id of ['t-provisoire', 't-reporte']) {
       const page = pageDuMatch(id);
       expect(page, id).toBeTruthy();
-      expect(page.contenu, id).not.toContain('class="tableau panneau"');
+      expect(page.contenu, id).not.toContain('class="tableau panneau');
       expect(page.contenu, id).toContain('<p class="regarder-quand">');
     }
     expect(tableauPossible({ heureConfirmee: true, statut: null }, { passe: true })).toBe(false);
     // Un match en cours : le coup d’envoi est passé, la page n’a plus de tableau pour lui.
     const enCours = pageDuMatch('t-en-cours');
     expect(enCours, 'sa page existe').toBeTruthy();
-    expect(enCours.contenu).not.toContain('class="tableau panneau"');
+    expect(enCours.contenu).not.toContain('class="tableau panneau');
     expect(enCours.contenu).toContain('<p class="regarder-quand">');
     expect(tableauPossible({ heureConfirmee: true, statut: null, debut: MAINTENANT - 1 }, { maintenant: MAINTENANT })).toBe(false);
     expect(tableauPossible({ heureConfirmee: true, statut: null, debut: MAINTENANT + 1 }, { maintenant: MAINTENANT })).toBe(true);
@@ -79,7 +81,8 @@ test.describe('quand il paraît', () => {
     expect(inconnu).not.toContain('tableau__halos');
     const connus = tableauDe(pageDuMatch('m-psg-ol').contenu);
     expect(connus).toMatch(/<svg class="tableau__halos"[^>]*aria-hidden="true"/);
-    expect(connus.match(/<radialGradient/g)).toHaveLength(2);
+    // Les halos seulement : le sous-bock posé sur le panneau a ses propres dégradés (l’ombre de ses deux insignes).
+    expect(connus.match(/<radialGradient id="halo-/g)).toHaveLength(2);
   });
 
   test('le club, la compétition, « Ce soir » et la page anglaise du match : le tableau, la phrase de la page gardée', () => {

@@ -127,8 +127,12 @@ test('aujourd’hui, sans aucun bar publié : indexable avec des matchs à venir
     // page attend, l’appel des fans et une ligne pour les bars. Aucune ligne de match ne le répète, et la section des
     // bars n’est pas là.
     // L’appel a sa phrase : la page n’en a pas d’autre.
-    expect(corps(p), chemin).toContain('Pas encore de bar sur Baromatch Baromatch cherche ses premiers bars à Paris. Dès qu’un bar annonce un match, il s’affiche ici. L’appli arrive bientôt : préviens-moi L’appli tourne déjà en test sur iPhone et Android, et arrive bientôt sur l’App Store et Google Play. Laisse ton adresse : on te prévient le jour où elle y est. Tu tiens un bar ? Proposer mon bar');
-    expect(p.contenu, chemin).toMatch(/<\/header>\n<section class="regarder-section regarder-premiers" aria-labelledby="titre-premiers">[\s\S]*?<\/section>\n<section class="regarder-section" aria-labelledby="titre-matchs">/);
+    // Un club : sa tête porte « Me prévenir » (le seul bouton plein de la page) ; le bloc n’a que la note, sans second bouton ;
+    // une compétition garde le lien vers la liste d’attente de l’accueil (verdict D2, C3).
+    const club = chemin.startsWith('/matchs/club/');
+    expect(corps(p), chemin).toContain(`Pas encore de bar sur Baromatch Baromatch cherche ses premiers bars à Paris. Dès qu’un bar annonce un match, il s’affiche ici. ${club ? '' : 'L’appli arrive bientôt : préviens-moi '}L’appli tourne déjà en test sur iPhone et Android, et arrive bientôt sur l’App Store et Google Play. Laisse ton adresse : on te prévient le jour où elle y est. Tu tiens un bar ? Proposer mon bar`);
+    if (club) expect(p.contenu, chemin).toMatch(/<\/header>\n<div class="regarder-corps">\n<div class="regarder-corps__histoire">\n<section class="regarder-section regarder-premiers" aria-labelledby="titre-premiers">[\s\S]*?<\/section>\n<section class="regarder-section" aria-labelledby="titre-agenda">|<\/header>\n<div class="regarder-corps">\n<div class="regarder-corps__histoire">\n<section class="regarder-section regarder-premiers" aria-labelledby="titre-premiers">[\s\S]*?<\/section>\n<section class="regarder-section" aria-labelledby="titre-trouver">/);
+    else expect(p.contenu, chemin).toMatch(/<\/header>\n<section class="regarder-section regarder-premiers" aria-labelledby="titre-premiers">[\s\S]*?<\/section>\n<section class="regarder-section" aria-labelledby="titre-matchs">/);
     expect(corps(p).match(/Pas encore de bar/g), chemin).toHaveLength(1);
     expect(p.contenu, chemin).not.toContain('id="titre-bars"');
     // La description ne compte aucun bar, le chapeau ne promet pas de bars.

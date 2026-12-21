@@ -185,7 +185,8 @@ test('les cibles de 44 px, le chevron du fil sans alternative lue, et la boîte 
   await onglet.goto(`${serveur.adresse}/matchs/psg-ol-2026-10-25/`);
   // Le fil : chaque lien fait au moins 44 px de large et de haut, et le chevron reste sur la ligne du lien qui le suit.
   expect(tropPetits(await mesurer('.regarder-fil a'), 44)).toEqual([]);
-  expect(await onglet.locator('.regarder-fil li + li').first().evaluate((li) => getComputedStyle(li, '::before').content)).toBe('"›" / ""');
+  // Le chevron suit son pas (jamais il ne commence une ligne) et n’est pas lu : « › » avec une alternative vide.
+  expect(await onglet.locator('.regarder-fil li:not(:last-child)').first().evaluate((li) => getComputedStyle(li, '::after').content)).toBe('"›" / ""');
   for (const selecteur of ['.regarder-carte__nom a', '.regarder-matchs a']) expect(tropPetits(await mesurer(selecteur)), selecteur).toEqual([]);
   await onglet.goto(`${serveur.adresse}/regarder-le-match/paris/`);
   expect(tropPetits(await mesurer('.regarder-retour a'))).toEqual([]);
@@ -309,7 +310,9 @@ test.describe('sans aucun bar publié', () => {
         expect(await violationsAxe(onglet), `${largeur} px`).toEqual([]);
         expect(await onglet.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${largeur} px`).toBeLessThanOrEqual(0);
         const hauteurs = await liens.evaluateAll((as) => as.map((a) => Math.round(a.getBoundingClientRect().height)));
-        expect(hauteurs, `${largeur} px`).toHaveLength(2);
+        // Un club : « Me prévenir » est dans sa tête (le bloc n’a plus que la ligne des bars) ; ailleurs, l’appel et la ligne des bars.
+        expect(hauteurs, `${largeur} px`).toHaveLength(chemin === '/matchs/club/psg/' ? 1 : 2);
+        if (chemin === '/matchs/club/psg/') expect(await onglet.locator('.regarder-quoi__bouton').evaluate((a) => Math.round(a.getBoundingClientRect().height)), `${largeur} px`).toBeGreaterThanOrEqual(44);
         expect(hauteurs.filter((h) => h < 44), `${largeur} px`).toEqual([]);
       }
       await onglet.setViewportSize({ width: 320, height: 800 });

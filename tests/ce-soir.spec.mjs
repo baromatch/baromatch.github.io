@@ -137,8 +137,12 @@ test('un jour sans vrai bar : noindex, les matchs du jour et les suivants vers l
   expect(premiers).not.toContain('class="capsule"');
   expect(premiers).toContain(insecables('<p class="regarder-premiers__bars"><strong>Tu tiens un bar ?</strong> <a href="/pour-les-bars.html#proposer">Proposer mon bar</a></p>'));
   const corps = p.contenu.split('<main')[1];
-  expect(corps.indexOf('id="titre-premiers"')).toBeGreaterThan(corps.indexOf('id="titre-matchs"'));
-  expect(corps.indexOf('id="titre-premiers"')).toBeLessThan(corps.indexOf('id="titre-prochains"'));
+  // À deux colonnes : les matchs et les prochains à gauche, « Pas encore de bar » et la liste d’attente en haut de la colonne
+  // de droite (verdict B1, 21 décembre 2026).
+  const colonneDeDroite = corps.indexOf('class="regarder-corps__liste"');
+  expect(colonneDeDroite).toBeGreaterThan(corps.indexOf('id="titre-matchs"'));
+  expect(corps.indexOf('id="titre-prochains"')).toBeLessThan(colonneDeDroite);
+  expect(corps.indexOf('id="titre-premiers"')).toBeGreaterThan(colonneDeDroite);
   // Les matchs du jour, « au programme » (le h1 dit déjà « les matchs de ce soir ») ; aucune ligne ne répète
   // « Pas encore de bar », et la carte des bars n’est plus que la ligne du haut.
   const matchs = sectionDe(p, 'titre-matchs');
@@ -239,7 +243,9 @@ test('un match fini n’est plus listé ; il l’est encore tant qu’il peut se
   expect(fini.indexable).toBe(true);
   expect(sansInsignes(fini.contenu)).not.toContain('Brest – Nice</a>');
   expect(fini.contenu).not.toContain('regarder-carte__nom');
-  expect(sectionDe(fini, 'titre-rien')).toMatch(/^id="titre-rien">Fini pour ce soir<\/h2>\n {2}<p>Les matchs de ce soir sont terminés. Les prochains sont plus bas.<\/p>/);
+  // « Fini pour ce soir. » est la ligne de la tête, sous le titre (verdict D3), et non plus une section.
+  expect(fini.contenu).toContain('<p class="regarder-chapeau">Fini pour ce soir.</p>');
+  expect(fini.contenu).not.toContain('id="titre-rien"');
   expect(sectionDe(fini, 'titre-soirs')).toContain('<h3 class="regarder-jour">Samedi 24 octobre</h3>');
   expect(sectionDe(fini, 'titre-prochains')).toContain('PSG – Barça');
   // OM – Lens, la veille, n’y est jamais.
@@ -313,7 +319,11 @@ test('un jour sans aucun match : une page utile (les prochains matchs, les ville
   sansErreur(p);
   expect(p.indexable).toBe(false);
   expect(titreDe(p)).toBe('Les matchs de ce soir, jeudi 15 octobre — Baromatch');
-  expect(sectionDe(p, 'titre-rien')).toMatch(/^id="titre-rien">Pas de match ce soir<\/h2>/);
+  // « Pas de match ce soir. » : une ligne sous le titre et le jour, puis la phrase, « Me prévenir » et la carte du prochain match,
+  // avec son jour (« Demain · vendredi 16 octobre ») et son lien vers sa page (verdict D3).
+  expect(p.contenu).toContain('<p class="regarder-quand">Jeudi 15 octobre</p>\n  <p class="regarder-chapeau">Pas de match ce soir.</p>');
+  expect(p.contenu).not.toContain('id="titre-rien"');
+  expect(p.contenu.replace(/[\u00a0\u202f]/g, ' ')).toMatch(/<p class="regarder-quand">Demain · vendredi 16 octobre · <a href="\/matchs\/le-mans-toulouse-2026-10-16\/">Le Mans – Toulouse<\/a><span class="visuellement-cache"> · 20:45<\/span><\/p>/);
   const prochains = sectionDe(p, 'titre-prochains');
   expect(sansInsignes(prochains)).toContain('<h3 class="regarder-jour">Vendredi 16 octobre</h3>\n  <ul class="regarder-matchs">\n    <li><a class="regarder-matchs__match" href="/matchs/le-mans-toulouse-2026-10-16/">Le Mans – Toulouse</a> <span class="regarder-matchs__infos"><time datetime="2026-10-16T20:45:00+02:00">20:45</time>');
   expect((prochains.match(/<li>/g) ?? []).length).toBe(8);
@@ -321,11 +331,12 @@ test('un jour sans aucun match : une page utile (les prochains matchs, les ville
   expect(p.contenu.match(/<form\b/g)).toHaveLength(1);
   // Aucun vrai bar : ni la description ni le chapeau ne parlent des bars qui diffusent les prochains matchs.
   expect(p.description).toBe('Jeudi 15 octobre : pas de match annoncé ce soir. Les prochains, à l’heure de Paris, et les villes, sur Baromatch.');
-  expect(p.contenu).toContain(`<p class="regarder-chapeau">${contenu.textes.premiersBars.ceSoirChapeau}</p>`);
+  // Le chapeau est la ligne « Pas de match ce soir. » (verdict D3) : celui des soirs de matchs ne dit rien de plus.
+  expect(p.contenu).not.toContain(contenu.textes.premiersBars.ceSoirChapeau);
   // « Pas de match ce soir » d’abord, puis « Pas encore de bar sur Baromatch », et l’appel des fans.
   expect(sectionDe(p, 'titre-premiers')).toContain('<form class="attente" id="attente"');
   const corps = p.contenu.split('<main')[1];
-  expect(corps.indexOf('id="titre-rien"')).toBeLessThan(corps.indexOf('id="titre-premiers"'));
+  expect(corps.indexOf('Pas de match ce soir.')).toBeLessThan(corps.indexOf('id="titre-premiers"'));
   // Rien n’annonce ce soir : l’ItemList suit les prochains matchs, vers leurs pages.
   const [liste] = deType(p, 'ItemList');
   expect(liste.name).toBe('Les prochains matchs');

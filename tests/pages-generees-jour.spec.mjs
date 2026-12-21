@@ -170,7 +170,9 @@ test.describe('le contraste de chaque texte sur le clair, mesuré', () => {
 // rien d’autre : ni un texte, ni un bord, ni un soulignement, ni une case (le contour du focus a son test plus bas). Sur le
 // crème, il ne ferait que 1,7:1.
 test.describe('l’ambre seulement pour l’action', () => {
-  const ACTIONS = '.capsule, .attente__bouton, .attente__ville input:checked + span';
+  // « Me prévenir » de la tête (.regarder-quoi__bouton) est l’action du premier écran des pages d’un match, de « Ce soir »,
+  // d’un club et d’un arrondissement ; le bouton d’envoi de la liste d’attente prend le second style (nuit, étiquette blanche).
+  const ACTIONS = '.capsule, .regarder-quoi__bouton, .attente__ville input:checked + span';
   for (const type of TYPES) {
     test(`${type.nom} : aucun texte, bord, soulignement ni case en ambre ; un fond ambre seulement sous une action`, async ({ page: onglet }) => {
       await ouvrir(onglet, type, 1280);
@@ -194,6 +196,15 @@ test.describe('l’ambre seulement pour l’action', () => {
         return [...new Set(trouves)];
       }, { nuit: NUIT, actions: ACTIONS, motif: AMBRE });
       expect(ambres).toEqual([]);
+      // Un seul bouton plein ambre par page (verdict C3, 21 décembre 2026) : le bouton d’envoi d’une liste d’attente est de nuit.
+      const pleins = await onglet.evaluate(() => [...document.querySelectorAll('main a, main button')]
+        .filter((e) => e.checkVisibility() && /^rgb\(255, 177, 61\)$/.test(getComputedStyle(e).backgroundColor)).map((e) => e.className));
+      // Les quatre pages à tête commune (match, « Ce soir », club, arrondissement) et le match en anglais ; la semaine, une
+      // compétition et une ville gardent leur appel (leur tête n’a pas « Me prévenir »).
+      if (/^\/(?:en\/matches\/|matchs\/(?:20|[a-z0-9-]+-20\d\d-\d\d-\d\d\/)|ce-soir\/|matchs\/club\/|regarder-le-match\/paris\/\d)/.test(type.chemin)) expect(pleins.length, pleins.join(' · ')).toBeLessThanOrEqual(1);
+      for (const b of await onglet.locator('.attente__bouton').all()) {
+        expect(await b.evaluate((n) => [getComputedStyle(n).backgroundColor, getComputedStyle(n).color])).toEqual(['rgb(10, 11, 16)', 'rgb(247, 247, 249)']);
+      }
     });
   }
 });

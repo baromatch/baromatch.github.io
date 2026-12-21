@@ -690,8 +690,11 @@ test.describe('les pages', () => {
     expect(contenu.textes.places).toBe('Les places qui restent sont dans l’appli.');
     expect(p.contenu).toContain('<p class="regarder-note">Les places qui restent sont dans l’appli.</p>');
     expect(autre.pages.find((x) => x.chemin === '/bar/le-zinc-des-amis-paris-11/').contenu).toContain('Les places qui restent sont dans l’appli.');
-    // Au présent quand l’appli est ouverte.
-    expect(p.contenu).toContain('<li><strong>Garde ta place</strong> Pour toi ou pour toute la bande, avant de sortir. Ça ne coûte rien.</li>');
+    // Au présent quand l’appli est ouverte : « Ta soirée, heure par heure » a pris la place des quatre étapes de « Comment ça
+    // marche » sur la page d’un match (verdict B4), au présent dans les deux états ; l’arrivée est un scan à l’entrée.
+    expect(p.contenu).toContain('<p class="fil-soir__chapeau">Avec l’appli, un soir de match se passe comme ça.</p>');
+    expect(p.contenu).toContain('<strong>Coup d’envoi. Tu y es.</strong> Un scan à l’entrée, et le bar sait que tu es là.');
+    expect(p.contenu).not.toMatch(/le bar scanne/i);
     expect(p.contenu).not.toContain('tu pourras');
     // La place est gratuite, mais Google ne lit jamais qu’elle est « disponible » : les places changent d’heure en
     // heure, une page restée en ligne dirait encore « disponible » pour une soirée devenue complète.
@@ -728,8 +731,8 @@ test.describe('les pages', () => {
     const t = contenu.textes.premiersBars;
     const blocDe = (p) => p.contenu.match(/<section class="regarder-section regarder-premiers" aria-labelledby="titre-premiers">[\s\S]*?<\/section>/)?.[0];
     // La semaine, ce soir, chaque match à venir (ceux qui se partagent), chaque club et chaque compétition : le bloc, une
-    // fois, juste sous la tête (et le bloc « Partager »), avant toute autre section, sauf sur « Ce soir », où il suit les
-    // matchs de ce soir ; le fait, ce que la page attend, l’appel des fans, puis la ligne des bars, vers le formulaire de
+    // fois, juste sous la tête (et le bloc « Partager »), avant toute autre section, sauf sur « Ce soir », où il ouvre la colonne
+    // de droite, et sur un match, où il suit « Ta soirée, heure par heure » ; le fait, ce que la page attend, l’appel des fans, puis la ligne des bars, vers le formulaire de
     // leur page. L’appel : sur la page d’un match et sur « Ce soir », la liste d’attente sur place (le formulaire des pages
     // de ville, tests/attente-sur-place.spec.mjs) ; sur la semaine, un club, une compétition, le lien vers celle de
     // l’accueil, avec sa note sur un club et une compétition, qui n’ont pas d’autre appel. Aucune ligne ne répète « Pas
@@ -744,9 +747,12 @@ test.describe('les pages', () => {
       expect(bloc, p.chemin).toContain(p.type === 'match'
         ? `<h2 id="titre-premiers">${t.titreMatch}</h2>\n  <p>${t.match}</p>` : `<h2 id="titre-premiers">${t.titre}</h2>\n  <p>${t.matchs}</p>`);
       const surPlace = ['match', 'ce-soir'].includes(p.type);
-      const appelDesFans = surPlace ? '<form class="attente" id="attente"' : '<a class="capsule" href="/#attente">';
+      // Un club : sa tête porte « Me prévenir » (le seul bouton plein de la page) ; le bloc n’a que la note de l’appel, sans
+      // second bouton (verdict D2, C3). La semaine et une compétition gardent le lien vers la liste d’attente de l’accueil.
+      const appelDesFans = surPlace ? '<form class="attente" id="attente"' : p.type === 'club' ? '<p class="regarder-premiers__note">' : '<a class="capsule" href="/#attente">';
       expect(bloc.indexOf(appelDesFans), p.chemin).toBeGreaterThan(-1);
-      expect(bloc.includes('<a class="capsule"'), p.chemin).toBe(!surPlace);
+      expect(bloc.includes('<a class="capsule"'), p.chemin).toBe(!surPlace && p.type !== 'club');
+      if (p.type === 'club') expect(p.contenu).toContain('<a class="regarder-quoi__bouton" href="/#attente">Me prévenir</a>');
       // La phrase de l’appel : sur les pages qui n’ont pas d’autre appel (un club, une compétition) ; le formulaire a la sienne.
       expect(bloc.includes(insecables(contenu.textes.appel.fermee.note)), p.chemin).toBe(['club', 'competition'].includes(p.type));
       expect(texteVisible(p.contenu).match(surPlace ? /arrive bientôt sur l’App Store et Google Play, d’abord à Paris/g : /arrive bientôt sur l’App Store et Google Play. Laisse ton adresse/g), p.chemin).toHaveLength(1);
@@ -756,7 +762,10 @@ test.describe('les pages', () => {
       else expect(bloc.indexOf(appelDesFans), p.chemin).toBeLessThan(lienDesBars);
       const main = p.contenu.split('<main')[1];
       expect(main.indexOf(bloc), p.chemin).toBeGreaterThan(main.indexOf('<header class="regarder-tete">'));
-      if (p.type === 'ce-soir') expect(main.indexOf(bloc), p.chemin).toBe(main.indexOf('</section>', main.indexOf('id="titre-matchs"')) + '</section>\n'.length);
+      // À deux colonnes (verdict B1) : sur « Ce soir », en haut de la colonne de droite ; sur un match, sous « Ta soirée, heure par
+      // heure » ; sur un club, en tête de l’histoire.
+      if (p.type === 'ce-soir') expect(main.indexOf(bloc), p.chemin).toBe(main.indexOf('<div class="regarder-corps__liste">\n') + '<div class="regarder-corps__liste">\n'.length);
+      else if (p.type === 'match') expect(main.indexOf(bloc), p.chemin).toBe(main.indexOf('</section>', main.indexOf('id="titre-fil"')) + '</section>\n'.length);
       else expect(main.indexOf('<section'), p.chemin).toBe(main.indexOf(bloc));
       expect(texteVisible(p.contenu).match(/Pas encore de bar/g), p.chemin).toHaveLength(1);
       expect(p.contenu, p.chemin).not.toContain('<div class="regarder-bars-pro">');

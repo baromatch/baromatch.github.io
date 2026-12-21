@@ -14,15 +14,16 @@
 // des matchs qu’elle montre, chacun vers sa page ; les soirées (Event) restent sur les pages des matchs et des bars, où
 // elles sont décrites. Comme une page de match, elle a le bloc « Partager » et son image d’aperçu (partage.mjs) : le jour
 // écrit en entier, ses matchs, le vrai nombre de vrais bars.
-import { DUREE_MATCH_MS, HEURE_MS } from './donnees.mjs';
+import { DUREE_MATCH_MS, HEURE_MS, JOUR_MS } from './donnees.mjs';
 import { heureDeParis, heureDuJour, jourDeParis, jourEnLettres } from './heure.mjs';
 import { accorder, capitale, echapper as e, enumerer } from './texte.mjs';
 import { adresseDe, ancreDeLaSoiree, cheminDuBar, cheminDuMatch, filDAriane, pageWeb } from './jsonld.mjs';
-import { appel, appelSurPlace, carteDuBar, commentCaMarche, enAttenteDesBars, fil, insignesDuMatch, ligneDeListe, ligneDeMatch, page, quand, SCRIPT_DES_PLACES, tuTiensUnBar } from './gabarits.mjs';
+import { appel, appelSurPlace, carteDuBar, commentCaMarche, corpsEnDeuxColonnes, enAttenteDesBars, fil, insignesDuMatch, ligneDeListe, ligneDeMatch, page, quand, quoi, REPERE_DU_PARTAGE, SCRIPT_DES_PLACES, tuTiensUnBar } from './gabarits.mjs';
 import { barsParVille, description, titre } from './pages.mjs';
 import { carteDessinable, imageDeLaCarte, lignesDeLaCarte } from './partage.mjs';
 import { FEUILLE_DU_PLAN, planDeParis } from './plan.mjs';
-import { COUP_D_ENVOI_DE_PARIS, quandOuTableau } from './tableau.mjs';
+import { insigne, TAILLES } from './insigne.mjs';
+import { COUP_D_ENVOI_DE_PARIS, quandOuTableau, tableauPossible } from './tableau.mjs';
 
 // La vie d’une page « Ce soir » : l’écart le plus long entre deux passages qui refont les pages (celui des 3 heures,
 // pages-des-matchs.yml).
@@ -37,6 +38,8 @@ export const PROCHAINS = 8;
 // nombre, vers la page du match).
 export const SOIRS_AU_BAR = 3;
 export const BARS_PAR_SOIR = 5;
+// La semaine en piles de disques : au plus ce nombre de disques par jour, puis « +n » vers la semaine.
+export const DISQUES_PAR_JOUR = 4;
 
 const remplir = (texte, valeurs) => texte.replace(/\{(\w+)\}/g, (_, cle) => valeurs[cle] ?? '');
 const nomCourt = (m) => `${m.domicile.court} – ${m.exterieur.court}`;
@@ -164,10 +167,7 @@ ${ceSoir.some((m) => !m.statut) && !sansAucunBar ? `  <p class="regarder-vide">$
 ${ceSoir.map(ligneDuSoir).join('\n')}
   </ul>
 </section>`
-      : `<section class="regarder-section regarder-ce-soir" aria-labelledby="titre-rien">
-  <h2 id="titre-rien">${e(fini ? t.fini : t.rien)}</h2>
-  <p>${e(fini ? t.finiSuite : t.rienSuite)}</p>
-</section>`;
+      : '';
   // Les prochains matchs, sous le titre de leur jour : la ligne ne donne que l’heure, comme sur la semaine.
   const joursProchains = [...new Set(prochains.map((m) => jourDeParis(m.debut)))];
   const sectionProchains = `<section class="regarder-section" aria-labelledby="titre-prochains">
@@ -206,6 +206,27 @@ ${soirsAuBar.filter((m) => jourDeParis(m.debut) === j).map((m) => `    ${ligneDe
   <ul class="regarder-matchs">
 ${villes.map((v) => `    ${ligneDeListe(e(remplir(textes.ville.titre, { ville: v.nom })), v.chemin, sansAucunBar ? '' : `<span class="regarder-compte">${e(v.bars ? accorder(v.bars, 'bar') : textes.villes.sansBar)}</span>`)}`).join('\n')}
   </ul>
+</section>` : '';
+
+  // La semaine en un coup d’œil : sept jours de Paris, une pile de disques par jour (le club qui reçoit, sinon l’autre), chaque
+  // disque un lien vers la page de son match (44 px). Sans script. Un jour sans match qui a sa page : un point.
+  const joursDeLaSemaine = Array.from({ length: 7 }, (_, i) => new Date(Date.parse(`${aujourdhui}T12:00:00Z`) + i * JOUR_MS));
+  const piles = joursDeLaSemaine.map((d) => {
+    const jourIso = d.toISOString().slice(0, 10);
+    const matchs = donnees.matchs.filter((m) => m.debut + DUREE_MATCH_MS > maintenant && jourDeParis(m.debut) === jourIso && !m.statut && aUnePage(m)).sort(parDebut);
+    const disques = matchs.map((m) => ({ m, dessin: insigne(m.domicile, { taille: 32, fond: 'light' }) || insigne(m.exterieur, { taille: 32, fond: 'light' }) })).filter((x) => x.dessin);
+    return { d, matchs, disques };
+  });
+  const jourCourt = (d) => new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', weekday: 'short' }).format(d);
+  const semaineEnDisques = piles.some((x) => x.disques.length) ? `<section class="regarder-section regarder-semaine" aria-labelledby="titre-semaine-disques">
+  <h2 id="titre-semaine-disques">${e(t.semaine.titre)}</h2>
+  <p class="regarder-semaine__aide">${e(t.semaine.aide)}</p>
+  <ol class="regarder-semaine__jours">
+${piles.map(({ d, matchs, disques }) => {
+    const reste = matchs.length - Math.min(disques.length, DISQUES_PAR_JOUR);
+    return `    <li class="regarder-semaine__jour"><ul class="regarder-semaine__pile">${disques.slice(0, DISQUES_PAR_JOUR).map(({ m, dessin }) => `<li><a href="${cheminDuMatch(m)}" aria-label="${e(`${nomCourt(m)}, ${jourEnLettres(m.debut)}, ${heureDeParis(m.debut)}`)}">${dessin}</a></li>`).join('')}${reste > 0 ? `<li><a class="regarder-semaine__plus" href="/matchs/" aria-label="${e(`${accorder(reste, 'match de plus', 'matchs de plus')}, ${jourEnLettres(d.getTime())}`)}">+${reste}</a></li>` : ''}</ul><span class="regarder-semaine__nom"><span class="visuellement-cache">${e(jourEnLettres(d.getTime()))}</span><span aria-hidden="true">${e(jourCourt(d))} ${d.getUTCDate()}</span></span></li>`;
+  }).join('\n')}
+  </ol>
 </section>` : '';
 
   // ---------- La tête : le jour entier, dans le titre et la description ----------
@@ -255,7 +276,7 @@ ${villes.map((v) => `    ${ligneDeListe(e(remplir(textes.ville.titre, { ville: v
   // page qui nomme des bars : refusée au passage où l’un d’eux est retiré, sa version précédente ne reste pas (refus.mjs).
   const barsNommes = [...new Set([...soirees, ...soirsAuBar.flatMap(nommeesDu)].map((s) => s.bar.id))].sort();
   const programme = ceSoir.filter((m) => !m.statut);
-  const planDuSoir = programme.length ? `${planDeParis({ matchs: programme, donnees, marque, chemin, maintenant, jour: moment.moment, guide: true, script: false, aUnePage, attente: '#attente' })}\n` : '';
+  const planDuSoir = programme.length && !sansAucunBar ? `${planDeParis({ matchs: programme, donnees, marque, chemin, maintenant, jour: moment.moment, guide: true, script: false, aUnePage, attente: '#attente' })}\n` : '';
   // L’appel des fans, une fois : tant que l’appli n’est pas ouverte, la liste d’attente sur place (appelSurPlace), dans
   // le bloc « Pas encore de bar » quand aucun bar n’est publié, sinon en bas de la page, à la place de l’appel.
   const fermee = !marque.appli?.ouverte;
@@ -266,7 +287,24 @@ ${villes.map((v) => `    ${ligneDeListe(e(remplir(textes.ville.titre, { ville: v
   // et porte son heure sous la forme que le tableau cache à l'œil (« · 21:00 ») : les volets sont cachés aux lecteurs d'écran.
   // Aucun match à annoncer (tous commencés, reportés, à l'heure provisoire) : la ligne du jour, sur le papier.
   const premierAVenir = programme.find((m) => m.debut > maintenant && m.heureConfirmee);
-  const phraseDuTableau = premierAVenir ? `${capitale(jourEnLettres(premierAVenir.debut))} · ${nomCourt(premierAVenir)} · ${heureDeParis(premierAVenir.debut)}` : capitale(jour);
+  // Un soir sans match à annoncer : la carte du coup d’envoi est celle du prochain match qui a sa page, avec son jour
+  // (« Demain · vendredi 16 octobre » le lendemain, le jour et la date sinon), vers sa page.
+  const demain = new Date(Date.parse(`${aujourdhui}T12:00:00Z`) + JOUR_MS).toISOString().slice(0, 10);
+  const prochainDeLaCarte = premierAVenir ? null : prochains.find((m) => tableauPossible(m, { maintenant })) ?? null;
+  const jourDuProchain = prochainDeLaCarte
+    ? (jourDeParis(prochainDeLaCarte.debut) === demain ? `${t.demain} · ${jourEnLettres(prochainDeLaCarte.debut)}` : capitale(jourEnLettres(prochainDeLaCarte.debut)))
+    : '';
+  const phraseDeLaCarte = premierAVenir
+    ? `${capitale(jourEnLettres(premierAVenir.debut))} · ${nomCourt(premierAVenir)} · ${heureDeParis(premierAVenir.debut)}`
+    : prochainDeLaCarte ? `${jourDuProchain} · <a href="${cheminDuMatch(prochainDeLaCarte)}">${e(nomCourt(prochainDeLaCarte))}</a> · ${heureDeParis(prochainDeLaCarte.debut)}` : '';
+  const carteDuCoupDEnvoi = premierAVenir || prochainDeLaCarte
+    ? quandOuTableau(premierAVenir ? e(phraseDeLaCarte) : phraseDeLaCarte, premierAVenir ?? prochainDeLaCarte, { maintenant, legende: COUP_D_ENVOI_DE_PARIS, objet: true })
+    : '';
+  // Sans match de ce soir à annoncer : le jour, sur le papier. Sans match ce soir, une ligne le dit, juste sous le titre.
+  const jourSurLePapier = premierAVenir ? '' : `  <p class="regarder-quand">${e(capitale(jour))}</p>\n`;
+  const ligneDuChapeau = ceSoir.length
+    ? (sansAucunBar ? textes.premiersBars.ceSoirChapeau : avecBars.length ? t.chapeau : aVenirAvecBars.length ? t.chapeauProchainsSoirs : t.chapeauSansBar)
+    : `${fini ? t.fini : t.rien}.`;
   const p = {
     type: 'ce-soir', cle: 'ce-soir', date: null, chemin, indexable, titre: titrePage, description: desc, partage, barsNommes,
     scripts: [...(soirees.some((s) => placesDe(s)?.jusqua) ? [SCRIPT_DES_PLACES] : [])],
@@ -276,12 +314,14 @@ ${villes.map((v) => `    ${ligneDeListe(e(remplir(textes.ville.titre, { ville: v
     corps: ((c) => c.replace('%attente%', c.includes('id="attente"') ? '#attente' : '/#attente'))(`${fil(etapes)}
 <header class="regarder-tete">
   <h1 class="regarder-titre">${e(titreDuSoir)}</h1>
-${quandOuTableau(e(phraseDuTableau), premierAVenir, { maintenant, legende: COUP_D_ENVOI_DE_PARIS, objet: true })}  <p class="regarder-chapeau">${e(sansAucunBar ? textes.premiersBars.ceSoirChapeau : avecBars.length ? t.chapeau : aVenirAvecBars.length ? t.chapeauProchainsSoirs : t.chapeauSansBar)}</p>
-${marque.appli?.ouverte ? '' : `  <p class="regarder-quoi"><span class="regarder-quoi__texte">${e(textes.match.quoi)}</span> <a class="regarder-quoi__bouton" href="%attente%">${e(textes.match.prevenir)}</a></p>\n`}</header>
-${planDuSoir}${sectionDuSoir}
-${sansAucunBar ? `${enAttenteDesBars(marque, textes, { guide: true, bars: donnees.bars })}\n` : ''}${sectionSoirsAuBar}${sectionProchains}
-${sectionVilles}
-${appelDuBas}${commentCaMarche(textes, marque)}`),
+${jourSurLePapier}  <p class="regarder-chapeau">${e(ligneDuChapeau)}</p>
+${quoi(textes.match, { ouverte: marque.appli?.ouverte })}${carteDuCoupDEnvoi}  ${REPERE_DU_PARTAGE}
+</header>
+${semaineEnDisques ? `${semaineEnDisques}\n` : ''}${corpsEnDeuxColonnes({
+    histoire: `${planDuSoir}${sectionDuSoir}${sectionDuSoir ? '\n' : ''}${sectionSoirsAuBar}${sectionProchains}`.trimEnd(),
+    liste: `${sansAucunBar ? enAttenteDesBars(marque, textes, { guide: true, bars: donnees.bars }) : appelDuBas.trimEnd()}\n${sectionVilles}`.trimEnd(),
+  })}
+${commentCaMarche(textes, marque)}`),
   };
   return { ...p, carte, ...(image ? { imageDePartage: image } : {}), contenu: page({ cadre, marque, avecPresse, ...p, image }) };
 };

@@ -80,7 +80,7 @@
   "titreCompetition": "Où regarder {nom} dans un bar",
   "surtitreClub": "Club",
   "surtitreCompetition": "Compétition",
-  "chapeauClub": "{n} au programme de Baromatch, jusqu’au {jour}, à l’heure de Paris : la compétition, le coup d’envoi{bars}.",
+  "chapeauClub": "{n} à venir, heure de Paris.",
   "chapeauCompetition": "{n} au programme de Baromatch, jusqu’au {jour}, à l’heure de Paris : les clubs, le coup d’envoi{bars}.",
   "chapeauSansMatch": "Pas de match au programme de Baromatch pour l’instant. Les prochains arrivent ici dès qu’ils sont annoncés.",
   "titreMatchs": "Les prochains matchs {de}",

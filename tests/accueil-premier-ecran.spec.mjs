@@ -71,7 +71,7 @@ for (const cas of CAS) {
       const a = document.querySelector('[data-tableau] a.match');
       return { ligne: a.textContent.replace(/\s+/g, ' ').trim(), lien: a.getAttribute('href'), bas: document.querySelector('.ligne').getBoundingClientRect().bottom, bouton: document.querySelector('.ici__action .bouton').getBoundingClientRect().bottom, ecran: innerHeight };
     });
-    expect(lu.ligne).toMatch(/^(Lundi|Mardi|Mercredi|Jeudi|Vendredi|Samedi|Dimanche) \d{1,2}(er)? [a-zéû]+ \d\d:\d\d · \S.* – \S/);
+    expect(lu.ligne).toMatch(/^\S.* – \S.* · \d\d:\d\d, (lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) \d{1,2}(er)? [a-zéû]+$/);
     expect(lu.lien).toMatch(/^\/matchs\/[a-z0-9-]+-\d{4}-\d\d-\d\d\/$/);
     expect(lu.bouton, 'le bouton dans le premier écran, sans script').toBeLessThanOrEqual(lu.ecran);
     expect(lu.bas, 'la ligne aussi').toBeLessThanOrEqual(lu.ecran);

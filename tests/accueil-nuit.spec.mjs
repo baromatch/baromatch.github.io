@@ -362,16 +362,19 @@ test.describe('« Maintiens » pour garder ta place (un exemple)', () => {
     await ouvrirVivant(page, 1440, 900);
     await page.evaluate(() => document.querySelector('[data-tenir]').scrollIntoView({ block: 'center', behavior: 'instant' }));
     await page.waitForTimeout(300);
+    // L’horloge de la page à la main : sur une machine chargée, une attente de 400 ms en durait plus de 1 400.
+    await page.clock.install();
+    await page.clock.pauseAt(Date.now() + 60_000);
     const b = await garde(page).boundingBox();
     await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
     await page.mouse.down();
-    await page.waitForTimeout(400);
+    await page.clock.runFor(1300);
     expect(await garde(page).evaluate((g) => g.classList.contains('se-remplit'))).toBe(true);
     await page.mouse.move(b.x + b.width / 2, b.y + b.height + 120);
     expect(await garde(page).evaluate((g) => g.classList.contains('se-remplit'))).toBe(false);
-    await page.waitForTimeout(1500);
+    await page.clock.runFor(3000);
     await page.mouse.up();
-    await page.waitForTimeout(200);
+    await page.clock.runFor(200);
     await expect(garde(page)).toHaveText('Maintiens pour garder ta place');
     expect(await page.locator('[data-place]').evaluate((p) => p.classList.contains('est-gardee'))).toBe(false);
     await expect.poll(() => taPlace(page)).toEqual([0, 0]);
@@ -945,6 +948,25 @@ for (const [nom, retard] of [['appliquée dès qu’elle arrive', 0], ['redemand
       });
     }
   }
+}
+
+// Rechargée (ou rouverte par le téléphone), la page revient où l’on était : le récit, plus court avant sa feuille, la rendait
+// jusqu’à 1 300 px plus haut. À trois endroits : dans le récit, au formulaire, tout en bas.
+for (const [ou, viser] of [['dans le récit, à 20:15', '[data-place]'], ['au formulaire', '#attente'], ['tout en bas', '.pied']]) {
+  test(`390 px : rechargée ${ou}, la page revient où l’on était`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await attendreLeRecit(page);
+    await page.locator(viser).evaluate((e) => e.scrollIntoView({ block: 'end', behavior: 'instant' }));
+    const y = await page.evaluate(() => scrollY);
+    expect(y).toBeGreaterThan(1000);
+    // La place se note 200 ms après le dernier défilement.
+    await expect.poll(() => page.evaluate(() => history.state?.y)).toBe(y);
+    await page.reload();
+    await attendreLeRecit(page);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(y - 3);
+    expect(await page.evaluate(() => scrollY)).toBeLessThan(y + 3);
+  });
 }
 
 // Un lecteur qui remonte pendant que le script du récit arrive garde sa place : seule la hauteur gagnée se corrige.

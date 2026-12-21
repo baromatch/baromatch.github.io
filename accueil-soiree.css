@@ -263,7 +263,7 @@ html.grand .recit { max-width: none; }
   .ecran--apres, .tenir__liq, .tenir.se-remplit .tenir__liq, .film3d__cadre video { transition-duration: 0.15s; }
   .ecran--apres { opacity: 1; }
   .ecran__attend { display: none; }
-  .soiree .toi { transition: opacity 0.15s linear; }
+  .toi { transition: opacity 0.15s linear !important; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .soiree__exemple { background: var(--nuit); }

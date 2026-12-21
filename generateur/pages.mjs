@@ -13,7 +13,7 @@ import {
   adresseDe, cheminDeLaVille, cheminDuBar, cheminDuMatch, adresseDuMatch, evenementDeLaSoiree, evenementDuMatch, filDAriane, listeDesBars, pageWeb, questions, ancreDeLaSoiree,
   barOuPub,
 } from './jsonld.mjs';
-import { aSonFichier, blocDuMatch, clubsDeLigue1, lienVersLAgenda } from './agenda.mjs';
+import { aSonFichier, clubsDeLigue1 } from './agenda.mjs';
 import { lignesDuBadge } from './badge.mjs';
 import { corpsDuBar, corpsDuBarParti, FEUILLE_DU_BAR } from './bar.mjs';
 import { listeDAttente } from './attente.mjs';

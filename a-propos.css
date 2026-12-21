@@ -34,7 +34,7 @@
 .porte__lumiere div { height: 100%; background: radial-gradient(var(--arc) 100% at 50% 0, var(--papier) 82%, #F6D9B2 90%, rgba(222, 170, 110, 0.5) 95.5%, rgba(190, 140, 90, 0)); }
 .porte__lumiere::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(255, 205, 142, 0.72) 1.8%, rgba(255, 222, 178, 0.42) 5%, rgba(255, 236, 210, 0) 12%); }
 /* La phrase prend la forme de la lumière ; son papier descend aussi loin qu’elle. */
-.manchette.porte__phrase { position: relative; margin: 0; padding: 0 max(var(--gouttiere), calc((100vw - 1128px) / 2)) 34px; background: linear-gradient(transparent calc((50vw - var(--fin) * 0.0614) / var(--pente) - var(--ecart) + 30px), var(--papier) 0); color: var(--nuit); font-size: clamp(1.75rem, 9.2vw, 3rem); line-height: 1; letter-spacing: -0.03em; text-align: center; text-wrap: wrap; }
+.manchette.porte__phrase { position: relative; margin: 0; padding: 0 max(var(--gouttiere), calc((100vw - 1128px) / 2)) 34px; background: linear-gradient(transparent calc((50vw - var(--fin) * 0.0614) / var(--pente) - var(--ecart) + 30px), var(--papier) 0); color: var(--nuit); font-size: clamp(1.75rem, 9.2vw, 3rem); line-height: 1; letter-spacing: -0.015em; text-align: center; text-wrap: wrap; }
 .porte__phrase span { display: block; }
 .porte__phrase span + span { margin-top: 0.18em; }
 .porte__phrase i { float: left; width: calc(50% - var(--fin) * 0.0621 - var(--ecart) * var(--pente) + 16px); aspect-ratio: var(--pente); shape-outside: polygon(0 0, 100% 0, 0 100%); }
@@ -43,7 +43,8 @@
 /* Les mots de la nuit : le titre, puis ce qu’est Baromatch et les trois entrées. */
 .apropos__ouverture { position: relative; z-index: 1; padding-top: 12px; padding-bottom: 26px; }
 .apropos__ouverture .surtitre { margin: 0; color: inherit; font-size: 0.9375rem; font-weight: 700; line-height: 1.4; letter-spacing: 0; }
-.apropos__titre > span + span { margin-top: 0.04em; }
+.apropos__titre > .aj { letter-spacing: -0.015em; }
+.apropos__titre > span + span { margin-top: 0.05em; }
 /* Une ligne, même dans la police de secours, plus large : rien ne bouge quand la vraie arrive. */
 @container apropos (min-width: 20rem) { .apropos__titre > span { white-space: nowrap; } }
 .apropos__mots { margin-top: 14px; }
@@ -73,8 +74,8 @@
 .apropos__citation figcaption { margin-top: 20px; font-weight: 750; }
 .apropos__qui-publie { margin-top: 4px; }
 .apropos__qui-publie p { margin: 0; color: var(--texte-doux); font-size: 0.9375rem; }
-.apropos__enonce { font-size: min(13.6vw, 6.5rem); line-height: 0.9; }
-.apropos__paris .apropos__enonce { font-size: min(20.4vw, 9rem); line-height: 0.84; }
+.apropos__enonce { font-size: min(13.2vw, 6.5rem); line-height: 0.9; letter-spacing: -0.015em; }
+.apropos__paris .apropos__enonce { font-size: min(19.8vw, 9rem); line-height: 0.84; }
 /* Des colonnes réglées ; leur nombre suit la taille du texte. */
 .trois { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 32px; margin: 26px 0 0; padding: 0; list-style: none; }
 .trois > li { padding: 16px 0 22px; border-top: 1.5px solid var(--nuit); }

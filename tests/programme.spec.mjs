@@ -10,7 +10,7 @@ import { chargerLeContenu } from '../generateur/contenu.mjs';
 import { preparer } from '../generateur/donnees.mjs';
 import { afficheDuMatch } from '../generateur/deux-encres.mjs';
 import { carteDuBar, fil, page, REPERE_DU_PARTAGE } from '../generateur/gabarits.mjs';
-import { compte, encreDuMatch, feuille, lieux, rangDuMatch, scene, sommaire, sousBockPhoto, titreEnLignes, VOYAGE } from '../generateur/scene.mjs';
+import { compte, encreDuMatch, feuille, lieux, pageDeLaFeuille, rangDuMatch, scene, sommaire, sousBockPhoto, surLesDeuxPages, titreEnLignes, VOYAGE } from '../generateur/scene.mjs';
 import { racine } from './outils/environnement.mjs';
 import { contenuDuScenario, MAINTENANT_DU_SCENARIO, SCENARIO } from './outils/site-genere.mjs';
 
@@ -43,6 +43,14 @@ test('la bande en tête de la feuille : le fil à gauche, « English » à droit
   expect(lier(exemple({ piece: 'essai' }))).toContain(`<div class="feuille__tete">\n${FIL}\n${lien}</div>`);
   expect(lier(exemple({ piece: 'essai', corps: feuille({ tete: 'Ligue 1', pages: ['<p>x</p>'] }) }))).toContain(`<div class="feuille__tete">\n<p>Ligue 1</p>\n${lien}</div>`);
   expect(lier(exemple({}))).toContain(`<main id="contenu" class="regarder page">\n${lien}`);
+});
+
+test('la feuille : une page, deux pages, puis ce qui tient sur les deux ; ou une suite à soi, dans l’ordre du téléphone', () => {
+  expect(feuille({ fil: FIL, pages: ['<p>a</p>'] })).toBe(`<div class="feuille">\n<div class="feuille__tete">\n${FIL}\n</div>\n<p>a</p>\n</div>`);
+  const deux = feuille({ fil: FIL, pages: ['<p>a</p>', '', '<p>b</p>'], large: '<p>c</p>' });
+  expect(deux).toContain('<div class="feuille feuille--double">');
+  expect(deux).toContain('<div class="feuille__page">\n<p>a</p>\n</div>\n<div class="feuille__page">\n<p>b</p>\n</div>\n<div class="feuille__large">\n<p>c</p>\n</div>');
+  expect(feuille({ fil: FIL, corps: [pageDeLaFeuille('<p>a</p>'), surLesDeuxPages('<p>c</p>')].join('\n') })).toMatch(/^<div class="feuille feuille--double">[\s\S]*<div class="feuille__page">\n<p>a<\/p>\n<\/div>\n<div class="feuille__large">/);
 });
 
 test('une page qui porte une affiche de match charge deux-encres.css et reçoit la planche de ses trames, une fois ; les autres, rien', () => {

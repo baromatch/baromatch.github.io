@@ -1388,7 +1388,7 @@ test.describe('d’un passage à l’autre', () => {
     expect(lire(sortie, 'bar/le-burger-club-paris-11/index.html')).toContain('</span> Burger · 12 €</p>');
     // Par construction, aucune offre dans la tête d’une page (titre, description, aperçus, données structurées).
     expect(lire(sortie, 'bar/le-comptoir-du-canal-paris-10/index.html')).toContain('Planche Zorglub');
-    for (const f of resultat.fichiers.filter((x) => x.chemin.endsWith('/'))) expect(f.contenu.split('<body>')[0], f.chemin).not.toContain('Zorglub');
+    for (const f of resultat.fichiers.filter((x) => x.chemin.endsWith('/'))) expect(f.contenu.split(/<body[^>]*>/)[0], f.chemin).not.toContain('Zorglub');
     expect(liensVersDesPagesAbsentes(sortie)).toEqual([]);
   });
 

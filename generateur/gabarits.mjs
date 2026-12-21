@@ -9,6 +9,7 @@ import { cibleDeLAction, entete, pageDuGenerateurAvecLAction, pied } from './cad
 import { accorder, capitale, echapper as e, insecables } from './texte.mjs';
 import { jourEnLettres, quandEnLettres, heureDeParis } from './heure.mjs';
 import { adresseDe, ancreDeLaSoiree, blocJsonLd, cheminDuBar, cheminDuMatch, cheminDeLaVille, debutDe, IMAGE } from './jsonld.mjs';
+import { COULEUR_DU_CARTON, FEUILLE_DU_CARTON } from './scene.mjs';
 import { baliseDeLaMesure, lireLaMesure, politiqueAvecLaMesure } from './mesure.mjs';
 import { blocPartager, SCRIPT_DU_PARTAGE } from './partage.mjs';
 import { identifiantsUniques, insigne, paireDInsignes, partagerLesDessins, TAILLES } from './insigne.mjs';
@@ -27,7 +28,8 @@ const IMAGE_ALT = 'Le verre de lumière de Baromatch et la phrase : Ton match. T
 // langue : « fr », ou « en » pour une page en anglais (anglais.mjs).
 // mesure : la mesure d’audience (mesure.mjs) ; active, la page charge /mesure.js.
 // scripts : les autres fichiers du site que la page charge (SCRIPT_DES_PLACES), tous permis par controle.mjs.
-const tete = ({ titre, description, chemin, indexable, jsonld, image, partage, scripts = [], feuilles = [], langue = 'fr', mesure }) => `<!doctype html>
+// carton : les classes d’une page mise en scène (« carton p-match » : scene.mjs, carton.css) ; son haut est la nuit.
+const tete = ({ titre, description, chemin, indexable, jsonld, image, partage, scripts = [], feuilles = [], langue = 'fr', mesure, carton = '' }) => `<!doctype html>
 <html lang="${langue}" class="jour">
 <head>
 <meta charset="utf-8">
@@ -39,7 +41,7 @@ const tete = ({ titre, description, chemin, indexable, jsonld, image, partage, s
 <meta name="description" content="${e(description)}">
 <meta name="robots" content="${indexable ? 'max-image-preview:large' : 'noindex'}">
 <link rel="canonical" href="${adresseDe(chemin)}">
-<meta name="theme-color" content="#FAF7F1">
+<meta name="theme-color" content="${carton ? COULEUR_DU_CARTON : '#FAF7F1'}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -61,7 +63,7 @@ ${feuilles.map((f) => `<link rel="stylesheet" href="${f}">\n`).join('')}<meta pr
 <meta name="twitter:image" content="${image?.adresse ?? IMAGE}">
 ${partage ? `${SCRIPT_DU_PARTAGE}\n` : ''}${scripts.map((script) => `${script}\n`).join('')}${mesure.active ? `${baliseDeLaMesure(mesure)}\n` : ''}<script type="application/ld+json">${blocJsonLd(jsonld)}</script>
 </head>
-<body>
+<body${carton ? ` class="${carton}"` : ''}>
 <a class="lien-evitement" href="#contenu">${langue === 'en' ? 'Skip to content' : 'Aller au contenu'}</a>
 `;
 
@@ -90,14 +92,17 @@ const avecLePartage = (corps, { partage, titre, chemin, textesDuPartage }) => {
 // regarder-tete.css, que seules les pages qui portent cette tête chargent (match, « Ce soir », club, arrondissement) :
 // « La semaine » et les compétitions gardent leur poids (21 décembre 2026).
 export const FEUILLE_DE_LA_TETE = '/regarder-tete.css';
-export const page = ({ cadre, marque, avecPresse, titre, description, chemin, indexable, jsonld, corps, image, partage, scripts, feuilles: propres, langue = 'fr', textesDuPartage }) => {
-  const feuilles = [...(/ class="regarder-quoi[" ]/.test(corps) ? [FEUILLE_DE_LA_TETE] : []), ...(propres ?? [])];
+// piece : le nom de la page mise en scène (« match », « club »… : <body class="carton p-match">) ; elle charge carton.css, et son
+// contenu tient toute la largeur (la scène et la feuille portent leurs marges).
+export const page = ({ cadre, marque, avecPresse, titre, description, chemin, indexable, jsonld, corps, image, partage, scripts, feuilles: propres, langue = 'fr', textesDuPartage, piece = '' }) => {
+  const carton = piece ? `carton p-${piece}` : '';
+  const feuilles = [...(/ class="regarder-quoi[" ]/.test(corps) ? [FEUILLE_DE_LA_TETE] : []), ...(carton ? [FEUILLE_DU_CARTON] : []), ...(propres ?? [])];
   const avecSonPartage = avecLePartage(corps, { partage, titre, chemin, textesDuPartage });
   const contenu = feuilles.includes('/affiche.css') ? avecSonPartage : partagerLesDessins(avecSonPartage);
   const action = pageDuGenerateurAvecLAction(chemin, marque);
-  return identifiantsUniques(insecables(`${tete({ titre, description, chemin, indexable, jsonld, image, partage, scripts, feuilles, langue, mesure: lireLaMesure(marque) })}${entete(cadre, { chemin, action, cible: cibleDeLAction(contenu), langue })}
+  return identifiantsUniques(insecables(`${tete({ titre, description, chemin, indexable, jsonld, image, partage, scripts, feuilles, langue, mesure: lireLaMesure(marque), carton })}${entete(cadre, { chemin, action, cible: cibleDeLAction(contenu), langue })}
 
-<main id="contenu" class="regarder page">
+<main id="contenu" class="regarder${carton ? '' : ' page'}">
 ${contenu}
 </main>
 ${pied(cadre, { marque, chemin, avecPresse, langue })}

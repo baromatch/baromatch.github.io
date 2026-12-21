@@ -166,6 +166,17 @@ test('un club hors de la liste reste hors de l’index, même avec un vrai bar ;
   expect(angers.titre).toBe('Matchs d’Angers : quand les regarder — Baromatch');
 });
 
+test('chaque club de Ligue 1 a, sur sa page, l’abonnement à son propre agenda, et à aucun autre', () => {
+  // Les clubs de « Ton club dans ton agenda » (agenda/) : la page de chacun mène à son agenda à lui (S-4, 21 décembre 2026).
+  const agenda = capture.pages.find((p) => p.type === 'agenda');
+  const cles = [...new Set([...agenda.contenu.matchAll(/webcal:\/\/baromatch\.fr\/agenda\/([a-z0-9-]+)\.ics/g)].map((m) => m[1]))];
+  expect(cles).toHaveLength(18);
+  for (const cle of cles) {
+    const club = pageDe(capture, cheminDuClub(cle));
+    expect([...club.contenu.matchAll(/webcal:\/\/[^"]+/g)].map((m) => m[0]), cle).toEqual([`webcal://baromatch.fr/agenda/${cle}.ics`]);
+  }
+});
+
 test('un club, c’est son insigne à ses deux couleurs : aucune image, aucun écusson', () => {
   for (const p of capture.pages.filter((x) => x.type === 'club')) {
     const tete = p.contenu.split('<header class="regarder-tete">')[1].split('</header>')[0];

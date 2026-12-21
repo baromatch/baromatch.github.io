@@ -411,7 +411,11 @@ test('la page agenda/ : trois lignes d’explication, les clubs, chaque téléph
   const sortie = dossierVide();
   await passer(sortie, '2026-10-23T08:00:00Z');
   const page = octets(sortie, 'agenda/index.html').toString('utf8');
-  expect(page).toContain('<title>Ton club dans ton agenda — Baromatch</title>');
+  // Le titre dit ce qu’on cherche (21 décembre 2026) : le calendrier de son club de Ligue 1, sur iPhone et Android ; la
+  // description aussi. La tête de la page garde sa voix : « Ton club dans ton agenda ».
+  expect(page).toContain('<title>Calendrier de ton club de Ligue 1, sur iPhone et Android</title>');
+  expect(page).toContain(`<meta name="description" content="${insecables('Le calendrier des matchs de ton club de Ligue 1 dans l’agenda de ton iPhone ou de ton Android, à l’heure de Paris : il suit chaque changement d’horaire.')}">`);
+  expect(page).toContain('<h1 class="regarder-titre">Ton club dans ton agenda</h1>');
   const tete = page.match(/<header class="regarder-tete">([\s\S]*?)<\/header>/)[1];
   expect([...tete.matchAll(/<p class="regarder-chapeau">([^<]*)<\/p>/g)].map((m) => m[1])).toEqual([
     'Abonne-toi à l’agenda de ton club : ses matchs arrivent dans le calendrier de ton téléphone.',

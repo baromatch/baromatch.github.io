@@ -601,3 +601,22 @@ test.describe('what a busy owner reads without looking', () => {
     await contexte.close();
   });
 });
+
+// L’affiche de la semaine, comme sur la page française (tests/affiche.spec.mjs) : à côté de « Request to join », ce
+// qu’un bar peut faire tout de suite, sans compte (S-5, 21 décembre 2026). L’affiche est en français : le lien le dit.
+test.describe('the week’s poster', () => {
+  test('the hero links it next to “Request to join”, says it is in French, on 44 px, and is not amber', async ({ page }) => {
+    const lien = '<a class="lien-affiche" href="/matchs/affiche/">Free poster for your counter, no account needed (in French)</a>';
+    expect(lire(FICHIER)).toContain(`<a class="capsule" href="#proposer">Request to join</a>\n${lien}`);
+    for (const [largeur, hauteur] of [[360, 740], [1440, 900]]) {
+      await page.setViewportSize({ width: largeur, height: hauteur });
+      await page.goto(PAGE);
+      const affiche = page.locator('.ouverture-bars .actions .lien-affiche');
+      await expect(affiche).toHaveAttribute('href', '/matchs/affiche/');
+      expect((await affiche.boundingBox()).height).toBeGreaterThanOrEqual(44);
+      expect(await affiche.evaluate((a) => getComputedStyle(a).color)).not.toBe('rgb(255, 177, 61)');
+    }
+    const reponse = await page.request.get('/matchs/affiche/');
+    expect(reponse.status()).toBe(200);
+  });
+});

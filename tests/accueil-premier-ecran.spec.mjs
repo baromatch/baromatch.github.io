@@ -53,7 +53,7 @@ for (const cas of CAS) {
     expect(lu.heure.bas, 'l’heure du match est dans le premier écran').toBeLessThan(lu.ecran);
     expect(lu.bars.bas, 'la ligne vraie des bars est dans le premier écran').toBeLessThan(lu.ecran);
     expect(lu.barsTexte).toMatch(/bar/);
-    expect(lu.rangees, 'au téléphone, le premier match seul se voit, les autres sont dans la page').toEqual(cas.rangeesAuTelephone);
+    expect(lu.rangees, 'au téléphone, les deux premiers matchs se voient, les autres sont dans la page').toEqual(cas.rangeesAuTelephone);
     // Le lien vers tous les matchs de ce soir reste dans la page (sans script, à l’ordinateur) ; au téléphone, l’accueil de
     // nuit le laisse à la ligne de la semaine, qui mène à tous les matchs et se voit dans le premier écran.
     expect(lu.lien, 'le lien vers tous les matchs de ce soir (aucun quand le tableau n’a qu’un match)').toEqual(cas.lien && { ...cas.lien, affiche: false });

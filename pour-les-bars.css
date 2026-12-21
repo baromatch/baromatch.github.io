@@ -381,7 +381,7 @@
 .affiche-demo .legende{ margin-top: 30px; color: var(--texte-doux); }
 .affiche-demo__papier{ position: relative; display: grid; gap: 10px; max-width: 18rem; margin: 0 auto; padding: 20px 20px 18px; border-radius: 6px; background: #FFFDF8; box-shadow: inset 0 0 0 1px rgba(10, 11, 16, 0.12), 0 2px 3px rgba(10, 11, 16, 0.14), 0 16px 24px -20px rgba(70, 38, 4, 0.5); color: var(--nuit); }
 .affiche-demo__titre{ font-size: 1.5rem; font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; }
-.affiche-demo__exemple{ position: absolute; top: 20px; right: 16px; font-size: 0.75rem; font-style: normal; font-weight: 700; letter-spacing: 0.04em; color: #4B4E5A; }
+.affiche-demo__exemple{ order: -1; justify-self: end; margin-bottom: -4px; font-size: 0.75rem; font-style: normal; font-weight: 700; letter-spacing: 0.04em; color: #4B4E5A; }
 .affiche-demo__ligne{ display: flex; align-items: center; gap: 10px; min-height: 30px; font-size: 0.9375rem; font-weight: 650; }
 .affiche-demo__ligne u{ position: relative; flex: none; width: 20px; height: 20px; border-radius: 4px; box-shadow: inset 0 0 0 2px #14161F; }
 .affiche-demo__ligne u::after{ content: ""; position: absolute; left: 6px; top: 1px; width: 6px; height: 12px; border: solid #14161F; border-width: 0 3px 3px 0; transform: rotate(40deg); }
@@ -444,3 +444,10 @@
 .outil:first-child{ grid-template-columns: auto minmax(0, 1fr); gap: 32px; }
 }
 @media (prefers-reduced-motion: reduce) { .outil__apres{ transform: none; transition: opacity 0.15s linear; } }
+/* L’étiquette « Écran de démonstration » d’un cadre étroit (le téléphone, la Console, quand le texte est agrandi ou l’écran petit) : centrée sur
+   le bord du cadre, et sur deux lignes si l’écran ne lui laisse pas la place, au lieu de sortir à gauche et d’être coupée. Le seuil
+   est en rem : il suit le texte agrandi. */
+.outil__cadre{ container-type: inline-size; }
+@container (max-width: 13rem){
+  .outil__demo{ right: auto; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 40px); border-radius: 18px; text-align: center; white-space: normal; }
+}

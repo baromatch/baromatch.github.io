@@ -64,15 +64,18 @@
 
 /* « Ce soir » : la semaine en piles de disques (verdict B6). */
 .regarder-semaine__aide{ margin: 0 0 14px; max-width: 36rem; color: var(--texte-doux); }
-.regarder-semaine__jours{ display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 2px; margin: 0; padding: 0; list-style: none; }
-.regarder-semaine__jour{ display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: 46px; }
+.regarder-semaine__jours{ container-type: inline-size; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: end; gap: 12px 0; margin: 0; padding: 0; list-style: none; }
+.regarder-semaine__jour{ display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 0; }
 .regarder-semaine__pile{ display: flex; flex-direction: column-reverse; align-items: center; margin: 0; padding: 0; list-style: none; }
+/* Le dessin reste à 30 px ; c’est le lien qui fait 44 × 44 px (il déborde au besoin de sa colonne, qui peut n’avoir que 41 px à 320 px). */
 .regarder-semaine__pile a{ display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 44px; height: 44px; border-radius: 50%; }
 .regarder-semaine__pile svg{ display: block; width: 30px; height: 30px; }
 .regarder-semaine__plus{ font-size: 0.875rem; font-weight: 750; text-decoration: none; }
-.regarder-semaine__nom{ margin-top: 6px; padding-top: 6px; width: 100%; border-top: 2px solid var(--texte); font-size: 0.8125rem; font-weight: 750; text-align: center; white-space: nowrap; }
+.regarder-semaine__nom{ display: flex; flex-direction: column; align-items: center; margin-top: 6px; padding-top: 6px; width: 100%; border-top: 2px solid var(--texte); font-size: 0.8125rem; font-weight: 750; line-height: 1.25; text-align: center; white-space: nowrap; }
+.regarder-semaine__initiale{ display: none; }
+/* Un seuil en rem : il suit le texte agrandi (trois lettres demandent environ 2 rem de colonne, sept colonnes font 14 rem). */
+@container (max-width: 15rem){ .regarder-semaine__court{ display: none; } .regarder-semaine__initiale{ display: block; } }
 .regarder-semaine__pile a:hover{ background: var(--fond-releve); }
-@media (min-width: 1024px){ .regarder-semaine__jour{ width: 64px; } .regarder-semaine__jours{ justify-content: space-between; } }
 /* À l'ordinateur, le bouton de la tête passe sous la phrase, au bord gauche, hors de l'ombre de la carte (verdict D5). */
 @media (min-width: 1024px){
   .regarder-tete:has(> .tableau) > .regarder-quoi{ flex-direction: column; align-items: flex-start; gap: 14px; }

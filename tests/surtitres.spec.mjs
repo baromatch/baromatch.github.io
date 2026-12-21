@@ -40,7 +40,9 @@ for (const { chemin } of PAGES_DU_CADRE) {
   test(`${chemin} : aucun texte affiché n’est mis en capitales par le style`, async ({ page }) => {
     await ouvrir(page, chemin);
     const enCapitales = await page.evaluate(() => [...document.querySelectorAll('body *')]
-      .filter((e) => !e.closest('.tablee') && e.checkVisibility({ visibilityProperty: true })
+      // Le bord imprimé d’un sous-bock (.sb__bord, « Baromatch · baromatch.fr ») : un dessin aria-hidden, en capitales
+      // comme sur le carton de l’appli ; aucun lecteur d’écran ne le lit. Hors d’un dessin aria-hidden, il compterait.
+      .filter((e) => !e.closest('.tablee') && !e.closest('svg[aria-hidden="true"] .sb__bord') && e.checkVisibility({ visibilityProperty: true })
         && [...e.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent.trim())
         && getComputedStyle(e).textTransform !== 'none')
       .map((e) => `${e.tagName.toLowerCase()}.${String(e.className).split(' ')[0]} « ${e.textContent.replace(/\s+/g, ' ').trim().slice(0, 40)} » (${getComputedStyle(e).textTransform})`));

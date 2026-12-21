@@ -29,7 +29,7 @@ export const TEXTES_QUARTIERS = JSON.parse(readFileSync(path.join(DOSSIER_GENERA
 // En dessous, la page d’un arrondissement est en noindex.
 export const BARS_POUR_L_INDEX = 2;
 // Les autres matchs de la semaine montrés sur la page, les premiers à venir : tous sont sur la semaine (/matchs/).
-export const MATCHS_MAX = 12;
+export const MATCHS_MAX = 6;
 // La semaine : sept jours de Paris à partir d’aujourd’hui, comme /matchs/.
 const JOURS = 7;
 
@@ -45,12 +45,12 @@ const reperage = (n, arr, legende) => {
 };
 
 // Le même plan, éteint, sous la ligne « pas encore de bar » d’une page de match : les vingt arrondissements, aucun cerné, chacun
-// avec son nom (blanc sur le gris du plan, 16 contre 1). Il s’allumera le jour où un bar annonce le match (plan.mjs). Le texte
+// avec son nom (sans la Seine : son tracé sort du cadre du dessin) (blanc sur le gris du plan, 16 contre 1). Il s’allumera le jour où un bar annonce le match (plan.mjs). Le texte
 // dit tout ce que le dessin montre : le dessin lui-même est caché aux lecteurs d’écran.
 export const planEteint = (legende) => {
   const cellules = Object.values(GEO_PARIS.cells).map((d) => `<path d="${d}"/>`).join('');
   const noms = Object.entries(GEO_PARIS.labels).map(([k, [x, y]]) => `<text x="${x}" y="${y}">${k === '1' ? '1er' : `${k}e`}</text>`).join('');
-  return `<figure class="reperage reperage--eteint"><svg viewBox="22 30 970 772" aria-hidden="true" focusable="false"><g class="reperage__paris">${cellules}</g><path class="reperage__seine" d="${GEO_PARIS.seineExt}"/><g class="reperage__noms">${noms}</g></svg><figcaption>${e(legende)}</figcaption></figure>`;
+  return `<figure class="reperage reperage--eteint"><svg viewBox="22 30 970 772" aria-hidden="true" focusable="false"><g class="reperage__paris">${cellules}</g><g class="reperage__noms">${noms}</g></svg><figcaption>${e(legende)}</figcaption></figure>`;
 };
 
 const remplir = (texte, valeurs) => texte.replace(/\{(\w+)\}/g, (_, cle) => valeurs[cle] ?? '');

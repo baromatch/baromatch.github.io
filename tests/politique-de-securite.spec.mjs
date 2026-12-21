@@ -98,15 +98,17 @@ test.describe('rien ne viole la politique en parcourant les pages', () => {
     await page.reload();
     await page.waitForFunction(() => document.querySelector('[data-tenir-mot]')?.textContent === 'Garder ma place', null, { timeout: 15_000 });
     await page.locator('[data-tenir]').click();
-    await expect(page.locator('[data-tenir-dit]')).toHaveText('Place gardée. Voici ton pass. C’est un exemple.');
+    await expect(page.locator('[data-tenir-dit]')).toHaveText('Voici ton pass. C’est un exemple : rien n’est réservé.');
     await page.locator('#bars').scrollIntoViewIfNeeded();
-    // Le récit vivant : sa feuille et son script arrivés après le chargement, le plan épinglé, les écrans de l’appli et le
-    // film du coup d’envoi qui joue, sous la même politique.
+    // Le récit vivant : sa feuille et son script arrivés après le chargement, le plan épinglé, les écrans de l’appli et les
+    // deux films (21:00, l’album) qui jouent l’un après l’autre, sous la même politique.
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('/');
     await page.waitForFunction(() => document.querySelector('[data-soiree]')?.classList.contains('est-vivante'), null, { timeout: 15_000 });
-    for (const sel of ['[data-place]', '[data-film]']) await page.evaluate((s) => document.querySelector(s).scrollIntoView({ block: 'center' }), sel);
-    await expect.poll(() => page.locator('[data-film] video').evaluate((v) => v.currentSrc !== ''), { timeout: 15_000 }).toBe(true);
+    for (const sel of ['[data-place]', '[data-film="sous-bock-9x16"]', '[data-film="album-1x1"]']) {
+      await page.evaluate((s) => document.querySelector(s).scrollIntoView({ block: 'center' }), sel);
+      if (sel !== '[data-place]') await expect.poll(() => page.locator(`${sel} video`).evaluate((v) => v.currentSrc !== '' && v.currentTime > 0), { timeout: 15_000 }).toBe(true);
+    }
     expect(await violations()).toEqual([]);
   });
 

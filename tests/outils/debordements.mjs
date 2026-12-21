@@ -6,12 +6,16 @@
 // lien d’évitement (posé hors de l’écran exprès) et les champs pièges des robots.
 // (Et le contenu des deux rangées qui défilent de côté exprès, avec leur propre barre : le programme du soir, et les
 // moments de la soirée au téléphone ; la page, elle, ne défile pas de côté : `defile`.)
+// (Et le plan de Paris de l’accueil, dans son ciel aria-hidden, .ciel : plus large que l’écran exprès, tant que le ciel le
+// coupe à son bord ; le ciel lui-même se mesure.)
 export const lireLesDebordements = (onglet) => onglet.evaluate(() => {
   const largeur = document.documentElement.clientWidth;
   const dehors = [];
   for (const e of document.querySelectorAll('body *')) {
     if (!e.getClientRects().length) continue;
     if (e.closest('.verre, svg, .lien-evitement, .attente__piege, .formulaire__piege, .visuellement-cache, .guide__rail, .instants, .geste__lumiere, .coup__lumiere, .g-ecran__halo, .g-verre__vague')) continue;
+    const ciel = e.closest('.ciel');
+    if (ciel && ciel !== e && ciel.getAttribute('aria-hidden') === 'true' && getComputedStyle(ciel).overflow === 'hidden') continue;
     const r = e.getBoundingClientRect();
     if (r.right > largeur + 0.5 || r.left < -0.5) {
       dehors.push(`${e.tagName.toLowerCase()}${e.id ? `#${e.id}` : ''}${e.className && typeof e.className === 'string' ? `.${e.className.split(' ')[0]}` : ''} « ${e.textContent.trim().replace(/\s+/g, ' ').slice(0, 40)} » de ${Math.round(r.left)} à ${Math.round(r.right)} px`);

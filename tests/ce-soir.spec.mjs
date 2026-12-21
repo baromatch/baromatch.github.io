@@ -79,7 +79,7 @@ test('un soir avec un vrai bar publié : indexable, le match, le bar, la date en
   // Les bars sont dans une seule ville : le titre la nomme (« où regarder le match ce soir à Lyon »).
   expect(titreDe(p)).toBe('Où regarder le match ce soir à Lyon, vendredi 23 octobre');
   expect(p.contenu).toContain('<h1 class="regarder-titre">Où regarder le match ce soir</h1>');
-  expect(p.contenu).toMatch(/<p class="regarder-quand">Vendredi 23 octobre · [^<]+\s– [^<]+<span class="visuellement-cache"> · \d\d:\d\d<\/span><\/p>/);
+  expect(p.contenu).toMatch(/<p class="regarder-quand">Vendredi 23 octobre<br>[^<]+\s– [^<]+<span class="visuellement-cache"> · \d\d:\d\d<\/span><\/p>/);
   expect(p.contenu).toContain(`<p class="regarder-chapeau">${contenu.textes.ceSoir.chapeau}</p>`);
   // Avant 17 h, « Aujourd’hui » ; le match, son heure, sa compétition, ses bars par ville, puis la carte du bar.
   const bars = sectionDe(p, 'titre-bars');
@@ -264,7 +264,7 @@ test('la nuit : après minuit, la page passe au nouveau jour ; un match commenc�
   const nuit = await ceSoir({ source, maintenant: '2026-10-23T23:15:00Z' });
   sansErreur(nuit);
   expect(titreDe(nuit)).toBe('Où regarder le match ce soir à Paris, samedi 24 octobre');
-  expect(nuit.contenu).toMatch(/<p class="regarder-quand">Samedi 24 octobre · [^<]+\s– [^<]+<span class="visuellement-cache"> · \d\d:\d\d<\/span><\/p>/);
+  expect(nuit.contenu).toMatch(/<p class="regarder-quand">Samedi 24 octobre<br>[^<]+\s– [^<]+<span class="visuellement-cache"> · \d\d:\d\d<\/span><\/p>/);
   const bars = sectionDe(nuit, 'titre-bars');
   expect(bars).toMatch(/^id="titre-bars">Aujourd’hui, dans un bar<\/h2>/);
   expect(bars).toContain('Commencé le <time datetime="2026-10-23T23:30:00+02:00">vendredi 23 octobre · 23:30</time>');
@@ -279,7 +279,7 @@ test('la nuit : après minuit, la page passe au nouveau jour ; un match commenc�
   const minuit = await ceSoir({ source, maintenant: '2026-10-23T22:05:00Z' });
   sansErreur(minuit);
   expect(titreDe(minuit)).toBe('Où regarder le match ce soir à Paris, samedi 24 octobre');
-  expect(minuit.contenu).toMatch(/<p class="regarder-quand">Samedi 24 octobre · [^<]+\s– [^<]+<span class="visuellement-cache"> · \d\d:\d\d<\/span><\/p>/);
+  expect(minuit.contenu).toMatch(/<p class="regarder-quand">Samedi 24 octobre<br>[^<]+\s– [^<]+<span class="visuellement-cache"> · \d\d:\d\d<\/span><\/p>/);
   expect(minuit.description).toMatch(/^Samedi 24 octobre : /);
   expect(sectionDe(minuit, 'titre-bars')).toContain('Commencé le <time datetime="2026-10-23T23:30:00+02:00">vendredi 23 octobre · 23:30</time>');
   // Samedi, 2 h 31 : le match de la veille est fini, il n’est plus listé.
@@ -324,7 +324,7 @@ test('un jour sans aucun match : une page utile (les prochains matchs, les ville
   // avec son jour (« Demain · vendredi 16 octobre ») et son lien vers sa page (verdict D3).
   expect(p.contenu).toContain('<p class="regarder-quand">Jeudi 15 octobre</p>\n  <p class="regarder-chapeau">Pas de match ce soir.</p>');
   expect(p.contenu).not.toContain('id="titre-rien"');
-  expect(p.contenu.replace(/[\u00a0\u202f]/g, ' ')).toMatch(/<p class="regarder-quand">Demain · vendredi 16 octobre · <a href="\/matchs\/le-mans-toulouse-2026-10-16\/">Le Mans – Toulouse<\/a><span class="visuellement-cache"> · 20:45<\/span><\/p>/);
+  expect(p.contenu.replace(/[\u00a0\u202f]/g, ' ')).toMatch(/<p class="regarder-quand">Demain · vendredi 16 octobre<br><a href="\/matchs\/le-mans-toulouse-2026-10-16\/">Le Mans – Toulouse<\/a><span class="visuellement-cache"> · 20:45<\/span><\/p>/);
   const prochains = sectionDe(p, 'titre-prochains');
   expect(sansInsignes(prochains)).toContain('<h3 class="regarder-jour">Vendredi 16 octobre</h3>\n  <ul class="regarder-matchs">\n    <li><a class="regarder-matchs__match" href="/matchs/le-mans-toulouse-2026-10-16/">Le Mans – Toulouse</a> <span class="regarder-matchs__infos"><time datetime="2026-10-16T20:45:00+02:00">20:45</time>');
   expect((prochains.match(/<li>/g) ?? []).length).toBe(8);

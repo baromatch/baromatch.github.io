@@ -1,7 +1,8 @@
-// Le temps qui reste avant le coup d’envoi (decompte.js), sous l’heure du tableau de nuit : « Coup d’envoi dans 4 j 23 h »
-// sur la page d’un match, « Ce soir », un club et un arrondissement. Écrit à l’ouverture de la page, une fois par minute au plus ;
-// sans script, ou un coup d’envoi passé ou illisible, la ligne reste vide : jamais une ligne fausse. Un seul petit fichier du site
-// (la politique de sécurité n’admet que ceux-là), aucune minuterie sans fin, rien qui bouge quand la ligne se remplit.
+// Le temps qui reste avant le coup d’envoi (decompte.js) : sur un sous-bock (un match, « Ce soir », un club), ou en une ligne (une
+// compétition) : « Coup d’envoi dans 4 j 23 h ». Écrit à l’ouverture de la page, une fois par minute au plus ; sans script, avec une
+// horloge fausse, ou un coup d’envoi passé ou illisible : ce que la page disait déjà (un jour, une heure), jamais une ligne fausse.
+// Pendant le match, le sous-bock d’un match dit « Commencé à 20:45 ». Un seul petit fichier du site (la politique de sécurité n’admet
+// que ceux-là), aucune minuterie sans fin, rien qui bouge quand le temps s’écrit.
 import { test, expect } from '@playwright/test';
 import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { createServer } from 'node:net';

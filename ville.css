@@ -163,17 +163,19 @@
 /* ---------- La feuille ---------- */
 /* Des noms de lieux et des dates, pas des colonnes de chiffres : « 11e » garde ses lettres serrées. */
 .feuille { font-variant-numeric: normal; }
-/* La bande en tête : le fil y tient sur une ligne (programme.css garde une règle de l’ancien fil, en bas de la feuille). */
-.feuille__tete .regarder-fil ol { flex-wrap: nowrap; margin: 0; color: inherit; }
-.feuille__tete .regarder-fil a { display: inline-flex; padding: 0; }
 .sommaire small, .regarder-jour { text-wrap: balance; }
+
+/* Une page de papier étroite (un petit téléphone, un texte agrandi) : les titres tiennent leur plus long mot, les lignes se resserrent
+   puis s’empilent ; aucun mot n’est coupé. */
+.feuille__page, .feuille__large, .p-arrondissement .scene__mots { container-type: inline-size; }
+.feuille .chap h2 { font-size: min(clamp(2rem, 9vw, 3.25rem), 15cqi); }
 
 /* ---------- Les vingt numéros : une page de calendrier ---------- */
 .numeros { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 18px 0 0; padding: 0; border-top: 1.5px solid var(--nuit); list-style: none; }
 .numeros li { border-bottom: 1px solid var(--filet); border-left: 1px solid var(--filet); }
 .numeros li:nth-child(5n + 1) { border-left: 0; }
 .numeros li:nth-child(n + 16) { border-bottom: 1.5px solid var(--nuit); }
-.numeros a { display: grid; justify-content: center; align-content: center; grid-template-columns: auto auto; min-height: 74px; padding: 12px 0 10px; font-size: 3.25rem; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; font-variant-numeric: normal; line-height: 0.8; letter-spacing: -0.025em; text-decoration: none; }
+.numeros a { display: grid; justify-content: center; align-content: center; grid-template-columns: auto auto; min-height: 74px; padding: 12px 0 10px; font-size: min(3.25rem, 16cqi); font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; font-variant-numeric: normal; line-height: 0.8; letter-spacing: -0.025em; text-decoration: none; }
 .numeros sup { margin-left: 0.12em; font-size: 0.32em; font-weight: 700; font-stretch: 90%; line-height: 1; letter-spacing: 0; vertical-align: 0; }
 .regarder-arrondissements__compte { grid-column: 1 / -1; justify-self: center; margin-top: 7px; font-size: 0.875rem; font-weight: 700; font-stretch: 90%; font-variation-settings: "opsz" 16; line-height: 1; letter-spacing: 0; }
 /* Un arrondissement qui a un bar : sa case est une fenêtre allumée. */
@@ -183,7 +185,7 @@
 .numeros--voisins a:not(.est-voisin, .est-allume, [aria-current]) { color: var(--texte-doux); font-weight: 500; }
 .numeros [aria-current] { position: relative; }
 .numeros [aria-current]::before { content: ""; position: absolute; inset: 6% 5%; border: 4px solid var(--nuit); border-radius: 47% 53% 50% 50% / 56% 48% 52% 44%; transform: rotate(-5deg); }
-.numeros [aria-current].est-allume { padding-bottom: 14px; box-shadow: none; font-size: 2.5rem; }
+.numeros [aria-current].est-allume { padding-bottom: 14px; box-shadow: none; font-size: min(2.5rem, 12cqi); }
 
 /* ---------- Les soirées : un match, puis les bars qui le passent, chacun sa ligne ---------- */
 .rang--soir { align-items: start; padding: 14px 0 0; }
@@ -221,26 +223,47 @@ a.prochaine:hover .prochaine__nom { text-decoration: underline; text-decoration-
 /* Un nom composé (« Folie-Méricourt ») reste entier tant qu’il tient sur une ligne. */
 .d-un-bloc { display: inline-block; max-width: 100%; }
 
+/* ---------- Une page étroite, à la mesure du texte ---------- */
+@container (max-width: 19rem) {
+  .feuille__tete li:last-child { min-width: min-content; }
+  .rang { grid-template-columns: 5rem minmax(0, 1fr) auto; }
+  .rang__match { font-size: 1.0625rem; }
+}
+@container (max-width: 15rem) {
+  .rang, .prochaine, .prochain { grid-template-columns: minmax(0, 1fr); }
+  .prochaine__affiche { width: min(100%, 8.4rem); }
+  .rang__bars { grid-column: 1; }
+  .rang__bars a { grid-template-columns: minmax(0, 1fr) auto; }
+  .rang__bars a span { grid-row: 2; }
+  .rang__bars a::after { grid-area: 1 / 2 / span 2; }
+  .regarder-etapes li { grid-template-columns: 2.5rem minmax(0, 1fr); }
+  .numeros { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .numeros a { font-size: min(3.25rem, 27cqi); }
+  .numeros li:nth-child(n) { border-bottom: 1px solid var(--filet); border-left: 1px solid var(--filet); }
+  .numeros li:nth-child(3n + 1) { border-left: 0; }
+}
+
 /* ---------- À l’ordinateur : les mots à gauche, l’objet à droite ---------- */
 @media (min-width: 900px) {
-  .scene__fixe:has(> .objet, > .cartons) { display: grid; grid-template-columns: 40vw minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; padding: var(--tete) 0 44px max(var(--marge), calc((100vw - 1120px) / 2)); }
+  .scene__fixe:has(> .objet, > .cartons) { display: grid; grid-template-columns: 40vw minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; --bord: max(var(--marge), calc((100vw - 1120px) / 2)); padding: var(--tete) 0 44px var(--bord); }
   .scene__fixe > :is(.titre, .scene__mots) { grid-column: 1; margin: 0; padding: 0; }
   .scene__fixe > .titre { align-self: end; }
   .scene__fixe > .scene__mots { gap: 14px; padding-top: 24px; }
   .scene__fixe > :is(.objet, .cartons) { grid-area: 1 / 2 / span 2; align-self: center; justify-self: center; margin: 0; transform: none; }
-  .p-paris .scene__fixe > .objet { width: min(56vw, 88svh); margin-left: -3vw; }
+  .p-paris .scene__fixe > .objet { justify-self: end; width: min(56vw, 88svh, 60vw - var(--bord) + 60px); margin-right: 6px; }
   .p-arrondissement .scene__fixe > .objet { align-self: stretch; justify-self: stretch; }
-  .p-ville .scene__fixe > .objet { width: min(41vw, 72svh); }
-  .p-villes .cartons { width: min(46vw, 73svh); padding: 0; }
+  .p-ville .scene__fixe > .objet { width: min(41vw, 72svh, 60vw - var(--bord) - 24px); }
+  .p-villes .cartons { width: min(46vw, 73svh, 60vw - var(--bord) - 24px); padding: 0; }
   .p-villes .cartons:has(> :nth-child(7)) { width: min(46vw, 58svh); }
   .ville__pieces .dit--invite { font-size: 24px; }
-  .numeros a { min-height: 104px; font-size: 4.5rem; }
-  .numeros [aria-current].est-allume { font-size: 3.4rem; }
+  .numeros a { min-height: 104px; font-size: min(4.5rem, 16cqi); }
+  .numeros [aria-current].est-allume { font-size: min(3.4rem, 12cqi); }
   /* Trois pages : la troisième se glisse sous la première, à côté de la deuxième. */
   .feuille--double:has(> .feuille__page:nth-child(4):last-child) { grid-template-rows: auto auto 1fr; }
   .feuille--double > .feuille__page:nth-child(3):nth-last-child(2) { grid-area: 2 / 2 / span 2; }
   .feuille--double > .feuille__page:nth-child(4):last-child { grid-column: 1; }
-  .p-paris .chap--large details:first-of-type, .p-ville .chap--large details:first-of-type { margin-top: 0; border-top: 0; }
+  .feuille .chap--large h2 { font-size: min(3.25rem, 6cqi); }
+  .chap--large details:first-of-type { margin-top: 0; border-top: 0; }
   /* La seconde paire de pages du programme : son filet, comme les autres chapitres. */
   .feuille__page:nth-child(n + 4) > .chap:first-child { padding-top: 64px; }
   .feuille__page:nth-child(n + 4) > .chap:first-child h2 { border-top: 4px solid var(--nuit); }

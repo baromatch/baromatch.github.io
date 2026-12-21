@@ -4,6 +4,7 @@
 // - vingt pages, aucune pour une autre ville, aucune refusée ;
 // - sans bar, la page le dit et invite (la liste d’attente, « Tu tiens un bar ? »), en noindex, sans « Bars foot » ;
 // - avec ses bars : leurs cartes, leurs soirées de la semaine, chacune vers le bar (pas la semaine entière) ;
+// - ses vrais voisins, nommés, avec une ligne vers chacun de ceux qui ont des bars ;
 // - l’index à partir de deux bars publiés dans l’arrondissement, et deux pages indexables qui ne se ressemblent pas,
 //   même quand leurs bars annoncent les mêmes soirées ; une tête toujours vraie ;
 // - la page de Paris, celle d’un bar, les pages des clubs et le plan de Paris mènent aux arrondissements.
@@ -13,10 +14,20 @@ import { CAPTURE, MAINTENANT_DE_LA_CAPTURE, MAINTENANT_DU_SCENARIO, SCENARIO, co
 import { chargerLeContenu } from '../generateur/contenu.mjs';
 import { texteVisible } from '../generateur/controle.mjs';
 import { BARS_POUR_L_INDEX, MATCHS_MAX, cheminDeLArrondissement, nomDeLArrondissement } from '../generateur/quartiers.mjs';
+import { voisinsDe } from '../generateur/ville-en-carton.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
+import { insecables } from '../generateur/gabarits.mjs';
 import { lireLaSource } from '../generateur/sources.mjs';
 
 const robotsDe = (p) => p.contenu.match(/<meta name="robots" content="([^"]*)">/)[1];
+// Les vingt numéros d’une page, dans l’ordre, et les voisins de l’arrondissement tels que la page les nomme et les marque.
+const numeros = (p) => [...p.contenu.match(/<ol class="numeros [\s\S]*?<\/ol>/)[0].matchAll(/<li><a href="([^"]+)"/g)].map(([, href]) => href);
+const voisinsNommes = (p) => {
+  const marques = [...p.contenu.matchAll(/<li><a href="\/regarder-le-match\/paris\/([^/]+)\/" class="[^"]*\best-voisin\b/g)].map(([, n]) => n);
+  const dits = [...texteVisible(`<body>${p.contenu.split('id="arrondissements"')[1].split('<ol')[0]}`).split(' touche ')[1].matchAll(/le (\d+er?)/g)].map(([, n]) => n);
+  expect(marques, `${p.chemin} : les voisins marqués sont ceux que la phrase nomme`).toEqual(dits);
+  return dits;
+};
 const corps = (p) => texteVisible(`<body>${p.contenu.split('<main')[1].split('</main>')[0]}`);
 const CHEMINS = Array.from({ length: 20 }, (_, i) => `/regarder-le-match/paris/${i === 0 ? '1er' : `${i + 1}e`}/`);
 
@@ -49,27 +60,32 @@ test('vingt pages, une par arrondissement de Paris, aucune autre, aucune refusé
 });
 
 test('aujourd’hui, sans aucun bar publié : chaque page le dit, invite, reste hors de l’index, et montre les prochains matchs', () => {
-  for (const chemin of CHEMINS) {
+  CHEMINS.forEach((chemin, i) => {
     const p = pageDe(capture, chemin);
+    const arr = nomDeLArrondissement(i + 1);
     expect(p.indexable, chemin).toBe(false);
     expect(robotsDe(p), chemin).toBe('noindex');
-    expect(p.titre, chemin).not.toContain('Bars foot');
-    expect(p.contenu, chemin).toContain('Pas encore de bar sur Baromatch');
-    expect(p.contenu, chemin).toContain('href="/#attente"');
+    expect(p.titre, chemin).toBe(`Où regarder le match dans le ${arr} — Baromatch`);
+    // Le fait, sur la scène, à côté du bouton ; le bouton mène à la liste d’attente, qui est sur la page.
+    const scene = p.contenu.split('<section class="scene')[1].split('</section>')[0];
+    expect(scene, chemin).toContain(`<p class="scene__verite">Aucun bar du ${arr} n’est encore sur Baromatch.</p>`);
+    expect(scene, chemin).toContain('<a class="scene__bouton" href="#attente">Me prévenir</a>');
+    expect(p.contenu.match(/<form class="attente" id="attente" action="https:\/\/formspree\.io\/f\/mqpeedoj" method="POST">/g), chemin).toHaveLength(1);
+    expect(p.contenu, chemin).toContain(insecables(`<h2 id="titre-bars">Tu tiens un bar dans le ${arr} ?</h2>`));
     expect(p.contenu, chemin).toContain('href="/pour-les-bars.html#proposer"');
-    expect(p.contenu, chemin).toContain('<p class="regarder-suite"><a href="/matchs/">Tous les matchs de la semaine</a></p>');
-    // Les vingt arrondissements, celui de la page marqué.
-    expect(p.contenu.match(/<ul class="regarder-arrondissements">[\s\S]*?<\/ul>/)[0].match(/<li>/g)).toHaveLength(20);
+    expect(p.contenu, chemin).toContain('<li class="regarder-suite"><a href="/matchs/">Tous les matchs de la semaine</a></li>');
+    // Les vingt arrondissements dans l’ordre, celui de la page marqué, ses voisins nommés ; aucun allumé.
+    expect(numeros(p), chemin).toEqual(CHEMINS);
     expect(p.contenu, chemin).toContain(`<a href="${chemin}" aria-current="page">`);
+    expect(voisinsNommes(p), chemin).toEqual(voisinsDe(i + 1).map(nomDeLArrondissement));
+    expect(p.contenu, chemin).not.toContain('est-allume');
     expect(p.barsNommes, chemin).toEqual([]);
-  }
+  });
   const onzieme = pageDe(capture, '/regarder-le-match/paris/11e/');
-  expect(onzieme.titre).toBe('Où regarder le match dans le 11e — Baromatch');
-  expect(onzieme.contenu).toContain('Les prochains matchs, à l’heure de Paris, et les bars du 11e dès qu’ils sont sur Baromatch.');
-  const lignes = onzieme.contenu.split('id="titre-semaine"')[1].split('</section>')[0].match(/<li>/g) ?? [];
+  expect(corps(onzieme)).toContain('Le 11e touche le 3e, le 4e, le 10e, le 12e, le 19e et le 20e.');
+  const lignes = onzieme.contenu.split('id="titre-semaine"')[1].split('</section>')[0].match(/<li><(?:a|span) class="rang /g) ?? [];
   expect(lignes.length).toBeGreaterThan(0);
   expect(lignes.length).toBeLessThanOrEqual(MATCHS_MAX);
-  expect(pageDe(capture, '/regarder-le-match/paris/1er/').titre).toBe('Où regarder le match dans le 1er — Baromatch');
 });
 
 test('avec un bar publié : sa carte, ses soirées de la semaine en tête, vers sa page ; toujours hors de l’index avec un seul bar', () => {
@@ -87,21 +103,27 @@ test('avec un bar publié : sa carte, ses soirées de la semaine en tête, vers 
   // Avec des bars, leurs soirées seulement : la semaine entière est sur /matchs/.
   expect(semaine).not.toContain('Brest – Nice');
   expect(semaine).toContain('<a href="/matchs/">Tous les matchs de la semaine</a>');
-  // Un arrondissement sans bar, quand d’autres en ont : il le dit, et les pastilles montrent où sont les bars.
+  // La scène dit combien, sa pièce est allumée, et le temps qui reste est celui d’un match que ce bar annonce.
+  const scene = onzieme.contenu.split('<section class="scene')[1].split('</section>')[0];
+  expect(scene).toContain('<p class="scene__verite">1 bar du 11e est sur Baromatch.</p>');
+  expect(scene).toContain('<div class="tenue tenue--allumee"');
+  expect(scene).toContain('<a href="/matchs/psg-barca-2026-10-24/">PSG – Barça</a>');
+  // Un arrondissement sans bar, quand un voisin en a : il le dit, les numéros montrent où sont les bars, une ligne mène au voisin.
   const douzieme = pageDe(scenario, '/regarder-le-match/paris/12e/');
   expect(corps(douzieme)).toContain('Aucun bar du 12e n’est encore sur Baromatch.');
-  expect(douzieme.contenu).not.toContain('Pas encore de bar sur Baromatch');
-  expect(douzieme.contenu).toContain('<a href="/regarder-le-match/paris/11e/">11e<span class="regarder-arrondissements__compte"> · 1 bar</span></a>');
+  expect(douzieme.contenu).toContain('<a href="/regarder-le-match/paris/11e/" class="est-allume est-voisin">11<sup>e</sup><span class="regarder-arrondissements__compte"><span class="visuellement-cache"> · </span>1 bar</span></a>');
   expect(douzieme.titre).toBe('Où regarder le match dans le 12e — Baromatch');
-  expect(corps(douzieme)).toContain('Les arrondissements qui ont les leurs sont juste en dessous');
+  expect(douzieme.contenu).toContain('<a href="/regarder-le-match/paris/11e/"><small>Juste à côté</small> 1 bar dans le 11e</a>');
+  expect(douzieme.contenu).not.toContain('tenue--allumee');
 });
 
 test('ce que dit la tête est toujours vrai : un seul bar publié, à Lyon, et aucun arrondissement de Paris n’en a', async () => {
   const site = await construireEnMemoire({ source: `scenario:${SCENARIO}`, maintenant: MAINTENANT_DU_SCENARIO, racine, contenu: { ...contenuDuScenario(), publies: ['b-gones'] } });
   for (const chemin of CHEMINS) {
     const p = pageDe(site, chemin);
-    expect(corps(p), chemin).not.toContain('Les arrondissements qui ont les leurs');
+    expect(corps(p), chemin).not.toContain('Juste à côté');
     expect(p.contenu, chemin).not.toContain('regarder-arrondissements__compte');
+    expect(p.contenu, chemin).not.toContain('est-allume');
   }
   expect(corps(pageDe(site, '/regarder-le-match/paris/11e/'))).toContain('Aucun bar du 11e n’est encore sur Baromatch.');
 });
@@ -113,6 +135,8 @@ test('un bar sans soirée cette semaine : la page le dit, sans promettre de soir
   const onzieme = pageDe(site, '/regarder-le-match/paris/11e/');
   expect(corps(onzieme)).toContain('1 bar du 11e diffuse le match sur Baromatch. Aucune soirée n’y est encore annoncée cette semaine.');
   expect(corps(onzieme)).toContain('Aucune soirée annoncée cette semaine dans le 11e pour l’instant.');
+  // Aucun compte à rebours : la page ne laisse pas croire que ce bar passe le prochain match.
+  expect(onzieme.contenu).not.toContain('data-decompte');
 });
 
 test('à partir de deux bars publiés, l’arrondissement entre dans l’index, et deux arrondissements indexables ne se ressemblent pas', async () => {
@@ -164,6 +188,9 @@ test('la page de Paris, celle d’un bar et la page d’un club mènent aux arro
   // Lyon n’a pas de pages d’arrondissement : ni pastilles, ni lien.
   const lyon = pageDe(scenario, '/regarder-le-match/lyon/');
   expect(lyon.contenu).not.toContain('regarder-arrondissements');
-  expect(lyon.contenu).toContain('<h3 class="regarder-quartier" id="lyon-2">Lyon 2e</h3>');
-  expect(paris.contenu).toContain('<a href="/regarder-le-match/paris/11e/">11e<span class="regarder-arrondissements__compte"> · 1 bar</span></a>');
+  expect(lyon.contenu).toContain('<h3 class="regarder-quartier" id="lyon-2">Lyon <b>2e</b></h3>');
+  // Les vingt numéros de Paris, dans l’ordre ; ceux qui ont un bar sont allumés et disent combien.
+  expect(numeros(paris)).toEqual(CHEMINS);
+  const allumes = [...paris.contenu.match(/<ol class="numeros [\s\S]*?<\/ol>/)[0].matchAll(/<a href="\/regarder-le-match\/paris\/([^/]+)\/" class="est-allume"[^>]*>\d+<sup>er?<\/sup><span class="regarder-arrondissements__compte"><span class="visuellement-cache"> · <\/span>([^<]+)<\/span>/g)].map(([, n, bars]) => [n, bars]);
+  expect(allumes).toEqual([['10e', '1 bar'], ['11e', '1 bar']]);
 });

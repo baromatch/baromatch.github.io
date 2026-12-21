@@ -99,7 +99,7 @@ export const encreDuMatch = (match, { id = 'sbm', langue = 'fr', petit = false, 
   const milieu = dit ? ligne(`sb__heure${dit === lHeure ? '' : ' sb__date'}${avecDisques ? '' : ' sb__heure--seule'}`, avecDisques ? 124 : 115, dit) : '';
   const bas = milieu ? 144 : 152;
   const noms = !avecDisques ? `${ligne('sb__club', 70, a, { n: 16, max: 142 })}${ligne('sb__club', 144, b, { n: 16, max: 142 })}`
-    : nom.length <= 19 ? ligne('sb__nom', bas, nom) : `${ligne('sb__nom', bas - 3, a, { n: 19, max: 150 })}${ligne('sb__nom', bas + 12, b, { n: 17, max: 138 })}`;
+    : nom.length <= 19 ? ligne('sb__nom', milieu ? bas : 157, nom) : `${ligne('sb__nom', bas - 3, a, { n: 19, max: 150 })}${ligne('sb__nom', bas + 12, b, { n: 17, max: 138 })}`;
   return encre(`${tour(match) || MINUTES}${LISERE}${arcs(id)}${arc(id, souvenir ? match.competition : jourCourt(match.debut, langue), false)}${arc(id, 'Baromatch', true)}`
     + `${avecDisques ? `${disque(match.domicile, 40, 33, 58)}${disque(match.exterieur, 102, 33, 58)}` : ''}${milieu}${noms}`);
 };
@@ -115,11 +115,15 @@ export const VOYAGE = 'voyage';
 // déjà l’heure), et /decompte.js l’imprime une fois en temps qui reste (« dans 12 j / 22 h »), puis change les chiffres à la minute.
 // Sans lui, avec une horloge fausse, à plus de cent jours ou le match commencé : le jour, toujours vrai. Le dessin se tait pour un
 // lecteur d’écran ; le premier <span>, caché, reçoit la phrase entière, une fois. C’est lui, le sous-bock qui voyage (VOYAGE).
-export const resteSurCarton = (match, { classe = '', id = 'rst' } = {}) => {
+// mots : deux mots à la place du compte (« heure à / confirmer »), pour un match dont l’heure n’est pas fixée : rien à compter.
+export const resteSurCarton = (match, { classe = '', id = 'rst', mots = null } = {}) => {
   const jour = (options) => new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', ...options }).format(match.debut);
   const bord = encre(`${LISERE}${arcs(id)}${arc(id, 'Coup d’envoi', false)}${arc(id, 'Baromatch', true)}`);
-  const mots = `<span class="reste__mots"><small>dans</small><span><b>${jour({ weekday: 'short', day: 'numeric' })}</b><i></i></span><span><b>${jour({ month: 'short' })}</b><i></i></span></span>`;
-  return `<div class="decompte reste objet${classe ? ` ${classe}` : ''}" data-decompte="${isoDeParis(match.debut)}"><span class="visuellement-cache"></span><span class="galet ${VOYAGE}" aria-hidden="true">${bord}${mots}</span></div>`;
+  const [haut, bas] = mots ?? [jour({ weekday: 'short', day: 'numeric' }), jour({ month: 'short' })];
+  const dits = `<span class="reste__mots${mots ? ' reste__mots--longs' : ''}">${mots ? '' : '<small>dans</small>'}<span><b>${e(haut)}</b><i></i></span><span><b>${e(bas)}</b><i></i></span></span>`;
+  const carton = `<span class="galet ${VOYAGE}" aria-hidden="true">${bord}${dits}</span>`;
+  if (mots) return `<div class="reste objet${classe ? ` ${classe}` : ''}">${carton}</div>`;
+  return `<div class="decompte reste objet${classe ? ` ${classe}` : ''}" data-decompte="${isoDeParis(match.debut)}"><span class="visuellement-cache"></span>${carton}</div>`;
 };
 
 // ---------- L’heure en volets, puis le temps qui reste ----------

@@ -14,6 +14,7 @@ import { racine } from './outils/environnement.mjs';
 import { CAPTURE, MAINTENANT_DE_LA_CAPTURE, MAINTENANT_DU_SCENARIO, SCENARIO, contenuDuScenario } from './outils/site-genere.mjs';
 import { clubsDesPages, deDuNom } from '../generateur/clubs.mjs';
 import { chargerLeContenu } from '../generateur/contenu.mjs';
+import { texteVisible } from '../generateur/controle.mjs';
 import { anciensDe } from '../generateur/etat.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
 import { lireLaSource } from '../generateur/sources.mjs';
@@ -21,11 +22,12 @@ import { TEXTES_SUIVRE, cheminDuClub } from '../generateur/suivre.mjs';
 import { preparer } from '../generateur/donnees.mjs';
 
 const robotsDe = (p) => p.contenu.match(/<meta name="robots" content="([^"]*)">/)[1];
-const h1De = (p) => p.contenu.match(/<h1[^>]*>([^<]*)/)[1];
+// Un morceau de page, tel qu’il se lit : sans ses balises.
+const lu = (html) => texteVisible(`<body>${html}`);
+// Le titre de la page, tel qu’il se lit : ses lignes (generateur/titre.mjs) font une phrase.
+const h1De = (p) => lu(p.contenu.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1]);
 const SUIVIS = Object.keys(TEXTES_SUIVRE.clubs).filter((cle) => !cle.startsWith('_'));
 const COMPETITIONS = new Set(Object.keys(TEXTES_SUIVRE.competitions).filter((nom) => !nom.startsWith('_')));
-// La typographie des pages : une espace insécable avant « : » (gabarits.mjs).
-const fine = (texte) => texte.replace(/ ([?!:;»])/g, ' $1');
 
 let capture;
 let scenario;
@@ -131,18 +133,21 @@ test('aujourd’hui, sans aucun bar publié : les huit clubs de la liste dans l�
     // (21 décembre 2026) ; les autres : « quand les regarder ». Jamais « où » sans un vrai bar.
     expect(p.titre, p.chemin).toMatch(suivi ? /^Prochain match (?:du |de l’|de )\S.* : date et heure \(heure de Paris\)$/ : /: quand (?:les regarder|regarder ses matchs)/);
     expect(p.contenu, p.chemin).toContain('Pas encore de bar sur Baromatch');
-    // Préviens-moi et « Tu tiens un bar ? » : la liste d’attente de l’accueil et le formulaire des bars.
-    expect(p.contenu, p.chemin).toContain('href="/#attente"');
+    // « Me prévenir » et « Tu tiens un bar ? » : la liste d’attente, sur la page même (22 décembre 2026), et le formulaire des bars.
+    expect(p.contenu, p.chemin).toContain('<a class="scene__bouton" href="#attente">Me prévenir</a>');
+    expect(p.contenu.match(/<form\b/g), p.chemin).toHaveLength(1);
+    expect(p.contenu.match(/\bid="attente"/g), p.chemin).toHaveLength(1);
     expect(p.contenu, p.chemin).toContain('href="/pour-les-bars.html#proposer"');
   }
   const arsenal = pageDe(capture, '/matchs/club/arsenal/');
   expect(arsenal.titre).toBe('Matchs d’Arsenal : quand les regarder — Baromatch');
-  expect(h1De(arsenal)).toBe(fine('Matchs d’Arsenal : quand les regarder'));
-  expect(h1De(pageDe(capture, '/matchs/club/le-havre/'))).toBe(fine('Matchs du Havre : quand les regarder'));
-  expect(h1De(pageDe(capture, '/matchs/club/inter/'))).toBe(fine('Matchs de l’Inter : quand les regarder'));
-  expect(h1De(pageDe(capture, '/matchs/club/leipzig/'))).toBe(fine('Matchs de Leipzig : quand les regarder'));
+  // En grand sur la page, pour chaque club qui a un match à venir : « Le prochain match du … ».
+  expect(h1De(arsenal)).toBe('Le prochain match d’Arsenal');
+  expect(h1De(pageDe(capture, '/matchs/club/le-havre/'))).toBe('Le prochain match du Havre');
+  expect(h1De(pageDe(capture, '/matchs/club/inter/'))).toBe('Le prochain match de l’Inter');
+  expect(h1De(pageDe(capture, '/matchs/club/leipzig/'))).toBe('Le prochain match de Leipzig');
   // Un club que clubs.json ne connaît pas garde le nom complet que lui donne l’appli.
-  expect(h1De(pageDe(capture, '/matchs/club/sturm-graz/'))).toBe(fine('Matchs du SK Sturm Graz : quand les regarder'));
+  expect(h1De(pageDe(capture, '/matchs/club/sturm-graz/'))).toBe('Le prochain match du SK Sturm Graz');
 });
 
 test('un club hors de la liste reste hors de l’index, même avec un vrai bar ; son titre dit alors où', () => {
@@ -170,18 +175,26 @@ test('chaque club de Ligue 1 a, sur sa page, l’abonnement à son propre agenda
   // Les clubs de « Ton club dans ton agenda » (agenda/) : la page de chacun mène à son agenda à lui (S-4, 21 décembre 2026).
   const agenda = capture.pages.find((p) => p.type === 'agenda');
   const cles = [...new Set([...agenda.contenu.matchAll(/webcal:\/\/baromatch\.fr\/agenda\/([a-z0-9-]+)\.ics/g)].map((m) => m[1]))];
-  expect(cles).toHaveLength(18);
+  // Toute la Ligue 1 d’abord, puis ses dix-huit clubs.
+  expect(cles).toHaveLength(19);
+  expect(cles.shift()).toBe('ligue-1');
   for (const cle of cles) {
     const club = pageDe(capture, cheminDuClub(cle));
     expect([...club.contenu.matchAll(/webcal:\/\/[^"]+/g)].map((m) => m[0]), cle).toEqual([`webcal://baromatch.fr/agenda/${cle}.ics`]);
   }
 });
 
-test('un club, c’est son insigne à ses deux couleurs : aucune image, aucun écusson', () => {
+test('un club, c’est son disque à ses deux couleurs : aucune image, aucun écusson', () => {
   for (const p of capture.pages.filter((x) => x.type === 'club')) {
-    const tete = p.contenu.split('<header class="regarder-tete">')[1].split('</header>')[0];
-    expect(tete, p.chemin).toMatch(/<svg class="insigne"/);
+    // Une pile de trois cartons, un seul imprimé ; le dessin se tait (le nom du club est dans le titre).
+    const [, pile] = p.contenu.match(/<div class="objet disque" aria-hidden="true"><div class="disque__pile">([\s\S]*?)<\/div><\/div>/) ?? [];
+    expect(pile, p.chemin).toMatch(/^<span class="galet"><\/span><span class="galet"><\/span><span class="galet se-pose[^"]*"><svg class="encre"/);
+    expect(pile.match(/class="galet/g), p.chemin).toHaveLength(3);
     expect(p.contenu, p.chemin).not.toMatch(/<img\b/);
+    // Le nom du club écrit en rond autour de ses couleurs ferait un écusson : le bord ne dit que la saison et Baromatch.
+    const bord = [...pile.matchAll(/<textPath[^>]*>([^<]*)<\/textPath>/g)].map((m) => m[1]);
+    expect(bord.at(-1), p.chemin).toBe('Baromatch');
+    for (const mot of bord.slice(0, -1)) expect(mot, p.chemin).toMatch(/^Saison \d\d\/\d\d$/);
   }
 });
 

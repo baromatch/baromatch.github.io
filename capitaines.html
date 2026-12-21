@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" class="jour">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -17,6 +17,8 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/carton.css">
+<link rel="stylesheet" href="/documents.css">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:site_name" content="Baromatch">
@@ -43,7 +45,7 @@
 ]}
 </script>
 </head>
-<body>
+<body class="carton p-capitaines">
 <a class="lien-evitement" href="#contenu">Aller au contenu</a>
 <!-- entete:debut -->
 <header class="entete page">
@@ -64,37 +66,63 @@
 </header>
 <!-- entete:fin -->
 
-<main id="contenu" class="document page">
-  <h1>Capitaine Baromatch&nbsp;: organise les soirs de match de ton club à Paris</h1>
-  <p class="document__date">Mise à jour le 15 décembre 2026</p>
-  <p class="document__chapeau">Baromatch est une appli gratuite pour les fans de foot&nbsp;: tu choisis ton match, tu trouves un bar qui le diffuse, tu gardes ta place, et la soirée reste dans ton album, en sous-bock. L’appli est en test sur iPhone et Android, et arrive bientôt sur les stores, d’abord à Paris. Il n’y a pas encore de bar sur Baromatch&nbsp;: on cherche les premiers.</p>
-  <p>On cherche un capitaine par club&nbsp;: le fan qui organise les soirées de match de son groupe.</p>
-
-  <h2 id="ce-que-fait-un-capitaine">Ce que fait un capitaine</h2>
-  <p>Aujourd’hui, tu nous dis où ton groupe regarde les matchs à Paris. Si ton bar habituel les diffuse, tu peux lui envoyer le message qu’on te donne. Tu partages le programme du lundi avec ton groupe, si tu veux. Et tu nous dis ce qui manque.</p>
-  <p>Quand l’appli ouvre, tu choisis le bar, tu gardes les places de ta bande en un geste, et tu leur envoies le lien.</p>
-
-  <h2 id="jamais">Ce qu’on ne te demande jamais</h2>
-  <p>Pas d’objectif, pas d’obligation, pas d’argent. Tu arrêtes quand tu veux.</p>
-
-  <h2 id="ce-que-tu-y-gagnes">Ce que tu y gagnes</h2>
-  <p>Un échange direct avec le fondateur de Baromatch.</p>
-
-  <h2 id="qui">Qui peut être capitaine</h2>
-  <p>Tu as 18&nbsp;ans ou plus. Tu vis à Paris ou pas loin. Tu suis un club, français ou étranger.</p>
-
-  <h2 id="te-proposer">Comment te proposer</h2>
-  <p>Écris à <a href="mailto:contact@baromatch.fr">contact@<wbr>baromatch.fr</a>, avec l’objet «&nbsp;Capitaine&nbsp;– ton club&nbsp;». Dis-nous seulement&nbsp;:</p>
-  <ul>
-    <li>ton prénom ou ton pseudo&nbsp;;</li>
-    <li>ton club&nbsp;;</li>
-    <li>«&nbsp;J’ai 18&nbsp;ans ou plus&nbsp;»&nbsp;;</li>
-    <li>«&nbsp;Je vis à Paris ou pas loin&nbsp;».</li>
-  </ul>
-  <p>Rien d’autre&nbsp;: ni adresse, ni numéro, ni photo. On te répond.</p>
-
-  <h2 id="tes-donnees">Tes données</h2>
-  <p>Ton message sert seulement à te répondre et à organiser les capitaines, et tu peux demander qu’on l’efface quand tu veux, en écrivant à <a href="mailto:contact@baromatch.fr">contact@<wbr>baromatch.fr</a>. On le garde tant que tu es capitaine, puis 3&nbsp;mois au plus&nbsp;; si tu n’es pas retenu, 3&nbsp;mois après notre réponse. Ensuite, on l’efface. Tout est expliqué dans la page <a href="/confidentialite.html#capitaines-et-associations">Confidentialité</a>.</p>
+<main id="contenu">
+<section class="scene">
+<div class="scene__fixe">
+<div class="titre page"><h1 class="titre__h"><span>Capitaine</span> <span>Baromatch</span><i class="visuellement-cache">&nbsp;: </i><small>organise les soirs de match de ton club à Paris</small></h1></div>
+<div class="objet-carton brassard se-pose"><picture><source srcset="/img/carton/brassard.avif" type="image/avif"><img src="/img/carton/brassard.webp" width="980" height="600" alt="Un brassard de capitaine en carton, avec un grand C imprimé." fetchpriority="high"></picture></div>
+<div class="scene__mots page">
+<p class="scene__phrase">On cherche un capitaine par club&nbsp;: le fan qui organise les soirées de match de son groupe.</p>
+<a class="scene__bouton" href="mailto:contact@baromatch.fr?subject=Capitaine%20%E2%80%93%20ton%20club">Devenir capitaine</a>
+</div>
+</div>
+</section>
+<div class="feuille feuille--double">
+<div class="feuille__tete"><p>Capitaines</p><p class="document__date">Mise à jour le 15 décembre 2026</p></div>
+<div class="feuille__page">
+<p class="document__chapeau">Baromatch est une appli gratuite pour les fans de foot&nbsp;: tu choisis ton match, tu trouves un bar qui le diffuse, tu gardes ta place, et la soirée reste dans ton album, en sous-bock. <span>L’appli est en test sur iPhone et Android, et arrive bientôt sur les stores, d’abord à Paris. Il n’y a pas encore de bar sur Baromatch&nbsp;: on cherche les premiers.</span></p>
+<section class="chap" aria-labelledby="ce-que-fait-un-capitaine">
+<h2 id="ce-que-fait-un-capitaine">Ce que fait un capitaine</h2>
+<div class="lignes">
+<p><strong>Aujourd’hui,</strong> tu nous dis où ton groupe regarde les matchs à Paris. Si ton bar habituel les diffuse, tu peux lui envoyer le message qu’on te donne. Tu partages le programme du lundi avec ton groupe, si tu veux. Et tu nous dis ce qui manque.</p>
+<p><strong>Quand l’appli ouvre,</strong> tu choisis le bar, tu gardes les places de ta bande en un geste, et tu leur envoies le lien.</p>
+</div>
+</section>
+<section class="chap jamais" aria-labelledby="jamais">
+<h2 id="jamais">Ce qu’on ne te demande jamais</h2>
+<p><span>Pas d’objectif,</span> <span>pas d’obligation,</span> <span>pas d’argent.</span> Tu arrêtes quand tu veux.</p>
+</section>
+</div>
+<div class="feuille__page">
+<section class="chap" aria-labelledby="ce-que-tu-y-gagnes">
+<h2 id="ce-que-tu-y-gagnes">Ce que tu y gagnes</h2>
+<p class="chap__fort">Un échange direct avec le fondateur de Baromatch.</p>
+</section>
+<section class="chap" aria-labelledby="qui">
+<h2 id="qui">Qui peut être capitaine</h2>
+<ul class="lignes lignes--seules">
+<li>Tu as 18&nbsp;ans ou plus.</li>
+<li>Tu vis à Paris ou pas loin.</li>
+<li>Tu suis un club, français ou étranger.</li>
+</ul>
+</section>
+<section class="chap" aria-labelledby="te-proposer">
+<h2 id="te-proposer">Comment te proposer</h2>
+<p>Écris à <a href="mailto:contact@baromatch.fr">contact@<wbr>baromatch.fr</a>, avec l’objet «&nbsp;Capitaine&nbsp;– ton club&nbsp;». <span class="ensemble">Dis-nous</span> seulement&nbsp;:</p>
+<ul class="lignes lignes--seules">
+<li>ton prénom ou ton pseudo&nbsp;;</li>
+<li>ton club&nbsp;;</li>
+<li>«&nbsp;J’ai 18&nbsp;ans ou plus&nbsp;»&nbsp;;</li>
+<li>«&nbsp;Je vis à Paris ou pas loin&nbsp;».</li>
+</ul>
+<p>Rien d’autre&nbsp;: ni adresse, ni numéro, ni photo. On te répond.</p>
+</section>
+</div>
+<section class="chap chap--pages" aria-labelledby="tes-donnees">
+<h2 id="tes-donnees">Tes données</h2>
+<p>Ton message sert seulement à te répondre et à organiser les capitaines, et tu peux demander qu’on l’efface quand tu veux, en écrivant à <a href="mailto:contact@baromatch.fr">contact@<wbr>baromatch.fr</a>. On le garde tant que tu es capitaine, puis 3&nbsp;mois au plus&nbsp;; si tu n’es pas retenu, 3&nbsp;mois après notre réponse. Ensuite, on l’efface. Tout est expliqué dans la page <a href="/confidentialite.html#capitaines-et-associations">Confidentialité</a>.</p>
+</section>
+</div>
 </main>
 <!-- pied:debut -->
 <footer class="pied page">

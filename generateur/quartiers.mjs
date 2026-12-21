@@ -3,10 +3,12 @@
 // - les bars publiés de l’arrondissement (bars-publies.json : chacun avec son accord écrit), chacun avec sa carte ;
 // - la semaine (les sept jours de Paris, comme /matchs/) : les soirées de ces bars, chacune avec son bar ; sans bar,
 //   les premiers matchs à venir (MATCHS_MAX), chacun vers sa page ; et toujours le lien vers la semaine entière ;
-// - sans bar, la page le dit, sans rien inventer : aucun bar posé, aucun chiffre, et l’invitation de toutes les pages
-//   des matchs (la liste d’attente de l’appli, « Tu tiens un bar ? ») ; quand d’autres arrondissements ont des bars,
-//   leurs pastilles le disent, juste en dessous ;
-// - les vingt arrondissements en pastilles, chacun vers sa page, avec son nombre de bars quand il en a.
+// - sans bar, la page le dit, sans rien inventer : aucun bar posé, aucun chiffre, la liste d’attente de l’appli et la ligne
+//   des patrons ;
+// - la scène : la pièce de l’arrondissement soulevée du plan, son numéro découpé dedans (ville-en-carton.mjs), et le prochain
+//   coup d’envoi avec le temps qui reste ;
+// - les vingt numéros, comme une page de calendrier : celui de la page entouré, ses vrais voisins à l’encre pleine, chacun vers
+//   sa page, avec son nombre de bars quand il en a ; puis une ligne vers chaque voisin qui a des bars.
 // L’index : à partir de BARS_POUR_L_INDEX bars publiés dans l’arrondissement (un seul bar, c’est sa fiche, pas un
 // choix : la même règle que la page d’un match). En dessous, la page existe, utile au visiteur, en noindex, hors du plan
 // du site : vingt pages qui ne diraient que « pas encore de bar » et la même semaine seraient presque identiques. Son
@@ -19,11 +21,15 @@ import path from 'node:path';
 import { DESCRIPTION_MAX, DESCRIPTION_MIN, TITRE_MAX } from './bornes.mjs';
 import { DOSSIER_GENERATEUR } from './contenu.mjs';
 import { DUREE_MATCH_MS, JOUR_MS } from './donnees.mjs';
-import { appel, carteDuBar, corpsEnDeuxColonnes, enAttenteDesBars, fil, insignesDuMatch, ligneDeListe, ligneDeMatch, quand, quoi, statutDuMatch, tuTiensUnBar } from './gabarits.mjs';
+import { listeDAttente } from './attente.mjs';
+import { carteDuBar, commentCaMarche, fil, quand, statutDuMatch } from './gabarits.mjs';
 import { jourDeParis } from './heure.mjs';
-import { ancreDeLaSoiree, cheminDeLaVille, cheminDuBar, cheminDuMatch, filDAriane, listeDesBars, pageWeb } from './jsonld.mjs';
-import { tableau, tableauPossible } from './tableau.mjs';
-import { accorder, capitale, echapper as e } from './texte.mjs';
+import { cheminDeLaVille, cheminDuMatch, filDAriane, listeDesBars, pageWeb } from './jsonld.mjs';
+import { compte, feuille, lieux, rangDuMatch, rangs, scene, sommaire, titreEnLignes } from './scene.mjs';
+import { tableauPossible } from './tableau.mjs';
+import { accorder, capitale, echapper as e, enumerer } from './texte.mjs';
+import { pieceEnMain, voisinsDe } from './ville-en-carton.mjs';
+import { enChapitre, FEUILLE_DE_LA_VILLE, lignesSansBar, motsDeLaVille, ouvrir, parMatch, rangDesSoirees } from './villes.mjs';
 
 export const TEXTES_QUARTIERS = JSON.parse(readFileSync(path.join(DOSSIER_GENERATEUR, 'contenu', 'quartiers.json'), 'utf8'));
 // En dessous, la page d’un arrondissement est en noindex.
@@ -33,18 +39,9 @@ export const MATCHS_MAX = 6;
 // La semaine : sept jours de Paris à partir d’aujourd’hui, comme /matchs/.
 const JOURS = 7;
 
-// Le repère de la page d’un arrondissement de Paris : sa place sur le plan de la ville (contenu/plan-paris.json), cernée de
-// blanc, dans le panneau de nuit du coup d’envoi. Aucune lumière : sur ce site, une lumière est un bar qui annonce un match.
+// Le plan de Paris (contenu/plan-paris.json), pour le plan éteint d’une page de match.
 const GEO_PARIS = JSON.parse(readFileSync(path.join(DOSSIER_GENERATEUR, 'contenu', 'plan-paris.json'), 'utf8'));
-const reperage = (n, arr, legende) => {
-  const ici = GEO_PARIS.cells[n];
-  const [x, y] = GEO_PARIS.labels[n] ?? [];
-  if (!ici || x === undefined) return '';
-  const autres = Object.entries(GEO_PARIS.cells).filter(([k]) => Number(k) !== n).map(([, d]) => `<path d="${d}"/>`).join('');
-  return `<figure class="reperage"><svg viewBox="22 30 970 772" role="img" aria-label="${e(legende)}" focusable="false"><g class="reperage__paris">${autres}</g><path class="reperage__seine" d="${GEO_PARIS.seineExt}"/><path class="reperage__ici" d="${ici}"/><text class="reperage__nom" x="${x}" y="${y}">${e(arr)}</text></svg></figure>`;
-};
-
-// Le même plan, éteint, sous la ligne « pas encore de bar » d’une page de match : les vingt arrondissements, aucun cerné, chacun
+// Le plan, éteint, sous la ligne « pas encore de bar » d’une page de match : les vingt arrondissements, aucun cerné, chacun
 // avec son nom (sans la Seine : son tracé sort du cadre du dessin) (blanc sur le gris du plan, 16 contre 1). Il s’allumera le jour où un bar annonce le match (plan.mjs). Le texte
 // dit tout ce que le dessin montre : le dessin lui-même est caché aux lecteurs d’écran.
 export const planEteint = (legende) => {
@@ -66,6 +63,8 @@ export const cheminDeLArrondissement = (villeCle, numero, t = TEXTES_QUARTIERS) 
     ? `/regarder-le-match/${villeCle}/${nomDeLArrondissement(numero)}/` : null;
 };
 
+// Le titre de la scène en deux lignes : la question, puis le lieu (« dans le 11e »), en très grand.
+const lignesDuTitre = (titre) => { const [, haut, bas] = /^(.+) (dans le \S+)$/.exec(titre) ?? [null, titre]; return [haut, bas].filter(Boolean); };
 // Le titre d’une page, avec « — Baromatch » quand il tient dans la longueur permise.
 const avecLaMarque = (texte) => (`${texte} — Baromatch`.length <= TITRE_MAX ? `${texte} — Baromatch` : texte);
 // La première description de 70 à 155 caractères ; sinon la dernière (le contrôle des pages vérifie ces bornes).
@@ -82,23 +81,34 @@ const barsParArrondissement = (donnees, villeCle) => {
   return parNumero;
 };
 
-// Les arrondissements d’une ville en pastilles, chacun vers sa page, avec son nombre de bars quand il en a ; courant :
-// le numéro de la page qui les montre (aria-current). Sur la page de la ville (courant null) et sur celle de chaque
-// arrondissement. null pour une ville sans pages d’arrondissement.
+// Les bars d’une ville par arrondissement, et l’adresse de chaque arrondissement (la scène de Paris, villes.mjs) ; rien pour une
+// ville sans pages d’arrondissement.
+export const arrondissementsDe = ({ donnees, ville, t = TEXTES_QUARTIERS }) => (reglageDe(ville.cle, t)
+  ? { parNumero: barsParArrondissement(donnees, ville.cle), adresseDuQuartier: (n) => cheminDeLArrondissement(ville.cle, n, t) } : {});
+
+// Les arrondissements d’une ville, en grands numéros, comme une page de calendrier : chacun vers sa page, avec son nombre de bars
+// quand il en a. Sur la page de la ville (courant null), le plan de la scène mène déjà aux mêmes pages, au clavier aussi : les
+// numéros n’y ajoutent pas vingt arrêts de tabulation. Sur celle d’un arrondissement (courant), son numéro est entouré
+// (aria-current) et ses vrais voisins sont à l’encre pleine ; une phrase les nomme, et une ligne mène à chacun de ceux qui ont des
+// bars. null pour une ville sans pages d’arrondissement.
 export const sectionDesArrondissements = ({ donnees, ville, courant = null, t = TEXTES_QUARTIERS }) => {
   const reglage = reglageDe(ville.cle, t);
   if (!reglage) return null;
   const parNumero = barsParArrondissement(donnees, ville.cle);
-  const pastilles = Array.from({ length: reglage.nombre }, (_, i) => i + 1).map((n) => {
+  const voisins = courant ? voisinsDe(courant) : [];
+  const numeros = Array.from({ length: reglage.nombre }, (_, i) => i + 1).map((n) => {
     const nombre = parNumero.get(n)?.length ?? 0;
-    const compte = nombre ? `<span class="regarder-arrondissements__compte"> · ${e(accorder(nombre, 'bar'))}</span>` : '';
-    return `    <li><a href="${cheminDeLArrondissement(ville.cle, n, t)}"${n === courant ? ' aria-current="page"' : ''}>${e(nomDeLArrondissement(n))}${compte}</a></li>`;
+    const compteDesBars = nombre ? `<span class="regarder-arrondissements__compte"><span class="visuellement-cache"> · </span>${e(accorder(nombre, 'bar'))}</span>` : '';
+    const classe = [nombre && 'est-allume', voisins.includes(n) && 'est-voisin'].filter(Boolean).join(' ');
+    return `<li><a href="${cheminDeLArrondissement(ville.cle, n, t)}"${classe ? ` class="${classe}"` : ''}${n === courant ? ' aria-current="page"' : ''}${courant ? '' : ' tabindex="-1"'}>${n}<sup>${n === 1 ? 'er' : 'e'}</sup>${compteDesBars}</a></li>`;
   });
-  return `<section class="regarder-section" aria-labelledby="arrondissements">
-  <h2 id="arrondissements">${e(remplir(t.titreArrondissements, { ville: ville.nom }))}</h2>
-  <ul class="regarder-arrondissements">
-${pastilles.join('\n')}
-  </ul>
+  const v = { ville: ville.nom, arr: nomDeLArrondissement(courant), voisins: enumerer(voisins.map((n) => `le ${nomDeLArrondissement(n)}`)) };
+  const aCote = voisins.filter((n) => parNumero.has(n)).map((n) => [cheminDeLArrondissement(ville.cle, n, t), remplir(t.barsDuVoisin, { bars: accorder(parNumero.get(n).length, 'bar'), arr: nomDeLArrondissement(n) }), t.aCote]);
+  return `<section class="chap regarder-section" aria-labelledby="arrondissements">
+<h2 id="arrondissements">${e(remplir(courant ? t.titreVoisins : t.titreArrondissements, v))}</h2>
+${courant ? `<p class="chap__intro">${e(remplir(t.voisins, v))}</p>\n` : ''}<ol class="numeros regarder-arrondissements${courant ? ' numeros--voisins' : ''}">
+${numeros.join('\n')}
+</ol>${aCote.length ? `\n${sommaire(aCote)}` : ''}
 </section>`;
 };
 
@@ -115,7 +125,8 @@ export const pagesDesArrondissements = ({ donnees, contenu, ville, debut = [], a
   if (!reglage) return [];
   const { textes, marque } = contenu;
   const { maintenant } = donnees;
-  const sansAucunBar = donnees.bars.length === 0;
+  const ouverte = Boolean(marque.appli?.ouverte);
+  const clesAvecBars = new Set(donnees.bars.map((b) => b.ville.cle));
   const parNumero = barsParArrondissement(donnees, ville.cle);
   const enCoursOuAVenir = (m) => m.debut + DUREE_MATCH_MS > maintenant;
   const midi = Date.parse(`${jourDeParis(maintenant)}T12:00:00Z`);
@@ -139,64 +150,68 @@ export const pagesDesArrondissements = ({ donnees, contenu, ville, debut = [], a
     const desc = bars.length ? premiere(remplir(t.description, v), remplir(t.descriptionCourte, v)) : remplir(t.descriptionSansBar, v);
     // La semaine : les soirées des bars de l’arrondissement ; sans bar, les premiers matchs à venir.
     const soirees = bars.flatMap((b) => b.soirees).filter((s) => dansLaSemaine(s.match)).sort(parHeure);
-    // Ce que la tête dit, toujours vrai : « Les arrondissements qui ont les leurs » seulement s’il y en a.
-    const chapeau = bars.length
-      ? capitale(remplir(soirees.length ? t.chapeauAvecBars : t.chapeauAvecBarsSansSoiree, v))
-      : remplir(!sansAucunBar && parNumero.size ? t.chapeauSansBar : t.chapeauSansAucunBar, v);
     const etapes = [...debut, { nom: ville.nom, chemin: cheminDeLaVille(ville) }, { nom: arr, chemin }];
+    const adresse = (m) => cheminDeLArrondissement(ville.cle, m, t);
 
-    // Les bars de l’arrondissement (sans aucun bar publié sur Baromatch, le bloc « Pas encore de bar » le dit à sa place).
-    const sectionBars = sansAucunBar ? '' : `<section class="regarder-section" aria-labelledby="titre-bars">
-  <h2 id="titre-bars">${e(remplir(t.titreBars, v))}</h2>
-${bars.length ? `  <ul class="regarder-cartes">
-    ${bars.map((b) => carteDuBar(b, textes, { niveau: 3 })).join('\n    ')}
-  </ul>` : `  <p class="regarder-vide">${e(remplir(t.sansBar, v))}</p>
-  ${tuTiensUnBar(textes)}`}
-  ${appel(marque, textes, { sansBar: !bars.length, fermee: false })}
-</section>\n`;
+    // Le prochain coup d’envoi, sur la scène : son match, son jour, et le temps qui reste (/decompte.js). Avec des bars, le prochain
+    // qu’ils annoncent, et aucun autre : la page ne laisse pas croire qu’ils passent un match qu’ils n’ont pas annoncé.
+    const premier = (bars.length ? soirees.map((s) => s.match) : laSemaine).find((m) => tableauPossible(m, { maintenant })) ?? null;
+    const lignePremier = premier ? `<div class="prochain">
+${compte(premier)}
+<p class="prochain__match">${aUnePage(premier) ? `<a href="${cheminDuMatch(premier)}">${e(nomCourt(premier))}</a>` : `<strong>${e(nomCourt(premier))}</strong>`} <span>${e(capitale(quand(premier).replace(/<\/?time[^>]*>/g, '').replace(' · ', ', ')))}, ${e(premier.competition)}</span></p>
+</div>` : '';
+    const enScene = scene({
+      classe: 'arrondissement',
+      dedans: `${titreEnLignes(lignesDuTitre(h1))}
+<div class="objet">${pieceEnMain(n, { adresse, bars: (m) => parNumero.get(m)?.length ?? 0 })}</div>
+${motsDeLaVille({ avant: lignePremier, phrase: textes.match.quoi, verite: bars.length ? remplir(plusieurs ? t.barsIciPluriel : t.barsIci, v) : remplir(t.sansBar, v), marque, textes, sansBar: !bars.length })}`,
+    });
+
+    // Ses bars, chacun son entrée ; sans bar, la page parle à qui en tient un (la scène a déjà dit qu’il n’y en a pas encore).
+    const chapeau = capitale(remplir(soirees.length ? t.chapeauAvecBars : t.chapeauAvecBarsSansSoiree, v));
+    const sectionBars = bars.length ? `<section class="chap regarder-section" aria-labelledby="titre-bars">
+<h2 id="titre-bars">${e(remplir(t.titreBars, v))}</h2>
+<p class="chap__intro">${e(chapeau)}</p>
+${lieux([{ arrondissement: null, elements: bars }], (b, niveau) => carteDuBar(b, textes, { niveau, rue: true }), { niveau: 3 })}
+</section>` : `<section class="chap regarder-section" aria-labelledby="titre-bars">
+<h2 id="titre-bars">${e(remplir(t.titrePatron, v))}</h2>
+<p class="regarder-vide">${e(textes.ville.soisLePremier)}</p>
+${lignesSansBar(textes)}
+</section>`;
 
     // Avec des bars, leurs soirées seulement (la semaine entière est sur /matchs/ : deux arrondissements indexables ne
     // partagent pas la même liste) ; sans bar, les premiers matchs à venir.
     const autres = bars.length ? [] : laSemaine.slice(0, MATCHS_MAX);
-    const ligneDeSoiree = (s) => `    ${ligneDeListe(e(nomCourt(s.match)), aUnePage(s.match) ? cheminDuMatch(s.match) : null,
-      `${quand(s.match, { majuscule: true })} · ${e(s.match.competition)}${statutDuMatch(s.match, textes)} · <a href="${cheminDuBar(s.bar)}#${ancreDeLaSoiree(s.match)}">${e(s.bar.nom)}</a>`,
-      insignesDuMatch(s.match))}`;
-    const ligneDAutre = (m) => `    ${ligneDeMatch(m, { avecPage: aUnePage(m), suite: statutDuMatch(m, textes) })}`;
-    // Le prochain coup d’envoi de la semaine est la carte de la tête (avec le plan de Paris, l’arrondissement cerné de blanc) ;
-    // sans bar, la liste donne la suite. Le jour est écrit sans balise <time> : une virgule ne doit pas pouvoir passer seule
-    // à la ligne après lui.
-    const premier = laSemaine.find((m) => tableauPossible(m, { maintenant })) ?? null;
-    const suivants = premier && !bars.length ? autres.filter((m) => m !== premier) : autres;
-    const nomDuPremier = premier ? (aUnePage(premier) ? `<a href="${cheminDuMatch(premier)}">${e(nomCourt(premier))}</a>` : e(nomCourt(premier))) : '';
-    const plan = ville.cle === 'paris' ? reperage(n, arr, remplir(t.reperage, v)) : '';
-    const carte = premier
-      ? tableau({ phrase: remplir(e(t.prochain), { match: nomDuPremier, quand: quand(premier).replace(/<\/?time[^>]*>/g, ''), competition: e(premier.competition) }), match: premier, objet: true, avant: plan, decompte: true })
-      : (plan ? `  <div class="tableau panneau panneau--plan panneau--sans-heure">\n    ${plan}\n  </div>\n` : '');
-    const listeDesAutres = suivants.length ? `  <ul class="regarder-matchs">\n${suivants.map(ligneDAutre).join('\n')}\n  </ul>` : '';
-    const sectionSemaine = `<section class="regarder-section" aria-labelledby="titre-semaine">
-  <h2 id="titre-semaine">${e(remplir(bars.length ? t.titreSemaineAvecBars : t.titreSemaine, v))}</h2>
-${bars.length
-    ? (soirees.length ? `  <ul class="regarder-matchs">\n${soirees.map(ligneDeSoiree).join('\n')}\n  </ul>` : `  <p>${e(remplir(t.sansSoiree, v))}</p>`)
-    : listeDesAutres || `  <p>${e(t.sansMatch)}</p>`}
-  <p class="regarder-suite"><a href="/matchs/">${e(t.tousLesMatchs)}</a></p>
+    const lignes = bars.length
+      ? parMatch(soirees).map(([m, s]) => rangDesSoirees(m, s, { avecPage: aUnePage(m), textes, lieu: () => '' }))
+      : autres.map((m) => rangDuMatch(m, { avecPage: aUnePage(m), suite: statutDuMatch(m, textes) }));
+    const sectionSemaine = `<section class="chap regarder-section" aria-labelledby="titre-semaine">
+<h2 id="titre-semaine">${e(remplir(bars.length ? t.titreSemaineAvecBars : t.titreSemaine, v))}</h2>
+${lignes.length ? rangs(lignes) : `<p class="chap__intro">${e(remplir(bars.length ? t.sansSoiree : t.sansMatch, v))}</p>`}
+${sommaire([['/ce-soir/', donnees.bars.length ? textes.ceSoir.lien : textes.premiersBars.ceSoir], ['/matchs/', t.tousLesMatchs], [cheminDeLaVille(ville), remplir(t.retour, v)]])}
 </section>`;
+    const attente = ouverte ? '' : enChapitre(listeDAttente({ cle: ville.cle, nom: ville.nom, textes, clesAvecBars, ouverte }));
+    // Avec des bars, ils passent devant ; sans bar, le même ordre que la page de la ville : où l’on est, ce qui se joue, le patron, la liste.
+    const autour = sectionDesArrondissements({ donnees, ville, courant: n, t });
+    const pages = bars.length ? [[sectionBars, autour], [sectionSemaine, attente]] : [[autour, sectionSemaine], [sectionBars, attente, enChapitre(commentCaMarche(textes, marque))]];
 
     return {
       type: 'arrondissement', cle: `${ville.cle}-${n}`, date: null, chemin, indexable: bars.length >= BARS_POUR_L_INDEX, titre: titrePage, description: desc,
       barsNommes: bars.map((b) => b.id),
+      // Son affiche : son morceau de Paris sous la lampe (partage.mjs) ; Paris seulement, la ville découpée dans le carton.
+      ...(ville.cle === 'paris' ? { apercu: { sorte: 'arrondissement', numero: n, nom: arr, ville: { cle: ville.cle, nom: ville.nom }, bars } } : {}),
       jsonld: [
         pageWeb({ type: 'CollectionPage', chemin, titre: titrePage, description: desc }),
         filDAriane(etapes),
         ...(bars.length ? [listeDesBars(remplir(t.titreBars, v), bars)] : []),
       ],
-      corps: `${fil(etapes, { court: true })}
-<header class="regarder-tete">
-  <p class="regarder-surtitre">${e(ville.nom)}</p>
-  <h1 class="regarder-titre">${e(h1)}</h1>
-${quoi(textes.match, { ouverte: marque.appli?.ouverte, cible: '/#attente' })}  <p class="regarder-chapeau">${e(chapeau)}</p>
-${carte}</header>
-${corpsEnDeuxColonnes({ histoire: `${sansAucunBar ? `${enAttenteDesBars(marque, textes, { note: true, tete: true })}\n` : ''}${sectionBars}${sectionDesArrondissements({ donnees, ville, courant: n, t })}`.trimEnd(), liste: sectionSemaine })}
-<p class="regarder-retour"><a href="${cheminDeLaVille(ville)}">${e(remplir(t.retour, v))}</a></p>`,
+      piece: 'arrondissement', feuilles: [FEUILLE_DE_LA_VILLE],
+      corps: `${enScene}
+${feuille({
+    tete: e(`${ville.nom} ${arr}`),
+    pages: ouvrir(pages.map((p) => p.filter(Boolean).join('\n'))),
+    fil: fil(etapes),
+  })}`,
     };
   });
 };

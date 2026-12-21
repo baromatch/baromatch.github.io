@@ -75,9 +75,11 @@ test.describe('la page', () => {
 
   test('la vérité : « Exemple » sur la scène inventée, « Écran de démonstration » sur le bord de chaque cadre, « Rien n’est réservé. » sous le geste ; aucun mot qui pousse à boire', async ({ page }) => {
     await ouvrir(page);
-    // Une seule étiquette pour la scène inventée du récit ; le premier écran n’en a pas : tout y est vrai.
+    // Une étiquette par scène inventée : une pour la rue du premier écran (son sous-bock et son tableau, eux, sont vrais),
+    // une pour le récit.
     expect(await page.locator('.soiree__exemple').allTextContents()).toEqual(['Exemple · bar et match inventés']);
-    expect(await page.locator('.ici .exemple, .ici__exemple').count()).toBe(0);
+    expect(await page.locator('.ici__exemple').allTextContents()).toEqual(['Exemple · rue imaginée']);
+    expect(await page.locator('.ici .exemple').count()).toBe(0);
     for (const e of await page.locator('.appli > .exemple').allTextContents()) expect(normaliser(e)).toBe('Écran de démonstration');
     // « Exemple » une seule fois par scène (CORRECTIONS du verdict, point 2) : l’étiquette du coin le dit pour le récit.
     expect(await page.locator('[data-soiree] .recit').evaluateAll((l) => l.map((c) => [...c.querySelectorAll('p, h2')].map((e) => e.textContent).join(' ')).join(' '))).not.toMatch(/exemple/i);
@@ -88,7 +90,8 @@ test.describe('la page', () => {
     expect(images.filter((i) => /\/img\/film-3d\//.test(i))).toHaveLength(2);
     expect(images.filter((i) => /\/img\/appli\//.test(i))).toHaveLength(6);
     expect(images.filter((i) => /\/img\/bars\//.test(i))).toHaveLength(1);
-    expect(images).toHaveLength(9);
+    expect(images.filter((i) => /\/img\/accueil\/rue-/.test(i))).toHaveLength(1);
+    expect(images).toHaveLength(10);
     for (const i of images) expect(i).toMatch(/\balt="[^"]+"/);
     const texte = normaliser(await page.locator('main').innerText());
     expect(texte).not.toMatch(/bière|pinte|verre offert|happy hour|tournée|apéro|!/i);

@@ -11,13 +11,13 @@
 <meta name="description" content="Le kit de Baromatch, l’appli gratuite pour trouver un bar qui diffuse ton match à Paris : logos, écrans, affiche du film, texte à copier et contact.">
 <meta name="robots" content="max-image-preview:large">
 <link rel="canonical" href="https://baromatch.fr/presse.html">
-<meta name="theme-color" content="#FAF7F1">
+<meta name="theme-color" content="#0A0B10">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
-<link rel="stylesheet" href="/feuille.css">
+<link rel="stylesheet" href="/carton.css">
 <link rel="stylesheet" href="/presse.css">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
@@ -50,7 +50,7 @@
 ]}
 </script>
 </head>
-<body>
+<body class="carton p-presse">
 <a class="lien-evitement" href="#contenu">Aller au contenu</a>
 <!-- entete:debut -->
 <header class="entete page">
@@ -71,253 +71,259 @@
 </header>
 <!-- entete:fin -->
 
-<aside class="bandeau" aria-label="Écrire à Baromatch" data-bandeau inert>
-<div class="bandeau__barre">
-<p class="bandeau__texte">Presse et partenariats<span class="bandeau__plus"> · le fondateur te répond</span></p>
-<a class="bandeau__action" href="mailto:contact@baromatch.fr?subject=Presse%20%E2%80%93%20Baromatch">Écrire pour la presse</a>
-</div>
-</aside>
-
 <main id="contenu" class="presse">
-  <section class="presse__ouverture page" aria-labelledby="titre">
-    <div class="presse__ouverture-texte">
-      <p class="surtitre">Presse et partenariats</p>
-      <h1 class="presse__titre" id="titre">Tout pour parler de Baromatch</h1>
-      <p class="presse__chapo">Baromatch est une appli gratuite pour les fans de foot&nbsp;: choisir un match, trouver un bar qui le diffuse, garder sa place, puis garder la soirée en souvenir. En test sur iPhone et Android, bientôt sur les stores.</p>
-    </div>
-    <section class="tableau tableau--fiche panneau" id="fiche" data-tableau aria-labelledby="fiche-titre">
-      <div class="tableau__tete">
-        <h2 class="tableau__quand" id="fiche-titre">La fiche de Baromatch</h2>
-        <p class="tableau__lieu">Paris d’abord</p>
-      </div>
-      <dl class="fiche">
-        <div class="fiche__ligne">
-          <dt>Écrire</dt>
-          <dd><span class="fiche__boutons" data-action><a class="capsule" href="mailto:contact@baromatch.fr?subject=Presse%20%E2%80%93%20Baromatch">Écrire pour la presse</a><a class="presse__bouton" href="mailto:contact@baromatch.fr?subject=Partenariat%20%E2%80%93%20Baromatch">Écrire pour un partenariat</a></span>
-            <span class="fiche__dit">Le fondateur te répond.</span> <a class="fiche__adresse" href="mailto:contact@baromatch.fr">contact@<wbr>baromatch.fr</a></dd>
-        </div>
-        <div class="fiche__ligne">
-          <dt>Le kit</dt>
-          <dd><a class="fiche__kit-lien" href="#logos">Chaque fichier, à télécharger plus bas</a></dd>
-        </div>
-        <div class="fiche__ligne">
-          <dt>Ce qu’il n’est pas</dt>
-          <dd><a class="fiche__nest-pas" href="#n-est-pas">Ni paris, ni alcool à gagner, ni écusson ni logo de compétition&nbsp;; aucun bar ne paie pour passer devant.</a></dd>
-        </div>
-        <div class="fiche__ligne fiche__ligne--chiffre">
-          <dt>Pour qui</dt>
-          <dd><span class="tableau__heure"><span class="volets" aria-hidden="true"><span class="volet"><b data-n="1">1</b></span><span class="volet"><b data-n="8">8</b></span></span></span> <span>L’appli est pour les fans de 18 ans et plus, et gratuite pour eux.</span></dd>
-        </div>
-        <div class="fiche__ligne">
-          <dt>À prendre</dt>
-          <dd>
-            <ul class="fiche__kit">
-              <li><a href="/presse/baromatch-logo-fond-clair.svg" download><img src="/presse/baromatch-logo-fond-clair.svg" width="1122" height="220" alt=""><span>Le logo<span class="visuellement-cache"> (SVG, à télécharger)</span></span></a></li>
-              <li><a href="/presse/ecran-ce-soir-demonstration.png" download><img src="/img/appli/ce-soir-56.webp" width="56" height="121" alt=""><span>Écran de démonstration<span class="visuellement-cache"> (PNG, à télécharger)</span></span></a></li>
-              <li><a href="#film"><span class="fiche__lecture" aria-hidden="true"></span><span>Le film<span class="visuellement-cache"> (à regarder, plus bas)</span></span></a></li>
-            </ul>
-            <ul class="fiche__etiquettes" aria-label="Le kit, section par section">
-              <li><a href="#logos">Logo</a></li><li><a href="#ecrans">Écrans</a></li><li><a href="#film">Film</a></li><li><a href="#partenariats">Partenariats</a></li><li><a href="#couleurs">Couleurs</a></li><li><a href="#texte">Texte</a></li>
-            </ul>
-          </dd>
-        </div>
-      </dl>
-    </section>
-    <div class="presse__ouverture-reste">
-      <p class="presse__bar">Tu tiens un bar&nbsp;? <a href="/pour-les-bars.html#proposer">Proposer mon bar</a></p>
-      <p>Les logos, les captures, l’affiche et le texte à copier de cette page peuvent être repris pour parler de Baromatch&nbsp;: les images sans les modifier, le texte sans en changer le sens.</p>
-    </div>
-  </section>
+<section class="scene presse__scene" aria-labelledby="titre">
+<div class="scene__fixe">
+<div class="titre page"><h1 class="titre__h" id="titre"><span class="t-1">Tout pour </span><span class="t-2">parler </span><span class="t-3">de </span><span class="t-4">Baromatch</span></h1></div>
+<div class="kit">
+<picture>
+<source media="(min-aspect-ratio: 1/1), (max-width: 599px) and (min-aspect-ratio: 13/20)" srcset="/img/carton/kit-large.avif" type="image/avif" width="1600" height="1000">
+<source media="(min-aspect-ratio: 1/1), (max-width: 599px) and (min-aspect-ratio: 13/20)" srcset="/img/carton/kit-large.webp" type="image/webp" width="1600" height="1000">
+<source srcset="/img/carton/kit.avif" type="image/avif" width="1000" height="1030">
+<img class="kit__photo" src="/img/carton/kit.webp" width="1000" height="1030" fetchpriority="high" alt="Le kit de presse posé sur une table, sous une lampe&nbsp;: l’affiche de la semaine, le logo, un sous-bock, une image du film, un écran de l’appli et trois couleurs. Les clubs et les matchs y sont inventés.">
+</picture>
+<nav aria-label="Table des matières">
+<ul>
+<li><a class="kit__fiche" href="#fiche"><span>La fiche</span></a></li>
+<li><a class="kit__logo" href="#logos"><span>Le logo</span></a></li>
+<li><a class="kit__ecrans" href="#ecrans"><span>Les écrans</span></a></li>
+<li><a class="kit__film" href="#film"><span>Le film</span></a></li>
+<li><a class="kit__couleurs" href="#couleurs"><span>Les couleurs</span></a></li>
+<li><a class="kit__texte" href="#texte"><span>Le texte</span></a></li>
+</ul>
+</nav>
+</div>
+<div class="scene__mots page">
+<a class="scene__bouton" href="mailto:contact@baromatch.fr?subject=Presse%20%E2%80%93%20Baromatch">Écrire pour la presse</a>
+<a class="scene__autre" href="mailto:contact@baromatch.fr?subject=Partenariat%20%E2%80%93%20Baromatch">Écrire pour un partenariat</a>
+</div>
+</div>
+</section>
 
-  <section class="presse__bloc page" aria-labelledby="logos">
-    <h2 class="presse__titre-section" id="logos">Le logo</h2>
-    <p class="presse__intro">Le logo en SVG (net à toutes les tailles) et en PNG (2400&nbsp;px de large, fond transparent). L’icône de l’appli en SVG et en PNG (1024&nbsp;px, sur la nuit). Garde-les tels quels&nbsp;: mêmes couleurs, mêmes proportions, sans effet ajouté.</p>
-    <ul class="presse__logos">
-      <li class="presse__logo">
-        <div class="presse__apercu presse__apercu--clair"><img src="/presse/baromatch-logo-fond-clair.svg" width="1122" height="220" alt="Le logo Baromatch pour fond clair&nbsp;: le verre de lumière et le nom en noir"></div>
-        <p class="presse__legende">Pour fond clair</p>
-        <p class="presse__fichiers"><a href="/presse/baromatch-logo-fond-clair.svg" download>SVG<span class="visuellement-cache">, logo pour fond clair</span></a><a href="/presse/baromatch-logo-fond-clair.png" download>PNG<span class="visuellement-cache">, logo pour fond clair</span></a></p>
-      </li>
-      <li class="presse__logo">
-        <div class="presse__apercu presse__apercu--sombre"><img src="/presse/baromatch-logo-fond-sombre.svg" width="1122" height="220" alt="Le logo Baromatch pour fond sombre&nbsp;: le verre de lumière et le nom en blanc"></div>
-        <p class="presse__legende">Pour fond sombre</p>
-        <p class="presse__fichiers"><a href="/presse/baromatch-logo-fond-sombre.svg" download>SVG<span class="visuellement-cache">, logo pour fond sombre</span></a><a href="/presse/baromatch-logo-fond-sombre.png" download>PNG<span class="visuellement-cache">, logo pour fond sombre</span></a></p>
-      </li>
-      <li class="presse__logo">
-        <div class="presse__apercu presse__apercu--icone"><img src="/presse/baromatch-icone.svg" width="1024" height="1024" alt="L’icône de l’appli Baromatch&nbsp;: le verre de lumière sur la nuit"></div>
-        <p class="presse__legende">L’icône de l’appli</p>
-        <p class="presse__fichiers"><a href="/presse/baromatch-icone.svg" download>SVG<span class="visuellement-cache">, icône de l’appli</span></a><a href="/presse/baromatch-icone.png" download>PNG<span class="visuellement-cache">, icône de l’appli</span></a></p>
-      </li>
-    </ul>
-  </section>
+<div class="feuille feuille--double">
+<p class="feuille__tete"><span>Presse et partenariats</span> <a href="mailto:contact@baromatch.fr">contact@<wbr>baromatch.fr</a></p>
+<div class="feuille__page">
+<section class="chap" id="fiche" aria-labelledby="fiche-titre">
+<h2 id="fiche-titre">La fiche</h2>
+<dl class="presse__faits" id="en-bref">
+<div><dt>Quoi</dt><dd class="presse__chapo">Baromatch est une appli gratuite pour les fans de foot&nbsp;: choisir un match, trouver un bar qui le diffuse, garder sa place, puis garder la soirée en souvenir. En test sur iPhone et Android, bientôt sur les stores.</dd></div>
+<div><dt>Pour qui</dt><dd>Les fans de foot de 18&nbsp;ans et plus, et les bars qui diffusent les matchs.</dd></div>
+<div><dt>Où</dt><dd>Paris d’abord.</dd></div>
+<div><dt>Quand</dt><dd>L’appli tourne déjà en test sur iPhone et Android. Elle arrive bientôt sur l’App Store et Google Play, d’abord à Paris.</dd></div>
+<div><dt>Combien</dt><dd>L’appli ne te coûte rien. Ce que tu prends au bar, tu le paies au bar.</dd></div>
+<div><dt>Avec qui</dt><dd>Baromatch cherche ses premiers bars à Paris. Chaque bar choisit ses matchs et combien de places il ouvre. <a href="/pour-les-bars.html">Baromatch pour les bars</a></dd></div>
+<div><dt>Qui</dt><dd>Skander Kamoun, fondateur. Détails dans les <a href="/mentions-legales.html">mentions légales</a>. Le fondateur te répond.</dd></div>
+</dl>
+<ul class="sommaire presse__suite">
+<li><a href="#n-est-pas"><small>Ce qu’il n’est pas</small> Ni paris, ni alcool à gagner, ni écusson ni logo de compétition&nbsp;; aucun bar ne paie pour passer devant.</a></li>
+<li><a href="/pour-les-bars.html#proposer"><small>Tu tiens un bar&nbsp;?</small> Proposer mon bar</a></li>
+</ul>
+</section>
+<div class="droits"><p>Les logos, les captures, l’affiche et le texte à copier de cette page peuvent être repris pour parler de Baromatch&nbsp;: les images sans les modifier, le texte sans en changer le sens.</p></div>
+</div>
+<div class="feuille__page">
+<section class="chap" aria-labelledby="logos">
+<h2 id="logos">Le logo</h2>
+<p class="chap__intro">Le logo en SVG (net à toutes les tailles) et en PNG (2400&nbsp;px de large, fond transparent). L’icône de l’appli en SVG et en PNG (1024&nbsp;px, sur la nuit). Garde-les tels quels&nbsp;: mêmes couleurs, mêmes proportions, sans effet ajouté.</p>
+<ul class="logos">
+<li class="logo">
+<div class="carte"><img src="/presse/baromatch-logo-fond-clair.svg" width="1122" height="220" loading="lazy" decoding="async" alt="Le logo Baromatch pour fond clair&nbsp;: le verre de lumière et le nom en noir"></div>
+<h3>Pour fond clair</h3>
+<ul class="prises">
+<li><a class="prise" href="/presse/baromatch-logo-fond-clair.svg" download><b>SVG</b><span class="visuellement-cache">, logo pour fond clair, </span> <small>10&nbsp;Ko</small></a></li>
+<li><a class="prise" href="/presse/baromatch-logo-fond-clair.png" download><b>PNG</b><span class="visuellement-cache">, logo pour fond clair, </span> <small>61&nbsp;Ko</small></a></li>
+</ul>
+</li>
+<li class="logo">
+<div class="carte carte--nuit"><img src="/presse/baromatch-logo-fond-sombre.svg" width="1122" height="220" loading="lazy" decoding="async" alt="Le logo Baromatch pour fond sombre&nbsp;: le verre de lumière et le nom en blanc"></div>
+<h3>Pour fond sombre</h3>
+<ul class="prises">
+<li><a class="prise" href="/presse/baromatch-logo-fond-sombre.svg" download><b>SVG</b><span class="visuellement-cache">, logo pour fond sombre, </span> <small>10&nbsp;Ko</small></a></li>
+<li><a class="prise" href="/presse/baromatch-logo-fond-sombre.png" download><b>PNG</b><span class="visuellement-cache">, logo pour fond sombre, </span> <small>69&nbsp;Ko</small></a></li>
+</ul>
+</li>
+<li class="logo logo--icone">
+<div class="icone"><img src="/presse/baromatch-icone.svg" width="1024" height="1024" loading="lazy" decoding="async" alt="L’icône de l’appli Baromatch&nbsp;: le verre de lumière sur la nuit"></div>
+<h3>L’icône de l’appli</h3>
+<ul class="prises">
+<li><a class="prise" href="/presse/baromatch-icone.svg" download><b>SVG</b><span class="visuellement-cache">, icône de l’appli, </span> <small>2&nbsp;Ko</small></a></li>
+<li><a class="prise" href="/presse/baromatch-icone.png" download><b>PNG</b><span class="visuellement-cache">, icône de l’appli, </span> <small>579&nbsp;Ko</small></a></li>
+</ul>
+</li>
+</ul>
+</section>
+</div>
+</div>
 
-  <div class="presse__nuit nuit page">
-    <section class="presse__bloc" aria-labelledby="ecrans">
-      <h2 class="presse__titre-section" id="ecrans">Les écrans de l’appli</h2>
-      <p class="presse__intro">Cinq captures de l’appli, à télécharger. Sur ces écrans, les bars, les clubs, les pseudos et les chiffres sont inventés. Chaque fichier le dit, sous l’écran.</p>
-      <ul class="presse__ecrans">
-        <li class="presse__ecran">
-          <figure>
-            <div class="presse__cadre"><span class="exemple">Écran de démonstration</span>
-              <div class="telephone"><div class="telephone__ecran"><img src="/img/appli/ce-soir-300.webp" srcset="/img/appli/ce-soir-300.webp 300w, /img/appli/ce-soir-400.webp 400w, /img/appli/ce-soir-600.webp 600w" sizes="(max-width: 359px) 13rem, 196px" width="300" height="649" loading="lazy" decoding="async" alt="L’écran Ce soir de l’appli&nbsp;: Alvène – Orvèle à 21:00, en Coupe des Faubourgs, puis Près de toi&nbsp;: La Lucarne Lunaire à 6 min à pied, encore 7 places, et Le Onze Étoilé à 9 min, encore 12 places."></div></div>
-            </div>
-            <figcaption><strong>Ce soir</strong> <span>Le match de ce soir, et les bars qui le diffusent.</span> <a href="/presse/ecran-ce-soir-demonstration.png" download>Télécharger<span class="visuellement-cache"> l’écran Ce soir</span> <span class="presse__poids">(PNG, 600&nbsp;px)</span></a></figcaption>
-          </figure>
-        </li>
-        <li class="presse__ecran">
-          <figure>
-            <div class="presse__cadre"><span class="exemple">Écran de démonstration</span>
-              <div class="telephone"><div class="telephone__ecran"><img src="/img/appli/carte-recherche-300.webp" srcset="/img/appli/carte-recherche-300.webp 300w, /img/appli/carte-recherche-400.webp 400w, /img/appli/carte-recherche-600.webp 600w" sizes="(max-width: 359px) 13rem, 196px" width="300" height="649" loading="lazy" decoding="async" alt="La recherche de l’appli, avec «&nbsp;11e&nbsp;»&nbsp;: des bars du 11e, comme La Lucarne Lunaire rue des Crampons, à 6 min à pied, encore 7 places, puis le quartier et des adresses."></div></div>
-            </div>
-            <figcaption><strong>La recherche</strong> <span>Un club, un bar, un quartier ou une adresse.</span> <a href="/presse/ecran-carte-recherche-demonstration.png" download>Télécharger<span class="visuellement-cache"> l’écran de la recherche</span> <span class="presse__poids">(PNG, 600&nbsp;px)</span></a></figcaption>
-          </figure>
-        </li>
-        <li class="presse__ecran">
-          <figure>
-            <div class="presse__cadre"><span class="exemple">Écran de démonstration</span>
-              <div class="telephone"><div class="telephone__ecran"><img src="/img/appli/bar-300.webp" srcset="/img/appli/bar-300.webp 300w, /img/appli/bar-400.webp 400w, /img/appli/bar-600.webp 600w" sizes="(max-width: 359px) 13rem, 196px" width="300" height="649" loading="lazy" decoding="async" alt="La page d’un bar dans l’appli&nbsp;: La Lucarne Lunaire, 14 rue des Crampons, à 6 min à pied. Coin des supporters d’Orvèle, grand écran, 5 écrans, son du match, debout, les deux camps. 4 places prises, et le bouton «&nbsp;Prendre ma place&nbsp;»."></div></div>
-            </div>
-            <figcaption><strong>La page d’un bar</strong> <span>Ses places, et le bouton pour garder la tienne.</span> <a href="/presse/ecran-bar-demonstration.png" download>Télécharger<span class="visuellement-cache"> l’écran de la page d’un bar</span> <span class="presse__poids">(PNG, 600&nbsp;px)</span></a></figcaption>
-          </figure>
-        </li>
-        <li class="presse__ecran">
-          <figure>
-            <div class="presse__cadre"><span class="exemple">Écran de démonstration</span>
-              <div class="telephone"><div class="telephone__ecran"><img src="/img/appli/ta-soiree-300.webp" srcset="/img/appli/ta-soiree-300.webp 300w, /img/appli/ta-soiree-400.webp 400w, /img/appli/ta-soiree-600.webp 600w" sizes="(max-width: 359px) 13rem, 196px" width="300" height="649" loading="lazy" decoding="async" alt="Ta soirée dans l’appli&nbsp;: Alvène – Orvèle à 21:00, à La Lucarne Lunaire, pour 1 personne, le QR code du pass et son code, et le bouton «&nbsp;Y aller · 6 min à pied&nbsp;»."></div></div>
-            </div>
-            <figcaption><strong>Ta soirée</strong> <span>Le pass&nbsp;: un QR code et un code à 6&nbsp;chiffres.</span> <a href="/presse/ecran-ta-soiree-demonstration.png" download>Télécharger<span class="visuellement-cache"> l’écran Ta soirée</span> <span class="presse__poids">(PNG, 600&nbsp;px)</span></a></figcaption>
-          </figure>
-        </li>
-        <li class="presse__ecran">
-          <figure>
-            <div class="presse__cadre"><span class="exemple">Écran de démonstration</span>
-              <div class="telephone"><div class="telephone__ecran"><img src="/img/appli/tu-y-es-300.webp" srcset="/img/appli/tu-y-es-300.webp 300w, /img/appli/tu-y-es-400.webp 400w, /img/appli/tu-y-es-600.webp 600w" sizes="(max-width: 359px) 13rem, 196px" width="300" height="649" loading="lazy" decoding="async" alt="Tu y es&nbsp;: arrivée validée à 20:37 à La Lucarne Lunaire, coup d’envoi dans 23 minutes. Sous-bock n°08 collé."></div></div>
-            </div>
-            <figcaption><strong>Tu y es</strong> <span>L’arrivée validée, et le sous-bock collé dans l’album.</span> <a href="/presse/ecran-tu-y-es-demonstration.png" download>Télécharger<span class="visuellement-cache"> l’écran Tu y es</span> <span class="presse__poids">(PNG, 600&nbsp;px)</span></a></figcaption>
-          </figure>
-        </li>
-      </ul>
-      <p class="presse__autre-format">Besoin d’un autre format ou d’une plus grande taille&nbsp;? <a href="mailto:contact@baromatch.fr?subject=Presse%20%E2%80%93%20Baromatch">Écris-nous</a>.</p>
-    </section>
+<div class="nappe">
+<section class="page" aria-labelledby="ecrans">
+<h2 class="nappe__titre" id="ecrans">Les écrans de l’appli</h2>
+<p class="nappe__intro">Cinq captures de l’appli, à télécharger. Sur ces écrans, les bars, les clubs, les pseudos et les chiffres sont inventés. Chaque fichier le dit, sous l’écran.</p>
+<div class="planche">
+<ul>
+<li class="ecran">
+<figure>
+<div class="ecran__pose"><div class="telephone"><div class="telephone__ecran"><img src="/img/appli/ce-soir-300.webp" srcset="/img/appli/ce-soir-300.webp 300w, /img/appli/ce-soir-400.webp 400w, /img/appli/ce-soir-600.webp 600w" sizes="(min-width: 900px) 190px, 133px" width="300" height="649" loading="lazy" decoding="async" alt="L’écran Ce soir de l’appli&nbsp;: Alvène – Orvèle à 21:00, en Coupe des Faubourgs, coup d’envoi dans 2&nbsp;h&nbsp;18, puis La Lucarne Lunaire, à 6&nbsp;min à pied, encore 7&nbsp;places, et la question «&nbsp;Tu viens à combien&nbsp;?&nbsp;»."></div></div><span class="exemple">Écran de démonstration</span></div>
+<figcaption><a class="prise prise--ecran" href="/presse/ecran-ce-soir-demonstration.png" download><span class="visuellement-cache">Télécharger l’écran </span><b>Ce soir</b> <span>Le match de ce soir, et un bar près de toi qui le diffuse.</span> <small>PNG, 600&nbsp;px<br>372&nbsp;Ko</small></a></figcaption>
+</figure>
+</li>
+<li class="ecran">
+<figure>
+<div class="ecran__pose"><div class="telephone"><div class="telephone__ecran"><img src="/img/appli/carte-recherche-300.webp" srcset="/img/appli/carte-recherche-300.webp 300w, /img/appli/carte-recherche-400.webp 400w, /img/appli/carte-recherche-600.webp 600w" sizes="(min-width: 900px) 190px, 133px" width="300" height="649" loading="lazy" decoding="async" alt="La recherche de l’appli, avec «&nbsp;11e&nbsp;»&nbsp;: l’arrondissement et ses 9&nbsp;bars, puis La Lucarne Lunaire rue des Crampons, à 6&nbsp;min à pied, 7&nbsp;places, Le Onze Étoilé, 12&nbsp;places, Le Kop des Brumes, 10&nbsp;places, et des adresses."></div></div><span class="exemple">Écran de démonstration</span></div>
+<figcaption><a class="prise prise--ecran" href="/presse/ecran-carte-recherche-demonstration.png" download><span class="visuellement-cache">Télécharger l’écran </span><b>La recherche</b> <span>Un club, un bar, un quartier ou une adresse.</span> <small>PNG, 600&nbsp;px<br>267&nbsp;Ko</small></a></figcaption>
+</figure>
+</li>
+<li class="ecran">
+<figure>
+<div class="ecran__pose"><div class="telephone"><div class="telephone__ecran"><img src="/img/appli/bar-300.webp" srcset="/img/appli/bar-300.webp 300w, /img/appli/bar-400.webp 400w, /img/appli/bar-600.webp 600w" sizes="(min-width: 900px) 190px, 133px" width="300" height="649" loading="lazy" decoding="async" alt="La page d’un bar dans l’appli&nbsp;: La Lucarne Lunaire, 14 rue des Crampons, à 6&nbsp;min à pied, pour Alvène – Orvèle à 21:00. Encore 7&nbsp;places, presque complet, grand écran, son du match, les deux camps, debout, l’offre du soir, et le bouton «&nbsp;Garder ma place&nbsp;»."></div></div><span class="exemple">Écran de démonstration</span></div>
+<figcaption><a class="prise prise--ecran" href="/presse/ecran-bar-demonstration.png" download><span class="visuellement-cache">Télécharger l’écran </span><b>La page d’un bar</b> <span>Ses places, et le bouton pour garder la tienne.</span> <small>PNG, 600&nbsp;px<br>377&nbsp;Ko</small></a></figcaption>
+</figure>
+</li>
+<li class="ecran">
+<figure>
+<div class="ecran__pose"><div class="telephone"><div class="telephone__ecran"><img src="/img/appli/ta-soiree-300.webp" srcset="/img/appli/ta-soiree-300.webp 300w, /img/appli/ta-soiree-400.webp 400w, /img/appli/ta-soiree-600.webp 600w" sizes="(min-width: 900px) 190px, 133px" width="300" height="649" loading="lazy" decoding="async" alt="Ta soirée dans l’appli, place gardée&nbsp;: Alvène – Orvèle à 21:00, à La Lucarne Lunaire, pour 1&nbsp;personne, le bouton «&nbsp;Scanner le QR du bar&nbsp;», puis le QR code du pass et son code à 6&nbsp;chiffres."></div></div><span class="exemple">Écran de démonstration</span></div>
+<figcaption><a class="prise prise--ecran" href="/presse/ecran-ta-soiree-demonstration.png" download><span class="visuellement-cache">Télécharger l’écran </span><b>Ta soirée</b> <span>Le pass&nbsp;: un QR code et un code à 6&nbsp;chiffres.</span> <small>PNG, 600&nbsp;px<br>341&nbsp;Ko</small></a></figcaption>
+</figure>
+</li>
+<li class="ecran">
+<figure>
+<div class="ecran__pose"><div class="telephone"><div class="telephone__ecran"><img src="/img/appli/tu-y-es-300.webp" srcset="/img/appli/tu-y-es-300.webp 300w, /img/appli/tu-y-es-400.webp 400w, /img/appli/tu-y-es-600.webp 600w" sizes="(min-width: 900px) 190px, 133px" width="300" height="649" loading="lazy" decoding="async" alt="Tu y es&nbsp;: arrivée validée à 20:37 à La Lucarne Lunaire, coup d’envoi dans 23&nbsp;minutes. Le sous-bock n°08 de la soirée, tamponné, est collé dans l’album."></div></div><span class="exemple">Écran de démonstration</span></div>
+<figcaption><a class="prise prise--ecran" href="/presse/ecran-tu-y-es-demonstration.png" download><span class="visuellement-cache">Télécharger l’écran </span><b>Tu y es</b> <span>L’arrivée validée, et le sous-bock collé dans l’album.</span> <small>PNG, 600&nbsp;px<br>455&nbsp;Ko</small></a></figcaption>
+</figure>
+</li>
+</ul>
+<p class="presse__autre-format">Besoin d’un autre format ou d’une plus grande taille&nbsp;? <a href="mailto:contact@baromatch.fr?subject=Presse%20%E2%80%93%20Baromatch">Écris-nous</a>.</p>
+</div>
+</section>
+<section class="page presse__film" aria-labelledby="film">
+<div class="presse__film-mots">
+<h2 class="nappe__titre" id="film">Le film</h2>
+<p class="nappe__intro">Le film de présentation de Baromatch&nbsp;: 15&nbsp;secondes, sans le son, en portrait. Ses bars, ses clubs, ses pseudos et ses chiffres sont inventés.</p>
+<p class="presse__film-droits">Le film se regarde, il ne se reprend pas. Seule son affiche peut être utilisée.</p>
+</div>
+<div class="film-pose"><a class="film-carte" href="/baromatch-film.mp4"><img src="/baromatch-film.webp" srcset="/baromatch-film.webp 540w, /baromatch-film-720.webp 720w" sizes="(min-width: 900px) 301px, 237px" width="540" height="960" loading="lazy" decoding="async" alt="Voir le film de Baromatch&nbsp;: son affiche, «&nbsp;On regarde le match où ce soir&nbsp;?&nbsp;», au-dessus d’un quartier où des bars s’allument"><span class="film-carte__pied" aria-hidden="true"><b>Le film</b> <small>15&nbsp;secondes</small></span></a></div>
+<div class="presse__film-lignes">
+<ul class="prises presse__liens-film">
+<li><a class="prise prise--voir" href="/baromatch-film.mp4"><b>Voir le film</b> <small>MP4, 1&nbsp;Mo</small></a></li>
+<li><a class="prise" href="/baromatch-film.webp" download><b>Télécharger l’affiche</b><span class="visuellement-cache"> du film, </span> <small>WebP, 20&nbsp;Ko</small></a></li>
+</ul>
+<details class="film__texte" id="film-texte">
+<summary>Ce que montre le film, en texte</summary>
+<ol>
+<li>Un quartier, la nuit, vu d’en haut&nbsp;: des bars s’allument, chacun avec son verre. «&nbsp;On regarde le match où ce soir&nbsp;?&nbsp;» Il est 18:42.</li>
+<li>«&nbsp;Écrans de démonstration&nbsp;». «&nbsp;La Lucarne Lunaire.&nbsp;» L’écran pour garder sa place&nbsp;: «&nbsp;Tu arrives vers&nbsp;» 20:00, 20:30 ou 21:00, et 20:30 est choisi. «&nbsp;Ta place est gardée jusqu’à 21:30.&nbsp;» «&nbsp;Au comptoir, tu es @Zephyr&nbsp;». Le bouton «&nbsp;Maintiens pour réserver&nbsp;», et dessous&nbsp;: «&nbsp;Tiens appuyé, le verre se remplit. Lâche avant la fin, rien n’est réservé.&nbsp;» Plus bas, «&nbsp;Réserver sans maintenir&nbsp;».</li>
+<li>«&nbsp;Maintiens.&nbsp;» Le bouton est tenu appuyé et se remplit d’ambre. «&nbsp;Le verre se remplit.&nbsp;»</li>
+<li>L’ambre remplit l’écran&nbsp;: «&nbsp;Place gardée.&nbsp;»</li>
+<li>L’écran «&nbsp;Ta soirée&nbsp;»&nbsp;: «&nbsp;Ce soir · coup d’envoi 21:00&nbsp;», «&nbsp;Place gardée&nbsp;». Alvène – Orvèle, 21:00, au bar La Lucarne Lunaire, pour 1 personne, ton camp&nbsp;: juste le match. Le QR code du pass, et «&nbsp;Ou donne ce code&nbsp;».</li>
+<li>20:37. «&nbsp;Scanne le QR du bar&nbsp;», La Lucarne Lunaire · Alvène – Orvèle. Sur l’écran du bar&nbsp;: «&nbsp;Tu y es. Scanne-moi.&nbsp;» «&nbsp;Ouvre Baromatch, scanne ce code&nbsp;: ta place est validée et ton sous-bock se colle dans ton album.&nbsp;» Dessous, «&nbsp;ou entre son code&nbsp;».</li>
+<li>«&nbsp;Tu y es&nbsp;»&nbsp;: «&nbsp;Arrivée validée à 20:37 à La Lucarne Lunaire. Coup d’envoi dans 23 minutes.&nbsp;» «&nbsp;arrivée · deux vibrations&nbsp;», puis «&nbsp;Sous-bock n°08 collé&nbsp;».</li>
+<li>20:38. «&nbsp;Ta soirée se colle dans ton album.&nbsp;» Le sous-bock n°08, Alvène – Orvèle, à La Lucarne Lunaire, se pose parmi les autres&nbsp;: Alvène – Orvèle, Port-Ambrail – Brisecôte, Hautvergne – Mirebelle, Sablerive – Kerbrume, Lucival – Valbrume. L’album passe de 7 à 8 sous-bocks, et de 4 à 5 bars.</li>
+<li>21:00. Le sous-bock rejoint le verre de Baromatch, qui se remplit. Puis Baromatch&nbsp;: «&nbsp;Ton match. Ton bar. Ce soir.&nbsp;» «&nbsp;baromatch.fr&nbsp;» «&nbsp;Bientôt sur Android, à Paris&nbsp;»</li>
+</ol>
+</details>
+<p class="presse__film-date">Le film date du 28&nbsp;octobre 2026&nbsp;: sa dernière image dit où en était l’appli ce jour-là.</p>
+</div>
+</section>
+</div>
 
-    <section class="presse__bloc presse__film" aria-labelledby="film">
-      <div class="presse__film-texte">
-        <h2 class="presse__titre-section" id="film">Le film</h2>
-        <p>Le film de présentation de Baromatch&nbsp;: 15&nbsp;secondes, sans le son, en portrait. Ses bars, ses clubs, ses pseudos et ses chiffres sont inventés.</p>
-        <p class="presse__film-droits">Le film se regarde, il ne se reprend pas. Seule son affiche peut être utilisée.</p>
-        <ul class="presse__liens-film">
-          <li><a href="/baromatch-film.mp4">Voir le film (MP4)</a></li>
-          <li><a href="#film-texte">Ce que montre le film, en texte</a></li>
-          <li><a href="/baromatch-film.webp" download>Télécharger l’affiche<span class="visuellement-cache"> du film</span> <span class="presse__poids">(WebP)</span></a></li>
-        </ul>
-        <p class="presse__film-date">Le film date du 28&nbsp;octobre 2026&nbsp;: sa dernière image dit où en était l’appli ce jour-là.</p>
-        <details class="film__texte" id="film-texte">
-        <summary>Ce que montre le film</summary>
-        <ol>
-        <li>Un quartier, la nuit, vu d’en haut&nbsp;: des bars s’allument, chacun avec son verre. «&nbsp;On regarde le match où ce soir&nbsp;?&nbsp;» Il est 18:42.</li>
-        <li>«&nbsp;Écrans de démonstration&nbsp;». «&nbsp;La Lucarne Lunaire.&nbsp;» L’écran pour garder sa place&nbsp;: «&nbsp;Tu arrives vers&nbsp;» 20:00, 20:30 ou 21:00, et 20:30 est choisi. «&nbsp;Ta place est gardée jusqu’à 21:30.&nbsp;» «&nbsp;Au comptoir, tu es @Zephyr&nbsp;». Le bouton «&nbsp;Maintiens pour réserver&nbsp;», et dessous&nbsp;: «&nbsp;Tiens appuyé, le verre se remplit. Lâche avant la fin, rien n’est réservé.&nbsp;» Plus bas, «&nbsp;Réserver sans maintenir&nbsp;».</li>
-        <li>«&nbsp;Maintiens.&nbsp;» Le bouton est tenu appuyé et se remplit d’ambre. «&nbsp;Le verre se remplit.&nbsp;»</li>
-        <li>L’ambre remplit l’écran&nbsp;: «&nbsp;Place gardée.&nbsp;»</li>
-        <li>L’écran «&nbsp;Ta soirée&nbsp;»&nbsp;: «&nbsp;Ce soir · coup d’envoi 21:00&nbsp;», «&nbsp;Place gardée&nbsp;». Alvène – Orvèle, 21:00, au bar La Lucarne Lunaire, pour 1 personne, ton camp&nbsp;: juste le match. Le QR code du pass, et «&nbsp;Ou donne ce code&nbsp;».</li>
-        <li>20:37. «&nbsp;Scanne le QR du bar&nbsp;», La Lucarne Lunaire · Alvène – Orvèle. Sur l’écran du bar&nbsp;: «&nbsp;Tu y es. Scanne-moi.&nbsp;» «&nbsp;Ouvre Baromatch, scanne ce code&nbsp;: ta place est validée et ton sous-bock se colle dans ton album.&nbsp;» Dessous, «&nbsp;ou entre son code&nbsp;».</li>
-        <li>«&nbsp;Tu y es&nbsp;»&nbsp;: «&nbsp;Arrivée validée à 20:37 à La Lucarne Lunaire. Coup d’envoi dans 23 minutes.&nbsp;» «&nbsp;arrivée · deux vibrations&nbsp;», puis «&nbsp;Sous-bock n°08 collé&nbsp;».</li>
-        <li>20:38. «&nbsp;Ta soirée se colle dans ton album.&nbsp;» Le sous-bock n°08, Alvène – Orvèle, à La Lucarne Lunaire, se pose parmi les autres&nbsp;: Alvène – Orvèle, Port-Ambrail – Brisecôte, Hautvergne – Mirebelle, Sablerive – Kerbrume, Lucival – Valbrume. L’album passe de 7 à 8 sous-bocks, et de 4 à 5 bars.</li>
-        <li>21:00. Le sous-bock rejoint le verre de Baromatch, qui se remplit. Puis Baromatch&nbsp;: «&nbsp;Ton match. Ton bar. Ce soir.&nbsp;» «&nbsp;baromatch.fr&nbsp;» «&nbsp;Bientôt sur Android, à Paris&nbsp;»</li>
-        </ol>
-        </details>
-      </div>
-      <a class="presse__affiche" href="/baromatch-film.mp4"><img src="/baromatch-film.webp" srcset="/baromatch-film.webp 540w, /baromatch-film-720.webp 720w" sizes="(min-width: 800px) 250px, 230px" width="540" height="960" loading="lazy" decoding="async" alt="Voir le film de Baromatch&nbsp;: son affiche, «&nbsp;On regarde le match où ce soir&nbsp;?&nbsp;», au-dessus d’un quartier où des bars s’allument"></a>
-    </section>
-  </div>
-
-  <section class="presse__bloc presse__partenariats page" aria-labelledby="partenariats">
-    <h2 class="presse__titre-section" id="partenariats">Partenariats</h2>
-    <p class="presse__intro">Investisseur, club ou ville&nbsp;: écris-nous.</p>
-    <p class="presse__partenariat"><a class="presse__bouton" href="mailto:contact@baromatch.fr?subject=Partenariat%20%E2%80%93%20Baromatch">Écrire pour un partenariat</a></p>
-  </section>
-
-  <section class="presse__bloc page" aria-labelledby="couleurs">
-    <h2 class="presse__titre-section" id="couleurs">Les couleurs et la police</h2>
-    <div class="presse__marque">
-      <ul class="presse__teintes">
-        <li>
-          <span class="presse__disque presse__disque--ambre" aria-hidden="true"></span>
-          <p class="presse__teinte-nom">Ambre</p>
-          <p><code>#FFB13D</code></p>
-          <p>RVB <code>255 177 61</code></p>
-          <p class="presse__role">La couleur de l’action.</p>
-        </li>
-        <li>
-          <span class="presse__disque presse__disque--nuit" aria-hidden="true"></span>
-          <p class="presse__teinte-nom">Nuit</p>
-          <p><code>#0A0B10</code></p>
-          <p>RVB <code>10 11 16</code></p>
-          <p class="presse__role">Le fond de l’appli.</p>
-        </li>
-      </ul>
-      <div class="presse__police">
-        <p class="presse__teinte-nom">Bricolage Grotesque</p>
-        <p class="presse__role">Une seule police, dans l’appli comme sur ce site. Les chiffres sont à chasse fixe, pour que les heures s’alignent&nbsp;: 18:42, 20:37, 21:00.</p>
-        <p class="presse__role">Une police libre, sous licence SIL Open Font. <a href="/fonts/LICENSE-OFL.txt">Lire la licence</a></p>
-      </div>
-    </div>
-  </section>
-
-  <section class="presse__bloc page" aria-labelledby="texte">
-    <h2 class="presse__titre-section" id="texte">Le texte à copier</h2>
-    <p class="presse__intro">Prends-le tel quel.</p>
-    <dl class="presse__copie">
-      <div><dt>La phrase</dt><dd class="presse__phrase">Ton match. Ton bar. Ce soir.</dd></div>
-      <div><dt>En une ligne</dt><dd>Les bars qui diffusent ton match, une place qui t’attend, et la soirée gardée en souvenir.</dd></div>
-      <div><dt>En un paragraphe</dt><dd class="presse__paragraphe">Baromatch est une appli gratuite pour les fans de foot&nbsp;: choisir un match, trouver un bar qui le diffuse, garder sa place, puis garder la soirée en souvenir. En test sur iPhone et Android, bientôt sur les stores.</dd></div>
-    </dl>
-    <h3 class="presse__sous-titre" id="en-bref">Baromatch en bref</h3>
-    <dl class="presse__faits">
-      <div><dt>Aujourd’hui</dt><dd>L’appli tourne déjà en test sur iPhone et Android. Elle arrive bientôt sur l’App Store et Google Play, d’abord à Paris.</dd></div>
-      <div><dt>Pour les fans</dt><dd>L’appli ne te coûte rien. Ce que tu prends au bar, tu le paies au bar.</dd></div>
-      <div><dt>Pour les bars</dt><dd>Baromatch cherche ses premiers bars à Paris. Chaque bar choisit ses matchs et combien de places il ouvre. <a href="/pour-les-bars.html">Baromatch pour les bars</a></dd></div>
-      <div><dt>Pour qui</dt><dd>Les fans de foot de 18&nbsp;ans et plus, et les bars qui diffusent les matchs.</dd></div>
-      <div><dt>Qui publie</dt><dd>Skander Kamoun, fondateur. Détails dans les <a href="/mentions-legales.html">mentions légales</a>.</dd></div>
-    </dl>
-  </section>
-
-  <section class="presse__bloc page" aria-labelledby="n-est-pas">
-    <h2 class="presse__titre-section" id="n-est-pas">Ce que Baromatch n’est pas</h2>
-    <ul class="presse__liste">
-      <li><strong>Pas un site de paris sportifs.</strong> Le nom peut y faire penser, mais on ne parie pas sur Baromatch&nbsp;: ni mise, ni cote, ni argent en jeu.</li>
-      <li><strong>Pas un diffuseur.</strong> Baromatch ne montre pas les matchs&nbsp;: ce sont les bars qui les diffusent.</li>
-      <li><strong>Pas un vendeur d’alcool.</strong> Baromatch ne vend rien à boire&nbsp;: ce qu’on prend au bar, on le paie au bar. Et jamais d’alcool à gagner.</li>
-      <li><strong>Ni écusson, ni logo.</strong> Pas d’écusson de club&nbsp;: chaque club a son insigne Baromatch, celui de l’appli (ses couleurs, le motif de son maillot, un code de trois lettres), et son nom écrit en toutes lettres. Aucun logo de compétition ni de chaîne.</li>
-      <li><strong>Aucun bar ne paie pour passer devant un autre.</strong> Sur ce site, les bars sont rangés par ville, par arrondissement, puis par nom.</li>
-    </ul>
-    <p class="presse__suite">Le détail&nbsp;: <a href="/comment-on-choisit-les-bars.html">comment on choisit les bars</a>, et <a href="/a-propos.html">pourquoi Baromatch existe</a>.</p>
-  </section>
-
-  <section class="presse__bloc presse__releve page" aria-labelledby="mot-du-fondateur">
-    <h2 class="presse__titre-section" id="mot-du-fondateur">Le mot du fondateur</h2>
-    <figure class="presse__citation">
-      <blockquote>
-        <p>Baromatch est né d’une question simple&nbsp;: où voir le match ce soir, et est-ce qu’il reste de la place&nbsp;? Je m’appelle Skander, je suis fan de foot et je construis Baromatch à Paris. Le bar garde la main sur ses places, le fan sait avant de partir s’il y a de la place pour lui. On commence à Paris, bar par bar, avec ceux qui veulent le lancer avec nous.</p>
-      </blockquote>
-      <figcaption>Skander, fondateur de Baromatch</figcaption>
-    </figure>
-  </section>
-
-  <section class="presse__bloc page" id="ecrire" aria-labelledby="contact" data-action>
-    <h2 class="presse__titre-section" id="contact">Écrire à Baromatch</h2>
-    <ul class="presse__ecrire">
-      <li>
-        <p>Pour un article, une interview, des images</p>
-        <a class="presse__bouton" href="mailto:contact@baromatch.fr?subject=Presse%20%E2%80%93%20Baromatch">Écrire pour la presse</a>
-      </li>
-      <li>
-        <p>Pour un investisseur, un club ou une ville</p>
-        <a class="presse__bouton" href="mailto:contact@baromatch.fr?subject=Partenariat%20%E2%80%93%20Baromatch">Écrire pour un partenariat</a>
-      </li>
-    </ul>
-    <p class="presse__secours">Ta messagerie ne s’ouvre pas&nbsp;? Écris à <span class="presse__adresse">contact@<wbr>baromatch.fr</span> avec l’objet «&nbsp;Presse – Baromatch&nbsp;» ou «&nbsp;Partenariat – Baromatch&nbsp;».</p>
-    <p class="document__date">Mise à jour le 21 décembre 2026</p>
-  </section>
+<div class="feuille feuille--double">
+<p class="feuille__tete"><span>Presse et partenariats</span> <a href="mailto:contact@baromatch.fr">contact@<wbr>baromatch.fr</a></p>
+<div class="feuille__page">
+<section class="chap" aria-labelledby="partenariats">
+<h2 id="partenariats">Partenariats</h2>
+<p class="presse__appel">Investisseur, club ou ville&nbsp;: écris-nous.</p>
+<p class="presse__partenariat"><a class="bouton-encre" href="mailto:contact@baromatch.fr?subject=Partenariat%20%E2%80%93%20Baromatch">Écrire pour un partenariat</a></p>
+</section>
+<section class="chap" aria-labelledby="couleurs">
+<h2 id="couleurs">Les couleurs et la police</h2>
+<ul class="presse__teintes">
+<li>
+<span class="presse__disque presse__disque--ambre" aria-hidden="true"></span>
+<p class="presse__teinte-nom">Ambre</p>
+<p><code>#FFB13D</code></p>
+<p>RVB <code>255 177 61</code></p>
+<p class="presse__role">La couleur de l’action.</p>
+</li>
+<li>
+<span class="presse__disque presse__disque--nuit" aria-hidden="true"></span>
+<p class="presse__teinte-nom">Nuit</p>
+<p><code>#0A0B10</code></p>
+<p>RVB <code>10 11 16</code></p>
+<p class="presse__role">Le fond de l’appli.</p>
+</li>
+<li>
+<span class="presse__disque presse__disque--creme" aria-hidden="true"></span>
+<p class="presse__teinte-nom">Crème</p>
+<p><code>#F3EBD9</code></p>
+<p>RVB <code>243 235 217</code></p>
+<p class="presse__role">Le liseré du sous-bock.</p>
+</li>
+</ul>
+<div class="presse__police">
+<p class="presse__teinte-nom presse__specimen">Bricolage Grotesque</p>
+<p class="presse__role">Une seule police, dans l’appli comme sur ce site. Les chiffres sont à chasse fixe, pour que les heures s’alignent&nbsp;: 18:42, 20:37, 21:00.</p>
+<p class="presse__role">Une police libre, sous licence SIL Open Font. <a href="/fonts/LICENSE-OFL.txt">Lire la licence</a></p>
+</div>
+</section>
+</div>
+<div class="feuille__page">
+<section class="chap" aria-labelledby="texte">
+<h2 id="texte">Le texte à copier</h2>
+<p class="chap__intro">Prends-le tel quel.</p>
+<dl class="presse__copie">
+<div>
+<dt>La phrase</dt>
+<dd class="presse__bock"><span class="galet"><svg class="encre" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle cx="100" cy="100" r="89" fill="none" stroke="#BBA77E" stroke-width=".8"/><defs><path id="bock-h" d="M25 100A75 75 0 0 1 175 100"/><path id="bock-b" d="M17 100A83 83 0 0 0 183 100"/></defs><text class="sb__bord"><textPath href="#bock-h" startOffset="50%" text-anchor="middle">Baromatch</textPath></text><text class="sb__bord"><textPath href="#bock-b" startOffset="50%" text-anchor="middle">baromatch.fr</textPath></text></svg><span class="presse__phrase" id="copie-phrase"><span>Ton match. </span><span>Ton bar. </span><span>Ce soir.</span></span></span></dd>
+<dd class="presse__geste"><button class="copier" type="button" data-copie="copie-phrase" hidden>Copier<span class="visuellement-cache"> la phrase</span></button></dd>
+</div>
+<div>
+<dt>En une ligne</dt>
+<dd id="copie-ligne">Les bars qui diffusent ton match, une place qui t’attend, et la soirée gardée en souvenir.</dd>
+<dd class="presse__geste"><button class="copier" type="button" data-copie="copie-ligne" hidden>Copier<span class="visuellement-cache"> la ligne</span></button></dd>
+</div>
+<div>
+<dt>En un paragraphe</dt>
+<dd class="presse__paragraphe" id="copie-paragraphe">Baromatch est une appli gratuite pour les fans de foot&nbsp;: choisir un match, trouver un bar qui le diffuse, garder sa place, puis garder la soirée en souvenir. En test sur iPhone et Android, bientôt sur les stores.</dd>
+<dd class="presse__geste"><button class="copier" type="button" data-copie="copie-paragraphe" hidden>Copier<span class="visuellement-cache"> le paragraphe</span></button></dd>
+</div>
+</dl>
+<p class="visuellement-cache" role="status" data-copie-dite></p>
+</section>
+</div>
+<div class="feuille__page">
+<section class="chap" aria-labelledby="n-est-pas">
+<h2 id="n-est-pas">Ce que Baromatch n’est pas</h2>
+<ul class="refus">
+<li><h3>Pas un site de paris sportifs.</h3><p>Le nom peut y faire penser, mais on ne parie pas sur Baromatch&nbsp;: ni mise, ni cote, ni argent en jeu.</p></li>
+<li><h3>Pas un diffuseur.</h3><p>Baromatch ne montre pas les matchs&nbsp;: ce sont les bars qui les diffusent.</p></li>
+<li><h3>Pas un vendeur d’alcool.</h3><p>Baromatch ne vend rien à boire&nbsp;: ce qu’on prend au bar, on le paie au bar. Et jamais d’alcool à gagner.</p></li>
+<li><h3>Ni écusson, ni logo.</h3><p>Pas d’écusson de club&nbsp;: chaque club a son insigne Baromatch, celui de l’appli (ses couleurs, le motif de son maillot, un code de trois lettres), et son nom écrit en toutes lettres. Aucun logo de compétition ni de chaîne.</p></li>
+<li><h3>Aucun bar ne paie pour passer devant un autre.</h3><p>Sur ce site, les bars sont rangés par ville, par arrondissement, puis par nom.</p></li>
+</ul>
+<p class="presse__detail">Le détail&nbsp;: <a href="/comment-on-choisit-les-bars.html">comment on choisit les bars</a>, et <a href="/a-propos.html">pourquoi Baromatch existe</a>.</p>
+</section>
+</div>
+<div class="feuille__page">
+<section class="chap" aria-labelledby="mot-du-fondateur">
+<h2 id="mot-du-fondateur">Le mot du fondateur</h2>
+<figure class="presse__citation">
+<blockquote>
+<p class="manchette">Baromatch est né d’une question simple&nbsp;: où voir le match ce soir, et est-ce qu’il reste de la place&nbsp;? Je m’appelle Skander, je suis fan de foot et je construis Baromatch à Paris. Le bar garde la main sur ses places, le fan sait avant de partir s’il y a de la place pour lui. On commence à Paris, bar par bar, avec ceux qui veulent le lancer avec nous.</p>
+</blockquote>
+<figcaption>Skander, fondateur de Baromatch</figcaption>
+</figure>
+</section>
+<section class="chap" id="ecrire" aria-labelledby="contact">
+<h2 id="contact">Écrire à Baromatch</h2>
+<ul class="sommaire presse__ecrire">
+<li><a href="mailto:contact@baromatch.fr?subject=Presse%20%E2%80%93%20Baromatch"><small>Pour un article, une interview, des images</small> Écrire pour la presse</a></li>
+<li><a href="mailto:contact@baromatch.fr?subject=Partenariat%20%E2%80%93%20Baromatch"><small>Pour un investisseur, un club ou une ville</small> Écrire pour un partenariat</a></li>
+</ul>
+<p class="presse__secours">Ta messagerie ne s’ouvre pas&nbsp;? Écris à <span class="presse__adresse">contact@<wbr>baromatch.fr</span> avec l’objet «&nbsp;Presse – Baromatch&nbsp;» ou «&nbsp;Partenariat – Baromatch&nbsp;».</p>
+<p class="document__date">Mise à jour le 21 décembre 2026</p>
+</section>
+</div>
+</div>
 </main>
 <!-- pied:debut -->
 <footer class="pied page">
@@ -409,6 +415,6 @@
 </div>
 </footer>
 <!-- pied:fin -->
-<script src="/feuille.js" defer></script>
+<script src="/presse.js" defer></script>
 </body>
 </html>

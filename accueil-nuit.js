@@ -16,33 +16,20 @@ const sansLiens = (sel, f) => document.querySelectorAll(sel).forEach((p) => { if
 sansLiens('.pied__slogan', (t) => t.replace(/(?<!\.) /g, '\u00a0'));
 sansLiens('.pied__etat, .ici__etat', (t) => t.replace(/ · /g, ' ·\u00a0'));
 
-// Le tableau du soir, quand le robot l’a écrit pour un autre jour que le sien : sa première ligne (« Le prochain coup
-// d’envoi ») dit ce soir, à la même place. Aucun match, ou des matchs déjà commencés : la phrase est alors celle du robot,
-// avec son jour (elle ne vaut que ce jour-là). Le jour venu, elle laisse la place au temps qui reste (accueil.js).
-const premier = $('[data-tableau] [data-reste]');
-const aucun = $('[data-tableau] [data-aucun]');
-if (premier && aucun) {
-  const jour = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' });
-  const aujourdhui = jour.format(new Date());
-  const plusTard = jour.format(new Date(premier.dataset.coupDEnvoi)) > aujourdhui;
-  if (plusTard) aucun.textContent = premier.dataset.soir === aujourdhui ? premier.dataset.soirDit : 'Aucun match annoncé ce\u00a0soir.';
-  aucun.hidden = !plusTard;
-  premier.hidden = plusTard;
-}
-
-// Le sous-bock du soir : le prochain coup d’envoi que le robot a écrit dans le tableau (ses disques, son heure, son nom, les
-// couleurs de son tour), imprimé sur le carton et posé sur celui de la marque ; il mène à la page du match. Une fois, après le
-// premier affichage ; posé d’emblée en mouvement réduit et en économie de données. Le match fini, le carton de la marque reste seul.
+// Le sous-bock du soir : le prochain coup d’envoi que le robot a écrit dans la page (ses disques, son heure, son nom, les encres
+// de son tour), imprimé sur le carton et posé sur celui de la marque ; il mène à la page du match. Une fois, après le premier
+// affichage ; posé d’emblée en mouvement réduit et en économie de données. Le match fini, le carton de la marque reste seul.
 const soir = $('[data-sb-soir]');
-const ligne = $('[data-tableau] a.match');
-if (soir && premier && ligne && Date.now() < Date.parse(premier.dataset.fin)) {
-  const quand = ligne.querySelector('time');
-  const disques = ligne.querySelectorAll('use');
-  const nom = ligne.querySelector('.match__nom').textContent;
-  if (disques.length === 2) soir.querySelectorAll('[data-d]').forEach((d, i) => d.setAttribute('href', disques[i].getAttribute('href')));
+const prochain = $('[data-ligne][data-coup-d-envoi]');
+if (soir && prochain && Date.now() < Date.parse(prochain.dataset.fin)) {
+  const lien = $('.match', prochain);
+  const quand = $('time', lien);
+  const nom = $('.match__nom', lien).textContent;
+  const disques = prochain.dataset.disques?.split(' ') ?? [];
+  if (disques.length === 2) soir.querySelectorAll('[data-d]').forEach((d, i) => d.setAttribute('href', `#${disques[i]}`));
   else soir.classList.add('galet--sans-disque');
-  const tour = premier.dataset.tour?.split(' ') ?? [];
-  if (tour.length === 4) soir.querySelectorAll('[data-t]').forEach((t, i) => t.setAttribute('stroke', tour[i]));
+  const tour = prochain.dataset.tour?.split(' ') ?? [];
+  if (tour.length === 2) soir.querySelectorAll('[data-t]').forEach((t, i) => t.setAttribute('stroke', tour[i]));
   $('[data-h]', soir).textContent = quand.textContent;
   // Un nom long passe sur deux lignes, un club par ligne.
   const lignes = nom.length > 19 ? nom.split(' – ') : [nom];
@@ -50,8 +37,8 @@ if (soir && premier && ligne && Date.now() < Date.parse(premier.dataset.fin)) {
     t.textContent = lignes[i] ?? '';
     if (t.textContent.length > 17) { t.setAttribute('textLength', 132); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
   });
-  $('textPath', soir).textContent = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(quand.dateTime));
-  soir.href = ligne.href;
+  $('[data-jour]', soir).textContent = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(quand.dateTime));
+  soir.href = lien.href;
   // Posé, il ne garde rien de sa chute : la pile suit la lampe sans retard.
   soir.addEventListener('animationend', () => soir.classList.remove('galet--pose'), { once: true });
   const poser = () => { if (!calme && !econome) soir.classList.add('galet--pose'); soir.hidden = false; };

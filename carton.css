@@ -6,11 +6,15 @@
   --tranche: #B5A886;
   --papier: #FAF7F1;
   --filet: rgba(10, 11, 16, 0.24);
-  --tete: 109px;
+  --tete: max(109px, 4.1rem);
   --peche: 58px;
   --marge: clamp(14px, 4vw, 56px);
   --pose: cubic-bezier(0.22, 1.3, 0.42, 1);
 }
+/* --tete : la hauteur de l’en-tête du site, posé sur la scène (tests/programme.spec.mjs la mesure, texte agrandi compris). */
+@media (max-width: 359.98px) { .carton { --tete: max(160px, 5.2rem); } }
+@media (min-width: 720px) { .carton { --tete: max(146px, 6.15rem); } }
+@media (min-width: 960px) { .carton { --tete: max(88px, 5.5rem); } }
 body.carton { background: var(--nuit); }
 .carton main { padding: 0; overflow-x: clip; }
 /* L’en-tête du site, de nuit, posé sur la scène : */
@@ -72,8 +76,8 @@ body.carton { background: var(--nuit); }
 .reste .galet { container-type: inline-size; }
 .reste__mots { position: absolute; left: 8.3%; top: 2.3%; display: grid; place-content: center; justify-items: center; width: 83.4%; aspect-ratio: 1; color: #14151F; font-size: 21cqi; font-weight: 800; font-stretch: 84%; font-variation-settings: "opsz" 96; font-variant-numeric: tabular-nums; line-height: 1.02; letter-spacing: -0.03em; white-space: nowrap; mix-blend-mode: multiply; transform: rotate(-7deg); }
 .reste__mots i { margin-left: 0.12em; font-style: normal; }
-.reste__mots small { font-size: 0.42em; font-stretch: 100%; line-height: 1; letter-spacing: 0; }
-.reste.compte--reste .reste__mots { font-size: 26cqi; line-height: 0.94; }
+.reste__mots small { font-size: 0.4em; font-stretch: 100%; line-height: 0.8; letter-spacing: 0; }
+.reste.compte--reste .reste__mots { padding-top: 0.16em; font-size: 25cqi; line-height: 0.93; }
 .reste:not(.compte--reste) small, .reste :is(b, i):empty { display: none; }
 
 /* ---------- Les volets : l’heure, puis le temps qui reste (decompte.js) ----------
@@ -194,11 +198,13 @@ a.rang:hover .rang__match { text-decoration: underline; text-decoration-thicknes
 
 /* ---------- À l’ordinateur : le programme ouvert, deux pages, le pli au milieu ---------- */
 @media (min-width: 900px) {
-  .carton { --tete: 88px; --peche: 64px; }
+  .carton { --peche: 64px; }
   .scene__fixe { background-size: auto 128%; background-position: 50% 42%; }
   .feuille { padding-bottom: 72px; }
   .feuille--double { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 112px; background: linear-gradient(90deg, rgba(74, 54, 20, 0) calc(50% - 90px), rgba(74, 54, 20, 0.07) calc(50% - 12px), rgba(74, 54, 20, 0.26) 50%, rgba(255, 255, 255, 0.9) calc(50% + 2px), rgba(74, 54, 20, 0.05) calc(50% + 14px), rgba(74, 54, 20, 0) calc(50% + 110px)) var(--papier); }
   .feuille__tete, .feuille__fil, .feuille__large { grid-column: 1 / -1; }
+  /* Aucun titre ne passe sur le pli : il reste sur la page de gauche. */
+  .feuille--double .feuille__large > .chap:not(.chap--large) > :is(h2, .chap__intro) { max-width: calc(50% - 56px); }
   .feuille__tete { min-height: 52px; }
   .chap { padding-top: 64px; }
   .feuille__page > :first-child.chap { padding-top: 16px; }

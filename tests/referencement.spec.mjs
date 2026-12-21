@@ -152,10 +152,10 @@ for (const site of SITES) {
         expect(lu['twitter:image'], chemin).toEqual(lu['og:image']);
         expect(lu['og:image'][0].startsWith(`${ORIGINE}/`), chemin).toBe(true);
         expect([lu['og:image:width'][0], lu['og:image:height'][0]], chemin).toEqual(['1200', '630']);
-        // Une image de l’état courant du site : celle de la page (partage.png, écrite avec elle) ou l’image générale, jamais
+        // Une image de l’état courant du site : celle de la page (partage.jpg, écrite avec elle) ou l’image générale, jamais
         // un écusson ni un logo ajouté pour l’occasion.
         const fichier = decodeURIComponent(new URL(lu['og:image'][0]).pathname);
-        expect(existsSync(path.join(dossier, fichier)) || /^\/(?:matchs|regarder-le-match|bar|ce-soir|en)\/.*partage\.png$/.test(fichier), `${chemin} : ${fichier}`).toBe(true);
+        expect(existsSync(path.join(dossier, fichier)) || /^\/(?:matchs|regarder-le-match|bar|ce-soir|en)\/.*partage\.jpg$/.test(fichier), `${chemin} : ${fichier}`).toBe(true);
       }
     });
 

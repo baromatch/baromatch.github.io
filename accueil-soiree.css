@@ -93,8 +93,9 @@
   .est-vivante .chapitre { z-index: 2; }
   .est-vivante .ciel { position: sticky; top: 0; height: 100vh; height: 100svh; margin-bottom: -100vh; margin-bottom: -100svh; }
   .est-vivante .ciel::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(10, 11, 16, 0.5) 0, rgba(10, 11, 16, 0) 14%, rgba(10, 11, 16, 0) 58%, rgba(10, 11, 16, 0.78) 100%); }
-  .est-vivante .ciel__cam { top: 32vh; top: 32svh; transform: translate3d(30.5vw, 0, 0); }
-  .est-vivante .plan3d { --l: 108vw; left: calc(var(--l) * -0.7928); top: calc(var(--l) * -0.4031); transform-origin: 79.28% 50.65%; transform: rotateX(58deg) rotateZ(-14deg); }
+  /* Au téléphone, la ville est dessinée à la taille de son plus gros plan, puis réduite : elle reste nette quand on approche. */
+  .est-vivante .ciel__cam { top: 32vh; top: 32svh; perspective: 3500px; transform: translate3d(30.5vw, 0, 0) scale(0.4); }
+  .est-vivante .plan3d { --l: 270vw; left: calc(var(--l) * -0.7928); top: calc(var(--l) * -0.4031); transform-origin: 79.28% 50.65%; transform: rotateX(58deg) rotateZ(-14deg); }
   .est-vivante .chapitre { display: flex; flex-direction: column; justify-content: flex-end; min-height: 82vh; min-height: 82svh; padding: 15vh var(--marge) calc(20px + var(--bandeau, 0px) + var(--zone-basse, 0px) + var(--fondu, 0px)); padding-top: 15svh; }
   .est-vivante .chapitre:first-of-type { padding-top: 32vh; padding-top: 32svh; }
   /* Entre 18:42 et 19:30, la ville seule au milieu de l’écran, qui s’allume ; puis sa carte la pousse vers le haut. */
@@ -127,7 +128,8 @@
     .est-vivante .plan3d { --l: min(54vw, 960px); }
     .est-vivante :is(.chapitre, .chapitre:first-of-type, .chapitre:nth-of-type(2), .chapitre[data-place]) { justify-content: center; min-height: 86vh; min-height: 86svh; padding: 56px 0 56px var(--marge); }
     /* Les mots à gauche, l’écran ou le film à droite : une carte tient entière dans l’écran d’un ordinateur portable. */
-    .est-vivante .recit:has(> figure) { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: repeat(7, auto) 1fr; column-gap: 28px; width: min(44rem, 58vw); max-width: none; }
+    .est-vivante .recit:has(> figure) { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr repeat(7, auto) 1fr; column-gap: 28px; width: min(44rem, 58vw); max-width: none; }
+    .est-vivante .recit:has(> figure)::before { content: ""; grid-column: 1; grid-row: 1; }
     .est-vivante .recit:has(> figure) > * { grid-column: 1; justify-self: start; }
     .est-vivante .recit:has(> figure) > figure { grid-column: 2; grid-row: 1 / -1; margin: 6px 4px 0 0; }
     .est-vivante .film3d { width: min(400px, 28vw); }
@@ -155,13 +157,13 @@
    milieu et s’allume seule ; puis la caméra se couche et s’approche de ton bar. Elle dépasse des cartes, devant elle : on la
    voit toujours au-dessus ou au-dessous d’elles. */
 @keyframes approche {
-  0% { transform: translate3d(30.5vw, -11svh, 0) scale(1.3); }
-  13% { transform: translate3d(30.5vw, 12svh, 0) scale(1.5); }
-  25% { transform: translate3d(30.5vw, 11svh, 0) scale(1.62); }
-  34% { transform: translate3d(30.5vw, -1svh, 0) scale(1.66); }
-  58% { transform: translate3d(30.5vw, -2svh, 0) scale(1.74); }
-  68% { transform: translate3d(14vw, 0, 0) scale(2.1); }
-  100% { transform: translate3d(8vw, 0, 0) scale(2.5); }
+  0% { transform: translate3d(30.5vw, -11svh, 0) scale(0.52); }
+  13% { transform: translate3d(30.5vw, 12svh, 0) scale(0.6); }
+  25% { transform: translate3d(30.5vw, 11svh, 0) scale(0.648); }
+  34% { transform: translate3d(30.5vw, -1svh, 0) scale(0.664); }
+  58% { transform: translate3d(30.5vw, -2svh, 0) scale(0.696); }
+  68% { transform: translate3d(14vw, 0, 0) scale(0.84); }
+  100% { transform: translate3d(8vw, 0, 0) scale(1); }
 }
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) {
   @keyframes tourne { from { transform: rotateX(56deg) rotateZ(-14deg); } to { transform: rotateX(62deg) rotateZ(4deg); } }

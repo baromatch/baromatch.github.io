@@ -120,9 +120,16 @@ const H1 = 'Capitaine Baromatch : organise les soirs de match de ton club à Par
 const CHAPO = 'Baromatch est une appli gratuite pour les fans de foot : tu choisis ton match, tu trouves un bar qui le diffuse, '
   + 'tu gardes ta place, et la soirée reste dans ton album, en sous-bock. L’appli est en test sur iPhone et Android, et arrive '
   + 'bientôt sur les stores, d’abord à Paris. Il n’y a pas encore de bar sur Baromatch : on cherche les premiers.';
-// Le corps de la page, de son grand titre à la fin, titre par titre : le texte décidé, mot pour mot.
+// Toute la page, du grand titre à la fin, bloc par bloc : le texte décidé, mot pour mot. Depuis le 21 décembre 2026 (« Carton, sous
+// la lampe »), « On cherche un capitaine par club » et le geste sont sur la scène, avant le chapô, et « Qui peut être capitaine »
+// est en trois lignes ; les mots n’ont pas changé.
 const CORPS = [
+  ['H1', H1],
   ['P', 'On cherche un capitaine par club : le fan qui organise les soirées de match de son groupe.'],
+  ['A', 'Devenir capitaine'],
+  ['P', 'Capitaines'],
+  ['P', 'Mise à jour le 15 décembre 2026'],
+  ['P', CHAPO],
   ['H2', 'Ce que fait un capitaine'],
   ['P', 'Aujourd’hui, tu nous dis où ton groupe regarde les matchs à Paris. Si ton bar habituel les diffuse, tu peux lui envoyer '
     + 'le message qu’on te donne. Tu partages le programme du lundi avec ton groupe, si tu veux. Et tu nous dis ce qui manque.'],
@@ -132,10 +139,15 @@ const CORPS = [
   ['H2', 'Ce que tu y gagnes'],
   ['P', 'Un échange direct avec le fondateur de Baromatch.'],
   ['H2', 'Qui peut être capitaine'],
-  ['P', 'Tu as 18 ans ou plus. Tu vis à Paris ou pas loin. Tu suis un club, français ou étranger.'],
+  ['LI', 'Tu as 18 ans ou plus.'],
+  ['LI', 'Tu vis à Paris ou pas loin.'],
+  ['LI', 'Tu suis un club, français ou étranger.'],
   ['H2', 'Comment te proposer'],
   ['P', 'Écris à contact@baromatch.fr, avec l’objet « Capitaine – ton club ». Dis-nous seulement :'],
-  ['UL', 'ton prénom ou ton pseudo ; ton club ; « J’ai 18 ans ou plus » ; « Je vis à Paris ou pas loin ».'],
+  ['LI', 'ton prénom ou ton pseudo ;'],
+  ['LI', 'ton club ;'],
+  ['LI', '« J’ai 18 ans ou plus » ;'],
+  ['LI', '« Je vis à Paris ou pas loin ».'],
   ['P', 'Rien d’autre : ni adresse, ni numéro, ni photo. On te répond.'],
   ['H2', 'Tes données'],
   ['P', 'Ton message sert seulement à te répondre et à organiser les capitaines, et tu peux demander qu’on l’efface quand tu veux, '
@@ -155,12 +167,11 @@ test.describe('l’appel aux capitaines', () => {
 
   test('le corps, mot pour mot et dans l’ordre : rien de plus, rien de moins', async ({ page }) => {
     await page.goto(APPEL);
-    const corps = await page.locator('main .document__chapeau').evaluate((chapo) => {
-      const vus = [];
-      for (let e = chapo.nextElementSibling; e; e = e.nextElementSibling) vus.push([e.tagName, e.innerText]);
-      return vus;
-    });
+    const corps = await page.locator('main :is(h1, h2, h3, h4, p, li, a.scene__bouton)').evaluateAll((l) => l.map((e) => [e.tagName, e.textContent]));
     expect(corps.map(([balise, texte]) => [balise, normaliser(texte)])).toEqual(CORPS);
+    // Et aucun mot hors de ces blocs : la page entière, ce sont eux, bout à bout.
+    const serre = (texte) => normaliser(texte).replace(/ /g, '');
+    expect(serre(await page.locator('main').textContent())).toBe(serre(CORPS.map(([, texte]) => texte).join(' ')));
   });
 
   test('les quatre choses à envoyer, et seulement elles ; l’objet « Capitaine – ton club » ; « 18 ans ou plus »', async ({ page }) => {
@@ -182,10 +193,10 @@ test.describe('l’appel aux capitaines', () => {
     await expect(page.locator(`#${ANCRE}`)).toBeInViewport();
   });
 
-  test('chaque adresse mail est contact@baromatch.fr ; aucun formulaire, aucun script', async ({ page }) => {
+  test('chaque adresse mail est contact@baromatch.fr, le bouton avec l’objet que la page donne ; aucun formulaire, aucun script', async ({ page }) => {
     await page.goto(APPEL);
     const mails = await page.locator('main a[href^="mailto:"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-    expect(mails).toEqual(['mailto:contact@baromatch.fr', 'mailto:contact@baromatch.fr']);
+    expect(mails).toEqual([`mailto:contact@baromatch.fr?subject=${encodeURIComponent('Capitaine – ton club')}`, 'mailto:contact@baromatch.fr', 'mailto:contact@baromatch.fr']);
     await expect(page.locator('form')).toHaveCount(0);
     await expect(page.locator('script:not([type="application/ld+json"])')).toHaveCount(0);
   });
@@ -205,7 +216,7 @@ test.describe('l’appel aux capitaines', () => {
     const siennes = phrases.filter((p) => p.pages.includes('capitaines.html'));
     expect(siennes.map((p) => p.fermee)).toEqual([
       'L’appli est en test sur iPhone et Android, et arrive bientôt sur les stores, d’abord à Paris.',
-      '<p>Quand l’appli ouvre, tu choisis le bar,',
+      '<p><strong>Quand l’appli ouvre,</strong> tu choisis le bar,',
     ]);
     const html = lire('capitaines.html');
     for (const p of siennes) expect(html.split(p.fermee).length - 1, p.nom).toBe(1);
@@ -216,7 +227,7 @@ test.describe('l’appel aux capitaines', () => {
     expect(PAGES.filter((p) => p.chemin === APPEL)).toHaveLength(1);
     expect(lire('sitemap.xml')).toContain(`<url><loc>https://baromatch.fr${APPEL}</loc><lastmod>`);
     const html = lire('capitaines.html');
-    expect(html).toMatch(/^<!doctype html>\n<html lang="fr">/);
+    expect(html).toMatch(/^<!doctype html>\n<html lang="fr" class="jour">/);
     expect(html.split('<!-- pied:debut -->').length - 1).toBe(1);
     expect(html.split('<!-- pied:fin -->').length - 1).toBe(1);
     expect(html).toContain(`<link rel="canonical" href="https://baromatch.fr${APPEL}">`);

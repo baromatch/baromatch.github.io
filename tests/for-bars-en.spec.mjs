@@ -400,7 +400,7 @@ test.describe('what the page says', () => {
 // ---------- Le résumé de la confidentialité ----------
 
 test.describe('the privacy summary, in English', () => {
-  const SECTION = SOURCE.match(/<section class="conditions bloc page" id="privacy"[\s\S]*?<\/section>/)[0];
+  const SECTION = SOURCE.match(/<section class="chap" id="privacy"[\s\S]*?<\/section>/)[0];
   const demandes = SECTION.slice(SECTION.indexOf('id="privacy-requests"'), SECTION.indexOf('id="privacy-contacted"'));
   const contactes = SECTION.slice(SECTION.indexOf('id="privacy-contacted"'));
   const FR_DEMANDES = CONFIDENTIALITE.slice(CONFIDENTIALITE.indexOf('<h2 id="bars">'), CONFIDENTIALITE.indexOf(CONFIDENTIALITE.includes('<h2 id="bars-contactes">') ? '<h2 id="bars-contactes">' : '<h2 id="droits">'));

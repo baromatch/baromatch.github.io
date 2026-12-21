@@ -24,7 +24,7 @@
    affiche ; le libellé d’un bouton est dans son élément [data-libelle] ; pour-les-bars-amorce.js garde la place du
    formulaire (l’attribut data-attente) et ce script la lui rend en l’affichant.
 
-   À part, en fin de fichier : ta salle, ce soir (l’ouverture), ici pour ne pas ajouter une requête à la page. */
+   À part, en fin de fichier : ta salle, ce soir, et les écrans, ici pour ne pas ajouter une requête à la page. */
 
 (function () {
   "use strict";
@@ -344,7 +344,21 @@
       c.champ.value = valeurs[c.nom].slice(0, c.max);
       if (c.champ.value.trim()) rempli = true;
     });
+    imprimer();
     return rempli;
+  }
+
+  // ---------- L’enseigne ----------
+  // Le nom du bar s’imprime sur l’enseigne à mesure qu’il est tapé, à la largeur du bandeau (un long nom rétrécit, puis
+  // s’arrête), et la salle s’allume ; un champ vide l’éteint. Du texte seulement, rien n’est gardé ni envoyé. Un lecteur
+  // d’écran ne la lit pas : le champ dit déjà ce nom. Après l’envoi, le formulaire se vide et l’enseigne garde son nom.
+  var enseigne = document.getElementById("enseigne");
+  function imprimer() {
+    var nom = pointsDe(valeurDe(premierChamp)).slice(0, 36).map(texteDe).join("");
+    enseigne.textContent = nom;
+    enseigne.setAttribute("font-size", 112);
+    enseigne.setAttribute("font-size", Math.min(112, 112 * 920 / (enseigne.getComputedTextLength() || 1)));
+    enseigne.closest("div").classList.toggle("est-allumee", nom !== "");
   }
 
   // ---------- La dernière demande partie, gardée dans l’onglet ----------
@@ -925,6 +939,7 @@
     var c = champDe(event.target);
     if (!c) return; // le piège n’est jamais gardé
     if (c !== laCase) garderBrouillon();
+    if (c === premierChamp) imprimer();
     if (c.champ.getAttribute("aria-invalid") === "true" && !erreurDe(c)) {
       effacerErreur(c);
       retirerDuResume(c);
@@ -998,44 +1013,25 @@
   piege.value = "";
   derniereReussite = lirePartie();
   aller("repos", remettre(lireBrouillon()) ? { icone: "brouillon", contenu: TEXTES.brouillon } : null);
-  // pour-les-bars-amorce.js lui a gardé sa place, invisible : il apparaît là, sans rien pousser (sauf si l’amorce
-  // avait rendu la place parce que ce script tardait : il pousse alors ce qui suit). Le chemin e-mail de secours
-  // s’efface (l’amorce l’a déjà fait, sauf dans ce cas).
+  // pour-les-bars-amorce.js lui a gardé sa place, invisible : il apparaît là, sans rien pousser (sauf si l’amorce avait
+  // rendu la place parce que ce script tardait). Le chemin e-mail de secours s’efface.
   form.removeAttribute("data-attente");
   if (secours) secours.hidden = true;
   affiche = horloge.now();
   afficheMur = Date.now();
 })();
 
-/* Ta salle, ce soir (l’ouverture de la page) : 80 places qui se remplissent de 17:00 au coup d’envoi, puis les places
-   gardées libérées à 21:30. Les sièges sont dans le HTML, dans leur état de 21:00, que ce script garde : la salle s’ouvre à
-   21:00 et ne se joue que si on le demande, de 17:00 à 21:30 en 8 s (« Rejouer »), avec sa pause. Il branche aussi les
-   boutons, présents et inactifs dès le HTML : les places sur Baromatch (− et +), l’heure (le curseur) et lecture ou
-   pause. Avec « réduire les animations », « Rejouer » avance d’un moment à l’autre, d’un coup, toutes les 1,6 s.
+/* Ta salle, ce soir : 80 places qui se remplissent de 17:00 au coup d’envoi, puis les places gardées libérées à 21:30.
+   Les places sont dans le HTML, à 21:00 : la soirée ne se joue que si on le demande (« Rejouer la soirée »), de 17:00 à
+   21:30 en 4,8 s, avec sa pause ; le début, presque vide, va plus vite. Avec « réduire les animations », elle avance d’un
+   moment à l’autre, d’un coup, toutes les 1,6 s.
    Les chiffres sont ceux de la page Ce soir de la Console de démonstration : à 21:00, 80 places, 35 sur Baromatch,
    30 gardées, 23 arrivés, 7 encore attendus, 18 sans réservation, 5 encore en ligne. Après le coup d’envoi, plus
    personne ne réserve, mais la Console compte toujours les places en ligne pas prises : la page aussi. Trois
    retardataires arrivent avant 21:20 ; à 21:30, une place gardée dont l’arrivée n’est pas validée est libérée et
-   comptée absente, et ne repart pas en ligne. Comme la Console, les mots des chiffres passent au singulier à 0 et 1.
-   Et la lumière du match (.lumiere) : sa force (--h) monte à mesure qu’on descend dans la page. */
+   comptée absente, et ne repart pas en ligne. Comme la Console, les mots des chiffres passent au singulier à 0 et 1. */
 (function () {
   "use strict";
-
-  var lumiere = document.querySelector(".lumiere");
-  if (lumiere) {
-    var prevu = false;
-    var eclairer = function () {
-      prevu = false;
-      var course = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      lumiere.style.setProperty("--h", (0.45 + 0.55 * Math.min(1, window.scrollY / course)).toFixed(3));
-    };
-    window.addEventListener("scroll", function () {
-      if (prevu) return;
-      prevu = true;
-      window.requestAnimationFrame(eclairer);
-    }, { passive: true });
-    eclairer();
-  }
 
   var figure = document.querySelector(".salle-soir");
   if (!figure) return;
@@ -1043,7 +1039,7 @@
   if (sieges.length !== 80) return;
   var calme = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
-  // L’ordre de la soirée : un tirage fixe (Park-Miller, graine 11), le même qui a écrit les sièges du HTML.
+  // L’ordre de la soirée : un tirage fixe (Park-Miller, graine 11), le même qui a écrit les places du HTML.
   var graine = 11;
   var tirage = [];
   for (var n = 0; n < 80; n += 1) {
@@ -1056,13 +1052,16 @@
   var CAPACITE = 80;
   var ENVOI = 240; // les minutes depuis 17:00 : 21:00
   var FIN = 270;   // 21:30, l’heure où les places gardées sont libérées
-  var DUREE_MS = 8000;
+  var DUREE_MS = 4800;
+  var CALME = 105; // jusqu’à 18:45, en un cinquième du temps ; la suite, en quatre cinquièmes
   var PAUSE = "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z";
   var LECTURE = "M7 4.5v15l12-7.5z";
+  // En français seulement : la salle de la page en anglais est une image de 21:00, sans boutons.
+  var MOTS = { jouer: "Rejouer la soirée", pause: "Mettre en pause", suite: "Reprendre la soirée" };
   var quota = 35;
   // La salle s’ouvre à 21:00, comme le HTML ; rien ne se joue avant la lecture.
   var minute = ENVOI;
-  var depuisLeDebut = true;    // le premier « Rejouer » (ou la première lecture) repart de 17:00
+  var depuisLeDebut = true;    // le premier « Rejouer » repart de 17:00
 
   var lisse = function (t, a, b) {
     var u = Math.min(1, Math.max(0, (t - a) / (b - a)));
@@ -1077,20 +1076,20 @@
   // Les moments de la soirée : 17:00, 18:00, 19:00, le coup d’envoi, 21:30.
   var MOMENTS = [0, 60, 120, ENVOI, FIN];
 
-  // Le tableau et la salle sont une seule soirée : les volets, la phrase (ses quatre chiffres, son heure) et la première
-  // heure (les places ouvertes) suivent la salle. Un mot qui s’accorde avec son chiffre (data-mot) passe au singulier à
-  // 0 et 1, comme dans la Console.
+  // Les volets, la phrase (ses quatre chiffres, son heure) et la première heure (les places ouvertes) suivent la salle. Un
+  // mot qui s’accorde avec son chiffre (data-mot) passe au singulier à 0 et 1, comme dans la Console.
   var chiffres = figure.querySelectorAll("[data-v]");
   var mots = figure.querySelectorAll("[data-mot]");
-  var volets = figure.querySelectorAll(".volet b");
+  var volets = figure.querySelectorAll(".compte b");
   var lieux = {
-    heure: figure.querySelector(".salle-soir__heure .v21"),
+    heure: figure.querySelector(".salle-soir__heure"),
     quota: figure.querySelector("#salle-quota span"),
     dit: figure.querySelector("[data-quota]"),
     reponse: figure.querySelector("#salle-reponse"),
     jouer: figure.querySelector("#salle-jouer"),
   };
   var icone = lieux.jouer.querySelector("path");
+  var libelle = lieux.jouer.querySelector("span");
 
   var dessiner = function () {
     var ouvert = minute <= ENVOI;
@@ -1112,10 +1111,8 @@
     for (var k = 0; k < chiffres.length; k += 1) chiffres[k].textContent = String(valeurs[k]);
     mots[0].textContent = valeurs[1] <= 1 ? "arrivé" : "arrivés";
     mots[1].textContent = valeurs[3] <= 1 ? "attendu" : "attendus";
-    String(valeurs[0] < 10 ? "0" + valeurs[0] : valeurs[0]).split("").forEach(function (c, k) {
-      volets[k].textContent = c;
-      volets[k].setAttribute("data-n", c);
-    });
+    volets[0].textContent = String(Math.floor(valeurs[0] / 10));
+    volets[1].textContent = String(valeurs[0] % 10);
     lieux.heure.textContent = heure(minute);
     if (lieux.quota.textContent !== String(quota)) {
       lieux.quota.textContent = String(quota);
@@ -1127,8 +1124,7 @@
   var lecture = null;
   var bouton = function (enCours) {
     icone.setAttribute("d", enCours ? PAUSE : LECTURE);
-    lieux.jouer.setAttribute("aria-label", enCours ? "Mettre la soirée en pause"
-      : minute > 0 && minute < FIN && !depuisLeDebut ? "Reprendre la soirée" : "Rejouer la soirée");
+    libelle.textContent = enCours ? MOTS.pause : minute > 0 && minute < FIN && !depuisLeDebut ? MOTS.suite : MOTS.jouer;
   };
   var arreter = function () {
     if (!lecture) return;
@@ -1154,11 +1150,13 @@
       lecture.pas = window.setTimeout(suivant, 1600);
       return;
     }
-    var depart = minute;
+    // La part du temps déjà jouée à cette minute, puis la minute à chaque image.
+    var part = minute < CALME ? minute / CALME / 5 : 0.2 + (minute - CALME) / (FIN - CALME) * 0.8;
     var t0 = null;
     var image = function (t) {
       if (t0 === null) t0 = t;
-      minute = Math.min(FIN, Math.round(depart + (t - t0) / DUREE_MS * FIN));
+      var u = Math.min(1, part + (t - t0) / DUREE_MS);
+      minute = Math.round(u < 0.2 ? u * 5 * CALME : CALME + (u - 0.2) / 0.8 * (FIN - CALME));
       dessiner();
       if (minute >= FIN) arreter();
       else lecture.image = window.requestAnimationFrame(image);
@@ -1166,7 +1164,7 @@
     lecture.image = window.requestAnimationFrame(image);
   };
 
-  // Les places sur Baromatch changent la salle, pas l’heure ; le curseur choisit l’heure, et la lecture repart de là.
+  // Les places sur Baromatch changent la salle, pas l’heure.
   figure.querySelectorAll("[data-pas]").forEach(function (b) {
     b.addEventListener("click", function () {
       quota = Math.max(10, Math.min(60, quota + Number(b.getAttribute("data-pas"))));
@@ -1185,37 +1183,8 @@
   figure.querySelectorAll(".salle-soir__commandes [disabled]").forEach(function (e) { e.disabled = false; });
 })();
 
-/* Les heures du tableau de la soirée et l'affiche de démonstration : posées dans la page ; avec ce script, un « – » jusqu'à
-   ce que l'élément paraisse à l'écran, puis il tombe ou se coche une fois (pour-les-bars.css). */
-(function () {
-  "use strict";
-  var vus = document.querySelectorAll("[data-vu]");
-  if (!vus.length || typeof window.IntersectionObserver !== "function") return;
-  // Les étapes se retournent l’une après l’autre : chacune attend que la précédente ait fini de tomber.
-  var prochain = 0;
-  function poser(el) {
-    var maintenant = Date.now();
-    var quand = Math.max(maintenant, prochain);
-    prochain = quand + 450;
-    window.setTimeout(function () { el.classList.add("est-vu"); }, quand - maintenant);
-  }
-  var observateur = new window.IntersectionObserver(function (entrees) {
-    entrees.forEach(function (e) {
-      if (!e.isIntersecting) return;
-      poser(e.target);
-      observateur.unobserve(e.target);
-    });
-  }, { threshold: 0.6 });
-  // « – » à 40 px de l'écran seulement : plus loin, une heure garde son chiffre.
-  var armeur = new window.IntersectionObserver(function (entrees) {
-    entrees.forEach(function (e) { if (e.isIntersecting) { e.target.setAttribute("data-arme", ""); armeur.unobserve(e.target); } });
-  }, { rootMargin: "0px 0px 40px 0px" });
-  document.documentElement.setAttribute("data-vu-vivant", "");
-  [].forEach.call(vus, function (v) { observateur.observe(v); armeur.observe(v); });
-})();
-
-/* Les écrans de la porte et de la Console (trois images, dans un <noscript data-ecrans> : sans script, elles se montrent) :
-   posés 600 px avant l'écran ; le chargement paresseux du navigateur les demande déjà (aspect-ratio garde leur place). */
+/* Les écrans de la porte et de la Console (dans un <noscript data-ecrans> : sans script, ils se montrent) : posés 600 px avant
+   l'écran ; le chargement paresseux du navigateur les demande alors (aspect-ratio garde leur place). */
 (function () {
   "use strict";
   var notes = document.querySelectorAll("noscript[data-ecrans]");

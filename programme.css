@@ -94,16 +94,13 @@ p:is(.regarder-suite, .regarder-retour) { border-top: 1.5px solid var(--nuit); }
 .regarder-agenda__bouton { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 58px; padding: 8px 0; font-size: 1.125rem; font-weight: 750; line-height: 1.2; text-decoration: none; }
 .regarder-agenda__bouton::after { content: ""; flex: none; width: 9px; height: 9px; margin-right: 4px; border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg); }
 .regarder-agenda__clubs { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; margin: 0; padding: 10px 0 8px; border-bottom: 1.5px solid var(--nuit); color: var(--texte-doux); font-size: 0.9375rem; }
+.regarder-agenda__clubs > span { flex: 1 0 100%; padding-top: 6px; }
+@media (min-width: 600px) { .regarder-agenda__clubs > span { flex: none; padding: 0; } }
 .regarder-agenda__bouton + .regarder-agenda__clubs { border-top: 1px solid var(--filet); }
 .regarder-agenda__clubs a { display: inline-flex; align-items: center; gap: 9px; min-width: 44px; min-height: 44px; color: var(--nuit); font-size: 1.125rem; font-weight: 750; text-decoration: none; }
 .regarder-agenda :is(.regarder-agenda__bouton, .regarder-agenda__clubs a):hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .regarder-agenda__adresse { margin: 4px 0 0; font-size: 0.9375rem; overflow-wrap: anywhere; }
 .regarder-agenda__adresse :is(a, summary) { display: inline-flex; align-items: center; min-height: 44px; color: var(--texte-doux); font-weight: 650; cursor: pointer; }
-
-/* ---------- Le fil d’Ariane, en bas de la feuille ---------- */
-.regarder-fil ol { display: flex; flex-wrap: wrap; align-items: center; margin: 40px 0 0; padding: 0; list-style: none; color: var(--texte-doux); font-size: 0.9375rem; }
-.regarder-fil li:not(:last-child)::after { content: "›"; content: "›" / ""; margin: 0 8px; }
-.regarder-fil a { display: inline-block; min-width: 44px; padding: 11px 0; text-underline-offset: 4px; }
 
 /* ---------- Le guide, les questions, « Comment ça marche », le code du badge ---------- */
 .regarder-guide p { max-width: 40rem; margin: 16px 0 0; font-size: 1.125rem; line-height: 1.5; }

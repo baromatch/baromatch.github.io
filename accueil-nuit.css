@@ -1,8 +1,4 @@
-/* L’accueil de nuit, après styles.css (jetons, police, cadre du site, liste d’attente, sous-bock, tampon).
-   Un comptoir la nuit, et les objets de la marque posés dessus : le sous-bock de carton, l’appli dans son cadre de
-   verre, l’ambre là où le visiteur agit. Le récit de la soirée (le plan de Paris, ses cinq heures) a sa feuille,
-   accueil-soiree.css, qui arrive après le premier affichage ; ici, seulement la place qu’il garde en attendant.
-   Seuls transform et opacity s’animent. */
+/* L’accueil de nuit : le premier affichage, après styles.css. Le récit a sa feuille, accueil-soiree.css, qui vient après. */
 
 :root {
   --texte-doux-scene: rgba(247, 247, 249, 0.82);
@@ -44,27 +40,40 @@ body > .pied { position: relative; z-index: 2; }
 .trait--fin { font-weight: 600; text-decoration-thickness: 1px; color: var(--texte-doux-scene); }
 
 /* 1. Le premier écran : l’affiche, celle de l’image de partage. Une table de bois sous une lampe, la question, « Ici. » peint
-   en aussi grand que l’écran le permet, et le sous-bock du soir posé dessus : au téléphone, il est le point du « i ».
-   --f : la taille de « Ici. » (sa largeur, ou ce que la hauteur laisse aux mots et au tableau) ; --d : le rond du sous-bock.
+   en aussi grand que l’écran le permet, et le sous-bock du soir posé au-dessus de la hampe : il est le point du « i ».
+   --f : la taille de « Ici. » (sa largeur, ou ce que la hauteur laisse à --bas : les mots, le bouton, la ligne du match, et assez
+   des affiches de la semaine pour lire leurs heures entières) ; --d : le rond du sous-bock, plus petit que l’écart entre le haut
+   de l’affiche et la hampe : un ruban de bois passe entre eux, et on lit « Ici. », jamais « Icl. ».
    --tete : la hauteur de l’en-tête, 109 px au téléphone, plus haute sous 360 px et de 720 à 959 px : la page commence d’emblée
    à sa place, sans attendre un script. */
 @media (max-width: 359.98px) { :root { --tete: 160px; } }
 @media (min-width: 720px) and (max-width: 959.98px) { :root { --tete: 146px; } }
-.ici { --vh: 1vh; --f: min(74vw, max(32 * var(--vh), (100 * var(--vh) - var(--tete, 109px) - 399px) / 1.245)); --d: calc(var(--f) * 0.7); position: relative; isolation: isolate; overflow: clip; padding: calc(max(10px, env(safe-area-inset-top)) + var(--tete, 109px) + 10px) var(--marge) 18px; }
+.ici { --vh: 1vh; --bas: 380px; --f: min(74vw, max(32 * var(--vh), (100 * var(--vh) - var(--tete, 109px) - var(--bas)) / 1.245)); --d: calc(var(--f) * 0.63); --creme: #F1E7D3; position: relative; isolation: isolate; overflow: clip; padding: calc(max(10px, env(safe-area-inset-top)) + var(--tete, 109px) + 10px) var(--marge) 18px; }
+/* Trop bas pour les heures des affiches (un téléphone et les barres de son navigateur) : elles s’arrêtent avant, sous les noms. */
+@media (max-height: 759.98px) { .ici { --bas: 276px; } }
 @supports (height: 1svh) { .ici { --vh: 1svh; } }
-/* La table : une photo ; la nuit la gagne en bas, où l’on lit. */
-.ici::before { content: ""; position: absolute; inset: 0 0 auto; z-index: -2; height: min(100%, 120 * var(--vh)); background: var(--nuit) url(/img/carton/table.webp) 39% 74% / auto 140% no-repeat; background-image: image-set(url(/img/carton/table.avif) type("image/avif"), url(/img/carton/table.webp) type("image/webp")); background-blend-mode: lighten; }
-.ici::after { content: ""; position: absolute; inset: calc(var(--tete, 109px) + var(--f) * 0.9) 0 0; z-index: -1; background: linear-gradient(rgba(10, 11, 16, 0), rgba(10, 11, 16, 0.86) 250px, var(--nuit) 460px); }
+/* La table : le comptoir de chêne de la maison (img/carton/table.*, deux planches qui se répètent, nettes à toutes les tailles),
+   sous une seule lampe, au-dessus du sous-bock ; la nuit gagne les bords, et le bas, où la page continue. */
+.ici { --bois: url(/img/carton/table.webp); --planche: clamp(480px, 66vw, 960px); }
+@supports (background-image: image-set(url(/img/carton/table.avif) type("image/avif"))) { .ici { --bois: image-set(url(/img/carton/table.avif) type("image/avif"), url(/img/carton/table.webp) type("image/webp")); } }
+.ici::before { content: ""; position: absolute; inset: 0; z-index: -2; background: linear-gradient(rgba(10, 11, 16, 0) calc(100% - 190px), var(--nuit) calc(100% - 20px)), radial-gradient(78vw 62vw at 62% calc(var(--tete, 109px) + var(--f) * 0.3), rgba(255, 208, 150, 0.27), rgba(255, 208, 150, 0)), radial-gradient(150vw 1150px at 58% calc(var(--tete, 109px) + var(--f) * 0.36), rgba(10, 11, 16, 0) 12%, rgba(10, 11, 16, 0.44) 46%, rgba(10, 11, 16, 0.62) 72%, rgba(10, 11, 16, 0.86) 100%), var(--bois) 40% -34px / var(--planche) auto, var(--nuit); }
+/* Sous les mots, la lumière baisse encore : chacun se lit à 4,5:1 sur le bois. */
+.ici::after { content: ""; position: absolute; inset: calc(var(--tete, 109px) + var(--f) * 1.18) 0 auto; z-index: -1; height: 300px; background: linear-gradient(rgba(10, 11, 16, 0), rgba(10, 11, 16, 0.5) 60px, rgba(10, 11, 16, 0.5) 190px, rgba(10, 11, 16, 0)); }
 .ici__titre { display: grid; height: calc(var(--f) * 1.245); margin: -14px 0 0; font-weight: 800; }
 .ici__titre > * { grid-area: 1 / 1; }
-.ici__question { align-self: start; justify-self: start; max-width: 4.9em; margin-top: 14px; font-size: max(1.0625rem, var(--f) * 0.104); font-variation-settings: "opsz" 48; line-height: 1.05; font-weight: 700; letter-spacing: -0.02em; }
-/* Sa ligne a la hauteur d’une capitale : le pied des lettres est le bas du bloc. */
-.ici__reponse { align-self: end; white-space: nowrap; margin-left: calc(var(--x, 0px) - 0.04em); font-size: var(--f); line-height: 0.66; letter-spacing: -0.03em; }
+.ici__question { align-self: start; justify-self: start; max-width: 5.4em; margin-top: calc(var(--f) * 0.175); font-size: max(1.0625rem, var(--f) * 0.096); font-variation-settings: "opsz" 48; line-height: 1.05; font-weight: 700; letter-spacing: -0.02em; }
+/* Le « i » laisse son point au sous-bock (le mot, lui, reste entier). Sa ligne a la hauteur d’une capitale : le pied des lettres est le bas du bloc. Peint sur la table : la crème du carton, et le fil
+   du bois au travers, à peine. */
+.ici__reponse { align-self: end; color: var(--creme); opacity: 0.94; white-space: nowrap; margin-left: calc(var(--x, 0px) - 0.04em); font-size: var(--f); line-height: 0.66; letter-spacing: -0.03em; clip-path: polygon(-1em -1em, 0.5em -1em, 0.5em 0.113em, 2em 0.113em, 2em 1em, -1em 1em); }
 .ici__objet { position: relative; align-self: start; width: calc(var(--d) / 0.834); aspect-ratio: 1; margin: calc(var(--d) * -0.0276) 0 0 calc(var(--x, 0px) + var(--f) * 0.7985 - var(--d) * 0.5995); }
-.ici__phrase { position: relative; margin: 13px 0 11px; max-width: 24em; font-size: 1.0625rem; line-height: 1.34; font-weight: 500; text-wrap: pretty; }
+.ici__phrase { position: relative; margin: 14px 0 12px; max-width: 24em; font-size: 1.0625rem; line-height: 1.34; font-weight: 500; text-wrap: pretty; }
+.ici__action { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .ici__action .bouton { min-width: min(9.75rem, 100%); }
-.ici__action { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin: 0 0 8px; }
-.ici__etat { margin: 0; font-size: 0.8125rem; color: var(--texte-doux-scene); text-wrap: balance; }
+.ici__etat { flex: 1 1 11.25rem; margin: 0; font-size: 0.8125rem; line-height: 1.35; color: var(--texte-doux-scene); overflow: clip; }
+/* Deux morceaux : sur une ligne, un point les sépare ; sur deux, il reste hors du bord et chaque ligne commence par un mot. */
+.ici__etat span { display: inline-block; }
+.ici__etat span:first-child { padding-right: 0.5em; }
+.ici__etat span + span { margin-left: -0.5em; }
 /* La pile : le sous-bock de la marque dessous, celui du soir dessus. Le carton est une photo (son rond : 8,3 % à gauche,
    2,3 % en haut, 83,4 % de large) ; si elle ne vient pas, un rond de papier peint par la feuille, dessous, prend sa place.
    L’encre se multiplie sur les fibres. */
@@ -90,7 +99,7 @@ body > .pied { position: relative; z-index: 2; }
   .pile::after { content: ""; position: absolute; inset: -55%; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, #8C7857, #000); mix-blend-mode: color-dodge; transform: translate(calc(var(--lx, 0) * 44vw), calc(var(--ly, 0) * 42vh)); }
 }
 /* Sous le sous-bock du soir, celui de la marque glisse d’un côté, sans mot coupé. */
-.pile:has(.galet--soir:not([hidden])) .galet--marque { transform: translate(calc(var(--cote, 17%) + var(--lx, 0) * -0.5%), calc(-1% + var(--ly, 0) * -0.5%)) rotate(4deg); }
+.pile:has(.galet--soir:not([hidden])) .galet--marque { transform: translate(calc(5.5% + var(--lx, 0) * -0.5%), calc(-1.5% + var(--ly, 0) * -0.5%)) rotate(4deg); }
 .pile:has(.galet--soir:not([hidden])) .galet--marque text { opacity: 0; }
 /* Celui du dessus est le grand carton de la page : il s’envole vers la page du match ou « Ce soir » (styles.css). */
 @media (prefers-reduced-motion: no-preference) {
@@ -118,16 +127,14 @@ body > .pied { position: relative; z-index: 2; }
 }
 @keyframes lueur { to { transform: translate(20%, 26%); } }
 
-/* Le bouton du geste (20:15) : sa taille dès le premier chargement, avant la feuille du récit (une cible de 56 px, jamais un
-   bouton du navigateur de 21 px). */
+/* Le bouton du geste (20:15), à sa taille avant la feuille du récit. */
 .tenir { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; margin-top: 16px; min-height: 56px; padding: 0 26px; border: 2px solid var(--texte); border-radius: 999px; background: transparent; color: var(--texte); font: inherit; font-size: 1.0625rem; font-weight: 800; line-height: 1.15; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 
-/* Leur état de repos dès le premier chargement : l’arrivée de la feuille du récit ne fait rien passer d’un état à l’autre. */
+/* Au repos d’emblée : la feuille du récit ne fait rien bouger en arrivant. */
 .toi { opacity: 0; }
 .tenir__liq { transform: scaleX(0); }
 
-/* Le cadre des films (21:00, puis l’album) : leur boîte est posée dès le premier chargement, avant la feuille du récit, pour que leur
-   affiche et leur vidéo (720 px de large) ne s’étalent jamais à leur taille propre. */
+/* Le cadre des films (21:00, puis l’album), posé avant la feuille du récit. */
 .film3d { max-width: 27rem; margin: 22px auto 0; }
 .film3d__cadre { position: relative; overflow: hidden; aspect-ratio: 4 / 5; border-radius: 22px; background: var(--nuit-releve); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 24px 54px rgba(0, 0, 0, 0.6); }
 .film3d__cadre img, .film3d__cadre video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 78%; }
@@ -135,7 +142,7 @@ body > .pied { position: relative; z-index: 2; }
 .film3d__bas { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 12px; margin-top: 10px; }
 .film3d__bas > span { flex: 1 1 11rem; }
 .film3d figcaption { font-size: 0.875rem; line-height: 1.4; color: var(--texte-doux-scene); }
-/* Une largeur pour tous ses mots (« Lire le film » est le plus long) : la légende ne se recompose pas quand il change. */
+/* Une largeur pour tous ses mots : la légende ne se recompose pas. */
 .film3d__bouton { flex: none; min-width: 7.75rem; min-height: 44px; padding: 0 14px; border: 1.5px solid var(--trait-nuit); border-radius: 999px; background: var(--nuit); color: var(--texte); font: inherit; font-size: 0.9375rem; font-weight: 700; cursor: pointer; }
 /* Sa place est gardée avant que le script le montre : rien ne bouge quand il paraît. */
 .film3d__bouton[hidden] { display: block; visibility: hidden; }
@@ -143,50 +150,39 @@ body > .pied { position: relative; z-index: 2; }
 .film3d__bouton:focus-visible { outline: 3px solid var(--texte); outline-offset: 3px; }
 .film3d--album { max-width: 22rem; margin-left: 0; }
 .film3d--album .film3d__cadre { aspect-ratio: 1; }
+/* 21:00 : le bar jusqu’à ses lumières, en haut. */
+.film3d:not(.film3d--album) .film3d__cadre { aspect-ratio: 2 / 3; }
+.film3d:not(.film3d--album) .film3d__cadre :is(img, video) { object-position: 50% 0; }
 
-/* Le tableau du soir : le vrai bloc que le robot écrit, des lignes réglées au pied de l’affiche, sans boîte. */
-.tableau__soir { display: flex; flex-direction: column; margin: 10px 0 0; padding: 6px 0 0; border-top: 1.5px solid var(--texte); }
-.tableau__corps, .tableau__matchs { display: contents; }
-/* La grande ligne d’abord : le temps qui reste, ou ce qu’il en est ce soir (« Aucun match annoncé ce soir. »), à la même place
-   et de la même taille : rien ne bouge quand le script choisit. */
-.tableau__aucun, .tableau__heure { order: -1; }
+/* La ligne du match (le vrai bloc que le robot écrit) : petite, juste ; la porte du bar la suit. Les liens gardent 44 px. */
+.ligne { position: relative; z-index: 1; margin: 14px 0 0; font-size: 0.875rem; font-weight: 500; line-height: 1.5; color: var(--texte-doux-scene); font-variant-numeric: tabular-nums; }
+.ligne p { margin: 0; }
+.ligne__match, .soir__suite { display: inline; }
+.ligne__bars { display: block; }
+.ligne a { display: inline-block; padding: 11.5px 0; margin: -11.5px 0; color: var(--texte); font-weight: 700; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.soir__suite { margin-left: 0.5em; }
+.match__quand { white-space: nowrap; }
+.ligne--passee > :not([data-dit]) { display: none; }
 /* Les deux couleurs vraies du match du soir (écrites par le robot dans son bloc) : deux écrans qui éclairent la table, un de
    chaque côté. Un soir sans match, le bloc n’en écrit pas : la lampe seule. */
 .tableau__halos { position: absolute; inset: 0; z-index: -1; display: block; width: 100%; height: 100%; opacity: 0.58; }
 .tableau__halo--a { cx: -8px; cy: 20px; rx: 58px; ry: 40px; }
 .tableau__halo--b { cx: 108px; cy: 50px; rx: 58px; ry: 38px; }
-.volets, .tableau__lieu, .sept__jours, .soir ~ .soir__suite { display: none; }
-.soir ~ .tableau__note { display: block; margin: 1px 0 7px; }
-.tableau--passe .rangees, .tableau--passe .soir__suite, .tableau--passe .tableau__note { display: none; }
-.tableau__quand, .tableau__note { margin: 0; color: var(--texte-doux-scene); font-size: 0.8125rem; font-weight: 600; }
-.tableau__aucun, .tableau__reste { margin: 0; font-size: 1.1875rem; font-weight: 800; font-stretch: 78%; line-height: 1.25; font-variant-numeric: tabular-nums; }
-.soir { margin: 0; padding: 0; list-style: none; }
-.soir li:nth-child(n + 3) { display: none; }
-.match { display: flex; align-items: center; gap: 12px; min-height: 44px; text-decoration: none; }
-.match__heure { min-width: 2.15em; font-size: 1.5rem; font-weight: 800; font-stretch: 80%; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.match__paire { display: flex; flex: none; }
-@media (max-width: 259px) { .match__paire { display: none; } }
-.insigne { display: block; width: 28px; height: 28px; border-radius: 50%; }
-.insigne + .insigne { margin-left: 3px; }
-.match__nom { font-size: 1.0625rem; font-weight: 700; font-stretch: 82%; line-height: 1.2; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-.soir__suite { margin: 4px 0 8px; }
-.lien-trait { font-weight: 700; }
+.sept__jours { display: none; }
 .sept { display: flex; align-items: center; min-height: 58px; border-top: 1.5px solid var(--texte); text-decoration: none; }
 .sept__texte { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; width: 100%; }
 .sept__texte b { font-size: 1.125rem; font-weight: 800; }
 .sept__lien { color: var(--texte-doux-scene); font-size: 0.875rem; text-decoration: underline; text-underline-offset: 4px; }
-@media (min-width: 60em) { .soir li:nth-child(n + 3) { display: list-item; } }
 
-/* La semaine, en affiches (deux-encres.css) : de vrais matchs, posés sur la même table, sous leur propre lumière. Chacune est
+/* La semaine, en affiches (deux-encres.css) : de vrais matchs, posés sur la même table. Chacune est
    tournée d’un rien, comme posée à la main ; sous la souris ou le clavier, elle se redresse et se lève. */
-.affiches { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 18px; margin: 0 calc(var(--marge) * -1); padding: 30px calc(var(--marge) + 4px) 26px; list-style: none; }
-.affiches::before { content: ""; position: absolute; inset: -40px 0 -30px; z-index: -1; background: url(/img/carton/table.webp) 50% 50% / max(190vw, 900px) no-repeat; background-image: image-set(url(/img/carton/table.avif) type("image/avif"), url(/img/carton/table.webp) type("image/webp")); -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); }
+.affiches { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 18px; margin: 0 calc(var(--marge) * -1); padding: 20px calc(var(--marge) + 4px) 26px; list-style: none; }
 .affiches li:nth-child(n + 5) { display: none; }
 /* Au téléphone, une semaine courte : une seule affiche au milieu, la troisième seule sur son rang aussi. */
 @media (max-width: 599.98px) { .affiches li:nth-child(odd):last-child { grid-column: 1 / -1; justify-self: center; width: calc(50% - 9px); } }
 @media (min-width: 600px) { .affiches { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.tableau__soir + .sept { margin-top: 12px; }
-.tableau__soir, .sept { position: relative; z-index: 1; }
+.ligne + .sept { margin-top: 18px; }
+.sept { position: relative; z-index: 1; }
 .affiche { display: block; text-decoration: none; }
 .affiche .belle { transform: rotate(-1.6deg); transition: transform 0.3s var(--sortie-douce); }
 .affiches li:nth-child(2n) .belle { transform: rotate(1.3deg); }
@@ -199,10 +195,13 @@ body > .pied { position: relative; z-index: 2; }
    elle, debout). Son étiquette, au bord du premier écran d’un téléphone, y a déjà sa place : rien n’y bouge quand la feuille
    arrive. Pas de trait : la nuit de la table continue. */
 .soiree { position: relative; display: flow-root; padding: 0 0 8px; }
-.soiree__exemple { width: fit-content; margin: 28px var(--marge) 0; padding: 5px 11px; border-radius: 999px; background: rgba(10, 11, 16, 0.86); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32); font-size: 0.8125rem; font-weight: 600; line-height: 1.2; }
+.soiree__exemple { width: fit-content; margin: 28px var(--marge) 0; padding: 5px 11px; border-radius: 18px; background: rgba(10, 11, 16, 0.86); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32); font-size: 0.8125rem; font-weight: 600; line-height: 1.2; }
 .ciel { position: relative; height: min(78vw, 460px); overflow: hidden; visibility: hidden; }
 
-/* L’appli, dans son cadre de verre : l’écran entier, « Écran de démonstration » sur le bord du cadre (le récit, la porte). */
+/* Sous 371 px, elle passe sur deux lignes, à côté de l’horloge. */
+@media (max-width: 899.98px) { html:not(.grand) .soiree__exemple { max-width: calc(100% - 2 * var(--marge) - 8.25rem); } }
+
+/* L’appli, dans son cadre de verre (le récit, la porte). */
 .appli { position: relative; flex: none; width: min(196px, 54vw); margin: 0; container-type: inline-size; }
 .exemple { position: absolute; top: -13px; right: 14px; left: auto; z-index: 2; display: inline-flex; align-items: center; min-height: 24px; padding: 3px 10px; line-height: 1.2; white-space: nowrap; border-radius: 999px; background: var(--nuit); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32); color: var(--texte); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.02em; }
 @container (max-width: 13rem) { .appli > .exemple { position: relative; top: auto; right: auto; display: flex; width: fit-content; max-width: 100%; margin: 0 auto -8px; white-space: normal; text-align: center; } }
@@ -216,8 +215,7 @@ body > .pied { position: relative; z-index: 2; }
 .souvenir__mots { min-width: 0; }
 .souvenir__texte { margin: 12px 0 0; font-size: 1.0625rem; }
 .souvenir .attente { width: 100%; max-width: 34rem; margin: 0; }
-/* Un seul bouton ambre par page, celui du premier écran (« Me prévenir ») : l’envoi de la liste d’attente prend le
-   second style plein, blanc et l’étiquette de nuit, de la même taille. */
+/* L’ambre plein est à « Me prévenir », au premier écran : ici, le second style, blanc. */
 .souvenir .attente__bouton { background: var(--texte); color: var(--nuit); }
 .souvenir .attente__bouton:hover { background: var(--goutte); color: var(--nuit); }
 
@@ -227,7 +225,7 @@ body > .pied { position: relative; z-index: 2; }
 .patron__liens { display: flex; flex-wrap: wrap; gap: 2px 24px; margin: 14px 0 0; }
 .appli--porte { width: min(220px, 60vw); justify-self: center; perspective: 900px; }
 .appli--porte .telephone { transform: rotateY(-14deg) rotateX(5deg) rotate(2deg); transform-origin: 30% 50%; }
-.appli--porte .telephone__ecran { aspect-ratio: 300 / 388; }
+.appli--porte .telephone__ecran { aspect-ratio: 300 / 450; }
 
 /* 4. La porte des partenaires. */
 .portes { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; margin: 0; padding: 22px var(--marge) 40px; border-top: 1px solid rgba(247, 247, 249, 0.12); font-size: 0.9375rem; color: var(--texte-doux-scene); }
@@ -235,26 +233,19 @@ body > .pied { position: relative; z-index: 2; }
 
 /* Les grands écrans : les mots à gauche, l’objet à droite, sur la marge du cadre. */
 @media (min-width: 900px) {
-  .ici { --f: min((100vw - 2 * var(--marge) - 452px) / 1.132, (100 * var(--vh) - var(--tete, 80px) - 150px) / 1.245, 660px); display: grid; grid-template-columns: calc(var(--f) * 1.132) minmax(0, 1fr); grid-template-rows: 1fr repeat(6, auto); column-gap: clamp(40px, 6.4vw, 96px); align-items: end; padding: calc(var(--tete, 80px) + 20px) var(--marge) 34px; }
-  .ici::before { background-position: 50% 57%; background-size: auto 178%; }
-  .ici::after { inset: 0; background: linear-gradient(rgba(10, 11, 16, 0) 76%, var(--nuit)), linear-gradient(90deg, rgba(10, 11, 16, 0) 56%, rgba(10, 11, 16, 0.72) 74%); }
-  .ici__titre { grid-area: 1 / 1 / 6; margin: 0; }
-  .ici :is(.ici__phrase, .ici__action, .ici__etat) { grid-column: 2; }
-  .ici__phrase { grid-row: 2; margin: 0 0 18px; font-size: 1.3125rem; line-height: 1.32; }
+  .ici { --f: min((100vw - 2 * var(--marge) - 452px) / 1.132, (100 * var(--vh) - var(--tete, 80px) - 232px) / 1.245, 660px); display: grid; grid-template-columns: calc(var(--f) * 1.132) minmax(0, 1fr); grid-template-rows: 1fr repeat(5, auto); column-gap: clamp(40px, 6.4vw, 96px); align-items: end; padding: calc(var(--tete, 80px) + 20px) var(--marge) 34px; }
+  .ici::before { background: linear-gradient(rgba(10, 11, 16, 0) calc(100% - 230px), var(--nuit) calc(100% - 20px)), radial-gradient(44vw 60vh at calc(var(--marge) + var(--f) * 0.74) calc(var(--tete, 80px) + var(--f) * 0.34), rgba(255, 208, 150, 0.25), rgba(255, 208, 150, 0)), radial-gradient(82vw 1050px at calc(var(--marge) + var(--f) * 0.78) calc(var(--tete, 80px) + var(--f) * 0.42), rgba(10, 11, 16, 0) 14%, rgba(10, 11, 16, 0.5) 52%, rgba(10, 11, 16, 0.8) 82%, rgba(10, 11, 16, 0.9)), var(--bois) 30% -60px / var(--planche) auto, var(--nuit); }
+  /* D’un bar tout près, la lumière de sa fenêtre tombe sur la table, à droite : sa lumière seulement, douce, immobile. */
+  .ici::after { inset: -9% -3vw auto auto; width: 44vw; height: 66vh; background: linear-gradient(128deg, #3E9C85 10%, #4A78A0 46%, #7E66BE 82%); -webkit-mask: linear-gradient(90deg, transparent 4%, #000 10% 32%, transparent 38% 40%, #000 45% 64%, transparent 70% 72%, #000 77% 92%, transparent 99%), linear-gradient(transparent 6%, #000 15% 46%, transparent 53% 56%, #000 63% 84%, transparent 97%); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent 4%, #000 10% 32%, transparent 38% 40%, #000 45% 64%, transparent 70% 72%, #000 77% 92%, transparent 99%), linear-gradient(transparent 6%, #000 15% 46%, transparent 53% 56%, #000 63% 84%, transparent 97%); mask-composite: intersect; mix-blend-mode: color-dodge; opacity: 0.42; filter: blur(13px); transform: perspective(1100px) rotateX(38deg) rotateZ(9deg) skewX(-22deg); }
+  .ici__titre { grid-area: 1 / 1 / 5; margin: 0; }
+  .ici :is(.ici__phrase, .ici__action) { grid-column: 2; }
+  .ici__phrase { grid-row: 2; margin: 0 0 20px; font-size: 1.3125rem; line-height: 1.32; }
   .ici__action { grid-row: 3; }
-  .ici__etat { grid-row: 4; }
-  .tableau { grid-area: 5 / 1 / -1 / -1; display: grid; grid-template: subgrid / subgrid; }
-  .tableau__soir { grid-area: 1 / 2; margin-top: 26px; padding-top: 12px; }
-  .affiches { grid-area: 2 / 1 / 3 / -1; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 28px; margin-top: 26px; padding-top: 36px; }
-  .affiches::before { background-size: 1500px; }
+  .tableau { grid-area: 4 / 1 / -1 / -1; display: grid; grid-template: subgrid / subgrid; }
+  .ligne { grid-area: 1 / 2; margin-top: 24px; font-size: 1rem; }
+  .affiches { grid-area: 2 / 1 / 3 / -1; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 28px; margin-top: 20px; padding-top: 24px; }
   .sept { grid-area: 3 / 1 / 4 / -1; }
   .affiches li:nth-child(n + 5) { display: block; }
-  .pile { --cote: 11%; }
-  .match { gap: 16px; min-height: 54px; }
-  .match__heure { font-size: 2rem; }
-  .match__nom { font-size: 1.3125rem; }
-  .insigne { width: 32px; height: 32px; }
-  .tableau__quand, .tableau__note { font-size: 0.9375rem; }
   .appli { width: 240px; }
   .souvenir { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 48px; padding-top: 96px; padding-bottom: 104px; }
   .patron { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 48px; padding-top: 96px; padding-bottom: 96px; }

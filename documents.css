@@ -5,28 +5,26 @@
 /* ---------- La scène : l’objet prend la place qui reste entre le titre et l’action, à toutes les hauteurs d’écran ---------- */
 .titre__h > span { letter-spacing: -0.02em; white-space: nowrap; }
 .objet-carton { container-type: size; position: relative; z-index: -1; flex: 1 1 0; min-height: clamp(92px, 100svh - var(--reste), 170px); }
-.objet-carton img { position: absolute; left: 50%; width: var(--l); max-width: none; height: auto; transform: translateX(-50%); }
+/* La photo a la largeur --l ; ce qui dépasserait de l’écran est coupé dans l’image, pas autour. */
+.objet-carton img { position: absolute; left: 50%; width: min(100%, var(--l)); height: calc(var(--l) * var(--h)); object-fit: cover; transform: translateX(-50%); }
 /* La nuit monte au bord de la feuille, derrière les mots. */
 .scene__fixe::after { content: ""; position: absolute; inset: auto 0 0; z-index: -1; height: 170px; background: linear-gradient(rgba(5, 5, 8, 0), rgba(5, 5, 8, 0.72)); }
 
 /* ---------- La feuille ---------- */
-.carton .feuille { box-shadow: 0 -1px 0 #FFFFFF, 0 0 14px rgba(0, 0, 0, 0.5), 10px 18px 34px rgba(0, 0, 0, 0.6); }
 .feuille__tete { flex-wrap: wrap; }
 .feuille__tete p { flex: 0 1 auto; margin: 0; }
 .carton .document__date { color: inherit; font-size: inherit; }
-.feuille__fil { grid-column: 1 / -1; }
-.feuille__fil ol { display: flex; align-items: baseline; gap: 0 8px; margin: 40px 0 0; padding: 0; list-style: none; color: var(--texte-doux); font-size: 0.9375rem; }
-.feuille__fil li:not(:last-child)::after { content: "›"; content: "›" / ""; margin-left: 8px; }
-.feuille__fil a { display: inline-block; min-width: 44px; padding: 11px 0; text-underline-offset: 4px; }
 .document__chapeau { margin: 22px 0 0; font-size: 1.4375rem; font-weight: 650; line-height: 1.2; letter-spacing: -0.02em; text-wrap: pretty; }
 .document__chapeau span { display: block; margin-top: 10px; font-size: 1.0625rem; font-weight: 400; line-height: 1.5; letter-spacing: 0; }
 /* Un titre de chapitre a la largeur de lettre de l’accueil ; les lettres étroites restent à la scène, aux grands chiffres et aux affiches. */
-.chap h2, .nappe h2 { font-size: min(clamp(2rem, 9vw, 3.25rem), 13.4vw); font-weight: 800; font-stretch: 100%; font-variation-settings: normal; line-height: 0.98; letter-spacing: -0.03em; text-wrap: balance; }
-.chap h2 { padding-top: 16px; scroll-margin-top: 14px; }
+.chap h2, .nappe h2 { font-size: min(clamp(2rem, 9vw, 3.25rem), 13.4vw); line-height: 1.02; }
+.nappe h2 { font-weight: 800; font-stretch: 100%; font-variation-settings: normal; letter-spacing: -0.03em; text-wrap: balance; }
+.chap h2 { scroll-margin-top: 14px; }
 .chap p, .chap li { text-wrap: pretty; }
 .chap > p { margin: 18px 0 0; }
 .chap a { overflow-wrap: anywhere; }
 .ensemble { white-space: nowrap; }
+.chap h3 + .sommaire { margin-top: 0; }
 
 /* Des lignes réglées : une phrase forte, puis ce qu’elle veut dire. */
 .lignes { margin: 18px 0 0; padding: 0; border-bottom: 1.5px solid var(--nuit); list-style: none; }
@@ -51,6 +49,7 @@
 .maquette img { width: 100%; height: auto; }
 .maquette__photo { container-type: inline-size; position: relative; isolation: isolate; align-self: center; width: min(58vw, 300px); margin: 40px 0 -60px; transform: rotate(5deg); }
 .maquette__version { position: absolute; left: 22%; right: 21%; top: 12.6%; margin: 0; color: var(--nuit); font-size: 20cqi; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.82; letter-spacing: -0.04em; mix-blend-mode: multiply; }
+.maquette__marque { position: absolute; left: 22%; bottom: 21.4%; width: 38%; height: auto; fill: var(--nuit); stroke: none; mix-blend-mode: multiply; }
 .maquette__ecran { container-type: inline-size; display: flex; flex-direction: column; order: -1; align-items: flex-start; gap: 18px; margin: 0 var(--marge); }
 .maquette__encre { width: 100%; }
 .maquette .titre__h { font-size: 28.6cqi; }
@@ -60,6 +59,7 @@
   .maquette { container-type: inline-size; position: relative; isolation: isolate; display: block; width: min(98vw, (100svh - 130px) * 0.678, 440px); margin: 2px auto -44px; }
   .maquette__photo { container-type: normal; position: static; isolation: auto; width: auto; margin: 0; transform: none; }
   .maquette__version { left: 21.4%; right: 20.6%; top: 11.6%; padding-bottom: 1cqi; border-bottom: 0.7cqi solid var(--nuit); font-size: 4cqi; font-weight: 750; font-stretch: 100%; font-variation-settings: normal; line-height: 1.3; letter-spacing: -0.01em; }
+  .maquette__marque { display: none; }
   .maquette__ecran { container-type: normal; position: absolute; left: 21.4%; right: 20.6%; top: 16.4%; bottom: 20.2%; justify-content: space-between; align-items: stretch; margin: 0; }
   .maquette__encre { color: var(--nuit); mix-blend-mode: multiply; }
   .maquette .titre__h { margin: 0 0 0 -0.4cqi; font-size: 23.1cqi; line-height: 0.8; }
@@ -73,7 +73,7 @@
 .etapes .etape-nuit { margin-inline: calc(-1 * var(--marge)); padding: 20px var(--marge) 24px; border: 0; background: var(--nuit); color: rgba(247, 247, 249, 0.84); }
 .etape-nuit + li { border-top: 0; }
 .etapes .etape-nuit::before, .etape-nuit strong { color: var(--blanc-nuit); }
-.etape-nuit b { display: block; margin: 0.1em 0 0.13em -4.2rem; color: var(--blanc-nuit); font-size: 40.4cqi; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.76; letter-spacing: -0.045em; white-space: nowrap; }
+.etape-nuit b { display: block; margin: 0.1em 0 0.13em -4.2rem; color: var(--blanc-nuit); font-size: 36.6cqi; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.78; letter-spacing: -0.02em; white-space: nowrap; }
 
 /* Le bulletin d’inscription : des cases à remplir, sur la feuille. */
 .carton .inscription { max-width: none; margin: 18px 0 0; padding: 4px 0 0; border-top: 1.5px solid var(--nuit); }
@@ -94,8 +94,12 @@
 .p-guide .titre__h span:nth-child(3) { font-size: 15.6cqi; }
 .p-guide .scene__phrase { margin-top: 14px; }
 /* Le toit du bar au bord haut de sa place, le trottoir au bord bas. */
-.rue { --reste: 540px; margin-top: 16px; }
-.rue img { --l: max(62vw, min(150cqw, 160cqh)); top: calc(var(--l) * -0.145); }
+.rue { --reste: 540px; --h: 1; --l: max(50vw, min(150cqw, 160cqh)); --haut: -0.145; --bx: -0.055; --bl: 0.55; --bh: 0.26; margin-top: 16px; }
+.rue img { top: calc(var(--l) * var(--haut)); }
+/* Le noir de ses vitres (::before) et de sa lumière sur la route (::after), qui s’en va quand le bar s’allume (« Le mouvement »). */
+.rue::before, .rue::after { content: ""; position: absolute; z-index: 1; left: calc(50% + var(--l) * var(--bx)); opacity: 0; mix-blend-mode: multiply; transform: translateX(-50%); pointer-events: none; }
+.rue::before { top: calc(var(--l) * (var(--haut) + 0.445 * var(--h))); width: calc(var(--l) * var(--bl)); height: calc(var(--l) * var(--bh)); background: #272A38; box-shadow: 0 0 calc(var(--l) * 0.012) calc(var(--l) * 0.008) #272A38; }
+.rue::after { top: calc(var(--l) * (var(--haut) + 0.74 * var(--h))); width: calc(var(--l) * var(--bl) * 1.7); height: calc(var(--l) * 0.26 * var(--h)); background: radial-gradient(50% 100% at 50% 0, #1B1E2B 62%, rgba(27, 30, 43, 0)); }
 
 /* Quatre étapes, leurs grands chiffres : deux lignes de titre de haut, posés sur la même ligne qu’elles. */
 .numero { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.3em; }
@@ -131,8 +135,8 @@
 .p-choisir .titre__h span:nth-child(1) { font-size: 15.45cqi; }
 .p-choisir .titre__h span:nth-child(2) { margin: 0.02em 0; font-size: 38.7cqi; }
 .p-choisir .titre__h span:nth-child(3) { font-size: 22.95cqi; }
-.accord { --reste: 530px; }
-.accord img { --l: max(56vw, min(112cqw, 150cqh)); top: calc((100cqh - var(--l) * 0.667) / 2); }
+.accord { --reste: 530px; margin-top: 10px; }
+.accord img { --h: 0.667; --l: max(56vw, min(112cqw, 150cqh)); top: calc((100cqh - var(--l) * var(--h)) / 2); }
 .scene .document__chapeau { margin: 0; font-size: 1.0625rem; font-weight: 500; line-height: 1.36; letter-spacing: 0; }
 .nappe__question { margin: 0; }
 .nappe__reponse { container-type: inline-size; margin: 16px 0 0; color: rgba(247, 247, 249, 0.92); text-wrap: pretty; }
@@ -146,12 +150,12 @@
 .refus li { color: var(--texte-doux); }
 
 /* ---------- « Capitaine Baromatch » : le brassard, sous la lampe ; ce qu’on ne demande jamais, sur une bande de nuit ---------- */
-.p-capitaines .scene__fixe { background-position: 50% -12%; }
+.p-capitaines .scene__fixe { background-position: 50% -34%; }
 .p-capitaines .titre__h span:nth-child(1) { font-size: 32.5cqi; }
 .p-capitaines .titre__h span:nth-child(2) { font-size: 27.75cqi; }
 .titre__h small { display: block; margin-top: 12px; font-size: 1.25rem; font-weight: 700; font-stretch: 100%; font-variation-settings: normal; line-height: 1.22; letter-spacing: -0.01em; text-wrap: balance; }
 .brassard { --reste: 536px; }
-.brassard img { --l: max(56vw, min(118cqw, 160cqh)); top: calc((100cqh - var(--l) * 0.612) / 2); left: 56%; }
+.brassard img { --h: 0.612; --l: max(56vw, min(118cqw, 160cqh)); top: calc((100cqh - var(--l) * var(--h)) / 2); object-position: 0 50%; }
 .chap__fort { font-size: 1.625rem; font-weight: 750; line-height: 1.1; letter-spacing: -0.025em; text-wrap: balance; }
 .jamais { margin: 52px calc(-1 * var(--marge)) 0; padding: 24px var(--marge) 26px; background: var(--nuit); color: var(--blanc-nuit); }
 .chap.jamais h2 { padding: 0; border: 0; }
@@ -161,13 +165,15 @@
 .jamais span:nth-child(2) { font-size: 19.55cqi; }
 .jamais span:nth-child(3) { margin-bottom: 0.16em; font-size: 24.5cqi; }
 
-/* ---------- Le mouvement : la maquette se pose, une fois (ses mots se lisent dès la première image) ---------- */
+/* ---------- Le mouvement, une fois : la maquette se pose (ses mots se lisent dès la première image), un bar de la rue s’allume ---------- */
 @media (prefers-reduced-motion: no-preference) {
   .maquette { animation: appuyer 0.55s var(--pose) 0.05s both; }
   .maquette__photo { animation: tourner 0.6s var(--pose) 0.05s both; }
   @media (max-width: 899px) { @container style(--gros: 0) { .maquette__photo { animation: none; } } }
+  .rue::before, .rue::after { animation: allumer 1.3s linear both; }
 }
 @keyframes appuyer { from { transform: translateY(-1.6%) scale(1.045) rotate(-1.6deg); } }
+@keyframes allumer { 0%, 38% { opacity: 1; } 43% { opacity: 0.25; } 50% { opacity: 0.8; } 100% { opacity: 0; } }
 @keyframes tourner { from { transform: translateY(-2.4%) scale(1.06) rotate(1deg); } }
 
 /* ---------- Un écran étroit : le menu prend deux rangs, l’en-tête prend sa place ---------- */
@@ -191,6 +197,7 @@
   .scene__bouton { min-height: 58px; padding: 10px 32px; font-size: 1.1875rem; }
   .carton .scene__phrase { font-size: 1.3125rem; }
   .document__chapeau { font-size: 1.75rem; }
+  .chap h2, .nappe h2 { font-size: min(3.25rem, 7vw); }
 
   .p-testeurs .scene__fixe { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); align-items: center; padding: 76px max(40px, calc((100vw - 1240px) / 2)) 0; }
   .maquette__photo { grid-area: 1 / 2; justify-self: center; align-self: auto; width: min(32vw, (100svh - 160px) * 0.53); margin: 14px 0 -34px; }
@@ -204,8 +211,7 @@
   .p-guide .titre__h { margin: 0; font-size: 11.6cqi; }
   .p-guide .titre__h span:nth-child(n) { margin: 0; font-size: inherit; }
   .p-guide .titre__h span:nth-child(-n+2) { display: inline; }
-  .rue { grid-area: 2 / 1 / 3 / 3; min-height: 230px; margin-top: 14px; }
-  .rue img { --l: max(52vw, min(108vw, 270cqh)); top: calc(var(--l) * -0.045); }
+  .rue { --h: 0.5; --l: max(52vw, min(108vw, 260cqh)); --haut: -0.035; --bx: 0.09; --bl: 0.235; --bh: 0.133; grid-area: 2 / 1 / 3 / 3; min-height: 230px; margin: 22px calc((100% - 100vw) / 2) 0; }
   .p-guide .scene__phrase { grid-area: 3 / 2; place-self: center end; width: 13.5em; margin: 0; padding: 0; }
   .p-guide .scene__mots { grid-area: 3 / 1; padding: 0; }
 
@@ -213,8 +219,8 @@
   :is(.p-choisir, .p-capitaines) .scene__fixe { justify-content: center; padding: 76px max(40px, calc((100vw - 1240px) / 2)) 36px; }
   :is(.p-choisir, .p-capitaines) :is(.titre, .scene__mots) { width: 46%; margin: 0; padding: 0; }
   :is(.p-choisir, .p-capitaines) .scene__mots { gap: 18px; padding-top: 26px; }
-  .accord, .brassard { position: absolute; inset: 88px max(0px, calc((100vw - 1400px) / 2)) 20px 50%; }
-  .accord img { --l: min(118cqw, 130cqh); left: 56%; }
+  .accord, .brassard { position: absolute; margin: 0; inset: 88px max(0px, calc((100vw - 1400px) / 2)) 20px 50%; }
+  .accord img { --l: min(118cqw, 130cqh); object-position: 0 50%; }
   .brassard img { --l: min(116cqw, 120cqh); }
   .titre__h small { margin-top: 18px; font-size: 1.625rem; }
 
@@ -249,4 +255,16 @@
   .affiche > span + span { font-size: 10.72cqi; }
   .affiche span[class] { display: inline; font-size: inherit; }
   .refus strong { font-size: min(2.75rem, 3.4vw); }
+}
+
+/* ---------- Le contraste élevé : l’encre ne se mélange plus au carton ---------- */
+@media (forced-colors: active) {
+  .maquette__encre, .maquette__version, .maquette__marque { mix-blend-mode: normal; }
+}
+/* ---------- L’imprimante ne peint pas les fonds : tout ce qui est blanc sur la nuit passe à l’encre ---------- */
+@media print {
+  .scene__fixe::after { content: none; }
+  .feuille + .nappe, .etapes .etape-nuit, .jamais { background: none; }
+  .feuille :is(.etape-nuit, .etape-nuit strong, .etape-nuit b, .jamais), .etapes .etape-nuit::before, .nappe :is(.nappe__reponse, .nappe__note, .affiche) { color: var(--nuit); }
+  .carte-poche, .feuille { break-inside: avoid-page; }
 }

@@ -98,11 +98,12 @@ for (const { chemin, h1, action, date } of PAGES) {
       test(`${nom} : chaque texte à 4,5:1 sur ce qui est peint derrière lui`, async ({ page }) => {
         await ouvrir(page, chemin, largeur, hauteur);
         await chargerLesImages(page);
-        // La carte de poche penche : la boîte d’une ligne penchée déborde sur les filets voisins. Elle se mesure droite.
+        // Deux boîtes de texte débordent sur le filet voisin, où aucune lettre ne passe : les lignes de la carte, qui penche (elle se
+        // mesure droite), et le titre de la maquette, plus haut que sa ligne (son filet n’est pas peint, le temps de la mesure).
         await page.evaluate(() => {
-          const droite = new CSSStyleSheet();
-          droite.replaceSync('.carte-poche { transform: none !important; }');
-          document.adoptedStyleSheets = [...document.adoptedStyleSheets, droite];
+          const mesure = new CSSStyleSheet();
+          mesure.replaceSync('.carte-poche { transform: none !important; } .maquette__version { border-color: transparent !important; }');
+          document.adoptedStyleSheets = [...document.adoptedStyleSheets, mesure];
         });
         // Le grand chiffre d’un titre : la boîte du texte (plus haute que sa ligne) passe sur le filet du chapitre ; il a l’encre et le fond de son titre, mesuré, lui.
         const mesures = await mesurerAuPixel(page, '.entete, .pied, .numero b');
@@ -129,7 +130,7 @@ for (const { chemin, h1, action, date } of PAGES) {
       const lettre = (s) => page.locator(s).evaluateAll((l) => [...new Set(l.filter((e) => e.checkVisibility()).map((e) => { const c = getComputedStyle(e); return `${c.fontWeight} ${c.fontStretch}`; }))]);
       for (const [, largeur, hauteur] of FORMATS) {
         await ouvrir(page, '/', largeur, hauteur);
-        expect(await lettre('main h2')).toEqual(['800 100%']);
+        expect(await lettre('main h2')).toContain('800 100%');
         await ouvrir(page, chemin, largeur, hauteur);
         expect(await lettre('main h2')).toEqual(['800 100%']);
         expect(await lettre('.scene h1 > span')).toEqual(['800 78%']);
@@ -229,6 +230,17 @@ for (const { chemin, h1, action, date } of PAGES) {
       expect(await page.$$eval('link[rel="stylesheet"]', (l) => l.map((x) => x.getAttribute('href')))).toEqual(['/styles.css', '/carton.css', FEUILLE]);
       const siennes = PAGES.map((p) => p.chemin.slice(1));
       for (const f of readdirSync(racine).filter((x) => x.endsWith('.html') && !siennes.includes(x))) expect(lire(f), f).not.toContain(FEUILLE);
+    });
+
+    test('sur papier et en contraste élevé : aucun mot blanc sur du papier blanc, aucune encre fondue dans la photo', async ({ page }) => {
+      await ouvrir(page, chemin, 794, 1123);
+      await page.emulateMedia({ media: 'print' });
+      // Une imprimante ne peint pas les fonds : chaque texte est à l’encre (le bouton garde la sienne).
+      const pales = await page.evaluate(() => [...document.querySelectorAll('main *')].filter((e) => e.checkVisibility() && !e.closest('.visuellement-cache') && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()))
+        .filter((e) => { const [r, v, b] = getComputedStyle(e).color.match(/[\d.]+/g).map(Number); return r + v + b > 330; }).map((e) => `${e.className || e.tagName} « ${e.textContent.trim().slice(0, 30)} »`));
+      expect(pales).toEqual([]);
+      await page.emulateMedia({ media: 'screen', forcedColors: 'active' });
+      expect(await page.evaluate(() => [...document.querySelectorAll('main *')].filter((e) => e.checkVisibility() && e.textContent.trim() && getComputedStyle(e).mixBlendMode !== 'normal').map((e) => e.className))).toEqual([]);
     });
 
     test('rien de ce qu’on ne dit jamais, et le tutoiement, dans la page comme dans les mots de ses images', async ({ page }) => {

@@ -311,46 +311,48 @@
       }
     },
     {
-      "nom": "le test Android : sa maquette, son grand titre et son action",
+      "nom": "le test Android : ce que dit la maquette",
+      "pages": [
+        "testeurs-android.html"
+      ],
+      "fermee": "<p class=\"maquette__version\">Version de test</p>",
+      "ouverte": {
+        "android": "<p class=\"maquette__version\">Ouverte au public</p>",
+        "les deux": "<p class=\"maquette__version\">Ouverte au public</p>"
+      }
+    },
+    {
+      "nom": "le test Android : son grand titre et son action",
       "pages": [
         "testeurs-android.html"
       ],
       "bloc": "testeurs-scene",
       "fermee": [
-        "<div class=\"maquette\">",
-        "<div class=\"maquette__photo\"><picture><source srcset=\"/img/carton/telephone.avif\" type=\"image/avif\"><img src=\"/img/carton/telephone.webp\" width=\"532\" height=\"980\" alt=\"Un téléphone découpé dans du carton, une maquette : cinq épaisseurs collées, et un écran où la page s’imprime.\" fetchpriority=\"high\"></picture><p class=\"maquette__version\">Version de test</p></div>",
         "<div class=\"maquette__ecran\">",
         "<div class=\"maquette__encre\">",
         "<h1 class=\"titre__h\"><span>Deviens</span> <span>testeur</span> <span>Android</span></h1>",
         "<p class=\"scene__phrase\">Tu te sers de Baromatch avant son ouverture au public. Rien n’est payé.</p>",
         "</div>",
         "<a class=\"scene__bouton\" href=\"#inscription\">M’inscrire au test</a>",
-        "</div>",
         "</div>"
       ],
       "ouverte": {
         "android": [
-          "<div class=\"maquette\">",
-          "<div class=\"maquette__photo\"><picture><source srcset=\"/img/carton/telephone.avif\" type=\"image/avif\"><img src=\"/img/carton/telephone.webp\" width=\"532\" height=\"980\" alt=\"Un téléphone découpé dans du carton, une maquette : cinq épaisseurs collées, et un écran où la page s’imprime.\" fetchpriority=\"high\"></picture><p class=\"maquette__version\">Ouverte au public</p></div>",
           "<div class=\"maquette__ecran\">",
           "<div class=\"maquette__encre\">",
           "<h1 class=\"titre__h\"><span>Le test</span> <span>Android</span> <span>est fini</span></h1>",
           "<p class=\"scene__phrase\">L’appli est maintenant ouverte au public. Elle est gratuite.</p>",
           "</div>",
           "<div class=\"magasins magasins--ambre\">{boutons:scene__bouton}</div>",
-          "</div>",
           "</div>"
         ],
         "les deux": [
-          "<div class=\"maquette\">",
-          "<div class=\"maquette__photo\"><picture><source srcset=\"/img/carton/telephone.avif\" type=\"image/avif\"><img src=\"/img/carton/telephone.webp\" width=\"532\" height=\"980\" alt=\"Un téléphone découpé dans du carton, une maquette : cinq épaisseurs collées, et un écran où la page s’imprime.\" fetchpriority=\"high\"></picture><p class=\"maquette__version\">Ouverte au public</p></div>",
           "<div class=\"maquette__ecran\">",
           "<div class=\"maquette__encre\">",
           "<h1 class=\"titre__h\"><span>Le test</span> <span>Android</span> <span>est fini</span></h1>",
           "<p class=\"scene__phrase\">L’appli est maintenant ouverte au public. Elle est gratuite.</p>",
           "</div>",
           "<div class=\"magasins magasins--ambre\">{boutons:scene__bouton}</div>",
-          "</div>",
           "</div>"
         ]
       }
@@ -466,17 +468,6 @@
         "les deux": [
           "<p>Pour qu’on efface tes données et qu’on te retire du test, écris à <a href=\"mailto:contact@baromatch.fr\">contact@<wbr>baromatch.fr</a> depuis l’adresse inscrite.</p>"
         ]
-      }
-    },
-    {
-      "nom": "le test Android : le fil d’Ariane, tel qu’il se lit",
-      "pages": [
-        "testeurs-android.html"
-      ],
-      "fermee": "<li aria-current=\"page\">Deviens testeur Android</li>",
-      "ouverte": {
-        "android": "<li aria-current=\"page\">Le test Android est fini</li>",
-        "les deux": "<li aria-current=\"page\">Le test Android est fini</li>"
       }
     },
     {

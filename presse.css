@@ -33,7 +33,7 @@
 .kit a span { --x: -50%; position: absolute; left: 50%; bottom: -13px; padding: 5px 9px 6px; border-radius: 2px; background: var(--carton); box-shadow: 0 1px 0 #D2C5A8, 0 2px 0 var(--tranche), 0 8px 14px rgba(0, 0, 0, 0.6); color: var(--nuit); font-size: 0.9375rem; font-weight: 750; line-height: 1.1; white-space: nowrap; opacity: 0; transform: translate(var(--x), 6px); }
 .kit a:is(:hover, :active, :focus-visible) span { opacity: 1; transform: translate(var(--x), 0); }
 .kit__logo { left: 4.9%; top: 8.3%; width: 46.7%; height: 26.8%; }
-.kit__ecrans { left: 53.8%; top: 9.6%; width: 19.3%; height: 44.9%; }
+.kit__ecrans { left: 53.8%; top: 9.6%; width: 19.4%; height: 40.3%; }
 .kit__film { left: 75.4%; top: 10.3%; width: 19.6%; height: 31.7%; }
 .kit__fiche { left: 4.9%; top: 35.8%; width: 39%; height: 53.2%; }
 .kit .kit__couleurs { left: 48.8%; top: 36.3%; width: 9.2%; height: 28.6%; transform: translateX(-50%); }
@@ -215,7 +215,7 @@
 @media (min-aspect-ratio: 11/20) {
   .kit { --forme: 1600 / 1000; --zone: 0.446; --dessus: 0.072; }
   .kit__logo { left: 39.4%; top: 11.8%; width: 36.4%; height: 34.2%; }
-  .kit__ecrans { left: 78%; top: 13.4%; width: 14.9%; height: 57.4%; }
+  .kit__ecrans { left: 77.9%; top: 13.4%; width: 15.2%; height: 51.7%; }
   .kit__film { left: 62.2%; top: 48.4%; width: 13.2%; height: 34.6%; }
   .kit__fiche { left: 7%; top: 13.6%; width: 30.3%; height: 68.4%; }
   .kit .kit__couleurs { left: 85.3%; top: 77.1%; width: 15.1%; height: 11.4%; transform: translate(-50%, -50%); }

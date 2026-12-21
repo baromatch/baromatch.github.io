@@ -20,10 +20,11 @@ const PAGE = '/presse.html';
 const AMBRE = 'rgb(255, 177, 61)';
 const normaliser = (texte) => texte.replace(/[\s  ]+/g, ' ').trim();
 
-// Où est chaque objet dans les deux photos du kit, en part de la photo (x, y, largeur, hauteur), relevé par le rendu.
+// Où est chaque objet dans les deux photos du kit, en part de la photo (x, y, largeur, hauteur), relevé par le rendu. Le téléphone
+// avec « Écran de démonstration », posée au bord de son cadre : seule, sous lui, elle se lisait comme le titre des couleurs.
 const OBJETS = {
-  'kit': { fiche: [4.95, 35.8, 38.89, 53.13], logos: [4.66, 8.28, 46.98, 26.7], ecrans: [53.89, 9.61, 19.12, 39.41], film: [75.45, 10.29, 19.53, 31.53], couleurs: [45.9, 36.35, 5.83, 28.39], texte: [55.62, 56.1, 32.92, 33.22] },
-  'kit-large': { fiche: [6.96, 13.56, 30.29, 68.28], logos: [39.21, 11.7, 36.67, 34.22], ecrans: [77.92, 13.37, 14.95, 50.59], film: [62.19, 48.36, 13.1, 34.67], couleurs: [77.82, 71.38, 15.0, 11.26], texte: [39.59, 47.4, 21.04, 35.27] },
+  'kit': { fiche: [4.95, 35.8, 38.89, 53.13], logos: [4.66, 8.28, 46.98, 26.7], ecrans: [53.88, 9.61, 19.22, 40.12], film: [75.45, 10.29, 19.53, 31.53], couleurs: [45.9, 36.35, 5.83, 28.39], texte: [55.62, 56.1, 32.92, 33.22] },
+  'kit-large': { fiche: [6.96, 13.56, 30.29, 68.28], logos: [39.21, 11.7, 36.67, 34.22], ecrans: [77.92, 13.37, 15.08, 51.57], film: [62.19, 48.36, 13.1, 34.67], couleurs: [77.82, 71.38, 15.0, 11.26], texte: [39.59, 47.4, 21.04, 35.27] },
 };
 const PARTIES = ['#fiche', '#logos', '#ecrans', '#film', '#couleurs', '#texte'];
 

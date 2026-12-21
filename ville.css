@@ -91,7 +91,7 @@
 @media (prefers-reduced-motion: no-preference) {
   /* La feuille passe devant la scène : son objet s’éteint avant de dépasser derrière elle */
   @supports (animation-timeline: view()) {
-    @media (min-width: 900px) { .scene__fixe > :is(.objet, .cartons) { animation: s-eteindre linear both; animation-timeline: --scene; animation-range: exit 16% exit 48%; } }
+    @media (min-width: 900px) { .scene__fixe > :is(.objet, .cartons) { animation: s-eteindre linear both; animation-timeline: --scene; animation-range: exit 22% exit 42%; } }
   }
 }
 @keyframes s-eteindre { to { opacity: 0; } }

@@ -57,7 +57,7 @@
 }
 @media (min-width: 900px) {
   .carton.p-paris { --lampe: 73% 45%; }
-  .p-paris .titre__h { --haut: min(13svh, 7.5vw); }
+  .p-paris .titre__h { --haut: min(13svh, 7.2vw); }
   .p-paris .scene__fixe > .objet { justify-self: end; width: min(56vw, 88svh, 60vw - var(--bord) + 60px); margin: 0 6px 0 0; }
   .ville__pieces .dit--invite { font-size: 24px; }
 }

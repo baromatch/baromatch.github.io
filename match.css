@@ -1,16 +1,14 @@
-/* La page d’un match (generateur/match.mjs), après carton.css, programme.css et deux-encres.css. */
-/* La scène : l’affiche, le sous-bock sur son coin, les mots */
+/* La page d’un match (generateur/match.mjs) : la scène */
 .plateau { --p: clamp(216px, (100svh - var(--tete) - 233px) / 1.14, 82vw); position: relative; display: block; padding-top: 14px; }
 .plateau > .belle { width: var(--p); transform: rotate(-2.4deg); }
 .plateau__sb { --sb: min(33vw, 150px); position: absolute; top: 0; left: min(var(--gouttiere) + var(--p) - var(--sb) * 0.28, 100% - var(--sb) - 3px); width: var(--sb); }
 .p-match .scene__mots { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding-top: 22px; }
 .p-match .scene__mots > :not(.scene__bouton, .scene__envoyer) { flex: 1 0 100%; max-width: 100%; }
-/* Envoyer la page au groupe : à côté du bouton, sous le pouce */
 .scene__envoyer { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; color: var(--blanc-nuit); font-size: 1rem; font-weight: 700; line-height: 1.2; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .scene__envoyer:hover { color: var(--blanc-nuit); text-decoration-thickness: 3px; }
 @media screen { .p-match .scene__quand { font-size: 1.1875rem; font-stretch: 82%; letter-spacing: 0; text-wrap: balance; } }
 @media (max-width: 411.98px) { .p-match .scene__mots { column-gap: 16px; } .p-match .scene__bouton { padding-inline: 24px; } }
-/* Sous 390 px : le jour et l’heure tiennent sur une ligne, le bouton au premier écran */
+/* Le bouton au premier écran */
 @media screen and (max-width: 389.98px) {
   .plateau { --p: clamp(216px, (100svh - var(--tete) - 244px) / 1.14, 82vw); }
   .p-match .scene__quand { font-size: 1.0625rem; }
@@ -31,9 +29,9 @@
   .scene--match :is(.plaque, .croisee, .croisee > svg) { transition: transform 0.9s var(--sortie-douce); }
 }
 .belle--barree .tirage { filter: grayscale(0.55) brightness(0.72); }
-/* Reporté, annulé : une bande de papier */
+/* Reporté, annulé */
 .barre { position: absolute; z-index: 1; left: 0; top: calc(14px + var(--p) * 0.57); width: calc(var(--p) + 22px); margin-left: 5px; padding: 0.14em 0 0.2em; background: #FAF7F1; color: #14151F; font-size: calc(var(--p) * 0.17); font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 1; letter-spacing: -0.01em; text-align: center; box-shadow: 3px 7px 12px rgba(0, 0, 0, 0.5); transform: translateY(-50%) rotate(-9deg); }
-/* Joué : le sous-bock daté, la petite affiche du suivant */
+/* Joué */
 .scene--souvenir .titre__h .aj { --haut: min(12svh, 7rem); }
 .scene--souvenir .plateau { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 0; padding-top: 10px; }
 .plateau__souvenir { grid-area: 1 / 1 / 2 / 3; width: clamp(190px, 100svh - 500px, 74vw); margin-left: -8px; }
@@ -84,14 +82,13 @@ a.plateau__suivant:hover { color: var(--blanc-nuit); text-decoration: underline;
 .reperage figcaption { margin-top: 14px; font-size: 1.1875rem; font-weight: 750; line-height: 1.25; letter-spacing: -0.01em; text-wrap: balance; }
 .reperage figcaption span { display: block; margin-bottom: 4px; color: rgba(247, 247, 249, 0.8); font-size: 0.9375rem; font-weight: 500; letter-spacing: 0; }
 .les-bars { padding-top: 20px; }
-/* Les prochains matchs, leur petite affiche */
+/* Les prochains matchs */
 .mur { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 18px; margin: 22px 0 26px; padding: 0; list-style: none; }
 .mur a { display: grid; gap: 12px; text-decoration: none; }
 .mur__quand { font-size: 0.9375rem; font-weight: 750; line-height: 1.25; }
 .mur__quand span { display: block; color: var(--texte-doux); font-weight: 500; }
 .mur a:hover .mur__quand time { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .prochains .regarder-agenda__clubs { border-bottom: 0; }
-/* L’encre d’un sous-bock daté, ou de deux clubs sans disque ; sa bande */
 .encre .sb__date { font-size: 21px; }
 .encre .sb__heure--seule { font-size: 34px; font-stretch: 84%; }
 .encre .sb__club { fill: #14151F; font-size: 16.5px; font-weight: 800; font-stretch: 88%; letter-spacing: -0.2px; }
@@ -126,7 +123,8 @@ a.plateau__suivant:hover { color: var(--blanc-nuit); text-decoration: underline;
   .feuille__large ~ .feuille__page { margin-top: 64px; border-top: 4px solid var(--nuit); }
   .le-match { padding-top: 30px; }
   .feuille__page > .chap:first-child { padding-top: 26px; }
-  .feuille__page > .chap:first-child h2 { padding-top: 0; border-top: 0; }
+  .feuille__page > .chap:first-child :is(h2, .regarder-attente--bloc:first-child > #titre-attente) { padding-top: 0; border-top: 0; }
+  .chap > .regarder-attente--bloc:first-child { margin-top: 0; }
   .soir { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 30px; }
   .soir li, .soir .soir__envoi { grid-template: auto auto 1fr / minmax(0, 1fr); align-items: end; margin: 0; padding: 26px 24px 28px; border: 0; border-top: 1.5px solid var(--nuit); }
   .soir li:first-child { padding-left: 0; }
@@ -155,12 +153,12 @@ a.plateau__suivant:hover { color: var(--blanc-nuit); text-decoration: underline;
   .feuille__large > .sommaire { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); column-gap: 40px; margin-top: 56px; }
 }
 @media (forced-colors: active) { .barre { border: 2px solid CanvasText; } }
-/* En anglais, « pm » suit l’heure, en petit ; au coup d’envoi, les chiffres lui laissent sa place à côté de l’éclipse. */
+/* « pm », en petit */
 .soir__h small { font-size: 0.42em; letter-spacing: -0.01em; }
 .soir__h:has(small) { white-space: nowrap; }
 .soir__envoi .soir__h:has(small) { font-size: min(22.5vw, 8rem); }
 @media (min-width: 900px) { .soir__envoi .soir__h:has(small) { font-size: 6rem; } }
-/* « Imprimer l’affiche de ce match » (partage.js) : elle seule, sur une feuille A4 ou A3, « Ici. », le jour, une ligne pour le nom du bar */
+/* Imprimer l’affiche seule (partage.js) */
 @media (scripting: none) { [data-imprimer] { display: none; } }
 @page affiche { margin: 10mm; }
 @media print {

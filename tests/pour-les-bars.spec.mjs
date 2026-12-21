@@ -1320,7 +1320,7 @@ test.describe('le mouvement', () => {
     // Le bouton est écrit (un triangle seul ne dit pas ce qu’il fait) ; la ligne au-dessus dit d’essayer.
     await expect(jouer).toHaveAccessibleName('Rejouer la soirée');
     await expect(jouer).toHaveText('Rejouer la soirée');
-    await expect(page.locator('.salle-soir__essai')).toHaveText('Essaie : change tes places, ou rejoue la soirée.');
+    await expect(page.locator('.salle-soir__essai')).toHaveText('Essaie : choisis ta salle, ouvre tes places, rejoue la soirée.');
     await expect(page.locator('#salle-reponse')).toHaveText('Les 45 autres restent à toi.');
     // Chaque heure affichée, dans l’ordre, depuis le toucher.
     await page.evaluate(() => {
@@ -1417,6 +1417,87 @@ test.describe('le mouvement', () => {
     expect(await mots(page), 'à 10 places, plus personne n’est attendu à 21:30 : le mot passe au singulier').toEqual(['arrivés', 'attendu']);
   });
 
+  // 22 décembre 2026 : « j’ai 45 places, un comptoir et un coin sous l’écran ; ça, c’est une cantine, pas mon bar » (un juré). La salle
+  // prend trois tailles, avec les mêmes tabourets : la même photo, deux rangs de tables en moins ou en plus. Les chiffres suivent.
+  const TAILLES = {
+    40: { heure: '21:00', dit: '19 dans le bar à 21:00. 10 arrivés avec Baromatch, 9 sans réservation, 3 encore attendus.', chiffres: ['19', '10', '9', '3'], volets: '19', ouverte: '17:00 Tu ouvres 15 places sur Baromatch. Les 25 autres restent à toi.', etats: { a: 10, g: 3, e: 2, s: 9, l: 16 } },
+    120: { heure: '21:00', dit: '60 dans le bar à 21:00. 33 arrivés avec Baromatch, 27 sans réservation, 10 encore attendus.', chiffres: ['60', '33', '27', '10'], volets: '60', ouverte: '17:00 Tu ouvres 50 places sur Baromatch. Les 70 autres restent à toi.', etats: { a: 33, g: 10, e: 7, s: 27, l: 43 } },
+  };
+  for (const [largeur, hauteur] of [[390, 844], [1440, 900]]) {
+    test(`à ${largeur} px, la salle prend trois tailles, 40, 80 et 120 places : chaque place sur son tabouret, les chiffres justes, et la page ne bouge pas`, async ({ page }) => {
+      await page.setViewportSize({ width: largeur, height: hauteur });
+      await page.goto(PAGE);
+      await pret(page);
+      await page.waitForFunction(laPoliceEstLa);
+      await page.locator('.salle').scrollIntoViewIfNeeded();
+      await expect.poll(() => page.locator('.salle img').evaluateAll((l) => l.length === 2 && l.every((i) => i.complete && i.naturalWidth > 0))).toBe(true);
+      const boutons = page.locator('[data-taille]');
+      await expect(boutons).toHaveText(['40 places', '80 places', '120 places']);
+      expect(await boutons.evaluateAll((l) => l.map((b) => b.getAttribute('aria-pressed')))).toEqual(['false', 'true', 'false']);
+      for (const b of await boutons.all()) expect((await b.boundingBox()).height, 'on le touche du pouce').toBeGreaterThanOrEqual(44);
+      // Où sont les places, comptées depuis les bords de la photo (en largeurs de photo) : le haut de la photo pour les deux premiers rangs, le
+      // bas pour les deux derniers. À 80 places, une seule photo ; à 40 et 120, les deux morceaux ; les distances doivent être les mêmes.
+      const relever = () => page.evaluate(() => {
+        const r = (e) => e.getBoundingClientRect();
+        const [haut, bas] = [...document.querySelectorAll('.salle img')].map(r);
+        const petite = document.querySelector('.salle').dataset.places !== '80';
+        const pied = petite ? bas : haut;
+        // Le centre d’une place, et sa taille posée (sans l’échelle d’une place vide, ni son mouvement).
+        const places = [...document.querySelectorAll('.salle__tables i')].map((i) => { const b = r(i); return [b.left + b.width / 2, b.top + b.height / 2, parseFloat(getComputedStyle(i).width)]; });
+        const l = haut.width;
+        const page = r(document.documentElement);
+        const boites = ['.salle', '.salle-soir__legende', '.tailles', '.heures', '#outils'].map((s) => { const b = r(document.querySelector(s)); return [b.left, b.top - page.top, b.width, b.height].map(Math.round); });
+        return {
+          boites,
+          debut: places.slice(0, 40).map(([x, y, d]) => [(x - haut.left) / l, (y - haut.top) / l, d / l]),
+          fin: places.slice(-40).map(([x, y, d]) => [(x - pied.left) / l, (pied.bottom - y) / l, d / l]),
+          // Les deux morceaux se recouvrent (le fondu), et tiennent dans le cadre.
+          raccord: petite ? haut.bottom - bas.top : null,
+          dedans: haut.top >= r(document.querySelector('.salle')).top - 1 && pied.bottom <= r(document.querySelector('.salle')).bottom + 1,
+        };
+      });
+      const a80 = await relever();
+      const proches = (lu, attendu, quoi) => lu.forEach((p, k) => p.forEach((v, n) => expect(Math.abs(v - attendu[k][n]), `${quoi}, place ${k}, ${['x', 'y', 'taille'][n]}`).toBeLessThanOrEqual(0.004)));
+      for (const taille of [40, 120, 80]) {
+        await page.locator(`[data-taille="${taille}"]`).click();
+        await expect(page.locator('.salle__tables i')).toHaveCount(taille);
+        expect(await salle(page), `${taille} places`).toEqual(TAILLES[taille] ?? A_21_H);
+        await expect(page.locator('#salle-quota')).toHaveText(`${{ 40: 15, 80: 35, 120: 50 }[taille]} places sur Baromatch`);
+        expect(await boutons.evaluateAll((l) => l.map((b) => [b.dataset.taille, b.getAttribute('aria-pressed')]))).toEqual(['40', '80', '120'].map((t) => [t, String(t === String(taille))]));
+        const lu = await relever();
+        proches(lu.debut, a80.debut, `${taille} places, les premiers rangs`);
+        proches(lu.fin, a80.fin, `${taille} places, les derniers rangs`);
+        expect(lu.dedans, `${taille} places : la salle tient dans son cadre`).toBe(true);
+        if (lu.raccord !== null) expect(lu.raccord, 'les deux morceaux se fondent').toBeGreaterThan(5);
+        expect(lu.boites, `${taille} places : rien ne bouge autour`).toEqual(a80.boites);
+      }
+    });
+  }
+
+  test('dans une salle de 40 places, la soirée se joue aussi, et les places en ligne vont de 10 à 30 ; dans une de 120, jusqu’à 90', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(PAGE);
+    await pret(page);
+    const plus = page.getByRole('button', { name: '5 places en ligne de plus' });
+    const moins = page.getByRole('button', { name: '5 places en ligne de moins' });
+    await page.getByRole('group', { name: 'La taille de ta salle' }).getByRole('button', { name: '40 places' }).press('Enter');
+    await page.locator('#salle-jouer').click();
+    await expect.poll(async () => (await salle(page)).heure, { timeout: 15_000 }).toBe('21:30');
+    const fin = await salle(page);
+    expect(fin.dit).toBe('20 dans le bar à 21:30. 11 arrivés avec Baromatch, 9 sans réservation, 0 encore attendu.');
+    expect(Object.values(fin.etats).reduce((a, b) => a + b, 0)).toBe(40);
+    for (let i = 0; i < 5; i += 1) await plus.click();
+    await expect(page.locator('#salle-quota')).toHaveText('30 places sur Baromatch');
+    await expect(page.locator('#salle-reponse')).toHaveText('Les 10 autres restent à toi.');
+    for (let i = 0; i < 6; i += 1) await moins.click();
+    await expect(page.locator('#salle-quota')).toHaveText('10 places sur Baromatch');
+    await page.locator('[data-taille="120"]').click();
+    for (let i = 0; i < 10; i += 1) await plus.click();
+    await expect(page.locator('#salle-quota')).toHaveText('90 places sur Baromatch');
+    await expect(page.locator('#salle-reponse')).toHaveText('Les 30 autres restent à toi.');
+    expect(Object.values((await salle(page)).etats).reduce((a, b) => a + b, 0)).toBe(120);
+  });
+
   test('en mouvement réduit, et sans JavaScript, la salle est à 21:00 d’emblée ; sans mouvement, « Rejouer » avance d’un moment à l’autre, d’un coup', async ({ browser, baseURL }) => {
     for (const options of [{ reducedMotion: 'reduce' }, { javaScriptEnabled: false }]) {
       const contexte = await browser.newContext({ baseURL, ...options });
@@ -1426,16 +1507,16 @@ test.describe('le mouvement', () => {
         expect(await salle(page), JSON.stringify(options)).toEqual(A_21_H);
         // Sans script, les boutons sont dans le HTML, inactifs : rien ne les branche. La page n’invite donc pas à les essayer : ni la
         // ligne « Essaie », ni eux, ne se montrent.
-        await expect(page.locator('.salle-soir__commandes button:not([disabled])')).toHaveCount(0);
-        await expect(page.locator('.salle-soir__commandes')).toBeHidden();
-        await expect(page.locator('.salle-soir__essai')).toBeHidden();
+        await expect(page.locator('.salle-soir__reglages button')).toHaveCount(6);
+        await expect(page.locator('.salle-soir__reglages button:not([disabled])')).toHaveCount(0);
+        for (const quoi of ['.salle-soir__commandes', '.tailles', '.salle-soir__essai']) await expect(page.locator(quoi)).toBeHidden();
         await expect(page.locator('.salle-soir__legende')).toBeVisible();
         await contexte.close();
         continue;
       }
       await pret(page);
       expect(await salle(page), JSON.stringify(options)).toEqual(A_21_H);
-      await expect(page.locator('.salle-soir__commandes [disabled]')).toHaveCount(0);
+      await expect(page.locator('.salle-soir__reglages [disabled]')).toHaveCount(0);
       // Les places changent sans mouvement, la devanture au-dessus du formulaire s’allume d’un coup.
       expect(await page.locator('.salle i').first().evaluate((i) => getComputedStyle(i).transitionDuration)).toBe('0s');
       expect(await page.locator('.devanture__allumee').evaluate((i) => getComputedStyle(i).transitionDuration)).toBe('0s');

@@ -204,6 +204,7 @@
 
 /* Le point ambre de « Me prévenir » s’efface ici : le seul ambre de la page est « Écrire pour la presse ». */
 .entete__attente::before { display: none; }
+.p-presse .entete__attente { min-width: 6.8em; }
 
 /* Un très petit écran : le bouton d’abord, puis la phrase, sous lui. */
 @media (max-width: 359.98px) { .presse__fait { order: 1; } .presse__adresse { display: inline; white-space: normal; } }

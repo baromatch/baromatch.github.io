@@ -14,7 +14,7 @@
 .affiche > a { position: relative; color: inherit; text-decoration: none; transition: transform 0.24s var(--pose); }
 .affiche > a:is(:hover, :focus-visible) { transform: rotate(calc(var(--a, 0deg) * 0.4)) translateY(-1.5%); }
 /* Commencé : l’affiche garde ses couleurs, un autocollant le dit */
-.affiche__pastille, .scene--soir.eclipse .affiche + .affiche > a::before { position: absolute; inset: var(--ou, -7% -8% auto auto); z-index: 2; display: grid; place-items: center; width: var(--pa); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(70% 60% at 32% 18%, #FFFDF6, #F6EEDD 78%); box-shadow: inset 0 0 0 3px #F6EEDD, inset 0 0 0 4.5px rgba(20, 21, 31, 0.8), 0 1px 0 #D2C5A8, 0 4px 9px rgba(12, 7, 2, 0.6); color: var(--nuit); font-size: calc(var(--pa) * 0.2); font-weight: 800; font-stretch: 78%; line-height: 1; letter-spacing: -0.01em; transform: rotate(-9deg); }
+.affiche__pastille, .scene--soir.eclipse .affiche + .affiche > a::before { position: absolute; inset: var(--ou, -7% -8% auto auto); z-index: 2; display: grid; place-items: center; width: var(--pa); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(70% 60% at 32% 18%, #FFFDF6, #F6EEDD 78%); box-shadow: inset 0 0 0 2px #F6EEDD, inset 0 0 0 3.2px rgba(20, 21, 31, 0.75), 0 1px 0 #D2C5A8, 0 4px 9px rgba(12, 7, 2, 0.6); color: var(--nuit); font-size: calc(var(--pa) * 0.2); font-weight: 800; font-stretch: 75%; line-height: 1; letter-spacing: -0.01em; transform: rotate(-9deg); }
 .scene--soir.eclipse .affiche + .affiche > a::before { content: "Commencé"; }
 .scene--soir.eclipse .reste .reste__mots { font-size: 15.5cqi; line-height: 1.05; }
 .p-soir .eclipse .belle { --k: 0.27; }
@@ -121,9 +121,12 @@
 .villes li:first-child a { font-size: min(4.25rem, 23vw); line-height: 0.92; }
 .villes a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
 .villes small { color: var(--texte-doux); font-size: 1rem; font-weight: 600; font-stretch: 100%; letter-spacing: 0; }
+/* Texte agrandi */
+.scene--soir { container-type: inline-size; }
+@container (max-width: 17rem) { .p-soir .scene__mots { grid-template-columns: minmax(0, 1fr); } }
 @media (max-height: 740px) and (max-width: 899.98px) {
   .p-soir { --pris: calc(var(--tete) + 283px); --titre: 27svh; }
-  .p-soir .scene__fixe:has(.scene__suivant) { --pris: calc(var(--tete) + 350px); }
+  .p-soir .scene__fixe:has(.scene__suivant) { --pris: calc(var(--tete) + 322px); }
   .p-soir .scene__fixe:has(.scene__suivant) .table { --t: clamp(150px, 100svh - var(--pris) - 24px, 460px); }
   .scene__suivant { margin: 0; font-size: 0.9375rem; line-height: 1.22; }
   .scene__mini { width: 44px; }
@@ -133,7 +136,7 @@
   .p-soir .scene__phrase { font-size: 1rem; line-height: 1.26; }
   .p-soir .scene__bouton { min-height: 48px; margin-top: 3px; }
   .p-soir .scene__fixe { padding-bottom: 12px; }
-  .p-soir .table { --pa: 66px; }
+  .p-soir .table { --pa: 61px; }
   .p-soir .table:is(.table--3, .table--4) { --pa: 58px; }
   .table:not(.table--1) li:nth-child(even) { --ou: -15% -31% auto auto; }
   .table:not(.table--1) li:nth-child(odd):not(:has(.reste)) { --ou: auto auto -8% -31%; }

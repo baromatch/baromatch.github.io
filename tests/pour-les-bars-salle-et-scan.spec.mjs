@@ -140,7 +140,7 @@ test.describe('la salle, vue d’en haut', () => {
       test(`${nom}, à ${largeur} × ${hauteur} : 80 places rondes, chacune sur son tabouret, aucune ne sort ni n’en couvre une autre`, async ({ page }) => {
         await ouvrir(page, page_, largeur, hauteur);
         await page.locator('.salle').scrollIntoViewIfNeeded();
-        await expect.poll(() => page.locator('.salle img').evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
+        await expect.poll(() => page.locator('.salle img').first().evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
         await page.waitForTimeout(600);
         const lu = await page.evaluate(() => {
           const boite = document.querySelector('.salle').getBoundingClientRect();

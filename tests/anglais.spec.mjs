@@ -322,7 +322,9 @@ test.describe('le scénario : de vrais bars à Paris et à Lyon', () => {
     const p = pageDe(autre, '/en/matches/psg-barca-2026-10-24/');
     expect(p.contenu).toContain('<a class="capsule" href="https://play.google.com/store/apps/details?id=fr.baromatch.app">Get the app · Android</a>');
     expect(p.contenu).toContain('Good to know: the Baromatch app works in English as well as French, on Android.');
-    expect(sceneDe(p)).toContain('<a class="scene__bouton" href="https://play.google.com/store/apps/details?id=fr.baromatch.app">Get the app</a>\n<p class="scene__etat">Free, on Android</p>');
+    // Le bouton ambre, puis l’envoi à un ami (dans les mots de la page), puis où en est l’appli.
+    const message = encodeURIComponent('Where are we watching it? PSG v Barcelona, Saturday 24 October at 9:00 pm. https://baromatch.fr/en/matches/psg-barca-2026-10-24/').replaceAll("'", '%27');
+    expect(sceneDe(p)).toContain(`<a class="scene__bouton" href="https://play.google.com/store/apps/details?id=fr.baromatch.app">Get the app</a>\n<a class="scene__envoyer" href="https://wa.me/?text=${message}" rel="noopener">Send on WhatsApp</a>\n<p class="scene__etat">Free, on Android</p>`);
     expect(p.contenu).not.toContain('name="email"');
     expect(p.contenu).not.toContain('When the app opens');
   });
@@ -357,7 +359,7 @@ test.describe('d’autres jours', () => {
     for (const p of en.filter((q) => q.chemin !== '/en/')) expect(`${p.titre} ${h1De(p)}`, p.chemin).not.toMatch(/where to watch|\bbars?\b/i);
     // The bars’ line: what is true before the app opens, and a link straight to the English page for bars (since 21 December 2026: it
     // said « The page for bars is in French. » and sent a pub owner to the French form, while /en/for-bars/ exists).
-    expect(pl.contenu).toContain('<a href="/en/for-bars/"><small>Showing this match in your bar?</small> Add it for free</a>');
+    expect(pl.contenu).toContain('<h3>Run a bar in Paris?</h3>\n<ul class="sommaire">\n<li class="regarder-suite"><a href="/en/for-bars/">Add it for free</a></li>');
     for (const p of en.filter((q) => q.type === 'guide-en')) expect(p.contenu, p.chemin).toContain('<a href="/en/for-bars/#proposer"><small>Run a bar in Paris?</small> Suggest your bar</a>');
     // Aucun lien vers une page en français sans le dire (hreflang="fr") ; l’en-tête et le pied ont leur vérification, plus haut.
     for (const p of en) {

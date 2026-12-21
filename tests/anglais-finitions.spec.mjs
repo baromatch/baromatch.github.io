@@ -29,19 +29,26 @@ test('le nombre de bars à l’anglaise : « 2 bars in Paris », « 1 bar in Par
   for (const p of site.pages.filter((x) => x.langue === 'en')) expect(p.contenu, p.chemin).not.toMatch(/\d Paris bars?\b/);
 });
 
-test('sous la liste d’attente en anglais : qui, pourquoi, quoi, Formspree (USA), combien de temps, tes droits, le contact', () => {
+test('sous la liste d’attente en anglais : chez qui part l’inscription, puis, dans un pli, qui, pourquoi, quoi, combien de temps, tes droits, le contact', () => {
   const confidentialite = readFileSync(path.join(racine, 'confidentialite.html'), 'utf8');
   const contact = confidentialite.split('id="liste-attente"')[1].match(/mailto:([^"]+)"/)[1];
-  for (const chemin of ['/en/', '/en/matches/psg-barca-2026-10-24/']) {
+  const lire = (html) => html.replace(/<[^>]+>/g, '').replace(/[\s ]+/g, ' ');
+  for (const chemin of ['/en/', '/en/premier-league/', '/en/matches/psg-barca-2026-10-24/']) {
     const html = pageDe(chemin).contenu;
-    const bloc = html.match(/<ul class="attente__vie-privee">[\s\S]*?<\/ul>/)?.[0];
-    expect(bloc, chemin).toBeTruthy();
-    const texte = bloc.replace(/<[^>]+>/g, '').replace(/[\s ]+/g, ' ');
-    for (const attendu of ['Who: Baromatch', 'Why: to email you when the app opens in Paris', 'What: your email address', 'Formspree', 'USA', 'until the app launches in Paris, then 12 months at most', contact]) {
-      expect(texte, `${chemin} : ${attendu}`).toContain(attendu);
+    // Sans rien ouvrir : quand on écrit, où lire ce qu’on garde, et Formspree, aux États-Unis, dit au lecteur d’écran sur le bouton.
+    const formulaire = html.match(/<form class="attente"[\s\S]*?<\/form>/)[0];
+    expect(lire(formulaire), chemin).toContain('We only write when Baromatch opens in Paris, and about early tests.');
+    expect(formulaire, chemin).toContain('href="/confidentialite.html#liste-attente" hreflang="fr"');
+    expect(formulaire, chemin).toContain('<button class="attente__bouton" type="submit" aria-describedby="attente-envoi">Notify me</button>');
+    expect(formulaire, chemin).toContain('<p class="attente__envoi" id="attente-envoi">Sign-ups go through Formspree, our provider in the USA, which then shows its own confirmation page.</p>');
+    // Le pli, juste après : un titre qui dit ce qu’il contient, et l’essentiel, en anglais.
+    const plis = [...html.split('</form>')[1].matchAll(/<details class="question attente__vie-privee">\n<summary>([^<]+)<\/summary>\n(<ul>[\s\S]*?<\/ul>)\n<\/details>/g)];
+    expect(plis, chemin).toHaveLength(1);
+    const [, titre, bloc] = plis[0];
+    expect(titre, chemin).toBe('Your data and your rights');
+    for (const attendu of ['Who: Baromatch', 'Why: to email you when the app opens in Paris', 'What: your email address', 'On what basis: your consent', 'Formspree', 'USA', 'until the app launches in Paris, then 12 months at most', 'Your rights: to see, correct or delete your data', 'CNIL', contact]) {
+      expect(lire(bloc), `${chemin} : ${attendu}`).toContain(attendu);
     }
     expect(bloc).toContain(`href="mailto:${contact}"`);
-    expect(html).toContain('href="/confidentialite.html#liste-attente" hreflang="fr"');
-    expect(html.split('<ul class="attente__vie-privee">')[0]).toContain('<form class="attente"');
   }
 });

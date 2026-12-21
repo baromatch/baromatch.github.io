@@ -29,7 +29,7 @@ export const TEXTES_QUARTIERS = JSON.parse(readFileSync(path.join(DOSSIER_GENERA
 // En dessous, la page d’un arrondissement est en noindex.
 export const BARS_POUR_L_INDEX = 2;
 // Les autres matchs de la semaine montrés sur la page, les premiers à venir : tous sont sur la semaine (/matchs/).
-export const MATCHS_MAX = 12;
+export const MATCHS_MAX = 6;
 // La semaine : sept jours de Paris à partir d’aujourd’hui, comme /matchs/.
 const JOURS = 7;
 

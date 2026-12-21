@@ -70,7 +70,7 @@ const sectionDe = (p, id) => {
 // Le texte d’un morceau de page, comme un lecteur d’écran le lit : les mots cachés à l’œil y sont, les dessins n’y sont pas.
 const lu = (html) => html.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/[\s\u00a0\u202f]+/g, ' ').trim();
 const premierDe = (html, motif) => { const t = html.match(motif); expect(t, String(motif)).toBeTruthy(); return lu(t[1]); };
-const sceneDe = (p) => p.contenu.match(/<section class="scene scene--soir">[\s\S]*?<\/section>/)[0];
+const sceneDe = (p) => p.contenu.match(/<section class="scene scene--soir(?: j0)?">[\s\S]*?<\/section>/)[0];
 const titreDeLaScene = (p) => { expect(p.contenu.match(/<h1\b/g)).toHaveLength(1); return premierDe(sceneDe(p), /<h1[^>]*>([\s\S]*?)<\/h1>/); };
 const quandDe = (p) => premierDe(sceneDe(p), /<p class="scene__quand">([\s\S]*?)<\/p>/);
 const phraseDe = (p) => premierDe(sceneDe(p), /<p class="scene__phrase">([\s\S]*?)<\/p>/);
@@ -169,7 +169,7 @@ test('un jour sans vrai bar : noindex, les matchs du jour et les suivants vers l
   expect(p.contenu).not.toContain('id="titre-bars"');
   // Aucun bar publié sur Baromatch : le titre ne promet aucun bar, et la page le dit une fois, juste sous les matchs de
   // ce soir : l’appel des fans, puis une ligne pour les bars, vers le formulaire de leur page.
-  expect(titreDe(p)).toBe('Les matchs de ce soir, vendredi 23 octobre — Baromatch');
+  expect(titreDe(p)).toBe('Matchs de foot ce soir, vendredi 23 octobre — Baromatch');
   expect(titreDeLaScene(p)).toBe('Le match de ce soir');
   expect(phraseDe(p)).toBe('Aucun bar de Paris n’annonce encore ses matchs sur Baromatch.');
   expect(boutonDe(p)).toEqual(['Me prévenir', '#attente']);
@@ -224,9 +224,11 @@ test('un soir sans bar, avec des vrais bars publiés : indexable, elle le dit, e
   sansErreur(p);
   expect(p.indexable).toBe(true);
   expect(robotsDe(p)).toBe('max-image-preview:large');
-  // Des vrais bars publiés : ni « Pas encore de bar sur Baromatch » en tête, ni le titre sans promesse.
+  // Des vrais bars publiés, mais aucun ce soir : pas de « Pas encore de bar sur Baromatch » en tête, et le titre ne promet rien (ni
+  // l’onglet, ni la scène ne disent « où regarder »).
   expect(p.contenu).not.toContain('titre-premiers');
-  expect(titreDe(p)).toBe('Où regarder le match ce soir, vendredi 23 octobre');
+  expect(titreDe(p)).toBe('Matchs de foot ce soir, vendredi 23 octobre — Baromatch');
+  expect(titreDeLaScene(p)).toBe('Le match de ce soir');
   // Ce soir : le match du jour, et « pas encore de bar », en clair ; aucune carte de bar.
   expect(p.contenu).not.toContain('id="titre-bars"');
   expect(p.contenu).not.toContain('regarder-carte__nom');
@@ -377,6 +379,11 @@ test('« Les matchs du jour » dès qu’un match du jour est avant 17 h ; « de
   const lundi = await ceSoir({ source, avec: sansBarPublie, maintenant: '2026-12-21T18:40:00Z' });
   expect(titreDeLaScene(lundi)).toBe('Les matchs de ce soir');
   expect(quandDe(lundi)).toBe('Lundi 21 décembre : 2 matchs à 21:00');
+  // Deux matchs au même coup d’envoi : la scène le porte (j0) et chaque affiche a déjà son anneau ; decompte.js les met dans la nuit à
+  // l’heure dite, sur une page restée ouverte (tests/decompte.spec.mjs). À des heures différentes, jamais.
+  expect(sceneDe(lundi)).toMatch(/^<section class="scene scene--soir j0">/);
+  expect(sceneDe(lundi).match(/<svg class="anneau"/g)).toHaveLength(2);
+  expect(sceneDe(samedi)).toMatch(/^<section class="scene scene--soir">/);
   // Avec un vrai bar : « Où regarder le match aujourd’hui ».
   const apresMidi = scenarioModifie((brut) => ({ ...brut, matches: brut.matches.map((m) => (m.id === 'm-ce-soir' ? { ...m, startAt: '2026-10-23T13:00:00.000Z' } : m)) }));
   const avecBar = await ceSoir({ source: apresMidi });
@@ -511,7 +518,7 @@ test('un jour sans aucun match : une page utile (les prochains matchs, les ville
   const p = await ceSoir({ source: `capture:${CAPTURE}`, maintenant: ENREGISTREMENT });
   sansErreur(p);
   expect(p.indexable).toBe(false);
-  expect(titreDe(p)).toBe('Les matchs de ce soir, jeudi 15 octobre — Baromatch');
+  expect(titreDe(p)).toBe('Matchs de foot ce soir, jeudi 15 octobre — Baromatch');
   // « Pas de match ce soir. » est le titre ; sur la table, la marque d’un sous-bock, et l’affiche du prochain match, avec son jour, son
   // lien et le temps qui reste.
   expect(titreDeLaScene(p)).toBe('Pas de match ce soir.');

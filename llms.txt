@@ -52,7 +52,7 @@ Les faits, pour ne pas se tromper :
 - [Les matchs de la Bundesliga](https://baromatch.fr/matchs/competition/bundesliga/): les prochains matchs de Bundesliga, à l’heure de Paris, et, dès qu’un bar les annonce, les bars qui les diffusent sur Baromatch.
 - [Paris, arrondissement par arrondissement](https://baromatch.fr/regarder-le-match/paris/#arrondissements): une page par arrondissement, du 1er au 20e : ses bars partenaires sur Baromatch, leurs soirées de la semaine et les prochains matchs, à l’heure de Paris.
 - [Les villes où regarder le match](https://baromatch.fr/regarder-le-match/): ville par ville, ce qu’il faut savoir avant d’y aller et, dès qu’un bar s’y annonce, les bars qui diffusent les matchs.
-- [Ton club dans ton agenda](https://baromatch.fr/agenda/): les matchs d’un club de Ligue 1 dans l’agenda du téléphone, à l’heure de Paris : un abonnement par club, qui suit chaque changement d’horaire.
+- [Ton club dans ton agenda](https://baromatch.fr/agenda/): les matchs d’un club de Ligue 1, ou de toute la Ligue 1, dans l’agenda du téléphone, à l’heure de Paris : un abonnement qui suit chaque changement d’horaire.
 - [Where to watch football in Paris](https://baromatch.fr/en/): les pages en anglais, pour qui vient voir un match à Paris : les bars de Paris sur Baromatch, la Premier League et la Ligue des champions.
 
 ## Pour les bars

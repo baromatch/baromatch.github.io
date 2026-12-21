@@ -85,7 +85,8 @@ section:has(> .pli--chap) + .regarder-retour { border-top: 0; }
 .nappe--affiche { overflow: clip; margin-top: -40px; padding: 80px 0 26px; }
 .nappe--affiche a { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; color: inherit; text-decoration: none; }
 .nappe--affiche small { display: block; font-size: 1.0625rem; font-weight: 650; }
-.nappe--affiche .nappe__titre { display: block; margin-top: 8px; text-wrap: balance; }
+.nappe--affiche .nappe__titre { position: relative; display: block; margin-top: 8px; padding-right: 32px; text-wrap: balance; }
+.nappe--affiche .nappe__titre::after { content: ""; position: absolute; top: calc(50% - 6px); right: 5px; width: 12px; height: 12px; border: solid currentColor; border-width: 2.5px 2.5px 0 0; transform: rotate(45deg); }
 .nappe--affiche .nappe__note { display: block; max-width: 24em; margin-top: 16px; font-size: 1.0625rem; font-weight: 500; }
 .nappe--affiche a:hover .nappe__titre { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.12em; }
 .affiche-en-petit { width: min(50vw, 300px); height: auto; margin: 0 auto; background: #FFFFFF; box-shadow: 0 1px 0 #D9D4C8, 0 18px 30px rgba(0, 0, 0, 0.55), 0 2px 5px rgba(0, 0, 0, 0.4); transform: rotate(-3.4deg); transition: transform 0.3s var(--pose); }
@@ -115,7 +116,7 @@ section:has(> .pli--chap) + .regarder-retour { border-top: 0; }
   .p-semaine .titre__h .aj { display: inline; margin: 0; font-size: inherit; }
   .p-semaine .titre__h > .aj + .aj + .aj { display: block; margin: 0.06em 0 0; }
   .p-semaine .titre__h:has(> .aj + .aj + .aj) { font-size: max(3rem, min(12.2cqi, 14svh)); }
-  .p-semaine .piles { --c: min(16.4vw, 27svh, 236px); grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; margin-block: auto 0; padding-top: 24px; }
+  .p-semaine .piles { --c: min(13.8vw, 27svh, 200px); grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; margin-block: auto 0; padding-top: 24px; }
   .p-semaine .pile__jour { margin-top: 12px; font-size: 1.1875rem; }
   .p-semaine :is(.pile__jour small, .pile__marque) { font-size: 0.9375rem; }
   .p-semaine .scene__mots { grid-template-columns: minmax(0, auto) auto auto; justify-content: start; column-gap: 36px; margin-top: auto; padding-top: 26px; }

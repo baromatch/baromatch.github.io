@@ -13,6 +13,7 @@ import path from 'node:path';
 import { racine } from './outils/environnement.mjs';
 import { sansInsignes } from './outils/insignes.mjs';
 import { VOIX } from '../generateur/langue.mjs';
+import { slug } from '../generateur/texte.mjs';
 import { liensDuPied, PIED } from './outils/pied.mjs';
 import { contenuDuScenario, PUBLIES_DU_SCENARIO } from './outils/site-genere.mjs';
 import { chargerLeContenu } from '../generateur/contenu.mjs';
@@ -32,12 +33,14 @@ const ORIGINE = 'https://baromatch.fr';
 const contenu = contenuDuScenario();
 const IMAGE_DU_SITE = `${ORIGINE}/img/og-image.jpg`;
 
+// « 9:00 pm » : l’espace insécable du contenu est lue comme une espace.
+const lisible = (p) => ({ ...p, contenu: p.contenu.replace(/\u00a0(?=[ap]m\b)/g, ' ') });
 const pageDe = (site, chemin) => {
   const trouvee = site.pages.find((p) => p.chemin === chemin);
   expect(trouvee, chemin).toBeTruthy();
-  return trouvee;
+  return lisible(trouvee);
 };
-const anglaises = (site) => site.pages.filter((p) => p.langue === 'en');
+const anglaises = (site) => site.pages.filter((p) => p.langue === 'en').map(lisible);
 const robotsDe = (p) => p.contenu.match(/<meta name="robots" content="([^"]*)">/)[1];
 const meta = (html, propriete) => [...html.matchAll(new RegExp(`<meta (?:property|name)="${propriete}" content="([^"]*)">`, 'g'))].map((m) => m[1]);
 // Les hreflang de la tête d’une page : [langue, adresse].
@@ -103,6 +106,11 @@ test.describe('le scénario : de vrais bars à Paris et à Lyon', () => {
       expect(site.pages.some((p) => p.chemin === `/matchs/${slug}/`), slug).toBe(true);
       expect(site.pages.some((p) => p.chemin === `/en/matches/${slug}/`), slug).toBe(false);
       expect(lienDeLangue(pageDe(site, `/matchs/${slug}/`)), slug).toBeNull();
+    }
+    // Un lien dans la page trouve sa place (« #attente », « #titre-bars », les vingt pièces de Paris) ; l’heure et son « pm » ne se coupent pas.
+    for (const p of site.pages.filter((q) => q.langue === 'en')) {
+      for (const [, ancre] of p.contenu.matchAll(/href="#([^"]+)"/g)) expect(p.contenu.split(` id="${ancre}"`).length - 1, `${p.chemin} #${ancre}`).toBe(1);
+      expect(p.contenu.split('<main ')[1].split('</main>')[0], p.chemin).not.toMatch(/\d [ap]m\b/);
     }
     // Aucune page refusée : chaque page en anglais passe le contrôle et la validation de ses données structurées.
     expect(site.refusees).toEqual([]);
@@ -489,6 +497,9 @@ test.describe('le contrôle et l’écriture', () => {
     expect(en).toContain('<meta name="robots" content="noindex">');
     expect(en).not.toContain('hreflang="x-default"');
     expect(en).toContain('<p class="regarder-langue"><a href="/matchs/psg-barca-2026-10-24/" hreflang="fr" lang="fr">Français</a></p>');
+    // « Notify me » mène à la liste d’attente de la page, en anglais, même une fois le match joué.
+    expect(en).toContain('<a class="scene__bouton" href="#attente">Notify me</a>');
+    expect(en.match(/<form class="attente" id="attente"/g)).toHaveLength(1);
     // Il reste son sous-bock, daté, sans score ; et le prochain match d’un des deux clubs, sur la table et sur le papier.
     expect(en).toContain('<section class="scene scene--match scene--souvenir">');
     expect(en).toMatch(/<text class="sb__heure sb__date"[^>]*>24 Oct 2026<\/text>/);
@@ -574,19 +585,21 @@ test.describe('les textes en anglais', () => {
 
   test('les clubs sous le nom qu’un Anglais leur donne : « Man City », « PSG » ; jamais « Séville » ni « Naples »', () => {
     const { clubs } = chargerLeContenu(racine);
-    // Chaque nom d’en.json est celui d’un club du site.
-    for (const cle of Object.keys(TEXTES_EN.noms)) expect(Object.keys(clubs), cle).toContain(cle);
+    // Les noms d’en.json : une clé de club (celle de l’adresse d’un match), un nom que la police de la page sait écrire.
+    for (const [cle, nomDit] of Object.entries(TEXTES_EN.noms)) expect([slug(cle), /^[\u0020-\u00FF]+$/.test(nomDit)], cle).toEqual([cle, true]);
     const nom = (cle, nomDesDonnees) => nomAnglais({ cle, nom: nomDesDonnees, court: clubs[cle]?.court ?? nomDesDonnees });
     expect([['psg', 'Paris Saint-Germain'], ['om', 'Olympique de Marseille'], ['man-city', 'Manchester City'], ['seville', 'Sevilla FC'], ['naples', 'SSC Napoli'], ['barca', 'FC Barcelona'],
       ['rennes', 'Stade Rennais FC'], ['brest', 'Stade Brestois 29'], ['arsenal', 'Arsenal FC']].map(([cle, n]) => nom(cle, n)))
       .toEqual(['PSG', 'Marseille', 'Man City', 'Sevilla', 'Napoli', 'Barcelona', 'Rennes', 'Brest', 'Arsenal']);
-    // Un nom français ajouté demain à clubs.json cède de lui-même au nom des données.
-    expect(nomAnglais({ cle: 'mayence', nom: 'FSV Mainz 05', court: 'Mayence' })).toBe('FSV Mainz 05');
-    expect(nomAnglais({ cle: 'cologne', nom: '1. FC Köln', court: 'Cologne' })).toBe('1. Köln');
-    // Chaque club que clubs.json nomme : son nom anglais vient des données, ou d’en.json.
-    for (const [cle, { court, slugs }] of Object.entries(clubs).filter(([c]) => !c.startsWith('_'))) {
-      const nomDesDonnees = slugs[0].split('-').join(' ');
-      if (!TEXTES_EN.noms[cle]) expect(nomAnglais({ cle, nom: nomDesDonnees, court }), cle).toBe(court);
+    // Un nom français ajouté demain à clubs.json cède de lui-même au nom des données (« Vérone », « Hellas Verona »).
+    expect(nomAnglais({ cle: 'hellas-verona', nom: 'Hellas Verona FC', court: 'Vérone' })).toBe('Hellas Verona');
+    // Comme les journaux anglais : sans les signes que la police de la page n’a pas (« Š », « ł » : 26 Ko de plus pour deux noms).
+    expect(nomAnglais({ cle: 'x', nom: 'ŠK Białystok', court: 'ŠK Białystok' })).toBe('SK Bialystok');
+    expect(nomAnglais({ cle: 'x', nom: 'Fenerbahçe SK', court: 'Fenerbahçe' })).toBe('Fenerbahçe');
+    // Chaque club que clubs.json nomme : son nom anglais est dans en.json, ou chacun de ses mots vient des données.
+    for (const [cle, { court, slugs }] of Object.entries(clubs).filter(([c]) => !c.startsWith('_') && !TEXTES_EN.noms[c])) {
+      const mots = slug(nomAnglais({ cle, nom: slugs[0].split('-').join(' '), court })).split('-');
+      expect(mots.filter((mot) => !slugs[0].split('-').some((m) => m.startsWith(mot))), cle).toEqual([]);
     }
   });
 

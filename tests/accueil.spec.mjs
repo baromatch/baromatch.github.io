@@ -54,7 +54,8 @@ test.describe('la page', () => {
     for (const [i, p] of positions.entries()) expect(p, ordre[i]).toBeGreaterThan(0);
     expect([...positions].sort((a, b) => a - b)).toEqual(positions);
     // Le titre, la question et sa réponse, et l’objet de la marque (la pile, aria-hidden) ; le slogan reste au pied.
-    expect(ACCUEIL).toMatch(/<h1 class="ici__titre" id="titre"><span class="ici__question">Ton match passe où ce&nbsp;soir&nbsp;\?<\/span> <span class="ici__reponse">Ici\.<\/span> <span class="ici__objet" aria-hidden="true"><!-- objets:pile:debut -->/);
+    expect(ACCUEIL).toMatch(/<h1 id="titre"><span class="ici__question">Ton match passe où ce&nbsp;soir&nbsp;\?<\/span> <span class="ici__reponse">Ici\.<\/span><\/h1>/);
+    expect(ACCUEIL).toMatch(/<span class="ici__objet" aria-hidden="true"><!-- objets:pile:debut -->/);
     // Les actions : « Me prévenir » mène à la liste d’attente de la page. Le bar a sa porte au premier écran, dans la ligne du match
     // (« Tu tiens un bar ? », écrite par le robot, vers la page « Pour les bars »), puis « Proposer mon bar », vers son formulaire, une
     // fois, dans sa section.

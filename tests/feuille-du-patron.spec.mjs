@@ -249,7 +249,7 @@ test('aucun « ! », jamais l’ancien nom, rien sur l’alcool, aucune image ; 
   expect(texte).not.toMatch(MOTS_INTERDITS);
   expect(texte).not.toMatch(/alcool|bière|pinte|boisson|verre offert|happy|apéro|partenaire/i);
   expect(p.contenu).not.toMatch(/soir de match/i);
-  expect(p.contenu.split('<main')[1]).not.toMatch(/<img\b/);
+  expect(p.contenu.split('<main')[1].split('</main>')[0]).not.toMatch(/<img\b/); // le sous-bock du pied, commun à toutes les pages, est hors du contenu
   // Les textes eux-mêmes (sans le mode d’emploi du fichier, qui dit « rien sur l’alcool ») : apostrophes typographiques.
   const { _lisezMoi, ...textes } = JSON.parse(readFileSync(path.join(racine, 'generateur', 'contenu', 'feuille-du-patron.json'), 'utf8'));
   expect(_lisezMoi).toBeTruthy();

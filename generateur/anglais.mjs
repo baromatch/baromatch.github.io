@@ -37,7 +37,7 @@ import { couper, grouperParLieu, SEUILS } from './pages.mjs';
 import { chapitre, feuille, lieux, motsDeLaScene, rangDuMatch, rangs, scene, sommaire, titreEnLignes } from './scene.mjs';
 import { FEUILLE_DU_CLUB } from './suivre.mjs';
 import { LIGNE_DU_DECOMPTE, tableauPossible } from './tableau.mjs';
-import { echapper as e, slug as motsDuNom } from './texte.mjs';
+import { echapper as e, sansAccents, slug as motsDuNom } from './texte.mjs';
 import { titreJustifie } from './titre.mjs';
 import { villeATOucher } from './ville-en-carton.mjs';
 import { enChapitre, FEUILLES_DE_PARIS, ouvrir } from './villes.mjs';
@@ -75,11 +75,14 @@ export const sorteDuMatch = (match, { competitions = {}, t = TEXTES_EN } = {}) =
 
 // Le nom court d’un club tel qu’un Anglais le dit : celui d’en.json (« noms ») ; sinon le nom court du site (« Man City »), quand il
 // vient des données ; un nom que clubs.json dit en français (« Mayence ») cède au nom que donnent les données, sans son sigle.
+// Comme les journaux anglais, sans les signes que la police de la page n’a pas (« Slovan Bratislava », « Bialystok ») : un seul « Š »
+// ferait charger sa seconde moitié, 26 Ko.
+const enLettresCourantes = (texte) => String(texte ?? '').replace(/[^\u0000-\u00FF’–]/g, (lettre) => sansAccents(lettre));
 export const nomAnglais = (club, t = TEXTES_EN) => {
   if (Object.hasOwn(t.noms, club.cle)) return t.noms[club.cle];
   const duNom = motsDuNom(club.nom ?? '').split('-');
   const vientDesDonnees = motsDuNom(club.court ?? '').split('-').every((mot) => duNom.some((m) => m.startsWith(mot)));
-  return vientDesDonnees || !club.nom ? club.court : club.nom.replace(/\b(?:A?FC|CF)\b/g, '').replace(/\s+/g, ' ').trim();
+  return enLettresCourantes(vientDesDonnees || !club.nom ? club.court : club.nom.replace(/\b(?:A?FC|CF)\b/g, '').replace(/\s+/g, ' ').trim());
 };
 // « PSG v Barcelona ».
 const nomDuMatch = (m) => `${m.domicile.court}${VOIX.en.entre}${m.exterieur.court}`;
@@ -112,10 +115,8 @@ export const fabriquerLesPagesAnglaises = ({ donnees, contenu, cadre, avecPresse
   const sortie = [];
 
   // Un match dit en anglais : ses deux clubs et sa compétition, et sa sorte (lue sur ses noms d’origine).
-  const enAnglais = (m) => ({
-    ...m, sorte: sorteDuMatch(m, { competitions, t }), competition: t.competitions[m.competition] ?? m.competition,
-    domicile: { ...m.domicile, court: nomAnglais(m.domicile, t) }, exterieur: { ...m.exterieur, court: nomAnglais(m.exterieur, t) },
-  });
+  const leClub = (club) => ({ ...club, nom: enLettresCourantes(club.nom), court: nomAnglais(club, t) });
+  const enAnglais = (m) => ({ ...m, sorte: sorteDuMatch(m, { competitions, t }), competition: t.competitions[m.competition] ?? m.competition, domicile: leClub(m.domicile), exterieur: leClub(m.exterieur) });
   const tous = donnees.matchs.map(enAnglais);
   const deSorte = (sorte) => tous.filter((m) => m.sorte === sorte && enCoursOuAVenir(m)).sort(parDebut);
 
@@ -228,10 +229,13 @@ ${apres}`;
   const imageGenerale = { adresse: IMAGE, alt: t.imageAlt };
   const ajouter = (p) => {
     const rendue = { ...p, langue: 'en', partage: p.partage ?? false };
-    sortie.push({ ...rendue, contenu: page({ cadre, marque, avecPresse, textesDuPartage: { bouton: t.partage }, ...rendue, image: p.image ?? imageGenerale }) });
+    // « 8:45 pm » ne se coupe pas : dans le contenu, une espace insécable entre l’heure et « pm ».
+    const ecrire = (image) => page({ cadre, marque, avecPresse, textesDuPartage: { bouton: t.partage }, ...rendue, image })
+      .replace(/<main [\s\S]*<\/main>/, (main) => main.replace(/(\d) (?=[ap]m\b)/g, '$1\u00a0'));
+    sortie.push({ ...rendue, contenu: ecrire(p.image ?? imageGenerale) });
     // L’image de la jumelle française n’existe que si sa page passe le contrôle : la version avec l’image générale est
     // prête (lierLesLangues la prend sinon).
-    if (p.image) sortie.at(-1).sansImageDeLaJumelle = page({ cadre, marque, avecPresse, textesDuPartage: { bouton: t.partage }, ...rendue, image: imageGenerale });
+    if (p.image) sortie.at(-1).sansImageDeLaJumelle = ecrire(imageGenerale);
   };
   // Les deux guides d’une compétition : leurs textes, leur nom dans le fil, leur adresse. Leur titre ne parle de bars que s’ils en ont.
   const GUIDES = {
@@ -308,8 +312,9 @@ ${apres}`;
   // « Tonight, Tuesday 22 December » pour le jour même.
   const aujourdhui = jourDeParis(maintenant);
   const parJour = (matchs, { grand = false, sansCompetition = false } = {}) => {
-    // Sans sa compétition, une ligne commence par ce qui la suit : sans « · ».
-    const ligne = (m) => rangDuMatch(m, { avecPage: aUnePage(m), sousUnJour: true, sansCompetition, langue: 'en', suite: sansCompetition ? etatDuMatch(m).replace(/^ · /, '') : etatDuMatch(m) });
+    // Sans sa compétition, ou quand ses bars ont leur ligne (club.css, .regarder-compte), une ligne se passe de « · ».
+    const suite = (m) => (sansCompetition || (grand && !m.statut) ? etatDuMatch(m).replace(/^ · /, sansCompetition ? '' : ' ') : etatDuMatch(m));
+    const ligne = (m) => rangDuMatch(m, { avecPage: aUnePage(m), sousUnJour: true, sansCompetition, langue: 'en', suite: suite(m) });
     const [ouverts, plis] = [[], []];
     let avant = 0;
     for (const jour of new Set(matchs.map((m) => jourDeParis(m.debut)))) {
@@ -324,8 +329,8 @@ ${apres}`;
       if (ouvert) ouverts.push(`${date}\n${lignes}`);
       else plis.push(`<details class="${grand ? 'pli' : 'question'}"><summary>${grand ? date : `<span>${enLettres}</span>`} <small>${e(nombre(duJour.length, t.guide.matchs, t.guide.matchsPluriel))}</small></summary>\n${lignes}\n</details>`);
     }
-    const suite = plis.join('\n');
-    return [...ouverts, suite && !grand ? `<div class="questions">\n${suite}\n</div>` : suite].filter(Boolean).join('\n');
+    const ensuite = plis.join('\n');
+    return [...ouverts, ensuite && !grand ? `<div class="questions">\n${ensuite}\n</div>` : ensuite].filter(Boolean).join('\n');
   };
   // avecBars : les vrais bars de Paris qui montrent un match du guide (sa description) ; montres : ceux que la page montre.
   const ajouterUnGuide = ({ textes: tg, titrePage: nomDeLaPage, matchs, bars, montres, nom, ...p }) => {

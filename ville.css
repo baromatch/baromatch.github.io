@@ -1,7 +1,5 @@
-/* Les villes (generateur/villes.mjs, quartiers.mjs, ville-en-carton.mjs) : Paris en carton, qu’on touche ; un arrondissement, dans la
-   main ; le sous-bock d’une ville. Après carton.css et programme.css. */
-
-/* ---------- Le plan qu’on touche : vingt pièces, vingt liens ---------- */
+/* Les villes (villes.mjs, quartiers.mjs, ville-en-carton.mjs) */
+/* Le plan qu’on touche : vingt pièces, vingt liens */
 .ville { position: relative; aspect-ratio: 1000 / 826.7; }
 .ville__photo img { width: 100%; height: auto; max-width: none; }
 .ville__pieces { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; overflow: visible; }
@@ -23,16 +21,14 @@
 .ville .ville__pieces .dit { fill: #F7F7F9; }
 .ville__pieces .dit--invite { opacity: 0.82; }
 .ville:has(a:is(:hover, :focus-visible, :active)) .dit--invite { opacity: 0; }
-/* Sous le doigt, la souris ou le clavier : la pièce se soulève, sa tranche et son trou se voient, son ombre tombe au sud. */
 .ville a:is(:hover, :focus-visible, :active) .trou { opacity: 1; }
 .ville a:is(:hover, :focus-visible, :active) .ombre { opacity: 0.42; transform: translate(9px, 22px); }
 .ville a:is(:hover, :focus-visible, :active) :is(.corps, .dit) { opacity: 1; }
 .ville a:is(:hover, :focus-visible, :active) .leve { transform: translateY(-20px) scale(1.07); }
-/* Au clavier : un trait de nuit sur le bord de la pièce soulevée (14 contre 1 sur le carton), un trait clair autour. */
 .ville a:focus-visible { outline: none; }
 .ville a:focus-visible .face { stroke: #0A0B10; stroke-width: 9; }
 .ville a:focus-visible .trou { stroke: #F7F7F9; stroke-width: 9; }
-/* Un arrondissement qui a un bar : sa pièce s’allume de l’intérieur, en crème, et la lampe baisse. */
+/* Un bar publié : la pièce s’allume, la lampe baisse */
 .ville--allumee .ville__photo { filter: brightness(0.4) saturate(0.85); }
 .ville--allumee .ville__pieces text { fill: #EFE6D6; }
 .lueurs { fill: #FFE6BE; stroke: #FFDFAF; stroke-width: 46; stroke-linejoin: round; opacity: 0.34; filter: blur(17px); }
@@ -40,12 +36,11 @@
 .est-allume .face { fill: #FFEFD2; stroke: #E3BE88; }
 .ville--allumee .est-allume .leve text { fill: #14151F; }
 .ville a.est-allume:is(:hover, :focus-visible, :active) .trou { fill: #FFF3DC; }
-/* Un arrondissement sans bar, soulevé sous la lampe baissée : du carton dans l’ombre, jamais une pièce allumée. */
+/* Soulevée sans bar : dans l’ombre */
 .ville--allumee a:not(.est-allume) .face { fill: #6A6052; }
 .ville--allumee a:not(.est-allume) .tranche use { fill: #54493A; }
 .ville--allumee a:not(.est-allume) .tranche use:nth-child(even) { fill: #7B6A50; }
-
-/* ---------- Une pièce dans la main ---------- */
+/* Une pièce dans la main */
 .tenue { position: relative; }
 .tenue svg { width: 100%; height: 100%; max-width: none; overflow: visible; }
 .voisins path { fill: #FFF3DC; fill-opacity: 0; }
@@ -71,7 +66,7 @@
 .n1 { stop-opacity: 0; }
 .n2 { stop-opacity: 0.6; }
 .n3 { stop-opacity: 0.93; }
-/* Il a un bar : la lumière est dans le plateau. Elle déborde de sa place et sort par le numéro découpé. */
+/* Il a un bar */
 .halo { fill: #FFE7C2; stroke: #FFE3B8; stroke-width: 54; stroke-linejoin: round; opacity: 0.62; filter: blur(24px); }
 .tenue--allumee .place { fill: #FFF1D6; opacity: 1; }
 .tenue--allumee .portee { opacity: 0; }
@@ -89,56 +84,49 @@
 .tenue--allumee .fond { fill: #FFF7E6; }
 .tenue .lueurs { fill: #EBD3A8; stroke: none; opacity: 0.72; filter: blur(2.5px); }
 .voisins .est-allume text { fill: #14151F; }
-
-/* ---------- Les scènes, au téléphone ---------- */
-/* L’en-tête du site est plus haut sous 360 px, de 720 à 959 px, et quand le texte est agrandi : la scène commence dessous. */
+/* Les scènes, au téléphone */
 .carton { --tete: max(109px, 4.1rem); }
 @media (max-width: 359.98px) { .carton { --tete: max(160px, 5.2rem); } }
 @media (min-width: 720px) { .carton { --tete: max(146px, 6.15rem); } }
 @media (min-width: 960px) { .carton { --tete: max(88px, 5.5rem); } }
-/* De l’air entre les deux lignes d’un titre : le « g » de « regarder » ne touche pas la ligne d’en dessous. */
 :is(.p-paris, .p-ville, .p-villes, .p-arrondissement) .titre__h > span + span { margin-top: 0.12em; }
 .p-arrondissement .titre__h > span + span { margin-top: 0.07em; }
 .scene__verite { margin: 0; font-size: 0.9375rem; font-weight: 700; line-height: 1.3; }
 .scene__geste { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; width: 100%; }
 .scene__geste .scene__bouton { flex: none; margin-top: 4px; }
-/* L’appli ouverte : un magasin par bouton. Un seul est plein, l’autre est au trait (un seul bouton ambre par page). */
+/* Un seul bouton plein */
 .scene__geste .regarder-appel { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 0; }
 .scene__geste .capsule { max-width: 100%; min-height: 54px; padding: 8px 22px; font-size: 1rem; line-height: 1.2; text-align: center; }
 .scene__geste .capsule ~ .capsule { background: none; box-shadow: inset 0 0 0 2px rgba(247, 247, 249, 0.62); color: var(--blanc-nuit); }
 .scene__geste .capsule ~ .capsule:hover { background: rgba(247, 247, 249, 0.12); color: var(--blanc-nuit); }
 .scene__etat { flex: 1 1 10.5rem; margin: 0; color: rgba(247, 247, 249, 0.8); font-size: 0.875rem; line-height: 1.3; text-wrap: balance; }
-/* Le zinc du comptoir, sous Paris (celui d’un arrondissement est dans la photo du plateau, de tout près). */
-.p-paris .scene__fixe { background-image: image-set(url(/img/carton/zinc.avif) type("image/avif"), url(/img/carton/zinc.webp) type("image/webp")); background-size: cover; background-position: 50% 44%; }
+.p-paris .scene__fixe { background-image: image-set(url(/img/carton/zinc-leger.avif) type("image/avif"), url(/img/carton/zinc.webp) type("image/webp")); background-size: cover; background-position: 50% 44%; }
 .p-paris .titre__h { --haut: 13svh; }
 .p-paris .objet { width: min(109vw, 55svh); margin: auto auto auto 50%; padding-top: 8px; transform: translateX(-50%); }
 .p-paris .objet::before, .p-arrondissement .objet::before { content: none; }
 .p-paris .scene__mots { padding-top: 6px; }
-
 .p-arrondissement .scene__fixe { overflow: clip; background: var(--nuit); }
 .p-arrondissement .titre__h { --haut: 12.4svh; }
 .p-arrondissement .objet { flex: 1; min-height: 210px; z-index: -1; }
 .p-arrondissement .tenue { position: absolute; inset: 4px 0 -4px; }
-/* L’heure, puis le temps qui reste, sur une ligne : la place des deux est prise dès l’arrivée, rien ne bouge quand les volets tournent. */
+/* La place des volets est prise dès l’arrivée */
 .prochain { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); align-items: end; gap: 14px; margin-bottom: 4px; }
 .prochain .compte { font-size: 1.625rem; }
 .prochain .compte__volets { display: flex; flex-wrap: wrap; align-items: end; }
 .prochain .compte small { flex: 1 0 100%; width: auto; min-width: 0; color: rgba(247, 247, 249, 0.84); font-size: 0.8125rem; font-weight: 600; white-space: nowrap; }
 .prochain__match { margin: 0; color: rgba(247, 247, 249, 0.84); font-size: 0.9375rem; line-height: 1.25; }
 .prochain__match :is(a, strong) { display: block; margin-bottom: 3px; color: var(--blanc-nuit); font-size: 1.3125rem; font-weight: 800; font-stretch: 86%; line-height: 1.02; letter-spacing: -0.02em; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-
 .p-ville .objet { width: min(88vw, 46svh); margin: auto; }
 .p-ville .titre__h { --haut: 13svh; }
 .p-villes .titre__h { --haut: 15svh; }
 .sb__ville { fill: #14151F; letter-spacing: -0.03em; }
-/* Les villes : des sous-bocks jetés sur la table, Paris le plus grand. */
 .cartons { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: start; width: min(100%, 47svh); margin: auto; padding: 14px var(--marge) 0; list-style: none; }
 .cartons li { grid-column: span 5; }
 .cartons li:nth-child(1) { grid-area: 1 / 1 / span 2 / span 8; }
 .cartons li:nth-child(2) { grid-area: 1 / 8 / 2 / -1; margin: -4% -4% 0 0; }
 .cartons li:nth-child(3) { grid-area: 2 / 8 / 4 / -1; margin: 2% 0 0 -8%; }
 .cartons li:nth-child(4) { grid-area: 3 / 2 / 4 / span 5; margin-top: -26%; }
-/* Cinq villes et plus : Paris reste le plus grand, les autres se serrent à côté puis dessous, trois par rang. */
+/* Cinq villes et plus */
 .cartons:has(> :nth-child(5)) li { grid-area: auto; grid-column: span 4; margin: 0; }
 .cartons:has(> :nth-child(5)) li:nth-child(1) { grid-area: 1 / 1 / span 2 / span 8; }
 .cartons:has(> :nth-child(7)) { width: min(100%, 36svh); }
@@ -147,10 +135,8 @@
 .cartons li:nth-child(4n + 3) .encre { transform: rotate(-15deg); }
 .cartons li:nth-child(4n + 4) .encre { transform: rotate(4deg); }
 .cartons a:is(:hover, :focus-visible, :active) { transform: translateY(-3%) scale(1.04); }
-
 @media (max-width: 389.98px) { .scene__phrase { font-size: 1rem; } }
-/* Un téléphone bas (la barre du navigateur ouverte, 390 × 664) : l’objet cède la place, le bouton reste sur le premier écran. Ce que
-   prennent l’en-tête et les mots ne change pas avec la hauteur : l’objet a le reste. */
+/* 390 × 664 : l’objet cède la place au bouton */
 @media (max-width: 719.98px) and (max-height: 830px) {
   :is(.p-paris, .p-ville, .p-villes) .titre__h { --haut: 10.5svh; }
   .p-paris .objet { width: clamp(260px, 121svh - 510px, 109vw); }
@@ -159,18 +145,14 @@
   .p-arrondissement .objet { min-height: 164px; }
   .scene__fixe { padding-bottom: 16px; }
 }
-
-/* ---------- La feuille ---------- */
-/* Des noms de lieux et des dates, pas des colonnes de chiffres : « 11e » garde ses lettres serrées. */
+/* Le sous-bock du pied (7,6 Ko) attend qu’on s’approche : ces deux pages n’en montrent pas d’autre. */
+:is(.p-paris, .p-arrondissement) .pied__tete { content-visibility: auto; contain-intrinsic-size: auto 240px; }
+/* La feuille */
 .feuille { font-variant-numeric: normal; }
 .sommaire small, .regarder-jour { text-wrap: balance; }
-
-/* Une page de papier étroite (un petit téléphone, un texte agrandi) : les titres tiennent leur plus long mot, les lignes se resserrent
-   puis s’empilent ; aucun mot n’est coupé. */
 .feuille__page, .feuille__large, .p-arrondissement .scene__mots { container-type: inline-size; }
 .feuille .chap h2 { font-size: min(clamp(2rem, 9vw, 3.25rem), 15cqi); }
-
-/* ---------- Les vingt numéros : une page de calendrier ---------- */
+/* Les vingt numéros */
 .numeros { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 18px 0 0; padding: 0; border-top: 1.5px solid var(--nuit); list-style: none; }
 .numeros li { border-bottom: 1px solid var(--filet); border-left: 1px solid var(--filet); }
 .numeros li:nth-child(5n + 1) { border-left: 0; }
@@ -178,16 +160,13 @@
 .numeros a { display: grid; justify-content: center; align-content: center; grid-template-columns: auto auto; min-height: 74px; padding: 12px 0 10px; font-size: min(3.25rem, 16cqi); font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; font-variant-numeric: normal; line-height: 0.8; letter-spacing: -0.025em; text-decoration: none; }
 .numeros sup { margin-left: 0.12em; font-size: 0.32em; font-weight: 700; font-stretch: 90%; line-height: 1; letter-spacing: 0; vertical-align: 0; }
 .regarder-arrondissements__compte { grid-column: 1 / -1; justify-self: center; margin-top: 7px; font-size: 0.875rem; font-weight: 700; font-stretch: 90%; font-variation-settings: "opsz" 16; line-height: 1; letter-spacing: 0; }
-/* Un arrondissement qui a un bar : sa case est une fenêtre allumée. */
 .numeros .est-allume { background: radial-gradient(80% 80% at 50% 42%, #FFF9EC, #FFE7BF 78%, #F7D59E); box-shadow: inset 0 0 0 2px var(--nuit); }
 .numeros a:is(:hover, :active) { background: var(--nuit); color: var(--blanc-nuit); }
-/* Autour d’un arrondissement : le sien est entouré au crayon, ses voisins sont à l’encre pleine, les autres plus légers. */
 .numeros--voisins a:not(.est-voisin, .est-allume, [aria-current]) { color: var(--texte-doux); font-weight: 500; }
 .numeros [aria-current] { position: relative; }
 .numeros [aria-current]::before { content: ""; position: absolute; inset: 6% 5%; border: 4px solid var(--nuit); border-radius: 47% 53% 50% 50% / 56% 48% 52% 44%; transform: rotate(-5deg); }
 .numeros [aria-current].est-allume { padding-bottom: 14px; box-shadow: none; font-size: min(2.5rem, 12cqi); }
-
-/* ---------- Les soirées : un match, puis les bars qui le passent, chacun sa ligne ---------- */
+/* Les soirées */
 .rang--soir { align-items: start; padding: 14px 0 0; }
 .rang--soir .rang__quand { padding-top: 3px; }
 .rang--soir a.regarder-matchs__match { display: flex; align-items: center; min-height: 44px; margin: -9px 0 -4px; text-decoration: none; }
@@ -198,8 +177,7 @@
 .rang__bars a::after { content: ""; grid-column: 3; width: 7px; height: 7px; margin-right: 4px; border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg); }
 .rang__bars a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .rang__bars a span { color: var(--texte-doux); font-size: 0.9375rem; font-weight: 500; }
-
-/* ---------- Le prochain match, avec son affiche ---------- */
+/* Le prochain match */
 .prochaine { display: grid; grid-template-columns: 8.4rem minmax(0, 1fr); align-items: center; gap: 18px; margin-top: 18px; padding: 18px 0 20px; border-top: 1.5px solid var(--nuit); text-decoration: none; }
 .prochaine__affiche { display: block; }
 .prochaine__mots > * { display: block; }
@@ -211,19 +189,14 @@ a.prochaine:hover .prochaine__nom { text-decoration: underline; text-decoration-
 .villes-liste { margin-top: 18px; border-top: 1.5px solid var(--nuit); }
 .villes-liste .regarder-carte__lieu { display: flex; flex-wrap: wrap; gap: 2px 16px; margin-top: 8px; }
 .villes-liste .regarder-carte__lieu span + span { color: var(--nuit); font-weight: 650; }
-
-/* ---------- La liste d’attente, sous son titre ---------- */
 .feuille .chap .attente { margin-top: 22px; }
-
-/* ---------- Le guide : quatre phrases en grand, chacune avec sa suite, plus petite ---------- */
+/* Le guide */
 .recit p { max-width: 38rem; margin: 0; padding: 20px 0 22px; border-top: 1px solid var(--filet); color: var(--texte-doux); font-size: 1rem; line-height: 1.5; }
 .recit .recit__accroche { padding: 14px 0 26px; border-top: 0; color: var(--nuit); font-size: 1.1875rem; font-weight: 600; line-height: 1.36; letter-spacing: -0.01em; text-wrap: pretty; }
 .recit__accroche + p { border-top: 1.5px solid var(--nuit); }
 .recit strong { display: block; margin-bottom: 8px; color: var(--nuit); font-size: 1.625rem; font-weight: 800; line-height: 1.08; letter-spacing: -0.03em; text-wrap: balance; }
-/* Un nom composé (« Folie-Méricourt ») reste entier tant qu’il tient sur une ligne. */
 .d-un-bloc { display: inline-block; max-width: 100%; }
-
-/* ---------- Une page étroite, à la mesure du texte ---------- */
+/* Une page étroite, un texte agrandi */
 @container (max-width: 19rem) {
   .feuille__tete li:last-child { min-width: min-content; }
   .rang { grid-template-columns: 5rem minmax(0, 1fr) auto; }
@@ -242,8 +215,7 @@ a.prochaine:hover .prochaine__nom { text-decoration: underline; text-decoration-
   .numeros li:nth-child(n) { border-bottom: 1px solid var(--filet); border-left: 1px solid var(--filet); }
   .numeros li:nth-child(3n + 1) { border-left: 0; }
 }
-
-/* ---------- À l’ordinateur : les mots à gauche, l’objet à droite ---------- */
+/* À l’ordinateur */
 @media (min-width: 900px) {
   .scene__fixe:has(> .objet, > .cartons) { display: grid; grid-template-columns: 40vw minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; --bord: max(var(--marge), calc((100vw - 1120px) / 2)); padding: var(--tete) 0 44px var(--bord); }
   .scene__fixe > :is(.titre, .scene__mots) { grid-column: 1; margin: 0; padding: 0; }
@@ -258,20 +230,15 @@ a.prochaine:hover .prochaine__nom { text-decoration: underline; text-decoration-
   .ville__pieces .dit--invite { font-size: 24px; }
   .numeros a { min-height: 104px; font-size: min(4.5rem, 16cqi); }
   .numeros [aria-current].est-allume { font-size: min(3.4rem, 12cqi); }
-  /* Trois pages : la troisième se glisse sous la première, à côté de la deuxième. */
   .feuille--double:has(> .feuille__page:nth-child(4):last-child) { grid-template-rows: auto auto 1fr; }
   .feuille--double > .feuille__page:nth-child(3):nth-last-child(2) { grid-area: 2 / 2 / span 2; }
   .feuille--double > .feuille__page:nth-child(4):last-child { grid-column: 1; }
   .feuille .chap--large h2 { font-size: min(3.25rem, 6cqi); }
   .chap--large details:first-of-type { margin-top: 0; border-top: 0; }
-  /* La seconde paire de pages du programme : son filet, comme les autres chapitres. */
   .feuille__page:nth-child(n + 4) > .chap:first-child { padding-top: 64px; }
   .feuille__page:nth-child(n + 4) > .chap:first-child h2 { border-top: 4px solid var(--nuit); }
 }
-/* ---------- Le mouvement ----------
-   À l’arrivée, une vague court dans la ville, une fois : les pièces se soulèvent l’une après l’autre, du 1er au 20e, en escargot. Elle
-   dit qu’elles se touchent. Les numéros montent avec elles, jamais plus pâles. Moins de deux secondes ; rien sous « réduire les
-   animations ». Seuls l’opacité et le transform bougent. */
+/* Le mouvement (villes.mjs dit pourquoi) */
 @media (prefers-reduced-motion: no-preference) {
   .leve, .cartons a { transition: transform 0.26s var(--pose); }
   .ville a:nth-of-type(2) { --i: 2; } .ville a:nth-of-type(3) { --i: 3; } .ville a:nth-of-type(4) { --i: 4; } .ville a:nth-of-type(5) { --i: 5; } .ville a:nth-of-type(6) { --i: 6; } .ville a:nth-of-type(7) { --i: 7; } .ville a:nth-of-type(8) { --i: 8; } .ville a:nth-of-type(9) { --i: 9; } .ville a:nth-of-type(10) { --i: 10; } .ville a:nth-of-type(11) { --i: 11; } .ville a:nth-of-type(12) { --i: 12; } .ville a:nth-of-type(13) { --i: 13; } .ville a:nth-of-type(14) { --i: 14; } .ville a:nth-of-type(15) { --i: 15; } .ville a:nth-of-type(16) { --i: 16; } .ville a:nth-of-type(17) { --i: 17; } .ville a:nth-of-type(18) { --i: 18; } .ville a:nth-of-type(19) { --i: 19; } .ville a:nth-of-type(20) { --i: 20; }
@@ -279,18 +246,14 @@ a.prochaine:hover .prochaine__nom { text-decoration: underline; text-decoration-
   .ville:not(.ville--allumee) .leve, .est-allume .leve { animation: soulever 0.44s var(--quand) cubic-bezier(0.35, 0, 0.3, 1) backwards; }
   .ville:not(.ville--allumee) .corps { animation: paraitre 0.44s var(--quand) linear backwards; }
   .ville:not(.ville--allumee) :is(.trou, .ombre) { animation: ombrer 0.44s var(--quand) linear backwards; }
-  /* Le doigt n’attend pas la fin de la vague. */
   .ville a:is(:hover, :focus-visible, :active) :is(.leve, .corps, .trou, .ombre) { animation: none; }
-  /* Avec des bars : leurs pièces, déjà allumées, se soulèvent dans le même ordre, et leur lumière gagne la table. */
   .ville--allumee .lueurs { animation: paraitre-une-fois 1.4s 0.3s ease-out backwards; }
-  /* Un arrondissement : sa pièce quitte le plateau et monte dans la main. Une autre ville : ses sous-bocks tombent sur la table. */
   .en-main { animation: en-main 0.7s 0.1s var(--pose) backwards; }
   .portee { animation: paraitre-une-fois 0.6s 0.2s ease-out backwards; }
   .cartons li { animation: poser 0.6s calc(0.1s + var(--i, 1) * 0.09s) var(--pose) backwards; }
   .cartons li:nth-child(2) { --i: 2; } .cartons li:nth-child(3) { --i: 3; } .cartons li:nth-child(4) { --i: 4; } .cartons li:nth-child(n + 5) { --i: 5; }
   .p-ville .galet { animation: poser 0.7s 0.12s var(--pose) backwards; }
-  /* Du plan à un arrondissement : la caméra plonge vers la pièce qu’on vient de toucher (son centre, un par page), et la page suivante
-     la tient déjà dans la main ; au retour, elle recule. Un navigateur qui ne sait pas le faire change de page, comme avant. */
+  /* La plongée vers la pièce touchée */
   .ville { view-transition-name: paris; }
   ::view-transition-group(paris) { animation-duration: 0.4s; }
   ::view-transition-old(paris) { animation: plonger 0.4s cubic-bezier(0.5, 0, 0.9, 0.6) both; }

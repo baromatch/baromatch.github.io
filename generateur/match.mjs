@@ -185,10 +185,12 @@ ${sommaire([
 const sansBar = (match, { donnees, marque, textes, voix: { langue }, liste, aucun = donnees.bars.length === 0 }) => {
   const p = textes.premiersBars;
   const ceMatch = !match.statut;
+  // Reporté ou annulé : jamais « pas encore », ni « dès qu’un bar l’annonce ».
+  const intro = aucun ? p.match : ceMatch ? p.ailleurs : '';
   return `<section class="regarder-section sur-deux-pages${aucun ? ' regarder-premiers' : ''}" aria-labelledby="titre-premiers">
 ${pageDeLaFeuille(`<div class="chap">
-<h2 id="titre-premiers">${e(ceMatch || !aucun ? p.titreMatch : p.titre)}</h2>
-<p class="chap__intro">${e(aucun ? p.match : p.ailleurs)}</p>
+<h2 id="titre-premiers">${e(ceMatch ? p.titreMatch : aucun ? p.titre : p.titreSansMatch)}</h2>${intro ? `
+<p class="chap__intro">${e(intro)}</p>` : ''}
 ${liste ?? appelSurPlace(marque, textes, { bars: donnees.bars, sansBar: true, id: 'appli' })}
 </div>`)}
 ${lignesDuPatron(textes, { ceMatch, langue })}${ceMatch ? `\n${surLesDeuxPages(planDeCarton({ legende: p.plan, langue }))}` : ''}

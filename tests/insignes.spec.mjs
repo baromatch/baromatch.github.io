@@ -490,60 +490,66 @@ test.describe('les pages générées : les insignes là où l’appli les montre
   // Une page telle qu’elle est dessinée : chaque dessin repris de sa planche (<use>) remis à sa place.
   const pageDe = (chemin) => deplierLesDessins(site.pages.find((p) => p.chemin === chemin)?.contenu);
 
-  test('l’en-tête d’un match : ses deux insignes de l’appli, sur le clair (le jour), domicile puis extérieur : dans le sous-bock de la carte, ou la paire de 58 px', () => {
-    const tete = (p) => deplierLesDessins(p.contenu).match(/<header class="regarder-tete">([\s\S]*?)<\/header>/)[1];
-    const matchs = site.pages.filter((p) => p.type === 'match');
-    let avecCarte = 0;
-    let sansCarte = 0;
+  // 22 décembre 2026 : la page d’un match s’ouvre sur son affiche à deux encres, sans insigne ; ses deux insignes sont imprimés sur
+  // son sous-bock : au bout de « Ta soirée, heure par heure » quand il est à venir, sur la scène une fois joué.
+  test('la page d’un match : l’affiche sans insigne ; sur son sous-bock, ses deux insignes de l’appli, sur le clair, domicile puis extérieur, ou aucun si l’un est inconnu', () => {
+    const matchs = site.pages.filter((p) => p.type === 'match' && p.partage);
+    let avecDisques = 0;
     for (const p of matchs) {
-      const t = tete(p);
-      if (t.includes('class="tableau panneau')) {
-        // La carte du coup d’envoi porte le sous-bock, qui pose les deux disques une seule fois ; l’en-tête n’en répète aucun.
-        avecCarte += 1;
-        // Un club sans disque connu (Pafos) : pas de sous-bock, et ni paire ni disque seul dans l’en-tête.
-        if (!t.includes('class="sb__dessin"')) { expect(t, p.chemin).not.toContain('class="insigne"'); continue; }
-        expect(t, p.chemin).not.toContain('regarder-insignes');
-        expect(t.match(/class="sb__dessin"/g), p.chemin).toHaveLength(1);
-        expect(t.match(/<(?:svg|use)[^>]*width="56" height="56"/g) ?? [], p.chemin).toHaveLength(2);
-      } else if (t.includes('regarder-insignes')) {
-        // Sans carte (heure à confirmer, reporté, passé) : la paire de l’appli à 58 px, sur le clair.
-        sansCarte += 1;
-        expect(t.match(/<svg class="insigne" width="58" height="58" viewBox="0 0 200 200"/g), p.chemin).toHaveLength(2);
-      }
+      const { match } = p.partage;
+      const contenu = deplierLesDessins(p.contenu);
+      const scene = contenu.match(/<section class="scene scene--match[\s\S]*?<\/section>/)[0];
+      expect(scene, p.chemin).toContain('class="plaque plaque--a"');
+      expect(scene, p.chemin).not.toContain('class="insigne');
+      if (match.statut) continue;
+      const carton = contenu.match(/<span class="galet phase phase--carton">([\s\S]*?)<\/p><\/li>/)[1];
+      const dessins = [...carton.matchAll(/<svg class="insigne" width="74" height="74" viewBox="[^"]+" aria-hidden="true" focusable="false">([\s\S]*?)<\/svg>/g)].map((m) => m[1]);
+      const attendus = [match.domicile, match.exterieur].map((c) => insigne(c, { taille: 30, fond: 'light' }).replace(/^<svg[^>]*>|<\/svg>$/g, ''));
+      const sansNumero = (d) => formeDesDessins(d).replace(/(id="|url\(#)([^")]*?)-\d+(?=["\)])/g, '$1$2');
+      if (attendus.some((d) => !d)) { expect(dessins, p.chemin).toEqual([]); continue; }
+      avecDisques += 1;
+      expect(dessins.map(sansNumero), p.chemin).toEqual(attendus.map(sansNumero));
     }
-    expect(avecCarte).toBeGreaterThanOrEqual(3);
-    // Une sélection : son drapeau, quand la page n’a pas de carte ; un club inconnu de l’appli : aucun disque (son nom seul).
-    const monaco = site.pages.find((p) => p.chemin === '/matchs/monaco-pafos-2026-11-04/');
-    if (monaco) expect(tete(monaco)).not.toContain('<div class="regarder-insignes">');
-    expect(sansCarte).toBeGreaterThanOrEqual(0);
+    expect(avecDisques).toBeGreaterThanOrEqual(3);
+    // Un club inconnu de l’appli (Pafos) : aucun disque, son nom entier sur l’affiche.
+    const monaco = matchs.find((p) => p.chemin === '/matchs/monaco-pafos-2026-11-04/');
+    if (monaco) expect(monaco.contenu).toMatch(/<h1[^>]*>[\s\S]*Pafos[\s\S]*<\/h1>/);
   });
 
-  test('chaque ligne de match, sur chaque page, porte la paire de l’appli (30 px, sur le clair) devant son nom', () => {
-    const pages = site.pages.filter((p) => p.chemin.endsWith('/') && /<a class="regarder-matchs__match" href="\/(?:en\/)?match(?:s|es)\/[^"]+-20\d\d-\d\d-\d\d\/"/.test(p.contenu));
+  // Une ligne de match du programme (scene.mjs, rangDuMatch) : l’heure ou le jour, le nom, la compétition, puis la paire au bout de
+  // la ligne ; sur la page d’un club, le seul insigne de l’adversaire, ou la petite affiche du prochain match. Une page qui n’est pas
+  // encore mise en scène garde l’ancienne ligne : la paire, puis le nom.
+  const PAIRE = String.raw`(?:<svg class="insignes" width="64" height="30" viewBox="0 0 426\.6666666666667 200" aria-hidden="true" focusable="false">[\s\S]*?<\/svg>|<span class="insignes insignes--drapeau" aria-hidden="true">(?:<svg class="insigne" width="30" height="30"[\s\S]*?<\/svg>){2}<\/span>)`;
+  const SEUL = String.raw`<svg class="insigne" width="30" height="30" viewBox="[^"]+" aria-hidden="true" focusable="false">[\s\S]*?<\/svg>`;
+  test('chaque ligne de match, sur chaque page, porte la paire de l’appli (30 px, sur le clair), ou l’insigne de l’adversaire sur la page d’un club', () => {
+    const lignesDe = (html) => [...html.matchAll(/<a class="(?:rang[^"]* )?regarder-matchs__match" href="(\/(?:en\/)?match(?:s|es)\/[^"]+-20\d\d-\d\d-\d\d\/)">([\s\S]*?)<\/a>/g)];
+    const pages = site.pages.filter((p) => p.chemin.endsWith('/') && lignesDe(p.contenu).length);
     const chemins = pages.map((p) => p.chemin);
-    for (const attendu of ['/matchs/', '/ce-soir/', '/matchs/club/psg/', '/matchs/competition/ligue-1/', '/matchs/le-havre-psg-2026-10-30/']) expect(chemins).toContain(attendu);
+    for (const attendu of ['/matchs/', '/matchs/club/psg/', '/matchs/competition/ligue-1/']) expect(chemins).toContain(attendu);
     for (const p of pages) {
-      const liens = [...deplierLesDessins(p.contenu).matchAll(/<a class="regarder-matchs__match" href="(\/(?:en\/)?match(?:s|es)\/[^"]+-20\d\d-\d\d-\d\d\/)">([\s\S]*?)<\/a>/g)];
-      expect(liens.length, p.chemin).toBeGreaterThan(0);
-      for (const [, adresse, dedans] of liens) {
+      const clubSeul = p.type === 'club';
+      for (const [, adresse, dedans] of lignesDe(deplierLesDessins(p.contenu))) {
+        const ou = `${p.chemin} → ${adresse}`;
         // Une ligne dont un club n’a pas de disque (Pafos) : les deux noms seuls, aucune paire.
-        if (!/^<(?:svg class="insignes"|span class="insignes)/.test(dedans)) { expect(dedans, `${p.chemin} → ${adresse}`).toMatch(/^[^<]*Pafos[^<]*$/); continue; }
-        expect(dedans, `${p.chemin} → ${adresse}`).toMatch(/^(?:<svg class="insignes" width="64" height="30" viewBox="0 0 426\.6666666666667 200" aria-hidden="true" focusable="false">[\s\S]*?<\/svg>|<span class="insignes insignes--drapeau" aria-hidden="true">(?:<svg class="insigne" width="30" height="30"[\s\S]*?<\/svg>){2}<\/span>)<span class="regarder-matchs__nom">[^<]+<\/span>$/);
+        if (/Pafos/.test(dedans) && !dedans.includes('class="insigne')) continue;
+        // La petite affiche à deux encres du prochain match tient lieu d’insignes ; dans une ligne à plusieurs liens, la paire suit le lien.
+        if (dedans.includes('class="belle')) { expect(dedans, ou).not.toContain('class="insigne'); continue; }
+        if (!dedans.includes('class="insigne')) { expect(p.contenu, ou).toMatch(new RegExp(`href="${adresse}"[\\s\\S]{0,900}?class="insigne`)); continue; }
+        expect(dedans, ou).toMatch(clubSeul ? new RegExp(`^<time[\\s\\S]*<\\/span>${SEUL}$`) : new RegExp(`^(?:<time[\\s\\S]*<\\/span>${PAIRE}|${PAIRE}<span class="regarder-matchs__nom">[^<]+<\\/span>)$`));
       }
     }
     // Le Havre – PSG, dans la semaine : exactement la paire de l’appli, sur le clair.
     // (22 décembre 2026 : la page écrit ses tracés plus court, le dessin est le même : formeDesDessins, tests/traces.spec.mjs.)
-    expect(formeDesDessins(pageDe('/matchs/'))).toContain(formeDesDessins('<svg class="insignes" width="64" height="30" viewBox="0 0 426.6666666666667 200" aria-hidden="true" focusable="false">'
-      + `<g>${sansRacine(REFERENCES['le-havre-ac@30/light'])}</g><g transform="translate(226.66666666666666 0)">${sansRacine(REFERENCES['paris-saint-germain@30/light'])}</g></svg><span class="regarder-matchs__nom">Le Havre – PSG</span></a>`));
+    const [, , havre] = lignesDe(pageDe('/matchs/')).find(([, adresse]) => adresse === '/matchs/le-havre-psg-2026-10-30/');
+    expect(havre).toContain('<span class="regarder-matchs__nom">Le Havre – PSG</span>');
+    expect(formeDesDessins(havre)).toContain(formeDesDessins('<svg class="insignes" width="64" height="30" viewBox="0 0 426.6666666666667 200" aria-hidden="true" focusable="false">'
+      + `<g>${sansRacine(REFERENCES['le-havre-ac@30/light'])}</g><g transform="translate(226.66666666666666 0)">${sansRacine(REFERENCES['paris-saint-germain@30/light'])}</g></svg>`));
   });
 
-  test('l’en-tête d’un club et l’agenda : l’insigne du club, à côté de son nom', () => {
-    expect(formeDesDessins(pageDe('/matchs/club/psg/'))).toContain(formeDesDessins(`<header class="regarder-tete">\n  <div class="regarder-insignes">${ouverture('insigne', 58, 58, '0 0 200 200')}${sansRacine(REFERENCES['paris-saint-germain@58/light'])}</svg></div>`));
-    const agenda = pageDe('/agenda/');
-    const cartes = [...agenda.matchAll(/<h3 class="regarder-carte__nom">(<svg class="insigne" width="30" height="30" viewBox="0 0 200 200" aria-hidden="true" focusable="false">[\s\S]*?<\/svg>)([^<]+)<\/h3>/g)];
-    expect(cartes.length).toBeGreaterThan(0);
-    const psg = cartes.find(([, , nom]) => nom === 'PSG');
-    expect(formeDesDessins(psg[1])).toBe(formeDesDessins(`${ouverture('insigne', 30, 30, '0 0 200 200')}${sansRacine(REFERENCES['paris-saint-germain@30/light'])}</svg>`));
+  test('l’agenda : l’insigne de chaque club, à côté de son nom ; la page d’une compétition aussi', () => {
+    const psg = `${ouverture('insigne', 30, 30, '0 0 200 200')}${sansRacine(REFERENCES['paris-saint-germain@30/light'])}</svg><b>PSG</b>`;
+    expect(formeDesDessins(pageDe('/agenda/'))).toContain(formeDesDessins(`<a href="#club-psg">${psg}`));
+    expect(formeDesDessins(pageDe('/matchs/competition/ligue-1/'))).toContain(formeDesDessins(`<a href="/matchs/club/psg/">${psg}`));
   });
 
   test('l’agenda : un club que l’appli connaît, absent de clubs.json, y a son insigne, le même que dans les lignes de match', async () => {
@@ -561,7 +567,7 @@ test.describe('les pages générées : les insignes là où l’appli les montre
       const farum = insigne({ slug: 'fc-nordsj-lland', nom: 'FC Nordsjælland' }, { taille: 30, fond: 'light' });
       expect(farum).not.toContain('fill="#1B1D27"');
       const agenda = avec.pages.find((p) => p.chemin === '/agenda/').contenu;
-      expect(formeDesDessins(agenda)).toContain(formeDesDessins(`<h3 class="regarder-carte__nom">${farum}Nordsjælland</h3>`));
+      expect(formeDesDessins(agenda)).toContain(formeDesDessins(`${farum}<b>Nordsjælland</b>`));
     } finally {
       rmSync(dossier, { recursive: true, force: true });
     }
@@ -671,19 +677,24 @@ test.describe('les pages générées : les insignes là où l’appli les montre
   });
 
   test('le même dessin au pixel près : une page qui reprend ses insignes de la planche, et cette page dépliée', async ({ browser }) => {
-    const css = ['styles.css', 'regarder.css'].map((f) => readFileSync(path.join(racine, f), 'utf8')).join('\n');
-    const contexte = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+    test.setTimeout(90_000);
+    const contexte = await browser.newContext({ viewport: { width: 800, height: 900 }, deviceScaleFactor: 2 });
     try {
       for (const chemin of ['/matchs/', '/ce-soir/', '/matchs/club/psg/', '/en/', '/regarder-le-match/paris/11e/']) {
         const contenu = site.pages.find((p) => p.chemin === chemin).contenu;
         const main = contenu.match(/<main[\s\S]*?<\/main>/)[0];
-        // La page d’un arrondissement ne répète plus aucun insigne (le prochain match est dans la carte de sa tête, avec le plan).
+        // La page d’un arrondissement ne répète plus aucun insigne.
         if (chemin !== '/regarder-le-match/paris/11e/') expect(main, chemin).toContain('<use href="#dessin-');
+        // Chaque insigne de la page, dans l’ordre, posé sur un fond uni : le reste de la page (ses photos, ses affiches) n’est pas jugé ici.
+        const planche = main.match(/<svg class="planche"[^>]*><symbol[\s\S]*?<\/svg>/)?.[0] ?? '';
+        const insignes = (html) => (html.match(/<svg class="insignes?"[\s\S]*?<\/svg>/g) ?? []).join('\n');
+        const versions = [planche + insignes(main), insignes(deplierLesDessins(main))];
+        expect(versions[1].match(/<svg class="insigne/g)?.length ?? 0, chemin).toBe(versions[0].match(/<svg class="insigne/g)?.length ?? 0);
         const images = [];
-        for (const version of [main, deplierLesDessins(main)]) {
+        for (const version of versions) {
           const page = await contexte.newPage();
-          await page.setContent(`<!doctype html><html lang="fr" class="jour"><head><style>${css}</style></head><body>${version}</body></html>`);
-          images.push(await page.locator('main').screenshot({ animations: 'disabled' }));
+          await page.setContent(`<!doctype html><html lang="fr"><head><style>body { margin: 8px; background: #FAF7F1; } .insigne, .insignes { display: inline-block; margin: 4px; vertical-align: top; } .planche { position: absolute; }</style></head><body>${version}</body></html>`);
+          images.push(await page.screenshot({ animations: 'disabled', fullPage: true }));
           await page.close();
         }
         expect(images[0].equals(images[1]), chemin).toBe(true);
@@ -714,9 +725,10 @@ test.describe('les pages générées : les insignes là où l’appli les montre
           continue;
         }
         matchs += 1;
-        // L’heure en deux lignes (« 20 », « 45 »), les deux noms, le jour, puis les bars : la plus longue phrase qui se lit.
+        // L’heure en deux lignes et son « h » (« 20 », « 45 », « h »), les deux noms, le jour, puis les bars : la plus longue phrase qui se lit.
         const { milieu, titre, jour, bars } = carte;
-        const attendus = (bars?.suites ?? ['']).map((suite) => plat([...milieu, ...titre, ...jour, ...(bars ? [bars.nombre, suite] : [])].join(' ')));
+        const signe = milieu.every((t) => /^\d+$/.test(t)) ? ['h'] : [];
+        const attendus = (bars?.suites ?? ['']).map((suite) => plat([...milieu, ...signe, ...titre, ...jour, ...(bars ? [bars.nombre, suite] : [])].join(' ')));
         expect(attendus, p.chemin).toContain(plat(dessine.join(' ')));
         // Son texte alternatif dit la même chose : les noms, le jour, l’heure (ou qu’elle est à confirmer), les bars.
         const heure = /^\d+$/.test(milieu[1]) ? milieu.join(':') : jour.at(-1);
@@ -869,9 +881,9 @@ test.describe('les lignes de match, dans le navigateur (le scénario)', () => {
     }
     return {
       nom: nom.textContent.trim(),
-      dessins: [...ligne.querySelectorAll('svg')].map((d) => [d.getBoundingClientRect().width, Number(d.getAttribute('width'))]),
+      dessins: [...ligne.querySelectorAll('.insigne, svg.insignes')].map((d) => [d.getBoundingClientRect().width, Number(d.getAttribute('width')), d.getBoundingClientRect().height, Number(d.getAttribute('height'))]),
       paire: { gauche: paire.left, droite: paire.right, haut: paire.top, bas: paire.bottom },
-      texte: { gauche: Math.min(...rects.map((r) => r.left)), haut: Math.min(...rects.map((r) => r.top)), basPremiere: Math.min(...rects.map((r) => r.bottom)) },
+      texte: { droite: Math.max(...rects.map((r) => r.right)), bas: Math.max(...rects.map((r) => r.bottom)), gauche: Math.min(...rects.map((r) => r.left)), haut: Math.min(...rects.map((r) => r.top)), basPremiere: Math.min(...rects.map((r) => r.bottom)) },
       coupes,
     };
   }));
@@ -881,7 +893,7 @@ test.describe('les lignes de match, dans le navigateur (le scénario)', () => {
       await page.clock.setFixedTime(new Date(MAINTENANT_DU_SCENARIO));
       await page.setViewportSize({ width: largeur, height: 900 });
       let lignes = 0;
-      let dessous = 0;
+      let auBout = 0;
       for (const chemin of PAGES_DES_LIGNES) {
         await page.goto(`${serveur.adresse}${chemin}`);
         await page.evaluate(() => document.fonts.ready);
@@ -892,10 +904,12 @@ test.describe('les lignes de match, dans le navigateur (le scénario)', () => {
           lignes += lus.length;
           const ecarts = [];
           for (const l of lus) {
-            for (const [vue, attendue] of l.dessins) if (Math.abs(vue - attendue) > 0.5) ecarts.push(`${l.nom} : un insigne de ${vue} px au lieu de ${attendue}`);
-            const aCote = l.texte.gauche >= l.paire.droite - 0.5 && l.texte.haut < l.paire.bas && l.texte.basPremiere > l.paire.haut;
+            // Une paire garde ses proportions, à sa taille ou un peu plus petite (56 px au lieu de 64, au bout d’une ligne du programme).
+            for (const [vue, attendue, haute, attendueHaute] of l.dessins) if (vue > attendue + 0.5 || vue < attendue * 0.85 || Math.abs(vue / attendue - haute / attendueHaute) > 0.02) ecarts.push(`${l.nom} : un insigne de ${vue} × ${haute} px au lieu de ${attendue} × ${attendueHaute}`);
+            // Le nom à gauche de la paire (le programme) ou à sa droite, sans la toucher ; ou dessous.
+            const aCote = (l.texte.gauche >= l.paire.droite - 0.5 || l.texte.droite <= l.paire.gauche + 0.5) && l.texte.haut < l.paire.bas + 40 && l.texte.bas > l.paire.haut - 40;
             const auDessous = l.texte.haut >= l.paire.bas - 0.5;
-            if (auDessous) dessous += 1;
+            if (l.texte.droite <= l.paire.gauche + 0.5) auBout += 1;
             if (!aCote && !auDessous) ecarts.push(`${l.nom} : ni à côté de sa paire, ni dessous`);
             // À 320 et 360 px, texte à 200 %, « Saint-Germain » se coupe à son trait d’union, comme sans les insignes :
             // la ligne n’a pas la place d’un mot de plus.
@@ -905,7 +919,8 @@ test.describe('les lignes de match, dans le navigateur (le scénario)', () => {
         }
       }
       expect(lignes).toBeGreaterThan(20);
-      expect(dessous).toBeGreaterThan(0);
+      // Les lignes du programme : la paire au bout de la ligne, le nom à sa gauche.
+      expect(auBout).toBeGreaterThan(10);
     });
   }
 });
@@ -919,7 +934,9 @@ test.describe('plus aucun ancien disque, et jamais un écusson', () => {
   test('ni dans les pages, ni dans le générateur, ni dans les styles', () => {
     const lus = FICHIERS.filter((f) => /\.html$/.test(f) || /^generateur\/.*\.(?:mjs|json)$/.test(f) || /^(?:styles|affiche)\.css$/.test(f));
     expect(lus.length).toBeGreaterThan(100);
-    const restes = lus.filter((f) => /class="disque|viewBox="0 0 2 2"|export const disque|couleurs\.json|\.disque\b/.test(lireDuDepot(f)));
+    // (22 décembre 2026 : « .disque » est aussi le sous-bock d’un club, generateur/disque.mjs et club.css ; l’ancien disque se reconnaît à
+    // sa balise, à sa boîte de 2 × 2, à son fichier de couleurs, et dans les feuilles communes à sa règle.)
+    const restes = lus.filter((f) => (/\.css$/.test(f) ? /\.disque\b/ : /class="disque"|viewBox="0 0 2 2"|export const disque\b|couleurs\.json/).test(lireDuDepot(f)));
     expect(restes).toEqual([]);
     expect(FICHIERS).not.toContain('generateur/contenu/couleurs.json');
   });

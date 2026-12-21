@@ -29,8 +29,7 @@
 .porte__rayon { position: absolute; left: 23.571%; top: 63.929%; width: 50.714%; height: 36.071%; overflow: hidden; }
 .porte__rayon img { left: 0; top: 0; width: 118.4%; height: 227.2%; transform: translateY(-56.003%); }
 .porte__fermee, .porte__battant { display: none; }
-.porte__ouverte { left: 25.714%; top: 8.036%; width: 43.571%; height: 67.857%; }
-@media (min-width: 900px) { .porte__ouverte { left: 9.286%; width: 81.429%; } }
+.porte__ouverte { left: 9.286%; top: 8.036%; width: 81.429%; height: 91.964%; }
 .porte__enseigne { position: absolute; inset: 0; width: 100%; height: 100%; }
 .porte__enseigne text { fill: #14151F; fill-opacity: 0.9; font-family: "Bricolage Grotesque", "Bricolage repli", sans-serif; font-size: 50px; font-weight: 800; font-stretch: 80%; font-variation-settings: "opsz" 96; letter-spacing: -0.02em; text-anchor: middle; }
 /* La lumière qui sort : un éventail, du seuil au papier de la page, dont les bords s’adoucissent en s’éloignant ; à gauche, l’ombre
@@ -51,6 +50,7 @@
 .apropos__ouverture .surtitre { margin: 0; color: inherit; font-size: 0.9375rem; font-weight: 700; line-height: 1.4; letter-spacing: 0; }
 .apropos__titre > span + span { margin-top: 0.04em; }
 .apropos__mots { margin-top: 14px; }
+@media (min-width: 600px) { .apropos__mots .scene__phrase { max-width: 34em; } }
 .apropos__entrees { display: flex; flex-wrap: wrap; align-items: end; gap: 6px 28px; margin: 14px 0 0; padding: 0; list-style: none; }
 .apropos__entrees li:first-child { flex: 1 0 100%; }
 .apropos__entrees li:first-child .apropos__qui { display: none; }
@@ -133,7 +133,7 @@
   .apropos__ouverture .titre { width: 43vw; max-width: 660px; margin: 10px 0 0; }
   .apropos__mots { width: 43vw; max-width: 620px; margin-top: 26px; }
   .apropos__mots .scene__phrase { max-width: 30em; font-size: 1.1875rem; }
-  .apropos__entrees { gap: 10px 32px; margin-top: 24px; }
+  .apropos__entrees { gap: 10px clamp(18px, 2.2vw, 32px); width: max-content; max-width: 48vw; margin-top: 24px; }
   .apropos__entrees li:first-child { flex: none; }
   .apropos__citation .manchette { max-width: 21em; }
   .apropos__ecrans { margin-top: 64px; }
@@ -142,15 +142,15 @@
 
 /* ---------- Le mouvement : on pousse la porte, on s’arrête sur le seuil ---------- */
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) and (min-height: 500px) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 360px) and (min-height: 500px), (prefers-reduced-motion: no-preference) and (min-height: 600px) {
     @container apropos (min-width: 20rem) {
       /* --p : le chemin fait par la caméra, de 0 à 1 (le seuil serait contre l’œil) : 1 - --l / --fin. */
-      .porte { --s: min(57vw, 290px); --l: clamp(72vw, (100svh - 370px - (100vw - 2 * var(--gouttiere)) * 0.423) * 2, min(132vw, 889px)); --fin: min(var(--l) * 2.4, 258vw, 1027px, (100svh - 148px - var(--s)) * 2.54); --y: calc(46px + (100vw - 2 * var(--gouttiere)) * 0.423 + var(--l) * 0.364); --cy: calc(18px + var(--fin) * 0.2621 + max(0px, 100svh - 148px - var(--s) - var(--fin) * 0.3935) * 0.5); --dx: calc(50vw - var(--x)); --dy: calc(var(--cy) - var(--y)); --p: calc(1 - tan(atan2(var(--l), var(--fin)))); display: grid; min-height: 205vh; min-height: 205svh; view-timeline: --porte block; }
+      .porte { --s: min(57vw, 290px); --mots: calc(var(--tete) + 267px); --l: clamp(56vw, (100svh - var(--mots) - (100vw - 2 * var(--gouttiere)) * 0.423) * 1.96, min(132vw, 889px)); --fin: min(var(--l) * 2.4, max(910px, min(178vw, 1365px)), (100svh - 148px - var(--s)) * 2.54); --y: calc(46px + (100vw - 2 * var(--gouttiere)) * 0.423 + var(--l) * 0.364); --cy: calc(18px + var(--fin) * 0.2621 + max(0px, 100svh - 148px - var(--s) - var(--fin) * 0.3935) * 0.5); --dx: calc(50vw - var(--x)); --dy: calc(var(--cy) - var(--y)); --p: calc(1 - tan(atan2(var(--l), var(--fin)))); display: grid; min-height: 205vh; min-height: 205svh; view-timeline: --porte block; }
       .porte > * { grid-area: 1 / 1; align-self: start; }
       .porte__scene { position: sticky; top: 0; height: 100vh; height: 100lvh; }
       .manchette.porte__phrase { background: none; }
       .apropos__titre > span { white-space: nowrap; }
-      .apropos__mots { margin-top: calc(var(--l) * 0.5 + 12px); }
+      .apropos__mots { margin-top: calc(var(--l) * 0.52 + 10px); }
       .apropos__ouverture { animation: s-effacer linear both; animation-timeline: --porte; animation-range: contain 0% contain 13%; }
       .apropos__ouverture:focus-within { animation: none; }
       .porte__fermee, .porte__battant { display: block; }
@@ -168,6 +168,8 @@
       .porte__phrase span { animation-name: dire; }
       .porte__phrase span + span { animation-name: dire-ensuite; }
     }
+    /* Sous 360 px, le menu de l’en-tête est sur deux rangs, et la phrase sur quatre lignes. */
+    @media (max-width: 359px) { .porte { --mots: calc(var(--tete) + 300px); } }
     @container apropos (min-width: 56rem) {
       .porte { --l: min(62vw, 108svh, 889px); --fin: calc(var(--l) * 1.34); --y: calc((100svh - var(--tete)) * 0.48); --cy: calc(18px + var(--fin) * 0.2621 + max(0px, 100svh - 290px - var(--fin) * 0.3935) * 0.4); }
       .manchette.porte__phrase { width: auto; margin-inline: auto; }

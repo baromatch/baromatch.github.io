@@ -1,5 +1,6 @@
-// À propos (« le parti pris ») et Presse et partenariats (« le kit sur la page »), passées au jour comme l’accueil :
-// ce que le propriétaire a choisi, mesuré dans le navigateur, tel que la page est peinte.
+// À propos (« Pousse la porte » : la nuit d’un bar en carton, puis le jour) et Presse et partenariats (« le kit sur la page ») :
+// ce que le propriétaire a choisi, mesuré dans le navigateur, tel que la page est peinte. Le mouvement de la porte d’À propos a
+// ses propres tests (tests/apropos.spec.mjs).
 // - Un seul bouton ambre par page (« Proposer mon bar », « Écrire pour la presse ») : aucune autre surface, aucun texte
 //   ni aucun bord ambre dans la page (le disque de couleur du kit, qui montre l’ambre, excepté).
 // - Chaque texte à 4,5:1 au moins sur son fond, chaque bord d’une action et chaque contour du focus à 3:1.
@@ -9,8 +10,9 @@
 //   aucun mot n’est coupé (passer à la ligne après un trait d’union n’en coupe pas), aucune ponctuation n’est seule en
 //   début de ligne, et l’étiquette « Écran de démonstration » garde son texte dans sa pilule.
 // - Chaque écran de l’appli porte « Écran de démonstration », et la page dit que ses bars, clubs et pseudos sont inventés.
-// - Rien ne bouge (ni animation, ni transition), avec ou sans « réduire les animations », et rien ne saute au chargement
-//   (CLS 0, mesuré sans la police, comme l’accueil).
+// - Rien ne bouge tout seul (ni animation, ni transition), avec ou sans « réduire les animations » : la porte d’À propos suit le
+//   doigt, en transform et opacity seulement, et pas du tout quand on réduit ; rien ne saute au chargement (CLS 0, mesuré sans la
+//   police, comme l’accueil).
 // - Rien que des fichiers du site, et chaque page charge sa propre feuille, qu’aucune autre ne charge.
 // - Rien de ce qu’on ne dit jamais : ni « ! », ni pourcentage, ni « vous », ni promesse sur Google Play, ni avis vérifiés,
 //   ni affiche QR imprimée, ni notification, ni rien qui pousse à boire.
@@ -95,7 +97,9 @@ for (const { chemin, feuille, ambre } of PAGES) {
         const lu = await page.evaluate(() => {
           const textes = [];
           for (const e of document.querySelectorAll('main *')) {
-            if (!visible(e)) continue;
+            // La phrase de la porte est sur la lumière de l’image, pas sur une couleur de fond : tests/apropos.spec.mjs la
+            // mesure au pixel, à chaque pas du mouvement et sur l’image fixe.
+            if (!visible(e) || e.closest('.porte__phrase')) continue;
             if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
             const fond = fondDe(e);
             textes.push({ quoi: nomDe(e), rapport: rapport(poser(lireCouleur(getComputedStyle(e).color), fond), fond) });
@@ -162,7 +166,10 @@ for (const { chemin, feuille, ambre } of PAGES) {
           await agrandir(page, pourcent);
           const lu = await page.evaluate(() => {
             const ecran = document.documentElement.clientWidth;
-            const dehors = [...document.querySelectorAll('main *')].filter((e) => e.getClientRects().length && !e.closest('svg, .visuellement-cache'))
+            // L’image de la porte d’À propos est plus large que l’écran : sa scène, elle dans l’écran, la coupe. Aucun texte n’est dedans.
+            const decor = [...document.querySelectorAll('.porte__facade, .porte__salle')];
+            if (decor.some((e) => e.textContent.replace(/Ton bar/, '').trim() || getComputedStyle(e.closest('.porte__scene')).overflowX !== 'hidden')) throw new Error('la scène de la porte ne coupe plus son image, ou un texte y est entré');
+            const dehors = [...document.querySelectorAll('main *')].filter((e) => e.getClientRects().length && !e.closest('svg, .visuellement-cache, .porte__facade, .porte__salle'))
               .filter((e) => { const r = e.getBoundingClientRect(); return r.left < -0.5 || r.right > ecran + 0.5; }).map(nomDe);
             // Chaque signe visible, dans l’ordre, avec son bloc ; puis chaque début de ligne, et ce qui le précède.
             const signes = [];
@@ -222,7 +229,7 @@ for (const { chemin, feuille, ambre } of PAGES) {
     });
 
     for (const mouvement of ['reduce', 'no-preference']) {
-      test(`rien ne bouge (« ${mouvement} ») : ni animation, ni transition ; et rien ne saute au chargement (CLS 0)`, async ({ page }) => {
+      test(`rien ne bouge tout seul (« ${mouvement} ») : ni animation, ni transition ; et rien ne saute au chargement (CLS 0)`, async ({ page }) => {
         // Seuls les décalages de la page elle-même : sans la police (son remplacement est mesuré à part, comme sur l’accueil).
         await page.route('**/fonts/bricolage-grotesque.woff2', (route) => route.abort());
         await page.addInitScript(() => {
@@ -243,7 +250,9 @@ for (const { chemin, feuille, ambre } of PAGES) {
             animations: document.getAnimations().filter((a) => !(a.timeline instanceof ViewTimeline || a.timeline instanceof ScrollTimeline) && !(ici === '/presse.html' && mouvementDemande === 'no-preference' && (/^volet-/.test(a.animationName ?? '') && a.effect.getComputedTiming().endTime <= 1100 || a.effect.target?.closest?.('.bandeau')))).length,
             mobiles: [...document.querySelectorAll('main, main *')].filter((e) => {
               const s = getComputedStyle(e);
-              return s.animationName !== 'none' || s.transitionDuration.split(',').some((d) => parseFloat(d) > 0);
+              // La porte d’À propos suit le défilement (sa ViewTimeline), quand on n’a pas demandé de réduire : jamais le temps.
+              const suitLeDoigt = ici === '/a-propos.html' && mouvementDemande === 'no-preference' && e.closest('.porte') && e.getAnimations().length > 0 && e.getAnimations().every((a) => a.timeline instanceof ViewTimeline);
+              return (s.animationName !== 'none' && !suitLeDoigt) || s.transitionDuration.split(',').some((d) => parseFloat(d) > 0);
             }).map(nomDe),
           }), [chemin, mouvement]);
           expect(bouge, `${largeur} px`).toEqual({ animations: 0, mobiles: [] });
@@ -260,11 +269,13 @@ for (const { chemin, feuille, ambre } of PAGES) {
       expect(demandes.filter((u) => new URL(u).origin !== new URL(baseURL).origin)).toEqual([]);
       const feuilles = await page.$$eval('link[rel="stylesheet"]', (l) => l.map((x) => x.getAttribute('href')));
       // Presse montre la fiche de la feuille de match : feuille.css, que « Pour les bars » et l’accueil chargent aussi.
-      expect(feuilles).toEqual(chemin === '/presse.html' ? ['/styles.css', '/feuille.css', feuille] : ['/styles.css', feuille]);
+      // À propos est une page du deuxième passage : carton.css (la table, la feuille de papier) avant la sienne.
+      expect(feuilles).toEqual(chemin === '/presse.html' ? ['/styles.css', '/feuille.css', feuille] : ['/styles.css', '/carton.css', feuille]);
       const html = readdirSync(racine).filter((f) => f.endsWith('.html') && `/${f}` !== chemin);
       for (const f of html) expect(readFileSync(path.join(racine, f), 'utf8'), f).not.toContain(feuille);
       await expect(page.locator('html')).toHaveClass('jour');
-      await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#FAF7F1');
+      // La couleur de la barre du navigateur est celle du haut de la page : la nuit de la porte sur À propos.
+      await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', chemin === '/a-propos.html' ? '#0A0B10' : '#FAF7F1');
     });
 
     test('rien de ce qu’on ne dit jamais, et le tutoiement', async ({ page }) => {
@@ -325,6 +336,9 @@ test('iPhone SE (320 × 568) : la fiche de Presse commence dans le premier écra
   await ouvrir(page, '/a-propos.html', 320, 568);
   const premiere = await page.locator('.apropos__entrees li').first().boundingBox();
   expect(premiere.y + premiere.height).toBeLessThanOrEqual(568);
+  // La première entrée est le bouton ambre, entier (le reste des tailles : tests/apropos.spec.mjs).
+  const ambre = await page.locator('.apropos__entrees li:first-child .scene__bouton').boundingBox();
+  expect(ambre.y + ambre.height).toBeLessThanOrEqual(568);
   await ouvrir(page, '/presse.html', 393, 659);
   const partenariat = await page.locator('.fiche__boutons .presse__bouton').boundingBox();
   expect(partenariat.y + partenariat.height).toBeLessThanOrEqual(659);
@@ -760,12 +774,13 @@ test('Presse au téléphone : les cartes du logo par deux à 100 %, une par lign
 
 // Couleurs forcées (contraste élevé de Windows) : la capsule ambre garde un bord ; les aperçus du logo et les disques de
 // couleur gardent leurs couleurs (sinon le logo blanc disparaît sur un fond devenu clair, et les disques se vident).
-test('couleurs forcées : la capsule ambre a un bord, les aperçus du logo et les disques gardent leurs couleurs', async ({ page }) => {
+test('couleurs forcées : chaque bouton a un bord, les aperçus du logo et les disques gardent leurs couleurs', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active' });
   for (const { chemin } of PAGES) {
     await page.goto(chemin);
-    const bord = await page.locator('main .capsule').first().evaluate((e) => parseFloat(getComputedStyle(e).borderTopWidth));
-    expect(bord, chemin).toBeGreaterThanOrEqual(1);
+    const bords = await page.$$eval(chemin === '/a-propos.html' ? 'main :is(.scene__bouton, .bouton-encre, .apropos__bouton)' : 'main .capsule', (boutons) => boutons.map((e) => parseFloat(getComputedStyle(e).borderTopWidth)));
+    expect(bords.length, chemin).toBeGreaterThanOrEqual(chemin === '/a-propos.html' ? 4 : 1);
+    expect(Math.min(...bords), chemin).toBeGreaterThanOrEqual(1);
   }
   const lu = await page.evaluate(() => ({
     sombre: getComputedStyle(document.querySelector('.presse__apercu--sombre')).backgroundColor,
@@ -775,9 +790,11 @@ test('couleurs forcées : la capsule ambre a un bord, les aperçus du logo et le
   expect(lu).toEqual({ sombre: 'rgb(10, 11, 16)', ambre: AMBRE, nuit: 'rgb(10, 11, 16)' });
 });
 
-// Les titres de rubrique d’À propos, en petites capitales dessinées : le lecteur d’écran lit « Pourquoi Baromatch
-// existe », pas « POURQUOI BAROMATCH EXISTE » (le nom que Chromium donne au titre, lu dans son arbre d’accessibilité).
-test('À propos : les titres de rubrique gardent leur casse dans l’arbre d’accessibilité', async ({ page }) => {
+// Les titres d’À propos, lus par un lecteur d’écran dans leur casse, dans l’ordre de la page (le nom que Chromium leur donne, lu
+// dans son arbre d’accessibilité). Les petites capitales du rail d’avant sont parties (22 décembre 2026) : chaque titre se
+// lit comme il est écrit, aucun n’est mis en capitales, et le plus petit (une ligne au-dessus d’une phrase en très grand)
+// fait 17 px au moins, plus que les petites capitales d’avant (18 px dessinés à 70 %).
+test('À propos : les titres de rubrique gardent leur casse dans l’arbre d’accessibilité, et 17 px au moins', async ({ page }) => {
   await page.goto('/a-propos.html');
   const cdp = await page.context().newCDPSession(page);
   const { nodes } = await cdp.send('Accessibility.getFullAXTree');
@@ -785,29 +802,17 @@ test('À propos : les titres de rubrique gardent leur casse dans l’arbre d’a
   // Les six de la page, puis les cinq rubriques du pied de page, chacun dans sa casse. Trois d’entre elles
   // (« Compétitions », « Villes », « Baromatch ») sont des plis (<details>), fermés au téléphone, d’office ouverts à
   // l’ordinateur : leur titre reste un titre, dans son pli.
-  expect(titres).toEqual(['Pourquoi Baromatch existe', 'Ce que fait l’appli', 'Ce qu’on refuse', 'Le mot du fondateur', 'Où va Baromatch', 'Et maintenant',
+  expect(titres).toEqual(['Le mot du fondateur', 'Pourquoi Baromatch existe', 'Ce que fait l’appli', 'Ce qu’on refuse', 'Où va Baromatch', 'Et maintenant',
     'Les matchs', 'Clubs', 'Compétitions', 'Villes', 'Baromatch']);
   expect(await page.locator('.pied__pli summary').evaluateAll((l) => l.map((e) => [e.textContent.trim(), getComputedStyle(e).textTransform])))
     .toEqual([['Compétitions', 'none'], ['Villes', 'none'], ['Baromatch', 'none']]);
-  expect(await page.locator('.apropos__rail').first().evaluate((e) => getComputedStyle(e).fontVariantCaps)).toBe('all-small-caps');
-  // Des petites capitales fabriquées à 70 % : à 1,125 rem, chaque titre est au moins aussi grand que dans ses capitales
-  // de 13 px d’avant (la largeur rendue du même texte, en capitales, 0,8125 rem, mêmes graisse et espacement).
   for (const largeur of [390, 1280]) {
     await page.setViewportSize({ width: largeur, height: 900 });
-    const tailles = await page.$$eval('.apropos__rail', (titres) => titres.map((titre) => {
-      const plage = document.createRange();
-      plage.selectNodeContents(titre);
-      const rendu = plage.getBoundingClientRect().width;
-      const avant = document.createElement('span');
-      Object.assign(avant.style, { position: 'absolute', whiteSpace: 'nowrap', fontSize: '0.8125rem', fontWeight: '700', letterSpacing: '0.14em', textTransform: 'uppercase', fontVariantCaps: 'normal' });
-      avant.textContent = titre.textContent;
-      document.body.append(avant);
-      const largeurAvant = avant.getBoundingClientRect().width;
-      avant.remove();
-      return { titre: titre.textContent, lignes: plage.getClientRects().length, rendu: Math.round(rendu), avant: Math.round(largeurAvant) };
-    }));
-    // Un titre sur une ligne se mesure à sa largeur ; sur deux (le rail de 12 rem sur ordinateur), il est au moins aussi haut.
-    for (const t of tailles.filter((x) => x.lignes === 1)) expect(t.rendu, `${t.titre} à ${largeur} px`).toBeGreaterThanOrEqual(t.avant);
-    expect(await page.locator('.apropos__rail').first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(18);
+    const dessines = await page.$$eval('main h2', (h) => h.map((e) => { const s = getComputedStyle(e); return { titre: e.textContent, casse: [s.textTransform, s.fontVariantCaps].join(' '), taille: parseFloat(s.fontSize) }; }));
+    expect(dessines).toHaveLength(6);
+    for (const d of dessines) {
+      expect(d.casse, d.titre).toBe('none normal');
+      expect(d.taille, `${d.titre} à ${largeur} px`).toBeGreaterThanOrEqual(17);
+    }
   }
 });

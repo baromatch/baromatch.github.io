@@ -128,7 +128,7 @@
 .p-choisir .titre__h span:nth-child(2) { margin: 0.02em 0; font-size: 38.7cqi; }
 .p-choisir .titre__h span:nth-child(3) { font-size: 22.95cqi; }
 .accord { --reste: 530px; margin-top: 10px; }
-.accord img { --h: 0.667; --l: max(56vw, min(112cqw, 150cqh)); top: calc((100cqh - var(--l) * var(--h)) / 2); }
+.accord img { --h: 0.777; --l: max(50vw, min(108cqw, 138cqh)); top: calc((100cqh - var(--l) * var(--h)) / 2); }
 .scene .document__chapeau { margin: 0; font-size: 1.0625rem; font-weight: 500; line-height: 1.36; letter-spacing: 0; }
 .nappe__question { margin: 0; }
 .nappe__reponse { container-type: inline-size; margin: 16px 0 0; color: rgba(247, 247, 249, 0.92); text-wrap: pretty; }
@@ -210,7 +210,7 @@
   :is(.p-choisir, .p-capitaines) .scene__mots { gap: 18px; padding-top: 26px; }
   .accord, .brassard { position: absolute; margin: 0; inset: var(--tete) 0 20px 50%; }
   :is(.accord, .brassard) img { left: 0; transform: none; }
-  .accord img { --l: min(800px, 100cqw, 130cqh); }
+  .accord img { --l: min(860px, 100cqw, 124cqh); }
   .brassard img { --l: min(840px, 116cqw, 120cqh); }
   .titre__h small { margin-top: 18px; font-size: 1.625rem; }
 

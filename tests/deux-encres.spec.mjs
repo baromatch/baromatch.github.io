@@ -100,3 +100,36 @@ test('au coup d’envoi, l’anneau : une moitié par club ; sans l’option, il
   expect(html).toContain('stroke="#004170"');
   expect(html).toMatch(/^<span class="belle">/);
 });
+
+// « Imprimer l’affiche de ce match » : le bouton (posé par la page d’un match) appelle l’impression avec l’affiche seule ; une seule
+// feuille en A4 et en A3, les deux noms, l’heure, « Ici. », le jour, et rien d’autre de la page ; après, la page redevient elle-même.
+test('l’affiche seule s’imprime sur une feuille, en A4 et en A3, puis la page redevient elle-même', async ({ page }) => {
+  const lens = club('Lens', 'rc-lens'); const psg = club('PSG', 'paris-saint-germain');
+  const affiche = afficheDuMatch(match(lens, psg), { niveau: 'h1', jours: null, eclipse: true, classe: 'belle--couchee belle--imprime' });
+  await page.goto('/404.html');
+  await page.setContent(`<!doctype html><html lang="fr" class="jour"><head><base href="${new URL(page.url()).origin}/"><meta charset="utf-8"><title>Essai</title><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/carton.css"><link rel="stylesheet" href="/deux-encres.css"></head><body class="carton p-match"><header class="entete"><a href="/">Accueil</a></header><main>${plancheDesTrames(affiche)}<section class="scene j7">${affiche}<p class="scene__quand">Dimanche 3 janvier à 20:45</p><p>La phrase de la page</p></section><div class="feuille"><h2>Un chapitre</h2><button type="button" data-imprimer>Imprimer l’affiche de ce match</button></div></main><script src="/partage.js"></script></body></html>`);
+  await page.evaluate(() => { window.imprime = 0; window.print = () => { window.imprime += 1; }; });
+  const imprimer = async () => { await page.getByRole('button', { name: 'Imprimer l’affiche de ce match' }).click(); await expect(page.locator('html')).toHaveClass(/imprime-l-affiche/); };
+  for (const [i, format] of ['A4', 'A3'].entries()) {
+    await imprimer();
+    expect(await page.evaluate(() => window.imprime)).toBe(i + 1);
+    const pdf = (await page.pdf({ format })).toString('latin1');
+    expect(pdf.match(/\/Type\s*\/Page(?!s)/g), format).toHaveLength(1);
+    // Imprimée (« afterprint »), la page redevient elle-même.
+    await expect(page.locator('html')).not.toHaveClass(/imprime-l-affiche/);
+  }
+  await imprimer();
+  await page.emulateMedia({ media: 'print' });
+  await page.setViewportSize({ width: 718, height: 1047 }); // une feuille A4, marges de 10 mm déduites
+  const vus = await page.evaluate(() => [...document.querySelectorAll('header a, .scene > p, h2, button, .nom, .belle')].filter((x) => getComputedStyle(x).visibility === 'visible').map((x) => x.className || x.tagName));
+  expect(vus).toEqual(['belle belle--couchee belle--imprime', expect.stringMatching(/^nom nom--a/), expect.stringMatching(/^nom nom--b/), 'scene__quand']);
+  const boite = await page.locator('.belle').boundingBox();
+  expect([Math.round(boite.x), Math.round(boite.y), Math.round(boite.width)]).toEqual([0, 0, 718]);
+  const quand = await page.locator('.scene__quand').evaluate((x) => ({ haut: x.getBoundingClientRect().top, bas: x.getBoundingClientRect().bottom, ici: getComputedStyle(x, '::before').content }));
+  expect(quand.haut).toBeGreaterThanOrEqual(boite.y + boite.height);
+  expect(quand.bas).toBeLessThanOrEqual(1047);
+  expect(quand.ici).toBe('"Ici."');
+  // Le match commencé (l’éclipse) : l’affiche imprimée garde ses deux encres.
+  await page.locator('.scene').evaluate((x) => x.classList.add('eclipse'));
+  expect(await page.locator('.plaque--a').evaluate((x) => getComputedStyle(x).opacity)).toBe('1');
+});

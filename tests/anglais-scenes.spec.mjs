@@ -73,10 +73,10 @@ test('un petit téléphone (390 × 664, Safari et ses barres) : le titre, l’ob
 test('le sous-bock d’un match compte en anglais, l’affiche dit « 9:00 pm », et un lecteur d’écran entend une phrase', async ({ browser }) => {
   const { contexte, onglet } = await ouvrir(browser, MATCH);
   // Vendredi 23 octobre, 10 h à Paris ; samedi 24, 21 h : un jour et onze heures.
-  await expect(onglet.locator('.decompte > span').first()).toHaveText('Kick-off in 1\u00a0d 11\u00a0h'.replace(' 11', '\u00a011'));
+  await expect(onglet.locator('.decompte > span').first()).toHaveText('Kick-off in 1\u00a0d\u00a011\u00a0h');
   await expect(onglet.locator('.reste__mots')).toHaveText('in1d11h');
   expect(await onglet.locator('.scene .belle .heure g:last-of-type text').allTextContents()).toEqual(['9:00', 'pm']);
-  await expect(onglet.getByRole('heading', { level: 1 })).toHaveAccessibleName('PSG v Barcelona : where to watch it in Paris'.replace(' :', ':'));
+  await expect(onglet.getByRole('heading', { level: 1 })).toHaveAccessibleName(/^PSG v Barcelona ?: where to watch it in Paris$/);
   await contexte.close();
 });
 

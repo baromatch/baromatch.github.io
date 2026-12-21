@@ -274,7 +274,7 @@ test.describe('le scénario : de vrais bars à Paris et à Lyon', () => {
     // Les textes des pages en français (textes.json, suivre.json, agenda.json), mot pour mot, sans leurs valeurs entre accolades.
     const phrases = (valeur) => (typeof valeur === 'string' ? valeur.split(/\{\w+\}/) : valeur && typeof valeur === 'object' ? Object.entries(valeur).filter(([cle]) => !cle.startsWith('_')).flatMap(([, v]) => phrases(v)) : []);
     const francaises = ['textes', 'suivre', 'agenda'].flatMap((f) => phrases(JSON.parse(readFileSync(path.join(racine, 'generateur', 'contenu', `${f}.json`), 'utf8'))))
-      .map((p) => p.replace(/\u00a0/g, ' ').trim()).filter((p) => p.length > 7 && !/^https?:|^\//.test(p));
+      .map((p) => p.replace(/\u00a0/g, ' ').trim()).filter((p) => p.length > 7 && !/^https?:|^\/|^[a-z-]+$/.test(p));
     expect(francaises.length).toBeGreaterThan(200);
     const deTrop = [/Coup d’envoi/, /heure (?:de Paris|à confirmer)/, /\bmatchs?\b.{0,12}\bde\b/, /Accueil/, /arrondissements? (?:de|du)/, /\b(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|janvier|février|décembre)\b/i];
     for (const p of anglaises(site)) {

@@ -128,9 +128,9 @@ export const parMatch = (soirees) => {
   return [...rangees];
 };
 
-const lesSoirees = ({ ville, textes, clubs, aVenir, aUnePage, clubsAvecPage, lienCeSoir }) => {
+const lesSoirees = ({ ville, textes, clubs, aVenir, aUnePage, clubsAvecPage, lienCeSoir, pagesDesClubs = [] }) => {
   const t = textes.ville;
-  const liens = sommaire([['/ce-soir/', lienCeSoir], [CHEMIN_AGENDA, TEXTES_AGENDA.lien], ['/regarder-le-match/', t.toutesLesVilles]]);
+  const liens = sommaire([['/ce-soir/', lienCeSoir], ...pagesDesClubs, [CHEMIN_AGENDA, TEXTES_AGENDA.lien], ['/regarder-le-match/', t.toutesLesVilles]]);
   if (ville.soirees.length) {
     const montrees = parMatch(ville.soirees.slice(0, SOIREES_PAR_VILLE));
     const vus = new Set(montrees.map(([m]) => m.slug));

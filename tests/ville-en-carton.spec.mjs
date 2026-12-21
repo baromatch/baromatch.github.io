@@ -262,15 +262,17 @@ test.describe('le plan de Paris', () => {
     await ouvrir(onglet, 'sansBar', PARIS, { calme: false });
     const b = await onglet.locator('.ville__pieces a[href$="/13e/"] .leve text').boundingBox();
     const [x, y] = [b.x + b.width / 2, b.y + b.height / 2];
-    // La vague arrêtée en route : la pièce touchée n’attend pas son tour. Un réseau lent : sa page n’arrive qu’une fois la pièce vue.
-    await onglet.evaluate(() => { for (const a of document.getAnimations()) if (a.timeline === document.timeline) { a.pause(); a.currentTime = 300; } });
-    let laisserPasser;
-    const attente = new Promise((resoudre) => { laisserPasser = resoudre; });
-    await onglet.route(`**${CHEMINS[12]}`, async (route) => { await attente; await route.fulfill({ contentType: 'text/html; charset=utf-8', body: pageDe('sansBar', CHEMINS[12]) }); });
+    // La vague arrêtée en route : la pièce touchée n’attend pas son tour. Le premier toucher est retenu, comme par un réseau lent : on voit
+    // la pièce levée, elle seule. Le second passe.
+    await onglet.evaluate(() => {
+      for (const a of document.getAnimations()) if (a.timeline === document.timeline) { a.pause(); a.currentTime = 300; }
+      document.addEventListener('click', (clic) => clic.preventDefault(), { once: true, capture: true });
+    });
     await onglet.touchscreen.tap(x, y);
     await expect.poll(() => onglet.evaluate(() => [...document.querySelectorAll('.ville__pieces a')].filter((a) => getComputedStyle(a.querySelector('.leve')).animationName === 'none' && getComputedStyle(a.querySelector('.corps')).opacity === '1').map((a) => a.getAttribute('href'))))
       .toEqual([CHEMINS[12]]);
-    laisserPasser();
+    expect(new URL(onglet.url()).pathname).toBe(PARIS);
+    await onglet.touchscreen.tap(x, y);
     await onglet.waitForURL(`**${CHEMINS[12]}`);
     await expect(onglet.locator('h1')).toHaveText('Où regarder le match dans le 13e');
     await contexte.close();

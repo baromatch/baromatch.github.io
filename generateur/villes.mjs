@@ -7,7 +7,7 @@
 // Puis la feuille : les vingt numéros (quartiers.mjs), les soirées à venir ou les prochains matchs des clubs de la ville, ses bars
 // (ou le fait qu’il n’y en a pas encore), la liste d’attente, le guide écrit, les questions.
 // Ce fichier écrit le corps des pages ; pages.mjs dit leurs titres, leur index et leurs données structurées.
-// Le mouvement (ville.css ; rien sous « réduire les animations » ; l’opacité et le transform seuls) : à l’arrivée sur Paris, une vague court
+// Le mouvement (paris.css, arrondissement.css, ville.css ; rien sous « réduire les animations » ; l’opacité et le transform seuls) : à l’arrivée sur Paris, une vague court
 // dans la ville, une fois, en moins de deux secondes, du 1er au 20e, en escargot : elle dit que les pièces se touchent, et les numéros
 // montent avec elles, jamais plus pâles. Du plan à un arrondissement, la caméra plonge vers la pièce touchée (son centre, un par page) et
 // la page suivante la tient dans la main ; au retour, elle recule. Un sous-bock tombe sur la table, comme sur l’accueil.
@@ -24,7 +24,10 @@ import { encre, feuille, galet, lieux, rangDuMatch, rangs, scene, sommaire, titr
 import { accorder, capitale, echapper as e } from './texte.mjs';
 import { villeATOucher } from './ville-en-carton.mjs';
 
+// La feuille commune, puis celle de l’objet de la page : le plan de Paris, ou la pièce d’un arrondissement.
 export const FEUILLE_DE_LA_VILLE = '/ville.css';
+export const FEUILLES_DE_PARIS = [FEUILLE_DE_LA_VILLE, '/paris.css'];
+export const FEUILLES_D_UN_ARRONDISSEMENT = [FEUILLE_DE_LA_VILLE, '/arrondissement.css'];
 // La page d’une ville liste ses vingt prochaines soirées ; sans soirée, les cinq prochains matchs de ses clubs.
 export const SOIREES_PAR_VILLE = 20;
 const MATCHS_DES_CLUBS = 5;

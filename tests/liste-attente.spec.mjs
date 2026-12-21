@@ -26,11 +26,10 @@ const sInscrire = async (page, adresse = 'paul@exemple.fr') => {
   await bouton(page).click();
 };
 
-// Le champ dit où l’on tape et ce qui ne va pas, pas seulement par la couleur d’un bord : au clavier, un contour de
-// 2 px (sur la pilule quand le bouton loge dans le champ, dès 560 px d’écran, l’accueil de nuit compris depuis le 17
-// décembre 2026 ; le champ n’a plus de bord) ; une adresse refusée, un bord de 2 px à la couleur de l’erreur, sans que le
-// champ bouge.
-const pilule = (largeur) => largeur >= 560;
+// Le champ dit où l’on tape et ce qui ne va pas, pas seulement par la couleur d’un bord : au clavier, un contour de 3 px
+// autour de lui (le bulletin imprimé des autres pages, depuis le 22 décembre 2026 : une ligne pour écrire, plus de pilule) ; une
+// adresse refusée, un bord entier de 2 px à la couleur de l’erreur, sans que le champ bouge.
+const enLigne = (largeur) => largeur >= 900;
 for (const largeur of [320, 360, 1280]) {
   test(`à ${largeur} px : un contour au clavier, et un bord d’erreur quand l’adresse est refusée, sans rien déplacer`, async ({ page }) => {
     await simulerFormspree(page);
@@ -40,27 +39,27 @@ for (const largeur of [320, 360, 1280]) {
     await page.goto('/');
     // Le récit, au-dessus, prend sa hauteur avec sa feuille : la place du champ dans la page se lit une fois la page finie.
     await attendreLaPageFinie(page);
-    const cadre = pilule(largeur) ? page.locator('#attente .attente__ligne') : champ(page);
-    expect(await page.locator('#attente .attente__ligne').evaluate((e) => getComputedStyle(e).flexDirection)).toBe(pilule(largeur) ? 'row' : 'column');
+    const cadre = champ(page);
+    expect(await page.locator('#attente .attente__ligne').evaluate((e) => getComputedStyle(e).flexDirection)).toBe(enLigne(largeur) ? 'row' : 'column');
     await champ(page).focus();
-    expect(await cadre.evaluate((e) => [getComputedStyle(e).outlineStyle, getComputedStyle(e).outlineWidth])).toEqual(['solid', '2px']);
+    expect(await cadre.evaluate((e) => [getComputedStyle(e).outlineStyle, getComputedStyle(e).outlineWidth])).toEqual(['solid', '3px']);
     // La place du champ dans la page (pas dans l’écran, qui peut défiler quand le message arrive).
     const place = () => champ(page).evaluate((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top + window.scrollY, r.width, r.height]; });
     const avant = await place();
     await sInscrire(page, 'paul@gmail');
     await expect(champ(page)).toHaveAttribute('aria-invalid', 'true');
-    // L’accueil est de nuit (le cadre sans la classe « jour ») : l’erreur y est #FF9C8A ; au jour, le rouge foncé #B42318.
-    expect(await cadre.evaluate((e) => [getComputedStyle(e).borderTopColor, getComputedStyle(e).borderTopWidth])).toEqual(['rgb(255, 156, 138)', '2px']);
+    // La liste d’attente est sur le papier : le rouge foncé du jour, #B42318 (6:1 sur ce papier), pas celui de la nuit.
+    expect(await cadre.evaluate((e) => [getComputedStyle(e).borderTopColor, getComputedStyle(e).borderTopWidth])).toEqual(['rgb(180, 35, 24)', '2px']);
     expect(await place()).toEqual(avant);
   });
 }
 
-test('en contraste élevé (Windows), à 1280 px : la pilule garde son contour au clavier', async ({ page }) => {
+test('en contraste élevé (Windows), à 1280 px : le champ garde son contour au clavier', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active' });
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/');
   await champ(page).focus();
-  expect(await page.locator('#attente .attente__ligne').evaluate((e) => getComputedStyle(e).outlineStyle)).toBe('solid');
+  expect(await champ(page).evaluate((e) => getComputedStyle(e).outlineStyle)).toBe('solid');
 });
 
 // En couleurs forcées, la couleur de l’erreur disparaît : le bord d’erreur se distingue par sa forme (3 px, en tirets),
@@ -72,7 +71,7 @@ for (const largeur of [320, 360, 1280]) {
     await page.setViewportSize({ width: largeur, height: 800 });
     await page.goto('/');
     await attendreLaPageFinie(page);
-    const cadre = pilule(largeur) ? page.locator('#attente .attente__ligne') : champ(page);
+    const cadre = champ(page);
     expect(await cadre.evaluate((e) => getComputedStyle(e).borderTopStyle)).toBe('solid');
     const place = () => champ(page).evaluate((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top + window.scrollY, r.width, r.height]; });
     const avant = await place();

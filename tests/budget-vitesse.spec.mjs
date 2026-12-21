@@ -360,17 +360,16 @@ test.afterAll(async () => {
   sites.length = 0;
 });
 
-test('la semaine pleine : le tableau de l’accueil ne porte que trois matchs et sept piles de quatre insignes au plus, quel que soit le nombre de matchs de la semaine', () => {
+test('la semaine pleine : l’accueil ne porte qu’un match en ligne, deux disques et six affiches au plus, quel que soit le nombre de matchs de la semaine', () => {
   const accueil = readFileSync(path.join(sites[0].plein.dossier, 'index.html'), 'utf8');
   const bloc = accueil.split('<!-- semaine:debut -->')[1].split('<!-- semaine:fin -->')[0];
-  expect((bloc.match(/<a class="match"/g) ?? []).length).toBe(3);
-  expect((bloc.match(/<span class="sept__jour[ "]/g) ?? []).length).toBe(7);
-  expect((bloc.match(/<use href="#p-[^"]+" x="2"/g) ?? []).length).toBeLessThanOrEqual(7 * 4);
-  // Un seul petit dessin par club (30 px, comme la liste de l’appli), jamais un grand : la page reste légère.
+  expect((bloc.match(/<a class="match"/g) ?? []).length).toBe(1);
+  expect((bloc.match(/<a class="affiche"/g) ?? []).length).toBeLessThanOrEqual(6);
+  // Un seul petit dessin par club du sous-bock (30 px, comme la liste de l’appli), jamais un grand : la page reste légère.
   const symboles = bloc.match(/<symbol id="[dp]-/g) ?? [];
   expect(symboles.filter((s) => s.includes('"d-'))).toHaveLength(0);
-  expect(symboles.length).toBeLessThanOrEqual(12 + 7 * 4);
-  expect(bloc.length, 'octets du bloc').toBeLessThan(75_000);
+  expect(symboles.length).toBeLessThanOrEqual(2);
+  expect(bloc.length, 'octets du bloc').toBeLessThan(30_000);
 });
 
 for (const [rang, { nom, marque, plus }] of MESURES.entries()) {

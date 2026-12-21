@@ -11,7 +11,7 @@ import { test, expect } from '@playwright/test';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { AFFICHES_DE_L_ACCUEIL, blocDeLaSemaine, controlerLaSemaine, jourDit, matchsDeLAccueil, MATCHS_DE_L_ACCUEIL, INSIGNES_PAR_PILE } from '../generateur/accueil.mjs';
+import { AFFICHES_DE_L_ACCUEIL, blocDeLaSemaine, controlerLaSemaine, jourDit, matchsDeLAccueil, MATCHS_DE_L_ACCUEIL } from '../generateur/accueil.mjs';
 import { texteVisible } from '../generateur/controle.mjs';
 import { DUREE_MATCH_MS } from '../generateur/donnees.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
@@ -199,33 +199,27 @@ test.describe('les affiches de la semaine', () => {
   });
 });
 
-test.describe('la semaine dessinée', () => {
-  test('sept jours, chacun en pile de quatre insignes au plus, son nom et son nombre de matchs ; un seul lien, vers tous les matchs', () => {
+test.describe('la ligne de la semaine', () => {
+  // (22 décembre 2026 : ses sept piles d’insignes, que l’accueil cachait depuis la nuit, sont parties, avec leurs dessins ; les affiches
+  // montrent la semaine, et cette ligne garde le compte, à l’œil et à l’oreille.)
+  test('le nombre de matchs des sept jours, un seul lien, vers tous les matchs ; pour un lecteur d’écran, chaque jour qui en a et son compte', () => {
     const b = bloc('2026-10-30T07:00:00Z');
-    const semaine = b.match(/<a class="sept" href="\/matchs\/">[\s\S]*?<\/a>/)[0].replace(/\u00A0/g, ' ');
     expect(b.match(/<a class="sept"/g)).toHaveLength(1);
-    const jours = [...semaine.matchAll(/<span class="sept__jour[^"]*" data-jour="\d{4}-\d\d-\d\d">([\s\S]*?)<\/span><\/span>/g)];
-    expect(jours).toHaveLength(7);
-    expect(semaine.match(/<span class="sept__nom">([^<]+)<\/span>/g).map((x) => x.replace(/<[^>]+>/g, ''))).toEqual(['ven', 'sam', 'dim', 'lun', 'mar', 'mer', 'jeu']);
-    expect(semaine.match(/<span class="sept__n">(\d+)<\/span>/g).map((x) => Number(x.replace(/<[^>]+>/g, '')))).toEqual([2, 10, 5, 1, 2, 1, 4]);
-    for (const [, jour] of jours) expect((jour.match(/<use /g) ?? []).length).toBeLessThanOrEqual(INSIGNES_PAR_PILE);
+    const semaine = b.match(/<a class="sept" href="\/matchs\/">[\s\S]*?<\/a>/)[0].replace(/\u00A0/g, ' ');
     expect(semaine).toContain('<b>La semaine : 25 matchs</b>');
     expect(semaine).toContain('Tous les matchs, clubs et villes');
-    // Pour un lecteur d’écran : chaque jour et son nombre de matchs, en toutes lettres ; le dessin est muet.
-    expect(semaine).toContain('Vendredi 30 octobre : 2 matchs ; Samedi 31 octobre : 10 matchs');
-    expect(semaine).toContain('<span class="sept__jours" aria-hidden="true">');
+    const jours = semaine.match(/<span class="visuellement-cache">([^<]*)<\/span>/)[1];
+    expect(jours).toBe('Vendredi 30 octobre : 2 matchs ; Samedi 31 octobre : 10 matchs ; Dimanche 1 novembre : 5 matchs ; Lundi 2 novembre : 1 match ; Mardi 3 novembre : 2 matchs ; Mercredi 4 novembre : 1 match ; Jeudi 5 novembre : 4 matchs.');
+    // Un jour sans match, ou que les données ne connaissent pas encore, ne se dit pas : jamais « 0 match » pour « on ne sait pas ».
+    const jusquAuLundi = { ...site.donnees, matchs: site.donnees.matchs.filter((m) => new Date(m.debut).toISOString() < '2026-11-02T23:00:00Z') };
+    expect(bloc('2026-10-30T07:00:00Z', jusquAuLundi).replace(/\u00A0/g, ' ')).toMatch(/Lundi 2 novembre : 1 match\.<\/span>/);
+    expect(bloc('2026-10-30T07:00:00Z', jusquAuLundi)).not.toMatch(/ 0\u00A0?match|: 0 /);
   });
 
-  test('après le dernier jour que les données connaissent, un jour dit « — », pas « 0 » : on ne sait pas encore', () => {
-    // Les données s’arrêtent au lundi 2 novembre : mardi, mercredi et jeudi ne sont pas « sans match », ils sont inconnus.
-    const jusquAuLundi = { ...site.donnees, matchs: site.donnees.matchs.filter((m) => new Date(m.debut).toISOString() < '2026-11-02T23:00:00Z') };
-    const semaine = bloc('2026-10-30T07:00:00Z', jusquAuLundi).match(/<a class="sept" href="\/matchs\/">[\s\S]*?<\/a>/)[0];
-    expect(semaine.match(/<span class="sept__n">([^<]+)<\/span>/g).map((x) => x.replace(/<[^>]+>/g, ''))).toEqual(['2', '10', '5', '1', '—', '—', '—']);
-    expect(semaine.match(/sept__jour--inconnu/g)).toHaveLength(3);
-    // Un jour connu sans match dit bien « 0 ».
-    const sansLeLundi = { ...site.donnees, matchs: site.donnees.matchs.filter((m) => !new Date(m.debut).toISOString().startsWith('2026-11-02')) };
-    const autre = bloc('2026-10-30T07:00:00Z', sansLeLundi).match(/<a class="sept" href="\/matchs\/">[\s\S]*?<\/a>/)[0];
-    expect(autre.match(/<span class="sept__n">([^<]+)<\/span>/g).map((x) => x.replace(/<[^>]+>/g, ''))[3]).toBe('0');
+  test('la page ne porte que les deux disques du sous-bock, dessinés une fois : jamais un insigne caché', () => {
+    const b = bloc('2026-10-30T07:00:00Z');
+    expect(b.match(/<symbol id="p-/g)).toHaveLength(2);
+    expect(b).not.toMatch(/sept__jour|sept__pile/);
   });
 
   test('le bloc passe son contrôle, n’écrit aucun titre et aucun mot qui pousse à boire, et son texte est celui des données', () => {

@@ -410,14 +410,14 @@ const lireLaPhraseDuGuide = (onglet) => onglet.evaluate((guide) => {
   };
 }, GUIDE);
 
-test('la page d’un match sans bar : « En attendant, comment trouver un bar qui diffuse le match », une ligne après la liste d’attente et celle du patron', async ({ page: onglet }) => {
+test('la page d’un match sans bar : « En attendant, comment trouver un bar qui diffuse le match », une ligne après la liste d’attente, avant celles du patron', async ({ page: onglet }) => {
   for (const { chemin } of [MATCHS[0], MATCHS[2]]) {
     await onglet.goto(`${site.serveur.adresse}${chemin}`);
     const lien = onglet.locator(`.regarder-premiers a[href="${GUIDE}"]`);
     await expect(lien).toHaveCount(1);
     expect((await lien.textContent()).trim()).toBe('En attendant Comment trouver un bar qui diffuse le match');
     expect((await lien.boundingBox()).height).toBeGreaterThanOrEqual(44);
-    expect(await onglet.evaluate((g) => { const [f, p, l] = ['#attente', '.patron a[href="/pour-les-bars.html"]', `.regarder-premiers a[href="${g}"]`].map((s) => document.querySelector(s)); const suit = (x, y) => Boolean(x.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_FOLLOWING); return suit(f, p) && suit(p, l); }, GUIDE)).toBe(true);
+    expect(await onglet.evaluate((g) => { const [f, p, l] = ['#attente', '.patron a[href="/pour-les-bars.html"]', `.regarder-premiers a[href="${g}"]`].map((s) => document.querySelector(s)); const suit = (x, y) => Boolean(x.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_FOLLOWING); return suit(f, l) && suit(l, p); }, GUIDE)).toBe(true);
   }
 });
 

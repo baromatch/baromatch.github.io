@@ -46,11 +46,15 @@ body > .pied { position: relative; z-index: 2; }
    --d : le rond du sous-bock, un ruban de bois au-dessus de la hampe ; --tete : la hauteur de l’en-tête, sans script. */
 @media (max-width: 359.98px) { :root { --tete: 160px; } }
 @media (min-width: 720px) and (max-width: 959.98px) { :root { --tete: 146px; } }
-.ici { --vh: 1vh; --bas: calc(214px + 40vw); --f: min(74vw, max(var(--moins, 24) * var(--vh), (100 * var(--vh) - var(--tete, 109px) - var(--bas)) / 1.245)); --d: calc(var(--f) * 0.63); --creme: #F1E7D3; position: relative; isolation: isolate; overflow: clip; padding: calc(max(10px, env(safe-area-inset-top)) + var(--tete, 109px) + 10px) var(--marge) 18px; }
-/* Étroit, une ligne de plus. Trop bas, les affiches s’arrêtent sous leurs noms : une heure n’est jamais coupée. */
-@media (max-width: 375.98px) { .ici { --bas: calc(280px + 40vw); } }
-@media (min-width: 600px) { .ici { --bas: calc(206px + 23vw); } }
-@media (max-height: 743.98px), (max-width: 375.98px) and (max-height: 771.98px) { .ici { --bas: 276px; --moins: 32; } }
+.ici { --vh: 1vh; --ligue: 0px; --bas: calc(214px + 41.3vw + var(--ligue)); --f: min(74vw, max(var(--moins, 24) * var(--vh), (100 * var(--vh) - var(--tete, 109px) - var(--bas)) / 1.245)); --d: calc(var(--f) * 0.63); --creme: #F1E7D3; position: relative; isolation: isolate; overflow: clip; padding: calc(max(10px, env(safe-area-inset-top)) + var(--tete, 109px) + 10px) var(--marge) 18px; }
+/* Étroit, une ligne de plus, puis « Proposer mon bar » sous le bouton. Trop bas, les affiches s’arrêtent sous leurs noms : une heure
+   n’est jamais coupée. --ligue : la ligne « La Ligue 1 revient… », quand elle est là. */
+.ici:has(.ligne__ligue1) { --ligue: 29px; }
+@media (max-width: 375.98px) { .ici { --bas: calc(238px + 41.3vw + var(--ligue)); } }
+@media (max-width: 354.98px) { .ici { --bas: calc(290px + 41.3vw + var(--ligue)); --moins: 18; } }
+@media (min-width: 600px) { .ici { --bas: calc(229px + 18.4vw + var(--ligue)); } }
+@media (max-height: 727.98px), (min-width: 390px) and (max-height: 743.98px), (max-width: 354.98px) and (max-height: 792.98px) { .ici { --bas: calc(270px + var(--ligue)); --moins: 32; } }
+@media (max-height: 756.98px), (min-width: 390px) and (max-height: 772.98px), (max-width: 354.98px) and (max-height: 821.98px) { .ici:has(.ligne__ligue1) { --bas: 299px; --moins: 32; } }
 @supports (height: 1svh) { .ici { --vh: 1svh; } }
 /* La table (deux planches qui se répètent), sous une seule lampe ; la nuit gagne les bords. */
 .ici { --bois: url(/img/carton/table.webp); --planche: clamp(480px, 66vw, 960px); }
@@ -66,14 +70,12 @@ body > .pied { position: relative; z-index: 2; }
 /* Le « i » laisse son point au sous-bock. Sa ligne a la hauteur d’une capitale. Peint : la crème du carton, le fil du bois au travers. */
 .ici__reponse { align-self: end; color: var(--creme); opacity: 0.94; white-space: nowrap; margin-left: calc(var(--x, 0px) - 0.04em); font-size: var(--f); line-height: 0.66; letter-spacing: -0.03em; clip-path: polygon(-1em -1em, 0.5em -1em, 0.5em 0.113em, 2em 0.113em, 2em 1em, -1em 1em); }
 .ici__objet { position: relative; align-self: start; width: calc(var(--d) / 0.834); aspect-ratio: 1; margin: calc(var(--d) * -0.0276) 0 0 calc(var(--x, 0px) + var(--f) * 0.7985 - var(--d) * 0.5995); }
-.ici__phrase { position: relative; margin: 14px 0 12px; max-width: 24em; font-size: 1.0625rem; line-height: 1.34; font-weight: 500; text-wrap: pretty; }
-.ici__action { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.ici__phrase { position: relative; margin: 12px 0 10px; max-width: 24em; font-size: 1.0625rem; line-height: 1.34; font-weight: 500; text-wrap: pretty; }
+.ici__action { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
 .ici__action .bouton { min-width: min(9.75rem, 100%); }
-.ici__etat { flex: 1 1 11.25rem; margin: 0; font-size: 0.8125rem; line-height: 1.35; color: var(--texte-doux-scene); overflow: clip; }
-/* Deux morceaux : sur une ligne, un point les sépare ; sur deux, il reste hors du bord et chaque ligne commence par un mot. */
-.ici__etat span { display: inline-block; }
-.ici__etat span:first-child { padding-right: 0.5em; }
-.ici__etat span + span { margin-left: -0.5em; }
+/* Ce que fait le bouton : deux phrases, une par ligne. */
+.ici__etat { flex: 1 0 100%; margin: 0; font-size: 0.8125rem; line-height: 1.35; color: var(--texte-doux-scene); }
+.ici__etat span { display: block; }
 /* La pile : la marque dessous, le soir dessus. Une photo de carton (son rond : 8,3 % à gauche, 2,3 % en haut, 83,4 % de large), ou un
    rond de papier peint si elle ne vient pas ; l’encre s’y multiplie. */
 .pile { position: absolute; inset: 0; display: block; }
@@ -130,9 +132,9 @@ body > .pied { position: relative; z-index: 2; }
 .toi { opacity: 0; }
 .tenir__liq { transform: scaleX(0); }
 
-/* Le cadre des films (21:00, puis l’album), posé avant la feuille du récit. */
-.film3d { max-width: 27rem; margin: 22px auto 0; }
-.film3d__cadre { position: relative; overflow: hidden; aspect-ratio: 4 / 5; border-radius: 22px; background: var(--nuit-releve); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 24px 54px rgba(0, 0, 0, 0.6); }
+/* Le cadre du film « L’album », posé avant la feuille du récit. */
+.film3d { max-width: 22rem; margin: 22px 0 0; }
+.film3d__cadre { position: relative; overflow: hidden; aspect-ratio: 1; border-radius: 22px; background: var(--nuit-releve); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 24px 54px rgba(0, 0, 0, 0.6); }
 .film3d__cadre img, .film3d__cadre video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 78%; }
 .film3d__cadre video { opacity: 0; transition: opacity 0.3s linear; }
 .film3d__bas { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 12px; margin-top: 10px; }
@@ -144,16 +146,12 @@ body > .pied { position: relative; z-index: 2; }
 .film3d__bouton[hidden] { display: block; visibility: hidden; }
 @media (scripting: none) { .film3d__bouton { display: none; } }
 .film3d__bouton:focus-visible { outline: 3px solid var(--texte); outline-offset: 3px; }
-.film3d--album { max-width: 22rem; margin-left: 0; }
-.film3d--album .film3d__cadre { aspect-ratio: 1; }
-/* 21:00 : le bar jusqu’à ses lumières, en haut. */
-.film3d:not(.film3d--album) .film3d__cadre { aspect-ratio: 2 / 3; }
-.film3d:not(.film3d--album) .film3d__cadre :is(img, video) { object-position: 50% 0; }
 
 /* La ligne du match (le vrai bloc que le robot écrit) : petite, juste ; la porte du bar la suit. Les liens gardent 44 px. */
-.ligne { position: relative; z-index: 1; margin: 14px 0 0; font-size: 0.875rem; font-weight: 500; line-height: 1.5; color: var(--texte-doux-scene); font-variant-numeric: tabular-nums; }
+.ligne { position: relative; z-index: 1; margin: 10px 0 0; font-size: 0.875rem; font-weight: 500; line-height: 1.5; color: var(--texte-doux-scene); font-variant-numeric: tabular-nums; }
 .ligne p { margin: 0; }
-.ligne__bars { display: block; }
+/* Juste au-dessus des affiches de ses clubs. */
+.ligne .ligne__ligue1 { margin-top: 8px; color: var(--texte); font-weight: 700; }
 .ligne a { display: inline-block; padding: 11.5px 0; margin: -11.5px 0; color: var(--texte); font-weight: 700; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 /* Un grand soir, tous ses matchs, sous les affiches. */
 .soir__suite { position: relative; z-index: 1; margin: -12px 0 6px; font-weight: 700; }
@@ -169,7 +167,7 @@ body > .pied { position: relative; z-index: 2; }
 .sept__lien { color: var(--texte-doux-scene); font-size: 0.875rem; text-decoration: underline; text-underline-offset: 4px; }
 
 /* La semaine, en affiches (deux-encres.css), posées à la main ; sous la souris ou le clavier, elles se lèvent. */
-.affiches { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 18px; margin: 0 calc(var(--marge) * -1); padding: 20px calc(var(--marge) + 4px) 26px; list-style: none; }
+.affiches { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 18px; margin: 0 calc(var(--marge) * -1); padding: 16px calc(var(--marge) + 4px) 26px; list-style: none; }
 .affiches li:nth-child(n + 5) { display: none; }
 /* Au téléphone, une semaine courte : une seule affiche au milieu, la troisième seule sur son rang aussi. */
 @media (max-width: 599.98px) { .affiches li:nth-child(odd):last-child { grid-column: 1 / -1; justify-self: center; width: calc(50% - 9px); } }
@@ -186,14 +184,11 @@ body > .pied { position: relative; z-index: 2; }
 
 /* 2. Ta soirée, heure par heure, avant sa feuille : le plan borné et caché, l’étiquette à sa place. */
 .soiree { position: relative; display: flow-root; padding: 0 0 8px; }
-.soiree__exemple { width: fit-content; margin: 28px var(--marge) 0; padding: 5px 11px; border-radius: 18px; background: rgba(10, 11, 16, 0.86); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32); font-size: 0.8125rem; font-weight: 600; line-height: 1.2; }
+/* Sa pastille, seule, au milieu d’une bande de nuit : la ville n’y entre jamais (accueil-soiree.css). */
+.soiree__exemple { display: flex; align-items: center; min-height: 4rem; margin: 0; padding: 0 var(--marge); }
+.soiree__exemple span { padding: 5px 11px; border-radius: 18px; background: rgba(10, 11, 16, 0.86); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32); font-size: 0.8125rem; font-weight: 600; line-height: 1.2; }
 .ciel { position: relative; height: min(78vw, 460px); overflow: hidden; visibility: hidden; }
 
-/* Sous 371 px, elle passe sur deux lignes, à côté de l’horloge. */
-@media (max-width: 899.98px) { html:not(.grand) .soiree__exemple { max-width: calc(100% - 2 * var(--marge) - 8.25rem); } }
-/* À l’ordinateur, à gauche de l’horloge (6,525rem de volets, 16 px entre eux, 12 px d’air), avant même la feuille du récit : elle n’y
-   bouge pas. */
-@media (min-width: 900px) and (min-aspect-ratio: 1/1) { .soiree__exemple { margin: 56px calc(var(--marge) + 6.525rem + 28px) 0 auto; } }
 
 /* L’appli, dans son cadre de verre (le récit, la porte). */
 .appli { position: relative; flex: none; width: min(196px, 54vw); margin: 0; container-type: inline-size; }
@@ -230,7 +225,8 @@ body > .pied { position: relative; z-index: 2; }
 @media (forced-colors: active) { .souvenir .attente__champ { border: 1px solid; } .souvenir .attente__champ[aria-invalid="true"] { border: 3px dashed CanvasText; } }
 .souvenir .attente__bouton { height: auto; min-height: 56px; padding: 8px 30px; border-radius: 4px; background: var(--texte); color: #FFFFFF; font-size: 1.125rem; font-weight: 800; }
 .souvenir .attente__bouton:hover { background: #23262F; }
-.souvenir .attente :is(.attente__plateformes, .attente__note, .attente__date) { margin: 14px 0 0; }
+.souvenir .attente :is(.attente__plateformes, .attente__note, .attente__date, .attente__envoi) { margin: 14px 0 0; }
+.attente__envoi { font-size: 0.8125rem; line-height: 1.5; color: var(--texte-discret); }
 .souvenir .attente__date { padding-left: 10px; border-left: 3px solid var(--texte); }
 
 .patron, .portes { margin-top: -1px; }
@@ -249,7 +245,7 @@ body > .pied { position: relative; z-index: 2; }
 
 /* Les grands écrans, et le téléphone couché : « Ici. » à gauche, les mots à droite. */
 @media (min-width: 900px), (min-width: 640px) and (max-height: 500px) {
-  .ici { --f: min((100vw - 2 * var(--marge) - 452px) / 1.132, (100 * var(--vh) - var(--tete, 80px) - 232px) / 1.245, 660px); display: grid; grid-template-columns: calc(var(--f) * 1.132) minmax(0, 1fr); grid-template-rows: 1fr repeat(6, auto); column-gap: clamp(40px, 6.4vw, 96px); align-items: end; padding: calc(var(--tete, 80px) + 20px) var(--marge) 34px; }
+  .ici { --f: min((100vw - 2 * var(--marge) - 452px) / 1.132, (100 * var(--vh) - var(--tete, 80px) - min(260px, 60px + 16.5vw)) / 1.245, 660px); display: grid; grid-template-columns: calc(var(--f) * 1.132) minmax(0, 1fr); grid-template-rows: 1fr repeat(6, auto); column-gap: clamp(40px, 6.4vw, 96px); align-items: end; padding: calc(var(--tete, 80px) + 20px) var(--marge) 34px; }
   .ici::before { background: linear-gradient(rgba(10, 11, 16, 0) calc(100% - 230px), var(--nuit) calc(100% - 20px)), radial-gradient(44vw 60vh at calc(var(--marge) + var(--f) * 0.74) calc(var(--tete, 80px) + var(--f) * 0.34), rgba(255, 208, 150, 0.25), rgba(255, 208, 150, 0)), radial-gradient(82vw 1050px at calc(var(--marge) + var(--f) * 0.78) calc(var(--tete, 80px) + var(--f) * 0.42), rgba(10, 11, 16, 0) 14%, rgba(10, 11, 16, 0.5) 52%, rgba(10, 11, 16, 0.8) 82%, rgba(10, 11, 16, 0.9)), var(--bois) 30% -60px / var(--planche) auto, var(--nuit); }
   /* D’un bar tout près, la lumière de sa fenêtre tombe sur la table, à droite : sa lumière seulement, douce, immobile. */
   .ici::after { inset: -9% -3vw auto auto; width: 44vw; height: 66vh; background: linear-gradient(128deg, #3E9C85 10%, #4A78A0 46%, #7E66BE 82%); -webkit-mask: linear-gradient(90deg, transparent 4%, #000 10% 32%, transparent 38% 40%, #000 45% 64%, transparent 70% 72%, #000 77% 92%, transparent 99%), linear-gradient(transparent 6%, #000 15% 46%, transparent 53% 56%, #000 63% 84%, transparent 97%); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent 4%, #000 10% 32%, transparent 38% 40%, #000 45% 64%, transparent 70% 72%, #000 77% 92%, transparent 99%), linear-gradient(transparent 6%, #000 15% 46%, transparent 53% 56%, #000 63% 84%, transparent 97%); mask-composite: intersect; mix-blend-mode: color-dodge; opacity: 0.42; filter: blur(13px); transform: perspective(1100px) rotateX(38deg) rotateZ(9deg) skewX(-22deg); }

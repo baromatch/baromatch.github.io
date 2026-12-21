@@ -83,21 +83,23 @@
 }
 
 /* ---------- La porte et la Console, sur la table ---------- */
-/* La case cochée (cachée, 1 px) fait monter l’écran d’après, sans script. Au clic sur l’étiquette, le navigateur lui donne le focus
-   et fait défiler la page si elle n’est pas à l’écran. Celle de la porte est donc derrière son bouton, à côté de l’image qu’il change ;
-   celle de la Console est au milieu de la sienne, au-dessus du bouton : l’image déjà partie vers le haut revient sous les yeux. */
+/* La case cochée fait monter l’écran d’après, sans script. Elle est là où est son bouton, transparente, de sa hauteur : le clavier s’y
+   arrête, le contour se voit autour du bouton. Au clic, le navigateur lui donne le focus et montre aussi ce qui est au-dessus
+   (scroll-margin) : l’image déjà partie vers le haut revient sous les yeux, avec le bouton. À côté de son image, il n’y a rien à ramener. */
 /* Son comptoir : le zinc, à la place de la table de bois. */
 .pour-bars .outils { background-image: linear-gradient(var(--nuit), rgba(10, 11, 16, 0.4) 9rem), url(/img/carton/zinc.webp); background-image: linear-gradient(var(--nuit), rgba(10, 11, 16, 0.4) 9rem), image-set(url(/img/carton/zinc.avif) type("image/avif"), url(/img/carton/zinc.webp) type("image/webp")); background-position: 0 0, 50% 50%; background-size: auto, max(150vw, 1300px); background-repeat: no-repeat; }
 .outils__grille { display: grid; gap: 56px; margin-top: 34px; }
-.outil { position: relative; display: grid; gap: 22px; align-items: center; }
+.outil { position: relative; display: grid; gap: 22px; align-items: end; }
 .outils__grille { position: relative; container-type: inline-size; }
-.outil__case { position: absolute; bottom: 24px; left: 50%; width: 1px; height: 1px; margin: 0; opacity: 0; }
-.outil--console .outil__case { top: 14rem; bottom: auto; }
+.outil__case { position: absolute; bottom: 0; left: 0; width: 9.5rem; max-width: 100%; height: 52px; margin: 0; opacity: 0; pointer-events: none; scroll-margin-top: min(28rem, 62vh); }
+.outil--console .outil__case { width: 13.25rem; }
 .outil__cadre { position: relative; margin: 0; padding: 8px; border-radius: 30px; background: #151722; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.34), 9px 26px 40px -10px #000000, 2px 5px 10px rgba(0, 0, 0, 0.7); container-type: inline-size; }
-.outil__cadre--console { padding: 7px; border-radius: 16px; }
+.outil__cadre--console { width: min(100%, 24rem); justify-self: center; padding: 7px; border-radius: 24px; }
 .outil__ecran { position: relative; display: block; overflow: hidden; border-radius: 22px; background: var(--nuit); aspect-ratio: 300 / 649; }
-/* Au téléphone, la Console est prise par sa partie utile, plus grande : ses trois premiers chiffres et sa courbe, aucun chiffre coupé. */
-.outil__ecran--large { border-radius: 10px; aspect-ratio: 1.172; }
+/* Au téléphone, la Console que le patron a sur le sien : ses cinq compteurs et sa courbe, aucun mot coupé. Dès 640 px, celle de
+   l’ordinateur, entière. */
+.outil__ecran--large { border-radius: 17px; aspect-ratio: 760 / 1158; }
+.outil__ecran picture { display: contents; }
 .outil__ecran img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 0 0; }
 .outil__apres { position: absolute; inset: 0; opacity: 0; transform: translateY(24px); transition: opacity 200ms linear, transform 420ms var(--pose); }
 .outil__case:checked ~ .outil__cadre .outil__apres { opacity: 1; transform: none; }
@@ -115,7 +117,8 @@
 /* Le téléphone à côté de ses mots : le bouton et l’écran qu’il change sont ensemble sous les yeux, même sur un petit écran. Une colonne
    étroite en rem (320 px, texte agrandi) : l’un sous l’autre. */
 .outil__cadre--porte { width: min(100%, 15rem); justify-self: center; }
-@container (min-width: 19.9rem) { .outil--porte { grid-template-columns: minmax(0, 48fr) minmax(0, 52fr); gap: 16px; } .outil--porte .outil__bouton { padding-inline: 16px; } .outil__cadre--porte { width: auto; justify-self: stretch; } }
+@container (min-width: 19.9rem) { .outil--porte { grid-template-columns: minmax(0, 48fr) minmax(0, 52fr); gap: 16px; } .outil--porte .outil__case { grid-column: 2; scroll-margin-top: 0; } .outil--porte .outil__bouton { padding-inline: 16px; } .outil__cadre--porte { width: auto; justify-self: stretch; } }
+@media (min-width: 40em) { .outil__cadre--console { width: auto; justify-self: stretch; border-radius: 16px; } .outil__ecran--large { border-radius: 10px; aspect-ratio: 1280 / 651; } .outil__ecran--large .outil__apres { object-position: 0 50%; } }
 /* À l’ordinateur, les deux objets côte à côte sur le comptoir, et leurs mots dessous : tout tient dans un écran. */
 @media (min-width: 960px) {
   .outils { padding: 88px 0 96px; }
@@ -123,12 +126,11 @@
   .outil { display: contents; }
   .outil__cadre--porte { grid-area: 1 / 1 / span 2; align-self: start; width: auto; }
   .outil__cadre--console { grid-area: 1 / 2 / auto / span 2; }
-  .outil__ecran--large { aspect-ratio: 1280 / 655; }
-  .outil--porte .outil__mots { grid-area: 2 / 2; }
-  .outil--console .outil__mots { grid-area: 2 / 3; }
+  .outil--porte > :is(.outil__mots, .outil__case) { grid-area: 2 / 2; }
+  .outil--console > :is(.outil__mots, .outil__case) { grid-area: 2 / 3; }
+  .outil__mots { display: flex; flex-direction: column; align-items: flex-start; }
+  .outil__bouton { margin-top: auto; }
   @container (min-width: 50rem) { .outil__bouton { white-space: nowrap; } }
-  .outil--porte .outil__case { left: 45%; }
-  .outil--console .outil__case { top: 330px; left: 80%; }
   .outil__demo { font-size: 0.8125rem; }
 }
 
@@ -143,6 +145,8 @@
 }
 
 /* ---------- Le kit : l’affiche dépliée sur la table ---------- */
+/* La feuille et son ombre sont détourées : posées sur la vraie table (carton.css), elles n’ont pas de bord de photo. */
+.pour-bars .kit { background-image: radial-gradient(max(86vw, 620px) max(60vw, 520px) at 32% 44%, rgba(10, 11, 16, 0.1), rgba(10, 11, 16, 0.52) 60%, var(--nuit)), var(--bois); }
 .kit__liste { container-type: inline-size; margin: 24px 0 0; padding: 0; list-style: none; border-bottom: 1.5px solid rgba(255, 255, 255, 0.4); }
 .kit__piece { padding: 16px 0 18px; border-top: 1.5px solid rgba(255, 255, 255, 0.4); }
 .kit__piece--affiche { display: grid; gap: 16px; align-items: center; padding-top: 0; border-top: 0; }
@@ -152,14 +156,14 @@
 .kit__titre { margin: 0 0 6px; font-size: 1.375rem; font-weight: 800; line-height: 1.08; letter-spacing: -0.025em; }
 .kit__piece p { margin: 0; color: var(--texte-doux); line-height: 1.42; }
 .kit__lien { display: inline-flex; align-items: center; min-height: 48px; margin-top: 2px; font-weight: 750; text-decoration-thickness: 2px; text-underline-offset: 5px; }
-@container (min-width: 19.9rem) { .kit__piece--affiche { grid-template-columns: minmax(0, 53fr) minmax(0, 47fr); } .affiche-demo { margin-left: calc(-0.7 * var(--gouttiere)); } .affiche-demo figcaption { margin-left: calc(0.7 * var(--gouttiere)); } }
+@container (min-width: 19.9rem) { .kit__piece--affiche { grid-template-columns: minmax(0, 53fr) minmax(0, 47fr); } .affiche-demo { margin-left: -6px; } .affiche-demo figcaption { margin-left: 6px; } }
 @media (min-width: 960px) {
   .kit__grille { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); column-gap: 56px; }
   .kit__tete, .kit__piece { grid-column: 2; }
   .kit__liste { display: contents; }
   .kit__piece--affiche { display: contents; }
-  .affiche-demo { grid-area: 1 / 1 / span 5; align-self: center; margin: 0 0 0 -4vw; }
-  .affiche-demo figcaption { margin: 0 0 0 4vw; }
+  .affiche-demo { grid-area: 1 / 1 / span 5; align-self: center; margin: 0; }
+  .affiche-demo figcaption { margin: 0; }
   .kit__piece--affiche > div { grid-column: 2; margin-top: 30px; padding: 16px 0 18px; border-top: 1.5px solid rgba(255, 255, 255, 0.4); }
 }
 
@@ -276,12 +280,13 @@
    (display: none, dans le <style> de la page) : il part d’un coup, et ne couvre jamais le menu. */
 .bandeau { position: fixed; z-index: 29; left: 0; right: 0; top: 0; pointer-events: none; }
 .bandeau__barre { --texte: #F7F7F9; --focus: var(--ambre); pointer-events: auto; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: max(6px, env(safe-area-inset-top)) max(var(--gouttiere), calc(50% - var(--page) / 2)) 6px; background: var(--nuit); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.36), 0 14px 24px -14px #000000; color: var(--texte); color-scheme: dark; container-type: inline-size; }
-.bandeau__texte { flex: 1 1 auto; min-width: 0; margin: 0; overflow: hidden; font-size: 0.875rem; font-weight: 700; font-stretch: 90%; line-height: 1.25; white-space: nowrap; text-overflow: ellipsis; }
+.bandeau__texte { flex: 1 1 0; min-width: 0; margin: 0; font-size: 0.875rem; font-weight: 700; font-stretch: 90%; line-height: 1.25; text-wrap: balance; }
 .bandeau .bandeau__action { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 50px; margin-left: auto; padding: 0 16px; border-radius: 999px; background: var(--papier); color: var(--nuit); font-size: 1rem; font-weight: 750; line-height: 1.2; text-decoration: none; white-space: nowrap; }
 .bandeau .bandeau__action:hover { background: #FFFFFF; }
+/* Les mêmes mots partout ; le délai s’ajoute quand la place y est. */
 .bandeau__long { display: none; }
-@container (min-width: 34rem) { .bandeau__long { display: inline; } .bandeau__court { display: none; } }
-@container (max-width: 22rem) { .bandeau__texte { display: none; } }
+@container (min-width: 34rem) { .bandeau__long { display: inline; } }
+@container (max-width: 19.5rem) { .bandeau__texte { display: none; } }
 @container (max-width: 14rem) { .bandeau .bandeau__action { flex: 1 1 auto; min-width: 0; text-align: center; white-space: normal; } }
 @media (prefers-reduced-motion: no-preference) { .bandeau__barre { animation: bandeau-paraitre 240ms var(--sortie-douce); } }
 @keyframes bandeau-paraitre { from { opacity: 0; transform: translateY(var(--d-ou, -100%)); } }

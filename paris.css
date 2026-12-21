@@ -1,4 +1,4 @@
-/* La page de Paris (villes.mjs, ville-en-carton.mjs), après ville.css */
+/* Paris (villes.mjs), après ville.css */
 .ville { position: relative; aspect-ratio: 1000 / 826.7; }
 .ville__photo img { width: 100%; height: auto; max-width: none; }
 .ville__pieces { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; overflow: visible; }
@@ -18,11 +18,11 @@
 .ville__pieces .dit { font-weight: 700; font-stretch: 100%; font-variation-settings: "opsz" 24; letter-spacing: -0.01em; opacity: 0; }
 .ville .ville__pieces .dit { fill: #F7F7F9; }
 .ville__pieces .dit--invite { opacity: 0.82; }
-.ville:has(a:is(:hover, :focus-visible, :active)) .dit--invite { opacity: 0; }
-.ville a:is(:hover, :focus-visible, :active) .trou { opacity: 1; }
-.ville a:is(:hover, :focus-visible, :active) .ombre { opacity: 0.42; transform: translate(9px, 22px); }
-.ville a:is(:hover, :focus-visible, :active) :is(.corps, .dit) { opacity: 1; }
-.ville a:is(:hover, :focus-visible, :active) .leve { transform: translateY(-20px) scale(1.07); }
+.ville:has(a:is(:hover, :focus, :active)) .dit--invite { opacity: 0; }
+.ville a:is(:hover, :focus-visible, :active, :focus:not(:has(a:hover) *)) .trou { opacity: 1; }
+.ville a:is(:hover, :focus-visible, :active, :focus:not(:has(a:hover) *)) .ombre { opacity: 0.42; transform: translate(9px, 22px); }
+.ville a:is(:hover, :focus-visible, :active, :focus:not(:has(a:hover) *)) :is(.corps, .dit) { opacity: 1; }
+.ville a:is(:hover, :focus-visible, :active, :focus:not(:has(a:hover) *)) .leve { transform: translateY(-20px) scale(1.07); }
 .ville a:focus-visible { outline: none; }
 .ville a:focus-visible .face { stroke: #0A0B10; stroke-width: 9; }
 .ville a:focus-visible .trou { stroke: #F7F7F9; stroke-width: 9; }
@@ -33,7 +33,7 @@
 .est-allume .corps { opacity: 1; }
 .est-allume .face { fill: #FFEFD2; stroke: #E3BE88; }
 .ville--allumee .est-allume .leve text { fill: #14151F; }
-.ville a.est-allume:is(:hover, :focus-visible, :active) .trou { fill: #FFF3DC; }
+.ville a.est-allume:is(:hover, :focus-visible, :active, :focus:not(:has(a:hover) *)) .trou { fill: #FFF3DC; }
 .ville--allumee a:not(.est-allume) .face { fill: #6A6052; }
 .ville--allumee a:not(.est-allume) .tranche use { fill: #54493A; }
 .ville--allumee a:not(.est-allume) .tranche use:nth-child(even) { fill: #7B6A50; }
@@ -62,12 +62,12 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .leve { transition: transform 0.26s var(--pose); }
-  .ville a:nth-of-type(2) { --i: 2; } .ville a:nth-of-type(3) { --i: 3; } .ville a:nth-of-type(4) { --i: 4; } .ville a:nth-of-type(5) { --i: 5; } .ville a:nth-of-type(6) { --i: 6; } .ville a:nth-of-type(7) { --i: 7; } .ville a:nth-of-type(8) { --i: 8; } .ville a:nth-of-type(9) { --i: 9; } .ville a:nth-of-type(10) { --i: 10; } .ville a:nth-of-type(11) { --i: 11; } .ville a:nth-of-type(12) { --i: 12; } .ville a:nth-of-type(13) { --i: 13; } .ville a:nth-of-type(14) { --i: 14; } .ville a:nth-of-type(15) { --i: 15; } .ville a:nth-of-type(16) { --i: 16; } .ville a:nth-of-type(17) { --i: 17; } .ville a:nth-of-type(18) { --i: 18; } .ville a:nth-of-type(19) { --i: 19; } .ville a:nth-of-type(20) { --i: 20; }
-  .ville a { --quand: calc(0.2s + var(--i, 1) * 0.066s); }
+  .ville a:nth-of-type(10n + 2) { --u: 2; } .ville a:nth-of-type(10n + 3) { --u: 3; } .ville a:nth-of-type(10n + 4) { --u: 4; } .ville a:nth-of-type(10n + 5) { --u: 5; } .ville a:nth-of-type(10n + 6) { --u: 6; } .ville a:nth-of-type(10n + 7) { --u: 7; } .ville a:nth-of-type(10n + 8) { --u: 8; } .ville a:nth-of-type(10n + 9) { --u: 9; } .ville a:nth-of-type(10n) { --u: 10; } .ville a:nth-of-type(n + 11) { --d: 10; }
+  .ville a { --quand: calc(0.2s + (var(--u, 1) + var(--d, 0)) * 0.066s); }
   .ville:not(.ville--allumee) .leve, .est-allume .leve { animation: soulever 0.44s var(--quand) cubic-bezier(0.35, 0, 0.3, 1) backwards; }
   .ville:not(.ville--allumee) .corps { animation: paraitre 0.44s var(--quand) linear backwards; }
   .ville:not(.ville--allumee) :is(.trou, .ombre) { animation: ombrer 0.44s var(--quand) linear backwards; }
-  .ville a:is(:hover, :focus-visible, :active) :is(.leve, .corps, .trou, .ombre) { animation: none; }
+  .ville a:is(:hover, :focus-visible, :active, :focus:not(:has(a:hover) *)) :is(.leve, .corps, .trou, .ombre) { animation: none; }
   .ville--allumee .lueurs { animation: paraitre-une-fois 1.4s 0.3s ease-out backwards; }
   .ville { view-transition-name: paris; }
   ::view-transition-new(paris) { animation: reculer 0.4s var(--sortie-douce) both; }
@@ -77,7 +77,6 @@
 @keyframes paraitre { 0%, 100% { opacity: 0; } 12%, 88% { opacity: 1; } }
 @keyframes ombrer { 0%, 100% { opacity: 0; } 38% { opacity: 0.5; } }
 @keyframes paraitre-une-fois { from { opacity: 0; } }
-/* Texte agrandi : l’heure et les deux disques sur une ligne, le match dessous */
 @container (max-width: 15rem) {
   .p-paris .rang:not(.rang--soir) { grid-template-columns: minmax(0, 1fr) auto; }
   .p-paris .rang:not(.rang--soir) .insignes { grid-area: 1 / 2; }

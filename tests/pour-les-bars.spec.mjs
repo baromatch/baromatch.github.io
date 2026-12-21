@@ -168,8 +168,10 @@ test.describe('ce que la page dit', () => {
 
   // Après la relecture « trois visiteurs » (28 octobre 2026) : les conditions d’abord, puis ce que ça change, comment
   // démarrer, ce que tu vois des fans, les questions et le formulaire. La soirée se raconte une fois, dans la salle.
-  // Depuis le 15 décembre 2026, le kit du soir de match (gratuit, sans compte) suit « Pour démarrer ».
-  test('les sections dans l’ordre : ouverture (la valeur, ta salle, ce soir en démo), les conditions, pour démarrer, le kit, questions, formulaire', async ({ page }) => {
+  // Depuis le 15 décembre 2026, le kit du soir de match (gratuit, sans compte) suit « Pour démarrer ». Le 21 décembre 2026,
+  // « La porte et la Console, dans ta main. » (les deux écrans de démonstration, et la réponse au fan qui ne vient pas)
+  // vient juste après l’ouverture.
+  test('les sections dans l’ordre : ouverture (la valeur, ta salle, ce soir en démo), la porte et la Console, les conditions, pour démarrer, le kit, questions, formulaire', async ({ page }) => {
     await page.goto(PAGE);
     const sections = await page.$$eval('main > section', (liste) => liste.map((s) => ({
       id: s.id,
@@ -177,6 +179,7 @@ test.describe('ce que la page dit', () => {
     })));
     const ATTENDUES = [
       'Les soirs de match, ton bar sur Baromatch.',
+      'La porte et la Console, dans ta main.',
       'Les conditions',
       'Pour démarrer',
       'Ton kit du soir de match',
@@ -186,7 +189,8 @@ test.describe('ce que la page dit', () => {
     expect(sections.map((s) => s.titre).filter((t) => ATTENDUES.includes(t))).toEqual(ATTENDUES);
     expect(sections.find((s) => s.titre === 'Pour démarrer').id).toBe('comment');
     expect(sections.find((s) => s.titre === 'Ton kit du soir de match').id).toBe('kit');
-    expect(sections.map((s) => s.titre)).toHaveLength(6);
+    expect(sections.find((s) => s.titre === 'La porte et la Console, dans ta main.').id).toBe('outils');
+    expect(sections.map((s) => s.titre)).toHaveLength(7);
     // La soirée n’est plus racontée une deuxième fois heure par heure.
     await expect(page.locator('.horaire')).toHaveCount(0);
     expect(sections.find((s) => s.titre === 'Propose ton bar').id).toBe('proposer');
@@ -230,7 +234,7 @@ test.describe('ce que la page dit', () => {
       question: details.querySelector('summary').textContent,
       reponse: [...details.children].filter((e) => e.tagName !== 'SUMMARY').map((e) => e.textContent).join(' '),
     })));
-    expect(visibles).toHaveLength(5);
+    expect(visibles).toHaveLength(6);
     const espaces = (texte) => texte.replace(/[ \t\r\n]+/g, ' ').trim();
     expect(faq.mainEntity.map((q) => [q['@type'], q.acceptedAnswer['@type'], espaces(q.name), espaces(q.acceptedAnswer.text)]))
       .toEqual(visibles.map((v) => ['Question', 'Answer', espaces(v.question), espaces(v.reponse)]));
@@ -427,12 +431,14 @@ test.describe('ce qu’un patron pressé lit sans chercher', () => {
     });
   }
 
-  test('les questions : cinq, le prix d’abord et ouvert ; les clients, la porte, l’offre du soir et les données répondus', async ({ page }) => {
+  // Le 21 décembre 2026, la sixième : le fan qui ne vient pas (T-7), avec la phrase déjà publiée sur la page À propos.
+  test('les questions : six, le prix d’abord et ouvert ; les clients, le fan absent, la porte, l’offre du soir et les données répondus', async ({ page }) => {
     await page.goto(PAGE);
     const lues = await questions(page);
     expect(lues.map((q) => q.question)).toEqual([
       'Combien ça coûte ?',
       'Mes clients doivent télécharger une appli ?',
+      'Que devient une place d’un fan qui ne vient pas ?',
       'De quoi j’ai besoin ?',
       'Je peux mettre une offre sur une boisson ?',
       'Que deviennent les données ?',
@@ -442,6 +448,10 @@ test.describe('ce qu’un patron pressé lit sans chercher', () => {
     const reponse = (debut) => lues.find((q) => q.question.startsWith(debut)).reponse;
     expect(reponse('Combien')).toBe(COMBIEN);
     expect(reponse('Mes clients')).toMatch(/^Pour garder une place, oui : l’appli Baromatch, gratuite, sur iPhone et Android, bientôt sur l’App Store et Google Play\. Pour entrer, non : /);
+    // Le fan qui ne vient pas : la phrase de la page À propos, mot pour mot, et ce que l’Historique en fait ; aucune règle de plus.
+    expect(reponse('Que devient une place')).toBe('Une place gardée pour quelqu’un qui ne vient pas est libérée à l’heure que le bar a fixée. L’Historique compte l’absent.');
+    expect(await page.evaluate(async () => (await (await fetch('/a-propos.html')).text()).replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ')))
+      .toContain('Une place gardée pour quelqu’un qui ne vient pas est libérée à l’heure que le bar a fixée.');
     // La porte : l’appli sur un téléphone, ou la page Scan de la Console, pour le seul patron ; ni lien vers un store, ni date.
     expect(reponse('De quoi')).toMatch(/^Pour la porte, l’appli Baromatch sur un téléphone, iPhone ou Android\./);
     expect(reponse('De quoi')).toContain('Sans l’appli, tu valides un pass depuis la page Scan de la Console, avec ton compte de patron, en tapant le code du fan.');
@@ -868,7 +878,12 @@ test.describe('le premier écran d’abord', () => {
     const contexte = await browser.newContext({ baseURL, javaScriptEnabled: false });
     const page = await contexte.newPage();
     await page.goto(PAGE);
-    await expect(page.locator('.marche__etape').first()).toHaveCSS('border-radius', '24px');
+    // Les trois étapes sont une liste numérotée (D4), pas trois cartes : un trait au-dessus de chacune, ni rayon ni fond.
+    const etape = page.locator('.marche__etape').first();
+    await expect(etape).toHaveCSS('border-top-width', '1px');
+    await expect(etape).toHaveCSS('border-radius', '0px');
+    await expect(etape).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(etape).toHaveCSS('box-shadow', 'none');
     await expect(page.locator('.marche__numero span').first()).toHaveCSS('border-radius', '50%');
     await contexte.close();
   });
@@ -1014,7 +1029,7 @@ test.describe('sans JavaScript', () => {
     await expect(page.locator('.marche__etape')).toHaveCount(3);
     await expect(page.locator('.conditions__liste li')).toHaveCount(8);
     await expect(page.locator('.conditions__liste li.fort')).toHaveCount(3);
-    await expect(page.locator('.questions details')).toHaveCount(5);
+    await expect(page.locator('.questions details')).toHaveCount(6);
     await expect(page.locator('.formulaire__ailleurs a[href="mailto:contact@baromatch.fr"]')).toBeVisible();
   });
 });

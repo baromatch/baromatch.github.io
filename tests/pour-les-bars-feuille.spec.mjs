@@ -97,7 +97,10 @@ test.describe('le tableau de la soirée du bar', () => {
     expect(await tableau.innerText()).not.toMatch(ALCOOL);
   });
 
-  test('avec un script, chaque heure est un « – » jusqu’à ce qu’elle paraisse, puis elle tombe une fois ; sans script ou en mouvement réduit, elle est posée', async ({ browser, baseURL, page }) => {
+  // 21 décembre 2026 (C8) : la dernière heure n’était qu’un « – » sur la page au repos (capture entière, premier écran du
+  // téléphone). Une heure n’est un « – » que lorsqu’elle arrive à l’écran (40 px sous son bord au plus), et jusqu’à ce
+  // qu’elle soit bien en vue : plus bas, elle garde son chiffre.
+  test('avec un script, chaque heure est écrite au repos ; à l’arrivée à l’écran elle est un « – », puis elle tombe une fois ; sans script ou en mouvement réduit, elle est posée', async ({ browser, baseURL, page }) => {
     for (const options of [{ javaScriptEnabled: false }, { reducedMotion: 'reduce' }]) {
       const contexte = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, ...options });
       const page = await contexte.newPage();
@@ -108,7 +111,15 @@ test.describe('le tableau de la soirée du bar', () => {
     await ouvrir(page, 390, 844);
     await page.waitForFunction(() => document.documentElement.hasAttribute('data-vu-vivant'));
     const etapes = page.locator('.etape');
-    // La dernière heure est sous l’écran : un « – », pas encore de chiffre.
+    // Au repos, aucune heure n’est un « – » : les trois sont sous l’écran, chacune garde son chiffre (la dernière aussi).
+    for (const rang of [0, 1, 2]) {
+      await expect(etapes.nth(rang)).not.toHaveClass(/est-vu/);
+      await expect(etapes.nth(rang)).not.toHaveAttribute('data-arme', '');
+      await expect(etapes.nth(rang).locator('.mini b').first()).toHaveCSS('opacity', '1');
+    }
+    // La dernière heure à 20 px du bas de l’écran (moins de 60 % en vue) : armée, un « – », pas encore de chiffre.
+    await etapes.nth(2).evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - innerHeight + 20));
+    await expect(etapes.nth(2)).toHaveAttribute('data-arme', '');
     await expect(etapes.nth(2)).not.toHaveClass(/est-vu/);
     await expect(etapes.nth(2).locator('.mini b').first()).toHaveCSS('opacity', '0');
     await expect(etapes.nth(2).locator('.mini').first()).toHaveCSS('opacity', '1');
@@ -122,7 +133,9 @@ test.describe('le tableau de la soirée du bar', () => {
 });
 
 test.describe('le bandeau de la page', () => {
-  test('quand le tableau et le bouton sont partis, il garde « Proposer mon bar » sur une ligne ; il s’efface devant le formulaire ; jamais deux boutons ambre', async ({ page }) => {
+  // 21 décembre 2026 (C3, C8) : une seule bande fixe à la fois au téléphone (le bandeau prend la place du bandeau du bas),
+  // son bouton de nuit, le texte blanc, d’au moins 44 px ; l’ambre reste au seul « Proposer mon bar » du premier écran.
+  test('quand le tableau et le bouton sont partis, il remplace le bandeau du bas et garde « Proposer mon bar » sur une ligne ; il s’efface devant le formulaire ; jamais deux boutons pleins ambre', async ({ page }) => {
     await ouvrir(page, 390, 844);
     const bandeau = page.locator('.bandeau');
     await expect(bandeau).not.toHaveClass(/est-la/);
@@ -138,14 +151,27 @@ test.describe('le bandeau de la page', () => {
     expect(await bandeau.locator('.bandeau__texte').innerText()).toMatch(/^Gratuit, sans engagement/);
     // Le texte ne passe jamais sous le bouton : il finit avant lui.
     expect(await bandeau.locator('.bandeau__texte').evaluate((t) => t.scrollWidth <= t.clientWidth)).toBe(true);
-    // Un seul bouton ambre dans l’écran : le bandeau, pas le bouton de la page.
-    expect(await page.evaluate(() => [...document.querySelectorAll('a.capsule, .bandeau__action')].filter((a) => {
+    // Le bouton du bandeau est le second style plein : de nuit, le texte blanc, 44 px au moins, le rayon de la capsule ; aucun
+    // bouton plein ambre dans l’écran (le bouton de la page est parti, le bandeau n’est plus ambre).
+    await expect(action).toHaveCSS('background-color', 'rgb(10, 11, 16)');
+    await expect(action).toHaveCSS('color', 'rgb(247, 247, 249)');
+    await expect(action).toHaveCSS('border-top-left-radius', await page.locator('.ouverture-bars .actions .capsule').evaluate((c) => getComputedStyle(c).borderTopLeftRadius));
+    expect((await boite(page, '.bandeau__action')).hauteur).toBeGreaterThanOrEqual(44);
+    expect(await page.evaluate(() => [...document.querySelectorAll('a, button')].filter((a) => {
       const r = a.getBoundingClientRect();
       return getComputedStyle(a).backgroundColor === 'rgb(255, 177, 61)' && getComputedStyle(a).visibility !== 'hidden' && r.bottom > 0 && r.top < innerHeight;
-    }).length)).toBeLessThanOrEqual(1);
-    // Devant le formulaire, il s’efface : il ne couvre jamais « Envoyer ma demande ».
+    }).length)).toBe(0);
+    // Une seule bande fixe : le bandeau est collé en bas, et le bandeau du bas reste dans son rang (en haut de la page).
+    expect(await bandeau.evaluate((b) => getComputedStyle(b).position)).toBe('fixed');
+    expect(await page.locator('.menu__liste').evaluate((m) => getComputedStyle(m).position)).toBe('static');
+    expect(await page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => {
+      const r = e.getBoundingClientRect();
+      return getComputedStyle(e).position === 'fixed' && getComputedStyle(e).visibility !== 'hidden' && r.height > 20 && r.bottom > innerHeight - 4 && r.top < innerHeight && !e.closest('.bandeau') && !e.classList.contains('lumiere');
+    }).map((e) => e.className))).toEqual([]);
+    // Devant le formulaire, il s’efface : il ne couvre jamais « Envoyer ma demande » ; le bandeau du bas revient.
     await page.locator('#proposer').scrollIntoViewIfNeeded();
     await expect(bandeau).not.toHaveClass(/est-la/);
+    await expect.poll(() => page.locator('.menu__liste').evaluate((m) => getComputedStyle(m).position)).toBe('fixed');
   });
 });
 

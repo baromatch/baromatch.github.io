@@ -65,8 +65,10 @@ const TEXTES = {
   invalide: ['Une information ne passe pas chez nous.', 'Envoie ta demande par e-mail : tout ce que tu as écrit y est déjà.'],
   tropDEnvois: ['Beaucoup d’envois depuis cette connexion.', 'On en accepte 5 par heure depuis un même réseau. Envoie ta demande par e-mail, ou réessaie dans une heure.'],
 };
-// La capsule ambre est le geste principal ; une capsule de verre, le second choix.
+// La capsule de nuit, le texte blanc, est le geste principal (le second style plein de la page : l’ambre n’est qu’à « Proposer mon
+// bar » du premier écran, C3, 21 décembre 2026) ; une capsule de verre, le second choix.
 const AMBRE = 'rgb(255, 177, 61)';
+const PLEIN = 'rgb(10, 11, 16)';
 const fond = (locator) => locator.evaluate((e) => getComputedStyle(e).backgroundColor);
 const INDICES = {
   '#demande-ville': 'Par exemple « Paris 11e ». Baromatch commence à Paris ; ailleurs, écris-nous quand même.',
@@ -856,7 +858,8 @@ test.describe('les réponses du serveur', () => {
     await expect(page.locator('#demande-statut')).toBeEmpty();
     await expect(page.locator('#demande-courriel')).toBeVisible();
     await expect(page.locator('#demande-courriel-lien')).toHaveAttribute('href', /^mailto:contact@baromatch\.fr\?/);
-    expect(await fond(page.locator('#demande-courriel-lien'))).toBe(AMBRE);
+    expect(await fond(page.locator('#demande-courriel-lien'))).toBe(PLEIN);
+    expect(await page.locator('#demande-courriel-lien').evaluate((e) => getComputedStyle(e).color)).toBe('rgb(247, 247, 249)');
     await expect(page.locator('#demande-envoyer')).toBeHidden();
     await expect(page.locator('#demande-courriel-lien')).toBeFocused();
     await expect(page.locator('#demande-envoyer')).not.toHaveAttribute('aria-disabled');
@@ -909,8 +912,9 @@ test.describe('les réponses du serveur', () => {
     await expect(page.locator('#demande-statut')).toBeEmpty();
     await expect(page.locator('#demande-courriel')).toBeVisible();
     await expect(page.locator('#demande-courriel-lien')).toHaveAttribute('href', /^mailto:contact@baromatch\.fr\?/);
-    expect(await fond(page.locator('#demande-courriel-lien'))).toBe(AMBRE);
+    expect(await fond(page.locator('#demande-courriel-lien'))).toBe(PLEIN);
     await expect(page.locator('#demande-envoyer')).toBeVisible();
+    expect(await fond(page.locator('#demande-envoyer'))).not.toBe(PLEIN);
     expect(await fond(page.locator('#demande-envoyer'))).not.toBe(AMBRE);
     // Le focus passe du bouton d’envoi, désormais en second, au geste principal.
     await expect(page.locator('#demande-courriel-lien')).toBeFocused();
@@ -1082,8 +1086,8 @@ test.describe('les réponses du serveur', () => {
     // Les fonds au repos : la souris, restée là où le bouton a été touché, peut se retrouver sur lui une fois le message
     // montré (sa zone défile), et le survol changerait son fond.
     await page.mouse.move(0, 0);
-    expect(await fond(page.locator('#demande-courriel-lien'))).not.toBe(AMBRE);
-    await expect.poll(() => fond(page.locator('#demande-envoyer'))).toBe(AMBRE);
+    expect(await fond(page.locator('#demande-courriel-lien'))).not.toBe(PLEIN);
+    await expect.poll(() => fond(page.locator('#demande-envoyer'))).toBe(PLEIN);
 
     await context.setOffline(false);
     await expect(page.locator('#demande-envoyee')).toBeVisible();

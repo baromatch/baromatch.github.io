@@ -245,11 +245,11 @@ test.describe('le jour posé', () => {
     expect(lu.salle.decoupe).toBe('none');
     expect(lu.salle.ombre).not.toMatch(/0px 0px 0px \d{3,}px/);
     expect(lu.pied).toBe(NUIT);
-    // La carte du formulaire, les conditions et les trois étapes : des cartes blanches sur le crème.
+    // La carte du formulaire et les conditions : des cartes blanches sur le crème ; les trois étapes sont une liste (D4).
     expect(lu.carte).toBe('rgb(255, 255, 255)');
     // Les conditions sont un seul feuillet blanc (huit lignes), pas huit cartes.
     expect(lu.conditions).toEqual(['rgb(255, 255, 255)']);
-    expect(lu.etapes).toEqual(Array(3).fill('rgb(255, 255, 255)'));
+    expect(lu.etapes, 'une liste numérotée : aucune étape n’est une carte, aucune n’a de fond').toEqual(Array(3).fill('rgba(0, 0, 0, 0)'));
   });
 
   test('l’ambre n’est qu’aux boutons : aucun fond ambre ailleurs que sur un bouton, aucun texte ambre sur le clair', async ({ page }) => {
@@ -267,8 +267,8 @@ test.describe('le jour posé', () => {
       }
       return { fonds, textes };
     }, AMBRE);
-    // « Proposer mon bar » (en haut), et « Envoyer ma demande ».
-    expect(lu.fonds).toEqual(['a.capsule', 'button.panier__envoyer']);
+    // « Proposer mon bar » (en haut), seul : « Envoyer ma demande » et le bouton du bandeau sont de nuit, texte blanc (C3, 21 décembre 2026).
+    expect(lu.fonds).toEqual(['a.capsule']);
     expect(lu.textes).toEqual([]);
   });
 

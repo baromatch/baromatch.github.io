@@ -1206,6 +1206,35 @@
       observateur.unobserve(e.target);
     });
   }, { threshold: 0.6 });
+  // « – » à 40 px de l'écran seulement : plus loin, une heure garde son chiffre.
+  var armeur = new window.IntersectionObserver(function (entrees) {
+    entrees.forEach(function (e) { if (e.isIntersecting) { e.target.setAttribute("data-arme", ""); armeur.unobserve(e.target); } });
+  }, { rootMargin: "0px 0px 40px 0px" });
   document.documentElement.setAttribute("data-vu-vivant", "");
-  [].forEach.call(vus, function (v) { observateur.observe(v); });
+  [].forEach.call(vus, function (v) { observateur.observe(v); armeur.observe(v); });
+})();
+
+/* Les écrans de la porte et de la Console (trois images, dans un <noscript data-ecrans> : sans script, elles se montrent) :
+   posés 600 px avant l'écran ; le chargement paresseux du navigateur les demande déjà (aspect-ratio garde leur place). */
+(function () {
+  "use strict";
+  var notes = document.querySelectorAll("noscript[data-ecrans]");
+  if (!notes.length) return;
+  function poser(note) {
+    if (!note.parentNode) return;
+    note.insertAdjacentHTML("beforebegin", note.textContent);
+    note.parentNode.removeChild(note);
+  }
+  if (typeof window.IntersectionObserver !== "function") {
+    [].forEach.call(notes, poser);
+    return;
+  }
+  var observateur = new window.IntersectionObserver(function (entrees) {
+    entrees.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      observateur.unobserve(e.target);
+      poser(e.target.querySelector("noscript[data-ecrans]"));
+    });
+  }, { rootMargin: "600px 0px" });
+  [].forEach.call(notes, function (note) { observateur.observe(note.closest(".outil__ecran")); });
 })();

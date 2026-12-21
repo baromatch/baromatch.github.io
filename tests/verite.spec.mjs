@@ -44,8 +44,8 @@ test('le récit, les écrans de l’appli, le film et le geste de l’accueil di
   // Une étiquette pour la scène inventée (le plan et ses heures), sur la page, une seule fois.
   expect(normaliser(await page.locator('.soiree__exemple').textContent())).toBe('Exemple · bar et match inventés');
   expect(await page.locator('.soiree__exemple').count()).toBe(1);
-  // 19:30, la ville qui s’allume est dans la même scène, sous cette étiquette ; elle parle d’« ici », la page, pas de Paris.
-  expect(normaliser(await page.locator('#t-ville ~ .recit__texte').textContent())).toContain('Ici, les arrondissements s’allument un par un.');
+  // 19:30, la ville qui s’allume est dans la même scène, sous cette étiquette ; sa phrase dit ce que l’appli fait, sans nombre.
+  expect(normaliser(await page.locator('#t-ville ~ .recit__texte').textContent())).toBe('L’appli te montre les bars qui annoncent ton match, près de toi.');
   // Chaque écran de l’appli, dans son cadre : « Écran de démonstration » sur le bord du cadre.
   const cadres = await page.locator('.appli > .exemple').allTextContents();
   expect(cadres.length).toBeGreaterThanOrEqual(3);
@@ -57,7 +57,8 @@ test('le récit, les écrans de l’appli, le film et le geste de l’accueil di
     'Exemple · le sous-bock de ce soir : Alvène – Orvèle, 21:00. Match inventé.',
     'Exemple · un album : le dernier sous-bock, Orvèle – Alvène, 8 déc. Matchs inventés.',
   ]);
-  // (Sans script, comme tout ce fichier : le message du geste tenu, « Place gardée. Voici ton pass. », est vérifié avec le
+  // (Sans script, comme tout ce fichier : le message du geste tenu, « Voici ton pass. C’est un
+  // exemple : rien n’est réservé. », est vérifié avec le
   // script dans tests/accueil-nuit.spec.mjs.)
   // La page de confiance le promet pour chaque capture de l’appli.
   await page.goto(CONFIANCE);

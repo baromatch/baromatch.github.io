@@ -519,7 +519,8 @@ a:hover{ color: var(--goutte); }
 :root{ --seuil: calc(6.71vw - 5.5px); --bandeau: clamp(max(44px, 1.2rem + 18px), 44px + (1rem - var(--seuil)) * 1000, max(108px, 11.5rem - 262px)); }
 .entete{ row-gap: 6px; padding-top: 12px; padding-bottom: 0; }
 .entete__logo{ padding: 12px 0 9px; margin: -12px 0 -6px; }
-.entete__attente{ margin-top: 3px; }
+/* « Préviens-moi » a son milieu à la hauteur de celui du logo ; la hauteur de l’en-tête ne bouge pas. */
+.entete__attente{ margin-block: -1.5px 4.5px; }
 .menu{ min-height: var(--bandeau); }
 .menu__liste > li, .menu__matchs > li{ flex: 1 1 auto; }
 .menu__liste > .menu__groupe{ flex: 1.7 1 auto; }

@@ -105,7 +105,8 @@ test.describe('le récit de la soirée : sa feuille et son script après le prem
     expect(await page.locator('[data-soiree] .recit__etape time').allTextContents()).toEqual(CHAPITRES);
     expect(await page.locator('[data-soiree] .recit__titre').allTextContents()).toEqual(['Tu choisis ton match.', 'La ville s’allume.', 'Tu gardes ta place.', 'Tu arrives, tu scannes.', '21:00. Tu y es.']);
     await expect(page.locator('[data-soiree] .recit__texte').nth(3)).toHaveText('À l’entrée, tu scannes le QR du bar. Ton arrivée est validée, et la soirée se colle dans ton album, en sous-bock.');
-    await expect(page.locator('[data-soiree] .recit__texte').nth(4)).toHaveText('Baromatch est gratuite, et commence à Paris.');
+    await expect(page.locator('[data-soiree] .recit__texte').nth(1)).toHaveText('L’appli te montre les bars qui annoncent ton match, près de toi.');
+    await expect(page.locator('[data-soiree] .recit__texte').nth(4)).toHaveText('Le match sur l’écran, ta place gardée, ta bande autour.');
     // 19:30 : la porte des bars, vers leur section plus bas.
     await expect(page.locator('[data-soiree] a[href="#bars"]')).toHaveText('Tu tiens un bar ? Allume le tien.');
     const t = await page.evaluate(() => {
@@ -289,7 +290,9 @@ test('le plan, les mots du récit, le film et l’album : rien à boire, rien qu
 
 test.describe('« Maintiens » pour garder ta place (un exemple)', () => {
   const garde = (page) => page.locator('[data-tenir]');
-  const DIT = 'Place gardée. Voici ton pass.';
+  const DIT = 'Voici ton pass. C’est un exemple : rien n’est réservé.';
+  // Ta place dans la ville : le halo et la colonne ambre du bar que tu gardes.
+  const taPlace = (page) => page.locator('.ciel .toi').evaluateAll((l) => l.map((e) => Number(getComputedStyle(e).opacity)));
   // Le pass de 20:15, dans la pénombre tant que la place n’est pas gardée.
   const pass = (page) => page.locator('[data-place] img.ecran--apres').first();
   const lueur = (page) => pass(page).evaluate((i) => Number(getComputedStyle(i).opacity));
@@ -308,6 +311,7 @@ test.describe('« Maintiens » pour garder ta place (un exemple)', () => {
     await page.mouse.up();
     await expect(garde(page)).toHaveText('Place gardée');
     await expect(page.locator('[data-tenir-dit]')).toHaveText(DIT);
+    await expect.poll(() => taPlace(page)).toEqual([1, 1]);
   });
 
   test('au pointeur : tenu, l’ambre monte et la place est gardée au bout de 1,4 s, le doigt encore posé ; le pass s’allume', async ({ page }) => {
@@ -317,6 +321,7 @@ test.describe('« Maintiens » pour garder ta place (un exemple)', () => {
     expect(b.height).toBeGreaterThanOrEqual(44);
     await expect(page.locator('[data-tenir-dit]')).toHaveText('Tiens le bouton, ou appuie une fois.');
     await expect.poll(() => lueur(page)).toBeLessThan(0.5);
+    expect(await taPlace(page), 'avant le geste, rien d’ambre dans la ville').toEqual([0, 0]);
     await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
     await page.mouse.down();
     await page.waitForTimeout(400);
@@ -329,6 +334,32 @@ test.describe('« Maintiens » pour garder ta place (un exemple)', () => {
     await expect(page.locator('[data-tenir-dit]')).toHaveText(DIT);
     await expect(page.locator('[data-place] [data-suite] a[href="#attente"]')).toBeVisible();
     await expect.poll(() => lueur(page)).toBe(1);
+    // Une seule phrase le dit : « Rien n’est réservé. » laisse la place au message ; ta place s’allume dans la ville, en
+    // ambre, et le reste jusqu’à 21:00.
+    await expect(page.locator('[data-place] .recit__note')).toBeHidden();
+    await expect.poll(() => taPlace(page)).toEqual([1, 1]);
+    expect(await page.locator('.ciel .toi--rai').evaluate((e) => getComputedStyle(e).backgroundImage)).toMatch(/rgb\(255, 177, 61\)/);
+    await page.evaluate(() => document.querySelector('.chapitre--envoi').scrollIntoView({ block: 'end', behavior: 'instant' }));
+    await expect.poll(() => taPlace(page)).toEqual([1, 1]);
+  });
+
+  test('le bouton pressé à la souris, relâché dehors : rien n’est gardé, le geste s’annule', async ({ page }) => {
+    await ouvrirVivant(page, 1440, 900);
+    await page.evaluate(() => document.querySelector('[data-tenir]').scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await page.waitForTimeout(300);
+    const b = await garde(page).boundingBox();
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(400);
+    expect(await garde(page).evaluate((g) => g.classList.contains('se-remplit'))).toBe(true);
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height + 120);
+    expect(await garde(page).evaluate((g) => g.classList.contains('se-remplit'))).toBe(false);
+    await page.waitForTimeout(1500);
+    await page.mouse.up();
+    await page.waitForTimeout(200);
+    await expect(garde(page)).toHaveText('Maintiens pour garder ta place');
+    expect(await page.locator('[data-place]').evaluate((p) => p.classList.contains('est-gardee'))).toBe(false);
+    await expect.poll(() => taPlace(page)).toEqual([0, 0]);
   });
 
   test('un appui bref suffit aussi (le verdict : « un appui, Entrée ou la barre d’espace la gardent aussi »)', async ({ page }) => {
@@ -372,8 +403,19 @@ for (const { nom, cle, taille, lieu, legende } of FILMS) {
       expect(demandes.filter((d) => /\.(webm|mp4)$/.test(d.c) || d.avant)).toEqual([]);
       await expect(film(page).locator('figcaption span')).toHaveText(legende);
       expect(await page.locator(lieu).locator(`[data-film="${cle}"]`).count()).toBe(1);
+      // Son image à moitié à l’écran, son bouton encore dessous : il attend.
+      await film(page).locator('.film3d__cadre').evaluate((c) => { const r = c.getBoundingClientRect(); scrollTo({ top: r.top + scrollY + r.height * 0.6 - innerHeight, behavior: 'instant' }); });
+      await page.waitForTimeout(1200);
+      expect(await film(page).evaluate((f) => f.classList.contains('joue')), 'le sous-bock et la pause ne se voient pas encore').toBe(false);
       await yAller(page);
       await expect.poll(() => video(page).evaluate((v) => !v.paused && v.currentTime > 0), { timeout: 15_000 }).toBe(true);
+      // Quand il part, son image et son bouton sont entiers à l’écran, au-dessus du bandeau du bas.
+      const vus = await film(page).evaluate((f) => {
+        const liste = document.querySelector('.menu__liste');
+        const bas = getComputedStyle(liste).position === 'fixed' ? liste.getBoundingClientRect().top : innerHeight;
+        return { image: f.querySelector('.film3d__cadre').getBoundingClientRect().top >= 0, bouton: f.querySelector('[data-film-bouton]').getBoundingClientRect().bottom <= bas };
+      });
+      expect(vus).toEqual({ image: true, bouton: true });
       // Le fichier du téléphone (360 px), servi par le site.
       expect(demandes.some((d) => d.c.startsWith(`/img/film-3d/${cle}-360.`))).toBe(true);
       expect(demandes.filter((d) => d.avant)).toEqual([]);
@@ -823,9 +865,9 @@ test.describe('l’étiquette « Exemple » ne cache pas le texte des cartes', (
   }
 });
 
-test.describe('« Ce soir » : tous les matchs du soir sur un ordinateur, le premier seul au téléphone', () => {
+test.describe('« Ce soir » : tous les matchs du soir sur un ordinateur, les deux premiers au téléphone', () => {
   for (const [largeur, hauteur, tous] of [[1440, 900, true], [1024, 1200, true], [390, 900, false]]) {
-    test(`${largeur} × ${hauteur} : ${tous ? 'chaque' : 'seul le premier'} match du soir se voit`, async ({ page }) => {
+    test(`${largeur} × ${hauteur} : ${tous ? 'chaque match du soir se voit' : 'les deux premiers matchs du soir se voient'}`, async ({ page }) => {
       await page.setViewportSize({ width: largeur, height: hauteur });
       await page.goto('/');
       // Un soir à trois matchs : le premier rang du bloc recopié, ou, un soir sans match, un rang d’exemple.
@@ -843,7 +885,7 @@ test.describe('« Ce soir » : tous les matchs du soir sur un ordinateur, le pre
       });
       expect(n).toBe(3);
       const vus = await page.locator('.soir > li').evaluateAll((l) => l.map((e) => e.checkVisibility()));
-      expect(vus).toEqual(tous ? [true, true, true] : [true, false, false]);
+      expect(vus).toEqual(tous ? [true, true, true] : [true, true, false]);
     });
   }
 });

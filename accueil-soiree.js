@@ -17,7 +17,7 @@ if (soiree.classList.contains('est-vivante')) {
   // Un navigateur qui ne lie pas une animation au défilement : le script éteint puis rallume les arrondissements, aux
   // mêmes seuils que la feuille.
   const seuils = (matchMedia('(min-width: 900px) and (min-aspect-ratio: 1/1)').matches
-    ? [15, 18, 19.5, 21, 22.5, 24, 25.5, 27, 28.5, 36, 59, 83] : [20, 23, 24.5, 26, 27.5, 29, 30.5, 32, 33.5, 41, 62, 85]).map((s) => s / 100);
+    ? [15, 18, 19.5, 21, 22.5, 24, 25.5, 27, 28.5, 36, 59, 83] : [15.5, 17, 18.2, 19.4, 20.6, 21.8, 23, 24.2, 25.4, 41, 62, 85]).map((s) => s / 100);
   const lampes = !CSS.supports('animation-timeline: view()') && seuils.map((s, k) => soiree.querySelectorAll(`.k${k}`));
   // Une demi-seconde, une seule fois par volet qui change (« Oui aux trois » du propriétaire, le 21 décembre 2026).
   const tourner = (b) => { b.classList.remove('tourne'); void b.offsetWidth; b.classList.add('tourne'); };
@@ -25,9 +25,10 @@ if (soiree.classList.contains('est-vivante')) {
   let trame = 0;
   const avancer = () => {
     trame = 0;
-    // L’heure est celle de la dernière carte montée dans les deux tiers de l’écran.
+    // L’heure passe à la carte suivante quand elle monte dans les deux tiers de l’écran, ou quand la précédente s’en va :
+    // il est 19:30 dès que la ville s’allume, seule.
     let i = 0;
-    while (i < pas.length - 1 && cartes[i + 1].getBoundingClientRect().top <= innerHeight * 0.66) i += 1;
+    while (i < pas.length - 1 && (cartes[i + 1].getBoundingClientRect().top <= innerHeight * 0.66 || cartes[i].getBoundingClientRect().bottom <= innerHeight * 0.4)) i += 1;
     volets.forEach((b, k) => { if (b.textContent !== heures[i][k]) { b.textContent = heures[i][k]; tourner(b); } });
     if (lampes) {
       const r = soiree.getBoundingClientRect();
@@ -73,7 +74,7 @@ if (place) {
     bouton.setAttribute('aria-disabled', 'true');
     place.classList.add('est-gardee');
     mot.textContent = 'Place gardée';
-    dit.textContent = 'Place gardée. Voici ton pass.';
+    dit.textContent = 'Voici ton pass. C’est un exemple : rien n’est réservé.';
     suite.hidden = false;
     if (navigator.vibrate) navigator.vibrate([14, 40, 26]);
   };
@@ -82,13 +83,14 @@ if (place) {
     bouton.classList.add('se-remplit');
     tenue = setTimeout(garder, 1400);
   });
-  ['pointercancel', 'lostpointercapture'].forEach((n) => bouton.addEventListener(n, () => { clearTimeout(tenue); bouton.classList.remove('se-remplit'); }));
+  // Relâché avant, ou le doigt sorti du bouton : le geste s’annule (un appui bref garde quand même la place, par le clic).
+  ['pointerup', 'pointerleave', 'pointercancel', 'lostpointercapture'].forEach((n) => bouton.addEventListener(n, () => { clearTimeout(tenue); bouton.classList.remove('se-remplit'); }));
   bouton.addEventListener('click', garder);
   bouton.addEventListener('contextmenu', (e) => e.preventDefault());
 }
 
-// Les deux films (21:00, puis l’album) : chacun vient quand il approche (à un écran), joue une fois, muet, quand la moitié
-// est à l’écran, et ne boucle pas. Jamais les deux ensemble : l’un part, l’autre s’arrête ; un film sorti de l’écran
+// Les deux films (21:00, puis l’album) : chacun vient quand il approche (à un écran), joue une fois, muet, quand son
+// image et son bouton sont à l’écran, et ne boucle pas. Jamais les deux ensemble : l’un part, l’autre s’arrête ; un film sorti de l’écran
 // s’arrête aussi. Son bouton, sous son coin : « Pause », « Lecture », puis « Rejouer » à la fin. En mouvement réduit ou en
 // économie de données, son image fixe reste, et il ne joue que sur un toucher.
 const films = [...document.querySelectorAll('[data-film]')];
@@ -132,6 +134,8 @@ films.forEach((film) => {
   if (calme || econome) return;
   const proche = new IntersectionObserver((vus) => { if (vus.some((v) => v.isIntersecting)) { proche.disconnect(); charger(); } }, { rootMargin: '100% 0px' });
   proche.observe(film);
-  const moitie = new IntersectionObserver((vus) => { if (vus.some((v) => v.isIntersecting)) { moitie.disconnect(); jouer(); } }, { threshold: 0.5 });
-  moitie.observe(cadre);
+  // Son bouton est juste sous l’image : quand il est entier à l’écran (au-dessus du bandeau du bas), le sous-bock et sa
+  // pause se voient tous les deux.
+  const entier = new IntersectionObserver((vus) => { if (vus.some((v) => v.isIntersecting)) { entier.disconnect(); jouer(); } }, { rootMargin: '0px 0px -72px', threshold: 1 });
+  entier.observe(bouton);
 });

@@ -8,7 +8,8 @@ import { avecLesLangues } from '../generateur/anglais.mjs';
 import { lireLeCadre } from '../generateur/cadre.mjs';
 import { chargerLeContenu } from '../generateur/contenu.mjs';
 import { preparer } from '../generateur/donnees.mjs';
-import { carteDuBar, fil, page } from '../generateur/gabarits.mjs';
+import { afficheDuMatch } from '../generateur/deux-encres.mjs';
+import { carteDuBar, fil, page, REPERE_DU_PARTAGE } from '../generateur/gabarits.mjs';
 import { compte, encreDuMatch, feuille, lieux, rangDuMatch, scene, sommaire, sousBockPhoto, titreEnLignes, VOYAGE } from '../generateur/scene.mjs';
 import { racine } from './outils/environnement.mjs';
 import { contenuDuScenario, MAINTENANT_DU_SCENARIO, SCENARIO } from './outils/site-genere.mjs';
@@ -19,9 +20,10 @@ const { textes } = chargerLeContenu(racine);
 const match = donnees.matchs.find((m) => m.slug === 'psg-ol-2026-10-25');
 const lire = (f) => readFileSync(path.join(racine, f), 'utf8');
 const sansCommentaires = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');
+const FIL = fil([{ nom: 'Matchs', chemin: '/matchs/' }, { nom: 'Ligue 1', chemin: '/matchs/competition/ligue-1/' }, { nom: 'PSG – OL', chemin: match ? '/matchs/psg-ol-2026-10-25/' : '/' }]);
 const exemple = (options) => page({
   cadre: lireLeCadre(), marque: contenu.marque, avecPresse: true, titre: 'Une page mise en scène', description: 'x'.repeat(80), chemin: '/matchs/', indexable: false, jsonld: [],
-  corps: `${scene({ classe: 'essai', dedans: titreEnLignes(['Les matchs', 'de la semaine']) })}\n${feuille({ tete: 'Ligue 1', pages: ['<p>Une page.</p>'], fil: fil([{ nom: 'Accueil', chemin: '/' }, { nom: 'La semaine', chemin: '/matchs/' }]) })}`,
+  corps: `${scene({ classe: 'essai', dedans: titreEnLignes(['Les matchs', 'de la semaine']) })}\n${feuille({ pages: ['<p>Une page.</p>'], fil: FIL })}`,
   ...options,
 });
 
@@ -35,11 +37,25 @@ test('une page mise en scène charge carton.css et programme.css, jamais regarde
   expect(feuilles(exemple({}))).toEqual(['/styles.css', '/regarder.css']);
 });
 
-test('« English » se pose en tête de la feuille, à droite de la rubrique ; une page sans scène le garde en haut de son contenu', () => {
+test('la bande en tête de la feuille : le fil à gauche, « English » à droite ; sans fil, une rubrique ; une page sans scène garde « English » en haut de son contenu', () => {
   const lien = '<p class="regarder-langue"><a href="/en/" hreflang="en" lang="en">English</a></p>\n';
   const lier = (html) => avecLesLangues(html, { autre: { chemin: '/en/', langue: 'en', texte: 'English' } });
-  expect(lier(exemple({ piece: 'essai' }))).toContain(`<div class="feuille__tete">\n<p>Ligue 1</p>\n${lien}</div>`);
+  expect(lier(exemple({ piece: 'essai' }))).toContain(`<div class="feuille__tete">\n${FIL}\n${lien}</div>`);
+  expect(lier(exemple({ piece: 'essai', corps: feuille({ tete: 'Ligue 1', pages: ['<p>x</p>'] }) }))).toContain(`<div class="feuille__tete">\n<p>Ligue 1</p>\n${lien}</div>`);
   expect(lier(exemple({}))).toContain(`<main id="contenu" class="regarder page">\n${lien}`);
+});
+
+test('une page qui porte une affiche de match charge deux-encres.css et reçoit la planche de ses trames, une fois ; les autres, rien', () => {
+  const avec = exemple({ piece: 'essai', corps: `${afficheDuMatch(match, { classe: 'belle--petite' })}${afficheDuMatch(match)}` });
+  expect(avec).toContain('<link rel="stylesheet" href="/programme.css">\n<link rel="stylesheet" href="/deux-encres.css">');
+  expect(avec.match(/<svg class="planche" width="0" height="0" aria-hidden="true" focusable="false"><defs><pattern id="points-/g)).toHaveLength(1);
+  expect(exemple({ piece: 'essai' })).not.toMatch(/deux-encres\.css|id="points-/);
+});
+
+test('une page mise en scène qui se partage pose son bloc « Partager » elle-même : l’oublier est une erreur, jamais un bloc perdu', () => {
+  const corps = (dedans) => feuille({ tete: 'x', pages: [`<p>${dedans}</p>`] });
+  expect(() => exemple({ piece: 'essai', partage: { sorte: 'match', match }, corps: corps('') })).toThrow(/REPERE_DU_PARTAGE/);
+  expect(exemple({ piece: 'essai', partage: { sorte: 'match', match }, corps: corps(REPERE_DU_PARTAGE) }).match(/<div class="partage"/g)).toHaveLength(1);
 });
 
 test('les bars d’un lieu : l’arrondissement en grand, « Paris 11e » pour un lecteur d’écran, puis chaque bar, son nom, sa rue, ce qu’il dit', () => {
@@ -79,12 +95,23 @@ test('le sous-bock : l’heure confirmée ; reporté, une bande et aucune heure 
   const inconnu = { ...match, domicile: { cle: 'milizac', court: 'La Saint-Pierre de Milizac', nom: 'La Saint-Pierre de Milizac' } };
   expect(mots(encreDuMatch(inconnu))).toEqual(['dim. 25 oct.', 'Baromatch', '20:45', 'La Saint-Pierre de Milizac', 'OL']);
   expect(encreDuMatch(inconnu)).not.toContain('class="insigne"');
-  expect(mots(encreDuMatch({ ...match, heureConfirmee: false }))).toEqual(['dim. 25 oct.', 'Baromatch', 'PSG – OL']);
+  // Une heure pas encore confirmée : le jour à sa place, jamais une heure devinée.
+  expect(mots(encreDuMatch({ ...match, heureConfirmee: false }))).toEqual(['dim. 25 oct.', 'Baromatch', '25 oct.', 'PSG – OL']);
   expect(sousBockPhoto(match, { classe: VOYAGE })).toMatch(/^<span class="galet voyage">/);
 });
 
+test('le tour d’un sous-bock est entier : aucun éclat blanc (on y voyait un défaut du dessin)', () => {
+  expect(encreDuMatch(match)).not.toContain('#FFFFFF" d=');
+  expect(encreDuMatch(match).replace(/<svg class="insigne"[\s\S]*?<\/svg>/g, '')).not.toMatch(/fill="#FFFFFF"/i);
+});
+
 test('les volets disent l’heure sans script, et se taisent pour un lecteur d’écran', () => {
-  expect(compte(match)).toBe('<p class="decompte compte" data-decompte="2026-10-25T20:45:00+01:00"><span class="visuellement-cache"></span><span class="compte__volets" aria-hidden="true"><small>Coup d’envoi<em> dans</em></small><b>20</b><i></i><b>45</b><i></i></span></p>');
+  expect(compte(match)).toBe('<p class="decompte compte" data-decompte="2026-10-25T20:45:00+01:00"><span class="visuellement-cache"></span><span class="compte__volets" aria-hidden="true"><small><span>Coup d’envoi</span><em> dans</em></small><b>20</b><i></i><b>45</b><i></i></span></p>');
+});
+
+test('les titres du papier ont les lettres de l’accueil ; les lettres étroites sont pour l’heure, une date, un club, une ville', () => {
+  const css = sansCommentaires(lire('carton.css'));
+  expect(css.match(/\.chap h2 \{[^}]*\}/)[0]).not.toMatch(/font-stretch|font-variation-settings/);
 });
 
 test('les deux feuilles : la seule police du site, aucun ambre sur le papier, et rien que l’opacité et le transform qui bougent', () => {

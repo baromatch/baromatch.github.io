@@ -1,5 +1,5 @@
 {
-  "_lisezMoi": "Les textes des pages en anglais (/en/), pour les touristes et les expatriés à Paris : écrits pour eux, pas traduits mot à mot. Anglais britannique, phrases courtes, aucun « ! », jamais « score » ni « places », aucun mot de boisson (loi Evin : ni pinte, ni bière, ni verre, ni pub crawl). Garde les clés et les mots entre accolades ({clubs}, {heure}…) : le générateur y met les vraies données. « selection » dit quelles compétitions ont leurs pages de match en anglais (le nom affiché en français, à gauche), « clubsSuivis » quels clubs aussi (leur clé de clubs.json). « appli » dit l’état de l’appli, à garder vrai : elle se règle en anglais (elle suit la langue du téléphone).",
+  "_lisezMoi": "Les textes des pages en anglais (/en/), pour les touristes et les expatriés à Paris : écrits pour eux, pas traduits mot à mot. Anglais britannique, phrases courtes, aucun « ! », jamais « score » ni « places », aucun mot de boisson (loi Evin : ni pinte, ni bière, ni verre, ni pub crawl). Garde les clés et les mots entre accolades ({clubs}, {heure}…) : le générateur y met les vraies données. « selection » dit quelles compétitions ont leurs pages de match en anglais (le nom affiché en français, à gauche), « clubsSuivis » quels clubs aussi (leur clé de clubs.json). « noms » : le nom court d’un club, tel qu’un Anglais le dit, quand clubs.json le dit en français (« Séville », « Naples ») ou par ses initiales. « appli » dit l’état de l’appli, à garder vrai : elle se règle en anglais (elle suit la langue du téléphone). « numeros » : ce qu’on trouve dans chaque arrondissement de Paris, du 1er au 20e : des quartiers et des lieux, jamais un bar.",
   "competitions": {
     "Premier League": "Premier League",
     "Ligue des champions": "Champions League",
@@ -16,24 +16,32 @@
     "Ligue Conférence": "europe"
   },
   "clubsSuivis": ["psg"],
+  "noms": {
+    "psg": "PSG", "om": "Marseille", "ol": "Lyon", "rennes": "Rennes", "barca": "Barcelona", "atletico": "Atlético Madrid", "seville": "Sevilla", "betis": "Real Betis",
+    "bayern": "Bayern Munich", "francfort": "Frankfurt", "fribourg": "Freiburg", "milan": "AC Milan", "naples": "Napoli", "rome": "Roma", "bruges": "Club Brugge"
+  },
   "langue": {
     "anglais": "English",
-    "francais": "Version française"
+    "francais": "Français"
   },
   "fil": {
     "ariane": "Breadcrumb",
     "accueil": "Baromatch",
     "paris": "Football in Paris",
+    "parisCourt": "Paris",
     "premierLeague": "Premier League",
     "championsLeague": "Champions League"
   },
   "appli": {
     "fermee": "Good to know: the Baromatch app is already in testing on iPhone and Android, and arrives on the App Store and Google Play soon, starting in Paris. It works in English as well as French, and you don’t need it to use these pages.",
-    "ouverte": "Good to know: the Baromatch app works in English as well as French, on {plateformes}."
+    "ouverte": "Good to know: the Baromatch app works in English as well as French, on {plateformes}.",
+    "etat": "Free · Paris first · in testing on iPhone and Android",
+    "etatOuverte": "Free, on {plateformes}"
   },
   "appel": {
     "ouverte": "Get the app",
-    "ouverteNote": "Holding your spot is free. Do it before you head out."
+    "ouverteNote": "Holding your spot is free. Do it before you head out.",
+    "places": "How many spots are left is in the app."
   },
   "attente": {
     "titre": "Get an email when the app opens in Paris",
@@ -86,13 +94,19 @@
   },
   "bars": {
     "enFrancais": "Each bar’s own page is in French.",
-    "prochaine": "Next match night:",
+    "prochaine": "Its next match night:",
     "sansSoiree": "No match night announced for now.",
     "tuTiensUnBar": "Run a bar in Paris?",
     "tuTiensUnBarSuite": "Baromatch is looking for its first bars.",
     "proposerMonBar": "Suggest your bar",
+    "bar": "{n} bar",
+    "barPluriel": "{n} bars",
     "compte": "{n} bar in Paris",
     "comptePluriel": "{n} bars in Paris",
+    "estIci": "{bars} is on Baromatch.",
+    "sontIci": "{bars} are on Baromatch.",
+    "leMontre": "{bars} is showing it.",
+    "leMontrent": "{bars} are showing it.",
     "pasDeBar": "No Paris bar listed yet"
   },
   "quand": {
@@ -103,51 +117,67 @@
   },
   "paris": {
     "titre": "Where to watch football in Paris",
-    "chapeau": "Visiting, or living here? This is Baromatch’s short guide in English: the Premier League, European and PSG matches coming up, in Paris time, and the Paris bars that have told us they’re showing them.",
+    "lignes": ["Where to watch", "football in Paris"],
+    "plan": "Paris cut out of cardboard, its twenty arrondissements",
+    "choisis": "Pick your arrondissement",
+    "sansBarCourt": "No Paris bar is on Baromatch yet.",
     "titreBars": "Paris bars on Baromatch",
-    "sansBar": "No Paris bar is listed on Baromatch yet. We only list a bar once it has said yes, so for now this list is empty rather than guessed.",
+    "sansBar": "We only list a bar once it has said yes, so for now this list is empty rather than guessed.",
     "titreMatchs": "Coming up, in Paris time",
+    "chapeau": "The Premier League, European and PSG matches in Baromatch’s calendar for the next two weeks.",
     "sansMatch": "No Premier League, European or PSG match in Baromatch’s calendar for the next two weeks.",
+    "titreNumeros": "Paris, by number",
+    "chapeauNumeros": "Every Paris address has a number, from the 1st in the middle to the 20th in the east. Here is what is around each one.",
     "titreConseils": "Match night in a Paris bar",
     "conseils": [
       "Times on these pages are Paris time. Paris is one hour ahead of the UK all year round, so a 3 pm kick-off in England is 4 pm here.",
       "Big matches draw a crowd. If you want a seat facing a screen, get there well before kick-off.",
-      "Commentary is usually in French: matches in France are shown by French channels.",
+      "Commentary is usually in French. Matches in France are shown by French channels.",
       "Baromatch only lists what bars tell us. If you want to be sure a match is on, ask the bar before you go."
     ],
     "descriptionAvecBars": "{bars} on Baromatch {verbe} showing Premier League, European or PSG matches soon. Kick-off in Paris time, and the addresses.",
     "descriptionSansBar": "Premier League, European and PSG matches coming up, with kick-off in Paris time. No Paris bar is listed on Baromatch yet."
   },
+  "numeros": [
+    "Louvre, Les Halles", "Bourse, Sentier", "Upper Marais, Arts et Métiers", "Marais, Notre-Dame", "Latin Quarter, Panthéon",
+    "Saint-Germain-des-Prés, Odéon", "Eiffel Tower, Invalides", "Champs-Élysées, Madeleine", "Opéra, Pigalle", "Canal Saint-Martin, Gare du Nord",
+    "Oberkampf, Bastille", "Bercy, Gare de Lyon", "Place d’Italie, Butte-aux-Cailles", "Denfert-Rochereau, Alésia", "Vaugirard, Porte de Versailles",
+    "Trocadéro, Parc des Princes", "Batignolles, Ternes", "Montmartre, Barbès", "La Villette, Buttes-Chaumont", "Ménilmontant, Père Lachaise"
+  ],
   "premierLeague": {
     "titre": "Premier League in Paris bars",
-    "titrePage": "Where to watch the Premier League in Paris",
     "titreSansBar": "Premier League, in Paris time",
+    "titrePage": "Where to watch the Premier League in Paris",
     "titrePageSansBar": "Premier League kick-off times in Paris",
-    "chapeau": "Following your team from Paris? Here are the Premier League matches in Baromatch’s calendar for the next two weeks, in Paris time, and the Paris bars that have told us they’re showing them.",
+    "affiche": [["Premier League", "nom"], ["in Paris bars", "lieu"]],
+    "afficheSansBar": [["Premier League,", "nom"], ["in Paris time", "lieu"]],
     "selection": "Baromatch’s calendar has a selection of Premier League matches, not every one.",
     "heure": "Paris is one hour ahead of the UK: a 3 pm kick-off in England is 4 pm here.",
     "titreMatchs": "The matches, in Paris time",
-    "sansMatch": "No Premier League match in Baromatch’s calendar for the next two weeks.",
+    "sansMatch": "No Premier League match in Baromatch’s calendar for now. The next ones show up here as soon as they are in.",
+    "titreClubs": "Find your club",
     "titreBars": "Paris bars showing them",
     "sansBar": "For now, no Paris bar on Baromatch has listed an upcoming Premier League match.",
     "descriptionAvecBars": "The Premier League matches in Baromatch’s calendar and the {bars} showing them, with kick-off in Paris time, one hour ahead of the UK.",
-    "descriptionSansBar": "The Premier League matches in Baromatch’s calendar for the next two weeks, with kick-off in Paris time, one hour ahead of the UK."
+    "descriptionSansBar": "The Premier League matches in Baromatch’s calendar, club by club, with kick-off in Paris time, one hour ahead of the UK."
   },
   "championsLeague": {
     "titre": "Champions League nights in Paris",
-    "titrePage": "Where to watch the Champions League in Paris",
     "titreSansBar": "Champions League, in Paris time",
+    "titrePage": "Where to watch the Champions League in Paris",
     "titrePageSansBar": "Champions League kick-off times in Paris",
-    "chapeau": "The Champions League matches in Baromatch’s calendar for the next two weeks, in Paris time, and the Paris bars that have told us they’re showing them.",
+    "affiche": [["Champions League", "nom"], ["nights in Paris", "lieu"]],
+    "afficheSansBar": [["Champions League,", "nom"], ["in Paris time", "lieu"]],
     "selection": "Baromatch’s calendar has a selection of Champions League matches, not every one.",
     "clubsFrancais": "For now, it follows the French clubs in Europe.",
     "titreMatchs": "Champions League, in Paris time",
-    "sansMatch": "No Champions League match in Baromatch’s calendar for the next two weeks.",
+    "sansMatch": "No Champions League match in Baromatch’s calendar for now. The next ones show up here as soon as they are in.",
     "titreAutres": "Also in Europe: Europa League and Conference League",
+    "titreClubs": "Find your club",
     "titreBars": "Paris bars showing them",
     "sansBar": "For now, no Paris bar on Baromatch has listed an upcoming European match.",
     "descriptionAvecBars": "The Champions League matches in Baromatch’s calendar and the {bars} showing them, with kick-off in Paris time.",
-    "descriptionSansBar": "The Champions League matches in Baromatch’s calendar for the next two weeks, with kick-off in Paris time. No Paris bar is listed for them yet."
+    "descriptionSansBar": "The Champions League matches in Baromatch’s calendar, with kick-off in Paris time. No Paris bar is listed for them yet."
   },
   "filDuSoir": {
     "titre": "Your evening, hour by hour",
@@ -157,32 +187,72 @@
     "avant": { "mot": "Before", "titre": "You pick your bar.", "texte": "The ones showing the match, near you. You hold the button: your seat is kept, for you or for the group." },
     "rappel": { "mot": "One hour before", "titre": "The reminder.", "texte": "On Android, if you allow notifications, your seat shows on your lock screen." },
     "envoi": { "mot": "Kick-off", "titre": "Kick-off. You’re there.", "texte": "One scan at the door, and the bar knows you’re there." },
-    "apres": { "mot": "After", "titre": "The evening stays.", "texte": "In your album, as a coaster, in the colours of both clubs." }
+    "apres": { "mot": "After", "titre": "The evening stays.", "titreJour": "The match stays.", "texte": "In your album, as a coaster, in the colours of both clubs." }
   },
   "match": {
     "quoi": "Baromatch is the app that finds you a bar in Paris showing your match, and holds your seat there.",
     "prevenir": "Notify me",
-    "titreH1": "{match}: where to watch it in Paris",
-    "titrePageSansBar": "{match}: kick-off time in Paris",
+    "telecharger": "Get the app",
+    "coupDEnvoi": "Kick-off",
+    "commence": "Kicked off",
+    "a": "at",
+    "aConfirmer": "kick-off time to be confirmed",
+    "aConfirmerCourt": ["time to be", "confirmed"],
+    "heureDeParis": "Paris time.",
+    "heureAConfirmer": "The kick-off time isn’t fixed yet and may change.",
+    "ou": ": where to watch it in Paris",
     "agenda": "Add to calendar",
     "titreBars": "Paris bars showing it",
-    "sansBar": "No Paris bar has listed this match on Baromatch yet.",
     "ailleurs": "Bars in other French cities showing it are on the",
     "ailleursLien": "French version of this page",
+    "tonBarDiffuse": "Showing this match in your bar?",
+    "ajouteLeGratuitement": "Add it for free",
+    "tuTiensUnBar": "Run a bar in Paris?",
+    "proposerMonBar": "Suggest your bar",
+    "imprimer": "Print this match’s poster",
     "prochains": "What’s next for {clubs}",
     "aucunProchain": "No other match in the calendar for now.",
+    "leSuivant": "The next match",
     "passe": "This match has been played",
-    "passeSuite": "Next for {club}:",
-    "passeSansSuite": "The next matches, and where to watch them:",
+    "passeSuite": "The next match:",
+    "passeSansSuite": "The next matches will show up here as soon as they are in the calendar.",
     "plusAnnonce": "This match is no longer in the calendar",
-    "heureAConfirmer": "The kick-off time isn’t fixed yet and may change.",
+    "prevuLe": "It was due on",
+    "deplace": "It is now on another date:",
+    "deplaceCourt": "Moved",
+    "nouvelleDateCourte": "Its new date",
+    "ceMatchEst": "This match is",
+    "nouvelleDate": "As soon as its new date is in the calendar, this page has it.",
     "reporte": "Match postponed",
     "annule": "Match cancelled",
+    "reporteCourt": "Postponed",
+    "annuleCourt": "Cancelled",
     "statutSuite": "Check with the bar before you go.",
+    "titrePage": "{match}: where to watch it in Paris",
+    "titrePageSansBar": "{match}: kick-off time in Paris",
     "descriptionAvecBars": "{match}, {quand}. {bars} on Baromatch {verbe} showing it: the addresses, and kick-off in Paris time.",
     "descriptionSansBar": "{match}, {quand}. No Paris bar has listed it on Baromatch yet: kick-off in Paris time, and what’s next.",
-    "descriptionPasse": "{match}, {quand}. {etat}: the next matches of both clubs, and where to watch them in Paris.",
+    "descriptionPasse": "{match}, {quand}. {etat}: the next matches of both clubs, in Paris time.",
     "alt": "The match card: {match}, {quand}."
+  },
+  "premiersBars": {
+    "titre": "No Paris bar on Baromatch yet",
+    "titreMatch": "No Paris bar for this match yet",
+    "match": "Baromatch is looking for its first bars in Paris.",
+    "ailleurs": "Other Paris bars are already on Baromatch. As soon as one of them lists this match, it shows up here.",
+    "plan": "Map of Paris, by arrondissement. It lights up when a bar lists this match.",
+    "planAllume": "Map of Paris, by arrondissement. Lit: the ones where a bar has listed this match."
+  },
+  "guide": {
+    "leProchain": "Next up:",
+    "ceSoir": "Tonight,",
+    "aujourdhui": "Today,",
+    "sonProchain": "{club}: next match",
+    "matchs": "{n} match",
+    "matchsPluriel": "{n} matches",
+    "aVenir": "{n} match coming up.",
+    "aVenirPluriel": "{n} matches coming up.",
+    "message": "{match}, {quand}. Where are we watching it? {adresse}"
   },
   "retour": "Where to watch football in Paris",
   "imageAlt": "Baromatch’s glass of light and its line: Ton match. Ton bar. Ce soir.",

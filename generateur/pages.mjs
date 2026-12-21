@@ -405,7 +405,7 @@ ${enPli(commentCaMarche(textes, marque))}
       titre: remplir(textes.ville.titre, { ville: nomVille }), textes, marque, clubs: contenu.clubs, clesAvecBars, faq, fil: fil(etapes), quandCourt,
       groupes: grouperParLieu(ville.bars, (b) => b), aVenir, aUnePage, clubsAvecPage, lienCeSoir,
       // Ses clubs, chacun vers sa page : « Les matchs du PSG ».
-      pagesDesClubs: (ville.guide?.clubs ?? []).map(laPageDuClub).filter(Boolean),
+      pagesDesClubs: (ville.guide?.clubs ?? []).map((cle) => laPageDuClub(cle)).filter(Boolean),
       // Ses arrondissements, chacun vers sa page (Paris : quartiers.mjs ; rien pour une autre ville).
       arrondissements: sectionDesArrondissements({ donnees, ville }) ?? '', ...arrondissementsDe({ donnees, ville }),
     });

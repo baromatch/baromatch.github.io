@@ -230,12 +230,11 @@ const PAGES = [
   // requêtes, 206 Ko transférés (226 permis avant), JS 2,3 (« Copier », le film dans sa carte), CSS 104 (carton.css, commune), images 61
   // (96 permises avant).
   { nom: 'Presse et partenariats', chemin: '/presse.html', budget: { requetes: 13, transfere: 208, js: 3, css: 106, images: 63 } },
-  // 21 décembre 2026, la boutique et l’adresse inconnue passent sous la lampe (carton.css, la table, le sous-bock du pied ; les six pièces en
-  // carton découpé sont des dessins de la page, sans une image de plus) : elles prennent leur ligne ici, au plus juste de la mesure
-  // (la boutique 11 requêtes, 170 Ko transférés, JS 29, CSS 106, images 14 ; l’adresse inconnue 11, 168, 48, 95, 12). Le même soir, la
-  // table commune devient de vraies planches (table.avif de 4 à 16 Ko) : la boutique 174 Ko transférés, l’adresse inconnue 177.
-  { nom: 'la boutique', chemin: '/boutique.html', budget: { requetes: 11, transfere: 175, js: 29, css: 106, images: 21 } },
-  { nom: 'une adresse inconnue (404.html)', chemin: '/une-adresse-qui-n-existe-pas', budget: { requetes: 12, transfere: 178, js: 48, css: 97, images: 23 } },
+  // 21 décembre 2026, la boutique et l’adresse inconnue passent sous la lampe (carton.css, la table, le sous-bock ; les six pièces en carton
+  // découpé sont des dessins de la page, sans une image de plus) : elles prennent leur ligne ici, au plus juste de la mesure : la boutique
+  // 163 Ko transférés, CSS 108 ; l’adresse inconnue 166, CSS 98, et JS 48 (tablee.js et demande.js, pour les liens /t/ et /d/ qu’elle sert).
+  { nom: 'la boutique', chemin: '/boutique.html', budget: { requetes: 10, transfere: 164, js: 29, css: 109, images: 10 } },
+  { nom: 'une adresse inconnue (404.html)', chemin: '/une-adresse-qui-n-existe-pas', budget: { requetes: 12, transfere: 168, js: 48, css: 99, images: 12 } },
   { nom: 'pour les bars', chemin: '/pour-les-bars.html', budget: { requetes: 14, transfere: 227, js: 68, css: 110, images: 54 } },
   { nom: 'pour les bars, en anglais', chemin: '/en/for-bars/', budget: { requetes: 14, transfere: 227, js: 68, css: 110, images: 54 } },
   // 21 décembre 2026, le temps qui reste avant le coup d’envoi (decompte.js, 0,9 Ko, une requête) : sur ces deux pages du scénario, qui
@@ -260,14 +259,19 @@ const PAGES = [
   { nom: 'page d’un club hors de la liste', chemin: '/matchs/club/le-havre/', genere: true, budget: { requetes: 13, transfere: 184, js: 4, css: 121, images: 33 } },
   // 21 décembre 2026, deuxième passage : Paris est une ville en carton qu’on touche (sa photo, 11,6 Ko ; le zinc, 1,2), un arrondissement tient
   // sa pièce dans la main (le plateau, 8,3 Ko) ; carton.css, programme.css, ville.css, puis paris.css ou arrondissement.css. Mesuré (Ko) : Paris
-  // 11 requêtes, 159,0 transférés, CSS 101,5, images 13,2 ; le 11e 12 requêtes, 156,3, CSS 100,9, images 15,0 ; une vraie semaine 11, 153,0.
-  { nom: 'page d’un arrondissement', chemin: '/regarder-le-match/paris/11e/', genere: true, budget: { requetes: 12, transfere: 158, js: 4, css: 102, images: 16 } },
-  { nom: 'page de ville', chemin: '/regarder-le-match/paris/', genere: true, budget: { requetes: 11, transfere: 160, js: 4, css: 103, images: 14 } },
+  // 11 requêtes, 159,6 transférés, CSS 102,6, images 13,3 ; le 11e 12 requêtes, 157,1, CSS 103,4, images 15,0 ; une vraie semaine 11, 153,8. Une
+  // requête de plus pour l’icône du site (favicon.svg, 0,5 Ko) : Chrome la demande après « load », selon la machine (GitHub la compte).
+  { nom: 'page d’un arrondissement', chemin: '/regarder-le-match/paris/11e/', genere: true, budget: { requetes: 13, transfere: 158, js: 4, css: 104, images: 16 } },
+  { nom: 'page de ville', chemin: '/regarder-le-match/paris/', genere: true, budget: { requetes: 12, transfere: 160, js: 4, css: 104, images: 14 } },
   // 21 décembre 2026, deuxième passage : la page d’un bar est mise en scène (la devanture en carton, 7 Ko en 800 px, son nom
   // sur l’enseigne, l’affiche du match dans la vitrine ; carton.css, programme.css, deux-encres.css, bar.css).
   { nom: 'page de bar', chemin: '/bar/le-zinc-des-amis-paris-11/', genere: true, budget: { requetes: 14, transfere: 160, js: 4, css: 110, images: 20 } },
-  { nom: 'page en anglais (Paris)', chemin: '/en/', genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
-  { nom: 'match en anglais', chemin: '/en/matches/psg-barca-2026-10-24/', genere: true, budget: { requetes: 16, transfere: 174, js: 6, css: 111, images: 26 } },
+  // 22 décembre 2026, les pages en anglais mises en scène comme leurs jumelles, au même poids : une vraie semaine, un match 159,8 (159,9
+  // en français), Paris 163,8 (161,4 en français, qui liste moins de jours), la Premier League 160,0 et la Ligue des champions 160,9 ; ces
+  // deux-là prennent leur ligne ici (leur police : le cœur seul). Dans le scénario : Paris 160,1 ; un match avec des bars 170,9, car le plan
+  // éclairé charge la photo de Paris (11,6 Ko). Ce que ces pages ont en propre : leur texte, 14 à 20 Ko.
+  { nom: 'page en anglais (Paris)', chemin: '/en/', genere: true, budget: { requetes: 12, transfere: 162, js: 3, css: 106, images: 15 } },
+  { nom: 'match en anglais', chemin: '/en/matches/psg-barca-2026-10-24/', genere: true, budget: { requetes: 15, transfere: 173, js: 5, css: 110, images: 25 } },
   { nom: '« Ton club dans ton agenda »', chemin: '/agenda/', genere: true, budget: { requetes: 12, transfere: 180, js: 4, css: 121, images: 33 } },
   // 21 décembre 2026, deuxième passage : les affiches sont posées sur la table (le bois, le carton du pied, carton.css,
   // programme.css, affiche-table.css) et portent leur bouton « Imprimer » (imprimer.js).
@@ -288,16 +292,21 @@ const PAGES = [
   // et 149). Restent au-dessus : la semaine et la Ligue des champions.
   { nom: 'la semaine, une vraie semaine', chemin: '/matchs/', reelle: true, genere: true, budget: { requetes: 13, transfere: 177, js: 4, css: 110, images: 24 } },
   { nom: '« Ce soir », une vraie semaine', chemin: '/ce-soir/', reelle: true, genere: true, budget: { requetes: 15, transfere: 173, js: 6, css: 110, images: 24 } },
+<<<<<<< HEAD
   { nom: 'page de match, une vraie semaine', chemin: '/matchs/coventry-city-brentford-2026-12-30/', reelle: true, genere: true, budget: { requetes: 14, transfere: 160, js: 6, css: 111, images: 13 } },
   { nom: 'match en anglais, une vraie semaine', chemin: '/en/matches/coventry-city-brentford-2026-12-30/', reelle: true, genere: true, budget: { requetes: 14, transfere: 160, js: 6, css: 111, images: 13 } },
+=======
+  { nom: 'page de match, une vraie semaine', chemin: '/matchs/coventry-city-brentford-2026-12-30/', reelle: true, genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
+  { nom: 'match en anglais, une vraie semaine', chemin: '/en/matches/coventry-city-brentford-2026-12-30/', reelle: true, genere: true, budget: { requetes: 14, transfere: 162, js: 4, css: 110, images: 13 } },
+>>>>>>> claude/site-deuxieme-passage-21dec
   { nom: 'Ligue des champions, une vraie semaine', chemin: '/matchs/competition/ligue-des-champions/', reelle: true, genere: true, polices: ['/fonts/bricolage-grotesque.woff2', '/fonts/bricolage-grotesque-etendu.woff2'], budget: { requetes: 14, transfere: 214, js: 4, css: 121, images: 33 } },
   { nom: 'Premier League, une vraie semaine', chemin: '/matchs/competition/premier-league/', reelle: true, genere: true, budget: { requetes: 13, transfere: 187, js: 4, css: 121, images: 33 } },
   { nom: 'Ligue 1, une vraie semaine', chemin: '/matchs/competition/ligue-1/', reelle: true, genere: true, budget: { requetes: 13, transfere: 186, js: 4, css: 121, images: 33 } },
   { nom: 'page d’un club, une vraie semaine', chemin: '/matchs/club/arsenal/', reelle: true, genere: true, budget: { requetes: 13, transfere: 185, js: 4, css: 121, images: 33 } },
-  { nom: 'page en anglais (Paris), une vraie semaine', chemin: '/en/', reelle: true, genere: true, budget: { requetes: 12, transfere: 164, js: 3, css: 104, images: 14 } },
-  { nom: 'Premier League en anglais, une vraie semaine', chemin: '/en/premier-league/', reelle: true, genere: true, budget: { requetes: 13, transfere: 172, js: 4, css: 112, images: 20 } },
-  { nom: 'Ligue des champions en anglais, une vraie semaine', chemin: '/en/champions-league/', reelle: true, genere: true, budget: { requetes: 13, transfere: 173, js: 4, css: 112, images: 20 } },
-  { nom: 'page d’un arrondissement, une vraie semaine', chemin: '/regarder-le-match/paris/11e/', reelle: true, genere: true, budget: { requetes: 12, transfere: 158, js: 4, css: 102, images: 16 } },
+  { nom: 'page en anglais (Paris), une vraie semaine', chemin: '/en/', reelle: true, genere: true, budget: { requetes: 12, transfere: 165, js: 3, css: 106, images: 15 } },
+  { nom: 'Premier League en anglais, une vraie semaine', chemin: '/en/premier-league/', reelle: true, genere: true, budget: { requetes: 13, transfere: 162, js: 4, css: 114, images: 8 } },
+  { nom: 'Ligue des champions en anglais, une vraie semaine', chemin: '/en/champions-league/', reelle: true, genere: true, budget: { requetes: 13, transfere: 163, js: 4, css: 114, images: 8 } },
+  { nom: 'page d’un arrondissement, une vraie semaine', chemin: '/regarder-le-match/paris/11e/', reelle: true, genere: true, budget: { requetes: 13, transfere: 158, js: 4, css: 104, images: 16 } },
   { nom: '« Ton club dans ton agenda », une vraie semaine', chemin: '/agenda/', reelle: true, genere: true, budget: { requetes: 12, transfere: 180, js: 4, css: 121, images: 33 } },
 ];
 // /mesure.js : 6,7 Ko, 2,6 Ko compressé, une requête.
@@ -468,7 +477,7 @@ for (const [nom, options, avant, { filmSeul, recitVivant }] of [
     await expect(onglet.locator('[data-soiree]')).toHaveClass(recitVivant ? /est-vivante/ : /^(?!.*est-vivante)/);
     // Le film : on descend jusqu’à lui, son affiche se montre ; la vidéo ne part d’elle-même que si rien ne la retient.
     const films = onglet.locator('figure.film3d');
-    await expect(films).toHaveCount(2);
+    await expect(films).toHaveCount(1);
     for (const film of await films.all()) {
       await film.scrollIntoViewIfNeeded();
       await onglet.waitForTimeout(2500);

@@ -49,19 +49,18 @@ const lire = (page, selecteur) => page.locator(selecteur).first().textContent().
 test.describe('la page', () => {
   test('un seul h1, puis la ligne du match et la semaine (le bloc du robot entre ses repères), le récit en cinq heures, l’album et la liste d’attente juste après, puis les bars et la porte des partenaires', () => {
     expect(ACCUEIL.match(/<h1\b/g)).toHaveLength(1);
-    const ordre = ['id="titre"', 'data-tableau', REPERES.debut, REPERES.fin, 'data-soiree', 'id="t-match"', 'id="t-ville"', 'href="/pour-les-bars.html">Tu tiens un bar&nbsp;? Allume le tien.', 'id="t-place"', 'data-tenir', 'id="t-porte"', 'id="t-envoi"', 'data-film="sous-bock-9x16"', 'id="t-souvenir"', 'data-film="album-1x1"', 'id="attente"', 'id="bars"', 'class="portes"'];
+    const ordre = ['id="titre"', 'data-tableau', REPERES.debut, REPERES.fin, 'data-soiree', 'id="t-match"', 'id="t-ville"', 'href="/pour-les-bars.html">Tu tiens un bar&nbsp;? Allume le tien.', 'id="t-place"', 'data-tenir', 'id="t-porte"', 'id="t-envoi"', 'class="salle"', 'id="t-souvenir"', 'data-film="album-1x1"', 'id="attente"', 'id="bars"', 'class="portes"'];
     const positions = ordre.map((m) => ACCUEIL.indexOf(m));
     for (const [i, p] of positions.entries()) expect(p, ordre[i]).toBeGreaterThan(0);
     expect([...positions].sort((a, b) => a - b)).toEqual(positions);
     // Le titre, la question et sa réponse, et l’objet de la marque (la pile, aria-hidden) ; le slogan reste au pied.
     expect(ACCUEIL).toMatch(/<h1 id="titre"><span class="ici__question">Ton match passe où ce&nbsp;soir&nbsp;\?<\/span> <span class="ici__reponse">Ici\.<\/span><\/h1>/);
     expect(ACCUEIL).toMatch(/<span class="ici__objet" aria-hidden="true"><!-- objets:pile:debut -->/);
-    // Les actions : « Me prévenir » mène à la liste d’attente de la page. Le bar a sa porte au premier écran, dans la ligne du match
-    // (« Tu tiens un bar ? », écrite par le robot, vers la page « Pour les bars »), puis « Proposer mon bar », vers son formulaire, une
-    // fois, dans sa section.
-    expect(ACCUEIL).toContain('<a class="bouton" href="#attente">Me prévenir</a>');
-    expect(ACCUEIL.match(/Tu tiens un bar\u00a0\? <a class="ligne__porte" href="\/pour-les-bars\.html">[^<]+<\/a>/g)).toHaveLength(1);
-    expect(ACCUEIL.match(/href="\/pour-les-bars\.html#proposer">Proposer mon bar<\/a>/g).length).toBeGreaterThanOrEqual(1);
+    // Les actions : « Me prévenir » mène à la liste d’attente de la page. Le bar a sa porte juste à côté, vers son formulaire (relevé par
+    // le jury : elle était la troisième petite ligne, liée à un match), puis une fois encore dans sa section.
+    expect(ACCUEIL).toMatch(/<a class="bouton" href="#attente">Me prévenir<\/a> <a class="trait" href="\/pour-les-bars\.html#proposer">Proposer mon bar<\/a> <p class="ici__etat">/);
+    // (le premier écran, sa section, le pied)
+    expect(ACCUEIL.match(/href="\/pour-les-bars\.html#proposer">Proposer mon bar<\/a>/g)).toHaveLength(3);
     // Les feuilles et scripts de la page : la feuille du site (le cadre, la liste d’attente), celle de la nuit, celle des
     // affiches de la semaine (22 décembre 2026 : leur haut se voit au premier écran), et celle du récit seulement sans script (avec, elle vient après le chargement) ; l’amorce (module) et accueil.js. main.js et
     // le script du récit ne viennent qu’après ; plus rien de l’accueil d’hier (la scène, la bande, le film en tête).
@@ -90,10 +89,11 @@ test.describe('la page', () => {
     // « Exemple » une seule fois par scène (CORRECTIONS du verdict, point 2) : l’étiquette du coin le dit pour le récit.
     expect(await page.locator('[data-soiree] .recit').evaluateAll((l) => l.map((c) => [...c.querySelectorAll('p, h2')].map((e) => e.textContent).join(' ')).join(' '))).not.toMatch(/exemple/i);
     expect(await lire(page, '[data-place] .recit__note')).toBe('Rien n’est réservé.');
-    // Les images : l’image fixe des deux films (leurs mots dessous), les trois écrans de démonstration du récit (« Ce soir »
+    // Les images : l’intérieur du bar (21:00), l’image fixe du film (ses mots dessous), les trois écrans de démonstration du récit (« Ce soir »
     // à 18:42, le pass à 20:15, « Tu y es » à 20:37, chacun avec sa copie sans script) et la porte du Mode bar.
     const images = ACCUEIL.match(/<img\b[^>]*>/g);
-    expect(images.filter((i) => /\/img\/film-3d\//.test(i))).toHaveLength(2);
+    expect(images.filter((i) => /\/img\/film-3d\//.test(i))).toHaveLength(1);
+    expect(images.filter((i) => /\/img\/carton\/bar-table-tel\.webp/.test(i))).toHaveLength(1);
     expect(images.filter((i) => /\/img\/appli\//.test(i))).toHaveLength(6);
     expect(images.filter((i) => /\/img\/bars\//.test(i))).toHaveLength(1);
     expect(images).toHaveLength(9);

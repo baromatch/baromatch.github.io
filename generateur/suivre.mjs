@@ -32,7 +32,7 @@ import { adresseDe, cheminDeLaVille, cheminDuBar, cheminDuMatch, debutDe, filDAr
 import { lesMoisDuClub, ancreDuMatch } from './mois.mjs';
 import { lireLEtatDeLAppli, texteSelonLEtat, TEXTES_DE_L_APPLI } from './appli.mjs';
 import { afficheDeLaPage, TEXTES as TEXTES_DU_PARTAGE } from './partage.mjs';
-import { chapitre, feuille, motsDeLaScene, rangDuMatch, rangs, resteSurCarton, scene, sommaire } from './scene.mjs';
+import { chapitre, feuille, motsDeLaScene, pageDeLaFeuille, rangDuMatch, rangs, resteSurCarton, scene, sommaire, surLesDeuxPages } from './scene.mjs';
 import { accorder, capitale, echapper as e, insecables } from './texte.mjs';
 import { lignesDuNom, titreJustifie } from './titre.mjs';
 
@@ -199,8 +199,9 @@ ${compte ? `${compteEnLigne ? LIGNE_DU_DECOMPTE(m) : resteSurCarton(m, { classe:
     const classe = `rang${affiche ? ' rang--affiche' : ''}${m.statut ? ' rang--hors' : ''} regarder-matchs__match`;
     return `<li id="${ancreDuMatch(m)}">${avecPage.has(m.slug) ? `<a class="${classe}" href="${cheminDuMatch(m)}">${dedans}</a>` : `<span class="${classe}">${dedans}</span>`}</li>`;
   };
-  // Le programme par jour : le chiffre du jour en très grand, puis ses heures. La première journée est ouverte (jusqu’à
-  // JOURNEE_OUVERTE matchs) ; les jours d’après sont des plis, chacun avec son nombre de matchs.
+  // Le programme d’une compétition, jour par jour, le chiffre du jour en très grand. La journée qui vient (jusqu’à JOURNEE_OUVERTE
+  // matchs) est un mur d’affiches (deux-encres.mjs, à l’écart de sept jours : la page ne change pas chaque jour), chacune vers la page
+  // de son match ; un match reporté ou annulé n’a pas d’affiche, sa ligne le dit. Les jours d’après sont des plis, avec leurs heures.
   const parJour = (matchs) => {
     const jours = [];
     for (const m of matchs) {
@@ -208,15 +209,29 @@ ${compte ? `${compteEnLigne ? LIGNE_DU_DECOMPTE(m) : resteSurCarton(m, { classe:
       if (jours.at(-1)?.jour !== jour) jours.push({ jour, matchs: [], avant: jours.reduce((n, j) => n + j.matchs.length, 0) });
       jours.at(-1).matchs.push(m);
     }
-    const ligneDuJour = (m) => rangDuMatch(m, { avecPage: avecPage.has(m.slug), sousUnJour: true, sansCompetition: true, suite: commence(m) ? e(capitale(textes.ceSoir.scene.commence)) : statutDe(m) || barsDuMatch(m).trim() });
+    const ligneDuJour = (m) => rangDuMatch(m, { avecPage: avecPage.has(m.slug), sousUnJour: true, sansCompetition: true, suite: statutDe(m) || barsDuMatch(m).trim() });
+    // Un match qui se joue : son affiche en éclipse, comme sur « Ce soir ». Sous une affiche, ses bars quand il en a.
+    const uneAffiche = (m) => {
+      const joue = commence(m);
+      const dit = joue ? e(depuis(m)) : m.soirees.length ? barsDuMatch(m).trim() : '';
+      const dedans = `<time class="visuellement-cache" datetime="${debutDe(m)}">${e(heureDe(m))}</time> ${afficheDuMatch(m, { niveau: 'span', jours: null, eclipse: joue, classe: `belle--petite${joue ? ' belle--eclipse' : ''}` })}${dit ? ` <small>${dit}</small>` : ''}`;
+      return `<li>${avecPage.has(m.slug) ? `<a class="affiches__match regarder-matchs__match" href="${cheminDuMatch(m)}">${dedans}</a>` : `<span class="affiches__match regarder-matchs__match">${dedans}</span>`}</li>`;
+    };
     const date = (jour) => {
       const [semaineEnLettres, numero, mois] = jour.split(' ');
       return `<h3 class="regarder-jour date"><span>${e(capitale(semaineEnLettres))}</span> <b>${numero === '1er' ? '1<sup>er</sup>' : e(numero)}</b> <span>${e(mois)}</span></h3>`;
     };
-    return jours.map(({ jour, matchs: duJour, avant }) => (avant < JOURNEE_OUVERTE ? `${date(jour)}
-${rangs(duJour.map(ligneDuJour))}` : `<details class="pli"><summary>${date(jour)} <small>${e(accorder(duJour.length, 'match', 'matchs'))}</small></summary>
+    const mur = jours.filter(({ avant }) => avant < JOURNEE_OUVERTE).map(({ jour, matchs: duJour }) => {
+      const [affiches, lignes] = [duJour.filter((m) => !m.statut), duJour.filter((m) => m.statut)];
+      return `<div class="journee">
+${date(jour)}
+${affiches.length ? `<ul class="affiches j7">\n${affiches.map(uneAffiche).join('\n')}\n</ul>${lignes.length ? '\n' : ''}` : ''}${lignes.length ? rangs(lignes.map(ligneDuJour)) : ''}
+</div>`;
+    }).join('\n');
+    const suite = jours.filter(({ avant }) => avant >= JOURNEE_OUVERTE).map(({ jour, matchs: duJour }) => `<details class="pli"><summary>${date(jour)} <small>${e(accorder(duJour.length, 'match', 'matchs'))}</small></summary>
 ${rangs(duJour.map(ligneDuJour))}
-</details>`)).join('\n');
+</details>`).join('\n');
+    return { mur: `<div class="jours">\n${mur}\n</div>`, suite, plis: jours.filter(({ avant }) => avant >= JOURNEE_OUVERTE).length };
   };
   // de : « du PSG », « de la Ligue 1 ».
   const carte = (s, de) => `<li class="regarder-carte">
@@ -387,6 +402,7 @@ ${feuille({
 ${lesClubs.map((c) => `<li><a href="${cheminDuClub(c.cle)}">${insigne(dansLesMatchs.get(c.cle) ?? c, { taille: TAILLES.liste, fond: FOND_DES_PAGES })}<b>${e(c.nom)}</b> <small>${e(accorder(joues.filter((m) => m.domicile.cle === c.cle || m.exterieur.cle === c.cle).length, 'match', 'matchs'))}</small></a></li>`).join('\n')}
 </ul>`,
     }) : '';
+    const programme = parJour(matchs);
     // Une seule ligne, même pour « de la Ligue des champions » : la table a besoin de la place.
     const deLa = lignesDuNom(`de ${competition.nom}`, { seule: 9 });
     const affiche = soirees.length ? [[t.affiche.ou], ...deLa, [t.affiche.bar, 'lieu']] : [[t.affiche.matchs], ...deLa];
@@ -407,10 +423,14 @@ ${lesMots(enScene, '', chemin, { compteEnLigne: true })}`,
       })}
 ${feuille({
         fil: fil(etapes),
-        pages: [
-          chapitre({ id: 'titre-matchs', titre: remplir(t.titreMatchsCompetition, { nom: competition.nom }), classe: 'chap--ouvre', intro: joues.length ? enCompte(joues, competition.phrase) : competition.phrase, corps: matchs.length ? parJour(matchs) : `<p class="chap__intro">${e(t.sansMatch)}</p>` }),
-          [sectionBars(soirees, `de ${competition.nom}`), sectionClubs, sectionTrouver('paris')].filter(Boolean).join('\n'),
-        ],
+        // Le mur tient les deux pages du programme ; puis les jours suivants d’un côté, la liste d’attente de l’autre (« Trouver un
+        // bar » va sous la plus courte) ; les clubs ferment la page, sur toute sa largeur.
+        corps: [
+          surLesDeuxPages(chapitre({ id: 'titre-matchs', titre: remplir(t.titreMatchsCompetition, { nom: competition.nom }), classe: 'chap--ouvre', intro: joues.length ? enCompte(joues, competition.phrase) : competition.phrase, corps: matchs.length ? programme.mur : `<p class="chap__intro">${e(t.sansMatch)}</p>` })),
+          pageDeLaFeuille([programme.suite && chapitre({ id: 'titre-jours', titre: t.titreJours, classe: 'les-jours', corps: programme.suite }), programme.plis < 5 && sectionTrouver('paris')].filter(Boolean).join('\n')),
+          pageDeLaFeuille([sectionBars(soirees, `de ${competition.nom}`), programme.plis >= 5 && sectionTrouver('paris')].filter(Boolean).join('\n')),
+          sectionClubs && surLesDeuxPages(sectionClubs),
+        ].filter(Boolean).join('\n'),
       })}`,
     });
   }

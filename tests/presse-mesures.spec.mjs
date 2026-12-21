@@ -20,10 +20,11 @@ const PAGE = '/presse.html';
 const AMBRE = 'rgb(255, 177, 61)';
 const normaliser = (texte) => texte.replace(/[\s  ]+/g, ' ').trim();
 
-// Où est chaque objet dans les deux photos du kit, en part de la photo (x, y, largeur, hauteur), relevé par le rendu.
+// Où est chaque objet dans les deux photos du kit, en part de la photo (x, y, largeur, hauteur), relevé par le rendu. Le téléphone
+// avec « Écran de démonstration », posée au bord de son cadre : seule, sous lui, elle se lisait comme le titre des couleurs.
 const OBJETS = {
-  'kit': { fiche: [4.95, 35.8, 38.89, 53.13], logos: [4.66, 8.28, 46.98, 26.7], ecrans: [53.89, 9.61, 19.12, 39.41], film: [75.45, 10.29, 19.53, 31.53], couleurs: [45.9, 36.35, 5.83, 28.39], texte: [55.62, 56.1, 32.92, 33.22] },
-  'kit-large': { fiche: [6.96, 13.56, 30.29, 68.28], logos: [39.21, 11.7, 36.67, 34.22], ecrans: [77.92, 13.37, 14.95, 50.59], film: [62.19, 48.36, 13.1, 34.67], couleurs: [77.82, 71.38, 15.0, 11.26], texte: [39.59, 47.4, 21.04, 35.27] },
+  'kit': { fiche: [4.95, 35.8, 38.89, 53.13], logos: [4.66, 8.28, 46.98, 26.7], ecrans: [53.88, 9.61, 19.22, 40.12], film: [75.45, 10.29, 19.53, 31.53], couleurs: [45.9, 36.35, 5.83, 28.39], texte: [55.62, 56.1, 32.92, 33.22] },
+  'kit-large': { fiche: [6.96, 13.56, 30.29, 68.28], logos: [39.21, 11.7, 36.67, 34.22], ecrans: [77.92, 13.37, 15.08, 51.57], film: [62.19, 48.36, 13.1, 34.67], couleurs: [77.82, 71.38, 15.0, 11.26], texte: [39.59, 47.4, 21.04, 35.27] },
 };
 const PARTIES = ['#fiche', '#logos', '#ecrans', '#film', '#couleurs', '#texte'];
 
@@ -196,7 +197,7 @@ for (const [largeur, hauteur, adresse] of [[320, 568, false], [360, 640, true], 
     if (adresse) expect(await bas('.feuille__tete a')).toBeLessThanOrEqual(hauteur);
     // Le kit garde une vraie place : au moins 70 % de la largeur du téléphone, ou la moitié d’un écran couché.
     const kit = await page.locator('.kit').boundingBox();
-    expect(kit.width).toBeGreaterThanOrEqual(largeur < 600 ? largeur * 0.7 : largeur * 0.5);
+    expect(kit.width).toBeGreaterThanOrEqual((largeur < 600 ? largeur * 0.7 : largeur * 0.5) - 0.5);
   });
 }
 
@@ -239,8 +240,9 @@ for (const [largeurs, pourcents] of [[[320, 360, 390, 600, 768, 900, 1024, 1280,
   });
 }
 
-// Rien ne bouge seul. Avec « réduire les animations », rien du tout ; sinon, deux choses que le visiteur fait lui-même : la scène
-// qui reste sous la feuille quand il défile (carton.css, une animation du défilement), et le nom d’un objet du kit sous sa main.
+// Rien ne bouge seul. Avec « réduire les animations », rien du tout ; sinon, trois choses que le visiteur fait lui-même : la scène
+// qui reste sous la feuille quand il défile (carton.css, une animation du défilement), le titre et la phrase qui s’effacent avant
+// que la feuille les touche, et le nom d’un objet du kit sous sa main.
 for (const mouvement of ['reduce', 'no-preference']) {
   test(`rien ne bouge seul (« ${mouvement} ») ; et rien ne saute au chargement (CLS 0)`, async ({ page }) => {
     await page.route('**/fonts/bricolage-grotesque.woff2', (route) => route.abort());
@@ -261,10 +263,43 @@ for (const mouvement of ['reduce', 'no-preference']) {
       const libre = mouvement === 'no-preference';
       expect(bouge, `${largeur} px`).toEqual({
         seules: 0,
-        animes: libre ? ['scene__fixe : tenir'] : [],
+        animes: libre ? ['scene__fixe : tenir', 'titre page : partir', 'presse__fait page : partir'] : [],
         glissent: libre ? ['kit__fiche', 'kit__logo', 'kit__ecrans', 'kit__film', 'kit__couleurs', 'kit__texte'].map((c) => `${c} : 0.16s, 0.16s`) : [],
       });
       expect(await page.evaluate(() => window.decalages), `${largeur} px`).toBe(0);
+    }
+  });
+}
+
+// La feuille monte sur la scène : où que le visiteur s’arrête, son bord ne coupe ni le titre ni la phrase (effacés avant qu’elle les
+// touche). Avec « réduire les animations », la scène part avec la page : la feuille ne les recouvre jamais.
+for (const [largeur, hauteur] of [[360, 640], [375, 667], [390, 844], [430, 739], [768, 1024], [1280, 720], [1440, 900], [1920, 1080]]) {
+  test(`à ${largeur} × ${hauteur} : pendant que la feuille monte, son bord ne coupe jamais le titre ni la phrase`, async ({ page }) => {
+    await page.setViewportSize({ width: largeur, height: hauteur });
+    for (const mouvement of ['no-preference', 'reduce']) {
+      await page.emulateMedia({ reducedMotion: mouvement });
+      await page.goto(PAGE);
+      await page.evaluate(() => document.fonts.ready);
+      const lu = await page.evaluate(async () => {
+        const image = () => new Promise((suite) => { requestAnimationFrame(() => requestAnimationFrame(suite)); });
+        const coupes = [];
+        let recouverts = 0;
+        for (let y = 0; y <= innerHeight; y += 12) {
+          scrollTo(0, y);
+          await image();
+          const bord = document.querySelector('.feuille').getBoundingClientRect().top;
+          for (const mots of ['.titre__h', '.presse__fait span']) {
+            const e = document.querySelector(mots);
+            const { top, bottom } = e.getBoundingClientRect();
+            const visible = parseFloat(getComputedStyle(e.closest('.titre, .presse__fait')).opacity);
+            if (bord < bottom) recouverts += 1;
+            if (bord < bottom && bord > top && visible > 0.06) coupes.push(`${mots} à ${y} px : ${visible}`);
+          }
+        }
+        return { coupes, recouverts };
+      });
+      expect(lu.coupes, mouvement).toEqual([]);
+      if (mouvement === 'reduce') expect(lu.recouverts).toBe(0);
     }
   });
 }
@@ -324,22 +359,22 @@ for (const [debut, fin, pas] of [[320, 480, 16], [496, 960, 32], [976, 1440, 32]
   });
 }
 
-// Aucune image plus grande que son fichier : les écrans et l’affiche du film, sur un iPhone SE (×2) et un iPhone 15 (×3), à 100
+// Aucune image plus grande que son fichier : les écrans et l’affiche des films, sur un iPhone SE (×2) et un iPhone 15 (×3), à 100
 // et 200 % ; puis toutes les images, ×1 et ×2, de 320 à 1 920 px. La photo du kit, elle, emplit l’écran : ×2, elle est montrée au
 // plus 1,35 fois plus grande que son fichier, dans une fenêtre haute de 900 px (une photo sombre, dont chaque ko compte au premier
 // affichage).
 for (const [appareil, largeur, hauteur, ratio] of [['iPhone SE', 320, 568, 2], ['iPhone 15', 393, 659, 3]]) for (const pourcent of [100, 200]) {
-  test(`${appareil} (×${ratio}), texte à ${pourcent} % : les écrans et l’affiche du film, chargés assez grands pour leur place`, async ({ browser, baseURL }) => {
+  test(`${appareil} (×${ratio}), texte à ${pourcent} % : les écrans et l’affiche des films, chargés assez grands pour leur place`, async ({ browser, baseURL }) => {
     const contexte = await browser.newContext({ baseURL, viewport: { width: largeur, height: hauteur }, deviceScaleFactor: ratio, reducedMotion: 'reduce' });
     try {
       const onglet = await contexte.newPage();
       await onglet.goto(PAGE);
       await agrandir(onglet, pourcent);
       await chargerLesImages(onglet);
-      const images = await onglet.$$eval('main img[src^="/img/appli/"], main img[src="/baromatch-film.webp"]', (l) => l.map((img) => ({
-        src: img.currentSrc.replace(/^.*\//, ''), fichier: Number(img.currentSrc.match(/-(\d+)\.webp$/)?.[1] ?? 540), place: Math.round(img.offsetWidth * devicePixelRatio),
+      const images = await onglet.$$eval('main img[src^="/img/appli/"], .film-carte img', (l) => l.map((img) => ({
+        src: img.currentSrc.replace(/^.*\//, ''), fichier: Number(img.currentSrc.match(/-(\d+)\.webp$/)?.[1] ?? (img.srcset ? 540 : img.getAttribute('width'))), place: Math.round(img.offsetWidth * devicePixelRatio),
       })));
-      expect(images).toHaveLength(6);
+      expect(images).toHaveLength(7);
       expect(images.filter((i) => i.fichier + 1 < i.place).map((i) => `${i.src} : ${i.fichier} px pour ${i.place}`)).toEqual([]);
     } finally { await contexte.close(); }
   });

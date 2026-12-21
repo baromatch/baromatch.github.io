@@ -196,7 +196,10 @@ test('un club, c’est son disque à ses deux couleurs : aucune image, aucun éc
     const [, pile] = p.contenu.match(/<div class="objet disque" aria-hidden="true"><div class="disque__pile">([\s\S]*?)<\/div><\/div>/) ?? [];
     expect(pile, p.chemin).toMatch(/^<span class="galet"><\/span><span class="galet"><\/span><span class="galet se-pose[^"]*"><svg class="encre"/);
     expect(pile.match(/class="galet/g), p.chemin).toHaveLength(3);
-    expect(p.contenu.split('<footer')[0], p.chemin).not.toMatch(/<img\b/); // le sous-bock du pied est une photo de carton, commune à toutes les pages
+    // Aucune image dans la page ; au pied du site, une photo de carton, rien d’autre.
+    const [avant, apres] = p.contenu.split('</main>');
+    expect(avant, p.chemin).not.toMatch(/<img\b|<image\b/);
+    for (const [, src] of apres.matchAll(/<img\b[^>]*\bsrc="([^"]*)"/g)) expect(src, p.chemin).toMatch(/^\/img\/carton\/[a-z-]+\.(?:webp|avif)$/);
     // Le nom du club écrit en rond autour de ses couleurs ferait un écusson : le bord ne dit que la saison et Baromatch.
     const bord = [...pile.matchAll(/<textPath[^>]*>([^<]*)<\/textPath>/g)].map((m) => m[1]);
     expect(bord.at(-1), p.chemin).toBe('Baromatch');
@@ -273,10 +276,13 @@ test('un match commencé n’est plus « le prochain » : il dit « Commencé à
   expect(lu(sceneDe(ol))).toContain('PSG – OL Commencé à 20:45 À l’extérieur, en Ligue 1');
   expect(ol.contenu).not.toContain('data-decompte');
   expect(lu(listeDe(ol))).toContain('Olympique Lyonnais : 1 match en cours.');
-  // La compétition : le prochain, et « Commencé » sous l’heure de celui qui se joue.
+  // La compétition : le prochain ; et, sous l’affiche de celui qui se joue, en éclipse, « Commencé à 20:45 ».
   const ligue1 = pageDe(site, '/matchs/competition/ligue-1/');
   expect(lu(sceneDe(ligue1))).toContain('Le prochain : PSG – OM Lundi 28 décembre à 20:45');
-  expect(lu(listeDe(ligue1))).toMatch(/20:45 PSG – OL Commencé/);
+  expect(lu(listeDe(ligue1))).toMatch(/20:45 PSG – OL Commencé à 20:45/);
+  expect(listeDe(ligue1).match(/class="belle belle--petite belle--eclipse"/g)).toHaveLength(1);
+  // Un match reporté n’a pas d’affiche : sa ligne le dit.
+  expect(listeDe(ligue1)).toMatch(/<span class="regarder-matchs__nom">Lens – OM<\/span><small class="regarder-matchs__infos"><strong>Match reporté<\/strong>/);
 });
 
 test('un match reporté le dit à la place de son heure, et ne compte pas', async () => {

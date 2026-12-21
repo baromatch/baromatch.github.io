@@ -96,7 +96,7 @@ p:is(.regarder-suite, .regarder-retour) { border-top: 1.5px solid var(--nuit); }
   .feuille .attente__bouton { flex: none; }
   .lieu { grid-template-columns: 6.6rem minmax(0, 1fr); }
 }
-:is(.lieux, .chap):has(> .lieu) { container-type: inline-size; }
+:is(.lieux, .chap, .regarder-soir):has(> .lieu) { container-type: inline-size; }
 @container (max-width: 15rem) { .lieu { grid-template-columns: minmax(0, 1fr); } }
 @media (forced-colors: active) {
   .regarder :is(.capsule, .attente__bouton) { border: 2px solid; }

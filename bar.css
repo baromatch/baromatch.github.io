@@ -16,6 +16,10 @@
 .devanture__affiche { position: absolute; left: 60.4%; top: 41%; width: 23.6%; transform: rotate(-3deg); color: inherit; }
 a.devanture__affiche:hover { transform: rotate(-1deg); }
 .scene--bar .scene__mots { position: relative; margin-top: -14px; padding-top: 0; }
+/* Au téléphone, la nuit et la lueur de la lampe suffisent autour de la devanture (la table ne se charge pas : la page reste
+   sous 160 Kio). Le grain d’encre de la petite affiche non plus, il ne se voit pas à cette taille. */
+@media (max-width: 899.98px) { .p-bar .scene--bar .scene__fixe { background-image: radial-gradient(110% 60% at 24% 8%, rgba(148, 104, 56, 0.34), rgba(148, 104, 56, 0) 70%); } }
+.p-bar .devanture__affiche .tirage::after { background-image: none; }
 .scene__quand small { display: block; margin-bottom: 2px; color: rgba(247, 247, 249, 0.76); font-size: 0.9375rem; font-weight: 600; }
 .scene--bar .scene__bouton { margin-top: 2px; }
 .scene__etat { margin: 0; color: rgba(247, 247, 249, 0.82); font-size: 0.875rem; font-weight: 600; line-height: 1.4; }

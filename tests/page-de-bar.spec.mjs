@@ -45,7 +45,7 @@ test('la devanture porte le nom du bar, en titre et sur l’enseigne ; son proch
   expect(p.contenu).toMatch(/<h1 class="regarder-titre titre__h bar__nom"><span class="aj [^"]+">Le Zinc des Amis<\/span><\/h1>/);
   expect(enseigneDe(p.contenu)).toEqual(['Le Zinc des Amis']);
   // La photo est la même pour tous : décorative, le nom est dit par le titre.
-  expect(p.contenu).toMatch(/<picture aria-hidden="true"><source type="image\/avif" srcset="\/img\/carton\/devanture\.avif">/);
+  expect(p.contenu).toMatch(/<picture aria-hidden="true"><source type="image\/avif" srcset="\/img\/carton\/devanture-800\.avif 800w, \/img\/carton\/devanture\.avif 1200w"/);
   // La première soirée qui se joue : PSG – Barça, le samedi ; son affiche mène à sa page.
   expect(affiches(p.contenu)).toEqual(['/matchs/psg-barca-2026-10-24/']);
   expect(p.contenu).toMatch(/<p class="scene__quand"><small>Prochaine soirée de match<\/small> <time datetime="2026-10-24T21:00:00\+02:00">Samedi 24 octobre · 21:00<\/time><\/p>/);

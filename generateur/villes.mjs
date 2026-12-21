@@ -17,7 +17,6 @@ import { heureDeParis, jourEnLettres } from './heure.mjs';
 import { clubDuDisque, dessinDe, insigne, paireDInsignes, TAILLES } from './insigne.mjs';
 import { ancreDeLaSoiree, cheminDeLaVille, cheminDuBar, cheminDuMatch, debutDe } from './jsonld.mjs';
 import { encre, feuille, galet, lieux, rangDuMatch, rangs, scene, sommaire, titreEnLignes } from './scene.mjs';
-import { lienDuClub } from './suivre.mjs';
 import { accorder, capitale, echapper as e } from './texte.mjs';
 import { villeATOucher } from './ville-en-carton.mjs';
 
@@ -129,10 +128,9 @@ export const parMatch = (soirees) => {
   return [...rangees];
 };
 
-const lesSoirees = ({ ville, textes, clubs, aVenir, aUnePage, clubsAvecPage, lienCeSoir }) => {
+const lesSoirees = ({ ville, textes, clubs, aVenir, aUnePage, clubsAvecPage, lienCeSoir, pagesDesClubs = [] }) => {
   const t = textes.ville;
-  const [sonClub] = clubsDe(ville, clubs).map((c) => clubsAvecPage.get(c.cle)).filter(Boolean);
-  const liens = sommaire([['/ce-soir/', lienCeSoir], sonClub && lienDuClub(sonClub), [CHEMIN_AGENDA, TEXTES_AGENDA.lien], ['/regarder-le-match/', t.toutesLesVilles]]);
+  const liens = sommaire([['/ce-soir/', lienCeSoir], ...pagesDesClubs, [CHEMIN_AGENDA, TEXTES_AGENDA.lien], ['/regarder-le-match/', t.toutesLesVilles]]);
   if (ville.soirees.length) {
     const montrees = parMatch(ville.soirees.slice(0, SOIREES_PAR_VILLE));
     const vus = new Set(montrees.map(([m]) => m.slug));

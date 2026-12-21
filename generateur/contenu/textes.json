@@ -169,7 +169,9 @@
     "rienCeSoir": "Pas de match annoncé ce soir.",
     "pasDeBar": "Pas encore de bar",
     "rienCetteSemaine": "Aucun match annoncé ces sept prochains jours.",
-    "titrePage": "Les matchs de la semaine et où les voir — Baromatch",
+    "titrePage": "Les matchs de foot de la semaine et où les voir — Baromatch",
+    "desQuUnBar": "Dès qu’un bar annonce un de ces matchs sur Baromatch, il s’affiche ici.",
+    "desQuIlsArrivent": "Les prochains arrivent ici dès qu’ils sont au programme de Baromatch, à l’heure de Paris.",
     "aujourdhui": "Aujourd’hui, {jour}",
     "rienAujourdhui": "Pas de match annoncé aujourd’hui.",
     "fini": "Fini pour ce soir",
@@ -197,6 +199,7 @@
   "ceSoir": {
     "fil": "Ce soir",
     "titre": "Où regarder le match ce soir",
+    "titreSansBar": "Matchs de foot ce soir",
     "lien": "Où regarder le match ce soir",
     "chapeau": "Les matchs du jour à l’heure de Paris et, pour chacun, les bars qui le diffusent sur Baromatch.",
     "chapeauProchainsSoirs": "Les matchs du jour, à l’heure de Paris, et les prochains soirs où un bar diffuse le match sur Baromatch.",

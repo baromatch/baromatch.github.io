@@ -183,9 +183,12 @@ test('la page de Paris, celle d’un bar et la page d’un club mènent aux arro
   expect(paris.contenu).toContain('<h2 id="arrondissements">Paris, quartier par quartier</h2>');
   for (const chemin of CHEMINS) expect(paris.contenu, chemin).toContain(`href="${chemin}"`);
   expect(pageDe(scenario, '/bar/le-zinc-des-amis-paris-11/').contenu).toContain('<p class="regarder-suite"><a href="/regarder-le-match/paris/11e/">Les bars du 11e sur Baromatch</a></p>');
-  // Sur le plan de Paris d’un match, la fiche d’un vrai bar mène à son arrondissement.
-  const plan = pageDe(scenario, '/matchs/psg-ol-2026-10-25/').contenu.split('<ol class="bars">')[1].split('</ol>')[0];
-  expect(plan).toContain('<p class="bar__page"><a class="lien" href="/regarder-le-match/paris/11e/">Les bars du 11e</a></p>');
+  // La page d’un match que des bars de Paris annoncent mène à l’arrondissement de chacun, une fois, sous leurs cartes ; un match sans
+  // bar à Paris, non.
+  const versLes = (chemin) => [...pageDe(scenario, chemin).contenu.matchAll(/<p class="regarder-suite"><a href="(\/regarder-le-match\/paris\/[^"]+)">Les bars du [^<]+ sur Baromatch<\/a><\/p>/g)].map(([, adresse]) => adresse);
+  expect(versLes('/matchs/psg-ol-2026-10-25/')).toEqual(['/regarder-le-match/paris/11e/']);
+  expect(versLes('/matchs/psg-barca-2026-10-24/')).toEqual(['/regarder-le-match/paris/10e/', '/regarder-le-match/paris/11e/']);
+  expect(versLes('/matchs/brest-nice-2026-10-23/')).toEqual([]);
   // Lyon n’a pas de pages d’arrondissement : ni pastilles, ni lien.
   const lyon = pageDe(scenario, '/regarder-le-match/lyon/');
   expect(lyon.contenu).not.toContain('regarder-arrondissements');

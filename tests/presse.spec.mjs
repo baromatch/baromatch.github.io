@@ -131,6 +131,10 @@ test('les écrans et le film : cinq écrans d’aujourd’hui chargés tard, cha
   expect(readdirSync(path.join(racine, 'presse')).filter((nom) => nom.startsWith('capture-'))).toEqual([]);
   await expect(page.locator('a.presse__affiche')).toHaveAttribute('href', '/baromatch-film.mp4');
   await expect(page.locator('a.presse__affiche img')).toHaveAttribute('src', '/baromatch-film.webp');
+  // Le film est daté sous ses liens (21 décembre 2026) : sa dernière image dit « Bientôt sur Android, à Paris », la page
+  // dit l’appli en test sur iPhone et Android ; la date dit pourquoi (le film n’est pas refait).
+  await expect(page.locator('.presse__liens-film + .presse__film-date')).toHaveText('Le film date du 28 octobre 2026 : sa dernière image dit « Bientôt sur Android, à Paris ». Aujourd’hui, l’appli est en test sur iPhone et Android.');
+  expect(normaliser(await page.locator('#film-texte li').last().textContent())).toContain('« Bientôt sur Android, à Paris »');
   // La phrase du film, entière, et rien d’un attribut perdu dans le texte.
   await expect(page.locator('#film + p')).toHaveText('Le film de présentation de Baromatch : 15 secondes, sans le son, en portrait. Ses bars, ses clubs, ses pseudos et ses chiffres sont inventés.');
   expect(await page.locator('#film ~ *').evaluateAll((e) => e.map((x) => x.textContent).join(' '))).not.toMatch(/">|<\/a>|alt=/);

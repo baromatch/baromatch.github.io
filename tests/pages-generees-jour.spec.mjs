@@ -273,7 +273,9 @@ test.describe('le focus au clavier, la nuit comme le jour', () => {
         expect(arrets.length).toBeGreaterThan(10);
         expect(arrets.filter((a) => !a.contour).map((a) => a.quoi), 'un arrêt sans contour').toEqual([]);
         const clairs = arrets.filter((a) => luminance(lireCouleur(a.fond)) > 0.5);
-        expect(clairs.length).toBeGreaterThan(5);
+        // Plus de cinq arrêts sur le papier ; chacun de ses liens quand il en a moins (l’affiche d’un bar : quatre).
+        const liensDuPapier = type.jour ? Infinity : await onglet.locator('.feuille a[href]:visible:not([tabindex="-1"])').count();
+        expect(clairs.length).toBeGreaterThan(Math.min(5, liensDuPapier - 1));
         // La nuit compte aussi : l’en-tête, le premier écran et le pied (avant, seuls les arrêts sur le clair étaient mesurés).
         if (!type.jour) expect(arrets.length - clairs.length).toBeGreaterThan(5);
         const faibles = arrets.filter((a) => contraste(a.contour, a.fond) < 3).map((a) => `${a.quoi} : ${a.contour} sur ${a.fond}, ${contraste(a.contour, a.fond)}:1`);

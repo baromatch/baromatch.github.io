@@ -98,7 +98,7 @@
 .presse .nappe { --texte: var(--blanc-nuit); --texte-doux: rgba(247, 247, 249, 0.86); --filet: rgba(247, 247, 249, 0.32); background: var(--nuit); }
 /* La lampe est sur les objets : un rond de bois éclairé sous les écrans, un autre sous le film. Les mots restent dans l’ombre. */
 .planche, .film-pose { position: relative; }
-.planche::before, .film-pose::before { content: ""; position: absolute; z-index: -1; left: 50%; width: 900px; height: 900px; background: radial-gradient(closest-side, rgba(10, 11, 16, 0) 62%, var(--nuit) 98%), url(/img/carton/table.webp) 0 0 / 100% 100%; background-image: radial-gradient(closest-side, rgba(10, 11, 16, 0) 62%, var(--nuit) 98%), image-set(url(/img/carton/table.avif) type("image/avif"), url(/img/carton/table.webp) type("image/webp")); transform: translate(-50%, -50%); }
+.planche::before, .film-pose::before { content: ""; position: absolute; z-index: -1; left: 50%; width: 900px; height: 900px; background: radial-gradient(closest-side, rgba(10, 11, 16, 0.04), rgba(10, 11, 16, 0.42) 52%, var(--nuit) 98%), var(--bois) 50% 50% / var(--planche) auto var(--nuit); transform: translate(-50%, -50%); }
 .planche::before { top: 290px; }
 .film-pose::before { top: 56%; }
 .nappe__intro { max-width: 34rem; margin: 18px 0 0; font-size: 1.0625rem; line-height: 1.42; text-wrap: pretty; }

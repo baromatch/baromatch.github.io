@@ -8,6 +8,11 @@
 // comparé à la couleur du texte posée dessus. Le pire pixel de chaque ligne en est le contraste. `nuit` : les moments de nuit
 // de la page (un sélecteur CSS), que la mesure laisse de côté. Le texte caché l’est par une feuille construite (adoptedStyleSheets) :
 // la politique de sécurité de la page, qui n’admet pas de style en ligne, n’a pas à être contournée.
+//
+// { grandTexte: 'à l’encre' } : un texte en très grand (24 px et plus) est composé serré (une hauteur de ligne de 0,74 à 1) : sa boîte
+// déborde sur ses voisins, un filet, le bord d’une photo, qui ne sont pas derrière ses lettres. Ces lignes-là se mesurent alors sur
+// les seuls pixels que leurs lettres couvrent, trouvés en comparant la photo du texte à celle où il est caché ; une ligne dont aucune
+// lettre ne se voit est rendue à 1:1. Les petits textes gardent la règle la plus stricte, toute leur boîte.
 import { inflateSync } from 'node:zlib';
 import { TOUJOURS_HORS_JEU } from './textes-peints.mjs';
 
@@ -107,8 +112,10 @@ const lireLesLignes = (nuit) => {
     const a = Number(css.match(/[\d.]+/g)[3] ?? 1);
     let opacite = 1;
     for (let e = element; e; e = e.parentElement) opacite *= Number(getComputedStyle(e).opacity);
+    // Du premier au dernier caractère qui se voit : l’espace au bout d’un texte n’a pas d’encre, et sa boîte touche ce qui le suit.
     const plage = document.createRange();
-    plage.selectNodeContents(texte);
+    plage.setStart(texte, texte.data.search(/\S/));
+    plage.setEnd(texte, texte.data.trimEnd().length);
     [...plage.getClientRects()].forEach((rect, i) => {
       if (rect.width < 2 || rect.height < 2) return;
       // Une ligne coupée par le bord de l’écran se mesure à une autre position de défilement, où elle est entière.
@@ -161,9 +168,35 @@ const pireDerriere = (image, ligne) => {
   return pixels === 0 ? null : { ...pire, pixels };
 };
 
+// Le pire pixel sous les lettres d’une ligne : `image` sans le texte, `avecTexte` la même vue avec lui. Un pixel est à une lettre quand
+// il est passé de plus de moitié du fond à la couleur du texte (le reste est le bord lissé des lettres). null : aucune lettre vue.
+const pireSousLesLettres = (image, avecTexte, ligne) => {
+  const { r, v, b, a } = ligne.couleur;
+  let pire = null;
+  let pixels = 0;
+  for (let y = Math.max(0, Math.floor(ligne.haut)); y < Math.min(image.hauteur, Math.ceil(ligne.bas)); y += 1) {
+    for (let x = Math.max(0, Math.floor(ligne.gauche)); x < Math.min(image.largeur, Math.ceil(ligne.droite)); x += 1) {
+      const d = (y * image.largeur + x) * 4;
+      const fond = [image.pixels[d], image.pixels[d + 1], image.pixels[d + 2]];
+      const vu = [avecTexte.pixels[d], avecTexte.pixels[d + 1], avecTexte.pixels[d + 2]];
+      const texte = [r, v, b].map((c, i) => c * a + fond[i] * (1 - a));
+      const ecart = texte.map((c, i) => c - fond[i]);
+      const longueur = ecart.reduce((t, c) => t + c * c, 0);
+      if (longueur < 100) continue;
+      if (ecart.reduce((t, c, i) => t + c * (vu[i] - fond[i]), 0) / longueur < 0.5) continue;
+      pixels += 1;
+      const [lt, lf] = [luminance(...texte), luminance(...fond)];
+      const rapport = (Math.max(lt, lf) + 0.05) / (Math.min(lt, lf) + 0.05);
+      if (!pire || rapport < pire.rapport) pire = { rapport, fond: hex(...fond), texte: hex(...texte), x, y };
+    }
+  }
+  return pire && { ...pire, pixels };
+};
+const GRAND_TEXTE = 24;
+
 // Toutes les lignes de texte de la page, hors de `nuit` : [{ quoi, rapport (le pire pixel), texte, fond, ou (x, y de la page), taille (en px), affiche (un nom imprimé sur l’affiche d’un match) }]
 // — une par ligne de texte, la plus faible de ses mesures si elle a été vue à plus d’une position.
-export const mesurerAuPixel = async (page, nuit) => {
+export const mesurerAuPixel = async (page, nuit, { grandTexte = 'toute sa boîte' } = {}) => {
   await page.evaluate(() => document.fonts.ready);
   // La feuille qui cache le texte est construite une fois et posée, ou retirée, à chaque passage : les couleurs se lisent
   // texte visible, la photo se prend texte caché.
@@ -180,6 +213,7 @@ export const mesurerAuPixel = async (page, nuit) => {
   // hauteurs différentes (ce que la lumière du match, fixe dans l’écran, lui fait varie avec la hauteur).
   const pas = Math.floor(hauteur * 0.5);
   const lignes = new Map();
+  const jamaisVues = new Map();
   for (let y = 0; ; y += pas) {
     const defilement = Math.min(y, Math.max(0, total - hauteur));
     // Un passage n’est pris que si la page est restée là où on l’a mise, de la lecture des rectangles à la photo. Un défilement qui
@@ -188,6 +222,7 @@ export const mesurerAuPixel = async (page, nuit) => {
     // bandeau du bas, le fond de la page : 1,01:1). Le passage est refait, jusqu’à 5 fois.
     let vues = null;
     let image = null;
+    let avecTexte = null;
     for (let essai = 1; !image; essai += 1) {
       if (essai > 5) throw new Error(`mesurerAuPixel : la page défile toute seule (visée : ${defilement} px), la mesure n’est pas fiable`);
       await page.evaluate((haut) => window.scrollTo({ top: haut, behavior: 'instant' }), defilement);
@@ -211,16 +246,24 @@ export const mesurerAuPixel = async (page, nuit) => {
         for (const animation of window.animationsArretees) animation.cancel();
       });
       const photo = lirePng(await page.screenshot());
+      let texteVu = null;
+      if (grandTexte === 'à l’encre' && lu.lignes.some((ligne) => ligne.taille >= GRAND_TEXTE)) {
+        await cacher(false);
+        texteVu = lirePng(await page.screenshot());
+      }
       const apres = await page.evaluate(() => window.scrollY);
       await page.evaluate(() => { for (const animation of window.animationsArretees) animation.play(); });
       await cacher(false);
       if (!aLaBonnePlace(apres)) continue;
       vues = lu.lignes;
       image = photo;
+      avecTexte = texteVu;
     }
     if (image.largeur !== largeur) throw new Error(`mesurerAuPixel : la capture fait ${image.largeur} px de large, la page ${largeur}`);
     for (const ligne of vues) {
-      const pire = pireDerriere(image, ligne);
+      const grand = avecTexte && ligne.taille >= GRAND_TEXTE;
+      const pire = grand ? pireSousLesLettres(image, avecTexte, ligne) : pireDerriere(image, ligne);
+      if (grand && !pire) jamaisVues.set(ligne.cle, { quoi: ligne.quoi, rapport: 1, texte: 'aucune lettre', fond: 'rien ne se voit', ou: `${Math.round(ligne.gauche)},${Math.round(ligne.haut + defilement)}`, taille: ligne.taille, affiche: ligne.affiche });
       if (!pire) continue;
       const lue = { quoi: ligne.quoi, rapport: Math.round(pire.rapport * 100) / 100, texte: pire.texte, fond: pire.fond, ou: `${pire.x},${pire.y + defilement}`, taille: ligne.taille, affiche: ligne.affiche };
       const vue = lignes.get(ligne.cle);
@@ -229,6 +272,7 @@ export const mesurerAuPixel = async (page, nuit) => {
     if (defilement + hauteur >= total) break;
   }
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  for (const [cle, ligne] of jamaisVues) if (!lignes.has(cle)) lignes.set(cle, ligne);
   return [...lignes.values()];
 };
 

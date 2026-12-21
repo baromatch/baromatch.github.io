@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- La page des bars en anglais : la même page, le même formulaire, le même serveur que pour-les-bars.html (tests/for-bars-en.spec.mjs). Le style du premier écran est le sien, octet pour octet ; son empreinte est dans la politique. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-DKn0cY0vRYzmxDfLn42bzJDh5rDzsdizIlFHPvgOpMY='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-+zd0aMUWzUrbQucQAl9Bw0dGBzpA1pDeNp+HfHloick='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>Match nights, your bar on Baromatch — For bars</title>
 <meta name="description" content="Baromatch shows your bar to fans looking for where to watch the match, and holds their places. Free while we launch. Request to join.">
 <meta name="robots" content="max-image-preview:large">
@@ -36,8 +36,8 @@
 .chapo { max-width: 34rem; margin: 14px 0 0; font-size: 1.0625rem; line-height: 1.45; }
 .pour-bars .scene__fixe { display: block; padding-bottom: 20px; background: var(--nuit); animation: none; }
 .ouverture-bars__titre { margin: 8px 0 0; font-size: calc(19cqi + (1rem - 16px) * 2.7); line-height: 0.88; letter-spacing: -0.03em; }
-.ouverture-bars__titre span + span, :lang(en) .ouverture-bars__titre span:first-child { font-size: 0.71em; }
-:lang(en) .ouverture-bars__titre span + span { font-size: 1em; }
+.ouverture-bars__titre span + span, :lang(en) .ouverture-bars__titre span:first-child { font-size: 0.68em; letter-spacing: -0.015em; }
+:lang(en) .ouverture-bars__titre span + span { font-size: 1em; letter-spacing: inherit; }
 .devanture { position: relative; isolation: isolate; width: auto; height: min(clamp(9.5rem, calc(100svh - 31.6rem), 22rem), 85vw); aspect-ratio: 1200 / 1020; margin: 8px 50% 0; transform: translateX(-50%); }
 :lang(en) .devanture { height: min(clamp(9.5rem, calc(100svh - 32.8rem), 22rem), 85vw); }
 .devanture :is(img, svg) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 0 50%; }

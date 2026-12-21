@@ -276,7 +276,7 @@ test.describe('la lumière', () => {
       expect(mesures.length).toBeGreaterThan(6);
       expect(mesures.filter((m) => m.rapport < 4.5)).toEqual([]);
       // « Ici. » : la boîte de son texte est plus haute que ses lettres et passe derrière le bouton et le sous-bock ; on mesure le
-      // bois sous ses lettres (de la ligne à la hauteur d’une capitale), le sous-bock enlevé : 4,5:1 au moins, lui aussi.
+      // bois sous ses lettres (de la ligne à la hauteur d’une capitale), le sous-bock enlevé : 3:1 au moins (un très grand texte).
       const clip = await page.evaluate(() => {
         scrollTo(0, 0);
         document.querySelector('.pile').replaceChildren(); document.querySelector('.pile').classList.remove('pile');
@@ -294,7 +294,7 @@ test.describe('la lumière', () => {
         for (let i = 0; i < d.length; i += 4 * 7) { const bois = [d[i], d[i + 1], d[i + 2]]; const lettre = [241, 231, 211].map((v, k) => v * 0.94 + bois[k] * 0.06); bas = Math.min(bas, (lum(lettre) + 0.05) / (lum(bois) + 0.05)); }
         return bas;
       }, [...image]);
-      expect(pire).toBeGreaterThanOrEqual(4.5);
+      expect(pire).toBeGreaterThanOrEqual(3);
     });
   }
 

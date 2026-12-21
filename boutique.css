@@ -31,7 +31,8 @@
 .corde--tel { left: calc(var(--x) - var(--g) - var(--t) * 0.5); top: calc(var(--t) * -0.6); width: var(--t); clip-path: polygon(0 15.5%, 42% 15.5%, 42.5% 13.6%, 43.8% 11.7%, 46.7% 9.8%, 50% 7.8%, 50% 32.6%, 100% 32.6%, 100% 81%, 58.4% 81%, 55.8% 87.2%, 53% 89%, 50% 89.5%, 47% 89%, 44.2% 87.2%, 41.6% 81%, 0 81%); }
 .corde--ordi { display: none; }
 /* Ses torons : des « s » qui se suivent sur la courbe, comme une cordelette de coton (celles du sweat aussi). La découpe suit le
-   bord de la lettre : la ficelle passe dans l’œil du « a » (du « e » à l’ordinateur), ressort dessous, et plonge dans l’œillet. */
+   bord de la lettre : la ficelle fait le tour d’un trait de la lettre (la barre du « e » à l’ordinateur, le pied du « a » au téléphone) et plonge dans
+   l’œillet. */
 .corde__ombre { stroke: #050302; stroke-width: 4; opacity: 0.42; transform: translate(1.6px, 2.6px); }
 .corde__ame { stroke: #6E5C40; stroke-width: 4.4; }
 :is(.corde text, .m-corde) { fill: #F4ECDC; stroke: #8E7B5C; stroke-width: 0.0425em; font-weight: 800; font-size: 8px; letter-spacing: -0.375em; user-select: none; }
@@ -245,7 +246,7 @@ html:has(body.avec-barre) { scroll-padding-bottom: calc(6rem + 24px + env(safe-a
   .etiquette__carton::before { clip-path: polygon(0 15%, 17% 0, 83% 0, 100% 14.4%, 100% 100%, 0.8% 99.6%); }
   .etiquette__carton::after { left: 50%; top: calc(var(--t) * 0.17); width: calc(var(--t) * 0.12); }
   .corde--tel { display: none; }
-  .corde--ordi { display: block; left: calc(var(--t) * -2.86); top: calc(var(--t) * -0.14); width: calc(var(--t) * 4); clip-path: polygon(36.35% 41.5%, 36.4% 38.5%, 36.53% 35.3%, 36.7% 33.1%, 36.95% 31.7%, 37.42% 30.9%, 37.9% 31.7%, 38.1% 33%, 38.1% 0, 88.5% 0, 88.5% 25%, 89.47% 26.4%, 89.85% 28.5%, 90% 31%, 89.85% 33.5%, 89.47% 35.6%, 88.5% 37%, 86.6% 40%, 86.6% 100%, 36.35% 100%); }
+  .corde--ordi { display: block; left: calc(var(--t) * -2.86); top: calc(var(--t) * -0.14); width: calc(var(--t) * 4); clip-path: polygon(36.33% 41.3%, 36.4% 38.5%, 36.53% 35.3%, 36.7% 33.1%, 36.95% 31.7%, 37.42% 30.9%, 38% 31.5%, 38.3% 28%, 42% 28%, 42% 0, 88.5% 0, 88.5% 25%, 89.47% 26.4%, 89.85% 28.5%, 90% 31%, 89.85% 33.5%, 89.47% 35.6%, 88.5% 37%, 86.6% 40%, 86.6% 100%, 36.3% 100%, 36.3% 48.8%, 42% 48.4%, 42% 41.3%); }
   .boutique-sur { font-size: 1.125rem; }
   .scene--boutique .boutique-promesses li { padding: 11px 0 13px; font-size: 1.125rem; }
   .boutique-promesses strong { font-size: calc(var(--t) * 0.131); }

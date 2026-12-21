@@ -192,10 +192,10 @@ export const atouts = (bar, textes) => {
 // qui le dit, l’appli ouverte ne promet aucune place (« Télécharge l’appli », sans la phrase des places).
 // fermee : faux, une page dont la tête porte déjà « Me prévenir » (club, arrondissement) n’a pas de second bouton plein tant
 // que l’appli est fermée ; ouverte, les magasins restent.
-export const appel = (marque, textes, { note = true, sansBar = false, fermee = true } = {}) => {
+export const appel = (marque, textes, { note = true, sansBar = false, fermee = true, id = '' } = {}) => {
   if (marque.appli.ouverte) {
     const magasins = [['Android', marque.appli.android], ['iPhone', marque.appli.iphone]].filter(([, lien]) => lien);
-    return `<div class="regarder-appel">
+    return `<div class="regarder-appel"${id ? ` id="${id}"` : ''}>
   ${magasins.map(([nom, lien]) => `<a class="capsule" href="${e(lien)}">${e(sansBar ? textes.appel.ouverte.texteSansBar : textes.appel.ouverte.texte)} · ${nom}</a>`).join('\n  ')}${note && !sansBar ? `
   <p>${e(textes.appel.ouverte.note)}</p>` : ''}
 </div>`;

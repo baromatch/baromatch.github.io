@@ -24,11 +24,19 @@ const jourEtHeure = (m, t) => `${jourEnLettres(m.debut)}${m.heureConfirmee ? ` $
 
 // ---------- La scène ----------
 
+// L’action de la page, une fois, en ambre : la liste d’attente (%attente%, remplacé par la page) ; l’appli ouverte, son magasin, ou les
+// deux, dans la feuille.
+const actionDuJour = ({ appli }) => {
+  if (!appli?.ouverte) return '%attente%';
+  const magasins = [appli.android, appli.iphone].filter(Boolean);
+  return magasins.length === 1 ? magasins[0] : '#appli';
+};
 // Sous l’affiche : le jour et l’heure, une fois ; ce qu’est Baromatch ; la vérité sur les bars de ce match ; puis le bouton, et où en
 // est l’appli. etat : « avenir », « commence », « reporte », « annule », « passe » ou « disparu ».
-const mots = ({ quand, note = '', verite = '' }, { t, ouverte, etatDeLAppli }) => `<div class="scene__mots page">
+const mots = ({ quand, note = '', verite = '' }, { t, action, etatDeLAppli }) => `<div class="scene__mots page">
 <p class="scene__quand">${quand}</p>${note ? `\n<p class="regarder-note">${note}</p>` : ''}
-<p class="scene__phrase">${e(t.quoi)}</p>${verite ? `\n<p class="scene__verite">${verite}</p>` : ''}${ouverte ? '' : `\n<a class="scene__bouton" href="%attente%">${e(t.prevenir)}</a>`}
+<p class="scene__phrase">${e(t.quoi)}</p>${verite ? `\n<p class="scene__verite">${verite}</p>` : ''}
+<a class="scene__bouton" href="${e(action)}">${e(action === '%attente%' ? t.prevenir : t.telecharger)}</a>
 <p class="scene__etat">${etatDeLAppli}</p>
 </div>`;
 
@@ -67,12 +75,14 @@ const sceneDuSouvenir = (match, contexte) => {
   const jour = jourEnLettres(match.debut);
   const date = `<time datetime="${debutDe(match)}">${e(passe ? `${capitale(jour)}.` : `${t.prevuLe} ${jour}.`)}</time>`;
   const lien = suivant && aUnePage(suivant);
+  // Joué : son sous-bock, daté. Sorti du programme : le jour prévu, et « Déplacé » quand sa nouvelle date est connue.
+  const sousBock = passe ? sousBockPhoto(match, { classe: VOYAGE, souvenir: true }) : sousBockPhoto({ ...match, heureConfirmee: false }, { classe: VOYAGE, ...(deplace && { sansHeure: true, bande: t.deplaceCourt }) });
   const petite = suivant ? `\n${lien ? `<a class="plateau__suivant" href="${cheminDuMatch(suivant)}">` : '<div class="plateau__suivant">'}${afficheDuMatch(suivant, { classe: 'belle--petite' })}<span class="plateau__dit">${e(deplace ? t.nouvelleDateCourte : t.leSuivant)} <time datetime="${debutDe(suivant)}">${e(jourEtHeure(suivant, t))}</time></span>${lien ? '</a>' : '</div>'}` : '';
   return scene({
     classe: 'match scene--souvenir',
     dedans: `<div class="titre page"><h1 class="regarder-titre titre__h">${lignes.map((l) => ligneAjustee(l)).join(' ')}</h1></div>
 <div class="plateau page">
-<div class="objet plateau__souvenir" aria-hidden="true">${sousBockPhoto(match, { classe: VOYAGE, souvenir: passe, sansHeure: !passe })}</div>${petite}
+<div class="objet plateau__souvenir" aria-hidden="true">${sousBock}</div>${petite}
 </div>
 ${mots({ quand: e(passe ? t.passe : t.plusAnnonce.replace(/\.$/, '')), note: date }, contexte)}`,
   });
@@ -168,7 +178,7 @@ const sansBar = (match, { donnees, marque, textes }) => {
 ${pageDeLaFeuille(`<div class="chap">
 <h2 id="titre-premiers">${e(ceMatch || !aucun ? p.titreMatch : p.titre)}</h2>
 <p class="chap__intro">${e(aucun ? p.match : p.ailleurs)}</p>
-${appelSurPlace(marque, textes, { bars: donnees.bars, sansBar: true })}
+${appelSurPlace(marque, textes, { bars: donnees.bars, sansBar: true, id: 'appli' })}
 </div>`)}
 ${lignesDuPatron(textes, { ceMatch })}${ceMatch ? `\n${surLesDeuxPages(planDeCarton({ legende: p.plan }))}` : ''}
 </section>`;
@@ -221,7 +231,7 @@ export const corpsDuMatch = (match, recu) => {
   const etat = passe ? 'passe' : !vivant ? 'disparu' : match.statut ?? (match.debut <= maintenant && match.debut + DUREE_MATCH_MS > maintenant ? 'commence' : 'avenir');
   const suivant = deplace ?? recu.prochains[0];
   const parVille = [...groupes].sort((a, b) => combien(b) - combien(a));
-  const contexte = { ...recu, t, etat, suivant, groupes: parVille, ouverte: Boolean(marque.appli?.ouverte), villes: parVille.map((g) => g.ville.nom) };
+  const contexte = { ...recu, t, etat, suivant, groupes: parVille, action: actionDuJour(marque), villes: parVille.map((g) => g.ville.nom) };
   if (passe || !vivant) {
     const suite = suivant
       ? `<p class="chap__intro">${e(deplace ? t.deplace : t.passeSuite)}</p>\n${rangs([rangDuMatch(suivant, { avecPage: contexte.aUnePage(suivant), suite: contexte.statutDuMatch(suivant) })])}`
@@ -240,7 +250,7 @@ ${sommaire([...liens, ['/matchs/', textes.fil.matchs]])}`],
   const renvois = surLesDeuxPages(sommaire(liens));
   const prochains = prochainsMatchs(match, contexte);
   const corps = soirees.length
-    ? [premiere, avecLesBars(match, contexte), soiree, pageDeLaFeuille(`<div class="chap">\n${appelSurPlace(marque, textes, { bars: contexte.donnees.bars })}\n</div>`), pageDeLaFeuille(prochains), renvois]
+    ? [premiere, avecLesBars(match, contexte), soiree, pageDeLaFeuille(`<div class="chap">\n${appelSurPlace(marque, textes, { bars: contexte.donnees.bars, id: 'appli' })}\n</div>`), pageDeLaFeuille(prochains), renvois]
     : [premiere, sansBar(match, contexte), soiree, surLesDeuxPages(prochains), renvois];
   return `${sceneDeLAffiche(match, contexte)}\n${feuille({ fil, corps: corps.join('\n') })}`;
 };

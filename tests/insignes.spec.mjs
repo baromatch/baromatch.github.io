@@ -532,8 +532,13 @@ test.describe('les pages générées : les insignes là où l’appli les montre
         const ou = `${p.chemin} → ${adresse}`;
         // Une ligne dont un club n’a pas de disque (Pafos) : les deux noms seuls, aucune paire.
         if (/Pafos/.test(dedans) && !dedans.includes('class="insigne')) continue;
-        // La petite affiche à deux encres du prochain match tient lieu d’insignes ; dans une ligne à plusieurs liens, la paire suit le lien.
-        if (dedans.includes('class="belle')) { expect(dedans, ou).not.toContain('class="insigne'); continue; }
+        // La petite affiche à deux encres (le prochain match d’un club, le mur d’une compétition) tient lieu d’insignes : elle porte les deux
+        // noms, et aucun insigne ; dans une ligne à plusieurs liens, la paire suit le lien.
+        if (dedans.includes('class="belle')) {
+          expect(dedans, ou).not.toContain('class="insigne');
+          expect(dedans, ou).toMatch(/<span class="nom nom--a [\s\S]*<span class="nom nom--b /);
+          continue;
+        }
         if (!dedans.includes('class="insigne')) { expect(p.contenu, ou).toMatch(new RegExp(`href="${adresse}"[\\s\\S]{0,900}?class="insigne`)); continue; }
         expect(dedans, ou).toMatch(clubSeul ? new RegExp(`^<time[\\s\\S]*<\\/span>${SEUL}$`) : new RegExp(`^(?:<time[\\s\\S]*<\\/span>${PAIRE}|${PAIRE}<span class="regarder-matchs__nom">[^<]+<\\/span>)$`));
       }

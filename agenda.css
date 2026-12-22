@@ -2,7 +2,7 @@
 .p-agenda .titre__h > span:first-child { --haut: 11.6svh; }
 .p-agenda .titre__h > span + span { --haut: 7.6svh; }
 
-/* ---------- Le calendrier de bureau, vu de dessus : un dos de carton, un bloc de feuilles, une bande agrafée ----------
+/* Le calendrier de bureau, vu de dessus : un dos de carton, un bloc de feuilles, une bande agrafée
    La boîte est carrée ; la feuille du dessus y tient à sa place (60 % sur 51 %), et l’encre s’y pose. */
 .bloc { display: grid; grid-template: 100% / 100%; place-items: center; pointer-events: none; }
 .bloc::before { content: none; }
@@ -28,11 +28,11 @@
 .bloc__bande i:first-child { left: 14%; rotate: 1.5deg; }
 .bloc__bande i:last-child { right: 14%; rotate: -2deg; }
 
-/* ---------- Le plateau : un disque par club, toute la Ligue 1 d’abord ---------- */
+/* Le plateau : un disque par club, toute la Ligue 1 d’abord */
 .toute { display: grid; place-items: center; width: 64px; height: 64px; margin-bottom: 6px; border: 2px solid rgba(20, 21, 31, 0.75); border-radius: 50%; background: #E9DFC8; color: var(--nuit); font-size: 1.625rem; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; letter-spacing: -0.01em; line-height: 1; }
-/* Le club choisi est le seul allumé : un anneau d’ambre, son disque plus près, son nom souligné à l’encre ; les autres s’éteignent à
-   moitié. Le plateau et les entrées sont dans le même ordre (agenda.mjs) : la k-ième entrée ouverte allume le k-ième disque. Sans
-   choix, toute la Ligue 1, sans éteindre personne. */
+/* Le club choisi est cerclé à l’encre (un choix est un réglage, jamais d’ambre), les autres s’éteignent à moitié ; sans choix, toute la
+   Ligue 1, sans éteindre personne. Le plateau
+   et les entrées ont le même ordre (agenda.mjs) : la k-ième entrée ouverte allume le k-ième disque. */
 .plateau > li { --allume: 0; }
 .plateau :is(svg, .toute) { margin-bottom: 12px; }
 .feuille:not(:has(.entrees > :target)) .plateau > :first-child,
@@ -60,13 +60,13 @@
 .feuille:has(.entrees > :nth-child(22):target) .plateau > :nth-child(22),
 .feuille:has(.entrees > :nth-child(23):target) .plateau > :nth-child(23),
 .feuille:has(.entrees > :nth-child(24):target) .plateau > :nth-child(24) { --allume: 1; }
-.plateau :is(svg, .toute) { border-radius: 50%; box-shadow: 0 0 0 calc(var(--allume) * 3px) var(--papier), 0 0 0 calc(var(--allume) * 7px) var(--ambre), 0 calc(var(--allume) * 5px) calc(var(--allume) * 20px) rgba(255, 177, 61, calc(var(--allume) * 0.7)); transform: scale(calc(1 + var(--allume) * 0.08)); transition: transform 0.24s var(--pose), opacity 0.24s ease-out; }
+.plateau :is(svg, .toute) { border-radius: 50%; box-shadow: 0 0 0 calc(var(--allume) * 3px) var(--papier), 0 0 0 calc(var(--allume) * 6px) var(--nuit); transition: transform 0.24s var(--pose), opacity 0.24s ease-out; }
 .feuille:has(.entrees > :target) .plateau :is(svg, .toute) { opacity: calc(0.42 + var(--allume) * 0.58); }
 .plateau b { text-decoration: underline solid rgba(10, 11, 16, var(--allume)) 2px; text-underline-offset: 3px; }
 .plateau a:hover :is(svg, .toute) { opacity: 1; transform: translateY(-4px); }
 .plateau a:hover b { text-decoration-color: currentColor; }
 
-/* ---------- L’entrée choisie : une seule à la fois, celle de l’adresse (#club-psg) ; sans choix, toute la Ligue 1 ---------- */
+/* L’entrée choisie : une seule à la fois, celle de l’adresse (#club-psg) ; sans choix, toute la Ligue 1 */
 .p-agenda .chap--entree { padding-top: 40px; }
 .entrees > li { display: none; padding: 20px 0 0; border: 0; border-top: 4px solid var(--nuit); scroll-margin-top: 12px; }
 .entrees > :is(li:target, .entree--toute) { display: block; }

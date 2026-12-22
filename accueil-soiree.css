@@ -201,6 +201,8 @@
     .est-vivante { --d: calc(170vh - 780px); --d: calc(170svh - 780px); }
     .est-vivante .chapitre--envoi:last-of-type { justify-content: flex-end; min-height: 170vh; min-height: 170svh; padding: 0 0 30vh var(--marge); padding-bottom: 30svh; }
     .est-vivante .salle img { object-position: 71% 0; transform-origin: 71% 40%; }
+    /* La table du bar finit dans la nuit, de part et d’autre de la feuille qui suit. */
+    .est-vivante::after { content: ""; position: absolute; inset: auto 0 0; z-index: 0; height: 110px; pointer-events: none; background: linear-gradient(rgba(10, 11, 16, 0), var(--nuit) 96%); }
     .tenir { padding-inline: 20px; font-size: 1rem; }
     /* Les cartes y sont moins hautes que l’écran : 19:30 arrive plus tôt, les lumières aussi. */
     .est-vivante .k0 { animation-range: contain calc((100% - var(--d)) * 0.15) contain calc((100% - var(--d)) * 0.19); }

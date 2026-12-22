@@ -237,6 +237,10 @@ body > .pied { position: relative; z-index: 2; }
 .souvenir .attente__bouton:hover { background: #23262F; }
 .souvenir .attente :is(.attente__plateformes, .attente__note, .attente__date, .attente__envoi) { margin: 14px 0 0; }
 .attente__envoi { font-size: 0.8125rem; line-height: 1.5; color: var(--texte-discret); }
+/* Inscrit : le bulletin est tamponné. */
+.souvenir .attente__retour--ok:not(:empty) { width: fit-content; margin: 16px 0 6px; padding: 10px 14px; border: 3px solid; border-radius: 6px; font-weight: 750; text-wrap: balance; transform: rotate(-1.4deg); }
+@media (prefers-reduced-motion: no-preference) { .souvenir .attente__retour--ok:not(:empty) { animation: tamponner 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.25); } }
+@keyframes tamponner { from { opacity: 0; transform: rotate(-5deg) scale(1.4); } }
 .souvenir .attente__date { padding-left: 10px; border-left: 3px solid var(--texte); }
 
 .patron, .portes { margin-top: -1px; }

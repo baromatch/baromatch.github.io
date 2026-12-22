@@ -286,3 +286,20 @@ test('l’accueil dit que l’inscription part chez Formspree, aux États-Unis ;
     await contexte.close();
   }
 });
+
+// La seule vraie action de la page a sa récompense : le bulletin est tamponné, une fois, sans rien déplacer autour de lui ensuite ; une erreur, non.
+test('inscrit : la réponse est un tampon, posé d’un coup (l’opacité et le transform seuls), immobile avec « Réduire les animations » ; une adresse refusée n’en a pas', async ({ page }) => {
+  await simulerFormspree(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await sInscrire(page, 'paul@gmail');
+  await expect(champ(page)).toHaveAttribute('aria-invalid', 'true');
+  expect(await retour(page).evaluate((e) => [getComputedStyle(e).borderTopWidth, getComputedStyle(e).animationName])).toEqual(['0px', 'none']);
+  await sInscrire(page);
+  await expect(retour(page)).toHaveText(INSCRITE('paul@exemple.fr'));
+  expect(await retour(page).evaluate((e) => { const c = getComputedStyle(e); return [c.borderTopWidth, c.borderTopStyle, c.animationName, c.animationIterationCount]; })).toEqual(['3px', 'solid', 'tamponner', '1']);
+  expect(await retour(page).evaluate((e) => [...new Set(e.getAnimations().flatMap((a) => a.effect.getKeyframes()).flatMap((k) => Object.keys(k)))].filter((p) => !['offset', 'computedOffset', 'easing', 'composite'].includes(p)).every((p) => ['opacity', 'transform'].includes(p)))).toBe(true);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await retour(page).evaluate((e) => getComputedStyle(e).animationName)).toBe('none');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
+});

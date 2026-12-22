@@ -19,10 +19,12 @@
 .ville .ville__pieces .dit { fill: #F7F7F9; }
 .ville__pieces .dit--invite { opacity: 0.94; }
 .ville:has(a:is(:hover, :focus, :active)) .dit--invite { opacity: 0; }
-.ville a:is(:hover, :focus-visible, :active, :focus:not(:has(a:hover) *)) .trou { opacity: 1; }
-.ville a:is(:hover, :focus-visible, :active, :focus:not(:has(a:hover) *)) .ombre { opacity: 0.42; transform: translate(9px, 22px); }
-.ville a:is(:hover, :focus-visible, :active, :focus:not(:has(a:hover) *)) :is(.corps, .dit) { opacity: 1; }
-.ville a:is(:hover, :focus-visible, :active, :focus:not(:has(a:hover) *)) .leve { transform: translateY(-20px) scale(1.07); }
+/* Une pièce levée : sous la souris, sous le doigt, au clavier ; celle qui garde le focus, tant qu’aucune autre n’est survolée. Deux
+   sélecteurs simples : dans Chrome 141, un seul, avec « :not(:has(a:hover) *) », laissait retomber la pièce touchée du doigt. */
+.ville a:is(:hover, :focus-visible, :active) .trou, .ville:not(:has(a:hover)) a:focus .trou { opacity: 1; }
+.ville a:is(:hover, :focus-visible, :active) .ombre, .ville:not(:has(a:hover)) a:focus .ombre { opacity: 0.42; transform: translate(9px, 22px); }
+.ville a:is(:hover, :focus-visible, :active) :is(.corps, .dit), .ville:not(:has(a:hover)) a:focus :is(.corps, .dit) { opacity: 1; }
+.ville a:is(:hover, :focus-visible, :active) .leve, .ville:not(:has(a:hover)) a:focus .leve { transform: translateY(-20px) scale(1.07); }
 .ville a:focus-visible { outline: none; }
 .ville a:focus-visible .face { stroke: #0A0B10; stroke-width: 9; }
 .ville a:focus-visible .trou { stroke: #F7F7F9; stroke-width: 9; }
@@ -33,7 +35,7 @@
 .est-allume .corps { opacity: 1; }
 .est-allume .face { fill: #FFEFD2; stroke: #E3BE88; }
 .ville--allumee .est-allume .leve text { fill: #14151F; }
-.ville a.est-allume:is(:hover, :focus-visible, :active, :focus:not(:has(a:hover) *)) .trou { fill: #FFF3DC; }
+.ville a.est-allume:is(:hover, :focus-visible, :active) .trou, .ville:not(:has(a:hover)) a.est-allume:focus .trou { fill: #FFF3DC; }
 .ville--allumee a:not(.est-allume) .face { fill: #6A6052; }
 .ville--allumee a:not(.est-allume) .tranche use { fill: #54493A; }
 .ville--allumee a:not(.est-allume) .tranche use:nth-child(even) { fill: #7B6A50; }
@@ -69,7 +71,7 @@
   .ville:not(.ville--allumee) .leve, .est-allume .leve { animation: soulever 0.44s var(--quand) cubic-bezier(0.35, 0, 0.3, 1) backwards; }
   .ville:not(.ville--allumee) .corps { animation: paraitre 0.44s var(--quand) linear backwards; }
   .ville:not(.ville--allumee) :is(.trou, .ombre) { animation: ombrer 0.44s var(--quand) linear backwards; }
-  .ville a:is(:hover, :focus-visible, :active, :focus:not(:has(a:hover) *)) :is(.leve, .corps, .trou, .ombre) { animation: none; }
+  .ville a:is(:hover, :focus-visible, :active) :is(.leve, .corps, .trou, .ombre), .ville:not(:has(a:hover)) a:focus :is(.leve, .corps, .trou, .ombre) { animation: none; }
   .ville--allumee .lueurs { animation: paraitre-une-fois 1.4s 0.3s ease-out backwards; }
   .ville { view-transition-name: paris; }
   ::view-transition-new(paris) { animation: reculer 0.4s var(--sortie-douce) both; }

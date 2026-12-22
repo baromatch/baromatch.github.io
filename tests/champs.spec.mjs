@@ -69,7 +69,13 @@ const rapportDesPixelsDeLaCase = async (page) => {
 // La ligne où l’on écrit : une colonne de pixels qui la traverse, près du bout droit du champ (où il n’y a pas de texte). Son contraste
 // avec le papier des deux côtés, dessus et dessous : le plus faible des deux, au plus foncé de la ligne.
 const rapportDesPixelsDeLaLigne = async (page, champ) => {
-  await champ.scrollIntoViewIfNeeded();
+  // La feuille du récit arrive après le premier affichage et change ce qu’il y a au-dessus du champ : on le ramène sous les yeux jusqu’à
+  // ce qu’il y reste, d’une image à l’autre.
+  await expect.poll(async () => {
+    await champ.scrollIntoViewIfNeeded();
+    const [avant, apres] = [await champ.boundingBox(), await page.evaluate(() => new Promise((suite) => { setTimeout(suite, 150); })).then(() => champ.boundingBox())];
+    return avant.y === apres.y && apres.y >= 0 && apres.y + apres.height + 8 <= page.viewportSize().height;
+  }).toBe(true);
   const boite = await champ.boundingBox();
   const { largeur, hauteur, pixels } = await lirePixels(page, { x: Math.round(boite.x + boite.width - 10), y: Math.round(boite.y + boite.height - 12), width: 4, height: 20 });
   const colonne = Array.from({ length: hauteur }, (_, y) => pixels[y * largeur + 1]);

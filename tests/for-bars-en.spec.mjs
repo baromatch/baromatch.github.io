@@ -679,7 +679,8 @@ test.describe('the week’s poster', () => {
       await expect(page.locator('.ouverture-bars .actions :is(a, button)')).toHaveCount(1);
       expect(await page.evaluate(() => Boolean(document.querySelector('#kit').compareDocumentPosition(document.querySelector('.conditions')) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
       await expect(affiche).toHaveAttribute('href', '/matchs/affiche/');
-      expect((await affiche.boundingBox()).height).toBeGreaterThanOrEqual(44);
+      // The kit has its rules once pour-les-bars.css is there (it comes after the first screen).
+      await expect.poll(async () => (await affiche.boundingBox()).height).toBeGreaterThanOrEqual(44);
       // Two lines at most beside the poster, « (in French) » in one piece (22 December 2026: the old words took four underlined lines).
       await expect(affiche).toHaveText('Print the poster (in French)');
       await page.evaluate(() => document.fonts.ready);

@@ -53,6 +53,7 @@ body.carton { background: var(--nuit); }
   @media (prefers-reduced-motion: no-preference) {
     .scene { view-timeline: --scene block; }
     .scene__fixe { animation: tenir linear both; animation-timeline: --scene; animation-range: exit 0% exit 100%; }
+    .scene__fixe:has(:focus-visible) { animation: none; }
   }
 }
 @keyframes tenir { to { transform: translateY(min(100%, 100svh)); } }

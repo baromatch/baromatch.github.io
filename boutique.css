@@ -86,14 +86,23 @@
 .boutique-texte { max-width: 38rem; margin: 20px 0 30px; font-size: 1.125rem; line-height: 1.42; text-wrap: pretty; }
 
 /* Les maquettes : un <use> par pièce ; ses couleurs sont des jetons, choisis par la classe du dessin. */
-.maquette { --tissu: #161823; --dedans: #CDB895; --encre-m: #F4ECDD; --verre-m: #EFE6D5; display: block; width: 100%; height: auto; overflow: visible; }
-.maquette--creme { --tissu: #E8DCCB; --dedans: #CDB899; --encre-m: #14151F; --verre-m: #14151F; }
-.maquette--naturel { --tissu: #E2D3B6; --dedans: #C9B491; --encre-m: #14151F; }
+.maquette { --tissu: #161823; --dedans: #CDB895; --encre-m: #F4ECDD; --verre-m: #EFE6D5; --fil: #F4ECDD; --lueur: #363F62; --clair: 0.6; --sombre: 0.5; display: block; width: 100%; height: auto; overflow: visible; }
+.maquette--creme { --tissu: #E8DCCB; --dedans: #CDB899; --encre-m: #14151F; --verre-m: #14151F; --fil: #FFFDF8; --lueur: #FFFDF8; --clair: 0.5; --sombre: 0.24; }
+.maquette--naturel { --tissu: #E2D3B6; --dedans: #C9B491; --encre-m: #14151F; --fil: #FFFAEE; --lueur: #FFFAEE; --clair: 0.5; --sombre: 0.24; }
 .m-fibre { mix-blend-mode: soft-light; }
+/* La lampe, en haut à gauche : elle éclaire l’étoffe, un bord sur deux et un flanc de chaque pli ; l’autre est à l’ombre. */
+.m-lampe, .m-arete { opacity: var(--clair); }
+.m-soir, .m-creuse { opacity: var(--sombre); }
+.m-lampe { mix-blend-mode: color-dodge; }
+.m-plat { mix-blend-mode: soft-light; opacity: 0.5; }
+.m-arete { fill: var(--lueur); translate: -3px -5px; }
+.m-creuse { translate: 3px 5px; }
+.m-rive { fill: none; stroke: url(#m-rive); stroke-width: 2.4; }
 .m-titre { fill: var(--encre-m); }
 .m-pli { fill: none; stroke: #000; stroke-width: 2.4; }
 .m-pli--clair { stroke: #FFF; stroke-width: 1.8; }
-.m-couture { fill: none; stroke: var(--encre-m); stroke-opacity: 0.36; stroke-width: 2; stroke-dasharray: 7 6; }
+.m-fil { fill: none; stroke: var(--fil); stroke-opacity: 0.62; stroke-width: 2; stroke-dasharray: 6 5; stroke-linecap: round; }
+.m-fil--o { stroke: #000; stroke-opacity: var(--sombre); translate: 0.8px 2px; }
 .m-cotes { fill: none; stroke: var(--encre-m); stroke-opacity: 0.2; stroke-width: 2; }
 text.m-corde { font-size: 22px; }
 .m-corde-a { fill: none; stroke: #6E5C40; stroke-width: 12; }

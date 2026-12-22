@@ -2,7 +2,7 @@
 // (/matchs/affiche/), en image verticale de 1080 × 1920 pour Instagram, faite par le même robot, des mêmes données.
 // Gratuite pour tout bar, même sans Baromatch. Dessinée en SVG avec la police du site, rendue en PNG par le rendu des
 // images de partage (generateur/images), écrite à côté de l’affiche : matchs/affiche/story.png (l’image entière) et
-// matchs/affiche/story-apercu.png (270 × 480, celle que montre la page). Les 270 px du haut et les 340 px du bas
+// matchs/affiche/story-apercu.png (540 × 960, celle que montre la page, deux fois sa place). Les 270 px du haut et les 340 px du bas
 // restent vides : Instagram y pose ses boutons.
 // Le scénario inventé (tests/donnees/scenario.json), complété de matchs pour remplir la semaine (dont un reporté, un
 // annulé et une heure provisoire), lu à l’heure du vendredi 23 octobre 2026, 10 h à Paris.
@@ -14,7 +14,7 @@ import path from 'node:path';
 import { inflateSync } from 'node:zlib';
 import { racine } from './outils/environnement.mjs';
 import { demarrerServeur } from './outils/serveur.mjs';
-import { construireLeSiteDExemple, contenuDuScenario, MAINTENANT_DU_SCENARIO, SCENARIO } from './outils/site-genere.mjs';
+import { construireLeSiteDExemple, contenuDuScenario, MAINTENANT_DU_SCENARIO, renduDesTests, SCENARIO } from './outils/site-genere.mjs';
 import { chargerLeContenu } from '../generateur/contenu.mjs';
 import { construire } from '../generateur/construire.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
@@ -236,17 +236,21 @@ test('1080 × 1920 : la nuit, la police du site seule, des couleurs de la marque
   const textes = textesDe(svg);
   expect(textes.length).toBeGreaterThan(10);
   for (const t of textes) expect(polices.has(t.famille), t.famille).toBe(true);
-  // Les couleurs : la nuit, le blanc de la marque, l’ambre (pour une seule chose : les dates).
+  // Les couleurs : la nuit et le blanc de la marque ; aucun ambre (21 décembre 2026 : les dates étaient ambre, un halo
+  // ambré montait du bas ; une image qu’un bar publie sous son nom ne porte pas l’action d’un visiteur).
   const couleurs = new Set([...svg.matchAll(/(?:fill|stroke|stop-color)="(#[0-9A-Fa-f]{3,8})"/g)].map((m) => m[1].toUpperCase()));
-  const permises = new Set(['#0A0B10', '#F7F7F9', '#FFB13D', '#FFFFFF']);
+  const permises = new Set(['#0A0B10', '#F7F7F9', '#FFFFFF']);
+  // (Le verre de la marque, lui, garde son ambre : c’est le logo.)
   // Le verre de la marque (cadre.verre) garde les siennes.
   for (const m of site.cadre.verre.matchAll(/(?:fill|stroke|stop-color)="(#[0-9A-Fa-f]{3,8})"/g)) permises.add(m[1].toUpperCase());
   // Les insignes des clubs ont leurs couleurs (leur dessin) ; le reste du dessin n’a que celles de la marque.
   const horsInsignes = svg.slice(0, svg.indexOf('<g class="story-insignes"')) + svg.slice(svg.search(/<svg x="[\d.]+" y="[\d.]+" width="44"/));
   const propres = new Set([...horsInsignes.matchAll(/(?:fill|stroke|stop-color)="(#[0-9A-Fa-f]{3,8})"/g)].map((m) => m[1].toUpperCase()));
   for (const c of propres) expect(permises.has(c), c).toBe(true);
-  expect(couleurs.has('#FFB13D')).toBe(true);
-  expect(textes.filter((t) => t.couleur.toUpperCase() === '#FFB13D').map((t) => t.contenu)).toEqual([expect.stringMatching(/^Du /)]);
+  expect(couleurs.size).toBeGreaterThan(3);
+  expect(svg).not.toContain('story-halo-bas');
+  expect(textes.filter((t) => t.couleur.toUpperCase() === '#FFB13D').map((t) => t.contenu)).toEqual([]);
+  expect(textes.find((t) => /^Du /.test(t.contenu))?.couleur.toUpperCase()).toBe('#F7F7F9');
   // La zone libre : chaque texte (sa ligne de base, moins ses jambages), chaque insigne.
   const [haut, bas] = [ZONE_LIBRE.haut, HAUTEUR_STORY - ZONE_LIBRE.bas];
   for (const t of textes) {
@@ -297,13 +301,13 @@ test('le même passage, deux fois : le même dessin, octet pour octet', async ()
 
 // ---------- Le fichier ----------
 
-test('construire écrit story.png (1080 × 1920) et story-apercu.png (270 × 480), opaques, légers, dans la liste blanche, hors du plan et de l’index', async () => {
+test('construire écrit story.png (1080 × 1920) et story-apercu.png (540 × 960), opaques, légers, dans la liste blanche, hors du plan et de l’index', async () => {
   expect(estPermis(CHEMIN_DE_LA_STORY.slice(1))).toBe(true);
   expect(estPermis(CHEMIN_DE_L_APERCU.slice(1))).toBe(true);
   expect(estPermis('bar/x/story.png')).toBe(false);
   expect(estPermis('matchs/affiche/autre.png')).toBe(false);
   const sortie = await dossierDExemple();
-  const resultat = await construire({ source: sourcePleine(), sortie, maintenant: MAINTENANT_DU_SCENARIO, racine, contenu, qr, accepterLesSuppressions: true });
+  const resultat = await construire({ source: sourcePleine(), sortie, maintenant: MAINTENANT_DU_SCENARIO, racine, contenu, qr, rendu: await renduDesTests(), accepterLesSuppressions: true });
   expect(resultat.ecrits).toContain(CHEMIN_DE_LA_STORY);
   expect(resultat.ecrits).toContain(CHEMIN_DE_L_APERCU);
   const entiere = readFileSync(path.join(sortie, 'matchs', 'affiche', 'story.png'));
@@ -311,10 +315,11 @@ test('construire écrit story.png (1080 × 1920) et story-apercu.png (270 × 480
   const g = lirePng(entiere);
   expect([g.largeur, g.hauteur]).toEqual([1080, 1920]);
   const a = lirePng(apercu);
-  expect([a.largeur, a.hauteur]).toEqual([270, 480]);
-  // Léger : celle qu’on télécharge pèse moins de 400 Ko, celle que la page montre moins de 60 Ko.
+  expect([a.largeur, a.hauteur]).toEqual([540, 960]);
+  // Léger : celle qu’on télécharge pèse moins de 400 Ko, celle que la page montre moins de 100 Ko (deux fois sa place
+  // depuis le 21 décembre 2026 : 90 Ko, chargée tard ; 57 Ko à 270 × 480, floue sur un écran à deux points par pixel).
   expect(entiere.length).toBeLessThan(400 * 1024);
-  expect(apercu.length).toBeLessThan(60 * 1024);
+  expect(apercu.length).toBeLessThan(100 * 1024);
   expect(POIDS_MAX).toBeGreaterThan(0);
   // L’état la connaît, hors index et hors plan du site.
   expect(resultat.etat.pages[CHEMIN_DE_LA_STORY]).toMatchObject({ type: 'story', cle: 'affiche', indexable: false });
@@ -332,7 +337,7 @@ test('construire écrit story.png (1080 × 1920) et story-apercu.png (270 × 480
 
 test('refaite à l’identique : le même PNG, octet pour octet, et un second passage ne réécrit rien', async () => {
   const sortie = await dossierDExemple();
-  const options = { source: sourcePleine(), sortie, maintenant: MAINTENANT_DU_SCENARIO, racine, contenu, qr, accepterLesSuppressions: true };
+  const options = { source: sourcePleine(), sortie, maintenant: MAINTENANT_DU_SCENARIO, racine, contenu, qr, rendu: await renduDesTests(), accepterLesSuppressions: true };
   await construire(options);
   const avant = readFileSync(path.join(sortie, 'matchs', 'affiche', 'story.png'));
   const second = await construire(options);
@@ -348,9 +353,9 @@ test('refaite à l’identique : le même PNG, octet pour octet, et un second pa
 
 test('quand la semaine se vide, la story s’efface avec sa section ; sans le rendu des images, ni story ni section', async () => {
   const sortie = await dossierDExemple();
-  await construire({ source: sourcePleine(), sortie, maintenant: MAINTENANT_DU_SCENARIO, racine, contenu, qr, accepterLesSuppressions: true });
+  await construire({ source: sourcePleine(), sortie, maintenant: MAINTENANT_DU_SCENARIO, racine, contenu, qr, rendu: await renduDesTests(), accepterLesSuppressions: true });
   expect(existsSync(path.join(sortie, 'matchs', 'affiche', 'story.png'))).toBe(true);
-  const vide = await construire({ source: ecrire(scenarioVide()), sortie, maintenant: MAINTENANT_DU_SCENARIO, racine, contenu, qr, accepterLesSuppressions: true });
+  const vide = await construire({ source: ecrire(scenarioVide()), sortie, maintenant: MAINTENANT_DU_SCENARIO, racine, contenu, qr, rendu: await renduDesTests(), accepterLesSuppressions: true });
   expect(vide.supprimees).toEqual(expect.arrayContaining([CHEMIN_DE_LA_STORY, CHEMIN_DE_L_APERCU]));
   expect(existsSync(path.join(sortie, 'matchs', 'affiche', 'story.png'))).toBe(false);
   expect(existsSync(path.join(sortie, 'matchs', 'affiche', 'story-apercu.png'))).toBe(false);
@@ -372,7 +377,7 @@ test('la page de l’affiche montre la story : son aperçu à ses dimensions, so
   const section = /<section class="regarder-section affiche-story" aria-labelledby="titre-story" id="story">[\s\S]*?<\/section>/.exec(p.contenu)?.[0];
   expect(section).toBeTruthy();
   expect(section).toContain('<h2 id="titre-story">Pour ta story Instagram</h2>');
-  expect(section).toMatch(/<img class="affiche-story__image" src="\/matchs\/affiche\/story-apercu\.png\?v=[\w-]{10}" width="270" height="480" loading="lazy" decoding="async" alt="[^"]+">/);
+  expect(section).toMatch(/<img class="affiche-story__image" src="\/matchs\/affiche\/story-apercu\.png\?v=[\w-]{10}" width="540" height="960" loading="lazy" decoding="async" alt="[^"]+">/);
   expect(section).toMatch(/<a class="affiche-story__telecharger" href="\/matchs\/affiche\/story\.png\?v=[\w-]{10}" download="baromatch-affiche-de-la-semaine-story\.png">Télécharger l’image/);
   expect(section).toContain('même sans Baromatch');
   // L’image ne dit pas ce qu’un bar diffuse : la note le dit.
@@ -380,8 +385,8 @@ test('la page de l’affiche montre la story : son aperçu à ses dimensions, so
   const texte = texteVisible(section);
   expect(texte).not.toMatch(MOTS_INTERDITS);
   expect(texte).not.toMatch(/alcool|bière|pinte|verre offert|happy|partenaire|!/i);
-  // Seulement les scripts de l’affiche d’avant : aucun de plus.
-  expect([...p.contenu.matchAll(/<script\b([^>]*)>/g)].map((m) => m[1]).filter((s) => !s.includes('mesure.js'))).toEqual([' type="application/ld+json"']);
+  // Seulement les scripts de l’affiche (le bouton « Imprimer ») : la story n’en ajoute aucun.
+  expect([...p.contenu.matchAll(/<script\b([^>]*)>/g)].map((m) => m[1]).filter((s) => !s.includes('mesure.js'))).toEqual([' src="/imprimer.js" defer', ' type="application/ld+json"']);
   // La version dans l’adresse change avec le dessin : une autre semaine, une autre adresse.
   const autre = await dessin({ source: ecrire(scenarioCourt()) });
   const version = (html) => /story\.png\?v=([\w-]{10})/.exec(html)[1];
@@ -393,7 +398,7 @@ test('sans le rendu des images (images false) : la page de l’affiche n’a ni 
   const { p } = await dessin({ images: false });
   expect(p.story ?? null).toBeNull();
   expect(p.contenu).not.toContain('id="story"');
-  expect(p.contenu.split('<main')[1]).not.toMatch(/<img\b/);
+  expect(p.contenu.split('<main')[1].split('</main>')[0]).not.toMatch(/<img\b/); // le sous-bock du pied, commun à toutes les pages, est hors du contenu
 });
 
 // Depuis le 15 décembre 2026 (mission B2), la story est une pièce du « kit du soir de match », la section qui suit
@@ -404,11 +409,11 @@ test('la page des bars mène à la story, une fois, vers l’ancre de la page de
   expect(html).toContain(lien);
   expect(html.split('href="/matchs/affiche/#story"')).toHaveLength(2);
   expect(html).not.toContain('marche__story');
-  // Dans le kit, après « Pour démarrer », avant les questions ; avant le formulaire, l’affiche à imprimer a deux liens :
-  // le raccourci du haut de page et sa pièce du kit (tests/affiche.spec.mjs).
-  expect(html.indexOf('id="titre-marche"')).toBeLessThan(html.indexOf('id="titre-kit"'));
+  // Dans le kit, avant « Pour démarrer » et les questions (deuxième passage, 21 décembre 2026) ; avant le formulaire,
+  // l’affiche à imprimer a deux liens, sous le bouton ambre et dans le kit (tests/affiche.spec.mjs).
   expect(html.indexOf('id="titre-kit"')).toBeLessThan(html.indexOf(lien));
-  expect(html.indexOf(lien)).toBeLessThan(html.indexOf('aria-labelledby="titre-questions"'));
+  expect(html.indexOf(lien)).toBeLessThan(html.indexOf('id="titre-marche"'));
+  expect(html.indexOf('id="titre-marche"')).toBeLessThan(html.indexOf('aria-labelledby="titre-questions"'));
   expect(html.slice(0, html.indexOf('id="proposer"')).split('href="/matchs/affiche/"')).toHaveLength(3);
   expect(Buffer.byteLength(html)).toBeLessThan(73_000);
   // L’adresse de la page des bars ne bouge pas : son canonique est toujours le sien.
@@ -433,7 +438,7 @@ let serveur;
 test.describe('dans le navigateur', () => {
   test.beforeAll(async () => {
     const dossier = await dossierDExemple();
-    await construire({ source: sourcePleine(), sortie: dossier, maintenant: MAINTENANT_DU_SCENARIO, racine, contenu, qr, accepterLesSuppressions: true });
+    await construire({ source: sourcePleine(), sortie: dossier, maintenant: MAINTENANT_DU_SCENARIO, racine, contenu, qr, rendu: await renduDesTests(), accepterLesSuppressions: true });
     serveur = await demarrerServeur(await portLibre(), -1, { dossier });
   });
   test.afterAll(async () => { await serveur?.arreter(); });
@@ -450,8 +455,8 @@ test.describe('dans le navigateur', () => {
       await expect(section.locator('h2')).toHaveText('Pour ta story Instagram');
       const image = section.locator('img');
       await expect(image).toBeVisible();
-      await expect.poll(() => image.evaluate((i) => i.complete && i.naturalWidth)).toBe(270);
-      expect(await image.evaluate((i) => i.naturalHeight)).toBe(480);
+      await expect.poll(() => image.evaluate((i) => i.complete && i.naturalWidth)).toBe(540);
+      expect(await image.evaluate((i) => i.naturalHeight)).toBe(960);
       const lien = section.getByRole('link', { name: /Télécharger l’image/ });
       const boite = await lien.boundingBox();
       expect(boite.height).toBeGreaterThanOrEqual(44);
@@ -471,9 +476,9 @@ test.describe('dans le navigateur', () => {
 
   test('à l’impression, la story n’est pas sur la feuille ; à l’écran, elle vient après l’affiche et avant « Avant d’afficher »', async ({ page }) => {
     await page.goto(`${serveur.adresse}/matchs/affiche/`);
-    const ordre = await page.evaluate(() => [...document.querySelectorAll('main > section')].map((s) => s.id || s.getAttribute('aria-labelledby')));
-    expect(ordre.indexOf('titre-story') === -1 ? ordre.indexOf('story') : ordre.indexOf('titre-story')).toBe(ordre.indexOf('titre-apres') - 1);
-    expect(ordre.indexOf('titre-feuille')).toBeLessThan(ordre.indexOf('titre-apres'));
+    // Sur la table : l’affiche, puis la story ; sur la feuille ensuite : « Comment faire », puis « Avant d’afficher ».
+    const ordre = await page.evaluate(() => [...document.querySelectorAll('main section:not(.affiche-jour)')].map((s) => s.id || s.getAttribute('aria-labelledby')));
+    expect(ordre).toEqual(['titre-feuille', 'story', 'titre-mode', 'titre-apres']);
     await page.emulateMedia({ media: 'print' });
     await expect(page.locator('#story')).toBeHidden();
   });

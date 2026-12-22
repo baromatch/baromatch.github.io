@@ -4,12 +4,9 @@
    champs et leurs limites (CHAMPS), et chacune des réponses que la page sait lire (lireReponse, refus), sont ceux
    du serveur : si l’un change, change l’autre avec lui.
 
-   Le serveur n’accepte que l’origine exacte https://baromatch.fr : ouverte depuis www.baromatch.fr ou en http, la
-   page renvoie d’abord vers cette adresse (pour-les-bars-amorce.js, qui demande ensuite pour-les-bars.css et ce
-   script en même temps, une fois le premier écran affiché : ce script n’attend pas la feuille). Si le serveur ne
-   répond pas (le navigateur voit un échec réseau ; un 404, 405 ou 501 compte de même), ou s’il répond ce que la
-   page ne sait pas corriger (403, 5xx après un nouvel essai, 429, REQUETE_INVALIDE), la page propose d’envoyer la
-   même demande depuis la messagerie du visiteur, déjà écrite (lireReponse et refus, cas par cas).
+   Le serveur n’accepte que l’origine exacte https://baromatch.fr (pour-les-bars-amorce.js y renvoie d’abord). S’il ne répond
+   pas, ou répond ce que la page ne sait pas corriger, elle propose d’envoyer la même demande depuis la messagerie du
+   visiteur, déjà écrite (lireReponse et refus, cas par cas).
 
    Ce que la page ne fait jamais : écrire à un autre service que le serveur Baromatch ; garder quoi que ce soit
    hors de cet onglet (le brouillon est dans sessionStorage, effacé quand la demande part d’ici ou quand l’onglet
@@ -18,13 +15,10 @@
    tentative). Seule exception voulue : hors ligne, la demande repart quand le réseau revient, avec, à son tour, un
    seul nouvel essai.
 
-   Le balisage que ce script attend : les éléments qu’il lit par leur id (demande-…), dont les deux zones de
-   message, présentes et vides dès le HTML (tests/pour-les-bars-formulaire.spec.mjs le vérifie). À savoir pour lire
-   ce script : le formulaire n’a qu’un état à la fois (`etat`, « Les états du formulaire »), que seul `rendre`
-   affiche ; le libellé d’un bouton est dans son élément [data-libelle] ; pour-les-bars-amorce.js garde la place du
-   formulaire (l’attribut data-attente) et ce script la lui rend en l’affichant.
+   Pour lire ce script : le formulaire n’a qu’un état à la fois (`etat`), que seul `rendre` affiche ; le libellé d’un bouton est
+   dans son élément [data-libelle] ; pour-les-bars-amorce.js garde la place du formulaire (data-attente), ce script la lui rend.
 
-   À part, en fin de fichier : ta salle, ce soir (l’ouverture), ici pour ne pas ajouter une requête à la page. */
+   À part, en fin de fichier : ta salle, ce soir, et les écrans, ici pour ne pas ajouter une requête à la page. */
 
 (function () {
   "use strict";
@@ -46,10 +40,8 @@
   var COPIE_MS = 2000;                      // « Texte copié » le temps de le lire
   var LENT_MS = 4000;                       // 4 s après le départ de la demande, la page dit que le réseau est lent
 
-  // Tout ce que ce script écrit (les chaînes de référence sont ici, et tests/pour-les-bars-formulaire.spec.mjs les
-  // reprend ; les limites sont celles du serveur). Sur la page, l’espace avant « : », « ; », « ? », « ! » et « » »,
-  // et après « « », est insécable (\u00a0, écrit ainsi pour qu’un éditeur ne l’efface pas) ; dans l’e-mail tout
-  // prêt (sujet, objet, lignes), les espaces sont ordinaires : du texte pour une messagerie.
+  // Tout ce que ce script écrit : les chaînes de référence (tests/pour-les-bars-formulaire.spec.mjs les reprend). Sur la page,
+  // l’espace d’une ponctuation double est insécable (\u00a0) ; dans l’e-mail tout prêt, les espaces sont ordinaires.
   var TEXTES = {
     envoi: "Envoi…",
     resumeUn: "1 information à corriger",
@@ -322,8 +314,7 @@
     try { window.sessionStorage.removeItem(CLE_BROUILLON); } catch (e) { return; }
   }
 
-  // Le brouillon tient-il dans l’onglet ? Non quand le stockage est bloqué (les données des sites refusées) ou absent
-  // (certaines vues web d’applis) : la page ne promet alors pas que le texte survit à un rechargement.
+  // Le brouillon tient-il dans l’onglet ? Non quand le stockage est bloqué ou absent : la page ne promet alors pas qu’il survit.
   function stockageDisponible() {
     try {
       window.sessionStorage.setItem(CLE_BROUILLON + "-essai", "1");
@@ -344,7 +335,20 @@
       c.champ.value = valeurs[c.nom].slice(0, c.max);
       if (c.champ.value.trim()) rempli = true;
     });
+    imprimer();
     return rempli;
+  }
+
+  // ---------- L’enseigne ----------
+  // Le nom du bar s’imprime sur l’enseigne à mesure qu’il est tapé (un long nom rétrécit), et la salle s’allume ; un champ vide
+  // l’éteint. Du texte seulement, rien n’est gardé ni envoyé. Après l’envoi, l’enseigne garde son nom.
+  var enseigne = document.getElementById("enseigne");
+  function imprimer() {
+    var nom = pointsDe(valeurDe(premierChamp)).slice(0, 36).map(texteDe).join("");
+    enseigne.textContent = nom;
+    enseigne.setAttribute("font-size", 112);
+    enseigne.setAttribute("font-size", Math.min(112, 112 * 920 / (enseigne.getComputedTextLength() || 1)));
+    enseigne.closest("div").classList.toggle("est-allumee", nom !== "");
   }
 
   // ---------- La dernière demande partie, gardée dans l’onglet ----------
@@ -439,11 +443,10 @@
     return code >= 0x10000 || code === 0xFE0F || (code >= 0x2190 && code <= 0x2BFF);
   }
 
-  // Ce que le serveur refuse et qu’on ne voit pas, avant de vérifier et d’envoyer : un caractère de contrôle (une
-  // tabulation collée…) devient une espace, une moitié d’émoji perdue « � », un séparateur de ligne ou de
-  // paragraphe un retour à la ligne dans le message et une espace ailleurs, et un caractère de mise en forme
-  // invisible disparaît. Ce qui se voit reste, même si le serveur le refuse : resteRefuse le trouve, et la page le
-  // dit sous le champ. Le message garde ses retours à la ligne, ses émojis composés et ses drapeaux régionaux.
+  // Ce que le serveur refuse et qu’on ne voit pas : un caractère de contrôle (une tabulation collée…) devient une espace, une
+  // moitié d’émoji perdue « � », un séparateur de ligne un retour à la ligne dans le message et une espace ailleurs, un
+  // caractère de mise en forme invisible disparaît. Ce qui se voit reste, même refusé : resteRefuse le trouve, et la page le
+  // dit sous le champ.
   function nettoyer(texte) {
     var points = pointsDe(texte);
     var propre = "";
@@ -734,11 +737,9 @@
 
   var MONTRER_LE_MESSAGE = { "attente-reseau": true, courriel: true, invalide: true, limite: true, expire: true };
 
-  // Le focus ne tombe jamais sur la page : s’il était sur le bouton d’envoi, dans le chemin e-mail ou sur l’action
-  // d’un message, et que cet élément s’efface, il passe à ce qui le remplace (le lien qui ouvre la messagerie quand il
-  // mène, sinon l’action du message, sinon le bouton d’envoi). Sans focus (un navigateur qui ne le donne pas au
-  // bouton cliqué), il y passe aussi quand le bouton d’envoi s’efface. Un focus ailleurs (un champ, Entrée tapée
-  // dedans) reste où il est.
+  // Le focus ne tombe jamais sur la page : si l’élément qui l’a s’efface, il passe à ce qui le remplace (le lien qui ouvre la
+  // messagerie quand il mène, sinon l’action du message, sinon le bouton d’envoi) ; de même sans focus (un navigateur qui ne
+  // le donne pas au bouton cliqué). Un focus ailleurs (un champ, Entrée tapée dedans) reste où il est.
   function garderLeFocus(avant, vue, action, montrer) {
     if (etat === "envoye") return;
     var options = montrer ? { preventScroll: true } : undefined;
@@ -925,6 +926,7 @@
     var c = champDe(event.target);
     if (!c) return; // le piège n’est jamais gardé
     if (c !== laCase) garderBrouillon();
+    if (c === premierChamp) imprimer();
     if (c.champ.getAttribute("aria-invalid") === "true" && !erreurDe(c)) {
       effacerErreur(c);
       retirerDuResume(c);
@@ -966,8 +968,7 @@
 
   window.addEventListener("resize", ajusterTexte);
 
-  // Le presse-papiers refusé (une vue web d’appli, la page qui n’a pas le focus) ou absent : la page le dit, et le
-  // texte reste sélectionné, prêt à copier.
+  // Le presse-papiers refusé ou absent : la page le dit, et le texte reste sélectionné, prêt à copier.
   function copieImpossible() {
     noter({ icone: "courriel", contenu: TEXTES.copieImpossible });
     selectionner();
@@ -998,71 +999,63 @@
   piege.value = "";
   derniereReussite = lirePartie();
   aller("repos", remettre(lireBrouillon()) ? { icone: "brouillon", contenu: TEXTES.brouillon } : null);
-  // pour-les-bars-amorce.js lui a gardé sa place, invisible : il apparaît là, sans rien pousser (sauf si l’amorce
-  // avait rendu la place parce que ce script tardait : il pousse alors ce qui suit). Le chemin e-mail de secours
-  // s’efface (l’amorce l’a déjà fait, sauf dans ce cas).
+  // pour-les-bars-amorce.js lui a gardé sa place, invisible : il apparaît là, sans rien pousser (sauf si l’amorce avait
+  // rendu la place parce que ce script tardait). Le chemin e-mail de secours s’efface.
   form.removeAttribute("data-attente");
   if (secours) secours.hidden = true;
   affiche = horloge.now();
   afficheMur = Date.now();
 })();
 
-/* Ta salle, ce soir (l’ouverture de la page) : 80 places qui se remplissent de 17:00 au coup d’envoi, puis les places
-   gardées libérées à 21:30. Les sièges sont dans le HTML, dans leur état de 21:00, que ce script garde : la salle s’ouvre à
-   21:00 et ne se joue que si on le demande, de 17:00 à 21:30 en 8 s (« Rejouer »), avec sa pause. Il branche aussi les
-   boutons, présents et inactifs dès le HTML : les places sur Baromatch (− et +), l’heure (le curseur) et lecture ou
-   pause. Avec « réduire les animations », « Rejouer » avance d’un moment à l’autre, d’un coup, toutes les 1,6 s.
-   Les chiffres sont ceux de la page Ce soir de la Console de démonstration : à 21:00, 80 places, 35 sur Baromatch,
-   30 gardées, 23 arrivés, 7 encore attendus, 18 sans réservation, 5 encore en ligne. Après le coup d’envoi, plus
-   personne ne réserve, mais la Console compte toujours les places en ligne pas prises : la page aussi. Trois
-   retardataires arrivent avant 21:20 ; à 21:30, une place gardée dont l’arrivée n’est pas validée est libérée et
-   comptée absente, et ne repart pas en ligne. Comme la Console, les mots des chiffres passent au singulier à 0 et 1.
-   Et la lumière du match (.lumiere) : sa force (--h) monte à mesure qu’on descend dans la page. */
+/* Ta salle, ce soir : 80 places (dans le HTML, à 21:00), ou 40, ou 120. « Rejouer la soirée » la remplit de 17:00 à 21:30 en
+   4,8 s, avec sa pause ; avec « réduire les animations », d’un moment à l’autre, toutes les 1,6 s. Les chiffres sont ceux de la
+   Console de démonstration, à la mesure de la salle. Trois retardataires arrivent avant 21:20 ; à 21:30, une place gardée sans
+   arrivée validée est libérée, et ne repart pas en ligne. */
 (function () {
   "use strict";
 
-  var lumiere = document.querySelector(".lumiere");
-  if (lumiere) {
-    var prevu = false;
-    var eclairer = function () {
-      prevu = false;
-      var course = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      lumiere.style.setProperty("--h", (0.45 + 0.55 * Math.min(1, window.scrollY / course)).toFixed(3));
-    };
-    window.addEventListener("scroll", function () {
-      if (prevu) return;
-      prevu = true;
-      window.requestAnimationFrame(eclairer);
-    }, { passive: true });
-    eclairer();
-  }
-
   var figure = document.querySelector(".salle-soir");
   if (!figure) return;
-  var sieges = figure.querySelectorAll(".salle__tables i");
-  if (sieges.length !== 80) return;
+  var salle = figure.querySelector(".salle");
+  var tables = figure.querySelector(".salle__tables");
+  if (tables.children.length !== 20) return;
   var calme = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
-  // L’ordre de la soirée : un tirage fixe (Park-Miller, graine 11), le même qui a écrit les sièges du HTML.
-  var graine = 11;
-  var tirage = [];
-  for (var n = 0; n < 80; n += 1) {
-    graine = (graine * 16807) % 2147483647;
-    tirage.push([graine, n]);
-  }
-  tirage.sort(function (a, b) { return a[0] - b[0]; });
-  var ordre = tirage.map(function (t) { return sieges[t[1]]; });
+  // L’ordre de la soirée, le même que dans le HTML : les tables du milieu d’abord, un groupe par table ([table, combien ils
+  // sont]) ; puis les tabourets restés vides. Une salle de 40 garde les deux rangs du milieu, une de 120 a un rang de plus de
+  // chaque côté.
+  var GROUPES = [[7, 4], [12, 3], [6, 2], [8, 4], [2, 2], [11, 4], [13, 4], [1, 4], [3, 3], [17, 3],
+    [5, 2], [9, 4], [16, 3], [18, 2], [10, 4], [14, 3], [0, 2], [4, 4], [15, 4], [19, 4],
+    [-3, 4], [22, 3], [-4, 2], [21, 4], [-2, 4], [23, 2], [-5, 3], [24, 4], [-1, 4], [20, 3]];
+  var ordre;
+  var capacite;
+  var installer = function (places) {
+    capacite = places;
+    while (tables.children.length * 4 < places) tables.appendChild(tables.firstElementChild.cloneNode(true));
+    while (tables.children.length * 4 > places) tables.removeChild(tables.lastElementChild);
+    salle.setAttribute("data-places", places);
+    ordre = [];
+    [true, false].forEach(function (assis) {
+      GROUPES.forEach(function (g) {
+        var table = tables.children[g[0] + (places - 80) / 8];
+        if (table) [0, 1, 3, 2].forEach(function (place, k) { if (k < g[1] === assis) ordre.push(table.children[place]); });
+      });
+    });
+  };
+  installer(80);
 
-  var CAPACITE = 80;
   var ENVOI = 240; // les minutes depuis 17:00 : 21:00
   var FIN = 270;   // 21:30, l’heure où les places gardées sont libérées
-  var DUREE_MS = 8000;
+  var DUREE_MS = 4800;
+  var CALME = 105; // jusqu’à 18:45, en un cinquième du temps ; la suite, en quatre cinquièmes
   var PAUSE = "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z";
   var LECTURE = "M7 4.5v15l12-7.5z";
+  // En français seulement : la salle de la page en anglais est une image de 21:00, sans boutons.
+  var MOTS = { jouer: "Rejouer la soirée", pause: "Mettre en pause", suite: "Reprendre la soirée" };
   var quota = 35;
   // La salle s’ouvre à 21:00, comme le HTML ; rien ne se joue avant la lecture.
   var minute = ENVOI;
-  var depuisLeDebut = true;    // le premier « Rejouer » (ou la première lecture) repart de 17:00
+  var depuisLeDebut = true;    // le premier « Rejouer » repart de 17:00
 
   var lisse = function (t, a, b) {
     var u = Math.min(1, Math.max(0, (t - a) / (b - a)));
@@ -1077,20 +1070,20 @@
   // Les moments de la soirée : 17:00, 18:00, 19:00, le coup d’envoi, 21:30.
   var MOMENTS = [0, 60, 120, ENVOI, FIN];
 
-  // Le tableau et la salle sont une seule soirée : les volets, la phrase (ses quatre chiffres, son heure) et la première
-  // heure (les places ouvertes) suivent la salle. Un mot qui s’accorde avec son chiffre (data-mot) passe au singulier à
-  // 0 et 1, comme dans la Console.
+  // Les volets, la phrase et la première heure suivent la salle. Un mot qui s’accorde avec son chiffre (data-mot) passe au
+  // singulier à 0 et 1, comme dans la Console.
   var chiffres = figure.querySelectorAll("[data-v]");
   var mots = figure.querySelectorAll("[data-mot]");
-  var volets = figure.querySelectorAll(".volet b");
+  var volets = figure.querySelectorAll(".compte b");
   var lieux = {
-    heure: figure.querySelector(".salle-soir__heure .v21"),
+    heure: figure.querySelector(".salle-soir__heure"),
     quota: figure.querySelector("#salle-quota span"),
     dit: figure.querySelector("[data-quota]"),
     reponse: figure.querySelector("#salle-reponse"),
     jouer: figure.querySelector("#salle-jouer"),
   };
   var icone = lieux.jouer.querySelector("path");
+  var libelle = lieux.jouer.querySelector("span");
 
   var dessiner = function () {
     var ouvert = minute <= ENVOI;
@@ -1101,7 +1094,7 @@
     var arrives = ouvert ? Math.round(lisse(minute, 110, ENVOI) * arrivesFin)
       : arrivesFin + Math.round(Math.min(1, (minute - ENVOI) / 20) * tard);
     var liberes = minute >= FIN ? prisFin - arrivesFin - tard : 0;
-    var sans = Math.round(lisse(minute, 90, ENVOI) * Math.min(18, CAPACITE - quota));
+    var sans = Math.round(lisse(minute, 90, ENVOI) * Math.min(capacite * 0.225, capacite - quota));
     ordre.forEach(function (siege, i) {
       var e;
       if (i < quota) e = i < arrives ? "a" : i < pris - liberes ? "g" : i < pris ? "l" : "e";
@@ -1112,10 +1105,8 @@
     for (var k = 0; k < chiffres.length; k += 1) chiffres[k].textContent = String(valeurs[k]);
     mots[0].textContent = valeurs[1] <= 1 ? "arrivé" : "arrivés";
     mots[1].textContent = valeurs[3] <= 1 ? "attendu" : "attendus";
-    String(valeurs[0] < 10 ? "0" + valeurs[0] : valeurs[0]).split("").forEach(function (c, k) {
-      volets[k].textContent = c;
-      volets[k].setAttribute("data-n", c);
-    });
+    volets[0].textContent = String(Math.floor(valeurs[0] / 10));
+    volets[1].textContent = String(valeurs[0] % 10);
     lieux.heure.textContent = heure(minute);
     if (lieux.quota.textContent !== String(quota)) {
       lieux.quota.textContent = String(quota);
@@ -1127,8 +1118,7 @@
   var lecture = null;
   var bouton = function (enCours) {
     icone.setAttribute("d", enCours ? PAUSE : LECTURE);
-    lieux.jouer.setAttribute("aria-label", enCours ? "Mettre la soirée en pause"
-      : minute > 0 && minute < FIN && !depuisLeDebut ? "Reprendre la soirée" : "Rejouer la soirée");
+    libelle.textContent = enCours ? MOTS.pause : minute > 0 && minute < FIN && !depuisLeDebut ? MOTS.suite : MOTS.jouer;
   };
   var arreter = function () {
     if (!lecture) return;
@@ -1154,11 +1144,13 @@
       lecture.pas = window.setTimeout(suivant, 1600);
       return;
     }
-    var depart = minute;
+    // La part du temps déjà jouée à cette minute, puis la minute à chaque image.
+    var part = minute < CALME ? minute / CALME / 5 : 0.2 + (minute - CALME) / (FIN - CALME) * 0.8;
     var t0 = null;
     var image = function (t) {
       if (t0 === null) t0 = t;
-      minute = Math.min(FIN, Math.round(depart + (t - t0) / DUREE_MS * FIN));
+      var u = Math.min(1, part + (t - t0) / DUREE_MS);
+      minute = Math.round(u < 0.2 ? u * 5 * CALME : CALME + (u - 0.2) / 0.8 * (FIN - CALME));
       dessiner();
       if (minute >= FIN) arreter();
       else lecture.image = window.requestAnimationFrame(image);
@@ -1166,13 +1158,29 @@
     lecture.image = window.requestAnimationFrame(image);
   };
 
-  // Les places sur Baromatch changent la salle, pas l’heure ; le curseur choisit l’heure, et la lecture repart de là.
+  // La taille de la salle, puis les places sur Baromatch (jusqu’aux trois quarts) : la salle change, pas l’heure.
+  var ouvrir = function (places) {
+    quota = Math.max(10, Math.min(capacite * 0.75, places));
+    dessiner();
+    lieux.reponse.textContent = "Les " + (capacite - quota) + " autres restent à toi.";
+    if (!lecture) bouton(false);
+  };
   figure.querySelectorAll("[data-pas]").forEach(function (b) {
+    b.addEventListener("click", function () { ouvrir(quota + Number(b.getAttribute("data-pas"))); });
+  });
+  var tailles = figure.querySelectorAll("[data-taille]");
+  tailles.forEach(function (b) {
     b.addEventListener("click", function () {
-      quota = Math.max(10, Math.min(60, quota + Number(b.getAttribute("data-pas"))));
-      dessiner();
-      lieux.reponse.textContent = "Les " + (CAPACITE - quota) + " autres restent à toi.";
-      if (!lecture) bouton(false);
+      var changer = function () {
+        tailles.forEach(function (t) { t.setAttribute("aria-pressed", t === b); });
+        installer(Number(b.getAttribute("data-taille")));
+        ouvrir(Number(b.getAttribute("data-ouvre")));
+      };
+      if (salle.children.length > 2) return changer();
+      // La même photo, posée une seconde fois (pour-les-bars.css) : demandée au premier toucher, montrée une fois prête.
+      var photo = salle.insertBefore(salle.firstElementChild.cloneNode(true), tables).lastElementChild;
+      photo.loading = "eager";
+      photo.decode().then(changer, changer);
     });
   });
   lieux.jouer.addEventListener("click", function () {
@@ -1182,30 +1190,35 @@
 
   dessiner();
   figure.setAttribute("data-vivant", "");
-  figure.querySelectorAll(".salle-soir__commandes [disabled]").forEach(function (e) { e.disabled = false; });
+  figure.querySelectorAll(".salle-soir__reglages [disabled]").forEach(function (e) { e.disabled = false; });
 })();
 
-/* Les heures du tableau de la soirée et l'affiche de démonstration : posées dans la page ; avec ce script, un « – » jusqu'à
-   ce que l'élément paraisse à l'écran, puis il tombe ou se coche une fois (pour-les-bars.css). */
+/* Les écrans de la porte et de la Console, et l'affiche (<noscript data-ecrans>) : posés 600 px avant l'écran, à leur place gardée. */
 (function () {
   "use strict";
-  var vus = document.querySelectorAll("[data-vu]");
-  if (!vus.length || typeof window.IntersectionObserver !== "function") return;
-  // Les étapes se retournent l’une après l’autre : chacune attend que la précédente ait fini de tomber.
-  var prochain = 0;
-  function poser(el) {
-    var maintenant = Date.now();
-    var quand = Math.max(maintenant, prochain);
-    prochain = quand + 450;
-    window.setTimeout(function () { el.classList.add("est-vu"); }, quand - maintenant);
+  var notes = document.querySelectorAll("noscript[data-ecrans]");
+  if (!notes.length) return;
+  // Une image partie au-dessus de son bouton revient avec lui : la marge de la case la compte (Chrome 141 l’oublie avec « nearest »).
+  document.querySelectorAll(".outil__case").forEach(function (c) {
+    c.addEventListener("change", function () {
+      if (c.getBoundingClientRect().top < parseFloat(getComputedStyle(c).scrollMarginTop)) c.scrollIntoView();
+    });
+  });
+  function poser(note) {
+    if (!note.parentNode) return;
+    note.insertAdjacentHTML("beforebegin", note.textContent);
+    note.parentNode.removeChild(note);
+  }
+  if (typeof window.IntersectionObserver !== "function") {
+    [].forEach.call(notes, poser);
+    return;
   }
   var observateur = new window.IntersectionObserver(function (entrees) {
     entrees.forEach(function (e) {
       if (!e.isIntersecting) return;
-      poser(e.target);
       observateur.unobserve(e.target);
+      poser(e.target.querySelector("noscript[data-ecrans]"));
     });
-  }, { threshold: 0.6 });
-  document.documentElement.setAttribute("data-vu-vivant", "");
-  [].forEach.call(vus, function (v) { observateur.observe(v); });
+  }, { rootMargin: "600px 0px" });
+  [].forEach.call(notes, function (note) { observateur.observe(note.parentNode); });
 })();

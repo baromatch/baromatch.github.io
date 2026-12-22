@@ -22,9 +22,11 @@ import { couperLAPI } from './outils/invitation.mjs';
 // Les surtitres des pages de cette navigation, tels qu’ils sont écrits (la boutique écrit ses pièces par son script).
 const SURTITRES = [
   { chemin: '/', selecteur: '.surtitre', textes: [] },
-  { chemin: '/pour-les-bars.html', selecteur: '.etiquette', textes: ['Pour les bars'] },
+  // Le surtitre de « Pour les bars » est parti (22 décembre 2026) : le menu, juste au-dessus, disait déjà ses mots.
+  { chemin: '/pour-les-bars.html', selecteur: '.etiquette, .surtitre', textes: [] },
+  { chemin: '/a-propos.html', selecteur: '.surtitre', textes: ['À propos de Baromatch'] },
   { chemin: '/boutique.html', selecteur: '.boutique-sur', textes: ['La boutique'] },
-  { chemin: '/boutique.html', selecteur: '#boutique-grille .boutique-produit__type', textes: ['T-shirt', 'Sweat à capuche', 'Casquette brodée', 'Écharpe tricotée', 'Tote bag', 'Lot de 6'] },
+  { chemin: '/boutique.html', selecteur: '#boutique-grille .boutique-produit__type', textes: ['T-shirt en coton bio', 'Sweat à capuche', 'Casquette brodée', 'Écharpe tricotée', 'Tote bag', 'Lot de 6'] },
 ];
 const TITRES_DU_PIED = ['Les matchs', 'Clubs', 'Compétitions', 'Villes', 'Baromatch'];
 
@@ -40,7 +42,9 @@ for (const { chemin } of PAGES_DU_CADRE) {
   test(`${chemin} : aucun texte affiché n’est mis en capitales par le style`, async ({ page }) => {
     await ouvrir(page, chemin);
     const enCapitales = await page.evaluate(() => [...document.querySelectorAll('body *')]
-      .filter((e) => !e.closest('.tablee') && e.checkVisibility({ visibilityProperty: true })
+      // Le bord imprimé d’un sous-bock (.sb__bord, « Baromatch · baromatch.fr ») : un dessin aria-hidden, en capitales
+      // comme sur le carton de l’appli ; aucun lecteur d’écran ne le lit. Hors d’un dessin aria-hidden, il compterait.
+      .filter((e) => !e.closest('.tablee') && !e.closest('svg[aria-hidden="true"] .sb__bord') && e.checkVisibility({ visibilityProperty: true })
         && [...e.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent.trim())
         && getComputedStyle(e).textTransform !== 'none')
       .map((e) => `${e.tagName.toLowerCase()}.${String(e.className).split(' ')[0]} « ${e.textContent.replace(/\s+/g, ' ').trim().slice(0, 40)} » (${getComputedStyle(e).textTransform})`));

@@ -27,6 +27,12 @@ import { construireLeSiteDExemple } from './outils/site-genere.mjs';
 
 const KO = 1024;
 const SEMAINE_PLEINE = path.join(racine, 'tests', 'donnees', 'semaine-pleine.json');
+// Une vraie semaine pour les pages générées (tests/donnees/semaine-reelle.json) : les 261 matchs des listes publiques du
+// lundi 21 décembre 2026, lus à 16 h 30 à Paris. Le scénario inventé n’a que quelques matchs ; en vrai, la page d’une
+// compétition en liste des dizaines, et quatre pages passaient le seuil de 148 Ko en ligne ce jour-là (match 148,6,
+// « Ce soir » 150,1, Ligue 1 155,3, /en/ 156,9 : l’audit technique du 21 décembre, T3).
+const SEMAINE_REELLE = path.join(racine, 'tests', 'donnees', 'semaine-reelle.json');
+const MAINTENANT_REEL = Date.parse('2026-12-21T15:30:00Z');
 // genere : la page vient du scénario inventé (tests/donnees/scenario.json), avec de vrais bars.
 // Mesuré le 19 octobre 2026 (Ko) : accueil 6 requêtes, 162 transférés, JS 12, CSS 48, images 15 ; CGU 4, 142, 0, 48, 0 ;
 // pour les bars 11, 234, 56, 72, 59 ; « Ce soir », match, ville et pages en anglais 6, 144 à 146, 2, 61, 0 ; bar 7,
@@ -179,28 +185,139 @@ const SEMAINE_PLEINE = path.join(racine, 'tests', 'donnees', 'semaine-pleine.jso
 // l’événement « load », mesure 7 requêtes, 167 Ko transférés (173 la semaine pleine), JS 15, CSS 73, l’image fixe 24 ;
 // sous les plafonds du site, 180 Ko et 16 Ko de JS. La scène 3D (accueil-scene.js, 57 Ko, 21 Ko compressés, pour 60 au plus) et l’écran de démonstration
 // (32 Ko) ne partent qu’après : ils ont leur budget à eux (« apres »), et la page s’affiche entière sans eux.
+// 21 décembre 2026, le récit de la soirée (B2) : la scène 3D quitte l’accueil. Après « load » et le premier affichage ne
+// partent que la feuille et le script du récit (accueil-soiree.css et .js, 2 requêtes, 3 Ko de script compressé) ; les écrans
+// de l’appli et les films attendent d’être près de l’écran. « Oui » du propriétaire le même soir (question 2 du verdict) : les
+// images d’après le chargement passent de 33 à 85 Kio, pour les affiches des deux films (sous 30 Ko chacune) et rien d’autre,
+// et les requêtes de 3 à 4 (la feuille, le script, les deux affiches). Le script compte sous « scene », au même plafond.
+// 22 décembre 2026, « Carton, sous la lampe » : le premier écran devient l’affiche de l’image de partage. Deux photos partagées
+// avec les autres pages (la table 4,0 Ko, le carton 7,6 Ko), demandées dès la tête : de 7 à 9 requêtes ; les images tiennent leurs
+// 25 Ko et le tout ses 170 (177). La scène, sa lampe et la chute du sous-bock : le CSS de l’accueil de 74 à 78 Ko.
+// Le même jour, la semaine en affiches sous le premier écran (vote du jury) : la feuille des affiches (deux-encres.css, 5,3 Ko,
+// 1,9 compressés), leur encre (encre.webp, 1,9 Ko) et six dessins (1,6 Ko compressés) : de 9 à 11 requêtes, le CSS de 78 à
+// 87 Ko. Mesuré : 167 Ko transférés pour 170 (149 avant l’affiche et la semaine).
+// 22 décembre 2026, « Pour les bars » et sa jumelle en carton (« Carton, sous la lampe ») : la devanture au premier écran, le grain du
+// papier, le sous-bock du pied, puis la salle et le comptoir, que Chrome demande d’avance : 14 requêtes (9 avant), 223 Ko transférés
+// (180 au plus avant), images 52 Ko (4 au plus avant), JS 68 (la page revient à sa place après un rechargement). Le CSS, lui, descend de
+// 116 à 110 au plus : feuille.css n’est plus chargée, pour-les-bars.css passe de 41,9 à 27 Ko. Le plafond du propriétaire tient : 260 Ko.
+// La même nuit, après deux jurés : l’affiche gratuite en vignette sous le bouton (3 Ko) et la vraie table sous le kit (5 Ko au téléphone)
+// arrivent, le sous-bock du pied (7,6 Ko) attend le défilement : 15 requêtes, le transfert et les images ne montent pas (50 au plus). La
+// salle à trois tailles (40, 80, 120 places) prend la même photo, sans rien demander de plus : CSS 112 au plus.
+// 22 décembre 2026, nuit, l’accueil sur son comptoir (B3, après trois jurés) : la table nette de toute la maison (table.avif, de 4 à
+// 22,4 Ko), le papier de la feuille du bas (grain.svg, 0,4 Ko), et le bulletin imprimé, l’affiche du premier écran, dans
+// accueil-nuit.css ; en échange, le plan pointillé du récit et les insignes cachés de la semaine quittent index.html (de 83,4 à
+// 59 Ko). Calculé, une semaine de 13 matchs : 11 requêtes, 179,6 Ko transférés, JS 11,6, CSS 94,3, images 32,3. Le transfert monte de 170
+// (177 pour la semaine pleine) au plafond du site, 180 ; le CSS de 87 à 95 ; les images de 25 à 33. Rien de plus n’entre sans que
+// quelque chose sorte. Paris en carton (ville.avif, 11,6 Ko) ne vient que si la page défile.
+// La même nuit, après le verdict du jury : la table à 16,2 Ko, l’horloge et un film en moins, « Ton club » en plus (les huit disques du
+// pied redits mot pour mot : 14 Ko de texte, 0,5 Ko une fois compressés) : 171,8 Ko avant « load », JS 12,4. L’intérieur du bar de 21:00
+// (deux cadrages, un seul demandé) ne vient qu’à l’approche de 20:37. Mesuré, la semaine pleine : 176 Ko, CSS 86, images 28 ; les seuils
+// descendent de 95 à 90 et de 33 à 30. Requêtes : 11, ou 12 quand l’icône de l’onglet part avant « load » (selon la machine).
 const PAGES = [
-  { nom: 'accueil', chemin: '/', budget: { requetes: 7, transfere: 170, js: 16, css: 74, images: 25 }, apres: { requetes: 3, scene: 60, images: 33 } },
-  { nom: 'accueil, une semaine pleine (25 matchs)', chemin: '/', semainePleine: true, budget: { requetes: 7, transfere: 177, js: 16, css: 74, images: 25 }, apres: { requetes: 3, scene: 60, images: 33 } },
-  { nom: 'page fixe (CGU)', chemin: '/cgu.html', budget: { requetes: 6, transfere: 143, js: 0, css: 87, images: 0 } },
-  { nom: 'le guide (trouver un bar)', chemin: '/trouver-un-bar-qui-diffuse-le-match.html', budget: { requetes: 6, transfere: 143, js: 0, css: 87, images: 0 } },
-  { nom: 'À propos', chemin: '/a-propos.html', budget: { requetes: 8, transfere: 176, js: 0, css: 99, images: 42 } },
-  { nom: 'Presse et partenariats', chemin: '/presse.html', budget: { requetes: 11, transfere: 226, js: 2, css: 102, images: 96 } },
-  { nom: 'pour les bars', chemin: '/pour-les-bars.html', budget: { requetes: 9, transfere: 180, js: 67, css: 116, images: 4 } },
-  { nom: 'pour les bars, en anglais', chemin: '/en/for-bars/', budget: { requetes: 9, transfere: 180, js: 67, css: 116, images: 4 } },
-  { nom: '« Ce soir »', chemin: '/ce-soir/', genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
-  { nom: 'page de match', chemin: '/matchs/psg-ol-2026-10-25/', genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
-  { nom: 'page d’un club', chemin: '/matchs/club/psg/', genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
-  { nom: 'page d’une compétition', chemin: '/matchs/competition/ligue-1/', genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
-  { nom: 'page d’un club hors de la liste', chemin: '/matchs/club/le-havre/', genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
-  { nom: 'page d’un arrondissement', chemin: '/regarder-le-match/paris/11e/', genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
-  { nom: 'page de ville', chemin: '/regarder-le-match/paris/', genere: true, budget: { requetes: 8, transfere: 150, js: 4, css: 104, images: 4 } },
-  { nom: 'page de bar', chemin: '/bar/le-zinc-des-amis-paris-11/', genere: true, budget: { requetes: 9, transfere: 148, js: 4, css: 104, images: 6 } },
-  { nom: 'page en anglais (Paris)', chemin: '/en/', genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
-  { nom: 'match en anglais', chemin: '/en/matches/psg-barca-2026-10-24/', genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
-  { nom: '« Ton club dans ton agenda »', chemin: '/agenda/', genere: true, budget: { requetes: 8, transfere: 148, js: 4, css: 104, images: 4 } },
-  { nom: 'affiche de la semaine', chemin: '/matchs/affiche/', genere: true, budget: { requetes: 8, transfere: 151, js: 4, css: 122, images: 4 } },
-  { nom: 'affiche d’un bar', chemin: '/bar/le-zinc-des-amis-paris-11/affiche/', genere: true, budget: { requetes: 8, transfere: 151, js: 4, css: 122, images: 4 } },
+  { nom: 'accueil', chemin: '/', budget: { requetes: 12, transfere: 180, js: 16, css: 90, images: 30 }, apres: { requetes: 4, scene: 60, images: 85 } },
+  { nom: 'accueil, une semaine pleine (25 matchs)', chemin: '/', semainePleine: true, budget: { requetes: 12, transfere: 180, js: 16, css: 90, images: 30 }, apres: { requetes: 4, scene: 60, images: 85 } },
+  // 21 décembre 2026 : le pied porte la photo du sous-bock (img/carton/carton.avif, 7,6 Ko), sur chaque page ; le CSS de cette page rend 27 Ko.
+  { nom: 'page fixe (CGU)', chemin: '/cgu.html', budget: { requetes: 6, transfere: 143, js: 0, css: 60, images: 8 } },
+  // 21 décembre 2026, « Carton, sous la lampe » : les quatre petites pages ont leur objet (une photo de 8 à 9 Ko), la table (en petit au
+  // téléphone : table-tel.avif, 8,6 Ko au lieu de 16,2) et deux feuilles de plus (carton.css, documents.css). Mesuré : 9 requêtes, 155 à
+  // 157 Ko, CSS 99, images 17 à 18.
+  { nom: 'le guide (trouver un bar)', chemin: '/trouver-un-bar-qui-diffuse-le-match.html', budget: { requetes: 9, transfere: 159, js: 0, css: 100, images: 19 } },
+  { nom: 'testeurs Android', chemin: '/testeurs-android.html', budget: { requetes: 9, transfere: 159, js: 0, css: 100, images: 19 } },
+  { nom: '« Comment on choisit les bars »', chemin: '/comment-on-choisit-les-bars.html', budget: { requetes: 9, transfere: 159, js: 0, css: 100, images: 19 } },
+  { nom: 'capitaines', chemin: '/capitaines.html', budget: { requetes: 9, transfere: 159, js: 0, css: 100, images: 19 } },
+  // 22 décembre 2026, « Pousse la porte » (deuxième passage) : la page gagne la porte d’un bar en carton, rendue en 3D (quatre images, 47 Ko en
+  // tout ; sans elles, la page pèse moins qu’avant), et carton.css, la feuille commune des pages de carton (19 Ko, 5 compressés). L’image du
+  // premier écran fait 12 Ko ; les trois autres (la façade ouverte, la porte qui s’ouvre, la salle) partent après elle (fetchpriority="low").
+  // Mesuré (Ko) : 11 requêtes, 188 transférés, CSS 98, images 47. Seuils : 11, 190, 99, 48 ; le plafond du site au premier chargement, 200, tient.
+  // 23 décembre 2026, après le premier jury : trois portes nommées, le mot du fondateur en deux tailles, un écran court qui garde le bar grand
+  // (a-propos.css, 21,5 Ko), et carton.css (19,7 Ko) : CSS 100 ; le seuil du CSS passe de 99 à 101. Le reste ne bouge pas.
+  { nom: 'À propos', chemin: '/a-propos.html', budget: { requetes: 11, transfere: 190, js: 0, css: 101, images: 48 } },
+  // 21 décembre 2026, Presse passe sur la table, sous la lampe : la photo du kit (39 Ko), puis les petites photos du fond (le bois, le
+  // sous-bock, les deux cartes : 22 Ko) à la place de feuille.css, de feuille.js et des écrans qui arrivaient trop tôt. Mesuré : 13
+  // requêtes, 206 Ko transférés (226 permis avant), JS 2,3 (« Copier », le film dans sa carte), CSS 104 (carton.css, commune), images 61
+  // (96 permises avant).
+  // Le même soir : un second film dans la page (son affiche et sa vidéo arrivent plus tard, rien ne pèse sur la première ouverture) et le
+  // titre qui s’efface sous la feuille, sans que presse.css grossisse (27,0 Ko). Les feuilles communes ont pris 3,2 Ko (les menus en
+  // anglais, les pages de ville) : CSS mesuré 107,7, le seuil passe de 106 à 109, comme la boutique. Les autres seuils restent.
+  { nom: 'Presse et partenariats', chemin: '/presse.html', budget: { requetes: 13, transfere: 208, js: 3, css: 109, images: 63 } },
+  // 21 décembre 2026, la boutique et l’adresse inconnue passent sous la lampe (carton.css, la table, le sous-bock ; les six pièces en carton
+  // découpé sont des dessins de la page, sans une image de plus) : elles prennent leur ligne ici, au plus juste de la mesure : la boutique
+  // 163 Ko transférés, CSS 108 ; l’adresse inconnue 166, CSS 98, et JS 48 (tablee.js et demande.js, pour les liens /t/ et /d/ qu’elle sert).
+  // 22 décembre 2026, la boutique : 11 demandes. Chrome 141 (celui de GitHub) redemande les fibres du carton (2 Ko) quand un dessin et la
+  // feuille de style s’en servent tous les deux ; en ligne, la seconde vient du cache. Un Chrome plus récent n’en fait que 10.
+  { nom: 'la boutique', chemin: '/boutique.html', budget: { requetes: 11, transfere: 164, js: 29, css: 109, images: 10 } },
+  { nom: 'une adresse inconnue (404.html)', chemin: '/une-adresse-qui-n-existe-pas', budget: { requetes: 12, transfere: 168, js: 48, css: 99, images: 12 } },
+  { nom: 'pour les bars', chemin: '/pour-les-bars.html', budget: { requetes: 15, transfere: 227, js: 68, css: 112, images: 50 } },
+  { nom: 'pour les bars, en anglais', chemin: '/en/for-bars/', budget: { requetes: 15, transfere: 227, js: 68, css: 112, images: 50 } },
+  // 21 décembre 2026, le temps qui reste avant le coup d’envoi (decompte.js, 0,9 Ko, une requête) : sur ces deux pages du scénario, qui
+  // chargent déjà partage.js, plan.css et plan.js ou places.js, la requête de plus fait 9 (mesuré 9) ; un club et un arrondissement restent à 7.
+  // Les lignes « une vraie semaine » gardent leurs seuils (mesuré : match 8 requêtes, 143 Ko ; « Ce soir » 8, 146 ; club 7, 142 ; arrondissement 7, 144).
+  // 21 décembre 2026, deuxième passage : « Ce soir » et la semaine sont mises en scène sur la table (les affiches du soir, leurs
+  // autocollants et leur sous-bock ; sept piles et la petite affiche d’un grand jour) : la photo du bois et celle du carton, partagées avec
+  // toutes les pages mises en scène, carton.css, programme.css, piles.css et soir.css ou semaine.css. Mesuré, ce soir 146 → 160, la
+  // semaine 166 → 164 ; aucun script sur la semaine.
+  { nom: '« Ce soir »', chemin: '/ce-soir/', genere: true, budget: { requetes: 15, transfere: 162, js: 4, css: 117, images: 12 } },
+  // 21 décembre 2026, la page d’un match mise en scène (« Carton, sous la lampe ») : son affiche à deux encres sur la table, le sous-bock du
+  // temps qui reste, la feuille. Quatre feuilles de plus (carton.css, programme.css, deux-encres.css, match.css : 14 Ko compressés) à la place de
+  // regarder.css et de plan.css, l’encre des affiches (2 Ko), le bois à la taille du téléphone (5 Ko), le sous-bock du pied (5 Ko). Un match sans
+  // bar publié tient sous le plafond des pages générées, 160 ; quand des bars l’annoncent, la ville en carton (12 Ko) vient avec leur liste.
+  { nom: 'page de match', chemin: '/matchs/psg-ol-2026-10-25/', genere: true, budget: { requetes: 16, transfere: 174, js: 6, css: 111, images: 26 } },
+  // 22 décembre 2026, les clubs, les compétitions et l’agenda mis en scène (« Carton, sous la lampe ») : mesuré, un club 139 → 182,
+  // la Ligue 1 140 → 184, la Premier League 143 → 186, la Ligue des champions 174 → 213, l’agenda 139 → 179. Ce que toute page mise en
+  // scène charge avant son premier mot pèse déjà 157 Ko : la police (104,5), la photo du comptoir (22,4) et celle du sous-bock (7,6),
+  // les styles communs (22). Ce qui est à ces pages : club.css et l’affiche (8 Ko), leur texte et leurs disques (13 à 18). Le même soir, la
+  // table et le sous-bock du pied à la taille du téléphone (20 Ko de moins) : ces neuf lignes descendent avec eux, le mur d’affiches d’une
+  // compétition compris (un club 161, la Ligue 1 159, la Premier League 161, l’agenda 158) ; la Ligue des champions (161) ne demande plus
+  // le latin étendu : « Slovan Bratislava » s’y écrit sans son « ŠK ».
+  { nom: 'page d’un club', chemin: '/matchs/club/psg/', genere: true, budget: { requetes: 13, transfere: 166, js: 4, css: 121, images: 14 } },
+  { nom: 'page d’une compétition', chemin: '/matchs/competition/ligue-1/', genere: true, budget: { requetes: 13, transfere: 166, js: 4, css: 121, images: 14 } },
+  { nom: 'page d’un club hors de la liste', chemin: '/matchs/club/le-havre/', genere: true, budget: { requetes: 13, transfere: 166, js: 4, css: 121, images: 14 } },
+  // 21 décembre 2026, deuxième passage : Paris est une ville en carton qu’on touche (sa photo, 11,6 Ko ; le zinc, 1,2), un arrondissement tient
+  // sa pièce dans la main (le plateau, 8,3 Ko) ; carton.css, programme.css, ville.css, puis paris.css ou arrondissement.css. Mesuré (Ko) : Paris
+  // 11 requêtes, 159,6 transférés, CSS 104,3, images 13,0 ; le 11e 12 requêtes, 157,6, CSS 105, images 15,0 ; une vraie semaine 11, 154,2. Une
+  // requête de plus pour l’icône du site (favicon.svg, 0,5 Ko) : Chrome la demande après « load », selon la machine (GitHub la compte).
+  { nom: 'page d’un arrondissement', chemin: '/regarder-le-match/paris/11e/', genere: true, budget: { requetes: 13, transfere: 159, js: 4, css: 106, images: 16 } },
+  { nom: 'page de ville', chemin: '/regarder-le-match/paris/', genere: true, budget: { requetes: 12, transfere: 160, js: 4, css: 106, images: 14 } },
+  // 21 décembre 2026, deuxième passage : la page d’un bar est mise en scène (la devanture en carton, 7 Ko en 800 px, son nom
+  // sur l’enseigne, l’affiche du match dans la vitrine ; carton.css, programme.css, deux-encres.css, bar.css).
+  { nom: 'page de bar', chemin: '/bar/le-zinc-des-amis-paris-11/', genere: true, budget: { requetes: 14, transfere: 160, js: 4, css: 110, images: 20 } },
+  // 22 décembre 2026, les pages en anglais mises en scène comme leurs jumelles, au même poids : une vraie semaine, un match 160,7 en anglais
+  // comme en français ; Paris 164,3 (160,9 en français, qui liste moins de jours) ; la Premier League 161,2 et la Ligue des champions 162,1, qui
+  // prennent leur ligne ici (leur police : le cœur seul). Dans le scénario : Paris 160,6 ; un match avec des bars 171,6, car le plan éclairé
+  // charge la photo de Paris (11,6 Ko). Ce que ces pages ont en propre : leur texte, 14 à 20 Ko.
+  { nom: 'page en anglais (Paris)', chemin: '/en/', genere: true, budget: { requetes: 13, transfere: 163, js: 3, css: 109, images: 14 } },
+  { nom: 'match en anglais', chemin: '/en/matches/psg-barca-2026-10-24/', genere: true, budget: { requetes: 15, transfere: 174, js: 5, css: 114, images: 25 } },
+  { nom: '« Ton club dans ton agenda »', chemin: '/agenda/', genere: true, budget: { requetes: 12, transfere: 163, js: 4, css: 121, images: 14 } },
+  // 21 décembre 2026, deuxième passage : les affiches sont posées sur la table (le bois, le carton du pied, carton.css,
+  // programme.css, affiche-table.css) et portent leur bouton « Imprimer » (imprimer.js).
+  { nom: 'affiche de la semaine', chemin: '/matchs/affiche/', genere: true, budget: { requetes: 12, transfere: 160, js: 4, css: 122, images: 12 } },
+  { nom: 'affiche d’un bar', chemin: '/bar/le-zinc-des-amis-paris-11/affiche/', genere: true, budget: { requetes: 12, transfere: 160, js: 4, css: 122, images: 12 } },
+  // La vraie semaine (SEMAINE_REELLE) : la page la plus lourde de chaque sorte. 21 décembre 2026, mesuré (Ko transférés,
+  // mesure d’audience arrêtée), avant → après la police rangée (R-6) et les insignes répétés dessinés une fois (R-1) :
+  // la semaine 178,4 → 166,0, « Ce soir » 150,1 → 149,2, un match 150,7 → 149,7, la Ligue des champions 186,4 → 173,3,
+  // la Premier League 174,6 → 143,0, la Ligue 1 154,7 → 140,0, /en/ 156,4 → 144,9 ; un match en anglais (142,9 →
+  // 142,0), un club (140,2 → 138,9), un arrondissement (140,9 → 139,7) et l’agenda (140,0 → 139,1). Quatre pages restent au-dessus du budget des pages générées (148) : leur
+  // seuil est leur poids de ce jour, pour qu’elles ne grossissent plus. La semaine : ses insignes (un par club, rarement
+  // répétés) ; « Ce soir » et un match : plan.css (les styles de la place gardée, qu’aucun script ne charge) ; la Ligue
+  // des champions : le fichier du latin étendu (27 Ko), chargé pour le seul « Š » de « ŠK Slovan Bratislava ». Les
+  // ramener à 148, ou relever ce budget, revient au maestro et au propriétaire. Le même jour, chaque match montré entre
+  // dans les données structurées des clubs et des compétitions (T-9) : la Ligue des champions 173,6 (seuil 174), la
+  // Premier League 143,3, la Ligue 1 140,2, un club 139,0. Le même soir (B2), le plan d’une page de match est éteint, sans le
+  // script ni les styles de la démo : un match pèse 143 et « Ce soir » 146, ils reviennent au budget commun (148, contre 150
+  // et 149). Restent au-dessus : la semaine et la Ligue des champions.
+  { nom: 'la semaine, une vraie semaine', chemin: '/matchs/', reelle: true, genere: true, budget: { requetes: 13, transfere: 166, js: 4, css: 115, images: 12 } },
+  { nom: '« Ce soir », une vraie semaine', chemin: '/ce-soir/', reelle: true, genere: true, budget: { requetes: 15, transfere: 162, js: 4, css: 117, images: 12 } },
+  { nom: 'page de match, une vraie semaine', chemin: '/matchs/coventry-city-brentford-2026-12-30/', reelle: true, genere: true, budget: { requetes: 14, transfere: 160, js: 6, css: 111, images: 13 } },
+  { nom: 'match en anglais, une vraie semaine', chemin: '/en/matches/coventry-city-brentford-2026-12-30/', reelle: true, genere: true, budget: { requetes: 14, transfere: 163, js: 4, css: 114, images: 13 } },
+  { nom: 'Ligue des champions, une vraie semaine', chemin: '/matchs/competition/ligue-des-champions/', reelle: true, genere: true, budget: { requetes: 13, transfere: 166, js: 4, css: 121, images: 14 } },
+  { nom: 'Premier League, une vraie semaine', chemin: '/matchs/competition/premier-league/', reelle: true, genere: true, budget: { requetes: 13, transfere: 166, js: 4, css: 121, images: 14 } },
+  { nom: 'Ligue 1, une vraie semaine', chemin: '/matchs/competition/ligue-1/', reelle: true, genere: true, budget: { requetes: 13, transfere: 166, js: 4, css: 121, images: 14 } },
+  { nom: 'page d’un club, une vraie semaine', chemin: '/matchs/club/arsenal/', reelle: true, genere: true, budget: { requetes: 13, transfere: 166, js: 4, css: 121, images: 14 } },
+  { nom: 'page en anglais (Paris), une vraie semaine', chemin: '/en/', reelle: true, genere: true, budget: { requetes: 13, transfere: 166, js: 3, css: 109, images: 14 } },
+  { nom: 'Premier League en anglais, une vraie semaine', chemin: '/en/premier-league/', reelle: true, genere: true, budget: { requetes: 13, transfere: 164, js: 4, css: 120, images: 8 } },
+  { nom: 'Ligue des champions en anglais, une vraie semaine', chemin: '/en/champions-league/', reelle: true, genere: true, budget: { requetes: 13, transfere: 165, js: 4, css: 120, images: 8 } },
+  { nom: 'page d’un arrondissement, une vraie semaine', chemin: '/regarder-le-match/paris/11e/', reelle: true, genere: true, budget: { requetes: 13, transfere: 159, js: 4, css: 106, images: 16 } },
+  { nom: '« Ton club dans ton agenda », une vraie semaine', chemin: '/agenda/', reelle: true, genere: true, budget: { requetes: 12, transfere: 163, js: 4, css: 121, images: 14 } },
 ];
 // /mesure.js : 6,7 Ko, 2,6 Ko compressé, une requête.
 const AVEC_LA_MESURE = { requetes: 1, transfere: 3, js: 7 };
@@ -263,38 +380,50 @@ test.beforeAll(async () => {
     sites.at(-1).plein = { dossier: plein };
     await construireLeSiteDExemple(plein, { source: `scenario:${SEMAINE_PLEINE}`, maintenant: Date.parse('2026-10-31T07:00:00Z'), rendu: null, marque });
     sites.at(-1).plein.serveur = await demarrerServeur(await portLibre(), -1, { dossier: plein });
+    // Les pages générées d’une vraie semaine (SEMAINE_REELLE).
+    const reelle = mkdtempSync(path.join(tmpdir(), 'budget-vitesse-'));
+    sites.at(-1).reelle = { dossier: reelle };
+    await construireLeSiteDExemple(reelle, { source: `scenario:${SEMAINE_REELLE}`, maintenant: MAINTENANT_REEL, rendu: null, marque });
+    sites.at(-1).reelle.serveur = await demarrerServeur(await portLibre(), -1, { dossier: reelle });
   }
 });
 // Un même processus de test peut repasser par ce fichier (tests en parallèle : un second lot de ses tests, après un autre
 // fichier) : beforeAll repart alors d’une liste vide, sinon sites[rang] serait encore un serveur arrêté par afterAll
 // (« net::ERR_CONNECTION_REFUSED », vu une fois sous charge).
 test.afterAll(async () => {
-  for (const { dossier, serveur, plein } of sites) {
+  for (const { dossier, serveur, plein, reelle } of sites) {
     await serveur?.arreter();
     rmSync(dossier, { recursive: true, force: true });
-    await plein?.serveur?.arreter();
-    if (plein) rmSync(plein.dossier, { recursive: true, force: true });
+    for (const autre of [plein, reelle].filter(Boolean)) {
+      await autre.serveur?.arreter();
+      rmSync(autre.dossier, { recursive: true, force: true });
+    }
   }
   sites.length = 0;
 });
 
-test('la semaine pleine : le tableau de l’accueil ne porte que trois matchs et sept piles de quatre insignes au plus, quel que soit le nombre de matchs de la semaine', () => {
+test('la semaine pleine : l’accueil ne porte qu’un match en ligne, deux disques et six affiches au plus, quel que soit le nombre de matchs de la semaine ; huit clubs, ceux du pied', () => {
   const accueil = readFileSync(path.join(sites[0].plein.dossier, 'index.html'), 'utf8');
   const bloc = accueil.split('<!-- semaine:debut -->')[1].split('<!-- semaine:fin -->')[0];
-  expect((bloc.match(/<a class="match"/g) ?? []).length).toBe(3);
-  expect((bloc.match(/<span class="sept__jour[ "]/g) ?? []).length).toBe(7);
-  expect((bloc.match(/<use href="#p-[^"]+" x="2"/g) ?? []).length).toBeLessThanOrEqual(7 * 4);
-  // Un seul petit dessin par club (30 px, comme la liste de l’appli), jamais un grand : la page reste légère.
+  expect((bloc.match(/<a class="match"/g) ?? []).length).toBe(1);
+  expect((bloc.match(/<a class="affiche"/g) ?? []).length).toBeLessThanOrEqual(6);
+  // Un seul petit dessin par club du sous-bock (30 px, comme la liste de l’appli), jamais un grand : la page reste légère.
   const symboles = bloc.match(/<symbol id="[dp]-/g) ?? [];
   expect(symboles.filter((s) => s.includes('"d-'))).toHaveLength(0);
-  expect(symboles.length).toBeLessThanOrEqual(12 + 7 * 4);
-  expect(bloc.length, 'octets du bloc').toBeLessThan(75_000);
+  expect(symboles.length).toBeLessThanOrEqual(2);
+  // « Ton club » redit les huit disques du pied, mot pour mot (à leurs identifiants près) : son poids est celui d’une copie.
+  const clubs = bloc.match(/<nav class="clubs"[\s\S]*?<\/nav>/)?.[0] ?? '';
+  const disques = (html) => [...html.matchAll(/<svg class="insigne"[\s\S]*?<\/svg>/g)].map((m) => m[0].replace(/(id="|url\(#)(?:club|pied)-/g, '$1'));
+  expect(disques(clubs)).toHaveLength(8);
+  expect(disques(clubs)).toEqual(disques(accueil.match(/<ul class="pied__clubs">[\s\S]*?<\/ul>/)[0]));
+  expect(bloc.length - clubs.length, 'octets du bloc').toBeLessThan(30_000);
+  expect(gzipSync(accueil, { level: 9 }).length - gzipSync(accueil.replace(clubs, ''), { level: 9 }).length, 'octets de « Ton club », compressé').toBeLessThan(1024);
 });
 
 for (const [rang, { nom, marque, plus }] of MESURES.entries()) {
   for (const page of PAGES) {
     test(`${page.nom}, ${nom} : dans son budget sur un téléphone`, async ({ browser }) => {
-      const origine = (page.semainePleine ? sites[rang].plein : sites[rang]).serveur.adresse;
+      const origine = (page.semainePleine ? sites[rang].plein : page.reelle ? sites[rang].reelle : sites[rang]).serveur.adresse;
       const { ressources: toutes, ratees, scriptsBloquants } = await mesurer(browser, `${origine}${page.chemin}`);
       expect(ratees).toEqual([]);
       // Une page qui a un budget « après le chargement » (l’accueil et sa scène) : le premier chargement d’un côté, la suite
@@ -322,7 +451,8 @@ for (const [rang, { nom, marque, plus }] of MESURES.entries()) {
       const actif = Boolean(marque.mesure.code);
       expect(ressources.filter((r) => new URL(r.adresse).pathname === '/mesure.js')).toHaveLength(actif ? 1 : 0);
       // Une seule police, le cœur, et rien d’un autre site : ni script, ni style, ni police, ni envoi de la mesure d’audience.
-      expect(ressources.filter((r) => r.type === 'font').map((r) => new URL(r.adresse).pathname)).toEqual(POLICES);
+      // (Sauf le fichier du latin étendu, chargé quand un nom de club donné par l’appli en a une lettre : tests/police.spec.mjs.)
+      expect(ressources.filter((r) => r.type === 'font').map((r) => new URL(r.adresse).pathname)).toEqual(page.polices ?? POLICES);
       expect(ressources.filter((r) => new URL(r.adresse).origin !== origine).map((r) => r.adresse)).toEqual([]);
       expect(scriptsBloquants).toEqual([]);
     });
@@ -330,15 +460,26 @@ for (const [rang, { nom, marque, plus }] of MESURES.entries()) {
 }
 
 // La scène 3D de l’accueil ne se demande jamais avec « Réduire les animations », en économie de données ni sans WebGL
-// (la règle écrite du budget de vitesse) : l’image fixe reste, et rien d’autre ne part après « load ».
-for (const [nom, options, avant] of [
-  ['« Réduire les animations »', { reducedMotion: 'reduce' }, null],
-  ['l’économie de données', {}, () => { Object.defineProperty(navigator, 'connection', { value: { saveData: true }, configurable: true }); }],
-  ['un navigateur sans WebGL', {}, () => { delete window.WebGLRenderingContext; delete window.WebGL2RenderingContext; }],
+// (la règle écrite du budget de vitesse). Depuis le 21 décembre 2026, l’accueil n’a plus de scène WebGL : le récit de la
+// soirée est en CSS. Le test garde la même garde, et la serre : la scène n’est jamais demandée, personne ne demande WebGL,
+// le film ne part de lui-même ni avec « Réduire les animations » ni en économie de données (il attend un toucher), et les
+// images fixes restent (la pile de sous-bocks, l’affiche du film). Avec « Réduire les animations », le récit reste immobile.
+for (const [nom, options, avant, { filmSeul, recitVivant }] of [
+  ['« Réduire les animations »', { reducedMotion: 'reduce' }, null, { filmSeul: false, recitVivant: false }],
+  ['l’économie de données', {}, () => { Object.defineProperty(navigator, 'connection', { value: { saveData: true }, configurable: true }); }, { filmSeul: false, recitVivant: true }],
+  ['un navigateur sans WebGL', {}, () => { delete window.WebGLRenderingContext; delete window.WebGL2RenderingContext; }, { filmSeul: true, recitVivant: true }],
 ]) {
   test(`l’accueil avec ${nom} : la scène 3D n’est jamais demandée, l’image fixe reste`, async ({ browser }) => {
     const contexte = await browser.newContext({ viewport: { width: 412, height: 823 }, deviceScaleFactor: 1.75, isMobile: true, hasTouch: true, ...options });
     if (avant) await contexte.addInitScript(avant);
+    await contexte.addInitScript(() => {
+      const dOrigine = HTMLCanvasElement.prototype.getContext;
+      window.__webgl = 0;
+      HTMLCanvasElement.prototype.getContext = function (type, ...reste) {
+        if (/webgl/i.test(String(type))) window.__webgl += 1;
+        return dOrigine.call(this, type, ...reste);
+      };
+    });
     const onglet = await contexte.newPage();
     const demandes = [];
     onglet.on('request', (r) => demandes.push(new URL(r.url()).pathname));
@@ -346,7 +487,30 @@ for (const [nom, options, avant] of [
     await onglet.waitForLoadState('networkidle');
     await onglet.waitForTimeout(1500);
     expect(demandes).not.toContain('/accueil-scene.js');
-    expect(await onglet.evaluate(() => document.documentElement.dataset.scene)).toBe('fixe');
+    // La pile de sous-bocks du premier écran : une image fixe, dessinée dans la page.
+    await expect(onglet.locator('.ici__objet svg').first()).toBeVisible();
+    // Le récit : vivant seulement sans « Réduire les animations ».
+    await expect(onglet.locator('[data-soiree]')).toHaveClass(recitVivant ? /est-vivante/ : /^(?!.*est-vivante)/);
+    // Le film : on descend jusqu’à lui, son affiche se montre ; la vidéo ne part d’elle-même que si rien ne la retient.
+    const films = onglet.locator('figure.film3d');
+    await expect(films).toHaveCount(1);
+    for (const film of await films.all()) {
+      await film.scrollIntoViewIfNeeded();
+      await onglet.waitForTimeout(2500);
+      const affiche = film.locator('img');
+      await expect(affiche).toBeVisible();
+      expect(await affiche.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
+      const cle = await film.getAttribute('data-film');
+      const videos = demandes.filter((chemin) => chemin.startsWith(`/img/film-3d/${cle}`) && /\.(webm|mp4)$/.test(chemin));
+      if (filmSeul) expect(videos.length).toBeGreaterThan(0);
+      else {
+        expect(videos).toEqual([]);
+        await expect(film.locator('[data-film-bouton]')).toBeVisible();
+        await expect(film.locator('[data-film-bouton]')).toHaveText('Lire le film');
+      }
+    }
+    expect(demandes).not.toContain('/accueil-scene.js');
+    expect(await onglet.evaluate(() => window.__webgl)).toBe(0);
     await contexte.close();
   });
 }

@@ -5,9 +5,9 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fabriquerLaPageAgenda } from './agenda.mjs';
-import { fabriquerLesAffiches, lienVersLAffiche, lienVersLAfficheDeLaSemaine } from './affiche.mjs';
+import { CHEMIN_DE_LA_FEUILLE_DU_PATRON, fabriquerLesAffiches, feuilleDuPatronEcrite, lienVersLAffiche, lienVersLAfficheDeLaSemaine } from './affiche.mjs';
 import { fabriquerLesPagesAnglaises, lierLesLangues } from './anglais.mjs';
-import { fabriquerCeSoir } from './ce-soir.mjs';
+import { fabriquerCeSoir, placesEnMots } from './ce-soir.mjs';
 import { chargerLeContenu, RACINE } from './contenu.mjs';
 import { preparer } from './donnees.mjs';
 import { fabriquerLaFeuilleDuPatron } from './feuille-du-patron.mjs';
@@ -35,15 +35,18 @@ export const construireEnMemoire = async ({
   const avecPresse = existsSync(path.join(racine, 'presse.html'));
   const { pages, avertissements } = fabriquerLesPages({
     donnees, contenu, cadre, avecPresse, anciens, images, afficheDuBar: qr ? lienVersLAffiche : null, afficheDeLaSemaine: qr ? lienVersLAfficheDeLaSemaine : null,
+    feuilleDuPatron: feuilleDuPatronEcrite({ qr, marque: contenu.marque }) ? CHEMIN_DE_LA_FEUILLE_DU_PATRON : null,
+    // La page d’un bar dit les places de ses soirées, comme « Ce soir » : elles viennent de la liste brute.
+    placesDe: placesEnMots({ nuits: listes.matchNights, maintenant: donnees.maintenant, marque: contenu.marque, textes: contenu.textes }),
   });
   // « Ce soir » (/ce-soir/) : les places de ses bars viennent de la liste brute des soirées.
   pages.push(fabriquerCeSoir({ donnees, contenu, cadre, avecPresse, pages, nuits: listes.matchNights, images }));
   // « Où regarder les matchs de … » (/matchs/club/…/ et /matchs/competition/…/) : chaque club des compétitions suivies
   // (clubs.mjs, et ceux que l’état garde : anciens) et chaque compétition de la liste (suivre.mjs), leurs matchs à venir
   // et les vrais bars qui les diffusent.
-  pages.push(...fabriquerLesPagesSuivies({ donnees, contenu, cadre, avecPresse, pages, anciens }));
+  pages.push(...fabriquerLesPagesSuivies({ donnees, contenu, cadre, avecPresse, pages, anciens, images }));
   // « Ton club dans ton agenda » (/agenda/) : la page ; ses fichiers d’agenda s’écrivent à côté (construire.mjs).
-  pages.push(fabriquerLaPageAgenda({ donnees, contenu, cadre, avecPresse }));
+  pages.push(fabriquerLaPageAgenda({ donnees, contenu, cadre, avecPresse, images }));
   // Les affiches à imprimer (affiche.mjs), seulement avec l’encodeur des QR codes (qr.mjs) : sinon, aucune.
   pages.push(...fabriquerLesAffiches({ donnees, contenu, cadre, avecPresse, qr, images }));
   // Les pages en anglais (/en/) : des mêmes données, et des pages de matchs ci-dessus (anglais.mjs).

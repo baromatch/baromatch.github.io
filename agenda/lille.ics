@@ -38,11 +38,11 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:cmxeoy1vs00b2qxcbjotigxhz@baromatch.fr
-DTSTAMP:20261208T181600Z
-SEQUENCE:0
+DTSTAMP:20261221T231117Z
+SEQUENCE:1
 DTSTART:20270119T200000Z
 DTEND:20270119T220000Z
-SUMMARY:Lille – ŠK Slovan Bratislava
+SUMMARY:Lille – Slovan Bratislava
 DESCRIPTION:Ligue des champions · LOSC Lille – ŠK Slovan Bratislava\nCo
  up d’envoi mardi 19 janvier à 21:00\, heure de Paris.
 STATUS:CONFIRMED

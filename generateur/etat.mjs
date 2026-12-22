@@ -5,7 +5,7 @@
 // Le plan du site (sitemap.xml) : chaque entrée qui n’est pas une page générée est gardée telle quelle ; les pages
 // générées indexables y sont, avec la date de leur dernier vrai changement.
 // La liste blanche : le générateur n’écrit et n’efface que dans matchs/, regarder-le-match/ et bar/ (des pages, des
-// badges, des images de partage, la story de l’affiche de la semaine : matchs/affiche/story.png et story-apercu.png), et ne touche en dehors qu’à ce-soir/ (sa page et son image), à en/ (les pages en
+// badges, les affiches qu’on partage : partage.jpg, la story de l’affiche de la semaine : matchs/affiche/story.png et story-apercu.png), et ne touche en dehors qu’à ce-soir/ (sa page et son affiche), à en/ (les pages en
 // anglais, rien d’autre) et à sitemap.xml. Tout autre chemin est refusé, avant toute écriture. Les agendas
 // (agenda.mjs) : agenda/ (sa page et l’agenda de chaque club) et le fichier d’agenda de chaque match, à côté de sa page
 // (matchs/<match>/match.ics).
@@ -19,12 +19,18 @@ import { ORIGINE } from './jsonld.mjs';
 export const FICHIER_ETAT = 'regarder-le-match/etat.json';
 export const PLAN = 'sitemap.xml';
 const DOSSIERS = ['matchs', 'regarder-le-match', 'bar', 'en'];
-const PERMIS = /^(?:(?:matchs|regarder-le-match|bar)\/(?:[a-z0-9-]+\/)*(?:index\.html|badge\.svg|partage\.png)|ce-soir\/(?:index\.html|partage\.png)|matchs\/affiche\/story(?:-apercu)?\.png|matchs\/[a-z0-9-]+\/match\.ics|agenda\/(?:index\.html|[a-z0-9-]+\.ics)|en\/(?:[a-z0-9-]+\/)*index\.html)$/;
+const PERMIS = /^(?:(?:matchs|regarder-le-match|bar)\/(?:[a-z0-9-]+\/)*(?:index\.html|badge\.svg|partage\.jpg)|ce-soir\/(?:index\.html|partage\.jpg)|matchs\/affiche\/story(?:-apercu)?\.png|matchs\/[a-z0-9-]+\/match\.ics|agenda\/(?:index\.html|partage\.jpg|[a-z0-9-]+\.ics)|en\/(?:[a-z0-9-]+\/)*index\.html)$/;
 
-export const estPermis = (relatif) => relatif === PLAN || relatif === FICHIER_ETAT || (PERMIS.test(relatif) && !relatif.split('/').includes('..'));
+// L’image qu’on partage était partage.png jusqu’au 21 décembre 2026 : le générateur n’en écrit plus. Une ancienne reste tant que
+// sa page est là (construire.mjs), puis il l’efface avec elle.
+const ANCIEN = /^(?:(?:matchs|regarder-le-match|bar)\/(?:[a-z0-9-]+\/)+|ce-soir\/)partage\.png$/;
 
-const exigerPermis = (relatif) => {
-  if (!estPermis(relatif)) throw new Error(`Chemin refusé (hors de la liste blanche du générateur) : ${relatif}`);
+const sansRetour = (relatif) => !relatif.split('/').includes('..');
+export const estPermis = (relatif) => relatif === PLAN || relatif === FICHIER_ETAT || (PERMIS.test(relatif) && sansRetour(relatif));
+export const estEffacable = (relatif) => estPermis(relatif) || (ANCIEN.test(relatif) && sansRetour(relatif));
+
+const exiger = (permis, relatif) => {
+  if (!permis(relatif)) throw new Error(`Chemin refusé (hors de la liste blanche du générateur) : ${relatif}`);
 };
 
 // « /matchs/psg-ol-2026-10-25/ » → « matchs/psg-ol-2026-10-25/index.html ».
@@ -42,7 +48,7 @@ const memeContenu = (a, b) => a !== null && (a === b || a.replace(/\r\n/g, '\n')
 const memesOctets = (fichier, octets) => existsSync(fichier) && readFileSync(fichier).equals(octets);
 
 export const ecrireUnFichier = (sortie, relatif, contenu) => {
-  exigerPermis(relatif);
+  exiger(estPermis, relatif);
   const fichier = path.join(sortie, relatif);
   if (Buffer.isBuffer(contenu) ? memesOctets(fichier, contenu) : memeContenu(lireSiPresent(fichier), contenu)) return false;
   mkdirSync(path.dirname(fichier), { recursive: true });
@@ -51,7 +57,7 @@ export const ecrireUnFichier = (sortie, relatif, contenu) => {
 };
 
 export const effacerUnFichier = (sortie, relatif) => {
-  exigerPermis(relatif);
+  exiger(estEffacable, relatif);
   const fichier = path.join(sortie, relatif);
   if (!existsSync(fichier)) return;
   rmSync(fichier);
@@ -116,7 +122,7 @@ export const nouvelEtat = (precedent, fichiers, aujourdhui, gardees = [], adress
       pages[f.chemin] = f.entree ?? avant;
       continue;
     }
-    // Une image de partage porte l’empreinte de ce qui la dessine (son SVG et le rendu) : elle n’est refaite que si
+    // Une affiche partagée porte l’empreinte de ce qui la dessine (ses calques et le rendu) : elle n’est refaite que si
     // son dessin change.
     const marque = f.empreinte ?? empreinte(f.contenu);
     pages[f.chemin] = {

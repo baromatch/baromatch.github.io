@@ -12,11 +12,13 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ecrireLesObjets } from './accueil-objets.mjs';
 import { appliquerLEtatDeLAppli, MAGASINS } from './appli.mjs';
 import { DOSSIER_GENERATEUR, RACINE } from './contenu.mjs';
 import { insigne } from './insigne.mjs';
 import { pagesEcritesALaMain } from './mesure.mjs';
 import { echapper as e } from './texte.mjs';
+import { sousBockDeMarque } from './sous-bock.mjs';
 
 const lire = (fichier) => readFileSync(path.join(DOSSIER_GENERATEUR, 'contenu', fichier), 'utf8');
 const lireJson = (fichier) => JSON.parse(lire(fichier));
@@ -43,34 +45,44 @@ export const lireLeCadre = () => {
     clubs: sansNotes(suivre.clubs).map(([cle]) => ({ cle, nom: noms[cle]?.court ?? cle })),
     competitions: sansNotes(suivre.competitions).map(([nom, c]) => ({ cle: c.cle, nom })),
     villes: sansNotes(lireJson('villes.json')).map(([cle, v]) => ({ cle, nom: v.nom })),
+    enAnglais: lireJson('en.json').competitions,
   };
 };
 
-// Un lien du cadre ; celui de la page où l’on est le dit (aria-current).
-// contenu : du HTML déjà échappé.
-const lien = (href, contenu, chemin, classe = '') => `<a${classe ? ` class="${classe}"` : ''} href="${href}"${href === chemin ? ' aria-current="page"' : ''}>${contenu}</a>`;
+// Un lien du cadre ; celui de la page où l’on est le dit (aria-current), et celui qui mène d’une page en anglais à une page
+// en français aussi (hreflang="fr"). contenu : du HTML déjà échappé.
+const lien = (href, contenu, chemin, classe = '', langue = 'fr') => `<a${classe ? ` class="${classe}"` : ''} href="${href}"${href === chemin ? ' aria-current="page"' : ''}${langue === 'en' && !href.startsWith('/en/') ? ' hreflang="fr"' : ''}>${contenu}</a>`;
+
+// Les quatre portes du menu, la première paire puis les deux autres. Une page en anglais a les siennes : quatre pages en
+// anglais (le jury, 22 décembre 2026 : un menu en français y fermait les portes à qui ne le lit pas).
+const PORTES = {
+  fr: (m) => [['/ce-soir/', m.ceSoir], ['/matchs/', m.semaine], ['/pour-les-bars.html', m.bars], ['/a-propos.html', m.aPropos]],
+  en: (m) => [['/en/', m.matchs], ['/en/premier-league/', m.premierLeague], ['/en/champions-league/', m.championsLeague], ['/en/for-bars/', m.bars]],
+};
+const motsDuCadre = (cadre, langue) => (langue === 'en' ? cadre.textes.en : cadre.textes);
 
 // L’en-tête. action : faux (« Pour les bars », les pages légales, la page introuvable, les affiches, les pages en
 // anglais) ou vrai. cible : où mène « Préviens-moi » (la liste d’attente de l’accueil, ou celle de
 // la page quand elle a la sienne). Dans le HTML, « Préviens-moi » vient avant le menu : au téléphone, il est en haut, à
-// côté du logo, et le menu en dessous ; à l’ordinateur, styles.css le met au bout de la ligne. Une page en anglais garde
-// l’en-tête en français, et le dit.
+// côté du logo, et le menu en dessous ; à l’ordinateur, styles.css le met au bout de la ligne. Une page en anglais a son
+// en-tête en anglais : son logo mène à /en/, ses quatre portes à des pages en anglais.
 export const entete = (cadre, { chemin = '', action = false, cible = '/#attente', langue = 'fr' } = {}) => {
-  const m = cadre.textes.menu;
-  const entree = (href, texte) => `<li>${lien(href, e(texte), chemin, 'menu__lien')}</li>`;
-  return `<header class="entete page"${langue === 'en' ? ' lang="fr"' : ''}>
-<a class="entete__logo" href="/" aria-label="Baromatch, accueil">${cadre.logo}</a>${action ? `
+  const mots = motsDuCadre(cadre, langue);
+  const m = mots.menu;
+  const [un, deux, trois, quatre] = PORTES[langue](m).map(([href, texte]) => `<li>${lien(href, e(texte), chemin, 'menu__lien', langue)}</li>`);
+  return `<header class="entete page">
+<a class="entete__logo" href="${langue === 'en' ? '/en/' : '/'}" aria-label="${e(mots.accueil)}">${cadre.logo}</a>${action ? `
 <a class="entete__attente" href="${cible}">${e(cadre.textes.action)}<span class="visuellement-cache">${e(cadre.textes.actionSuite)}</span></a>` : ''}
 <nav class="menu" aria-label="${e(m.nom)}">
 <ul class="menu__liste">
 <li class="menu__groupe">
 <ul class="menu__matchs">
-${entree('/ce-soir/', m.ceSoir)}
-${entree('/matchs/', m.semaine)}
+${un}
+${deux}
 </ul>
 </li>
-${entree('/pour-les-bars.html', m.bars)}
-${entree('/a-propos.html', m.aPropos)}
+${trois}
+${quatre}
 </ul>
 </nav>
 </header>`;
@@ -89,43 +101,58 @@ export const pageDuGenerateurAvecLAction = (chemin, marque) => !chemin.includes(
 // Une page qui a sa propre liste d’attente (une ville) : « Préviens-moi » mène à elle, sur la page.
 export const cibleDeLAction = (contenu) => (/<form\b[^>]*\bid="attente"/.test(contenu) ? '#attente' : '/#attente');
 
+// La phrase de la marque, une phrase par ligne : « Ton match. Ton bar. Ce soir. » → trois lignes, dont aucune ne se coupe.
+const phrases = (texte) => String(texte).match(/[^.!?]+[.!?]*/g)?.map((p) => p.trim()).filter(Boolean) ?? [];
+
 // Le pied de page, de nuit. marque : marque.json (le contact, X, le slogan, l’état de l’appli). avecPresse : la page
-// Presse existe. Sur une page en anglais, le même pied, dit en français (lang="fr"), sous une phrase en anglais.
+// Presse existe. Sur une page en anglais, le même pied, ses mots en anglais, ses pages en anglais d’abord, sous la phrase
+// qui dit que le reste du site est en français.
 // Écrit serré (une balise par ligne, sans retrait, sans classe que styles.css ne lit pas) : il est sur chaque page, et
 // une page de plus de 43 800 octets compressés perd un aller-retour sur un téléphone lent (tests/pour-les-bars.spec.mjs).
-// L’adresse passe à la ligne après « @ » (<wbr>), quand le texte est agrandi.
+// L’adresse passe à la ligne après « @ » (<wbr>), quand le texte est agrandi. La phrase de la marque est écrite une fois,
+// en vrai texte (un <p> de trois <span>, une phrase par ligne), sur le sous-bock : le dessin du carton n’en porte aucune
+// lettre, et il n’y a plus de ligne de phrase à côté. Les listes « Compétitions », « Villes » et « Baromatch » sont des
+// plis (<details>) : fermés au téléphone, ouverts d’office à l’ordinateur (styles.css), au clavier comme à la main.
 export const pied = (cadre, { marque, chemin = '', avecPresse = true, langue = 'fr' } = {}) => {
-  const t = cadre.textes.pied;
-  const m = cadre.textes.menu;
-  const liste = (liens) => `<ul>\n${liens.map(([href, texte]) => `<li>${lien(href, e(texte), chemin)}</li>`).join('\n')}\n</ul>`;
+  const anglais = langue === 'en';
+  const mots = motsDuCadre(cadre, langue);
+  const t = mots.pied;
+  const m = mots.menu;
+  const a = (href, contenu, classe = '') => lien(href, contenu, chemin, classe, langue);
+  const deuxPoints = anglais ? ':' : '\u00A0:';
+  const liste = (liens) => `<ul>\n${liens.map(([href, texte]) => `<li>${a(href, e(texte))}</li>`).join('\n')}\n</ul>`;
   const colonne = (titre, contenu) => `<div>\n<h2>${e(titre)}</h2>\n${contenu}\n</div>`;
   const etat = t.etat[marque.appli?.ouverte ? 'ouverte' : 'fermee'];
   const x = marque.profils?.x;
-  const clubs = `<ul class="pied__clubs">\n${cadre.clubs.map((c) => `<li>${lien(`/matchs/club/${c.cle}/`, `${insigneDuPied(c)}${e(c.nom)}`, chemin, 'pied__club')}</li>`).join('\n')}\n</ul>`;
-  return `<footer class="pied page"${langue === 'en' ? ' lang="fr"' : ''}>${langue === 'en' ? `
-<p class="pied__langue" lang="en">${e(t.langue)}</p>` : ''}
+  const clubs = `<ul class="pied__clubs">\n${cadre.clubs.map((c) => `<li>${a(`/matchs/club/${c.cle}/`, `${insigneDuPied(c)}${e(c.nom)}`, 'pied__club')}</li>`).join('\n')}\n</ul>`;
+  // Un pli : fermé au téléphone (le pied tient sur un écran), ouvert d’office sur un grand écran (styles.css).
+  const pli = (titre, contenu) => `<details class="pied__pli">\n<summary><h2>${e(titre)}</h2></summary>\n${contenu}\n</details>`;
+  return `<footer class="pied page">${anglais ? `
+<p class="pied__langue">${e(t.langue)}</p>` : ''}
 <div class="pied__tete">
-<div>
-<div class="pied__marque">${cadre.verre}<span>${e(marque.nom)}</span></div>
-<p class="pied__slogan">${e(marque.slogan)}</p>${etat ? `
+<div class="pied__signe">
+<div class="pied__sb">
+${sousBockDeMarque('sb-pied', { photo: true })}
+<p class="pied__slogan">${phrases(mots.slogan ?? marque.slogan).map((phrase) => `<span>${e(phrase)}</span>`).join('')}</p>
+</div>${etat ? `
 <p class="pied__etat">${e(etat)}</p>` : ''}
 </div>
 <div class="pied__contact">
 <ul>
-${appliOuverte(marque) ? '' : `<li>${lien('/#attente', e(t.attente), chemin, 'pied__action')}</li>\n`}<li>${lien('/pour-les-bars.html#proposer', e(t.proposer), chemin, 'pied__action')}</li>
-${androidOuvert(marque) ? '' : `<li>${lien('/testeurs-android.html', e(t.testeur), chemin)}</li>\n`}</ul>
-<p>${avecPresse ? lien('/presse.html', e(t.contact), chemin) : e(t.contact)}\u00A0: <a href="mailto:${e(marque.contact)}">${e(marque.contact).replace('@', '@<wbr>')}</a></p>${x ? `
-<p><a href="${e(x)}" rel="me noopener">X\u00A0: @${e(x.replace(/\/+$/, '').split('/').pop())}</a></p>` : ''}
+${appliOuverte(marque) ? '' : `<li>${a(anglais ? '/en/#attente' : '/#attente', e(t.attente), 'pied__action')}</li>\n`}<li>${a(anglais ? '/en/for-bars/#proposer' : '/pour-les-bars.html#proposer', e(t.proposer), 'pied__action')}</li>
+${androidOuvert(marque) ? '' : `<li>${a('/testeurs-android.html', e(t.testeur))}</li>\n`}</ul>
+<p>${avecPresse ? a('/presse.html', e(t.contact)) : e(t.contact)}${deuxPoints} <a href="mailto:${e(marque.contact)}">${e(marque.contact).replace('@', '@<wbr>')}</a></p>${x ? `
+<p><a href="${e(x)}" rel="me noopener">X${deuxPoints} @${e(x.replace(/\/+$/, '').split('/').pop())}</a></p>` : ''}
 </div>
 </div>
 <nav class="pied__plan" aria-label="${e(t.plan)}">
-${colonne(t.matchs, liste([['/ce-soir/', m.ceSoir], ['/matchs/', m.semaine], ['/agenda/', t.agenda]]))}
+${colonne(t.matchs, liste(anglais ? [['/en/', t.paris], ['/en/premier-league/', m.premierLeague], ['/en/champions-league/', m.championsLeague]] : [['/ce-soir/', m.ceSoir], ['/matchs/', m.semaine], ['/agenda/', t.agenda]]))}
 ${colonne(t.clubs, clubs)}
-${colonne(t.competitions, liste(cadre.competitions.map((c) => [`/matchs/competition/${c.cle}/`, c.nom])))}
-${colonne(t.villes, liste([...cadre.villes.map((v) => [`/regarder-le-match/${v.cle}/`, v.nom]), ['/regarder-le-match/', t.toutesLesVilles]]))}
-${colonne(t.baromatch, liste([
-    ['/pour-les-bars.html', m.bars],
-    ['/a-propos.html', m.aPropos],
+${pli(t.competitions, liste(cadre.competitions.map((c) => [`/matchs/competition/${c.cle}/`, (anglais && cadre.enAnglais[c.nom]) || c.nom])))}
+${pli(t.villes, liste([...cadre.villes.map((v) => [`/regarder-le-match/${v.cle}/`, v.nom]), ['/regarder-le-match/', t.toutesLesVilles]]))}
+${pli(t.baromatch, liste([
+    [anglais ? '/en/for-bars/' : '/pour-les-bars.html', m.bars],
+    ['/a-propos.html', anglais ? t.aPropos : m.aPropos],
     ...(avecPresse ? [['/presse.html', t.presse]] : []),
     ['/comment-on-choisit-les-bars.html', t.choisir],
     ['/trouver-un-bar-qui-diffuse-le-match.html', t.guide],
@@ -162,7 +189,7 @@ export const PAGES_DU_CADRE = [
   { fichier: 'capitaines.html', chemin: '/capitaines.html', action: true },
   { fichier: 'boutique.html', chemin: '/boutique.html', action: true },
   // La page des bars en anglais, écrite à la main dans en/ (que le générateur écrit pour le reste) : l’en-tête et le pied en
-  // français, avec leur ligne en anglais (langue: 'en', comme les pages en anglais du générateur).
+  // anglais (langue: 'en', comme les pages en anglais du générateur).
   { fichier: 'en/for-bars/index.html', chemin: '/en/for-bars/', action: false, langue: 'en' },
 ];
 
@@ -226,6 +253,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   try {
     const { etat, changes } = appliquerLEtatDeLAppli({ racine, verifier });
     const changees = ecrireLeCadre({ racine, verifier });
+    // Les objets de l’accueil (generateur/accueil-objets.mjs), entre leurs repères : comptés avec le cadre.
+    changees.push(...ecrireLesObjets({ racine, verifier }).map((f) => `${f} (ses objets)`));
     const appli = etat.ouverte ? `l’appli ${MAGASINS.filter((m) => etat.liens[m.cle]).map((m) => `sur ${m.nom}`).join(' et ')}` : 'l’appli pas encore sur les stores';
     if (verifier && (changes.length || changees.length)) {
       if (changes.length) console.error(`Ces fichiers ne disent pas ce que dit marque.json (${appli}) : ${changes.join(', ')}. Lance « npm run cadre ».`);

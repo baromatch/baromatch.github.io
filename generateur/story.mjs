@@ -4,8 +4,10 @@
 // Dessinée en SVG, comme les images de partage (partage.mjs), avec la police du site (deux réglages de Bricolage
 // Grotesque, generateur/images/polices), puis rendue en PNG par generateur/images/rendu.mjs, que seule l’Action installe :
 // sans lui, ni story ni section sur la page. Deux fichiers à côté de l’affiche : story.png (l’image entière, celle qu’on
-// télécharge) et story-apercu.png (270 × 480, le même dessin, celle que la page montre : elle se charge vite).
-// La nuit, un verre de la marque, la police du site ; l’ambre pour une seule chose, les dates. Ni écusson, ni logo, ni
+// télécharge) et story-apercu.png (540 × 960, le même dessin, celle que la page montre : deux fois les 240 px qu’elle y
+// occupe au plus, nette sur un écran à deux points par pixel ; 270 × 480 avant le 21 décembre 2026, floue).
+// La nuit, un verre de la marque, la police du site, sans ambre : une image qu’un bar publie sous son nom ne porte pas
+// l’action d’un visiteur (21 décembre 2026 : les dates étaient ambre, un halo ambré montait du bas). Ni écusson, ni logo, ni
 // score : les insignes Baromatch des clubs (insigne.mjs), des mots. Rien sur l’alcool, aucun « ! », aucune promesse
 // (« sur Baromatch » ne s’y lit pas : elle va aussi dans des bars qui n’y sont pas).
 // Les 270 px du haut et les 340 px du bas restent vides : Instagram y pose le nom du compte, ses boutons et la réponse.
@@ -14,7 +16,7 @@
 // matchs », avec les dates de ce qu’elle montre ; sinon, « Les matchs de la semaine » et les dates de la semaine de
 // l’affiche. Une heure provisoire n’est pas écrite : « À confirmer ».
 import { identifiantsUniques, insigne } from './insigne.mjs';
-import { ajuster, AMBRE, BLANC, empreinteDuDessin, lesPolices, NUIT, raccourcir, verreDeLaCarte } from './partage.mjs';
+import { ajuster, BLANC, empreinteDuDessin, lesPolices, NUIT, raccourcir, verreDeLaCarte } from './partage.mjs';
 import { echapper as e } from './texte.mjs';
 
 export const LARGEUR_STORY = 1080;
@@ -23,8 +25,8 @@ export const HAUTEUR_STORY = 1920;
 export const ZONE_LIBRE = { haut: 270, bas: 340 };
 export const CHEMIN_DE_LA_STORY = '/matchs/affiche/story.png';
 export const CHEMIN_DE_L_APERCU = '/matchs/affiche/story-apercu.png';
-export const LARGEUR_DE_L_APERCU = 270;
-export const HAUTEUR_DE_L_APERCU = 480;
+export const LARGEUR_DE_L_APERCU = 540;
+export const HAUTEUR_DE_L_APERCU = 960;
 
 // ---------- La mise en page (en unités de l’image, 1080 × 1920) ----------
 
@@ -120,11 +122,11 @@ export const svgDeLaStory = (story, { verre, largeur = LARGEUR_STORY }) => {
   const place = DROITE - GAUCHE;
   const dessins = [];
 
-  // Le titre, sur une ligne, à la plus grande taille qui tient ; puis les dates, en ambre.
+  // Le titre, sur une ligne, à la plus grande taille qui tient ; puis les dates, de la couleur du texte.
   const titre = ajuster(policeTitre, propre(story.titre, policeTitre), { max: TITRE.max, min: TITRE.min, espacement: -0.01, place });
   dessins.push(texte(titre.lignes[0], { x: GAUCHE, y: TITRE.base, police: policeTitre, taille: titre.taille, couleur: BLANC, espacement: -0.01 }));
   const dates = ajuster(policeTexte, propre(story.dates, policeTexte), { max: DATES.taille, min: 32, place });
-  dessins.push(texte(dates.lignes[0], { x: GAUCHE, y: DATES.base, police: policeTexte, taille: dates.taille, couleur: AMBRE }));
+  dessins.push(texte(dates.lignes[0], { x: GAUCHE, y: DATES.base, police: policeTexte, taille: dates.taille, couleur: BLANC }));
 
   // Le panneau de verre, ses jours et ses lignes.
   const parJour = story.jours.map((j) => j.matchs.length);
@@ -167,14 +169,12 @@ export const svgDeLaStory = (story, { verre, largeur = LARGEUR_STORY }) => {
   const corps = identifiantsUniques(insignes.join('\n'));
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${largeur}" height="${hauteur}" viewBox="0 0 ${LARGEUR_STORY} ${HAUTEUR_STORY}">
 <defs>
-<radialGradient id="story-halo-bas" cx="540" cy="1500" r="900" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${AMBRE}" stop-opacity="0.26"/><stop offset="0.5" stop-color="${AMBRE}" stop-opacity="0.07"/><stop offset="1" stop-color="${AMBRE}" stop-opacity="0"/></radialGradient>
 <radialGradient id="story-halo-haut" cx="140" cy="0" r="760" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.09"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
 <linearGradient id="story-verre" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.10"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0.05"/></linearGradient>
 <linearGradient id="story-reflet" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.34"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
 </defs>
 <rect width="${LARGEUR_STORY}" height="${HAUTEUR_STORY}" fill="${NUIT}"/>
 <rect width="${LARGEUR_STORY}" height="${HAUTEUR_STORY}" fill="url(#story-halo-haut)"/>
-<rect width="${LARGEUR_STORY}" height="${HAUTEUR_STORY}" fill="url(#story-halo-bas)"/>
 <rect x="${PANNEAU.x}" y="${HAUT_DU_PANNEAU}" width="${PANNEAU.largeur}" height="${hauteurPanneau}" rx="${PANNEAU.rayon}" fill="url(#story-verre)" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1.5"/>
 <rect x="${PANNEAU.x + PANNEAU.rayon}" y="${HAUT_DU_PANNEAU}" width="${PANNEAU.largeur - 2 * PANNEAU.rayon}" height="1.5" fill="url(#story-reflet)"/>
 ${dessins.join('\n')}

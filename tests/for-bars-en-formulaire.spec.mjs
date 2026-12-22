@@ -65,8 +65,10 @@ const TEXTES = {
   invalide: ['We couldn’t accept some of your details.', 'Send your request by e-mail: everything you wrote is already in it.'],
   tropDEnvois: ['Many requests from this connection.', 'We accept 5 per hour from the same network. Send your request by e-mail, or try again in an hour.'],
 };
-// La capsule ambre est le geste principal ; une capsule de verre, le second choix.
+// The night capsule with the white label is the main gesture (the page's second filled style: amber is only for « Request to join »
+// on the first screen, 21 December 2026); a glass capsule, the second choice.
 const AMBRE = 'rgb(255, 177, 61)';
+const PLEIN = 'rgb(10, 11, 16)';
 const fond = (locator) => locator.evaluate((e) => getComputedStyle(e).backgroundColor);
 const INDICES = {
   '#demande-ville': 'For example “Paris 11e”. Baromatch starts in Paris; elsewhere, write to us anyway.',
@@ -525,7 +527,7 @@ test.describe('the server’s answers', () => {
     for (const valeur of Object.values(SAISIE)) expect(await alerte.textContent()).not.toContain(valeur);
     await expect(page.locator('#demande-courriel')).toBeVisible();
     await expect(page.locator('#demande-courriel-lien')).toHaveAttribute('href', /^mailto:contact@baromatch\.fr\?/);
-    expect(await fond(page.locator('#demande-courriel-lien'))).toBe(AMBRE);
+    expect(await fond(page.locator('#demande-courriel-lien'))).toBe(PLEIN);
     await expect(page.locator('#demande-envoyer')).toBeHidden();
     await expect(page.locator('#demande-courriel-lien')).toBeFocused();
   });
@@ -545,8 +547,9 @@ test.describe('the server’s answers', () => {
     await expect(alerte.locator('.message')).toHaveClass(/message--erreur/);
     await expect(alerte.locator('.message')).not.toHaveClass(/message--bloque/);
     await expect(page.locator('#demande-courriel')).toBeVisible();
-    expect(await fond(page.locator('#demande-courriel-lien'))).toBe(AMBRE);
+    expect(await fond(page.locator('#demande-courriel-lien'))).toBe(PLEIN);
     await expect(page.locator('#demande-envoyer')).toBeVisible();
+    expect(await fond(page.locator('#demande-envoyer'))).not.toBe(PLEIN);
     expect(await fond(page.locator('#demande-envoyer'))).not.toBe(AMBRE);
     await expect(page.locator('#demande-courriel-lien')).toBeFocused();
     await page.clock.runFor(10_000);

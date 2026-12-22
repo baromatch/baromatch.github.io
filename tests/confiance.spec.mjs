@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { racine } from './outils/environnement.mjs';
 import { MOT_DU_FONDATEUR, motPourMot, SIGNATURE_DU_FONDATEUR } from './outils/fondateur.mjs';
-import { liensDuPied, PIED } from './outils/pied.mjs';
+import { liensDuPied, PIED, PIED_EN } from './outils/pied.mjs';
 import { contenuDuScenario, MAINTENANT_DU_SCENARIO, SCENARIO } from './outils/site-genere.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
 
@@ -70,10 +70,16 @@ for (const chemin of [A_PROPOS, CONFIANCE]) {
 test('à propos : ce qu’est Baromatch avec les mots de marque.json, où il en est, et qui le publie', async ({ page }) => {
   await page.goto(A_PROPOS);
   const texte = normaliser(await page.locator('main').textContent());
-  expect(normaliser(await page.locator('.apropos__chapo').textContent())).toBe(normaliser(MARQUE.description));
+  // La description de marque.json, mot pour mot, là où elle sert (22 décembre 2026) : ce que c’est et où en est l’appli sous le
+  // titre, ce qu’on y fait au-dessus de ses écrans. Les deux morceaux recollés sont la description entière, rien de plus.
+  const [quoi, ouEnEst, ...reste] = normaliser(await page.locator('.apropos__chapo').textContent()).match(/[^.]+\./g).map((s) => s.trim());
+  expect(reste).toEqual([]);
+  const faire = normaliser(await page.locator('.apropos__appli .apropos__lead').textContent());
+  expect(`${quoi.slice(0, -1)} : ${faire[0].toLowerCase()}${faire.slice(1)} ${ouEnEst}`).toBe(normaliser(MARQUE.description));
   const titres = (await page.locator('main h2').allTextContents()).map(normaliser);
-  // L’ordre du propriétaire : la grande phrase, pourquoi, les écrans, ce qu’on refuse, le mot du fondateur, Paris, la suite.
-  expect(titres).toEqual(['Pourquoi Baromatch existe', 'Ce que fait l’appli', 'Ce qu’on refuse', 'Le mot du fondateur', 'Où va Baromatch', 'Et maintenant']);
+  // L’ordre du deuxième passage (22 décembre 2026) : la porte s’ouvre, et une personne parle aussitôt, le fondateur ; puis
+  // pourquoi, les écrans, ce qu’on refuse, Paris, la suite.
+  expect(titres).toEqual(['Le mot du fondateur', 'Pourquoi Baromatch existe', 'Ce que fait l’appli', 'Ce qu’on refuse', 'Où va Baromatch', 'Et maintenant']);
   // Le titre dit la phrase, seule ; « À propos de Baromatch » est une ligne à part, au-dessus.
   await expect(page.locator('h1')).toHaveText('Savoir où voir le match avant de sortir, et s’il reste une place.');
   await expect(page.locator('.apropos__ouverture > p.surtitre')).toHaveText('À propos de Baromatch');
@@ -90,12 +96,22 @@ test('à propos : ce qu’est Baromatch avec les mots de marque.json, où il en 
 });
 
 // Ses mots à lui, écrits le 26 octobre 2026 : publiés tels quels, avec la typographie du site (l’apostrophe ’, une
-// espace insécable avant « : » et « ? »), signés, juste après « Ce qu’on refuse », dans l’ordre choisi par le
-// propriétaire.
-test('à propos : le mot du fondateur, mot pour mot, signé, juste après « Ce qu’on refuse »', async ({ page }) => {
+// espace insécable avant « : » et « ? »), signés, sur le papier que la lumière de la porte vient d’étaler : rien entre
+// la porte et lui (la décision du jury, 21 décembre 2026).
+test('à propos : le mot du fondateur, mot pour mot, signé, tout de suite après la porte', async ({ page }) => {
   await page.goto(A_PROPOS);
-  const ids = await page.locator('main h2').evaluateAll((h) => h.map((e) => e.id));
-  expect(ids[ids.indexOf('regles') + 1]).toBe('mot-du-fondateur');
+  await expect(page.locator('main > .porte + .feuille > section:first-child > h2:first-child')).toHaveAttribute('id', 'mot-du-fondateur');
+  // Sa question en grand, la suite dans la police de lecture (23 décembre 2026 : dix lignes serrées et grasses, « les mots qui devraient
+  // me convaincre sont les plus durs à lire ») : 20 sur 30 au téléphone, 24 sur 36 à l’ordinateur.
+  const enGrand = page.locator('.apropos__mot > .manchette');
+  expect(normaliser(await enGrand.textContent())).toBe('Baromatch est né d’une question simple : où voir le match ce soir, et est-ce qu’il reste de la place ?');
+  for (const [largeur, taille, ligne] of [[390, '20px', '30px'], [1440, '24px', '36px']]) {
+    await page.setViewportSize({ width: largeur, height: 900 });
+    expect(await page.locator('.apropos__mot').evaluate((e) => { const s = getComputedStyle(e); return [s.fontSize, s.lineHeight, s.fontStretch]; }), `${largeur} px`).toEqual([taille, ligne, '100%']);
+    expect(await enGrand.evaluate((e) => parseFloat(getComputedStyle(e).fontSize)), `${largeur} px`).toBeGreaterThan(30);
+  }
+  // Une personne, vraie, sans un chiffre.
+  expect(await page.locator('.apropos__citation').textContent()).not.toMatch(/\d/);
   const mot = page.locator('#mot-du-fondateur + figure');
   const cite = await mot.locator('blockquote').textContent();
   expect(motPourMot(cite)).toBe(MOT_DU_FONDATEUR);
@@ -142,19 +158,29 @@ test('à propos : ce qu’on refuse, des phrases déjà publiées, et plus de «
     'Un bar peut partir quand il veut.',
     'Ce site n’affiche ni note ni avis, et Baromatch n’en écrit pas à la place des fans.',
     'Les places de l’appli sont celles que le bar met de côté pour Baromatch. Le reste de la salle est pour ceux qui passent la porte sans avoir réservé.',
-    'Sans l’appli, ils entrent comme d’habitude.',
+    'ceux qui n’ont pas l’appli ou pas de réservation entrent comme d’habitude',
   ]) expect(ailleurs, phrase).toContain(phrase);
 });
 
 // Pourquoi Baromatch existe, sans redire la question du titre : chaque phrase se lit seule. Paris d’abord, sans dire
-// comment un bar nous joint (rien ne prouve le téléphone).
+// comment un bar nous joint (rien ne prouve le téléphone). L’heure qui libère une place est celle que le bar a fixée,
+// jamais celle du fan (21 décembre 2026 : « qu’il a choisie » se lisait des deux façons).
 test('à propos : des phrases qui se lisent seules, et l’arrivée d’un bar sans promesse de moyen', async ({ page }) => {
   await page.goto(A_PROPOS);
+  // La phrase de la porte, là où la porte s’ouvre, une seule fois dans la page. Elle répond au titre (« Savoir où voir le match… et s’il reste
+  // une place ») sans reposer la question : le titre et le fondateur la posent déjà (23 décembre 2026 : trois fois en trois écrans). Sa
+  // première moitié est partie ; ce qu’elle disait reste écrit, dans « Ce que fait l’appli ».
+  expect(normaliser(await page.locator('.porte .porte__phrase').textContent())).toBe('Souvent, on ne le sait qu’en poussant la porte.');
+  const toute = normaliser(await page.locator('main').textContent());
+  expect(toute.split('en poussant la porte').length - 1).toBe(1);
+  expect(toute).not.toContain('Pour voir un match au bar');
+  const appli = normaliser(await page.locator('.apropos__appli').textContent());
+  expect(appli).toContain('trouver un bar qui le diffuse');
+  expect(appli).toContain('pour toi seul ou pour la bande, jusqu’à 8 personnes');
   const pourquoi = (await page.locator('section[aria-labelledby="pourquoi"] p').allTextContents()).map(normaliser);
   expect(pourquoi).toEqual([
-    'Pour voir un match au bar, il faut en trouver un qui le diffuse, et de la place pour toute la bande. Souvent, on ne le sait qu’en poussant la porte.',
     'Avant de sortir, tu sais quels bars passent ton match, combien de places il leur reste, et une place t’attend.',
-    'Il sait à l’avance combien de fans viennent. Une place gardée pour quelqu’un qui ne vient pas est libérée à l’heure qu’il a choisie. Gratuit pendant le lancement, sans engagement.',
+    'Il sait à l’avance combien de fans viennent. Une place gardée pour quelqu’un qui ne vient pas est libérée à l’heure que le bar a fixée. Gratuit pendant le lancement, sans engagement.',
     'Un soir de match se raconte longtemps : chaque soirée validée devient un sous-bock dans ton album, avec le match, le bar et la date.',
   ]);
   const paris = normaliser(await page.locator('#paris ~ .apropos__corps .apropos__lead').textContent());
@@ -164,23 +190,25 @@ test('à propos : des phrases qui se lisent seules, et l’arrivée d’un bar s
   await expect(page.locator('main a[href="/testeurs-android.html"]')).toHaveCount(1);
 });
 
-// Une entrée pour chaque visiteur, dès l’ouverture, qui dit où elle mène ; et en bas, une carte pour chacun, avec ce qui
-// rassure, en une ligne, et le seul bouton ambre de la page, pour les bars.
+// Une entrée pour chaque visiteur, dès l’ouverture, qui dit où elle mène, le bar avec le seul bouton ambre de la page (depuis
+// le 22 décembre 2026, dans le premier écran) ; et en bas, une carte pour chacun, avec ce qui rassure, en une ligne.
 test('à propos : une entrée pour le bar, le fan et la presse, en haut comme en bas', async ({ page }) => {
   await page.goto(A_PROPOS);
-  const entrees = await page.locator('.apropos__entrees a').evaluateAll((a) => a.map((l) => [l.textContent.replace(/[\s\u00a0]+/g, ' ').trim(), l.getAttribute('href')]));
+  const entrees = await page.locator('.apropos__ouverture .apropos__entrees > li').evaluateAll((li) => li.map((l) => [l.textContent.replace(/[\s\u00a0]+/g, ' ').trim(), ...[...l.querySelectorAll('a')].map((a) => a.getAttribute('href'))]));
   expect(entrees).toEqual([
     ['Tu tiens un bar : Proposer mon bar', '/pour-les-bars.html#proposer'],
     ['Tu es fan : Me prévenir', '/#attente'],
     ['Presse ou partenaire : Logos, écrans et contact', '/presse.html'],
   ]);
+  await expect(page.locator('main .scene__bouton')).toHaveCount(1);
+  await expect(page.locator('.apropos__entrees > li:first-child .scene__bouton')).toHaveText('Proposer mon bar');
   const cartes = await page.locator('.apropos__carte').evaluateAll((li) => li.map((c) => ({
     titre: c.querySelector('h3').textContent.trim(),
     bouton: [c.querySelector('.apropos__action a').className, c.querySelector('.apropos__action a').textContent.trim(), c.querySelector('.apropos__action a').getAttribute('href')],
     rassure: c.querySelector('.apropos__rassure').textContent.replace(/[\s\u00a0]+/g, ' ').trim(),
   })));
   expect(cartes.map((c) => [c.titre, ...c.bouton])).toEqual([
-    ['Tu tiens un bar', 'capsule', 'Proposer mon bar', '/pour-les-bars.html#proposer'],
+    ['Tu tiens un bar', 'bouton-encre', 'Proposer mon bar', '/pour-les-bars.html#proposer'],
     ['Tu es fan', 'apropos__bouton', 'Me prévenir', '/#attente'],
     ['Presse, partenaire, club ou ville', 'apropos__bouton', 'Écrire à Baromatch', `mailto:${MARQUE.contact}?subject=Partenariat%20ou%20presse%20%E2%80%93%20Baromatch`],
   ]);
@@ -208,8 +236,10 @@ test('à propos : trois écrans de démonstration, ce qui se passe côté bar, e
   ]);
   expect(normaliser(await page.locator('.apropos__note').textContent())).toBe('Sur ces écrans, les bars, les clubs, les pseudos et les chiffres sont inventés. Les fans ne réservent pas encore : on prépare l’ouverture avec les premiers bars.');
   const bars = normaliser(readFileSync(path.join(racine, 'pour-les-bars.html'), 'utf8').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' '));
-  expect(bars).toContain('À la porte : le pseudo et le nombre de personnes.');
-  expect(bars).toContain('l’Historique fait les comptes : réservations, arrivées, absents');
+  // Les mêmes promesses, dans les mots de « Pour les bars » (récrite le 21 décembre 2026).
+  expect(bars).toContain('Tu vois un pseudo et un nombre de personnes, jamais un e-mail.');
+  expect(bars).toContain('une place dont l’arrivée n’est pas validée est libérée, et l’Historique compte l’absent');
+  expect(bars).toContain('ton Historique ne garde que des totaux');
   expect(bars).toContain('Les fans ne réservent pas encore : on prépare l’ouverture avec les premiers bars.');
 });
 
@@ -281,5 +311,5 @@ test('comment on choisit les bars : datée du 1er novembre 2026, sur la page, da
 test('les pages générées ont le pied de page commun, avec « À propos » et « Comment on choisit les bars »', async () => {
   const { pages } = await construireEnMemoire({ source: `scenario:${SCENARIO}`, maintenant: MAINTENANT_DU_SCENARIO, racine, contenu: contenuDuScenario() });
   expect(pages.length).toBeGreaterThan(0);
-  for (const p of pages.filter((q) => q.chemin.endsWith('/'))) expect(liensDuPied(p.contenu), p.chemin).toEqual(PIED);
+  for (const p of pages.filter((q) => q.chemin.endsWith('/'))) expect(liensDuPied(p.contenu), p.chemin).toEqual(p.langue === 'en' ? PIED_EN : PIED);
 });

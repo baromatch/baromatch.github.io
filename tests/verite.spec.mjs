@@ -27,27 +27,39 @@ test('avant l’ouverture, ni le guide ni les pages générées ne disent aux ba
   expect(TEXTES.match.tuTiensUnBarSuite).toBe('Baromatch cherche ses premiers bars à Paris.');
 });
 
-// De même sur la page presse, que les journalistes citent : « Pour les bars » dit ce qui est vrai avant l’ouverture,
-// avec les mots de la page des bars, et y mène toujours.
+// De même sur la page presse, que les journalistes citent : « Avec qui » (« Pour les bars » jusqu’au 21 décembre 2026) dit ce
+// qui est vrai avant l’ouverture, avec les mots de la page des bars, et y mène toujours.
 test('avant l’ouverture, la page presse ne dit pas que des fans trouvent les bars', async ({ page }) => {
   expect(JSON.parse(lire('marque.json')).appli.ouverte, 'l’appli est ouverte : relire ce que la page presse dit des bars').toBe(false);
   await page.goto('/presse.html');
-  const bars = page.locator('.presse__faits > div').filter({ has: page.locator('dt', { hasText: 'Pour les bars' }) }).locator('dd');
+  const bars = page.locator('.presse__faits > div').filter({ has: page.locator('dt', { hasText: /^Avec qui$/ }) }).locator('dd');
   const texte = normaliser(await bars.textContent());
   expect(texte).toMatch(/^Baromatch cherche ses premiers bars à Paris\. Chaque bar choisit ses matchs et combien de places il ouvre\. /);
   expect(texte).not.toMatch(/trouvent|annoncent|gardées avant l’arrivée/);
   await expect(bars.locator('a')).toHaveAttribute('href', '/pour-les-bars.html');
 });
 
-test('la scène, l’écran de l’appli et le geste de l’accueil disent qu’ils sont des exemples, aux clubs inventés', async ({ page }) => {
+test('le récit, les écrans de l’appli, le film et le geste de l’accueil disent qu’ils sont des exemples, aux clubs inventés', async ({ page }) => {
   await page.goto('/');
-  expect(normaliser(await page.locator('.ici__exemple').textContent())).toBe('Exemple · scène imaginée');
-  expect(normaliser(await page.locator('[data-temps="ville"] .temps__exemple').textContent())).toBe('Exemple · scène imaginée, deux clubs inventés');
-  expect(normaliser(await page.locator('[data-scene-dit]').textContent())).toMatch(/^Exemple, en image : .*Alvène et d’Orvèle, deux clubs inventés/);
-  expect(normaliser(await page.locator('.appli > .exemple').textContent())).toBe('Écran de démonstration');
-  expect(normaliser(await page.locator('[data-temps="place"] .recit__texte').textContent())).toContain('Ici, c’est un exemple.');
-  // (Sans script, comme tout ce fichier : le message du geste tenu, « Place gardée. Exemple : rien n’est réservé. », est
-  // vérifié avec le script dans tests/accueil-nuit.spec.mjs.)
+  // Une étiquette pour la scène inventée (le plan et ses heures), sur la page, une seule fois.
+  expect(normaliser(await page.locator('.soiree__exemple').textContent())).toBe('Exemple · bar et match inventés');
+  expect(await page.locator('.soiree__exemple').count()).toBe(1);
+  // 19:30, la ville qui s’allume est dans la même scène, sous cette étiquette ; sa phrase dit ce que l’appli fait, sans nombre.
+  expect(normaliser(await page.locator('#t-ville ~ .recit__texte').textContent())).toBe('L’appli te montre les bars qui annoncent ton match, près de toi.');
+  // Chaque écran de l’appli, dans son cadre : « Écran de démonstration » sur le bord du cadre.
+  const cadres = await page.locator('.appli > .exemple').allTextContents();
+  expect(cadres.length).toBeGreaterThanOrEqual(3);
+  for (const c of cadres) expect(normaliser(c)).toBe('Écran de démonstration');
+  // Le geste : rien n’est réservé, dit sous le bouton.
+  expect(normaliser(await page.locator('[data-place] .recit__note').textContent())).toBe('Rien n’est réservé.');
+  // Le film de l’accueil, l’album : « Exemple », ses clubs inventés, et le mot « inventés ». (Le sous-bock du soir est sur la page Presse
+  // depuis le 22 décembre 2026 : « Exemple · match inventé », tests/presse.spec.mjs.)
+  await expect(page.locator('[data-film]')).toHaveCount(1);
+  expect((await page.locator('[data-film] figcaption span').allTextContents()).map(normaliser)).toEqual([
+    'Exemple · un album : le dernier sous-bock, Orvèle – Alvène, 8 déc. Matchs inventés.',
+  ]);
+  // (Sans script, comme tout ce fichier : le message du geste tenu, « Voici ton pass. Rien n’est réservé. », est vérifié avec le
+  // script dans tests/accueil-nuit.spec.mjs.)
   // La page de confiance le promet pour chaque capture de l’appli.
   await page.goto(CONFIANCE);
   expect(normaliser(await page.locator('#accord + ul').textContent())).toContain('utilisent des bars, des clubs, des pseudos et des chiffres inventés, et le disent');

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- La page des bars en anglais : la même page, le même formulaire, le même serveur que pour-les-bars.html (tests/for-bars-en.spec.mjs). Le style du premier écran est le sien, plus une règle (sans la salle en 3D), son empreinte est dans la politique. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-CKlhcE//YO9kustiMBlGN0AD6WhU3AuvfV2GIyHZFXU='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
+<!-- La page des bars en anglais : la même page, le même formulaire, le même serveur que pour-les-bars.html (tests/for-bars-en.spec.mjs). Le style du premier écran est le sien, octet pour octet ; son empreinte est dans la politique. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-Xcgok/uGOv1vvpuVPFIsayBVlD6cBRqyeCh9vrfchRA='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>Match nights, your bar on Baromatch — For bars</title>
 <meta name="description" content="Baromatch shows your bar to fans looking for where to watch the match, and holds their places. Free while we launch. Request to join.">
 <meta name="robots" content="max-image-preview:large">
@@ -12,176 +12,110 @@
 <link rel="alternate" hreflang="fr" href="https://baromatch.fr/pour-les-bars.html">
 <link rel="alternate" hreflang="en" href="https://baromatch.fr/en/for-bars/">
 <link rel="alternate" hreflang="x-default" href="https://baromatch.fr/pour-les-bars.html">
-<meta name="theme-color" content="#FAF7F1">
+<meta name="theme-color" content="#0A0B10">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
-<link rel="stylesheet" href="/feuille.css">
+<link rel="stylesheet" href="/carton.css">
 <style>
-.pour-bars { position: relative; }
-.pour-bars p, .pour-bars li, .pour-bars figcaption, .pour-bars summary { text-wrap: pretty; }
-.pour-bars h1, .pour-bars h2, .pour-bars h3 { text-wrap: balance; }
-.pour-bars [id] { scroll-margin-top: 16px; }
+.pour-bars p, .pour-bars li, .pour-bars figcaption { text-wrap: pretty; }
+.pour-bars h2, .pour-bars h3 { text-wrap: balance; }
 :where(main svg:not([class])) { width: 1.25em; height: 1.25em; }
 :where(main img) { height: auto; }
-:where(.marche__etapes, .regard__liste, .moment__liste, .conditions__liste, .kpis, .salle-soir__legende) { padding: 0; list-style: none; }
-.lumiere { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.bloc { padding-top: 48px; padding-bottom: 56px; border-top: 1px solid var(--trait); }
-@media (min-width: 720px) { .bloc { padding-top: 104px; padding-bottom: 112px; } }
-.etiquette { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; color: var(--texte-doux); font-size: 0.8125rem; font-weight: 700; line-height: 1; letter-spacing: 0.08em; }
-.etiquette svg { flex: none; width: 24px; height: 24px; }
-.chapo { max-width: 38rem; margin: 18px 0 0; color: var(--texte-doux); font-size: 1.0625rem; }
-@media (min-width: 720px) { .chapo { font-size: 1.125rem; } }
-.capsule, .pour-bars .panier__envoyer { transition: transform 150ms ease-out, background-color 150ms ease-out; }
-.capsule { gap: 10px; }
-.capsule svg { flex: none; width: 20px; height: 20px; }
-@media (prefers-reduced-motion: no-preference) {
-  .capsule:active, .pour-bars .panier__envoyer:not([aria-disabled="true"]):active:active { transform: scale(0.96); }
-}
-.capsule--verre { background: var(--verre-fort); color: var(--texte); box-shadow: inset 0 0 0 1px var(--verre-bord-fort); }
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin-top: 28px; }
-main figure { position: relative; }
-@media (min-width: 720px) { .ouverture-bars { padding-top: 48px; padding-bottom: 96px; } }
-@media (min-width: 1100px) { .ouverture-bars { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 56px; align-items: center; min-height: 100svh; padding-top: 32px; } }
-@media (min-width: 1100px) { .ouverture-bars__titre { font-size: min(5rem, 6.6vw); } }
-@media (max-width: 359px) { .ouverture-bars__titre { font-size: clamp(2rem, 13.4vw, 5.5rem); } }
-@media (min-width: 720px) { .ouverture-bars__texte { font-size: 1.25rem; } }
 .insecable { white-space: nowrap; }
-@media (min-width: 960px) { .contact { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; align-items: start; } }
-.carte-formulaire { container-type: inline-size; margin-top: 36px; padding: 8px 20px 24px; border-radius: 28px; background: #12141B; box-shadow: inset 0 0 0 1px var(--verre-bord), var(--verre-reflet); }
-@media (min-width: 720px) { .carte-formulaire { padding: 16px 32px 32px; } }
-@media (min-width: 960px) { .carte-formulaire { margin-top: 0; } }
-.formulaire__ailleurs { margin: 16px 0 0; color: var(--texte-discret); font-size: 0.9375rem; }
-.formulaire__ailleurs a { padding: 13px 0; color: var(--texte-doux); }
-.formulaire .panier__champ { border-color: rgba(255, 255, 255, 0.34); }
-.formulaire__confidentialite { margin: 0 0 0 40px; font-size: 0.9375rem; }
-.formulaire__confidentialite a { display: inline-flex; align-items: center; min-height: 44px; color: var(--texte-doux); }
+.bandeau:not(.est-la) { display: none; }
+.pour-bars .feuille:not(.carte-formulaire) { margin-block: 0; }
+.pour-bars[data-attente] > :not(.scene, .contact), .devanture--nuit :is(.devanture__allumee, text) { opacity: 0; }
+.heures { padding: 0; list-style: none; }
+.pour-bars .nappe { background-image: none; }
+.pour-bars :is(.scene, .nappe, .contact) { --texte: #F7F7F9; --texte-doux: rgba(247, 247, 249, 0.84); --focus: var(--ambre); color-scheme: dark; color: var(--texte); }
+.pour-bars :is(.scene, .nappe, .contact) a:not(.capsule) { color: inherit; }
+.pour-bars :is(.nappe__titre, .chap h2, .manchette) { font-size: calc(min(9vw, 4.25rem, 5vw + 1rem) + (1rem - 16px)); font-stretch: 100%; font-variation-settings: "opsz" 72; line-height: 0.98; letter-spacing: -0.035em; }
+.chapo { max-width: 34rem; margin: 14px 0 0; font-size: 1.0625rem; line-height: 1.45; }
+.pour-bars .scene__fixe { display: block; padding-bottom: 20px; background: var(--nuit); animation: none; }
+.pour-bars .scene__fixe::after { content: none; }
+.ouverture-bars__titre { margin: 8px 0 0; font-size: calc(19cqi + (1rem - 16px) * 2.7); line-height: 0.88; letter-spacing: -0.03em; }
+.ouverture-bars__titre span + span { font-size: 0.68em; letter-spacing: -0.015em; }
+:lang(en) .ouverture-bars__titre span:first-child { font-size: 0.7em; letter-spacing: -0.015em; }
+:lang(en) .ouverture-bars__titre span + span { font-size: 1em; letter-spacing: inherit; }
+.devanture { position: relative; isolation: isolate; width: auto; height: min(clamp(9.5rem, calc(100svh - 33rem), 22rem), 85vw); aspect-ratio: 1200 / 1020; margin: 8px 50% 0; transform: translateX(-50%); }
+:lang(en) .devanture { height: min(clamp(9.5rem, calc(100svh - 34rem), 22rem), 85vw); }
+.devanture :is(img, svg) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 0 50%; }
+.devanture svg { mix-blend-mode: multiply; }
+.devanture text { fill: #14151F; font-weight: 800; font-stretch: 82%; font-variation-settings: "opsz" 96; letter-spacing: -0.02em; text-anchor: middle; }
+.ouverture-bars__valeur { margin: 6px 0 0; font-size: calc(min(1.375rem, 5.2vw) + (1rem - 16px)); font-weight: 800; font-stretch: 88%; font-variation-settings: "opsz" 96; line-height: 1.12; letter-spacing: -0.02em; }
+.ouverture-bars__texte { max-width: 34rem; margin: 8px 0 0; color: var(--texte-doux); font-size: 1.0625rem; line-height: 1.36; }
+.actions { margin-top: 14px; }
+.capsule { gap: 10px; min-height: 54px; padding: 10px 30px; font-size: 1.125rem; font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; text-align: center; }
+.capsule svg { flex: none; width: 20px; height: 20px; }
+.ouverture-bars__affiche { display: flex; align-items: center; gap: 10px; width: fit-content; min-height: 44px; margin-top: 8px; font-size: 0.9375rem; font-weight: 650; font-stretch: 90%; line-height: 1.25; text-underline-offset: 0.2em; }
+.ouverture-bars__affiche picture { flex: none; }
+.ouverture-bars__affiche img { display: block; width: 30px; }
+.ouverture-bars__confiance { display: grid; gap: 3px; margin: 8px 0 0; padding: 0; list-style: none; font-size: 0.9375rem; font-weight: 700; font-stretch: 88%; line-height: 1.35; }
+.ouverture-bars__confiance li { display: flex; gap: 8px; }
+.ouverture-bars__confiance li::before { content: "✓"; content: "✓" / ""; flex: none; }
+.ouverture-bars__confiance small { display: block; max-width: 24rem; color: var(--texte-doux); font-size: 0.875rem; font-weight: 400; font-stretch: 100%; line-height: 1.36; }
+.ouverture-bars__promesse > :is(.ouverture-bars__etat, .ouverture-bars__question, .ouverture-bars__langue) { max-width: 34rem; margin: 10px 0 0; color: var(--texte-doux); font-size: 0.875rem; line-height: 1.4; }
+.ouverture-bars__promesse .ouverture-bars__question { margin: 0 0 -10px; }
+.ouverture-bars__confiance small span, .ouverture-bars__langue span, .ouverture-bars__promesse p a { display: inline-block; }
+.ouverture-bars__promesse p a { padding: 12px 0; text-underline-offset: 0.2em; }
+@media (max-width: 23.3em) { .ouverture-bars__confiance { font-stretch: 83%; } }
+/* Sous les barres du navigateur, au téléphone : le bouton, l’affiche et le prix jusqu’au bout, tous dans l’écran ; l’explication les suit. */
+@media (max-width: 30em) and (max-height: 47em) { .ouverture-bars__promesse { display: flex; flex-direction: column; align-items: flex-start; } .ouverture-bars__promesse > p:not(.ouverture-bars__valeur) { order: 1; } .pour-bars .ouverture-bars .devanture { height: min(max(9.5rem, 100svh - 28.6rem), 85vw); } }
+@media (min-width: 960px) {
+  .ouverture-bars .scene__fixe { display: grid; min-height: 0; }
+  .ouverture-bars__grille { position: relative; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); column-gap: 24px; }
+  .ouverture-bars .titre { align-self: end; }
+  .ouverture-bars__promesse { grid-area: 2 / 1; padding-right: 32px; }
+  /* La maquette entière : son toit finit à 93,75 % de la photo, donc à 48 px du bord droit de la fenêtre. */
+  .ouverture-bars .devanture { --l: min(50vw / 0.9375, 1000px, 118svh); z-index: -1; grid-area: 1 / 2 / span 2; place-self: start; width: var(--l); height: calc(var(--l) * 0.85); aspect-ratio: auto; margin: 16px 0 -20px -60px; transform: none; }
+  .ouverture-bars__valeur { margin-top: 24px; font-size: 1.625rem; }
+  .ouverture-bars__texte { max-width: 30rem; margin-top: 10px; font-size: 1.1875rem; line-height: 1.42; }
+  .actions { margin-top: 22px; }
+  .ouverture-bars__affiche { margin-top: 12px; font-size: 1.0625rem; }
+  .ouverture-bars__confiance { gap: 6px; margin-top: 18px; font-size: 1.0625rem; }
+  .ouverture-bars__confiance small { max-width: none; }
+  .pour-bars .veillee { padding-top: 104px; }
+}
+.contact { position: relative; scroll-margin-top: -4px; padding: 56px 0 72px; background: var(--nuit); }
+.contact .devanture { --texte: var(--nuit); }
+.carte-formulaire { --texte: var(--nuit); --texte-doux: #3D404D; --texte-discret: #5C5F6B; --focus: var(--nuit); position: relative; z-index: 1; container-type: inline-size; margin: -9.5rem calc(5px - var(--gouttiere)) 0; width: auto; padding: 14px 18px 26px; color-scheme: light; }
+@media (min-width: 720px) { .contact { padding: 88px 0 104px; } .carte-formulaire { padding: 20px 36px 36px; } }
+@media (min-width: 960px) {
+  .contact__grille { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); grid-template-rows: auto 1fr; column-gap: 56px; }
+  .contact .devanture { grid-area: 2 / 1; align-self: start; width: calc(100% + 5vw); height: auto; max-width: none; margin: 18px 0 0 -4vw; transform: none; }
+  .carte-formulaire { grid-area: 1 / 2 / span 2; align-self: start; margin: 0; }
+}
 .formulaire__grille { display: grid; column-gap: 16px; }
-@container (min-width: 520px) { .formulaire__grille { grid-template-columns: repeat(2, minmax(0, 1fr)); } .champ--large { grid-column: 1 / -1; } }
+@container (min-width: 520px) { .formulaire__grille { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .champ { min-width: 0; }
-textarea.panier__champ { height: auto; min-height: 100px; padding: 13px 16px; line-height: 1.45; resize: vertical; }
+.formulaire .panier__etiquette { margin: 18px 0 7px; font-size: 1.0625rem; font-weight: 750; }
+.formulaire .panier__champ { height: 58px; border: 1.5px solid var(--champ-bord); border-radius: 4px; background: var(--carte) padding-box; font-size: 1.125rem; }
 .champ__indice { margin: 8px 0 0; color: var(--texte-discret); font-size: 0.875rem; line-height: 1.4; }
 .formulaire .panier__accord { align-items: center; gap: 12px; min-height: 44px; margin: 22px 0 0; }
-.formulaire .panier__accord input { width: 28px; height: 28px; margin: 0; }
+.formulaire .panier__accord input { width: 28px; height: 28px; margin: 0; accent-color: var(--texte); }
 .formulaire .panier__accord span { padding-block: 6px; }
+.formulaire__confidentialite { margin: 0 0 0 40px; font-size: 0.9375rem; }
+.formulaire__confidentialite a { display: inline-flex; align-items: center; min-height: 44px; }
 .formulaire__piege { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-.formulaire .panier__envoyer { margin-top: 20px; }
+:where(.carte-formulaire) :is(.capsule, .panier__envoyer):not(.capsule--verre) { min-height: 54px; background: var(--nuit); color: #F7F7F9; }
+.formulaire .panier__envoyer { margin-top: 20px; font-size: 1.125rem; font-weight: 800; }
 .formulaire .panier__envoyer[hidden] { display: none; }
 .formulaire[data-attente] { visibility: hidden; }
 .panier__envoyer svg { display: none; flex: none; width: 24px; height: 24px; }
+.formulaire__ailleurs { margin: 16px 0 0; color: var(--texte-discret); font-size: 0.9375rem; }
+.formulaire__ailleurs a { padding: 13px 0; color: var(--texte-doux); }
 .sans-js { padding-top: 16px; }
 .sans-js .sans-js__titre { margin: 0; color: var(--texte); font-size: 1.375rem; font-weight: 800; line-height: 1.2; }
 .sans-js p { margin: 10px 0 0; color: var(--texte-doux); }
 .sans-js ul { margin: 8px 0 0; padding-left: 1.2em; color: var(--texte-doux); }
 .sans-js li { margin: 4px 0; }
 .sans-js .capsule { margin-top: 20px; }
-@media (min-width: 960px) { .questions { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 64px; align-items: start; } .questions__entete { position: sticky; top: 32px; } }
-.questions__liste { margin-top: 28px; border-top: 1px solid var(--trait); }
-@media (min-width: 960px) { .questions__liste { margin-top: 0; } }
-.questions details { border-bottom: 1px solid var(--trait); }
-.questions summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 60px; padding: 14px 0; font-size: 1.0625rem; font-weight: 700; line-height: 1.3; list-style: none; cursor: pointer; transition: color 150ms ease-out; }
-@media (min-width: 720px) { .questions summary { font-size: 1.125rem; } }
-.questions summary::-webkit-details-marker { display: none; }
-.questions summary svg { flex: none; width: 20px; height: 20px; color: var(--texte-doux); transition: transform 200ms var(--sortie-douce); }
-.questions details[open] summary svg { transform: rotate(45deg); }
-.questions details p { max-width: 40rem; margin: -2px 0 20px; color: var(--texte-doux); }
-@media (prefers-reduced-motion: reduce) {
-  .capsule, .pour-bars .panier__envoyer { transition: none; }
-  .questions summary, .questions summary svg { transition: none; }
-}
-.jour .pour-bars { --ombre-scene: 0 8px 24px rgba(10, 11, 16, 0.26); }
-.jour .carte-formulaire { background: var(--carte); box-shadow: inset 0 0 0 1px var(--verre-bord), var(--ombre-carte); }
-.jour .formulaire .panier__champ { border-color: var(--champ-bord); background: var(--carte) padding-box; }
-.jour .formulaire .panier__accord input { accent-color: var(--texte); }
-.jour #pb-verre stop { stop-color: #0A0B10; }
-.ouverture-bars { padding-top: 12px; padding-bottom: 40px; }
-@media (min-width: 720px) { .ouverture-bars { padding-top: 40px; padding-bottom: 72px; } }
-@media (min-width: 960px) {
-  .ouverture-bars { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 48px; row-gap: 0; align-items: start; align-content: start; }
-  .ouverture-bars__texte-bloc { display: contents; }
-  .ouverture-bars .etiquette, .ouverture-bars__titre { grid-column: 1 / -1; }
-  .ouverture-bars .ouverture-bars__titre { margin-bottom: 24px; }
-  .ouverture-bars__promesse { grid-column: 1; grid-row: 3; }
-  .ouverture-bars .tableau--bars { grid-column: 2; grid-row: 3; margin: 0; }
-}
-.ouverture-bars__titre { margin: 0; font-weight: 800; font-stretch: 88%; font-variation-settings: "opsz" 96; font-size: min(12vw, 5rem); line-height: 0.98; letter-spacing: -0.02em; }
-@media (min-width: 720px) { .ouverture-bars__titre { font-size: min(5rem, 8vw); } }
-.ouverture-bars__titre span { display: block; }
-.ouverture-bars__valeur { max-width: 36rem; margin: 14px 0 0; font-size: 1.375rem; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; }
-.ouverture-bars__texte { max-width: 36rem; margin: 8px 0 0; color: var(--texte-doux); font-size: 1.0625rem; }
-.ouverture-bars .actions { margin-top: 16px; }
-.lien-affiche { display: inline-flex; align-items: center; min-height: 44px; color: var(--texte); font-weight: 650; text-decoration: underline; text-decoration-color: rgba(10, 11, 16, 0.4); text-underline-offset: 0.2em; }
-.ouverture-bars__confiance { display: grid; gap: 2px; max-width: 36rem; margin: 6px 0 0; padding: 0; list-style: none; }
-.ouverture-bars__confiance li { display: flex; gap: 8px; align-items: baseline; color: var(--texte); font-size: 0.9375rem; font-weight: 700; line-height: 1.35; }
-.ouverture-bars__confiance li::before { content: "✓"; flex: none; color: var(--texte-discret); }
-.ouverture-bars__delai { max-width: 36rem; margin: 10px 0 0; color: var(--texte); font-size: 0.8125rem; line-height: 1.4; }
-.ouverture-bars__confiance .ouverture-bars__delai { margin: 0; font-size: 0.9375rem; }
-.ouverture-bars__etat { max-width: 36rem; margin: 10px 0 0; color: var(--texte-doux); font-size: 0.9375rem; line-height: 1.5; }
-.ouverture-bars__etat strong { color: var(--texte); font-weight: 700; }
-.tableau--bars { margin: 28px 0 0; }
-.tableau--bars .tableau__tete { align-items: center; }
-.veillee__exemple { display: inline-flex; align-items: center; min-height: 22px; margin-right: 6px; padding: 0 9px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4); color: var(--texte); font-size: 0.75rem; font-weight: 700; }
-.veillee { position: relative; display: grid; gap: 10px; padding-top: 14px; container-type: inline-size; }
-.veillee__chiffre { display: flex; align-items: center; gap: 14px; }
-.veillee__chiffre .tableau__heure { flex: none; width: 5.9rem; }
-.veillee__chiffre .volets { --l: 2.6rem; --jeu: 6px; padding: 0; }
-.veillee__dit { margin: 0; font-variant-numeric: tabular-nums; color: var(--texte-doux); font-size: 0.9375rem; line-height: 1.35; }
-.veillee__dit strong { color: var(--texte); font-weight: 750; }
-.etapes { display: grid; margin: 0; padding: 0; list-style: none; }
-.etape { display: grid; grid-template-columns: 5.4rem minmax(0, 1fr); gap: 12px; align-items: center; padding: 7px 0; border-top: 1px solid var(--trait); }
-.etape p { margin: 0; color: var(--texte-doux); font-size: 0.875rem; line-height: 1.35; }
-.etape__heure { display: flex; align-items: center; gap: 2px; }
-.mini { position: relative; display: grid; place-items: center; width: 1.05em; height: 1.45em; border-radius: 3px; background: linear-gradient(180deg, #2C2F3B calc(50% - 0.5px), #040508 calc(50% - 0.5px) calc(50% + 0.5px), #15171E calc(50% + 0.5px)); color: var(--encre-volet); font-size: 1rem; font-weight: 720; font-stretch: 80%; font-variant-numeric: tabular-nums; line-height: 1; perspective: 3rem; }
-.mini--points { width: 0.4em; background: none; }
-.mini b { display: block; font-weight: inherit; transform-origin: 50% 0; }
-.mini::before { content: "–"; position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; }
-.mini:nth-child(2) { --t: 90ms; } .mini:nth-child(4) { --t: 180ms; } .mini:nth-child(5) { --t: 270ms; }
-.veillee__salle{min-width:0;margin:0}
-.veillee__comptoir { margin: 0; }
-.veillee__comptoir svg { display: block; width: 100%; height: 100%; }
-.veillee__note { margin: 6px 0 0; font-size: 0.8125rem; }
-.salle-soir__commandes{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 0}
-.pas, .lecture{display:inline-flex;flex-wrap:wrap;max-width:100%;align-items:center;gap:10px}
-.pas{padding:4px 14px 4px 4px}
-.pas__nom{font-size:.8125rem;line-height:1.15}
-.pas__bouton, .lecture__bouton{display:grid;place-items:center;width:44px;height:44px}
-.pas__valeur{min-width:2.4ch;text-align:center;font-size:1.5rem;font-weight:800}
-.lecture__bouton svg{width:18px;height:18px}
-.salle-soir__legende{display:flex;flex-wrap:wrap;gap:4px 10px;margin:10px 0 0;font-size:0.75rem}
-.salle-soir__legende li{display:inline-flex;align-items:center;gap:6px}
-.salle-soir__legende i{width:12px;height:12px}
-@container (max-width: 18rem) { .veillee__chiffre { flex-wrap: wrap; } .etape { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
-@media (max-width: 959px) {
-  .tableau--bars { padding-bottom: 14px; }
-  .veillee__comptoir { position: absolute; z-index: -1; inset: 8px -6px 0; opacity: 0.2; }
-}
-@media (min-width: 960px) {
-  .tableau--bars { padding: 14px 0 14px; container: tableau / inline-size; }
-  .tableau--bars .tableau__tete { margin: 0 24px; }
-  .veillee { grid-template-columns: minmax(0, 1fr) minmax(0, 0.72fr); gap: 0 24px; margin: 0 24px; }
-  .veillee__comptoir { grid-column: 2; grid-row: 1 / span 2; overflow: hidden; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); }
-  .veillee__note, .salle-soir__legende { margin: 6px 24px 0; }
-  .salle-soir .veillee__chiffre { grid-column: 1 / -1; padding-bottom: 12px; }
-  .veillee__salle { grid-column: 2; grid-row: 2; }
-  .veillee__salle .salle { height: 176px; margin: 0; }
-  @container tableau (min-width: 34rem) { .pas__nom { display: none; } }
-  @container tableau (max-width: 34rem) { .veillee { grid-template-columns: minmax(0, 1fr); } .veillee__comptoir { display: none; } .salle-soir .veillee__chiffre, .veillee__salle { grid-column: 1; grid-row: auto; } .veillee__salle .salle { height: 224px; } }
-}
-[data-vu-vivant] .etape:not(.est-vu) .mini b { opacity: 0; }
-[data-vu-vivant] .etape:not(.est-vu) .mini::before { opacity: 1; }
-@media (prefers-reduced-motion: no-preference) { .etape.est-vu .mini b { animation: mini-pose 380ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--t, 0ms) both; } }
-@keyframes mini-pose { 0% { opacity: 0; transform: rotateX(90deg); } 70% { opacity: 1; transform: rotateX(-6deg); } 100% { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { [data-vu-vivant] .etape:not(.est-vu) .mini b { opacity: 1; } [data-vu-vivant] .etape:not(.est-vu) .mini::before { opacity: 0; } }
-.salle { position: relative; height: 196px; margin: 4px -8px 0; }
-@media (min-width: 420px) { .salle { height: 224px; } }
-@media (min-width: 720px) { .salle { height: 300px; } }
-@media (min-width: 1100px) { .salle { height: 236px; } }
-.salle__sol { visibility: hidden; }
-.legende { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 16px 0 0; color: var(--texte-discret); font-size: 0.875rem; line-height: 1.45; }
-.conditions__suite { margin: 8px 0 0; }
-.lien-calme { display: inline-flex; align-items: center; min-height: 44px; color: var(--texte); font-weight: 650; text-decoration: underline; text-underline-offset: 0.2em; }
+.capsule, .panier__envoyer { transition: transform 150ms ease-out, background-color 150ms ease-out; }
+@media (prefers-reduced-motion: no-preference) { .capsule:active, .pour-bars .panier__envoyer:not([aria-disabled="true"]):active:active { transform: scale(0.96); } }
+@media (prefers-reduced-motion: reduce) { .capsule, .panier__envoyer { transition: none; } }
 </style>
 <noscript><link rel="stylesheet" href="/pour-les-bars.css"></noscript>
 <meta property="og:type" content="website">
@@ -191,13 +125,13 @@ textarea.panier__champ { height: auto; min-height: 100px; padding: 13px 16px; li
 <meta property="og:title" content="Match nights, your bar on Baromatch — For bars">
 <meta property="og:description" content="Baromatch shows your bar to fans looking for where to watch the match, and holds their places. Free while we launch. Request to join.">
 <meta property="og:url" content="https://baromatch.fr/en/for-bars/">
-<meta property="og:image" content="https://baromatch.fr/img/og-bars-2026-10.jpg">
+<meta property="og:image" content="https://baromatch.fr/img/og-for-bars-2026-12.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Baromatch's Console: for one match, the places on Baromatch, when bookings open and the time until which a place is held. Example.">
+<meta property="og:image:alt" content="The front of a bar cut in cardboard, at night: the room is lit and the sign says “Your bar”. Beside it: “Your bar, on match night. Know who’s coming before kick-off.”">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@baromatchapp">
-<meta name="twitter:image" content="https://baromatch.fr/img/og-bars-2026-10.jpg">
+<meta name="twitter:image" content="https://baromatch.fr/img/og-for-bars-2026-12.jpg">
 <script type="application/ld+json">
 {
 "@context": "https://schema.org",
@@ -233,6 +167,14 @@ textarea.panier__champ { height: auto; min-height: 100px; padding: 13px 16px; li
 "@id": "https://baromatch.fr/en/for-bars/#trail"
 },
 "mainEntity": [
+{
+"@type": "Question",
+"name": "What if a fan doesn’t turn up?",
+"acceptedAnswer": {
+"@type": "Answer",
+"text": "You decide how long a place is held: until kick-off, or 15 or 30 minutes after. At that time, a place whose arrival has not been checked is released, and the History counts the no-show."
+}
+},
 {
 "@type": "Question",
 "name": "How much does it cost?",
@@ -271,150 +213,190 @@ textarea.panier__champ { height: auto; min-height: 100px; padding: 13px 16px; li
 }
 </script>
 </head>
-<body>
+<body class="carton">
 <a class="lien-evitement" href="#contenu">Skip to content</a>
 <!-- entete:debut -->
-<header class="entete page" lang="fr">
-<a class="entete__logo" href="/" aria-label="Baromatch, accueil"><svg viewBox="0 0 1122 220" role="img" aria-label="Baromatch"><defs><linearGradient id="en-verre" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.96"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0.52"/></linearGradient><linearGradient id="en-ambre" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD58A"/><stop offset="0.38" stop-color="#FFB13D"/><stop offset="1" stop-color="#D97A0C"/></linearGradient><clipPath id="en-bol"><circle cx="100" cy="100" r="67"/></clipPath></defs><path d="M23.8 150v-132h57q12.4 0 22.3 2.1 9.9 2.1 16.9 6.4 7 4.3 10.7 11 3.7 6.7 3.7 15.9 0 7.8-3.3 13.6-3.3 5.8-10.3 9.4-7 3.6-18.6 4.8v3.4q19.2 1.2 28.4 9.2 9.2 8 9.2 21.6 0 11.6-6.2 19.2-6.2 7.6-18.2 11.5-12 3.9-29.6 3.9zm30.8-25.6h30q12.2 0 18-3.5 5.8-3.5 5.8-11.1 0-8.4-7-12.6-7-4.2-21.4-4.2h-25.4zm0-51h21q14.2 0 20.8-3.9 6.6-3.9 6.6-11.7 0-7.6-6.1-11.1-6.1-3.5-18.5-3.5h-23.8zm128 79.4q-8.8 0-15.6-3.5-6.8-3.5-10.6-10.2-3.8-6.7-3.8-16.3 0-9 3.5-14.9 3.5-5.9 10.2-9.4 6.7-3.5 16.1-5.8 9.4-2.3 21.4-4.1 5.8-1 9.7-1.9 3.9-.9 5.9-2.9 2-2 2-5.8 0-5-3.6-8.6-3.6-3.6-11.6-3.6-5.6 0-10.1 2-4.5 2-7.7 5.8-3.2 3.8-4.8 9.2l-28.4-8.4q2.6-8.4 7.3-14.6 4.7-6.2 11.3-10.3 6.6-4.1 15.1-6 8.5-1.9 18.1-1.9 16 0 26.1 5.1 10.1 5.1 15 15.8 4.9 10.7 4.9 27.5v16.2q0 7.2 .3 14.5 .3 7.3 .8 14.6 .5 7.3 1.3 14.7h-28.4q-.8-4.6-1.6-11.1-.8-6.5-1.2-13.3h-3.8q-2.8 7.6-8.1 13.9-5.3 6.3-12.8 9.8-7.5 3.5-16.9 3.5zm14.6-22.8q3.6 0 7.3-1.3 3.7-1.3 7.1-3.6 3.4-2.3 6.2-5.7 2.8-3.4 4.2-7.4l-.4-15.8 4.4 1q-3.8 2.4-8.4 3.8-4.6 1.4-9.3 2.2-4.7 .8-9.2 1.7-4.5 .9-8 2.3-3.5 1.4-5.5 3.8-2 2.4-2 6.6 0 5.6 3.8 9 3.8 3.4 9.8 3.4zm76.6 20v-49-56.6h26.4l.6 35.8h4q1.4-14 5.3-22.3 3.9-8.3 11.2-12.1 7.3-3.8 18.1-3.8 1.6 0 3.6 .1 2 .1 4.6 .5l-1.2 34.4q-3.2-1.6-6.9-2.1-3.7-.5-6.5-.5-7.8 0-13.5 3-5.7 3-9 9.2-3.3 6.2-4.3 15.6v47.8z" fill="#F7F7F9"/><g transform="translate(346.267 23.867) scale(0.73333)"><g clip-path="url(#en-bol)"><path d="M-200 108 q35 -6 70 0 t70 0 t70 0 t70 0 t70 0 t70 0 t70 0 t70 0 V215 H-200 Z" fill="url(#en-ambre)"/></g><path d="M68.3 28.7 A78 78 0 1 0 131.7 28.7" fill="none" stroke="url(#en-verre)" stroke-width="24" stroke-linecap="round"/><path d="M22.9 72 A82 82 0 0 1 53 32.8" fill="none" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="5" stroke-linecap="round"/><circle cx="77" cy="105" r="6" fill="#FFF3DA"/></g><path d="M504 150v-68.2-37.4h25.4l.4 31h4q2.8-11.4 7.4-18.9 4.6-7.5 11.2-11.2 6.6-3.7 15.4-3.7 9.2 0 15.3 3.9 6.1 3.9 9.7 11.4 3.6 7.5 4.8 18.5h3.4q3.2-11.8 8.4-19.3 5.2-7.5 12.4-11 7.2-3.5 15.6-3.5 9 0 15.7 3.5 6.7 3.5 11.2 10.4 4.5 6.9 6.7 17.2 2.2 10.3 2.2 23.9v53.4h-32.4v-49.4q0-10.6-1.7-17.6-1.7-7-5.3-10.5-3.6-3.5-9.2-3.5-6.4 0-10.9 4.2-4.5 4.2-6.9 11.7-2.4 7.5-2.4 16.9v48.2h-31.6v-48.8q0-11-1.9-18-1.9-7-5.6-10.6-3.7-3.6-9.3-3.6-6.4 0-10.8 4.2-4.4 4.2-6.7 11.7-2.3 7.5-2.3 16.9v48.2zm214.4 2.8q-8.8 0-15.6-3.5-6.8-3.5-10.6-10.2-3.8-6.7-3.8-16.3 0-9 3.5-14.9 3.5-5.9 10.2-9.4 6.7-3.5 16.1-5.8 9.4-2.3 21.4-4.1 5.8-1 9.7-1.9 3.9-.9 5.9-2.9 2-2 2-5.8 0-5-3.6-8.6-3.6-3.6-11.6-3.6-5.6 0-10.1 2-4.5 2-7.7 5.8-3.2 3.8-4.8 9.2l-28.4-8.4q2.6-8.4 7.3-14.6 4.7-6.2 11.3-10.3 6.6-4.1 15.1-6 8.5-1.9 18.1-1.9 16 0 26.1 5.1 10.1 5.1 15 15.8 4.9 10.7 4.9 27.5v16.2q0 7.2 .3 14.5 .3 7.3 .8 14.6 .5 7.3 1.3 14.7h-28.4q-.8-4.6-1.6-11.1-.8-6.5-1.2-13.3h-3.8q-2.8 7.6-8.1 13.9-5.3 6.3-12.8 9.8-7.5 3.5-16.9 3.5zm14.6-22.8q3.6 0 7.3-1.3 3.7-1.3 7.1-3.6 3.4-2.3 6.2-5.7 2.8-3.4 4.2-7.4l-.4-15.8 4.4 1q-3.8 2.4-8.4 3.8-4.6 1.4-9.3 2.2-4.7 .8-9.2 1.7-4.5 .9-8 2.3-3.5 1.4-5.5 3.8-2 2.4-2 6.6 0 5.6 3.8 9 3.8 3.4 9.8 3.4zm117.8 22.6q-18.6 0-27.4-9.9-8.8-9.9-8.8-31.7v-41.4h-15l.6-25h10.8q6.4-.2 9.7-2 3.3-1.8 4.1-6.8l2.6-14.8h18.2v23.4h25.4v26.2h-25.4v39q0 6.8 3.3 10 3.3 3.2 10.1 3.2 3.8 0 7.2-.8 3.4-.8 5.6-2.2v29.8q-6.4 2-11.7 2.5-5.3 .5-9.3 .5zm86.8 .2q-13.6 0-24-3.8-10.4-3.8-17.4-10.9-7-7.1-10.7-17.1-3.7-10-3.7-22.4 0-12.8 3.7-23.2 3.7-10.4 10.7-18 7-7.6 17.2-11.7 10.2-4.1 23.4-4.1 13.2 0 22.8 4.2 9.6 4.2 15.7 11.8 6.1 7.6 8.3 17.6l-29.8 10q-.6-6.6-3.2-10.8-2.6-4.2-6.7-6.1-4.1-1.9-8.9-1.9-5 0-8.8 2-3.8 2-6.4 6-2.6 4-4 9.7-1.4 5.7-1.4 13.1 0 10.6 2.7 17.7 2.7 7.1 8 10.7 5.3 3.6 12.9 3.6 7.8 0 12.2-3.2 4.4-3.2 6.4-7.9 2-4.7 2.4-9.3l28 6.2q-.8 7.4-3.9 14.3-3.1 6.9-9.1 12.2-6 5.3-14.9 8.3-8.9 3-21.5 3zm61.4-2.8v-67.2-76.8h32.2v33q0 4-.3 8.3-.3 4.3-1 8.8-.7 4.5-1.4 9.1-.7 4.6-1.7 9h4.8q2.8-9.8 7-17.1 4.2-7.3 11-11.4 6.8-4.1 17.4-4.1 18.8 0 28.1 13.1 9.3 13.1 9.3 40.3v55h-32.4v-49.6q0-16.2-4.7-24.3-4.7-8.1-14.3-8.1-7.4 0-12.2 4.6-4.8 4.6-7.2 12.3-2.4 7.7-2.4 17.1v48z" fill="#F7F7F9"/></svg></a>
-<nav class="menu" aria-label="Navigation principale">
+<header class="entete page">
+<a class="entete__logo" href="/en/" aria-label="Baromatch, home"><svg viewBox="0 0 1122 220" role="img" aria-label="Baromatch"><defs><linearGradient id="en-verre" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.96"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0.52"/></linearGradient><linearGradient id="en-ambre" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD58A"/><stop offset="0.38" stop-color="#FFB13D"/><stop offset="1" stop-color="#D97A0C"/></linearGradient><clipPath id="en-bol"><circle cx="100" cy="100" r="67"/></clipPath></defs><path d="M23.8 150v-132h57q12.4 0 22.3 2.1 9.9 2.1 16.9 6.4 7 4.3 10.7 11 3.7 6.7 3.7 15.9 0 7.8-3.3 13.6-3.3 5.8-10.3 9.4-7 3.6-18.6 4.8v3.4q19.2 1.2 28.4 9.2 9.2 8 9.2 21.6 0 11.6-6.2 19.2-6.2 7.6-18.2 11.5-12 3.9-29.6 3.9zm30.8-25.6h30q12.2 0 18-3.5 5.8-3.5 5.8-11.1 0-8.4-7-12.6-7-4.2-21.4-4.2h-25.4zm0-51h21q14.2 0 20.8-3.9 6.6-3.9 6.6-11.7 0-7.6-6.1-11.1-6.1-3.5-18.5-3.5h-23.8zm128 79.4q-8.8 0-15.6-3.5-6.8-3.5-10.6-10.2-3.8-6.7-3.8-16.3 0-9 3.5-14.9 3.5-5.9 10.2-9.4 6.7-3.5 16.1-5.8 9.4-2.3 21.4-4.1 5.8-1 9.7-1.9 3.9-.9 5.9-2.9 2-2 2-5.8 0-5-3.6-8.6-3.6-3.6-11.6-3.6-5.6 0-10.1 2-4.5 2-7.7 5.8-3.2 3.8-4.8 9.2l-28.4-8.4q2.6-8.4 7.3-14.6 4.7-6.2 11.3-10.3 6.6-4.1 15.1-6 8.5-1.9 18.1-1.9 16 0 26.1 5.1 10.1 5.1 15 15.8 4.9 10.7 4.9 27.5v16.2q0 7.2 .3 14.5 .3 7.3 .8 14.6 .5 7.3 1.3 14.7h-28.4q-.8-4.6-1.6-11.1-.8-6.5-1.2-13.3h-3.8q-2.8 7.6-8.1 13.9-5.3 6.3-12.8 9.8-7.5 3.5-16.9 3.5zm14.6-22.8q3.6 0 7.3-1.3 3.7-1.3 7.1-3.6 3.4-2.3 6.2-5.7 2.8-3.4 4.2-7.4l-.4-15.8 4.4 1q-3.8 2.4-8.4 3.8-4.6 1.4-9.3 2.2-4.7 .8-9.2 1.7-4.5 .9-8 2.3-3.5 1.4-5.5 3.8-2 2.4-2 6.6 0 5.6 3.8 9 3.8 3.4 9.8 3.4zm76.6 20v-49-56.6h26.4l.6 35.8h4q1.4-14 5.3-22.3 3.9-8.3 11.2-12.1 7.3-3.8 18.1-3.8 1.6 0 3.6 .1 2 .1 4.6 .5l-1.2 34.4q-3.2-1.6-6.9-2.1-3.7-.5-6.5-.5-7.8 0-13.5 3-5.7 3-9 9.2-3.3 6.2-4.3 15.6v47.8z" fill="#F7F7F9"/><g transform="translate(346.267 23.867) scale(0.73333)"><g clip-path="url(#en-bol)"><path d="M-200 108 q35 -6 70 0 t70 0 t70 0 t70 0 t70 0 t70 0 t70 0 t70 0 V215 H-200 Z" fill="url(#en-ambre)"/></g><path d="M68.3 28.7 A78 78 0 1 0 131.7 28.7" fill="none" stroke="url(#en-verre)" stroke-width="24" stroke-linecap="round"/><path d="M22.9 72 A82 82 0 0 1 53 32.8" fill="none" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="5" stroke-linecap="round"/><circle cx="77" cy="105" r="6" fill="#FFF3DA"/></g><path d="M504 150v-68.2-37.4h25.4l.4 31h4q2.8-11.4 7.4-18.9 4.6-7.5 11.2-11.2 6.6-3.7 15.4-3.7 9.2 0 15.3 3.9 6.1 3.9 9.7 11.4 3.6 7.5 4.8 18.5h3.4q3.2-11.8 8.4-19.3 5.2-7.5 12.4-11 7.2-3.5 15.6-3.5 9 0 15.7 3.5 6.7 3.5 11.2 10.4 4.5 6.9 6.7 17.2 2.2 10.3 2.2 23.9v53.4h-32.4v-49.4q0-10.6-1.7-17.6-1.7-7-5.3-10.5-3.6-3.5-9.2-3.5-6.4 0-10.9 4.2-4.5 4.2-6.9 11.7-2.4 7.5-2.4 16.9v48.2h-31.6v-48.8q0-11-1.9-18-1.9-7-5.6-10.6-3.7-3.6-9.3-3.6-6.4 0-10.8 4.2-4.4 4.2-6.7 11.7-2.3 7.5-2.3 16.9v48.2zm214.4 2.8q-8.8 0-15.6-3.5-6.8-3.5-10.6-10.2-3.8-6.7-3.8-16.3 0-9 3.5-14.9 3.5-5.9 10.2-9.4 6.7-3.5 16.1-5.8 9.4-2.3 21.4-4.1 5.8-1 9.7-1.9 3.9-.9 5.9-2.9 2-2 2-5.8 0-5-3.6-8.6-3.6-3.6-11.6-3.6-5.6 0-10.1 2-4.5 2-7.7 5.8-3.2 3.8-4.8 9.2l-28.4-8.4q2.6-8.4 7.3-14.6 4.7-6.2 11.3-10.3 6.6-4.1 15.1-6 8.5-1.9 18.1-1.9 16 0 26.1 5.1 10.1 5.1 15 15.8 4.9 10.7 4.9 27.5v16.2q0 7.2 .3 14.5 .3 7.3 .8 14.6 .5 7.3 1.3 14.7h-28.4q-.8-4.6-1.6-11.1-.8-6.5-1.2-13.3h-3.8q-2.8 7.6-8.1 13.9-5.3 6.3-12.8 9.8-7.5 3.5-16.9 3.5zm14.6-22.8q3.6 0 7.3-1.3 3.7-1.3 7.1-3.6 3.4-2.3 6.2-5.7 2.8-3.4 4.2-7.4l-.4-15.8 4.4 1q-3.8 2.4-8.4 3.8-4.6 1.4-9.3 2.2-4.7 .8-9.2 1.7-4.5 .9-8 2.3-3.5 1.4-5.5 3.8-2 2.4-2 6.6 0 5.6 3.8 9 3.8 3.4 9.8 3.4zm117.8 22.6q-18.6 0-27.4-9.9-8.8-9.9-8.8-31.7v-41.4h-15l.6-25h10.8q6.4-.2 9.7-2 3.3-1.8 4.1-6.8l2.6-14.8h18.2v23.4h25.4v26.2h-25.4v39q0 6.8 3.3 10 3.3 3.2 10.1 3.2 3.8 0 7.2-.8 3.4-.8 5.6-2.2v29.8q-6.4 2-11.7 2.5-5.3 .5-9.3 .5zm86.8 .2q-13.6 0-24-3.8-10.4-3.8-17.4-10.9-7-7.1-10.7-17.1-3.7-10-3.7-22.4 0-12.8 3.7-23.2 3.7-10.4 10.7-18 7-7.6 17.2-11.7 10.2-4.1 23.4-4.1 13.2 0 22.8 4.2 9.6 4.2 15.7 11.8 6.1 7.6 8.3 17.6l-29.8 10q-.6-6.6-3.2-10.8-2.6-4.2-6.7-6.1-4.1-1.9-8.9-1.9-5 0-8.8 2-3.8 2-6.4 6-2.6 4-4 9.7-1.4 5.7-1.4 13.1 0 10.6 2.7 17.7 2.7 7.1 8 10.7 5.3 3.6 12.9 3.6 7.8 0 12.2-3.2 4.4-3.2 6.4-7.9 2-4.7 2.4-9.3l28 6.2q-.8 7.4-3.9 14.3-3.1 6.9-9.1 12.2-6 5.3-14.9 8.3-8.9 3-21.5 3zm61.4-2.8v-67.2-76.8h32.2v33q0 4-.3 8.3-.3 4.3-1 8.8-.7 4.5-1.4 9.1-.7 4.6-1.7 9h4.8q2.8-9.8 7-17.1 4.2-7.3 11-11.4 6.8-4.1 17.4-4.1 18.8 0 28.1 13.1 9.3 13.1 9.3 40.3v55h-32.4v-49.6q0-16.2-4.7-24.3-4.7-8.1-14.3-8.1-7.4 0-12.2 4.6-4.8 4.6-7.2 12.3-2.4 7.7-2.4 17.1v48z" fill="#F7F7F9"/></svg></a>
+<nav class="menu" aria-label="Main navigation">
 <ul class="menu__liste">
 <li class="menu__groupe">
 <ul class="menu__matchs">
-<li><a class="menu__lien" href="/ce-soir/">Ce soir</a></li>
-<li><a class="menu__lien" href="/matchs/">La semaine</a></li>
+<li><a class="menu__lien" href="/en/">Matches</a></li>
+<li><a class="menu__lien" href="/en/premier-league/">Premier League</a></li>
 </ul>
 </li>
-<li><a class="menu__lien" href="/pour-les-bars.html">Pour les bars</a></li>
-<li><a class="menu__lien" href="/a-propos.html">À propos</a></li>
+<li><a class="menu__lien" href="/en/champions-league/">Champions League</a></li>
+<li><a class="menu__lien" href="/en/for-bars/" aria-current="page">For bars</a></li>
 </ul>
 </nav>
 </header>
 <!-- entete:fin -->
-<svg class="visuellement-cache" aria-hidden="true" focusable="false"><defs><linearGradient id="pb-verre" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.96"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0.52"/></linearGradient><linearGradient id="pb-ambre" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD58A"/><stop offset="0.38" stop-color="#FFB13D"/><stop offset="1" stop-color="#D97A0C"/></linearGradient><clipPath id="pb-bol"><circle cx="100" cy="100" r="67"/></clipPath><path id="pb-vague" d="M-200 108 q35 -6 70 0 t70 0 t70 0 t70 0 t70 0 t70 0 t70 0 t70 0 V260 H-200 Z" fill="url(#pb-ambre)"/><path id="pb-contour" d="M68.3 28.7 A78 78 0 1 0 131.7 28.7" fill="none" stroke="url(#pb-verre)" stroke-width="24" stroke-linecap="round"/><symbol id="pb-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol><symbol id="pb-coche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="pb-croix" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10M17 7 7 17"/></symbol></defs></svg>
-
+<svg class="visuellement-cache" aria-hidden="true" focusable="false"><defs><linearGradient id="pb-verre" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.96"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0.52"/></linearGradient><linearGradient id="pb-ambre" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD58A"/><stop offset="0.38" stop-color="#FFB13D"/><stop offset="1" stop-color="#D97A0C"/></linearGradient><clipPath id="pb-bol"><circle cx="100" cy="100" r="67"/></clipPath><path id="pb-vague" d="M-200 108 q35 -6 70 0 t70 0 t70 0 t70 0 t70 0 t70 0 t70 0 t70 0 V260 H-200 Z" fill="url(#pb-ambre)"/><path id="pb-contour" d="M68.3 28.7 A78 78 0 1 0 131.7 28.7" fill="none" stroke="url(#pb-verre)" stroke-width="24" stroke-linecap="round"/></defs></svg>
 
 <aside class="bandeau" aria-label="Request to join" data-bandeau inert>
 <div class="bandeau__barre">
-<p class="bandeau__texte">Free, no commitment<span class="bandeau__plus"> · reply within 48&nbsp;hours</span></p>
+<p class="bandeau__texte">Free while we launch<span class="bandeau__long"> · a reply within 48&nbsp;hours</span></p>
 <a class="bandeau__action" href="#proposer">Request to join</a>
 </div>
 </aside>
 
 <main id="contenu" class="pour-bars">
-<div class="lumiere" aria-hidden="true"></div>
-<section class="ouverture-bars page" aria-labelledby="titre">
-<div class="ouverture-bars__texte-bloc">
-<p class="etiquette"><svg viewBox="0 0 200 200" aria-hidden="true" focusable="false"><g clip-path="url(#pb-bol)"><use href="#pb-vague"/></g><use href="#pb-contour"/><path d="M22.9 72 A82 82 0 0 1 53 32.8" fill="none" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="5" stroke-linecap="round"/><circle cx="77" cy="105" r="6" fill="#FFF3DA"/></svg>For bars</p>
-<h1 class="ouverture-bars__titre" id="titre"><span>Match nights,</span> <span>your bar on Baromatch.</span></h1>
+<section class="ouverture-bars scene" aria-labelledby="titre">
+<div class="scene__fixe"><div class="ouverture-bars__grille page">
+<div class="titre"><h1 class="ouverture-bars__titre titre__h" id="titre"><span>Know who’s coming</span> <span>before kick-off.</span></h1></div>
+<div class="devanture"><picture><source type="image/avif" srcset="/img/carton/devanture.avif"><img src="/img/carton/devanture.webp" width="1200" height="1020" fetchpriority="high" alt="The front of a bar cut in cardboard, at night: the room is lit, the match is on the screen, the door is opening, and the sign says “Your bar”."></picture><svg viewBox="0 0 1200 1020" preserveAspectRatio="xMinYMid slice" aria-hidden="true" focusable="false"><text dy=".32em" font-size="112" transform="matrix(1 -.0081 0 1 587.2 169.5)">Your bar</text></svg></div>
 <div class="ouverture-bars__promesse">
-<p class="ouverture-bars__valeur">Know who’s coming before kick-off.</p>
-<p class="ouverture-bars__texte">Fans find your bar on the Baromatch app and hold a place. You choose how many places you open: the rest of your bar stays as it is.</p>
-<div class="actions" data-action>
-<a class="capsule" href="#proposer">Request to join</a>
-</div>
+<p class="ouverture-bars__valeur">Match nights, your bar on Baromatch.</p>
+<p class="ouverture-bars__texte">Fans will find your bar on the Baromatch app and hold a place. You choose how many places you open: the rest of your bar stays as it is.</p>
+<div class="actions" data-action><a class="capsule" href="#proposer">Request to join</a></div>
+<a class="ouverture-bars__affiche" href="/matchs/affiche/" hreflang="fr"><picture><source type="image/avif" srcset="/img/carton/affiche-mini.avif"><img src="/img/carton/affiche-mini.webp" width="90" height="122" alt=""></picture><span>Free poster for your counter, no account <span class="insecable">(in French)</span></span></a>
 <ul class="ouverture-bars__confiance">
-<li class="ouverture-bars__prix">Free while we launch, no commitment.</li>
+<li><div><span class="ouverture-bars__prix">Free while we launch, no commitment.</span> <small>If it becomes paid, we offer you a price: <span>you accept, or you stop.</span></small></div></li>
 <li class="ouverture-bars__delai">A reply within 48 hours, from a person.</li>
 <li>Nothing without your written consent.</li>
 </ul>
-<p class="ouverture-bars__delai">This page is also <a href="/pour-les-bars.html" hreflang="fr" lang="fr">en français</a>.</p>
-<p class="ouverture-bars__delai">A fan looking for a match? <a href="/en/">Where to watch, in English</a>.</p>
 <p class="ouverture-bars__etat">Fans can’t book yet: we’re preparing the opening with the first bars.</p>
+<p class="ouverture-bars__question">A question first? <a href="mailto:contact@baromatch.fr">contact@baromatch.fr</a></p>
+<p class="ouverture-bars__langue"><span>This page is also <a href="/pour-les-bars.html" hreflang="fr" lang="fr">en français</a>.</span> <span>A fan looking for a match? <a href="/en/">Where to watch, in English</a>.</span></p>
 </div>
+</div></div>
+</section>
+
+<section class="veillee nappe" id="evening" data-tableau aria-labelledby="evening-titre">
+<div class="veillee__grille page">
+<div class="veillee__tete">
+<h2 class="nappe__titre" id="evening-titre">A match night in your bar</h2>
+<p class="veillee__lieu"><b class="veillee__exemple">Example</b> an invented bar, not a promised result</p>
 </div>
-<section class="tableau tableau--bars panneau" id="evening" data-tableau aria-labelledby="evening-titre">
-<div class="tableau__tete">
-<h2 class="tableau__quand" id="evening-titre">A match night in your bar</h2>
-<p class="tableau__lieu"><span class="veillee__exemple">Example</span> invented bar</p>
-</div>
-<div class="veillee">
 <div class="veillee__chiffre">
-<div class="tableau__heure"><p class="volets" aria-hidden="true"><span class="volet"><b data-n="4">4</b></span><span class="volet"><b data-n="1">1</b></span></p></div>
+<p class="compte" aria-hidden="true"><span class="compte__volets"><b>4</b><b>1</b></span></p>
 <p class="veillee__dit"><strong>41 in the bar</strong> at 21:00, of 80 places. 23 with Baromatch, 18 walk-ins, 7 still expected.</p>
 </div>
-<ol class="etapes">
-<li class="etape" data-vu><p class="etape__heure" aria-hidden="true"><span class="mini"><b>1</b></span><span class="mini"><b>7</b></span><span class="mini mini--points">:</span><span class="mini"><b>0</b></span><span class="mini"><b>0</b></span></p><p><span class="visuellement-cache">17:00 · </span>You open 35 places on Baromatch. The other 45 stay yours.</p></li>
-<li class="etape" data-vu><p class="etape__heure" aria-hidden="true"><span class="mini"><b>1</b></span><span class="mini"><b>9</b></span><span class="mini mini--points">:</span><span class="mini"><b>0</b></span><span class="mini"><b>0</b></span></p><p><span class="visuellement-cache">19:00 · </span>The door checks arrivals with a scan. People who walk in without the app are counted with one tap.</p></li>
-<li class="etape" data-vu><p class="etape__heure" aria-hidden="true"><span class="mini"><b>2</b></span><span class="mini"><b>1</b></span><span class="mini mini--points">:</span><span class="mini"><b>0</b></span><span class="mini"><b>0</b></span></p><p><span class="visuellement-cache">21:00 · </span>Kick-off. You know who’s there, and who’s still expected.</p></li>
-</ol>
-<figure class="veillee__comptoir">
-<svg class="veillee__scene" viewBox="58 10 204 226" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Example: a bar counter seen from behind, and the tablet on it. It shows the 80 places of the room: those arrived with Baromatch, those still expected, those without a booking, those still open on Baromatch, and the rest of the room."><defs><linearGradient id="cs-f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A1D28"/><stop offset="1" stop-color="#0A0B10"/></linearGradient><linearGradient id="cs-t" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0F8B7E" stop-opacity=".55"/><stop offset="1" stop-color="#3A3FA8" stop-opacity=".6"/></linearGradient><linearGradient id="cs-c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A3426"/><stop offset="1" stop-color="#1B130E"/></linearGradient><radialGradient id="cs-l"><stop offset="0" stop-color="#E9EEFF" stop-opacity=".5"/><stop offset="1" stop-color="#E9EEFF" stop-opacity="0"/></radialGradient></defs><rect x="58" y="10" width="204" height="226" fill="url(#cs-f)"/><rect x="58" y="14" width="114" height="62" rx="5" fill="url(#cs-t)"/><circle cx="76" cy="45" r="13" fill="#0F8B7E"/><circle cx="118" cy="45" r="13" fill="#3A3FA8"/><circle cx="222" cy="26" r="34" fill="url(#cs-l)"/><path d="M58 196h204v40H58z" fill="url(#cs-c)"/><path d="M58 196h204" stroke="#7A5A43" stroke-width="2"/><g transform="translate(78 30) rotate(-3 80 90)"><rect width="168" height="162" rx="12" fill="#0A0B10" stroke="#454A5C" stroke-width="3"/><rect x="7" y="7" width="154" height="148" rx="7" fill="#12141B"/><g transform="translate(0 -4)" fill="none" stroke-width="8" stroke-linecap="round"><path d="M14 68h117M14 80h117M14 92h117M14 104h117M14 116h117M14 128h117M14 140h117M14 152h117" stroke="#2C2F3B" stroke-dasharray="0 13"/><path d="M14 68h117M14 80h117M14 92h26" stroke="#7EE2B0" stroke-dasharray="0 13"/><path d="M53 92h78" stroke="#8E94E8" stroke-dasharray="0 13"/><path d="M14 104h52" stroke="#7CC4F5" stroke-dasharray="0 13"/><path d="M14 104h52" stroke="#12141B" stroke-width="3.5" stroke-dasharray="0 13"/><path d="M79 104h52M14 116h117M14 128h26" stroke="#F7F7F9" stroke-dasharray="0 13"/></g></g></svg>
-</figure>
-</div>
-<p class="tableau__note veillee__note">Example, not a promised result. Demo screen: an invented bar and invented clubs.</p>
-</section>
-</section>
-
-<section class="conditions bloc page" aria-labelledby="titre-conditions">
-<h2 class="titre-section" id="titre-conditions">The conditions</h2>
-<ul class="conditions__liste">
-<li class="fort"><strong>Free while we launch.</strong> If it becomes paid, we offer you a price: you accept, or you stop.</li>
-<li class="fort"><strong>No commitment.</strong> You stop whenever you want.</li>
-<li class="fort"><strong>You choose your matches and how many places you open.</strong> The rest of your bar stays as it is.</li>
-<li><strong>Free for your customers.</strong> They pay you for what they order, as usual. Without the app, they walk in as usual.</li>
-<li><strong>Nothing without your say-so.</strong> On this site, your bar appears only with your written consent.</li>
-<li><strong>Never shown to you:</strong> a fan’s e-mail address. At the door, a nickname and a number; the History only keeps totals.</li>
-<li><strong>No bar pays to be ahead of another.</strong> On this site, bars are listed by city, then by arrondissement, then by name. <a href="/comment-on-choisit-les-bars.html" hreflang="fr" lang="fr">Comment on choisit les bars</a> (in French)</li>
-<li><strong>An offer for the evening, if you want.</strong> A title and a price, and you serve it. Where French law requires a health notice, the app adds it by itself.</li>
+<div class="veillee__salle">
+<div class="salle" role="img" aria-label="Example: the room of a bar seen from above, without its roof. It shows the 80 places of the room: those arrived with Baromatch, those still expected, those without a booking, those still open on Baromatch, and the rest of the room."><picture><source type="image/avif" srcset="/img/carton/salle.avif"><img src="/img/carton/salle.webp" width="1200" height="1000" loading="lazy" decoding="async" alt=""></picture><div class="salle__tables"><b><i data-e=s></i><i data-e=s></i><i data-e=l></i><i data-e=l></i></b><b><i data-e=g></i><i data-e=g></i><i data-e=g></i><i data-e=g></i></b><b><i data-e=a></i><i data-e=a></i><i data-e=l></i><i data-e=l></i></b><b><i data-e=g></i><i data-e=g></i><i data-e=l></i><i data-e=g></i></b><b><i data-e=l></i><i data-e=l></i><i data-e=l></i><i data-e=l></i></b><b><i data-e=e></i><i data-e=e></i><i data-e=l></i><i data-e=l></i></b><b><i data-e=a></i><i data-e=a></i><i data-e=l></i><i data-e=l></i></b><b><i data-e=a></i><i data-e=a></i><i data-e=a></i><i data-e=a></i></b><b><i data-e=a></i><i data-e=a></i><i data-e=a></i><i data-e=a></i></b><b><i data-e=s></i><i data-e=s></i><i data-e=s></i><i data-e=s></i></b><b><i data-e=s></i><i data-e=s></i><i data-e=s></i><i data-e=s></i></b><b><i data-e=a></i><i data-e=a></i><i data-e=a></i><i data-e=a></i></b><b><i data-e=a></i><i data-e=a></i><i data-e=l></i><i data-e=a></i></b><b><i data-e=a></i><i data-e=a></i><i data-e=a></i><i data-e=a></i></b><b><i data-e=s></i><i data-e=s></i><i data-e=l></i><i data-e=s></i></b><b><i data-e=l></i><i data-e=l></i><i data-e=l></i><i data-e=l></i></b><b><i data-e=s></i><i data-e=s></i><i data-e=l></i><i data-e=s></i></b><b><i data-e=e></i><i data-e=e></i><i data-e=l></i><i data-e=e></i></b><b><i data-e=s></i><i data-e=s></i><i data-e=l></i><i data-e=l></i></b><b><i data-e=l></i><i data-e=l></i><i data-e=l></i><i data-e=l></i></b></div></div>
+<ul class="salle-soir__legende">
+<li><i data-e=e></i>open on Baromatch</li>
+<li><i data-e=g></i>held</li>
+<li><i data-e=a></i>arrived, checked</li>
+<li><i data-e=s></i>walk-in</li>
+<li><i data-e=l></i>rest of your room</li>
 </ul>
-<p class="conditions__suite"><a class="lien-calme" href="#proposer">Request to join</a></p>
-</section>
-
-<section class="marche bloc page" id="how" aria-labelledby="titre-marche">
-<h2 class="titre-section" id="titre-marche">How to start</h2>
-<p class="chapo">Three steps, and no online sign-up: a person looks after your bar with you.</p>
-<ol class="marche__etapes">
-<li class="marche__etape">
-<p class="marche__numero"><span>1</span></p>
-<h3 class="marche__titre">You write to us</h3>
-<p>Your bar, your first name, your e-mail, your area: one minute, with the form at the bottom of this page.</p>
-</li>
-<li class="marche__etape">
-<p class="marche__numero"><span>2</span></p>
-<h3 class="marche__titre">We reply</h3>
-<p>By e-mail. Together we look at your room, your screens, the matches you show, and what you need for the door.</p>
-</li>
-<li class="marche__etape">
-<p class="marche__numero"><span>3</span></p>
-<h3 class="marche__titre">You open your first night</h3>
-<p>If we both want to go ahead, we create your bar and your owner account. You set up your room in the Console and choose your matches. We explain how to install the door app. At the door: the nickname and the number of people. Afterwards the History does the counting: bookings, arrivals, no-shows.</p>
-</li>
-</ol>
-<p class="chapo marche__resume">On the Baromatch app, fans looking for where to watch the match find your bar and hold their place. The fan picks a match and sees the bars showing it. You choose how many places you open, and your matches. The app is already in testing on iPhone and Android and will be on the App Store and Google Play soon, starting in Paris. Baromatch is looking for its first bars in Paris.</p>
-</section>
-
-<section class="questions bloc page" aria-labelledby="titre-questions">
-<div class="questions__entete">
-<h2 class="titre-section" id="titre-questions">Questions from bars</h2>
-<p class="chapo">Another question? Ask it in your request, or write to <a href="mailto:contact@baromatch.fr">contact@<wbr>baromatch.fr</a>.</p>
 </div>
-<div class="questions__liste">
-<details open>
-<summary>How much does it cost?<svg aria-hidden="true" focusable="false"><use href="#pb-plus"/></svg></summary>
+<ol class="heures">
+<li class="heure"><b>17:00</b> <p>You open 35 places on Baromatch. The other 45 stay yours.</p></li>
+<li class="heure"><b>19:00</b> <p>The door checks arrivals with a scan. People who walk in without the app are counted with one tap.</p></li>
+<li class="heure"><b>21:00</b> <p>Kick-off. You know who’s there, and who’s still expected.</p></li>
+</ol>
+</div>
+</section>
+
+<section class="outils nappe" id="outils" aria-labelledby="titre-outils">
+<div class="page">
+<h2 class="nappe__titre" id="titre-outils">A phone at the door, a screen for the rest.</h2>
+<div class="outils__grille">
+<div class="outil outil--porte">
+<input class="outil__case" type="checkbox" id="scan">
+<figure class="outil__cadre outil__cadre--porte"><span class="outil__demo">Demo screen, in French</span><span class="outil__ecran"><noscript data-ecrans><img src="/img/bars/porte-scanner-300.webp" srcset="/img/bars/porte-scanner-300.webp 300w, /img/bars/porte-scanner-600.webp 600w" sizes="(min-width: 60em) 264px, 170px" width="300" height="649" loading="lazy" decoding="sync" alt="The door, on a phone: a frame to aim at the customer’s pass, and the counters of the evening: 23 arrived, 7 still expected, 32 places free."><img class="outil__apres" src="/img/bars/porte-c-est-bon-300.webp" srcset="/img/bars/porte-c-est-bon-300.webp 300w, /img/bars/porte-c-est-bon-600.webp 600w" sizes="(min-width: 60em) 264px, 170px" width="300" height="649" loading="lazy" decoding="sync" alt="After the scan: the pass is good, 3 people, an invented nickname, then 23 arrived tonight, 7 still expected."></noscript></span></figure>
+<div class="outil__mots">
+<h3 class="outil__titre">The door</h3>
+<p>The fan shows a pass, you aim at it, it’s checked. You see a nickname and a number of people, never an e-mail address.</p>
+<p>No hand free? The fan can also scan your bar’s QR code.</p>
+<label class="outil__bouton" for="scan"><span class="outil__avant">Scan a pass</span><span class="outil__retour">Scan another</span></label>
+</div>
+</div>
+<div class="outil outil--console">
+<input class="outil__case" type="checkbox" id="apres">
+<figure class="outil__cadre outil__cadre--console"><span class="outil__demo">Demo screen, in French</span><span class="outil__ecran outil__ecran--large"><noscript data-ecrans><picture><source media="(max-width: 39.99em)" srcset="/img/bars/console-ce-soir-telephone-760.webp" width="760" height="1158"><img src="/img/bars/console-ce-soir-640.webp" srcset="/img/bars/console-ce-soir-640.webp 640w, /img/bars/console-ce-soir-1280.webp 1280w" sizes="(min-width: 60em) 780px, calc(100vw - 78px)" width="640" height="326" loading="lazy" decoding="sync" alt="The Console, tonight in an invented bar, at 8:55 pm: 41 people in the bar out of 80, 23 arrived with Baromatch, 7 still expected, 18 without a booking."></picture><picture><source media="(max-width: 39.99em)" srcset="/img/bars/console-historique-telephone-760.webp" width="760" height="1158"><img class="outil__apres" src="/img/bars/console-historique-640.webp" srcset="/img/bars/console-historique-640.webp 640w, /img/bars/console-historique-1280.webp 1280w" sizes="(min-width: 60em) 780px, calc(100vw - 78px)" width="640" height="346" loading="lazy" decoding="sync" alt="The History of the same bar, the next day: how many people came with Baromatch, the places held, the people without a booking, and the arrival times."></picture></noscript></span></figure>
+<div class="outil__mots">
+<h3 class="outil__titre">The Console</h3>
+<p>Your places online, your matches, and tonight at a glance: who’s there, who’s still expected. On your computer or your phone.</p>
+<label class="outil__bouton" for="apres"><span class="outil__avant">See after the match</span><span class="outil__retour">Back to tonight</span></label>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="absent feuille" id="absent" aria-labelledby="titre-absent">
+<div class="absent__question"><h2 class="manchette" id="titre-absent">What if a fan doesn’t turn up?</h2></div>
+<p class="absent__reponse">You decide how long a place is held: until kick-off, or 15 or 30 minutes after. At that time, a place whose arrival has not been checked is released, and the History counts the no-show.</p>
+</section>
+
+<section class="kit nappe" id="kit" aria-labelledby="titre-kit">
+<div class="kit__grille page">
+<div class="kit__tete">
+<h2 class="nappe__titre" id="titre-kit">This week’s matches, on your counter</h2>
+</div>
+<ul class="kit__liste">
+<li class="kit__piece kit__piece--affiche">
+<figure class="affiche-demo"><span class="affiche-demo__photo"><noscript data-ecrans><picture><source type="image/avif" srcset="/img/carton/affiche.avif"><img src="/img/carton/affiche.webp" width="729" height="1115" loading="lazy" decoding="sync" alt="The poster, unfolded on a table: the week’s matches, day by day, and a QR code to baromatch.fr. Invented clubs and matches."></picture></noscript></span><figcaption>Example: invented clubs and matches.</figcaption></figure>
+<div>
+<h3 class="kit__titre">The week’s poster</h3>
+<p>The matches of the next seven days, at Paris time. Tick the ones you show, then print. Free, no account needed, even if your bar is not on Baromatch yet.</p>
+<a class="kit__lien" href="/matchs/affiche/" hreflang="fr"><span>Print the poster <span class="insecable">(in French)</span></span></a>
+</div>
+</li>
+</ul>
+</div>
+</section>
+
+<div class="feuille">
+<section class="conditions chap chap--ouvre" aria-labelledby="titre-conditions">
+<h2 id="titre-conditions">The conditions</h2>
+<ul class="conditions__liste">
+<li><h3>Free while we launch.</h3> <p>If it becomes paid, we offer you a price: you accept, or you stop.</p></li>
+<li><h3>No commitment.</h3> <p>You stop whenever you want.</p></li>
+<li><h3>You choose your matches and how many places you open.</h3> <p>The rest of your bar stays as it is.</p></li>
+<li><h3>Nothing without your say-so.</h3> <p>On this site, your bar appears only with your written consent.</p></li>
+<li><h3>No bar pays to be ahead of another.</h3> <p>On this site, bars are listed by city, then by arrondissement, then by name. <a href="/comment-on-choisit-les-bars.html" hreflang="fr" lang="fr">Comment on choisit les bars</a> (in French)</p></li>
+<li><h3>An offer for the evening, if you want.</h3> <p>A title and a price, and you serve it. Where French law requires a health notice, the app adds it by itself.</p></li>
+</ul>
+</section>
+
+<section class="marche chap" id="how" aria-labelledby="titre-marche">
+<h2 id="titre-marche">How to start</h2>
+<p class="chapo marche__chapo">Three steps, and no online sign-up: a person looks after your bar with you.</p>
+<ol class="etapes marche__etapes">
+<li><strong>You write to us</strong> <p>Your bar, your first name, your e-mail, your area: one minute, with the form at the bottom of this page.</p></li>
+<li><strong>We reply</strong> <p>By e-mail. Together we look at your room, your screens, the matches you show, and what you need for the door.</p></li>
+<li><strong>You open your first night</strong> <p>If we both want to go ahead, we create your bar and your owner account. You set up your room, choose your matches, and we explain how to install the door app.</p></li>
+</ol>
+<p class="chapo marche__resume">The app is already in testing on iPhone and Android and will be on the App Store and Google Play soon, starting in Paris. Baromatch is looking for its first bars in Paris.</p>
+</section>
+
+<section class="chap chap--large" aria-labelledby="titre-questions">
+<div class="questions__entete">
+<h2 id="titre-questions">Questions from bars</h2>
+<p class="chapo">Another question? Write to <a href="mailto:contact@baromatch.fr">contact@<wbr>baromatch.fr</a>.</p>
+</div>
+<div class="questions">
+<details class="question" open>
+<summary>How much does it cost?</summary>
 <p>For your bar: free while we launch, no commitment. No payment until you have accepted a price, and you stop whenever you want. For your customers, Baromatch is free: what they have at the bar, they pay at the bar.</p>
 </details>
-<details>
-<summary>Do my customers have to download an app?<svg aria-hidden="true" focusable="false"><use href="#pb-plus"/></svg></summary>
+<details class="question">
+<summary>Do my customers have to download an app?</summary>
 <p>To hold a place, yes: the free Baromatch app, on iPhone and Android, coming soon to the App Store and Google Play. To walk in, no: people without the app, or without a booking, walk in as usual, and your team counts them with one tap, with no account and no name. You choose how many places you open on Baromatch: the rest of the room stays for your regulars and walk-ins.</p>
 </details>
-<details>
-<summary>What do I need?<svg aria-hidden="true" focusable="false"><use href="#pb-plus"/></svg></summary>
+<details class="question">
+<summary>What do I need?</summary>
 <p>For the door, the Baromatch app on a phone, iPhone or Android. Without the app, you can check a pass from the Scan page of the Console, with your owner account, by typing the fan's code. For the Console, a browser is enough, on a computer or a phone: nothing to install. We explain how to install the app when we reply.</p>
 </details>
-<details>
-<summary>What happens to the data?<svg aria-hidden="true" focusable="false"><use href="#pb-plus"/></svg></summary>
+<details class="question">
+<summary>What happens to the data?</summary>
 <p>Fans' data: you never see their e-mail, and your History only keeps totals. What you write in the form is only used to reply to you: it is <a href="#privacy">summarised below</a>, and the full privacy page is in French.</p>
 </details>
 </div>
 </section>
 
-<section class="conditions bloc page" id="privacy" aria-labelledby="titre-privacy">
-<h2 class="titre-section" id="titre-privacy">Privacy: what we do with your details</h2>
+<section class="chap" id="privacy" aria-labelledby="titre-privacy">
+<h2 id="titre-privacy">Privacy: what we do with your details</h2>
 <p class="chapo">A summary, in English, of the two parts of our privacy page that concern bars. The full page is in French, and it is the reference: <a href="/confidentialite.html" hreflang="fr" lang="fr">Confidentialité</a>, sections <span lang="fr">«&nbsp;Les demandes des bars&nbsp;»</span> and <span lang="fr">«&nbsp;Les bars que nous contactons&nbsp;»</span>.</p>
 
 <h3 class="privacy__titre" id="privacy-requests">Bar requests</h3>
 <p class="privacy__intro">This concerns the people who propose their bar to Baromatch with the form on this page (in French: <a href="/confidentialite.html#bars" hreflang="fr" lang="fr">Les demandes des bars</a>).</p>
-<ul class="conditions__liste">
+<ul class="privacy__liste">
 <li><strong>What we collect:</strong> the name of the bar, its city, your name, your e-mail address (kept in lower case), and your phone number and your message if you give them. We also keep the time you ticked the box saying you have read the privacy page (the one that applies to your request), the time of your request, and the time the e-mail that alerts us was sent. Nothing else: your request is stored without your IP address, and without anything about your device or your browser.</li>
 <li><strong>Against mass sending:</strong> the form has a hidden field that must stay empty, and it measures the time spent filling it in. Our server reads these two signals to keep robots out, then discards them: they are not kept with your request. It also limits sending to 5 requests per hour from the same network. To count them, it keeps the network of the connection (an IPv4 address, or an IPv6 /64 block) for one hour in a temporary memory, with the same mechanism as the server’s other limits. It also counts, for the whole service, the e-mails of the day. No IP address is written to the database.</li>
 <li><strong>Why:</strong> to reply to you, since you asked to join Baromatch. Nothing else.</li>
@@ -429,7 +411,7 @@ textarea.panier__champ { height: auto; min-height: 100px; padding: 13px 16px; li
 
 <h3 class="privacy__titre" id="privacy-contacted">Bars we contact</h3>
 <p class="privacy__intro">To make Baromatch known, we contact bars that show matches ourselves. This concerns the people who run them (in French: <a href="/confidentialite.html#bars-contactes" hreflang="fr" lang="fr">Les bars que nous contactons</a>).</p>
-<ul class="conditions__liste">
+<ul class="privacy__liste">
 <li><strong>What we keep:</strong> the name of the bar, its public professional contact details, and our notes about its match nights.</li>
 <li><strong>Where it comes from:</strong> the bar’s public pages (its website, its social networks, its listing on online maps).</li>
 <li><strong>Why:</strong> to introduce Baromatch to you. Nothing else.</li>
@@ -439,13 +421,16 @@ textarea.panier__champ { height: auto; min-height: 100px; padding: 13px 16px; li
 <li><strong>Your rights:</strong> to see, correct or erase this data, at the same address. If you think your rights are not respected, you can complain to the CNIL at <a href="https://www.cnil.fr" rel="noopener">cnil.fr</a>.</li>
 </ul>
 </section>
+</div>
 
-<section class="contact bloc page" id="proposer" data-action aria-labelledby="titre-contact">
+<section class="contact" id="proposer" data-action aria-labelledby="titre-contact">
+<div class="contact__grille page">
 <div class="contact__intro">
-<h2 class="titre-section" id="titre-contact">Request to join</h2>
+<h2 class="nappe__titre" id="titre-contact">Request to join</h2>
 <p class="chapo">No account to create: a person reads every request and replies within 48 hours.</p>
 </div>
-<div class="carte-formulaire">
+<div class="devanture devanture--nuit" aria-hidden="true"><picture><source type="image/avif" srcset="/img/carton/devanture-nuit.avif"><img src="/img/carton/devanture-nuit.webp" width="1200" height="1020" loading="lazy" decoding="async" alt=""></picture><picture><source type="image/avif" srcset="/img/carton/devanture.avif"><img class="devanture__allumee" src="/img/carton/devanture.webp" width="1200" height="1020" loading="lazy" decoding="async" alt=""></picture><svg viewBox="0 0 1200 1020" preserveAspectRatio="xMinYMid slice" focusable="false"><text id="enseigne" dy=".32em" font-size="112" transform="matrix(1 -.0081 0 1 587.2 169.5)">Your bar</text></svg></div>
+<div class="carte-formulaire feuille">
 <form class="formulaire" id="demande" novalidate hidden>
 <div class="resume" id="demande-resume" role="group" tabindex="-1" aria-labelledby="demande-resume-titre" hidden>
 <p class="resume__titre" id="demande-resume-titre"></p>
@@ -503,92 +488,95 @@ textarea.panier__champ { height: auto; min-height: 100px; padding: 13px 16px; li
 </div>
 <p class="formulaire__ailleurs">Prefer e-mail? <a href="mailto:contact@baromatch.fr">contact@<wbr>baromatch.fr</a>. Already sent a request? No need to send another: we’ll get back to you.</p>
 </div>
+</div>
 </section>
 </main>
 
 <!-- pied:debut -->
-<footer class="pied page" lang="fr">
-<p class="pied__langue" lang="en">The rest of baromatch.fr is in French.</p>
+<footer class="pied page">
+<p class="pied__langue">The rest of baromatch.fr is in French.</p>
 <div class="pied__tete">
-<div>
-<div class="pied__marque"><svg viewBox="0 0 200 200" aria-hidden="true" focusable="false"><defs><linearGradient id="pd-verre" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.96"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0.52"/></linearGradient><linearGradient id="pd-ambre" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD58A"/><stop offset="0.38" stop-color="#FFB13D"/><stop offset="1" stop-color="#D97A0C"/></linearGradient><clipPath id="pd-bol"><circle cx="100" cy="100" r="67"/></clipPath></defs><g clip-path="url(#pd-bol)"><path d="M-200 108 q35 -6 70 0 t70 0 t70 0 t70 0 t70 0 t70 0 t70 0 t70 0 V215 H-200 Z" fill="url(#pd-ambre)"/></g><path d="M68.3 28.7 A78 78 0 1 0 131.7 28.7" fill="none" stroke="url(#pd-verre)" stroke-width="24" stroke-linecap="round"/><path d="M22.9 72 A82 82 0 0 1 53 32.8" fill="none" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="5" stroke-linecap="round"/><circle cx="77" cy="105" r="6" fill="#FFF3DA"/></svg><span>Baromatch</span></div>
-<p class="pied__slogan">Ton match. Ton bar. Ce soir.</p>
-<p class="pied__etat">iPhone et Android · Arrive bientôt</p>
+<div class="pied__signe">
+<div class="pied__sb">
+<span class="sb"><span class="sb__carton"><picture><source type="image/avif" srcset="/img/carton/carton.avif"><img class="sb__photo" src="/img/carton/carton.webp" width="640" height="640" alt="" loading="lazy" decoding="async"></picture><svg class="sb__dessin" viewBox="0 0 200 200" width="200" height="200" aria-hidden="true" focusable="false"><path class="sb__a" d="M100 0A100 100 0 0 0 100 200Z" fill="#D2C5A8"/><path class="sb__b" d="M100 0A100 100 0 0 1 100 200Z" fill="#D2C5A8"/><circle cx="100" cy="100" r="93" fill="#E9DFC8"/><circle cx="100" cy="100" r="90" fill="none" stroke="#F3EBD9" stroke-width="3"/><circle cx="100" cy="100" r="88" fill="none" stroke="#D2C5A8"/><defs><path id="sb-pied-h" d="M25 100A75 75 0 0 1 175 100"/><path id="sb-pied-b" d="M17 100A83 83 0 0 0 183 100"/></defs><text class="sb__bord"><textPath href="#sb-pied-h" startOffset="50%" text-anchor="middle">Baromatch</textPath></text><text class="sb__bord"><textPath href="#sb-pied-b" startOffset="50%" text-anchor="middle">baromatch.fr</textPath></text></svg></span></span>
+<p class="pied__slogan"><span>Your match.</span><span>Your bar.</span><span>Tonight.</span></p>
+</div>
+<p class="pied__etat">iPhone and Android · Coming soon</p>
 </div>
 <div class="pied__contact">
 <ul>
-<li><a class="pied__action" href="/#attente">Préviens-moi quand Baromatch arrive</a></li>
-<li><a class="pied__action" href="/pour-les-bars.html#proposer">Proposer mon bar</a></li>
-<li><a href="/testeurs-android.html">Deviens testeur Android</a></li>
+<li><a class="pied__action" href="/en/#attente">Notify me when the app opens in Paris</a></li>
+<li><a class="pied__action" href="/en/for-bars/#proposer">Suggest your bar</a></li>
+<li><a href="/testeurs-android.html" hreflang="fr">Become an Android tester</a></li>
 </ul>
-<p><a href="/presse.html">Presse et partenariats</a> : <a href="mailto:contact@baromatch.fr">contact@<wbr>baromatch.fr</a></p>
-<p><a href="https://x.com/baromatchapp" rel="me noopener">X : @baromatchapp</a></p>
+<p><a href="/presse.html" hreflang="fr">Press and partnerships</a>: <a href="mailto:contact@baromatch.fr">contact@<wbr>baromatch.fr</a></p>
+<p><a href="https://x.com/baromatchapp" rel="me noopener">X: @baromatchapp</a></p>
 </div>
 </div>
-<nav class="pied__plan" aria-label="Plan du site">
+<nav class="pied__plan" aria-label="Site map">
 <div>
-<h2>Les matchs</h2>
+<h2>Matches</h2>
 <ul>
-<li><a href="/ce-soir/">Ce soir</a></li>
-<li><a href="/matchs/">La semaine</a></li>
-<li><a href="/agenda/">Ton club dans ton agenda</a></li>
+<li><a href="/en/">In Paris</a></li>
+<li><a href="/en/premier-league/">Premier League</a></li>
+<li><a href="/en/champions-league/">Champions League</a></li>
 </ul>
 </div>
 <div>
 <h2>Clubs</h2>
 <ul class="pied__clubs">
-<li><a class="pied__club" href="/matchs/club/psg/"><svg class="insigne" width="24" height="24" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle cx="100" cy="100" r="96" fill="#E9DFC8"/><circle cx="100" cy="100" r="88.83" fill="none" stroke="#D2C5A8" stroke-width="8.33"/><g><circle cx="100" cy="100" r="80.67" fill="#004170"/><path d="M78.22 22.33A80.67 80.67 0 0 1 121.78 22.33L121.78 177.67A80.67 80.67 0 0 1 78.22 177.67Z" fill="#DA291C"/><path d="M65.31 27.17A80.67 80.67 0 0 1 78.22 22.33L78.22 177.67A80.67 80.67 0 0 1 65.31 172.83Z" fill="#FFFFFF"/><path d="M121.78 22.33A80.67 80.67 0 0 1 134.69 27.17L134.69 172.83A80.67 80.67 0 0 1 121.78 177.67Z" fill="#FFFFFF"/></g><g><path d="M175.64 125A79.67 79.67 0 0 1 173.28 131.25L26.72 131.25A79.67 79.67 0 0 1 24.36 125Z" fill="#14151F" fill-opacity="0.28"/><path d="M175.64 75A79.67 79.67 0 0 1 175.64 125L24.36 125A79.67 79.67 0 0 1 24.36 75Z" fill="#E2D6B8"/></g><path d="M65.02 108.6L65.02 102.27L69.5 102.27Q72.23 102.27 73.57 100.67Q74.86 99.12 74.86 95.67Q74.86 92.43 73.62 90.83Q72.34 89.28 69.61 89.28L65.02 89.28L65.02 83L70.33 83Q72.65 83 74.91 83.62Q77.18 84.24 79.03 85.73Q80.94 87.22 82.07 89.65Q83.21 92.12 83.21 95.78Q83.21 100.26 81.4 103.09Q79.55 105.92 76.25 107.26Q72.95 108.6 68.58 108.6ZM58.99 117L58.99 83L67.03 83L67.03 117ZM84.75 117L92.17 83L104.58 83L111.9 117L103.14 117L98.61 89.28L97.84 89.28L93.2 117ZM90.98 111.18L90.98 106.03L106.34 106.03L106.34 111.18ZM116.43 117L116.43 83L127.87 83Q129.05 83 130.65 83.21Q132.25 83.41 133.9 83.98Q135.6 84.55 137.04 85.68Q138.43 86.81 139.31 88.67Q140.23 90.52 140.23 93.3Q140.23 94.95 139.82 96.29Q139.41 97.68 138.53 98.82Q137.61 99.95 136.16 100.72Q134.72 101.49 132.56 101.91L132.56 102.42Q135.08 102.78 136.37 103.92Q137.66 105.05 138.28 106.75Q138.95 108.4 139.41 110.46L141.01 117L132.51 117L131.48 111.33Q131.12 109.53 130.65 108.19Q130.14 106.85 129.26 106.08Q128.33 105.31 126.74 105.31L124.47 105.31L124.47 117ZM124.47 99.9L126.94 99.9Q129.57 99.9 130.81 98.56Q132.09 97.22 132.09 94.28Q132.09 91.71 130.91 90.52Q129.72 89.28 127.15 89.28L124.47 89.28Z" fill="#004170"/></svg>PSG</a></li>
-<li><a class="pied__club" href="/matchs/club/om/"><svg class="insigne" width="24" height="24" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle cx="100" cy="100" r="96" fill="#E9DFC8"/><circle cx="100" cy="100" r="88.83" fill="none" stroke="#D2C5A8" stroke-width="8.33"/><g><circle cx="100" cy="100" r="83.67" fill="#FFFFFF"/><circle cx="100" cy="100" r="78.15" fill="none" stroke="#2FAEE0" stroke-width="10.04"/></g><g><path d="M178.8 125A82.67 82.67 0 0 1 176.53 131.25L23.47 131.25A82.67 82.67 0 0 1 21.2 125Z" fill="#14151F" fill-opacity="0.28"/><path d="M178.8 75A82.67 82.67 0 0 1 178.8 125L21.2 125A82.67 82.67 0 0 1 21.2 75Z" fill="#2FAEE0"/></g><path d="M52.19 117L52.19 83L63.63 83L69.3 108.14L69.92 108.14L75.63 83L87.02 83L87.02 117L79.7 117L80.17 90.88L79.5 90.88L73.21 117L66 117L59.82 90.88L59.15 90.88L59.66 117ZM91.55 117L98.97 83L111.38 83L118.7 117L109.94 117L105.41 89.28L104.64 89.28L100 117ZM97.78 111.18L97.78 106.03L113.14 106.03L113.14 111.18ZM123.23 117L123.23 83L134.67 83Q135.85 83 137.45 83.21Q139.05 83.41 140.7 83.98Q142.4 84.55 143.84 85.68Q145.23 86.81 146.11 88.67Q147.03 90.52 147.03 93.3Q147.03 94.95 146.62 96.29Q146.21 97.68 145.33 98.82Q144.41 99.95 142.96 100.72Q141.52 101.49 139.36 101.91L139.36 102.42Q141.88 102.78 143.17 103.92Q144.46 105.05 145.08 106.75Q145.75 108.4 146.21 110.46L147.81 117L139.31 117L138.28 111.33Q137.92 109.53 137.45 108.19Q136.94 106.85 136.06 106.08Q135.13 105.31 133.54 105.31L131.27 105.31L131.27 117ZM131.27 99.9L133.74 99.9Q136.37 99.9 137.61 98.56Q138.89 97.22 138.89 94.28Q138.89 91.71 137.71 90.52Q136.52 89.28 133.95 89.28L131.27 89.28Z" fill="#14151F"/></svg>OM</a></li>
-<li><a class="pied__club" href="/matchs/club/ol/"><svg class="insigne" width="24" height="24" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle cx="100" cy="100" r="96" fill="#E9DFC8"/><circle cx="100" cy="100" r="88.83" fill="none" stroke="#D2C5A8" stroke-width="8.33"/><g><circle cx="100" cy="100" r="83.67" fill="#FFFFFF"/><path d="M77.41 19.44A83.67 83.67 0 0 1 100 16.33L100 183.67A83.67 83.67 0 0 1 77.41 180.56Z" fill="#E20613"/><path d="M100 16.33A83.67 83.67 0 0 1 122.59 19.44L122.59 180.56A83.67 83.67 0 0 1 100 183.67Z" fill="#1B3F8B"/></g><g><path d="M178.8 125A82.67 82.67 0 0 1 176.53 131.25L23.47 131.25A82.67 82.67 0 0 1 21.2 125Z" fill="#14151F" fill-opacity="0.28"/><path d="M178.8 75A82.67 82.67 0 0 1 178.8 125L21.2 125A82.67 82.67 0 0 1 21.2 75Z" fill="#E2D6B8"/></g><path d="M63.99 117L63.99 83L72.03 83L72.03 117ZM65.54 117L65.54 110.1L82.12 110.1L82.12 117ZM90.11 117L90.11 106.18L79.6 83L89.54 83L94.28 100.82L94.75 100.82L99.33 83L108.71 83L98.51 106.18L98.51 117ZM123.08 117.72Q119.88 117.72 117.52 116.59Q115.2 115.51 113.6 113.29Q112 111.13 111.23 107.78Q110.46 104.48 110.46 100.05Q110.46 93.92 111.95 90.01Q113.45 86.09 116.28 84.18Q119.16 82.33 123.18 82.33Q126.27 82.33 128.69 83.36Q131.06 84.44 132.71 86.55Q134.36 88.72 135.18 92.07Q136.01 95.36 136.01 99.85Q136.01 104.38 135.18 107.73Q134.31 111.13 132.71 113.34Q131.06 115.56 128.64 116.64Q126.22 117.72 123.08 117.72ZM123.18 111.54Q124.68 111.54 125.71 110.25Q126.74 108.96 127.3 106.44Q127.82 103.97 127.82 100.36Q127.82 96.65 127.25 93.97Q126.68 91.35 125.6 89.95Q124.52 88.56 123.03 88.56Q121.64 88.56 120.66 89.85Q119.63 91.19 119.11 93.72Q118.6 96.24 118.6 99.95Q118.6 102.73 118.91 104.89Q119.22 107.06 119.78 108.55Q120.35 110.05 121.17 110.77Q122.05 111.54 123.18 111.54Z" fill="#1B3F8B"/></svg>OL</a></li>
-<li><a class="pied__club" href="/matchs/club/lille/"><svg class="insigne" width="24" height="24" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle cx="100" cy="100" r="96" fill="#E9DFC8"/><circle cx="100" cy="100" r="88.83" fill="none" stroke="#D2C5A8" stroke-width="8.33"/><g><circle cx="100" cy="100" r="83.67" fill="#E01E13"/><circle cx="100" cy="100" r="78.15" fill="none" stroke="#0C2340" stroke-width="10.04"/></g><g><path d="M178.8 125A82.67 82.67 0 0 1 176.53 131.25L23.47 131.25A82.67 82.67 0 0 1 21.2 125Z" fill="#14151F" fill-opacity="0.28"/><path d="M178.8 75A82.67 82.67 0 0 1 178.8 125L21.2 125A82.67 82.67 0 0 1 21.2 75Z" fill="#0C2340"/><path d="M178.8 75A82.67 82.67 0 0 1 181.29 85L18.71 85A82.67 82.67 0 0 1 21.2 75Z" fill="#FFFFFF"/><path d="M181.29 115A82.67 82.67 0 0 1 178.8 125L21.2 125A82.67 82.67 0 0 1 18.71 115Z" fill="#FFFFFF"/></g><path d="M72.08 117L72.08 83L80.12 83L80.12 117ZM73.62 117L73.62 110.1L90.21 110.1L90.21 117ZM94.75 117L94.75 83L102.88 83L102.88 117ZM109.79 117L109.79 83L117.82 83L117.82 117ZM111.33 117L111.33 110.1L127.92 110.1L127.92 117Z" fill="#FEFDFC"/></svg>Lille</a></li>
-<li><a class="pied__club" href="/matchs/club/lens/"><svg class="insigne" width="24" height="24" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle cx="100" cy="100" r="96" fill="#E9DFC8"/><circle cx="100" cy="100" r="88.83" fill="none" stroke="#D2C5A8" stroke-width="8.33"/><g><circle cx="100" cy="100" r="83.67" fill="#ED1C24"/><path d="M100 16.33A83.67 83.67 0 0 1 183.66 98.71L183.66 101.29A83.67 83.67 0 0 1 100 183.67Z" fill="#FFD100" stroke="#E2D6B8" stroke-width="8.33"/></g><g><path d="M178.8 125A82.67 82.67 0 0 1 176.53 131.25L23.47 131.25A82.67 82.67 0 0 1 21.2 125Z" fill="#14151F" fill-opacity="0.28"/><path d="M178.8 75A82.67 82.67 0 0 1 178.8 125L21.2 125A82.67 82.67 0 0 1 21.2 75Z" fill="#E2D6B8"/></g><path d="M62.86 117L62.86 83L70.89 83L70.89 117ZM64.4 117L64.4 110.1L80.99 110.1L80.99 117ZM85.52 117L85.52 83L93.61 83L93.61 117ZM91.09 117L91.09 110.61L104.95 110.61L104.95 117ZM91.09 102.68L91.09 96.75L103.3 96.75L103.3 102.68ZM91.09 89.39L91.09 83L104.89 83L104.89 89.39ZM110.56 117L110.56 83L120.09 83L129.42 104.79L130.08 104.79L129.62 83L137.14 83L137.14 117L128.08 117L118.29 94.08L117.62 94.08L118.08 117Z" fill="#14151F"/></svg>Lens</a></li>
-<li><a class="pied__club" href="/matchs/club/monaco/"><svg class="insigne" width="24" height="24" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle cx="100" cy="100" r="96" fill="#E9DFC8"/><circle cx="100" cy="100" r="88.83" fill="none" stroke="#D2C5A8" stroke-width="8.33"/><defs><clipPath id="pied-ib-f-as-monaco-small-sn0-field"><circle cx="100" cy="100" r="83.67"/></clipPath></defs><g clip-path="url(#pied-ib-f-as-monaco-small-sn0-field)"><circle cx="100" cy="100" r="83.67" fill="#CE1126"/><path d="M184.67 15.33L184.67 184.67L15.33 184.67Z" fill="#FFFFFF"/></g><g><path d="M178.8 125A82.67 82.67 0 0 1 176.53 131.25L23.47 131.25A82.67 82.67 0 0 1 21.2 125Z" fill="#14151F" fill-opacity="0.28"/><path d="M178.8 75A82.67 82.67 0 0 1 178.8 125L21.2 125A82.67 82.67 0 0 1 21.2 75Z" fill="#E2D6B8"/></g><path d="M52.22 117L52.22 83L63.66 83L69.32 108.14L69.94 108.14L75.66 83L87.04 83L87.04 117L79.73 117L80.19 90.88L79.52 90.88L73.24 117L66.03 117L59.84 90.88L59.17 90.88L59.69 117ZM106.21 117.72Q102.76 117.72 100.23 116.59Q97.76 115.4 96.16 113.19Q94.57 110.92 93.79 107.68Q93.07 104.48 93.07 100.36Q93.07 96.14 93.84 92.84Q94.62 89.49 96.21 87.17Q97.81 84.8 100.28 83.62Q102.76 82.38 106.16 82.38Q109.09 82.38 111.26 83.31Q113.37 84.24 114.71 85.88Q116.1 87.53 116.67 89.8Q117.23 92.02 117.03 94.69L109.61 95.72Q109.81 93.1 109.25 91.55Q108.68 89.95 107.75 89.28Q106.83 88.56 105.8 88.56Q104.82 88.56 103.99 89.18Q103.17 89.8 102.5 91.14Q101.88 92.48 101.52 94.64Q101.16 96.75 101.16 99.79Q101.16 104.07 101.83 106.59Q102.5 109.12 103.63 110.25Q104.77 111.33 106.1 111.33Q107.75 111.33 108.68 110.05Q109.66 108.76 110.07 106.7Q110.43 104.64 110.28 102.32L117.7 103.35Q117.9 106.34 117.44 108.96Q117.03 111.54 115.69 113.55Q114.4 115.51 112.08 116.64Q109.76 117.72 106.21 117.72ZM134.85 117.72Q131.66 117.72 129.29 116.59Q126.97 115.51 125.37 113.29Q123.77 111.13 123 107.78Q122.23 104.48 122.23 100.05Q122.23 93.92 123.72 90.01Q125.22 86.09 128.05 84.18Q130.93 82.33 134.95 82.33Q138.04 82.33 140.47 83.36Q142.83 84.44 144.48 86.55Q146.13 88.72 146.96 92.07Q147.78 95.36 147.78 99.85Q147.78 104.38 146.96 107.73Q146.08 111.13 144.48 113.34Q142.83 115.56 140.41 116.64Q137.99 117.72 134.85 117.72ZM134.95 111.54Q136.45 111.54 137.48 110.25Q138.51 108.96 139.07 106.44Q139.59 103.97 139.59 100.36Q139.59 96.65 139.02 93.97Q138.46 91.35 137.37 89.95Q136.29 88.56 134.8 88.56Q133.41 88.56 132.43 89.85Q131.4 91.19 130.88 93.72Q130.37 96.24 130.37 99.95Q130.37 102.73 130.68 104.89Q130.99 107.06 131.55 108.55Q132.12 110.05 132.94 110.77Q133.82 111.54 134.95 111.54Z" fill="#14151F"/></svg>Monaco</a></li>
-<li><a class="pied__club" href="/matchs/club/nice/"><svg class="insigne" width="24" height="24" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle cx="100" cy="100" r="96" fill="#E9DFC8"/><circle cx="100" cy="100" r="88.83" fill="none" stroke="#D2C5A8" stroke-width="8.33"/><g><circle cx="100" cy="100" r="83.67" fill="#ED1C24"/><path d="M72.11 21.12A83.67 83.67 0 0 1 127.89 21.12L127.89 178.88A83.67 83.67 0 0 1 72.11 178.88Z" fill="#111111"/></g><g><path d="M178.8 125A82.67 82.67 0 0 1 176.53 131.25L23.47 131.25A82.67 82.67 0 0 1 21.2 125Z" fill="#14151F" fill-opacity="0.28"/><path d="M178.8 75A82.67 82.67 0 0 1 178.8 125L21.2 125A82.67 82.67 0 0 1 21.2 75Z" fill="#E2D6B8"/></g><path d="M58.94 117L58.94 83L68.47 83L77.8 104.79L78.47 104.79L78 83L85.52 83L85.52 117L76.46 117L66.67 94.08L66 94.08L66.46 117ZM104.74 117.72Q101.29 117.72 98.76 116.59Q96.29 115.4 94.69 113.19Q93.1 110.92 92.32 107.68Q91.6 104.48 91.6 100.36Q91.6 96.14 92.38 92.84Q93.15 89.49 94.75 87.17Q96.34 84.8 98.82 83.62Q101.29 82.38 104.69 82.38Q107.62 82.38 109.79 83.31Q111.9 84.24 113.24 85.88Q114.63 87.53 115.2 89.8Q115.76 92.02 115.56 94.69L108.14 95.72Q108.35 93.1 107.78 91.55Q107.21 89.95 106.28 89.28Q105.36 88.56 104.33 88.56Q103.35 88.56 102.52 89.18Q101.7 89.8 101.03 91.14Q100.41 92.48 100.05 94.64Q99.69 96.75 99.69 99.79Q99.69 104.07 100.36 106.59Q101.03 109.12 102.16 110.25Q103.3 111.33 104.64 111.33Q106.28 111.33 107.21 110.05Q108.19 108.76 108.6 106.7Q108.96 104.64 108.81 102.32L116.23 103.35Q116.43 106.34 115.97 108.96Q115.56 111.54 114.22 113.55Q112.93 115.51 110.61 116.64Q108.29 117.72 104.74 117.72ZM121.64 117L121.64 83L129.72 83L129.72 117ZM127.2 117L127.2 110.61L141.06 110.61L141.06 117ZM127.2 102.68L127.2 96.75L139.41 96.75L139.41 102.68ZM127.2 89.39L127.2 83L141.01 83L141.01 89.39Z" fill="#111111"/></svg>Nice</a></li>
-<li><a class="pied__club" href="/matchs/club/rennes/"><svg class="insigne" width="24" height="24" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle cx="100" cy="100" r="96" fill="#E9DFC8"/><circle cx="100" cy="100" r="88.83" fill="none" stroke="#D2C5A8" stroke-width="8.33"/><g><circle cx="100" cy="100" r="83.67" fill="#E13327"/><circle cx="100" cy="100" r="78.15" fill="none" stroke="#000000" stroke-width="10.04"/></g><g><path d="M178.8 125A82.67 82.67 0 0 1 176.53 131.25L23.47 131.25A82.67 82.67 0 0 1 21.2 125Z" fill="#14151F" fill-opacity="0.28"/><path d="M178.8 75A82.67 82.67 0 0 1 178.8 125L21.2 125A82.67 82.67 0 0 1 21.2 75Z" fill="#000000"/></g><path d="M59.25 117L59.25 83L70.69 83Q71.87 83 73.47 83.21Q75.07 83.41 76.72 83.98Q78.42 84.55 79.86 85.68Q81.25 86.81 82.12 88.67Q83.05 90.52 83.05 93.3Q83.05 94.95 82.64 96.29Q82.23 97.68 81.35 98.82Q80.42 99.95 78.98 100.72Q77.54 101.49 75.38 101.91L75.38 102.42Q77.9 102.78 79.19 103.92Q80.48 105.05 81.09 106.75Q81.76 108.4 82.23 110.46L83.82 117L75.32 117L74.29 111.33Q73.93 109.53 73.47 108.19Q72.95 106.85 72.08 106.08Q71.15 105.31 69.55 105.31L67.29 105.31L67.29 117ZM67.29 99.9L69.76 99.9Q72.39 99.9 73.62 98.56Q74.91 97.22 74.91 94.28Q74.91 91.71 73.73 90.52Q72.54 89.28 69.97 89.28L67.29 89.28ZM89.13 117L89.13 83L97.22 83L97.22 117ZM94.69 117L94.69 110.61L108.55 110.61L108.55 117ZM94.69 102.68L94.69 96.75L106.9 96.75L106.9 102.68ZM94.69 89.39L94.69 83L108.5 83L108.5 89.39ZM114.17 117L114.17 83L123.7 83L133.02 104.79L133.69 104.79L133.23 83L140.75 83L140.75 117L131.68 117L121.89 94.08L121.22 94.08L121.69 117Z" fill="#FEFDFC"/></svg>Rennes</a></li>
+<li><a class="pied__club" href="/matchs/club/psg/" hreflang="fr"><svg class="insigne" width="24" height="24" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle cx="100" cy="100" r="96" fill="#E9DFC8"/><circle cx="100" cy="100" r="88.83" fill="none" stroke="#D2C5A8" stroke-width="8.33"/><g><circle cx="100" cy="100" r="80.67" fill="#004170"/><path d="M78.22 22.33A80.67 80.67 0 0 1 121.78 22.33L121.78 177.67A80.67 80.67 0 0 1 78.22 177.67Z" fill="#DA291C"/><path d="M65.31 27.17A80.67 80.67 0 0 1 78.22 22.33L78.22 177.67A80.67 80.67 0 0 1 65.31 172.83Z" fill="#FFFFFF"/><path d="M121.78 22.33A80.67 80.67 0 0 1 134.69 27.17L134.69 172.83A80.67 80.67 0 0 1 121.78 177.67Z" fill="#FFFFFF"/></g><g><path d="M175.64 125A79.67 79.67 0 0 1 173.28 131.25L26.72 131.25A79.67 79.67 0 0 1 24.36 125Z" fill="#14151F" fill-opacity="0.28"/><path d="M175.64 75A79.67 79.67 0 0 1 175.64 125L24.36 125A79.67 79.67 0 0 1 24.36 75Z" fill="#E2D6B8"/></g><path d="M65.02 108.6L65.02 102.27L69.5 102.27Q72.23 102.27 73.57 100.67Q74.86 99.12 74.86 95.67Q74.86 92.43 73.62 90.83Q72.34 89.28 69.61 89.28L65.02 89.28L65.02 83L70.33 83Q72.65 83 74.91 83.62Q77.18 84.24 79.03 85.73Q80.94 87.22 82.07 89.65Q83.21 92.12 83.21 95.78Q83.21 100.26 81.4 103.09Q79.55 105.92 76.25 107.26Q72.95 108.6 68.58 108.6ZM58.99 117L58.99 83L67.03 83L67.03 117ZM84.75 117L92.17 83L104.58 83L111.9 117L103.14 117L98.61 89.28L97.84 89.28L93.2 117ZM90.98 111.18L90.98 106.03L106.34 106.03L106.34 111.18ZM116.43 117L116.43 83L127.87 83Q129.05 83 130.65 83.21Q132.25 83.41 133.9 83.98Q135.6 84.55 137.04 85.68Q138.43 86.81 139.31 88.67Q140.23 90.52 140.23 93.3Q140.23 94.95 139.82 96.29Q139.41 97.68 138.53 98.82Q137.61 99.95 136.16 100.72Q134.72 101.49 132.56 101.91L132.56 102.42Q135.08 102.78 136.37 103.92Q137.66 105.05 138.28 106.75Q138.95 108.4 139.41 110.46L141.01 117L132.51 117L131.48 111.33Q131.12 109.53 130.65 108.19Q130.14 106.85 129.26 106.08Q128.33 105.31 126.74 105.31L124.47 105.31L124.47 117ZM124.47 99.9L126.94 99.9Q129.57 99.9 130.81 98.56Q132.09 97.22 132.09 94.28Q132.09 91.71 130.91 90.52Q129.72 89.28 127.15 89.28L124.47 89.28Z" fill="#004170"/></svg>PSG</a></li>
+<li><a class="pied__club" href="/matchs/club/om/" hreflang="fr"><svg class="insigne" width="24" height="24" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle cx="100" cy="100" r="96" fill="#E9DFC8"/><circle cx="100" cy="100" r="88.83" fill="none" stroke="#D2C5A8" stroke-width="8.33"/><g><circle cx="100" cy="100" r="83.67" fill="#FFFFFF"/><circle cx="100" cy="100" r="78.15" fill="none" stroke="#2FAEE0" stroke-width="10.04"/></g><g><path d="M178.8 125A82.67 82.67 0 0 1 176.53 131.25L23.47 131.25A82.67 82.67 0 0 1 21.2 125Z" fill="#14151F" fill-opacity="0.28"/><path d="M178.8 75A82.67 82.67 0 0 1 178.8 125L21.2 125A82.67 82.67 0 0 1 21.2 75Z" fill="#2FAEE0"/></g><path d="M52.19 117L52.19 83L63.63 83L69.3 108.14L69.92 108.14L75.63 83L87.02 83L87.02 117L79.7 117L80.17 90.88L79.5 90.88L73.21 117L66 117L59.82 90.88L59.15 90.88L59.66 117ZM91.55 117L98.97 83L111.38 83L118.7 117L109.94 117L105.41 89.28L104.64 89.28L100 117ZM97.78 111.18L97.78 106.03L113.14 106.03L113.14 111.18ZM123.23 117L123.23 83L134.67 83Q135.85 83 137.45 83.21Q139.05 83.41 140.7 83.98Q142.4 84.55 143.84 85.68Q145.23 86.81 146.11 88.67Q147.03 90.52 147.03 93.3Q147.03 94.95 146.62 96.29Q146.21 97.68 145.33 98.82Q144.41 99.95 142.96 100.72Q141.52 101.49 139.36 101.91L139.36 102.42Q141.88 102.78 143.17 103.92Q144.46 105.05 145.08 106.75Q145.75 108.4 146.21 110.46L147.81 117L139.31 117L138.28 111.33Q137.92 109.53 137.45 108.19Q136.94 106.85 136.06 106.08Q135.13 105.31 133.54 105.31L131.27 105.31L131.27 117ZM131.27 99.9L133.74 99.9Q136.37 99.9 137.61 98.56Q138.89 97.22 138.89 94.28Q138.89 91.71 137.71 90.52Q136.52 89.28 133.95 89.28L131.27 89.28Z" fill="#14151F"/></svg>OM</a></li>
+<li><a class="pied__club" href="/matchs/club/ol/" hreflang="fr"><svg class="insigne" width="24" height="24" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle cx="100" cy="100" r="96" fill="#E9DFC8"/><circle cx="100" cy="100" r="88.83" fill="none" stroke="#D2C5A8" stroke-width="8.33"/><g><circle cx="100" cy="100" r="83.67" fill="#FFFFFF"/><path d="M77.41 19.44A83.67 83.67 0 0 1 100 16.33L100 183.67A83.67 83.67 0 0 1 77.41 180.56Z" fill="#E20613"/><path d="M100 16.33A83.67 83.67 0 0 1 122.59 19.44L122.59 180.56A83.67 83.67 0 0 1 100 183.67Z" fill="#1B3F8B"/></g><g><path d="M178.8 125A82.67 82.67 0 0 1 176.53 131.25L23.47 131.25A82.67 82.67 0 0 1 21.2 125Z" fill="#14151F" fill-opacity="0.28"/><path d="M178.8 75A82.67 82.67 0 0 1 178.8 125L21.2 125A82.67 82.67 0 0 1 21.2 75Z" fill="#E2D6B8"/></g><path d="M63.99 117L63.99 83L72.03 83L72.03 117ZM65.54 117L65.54 110.1L82.12 110.1L82.12 117ZM90.11 117L90.11 106.18L79.6 83L89.54 83L94.28 100.82L94.75 100.82L99.33 83L108.71 83L98.51 106.18L98.51 117ZM123.08 117.72Q119.88 117.72 117.52 116.59Q115.2 115.51 113.6 113.29Q112 111.13 111.23 107.78Q110.46 104.48 110.46 100.05Q110.46 93.92 111.95 90.01Q113.45 86.09 116.28 84.18Q119.16 82.33 123.18 82.33Q126.27 82.33 128.69 83.36Q131.06 84.44 132.71 86.55Q134.36 88.72 135.18 92.07Q136.01 95.36 136.01 99.85Q136.01 104.38 135.18 107.73Q134.31 111.13 132.71 113.34Q131.06 115.56 128.64 116.64Q126.22 117.72 123.08 117.72ZM123.18 111.54Q124.68 111.54 125.71 110.25Q126.74 108.96 127.3 106.44Q127.82 103.97 127.82 100.36Q127.82 96.65 127.25 93.97Q126.68 91.35 125.6 89.95Q124.52 88.56 123.03 88.56Q121.64 88.56 120.66 89.85Q119.63 91.19 119.11 93.72Q118.6 96.24 118.6 99.95Q118.6 102.73 118.91 104.89Q119.22 107.06 119.78 108.55Q120.35 110.05 121.17 110.77Q122.05 111.54 123.18 111.54Z" fill="#1B3F8B"/></svg>OL</a></li>
+<li><a class="pied__club" href="/matchs/club/lille/" hreflang="fr"><svg class="insigne" width="24" height="24" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle cx="100" cy="100" r="96" fill="#E9DFC8"/><circle cx="100" cy="100" r="88.83" fill="none" stroke="#D2C5A8" stroke-width="8.33"/><g><circle cx="100" cy="100" r="83.67" fill="#E01E13"/><circle cx="100" cy="100" r="78.15" fill="none" stroke="#0C2340" stroke-width="10.04"/></g><g><path d="M178.8 125A82.67 82.67 0 0 1 176.53 131.25L23.47 131.25A82.67 82.67 0 0 1 21.2 125Z" fill="#14151F" fill-opacity="0.28"/><path d="M178.8 75A82.67 82.67 0 0 1 178.8 125L21.2 125A82.67 82.67 0 0 1 21.2 75Z" fill="#0C2340"/><path d="M178.8 75A82.67 82.67 0 0 1 181.29 85L18.71 85A82.67 82.67 0 0 1 21.2 75Z" fill="#FFFFFF"/><path d="M181.29 115A82.67 82.67 0 0 1 178.8 125L21.2 125A82.67 82.67 0 0 1 18.71 115Z" fill="#FFFFFF"/></g><path d="M72.08 117L72.08 83L80.12 83L80.12 117ZM73.62 117L73.62 110.1L90.21 110.1L90.21 117ZM94.75 117L94.75 83L102.88 83L102.88 117ZM109.79 117L109.79 83L117.82 83L117.82 117ZM111.33 117L111.33 110.1L127.92 110.1L127.92 117Z" fill="#FEFDFC"/></svg>Lille</a></li>
+<li><a class="pied__club" href="/matchs/club/lens/" hreflang="fr"><svg class="insigne" width="24" height="24" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle cx="100" cy="100" r="96" fill="#E9DFC8"/><circle cx="100" cy="100" r="88.83" fill="none" stroke="#D2C5A8" stroke-width="8.33"/><g><circle cx="100" cy="100" r="83.67" fill="#ED1C24"/><path d="M100 16.33A83.67 83.67 0 0 1 183.66 98.71L183.66 101.29A83.67 83.67 0 0 1 100 183.67Z" fill="#FFD100" stroke="#E2D6B8" stroke-width="8.33"/></g><g><path d="M178.8 125A82.67 82.67 0 0 1 176.53 131.25L23.47 131.25A82.67 82.67 0 0 1 21.2 125Z" fill="#14151F" fill-opacity="0.28"/><path d="M178.8 75A82.67 82.67 0 0 1 178.8 125L21.2 125A82.67 82.67 0 0 1 21.2 75Z" fill="#E2D6B8"/></g><path d="M62.86 117L62.86 83L70.89 83L70.89 117ZM64.4 117L64.4 110.1L80.99 110.1L80.99 117ZM85.52 117L85.52 83L93.61 83L93.61 117ZM91.09 117L91.09 110.61L104.95 110.61L104.95 117ZM91.09 102.68L91.09 96.75L103.3 96.75L103.3 102.68ZM91.09 89.39L91.09 83L104.89 83L104.89 89.39ZM110.56 117L110.56 83L120.09 83L129.42 104.79L130.08 104.79L129.62 83L137.14 83L137.14 117L128.08 117L118.29 94.08L117.62 94.08L118.08 117Z" fill="#14151F"/></svg>Lens</a></li>
+<li><a class="pied__club" href="/matchs/club/monaco/" hreflang="fr"><svg class="insigne" width="24" height="24" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle cx="100" cy="100" r="96" fill="#E9DFC8"/><circle cx="100" cy="100" r="88.83" fill="none" stroke="#D2C5A8" stroke-width="8.33"/><defs><clipPath id="pied-ib-f-as-monaco-small-sn0-field"><circle cx="100" cy="100" r="83.67"/></clipPath></defs><g clip-path="url(#pied-ib-f-as-monaco-small-sn0-field)"><circle cx="100" cy="100" r="83.67" fill="#CE1126"/><path d="M184.67 15.33L184.67 184.67L15.33 184.67Z" fill="#FFFFFF"/></g><g><path d="M178.8 125A82.67 82.67 0 0 1 176.53 131.25L23.47 131.25A82.67 82.67 0 0 1 21.2 125Z" fill="#14151F" fill-opacity="0.28"/><path d="M178.8 75A82.67 82.67 0 0 1 178.8 125L21.2 125A82.67 82.67 0 0 1 21.2 75Z" fill="#E2D6B8"/></g><path d="M52.22 117L52.22 83L63.66 83L69.32 108.14L69.94 108.14L75.66 83L87.04 83L87.04 117L79.73 117L80.19 90.88L79.52 90.88L73.24 117L66.03 117L59.84 90.88L59.17 90.88L59.69 117ZM106.21 117.72Q102.76 117.72 100.23 116.59Q97.76 115.4 96.16 113.19Q94.57 110.92 93.79 107.68Q93.07 104.48 93.07 100.36Q93.07 96.14 93.84 92.84Q94.62 89.49 96.21 87.17Q97.81 84.8 100.28 83.62Q102.76 82.38 106.16 82.38Q109.09 82.38 111.26 83.31Q113.37 84.24 114.71 85.88Q116.1 87.53 116.67 89.8Q117.23 92.02 117.03 94.69L109.61 95.72Q109.81 93.1 109.25 91.55Q108.68 89.95 107.75 89.28Q106.83 88.56 105.8 88.56Q104.82 88.56 103.99 89.18Q103.17 89.8 102.5 91.14Q101.88 92.48 101.52 94.64Q101.16 96.75 101.16 99.79Q101.16 104.07 101.83 106.59Q102.5 109.12 103.63 110.25Q104.77 111.33 106.1 111.33Q107.75 111.33 108.68 110.05Q109.66 108.76 110.07 106.7Q110.43 104.64 110.28 102.32L117.7 103.35Q117.9 106.34 117.44 108.96Q117.03 111.54 115.69 113.55Q114.4 115.51 112.08 116.64Q109.76 117.72 106.21 117.72ZM134.85 117.72Q131.66 117.72 129.29 116.59Q126.97 115.51 125.37 113.29Q123.77 111.13 123 107.78Q122.23 104.48 122.23 100.05Q122.23 93.92 123.72 90.01Q125.22 86.09 128.05 84.18Q130.93 82.33 134.95 82.33Q138.04 82.33 140.47 83.36Q142.83 84.44 144.48 86.55Q146.13 88.72 146.96 92.07Q147.78 95.36 147.78 99.85Q147.78 104.38 146.96 107.73Q146.08 111.13 144.48 113.34Q142.83 115.56 140.41 116.64Q137.99 117.72 134.85 117.72ZM134.95 111.54Q136.45 111.54 137.48 110.25Q138.51 108.96 139.07 106.44Q139.59 103.97 139.59 100.36Q139.59 96.65 139.02 93.97Q138.46 91.35 137.37 89.95Q136.29 88.56 134.8 88.56Q133.41 88.56 132.43 89.85Q131.4 91.19 130.88 93.72Q130.37 96.24 130.37 99.95Q130.37 102.73 130.68 104.89Q130.99 107.06 131.55 108.55Q132.12 110.05 132.94 110.77Q133.82 111.54 134.95 111.54Z" fill="#14151F"/></svg>Monaco</a></li>
+<li><a class="pied__club" href="/matchs/club/nice/" hreflang="fr"><svg class="insigne" width="24" height="24" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle cx="100" cy="100" r="96" fill="#E9DFC8"/><circle cx="100" cy="100" r="88.83" fill="none" stroke="#D2C5A8" stroke-width="8.33"/><g><circle cx="100" cy="100" r="83.67" fill="#ED1C24"/><path d="M72.11 21.12A83.67 83.67 0 0 1 127.89 21.12L127.89 178.88A83.67 83.67 0 0 1 72.11 178.88Z" fill="#111111"/></g><g><path d="M178.8 125A82.67 82.67 0 0 1 176.53 131.25L23.47 131.25A82.67 82.67 0 0 1 21.2 125Z" fill="#14151F" fill-opacity="0.28"/><path d="M178.8 75A82.67 82.67 0 0 1 178.8 125L21.2 125A82.67 82.67 0 0 1 21.2 75Z" fill="#E2D6B8"/></g><path d="M58.94 117L58.94 83L68.47 83L77.8 104.79L78.47 104.79L78 83L85.52 83L85.52 117L76.46 117L66.67 94.08L66 94.08L66.46 117ZM104.74 117.72Q101.29 117.72 98.76 116.59Q96.29 115.4 94.69 113.19Q93.1 110.92 92.32 107.68Q91.6 104.48 91.6 100.36Q91.6 96.14 92.38 92.84Q93.15 89.49 94.75 87.17Q96.34 84.8 98.82 83.62Q101.29 82.38 104.69 82.38Q107.62 82.38 109.79 83.31Q111.9 84.24 113.24 85.88Q114.63 87.53 115.2 89.8Q115.76 92.02 115.56 94.69L108.14 95.72Q108.35 93.1 107.78 91.55Q107.21 89.95 106.28 89.28Q105.36 88.56 104.33 88.56Q103.35 88.56 102.52 89.18Q101.7 89.8 101.03 91.14Q100.41 92.48 100.05 94.64Q99.69 96.75 99.69 99.79Q99.69 104.07 100.36 106.59Q101.03 109.12 102.16 110.25Q103.3 111.33 104.64 111.33Q106.28 111.33 107.21 110.05Q108.19 108.76 108.6 106.7Q108.96 104.64 108.81 102.32L116.23 103.35Q116.43 106.34 115.97 108.96Q115.56 111.54 114.22 113.55Q112.93 115.51 110.61 116.64Q108.29 117.72 104.74 117.72ZM121.64 117L121.64 83L129.72 83L129.72 117ZM127.2 117L127.2 110.61L141.06 110.61L141.06 117ZM127.2 102.68L127.2 96.75L139.41 96.75L139.41 102.68ZM127.2 89.39L127.2 83L141.01 83L141.01 89.39Z" fill="#111111"/></svg>Nice</a></li>
+<li><a class="pied__club" href="/matchs/club/rennes/" hreflang="fr"><svg class="insigne" width="24" height="24" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle cx="100" cy="100" r="96" fill="#E9DFC8"/><circle cx="100" cy="100" r="88.83" fill="none" stroke="#D2C5A8" stroke-width="8.33"/><g><circle cx="100" cy="100" r="83.67" fill="#E13327"/><circle cx="100" cy="100" r="78.15" fill="none" stroke="#000000" stroke-width="10.04"/></g><g><path d="M178.8 125A82.67 82.67 0 0 1 176.53 131.25L23.47 131.25A82.67 82.67 0 0 1 21.2 125Z" fill="#14151F" fill-opacity="0.28"/><path d="M178.8 75A82.67 82.67 0 0 1 178.8 125L21.2 125A82.67 82.67 0 0 1 21.2 75Z" fill="#000000"/></g><path d="M59.25 117L59.25 83L70.69 83Q71.87 83 73.47 83.21Q75.07 83.41 76.72 83.98Q78.42 84.55 79.86 85.68Q81.25 86.81 82.12 88.67Q83.05 90.52 83.05 93.3Q83.05 94.95 82.64 96.29Q82.23 97.68 81.35 98.82Q80.42 99.95 78.98 100.72Q77.54 101.49 75.38 101.91L75.38 102.42Q77.9 102.78 79.19 103.92Q80.48 105.05 81.09 106.75Q81.76 108.4 82.23 110.46L83.82 117L75.32 117L74.29 111.33Q73.93 109.53 73.47 108.19Q72.95 106.85 72.08 106.08Q71.15 105.31 69.55 105.31L67.29 105.31L67.29 117ZM67.29 99.9L69.76 99.9Q72.39 99.9 73.62 98.56Q74.91 97.22 74.91 94.28Q74.91 91.71 73.73 90.52Q72.54 89.28 69.97 89.28L67.29 89.28ZM89.13 117L89.13 83L97.22 83L97.22 117ZM94.69 117L94.69 110.61L108.55 110.61L108.55 117ZM94.69 102.68L94.69 96.75L106.9 96.75L106.9 102.68ZM94.69 89.39L94.69 83L108.5 83L108.5 89.39ZM114.17 117L114.17 83L123.7 83L133.02 104.79L133.69 104.79L133.23 83L140.75 83L140.75 117L131.68 117L121.89 94.08L121.22 94.08L121.69 117Z" fill="#FEFDFC"/></svg>Rennes</a></li>
 </ul>
 </div>
-<div>
-<h2>Compétitions</h2>
+<details class="pied__pli">
+<summary><h2>Competitions</h2></summary>
 <ul>
-<li><a href="/matchs/competition/ligue-1/">Ligue 1</a></li>
-<li><a href="/matchs/competition/ligue-des-champions/">Ligue des champions</a></li>
-<li><a href="/matchs/competition/ligue-europa/">Ligue Europa</a></li>
-<li><a href="/matchs/competition/ligue-conference/">Ligue Conférence</a></li>
-<li><a href="/matchs/competition/premier-league/">Premier League</a></li>
-<li><a href="/matchs/competition/liga/">LaLiga</a></li>
-<li><a href="/matchs/competition/serie-a/">Serie A</a></li>
-<li><a href="/matchs/competition/bundesliga/">Bundesliga</a></li>
+<li><a href="/matchs/competition/ligue-1/" hreflang="fr">Ligue 1</a></li>
+<li><a href="/matchs/competition/ligue-des-champions/" hreflang="fr">Champions League</a></li>
+<li><a href="/matchs/competition/ligue-europa/" hreflang="fr">Europa League</a></li>
+<li><a href="/matchs/competition/ligue-conference/" hreflang="fr">Conference League</a></li>
+<li><a href="/matchs/competition/premier-league/" hreflang="fr">Premier League</a></li>
+<li><a href="/matchs/competition/liga/" hreflang="fr">LaLiga</a></li>
+<li><a href="/matchs/competition/serie-a/" hreflang="fr">Serie A</a></li>
+<li><a href="/matchs/competition/bundesliga/" hreflang="fr">Bundesliga</a></li>
 </ul>
-</div>
-<div>
-<h2>Villes</h2>
+</details>
+<details class="pied__pli">
+<summary><h2>Cities</h2></summary>
 <ul>
-<li><a href="/regarder-le-match/paris/">Paris</a></li>
-<li><a href="/regarder-le-match/lyon/">Lyon</a></li>
-<li><a href="/regarder-le-match/marseille/">Marseille</a></li>
-<li><a href="/regarder-le-match/lille/">Lille</a></li>
-<li><a href="/regarder-le-match/">Toutes les villes</a></li>
+<li><a href="/regarder-le-match/paris/" hreflang="fr">Paris</a></li>
+<li><a href="/regarder-le-match/lyon/" hreflang="fr">Lyon</a></li>
+<li><a href="/regarder-le-match/marseille/" hreflang="fr">Marseille</a></li>
+<li><a href="/regarder-le-match/lille/" hreflang="fr">Lille</a></li>
+<li><a href="/regarder-le-match/" hreflang="fr">All cities</a></li>
 </ul>
-</div>
-<div>
-<h2>Baromatch</h2>
+</details>
+<details class="pied__pli">
+<summary><h2>Baromatch</h2></summary>
 <ul>
-<li><a href="/pour-les-bars.html">Pour les bars</a></li>
-<li><a href="/a-propos.html">À propos</a></li>
-<li><a href="/presse.html">Presse et partenariats</a></li>
-<li><a href="/comment-on-choisit-les-bars.html">Comment on choisit les bars</a></li>
-<li><a href="/trouver-un-bar-qui-diffuse-le-match.html">Comment trouver un bar qui diffuse le match</a></li>
-<li><a href="/boutique.html">Boutique</a></li>
+<li><a href="/en/for-bars/" aria-current="page">For bars</a></li>
+<li><a href="/a-propos.html" hreflang="fr">About</a></li>
+<li><a href="/presse.html" hreflang="fr">Press and partnerships</a></li>
+<li><a href="/comment-on-choisit-les-bars.html" hreflang="fr">How we choose bars</a></li>
+<li><a href="/trouver-un-bar-qui-diffuse-le-match.html" hreflang="fr">How to find a bar showing the match</a></li>
+<li><a href="/boutique.html" hreflang="fr">Shop</a></li>
 </ul>
-</div>
+</details>
 </nav>
 <div class="pied__legal">
-<nav aria-label="Informations légales">
+<nav aria-label="Legal information">
 <ul>
-<li><a href="/mentions-legales.html">Mentions légales</a></li>
-<li><a href="/cgu.html">Règles de l’appli (CGU)</a></li>
-<li><a href="/confidentialite.html">Confidentialité</a></li>
-<li><a href="/supprimer-mon-compte.html">Supprimer mon compte</a></li>
+<li><a href="/mentions-legales.html" hreflang="fr">Legal notice</a></li>
+<li><a href="/cgu.html" hreflang="fr">App rules (terms)</a></li>
+<li><a href="/confidentialite.html" hreflang="fr">Privacy</a></li>
+<li><a href="/supprimer-mon-compte.html" hreflang="fr">Delete my account</a></li>
 </ul>
 </nav>
 <p>© 2026 Baromatch</p>

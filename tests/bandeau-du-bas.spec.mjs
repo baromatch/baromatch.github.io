@@ -95,8 +95,19 @@ const OUTILS = () => {
     const bas = innerHeight - parseFloat(s.bottom);
     return { haut: bas - parseFloat(s.height), bas, opacite: parseFloat(s.opacity) };
   };
+  // 21 décembre 2026 : sur « Pour les bars » (et sa jumelle), le bandeau de la page, une fois paru, remplace le bandeau du bas :
+  // une seule bande fixe, la sienne, collée au bas de l’écran ; le rang reste sous le logo. C’est alors elle qui compte.
+  window.bandeauDeLaPage = () => {
+    const barre = document.querySelector('.bandeau.est-la .bandeau__barre');
+    // Un bandeau que la page ne montre pas (Presse au téléphone : display: none, le menu du site reste la seule bande) ne compte pas.
+    if (!barre || !barre.checkVisibility() || getComputedStyle(barre.parentElement).position !== 'fixed' || getComputedStyle(barre.parentElement).bottom !== '0px') return null;
+    const r = barre.getBoundingClientRect();
+    return { fixe: true, visible: true, haut: r.top, papier: r.top, fondu: null, bas: r.bottom, entrees: r.bottom, ecran: innerHeight, deLaPage: true, rang: getComputedStyle(document.querySelector('.menu__liste')).position };
+  };
   window.bandeauDuBas = async () => {
     await new Promise((suite) => { requestAnimationFrame(() => requestAnimationFrame(suite)); });
+    const dePage = window.bandeauDeLaPage();
+    if (dePage) return dePage;
     const liste = document.querySelector('.menu__liste');
     const s = getComputedStyle(liste);
     const r = liste.getBoundingClientRect();
@@ -113,7 +124,7 @@ const OUTILS = () => {
     const cible = e.getBoundingClientRect().width < 2 ? (e.closest('label') ?? e.parentElement) : e;
     const r = cible.getBoundingClientRect();
     const quoi = (e.getAttribute('aria-label') || e.textContent || e.name || e.id || e.tagName).replace(/\s+/g, ' ').trim().slice(0, 50);
-    return { quoi, haut: r.top, bas: r.bottom, hauteur: r.height, dansLeMenu: !!e.closest('.menu') };
+    return { quoi, haut: r.top, bas: r.bottom, hauteur: r.height, dansLeMenu: !!e.closest('.menu, .bandeau') };
   };
 };
 
@@ -124,13 +135,27 @@ const ouvrir = async (onglet, adresse, { largeur, hauteur, texte }, zone = ZONE_
   await attendreLaPageFinie(onglet);
   await onglet.evaluate(() => document.fonts.ready);
   await onglet.evaluate(({ texte, zone }) => {
+    // « La semaine » glisse jusqu’au jour que l’on touche (scroll-behavior: smooth) : la mesure, elle, lit la page posée.
+    document.documentElement.style.scrollBehavior = 'auto';
     document.documentElement.style.fontSize = `${texte}%`;
     if (zone !== null) document.documentElement.style.setProperty('--zone-basse', `${zone}px`);
   }, { texte, zone });
   await onglet.evaluate(OUTILS);
 };
 
-const lireLeBandeau = (onglet) => onglet.evaluate(() => window.bandeauDuBas());
+// Sur « Pour les bars », le bandeau de la page paraît ou s’efface une image après le défilement (l’observateur d’intersection) :
+// la lecture attend que l’état soit le même deux fois de suite.
+const lireLeBandeau = async (onglet) => {
+  let vu = await onglet.evaluate(() => window.bandeauDuBas());
+  if (!await onglet.evaluate(() => !!document.querySelector('[data-bandeau]'))) return vu;
+  for (let essai = 0; essai < 8; essai += 1) {
+    await onglet.waitForTimeout(60);
+    const encore = await onglet.evaluate(() => window.bandeauDuBas());
+    if (JSON.stringify(encore) === JSON.stringify(vu)) return encore;
+    vu = encore;
+  }
+  return vu;
+};
 // Le rang sorti par le haut de l’écran, quand la page est assez longue : le bandeau est alors en bas.
 const sortirLeRang = (onglet) => onglet.evaluate(() => {
   const bas = document.querySelector('.menu').getBoundingClientRect().bottom + scrollY;
@@ -152,9 +177,15 @@ const dire = (boite, vu, facon = '') => `« ${boite.quoi} »${facon ? ` (${facon
 const verifierLaPage = async (onglet, chemin, cas) => {
   // Le rang sorti par le haut : le bandeau posé au bas de l’écran, ses entrées au-dessus de la zone basse.
   const longue = await sortirLeRang(onglet);
-  const bandeau = await lireLeBandeau(onglet);
-  expect(bandeau.fixe, 'le rang sorti de l’écran devient le bandeau du bas').toBe(longue);
-  if (bandeau.fixe) {
+  let bandeau = await lireLeBandeau(onglet);
+  // Le bandeau de la page vient d’arriver : le rang le laisse seul après une image ou deux (le passage suit le défilement).
+  for (let essai = 0; essai < 10 && bandeau.deLaPage && bandeau.rang !== 'static'; essai += 1) {
+    await onglet.waitForTimeout(100);
+    bandeau = await lireLeBandeau(onglet);
+  }
+  expect(bandeau.fixe, 'le rang sorti de l’écran devient le bandeau du bas (ou le bandeau de la page, seul, le rang restant sous le logo)').toBe(longue);
+  if (bandeau.deLaPage) expect(bandeau.rang, 'le bandeau de la page est la seule bande fixe : le rang reste sous le logo').toBe('static');
+  if (bandeau.fixe && !bandeau.deLaPage) {
     expect(bandeau.ecran - bandeau.bas, 'le bandeau, posé au bord de l’écran').toBeCloseTo(BORD, 0);
     expect(bandeau.ecran - bandeau.entrees, 'ses entrées, au-dessus de la zone basse').toBeGreaterThanOrEqual(ZONE_BASSE - 0.5);
   }
@@ -172,6 +203,8 @@ const verifierLaPage = async (onglet, chemin, cas) => {
       if (e.matches('.pied, .menu, .menu *, .bandeau, .bandeau *, .visuellement-cache, .visuellement-cache *, .lien-evitement, script, style, noscript, noscript *')) continue;
       const s = getComputedStyle(e);
       if (s.position === 'fixed' || s.visibility === 'hidden') continue;
+      // Ce qui n’est pas peint (la liste d’un pli du pied, fermé) ne finit pas la page : il a une boîte, que personne ne voit.
+      if (!e.checkVisibility()) continue;
       const r = e.getBoundingClientRect();
       if (!r.width || !r.height) continue;
       if (r.bottom > bas) { bas = r.bottom; quoi = `${e.tagName.toLowerCase()}.${e.className}`; }
@@ -204,9 +237,10 @@ const verifierLaPage = async (onglet, chemin, cas) => {
   }
 
   // Un champ texte, ou tout ce qui a le focus dans un formulaire, fait rentrer le bandeau dans son rang ; une puce le
-  // laisse comme il était.
+  // laisse comme il était. La case cachée de « Scanner un pass » (.outil__case, « Pour les bars ») n’est pas un champ : on
+  // ne la remplit pas, le geste est celui de son étiquette.
   const champs = await onglet.evaluate(() => [...document.querySelectorAll('input, textarea')]
-    .filter((e) => e.checkVisibility({ visibilityProperty: true }) && !e.closest('[hidden], .attente__piege, .formulaire__piege'))
+    .filter((e) => e.checkVisibility({ visibilityProperty: true }) && !e.closest('[hidden], .attente__piege, .formulaire__piege') && !e.matches('.outil__case'))
     .map((e, i) => { e.dataset.champDuBandeau = String(i); return { i, puce: e.type === 'radio' }; }));
   for (const { i, puce } of champs) {
     await onglet.evaluate((rang) => { window.scrollTo(0, document.documentElement.scrollHeight); document.querySelector(`[data-champ-du-bandeau="${rang}"]`).focus(); }, i);
@@ -233,7 +267,10 @@ const verifierLaPage = async (onglet, chemin, cas) => {
     if (!arret || vus.has(arret.cle)) break;
     vus.add(arret.cle);
     const vu = await lireLeBandeau(onglet);
-    if (!auDessus(arret, vu)) caches.push(dire(arret, vu));
+    // La boîte de l’arrêt se lit après le bandeau, une fois la page arrêtée (22 décembre 2026). Lue avant, elle laissait passer ici un vrai
+    // défaut que les machines de GitHub voyaient : le bouton de la scène redescendait sous le bandeau après le défilement.
+    const pose = { ...arret, ...await onglet.evaluate(() => window.boiteDuBandeau(document.activeElement)) };
+    if (!auDessus(pose, vu)) caches.push(dire(pose, vu));
   }
   expect(vus.size, 'la tabulation parcourt la page').toBeGreaterThan(10);
   expect(caches, `${cas.largeur} px, texte ${cas.texte} % : arrêts sous le bandeau`).toEqual([]);
@@ -487,7 +524,8 @@ for (const [largeur, hauteur] of [[390, 844], [360, 640]]) {
         }
         return n;
       });
-      expect(retirees, 'les règles du bandeau, sous @supports').toBe(2);
+      // Trois : le bandeau lui-même, ses suites (le focus, les formulaires), et le bas du pied dégagé du bandeau (styles.css, après les règles du pied).
+      expect(retirees, 'les règles du bandeau, sous @supports').toBe(3);
       for (const ou of ['l’arrivée', 'le rang sorti de l’écran', 'le bas de la page']) {
         const lu = await onglet.evaluate(async (moment) => {
           if (moment === 'le rang sorti de l’écran') window.scrollTo(0, document.querySelector('.menu').getBoundingClientRect().bottom + scrollY + 40);

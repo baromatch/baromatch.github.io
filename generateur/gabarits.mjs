@@ -7,18 +7,22 @@
 import { listeDAttenteDeParis } from './attente.mjs';
 import { cibleDeLAction, entete, pageDuGenerateurAvecLAction, pied } from './cadre.mjs';
 import { accorder, capitale, echapper as e, insecables } from './texte.mjs';
-import { jourEnLettres, quandEnLettres, heureDeParis } from './heure.mjs';
+import { jourEnLettres, quandEnLettres, heureDeParis, heureDuJour } from './heure.mjs';
 import { adresseDe, ancreDeLaSoiree, blocJsonLd, cheminDuBar, cheminDuMatch, cheminDeLaVille, debutDe, IMAGE } from './jsonld.mjs';
+import { FEUILLE_DES_ENCRES, plancheDesTrames } from './deux-encres.mjs';
+import { COULEUR_DU_CARTON, FEUILLES_DU_CARTON } from './scene.mjs';
+import { allegerLesTraces } from './traces.mjs';
 import { baliseDeLaMesure, lireLaMesure, politiqueAvecLaMesure } from './mesure.mjs';
-import { blocPartager, SCRIPT_DU_PARTAGE } from './partage.mjs';
-import { identifiantsUniques, insigne, paireDInsignes, TAILLES } from './insigne.mjs';
+import { blocPartager, lienPourEnvoyer, SCRIPT_DU_PARTAGE } from './partage.mjs';
+import { identifiantsUniques, insigne, paireDInsignes, partagerLesDessins, TAILLES } from './insigne.mjs';
 
 // form-action : la liste d’attente des pages de ville part vers Formspree, sans JavaScript (attente.mjs).
 export const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action https://formspree.io";
 // La politique d’une page générée selon la mesure d’audience de marque.json (mesure.mjs) : CSP, et l’adresse du compte
 // GoatCounter dans connect-src quand elle est active.
 export const politiqueDesPages = (mesure) => politiqueAvecLaMesure(CSP, mesure);
-const IMAGE_ALT = 'Le verre de lumière de Baromatch et la phrase : Ton match. Ton bar. Ce soir.';
+// L’image générale du site (img/og-image.jpg, dessinée dans generateur/images/affiches/accueil.html) : ce qu’elle montre.
+export const IMAGE_ALT = 'Une table de bois sous une lampe : « Ton match passe où ce soir ? Ici. », et un grand sous-bock de carton imprimé « Ton match. Ton bar. Ce soir. »';
 
 // ---------- Tête, en-tête, pied ----------
 
@@ -27,7 +31,8 @@ const IMAGE_ALT = 'Le verre de lumière de Baromatch et la phrase : Ton match. T
 // langue : « fr », ou « en » pour une page en anglais (anglais.mjs).
 // mesure : la mesure d’audience (mesure.mjs) ; active, la page charge /mesure.js.
 // scripts : les autres fichiers du site que la page charge (SCRIPT_DES_PLACES), tous permis par controle.mjs.
-const tete = ({ titre, description, chemin, indexable, jsonld, image, partage, scripts = [], feuilles = [], langue = 'fr', mesure }) => `<!doctype html>
+// carton : les classes d’une page mise en scène (« carton p-match » : scene.mjs, carton.css) ; son haut est la nuit.
+const tete = ({ titre, description, chemin, indexable, jsonld, image, partage, scripts = [], feuilles = [], langue = 'fr', mesure, carton = '' }) => `<!doctype html>
 <html lang="${langue}" class="jour">
 <head>
 <meta charset="utf-8">
@@ -39,13 +44,12 @@ const tete = ({ titre, description, chemin, indexable, jsonld, image, partage, s
 <meta name="description" content="${e(description)}">
 <meta name="robots" content="${indexable ? 'max-image-preview:large' : 'noindex'}">
 <link rel="canonical" href="${adresseDe(chemin)}">
-<meta name="theme-color" content="#FAF7F1">
+<meta name="theme-color" content="${carton ? COULEUR_DU_CARTON : '#FAF7F1'}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
-<link rel="stylesheet" href="/regarder.css">
 ${feuilles.map((f) => `<link rel="stylesheet" href="${f}">\n`).join('')}<meta property="og:type" content="website">
 <meta property="og:locale" content="${langue === 'en' ? 'en_GB' : 'fr_FR'}">
 <meta property="og:site_name" content="Baromatch">
@@ -61,7 +65,7 @@ ${feuilles.map((f) => `<link rel="stylesheet" href="${f}">\n`).join('')}<meta pr
 <meta name="twitter:image" content="${image?.adresse ?? IMAGE}">
 ${partage ? `${SCRIPT_DU_PARTAGE}\n` : ''}${scripts.map((script) => `${script}\n`).join('')}${mesure.active ? `${baliseDeLaMesure(mesure)}\n` : ''}<script type="application/ld+json">${blocJsonLd(jsonld)}</script>
 </head>
-<body>
+<body${carton ? ` class="${carton}"` : ''}>
 <a class="lien-evitement" href="#contenu">${langue === 'en' ? 'Skip to content' : 'Aller au contenu'}</a>
 `;
 
@@ -69,22 +73,48 @@ ${partage ? `${SCRIPT_DU_PARTAGE}\n` : ''}${scripts.map((script) => `${script}\n
 export { insecables };
 
 // Une page qui se partage (partage) : le bloc « Partager » juste sous sa tête (la première <header> du corps), avec ses
-// textes (textesDuPartage : ceux d’une page en anglais ; sinon ceux de partage.json).
-const avecLePartage = (corps, { partage, titre, chemin, textesDuPartage }) => (partage
-  ? corps.replace(/<header class="regarder-tete">[\s\S]*?<\/header>/, (enTete) => `${enTete}\n${blocPartager({ titre, chemin }, textesDuPartage)}`)
-  : corps);
+// textes (textesDuPartage : ceux d’une page en anglais ; sinon ceux de partage.json) et son message (partage.message), s’il y en a un.
+// REPERE_DU_PARTAGE : les quatre pages à deux colonnes (match, « Ce soir », club, arrondissement) posent le bloc sous leur
+// agenda, dans la colonne de gauche de la tête, à l’endroit de ce repère ; les autres, juste sous leur tête.
+export const REPERE_DU_PARTAGE = '<!--partage-->';
+// REPERE_DE_L_ENVOI : « Envoyer sur WhatsApp », le même message, à côté du bouton d’une scène (la page d’un match).
+export const REPERE_DE_L_ENVOI = '<!--envoi-->';
+const avecLePartage = (page, { partage, titre, chemin, textesDuPartage }) => {
+  const corps = page.replace(REPERE_DE_L_ENVOI, () => (partage ? lienPourEnvoyer({ titre, chemin, message: partage.message }, textesDuPartage) : ''));
+  if (!partage) return corps.split(REPERE_DU_PARTAGE).join('');
+  if (corps.includes(REPERE_DU_PARTAGE)) return corps.replace(REPERE_DU_PARTAGE, () => blocPartager({ titre, chemin, message: partage.message }, textesDuPartage));
+  if (!corps.includes('<header class="regarder-tete">')) throw new Error(`${chemin} : une page mise en scène pose son bloc « Partager » elle-même (REPERE_DU_PARTAGE), sinon il se perdrait.`);
+  return corps.replace(/<header class="regarder-tete">[\s\S]*?<\/header>/, (enTete) => `${enTete}\n${blocPartager({ titre, chemin, message: partage.message }, textesDuPartage)}`);
+};
 
 // L’en-tête et le pied de page : ceux de cadre.mjs, avec « Préviens-moi » (vers la liste d’attente de la page quand elle
 // en a une), sauf sur les affiches, les pages en anglais et
-// une fois l’appli ouverte (pageDuGenerateurAvecLAction). Une page en anglais garde l’en-tête et le pied du site, en
-// français : ils le disent (lang="fr"). Les identifiants des insignes de la page (le corps et le pied) sont uniques
+// une fois l’appli ouverte (pageDuGenerateurAvecLAction). Une page en anglais a son en-tête et son pied en anglais.
+// Un insigne répété dans le contenu n’y est dessiné qu’une fois (partagerLesDessins),
+// sauf sur une page qui s’imprime (affiche.css) : sa feuille d’impression masque tout sauf l’affiche, et un <use> ne
+// dessine rien quand sa planche est masquée. Les identifiants des insignes de la page (le corps et le pied) sont uniques
 // (identifiantsUniques).
-export const page = ({ cadre, marque, avecPresse, titre, description, chemin, indexable, jsonld, corps, image, partage, scripts, feuilles, langue = 'fr', textesDuPartage }) => {
-  const contenu = avecLePartage(corps, { partage, titre, chemin, textesDuPartage });
+// La tête commune (la phrase de Baromatch et « Me prévenir ») et ses deux colonnes à l’ordinateur ont leur feuille,
+// regarder-tete.css, que seules les pages qui portent cette tête chargent (match, « Ce soir », club, arrondissement) :
+// « La semaine » et les compétitions gardent leur poids (21 décembre 2026).
+export const FEUILLE_DE_LA_TETE = '/regarder-tete.css';
+// piece : le nom de la page mise en scène (« match », « club »… : <body class="carton p-match">) ; elle charge carton.css et
+// programme.css (les mêmes éléments, sur le papier) à la place de regarder.css : aucune règle n’est écrite deux fois. Son
+// contenu tient toute la largeur (la scène et la feuille portent leurs marges). Une page qui porte une affiche de match
+// (deux-encres.mjs) charge sa feuille, et reçoit la planche de ses trames, une fois, en tête de son contenu. Les tracés des
+// insignes sont allégés (traces.mjs), puis un dessin répété n’est écrit qu’une fois.
+const FEUILLE_SANS_SCENE = '/regarder.css';
+export const page = ({ cadre, marque, avecPresse, titre, description, chemin, indexable, jsonld, corps, image, partage, scripts: ceuxDeLaPage, feuilles: propres, langue = 'fr', textesDuPartage, piece = '' }) => {
+  const carton = piece ? `carton p-${piece}` : '';
+  const scripts = [...(ceuxDeLaPage ?? []), ...(corps.includes(LIGNE_DU_DECOMPTE_ECRITE) ? [SCRIPT_DU_DECOMPTE] : [])];
+  const affiches = / class="belle[" ]/.test(corps);
+  const feuilles = [...(carton ? FEUILLES_DU_CARTON : [FEUILLE_SANS_SCENE]), ...(affiches ? [FEUILLE_DES_ENCRES] : []), ...(/ class="regarder-quoi[" ]/.test(corps) ? [FEUILLE_DE_LA_TETE] : []), ...(propres ?? [])];
+  const avecSonPartage = allegerLesTraces(avecLePartage(`${affiches ? `${plancheDesTrames(corps)}\n` : ''}${corps}`, { partage, titre, chemin, textesDuPartage }));
+  const contenu = feuilles.includes('/affiche.css') ? avecSonPartage : partagerLesDessins(avecSonPartage);
   const action = pageDuGenerateurAvecLAction(chemin, marque);
-  return identifiantsUniques(insecables(`${tete({ titre, description, chemin, indexable, jsonld, image, partage, scripts, feuilles, langue, mesure: lireLaMesure(marque) })}${entete(cadre, { chemin, action, cible: cibleDeLAction(contenu), langue })}
+  return identifiantsUniques(insecables(`${tete({ titre, description, chemin, indexable, jsonld, image, partage, scripts, feuilles, langue, mesure: lireLaMesure(marque), carton })}${entete(cadre, { chemin, action, cible: cibleDeLAction(contenu), langue })}
 
-<main id="contenu" class="regarder page">
+<main id="contenu" class="regarder${carton ? '' : ' page'}">
 ${contenu}
 </main>
 ${pied(cadre, { marque, chemin, avecPresse, langue })}
@@ -164,14 +194,17 @@ export const atouts = (bar, textes) => {
 // L’appel à l’action : tant que l’appli n’est pas ouverte, la liste d’attente de l’accueil. note : la phrase dessous
 // (sans elle, l’appel seul, quand la page la dit déjà plus bas). sansBar : sous « Pas encore de bar », ou sur une page
 // qui le dit, l’appli ouverte ne promet aucune place (« Télécharge l’appli », sans la phrase des places).
-export const appel = (marque, textes, { note = true, sansBar = false } = {}) => {
+// fermee : faux, une page dont la tête porte déjà « Me prévenir » (club, arrondissement) n’a pas de second bouton plein tant
+// que l’appli est fermée ; ouverte, les magasins restent.
+export const appel = (marque, textes, { note = true, sansBar = false, fermee = true, id = '' } = {}) => {
   if (marque.appli.ouverte) {
     const magasins = [['Android', marque.appli.android], ['iPhone', marque.appli.iphone]].filter(([, lien]) => lien);
-    return `<div class="regarder-appel">
+    return `<div class="regarder-appel"${id ? ` id="${id}"` : ''}>
   ${magasins.map(([nom, lien]) => `<a class="capsule" href="${e(lien)}">${e(sansBar ? textes.appel.ouverte.texteSansBar : textes.appel.ouverte.texte)} · ${nom}</a>`).join('\n  ')}${note && !sansBar ? `
   <p>${e(textes.appel.ouverte.note)}</p>` : ''}
 </div>`;
   }
+  if (!fermee) return '';
   return `<div class="regarder-appel">
   <a class="capsule" href="${e(textes.appel.fermee.adresse)}">${e(textes.appel.fermee.texte)}</a>${note ? `
   <p>${e(textes.appel.fermee.note)}</p>` : ''}
@@ -229,7 +262,9 @@ export const ajouteTonBar = (textes) => `<strong>${e(textes.match.tonBarDiffuse)
 // place (appelSurPlace), et la ligne des bars passe avant elle, juste sous « Baromatch cherche ses premiers bars »
 // (après le formulaire, elle tomberait à un écran plus bas) ; sans eux (la semaine, un club, une compétition), le lien
 // vers celle de l’accueil, et la ligne des bars en dernier.
-export const enAttenteDesBars = (marque, textes, { match = null, note = Boolean(match), guide = Boolean(match) && !match.statut, bars = null } = {}) => {
+// plan : le plan de Paris éteint (quartiers.mjs, planEteint), sous la ligne « pas encore de bar » d’une page de match qui se joue.
+// tete : la tête de la page porte déjà « Me prévenir » (les quatre pages à deux colonnes) : sans bouton ici, tant que l’appli est fermée.
+export const enAttenteDesBars = (marque, textes, { match = null, note = Boolean(match), guide = Boolean(match) && !match.statut, bars = null, tete = false, plan = '' } = {}) => {
   const t = textes.premiersBars;
   const [titre, texte] = !match ? [t.titre, t.matchs] : match.statut ? [t.titre, t.seul] : [t.titreMatch, t.match];
   const ligneDesBars = `  <p class="regarder-premiers__bars">${match && !match.statut ? ajouteTonBar(textes)
@@ -238,27 +273,72 @@ export const enAttenteDesBars = (marque, textes, { match = null, note = Boolean(
   return `<section class="regarder-section regarder-premiers" aria-labelledby="titre-premiers">
   <h2 id="titre-premiers">${e(titre)}</h2>
   <p>${e(texte)}</p>
-${surPlace ? ligneDesBars : ''}  ${bars ? appelSurPlace(marque, textes, { bars, note, sansBar: true }) : appel(marque, textes, { note, sansBar: true })}
+${plan ? `  ${plan}\n` : ''}${surPlace ? ligneDesBars : ''}  ${bars ? appelSurPlace(marque, textes, { bars, note, sansBar: true }) : tete ? (marque.appli?.ouverte ? appel(marque, textes, { note, sansBar: true }) : (note ? `<p class="regarder-premiers__note">${e(textes.appel.fermee.note)}</p>` : '')) : appel(marque, textes, { note, sansBar: true })}
 ${guide ? `  <p class="regarder-premiers__guide">${e(t.enAttendant)} <a href="/trouver-un-bar-qui-diffuse-le-match.html">${e(t.guide)}</a>.</p>
 ` : ''}${surPlace ? '' : ligneDesBars}</section>`;
 };
 
 // Le fichier qui, sur « Ce soir », remplace la phrase des places une fois passée l’heure qu’elle porte (places.js).
 export const SCRIPT_DES_PLACES = '<script src="/places.js" defer></script>';
+// Le fichier qui dit, sous l’heure du tableau, le temps qui reste avant le coup d’envoi (decompte.js) : sur toute page qui porte la ligne vide, et sur elles seules.
+export const SCRIPT_DU_DECOMPTE = '<script src="/decompte.js" defer></script>';
+export const LIGNE_DU_DECOMPTE_ECRITE = 'data-decompte="';
 
 // La carte d’un bar : son nom (vers sa page), son quartier et son adresse, ce qu’il dit de lui ; sur la page d’un
 // match, l’offre de la soirée ; sur « Ce soir », ses places : une phrase déjà écrite, l’heure où elle cesse d’être
 // vraie (jusqua, en ISO) et la phrase sans nombre qui la remplace alors (sinon), sauf « plus de place », vraie avec son
-// heure ; ou rien.
-export const carteDuBar = (bar, textes, { soiree = null, niveau = 4, places = null } = {}) => [
+// heure ; ou rien. rue : sous le grand numéro de son arrondissement (scene.mjs, lieux), l’adresse seule : il est déjà dit.
+export const carteDuBar = (bar, textes, { soiree = null, niveau = 4, places = null, rue = false } = {}) => [
   '<li class="regarder-carte">',
   `      <h${niveau} class="regarder-carte__nom"><a href="${cheminDuBar(bar)}">${e(bar.nom)}</a></h${niveau}>`,
-  `      <p class="regarder-carte__lieu">${e(bar.quartier)} · ${e(bar.adresse)}</p>`,
+  `      <p class="regarder-carte__lieu">${rue ? '' : `${e(bar.quartier)} · `}${e(bar.adresse)}</p>`,
   places && `      <p class="regarder-carte__places"${places.jusqua ? ` data-jusqua="${e(places.jusqua)}" data-sinon="${e(places.sinon)}"` : ''}>${e(places.phrase)}</p>`,
   atouts(bar, textes) && `      ${atouts(bar, textes)}`,
   soiree?.offre && `      ${offre(soiree.offre, textes)}`,
   '    </li>',
 ].filter(Boolean).join('\n');
+
+// La phrase de la tête des quatre pages (match, « Ce soir », club, arrondissement) et son bouton : ce qu’est Baromatch, et
+// l’action de la page, les mêmes mots partout (verdict D, 21 décembre 2026). Le bouton est le seul bouton plein ambre de la
+// page (la liste d’attente, plus bas, prend le second style). Une fois l’appli ouverte : la phrase seule. t : les textes
+// de la langue (textes.match en français, en.json match en anglais) ; cible : « %attente% », remplacé par la page.
+export const quoi = (t, { ouverte = false, cible = '%attente%' } = {}) => `  <p class="regarder-quoi"><span class="regarder-quoi__texte">${e(t.quoi)}</span>${ouverte ? '' : ` <a class="regarder-quoi__bouton" href="${cible}">${e(t.prevenir)}</a>`}</p>\n`;
+
+// Le corps sous la tête : à l’ordinateur (dès 1024 px) l’histoire de la page à gauche et la liste des matchs à droite,
+// en haut de sa colonne sous son titre ; au téléphone, l’une après l’autre. Sans liste, l’histoire seule.
+export const corpsEnDeuxColonnes = ({ histoire, liste = '' }) => `<div class="regarder-corps${liste ? '' : ' regarder-corps--seul'}">
+<div class="regarder-corps__histoire">
+${histoire}
+</div>${liste ? `
+<div class="regarder-corps__liste">
+${liste}
+</div>` : ''}
+</div>`;
+
+// La soirée d’un match, heure par heure (verdict B4) : ce que l’appli fait avant, une heure avant, au coup d’envoi, après.
+// Écrite à la fabrication, sans script : les heures sont celles du coup d’envoi vrai (l’heure de Paris) ; une heure encore à
+// confirmer ne s’écrit pas (les mots « une heure avant », « coup d’envoi »). Vrai quelle que soit la personne qui scanne :
+// à la porte, le fan scanne le QR du bar (l’appli) et le bar sait qu’il est là.
+const HEURE_MS = 3_600_000;
+const heureEnVolets = (heure) => `<span class="mini-volets" aria-hidden="true">${heure.split('').map((c) => (c === ':' ? '<i></i>' : `<b>${c}</b>`)).join('')}</span><span class="visuellement-cache">${heure}</span>`;
+export const filDuSoir = (match, t) => {
+  const f = t.filDuSoir;
+  const confirmee = match.heureConfirmee;
+  // Un match avant 17:00 à Paris n’est pas un soir : « Ton match », « un jour de match » (une heure à confirmer reste un soir).
+  const dansLaJournee = confirmee && heureDuJour(match.debut) < 17;
+  const quandHeure = (heure, mot) => (confirmee ? heureEnVolets(heure) : `<span class="fil-soir__mot">${e(mot)}</span>`);
+  const pas = (quand, pasTexte, classe = '') => `    <li${classe ? ` class="${classe}"` : ''}><span class="fil-soir__quand">${quand}</span><p><strong>${e(pasTexte.titre)}</strong> ${e(pasTexte.texte)}</p></li>`;
+  return `<section class="regarder-section fil-soir" aria-labelledby="titre-fil">
+  <h2 id="titre-fil">${e(dansLaJournee ? f.titreJour : f.titre)}</h2>
+  <p class="fil-soir__chapeau">${e(dansLaJournee ? f.chapeauJour : f.chapeau)}</p>
+  <ol class="fil-soir__liste">
+${pas(`<span class="fil-soir__mot">${e(f.avant.mot)}</span>`, f.avant)}
+${pas(quandHeure(heureDeParis(match.debut - HEURE_MS), f.rappel.mot), f.rappel)}
+${pas(quandHeure(heureDeParis(match.debut), f.envoi.mot), f.envoi, 'fil-soir__envoi')}
+${pas(`<span class="fil-soir__mot">${e(f.apres.mot)}</span>`, f.apres)}
+  </ol>
+</section>`;
+};
 
 // Un match reporté ou annulé le dit partout où il est listé : « · Match reporté » après son jour et son heure (rien pour
 // un match qui se joue comme prévu).
@@ -274,11 +354,12 @@ export const ligneDeListe = (tete, adresse, infos, insignes = '') => {
 };
 
 // Une ligne de match : son nom court (vers sa page s’il en a une) ; dessous, le jour et l’heure (ou l’heure seule, sous
-// un titre qui donne déjà le jour), la compétition, et la suite (« · » puis les bars, ou le statut du match).
-export const ligneDeMatch = (match, { avecPage, suite = '', heureSeule = false }) => ligneDeListe(
+// un titre qui donne déjà le jour), la compétition (sauf sur la page de cette compétition : sansCompetition), et la
+// suite (« · » puis les bars, ou le statut du match).
+export const ligneDeMatch = (match, { avecPage, suite = '', heureSeule = false, sansCompetition = false }) => ligneDeListe(
   `${e(match.domicile.court)} – ${e(match.exterieur.court)}`,
   avecPage ? cheminDuMatch(match) : null,
-  `${quand(match, { heureSeule, majuscule: true })} · ${e(match.competition)}${suite}`,
+  `${quand(match, { heureSeule, majuscule: true })}${sansCompetition ? '' : ` · ${e(match.competition)}`}${suite}`,
   insignesDuMatch(match),
 );
 

@@ -40,8 +40,12 @@ const lireLaPlace = (onglet) => onglet.evaluate(() => {
 });
 const deuxImages = (onglet) => onglet.evaluate(() => new Promise((resoudre) => { requestAnimationFrame(() => requestAnimationFrame(resoudre)); }));
 
-// Rend { decalages, bouge, avant, apres } : la somme des décalages ; de combien (en px) la hauteur du bloc et le haut de
-// ce qui le suit ont changé ; ce qui se montrait avant et après partage.js.
+// Les décalages vus jusqu’ici, ceux que le navigateur n’a pas encore annoncés compris.
+const lireLesDecalages = (onglet) => onglet.evaluate(() => { window.compterLesDecalages(window.observateurDuPartage.takeRecords()); return window.decalagesDuPartage; });
+
+// Rend { decalages, auChargement, bouge, avant, apres } : la somme des décalages depuis l’arrivée de partage.js ; celle d’avant, la
+// page qui se peint pendant qu’elle se lit ; de combien (en px) la hauteur du bloc et le haut de ce qui le suit ont changé ; ce qui
+// se montrait avant et après partage.js.
 export const partageArriveTard = async (browser, adresse, { largeur, texte = 100, cas }) => {
   const contexte = await browser.newContext({ viewport: { width: largeur, height: 800 } });
   try {
@@ -49,9 +53,9 @@ export const partageArriveTard = async (browser, adresse, { largeur, texte = 100
     await poserLeCas(onglet, cas);
     await onglet.addInitScript(() => {
       window.decalagesDuPartage = 0;
-      new PerformanceObserver((liste) => {
-        for (const entree of liste.getEntries()) if (!entree.hadRecentInput) window.decalagesDuPartage += entree.value;
-      }).observe({ type: 'layout-shift', buffered: true });
+      window.compterLesDecalages = (entrees) => { for (const entree of entrees) if (!entree.hadRecentInput) window.decalagesDuPartage += entree.value; };
+      window.observateurDuPartage = new PerformanceObserver((liste) => window.compterLesDecalages(liste.getEntries()));
+      window.observateurDuPartage.observe({ type: 'layout-shift', buffered: true });
     });
     await onglet.route('**/fonts/*.woff2', (route) => route.abort());
     if (texte !== 100) {
@@ -71,14 +75,15 @@ export const partageArriveTard = async (browser, adresse, { largeur, texte = 100
     await deuxImages(onglet);
     const avant = await lireCeQuiSeMontre(onglet);
     const placeAvant = await lireLaPlace(onglet);
+    const auChargement = await lireLesDecalages(onglet);
     lacher();
     await onglet.waitForLoadState('load');
     await deuxImages(onglet);
     const apres = await lireCeQuiSeMontre(onglet);
     const placeApres = await lireLaPlace(onglet);
     const ecart = (cle) => Math.round((placeApres[cle] - placeAvant[cle]) * 100) / 100;
-    const decalages = await onglet.evaluate(() => window.decalagesDuPartage);
-    return { decalages, bouge: { hauteur: ecart('hauteur'), dessous: ecart('dessous') }, avant, apres };
+    const decalages = await lireLesDecalages(onglet) - auChargement;
+    return { decalages, auChargement, bouge: { hauteur: ecart('hauteur'), dessous: ecart('dessous') }, avant, apres };
   } finally {
     await contexte.close();
   }

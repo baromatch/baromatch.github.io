@@ -48,6 +48,180 @@ test('les mots disent une sélection et une demande d’être prévenu, pas une 
   await expect(page.locator('.pied a[href="/boutique.html"]')).toHaveText('Boutique');
 });
 
+// L’ambre marque l’action du visiteur, une fois par écran (22 décembre 2026) : la page fermée, le seul élément ambre est
+// « Choisir mes pièces » ; la fenêtre de la sélection ouverte, son seul bouton ambre est l’envoi. Les six boutons des pièces et
+// « Voir ma sélection » sont à l’encre, la case choisie aussi ; les liens du texte sont de sa couleur ; aucune pièce n’a de halo.
+test('une seule action en ambre : « Choisir mes pièces », puis l’envoi ; la case choisie et les autres boutons à l’encre, sans halo', async ({ page }) => {
+  const AMBRE = 'rgb(255, 177, 61)';
+  const [NUIT, PAPIER] = ['rgb(10, 11, 16)', 'rgb(250, 247, 241)'];
+  const ambres = (zone) => page.evaluate(([ambre, z]) => [...document.querySelectorAll(z)]
+    .filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden')
+    .filter((e) => { const s = getComputedStyle(e); return [s.backgroundColor, s.borderTopColor, s.color].includes(ambre) || s.backgroundImage.includes(ambre); })
+    .map((e) => `${e.tagName.toLowerCase()}.${[...e.classList].join('.')}`), [AMBRE, zone]);
+  const encre = (cible) => cible.evaluate((e) => [getComputedStyle(e).backgroundColor, getComputedStyle(e).color]);
+  await page.goto('/boutique.html');
+  await expect(page.locator('.boutique-produit__ajouter')).toHaveCount(6);
+  // La page, avant toute sélection : un seul élément ambre, et il mène à la collection.
+  await page.mouse.move(1, 1);
+  expect(await ambres('main *, #panier *, .boutique-barre, .boutique-barre *')).toEqual(['a.scene__bouton']);
+  const choisir = page.locator('a.scene__bouton');
+  await expect(choisir).toHaveText('Choisir mes pièces');
+  expect(await encre(choisir)).toEqual([AMBRE, NUIT]);
+  await expect(choisir).toHaveAttribute('href', '#titre-collection');
+  const tshirt = page.locator('article', { has: page.locator('#nom-tshirt-le-verre') });
+  await tshirt.locator('label', { hasText: /^M$/ }).click();
+  for (const puce of await tshirt.locator('.boutique-puce input:checked + span').all()) expect(await encre(puce)).toEqual([NUIT, PAPIER]);
+  const boutons = page.locator('.boutique-produit__ajouter');
+  for (let i = 0; i < 6; i += 1) expect(await encre(boutons.nth(i))).toEqual(i < 5 ? [NUIT, PAPIER] : [PAPIER, NUIT]);
+  for (const fond of await page.locator('.boutique-produit__vitrine').evaluateAll((l) => l.map((v) => getComputedStyle(v).backgroundImage))) expect(fond).toBe('none');
+  await tshirt.locator('.boutique-produit__ajouter').click();
+  await page.mouse.move(1, 1);
+  expect(await encre(page.locator('#barre-ouvrir'))).toEqual([NUIT, PAPIER]);
+  await page.locator('#barre-ouvrir').click();
+  await expect(page.locator('#panier')).toBeVisible();
+  await page.mouse.move(1, 1);
+  expect((await ambres('#panier *')).map((e) => e.split('.')[1])).toEqual(['panier__envoyer']);
+  expect((await encre(page.locator('#panier-form button[type="submit"]')))[0]).toBe(AMBRE);
+});
+
+// « Choisir mes pièces » mène à la collection, et le clavier avec : la tabulation suivante est dans la première pièce.
+test('« Choisir mes pièces » mène à la collection, et le focus la suit', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/boutique.html');
+  await expect(page.locator('.boutique-produit')).toHaveCount(6);
+  await page.locator('a.scene__bouton').click();
+  await expect(page.locator('#titre-collection')).toBeInViewport();
+  await expect(page.locator('#titre-collection')).toBeFocused();
+  await page.keyboard.press('Tab');
+  expect(await page.evaluate(() => document.activeElement.closest('.boutique-produit')?.getAttribute('aria-labelledby'))).toBe('nom-tshirt-le-verre');
+});
+
+// Le premier écran d’un téléphone porte tout : le titre sur deux lignes, l’étiquette et ses trois promesses, et le bouton ;
+// rien ne se recouvre, même sur un écran court.
+for (const [largeur, hauteur] of [[390, 844], [390, 664], [360, 640], [320, 640]]) {
+  test(`premier écran à ${largeur} × ${hauteur} : le titre, l’étiquette et ses promesses, le bouton, sans se recouvrir`, async ({ page }) => {
+    await page.setViewportSize({ width: largeur, height: hauteur });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/boutique.html');
+    await page.evaluate(() => document.fonts.ready);
+    const boite = (s) => page.locator(s).evaluate((e) => { const r = e.getBoundingClientRect(); return { haut: r.top, bas: r.bottom, gauche: r.left, droite: r.right }; });
+    const [titre, carton, phrase, bouton] = await Promise.all(['#titre', '.etiquette__carton', '.scene__phrase', 'a.scene__bouton'].map(boite));
+    expect(bouton.bas, 'le bouton est dans le premier écran').toBeLessThanOrEqual(hauteur);
+    expect(carton.bas, 'l’étiquette ne recouvre pas la phrase').toBeLessThanOrEqual(phrase.haut + 1);
+    expect(titre.droite).toBeLessThanOrEqual(largeur);
+    expect(carton.gauche).toBeGreaterThanOrEqual(0);
+    expect(carton.droite).toBeLessThanOrEqual(largeur);
+    await expect(page.locator('.boutique-promesses li')).toHaveText([/^Aucun paiement.*aujourd’hui$/, /^Sans engagement.*tu confirmes à l’ouverture$/, /^Fabriqué à la demande.*rien ne dort en stock$/]);
+    // Le premier écran dit d’un même souffle que rien n’est en vente : au-dessus du bouton, et sur l’étiquette.
+    await expect(page.locator('.scene__phrase')).toHaveText('Rien n’est encore en vente : choisis, on t’écrit à l’ouverture.');
+    // Le premier mot de l’étiquette passe sous le bas du titre : les lettres se lisent.
+    expect(await page.locator('.boutique-sur').evaluate((e) => e.getBoundingClientRect().top)).toBeGreaterThan(titre.bas);
+  });
+}
+
+// En défilant, la feuille monte plus vite que la scène : le titre sort par le haut, ou la lampe est éteinte ; jamais un mot à moitié
+// couvert (le premier jury, 21 décembre 2026).
+for (const [largeur, hauteur] of [[390, 844], [1440, 900]]) {
+  test(`en défilant à ${largeur} px, la feuille ne couvre jamais le titre à moitié`, async ({ page }) => {
+    await page.setViewportSize({ width: largeur, height: hauteur });
+    await page.goto('/boutique.html');
+    await page.evaluate(() => document.fonts.ready);
+    const lu = await page.evaluate(async () => {
+      const [titre, feuille, scene] = ['#titre', '.feuille', '.scene__fixe'].map((s) => document.querySelector(s));
+      const couvert = [];
+      for (let y = 0; y <= innerHeight * 1.2; y += 30) {
+        window.scrollTo({ top: y, behavior: 'instant' });
+        await new Promise((suite) => requestAnimationFrame(() => requestAnimationFrame(suite)));
+        const [mots, bord] = [titre.getBoundingClientRect(), feuille.getBoundingClientRect().top];
+        const eteinte = Number(getComputedStyle(scene, '::after').opacity) >= 0.9;
+        if (mots.bottom > 0 && bord < mots.bottom - 1 && !eteinte) couvert.push(`${y} px : le titre finit à ${Math.round(mots.bottom)}, la feuille commence à ${Math.round(bord)}`);
+      }
+      return couvert;
+    });
+    expect(lu).toEqual([]);
+  });
+}
+
+// La maquette suit la couleur choisie ; une photo qui ne se charge pas laisse la place au dessin.
+test('une autre couleur change la maquette, et son nom pour un lecteur d’écran', async ({ page }) => {
+  await page.goto('/boutique.html');
+  const tshirt = page.locator('article', { has: page.locator('#nom-tshirt-le-verre') });
+  const maquette = tshirt.locator('.boutique-produit__vitrine .maquette');
+  await expect(maquette).toHaveAttribute('aria-label', 'Le T-shirt (T-shirt en coton bio), coloris Nuit');
+  await expect(maquette).toHaveClass('maquette maquette--nuit');
+  const tissu = () => maquette.evaluate((e) => getComputedStyle(e).getPropertyValue('--tissu').trim());
+  const nuit = await tissu();
+  await tshirt.locator('label', { hasText: 'Crème' }).click();
+  await expect(maquette).toHaveAttribute('aria-label', 'Le T-shirt (T-shirt en coton bio), coloris Crème');
+  await expect(maquette).toHaveClass('maquette maquette--creme');
+  expect(await tissu()).not.toBe(nuit);
+  // Chaque maquette dessine quelque chose : son <use> mène à un dessin de la page.
+  const vides = await page.locator('.boutique-produit .maquette').evaluateAll((l) => l.filter((e) => { const b = e.querySelector('use').getBoundingClientRect(); return b.width < 100 || b.height < 40; }).length);
+  expect(vides).toBe(0);
+});
+
+// Dans la fenêtre, chaque ligne montre sa pièce en petit, dans la couleur choisie : décorative, le nom et la couleur sont écrits.
+test('dans la sélection, chaque pièce se voit en petit, dans la couleur choisie', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/boutique.html');
+  await page.evaluate(() => localStorage.setItem('baromatch-boutique-v1', JSON.stringify([{ id: 'tshirt-le-verre', couleur: 'creme', taille: 'M', quantite: 1 }, { id: 'sous-bocks', couleur: null, taille: null, quantite: 1 }])));
+  await page.reload();
+  await page.locator('#barre-ouvrir').click();
+  const vignettes = page.locator('.panier__vignette');
+  await expect(vignettes).toHaveCount(2);
+  for (const v of await vignettes.all()) await expect(v).toHaveAttribute('aria-hidden', 'true');
+  await expect(vignettes.first().locator('svg.maquette--creme use')).toHaveAttribute('href', '#m-tshirt');
+  await expect(vignettes.nth(1).locator('.galet').first()).toBeVisible();
+  await expect(vignettes.nth(1).locator('.galet').nth(1)).toBeHidden();
+  // « Retirer » et la quantité, sur la même ligne, ne se touchent pas.
+  const ligne = page.locator('.panier__ligne').first();
+  const [retirer, quantite] = [await ligne.locator('.panier__retirer').boundingBox(), await ligne.locator('.panier__quantite').boundingBox()];
+  expect(retirer.x + retirer.width).toBeLessThanOrEqual(quantite.x);
+});
+
+test('une photo de maquette se branche en une ligne, et le dessin la remplace si elle ne se charge pas', async ({ page }) => {
+  await page.route('**/boutique.js', async (route) => {
+    const corps = (await (await route.fetch()).text()).replace('photos: null', 'photos: { nuit: "/img/boutique/essai-nuit", creme: "/img/boutique/essai-creme" }');
+    await route.fulfill({ body: corps, contentType: 'text/javascript' });
+  });
+  let demandees = 0;
+  await page.route('**/img/boutique/essai-*', (route) => { demandees += 1; return route.fulfill({ status: 404, body: '' }); });
+  await page.goto('/boutique.html');
+  await page.locator('#nom-tshirt-le-verre').scrollIntoViewIfNeeded();
+  const vitrine = page.locator('article', { has: page.locator('#nom-tshirt-le-verre') }).locator('.boutique-produit__vitrine');
+  await expect(vitrine.locator('svg.maquette')).toHaveAttribute('aria-label', 'Le T-shirt (T-shirt en coton bio), coloris Nuit');
+  await expect(vitrine.locator('img')).toHaveCount(0);
+  expect(demandees).toBeGreaterThan(0);
+});
+
+// Le nom d’une pièce s’écrit en très grand à côté de son prix : aucun ne se lit comme une boisson (« Le verre », « 29 € »,
+// 21 décembre 2026). La même règle dans le texte des pièces, avec et sans JavaScript.
+test('aucune pièce ne porte un nom de boisson ou de verre : « Le T-shirt », pas « Le verre »', async ({ page }) => {
+  await page.goto('/boutique.html');
+  await expect(page.locator('.boutique-produit__nom')).toHaveText(['Le T-shirt', 'Coup d’envoi', 'La casquette', 'L’écharpe', 'Ce soir', 'Les sous-bocks']);
+  const mots = /\b(verres?|pintes?|demis?|bières?|mousse|pression|boire|cocktails?|vins?)\b/i;
+  expect(await page.locator('main').evaluate((m) => m.textContent)).not.toMatch(mots);
+  expect(await page.locator('.boutique-grille [aria-label]').evaluateAll((l) => l.map((e) => e.getAttribute('aria-label')).join(' '))).not.toMatch(mots);
+});
+
+// Un prix n’est jamais seul : « prix indicatif » dessous, en gras, de la couleur du prix, à 17 px au moins (il se lit à bout de bras) ;
+// et la feuille s’ouvre sur « Pas encore en vente » (le premier jury, 21 décembre 2026).
+test('chaque prix porte « prix indicatif », aussi lisible que lui, et la feuille s’ouvre sur « Pas encore en vente »', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/boutique.html');
+  await expect(page.locator('.feuille__tete')).toHaveText(/^La collection\s*Pas encore en vente$/);
+  const prix = page.locator('.boutique-produit__prix');
+  await expect(prix).toHaveCount(6);
+  for (const p of await prix.all()) {
+    await expect(p).toHaveText(/^\d+\s€\s*prix indicatif$/);
+    const lu = await p.locator('span').evaluate((s) => ({ corps: parseFloat(getComputedStyle(s).fontSize), gras: Number(getComputedStyle(s).fontWeight), encre: getComputedStyle(s).color, prix: getComputedStyle(s.parentElement).color, lignes: s.getClientRects().length }));
+    expect(lu.corps).toBeGreaterThanOrEqual(17);
+    expect(lu.gras).toBeGreaterThanOrEqual(700);
+    expect(lu.encre).toBe(lu.prix);
+    expect(lu.lignes).toBe(1);
+  }
+});
+
 test('les questions : la date et la livraison sans ambiguïté', async ({ page }) => {
   await page.goto('/boutique.html');
   const reponse = (question) => page.locator('.boutique-questions details', { has: page.locator('summary', { hasText: question }) }).locator('p');
@@ -98,7 +272,7 @@ test('« paul@gmail » est refusé sans envoi ; après l’envoi, l’adresse es
   expect(envois).toHaveLength(2);
   expect(champDe(envois[1], 'email')).toBe('paul.martin@gmail.com');
   expect(champDe(envois[1], 'remplace')).toBe('paul.martin@gmail.co');
-  expect(champDe(envois[1], 'selection')).toContain('Le verre');
+  expect(champDe(envois[1], 'selection')).toContain('Le T-shirt');
 });
 
 const envoyerLaSelection = async (page, adresse = 'paul@exemple.fr') => {
@@ -115,7 +289,7 @@ const verifierLeMailDeSecours = async (page, texteDuLien) => {
   expect(url.protocol + url.pathname).toBe('mailto:contact@baromatch.fr');
   expect(url.searchParams.get('subject')).toBe('Sélection boutique Baromatch');
   const corps = url.searchParams.get('body');
-  expect(corps).toContain('1 × Le verre (T-shirt) — Nuit, taille M');
+  expect(corps).toContain('1 × Le T-shirt (T-shirt en coton bio) — Nuit, taille M');
   expect(corps).toContain('paul@exemple.fr');
 };
 
@@ -209,17 +383,17 @@ test('dans la sélection, chaque bouton de quantité garde le focus et la nouvel
   await page.keyboard.press('Enter');
   await expect(quantite(0)).toHaveText('2');
   expect(await focusSur(page)).toBe('[data-plus="0"]');
-  await expect(annonce).toHaveText('Le verre (Nuit, taille M) : 2. Total indicatif 83 €.');
+  await expect(annonce).toHaveText('Le T-shirt (Nuit, taille M) : 2. Total indicatif 83 €.');
   await page.keyboard.press('Enter');
   await expect(quantite(0)).toHaveText('3');
   expect(await focusSur(page)).toBe('[data-plus="0"]');
-  await expect(annonce).toHaveText('Le verre (Nuit, taille M) : 3. Total indicatif 112 €.');
+  await expect(annonce).toHaveText('Le T-shirt (Nuit, taille M) : 3. Total indicatif 112 €.');
 
   await page.locator('[data-moins="0"]').focus();
   await page.keyboard.press('Enter');
   await expect(quantite(0)).toHaveText('2');
   expect(await focusSur(page)).toBe('[data-moins="0"]');
-  await expect(annonce).toHaveText('Le verre (Nuit, taille M) : 2. Total indicatif 83 €.');
+  await expect(annonce).toHaveText('Le T-shirt (Nuit, taille M) : 2. Total indicatif 83 €.');
 
   // « Un de moins » à 1 retire la ligne : le focus passe au même bouton de la ligne qui prend sa place.
   await page.locator('[data-moins="1"]').focus();
@@ -237,7 +411,7 @@ test('« Retirer » passe le focus à la ligne suivante, puis à la précédente
   await expect(page.locator('.panier__ligne')).toHaveCount(2);
   expect(await focusSur(page)).toBe('[data-retirer="0"]');
   await expect(page.locator('.panier__ligne').first()).toContainText('La casquette');
-  await expect(annonce).toHaveText('Pièce retirée : Le verre (Nuit, taille M). Total indicatif 75 €.');
+  await expect(annonce).toHaveText('Pièce retirée : Le T-shirt (Nuit, taille M). Total indicatif 75 €.');
 
   await page.locator('[data-retirer="1"]').focus();
   await page.keyboard.press('Enter');

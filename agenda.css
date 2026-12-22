@@ -1,0 +1,94 @@
+/* « Ton club dans ton agenda » (generateur/agenda.mjs, calendrier-de-bureau.mjs), après carton.css, programme.css et club.css. */
+.p-agenda .titre__h > span:first-child { --haut: 11.6svh; }
+.p-agenda .titre__h > span + span { --haut: 7.6svh; }
+
+/* Le calendrier de bureau, vu de dessus : un dos de carton, un bloc de feuilles, une bande agrafée
+   La boîte est carrée ; la feuille du dessus y tient à sa place (60 % sur 51 %), et l’encre s’y pose. */
+.bloc { display: grid; grid-template: 100% / 100%; place-items: center; pointer-events: none; }
+.bloc::before { content: none; }
+.bloc__pile { position: relative; width: min(118cqi, 122cqb); aspect-ratio: 1; }
+.bloc__pile > * { position: absolute; }
+.bloc__pile::before { content: ""; position: absolute; inset: 20% 4% -6% 18%; border-radius: 42%; background: radial-gradient(closest-side, rgba(3, 3, 5, 0.8) 60%, rgba(3, 3, 5, 0)); }
+/* Le carton : la photo du sous-bock, vue de près (au milieu de sa face, il n’a pas de bord). */
+.bloc__dos, .bloc__bande { background: #D9C49A url(/img/carton/carton.webp) 50% 40% / 250% auto; background-image: linear-gradient(150deg, rgba(255, 250, 236, 0.3), rgba(40, 26, 8, 0) 40%, rgba(40, 26, 8, 0.2)), image-set(url(/img/carton/carton.avif) type("image/avif"), url(/img/carton/carton.webp) type("image/webp")); }
+.bloc__dos { left: 14.5%; right: 15.5%; top: 14%; bottom: 13%; border-radius: 4px; box-shadow: 0 1px 0 #EADFC4, 0 2px 0 #C9B07F, 0 3px 0 #A78D5C, 0 4px 0 #C2A878, 0 5px 0 #92794C, 0 6px 0 #77613A, 6px 18px 22px rgba(0, 0, 0, 0.6); }
+.bloc__feuilles { left: 19.2%; width: 60.4%; top: 24%; height: 55.4%; background: #EFE8D8; box-shadow: 0 1px 0 #FFFFFF, 0 2px 0 #C9BFA9, 0 3px 0 #F7F1E4, 0 4px 0 #BFB49C, 0 5px 0 #F1EADB, 0 6px 0 #B3A78D, 0 7px 0 #E9E1D0, 0 8px 0 #A79B80, 0 9px 0 #E4DAC5, 4px 16px 10px -2px rgba(60, 40, 10, 0.55); }
+.bloc__jour { left: 19.2%; width: 60.4%; top: 27.8%; height: 51.2%; border-radius: 0 0 22% 0 / 0 0 9% 0; background: linear-gradient(172deg, #FFFDF8 20%, #F9F4EA 76%, #E9E0CC); box-shadow: 0 1px 1px rgba(60, 40, 10, 0.25), 3px 5px 6px -2px rgba(60, 40, 10, 0.4); }
+.bloc__jour::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: url(/img/carton/grain.svg) 0 0 / 130px; opacity: 0.07; }
+.bloc__encre { position: absolute; left: 2.1%; top: 6%; width: 95.9%; height: auto; mix-blend-mode: multiply; }
+.bloc__encre text { fill: #14151F; font-weight: 800; }
+.bloc__mot { font-size: 26px; letter-spacing: -0.02em; }
+.bloc__numero { font-size: 232px; font-stretch: 78%; font-variation-settings: "opsz" 96; letter-spacing: -0.015em; }
+.bloc__numero--deux { font-size: 204px; }
+.bloc__heure { font-size: 50px; font-stretch: 78%; font-variation-settings: "opsz" 96; letter-spacing: -0.005em; }
+.bloc__seul { font-size: 92px; font-stretch: 78%; font-variation-settings: "opsz" 96; letter-spacing: -0.015em; }
+/* La bande, agrafée deux fois : la lampe accroche le métal. */
+.bloc__bande { left: 18.2%; right: 19.4%; top: 17.6%; height: 10%; border-radius: 2px; box-shadow: 0 1px 0 #F2E8CF, 0 2px 0 #B09664, 0 3px 0 #8C7449, 2px 9px 8px rgba(40, 26, 8, 0.5); }
+.bloc__bande i { position: absolute; top: 40%; width: 12%; height: max(3px, 5%); border-radius: 2px; background: linear-gradient(180deg, #FFFFFF, #B9BCC4 45%, #6F737E); box-shadow: 0 1.5px 1.5px rgba(0, 0, 0, 0.5); }
+.bloc__bande i:first-child { left: 14%; rotate: 1.5deg; }
+.bloc__bande i:last-child { right: 14%; rotate: -2deg; }
+
+/* Le plateau : un disque par club, toute la Ligue 1 d’abord */
+.toute { display: grid; place-items: center; width: 64px; height: 64px; margin-bottom: 6px; border: 2px solid rgba(20, 21, 31, 0.75); border-radius: 50%; background: #E9DFC8; color: var(--nuit); font-size: 1.625rem; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; letter-spacing: -0.01em; line-height: 1; }
+/* Le club choisi est cerclé à l’encre (un choix est un réglage, jamais d’ambre), les autres s’éteignent à moitié ; sans choix, toute la
+   Ligue 1, sans éteindre personne. Le plateau
+   et les entrées ont le même ordre (agenda.mjs) : la k-ième entrée ouverte allume le k-ième disque. */
+.plateau > li { --allume: 0; }
+.plateau :is(svg, .toute) { margin-bottom: 12px; }
+.feuille:not(:has(.entrees > :target)) .plateau > :first-child,
+.feuille:has(.entrees > :nth-child(1):target) .plateau > :nth-child(1),
+.feuille:has(.entrees > :nth-child(2):target) .plateau > :nth-child(2),
+.feuille:has(.entrees > :nth-child(3):target) .plateau > :nth-child(3),
+.feuille:has(.entrees > :nth-child(4):target) .plateau > :nth-child(4),
+.feuille:has(.entrees > :nth-child(5):target) .plateau > :nth-child(5),
+.feuille:has(.entrees > :nth-child(6):target) .plateau > :nth-child(6),
+.feuille:has(.entrees > :nth-child(7):target) .plateau > :nth-child(7),
+.feuille:has(.entrees > :nth-child(8):target) .plateau > :nth-child(8),
+.feuille:has(.entrees > :nth-child(9):target) .plateau > :nth-child(9),
+.feuille:has(.entrees > :nth-child(10):target) .plateau > :nth-child(10),
+.feuille:has(.entrees > :nth-child(11):target) .plateau > :nth-child(11),
+.feuille:has(.entrees > :nth-child(12):target) .plateau > :nth-child(12),
+.feuille:has(.entrees > :nth-child(13):target) .plateau > :nth-child(13),
+.feuille:has(.entrees > :nth-child(14):target) .plateau > :nth-child(14),
+.feuille:has(.entrees > :nth-child(15):target) .plateau > :nth-child(15),
+.feuille:has(.entrees > :nth-child(16):target) .plateau > :nth-child(16),
+.feuille:has(.entrees > :nth-child(17):target) .plateau > :nth-child(17),
+.feuille:has(.entrees > :nth-child(18):target) .plateau > :nth-child(18),
+.feuille:has(.entrees > :nth-child(19):target) .plateau > :nth-child(19),
+.feuille:has(.entrees > :nth-child(20):target) .plateau > :nth-child(20),
+.feuille:has(.entrees > :nth-child(21):target) .plateau > :nth-child(21),
+.feuille:has(.entrees > :nth-child(22):target) .plateau > :nth-child(22),
+.feuille:has(.entrees > :nth-child(23):target) .plateau > :nth-child(23),
+.feuille:has(.entrees > :nth-child(24):target) .plateau > :nth-child(24) { --allume: 1; }
+.plateau :is(svg, .toute) { border-radius: 50%; box-shadow: 0 0 0 calc(var(--allume) * 3px) var(--papier), 0 0 0 calc(var(--allume) * 6px) var(--nuit); transition: transform 0.24s var(--pose), opacity 0.24s ease-out; }
+.feuille:has(.entrees > :target) .plateau :is(svg, .toute) { opacity: calc(0.42 + var(--allume) * 0.58); }
+.plateau b { text-decoration: underline solid rgba(10, 11, 16, var(--allume)) 2px; text-underline-offset: 3px; }
+.plateau a:hover :is(svg, .toute) { opacity: 1; transform: translateY(-4px); }
+.plateau a:hover b { text-decoration-color: currentColor; }
+
+/* L’entrée choisie : une seule à la fois, celle de l’adresse (#club-psg) ; sans choix, toute la Ligue 1 */
+.p-agenda .chap--entree { padding-top: 40px; }
+.entrees > li { display: none; padding: 20px 0 0; border: 0; border-top: 4px solid var(--nuit); scroll-margin-top: 12px; }
+.entrees > :is(li:target, .entree--toute) { display: block; }
+.entrees:has(> li:target) > .entree--toute:not(:target) { display: none; }
+.p-agenda .regarder-carte__nom { display: flex; align-items: center; gap: 16px; font-size: clamp(min(2.5rem, 11vw), 11vw, 3.5rem); font-stretch: 78%; line-height: 0.95; }
+.p-agenda .regarder-carte__nom :is(svg, .toute) { flex: none; width: 88px; height: 88px; margin: 0; }
+.p-agenda .regarder-carte__nom .toute { font-size: 2.25rem; }
+.p-agenda .regarder-carte__lieu { margin: 12px 0 18px; font-size: 1.0625rem; }
+.p-agenda .gestes { border-bottom: 1.5px solid var(--nuit); }
+.p-agenda .geste.regarder-agenda__bouton { min-height: 74px; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+.geste small { display: block; color: var(--texte-doux); font-size: 0.9375rem; font-weight: 550; letter-spacing: 0; }
+
+@media (min-width: 900px) {
+  .p-agenda .titre__h > span:first-child { --haut: 24svh; }
+  .p-agenda .titre__h > span + span { --haut: 14svh; }
+  .bloc__pile { width: min(116cqi, 118cqb); }
+  .plateau { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 24px 8px; }
+  .plateau :is(svg, .toute) { width: 76px; height: 76px; }
+  .p-agenda .chap--entree { padding-top: 0; }
+  .entrees > li { border-top: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bloc .se-pose { animation-name: feuille-posee; transform-origin: 50% 0; }
+}
+@keyframes feuille-posee { from { opacity: 0; transform: perspective(900px) rotateX(-52deg); } 40% { opacity: 1; } to { opacity: 1; transform: none; } }

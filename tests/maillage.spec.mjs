@@ -9,6 +9,10 @@
 //   au programme), en noindex ;
 // - un match et ses bars se lient dans les deux sens, comme un bar et sa ville, une ville et ses matchs ; chaque ville
 //   mène à « Ce soir » ; la semaine mène à chaque match à venir qui a sa page ; l’index des villes, à chaque ville ;
+// - dans son corps, pas seulement au pied du site, une page mène à celles qui la complètent (22 décembre 2026) : un match à ses
+//   clubs, sa compétition, « Ce soir » et Paris ; un club à ses compétitions, sa ville (Paris, s’il n’a pas la sienne) et le guide ;
+//   une compétition à ses clubs et à Paris ; une ville à ses clubs ; un arrondissement à sa ville et à « Ce soir » ; l’agenda à
+//   chaque club ; l’accueil au guide, et le guide à Paris ;
 // - le plan du site et IndexNow ne donnent que des pages indexables (et chaque page indexable est dans le plan, sauf
 //   un match reporté ou annulé).
 import { test, expect } from '@playwright/test';
@@ -26,6 +30,7 @@ import { estPermis, fichierDuChemin } from '../generateur/etat.mjs';
 import { TEXTES_SUIVRE } from '../generateur/suivre.mjs';
 
 const ORIGINE = 'https://baromatch.fr';
+const VILLES = JSON.parse(readFileSync(path.join(racine, 'generateur', 'contenu', 'villes.json'), 'utf8'));
 
 const SITES = [
   { nom: 'la capture (aucun bar publié)', options: { source: `capture:${CAPTURE}`, maintenant: MAINTENANT_DE_LA_CAPTURE, contenu: chargerLeContenu(racine) } },
@@ -186,6 +191,52 @@ for (const site of SITES) {
         for (const match of matchs.filter((m) => m.bars.some((id) => ville.bars.includes(id)))) exiger(ville.chemin, match.chemin);
       }
       expect(manques).toEqual([]);
+    });
+
+    test('dans son corps, chaque page mène à celles qui la complètent, avec des mots qui disent où l’on va', () => {
+      // Les liens du corps : ceux de <main>, avec leur texte (sans le petit mot qui le précède dans une ligne réglée).
+      const duCorps = (chemin) => new Map([...pages.get(chemin).split('<main')[1].split('</main>')[0].matchAll(/<a\b[^>]*?\shref="(\/[^"#?]*)[^"]*"[^>]*>([\s\S]*?)<\/a>/g)]
+        .map((m) => [m[1], decoder(m[2].replace(/<small>[\s\S]*?<\/small>/g, '').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim()]));
+      const manques = [];
+      const exiger = (de, vers, mots) => {
+        const texte = duCorps(de).get(vers);
+        if (texte === undefined) manques.push(`${de} → ${vers} : aucun lien dans le corps`);
+        else if (mots && !mots.test(texte)) manques.push(`${de} → ${vers} : « ${texte} »`);
+      };
+      const PARIS = ['/regarder-le-match/paris/', /^Où regarder le match à Paris$/];
+      const GUIDE = ['/trouver-un-bar-qui-diffuse-le-match.html', /^comment trouver un bar qui diffuse le match$/i];
+      const CE_SOIR = ['/ce-soir/', /^(?:Les matchs de ce soir|Où regarder le match ce soir)$/];
+      const cheminDuClub = (cle) => `/matchs/club/${cle}/`;
+      const lesMatchsDe = /^Les matchs (?:du |de l’|de la |de |d’)\S.*$/;
+      const competitionDe = (nom) => TEXTES_SUIVRE.competitions[nom] && `/matchs/competition/${TEXTES_SUIVRE.competitions[nom].cle}/`;
+      const vus = {};
+      for (const p of generees.filter((x) => !x.repli && !pourLesAnciensLiens(x))) {
+        vus[p.type] = (vus[p.type] ?? 0) + 1;
+        if (p.type === 'match') {
+          exiger(p.chemin, ...PARIS);
+          exiger(p.chemin, ...CE_SOIR);
+          for (const { cle } of [p.memoire.domicile, p.memoire.exterieur]) if (pages.has(cheminDuClub(cle))) exiger(p.chemin, cheminDuClub(cle), lesMatchsDe);
+          if (competitionDe(p.memoire.competition)) exiger(p.chemin, competitionDe(p.memoire.competition), /^(?:Les matchs de .+|Ligue 1|.+)$/);
+        }
+        if (p.type === 'club') {
+          const ville = TEXTES_SUIVRE.clubs[p.cle]?.ville ?? 'paris';
+          exiger(p.chemin, `/regarder-le-match/${ville}/`, /^Où regarder le match à \p{Lu}\p{L}+$/u);
+          exiger(p.chemin, ...GUIDE);
+        }
+        if (p.type === 'competition') { exiger(p.chemin, ...PARIS); exiger(p.chemin, ...GUIDE); }
+        if (p.type === 'arrondissement') { exiger(p.chemin, '/regarder-le-match/paris/'); exiger(p.chemin, ...CE_SOIR); }
+        if (p.type === 'ville') for (const cle of VILLES[p.cle]?.clubs ?? []) if (pages.has(cheminDuClub(cle))) exiger(p.chemin, cheminDuClub(cle), lesMatchsDe);
+        if (p.type === 'agenda') for (const { cle } of generees.filter((x) => x.type === 'club' && etat.pages[`/agenda/${x.cle}.ics`])) exiger(p.chemin, cheminDuClub(cle));
+      }
+      // Les pages écrites à la main qui ouvrent le chemin : l’accueil, puis le guide, puis Paris, chaque club et chaque compétition.
+      exiger('/', ...GUIDE);
+      const guide = GUIDE[0];
+      exiger(guide, ...PARIS);
+      exiger(guide, '/ce-soir/');
+      for (const cle of Object.keys(TEXTES_SUIVRE.clubs).filter((c) => !c.startsWith('_'))) exiger(guide, cheminDuClub(cle));
+      for (const { cle } of Object.values(TEXTES_SUIVRE.competitions).filter((c) => c.cle)) exiger(guide, `/matchs/competition/${cle}/`);
+      expect(manques).toEqual([]);
+      for (const sorte of ['match', 'club', 'competition', 'ville', 'arrondissement', 'agenda']) expect(vus[sorte], sorte).toBeGreaterThan(0);
     });
 
     test('la semaine mène à chaque match à venir qui a sa page', () => {

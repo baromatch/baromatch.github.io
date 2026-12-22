@@ -10,6 +10,9 @@
 // - le pied : ses deux actions, « Presse et partenariats » vers la page Presse, l’adresse e-mail soulignée ;
 // - la ligne d’état du pied suit marque.json (comme la pilule de l’accueil) ;
 // - plus aucune page publiée ne porte l’ancien cadre, et la feuille de style ne le met plus en forme ;
+// - le pied (21 décembre, B2) : la phrase de la marque en vrai texte sur le sous-bock, une phrase par ligne ; les clubs sur
+//   plusieurs lignes, aucune pastille coupée ; trois plis fermés au téléphone et ouverts d’office à l’ordinateur, au clavier
+//   aussi ; le pied sur un écran de 844 px ; la dernière ligne dégagée du bandeau du bas ; aucun lien ambre ;
 // - les contrastes, mesurés tels qu’ils sont peints, la nuit et au jour : 4,5:1 pour le texte, 3:1 pour le focus et les
 //   bords.
 import { test, expect } from '@playwright/test';
@@ -39,6 +42,7 @@ const TEXTES = JSON.parse(lire('generateur/contenu/cadre.json'));
 const ENTETE = /<header class="entete page"[^>]*>[\s\S]*?<\/header>/;
 const PIED = /<footer class="pied page"[^>]*>[\s\S]*?<\/footer>/;
 const MENU = ['/ce-soir/', '/matchs/', '/pour-les-bars.html', '/a-propos.html'];
+const MENU_EN = ['/en/', '/en/premier-league/', '/en/champions-league/', '/en/for-bars/'];
 const AMBRE = 'rgb(255, 177, 61)';
 // Les pages écrites à la main qui portent « Préviens-moi » (décidé le 29 octobre, et l’accueil depuis le plan « Paris, ce
 // soir » : son formulaire est plus bas) ; les autres n’en ont pas : « Pour les bars », les pages légales, la page introuvable.
@@ -55,9 +59,8 @@ const actionDe = (html) => (/<a class="entete__attente[\s"]/.test(html.match(ENT
 const composer = (couches) => couches.map(lireCouleur).filter((c) => c.a > 0).reverse().reduce((dessous, couche) => poser(couche, dessous));
 const pagesHtml = (pages) => pages.filter((p) => typeof p.contenu === 'string' && p.contenu.includes('<header class="entete page"'));
 const courantsDe = (bloc) => [...bloc.matchAll(/href="([^"]+)" aria-current="page"/g)].map((m) => m[1]);
-// L’en-tête et le pied, sans ce qui dépend de la page : la page où l’on est, l’action, la langue.
-const commun = (bloc) => bloc.replace(/ aria-current="page"/g, '').replace(/\n *<a class="entete__attente[^\n]*/, '')
-  .replace(/ lang="fr"/, '').replace(/\n *<p class="pied__langue"[^\n]*/, '');
+// L’en-tête et le pied, sans ce qui dépend de la page : la page où l’on est, l’action.
+const commun = (bloc) => bloc.replace(/ aria-current="page"/g, '').replace(/\n *<a class="entete__attente[^\n]*/, '');
 
 // ---------- Une seule source ----------
 
@@ -91,11 +94,11 @@ test.describe('une seule source pour l’en-tête et le pied', () => {
     expect(() => pageAvecLeCadre(juste.replace('<!-- pied:fin -->', ''), page, { marque: MARQUE })).toThrow(/pied:debut/);
   });
 
-  test('les pages du générateur ont le même cadre : à la page où l’on est et à l’action près, le même partout', async () => {
+  test('les pages du générateur ont le même cadre : à la page où l’on est et à l’action près, le même partout dans chaque langue', async () => {
     const cadre = lireLeCadre();
     const { pages } = await scenario();
     expect(pages.length).toBeGreaterThan(20);
-    const ecrites = PAGES_DU_CADRE.map((p) => ({ chemin: p.chemin, html: lire(p.fichier) }));
+    const ecrites = PAGES_DU_CADRE.map((p) => ({ chemin: p.chemin, langue: p.langue ?? 'fr', html: lire(p.fichier) }));
     const generees = pagesHtml(pages);
     for (const p of generees) {
       const langue = p.langue ?? 'fr';
@@ -104,11 +107,41 @@ test.describe('une seule source pour l’en-tête et le pied', () => {
       expect(p.contenu.match(ENTETE)[0], p.chemin).toBe(entete(cadre, { chemin: p.chemin, action, cible: cibleDeLAction(corps), langue }));
       expect(p.contenu.match(PIED)[0], p.chemin).toBe(pied(cadre, { marque: MARQUE, chemin: p.chemin, langue }));
     }
-    const toutes = [...ecrites, ...generees.map((p) => ({ chemin: p.chemin, html: p.contenu }))];
-    const [premiere] = toutes;
-    for (const p of toutes) {
-      expect(commun(p.html.match(ENTETE)[0]), `${p.chemin} : l’en-tête`).toBe(commun(premiere.html.match(ENTETE)[0]));
-      expect(commun(p.html.match(PIED)[0]), `${p.chemin} : le pied`).toBe(commun(premiere.html.match(PIED)[0]));
+    const toutes = [...ecrites, ...generees.map((p) => ({ chemin: p.chemin, langue: p.langue ?? 'fr', html: p.contenu }))];
+    for (const langue of ['fr', 'en']) {
+      const [premiere, ...autres] = toutes.filter((p) => p.langue === langue);
+      expect(autres.length, langue).toBeGreaterThan(3);
+      for (const p of autres) {
+        expect(commun(p.html.match(ENTETE)[0]), `${p.chemin} : l’en-tête`).toBe(commun(premiere.html.match(ENTETE)[0]));
+        expect(commun(p.html.match(PIED)[0]), `${p.chemin} : le pied`).toBe(commun(premiere.html.match(PIED)[0]));
+      }
+    }
+  });
+
+  // Une page en anglais a ses quatre portes en anglais ; un lien vers une page en français le dit (hreflang="fr"), et aucun mot
+  // français ne reste dans son cadre, hors du nom d’une compétition ou d’une ville.
+  test('les pages en anglais : le menu et le pied en anglais, vers des pages en anglais d’abord, le français annoncé', async () => {
+    const { pages } = await scenario();
+    const anglaises = [...pagesHtml(pages).filter((p) => p.langue === 'en').map((p) => ({ chemin: p.chemin, html: p.contenu })),
+      { chemin: '/en/for-bars/', html: lire('en/for-bars/index.html') }];
+    const existent = new Set([...pages.map((p) => p.chemin), ...PAGES_DU_CADRE.map((p) => p.chemin)]);
+    for (const { chemin, html } of anglaises) {
+      const haut = html.match(ENTETE)[0];
+      const bas = html.match(PIED)[0];
+      expect([...haut.matchAll(/<a class="menu__lien" href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => [m[1], m[2]]), chemin).toEqual([
+        ['/en/', 'Matches'], ['/en/premier-league/', 'Premier League'], ['/en/champions-league/', 'Champions League'], ['/en/for-bars/', 'For bars'],
+      ]);
+      for (const porte of ['/en/', '/en/premier-league/', '/en/champions-league/', '/en/for-bars/']) expect(existent.has(porte), porte).toBe(true);
+      expect(haut, chemin).toContain('<a class="entete__logo" href="/en/" aria-label="Baromatch, home">');
+      expect(bas, chemin).toContain('<p class="pied__langue">The rest of baromatch.fr is in French.</p>');
+      expect(bas, chemin).toContain('<p class="pied__slogan"><span>Your match.</span><span>Your bar.</span><span>Tonight.</span></p>');
+      expect(bas, chemin).toContain('href="/en/#attente"');
+      expect(bas, chemin).toContain('href="/en/for-bars/#proposer"');
+      for (const [balise, vers] of `${haut}${bas}`.matchAll(/<a\b[^>]*href="(\/[^"]*)"[^>]*>/g)) {
+        expect(/ hreflang="fr"/.test(balise), `${chemin} : ${vers}`).toBe(!vers.startsWith('/en/'));
+      }
+      expect(`${haut}${bas}`.replace(/<[^>]+>/g, ' '), chemin).not.toMatch(/\b(?:ce soir|la semaine|pour les bars|à propos|préviens|proposer|boutique|villes|compétitions|mentions|arrive bientôt)\b/i);
+      expect(`${haut}${bas}`, chemin).not.toMatch(/ lang="fr"|\u00A0:/);
     }
   });
 });
@@ -125,13 +158,13 @@ test.describe('la page où l’on est', () => {
     const vus = new Set();
     for (const { chemin, html } of toutes) {
       const menu = courantsDe(html.match(ENTETE)[0]);
-      expect(menu, chemin).toEqual(MENU.includes(chemin) ? [chemin] : []);
+      expect(menu, chemin).toEqual([...MENU, ...MENU_EN].includes(chemin) ? [chemin] : []);
       if (menu.length) vus.add(chemin);
       const liensDuPied = [...html.match(PIED)[0].matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
       expect(courantsDe(html.match(PIED)[0]), chemin).toEqual(liensDuPied.filter((href) => href === chemin));
     }
-    // Les quatre entrées ont chacune leur page, marquée.
-    expect([...vus].sort()).toEqual([...MENU].sort());
+    // Les quatre entrées ont chacune leur page, marquée, en français comme en anglais.
+    expect([...vus].sort()).toEqual([...MENU, ...MENU_EN].sort());
   });
 
   for (const largeur of [390, 1280]) {
@@ -253,8 +286,7 @@ test.describe('« Préviens-moi » dans l’en-tête', () => {
     }
   });
 
-  // Une page en anglais a sa liste d’attente en anglais (« Notify me ») : l’en-tête, resté en français, n’y ajoute pas
-  // un « Préviens-moi » en tête de page.
+  // Une page en anglais a sa liste d’attente (« Notify me »), son bouton ambre y mène : l’en-tête ne le répète pas.
   test('aucune page en anglais n’a « Préviens-moi » dans son en-tête', async () => {
     const { pages } = await scenario();
     const enAnglais = pagesHtml(pages).filter((p) => p.chemin.startsWith('/en/'));
@@ -279,7 +311,9 @@ test.describe('« Préviens-moi » dans l’en-tête', () => {
       expect(cible, p.chemin).toBe(avecSaListe.includes(p.chemin) ? '#attente' : '/#attente');
       expect(nom.replace(/<[^>]+>/g, ''), p.chemin).toBe(`${TEXTES.action}${TEXTES.actionSuite}`);
     }
-    expect(`${TEXTES.action}${TEXTES.actionSuite}`).toBe('Préviens-moi quand Baromatch arrive');
+    // Le même mot que le bouton ambre des pages (21 décembre 2026) ; le pied garde sa phrase.
+    expect(`${TEXTES.action}${TEXTES.actionSuite}`).toBe('Me prévenir quand Baromatch arrive');
+    expect(TEXTES.pied.attente).toBe('Préviens-moi quand Baromatch arrive');
   });
 
   // Tel qu’il est peint : jamais une surface ambre dans l’en-tête (le seul bouton ambre plein d’une page est le sien, et
@@ -374,8 +408,11 @@ test.describe('les clubs du pied de page', () => {
     }
     const cadre = lireLeCadre();
     // L’insigne que la page dessine elle-même suit son fond, le jour (« sl0 ») ; celui du pied reste de nuit (« sn0 »).
-    const pages = pagesHtml(site.pages).filter((p) => / id="ib-f-as-monaco-small-sl0-field"/.test(p.contenu));
-    expect(pages.map((p) => p.chemin)).toEqual(expect.arrayContaining(['/matchs/club/monaco/', '/matchs/', '/matchs/club/nice/']));
+    // Depuis le 21 décembre 2026, la page d’un club dessine le sien en grand, à l’encre sur le carton : sans identifiant.
+    const pages = pagesHtml(site.pages);
+    const dessinent = pages.filter((p) => / id="ib-f-as-monaco-small-sl0-field"/.test(p.contenu));
+    expect(dessinent.map((p) => p.chemin)).toEqual(expect.arrayContaining(['/matchs/', '/matchs/monaco-lens-2026-10-30/', '/matchs/nice-monaco-2026-11-01/']));
+    // Le même pied et des identifiants uniques, sur chaque page de ce site, celles-là comme les autres.
     for (const p of pages) {
       expect(p.contenu.match(PIED)[0], p.chemin).toBe(pied(cadre, { marque: MARQUE, chemin: p.chemin, langue: p.langue ?? 'fr' }));
       const ids = [...p.contenu.matchAll(/ id="([^"]+)"/g)].map(([, id]) => id);
@@ -397,8 +434,11 @@ test.describe('le contact du pied de page', () => {
     const ligne = (html) => html.match(PIED)[0].match(/<div class="pied__contact">[\s\S]*?<\/div>/)[0];
     for (const p of PAGES_DU_CADRE) {
       const contact = ligne(lire(p.fichier));
-      expect(contact, p.fichier).toMatch(new RegExp(`<p><a href="/presse\\.html"( aria-current="page")?>${TEXTES.pied.contact}</a>\u00A0: <a href="mailto:${MARQUE.contact}">`));
-      expect([...contact.matchAll(/class="pied__action" href="([^"]+)"/g)].map((m) => m[1]), p.fichier).toEqual(['/#attente', '/pour-les-bars.html#proposer']);
+      const enAnglais = p.langue === 'en';
+      expect(contact, p.fichier).toMatch(enAnglais
+        ? new RegExp(`<p><a href="/presse\\.html" hreflang="fr">${TEXTES.en.pied.contact}</a>: <a href="mailto:${MARQUE.contact}">`)
+        : new RegExp(`<p><a href="/presse\\.html"( aria-current="page")?>${TEXTES.pied.contact}</a>\u00A0: <a href="mailto:${MARQUE.contact}">`));
+      expect([...contact.matchAll(/class="pied__action" href="([^"]+)"/g)].map((m) => m[1]), p.fichier).toEqual(enAnglais ? ['/en/#attente', '/en/for-bars/#proposer'] : ['/#attente', '/pour-les-bars.html#proposer']);
       expect(lire(p.fichier).match(PIED)[0].match(/pied__action/g), p.fichier).toHaveLength(2);
     }
     expect(ligne(pied(cadre, { marque: MARQUE, avecPresse: false }))).toContain(`<p>${TEXTES.pied.contact}\u00A0: <a href="mailto:`);
@@ -521,16 +561,17 @@ test('plus d’ancien cadre : aucune page publiée ne le porte, styles.css ne le
 
 test.describe('la ligne d’état du pied de page suit marque.json', () => {
   test('sur chaque page écrite à la main : celle de l’état de l’appli ; l’accueil n’a plus de pastille « Arrive bientôt » en haut', () => {
-    const etat = TEXTES.pied.etat[MARQUE.appli.ouverte ? 'ouverte' : 'fermee'];
-    expect(etat).toBeTruthy();
-    for (const p of PAGES_DU_CADRE) expect(lire(p.fichier).match(PIED)[0], p.fichier).toContain(`<p class="pied__etat">${etat}</p>`);
+    const etat = (mots) => mots.pied.etat[MARQUE.appli.ouverte ? 'ouverte' : 'fermee'];
+    expect(etat(TEXTES)).toBeTruthy();
+    expect(etat(TEXTES.en)).toBeTruthy();
+    for (const p of PAGES_DU_CADRE) expect(lire(p.fichier).match(PIED)[0], p.fichier).toContain(`<p class="pied__etat">${etat(p.langue === 'en' ? TEXTES.en : TEXTES)}</p>`);
     // Décision du propriétaire : la promesse, puis une ligne honnête dans la phrase d’ouverture, jamais une pastille d’état.
     expect(lire('index.html')).not.toContain('ouverture__statut');
   });
 
   test('l’appli ouverte : la phrase de l’appli ouverte, et aucune ligne tant qu’elle n’est pas écrite', async () => {
     const cadre = lireLeCadre();
-    const ouverte = { ...MARQUE, appli: { ouverte: true, android: 'https://magasin.exemple/baromatch-android', iphone: '' } };
+    const ouverte = { ...MARQUE, appli: { ouverte: true, android: 'https://play.google.com/store/apps/details?id=fr.baromatch.exemple', iphone: '' } };
     expect(pied(cadre, { marque: ouverte })).not.toContain('pied__etat');
     expect(pied(cadre, { marque: MARQUE })).toContain(`<p class="pied__etat">${TEXTES.pied.etat.fermee}</p>`);
     const avecPhrase = { ...cadre, textes: { ...cadre.textes, pied: { ...cadre.textes.pied, etat: { ...cadre.textes.pied.etat, ouverte: 'Ouvert à Paris' } } } };
@@ -544,17 +585,18 @@ test.describe('la ligne d’état du pied de page suit marque.json', () => {
   // Baromatch arrive », ni dans l’en-tête, ni dans le pied (« Proposer mon bar » reste). Les mots qui le remplaceront
   // reviennent au propriétaire ; d’ici là, rien plutôt qu’une phrase devenue fausse.
   test('l’appli ouverte : plus de « Préviens-moi » dans l’en-tête ni dans le pied, sur les pages du générateur comme sur celles écrites à la main', async () => {
-    const ouverte = { ...MARQUE, appli: { ouverte: true, android: 'https://magasin.exemple/baromatch-android', iphone: '' } };
-    const attente = `${TEXTES.action}${TEXTES.actionSuite}`;
+    const ouverte = { ...MARQUE, appli: { ouverte: true, android: 'https://play.google.com/store/apps/details?id=fr.baromatch.exemple', iphone: '' } };
+    const attente = TEXTES.pied.attente;
     const { pages } = await construireEnMemoire({ source: `scenario:${SCENARIO}`, maintenant: MAINTENANT_DU_SCENARIO, racine, contenu: { ...contenuDuScenario(), marque: ouverte } });
     const generees = pagesHtml(pages);
-    expect(generees.some((p) => p.contenu.includes('magasin.exemple/baromatch-android')), 'les pages disent « Réserve ta place dans l’appli »').toBe(true);
+    expect(generees.some((p) => p.contenu.includes('play.google.com/store/apps/details?id=fr.baromatch.exemple')), 'les pages disent « Réserve ta place dans l’appli »').toBe(true);
     const ecrites = PAGES_DU_CADRE.map((p) => ({ chemin: p.chemin, contenu: pageAvecLeCadre(lire(p.fichier), p, { marque: ouverte }) }));
     for (const p of [...generees, ...ecrites]) {
       expect(actionDe(p.contenu), `${p.chemin} : l’action de l’en-tête`).toBeNull();
       const lePied = p.contenu.match(PIED)[0];
-      expect(lePied, p.chemin).not.toContain(attente);
-      expect(lePied, p.chemin).toContain('<a class="pied__action" href="/pour-les-bars.html#proposer">');
+      const enAnglais = p.chemin.startsWith('/en/');
+      expect(lePied, p.chemin).not.toContain(enAnglais ? TEXTES.en.pied.attente : attente);
+      expect(lePied, p.chemin).toContain(`<a class="pied__action" href="${enAnglais ? '/en/for-bars/' : '/pour-les-bars.html'}#proposer">`);
     }
     // L’appli pas encore ouverte : les deux, comme aujourd’hui.
     expect(pied(lireLeCadre(), { marque: MARQUE })).toContain(`<a class="pied__action" href="/#attente">${attente}</a>`);
@@ -585,7 +627,9 @@ const lireLesCouleurs = (page) => page.evaluate(() => {
     const f = getComputedStyle(e);
     const focus = document.activeElement === e ? { couleur: f.outlineColor, largeur: f.outlineWidth, style: f.outlineStyle, fonds: fonds(e.parentElement) } : null;
     e.blur();
-    return { quoi: `${e.className || e.tagName} « ${e.textContent.replace(/\s+/g, ' ').trim().slice(0, 30)} »`, couleur: s.color, fonds: fonds(e), focus };
+    // La phrase de la marque est écrite sur le papier du sous-bock, un cercle du dessin : son fond est celui du cercle (le fond du pied, dessous, n'est pas ce que l'œil voit).
+    const papier = e.matches('.pied__slogan') ? getComputedStyle(e.parentElement.querySelector('circle[r="93"]')).fill : null;
+    return { quoi: `${e.className || e.tagName} « ${e.textContent.replace(/\s+/g, ' ').trim().slice(0, 30)} »`, couleur: s.color, fonds: papier ? [papier] : fonds(e), focus };
   });
 });
 
@@ -614,7 +658,7 @@ for (const [nom, chemin] of [['la nuit (CGU)', '/cgu.html'], ['le jour (accueil)
       // Les bords : le seul trait qui dessine un composant est celui du bandeau du bas, au téléphone, une fois le rang
       // sorti de l’écran (son haut, contre la page) ; à l’ordinateur, le menu n’a aucun bord.
       if (largeur === 390) {
-        await page.evaluate(() => window.scrollTo(0, document.querySelector('.menu').getBoundingClientRect().bottom + scrollY + 40));
+        await page.evaluate(() => window.scrollTo({ top: document.querySelector('.menu').getBoundingClientRect().bottom + scrollY + 40, behavior: 'instant' }));
         await page.evaluate(() => new Promise((suite) => { requestAnimationFrame(() => requestAnimationFrame(suite)); }));
         expect(await page.evaluate(() => getComputedStyle(document.querySelector('.menu__liste')).position)).toBe('fixed');
       }
@@ -665,19 +709,36 @@ test.describe('les bords de l’en-tête, tels qu’ils sont peints', () => {
       let lus = 0;
       for (let y = debut; y < total - ecran / 2; y += Math.round(ecran / 2)) {
         await page.evaluate((haut) => window.scrollTo({ top: haut, behavior: 'instant' }), y);
-        const { fixe, avecCollant } = await page.evaluate(async () => {
+        const lire = () => page.evaluate(async () => {
           await new Promise((suite) => { requestAnimationFrame(() => requestAnimationFrame(suite)); });
           // « Proposer mon bar » collé en bas (« Pour les bars ») : jamais avec une autre barre fixe, le bandeau lui laisse la place.
+          // Depuis le 21 décembre 2026, c’est le bandeau de la page (« Proposer mon bar », C8) : une fois paru, posé au bas de
+          // l’écran, il est la seule bande fixe ; son bord se lit à son tour.
           const collant = document.getElementById('collant');
+          const barre = document.querySelector('.bandeau.est-la .bandeau__barre');
+          const bandeauDeLaPage = Boolean(barre) && barre.checkVisibility() && getComputedStyle(barre.parentElement).position === 'fixed' && getComputedStyle(barre.parentElement).bottom === '0px';
           return {
             fixe: getComputedStyle(document.querySelector('.menu__liste')).position === 'fixed',
-            avecCollant: Boolean(collant) && !collant.hidden && getComputedStyle(collant).display !== 'none',
+            avecCollant: (Boolean(collant) && !collant.hidden && getComputedStyle(collant).display !== 'none') || bandeauDeLaPage,
+            bandeauDeLaPage,
+            // Sa position, pour attendre qu’il ait fini d’arriver (240 ms, feuille.css).
+            haut: bandeauDeLaPage ? Math.round(barre.getBoundingClientRect().top) : null,
           };
         });
+        // Le bandeau de la page paraît ou s’efface une image après le défilement : la lecture attend un état posé.
+        let lu = await lire();
+        for (let essai = 0; essai < 8; essai += 1) {
+          await page.waitForTimeout(80);
+          const encore = await lire();
+          if (JSON.stringify(encore) === JSON.stringify(lu)) break;
+          lu = encore;
+        }
+        const { fixe, avecCollant, bandeauDeLaPage } = lu;
         expect(fixe, `la page à ${y} px : le bandeau du bas${avecCollant ? ' (laisse la place à « Proposer mon bar »)' : ''}`).toBe(!avecCollant);
-        if (avecCollant) continue;
         lus += 1;
-        faibles.push(...bordsTropFaibles(await mesurerLesBords(page, '.menu__liste'), 3, `le bandeau, la page à ${y} px : `));
+        if (bandeauDeLaPage) faibles.push(...bordsTropFaibles(await mesurerLesBords(page, '.bandeau.est-la .bandeau__barre'), 3, `le bandeau de la page, la page à ${y} px : `));
+        else if (!avecCollant) faibles.push(...bordsTropFaibles(await mesurerLesBords(page, '.menu__liste'), 3, `le bandeau, la page à ${y} px : `));
+        else lus -= 1;
       }
       expect(lus, 'le bandeau lu tout le long de la page').toBeGreaterThan(4);
       expect(faibles).toEqual([]);
@@ -691,6 +752,219 @@ test.describe('les bords de l’en-tête, tels qu’ils sont peints', () => {
         const mesures = await mesurerLesBords(page, '.menu__matchs');
         expect(mesures.flatMap((m) => m.cotes)).toEqual([]);
         expect(await page.evaluate(() => getComputedStyle(document.querySelector('.menu__matchs')).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
+      });
+    }
+  }
+});
+
+// ---------- Le pied : le sous-bock, ses plis, son bas (verdict du 21 décembre : C1, C5, B-14) ----------
+
+// Les pages que le pied doit tenir sur chaque sorte : celles écrites à la main (dans le dépôt), celles du générateur
+// (construites ici, à part : les pages générées du dépôt prennent le pied neuf au prochain passage du générateur).
+const A_LA_MAIN = ['/', '/pour-les-bars.html', '/a-propos.html', '/presse.html', '/cgu.html', '/confidentialite.html', '/mentions-legales.html', '/supprimer-mon-compte.html', '/404.html', '/en/for-bars/'];
+const GENEREES = ['/matchs/brest-nice-2026-10-23/', '/ce-soir/', '/matchs/', '/matchs/club/psg/', '/matchs/competition/ligue-1/', '/regarder-le-match/paris/1er/', '/agenda/', '/en/matches/psg-barca-2026-10-24/'];
+const PHRASES_FR = MARQUE.slogan.match(/[^.!?]+[.!?]*/g).map((x) => x.trim());
+const PHRASES_EN = TEXTES.en.slogan.match(/[^.!?]+[.!?]*/g).map((x) => x.trim());
+
+test.describe('le pied de page : le sous-bock, ses plis, son bas', () => {
+  let site = null;
+  test.beforeAll(async () => {
+    const dossier = mkdtempSync(path.join(tmpdir(), 'cadre-pied-'));
+    site = { dossier };
+    await construireLeSiteDExemple(dossier, { rendu: null });
+    site.serveur = await demarrerServeur(await portLibre(), -1, { dossier });
+    site.url = (chemin) => `${site.serveur.adresse}${chemin}`;
+  });
+  test.afterAll(async () => {
+    await site?.serveur?.arreter();
+    if (site) rmSync(site.dossier, { recursive: true, force: true });
+  });
+  const ouvrir = async (page, chemin, largeur, hauteur = 844) => {
+    await couperLAPI(page);
+    await page.setViewportSize({ width: largeur, height: hauteur });
+    await page.goto(GENEREES.includes(chemin) ? site.url(chemin) : chemin);
+    await attendreLaPageFinie(page);
+    await page.evaluate(() => document.fonts.ready);
+  };
+  // C5 : la phrase de la marque est du vrai texte du HTML, posé sur le sous-bock, une seule fois dans le pied ; le dessin n’en porte plus.
+  test('la phrase de la marque : une fois dans le pied, en vrai texte, une phrase par ligne ; le dessin du sous-bock ne l’écrit pas', async () => {
+    expect([PHRASES_FR.length, PHRASES_EN.length]).toEqual([3, 3]);
+    const { pages } = await scenario();
+    const blocs = [...PAGES_DU_CADRE.map((p) => [p.fichier, lire(p.fichier)]), ...pagesHtml(pages).map((p) => [p.chemin, p.contenu])];
+    for (const [nom, html] of blocs) {
+      const lePied = html.match(PIED)[0];
+      // En anglais, la phrase de la fiche App Store ; ailleurs, celle de marque.json.
+      const enAnglais = nom.replace(/^\//, '').startsWith('en/');
+      const PHRASES = enAnglais ? PHRASES_EN : PHRASES_FR;
+      expect(lePied.split(enAnglais ? TEXTES.en.slogan : MARQUE.slogan).length - 1, `${nom} : la phrase entière, une fois dans le pied, en bloc`).toBe(0);
+      expect(lePied.match(/<p class="pied__slogan">/g), `${nom} : un seul paragraphe de phrase`).toHaveLength(1);
+      expect(lePied, nom).toContain(`<p class="pied__slogan">${PHRASES.map((x) => `<span>${echapper(x)}</span>`).join('')}</p>`);
+      for (const phrase of PHRASES) expect(lePied.split(phrase).length - 1, `${nom} : « ${phrase} » une seule fois`).toBe(1);
+      const dessin = lePied.match(/<svg class="sb__dessin"[\s\S]*?<\/svg>/)[0];
+      for (const phrase of PHRASES) expect(dessin, `${nom} : le dessin n’écrit pas « ${phrase} »`).not.toContain(phrase);
+      expect(dessin, `${nom} : aucune ligne de texte au milieu du carton`).not.toContain('sb__mot');
+    }
+    // La phrase suit marque.json : une autre phrase, d’autres lignes (aucune n’est écrite en dur dans le pied).
+    const autre = pied(lireLeCadre(), { marque: { ...MARQUE, slogan: 'Un. Deux ! Trois ?' } });
+    expect(autre).toContain('<p class="pied__slogan"><span>Un.</span><span>Deux !</span><span>Trois ?</span></p>');
+  });
+
+  for (const largeur of [360, 390, 430, 1280]) {
+    test(`la phrase sur le sous-bock à ${largeur} px, texte à 100 et 200 % : trois lignes, aucune coupée, toutes dans le cercle, à 4,5:1`, async ({ page }) => {
+      await ouvrir(page, '/cgu.html', largeur, 800);
+      for (const pourcent of [100, 200]) {
+        const lu = await page.evaluate((p) => {
+          document.documentElement.style.fontSize = `${p}%`;
+          const carton = document.querySelector('.pied__sb .sb__carton');
+          const diametre = carton.offsetWidth;
+          const bloc = document.querySelector('.pied__slogan').getBoundingClientRect();
+          const milieu = bloc.top + bloc.height / 2;
+          const spans = [...document.querySelectorAll('.pied__slogan span')].map((e) => {
+            const plage = document.createRange();
+            plage.selectNodeContents(e);
+            const rangs = [...plage.getClientRects()].filter((r) => r.width > 0);
+            const r = plage.getBoundingClientRect();
+            // Chaque ligne tient dans le cercle du carton : le coin le plus loin de son centre, en part du rayon (le carton est penché de 6°, ce qui ne change rien à la part).
+            const dy = Math.max(Math.abs(r.top - milieu), Math.abs(r.bottom - milieu));
+            return { lignes: new Set(rangs.map((x) => Math.round(x.top))).size, part: Math.hypot(r.width / 2, dy) / (diametre / 2) };
+          });
+          return { police: parseFloat(getComputedStyle(document.querySelector('.pied__slogan')).fontSize), lignes: spans.map((x) => x.lignes), dedans: spans.map((x) => x.part) };
+        }, pourcent);
+        expect(lu.lignes, `${pourcent} % : une ligne par phrase`).toEqual([1, 1, 1]);
+        for (const part of lu.dedans) expect(part, `${pourcent} % : la ligne dans le cercle du carton`).toBeLessThan(0.86);
+        expect(lu.police, `${pourcent} % : le texte se lit (il suit la taille du texte)`).toBeGreaterThanOrEqual(pourcent === 200 ? 28 : 14);
+      }
+    });
+  }
+
+  // C5 : la rangée des clubs passe à la ligne : aucune pastille coupée ni glissée hors de l’écran, aucun défilement de côté.
+  for (const largeur of [320, 360, 375, 390, 412, 430]) {
+    test(`les clubs du pied à ${largeur} px, texte à 100 et 200 % : la rangée passe à la ligne, aucune pastille coupée`, async ({ page }) => {
+      await ouvrir(page, '/cgu.html', largeur, 800);
+      for (const pourcent of [100, 200]) {
+        const lu = await page.evaluate((p) => {
+          document.documentElement.style.fontSize = `${p}%`;
+          const liste = document.querySelector('.pied__clubs');
+          const pastilles = [...liste.querySelectorAll('.pied__club')].map((a) => a.getBoundingClientRect());
+          return {
+            defile: liste.scrollWidth > liste.clientWidth + 1 || document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+            hors: pastilles.filter((r) => r.left < -0.5 || r.right > document.documentElement.clientWidth + 0.5).length,
+            rangs: new Set(pastilles.map((r) => Math.round(r.top))).size,
+            n: pastilles.length,
+          };
+        }, pourcent);
+        expect(lu.n, 'les clubs du pied').toBeGreaterThanOrEqual(8);
+        expect(lu.defile, `${pourcent} % : la rangée ne défile pas de côté`).toBe(false);
+        expect(lu.hors, `${pourcent} % : pastilles hors de l’écran`).toBe(0);
+        expect(lu.rangs, `${pourcent} % : la rangée passe à la ligne, sur trois rangs au plus`).toBeGreaterThanOrEqual(2);
+        expect(lu.rangs).toBeLessThanOrEqual(pourcent === 200 ? 5 : 3);
+      }
+    });
+  }
+
+  // B-14 : au téléphone, trois plis fermés (« Compétitions », « Villes », « Baromatch ») ; sur un grand écran, leurs listes se lisent d’office.
+  test('au téléphone, trois plis fermés ; leurs listes sont cachées, puis lues quand on les ouvre', async ({ page }) => {
+    await ouvrir(page, '/cgu.html', 390);
+    const plis = page.locator('.pied__pli');
+    await expect(plis).toHaveCount(3);
+    expect(await plis.evaluateAll((l) => l.map((d) => d.querySelector('summary').textContent.trim()))).toEqual([TEXTES.pied.competitions, TEXTES.pied.villes, TEXTES.pied.baromatch]);
+    for (let i = 0; i < 3; i += 1) {
+      expect(await plis.nth(i).evaluate((d) => d.open), `le pli ${i} est fermé`).toBe(false);
+      await expect(plis.nth(i).locator('a').first(), `le pli ${i} : ses liens sont cachés`).toBeHidden();
+    }
+  });
+
+  test('au téléphone, un pli s’ouvre et se ferme au clavier (Tab, Entrée, espace), son contour de focus se voit', async ({ page }) => {
+    await ouvrir(page, '/cgu.html', 390);
+    const pli = page.locator('.pied__pli').first();
+    const resume = pli.locator('summary');
+    await resume.focus();
+    await page.keyboard.press('Shift');
+    expect(await page.evaluate(() => document.activeElement.tagName), 'le résumé prend le focus').toBe('SUMMARY');
+    const contour = await resume.evaluate((e) => { const s = getComputedStyle(e); return { style: s.outlineStyle, largeur: parseFloat(s.outlineWidth) }; });
+    expect(contour.style).not.toBe('none');
+    expect(contour.largeur).toBeGreaterThanOrEqual(2);
+    await page.keyboard.press('Enter');
+    expect(await pli.evaluate((d) => d.open), 'Entrée ouvre').toBe(true);
+    await expect(pli.locator('a').first(), 'ses liens se voient').toBeVisible();
+    await page.keyboard.press('Space');
+    expect(await pli.evaluate((d) => d.open), 'l’espace referme').toBe(false);
+    // Tab : du premier résumé au suivant, puis (ouvert) aux liens du pli.
+    await resume.focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => document.activeElement.closest('details')?.isSameNode(document.querySelector('.pied__pli'))), 'Tab entre dans le pli ouvert').toBe(true);
+  });
+
+  test('sur un grand écran, les trois listes se lisent sans rien ouvrir, et leurs titres ne sont plus des contrôles', async ({ page }) => {
+    await ouvrir(page, '/cgu.html', 1280, 900);
+    const plis = page.locator('.pied__pli');
+    for (let i = 0; i < 3; i += 1) await expect(plis.nth(i).locator('a').first(), `le pli ${i} : sa liste se lit`).toBeVisible();
+    // Le titre n’est plus un contrôle : sans boîte, il ne prend pas le focus (le clavier ne s’arrête sur rien qui ne fasse rien).
+    expect(await plis.first().evaluate((d) => { const t = d.querySelector('summary'); t.focus(); return { affichage: getComputedStyle(t).display, focus: document.activeElement === t }; })).toEqual({ affichage: 'contents', focus: false });
+    expect(await page.evaluate(() => [...document.querySelectorAll('.pied summary')].filter((t) => t.getClientRects().length > 0).length), 'aucun résumé peint comme un contrôle').toBe(0);
+  });
+
+  // B-14 : le pied tient sur un écran de téléphone (844 px), bas dégagé du bandeau compris ; aussi avec la zone basse d’un iPhone.
+  for (const chemin of [...A_LA_MAIN, ...GENEREES]) {
+    test(`${chemin} : au téléphone (390 × 844) le pied tient sur un écran, dernière ligne dégagée du bandeau du bas`, async ({ page }) => {
+      await ouvrir(page, chemin, 390, 844);
+      for (const zone of ['0px', '34px']) {
+        const lu = await page.evaluate(async (z) => {
+          document.documentElement.style.setProperty('--zone-basse', z);
+          window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+          await new Promise((suite) => { requestAnimationFrame(() => requestAnimationFrame(suite)); });
+          window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+          const droits = [...document.querySelectorAll('.pied__legal p')].pop();
+          const liste = document.querySelector('.menu__liste');
+          return {
+            hauteur: document.querySelector('.pied').getBoundingClientRect().height,
+            droits: droits.textContent.trim(),
+            bas: droits.getBoundingClientRect().bottom,
+            haut: getComputedStyle(liste).position === 'fixed' ? liste.getBoundingClientRect().top : null,
+            ecran: innerHeight,
+          };
+        }, zone);
+        expect(lu.droits).toBe('© 2026 Baromatch');
+        expect(lu.hauteur, `zone basse ${zone} : le pied tient en ${lu.ecran} px`).toBeLessThanOrEqual(lu.ecran);
+        expect(lu.haut, `zone basse ${zone} : le bandeau du bas est fixé au bord de l’écran`).not.toBeNull();
+        expect(lu.bas, `zone basse ${zone} : « © 2026 Baromatch » finit au-dessus du bandeau`).toBeLessThanOrEqual(lu.haut - 8);
+      }
+    });
+  }
+
+  // C1 : à 200 %, le bas de page reste dégagé du bandeau (qui grandit avec le texte).
+  for (const chemin of ['/', '/cgu.html', '/pour-les-bars.html', '/matchs/brest-nice-2026-10-23/', '/matchs/club/psg/']) {
+    test(`${chemin} : texte à 200 %, la dernière ligne est entière au-dessus du bandeau du bas`, async ({ page }) => {
+      await ouvrir(page, chemin, 390, 844);
+      await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+      await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+      // Sur « Pour les bars », un observateur laisse la place au bandeau une image ou deux après le défilement : on lit
+      // une fois le bandeau posé.
+      await expect(page.locator('.menu__liste'), 'le bandeau est fixé').toHaveCSS('position', 'fixed');
+      const lu = await page.evaluate(async () => {
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+        await new Promise((suite) => { requestAnimationFrame(() => requestAnimationFrame(suite)); });
+        const droits = [...document.querySelectorAll('.pied__legal p')].pop().getBoundingClientRect();
+        const liste = document.querySelector('.menu__liste');
+        return { bas: droits.bottom, haut: getComputedStyle(liste).position === 'fixed' ? liste.getBoundingClientRect().top : null };
+      });
+      expect(lu.haut, 'le bandeau est fixé').not.toBeNull();
+      expect(lu.bas).toBeLessThanOrEqual(lu.haut - 8);
+    });
+  }
+
+  // Aucun lien ambre dans le pied (l’ambre est pour l’action du visiteur) : ni au repos, ni la page où l’on est, ni les actions.
+  for (const chemin of ['/', '/cgu.html', '/a-propos.html', '/matchs/brest-nice-2026-10-23/']) {
+    for (const largeur of [390, 1280]) {
+      test(`${chemin} à ${largeur} px : aucun lien ambre dans le pied`, async ({ page }) => {
+        await ouvrir(page, chemin, largeur, 900);
+        const ambres = await page.evaluate((ambre) => [...document.querySelectorAll('.pied a')].filter((a) => a.getClientRects().length || a.closest('details')).map((a) => {
+          const s = getComputedStyle(a);
+          return [s.color, s.textDecorationColor, s.borderTopColor, s.backgroundColor].some((c) => c === ambre) ? a.textContent.trim() : null;
+        }).filter(Boolean), AMBRE);
+        expect(ambres).toEqual([]);
       });
     }
   }

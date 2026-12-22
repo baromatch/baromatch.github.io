@@ -593,16 +593,18 @@ test('les écussons : deux disques dessinés par soirée (club, équipe national
   }
   await expect(page.locator('.bar-lien__match')).toHaveText(['RC Lens – LOSC Lille', 'France – Brésil', 'Lens – Lille']);
   await expect(page.locator('#bar-lien img')).toHaveCount(0);
-  await expect(page.locator('#bar-lien svg text')).toHaveCount(0);
+  // Le seul texte dessiné de la page est la marque, au bord du sous-bock (22 décembre 2026) ; aucun dans une soirée.
+  await expect(page.locator('#bar-lien svg text')).toHaveText(['Baromatch']);
+  await expect(page.locator('#bar-lien-soirees svg text')).toHaveCount(0);
   await expect(page.locator('#bar-lien svg title')).toHaveCount(0);
 });
 
-test('le thème et le cadre : la page prend le jour, la page introuvable, la tablée et la demande sont cachées, un seul titre', async ({ page }) => {
+test('le thème et le cadre : la feuille au jour, la barre du navigateur de nuit (la table est en haut), la page introuvable, la tablée et la demande sont cachées, un seul titre', async ({ page }) => {
   await ouvrir(page, LIEN, OK());
   await attendreLeBar(page);
   await expect(page.locator('html')).toHaveClass(/\bjour\b/);
   await expect(page.locator('html')).toHaveClass(/\best-bar\b/);
-  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#FAF7F1');
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#0A0B10');
   await expect(page.locator('#bar-lien')).toBeVisible();
   await expect(page.locator('.bar-lien__sur')).toHaveText('Sur Baromatch');
   await expect(page.locator('.perdu__introuvable')).toBeHidden();

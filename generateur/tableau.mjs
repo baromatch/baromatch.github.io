@@ -8,8 +8,9 @@
 // son en-tête sur le papier, qui dit l’état en mots. Les halos ne s’allument que si les deux clubs ont un disque.
 // Les volets, les halos et leurs règles sont ceux de l’accueil (feuille.css), copiés dans regarder.css (« Le tableau des pages
 // générées ») : feuille.css n’est pas chargée par les pages générées.
-import { heureDeParis } from './heure.mjs';
+import { heureDeParis, isoDeParis } from './heure.mjs';
 import { clubDuDisque, dessinDe } from './insigne.mjs';
+import { sousBockDuMatch } from './sous-bock.mjs';
 
 const LEGENDE_DE_L_HEURE = { fr: 'Heure de Paris', en: 'Kick-off · Paris time' };
 // « Ce soir » : la phrase nomme le match que les volets chronomètrent ; la légende ne dit pas « prochain » (la page peut être
@@ -63,13 +64,24 @@ const sansLHeure = (phrase, match, langue) => {
 
 // Le tableau : phrase = le HTML de la phrase vraie de la page (il remplace le paragraphe « regarder-quand » de l’en-tête, qui
 // garde sa classe : la phrase est lue telle quelle) ; match = le match dont on annonce le coup d’envoi.
-export const tableau = ({ phrase, match, langue = 'fr', legende = LEGENDE_DE_L_HEURE[langue] }) => `  <div class="tableau panneau">
-${halos(match) ? `    ${halos(match)}\n` : ''}    <p class="regarder-quand">${sansLHeure(phrase, match, langue)}</p>
-    <div class="tableau__heure">${volets(heureDeParis(match.debut))}<p class="tableau__lieu">${legende}</p></div>
-  </div>
+// objet : la page d’un match pose son sous-bock sur le panneau (ses deux disques, une seule fois dans la page).
+export const sousBockDuTableau = (match, langue = 'fr') => sousBockDuMatch(match, { a: couleurVive(match.domicile), b: couleurVive(match.exterieur), langue, classe: 'sb--panneau' });
+// avant : un morceau posé au-dessus de la phrase, dans le même panneau (le plan de Paris d’un arrondissement).
+// decompte : une ligne vide sous l’heure, que /decompte.js remplit à l’ouverture (« Coup d’envoi dans 4 j 23 h ») ; sans lui, elle
+// reste vide (écrite à la fabrication, elle serait fausse dès le lendemain). Les pages en français qui ont un tableau de nuit.
+export const LIGNE_DU_DECOMPTE = (match) => `<p class="decompte" data-decompte="${isoDeParis(match.debut)}"></p>`;
+export const tableau = ({ phrase, match, langue = 'fr', legende = LEGENDE_DE_L_HEURE[langue], objet = false, avant = '', decompte = false }) => {
+  const sousBock = objet ? sousBockDuTableau(match, langue) : '';
+  // Une phrase longue (la page d’un club, d’une compétition, « Ce soir ») garde toute la largeur : le sous-bock se pose à côté des volets.
+  const longue = phrase.replace(/<[^>]*>/g, '').length > 30;
+  return `  <div class="tableau panneau${sousBock ? ` panneau--objet${longue ? ' panneau--objet-bas' : ''}` : ''}${avant ? ' panneau--plan' : ''}">
+${halos(match) ? `    ${halos(match)}\n` : ''}${avant ? `    ${avant}\n` : ''}    <p class="regarder-quand">${sansLHeure(phrase, match, langue)}</p>
+    <div class="tableau__heure">${volets(heureDeParis(match.debut))}<p class="tableau__lieu">${legende}</p>${decompte && match.heureConfirmee ? LIGNE_DU_DECOMPTE(match) : ''}</div>
+${sousBock ? `    ${sousBock}\n` : ''}  </div>
 `;
+};
 
 // La phrase vraie d’un en-tête : sur le tableau quand le match le permet, sinon sur le papier (le paragraphe d’avant).
-export const quandOuTableau = (phrase, match, { langue = 'fr', passe = false, maintenant, legende } = {}) => (tableauPossible(match, { passe, maintenant })
-  ? tableau({ phrase, match, langue, ...(legende ? { legende } : {}) })
+export const quandOuTableau = (phrase, match, { langue = 'fr', passe = false, maintenant, legende, objet = false, decompte = false } = {}) => (tableauPossible(match, { passe, maintenant })
+  ? tableau({ phrase, match, langue, objet, decompte: decompte && langue === 'fr', ...(legende ? { legende } : {}) })
   : `  <p class="regarder-quand">${phrase}</p>\n`);

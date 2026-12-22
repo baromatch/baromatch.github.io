@@ -1,13 +1,12 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" class="jour">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Politique de sécurité (GitHub Pages ne permet pas d’en-tête) : seulement les fichiers du site ; l’API Baromatch,
-     que tablee.js et demande.js lisent (même hôte que API dans ces deux scripts) ; l’empreinte du script de tête, et celle
-     du style de la demande (dans la page : une feuille de plus retarderait le premier affichage de chaque lien). Une retouche d’un script ou
-     d’un style en ligne change son empreinte : tests/politique-de-securite.spec.mjs donne la nouvelle. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-V/XW/WsnU+N7TqZ4qphxLkRTM8cRmoUYcTTS3TWwRFU='; style-src 'self' 'sha256-96Kk7rG0tTtcG//YbkfdPTPKbdqfaD4rpJdWLitaGiE='; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
+     que tablee.js et demande.js lisent (même hôte que API dans ces deux scripts) ; l’empreinte du script de tête. Une retouche
+     de ce script change son empreinte : tests/politique-de-securite.spec.mjs donne la nouvelle. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-V/XW/WsnU+N7TqZ4qphxLkRTM8cRmoUYcTTS3TWwRFU='; style-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>Page introuvable — Baromatch</title>
 <meta name="description" content="Le match, le bar, l’heure et la bande : ouvre le lien, même sans l’appli.">
 <meta name="theme-color" content="#0A0B10">
@@ -16,47 +15,8 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
-<link rel="stylesheet" href="/tablee-vote.css">
-<style>/* La page d’une demande de bande (/d/‹code›, demande.js) : au jour ; hors d’une demande, rien ne s’affiche. */
-.demande{ display: none; }
-.est-demande .perdu__introuvable, .est-demande .perdu > .verre{ display: none; }
-.est-demande .demande{ display: block; }
-.est-demande .perdu{ min-height: 100vh; text-align: left; }
-@supports (height: 100svh){
-.est-demande .perdu{ min-height: 100svh; }
-}
-.est-demande:not([data-demande]) .demande__etat:empty{ min-height: 1lh; }
-.est-demande:not([data-demande]) .demande__suite{ visibility: hidden; animation: demande-secours 0s linear 5s forwards; }
-@keyframes demande-secours{ to{ visibility: visible; } }
-.demande{ max-width: 34rem; margin: 0 auto; }
-.demande p{ margin: 0; max-width: none; color: var(--texte-doux); }
-.demande .demande__sur{ margin: 0 0 14px; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; }
-.demande .demande__titre{ margin: 0; max-width: none; font-size: clamp(2.25rem, 8vw, 3.25rem); overflow-wrap: anywhere; }
-.demande .demande__etat{ margin-top: 16px; }
-.demande__carte{ margin: 28px 0 0; padding: 4px 20px; border: 1px solid var(--trait); border-radius: 24px; background: var(--carte); box-shadow: var(--ombre-carte); }
-.demande [hidden]{ display: none; }
-.demande__ligne{ padding: 14px 0; border-bottom: 1px solid var(--trait); }
-.demande__ligne:last-child{ border-bottom: 0; }
-.demande__carte dt{ color: var(--texte-discret); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; }
-.demande__carte dd{ margin: 4px 0 0; font-size: 1.125rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
-.demande__carte dd span{ display: block; margin-top: 2px; color: var(--texte-doux); font-size: 1rem; font-weight: 500; }
-.demande__reessayer{ display: inline-flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 20px; padding: 0 24px; border: 1px solid var(--verre-bord-fort); border-radius: 999px; background: var(--verre); color: var(--texte); font: inherit; font-weight: 700; cursor: pointer; }
-.demande .demande__repondre{ margin-top: 20px; color: var(--texte); font-weight: 600; }
-.demande__bloc{ margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--trait); }
-.demande__bloc h2{ margin: 0 0 10px; font-size: 1.25rem; line-height: 1.25; }
-.demande__bloc p + p{ margin-top: 8px; }
-.demande .demande__code{ margin-top: 16px; padding: 14px 20px; border: 1px solid var(--trait); border-radius: 16px; background: var(--carte); color: var(--texte); font: 800 clamp(1.75rem, 9vw, 2.5rem)/1.25 ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; letter-spacing: 0.08em; text-align: center; overflow-wrap: normal; }
-.demande__groupe{ display: inline-block; white-space: nowrap; }
-.demande__points{ margin: 0; padding-left: 1.25em; color: var(--texte-doux); }
-.demande__points li + li{ margin-top: 6px; }
-.demande__points li::marker{ color: var(--texte-discret); }
-.demande .demande__bouton{ display: flex; width: 100%; margin-top: 20px; }
-.demande__plus{ display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; font-weight: 600; }
-@media (min-width: 640px){
-.demande .demande__bouton{ display: inline-flex; width: auto; }
-.demande__plus{ margin: 20px 0 0 16px; }
-}
-</style>
+<link rel="stylesheet" href="/carton.css">
+<link rel="stylesheet" href="/perdu.css">
 <script>/* Le lien d’une tablée (/t/‹code›, voir /tablee.js) et celui d’une demande de bande à un bar (/d/‹code›, voir
    /demande.js) passent par cette page. La demande, faite pour un patron, prend le thème des pages des bars (jour). L’API
    ne répond qu’à l’origine exacte https://baromatch.fr : depuis www ou http, on y renvoie d’abord, même chemin (comme
@@ -96,13 +56,13 @@
 <meta property="og:image" content="https://baromatch.fr/img/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Le verre de lumière de Baromatch et la phrase : Ton match. Ton bar. Ce soir.">
+<meta property="og:image:alt" content="Une table de bois sous une lampe : « Ton match passe où ce soir ? Ici. », et un grand sous-bock de carton imprimé « Ton match. Ton bar. Ce soir. »">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@baromatchapp">
 <meta name="twitter:image" content="https://baromatch.fr/img/og-image.jpg">
 <meta name="robots" content="noindex">
 </head>
-<body>
+<body class="carton">
 <a class="lien-evitement" href="#contenu">Aller au contenu</a>
 <!-- entete:debut -->
 <header class="entete page">
@@ -122,34 +82,43 @@
 </header>
 <!-- entete:fin -->
 
-<main id="contenu" class="perdu page">
-  <div class="verre"><svg viewBox="0 0 200 200" aria-hidden="true" focusable="false"><defs><linearGradient id="pp-verre" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.96"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0.52"/></linearGradient><linearGradient id="pp-ambre" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD58A"/><stop offset="0.38" stop-color="#FFB13D"/><stop offset="1" stop-color="#D97A0C"/></linearGradient><clipPath id="pp-bol"><circle cx="100" cy="100" r="67"/></clipPath></defs><g clip-path="url(#pp-bol)"><path d="M-200 108 q35 -6 70 0 t70 0 t70 0 t70 0 t70 0 t70 0 t70 0 t70 0 V215 H-200 Z" fill="url(#pp-ambre)"/></g><path d="M68.3 28.7 A78 78 0 1 0 131.7 28.7" fill="none" stroke="url(#pp-verre)" stroke-width="24" stroke-linecap="round"/><path d="M22.9 72 A82 82 0 0 1 53 32.8" fill="none" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="5" stroke-linecap="round"/><circle cx="77" cy="105" r="6" fill="#FFF3DA"/></svg></div>
+<main id="contenu" class="visages">
+  <svg class="visuellement-cache" aria-hidden="true" focusable="false"><defs><path id="pp-h" d="M25 100A75 75 0 0 1 175 100"/><path id="pp-b" d="M17 100A83 83 0 0 0 183 100"/></defs></svg>
+  <!-- Un sous-bock vierge, « carton blanc », où la page imprime ce qu’elle sait. -->
   <div class="perdu__introuvable">
-    <h1 class="titre-section perdu__titre">Cette page n’existe pas.</h1>
-    <p>Le lien est peut-être incomplet ou ancien. Les matchs et les bars, eux, sont juste ici.</p>
-    <!-- Sans JavaScript, le lien d’une tablée (/t/‹code›) arrive ici aussi : la page dit ce qu’il reste à faire. -->
-    <noscript><p class="perdu__sans-js">Tu as ouvert le lien d’une tablée&nbsp;? Il faut JavaScript pour afficher l’invitation ou voter. Sans lui, demande le bar et l’heure à la personne qui t’invite.</p></noscript>
-    <noscript><p>Une bande t’a envoyé ce lien pour venir dans ton bar&nbsp;? Sa demande s’affiche avec JavaScript. Sans lui, tout est sur <a href="/pour-les-bars.html">la page des bars</a>.</p></noscript>
-    <noscript><p>Tu as ouvert le lien d’un bar&nbsp;? Ses matchs s’affichent avec JavaScript.</p></noscript>
+    <section class="scene scene--perdu">
+      <div class="scene__fixe page">
+        <div class="perdu__objet rond voyage se-pose"><svg class="encre" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle cx="100" cy="100" r="90" fill="none" stroke="#14151F" stroke-width="1.2" opacity=".5"/><text class="sb__bord"><textPath href="#pp-h" startOffset="50%" text-anchor="middle">Carton blanc</textPath></text><text class="sb__bord"><textPath href="#pp-b" startOffset="50%" text-anchor="middle">Baromatch</textPath></text></svg></div>
+        <h1 class="titre-section perdu__titre">Cette page n’existe pas.</h1>
+        <p>Le lien est peut-être incomplet ou ancien. Les matchs, eux, sont juste ici.</p>
+        <!-- Le bouton de la page, dans le premier écran du téléphone. -->
+        <p class="perdu__action"><a class="scene__bouton perdu__accueil" href="/">Revenir à l’accueil</a></p>
+        <!-- Sans JavaScript, le lien d’une tablée (/t/‹code›) arrive ici aussi : la page dit ce qu’il reste à faire. -->
+        <noscript><p class="perdu__sans-js">Tu as ouvert le lien d’une tablée&nbsp;? Il faut JavaScript pour afficher l’invitation ou voter. Sans lui, demande le bar et l’heure à la personne qui t’invite.</p></noscript>
+        <noscript><p>Une bande t’a envoyé ce lien pour venir dans ton bar&nbsp;? Sa demande s’affiche avec JavaScript. Sans lui, tout est sur <a href="/pour-les-bars.html">la page des bars</a>.</p></noscript>
+        <noscript><p>Tu as ouvert le lien d’un bar&nbsp;? Ses matchs s’affichent avec JavaScript.</p></noscript>
+      </div>
+    </section>
     <!-- GitHub Pages sert cette page à n’importe quelle adresse inconnue, même profonde : chaque lien part de la racine
          (« /ce-soir/ », jamais « ce-soir/ »). Une ville de generateur/contenu/villes.json s’ajoute ici aussi
          (tests/page-introuvable.spec.mjs le vérifie). -->
-    <nav class="perdu__liens" aria-labelledby="perdu-liens-titre">
-      <h2 class="perdu__sous-titre" id="perdu-liens-titre">Où regarder le match</h2>
-      <ul class="perdu__capsules">
-        <li><a class="perdu__capsule" href="/ce-soir/">Les matchs de ce soir</a></li>
-        <li><a class="perdu__capsule" href="/matchs/">Les matchs de la semaine</a></li>
-      </ul>
-      <h2 class="perdu__sous-titre" id="perdu-villes-titre">Ville par ville</h2>
-      <ul class="perdu__capsules" aria-labelledby="perdu-villes-titre">
-        <li><a class="perdu__capsule" href="/regarder-le-match/paris/">Paris</a></li>
-        <li><a class="perdu__capsule" href="/regarder-le-match/lyon/">Lyon</a></li>
-        <li><a class="perdu__capsule" href="/regarder-le-match/marseille/">Marseille</a></li>
-        <li><a class="perdu__capsule" href="/regarder-le-match/lille/">Lille</a></li>
-        <li><a class="perdu__capsule" href="/regarder-le-match/">Toutes les villes</a></li>
-      </ul>
-    </nav>
-    <a class="bouton-nuit perdu__accueil" href="/">Revenir à l’accueil</a>
+    <div class="feuille feuille--double">
+      <nav class="perdu__liens feuille__large" aria-labelledby="perdu-liens-titre">
+        <h2 id="perdu-liens-titre">Où regarder le match</h2>
+        <ul class="sommaire">
+          <li><a href="/ce-soir/">Les matchs de ce soir</a></li>
+          <li><a href="/matchs/">Les matchs de la semaine</a></li>
+        </ul>
+        <h2 id="perdu-villes-titre">Ville par ville</h2>
+        <ul class="sommaire" aria-labelledby="perdu-villes-titre">
+          <li><a href="/regarder-le-match/paris/">Paris</a></li>
+          <li><a href="/regarder-le-match/lyon/">Lyon</a></li>
+          <li><a href="/regarder-le-match/marseille/">Marseille</a></li>
+          <li><a href="/regarder-le-match/lille/">Lille</a></li>
+          <li><a href="/regarder-le-match/">Toutes les villes</a></li>
+        </ul>
+      </nav>
+    </div>
   </div>
   <!-- La page d’une tablée, dans l’ordre où un fan sans l’appli en a besoin : ce qu’est une tablée, l’invitation,
        « tu peux venir sans l’appli », puis comment avoir l’appli. Aucun pseudo, ni de l’hôte ni de la tablée.
@@ -157,7 +126,8 @@
        « Ouvrir dans l’appli » sur Android seulement ; s’il ne se charge pas, le bloc de l’appli reste là. Le jour
        des stores (marque.json, « appli »), « npm run cadre » y écrit les liens des stores au lieu de « Me prévenir au
        lancement », et, Google Play ouvert, mène SANS_L_APPLI de tablee.js à sa fiche (generateur/contenu/appli.json). -->
-  <div class="tablee" id="tablee">
+  <div class="invitation" id="tablee">
+    <div class="invitation__table page"><div class="pose se-pose">
     <p class="tablee__sur">La tablée</p>
     <h1 class="titre-section tablee__titre" id="tablee-titre" tabindex="-1">Une tablée t’attend.</h1>
     <p class="tablee__etat" id="tablee-etat" role="status"></p>
@@ -183,6 +153,8 @@
       <h2 id="tablee-venir-titre">Tu n’as pas l’appli&nbsp;?</h2>
       <p>Tu peux venir quand même&nbsp;: arrive avec la personne qui t’invite. À l’entrée, son pass compte aussi pour toi.</p>
     </section>
+    </div></div>
+    <div class="feuille">
     <div class="tablee__appli" id="tablee-appli">
       <div id="tablee-appli-detail">
         <h2>L’appli Baromatch</h2>
@@ -195,6 +167,7 @@
       </div>
       <a class="tablee__bouton" href="/#attente">Me prévenir au lancement</a>
     </div>
+    </div>
   </div>
   <!-- La page d’une demande de bande (/d/‹code›) : un fan l’envoie au patron d’un bar qui n’est pas encore sur Baromatch.
        Dans l’ordre où le patron en a besoin : la demande (le match, la bande, le bar qu’elle a nommé) et son premier
@@ -205,6 +178,7 @@
        le code (rel="noreferrer"). Chaque phrase sur Baromatch est déjà dite par « Pour les bars » ; celle de l’appli en
        test est réécrite le jour des stores (generateur/contenu/appli.json). -->
   <div class="demande" id="demande">
+    <div class="invitation__table page"><div class="pose se-pose">
     <p class="demande__sur">Pour ton bar</p>
     <h1 class="titre-section demande__titre" id="demande-titre" tabindex="-1">Une bande veut venir chez toi.</h1>
     <p class="demande__etat" id="demande-etat" role="status"></p>
@@ -214,7 +188,8 @@
       <div class="demande__ligne"><dt>Le bar</dt><dd id="demande-bar"></dd></div>
     </dl>
     <button class="demande__reessayer" id="demande-reessayer" type="button" hidden>Réessayer</button>
-    <div class="demande__suite" id="demande-suite">
+    </div></div>
+    <div class="feuille feuille--double demande__suite" id="demande-suite">
       <p class="demande__repondre" id="demande-si-ouverte" hidden>Pour cette soirée, réponds directement à la personne qui t’a envoyé ce lien&nbsp;: c’est elle qui organise.</p>
       <section class="demande__bloc" aria-labelledby="demande-baromatch-titre">
         <h2 id="demande-baromatch-titre">Baromatch, en vingt secondes</h2>
@@ -242,17 +217,22 @@
        bar-du-lien.js y écrit le bar, ses soirées, ses places et son offre ; sans lui, bar-du-lien.css montre cette
        phrase au bout de 5 s. Aucune personne : rien n’est gardé, personne n’est suivi. -->
   <div class="bar-lien" id="bar-lien" hidden>
-    <p class="bar-lien__sur">Sur Baromatch</p>
-    <h1 class="titre-section bar-lien__titre" id="bar-lien-titre" tabindex="-1">Impossible de lire la page du bar.</h1>
-    <p class="bar-lien__etat" id="bar-lien-etat">Recharge la page pour réessayer.</p>
+    <div class="scene"><div class="scene__fixe page">
+      <p class="bar-lien__sur">Sur Baromatch</p>
+      <div class="bar-lien__objet rond voyage se-pose"><svg class="encre" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle cx="100" cy="100" r="90" fill="none" stroke="#14151F" stroke-width="1.2" opacity=".5"/><text class="sb__bord"><textPath href="#pp-b" startOffset="50%" text-anchor="middle">Baromatch</textPath></text></svg></div>
+      <h1 class="titre-section bar-lien__titre" id="bar-lien-titre" data-taille="3" tabindex="-1">Impossible de lire la page du bar.</h1>
+      <p class="bar-lien__etat" id="bar-lien-etat">Recharge la page pour réessayer.</p>
+    </div></div>
   </div>
 </main>
 <!-- pied:debut -->
 <footer class="pied page">
 <div class="pied__tete">
-<div>
-<div class="pied__marque"><svg viewBox="0 0 200 200" aria-hidden="true" focusable="false"><defs><linearGradient id="pd-verre" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.96"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0.52"/></linearGradient><linearGradient id="pd-ambre" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD58A"/><stop offset="0.38" stop-color="#FFB13D"/><stop offset="1" stop-color="#D97A0C"/></linearGradient><clipPath id="pd-bol"><circle cx="100" cy="100" r="67"/></clipPath></defs><g clip-path="url(#pd-bol)"><path d="M-200 108 q35 -6 70 0 t70 0 t70 0 t70 0 t70 0 t70 0 t70 0 t70 0 V215 H-200 Z" fill="url(#pd-ambre)"/></g><path d="M68.3 28.7 A78 78 0 1 0 131.7 28.7" fill="none" stroke="url(#pd-verre)" stroke-width="24" stroke-linecap="round"/><path d="M22.9 72 A82 82 0 0 1 53 32.8" fill="none" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="5" stroke-linecap="round"/><circle cx="77" cy="105" r="6" fill="#FFF3DA"/></svg><span>Baromatch</span></div>
-<p class="pied__slogan">Ton match. Ton bar. Ce soir.</p>
+<div class="pied__signe">
+<div class="pied__sb">
+<span class="sb"><span class="sb__carton"><picture><source type="image/avif" srcset="/img/carton/carton.avif"><img class="sb__photo" src="/img/carton/carton.webp" width="640" height="640" alt="" loading="lazy" decoding="async"></picture><svg class="sb__dessin" viewBox="0 0 200 200" width="200" height="200" aria-hidden="true" focusable="false"><path class="sb__a" d="M100 0A100 100 0 0 0 100 200Z" fill="#D2C5A8"/><path class="sb__b" d="M100 0A100 100 0 0 1 100 200Z" fill="#D2C5A8"/><circle cx="100" cy="100" r="93" fill="#E9DFC8"/><circle cx="100" cy="100" r="90" fill="none" stroke="#F3EBD9" stroke-width="3"/><circle cx="100" cy="100" r="88" fill="none" stroke="#D2C5A8"/><defs><path id="sb-pied-h" d="M25 100A75 75 0 0 1 175 100"/><path id="sb-pied-b" d="M17 100A83 83 0 0 0 183 100"/></defs><text class="sb__bord"><textPath href="#sb-pied-h" startOffset="50%" text-anchor="middle">Baromatch</textPath></text><text class="sb__bord"><textPath href="#sb-pied-b" startOffset="50%" text-anchor="middle">baromatch.fr</textPath></text></svg></span></span>
+<p class="pied__slogan"><span>Ton match.</span><span>Ton bar.</span><span>Ce soir.</span></p>
+</div>
 <p class="pied__etat">iPhone et Android · Arrive bientôt</p>
 </div>
 <div class="pied__contact">
@@ -287,8 +267,8 @@
 <li><a class="pied__club" href="/matchs/club/rennes/"><svg class="insigne" width="24" height="24" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle cx="100" cy="100" r="96" fill="#E9DFC8"/><circle cx="100" cy="100" r="88.83" fill="none" stroke="#D2C5A8" stroke-width="8.33"/><g><circle cx="100" cy="100" r="83.67" fill="#E13327"/><circle cx="100" cy="100" r="78.15" fill="none" stroke="#000000" stroke-width="10.04"/></g><g><path d="M178.8 125A82.67 82.67 0 0 1 176.53 131.25L23.47 131.25A82.67 82.67 0 0 1 21.2 125Z" fill="#14151F" fill-opacity="0.28"/><path d="M178.8 75A82.67 82.67 0 0 1 178.8 125L21.2 125A82.67 82.67 0 0 1 21.2 75Z" fill="#000000"/></g><path d="M59.25 117L59.25 83L70.69 83Q71.87 83 73.47 83.21Q75.07 83.41 76.72 83.98Q78.42 84.55 79.86 85.68Q81.25 86.81 82.12 88.67Q83.05 90.52 83.05 93.3Q83.05 94.95 82.64 96.29Q82.23 97.68 81.35 98.82Q80.42 99.95 78.98 100.72Q77.54 101.49 75.38 101.91L75.38 102.42Q77.9 102.78 79.19 103.92Q80.48 105.05 81.09 106.75Q81.76 108.4 82.23 110.46L83.82 117L75.32 117L74.29 111.33Q73.93 109.53 73.47 108.19Q72.95 106.85 72.08 106.08Q71.15 105.31 69.55 105.31L67.29 105.31L67.29 117ZM67.29 99.9L69.76 99.9Q72.39 99.9 73.62 98.56Q74.91 97.22 74.91 94.28Q74.91 91.71 73.73 90.52Q72.54 89.28 69.97 89.28L67.29 89.28ZM89.13 117L89.13 83L97.22 83L97.22 117ZM94.69 117L94.69 110.61L108.55 110.61L108.55 117ZM94.69 102.68L94.69 96.75L106.9 96.75L106.9 102.68ZM94.69 89.39L94.69 83L108.5 83L108.5 89.39ZM114.17 117L114.17 83L123.7 83L133.02 104.79L133.69 104.79L133.23 83L140.75 83L140.75 117L131.68 117L121.89 94.08L121.22 94.08L121.69 117Z" fill="#FEFDFC"/></svg>Rennes</a></li>
 </ul>
 </div>
-<div>
-<h2>Compétitions</h2>
+<details class="pied__pli">
+<summary><h2>Compétitions</h2></summary>
 <ul>
 <li><a href="/matchs/competition/ligue-1/">Ligue 1</a></li>
 <li><a href="/matchs/competition/ligue-des-champions/">Ligue des champions</a></li>
@@ -299,9 +279,9 @@
 <li><a href="/matchs/competition/serie-a/">Serie A</a></li>
 <li><a href="/matchs/competition/bundesliga/">Bundesliga</a></li>
 </ul>
-</div>
-<div>
-<h2>Villes</h2>
+</details>
+<details class="pied__pli">
+<summary><h2>Villes</h2></summary>
 <ul>
 <li><a href="/regarder-le-match/paris/">Paris</a></li>
 <li><a href="/regarder-le-match/lyon/">Lyon</a></li>
@@ -309,9 +289,9 @@
 <li><a href="/regarder-le-match/lille/">Lille</a></li>
 <li><a href="/regarder-le-match/">Toutes les villes</a></li>
 </ul>
-</div>
-<div>
-<h2>Baromatch</h2>
+</details>
+<details class="pied__pli">
+<summary><h2>Baromatch</h2></summary>
 <ul>
 <li><a href="/pour-les-bars.html">Pour les bars</a></li>
 <li><a href="/a-propos.html">À propos</a></li>
@@ -320,7 +300,7 @@
 <li><a href="/trouver-un-bar-qui-diffuse-le-match.html">Comment trouver un bar qui diffuse le match</a></li>
 <li><a href="/boutique.html">Boutique</a></li>
 </ul>
-</div>
+</details>
 </nav>
 <div class="pied__legal">
 <nav aria-label="Informations légales">

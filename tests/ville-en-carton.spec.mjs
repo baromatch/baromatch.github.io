@@ -340,8 +340,12 @@ test.describe('le plan de Paris', () => {
       await new Promise((suite) => { setTimeout(suite, 700); });
       await route.fulfill({ contentType: 'text/html; charset=utf-8', body: pageDe('sansBar', CHEMINS[12]) });
     });
-    await onglet.evaluate(() => {
-      for (const a of document.getAnimations()) if (a.timeline === document.timeline) { a.pause(); a.currentTime = 300; }
+    await onglet.evaluate(async () => {
+      const vague = document.getAnimations().filter((a) => a.timeline === document.timeline);
+      for (const a of vague) { a.pause(); a.currentTime = 300; }
+      // La pause demandée ici prend une image. Touchée avant, dans Chrome 141, la pièce se levait, puis la pause arrivait et la vague la
+      // reprenait : un état que seul ce test fabrique.
+      await Promise.all(vague.map((a) => a.ready));
       const vues = [];
       const noter = () => {
         const levees = [...document.querySelectorAll('.ville__pieces a')].filter((a) => getComputedStyle(a.querySelector('.leve')).animationName === 'none' && getComputedStyle(a.querySelector('.corps')).opacity === '1').map((a) => a.getAttribute('href')).join();

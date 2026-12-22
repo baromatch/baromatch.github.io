@@ -30,8 +30,10 @@ for (const chemin of ['/', '/pour-les-bars.html', '/en/for-bars/', '/boutique.ht
   await onglet.evaluate(() => document.fonts.ready);
   await onglet.route('**/regarder-le-match/paris/13e/', async (route) => { await new Promise((s) => { setTimeout(s, 900); }); await route.continue(); });
   const b = await onglet.locator('.ville__pieces a[href$="/13e/"] .leve text').boundingBox();
-  await onglet.evaluate(() => {
-    for (const a of document.getAnimations()) if (a.timeline === document.timeline) { a.pause(); a.currentTime = 300; }
+  await onglet.evaluate(async () => {
+    const vague = document.getAnimations().filter((a) => a.timeline === document.timeline);
+    for (const a of vague) { a.pause(); a.currentTime = 300; }
+    await Promise.all(vague.map((a) => a.ready));
     const lien = document.querySelector('.ville__pieces a[href$="/13e/"]');
     const t0 = performance.now(); let avant = ''; let images = 0;
     const noter = (quoi) => {

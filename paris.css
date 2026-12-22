@@ -19,8 +19,7 @@
 .ville .ville__pieces .dit { fill: #F7F7F9; }
 .ville__pieces .dit--invite { opacity: 0.94; }
 .ville:has(a:is(:hover, :focus, :active)) .dit--invite { opacity: 0; }
-/* Une pièce levée : sous la souris, sous le doigt, au clavier ; celle qui garde le focus, tant qu’aucune autre n’est survolée. Deux
-   sélecteurs simples : dans Chrome 141, un seul, avec « :not(:has(a:hover) *) », laissait retomber la pièce touchée du doigt. */
+/* Une pièce levée : sous la souris, sous le doigt, au clavier ; celle qui garde le focus, tant qu’aucune autre n’est survolée. */
 .ville a:is(:hover, :focus-visible, :active) .trou, .ville:not(:has(a:hover)) a:focus .trou { opacity: 1; }
 .ville a:is(:hover, :focus-visible, :active) .ombre, .ville:not(:has(a:hover)) a:focus .ombre { opacity: 0.42; transform: translate(9px, 22px); }
 .ville a:is(:hover, :focus-visible, :active) :is(.corps, .dit), .ville:not(:has(a:hover)) a:focus :is(.corps, .dit) { opacity: 1; }

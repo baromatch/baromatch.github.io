@@ -34,7 +34,9 @@ export const SEMAINE_EN_JOURS = 7;
 export const AFFICHES_DE_L_ACCUEIL = 6;
 // Les clubs les plus suivis en France, le PSG d’abord (l’ordre de contenu/suivre.json) : un fan cherche le sien avant tout. Le prochain
 // match des deux premiers qui jouent ouvre les affiches ; si aucun d’eux ne joue de la semaine, quelle que soit sa date.
-const SUIVIS = Object.keys(JSON.parse(readFileSync(new URL('./contenu/suivre.json', import.meta.url), 'utf8')).clubs).filter((cle) => !cle.startsWith('_'));
+const lire = (nom) => JSON.parse(readFileSync(new URL(`./contenu/${nom}`, import.meta.url), 'utf8'));
+const SUIVIS = Object.keys(lire('suivre.json').clubs).filter((cle) => !cle.startsWith('_'));
+const NOMS = lire('clubs.json');
 const joue = (m, cle) => m.domicile.cle === cle || m.exterieur.cle === cle;
 export const AFFICHES_DES_CLUBS_SUIVIS = 2;
 // La taille du dessin des insignes (px) : celle de la liste de l’appli ; le sous-bock les imprime à sa taille.
@@ -196,6 +198,18 @@ const retourDeLaLigue1 = ({ donnees, montres, maintenant, t }) => {
   return premier && joursEntre(maintenant, premier.debut) > SEMAINE_EN_JOURS ? `\n<p class="ligne__ligue1">${e(remplir(t.ligue1, { jour: jourEnLettres(premier.debut) }))}</p>` : '';
 };
 
+// « Ton club » : les clubs suivis en grand, chacun vers sa page ; au téléphone, la rangée défile de côté. Le dessin est celui du pied (24 px,
+// sur fond de nuit), à une autre taille : mot pour mot le même, il ne pèse presque rien ; ses identifiants ont leur préfixe.
+const tonClub = (t) => {
+  const disque = (cle) => insigne({ cle }, { taille: 24, fond: 'night' }).replace(/ id="([^"]+)"/g, ' id="club-$1"').replace(/url\(#([^)]+)\)/g, 'url(#club-$1)');
+  return `<nav class="clubs" aria-labelledby="t-club">
+<p id="t-club">${e(t.tonClub)}</p>
+<ul>
+${SUIVIS.map((cle) => `<li><a class="clubs__un" href="/matchs/club/${cle}/">${disque(cle)}${e(NOMS[cle]?.court ?? cle)}</a></li>`).join('\n')}
+</ul>
+</nav>`;
+};
+
 // Le bloc entier, pour l’instant « maintenant » : une ligne vraie sur le prochain coup d’envoi (il est imprimé en grand sur le
 // sous-bock, juste au-dessus : la ligne porte son lien, et ce qu’il en est des bars), les affiches des matchs
 // suivants, puis la semaine. Sans script, tout y est vrai à toute heure : le jour en toutes lettres, l’heure ; accueil.js lit
@@ -208,7 +222,7 @@ export const blocDeLaSemaine = ({ donnees, textes, maintenant }) => {
     return insecables(`<div class="ligne" data-ligne data-jour="${jourDeParis(maintenant)}">
 <p class="ligne__match">${e(t.rien)}</p>
 </div>
-${sem}`);
+${sem}${sem ? '\n' : ''}${tonClub(t)}`);
   }
   const premier = duJour[0];
   const dernier = duJour[duJour.length - 1];
@@ -231,7 +245,7 @@ ${halos(premier)}
 <p class="ligne__match"><a class="match" href="${cheminDuMatch(premier)}"><span class="match__nom">${nomEntier(nomDe(premier))}</span> · <span class="match__quand"><time class="match__heure" datetime="${isoDeParis(premier.debut)}">${heure}</time>, <span data-quand>${e(jourEnLettres(premier.debut))}</span></span></a></p>
 <p class="ligne__bars" data-soir-phrase>${e(bars)}</p>${retourDeLaLigue1({ donnees, montres: [premier], maintenant, t })}
 </div>
-${affiches({ donnees, montres: [premier], maintenant })}${suite}${sem}`);
+${affiches({ donnees, montres: [premier], maintenant })}${suite}${sem}${sem ? '\n' : ''}${tonClub(t)}`);
 };
 
 // Ce que le bloc ne fait jamais : un style en ligne ou un script qui s’exécute (la politique de sécurité de l’accueil les

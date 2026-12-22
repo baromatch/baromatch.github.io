@@ -4,7 +4,7 @@
 // Hors jeu : le verre et son halo (coupés exprès par leur section), les lumières floues de la carte du prochain match et du
 // téléphone de démo et leurs halos (des décors aria-hidden que leur cadre rogne exprès : .coup, .g-ecran), les dessins, le
 // lien d’évitement (posé hors de l’écran exprès) et les champs pièges des robots.
-// (Et le contenu des deux rangées qui défilent de côté exprès, avec leur propre barre : le programme du soir, et les
+// (Et le contenu des rangées qui défilent de côté exprès : « Ton club » sur l’accueil (.clubs) ; avec leur propre barre, le programme du soir, et les
 // moments de la soirée au téléphone ; la page, elle, ne défile pas de côté : `defile`.)
 // (Et le plan de Paris de l’accueil, dans son ciel aria-hidden, .ciel : plus large que l’écran exprès, tant que le ciel le
 // coupe à son bord ; le ciel lui-même se mesure.)
@@ -18,7 +18,7 @@ export const lireLesDebordements = (onglet) => onglet.evaluate(() => {
   const dehors = [];
   for (const e of document.querySelectorAll('body *')) {
     if (!e.getClientRects().length) continue;
-    if (e.closest('.verre, svg, .lien-evitement, .attente__piege, .formulaire__piege, .visuellement-cache, .guide__rail, .instants, .geste__lumiere, .coup__lumiere, .g-ecran__halo, .g-verre__vague')) continue;
+    if (e.closest('.verre, svg, .lien-evitement, .attente__piege, .formulaire__piege, .visuellement-cache, .clubs li, .guide__rail, .instants, .geste__lumiere, .coup__lumiere, .g-ecran__halo, .g-verre__vague')) continue;
     const ciel = e.closest('.ciel');
     if (ciel && ciel !== e && ciel.getAttribute('aria-hidden') === 'true' && getComputedStyle(ciel).overflow === 'hidden') continue;
     const tirage = e.closest('.tirage[aria-hidden="true"]');

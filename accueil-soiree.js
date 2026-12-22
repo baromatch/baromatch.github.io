@@ -40,6 +40,9 @@ const guetter = (marge) => {
 };
 const approcher = () => { soiree.classList.add('est-proche'); guetter('60% 0px'); };
 guetter('0px');
+// L’intérieur du bar (21:00) part dès 20:15 : il est là quand la ville s’efface, même pour qui défile vite.
+const bientot = new IntersectionObserver((vus) => { if (vus.some((v) => v.isIntersecting)) { bientot.disconnect(); $('.salle img', soiree).loading = 'eager'; } }, { rootMargin: '50% 0px' });
+bientot.observe($('[data-place]', soiree));
 if (scrollY > 0) approcher(); else addEventListener('scroll', approcher, { once: true, passive: true });
 
 // 20:15, ta place : tenir le bouton 1,4 s la garde, au doigt, à la souris, à la barre d’espace ou à Entrée ; un appui bref aussi (au

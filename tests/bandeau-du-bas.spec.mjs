@@ -267,7 +267,10 @@ const verifierLaPage = async (onglet, chemin, cas) => {
     if (!arret || vus.has(arret.cle)) break;
     vus.add(arret.cle);
     const vu = await lireLeBandeau(onglet);
-    if (!auDessus(arret, vu)) caches.push(dire(arret, vu));
+    // La boîte de l’arrêt se lit après le bandeau, une fois la page arrêtée (22 décembre 2026) : lue avant, sur une machine lente, elle
+    // datait du milieu du défilement (bouton à 520–574 px) alors que le bandeau, lui, était déjà posé.
+    const pose = { ...arret, ...await onglet.evaluate(() => window.boiteDuBandeau(document.activeElement)) };
+    if (!auDessus(pose, vu)) caches.push(dire(pose, vu));
   }
   expect(vus.size, 'la tabulation parcourt la page').toBeGreaterThan(10);
   expect(caches, `${cas.largeur} px, texte ${cas.texte} % : arrêts sous le bandeau`).toEqual([]);

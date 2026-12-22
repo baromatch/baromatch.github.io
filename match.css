@@ -177,3 +177,5 @@ a.plateau__suivant:hover { color: var(--blanc-nuit); text-decoration: underline;
   .imprime-l-affiche:lang(en) .scene__quand::before { content: "Here."; }
   .imprime-l-affiche .scene__quand::after { content: "baromatch.fr"; display: block; margin-top: 10cqi; padding-top: 1cqi; border-top: 0.35cqi solid #0A0B10; font-size: 2.4cqi; font-weight: 600; }
 }
+/* Le fil d’un match en anglais : le nom du match entier, ou pas du tout (l’affiche le dit), jamais « Arsenal v… » */
+@container (min-width: 15.01rem) { .p-match:lang(en) .feuille__tete li:last-child { flex: none; } }

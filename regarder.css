@@ -410,9 +410,6 @@
 @keyframes volet-pose{ 0%{ transform: rotateX(90deg); } 70%{ transform: rotateX(-6deg); } 100%{ transform: rotateX(0deg); } }
 /* Posé : sans animation, le chiffre, sa charnière ; le « – » d'avant n'est plus là. */
 @media (prefers-reduced-motion: reduce){ .volet::before, .volet b::before, .volet::after{ display: none; } }
-/* Aucun chiffre vrai à montrer (le soir est passé, le robot n'a pas encore écrit le suivant) : */
-.volets--vide .volet b::after{ display: none; }
-.volets--vide .volet::before, .volets--vide .volet b::before{ display: block; animation: none; }
 
 /* Dans l'en-tête d'une page : */
 .regarder-tete > .tableau{ display: grid; gap: 14px 24px; margin: 18px 0 0; padding: 18px 18px 20px; }
@@ -458,9 +455,6 @@
   .panneau--objet > .sb{ --sb: 200px; grid-column: 3; grid-row: 1; align-self: center; margin: -52px 0 -40px 12px; }
   .regarder-tete > .panneau--objet-bas{ margin-top: 44px; margin-bottom: 0; }
 }
-/* Le prochain coup d’envoi d’une page de quartier : le même panneau et son sous-bock, en tête de la liste. */
-.regarder-tete.regarder-prochain{ padding: 0 0 6px; border-bottom: 0; }
-.regarder-prochain > .panneau--objet{ margin-top: 22px; }
 /* Ce qu’est Baromatch, et l’action de la page, dans le premier écran d’une page de match. */
 .regarder-quoi{ display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; max-width: 44rem; margin: 18px 0 0; font-size: 1.0625rem; font-weight: 600; line-height: 1.35; }
 .regarder-quoi__texte{ flex: 1 1 15rem; }

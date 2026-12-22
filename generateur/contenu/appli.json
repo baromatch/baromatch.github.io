@@ -45,6 +45,14 @@
       "ouverte": "<span>Gratuite · d’abord à Paris</span> <span>· {magasins}</span></p>"
     },
     {
+      "nom": "l’accueil : le titre de la demande",
+      "pages": [
+        "index.html"
+      ],
+      "fermee": "<h3 class=\"souvenir__demande\">Me prévenir</h3>",
+      "ouverte": "<h3 class=\"souvenir__demande\">L’appli est ouverte</h3>"
+    },
+    {
       "nom": "l’accueil : la liste d’attente, ou les stores",
       "pages": [
         "index.html"

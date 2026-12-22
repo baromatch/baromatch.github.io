@@ -39,7 +39,7 @@ const FICHIERS = [...pagesEcritesALaMain(racine), 'llms.txt', 'marque.json', 'ta
 // Les pages qui disent où en est l’appli : l’appli ouverte, chacune a un lien en texte vers chaque store ouvert.
 const AVEC_LES_LIENS = ['index.html', 'a-propos.html', 'presse.html', 'pour-les-bars.html', 'en/for-bars/index.html', '404.html', 'testeurs-android.html', 'trouver-un-bar-qui-diffuse-le-match.html'];
 // Ce que disait l’appli pas encore ouverte. Le film, lui, finit sur « Bientôt sur Android, à Paris » : ce qu’il montre en
-// texte (Presse) le cite tel quel, une fois, et la page dit qu’il date d’avant l’ouverture.
+// texte (Presse) le cite tel quel, une fois, et la page dit que ses deux films datent d’avant l’ouverture.
 const D_AVANT = [/bientôt/i, /\ben test\b/i, /arrive bientôt/i, /coming soon/i, /Préviens-moi quand Baromatch arrive/i];
 // Et, hors des pages légales (qui disent encore, à raison, combien de temps la liste d’attente est gardée) : la liste
 // d’attente, le lancement attendu, l’anglais d’avant.
@@ -115,7 +115,7 @@ const restesDAvant = (fichier, contenu) => {
     let corps = visible(contenu);
     if (fichier === 'presse.html') {
       if (corps.split(LE_FILM).length !== 2) restes.push(`${fichier} : le film n’est plus cité une fois, tel quel`);
-      if (!corps.includes('Il date d’avant l’ouverture de l’appli.')) restes.push(`${fichier} : rien ne dit que le film date d’avant l’ouverture`);
+      if (!corps.includes('Ils datent d’avant l’ouverture de l’appli.')) restes.push(`${fichier} : rien ne dit que les deux films datent d’avant l’ouverture`);
       corps = corps.replace(LE_FILM, '');
     }
     textes = [corps, tete(contenu)];

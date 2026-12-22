@@ -30,7 +30,7 @@
 .meme-heure .rang__quand b { color: #746E60; font-weight: 700; }
 .rangs .meme-heure .rang { border-top-color: transparent; }
 /* À 320 px, « Bournemouth » garde sa ligne */
-@media (max-width: 345px) { .rang { column-gap: 8px; } .rang .insignes { width: 46px; } .rang__match { font-size: 1.125rem; } }
+@media (max-width: 345px) { .rang { column-gap: 8px; } .rang .insignes { width: 55px; } .rang__match { font-size: 1.125rem; } }
 /* Texte agrandi */
 .nappe--semaine, .regarder-programme, .soirs { container-type: inline-size; }
 @container (max-width: 17rem) {

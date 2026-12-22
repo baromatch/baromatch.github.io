@@ -522,7 +522,7 @@ test.describe('les pages générées : les insignes là où l’appli les montre
   const PAIRE = String.raw`(?:<svg class="insignes" width="64" height="30" viewBox="0 0 426\.6666666666667 200" aria-hidden="true" focusable="false">[\s\S]*?<\/svg>|<span class="insignes insignes--drapeau" aria-hidden="true">(?:<svg class="insigne" width="30" height="30"[\s\S]*?<\/svg>){2}<\/span>)`;
   const SEUL = String.raw`<svg class="insigne" width="30" height="30" viewBox="[^"]+" aria-hidden="true" focusable="false">[\s\S]*?<\/svg>`;
   test('chaque ligne de match, sur chaque page, porte la paire de l’appli (30 px, sur le clair), ou l’insigne de l’adversaire sur la page d’un club', () => {
-    const lignesDe = (html) => [...html.matchAll(/<a class="(?:rang[^"]* )?regarder-matchs__match" href="(\/(?:en\/)?match(?:s|es)\/[^"]+-20\d\d-\d\d-\d\d\/)">([\s\S]*?)<\/a>/g)];
+    const lignesDe = (html) => [...html.matchAll(/<a class="(?:rang[^"]* |affiches__match )?regarder-matchs__match" href="(\/(?:en\/)?match(?:s|es)\/[^"]+-20\d\d-\d\d-\d\d\/)">([\s\S]*?)<\/a>/g)];
     const pages = site.pages.filter((p) => p.chemin.endsWith('/') && lignesDe(p.contenu).length);
     const chemins = pages.map((p) => p.chemin);
     for (const attendu of ['/matchs/', '/matchs/club/psg/', '/matchs/competition/ligue-1/']) expect(chemins).toContain(attendu);
@@ -532,8 +532,13 @@ test.describe('les pages générées : les insignes là où l’appli les montre
         const ou = `${p.chemin} → ${adresse}`;
         // Une ligne dont un club n’a pas de disque (Pafos) : les deux noms seuls, aucune paire.
         if (/Pafos/.test(dedans) && !dedans.includes('class="insigne')) continue;
-        // La petite affiche à deux encres du prochain match tient lieu d’insignes ; dans une ligne à plusieurs liens, la paire suit le lien.
-        if (dedans.includes('class="belle')) { expect(dedans, ou).not.toContain('class="insigne'); continue; }
+        // La petite affiche à deux encres (le prochain match d’un club, le mur d’une compétition) tient lieu d’insignes : elle porte les deux
+        // noms, et aucun insigne ; dans une ligne à plusieurs liens, la paire suit le lien.
+        if (dedans.includes('class="belle')) {
+          expect(dedans, ou).not.toContain('class="insigne');
+          expect(dedans, ou).toMatch(/<span class="nom nom--a [\s\S]*<span class="nom nom--b /);
+          continue;
+        }
         if (!dedans.includes('class="insigne')) { expect(p.contenu, ou).toMatch(new RegExp(`href="${adresse}"[\\s\\S]{0,900}?class="insigne`)); continue; }
         expect(dedans, ou).toMatch(clubSeul ? new RegExp(`^<time[\\s\\S]*<\\/span>${SEUL}$`) : new RegExp(`^(?:<time[\\s\\S]*<\\/span>${PAIRE}|${PAIRE}<span class="regarder-matchs__nom">[^<]+<\\/span>)$`));
       }

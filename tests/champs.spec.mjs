@@ -1,7 +1,8 @@
 // Le bord des champs se voit (WCAG 2.2, 1.4.11 « contraste des éléments non textuels » : 3:1 au moins).
-// Le champ de la liste d’attente (sur téléphone), sa pilule (dès 560 px) et les champs de la sélection de la
-// boutique ont un bord blanc translucide : ce test calcule le contraste de ce bord, tel qu’il est peint, contre la
-// surface qui entoure le champ. La case à cocher est dessinée par le navigateur : on lit ses pixels.
+// Le champ de la liste d’attente de l’accueil est une ligne pour écrire, à l’encre sur le papier (22 décembre 2026 : plus de pilule) ;
+// les champs de la sélection de la boutique ont un bord tout autour. Ce test calcule le contraste de ce bord, tel qu’il est peint,
+// contre la surface qui entoure le champ. La ligne de l’accueil est posée sur un papier qui a son grain (une image), et la case à cocher
+// est dessinée par le navigateur : pour elles, on lit les pixels.
 import { test, expect } from '@playwright/test';
 import { lireCouleur, poser, rapport } from './outils/contraste.mjs';
 
@@ -35,30 +36,44 @@ const mesurerLesBords = async (page, selecteur) => (await lireLesCouleurs(page, 
 
 const ouvrirLaSelection = (page) => page.evaluate(() => document.querySelector('dialog.panier').showModal());
 
-// Le meilleur contraste, sur la ligne médiane, entre la surface (le pixel de la marge) et les pixels du bord de la case.
-// Les pixels de la capture se lisent dans un onglet vierge : la politique de sécurité de la boutique refuse les images
-// data: (et elle a raison).
-const rapportDesPixelsDeLaCase = async (page) => {
-  const boite = await page.locator('#panier-accord').boundingBox();
-  const marge = 8;
-  const image = await page.screenshot({ clip: { x: boite.x - marge, y: boite.y - marge, width: boite.width + 2 * marge, height: boite.height + 2 * marge } });
+// Les pixels d’un petit rectangle de la page : [{ r, v, b, a }], ligne par ligne. Ils se lisent dans un onglet vierge : la politique de
+// sécurité de la boutique refuse les images data: (et elle a raison).
+const lirePixels = async (page, clip) => {
+  const image = await page.screenshot({ clip });
   const vierge = await page.context().newPage();
-  const ligne = await vierge.evaluate(async (base64) => {
+  const { largeur, octets } = await vierge.evaluate(async (base64) => {
     const img = new Image();
     img.src = `data:image/png;base64,${base64}`;
     await img.decode();
-    const toile = document.createElement('canvas');
-    toile.width = img.width;
-    toile.height = img.height;
+    const toile = Object.assign(document.createElement('canvas'), { width: img.width, height: img.height });
     const contexte = toile.getContext('2d');
     contexte.drawImage(img, 0, 0);
-    return [...contexte.getImageData(0, Math.floor(img.height / 2), img.width, 1).data];
+    return { largeur: img.width, octets: [...contexte.getImageData(0, 0, img.width, img.height).data] };
   }, image.toString('base64'));
   await vierge.close();
-  const pixel = (x) => ({ r: ligne[x * 4], v: ligne[x * 4 + 1], b: ligne[x * 4 + 2], a: 1 });
+  const pixels = Array.from({ length: octets.length / 4 }, (_, i) => ({ r: octets[i * 4], v: octets[i * 4 + 1], b: octets[i * 4 + 2], a: 1 }));
+  return { largeur, hauteur: pixels.length / largeur, pixels };
+};
+
+// Le meilleur contraste, sur la ligne médiane, entre la surface (le pixel de la marge) et les pixels du bord de la case.
+const rapportDesPixelsDeLaCase = async (page) => {
+  const boite = await page.locator('#panier-accord').boundingBox();
+  const marge = 8;
+  const { largeur, hauteur, pixels } = await lirePixels(page, { x: boite.x - marge, y: boite.y - marge, width: boite.width + 2 * marge, height: boite.height + 2 * marge });
+  const pixel = (x) => pixels[Math.floor(hauteur / 2) * largeur + x];
   let meilleur = 1;
   for (let x = 1; x < marge + 4; x++) meilleur = Math.max(meilleur, rapport(pixel(x), pixel(0)));
   return meilleur;
+};
+
+// La ligne où l’on écrit : une colonne de pixels qui la traverse, près du bout droit du champ (où il n’y a pas de texte). Son contraste
+// avec le papier des deux côtés, dessus et dessous : le plus faible des deux, au plus foncé de la ligne.
+const rapportDesPixelsDeLaLigne = async (page, champ) => {
+  await champ.scrollIntoViewIfNeeded();
+  const boite = await champ.boundingBox();
+  const { largeur, hauteur, pixels } = await lirePixels(page, { x: Math.round(boite.x + boite.width - 10), y: Math.round(boite.y + boite.height - 12), width: 4, height: 20 });
+  const colonne = Array.from({ length: hauteur }, (_, y) => pixels[y * largeur + 1]);
+  return Math.max(...colonne.map((p) => Math.min(rapport(p, colonne[0]), rapport(p, colonne.at(-1)))));
 };
 
 test.describe('le bord des champs de la liste d’attente (accueil)', () => {
@@ -66,25 +81,19 @@ test.describe('le bord des champs de la liste d’attente (accueil)', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
   });
 
-  // Sur l’accueil de nuit, le formulaire est celui de styles.css, comme sur les pages de ville : la pilule (le bouton dans
-  // le champ) vient à 560 px ; plus étroit, le champ et le bouton s’empilent et le champ porte son bord.
-  for (const largeur of [320, 360, 559]) {
-    test(`à ${largeur} px : le bord du champ e-mail contraste 3:1 avec la page`, async ({ page }) => {
+  // À toutes les largeurs, une seule ligne pour écrire, de 2 px : ni bord ailleurs, ni pilule autour d’elle et de son bouton.
+  for (const largeur of [320, 360, 559, 560, 1280]) {
+    test(`à ${largeur} px : la ligne où l’on écrit son e-mail contraste 3:1 avec la page`, async ({ page }) => {
       await page.setViewportSize({ width: largeur, height: 800 });
       await page.goto('/');
-      const bords = await mesurerLesBords(page, '.attente__champ');
-      expect(bords, 'le champ a un bord à cette largeur').toHaveLength(1);
-      expect(bords[0].rapport, `bord ${bords[0].bord}`).toBeGreaterThanOrEqual(SEUIL);
-    });
-  }
-
-  for (const largeur of [560, 1280]) {
-    test(`à ${largeur} px : le bord de la pilule contraste 3:1 avec la page`, async ({ page }) => {
-      await page.setViewportSize({ width: largeur, height: 800 });
-      await page.goto('/');
-      const bords = await mesurerLesBords(page, '.attente__ligne, .attente__champ');
-      expect(bords.map((b) => b.champ), 'seule la pilule porte le bord à cette largeur').toEqual(['attente__ligne']);
-      expect(bords[0].rapport, `bord ${bords[0].bord}`).toBeGreaterThanOrEqual(SEUIL);
+      const champ = page.locator('.attente__champ');
+      await expect(champ).toHaveCount(1);
+      const traits = await page.locator('.attente__champ, .attente__ligne').evaluateAll((elements) => elements.map((e) => {
+        const s = getComputedStyle(e);
+        return [e.className, ...['Top', 'Right', 'Bottom', 'Left'].map((c) => (s[`border${c}Style`] === 'none' ? 0 : parseFloat(s[`border${c}Width`])))];
+      }));
+      expect(traits, 'seul le champ porte une ligne, dessous').toEqual([['attente__ligne', 0, 0, 0, 0], ['attente__champ', 0, 0, 2, 0]]);
+      expect(await rapportDesPixelsDeLaLigne(page, champ)).toBeGreaterThanOrEqual(SEUIL);
     });
   }
 });

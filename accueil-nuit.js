@@ -14,7 +14,7 @@ new ResizeObserver(() => {
 }).observe(tete);
 const sansLiens = (sel, f) => document.querySelectorAll(sel).forEach((p) => { if (!p.children.length) p.textContent = f(p.textContent); });
 sansLiens('.pied__slogan', (t) => t.replace(/(?<!\.) /g, '\u00a0'));
-sansLiens('.pied__etat, .ici__etat', (t) => t.replace(/ · /g, ' ·\u00a0'));
+sansLiens('.pied__etat', (t) => t.replace(/ · /g, ' ·\u00a0'));
 
 // Le sous-bock du soir : le prochain coup d’envoi que le robot a écrit dans la page (ses disques, son heure, son nom, les encres
 // de son tour), imprimé sur le carton et posé sur celui de la marque ; il mène à la page du match. Une fois, après le premier

@@ -71,31 +71,68 @@ test.describe('« Scanner un pass » ne jette pas la page', () => {
     });
   }
 
+  // La case, transparente, est à la place de son bouton et de sa hauteur : le clavier s’y arrête, le contour se voit autour du bouton, et la
+  // bande du bas ne la couvre pas (tests/bandeau-du-bas.spec.mjs). Un clic au même endroit touche l’étiquette, pas elle.
+  test('chaque case est à la place de son bouton, de 44 à 56 px de haut, et le contour du clavier se voit autour du bouton', async ({ page }) => {
+    for (const [largeur, hauteur] of [[390, 844], [768, 1024], [1440, 900]]) {
+      await ouvrir(page, chemin, largeur, hauteur);
+      await approcherLesOutils(page);
+      for (const id of ['scan', 'apres']) {
+        const [case_, bouton] = await page.evaluate((i) => [document.getElementById(i), document.querySelector(`label[for=${i}]`)].map((e) => { const r = e.getBoundingClientRect(); return { gauche: r.left, haut: r.top, bas: r.bottom, hauteur: r.height, largeur: r.width }; }), id);
+        const ou = `${id}, ${largeur} px : ${JSON.stringify([case_, bouton])}`;
+        expect(case_.hauteur, ou).toBeGreaterThanOrEqual(44);
+        expect(case_.hauteur, ou).toBeLessThanOrEqual(56);
+        expect(Math.abs(case_.gauche - bouton.gauche), ou).toBeLessThanOrEqual(1);
+        expect(Math.abs(case_.bas - bouton.bas), ou).toBeLessThanOrEqual(1);
+        expect(Math.abs(case_.largeur - bouton.largeur), ou).toBeLessThanOrEqual(40);
+        await page.evaluate((i) => {
+          const arrets = [...document.querySelectorAll('a[href], button:not([disabled]), input, summary')].filter((e) => e.checkVisibility({ visibilityProperty: true }));
+          arrets[arrets.findIndex((e) => e.id === i) - 1].focus();
+        }, id);
+        await page.keyboard.press('Tab');
+        await expect(page.locator(`#${id}`)).toBeFocused();
+        const contour = await page.locator(`label[for=${id}]`).evaluate((l) => { const s = getComputedStyle(l); return [s.outlineStyle, parseFloat(s.outlineWidth)]; });
+        expect(contour, `${id} : le contour du clavier`).toEqual(['solid', 3]);
+        await page.keyboard.press('Space');
+        await expect(page.locator(`#${id}`)).toBeChecked();
+        await page.keyboard.press('Space');
+        await expect(page.locator(`#${id}`)).not.toBeChecked();
+      }
+    }
+  });
+
   // L’image de la Console est au-dessus de son bouton : partie vers le haut, on toucherait sans rien voir changer ; la page la ramène, et
   // le bouton reste au-dessus du bandeau du bas. Encore à l’écran, elle ne bouge pas.
-  for (const [largeur, hauteur] of [[390, 844], [1440, 900]]) {
+  for (const [largeur, hauteur] of [[360, 640], [390, 664], [390, 844], [1440, 900]]) {
     test(`« Voir après le match », à ${largeur} × ${hauteur} : l’image partie vers le haut revient sous les yeux, le bouton avec elle ; à l’écran, rien ne bouge`, async ({ page }) => {
       await ouvrir(page, chemin, largeur, hauteur);
       await approcherLesOutils(page);
       const bouton = page.locator('label[for=apres]');
       const poser = (haut) => page.evaluate((y) => scrollBy(0, document.querySelector('label[for=apres]').getBoundingClientRect().top - y), haut);
-      const toucher = async () => {
-        const avant = await page.evaluate(() => Math.round(scrollY));
+      // Au toucher, un navigateur donne le focus à la case, et la montre avec sa marge (Chrome récent) ou sans (Chrome 141, celui de GitHub) ; un
+      // iPhone ne le lui donne pas du tout. La page ne compte sur aucun des trois : elle lit la marge elle-même. Le second passage touche
+      // l’étiquette sans focus, comme un iPhone.
+      for (const sansFocus of [false, true]) {
+        const comment = sansFocus ? 'sans focus' : 'au toucher';
+        const toucher = async () => {
+          const avant = await page.evaluate(() => Math.round(scrollY));
+          const b = await bouton.boundingBox();
+          if (sansFocus) await page.evaluate(() => { document.activeElement.blur(); const c = document.getElementById('apres'); c.checked = !c.checked; c.dispatchEvent(new Event('change', { bubbles: true })); });
+          else await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+          await page.waitForTimeout(500);
+          return Math.round(await page.evaluate(() => scrollY)) - avant;
+        };
+        await poser(hauteur - 160);
+        expect(Math.abs(await toucher()), `${comment}, l’image à l’écran : la page ne bouge pas`).toBeLessThanOrEqual(2);
+        await expect(page.locator('#apres')).toBeChecked();
+        await poser(60);
+        await toucher();
+        await expect(page.locator('#apres')).not.toBeChecked();
+        const image = await page.locator('.outil__cadre--console').boundingBox();
+        expect(Math.min(image.y + image.height, hauteur) - Math.max(image.y, 0), `${comment}, l’image se voit, sur au moins 200 px`).toBeGreaterThanOrEqual(200);
         const b = await bouton.boundingBox();
-        await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
-        await page.waitForTimeout(500);
-        return Math.round(await page.evaluate(() => scrollY)) - avant;
-      };
-      await poser(hauteur - 160);
-      expect(Math.abs(await toucher()), 'l’image à l’écran : la page ne bouge pas').toBeLessThanOrEqual(2);
-      await expect(page.locator('#apres')).toBeChecked();
-      await poser(60);
-      await toucher();
-      await expect(page.locator('#apres')).not.toBeChecked();
-      const image = await page.locator('.outil__cadre--console').boundingBox();
-      expect(Math.min(image.y + image.height, hauteur) - Math.max(image.y, 0), 'l’image se voit, sur au moins 200 px').toBeGreaterThanOrEqual(200);
-      const b = await bouton.boundingBox();
-      expect(b.y >= 0 && b.y + b.height <= hauteur - (largeur < 720 ? 78 : 0), `le bouton se voit encore (${b.y})`).toBe(true);
+        expect(b.y >= 0 && b.y + b.height <= hauteur - (largeur < 720 ? 78 : 0), `${comment}, le bouton se voit encore (${b.y})`).toBe(true);
+      }
     });
   }
 });
@@ -110,7 +147,7 @@ test.describe('la salle, vue d’en haut', () => {
       test(`${nom}, à ${largeur} × ${hauteur} : 80 places rondes, chacune sur son tabouret, aucune ne sort ni n’en couvre une autre`, async ({ page }) => {
         await ouvrir(page, page_, largeur, hauteur);
         await page.locator('.salle').scrollIntoViewIfNeeded();
-        await expect.poll(() => page.locator('.salle img').evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
+        await expect.poll(() => page.locator('.salle img').first().evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
         await page.waitForTimeout(600);
         const lu = await page.evaluate(() => {
           const boite = document.querySelector('.salle').getBoundingClientRect();
@@ -219,7 +256,7 @@ test.describe('l’affiche d’exemple porte le vrai QR code', () => {
       const toile = document.createElement('canvas');
       toile.width = toile.height = 720;
       const c = toile.getContext('2d');
-      c.drawImage(image, l * 0.64, h * 0.72, l * 0.2, l * 0.2, 0, 0, 720, 720);
+      c.drawImage(image, l * 0.68, h * 0.72, l * 0.2, l * 0.2, 0, 0, 720, 720);
       return [...c.getImageData(0, 0, 720, 720).data];
     });
     expect(jsQR(Uint8ClampedArray.from(lu), 720, 720)?.data).toBe('https://baromatch.fr/');

@@ -133,10 +133,11 @@ test.describe('le sous-bock du soir', () => {
     }
     const s = await lu(page);
     expect(s).toEqual({ heure: ligne.heure, noms: [ligne.nom], jour: 'sam. 31 oct.', reste: 'dans 12 h 45', disques: ligne.disques, tour: ligne.tour, lien: ligne.lien, cache: true, arret: -1 });
-    // Le même lien, dans la ligne, se prend au clavier ; le sous-bock n’ajoute aucun arrêt.
+    // Le même lien, dans la ligne, se prend au clavier, après les deux du premier écran ; le sous-bock n’ajoute aucun arrêt.
     await page.locator('.ici__action .bouton').focus();
-    await page.keyboard.press('Tab');
-    expect(await page.evaluate(() => document.activeElement.getAttribute('href'))).toBe(ligne.lien);
+    const arrets = [];
+    for (let i = 0; i < 2; i += 1) { await page.keyboard.press('Tab'); arrets.push(await page.evaluate(() => document.activeElement.getAttribute('href'))); }
+    expect(arrets).toEqual(['/pour-les-bars.html#proposer', ligne.lien]);
     await page.locator('[data-sb-soir]').click({ position: { x: 90, y: 90 } });
     await expect(page).toHaveURL(new RegExp(`${ligne.lien}$`));
   });
@@ -210,7 +211,7 @@ test.describe('les affiches de la semaine', () => {
     await ouvrir(page, TROIS, { largeur: 1440, hauteur: 900 });
     const premiere = page.locator('.affiche').first();
     const avant = await premiere.locator('.belle').evaluate((b) => getComputedStyle(b).transform);
-    await page.locator('.ligne__porte').focus();
+    await page.locator('a.match').focus();
     await page.keyboard.press('Tab');
     await expect(premiere).toBeFocused();
     expect(await premiere.evaluate((a) => getComputedStyle(a).outlineStyle)).toBe('solid');
@@ -267,6 +268,7 @@ test.describe('la lumière', () => {
   // La mesure au pixel peint, à onze tailles : chaque ligne de texte posée sur le bois, contre le pire pixel derrière elle.
   for (const [largeur, hauteur, taille] of [[390, 844, '100%'], [390, 664, '100%'], [360, 740, '200%'], [320, 568, '100%'], [430, 932, '100%'], [600, 900, '100%'], [768, 1024, '100%'], [1024, 768, '100%'], [1440, 900, '100%'], [1920, 1080, '100%'], [1440, 900, '200%']]) {
     test(`à ${largeur} × ${hauteur}, texte à ${taille} : chaque mot posé sur la table se lit`, async ({ page }) => {
+      test.slow(); // la page photographiée et relue pixel par pixel
       await ouvrir(page, TROIS, { largeur, hauteur });
       await page.evaluate((t) => { document.documentElement.style.fontSize = t; }, taille);
       // Seul le premier écran est mesuré ici : le reste de la page a ses propres vérifications.

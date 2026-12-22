@@ -75,9 +75,6 @@ a.devanture__affiche:hover { transform: rotate(-1deg); }
 }
 @media (forced-colors: active) { .devanture__enseigne text { fill: CanvasText; } }
 @media print { .devanture { display: none; } }
-/* Texte agrandi : l’en-tête grandit avec lui (109 px à 100 %), et aucun mot d’un titre du papier n’est coupé. */
-@media (max-width: 899.98px) { .scene--bar .scene__fixe { padding-top: calc(1.5rem + 85px); } }
-/* Sous 360 px, le menu du haut passe sur deux rangs : la page commence plus bas. */
-@media (max-width: 359.98px) { .scene--bar .scene__fixe { padding-top: 168px; } }
+/* La scène commence sous l’en-tête par la règle commune (carton.css, --tete) ; aucun mot d’un titre du papier n’est coupé. */
 .p-bar .chap h2 { font-size: min(clamp(2rem, 9vw, 3.25rem), 13.4vw); }
 @media (min-width: 900px) { .p-bar .chap h2 { font-size: min(3.25rem, 5.6vw); } }

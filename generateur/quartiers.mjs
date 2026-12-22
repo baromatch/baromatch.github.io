@@ -29,7 +29,7 @@ import { compte, feuille, lieux, rangDuMatch, rangs, scene, sommaire, titreEnLig
 import { tableauPossible } from './tableau.mjs';
 import { accorder, capitale, echapper as e, enumerer } from './texte.mjs';
 import { pieceEnMain, voisinsDe } from './ville-en-carton.mjs';
-import { enChapitre, FEUILLES_D_UN_ARRONDISSEMENT, lesProchains, lignesSansBar, motsDeLaVille, ouvrir, parMatch, rangDesSoirees, sansCouper, suiteDuMatch } from './villes.mjs';
+import { enChapitre, FEUILLES_D_UN_ARRONDISSEMENT, lesProchains, lignesSansBar, motsDeLaVille, ouvrir, parMatch, pasJoue, rangDesSoirees, sansCouper, suiteDuMatch } from './villes.mjs';
 
 export const TEXTES_QUARTIERS = JSON.parse(readFileSync(path.join(DOSSIER_GENERATEUR, 'contenu', 'quartiers.json'), 'utf8'));
 // En dessous, la page d’un arrondissement est en noindex.
@@ -149,7 +149,7 @@ export const pagesDesArrondissements = ({ donnees, contenu, ville, debut = [], a
     const titrePage = avecLaMarque(bars.length ? remplir(t.titreAvecBars, v) : h1);
     const desc = bars.length ? premiere(remplir(t.description, v), remplir(t.descriptionCourte, v)) : remplir(t.descriptionSansBar, v);
     // La semaine : les soirées des bars de l’arrondissement ; sans bar, les premiers matchs à venir.
-    const soirees = bars.flatMap((b) => b.soirees).filter((s) => dansLaSemaine(s.match)).sort(parHeure);
+    const soirees = bars.flatMap((b) => b.soirees).filter((s) => dansLaSemaine(s.match)).filter(pasJoue(maintenant)).sort(parHeure);
     const etapes = [...debut, { nom: ville.nom, chemin: cheminDeLaVille(ville) }, { nom: arr, chemin }];
     const adresse = (m) => cheminDeLArrondissement(ville.cle, m, t);
 

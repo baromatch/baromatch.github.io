@@ -39,7 +39,10 @@ test.describe('C6 : les écrans de la porte et de la Console', () => {
     await page.waitForLoadState('networkidle');
     expect(demandees, 'aucun écran de la porte ni de la Console avant l’approche du bloc').toEqual([]);
     await expect(page.locator('.outil__ecran img')).toHaveCount(0);
-    const notes = await page.locator('noscript[data-ecrans]').evaluateAll((l) => l.map((n) => n.textContent));
+    // L’affiche du kit attend de la même façon (22 décembre 2026) : 35 Ko qu’un navigateur, selon sa version, demandait dès l’arrivée.
+    await expect(page.locator('.affiche-demo noscript[data-ecrans]')).toHaveCount(1);
+    await expect(page.locator('.affiche-demo img')).toHaveCount(0);
+    const notes = await page.locator('.outil__ecran noscript[data-ecrans]').evaluateAll((l) => l.map((n) => n.textContent));
     expect(notes).toHaveLength(2);
     // La porte : l’écran du scanner et « C’est bon » ; la Console : « Ce soir » et l’Historique. Chacun avec width et height (la place
     // est gardée).
@@ -50,7 +53,35 @@ test.describe('C6 : les écrans de la porte et de la Console', () => {
       expect(img, img).toMatch(/ srcset="[^"]+ \d+w, [^"]+ \d+w"/);
       expect(img, img).toMatch(/ alt="[^"]{20,}"/);
     }
+    // Au téléphone, la Console a ses propres captures, prises à la largeur d’un téléphone : leur place est gardée aussi.
+    expect(notes[1].match(/<source [^>]*>/g)).toEqual(['ce-soir', 'historique'].map((nom) => `<source media="(max-width: 39.99em)" srcset="/img/bars/console-${nom}-telephone-760.webp" width="760" height="1158">`));
   });
+
+  // 22 décembre 2026 : au téléphone, la capture large était coupée à droite (« personnes par tranche de 5 min · en… »), deux compteurs sur
+  // cinq avec. Une image prise par « cover » s’affiche plus large que son cadre dès que ses proportions diffèrent : ici, jamais.
+  for (const largeur of [320, 360, 390, 412, 600, 640, 768, 1024, 1440]) {
+    test(`à ${largeur} px, aucun mot de la Console n’est coupé par le bord de son cadre : ni ce soir, ni l’Historique`, async ({ page }) => {
+      for (const chemin of largeur === 390 ? [FR, EN] : [FR]) {
+        await ouvrir(page, chemin, largeur, 900);
+        await page.locator('#outils').scrollIntoViewIfNeeded();
+        await expect(page.locator('.outil__cadre--console img')).toHaveCount(2);
+        await page.waitForFunction(() => [...document.querySelectorAll('.outil__cadre--console img')].every((i) => i.complete && i.naturalWidth > 0));
+        const lus = await page.locator('.outil__cadre--console img').evaluateAll((l) => Promise.all(l.map(async (i) => {
+          const cadre = i.closest('.outil__ecran').getBoundingClientRect();
+          const image = i.getBoundingClientRect();
+          // Les vraies dimensions du fichier : avec « srcset », naturalWidth et naturalHeight sont ramenés à l’affichage, et arrondis.
+          const fichier = new Image();
+          fichier.src = i.currentSrc;
+          await fichier.decode();
+          const large = Math.max(image.width, image.height * fichier.naturalWidth / fichier.naturalHeight);
+          return { src: i.currentSrc.split('/').pop(), coupe: Math.round(large - cadre.width), rempli: image.width >= cadre.width - 1 && image.height >= cadre.height - 1 };
+        })));
+        expect(lus.map((l) => [l.coupe, l.rempli]), JSON.stringify(lus)).toEqual([[0, true], [0, true]]);
+        // Celle du patron, sur son téléphone, sous 640 px ; celle de l’ordinateur au-delà.
+        for (const lu of lus) expect(/-telephone-/.test(lu.src), lu.src).toBe(largeur < 640);
+      }
+    });
+  }
 
   test('arrivent à l’approche du bloc, à leur place (rien ne bouge), à deux fois leur largeur d’affichage', async ({ browser, baseURL }) => {
     const contexte = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
@@ -62,12 +93,11 @@ test.describe('C6 : les écrans de la porte et de la Console', () => {
     await expect(page.locator('.outil__ecran img')).toHaveCount(4);
     await page.waitForFunction(() => [...document.querySelectorAll('.outil__ecran img')].every((i) => i.complete && i.naturalWidth > 0));
     expect(await cadres(), 'les cadres ne bougent pas quand les images arrivent').toEqual(avant);
-    // Le fichier choisi (sa largeur est dans son nom : -600, -1280) fait deux fois la largeur d’affichage au moins (écran à deux pixels par
-    // point). La Console, prise par sa partie utile au téléphone (object-fit: cover), s’affiche plus large que son cadre : c’est cette
-    // largeur-là qui compte.
+    // Le fichier choisi (sa largeur est dans son nom : -600, -760, -1280) fait deux fois la largeur d’affichage au moins (écran à deux
+    // pixels par point).
     const lus = await page.locator('.outil__ecran img').evaluateAll((l) => l.map((i) => ({ src: i.currentSrc.split('/').pop(), fichier: Number(i.currentSrc.match(/-(\d+)\.webp$/)[1]), affichee: Math.round(Math.max(i.offsetWidth, i.offsetHeight * i.naturalWidth / i.naturalHeight)) })));
     for (const lu of lus) expect(lu.fichier, JSON.stringify(lu)).toBeGreaterThanOrEqual(2 * lu.affichee);
-    expect(lus.map((l) => l.src)).toEqual(['porte-scanner-600.webp', 'porte-c-est-bon-600.webp', 'console-ce-soir-1280.webp', 'console-historique-1280.webp']);
+    expect(lus.map((l) => l.src)).toEqual(['porte-scanner-600.webp', 'porte-c-est-bon-600.webp', 'console-ce-soir-telephone-760.webp', 'console-historique-telephone-760.webp']);
     await contexte.close();
   });
 

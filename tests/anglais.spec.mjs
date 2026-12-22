@@ -25,6 +25,21 @@ import { estPermis, nouveauPlan } from '../generateur/etat.mjs';
 import { avecLesLangues, heureALAnglaise, jourEntierALAnglaise, nomAnglais, quandALAnglaise, TEXTES_EN } from '../generateur/anglais.mjs';
 import { blocsDe } from '../generateur/validateur.mjs';
 
+// Le pied d’une page en anglais : les quarante liens du pied français (PIED), dans le même ordre ; une adresse qui a sa jumelle en
+// anglais y mène, et chaque mot est en anglais.
+const PIED_EN = [
+  ['/en/#attente', 'Notify me when the app opens in Paris'], ['/en/for-bars/#proposer', 'Suggest your bar'], ['/testeurs-android.html', 'Become an Android tester'],
+  ['/presse.html', 'Press and partnerships'], ['mailto:contact@baromatch.fr', 'contact@baromatch.fr'], ['https://x.com/baromatchapp', 'X: @baromatchapp'],
+  ['/en/', 'In Paris'], ['/en/premier-league/', 'Premier League'], ['/en/champions-league/', 'Champions League'],
+  ...PIED.filter(([adresse]) => adresse.startsWith('/matchs/club/')),
+  ['/matchs/competition/ligue-1/', 'Ligue 1'], ['/matchs/competition/ligue-des-champions/', 'Champions League'], ['/matchs/competition/ligue-europa/', 'Europa League'],
+  ['/matchs/competition/ligue-conference/', 'Conference League'], ['/matchs/competition/premier-league/', 'Premier League'], ['/matchs/competition/liga/', 'LaLiga'],
+  ['/matchs/competition/serie-a/', 'Serie A'], ['/matchs/competition/bundesliga/', 'Bundesliga'],
+  ['/regarder-le-match/paris/', 'Paris'], ['/regarder-le-match/lyon/', 'Lyon'], ['/regarder-le-match/marseille/', 'Marseille'], ['/regarder-le-match/lille/', 'Lille'], ['/regarder-le-match/', 'All cities'],
+  ['/en/for-bars/', 'For bars'], ['/a-propos.html', 'About'], ['/presse.html', 'Press and partnerships'], ['/comment-on-choisit-les-bars.html', 'How we choose bars'],
+  ['/trouver-un-bar-qui-diffuse-le-match.html', 'How to find a bar showing the match'], ['/boutique.html', 'Shop'],
+  ['/mentions-legales.html', 'Legal notice'], ['/cgu.html', 'App rules (terms)'], ['/confidentialite.html', 'Privacy'], ['/supprimer-mon-compte.html', 'Delete my account'],
+];
 const SCENARIO = path.join(racine, 'tests', 'donnees', 'scenario.json');
 const CAPTURE = path.join(racine, 'tests', 'donnees', 'capture');
 const VENDREDI = Date.parse('2026-10-23T08:00:00Z');
@@ -116,7 +131,7 @@ test.describe('le scénario : de vrais bars à Paris et à Lyon', () => {
     expect(site.refusees).toEqual([]);
   });
 
-  test('chaque page : lang="en", sa tête (adresse canonique, aperçus en anglais), le fil en anglais, le pied du site en français', () => {
+  test('chaque page : lang="en", sa tête (adresse canonique, aperçus en anglais), le fil, le menu et le pied du site en anglais', () => {
     for (const p of anglaises(site)) {
       expect(p.contenu.startsWith('<!doctype html>\n<html lang="en" class="jour">\n'), p.chemin).toBe(true);
       expect(p.contenu).toContain(`<link rel="canonical" href="${ORIGINE}${p.chemin}">`);
@@ -124,7 +139,10 @@ test.describe('le scénario : de vrais bars à Paris et à Lyon', () => {
       expect(meta(p.contenu, 'og:url'), p.chemin).toEqual([`${ORIGINE}${p.chemin}`]);
       expect(meta(p.contenu, 'og:title'), p.chemin).toEqual([p.titre]);
       expect(p.contenu).toContain('<a class="lien-evitement" href="#contenu">Skip to content</a>');
-      expect(p.contenu).toContain('<header class="entete page" lang="fr">');
+      // Le menu, en anglais : quatre portes, vers quatre pages en anglais, et le logo vers Paris en anglais.
+      const entete = p.contenu.match(/<header class="entete page">([\s\S]*?)<\/header>/)?.[1] ?? '';
+      expect([...entete.matchAll(/<a class="(?:entete__logo|menu__lien)" href="([^"]+)"/g)].map((m) => m[1]), p.chemin).toEqual(['/en/', '/en/', '/en/premier-league/', '/en/champions-league/', '/en/for-bars/']);
+      expect(texteVisible(`<body>${entete}`), p.chemin).toBe('Matches Premier League Champions League For bars');
       // Le fil, en tête de la feuille : depuis Paris sur un match et une compétition, depuis l’accueil sur Paris.
       expect(p.contenu, p.chemin).toMatch(new RegExp(`<div class="feuille__tete">\\n<nav class="regarder-fil" aria-label="Breadcrumb">\\s*<ol>\\s*<li><a href="${p.chemin === '/en/' ? '/">Baromatch' : '/en/">Paris'}</a></li>`));
       // Une page mise en scène (les mêmes feuilles de style que les pages en français), un seul h1, un seul bouton ambre.
@@ -139,11 +157,14 @@ test.describe('le scénario : de vrais bars à Paris et à Lyon', () => {
         { '@type': 'ListItem', position: 1, name: 'Baromatch', item: `${ORIGINE}/` },
         { '@type': 'ListItem', position: 2, name: 'Football in Paris', item: `${ORIGINE}/en/` },
       ]);
-      // Le pied de page du site, mot pour mot, dit en français (lang="fr"), sous une phrase en anglais.
-      const pied = p.contenu.match(/<footer class="pied page" lang="fr">([\s\S]*?)<\/footer>/)?.[1] ?? '';
-      expect(pied, p.chemin).toContain('<p class="pied__langue" lang="en">The rest of baromatch.fr is in French.</p>');
-      expect(pied, p.chemin).toMatch(/^\n<p class="pied__langue" lang="en">/);
-      expect(liensDuPied(p.contenu), p.chemin).toEqual(PIED);
+      // Le pied de page du site, mot pour mot, en anglais ; une phrase dit d’abord que le reste du site est en français, et chaque lien
+      // vers une page en français le dit (hreflang="fr"). Plus rien, dans le cadre, n’est annoncé en français (lang="fr").
+      const pied = p.contenu.match(/<footer class="pied page">([\s\S]*?)<\/footer>/)?.[1] ?? '';
+      expect(pied, p.chemin).toMatch(/^\n<p class="pied__langue">The rest of baromatch\.fr is in French\.<\/p>/);
+      expect(liensDuPied(p.contenu), p.chemin).toEqual(PIED_EN);
+      expect(PIED_EN).toHaveLength(PIED.length);
+      for (const [lien, adresse] of `${entete}${pied}`.matchAll(/<a\b[^>]*\bhref="(\/[^"]*)"[^>]*>/g)) expect(/ hreflang="fr"/.test(lien), `${p.chemin} : ${adresse}`).toBe(!adresse.startsWith('/en/'));
+      expect(`${entete}${pied}`, p.chemin).not.toContain(' lang="fr"');
     }
   });
 
@@ -301,7 +322,9 @@ test.describe('le scénario : de vrais bars à Paris et à Lyon', () => {
     const p = pageDe(autre, '/en/matches/psg-barca-2026-10-24/');
     expect(p.contenu).toContain('<a class="capsule" href="https://play.google.com/store/apps/details?id=fr.baromatch.app">Get the app · Android</a>');
     expect(p.contenu).toContain('Good to know: the Baromatch app works in English as well as French, on Android.');
-    expect(sceneDe(p)).toContain('<a class="scene__bouton" href="https://play.google.com/store/apps/details?id=fr.baromatch.app">Get the app</a>\n<p class="scene__etat">Free, on Android</p>');
+    // Le bouton ambre, puis l’envoi à un ami (dans les mots de la page), puis où en est l’appli.
+    const message = encodeURIComponent('Where are we watching it? PSG v Barcelona, Saturday 24 October at 9:00 pm. https://baromatch.fr/en/matches/psg-barca-2026-10-24/').replaceAll("'", '%27');
+    expect(sceneDe(p)).toContain(`<a class="scene__bouton" href="https://play.google.com/store/apps/details?id=fr.baromatch.app">Get the app</a>\n<a class="scene__envoyer" href="https://wa.me/?text=${message}" rel="noopener">Send on WhatsApp</a>\n<p class="scene__etat">Free, on Android</p>`);
     expect(p.contenu).not.toContain('name="email"');
     expect(p.contenu).not.toContain('When the app opens');
   });
@@ -336,9 +359,9 @@ test.describe('d’autres jours', () => {
     for (const p of en.filter((q) => q.chemin !== '/en/')) expect(`${p.titre} ${h1De(p)}`, p.chemin).not.toMatch(/where to watch|\bbars?\b/i);
     // The bars’ line: what is true before the app opens, and a link straight to the English page for bars (since 21 December 2026: it
     // said « The page for bars is in French. » and sent a pub owner to the French form, while /en/for-bars/ exists).
-    expect(pl.contenu).toContain('<a href="/en/for-bars/"><small>Showing this match in your bar?</small> Add it for free</a>');
+    expect(pl.contenu).toContain('<h3>Run a bar in Paris?</h3>\n<ul class="sommaire">\n<li class="regarder-suite"><a href="/en/for-bars/">Add it for free</a></li>');
     for (const p of en.filter((q) => q.type === 'guide-en')) expect(p.contenu, p.chemin).toContain('<a href="/en/for-bars/#proposer"><small>Run a bar in Paris?</small> Suggest your bar</a>');
-    // Aucun lien vers une page en français sans le dire (hreflang="fr"), hors de l’en-tête et du pied, qui le disent (lang="fr").
+    // Aucun lien vers une page en français sans le dire (hreflang="fr") ; l’en-tête et le pied ont leur vérification, plus haut.
     for (const p of en) {
       const main = p.contenu.split('<main ')[1].split('</main>')[0];
       const versLeFrancais = [...main.matchAll(/<a [^>]*href="(\/[^"]*)"[^>]*>/g)].filter((m) => !/^\/(?:en\/|$)/.test(m[1]) && !/hreflang="fr"|type="text\/calendar"/.test(m[0]));

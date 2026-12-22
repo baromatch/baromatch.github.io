@@ -136,6 +136,17 @@ const lireLaScene = (onglet) => onglet.evaluate(() => {
     etat: scene.querySelector('.scene__etat').textContent.trim(),
     mots: [...scene.querySelectorAll('.scene__mots > *')].map((el) => ({ classe: el.className, dessus: dessus(el), ...boite(el) })),
     bouton: { texte: scene.querySelector('.scene__bouton').textContent.trim(), ambres: scene.querySelectorAll('.scene__bouton').length, ...boite(scene.querySelector('.scene__bouton')) },
+    // Reporté ou annulé : la bande de papier, son mot sur une ligne, et les noms qu’elle cache (aucun).
+    bande: (() => {
+      const bande = scene.querySelector('.barre');
+      if (!bande) return null;
+      const plage = document.createRange();
+      plage.selectNodeContents(bande);
+      const sous = (x, y) => document.elementsFromPoint(x, y).includes(bande);
+      const caches = [...scene.querySelectorAll('.nom > span')].filter((l) => { const e = encre(l); return [0.03, 0.25, 0.5, 0.75, 0.97].some((k) => [0.35, 0.6].some((j) => sous(e.gauche + (e.droite - e.gauche) * k, e.haut + (e.bas - e.haut) * j))); });
+      return { mot: bande.textContent, lignes: plage.getClientRects().length, caches: caches.map((l) => l.textContent) };
+    })(),
+    envoyer: (() => { const a = scene.querySelector('.scene__envoyer'); return a && { texte: a.textContent, href: a.href, ...boite(a) }; })(),
     affiche: boite(scene.querySelector('.belle')),
   };
 });
@@ -163,6 +174,13 @@ for (const { nom, chemin, quand, verite = 'Pas encore de bar pour ce match.', st
       expect(vu.verite, ou).toBe(verite);
       expect(vu.etat, ou).toBe('On t’écrit quand l’appli ouvre dans ta ville. Gratuite, en test sur iPhone et Android.');
       expect(vu.bouton, ou).toMatchObject({ texte: 'Me prévenir', ambres: 1 });
+      // La page part au groupe sans défiler : « Envoyer sur WhatsApp » à droite du bouton, sur sa ligne, une cible de 44 px, avec l’adresse.
+      expect(vu.envoyer.texte, ou).toBe('Envoyer sur WhatsApp');
+      expect(decodeURIComponent(vu.envoyer.href), ou).toContain(`https://baromatch.fr${chemin}`);
+      expect(vu.envoyer.gauche, ou).toBeGreaterThanOrEqual(vu.bouton.droite + 8);
+      expect(vu.envoyer.droite, ou).toBeLessThanOrEqual(width);
+      expect(vu.envoyer.bas - vu.envoyer.haut, ou).toBeGreaterThanOrEqual(44);
+      expect(Math.abs((vu.envoyer.haut + vu.envoyer.bas - vu.bouton.haut - vu.bouton.bas) / 2), `${ou} : sur la ligne du bouton`).toBeLessThanOrEqual(4);
       expect(vu.mots.filter((m) => !m.dessus && m.bas <= height).map((m) => m.classe), `${ou} : des mots cachés`).toEqual([]);
       // Tout est dans l’écran, le bouton en entier.
       expect(vu.ecran.document, ou).toBeLessThanOrEqual(width);
@@ -176,6 +194,7 @@ for (const { nom, chemin, quand, verite = 'Pas encore de bar pour ce match.', st
         expect(vu.sousBock, ou).toBeNull();
         await expect(onglet.locator('.barre')).toHaveText(statut);
         await expect(onglet.locator('.barre')).toBeInViewport({ ratio: 1 });
+        expect(vu.bande, ou).toEqual({ mot: statut, lignes: 1, caches: [] });
       } else {
         expect(vu.sousBock.droite, ou).toBeLessThanOrEqual(width);
         expect(vu.sousBock.haut, ou).toBeGreaterThanOrEqual(0);
@@ -186,6 +205,15 @@ for (const { nom, chemin, quand, verite = 'Pas encore de bar pour ce match.', st
     }
   });
 }
+
+test('un match annulé, en anglais : la bande dit « Cancelled » en un mot entier, sans cacher un nom, du plus petit téléphone à l’ordinateur', async ({ page: onglet }) => {
+  for (const [width, height] of [[320, 640], [390, 664], [900, 700], [1366, 768], [1920, 1080]]) {
+    await onglet.setViewportSize({ width, height });
+    await onglet.goto(`${cas.serveur.adresse}/en/matches/monaco-psg-2026-12-24/`);
+    await onglet.evaluate(() => document.fonts.ready.then(() => {}));
+    expect((await lireLaScene(onglet)).bande, `${width} × ${height}`).toEqual({ mot: 'Cancelled', lignes: 1, caches: [] });
+  }
+});
 
 test('la ligne sous le bouton est celle de l’accueil, qui dit où en est l’appli', () => {
   expect(ACCUEIL.replace(/<[^>]*>/g, '')).toContain('On t’écrit quand l’appli ouvre dans ta ville. Gratuite, en test sur iPhone et Android.');
@@ -402,14 +430,14 @@ const lireLaPhraseDuGuide = (onglet) => onglet.evaluate((guide) => {
   };
 }, GUIDE);
 
-test('la page d’un match sans bar : « En attendant, comment trouver un bar qui diffuse le match », une ligne après la liste d’attente et celle du patron', async ({ page: onglet }) => {
+test('la page d’un match sans bar : « En attendant, comment trouver un bar qui diffuse le match », une ligne après la liste d’attente, avant celles du patron', async ({ page: onglet }) => {
   for (const { chemin } of [MATCHS[0], MATCHS[2]]) {
     await onglet.goto(`${site.serveur.adresse}${chemin}`);
     const lien = onglet.locator(`.regarder-premiers a[href="${GUIDE}"]`);
     await expect(lien).toHaveCount(1);
     expect((await lien.textContent()).trim()).toBe('En attendant Comment trouver un bar qui diffuse le match');
     expect((await lien.boundingBox()).height).toBeGreaterThanOrEqual(44);
-    expect(await onglet.evaluate((g) => { const [f, p, l] = ['#attente', '.patron a[href="/pour-les-bars.html"]', `.regarder-premiers a[href="${g}"]`].map((s) => document.querySelector(s)); const suit = (x, y) => Boolean(x.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_FOLLOWING); return suit(f, p) && suit(p, l); }, GUIDE)).toBe(true);
+    expect(await onglet.evaluate((g) => { const [f, p, l] = ['#attente', '.patron a[href="/pour-les-bars.html"]', `.regarder-premiers a[href="${g}"]`].map((s) => document.querySelector(s)); const suit = (x, y) => Boolean(x.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_FOLLOWING); return suit(f, l) && suit(l, p); }, GUIDE)).toBe(true);
   }
 });
 

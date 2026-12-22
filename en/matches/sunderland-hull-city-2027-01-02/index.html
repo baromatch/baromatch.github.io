@@ -26,13 +26,13 @@
 <meta property="og:title" content="Sunderland v Hull City: kick-off time in Paris — Baromatch">
 <meta property="og:description" content="Sunderland v Hull City, Sat 2 Jan, 4:00 pm (Paris time). No Paris bar has listed it on Baromatch yet: kick-off in Paris time, and what’s next.">
 <meta property="og:url" content="https://baromatch.fr/en/matches/sunderland-hull-city-2027-01-02/">
-<meta property="og:image" content="https://baromatch.fr/matchs/sunderland-hull-city-2027-01-02/partage.jpg?v=PDyXp2XE0R">
+<meta property="og:image" content="https://baromatch.fr/matchs/sunderland-hull-city-2027-01-02/partage.jpg?v=UH7oYf5XI0">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The match card: Sunderland v Hull City, Sat 2 Jan, 4:00 pm (Paris time).">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@baromatchapp">
-<meta name="twitter:image" content="https://baromatch.fr/matchs/sunderland-hull-city-2027-01-02/partage.jpg?v=PDyXp2XE0R">
+<meta name="twitter:image" content="https://baromatch.fr/matchs/sunderland-hull-city-2027-01-02/partage.jpg?v=UH7oYf5XI0">
 <script src="/partage.js" defer></script>
 <script src="/decompte.js" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://baromatch.fr/en/matches/sunderland-hull-city-2027-01-02/","url":"https://baromatch.fr/en/matches/sunderland-hull-city-2027-01-02/","name":"Sunderland v Hull City: kick-off time in Paris — Baromatch","description":"Sunderland v Hull City, Sat 2 Jan, 4:00 pm (Paris time). No Paris bar has listed it on Baromatch yet: kick-off in Paris time, and what’s next.","inLanguage":"en","isPartOf":{"@id":"https://baromatch.fr/#site"},"publisher":{"@id":"https://baromatch.fr/#organisation"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Baromatch","item":"https://baromatch.fr/"},{"@type":"ListItem","position":2,"name":"Football in Paris","item":"https://baromatch.fr/en/"},{"@type":"ListItem","position":3,"name":"Premier League","item":"https://baromatch.fr/en/premier-league/"},{"@type":"ListItem","position":4,"name":"Sunderland v Hull City","item":"https://baromatch.fr/en/matches/sunderland-hull-city-2027-01-02/"}]}]}</script>
@@ -69,6 +69,7 @@
 <p class="scene__phrase">The Baromatch app finds you a bar in Paris showing your match, and holds your seat.</p>
 <p class="scene__verite">No Paris bar for this match yet.</p>
 <a class="scene__bouton" href="#attente">Notify me</a>
+<a class="scene__envoyer" href="https://wa.me/?text=Where%20are%20we%20watching%20it%3F%20Sunderland%20v%20Hull%20City%2C%20Saturday%202%20January%20at%204%3A00%20pm.%20https%3A%2F%2Fbaromatch.fr%2Fen%2Fmatches%2Fsunderland-hull-city-2027-01-02%2F" rel="noopener">Send on WhatsApp</a>
 <p class="scene__etat">We write when the app opens in Paris. Free, in testing on iPhone and Android.</p>
 </div>
 </div>
@@ -114,29 +115,34 @@
     <label class="attente__etiquette" for="attente-mail">Your email</label>
     <div class="attente__ligne">
       <input class="attente__champ" id="attente-mail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" aria-describedby="attente-usage" required>
-      <button class="attente__bouton" type="submit">Notify me</button>
+      <button class="attente__bouton" type="submit" aria-describedby="attente-envoi">Notify me</button>
     </div>
     <div class="attente__piege" aria-hidden="true"><label for="attente-piege">Leave this field empty</label><input id="attente-piege" type="text" name="_gotcha" tabindex="-1" autocomplete="off"></div>
     <input type="hidden" name="_subject" value="Nouvelle inscription à la liste d’attente Baromatch">
     <input type="hidden" name="ville" value="Paris">
     <p class="attente__note" id="attente-usage">We only write when Baromatch opens in Paris, and about early tests. <a href="/confidentialite.html#liste-attente" hreflang="fr">What we keep, and for how long (in French)</a>.</p>
+    <p class="attente__envoi" id="attente-envoi">Sign-ups go through Formspree, our provider in the USA, which then shows its own confirmation page.</p>
   </form>
   <p class="regarder-note">Good to know: the Baromatch app is already in testing on iPhone and Android, and arrives on the App Store and Google Play soon, starting in Paris. It works in English as well as French, and you don’t need it to use these pages.</p>
-  <ul class="attente__vie-privee">
-    <li><strong>Who:</strong> Baromatch, and only Baromatch.</li>
-    <li><strong>Why:</strong> to email you when the app opens in Paris, and about early tests.</li>
-    <li><strong>What:</strong> your email address, and Paris as your city. Nothing else.</li>
-    <li><strong>On what basis:</strong> your consent. You can withdraw it at any time.</li>
-    <li><strong>Who handles it:</strong> sign-ups go through Formspree, Inc., a provider based in the USA, which forwards them to our inbox. Your data is never sold or rented.</li>
-    <li><strong>How long:</strong> until the app launches in Paris, then 12 months at most.</li>
-    <li><strong>Your rights:</strong> to see, correct or delete your data, or to leave the list, write to <a href="mailto:contact@baromatch.fr">contact@baromatch.fr</a> from the address you signed up with. We delete it within a month. You can also complain to the CNIL, the French data protection authority.</li>
-  </ul>
+  <details class="question attente__vie-privee">
+<summary>Your data and your rights</summary>
+<ul>
+<li><strong>Who:</strong> Baromatch, and only Baromatch.</li>
+<li><strong>Why:</strong> to email you when the app opens in Paris, and about early tests.</li>
+<li><strong>What:</strong> your email address, and Paris as your city. Nothing else.</li>
+<li><strong>On what basis:</strong> your consent. You can withdraw it at any time.</li>
+<li><strong>Who handles it:</strong> sign-ups go through Formspree, Inc., a provider based in the USA, which forwards them to our inbox. Your data is never sold or rented.</li>
+<li><strong>How long:</strong> until the app launches in Paris, then 12 months at most.</li>
+<li><strong>Your rights:</strong> to see, correct or delete your data, or to leave the list, write to <a href="mailto:contact@baromatch.fr">contact@baromatch.fr</a> from the address you signed up with. We delete it within a month. You can also complain to the CNIL, the French data protection authority.</li>
+</ul>
+</details>
 </div>
 </div>
 </div>
 <div class="patron">
+<h3>Run a bar in Paris?</h3>
 <ul class="sommaire">
-<li class="regarder-suite"><a href="/en/for-bars/"><small>Showing this match in your bar?</small> Add it for free</a></li>
+<li class="regarder-suite"><a href="/en/for-bars/">Add it for free</a></li>
 <li class="regarder-suite"><button class="geste" type="button" data-imprimer>Print this match’s poster</button></li>
 </ul>
 </div>
@@ -158,7 +164,7 @@
 </div>
 <div class="feuille__large">
 <section class="chap regarder-section prochains" aria-labelledby="titre-prochains">
-<h2 id="titre-prochains">What’s next for Sunderland and Hull City</h2>
+<h2 id="titre-prochains">What’s next for Sunderland and Hull City</h2>
 <ul class="rangs regarder-matchs">
 <li><span class="rang regarder-matchs__match"><time class="rang__quand" datetime="2027-01-05T20:30:00+01:00"><span class="visuellement-cache">Tuesday 5 January · </span><b aria-hidden="true">5</b><span aria-hidden="true">Tuesday<br>January</span></time> <span class="rang__match"><span class="regarder-matchs__nom">Nottingham Forest v Hull City</span><small class="regarder-matchs__infos"><span class="rang__heure">8:30 pm</span> · Premier League</small></span><svg class="insignes" width="64" height="30" viewBox="0 0 426.6666666666667 200" aria-hidden="true" focusable="false"><g><circle cx="100" cy="100" r="96" fill="#E9DFC8"/><circle cx="100" cy="100" r="92.67" fill="none" stroke="rgba(20,21,31,0.6)" stroke-width="6.67"/><circle cx="100" cy="100" r="89.67" fill="none" stroke="#D2C5A8" stroke-width="6.67"/><g><circle cx="100" cy="100" r="85.33" fill="#D70926"/><circle cx="100" cy="100" r="79.71" fill="none" stroke="#FFFFFF" stroke-width="10.24"/></g><g><path d="M180.54 125a84.3 84.3 0 0 1-1.7 5h-157.7a84.3 84.3 0 0 1-1.7-5z" fill="#14151F" fill-opacity="0.28"/><path d="M180.54 75a84.3 84.3 0 0 1 0 50h-161.1a84.3 84.3 0 0 1 0-50z" fill="#FFFFFF"/></g><path d="M59.12 117v-34h9.5l9.4 21.8h.6l-.4-21.8h7.5v34h-9.1l-9.8-22.9h-.6l.4 22.9zM92.66 117v-34h8v34zM96.37 104.33v-6.2h13.9v6.2zM96.37 89.44v-6.4h15.1v6.4zM127.95 117.72q-3.2 0-5.6-1.1-2.3-1.1-3.9-3.3-1.6-2.2-2.4-5.5-.7-3.3-.7-7.8 0-6.1 1.5-10 1.5-3.9 4.3-5.8 2.9-1.9 6.9-1.9 3.1 0 5.5 1 2.4 1.1 4 3.2 1.7 2.2 2.5 5.5 .8 3.3 .8 7.8 0 4.6-.8 7.9-.9 3.4-2.5 5.6-1.6 2.2-4 3.3-2.5 1.1-5.6 1.1zM128.05 111.54q1.5 0 2.5-1.3 1-1.3 1.6-3.8 .5-2.5 .5-6.1 0-3.7-.5-6.4-.6-2.6-1.7-4-1.1-1.4-2.6-1.4-1.4 0-2.3 1.3-1.1 1.3-1.6 3.9-.5 2.5-.5 6.2 0 2.8 .3 4.9 .3 2.2 .9 3.7 .6 1.5 1.4 2.2 .9 .8 2 .8z" fill="#14151F"/></g><use href="#dessin-2" x="226.66666666666666" width="200" height="200"/></svg></span></li>
 <li><span class="rang regarder-matchs__match"><time class="rang__quand" datetime="2027-01-05T21:15:00+01:00"><span class="visuellement-cache">Tuesday 5 January · </span><b aria-hidden="true">5</b><span aria-hidden="true">Tuesday<br>January</span></time> <span class="rang__match"><span class="regarder-matchs__nom">Sunderland v Liverpool</span><small class="regarder-matchs__infos"><span class="rang__heure">9:15 pm</span> · Premier League</small></span><svg class="insignes" width="64" height="30" viewBox="0 0 426.6666666666667 200" aria-hidden="true" focusable="false"><use href="#dessin-1" width="200" height="200"/><g transform="translate(226.66666666666666 0)"><circle cx="100" cy="100" r="96" fill="#E9DFC8"/><circle cx="100" cy="100" r="92.67" fill="none" stroke="rgba(20,21,31,0.6)" stroke-width="6.67"/><circle cx="100" cy="100" r="89.67" fill="none" stroke="#D2C5A8" stroke-width="6.67"/><g><circle cx="100" cy="100" r="85.33" fill="#C8102E"/><circle cx="100" cy="100" r="79.71" fill="none" stroke="#FFFFFF" stroke-width="10.24"/></g><g><path d="M180.54 125a84.3 84.3 0 0 1-1.7 5h-157.7a84.3 84.3 0 0 1-1.7-5z" fill="#14151F" fill-opacity="0.28"/><path d="M180.54 75a84.3 84.3 0 0 1 0 50h-161.1a84.3 84.3 0 0 1 0-50z" fill="#E2D6B8"/></g><path d="M69.01 117v-34h8v34zM70.56 117v-6.9h16.6v6.9zM91.68 117v-34h8.1v34zM112.08 117l-7.7-34h8.5l4.6 27.7h.7l4.5-27.7h8.3l-7.8 34z" fill="#BA0F2B"/></g></svg></span></li>
@@ -202,7 +208,7 @@
 <div>
 <h2>Matches</h2>
 <ul>
-<li><a href="/en/">Football in Paris</a></li>
+<li><a href="/en/">In Paris</a></li>
 <li><a href="/en/premier-league/">Premier League</a></li>
 <li><a href="/en/champions-league/">Champions League</a></li>
 </ul>

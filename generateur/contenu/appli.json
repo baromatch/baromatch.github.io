@@ -45,6 +45,14 @@
       "ouverte": "<span>Gratuite · d’abord à Paris</span> <span>· {magasins}</span></p>"
     },
     {
+      "nom": "l’accueil : le titre de la demande",
+      "pages": [
+        "index.html"
+      ],
+      "fermee": "<h3 class=\"souvenir__demande\">Me prévenir</h3>",
+      "ouverte": "<h3 class=\"souvenir__demande\">L’appli est ouverte</h3>"
+    },
+    {
       "nom": "l’accueil : la liste d’attente, ou les stores",
       "pages": [
         "index.html"
@@ -69,8 +77,9 @@
         "<label class=\"attente__etiquette\" for=\"attente-mail\">Préviens-moi quand l’appli arrive dans ta ville</label>",
         "<div class=\"attente__ligne\">",
         "<input class=\"attente__champ\" id=\"attente-mail\" name=\"email\" type=\"email\" inputmode=\"email\" autocomplete=\"email\" placeholder=\"ton@adresse.fr\" required aria-describedby=\"attente-retour\">",
-        "<button class=\"attente__bouton\" type=\"submit\">Me prévenir</button>",
+        "<button class=\"attente__bouton\" type=\"submit\" aria-describedby=\"attente-envoi\">Me prévenir</button>",
         "</div>",
+        "<p class=\"attente__envoi\" id=\"attente-envoi\">L’inscription part chez Formspree, notre prestataire aux États-Unis<noscript>, qui affiche ensuite sa propre page de confirmation</noscript>.</p>",
         "<div class=\"attente__piege\" aria-hidden=\"true\"><label for=\"attente-piege\">Laisse ce champ vide</label><input id=\"attente-piege\" type=\"text\" name=\"_gotcha\" tabindex=\"-1\" autocomplete=\"off\"></div>",
         "<input type=\"hidden\" name=\"_subject\" value=\"Nouvelle inscription à la liste d’attente Baromatch\">",
         "<p class=\"attente__retour\" id=\"attente-retour\" role=\"status\" aria-live=\"polite\"></p>",
@@ -169,8 +178,8 @@
       "pages": [
         "presse.html"
       ],
-      "fermee": "Ses bars, ses clubs, ses pseudos et ses chiffres sont inventés.</p>",
-      "ouverte": "Ses bars, ses clubs, ses pseudos et ses chiffres sont inventés. Il date d’avant l’ouverture de l’appli.</p>"
+      "fermee": "Leurs bars, leurs clubs, leurs pseudos et leurs chiffres sont inventés.</p>",
+      "ouverte": "Leurs bars, leurs clubs, leurs pseudos et leurs chiffres sont inventés. Ils datent d’avant l’ouverture de l’appli.</p>"
     },
     {
       "nom": "Pour les bars : où on en est",

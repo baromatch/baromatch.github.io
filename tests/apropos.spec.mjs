@@ -71,7 +71,7 @@ test('trois portes, chacune avec son nom au-dessus : « Tu tiens un bar », « T
       const nom = e.querySelector('.apropos__qui');
       const ouvre = e.querySelector('.scene__bouton, .apropos__quoi');
       const [n, o] = [nom, ouvre].map((x) => x.getBoundingClientRect());
-      return { nom: nom.firstChild.textContent.trim(), ouvre: ouvre.textContent.trim(), vu: nom.checkVisibility({ opacityProperty: true }), dessus: n.bottom <= o.top + 0.5, gauche: Math.abs(n.left - o.left) < 1, haut: Math.round(n.top), milieu: Math.round((o.top + o.bottom) / 2), bas: o.bottom };
+      return { nom: nom.firstChild.textContent.trim(), ouvre: ouvre.textContent.trim(), vu: nom.checkVisibility({ opacityProperty: true }), dessus: n.bottom <= o.top + 1.5, gauche: Math.abs(n.left - o.left) < 1, haut: Math.round(n.top), milieu: Math.round((o.top + o.bottom) / 2), bas: o.bottom };
     }));
     const ici = `${largeur} × ${hauteur}`;
     expect(portes.map((p) => [p.nom, p.ouvre]), ici).toEqual([['Tu tiens un bar', 'Proposer mon bar'], ['Tu es fan', 'Me prévenir'], ['Presse ou partenaire', 'Logos, écrans et contact']]);

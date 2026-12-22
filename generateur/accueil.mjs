@@ -1,5 +1,5 @@
 // L’accueil : ce que le robot y écrit, toutes les trois heures. Le prochain coup d’envoi en une ligne vraie (son jour en toutes
-// lettres, son heure, son match, sa page ; ce qu’il en est des bars ; la porte du bar), avec ce que le sous-bock du premier écran
+// lettres, son heure, son match, sa page ; ce qu’il en est des bars), avec ce que le sous-bock du premier écran
 // imprime (ses deux disques, une encre par club, les halos de lumière à leurs couleurs), les affiches des matchs suivants, puis la
 // semaine, qui mène à « Tous les matchs ». accueil.js ne fait que dire tout cela à l’heure du visiteur.
 // L’accueil est écrit à la main (index.html) ; le générateur n’y écrit que ce bloc, entre ses deux
@@ -32,6 +32,13 @@ export const SEMAINE_EN_JOURS = 7;
 // Les affiches de la semaine, sous la ligne : les matchs qui suivent celui du sous-bock. Six à l’ordinateur, quatre au
 // téléphone (accueil-nuit.css).
 export const AFFICHES_DE_L_ACCUEIL = 6;
+// Les clubs les plus suivis en France, le PSG d’abord (l’ordre de contenu/suivre.json) : un fan cherche le sien avant tout. Le prochain
+// match des deux premiers qui jouent ouvre les affiches ; si aucun d’eux ne joue de la semaine, quelle que soit sa date.
+const lire = (nom) => JSON.parse(readFileSync(new URL(`./contenu/${nom}`, import.meta.url), 'utf8'));
+const SUIVIS = Object.keys(lire('suivre.json').clubs).filter((cle) => !cle.startsWith('_'));
+const NOMS = lire('clubs.json');
+const joue = (m, cle) => m.domicile.cle === cle || m.exterieur.cle === cle;
+export const AFFICHES_DES_CLUBS_SUIVIS = 2;
 // La taille du dessin des insignes (px) : celle de la liste de l’appli ; le sous-bock les imprime à sa taille.
 export const TAILLE_DES_INSIGNES = 30;
 
@@ -153,66 +160,93 @@ const semaine = ({ donnees, t, maintenant }) => {
 };
 
 // Les affiches de la semaine (deux-encres.mjs) : de vrais matchs, chacun son affiche imprimée aux couleurs de ses deux clubs, et
-// son jour dessous ; tout entière, elle mène à la page du match. Les autres matchs du jour de la ligne d’abord (un grand samedi se
-// voit entier), puis ceux de la semaine ; le premier match de chaque coup d’envoi avant le second (quatre matchs à 16:00 ne prennent
-// pas toute la place) ; rangés dans l’ordre de la semaine. Les disques gardent la distance d’une semaine (j7) : la page n’a pas à être
-// réécrite chaque jour pour eux. Un nom dit le match ; le jour et l’heure se lisent en toutes lettres à côté.
-const affiches = ({ donnees, montres, maintenant }) => {
+// son jour dessous ; tout entière, elle mène à la page du match. Le match de deux clubs suivis d’abord ; puis les autres
+// matchs du jour de la ligne (un grand samedi se voit entier), puis ceux de la semaine ; le premier match de chaque coup d’envoi avant
+// le second (quatre matchs à 16:00 ne prennent pas toute la place) ; rangés dans l’ordre de la semaine. Les disques gardent la distance
+// d’une semaine (j7) : la page n’a pas à être réécrite chaque jour pour eux. Un nom dit le match ; le jour et l’heure se lisent en toutes
+// lettres à côté.
+const laSuite = ({ donnees, montres, maintenant }) => {
   const fin = Date.parse(`${jourDeParis(maintenant + (SEMAINE_EN_JOURS - 1) * 86_400_000)}T23:59:59Z`);
+  const tous = donnees.matchs.filter((m) => m.debut > maintenant && aVenir(m, maintenant) && !montres.includes(m)).sort(dansLOrdre);
+  const deLaSemaine = tous.filter((m) => m.debut <= fin);
+  // Un club suivi joue-t-il d’ici là ? Le match de la ligne compte aussi, s’il est de la semaine.
+  const cetteSemaine = [...montres.filter((m) => m.debut <= fin), ...deLaSemaine].some((m) => SUIVIS.some((cle) => joue(m, cle)));
+  const leurs = SUIVIS.map((cle) => (cetteSemaine ? deLaSemaine : tous).find((m) => joue(m, cle))).filter(Boolean);
+  const devant = [...new Set(leurs)].slice(0, AFFICHES_DES_CLUBS_SUIVIS).sort(dansLOrdre);
+  return { cetteSemaine, devant, deLaSemaine: deLaSemaine.filter((m) => !devant.includes(m)) };
+};
+const affiches = ({ donnees, montres, maintenant }) => {
+  const { devant, deLaSemaine } = laSuite({ donnees, montres, maintenant });
   const plusTard = (m) => Number(jourDeParis(m.debut) !== jourDeParis(montres[0].debut));
-  const matchs = donnees.matchs.filter((m) => m.debut > maintenant && m.debut <= fin && aVenir(m, maintenant) && !montres.includes(m))
-    .sort(dansLOrdre).map((m, i, tous) => ({ m, rang: tous.slice(0, i).filter((x) => x.debut === m.debut).length }))
-    .sort((a, b) => plusTard(a.m) - plusTard(b.m) || a.rang - b.rang).slice(0, AFFICHES_DE_L_ACCUEIL).map(({ m }) => m).sort(dansLOrdre);
+  const matchs = [...devant, ...deLaSemaine.map((m, i, tous) => ({ m, rang: tous.slice(0, i).filter((x) => x.debut === m.debut).length }))
+    .sort((a, b) => plusTard(a.m) - plusTard(b.m) || a.rang - b.rang).slice(0, AFFICHES_DE_L_ACCUEIL - devant.length).map(({ m }) => m).sort(dansLOrdre)];
   if (!matchs.length) return '';
   const court = (m) => capitale(new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'short', day: 'numeric', month: 'short' }).format(m.debut));
   const html = matchs.map((m) => `<li><a class="affiche" href="${cheminDuMatch(m)}">${afficheDuMatch(m, { jours: null, classe: 'belle--petite' })}<span class="visuellement-cache">, ${jourEnLettres(m.debut)} à ${heureDeParis(m.debut)}</span><span class="affiche__jour" aria-hidden="true">${e(court(m))}</span></a></li>`).join('\n');
   return `${plancheDesTrames(html)}
-<ul class="affiches j7" aria-label="Les prochains matchs de la semaine">
+<ul class="affiches j7" aria-label="Les prochains matchs">
 ${html}
 </ul>
 `;
 };
 
+// « La Ligue 1 revient samedi 2 janvier. », quand aucun club suivi ne joue de la semaine, et seulement si les données le prouvent : son
+// premier match à venir (l’heure confirmée ou non) est à plus de sept jours.
+const retourDeLaLigue1 = ({ donnees, montres, maintenant, t }) => {
+  if (laSuite({ donnees, montres, maintenant }).cetteSemaine) return '';
+  const premier = donnees.matchs.filter((m) => m.competition === 'Ligue 1' && !m.statut && m.debut + DUREE_MATCH_MS > maintenant).sort(dansLOrdre)[0];
+  return premier && joursEntre(maintenant, premier.debut) > SEMAINE_EN_JOURS ? `\n<p class="ligne__ligue1">${e(remplir(t.ligue1, { jour: jourEnLettres(premier.debut) }))}</p>` : '';
+};
+
+// « Ton club » : les clubs suivis en grand, chacun vers sa page ; au téléphone, la rangée défile de côté. Le dessin est celui du pied (24 px,
+// sur fond de nuit), à une autre taille : mot pour mot le même, il ne pèse presque rien ; ses identifiants ont leur préfixe.
+const tonClub = (t) => {
+  const disque = (cle) => insigne({ cle }, { taille: 24, fond: 'night' }).replace(/ id="([^"]+)"/g, ' id="club-$1"').replace(/url\(#([^)]+)\)/g, 'url(#club-$1)');
+  return `<nav class="clubs" aria-labelledby="t-club">
+<p id="t-club">${e(t.tonClub)}</p>
+<ul>
+${SUIVIS.map((cle) => `<li><a class="clubs__un" href="/matchs/club/${cle}/">${disque(cle)}${e(NOMS[cle]?.court ?? cle)}</a></li>`).join('\n')}
+</ul>
+</nav>`;
+};
+
 // Le bloc entier, pour l’instant « maintenant » : une ligne vraie sur le prochain coup d’envoi (il est imprimé en grand sur le
-// sous-bock, juste au-dessus : la ligne porte son lien, et ce qu’il en est des bars), la porte du bar, les affiches des matchs
+// sous-bock, juste au-dessus : la ligne porte son lien, et ce qu’il en est des bars), les affiches des matchs
 // suivants, puis la semaine. Sans script, tout y est vrai à toute heure : le jour en toutes lettres, l’heure ; accueil.js lit
 // data-coup-d-envoi et data-fin pour dire « Ce soir », « Demain », « Commencé à », et la question du haut suit le même jour.
 export const blocDeLaSemaine = ({ donnees, textes, maintenant }) => {
   const t = textes.accueil;
   const duJour = matchsDeLAccueil(donnees, maintenant);
   const sem = semaine({ donnees, t, maintenant });
-  const porte = (lien) => `${e(t.porte)} <a class="ligne__porte" href="/pour-les-bars.html">${e(lien)}</a>`;
   if (!duJour.length) {
     return insecables(`<div class="ligne" data-ligne data-jour="${jourDeParis(maintenant)}">
 <p class="ligne__match">${e(t.rien)}</p>
-<p class="ligne__bars">${porte(t.porteSans)}</p>
 </div>
-${sem}`);
+${sem}${sem ? '\n' : ''}${tonClub(t)}`);
   }
   const premier = duJour[0];
   const dernier = duJour[duJour.length - 1];
   const avecBars = duJour.filter((m) => m.soirees.length > 0).length;
   const heure = heureDeParis(premier.debut);
-  const seul = duJour.length === 1;
-  // Un seul match ce jour-là : la phrase parle de lui, au singulier.
-  const [unBar, sansBar] = seul ? [premier.soirees.length > 1 ? t.barsSeulPlusieurs : t.barsSeul, t.aucunBarUn] : [t.barsUn, t.aucunBar];
-  const bars = avecBars ? remplir(avecBars > 1 ? t.barsPlusieurs : unBar, { n: avecBars, bars: lesBars(premier) }) : sansBar;
-  const lien = avecBars ? t.porteAussi : seul ? t.porteUn : t.portePlusieurs;
+  // Un seul match ce jour-là : la phrase parle de lui, au singulier. Sans bar, elle répond à « Ici. » : le premier s’affiche ici.
+  const unBar = duJour.length > 1 ? t.barsUn : premier.soirees.length > 1 ? t.barsSeulPlusieurs : t.barsSeul;
+  const bars = avecBars ? remplir(avecBars > 1 ? t.barsPlusieurs : unBar, { n: avecBars, bars: lesBars(premier) }) : t.aucunBar;
   const nombre = accorder(duJour.length, 'match');
   const dit = `Prochain coup d’envoi : ${jourEnLettres(premier.debut)} à ${heure}, heure de Paris. ${capitale(nombre)} ce jour-là.`;
   const p = planche([premier.domicile, premier.exterieur]);
   const disques = [premier.domicile, premier.exterieur].map((club) => p.id(club));
-  // Un grand soir (plus de matchs que MATCHS_DE_L_ACCUEIL) : la ligne mène aussi à tous ceux du soir, ou de la semaine.
+  // Un grand soir (plus de matchs que MATCHS_DE_L_ACCUEIL) : la ligne mène aussi à tous ceux du soir (« du jour » quand ils commencent
+  // l’après-midi, comme le titre de « Ce soir »), ou de la semaine.
   const aujourdhui = jourDeParis(maintenant) === jourDeParis(premier.debut);
-  const suite = duJour.length > MATCHS_DE_L_ACCUEIL ? `<p class="soir__suite"><a class="lien-trait" href="${aujourdhui ? '/ce-soir/' : '/matchs/'}">${e(aujourdhui ? t.tous : t.tousSemaine)}</a></p>\n` : '';
+  const suite = duJour.length > MATCHS_DE_L_ACCUEIL ? `\n<p class="soir__suite"><a class="lien-trait" href="${aujourdhui ? '/ce-soir/' : '/matchs/'}">${e(!aujourdhui ? t.tousSemaine : Number(heure.slice(0, 2)) < 17 ? t.tousDuJour : t.tous)}</a></p>` : '';
   return insecables(`${p.html}
 ${halos(premier)}
 <div class="ligne" data-ligne data-jour="${jourDeParis(maintenant)}" data-coup-d-envoi="${isoDeParis(premier.debut)}" data-fin="${isoDeParis(dernier.debut + DUREE_MATCH_MS)}"${tourDuSousBock(premier)}${disques.every(Boolean) ? ` data-disques="${e(disques.join(' '))}"` : ''}>
 <p class="visuellement-cache" data-dit>${e(dit)}</p>
 <p class="ligne__match"><a class="match" href="${cheminDuMatch(premier)}"><span class="match__nom">${nomEntier(nomDe(premier))}</span> · <span class="match__quand"><time class="match__heure" datetime="${isoDeParis(premier.debut)}">${heure}</time>, <span data-quand>${e(jourEnLettres(premier.debut))}</span></span></a></p>
-<p class="ligne__bars" data-soir-phrase>${e(bars)} ${porte(lien)}</p>
+<p class="ligne__bars" data-soir-phrase>${e(bars)}</p>${suite}${retourDeLaLigue1({ donnees, montres: [premier], maintenant, t })}
 </div>
-${affiches({ donnees, montres: [premier], maintenant })}${suite}${sem}`);
+${affiches({ donnees, montres: [premier], maintenant })}${sem}${sem ? '\n' : ''}${tonClub(t)}`);
 };
 
 // Ce que le bloc ne fait jamais : un style en ligne ou un script qui s’exécute (la politique de sécurité de l’accueil les

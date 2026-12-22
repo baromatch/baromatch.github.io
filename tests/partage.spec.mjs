@@ -370,12 +370,13 @@ test.describe('les affiches', () => {
         exiger(Math.abs((m.gauche + m.droite) / 2 - 600) < 3, `« ${m.texte} » n’est pas sur l’axe de l’heure`);
       }
       // Un nom tient sur l’encre de son club ; un long nom déborde dans la nuit, à 30 px au moins de l’heure ; jamais sur le
-      // carton, jamais chez l’autre. À 300 px de large : 16 px au moins ; les petites lignes, 7,5.
+      // carton, jamais chez l’autre. À 300 px de large : 16 px au moins (15 à côté de « reporté », plus large qu’une heure, pour les deux
+      // plus longs noms, depuis que les lettres ont leur fil d’air) ; les petites lignes, 7,5.
       for (const m of noms) {
         const chezLui = m.droite < 600 ? 'domicile' : 'exterieur';
         exiger([chezLui, `${chezLui},nuit`].includes(m.zones.join()), `« ${m.texte} » sur ${m.zones}`);
         exiger((chezLui === 'domicile' ? Math.min(...milieu.map((h) => h.gauche)) - m.droite : m.gauche - Math.max(...milieu.map((h) => h.droite))) >= 30, `« ${m.texte} » touche l’heure`);
-        exiger(m.taille / 4 >= 16, `« ${m.texte} » : ${m.taille / 4} px`);
+        exiger(m.taille / 4 >= (uneHeure ? 16 : 15), `« ${m.texte} » : ${m.taille / 4} px`);
       }
       for (const m of [...jour, ...bars]) exiger(m.taille / 4 >= 7.5, `« ${m.texte} » : ${m.taille / 4} px`);
       if (bars.length) exiger(Math.min(...noms.filter((m) => m.droite > 600).map((m) => m.haut)) - bars.at(-1).bas >= 24, 'le nom est collé aux bars');
@@ -540,7 +541,7 @@ test.describe('les affiches', () => {
     expect(plusieurs.cartons.map((c) => [c.grand, `${c.domicile.court} – ${c.exterieur.court}`])).toEqual(plusieurs.programme.map((m) => [m.heure, m.nom]));
     expect(plusieurs.programme.map((m) => m.heure)).toEqual(plusieurs.programme.map((m) => m.heure).sort());
     const deux = (await pageDuJour('2026-12-21T15:30:00Z', { source: `scenario:${SEMAINE_REELLE}`, avec: chargerLeContenu(racine) })).carte;
-    expect(deux).toMatchObject({ plaque: 'deux', titre: ['Lundi', '21 décembre'], programme: [{ heure: '21:00', nom: 'Athletic Club – Betis' }, { heure: '21:00', nom: 'Chelsea – Aston Villa' }] });
+    expect(deux).toMatchObject({ plaque: 'deux', titre: ['Lundi', '21 décembre'], programme: [{ heure: '21:00', nom: 'Athletic Bilbao – Betis' }, { heure: '21:00', nom: 'Chelsea – Aston Villa' }] });
     expect(deux.reste).toBeUndefined();
     // Aucun ce jour-là : le jour, qu’il n’y en a pas, et le sous-bock de la marque.
     expect((await pageDuJour('2026-10-15T19:44:29Z', { source: `capture:${CAPTURE}`, avec: chargerLeContenu(racine) })).carte)

@@ -14,6 +14,7 @@ import { sansInsignes } from './outils/insignes.mjs';
 import { CAPTURE, MAINTENANT_DE_LA_CAPTURE, MAINTENANT_DU_SCENARIO, SCENARIO, contenuDuScenario } from './outils/site-genere.mjs';
 import { chargerLeContenu } from '../generateur/contenu.mjs';
 import { texteVisible } from '../generateur/controle.mjs';
+import { rangerLesClubs } from '../generateur/disque.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
 import { CHEMIN_DU_GUIDE, TEXTES_SUIVRE, cheminDeLaCompetition, cheminDuClub, momentDesMatchs } from '../generateur/suivre.mjs';
 
@@ -26,9 +27,17 @@ const lu = (html) => texteVisible(`<body>${html}`).replace(/\u00A0/g, ' ');
 const h1De = (p) => lu(p.contenu.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1]);
 // Un chapitre de la feuille, par l’identifiant de son titre.
 const chapitre = (p, id) => p.contenu.match(new RegExp(`<section class="chap[^"]*" aria-labelledby="${id}">[\\s\\S]*?</section>`))?.[0];
-// Les lignes de matchs de la page, dans son ordre : leur nom et l’adresse de leur page.
-const lignesDe = (p) => [...chapitre(p, 'titre-matchs').matchAll(/<li[^>]*>(<(a|span) class="rang[^"]* regarder-matchs__match"(?: href="([^"]+)")?>[\s\S]*?)<\/li>/g)]
-  .map((m) => ({ nom: lu(m[1].match(/<span class="regarder-matchs__nom">([\s\S]*?)<\/span>/)[1]), url: m[3] ?? null, html: m[0] }));
+// Le nom d’un match, tel qu’il se lit : dans sa ligne, ou sur son affiche (un nom de chaque côté, sur une ou deux lignes).
+const nomDuMatch = (html) => {
+  const ligne = html.match(/<span class="regarder-matchs__nom">([\s\S]*?)<\/span>/);
+  if (ligne) return lu(ligne[1]);
+  const [, domicile, exterieur] = html.match(/<span class="nom nom--a [^"]*">([\s\S]*?)<\/span><span class="visuellement-cache"> – <\/span><span class="nom nom--b [^"]*">([\s\S]*?)<\/span><\/span><\/span>/);
+  return `${lu(domicile)} – ${lu(exterieur)}`;
+};
+// Les matchs que la page montre, dans son ordre : une ligne du programme (un club, et les jours suivants d’une compétition) ou une
+// affiche (la journée qui vient d’une compétition) ; leur nom, l’adresse de leur page, et leur HTML.
+const lignesDe = (p) => ['titre-matchs', 'titre-jours'].flatMap((id) => [...(chapitre(p, id) ?? '').matchAll(/<li[^>]*>(<(?:a|span) class="(?:rang|affiches__match)[^"]* regarder-matchs__match"(?: href="([^"]+)")?>[\s\S]*?)<\/li>/g)])
+  .map((m) => ({ nom: nomDuMatch(m[1]), url: m[2] ?? null, html: m[0], affiche: m[1].includes('class="affiches__match') }));
 const robotsDe = (p) => p.contenu.match(/<meta name="robots" content="([^"]*)">/)[1];
 const corps = (p) => texteVisible(`<body>${p.contenu.split('<main')[1].split('</main>')[0]}`);
 const blocs = (p) => [...p.contenu.matchAll(/<script type="application\/ld\+json">([^<]*)<\/script>/g)].flatMap((m) => JSON.parse(m[1])['@graph']);
@@ -91,7 +100,7 @@ test('les données structurées listent chaque match que la page montre, dans so
   for (const site of [scenario, capture]) {
     for (const p of site.pages.filter((q) => /^\/matchs\/(?:club|competition)\/[^/]+\/$/.test(q.chemin))) {
       const lignes = lignesDe(p);
-      expect(lignes.length, p.chemin).toBe((chapitre(p, 'titre-matchs').match(/<li\b/g) ?? []).length);
+      expect(lignes.length, p.chemin).toBe((`${chapitre(p, 'titre-matchs')}${chapitre(p, 'titre-jours') ?? ''}`.match(/<li\b/g) ?? []).length);
       const listes = blocs(p).filter((n) => n['@type'] === 'ItemList' && n.name.startsWith('Les prochains matchs'));
       if (!lignes.length) { expect(listes, p.chemin).toEqual([]); continue; }
       expect(listes, p.chemin).toHaveLength(1);
@@ -258,12 +267,87 @@ test('le maillage : la semaine et chaque page de match y mènent, le guide aussi
   expect(sansInsignes(clubs)).toContain('<li><a href="/matchs/club/psg/"><b>PSG</b> <small>3 matchs</small></a></li>');
   expect(clubs).toMatch(/<a href="\/matchs\/club\/psg\/"><svg class="insigne" /);
   expect(competition.contenu.match(/<ul class="etal__clubs"[\s\S]*?<\/ul>/)[0]).toMatch(/<a class="jeton" href="\/matchs\/club\/psg\/"><svg class="insigne" /);
-  // Les matchs sont groupés par jour : un titre par jour, son chiffre en grand, l’heure seule sur chaque ligne, sans « Ligue 1 » ;
-  // aucune phrase ne redit les heures.
-  const section = chapitre(competition, 'titre-matchs');
-  const jours = [...section.matchAll(/<h3 class="regarder-jour date">([\s\S]*?)<\/h3>/g)].map((m) => lu(m[1]));
+  // Les matchs sont groupés par jour : un titre par jour, son chiffre en grand, sans « Ligue 1 » sur chacun ; aucune phrase ne redit
+  // les heures.
+  const jours = [...`${chapitre(competition, 'titre-matchs')}${chapitre(competition, 'titre-jours') ?? ''}`.matchAll(/<h3 class="regarder-jour date">([\s\S]*?)<\/h3>/g)].map((m) => lu(m[1]));
   expect(jours.length).toBeGreaterThan(1);
   for (const jour of jours) expect(jour).toMatch(/^[A-Z][a-z]+ \d+(?: er)? \p{L}+$/u);
   for (const { html } of lignesDe(competition)) expect(lu(html)).not.toContain('Ligue 1');
   for (const p of [competition, pageDe(scenario, '/matchs/club/psg/')]) expect(p.contenu, p.chemin).not.toContain('Les coups d’envoi de ces matchs');
+});
+
+test('la journée qui vient d’une compétition est un mur d’affiches, une par match, chacune vers la page du sien ; les jours suivants, des plis', () => {
+  const page = pageDe(capture, '/matchs/competition/ligue-1/');
+  const lignes = lignesDe(page);
+  const affiches = lignes.filter((l) => l.affiche);
+  // Toute la première journée (neuf matchs, du vendredi au dimanche), dans l’ordre des coups d’envoi, avant la première ligne ; puis
+  // les plis.
+  expect(affiches.length).toBe(9);
+  expect(lignes.findIndex((l) => !l.affiche)).toBe(affiches.length);
+  expect(chapitre(page, 'titre-jours')).toMatch(/<h2 id="titre-jours">Les jours suivants<\/h2>\n<details class="pli">/);
+  expect(chapitre(page, 'titre-matchs')).not.toContain('<details');
+  // Fermé, un pli montre qui joue : les deux disques de chacun de ses matchs, muets pour un lecteur d’écran (leurs noms sont dedans).
+  const plis = chapitre(page, 'titre-jours').split('<details class="pli">').slice(1);
+  expect(plis.length).toBeGreaterThan(1);
+  for (const pli of plis) {
+    const [, resume, lignesDuPli] = pli.match(/^<summary>([\s\S]*?)<\/summary>([\s\S]*)$/);
+    const nombre = Number(lu(resume).match(/ (\d+) matchs?$/)[1]);
+    expect(resume.match(/<span class="pli__qui" aria-hidden="true">([\s\S]*)<\/span>$/)[1].match(/<svg class="insignes"/g), lu(resume)).toHaveLength(nombre);
+    expect(lignesDuPli.match(/regarder-matchs__match/g), lu(resume)).toHaveLength(nombre);
+  }
+  for (const { html, nom, url } of affiches) {
+    // L’heure se lit pour un lecteur d’écran, avant les deux noms, une fois ; l’affiche elle-même la dessine.
+    expect(lu(html), nom).toMatch(new RegExp(`^(?:\\d\\d:\\d\\d|heure à confirmer) ${nom}(?: \\d+ bars?)?$`));
+    expect(html, nom).toMatch(/<span class="tirage" aria-hidden="true">/);
+    if (url) expect(capture.pages.some((p) => p.chemin === url), url).toBe(true);
+  }
+  expect(affiches.some((l) => l.url)).toBe(true);
+  // La feuille des affiches et leurs trames : une fois.
+  expect(page.contenu.match(/<link rel="stylesheet" href="\/deux-encres\.css">/g)).toHaveLength(1);
+  // Avec de vrais bars : leur nombre sous l’affiche ; un match sans bar ne le répète pas (la page le dit une fois).
+  const avecBars = lignesDe(pageDe(scenario, '/matchs/competition/ligue-1/')).filter((l) => l.affiche);
+  expect(avecBars.map((l) => lu(l.html)).some((t) => /\d+ bars?$/.test(t))).toBe(true);
+  for (const l of avecBars) expect(lu(l.html)).not.toContain('Pas encore de bar');
+});
+
+// Le samedi 17 octobre à 19:00, la journée est entamée : un match joué la veille, un commencé à 17:15, sept à venir. Le mur garde ce qu’il
+// en reste, et ne va pas chercher un match de la semaine d’après.
+test('au milieu d’une journée, le mur s’arrête au week-end ; ce qui se joue est au-dessus, ce qui est joué n’y est plus', async () => {
+  const samedi = await construireEnMemoire({ source: `capture:${CAPTURE}`, maintenant: Date.parse('2026-10-17T17:00:00Z'), racine, contenu: chargerLeContenu(racine) });
+  const page = pageDe(samedi, '/matchs/competition/ligue-1/');
+  const lAvantVeille = lignesDe(pageDe(capture, '/matchs/competition/ligue-1/')).filter((l) => l.affiche).map((l) => l.nom);
+  expect(lAvantVeille.slice(0, 2)).toEqual(['Le Mans – Toulouse', 'Strasbourg – PSG']);
+  const jours = [...chapitre(page, 'titre-matchs').matchAll(/<h3 class="regarder-jour date">([\s\S]*?)<\/h3>/g)].map((m) => lu(m[1]));
+  expect(jours).toEqual(['Samedi 17 octobre', 'Dimanche 18 octobre']);
+  expect(lignesDe(page).filter((l) => l.affiche).map((l) => l.nom)).toEqual(lAvantVeille.slice(2));
+  const commences = chapitre(page, 'titre-commence');
+  expect(lu(commences)).toBe('Déjà commencé Samedi 17 octobre 17:15 Strasbourg – PSG Commencé à 17:15');
+  expect(commences.match(/belle--eclipse/g)).toHaveLength(1);
+  expect(lu(chapitre(page, 'titre-matchs'))).not.toContain('Commencé');
+  expect(corps(page)).not.toContain('Le Mans – Toulouse');
+});
+
+test('la table d’une compétition : l’affiche au milieu, chaque club une fois autour, ceux du match à ses côtés, de deux à trente-six clubs', () => {
+  for (let n = 2; n <= 40; n += 1) {
+    const { c, h, rangs, premier, depart } = rangerLesClubs(n);
+    const l = { 4: 2, 6: 2, 7: 3, 9: 3 }[c];
+    // Assez de places, et jamais un rang vide : le rang du fond a au moins un disque, au milieu de la table.
+    expect(rangs * c - l * h, `${n} clubs`).toBeGreaterThanOrEqual(n);
+    if (rangs > h) {
+      expect(premier, `${n} clubs`).toBe(n - (c - l) * h - (rangs - h - 1) * c);
+      expect(premier, `${n} clubs`).toBeGreaterThan(0);
+      expect(premier, `${n} clubs`).toBeLessThanOrEqual(c);
+      expect(2 * (depart - 1) + 2 * premier, `${n} clubs : le rang du fond est centré`).toBe(2 * c);
+    }
+  }
+  // Les dix-huit clubs de la Ligue 1 font une couronne pleine : quatre rangs, aucune place vide.
+  expect(rangerLesClubs(18)).toMatchObject({ c: 6, h: 3, rangs: 4, premier: 6, depart: 1 });
+  const page = pageDe(capture, '/matchs/competition/ligue-1/');
+  const table = page.contenu.match(/<ul class="etal__clubs"[\s\S]*?<\/ul>/)[0];
+  const jetons = [...table.matchAll(/<li(?: class="([^"]*)")?><a class="jeton" href="\/matchs\/club\/([a-z0-9-]+)\/">([\s\S]*?)<\/a><\/li>/g)].map((m) => ({ place: m[1] ?? '', cle: m[2] }));
+  expect(jetons).toHaveLength(table.match(/<li\b/g).length);
+  expect(new Set(jetons.map((x) => x.cle)).size).toBe(jetons.length);
+  const [premierMatch] = lignesDe(page);
+  expect(jetons.slice(0, 2).map((x) => x.place)).toEqual(['etal__a', 'etal__b']);
+  expect(nomDuMatch(page.contenu.match(/<div class="etal__envoi[\s\S]*?<\/div>/)[0])).toBe(premierMatch.nom);
 });

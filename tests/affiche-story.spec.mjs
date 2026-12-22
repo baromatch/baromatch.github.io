@@ -410,11 +410,11 @@ test('la page des bars mène à la story, une fois, vers l’ancre de la page de
   expect(html.split('href="/matchs/affiche/#story"')).toHaveLength(2);
   expect(html).not.toContain('marche__story');
   // Dans le kit, avant « Pour démarrer » et les questions (deuxième passage, 21 décembre 2026) ; avant le formulaire,
-  // l’affiche à imprimer a un lien, sa pièce du kit (tests/affiche.spec.mjs).
+  // l’affiche à imprimer a deux liens, sous le bouton ambre et dans le kit (tests/affiche.spec.mjs).
   expect(html.indexOf('id="titre-kit"')).toBeLessThan(html.indexOf(lien));
   expect(html.indexOf(lien)).toBeLessThan(html.indexOf('id="titre-marche"'));
   expect(html.indexOf('id="titre-marche"')).toBeLessThan(html.indexOf('aria-labelledby="titre-questions"'));
-  expect(html.slice(0, html.indexOf('id="proposer"')).split('href="/matchs/affiche/"')).toHaveLength(2);
+  expect(html.slice(0, html.indexOf('id="proposer"')).split('href="/matchs/affiche/"')).toHaveLength(3);
   expect(Buffer.byteLength(html)).toBeLessThan(73_000);
   // L’adresse de la page des bars ne bouge pas : son canonique est toujours le sien.
   expect(html).toContain('<link rel="canonical" href="https://baromatch.fr/pour-les-bars.html">');

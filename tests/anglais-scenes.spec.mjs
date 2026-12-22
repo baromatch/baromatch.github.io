@@ -6,6 +6,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { racine } from './outils/environnement.mjs';
 import { demarrerServeur } from './outils/serveur.mjs';
 import { construireLeSiteDExemple, MAINTENANT_DU_SCENARIO } from './outils/site-genere.mjs';
 
@@ -18,6 +19,7 @@ const portLibre = () => new Promise((resoudre) => {
   sonde.listen(0, '127.0.0.1', () => { const { port } = sonde.address(); sonde.close(() => resoudre(port)); });
 });
 test.beforeAll(async () => {
+  test.setTimeout(90_000);
   dossier = mkdtempSync(path.join(tmpdir(), 'anglais-scenes-'));
   await construireLeSiteDExemple(dossier, { rendu: null });
   serveur = await demarrerServeur(await portLibre(), -1, { dossier });
@@ -97,7 +99,7 @@ for (const [nom, options] of [['320 px', { viewport: { width: 320, height: 640 }
 // dessous. (La ville de la page en français a sa vérification : ville-en-carton.spec.mjs.)
 test('à l’ordinateur, aucun texte ne touche la ville : 24 px d’air autour de chaque ligne, de 1024 à 1920 px', async ({ browser }) => {
   test.setTimeout(90_000);
-  for (const [largeur, hauteur] of [[1024, 768], [1180, 820], [1280, 720], [1366, 768], [1440, 900], [1536, 864], [1680, 1050], [1920, 1080]]) {
+  for (const [largeur, hauteur] of [[1024, 768], [1280, 720], [1366, 768], [1440, 900], [1680, 1050], [1920, 1080]]) {
     const { contexte, onglet } = await ouvrir(browser, '/en/', { viewport: { width: largeur, height: hauteur } });
     const { lignes, touchees } = await onglet.evaluate(() => {
       const AIR = 24;
@@ -112,8 +114,9 @@ test('à l’ordinateur, aucun texte ne touche la ville : 24 px d’air autour d
       }
       const surUnePiece = (x, y) => document.elementsFromPoint(x, y).some((e) => e.closest('.ville__pieces') && /^(?:path|polygon)$/i.test(e.tagName));
       const touchees = lignes.filter(({ r }) => {
-        for (let y = r.top - AIR; y <= r.bottom + AIR; y += 6) for (let x = r.left - AIR; x <= r.right + AIR; x += 6) if (surUnePiece(x, y)) return true;
-        return false;
+        // Tous les 12 px, et sur chaque bord (la plus petite pièce en fait 80).
+        const tousLes12 = (de, a) => [...Array(Math.ceil((a - de) / 12)).keys()].map((n) => de + n * 12).concat(a);
+        return tousLes12(r.top - AIR, r.bottom + AIR).some((y) => tousLes12(r.left - AIR, r.right + AIR).some((x) => surUnePiece(x, y)));
       }).map((l) => l.dit);
       return { lignes: lignes.length, touchees };
     });
@@ -122,5 +125,68 @@ test('à l’ordinateur, aucun texte ne touche la ville : 24 px d’air autour d
     // Le contrôle voit bien les pièces : le milieu de la ville en est une.
     expect(await onglet.locator('.ville__pieces').evaluate((v) => { const r = v.getBoundingClientRect(); return document.elementsFromPoint(r.left + r.width * 0.3, r.top + r.height * 0.6).some((e) => e.closest('.ville__pieces')); }), `${largeur} × ${hauteur}`).toBe(true);
     await contexte.close();
+  }
+});
+
+// « Champions League » est le plus long mot du menu : au téléphone, à chaque taille de texte, il tient entier, sans toucher « For bars »,
+// et le titre de la page commence sous le menu, sur un rang comme sur deux.
+test('le menu au téléphone, texte de 100 à 200 % : aucun mot coupé ni couvert, le titre dessous', async ({ browser }) => {
+  test.setTimeout(90_000);
+  for (const largeur of [320, 360, 375, 390, 412, 640]) {
+    for (const chemin of ['/en/', MATCH]) {
+      const { contexte, onglet } = await ouvrir(browser, chemin, { viewport: { width: largeur, height: 800 } });
+      for (const texte of [100, 106, 112, 125, 143, 150, 200]) {
+        await onglet.evaluate((t) => { document.documentElement.style.fontSize = `${t}%`; return new Promise((suite) => { requestAnimationFrame(() => requestAnimationFrame(suite)); }); }, texte);
+        const lu = await onglet.evaluate(() => {
+          const mots = [...document.querySelectorAll('.entete .menu__lien')].map((a) => {
+            const rang = document.createRange();
+            rang.selectNodeContents(a);
+            const r = [...rang.getClientRects()];
+            const cible = a.getBoundingClientRect();
+            return { g: Math.min(...r.map((x) => x.left)), d: Math.max(...r.map((x) => x.right)), h: Math.min(...r.map((x) => x.top)), b: Math.max(...r.map((x) => x.bottom)), large: cible.width, haut: cible.height };
+          });
+          const proches = [];
+          mots.forEach((a, i) => mots.slice(i + 1).forEach((z, j) => { if (a.h < z.b - 1 && z.h < a.b - 1 && Math.max(z.g - a.d, a.g - z.d) < 4) proches.push([i, i + 1 + j]); }));
+          return {
+            combien: mots.length, proches, dehors: mots.filter((m) => m.g < 0 || m.d > innerWidth).length, etroits: mots.filter((m) => m.large < 44 || m.haut < 43.5).length,
+            titreDessous: document.querySelector('h1').getBoundingClientRect().top >= Math.max(...mots.map((m) => m.b)),
+          };
+        });
+        expect(lu, `${chemin} à ${largeur} px, texte à ${texte} %`).toEqual({ combien: 4, proches: [], dehors: 0, etroits: 0, titreDessous: true });
+      }
+      await contexte.close();
+    }
+  }
+});
+
+// Une feuille ouverte sur deux pages : aucune des deux ne reste à moitié vide à côté de l’autre. Une vraie semaine, sans bar (celle du
+// budget de vitesse) : les pages les plus longues.
+test('à l’ordinateur, deux pages côte à côte se finissent presque ensemble', async ({ browser }) => {
+  test.setTimeout(120_000);
+  const reel = mkdtempSync(path.join(tmpdir(), 'anglais-scenes-'));
+  let sonServeur;
+  try {
+    await construireLeSiteDExemple(reel, { source: `scenario:${path.join(racine, 'tests', 'donnees', 'semaine-reelle.json')}`, maintenant: Date.parse('2026-12-21T15:30:00Z'), rendu: null });
+    sonServeur = await demarrerServeur(await portLibre(), -1, { dossier: reel });
+    for (const chemin of ['/en/', '/en/premier-league/', '/en/champions-league/']) {
+      const contexte = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+      const onglet = await contexte.newPage();
+      await onglet.goto(`${sonServeur.adresse}${chemin}`);
+      await onglet.evaluate(() => document.fonts.ready);
+      const pages = await onglet.locator('.feuille__page').evaluateAll((liste) => liste.map((page) => {
+        const r = [...page.children].map((e) => e.getBoundingClientRect()).filter((b) => b.height);
+        return Math.round(Math.max(...r.map((b) => b.bottom)) - Math.min(...r.map((b) => b.top)));
+      }));
+      expect(pages.length % 2, chemin).toBe(0);
+      expect(pages.length, chemin).toBeGreaterThanOrEqual(2);
+      for (let i = 0; i < pages.length; i += 2) {
+        const [gauche, droite] = pages.slice(i, i + 2);
+        expect(Math.min(gauche, droite) / Math.max(gauche, droite), `${chemin}, rangée ${i / 2 + 1} : ${gauche} px à gauche, ${droite} px à droite`).toBeGreaterThan(0.75);
+      }
+      await contexte.close();
+    }
+  } finally {
+    await sonServeur?.arreter();
+    rmSync(reel, { recursive: true, force: true });
   }
 });

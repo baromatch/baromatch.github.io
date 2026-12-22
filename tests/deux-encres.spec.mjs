@@ -126,7 +126,8 @@ const poser = async (page, affiches, feuille) => {
   await page.setContent(`<!doctype html><html lang="fr"><head><base href="${new URL(page.url()).origin}/"><meta charset="utf-8"><title>Essai</title><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/deux-encres.css"></head><body>${affiches.map((h) => `<div class="essai">${h}</div>`).join('')}</body></html>`, { waitUntil: 'load' });
   await page.evaluate((texte) => { const f = new CSSStyleSheet(); f.replaceSync(texte); document.adoptedStyleSheets = [f]; return document.fonts.ready.then(() => {}); }, feuille);
 };
-const NOMS_LONGS = [['Brighton & Hove Albion', 'Nottingham Forest'], ['Nottingham Forest', 'Brighton & Hove Albion'], ['Coventry City', 'Leeds United'], ['Borussia Mönchengladbach', 'Wolverhampton Wanderers'], ['La Saint-Pierre de Milizac', 'Voltigeurs de Châteaubriant'], ['Lens', 'PSG'], ['OL', 'Olympique Lyonnais Féminin']];
+// Les longs ; et les courts dont une lettre descend sous sa ligne, juste au-dessus de l’heure (la cédille de « Barça », « Angers »).
+const NOMS_LONGS = [['Brighton & Hove Albion', 'Nottingham Forest'], ['Nottingham Forest', 'Brighton & Hove Albion'], ['Coventry City', 'Leeds United'], ['Borussia Mönchengladbach', 'Wolverhampton Wanderers'], ['La Saint-Pierre de Milizac', 'Voltigeurs de Châteaubriant'], ['Lens', 'PSG'], ['OL', 'Olympique Lyonnais Féminin'], ['Barça', 'Bayern'], ['Angers', 'Bruges']];
 const HEURES = ['2026-12-26T12:30:00Z', '2026-12-26T19:00:00Z', '2026-12-26T10:00:00Z'];
 for (const [forme, largeur, ecran] of [['debout', 220, 1000], ['couchée', 640, 1400]]) {
   test(`un nom, même long, ne touche jamais l’heure ni l’anneau du coup d’envoi : affiche ${forme}, en français et en anglais`, async ({ page }) => {

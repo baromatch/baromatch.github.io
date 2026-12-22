@@ -21,8 +21,9 @@ export const FEUILLE_DE_LA_SEMAINE = '/semaine.css';
 // Les piles et les lignes de matchs, que « Ce soir » reprend. Les deux feuilles sont servies : leurs longs commentaires sont ici.
 // - piles.css. --c : la largeur d’un sous-bock ; --pas : ce que chacun laisse voir de celui d’en dessous, en part de sa largeur (les
 //   hauteurs de hauteurDeLaPile) ; .h12 à .h22 : la pile penche avec l’heure de ses coups d’envoi. Ceux du dessous ne montrent que leur
-//   bord : leur encre est posée sans se fondre dans le carton (vingt fusions de moins). Une heure est écrite une fois pour tous ses
-//   matchs, et lue à chacun. Texte agrandi : ce qui était côte à côte passe l’un sous l’autre (mesuré en rem, dans la place qui reste).
+//   bord : leur encre est posée sans se fondre dans le carton (vingt fusions de moins). Deux jours ne se touchent jamais : --c, et
+//   --penche (la moitié d’un centième par heure sur « La semaine »), laissent du bois entre leurs piles. L’heure est à chaque ligne ;
+//   la même que la ligne d’avant est plus claire. Texte agrandi : ce qui était côte à côte passe l’un sous l’autre (mesuré en rem).
 // - semaine.css. --pris : ce que prennent l’en-tête (--tete), le titre, les noms des jours, la phrase, le bouton et le bord de la feuille ;
 //   les piles ont le reste (--c), pour que la scène tienne dans un écran de téléphone quel que soit le programme.
 export const FEUILLE_DES_PILES = '/piles.css';
@@ -107,8 +108,8 @@ ${jours.map(({ jour, matchs }, i) => pile({ jour, matchs, adresse: adresseDe(jou
 
 // ---------- Le programme ----------
 
-// Les lignes d’un jour : l’heure en grand, écrite une fois pour tous ses matchs (elle est lue à chacun). Un nom qui passe à la ligne se
-// coupe après le tiret, jamais devant ; un nom court (« Man City ») ne se coupe pas du tout.
+// Les lignes d’un jour : l’heure en grand, à chaque ligne ; la même que la ligne d’avant est plus claire (.meme-heure). Un nom qui passe
+// à la ligne se coupe après le tiret, jamais devant ; un nom court (« Man City ») ne se coupe pas du tout.
 const dUnBloc = (nom) => (nom.length <= 10 ? nom.replace(/ /g, '\u00a0') : nom);
 export const lignesDuJour = (matchs, ligneDe) => rangs(matchs.map((m, i) => {
   const meme = i > 0 && m.heureConfirmee && matchs[i - 1].heureConfirmee && matchs[i - 1].debut === m.debut;
@@ -126,20 +127,22 @@ export const enLarge = (section) => section.replace('<section class="regarder-se
 // La même, repliée sous son titre : elle est dans la page, un doigt l’ouvre.
 export const enPli = (section) => section.replace(/(<h2 [^>]*>[\s\S]*?<\/h2>)([\s\S]*)<\/section>$/, (_, titre, corps) => `<details class="pli pli--chap"><summary>${titre}</summary>${corps}</details>\n</section>`);
 
-// Le titre d’un jour : son chiffre en très grand, le nom du jour et le mois à côté. avant : « Ce soir », « Aujourd’hui ».
-const chiffre = (jour) => (Number(jour.slice(8)) === 1 ? '1<small>er</small>' : String(Number(jour.slice(8))));
+// Le titre d’un jour, dans l’ordre où on le dit : « Ce soir », en très grand, puis « lundi 21 décembre » ; « Mardi », puis « 22 décembre ».
+// avant : « Ce soir », « Aujourd’hui ».
+const MOT_LONG = 8;
 export const titreDuJour = (jour, { id, avant = '', niveau = 2 } = {}) => {
-  const nom = morceau(midiDe(jour), { weekday: 'long' });
-  return `<h${niveau} class="date__h" id="${id}"><span>${avant ? `${e(avant)}, ${e(nom)}` : e(capitale(nom))}</span> <b>${chiffre(jour)}</b> <span>${e(morceau(midiDe(jour), { month: 'long' }))}</span></h${niveau}>`;
+  const [nom, ...date] = jourEnLettres(midiDe(jour)).split(' ');
+  const [grand, petit] = avant ? [avant, [nom, ...date]] : [capitale(nom), date];
+  return `<h${niveau} class="date__h${grand.length > MOT_LONG ? ' date__h--long' : ''}" id="${id}"><b>${e(grand)}</b> <span>${e(petit.join(' '))}</span></h${niveau}>`;
 };
 
-// Un grand jour (plus de trois matchs) a son affiche : celle du premier coup d’envoi, la règle des piles. Les autres sont ses lignes.
+// Un grand jour (plus de trois matchs) a son affiche : celle du premier coup d’envoi, la règle des piles. C’est l’image du jour : sa
+// ligne dit déjà le match, elle est donc muette (un doigt peut la toucher, un lecteur d’écran et le clavier passent).
 export const MATCHS_D_UN_GRAND_JOUR = 4;
 export const premierDuGrandJour = (matchs) => (matchs.filter((m) => !m.statut).length >= MATCHS_D_UN_GRAND_JOUR ? matchs.find((m) => !m.statut) : null);
-export const afficheDuJour = (match, { jours, adresse = '', suite = '' }) => {
-  const dit = `, ${[match.heureConfirmee ? heureDeParis(match.debut) : '', match.competition].filter(Boolean).join(', ')}${suite}`;
-  const dessin = afficheDuMatch(match, { niveau: 'span', jours, classe: 'belle--petite', suite: dit });
-  return adresse ? `<a class="date__affiche" href="${adresse}">${dessin}</a>` : `<div class="date__affiche">${dessin}</div>`;
+export const afficheDuJour = (match, { jours, adresse = '' }) => {
+  const dessin = afficheDuMatch(match, { niveau: 'span', jours, classe: 'belle--petite' });
+  return adresse ? `<a class="date__affiche" href="${adresse}" tabindex="-1" aria-hidden="true">${dessin}</a>` : `<div class="date__affiche" aria-hidden="true">${dessin}</div>`;
 };
 // Les jours sans match, d’affilée, en une ligne : « Mardi 29 : pas de match. », « Du mercredi 23 au vendredi 25 : pas de match. »
 export const joursSansMatch = (jours, t) => {

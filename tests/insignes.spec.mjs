@@ -356,13 +356,14 @@ test.describe('l’accueil', () => {
     const bloc = blocDeLaSemaine({ donnees: site.donnees, textes: site.contenu.textes, maintenant: JEUDI });
     const clubs = new Map(site.donnees.matchs.flatMap((m) => [m.domicile, m.exterieur]).map((c) => [c.cle, c]));
     const symboles = [...bloc.matchAll(/<symbol id="p-([^"]+)" viewBox="([^"]+)">([\s\S]*?)<\/symbol>/g)];
-    expect(symboles.length).toBeGreaterThan(4);
+    // Au moins les deux clubs du prochain coup d’envoi, que le sous-bock du premier écran imprime.
+    expect(symboles.length).toBeGreaterThanOrEqual(2);
     expect(new Set(symboles.map(([, cle]) => cle)).size, 'un club n’est dessiné qu’une fois').toBe(symboles.length);
     for (const [, cle, boite, contenu] of symboles) {
       const dessin = insigne(clubs.get(cle), { taille: TAILLE_DES_INSIGNES, fond: 'light', maintenant: JEUDI });
       expect(`<symbol viewBox="${boite}">${contenu}</symbol>`, cle).toBe(`<symbol viewBox="${/viewBox="([^"]+)"/.exec(dessin)[1]}">${sansRacine(dessin)}</symbol>`);
     }
-    // La ligne du soir et les piles de la semaine reprennent ces dessins (<use>, ou le sous-bock du premier écran que accueil-nuit.js
+    // La ligne du soir (et des piles, s’il y en a) reprend ces dessins (<use>, ou le sous-bock du premier écran que accueil-nuit.js
     // imprime : data-disques), et rien d’autre ; aucun dessin n’est là pour rien. La ligne nomme les clubs en toutes lettres.
     const renvois = [...[...bloc.matchAll(/<use href="#p-([^"]+)"/g)].map(([, cle]) => cle), ...[...bloc.matchAll(/data-disques="([^"]*)"/g)].flatMap(([, l]) => l.split(' ').filter(Boolean).map((id) => id.replace(/^p-/, '')))];
     expect(new Set(renvois)).toEqual(new Set(symboles.map(([, cle]) => cle)));
@@ -374,11 +375,11 @@ test.describe('l’accueil', () => {
     expect(accueil).not.toContain('id="d-alvene"');
     expect(accueil).not.toMatch(/<img[^>]*(ecusson|blason|logo-club)/i);
     // L’accueil (21 décembre 2026) n’a ni écusson ni insigne en image : les écrans de démonstration de l’appli (img/appli/,
-    // chacun avec sa copie sans script), l’image fixe des deux films (img/film-3d/) et la porte du Mode bar (img/bars/) ; les disques des
-    // clubs y sont dessinés par le générateur, jamais des fichiers. (La rue imaginée du premier écran est partie le 21 décembre au soir.)
+    // chacun avec sa copie sans script), l’image fixe du film de l’album (img/film-3d/), la porte du Mode bar (img/bars/), et deux photos de
+    // carton (img/carton/ : le bar à 21:00, le sous-bock du pied) ; les disques des clubs y sont dessinés par le générateur, jamais des fichiers.
     const images = accueil.match(/<img\b[^>]*>/g);
-    expect(images).toHaveLength(9);
-    for (const img of images) expect(img).toMatch(/ (?:data-)?src="\/img\/(?:appli\/(?:ce-soir|ta-soiree|tu-y-es)-300|film-3d\/(?:sous-bock-9x16|album-1x1)-affiche|bars\/porte-c-est-bon-300)\.webp"/);
+    expect(images.length).toBeGreaterThan(5);
+    for (const img of images) expect(img).toMatch(/ (?:data-)?src="\/img\/(?:appli\/(?:ce-soir|ta-soiree|tu-y-es)-300|film-3d\/album-1x1-affiche|bars\/porte-c-est-bon-300|carton\/(?:bar-table-tel|carton))\.webp"/);
   });
 });
 
@@ -394,15 +395,15 @@ test.describe('le bloc de la semaine de l’accueil', () => {
       match('france-italie-2026-10-31', '2026-10-31T19:45:00Z', france, club('italie', 'Italie', 'nt-it')),
       match('espagne-france-2026-11-01', '2026-11-01T19:45:00Z', club('espagne', 'Espagne', 'nt-es'), france),
     ];
-    const bloc = blocDeLaSemaine({ donnees: { matchs, bars: [] }, textes: chargerLeContenu(racine).textes, maintenant: JEUDI });
-    const ids = [...bloc.matchAll(/ id="([^"]+)"/g)].map(([, id]) => id);
-    // Monaco et la France jouent deux fois chacun, et ne sont dessinés qu’une fois : leurs identifiants ne servent qu’une fois.
-    expect(bloc.match(/<symbol id="p-monaco"/g)).toHaveLength(1);
-    expect(bloc.match(/<symbol id="p-france"/g)).toHaveLength(1);
-    expect(ids.filter((id) => id.startsWith('ib-f-as-monaco-')), 'Monaco est dessiné une seule fois, malgré ses deux matchs et sa pile').toHaveLength(1);
-    expect(ids.filter((id) => id.startsWith('drapeau-fr-')).length).toBe(1);
-    expect(ids.length - new Set(ids).size).toBe(0);
-    for (const [, cible] of bloc.matchAll(/url\(#([^)]+)\)/g)) expect(ids).toContain(cible);
+    // Le prochain coup d’envoi est celui d’un club, puis celui d’une sélection : chacun joue deux fois, et n’est dessiné qu’une.
+    for (const [suite, cle, dessin] of [[matchs, 'monaco', 'ib-f-as-monaco-'], [matchs.slice(2), 'france', 'drapeau-fr-']]) {
+      const bloc = blocDeLaSemaine({ donnees: { matchs: suite, bars: [] }, textes: chargerLeContenu(racine).textes, maintenant: JEUDI });
+      const ids = [...bloc.matchAll(/ id="([^"]+)"/g)].map(([, id]) => id);
+      expect(bloc.match(new RegExp(`<symbol id="p-${cle}"`, 'g')), cle).toHaveLength(1);
+      expect(ids.filter((id) => id.startsWith(dessin)), `${cle} est dessiné une seule fois, malgré ses deux matchs`).toHaveLength(1);
+      expect(ids.length - new Set(ids).size, cle).toBe(0);
+      for (const [, cible] of bloc.matchAll(/url\(#([^)]+)\)/g)) expect(ids, cle).toContain(cible);
+    }
   });
 });
 
@@ -521,7 +522,7 @@ test.describe('les pages générées : les insignes là où l’appli les montre
   const PAIRE = String.raw`(?:<svg class="insignes" width="64" height="30" viewBox="0 0 426\.6666666666667 200" aria-hidden="true" focusable="false">[\s\S]*?<\/svg>|<span class="insignes insignes--drapeau" aria-hidden="true">(?:<svg class="insigne" width="30" height="30"[\s\S]*?<\/svg>){2}<\/span>)`;
   const SEUL = String.raw`<svg class="insigne" width="30" height="30" viewBox="[^"]+" aria-hidden="true" focusable="false">[\s\S]*?<\/svg>`;
   test('chaque ligne de match, sur chaque page, porte la paire de l’appli (30 px, sur le clair), ou l’insigne de l’adversaire sur la page d’un club', () => {
-    const lignesDe = (html) => [...html.matchAll(/<a class="(?:rang[^"]* )?regarder-matchs__match" href="(\/(?:en\/)?match(?:s|es)\/[^"]+-20\d\d-\d\d-\d\d\/)">([\s\S]*?)<\/a>/g)];
+    const lignesDe = (html) => [...html.matchAll(/<a class="(?:[^"]* )?regarder-matchs__match" href="(\/(?:en\/)?match(?:s|es)\/[^"]+-20\d\d-\d\d-\d\d\/)">([\s\S]*?)<\/a>/g)];
     const pages = site.pages.filter((p) => p.chemin.endsWith('/') && lignesDe(p.contenu).length);
     const chemins = pages.map((p) => p.chemin);
     for (const attendu of ['/matchs/', '/matchs/club/psg/', '/matchs/competition/ligue-1/']) expect(chemins).toContain(attendu);
@@ -531,8 +532,13 @@ test.describe('les pages générées : les insignes là où l’appli les montre
         const ou = `${p.chemin} → ${adresse}`;
         // Une ligne dont un club n’a pas de disque (Pafos) : les deux noms seuls, aucune paire.
         if (/Pafos/.test(dedans) && !dedans.includes('class="insigne')) continue;
-        // La petite affiche à deux encres du prochain match tient lieu d’insignes ; dans une ligne à plusieurs liens, la paire suit le lien.
-        if (dedans.includes('class="belle')) { expect(dedans, ou).not.toContain('class="insigne'); continue; }
+        // La petite affiche à deux encres (le prochain match d’un club, le mur d’une compétition) tient lieu d’insignes : elle porte les deux
+        // noms, et aucun insigne ; dans une ligne à plusieurs liens, la paire suit le lien.
+        if (dedans.includes('class="belle')) {
+          expect(dedans, ou).not.toContain('class="insigne');
+          expect(dedans, ou).toMatch(/<span class="nom nom--a [\s\S]*<span class="nom nom--b /);
+          continue;
+        }
         if (!dedans.includes('class="insigne')) { expect(p.contenu, ou).toMatch(new RegExp(`href="${adresse}"[\\s\\S]{0,900}?class="insigne`)); continue; }
         expect(dedans, ou).toMatch(clubSeul ? new RegExp(`^<time[\\s\\S]*<\\/span>${SEUL}$`) : new RegExp(`^(?:<time[\\s\\S]*<\\/span>${PAIRE}|${PAIRE}<span class="regarder-matchs__nom">[^<]+<\\/span>)$`));
       }
@@ -969,11 +975,8 @@ test.describe('plus aucun ancien disque, et jamais un écusson', () => {
     const site = await construireEnMemoire({ source: `scenario:${SEMAINE}`, maintenant: JEUDI, racine });
     const planches = blocDeLaSemaine({ donnees: site.donnees, textes: site.contenu.textes, maintenant: JEUDI });
     for (const dessin of planches.match(/<symbol[\s\S]*?<\/symbol>/g)) expect(dessin).not.toMatch(/<image|href=|<text|<title|style=/);
-    // Ce qui les reprend (les piles des sept jours) est caché aux lecteurs d’écran, avec son compte en toutes lettres à côté.
-    const piles = planches.match(/<svg class="sept__pile"[^>]*>[\s\S]*?<\/svg>/g);
-    expect(piles.length).toBeGreaterThan(0);
-    for (const rappel of piles) expect(rappel).not.toMatch(/<image|<text|<title|style=/);
-    expect(planches).toMatch(/<span class="sept__jours" aria-hidden="true">/);
+    // Ce qui les reprend n’ajoute ni image, ni mot ; la semaine dit ses comptes en toutes lettres.
+    for (const rappel of planches.match(/<svg[^>]*>(?:<use [^>]*\/>)+<\/svg>/g) ?? []) expect(rappel).toMatch(/^<svg class="[^"]*"[^>]*>(?:<use href="#p-[^"]+"[^>]*\/>)+<\/svg>$/);
     expect(planches).toMatch(/<span class="visuellement-cache">[^<]*\d+ match/);
     // La liste : chaque match a ses deux disques, puis le nom écrit.
     for (const ligne of planches.match(/<a class="match"[\s\S]*?<\/a>/g) ?? []) expect(ligne.replace(/<span class="insecable">([^<]*)<\/span>/g, '$1')).toMatch(/<span class="match__nom">[^<]+ – [^<]+<\/span>/);

@@ -53,8 +53,9 @@ const PARIS_EN_FRANCAIS = '/regarder-le-match/paris/';
 const CHAMPIONNAT_FRANCAIS = 'Ligue 1';
 // Le guide d’une compétition reste indexable 30 jours après le dernier de ses matchs qu’un vrai bar de Paris a montré.
 export const GRACE_DES_GUIDES_MS = 30 * JOUR_MS;
-// Dans une liste de matchs, les premiers jours sont ouverts jusqu’à ce nombre de matchs ; les suivants sont des plis.
-const JOURNEE_OUVERTE = 9;
+// Dans une liste de matchs, le premier jour est ouvert, et les suivants tant qu’ensemble ils ne dépassent pas ce nombre de matchs ; les
+// autres sont des plis. Une compétition en ouvre un peu moins que Paris : elle liste plusieurs semaines, à côté d’une page plus courte.
+const JOURNEE_OUVERTE = { paris: 10, competition: 9 };
 
 const remplir = (texte, valeurs) => texte.replace(/\{(\w+)\}/g, (_, cle) => valeurs[cle] ?? '');
 
@@ -192,13 +193,17 @@ ${etapes.map((etape, i) => (i === etapes.length - 1
     .map(([nom, lien]) => `<a class="capsule" href="${e(lien)}">${e(t.appel.ouverte)} · ${nom}</a>`).join('\n  ');
 
   // Être prévenu : tant que l’appli n’est pas ouverte, la liste d’attente de Paris (l’adresse et la ville, comme sur l’accueil, rien
-  // d’autre) ; ensuite, les magasins. Sous le formulaire, l’essentiel de la confidentialité en anglais (la page Confidentialité est en
-  // français) : qui, pourquoi, quoi, le prestataire, combien de temps, les droits et l’adresse à qui écrire.
+  // d’autre) ; ensuite, les magasins. Sous le bouton, quand on écrit et chez qui l’inscription part, comme en français ; puis, dans un
+  // pli, l’essentiel de la confidentialité en anglais (la page Confidentialité est en français) : qui, pourquoi, quoi, le prestataire,
+  // combien de temps, les droits et l’adresse à qui écrire.
   // niveau : 2, un chapitre ; 3, un bloc dans le chapitre qui le porte (la page d’un match).
   const contact = `<a href="mailto:${e(t.attente.viePriveeContact)}">${e(t.attente.viePriveeContact)}</a>`;
-  const viePrivee = `<ul class="attente__vie-privee">
-${t.attente.viePrivee.map(([nom, texte]) => `    <li><strong>${e(nom)}</strong> ${texte.split('{contact}').map(e).join(contact)}</li>`).join('\n')}
-  </ul>`;
+  const viePrivee = `<details class="question attente__vie-privee">
+<summary>${e(t.attente.viePriveeTitre)}</summary>
+<ul>
+${t.attente.viePrivee.map(([nom, texte]) => `<li><strong>${e(nom)}</strong> ${texte.split('{contact}').map(e).join(contact)}</li>`).join('\n')}
+</ul>
+</details>`;
   const appel = (niveau) => {
     if (ouverte) {
       const lesMagasins = `<div class="regarder-appel" id="appli">
@@ -215,12 +220,13 @@ ${noteDeLAppli}`;
     <label class="attente__etiquette" for="attente-mail">${e(t.attente.etiquette)}</label>
     <div class="attente__ligne">
       <input class="attente__champ" id="attente-mail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="${e(t.attente.exemple)}" aria-describedby="attente-usage" required>
-      <button class="attente__bouton" type="submit">${e(t.attente.bouton)}</button>
+      <button class="attente__bouton" type="submit" aria-describedby="attente-envoi">${e(t.attente.bouton)}</button>
     </div>
     <div class="attente__piege" aria-hidden="true"><label for="attente-piege">Leave this field empty</label><input id="attente-piege" type="text" name="_gotcha" tabindex="-1" autocomplete="off"></div>
     <input type="hidden" name="_subject" value="${e(textes.attente.sujet)}">
     <input type="hidden" name="ville" value="Paris">
     <p class="attente__note" id="attente-usage">${e(t.attente.note)} <a href="/confidentialite.html#liste-attente" hreflang="fr">${e(t.attente.lienNote)}</a>.</p>
+    <p class="attente__envoi" id="attente-envoi">${e(t.attente.envoi)}</p>
   </form>
   ${noteDeLAppli}
   ${viePrivee}
@@ -319,7 +325,7 @@ ${apres}`;
     let avant = 0;
     for (const jour of new Set(matchs.map((m) => jourDeParis(m.debut)))) {
       const duJour = matchs.filter((m) => jourDeParis(m.debut) === jour);
-      const ouvert = avant < JOURNEE_OUVERTE;
+      const ouvert = !plis.length && (!avant || avant + duJour.length <= JOURNEE_OUVERTE[grand ? 'competition' : 'paris']);
       avant += duJour.length;
       const leJour = jourEntierALAnglaise(Date.parse(`${jour}T12:00:00Z`));
       const [semaine, numero, mois] = leJour.split(' ');
@@ -390,8 +396,9 @@ ${t.numeros.map((autour, i) => { const n = i + 1; return `<li${barsDu(n) ? '' : 
 ${tp.conseils.map((conseil) => { const [, phrase, reste] = /^(.+?\.) (.+)$/.exec(conseil); return `<p><strong>${e(phrase)}</strong> ${e(reste)}</p>`; }).join('\n')}
 </section></div>`;
     const comment = `${enChapitre(commentCaMarche(t, marque))}\n${REPERE_DU_PARTAGE}`;
-    // Avec des bars, ils passent devant ; sans bar, ce qui se joue d’abord, puis la liste d’attente et le patron.
-    const colonnes = barsDeParis.length ? [[sesBars], [matchs, appel(2)], [numeros], [conseils, comment]] : [[matchs], [appel(2), sesBars], [numeros], [conseils, comment]];
+    // Avec des bars, ils passent devant ; sans bar, ce qui se joue d’abord, puis la liste d’attente et le patron. À l’ordinateur, deux
+    // pages côte à côte de même longueur, à peu de chose près (tests/anglais-scenes.spec.mjs).
+    const colonnes = barsDeParis.length ? [[sesBars], [matchs], [appel(2)], [conseils], [numeros], [comment]] : [[matchs], [appel(2), sesBars, conseils], [numeros], [comment]];
     ajouterUnGuide({
       textes: tp, cle: VILLE, chemin: CHEMINS_EN.paris, jumelle: PARIS_EN_FRANCAIS, titrePage: tp.titre, matchs: aVenir, bars: barsDe(aVenir), montres: barsDeParis,
       indexable: barsDeParis.length >= (contenu.villes?.[VILLE] ? SEUILS.barsParVilleAvecGuide : SEUILS.barsParVilleSansGuide), piece: 'paris', feuilles: [...FEUILLES_DE_PARIS, '/paris-anglais.css'],
@@ -442,24 +449,25 @@ ${motsDeLaScene({
   })}`,
     });
     const lesClubs = [...new Map(joues.flatMap((m) => [m.domicile, m.exterieur]).map((club) => [club.cle, club])).values()].filter(leSien).sort((a, b) => a.court.localeCompare(b.court, 'en'));
-    const programme = [chapitre({
+    const sesMatchs = chapitre({
       id: 'titre-matchs', titre: tg.titreMatchs, classe: 'chap--ouvre', intro: matchs.length ? `${nombre(joues.length, t.guide.aVenir, t.guide.aVenirPluriel)} ${intro}` : tg.sansMatch,
       corps: matchs.length ? parJour(matchs, { grand: true, sansCompetition: true }) : '',
-    }), autres.length && chapitre({ id: 'titre-autres', titre: tg.titreAutres, corps: parJour(autres, { grand: true }) })];
-    const suite = [
-      chapitre(montres.length ? { id: 'titre-bars', titre: tg.titreBars, corps: `${lesBars(montres, tousLesMatchs)}\n${tuTiensUnBar}` }
-        : { id: 'titre-bars', titre: barsDeParis.length ? tg.titreBars : t.premiersBars.titre, intro: tg.sansBar, corps: tuTiensUnBar }),
-      appel(2),
-      lesClubs.length && chapitre({
-        id: 'titre-clubs', titre: tg.titreClubs, corps: `<ul class="ecurie">
+    });
+    const lesAutres = autres.length ? chapitre({ id: 'titre-autres', titre: tg.titreAutres, corps: parJour(autres, { grand: true }) }) : '';
+    const sesBars = chapitre(montres.length ? { id: 'titre-bars', titre: tg.titreBars, corps: `${lesBars(montres, tousLesMatchs)}\n${tuTiensUnBar}` }
+      : { id: 'titre-bars', titre: barsDeParis.length ? tg.titreBars : t.premiersBars.titre, intro: tg.sansBar, corps: tuTiensUnBar });
+    const sesClubs = lesClubs.length ? chapitre({
+      id: 'titre-clubs', titre: tg.titreClubs, corps: `<ul class="ecurie">
 ${lesClubs.map((club) => `<li><a href="${cheminEnAnglais(leSien(club).slug)}">${insigne(club, { taille: TAILLES.liste, fond: FOND_DES_PAGES })}<b>${e(club.court)}</b> <small>${e(jourALAnglaise(leSien(club).debut))}</small></a></li>`).join('\n')}
 </ul>`,
-      }),
-      `${sommaire([versLeGuide(cle === 'premier-league' ? 'champions-league' : 'premier-league'), [CHEMINS_EN.paris, t.retour]])}\n${REPERE_DU_PARTAGE}`,
-    ];
+    }) : '';
+    const liens = `${sommaire([versLeGuide(cle === 'premier-league' ? 'champions-league' : 'premier-league'), [CHEMINS_EN.paris, t.retour]])}\n${REPERE_DU_PARTAGE}`;
+    // À l’ordinateur, deux pages côte à côte de même longueur, à peu de chose près : sans club à montrer (aucun match n’a encore sa
+    // page), les autres coupes d’Europe passent à droite, et les bars à gauche.
+    const colonnes = lesAutres && !sesClubs ? [[sesMatchs, sesBars], [appel(2), lesAutres, liens]] : [[sesMatchs, lesAutres], [sesBars, appel(2), sesClubs, liens]];
     ajouterUnGuide({
       textes: tg, cle, nom, chemin, titrePage: bars.length ? tg.titrePage : tg.titrePageSansBar, matchs: tousLesMatchs, bars, montres, ...indexDuGuide(cle, matchs), piece: 'competition', feuilles: [FEUILLE_DU_CLUB],
-      corps: `${laScene}\n${feuille({ fil: fil([parisCourt, { nom, chemin }]), pages: [programme, suite].map((p) => p.filter(Boolean).join('\n')) })}`,
+      corps: `${laScene}\n${feuille({ fil: fil([parisCourt, { nom, chemin }]), pages: colonnes.map((p) => p.filter(Boolean).join('\n')) })}`,
     });
   };
   // La Premier League : une sélection de ses matchs (jamais « tous »), une heure de plus qu’au Royaume-Uni.

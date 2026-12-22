@@ -6,7 +6,7 @@
 import { test, expect } from '@playwright/test';
 import { couperLAPI } from './outils/invitation.mjs';
 import { PAGES } from './outils/pages.mjs';
-import { PIED } from './outils/pied.mjs';
+import { PIED, PIED_EN } from './outils/pied.mjs';
 
 const normaliser = (texte) => texte.replace(/\s+/g, ' ').trim();
 
@@ -15,7 +15,7 @@ for (const page of PAGES) {
     await couperLAPI(onglet);
     await onglet.goto(page.chemin);
     const liens = await onglet.$$eval('.pied a', (a) => a.map((l) => [l.getAttribute('href'), l.textContent.replace(/\s+/g, ' ').trim()]));
-    expect(liens).toEqual(PIED);
+    expect(liens).toEqual(page.chemin.startsWith('/en/') ? PIED_EN : PIED);
   });
 }
 

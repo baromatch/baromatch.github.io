@@ -366,14 +366,16 @@ test.describe('ce qu’un patron pressé lit sans chercher', () => {
     // l’appli ouvre, ce test échoue tant que la ligne n’a pas changé : la page ne dit jamais « pas encore » d’une appli ouverte.
     expect(MARQUE.appli.ouverte, 'l’appli est ouverte : réécrire la ligne « Les fans ne réservent pas encore » de pour-les-bars.html').toBe(false);
     await expect(ouverture.locator('.ouverture-bars__etat')).toHaveText('Les fans ne réservent pas encore : on prépare l’ouverture avec les premiers bars.');
-    // Un seul « Proposer mon bar » dans la page (le bandeau le reprend quand il est parti), et la première chose qu’on
-    // touche dans l’ouverture ; après lui, seulement la page en anglais.
+    // Un seul « Proposer mon bar » dans la page (le bandeau le reprend quand il est parti), et la première chose qu’on touche
+    // dans l’ouverture ; après lui, l’affiche gratuite (ce qu’un bar peut prendre sans rien nous confier), notre adresse, la page en anglais.
     const bouton = page.locator('main a[href="#proposer"]');
     await expect(bouton).toHaveCount(1);
     await expect(bouton).toHaveText('Proposer mon bar');
-    expect(await ouverture.locator('a, button').evaluateAll((l) => l.map((a) => a.getAttribute('href')))).toEqual(['#proposer', '/en/for-bars/']);
-    // Tout ça sans défiler : la devanture entière, la valeur, le bouton et la phrase du prix.
-    for (const element of [ouverture.locator('h1'), ouverture.locator('.devanture'), ouverture.locator('.ouverture-bars__valeur'), bouton, ouverture.locator('.ouverture-bars__prix')]) await expect(element).toBeInViewport({ ratio: 0.99 });
+    expect(await ouverture.locator('a, button').evaluateAll((l) => l.map((a) => a.getAttribute('href')))).toEqual(['#proposer', '/matchs/affiche/', 'mailto:contact@baromatch.fr', '/en/for-bars/']);
+    await expect(ouverture.locator('.ouverture-bars__affiche')).toHaveText('Affiche gratuite pour ton comptoir, sans compte');
+    await expect(ouverture.locator('.ouverture-bars__question')).toHaveText('Une question d’abord ? contact@baromatch.fr');
+    // Tout ça sans défiler : la devanture entière, la valeur, le bouton, l’affiche, le prix et ce qui se passe s’il change.
+    for (const element of [ouverture.locator('h1'), ouverture.locator('.devanture'), ouverture.locator('.ouverture-bars__valeur'), bouton, ouverture.locator('.ouverture-bars__affiche'), ouverture.locator('.ouverture-bars__prix'), ouverture.locator('.ouverture-bars__confiance small')]) await expect(element).toBeInViewport({ ratio: 0.99 });
     // Plus de lien du fan égaré, ni de pastilles : une seule navigation, celle de l’en-tête.
     await expect(ouverture.locator('a[href="/#attente"]')).toHaveCount(0);
     expect(await page.locator('nav').count()).toBe(await page.locator('header nav, footer nav').count());
@@ -404,6 +406,10 @@ test.describe('ce qu’un patron pressé lit sans chercher', () => {
       await expect(page.locator('.ouverture-bars__prix')).toHaveText(CONDITIONS_COURTES);
       await expect(page.locator('.ouverture-bars__prix')).toBeInViewport({ ratio: 1 });
       await expect(page.locator('.ouverture-bars .actions .capsule')).toBeInViewport({ ratio: 1 });
+      // Le prix va jusqu’au bout de sa phrase, dans le même écran : les mots des conditions, plus bas, à la lettre.
+      const suite = page.locator('.ouverture-bars__confiance small');
+      await expect(suite).toBeInViewport({ ratio: 1 });
+      await expect(suite).toHaveText(await page.locator('.conditions__liste li').first().locator('p').innerText());
       // Le prix se voit : la couleur du texte (blanc sur la nuit, jamais l’ambre), en gras, d’au moins 15 px (sous le bouton, avec « Réponse sous 48 h » et « Rien sans ton accord écrit »).
       const prix = await page.locator('.ouverture-bars__prix').evaluate((p) => {
         const style = getComputedStyle(p);
@@ -701,27 +707,42 @@ test.describe('ce que la page charge', () => {
 // a ses règles dans la page ; pour-les-bars.css et le script du formulaire attendent qu’il soit affiché
 // (pour-les-bars-amorce.js). Lighthouse mobile : 93–97 quand ils partaient avec le reste, 98–99 depuis.
 test.describe('le premier écran d’abord', () => {
-  // La part de chaque boîte qui est à l’écran (un conteneur peut grandir sous l’écran sans que rien ne bouge). La salle
-  // (.salle, aria-hidden), loin sous le premier écran, compterait par sa boîte seule.
-  const boitesALEcran = (page) => page.evaluate(() => [...document.querySelectorAll('body *')]
-    .filter((e) => !e.parentElement.closest('.salle'))
-    .map((e) => [e, e.getBoundingClientRect()])
-    .filter(([, b]) => b.width > 0 && b.height > 0 && b.top < window.innerHeight && b.bottom > 0)
-    .map(([e, b]) => {
-      const haut = Math.max(b.top, 0);
-      const bas = Math.min(b.bottom, window.innerHeight);
-      return `${e.tagName.toLowerCase()}.${e.getAttribute('class') ?? ''} ${Math.round(b.left)},${Math.round(haut)} ${Math.round(b.width)}×${Math.round(bas - haut)}`;
-    }));
-  // Les boîtes qui ont bougé de plus de `tolerance` pixels entre deux relevés.
+  // La part de chaque boîte qui est à l’écran (un conteneur peut grandir sous l’écran sans que rien ne bouge). La suite de la page n’en est
+  // pas : elle attend la feuille, cachée (opacity 0, vérifié plus bas), et paraît d’un coup, à une place encore vide ; sur un très grand
+  // écran, son début est sous le premier.
+  // Chaque élément garde son numéro d’un relevé à l’autre (« #12 ») : une boîte se compare à elle-même.
+  const boitesALEcran = (page) => page.evaluate(() => {
+    window.numeros ??= new Map();
+    return [...document.querySelectorAll('body *')]
+      .filter((e) => !e.closest('main > :not(.scene, .contact)'))
+      .map((e) => [e, e.getBoundingClientRect()])
+      .filter(([, b]) => b.width > 0 && b.height > 0 && b.top < window.innerHeight && b.bottom > 0)
+      .map(([e, b]) => {
+        if (!window.numeros.has(e)) window.numeros.set(e, window.numeros.size);
+        const haut = Math.max(b.top, 0);
+        const bas = Math.min(b.bottom, window.innerHeight);
+        return `#${window.numeros.get(e)} ${e.tagName.toLowerCase()}.${e.getAttribute('class') ?? ''} ${Math.round(b.left)},${Math.round(haut)} ${Math.round(b.width)}×${Math.round(bas - haut)}`;
+      });
+  });
+  // Les boîtes qui ont bougé de plus de `tolerance` pixels entre deux relevés, ou qui sont entrées dans l’écran, ou sorties. Une seule
+  // exception : au bord de l’écran, une boîte qui n’y montre qu’un pixel de plus que la tolérance peut y entrer ou en sortir sans que
+  // rien ait bougé (à 412 × 823, l’étiquette de la case commence à 822,4 ou à 823,0 px selon l’arrondi du défilement).
   const bougees = (avant, apres, tolerance) => {
-    const lire = (ligne) => ligne.match(/^(.*) (-?\d+),(-?\d+) (\d+)×(\d+)$/);
-    if (avant.length !== apres.length) return [`${avant.length} boîtes, puis ${apres.length}`];
-    return avant.filter((ligne, i) => {
-      const [, nom, ...a] = lire(ligne);
-      const [, autre, ...b] = lire(apres[i]);
-      return nom !== autre || a.some((v, j) => Math.abs(Number(v) - Number(b[j])) > tolerance);
-    }).map((ligne) => `${ligne} → ${apres[avant.indexOf(ligne)]}`);
+    const lire = (ligne) => { const [, numero, nom, ...boite] = ligne.match(/^#(\d+) (.*) (-?\d+),(-?\d+) (\d+)×(\d+)$/); return [numero, { ligne, nom, boite: boite.map(Number) }]; };
+    const [a, b] = [new Map(avant.map(lire)), new Map(apres.map(lire))];
+    return [...new Set([...a.keys(), ...b.keys()])].filter((n) => {
+      const [x, y] = [a.get(n), b.get(n)];
+      if (!x || !y) return (x ?? y).boite[3] > tolerance + 1;
+      return x.nom !== y.nom || x.boite.some((v, j) => Math.abs(v - y.boite[j]) > tolerance);
+    }).map((n) => `${a.get(n)?.ligne ?? 'absente'} → ${b.get(n)?.ligne ?? 'absente'}`);
   };
+  test('témoin : une boîte qui bouge de 2 px, qui entre dans l’écran de 3 px ou qui en sort est vue ; un pixel au bord ne compte pas', () => {
+    const repos = ['#1 p.a 16,100 300×40', '#2 p.b 16,820 300×2'];
+    expect(bougees(repos, ['#1 p.a 16,101 300×40', '#2 p.b 16,820 300×2', '#3 p.c 16,822 300×1'], 1)).toEqual([]);
+    expect(bougees(repos, ['#1 p.a 16,102 300×40', '#2 p.b 16,820 300×2'], 1)).toHaveLength(1);
+    expect(bougees(repos, [...repos, '#3 p.c 16,820 300×3'], 1)).toEqual(['absente → #3 p.c 16,820 300×3']);
+    expect(bougees(repos, [repos[1]], 1)).toEqual(['#1 p.a 16,100 300×40 → absente']);
+  });
   // Retient une adresse jusqu’à ce qu’on la lâche.
   const retenir = async (page, motif) => {
     let lacher;
@@ -995,8 +1016,9 @@ test.describe('le premier écran d’abord', () => {
     });
   }
 
-  // « Proposer mon bar » touché avant que la feuille soit là, ou un lien #proposer ouvert sur un iPhone : la page raccourcit ensuite de
-  // 300 px au téléphone, de 1 700 px à l’ordinateur. Chrome garde la place tout seul (l’ancrage du défilement) ; Safari, non : le test l’éteint, comme lui.
+  // « Proposer mon bar » touché avant que la feuille soit là, ou un lien #proposer ouvert sur un iPhone : ce qui est au-dessus du formulaire
+  // change ensuite de hauteur (de 90 à 300 px au téléphone, selon ce que la page porte, de 1 700 px à l’ordinateur). Chrome garde la place
+  // tout seul (l’ancrage du défilement) ; Safari, non : le test l’éteint, comme lui.
   for (const [comment, chemin] of [['le bouton touché tout de suite', PAGE], ['un lien vers #proposer', `${PAGE}#proposer`]]) {
     test(`${comment}, sans l’ancrage du défilement (Safari) : le formulaire est encore sous les yeux quand la feuille est arrivée`, async ({ page }) => {
       const lacher = await retenir(page, '**/pour-les-bars.css');
@@ -1008,11 +1030,13 @@ test.describe('le premier écran d’abord', () => {
       await page.waitForFunction(laPoliceEstLa);
       if (chemin === PAGE) await page.locator('.ouverture-bars .capsule').click();
       await expect(page.locator('#demande-bar')).toBeInViewport();
-      const avant = await page.evaluate(() => document.documentElement.scrollHeight);
+      const place = () => page.evaluate(() => document.querySelector('#proposer').getBoundingClientRect().top + scrollY);
+      const avant = await place();
       lacher();
       await pret(page);
       await page.waitForTimeout(300);
-      expect(avant - await page.evaluate(() => document.documentElement.scrollHeight), 'la page a bien raccourci').toBeGreaterThan(200);
+      // Témoin : le formulaire a bien changé de place dans la page, d’assez pour sortir de l’écran sans ce que ce test protège.
+      expect(Math.abs(avant - await place()), 'le formulaire a changé de place dans la page').toBeGreaterThan(40);
       expect(Math.abs(await page.evaluate(() => document.querySelector('#proposer').getBoundingClientRect().top)), 'le haut du formulaire, au haut de l’écran').toBeLessThanOrEqual(6);
       await expect(page.locator('#demande-bar')).toBeInViewport();
     });
@@ -1314,7 +1338,7 @@ test.describe('le mouvement', () => {
     // Le bouton est écrit (un triangle seul ne dit pas ce qu’il fait) ; la ligne au-dessus dit d’essayer.
     await expect(jouer).toHaveAccessibleName('Rejouer la soirée');
     await expect(jouer).toHaveText('Rejouer la soirée');
-    await expect(page.locator('.salle-soir__essai')).toHaveText('Essaie : change tes places, ou rejoue la soirée.');
+    await expect(page.locator('.salle-soir__essai')).toHaveText('Essaie : choisis ta salle, ouvre tes places, rejoue la soirée.');
     await expect(page.locator('#salle-reponse')).toHaveText('Les 45 autres restent à toi.');
     // Chaque heure affichée, dans l’ordre, depuis le toucher.
     await page.evaluate(() => {
@@ -1411,6 +1435,93 @@ test.describe('le mouvement', () => {
     expect(await mots(page), 'à 10 places, plus personne n’est attendu à 21:30 : le mot passe au singulier').toEqual(['arrivés', 'attendu']);
   });
 
+  // 22 décembre 2026 : « j’ai 45 places, un comptoir et un coin sous l’écran ; ça, c’est une cantine, pas mon bar » (un juré). La salle
+  // prend trois tailles, avec les mêmes tabourets : la même photo, deux rangs de tables en moins ou en plus. Les chiffres suivent.
+  const TAILLES = {
+    40: { heure: '21:00', dit: '19 dans le bar à 21:00. 10 arrivés avec Baromatch, 9 sans réservation, 3 encore attendus.', chiffres: ['19', '10', '9', '3'], volets: '19', ouverte: '17:00 Tu ouvres 15 places sur Baromatch. Les 25 autres restent à toi.', etats: { a: 10, g: 3, e: 2, s: 9, l: 16 } },
+    120: { heure: '21:00', dit: '60 dans le bar à 21:00. 33 arrivés avec Baromatch, 27 sans réservation, 10 encore attendus.', chiffres: ['60', '33', '27', '10'], volets: '60', ouverte: '17:00 Tu ouvres 50 places sur Baromatch. Les 70 autres restent à toi.', etats: { a: 33, g: 10, e: 7, s: 27, l: 43 } },
+  };
+  for (const [largeur, hauteur] of [[390, 844], [1440, 900]]) {
+    test(`à ${largeur} px, la salle prend trois tailles, 40, 80 et 120 places : chaque place sur son tabouret, les chiffres justes, et la page ne bouge pas`, async ({ page }) => {
+      const photos = [];
+      page.on('request', (r) => { if (/\/img\/carton\/salle\./.test(r.url())) photos.push(r.url()); });
+      await page.setViewportSize({ width: largeur, height: hauteur });
+      await page.goto(PAGE);
+      await pret(page);
+      await page.waitForFunction(laPoliceEstLa);
+      await page.locator('.salle').scrollIntoViewIfNeeded();
+      await expect.poll(() => page.locator('.salle img').evaluateAll((l) => l.length === 1 && l.every((i) => i.complete && i.naturalWidth > 0))).toBe(true);
+      // La seconde pose attend qu’on touche une taille : avant, la photo n’est demandée qu’une fois (Chrome 141 la redemandait au chargement).
+      expect(photos).toHaveLength(1);
+      const boutons = page.locator('[data-taille]');
+      await expect(boutons).toHaveText(['40 places', '80 places', '120 places']);
+      expect(await boutons.evaluateAll((l) => l.map((b) => b.getAttribute('aria-pressed')))).toEqual(['false', 'true', 'false']);
+      for (const b of await boutons.all()) expect((await b.boundingBox()).height, 'on le touche du pouce').toBeGreaterThanOrEqual(44);
+      // Où sont les places, comptées depuis les bords de la photo (en largeurs de photo) : le haut de la photo pour les deux premiers rangs, le
+      // bas pour les deux derniers. À 80 places, une seule photo ; à 40 et 120, les deux morceaux ; les distances doivent être les mêmes.
+      const relever = () => page.evaluate(() => {
+        const r = (e) => e.getBoundingClientRect();
+        const [haut, bas] = [...document.querySelectorAll('.salle img')].map(r);
+        const petite = document.querySelector('.salle').dataset.places !== '80';
+        const pied = petite ? bas : haut;
+        // Le centre d’une place, et sa taille posée (sans l’échelle d’une place vide, ni son mouvement).
+        const places = [...document.querySelectorAll('.salle__tables i')].map((i) => { const b = r(i); return [b.left + b.width / 2, b.top + b.height / 2, parseFloat(getComputedStyle(i).width)]; });
+        const l = haut.width;
+        const page = r(document.documentElement);
+        const boites = ['.salle', '.salle-soir__legende', '.tailles', '.heures', '#outils'].map((s) => { const b = r(document.querySelector(s)); return [b.left, b.top - page.top, b.width, b.height].map(Math.round); });
+        return {
+          boites,
+          debut: places.slice(0, 40).map(([x, y, d]) => [(x - haut.left) / l, (y - haut.top) / l, d / l]),
+          fin: places.slice(-40).map(([x, y, d]) => [(x - pied.left) / l, (pied.bottom - y) / l, d / l]),
+          // Les deux morceaux se recouvrent (le fondu), et tiennent dans le cadre.
+          raccord: petite ? haut.bottom - bas.top : null,
+          dedans: haut.top >= r(document.querySelector('.salle')).top - 1 && pied.bottom <= r(document.querySelector('.salle')).bottom + 1,
+        };
+      });
+      const a80 = await relever();
+      const proches = (lu, attendu, quoi) => lu.forEach((p, k) => p.forEach((v, n) => expect(Math.abs(v - attendu[k][n]), `${quoi}, place ${k}, ${['x', 'y', 'taille'][n]}`).toBeLessThanOrEqual(0.004)));
+      for (const taille of [40, 120, 80]) {
+        await page.locator(`[data-taille="${taille}"]`).click();
+        await expect(page.locator('.salle__tables i')).toHaveCount(taille);
+        // Quand la salle change, les deux morceaux de la photo sont là, prêts à peindre : jamais une demi-salle.
+        expect(await page.locator('.salle img').evaluateAll((l) => l.map((i) => i.complete && i.naturalWidth > 0))).toEqual([true, true]);
+        expect(await salle(page), `${taille} places`).toEqual(TAILLES[taille] ?? A_21_H);
+        await expect(page.locator('#salle-quota')).toHaveText(`${{ 40: 15, 80: 35, 120: 50 }[taille]} places sur Baromatch`);
+        expect(await boutons.evaluateAll((l) => l.map((b) => [b.dataset.taille, b.getAttribute('aria-pressed')]))).toEqual(['40', '80', '120'].map((t) => [t, String(t === String(taille))]));
+        const lu = await relever();
+        proches(lu.debut, a80.debut, `${taille} places, les premiers rangs`);
+        proches(lu.fin, a80.fin, `${taille} places, les derniers rangs`);
+        expect(lu.dedans, `${taille} places : la salle tient dans son cadre`).toBe(true);
+        if (lu.raccord !== null) expect(lu.raccord, 'les deux morceaux se fondent').toBeGreaterThan(5);
+        expect(lu.boites, `${taille} places : rien ne bouge autour`).toEqual(a80.boites);
+      }
+    });
+  }
+
+  test('dans une salle de 40 places, la soirée se joue aussi, et les places en ligne vont de 10 à 30 ; dans une de 120, jusqu’à 90', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(PAGE);
+    await pret(page);
+    const plus = page.getByRole('button', { name: '5 places en ligne de plus' });
+    const moins = page.getByRole('button', { name: '5 places en ligne de moins' });
+    await page.getByRole('group', { name: 'La taille de ta salle' }).getByRole('button', { name: '40 places' }).press('Enter');
+    await page.locator('#salle-jouer').click();
+    await expect.poll(async () => (await salle(page)).heure, { timeout: 15_000 }).toBe('21:30');
+    const fin = await salle(page);
+    expect(fin.dit).toBe('20 dans le bar à 21:30. 11 arrivés avec Baromatch, 9 sans réservation, 0 encore attendu.');
+    expect(Object.values(fin.etats).reduce((a, b) => a + b, 0)).toBe(40);
+    for (let i = 0; i < 5; i += 1) await plus.click();
+    await expect(page.locator('#salle-quota')).toHaveText('30 places sur Baromatch');
+    await expect(page.locator('#salle-reponse')).toHaveText('Les 10 autres restent à toi.');
+    for (let i = 0; i < 6; i += 1) await moins.click();
+    await expect(page.locator('#salle-quota')).toHaveText('10 places sur Baromatch');
+    await page.locator('[data-taille="120"]').click();
+    for (let i = 0; i < 10; i += 1) await plus.click();
+    await expect(page.locator('#salle-quota')).toHaveText('90 places sur Baromatch');
+    await expect(page.locator('#salle-reponse')).toHaveText('Les 30 autres restent à toi.');
+    expect(Object.values((await salle(page)).etats).reduce((a, b) => a + b, 0)).toBe(120);
+  });
+
   test('en mouvement réduit, et sans JavaScript, la salle est à 21:00 d’emblée ; sans mouvement, « Rejouer » avance d’un moment à l’autre, d’un coup', async ({ browser, baseURL }) => {
     for (const options of [{ reducedMotion: 'reduce' }, { javaScriptEnabled: false }]) {
       const contexte = await browser.newContext({ baseURL, ...options });
@@ -1420,16 +1531,16 @@ test.describe('le mouvement', () => {
         expect(await salle(page), JSON.stringify(options)).toEqual(A_21_H);
         // Sans script, les boutons sont dans le HTML, inactifs : rien ne les branche. La page n’invite donc pas à les essayer : ni la
         // ligne « Essaie », ni eux, ne se montrent.
-        await expect(page.locator('.salle-soir__commandes button:not([disabled])')).toHaveCount(0);
-        await expect(page.locator('.salle-soir__commandes')).toBeHidden();
-        await expect(page.locator('.salle-soir__essai')).toBeHidden();
+        await expect(page.locator('.salle-soir__reglages button')).toHaveCount(6);
+        await expect(page.locator('.salle-soir__reglages button:not([disabled])')).toHaveCount(0);
+        for (const quoi of ['.salle-soir__commandes', '.tailles', '.salle-soir__essai']) await expect(page.locator(quoi)).toBeHidden();
         await expect(page.locator('.salle-soir__legende')).toBeVisible();
         await contexte.close();
         continue;
       }
       await pret(page);
       expect(await salle(page), JSON.stringify(options)).toEqual(A_21_H);
-      await expect(page.locator('.salle-soir__commandes [disabled]')).toHaveCount(0);
+      await expect(page.locator('.salle-soir__reglages [disabled]')).toHaveCount(0);
       // Les places changent sans mouvement, la devanture au-dessus du formulaire s’allume d’un coup.
       expect(await page.locator('.salle i').first().evaluate((i) => getComputedStyle(i).transitionDuration)).toBe('0s');
       expect(await page.locator('.devanture__allumee').evaluate((i) => getComputedStyle(i).transitionDuration)).toBe('0s');

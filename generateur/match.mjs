@@ -9,7 +9,7 @@ import { ancreDuClub, CHEMIN_AGENDA, cheminDuFichierDuMatch, TEXTES as TEXTES_AG
 import { largeurDAffiche } from './ajuster.mjs';
 import { afficheDuMatch } from './deux-encres.mjs';
 import { DUREE_MATCH_MS } from './donnees.mjs';
-import { appelSurPlace, carteDuBar, commentCaMarche, REPERE_DU_PARTAGE } from './gabarits.mjs';
+import { appelSurPlace, carteDuBar, commentCaMarche, REPERE_DE_L_ENVOI, REPERE_DU_PARTAGE } from './gabarits.mjs';
 import { heureDuJour } from './heure.mjs';
 import { clubDuDisque, dessinDe, insigne, TAILLES } from './insigne.mjs';
 import { debutDe } from './jsonld.mjs';
@@ -35,11 +35,11 @@ const actionDuJour = ({ appli }) => {
   return magasins.length === 1 ? magasins[0] : '#appli';
 };
 // Sous l’affiche : le jour et l’heure, une fois ; ce qu’est Baromatch ; la vérité sur les bars de ce match ; puis le bouton, et où en
-// est l’appli. etat : « avenir », « commence », « reporte », « annule », « passe » ou « disparu ».
-const mots = ({ quand, note = '', verite = '' }, { t, action, etatDeLAppli }) => `<div class="scene__mots page">
+// est l’appli. etat : « avenir », « commence », « reporte », « annule », « passe » ou « disparu ». envoi : la page part au groupe d’ici.
+const mots = ({ quand, note = '', verite = '', envoi = false }, { t, action, etatDeLAppli }) => `<div class="scene__mots page">
 <p class="scene__quand">${quand}</p>${note ? `\n<p class="regarder-note">${note}</p>` : ''}
 <p class="scene__phrase">${e(t.quoi)}</p>${verite ? `\n<p class="scene__verite">${verite}</p>` : ''}
-<a class="scene__bouton" href="${e(action)}">${e(action === '%attente%' ? t.prevenir : t.telecharger)}</a>
+<a class="scene__bouton" href="${e(action)}">${e(action === '%attente%' ? t.prevenir : t.telecharger)}</a>${envoi ? `\n${REPERE_DE_L_ENVOI}` : ''}
 <p class="scene__etat">${etatDeLAppli}</p>
 </div>`;
 
@@ -66,7 +66,7 @@ const sceneDeLAffiche = (match, contexte) => {
   return scene({
     classe: `match ${jour}`,
     lum: joue ? lumiere(match.domicile, match.exterieur) : '',
-    dedans: `<div class="plateau page">\n${affiche}${bande}${sousBock}\n</div>\n${mots(dit, contexte)}`,
+    dedans: `<div class="plateau page">\n${affiche}${bande}${sousBock}\n</div>\n${mots({ ...dit, envoi: true }, contexte)}`,
   });
 };
 
@@ -171,16 +171,18 @@ ${pas(apres.mot, false, apres, dessins[3])}
 
 // ---------- Les bars, ou leur absence dite simplement ----------
 
-// Les lignes du patron (« Ton bar diffuse ce match ? ») : une ligne réglée par geste. « Imprimer l’affiche de ce match » est un bouton
-// (partage.js, deux-encres.css) : sans script, il n’est pas là.
+// La dernière ligne du fan (« En attendant », le guide), puis le patron, à part, sous son titre (« Tu tiens un bar ? ») : une ligne
+// réglée par geste. « Imprimer l’affiche de ce match » est un bouton (partage.js, match.css) : sans script, il n’est pas là.
 const POUR_LES_BARS = { fr: '/pour-les-bars.html', en: '/en/for-bars/' };
-const lignesDuPatron = (textes, { ceMatch, guide = ceMatch, langue }) => `<div class="patron">
-${sommaire([
-    ceMatch ? [POUR_LES_BARS[langue], textes.match.ajouteLeGratuitement, textes.match.tonBarDiffuse] : [`${POUR_LES_BARS[langue]}#proposer`, textes.match.proposerMonBar, textes.match.tuTiensUnBar],
-    ceMatch && `<button class="geste" type="button" data-imprimer>${e(textes.match.imprimer)}</button>`,
-    guide && textes.premiersBars.guide && ['/trouver-un-bar-qui-diffuse-le-match.html', capitale(textes.premiersBars.guide), textes.premiersBars.enAttendant.replace(/\s*:$/, '')],
-  ])}
+const lignesDuPatron = (textes, { ceMatch, guide = ceMatch, langue }) => {
+  const t = textes.match;
+  const enAttendant = guide && textes.premiersBars.guide
+    ? `${sommaire([['/trouver-un-bar-qui-diffuse-le-match.html', capitale(textes.premiersBars.guide), textes.premiersBars.enAttendant.replace(/\s*:$/, '')]])}\n` : '';
+  return `<div class="patron">
+${enAttendant}${ceMatch ? `<h3>${e(t.tuTiensUnBar)}</h3>
+${sommaire([[POUR_LES_BARS[langue], t.ajouteLeGratuitement], `<button class="geste" type="button" data-imprimer>${e(t.imprimer)}</button>`])}` : sommaire([[`${POUR_LES_BARS[langue]}#proposer`, t.proposerMonBar, t.tuTiensUnBar]])}
 </div>`;
+};
 // Aucun bar pour ce match : la phrase et la liste d’attente ; les lignes du patron (à l’ordinateur, au pied de la page de gauche, sous
 // le match et son affiche) ; puis Paris, éteint, sur les deux pages.
 // liste : la liste d’attente de la page (sinon, celle des pages en français) ; aucun : aucun bar publié du tout.
@@ -238,7 +240,7 @@ const prochainsMatchs = (match, { prochains, aUnePage, statutDuMatch, clubsSuivi
 ${affiches.map((m) => `<li><a href="${voix.adresse(m)}">${afficheDuMatch(m, { classe: 'belle--petite', langue })}<span class="mur__quand"><time datetime="${debutDe(m)}">${e(capitale(jourEtHeure(m, t, voix)))}</time> <span>${e(m.competition)}</span></span></a></li>`).join('\n')}
 </ul>\n` : '';
   return `<section class="chap regarder-section prochains${affiches.length && reste.length ? ' prochains--deux' : ''}" aria-labelledby="titre-prochains">
-<h2 id="titre-prochains">${e(t.prochains.replace('{clubs}', `${match.domicile.court}${voix.et}${match.exterieur.court}`))}</h2>
+<h2 id="titre-prochains">${e(t.prochains.replace('{clubs}', `${voix.soude(match.domicile.court)}${voix.et}${voix.soude(match.exterieur.court)}`))}</h2>
 ${mur}${reste.length ? `${rangs(reste.map((m) => rangDuMatch(m, { avecPage: aUnePage(m), suite: statutDuMatch(m), langue })))}\n` : ''}${montres.length ? '' : `<p class="chap__intro">${e(t.aucunProchain)}</p>\n`}${clubs ? `<p class="regarder-agenda__clubs">${clubs}</p>\n` : ''}</section>`;
 };
 

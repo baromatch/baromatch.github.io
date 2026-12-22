@@ -105,7 +105,7 @@ const gestesDe = (html) => [...desAujourdhui(html).matchAll(/<a href="([^"]+)"><
 test('Lyon, Marseille, Lille : pas de date, aucune promesse, et ce que leur fan peut faire dès aujourd’hui', () => {
   for (const [cle, nom, club, cleDuClub] of AUTRES) {
     const html = pageDe('sansBar', `/regarder-le-match/${cle}/`);
-    expect(texteDe(sceneDe(html)), nom).toContain(`Baromatch commence à Paris, et n’a pas de date pour ${nom}. Laisse ton adresse : on t’écrit seulement si l’appli y arrive.`);
+    expect(texteDe(sceneDe(html)), nom).toContain(`Baromatch commence à Paris, et n’a pas de date pour ${nom}. Me prévenir`);
     const chapitre = desAujourdhui(html);
     expect(texteDe(chapitre), nom).toContain(`À ${nom}, dès aujourd’hui`);
     expect(texteDe(chapitre), nom).toContain(`Aucun bar de ${nom} n’est encore sur Baromatch.`);
@@ -172,6 +172,11 @@ test('pendant un match : la première ligne est toujours celui que la scène com
       expect(paris.at(-1).commence, 'Paris : la dernière a commencé').toBe(true);
     }
   }
+  // Deux heures vingt après le coup d’envoi d’un match de Ligue 1 : il est joué (etatDuMatch, scene.mjs), il quitte ces listes.
+  const league1 = lignes(pageDe('avecBars', PARIS)).find((l) => l.match === 'PSG – OL');
+  const joue = await construireEnMemoire({ ...reglages.avecBars, racine, maintenant: league1.debut + 140 * 60_000 });
+  expect(lignes(pageA(joue, PARIS)).map((l) => l.match)).toEqual(['Le Havre – PSG']);
+  expect(texteDe(pageA(joue, CHEMINS[10]).split('id="titre-semaine"')[1].split('</section>')[0])).not.toContain('PSG – OL');
 });
 
 // Paris tel qu’il est : deux arrondissements qui partagent une rue ou la Seine ; et ceux qui ne se touchent qu’à un carrefour
@@ -311,6 +316,15 @@ test.describe('le plan de Paris', () => {
     }
     await onglet.mouse.move(5, 895);
     expect(await etat()).toEqual([]);
+    // Au retour d’un arrondissement, sa pièce a le focus : elle reste levée, jusqu’à ce que la souris passe sur une autre.
+    await onglet.locator('.ville__pieces a').nth(12).evaluate((a) => { a.addEventListener('click', (clic) => clic.preventDefault()); });
+    const treize = await onglet.locator('.ville__pieces a[href$="/13e/"] .leve text').boundingBox();
+    await onglet.mouse.click(treize.x + treize.width / 2, treize.y + treize.height / 2);
+    await onglet.mouse.move(5, 895);
+    expect((await etat()).map((l) => l.dit)).toEqual(['Où regarder le match dans le 13e']);
+    const quatre = await onglet.locator('.ville__pieces a[href$="/4e/"] .leve text').boundingBox();
+    await onglet.mouse.move(quatre.x + quatre.width / 2, quatre.y + quatre.height / 2);
+    expect((await etat()).map((l) => l.dit), 'une seule à la fois').toEqual(['Où regarder le match dans le 4e']);
   });
 
   test('au doigt : la pièce touchée se soulève avant même la fin de la vague, le reste tant que sa page arrive, puis l’ouvre', async ({ browser, baseURL }) => {
@@ -319,18 +333,26 @@ test.describe('le plan de Paris', () => {
     await ouvrir(onglet, 'sansBar', PARIS, { calme: false });
     const b = await onglet.locator('.ville__pieces a[href$="/13e/"] .leve text').boundingBox();
     const [x, y] = [b.x + b.width / 2, b.y + b.height / 2];
-    // La vague arrêtée en route : la pièce touchée n’attend pas son tour. Le premier toucher est retenu, comme par un réseau lent : on voit
-    // la pièce levée, elle seule. Le second passe.
+    // La vague arrêtée en route : la pièce touchée n’attend pas son tour. Un réseau lent : sa page met plus d’une demi-seconde à arriver.
+    // Pendant ce temps, à chaque image, la page note quelles pièces sont levées : aucune, puis celle qu’on a touchée, elle seule, jusqu’au bout
+    // (un navigateur qui oublie « :hover » et « :active » dès le doigt levé garde le focus).
+    await onglet.route(`**${CHEMINS[12]}`, async (route) => {
+      await new Promise((suite) => { setTimeout(suite, 700); });
+      await route.fulfill({ contentType: 'text/html; charset=utf-8', body: pageDe('sansBar', CHEMINS[12]) });
+    });
     await onglet.evaluate(() => {
       for (const a of document.getAnimations()) if (a.timeline === document.timeline) { a.pause(); a.currentTime = 300; }
-      document.addEventListener('click', (clic) => clic.preventDefault(), { once: true, capture: true });
+      const vues = [];
+      const noter = () => {
+        const levees = [...document.querySelectorAll('.ville__pieces a')].filter((a) => getComputedStyle(a.querySelector('.leve')).animationName === 'none' && getComputedStyle(a.querySelector('.corps')).opacity === '1').map((a) => a.getAttribute('href')).join();
+        if (vues.at(-1) !== levees) { vues.push(levees); sessionStorage.setItem('levees', JSON.stringify(vues)); }
+        requestAnimationFrame(noter);
+      };
+      noter();
     });
     await onglet.touchscreen.tap(x, y);
-    await expect.poll(() => onglet.evaluate(() => [...document.querySelectorAll('.ville__pieces a')].filter((a) => getComputedStyle(a.querySelector('.leve')).animationName === 'none' && getComputedStyle(a.querySelector('.corps')).opacity === '1').map((a) => a.getAttribute('href'))))
-      .toEqual([CHEMINS[12]]);
-    expect(new URL(onglet.url()).pathname).toBe(PARIS);
-    await onglet.touchscreen.tap(x, y);
     await onglet.waitForURL(`**${CHEMINS[12]}`);
+    expect(await onglet.evaluate(() => JSON.parse(sessionStorage.getItem('levees'))), 'les pièces levées, image après image').toEqual(['', CHEMINS[12]]);
     await expect(onglet.locator('h1')).toHaveText('Où regarder le match dans le 13e');
     await contexte.close();
   });

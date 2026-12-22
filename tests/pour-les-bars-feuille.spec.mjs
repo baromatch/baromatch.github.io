@@ -23,7 +23,8 @@ const boite = (page, selecteur) => page.locator(selecteur).first().evaluate((e) 
 
 test.describe('le premier écran : la devanture, la promesse, le bouton, la confiance', () => {
   // Les hauteurs que Safari et Chrome montrent vraiment (leurs barres ôtées), puis l’écran entier. La devanture cède la place :
-  // le bouton est toujours entier, et les trois faits se lisent sous lui dès 664 px de haut.
+  // le bouton et l’affiche gratuite sont toujours entiers ; dès 640 px de haut, le prix se lit jusqu’au bout de sa phrase
+  // (22 décembre 2026 : « Gratuit pendant le lancement » s’arrêtait avant la suite ; les deux autres faits viennent juste après).
   for (const [largeur, hauteur] of [[320, 568], [360, 640], [375, 553], [375, 667], [390, 664], [390, 844], [412, 839]]) {
     test(`à ${largeur} × ${hauteur} : la devanture et « Proposer mon bar » sont entiers, et la confiance se lit sous lui`, async ({ page }) => {
       await ouvrir(page, largeur, hauteur);
@@ -33,14 +34,20 @@ test.describe('le premier écran : la devanture, la promesse, le bouton, la conf
       expect(await page.locator('.ouverture-bars .devanture').evaluate((d) => d.getBoundingClientRect().height), 'la devanture garde sa présence').toBeGreaterThanOrEqual(150);
       const confiance = page.locator('.ouverture-bars__confiance li');
       await expect(confiance).toHaveText([
-        'Gratuit pendant le lancement, sans engagement.',
+        'Gratuit pendant le lancement, sans engagement. Si ça devient payant, on te propose un tarif : tu acceptes, ou tu arrêtes.',
         'Réponse sous 48 h, par une personne.',
         'Rien sans ton accord écrit.',
       ]);
       // Sous le bouton, dans l’ordre : le bouton d’abord.
-      expect((await boite(page, '.ouverture-bars__confiance')).haut).toBeGreaterThan(bouton.bas);
-      // « accord » et « 48 h » se lisent sans défiler (à 390 px, dès la hauteur de Safari).
-      if (largeur >= 390) for (const li of await confiance.all()) await expect(li).toBeInViewport({ ratio: 0.95 });
+      const affiche = page.locator('.ouverture-bars__affiche');
+      expect((await boite(page, '.ouverture-bars__affiche')).haut).toBeGreaterThanOrEqual(bouton.bas);
+      expect((await boite(page, '.ouverture-bars__confiance')).haut).toBeGreaterThan((await boite(page, '.ouverture-bars__affiche')).bas);
+      await expect(affiche).toHaveAttribute('href', '/matchs/affiche/');
+      await expect(affiche).toBeInViewport({ ratio: 1 });
+      expect((await boite(page, '.ouverture-bars__affiche')).hauteur, 'on la touche du pouce').toBeGreaterThanOrEqual(44);
+      // Sa vignette est la vraie affiche, en petit ; elle ne pousse pas le bouton, et l’image se tait (le lien dit tout).
+      expect(await affiche.locator('img').evaluate(async (i) => { await i.decode(); return [i.naturalWidth, i.width, i.alt]; })).toEqual([90, 30, '']);
+      if (hauteur >= 640) await expect(confiance.first()).toBeInViewport({ ratio: 1 });
     });
   }
 
@@ -65,9 +72,18 @@ test.describe('le premier écran : la devanture, la promesse, le bouton, la conf
       for (let i = 0; i < bande.pixels.length; i += 4) if (Math.max(bande.pixels[i], bande.pixels[i + 1], bande.pixels[i + 2]) > 60) clairs[(i / 4) % bande.largeur] += 1;
       expect(clairs.slice(-40).reduce((a, b) => a + b, 0), 'de la nuit à droite de la devanture').toBe(0);
       expect(clairs.slice(0, 80).reduce((a, b) => a + b, 0), 'la devanture va jusque-là, en grand').toBeGreaterThan(200);
+      // Entre les derniers mots du premier écran et le titre de la salle, un souffle de nuit, pas 300 px de noir (22 décembre 2026) ; dans
+      // les deux langues.
+      const nuit = async () => (await boite(page, '.veillee h2')).haut - (await boite(page, '.ouverture-bars__promesse')).bas;
+      expect(await nuit()).toBeGreaterThanOrEqual(120);
+      expect(await nuit()).toBeLessThanOrEqual(200);
       // Une seule soirée d’exemple : une salle, une heure de démonstration.
       await expect(page.locator('.salle')).toHaveCount(1);
       await expect(page.locator('.salle-soir__heure')).toHaveCount(1);
+      await page.goto('/en/for-bars/');
+      await page.waitForFunction(laPoliceEstLa);
+      expect(await nuit()).toBeGreaterThanOrEqual(120);
+      expect(await nuit()).toBeLessThanOrEqual(200);
     });
   }
 });
@@ -122,10 +138,12 @@ test.describe('le bandeau de la page', () => {
     const action = bandeau.locator('.bandeau__action');
     await expect(action).toHaveText('Proposer mon bar');
     await expect(action).toHaveAttribute('href', '#proposer');
-    const ligne = await bandeau.locator('.bandeau__texte').evaluate((e) => Math.round(e.getBoundingClientRect().height));
-    expect(ligne, 'le texte du bandeau reste sur une ligne').toBeLessThanOrEqual(24);
+    // Deux lignes au plus, dans la hauteur du bouton : les mots du premier écran et des conditions, en entier (« Gratuit au
+    // lancement » les raccourcissait, 22 décembre 2026).
+    const lignes = await bandeau.locator('.bandeau__texte').evaluate((e) => Math.round(e.getBoundingClientRect().height));
+    expect(lignes, 'le texte du bandeau tient dans la hauteur du bouton').toBeLessThanOrEqual(36);
     expect((await boite(page, '.bandeau__action')).droite, 'son bord droit à 16 px du bord').toBeLessThanOrEqual(374);
-    expect((await bandeau.locator('.bandeau__texte').innerText()).replace(/\s+/g, ' ')).toBe('Gratuit au lancement');
+    expect((await bandeau.locator('.bandeau__texte').innerText()).replace(/\s+/g, ' ')).toBe('Gratuit pendant le lancement');
     // Le texte ne passe jamais sous le bouton : il finit avant lui.
     expect(await bandeau.locator('.bandeau__texte').evaluate((t) => t.scrollWidth <= t.clientWidth)).toBe(true);
     // Le bandeau est de nuit, son bouton de papier (le texte de nuit), 44 px au moins, le rayon de la capsule ; aucun bouton plein

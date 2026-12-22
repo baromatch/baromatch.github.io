@@ -26,13 +26,13 @@
 <meta property="og:title" content="Nottingham Forest v Fulham: kick-off time in Paris">
 <meta property="og:description" content="Nottingham Forest v Fulham, Sat 2 Jan, 4:00 pm (Paris time). No Paris bar has listed it on Baromatch yet: kick-off in Paris time, and what’s next.">
 <meta property="og:url" content="https://baromatch.fr/en/matches/nottingham-forest-fulham-2027-01-02/">
-<meta property="og:image" content="https://baromatch.fr/matchs/nottingham-forest-fulham-2027-01-02/partage.jpg?v=uv_cJUJl-h">
+<meta property="og:image" content="https://baromatch.fr/matchs/nottingham-forest-fulham-2027-01-02/partage.jpg?v=KSvCYKtZGd">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The match card: Nottingham Forest v Fulham, Sat 2 Jan, 4:00 pm (Paris time).">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@baromatchapp">
-<meta name="twitter:image" content="https://baromatch.fr/matchs/nottingham-forest-fulham-2027-01-02/partage.jpg?v=uv_cJUJl-h">
+<meta name="twitter:image" content="https://baromatch.fr/matchs/nottingham-forest-fulham-2027-01-02/partage.jpg?v=KSvCYKtZGd">
 <script src="/partage.js" defer></script>
 <script src="/decompte.js" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://baromatch.fr/en/matches/nottingham-forest-fulham-2027-01-02/","url":"https://baromatch.fr/en/matches/nottingham-forest-fulham-2027-01-02/","name":"Nottingham Forest v Fulham: kick-off time in Paris","description":"Nottingham Forest v Fulham, Sat 2 Jan, 4:00 pm (Paris time). No Paris bar has listed it on Baromatch yet: kick-off in Paris time, and what’s next.","inLanguage":"en","isPartOf":{"@id":"https://baromatch.fr/#site"},"publisher":{"@id":"https://baromatch.fr/#organisation"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Baromatch","item":"https://baromatch.fr/"},{"@type":"ListItem","position":2,"name":"Football in Paris","item":"https://baromatch.fr/en/"},{"@type":"ListItem","position":3,"name":"Premier League","item":"https://baromatch.fr/en/premier-league/"},{"@type":"ListItem","position":4,"name":"Nottingham Forest v Fulham","item":"https://baromatch.fr/en/matches/nottingham-forest-fulham-2027-01-02/"}]}]}</script>
@@ -69,6 +69,7 @@
 <p class="scene__phrase">The Baromatch app finds you a bar in Paris showing your match, and holds your seat.</p>
 <p class="scene__verite">No Paris bar for this match yet.</p>
 <a class="scene__bouton" href="#attente">Notify me</a>
+<a class="scene__envoyer" href="https://wa.me/?text=Where%20are%20we%20watching%20it%3F%20Nottingham%20Forest%20v%20Fulham%2C%20Saturday%202%20January%20at%204%3A00%20pm.%20https%3A%2F%2Fbaromatch.fr%2Fen%2Fmatches%2Fnottingham-forest-fulham-2027-01-02%2F" rel="noopener">Send on WhatsApp</a>
 <p class="scene__etat">We write when the app opens in Paris. Free, in testing on iPhone and Android.</p>
 </div>
 </div>
@@ -114,29 +115,34 @@
     <label class="attente__etiquette" for="attente-mail">Your email</label>
     <div class="attente__ligne">
       <input class="attente__champ" id="attente-mail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" aria-describedby="attente-usage" required>
-      <button class="attente__bouton" type="submit">Notify me</button>
+      <button class="attente__bouton" type="submit" aria-describedby="attente-envoi">Notify me</button>
     </div>
     <div class="attente__piege" aria-hidden="true"><label for="attente-piege">Leave this field empty</label><input id="attente-piege" type="text" name="_gotcha" tabindex="-1" autocomplete="off"></div>
     <input type="hidden" name="_subject" value="Nouvelle inscription à la liste d’attente Baromatch">
     <input type="hidden" name="ville" value="Paris">
     <p class="attente__note" id="attente-usage">We only write when Baromatch opens in Paris, and about early tests. <a href="/confidentialite.html#liste-attente" hreflang="fr">What we keep, and for how long (in French)</a>.</p>
+    <p class="attente__envoi" id="attente-envoi">Sign-ups go through Formspree, our provider in the USA, which then shows its own confirmation page.</p>
   </form>
   <p class="regarder-note">Good to know: the Baromatch app is already in testing on iPhone and Android, and arrives on the App Store and Google Play soon, starting in Paris. It works in English as well as French, and you don’t need it to use these pages.</p>
-  <ul class="attente__vie-privee">
-    <li><strong>Who:</strong> Baromatch, and only Baromatch.</li>
-    <li><strong>Why:</strong> to email you when the app opens in Paris, and about early tests.</li>
-    <li><strong>What:</strong> your email address, and Paris as your city. Nothing else.</li>
-    <li><strong>On what basis:</strong> your consent. You can withdraw it at any time.</li>
-    <li><strong>Who handles it:</strong> sign-ups go through Formspree, Inc., a provider based in the USA, which forwards them to our inbox. Your data is never sold or rented.</li>
-    <li><strong>How long:</strong> until the app launches in Paris, then 12 months at most.</li>
-    <li><strong>Your rights:</strong> to see, correct or delete your data, or to leave the list, write to <a href="mailto:contact@baromatch.fr">contact@baromatch.fr</a> from the address you signed up with. We delete it within a month. You can also complain to the CNIL, the French data protection authority.</li>
-  </ul>
+  <details class="question attente__vie-privee">
+<summary>Your data and your rights</summary>
+<ul>
+<li><strong>Who:</strong> Baromatch, and only Baromatch.</li>
+<li><strong>Why:</strong> to email you when the app opens in Paris, and about early tests.</li>
+<li><strong>What:</strong> your email address, and Paris as your city. Nothing else.</li>
+<li><strong>On what basis:</strong> your consent. You can withdraw it at any time.</li>
+<li><strong>Who handles it:</strong> sign-ups go through Formspree, Inc., a provider based in the USA, which forwards them to our inbox. Your data is never sold or rented.</li>
+<li><strong>How long:</strong> until the app launches in Paris, then 12 months at most.</li>
+<li><strong>Your rights:</strong> to see, correct or delete your data, or to leave the list, write to <a href="mailto:contact@baromatch.fr">contact@baromatch.fr</a> from the address you signed up with. We delete it within a month. You can also complain to the CNIL, the French data protection authority.</li>
+</ul>
+</details>
 </div>
 </div>
 </div>
 <div class="patron">
+<h3>Run a bar in Paris?</h3>
 <ul class="sommaire">
-<li class="regarder-suite"><a href="/en/for-bars/"><small>Showing this match in your bar?</small> Add it for free</a></li>
+<li class="regarder-suite"><a href="/en/for-bars/">Add it for free</a></li>
 <li class="regarder-suite"><button class="geste" type="button" data-imprimer>Print this match’s poster</button></li>
 </ul>
 </div>
@@ -202,7 +208,7 @@
 <div>
 <h2>Matches</h2>
 <ul>
-<li><a href="/en/">Football in Paris</a></li>
+<li><a href="/en/">In Paris</a></li>
 <li><a href="/en/premier-league/">Premier League</a></li>
 <li><a href="/en/champions-league/">Champions League</a></li>
 </ul>

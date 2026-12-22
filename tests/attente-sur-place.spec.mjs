@@ -112,11 +112,12 @@ test('sans bar publié, la liste du fan suit « Baromatch cherche ses premiers b
     expect(fait, p.chemin).toBeLessThan(liste);
     expect(fin, p.chemin).toBeLessThan(guide);
     if (p.type === 'match') {
-      // « Ton bar diffuse ce match ? Ajoute-le gratuitement », vers le haut de « Pour les bars », après la liste du fan.
+      // Le guide (« En attendant »), dernière ligne du fan ; puis « Tu tiens un bar ? », le titre du patron, et sa ligne vers « Pour les bars ».
       expect(bloc, p.chemin).toContain('<h2 id="titre-premiers">Pas encore de bar pour ce match</h2>');
       expect(bloc.match(/Proposer mon bar|Ajoute-le gratuitement/g), p.chemin).toEqual(['Ajoute-le gratuitement']);
       expect(fin, p.chemin).toBeLessThan(patron);
-      expect(patron, p.chemin).toBeLessThan(guide);
+      expect(guide, p.chemin).toBeLessThan(ou('<h3>Tu tiens un bar ?</h3>'.replace(' ?', '\u00A0?')));
+      expect(ou('<h3>Tu tiens un bar\u00A0?</h3>'), p.chemin).toBeLessThan(patron);
     } else {
       // « Ce soir » : « Tu tiens un bar ? Proposer mon bar », juste sous le fait.
       expect(bloc.match(/Proposer mon bar|Ajoute-le gratuitement/g), p.chemin).toEqual(['Proposer mon bar']);
@@ -237,8 +238,11 @@ test.describe('dans le navigateur', () => {
       await onglet.waitForLoadState('networkidle');
       const origine = new URL(site.serveur.adresse).origin;
       expect(requetes.filter(([, adresse]) => !adresse.startsWith(origine) && !adresse.startsWith('data:'))).toEqual([]);
-      // Le partage, et le temps qui reste avant le coup d’envoi (decompte.js) sur la page qui porte sa ligne : un script du site, rien d’autre.
-      expect(requetes.filter(([type]) => type === 'script').map(([, adresse]) => new URL(adresse).pathname)).toEqual(['/partage.js', ...((await onglet.locator('.decompte').count()) ? ['/decompte.js'] : [])]);
+      // Ceux que la page écrit, et eux seuls : le partage ; ce qui cesse d’être vrai à une heure dite (« Ce soir », places.js) ; le temps qui reste
+      // avant le coup d’envoi (decompte.js). Des scripts du site, rien d’autre.
+      const ecrite = await (await contexte.request.get(`${site.serveur.adresse}${chemin}`)).text();
+      const connus = ['/partage.js', ...(/ data-jusqua="/.test(ecrite) ? ['/places.js'] : []), ...((await onglet.locator('.decompte').count()) ? ['/decompte.js'] : [])];
+      expect(requetes.filter(([type]) => type === 'script').map(([, adresse]) => new URL(adresse).pathname)).toEqual(connus);
       expect(await contexte.cookies()).toEqual([]);
       expect(await onglet.evaluate(() => document.cookie)).toBe('');
       await contexte.close();

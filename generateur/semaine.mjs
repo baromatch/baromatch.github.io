@@ -24,6 +24,7 @@ export const FEUILLE_DE_LA_SEMAINE = '/semaine.css';
 //   bord : leur encre est posée sans se fondre dans le carton (vingt fusions de moins). Deux jours ne se touchent jamais : --c, et
 //   --penche (la moitié d’un centième par heure sur « La semaine »), laissent du bois entre leurs piles. L’heure est à chaque ligne ;
 //   la même que la ligne d’avant est plus claire. Texte agrandi : ce qui était côte à côte passe l’un sous l’autre (mesuré en rem).
+//   Le nom d’un jour a la même taille et les mêmes lettres sur les sept piles : celle où « aujourd’hui » tient dans sa colonne.
 // - semaine.css. --pris : ce que prennent l’en-tête (--tete), le titre, les noms des jours, la phrase, le bouton et le bord de la feuille ;
 //   les piles ont le reste (--c), pour que la scène tienne dans un écran de téléphone quel que soit le programme.
 export const FEUILLE_DES_PILES = '/piles.css';

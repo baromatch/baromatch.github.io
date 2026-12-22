@@ -709,25 +709,39 @@ test.describe('ce que la page charge', () => {
 test.describe('le premier écran d’abord', () => {
   // La part de chaque boîte qui est à l’écran (un conteneur peut grandir sous l’écran sans que rien ne bouge). La salle
   // (.salle, aria-hidden), loin sous le premier écran, compterait par sa boîte seule.
-  const boitesALEcran = (page) => page.evaluate(() => [...document.querySelectorAll('body *')]
-    .filter((e) => !e.parentElement.closest('.salle'))
-    .map((e) => [e, e.getBoundingClientRect()])
-    .filter(([, b]) => b.width > 0 && b.height > 0 && b.top < window.innerHeight && b.bottom > 0)
-    .map(([e, b]) => {
-      const haut = Math.max(b.top, 0);
-      const bas = Math.min(b.bottom, window.innerHeight);
-      return `${e.tagName.toLowerCase()}.${e.getAttribute('class') ?? ''} ${Math.round(b.left)},${Math.round(haut)} ${Math.round(b.width)}×${Math.round(bas - haut)}`;
-    }));
-  // Les boîtes qui ont bougé de plus de `tolerance` pixels entre deux relevés.
+  // Chaque élément garde son numéro d’un relevé à l’autre (« #12 ») : une boîte se compare à elle-même.
+  const boitesALEcran = (page) => page.evaluate(() => {
+    window.numeros ??= new Map();
+    return [...document.querySelectorAll('body *')]
+      .filter((e) => !e.parentElement.closest('.salle'))
+      .map((e) => [e, e.getBoundingClientRect()])
+      .filter(([, b]) => b.width > 0 && b.height > 0 && b.top < window.innerHeight && b.bottom > 0)
+      .map(([e, b]) => {
+        if (!window.numeros.has(e)) window.numeros.set(e, window.numeros.size);
+        const haut = Math.max(b.top, 0);
+        const bas = Math.min(b.bottom, window.innerHeight);
+        return `#${window.numeros.get(e)} ${e.tagName.toLowerCase()}.${e.getAttribute('class') ?? ''} ${Math.round(b.left)},${Math.round(haut)} ${Math.round(b.width)}×${Math.round(bas - haut)}`;
+      });
+  });
+  // Les boîtes qui ont bougé de plus de `tolerance` pixels entre deux relevés, ou qui sont entrées dans l’écran, ou sorties. Une seule
+  // exception : au bord de l’écran, une boîte qui n’y montre qu’un pixel de plus que la tolérance peut y entrer ou en sortir sans que
+  // rien ait bougé (à 412 × 823, l’étiquette de la case commence à 822,4 ou à 823,0 px selon l’arrondi du défilement).
   const bougees = (avant, apres, tolerance) => {
-    const lire = (ligne) => ligne.match(/^(.*) (-?\d+),(-?\d+) (\d+)×(\d+)$/);
-    if (avant.length !== apres.length) return [`${avant.length} boîtes, puis ${apres.length}`];
-    return avant.filter((ligne, i) => {
-      const [, nom, ...a] = lire(ligne);
-      const [, autre, ...b] = lire(apres[i]);
-      return nom !== autre || a.some((v, j) => Math.abs(Number(v) - Number(b[j])) > tolerance);
-    }).map((ligne) => `${ligne} → ${apres[avant.indexOf(ligne)]}`);
+    const lire = (ligne) => { const [, numero, nom, ...boite] = ligne.match(/^#(\d+) (.*) (-?\d+),(-?\d+) (\d+)×(\d+)$/); return [numero, { ligne, nom, boite: boite.map(Number) }]; };
+    const [a, b] = [new Map(avant.map(lire)), new Map(apres.map(lire))];
+    return [...new Set([...a.keys(), ...b.keys()])].filter((n) => {
+      const [x, y] = [a.get(n), b.get(n)];
+      if (!x || !y) return (x ?? y).boite[3] > tolerance + 1;
+      return x.nom !== y.nom || x.boite.some((v, j) => Math.abs(v - y.boite[j]) > tolerance);
+    }).map((n) => `${a.get(n)?.ligne ?? 'absente'} → ${b.get(n)?.ligne ?? 'absente'}`);
   };
+  test('témoin : une boîte qui bouge de 2 px, qui entre dans l’écran de 3 px ou qui en sort est vue ; un pixel au bord ne compte pas', () => {
+    const repos = ['#1 p.a 16,100 300×40', '#2 p.b 16,820 300×2'];
+    expect(bougees(repos, ['#1 p.a 16,101 300×40', '#2 p.b 16,820 300×2', '#3 p.c 16,822 300×1'], 1)).toEqual([]);
+    expect(bougees(repos, ['#1 p.a 16,102 300×40', '#2 p.b 16,820 300×2'], 1)).toHaveLength(1);
+    expect(bougees(repos, [...repos, '#3 p.c 16,820 300×3'], 1)).toEqual(['absente → #3 p.c 16,820 300×3']);
+    expect(bougees(repos, [repos[1]], 1)).toEqual(['#1 p.a 16,100 300×40 → absente']);
+  });
   // Retient une adresse jusqu’à ce qu’on la lâche.
   const retenir = async (page, motif) => {
     let lacher;

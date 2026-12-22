@@ -8,7 +8,7 @@
 // haut dit le jour.)
 // Ce que le script dit selon l’heure du visiteur (« Ce soir », « Demain »…) : tests/accueil.spec.mjs.
 import { test, expect } from '@playwright/test';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { AFFICHES_DE_L_ACCUEIL, blocDeLaSemaine, controlerLaSemaine, jourDit, matchsDeLAccueil, MATCHS_DE_L_ACCUEIL } from '../generateur/accueil.mjs';
@@ -45,7 +45,7 @@ test.describe('le jour, dit comme on le dit', () => {
     expect(quand(bloc('2026-10-30T20:30:00Z'))).toMatch(/^\d\d:\d\d, samedi 31 octobre$/);
     expect(dit(bloc('2026-10-30T20:30:00Z'))).toMatch(/10 matchs ce jour-là\.$/);
     const sansLesDeuxProchains = { ...site.donnees, matchs: site.donnees.matchs.filter((m) => !/^2026-11-0[1-4]/.test(new Date(m.debut).toISOString())) };
-    expect(quand(bloc('2026-10-31T23:00:00Z', sansLesDeuxProchains))).toMatch(/^Jeudi 5 novembre /);
+    expect(quand(bloc('2026-10-31T23:00:00Z', sansLesDeuxProchains))).toMatch(/^\d\d:\d\d, jeudi 5 novembre$/);
     // La fin du soir : trois heures après le dernier coup d’envoi (accueil.js laisse alors la place aux matchs suivants).
     expect(vendredi).toMatch(/data-fin="2026-10-31T00:05:00\+01:00"/);
   });
@@ -114,6 +114,41 @@ test.describe('la vérité sur les bars', () => {
     expect(phrase(avec(1))).toBe('Un de ces matchs a déjà son bar.');
     expect(phrase(avec(2))).toBe('2 de ces matchs ont déjà leur bar.');
     for (const n of [1, 2]) { expect(controlerLaSemaine(avec(n))).toEqual([]); expect(avec(n)).not.toMatch(/le premier/); }
+  });
+});
+
+// « Ton club » (le jury, 22 décembre 2026) : un fan cherche le sien avant tout.
+test.describe('« Ton club » : les huit clubs suivis, chacun vers sa page', () => {
+  const cles = Object.keys(JSON.parse(readFileSync(path.join(racine, 'generateur', 'contenu', 'suivre.json'), 'utf8')).clubs).filter((c) => !c.startsWith('_'));
+  test('dans l’ordre de la liste, un jour de matchs comme un jour sans, le disque du pied et le nom écrit ; chaque page existe ; aucun identifiant en double', () => {
+    expect(cles).toHaveLength(8);
+    for (const quand_ of ['2026-10-31T07:00:00Z', '2026-12-30T10:00:00Z']) {
+      const b = bloc(quand_);
+      const liens = [...b.matchAll(/<a class="clubs__un" href="\/matchs\/club\/([a-z0-9-]+)\/"><svg class="insigne"[^>]*aria-hidden="true"[\s\S]*?<\/svg>([^<]+)<\/a>/g)];
+      expect(liens.map((m) => m[1])).toEqual(cles);
+      for (const [, , nom] of liens) expect(nom.trim().length).toBeGreaterThan(1);
+      const ids = [...b.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
+      expect(ids.length).toBe(new Set(ids).size);
+    }
+    for (const cle of cles) expect(existsSync(path.join(racine, 'matchs', 'club', cle, 'index.html')), cle).toBe(true);
+  });
+
+  test('au téléphone, la rangée défile de côté sans la page ; 56 px chacun, le sixième coupé au bord dit la suite ; à l’ordinateur, les huit se voient', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    const lire = () => page.evaluate(() => ({ defile: document.documentElement.scrollWidth > document.documentElement.clientWidth, rangee: document.querySelector('.clubs ul').scrollWidth > document.querySelector('.clubs ul').clientWidth, clubs: [...document.querySelectorAll('.clubs__un')].map((a) => { const [r, d] = [a.getBoundingClientRect(), a.querySelector('svg').getBoundingClientRect()]; return { l: r.width, h: r.height, disque: d.width, g: d.left, d: d.right }; }) }));
+    const tel = await lire();
+    expect([tel.defile, tel.rangee]).toEqual([false, true]);
+    for (const c of tel.clubs) { expect(c.disque).toBe(56); expect(Math.min(c.l, c.h)).toBeGreaterThanOrEqual(56); }
+    expect(tel.clubs[5].g).toBeLessThan(390 - 12); expect(tel.clubs[5].d).toBeGreaterThan(390 + 4);
+    // Au clavier, le dernier vient à l’écran.
+    await page.locator('.clubs__un').last().focus();
+    await expect.poll(async () => (await lire()).clubs.at(-1).d).toBeLessThanOrEqual(390);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const ordi = await lire();
+    expect([ordi.defile, ordi.rangee]).toEqual([false, false]);
+    for (const c of ordi.clubs) { expect(c.g).toBeGreaterThanOrEqual(0); expect(c.d).toBeLessThanOrEqual(1440); }
   });
 });
 
@@ -219,7 +254,7 @@ test.describe('les affiches de la semaine', () => {
 
   test('la page ne change pas chaque jour pour elles (j7, sur la liste) ; leurs trames sont dessinées une fois ; le bloc passe son contrôle', () => {
     const b = bloc('2026-10-30T07:00:00Z');
-    expect(b.match(/<ul class="affiches j7" aria-label="Les prochains matchs de la semaine">/g)).toHaveLength(1);
+    expect(b.match(/<ul class="affiches j7" aria-label="Les prochains matchs">/g)).toHaveLength(1);
     expect(b.match(/class="belle[^"]*"/g).every((c) => !/\bj\d/.test(c))).toBe(true);
     const ids = [...b.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
     expect(ids.length).toBe(new Set(ids).size);
@@ -234,9 +269,9 @@ test.describe('les affiches de la semaine', () => {
     const vendredi = { ...site.donnees, matchs: site.donnees.matchs.filter((m) => new Date(m.debut).toISOString().startsWith('2026-10-30')).slice(0, 1) };
     const seul = bloc('2026-10-30T07:00:00Z', vendredi);
     expect(lire(seul)).toHaveLength(0);
-    expect(seul).not.toMatch(/affiche|trame-/);
+    expect(seul).not.toMatch(/class="affiche|trame-/);
     expect(seul).toContain('<a class="sept" href="/matchs/">');
-    expect(bloc('2026-12-30T10:00:00Z')).not.toMatch(/affiche|trame-/);
+    expect(bloc('2026-12-30T10:00:00Z')).not.toMatch(/class="affiche|trame-/);
   });
 });
 

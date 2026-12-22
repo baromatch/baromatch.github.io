@@ -244,9 +244,6 @@ const lireLesPieces = (onglet) => onglet.evaluate(() => [...document.querySelect
   };
 }));
 
-// Les pièces levées par un doigt, une souris ou le clavier : elles ne suivent plus la vague, et montrent leur face.
-const levees = (onglet) => onglet.evaluate(() => [...document.querySelectorAll('.ville__pieces a')].filter((a) => getComputedStyle(a.querySelector('.leve')).animationName === 'none' && getComputedStyle(a.querySelector('.corps')).opacity === '1').map((a) => a.getAttribute('href')));
-
 test.describe('le plan de Paris', () => {
   for (const [largeur, hauteur, corps] of [[390, 844, 20], [360, 640, 12], [768, 1024, 24], [1440, 900, 34], [1920, 1080, 34]]) {
     test(`${largeur} × ${hauteur} : vingt numéros dans l’ordre, chacun dans sa pièce, à l’encre pleine, et le doigt posé dessus touche la bonne`, async ({ page: onglet }) => {
@@ -336,21 +333,26 @@ test.describe('le plan de Paris', () => {
     await ouvrir(onglet, 'sansBar', PARIS, { calme: false });
     const b = await onglet.locator('.ville__pieces a[href$="/13e/"] .leve text').boundingBox();
     const [x, y] = [b.x + b.width / 2, b.y + b.height / 2];
-    // La vague arrêtée en route : la pièce touchée n’attend pas son tour. Le premier toucher est retenu, comme par un réseau lent : on voit
-    // la pièce levée, elle seule, et elle le reste (un navigateur qui oublie « :hover » et « :active » dès le doigt levé garde le focus).
-    // Le second passe.
+    // La vague arrêtée en route : la pièce touchée n’attend pas son tour. Un réseau lent : sa page met plus d’une demi-seconde à arriver.
+    // Pendant ce temps, à chaque image, la page note quelles pièces sont levées : aucune, puis celle qu’on a touchée, elle seule, jusqu’au bout
+    // (un navigateur qui oublie « :hover » et « :active » dès le doigt levé garde le focus).
+    await onglet.route(`**${CHEMINS[12]}`, async (route) => {
+      await new Promise((suite) => { setTimeout(suite, 700); });
+      await route.fulfill({ contentType: 'text/html; charset=utf-8', body: pageDe('sansBar', CHEMINS[12]) });
+    });
     await onglet.evaluate(() => {
       for (const a of document.getAnimations()) if (a.timeline === document.timeline) { a.pause(); a.currentTime = 300; }
-      document.addEventListener('click', (clic) => clic.preventDefault(), { once: true, capture: true });
+      const vues = [];
+      const noter = () => {
+        const levees = [...document.querySelectorAll('.ville__pieces a')].filter((a) => getComputedStyle(a.querySelector('.leve')).animationName === 'none' && getComputedStyle(a.querySelector('.corps')).opacity === '1').map((a) => a.getAttribute('href')).join();
+        if (vues.at(-1) !== levees) { vues.push(levees); sessionStorage.setItem('levees', JSON.stringify(vues)); }
+        requestAnimationFrame(noter);
+      };
+      noter();
     });
     await onglet.touchscreen.tap(x, y);
-    await expect.poll(() => levees(onglet))
-      .toEqual([CHEMINS[12]]);
-    await onglet.waitForTimeout(400);
-    expect(await levees(onglet), 'elle reste levée').toEqual([CHEMINS[12]]);
-    expect(new URL(onglet.url()).pathname).toBe(PARIS);
-    await onglet.touchscreen.tap(x, y);
     await onglet.waitForURL(`**${CHEMINS[12]}`);
+    expect(await onglet.evaluate(() => JSON.parse(sessionStorage.getItem('levees'))), 'les pièces levées, image après image').toEqual(['', CHEMINS[12]]);
     await expect(onglet.locator('h1')).toHaveText('Où regarder le match dans le 13e');
     await contexte.close();
   });

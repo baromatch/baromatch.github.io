@@ -12,7 +12,7 @@
 /* Un mot court du fil (« Paris ») se touche sur 44 px : jusqu’aux barres qui l’entourent. */
 .feuille__tete li a { position: relative; }
 .feuille__tete li a::after { content: ""; position: absolute; inset: 0 -5px; }
-.feuille__tete li:first-child a { min-width: 44px; }
+.feuille__tete li:first-child a { margin-right: -7px; padding-right: 7px; }
 /* Les bars, leurs offres */
 .chap .regarder-ville { margin: 30px 0 0; font-size: 2.125rem; font-weight: 800; font-stretch: 80%; font-variation-settings: "opsz" 96; line-height: 1; letter-spacing: -0.01em; }
 .regarder-ville a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; text-decoration-thickness: 3px; text-underline-offset: 6px; }
@@ -68,7 +68,11 @@ p:is(.regarder-suite, .regarder-retour) { border-top: 1.5px solid var(--nuit); }
 .feuille .attente :is(.attente__plateformes, .attente__note, .attente__date, .attente__envoi) { margin: 14px 0 0; }
 .feuille .attente :is(.attente__note, .attente__envoi) { margin-top: 10px; color: var(--texte-doux); font-size: 0.875rem; line-height: 1.45; }
 .feuille .attente__date { border-left: 3px solid var(--nuit); padding-left: 10px; }
-.attente__vie-privee { margin: 14px 0 0; padding-left: 1.2em; color: var(--texte-doux); font-size: 0.875rem; }
+/* Le fil en anglais commence par « Paris », plus court que sa cible de 44 px : la barre ne s’en éloigne pas. */
+:is(.p-match, .p-competition):lang(en) .feuille__tete li:nth-child(2)::before { margin-left: calc(7px - max(0px, 44px - 2.47em)); }
+.attente__vie-privee { margin-top: 14px; border-block: 1px solid var(--filet); }
+.question.attente__vie-privee summary { min-height: 48px; font-size: 1rem; }
+.attente__vie-privee ul { margin: 0 0 16px; padding-left: 1.2em; color: var(--texte-doux); font-size: 0.875rem; }
 /* Partager, l’agenda */
 .partage { display: flex; flex-wrap: wrap; gap: 0 26px; margin-top: 20px; border-top: 1.5px solid var(--nuit); }
 .partage__place { display: grid; max-width: 100%; }

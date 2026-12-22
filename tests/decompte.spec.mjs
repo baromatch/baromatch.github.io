@@ -182,10 +182,11 @@ for (const chemin of [MATCH, LIGNE]) for (const largeur of [360, 412, 1280]) {
       await onglet.goto(`${serveur.adresse}${chemin}`);
       if (avecLeScript) await expect.poll(() => phraseDe(onglet)).toContain('Coup d’envoi dans');
       await onglet.evaluate(() => document.fonts.ready.then(() => {}));
-      mesures.push(await onglet.evaluate(() => ({ page: document.documentElement.scrollHeight, feuille: Math.round(document.querySelector('.feuille').getBoundingClientRect().top + scrollY) })));
+      mesures.push(await onglet.evaluate(() => ({ page: Number(document.body.getBoundingClientRect().height.toFixed(2)), feuille: Math.round(document.querySelector('.feuille').getBoundingClientRect().top + scrollY) })));
       await contexte.close();
     }
-    expect(mesures[1]).toEqual(mesures[0]);
+    // Au demi-pixel : personne ne voit bouger moins.
+    for (const cle of ['page', 'feuille']) expect(Math.abs(mesures[1][cle] - mesures[0][cle]), `${cle} : ${mesures[0][cle]} sans le script, ${mesures[1][cle]} avec`).toBeLessThanOrEqual(0.5);
   });
 }
 

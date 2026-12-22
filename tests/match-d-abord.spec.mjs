@@ -136,6 +136,16 @@ const lireLaScene = (onglet) => onglet.evaluate(() => {
     etat: scene.querySelector('.scene__etat').textContent.trim(),
     mots: [...scene.querySelectorAll('.scene__mots > *')].map((el) => ({ classe: el.className, dessus: dessus(el), ...boite(el) })),
     bouton: { texte: scene.querySelector('.scene__bouton').textContent.trim(), ambres: scene.querySelectorAll('.scene__bouton').length, ...boite(scene.querySelector('.scene__bouton')) },
+    // Reporté ou annulé : la bande de papier, son mot sur une ligne, et les noms qu’elle cache (aucun).
+    bande: (() => {
+      const bande = scene.querySelector('.barre');
+      if (!bande) return null;
+      const plage = document.createRange();
+      plage.selectNodeContents(bande);
+      const sous = (x, y) => document.elementsFromPoint(x, y).includes(bande);
+      const caches = [...scene.querySelectorAll('.nom > span')].filter((l) => { const e = encre(l); return [0.03, 0.25, 0.5, 0.75, 0.97].some((k) => [0.35, 0.6].some((j) => sous(e.gauche + (e.droite - e.gauche) * k, e.haut + (e.bas - e.haut) * j))); });
+      return { mot: bande.textContent, lignes: plage.getClientRects().length, caches: caches.map((l) => l.textContent) };
+    })(),
     envoyer: (() => { const a = scene.querySelector('.scene__envoyer'); return a && { texte: a.textContent, href: a.href, ...boite(a) }; })(),
     affiche: boite(scene.querySelector('.belle')),
   };
@@ -184,6 +194,7 @@ for (const { nom, chemin, quand, verite = 'Pas encore de bar pour ce match.', st
         expect(vu.sousBock, ou).toBeNull();
         await expect(onglet.locator('.barre')).toHaveText(statut);
         await expect(onglet.locator('.barre')).toBeInViewport({ ratio: 1 });
+        expect(vu.bande, ou).toEqual({ mot: statut, lignes: 1, caches: [] });
       } else {
         expect(vu.sousBock.droite, ou).toBeLessThanOrEqual(width);
         expect(vu.sousBock.haut, ou).toBeGreaterThanOrEqual(0);
@@ -194,6 +205,15 @@ for (const { nom, chemin, quand, verite = 'Pas encore de bar pour ce match.', st
     }
   });
 }
+
+test('un match annulé, en anglais : la bande dit « Cancelled » en un mot entier, sans cacher un nom, du plus petit téléphone à l’ordinateur', async ({ page: onglet }) => {
+  for (const [width, height] of [[320, 640], [390, 664], [900, 700], [1366, 768], [1920, 1080]]) {
+    await onglet.setViewportSize({ width, height });
+    await onglet.goto(`${cas.serveur.adresse}/en/matches/monaco-psg-2026-12-24/`);
+    await onglet.evaluate(() => document.fonts.ready.then(() => {}));
+    expect((await lireLaScene(onglet)).bande, `${width} × ${height}`).toEqual({ mot: 'Cancelled', lignes: 1, caches: [] });
+  }
+});
 
 test('la ligne sous le bouton est celle de l’accueil, qui dit où en est l’appli', () => {
   expect(ACCUEIL.replace(/<[^>]*>/g, '')).toContain('On t’écrit quand l’appli ouvre dans ta ville. Gratuite, en test sur iPhone et Android.');

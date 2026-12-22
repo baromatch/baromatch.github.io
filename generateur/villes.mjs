@@ -256,10 +256,12 @@ ${ville.guide.guide.map(enGrand).join('\n')}
 // « Partager » les suit.
 const lesQuestions = (faq, textes) => `<section class="chap regarder-section regarder-faq" aria-labelledby="titre-faq">
 <h2 id="titre-faq">${e(textes.ville.titreFaq)}</h2>
-${faq.map(({ question, reponse }) => `<details>
+<div class="questions">
+${faq.map(({ question, reponse }) => `<details class="question">
 <summary>${e(question)}</summary>
 <p>${e(reponse)}</p>
 </details>`).join('\n')}
+</div>
 ${REPERE_DU_PARTAGE}
 </section>`;
 

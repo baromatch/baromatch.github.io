@@ -10,16 +10,17 @@ const soiree = $('[data-soiree]');
 // s’allume au défilement, puis le bar de 21:00 prend sa place : la feuille s’en charge. Un navigateur qui ne lie pas une animation au
 // défilement : le script éteint et rallume, aux mêmes seuils.
 if (soiree.classList.contains('est-vivante') && !CSS.supports('animation-timeline: view()')) {
-  const part = parseFloat(getComputedStyle(soiree).getPropertyValue('--p'));
-  const seuils = (matchMedia('(min-width: 900px) and (min-aspect-ratio: 1/1)').matches
-    ? [15, 18, 19.5, 21, 22.5, 24, 25.5, 27, 28.5, 36, 59, 83] : [15.5, 17, 18.2, 19.4, 20.6, 21.8, 23, 24.2, 25.4, 41, 62, 85]).map((s) => s * part / 100);
+  const large = matchMedia('(min-width: 900px) and (min-aspect-ratio: 1/1)').matches;
+  const seuils = (large ? [15, 18, 19.5, 21, 22.5, 24, 25.5, 27, 28.5, 36, 59, 83] : [15.5, 17, 18.2, 19.4, 20.6, 21.8, 23, 24.2, 25.4, 41, 62, 85]).map((s) => s / 100);
   const lampes = seuils.map((s, k) => soiree.querySelectorAll(`.k${k}`));
   const salle = $('.salle', soiree);
+  // --d de la feuille : ce que 21:00 ajoute au défilement.
+  const ajout = () => salle.offsetHeight - (large ? 780 : 1002);
   let trame = 0;
   const avancer = () => {
     trame = 0;
     const r = soiree.getBoundingClientRect();
-    const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+    const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight - ajout())));
     lampes.forEach((liste, k) => liste.forEach((l) => l.classList.toggle('eteint', p < seuils[k])));
     salle.classList.toggle('eteint', salle.getBoundingClientRect().top > 0);
   };
@@ -39,6 +40,9 @@ const guetter = (marge) => {
 };
 const approcher = () => { soiree.classList.add('est-proche'); guetter('60% 0px'); };
 guetter('0px');
+// L’intérieur du bar (21:00) part dès 20:15 : il est là quand la ville s’efface, même pour qui défile vite.
+const bientot = new IntersectionObserver((vus) => { if (vus.some((v) => v.isIntersecting)) { bientot.disconnect(); $('.salle img', soiree).loading = 'eager'; } }, { rootMargin: '50% 0px' });
+bientot.observe($('[data-place]', soiree));
 if (scrollY > 0) approcher(); else addEventListener('scroll', approcher, { once: true, passive: true });
 
 // 20:15, ta place : tenir le bouton 1,4 s la garde, au doigt, à la souris, à la barre d’espace ou à Entrée ; un appui bref aussi (au

@@ -13,17 +13,16 @@
 .carton { --bois: url(/img/carton/table.webp); --planche: clamp(480px, 66vw, 960px); }
 @supports (background-image: image-set(url(/img/carton/table.avif) type("image/avif"))) {
   .carton { --bois: image-set(url(/img/carton/table.avif) type("image/avif"), url(/img/carton/table.webp) type("image/webp")); }
-  /* Au téléphone, le même bois à sa taille : 5 Ko au lieu de 16 */
   @media (max-width: 719.98px) { .carton { --bois: image-set(url(/img/carton/table-tel.avif) type("image/avif"), url(/img/carton/table-tel.webp) type("image/webp")); } }
 }
 /* --tete : la hauteur de l’en-tête (tests/programme.spec.mjs). */
-@media (max-width: 359.98px) { .carton { --tete: clamp(160px, 9.6rem, 200px); } }
+@media (max-width: 359.98px) { .carton { --tete: clamp(160px, 15rem - 80px, 214px); } }
 @media (min-width: 360px) and (max-width: 719.98px) { .carton:lang(en) { --tete: max(clamp(109px, 13.4rem - 105px, 175px), min(160px, 109px + (1rem - var(--seuil)) * 1000)); } }
 @media (min-width: 720px) { .carton { --tete: clamp(146px, 10.5rem - 22px, 197px); } }
 @media (min-width: 960px) { .carton { --tete: clamp(88px, 10.4rem - 78px, 192px); } }
 body.carton { background: var(--nuit); }
 .carton main { padding: 0; overflow-x: clip; }
-/* L’en-tête, au-dessus du pied (z-index 6), qui sinon couvrirait le bandeau du bas */
+/* L’en-tête, au-dessus du pied */
 .carton .entete { position: absolute; inset: 0 0 auto; z-index: 7; --texte: #F7F7F9; --texte-doux: rgba(247, 247, 249, 0.74); --trait: rgba(255, 255, 255, 0.16); --fond: var(--nuit); --menu-bord: rgba(255, 255, 255, 0.36); --menu-survol: rgba(255, 255, 255, 0.1); --champ-bord: rgba(255, 255, 255, 0.36); --focus: var(--ambre); color-scheme: dark; }
 .carton .lien-evitement { --focus: var(--ambre); }
 .carton #en-verre stop { stop-color: #FFFFFF; }
@@ -32,7 +31,7 @@ body.carton { background: var(--nuit); }
 .scene { position: relative; z-index: 0; color: var(--blanc-nuit); }
 .scene__fixe { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: calc(100vh - var(--peche)); min-height: calc(100svh - var(--peche)); padding: var(--tete) 0 26px; background: radial-gradient(44vh 27vh at 34% 17%, rgba(255, 226, 180, 0.13), rgba(255, 226, 180, 0)), radial-gradient(max(62vh, 47vw) 58vh at var(--lampe, 48% 40%), rgba(10, 11, 16, 0) 10%, rgba(10, 11, 16, 0.32) 42%, rgba(10, 11, 16, 0.76) 72%, var(--nuit) 100%), var(--bois) 50% -110px / var(--planche) auto var(--nuit); }
 .scene__ecrans { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
-/* En bas, la lumière et le bois rentrent dans la nuit : aucun bord net de part et d’autre de la feuille */
+/* En bas, la lumière rentre dans la nuit */
 .scene__fixe::after { content: ""; position: absolute; inset: auto 0 0; z-index: -1; height: clamp(150px, 34%, 300px); background: linear-gradient(rgba(10, 11, 16, 0), rgba(10, 11, 16, 0.18) 22%, rgba(10, 11, 16, 0.58) 52%, rgba(10, 11, 16, 0.9) 78%, var(--nuit) 96%); pointer-events: none; }
 .scene__mots { display: grid; justify-items: start; gap: 8px; padding-top: 18px; }
 .scene__quand { margin: 0; font-size: 1.25rem; font-weight: 750; line-height: 1.2; letter-spacing: -0.01em; }
@@ -102,7 +101,7 @@ body.carton { background: var(--nuit); }
 .chap__intro { margin: 14px 0 18px; font-size: 1.125rem; line-height: 1.42; text-wrap: pretty; }
 .chap--ouvre { padding-top: 20px; }
 .chap--ouvre h2 { border-top: 0; }
-/* La scène a déjà dit « Pas encore de bar » : au-dessus d’une liste d’attente, c’est une ligne calme ; l’invitation prend le grand titre */
+/* « Pas encore de bar », déjà dit par la scène : une ligne calme ; l’invitation prend le grand titre */
 .chap:has(> .regarder-attente--bloc) { text-wrap: pretty; }
 .chap:has(> .regarder-attente--bloc) > #titre-premiers { display: inline; padding: 0; border: 0; font-size: 1.0625rem; font-weight: 700; line-height: 1.45; letter-spacing: -0.005em; }
 .chap:has(> .regarder-attente--bloc) > #titre-premiers::after { content: ". "; }

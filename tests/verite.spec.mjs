@@ -52,9 +52,10 @@ test('le récit, les écrans de l’appli, le film et le geste de l’accueil di
   for (const c of cadres) expect(normaliser(c)).toBe('Écran de démonstration');
   // Le geste : rien n’est réservé, dit sous le bouton.
   expect(normaliser(await page.locator('[data-place] .recit__note').textContent())).toBe('Rien n’est réservé.');
-  // Les deux films, le sous-bock du soir et l’album : « Exemple », leurs clubs inventés, et le mot « inventé ».
+  // Le film de l’accueil, l’album : « Exemple », ses clubs inventés, et le mot « inventés ». (Le sous-bock du soir est sur la page Presse
+  // depuis le 22 décembre 2026 : « Exemple · match inventé », tests/presse.spec.mjs.)
+  await expect(page.locator('[data-film]')).toHaveCount(1);
   expect((await page.locator('[data-film] figcaption span').allTextContents()).map(normaliser)).toEqual([
-    'Exemple · le sous-bock de ce soir : Alvène – Orvèle, 21:00. Match inventé.',
     'Exemple · un album : le dernier sous-bock, Orvèle – Alvène, 8 déc. Matchs inventés.',
   ]);
   // (Sans script, comme tout ce fichier : le message du geste tenu, « Voici ton pass. Rien n’est réservé. », est vérifié avec le

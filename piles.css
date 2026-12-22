@@ -27,8 +27,10 @@
 .pile__marque { display: grid; place-items: center; width: 83.4%; aspect-ratio: 1; margin: 2.3% auto 14%; padding: 0 14%; border: 1.5px solid rgba(247, 247, 249, 0.2); border-radius: 50%; background: rgba(4, 4, 7, 0.24); box-shadow: inset 0 0 0 5px rgba(4, 4, 7, 0.14); color: rgba(247, 247, 249, 0.84); font-size: 0.8125rem; font-weight: 600; line-height: 1.12; }
 /* Les lignes */
 .rang__quand--depuis { flex-direction: column; align-items: flex-start; gap: 3px; }
-.meme-heure .rang__quand b { color: #857F70; font-weight: 700; }
+.meme-heure .rang__quand b { color: #746E60; font-weight: 700; }
 .rangs .meme-heure .rang { border-top-color: transparent; }
+/* À 320 px, « Bournemouth » garde sa ligne */
+@media (max-width: 345px) { .rang { column-gap: 8px; } .rang .insignes { width: 46px; } .rang__match { font-size: 1.125rem; } }
 /* Texte agrandi */
 .nappe--semaine, .regarder-programme, .soirs { container-type: inline-size; }
 @container (max-width: 17rem) {

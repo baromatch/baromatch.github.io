@@ -43,8 +43,9 @@
 a.plateau__suivant:hover { color: var(--blanc-nuit); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 /* La feuille : le jour en grand */
 .le-match { container-type: inline-size; padding-top: 18px; }
-.jour-du-match { display: flex; align-items: flex-end; gap: 0.1em; margin: 0; font-size: min(46cqi, 15rem); font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.74; letter-spacing: -0.01em; }
-.jour-du-match > span:not(.visuellement-cache, .aj) { font-size: 0.29em; line-height: 0.9; letter-spacing: -0.005em; }
+.jour-du-match { margin: 0; font-size: min(42cqi, 11.5rem); font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.74; letter-spacing: -0.01em; }
+.jour-du-match .jour-bloc { gap: 0.06em 0.1em; }
+.jour-du-match .jour-bloc > span { font-size: 0.31em; line-height: 0.9; letter-spacing: -0.005em; }
 .jour-du-match .aj { --haut: 11rem; }
 .regarder-affiche { margin: 24px 0 0; font-size: 1.375rem; font-weight: 750; line-height: 1.15; letter-spacing: -0.02em; }
 .le-match__quand { margin: 4px 0 0; color: var(--texte-doux); }

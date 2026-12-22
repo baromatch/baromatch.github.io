@@ -82,7 +82,7 @@ const pile = ({ jour, matchs, adresse, nom, textes: t }) => {
   const [premier] = joues;
   const compte = joues.length ? accorder(joues.length, 'match', 'matchs') : matchs.length ? t.statuts[matchs[0].statut] : t.pasDeMatch;
   const dit = premier ? remplir(joues.length > 1 ? t.dit : t.ditUn, { jour: jourDit, matchs: compte, match: nomCourt(premier), heure: premier.heureConfirmee ? ` à ${heureDeParis(premier.debut)}` : '' }) : `${jourDit}, ${compte}`;
-  const dedans = `<span class="pile__carton" aria-hidden="true">${cartons.join('') || `<span class="pile__marque">${e(compte)}</span>`}</span><span class="visuellement-cache">${e(dit)}</span><span class="pile__jour${nom.length > 9 ? ' pile__jour--long' : ''}" aria-hidden="true">${e(nom)}${cartons.length ? `<small>${e(compte)}</small>` : ''}</span>`;
+  const dedans = `<span class="pile__carton" aria-hidden="true">${cartons.join('') || `<span class="pile__marque">${e(compte)}</span>`}</span><span class="visuellement-cache">${e(dit)}</span><span class="pile__jour" aria-hidden="true">${e(nom)}${cartons.length ? `<small>${e(compte)}</small>` : ''}</span>`;
   const classe = `pile${cartons.length > 4 ? ` tas${cartons.length}` : ''}${cartons.length ? '' : ' pile--vide'}`;
   return `<li>${adresse && matchs.length ? `<a class="${classe}" href="${adresse}">${dedans}</a>` : `<span class="${classe}">${dedans}</span>`}</li>`;
 };
@@ -222,7 +222,9 @@ export const nappeDeLAffiche = ({ donnees, textes: t }) => `<section class="napp
 // ---------- Les villes ----------
 
 // Les villes, en très grand, l’une après l’autre : leur nom seul se voit, la phrase entière se lit à voix haute et par un robot.
-// villes : [{ nom, chemin, note }], la première est la première montrée (Paris, où Baromatch commence).
-export const lesVilles = (villes, { avant }) => `<ul class="villes">
+// villes : [{ nom, chemin, note }], la première est la première montrée (Paris, où Baromatch commence) ; toutes : la dernière ligne, vers
+// la page de toutes les villes. Chaque ligne s’ouvre et le montre (son chevron), comme sur l’adresse inconnue.
+export const lesVilles = (villes, { avant, toutes }) => `<ul class="villes">
 ${villes.map(({ nom, chemin, note = '' }) => `<li><a href="${chemin}"><span class="visuellement-cache">${e(avant)} </span>${e(nom)}${note ? ` <small>${e(note)}</small>` : ''}</a></li>`).join('\n')}
+<li><a href="/regarder-le-match/">${e(toutes)}</a></li>
 </ul>`;

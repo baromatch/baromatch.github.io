@@ -185,6 +185,7 @@
   .p-soir .scene__fixe:has(.scene__suivant) .table--1 { --t: calc(100svh - var(--tete) - 344px); }
   .p-soir .scene__fixe:has(.table--1) .regarder-note { grid-column: 1 / -1; }
   .nappe--semaine { padding: 104px 0 56px; }
+  .nappe--semaine::after { content: ""; position: absolute; inset: auto 0 100%; z-index: -1; height: 220px; background: linear-gradient(rgba(10, 11, 16, 0), rgba(10, 11, 16, 0.42) 42%, rgba(10, 11, 16, 0.86) 76%, var(--nuit)); pointer-events: none; }
   .nappe--semaine .piles { --c: min(13vw, 158px); grid-template-columns: repeat(7, minmax(0, 1fr)); margin-top: 34px; }
   .nappe--semaine .pile__jour { font-size: 1.1875rem; }
   .regarder-lumiere { margin: 0; padding: 26px 28px 34px; }

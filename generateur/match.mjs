@@ -14,8 +14,8 @@ import { heureDuJour } from './heure.mjs';
 import { clubDuDisque, dessinDe, insigne, TAILLES } from './insigne.mjs';
 import { debutDe } from './jsonld.mjs';
 import { grandeHeure, VOIX } from './langue.mjs';
-import { planATOucher } from './plan-de-carton.mjs';
-import { cheminDeLArrondissement, lienVersLArrondissement } from './quartiers.mjs';
+import { villeDuMatch } from './plan-de-carton.mjs';
+import { lienVersLArrondissement } from './quartiers.mjs';
 import { commentEnTrouver, encreDuMatch, feuille, galet, jourEnBloc, lieux, ligneAjustee, lueurDe, lumiere, pageDeLaFeuille, rangDuMatch, rangs, resteSurCarton, scene, sommaire, sousBockPhoto, surLesDeuxPages, titreDeLaVille, VOYAGE } from './scene.mjs';
 import { couleurVive } from './tableau.mjs';
 import { accorder, capitale, echapper as e, enumerer } from './texte.mjs';
@@ -179,12 +179,9 @@ ${ceMatch ? `<h3>${e(t.tuTiensUnBar)}</h3>
 ${sommaire([[POUR_LES_BARS[langue], t.ajouteLeGratuitement], `<button class="geste" type="button" data-imprimer>${e(t.imprimer)}</button>`])}` : sommaire([[`${POUR_LES_BARS[langue]}#proposer`, t.proposerMonBar, t.tuTiensUnBar]])}
 </div>`;
 };
-// Paris, en carton, sur la table : chaque pièce mène à son arrondissement (en anglais, à son numéro, sur la page de Paris).
-const laVille = (textes, langue, options) => planATOucher({
-  langue, ...options,
-  adresse: langue === 'fr' ? (n) => cheminDeLArrondissement('paris', n) : (n) => `/en/#paris-${n}`,
-  nom: (n) => textes.match.arrondissement.replace('{arr}', `${n}${VOIX[langue].rang(n)}`),
-});
+// Paris, en carton, sur la table : la ville entière mène à la page de Paris.
+const PAGE_DE_PARIS = { fr: '/regarder-le-match/paris/', en: '/en/' };
+const laVille = (langue, options) => villeDuMatch({ langue, adresse: PAGE_DE_PARIS[langue], ...options });
 // Aucun bar pour ce match : la phrase et la liste d’attente ; les lignes du patron (à l’ordinateur, au pied de la page de gauche, sous
 // le match et son affiche) ; puis Paris, éteint, sur les deux pages.
 // liste : la liste d’attente de la page (sinon, celle des pages en français) ; aucun : aucun bar publié du tout.
@@ -199,7 +196,7 @@ ${pageDeLaFeuille(`<div class="chap">
 <p class="chap__intro">${e(intro)}</p>` : ''}
 ${liste ?? appelSurPlace(marque, textes, { bars: donnees.bars, sansBar: true, id: 'appli' })}
 </div>`)}
-${lignesDuPatron(textes, { ceMatch, langue })}${ceMatch ? `\n${surLesDeuxPages(laVille(textes, langue, { legende: p.plan, porte: [POUR_LES_BARS[langue], textes.match.allumeLeTien] }))}` : ''}
+${lignesDuPatron(textes, { ceMatch, langue })}${ceMatch ? `\n${surLesDeuxPages(laVille(langue, { legende: p.plan, porte: [POUR_LES_BARS[langue], textes.match.allumeLeTien] }))}` : ''}
 </section>`;
 };
 // Des bars l’annoncent : leur nombre et Paris, leurs arrondissements allumés ; puis chacun, sa rue, ce qu’il dit de lui, son offre ;
@@ -215,7 +212,7 @@ const avecLesBars = (match, { marque, textes, soirees, groupes, compteDesBars, v
   return `<section class="regarder-section sur-deux-pages" aria-labelledby="titre-bars">
 ${pageDeLaFeuille(`<div class="chap">
 <h2 id="titre-bars">${e(textes.match.titreBars)}</h2>
-<p class="regarder-compte">${compteDesBars}</p>${allumes.length ? `\n${laVille(textes, langue, { allumes, legende: textes.premiersBars.planAllume })}` : ''}
+<p class="regarder-compte">${compteDesBars}</p>${allumes.length ? `\n${laVille(langue, { allumes, legende: textes.premiersBars.planAllume })}` : ''}
 </div>`)}
 ${surLesDeuxPages(`<div class="chap les-bars">\n${villes}${apresLesBars}${marque.appli?.ouverte ? `\n<p class="regarder-note">${e(textes.places)}</p>` : ''}\n</div>`)}
 ${lignesDuPatron(textes, { ceMatch: !match.statut, langue })}

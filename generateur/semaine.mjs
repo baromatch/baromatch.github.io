@@ -22,8 +22,9 @@ export const FEUILLE_DE_LA_SEMAINE = '/semaine.css';
 // - piles.css. --c : la largeur d’un sous-bock ; --pas : ce que chacun laisse voir de celui d’en dessous, en part de sa largeur (les
 //   hauteurs de hauteurDeLaPile) ; .h12 à .h22 : la pile penche avec l’heure de ses coups d’envoi. Ceux du dessous ne montrent que leur
 //   bord : leur encre est posée sans se fondre dans le carton (vingt fusions de moins). Deux jours ne se touchent jamais : --c, et
-//   --penche (la moitié d’un centième par heure sur « La semaine »), laissent du bois entre leurs piles. L’heure est à chaque ligne ;
-//   la même que la ligne d’avant est plus claire. Texte agrandi : ce qui était côte à côte passe l’un sous l’autre (mesuré en rem).
+//   --penche (la moitié d’un centième par heure sur « La semaine »), laissent du bois entre leurs piles. L’heure est à chaque ligne,
+//   de la même encre (grise, une heure répétée se lisait « annulé ») ; entre deux matchs à la même heure, aucun trait. Texte agrandi : ce qui était côte à côte passe l’un sous l’autre (mesuré en rem).
+//   Le nom d’un jour a la même taille et les mêmes lettres sur les sept piles : celle où « aujourd’hui » tient dans sa colonne.
 // - semaine.css. --pris : ce que prennent l’en-tête (--tete), le titre, les noms des jours, la phrase, le bouton et le bord de la feuille ;
 //   les piles ont le reste (--c), pour que la scène tienne dans un écran de téléphone quel que soit le programme.
 export const FEUILLE_DES_PILES = '/piles.css';
@@ -82,7 +83,7 @@ const pile = ({ jour, matchs, adresse, nom, textes: t }) => {
   const [premier] = joues;
   const compte = joues.length ? accorder(joues.length, 'match', 'matchs') : matchs.length ? t.statuts[matchs[0].statut] : t.pasDeMatch;
   const dit = premier ? remplir(joues.length > 1 ? t.dit : t.ditUn, { jour: jourDit, matchs: compte, match: nomCourt(premier), heure: premier.heureConfirmee ? ` à ${heureDeParis(premier.debut)}` : '' }) : `${jourDit}, ${compte}`;
-  const dedans = `<span class="pile__carton" aria-hidden="true">${cartons.join('') || `<span class="pile__marque">${e(compte)}</span>`}</span><span class="visuellement-cache">${e(dit)}</span><span class="pile__jour${nom.length > 9 ? ' pile__jour--long' : ''}" aria-hidden="true">${e(nom)}${cartons.length ? `<small>${e(compte)}</small>` : ''}</span>`;
+  const dedans = `<span class="pile__carton" aria-hidden="true">${cartons.join('') || `<span class="pile__marque">${e(compte)}</span>`}</span><span class="visuellement-cache">${e(dit)}</span><span class="pile__jour" aria-hidden="true">${e(nom)}${cartons.length ? `<small>${e(compte)}</small>` : ''}</span>`;
   const classe = `pile${cartons.length > 4 ? ` tas${cartons.length}` : ''}${cartons.length ? '' : ' pile--vide'}`;
   return `<li>${adresse && matchs.length ? `<a class="${classe}" href="${adresse}">${dedans}</a>` : `<span class="${classe}">${dedans}</span>`}</li>`;
 };
@@ -108,7 +109,7 @@ ${jours.map(({ jour, matchs }, i) => pile({ jour, matchs, adresse: adresseDe(jou
 
 // ---------- Le programme ----------
 
-// Les lignes d’un jour : l’heure en grand, à chaque ligne ; la même que la ligne d’avant est plus claire (.meme-heure). Un nom qui passe
+// Les lignes d’un jour : l’heure en grand, à chaque ligne ; la même que la ligne d’avant n’a pas de trait au-dessus (.meme-heure). Un nom qui passe
 // à la ligne se coupe après le tiret, jamais devant ; un nom court (« Man City ») ne se coupe pas du tout.
 const dUnBloc = (nom) => (nom.length <= 10 ? nom.replace(/ /g, '\u00a0') : nom);
 export const lignesDuJour = (matchs, ligneDe) => rangs(matchs.map((m, i) => {
@@ -222,7 +223,9 @@ export const nappeDeLAffiche = ({ donnees, textes: t }) => `<section class="napp
 // ---------- Les villes ----------
 
 // Les villes, en très grand, l’une après l’autre : leur nom seul se voit, la phrase entière se lit à voix haute et par un robot.
-// villes : [{ nom, chemin, note }], la première est la première montrée (Paris, où Baromatch commence).
-export const lesVilles = (villes, { avant }) => `<ul class="villes">
+// villes : [{ nom, chemin, note }], la première est la première montrée (Paris, où Baromatch commence) ; toutes : la dernière ligne, vers
+// la page de toutes les villes. Chaque ligne s’ouvre et le montre (son chevron), comme sur l’adresse inconnue.
+export const lesVilles = (villes, { avant, toutes }) => `<ul class="villes">
 ${villes.map(({ nom, chemin, note = '' }) => `<li><a href="${chemin}"><span class="visuellement-cache">${e(avant)} </span>${e(nom)}${note ? ` <small>${e(note)}</small>` : ''}</a></li>`).join('\n')}
+<li><a href="/regarder-le-match/">${e(toutes)}</a></li>
 </ul>`;

@@ -150,7 +150,7 @@ ${NUMEROS.some((n) => bars(n)) ? `<g class="lueurs" aria-hidden="true">${NUMEROS
 </div>`;
 };
 
-// Le numéro d’une pièce, écrit à sa place sur le plan (plan-de-carton.mjs : la ville d’une page de match).
+// Le numéro d’une pièce, écrit à sa place sur le plan (plan-de-carton.mjs, villeDuMatch : la ville d’une page de match).
 export const numeroSurLePlan = (n, langue = 'fr') => numero(n, PLACES_SUR_LE_PLAN[langue](n), '', langue);
 
 // ---------- Une pièce dans la main ----------

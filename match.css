@@ -78,23 +78,21 @@ a.plateau__suivant:hover { color: var(--blanc-nuit); text-decoration: underline;
 .soir .soir__envoi + li { border: 0; }
 /* Paris en carton, la nuit */
 .reperage { position: relative; z-index: 1; margin: 44px calc(var(--marge) * -1 - 5px) 0; padding: 16px calc(var(--marge) + 5px) 26px; background: linear-gradient(rgba(10, 11, 16, 0.5), rgba(10, 11, 16, 0.62)), var(--bois) 50% 30% / var(--planche) auto var(--nuit); color: var(--blanc-nuit); box-shadow: inset 0 14px 12px -10px rgba(0, 0, 0, 0.7), inset 0 -12px 12px -10px rgba(0, 0, 0, 0.6); --focus: var(--blanc-nuit); }
-.reperage__ville { position: relative; max-width: 326px; margin: 0 auto; }
+.reperage__ville { display: block; position: relative; max-width: 326px; margin: 0 auto; border-radius: 6px; -webkit-tap-highlight-color: transparent; }
 .reperage__ville img { display: block; width: 100%; height: auto; filter: brightness(0.54) saturate(0.7); }
 .reperage__ville svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.reperage a { outline: 0; -webkit-tap-highlight-color: transparent; }
-.reperage svg a { fill: rgba(0, 0, 0, 0); }
+.reperage svg > g { fill: rgba(0, 0, 0, 0); }
 .reperage text { fill: #FFFFFF; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; text-anchor: middle; pointer-events: none; }
 .reperage .allume path { fill: #FFF1D6; }
 .reperage .allume text { fill: #0A0B10; }
-/* Sous le doigt, la pièce se lève */
-.reperage svg a:is(:hover, :focus-visible, :active) > use { fill: #15110D; }
-.reperage svg a:is(:hover, :focus-visible, :active) > g { transform: translateY(-20px); }
-.reperage svg a:is(:hover, :focus-visible, :active) path { fill: #C9BB9F; filter: drop-shadow(0 13px 0 #7D7058) drop-shadow(0 16px 10px rgba(0, 0, 0, 0.7)); }
-.reperage svg a:is(:hover, :focus-visible, :active) text { fill: #0A0B10; }
-.reperage svg a:focus-visible path { stroke: #FFFFFF; stroke-width: 9; }
+/* La pièce sous le doigt ou la souris se lève ; au clavier, la ville entière a son contour */
+.reperage svg > g:is(:hover, :active) > use { fill: #15110D; }
+.reperage svg > g:is(:hover, :active) > g { transform: translateY(-20px); }
+.reperage svg > g:is(:hover, :active) path { fill: #C9BB9F; filter: drop-shadow(0 13px 0 #7D7058) drop-shadow(0 16px 10px rgba(0, 0, 0, 0.7)); }
+.reperage svg > g:is(:hover, :active) text { fill: #0A0B10; }
 .reperage figcaption { margin-top: 6px; font-size: 1.1875rem; font-weight: 750; line-height: 1.25; letter-spacing: -0.01em; text-wrap: balance; }
 .reperage figcaption a { display: flex; align-items: center; min-height: 44px; padding-top: 0.5em; color: inherit; font-size: 1rem; font-weight: 700; letter-spacing: 0; text-decoration-thickness: 2px; text-underline-offset: 5px; }
-@media (prefers-reduced-motion: no-preference) { .reperage svg a > g { transition: transform 0.22s var(--sortie-douce); } }
+@media (prefers-reduced-motion: no-preference) { .reperage svg g > g { transition: transform 0.22s var(--sortie-douce); } }
 .les-bars { padding-top: 20px; }
 /* Les prochains matchs */
 .mur { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 18px; margin: 22px 0 26px; padding: 0; list-style: none; }

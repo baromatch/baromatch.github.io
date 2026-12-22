@@ -677,6 +677,24 @@ test.describe('aucun mot coupé en plein mot', () => {
 // avant, les villes de la liste d’attente (« Marseille » à 3,1:1, « Paris » choisie à 1,5:1) et le choix du papier de la
 // feuille du patron (1,02:1), passés sur deux lignes, touchaient le bord de leur pilule.
 test.describe('le contraste peint, texte à 200 %', () => {
+  // Le témoin de la mesure « à l’encre ». L’anneau change ici de 8 niveaux entre la photo du texte et celle où il est caché ; sur
+  // la page du 11e, le 22 décembre 2026, son bord en changeait de 7 : la mesure y voyait une lettre, sur un fond gris (4,34:1).
+  test('témoin : un anneau tout près d’un grand chiffre n’est pas derrière lui ; un gris qui passe sous ses pieds, si', async ({ page: onglet }) => {
+    const mesurer = async (dessous) => {
+      await onglet.setContent(`<style>
+        body { margin: 40px; background: #FAF7F1; }
+        p { position: relative; width: 220px; margin: 0; padding: 42px 0; color: #0A0B10; font: 800 94px/0.8 sans-serif; text-align: center; background: ${dessous}; }
+        p::before { content: ""; position: absolute; inset: 20px 30px; box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 3%, #0A0B10); border-radius: 50%; }
+      </style><p>11</p>`);
+      const [chiffre] = await mesurerAuPixel(onglet, NUIT, { grandTexte: 'à l’encre' });
+      return chiffre;
+    };
+    const seul = await mesurer('none');
+    expect(seul.rapport, `${seul.texte} sur ${seul.fond}, au pixel ${seul.ou}`).toBeGreaterThan(17);
+    const sousSesPieds = await mesurer('linear-gradient(transparent 60%, #757574 60%)');
+    expect(sousSesPieds.rapport, `${sousSesPieds.texte} sur ${sousSesPieds.fond}`).toBeLessThan(4.5);
+  });
+
   for (const type of TYPES) {
     for (const largeur of [375, 390]) {
       test(`${type.nom}, à ${largeur} px : derrière chaque ligne de texte, chaque pixel tient 4,5:1`, async ({ page: onglet }, infos) => {

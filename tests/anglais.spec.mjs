@@ -187,8 +187,10 @@ test.describe('le scénario : de vrais bars à Paris et à Lyon', () => {
     expect(en.contenu).not.toMatch(/regarder-offre|burger|Une offre/i);
     expect(en.contenu).toContain('<p class="regarder-compte">2 bars in Paris</p>');
     // Paris, éteint, sauf ces deux arrondissements ; ses numéros en anglais.
-    expect(en.contenu.match(/<path class="allume"/g)).toHaveLength(2);
-    expect([...en.contenu.matchAll(/<text class="nom--allume"[^>]*>([^<]+)</g)].map((m) => m[1])).toEqual(['10th', '11th']);
+    expect(en.contenu.match(/class="allume"/g)).toHaveLength(2);
+    expect([...en.contenu.matchAll(/<g class="allume"><use[^>]*\/><g><path[^>]*\/><text[^>]*>(\d+)<tspan[^>]*>([a-z]+)<\/tspan>/g)].map((m) => m[1] + m[2])).toEqual(['10th', '11th']);
+    // La ville entière mène à la page de Paris en anglais.
+    expect(en.contenu).toContain('<a class="reperage__ville" href="/en/" aria-label="Map of Paris, by arrondissement">');
     expect(sceneDe(en)).toContain('<p class="scene__verite"><a href="#titre-bars">2 bars in Paris are showing it.</a></p>');
     // L’heure de Paris, à l’anglaise (sur l’affiche, sous elle et sur le papier), et celle du Royaume-Uni.
     expect(sceneDe(en)).toContain('<p class="scene__quand"><time datetime="2026-10-24T21:00:00+02:00">Kick-off Saturday 24 October at 9:00 pm</time></p>');
@@ -570,7 +572,7 @@ test.describe('le contrôle et l’écriture', () => {
     expect(en).toContain('<section class="scene scene--match scene--souvenir">');
     expect(en).toMatch(/<text class="sb__heure sb__date"[^>]*>24 Oct 2026<\/text>/);
     expect(en).toContain('<a class="plateau__suivant" href="/en/matches/le-havre-psg-2026-10-30/">');
-    expect(lignesDe(en)).toEqual([{ adresse: '/en/matches/le-havre-psg-2026-10-30/', texte: 'Friday 30 October · 30 Friday October Le Havre v PSG 7:00 pm · Ligue 1' }]);
+    expect(lignesDe(en)).toEqual([{ adresse: '/en/matches/le-havre-psg-2026-10-30/', texte: 'Friday 30 October · Friday 30 October Le Havre v PSG 7:00 pm · Ligue 1' }]);
     expect(lire('matchs/psg-barca-2026-10-24/index.html')).not.toContain('hreflang="x-default"');
     expect(lundi.changees).toEqual(expect.arrayContaining([`${ORIGINE}/en/matches/psg-barca-2026-10-24/`, `${ORIGINE}/matchs/psg-barca-2026-10-24/`]));
     expect(lire('sitemap.xml')).not.toContain('psg-barca');

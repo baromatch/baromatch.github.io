@@ -29,17 +29,15 @@ export const planDeCarton = ({ allumes = [], legende, langue = 'fr' }) => {
   return `<figure class="reperage reperage--${clairs.length ? 'allume' : 'eteint'}"><div class="reperage__ville"><picture><source type="image/avif" srcset="/img/carton/ville.avif"><img src="/img/carton/ville.webp" width="900" height="744" alt="" loading="lazy" decoding="async"></picture><svg viewBox="0 0 ${L} ${H}" aria-hidden="true" focusable="false">${pieces}<g class="reperage__noms">${noms}</g></svg></div><figcaption><span>${e(ceQueCEst)}</span> ${e(ceQuIlDit)}</figcaption></figure>`;
 };
 
-// La même ville sur la page d’un match, posée sur la table : chaque pièce mène à la page de son arrondissement et se lève sous le doigt
-// (match.css), ses numéros écrits comme sur la page de Paris. adresse(n), nom(n) : où mène une pièce, et ce qu’elle dit ; legende : la
-// phrase du plan, dont on garde la seconde (« Il s’allume quand un bar annonce ce match. ») ; porte : [adresse, texte], l’invitation du
-// patron. Plus légère que celle de Paris : le dessus de chaque pièce, une fois, et rien de sa tranche.
-export const planATOucher = ({ allumes = [], adresse, nom, legende, porte, langue = 'fr' }) => {
+// La même ville sur la page d’un match, posée sur la table : un seul lien, vers la page de Paris, où chaque pièce, en grand, mène à son
+// arrondissement. Ici, sur un téléphone, celles du centre feraient 37 × 29 px, trop petites pour un doigt, et vingt arrêts de plus au
+// clavier. La pièce sous le doigt ou la souris se lève quand même (match.css), ses numéros écrits comme sur la page de Paris. legende :
+// deux phrases, ce qu’est la ville (dite par le lien) et ce qu’elle dit (écrite) ; porte : [adresse, texte], l’invitation du patron.
+export const villeDuMatch = ({ allumes = [], adresse, legende, porte, langue = 'fr' }) => {
+  const [, ceQueCEst, ceQuElleDit] = legende.match(/^(.+?)\. (.+)$/);
   const clairs = new Set(allumes);
-  const pieces = Object.entries(arrondissements).map(([k, { haut }]) => {
-    const n = Number(k);
-    return `<a href="${adresse(n)}"${clairs.has(n) ? ' class="allume"' : ''} aria-label="${e(nom(n))}"><use href="#p${n}"/><g><path id="p${n}" d="${haut}"/>${numeroSurLePlan(n, langue)}</g></a>`;
-  }).join('\n');
-  return `<figure class="reperage reperage--${clairs.size ? 'allume' : 'eteint'}"><div class="reperage__ville"><picture><source type="image/avif" srcset="/img/carton/ville.avif"><img src="/img/carton/ville.webp" width="900" height="744" alt="" loading="lazy" decoding="async"></picture><svg viewBox="0 0 ${L} ${H}" focusable="false">
+  const pieces = Object.entries(arrondissements).map(([k, { haut }]) => `<g${clairs.has(Number(k)) ? ' class="allume"' : ''}><use href="#p${k}"/><g><path id="p${k}" d="${haut}"/>${numeroSurLePlan(Number(k), langue)}</g></g>`).join('\n');
+  return `<figure class="reperage reperage--${clairs.size ? 'allume' : 'eteint'}"><a class="reperage__ville" href="${adresse}" aria-label="${e(ceQueCEst)}"><picture><source type="image/avif" srcset="/img/carton/ville.avif"><img src="/img/carton/ville.webp" width="900" height="744" alt="" loading="lazy" decoding="async"></picture><svg viewBox="0 0 ${L} ${H}" aria-hidden="true" focusable="false">
 ${pieces}
-</svg></div><figcaption>${e(legende.replace(/^.+?\. /, ''))}${porte ? ` <a href="${porte[0]}">${e(porte[1])}</a>` : ''}</figcaption></figure>`;
+</svg></a><figcaption>${e(ceQuElleDit)}${porte ? ` <a href="${porte[0]}">${e(porte[1])}</a>` : ''}</figcaption></figure>`;
 };

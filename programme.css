@@ -45,6 +45,7 @@
 .regarder-suite, .regarder-retour { margin: 0; }
 p:is(.regarder-suite, .regarder-retour) { border-top: 1.5px solid var(--nuit); }
 .regarder-premiers__bars { margin: 0; }
+.regarder-premiers__bars a { margin-top: 10px; border-block: 1.5px solid var(--nuit); }
 .regarder-premiers__guide a { font-weight: 700; text-underline-offset: 4px; }
 /* L’appli ouverte, ses magasins */
 .regarder-appel { display: grid; justify-items: start; gap: 10px; margin-top: 22px; }

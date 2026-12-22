@@ -1,7 +1,7 @@
-// Paris sur la page d’un match (generateur/plan-de-carton.mjs, planATOucher), en carton, posé sur la table entre deux feuilles : les vingt
-// arrondissements, éteints tant qu’aucun bar ne l’annonce, avec sa phrase et la porte du patron. Chaque pièce mène à sa page et se lève
-// sous le doigt. Il s’allume, en crème, là où un bar publié annonce CE match, et pour aucune autre raison. Rien d’une démo, rien d’ambre,
-// aucun nom de bar, aucune adresse.
+// Paris sur la page d’un match (generateur/plan-de-carton.mjs, villeDuMatch), en carton, posé sur la table entre deux feuilles : les vingt
+// arrondissements, éteints tant qu’aucun bar ne l’annonce, avec sa phrase et la porte du patron. La ville entière est un seul lien, vers la
+// page de Paris ; la pièce sous le doigt ou la souris se lève. Il s’allume, en crème, là où un bar publié annonce CE match, et pour aucune
+// autre raison. Rien d’une démo, rien d’ambre, aucun nom de bar, aucune adresse.
 import { test, expect } from '@playwright/test';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createServer } from 'node:net';
@@ -27,10 +27,11 @@ const contraste = (a, b) => { const [x, y] = [luminance(a), luminance(b)].sort((
 const figureDe = (html) => /<figure class="reperage reperage--(\w+)">[\s\S]*?<\/figure>/.exec(html);
 // Le texte visible d’un morceau de page (controle.mjs lit une page entière, son <body>).
 const dit = (morceau) => texteVisible(`<body>${morceau}</body>`).trim();
-// Les numéros écrits, « 18 » et son petit « e » ; les liens des pièces : leur page, et ce qu’ils disent.
+// Les numéros écrits, « 18 » et son petit « e » ; ceux des pièces allumées ; les liens de la ville : où ils mènent, et ce qu’ils disent.
 const nomsDe = (figure) => [...figure.matchAll(/<text x="[\d.]+" y="[\d.]+" font-size="[\d.]+">(\d+)<tspan[^>]*>(er|e)<\/tspan><\/text>/g)].map((m) => m[1] + m[2]);
-const piecesDe = (figure) => [...figure.matchAll(/<a href="([^"]+)"(?: class="allume")? aria-label="([^"]+)">/g)].map((m) => [m[1], m[2]]);
-const PIECES = NOMS.map((n) => [`/regarder-le-match/paris/${n}/`, `Paris ${n}`]);
+const allumesDe = (figure) => [...figure.matchAll(/<g class="allume"><use href="#p(\d+)"\/><g><path id="p\1" d="[^"]+"\/><text[^>]*>(\1)<tspan[^>]*>(er|e)<\/tspan>/g)].map((m) => m[2] + m[3]);
+const liensDe = (morceau) => [...morceau.matchAll(/<a\b[^>]*? href="([^"]+)"[^>]*>/g)].map((m) => [m[1], m[0].match(/ aria-label="([^"]+)"/)?.[1] ?? null]);
+const LA_VILLE = ['/regarder-le-match/paris/', 'Plan de Paris, par arrondissement'];
 
 test('sans bar publié : chaque match qui se joue porte le plan éteint, sous « Pas encore de bar pour ce match »', async () => {
   const site = await fabriquer(chargerLeContenu(racine));
@@ -49,9 +50,10 @@ test('sans bar publié : chaque match qui se joue porte le plan éteint, sous «
     // Éteint : aucun arrondissement allumé, les vingt noms écrits, aucun style en ligne.
     expect(figure, p.chemin).not.toMatch(/class="allume"|plan__demo|\sstyle=/);
     expect(nomsDe(figure), p.chemin).toEqual(NOMS);
-    // Chaque pièce mène à la page de son arrondissement, et dit laquelle ; la porte du patron, à « Pour les bars ». La photo n’a pas de
-    // texte, ni de saut quand elle arrive.
-    expect(piecesDe(figure), p.chemin).toEqual(PIECES);
+    // Un seul lien pour toute la ville, vers la page de Paris ; la porte du patron, à « Pour les bars ». La photo n’a pas de texte, ni de
+    // saut quand elle arrive ; le dessin se tait, son lien dit ce qu’il est.
+    expect(liensDe(figure), p.chemin).toEqual([LA_VILLE, ['/pour-les-bars.html', null]]);
+    expect(figure, p.chemin).toMatch(/<svg viewBox="[^"]+" aria-hidden="true" focusable="false">/);
     expect(figure, p.chemin).toMatch(/<figcaption>[^<]* <a href="\/pour-les-bars\.html">/);
     expect(figure, p.chemin).toMatch(/<img src="\/img\/carton\/ville\.webp" width="\d+" height="\d+" alt="" loading="lazy" decoding="async">/);
     // « Pas encore de bar » : au premier écran, puis en titre de ce chapitre ; nulle part ailleurs.
@@ -85,9 +87,10 @@ test('avec de vrais bars publiés : s’allument les arrondissements des bars qu
     allumes += 1;
     const [figure, etat] = trouve;
     expect(etat, p.chemin).toBe('allume');
-    expect([...figure.matchAll(/ class="allume" aria-label="Paris ([^"]+)"/g)].map((m) => m[1]), p.chemin).toEqual(paris.map((n) => NOMS[n - 1]));
+    expect(allumesDe(figure), p.chemin).toEqual(paris.map((n) => NOMS[n - 1]));
+    expect(figure.match(/class="allume"/g), p.chemin).toHaveLength(paris.length);
     expect(nomsDe(figure), p.chemin).toEqual(NOMS);
-    expect(piecesDe(figure), p.chemin).toEqual(PIECES);
+    expect(liensDe(figure), p.chemin).toEqual([LA_VILLE]);
     expect(dit(/<figcaption>[\s\S]*?<\/figcaption>/.exec(figure)[0]), p.chemin).toBe('Allumés : ceux où un bar annonce ce match.');
     for (const { bar } of p.partage.soirees) expect(dit(figure), p.chemin).not.toContain(bar.nom);
     expect(figure, p.chemin).not.toMatch(/750\d\d|\bRue\b|FFB13D/i);
@@ -143,16 +146,21 @@ test('éteint, les vingt noms se lisent sur la photo : 4,5 contre 1 au moins, au
         return [moyenne(0.47, 0.78, 8), moyenne(0.04, 0.12, 14)];
       }, image);
       expect(contraste(dessus, bois), `le 14e contre le bois, ${width} px`).toBeGreaterThanOrEqual(3);
-      // Sous le doigt, sous la souris, au clavier : la pièce se lève, éclairée ; un geste de plus, et c’est sa page.
-      const piece = ville.locator('a[aria-label="Paris 11e"]');
-      const dansLAir = () => piece.locator('g').evaluate((g) => getComputedStyle(g).transform !== 'none');
-      expect(await dansLAir()).toBe(false);
-      await piece.focus();
+      // Au clavier, un seul arrêt, avec son contour. Sous la souris (et sous le doigt), la pièce se lève, éclairée, et elle seule ; un
+      // geste de plus, et c’est la page de Paris.
+      const enLAir = () => ville.locator('svg > g').evaluateAll((pieces) => pieces.filter((g) => getComputedStyle(g.lastElementChild).transform !== 'none').map((g) => g.textContent));
+      await page.mouse.move(1, 1);
+      await expect.poll(enLAir).toEqual([]);
+      await ville.focus();
       await page.keyboard.press('Shift+Tab');
       await page.keyboard.press('Tab');
-      expect(await dansLAir(), 'au clavier').toBe(true);
-      await piece.locator('path').click({ force: true });
-      await expect(page, 'la page du 11e').toHaveURL(/\/regarder-le-match\/paris\/11e\/$/);
+      expect(await ville.evaluate((v) => [document.activeElement === v, getComputedStyle(v).outlineStyle, parseFloat(getComputedStyle(v).outlineWidth) >= 2])).toEqual([true, 'solid', true]);
+      const onzieme = await ville.locator('#p11').boundingBox();
+      await page.mouse.move(onzieme.x + onzieme.width / 2, onzieme.y + onzieme.height / 2);
+      await expect.poll(enLAir).toEqual(['11e']);
+      await page.mouse.down();
+      await page.mouse.up();
+      await expect(page, 'la page de Paris').toHaveURL(/\/regarder-le-match\/paris\/$/);
     }
   } finally {
     await serveur.arreter();

@@ -279,6 +279,14 @@ h2 + .pli { margin-top: 18px; border-top: 1.5px solid var(--nuit); }
   .etal { --large: 99cqi; padding: 0 14px 0 0; }
 }
 
+/* À l’ordinateur, l’objet est plus large que la feuille : il s’éteint pendant qu’elle le couvre, aucune tranche ne reste à sa droite. */
+@supports (animation-timeline: view()) {
+  @media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+    :is(.p-club, .p-competition, .p-agenda) .objet { animation: s-eclipser linear both; animation-timeline: --scene; animation-range: exit 32% exit 50%; }
+  }
+}
+@keyframes s-eclipser { to { opacity: 0; } }
+
 /* ---------- Le mouvement : le disque se pose, puis la bande se colle ---------- */
 @media (prefers-reduced-motion: no-preference) {
   .disque__pile::before { animation: ombre 0.5s ease-out 0.32s both; }

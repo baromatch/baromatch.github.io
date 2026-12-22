@@ -29,6 +29,14 @@
       "ouverte": "à Paris. {Magasins}."
     },
     {
+      "nom": "l’accueil : la promesse, au futur tant que l’appli n’est pas sur les stores",
+      "pages": [
+        "index.html"
+      ],
+      "fermee": "Baromatch te trouvera un bar qui passe ton match et t’y gardera une place.",
+      "ouverte": "Baromatch te trouve un bar qui passe ton match et t’y garde une place."
+    },
+    {
       "nom": "l’accueil : l’action du premier écran",
       "pages": [
         "index.html"
@@ -390,7 +398,7 @@
         "<li><strong>Tu as un téléphone Android.</strong> Ce test-là se passe sur Google Play.</li>",
         "<li><strong>Tu as un compte Google,</strong> celui avec lequel tu utilises Google Play sur ce téléphone.</li>",
         "</ul>",
-        "<p>Pas besoin d’habiter Paris pour t’inscrire. Mais les bars de l’appli sont à Paris, pour commencer&nbsp;: ailleurs, tu n’en trouveras pas près de chez toi.</p>",
+        "<p>Pas besoin d’habiter Paris pour t’inscrire. Mais Baromatch commence par Paris, où il cherche ses premiers bars&nbsp;: ailleurs, tu n’en trouveras pas près de chez toi.</p>",
         "</section>",
         "<section class=\"chap\" aria-labelledby=\"comment\">",
         "<h2 id=\"comment\">Comment se passe le test</h2>",

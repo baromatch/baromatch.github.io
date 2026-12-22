@@ -170,6 +170,7 @@ for (const { nom, chemin, quand, verite = 'Pas encore de bar pour ce match. Comm
       const ou = `${nom}, ${width} × ${height}`;
       // Les mots, une fois chacun, dans l’ordre.
       expect(vu.quand, ou).toBe(quand);
+      // Au présent : ces matchs-là viennent d’un site où deux bars sont publiés (au futur sans bar : tests/generateur.spec.mjs, « la promesse »).
       expect(vu.phrase, ou).toBe('À Paris, l’appli Baromatch te trouve un bar qui passe ton match et t’y garde une place.');
       expect(vu.verite, ou).toBe(verite);
       expect(vu.etat, ou).toBe('On t’écrit quand l’appli ouvre dans ta ville. Gratuite, en test sur iPhone et Android.');

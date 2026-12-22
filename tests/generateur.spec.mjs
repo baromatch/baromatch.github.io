@@ -722,6 +722,24 @@ test.describe('les pages', () => {
     expect(pageDe('/matchs/').contenu).toContain(insecables('<p>Avec l’appli, tu pourras :</p>'));
   });
 
+  // La troisième relecture (22 décembre 2026) : « l’appli te trouve un bar » à côté de « Pas encore de bar pour ce match » se contredit.
+  test('la promesse de l’appli : au futur tant qu’aucun bar n’est publié, au présent dès le premier bar ou le jour des stores ; la même sur toutes les pages, en français et en anglais', async () => {
+    const aujourdhui = chargerLeContenu(racine);
+    const promesses = async (contenuDuPassage) => {
+      const { pages } = await construireEnMemoire({ source: `scenario:${SCENARIO}`, maintenant: VENDREDI, racine, contenu: contenuDuPassage });
+      const qui = (motif) => pages.filter((p) => motif.test(dit(p.contenu))).map((p) => p.chemin);
+      return { present: qui(/Baromatch te trouve un bar|Baromatch app finds you a bar/), futur: qui(/Baromatch te trouvera un bar|Baromatch will find you a bar/) };
+    };
+    const sansBar = await promesses(aujourdhui);
+    expect(sansBar.present, 'aucun bar : jamais au présent').toEqual([]);
+    for (const chemin of ['/matchs/', '/matchs/psg-ol-2026-10-25/', '/matchs/club/psg/', '/matchs/competition/ligue-1/', '/regarder-le-match/paris/', '/regarder-le-match/paris/11e/', '/en/']) expect(sansBar.futur, chemin).toContain(chemin);
+    for (const [quand, contenuDuPassage] of [['un premier bar', { ...aujourdhui, publies: ['b-zinc'] }], ['le jour des stores', { ...aujourdhui, marque: { ...aujourdhui.marque, appli: { ouverte: true, android: MAGASIN, iphone: '' } } }]]) {
+      const lues = await promesses(contenuDuPassage);
+      expect(lues.futur, `${quand} : plus rien au futur`).toEqual([]);
+      expect(sansBar.futur.filter((chemin) => !lues.present.includes(chemin)), `${quand} : chaque page la dit au présent`).toEqual([]);
+    }
+  });
+
   test('l’appli ouverte : « Réserve ta place dans l’appli » vers le magasin, et la place gratuite dans chaque Event', async () => {
     const ouverte = { ...contenu, marque: { ...contenu.marque, appli: { ouverte: true, android: MAGASIN, iphone: '' } } };
     const autre = await construireEnMemoire({ source: `scenario:${SCENARIO}`, maintenant: VENDREDI, racine, contenu: ouverte });
@@ -849,8 +867,9 @@ test.describe('les pages', () => {
     expect(titreDe(de('/matchs/'))).toBe(t.semaine);
     expect(de('/matchs/').contenu).toContain('<p class="semaine__compte">6 matchs en sept jours, à l’heure de Paris.</p>');
     expect(de('/matchs/').description).toBe('6 matchs d’ici jeudi 29 octobre, à l’heure de Paris. Baromatch cherche ses premiers bars à Paris.');
-    expect(de('/matchs/').contenu).toContain(`<a href="/ce-soir/">${t.ceSoir}</a>`);
-    expect(de('/regarder-le-match/paris/').contenu).toContain(`<a href="/ce-soir/">${t.ceSoir}</a>`);
+    // Un seul match ce vendredi soir (Brest – Nice) : au singulier.
+    expect(de('/matchs/').contenu).toContain(`<a href="/ce-soir/">${t.ceSoirUn}</a>`);
+    expect(de('/regarder-le-match/paris/').contenu).toContain(`<a href="/ce-soir/">${t.ceSoirUn}</a>`);
     const lilleLens = de('/matchs/lille-lens-2026-10-26/');
     expect(lilleLens.titre).toBe('Lille – Lens, lundi 26 octobre — Baromatch');
     expect(titreDe(lilleLens)).toBe('Lille – Lens');

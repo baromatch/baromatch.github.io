@@ -14,7 +14,7 @@ import path from 'node:path';
 import { AFFICHES_DE_L_ACCUEIL, blocDeLaSemaine, controlerLaSemaine, jourDit, matchsDeLAccueil, MATCHS_DE_L_ACCUEIL } from '../generateur/accueil.mjs';
 import { texteVisible } from '../generateur/controle.mjs';
 import { DUREE_MATCH_MS } from '../generateur/donnees.mjs';
-import { heureDeParis } from '../generateur/heure.mjs';
+import { heureDeParis, jourDeParis } from '../generateur/heure.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
 import { racine } from './outils/environnement.mjs';
 import { lireLesDebordements } from './outils/debordements.mjs';
@@ -57,7 +57,7 @@ test.describe('le jour, dit comme on le dit', () => {
     expect(new Set(saisons.map((m) => new Date(m.debut).toISOString().slice(0, 10))).size).toBe(1);
     const rien = bloc('2026-12-30T10:00:00Z');
     expect(rien).toContain('Aucun match annoncé pour l’instant.');
-    expect(rien).not.toMatch(/ligne__bars|ligne__ligue1/);
+    expect(rien).not.toMatch(/ligne__bars|class="rayon/);
     expect(rien).not.toMatch(/class="match"|data-coup-d-envoi|data-fin/);
     expect(controlerLaSemaine(rien)).toEqual([]);
   });
@@ -190,35 +190,59 @@ test.describe('la ligne du jour', () => {
 
 // La semaine en affiches (22 décembre 2026) : de vrais matchs, ceux que le tableau ne montre pas déjà.
 test.describe('les affiches de la semaine', () => {
-  const lire = (b) => [...b.matchAll(/<li><a class="affiche" href="(\/matchs\/[a-z0-9-]+-(\d{4}-\d\d-\d\d)\/)">([\s\S]*?)<\/a><\/li>/g)].map(([, lien, jour, dedans]) => ({ lien, jour, dedans, dit: normaliser(dedans.replace(/<span class="tirage" aria-hidden="true">[\s\S]*?<\/span><span class="belle__noms">/, '').replace(/<span class="affiche__jour" aria-hidden="true">[^<]*<\/span>/, '').replace(/<[^>]+>/g, '')), vu: normaliser(/<span class="affiche__jour" aria-hidden="true">([^<]*)</.exec(dedans)[1]) }));
+  const lire = (b) => [...b.matchAll(/<li(?: class="plus")?><a class="affiche" href="(\/matchs\/[a-z0-9-]+-(\d{4}-\d\d-\d\d)\/)">([\s\S]*?)<\/a><\/li>/g)].map(([, lien, jour, dedans]) => ({ lien, jour, dedans, dit: normaliser(dedans.replace(/<span class="tirage" aria-hidden="true">[\s\S]*?<\/span><span class="belle__noms">/, '').replace(/<span class="affiche__jour" aria-hidden="true">[^<]*<\/span>/, '').replace(/<[^>]+>/g, '')), vu: normaliser(/<span class="affiche__jour" aria-hidden="true">([^<]*)</.exec(dedans)?.[1] ?? '') }));
+  // Les rayons (la troisième relecture du 22 décembre 2026) : chacun son titre, puis ses affiches ; « plus » : à l’ordinateur seulement.
+  const rayons = (b) => [...b.matchAll(/<div class="rayon o(\d) t(\d)">\n<p id="([^"]+)">([^<]*)<\/p>\n<ul class="affiches" aria-labelledby="([^"]+)">([\s\S]*?)<\/ul>/g)]
+    .map(([, o, t, id, titre, par, dedans]) => { expect(par).toBe(id); return { titre: normaliser(titre), affiches: lire(dedans), o: Number(o), t: Number(t), plus: (dedans.match(/<li class="plus">/g) ?? []).length }; });
+  const jourEntier = (jour) => { const dit = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(`${jour}T12:00:00Z`)).replace(/ 1 /, ' 1er '); return dit[0].toUpperCase() + dit.slice(1); };
+  // Chaque jour a un seul rayon, dit par son titre : aucune petite date ne le redit. Les comptes du rayon sont les siens.
+  const verifierLesRayons = (liste) => {
+    for (const r of liste) { expect(r.o, r.titre).toBe(r.affiches.length); expect(r.t, r.titre).toBe(r.o - r.plus); }
+    expect(new Set(liste.map((r) => r.titre)).size).toBe(liste.length);
+    for (const r of liste.filter((x) => !x.titre.startsWith('La Ligue 1'))) for (const a of r.affiches) expect([jourEntier(a.jour), a.vu]).toEqual([r.titre, '']);
+  };
 
   // Relevé par un fan de Paris du jury (22 décembre 2026) : « aucun club français sur l’accueil ». Un fan cherche le sien avant tout.
   const SUIVIS = Object.keys(JSON.parse(readFileSync(path.join(racine, 'generateur', 'contenu', 'suivre.json'), 'utf8')).clubs).filter((c) => !c.startsWith('_'));
   const joue = (m, cle) => m.domicile.cle === cle || m.exterieur.cle === cle;
   const leurs = (matchs) => [...new Set(SUIVIS.map((cle) => matchs.find((m) => joue(m, cle))).filter(Boolean))].slice(0, 2).toSorted((x, y) => x.debut - y.debut);
-  test('aucun des huit clubs suivis ne joue de la semaine : les affiches s’ouvrent sur le prochain match du PSG et de l’OM, quelle que soit leur date, sous « La Ligue 1 revient samedi 2 janvier. », puis la semaine', async () => {
+  test('aucun des huit clubs suivis ne joue de la semaine : les affiches s’ouvrent sur le prochain match du PSG et de l’OM, quelle que soit leur date, sur leur rayon, « La Ligue 1 revient samedi 2 janvier », puis un rayon par jour de la semaine', async () => {
     const reel = await construireEnMemoire({ source: `scenario:${path.join(racine, 'tests', 'donnees', 'semaine-reelle.json')}`, maintenant: Date.parse('2026-12-21T23:45:00Z'), racine });
     const leBloc = (matchs, quand_ = '2026-12-21T23:45:00Z') => blocDeLaSemaine({ donnees: { ...reel.donnees, matchs }, textes: reel.contenu.textes, maintenant: Date.parse(quand_) });
-    const ligue1 = (b) => sansBalises(b.match(/<p class="ligne__ligue1">([\s\S]*?)<\/p>/)?.[1]);
+    const titres = (b) => rayons(b).map((r) => r.titre);
     const b = leBloc(reel.donnees.matchs);
     expect(lire(b).slice(0, 2).map((a) => a.lien)).toEqual(['/matchs/brest-om-2027-01-02/', '/matchs/lens-psg-2027-01-03/']);
     expect(lire(b)).toHaveLength(AFFICHES_DE_L_ACCUEIL);
     for (const a of lire(b).slice(2)) expect(a.jour <= '2026-12-28', a.lien).toBe(true);
-    expect(ligue1(b)).toBe('La Ligue 1 revient samedi 2 janvier.');
+    const [reprise, ...suivants] = rayons(b);
+    expect(reprise.titre).toBe('La Ligue 1 revient samedi 2 janvier');
+    expect(reprise.affiches.map((a) => a.vu), 'chacune garde son jour').toEqual(['Sam. 2 janv.', 'Dim. 3 janv.']);
+    expect(suivants.map((r) => r.titre)).toEqual(['Samedi 26 décembre']);
+    verifierLesRayons([reprise, ...suivants]);
+    expect(rayons(b).reduce((n, r) => n + r.t, 0), 'quatre au téléphone').toBe(4);
+    expect(b.match(/La Ligue 1 revient/g), 'dit une seule fois').toHaveLength(1);
     // La ligne ne s’écrit que si les données le prouvent : un match de Ligue 1 dans les sept jours, elle se tait ; les affiches, elles, restent.
     const modele = reel.donnees.matchs.find((m) => m.competition === 'Ligue 1' && m.slug === 'brest-om-2027-01-02');
     const plusTot = { ...modele, slug: 'auxerre-lorient-2026-12-27', debut: Date.parse('2026-12-27T14:00:00Z'), domicile: { ...modele.domicile, cle: 'auxerre' }, exterieur: { ...modele.exterieur, cle: 'lorient' } };
     const avec = leBloc([...reel.donnees.matchs, plusTot]);
-    expect(ligue1(avec)).toBe('');
+    expect(avec).not.toContain('revient');
+    expect(titres(avec).slice(0, 3)).toEqual(['Samedi 2 janvier', 'Dimanche 3 janvier', 'Samedi 26 décembre']);
+    verifierLesRayons(rayons(avec));
     expect(lire(avec).slice(0, 2).map((a) => a.lien)).toEqual(['/matchs/brest-om-2027-01-02/', '/matchs/lens-psg-2027-01-03/']);
     // Un club suivi joue dans la semaine : son match vient le premier, et la Ligue 1 ne « revient » pas.
     const lille = { ...modele, slug: 'nancy-lorraine-lille-2026-12-27', competition: 'Coupe de France', debut: Date.parse('2026-12-27T17:00:00Z'), domicile: { ...modele.domicile, cle: 'nancy-lorraine' }, exterieur: { ...modele.exterieur, cle: 'lille' } };
     const enSemaine = leBloc([...reel.donnees.matchs, lille]);
     expect(lire(enSemaine)[0].lien).toBe('/matchs/nancy-lorraine-lille-2026-12-27/');
     expect(lire(enSemaine).slice(1).every((a) => a.jour <= '2026-12-28')).toBe(true);
-    expect(ligue1(enSemaine)).toBe('');
+    expect(enSemaine).not.toContain('revient');
+    expect(titres(enSemaine)).toEqual(['Dimanche 27 décembre', 'Samedi 26 décembre']);
+    verifierLesRayons(rayons(enSemaine));
     // Sept jours avant la reprise, elle n’est plus à plus d’une semaine : rien.
-    expect(ligue1(leBloc(reel.donnees.matchs, '2026-12-26T09:00:00Z'))).toBe('');
+    expect(leBloc(reel.donnees.matchs, '2026-12-26T09:00:00Z')).not.toContain('revient');
+    // Deux clubs suivis, mais pas en Ligue 1 (une coupe, en janvier) : elle ne s’annonce pas sur leurs matchs.
+    const enCoupe = leBloc(reel.donnees.matchs.map((m) => (m.slug === 'brest-om-2027-01-02' ? { ...m, competition: 'Coupe de France' } : m)));
+    expect(enCoupe).not.toContain('revient');
+    expect(titres(enCoupe).slice(0, 2)).toEqual(['Samedi 2 janvier', 'Dimanche 3 janvier']);
     for (const x of [b, avec, enSemaine]) expect(controlerLaSemaine(x)).toEqual([]);
   });
 
@@ -236,9 +260,24 @@ test.describe('les affiches de la semaine', () => {
     const dansLaSemaine = site.donnees.matchs.filter((m) => m.debut > maintenant && m.debut < maintenant + 6.7 * 86_400_000 && m.heureConfirmee && !m.statut && !duTableau.includes(`/matchs/${m.slug}/`)).toSorted((x, y) => x.debut - y.debut);
     const devant = leurs(dansLaSemaine);
     expect(devant.length).toBe(2);
-    expect(matchs.slice(0, 2)).toEqual(devant);
-    const reste = matchs.slice(2);
-    expect(reste.map((m) => m.debut)).toEqual(reste.map((m) => m.debut).toSorted((x, y) => x - y));
+    // Un rayon par jour : ceux de ces deux matchs d’abord, chacun ouvert par le sien, et visible au téléphone ; puis les autres jours, dans l’ordre.
+    const lesRayons = rayons(b);
+    verifierLesRayons(lesRayons);
+    const duRayon = (r) => r.affiches.map((a) => site.donnees.matchs.find((m) => a.lien === `/matchs/${m.slug}/`));
+    const joursDevant = [...new Set(devant.map((m) => jourEntier(jourDeParis(m.debut))))];
+    expect(lesRayons.slice(0, joursDevant.length).map((r) => r.titre)).toEqual(joursDevant);
+    for (const r of lesRayons) {
+      const siens = duRayon(r);
+      const enTete = devant.filter((m) => siens.includes(m));
+      expect(siens.slice(0, enTete.length)).toEqual(enTete);
+      const autres = siens.slice(enTete.length).map((m) => m.debut);
+      expect(autres).toEqual(autres.toSorted((x, y) => x - y));
+    }
+    for (const m of devant) expect(b).toContain(`<li><a class="affiche" href="/matchs/${m.slug}/">`);
+    const joursApres = lesRayons.slice(joursDevant.length).map((r) => r.affiches[0].jour);
+    expect(joursApres).toEqual(joursApres.toSorted());
+    expect(lesRayons.reduce((n, r) => n + r.t, 0), 'quatre au téléphone').toBe(4);
+    const reste = matchs.filter((m) => !devant.includes(m));
     // Le samedi 31 octobre a dix matchs : les quatre autres affiches sont à lui, à autant de coups d’envoi différents que ce jour en offre.
     const libres = matchsDeLAccueil(site.donnees, maintenant).slice(1).filter((m) => !devant.includes(m));
     expect(libres.length).toBeGreaterThan(reste.length);
@@ -247,19 +286,21 @@ test.describe('les affiches de la semaine', () => {
     // Un jour de deux matchs, la veille : le second, puis la semaine, à six coups d’envoi différents.
     const veille = lire(bloc('2026-10-30T07:00:00Z')).map((a) => site.donnees.matchs.find((m) => a.lien === `/matchs/${m.slug}/`));
     expect(veille).toContain(matchsDeLAccueil(site.donnees, Date.parse('2026-10-30T07:00:00Z'))[1]);
-    expect(new Set(veille.slice(2).map((m) => m.debut)).size).toBe(AFFICHES_DE_L_ACCUEIL - 2);
+    const devantLaVeille = leurs(site.donnees.matchs.filter((m) => m.debut > Date.parse('2026-10-30T07:00:00Z') && m.heureConfirmee && !m.statut && m !== matchsDeLAccueil(site.donnees, Date.parse('2026-10-30T07:00:00Z'))[0]).toSorted((x, y) => x.debut - y.debut));
+    expect(new Set(veille.filter((m) => !devantLaVeille.includes(m)).map((m) => m.debut)).size).toBe(AFFICHES_DE_L_ACCUEIL - 2);
     for (const [i, a] of affiches.entries()) {
       const m = matchs[i];
       const quand = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long' }).format(m.debut).replace(/ 1 /, ' 1er ');
       const heure = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }).format(m.debut);
       expect(a.dit).toBe(`${m.domicile.court} – ${m.exterieur.court}, ${quand} à ${heure}`.replace(/&/g, '&amp;'));
-      expect(a.vu).toMatch(/^(Lun|Mar|Mer|Jeu|Ven|Sam|Dim)\. \d{1,2} \S+$/);
+      expect(a.vu, 'le titre du rayon dit le jour').toBe('');
     }
   });
 
   test('la page ne change pas chaque jour pour elles (j7, sur la liste) ; leurs trames sont dessinées une fois ; le bloc passe son contrôle', () => {
     const b = bloc('2026-10-30T07:00:00Z');
-    expect(b.match(/<ul class="affiches j7" aria-label="Les prochains matchs">/g)).toHaveLength(1);
+    expect(b.match(/<div class="rayons j7">/g)).toHaveLength(1);
+    expect(b.match(/<ul class="affiches"/g).length).toBe(rayons(b).length);
     expect(b.match(/class="belle[^"]*"/g).every((c) => !/\bj\d/.test(c))).toBe(true);
     const ids = [...b.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
     expect(ids.length).toBe(new Set(ids).size);

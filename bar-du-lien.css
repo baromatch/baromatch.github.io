@@ -12,6 +12,10 @@
 .bar-lien .scene__fixe { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; min-height: 0; padding-bottom: 24px; text-align: center; }
 .est-bar:not([data-bar="bar"]) .bar-lien { --d: min(92vw - 20px, 45vh, 32rem); --d: min(92vw - 20px, 45svh, 32rem); }
 .est-bar:not([data-bar="bar"]) .bar-lien .scene__fixe { align-content: space-evenly; min-height: calc(100vh - var(--peche) - var(--tete)); min-height: calc(100svh - var(--peche) - var(--tete)); }
+/* Sans feuille à faire glisser (attente, panne, lien mort), la scène ne reste pas à l’écran au défilement : ce qui est sous
+   le pli, « Réessayer » compris, se rejoint et se touche. Le carton est un décor, il ne prend aucun toucher. */
+.est-bar:not([data-bar="bar"]) .bar-lien .scene__fixe { animation: none; }
+.bar-lien__objet { pointer-events: none; }
 .bar-lien p { max-width: none; margin: 0; }
 .bar-lien .bar-lien__sur { margin: 10px 0 8px; font-size: 0.9375rem; font-weight: 700; }
 .bar-lien__objet { grid-area: 2 / 1; margin-bottom: 26px; }
@@ -29,7 +33,7 @@
 :is(.bar-lien__reessayer, .bar-lien__garder, .bar-lien__store) { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 52px; padding: 10px 26px; border: 0; border-radius: 999px; font: inherit; font-weight: 750; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer; }
 :is(.bar-lien__garder--verre, .bar-lien__store) { background: var(--nuit); color: var(--papier); }
 :is(.bar-lien__garder--verre, .bar-lien__store):hover { background: var(--nuit-releve); color: var(--papier); }
-.bar-lien__reessayer { margin-top: 18px; background: var(--papier); color: var(--nuit); }
+.bar-lien__reessayer { position: relative; z-index: 2; margin-top: 18px; background: var(--papier); color: var(--nuit); }
 .bar-lien__reessayer:hover { background: #FFFFFF; }
 
 /* ---------- Ses soirées, sur la feuille ---------- */

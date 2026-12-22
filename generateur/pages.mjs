@@ -140,7 +140,10 @@ export const fabriquerLesPages = ({
   // Aucun bar publié sur Baromatch : les pages des matchs le disent en tête (enAttenteDesBars), leurs titres ne promettent
   // aucun bar, et aucune ligne ne répète « Pas encore de bar ».
   const sansAucunBar = donnees.bars.length === 0;
-  const lienCeSoir = sansAucunBar ? textes.premiersBars.ceSoir : textes.ceSoir.lien;
+  // « Le match de ce soir » quand il n’y en a qu’un, comme le titre de sa page.
+  const duJour = donnees.matchs.filter((m) => jourDeParis(m.debut) === jourDeParis(maintenant));
+  const aVoirCeSoir = duJour.filter((m) => etatDuMatch(m, maintenant) !== 'joue');
+  const lienCeSoir = !sansAucunBar ? textes.ceSoir.lien : textes.premiersBars[(aVoirCeSoir.length || duJour.length) === 1 ? 'ceSoirUn' : 'ceSoir'];
 
   // ---------- Quels matchs ont une page ----------
   const anciensParSlug = new Map(anciens.matchs.map((m) => [m.slug, m]));
@@ -429,7 +432,7 @@ ${enPli(commentCaMarche(textes, marque))}
   // ---------- Les arrondissements ----------
   // Une page par arrondissement des villes qui ont les leurs (quartiers.mjs : Paris), après la page de leur ville.
   for (const ville of villes.values()) {
-    for (const p of pagesDesArrondissements({ donnees, contenu, ville, debut: [accueil, lesVilles], aUnePage })) ajouter(p);
+    for (const p of pagesDesArrondissements({ donnees, contenu, ville, debut: [accueil, lesVilles], aUnePage, clubsAvecPage, lienCeSoir })) ajouter(p);
   }
 
   // ---------- L’index des villes ----------
@@ -448,7 +451,7 @@ ${enPli(commentCaMarche(textes, marque))}
       type: 'villes', cle: 'villes', date: null, chemin, indexable, titre: titrePage, description: desc,
       jsonld: [pageWeb({ type: 'CollectionPage', chemin, titre: titrePage, description: desc }), filDAriane(etapes)],
       piece: 'villes', feuilles: FEUILLES_D_UNE_AUTRE_VILLE,
-      corps: corpsDesVilles(liste, { textes, marque, clubs: contenu.clubs, titre: textes.villes.titre, fil: fil(etapes), clesAvecBars, aVenir, maintenant }),
+      corps: corpsDesVilles(liste, { textes, marque, clubs: contenu.clubs, titre: textes.villes.titre, fil: fil(etapes), clesAvecBars, aVenir, maintenant, lienCeSoir }),
     });
   }
 

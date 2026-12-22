@@ -1,21 +1,22 @@
-// « Ton bar diffuse ce match ? Ajoute-le gratuitement » : sur la page de chaque match qui se joue, la question au patron
-// qui cherche son match, vers le haut de « Pour les bars » (ce que Baromatch fait pour lui, gratuit, sans engagement,
-// puis « Proposer mon bar »). Aucun bar n’est publié aujourd’hui : chaque page de match passe par le bloc « Pas encore de
-// bar » (enAttenteDesBars), où elle est une ligne, une seule fois, juste sous « Baromatch cherche ses premiers bars ». Un
-// match reporté ou annulé, qu’aucun bar ne diffusera à cette date, garde « Tu tiens un bar ? Proposer mon bar » ; « Ce
-// soir », la semaine, les clubs et les compétitions ne parlent pas de « ce match ». Avec des bars publiés, la carte de
-// verre (tuTiensUnBar, ceMatch) dit la même chose ; la page d’un match l’appellera (generateur/pages.mjs).
+// « Tu tiens un bar ? Ajoute-le gratuitement » : sur la page de chaque match qui se joue, le patron a son petit titre, à part des lignes du fan,
+// et sa ligne, vers le haut de « Pour les bars » (ce que Baromatch fait pour lui, gratuit, sans engagement,
+// puis « Proposer mon bar »). Une ligne réglée du papier, une seule fois, après la liste d’attente du fan (à l’ordinateur, au pied de la
+// page de gauche, sous le match) ; dessous, « Imprimer l’affiche de ce match », pour sa porte. Un match reporté ou annulé, qu’aucun
+// bar ne diffusera à cette date, garde « Tu tiens un bar ? Proposer mon bar », et rien à imprimer ; « Ce soir », la semaine, les clubs
+// et les compétitions ne parlent pas de « ce match ». Avec des bars publiés, les mêmes lignes, sous les bars.
 import { test, expect } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { racine } from './outils/environnement.mjs';
-import { CAPTURE, MAINTENANT_DE_LA_CAPTURE } from './outils/site-genere.mjs';
+import { CAPTURE, contenuDuScenario, MAINTENANT_DE_LA_CAPTURE, MAINTENANT_DU_SCENARIO, SCENARIO } from './outils/site-genere.mjs';
 import { chargerLeContenu } from '../generateur/contenu.mjs';
-import { AJOUTE_TON_BAR, ajouteTonBar, enAttenteDesBars, insecables, tuTiensUnBar } from '../generateur/gabarits.mjs';
+import { insecables } from '../generateur/gabarits.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
 
-const LIGNE = insecables('<p class="regarder-premiers__bars"><strong>Ton bar diffuse ce match ?</strong> <a href="/pour-les-bars.html">Ajoute-le gratuitement</a></p>');
-const ANCIENNE = insecables('<p class="regarder-premiers__bars"><strong>Tu tiens un bar ?</strong> <a href="/pour-les-bars.html#proposer">Proposer mon bar</a></p>');
+const LIGNE = insecables('<h3>Tu tiens un bar ?</h3>\n<ul class="sommaire">\n<li class="regarder-suite"><a href="/pour-les-bars.html">Ajoute-le gratuitement</a></li>');
+const ANCIENNE = insecables('<li class="regarder-suite"><a href="/pour-les-bars.html#proposer"><small>Tu tiens un bar ?</small> Proposer mon bar</a></li>');
+const IMPRIMER = insecables('<li class="regarder-suite"><button class="geste" type="button" data-imprimer>Imprimer l’affiche de ce match</button></li>');
 const principal = (p) => p.contenu.split('<main')[1].split('</main>')[0];
 
 let site;
@@ -29,15 +30,20 @@ test.beforeAll(async () => {
 // match qui se partage : à venir ou en cours ; horsPlan : reporté ou annulé), pas dans le bloc que le gabarit écrit.
 const seJoue = (p) => p.type === 'match' && Boolean(p.partage) && !p.horsPlan;
 
-test('chaque match qui se joue : la ligne, une fois, sous « Baromatch cherche ses premiers bars », avant la liste d’attente', () => {
+test('chaque match qui se joue : la ligne et « Imprimer l’affiche », une fois, après « Baromatch cherche ses premiers bars » et la liste d’attente du fan', () => {
   const matchs = site.pages.filter(seJoue);
   expect(matchs.length).toBeGreaterThan(5);
   for (const p of matchs) {
     const corps = principal(p);
     expect(corps.split(LIGNE), p.chemin).toHaveLength(2);
-    expect(corps.indexOf('<p>Baromatch cherche ses premiers bars'), p.chemin).toBeLessThan(corps.indexOf(LIGNE));
-    expect(corps.indexOf(LIGNE), p.chemin).toBeLessThan(corps.indexOf('id="titre-attente"'));
-    expect(corps, p.chemin).not.toContain('Tu tiens un bar');
+    expect(corps.split(IMPRIMER), p.chemin).toHaveLength(2);
+    expect(corps.indexOf('Baromatch cherche ses premiers bars'), p.chemin).toBeGreaterThan(-1);
+    expect(corps.indexOf('Baromatch cherche ses premiers bars'), p.chemin).toBeLessThan(corps.indexOf('id="titre-attente"'));
+    expect(corps.indexOf('id="titre-attente"'), p.chemin).toBeLessThan(corps.indexOf(LIGNE));
+    expect(corps.indexOf(LIGNE), p.chemin).toBeLessThan(corps.indexOf(IMPRIMER));
+    // Une fois : ni un second titre, ni « Proposer mon bar » en plus. Le guide, dernière ligne du fan, vient avant le patron.
+    expect(corps.match(/Tu tiens un bar|Proposer mon bar/g), p.chemin).toEqual(['Tu tiens un bar']);
+    expect(corps.indexOf('/trouver-un-bar-qui-diffuse-le-match.html'), p.chemin).toBeLessThan(corps.indexOf(LIGNE));
   }
 });
 
@@ -48,43 +54,49 @@ test('chaque page de match du site a la ligne, sauf un match reporté, annulé o
     const corps = principal(p);
     const vivant = seJoue(p);
     expect(corps.includes(LIGNE), p.chemin).toBe(vivant);
-    // Reporté ou annulé : la ligne d’avant. Passé : la page renvoie vers le match suivant, sans bloc des bars.
-    if (!vivant && corps.includes('regarder-premiers')) expect(corps, p.chemin).toContain(ANCIENNE);
+    expect(corps.includes('data-imprimer'), p.chemin).toBe(vivant);
+    // Reporté ou annulé : la ligne d’avant. Passé : la page renvoie vers le match suivant, sans rien pour les bars.
+    if (!vivant && p.partage) expect(corps, p.chemin).toContain(ANCIENNE);
   }
 });
 
-// La capture n’a ni match reporté ni match annulé : le bloc se lit ici avec un match de la capture, tel quel puis avec
-// chaque statut.
-test('un match reporté ou annulé garde « Tu tiens un bar ? Proposer mon bar » ; un match sans statut a la ligne', () => {
-  const contenu = chargerLeContenu(racine);
-  const marque = JSON.parse(readFileSync(path.join(racine, 'marque.json'), 'utf8'));
-  const page = site.pages.find(seJoue);
-  const match = page.partage.match;
-  const bloc = (m) => insecables(enAttenteDesBars(marque, contenu.textes, { match: m, bars: [] }));
-  expect(bloc(match)).toContain(LIGNE);
-  for (const statut of ['reporte', 'annule']) {
-    expect(contenu.textes.match[statut], statut).toBeTruthy();
-    expect(bloc({ ...match, statut }), statut).toContain(ANCIENNE);
-    expect(bloc({ ...match, statut }), statut).not.toContain('Ton bar diffuse ce match');
+test('un match reporté ou annulé garde « Tu tiens un bar ? Proposer mon bar », sans affiche à imprimer ; un match sans statut a la ligne', async () => {
+  // Le scénario des tests, sans aucun bar publié : tel quel, puis deux de ses matchs reporté et annulé.
+  const donnees = JSON.parse(readFileSync(SCENARIO, 'utf8'));
+  const dossier = mkdtempSync(path.join(tmpdir(), 'ajoute-ton-bar-'));
+  const fichier = path.join(dossier, 'listes.json');
+  const fabriquer = (listes) => { writeFileSync(fichier, JSON.stringify(listes)); return construireEnMemoire({ source: `scenario:${fichier}`, maintenant: MAINTENANT_DU_SCENARIO, racine, contenu: chargerLeContenu(racine) }); };
+  try {
+    const avant = (await fabriquer(donnees)).pages.filter(seJoue);
+    const [un, deux] = avant.map((p) => p.partage.match.ids[0]);
+    const apres = await fabriquer({ ...donnees, matches: donnees.matches.map((m) => (m.id === un ? { ...m, status: 'POSTPONED' } : m.id === deux ? { ...m, status: 'CANCELLED' } : m)) });
+    for (const [id, statut] of [[un, 'reporte'], [deux, 'annule']]) {
+      const page = apres.pages.find((p) => p.type === 'match' && p.partage?.match.ids.includes(id));
+      expect(page.partage.match.statut).toBe(statut);
+      expect(principal(page), statut).toContain(ANCIENNE);
+      expect(principal(page), statut).not.toMatch(/Ajoute-le gratuitement|data-imprimer/);
+    }
+    expect(avant.every((p) => principal(p).includes(LIGNE))).toBe(true);
+    expect(apres.pages.filter(seJoue)).toHaveLength(avant.length - 2);
+  } finally {
+    rmSync(dossier, { recursive: true, force: true });
   }
 });
 
 test('« Ce soir », la semaine, les clubs et les compétitions ne disent pas « ce match »', () => {
   const autres = site.pages.filter((p) => ['ce-soir', 'semaine', 'club', 'competition'].includes(p.type));
   expect(autres.map((p) => p.type)).toEqual(expect.arrayContaining(['ce-soir', 'semaine', 'club', 'competition']));
-  for (const p of autres) expect(p.contenu, p.chemin).not.toContain('Ton bar diffuse ce match');
+  for (const p of autres) expect(p.contenu, p.chemin).not.toMatch(/Ton bar diffuse ce match|Imprimer l’affiche de ce match/);
 });
 
-test('la ligne et la carte de verre mènent au haut de « Pour les bars » ; sans ceMatch, la carte d’avant ne change pas', () => {
-  const { textes } = chargerLeContenu(racine);
-  expect(AJOUTE_TON_BAR).toBe('/pour-les-bars.html');
-  expect(insecables(ajouteTonBar(textes))).toBe(insecables('<strong>Ton bar diffuse ce match ?</strong> <a href="/pour-les-bars.html">Ajoute-le gratuitement</a>'));
-  expect(insecables(tuTiensUnBar(textes, { ceMatch: true }))).toBe(insecables(`<div class="regarder-bars-pro">
-    <p><strong>Ton bar diffuse ce match ?</strong> Baromatch cherche ses premiers bars à Paris.</p>
-    <a class="regarder-bars-pro__bouton" href="/pour-les-bars.html">Ajoute-le gratuitement</a>
-  </div>`));
-  expect(insecables(tuTiensUnBar(textes))).toBe(insecables(`<div class="regarder-bars-pro">
-    <p><strong>Tu tiens un bar ?</strong> Baromatch cherche ses premiers bars à Paris.</p>
-    <a class="regarder-bars-pro__bouton" href="/pour-les-bars.html#proposer">Proposer mon bar</a>
-  </div>`));
+test('avec des bars publiés : la ligne et l’affiche à imprimer, une fois, après les bars', async () => {
+  const avecBars = await construireEnMemoire({ source: `scenario:${SCENARIO}`, maintenant: MAINTENANT_DU_SCENARIO, racine, contenu: contenuDuScenario() });
+  const pages = avecBars.pages.filter((p) => seJoue(p) && p.barsNommes?.length);
+  expect(pages.length).toBeGreaterThan(0);
+  for (const p of pages) {
+    const corps = principal(p);
+    expect(corps.split(LIGNE), p.chemin).toHaveLength(2);
+    expect(corps.split(IMPRIMER), p.chemin).toHaveLength(2);
+    expect(corps.lastIndexOf('regarder-carte__nom'), p.chemin).toBeLessThan(corps.indexOf(LIGNE));
+  }
 });

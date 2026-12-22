@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { violationsAxe } from './outils/axe.mjs';
 import { racine } from './outils/environnement.mjs';
-import { construireLeSiteDExemple, contenuDuScenario, SCENARIO } from './outils/site-genere.mjs';
+import { construireLeSiteDExemple, contenuDuScenario, renduDesTests, SCENARIO } from './outils/site-genere.mjs';
 import { controlerLaPage } from '../generateur/controle.mjs';
 import { politiqueDesPages } from '../generateur/gabarits.mjs';
 import {
@@ -285,7 +285,7 @@ test.describe('les pages générées', () => {
       '<script src="/mesure.js" data-mesure="https://essai.goatcounter.com/count"></script>',
       '<script src="https://gc.zgo.at/count.js" data-goatcounter="https://essai.goatcounter.com/count" async></script>',
     ]) {
-      expect(controler((h) => h.replace(balise, autre)), autre).toMatch(/un script autre que les données structurées, le partage, les places ou la mesure d’audience/);
+      expect(controler((h) => h.replace(balise, autre)), autre).toMatch(/un script autre que les données structurées, le partage, les places, le décompte ou la mesure d’audience/);
     }
     // La politique d’une mesure arrêtée, ou d’un autre compte, est refusée.
     expect(controler((h) => h.replace(`connect-src 'self' ${ORIGINE};`, "connect-src 'self';"))).toMatch(/politique de sécurité/);
@@ -312,8 +312,8 @@ test.describe('les pages générées', () => {
     // compteur : chacune devient la page neutre, sans mesure.
     const sortie = mkdtempSync(path.join(tmpdir(), 'mesure-refus-'));
     try {
-      const passer = (marque, quand, textes = contenuDuScenario().textes) => construire({
-        source: `scenario:${SCENARIO}`, sortie, maintenant: Date.parse(quand), racine, contenu: { ...contenuDuScenario(), marque, textes },
+      const passer = async (marque, quand, textes = contenuDuScenario().textes) => construire({
+        source: `scenario:${SCENARIO}`, sortie, maintenant: Date.parse(quand), racine, contenu: { ...contenuDuScenario(), marque, textes }, rendu: await renduDesTests(),
       });
       await passer(AVEC, '2026-10-23T08:00:00Z');
       const fichier = path.join(sortie, 'bar', 'au-bon-coin-lyon-2', 'index.html');

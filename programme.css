@@ -1,0 +1,105 @@
+/* Le programme : ce que les pages générées posent sur la feuille. Après carton.css, à la place de regarder.css. */
+.planche { position: absolute; width: 0; height: 0; overflow: hidden; }
+.feuille p { text-wrap: pretty; }
+.feuille a { color: inherit; }
+.regarder-premiers > p, .regarder-compte, .regarder-vide { margin: 14px 0 0; font-size: 1.125rem; line-height: 1.42; }
+.regarder-vide { font-weight: 650; }
+.regarder-note { margin: 14px 0 0; color: var(--texte-doux); font-size: 0.9375rem; line-height: 1.45; }
+.regarder-note strong { color: var(--nuit); }
+.regarder-compte a { display: inline-block; padding: 10px 0; font-weight: 750; text-underline-offset: 4px; }
+.regarder-jour { margin: 34px 0 10px; font-size: 1.375rem; font-weight: 750; line-height: 1.15; letter-spacing: -0.02em; }
+.regarder-langue { margin: 0; }
+/* Un mot court du fil (« Paris ») se touche sur 44 px : jusqu’aux barres qui l’entourent. */
+.feuille__tete li a { position: relative; }
+.feuille__tete li a::after { content: ""; position: absolute; inset: 0 -5px; }
+.feuille__tete li:first-child a { margin-right: -7px; padding-right: 7px; }
+/* Les bars, leurs offres */
+.chap .regarder-ville { margin: 30px 0 0; font-size: 2.125rem; font-weight: 800; font-stretch: 80%; font-variation-settings: "opsz" 96; line-height: 1; letter-spacing: -0.01em; }
+.regarder-ville a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+.lieu { display: grid; grid-template-columns: 5.4rem minmax(0, 1fr); gap: 0 12px; margin-top: 8px; border-top: 1.5px solid var(--nuit); }
+.lieu + .lieu { margin-top: 0; }
+.chap .regarder-quartier { display: flex; flex-direction: column-reverse; justify-content: flex-end; margin: 0; padding-top: 16px; color: var(--texte-doux); font-size: 0.8125rem; font-weight: 600; font-stretch: 88%; line-height: 1.15; letter-spacing: 0; scroll-margin-top: 24px; }
+.regarder-quartier b { display: block; margin-bottom: 4px; color: var(--nuit); font-size: 2.375rem; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.9; letter-spacing: -0.01em; }
+.regarder-cartes { margin: 0; padding: 0; list-style: none; }
+.lieu > .regarder-cartes:only-child { grid-column: 1 / -1; }
+.regarder-carte { padding: 8px 0 18px; scroll-margin-top: 24px; }
+.regarder-carte + .regarder-carte { border-top: 1px solid var(--filet); }
+.regarder-carte p { margin: 0; }
+.chap .regarder-carte__nom { margin: 0; font-size: 1.625rem; font-weight: 800; font-stretch: 84%; font-variation-settings: "opsz" 96; line-height: 1.02; letter-spacing: -0.01em; }
+.regarder-carte__nom a { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 48px; text-decoration: none; }
+.regarder-carte__nom a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
+.regarder-carte__lieu, .regarder-carte__suite { color: var(--texte-doux); font-size: 0.9375rem; line-height: 1.4; }
+.regarder-carte__suite a { display: inline-block; margin: -12px 0; padding: 12px 0; }
+.regarder-carte .regarder-carte__places { margin-top: 10px; font-weight: 750; }
+.regarder-atouts { margin: 6px 0 0; padding: 0; font-size: 0.9375rem; line-height: 1.45; list-style: none; }
+.regarder-atouts li { display: inline; }
+.regarder-atouts li:not(:last-child)::after { content: " · "; }
+.regarder-offre { display: inline-block; margin-top: 12px; padding: 8px 12px 9px; border: 1px solid var(--nuit); }
+.regarder-offre__etiquette { display: block; color: var(--texte-doux); font-size: 0.8125rem; font-weight: 600; }
+.regarder-offre__texte { font-weight: 700; line-height: 1.35; }
+.regarder-offre--appli { padding: 0; border: 0; }
+.regarder-offre--appli .regarder-offre__texte { color: var(--texte-doux); font-size: 0.9375rem; font-weight: 500; }
+/* Une phrase et son lien */
+:is(p.regarder-suite > a, .regarder-retour > a, .regarder-premiers__bars a) { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 52px; padding: 8px 0; font-size: 1.125rem; font-weight: 700; line-height: 1.2; text-decoration: none; }
+:is(p.regarder-suite > a, .regarder-retour > a, .regarder-premiers__bars a):hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.regarder-suite, .regarder-retour { margin: 0; }
+p:is(.regarder-suite, .regarder-retour) { border-top: 1.5px solid var(--nuit); }
+.regarder-premiers__bars { margin: 0; }
+.regarder-premiers__guide a { font-weight: 700; text-underline-offset: 4px; }
+/* L’appli ouverte, ses magasins */
+.regarder-appel { display: grid; justify-items: start; gap: 10px; margin-top: 22px; }
+.regarder-appel p { margin: 4px 0 0; color: var(--texte-doux); }
+.feuille .capsule { max-width: 100%; min-height: 54px; padding: 10px 26px; border-radius: 4px; background: var(--nuit); color: var(--blanc-nuit); font-size: 1.0625rem; font-weight: 750; line-height: 1.2; text-align: center; }
+.feuille .capsule:hover { background: var(--nuit-releve); color: var(--blanc-nuit); }
+/* La liste d’attente */
+.feuille .attente { max-width: none; margin: 0; }
+.regarder-attente--bloc { margin-top: 30px; }
+.feuille .attente :is(legend, .attente__etiquette) { margin: 0 0 10px; font-size: 1.0625rem; font-weight: 750; }
+.feuille .attente .attente__etiquette { margin-top: 22px; }
+.feuille .attente__options { gap: 8px; }
+.feuille .attente__ville span { min-width: 46px; min-height: 46px; padding: 0 13px; border: 1.5px solid var(--nuit); border-radius: 4px; background: none; color: var(--nuit); font-size: 1rem; }
+.feuille .attente__ville input:checked + span { background: #FFFFFF; box-shadow: inset 0 0 0 1.5px var(--nuit); }
+.feuille .attente__ligne { flex-direction: column; gap: 14px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.feuille .attente__champ { height: auto; min-height: 54px; padding: 0 2px; border: 0; border-bottom: 2px solid var(--nuit); border-radius: 0; background: none; font-size: 1.375rem; font-weight: 600; }
+.feuille .attente__ligne:has(.attente__champ:focus-visible) { outline: none; }
+.feuille .attente__champ:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.feuille .attente__bouton { height: auto; min-height: 56px; padding: 8px 30px; border-radius: 4px; background: var(--nuit); color: var(--blanc-nuit); font-size: 1.125rem; font-weight: 800; }
+.feuille .attente__bouton:hover { background: var(--nuit-releve); }
+.feuille .attente :is(.attente__plateformes, .attente__note, .attente__date, .attente__envoi) { margin: 14px 0 0; }
+.feuille .attente :is(.attente__note, .attente__envoi) { margin-top: 10px; color: var(--texte-doux); font-size: 0.875rem; line-height: 1.45; }
+.feuille .attente__date { border-left: 3px solid var(--nuit); padding-left: 10px; }
+.attente__vie-privee { margin-top: 14px; border-block: 1px solid var(--filet); }
+.question.attente__vie-privee summary { min-height: 48px; font-size: 1rem; }
+.attente__vie-privee ul { margin: 0 0 16px; padding-left: 1.2em; color: var(--texte-doux); font-size: 0.875rem; }
+/* Partager, l’agenda */
+.partage { display: flex; flex-wrap: wrap; gap: 0 26px; margin-top: 20px; border-top: 1.5px solid var(--nuit); }
+.partage__place { display: grid; max-width: 100%; }
+.partage__place + .partage__place { flex: 1 1 7.5rem; min-width: 0; }
+.partage__place > * { grid-area: 1 / 1; place-self: center start; }
+.partage__place > [hidden] { visibility: hidden; }
+.partage__place > :not([hidden]) + :not([hidden]) { grid-area: 2 / 1; }
+.partage__bouton { display: inline-flex; align-items: center; min-height: 58px; padding: 6px 0; border: 0; background: none; color: inherit; font: inherit; font-size: 1.0625rem; font-weight: 750; line-height: 1.2; text-align: left; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; cursor: pointer; }
+.partage__bouton:hover { text-decoration-thickness: 3px; }
+.partage__lien { display: block; max-width: 100%; min-height: 44px; padding: 11px 0; overflow: hidden; color: var(--texte-doux); font-size: 0.9375rem; line-height: 1.375; text-overflow: ellipsis; white-space: nowrap; }
+.partage__statut { flex: 1 0 100%; margin: 0 0 12px; color: var(--texte-doux); font-size: 0.9375rem; }
+.partage__statut:empty { display: none; }
+.regarder-agenda { border-top: 1.5px solid var(--nuit); }
+.regarder-agenda__bouton { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 58px; padding: 8px 0; font-size: 1.125rem; font-weight: 750; line-height: 1.2; text-decoration: none; }
+.regarder-agenda__clubs { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; margin: 0; padding: 10px 0 8px; border-bottom: 1.5px solid var(--nuit); color: var(--texte-doux); font-size: 0.9375rem; }
+.regarder-agenda__clubs > span { flex: 1 0 100%; padding-top: 6px; }
+@media (min-width: 600px) { .regarder-agenda__clubs > span { flex: none; padding: 0; } }
+.regarder-agenda__bouton + .regarder-agenda__clubs { border-top: 1px solid var(--filet); }
+.regarder-agenda__clubs a { display: inline-flex; align-items: center; gap: 9px; min-width: 44px; min-height: 44px; color: var(--nuit); font-size: 1.125rem; font-weight: 750; text-decoration: none; }
+:is(.regarder-agenda__bouton, .regarder-agenda__clubs a):hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.regarder-agenda__adresse { margin: 4px 0 0; font-size: 0.9375rem; overflow-wrap: anywhere; }
+.regarder-agenda__adresse :is(a, summary) { display: inline-flex; align-items: center; min-height: 44px; color: var(--texte-doux); font-weight: 650; cursor: pointer; }
+@media (min-width: 560px) {
+  .feuille .attente__ligne { flex-direction: row; align-items: flex-end; }
+  .feuille .attente__bouton { flex: none; }
+  .lieu { grid-template-columns: 6.6rem minmax(0, 1fr); }
+}
+:is(.lieux, .chap, .regarder-soir):has(> .lieu) { container-type: inline-size; }
+@container (max-width: 15rem) { .lieu { grid-template-columns: minmax(0, 1fr); } }
+@media (forced-colors: active) {
+  .regarder :is(.capsule, .attente__bouton) { border: 2px solid; }
+}

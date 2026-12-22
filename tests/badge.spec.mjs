@@ -22,12 +22,16 @@ const DESSIN = {
   titre: 'On diffuse le match · sur Baromatch',
 };
 
-// Les tracés du verre du pied de page de l’accueil (.pied__marque) : le badge dessine le même verre.
+// Les tracés du verre de la marque : le badge dessine le même verre. Il était dans le pied de page de l’accueil
+// (.pied__marque) ; depuis le 21 décembre 2026, le pied est un sous-bock et le verre est celui du logo de l’en-tête
+// (le « o » de Baromatch, son groupe posé à l’échelle), le même dessin.
 const traces = (source) => [...source.matchAll(/<path d="([^"]+)"/g)].map(([, d]) => d);
 const VERRE = (() => {
   const accueil = readFileSync(duDepot('index.html'), 'utf8');
-  const debut = accueil.indexOf('<div class="pied__marque">');
-  return traces(accueil.slice(debut, accueil.indexOf('</svg>', debut)));
+  const debut = accueil.indexOf('<a class="entete__logo"');
+  const logo = accueil.slice(debut, accueil.indexOf('</svg>', debut));
+  const groupe = logo.match(/<g transform="translate\([^)]+\) scale\([^)]+\)">([\s\S]*?<circle [^>]*\/>)<\/g>/);
+  return groupe ? traces(groupe[1]) : [];
 })();
 
 test.describe('le badge fixe', () => {

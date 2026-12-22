@@ -148,7 +148,7 @@ test('sans l’encodeur des QR codes : ni feuille, ni lien vers elle', async () 
 test('le QR code : exactement le formulaire de la page des bars, sans paramètre, et jsQR le lit ; l’adresse en clair dessous', async () => {
   expect(ADRESSE_DU_QR_DU_PATRON).toBe(QR_ATTENDU);
   // L’ancre existe sur la page des bars : le formulaire.
-  expect(readFileSync(path.join(racine, 'pour-les-bars.html'), 'utf8')).toContain('<section class="contact bloc page" id="proposer"');
+  expect(readFileSync(path.join(racine, 'pour-les-bars.html'), 'utf8')).toContain('<section class="contact" id="proposer"');
   const p = pageDe(await enMemoire(), FEUILLE);
   const svgs = [...p.contenu.matchAll(/<svg class="affiche-qr__code"[\s\S]*?<\/svg>/g)].map((m) => m[0]);
   // La feuille et sa copie : le même code.
@@ -191,9 +191,9 @@ test('le texte de la feuille : le titre, les quatre lignes, où on en est et le 
   };
   const SOURCES = [
     [TITRE, 'pour-les-bars.html', ['Les soirs de match, ton bar sur Baromatch.']],
-    [LIGNES[0], 'pour-les-bars.html', ['Sur l’appli Baromatch, les fans qui cherchent où voir le match trouvent ton bar et gardent leur place.', 'le fan choisit son match et voit les bars qui le diffusent']],
+    [LIGNES[0], 'pour-les-bars.html', ['Les fans qui cherchent où voir le match trouveront ton bar dans l’appli.', 'Pour garder une place, oui']],
     [LIGNES[1], 'pour-les-bars.html', ['tu choisis tes matchs', 'Tu choisis combien de places tu ouvres']],
-    [LIGNES[2], 'pour-les-bars.html', ['Gratuit pour tes clients', 'Pour ton bar : gratuit pendant le lancement, sans engagement. Aucun paiement tant que tu n’as pas accepté un tarif, et tu arrêtes quand tu veux.']],
+    [LIGNES[2], 'pour-les-bars.html', ['Pour tes clients, Baromatch est gratuit', 'Pour ton bar : gratuit pendant le lancement, sans engagement. Aucun paiement tant que tu n’as pas accepté un tarif, et tu arrêtes quand tu veux.']],
     [LIGNES[3], 'comment-on-choisit-les-bars.html', ['Il n’apparaît sur ce site qu’avec son accord écrit.']],
     [LIGNES[3], 'pour-les-bars.html', ['Sur ce site, ton bar n’apparaît qu’avec ton accord écrit']],
     [OU_EN_EST, 'pour-les-bars.html', ['Baromatch cherche ses premiers bars à Paris.', 'tourne déjà en test sur iPhone et Android', 'bientôt sur les stores', 'les fans ne réservent pas encore']],
@@ -220,7 +220,7 @@ test('« Où on en est » suit marque.json : l’appli ouverte, la feuille n’e
   expect(TEXTES_DE_LA_FEUILLE_DU_PATRON.feuille.ouEnEst.ouverte).toBe('');
 
   // L’appli ouverte, sans phrase pour elle : ni feuille, ni lien de l’affiche de la semaine, et le journal le dit.
-  const ouverte = { ...contenu, marque: { ...contenu.marque, appli: { ouverte: true, android: 'https://magasin.exemple/baromatch-android', iphone: '' } } };
+  const ouverte = { ...contenu, marque: { ...contenu.marque, appli: { ouverte: true, android: 'https://play.google.com/store/apps/details?id=fr.baromatch.app', iphone: '' } } };
   const site = await enMemoire({ avec: ouverte });
   expect(site.pages.map((p) => p.chemin)).not.toContain(FEUILLE);
   expect(pageDe(site, OUVERTE).contenu).not.toContain('pour-le-patron');
@@ -249,7 +249,7 @@ test('aucun « ! », jamais l’ancien nom, rien sur l’alcool, aucune image ; 
   expect(texte).not.toMatch(MOTS_INTERDITS);
   expect(texte).not.toMatch(/alcool|bière|pinte|boisson|verre offert|happy|apéro|partenaire/i);
   expect(p.contenu).not.toMatch(/soir de match/i);
-  expect(p.contenu.split('<main')[1]).not.toMatch(/<img\b/);
+  expect(p.contenu.split('<main')[1].split('</main>')[0]).not.toMatch(/<img\b/); // le sous-bock du pied, commun à toutes les pages, est hors du contenu
   // Les textes eux-mêmes (sans le mode d’emploi du fichier, qui dit « rien sur l’alcool ») : apostrophes typographiques.
   const { _lisezMoi, ...textes } = JSON.parse(readFileSync(path.join(racine, 'generateur', 'contenu', 'feuille-du-patron.json'), 'utf8'));
   expect(_lisezMoi).toBeTruthy();
@@ -257,7 +257,7 @@ test('aucun « ! », jamais l’ancien nom, rien sur l’alcool, aucune image ; 
 
   // Le lien de « Avant d’afficher » (/matchs/affiche/), un lien seul, avec ou sans vrai bar publié.
   for (const avec of [contenu, sansBarPublie]) {
-    const apres = pageDe(await enMemoire({ avec }), OUVERTE).contenu.match(/<section class="regarder-section" aria-labelledby="titre-apres">[\s\S]*?<\/section>/)[0];
+    const apres = pageDe(await enMemoire({ avec }), OUVERTE).contenu.match(/<section class="chap regarder-section" aria-labelledby="titre-apres">[\s\S]*?<\/section>/)[0];
     expect(apres).toContain(`\n  <p class="regarder-suite"><a href="${FEUILLE}">Un patron veut en savoir plus ? La feuille à lui laisser</a></p>\n</section>`);
   }
 });
@@ -406,7 +406,9 @@ test.describe('dans le navigateur', () => {
     await lien.click();
     await expect(onglet).toHaveURL(`${serveur.adresse}${FEUILLE}`);
     await expect(onglet.locator('h1')).toHaveText('La feuille à laisser au patron');
-    expect(scripts).toEqual(mesureDuSite().active ? [`${serveur.adresse}/mesure.js`, `${serveur.adresse}/mesure.js`] : []);
+    // L’affiche de la semaine charge en plus le bouton « Imprimer » (/imprimer.js, du site) ; la feuille du patron, rien.
+    const mesure = mesureDuSite().active ? [`${serveur.adresse}/mesure.js`] : [];
+    expect(scripts).toEqual([`${serveur.adresse}/imprimer.js`, ...mesure, ...mesure]);
     expect(ailleurs).toEqual([]);
   });
 

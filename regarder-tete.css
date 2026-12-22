@@ -1,0 +1,85 @@
+/* La tête commune et les deux colonnes des pages de match, de « Ce soir », de club et d’arrondissement (verdict B1, B3,
+   B4, B6 et D, 21 décembre 2026), après regarder.css. Seules ces pages la chargent (gabarits.mjs, page : celles qui
+   portent la phrase de Baromatch dans leur tête) : « La semaine » et les compétitions gardent leur poids. */
+/* Au téléphone : le fil, les insignes ou la rubrique, le titre, la phrase et son bouton, puis la carte du coup d'envoi, l'agenda et le partage ; */
+.regarder-tete > .regarder-quoi{ margin-bottom: 0; }
+.regarder-tete > .regarder-quoi + .tableau{ margin-top: 24px; }
+.regarder-quoi + .regarder-chapeau{ margin-top: 14px; }
+@media (min-width: 1024px){
+  .regarder-tete:has(> .tableau){
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: repeat(11, auto) minmax(0, 1fr);
+    column-gap: 64px; align-items: start; padding-bottom: 36px;
+  }
+  .regarder-tete:has(> .tableau) > *{ grid-column: 1; }
+  .regarder-tete:has(> .tableau) > .tableau{ grid-column: 2; grid-row: 1 / -1; align-self: start; margin: 8px 0 0; }
+  .regarder-tete:has(> .tableau) > .panneau--objet{ grid-template-columns: minmax(0, 1fr) auto; margin: 8px 0 34px; }
+  .panneau--objet > .regarder-quand{ grid-column: 1; }
+  .panneau--objet > .tableau__heure{ grid-column: 1; grid-row: auto; }
+  .panneau--objet > .sb{ --sb: 168px; grid-column: 2; grid-row: 1 / span 2; align-self: start; margin: -34px -6px 0 0; }
+  .panneau--objet-bas > .regarder-quand{ grid-column: 1 / -1; }
+  .panneau--objet-bas > .tableau__heure{ grid-row: 2; }
+  .panneau--objet-bas > .sb{ grid-row: 2; align-self: center; margin: 0 -6px -48px 0; }
+  .regarder-corps:not(.regarder-corps--seul){ display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 64px; align-items: start; }
+  .regarder-corps .regarder-cartes{ grid-template-columns: minmax(0, 1fr); }
+  /* Dans une demi-page, le plan des bars puis leur liste, l'un sous l'autre : côte à côte, la liste n'avait plus que 200 px. */
+  .regarder-corps:not(.regarder-corps--seul) .soir__grille{ grid-template-columns: minmax(0, 1fr); gap: 24px; }
+}
+
+/* La soirée d'un match, heure par heure : */
+.fil-soir__chapeau{ margin: 0 0 18px; max-width: 36rem; color: var(--texte-doux); }
+.fil-soir__liste{ position: relative; margin: 0; padding: 0; list-style: none; max-width: 40rem; }
+.fil-soir__liste::before{ content: ""; position: absolute; left: 2.6rem; top: 14px; bottom: 14px; width: 2px; background: var(--trait); }
+.fil-soir__liste li{ position: relative; display: grid; grid-template-columns: 6.4rem minmax(0, 1fr); gap: 0 16px; align-items: start; padding: 8px 0 14px; }
+.fil-soir__quand{ position: relative; z-index: 1; justify-self: start; display: inline-flex; padding: 4px 0; background: var(--fond, #FAF7F1); font-size: 1.25rem; }
+.fil-soir__mot{ padding: 4px 0; font-size: 0.9375rem; font-weight: 700; }
+.fil-soir__liste p{ margin: 0; padding-top: 4px; color: var(--texte-doux); }
+.fil-soir__liste strong{ display: block; color: var(--texte); font-size: 1.1875rem; line-height: 1.25; }
+.fil-soir__envoi strong{ font-size: 1.375rem; font-weight: 800; letter-spacing: -0.02em; }
+.mini-volets{ display: inline-flex; align-items: center; gap: 2px; font-weight: 700; font-stretch: 80%; font-variant-numeric: tabular-nums; line-height: 1; }
+.mini-volets b{ display: grid; place-items: center; width: 1.02em; height: 1.5em; border-radius: 4px; color: #F2ECE1; font-weight: inherit; background-color: #0A0B10; background-image: linear-gradient(180deg, #2C2F3B, #20232D calc(50% - 0.5px), #0A0B10 calc(50% - 0.5px), #0A0B10 calc(50% + 0.5px), #15171E calc(50% + 0.5px), #0E1016); }
+.mini-volets i{ width: 0.34em; height: 0.8em; background: radial-gradient(circle, currentColor 0.11em, transparent 0.13em) 50% 12% / 100% 50% no-repeat, radial-gradient(circle, currentColor 0.11em, transparent 0.13em) 50% 88% / 100% 50% no-repeat; }
+/* Texte agrandi : le fil s'empile, aucun mot n'est coupé. */
+.fil-soir{ container-type: inline-size; }
+@container (max-width: 20rem){
+  .fil-soir__liste::before{ display: none; }
+  .fil-soir__liste li{ grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Le panneau d'un arrondissement : */
+.reperage{ margin: 0; }
+.reperage svg{ display: block; width: 100%; height: auto; max-height: 190px; }
+.reperage__paris path{ fill: #171B27; stroke: #0A0B10; stroke-width: 4; stroke-linejoin: round; }
+.reperage__seine{ fill: none; stroke: #07080C; stroke-width: 13; stroke-linecap: round; }
+.reperage__ici{ fill: #2A3040; stroke: #F7F7F9; stroke-width: 5; stroke-linejoin: round; }
+.reperage__nom{ fill: #F7F7F9; font-size: 44px; font-weight: 800; text-anchor: middle; dominant-baseline: central; }
+/* Le plan éteint d'une page de match : les vingt arrondissements, aucun cerné, leurs noms en blanc (16 contre 1 sur le gris du plan). */
+.reperage--eteint{ margin: 14px 0 6px; max-width: 30rem; }
+.reperage--eteint svg{ max-height: none; }
+.reperage__noms text{ fill: #F7F7F9; font-size: 34px; font-weight: 800; text-anchor: middle; dominant-baseline: central; }
+.reperage--eteint figcaption{ margin-top: 8px; color: var(--texte-doux); font-size: 0.875rem; line-height: 1.4; }
+.panneau--plan > .reperage{ grid-column: 1 / -1; }
+.regarder-tete > .panneau--plan.panneau--objet{ grid-template-columns: minmax(0, 1fr) auto; }
+.panneau--plan.panneau--objet > .regarder-quand{ grid-column: 1 / -1; grid-row: 2; }
+.panneau--plan.panneau--objet > .tableau__heure{ grid-column: 1; grid-row: 3; }
+.panneau--plan.panneau--objet > .sb{ grid-column: 2; grid-row: 3; align-self: center; margin: 0 -6px -48px 0; }
+.panneau--sans-heure{ padding: 14px 18px; }
+
+/* « Ce soir » : la semaine en piles de disques (verdict B6). */
+.regarder-semaine__aide{ margin: 0 0 14px; max-width: 36rem; color: var(--texte-doux); }
+.regarder-semaine__jours{ container-type: inline-size; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: end; gap: 12px 0; margin: 0; padding: 0; list-style: none; }
+.regarder-semaine__jour{ display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 0; }
+.regarder-semaine__pile{ display: flex; flex-direction: column-reverse; align-items: center; margin: 0; padding: 0; list-style: none; }
+/* Le dessin reste à 30 px ; c’est le lien qui fait 44 × 44 px (il déborde au besoin de sa colonne, qui peut n’avoir que 41 px à 320 px). */
+.regarder-semaine__pile a{ display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 44px; height: 44px; border-radius: 50%; }
+.regarder-semaine__pile svg{ display: block; width: 30px; height: 30px; }
+.regarder-semaine__plus{ font-size: 0.875rem; font-weight: 750; text-decoration: none; }
+.regarder-semaine__nom{ display: flex; flex-direction: column; align-items: center; margin-top: 6px; padding-top: 6px; width: 100%; border-top: 2px solid var(--texte); font-size: 0.8125rem; font-weight: 750; line-height: 1.25; text-align: center; white-space: nowrap; }
+.regarder-semaine__initiale{ display: none; }
+/* Un seuil en rem : il suit le texte agrandi (trois lettres demandent environ 2 rem de colonne, sept colonnes font 14 rem). */
+@container (max-width: 15rem){ .regarder-semaine__court{ display: none; } .regarder-semaine__initiale{ display: block; } }
+.regarder-semaine__pile a:hover{ background: var(--fond-releve); }
+/* À l'ordinateur, le bouton de la tête passe sous la phrase, au bord gauche, hors de l'ombre de la carte (verdict D5). */
+@media (min-width: 1024px){
+  .regarder-tete:has(> .tableau) > .regarder-quoi{ flex-direction: column; align-items: flex-start; gap: 14px; }
+  .regarder-tete:has(> .tableau) > .regarder-quoi .regarder-quoi__texte{ flex: none; max-width: 30rem; }
+}

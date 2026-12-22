@@ -23,12 +23,17 @@ import path from 'node:path';
 import { DOSSIER_GENERATEUR } from './contenu.mjs';
 import { DUREE_MATCH_MS, HEURE_MS, JOUR_MS } from './donnees.mjs';
 import { empreinte } from './etat.mjs';
+import { calendrierDeBureau } from './calendrier-de-bureau.mjs';
+import { lumiereDuMatch } from './disque.mjs';
 import { appel, fil, FOND_DES_PAGES, insecables, page } from './gabarits.mjs';
 import { insigne, TAILLES } from './insigne.mjs';
 import { heureDeParis, jourDeParis, jourEnLettres } from './heure.mjs';
 import { echapperTexte, ecrireLeFichier, instantUtc, jourIcal, lendemain } from './ical.mjs';
 import { adresseDe, cheminDuMatch, filDAriane, pageWeb } from './jsonld.mjs';
+import { afficheDeLaPage } from './partage.mjs';
+import { chapitre, feuille, motsDeLaScene, scene, sommaire } from './scene.mjs';
 import { accorder, echapper as e, enumerer, nettoyer } from './texte.mjs';
+import { titreJustifie } from './titre.mjs';
 
 export const TEXTES = JSON.parse(readFileSync(path.join(DOSSIER_GENERATEUR, 'contenu', 'agenda.json'), 'utf8'));
 export const CHEMIN_AGENDA = '/agenda/';
@@ -54,8 +59,18 @@ const rangDe = (competition) => (ORDRE.includes(competition) ? ORDRE.indexOf(com
 const trierLesCompetitions = (competitions) => [...new Set(competitions)].sort((a, b) => rangDe(a) - rangDe(b) || a.localeCompare(b, 'fr'));
 
 export const cheminDuCalendrier = (cle) => `${CHEMIN_AGENDA}${cle}.ics`;
+// Les clubs les plus suivis, dans l’ordre de leur page (suivre.json).
+const LES_PLUS_SUIVIS = Object.keys(JSON.parse(readFileSync(path.join(DOSSIER_GENERATEUR, 'contenu', 'suivre.json'), 'utf8')).clubs);
+// L’adresse d’un agenda (https), à copier dans Google Agenda ou Outlook : rangée derrière « Copier l’adresse » (un dépli,
+// sans script), plutôt qu’écrite en clair sous chaque bouton (21 décembre 2026) ; dépliée, elle se sélectionne ou se
+// copie d’un appui long, et reste un lien vers le fichier.
+export const adresseACopier = (adresse, court) => `<details class="regarder-agenda__adresse"><summary>Copier l’adresse<span class="visuellement-cache"> de l’agenda : ${e(court)}</span></summary><p><a href="${adresse}">${e(adresse)}</a></p></details>`;
 export const cheminDuFichierDuMatch = (match) => `${cheminDuMatch(match)}match.ics`;
 export const ancreDuClub = (cle) => `club-${cle}`;
+// Toute la Ligue 1 : un agenda de plus, avec chaque match du championnat (agenda/ligue-1.ics). Sa clé, et son ancre sur la page.
+export const TOUTE_LA_LIGUE_1 = 'ligue-1';
+// Les feuilles de style de la page agenda/, après celles d’une page mise en scène.
+const FEUILLES_DE_L_AGENDA = ['/club.css', '/agenda.css'];
 // « webcal://baromatch.fr/agenda/psg.ics » : le lien qui ouvre l’abonnement dans Calendrier (iPhone, Mac).
 export const webcalDe = (cle) => `${adresseDe(cheminDuCalendrier(cle)).replace(/^https:/, 'webcal:')}`;
 
@@ -98,49 +113,57 @@ export const resumerLesAgendas = (donnees) => {
   };
 };
 
-// ---------- Sur la page d’un match ----------
-
-// Sous le jour et l’heure du match : « Ajouter à mon agenda » (son fichier, quand il en a un), et l’agenda de chacun de
-// ses clubs de Ligue 1 (sinon, la page agenda/). Des liens, rien qui dépende de JavaScript ; chaque club, une capsule de
-// 44 px (regarder.css), sans virgule entre elles.
-export const blocDuMatch = (match, { clubsSuivis, fichier }) => {
-  const t = TEXTES.match;
-  const clubs = [match.domicile, match.exterieur].filter((c) => clubsSuivis.has(c.cle));
-  const suite = clubs.length
-    ? `<p class="regarder-agenda__clubs">${e(t.suis)} ${clubs.map((c) => `<a href="${CHEMIN_AGENDA}#${ancreDuClub(c.cle)}">${e(c.court)}</a>`).join(' ')}</p>`
-    : `<p class="regarder-agenda__clubs"><a href="${CHEMIN_AGENDA}">${e(TEXTES.lien)}</a></p>`;
-  return `<div class="regarder-agenda">
-    ${fichier ? `<a class="regarder-agenda__bouton" href="${cheminDuFichierDuMatch(match)}" type="text/calendar">${e(t.ajouter)}</a>\n    ` : ''}${suite}
-  </div>`;
-};
-
-// Le lien vers la page agenda/, seul sous un bloc (la page d’une ville).
-export const lienVersLAgenda = () => `<p class="regarder-suite"><a href="${CHEMIN_AGENDA}">${e(TEXTES.lien)}</a></p>`;
-
 // ---------- La page agenda/ ----------
 
 const ligneDesCompetitions = (competitions) => (competitions.length > 1 && competitions[0] === LIGUE_1 && competitions.slice(1).every((c) => COUPES_D_EUROPE.has(c))
   ? TEXTES.page.coupesDEurope
   : enumerer(competitions));
 
-export const fabriquerLaPageAgenda = ({ donnees, contenu, cadre, avecPresse = false }) => {
+// La page, c’est le choix de son club. La scène : un calendrier de bureau, ouvert au jour du prochain match de Ligue 1, et un
+// bouton vers le plateau. La feuille : les clubs en disques, toute la Ligue 1 d’abord ; chacun ouvre son entrée (une ancre,
+// #club-psg, celle que donnent aussi les pages des matchs), la seule affichée (agenda.css, :target) : s’abonner, copier
+// l’adresse. Sans choix, celle de toute la Ligue 1. Aucun script ; chaque entrée est dans le HTML. Puis la marche à suivre par
+// téléphone et ce qu’il y a dedans, en plis.
+export const fabriquerLaPageAgenda = ({ donnees, contenu, cadre, avecPresse = false, images = false }) => {
   const { marque, textes } = contenu;
   const t = TEXTES.page;
+  const { maintenant } = donnees;
   const resume = resumerLesAgendas(donnees);
   const chemin = CHEMIN_AGENDA;
   const jour = resume.horizon ? jourEnLettres(resume.horizon) : null;
   const contenuDesAgendas = jour ? remplir(t.jusqua, { competitions: ligneDesCompetitions(resume.competitions), jour }) : t.sansMatch;
-  const carte = (club) => {
-    const n = resume.parClub.get(club.cle).length;
-    const aVenir = n ? remplir(n > 1 ? t.aVenirPluriel : t.aVenir, { n }) : t.aucunAVenir;
-    const adresse = adresseDe(cheminDuCalendrier(club.cle));
-    return `    <li class="regarder-carte" id="${ancreDuClub(club.cle)}">
-      <h3 class="regarder-carte__nom">${insigne(club, { taille: TAILLES.liste, fond: FOND_DES_PAGES })}${e(club.court)}</h3>
-      <p class="regarder-carte__lieu">${club.nom && club.nom !== club.court ? `${e(club.nom)} · ` : ''}${e(aVenir)}</p>
-      <p class="regarder-agenda"><a class="regarder-agenda__bouton" href="${webcalDe(club.cle)}">${e(t.sAbonner)}<span class="visuellement-cache"> : ${e(club.court)}</span></a></p>
-      <p class="regarder-agenda__adresse"><a href="${adresse}">${e(adresse)}</a></p>
-    </li>`;
-  };
+  const enCompte = (n) => (n ? remplir(n > 1 ? t.aVenirPluriel : t.aVenir, { n }) : t.aucunAVenir);
+  // Les clubs les plus suivis d’abord (ceux qui ont leur page de club, dans l’ordre de suivre.json : le PSG, l’OM, l’OL…),
+  // puis les autres, par leur nom (21 décembre 2026 : l’ordre alphabétique mettait Angers et Auxerre en tête).
+  const rang = (cle) => (LES_PLUS_SUIVIS.includes(cle) ? LES_PLUS_SUIVIS.indexOf(cle) : LES_PLUS_SUIVIS.length);
+  const clubsDansLOrdre = [...resume.clubs].sort((a, b) => rang(a.cle) - rang(b.cle));
+  const deLigue1 = donnees.matchs.filter((m) => m.competition === LIGUE_1 && !m.statut && pasFini(m, maintenant)).sort((a, b) => a.debut - b.debut || a.slug.localeCompare(b.slug));
+  const prochain = deLigue1.find((m) => m.debut > maintenant) ?? null;
+
+  const disque = (club) => insigne(club, { taille: TAILLES.liste, fond: FOND_DES_PAGES });
+  const DISQUE_DE_LA_LIGUE_1 = '<span class="toute" aria-hidden="true">L1</span>';
+  const choix = (ancre, dessin, nom, n) => `<li><a href="#${ancre}">${dessin}<b>${e(nom)}</b> <small>${e(accorder(n, 'match', 'matchs'))}</small></a></li>`;
+  const plateau = `<ul class="ecurie plateau">
+${[choix(TOUTE_LA_LIGUE_1, DISQUE_DE_LA_LIGUE_1, t.toute, deLigue1.length), ...clubsDansLOrdre.map((c) => choix(ancreDuClub(c.cle), disque(c), c.court, resume.parClub.get(c.cle).length))].join('\n')}
+</ul>`;
+  const entree = ({ ancre, classe = '', dessin, nom, lieu, cle, suite }) => `<li class="regarder-carte${classe}" id="${ancre}">
+<h3 class="regarder-carte__nom">${dessin}${e(nom)}</h3>
+<p class="regarder-carte__lieu">${e(lieu)}</p>
+<ul class="gestes">
+<li><a class="geste regarder-agenda__bouton" href="${webcalDe(cle)}"><span>${e(t.sAbonner)}<span class="visuellement-cache"> : ${e(nom)}</span> <small>${e(t.surIPhone)}</small></span></a></li>
+<li>${adresseACopier(adresseDe(cheminDuCalendrier(cle)), nom)}</li>
+<li><a class="geste" href="${suite[0]}">${e(suite[1])}</a></li>
+</ul>
+</li>`;
+  const entrees = `<ul class="regarder-cartes entrees">
+${[
+    entree({ ancre: TOUTE_LA_LIGUE_1, classe: ' entree--toute', dessin: DISQUE_DE_LA_LIGUE_1, nom: t.toute, lieu: enCompte(deLigue1.length), cle: TOUTE_LA_LIGUE_1, suite: ['/matchs/competition/ligue-1/', t.pageDeLaLigue1] }),
+    ...clubsDansLOrdre.map((c) => entree({
+      ancre: ancreDuClub(c.cle), dessin: disque(c), nom: c.court, cle: c.cle, suite: [`/matchs/club/${c.cle}/`, remplir(t.pageDuClub, { club: c.court })],
+      lieu: `${c.nom && c.nom !== c.court ? `${c.nom} · ` : ''}${enCompte(resume.parClub.get(c.cle).length)}`,
+    })),
+  ].join('\n')}
+</ul>`;
   const dedans = [
     ...(resume.competitions.length ? [remplir(t.dedans, { competitions: enumerer(resume.competitions) })] : []),
     jour ? remplir(t.horizon, { jour }) : t.sansMatch,
@@ -149,38 +172,41 @@ export const fabriquerLaPageAgenda = ({ donnees, contenu, cadre, avecPresse = fa
     t.heures,
   ];
   const etapes = [{ nom: textes.fil.accueil, chemin: '/' }, { nom: t.fil, chemin }];
+  const sansClub = !resume.clubs.length;
+  const lesMots = motsDeLaScene({
+    avant: prochain ? `<p class="scene__fait">${e(remplir(t.prochain, { match: nomDuMatch(prochain), quand: `${jourEnLettres(prochain.debut)}${prochain.heureConfirmee ? ` à ${heureDeParis(prochain.debut)}` : ', heure à confirmer'}` }))}</p>` : '',
+    phrase: t.chapeau, bouton: sansClub ? '' : t.choisir, cible: '#titre-clubs', apres: `<p class="scene__etat">${e(t.suit)}</p>`,
+  });
+  const plis = `<div class="questions">
+${t.telephones.map((tel) => `<details class="question"><summary>${e(tel.titre)}</summary><p>${e(tel.texte)}</p></details>`).join('\n')}
+<details class="question"><summary>${e(t.titreDedans)}</summary>
+${dedans.map((ligne) => `<p>${e(ligne)}</p>`).join('\n')}
+</details>
+</div>`;
   const p = {
     // Elle ne nomme aucun bar (barsNommes vide, gardé dans l’état comme pour toute page).
     type: 'agenda', cle: 'agenda', date: null, chemin, indexable: donnees.bars.length >= BARS_POUR_L_AGENDA || resume.horizon !== null, titre: t.titre, description: t.description, barsNommes: [],
+    piece: 'agenda', feuilles: FEUILLES_DE_L_AGENDA,
     jsonld: [pageWeb({ chemin, titre: t.titre, description: t.description }), filDAriane(etapes)],
-    corps: `${fil(etapes)}
-<header class="regarder-tete">
-  <h1 class="regarder-titre">${e(t.titrePage)}</h1>
-  <p class="regarder-chapeau">${e(t.chapeau)}</p>
-  <p class="regarder-chapeau">${e(t.suit)}</p>
-  <p class="regarder-chapeau">${e(contenuDesAgendas)}</p>
-</header>
-<section class="regarder-section" aria-labelledby="titre-clubs">
-  <h2 id="titre-clubs">${e(t.titreClubs)}</h2>
-${resume.clubs.length ? `  <p>${e(t.mode)}</p>
-  <ul class="regarder-cartes">
-${resume.clubs.map(carte).join('\n')}
-  </ul>` : `  <p>${e(t.sansClub)}</p>`}
-</section>
-<section class="regarder-section" aria-labelledby="titre-telephone">
-  <h2 id="titre-telephone">${e(t.titreTelephone)}</h2>
-  <ul class="regarder-etapes">
-${t.telephones.map((tel) => `    <li><strong>${e(tel.titre)}</strong> ${e(tel.texte)}</li>`).join('\n')}
-  </ul>
-</section>
-<section class="regarder-section" aria-labelledby="titre-dedans">
-  <h2 id="titre-dedans">${e(t.titreDedans)}</h2>
-${dedans.map((ligne) => `  <p>${e(ligne)}</p>`).join('\n')}
-</section>
-<p class="regarder-retour"><a href="/matchs/">${e(t.retour)}</a></p>
-${appel(marque, textes)}`,
+    corps: `${scene({ classe: 'agenda', lum: prochain ? lumiereDuMatch(prochain) : '', dedans: `${titreJustifie(t.affiche.map((ligne) => [ligne]))}
+${calendrierDeBureau(prochain)}
+${lesMots}` })}
+${feuille({
+      fil: fil(etapes),
+      pages: [
+        chapitre({ id: 'titre-clubs', titre: t.titreClubs, classe: 'chap--ouvre', intro: sansClub ? t.sansClub : contenuDesAgendas, corps: sansClub ? '' : plateau }),
+        [
+          !sansClub && `<section class="chap regarder-section chap--entree" aria-label="${e(t.titreEntree)}">\n${entrees}\n</section>`,
+          chapitre({ id: 'titre-telephone', titre: t.titreTelephone, corps: plis }),
+          marque.appli.ouverte && appel(marque, textes),
+          sommaire([['/matchs/', t.retour], !marque.appli.ouverte && ['/#attente', textes.appel.fermee.texte]]),
+        ].filter(Boolean).join('\n'),
+      ],
+    })}`,
   };
-  return { ...p, contenu: page({ cadre, marque, avecPresse, ...p }) };
+  // Son affiche (partage.mjs) : ce qu’elle propose, et le prochain match de Ligue 1 sur un sous-bock, comme une page de calendrier.
+  const { carte, image } = afficheDeLaPage(chemin, { sorte: 'agenda', prochain, maintenant }, { images, textes });
+  return { ...p, carte, ...(image ? { imageDePartage: image } : {}), contenu: page({ cadre, marque, avecPresse, ...p, image }) };
 };
 
 // ---------- Les évènements ----------
@@ -365,6 +391,20 @@ export const fabriquerLesAgendas = ({ donnees, pages, precedent = { pages: {} },
     fichiers.push({
       chemin: cheminDuCalendrier(club.cle), type: 'calendrier', cle: club.cle, indexable: false, contenu,
       memoire: { court: club.court, nom: club.nom, ...(club.parti ? { parti: club.parti } : {}) },
+    });
+  }
+  // Toute la Ligue 1 : les mêmes évènements, ceux du championnat. Sa mémoire n’a pas de club (court) : elle ne passe jamais
+  // pour celle d’un club sorti des listes.
+  if (resume.clubs.length) {
+    const duChampionnat = evenements.filter((ev) => ev.match.competition === LIGUE_1);
+    const aJouer = duChampionnat.filter((ev) => !ev.statut).map((ev) => ev.match.debut);
+    fichiers.push({
+      chemin: cheminDuCalendrier(TOUTE_LA_LIGUE_1), type: 'calendrier', cle: TOUTE_LA_LIGUE_1, indexable: false, memoire: {},
+      contenu: ecrireLeFichier([
+        ...enTete({ nom: remplir(t.nom, { club: LIGUE_1 }), description: [aJouer.length ? remplir(t.descriptionLigue1, { jour: jourEnLettres(Math.max(...aJouer)) }) : TEXTES.page.sansMatch, t.reporteOuAnnule, adresseDeLaPage].join(' ') }),
+        ...duChampionnat.flatMap((ev) => ev.lignes),
+        'END:VCALENDAR',
+      ]),
     });
   }
   for (const ev of evenements.filter((x) => x.fichier)) {

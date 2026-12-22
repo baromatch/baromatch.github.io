@@ -14,14 +14,30 @@ import { sansInsignes } from './outils/insignes.mjs';
 import { CAPTURE, MAINTENANT_DE_LA_CAPTURE, MAINTENANT_DU_SCENARIO, SCENARIO, contenuDuScenario } from './outils/site-genere.mjs';
 import { chargerLeContenu } from '../generateur/contenu.mjs';
 import { texteVisible } from '../generateur/controle.mjs';
+import { rangerLesClubs } from '../generateur/disque.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
-import { CHEMIN_DU_GUIDE, TEXTES_SUIVRE, cheminDeLaCompetition, cheminDuClub } from '../generateur/suivre.mjs';
+import { CHEMIN_DU_GUIDE, TEXTES_SUIVRE, cheminDeLaCompetition, cheminDuClub, momentDesMatchs } from '../generateur/suivre.mjs';
 
 const CLUBS = Object.keys(TEXTES_SUIVRE.clubs);
 const COMPETITIONS = Object.values(TEXTES_SUIVRE.competitions).map((c) => c.cle);
 const CHEMINS = [...CLUBS.map(cheminDuClub), ...COMPETITIONS.map(cheminDeLaCompetition)];
-// La typographie des pages : une espace insécable avant « : » (gabarits.mjs, insecables).
-const fine = (texte) => texte.replace(/ ([?!:;»])/g, '\u00A0$1');
+// Un morceau de page, tel qu’il se lit : sans ses balises.
+const lu = (html) => texteVisible(`<body>${html}`).replace(/\u00A0/g, ' ');
+// Le titre de la page, tel qu’il se lit : ses lignes (generateur/titre.mjs) font une phrase.
+const h1De = (p) => lu(p.contenu.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1]);
+// Un chapitre de la feuille, par l’identifiant de son titre.
+const chapitre = (p, id) => p.contenu.match(new RegExp(`<section class="chap[^"]*" aria-labelledby="${id}">[\\s\\S]*?</section>`))?.[0];
+// Le nom d’un match, tel qu’il se lit : dans sa ligne, ou sur son affiche (un nom de chaque côté, sur une ou deux lignes).
+const nomDuMatch = (html) => {
+  const ligne = html.match(/<span class="regarder-matchs__nom">([\s\S]*?)<\/span>/);
+  if (ligne) return lu(ligne[1]);
+  const [, domicile, exterieur] = html.match(/<span class="nom nom--a [^"]*">([\s\S]*?)<\/span><span class="visuellement-cache"> – <\/span><span class="nom nom--b [^"]*">([\s\S]*?)<\/span><\/span><\/span>/);
+  return `${lu(domicile)} – ${lu(exterieur)}`;
+};
+// Les matchs que la page montre, dans son ordre : une ligne du programme (un club, et les jours suivants d’une compétition) ou une
+// affiche (la journée qui vient d’une compétition) ; leur nom, l’adresse de leur page, et leur HTML.
+const lignesDe = (p) => ['titre-matchs', 'titre-jours'].flatMap((id) => [...(chapitre(p, id) ?? '').matchAll(/<li[^>]*>(<(?:a|span) class="(?:rang|affiches__match)[^"]* regarder-matchs__match"(?: href="([^"]+)")?>[\s\S]*?)<\/li>/g)])
+  .map((m) => ({ nom: nomDuMatch(m[1]), url: m[2] ?? null, html: m[0], affiche: m[1].includes('class="affiches__match') }));
 const robotsDe = (p) => p.contenu.match(/<meta name="robots" content="([^"]*)">/)[1];
 const corps = (p) => texteVisible(`<body>${p.contenu.split('<main')[1].split('</main>')[0]}`);
 const blocs = (p) => [...p.contenu.matchAll(/<script type="application\/ld\+json">([^<]*)<\/script>/g)].flatMap((m) => JSON.parse(m[1])['@graph']);
@@ -54,24 +70,53 @@ test('un club avec des matchs à venir et de vrais bars : indexable, ses matchs 
   expect(psg.indexable).toBe(true);
   expect(robotsDe(psg)).toBe('max-image-preview:large');
   // Un vrai bar de Paris diffuse ses matchs : « à Paris ».
-  expect(psg.titre).toBe('Où regarder les matchs du PSG à Paris — Baromatch');
-  expect(psg.contenu).toContain('<h1 class="regarder-titre">Où regarder les matchs du PSG à Paris</h1>');
+  expect(psg.titre).toBe('Où regarder les matchs du PSG dans un bar à Paris');
+  expect(h1De(psg)).toBe('Où regarder les matchs du PSG à Paris');
   expect(psg.description).toBe('4 matchs du PSG au programme, à l’heure de Paris, et 3 bars qui en diffusent sur Baromatch. Le prochain : PSG – Barça, samedi 24 octobre à 21:00.');
-  expect(sansInsignes(psg.contenu)).toContain('<a class="regarder-matchs__match" href="/matchs/psg-ol-2026-10-25/">PSG – OL</a>');
-  // L’heure (21:00) est dite par les volets du tableau ; dans la phrase, elle reste pour les lecteurs d’écran, invisible.
-  expect(psg.contenu).toContain(fine('Le prochain : Paris Saint-Germain\u00a0– FC Barcelona, samedi 24 octobre<span class="visuellement-cache"> à 21:00</span>, Ligue des champions, à domicile.'));
+  expect(lignesDe(psg)).toContainEqual(expect.objectContaining({ nom: 'PSG – OL', url: '/matchs/psg-ol-2026-10-25/' }));
+  // La scène dit le prochain match en trois lignes : qui, quand, où ; puis combien de bars l’annoncent, vers eux.
+  const scene = lu(psg.contenu.match(/<section class="scene scene--club">[\s\S]*?<\/section>/)[0]);
+  expect(scene).toContain('Le prochain : PSG – Barça Samedi 24 octobre à 21:00 À domicile, en Ligue des champions');
+  expect(psg.contenu).toMatch(/<p class="scene__fait"><a href="#titre-bars">\d+ bars? annonc(?:e|ent) ce match<\/a><\/p>/);
+  expect(psg.contenu).toContain('id="titre-bars"');
   // Les vrais bars publiés seulement, et jamais leur offre (loi Evin) : leur nom, leur adresse, leur prochain match.
   expect(psg.contenu).toContain('<a href="/bar/le-zinc-des-amis-paris-11/">Le Zinc des Amis</a>');
   expect(psg.barsNommes.sort()).toEqual(['b-comptoir', 'b-gones', 'b-zinc']);
   expect(psg.contenu).not.toMatch(/regarder-offre|démo|Rivoli/i);
   expect(psg.contenu).toContain('href="webcal://baromatch.fr/agenda/psg.ics"');
-  expect(psg.contenu).toContain('<a href="/regarder-le-match/paris/">Où regarder le match à Paris</a>');
+  expect(psg.contenu).toMatch(/<a href="\/regarder-le-match\/paris\/"><small>[^<]+<\/small> Où regarder le match à Paris<\/a>/);
   expect(psg.contenu).toContain(`<a href="${CHEMIN_DU_GUIDE}">`);
   const types = blocs(psg).map((n) => n['@type']);
   expect(types).toEqual(['CollectionPage', 'BreadcrumbList', 'ItemList', 'ItemList']);
   expect(blocs(psg)[0].about).toEqual({ '@type': 'SportsTeam', name: 'Paris Saint-Germain', sport: 'Football' });
   // Aucun Event sur ces pages : les soirées sont décrites sur les pages des matchs et des bars.
   expect(psg.contenu).not.toContain('"Event"');
+});
+
+// Les données structurées d’une page de club ou de compétition listent chaque match que la page montre, dans son ordre,
+// avec l’adresse de sa page quand il en a une (21 décembre 2026 : seulement ceux qui avaient leur page).
+test('les données structurées listent chaque match que la page montre, dans son ordre', () => {
+  let vus = 0;
+  for (const site of [scenario, capture]) {
+    for (const p of site.pages.filter((q) => /^\/matchs\/(?:club|competition)\/[^/]+\/$/.test(q.chemin))) {
+      const lignes = lignesDe(p);
+      expect(lignes.length, p.chemin).toBe((`${chapitre(p, 'titre-matchs')}${chapitre(p, 'titre-jours') ?? ''}`.match(/<li\b/g) ?? []).length);
+      const listes = blocs(p).filter((n) => n['@type'] === 'ItemList' && n.name.startsWith('Les prochains matchs'));
+      if (!lignes.length) { expect(listes, p.chemin).toEqual([]); continue; }
+      expect(listes, p.chemin).toHaveLength(1);
+      const [liste] = listes;
+      expect(liste.numberOfItems, p.chemin).toBe(lignes.length);
+      expect(liste.itemListElement.map((i) => i.position), p.chemin).toEqual(lignes.map((_, i) => i + 1));
+      expect(liste.itemListElement.map((i) => i.name), p.chemin).toEqual(lignes.map((l) => l.nom));
+      expect(liste.itemListElement.map((i) => i.url ?? null), p.chemin).toEqual(lignes.map((l) => (l.url ? `https://baromatch.fr${l.url}` : null)));
+      vus += lignes.length;
+    }
+  }
+  expect(vus).toBeGreaterThan(40);
+  // Le PSG de la copie enregistrée : six matchs montrés, six dans la liste (un seul avait sa page).
+  const psg = blocs(pageDe(capture, '/matchs/club/psg/')).find((n) => n['@type'] === 'ItemList' && n.name.startsWith('Les prochains matchs'));
+  expect(psg.numberOfItems).toBeGreaterThan(1);
+  expect(psg.itemListElement.filter((i) => !i.url).length).toBeGreaterThan(0);
 });
 
 test('sans match à venir : la page reste, en noindex, et le dit', () => {
@@ -86,26 +131,40 @@ test('sans match à venir : la page reste, en noindex, et le dit', () => {
   const lille = pageDe(scenario, '/matchs/club/lille/');
   expect(lille.indexable).toBe(false);
   expect(robotsDe(lille)).toBe('noindex');
-  expect(lille.titre).toBe('Matchs de Lille : quand les regarder — Baromatch');
+  expect(lille.titre).toBe('Prochain match de Lille : date, heure et calendrier');
 });
 
 test('aujourd’hui, sans aucun bar publié : indexable avec des matchs à venir, sans rien promettre, titre compris', () => {
   for (const chemin of CHEMINS) {
     const p = pageDe(capture, chemin);
     expect(p.indexable, chemin).toBe(true);
-    // Ni bar, ni « où » : « Matchs du PSG : quand les regarder », « Ligue 1 : quand regarder les matchs ».
-    expect(`${p.titre} · ${p.contenu.match(/<h1[^>]*>([^<]*)/)[1]}`, chemin).not.toMatch(/(?<!\p{L})bars?(?!\p{L})|diffus|(?<!\p{L})où(?!\p{L})/iu);
-    // La page le dit une fois, juste sous sa tête, avant ses matchs : « Pas encore de bar sur Baromatch », ce que la
-    // page attend, l’appel des fans et une ligne pour les bars. Aucune ligne de match ne le répète, et la section des
-    // bars n’est pas là.
-    // L’appel a sa phrase : la page n’en a pas d’autre.
-    expect(corps(p), chemin).toContain('Pas encore de bar sur Baromatch Baromatch cherche ses premiers bars à Paris. Dès qu’un bar annonce un match, il s’affiche ici. L’appli arrive bientôt : préviens-moi L’appli tourne déjà en test sur iPhone et Android, et arrive bientôt sur l’App Store et Google Play. Laisse ton adresse : on te prévient le jour où elle y est. Tu tiens un bar ? Proposer mon bar');
-    expect(p.contenu, chemin).toMatch(/<\/header>\n<section class="regarder-section regarder-premiers" aria-labelledby="titre-premiers">[\s\S]*?<\/section>\n<section class="regarder-section" aria-labelledby="titre-matchs">/);
-    expect(corps(p).match(/Pas encore de bar/g), chemin).toHaveLength(1);
+    // Ni bar, ni « où » : « Prochain match du PSG : date, heure et calendrier », « Ligue 1 ce week-end : programme et
+    // horaires » ; en grand sur la page, « Le prochain match du PSG », « Les matchs de la Ligue 1 ».
+    expect(`${p.titre} · ${h1De(p)}`, chemin).not.toMatch(/(?<!\p{L})bars?(?!\p{L})|diffus|(?<!\p{L})où(?!\p{L})/iu);
+    const club = chemin.startsWith('/matchs/club/');
+    // Le premier écran dit la vérité à côté du bouton : aucun bar n’annonce encore ce match ; le bouton prend l’adresse sur
+    // la page même (22 décembre 2026 : le lien menait à l’accueil, et le fan perdait son club).
+    const scene = p.contenu.match(/<section class="scene [\s\S]*?<\/section>/)[0];
+    const [joue] = lignesDe(p);
+    expect(lu(scene).includes('Pas encore de bar pour ce match.'), chemin).toBe(Boolean(joue));
+    expect(scene, chemin).toContain('<a class="scene__bouton" href="#attente">Me prévenir</a>');
+    expect(p.contenu.match(/class="scene__bouton"/g), chemin).toHaveLength(1);
+    // Puis la page le dit une fois, après ses matchs, et prend l’adresse du fan : « Pas encore de bar sur Baromatch », ce que la
+    // page attend, le formulaire et une ligne pour les bars. Aucune ligne de match ne le répète, et la section des bars n’est
+    // pas là.
+    expect(corps(p).match(/Pas encore de bar/g), chemin).toHaveLength(joue ? 2 : 1);
+    const premiers = chapitre(p, 'titre-premiers');
+    const de = club ? TEXTES_SUIVRE.clubs[chemin.split('/')[3]].de : `de ${Object.values(TEXTES_SUIVRE.competitions).find((c) => cheminDeLaCompetition(c.cle) === chemin).nom}`;
+    expect(lu(premiers), chemin).toContain(`Pas encore de bar sur Baromatch Baromatch cherche ses premiers bars à Paris. Dès qu’un bar annonce un match ${de}, il s’affiche ici.`);
+    expect(p.contenu.match(/\bid="attente"/g), chemin).toHaveLength(1);
+    expect(p.contenu.match(/<form\b/g), chemin).toHaveLength(1);
+    expect(p.contenu, chemin).toMatch(/<section class="chap[^"]*regarder-premiers" aria-labelledby="titre-premiers">/);
+    expect(p.contenu.indexOf('id="titre-matchs"'), chemin).toBeLessThan(p.contenu.indexOf('id="titre-premiers"'));
+    expect(p.contenu, chemin).toMatch(/<a href="\/pour-les-bars\.html#proposer"><small>Tu tiens un bar[^<]*<\/small> Proposer mon bar<\/a>/);
     expect(p.contenu, chemin).not.toContain('id="titre-bars"');
-    // La description ne compte aucun bar, le chapeau ne promet pas de bars.
+    // La description ne compte aucun bar, la ligne sous le titre des matchs ne promet pas de bars.
     expect(p.description, chemin).not.toMatch(/\d+ bars? qui/);
-    expect(p.contenu.match(/<p class="regarder-chapeau">([^<]*)/)[1], chemin).not.toMatch(/bars/);
+    expect(chapitre(p, 'titre-matchs').match(/<p class="chap__intro">([^<]*)/)[1], chemin).not.toMatch(/bars/);
     // Les liens vers les pages des compétitions ne disent pas « et où les voir » non plus.
     expect(p.contenu, chemin).not.toContain('où les voir');
     expect(p.barsNommes, chemin).toEqual([]);
@@ -128,7 +187,7 @@ test('des titres, des descriptions et des h1 tous différents, aux bonnes longue
   for (const site of [scenario, capture]) {
     const pages = CHEMINS.map((c) => pageDe(site, c));
     for (const cle of ['titre', 'description']) expect(new Set(pages.map((p) => p[cle])).size, cle).toBe(pages.length);
-    expect(new Set(pages.map((p) => p.contenu.match(/<h1[^>]*>([^<]*)/)[1])).size).toBe(pages.length);
+    expect(new Set(pages.map(h1De)).size).toBe(pages.length);
     for (const p of pages) {
       expect(p.titre.length, p.chemin).toBeLessThanOrEqual(60);
       expect(p.description.length, p.chemin).toBeGreaterThanOrEqual(70);
@@ -153,10 +212,40 @@ test('des titres, des descriptions et des h1 tous différents, aux bonnes longue
   }
 });
 
+test('le titre d’une compétition dit « ce week-end » seulement quand c’est vrai, « cette semaine » un mardi d’Europe', () => {
+  const le = (iso) => ({ debut: Date.parse(iso) });
+  // Le lundi 21 décembre 2026, 16:30 à Paris.
+  const lundi = Date.parse('2026-12-21T15:30:00Z');
+  // Le samedi 26 et le dimanche 27 : ce week-end. Le vendredi soir l’ouvre.
+  expect(momentDesMatchs([le('2026-12-26T12:30:00Z'), le('2026-12-27T19:00:00Z')], lundi)).toBe('weekEnd');
+  expect(momentDesMatchs([le('2026-12-25T19:45:00Z'), le('2026-12-26T19:45:00Z')], lundi)).toBe('weekEnd');
+  // Un mardi et un mercredi, ou un mardi et un seul match le dimanche : cette semaine, pas « ce week-end ».
+  expect(momentDesMatchs([le('2026-12-22T20:00:00Z'), le('2026-12-23T20:00:00Z'), le('2027-01-02T16:00:00Z')], lundi)).toBe('semaine');
+  expect(momentDesMatchs([le('2026-12-22T20:00:00Z'), le('2026-12-27T19:00:00Z')], lundi)).toBe('semaine');
+  // La trêve : le prochain week-end de match est en janvier.
+  expect(momentDesMatchs([le('2027-01-02T16:00:00Z'), le('2027-01-03T19:45:00Z')], lundi)).toBe('prochains');
+  expect(momentDesMatchs([], lundi)).toBe('prochains');
+  // Le jour se lit à Paris : le lundi 21 à 00:30 à Paris (dimanche 23:30 en UTC), la semaine est celle du lundi.
+  expect(momentDesMatchs([le('2026-12-26T12:30:00Z'), le('2026-12-27T19:00:00Z')], Date.parse('2026-12-20T23:30:00Z'))).toBe('weekEnd');
+  // Le dimanche 27 à 23:30 à Paris : un match à 23:45, le suivant lundi ; un seul ce week-end.
+  expect(momentDesMatchs([le('2026-12-27T22:45:00Z'), le('2026-12-28T20:00:00Z')], Date.parse('2026-12-27T22:30:00Z'))).toBe('prochains');
+});
+
 test('aujourd’hui, sans aucun bar publié : les titres des clubs et des compétitions, et les liens des pages des matchs', () => {
-  expect(pageDe(capture, '/matchs/club/psg/').titre).toBe('Matchs du PSG : quand les regarder — Baromatch');
-  expect(pageDe(capture, '/matchs/club/om/').contenu).toContain(fine('<h1 class="regarder-titre">Matchs de l’OM : quand les regarder</h1>'));
-  expect(pageDe(capture, '/matchs/competition/ligue-1/').titre).toBe('Ligue 1 : quand regarder les matchs — Baromatch');
+  expect(pageDe(capture, '/matchs/club/psg/').titre).toBe('Prochain match du PSG : date, heure et calendrier');
+  // La description commence par la réponse, et ne promet l’agenda qu’à un club qui a le sien (la Ligue 1).
+  expect(pageDe(capture, '/matchs/club/psg/').description).toBe('Le prochain match du PSG : Strasbourg – PSG, samedi 17 octobre à 17:15. Puis ses 5 matchs suivants, à l’heure de Paris, et son agenda pour ton téléphone.');
+  expect(pageDe(capture, '/matchs/club/arsenal/').description).not.toContain('agenda');
+  // En grand sur la page, le même fait en quatre mots ; l’heure de Paris est dite au-dessus de la liste.
+  expect(h1De(pageDe(capture, '/matchs/club/om/'))).toBe('Le prochain match de l’OM');
+  expect(lu(chapitre(pageDe(capture, '/matchs/club/om/'), 'titre-matchs'))).toMatch(/\d+ matchs à venir\. Toutes les heures sont celles de Paris\./);
+  // Son nom entier, une fois, au-dessus de la liste : « Olympique de Marseille : 6 matchs à venir. »
+  expect(lu(chapitre(pageDe(capture, '/matchs/club/om/'), 'titre-matchs'))).toMatch(/Olympique de Marseille : \d+ matchs à venir\. Toutes les heures sont celles de Paris\./);
+  // Hors de la liste, un club avec un match à venir dit la même chose.
+  expect(pageDe(capture, '/matchs/club/arsenal/').titre).toBe('Prochain match d’Arsenal : date, heure et calendrier');
+  // Le jeudi 15 octobre au soir, la Ligue 1 joue ce week-end ; la Ligue des champions, la semaine d’après seulement.
+  expect(pageDe(capture, '/matchs/competition/ligue-1/').titre).toBe('Ligue 1 ce week-end : programme et horaires — Baromatch');
+  expect(h1De(pageDe(capture, '/matchs/competition/ligue-1/'))).toBe('Les matchs de la Ligue 1');
   const match = pageDe(capture, '/matchs/psg-barca-2026-10-20/');
   expect(match.contenu).toContain('<a href="/matchs/club/psg/">Les matchs du PSG</a>');
   expect(match.contenu).toContain('<a href="/matchs/competition/ligue-des-champions/">Les matchs de la Ligue des champions</a>');
@@ -173,6 +262,92 @@ test('le maillage : la semaine et chaque page de match y mènent, le guide aussi
   const guide = readFileSync(path.join(racine, CHEMIN_DU_GUIDE.slice(1)), 'utf8');
   for (const chemin of CHEMINS) expect(guide, chemin).toContain(`href="${chemin}"`);
   const competition = pageDe(scenario, '/matchs/competition/ligue-1/');
-  expect(competition.contenu).toContain('<a class="regarder-matchs__match" href="/matchs/club/psg/">PSG</a> <span class="regarder-matchs__infos">3 matchs à venir en Ligue 1</span>');
-  expect(competition.contenu).toContain(fine('Les coups d’envoi de ces matchs, à l’heure de Paris :'));
+  // Ses clubs, en disques, chacun vers sa page : sur la table, et rangés sur la feuille avec le nombre de leurs matchs.
+  const clubs = chapitre(competition, 'titre-clubs');
+  expect(sansInsignes(clubs)).toContain('<li><a href="/matchs/club/psg/"><b>PSG</b> <small>3 matchs</small></a></li>');
+  expect(clubs).toMatch(/<a href="\/matchs\/club\/psg\/"><svg class="insigne" /);
+  expect(competition.contenu.match(/<ul class="etal__clubs"[\s\S]*?<\/ul>/)[0]).toMatch(/<a class="jeton" href="\/matchs\/club\/psg\/"><svg class="insigne" /);
+  // Les matchs sont groupés par jour : un titre par jour, son chiffre en grand, sans « Ligue 1 » sur chacun ; aucune phrase ne redit
+  // les heures.
+  const jours = [...`${chapitre(competition, 'titre-matchs')}${chapitre(competition, 'titre-jours') ?? ''}`.matchAll(/<h3 class="regarder-jour date">([\s\S]*?)<\/h3>/g)].map((m) => lu(m[1]));
+  expect(jours.length).toBeGreaterThan(1);
+  for (const jour of jours) expect(jour).toMatch(/^[A-Z][a-z]+ \d+(?: er)? \p{L}+$/u);
+  for (const { html } of lignesDe(competition)) expect(lu(html)).not.toContain('Ligue 1');
+  for (const p of [competition, pageDe(scenario, '/matchs/club/psg/')]) expect(p.contenu, p.chemin).not.toContain('Les coups d’envoi de ces matchs');
+});
+
+test('la journée qui vient d’une compétition est un mur d’affiches, une par match, chacune vers la page du sien ; les jours suivants, des plis', () => {
+  const page = pageDe(capture, '/matchs/competition/ligue-1/');
+  const lignes = lignesDe(page);
+  const affiches = lignes.filter((l) => l.affiche);
+  // Toute la première journée (neuf matchs, du vendredi au dimanche), dans l’ordre des coups d’envoi, avant la première ligne ; puis
+  // les plis.
+  expect(affiches.length).toBe(9);
+  expect(lignes.findIndex((l) => !l.affiche)).toBe(affiches.length);
+  expect(chapitre(page, 'titre-jours')).toMatch(/<h2 id="titre-jours">Les jours suivants<\/h2>\n<details class="pli">/);
+  expect(chapitre(page, 'titre-matchs')).not.toContain('<details');
+  // Fermé, un pli montre qui joue : les deux disques de chacun de ses matchs, muets pour un lecteur d’écran (leurs noms sont dedans).
+  const plis = chapitre(page, 'titre-jours').split('<details class="pli">').slice(1);
+  expect(plis.length).toBeGreaterThan(1);
+  for (const pli of plis) {
+    const [, resume, lignesDuPli] = pli.match(/^<summary>([\s\S]*?)<\/summary>([\s\S]*)$/);
+    const nombre = Number(lu(resume).match(/ (\d+) matchs?$/)[1]);
+    expect(resume.match(/<span class="pli__qui" aria-hidden="true">([\s\S]*)<\/span>$/)[1].match(/<svg class="insignes"/g), lu(resume)).toHaveLength(nombre);
+    expect(lignesDuPli.match(/regarder-matchs__match/g), lu(resume)).toHaveLength(nombre);
+  }
+  for (const { html, nom, url } of affiches) {
+    // L’heure se lit pour un lecteur d’écran, avant les deux noms, une fois ; l’affiche elle-même la dessine.
+    expect(lu(html), nom).toMatch(new RegExp(`^(?:\\d\\d:\\d\\d|heure à confirmer) ${nom}(?: \\d+ bars?)?$`));
+    expect(html, nom).toMatch(/<span class="tirage" aria-hidden="true">/);
+    if (url) expect(capture.pages.some((p) => p.chemin === url), url).toBe(true);
+  }
+  expect(affiches.some((l) => l.url)).toBe(true);
+  // La feuille des affiches et leurs trames : une fois.
+  expect(page.contenu.match(/<link rel="stylesheet" href="\/deux-encres\.css">/g)).toHaveLength(1);
+  // Avec de vrais bars : leur nombre sous l’affiche ; un match sans bar ne le répète pas (la page le dit une fois).
+  const avecBars = lignesDe(pageDe(scenario, '/matchs/competition/ligue-1/')).filter((l) => l.affiche);
+  expect(avecBars.map((l) => lu(l.html)).some((t) => /\d+ bars?$/.test(t))).toBe(true);
+  for (const l of avecBars) expect(lu(l.html)).not.toContain('Pas encore de bar');
+});
+
+// Le samedi 17 octobre à 19:00, la journée est entamée : un match joué la veille, un commencé à 17:15, sept à venir. Le mur garde ce qu’il
+// en reste, et ne va pas chercher un match de la semaine d’après.
+test('au milieu d’une journée, le mur s’arrête au week-end ; ce qui se joue est au-dessus, ce qui est joué n’y est plus', async () => {
+  const samedi = await construireEnMemoire({ source: `capture:${CAPTURE}`, maintenant: Date.parse('2026-10-17T17:00:00Z'), racine, contenu: chargerLeContenu(racine) });
+  const page = pageDe(samedi, '/matchs/competition/ligue-1/');
+  const lAvantVeille = lignesDe(pageDe(capture, '/matchs/competition/ligue-1/')).filter((l) => l.affiche).map((l) => l.nom);
+  expect(lAvantVeille.slice(0, 2)).toEqual(['Le Mans – Toulouse', 'Strasbourg – PSG']);
+  const jours = [...chapitre(page, 'titre-matchs').matchAll(/<h3 class="regarder-jour date">([\s\S]*?)<\/h3>/g)].map((m) => lu(m[1]));
+  expect(jours).toEqual(['Samedi 17 octobre', 'Dimanche 18 octobre']);
+  expect(lignesDe(page).filter((l) => l.affiche).map((l) => l.nom)).toEqual(lAvantVeille.slice(2));
+  const commences = chapitre(page, 'titre-commence');
+  expect(lu(commences)).toBe('Déjà commencé Samedi 17 octobre 17:15 Strasbourg – PSG Commencé à 17:15');
+  expect(commences.match(/belle--eclipse/g)).toHaveLength(1);
+  expect(lu(chapitre(page, 'titre-matchs'))).not.toContain('Commencé');
+  expect(corps(page)).not.toContain('Le Mans – Toulouse');
+});
+
+test('la table d’une compétition : l’affiche au milieu, chaque club une fois autour, ceux du match à ses côtés, de deux à trente-six clubs', () => {
+  for (let n = 2; n <= 40; n += 1) {
+    const { c, h, rangs, premier, depart } = rangerLesClubs(n);
+    const l = { 4: 2, 6: 2, 7: 3, 9: 3 }[c];
+    // Assez de places, et jamais un rang vide : le rang du fond a au moins un disque, au milieu de la table.
+    expect(rangs * c - l * h, `${n} clubs`).toBeGreaterThanOrEqual(n);
+    if (rangs > h) {
+      expect(premier, `${n} clubs`).toBe(n - (c - l) * h - (rangs - h - 1) * c);
+      expect(premier, `${n} clubs`).toBeGreaterThan(0);
+      expect(premier, `${n} clubs`).toBeLessThanOrEqual(c);
+      expect(2 * (depart - 1) + 2 * premier, `${n} clubs : le rang du fond est centré`).toBe(2 * c);
+    }
+  }
+  // Les dix-huit clubs de la Ligue 1 font une couronne pleine : quatre rangs, aucune place vide.
+  expect(rangerLesClubs(18)).toMatchObject({ c: 6, h: 3, rangs: 4, premier: 6, depart: 1 });
+  const page = pageDe(capture, '/matchs/competition/ligue-1/');
+  const table = page.contenu.match(/<ul class="etal__clubs"[\s\S]*?<\/ul>/)[0];
+  const jetons = [...table.matchAll(/<li(?: class="([^"]*)")?><a class="jeton" href="\/matchs\/club\/([a-z0-9-]+)\/">([\s\S]*?)<\/a><\/li>/g)].map((m) => ({ place: m[1] ?? '', cle: m[2] }));
+  expect(jetons).toHaveLength(table.match(/<li\b/g).length);
+  expect(new Set(jetons.map((x) => x.cle)).size).toBe(jetons.length);
+  const [premierMatch] = lignesDe(page);
+  expect(jetons.slice(0, 2).map((x) => x.place)).toEqual(['etal__a', 'etal__b']);
+  expect(nomDuMatch(page.contenu.match(/<div class="etal__envoi[\s\S]*?<\/div>/)[0])).toBe(premierMatch.nom);
 });

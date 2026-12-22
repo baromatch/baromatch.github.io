@@ -1,0 +1,135 @@
+// « Ta soirée, heure par heure » : ce que le récit de l’accueil fait avec un script. Il arrive après le premier
+// affichage, avec sa feuille (accueil-nuit.js) : sans lui, le récit est entier et fixe. Rien ne bouge seul : la ville
+// suit le défilement ; le film joue une fois, muet, et a son bouton.
+const $ = (s, d = document) => d.querySelector(s);
+const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const econome = Boolean(navigator.connection && navigator.connection.saveData);
+const soiree = $('[data-soiree]');
+
+// Vivant (accueil-nuit.js l’a posé avec la feuille, jamais en mouvement réduit) : le plan épinglé derrière le récit, éteint à 18:42,
+// s’allume au défilement, puis le bar de 21:00 prend sa place : la feuille s’en charge. Un navigateur qui ne lie pas une animation au
+// défilement : le script éteint et rallume, aux mêmes seuils.
+if (soiree.classList.contains('est-vivante') && !CSS.supports('animation-timeline: view()')) {
+  const large = matchMedia('(min-width: 900px) and (min-aspect-ratio: 1/1)').matches;
+  const seuils = (large ? [15, 18, 19.5, 21, 22.5, 24, 25.5, 27, 28.5, 36, 59, 83] : [15.5, 17, 18.2, 19.4, 20.6, 21.8, 23, 24.2, 25.4, 41, 62, 85]).map((s) => s / 100);
+  const lampes = seuils.map((s, k) => soiree.querySelectorAll(`.k${k}`));
+  const salle = $('.salle', soiree);
+  // --d de la feuille : ce que 21:00 ajoute au défilement.
+  const ajout = () => salle.offsetHeight - (large ? 780 : 1002);
+  let trame = 0;
+  const avancer = () => {
+    trame = 0;
+    const r = soiree.getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight - ajout())));
+    lampes.forEach((liste, k) => liste.forEach((l) => l.classList.toggle('eteint', p < seuils[k])));
+    salle.classList.toggle('eteint', salle.getBoundingClientRect().top > 0);
+  };
+  addEventListener('scroll', () => { trame ||= requestAnimationFrame(avancer); }, { passive: true });
+  avancer();
+}
+
+// Les écrans de l’appli (sans script, leur copie dans <noscript>) : chacun vient s’il est à l’écran ; et, dès que la page
+// défile, un peu avant son heure. Qui ne défile pas ne les télécharge pas.
+const guetter = (marge) => {
+  const vue = new IntersectionObserver((vus) => vus.forEach((v) => {
+    if (!v.isIntersecting) return;
+    vue.unobserve(v.target);
+    v.target.querySelectorAll('img[data-src]:not([src])').forEach((i) => { i.srcset = i.dataset.srcset || ''; i.src = i.dataset.src; });
+  }), { rootMargin: marge });
+  soiree.querySelectorAll('.telephone__ecran').forEach((e) => vue.observe(e));
+};
+const approcher = () => { soiree.classList.add('est-proche'); guetter('60% 0px'); };
+guetter('0px');
+// L’intérieur du bar (21:00) part dès 20:15 : il est là quand la ville s’efface, même pour qui défile vite.
+const bientot = new IntersectionObserver((vus) => { if (vus.some((v) => v.isIntersecting)) { bientot.disconnect(); $('.salle img', soiree).loading = 'eager'; } }, { rootMargin: '50% 0px' });
+bientot.observe($('[data-place]', soiree));
+if (scrollY > 0) approcher(); else addEventListener('scroll', approcher, { once: true, passive: true });
+
+// 20:15, ta place : tenir le bouton 1,4 s la garde, au doigt, à la souris, à la barre d’espace ou à Entrée ; un appui bref aussi (au
+// lecteur d’écran et en mouvement réduit, un appui). Ton pass, dans la pénombre, s’allume. Un exemple : rien n’est réservé.
+const place = $('[data-place]');
+if (place) {
+  const bouton = $('[data-tenir]', place);
+  const mot = $('[data-tenir-mot]', place);
+  const dit = $('[data-tenir-dit]', place);
+  const suite = $('[data-suite]', place);
+  if (calme) { mot.textContent = 'Garder ma place'; dit.textContent = 'Un appui suffit.'; }
+  let tenue = 0;
+  const gardee = () => place.classList.contains('est-gardee');
+  const garder = () => {
+    if (gardee()) return;
+    clearTimeout(tenue);
+    // « Place gardée » est plus court : le bouton garde sa taille, rien ne remonte sous la main.
+    bouton.style.minHeight = `${bouton.offsetHeight}px`;
+    bouton.style.minWidth = `${bouton.offsetWidth}px`;
+    bouton.classList.remove('se-remplit');
+    bouton.classList.add('plein');
+    bouton.setAttribute('aria-disabled', 'true');
+    place.classList.add('est-gardee');
+    mot.textContent = 'Place gardée';
+    dit.textContent = 'Voici ton pass. Rien n’est réservé.';
+    suite.hidden = false;
+    if (navigator.vibrate) navigator.vibrate([14, 40, 26]);
+  };
+  const tenir = () => {
+    if (calme || gardee()) return;
+    bouton.classList.add('se-remplit');
+    clearTimeout(tenue);
+    tenue = setTimeout(garder, 1400);
+  };
+  const lacher = () => { clearTimeout(tenue); bouton.classList.remove('se-remplit'); };
+  bouton.addEventListener('pointerdown', (e) => { if (!(e.button > 0)) tenir(); });
+  // Relâché avant, ou le doigt sorti du bouton : le geste s’annule (un appui bref garde quand même la place, par le clic).
+  ['pointerup', 'pointerleave', 'pointercancel', 'lostpointercapture', 'blur'].forEach((n) => bouton.addEventListener(n, lacher));
+  // Au clavier, le même geste : la touche tenue remplit le bouton ; relâchée avant, elle garde aussi la place, comme un appui.
+  const touche = (e) => e.key === ' ' || e.key === 'Enter';
+  bouton.addEventListener('keydown', (e) => { if (!touche(e) || gardee()) return; e.preventDefault(); if (!e.repeat) { if (calme) garder(); else tenir(); } });
+  bouton.addEventListener('keyup', (e) => { if (!touche(e)) return; e.preventDefault(); if (bouton.classList.contains('se-remplit')) { lacher(); garder(); } });
+  bouton.addEventListener('click', garder);
+  bouton.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+
+// Le film « L’album » : il vient quand il approche (à un écran), joue une fois, muet, quand son image et son bouton sont à l’écran, et
+// ne boucle pas ; sorti de l’écran, il s’arrête. Son bouton, sous son coin : « Pause », « Lecture », puis « Rejouer » à la fin. En
+// mouvement réduit ou en économie de données, son image fixe reste, et il ne joue que sur un toucher.
+const film = $('[data-film]');
+if (film) {
+  const video = $('video', film);
+  const bouton = $('[data-film-bouton]', film);
+  const dire = (texte) => { bouton.textContent = texte; };
+  const arreter = () => { if (video.paused || video.ended) return; video.pause(); dire('Lecture'); };
+  let charge = false;
+  const charger = () => {
+    if (charge) return;
+    charge = true;
+    const taille = matchMedia('(min-width: 900px)').matches ? '' : '-360';
+    for (const [type, ext] of [['video/webm', 'webm'], ['video/mp4', 'mp4']]) {
+      const source = document.createElement('source');
+      source.type = type;
+      source.src = `/img/film-3d/${film.dataset.film}${taille}.${ext}`;
+      video.append(source);
+    }
+    video.load();
+  };
+  const jouer = () => {
+    charger();
+    film.classList.add('joue');
+    dire('Pause');
+    // Le navigateur refuse de le lancer seul : son image fixe reste. (Arrêté par nous avant sa première image : « Lecture » reste.)
+    video.play().catch((e) => { if (e.name !== 'AbortError') { film.classList.remove('joue'); dire('Lire le film'); } });
+  };
+  bouton.hidden = false;
+  bouton.addEventListener('click', () => {
+    if (video.ended) { video.currentTime = 0; jouer(); } else if (!video.paused) arreter(); else jouer();
+  });
+  video.addEventListener('ended', () => { film.classList.replace('joue', 'vu'); dire('Rejouer'); });
+  new IntersectionObserver((vus) => { if (vus.every((v) => !v.isIntersecting)) arreter(); }).observe($('.film3d__cadre', film));
+  if (!calme && !econome) {
+    const proche = new IntersectionObserver((vus) => { if (vus.some((v) => v.isIntersecting)) { proche.disconnect(); charger(); } }, { rootMargin: '100% 0px' });
+    proche.observe(film);
+    // Son bouton est juste sous l’image : quand il est entier à l’écran (au-dessus du bandeau du bas), le sous-bock et sa
+    // pause se voient tous les deux.
+    const entier = new IntersectionObserver((vus) => { if (vus.some((v) => v.isIntersecting)) { entier.disconnect(); jouer(); } }, { rootMargin: '0px 0px -72px', threshold: 1 });
+    entier.observe(bouton);
+  }
+}

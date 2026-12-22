@@ -8,6 +8,7 @@ import { test, expect } from '@playwright/test';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { appliquerAUnePage, lireLaMesure } from '../generateur/mesure.mjs';
+import { attendreLeRecit } from './outils/attente.mjs';
 import { simulerFormspree } from './outils/formspree.mjs';
 import { API_TABLEE, enTetesCors, INVITATION } from './outils/invitation.mjs';
 import { MARQUE } from './outils/marque.mjs';
@@ -85,7 +86,7 @@ const ecouter = async (onglet) => {
 };
 
 test.describe('rien ne viole la politique en parcourant les pages', () => {
-  test('l’accueil : la liste d’attente (refus, inscription, correction), le geste « Maintiens » qui garde ta place, la scène', async ({ page }) => {
+  test('l’accueil : la liste d’attente (refus, inscription, correction), le geste « Maintiens » qui garde ta place, le récit et son film', async ({ page }) => {
     const violations = await ecouter(page);
     await simulerFormspree(page);
     await page.goto('/');
@@ -96,14 +97,21 @@ test.describe('rien ne viole la politique en parcourant les pages', () => {
     await page.locator('#attente-corriger').click();
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.reload();
-    await page.locator('[data-garde]').click();
-    await expect(page.locator('[data-garde-dit]')).toHaveText('Place gardée. Exemple : rien n’est réservé.');
+    await page.waitForFunction(() => document.querySelector('[data-tenir-mot]')?.textContent === 'Garder ma place', null, { timeout: 15_000 });
+    await page.locator('[data-tenir]').click();
+    await expect(page.locator('[data-tenir-dit]')).toHaveText(/^Voici ton pass\. (?:C’est un exemple\s: r|R)ien n’est réservé\.$/);
     await page.locator('#bars').scrollIntoViewIfNeeded();
-    // La scène vivante (?film&preuve lève le refus du rendu logiciel) : son script et sa toile, sous la même politique.
+    // Le récit vivant : sa feuille et son script arrivés après le chargement, le plan épinglé, les écrans de l’appli et le
+    // film de l’album, sous la même politique.
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.goto('/?film&preuve');
-    await page.waitForFunction(() => document.documentElement.dataset.scene === 'vivante', null, { timeout: 20_000 });
-    await page.evaluate(() => { scrollTo(0, document.body.scrollHeight / 2); for (let i = 0; i < 30; i++) window.__filmer?.(1 / 30); });
+    await page.goto('/');
+    await attendreLeRecit(page);
+    await expect(page.locator('[data-soiree]')).toHaveClass(/est-vivante/);
+    // Un film part quand son bouton, sous l’image, est à l’écran (accueil-soiree.js) : on descend jusqu’à lui, comme un visiteur.
+    for (const sel of ['[data-place]', '[data-film="album-1x1"] [data-film-bouton]']) {
+      await page.evaluate((s) => document.querySelector(s).scrollIntoView({ block: 'center', behavior: 'instant' }), sel);
+      if (sel !== '[data-place]') await expect.poll(() => page.locator(sel).evaluate((b) => { const v = b.closest('[data-film]').querySelector('video'); return v.currentSrc !== '' && v.currentTime > 0; }), { timeout: 15_000 }).toBe(true);
+    }
     expect(await violations()).toEqual([]);
   });
 

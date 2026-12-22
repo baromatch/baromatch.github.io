@@ -21,7 +21,7 @@ const duDepot = (...morceaux) => path.join(racine, ...morceaux);
 
 // Les règles maison des pages déjà en ligne. pour-les-bars.html suit le contrat commun ci-dessous.
 const TITRES_CHOISIS = {
-  '/': 'Baromatch — Trouve un bar qui diffuse ton match, à Paris',
+  '/': 'Voir le match de foot au bar, à Paris : l’appli Baromatch',
   '/boutique.html': 'La boutique Baromatch — pièces pour les soirs de match',
 };
 const PAGES_MAISON = ['/', '/boutique.html', '/cgu.html', '/confidentialite.html', '/mentions-legales.html', '/supprimer-mon-compte.html', '/presse.html', '/a-propos.html', '/comment-on-choisit-les-bars.html', '/trouver-un-bar-qui-diffuse-le-match.html', '/testeurs-android.html'];
@@ -304,21 +304,24 @@ test.describe('chaque page mène à « Pour les bars » depuis son en-tête et s
     test(`${page.nom} : le lien de l’en-tête et celui du pied de page`, async ({ page: onglet }) => {
       exigerLaPage(page);
       await onglet.goto(page.chemin);
+      // Une page en anglais mène à sa page des bars, en anglais, avec ses mots.
+      const enAnglais = page.chemin.startsWith('/en/');
+      const [versLesBars, motDuMenu, motDuPied] = enAnglais ? ['/en/for-bars/', 'For bars', 'Suggest your bar'] : ['/pour-les-bars.html', 'Pour les bars', 'Proposer mon bar'];
       const entete = await onglet.$$eval('.entete a', (liens) => liens.map((l) => ({
         href: l.getAttribute('href'), texte: l.textContent.trim(), classe: l.className, courant: l.getAttribute('aria-current'),
       })));
-      expect(entete.filter((l) => l.href === '/pour-les-bars.html')).toEqual([{
-        href: '/pour-les-bars.html',
-        texte: 'Pour les bars',
+      expect(entete.filter((l) => l.href === versLesBars)).toEqual([{
+        href: versLesBars,
+        texte: motDuMenu,
         classe: 'menu__lien',
-        courant: page.chemin === '/pour-les-bars.html' ? 'page' : null,
+        courant: page.chemin === versLesBars ? 'page' : null,
       }]);
       expect(entete.map((l) => l.href), 'plus d’ancre vers l’accueil').not.toContain('/#bars');
       expect(entete.map((l) => l.texte)).not.toContain('Bars partenaires');
 
       const pied = await onglet.$$eval('.pied a', (liens) => liens.map((l) => ({ href: l.getAttribute('href'), texte: l.textContent.trim() })));
-      expect(pied.filter((l) => l.href === '/pour-les-bars.html')).toEqual([{ href: '/pour-les-bars.html', texte: 'Pour les bars' }]);
-      expect(pied.filter((l) => l.href === '/pour-les-bars.html#proposer')).toEqual([{ href: '/pour-les-bars.html#proposer', texte: 'Proposer mon bar' }]);
+      expect(pied.filter((l) => l.href === versLesBars)).toEqual([{ href: versLesBars, texte: motDuMenu }]);
+      expect(pied.filter((l) => l.href === `${versLesBars}#proposer`)).toEqual([{ href: `${versLesBars}#proposer`, texte: motDuPied }]);
     });
   }
 });
@@ -417,9 +420,18 @@ test('robots.txt : les outils de vérification hors de l’index, le site et ses
     return statSync(duDepot(chemin)).isDirectory() ? fichiersSous(chemin) : [`/${chemin.split(path.sep).join('/')}`];
   });
 
-  // Les pistes de design du labo sont des essais : servies, mais jamais dans l’index.
+  // Les pistes de design du labo sont des essais : servies, mais jamais dans l’index. Chaque page du labo le dit aussi
+  // elle-même (noindex, sans hreflang : 21 décembre 2026), pour le jour où robots.txt la laisse lire (un moteur ne lit
+  // pas le noindex d’une page qu’il n’a pas le droit d’ouvrir : c’est au propriétaire de lever ce Disallow).
   const fermes = [...fichiersSous('tests'), ...fichiersSous('.labo'), '/package.json', '/package-lock.json', '/playwright.config.mjs'];
   expect(fermes.filter((chemin) => permis(chemin))).toEqual([]);
+  const pagesDuLabo = fichiersSous('.labo').filter((chemin) => chemin.endsWith('.html'));
+  expect(pagesDuLabo.length).toBeGreaterThan(0);
+  for (const chemin of pagesDuLabo) {
+    const html = readFileSync(duDepot(chemin.slice(1)), 'utf8');
+    expect(html.match(/<meta name="robots" content="([^"]+)">/g), chemin).toEqual(['<meta name="robots" content="noindex">']);
+    expect(html, chemin).not.toMatch(/<link rel="alternate" hreflang=/);
+  }
   const ouverts = [
     ...INDEXABLES.map((p) => p.chemin), '/t/abcdefghjkmn', '/.well-known/assetlinks.json', '/styles.css', '/main.js', '/feuille.js', '/accueil.js', '/places.js',
     '/tablee.js', '/boutique.js', '/boutique.css', '/fonts/bricolage-grotesque.woff2', '/img/og-image.jpg', '/favicon.svg', '/favicon.ico',
@@ -430,39 +442,60 @@ test('robots.txt : les outils de vérification hors de l’index, le site et ses
 });
 
 test.describe('l’ouverture de l’accueil', () => {
-  // L’accueil de nuit (17 décembre 2026) : la question, sa réponse et la phrase sont peintes d’emblée, sans animation ;
-  // seule la scène 3D, une fois prête, paraît en fondu (sa toile), et elle a son bouton Pause.
-  const horsScene = (a) => !(a.effect?.target instanceof HTMLCanvasElement);
+  // L’accueil de nuit (17 décembre 2026) : la question, sa réponse et la phrase sont peintes d’emblée, sans animation.
+  // 21 décembre 2026 (B2) : la scène WebGL est partie ; à sa place, l’objet du premier écran (.ici__objet, aria-hidden) :
+  // le sous-bock du soir tombe une fois (« chute », moins d’une seconde), celui de la marque lui fait sa place (un quart de
+  // seconde), et la pile penche au défilement, sans temps qui passe. Rien d’autre ne bouge seul. 22 décembre 2026 : la rue est
+  // partie, tout est posé sur la table ; « Ici. » y est imprimé, le bois au travers à peine (0,94), d’emblée et pour de bon. Les
+  // mots du sous-bock de la marque s’effacent sous celui du soir (« transition opacity », dans le dessin seulement).
   test('le titre et la phrase d’ouverture sont peints d’emblée : aucune animation ne les retient ; rien d’autre que la scène ne bouge', async ({ page: onglet }) => {
     await onglet.goto('/');
-    const lire = () => onglet.evaluate((horsSceneTexte) => {
-      const horsScene = new Function(`return ${horsSceneTexte}`)();
+    const lire = () => onglet.evaluate(() => {
+      const objet = document.querySelector('.ici__objet');
+      const mots = [...document.querySelectorAll('.ici__question, .ici__reponse, .ici__phrase')];
+      const toutes = document.getAnimations();
+      const nom = (a) => a.animationName ?? `transition ${a.transitionProperty}`;
+      const seule = (a) => a.timeline === document.timeline && a.playState === 'running';
       return {
-        titre: [...document.querySelectorAll('.ici__titre, .ici__phrase')].flatMap((e) => e.getAnimations({ subtree: true })).length,
-        opacite: getComputedStyle(document.querySelector('.ici__phrase')).opacity,
-        transformes: [...document.querySelectorAll('.ici__titre, .ici__titre span')].map((x) => getComputedStyle(x).transform),
-        autres: document.getAnimations().filter(horsScene).filter((a) => a.playState === 'running').length,
+        mots: mots.flatMap((e) => e.getAnimations({ subtree: true })).length + document.querySelector('.ici__titre').getAnimations().length,
+        opacites: mots.map((e) => getComputedStyle(e).opacity), transformes: mots.map((e) => getComputedStyle(e).transform),
+        cache: objet.getAttribute('aria-hidden'),
+        objet: [...new Set(toutes.filter((a) => objet.contains(a.effect?.target)).map(nom))].sort(),
+        seulesDansLObjet: toutes.filter((a) => objet.contains(a.effect?.target) && seule(a)).map((a) => [nom(a), a.effect.getComputedTiming().endTime]),
+        autres: toutes.filter((a) => !objet.contains(a.effect?.target) && seule(a)).map((a) => [nom(a), a.effect.target.className, a.effect.getComputedTiming().endTime]),
       };
-    }, horsScene.toString());
-    expect(await lire()).toEqual({ titre: 0, opacite: '1', transformes: ['none', 'none', 'none'], autres: 0 });
+    });
+    const peints = { mots: 0, opacites: ['1', '0.94', '1'], transformes: ['none', 'none', 'none'], cache: 'true' };
+    const tout = await lire();
+    expect(tout).toMatchObject(peints);
+    expect(tout.autres, 'rien ne bouge autour du sous-bock').toEqual([]);
+    expect(tout.objet.filter((n) => !['chute', 'pile-penche', 'pile-reflet', 'lueur', 'transition transform', 'transition opacity'].includes(n))).toEqual([]);
+    for (const [n, fin] of tout.seulesDansLObjet) { expect(['chute', 'transition transform', 'transition opacity']).toContain(n); expect(fin, n).toBeLessThanOrEqual(1000); }
+    // Le sous-bock se pose (une seule fois, moins d’une seconde : plus haut), et rien ne repart ensuite.
+    await expect.poll(async () => (await lire()).seulesDansLObjet.length, { timeout: 8000 }).toBe(0);
     await onglet.waitForTimeout(1300);
-    expect(await lire()).toEqual({ titre: 0, opacite: '1', transformes: ['none', 'none', 'none'], autres: 0 });
+    const apres = await lire();
+    expect(apres).toMatchObject(peints);
+    expect([apres.autres, apres.seulesDansLObjet], 'le sous-bock posé, plus rien ne bouge seul').toEqual([[], []]);
   });
 
   test('avec « réduire les animations », tout est là d’emblée : aucune animation, ni fondu de la scène, des pastilles ou de la place gardée', async ({ page: onglet }) => {
     await onglet.emulateMedia({ reducedMotion: 'reduce' });
     await onglet.goto('/');
+    await onglet.waitForFunction(() => document.querySelector('[data-tenir-mot]')?.textContent === 'Garder ma place', null, { timeout: 15_000 });
     const lu = await onglet.evaluate(() => ({
       animations: document.getAnimations().length,
       opacite: getComputedStyle(document.querySelector('.ici__phrase')).opacity,
-      scene: document.documentElement.dataset.scene,
+      vivant: document.querySelector('[data-soiree]').classList.contains('est-vivante'),
     }));
-    expect(lu).toEqual({ animations: 0, opacite: '1', scene: 'fixe' });
-    await onglet.evaluate(() => scrollTo(0, document.querySelector('[data-temps="ville"]').getBoundingClientRect().top + scrollY));
+    expect(lu).toEqual({ animations: 0, opacite: '1', vivant: false });
+    await onglet.evaluate(() => scrollTo(0, document.querySelector('#t-ville').getBoundingClientRect().top + scrollY));
     await onglet.waitForTimeout(200);
-    const fondus = await onglet.evaluate(() => [...document.querySelectorAll('.ici__exemple, .temps__exemple, .garde')]
+    // L’étiquette, le bouton à tenir et le plan : aucun fondu ; le pass de 20:15, un fondu court (0,15 s au plus).
+    const fondus = await onglet.evaluate(() => [...document.querySelectorAll('.soiree__exemple, .tenir, .ciel .q, .ciel .rai')]
       .map((e) => getComputedStyle(e).transitionDuration.split(',').every((d) => parseFloat(d) === 0)));
     expect(fondus.every(Boolean), JSON.stringify(fondus)).toBe(true);
+    expect(await onglet.evaluate(() => Math.max(...getComputedStyle(document.querySelector('.ecran--apres')).transitionDuration.split(',').map(parseFloat)))).toBeLessThanOrEqual(0.15);
     expect(await onglet.evaluate(() => document.getAnimations().length)).toBe(0);
   });
 });

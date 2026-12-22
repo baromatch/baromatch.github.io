@@ -23,10 +23,10 @@ const ADRESSE = `${API}/api/public/bar-contact`;
 
 // Le titre choisi par le fondateur (26 octobre 2026) : celui de l’onglet, de la carte de partage et de la FAQ balisée.
 const TITRE = 'Les soirs de match, ton bar sur Baromatch — Pour les bars';
-// L’image de partage porte ce titre ; un nouveau nom de fichier, pour que les aperçus déjà vus se refassent.
-const IMAGE_OG = '/img/og-bars-2026-10.jpg';
+// L’image de partage : la devanture et son enseigne (22 décembre 2026) ; un nouveau nom de fichier, pour que les aperçus déjà vus se refassent.
+const IMAGE_OG = '/img/og-bars-2026-12.jpg';
 const DESCRIPTION = 'Baromatch montre ton bar aux fans qui cherchent où regarder le match et garde leurs places. Gratuit pendant le lancement. Propose ton bar.';
-const IMAGE_OG_ALT = 'La Console de Baromatch : pour un match, les places sur Baromatch, l’ouverture des réservations et l’heure jusqu’à laquelle une place est gardée. Exemple.';
+const IMAGE_OG_ALT = 'La devanture d’un bar en carton, la nuit : la salle est allumée, « Ton bar » est écrit sur l’enseigne. À côté : « Ton bar, un soir de match. Sache qui vient avant le coup d’envoi. »';
 // Le style du premier écran, en ligne dans la tête : la politique ne l’autorise que par son empreinte.
 const SOURCE = readFileSync('pour-les-bars.html', 'utf8');
 const PREMIER_ECRAN = SOURCE.match(/<style>([\s\S]*?)<\/style>/)?.[1] ?? '';
@@ -92,6 +92,9 @@ async function pret(page) {
 // Amène chaque image paresseuse affichée à l’écran, une à une, et attend qu’elle soit chargée (pas de minuterie à
 // deviner : c’est l’image qui dit qu’elle est là), puis remonte. Une image cachée à cette largeur n’est pas touchée.
 async function parcourir(page) {
+  // Les écrans de la porte et de la Console entrent dans la page à leur approche : eux d’abord, la liste des images est alors finie.
+  await page.locator('#outils').scrollIntoViewIfNeeded();
+  await expect(page.locator('.outil__ecran img')).toHaveCount(4);
   for (const image of await page.locator('main img[loading="lazy"]').all()) {
     if (!(await image.isVisible())) continue;
     await image.scrollIntoViewIfNeeded();
@@ -144,7 +147,7 @@ test.describe('ce que la page dit', () => {
       ogImage: [`${ORIGINE}${IMAGE_OG}`],
       ogImageAlt: [IMAGE_OG_ALT],
       twitter: ['summary_large_image', '@baromatchapp'],
-      feuilles: ['/styles.css', '/feuille.css', '/pour-les-bars.css'],
+      feuilles: ['/styles.css', '/carton.css', '/pour-les-bars.css'],
       police: [['/fonts/bricolage-grotesque.woff2', 'font']],
     });
     // La feuille de la page n’est chargée que par elle.
@@ -152,44 +155,51 @@ test.describe('ce que la page dit', () => {
     expect(autres.filter((f) => readFileSync(f, 'utf8').includes('pour-les-bars.css'))).toEqual([]);
   });
 
-  test('un seul titre h1, qui parle du bar et du match', async ({ page }) => {
+  test('un seul titre h1, ce que le bar gagne ; juste après, la phrase qui parle du bar et du match', async ({ page }) => {
     await page.goto(PAGE);
     const titres = await page.locator('h1').allTextContents();
     expect(titres).toHaveLength(1);
-    expect(titres[0]).toMatch(/\bbar\b/i);
-    expect(titres[0]).toMatch(/\bmatch\b/i);
-    // Deux lignes, comme sur l’image de partage.
-    expect(await page.locator('h1 > span').allTextContents()).toEqual(['Les soirs de match,', 'ton bar sur Baromatch.']);
+    // Le gain d’abord (22 décembre 2026), sur deux lignes ; puis le titre du fondateur, qui est aussi celui de l’onglet.
+    expect(await page.locator('h1 > span').allTextContents()).toEqual(['Sache qui vient', 'avant le coup d’envoi.']);
+    const suite = await page.evaluate(() => [...document.querySelectorAll('main :is(h1, p)')].slice(0, 2).map((e) => [e.tagName, e.textContent]));
+    expect(suite).toEqual([['H1', 'Sache qui vient avant le coup d’envoi.'], ['P', 'Les soirs de match, ton bar sur Baromatch.']]);
+    expect(suite[1][1]).toMatch(/\bbar\b/i);
+    expect(suite[1][1]).toMatch(/\bmatch\b/i);
     // L’ancien titre ne se lit plus nulle part : ni l’onglet, ni la carte de partage, ni la FAQ balisée. Sa nouvelle
     // image est dans le dépôt.
     expect(await page.content()).not.toContain('Remplis ton bar');
     expect(existsSync(IMAGE_OG.slice(1)), IMAGE_OG).toBe(true);
   });
 
-  // Après la relecture « trois visiteurs » (28 octobre 2026) : les conditions d’abord, puis ce que ça change, comment
-  // démarrer, ce que tu vois des fans, les questions et le formulaire. La soirée se raconte une fois, dans la salle.
-  // Depuis le 15 décembre 2026, le kit du soir de match (gratuit, sans compte) suit « Pour démarrer ».
-  test('les sections dans l’ordre : ouverture (la valeur, ta salle, ce soir en démo), les conditions, pour démarrer, le kit, questions, formulaire', async ({ page }) => {
+  // Depuis le 22 décembre 2026 (« Carton, sous la lampe »), la page se lit comme une visite : dehors, la devanture ; dedans, la
+  // salle ; ce qu’on a en main ; la peur du fan qui ne vient pas ; ce qu’on peut prendre aujourd’hui (le kit) ; puis le
+  // papier : les conditions, pour démarrer, les questions ; et son enseigne, au-dessus du formulaire.
+  test('les sections dans l’ordre : la devanture, la salle, la porte et la Console, le fan absent, le kit, les conditions, pour démarrer, les questions, le formulaire', async ({ page }) => {
     await page.goto(PAGE);
-    const sections = await page.$$eval('main > section', (liste) => liste.map((s) => ({
+    const sections = await page.$$eval('main section', (liste) => liste.map((s) => ({
       id: s.id,
+      nom: s.getAttribute('aria-labelledby'),
       titre: s.querySelector('h1, h2').textContent.replace(/\s+/g, ' ').trim(),
+      premier: s.querySelector('h1, h2').id,
     })));
-    const ATTENDUES = [
-      'Les soirs de match, ton bar sur Baromatch.',
-      'Les conditions',
-      'Pour démarrer',
-      'Ton kit du soir de match',
-      'Les questions des bars',
-      'Propose ton bar',
-    ];
-    expect(sections.map((s) => s.titre).filter((t) => ATTENDUES.includes(t))).toEqual(ATTENDUES);
-    expect(sections.find((s) => s.titre === 'Pour démarrer').id).toBe('comment');
-    expect(sections.find((s) => s.titre === 'Ton kit du soir de match').id).toBe('kit');
-    expect(sections.map((s) => s.titre)).toHaveLength(6);
-    // La soirée n’est plus racontée une deuxième fois heure par heure.
-    await expect(page.locator('.horaire')).toHaveCount(0);
-    expect(sections.find((s) => s.titre === 'Propose ton bar').id).toBe('proposer');
+    expect(sections.map((s) => [s.titre, s.id])).toEqual([
+      ['Sache qui vient avant le coup d’envoi.', ''],
+      ['Un soir de match dans ton bar', 'veillee'],
+      ['Un téléphone à la porte, un écran pour le reste.', 'outils'],
+      ['Et si un fan ne vient pas ?', 'absent'],
+      ['Ton kit du soir de match', 'kit'],
+      ['Les conditions', ''],
+      ['Pour démarrer', 'comment'],
+      ['Les questions des bars', ''],
+      ['Propose ton bar', 'proposer'],
+    ]);
+    // Chaque section porte le nom de son titre.
+    expect(sections.filter((s) => s.nom !== s.premier)).toEqual([]);
+    // La porte et la Console, sous leur nom : l’accueil y renvoie avec ces mots (« Voir la porte et la Console »).
+    expect(await page.locator('#outils h3').allTextContents()).toEqual(['La porte', 'La Console']);
+    // Rien n’est raconté deux fois : une seule soirée heure par heure, un seul endroit pour le fan absent.
+    await expect(page.locator('.heures')).toHaveCount(1);
+    expect(fois(normaliser(await page.locator('main').textContent()), 'l’Historique compte l’absent')).toBe(1);
     await expect(page.locator('main > section').first().locator('h1')).toHaveCount(1);
   });
 
@@ -226,39 +236,39 @@ test.describe('ce que la page dit', () => {
     ]);
     expect(faq.url).toBe(CANONIQUE);
     expect(faq.name).toBe(TITRE);
-    const visibles = await page.$$eval('.questions details', (liste) => liste.map((details) => ({
-      question: details.querySelector('summary').textContent,
-      reponse: [...details.children].filter((e) => e.tagName !== 'SUMMARY').map((e) => e.textContent).join(' '),
-    })));
-    expect(visibles).toHaveLength(5);
+    // Les questions que la page montre : celle qu’elle imprime en grand (le fan qui ne vient pas), puis celles qui s’ouvrent.
+    const visibles = await page.evaluate(() => [
+      { question: document.querySelector('#titre-absent').textContent, reponse: document.querySelector('.absent__reponse').textContent },
+      ...[...document.querySelectorAll('.questions details')].map((details) => ({
+        question: details.querySelector('summary').textContent,
+        reponse: [...details.children].filter((e) => e.tagName !== 'SUMMARY').map((e) => e.textContent).join(' '),
+      })),
+    ]);
+    expect(visibles).toHaveLength(6);
     const espaces = (texte) => texte.replace(/[ \t\r\n]+/g, ' ').trim();
     expect(faq.mainEntity.map((q) => [q['@type'], q.acceptedAnswer['@type'], espaces(q.name), espaces(q.acceptedAnswer.text)]))
       .toEqual(visibles.map((v) => ['Question', 'Answer', espaces(v.question), espaces(v.reponse)]));
   });
 
-  // Les deux endroits qui expliquent l’offre du soir : la ligne des conditions « Une offre du soir » et la question « Je peux mettre
-  // une offre sur une boisson ? ». Chacun cite la mention en entier ; aucun autre texte ne parle d’alcool.
-  test('la mention sanitaire, sous l’offre du soir et dans la réponse sur les offres, rien de plus ; aucun mot d’alcool ailleurs, même hors de la vue', async ({ page }) => {
+  // Un seul endroit explique l’offre du soir, la question « Je peux mettre une offre sur une boisson ? » : il cite la mention en
+  // entier ; aucun autre texte ne parle d’alcool, ni sur la page, ni hors de la vue.
+  test('la mention sanitaire, en entier, dans la réponse sur les offres ; aucun mot d’alcool ailleurs, même hors de la vue', async ({ page }) => {
     await page.goto(PAGE);
     const lu = await page.evaluate(() => {
       const offre = (racine) => [...racine.querySelectorAll('.questions details')].filter((d) => /offre sur une boisson/.test(d.querySelector('summary').textContent));
       const corps = document.body.cloneNode(true);
-      const mentions = [...corps.querySelectorAll('.conditions__mention')].map((e) => e.textContent);
       const reponses = offre(corps).map((d) => d.querySelector('p').textContent);
-      corps.querySelectorAll('.conditions__mention').forEach((e) => e.remove());
       offre(corps).forEach((d) => d.remove());
-      const attributs = [...document.querySelectorAll('[alt], [aria-label], [title], meta[content]')]
-        .map((e) => [e.getAttribute('alt'), e.getAttribute('aria-label'), e.getAttribute('title'), e.getAttribute('content')].filter(Boolean).join(' '));
+      const attributs = [...document.querySelectorAll('[alt], [aria-label], [title], [data-max], meta[content]')]
+        .map((e) => ['alt', 'aria-label', 'title', 'data-max', 'content'].map((a) => e.getAttribute(a)).filter(Boolean).join(' '));
       const questions = [...document.querySelectorAll('script[type="application/ld+json"]')]
         .flatMap((s) => JSON.parse(s.textContent)['@graph'] ?? []).flatMap((n) => n.mainEntity ?? []);
       const autresQuestions = questions.filter((q) => !/offre sur une boisson/.test(q.name)).map((q) => `${q.name} ${q.acceptedAnswer.text}`);
       const questionOffre = questions.filter((q) => /offre sur une boisson/.test(q.name)).map((q) => q.acceptedAnswer.text);
-      return { tout: document.body.textContent, mentions, reponses, reste: corps.textContent, questionOffre,
+      return { tout: document.body.textContent, reponses, reste: corps.textContent, questionOffre,
         ailleurs: [document.title, ...attributs, ...autresQuestions].join(' ') };
     });
-    expect(fois(normaliser(lu.tout), MENTION)).toBe(2);
-    expect(lu.mentions).toHaveLength(1);
-    expect(normaliser(lu.mentions[0])).toContain(MENTION);
+    expect(fois(normaliser(lu.tout), MENTION)).toBe(1);
     expect(lu.reponses).toHaveLength(1);
     expect(normaliser(lu.reponses[0])).toContain(MENTION);
     expect(lu.questionOffre.map(normaliser)).toEqual([normaliser(lu.reponses[0])]);
@@ -342,34 +352,46 @@ test.describe('ce qu’un patron pressé lit sans chercher', () => {
     reponse: d.querySelector('p').textContent.replace(/\s+/g, ' ').trim(),
   })));
 
-  test('le premier écran, à 360 × 740 : la valeur en quatre lignes, le bouton et l’affiche gratuite, puis où en est Baromatch ; un seul bouton « Proposer mon bar »', async ({ page }) => {
+  test('le premier écran, à 360 × 740 : la devanture, la valeur, le bouton et le prix, puis où en est Baromatch ; un seul bouton « Proposer mon bar », rien d’autre à toucher avant lui', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await page.goto(PAGE);
+    await page.waitForFunction(laPoliceEstLa);
     const ouverture = page.locator('.ouverture-bars');
-    // Le titre du fondateur, puis la valeur : « Sache qui vient avant le coup d’envoi. », ce que le bar ouvre, et le prix.
-    await expect(ouverture.locator('.ouverture-bars__valeur')).toHaveText('Sache qui vient avant le coup d’envoi.');
-    await expect(ouverture.locator('.ouverture-bars__texte')).toHaveText('Tu ouvres des places sur Baromatch. Le reste de ta salle reste à toi, et le soir même tu vois qui est là.');
+    // Le gain en titre, puis le titre du fondateur, ce que le bar ouvre, et le prix.
+    await expect(ouverture.locator('h1')).toHaveText('Sache qui vient avant le coup d’envoi.');
+    await expect(ouverture.locator('.ouverture-bars__valeur')).toHaveText('Les soirs de match, ton bar sur Baromatch.');
+    await expect(ouverture.locator('.ouverture-bars__texte')).toHaveText('Les fans qui cherchent où voir le match trouveront ton bar dans l’appli. Toi, tu choisis combien de places tu ouvres.');
     await expect(ouverture.locator('.ouverture-bars__prix')).toHaveText(CONDITIONS_COURTES);
     // Tant que l’appli n’est pas ouverte (marque.json), la page dit que les fans ne réservent pas encore. Le jour où
     // l’appli ouvre, ce test échoue tant que la ligne n’a pas changé : la page ne dit jamais « pas encore » d’une appli ouverte.
     expect(MARQUE.appli.ouverte, 'l’appli est ouverte : réécrire la ligne « Les fans ne réservent pas encore » de pour-les-bars.html').toBe(false);
     await expect(ouverture.locator('.ouverture-bars__etat')).toHaveText('Les fans ne réservent pas encore : on prépare l’ouverture avec les premiers bars.');
-    // Un seul bouton « Proposer mon bar » dans la page, et à côté de lui l’affiche gratuite, sans compte.
-    // Un seul bouton plein ; le lien calme, au bout des conditions, est à l’autre bout de la page.
-    const boutons = page.locator('main a.capsule[href="#proposer"]');
-    await expect(boutons).toHaveCount(1);
-    await expect(boutons).toHaveText('Proposer mon bar');
-    await expect(page.locator('main a[href="#proposer"]')).toHaveCount(2);
-    const affiche = ouverture.locator('.actions a[href="/matchs/affiche/"]');
-    await expect(affiche).toHaveText('Affiche gratuite pour ton comptoir, sans compte');
-    expect(existsSync('matchs/affiche/index.html') || readFileSync('generateur/affiche.mjs', 'utf8').includes('/matchs/affiche/')).toBe(true);
-    // Tout ça sans défiler : le bouton, l’affiche et la phrase du prix sont dans le premier écran.
-    for (const element of [boutons, affiche, ouverture.locator('.ouverture-bars__prix')]) await expect(element).toBeInViewport({ ratio: 1 });
+    // Un seul « Proposer mon bar » dans la page (le bandeau le reprend quand il est parti), et la première chose qu’on touche
+    // dans l’ouverture ; après lui, l’affiche gratuite (ce qu’un bar peut prendre sans rien nous confier), notre adresse, la page en anglais.
+    const bouton = page.locator('main a[href="#proposer"]');
+    await expect(bouton).toHaveCount(1);
+    await expect(bouton).toHaveText('Proposer mon bar');
+    expect(await ouverture.locator('a, button').evaluateAll((l) => l.map((a) => a.getAttribute('href')))).toEqual(['#proposer', '/matchs/affiche/', 'mailto:contact@baromatch.fr', '/en/for-bars/']);
+    await expect(ouverture.locator('.ouverture-bars__affiche')).toHaveText('Affiche gratuite pour ton comptoir, sans compte');
+    await expect(ouverture.locator('.ouverture-bars__question')).toHaveText('Une question d’abord ? contact@baromatch.fr');
+    // Tout ça sans défiler : la devanture entière, la valeur, le bouton, l’affiche, le prix et ce qui se passe s’il change.
+    for (const element of [ouverture.locator('h1'), ouverture.locator('.devanture'), ouverture.locator('.ouverture-bars__valeur'), bouton, ouverture.locator('.ouverture-bars__affiche'), ouverture.locator('.ouverture-bars__prix'), ouverture.locator('.ouverture-bars__confiance small')]) await expect(element).toBeInViewport({ ratio: 0.99 });
     // Plus de lien du fan égaré, ni de pastilles : une seule navigation, celle de l’en-tête.
     await expect(ouverture.locator('a[href="/#attente"]')).toHaveCount(0);
-    await expect(ouverture.locator('.boutique-promesses')).toHaveCount(0);
     expect(await page.locator('nav').count()).toBe(await page.locator('header nav, footer nav').count());
     await expect(ouverture).not.toContainText('Premiers bars à Paris');
+  });
+
+  test('la devanture : son image dit ce qu’elle montre, « Ton bar » est imprimé dessus (muet pour un lecteur d’écran), et rien n’y nomme un vrai bar', async ({ page }) => {
+    await page.goto(PAGE);
+    const devanture = page.locator('.ouverture-bars .devanture');
+    const image = devanture.locator('img');
+    expect(await image.getAttribute('alt')).toMatch(/^La devanture d’un bar en carton, la nuit.*«\u00a0Ton bar\u00a0»\.$/);
+    expect(await image.evaluate(async (i) => { await i.decode(); return [i.naturalWidth > 0, i.width > 0 && i.height > 0]; })).toEqual([true, true]);
+    await expect(devanture.locator('svg text')).toHaveText('Ton bar');
+    await expect(devanture.locator('svg')).toHaveAttribute('aria-hidden', 'true');
+    // L’encre se multiplie sur le carton : la photo garde son grain et sa lumière.
+    await expect(devanture.locator('svg')).toHaveCSS('mix-blend-mode', 'multiply');
   });
 
   // Sur un iPhone (393 × 659 de page, sous la barre du navigateur), un Pixel 7 (412 × 839) et un Android de 360 px
@@ -384,21 +406,24 @@ test.describe('ce qu’un patron pressé lit sans chercher', () => {
       await expect(page.locator('.ouverture-bars__prix')).toHaveText(CONDITIONS_COURTES);
       await expect(page.locator('.ouverture-bars__prix')).toBeInViewport({ ratio: 1 });
       await expect(page.locator('.ouverture-bars .actions .capsule')).toBeInViewport({ ratio: 1 });
-      // Le prix se voit : la couleur du texte (le bleu nuit du jour, jamais l’ambre), en gras, d’au moins 15 px (sous le bouton, avec « Réponse sous 48 h » et « Rien sans ton accord écrit »).
+      // Le prix va jusqu’au bout de sa phrase, dans le même écran : les mots des conditions, plus bas, à la lettre.
+      const suite = page.locator('.ouverture-bars__confiance small');
+      await expect(suite).toBeInViewport({ ratio: 1 });
+      await expect(suite).toHaveText(await page.locator('.conditions__liste li').first().locator('p').innerText());
+      // Le prix se voit : la couleur du texte (blanc sur la nuit, jamais l’ambre), en gras, d’au moins 15 px (sous le bouton, avec « Réponse sous 48 h » et « Rien sans ton accord écrit »).
       const prix = await page.locator('.ouverture-bars__prix').evaluate((p) => {
         const style = getComputedStyle(p);
         return { couleur: style.color, gras: Number(style.fontWeight) >= 600, taille: parseFloat(style.fontSize) >= 15 };
       });
-      expect(prix).toEqual({ couleur: 'rgb(10, 11, 16)', gras: true, taille: true });
+      expect(prix).toEqual({ couleur: 'rgb(247, 247, 249)', gras: true, taille: true });
     });
   }
 
-  // Le titre se coupe comme sur l’image de partage (IMAGE_OG) : deux lignes sur ordinateur, en colonne unique (1024 px)
-  // comme dans la colonne de gauche (dès 1100 px). Là, sa taille suit la colonne, min(5rem, 6.6vw) : la seconde ligne
-  // garde au moins 10 px de marge, barre de défilement comprise. Au téléphone : 12vw (la police de secours et Bricolage Grotesque coupent le titre au même endroit), trois lignes.
-  const DEUX_LIGNES = ['Les soirs de match,', 'ton bar sur Baromatch.'];
+  // Le titre tient sur deux lignes, à chaque largeur : chacune à la largeur de sa colonne, la seconde un peu plus petite (sa taille
+  // suit la colonne, en cqi). La police de secours coupe le titre au même endroit (tests/pour-les-bars-jour.spec.mjs : rien ne bouge).
+  const DEUX_LIGNES = ['Sache qui vient', 'avant le coup d’envoi.'];
   for (const [largeur, lignes, taille] of [
-    [360, ['Les soirs de match,', 'ton bar', 'sur Baromatch.'], '43.2px'],
+    [320, DEUX_LIGNES], [360, DEUX_LIGNES], [390, DEUX_LIGNES], [768, DEUX_LIGNES],
     [1024, DEUX_LIGNES], [1100, DEUX_LIGNES], [1280, DEUX_LIGNES], [1440, DEUX_LIGNES], [1920, DEUX_LIGNES],
   ]) {
     test(`à ${largeur} px, le titre tient sur ${lignes.length} lignes : « ${lignes.join(' / ')} »`, async ({ page }) => {
@@ -420,28 +445,41 @@ test.describe('ce qu’un patron pressé lit sans chercher', () => {
             haut = y;
           }
         }
-        return { rangees, taille: getComputedStyle(h1).fontSize };
+        return { rangees, taille: getComputedStyle(h1).fontSize, deborde: h1.scrollWidth > h1.clientWidth + 1 };
       });
       expect(titre.rangees).toEqual(lignes);
       if (taille) expect(titre.taille).toBe(taille);
+      expect(titre.deborde, 'le titre dépasse sa colonne').toBe(false);
     });
   }
 
-  test('les questions : cinq, le prix d’abord et ouvert ; les clients, la porte, l’offre du soir et les données répondus', async ({ page }) => {
+  // Cinq questions qui s’ouvrent. Celle du fan qui ne vient pas (T-7) est imprimée en grand, plus haut, et une seule fois ; le prix
+  // est dans le premier écran, dans le bandeau et en tête des conditions : c’est l’objection à laquelle rien d’autre ne répond
+  // (« Mes clients doivent télécharger une appli ? ») qui est ouverte d’emblée.
+  test('les questions : cinq, « Mes clients doivent télécharger une appli ? » d’abord et ouverte ; le prix, la porte, l’offre du soir et les données répondus ; le fan absent, en grand, plus haut', async ({ page }) => {
     await page.goto(PAGE);
     const lues = await questions(page);
     expect(lues.map((q) => q.question)).toEqual([
-      'Combien ça coûte ?',
       'Mes clients doivent télécharger une appli ?',
+      'Combien ça coûte ?',
       'De quoi j’ai besoin ?',
       'Je peux mettre une offre sur une boisson ?',
       'Que deviennent les données ?',
     ]);
-    expect(lues.filter((q) => q.ouverte).map((q) => q.question)).toEqual(['Combien ça coûte ?']);
+    expect(lues.filter((q) => q.ouverte).map((q) => q.question)).toEqual(['Mes clients doivent télécharger une appli ?']);
     await expect(page.locator('.questions details').first().locator('p')).toBeVisible();
+    // Chaque question se touche du doigt, sur toute sa ligne ; son signe est dessiné, jamais le triangle du navigateur.
+    for (const h of await page.locator('.questions summary').evaluateAll((l) => l.map((e) => e.getBoundingClientRect().height))) expect(h).toBeGreaterThanOrEqual(44);
+    expect(await page.locator('.questions summary').evaluateAll((l) => l.map((e) => getComputedStyle(e).listStyleType))).toEqual(Array(5).fill('none'));
     const reponse = (debut) => lues.find((q) => q.question.startsWith(debut)).reponse;
     expect(reponse('Combien')).toBe(COMBIEN);
     expect(reponse('Mes clients')).toMatch(/^Pour garder une place, oui : l’appli Baromatch, gratuite, sur iPhone et Android, bientôt sur l’App Store et Google Play\. Pour entrer, non : /);
+    // Le fan qui ne vient pas : ce que le bar règle, ce qui arrive à la place, ce que l’Historique en fait. La page À propos dit la
+    // même règle : la place est libérée à l’heure que le bar a fixée.
+    await expect(page.locator('#titre-absent')).toHaveText('Et si un fan ne vient pas ?');
+    await expect(page.locator('.absent__reponse')).toHaveText('Tu fixes jusqu’à quand une place est gardée : le coup d’envoi, 15 ou 30 minutes après. À cette heure, une place dont l’arrivée n’est pas validée est libérée, et l’Historique compte l’absent.');
+    expect(await page.evaluate(async () => (await (await fetch('/a-propos.html')).text()).replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ')))
+      .toContain('Une place gardée pour quelqu’un qui ne vient pas est libérée à l’heure que le bar a fixée.');
     // La porte : l’appli sur un téléphone, ou la page Scan de la Console, pour le seul patron ; ni lien vers un store, ni date.
     expect(reponse('De quoi')).toMatch(/^Pour la porte, l’appli Baromatch sur un téléphone, iPhone ou Android\./);
     expect(reponse('De quoi')).toContain('Sans l’appli, tu valides un pass depuis la page Scan de la Console, avec ton compte de patron, en tapant le code du fan.');
@@ -483,7 +521,7 @@ test.describe('ce qu’un patron pressé lit sans chercher', () => {
     await page.goto(PAGE);
     expect(CONDITIONS.startsWith(CONDITIONS_COURTES)).toBe(true);
     await expect(page.locator('.ouverture-bars__prix')).toHaveText(CONDITIONS_COURTES);
-    // En entier dans « Combien ça coûte ? », ouverte d’emblée, après « Pour ton bar : ».
+    // En entier dans « Combien ça coûte ? », après « Pour ton bar : ».
     expect(COMBIEN.toLowerCase()).toContain(`pour ton bar : ${CONDITIONS.toLowerCase()} pour tes clients`);
     expect(normaliser(await page.locator('main').textContent()).toLowerCase()).toContain(CONDITIONS.toLowerCase());
     // La FAQ balisée dit les mêmes mots.
@@ -513,34 +551,38 @@ test.describe('ce qu’un patron pressé lit sans chercher', () => {
     expect(fichiers.filter((f) => TARIF_A_PRECISER.test(readFileSync(f, 'utf8').replace(/&nbsp;/g, ' ')))).toEqual([]);
   });
 
-  // Un seul formulaire, qu’on rejoint depuis chaque moment (la décision du propriétaire) : un bouton principal,
-  // « Proposer mon bar », trois fois (en haut, après ce que ça change, dans la bande ambre), et au bout de chacun des
-  // quatre moments le même chemin, en lien discret (ni fond ni ambre, une cible de 44 px), pour le patron convaincu en
-  // chemin. Puis le formulaire. Le « + » des places de la salle n’est pas ambre : en haut de la page, seul le bouton l’est.
-  test('« Proposer mon bar » : un seul bouton, ambre plein, en haut ; rien d’autre n’est ambre plein dans l’ouverture', async ({ page }) => {
+  // Un seul formulaire, et un seul « Proposer mon bar » dans la page : le bouton ambre du premier écran ; dès qu’il est parti, le
+  // bandeau le reprend (son bouton est de papier, jamais ambre). Dans la salle, ni le « + » ni « Rejouer » ne sont ambre.
+  test('« Proposer mon bar » : un seul bouton, ambre plein, en haut ; rien d’autre n’est ambre plein dans la page, hors les places de la salle', async ({ page }) => {
     await page.goto(PAGE);
     await pret(page);
     expect(await page.$$eval('main a[href="#proposer"]', (liens) => liens.map((a) => [a.closest('section').className.split(' ')[0], a.className, a.textContent.trim()])))
-      .toEqual([['ouverture-bars', 'capsule', 'Proposer mon bar'], ['conditions', 'lien-calme', 'Proposer mon bar']]);
+      .toEqual([['ouverture-bars', 'capsule', 'Proposer mon bar']]);
     // Le formulaire est là, à l’ancre du bouton.
     await expect(page.locator('#proposer #demande')).toHaveCount(1);
-    const fonds = await page.$$eval('.ouverture-bars button, .ouverture-bars a', (cibles) => cibles.map((c) => getComputedStyle(c).backgroundColor));
+    const fonds = await page.$$eval('main :is(button, a, label, summary, input)', (cibles) => cibles.map((c) => getComputedStyle(c).backgroundColor));
     expect(fonds.filter((f) => f === 'rgb(255, 177, 61)')).toHaveLength(1);
   });
 
   test('dans les conditions, ce qui est vrai sur ce site : l’accord écrit du bar, et aucun bar qui paie pour passer devant ; le formulaire commence juste sous son délai', async ({ page }) => {
     await page.goto(PAGE);
-    await expect(page.locator('.conditions__liste li', { hasText: 'Rien sans ton accord' }))
-      .toHaveText('Rien sans ton accord. Sur ce site, ton bar n’apparaît qu’avec ton accord écrit.');
-    // Juste après : ce que le patron ne voit jamais, dit en toutes lettres (la question « Que deviennent les données ? » le redit).
-    await expect(page.locator('.conditions__liste li', { hasText: 'Rien sans ton accord' }).locator('+ li'))
-      .toHaveText('Ce que tu ne vois jamais : l’e-mail d’un fan. À la porte, un pseudo et un nombre ; l’Historique ne garde que des totaux.');
+    // Cinq phrases en grand, chacune avec son explication ; ce qui se dit ailleurs (le prix des clients, l’e-mail d’un fan,
+    // l’offre du soir) n’y est pas redit.
+    expect(await page.locator('.conditions__liste li').evaluateAll((l) => l.map((e) => e.textContent.replace(/\s+/g, ' ').trim()))).toEqual([
+      'Gratuit pendant le lancement. Si ça devient payant, on te propose un tarif : tu acceptes, ou tu arrêtes.',
+      'Sans engagement. Tu arrêtes quand tu veux.',
+      'Tu choisis tes matchs et combien de places tu ouvres. Le reste de ta salle reste à toi.',
+      'Rien sans ton accord. Sur ce site, ton bar n’apparaît qu’avec ton accord écrit.',
+      'Aucun bar ne paie pour passer devant un autre. Sur ce site, les bars sont rangés par ville, par arrondissement, puis par nom. Comment on choisit les bars',
+    ]);
+    // Ce que le patron ne voit jamais : à la porte, et dans la question sur les données.
+    await expect(page.locator('#outils .outil--porte .outil__mots p').first()).toHaveText('Le fan montre son pass, tu le vises, c’est validé. Tu vois un pseudo et un nombre de personnes, jamais un e-mail.');
+    await expect(page.locator('.questions details', { hasText: 'Que deviennent les données' }).locator('p')).toContainText('tu ne vois jamais leur e-mail, et ton Historique ne garde que des totaux.');
     // La description ne promet pas ce que le produit ne fait pas encore : aucun bar n’apprend « qui a réservé » ; à la porte, un pseudo et un nombre.
     for (const balise of ['meta[name="description"]', 'meta[property="og:description"]']) {
       expect(await page.locator(balise).getAttribute('content'), balise).not.toMatch(/qui a réservé|te dit qui/);
     }
     const ordre = page.locator('.conditions__liste li', { hasText: 'Aucun bar ne paie' });
-    await expect(ordre).toHaveText('Aucun bar ne paie pour passer devant un autre. Sur ce site, les bars sont rangés par ville, par arrondissement, puis par nom. Comment on choisit les bars');
     await expect(ordre.locator('a')).toHaveAttribute('href', '/comment-on-choisit-les-bars.html');
     // Au-dessus du formulaire, rien qui le répète ou qui en éloigne : son titre et son délai.
     expect(await page.$$eval('#proposer .contact__intro > *', (e) => e.map((x) => x.tagName.toLowerCase()))).toEqual(['h2', 'p']);
@@ -665,29 +707,42 @@ test.describe('ce que la page charge', () => {
 // a ses règles dans la page ; pour-les-bars.css et le script du formulaire attendent qu’il soit affiché
 // (pour-les-bars-amorce.js). Lighthouse mobile : 93–97 quand ils partaient avec le reste, 98–99 depuis.
 test.describe('le premier écran d’abord', () => {
-  // La part de chaque boîte qui est à l’écran (un conteneur peut grandir sous l’écran sans que rien ne bouge). La scène
-  // de la salle (.salle, aria-hidden) compte par sa boîte, posée dès le premier affichage ; ce qu’elle contient est
-  // caché jusqu’à pour-les-bars.css, qui le dessine dedans sans rien pousser.
-  const boitesALEcran = (page) => page.evaluate(() => [...document.querySelectorAll('body *')]
-    .filter((e) => !e.parentElement.closest('.salle'))
-    .map((e) => [e, e.getBoundingClientRect()])
-    .filter(([, b]) => b.width > 0 && b.height > 0 && b.top < window.innerHeight && b.bottom > 0)
-    .map(([e, b]) => {
-      const haut = Math.max(b.top, 0);
-      const bas = Math.min(b.bottom, window.innerHeight);
-      // « est-vu » : la classe que le script pose quand une heure du tableau paraît ; elle ne bouge aucune boîte.
-      return `${e.tagName.toLowerCase()}.${(e.getAttribute('class') ?? '').replace(' est-vu', '')} ${Math.round(b.left)},${Math.round(haut)} ${Math.round(b.width)}×${Math.round(bas - haut)}`;
-    }));
-  // Les boîtes qui ont bougé de plus de `tolerance` pixels entre deux relevés.
+  // La part de chaque boîte qui est à l’écran (un conteneur peut grandir sous l’écran sans que rien ne bouge). La suite de la page n’en est
+  // pas : elle attend la feuille, cachée (opacity 0, vérifié plus bas), et paraît d’un coup, à une place encore vide ; sur un très grand
+  // écran, son début est sous le premier.
+  // Chaque élément garde son numéro d’un relevé à l’autre (« #12 ») : une boîte se compare à elle-même.
+  const boitesALEcran = (page) => page.evaluate(() => {
+    window.numeros ??= new Map();
+    return [...document.querySelectorAll('body *')]
+      .filter((e) => !e.closest('main > :not(.scene, .contact)'))
+      .map((e) => [e, e.getBoundingClientRect()])
+      .filter(([, b]) => b.width > 0 && b.height > 0 && b.top < window.innerHeight && b.bottom > 0)
+      .map(([e, b]) => {
+        if (!window.numeros.has(e)) window.numeros.set(e, window.numeros.size);
+        const haut = Math.max(b.top, 0);
+        const bas = Math.min(b.bottom, window.innerHeight);
+        return `#${window.numeros.get(e)} ${e.tagName.toLowerCase()}.${e.getAttribute('class') ?? ''} ${Math.round(b.left)},${Math.round(haut)} ${Math.round(b.width)}×${Math.round(bas - haut)}`;
+      });
+  });
+  // Les boîtes qui ont bougé de plus de `tolerance` pixels entre deux relevés, ou qui sont entrées dans l’écran, ou sorties. Une seule
+  // exception : au bord de l’écran, une boîte qui n’y montre qu’un pixel de plus que la tolérance peut y entrer ou en sortir sans que
+  // rien ait bougé (à 412 × 823, l’étiquette de la case commence à 822,4 ou à 823,0 px selon l’arrondi du défilement).
   const bougees = (avant, apres, tolerance) => {
-    const lire = (ligne) => ligne.match(/^(.*) (-?\d+),(-?\d+) (\d+)×(\d+)$/);
-    if (avant.length !== apres.length) return [`${avant.length} boîtes, puis ${apres.length}`];
-    return avant.filter((ligne, i) => {
-      const [, nom, ...a] = lire(ligne);
-      const [, autre, ...b] = lire(apres[i]);
-      return nom !== autre || a.some((v, j) => Math.abs(Number(v) - Number(b[j])) > tolerance);
-    }).map((ligne) => `${ligne} → ${apres[avant.indexOf(ligne)]}`);
+    const lire = (ligne) => { const [, numero, nom, ...boite] = ligne.match(/^#(\d+) (.*) (-?\d+),(-?\d+) (\d+)×(\d+)$/); return [numero, { ligne, nom, boite: boite.map(Number) }]; };
+    const [a, b] = [new Map(avant.map(lire)), new Map(apres.map(lire))];
+    return [...new Set([...a.keys(), ...b.keys()])].filter((n) => {
+      const [x, y] = [a.get(n), b.get(n)];
+      if (!x || !y) return (x ?? y).boite[3] > tolerance + 1;
+      return x.nom !== y.nom || x.boite.some((v, j) => Math.abs(v - y.boite[j]) > tolerance);
+    }).map((n) => `${a.get(n)?.ligne ?? 'absente'} → ${b.get(n)?.ligne ?? 'absente'}`);
   };
+  test('témoin : une boîte qui bouge de 2 px, qui entre dans l’écran de 3 px ou qui en sort est vue ; un pixel au bord ne compte pas', () => {
+    const repos = ['#1 p.a 16,100 300×40', '#2 p.b 16,820 300×2'];
+    expect(bougees(repos, ['#1 p.a 16,101 300×40', '#2 p.b 16,820 300×2', '#3 p.c 16,822 300×1'], 1)).toEqual([]);
+    expect(bougees(repos, ['#1 p.a 16,102 300×40', '#2 p.b 16,820 300×2'], 1)).toHaveLength(1);
+    expect(bougees(repos, [...repos, '#3 p.c 16,820 300×3'], 1)).toEqual(['absente → #3 p.c 16,820 300×3']);
+    expect(bougees(repos, [repos[1]], 1)).toEqual(['#1 p.a 16,100 300×40 → absente']);
+  });
   // Retient une adresse jusqu’à ce qu’on la lâche.
   const retenir = async (page, motif) => {
     let lacher;
@@ -722,10 +777,10 @@ test.describe('le premier écran d’abord', () => {
     };
   });
 
-  test('dans la tête, deux feuilles bloquent (styles.css et la feuille de match, feuille.css : le tableau de la soirée est au premier écran à l’ordinateur) ; pour-les-bars.css n’y est que pour qui n’a pas JavaScript, et le HTML compressé arrive en deux allers-retours', () => {
+  test('dans la tête, deux feuilles bloquent (styles.css et carton.css, la matière des pages) ; pour-les-bars.css n’y est que pour qui n’a pas JavaScript, et le HTML compressé arrive en deux allers-retours', () => {
     const tete = SOURCE.slice(0, SOURCE.indexOf('</head>'));
     const sansNoscript = tete.replace(/<noscript>[\s\S]*?<\/noscript>/g, '');
-    expect([...sansNoscript.matchAll(/<link\b[^>]*\brel="stylesheet"[^>]*>/g)].map(([lien]) => lien)).toEqual(['<link rel="stylesheet" href="/styles.css">', '<link rel="stylesheet" href="/feuille.css">']);
+    expect([...sansNoscript.matchAll(/<link\b[^>]*\brel="stylesheet"[^>]*>/g)].map(([lien]) => lien)).toEqual(['<link rel="stylesheet" href="/styles.css">', '<link rel="stylesheet" href="/carton.css">']);
     expect([...tete.matchAll(/<noscript>([\s\S]*?)<\/noscript>/g)].map(([, contenu]) => contenu)).toEqual(['<link rel="stylesheet" href="/pour-les-bars.css">']);
     expect(SOURCE.slice(SOURCE.indexOf('</head>')).match(/<link\b/g)).toBeNull();
     // Le HTML est la première chose qu’attend le téléphone. GitHub Pages le sert compressé en gzip, et Lighthouse se
@@ -737,6 +792,8 @@ test.describe('le premier écran d’abord', () => {
     expect(gzipSync(Buffer.from(SOURCE)).length, 'pour-les-bars.html, compressé : 40 000 octets au plus. Pour ajouter du texte, faire de la '
       + 'place dans la page : un commentaire HTML, un SVG répété (un <symbol> dans les définitions cachées et des <use>), '
       + 'une règle du style de la tête qui ne sert pas au premier écran (elle va dans pour-les-bars.css)').toBeLessThanOrEqual(40000);
+    // Et 73 000 octets bruts au plus, comme la page en anglais (62 500 le 22 décembre 2026 ; 72 142 la veille).
+    expect(Buffer.byteLength(SOURCE)).toBeLessThan(73_000);
   });
 
   // Le formulaire au repos a toutes ses règles dans le style de la page (grille, marges, bord des champs à 3:1) : son
@@ -868,8 +925,14 @@ test.describe('le premier écran d’abord', () => {
     const contexte = await browser.newContext({ baseURL, javaScriptEnabled: false });
     const page = await contexte.newPage();
     await page.goto(PAGE);
-    await expect(page.locator('.marche__etape').first()).toHaveCSS('border-radius', '24px');
-    await expect(page.locator('.marche__numero span').first()).toHaveCSS('border-radius', '50%');
+    // Les trois étapes sont une liste numérotée (D4), pas trois cartes : un trait au-dessus de chacune, ni rayon ni fond, et de
+    // grands chiffres (carton.css).
+    const etape = page.locator('.marche__etapes li').first();
+    await expect(etape).toHaveCSS('border-top-width', /^(1|1\.5|2)px$/);
+    await expect(etape).toHaveCSS('border-radius', '0px');
+    await expect(etape).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(etape).toHaveCSS('box-shadow', 'none');
+    expect(await etape.evaluate((e) => parseFloat(getComputedStyle(e, '::before').fontSize))).toBeGreaterThanOrEqual(64);
     await contexte.close();
   });
 
@@ -919,15 +982,72 @@ test.describe('le premier écran d’abord', () => {
       await page.waitForFunction(laPoliceEstLa);
       const avant = await boitesALEcran(page);
       expect(avant.length).toBeGreaterThan(20);
-      const scene = () => page.locator('.salle__sol').evaluate((sol) => getComputedStyle(sol).visibility);
-      expect(await scene()).toBe('hidden');
       lacher();
       await pret(page);
       await page.evaluate(() => window.scrollTo(0, 0));
       expect(await boitesALEcran(page)).toEqual(avant);
-      expect(await scene()).toBe('visible');
     });
   }
+
+  // Descendu avant que la feuille soit là (un réseau lent, un patron pressé) : la suite, encore sans ses règles, ne se montre pas
+  // à moitié et ne saute pas sous les yeux ; elle paraît d’un coup, à sa place (0,37 à 0,62 de décalage avant le 22 décembre 2026).
+  for (const [largeur, hauteur] of [[390, 844], [1440, 900], [1920, 1080]]) {
+    test(`à ${largeur}×${hauteur}, descendu avant l’arrivée de pour-les-bars.css : rien ne saute sous les yeux`, async ({ page }) => {
+      await page.addInitScript(() => {
+        window.decalages = [];
+        new PerformanceObserver((liste) => { for (const e of liste.getEntries()) window.decalages.push({ valeur: e.value, quoi: e.sources.map((s) => s.node?.className ?? '') }); }).observe({ type: 'layout-shift', buffered: true });
+      });
+      const lacher = await retenir(page, '**/pour-les-bars.css');
+      await page.setViewportSize({ width: largeur, height: hauteur });
+      const demande = page.waitForRequest('**/pour-les-bars.css');
+      await page.goto(PAGE, { waitUntil: 'domcontentloaded' });
+      await demande;
+      await page.waitForFunction(laPoliceEstLa);
+      await page.evaluate(() => document.querySelector('#veillee').scrollIntoView());
+      const opacites = () => page.evaluate(() => [...document.querySelectorAll('main > :not(.scene, .contact)')].map((e) => getComputedStyle(e).opacity));
+      expect(new Set(await opacites())).toEqual(new Set(['0']));
+      lacher();
+      await pret(page);
+      await expect.poll(async () => [...new Set(await opacites())]).toEqual(['1']);
+      await expect(page.locator('#veillee h2')).toBeVisible();
+      await page.waitForTimeout(400);
+      const decalages = await page.evaluate(() => window.decalages);
+      expect(decalages.reduce((total, d) => total + d.valeur, 0), JSON.stringify(decalages)).toBeLessThanOrEqual(0.003);
+    });
+  }
+
+  // « Proposer mon bar » touché avant que la feuille soit là, ou un lien #proposer ouvert sur un iPhone : ce qui est au-dessus du formulaire
+  // change ensuite de hauteur (de 90 à 300 px au téléphone, selon ce que la page porte, de 1 700 px à l’ordinateur). Chrome garde la place
+  // tout seul (l’ancrage du défilement) ; Safari, non : le test l’éteint, comme lui.
+  for (const [comment, chemin] of [['le bouton touché tout de suite', PAGE], ['un lien vers #proposer', `${PAGE}#proposer`]]) {
+    test(`${comment}, sans l’ancrage du défilement (Safari) : le formulaire est encore sous les yeux quand la feuille est arrivée`, async ({ page }) => {
+      const lacher = await retenir(page, '**/pour-les-bars.css');
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.addInitScript(() => { const f = new CSSStyleSheet(); f.replaceSync('* { overflow-anchor: none !important; }'); document.adoptedStyleSheets = [f]; });
+      const demande = page.waitForRequest('**/pour-les-bars.css');
+      await page.goto(chemin, { waitUntil: 'domcontentloaded' });
+      await demande;
+      await page.waitForFunction(laPoliceEstLa);
+      if (chemin === PAGE) await page.locator('.ouverture-bars .capsule').click();
+      await expect(page.locator('#demande-bar')).toBeInViewport();
+      const place = () => page.evaluate(() => document.querySelector('#proposer').getBoundingClientRect().top + scrollY);
+      const avant = await place();
+      lacher();
+      await pret(page);
+      await page.waitForTimeout(300);
+      // Témoin : le formulaire a bien changé de place dans la page, d’assez pour sortir de l’écran sans ce que ce test protège.
+      expect(Math.abs(avant - await place()), 'le formulaire a changé de place dans la page').toBeGreaterThan(40);
+      expect(Math.abs(await page.evaluate(() => document.querySelector('#proposer').getBoundingClientRect().top)), 'le haut du formulaire, au haut de l’écran').toBeLessThanOrEqual(6);
+      await expect(page.locator('#demande-bar')).toBeInViewport();
+    });
+  }
+
+  test('pour-les-bars.css perdue en route : la suite paraît quand même, et se lit', async ({ page }) => {
+    await page.route('**/pour-les-bars.css', (route) => route.abort());
+    await page.goto(PAGE);
+    await expect.poll(() => page.evaluate(() => [...new Set([...document.querySelectorAll('main > *')].map((e) => getComputedStyle(e).opacity))]), { timeout: 7000 }).toEqual(['1']);
+    await expect(page.locator('#titre-conditions')).toBeVisible();
+  });
 
   // Arrivé par #proposer, on voit la fin des questions et la carte du formulaire : ni l’arrivée de la feuille, ni
   // celle du script n’y bougent rien, dans un ordre comme dans l’autre (le formulaire a déjà sa place, invisible ; il
@@ -960,6 +1080,36 @@ test.describe('le premier écran d’abord', () => {
         // Un pixel près : la hauteur de ce qui est au-dessus change, et la position de défilement s’arrondit.
         expect(bougees(avant, await boitesALEcran(page), 1)).toEqual([]);
       }
+    });
+  }
+});
+
+// Une page rechargée au milieu (ou rouverte par le téléphone, qui l’avait jetée) : la feuille arrive après coup et change la hauteur de la
+// page ; le navigateur, seul, rendait une place jusqu’à 1 300 px plus haut. La page note la sienne en partant et y revient.
+test.describe('rechargée, la page revient où l’on était', () => {
+  for (const [largeur, hauteur] of [[390, 844], [1440, 900]]) {
+    test(`à ${largeur}×${hauteur}, au milieu des questions, la feuille ralentie : la même ligne est au même endroit ; un visiteur qui a déjà bougé n’est pas ramené`, async ({ page }) => {
+      await page.route('**/pour-les-bars.css', async (route) => { await new Promise((suite) => { setTimeout(suite, 500); }); await route.continue(); });
+      await page.setViewportSize({ width: largeur, height: hauteur });
+      await page.goto(PAGE);
+      await pret(page);
+      const haut = () => page.evaluate(() => Math.round(document.querySelector('#titre-questions').getBoundingClientRect().top));
+      await page.evaluate(() => window.scrollTo(0, document.querySelector('#titre-questions').getBoundingClientRect().top + window.scrollY - 200));
+      await page.waitForTimeout(300);
+      const avant = await haut();
+      expect(Math.abs(avant - 200)).toBeLessThanOrEqual(1);
+      await page.reload();
+      await pret(page);
+      await page.waitForTimeout(400);
+      expect(Math.abs((await haut()) - avant), 'la même ligne, au même endroit').toBeLessThanOrEqual(2);
+      // Rechargée, puis une molette avant que la feuille arrive : la main du visiteur gagne.
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await page.mouse.move(200, 300);
+      await page.mouse.wheel(0, -20000);
+      await pret(page);
+      await page.waitForTimeout(700);
+      expect(await page.evaluate(() => window.scrollY)).toBeLessThan(avant + 2000);
+      expect(await page.evaluate(() => window.scrollY < document.querySelector('#titre-questions').getBoundingClientRect().top + window.scrollY - 900)).toBe(true);
     });
   }
 });
@@ -1011,10 +1161,13 @@ test.describe('sans JavaScript', () => {
     // Ce qu’un robot doit lire est dans le HTML, sans script.
     await expect(page.locator('.salle-soir .veillee__dit')).toHaveText('41 dans le bar à 21:00. 23 arrivés avec Baromatch, 18 sans réservation, 7 encore attendus.');
     await expect(page.locator('.salle-soir [data-v]')).toHaveCount(4);
-    await expect(page.locator('.marche__etape')).toHaveCount(3);
-    await expect(page.locator('.conditions__liste li')).toHaveCount(8);
-    await expect(page.locator('.conditions__liste li.fort')).toHaveCount(3);
+    await expect(page.locator('.marche__etapes li')).toHaveCount(3);
+    await expect(page.locator('.conditions__liste li')).toHaveCount(5);
     await expect(page.locator('.questions details')).toHaveCount(5);
+    // Sans script, l’enseigne au-dessus du formulaire est allumée, « Ton bar » imprimé : jamais une devanture éteinte sans raison.
+    await expect(page.locator('#enseigne')).toHaveText('Ton bar');
+    await expect(page.locator('#enseigne')).toHaveCSS('opacity', '1');
+    await expect(page.locator('.devanture__allumee')).toHaveCSS('opacity', '1');
     await expect(page.locator('.formulaire__ailleurs a[href="mailto:contact@baromatch.fr"]')).toBeVisible();
   });
 });
@@ -1131,7 +1284,7 @@ test.describe('le mouvement', () => {
     expect(await enCours(page)).toEqual([]);
   });
 
-  // Ta salle, ce soir, dans le tableau : ce qu’elle montre (l’heure, la phrase, ses quatre chiffres, les volets, la première heure, l’état des 80 sièges).
+  // Ta salle, ce soir : ce qu’elle montre (l’heure, la phrase, ses quatre chiffres, les volets, la première heure, l’état des 80 places).
   const salle = (page) => page.evaluate(() => {
     const figure = document.querySelector('.salle-soir');
     const lire = (e) => e.innerText.replace(/\s+/g, ' ').trim();
@@ -1141,8 +1294,8 @@ test.describe('le mouvement', () => {
       heure: lire(figure.querySelector('.salle-soir__heure')),
       dit: lire(figure.querySelector('.veillee__dit')),
       chiffres: [...figure.querySelectorAll('[data-v]')].map(lire),
-      volets: [...figure.querySelectorAll('.volet b')].map((b) => `${b.textContent}/${b.dataset.n}`).join(' '),
-      ouverte: lire(figure.querySelector('.etape p:last-child')),
+      volets: [...figure.querySelectorAll('.compte b')].map((b) => b.textContent).join(''),
+      ouverte: lire(figure.querySelector('.heure')),
       etats,
     };
   });
@@ -1151,8 +1304,8 @@ test.describe('le mouvement', () => {
     heure: '21:00',
     dit: '41 dans le bar à 21:00. 23 arrivés avec Baromatch, 18 sans réservation, 7 encore attendus.',
     chiffres: ['41', '23', '18', '7'],
-    volets: '4/4 1/1',
-    ouverte: '17:00 · Tu ouvres 35 places sur Baromatch. Les 45 autres restent à toi.',
+    volets: '41',
+    ouverte: '17:00 Tu ouvres 35 places sur Baromatch. Les 45 autres restent à toi.',
     etats: { a: 23, g: 7, e: 5, s: 18, l: 27 },
   };
   // À 21:30 : 3 des 7 fans attendus sont arrivés, et les 4 autres places gardées sont libérées, comptées absentes,
@@ -1162,8 +1315,8 @@ test.describe('le mouvement', () => {
     heure: '21:30',
     dit: '44 dans le bar à 21:30. 26 arrivés avec Baromatch, 18 sans réservation, 0 encore attendu.',
     chiffres: ['44', '26', '18', '0'],
-    volets: '4/4 4/4',
-    ouverte: '17:00 · Tu ouvres 35 places sur Baromatch. Les 45 autres restent à toi.',
+    volets: '44',
+    ouverte: '17:00 Tu ouvres 35 places sur Baromatch. Les 45 autres restent à toi.',
     etats: { a: 26, e: 5, s: 18, l: 31 },
   };
   // Les mots des chiffres, comme dans la Console : au singulier à 0 et 1.
@@ -1182,21 +1335,24 @@ test.describe('le mouvement', () => {
     await page.waitForTimeout(700);
     expect((await salle(page)).heure, 'rien ne se joue d’elle-même').toBe('21:00');
     const jouer = page.locator('#salle-jouer');
-    await expect(jouer).toHaveAttribute('aria-label', 'Rejouer la soirée');
+    // Le bouton est écrit (un triangle seul ne dit pas ce qu’il fait) ; la ligne au-dessus dit d’essayer.
+    await expect(jouer).toHaveAccessibleName('Rejouer la soirée');
+    await expect(jouer).toHaveText('Rejouer la soirée');
+    await expect(page.locator('.salle-soir__essai')).toHaveText('Essaie : choisis ta salle, ouvre tes places, rejoue la soirée.');
     await expect(page.locator('#salle-reponse')).toHaveText('Les 45 autres restent à toi.');
     // Chaque heure affichée, dans l’ordre, depuis le toucher.
     await page.evaluate(() => {
       window.heures = [];
       new MutationObserver(() => {
-        const heure = document.querySelector('.salle-soir__heure .v21')?.textContent;
+        const heure = document.querySelector('.salle-soir__heure')?.textContent;
         if (heure && heure !== window.heures.at(-1)) window.heures.push(heure);
       }).observe(document.querySelector('.salle-soir__heure'), { subtree: true, childList: true, characterData: true });
     });
     await jouer.click();
-    await expect(jouer).toHaveAttribute('aria-label', 'Mettre la soirée en pause');
+    await expect(jouer).toHaveText('Mettre en pause');
     await expect.poll(async () => (await salle(page)).heure, { timeout: 10_000 }).not.toBe('21:00');
     await jouer.click();
-    await expect(jouer).toHaveAttribute('aria-label', 'Reprendre la soirée');
+    await expect(jouer).toHaveText('Reprendre la soirée');
     const arretee = (await salle(page)).heure;
     await page.waitForTimeout(600);
     expect((await salle(page)).heure).toBe(arretee);
@@ -1207,13 +1363,13 @@ test.describe('le mouvement', () => {
     const heures = await page.evaluate(() => window.heures);
     expect(heures.length, heures.join(' ')).toBeGreaterThan(10);
     expect([...heures].sort()).toEqual(heures);
-    await expect(jouer).toHaveAttribute('aria-label', 'Rejouer la soirée');
+    await expect(jouer).toHaveText('Rejouer la soirée');
     // Les places sur Baromatch, de 5 en 5 : la salle, les chiffres et sa réponse suivent. Lu avec son nom.
     const quota = page.locator('#salle-quota');
     await page.getByRole('button', { name: '5 places en ligne de plus' }).click();
     await expect(quota).toHaveText('40 places sur Baromatch');
     await expect(page.locator('#salle-reponse')).toHaveText('Les 40 autres restent à toi.');
-    expect((await salle(page)).ouverte, 'la première heure suit les places ouvertes').toBe('17:00 · Tu ouvres 40 places sur Baromatch. Les 40 autres restent à toi.');
+    expect((await salle(page)).ouverte, 'la première heure suit les places ouvertes').toBe('17:00 Tu ouvres 40 places sur Baromatch. Les 40 autres restent à toi.');
     await page.getByRole('button', { name: '5 places en ligne de moins' }).click();
     await expect(quota).toHaveText('35 places sur Baromatch');
     await expect(page.locator('#salle-reponse')).toHaveText('Les 45 autres restent à toi.');
@@ -1275,8 +1431,95 @@ test.describe('le mouvement', () => {
     // Avec 10 places : à 21:30, le mot au singulier se lit après « Rejouer ».
     await page.locator('#salle-jouer').click();
     await expect.poll(async () => (await salle(page)).heure, { timeout: 15_000 }).toBe('21:30');
-    expect((await salle(page)).ouverte).toBe('17:00 · Tu ouvres 10 places sur Baromatch. Les 70 autres restent à toi.');
+    expect((await salle(page)).ouverte).toBe('17:00 Tu ouvres 10 places sur Baromatch. Les 70 autres restent à toi.');
     expect(await mots(page), 'à 10 places, plus personne n’est attendu à 21:30 : le mot passe au singulier').toEqual(['arrivés', 'attendu']);
+  });
+
+  // 22 décembre 2026 : « j’ai 45 places, un comptoir et un coin sous l’écran ; ça, c’est une cantine, pas mon bar » (un juré). La salle
+  // prend trois tailles, avec les mêmes tabourets : la même photo, deux rangs de tables en moins ou en plus. Les chiffres suivent.
+  const TAILLES = {
+    40: { heure: '21:00', dit: '19 dans le bar à 21:00. 10 arrivés avec Baromatch, 9 sans réservation, 3 encore attendus.', chiffres: ['19', '10', '9', '3'], volets: '19', ouverte: '17:00 Tu ouvres 15 places sur Baromatch. Les 25 autres restent à toi.', etats: { a: 10, g: 3, e: 2, s: 9, l: 16 } },
+    120: { heure: '21:00', dit: '60 dans le bar à 21:00. 33 arrivés avec Baromatch, 27 sans réservation, 10 encore attendus.', chiffres: ['60', '33', '27', '10'], volets: '60', ouverte: '17:00 Tu ouvres 50 places sur Baromatch. Les 70 autres restent à toi.', etats: { a: 33, g: 10, e: 7, s: 27, l: 43 } },
+  };
+  for (const [largeur, hauteur] of [[390, 844], [1440, 900]]) {
+    test(`à ${largeur} px, la salle prend trois tailles, 40, 80 et 120 places : chaque place sur son tabouret, les chiffres justes, et la page ne bouge pas`, async ({ page }) => {
+      const photos = [];
+      page.on('request', (r) => { if (/\/img\/carton\/salle\./.test(r.url())) photos.push(r.url()); });
+      await page.setViewportSize({ width: largeur, height: hauteur });
+      await page.goto(PAGE);
+      await pret(page);
+      await page.waitForFunction(laPoliceEstLa);
+      await page.locator('.salle').scrollIntoViewIfNeeded();
+      await expect.poll(() => page.locator('.salle img').evaluateAll((l) => l.length === 1 && l.every((i) => i.complete && i.naturalWidth > 0))).toBe(true);
+      // La seconde pose attend qu’on touche une taille : avant, la photo n’est demandée qu’une fois (Chrome 141 la redemandait au chargement).
+      expect(photos).toHaveLength(1);
+      const boutons = page.locator('[data-taille]');
+      await expect(boutons).toHaveText(['40 places', '80 places', '120 places']);
+      expect(await boutons.evaluateAll((l) => l.map((b) => b.getAttribute('aria-pressed')))).toEqual(['false', 'true', 'false']);
+      for (const b of await boutons.all()) expect((await b.boundingBox()).height, 'on le touche du pouce').toBeGreaterThanOrEqual(44);
+      // Où sont les places, comptées depuis les bords de la photo (en largeurs de photo) : le haut de la photo pour les deux premiers rangs, le
+      // bas pour les deux derniers. À 80 places, une seule photo ; à 40 et 120, les deux morceaux ; les distances doivent être les mêmes.
+      const relever = () => page.evaluate(() => {
+        const r = (e) => e.getBoundingClientRect();
+        const [haut, bas] = [...document.querySelectorAll('.salle img')].map(r);
+        const petite = document.querySelector('.salle').dataset.places !== '80';
+        const pied = petite ? bas : haut;
+        // Le centre d’une place, et sa taille posée (sans l’échelle d’une place vide, ni son mouvement).
+        const places = [...document.querySelectorAll('.salle__tables i')].map((i) => { const b = r(i); return [b.left + b.width / 2, b.top + b.height / 2, parseFloat(getComputedStyle(i).width)]; });
+        const l = haut.width;
+        const page = r(document.documentElement);
+        const boites = ['.salle', '.salle-soir__legende', '.tailles', '.heures', '#outils'].map((s) => { const b = r(document.querySelector(s)); return [b.left, b.top - page.top, b.width, b.height].map(Math.round); });
+        return {
+          boites,
+          debut: places.slice(0, 40).map(([x, y, d]) => [(x - haut.left) / l, (y - haut.top) / l, d / l]),
+          fin: places.slice(-40).map(([x, y, d]) => [(x - pied.left) / l, (pied.bottom - y) / l, d / l]),
+          // Les deux morceaux se recouvrent (le fondu), et tiennent dans le cadre.
+          raccord: petite ? haut.bottom - bas.top : null,
+          dedans: haut.top >= r(document.querySelector('.salle')).top - 1 && pied.bottom <= r(document.querySelector('.salle')).bottom + 1,
+        };
+      });
+      const a80 = await relever();
+      const proches = (lu, attendu, quoi) => lu.forEach((p, k) => p.forEach((v, n) => expect(Math.abs(v - attendu[k][n]), `${quoi}, place ${k}, ${['x', 'y', 'taille'][n]}`).toBeLessThanOrEqual(0.004)));
+      for (const taille of [40, 120, 80]) {
+        await page.locator(`[data-taille="${taille}"]`).click();
+        await expect(page.locator('.salle__tables i')).toHaveCount(taille);
+        // Quand la salle change, les deux morceaux de la photo sont là, prêts à peindre : jamais une demi-salle.
+        expect(await page.locator('.salle img').evaluateAll((l) => l.map((i) => i.complete && i.naturalWidth > 0))).toEqual([true, true]);
+        expect(await salle(page), `${taille} places`).toEqual(TAILLES[taille] ?? A_21_H);
+        await expect(page.locator('#salle-quota')).toHaveText(`${{ 40: 15, 80: 35, 120: 50 }[taille]} places sur Baromatch`);
+        expect(await boutons.evaluateAll((l) => l.map((b) => [b.dataset.taille, b.getAttribute('aria-pressed')]))).toEqual(['40', '80', '120'].map((t) => [t, String(t === String(taille))]));
+        const lu = await relever();
+        proches(lu.debut, a80.debut, `${taille} places, les premiers rangs`);
+        proches(lu.fin, a80.fin, `${taille} places, les derniers rangs`);
+        expect(lu.dedans, `${taille} places : la salle tient dans son cadre`).toBe(true);
+        if (lu.raccord !== null) expect(lu.raccord, 'les deux morceaux se fondent').toBeGreaterThan(5);
+        expect(lu.boites, `${taille} places : rien ne bouge autour`).toEqual(a80.boites);
+      }
+    });
+  }
+
+  test('dans une salle de 40 places, la soirée se joue aussi, et les places en ligne vont de 10 à 30 ; dans une de 120, jusqu’à 90', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(PAGE);
+    await pret(page);
+    const plus = page.getByRole('button', { name: '5 places en ligne de plus' });
+    const moins = page.getByRole('button', { name: '5 places en ligne de moins' });
+    await page.getByRole('group', { name: 'La taille de ta salle' }).getByRole('button', { name: '40 places' }).press('Enter');
+    await page.locator('#salle-jouer').click();
+    await expect.poll(async () => (await salle(page)).heure, { timeout: 15_000 }).toBe('21:30');
+    const fin = await salle(page);
+    expect(fin.dit).toBe('20 dans le bar à 21:30. 11 arrivés avec Baromatch, 9 sans réservation, 0 encore attendu.');
+    expect(Object.values(fin.etats).reduce((a, b) => a + b, 0)).toBe(40);
+    for (let i = 0; i < 5; i += 1) await plus.click();
+    await expect(page.locator('#salle-quota')).toHaveText('30 places sur Baromatch');
+    await expect(page.locator('#salle-reponse')).toHaveText('Les 10 autres restent à toi.');
+    for (let i = 0; i < 6; i += 1) await moins.click();
+    await expect(page.locator('#salle-quota')).toHaveText('10 places sur Baromatch');
+    await page.locator('[data-taille="120"]').click();
+    for (let i = 0; i < 10; i += 1) await plus.click();
+    await expect(page.locator('#salle-quota')).toHaveText('90 places sur Baromatch');
+    await expect(page.locator('#salle-reponse')).toHaveText('Les 30 autres restent à toi.');
+    expect(Object.values((await salle(page)).etats).reduce((a, b) => a + b, 0)).toBe(120);
   });
 
   test('en mouvement réduit, et sans JavaScript, la salle est à 21:00 d’emblée ; sans mouvement, « Rejouer » avance d’un moment à l’autre, d’un coup', async ({ browser, baseURL }) => {
@@ -1286,21 +1529,25 @@ test.describe('le mouvement', () => {
       await page.goto(PAGE);
       if (options.javaScriptEnabled === false) {
         expect(await salle(page), JSON.stringify(options)).toEqual(A_21_H);
-        // Sans script, les boutons sont là, inactifs : rien ne les branche.
-        await expect(page.locator('.salle-soir__commandes button:not([disabled])')).toHaveCount(0);
+        // Sans script, les boutons sont dans le HTML, inactifs : rien ne les branche. La page n’invite donc pas à les essayer : ni la
+        // ligne « Essaie », ni eux, ne se montrent.
+        await expect(page.locator('.salle-soir__reglages button')).toHaveCount(6);
+        await expect(page.locator('.salle-soir__reglages button:not([disabled])')).toHaveCount(0);
+        for (const quoi of ['.salle-soir__commandes', '.tailles', '.salle-soir__essai']) await expect(page.locator(quoi)).toBeHidden();
+        await expect(page.locator('.salle-soir__legende')).toBeVisible();
         await contexte.close();
         continue;
       }
       await pret(page);
       expect(await salle(page), JSON.stringify(options)).toEqual(A_21_H);
-      await expect(page.locator('.salle-soir__commandes [disabled]')).toHaveCount(0);
-      // La scène et la lumière arrivent sans mouvement.
-      expect(await page.locator('.salle').evaluate((salle) => getComputedStyle(salle).animationName)).toBe('none');
-      expect(await page.locator('.lumiere').evaluate((l) => getComputedStyle(l, '::before').animationName)).toBe('none');
+      await expect(page.locator('.salle-soir__reglages [disabled]')).toHaveCount(0);
+      // Les places changent sans mouvement, la devanture au-dessus du formulaire s’allume d’un coup.
+      expect(await page.locator('.salle i').first().evaluate((i) => getComputedStyle(i).transitionDuration)).toBe('0s');
+      expect(await page.locator('.devanture__allumee').evaluate((i) => getComputedStyle(i).transitionDuration)).toBe('0s');
       // Les places changées d’abord : « Rejouer » repart quand même de 17:00, et le dit.
       await page.getByRole('button', { name: '5 places en ligne de plus' }).click();
       await page.getByRole('button', { name: '5 places en ligne de moins' }).click();
-      await expect(page.locator('#salle-jouer')).toHaveAttribute('aria-label', 'Rejouer la soirée');
+      await expect(page.locator('#salle-jouer')).toHaveText('Rejouer la soirée');
       await page.locator('#salle-jouer').click();
       expect((await salle(page)).heure).toBe('17:00');
       await expect.poll(async () => (await salle(page)).heure, { timeout: 10_000 }).toBe('21:30');
@@ -1341,8 +1588,8 @@ test.describe('le mouvement', () => {
     }
   });
 
-  // WCAG 2.2.2 : rien ne bouge de lui-même plus de 5 s. Les animations de la page finissent avant 5 s ; la soirée qui
-  // se joue (8 s) a son bouton pause, à côté d’elle ; la lumière ne bouge qu’avec le défilement.
+  // WCAG 2.2.2 : rien ne bouge de lui-même plus de 5 s. Les animations de la page finissent avant 5 s ; la soirée ne se joue que
+  // si on le demande, en 4,8 s, et son bouton devient une pause.
   test('aucune animation de la page ne dure plus de 5 s d’elle-même', async ({ page }) => {
     await page.goto(PAGE);
     await pret(page);
@@ -1350,19 +1597,190 @@ test.describe('le mouvement', () => {
     expect(durees.filter(([, fin]) => !(fin <= 5000))).toEqual([]);
   });
 
-  test('sans réduction, la scène de la salle et la lumière arrivent en douceur, et un petit verre se remplit pendant l’envoi', async ({ page }) => {
+  // La soirée rejouée : 4,8 s, et le début, où il ne se passe presque rien (17:00 à 18:45), en un cinquième du temps. L’horloge est
+  // la nôtre ; « Reprendre » repart de la minute où l’on s’est arrêté, au même rythme.
+  test('« Rejouer la soirée » dure 4,8 s : 18:45 au bout d’une seconde, 21:30 à la fin ; « Reprendre » repart de la même minute', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-21T20:00:00+01:00') });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(PAGE);
+    await pret(page);
+    await page.clock.pauseAt(new Date('2026-12-21T20:05:00+01:00'));
+    const minutes = async () => { const [h, m] = (await salle(page)).heure.split(':').map(Number); return h * 60 + m; };
+    const jouer = page.locator('#salle-jouer');
+    await jouer.click();
+    expect(await minutes(), 'elle part de 17:00').toBe(17 * 60);
+    await page.clock.runFor(980);
+    const uneSeconde = await minutes();
+    expect(uneSeconde, 'après une seconde environ : 18:45, à dix minutes près').toBeGreaterThan(18 * 60 + 35);
+    expect(uneSeconde).toBeLessThan(18 * 60 + 55);
+    await jouer.click();
+    await page.clock.runFor(3000);
+    expect(await minutes(), 'en pause, l’heure ne bouge pas').toBe(uneSeconde);
+    await jouer.click();
+    await page.clock.runFor(120);
+    expect(await minutes(), '« Reprendre » repart de la même minute').toBeLessThan(uneSeconde + 12);
+    await page.clock.runFor(3600);
+    expect(await minutes(), 'elle finit à 21:30, moins de 4,8 s de lecture en tout').toBeGreaterThan(21 * 60);
+    await page.clock.runFor(500);
+    expect(await minutes()).toBe(21 * 60 + 30);
+  });
+
+  test('sans réduction, une place change en douceur (transform), et un petit verre se remplit pendant l’envoi', async ({ page }) => {
     await simulerServeur(page, 'silence');
     await page.clock.install();
     await page.goto(PAGE);
     await pret(page);
-    expect(await page.locator('.salle').evaluate((salle) => getComputedStyle(salle).animationName)).toBe('pb-salle');
-    // Le relief reste : le sol garde sa 3D (une opacité en cours l’aplatirait) et son mur se dresse.
-    expect(await page.locator('.salle__sol').evaluate((sol) => [getComputedStyle(sol).transformStyle, getComputedStyle(sol).opacity, getComputedStyle(sol).animationName]))
-      .toEqual(['preserve-3d', '1', 'none']);
-    expect(await page.locator('.lumiere').evaluate((l) => [getComputedStyle(l, '::before').animationName, getComputedStyle(l, '::after').animationName]))
-      .toEqual(['pb-allumer', 'none']); // la lueur ambre du bas (::after) est ôtée : un seul ambre par écran, celui du bouton
+    expect(await page.locator('.salle i').first().evaluate((i) => getComputedStyle(i).transitionProperty)).toContain('transform');
     await envoyerUneDemande(page);
     await expect(page.locator('#demande-envoyer')).toHaveAttribute('aria-disabled', 'true');
     expect(await enCours(page)).toContain('pb-monter');
   });
+});
+
+// « L’enseigne à ton nom » (22 décembre 2026) : au-dessus du formulaire, la devanture est éteinte et son enseigne vide ; le nom
+// tapé dans « Nom du bar » s’y imprime, et la salle s’allume. Aucun champ de plus, rien d’envoyé ni de gardé en plus.
+test.describe('l’enseigne à son nom, au-dessus du formulaire', () => {
+  const enseigne = (page) => page.evaluate(() => {
+    const texte = document.getElementById('enseigne');
+    const boite = texte.getBoundingClientRect();
+    const devanture = texte.closest('.devanture').getBoundingClientRect();
+    return {
+      texte: texte.textContent,
+      enfants: texte.children.length,
+      allumee: Number(getComputedStyle(document.querySelector('.devanture__allumee')).opacity),
+      encre: Number(getComputedStyle(texte).opacity),
+      taille: parseFloat(texte.getAttribute('font-size')),
+      large: Math.round(boite.width),
+      deborde: boite.width > 0 && (boite.left < devanture.left || boite.right > devanture.right),
+      part: boite.width / devanture.width,
+    };
+  });
+  const attendreLAllumage = (page, opacite) => expect.poll(async () => (await enseigne(page)).allumee).toBe(opacite);
+
+  test('vide et éteinte à l’arrivée ; le nom s’imprime lettre à lettre et la salle s’allume ; un champ vidé l’éteint', async ({ page }) => {
+    await page.goto(`${PAGE}#proposer`);
+    await pret(page);
+    let lue = await enseigne(page);
+    expect([lue.allumee, lue.encre], 'éteinte, rien d’imprimé').toEqual([0, 0]);
+    const champ = page.locator('#demande-bar');
+    for (const [touche, attendu] of [['L', 'L'], ['e', 'Le'], [' ', 'Le'], ['Z', 'Le Z']]) {
+      await champ.press(touche === ' ' ? 'Space' : touche);
+      expect((await enseigne(page)).texte).toBe(attendu);
+    }
+    await champ.pressSequentially('inc des Amis');
+    lue = await enseigne(page);
+    expect([lue.texte, lue.encre, lue.enfants]).toEqual(['Le Zinc des Amis', 1, 0]);
+    await attendreLAllumage(page, 1);
+    await champ.fill('');
+    lue = await enseigne(page);
+    expect([lue.texte, lue.encre]).toEqual(['', 0]);
+    await attendreLAllumage(page, 0);
+    // Une espace seule n’est pas un nom.
+    await champ.fill('   ');
+    expect((await enseigne(page)).encre).toBe(0);
+  });
+
+  test('un long nom rétrécit pour tenir sur l’enseigne, puis s’arrête ; jamais plus grand qu’un nom court ; du texte, jamais du HTML', async ({ page }) => {
+    for (const largeur of [390, 1280]) {
+      await page.setViewportSize({ width: largeur, height: 844 });
+      await page.goto(`${PAGE}#proposer`);
+      await pret(page);
+      await page.waitForFunction(laPoliceEstLa);
+      const tailles = {};
+      for (const nom of ['Ici', 'Le Zinc des Amis', 'Le Grand Café des Sports du Faubourg', 'W'.repeat(80), 'Le Grand Café des Sports du Faubourg et de la Porte Saint-Denis']) {
+        await page.fill('#demande-bar', nom);
+        const lue = await enseigne(page);
+        tailles[nom] = lue.taille;
+        expect(lue.deborde, `${largeur} px, « ${nom.slice(0, 20)}… » dépasse la devanture`).toBe(false);
+        expect(lue.part, `${largeur} px, « ${nom.slice(0, 20)}… » tient sur l’enseigne`).toBeLessThanOrEqual(0.86);
+        expect(lue.texte, 'le nom, ou son début').toBe(nom.slice(0, lue.texte.length));
+        expect(lue.texte.length).toBe(Math.min(nom.length, 36));
+      }
+      expect(tailles['Le Zinc des Amis']).toBe(tailles.Ici);
+      expect(tailles['Le Grand Café des Sports du Faubourg']).toBeLessThan(tailles.Ici);
+      await page.fill('#demande-bar', '<img src=x onerror=alert(1)><b>Bar</b>');
+      const lue = await enseigne(page);
+      expect(lue.enfants, 'aucun élément créé').toBe(0);
+      expect(lue.texte.startsWith('<img src=x')).toBe(true);
+    }
+  });
+
+  test('elle ne dit rien à un lecteur d’écran, n’ajoute aucun champ, et n’écrit nulle part', async ({ page }) => {
+    const demandes = [];
+    page.on('request', (r) => demandes.push(new URL(r.url()).pathname));
+    await page.goto(`${PAGE}#proposer`);
+    await pret(page);
+    await expect(page.locator('.devanture--nuit')).toHaveAttribute('aria-hidden', 'true');
+    expect(await page.locator('#demande :is(input, textarea, select)').evaluateAll((l) => l.map((e) => e.name))).toEqual(['barName', 'contactName', 'email', 'city', 'consent', 'piege', '']);
+    await page.waitForLoadState('networkidle');
+    demandes.length = 0;
+    await page.locator('#demande-bar').pressSequentially('Le Zinc');
+    await page.waitForTimeout(400);
+    expect(demandes, 'taper ne demande rien au réseau').toEqual([]);
+    // Le brouillon de l’onglet est celui d’avant : les quatre champs, rien de plus.
+    expect(await page.evaluate(() => [Object.keys(sessionStorage), Object.keys(localStorage), Object.keys(JSON.parse(sessionStorage.getItem('baromatch-demande-bar')))]))
+      .toEqual([['baromatch-demande-bar'], [], ['barName', 'contactName', 'email', 'city']]);
+  });
+
+  test('après l’envoi, la devanture allumée garde son nom ; elle le retrouve aussi avec le brouillon, après un rechargement', async ({ page }) => {
+    await simulerServeur(page);
+    await page.clock.install();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(PAGE);
+    await pret(page);
+    await page.fill('#demande-bar', 'Le Zinc des Amis');
+    await page.reload();
+    await pret(page);
+    expect((await enseigne(page)).texte, 'le brouillon retrouvé').toBe('Le Zinc des Amis');
+    await envoyerUneDemande(page);
+    await expect(page.locator('#demande-envoyee')).toBeVisible();
+    const lue = await enseigne(page);
+    expect([lue.texte, lue.encre]).toEqual(['Le Zinc des Amis', 1]);
+    await attendreLAllumage(page, 1);
+    // « C’est envoyé. » et l’enseigne sont ensemble à l’écran.
+    await expect(page.locator('.merci__titre')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('#enseigne')).toBeInViewport({ ratio: 0.9 });
+  });
+
+  test('au téléphone, l’enseigne reste au-dessus du champ : le champ amené à l’écran, son nom s’y lit en le tapant', async ({ page }) => {
+    // La hauteur qui reste sur un iPhone quand le clavier est sorti : environ 400 px.
+    await page.setViewportSize({ width: 390, height: 400 });
+    await page.goto(PAGE);
+    await pret(page);
+    await page.locator('#demande-bar').focus();
+    await page.locator('#demande-bar').pressSequentially('Le Zinc des Amis');
+    await expect(page.locator('#demande-bar')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('#enseigne')).toBeInViewport({ ratio: 0.9 });
+  });
+});
+
+// Les deux objets du comptoir, montrés d’un toucher et sans script : le scan à la porte, puis ce qui reste après le match.
+test.describe('« Voir après le match » : l’Historique, d’un toucher', () => {
+  for (const [nom, options] of [['au doigt', {}], ['sans JavaScript', { javaScriptEnabled: false }]]) {
+    test(`${nom} : la Console montre l’Historique, puis revient à ce soir ; la page ne bouge pas`, async ({ browser, baseURL }) => {
+      const contexte = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, ...options });
+      const page = await contexte.newPage();
+      await page.goto(PAGE);
+      if (options.javaScriptEnabled !== false) await pret(page);
+      const console_ = page.locator('.outil--console');
+      await console_.scrollIntoViewIfNeeded();
+      const apres = console_.locator('.outil__apres');
+      await expect(apres).toHaveAttribute('src', '/img/bars/console-historique-640.webp');
+      await expect(apres).toHaveCSS('opacity', '0');
+      const bouton = console_.locator('.outil__bouton');
+      await expect(bouton).toHaveText(/Voir après le match/);
+      await bouton.evaluate((b) => scrollBy(0, b.getBoundingClientRect().top - 700));
+      const avant = await page.evaluate(() => scrollY);
+      await bouton.click();
+      await expect(apres).toHaveCSS('opacity', '1');
+      await expect(console_.locator('.outil__retour')).toBeVisible();
+      expect(Math.abs(await page.evaluate(() => scrollY) - avant)).toBeLessThanOrEqual(2);
+      await expect(console_.locator('.outil__demo')).toHaveText('Écran de démonstration');
+      // Ce que l’image dit en mots : aucun chiffre inventé, rien n’est promis.
+      expect(await apres.getAttribute('alt')).not.toMatch(/\d|%/);
+      await bouton.click();
+      await expect(apres).toHaveCSS('opacity', '0');
+      await contexte.close();
+    });
+  }
 });

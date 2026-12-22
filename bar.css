@@ -1,0 +1,80 @@
+/* La page d’un bar (generateur/bar.mjs), après carton.css et programme.css : la devanture en carton la nuit, son nom sur
+   l’enseigne, l’affiche du prochain match dans la vitrine ; puis les soirées sur le papier. */
+/* Le badge pour le site du bar */
+.regarder-badge { margin-top: 18px; border-block: 1.5px solid var(--nuit); }
+.regarder-badge summary { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 12px 0; font-size: 1.1875rem; font-weight: 750; line-height: 1.2; letter-spacing: -0.015em; list-style: none; cursor: pointer; }
+.regarder-badge summary::-webkit-details-marker { display: none; }
+.regarder-badge summary::after { content: ""; flex: none; width: 18px; height: 18px; margin-left: auto; background: linear-gradient(currentColor, currentColor) 50% / 100% 2.5px no-repeat, linear-gradient(currentColor, currentColor) 50% / 2.5px 100% no-repeat; }
+.regarder-badge[open] > summary::after { background-size: 100% 2.5px, 0 0; }
+.regarder-badge__image { height: auto; margin: 16px 0; }
+.regarder-badge__etiquette { display: block; margin-bottom: 6px; font-weight: 700; }
+.regarder-badge__code { width: 100%; margin-bottom: 18px; padding: 10px 12px; border: 1.5px solid var(--nuit); border-radius: 0; background: #FFFFFF; color: var(--nuit); font: 0.8125rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; field-sizing: content; resize: vertical; }
+@media (forced-colors: active) { .regarder-badge summary::after { forced-color-adjust: none; color: CanvasText; } }
+
+/* ---------- La scène ---------- */
+.bar__tete { margin-top: 6px; }
+.bar__ou { margin-block: 0; color: rgba(247, 247, 249, 0.76); font-size: 0.9375rem; font-weight: 700; }
+.bar__tete .titre__h { margin-top: 6px; line-height: 0.86; }
+.bar__tete .aj { --haut: 3.5rem; }
+/* La photo, ancrée en haut : on ne garde pas le bas de la table. Ses bords se fondent dans la nuit. */
+.devanture { position: relative; width: 108%; aspect-ratio: 1200 / 880; margin: 4px -4% 0; }
+.devanture picture, .devanture img, .devanture__enseigne { position: absolute; inset: 0; width: 100%; height: 100%; }
+.devanture img { max-width: none; object-fit: cover; object-position: 50% 0; -webkit-mask-image: linear-gradient(90deg, transparent 1%, #000 8%, #000 92%, transparent 99%), linear-gradient(transparent, #000 4%, #000 88%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent 1%, #000 8%, #000 92%, transparent 99%), linear-gradient(transparent, #000 4%, #000 88%, transparent); mask-composite: intersect; }
+.devanture__enseigne { overflow: hidden; }
+.devanture__enseigne text { fill: #14151F; fill-opacity: 0.9; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; letter-spacing: -0.03em; text-anchor: middle; }
+/* L’affiche, scotchée sur la vitrine de droite. */
+.devanture__affiche { position: absolute; left: 60.4%; top: 41%; width: 23.6%; transform: rotate(-3deg); color: inherit; }
+a.devanture__affiche:hover { transform: rotate(-1deg); }
+.scene--bar .scene__mots { position: relative; margin-top: -14px; padding-top: 0; }
+/* Au téléphone, la nuit et la lueur de la lampe suffisent autour de la devanture (la table ne se charge pas : la page reste
+   sous 160 Kio). Le grain d’encre de la petite affiche non plus, il ne se voit pas à cette taille. */
+@media (max-width: 899.98px) { .p-bar .scene--bar .scene__fixe { background-image: radial-gradient(110% 60% at 24% 8%, rgba(148, 104, 56, 0.34), rgba(148, 104, 56, 0) 70%); } }
+.p-bar .devanture__affiche .tirage::after { background-image: none; }
+.scene__quand small { display: block; margin-bottom: 2px; color: rgba(247, 247, 249, 0.76); font-size: 0.9375rem; font-weight: 600; }
+.scene--bar .scene__bouton { margin-top: 2px; }
+.scene__etat { margin: 0; color: rgba(247, 247, 249, 0.82); font-size: 0.875rem; font-weight: 600; line-height: 1.4; }
+.scene__etat a { color: inherit; }
+.scene--bar .scene__phrase { margin-top: 6px; color: rgba(247, 247, 249, 0.86); font-size: 1rem; }
+/* Parti : la devanture éteinte, sous la phrase. */
+.scene--parti .scene__fixe { min-height: 0; padding-bottom: 8px; }
+.scene--parti .devanture { margin-top: 12px; }
+
+/* ---------- Les soirées : le jour, puis l’heure en grand ---------- */
+.p-bar .soirees { border-bottom: 1.5px solid var(--nuit); }
+.p-bar .soirees:has(~ .sommaire):not(:has(~ .regarder-note, ~ #garder)) { border-bottom: 0; }
+.p-bar .soirees + .sommaire { margin-top: 0; }
+.p-bar .soiree { padding: 16px 0 20px; border-top: 1px solid var(--filet); }
+.p-bar .soiree:first-child { border-top: 1.5px solid var(--nuit); }
+.p-bar h2 + .soirees { margin-top: 18px; }
+.soiree__quand time { display: grid; }
+.soiree__jour { font-size: 1.125rem; font-weight: 750; line-height: 1.2; letter-spacing: -0.01em; }
+.soiree__heure { margin-top: 4px; font-size: 4.25rem; font-weight: 800; font-stretch: 78%; font-variant-numeric: normal; font-variation-settings: "opsz" 96; line-height: 0.84; letter-spacing: -0.005em; }
+.soiree__heure--mots { font-size: 2rem; line-height: 1; }
+.p-bar .soiree .regarder-carte__nom { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+.soiree .regarder-carte__nom > a { flex: 1; min-width: 0; }
+.soiree .insignes { flex: none; width: 56px; height: auto; }
+
+/* ---------- Son adresse, ce qu’il dit de lui ---------- */
+.adresse { margin-top: 16px; font-style: normal; }
+.adresse b { display: block; font-size: clamp(1.875rem, 8vw, 2.75rem); font-weight: 800; font-stretch: 82%; font-variation-settings: "opsz" 96; line-height: 1.02; letter-spacing: -0.01em; text-wrap: balance; }
+.adresse span:not(.visuellement-cache) { display: block; margin-top: 4px; font-size: 1.125rem; }
+.p-bar .regarder-atouts { margin-top: 16px; border-bottom: 1.5px solid var(--nuit); font-size: 1.125rem; font-weight: 700; }
+.p-bar .regarder-atouts li { display: block; padding: 12px 0; border-top: 1px solid var(--filet); }
+.p-bar .regarder-atouts li:first-child { border-top: 1.5px solid var(--nuit); }
+.p-bar .regarder-atouts li::after { content: none; }
+.p-bar .regarder-patron > p.regarder-suite { margin-top: 18px; }
+.p-bar .partage { margin-top: 36px; }
+
+@media (min-width: 900px) {
+  .scene--bar .scene__fixe { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: 1fr auto auto 1fr; grid-template-areas: ". photo" "tete photo" "mots photo" ". photo"; column-gap: 24px; padding-right: var(--marge); }
+  .bar__tete { grid-area: tete; min-width: 0; }
+  .scene--bar .scene__mots { grid-area: mots; margin-top: 22px; }
+  .scene--bar .devanture { grid-area: photo; align-self: center; justify-self: end; width: min(100%, (100svh - 130px) * 1.3636); margin: 0; }
+  .bar__tete .aj { --haut: 5.5rem; }
+  .scene--parti .scene__fixe { min-height: calc(100svh - var(--peche)); }
+}
+@media (forced-colors: active) { .devanture__enseigne text { fill: CanvasText; } }
+@media print { .devanture { display: none; } }
+/* La scène commence sous l’en-tête par la règle commune (carton.css, --tete) ; aucun mot d’un titre du papier n’est coupé. */
+.p-bar .chap h2 { font-size: min(clamp(2rem, 9vw, 3.25rem), 13.4vw); }
+@media (min-width: 900px) { .p-bar .chap h2 { font-size: min(3.25rem, 5.6vw); } }

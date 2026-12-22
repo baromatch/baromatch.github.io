@@ -1,7 +1,8 @@
 {
-  "_lisezMoi": "Les guides « Où regarder le match » par ville : pour chaque ville, sa clé en minuscules sans accent, son nom, les préfixes de ses codes postaux, une accroche (90 à 150 caractères), un titre, les paragraphes du guide (180 à 280 mots, vrais pour cette ville et aucune autre) et sa FAQ ; pour ajouter une ville, copie un bloc et réécris chaque champ. Rien qui dépende du moment (« pas encore », « ses premiers bars », « l’appli n’est pas ouverte ») et aucune place promise : le générateur ajoute lui-même en tête de la FAQ la question « Baromatch est-il à … ? », avec le vrai nombre de bars et l’état de l’appli.",
+  "_lisezMoi": "Les guides « Où regarder le match » par ville : pour chaque ville, sa clé en minuscules sans accent, son nom, ses clubs (leurs clés dans clubs.json : le premier donne son disque au sous-bock de la ville), les préfixes de ses codes postaux, une accroche (90 à 150 caractères), un titre, les paragraphes du guide (180 à 280 mots, vrais pour cette ville et aucune autre) et sa FAQ ; pour ajouter une ville, copie un bloc et réécris chaque champ. Rien qui dépende du moment (« pas encore », « ses premiers bars », « l’appli n’est pas ouverte ») et aucune place promise : le générateur ajoute lui-même en tête de la FAQ la question « Baromatch est-il à … ? », avec le vrai nombre de bars et l’état de l’appli.",
   "paris": {
     "nom": "Paris",
+    "clubs": ["psg", "paris-fc"],
     "codesPostaux": ["75"],
     "accroche": "Le PSG, le Classique, les soirs de Ligue des champions : à Paris, le match se regarde aussi dans les bars, d’Oberkampf à la porte de Saint-Cloud.",
     "titreGuide": "Paris, les soirs où le match prend la ville",
@@ -32,6 +33,7 @@
   },
   "lyon": {
     "nom": "Lyon",
+    "clubs": ["ol"],
     "codesPostaux": ["69001", "69002", "69003", "69004", "69005", "69006", "69007", "69008", "69009"],
     "accroche": "À Lyon, le stade est à Décines et le match se regarde en ville : Presqu’île, pentes de la Croix-Rousse, Guillotière. Le guide des soirs de Gones.",
     "titreGuide": "Lyon, un soir de match entre Rhône et Saône",
@@ -62,6 +64,7 @@
   },
   "marseille": {
     "nom": "Marseille",
+    "clubs": ["om"],
     "codesPostaux": ["13001", "13002", "13003", "13004", "13005", "13006", "13007", "13008", "13009", "13010", "13011", "13012", "13013", "13014", "13015", "13016"],
     "accroche": "À Marseille, l’OM se regarde partout, du Vieux-Port au Cours Julien, pas seulement au Vélodrome. Comment vivre un soir de match dans un bar d’ici.",
     "titreGuide": "Marseille, la ville entière regarde l’OM",
@@ -92,6 +95,7 @@
   },
   "lille": {
     "nom": "Lille",
+    "clubs": ["lille"],
     "codesPostaux": ["59000", "59160", "59260", "59777", "59800"],
     "accroche": "Le LOSC à Villeneuve-d’Ascq, le derby contre Lens, les soirs d’Europe : à Lille, le match se regarde rue Solférino, dans le Vieux-Lille et à Wazemmes.",
     "titreGuide": "Lille, les Dogues, Lens et les soirs d’Europe",

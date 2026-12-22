@@ -1,14 +1,45 @@
 // Attendre qu’une page soit finie avant de mesurer ce qui est sous le premier écran.
 // Sur « Pour les bars », pour-les-bars-amorce.js ne demande le formulaire et pour-les-bars.css qu’après le premier
 // affichage, donc après la fin du goto() : sans cette attente, un test lit le formulaire encore invisible et la page
-// sans sa feuille. Ailleurs, rien à attendre.
+// sans sa feuille. Sur l’accueil, accueil-nuit.js fait de même pour le récit (leRecitEstLa). Ailleurs, rien à attendre.
 export const attendreLaPageFinie = async (onglet) => {
+  if (new URL(onglet.url()).pathname === '/') await attendreLeRecit(onglet);
   if (new URL(onglet.url()).pathname !== '/pour-les-bars.html') return;
   await onglet.waitForFunction(() => {
     const formulaire = document.getElementById('demande');
     const feuille = [...document.styleSheets].some((s) => (s.href ?? '').endsWith('/pour-les-bars.css') && s.cssRules.length > 0);
     return feuille && !!formulaire && !formulaire.hidden && getComputedStyle(formulaire).visibility !== 'hidden';
   });
+};
+
+// Le récit de l’accueil est entier : sa feuille s’applique (--recit : certains navigateurs l’appliquent un instant après
+// l’avoir reçue, et la classe est-vivante ne suffit donc pas), son script a tout posé (le bouton du second film, sa
+// dernière ligne) et la page ne corrige plus son défilement. Sans script, la feuille vient par <noscript> avec la page :
+// rien à attendre. À passer à waitForFunction.
+export const leRecitEstLa = () => {
+  const soiree = document.querySelector('[data-soiree]');
+  if (!soiree || document.querySelector('noscript')?.children.length) return true;
+  return getComputedStyle(soiree).getPropertyValue('--recit').trim() === '1'
+    && [...document.querySelectorAll('[data-film-bouton]')].every((b) => !b.hidden)
+    && document.documentElement.style.overflowAnchor === '';
+};
+export const attendreLeRecit = async (onglet) => {
+  if (!await onglet.evaluate(leRecitEstLa)) await onglet.waitForFunction(leRecitEstLa, null, { timeout: 15_000 });
+};
+
+// Retenir la première demande d’un fichier ; les suivantes passent (ensuite : après tant de millisecondes). Chromium 141
+// redemande une feuille de style quand son « media » change : retenir aussi cette seconde demande l’empêcherait à jamais
+// de s’appliquer.
+export const retenir = async (onglet, motif, { ensuite = 0 } = {}) => {
+  let tenue = null;
+  let dire;
+  const demandee = new Promise((ok) => { dire = ok; });
+  await onglet.route(motif, async (route) => {
+    if (!tenue) { tenue = route; dire(); return; }
+    if (ensuite) await new Promise((ok) => { setTimeout(ok, ensuite); });
+    await route.continue();
+  });
+  return { demandee, laisser: () => tenue.continue() };
 };
 
 // La police est arrivée : le cœur de Bricolage Grotesque est chargé, et plus aucune police n’est en chemin. Pas

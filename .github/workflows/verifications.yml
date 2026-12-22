@@ -25,8 +25,15 @@ jobs:
     # Ubuntu 24.04, pas « ubuntu-latest » qui change de version : la clé du cache de ffmpeg nomme cette version.
     runs-on: ubuntu-24.04
     # 45 minutes : des tests lisent chaque page publiée, et le robot en publie de plus en plus (260 pages de match le
-    # 10 décembre). La suite prenait ici de 22 à 24 minutes début décembre ; le 10 décembre, de 23 à plus de 30.
+    # 10 décembre). La suite prenait ici de 22 à 24 minutes début décembre ; le 10 décembre, de 23 à plus de 30 ; le
+    # 21 décembre, de 28 à 42. D’où les dix parts ci-dessous.
     timeout-minutes: 45
+    # Dix machines, chacune un dixième des tests (--shard, plus bas) : ensemble, la suite entière. Une part rouge
+    # n’arrête pas les autres : la liste des tests qui échouent est complète.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -62,4 +69,4 @@ jobs:
         run: mkdir -p ~/paquets-ffmpeg/partial && sudo apt-get install -y --no-install-recommends -o Dir::Cache::Archives="$HOME/paquets-ffmpeg" ffmpeg
 
       - name: Lancer les vérifications
-        run: npx playwright test
+        run: npx playwright test --shard=${{ matrix.part }}/10

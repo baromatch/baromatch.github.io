@@ -10,7 +10,9 @@
 // - des aperçus de partage complets (Open Graph et X) ;
 // - un plan du site qui liste chaque page indexable, une fois, avec la date de son dernier vrai changement, et qui oublie un
 //   match passé comme le robot le supprime ; robots.txt n’en ferme aucune ;
-// - les liens qui relient l’accueil, « Ce soir », les pages des matchs et « Pour les bars », avec un texte qui dit où l’on va.
+// - les liens qui relient l’accueil, « Ce soir », les pages des matchs et « Pour les bars », avec un texte qui dit où l’on va ;
+// - ce que promettent un titre et un h1, le jour où un bar est publié mais n’annonce rien, et ce qu’un robot lit dans un h1 ;
+// - des pages de clubs et de compétitions qui ne se ressemblent pas trop, sur les vrais matchs de décembre.
 import { test, expect } from '@playwright/test';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -25,6 +27,9 @@ import { DESCRIPTION_MAX, DESCRIPTION_MIN, TITRE_MAX, TITRE_MIN } from '../gener
 import { JOUR_MS } from '../generateur/donnees.mjs';
 import { jourDeParis } from '../generateur/heure.mjs';
 import { evenementDuMatch } from '../generateur/jsonld.mjs';
+import { construireEnMemoire } from '../generateur/site.mjs';
+import { TEXTES_SUIVRE } from '../generateur/suivre.mjs';
+import { texteVisible } from '../generateur/controle.mjs';
 import { blocsDe, chargerLeVocabulaire, validerLaPage, validerUnBloc } from '../generateur/validateur.mjs';
 
 const ORIGINE = 'https://baromatch.fr';
@@ -152,10 +157,10 @@ for (const site of SITES) {
         expect(lu['twitter:image'], chemin).toEqual(lu['og:image']);
         expect(lu['og:image'][0].startsWith(`${ORIGINE}/`), chemin).toBe(true);
         expect([lu['og:image:width'][0], lu['og:image:height'][0]], chemin).toEqual(['1200', '630']);
-        // Une image de l’état courant du site : celle de la page (partage.png, écrite avec elle) ou l’image générale, jamais
+        // Une image de l’état courant du site : celle de la page (partage.jpg, écrite avec elle) ou l’image générale, jamais
         // un écusson ni un logo ajouté pour l’occasion.
         const fichier = decodeURIComponent(new URL(lu['og:image'][0]).pathname);
-        expect(existsSync(path.join(dossier, fichier)) || /^\/(?:matchs|regarder-le-match|bar|ce-soir|en)\/.*partage\.png$/.test(fichier), `${chemin} : ${fichier}`).toBe(true);
+        expect(existsSync(path.join(dossier, fichier)) || /^\/(?:matchs|regarder-le-match|bar|ce-soir|en)\/.*partage\.jpg$/.test(fichier), `${chemin} : ${fichier}`).toBe(true);
       }
     });
 
@@ -180,7 +185,7 @@ for (const site of SITES) {
         const questions = deType(html, 'Question');
         if (!questions.length) continue;
         faq += 1;
-        const corps = normaliser(html.split('<body>')[1].replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' '));
+        const corps = normaliser(html.split(/<body[^>]*>/)[1].replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' '));
         for (const question of questions) {
           expect(corps, `${chemin} : ${question.name}`).toContain(normaliser(question.name));
           expect(corps, `${chemin} : ${question.acceptedAnswer.text}`).toContain(normaliser(question.acceptedAnswer.text));
@@ -199,9 +204,15 @@ for (const site of SITES) {
         const racines = blocsDe(f.contenu).flatMap((b) => b['@graph']);
         expect(racines.filter((n) => typesDe(n).includes('SportsEvent')), f.chemin).toEqual([]);
         expect(deType(f.contenu, 'WebPage')[0].mainEntity, f.chemin).toBeUndefined();
-        // Le fil d’Ariane mène à l’accueil et à la semaine.
+        // La page parle des deux clubs du match, par leur nom entier.
+        const match = resultat.donnees.matchs.find((m) => m.slug === f.cle);
+        expect(deType(f.contenu, 'WebPage')[0].about, f.chemin).toEqual([match.domicile, match.exterieur].map((c) => ({ '@type': 'SportsTeam', name: c.nom, sport: 'Football' })));
+        // Le fil d’Ariane mène à l’accueil, à la semaine, puis à la compétition de ce match quand elle a sa page, et à aucune autre.
         const fil = deType(f.contenu, 'BreadcrumbList')[0].itemListElement;
-        expect(fil.map((i) => i.item ?? null), f.chemin).toEqual([`${ORIGINE}/`, `${ORIGINE}/matchs/`, `${ORIGINE}${f.chemin}`]);
+        const sienne = TEXTES_SUIVRE.competitions[match.competition];
+        const etapes = ['/', '/matchs/', ...(sienne ? [`/matchs/competition/${sienne.cle}/`] : []), f.chemin];
+        expect(fil.map((i) => i.item ?? null), f.chemin).toEqual(etapes.map((c) => `${ORIGINE}${c}`));
+        for (const etape of etapes) expect(pages.has(etape), `${f.chemin} → ${etape}`).toBe(true);
         // Chaque soirée : le lieu est un bar publié, jamais un autre ; le match est son « about », avec son nom, son jour
         // (le décalage de Paris) et ses deux équipes, sans lieu.
         for (const soiree of deType(f.contenu, 'Event')) {
@@ -211,6 +222,35 @@ for (const site of SITES) {
           expect(soiree.about.homeTeam.name, f.chemin).toBeTruthy();
           expect(soiree.about.awayTeam.name, f.chemin).toBeTruthy();
           expect(soiree.about.location, f.chemin).toBeUndefined();
+        }
+      }
+    });
+
+    test('la semaine : la liste de ses matchs (ItemList), dans l’ordre de la page, chacun vers la sienne', () => {
+      const html = pages.get('/matchs/');
+      const [liste] = deType(html, 'ItemList').filter((n) => n.name === 'Les matchs de la semaine');
+      expect(liste.numberOfItems).toBeGreaterThan(0);
+      expect(liste.itemListElement).toHaveLength(liste.numberOfItems);
+      expect(liste.itemListElement.map((i) => i.position)).toEqual(liste.itemListElement.map((_, i) => i + 1));
+      // Les sept jours de la feuille : les matchs liés avant « Et ensuite » (la semaine d’après), une fois chacun, dans le même ordre.
+      const corps = html.split('<main')[1].split('</main>')[0].split('id="titre-ensuite"')[0];
+      const lies = [...new Set([...corps.slice(corps.indexOf('class="feuille')).matchAll(/href="(\/matchs\/[a-z0-9-]+-\d{4}-\d{2}-\d{2}\/)"/g)].map((m) => m[1]))];
+      expect(liste.itemListElement.filter((i) => i.url).map((i) => cheminDe(i.url))).toEqual(lies);
+      for (const chemin of lies) expect(pages.has(chemin), chemin).toBe(true);
+    });
+
+    test('un h1 se lit d’une traite : ni dessin, ni mots collés, ni titre vide ; les pages écrites à la main aussi', () => {
+      for (const [chemin, html] of pages) {
+        // La 404 a ses quatre visages (page introuvable, bande, demande, lien d’un bar) : un seul se montre.
+        const titres = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => m[1]);
+        if (chemin !== '/404.html') expect(titres, chemin).toHaveLength(1);
+        for (const titre of titres) {
+          expect(titre, `${chemin} : un dessin dans le h1`).not.toMatch(/<(?:svg|img|picture|video)\b/);
+          // Les balises retirées sans rien mettre à la place, comme un robot : deux lignes d’une affiche ne se collent pas.
+          const lu = decoder(titre.replace(/<[^>]+>/g, '')).replace(/[\s\u00a0]+/g, ' ').trim();
+          expect(lu.length, chemin).toBeGreaterThan(2);
+          // (« Galatasaray A.Ş. », « Real Madrid C.F. » : un sigle a ses points ; une phrase collée a une minuscule avant le sien.)
+          expect(lu.replace(/LaLiga|iPhone|McDonald/g, ''), `${chemin} : ${lu}`).not.toMatch(/\p{Ll}\p{Lu}|[?!:;,]\p{L}|\p{Ll}\.\p{L}/u);
         }
       }
     });
@@ -262,7 +302,7 @@ for (const site of SITES) {
     });
 
     test('les liens qui relient l’accueil, « Ce soir », les pages des matchs et « Pour les bars », avec un texte qui dit où l’on va', () => {
-      const liens = (html) => [...html.split('<body>')[1].replace(/<textarea[\s\S]*?<\/textarea>/g, '').matchAll(/<a\b[^>]*?\shref="([^"#]*)[^"]*"[^>]*>([\s\S]*?)<\/a>/g)]
+      const liens = (html) => [...html.split(/<body[^>]*>/)[1].replace(/<textarea[\s\S]*?<\/textarea>/g, '').matchAll(/<a\b[^>]*?\shref="([^"#]*)[^"]*"[^>]*>([\s\S]*?)<\/a>/g)]
         .map((m) => ({
           href: decoder(m[1]),
           // Le texte du lien, sinon son nom parlé (le lien du logo n’a que celui-là).
@@ -366,6 +406,90 @@ test.describe('le plan du site au fil des passages', () => {
     // Un passage fait avec une horloge en retard ne fait jamais reculer la date du plan.
     await passer(heure('2026-10-29T08:00:00Z'));
     expect(accueil()).toBe('2026-10-30');
+  });
+});
+
+// Ce qu’un titre promet : « où », « un bar », « where to watch », seulement quand la page montre un vrai bar. Le cas qui manquait
+// (21 décembre 2026) : un bar est publié, il n’annonce rien ce soir, ou cette semaine, et Google peut déjà ouvrir ces pages.
+test.describe('un bar publié qui n’annonce rien ne fait rien promettre', () => {
+  const PROMET = /(?<!\p{L})(?:où|bars?)(?!\p{L})|where to watch|diffus/iu;
+  const lire = async (maintenant, publies) => {
+    const site = await construireEnMemoire({ source: `scenario:${SCENARIO}`, maintenant: Date.parse(maintenant), racine, contenu: { ...chargerLeContenu(racine), publies } });
+    expect(site.refusees).toEqual([]);
+    return (chemin) => {
+      const p = site.pages.find((x) => x.chemin === chemin);
+      const h1 = decoder(p.contenu.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)[1].replace(/<[^>]+>/g, '')).replace(/[\s\u00a0]+/g, ' ').trim();
+      expect(h1, chemin).not.toBe('');
+      return { ...p, h1, promet: [PROMET.test(p.titre), PROMET.test(h1)] };
+    };
+  };
+  const OUI = [true, true];
+  const NON = [false, false];
+
+  test('« Ce soir » : « où » seulement le soir où un vrai bar diffuse un match', async () => {
+    const tousLesBars = contenuDuScenario().publies;
+    const sansBarCeSoir = (await lire('2026-10-23T08:00:00Z', ['b-zinc']))('/ce-soir/');
+    expect(sansBarCeSoir.indexable).toBe(true);
+    expect([sansBarCeSoir.titre, sansBarCeSoir.h1]).toEqual(['Matchs de foot ce soir, vendredi 23 octobre — Baromatch', 'Le match de ce soir']);
+    expect(sansBarCeSoir.promet).toEqual(NON);
+    const avecUnBar = (await lire('2026-10-23T08:00:00Z', tousLesBars))('/ce-soir/');
+    expect([avecUnBar.titre, avecUnBar.h1]).toEqual(['Où regarder le match ce soir à Lyon, vendredi 23 octobre', 'Où regarder le match ce soir']);
+    // Aucun match ce soir-là, des bars publiés : le titre nomme la page, le h1 dit qu’il n’y en a pas.
+    const sansMatch = (await lire('2026-11-02T18:00:00Z', tousLesBars))('/ce-soir/');
+    expect([sansMatch.titre, sansMatch.h1]).toEqual(['Matchs de foot ce soir, lundi 2 novembre — Baromatch', 'Pas de match ce soir.']);
+  });
+
+  test('la semaine : « et où les voir » seulement si un vrai bar diffuse un match des sept jours', async () => {
+    const pleine = (await lire('2026-10-23T08:00:00Z', ['b-zinc']))('/matchs/');
+    expect([pleine.titre, pleine.h1]).toEqual(['Les matchs de foot de la semaine et où les voir — Baromatch', 'Les matchs de la semaine et où les voir']);
+    const muette = (await lire('2026-11-02T08:00:00Z', ['b-zinc']))('/matchs/');
+    expect(muette.indexable).toBe(true);
+    expect([muette.titre, muette.h1]).toEqual(['Les matchs de la semaine — Baromatch', 'Les matchs de la semaine']);
+    expect(muette.promet).toEqual(NON);
+    expect(muette.description).not.toMatch(/les bars qui/);
+  });
+
+  test('en anglais aussi : « where to watch » et « Paris bars » seulement avec un vrai bar de Paris (le guide de Paris garde son nom)', async () => {
+    const [sans, avec] = [await lire('2026-10-23T08:00:00Z', []), await lire('2026-10-23T08:00:00Z', contenuDuScenario().publies)];
+    for (const chemin of ['/en/premier-league/', '/en/champions-league/', '/en/matches/psg-barca-2026-10-24/']) expect(sans(chemin).promet, chemin).toEqual(NON);
+    expect(sans('/en/champions-league/').titre).toBe('Champions League kick-off times in Paris — Baromatch');
+    expect(avec('/en/champions-league/').titre).toBe('Where to watch the Champions League in Paris — Baromatch');
+    expect(avec('/en/matches/psg-barca-2026-10-24/').promet).toEqual(OUI);
+    // La Premier League n’a pas de bar à Paris dans ce scénario : elle ne promet rien, même quand d’autres pages le peuvent.
+    expect(avec('/en/premier-league/').promet).toEqual(NON);
+    for (const lire1 of [sans, avec]) expect(lire1('/en/').titre).toBe('Where to watch football in Paris — Baromatch');
+  });
+});
+
+// Les vrais matchs de décembre (tests/donnees/decembre.json) : le 21 au soir, Monaco et Nice ont le même prochain match.
+test.describe('les clubs et les compétitions, sur les vrais matchs du 21 décembre 2026', () => {
+  const lire = (maintenant) => construireEnMemoire({ source: `scenario:${path.join(racine, 'tests', 'donnees', 'decembre.json')}`, maintenant: Date.parse(maintenant), racine, contenu: chargerLeContenu(racine) });
+
+  test('deux pages que Google peut ouvrir ne partagent pas plus de 60 % de leurs suites de cinq mots', async () => {
+    const site = await lire('2026-12-21T20:30:00Z');
+    const pages = site.pages.filter((p) => ['club', 'competition'].includes(p.type) && p.indexable);
+    expect(pages.map((p) => p.cle)).toEqual(expect.arrayContaining(['psg', 'om', 'ol', 'lille', 'lens', 'monaco', 'nice', 'rennes', 'ligue-1']));
+    const suites = (p) => {
+      const mots = texteVisible(`<body>${p.contenu.split('<main')[1].split('</main>')[0]}`).toLowerCase().split(/\s+/);
+      return new Set(mots.slice(0, -4).map((_, i) => mots.slice(i, i + 5).join(' ')));
+    };
+    const toutes = pages.map((p) => [p.cle, suites(p)]);
+    for (const [i, [a, A]] of toutes.entries()) {
+      for (const [b, B] of toutes.slice(i + 1)) {
+        const communes = [...A].filter((s) => B.has(s)).length;
+        expect(communes / (A.size + B.size - communes), `${a} et ${b}`).toBeLessThan(0.6);
+      }
+    }
+  });
+
+  test('la description d’un club donne son prochain match, jamais un match déjà commencé ; son nom entier est écrit dans la page', async () => {
+    const description = async (maintenant) => (await lire(maintenant)).pages.find((p) => p.chemin === '/matchs/club/psg/');
+    const avant = await description('2027-01-03T19:30:00Z');
+    expect(avant.description).toBe('Le prochain match du PSG : Lens – PSG, dimanche 3 janvier à 20:45. Puis ses 5 matchs suivants, à l’heure de Paris, et son agenda pour ton téléphone.');
+    // 21:30, à la mi-temps : le prochain est le suivant, et ceux qui restent sont comptés après lui.
+    const pendant = await description('2027-01-03T20:30:00Z');
+    expect(pendant.description).toMatch(/^Le prochain match du PSG : (?!Lens – PSG).+, \p{L}+ \d{1,2}(?:er)? janvier à \d\d:\d\d\. Puis ses 4 matchs suivants/u);
+    expect(texteVisible(`<body>${pendant.contenu.split('<main')[1].split('</main>')[0]}`)).toContain('Paris Saint-Germain');
   });
 });
 

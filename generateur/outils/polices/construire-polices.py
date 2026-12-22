@@ -21,12 +21,22 @@
 # - Les signes : le reste du fichier latin de Google (½, ±, ¿…), sans les accents seuls (U+0300 à U+036F) ni les
 #   caractères invisibles ; le crénage.
 # - Le latin étendu : ses lettres de U+0100 à U+017F et Ș ș Ț ț (U+0218 à U+021B), hors du cœur ; sans crénage.
-# Les trois axes (graisse, largeur, taille optique) restent entiers : le site s’en sert de 400 à 800, de 82 à 100 %, et à
-# opsz 16, 72 et 96. L’horodatage de la source est gardé, pour que deux passages donnent les mêmes octets.
+# Les trois axes (graisse, largeur, taille optique) restent entiers : le site s’en sert de 400 à 800, de 80 à 100 %, et
+# l’opsz suit la taille du texte (de 12 à 96). L’horodatage de la source est gardé, pour que deux passages donnent les
+# mêmes octets.
+# Le crénage est ensuite rangé sans rien perdre (21 décembre 2026) : ses tables de classes coupées là où elles sont
+# creuses (compactage de niveau 9) et ses variations dédoublonnées. Le cœur passe de 107 956 à 106 980 octets, les
+# signes de 12 780 à 12 680 ; verifier-identite.py ne trouve aucun écart, ni les captures de chaque type de page.
+# Mesuré le même jour et refusé : une instance réduite aux graisses du site (400 à 800) pèserait 103 424 octets, mais
+# ses contours, ses chasses et son crénage bougent jusqu’à 2 millièmes de la taille du texte : les captures changent sur
+# chaque page (une ligne d’À propos passe à la ligne suivante). Une graisse plus étroite ne se fait qu’avec un dessin
+# identique.
 import os
 import sys
 
+import fontTools.varLib.varStore  # noqa: F401 (ajoute VarStore.optimize et le renvoi des index de variation)
 from fontTools import subset
+from fontTools.otlLib.optimize.gpos import compact
 from fontTools.ttLib import TTFont
 
 if len(sys.argv) != 3:
@@ -59,6 +69,15 @@ SIGNES = latin - COEUR - codes((0x300, 0x36F), 0x200B, 0xFEFF) - etendu
 ETENDU = (etendu & codes((0x100, 0x17F), (0x218, 0x21B))) - COEUR - SIGNES
 
 
+def ranger_le_crenage(police):
+    # Les mêmes valeurs, rangées plus serré : les tables de classes coupées là où elles sont creuses, puis les variations
+    # du crénage dédoublonnées et leurs index renvoyés là où le crénage les lit.
+    compact(police, 9)
+    variations = police['GDEF'].table.VarStore.optimize()
+    police['GDEF'].table.remap_device_varidxes(variations)
+    police['GPOS'].table.remap_device_varidxes(variations)
+
+
 def reduire(chemin, garder, nom, traits):
     police = TTFont(chemin, recalcTimestamp=False)
     options = subset.Options()
@@ -67,6 +86,8 @@ def reduire(chemin, garder, nom, traits):
     reducteur = subset.Subsetter(options)
     reducteur.populate(unicodes=sorted(garder))
     reducteur.subset(police)
+    if 'GPOS' in police:
+        ranger_le_crenage(police)
     fichier = os.path.join(sortie, f'{nom}.woff2')
     police.save(fichier)
     obtenus = set(police.getBestCmap())

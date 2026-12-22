@@ -78,6 +78,17 @@ test.describe('les logos de la page presse', () => {
     expect(enTetePng(duDepot('presse', 'baromatch-icone.png'))).toMatchObject({ largeur: 1024, hauteur: 1024 });
     expect(proportionsSvg(readFileSync(duDepot('presse', 'baromatch-icone.svg'), 'utf8'))).toBe(1);
   });
+
+  // Le logo des données structurées (l’Organization), prêt depuis le 21 décembre 2026 (S-7) : le même dessin que
+  // presse/baromatch-icone.svg, rendu par Chromium à 192 px puis en palette de 128 couleurs (Pillow), quelques
+  // kilo-octets au lieu des 579 058 octets du PNG du kit. Google demande un carré d’au moins 112 px.
+  test('le petit logo de l’Organization : un PNG carré de 192 px, sous 16 Ko', () => {
+    const fichier = duDepot('img', 'baromatch-icone-192.png');
+    const octets = readFileSync(fichier);
+    expect(octets.readUInt32BE(0)).toBe(0x89504e47);
+    expect([octets.readUInt32BE(16), octets.readUInt32BE(20)]).toEqual([192, 192]);
+    expect(statSync(fichier).size).toBeLessThan(16 * 1024);
+  });
 });
 
 // Les anciennes captures (un bar inventé à une vraie adresse, de vrais clubs à une date passée, « 1 place par compte »)

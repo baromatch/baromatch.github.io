@@ -29,7 +29,7 @@ export const SCRIPT_DU_PLAN = '<script src="/plan.js" defer></script>';
 export const FEUILLE_DU_PLAN = '/plan.css';
 // Le choix du propriétaire, en attente : « arrondissements » (une démo marquée « Démo », à l’échelle des arrondissements,
 // jamais à une adresse) ou « aucune » (le plan reste vide, avec la phrase vraie). Un seul interrupteur.
-export const PLAN_DEMO = 'arrondissements';
+export const PLAN_DEMO = 'aucune';
 // Au-delà, les matchs restent dans la liste des pages (le programme tient sur un écran de téléphone).
 export const MATCHS_MAX = 10;
 const VUE = '22 30 970 772';
@@ -205,7 +205,8 @@ export const planDeParis = ({ matchs, donnees, marque, chemin, maintenant, jour 
     return `<div class="prog" data-i="${k}"><label class="prog__l" for="m-${k}"><span class="visuellement-cache">${e(heure)}, </span><span class="lockup">${paireDInsignes(m.domicile, m.exterieur, { fond: 'light', maintenant })}<span class="lockup__t">${e(nomCourt(m))}</span></span><span class="prog__c">${e(m.competition)}</span>${script ? `<span class="prog__etat" data-debut="${debutDe(m)}" data-fin="${fin}"></span>` : ''}</label>${lien}</div>`;
   };
   const colonnes = groupes.map((g) => `<div class="guide__col" role="group" aria-label="${e(remplir(T.coup, { heure: g.heure }))}"><p class="guide__heure" aria-hidden="true"><span>${e(g.heure)}</span></p><div class="guide__cells">${g.matchs.map(([m, k]) => cellule(m, k, g.heure)).join('')}</div></div>`).join('\n');
-  const titre = (n, id, a, suite) => `<${niveau} class="etape" id="${id}"><span class="etape__n" aria-hidden="true">${n}</span> ${e(a)}${suite ? ` <span class="etape__q">· ${e(suite)}</span>` : ''}</${niveau}>`;
+  // Sur la page d’un match (fixe), le titre « Ton bar » n’a pas de numéro : il n’y a pas d’étape 1 avant lui (audit B-6).
+  const titre = (n, id, a, suite) => `<${niveau} class="etape" id="${id}">${fixe ? '' : `<span class="etape__n" aria-hidden="true">${n}</span> `}${e(a)}${suite ? ` <span class="etape__q">· ${e(suite)}</span>` : ''}</${niveau}>`;
   const haut = !fixe && donnees.bars.length === 0
     ? `<p class="soir__verite soir__verite--haut">${PLAN_DEMO === 'arrondissements' ? `<span class="etiquette-demo etiquette-demo--grand">${e(T.exemple)}</span> ` : ''}${e(T.verite.haut)}</p>\n`
     : '';
@@ -214,27 +215,13 @@ export const planDeParis = ({ matchs, donnees, marque, chemin, maintenant, jour 
   const fixeRadio = fixe ? `<input class="prog__radio" type="radio" name="match" id="m-1" data-i="1" value="${e(liste[0].slug)}" checked hidden>\n` : '';
   const etape2 = `<div class="soir__tete">${titre(2, 'soir-etape2', T.etape2, T.etape2Suite)}</div>`;
   const scenes = liste.map((m, i) => scene(m, i + 1, { donnees, T, avecPage: aUnePage(m) && !fixe, fixe, script })).join('\n');
-  const racine = chemin === '/' ? '' : '/';
-  const versLaListe = attente ?? `${racine}#attente`;
-  const essai = marque.appli?.ouverte ? '' : `<div class="essai-place">${titre(3, 'soir-etape3', T.etape3, '')}
-<p class="essai-place__texte">${e(T.essai.texte)}</p>
-<div class="tenir">
-${script
-    ? `<a class="tenir__btn" href="${versLaListe}" data-hold><span class="tenir__liq" aria-hidden="true"></span><span class="tenir__txt">${e(T.fiche.tenir)}</span><span class="tenir__ok" aria-hidden="true">${e(T.fiche.ok)}</span></a>
-<p class="tenir__note">${e(T.fiche.demo)}</p>
-<p class="tenir__suite" role="status" data-attente="${versLaListe}"></p>`
-    : `<a class="tenir__btn" href="${versLaListe}"><span class="tenir__txt">${e(T.fiche.tenirSansScript)}</span></a>
-<p class="tenir__note">${e(T.fiche.demo)}</p>`}
-</div>
-</div>
-`;
   return `<div class="soir soir--${guide ? 'guide' : fixe ? 'fixe' : 'rail'}${script ? '' : ' soir--sans-script'}" data-n="${liste.length}">
 ${defs()}
 ${haut}${etape1}${fixeRadio}${programme}${etape2}
 <div class="scenes">
 ${scenes}
 </div>
-${essai}</div>`;
+</div>`;
 };
 
 // Ce que le plan ne fait jamais : un style en ligne, un script, un bar posé en un point du plan quand aucun bar n’est publié.

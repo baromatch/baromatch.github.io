@@ -4,11 +4,13 @@
   padding-bottom: 96px;
   font-variant-numeric: tabular-nums;
 }
+/* La planche des insignes répétés (insigne.mjs, partagerLesDessins) : */
+.planche { position: absolute; width: 0; height: 0; overflow: hidden; }
 .regarder-fil ol {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 8px;
+  gap: 0;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -16,12 +18,12 @@
   color: var(--texte-discret);
 }
 .regarder-fil li { display: flex; align-items: center; }
-.regarder-fil li + li::before { content: "›"; content: "›" / ""; margin-right: 8px; color: var(--texte-discret); }
+/* Le séparateur suit son pas (jamais il ne commence une ligne, texte agrandi), et un seul écart : */
+.regarder-fil li:not(:last-child)::after { content: "›"; content: "›" / ""; margin: 0 8px; color: var(--texte-discret); }
 .regarder-fil a { display: inline; min-width: 44px; padding: 11px 0; color: var(--texte-doux); }
 .regarder-fil a:hover { color: var(--goutte); }
 .regarder-fil [aria-current] { color: var(--texte-doux); }
-/* Au téléphone, le fil d’une page de match s’arrête au parent : le nom du match est le titre, juste dessous. Le dernier
-   pas reste lu par un lecteur d’écran (gabarits.mjs, fil). */
+/* Au téléphone, le fil d’une page de match s’arrête au parent : */
 @media (max-width: 559.98px) {
   .regarder-fil--court [aria-current] {
     position: absolute; width: 1px; height: 1px; margin: -1px;
@@ -189,14 +191,14 @@
 }
 .regarder-appel .capsule { max-width: 100%; padding: 12px 24px; line-height: 1.25; text-align: center; text-wrap: balance; }
 .regarder-appel p { margin: 0; max-width: 40ch; color: var(--texte-doux); font-size: 0.9375rem; }
-/* Le lien du guide reste dans sa phrase (en ligne, sans boîte) : le point qui le suit ne part jamais seul à la ligne. */
+/* Le lien du guide reste dans sa phrase (en ligne, sans boîte) : */
 .regarder-premiers__guide { margin: 12px 0 0; }
 .regarder-premiers .regarder-appel { margin-top: 16px; }
 .regarder-premiers__bars { margin: 12px 0 0; color: var(--texte-doux); }
 .regarder-premiers__bars strong { color: var(--texte); }
 .regarder-premiers__bars a { display: inline-block; padding: 10px 0; }
 .regarder-attente .attente { margin: 0; }
-/* La liste d’attente dans la section qui l’appelle (la page d’un match, « Ce soir ») : à la place du bouton, sous un h3. */
+/* La liste d’attente dans la section qui l’appelle (la page d’un match, « Ce soir ») : */
 .regarder-attente--bloc { margin-top: 20px; }
 .regarder-attente--bloc h3 { margin: 0 0 12px; font-size: 1.1875rem; font-weight: 700; line-height: 1.25; text-wrap: balance; }
 .regarder-attente--bloc + .regarder-premiers__guide { margin-top: 20px; }
@@ -314,13 +316,12 @@
 }
 .regarder-agenda__adresse { margin: 4px 0 0; font-size: 0.9375rem; overflow-wrap: anywhere; }
 .regarder-agenda__adresse a { display: inline-block; padding: 11px 0; color: var(--texte-doux); }
+.regarder-agenda__adresse summary { display: inline-flex; align-items: center; min-height: 44px; color: var(--texte-doux); font-weight: 650; cursor: pointer; }
+.regarder-agenda__adresse p { margin: 0; }
 .regarder-carte .regarder-agenda { margin-top: 12px; }
 .regarder-tete .regarder-chapeau + .regarder-chapeau { margin-top: 8px; }
 .regarder-langue { margin: 0; text-align: right; }
-/* Sur une page française, le lien « English » (anglais.mjs), quand le fil d’Ariane le suit : il se pose à droite, sur la
-   ligne du fil, au lieu de prendre une ligne à lui seul au-dessus du match ; ce qui suit le fil repasse dessous. Sur une
-   page anglaise, « Version française », plus long, garde sa ligne : à côté de lui, le fil passerait sur trois lignes.
-   Sans :has(), le lien garde sa ligne. */
+/* Sur une page française, le lien « English » (anglais.mjs), quand le fil d’Ariane le suit : */
 .regarder-langue:lang(fr):has(+ .regarder-fil) { float: right; margin: 0 0 0 16px; }
 .regarder-fil + * { clear: both; }
 .regarder-langue a { display: inline-block; min-width: 44px; padding: 10px 0; font-weight: 650; }
@@ -335,11 +336,7 @@
 .jour :is(.partage__bouton, .regarder-agenda__bouton) { border-color: var(--champ-bord); }
 .jour .regarder-bars-pro__bouton { box-shadow: inset 0 0 0 1px var(--champ-bord); }
 @media (forced-colors: active) { .regarder :is(.capsule, .attente__bouton) { border: 1px solid; } }
-/* Les arrondissements d’une ville (quartiers.mjs) : vingt pastilles de 44 px au moins, chacune vers sa page, avec son
-   nombre de bars quand il en a ; celle de la page où l’on est, bordée d’encre sur 2 px (une bordure, que les couleurs
-   forcées gardent). Un arrondi de 12 px sous 14 px de marge,
-   et une marge en haut et en bas : texte à 200 %, la pastille grandit avec lui, et son bord ne passe jamais sous une
-   lettre (le contraste peint, tests/pages-generees-jour.spec.mjs). */
+/* Les arrondissements d’une ville (quartiers.mjs) : */
 .regarder-arrondissements { display: flex; flex-wrap: wrap; gap: 4px 8px; margin: 12px 0 0; padding: 0; list-style: none; }
 .regarder-arrondissements a {
   display: inline-flex;
@@ -360,19 +357,14 @@
 .jour .regarder-arrondissements a:hover { background: var(--fond-releve); }
 
 /* ===== Le tableau des pages générées (generateur/tableau.mjs) ===== */
-/* La feuille de match de l'accueil, posée sur la page d'un match,
-   d'un club, d'une compétition ou de « Ce soir ». Les règles du panneau, des halos et des volets sont celles de
-   feuille.css, copiées ici (dans regarder.css, que chaque page générée charge déjà : une feuille de plus coûtait un aller-retour
-   au chargement, et la vitesse du téléphone). Les pages générées ne chargent pas feuille.css, dont les règles du bandeau et du
-   repli ne leur servent pas, et elle appartient à une autre PR : à fondre en une seule feuille quand on pourra la modifier. Seuls
-   transform et opacity bougent ; « réduire les animations » montre l'état posé ; tout se lit sans script. */
+/* La feuille de match de l'accueil, posée sur la page d'un match, d'un club, d'une compétition ou de « Ce soir ». */
 
 .panneau{
   --texte: #F7F7F9; --texte-doux: rgba(247, 247, 249, 0.8); --texte-discret: rgba(247, 247, 249, 0.66);
   --trait: rgba(255, 255, 255, 0.1); --focus: var(--ambre); --encre-volet: #F2ECE1;
   color-scheme: dark; position: relative; isolation: isolate; overflow: hidden; color: var(--texte);
   border-radius: 20px;
-  /* La lumière chaude vient d'en haut à gauche ; le verre garde son bord et son reflet, même sans transparence. */
+  /* La lumière chaude vient d'en haut à gauche ; */
   background: radial-gradient(120% 70% at 0% 0%, rgba(255, 214, 160, 0.1), rgba(255, 214, 160, 0) 60%), linear-gradient(180deg, #161821, var(--nuit) 9rem) var(--nuit);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.06), 0 2px 3px rgba(10, 11, 16, 0.32), 0 30px 50px -28px rgba(70, 38, 4, 0.55);
 }
@@ -380,10 +372,7 @@
 .panneau :focus-visible{ outline: 2px solid var(--ambre); outline-offset: 2px; }
 .tableau__halos{ position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; opacity: 0.36; pointer-events: none; }
 
-/* Les volets : un carton noir en deux moitiés, éclairé d'en haut (la moitié haute plus claire), une charnière. Chaque
-   volet tombe une fois de « – » à son chiffre : la moitié haute du « – » bascule vers toi (une ombre passe sur la
-   moitié basse), puis la moitié basse du chiffre se pose. Le chiffre est écrit dans la page : sans animation (ou sans
-   la feuille de style des mouvements), il est là. */
+/* Les volets : un carton noir en deux moitiés, éclairé d'en haut (la moitié haute plus claire), une charnière. */
 .volets{
   --jeu: clamp(4px, 1.8cqi, 12px); --points: clamp(16px, 6.4cqi, 40px);
   --l: min(calc((100cqi - 4 * var(--jeu) - var(--points)) / 4), 8.5rem); --h: calc(var(--l) * 1.3);
@@ -421,21 +410,63 @@
 @keyframes volet-pose{ 0%{ transform: rotateX(90deg); } 70%{ transform: rotateX(-6deg); } 100%{ transform: rotateX(0deg); } }
 /* Posé : sans animation, le chiffre, sa charnière ; le « – » d'avant n'est plus là. */
 @media (prefers-reduced-motion: reduce){ .volet::before, .volet b::before, .volet::after{ display: none; } }
-/* Aucun chiffre vrai à montrer (le soir est passé, le robot n'a pas encore écrit le suivant) : des « – », posés. */
-.volets--vide .volet b::after{ display: none; }
-.volets--vide .volet::before, .volets--vide .volet b::before{ display: block; animation: none; }
 
-/* Dans l'en-tête d'une page : le panneau porte la phrase vraie de la page (.regarder-quand) et, dessous ou à côté, l'heure
-   en volets (plus petits qu'à l'accueil) et « Heure de Paris ». */
+/* Dans l'en-tête d'une page : */
 .regarder-tete > .tableau{ display: grid; gap: 14px 24px; margin: 18px 0 0; padding: 18px 18px 20px; }
 .tableau .regarder-quand{ margin: 0; max-width: 34rem; font-size: clamp(1.25rem, 4.6vw, 1.75rem); line-height: 1.2; text-wrap: balance; }
 .tableau .regarder-quand time{ display: block; }
 .tableau__heure{ container-type: inline-size; min-width: 0; max-width: 20rem; }
 .tableau__heure .volets{ --l: min(calc((100cqi - 4 * var(--jeu) - var(--points)) / 4), 3.6rem); }
 .tableau__lieu{ margin: 10px 0 0; color: var(--texte-doux); font-size: 0.875rem; font-weight: 650; letter-spacing: 0.02em; }
+/* Le temps qui reste avant le coup d'envoi (decompte.js) : la ligne a sa hauteur d'avance, rien ne bouge quand elle se remplit ; sans script, elle n'est pas là. */
+.decompte{ margin: 6px 0 0; min-height: 1.3em; color: var(--texte-doux); font-size: 0.875rem; font-weight: 650; line-height: 1.3; font-variant-numeric: tabular-nums; }
+@media (scripting: none){ .decompte{ display: none; } }
+/* Étroit, le sous-bock prend la droite du panneau : la ligne peut tenir sur deux lignes, et les garde d'avance. */
+@container (max-width: 37.99rem){ .decompte{ min-height: 2.6em; } }
 @media (min-width: 720px){
   .regarder-tete > .tableau{ grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 22px 28px 24px; }
-  .tableau__heure{ width: 17rem; }
+  /* 17rem, et jamais plus que sa colonne : la largeur en rem donne aussi la sienne à une colonne « auto » (les compétitions). */
+  .tableau__heure{ width: 17rem; max-width: 100%; }
 }
 .regarder-tete > .tableau + :is(p, div){ margin-top: 16px; }
 /* ===== Fin du tableau ===== */
+
+/* La page d’un match : son sous-bock, posé sur le panneau (generateur/sous-bock.mjs). */
+/* L’en-tête mesure sa propre largeur : un texte agrandi ou un écran étroit rend la place aux mots. */
+.regarder-tete{ container-type: inline-size; }
+.regarder-tete > .panneau--objet{ grid-template-columns: minmax(0, 1fr) auto; align-items: center; overflow: visible; margin-top: 30px; }
+.panneau--objet > .tableau__halos{ border-radius: inherit; }
+.panneau--objet > .regarder-quand{ grid-column: 1; }
+.panneau--objet > .tableau__heure{ grid-column: 1; }
+.panneau--objet > .sb{ --sb: clamp(116px, 34vw, 144px); grid-column: 2; grid-row: 1 / span 2; align-self: start; margin: -34px -6px 0 0; transform: rotate(6deg); }
+/* Une phrase longue garde la largeur du panneau : */
+.regarder-tete > .panneau--objet-bas{ margin-top: 18px; margin-bottom: 34px; }
+.panneau--objet-bas > .regarder-quand{ grid-column: 1 / -1; }
+.panneau--objet-bas > .tableau__heure{ grid-row: 2; }
+.panneau--objet-bas > .sb{ grid-row: 2; align-self: center; margin: 0 -6px -48px 0; }
+@container (max-width: 19rem) {
+  .regarder-tete > .panneau--objet{ grid-template-columns: minmax(0, 1fr); margin-bottom: 0; }
+  .panneau--objet > .sb{ display: none; }
+}
+@container (min-width: 38rem) {
+  .regarder-tete > .panneau--objet{ grid-template-columns: minmax(0, 1fr) auto auto; margin-top: 44px; }
+  .panneau--objet > .regarder-quand{ grid-column: 1; }
+  .panneau--objet > .tableau__heure{ grid-column: 2; grid-row: 1; }
+  .panneau--objet > .sb{ --sb: 200px; grid-column: 3; grid-row: 1; align-self: center; margin: -52px 0 -40px 12px; }
+  .regarder-tete > .panneau--objet-bas{ margin-top: 44px; margin-bottom: 0; }
+}
+/* Ce qu’est Baromatch, et l’action de la page, dans le premier écran d’une page de match. */
+.regarder-quoi{ display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; max-width: 44rem; margin: 18px 0 0; font-size: 1.0625rem; font-weight: 600; line-height: 1.35; }
+.regarder-quoi__texte{ flex: 1 1 15rem; }
+.regarder-quoi__bouton{ display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border-radius: 999px; background: var(--ambre); color: var(--nuit); font-weight: 800; text-decoration: none; }
+.regarder-quoi__bouton:hover{ background: #FFC163; color: var(--nuit); }
+
+/* La liste d'attente prend le second style plein quand la tête de la page a déjà son bouton ambre ; une page de ville n’en a
+   pas : là, l’ambre est à la liste. */
+.regarder:has(.regarder-quoi__bouton) .attente__bouton{ background: var(--nuit); color: #F7F7F9; }
+.regarder:has(.regarder-quoi__bouton) .attente__bouton:hover{ background: #23262F; color: #F7F7F9; }
+/* « La semaine » sans bar : le bloc de la première vue a le bouton plein ambre ; l’appel du bas prend le second style, un seul bouton ambre par page. */
+.regarder .regarder-premiers ~ .regarder-appel .capsule{ background: var(--nuit); color: #F7F7F9; }
+.regarder .regarder-premiers ~ .regarder-appel .capsule:hover{ background: #23262F; color: #F7F7F9; }
+
+@media (max-width: 559.98px){ .regarder-fil--court li:nth-last-child(2)::after{ display: none; } }

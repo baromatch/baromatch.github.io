@@ -5,6 +5,8 @@ import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { chargerLeContenu } from '../../generateur/contenu.mjs';
+import { chargerLeRendu } from '../../generateur/images/rendu.mjs';
+import { lesPolices } from '../../generateur/polices.mjs';
 import { construire } from '../../generateur/construire.mjs';
 import { appliquerLaMesure } from '../../generateur/mesure.mjs';
 import { racine } from './environnement.mjs';
@@ -21,6 +23,25 @@ export const contenuDuScenario = (racineDuSite = racine) => ({ ...chargerLeConte
 const SERVI = /^(?:[^/]+\.(?:html|css|js|svg|ico|png|txt|xml|webp)|marque\.json|en\/for-bars\/index\.html|(?:fonts|img|badge|presse|\.well-known)\/.+)$/;
 // Sauf la page des bars en anglais (en/for-bars/), écrite à la main : le plan du site la nomme, et sa page doit y être.
 const ECARTE = /^(?:matchs|regarder-le-match|bar|ce-soir|en(?!\/for-bars\/)|tests|generateur|node_modules)\//;
+
+// Le vrai rendu des images (generateur/images/rendu.mjs), chargé une fois par processus de test, qui n’imprime chaque
+// dessin qu’une fois : beaucoup de tests font dix passages des mêmes données. Les octets sont ceux du vrai rendu ; que le
+// même dessin les redonne à chaque fois, tests/partage.spec.mjs le vérifie sur deux rendus chargés à part. null quand la
+// bibliothèque n’est pas installée, comme construire() sans elle.
+let duProcessus = null;
+export const renduDesTests = () => {
+  duProcessus ??= chargerLeRendu({ polices: Object.values(lesPolices()) }).then(({ rendu }) => {
+    if (!rendu) return null;
+    const faits = new Map();
+    const uneFois = (faire) => (dessin) => {
+      const cle = typeof dessin === 'string' ? dessin : JSON.stringify(dessin);
+      if (!faits.has(cle)) faits.set(cle, faire(dessin));
+      return faits.get(cle);
+    };
+    return { ...rendu, rendre: uneFois(rendu.rendre), imprimer: uneFois(rendu.imprimer) };
+  });
+  return duProcessus;
+};
 
 // options : une autre source et une autre heure (la capture enregistrée, tests/donnees/capture), un autre contenu,
 // ou rendu: null pour se passer des images de partage.
@@ -44,5 +65,5 @@ export const construireLeSiteDExemple = async (dossier, {
     writeFileSync(path.join(dossier, 'marque.json'), `${JSON.stringify(marque, null, 2)}\n`);
     appliquerLaMesure({ racine: dossier, marque, maintenant });
   }
-  return construire({ source, sortie: dossier, maintenant, racine, contenu: { ...contenu, ...(marque ? { marque } : {}) }, ...options });
+  return construire({ source, sortie: dossier, maintenant, racine, contenu: { ...contenu, ...(marque ? { marque } : {}) }, rendu: await renduDesTests(), ...options });
 };

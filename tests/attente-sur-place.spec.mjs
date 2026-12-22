@@ -1,17 +1,18 @@
-// « Préviens-moi » là où le fan arrive (chantier de décembre 2026). Sur la page d’un match et sur « Ce soir », tant que
-// l’appli n’est pas ouverte, le fan laisse son adresse sur place, dans le formulaire des pages de ville (l’adresse et
-// la ville, sans script, Paris choisi d’avance), au lieu d’un lien vers la liste d’attente de l’accueil :
+// « Préviens-moi » là où le fan arrive (chantier de décembre 2026). Sur la page d’un match, « Ce soir », la semaine, un club et une
+// compétition, tant que l’appli n’est pas ouverte, le fan laisse son adresse sur place, dans le formulaire des pages de ville
+// (l’adresse et la ville, sans script, Paris choisi d’avance), au lieu d’un lien vers la liste d’attente de l’accueil :
 // - un seul formulaire par page, qui envoie à la même adresse que celui de l’accueil, et rien de plus (l’adresse, la
 //   ville, le champ piège et l’objet du mail) ;
 // - aucun script, aucun cookie, aucune requête vers un autre site de plus : sans JavaScript, le navigateur vérifie
-//   l’adresse et l’envoie lui-même, et une ligne sous le bouton dit que l’inscription part chez Formspree, qui affiche
-//   sa propre page ;
+//   l’adresse et l’envoie lui-même. Sous le bouton, d’abord ce qu’on fait de l’adresse (« On t’écrit seulement quand… ») ; en
+//   dernier, que l’inscription part chez Formspree, qui affiche sa propre page : le bouton porte cette ligne
+//   (aria-describedby), un lecteur d’écran l’entend avant l’envoi ;
 // - un titre sans ville (« Préviens-moi quand Baromatch arrive ») : la page d’un match n’est pas celle d’une ville ;
-// - la ligne des bars (« Tu tiens un bar ? ») reste juste sous « Baromatch cherche ses premiers bars », avant le
-//   formulaire ;
-// - « Préviens-moi » (l’en-tête) et « Garder ta place dans l’appli » (le plan) mènent à ce formulaire, sur la page ;
-// - les pages des clubs et des compétitions, indexables, et la semaine gardent le lien (le test des 60 %,
-//   tests/suivre.spec.mjs, et ici les pages des matchs indexables quand des bars sont publiés) ;
+// - sur la page d’un match, la liste du fan vient juste après « Baromatch cherche ses premiers bars » ; les lignes du patron et le
+//   guide, après elle (22 décembre 2026 : à l’ordinateur, ils sont au pied de la page de gauche, sous le match) ;
+// - « Préviens-moi » (l’en-tête) et « Me prévenir » (la scène) mènent à ce formulaire, sur la page ;
+// - deux pages indexables ne se ressemblent pas pour autant (le test des 60 %, tests/suivre.spec.mjs, et ici les pages des matchs
+//   indexables quand des bars sont publiés) ;
 // - l’appli ouverte, plus de formulaire : les liens des magasins.
 // La phrase de la Confidentialité qui nomme ces pages : tests/liste-attente-villes.spec.mjs.
 import { test, expect } from '@playwright/test';
@@ -34,6 +35,8 @@ const normaliser = (texte) => texte.replace(/\s+/g, ' ').replace(/> </g, '><').t
 const principal = (p) => p.contenu.split('<main')[1].split('</main>')[0];
 // Les pages où le fan arrive : les matchs qui se jouent encore (ceux qui se partagent) et « Ce soir ».
 const pagesOuLeFanArrive = (pages) => pages.filter((p) => (p.type === 'match' && p.partage) || p.type === 'ce-soir');
+// Et les listes : la semaine, un club, une compétition.
+const listes = (pages) => pages.filter((p) => ['semaine', 'club', 'competition'].includes(p.type));
 
 // La capture enregistrée des listes publiques (aucun bar publié : les pages en ligne aujourd’hui) et le scénario
 // inventé (des bars publiés, des pages de match indexables) ; l’appli fermée dans les deux (marque.json).
@@ -44,21 +47,22 @@ test.beforeAll(async () => {
   sites.scenario = await construireEnMemoire({ source: `scenario:${SCENARIO}`, maintenant: MAINTENANT_DU_SCENARIO, racine, contenu: contenuDuScenario() });
 });
 
-test('la page d’un match et « Ce soir » : un seul formulaire, celui des pages de ville, vers l’adresse de l’accueil', () => {
+test('un match, « Ce soir », la semaine, un club, une compétition : un seul formulaire, celui des pages de ville, vers l’adresse de l’accueil', () => {
   const action = ACCUEIL.match(/<form class="attente" id="attente" action="([^"]+)" method="POST"/)?.[1];
   expect(action).toBe(ENVOI_DE_LA_LISTE);
-  // Les villes et leurs phrases (avant l’adresse), puis la fin du formulaire (après le bouton), mot pour mot ceux de la
-  // page de Paris du même passage ; sans bar publié, ceux de l’accueil aussi (le scénario a des bars à Lyon et hors des
+  // Les villes et leurs phrases (avant l’adresse), puis chaque ligne de la fin du formulaire (après le bouton), mot pour mot celles
+  // de la page de Paris du même passage ; sans bar publié, celles de l’accueil aussi (le scénario a des bars à Lyon et hors des
   // villes de la liste : ces deux phrases « pas de date » y tombent, comme sur les pages de ville). Le champ piège et
   // l’objet du mail, ceux de l’accueil.
-  const blocs = (html) => [/<fieldset class="attente__villes"[\s\S]*?<label class="attente__etiquette"/, /<p class="attente__plateformes">[\s\S]*?<\/form>/]
-    .map((motif) => normaliser(html.match(motif)?.[0] ?? '').replace(' checked', ''));
+  const blocs = (html) => [/<fieldset class="attente__villes"[\s\S]*?<label class="attente__etiquette"/, /<p class="attente__plateformes">[\s\S]*?<\/p>/, /<p class="attente__note" id="attente-usage">[\s\S]*?<\/p>/]
+    .map((motif) => normaliser(html.match(motif)?.[0] ?? 'absent').replace(' checked', ''));
   const champsCaches = [/<input id="attente-piege"[^>]*>/, /<input type="hidden" name="_subject"[^>]*>/];
   for (const [nom, site] of Object.entries(sites)) {
-    const pages = pagesOuLeFanArrive(site.pages);
-    expect(pages.map((p) => p.type), nom).toEqual(expect.arrayContaining(['match', 'ce-soir']));
+    const pages = [...pagesOuLeFanArrive(site.pages), ...listes(site.pages)];
+    expect(pages.map((p) => p.type), nom).toEqual(expect.arrayContaining(['match', 'ce-soir', 'semaine', 'club', 'competition']));
     expect(pages.length, nom).toBeGreaterThan(5);
     const deParis = blocs(site.pages.find((p) => p.chemin === '/regarder-le-match/paris/').contenu);
+    expect(deParis).not.toContain('absent');
     if (nom === 'capture') expect(deParis).toEqual(blocs(ACCUEIL));
     for (const p of pages) {
       const cle = `${nom} ${p.chemin}`;
@@ -76,6 +80,10 @@ test('la page d’un match et « Ce soir » : un seul formulaire, celui des page
       expect([...new Set([...formulaire.matchAll(/\sname="([^"]+)"/g)].map((m) => m[1]))].sort(), cle).toEqual(['_gotcha', '_subject', 'email', 'ville']);
       // Avant d’envoyer, le fan sait que l’inscription part chez Formspree, et qu’il verra sa page.
       expect(texteVisible(`<body>${formulaire}</body>`), cle).toContain('L’inscription part chez Formspree, notre prestataire aux États-Unis, qui affiche ensuite sa propre page de confirmation.');
+      expect(formulaire, cle).toContain('<button class="attente__bouton" type="submit" aria-describedby="attente-envoi">');
+      // Sous le bouton, dans l’ordre : ce qu’on fait de l’adresse, où en est l’appli, chez qui l’inscription part.
+      expect([...formulaire.split('</button>')[1].matchAll(/<p class="(attente__\w+)"/g)].map((m) => m[1]), cle).toEqual(['attente__note', 'attente__plateformes', 'attente__envoi']);
+      expect(formulaire, cle).toContain('<p class="attente__envoi" id="attente-envoi">');
       // Le navigateur vérifie l’adresse : aucun script n’est là pour le faire.
       expect(formulaire, cle).toMatch(/<input class="attente__champ" id="attente-mail" name="email" type="email"[^>]* required>/);
       expect(formulaire, cle).not.toMatch(/novalidate|data-attente/);
@@ -83,9 +91,9 @@ test('la page d’un match et « Ce soir » : un seul formulaire, celui des page
       expect(principal(p), cle).not.toContain('href="/#attente"');
       expect(p.contenu.match(/<a class="entete__attente[^"]*" href="([^"]+)"/)?.[1], cle).toBe('#attente');
       for (const [, cible] of principal(p).matchAll(/<a class="tenir__btn" href="([^"]+)"/g)) expect(cible, cle).toBe('#attente');
-      // Aucun script de plus : le partage, et les places sur « Ce soir » (controle.mjs les permet seuls).
+      // Aucun script de plus : le partage, les places sur « Ce soir » et le temps qui reste avant le coup d’envoi (controle.mjs les permet seuls).
       for (const [balise] of p.contenu.matchAll(/<script\b[^>]*>/g)) {
-        expect(balise, cle).toMatch(/^<script (?:src="\/(?:partage|places)\.js" defer|type="application\/ld\+json")>$/);
+        expect(balise, cle).toMatch(/^<script (?:src="\/(?:partage|places|decompte)\.js" defer|type="application\/ld\+json")>$/);
       }
       // L’envoi est permis vers Formspree seulement, comme sur les pages de ville.
       expect(p.contenu, cle).toContain('form-action https://formspree.io"');
@@ -93,40 +101,40 @@ test('la page d’un match et « Ce soir » : un seul formulaire, celui des page
   }
 });
 
-test('le formulaire prend la place de l’appel : sous « Pas encore de bar » et la ligne des bars, avant le guide', () => {
-  for (const p of pagesOuLeFanArrive(sites.capture.pages)) {
-    const bloc = p.contenu.match(/<section class="regarder-section regarder-premiers"[\s\S]*?<\/section>/)?.[0] ?? '';
-    expect(bloc, p.chemin).toContain('<form class="attente" id="attente"');
+test('sans bar publié, la liste du fan suit « Baromatch cherche ses premiers bars » ; sur la page d’un match, les lignes du patron et le guide viennent après elle', () => {
+  const pages = pagesOuLeFanArrive(sites.capture.pages);
+  expect(pages.filter((p) => p.type === 'match').length).toBeGreaterThan(5);
+  for (const p of pages) {
+    const bloc = p.contenu.match(/<section class="[^"]*\bregarder-premiers"[\s\S]*?<\/section>/)?.[0] ?? '';
+    const ou = (texte) => { const i = bloc.indexOf(texte); expect(i, `${p.chemin} : ${texte}`).toBeGreaterThan(-1); return i; };
     expect(bloc, p.chemin).not.toContain('class="capsule"');
-    // Le fait, la ligne des bars (juste sous « cherche ses premiers bars »), puis la liste d’attente. La ligne des bars :
-    // sur la page d’un match qui se joue, « Ton bar diffuse ce match ? Ajoute-le gratuitement », vers le haut de « Pour
-    // les bars » ; sur « Ce soir » et la page d’un match reporté ou annulé, « Tu tiens un bar ? Proposer mon bar ».
-    const ceMatch = bloc.includes('<h2 id="titre-premiers">Pas encore de bar pour ce match</h2>');
-    const lien = ceMatch ? '<a href="/pour-les-bars.html">Ajoute-le gratuitement</a>' : '<a href="/pour-les-bars.html#proposer">Proposer mon bar</a>';
-    expect(bloc.indexOf('<p>Baromatch cherche ses premiers bars'), p.chemin).toBeLessThan(bloc.indexOf(lien));
-    expect(bloc.indexOf(lien), p.chemin).toBeLessThan(bloc.indexOf('<h3 id="titre-attente">'));
-    expect(bloc.match(/Proposer mon bar|Ajoute-le gratuitement/g), p.chemin).toEqual([ceMatch ? 'Ajoute-le gratuitement' : 'Proposer mon bar']);
-    if (bloc.includes('regarder-premiers__guide')) expect(bloc.indexOf('</form>'), p.chemin).toBeLessThan(bloc.indexOf('regarder-premiers__guide'));
+    const [fait, liste, fin, patron, guide] = [ou('>Baromatch cherche ses premiers bars'), ou('<h3 id="titre-attente">'), ou('</form>'), ou('href="/pour-les-bars.html'), ou('href="/trouver-un-bar-qui-diffuse-le-match.html"')];
+    expect(fait, p.chemin).toBeLessThan(liste);
+    expect(fin, p.chemin).toBeLessThan(guide);
+    if (p.type === 'match') {
+      // Le guide (« En attendant »), dernière ligne du fan ; puis « Tu tiens un bar ? », le titre du patron, et sa ligne vers « Pour les bars ».
+      expect(bloc, p.chemin).toContain('<h2 id="titre-premiers">Pas encore de bar pour ce match</h2>');
+      expect(bloc.match(/Proposer mon bar|Ajoute-le gratuitement/g), p.chemin).toEqual(['Ajoute-le gratuitement']);
+      expect(fin, p.chemin).toBeLessThan(patron);
+      expect(guide, p.chemin).toBeLessThan(ou('<h3>Tu tiens un bar ?</h3>'.replace(' ?', '\u00A0?')));
+      expect(ou('<h3>Tu tiens un bar\u00A0?</h3>'), p.chemin).toBeLessThan(patron);
+    } else {
+      // « Ce soir » : « Tu tiens un bar ? Proposer mon bar », juste sous le fait.
+      expect(bloc.match(/Proposer mon bar|Ajoute-le gratuitement/g), p.chemin).toEqual(['Proposer mon bar']);
+      expect(patron, p.chemin).toBeLessThan(liste);
+    }
     // Une seule fois la phrase de l’appli en test, celle du formulaire (plus la note de l’ancien appel).
     expect(texteVisible(p.contenu).match(/arrive bientôt sur l’App Store et Google Play/g), p.chemin).toHaveLength(1);
   }
-  // Des bars publiés, l’appli fermée : sur la page d’un match, à la place de l’appel, sous la liste des bars ; sur
-  // « Ce soir », en bas de la page, en section à lui, à la place de l’appel.
-  const match = sites.scenario.pages.find((p) => p.chemin === '/matchs/psg-ol-2026-10-25/');
-  const bars = match.contenu.match(/<section class="regarder-section" aria-labelledby="titre-bars">[\s\S]*?<\/section>/)[0];
-  expect(bars.indexOf('regarder-carte__nom')).toBeLessThan(bars.indexOf('<form class="attente" id="attente"'));
-  const ceSoir = sites.scenario.pages.find((p) => p.type === 'ce-soir');
-  expect(ceSoir.contenu).toContain('<section class="regarder-section regarder-attente" aria-labelledby="titre-attente">\n  <h2 id="titre-attente">Préviens-moi quand Baromatch arrive</h2>');
-  expect(principal(ceSoir).indexOf('id="titre-attente"')).toBeLessThan(principal(ceSoir).indexOf('id="titre-comment"'));
-});
-
-test('les pages des clubs, des compétitions et la semaine gardent le lien vers la liste de l’accueil', () => {
-  const autres = sites.capture.pages.filter((p) => ['club', 'competition', 'semaine'].includes(p.type));
-  expect(autres.map((p) => p.type)).toEqual(expect.arrayContaining(['club', 'competition', 'semaine']));
-  for (const p of autres) {
-    expect(p.contenu, p.chemin).not.toContain('<form');
-    expect(principal(p), p.chemin).toContain('<a class="capsule" href="/#attente">');
+  // Des bars publiés, l’appli fermée : la liste vient après les bars de la page, une fois.
+  for (const chemin of ['/matchs/psg-ol-2026-10-25/', '/ce-soir/']) {
+    const contenu = principal(sites.scenario.pages.find((p) => p.chemin === chemin));
+    expect(contenu.lastIndexOf('regarder-carte__nom'), chemin).toBeGreaterThan(-1);
+    expect(contenu.lastIndexOf('regarder-carte__nom'), chemin).toBeLessThan(contenu.indexOf('<form class="attente" id="attente"'));
   }
+  const ceSoir = principal(sites.scenario.pages.find((p) => p.type === 'ce-soir'));
+  expect(ceSoir).toMatch(/<section class="[^"]*\bregarder-attente" aria-labelledby="titre-attente">\n  <h2 id="titre-attente">Préviens-moi quand Baromatch arrive<\/h2>/);
+  expect(ceSoir.indexOf('id="titre-attente"')).toBeLessThan(ceSoir.indexOf('id="titre-comment"'));
 });
 
 // Le test des 60 % (tests/suivre.spec.mjs) tient pour les clubs et les compétitions, qui n’ont pas le formulaire. Quand
@@ -154,13 +162,15 @@ test('l’appli ouverte : plus de formulaire, les liens des magasins', async () 
   const contenu = contenuDuScenario();
   const ouverte = await construireEnMemoire({
     source: `scenario:${SCENARIO}`, maintenant: MAINTENANT_DU_SCENARIO, racine,
-    contenu: { ...contenu, marque: { ...contenu.marque, appli: { ouverte: true, android: 'https://magasin.exemple/baromatch-android', iphone: 'https://magasin.exemple/baromatch-iphone' } } },
+    contenu: { ...contenu, marque: { ...contenu.marque, appli: { ouverte: true, android: 'https://play.google.com/store/apps/details?id=fr.baromatch.app', iphone: 'https://apps.apple.com/fr/app/baromatch/id1' } } },
   });
-  const pages = pagesOuLeFanArrive(ouverte.pages);
+  const pages = [...pagesOuLeFanArrive(ouverte.pages), ...listes(ouverte.pages)];
   expect(pages.length).toBeGreaterThan(5);
   for (const p of pages) {
     expect(p.contenu, p.chemin).not.toContain('<form');
-    expect(p.contenu, p.chemin).toContain('<a class="capsule" href="https://magasin.exemple/baromatch-android">');
+    expect(p.contenu, p.chemin).toContain('<a class="capsule" href="https://play.google.com/store/apps/details?id=fr.baromatch.app">');
+    expect(p.contenu, p.chemin).toContain('<a class="capsule" href="https://apps.apple.com/fr/app/baromatch/id1">');
+    expect(principal(p), p.chemin).not.toContain('#attente');
   }
 });
 
@@ -228,7 +238,11 @@ test.describe('dans le navigateur', () => {
       await onglet.waitForLoadState('networkidle');
       const origine = new URL(site.serveur.adresse).origin;
       expect(requetes.filter(([, adresse]) => !adresse.startsWith(origine) && !adresse.startsWith('data:'))).toEqual([]);
-      expect(requetes.filter(([type]) => type === 'script').map(([, adresse]) => new URL(adresse).pathname)).toEqual(['/partage.js']);
+      // Ceux que la page écrit, et eux seuls : le partage ; ce qui cesse d’être vrai à une heure dite (« Ce soir », places.js) ; le temps qui reste
+      // avant le coup d’envoi (decompte.js). Des scripts du site, rien d’autre.
+      const ecrite = await (await contexte.request.get(`${site.serveur.adresse}${chemin}`)).text();
+      const connus = ['/partage.js', ...(/ data-jusqua="/.test(ecrite) ? ['/places.js'] : []), ...((await onglet.locator('.decompte').count()) ? ['/decompte.js'] : [])];
+      expect(requetes.filter(([type]) => type === 'script').map(([, adresse]) => new URL(adresse).pathname)).toEqual(connus);
       expect(await contexte.cookies()).toEqual([]);
       expect(await onglet.evaluate(() => document.cookie)).toBe('');
       await contexte.close();

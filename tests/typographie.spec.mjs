@@ -12,7 +12,7 @@ import { CAPTURE, contenuDuScenario, MAINTENANT_DE_LA_CAPTURE, MAINTENANT_DU_SCE
 import { chargerLeContenu } from '../generateur/contenu.mjs';
 import { construire } from '../generateur/construire.mjs';
 import { insecables } from '../generateur/gabarits.mjs';
-import { lesPolices, lignesDeLaCarte, svgDeLaCarte } from '../generateur/partage.mjs';
+import { dessinDeLaCarte, lesPolices, lignesDeLaCarte } from '../generateur/partage.mjs';
 import { chargerLeQr } from '../generateur/qr.mjs';
 
 const { qr } = chargerLeQr();
@@ -54,14 +54,17 @@ for (const [nom, source, maintenant, contenu] of [
   });
 }
 
-test('les images de partage : l’insécable avant « : », mesurée comme une espace par la police', () => {
-  const ville = { nom: 'Paris', bars: [{}], soirees: [{ match: { domicile: { court: 'PSG' }, exterieur: { court: 'OL' }, debut: Date.parse('2026-10-25T19:45:00Z') } }] };
+test('les affiches partagées : l’insécable avant « : », mesurée comme une espace par la police', () => {
+  const ville = { cle: 'paris', nom: 'Paris', bars: [{}], soirees: [{ match: { domicile: { court: 'PSG' }, exterieur: { court: 'OL' }, debut: Date.parse('2026-10-25T19:45:00Z') } }] };
   const carte = lignesDeLaCarte({ sorte: 'ville', ville });
-  expect(carte.ambre).toBe('Prochaine soirée : PSG – OL, dimanche 25 octobre');
+  expect(carte.ligne).toBe('Prochaine soirée : PSG – OL, dimanche 25 octobre');
   const { texte } = lesPolices();
-  expect(texte.couvrir(carte.ambre)).toBe(carte.ambre);
+  expect(texte.couvrir(carte.ligne)).toBe(carte.ligne);
   expect(texte.largeur(' ', 40)).toBe(texte.largeur(' ', 40));
-  expect(svgDeLaCarte(carte, { verre: '<svg viewBox="0 0 200 200"></svg>' })).toContain('Prochaine soirée : PSG – OL');
+  // Dessinée avec elle : « soirée : » n’est jamais coupé devant ses deux points.
+  expect(dessinDeLaCarte(carte).lettres).toContain('Prochaine soirée :');
+  // Et aucun mot d’aucune affiche ne porte une espace ordinaire à cette place.
+  expect(JSON.stringify(carte)).not.toMatch(FAUTE);
 });
 
 test('la page Confidentialité : aucune espace ordinaire dans ses guillemets, commentaires compris', () => {

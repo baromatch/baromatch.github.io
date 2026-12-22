@@ -46,9 +46,11 @@ for (const chemin of PAGES) {
       await attendreLaPageFinie(page);
       expect(await violationsAxe(page)).toEqual([]);
       if (chemin === '/') {
-        // Ta place gardée (au geste), puis la liste d’attente au dernier temps : sans violation axe non plus.
-        await page.locator('[data-garde]').click();
-        await expect(page.locator('[data-garde-dit]')).toHaveText('Place gardée. Exemple : rien n’est réservé.');
+        // Ta place gardée (au geste, 20:15 du récit), puis la liste d’attente après le récit : sans violation axe non plus.
+        await page.waitForFunction(() => document.querySelector('[data-tenir-mot]')?.textContent === 'Garder ma place', null, { timeout: 15_000 });
+        expect(await violationsAxe(page)).toEqual([]);
+        await page.locator('[data-tenir]').click();
+        await expect(page.locator('[data-tenir-dit]')).toHaveText(/^Voici ton pass\. (?:C’est un exemple\s: r|R)ien n’est réservé\.$/);
         expect(await violationsAxe(page)).toEqual([]);
         await page.locator('#attente').scrollIntoViewIfNeeded();
         expect(await violationsAxe(page)).toEqual([]);
@@ -69,8 +71,10 @@ for (const pourcent of [100, 200]) {
     await attendreLaPageFinie(page);
     await page.evaluate((p) => { document.documentElement.style.fontSize = `${p}%`; }, pourcent);
     expect(await violationsAxe(page)).toEqual([]);
-    await page.locator('[data-garde]').click();
-    await expect(page.locator('[data-garde-dit]')).toHaveText('Place gardée. Exemple : rien n’est réservé.');
+    await page.waitForFunction(() => document.querySelector('[data-tenir-mot]')?.textContent === 'Garder ma place', null, { timeout: 15_000 });
+    expect(await violationsAxe(page)).toEqual([]);
+    await page.locator('[data-tenir]').click();
+    await expect(page.locator('[data-tenir-dit]')).toHaveText(/^Voici ton pass\. (?:C’est un exemple\s: r|R)ien n’est réservé\.$/);
     expect(await violationsAxe(page)).toEqual([]);
     await page.locator('#attente').scrollIntoViewIfNeeded();
     expect(await violationsAxe(page)).toEqual([]);

@@ -13,14 +13,17 @@ import path from 'node:path';
 import { racine } from './outils/environnement.mjs';
 import { sansInsignes } from './outils/insignes.mjs';
 import { erreursDuCalendrier, lireLeCalendrier } from './outils/icalendar.mjs';
-import { contenuDuScenario, SCENARIO } from './outils/site-genere.mjs';
-import { blocDuMatch } from '../generateur/agenda.mjs';
+import { CAPTURE, contenuDuScenario, MAINTENANT_DE_LA_CAPTURE, SCENARIO } from './outils/site-genere.mjs';
 import { chargerLeContenu } from '../generateur/contenu.mjs';
 import { construire } from '../generateur/construire.mjs';
+import { texteVisible } from '../generateur/controle.mjs';
 import { ecrireUnFichier, estPermis } from '../generateur/etat.mjs';
+import { construireEnMemoire } from '../generateur/site.mjs';
 import { insecables } from '../generateur/texte.mjs';
 import { echapperTexte, instantUtc, lendemain, plier } from '../generateur/ical.mjs';
 
+// Un morceau de page, tel qu’il se lit : sans ses balises.
+const texteDe = (html) => texteVisible(`<body>${html}`).replace(/\u00A0/g, ' ');
 const contenu = contenuDuScenario();
 const dossiers = [];
 const dossierVide = () => {
@@ -55,6 +58,8 @@ const lireEtValider = (contenuDuFichier, nom = '') => {
   return { ...lu, ical: evenements };
 };
 const evenementDe = (dossier, relatif, uid) => lireEtValider(octets(dossier, relatif), relatif).evenements.find((ev) => ev.UID === uid);
+// Les liens d’une page vers l’entrée d’un club, dans l’ordre : son adresse et ce qu’il dit (son nom, après son disque).
+const liensDesAgendas = (page) => [...page.matchAll(/<a href="(\/agenda\/#club-[a-z0-9-]+)">([\s\S]*?)<\/a>/g)].map((m) => [m[1], texteDe(m[2])]);
 // Le bloc VEVENT d’un fichier, tel quel (CRLF et plis compris).
 const blocDe = (texte, uid) => texte.split('BEGIN:VEVENT\r\n').find((bloc) => bloc.startsWith(`UID:${uid}\r\n`))?.split('END:VEVENT\r\n')[0];
 
@@ -140,8 +145,8 @@ test('chaque agenda du scénario est un iCalendar valide : un par club de Ligue 
   const sortie = dossierVide();
   await passer(sortie, '2026-10-23T08:00:00Z');
   const fichiers = agendasDe(sortie);
-  // Les clubs de Ligue 1 seulement (pas le Barça), et chaque match à venir de la semaine, à côté de sa page.
-  expect(fichiers.filter((f) => f.startsWith('agenda/'))).toEqual(['angers', 'auxerre', 'brest', 'le-havre', 'lens', 'lille', 'nice', 'ol', 'om', 'psg'].map((c) => `agenda/${c}.ics`));
+  // Les clubs de Ligue 1 seulement (pas le Barça), toute la Ligue 1, et chaque match à venir de la semaine, à côté de sa page.
+  expect(fichiers.filter((f) => f.startsWith('agenda/'))).toEqual(['angers', 'auxerre', 'brest', 'le-havre', 'lens', 'ligue-1', 'lille', 'nice', 'ol', 'om', 'psg'].map((c) => `agenda/${c}.ics`));
   expect(fichiers.filter((f) => f.startsWith('matchs/'))).toEqual([
     'matchs/brest-nice-2026-10-23/match.ics', 'matchs/le-havre-auxerre-2026-10-25/match.ics', 'matchs/le-havre-psg-2026-10-30/match.ics', 'matchs/lille-lens-2026-10-26/match.ics',
     'matchs/ol-angers-2026-10-31/match.ics', 'matchs/om-nice-2026-10-28/match.ics', 'matchs/psg-barca-2026-10-24/match.ics', 'matchs/psg-ol-2026-10-25/match.ics',
@@ -194,6 +199,36 @@ test('chaque agenda du scénario est un iCalendar valide : un par club de Ligue 
   expect(etatDe(sortie).pages['/agenda/psg.ics']).toMatchObject({ type: 'calendrier', cle: 'psg', indexable: false, memoire: { court: 'PSG', nom: 'Paris Saint-Germain' } });
 });
 
+test('toute la Ligue 1 : un agenda de plus, avec chaque match du championnat et lui seul, les mêmes évènements que ceux des clubs', async () => {
+  const sortie = dossierVide();
+  await passer(sortie, '2026-10-23T08:00:00Z');
+  const texte = octets(sortie, 'agenda/ligue-1.ics').toString('utf8');
+  const ligue1 = lireEtValider(octets(sortie, 'agenda/ligue-1.ics'));
+  expect(ligue1.calendrier['X-WR-CALNAME']).toBe('Ligue 1 · Baromatch');
+  expect(ligue1.calendrier['X-WR-CALDESC']).toBe('Tous les matchs de Ligue 1 au programme de Baromatch, à l’heure de Paris, pour l’instant jusqu’au vendredi 20 novembre. Un match reporté ou annulé reste sept jours, marqué comme tel. https://baromatch.fr/agenda/');
+  // Chaque évènement du championnat que porte l’agenda d’un club, une fois, octet pour octet ; aucun d’une autre compétition.
+  const siens = new Map();
+  for (const fichier of agendasDe(sortie).filter((f) => /^agenda\/(?!ligue-1)/.test(f))) {
+    const contenuDuClub = octets(sortie, fichier).toString('utf8');
+    for (const ev of lireEtValider(octets(sortie, fichier)).evenements) if (ev.DESCRIPTION.startsWith('Ligue 1 · ')) siens.set(ev.UID, blocDe(contenuDuClub, ev.UID));
+  }
+  expect(ligue1.evenements.length).toBeGreaterThan(5);
+  expect(ligue1.evenements.map((ev) => ev.UID).sort()).toEqual([...siens.keys()].sort());
+  for (const [uid, bloc] of siens) expect(blocDe(texte, uid), uid).toBe(bloc);
+  for (const ev of ligue1.evenements) expect(ev.DESCRIPTION, ev.UID).toMatch(/^Ligue 1 · /);
+  // Dans l’état : pas un club (il ne garde pas de nom de club, il ne sera jamais « un club sorti des listes »).
+  expect(etatDe(sortie).pages['/agenda/ligue-1.ics']).toMatchObject({ type: 'calendrier', cle: 'ligue-1', indexable: false });
+  expect(etatDe(sortie).pages['/agenda/ligue-1.ics'].memoire?.court).toBeUndefined();
+  // Le lendemain, il est écrit une fois, au même endroit, sans être pris pour un club parti ; et plus tard, sans match à venir, il
+  // reste valide, vide, et le dit.
+  await passer(sortie, '2026-10-24T08:00:00Z');
+  expect(lireEtValider(octets(sortie, 'agenda/ligue-1.ics')).calendrier['X-WR-CALDESC']).not.toContain('n’est plus au programme');
+  await passer(sortie, '2026-12-23T08:00:00Z');
+  const vide = lireEtValider(octets(sortie, 'agenda/ligue-1.ics'));
+  expect(vide.evenements).toEqual([]);
+  expect(vide.calendrier['X-WR-CALDESC']).toContain('Les prochains matchs arrivent dès qu’ils sont au programme.');
+});
+
 test('l’heure de Paris au changement d’heure (25 octobre 2026) : 21 h le samedi et le dimanche donnent les bons instants UTC', async () => {
   const sortie = dossierVide();
   const club = (slug, canonicalName) => ({ slug, canonicalName });
@@ -238,11 +273,14 @@ test('un match passé s’efface ; un club sans match à venir garde un agenda v
   expect(brest.evenements).toEqual([]);
   expect(brest.calendrier['X-WR-CALDESC']).toBe('Brest : pas de match au programme de Baromatch pour l’instant. Les prochains arrivent ici dès qu’ils y sont. https://baromatch.fr/agenda/');
   expect(lireEtValider(octets(sortie, 'agenda/nice.ics')).evenements.map((ev) => ev.SUMMARY)).toEqual(['OM – Nice']);
-  // Le fichier du match passé disparaît avec le bouton ; la page mène toujours à l’agenda de ses clubs.
+  // Le fichier du match passé disparaît avec le bouton ; la page mène toujours à ses clubs, et la page de chacun à son agenda.
   expect(existsSync(path.join(sortie, 'matchs/brest-nice-2026-10-23/match.ics'))).toBe(false);
   const page = octets(sortie, 'matchs/brest-nice-2026-10-23/index.html').toString('utf8');
   expect(page).not.toContain('Ajouter à mon agenda');
-  expect(page).toContain('<a href="/agenda/#club-brest">Brest</a> <a href="/agenda/#club-nice">Nice</a>');
+  for (const cle of ['brest', 'nice']) {
+    expect(page, cle).toContain(`<a href="/matchs/club/${cle}/">`);
+    expect(octets(sortie, `matchs/club/${cle}/index.html`).toString('utf8'), cle).toContain(`href="webcal://baromatch.fr/agenda/${cle}.ics"`);
+  }
   const agenda = octets(sortie, 'agenda/index.html').toString('utf8');
   expect(agenda).toContain('<p class="regarder-carte__lieu">Stade Brestois 29 · Pas de match au programme pour l’instant</p>');
   expect(etatDe(sortie).evenements['m-ce-soir@baromatch.fr']).toBeUndefined();
@@ -407,37 +445,74 @@ test('sans vrai bar, aucun texte d’agenda ne parle de bars ; la page agenda/ e
   expect(readFileSync(path.join(avec, 'sitemap.xml'), 'utf8')).toContain('<loc>https://baromatch.fr/agenda/</loc>');
 });
 
-test('la page agenda/ : trois lignes d’explication, les clubs, chaque téléphone, ce qu’il y a dedans et ce qui manque', async () => {
+test('la page agenda/ : le prochain match, le choix de son club, une entrée par club, chaque téléphone, ce qu’il y a dedans et ce qui manque', async () => {
   const sortie = dossierVide();
   await passer(sortie, '2026-10-23T08:00:00Z');
   const page = octets(sortie, 'agenda/index.html').toString('utf8');
-  expect(page).toContain('<title>Ton club dans ton agenda — Baromatch</title>');
-  const tete = page.match(/<header class="regarder-tete">([\s\S]*?)<\/header>/)[1];
-  expect([...tete.matchAll(/<p class="regarder-chapeau">([^<]*)<\/p>/g)].map((m) => m[1])).toEqual([
-    'Abonne-toi à l’agenda de ton club : ses matchs arrivent dans le calendrier de ton téléphone.',
-    'Un horaire change, un match est reporté : ton agenda suit, sans rien refaire.',
-    'Ligue 1 et coupes d’Europe, pour l’instant jusqu’au vendredi 20 novembre.',
-  ]);
-  // Les clubs, par leur nom court ; pour chacun, l’abonnement (webcal) et l’adresse à copier (https).
-  expect([...page.matchAll(/<li class="regarder-carte" id="club-([a-z0-9-]+)">/g)].map((m) => m[1])).toEqual(['angers', 'auxerre', 'brest', 'le-havre', 'lens', 'lille', 'nice', 'ol', 'om', 'psg']);
-  expect(page).toContain('<a class="regarder-agenda__bouton" href="webcal://baromatch.fr/agenda/psg.ics">S’abonner<span class="visuellement-cache"> : PSG</span></a>');
-  expect(page).toContain('<a href="https://baromatch.fr/agenda/psg.ics">https://baromatch.fr/agenda/psg.ics</a>');
+  // Le titre dit ce qu’on cherche (21 décembre 2026) : le calendrier de son club de Ligue 1, sur iPhone et Android ; la
+  // description aussi. En grand, la page garde sa voix : « Ton club dans ton agenda ».
+  expect(page).toContain(`<title>${insecables('Calendrier Ligue 1 : ton club sur iPhone et Google Agenda')}</title>`);
+  expect(page).toContain(`<meta name="description" content="${insecables('PSG, OM, OL, un autre club ou toute la Ligue 1 : les matchs dans le calendrier de ton iPhone ou dans Google Agenda. Un horaire change, ton agenda suit.')}">`);
+  expect(texteDe(page.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1])).toBe('Ton club dans ton agenda');
+  // La scène : le prochain match de Ligue 1, ce que fait un agenda, un seul bouton (vers le plateau), et ce qu’il suit.
+  const scene = page.match(/<section class="scene scene--agenda">([\s\S]*?)<\/section>/)[1];
+  expect(texteDe(scene)).toContain('Prochain match de Ligue 1 : Brest – Nice, vendredi 23 octobre à 20:45.');
+  expect(texteDe(scene)).toContain('Abonne-toi à l’agenda de ton club : ses matchs arrivent dans le calendrier de ton téléphone.');
+  expect(texteDe(scene)).toContain('Un horaire change, un match est reporté : ton agenda suit, sans rien refaire.');
+  expect(page.match(/class="scene__bouton"/g)).toHaveLength(1);
+  expect(scene).toContain('<a class="scene__bouton" href="#titre-clubs">Choisir mon club</a>');
+  // Le calendrier de bureau porte ce même match : son jour, son mois, son heure, ses deux disques. Il se tait (aria-hidden).
+  const bloc = scene.match(/<div class="objet bloc" aria-hidden="true">([\s\S]*?)<\/svg><\/span>/)[1];
+  expect([...bloc.matchAll(/<text class="bloc__[^>]*>([^<]*)<\/text>/g)].map((m) => m[1])).toEqual(['Vendredi', 'octobre', '23', '20:45']);
+  expect(bloc.match(/<svg class="insigne"/g)).toHaveLength(2);
+  // Jusqu’où vont les agendas, sous « Choisis ton club ».
+  expect(page).toMatch(/<h2 id="titre-clubs">Choisis ton club<\/h2>\n<p class="chap__intro">Ligue 1 et coupes d’Europe, pour l’instant jusqu’au vendredi 20 novembre\.<\/p>/);
+  // Le plateau : toute la Ligue 1, puis les clubs les plus suivis (l’ordre de suivre.json), puis les autres par leur nom court (21
+  // décembre 2026). Chaque disque mène à son entrée, et chaque entrée a le sien : la même liste, dans le même ordre.
+  const ORDRE = ['ligue-1', ...['psg', 'om', 'ol', 'lille', 'lens', 'nice', 'angers', 'auxerre', 'brest', 'le-havre'].map((c) => `club-${c}`)];
+  const plateau = page.match(/<ul class="ecurie plateau">([\s\S]*?)<\/ul>/)[1];
+  expect([...plateau.matchAll(/<a href="#([a-z0-9-]+)">/g)].map((m) => m[1])).toEqual(ORDRE);
+  expect([...page.matchAll(/<li class="regarder-carte[^"]*" id="([a-z0-9-]+)">/g)].map((m) => m[1])).toEqual(ORDRE);
+  expect(texteDe(plateau)).toContain('PSG 4 matchs');
+  // Le club choisi est le seul allumé (agenda.css) : la k-ième entrée ouverte allume le k-ième disque ; assez de règles pour chacun.
+  const styles = readFileSync(path.join(racine, 'agenda.css'), 'utf8');
+  for (let k = 1; k <= ORDRE.length; k += 1) expect(styles).toContain(`.feuille:has(.entrees > :nth-child(${k}):target) .plateau > :nth-child(${k})`);
+  expect(styles).toContain('.feuille:not(:has(.entrees > :target)) .plateau > :first-child');
+  // Un choix est un réglage : 3 px d’encre à 3 px du disque, jamais d’ambre (l’ambre marque l’action et la place du visiteur).
+  expect(styles).toContain('box-shadow: 0 0 0 calc(var(--allume) * 3px) var(--papier), 0 0 0 calc(var(--allume) * 6px) var(--nuit);');
+  expect(styles.replace(/\/\*[\s\S]*?\*\//g, '')).not.toMatch(/ambre|#FFB13D|255, 177, 61/i);
+  // Pour chacun, l’abonnement (webcal), l’adresse à copier (https), rangée derrière « Copier l’adresse », et sa page.
+  expect(page).toContain(insecables('<details class="regarder-agenda__adresse"><summary>Copier l’adresse<span class="visuellement-cache"> de l’agenda : PSG</span></summary><p><a href="https://baromatch.fr/agenda/psg.ics">https://baromatch.fr/agenda/psg.ics</a></p></details>'));
+  const entrees = [...page.matchAll(/<li class="regarder-carte[^"]*" id="(?:club-)?([a-z0-9-]+)">([\s\S]*?)<\/ul>\n<\/li>/g)];
+  expect(entrees).toHaveLength(ORDRE.length);
+  for (const [, cle, entree] of entrees) {
+    const nom = texteDe(entree.match(/<h3 class="regarder-carte__nom">([\s\S]*?)<\/h3>/)[1]).replace(/^L1 /, '');
+    expect(entree, cle).toContain(`<a class="geste regarder-agenda__bouton" href="webcal://baromatch.fr/agenda/${cle}.ics"><span>S’abonner<span class="visuellement-cache">\u00A0: ${nom}</span> <small>Sur iPhone, iPad et Mac</small></span></a>`);
+    expect(entree, cle).toContain(`<a href="https://baromatch.fr/agenda/${cle}.ics">https://baromatch.fr/agenda/${cle}.ics</a>`);
+    expect(entree, cle).toContain(`<a class="geste" href="${cle === 'ligue-1' ? '/matchs/competition/ligue-1/' : `/matchs/club/${cle}/`}">`);
+    expect(existsSync(path.join(sortie, `agenda/${cle}.ics`)), cle).toBe(true);
+  }
   expect(page).toContain('<p class="regarder-carte__lieu">Paris Saint-Germain · 4 matchs à venir</p>');
   expect(page).toContain('<p class="regarder-carte__lieu">Angers SCO · 1 match à venir</p>');
-  expect(page).toContain('<strong>iPhone, iPad et Mac</strong>');
+  // La marche à suivre, téléphone par téléphone, en plis : rien n’est caché à qui les ouvre, à un robot ni à une recherche.
+  expect([...page.matchAll(/<details class="question"><summary>([^<]*)<\/summary>/g)].map((m) => m[1])).toEqual(['iPhone, iPad et Mac', 'Android et Google Agenda', 'Outlook', 'Ce qu’il y a dedans']);
   expect(page).toContain(insecables('« Autres agendas », choisis « Ajouter d’autres agendas », puis « À partir de l’URL »'));
   expect(page).toContain(insecables('« Ajouter un calendrier », puis « S’abonner à partir du web »'));
-  expect(page).toContain('<p>Les matchs de ton club au programme de Baromatch : Ligue 1 et Ligue des champions.</p>');
-  expect(page).toContain('<p>Ils arrivent quelques semaines à l’avance : pour l’instant, jusqu’au vendredi 20 novembre.</p>');
+  expect(page).toContain(`<p>${insecables('Les matchs de ton club au programme de Baromatch : Ligue 1 et Ligue des champions.')}</p>`);
+  expect(page).toContain(`<p>${insecables('Ils arrivent quelques semaines à l’avance : pour l’instant, jusqu’au vendredi 20 novembre.')}</p>`);
   expect(page).toContain('<p>Pas de Coupe de France ni de match amical pour l’instant.</p>');
-  // Les clubs en mots, chacun avec son insigne Baromatch (celui de l’appli, 30 px, décoratif, juste avant son nom) :
-  // ni « officiel », ni écusson, ni image, ni aucun autre dessin.
-  const principal = page.match(/<main[\s\S]*<\/main>/)[0];
-  const cartes = [...principal.matchAll(/<h3 class="regarder-carte__nom">([\s\S]*?)<\/h3>/g)].map(([, dedans]) => dedans);
-  expect(cartes.length).toBeGreaterThan(0);
+  // Les clubs en mots, chacun avec son insigne Baromatch (celui de l’appli, 30 px, décoratif, juste avant son nom) ; toute la Ligue 1,
+  // un carton « L1 » : ni « officiel », ni écusson, ni image, ni aucun autre dessin sur la feuille.
+  const papier = page.match(/<div class="feuille[\s\S]*<\/main>/)[0];
+  const cartes = [...papier.matchAll(/<h3 class="regarder-carte__nom">([\s\S]*?)<\/h3>/g)].map(([, dedans]) => dedans);
+  expect(cartes.shift()).toBe('<span class="toute" aria-hidden="true">L1</span>Toute la Ligue 1');
+  expect(cartes).toHaveLength(ORDRE.length - 1);
   for (const dedans of cartes) expect(dedans).toMatch(/^<svg class="insigne" width="30" height="30" viewBox="0 0 (?:200 200|30 30)" aria-hidden="true" focusable="false">(?:(?!<svg|<\/svg>)[\s\S])*<\/svg>[^<]+$/);
-  expect(sansInsignes(principal)).not.toMatch(/officiel|écusson|logo|<img|<svg/i);
-  expect(principal).not.toMatch(/officiel|écusson|logo|<img|<image|<text|href="[^"]*\.(?:png|svg|webp)"/i);
+  // La planche, à la fin : les tracés des disques répétés, écrits une fois ; rien d’autre.
+  const planche = papier.match(/<svg class="planche"[\s\S]*?<\/svg>/)?.[0] ?? '';
+  expect(planche).not.toMatch(/<image|<text|<a\b|<foreignObject/);
+  expect(sansInsignes(papier.replace(planche, ''))).not.toMatch(/officiel|écusson|logo|<img|<svg/i);
+  expect(page.match(/<main[\s\S]*<\/main>/)[0]).not.toMatch(/officiel|écusson|logo|<img|<image|href="[^"]*\.(?:png|svg|webp)"/i);
 
   // Une Coupe de France dans les listes : la page et l’agenda le disent, et ne disent plus qu’elle manque.
   const avecCoupe = dossierVide();
@@ -447,7 +522,7 @@ test('la page agenda/ : trois lignes d’explication, les clubs, chaque téléph
   }));
   await passer(avecCoupe, '2026-10-23T08:00:00Z', { source: coupe });
   const pageCoupe = octets(avecCoupe, 'agenda/index.html').toString('utf8');
-  expect(pageCoupe).toContain('<p class="regarder-chapeau">Ligue 1, Coupe de France et Ligue des champions, pour l’instant jusqu’au vendredi 20 novembre.</p>');
+  expect(pageCoupe).toContain('<p class="chap__intro">Ligue 1, Coupe de France et Ligue des champions, pour l’instant jusqu’au vendredi 20 novembre.</p>');
   expect(pageCoupe).toContain('<p>Pas de match amical pour l’instant.</p>');
   expect(lireEtValider(octets(avecCoupe, 'agenda/psg.ics')).calendrier['X-WR-CALDESC']).toContain('(Ligue 1, Coupe de France et Ligue des champions)');
 });
@@ -455,20 +530,23 @@ test('la page agenda/ : trois lignes d’explication, les clubs, chaque téléph
 test('la page d’un match : « Ajouter à mon agenda » s’il est à venir, l’agenda de ses clubs ; la page d’une ville mène à l’agenda', async () => {
   const sortie = dossierVide();
   await passer(sortie, '2026-10-23T08:00:00Z');
+  // « Ajouter à mon agenda » : le fichier de ce match ; puis l’agenda de chacun de ses clubs de Ligue 1, chacun vers son entrée.
   const match = octets(sortie, 'matchs/psg-ol-2026-10-25/index.html').toString('utf8');
-  const tete = match.match(/<header class="regarder-tete">[\s\S]*?<\/header>/)[0];
-  expect(tete).toContain(`<div class="regarder-agenda">
-    <a class="regarder-agenda__bouton" href="/matchs/psg-ol-2026-10-25/match.ics" type="text/calendar">Ajouter à mon agenda</a>
-    <p class="regarder-agenda__clubs">Suis ton club dans ton agenda : <a href="/agenda/#club-psg">PSG</a> <a href="/agenda/#club-ol">OL</a></p>
-  </div>`);
+  expect(match.match(/<a class="regarder-agenda__bouton" href="([^"]*)" type="text\/calendar">([^<]*)<\/a>/)?.slice(1)).toEqual(['/matchs/psg-ol-2026-10-25/match.ics', 'Ajouter à mon agenda']);
+  expect(existsSync(path.join(sortie, 'matchs/psg-ol-2026-10-25/match.ics'))).toBe(true);
+  expect(texteDe(match.slice(match.indexOf('<main')))).toContain('Suis ton club dans ton agenda : PSG OL');
+  expect(liensDesAgendas(match)).toEqual([['/agenda/#club-psg', 'PSG'], ['/agenda/#club-ol', 'OL']]);
   // Le Barça n’a pas d’agenda (pas en Ligue 1) : seul le PSG.
-  expect(octets(sortie, 'matchs/psg-barca-2026-10-24/index.html').toString('utf8')).toContain('Suis ton club dans ton agenda : <a href="/agenda/#club-psg">PSG</a></p>');
-  // Un match sans club de Ligue 1 : la page agenda/.
-  const autre = { slug: 'arsenal-everton-2026-10-24', domicile: { cle: 'arsenal', court: 'Arsenal' }, exterieur: { cle: 'everton', court: 'Everton' } };
-  expect(blocDuMatch(autre, { clubsSuivis: new Set(['psg']), fichier: false })).toBe(`<div class="regarder-agenda">
-    <p class="regarder-agenda__clubs"><a href="/agenda/">Ton club dans ton agenda</a></p>
-  </div>`);
-  expect(octets(sortie, 'regarder-le-match/paris/index.html').toString('utf8')).toContain('<p class="regarder-suite"><a href="/agenda/">Ton club dans ton agenda</a></p>');
+  expect(liensDesAgendas(octets(sortie, 'matchs/psg-barca-2026-10-24/index.html').toString('utf8'))).toEqual([['/agenda/#club-psg', 'PSG']]);
+  // Chacun de ces liens tombe sur une entrée de la page agenda/.
+  const agenda = octets(sortie, 'agenda/index.html').toString('utf8');
+  for (const cle of ['psg', 'ol', 'brest', 'nice']) expect(agenda).toMatch(new RegExp(`<li class="regarder-carte" id="club-${cle}">`));
+  // Un match sans club de Ligue 1 (la copie enregistrée : Arsenal – Everton) : aucun agenda de club, la page agenda/ seule.
+  const capture = await construireEnMemoire({ source: `capture:${CAPTURE}`, maintenant: MAINTENANT_DE_LA_CAPTURE, racine, contenu: chargerLeContenu(racine) });
+  const autre = capture.pages.find((p) => p.chemin === '/matchs/arsenal-everton-2026-10-24/').contenu;
+  expect(liensDesAgendas(autre)).toEqual([]);
+  expect(autre).toContain('href="/agenda/"');
+  expect(octets(sortie, 'regarder-le-match/paris/index.html').toString('utf8')).toContain('<li class="regarder-suite"><a href="/agenda/">Ton club dans ton agenda</a></li>');
 });
 
 // ---------- La liste blanche, l’écriture, git ----------

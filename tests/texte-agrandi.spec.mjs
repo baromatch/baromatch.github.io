@@ -67,19 +67,19 @@ for (const largeur of [320, 360]) {
   });
 }
 
-// L’étiquette « Démo » (la salle de « Pour les bars ») : à 200 %, son texte reste dans sa pastille (sinon une ligne claire
-// sortirait sur le crème de la page : 1:1). L’accueil n’a plus de pastille : ses mentions « Exemple » et « Démo » sont du texte
+// Les pastilles de « Pour les bars » (« Exemple », « Écran de démonstration ») : à 200 %, leur texte y reste (sinon une ligne claire
+// sortirait sur l’image). L’accueil n’a plus de pastille : ses mentions « Exemple » et « Démo » sont du texte
 // courant, que tests/accueil-semaine.spec.mjs garde dans l’écran à 200 %.
 for (const chemin of ['/pour-les-bars.html']) {
   for (const largeur of [320, 1280]) {
-    test(`${chemin} à ${largeur} px, texte à 200 % : le texte de chaque étiquette « Démo » reste dans sa pastille`, async ({ page: onglet }) => {
+    test(`${chemin} à ${largeur} px, texte à 200 % : le texte de chaque étiquette « Exemple » ou « Écran de démonstration » reste dans sa pastille`, async ({ page: onglet }) => {
       await couperLAPI(onglet);
       await onglet.emulateMedia({ reducedMotion: 'reduce' });
       await onglet.setViewportSize({ width: largeur, height: 800 });
       await onglet.goto(chemin);
       await attendreLaPageFinie(onglet);
       await agrandir(onglet, 200);
-      const lu = await onglet.evaluate(() => [...document.querySelectorAll('.etiquette-demo, .salle-soir__exemple')].filter((e) => e.checkVisibility()).map((e) => {
+      const lu = await onglet.evaluate(() => [...document.querySelectorAll('.veillee__exemple, .outil__demo')].filter((e) => e.checkVisibility()).map((e) => {
         const boite = e.getBoundingClientRect();
         const plage = document.createRange();
         plage.selectNodeContents(e);
@@ -87,7 +87,7 @@ for (const chemin of ['/pour-les-bars.html']) {
         const dehors = lignes.filter((l) => l.top < boite.top - 0.5 || l.bottom > boite.bottom + 0.5 || l.left < boite.left - 0.5 || l.right > boite.right + 0.5);
         return { lignes: lignes.length, dehors: dehors.map((l) => `${Math.round(l.top)}–${Math.round(l.bottom)} px pour ${Math.round(boite.top)}–${Math.round(boite.bottom)} px`) };
       }));
-      expect(lu.length).toBeGreaterThan(0);
+      expect(lu).toHaveLength(3);
       expect(lu.flatMap((e) => e.dehors)).toEqual([]);
     });
   }
@@ -98,7 +98,7 @@ for (const chemin of ['/pour-les-bars.html']) {
 // l’accueil et de « Pour les bars » reste sur une seule ligne, du petit téléphone à l’ordinateur (« peut-être » se coupait
 // au trait d’union à 390 et 1280 px).
 for (const [nom, chemin] of [['l’accueil', '/'], ['« Pour les bars »', '/pour-les-bars.html']]) for (const largeur of [320, 360, 390, 768, 1280]) {
-  test(`${nom} à ${largeur} px, texte à 200 % : aucun mot d’un titre h1 ou h2, ni des trois engagements en gras (« Sans engagement. »), n’est coupé sur deux lignes`, async ({ page: onglet }) => {
+  test(`${nom} à ${largeur} px, texte à 200 % : aucun mot d’un titre h1 ou h2, ni des conditions en grand (« Sans engagement. »), n’est coupé sur deux lignes`, async ({ page: onglet }) => {
     await auJourDeLAccueil(onglet);
     await couperLAPI(onglet);
     await onglet.emulateMedia({ reducedMotion: 'reduce' });
@@ -109,11 +109,14 @@ for (const [nom, chemin] of [['l’accueil', '/'], ['« Pour les bars »', '/pou
     await onglet.evaluate(() => document.fonts.ready);
     await agrandir(onglet, 200);
     const lu = await onglet.evaluate(() => {
-      const titres = [...document.querySelectorAll('h1, h2, .conditions__liste li.fort strong')].filter((t) => t.checkVisibility() && !t.closest('.visuellement-cache'));
+      const titres = [...document.querySelectorAll('h1, h2, .conditions__liste h3')].filter((t) => t.checkVisibility() && !t.closest('.visuellement-cache'));
       const coupes = [];
       for (const titre of titres) {
         const marcheur = document.createTreeWalker(titre, NodeFilter.SHOW_TEXT);
         for (let n = marcheur.nextNode(); n; n = marcheur.nextNode()) {
+          // Les mots imprimés en arc sur un sous-bock (un dessin aria-hidden) suivent le bord du carton : ils ne passent
+          // pas à la ligne. Tous les autres mots du titre se lisent.
+          if (n.parentElement.closest('svg[aria-hidden="true"]')) continue;
           for (const mot of n.data.matchAll(/\S+/g)) {
             const plage = document.createRange();
             plage.setStart(n, mot.index);
@@ -129,11 +132,10 @@ for (const [nom, chemin] of [['l’accueil', '/'], ['« Pour les bars »', '/pou
   });
 }
 
-// Les huit conditions de « Pour les bars » (et de sa jumelle anglaise), à 768 px, texte à 200 % : la section est étroite en
-// rem, les trois engagements en gras passent l’un sous l’autre, et les huit lignes commencent leur texte au même endroit
-// (les cinq autres gardaient le retrait du tableau large, 6 px plus à droite).
-for (const [nom, chemin] of [['« Pour les bars »', '/pour-les-bars.html'], ['« For bars »', '/en/for-bars/']]) {
-  test(`${nom} à 768 px, texte à 200 % : les huit conditions commencent leur texte au même endroit`, async ({ page: onglet }) => {
+// Les conditions de « Pour les bars » (cinq grandes phrases réglées, six dans sa jumelle anglaise : 22 décembre 2026), à 768 px, texte
+// à 200 % : la section est étroite en rem, elles passent l’une sous l’autre, et toutes commencent leur texte au même endroit.
+for (const [nom, chemin, combien] of [['« Pour les bars »', '/pour-les-bars.html', 5], ['« For bars »', '/en/for-bars/', 6]]) {
+  test(`${nom} à 768 px, texte à 200 % : les ${combien} conditions commencent leur texte au même endroit`, async ({ page: onglet }) => {
     await onglet.emulateMedia({ reducedMotion: 'reduce' });
     await onglet.setViewportSize({ width: 768, height: 900 });
     await onglet.goto(chemin);
@@ -146,45 +148,34 @@ for (const [nom, chemin] of [['« Pour les bars »', '/pour-les-bars.html'], ['�
       zone.selectNodeContents(li);
       return zone.getBoundingClientRect().left;
     }));
-    expect(departs).toHaveLength(8);
+    expect(departs).toHaveLength(combien);
     for (const depart of departs) expect(Math.abs(depart - departs[0]), `départs : ${departs.join(', ')}`).toBeLessThanOrEqual(0.5);
   });
 }
 
-// Le réglage des places de la salle, texte à 200 % sur un iPhone (393 px) : il passe sur deux lignes, et son fond arrondi
-// reste un rectangle aux coins arrondis. Avec un rayon de 999px, il devenait un ovale dont le bord traversait le
-// bouton « − » et le début de « places sur Baromatch ». Chaque bouton (un disque) est tout entier dans le fond, et chaque
-// ligne de son texte commence dedans.
-test('« Pour les bars » à 393 px, texte à 200 % : le réglage des places, sur deux lignes, garde ses boutons et son texte dans son fond', async ({ page: onglet }) => {
+// Le réglage des places de la salle et sa lecture, texte à 200 % sur un petit téléphone et un iPhone (320, 393 px) : le réglage (deux disques
+// et leur chiffre, sans fond depuis le 22 décembre 2026) et « Rejouer la soirée » passent l’un sous l’autre, entiers dans l’écran ; aucun ne
+// touche l’autre, le nom reste sous son réglage, et chaque bouton garde 44 px.
+for (const largeur of [320, 393]) test(`« Pour les bars » à ${largeur} px, texte à 200 % : le réglage des places et la lecture, l’un sous l’autre, entiers, sans se toucher`, async ({ page: onglet }) => {
   await couperLAPI(onglet);
   await onglet.emulateMedia({ reducedMotion: 'reduce' });
-  await onglet.setViewportSize({ width: 393, height: 659 });
+  await onglet.setViewportSize({ width: largeur, height: 659 });
   await onglet.goto('/pour-les-bars.html');
   await attendreLaPageFinie(onglet);
   await onglet.evaluate(() => document.fonts.ready);
   await agrandir(onglet, 200);
   const lu = await onglet.evaluate(() => {
-    const pas = document.querySelector('.pas');
-    const p = pas.getBoundingClientRect();
-    const r = Math.min(parseFloat(getComputedStyle(pas).borderTopLeftRadius), p.width / 2, p.height / 2);
-    // La distance d’un point au bord du fond arrondi, vers l’intérieur (négative dehors).
-    const marge = (x, y) => {
-      const cx = Math.min(Math.max(x, p.left + r), p.right - r);
-      const cy = Math.min(Math.max(y, p.top + r), p.bottom - r);
-      return r - Math.hypot(x - cx, y - cy);
-    };
-    const dehors = [];
-    for (const bouton of pas.querySelectorAll('.pas__bouton')) {
-      const b = bouton.getBoundingClientRect();
-      if (marge(b.left + b.width / 2, b.top + b.height / 2) < b.width / 2 - 0.5) dehors.push(`le bouton « ${bouton.textContent} »`);
-    }
+    const boite = (e) => { const r = e.getBoundingClientRect(); return { gauche: r.left, haut: r.top, droite: r.right, bas: r.bottom, l: r.width, h: r.height }; };
     const plage = document.createRange();
-    plage.selectNodeContents(pas.querySelector('.pas__nom'));
-    for (const ligne of [...plage.getClientRects()].filter((l) => l.width > 0)) {
-      if (marge(ligne.left, ligne.top + ligne.height / 2) < 0) dehors.push(`la ligne de texte à ${Math.round(ligne.top - p.top)} px`);
-    }
-    return { deuxLignes: p.height > 100, dehors };
+    plage.selectNodeContents(document.querySelector('.pas__nom'));
+    const [moins, plus] = [...document.querySelectorAll('.pas__bouton')].map(boite);
+    return { moins, plus, valeur: boite(document.querySelector('.pas__valeur')), nom: boite(plage), jouer: boite(document.querySelector('.lecture__bouton')), texte: document.querySelector('.lecture__bouton').scrollWidth <= document.querySelector('.lecture__bouton').clientWidth };
   });
-  expect(lu.deuxLignes, 'le réglage passe sur deux lignes').toBe(true);
-  expect(lu.dehors).toEqual([]);
+  for (const [quoi, b] of Object.entries(lu)) if (b.l) expect(b.gauche >= 0 && b.droite <= largeur, `${quoi} : entier dans l’écran (${b.gauche} à ${b.droite} px)`).toBe(true);
+  for (const quoi of ['moins', 'plus', 'jouer']) expect(Math.min(lu[quoi].l, lu[quoi].h), `${quoi} : 44 px au moins`).toBeGreaterThanOrEqual(44);
+  expect(lu.moins.droite, 'le chiffre entre ses deux boutons').toBeLessThanOrEqual(lu.valeur.gauche);
+  expect(lu.valeur.droite).toBeLessThanOrEqual(lu.plus.gauche);
+  expect(lu.nom.haut, 'le nom sous son réglage').toBeGreaterThanOrEqual(lu.plus.bas - 1);
+  expect(lu.jouer.haut, 'la lecture dessous').toBeGreaterThanOrEqual(lu.nom.bas - 1);
+  expect(lu.texte, 'le texte du bouton tient dedans').toBe(true);
 });

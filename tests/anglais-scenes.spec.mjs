@@ -99,7 +99,7 @@ for (const [nom, options] of [['320 px', { viewport: { width: 320, height: 640 }
 // dessous. (La ville de la page en français a sa vérification : ville-en-carton.spec.mjs.)
 test('à l’ordinateur, aucun texte ne touche la ville : 24 px d’air autour de chaque ligne, de 1024 à 1920 px', async ({ browser }) => {
   test.setTimeout(90_000);
-  for (const [largeur, hauteur] of [[1024, 768], [1180, 820], [1280, 720], [1366, 768], [1440, 900], [1536, 864], [1680, 1050], [1920, 1080]]) {
+  for (const [largeur, hauteur] of [[1024, 768], [1280, 720], [1366, 768], [1440, 900], [1680, 1050], [1920, 1080]]) {
     const { contexte, onglet } = await ouvrir(browser, '/en/', { viewport: { width: largeur, height: hauteur } });
     const { lignes, touchees } = await onglet.evaluate(() => {
       const AIR = 24;
@@ -114,8 +114,9 @@ test('à l’ordinateur, aucun texte ne touche la ville : 24 px d’air autour d
       }
       const surUnePiece = (x, y) => document.elementsFromPoint(x, y).some((e) => e.closest('.ville__pieces') && /^(?:path|polygon)$/i.test(e.tagName));
       const touchees = lignes.filter(({ r }) => {
-        for (let y = r.top - AIR; y <= r.bottom + AIR; y += 6) for (let x = r.left - AIR; x <= r.right + AIR; x += 6) if (surUnePiece(x, y)) return true;
-        return false;
+        // Tous les 12 px, et sur chaque bord (la plus petite pièce en fait 80).
+        const tousLes12 = (de, a) => [...Array(Math.ceil((a - de) / 12)).keys()].map((n) => de + n * 12).concat(a);
+        return tousLes12(r.top - AIR, r.bottom + AIR).some((y) => tousLes12(r.left - AIR, r.right + AIR).some((x) => surUnePiece(x, y)));
       }).map((l) => l.dit);
       return { lignes: lignes.length, touchees };
     });

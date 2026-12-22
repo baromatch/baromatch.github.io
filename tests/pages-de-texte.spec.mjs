@@ -3,6 +3,7 @@
 // les CGU ; « L’essentiel » des règles dit combien de temps la place est gardée et comment supprimer son compte ;
 // la page Confidentialité s’ouvre sur « En bref », avec des liens vers la durée de conservation, la suppression du
 // compte et l’adresse à qui écrire. La page « Pour les bars » a le même pied de page que les autres.
+// Les quatre textes sont sur la même feuille de papier que le reste (textes.css) : leur cadre est vérifié ici, jamais leurs mots.
 import { test, expect } from '@playwright/test';
 import { couperLAPI } from './outils/invitation.mjs';
 import { PAGES } from './outils/pages.mjs';
@@ -62,3 +63,33 @@ test('confidentialité : « En bref » en tête, avec la durée de conservation,
   await bref.locator('a[href="#combien-de-temps"]').click();
   await expect(page.locator('#combien-de-temps')).toBeInViewport();
 });
+
+for (const chemin of ['/confidentialite.html', '/cgu.html', '/mentions-legales.html', '/supprimer-mon-compte.html']) {
+  test(`${chemin} : une feuille de papier ; à l’ordinateur, chaque titre à gauche de son texte ; imprimée, noir sur blanc ; à 320 px, texte à 200 %, rien ne dépasse`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(chemin);
+    const lire = () => page.evaluate(() => {
+      const [m, r] = [document.querySelector('main'), (e) => e.getBoundingClientRect()];
+      return {
+        papier: getComputedStyle(m).backgroundColor, encre: getComputedStyle(m.querySelector('h1')).color,
+        colonnes: [...m.querySelectorAll(':scope > h2')].map((t) => ({ aGauche: r(t).right <= r(t.nextElementSibling).left, enTete: Math.abs(r(t).top - r(t.nextElementSibling).top) <= 1 })),
+        pales: [...m.querySelectorAll('*')].filter((e) => e.checkVisibility() && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && getComputedStyle(e).color.match(/[\d.]+/g).slice(0, 3).reduce((n, v) => n + Number(v), 0) > 330).map((e) => e.textContent.trim().slice(0, 30)),
+      };
+    });
+    const ecran = await lire();
+    expect([ecran.papier, ecran.encre]).toEqual(['rgb(250, 247, 241)', 'rgb(10, 11, 16)']);
+    expect(ecran.colonnes.length).toBeGreaterThan(1);
+    // Les titres restent en vue : on les lit avant de défiler, chacun à la hauteur du texte qu’il ouvre.
+    for (const c of ecran.colonnes) expect(c).toEqual({ aGauche: true, enTete: true });
+    expect(ecran.pales, 'sur la feuille, tout est à l’encre').toEqual([]);
+    await page.emulateMedia({ media: 'print' });
+    const papier = await lire();
+    expect(papier.papier).toBe('rgba(0, 0, 0, 0)');
+    expect(papier.pales, 'imprimée, tout est à l’encre').toEqual([]);
+    await page.emulateMedia({ media: 'screen' });
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    expect(await page.evaluate(() => [...document.querySelectorAll('main *')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.right > innerWidth + 0.5 || r.left < -0.5); }).map((e) => `${e.tagName} « ${e.textContent.trim().slice(0, 30)} »`))).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  });
+}

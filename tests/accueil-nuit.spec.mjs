@@ -299,6 +299,20 @@ test.describe('le récit de la soirée : sa feuille et son script après le prem
     }
   });
 
+  // Relevé deux fois : à 200 %, « La ville s’allume. » allait jusqu’au bord droit de l’écran, sur la ville.
+  test('à l’ordinateur, texte à 200 % : aucune feuille ne passe les deux tiers de l’écran ; la ville et le bar restent à droite', async ({ page }) => {
+    for (const [largeur, hauteur] of [[1440, 900], [1280, 720]]) {
+      await ouvrirVivant(page, largeur, hauteur);
+      await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+      await page.waitForFunction(() => document.documentElement.classList.contains('grand'));
+      const droites = await page.locator('[data-soiree] .recit').evaluateAll((l) => l.map((c) => c.getBoundingClientRect().right / innerWidth));
+      expect(droites).toHaveLength(5);
+      for (const [i, d] of droites.entries()) expect(d, `${largeur} px, feuille ${i + 1}`).toBeLessThanOrEqual(0.7);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
+      await page.goto('about:blank');
+    }
+  });
+
   test('« Réduire les animations », à l’ordinateur : les heures en deux colonnes sous le plan, aucune moitié vide', async ({ browser }) => {
     const contexte = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
     const page = await contexte.newPage();
@@ -479,7 +493,8 @@ test.describe('« Maintiens » pour garder ta place (un exemple)', () => {
         // Le geste au bout de sa course (les transitions de temps ; la caméra, elle, suit le défilement).
         const lu = await page.evaluate(async () => {
           await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-          const temps = document.getAnimations().filter((a) => a.timeline === document.timeline);
+          // Celles du récit : tout en haut, sur une machine rapide, le sous-bock tombe encore.
+          const temps = document.getAnimations().filter((a) => a.timeline === document.timeline && a.effect.target.closest('[data-soiree]'));
           const proprietes = [...new Set(temps.map((a) => a.transitionProperty ?? a.animationName))];
           for (const a of temps) a.finish();
           await new Promise((r) => requestAnimationFrame(r));
@@ -489,7 +504,7 @@ test.describe('« Maintiens » pour garder ta place (un exemple)', () => {
           return { proprietes, vue, feuille: Number(getComputedStyle(recit, '::before').opacity), reste: [...recit.children].filter((e) => !e.matches('.tenir')).map((e) => Number(getComputedStyle(e).opacity)), bouton: Number(getComputedStyle(document.querySelector('.tenir')).opacity) };
         });
         await garde(page).evaluate((b) => b.classList.remove('se-remplit'));
-        expect(lu.proprietes.filter((p) => !['transform', 'opacity', 'visibility', 'volet'].includes(p)), `bouton à ${part}`).toEqual([]);
+        expect(lu.proprietes.filter((p) => !['transform', 'opacity', 'visibility'].includes(p)), `bouton à ${part}`).toEqual([]);
         expect(Math.max(lu.feuille, ...lu.reste), `bouton à ${part} : la feuille s’efface`).toBe(0);
         expect(lu.bouton).toBe(1);
         expect(lu.vue, `bouton à ${part} : la pièce de ton bar, dans l’écran`).toBeGreaterThanOrEqual(0.5);

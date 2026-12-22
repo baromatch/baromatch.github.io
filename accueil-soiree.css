@@ -261,6 +261,8 @@
 /* Texte agrandi : le titre d’une heure plus petit, la carte sur toute la largeur. */
 html.grand .recit__titre { font-size: 1.5rem; line-height: 1.05; }
 html.grand .recit { max-width: none; }
+/* À l’ordinateur, elle laisse la ville et le bar à sa droite. */
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) { html.grand .est-vivante .recit:not(:has(> figure)) { max-width: 46vw; } }
 @media (orientation: landscape) and (max-height: 500px) { .film3d { max-width: calc(100vh - 130px); max-width: calc(100svh - 130px); } }
 /* Sans script : le pass de 20:15 (sa copie dans <noscript>), sans le bouton à tenir. */
 @media (scripting: none) {

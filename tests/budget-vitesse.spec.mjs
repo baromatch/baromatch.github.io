@@ -211,10 +211,11 @@ const MAINTENANT_REEL = Date.parse('2026-12-21T15:30:00Z');
 // quelque chose sorte. Paris en carton (ville.avif, 11,6 Ko) ne vient que si la page défile.
 // La même nuit, après le verdict du jury : la table à 16,2 Ko, l’horloge et un film en moins, « Ton club » en plus (les huit disques du
 // pied redits mot pour mot : 14 Ko de texte, 0,5 Ko une fois compressés) : 171,8 Ko avant « load », JS 12,4. L’intérieur du bar de 21:00
-// (deux cadrages, un seul demandé) ne vient qu’à l’approche de 20:37.
+// (deux cadrages, un seul demandé) ne vient qu’à l’approche de 20:37. Mesuré, la semaine pleine : 176 Ko, CSS 86, images 28 ; les seuils
+// descendent de 95 à 90 et de 33 à 30. Requêtes : 11, ou 12 quand l’icône de l’onglet part avant « load » (selon la machine).
 const PAGES = [
-  { nom: 'accueil', chemin: '/', budget: { requetes: 11, transfere: 180, js: 16, css: 95, images: 33 }, apres: { requetes: 4, scene: 60, images: 85 } },
-  { nom: 'accueil, une semaine pleine (25 matchs)', chemin: '/', semainePleine: true, budget: { requetes: 11, transfere: 180, js: 16, css: 95, images: 33 }, apres: { requetes: 4, scene: 60, images: 85 } },
+  { nom: 'accueil', chemin: '/', budget: { requetes: 12, transfere: 180, js: 16, css: 90, images: 30 }, apres: { requetes: 4, scene: 60, images: 85 } },
+  { nom: 'accueil, une semaine pleine (25 matchs)', chemin: '/', semainePleine: true, budget: { requetes: 12, transfere: 180, js: 16, css: 90, images: 30 }, apres: { requetes: 4, scene: 60, images: 85 } },
   // 21 décembre 2026 : le pied porte la photo du sous-bock (img/carton/carton.avif, 7,6 Ko), sur chaque page ; le CSS de cette page rend 27 Ko.
   { nom: 'page fixe (CGU)', chemin: '/cgu.html', budget: { requetes: 6, transfere: 143, js: 0, css: 60, images: 8 } },
   // 21 décembre 2026, « Carton, sous la lampe » : les quatre petites pages ont leur objet (une photo de 8 à 9 Ko), la table (en petit au

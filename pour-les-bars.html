@@ -220,7 +220,8 @@
         </ul>
       </div>
       <div class="salle-soir__reglages">
-        <p class="salle-soir__essai">Essaie&nbsp;: change tes places, ou rejoue la soirée.</p>
+        <p class="salle-soir__essai">Essaie&nbsp;: choisis ta salle, ouvre tes places, rejoue la soirée.</p>
+        <div class="tailles" role="group" aria-label="La taille de ta salle"><button type="button" data-taille="40" data-ouvre="15" aria-pressed="false" disabled>40 places</button><button type="button" data-taille="80" data-ouvre="35" aria-pressed="true" disabled>80 places</button><button type="button" data-taille="120" data-ouvre="50" aria-pressed="false" disabled>120 places</button></div>
         <div class="salle-soir__commandes">
           <div class="pas" id="salle-places"><button class="pas__bouton" type="button" data-pas="-5" disabled aria-label="5 places en ligne de moins">−</button><output class="pas__valeur" id="salle-quota" aria-live="polite"><span>35</span><span class="visuellement-cache"> places sur Baromatch</span></output><button class="pas__bouton pas__bouton--plus" type="button" data-pas="5" disabled aria-label="5 places en ligne de plus">+</button><span class="pas__nom" aria-hidden="true">places sur Baromatch</span></div>
           <button class="lecture__bouton" id="salle-jouer" type="button" disabled><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M7 4.5v15l12-7.5z"/></svg><span>Rejouer la soirée</span></button>

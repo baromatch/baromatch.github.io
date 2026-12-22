@@ -299,6 +299,20 @@ test.describe('le récit de la soirée : sa feuille et son script après le prem
     }
   });
 
+  // Relevé deux fois : à 200 %, « La ville s’allume. » allait jusqu’au bord droit de l’écran, sur la ville.
+  test('à l’ordinateur, texte à 200 % : aucune feuille ne passe les deux tiers de l’écran ; la ville et le bar restent à droite', async ({ page }) => {
+    for (const [largeur, hauteur] of [[1440, 900], [1280, 720]]) {
+      await ouvrirVivant(page, largeur, hauteur);
+      await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+      await page.waitForFunction(() => document.documentElement.classList.contains('grand'));
+      const droites = await page.locator('[data-soiree] .recit').evaluateAll((l) => l.map((c) => c.getBoundingClientRect().right / innerWidth));
+      expect(droites).toHaveLength(5);
+      for (const [i, d] of droites.entries()) expect(d, `${largeur} px, feuille ${i + 1}`).toBeLessThanOrEqual(0.7);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
+      await page.goto('about:blank');
+    }
+  });
+
   test('« Réduire les animations », à l’ordinateur : les heures en deux colonnes sous le plan, aucune moitié vide', async ({ browser }) => {
     const contexte = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
     const page = await contexte.newPage();

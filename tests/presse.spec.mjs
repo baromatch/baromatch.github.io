@@ -456,7 +456,7 @@ test('l’ouverture : le kit et ses six liens, écrire pour la presse ou pour un
   expect(await page.locator('.feuille__tete').evaluateAll((l) => l.map((t) => [t.textContent.trim(), t.querySelector('a').getAttribute('href')]))).toEqual(Array(2).fill([`Presse et partenariats ${MARQUE.contact}`, `mailto:${MARQUE.contact}`]));
   const suite = await page.locator('.presse__suite a').evaluateAll((a) => a.map((l) => [l.textContent.replace(/[\s\u00a0]+/g, ' ').trim(), l.getAttribute('href')]));
   expect(suite).toEqual([
-    ['Ce qu’il n’est pas Ni paris, ni alcool à gagner, ni écusson ni logo de compétition ; aucun bar ne paie pour passer devant.', '#n-est-pas'],
+    ['Ce qu’il n’est pas Ni paris sportifs, ni alcool à gagner, ni écusson ni logo de compétition ; aucun bar ne paie pour passer devant.', '#n-est-pas'],
     ['Tu tiens un bar ? Proposer mon bar', '/pour-les-bars.html#proposer'],
   ]);
   // Les droits, avant le premier fichier.

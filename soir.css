@@ -121,6 +121,9 @@
 .villes li:first-child a { font-size: min(4.25rem, 23vw); line-height: 0.92; }
 .villes a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
 .villes small { color: var(--texte-doux); font-size: 1rem; font-weight: 600; font-stretch: 100%; letter-spacing: 0; }
+/* Texte agrandi */
+.scene--soir { container-type: inline-size; }
+@container (max-width: 17rem) { .p-soir .scene__mots { grid-template-columns: minmax(0, 1fr); } }
 @media (max-height: 740px) and (max-width: 899.98px) {
   .p-soir { --pris: calc(var(--tete) + 283px); --titre: 27svh; }
   .p-soir .scene__fixe:has(.scene__suivant) { --pris: calc(var(--tete) + 322px); }

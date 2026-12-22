@@ -63,12 +63,16 @@ test.describe('C6 : les écrans de la porte et de la Console', () => {
         await page.locator('#outils').scrollIntoViewIfNeeded();
         await expect(page.locator('.outil__cadre--console img')).toHaveCount(2);
         await page.waitForFunction(() => [...document.querySelectorAll('.outil__cadre--console img')].every((i) => i.complete && i.naturalWidth > 0));
-        const lus = await page.locator('.outil__cadre--console img').evaluateAll((l) => l.map((i) => {
+        const lus = await page.locator('.outil__cadre--console img').evaluateAll((l) => Promise.all(l.map(async (i) => {
           const cadre = i.closest('.outil__ecran').getBoundingClientRect();
           const image = i.getBoundingClientRect();
-          const large = Math.max(image.width, image.height * i.naturalWidth / i.naturalHeight);
+          // Les vraies dimensions du fichier : avec « srcset », naturalWidth et naturalHeight sont ramenés à l’affichage, et arrondis.
+          const fichier = new Image();
+          fichier.src = i.currentSrc;
+          await fichier.decode();
+          const large = Math.max(image.width, image.height * fichier.naturalWidth / fichier.naturalHeight);
           return { src: i.currentSrc.split('/').pop(), coupe: Math.round(large - cadre.width), rempli: image.width >= cadre.width - 1 && image.height >= cadre.height - 1 };
-        }));
+        })));
         expect(lus.map((l) => [l.coupe, l.rempli]), JSON.stringify(lus)).toEqual([[0, true], [0, true]]);
         // Celle du patron, sur son téléphone, sous 640 px ; celle de l’ordinateur au-delà.
         for (const lu of lus) expect(/-telephone-/.test(lu.src), lu.src).toBe(largeur < 640);

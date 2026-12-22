@@ -482,7 +482,7 @@ test.describe('les pages', () => {
     // Dans textes.json et villes.json (relus ici sans mise en forme, donc sans espace avant les « : » du JSON).
     expect(JSON.stringify([contenu.textes, contenu.villes]).match(/.{20} [?:;]/g)).toBeNull();
     for (const p of site.pages) expect(p.contenu.match(/.{30} [?:;]/g), p.chemin).toBeNull();
-    expect(pageDe('/matchs/lille-lens-2026-10-26/').contenu).toContain(`Ton bar diffuse ce match${String.fromCharCode(160)}?`);
+    expect(pageDe('/matchs/lille-lens-2026-10-26/').contenu).toContain(`<h3>Tu tiens un bar${String.fromCharCode(160)}?</h3>`);
     const auPatron = site.pages.filter((p) => p.contenu.includes('Tu tiens un bar'));
     expect(auPatron.length).toBeGreaterThan(10);
     for (const p of auPatron) expect(p.contenu.split('Tu tiens un bar').slice(1).map((suite) => suite.slice(0, 2)), p.chemin).not.toContain(' ?');
@@ -625,9 +625,11 @@ test.describe('les pages', () => {
     expect(dit(sceneDe(p))).toContain('Pas encore de bar pour ce match.');
     expect(p.contenu).toContain('<h2 id="titre-premiers">Pas encore de bar pour ce match</h2>');
     expect(p.contenu).toContain(`<p class="chap__intro">${contenu.textes.premiersBars.ailleurs}</p>`);
-    // La ligne du patron : une question et un geste gratuit, vers « Pour les bars » (où il lit ce que c’est avant le formulaire) ;
-    // jamais que des fans trouvent le bar ou qu’il s’annonce tout seul.
-    expect(liensDe(p.contenu.split('<div class="patron">')[1].split('</div>')[0])[0]).toEqual(['/pour-les-bars.html', 'Ton bar diffuse ce match ? Ajoute-le gratuitement']);
+    // Pour le fan, en attendant, le guide ; puis la place du patron, sous sa question : un geste gratuit, vers « Pour les bars » (où il lit
+    // ce que c’est avant le formulaire), et l’affiche du match ; jamais que des fans trouvent le bar ou qu’il s’annonce tout seul.
+    const patron = p.contenu.split('<div class="patron">')[1].split('</div>')[0];
+    expect(liensDe(patron)).toEqual([['/trouver-un-bar-qui-diffuse-le-match.html', 'En attendant Comment trouver un bar qui diffuse le match'], ['/pour-les-bars.html', 'Ajoute-le gratuitement']]);
+    expect(dit(patron.split('<h3>')[1])).toBe('Tu tiens un bar ? Ajoute-le gratuitement Imprimer l’affiche de ce match');
     expect(p.contenu).not.toMatch(/te trouvent|Annonce tes matchs/);
     expect(p.contenu).not.toMatch(/démo|Lucette/i);
     expect(p.contenu).not.toContain('class="regarder-carte');
@@ -745,7 +747,7 @@ test.describe('les pages', () => {
     const p = pageDe('/matchs/');
     expect(p.indexable).toBe(true);
     const ceSoir = jourDe(p.contenu, 'titre-ce-soir');
-    expect(ceSoir.titre).toBe('Aujourd’hui, vendredi 23 octobre');
+    expect(ceSoir.titre).toBe('Aujourd’hui vendredi 23 octobre');
     expect(ceSoir.lignes).toEqual([['/matchs/brest-nice-2026-10-23/', '20:45 Brest – Nice Ligue 1 1 bar à Lyon'], ['/ce-soir/', 'Où regarder le match ce soir']]);
     // Sous le titre du jour, la ligne ne répète pas la date : l’heure seule, la date complète dans datetime. La ligne entière mène à
     // la page du match, où chaque ville a son lien (le test « un match avec des bars »).
@@ -814,10 +816,11 @@ test.describe('les pages', () => {
       // La phrase de l’appli : une fois, celle du formulaire.
       expect(texteVisible(p.contenu).match(/arrive bientôt sur l’App Store et Google Play/g), p.chemin).toHaveLength(1);
       expect(bloc, p.chemin).toContain(insecables(contenu.textes.attente.plateformes));
-      // La ligne du patron, dans le bloc : sur un match, « Ton bar diffuse ce match ? » ; ailleurs, droit au formulaire de sa page.
+      // La place du patron, dans le bloc, sous la même question partout : sur un match, « Ajoute-le gratuitement » ; ailleurs, droit au
+      // formulaire de sa page.
       const duPatron = liensDe(bloc).filter(([adresse]) => adresse.startsWith('/pour-les-bars.html'));
       expect(duPatron.map(([adresse]) => adresse), p.chemin).toEqual([p.type === 'match' ? '/pour-les-bars.html' : '/pour-les-bars.html#proposer']);
-      expect(dit(bloc), p.chemin).toContain(p.type === 'match' ? 'Ton bar diffuse ce match ? Ajoute-le gratuitement' : 'Tu tiens un bar ? Proposer mon bar');
+      expect(dit(bloc), p.chemin).toContain(p.type === 'match' ? 'Tu tiens un bar ? Ajoute-le gratuitement' : 'Tu tiens un bar ? Proposer mon bar');
       // Le bloc est sur la feuille. « Pas encore de bar » : une fois dans la scène au plus, une fois dans le bloc, jamais sur une ligne.
       expect(main.indexOf(bloc), p.chemin).toBeGreaterThan(main.indexOf('<div class="feuille'));
       const dansLaScene = (premierEcran.match(/Pas encore de bar/g) ?? []).length;
@@ -973,13 +976,16 @@ test.describe('les pages', () => {
     expect(compte.sans).toBeGreaterThanOrEqual(40);
   });
 
-  test('la semaine : « Aujourd’hui » avant 17 h, « Ce soir » ensuite, « Fini pour ce soir » quand tout est joué', async () => {
+  test('la semaine : « Aujourd’hui » avant 17 h, « Ce soir » ensuite, un match commencé puis joué sur sa ligne, « Fini pour ce soir » trois heures après', async () => {
     const jourA = async (instant) => jourDe((await construireEnMemoire({ source: `scenario:${SCENARIO}`, maintenant: Date.parse(instant), racine, contenu }))
       .pages.find((x) => x.chemin === '/matchs/').contenu, 'titre-ce-soir');
-    expect((await jourA('2026-10-23T14:59:00Z')).titre).toBe('Aujourd’hui, vendredi 23 octobre');
+    expect((await jourA('2026-10-23T14:59:00Z')).titre).toBe('Aujourd’hui vendredi 23 octobre');
     const soir = await jourA('2026-10-23T15:00:00Z');
-    expect(soir.titre).toBe('Ce soir, vendredi 23 octobre');
+    expect(soir.titre).toBe('Ce soir vendredi 23 octobre');
     expect(soir.lignes[0]).toEqual(['/matchs/brest-nice-2026-10-23/', '20:45 Brest – Nice Ligue 1 1 bar à Lyon']);
+    // Pendant le match, sa ligne dit qu’il a commencé, jamais une heure à venir ; deux heures et quart après, qu’il est joué.
+    expect((await jourA('2026-10-23T19:30:00Z')).lignes[0]).toEqual(['/matchs/brest-nice-2026-10-23/', 'Commencé à 20:45 Brest – Nice Ligue 1 1 bar à Lyon']);
+    expect((await jourA('2026-10-23T21:30:00Z')).lignes[0]).toEqual(['/matchs/brest-nice-2026-10-23/', 'Joué à 20:45 Brest – Nice Ligue 1 1 bar à Lyon']);
     // Brest – Nice, à 20:45, est joué depuis plus de trois heures à 23:46 : fini pour ce soir, la suite au lendemain.
     const fini = await jourA('2026-10-23T21:46:00Z');
     expect(fini.titre).toBe('Fini pour ce soir');

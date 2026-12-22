@@ -138,8 +138,17 @@ const largeur = (t) => [...t].reduce((s, c) => s + (LARGEURS[c] ?? 0.46) + SERRE
 // Les corps permis (classes n0 à n10, en centièmes de la largeur de l’affiche).
 export const CORPS = [36, 32, 29, 26, 23.5, 21, 19, 17, 15, 13, 11.5];
 const INTERLIGNE = 0.8;
+// Le premier nom est au-dessus de l’heure (ses chiffres commencent à 31,5 du haut, entre 33 et 73 de large) : une lettre qui descend sous
+// la ligne (la cédille de « Barça ») n’y touche pas. Il se compose alors un peu plus petit, juste assez.
+const DESCEND = /[çgjpqyğşţQ,]/;
+const HEURE = { haut: 31.5, gauche: 33, droite: 73 };
+const toucheLHeure = (lignes, corps) => {
+  if (6 + corps * (lignes.length * INTERLIGNE + 0.2) < HEURE.haut) return false;
+  const ligne = [...lignes.at(-1)];
+  return ligne.some((c, i) => DESCEND.test(c) && 4.6 + corps * largeur(ligne.slice(0, i + 1)) > HEURE.gauche && 4.6 + corps * largeur(ligne.slice(0, i)) < HEURE.droite);
+};
 // Un nom, coupé en lignes entières là où il s’imprime le plus gros : au plus PLACE de large, et pas plus haut que HAUT.
-export const lignesDuNom = (nom, { place = 62, haut = 25 } = {}) => {
+export const lignesDuNom = (nom, { place = 62, haut = 25, surLHeure = false } = {}) => {
   const mots = nom.split(' '); let mieux = null;
   const essayer = (lignes) => {
     const corps = Math.min(place / Math.max(...lignes.map(largeur)), haut / (lignes.length * INTERLIGNE));
@@ -151,7 +160,8 @@ export const lignesDuNom = (nom, { place = 62, haut = 25 } = {}) => {
     if (lignes.length) couper(i + 1, [...lignes.slice(0, -1), `${lignes.at(-1)} ${mots[i]}`]);
   };
   couper(0, []);
-  const rang = Math.max(0, CORPS.findIndex((c) => c <= mieux.corps)); const k = CORPS[rang] <= mieux.corps ? rang : CORPS.length - 1;
+  const rang = Math.max(0, CORPS.findIndex((c) => c <= mieux.corps)); let k = CORPS[rang] <= mieux.corps ? rang : CORPS.length - 1;
+  while (surLHeure && k < CORPS.length - 1 && toucheLHeure(mieux.lignes, CORPS[k])) k += 1;
   return { rang: k, lignes: mieux.lignes, large: CORPS[k] * Math.max(...mieux.lignes.map(largeur)) };
 };
 
@@ -191,7 +201,7 @@ const heureEnAnglais = ([haut, bas]) => {
 const jourSansHeure = ([jour, mois]) => ({ boite: '-44 -1 88 145', gros: [[jour, 67], [mois, 112, ' font-size="42"']], signe: '' });
 export const afficheDuMatch = (match, { niveau = 'span', jours = 7, classe = '', suite = '', eclipse = false, langue = 'fr' } = {}) => {
   const p = encresDuMatch(match.domicile, match.exterieur);
-  const noms = [['a', match.domicile.court], ['b', match.exterieur.court]].map(([c, nom]) => ({ c, ...lignesDuNom(nom) }));
+  const noms = [['a', match.domicile.court], ['b', match.exterieur.court]].map(([c, nom]) => ({ c, ...lignesDuNom(nom, { surLHeure: c === 'a' }) }));
   const [da, db] = noms.map((v) => departDeLaTrame(v.large));
   const nom = (v) => `<span class="nom nom--${v.c} n${v.rang}">${v.lignes.map((l) => `<span>${e(l)}</span>`).join(' ')}</span>`;
   const milieu = nuitDuMilieu(p);

@@ -109,23 +109,29 @@ test.describe('« Scanner un pass » ne jette pas la page', () => {
       await approcherLesOutils(page);
       const bouton = page.locator('label[for=apres]');
       const poser = (haut) => page.evaluate((y) => scrollBy(0, document.querySelector('label[for=apres]').getBoundingClientRect().top - y), haut);
-      const toucher = async () => {
-        const avant = await page.evaluate(() => Math.round(scrollY));
+      // Au toucher, un navigateur donne le focus à la case, et la montre avec sa marge (Chrome récent) ou sans (Chrome 141) ; un iPhone ne le lui
+      // donne pas du tout. La page ne compte sur aucun des trois : le second passage touche l’étiquette sans focus, comme lui.
+      for (const sansFocus of [false, true]) {
+        const comment = sansFocus ? 'sans focus' : 'au toucher';
+        const toucher = async () => {
+          const avant = await page.evaluate(() => Math.round(scrollY));
+          const b = await bouton.boundingBox();
+          if (sansFocus) await page.evaluate(() => { document.activeElement.blur(); const c = document.getElementById('apres'); c.checked = !c.checked; c.dispatchEvent(new Event('change', { bubbles: true })); });
+          else await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+          await page.waitForTimeout(500);
+          return Math.round(await page.evaluate(() => scrollY)) - avant;
+        };
+        await poser(hauteur - 160);
+        expect(Math.abs(await toucher()), `${comment}, l’image à l’écran : la page ne bouge pas`).toBeLessThanOrEqual(2);
+        await expect(page.locator('#apres')).toBeChecked();
+        await poser(60);
+        await toucher();
+        await expect(page.locator('#apres')).not.toBeChecked();
+        const image = await page.locator('.outil__cadre--console').boundingBox();
+        expect(Math.min(image.y + image.height, hauteur) - Math.max(image.y, 0), `${comment}, l’image se voit, sur au moins 200 px`).toBeGreaterThanOrEqual(200);
         const b = await bouton.boundingBox();
-        await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
-        await page.waitForTimeout(500);
-        return Math.round(await page.evaluate(() => scrollY)) - avant;
-      };
-      await poser(hauteur - 160);
-      expect(Math.abs(await toucher()), 'l’image à l’écran : la page ne bouge pas').toBeLessThanOrEqual(2);
-      await expect(page.locator('#apres')).toBeChecked();
-      await poser(60);
-      await toucher();
-      await expect(page.locator('#apres')).not.toBeChecked();
-      const image = await page.locator('.outil__cadre--console').boundingBox();
-      expect(Math.min(image.y + image.height, hauteur) - Math.max(image.y, 0), 'l’image se voit, sur au moins 200 px').toBeGreaterThanOrEqual(200);
-      const b = await bouton.boundingBox();
-      expect(b.y >= 0 && b.y + b.height <= hauteur - (largeur < 720 ? 78 : 0), `le bouton se voit encore (${b.y})`).toBe(true);
+        expect(b.y >= 0 && b.y + b.height <= hauteur - (largeur < 720 ? 78 : 0), `${comment}, le bouton se voit encore (${b.y})`).toBe(true);
+      }
     });
   }
 });
@@ -140,7 +146,7 @@ test.describe('la salle, vue d’en haut', () => {
       test(`${nom}, à ${largeur} × ${hauteur} : 80 places rondes, chacune sur son tabouret, aucune ne sort ni n’en couvre une autre`, async ({ page }) => {
         await ouvrir(page, page_, largeur, hauteur);
         await page.locator('.salle').scrollIntoViewIfNeeded();
-        await expect.poll(() => page.locator('.salle img').evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
+        await expect.poll(() => page.locator('.salle img').first().evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
         await page.waitForTimeout(600);
         const lu = await page.evaluate(() => {
           const boite = document.querySelector('.salle').getBoundingClientRect();

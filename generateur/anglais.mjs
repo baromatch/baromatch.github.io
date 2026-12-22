@@ -53,8 +53,9 @@ const PARIS_EN_FRANCAIS = '/regarder-le-match/paris/';
 const CHAMPIONNAT_FRANCAIS = 'Ligue 1';
 // Le guide d’une compétition reste indexable 30 jours après le dernier de ses matchs qu’un vrai bar de Paris a montré.
 export const GRACE_DES_GUIDES_MS = 30 * JOUR_MS;
-// Dans une liste de matchs, les premiers jours sont ouverts jusqu’à ce nombre de matchs ; les suivants sont des plis.
-const JOURNEE_OUVERTE = 9;
+// Dans une liste de matchs, le premier jour est ouvert, et les suivants tant qu’ensemble ils ne dépassent pas ce nombre de matchs ; les
+// autres sont des plis. Une compétition en ouvre un peu moins que Paris : elle liste plusieurs semaines, à côté d’une page plus courte.
+const JOURNEE_OUVERTE = { paris: 10, competition: 9 };
 
 const remplir = (texte, valeurs) => texte.replace(/\{(\w+)\}/g, (_, cle) => valeurs[cle] ?? '');
 
@@ -192,13 +193,17 @@ ${etapes.map((etape, i) => (i === etapes.length - 1
     .map(([nom, lien]) => `<a class="capsule" href="${e(lien)}">${e(t.appel.ouverte)} · ${nom}</a>`).join('\n  ');
 
   // Être prévenu : tant que l’appli n’est pas ouverte, la liste d’attente de Paris (l’adresse et la ville, comme sur l’accueil, rien
-  // d’autre) ; ensuite, les magasins. Sous le formulaire, l’essentiel de la confidentialité en anglais (la page Confidentialité est en
-  // français) : qui, pourquoi, quoi, le prestataire, combien de temps, les droits et l’adresse à qui écrire.
+  // d’autre) ; ensuite, les magasins. Sous le bouton, quand on écrit et chez qui l’inscription part, comme en français ; puis, dans un
+  // pli, l’essentiel de la confidentialité en anglais (la page Confidentialité est en français) : qui, pourquoi, quoi, le prestataire,
+  // combien de temps, les droits et l’adresse à qui écrire.
   // niveau : 2, un chapitre ; 3, un bloc dans le chapitre qui le porte (la page d’un match).
   const contact = `<a href="mailto:${e(t.attente.viePriveeContact)}">${e(t.attente.viePriveeContact)}</a>`;
-  const viePrivee = `<ul class="attente__vie-privee">
-${t.attente.viePrivee.map(([nom, texte]) => `    <li><strong>${e(nom)}</strong> ${texte.split('{contact}').map(e).join(contact)}</li>`).join('\n')}
-  </ul>`;
+  const viePrivee = `<details class="question attente__vie-privee">
+<summary>${e(t.attente.viePriveeTitre)}</summary>
+<ul>
+${t.attente.viePrivee.map(([nom, texte]) => `<li><strong>${e(nom)}</strong> ${texte.split('{contact}').map(e).join(contact)}</li>`).join('\n')}
+</ul>
+</details>`;
   const appel = (niveau) => {
     if (ouverte) {
       const lesMagasins = `<div class="regarder-appel" id="appli">
@@ -215,12 +220,13 @@ ${noteDeLAppli}`;
     <label class="attente__etiquette" for="attente-mail">${e(t.attente.etiquette)}</label>
     <div class="attente__ligne">
       <input class="attente__champ" id="attente-mail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="${e(t.attente.exemple)}" aria-describedby="attente-usage" required>
-      <button class="attente__bouton" type="submit">${e(t.attente.bouton)}</button>
+      <button class="attente__bouton" type="submit" aria-describedby="attente-envoi">${e(t.attente.bouton)}</button>
     </div>
     <div class="attente__piege" aria-hidden="true"><label for="attente-piege">Leave this field empty</label><input id="attente-piege" type="text" name="_gotcha" tabindex="-1" autocomplete="off"></div>
     <input type="hidden" name="_subject" value="${e(textes.attente.sujet)}">
     <input type="hidden" name="ville" value="Paris">
     <p class="attente__note" id="attente-usage">${e(t.attente.note)} <a href="/confidentialite.html#liste-attente" hreflang="fr">${e(t.attente.lienNote)}</a>.</p>
+    <p class="attente__envoi" id="attente-envoi">${e(t.attente.envoi)}</p>
   </form>
   ${noteDeLAppli}
   ${viePrivee}
@@ -319,7 +325,7 @@ ${apres}`;
     let avant = 0;
     for (const jour of new Set(matchs.map((m) => jourDeParis(m.debut)))) {
       const duJour = matchs.filter((m) => jourDeParis(m.debut) === jour);
-      const ouvert = avant < JOURNEE_OUVERTE;
+      const ouvert = !plis.length && (!avant || avant + duJour.length <= JOURNEE_OUVERTE[grand ? 'competition' : 'paris']);
       avant += duJour.length;
       const leJour = jourEntierALAnglaise(Date.parse(`${jour}T12:00:00Z`));
       const [semaine, numero, mois] = leJour.split(' ');

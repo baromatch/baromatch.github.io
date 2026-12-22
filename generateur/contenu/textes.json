@@ -359,7 +359,7 @@
     "aujourdhui": "aujourd’hui",
     "ceSoir": "ce soir",
     "demain": "demain",
-    "aucunBar": "Pas encore de bar : le premier s’affiche ici.",
+    "aucunBar": "Pas encore de bar\u00a0: le premier s’affiche ici.",
     "barsSeul": "{bars} l’annonce déjà.",
     "barsSeulPlusieurs": "{bars} l’annoncent déjà.",
     "barsUn": "Un de ces matchs a déjà son bar.",
@@ -368,6 +368,7 @@
     "ligue1": "La Ligue 1 revient {jour}.",
     "tous": "Tous les matchs de ce soir",
     "tousSemaine": "Tous les matchs de la semaine",
+    "tonClub": "Ton club",
     "semaineTitre": "La semaine : {matchs}",
     "semaineLien": "Tous les matchs, clubs et villes"
   }

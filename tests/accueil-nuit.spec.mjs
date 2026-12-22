@@ -495,6 +495,7 @@ test.describe('« Maintiens » pour garder ta place (un exemple)', () => {
   }
 
   test('la place gardée, rien ne saute : le bouton, les deux lignes dessous et le pass restent où ils étaient, à 390 px et à l’ordinateur', async ({ page }) => {
+    test.slow(); // la page entière, à trois tailles
     for (const [largeur, hauteur] of [[390, 844], [360, 740], [1440, 900]]) {
       await ouvrirVivant(page, largeur, hauteur);
       await garde(page).evaluate((b) => b.scrollIntoView({ block: 'center', behavior: 'instant' }));

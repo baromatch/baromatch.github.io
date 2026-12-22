@@ -18,6 +18,7 @@ export const chargerLeContenu = (racine = RACINE) => {
     marque: lire(racine, 'marque.json'),
     textes: lire(contenu, 'textes.json'),
     villes: lire(contenu, 'villes.json'),
+    auFutur: lire(contenu, 'au-futur.json').phrases,
     clubs: lire(contenu, 'clubs.json'),
     competitions: lire(contenu, 'competitions.json'),
     publies: publication.bars ?? [],

@@ -14,26 +14,41 @@ import { auJourDeLAccueil } from './outils/horloge.mjs';
 
 const STYLES = readFileSync(path.join(racine, 'styles.css'), 'utf8');
 
-// Ce que la page dit de son arrivée : l’événement pagereveal porte le passage s’il y en a un.
+// Ce que la page qu’on quitte dit de son départ, et la suivante de son arrivée : pageswap et pagereveal portent le passage s’il y en a un.
 const noterLePassage = (contexte) => contexte.addInitScript(() => {
+  window.addEventListener('pageswap', (evenement) => { sessionStorage.setItem('depart', String(Boolean(evenement.viewTransition))); });
   window.addEventListener('pagereveal', (evenement) => { window.__passage = Boolean(evenement.viewTransition); });
 });
+const suivreUnLien = async (browser, options) => {
+  const contexte = await browser.newContext({ viewport: { width: 390, height: 844 }, ...options });
+  await noterLePassage(contexte);
+  const onglet = await contexte.newPage();
+  await couperLAPI(onglet);
+  await onglet.goto('/');
+  // L’accueil commence sa scène juste après « load » : le clic attend deux images, comme une main.
+  await onglet.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
+  await onglet.locator('.menu a[href="/pour-les-bars.html"]').click();
+  await onglet.waitForURL('**/pour-les-bars.html');
+  await onglet.waitForFunction(() => window.__passage !== undefined);
+  const lu = await onglet.evaluate(() => ({ depart: sessionStorage.getItem('depart') === 'true', arrivee: window.__passage }));
+  await contexte.close();
+  return lu;
+};
 
-for (const [mouvement, attendu] of [['no-preference', true], ['reduce', false]]) {
-  test(`un lien de l’en-tête, « réduire les animations » ${mouvement === 'reduce' ? 'demandé' : 'pas demandé'} : ${attendu ? 'la page suivante arrive par un passage' : 'aucun passage'}`, async ({ browser, baseURL }) => {
-    const contexte = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, reducedMotion: mouvement });
-    await noterLePassage(contexte);
-    const onglet = await contexte.newPage();
-    await couperLAPI(onglet);
-    await onglet.goto('/');
-    // L’accueil commence sa scène juste après « load » : le clic attend deux images, comme une main.
-    await onglet.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
-    await onglet.locator('.menu a[href="/pour-les-bars.html"]').click();
-    await onglet.waitForURL('**/pour-les-bars.html');
-    await expect.poll(() => onglet.evaluate(() => window.__passage), { timeout: 5000 }).toBe(attendu);
-    await contexte.close();
-  });
-}
+test('un lien de l’en-tête : la page suivante arrive par un passage ; aucun avec « réduire les animations »', async ({ browser, baseURL }) => {
+  test.setTimeout(60_000);
+  expect(await suivreUnLien(browser, { baseURL, reducedMotion: 'reduce' })).toEqual({ depart: false, arrivee: false });
+  // Le départ demande le passage, à chaque visite. Entre les deux pages, Chrome y renonce parfois de lui-même quand la machine est très
+  // chargée (le 22 décembre 2026, jusqu’à 11 clics sur 167 sous une charge de 18, avec les mêmes noms aux mêmes éléments ; aucun sur 346
+  // depuis une page sans sous-bock) : le visiteur change de page sans fondu. La visite est alors rejouée, trois fois au plus.
+  const arrivees = [];
+  do {
+    const { depart, arrivee } = await suivreUnLien(browser, { baseURL, reducedMotion: 'no-preference' });
+    expect(depart, 'au départ, le passage est demandé').toBe(true);
+    arrivees.push(arrivee);
+  } while (!arrivees.at(-1) && arrivees.length < 3);
+  expect(arrivees, 'à l’arrivée, le passage').toContain(true);
+});
 
 // Les noms, dans toutes les feuilles du site : la liste est fermée, et chacun est à l’intérieur de « pas de réduction des
 // animations ».

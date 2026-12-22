@@ -1,5 +1,6 @@
 // La liste d’attente par ville, sur la page de chaque ville, sur la page d’un match et sur « Ce soir » : le formulaire
-// de l’accueil (index.html), sans JavaScript. Le navigateur vérifie l’adresse (required, type="email") et l’envoie droit à Formspree, avec la ville
+// de l’accueil (index.html), sans JavaScript. Le navigateur vérifie l’adresse (required, type="email", et un point après le @ : « lea@metro » ne
+// passe plus) et l’envoie droit à Formspree, avec la ville
 // choisie dans une liste fixe (aucun champ libre) : l’adresse mail et la ville, rien d’autre. Formspree affiche
 // ensuite sa propre page de remerciement (la redirection vers le site est réservée à ses offres payantes, et se règle
 // dans son tableau de bord : aucun champ « _next ») : la dernière ligne le dit, et le bouton la porte (aria-describedby) : un
@@ -58,7 +59,7 @@ ${options.join('\n')}
     </fieldset>
 ${phrases.join('\n')}${phrases.length ? '\n' : ''}    <label class="attente__etiquette" for="attente-mail">${e(t.etiquette)}</label>
     <div class="attente__ligne">
-      <input class="attente__champ" id="attente-mail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="ton@adresse.fr" required>
+      <input class="attente__champ" id="attente-mail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="ton@adresse.fr" pattern="[^@\\s]+@[^@\\s]+\\.[^@\\s]+" title="Une adresse entière, comme ton@adresse.fr" required>
       <button class="attente__bouton" type="submit" aria-describedby="attente-envoi">${e(t.bouton)}</button>
     </div>
     <p class="attente__note" id="attente-usage">${e(t.note)} <a href="/confidentialite.html#liste-attente">${e(t.lienNote)}</a>.</p>

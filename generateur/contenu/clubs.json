@@ -75,5 +75,8 @@
   "deportivo-de-coruna": { "court": "La Corogne", "de": "de La Corogne", "slugs": ["rc-deportivo-de-a-coruna"] },
   "athletic-club": { "court": "Athletic Bilbao", "de": "de l’Athletic Bilbao", "slugs": ["athletic-club"] },
   "jagiellonia-bialystok": { "court": "Jagiellonia", "slugs": ["jagiellonia-bia-ystok"] },
-  "sk-slovan-bratislava": { "court": "Slovan Bratislava", "de": "du Slovan Bratislava", "slugs": ["sk-slovan-bratislava"] }
+  "sk-slovan-bratislava": { "court": "Slovan Bratislava", "de": "du Slovan Bratislava", "slugs": ["sk-slovan-bratislava"] },
+  "parma-calcio-1913": { "court": "Parme", "slugs": ["parma-calcio-1913"] },
+  "frosinone-calcio": { "court": "Frosinone", "slugs": ["frosinone-calcio"] },
+  "real-racing-club-de-santander": { "court": "Racing Santander", "de": "du Racing Santander", "slugs": ["real-racing-club-de-santander"] }
 }

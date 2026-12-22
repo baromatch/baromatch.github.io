@@ -518,7 +518,7 @@ test.describe('les pages', () => {
     const soirees = paris.split('id="titre-soirees"')[1].split('</section>')[0];
     // Un match par ligne, puis ses bars, chacun vers sa soirée.
     const lignes = soirees.split('<div class="rang rang--soir">').slice(1).flatMap((ligne) => {
-      const nom = ligne.match(/<(?:a|span) class="regarder-matchs__match"(?: href="[^"]+")?><span class="regarder-matchs__nom">([^<]+)<\/span>/)[1];
+      const nom = ligne.match(/<(?:a|span) class="regarder-matchs__match"(?: href="[^"]+")?><span class="regarder-matchs__nom">([^<]+)<\/span>/)[1].replace(/\u00a0/g, ' ');
       return [...ligne.matchAll(/<li><a href="\/bar\/[^"]+#soiree-[^"]+">([^<]+) <span>([^<]+)<\/span><\/a><\/li>/g)].map((m) => `${nom} · ${m[1]}, ${m[2]}`);
     });
     expect(lignes).toEqual([
@@ -622,14 +622,18 @@ test.describe('les pages', () => {
     expect(robotsDe(p)).toBe('noindex');
     // Dès le premier écran, sous l’affiche du match ; puis en tête de la place des bars, avec ce qui est vrai (d’autres bars sont
     // publiés dans le scénario ; aucun ne l’est aujourd’hui : la page le dit autrement, deux tests plus bas).
-    expect(dit(sceneDe(p))).toContain('Pas encore de bar pour ce match.');
+    expect(dit(sceneDe(p))).toContain('Pas encore de bar pour ce match. Comment en trouver un ?');
     expect(p.contenu).toContain('<h2 id="titre-premiers">Pas encore de bar pour ce match</h2>');
     expect(p.contenu).toContain(`<p class="chap__intro">${contenu.textes.premiersBars.ailleurs}</p>`);
-    // Pour le fan, en attendant, le guide ; puis la place du patron, sous sa question : un geste gratuit, vers « Pour les bars » (où il lit
-    // ce que c’est avant le formulaire), et l’affiche du match ; jamais que des fans trouvent le bar ou qu’il s’annonce tout seul.
+    // Pour le fan, le guide, au premier écran, et nulle part ailleurs dans la page ; pour le patron, sa place, sous sa question : « Proposer
+    // mon bar », les mots et le chemin de tout le site (« Ajoute-le gratuitement » disait un geste immédiat, gratuit pour toujours : le
+    // jury, 22 décembre 2026), et l’affiche du match ; jamais que des fans trouvent le bar ou qu’il s’annonce tout seul.
+    const main = p.contenu.split('<main')[1].split('</main>')[0];
+    expect(liensDe(main).filter(([adresse]) => adresse === '/trouver-un-bar-qui-diffuse-le-match.html')).toEqual([['/trouver-un-bar-qui-diffuse-le-match.html', 'Comment en trouver un ?']]);
+    expect(liensDe(sceneDe(p)).map(([adresse]) => adresse)).toContain('/trouver-un-bar-qui-diffuse-le-match.html');
     const patron = p.contenu.split('<div class="patron">')[1].split('</div>')[0];
-    expect(liensDe(patron)).toEqual([['/trouver-un-bar-qui-diffuse-le-match.html', 'En attendant Comment trouver un bar qui diffuse le match'], ['/pour-les-bars.html', 'Ajoute-le gratuitement']]);
-    expect(dit(patron.split('<h3>')[1])).toBe('Tu tiens un bar ? Ajoute-le gratuitement Imprimer l’affiche de ce match');
+    expect(liensDe(patron)).toEqual([['/pour-les-bars.html#proposer', 'Proposer mon bar']]);
+    expect(dit(patron.split('<h3>')[1])).toBe('Tu tiens un bar ? Proposer mon bar Imprimer l’affiche de ce match');
     expect(p.contenu).not.toMatch(/te trouvent|Annonce tes matchs/);
     expect(p.contenu).not.toMatch(/démo|Lucette/i);
     expect(p.contenu).not.toContain('class="regarder-carte');
@@ -718,13 +722,36 @@ test.describe('les pages', () => {
     expect(pageDe('/matchs/').contenu).toContain(insecables('<p>Avec l’appli, tu pourras :</p>'));
   });
 
+  // La troisième relecture (22 décembre 2026) : « l’appli te trouve un bar » à côté de « Pas encore de bar pour ce match » se contredit.
+  test('la promesse de l’appli : au futur tant qu’aucun bar n’est publié, au présent dès le premier bar ou le jour des stores ; la même sur toutes les pages, en français et en anglais', async () => {
+    const aujourdhui = chargerLeContenu(racine);
+    const promesses = async (contenuDuPassage) => {
+      const { pages } = await construireEnMemoire({ source: `scenario:${SCENARIO}`, maintenant: VENDREDI, racine, contenu: contenuDuPassage });
+      const qui = (motif) => pages.filter((p) => motif.test(dit(p.contenu))).map((p) => p.chemin);
+      const texteDe = pages.map((p) => dit(p.contenu)).join('\n');
+      return { present: qui(/Baromatch te trouve un bar|Baromatch app finds you a bar/), futur: qui(/Baromatch te trouvera un bar|Baromatch will find you a bar/), dites: aujourdhui.auFutur.map((paire) => paire.map((phrase) => texteDe.includes(phrase))) };
+    };
+    const sansBar = await promesses(aujourdhui);
+    expect(sansBar.present, 'aucun bar : jamais au présent').toEqual([]);
+    // Les guides des villes, des clubs et des compétitions (au-futur.json) : chaque phrase y est au futur, jamais au présent.
+    expect(aujourdhui.auFutur.length).toBeGreaterThan(4);
+    expect(sansBar.dites, 'aucun bar : les guides au futur').toEqual(aujourdhui.auFutur.map(() => [false, true]));
+    for (const chemin of ['/matchs/', '/matchs/psg-ol-2026-10-25/', '/matchs/club/psg/', '/matchs/competition/ligue-1/', '/regarder-le-match/paris/', '/regarder-le-match/paris/11e/', '/en/']) expect(sansBar.futur, chemin).toContain(chemin);
+    for (const [quand, contenuDuPassage] of [['un premier bar', { ...aujourdhui, publies: ['b-zinc'] }], ['le jour des stores', { ...aujourdhui, marque: { ...aujourdhui.marque, appli: { ouverte: true, android: MAGASIN, iphone: '' } } }]]) {
+      const lues = await promesses(contenuDuPassage);
+      expect(lues.futur, `${quand} : plus rien au futur`).toEqual([]);
+      expect(lues.dites, `${quand} : les guides au présent`).toEqual(aujourdhui.auFutur.map(() => [true, false]));
+      expect(sansBar.futur.filter((chemin) => !lues.present.includes(chemin)), `${quand} : chaque page la dit au présent`).toEqual([]);
+    }
+  });
+
   test('l’appli ouverte : « Réserve ta place dans l’appli » vers le magasin, et la place gratuite dans chaque Event', async () => {
     const ouverte = { ...contenu, marque: { ...contenu.marque, appli: { ouverte: true, android: MAGASIN, iphone: '' } } };
     const autre = await construireEnMemoire({ source: `scenario:${SCENARIO}`, maintenant: VENDREDI, racine, contenu: ouverte });
     const p = autre.pages.find((x) => x.chemin === '/matchs/psg-ol-2026-10-25/');
     // Le bouton de la scène, la ligne dessous et l’appel sous les bars : tous vers la fiche de l’appli.
     expect(p.contenu).toContain(`<a class="scene__bouton" href="${MAGASIN}">Télécharger l’appli</a>`);
-    expect(dit(sceneDe(p))).toMatch(/· sur Google Play$/);
+    expect(dit(sceneDe(p))).toMatch(/ Gratuite, d’abord à Paris\. Sur Google Play ?\.$/);
     expect(p.contenu).toContain(`<a class="capsule" href="${MAGASIN}">Réserve ta place dans l’appli · Android</a>`);
     expect(p.contenu).not.toMatch(/préviens-moi|en test sur iPhone|#attente/i);
     // La phrase sur les places qui restent : seulement l’appli ouverte.
@@ -816,11 +843,12 @@ test.describe('les pages', () => {
       // La phrase de l’appli : une fois, celle du formulaire.
       expect(texteVisible(p.contenu).match(/arrive bientôt sur l’App Store et Google Play/g), p.chemin).toHaveLength(1);
       expect(bloc, p.chemin).toContain(insecables(contenu.textes.attente.plateformes));
-      // La place du patron, dans le bloc, sous la même question partout : sur un match, « Ajoute-le gratuitement » ; ailleurs, droit au
-      // formulaire de sa page.
+      // La place du patron, dans le bloc, sous la même question et avec les mêmes mots partout : droit au formulaire de sa page.
       const duPatron = liensDe(bloc).filter(([adresse]) => adresse.startsWith('/pour-les-bars.html'));
-      expect(duPatron.map(([adresse]) => adresse), p.chemin).toEqual([p.type === 'match' ? '/pour-les-bars.html' : '/pour-les-bars.html#proposer']);
-      expect(dit(bloc), p.chemin).toContain(p.type === 'match' ? 'Tu tiens un bar ? Ajoute-le gratuitement' : 'Tu tiens un bar ? Proposer mon bar');
+      // Sur un match, une seconde porte, sous Paris éteint : « Paris s’allume quand un bar annonce ce match. Tu tiens un bar ? Allume le tien. »
+      if (p.type === 'match') expect(duPatron, p.chemin).toEqual([['/pour-les-bars.html#proposer', 'Proposer mon bar'], ['/pour-les-bars.html', 'Tu tiens un bar ? Allume le tien.']]);
+      else expect(duPatron.map(([adresse]) => adresse), p.chemin).toEqual(['/pour-les-bars.html#proposer']);
+      expect(dit(bloc), p.chemin).toContain('Tu tiens un bar ? Proposer mon bar');
       // Le bloc est sur la feuille. « Pas encore de bar » : une fois dans la scène au plus, une fois dans le bloc, jamais sur une ligne.
       expect(main.indexOf(bloc), p.chemin).toBeGreaterThan(main.indexOf('<div class="feuille'));
       const dansLaScene = (premierEcran.match(/Pas encore de bar/g) ?? []).length;
@@ -843,8 +871,9 @@ test.describe('les pages', () => {
     expect(titreDe(de('/matchs/'))).toBe(t.semaine);
     expect(de('/matchs/').contenu).toContain('<p class="semaine__compte">6 matchs en sept jours, à l’heure de Paris.</p>');
     expect(de('/matchs/').description).toBe('6 matchs d’ici jeudi 29 octobre, à l’heure de Paris. Baromatch cherche ses premiers bars à Paris.');
-    expect(de('/matchs/').contenu).toContain(`<a href="/ce-soir/">${t.ceSoir}</a>`);
-    expect(de('/regarder-le-match/paris/').contenu).toContain(`<a href="/ce-soir/">${t.ceSoir}</a>`);
+    // Un seul match ce vendredi soir (Brest – Nice) : au singulier.
+    expect(de('/matchs/').contenu).toContain(`<a href="/ce-soir/">${t.ceSoirUn}</a>`);
+    expect(de('/regarder-le-match/paris/').contenu).toContain(`<a href="/ce-soir/">${t.ceSoirUn}</a>`);
     const lilleLens = de('/matchs/lille-lens-2026-10-26/');
     expect(lilleLens.titre).toBe('Lille – Lens, lundi 26 octobre — Baromatch');
     expect(titreDe(lilleLens)).toBe('Lille – Lens');
@@ -1013,7 +1042,7 @@ test.describe('les pages', () => {
     expect(dit(ligneDe(page('/matchs/'), 'PSG – Barça'))).toBe('21:00 PSG – Barça Ligue des champions 2 bars à Paris');
     expect(page('/matchs/')).toContain('<span class="visuellement-cache">Dimanche 25 octobre, 1 match à 14:00, Le Havre – Auxerre</span>');
     // « Les prochaines soirées à Paris » : le match, son statut, puis les bars qui l’avaient annoncé.
-    const soirees = sansInsignes(page('/regarder-le-match/paris/')).split('id="titre-soirees"')[1].split('</section>')[0].split('<div class="rang rang--soir">');
+    const soirees = sansInsignes(page('/regarder-le-match/paris/')).replace(/\u00a0/g, ' ').split('id="titre-soirees"')[1].split('</section>')[0].split('<div class="rang rang--soir">');
     const soireeDe = (nom) => soirees.find((l) => l.includes(`>${nom}</a>`));
     expect(soireeDe('PSG – OL')).toMatch(new RegExp(`20:45 · Ligue 1 · ${reporte}</small>[\\s\\S]*<a href="/bar/le-zinc-des-amis-paris-11/#soiree-psg-ol-2026-10-25">`));
     expect(soireeDe('Le Havre – PSG')).toMatch(new RegExp(` · ${annule}</small>[\\s\\S]*<a href="/bar/le-comptoir-du-canal-paris-10/`));
@@ -1443,7 +1472,7 @@ test.describe('d’un passage à l’autre', () => {
     const faux = structuredClone(contenu);
     faux.publies = PUBLIES_DU_SCENARIO.filter((id) => id !== 'b-gones' && id !== 'b-zinc');
     faux.textes.ceSoir.fil = 'Ce soir !';
-    faux.anglais = { ...structuredClone(TEXTES_EN), paris: { ...TEXTES_EN.paris, chapeau: `${TEXTES_EN.paris.chapeau} !` } };
+    faux.anglais = { ...structuredClone(TEXTES_EN), paris: { ...TEXTES_EN.paris, titreMatchs: `${TEXTES_EN.paris.titreMatchs} !` } };
     const resultat = await passer(sortie, '2026-10-23T09:00:00Z', { contenu: faux });
     for (const [chemin, bar] of [['/ce-soir/', 'b-gones'], ['/en/', 'b-zinc']]) {
       expect(resultat.avertissements, chemin).toContainEqual(expect.stringMatching(new RegExp(`^Page refusée, remplacée par une page neutre : ${chemin} .* elle nomme un bar qui n’est plus publié \\([^)]*${bar}[^)]*\\)$`)));
@@ -1523,7 +1552,7 @@ test.describe('d’un passage à l’autre', () => {
     expect(page).toContain('<h2 id="titre-passe">Ce match est passé</h2>');
     const suite = page.split('id="titre-passe"')[1].split('</section>')[0];
     expect(suite).toContain(insecables('<p class="chap__intro">Le prochain match :</p>'));
-    expect(liensDe(suite)).toEqual([['/matchs/lille-lens-2026-10-26/', 'Lundi 26 octobre · 26 lundi octobre Lille – Lens 20:00 · Ligue 1']]);
+    expect(liensDe(suite)).toEqual([['/matchs/lille-lens-2026-10-26/', 'Lundi 26 octobre · lundi 26 octobre Lille – Lens 20:00 · Ligue 1']]);
     // Sur la table : son nom, son jour, et la petite affiche du match suivant, qui y mène ; plus d’affiche à lui, aucun score.
     const table = { contenu: page };
     expect(titreDe(table)).toBe('OM – Lens');

@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { VOIX } from './langue.mjs';
 import { echapper as e } from './texte.mjs';
+import { numeroSurLePlan } from './ville-en-carton.mjs';
 
 const { boite: [L, H], arrondissements } = JSON.parse(readFileSync(new URL('./contenu/paris-carton.json', import.meta.url), 'utf8'));
 // Le milieu de la face d’une pièce (sa boîte), où s’écrit son numéro.
@@ -26,4 +27,17 @@ export const planDeCarton = ({ allumes = [], legende, langue = 'fr' }) => {
     return `<text${clairs.includes(Number(k)) ? ' class="nom--allume"' : ''} x="${x}" y="${y}">${k}${VOIX[langue].rang(Number(k))}</text>`;
   }).join('');
   return `<figure class="reperage reperage--${clairs.length ? 'allume' : 'eteint'}"><div class="reperage__ville"><picture><source type="image/avif" srcset="/img/carton/ville.avif"><img src="/img/carton/ville.webp" width="900" height="744" alt="" loading="lazy" decoding="async"></picture><svg viewBox="0 0 ${L} ${H}" aria-hidden="true" focusable="false">${pieces}<g class="reperage__noms">${noms}</g></svg></div><figcaption><span>${e(ceQueCEst)}</span> ${e(ceQuIlDit)}</figcaption></figure>`;
+};
+
+// La même ville sur la page d’un match, posée sur la table : un seul lien, vers la page de Paris, où chaque pièce, en grand, mène à son
+// arrondissement. Ici, sur un téléphone, celles du centre feraient 37 × 29 px, trop petites pour un doigt, et vingt arrêts de plus au
+// clavier. La pièce sous le doigt ou la souris se lève quand même (match.css), ses numéros écrits comme sur la page de Paris. legende :
+// deux phrases, ce qu’est la ville (dite par le lien) et ce qu’elle dit (écrite) ; porte : [adresse, texte], l’invitation du patron.
+export const villeDuMatch = ({ allumes = [], adresse, legende, porte, langue = 'fr' }) => {
+  const [, ceQueCEst, ceQuElleDit] = legende.match(/^(.+?)\. (.+)$/);
+  const clairs = new Set(allumes);
+  const pieces = Object.entries(arrondissements).map(([k, { haut }]) => `<g${clairs.has(Number(k)) ? ' class="allume"' : ''}><use href="#p${k}"/><g><path id="p${k}" d="${haut}"/>${numeroSurLePlan(Number(k), langue)}</g></g>`).join('\n');
+  return `<figure class="reperage reperage--${clairs.size ? 'allume' : 'eteint'}"><a class="reperage__ville" href="${adresse}" aria-label="${e(ceQueCEst)}"><picture><source type="image/avif" srcset="/img/carton/ville.avif"><img src="/img/carton/ville.webp" width="900" height="744" alt="" loading="lazy" decoding="async"></picture><svg viewBox="0 0 ${L} ${H}" aria-hidden="true" focusable="false">
+${pieces}
+</svg></a><figcaption>${e(ceQuElleDit)}${porte ? ` <a href="${porte[0]}">${e(porte[1])}</a>` : ''}</figcaption></figure>`;
 };

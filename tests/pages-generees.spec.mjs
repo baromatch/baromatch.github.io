@@ -82,10 +82,10 @@ for (const chemin of ['/matchs/lille-lens-2026-10-26/', '/en/premier-league/']) 
       await onglet.setViewportSize({ width: largeur, height: 800 });
       await onglet.goto(`${serveur.adresse}${chemin}`);
       await onglet.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
-      await expect(onglet.locator(AU_PATRON)).toHaveCount(1);
-      const r = await onglet.evaluate((selecteur) => {
-        const lien = document.querySelector(selecteur);
-        const carte = lien.closest('.patron, .regarder-bars-pro, section');
+      // Sur un match sans bar, une seconde porte, sous Paris éteint (« Allume le tien. ») : chacune se lit et se touche.
+      await expect(onglet.locator(AU_PATRON)).toHaveCount(chemin.startsWith('/matchs/') ? 2 : 1);
+      const portes = await onglet.locator(AU_PATRON).evaluateAll((liens) => liens.map((lien) => {
+        const carte = lien.closest('.patron, .reperage, .regarder-bars-pro, section');
         const [c, b] = [carte.getBoundingClientRect(), lien.getBoundingClientRect()];
         const ecran = document.documentElement.clientWidth;
         return {
@@ -93,18 +93,20 @@ for (const chemin of ['/matchs/lille-lens-2026-10-26/', '/en/premier-league/']) 
           dansLEcran: c.left >= -0.5 && b.left >= -0.5 && c.right <= ecran + 0.5 && b.right <= ecran + 0.5,
           coupe: lien.scrollWidth > lien.clientWidth + 1,
           defile: document.documentElement.scrollWidth > ecran,
-          hauteur: b.height,
+          hauteur: b.height >= 44,
         };
-      }, AU_PATRON);
-      expect({ ...r, hauteur: r.hauteur >= 44 }).toEqual({ dansLaCarte: true, dansLEcran: true, coupe: false, defile: false, hauteur: true });
+      }));
+      for (const porte of portes) expect(porte).toEqual({ dansLaCarte: true, dansLEcran: true, coupe: false, defile: false, hauteur: true });
     });
   }
   // En contraste forcé (Windows), ombres et fonds disparaissent : un vrai bord, repeint par le système, garde sa forme au lien.
   test(`${chemin} en contraste forcé : le lien du patron garde un bord`, async ({ page: onglet }) => {
     await onglet.emulateMedia({ forcedColors: 'active' });
     await onglet.goto(`${serveur.adresse}${chemin}`);
-    const bord = await onglet.locator(AU_PATRON).evaluate((b) => [getComputedStyle(b).borderTopStyle, parseFloat(getComputedStyle(b).borderTopWidth) >= 1]);
-    expect(bord).toEqual(['solid', true]);
+    // Une ligne réglée garde son trait ; un lien écrit dans la légende de la ville, son soulignement.
+    const bords = await onglet.locator(AU_PATRON).evaluateAll((liens) => liens.map((b) => (b.closest('figcaption') ? [getComputedStyle(b).textDecorationLine, true]
+      : [getComputedStyle(b).borderTopStyle, parseFloat(getComputedStyle(b).borderTopWidth) >= 1])));
+    expect(bords).toEqual(chemin.startsWith('/matchs/') ? [['solid', true], ['underline', true]] : [['solid', true]]);
   });
 }
 
@@ -249,7 +251,7 @@ test('« Ton club dans ton agenda » : ses boutons et ses liens sur 44 px, chaqu
     expect(mesures.filter((h) => h < 44), selecteur).toEqual([]);
   }
   // Un agenda à la fois, celui que l’adresse de la page nomme (/agenda/#club-psg) : on le choisit dans la liste, ses gestes se touchent
-  // sur 44 px. Son adresse à copier est rangée derrière « Copier l’adresse » : le dépli fait 44 px, et le lien aussi une fois ouvert.
+  // sur 44 px. Son adresse à copier est rangée derrière « Le lien de l’agenda, à copier » : le dépli fait 44 px, et le lien aussi une fois ouvert.
   const choix = await onglet.locator('.ecurie a').evaluateAll((liens) => liens.map((a) => a.getAttribute('href')));
   expect(choix).toHaveLength(11);
   for (const ancre of choix) {
@@ -352,7 +354,8 @@ test.describe('sans aucun bar publié', () => {
         expect(await violationsAxe(onglet), `${largeur} px`).toEqual([]);
         expect(await onglet.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${largeur} px`).toBeLessThanOrEqual(0);
         const hauteurs = await liens.evaluateAll((as) => as.map((a) => Math.round(a.getBoundingClientRect().height)));
-        expect(hauteurs, `${largeur} px`).toHaveLength(2);
+        // Sur un match, une seconde porte pour le patron, sous Paris éteint.
+        expect(hauteurs, `${largeur} px`).toHaveLength(chemin.includes('psg-barca') ? 3 : 2);
         expect(hauteurs.filter((h) => h < 44), `${largeur} px`).toEqual([]);
         // Et le bouton du premier écran, qui mène à cette liste.
         const bouton = onglet.locator('.scene__bouton');

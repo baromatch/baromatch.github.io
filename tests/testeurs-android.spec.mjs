@@ -49,7 +49,7 @@ test('rien d’inventé : ni nombre de testeurs, ni avis, ni date du test, ni al
   expect([...new Set(texte.match(/\d+ (?:jours|mois|ans)/g))].sort()).toEqual(['14 jours', '18 ans', '3 mois']);
   expect(texte).not.toMatch(/avis|note de|étoiles|★/i);
   // Aucune date de début ou de fin du test : seule la date de mise à jour de la page.
-  expect(texte.match(new RegExp(`\\d{1,2}(?:er)? (?:${MOIS}) \\d{4}`, 'g'))).toEqual(['22 octobre 2026']);
+  expect(texte.match(new RegExp(`\\d{1,2}(?:er)? (?:${MOIS}) \\d{4}`, 'g'))).toEqual(['22 décembre 2026']);
   expect(texte).not.toMatch(/bientôt|dès (?:le|la) |en (?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)/i);
   expect(texte).not.toMatch(/alcool|bière|verre offert|\bcotes?\b|\bpari\b|\bparier\b|paris sportifs/i);
   expect(texte).not.toContain('!');
@@ -187,6 +187,6 @@ test('où en est l’appli : une phrase vraie sans mois, avant comme pendant le 
 });
 
 test('le plan du site et llms.txt donnent la page', () => {
-  expect(lire('sitemap.xml')).toContain('<url><loc>https://baromatch.fr/testeurs-android.html</loc><lastmod>2026-10-22</lastmod></url>');
+  expect(lire('sitemap.xml')).toContain('<url><loc>https://baromatch.fr/testeurs-android.html</loc><lastmod>2026-12-22</lastmod></url>');
   expect(lire('llms.txt')).toMatch(/^- \[Deviens testeur Android\]\(https:\/\/baromatch\.fr\/testeurs-android\.html\): .*Rien n’est payé\.$/m);
 });

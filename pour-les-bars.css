@@ -1,18 +1,15 @@
-/* Baromatch — « Pour les bars » (pour-les-bars.html et sa jumelle anglaise), et elles seules. Direction « Carton, sous la
-   lampe » (22 décembre 2026) : dehors, la devanture d’un bar la nuit, son enseigne ; dedans, sa salle, le toit ôté ; puis les
-   outils posés sur la table ; puis le programme, sur du papier ; enfin l’enseigne à son nom, au-dessus du formulaire.
-   Le commun (la scène, la feuille, la nappe, les étapes, les questions) est dans carton.css.
+/* Baromatch — « Pour les bars » et sa jumelle anglaise : ce qu’on ne voit qu’en descendant, et les états du formulaire
+   (pour-les-bars-amorce.js). Le commun est dans carton.css ; ce qu’on voit en arrivant, ou par #proposer, dans le <style> de la page :
+   une règle qui le touche va là, sinon la page bouge à l’arrivée de cette feuille.
+   L’ambre plein n’est qu’à « Proposer mon bar », un seul à la fois, et aux places de la salle. Jamais de spinner : un verre se remplit. */
 
-   Ici, tout ce qu’on ne voit qu’en descendant, et les états du formulaire. pour-les-bars-amorce.js demande ce fichier une fois
-   le premier écran affiché (aussitôt en arrivant sur une ancre) ; sans JavaScript, le <noscript> de la tête le charge.
-   Ce qu’on voit en arrivant (le premier écran, et le haut du formulaire quand on arrive par #proposer) a ses règles dans le
-   <style> de la page : une règle qui le touche va là, pas ici, sinon la page bouge à l’arrivée de cette feuille.
-   Deux règles de la marque : l’ambre plein n’est qu’au bouton « Proposer mon bar » du premier écran (et aux places de la
-   salle), et jamais de spinner (une attente se dit par un verre qui se remplit). */
+/* La plaque prise, encore vide : « Ton bar » s’efface à moitié sur l’enseigne, là où le nom va s’écrire. */
+.scene:has(.nom-du-bar :focus:placeholder-shown) text { opacity: 0.35; }
+@media (prefers-reduced-motion: no-preference) { .scene text { transition: opacity 200ms ease-out; } }
 
 /* ---------- Dedans : ta salle, ce soir ---------- */
-/* Une photo de maquette vue d’en haut : un rond y reste un rond, donc les 80 places se posent en pourcentages, sans 3D. Leur
-   grille vient de la caméra de l’image (la première table, le pas entre deux tables, le rayon d’un tabouret). */
+/* Une photo vue d’en haut : les 80 places se posent en pourcentages, sur la grille de l’image (la première table, le pas entre deux
+   tables, le rayon d’un tabouret). */
 /* Deux sections portent une photo qui a sa propre table : derrière, la nuit seule (le <style> de la page). */
 .nappe { padding: 48px 0; }
 .veillee__grille { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
@@ -37,8 +34,8 @@
 .salle i:nth-child(2) { left: 70.95%; }
 .salle i:nth-child(3) { top: 16.5%; }
 .salle i:nth-child(4) { top: 83.5%; }
-/* Une salle de 40 places, ou de 120 : la même photo, posée deux fois (le haut de la salle ; le bas, fondu dans le haut), avec deux rangs
-   de tables en moins ou en plus. Les mêmes tabourets, donc les mêmes places ; le cadre ne change pas de taille. */
+/* 40 places, ou 120 : la même photo, posée deux fois (le haut ; le bas, fondu dans le haut), deux rangs de tables en moins ou en plus.
+   Le cadre ne change pas de taille. */
 .salle picture + picture { visibility: hidden; }
 .salle:is([data-places="40"], [data-places="120"]) picture { visibility: visible; }
 .salle:is([data-places="40"], [data-places="120"]) img { object-fit: cover; object-position: 0 0; }
@@ -53,7 +50,8 @@
 .salle i[data-e=g], .salle-soir__legende i[data-e=g] { background: linear-gradient(0deg, var(--ambre) 52%, rgba(255, 177, 61, 0.16) 52%); box-shadow: inset 0 0 0 2px var(--ambre); }
 .salle i[data-e=a], .salle-soir__legende i[data-e=a] { background: var(--ambre); box-shadow: inset 0 0 0 1px rgba(255, 243, 218, 0.7), 0 0 0 2px #7EE2B0, 1px 3px 5px rgba(0, 0, 0, 0.6); }
 .salle i[data-e=s], .salle-soir__legende i[data-e=s] { background: #F3EBD9; box-shadow: inset 0 0 0 1px #FFFFFF, 1px 3px 5px rgba(0, 0, 0, 0.6); }
-.salle-soir__legende i[data-e=l] { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.5); }
+/* Le reste de la salle : le tabouret de carton de la photo, sans rien dessus. */
+.salle-soir__legende i[data-e=l] { background: #A08A6C; }
 @media (prefers-reduced-motion: no-preference) {
   .salle i { transition: transform 420ms var(--pose), background 200ms ease-out, box-shadow 200ms ease-out; }
   .salle i:is([data-e=e], [data-e=l]) { transform: scale(0.82); }
@@ -63,10 +61,10 @@
 .salle-soir__legende i { width: 14px; height: 14px; border-radius: 50%; }
 .salle-soir__reglages .salle-soir__essai { margin: 0 0 12px; text-wrap: balance; font-size: 1rem; font-weight: 700; font-stretch: 94%; line-height: 1.3; }
 .salle-soir__commandes { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px 16px; }
-/* La taille de la salle : trois boutons, celui qu’on a choisi en papier. */
+/* La taille de la salle : trois boutons, un cerne de papier autour de celui qu’on a choisi (le fond plein est aux actions). */
 .tailles { display: flex; flex-wrap: wrap; gap: 8px; max-width: 26rem; margin: 0 0 16px; }
-.tailles button { flex: 1 1 auto; min-height: 46px; padding: 6px 10px; border: 0; border-radius: 23px; background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.56); color: var(--texte); font: inherit; font-weight: 750; line-height: 1.2; cursor: pointer; }
-.tailles button[aria-pressed="true"] { background: #F3EBD9; box-shadow: none; color: var(--nuit); }
+.tailles button { flex: 1 1 auto; min-height: 46px; padding: 6px 10px; border: 0; border-radius: 23px; background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.4); color: var(--texte); font: inherit; font-weight: 750; line-height: 1.2; cursor: pointer; }
+.tailles button[aria-pressed="true"] { background: none; box-shadow: inset 0 0 0 3px #F3EBD9; }
 /* Sans script, rien ne se règle ni ne se rejoue : ni l’invitation, ni les boutons. */
 @media (scripting: none) { .salle-soir__reglages { display: none; } }
 /* Le compteur, son nom dessous ; à côté, la lecture. */
@@ -81,7 +79,7 @@
 @media (hover: hover) { :is(.pas__bouton, .tailles button:not([aria-pressed="true"])):enabled:hover { background: rgba(255, 255, 255, 0.2); } .lecture__bouton:enabled:hover { background: #FFFFFF; } }
 .heures { margin: 6px 0 0; border-bottom: 1.5px solid rgba(255, 255, 255, 0.4); }
 .heure { display: grid; grid-template-columns: 5.4rem minmax(0, 1fr); align-items: center; gap: 12px; padding: 12px 0; border-top: 1.5px solid rgba(255, 255, 255, 0.4); }
-.heure b { font-size: 2.125rem; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; font-variant-numeric: tabular-nums; line-height: 0.9; letter-spacing: -0.03em; }
+.heure b { font-size: 2.125rem; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; font-variant-numeric: tabular-nums; line-height: 0.9; letter-spacing: 0; }
 .heure p { margin: 0; color: var(--texte-doux); font-size: 1rem; line-height: 1.36; }
 /* Une colonne étroite en rem (petit écran, texte agrandi) : l’heure au-dessus de sa phrase, les chiffres au-dessus de la leur. */
 .veillee__grille { container-type: inline-size; }
@@ -99,11 +97,10 @@
 }
 
 /* ---------- La porte et la Console, sur la table ---------- */
-/* La case cochée fait monter l’écran d’après, sans script. Elle est là où est son bouton, transparente, de sa hauteur : le clavier s’y
-   arrête, le contour se voit autour du bouton. Sa marge de défilement prend l’image, au-dessus : partie vers le haut, elle revient
-   avec le bouton (pour-les-bars.js). À côté de son image, il n’y a rien à ramener. */
-/* Son comptoir : le zinc, à la place de la table de bois. */
-.pour-bars .outils { background-image: linear-gradient(var(--nuit), rgba(10, 11, 16, 0.4) 9rem), url(/img/carton/zinc.webp); background-image: linear-gradient(var(--nuit), rgba(10, 11, 16, 0.4) 9rem), image-set(url(/img/carton/zinc.avif) type("image/avif"), url(/img/carton/zinc.webp) type("image/webp")); background-position: 0 0, 50% 50%; background-size: auto, max(150vw, 1300px); background-repeat: no-repeat; }
+/* La case cochée fait monter l’écran d’après, sans script. Transparente, elle est sur son bouton : le clavier s’y arrête, le contour se
+   voit autour. Sa marge de défilement prend l’image, au-dessus, qui revient avec le bouton (pour-les-bars.js). */
+/* Son comptoir : le zinc, à la place de la table de bois. Il sort de la nuit et y rentre, comme le bois du kit : aucun bord coupé net. */
+.pour-bars .outils { background-image: linear-gradient(#0A0B10, rgba(10, 11, 16, 0.4) 9rem calc(100% - 9rem), #0A0B10), url(/img/carton/zinc.webp); background-image: linear-gradient(#0A0B10, rgba(10, 11, 16, 0.4) 9rem calc(100% - 9rem), #0A0B10), image-set(url(/img/carton/zinc.avif) type("image/avif"), url(/img/carton/zinc.webp) type("image/webp")); background-position: 0 0, 50% 50%; background-size: auto, max(150vw, 1300px); background-repeat: no-repeat; }
 .outils__grille { display: grid; gap: 56px; margin-top: 34px; }
 .outil { position: relative; display: grid; gap: 22px; align-items: end; }
 .outils__grille { position: relative; container-type: inline-size; }
@@ -130,10 +127,25 @@
 .outil__case:focus-visible ~ .outil__mots .outil__bouton { outline: 3px solid var(--focus); outline-offset: 3px; }
 @media (hover: hover) { .outil__bouton:hover { background: #F3EBD9; border-color: #F3EBD9; color: var(--nuit); } }
 @media (prefers-reduced-motion: reduce) { .outil__apres { transform: none; transition: opacity 150ms linear; } }
-/* Le téléphone à côté de ses mots : le bouton et l’écran qu’il change sont ensemble sous les yeux, même sur un petit écran. Une colonne
-   étroite en rem (320 px, texte agrandi) : l’un sous l’autre. */
-.outil__cadre--porte { width: min(100%, 15rem); justify-self: center; }
-@container (min-width: 19.9rem) { .outil--porte { grid-template-columns: minmax(0, 48fr) minmax(0, 52fr); gap: 16px; } .outil--porte .outil__case { grid-column: 2; scroll-margin-top: 0; } .outil--porte .outil__bouton { padding-inline: 16px; } .outil__cadre--porte { width: auto; justify-self: stretch; } }
+/* Au téléphone, chaque écran en grand (celui de la porte coupé entre deux blocs), son bouton juste dessous : on touche, on voit. Puis les
+   mots, sur toute la largeur. */
+.outil__cadre--porte { width: min(100%, 300px); justify-self: center; }
+/* L’écran de la porte est coupé entre deux blocs, au-dessus de « Scanner le suivant » : un seul bouton plein d’ambre dans la page, le vrai
+   (le jury, 22 décembre 2026). */
+.outil__cadre--porte .outil__ecran { aspect-ratio: 300 / 523.5; }
+@media (max-width: 37.49em) {
+  .outil { gap: 0; }
+  .outil__mots { display: contents; }
+  .outil__titre { grid-row: 1; margin-bottom: 26px; }
+  .outil__cadre { grid-row: 2; }
+  .outil > .outil__case, .outil__bouton { grid-row: 3 / 4; }
+  .outil__bouton { justify-self: center; margin-top: 20px; }
+  .outil > .outil__case { right: 0; margin-inline: auto; }
+  .outil__titre + p { margin-top: 20px; }
+  .outil__cadre--porte .outil__ecran { aspect-ratio: 300 / 459; }
+}
+/* Dès 600 px, le téléphone de la porte à côté de ses mots. */
+@media (min-width: 37.5em) { @container (min-width: 19.9rem) { .outil--porte { grid-template-columns: minmax(0, 48fr) minmax(0, 52fr); gap: 16px; } .outil--porte .outil__case { grid-column: 2; scroll-margin-top: 0; } .outil--porte .outil__bouton { padding-inline: 16px; } .outil__cadre--porte { width: auto; justify-self: stretch; } } }
 @media (min-width: 40em) { .outil--porte { grid-template-columns: min(17rem, 40%) minmax(0, 1fr); gap: 32px; } .outil__cadre--console { width: auto; justify-self: stretch; border-radius: 16px; } .outil__ecran--large { border-radius: 10px; aspect-ratio: 1280 / 651; } .outil__ecran--large .outil__apres { object-position: 0 50%; } }
 /* À l’ordinateur, les deux objets côte à côte sur le comptoir, et leurs mots dessous : tout tient dans un écran. */
 @media (min-width: 960px) {
@@ -162,7 +174,7 @@
 
 /* ---------- Le kit : l’affiche dépliée sur la table ---------- */
 /* La feuille et son ombre sont détourées : posées sur la vraie table (carton.css), elles n’ont pas de bord de photo. */
-.pour-bars .kit { background-image: radial-gradient(max(86vw, 620px) max(60vw, 520px) at 32% 44%, rgba(10, 11, 16, 0.1), rgba(10, 11, 16, 0.52) 60%, var(--nuit)), var(--bois); }
+.pour-bars .kit { background-image: linear-gradient(#0A0B10, rgba(10, 11, 16, 0) 7rem calc(100% - 7rem), #0A0B10), radial-gradient(max(86vw, 620px) max(60vw, 520px) at 32% 44%, rgba(10, 11, 16, 0.1), rgba(10, 11, 16, 0.52) 60%, var(--nuit)), var(--bois); background-position: 0 0, 0 0, 50% 30%; background-size: auto, auto, var(--planche) auto; }
 .kit__liste { container-type: inline-size; margin: 24px 0 0; padding: 0; list-style: none; border-bottom: 1.5px solid rgba(255, 255, 255, 0.4); }
 .kit__piece { padding: 16px 0 18px; border-top: 1.5px solid rgba(255, 255, 255, 0.4); }
 .kit__piece--affiche { display: grid; gap: 16px; align-items: center; padding-top: 0; border-top: 0; }
@@ -204,7 +216,7 @@
   .marche__etapes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 40px; margin-top: 34px; border-bottom: 0; }
   .marche__etapes li { display: block; border-top: 1.5px solid var(--nuit); }
   .marche__etapes li::before { display: block; margin: 8px 0 30px; font-size: 9rem; }
-  /* Le titre et sa phrase côte à côte ; où en est l’appli, en grand, sur toute la largeur : la page n’a plus de moitié vide. */
+  /* Le titre et sa phrase côte à côte ; où en est l’appli, en grand, sur toute la largeur. */
   .marche { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 40px; }
   .marche > * { grid-column: 1 / -1; }
   .marche h2 { grid-row: 1; }
@@ -213,18 +225,20 @@
 }
 
 /* En anglais seulement : le résumé de la page « Confidentialité », des lignes réglées. */
-.privacy__intro { max-width: 40em; margin: 0 0 18px; }
-.privacy__liste { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--filet); }
-.privacy__liste li { padding: 13px 0 15px; border-top: 1px solid var(--filet); color: var(--texte-doux); font-size: 1rem; line-height: 1.45; }
-.privacy__liste strong { display: block; margin-bottom: 2px; color: var(--nuit); font-size: 1.0625rem; font-weight: 750; }
+/* En anglais, le résumé de la confidentialité : deux plis, comme les questions (le jury, 22 décembre 2026 : cinq écrans de texte avant le
+   formulaire). « Read the privacy summary » ouvre le premier (pour-les-bars.js). */
+.question h3 { margin: 0; font: inherit; letter-spacing: inherit; }
+.privacy__plis p { max-width: 40em; margin: 0 0 18px; }
+.privacy__plis ul { margin: 0 0 18px; padding: 0; list-style: none; }
+.privacy__plis ul li { padding: 13px 0 15px; border-top: 1px solid var(--filet); color: var(--texte-doux); font-size: 1rem; line-height: 1.45; }
+.privacy__plis ul strong { display: block; margin-bottom: 2px; color: var(--nuit); font-size: 1.0625rem; font-weight: 750; }
 @media (min-width: 960px) {
-  .privacy__liste li { position: relative; padding-left: 32%; }
-  .privacy__liste strong { position: absolute; left: 0; width: 29%; }
+  .privacy__plis ul li { position: relative; padding-left: 32%; }
+  .privacy__plis ul strong { position: absolute; left: 0; width: 29%; }
 }
 
 /* ---------- Propose ton bar : l’enseigne à son nom ---------- */
-/* La devanture éteinte, l’enseigne vide (le <style> de la page) ; dès qu’un nom est tapé (.est-allumee, pour-les-bars.js), la même devanture allumée
-   paraît par-dessus. Sans script : allumée, « Ton bar ». */
+/* Un nom tapé (.est-allumee, pour-les-bars.js) : la même devanture, allumée, paraît par-dessus. Sans script : allumée, « Ton bar ». */
 .est-allumee :is(.devanture__allumee, text) { opacity: 1; }
 @media (scripting: none) { .devanture--nuit :is(.devanture__allumee, text) { opacity: 1; } }
 @media (prefers-reduced-motion: no-preference) { .devanture--nuit .devanture__allumee { transition: opacity 600ms ease-out; } .est-allumee .devanture__allumee { transition-duration: 260ms; } }
@@ -255,6 +269,13 @@
 .capsule--verre:hover, .courriel--second .capsule:hover, .courriel:not([hidden]):not(.courriel--second) ~ .panier__envoyer:not([aria-disabled="true"]):hover { background: color-mix(in srgb, var(--fond-releve) 82%, var(--texte)); color: var(--texte); }
 /* Contraste forcé (Windows) : un bord transparent devient visible, le bouton de papier garde sa forme. */
 .capsule--verre { border: 1px solid transparent; }
+/* Le chemin e-mail, quand le formulaire ne vient pas. */
+.sans-js { padding-top: 16px; }
+.sans-js .sans-js__titre { margin: 0; color: var(--texte); font-size: 1.375rem; font-weight: 800; line-height: 1.2; }
+.sans-js p { margin: 10px 0 0; color: var(--texte-doux); }
+.sans-js ul { margin: 8px 0 0; padding-left: 1.2em; color: var(--texte-doux); }
+.sans-js li { margin: 4px 0; }
+.sans-js .capsule { margin-top: 20px; }
 /* Sous « C’est envoyé. », l’autre chemin et « Tu nous as déjà écrit ? » n’ont plus lieu d’être. */
 .merci:not([hidden]) ~ .formulaire__ailleurs { display: none; }
 /* Les messages et le résumé des erreurs : une boîte calme sur le papier, un bord d’erreur quand quelque chose est refusé. */
@@ -292,14 +313,13 @@
 .lien-bouton:hover { color: var(--texte-doux); }
 
 /* ---------- Le bandeau : « Proposer mon bar » reste sous le pouce (feuille.js le montre) ---------- */
-/* Une bande de nuit, son bouton de papier (l’ambre plein reste au premier écran) ; en haut à l’ordinateur, à la place du
-   bandeau du bas au téléphone, qui rentre alors dans son rang : une seule bande fixe à la fois. Replié, il n’est pas là du tout
-   (display: none, dans le <style> de la page) : il part d’un coup, et ne couvre jamais le menu. */
+/* En haut à l’ordinateur ; au téléphone à la place du menu du bas, qui rentre alors dans son rang (une seule bande fixe à la fois).
+   Replié, il n’est pas là du tout (display: none, dans le <style> de la page). */
 .bandeau { position: fixed; z-index: 29; left: 0; right: 0; top: 0; pointer-events: none; }
 .bandeau__barre { --texte: #F7F7F9; --focus: var(--ambre); pointer-events: auto; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: max(6px, env(safe-area-inset-top)) max(var(--gouttiere), calc(50% - var(--page) / 2)) 6px; background: var(--nuit); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.36), 0 14px 24px -14px #000000; color: var(--texte); color-scheme: dark; container-type: inline-size; }
 .bandeau__texte { flex: 1 1 0; min-width: 0; margin: 0; font-size: 0.875rem; font-weight: 700; font-stretch: 90%; line-height: 1.25; text-wrap: balance; }
-.bandeau .bandeau__action { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 50px; margin-left: auto; padding: 0 16px; border-radius: 999px; background: var(--papier); color: var(--nuit); font-size: 1rem; font-weight: 750; line-height: 1.2; text-decoration: none; white-space: nowrap; }
-.bandeau .bandeau__action:hover { background: #FFFFFF; }
+.bandeau .bandeau__action { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 50px; margin-left: auto; padding: 0 16px; border-radius: 999px; background: var(--ambre); color: var(--nuit); font-size: 1rem; font-weight: 750; line-height: 1.2; text-decoration: none; white-space: nowrap; }
+.bandeau .bandeau__action:hover { background: #FFC163; }
 /* Les mêmes mots partout ; le délai s’ajoute quand la place y est. */
 .bandeau__long { display: none; }
 @container (min-width: 34rem) { .bandeau__long { display: inline; } }
@@ -316,5 +336,6 @@ html.avec-bandeau { scroll-padding-top: max(76px, 5rem); }
     html.avec-bandeau { scroll-padding-top: auto; scroll-padding-bottom: calc(var(--zone-basse) + max(78px, 5rem)); }
   }
 }
-@media (forced-colors: active) { .bandeau__action, .pas, .pas__bouton, .lecture__bouton, .tailles button, .outil__bouton { border: 1px solid ButtonText; } .tailles button[aria-pressed="true"] { border-width: 3px; } .salle i, .salle-soir__legende i { forced-color-adjust: none; } }
-@media print { .bandeau { display: none; } .pour-bars :is(.scene, .nappe, .contact) { --texte: var(--nuit); --texte-doux: #3D404D; } .devanture, .outil__case { display: none; } }
+@media (forced-colors: active) { .capsule, .bandeau__action, .pas, .pas__bouton, .lecture__bouton, .tailles button, .outil__bouton { border: 1px solid ButtonText; } .tailles button[aria-pressed="true"] { border-width: 3px; } .salle i, .salle-soir__legende i { forced-color-adjust: none; } }
+/* Sur le papier : du texte de nuit sur du blanc, sans ce qui se touche. */
+@media print { .pour-bars :is(.scene, .nappe, .contact) { --texte: var(--nuit); --texte-doux: #3D404D; } .pour-bars :is(.scene__fixe, .nappe, .contact) { background: none; } .pour-bars .carte-formulaire { margin-top: 16px; } .bandeau, .devanture, .nom-du-bar, .salle-soir__reglages, .outil__case, .outil__cadre, .outil__bouton { display: none; } }

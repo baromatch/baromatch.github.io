@@ -77,7 +77,6 @@
 .p-agenda .regarder-carte__lieu { margin: 12px 0 18px; font-size: 1.0625rem; }
 .p-agenda .gestes { border-bottom: 1.5px solid var(--nuit); }
 .p-agenda .geste.regarder-agenda__bouton { min-height: 74px; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
-.geste small { display: block; color: var(--texte-doux); font-size: 0.9375rem; font-weight: 550; letter-spacing: 0; }
 
 @media (min-width: 900px) {
   .p-agenda .titre__h > span:first-child { --haut: 24svh; }

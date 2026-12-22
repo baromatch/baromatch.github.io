@@ -127,7 +127,8 @@ test.describe('la salle du bar, un soir de match', () => {
 
 test.describe('le bandeau de la page', () => {
   // 21 décembre 2026 (C3, C8) : une seule bande fixe à la fois au téléphone (le bandeau prend la place du bandeau du bas),
-  // son bouton de nuit, le texte blanc, d’au moins 44 px ; l’ambre reste au seul « Proposer mon bar » du premier écran.
+  // d’au moins 44 px. 22 décembre 2026 : son bouton reprend l’ambre de « Proposer mon bar » une fois celui du premier écran parti
+  // (il était de papier, comme une option choisie) ; un seul bouton plein ambre à la fois.
   test('quand la salle et le bouton sont partis, il remplace le bandeau du bas et garde « Proposer mon bar » sur une ligne ; il s’efface devant le formulaire ; jamais deux boutons pleins ambre', async ({ page }) => {
     await ouvrir(page, 390, 844);
     const bandeau = page.locator('.bandeau');
@@ -146,17 +147,17 @@ test.describe('le bandeau de la page', () => {
     expect((await bandeau.locator('.bandeau__texte').innerText()).replace(/\s+/g, ' ')).toBe('Gratuit pendant le lancement');
     // Le texte ne passe jamais sous le bouton : il finit avant lui.
     expect(await bandeau.locator('.bandeau__texte').evaluate((t) => t.scrollWidth <= t.clientWidth)).toBe(true);
-    // Le bandeau est de nuit, son bouton de papier (le texte de nuit), 44 px au moins, le rayon de la capsule ; aucun bouton plein
-    // ambre dans l’écran (le bouton de la page est parti, le bandeau n’est jamais ambre).
+    // Le bandeau est de nuit, son bouton ambre (le texte de nuit), 44 px au moins, le rayon de la capsule ; c’est le seul bouton
+    // plein ambre de l’écran (celui de la page est parti).
     await expect(bandeau.locator('.bandeau__barre')).toHaveCSS('background-color', 'rgb(10, 11, 16)');
-    await expect(action).toHaveCSS('background-color', 'rgb(250, 247, 241)');
+    await expect(action).toHaveCSS('background-color', 'rgb(255, 177, 61)');
     await expect(action).toHaveCSS('color', 'rgb(10, 11, 16)');
     await expect(action).toHaveCSS('border-top-left-radius', await page.locator('.ouverture-bars .actions .capsule').evaluate((c) => getComputedStyle(c).borderTopLeftRadius));
     expect((await boite(page, '.bandeau__action')).hauteur).toBeGreaterThanOrEqual(44);
     expect(await page.evaluate(() => [...document.querySelectorAll('a, button')].filter((a) => {
       const r = a.getBoundingClientRect();
       return getComputedStyle(a).backgroundColor === 'rgb(255, 177, 61)' && getComputedStyle(a).visibility !== 'hidden' && r.bottom > 0 && r.top < innerHeight;
-    }).length)).toBe(0);
+    }).map((a) => a.className))).toEqual(['bandeau__action']);
     // Une seule bande fixe : le bandeau est collé en bas, et le bandeau du bas reste dans son rang (en haut de la page).
     expect(await bandeau.evaluate((b) => getComputedStyle(b).position)).toBe('fixed');
     expect(await page.locator('.menu__liste').evaluate((m) => getComputedStyle(m).position)).toBe('static');
@@ -176,7 +177,7 @@ test.describe('les conditions : de grandes phrases réglées', () => {
     for (const largeur of [390, 1440]) {
       await ouvrir(page, largeur, 900);
       await page.locator('.conditions').scrollIntoViewIfNeeded();
-      expect(await page.locator('.conditions__liste h3').allTextContents()).toEqual([
+      expect((await page.locator('.conditions__liste h3').allTextContents()).map((h) => h.replace(/\u00a0/g, ' '))).toEqual([
         'Gratuit pendant le lancement.', 'Sans engagement.', 'Tu choisis tes matchs et combien de places tu ouvres.', 'Rien sans ton accord.', 'Aucun bar ne paie pour passer devant un autre.',
       ]);
       const lignes = await page.locator('.conditions__liste li').evaluateAll((l) => l.map((e) => { const c = getComputedStyle(e); return { fond: c.backgroundColor, ombre: c.boxShadow, rayon: c.borderTopLeftRadius, trait: parseFloat(c.borderTopWidth) >= 1, titre: parseFloat(getComputedStyle(e.querySelector('h3')).fontSize) }; }));

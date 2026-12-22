@@ -21,8 +21,8 @@ import { afficheDuMatch } from './deux-encres.mjs';
 import { heureDeParis, jourDeParis, jourEnLettres } from './heure.mjs';
 import { clubDuDisque, dessinDe, insigne, paireDInsignes, TAILLES } from './insigne.mjs';
 import { ancreDeLaSoiree, cheminDeLaVille, cheminDuBar, cheminDuMatch, debutDe } from './jsonld.mjs';
-import { encre, etatDuMatch, feuille, galet, lieux, rangDuMatch, rangs, scene, sommaire, titreEnLignes } from './scene.mjs';
-import { accorder, capitale, echapper as e } from './texte.mjs';
+import { encre, etatDuMatch, feuille, galet, jourEnBloc, lieux, rangDuMatch, rangs, scene, sommaire, titreEnLignes } from './scene.mjs';
+import { accorder, auBoutDeLaLigne, avecSonChiffre, capitale, echapper as e } from './texte.mjs';
 import { villeATOucher } from './ville-en-carton.mjs';
 
 // Leurs styles : la feuille commune, puis celle de l’objet de la page : le plan de Paris, la pièce d’un arrondissement, les sous-bocks des autres villes.
@@ -135,10 +135,9 @@ export const lesProchains = (matchs, maintenant) => {
 
 // Une soirée par match, dans l’ordre du coup d’envoi : le jour en grand, le match (vers sa page), son heure, puis les bars de la
 // ville qui le passent, chacun vers sa soirée. textes, maintenant : pour un match reporté, annulé ou commencé.
-const JOUR = (debut, options) => new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', ...options }).format(debut);
 export const rangDesSoirees = (match, soirees, { avecPage, textes, maintenant, lieu = (bar) => bar.quartier }) => {
-  const nom = `<span class="regarder-matchs__nom">${e(match.domicile.court)} – ${e(match.exterieur.court)}</span>`;
-  return `<li><div class="rang rang--soir"><time class="rang__quand" datetime="${debutDe(match)}"><span class="visuellement-cache">${e(capitale(jourEnLettres(match.debut)))} · </span><b aria-hidden="true">${JOUR(match.debut, { day: 'numeric' })}</b><span aria-hidden="true">${JOUR(match.debut, { weekday: 'long' })}<br>${JOUR(match.debut, { month: 'long' })}</span></time> <div class="rang__match">${avecPage ? `<a class="regarder-matchs__match" href="${cheminDuMatch(match)}">${nom}</a>` : `<span class="regarder-matchs__match">${nom}</span>`} <small class="regarder-matchs__infos">${match.heureConfirmee ? heureDeParis(match.debut) : e(textes.ville.aConfirmer)} · ${e(match.competition)}${suiteDuMatch(match, textes, maintenant)}</small></div>${paireDInsignes(match.domicile, match.exterieur, { fond: 'light' })}
+  const nom = `<span class="regarder-matchs__nom">${e(match.domicile.court)}${auBoutDeLaLigne(' – ')}${e(match.exterieur.court)}</span>`;
+  return `<li><div class="rang rang--soir"><time class="rang__quand" datetime="${debutDe(match)}"><span class="visuellement-cache">${e(capitale(jourEnLettres(match.debut)))} · </span>${jourEnBloc(match.debut)}</time> <div class="rang__match">${avecPage ? `<a class="regarder-matchs__match" href="${cheminDuMatch(match)}">${nom}</a>` : `<span class="regarder-matchs__match">${nom}</span>`} <small class="regarder-matchs__infos">${match.heureConfirmee ? heureDeParis(match.debut) : e(textes.ville.aConfirmer)} · ${e(avecSonChiffre(match.competition))}${suiteDuMatch(match, textes, maintenant)}</small></div>${paireDInsignes(match.domicile, match.exterieur, { fond: 'light' })}
 <ul class="rang__bars">
 ${soirees.map((s) => `<li><a href="${cheminDuBar(s.bar)}#${ancreDeLaSoiree(match)}">${e(s.bar.nom)}${lieu(s.bar) ? ` <span>${e(lieu(s.bar))}</span>` : ''}</a></li>`).join('\n')}
 </ul></div></li>`;
@@ -148,6 +147,15 @@ export const parMatch = (soirees, maintenant) => {
   const rangees = new Map();
   for (const s of soirees) rangees.set(s.match, [...(rangees.get(s.match) ?? []), s]);
   return lesProchains(rangees.keys(), maintenant).flat().map((m) => [m, rangees.get(m)]);
+};
+
+// Les prochains matchs des clubs d’une ville (clubs.json, ou ceux de son guide), et ces clubs, comme sur leur page (« du PSG ») : ce que
+// montrent la page de Paris, et chacun de ses arrondissements (quartiers.mjs).
+export const prochainsDesClubs = (prochains, { ville, clubs, clubsAvecPage }) => {
+  const siens = clubsDe(ville, clubs);
+  const joue = (m) => (c) => [m.domicile.cle, m.exterieur.cle].includes(c.cle);
+  const matchs = prochains.filter((m) => siens.some(joue(m))).slice(0, MATCHS_DES_CLUBS);
+  return { matchs, de: siens.filter((c) => matchs.some((m) => joue(m)(c))).map((c) => clubsAvecPage.get(c.cle)?.de).filter(Boolean) };
 };
 
 const lesSoirees = ({ ville, textes, clubs, aVenir, maintenant, aUnePage, clubsAvecPage, lienCeSoir, pagesDesClubs = [] }) => {
@@ -170,12 +178,10 @@ ${rangs(autres.map((m) => rangDuMatch(m, { avecPage: true, suite: suiteDuMatch(m
   // Aucune soirée annoncée : les prochains matchs des clubs de la ville (à défaut, les prochains tout court) ; quand la ville a déjà
   // des bars, la page dit qu’aucun n’en annonce. Le premier de ces matchs a son affiche, imprimée. Un match commencé n’est plus un
   // prochain match : il est sur « Ce soir », une ligne plus bas.
-  const siens = clubsDe(ville, clubs);
-  const cles = new Set(siens.map((c) => c.cle));
   const [prochains] = lesProchains(aVenir, maintenant);
-  const desClubs = prochains.filter((m) => cles.has(m.domicile.cle) || cles.has(m.exterieur.cle)).slice(0, MATCHS_DES_CLUBS);
-  const matchs = desClubs.length ? desClubs : prochains.slice(0, MATCHS_DES_CLUBS);
-  const de = siens.filter((c) => desClubs.some((m) => [m.domicile.cle, m.exterieur.cle].includes(c.cle))).map((c) => clubsAvecPage.get(c.cle)?.de).filter(Boolean).join(' et ');
+  const desClubs = prochainsDesClubs(prochains, { ville, clubs, clubsAvecPage });
+  const matchs = desClubs.matchs.length ? desClubs.matchs : prochains.slice(0, MATCHS_DES_CLUBS);
+  const de = desClubs.de.join(' et ');
   // La petite affiche du prochain match (son style, son grain : 5 Ko) : pas sur Paris, dont la scène porte déjà la photo du plan (160 Ko au plus).
   const [premier, ...suite] = ville.cle === 'paris' ? [null, ...matchs] : matchs;
   return chapitre({
@@ -295,7 +301,7 @@ ${feuille({ pages: ouvrir(pages.map((p) => p.filter(Boolean).join('\n'))), fil }
 
 // ---------- La liste des villes ----------
 
-export const corpsDesVilles = (villes, { textes, marque, clubs, titre, fil, clesAvecBars, aVenir, maintenant }) => {
+export const corpsDesVilles = (villes, { textes, marque, clubs, titre, fil, clesAvecBars, aVenir, maintenant, lienCeSoir }) => {
   const t = textes.villes;
   const avecBars = villes.some((v) => v.bars.length);
   // Sous le nom d’une ville : ses bars, puis le prochain match d’un de ses clubs.
@@ -324,7 +330,7 @@ ${villes.map((v) => `<li class="regarder-carte">
 ${v.guide ? `<p>${e(v.guide.accroche)}</p>\n` : ''}<p class="regarder-carte__lieu">${[v.bars.length ? accorder(v.bars.length, 'bar') : t.sansBar, prochainDe(v)].filter(Boolean).map((x) => `<span>${e(x)}</span>`).join(' ')}</p>
 </li>`).join('\n')}
 </ul>
-${sommaire([['/ce-soir/', textes.premiersBars.ceSoir], ['/matchs/', t.voirLaSemaine]])}`,
+${sommaire([['/ce-soir/', lienCeSoir], ['/matchs/', t.voirLaSemaine]])}`,
     }), `${marque.appli?.ouverte ? '' : `${enChapitre(listeDAttente({ cle: 'paris', nom: 'Paris', textes, clesAvecBars, ouverte: false, titre: textes.attente.titreSansVille }))}\n`}${enChapitre(commentCaMarche(textes, marque))}`]),
     fil,
   })}`;

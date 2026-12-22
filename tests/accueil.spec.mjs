@@ -94,7 +94,7 @@ test.describe('la page', () => {
     // (Dans la page même : le pied commun a son propre carton.)
     const images = ACCUEIL.slice(0, ACCUEIL.indexOf('<!-- pied:debut -->')).match(/<img\b[^>]*>/g);
     expect(images.filter((i) => /\/img\/film-3d\//.test(i))).toHaveLength(1);
-    expect(images.filter((i) => /\/img\/carton\/bar-table-tel\.webp/.test(i))).toHaveLength(1);
+    expect(images.filter((i) => /\/img\/carton\/supporters-tel\.webp/.test(i))).toHaveLength(1);
     expect(images.filter((i) => /\/img\/appli\//.test(i))).toHaveLength(6);
     expect(images.filter((i) => /\/img\/bars\//.test(i))).toHaveLength(1);
     expect(images).toHaveLength(9);

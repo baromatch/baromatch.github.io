@@ -160,6 +160,12 @@ test('2. ouverte : plus rien d’avant, un lien en texte vers chaque store, des 
   const { avant, apres } = ouvrir(OUVERTE);
   // Plus rien ne dit « bientôt », « en test », « coming soon », ni « Préviens-moi quand Baromatch arrive ».
   expect(FICHIERS.flatMap((f) => restesDAvant(f, apres[f]))).toEqual([]);
+  // Ni la promesse au futur : l’appli ouverte, les fans trouvent un bar et y gardent leur place (22 décembre 2026).
+  const auFutur = /\btrouver(?:a|ont)\b|\bgarder(?:a|ont)\b|réserve(?:nt)? pas encore|\bwill (?:find|hold)\b/i;
+  for (const f of ['index.html', 'pour-les-bars.html', 'en/for-bars/index.html', 'presse.html']) {
+    expect(visible(avant[f]).match(auFutur), `${f}, avant : la promesse est au futur`).not.toBeNull();
+    expect(visible(apres[f]).match(auFutur)?.[0] ?? null, f).toBeNull();
+  }
   // marque.json : la description dit les stores, et seulement elle a changé (l’état de l’appli mis à part).
   const marque = JSON.parse(apres['marque.json']);
   expect(marque.description).toMatch(/ À télécharger sur l’App Store et sur Google Play, d’abord à Paris\.$/);

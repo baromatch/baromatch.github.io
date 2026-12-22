@@ -243,9 +243,9 @@ const PAGES = [
   // 21 décembre 2026, la boutique et l’adresse inconnue passent sous la lampe (carton.css, la table, le sous-bock ; les six pièces en carton
   // découpé sont des dessins de la page, sans une image de plus) : elles prennent leur ligne ici, au plus juste de la mesure : la boutique
   // 163 Ko transférés, CSS 108 ; l’adresse inconnue 166, CSS 98, et JS 48 (tablee.js et demande.js, pour les liens /t/ et /d/ qu’elle sert).
-  // 22 décembre 2026, la boutique : 11 demandes. Chrome 141 (celui de GitHub) redemande les fibres du carton (2 Ko) quand un dessin et la
-  // feuille de style s’en servent tous les deux ; en ligne, la seconde vient du cache. Un Chrome plus récent n’en fait que 10.
-  { nom: 'la boutique', chemin: '/boutique.html', budget: { requetes: 11, transfere: 164, js: 29, css: 109, images: 10 } },
+  // 22 décembre 2026, la boutique : 10 demandes, les fibres du carton comptées une fois (un dessin et la feuille de style s’en servent tous
+  // les deux : voir « mesurer »).
+  { nom: 'la boutique', chemin: '/boutique.html', budget: { requetes: 10, transfere: 164, js: 29, css: 109, images: 10 } },
   { nom: 'une adresse inconnue (404.html)', chemin: '/une-adresse-qui-n-existe-pas', budget: { requetes: 12, transfere: 168, js: 48, css: 99, images: 12 } },
   { nom: 'pour les bars', chemin: '/pour-les-bars.html', budget: { requetes: 15, transfere: 227, js: 68, css: 112, images: 50 } },
   { nom: 'pour les bars, en anglais', chemin: '/en/for-bars/', budget: { requetes: 15, transfere: 227, js: 68, css: 112, images: 50 } },
@@ -292,6 +292,10 @@ const PAGES = [
   // programme.css, affiche-table.css) et portent leur bouton « Imprimer » (imprimer.js).
   { nom: 'affiche de la semaine', chemin: '/matchs/affiche/', genere: true, budget: { requetes: 12, transfere: 160, js: 4, css: 122, images: 12 } },
   { nom: 'affiche d’un bar', chemin: '/bar/le-zinc-des-amis-paris-11/affiche/', genere: true, budget: { requetes: 12, transfere: 160, js: 4, css: 122, images: 12 } },
+  // 22 décembre 2026, la feuille à laisser au patron les rejoint sur la table et prend sa ligne ici, au plus juste de la mesure :
+  // 11 requêtes, 149 Ko transférés, JS 0,4, CSS 115, images 4 (le bois et le grain du papier ; la page elle-même est du texte). Une
+  // requête de plus pour l’icône du site, que Chrome demande après « load » selon la machine.
+  { nom: 'feuille du patron', chemin: '/matchs/affiche/pour-le-patron/', genere: true, budget: { requetes: 12, transfere: 150, js: 1, css: 115, images: 5 } },
   // La vraie semaine (SEMAINE_REELLE) : la page la plus lourde de chaque sorte. 21 décembre 2026, mesuré (Ko transférés,
   // mesure d’audience arrêtée), avant → après la police rangée (R-6) et les insignes répétés dessinés une fois (R-1) :
   // la semaine 178,4 → 166,0, « Ce soir » 150,1 → 149,2, un match 150,7 → 149,7, la Ligue des champions 186,4 → 173,3,
@@ -360,7 +364,11 @@ const mesurer = async (browser, adresse) => {
   finDuChargement = await onglet.evaluate(() => performance.timeOrigin + performance.getEntriesByType('navigation')[0].loadEventStart);
   const scripts = await onglet.evaluate(() => [...document.querySelectorAll('script[src]')]
     .filter((s) => !s.defer && !s.async && s.type !== 'module').map((s) => s.getAttribute('src')));
-  const ressources = (await Promise.all(lectures)).map(({ depart, ...r }) => ({ ...r, apres: depart >= finDuChargement }));
+  // Une adresse demandée deux fois ne se paie qu’une : GitHub Pages la laisse dix minutes dans le cache du navigateur (max-age=600), ce
+  // serveur d’essai, jamais. Le Chrome de GitHub (141) redemande parfois la photo du sous-bock, que la scène et le pied montrent tous les
+  // deux : le poids de l’adresse inconnue passait de 9 à 14 Ko d’images, un jour sur deux.
+  const lues = (await Promise.all(lectures)).toSorted((x, y) => x.depart - y.depart);
+  const ressources = lues.filter((r, i) => lues.findIndex((x) => x.adresse === r.adresse) === i).map(({ depart, ...r }) => ({ ...r, apres: depart >= finDuChargement }));
   await contexte.close();
   return { ressources, ratees, scriptsBloquants: scripts };
 };
@@ -369,6 +377,8 @@ const somme = (ressources, type) => ressources.filter((r) => !type || r.type ===
 
 const sites = [];
 test.beforeAll(async () => {
+  // Six sites à construire : plus que les 30 s d’un crochet ordinaire, sur une machine chargée (aucune mesure n’est encore prise).
+  test.setTimeout(180_000);
   for (const { marque } of MESURES) {
     const dossier = mkdtempSync(path.join(tmpdir(), 'budget-vitesse-'));
     sites.push({ dossier });

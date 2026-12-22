@@ -938,7 +938,7 @@ footer.pied{ padding-top: 16px; padding-bottom: 40px; }
 .pied .pied__slogan{ position: relative; z-index: 1; margin: 0; color: #14151F; font-size: calc(var(--sb) * 0.125); font-weight: 800; line-height: 1.12; letter-spacing: -0.02em; text-align: center; }
 .pied__slogan span{ display: block; white-space: nowrap; }
 .pied .pied__etat{ margin: 0; }
-.pied__contact ul{ display: flex; flex-wrap: wrap; column-gap: 22px; }
+.pied__contact :is(ul, p:last-child){ display: flex; flex-wrap: wrap; column-gap: 22px; }
 .pied__contact li:last-child > a:not(.pied__action){ color: var(--texte); font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
 .pied .pied__plan{ gap: 0; margin-top: 6px; padding-top: 8px; }
 .pied__plan > *{ min-width: 0; }

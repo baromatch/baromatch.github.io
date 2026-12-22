@@ -48,7 +48,8 @@ test.describe('« Scanner un pass » ne jette pas la page', () => {
     });
   }
 
-  // Au téléphone, l’image de la porte est à côté de ses mots : le bouton et l’écran qu’il change sont ensemble sous les yeux.
+  // Au téléphone, l’écran de la porte a presque la largeur de la page (il faisait 162 px, ses mots 5 px : 22 décembre 2026) et son
+  // bouton est juste dessous : les deux sont ensemble sous les yeux.
   for (const [largeur, hauteur] of [[390, 844], [390, 664], [360, 640]]) {
     test(`au téléphone, à ${largeur} × ${hauteur} : l’image de la porte et son bouton tiennent ensemble dans l’écran ; cliquer change l’image sans bouger la page`, async ({ page }) => {
       await ouvrir(page, chemin, largeur, hauteur);
@@ -58,7 +59,11 @@ test.describe('« Scanner un pass » ne jette pas la page', () => {
       const bouton = await page.locator('.outil__bouton').first().boundingBox();
       expect(cadre.y, 'l’image de la porte est à l’écran').toBeGreaterThanOrEqual(0);
       expect(bouton.y + bouton.height, 'le bouton est à l’écran').toBeLessThanOrEqual(hauteur);
-      expect(bouton.y, 'le bouton est à la hauteur de l’image').toBeLessThan(cadre.y + cadre.height);
+      expect(cadre.width, 'l’écran de la porte se lit').toBeGreaterThanOrEqual(284);
+      const dessous = bouton.y - (cadre.y + cadre.height);
+      expect(dessous, 'le bouton est sous l’image, sans la toucher').toBeGreaterThanOrEqual(8);
+      expect(dessous, 'le bouton est juste sous l’image').toBeLessThanOrEqual(28);
+      expect(Math.abs(bouton.x + bouton.width / 2 - cadre.x - cadre.width / 2), 'le bouton est au milieu de l’image').toBeLessThanOrEqual(1);
       const avant = await page.evaluate(() => Math.round(scrollY));
       const c = await centreDuBouton(page);
       await page.mouse.click(c.x, c.y);
@@ -67,7 +72,34 @@ test.describe('« Scanner un pass » ne jette pas la page', () => {
       const apres = await page.evaluate(() => Math.round(scrollY));
       expect(Math.abs(apres - avant), `la page a bougé de ${apres - avant} px au clic`).toBeLessThanOrEqual(2);
       const vue = await page.locator('.outil__cadre--porte .outil__apres').boundingBox();
-      expect(Math.min(vue.y + vue.height, hauteur) - Math.max(vue.y, 0), '« C’est bon » est dans l’écran, sur au moins 200 px').toBeGreaterThanOrEqual(200);
+      expect(Math.min(vue.y + vue.height, hauteur) - Math.max(vue.y, 0), '« C’est bon » est dans l’écran, sur au moins 400 px').toBeGreaterThanOrEqual(400);
+    });
+  }
+
+  // Sous 600 px, un bloc après l’autre : le nom, l’écran, son bouton, puis les mots sur toute la largeur ; au-delà, l’écran à côté de ses mots.
+  for (const [langue, page_] of [['en français', FR], ['en anglais', EN]]) {
+    test(`la porte, ${langue} : empilée sous 600 px, l’écran d’environ 300 px et les mots sur toute la largeur ; à côté de ses mots au-delà`, async ({ page }) => {
+      for (const largeur of [320, 360, 390, 412, 599, 600, 768]) {
+        await ouvrir(page, page_, largeur, 844);
+        const lu = await page.evaluate(() => {
+          const r = (s) => { const b = document.querySelector(`.outil--porte ${s}`).getBoundingClientRect(); return { gauche: b.left, droite: b.right, haut: b.top, bas: b.bottom, large: b.width }; };
+          return { colonne: document.querySelector('.outils__grille').getBoundingClientRect().width, titre: r('.outil__titre'), cadre: r('.outil__cadre'), bouton: r('.outil__bouton'), mots: r('.outil__titre + p'), suite: r('.outil__titre + p + p') };
+        });
+        const ou = `${largeur} px : ${JSON.stringify(lu)}`;
+        if (largeur < 600) {
+          expect(lu.titre.bas, ou).toBeLessThan(lu.cadre.haut);
+          expect(lu.cadre.bas, ou).toBeLessThan(lu.bouton.haut);
+          expect(lu.bouton.bas, ou).toBeLessThan(lu.mots.haut);
+          expect(lu.mots.bas, ou).toBeLessThan(lu.suite.haut);
+          expect(lu.cadre.large, ou).toBeGreaterThanOrEqual(Math.min(300, lu.colonne) - 1);
+          expect(lu.cadre.large, ou).toBeLessThanOrEqual(301);
+          // Toute la largeur, jusqu’à la mesure d’une ligne confortable (30 em).
+          expect(lu.mots.large, ou).toBeGreaterThanOrEqual(Math.min(lu.colonne, 500) - 1);
+        } else {
+          expect(lu.cadre.droite, ou).toBeLessThan(lu.mots.gauche);
+          expect(lu.cadre.large, ou).toBeGreaterThanOrEqual(200);
+        }
+      }
     });
   }
 
@@ -82,7 +114,9 @@ test.describe('« Scanner un pass » ne jette pas la page', () => {
         const ou = `${id}, ${largeur} px : ${JSON.stringify([case_, bouton])}`;
         expect(case_.hauteur, ou).toBeGreaterThanOrEqual(44);
         expect(case_.hauteur, ou).toBeLessThanOrEqual(56);
-        expect(Math.abs(case_.gauche - bouton.gauche), ou).toBeLessThanOrEqual(1);
+        // Au téléphone, l’une et l’autre sont au milieu ; ailleurs, elles partent du même bord.
+        const milieu = (e) => e.gauche + e.largeur / 2;
+        expect(largeur < 600 ? Math.abs(milieu(case_) - milieu(bouton)) : Math.abs(case_.gauche - bouton.gauche), ou).toBeLessThanOrEqual(1);
         expect(Math.abs(case_.bas - bouton.bas), ou).toBeLessThanOrEqual(1);
         expect(Math.abs(case_.largeur - bouton.largeur), ou).toBeLessThanOrEqual(40);
         await page.evaluate((i) => {
@@ -197,7 +231,7 @@ test.describe('la salle, vue d’en haut', () => {
 test.describe('le premier écran dit ce que le bar gagne', () => {
   test('« Pour les bars » : les fans qui cherchent où voir le match trouveront ton bar, et le bar choisit ses places', async ({ page }) => {
     await ouvrir(page, FR, 390, 844);
-    await expect(page.locator('.ouverture-bars__texte')).toHaveText('Les fans qui cherchent où voir le match trouveront ton bar dans l’appli. Toi, tu choisis combien de places tu ouvres.');
+    await expect(page.locator('.ouverture-bars__texte')).toHaveText('Ceux qui cherchent où voir le match garderont leur place dans l’appli. Toi, tu choisis combien tu en ouvres.');
     await expect(page.locator('.ouverture-bars__texte')).toBeInViewport({ ratio: 1 });
     // « Pour démarrer » ne répète pas la phrase du premier écran : il dit où en est l’appli.
     const resume = await page.locator('.marche__resume').textContent();

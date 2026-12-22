@@ -78,6 +78,6 @@ test('la page d’un match passé du Havre : « Le prochain match : », jamais �
   expect(page).toContain('<h2 id="titre-passe">Ce match est passé</h2>');
   const suite = page.split('id="titre-passe"')[1].split('</section>')[0];
   expect(suite).toMatch(/<p class="chap__intro">Le prochain match\u00a0:<\/p>/);
-  expect(suite).toMatch(/<a class="[^"]*regarder-matchs__match" href="\/matchs\/le-havre-psg-2026-10-30\/">[\s\S]*Le Havre – PSG/);
+  expect(suite).toMatch(/<a class="[^"]*regarder-matchs__match" href="\/matchs\/le-havre-psg-2026-10-30\/">[\s\S]*Le Havre\u00a0– PSG/);
   expect(lisible(page)).not.toMatch(/\bde Le Havre\b/);
 });

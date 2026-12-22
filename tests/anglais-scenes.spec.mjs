@@ -14,6 +14,17 @@ const MATCH = '/en/matches/psg-barca-2026-10-24/';
 const PAGES = ['/en/', MATCH, '/en/champions-league/', '/en/premier-league/'];
 let dossier;
 let serveur;
+// Une vraie semaine, sans bar (celle du budget de vitesse) : les pages les plus longues, les noms les plus longs. Construite par le
+// premier test qui en a besoin.
+let reel;
+const vraieSemaine = async () => {
+  if (!reel) {
+    reel = { dossier: mkdtempSync(path.join(tmpdir(), 'anglais-scenes-')) };
+    await construireLeSiteDExemple(reel.dossier, { source: `scenario:${path.join(racine, 'tests', 'donnees', 'semaine-reelle.json')}`, maintenant: Date.parse('2026-12-21T15:30:00Z'), rendu: null });
+    reel.serveur = await demarrerServeur(await portLibre(), -1, { dossier: reel.dossier });
+  }
+  return reel.serveur.adresse;
+};
 const portLibre = () => new Promise((resoudre) => {
   const sonde = createServer();
   sonde.listen(0, '127.0.0.1', () => { const { port } = sonde.address(); sonde.close(() => resoudre(port)); });
@@ -26,7 +37,8 @@ test.beforeAll(async () => {
 });
 test.afterAll(async () => {
   await serveur?.arreter();
-  rmSync(dossier, { recursive: true, force: true });
+  await reel?.serveur?.arreter();
+  for (const d of [dossier, reel?.dossier].filter(Boolean)) rmSync(d, { recursive: true, force: true });
 });
 const ouvrir = async (browser, chemin, options = {}) => {
   const contexte = await browser.newContext({ viewport: { width: 390, height: 664 }, locale: 'en-GB', timezoneId: 'Europe/Paris', reducedMotion: 'reduce', ...options });
@@ -159,34 +171,103 @@ test('le menu au téléphone, texte de 100 à 200 % : aucun mot coupé ni couver
   }
 });
 
-// Une feuille ouverte sur deux pages : aucune des deux ne reste à moitié vide à côté de l’autre. Une vraie semaine, sans bar (celle du
-// budget de vitesse) : les pages les plus longues.
+// Une feuille ouverte sur deux pages : aucune des deux ne reste à moitié vide à côté de l’autre.
 test('à l’ordinateur, deux pages côte à côte se finissent presque ensemble', async ({ browser }) => {
   test.setTimeout(120_000);
-  const reel = mkdtempSync(path.join(tmpdir(), 'anglais-scenes-'));
-  let sonServeur;
-  try {
-    await construireLeSiteDExemple(reel, { source: `scenario:${path.join(racine, 'tests', 'donnees', 'semaine-reelle.json')}`, maintenant: Date.parse('2026-12-21T15:30:00Z'), rendu: null });
-    sonServeur = await demarrerServeur(await portLibre(), -1, { dossier: reel });
-    for (const chemin of ['/en/', '/en/premier-league/', '/en/champions-league/']) {
-      const contexte = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const adresse = await vraieSemaine();
+  // La Premier League en français aussi : ses seize jours suivants tenaient une colonne, à côté de 1 100 px de papier vide.
+  for (const chemin of ['/en/', '/en/premier-league/', '/en/champions-league/', '/matchs/competition/premier-league/']) {
+    const contexte = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const onglet = await contexte.newPage();
+    await onglet.goto(`${adresse}${chemin}`);
+    await onglet.evaluate(() => document.fonts.ready);
+    const pages = await onglet.locator('.feuille__page').evaluateAll((liste) => liste.map((page) => {
+      const r = [...page.children].map((e) => e.getBoundingClientRect()).filter((b) => b.height);
+      return Math.round(Math.max(...r.map((b) => b.bottom)) - Math.min(...r.map((b) => b.top)));
+    }));
+    expect(pages.length % 2, chemin).toBe(0);
+    expect(pages.length, chemin).toBeGreaterThanOrEqual(2);
+    for (let i = 0; i < pages.length; i += 2) {
+      const [gauche, droite] = pages.slice(i, i + 2);
+      expect(Math.min(gauche, droite) / Math.max(gauche, droite), `${chemin}, rangée ${i / 2 + 1} : ${gauche} px à gauche, ${droite} px à droite`).toBeGreaterThan(0.75);
+    }
+    // Beaucoup de jours suivants : deux colonnes fixes, côte à côte, dans l’ordre du calendrier ; en ouvrir un ne déplace pas l’autre.
+    if (chemin.includes('premier-league')) {
+      const colonnes = onglet.locator('.plis > div');
+      const hauts = () => colonnes.evaluateAll((l) => l.map((x) => [...x.querySelectorAll('.pli')].map((pli) => Math.round(pli.getBoundingClientRect().top + window.scrollY))));
+      const [gauche, droite] = await hauts();
+      expect(gauche.length + droite.length, chemin).toBeGreaterThanOrEqual(10);
+      expect(Math.abs(gauche.length - droite.length), chemin).toBeLessThanOrEqual(1);
+      expect(gauche[0], chemin).toBe(droite[0]);
+      await colonnes.first().locator('summary').first().click();
+      const [ouverte, voisine] = await hauts();
+      expect(ouverte[1], chemin).toBeGreaterThan(gauche[1]);
+      expect(voisine, chemin).toEqual(droite);
+    }
+    await contexte.close();
+  }
+});
+
+// Le fil d’un match, à côté de « Français » : le nom du match entier, ou retiré (l’affiche le dit, et un lecteur d’écran le lit toujours).
+test('le fil d’un match ne coupe jamais un nom, du plus petit téléphone à l’ordinateur', async ({ browser }) => {
+  test.setTimeout(120_000);
+  const adresse = await vraieSemaine();
+  for (const slug of ['brighton-hove-albion-man-united-2027-01-02', 'crystal-palace-arsenal-2026-12-27', 'lens-psg-2027-01-03']) {
+    for (const largeur of [320, 360, 390, 412, 560, 768, 1440]) {
+      const contexte = await browser.newContext({ viewport: { width: largeur, height: 844 } });
       const onglet = await contexte.newPage();
-      await onglet.goto(`${sonServeur.adresse}${chemin}`);
+      await onglet.goto(`${adresse}/en/matches/${slug}/`);
       await onglet.evaluate(() => document.fonts.ready);
-      const pages = await onglet.locator('.feuille__page').evaluateAll((liste) => liste.map((page) => {
-        const r = [...page.children].map((e) => e.getBoundingClientRect()).filter((b) => b.height);
-        return Math.round(Math.max(...r.map((b) => b.bottom)) - Math.min(...r.map((b) => b.top)));
-      }));
-      expect(pages.length % 2, chemin).toBe(0);
-      expect(pages.length, chemin).toBeGreaterThanOrEqual(2);
-      for (let i = 0; i < pages.length; i += 2) {
-        const [gauche, droite] = pages.slice(i, i + 2);
-        expect(Math.min(gauche, droite) / Math.max(gauche, droite), `${chemin}, rangée ${i / 2 + 1} : ${gauche} px à gauche, ${droite} px à droite`).toBeGreaterThan(0.75);
-      }
+      const pas = await onglet.locator('.regarder-fil li').evaluateAll((liste) => {
+        const bande = liste[0].parentElement.getBoundingClientRect();
+        return liste.map((li) => {
+          const boite = li.getBoundingClientRect();
+          const mots = document.createRange();
+          mots.selectNodeContents(document.createTreeWalker(li, NodeFilter.SHOW_TEXT).nextNode());
+          const { right } = mots.getBoundingClientRect();
+          return { dit: li.textContent, retire: boite.top >= bande.bottom - 1, coupe: right > boite.right + 1 || right > bande.right + 1 };
+        });
+      });
+      const ou = `${slug} à ${largeur} px`;
+      expect(pas.filter((p) => !p.retire && p.coupe), ou).toEqual([]);
+      expect(pas.slice(0, -1).some((p) => p.retire), `${ou} : seul le nom du match cède sa place`).toBe(false);
+      if (largeur >= 768) expect(pas.at(-1).retire, ou).toBe(false);
+      await expect(onglet.locator('.regarder-fil li[aria-current="page"]')).toHaveText(/ v /);
       await contexte.close();
     }
-  } finally {
-    await sonServeur?.arreter();
-    rmSync(reel, { recursive: true, force: true });
+  }
+});
+
+// Le plus petit téléphone, la vraie semaine la plus chargée (jusqu’à trente-six clubs autour de l’affiche) : le bouton se touche sans défiler.
+test('à 320 × 640, le bouton de chaque page en anglais et de chaque compétition est entier au premier écran', async ({ browser }) => {
+  const adresse = await vraieSemaine();
+  const contexte = await browser.newContext({ viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+  const onglet = await contexte.newPage();
+  const competitions = ['ligue-1', 'ligue-des-champions', 'premier-league', 'serie-a'].map((cle) => `/matchs/competition/${cle}/`);
+  for (const chemin of ['/en/', '/en/premier-league/', '/en/champions-league/', ...competitions]) {
+    await onglet.goto(`${adresse}${chemin}`);
+    await onglet.evaluate(() => document.fonts.ready);
+    const { bas, recouvert } = await onglet.locator('.scene__bouton').evaluate((b) => {
+      const r = b.getBoundingClientRect();
+      return { bas: r.bottom, recouvert: !b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)) };
+    });
+    expect(bas, chemin).toBeLessThanOrEqual(640);
+    expect(recouvert, chemin).toBe(false);
+  }
+  await contexte.close();
+});
+
+test('texte à 200 % : une ligne de match commence par son heure, ses deux disques à côté, le match dessous', async ({ browser }) => {
+  for (const largeur of [320, 390]) {
+    const { contexte, onglet } = await ouvrir(browser, '/en/', { viewport: { width: largeur, height: 844 } });
+    await onglet.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    const lignes = await onglet.locator('#titre-matchs ~ .rangs .rang').evaluateAll((liste) => liste.map((ligne) => {
+      const boite = (s) => ligne.querySelector(s).getBoundingClientRect();
+      const [heure, disques, match] = [boite('.rang__quand'), boite('.insignes'), boite('.rang__match')];
+      return { aCote: heure.right <= disques.left && heure.top < disques.bottom && disques.top < heure.bottom, dessous: match.top >= heure.bottom - 1 };
+    }));
+    expect(lignes.length, `${largeur} px`).toBeGreaterThan(1);
+    expect(lignes.filter((l) => !l.aCote || !l.dessous), `${largeur} px`).toEqual([]);
+    await contexte.close();
   }
 });

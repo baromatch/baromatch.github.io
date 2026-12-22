@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- La page des bars en anglais : la même page, le même formulaire, le même serveur que pour-les-bars.html (tests/for-bars-en.spec.mjs). Le style du premier écran est le sien, octet pour octet ; son empreinte est dans la politique. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-Xcgok/uGOv1vvpuVPFIsayBVlD6cBRqyeCh9vrfchRA='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-pA5lpENVHT2hJElRiJp+r1jcOC2c5V/+zL5iIjyjLY8='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>Match nights, your bar on Baromatch — For bars</title>
-<meta name="description" content="Baromatch shows your bar to fans looking for where to watch the match, and holds their places. Free while we launch. Request to join.">
+<meta name="description" content="Baromatch shows your bar to fans looking for where to watch the match, and holds their spots. Free while we launch. Request to join.">
 <meta name="robots" content="max-image-preview:large">
 <link rel="canonical" href="https://baromatch.fr/en/for-bars/">
 <link rel="alternate" hreflang="fr" href="https://baromatch.fr/pour-les-bars.html">
@@ -40,14 +40,27 @@
 .ouverture-bars__titre span + span { font-size: 0.68em; letter-spacing: -0.015em; }
 :lang(en) .ouverture-bars__titre span:first-child { font-size: 0.7em; letter-spacing: -0.015em; }
 :lang(en) .ouverture-bars__titre span + span { font-size: 1em; letter-spacing: inherit; }
-.devanture { position: relative; isolation: isolate; width: auto; height: min(clamp(9.5rem, calc(100svh - 33rem), 22rem), 85vw); aspect-ratio: 1200 / 1020; margin: 8px 50% 0; transform: translateX(-50%); }
-:lang(en) .devanture { height: min(clamp(9.5rem, calc(100svh - 34rem), 22rem), 85vw); }
+/* Au téléphone, tous dans l’écran : la devanture, la plaque où écrire son nom, le bouton, l’affiche, le prix. */
+.ouverture-bars__grille { --h: min(clamp(9.5rem, (100svh - 30.9rem) * 1.15, 22rem), 85vw); display: flex; flex-direction: column; }
+.ouverture-bars__promesse { display: contents; }
+.devanture, .ouverture-bars__promesse > :not(p) { order: 1; }
+.ouverture-bars__promesse > p ~ p { order: 2; }
+.devanture { position: relative; isolation: isolate; height: var(--h); aspect-ratio: 1200 / 1020; margin: 8px 50% 0; transform: translateX(-50%); }
+.ouverture-bars .devanture { align-self: start; margin-block: 4px calc(var(--h) * -0.13); }
 .devanture :is(img, svg) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 0 50%; }
 .devanture svg { mix-blend-mode: multiply; }
-.devanture text { fill: #14151F; font-weight: 800; font-stretch: 82%; font-variation-settings: "opsz" 96; letter-spacing: -0.02em; text-anchor: middle; }
-.ouverture-bars__valeur { margin: 6px 0 0; font-size: calc(min(1.375rem, 5.2vw) + (1rem - 16px)); font-weight: 800; font-stretch: 88%; font-variation-settings: "opsz" 96; line-height: 1.12; letter-spacing: -0.02em; }
-.ouverture-bars__texte { max-width: 34rem; margin: 8px 0 0; color: var(--texte-doux); font-size: 1.0625rem; line-height: 1.36; }
-.actions { margin-top: 14px; }
+.devanture text { fill: #14151F; text-anchor: middle; }
+.devanture text, .nom-du-bar input { font-weight: 800; font-stretch: 82%; font-variation-settings: "opsz" 96; letter-spacing: -0.02em; }
+.ouverture-bars__valeur { margin: 6px 0 0; font-size: calc(min(1.375rem, 5.2vw) + (1rem - 16px)); font-weight: 800; font-stretch: 88%; font-variation-settings: "opsz" 96; line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
+.ouverture-bars__texte { max-width: 34rem; margin: 8px 0 0; color: var(--texte-doux); font-size: 1rem; line-height: 1.36; }
+/* La plaque de carton : la question se lit sur la ligne, puis au-dessus du nom. */
+.actions { position: relative; display: flex; flex-wrap: wrap; gap: 10px; }
+.nom-du-bar { position: relative; flex: 1 1 14rem; max-width: 24rem; height: max(54px, 3.375rem); border-radius: 3px; background: linear-gradient(var(--nuit), var(--nuit)) 50% calc(100% - 0.55rem) / calc(100% - 32px) 1.5px no-repeat, radial-gradient(70% 130% at 50% 0, #FBF1DE, var(--carton)) var(--carton); box-shadow: inset 0 -2px 0 var(--tranche), 0 6px 10px -6px #000000; color: var(--nuit); }
+.nom-du-bar input { width: 100%; height: 100%; padding: 0.95rem 14.5px 0.25rem; border: 1.5px solid transparent; background: none; color: inherit; font-family: inherit; font-size: 1.375rem; }
+.nom-du-bar ::placeholder { color: inherit; }
+.nom-du-bar span { position: absolute; inset: auto 16px 0.85rem; font-size: 1.125rem; font-weight: 650; line-height: 1; pointer-events: none; }
+.nom-du-bar :is(:focus, :not(:placeholder-shown)) + span { bottom: 2.15rem; font-size: 0.75rem; }
+@media (scripting: none) { .nom-du-bar { display: none; } }
 .capsule { gap: 10px; min-height: 54px; padding: 10px 30px; font-size: 1.125rem; font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; text-align: center; }
 .capsule svg { flex: none; width: 20px; height: 20px; }
 .ouverture-bars__affiche { display: flex; align-items: center; gap: 10px; width: fit-content; min-height: 44px; margin-top: 8px; font-size: 0.9375rem; font-weight: 650; font-stretch: 90%; line-height: 1.25; text-underline-offset: 0.2em; }
@@ -57,31 +70,33 @@
 .ouverture-bars__confiance li { display: flex; gap: 8px; }
 .ouverture-bars__confiance li::before { content: "✓"; content: "✓" / ""; flex: none; }
 .ouverture-bars__confiance small { display: block; max-width: 24rem; color: var(--texte-doux); font-size: 0.875rem; font-weight: 400; font-stretch: 100%; line-height: 1.36; }
-.ouverture-bars__promesse > :is(.ouverture-bars__etat, .ouverture-bars__question, .ouverture-bars__langue) { max-width: 34rem; margin: 10px 0 0; color: var(--texte-doux); font-size: 0.875rem; line-height: 1.4; }
-.ouverture-bars__promesse .ouverture-bars__question { margin: 0 0 -10px; }
-.ouverture-bars__confiance small span, .ouverture-bars__langue span, .ouverture-bars__promesse p a { display: inline-block; }
+.ouverture-bars__confiance ~ p { max-width: 34rem; margin: 10px 0 0; color: var(--texte-doux); font-size: 0.875rem; line-height: 1.4; }
+.ouverture-bars__confiance ~ .ouverture-bars__question { margin: 0 0 -10px; }
+.ouverture-bars__promesse :is(small span, p span, p a) { display: inline-block; }
 .ouverture-bars__promesse p a { padding: 12px 0; text-underline-offset: 0.2em; }
 @media (max-width: 23.3em) { .ouverture-bars__confiance { font-stretch: 83%; } }
-/* Sous les barres du navigateur, au téléphone : le bouton, l’affiche et le prix jusqu’au bout, tous dans l’écran ; l’explication les suit. */
-@media (max-width: 30em) and (max-height: 47em) { .ouverture-bars__promesse { display: flex; flex-direction: column; align-items: flex-start; } .ouverture-bars__promesse > p:not(.ouverture-bars__valeur) { order: 1; } .pour-bars .ouverture-bars .devanture { height: min(max(9.5rem, 100svh - 28.6rem), 85vw); } }
+/* L’explication : avant la devanture sur un grand écran, sinon après le prix. */
+@media (max-width: 59.99em) and (min-height: 52em) { .ouverture-bars__grille { --h: min(clamp(9.5rem, (100svh - 36rem) * 1.15, 22rem), 85vw); } .ouverture-bars__promesse > .ouverture-bars__texte { order: 0; } }
+@media (max-width: 30em) and (max-height: 36em) { .ouverture-bars__grille { --h: 9.4rem; } .ouverture-bars :is(h1, .ouverture-bars__valeur, .ouverture-bars__affiche) { margin-top: 3px; } }
 @media (min-width: 960px) {
   .ouverture-bars .scene__fixe { display: grid; min-height: 0; }
-  .ouverture-bars__grille { position: relative; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); column-gap: 24px; }
+  .ouverture-bars__grille { isolation: isolate; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); column-gap: 24px; }
   .ouverture-bars .titre { align-self: end; }
-  .ouverture-bars__promesse { grid-area: 2 / 1; padding-right: 32px; }
-  /* La maquette entière : son toit finit à 93,75 % de la photo, donc à 48 px du bord droit de la fenêtre. */
+  .ouverture-bars__promesse { display: block; grid-area: 2 / 1; padding-right: 32px; }
+  /* La maquette entière : son toit finit à 93,75 % de la photo, à 48 px du bord de la fenêtre. */
   .ouverture-bars .devanture { --l: min(50vw / 0.9375, 1000px, 118svh); z-index: -1; grid-area: 1 / 2 / span 2; place-self: start; width: var(--l); height: calc(var(--l) * 0.85); aspect-ratio: auto; margin: 16px 0 -20px -60px; transform: none; }
   .ouverture-bars__valeur { margin-top: 24px; font-size: 1.625rem; }
   .ouverture-bars__texte { max-width: 30rem; margin-top: 10px; font-size: 1.1875rem; line-height: 1.42; }
   .actions { margin-top: 22px; }
+  .nom-du-bar { max-width: 17rem; }
   .ouverture-bars__affiche { margin-top: 12px; font-size: 1.0625rem; }
   .ouverture-bars__confiance { gap: 6px; margin-top: 18px; font-size: 1.0625rem; }
   .ouverture-bars__confiance small { max-width: none; }
   .pour-bars .veillee { padding-top: 104px; }
 }
-.contact { position: relative; scroll-margin-top: -4px; padding: 56px 0 72px; background: var(--nuit); }
+.contact { --h: min(20rem, 82vw); position: relative; scroll-margin-top: -4px; padding: 56px 0 72px; background: var(--nuit); }
 .contact .devanture { --texte: var(--nuit); }
-.carte-formulaire { --texte: var(--nuit); --texte-doux: #3D404D; --texte-discret: #5C5F6B; --focus: var(--nuit); position: relative; z-index: 1; container-type: inline-size; margin: -9.5rem calc(5px - var(--gouttiere)) 0; width: auto; padding: 14px 18px 26px; color-scheme: light; }
+.carte-formulaire { --texte: var(--nuit); --texte-doux: #3D404D; --texte-discret: #5C5F6B; --focus: var(--nuit); position: relative; z-index: 1; container-type: inline-size; margin: calc(var(--h) * -0.54) calc(5px - var(--gouttiere)) 0; width: auto; padding: 14px 18px 26px; color-scheme: light; }
 @media (min-width: 720px) { .contact { padding: 88px 0 104px; } .carte-formulaire { padding: 20px 36px 36px; } }
 @media (min-width: 960px) {
   .contact__grille { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); grid-template-rows: auto 1fr; column-gap: 56px; }
@@ -107,14 +122,8 @@
 .panier__envoyer svg { display: none; flex: none; width: 24px; height: 24px; }
 .formulaire__ailleurs { margin: 16px 0 0; color: var(--texte-discret); font-size: 0.9375rem; }
 .formulaire__ailleurs a { padding: 13px 0; color: var(--texte-doux); }
-.sans-js { padding-top: 16px; }
-.sans-js .sans-js__titre { margin: 0; color: var(--texte); font-size: 1.375rem; font-weight: 800; line-height: 1.2; }
-.sans-js p { margin: 10px 0 0; color: var(--texte-doux); }
-.sans-js ul { margin: 8px 0 0; padding-left: 1.2em; color: var(--texte-doux); }
-.sans-js li { margin: 4px 0; }
-.sans-js .capsule { margin-top: 20px; }
 .capsule, .panier__envoyer { transition: transform 150ms ease-out, background-color 150ms ease-out; }
-@media (prefers-reduced-motion: no-preference) { .capsule:active, .pour-bars .panier__envoyer:not([aria-disabled="true"]):active:active { transform: scale(0.96); } }
+@media (prefers-reduced-motion: no-preference) { .nom-du-bar span { transition: 150ms ease-out; } .capsule:active, .pour-bars .panier__envoyer:not([aria-disabled="true"]):active:active { transform: scale(0.96); } }
 @media (prefers-reduced-motion: reduce) { .capsule, .panier__envoyer { transition: none; } }
 </style>
 <noscript><link rel="stylesheet" href="/pour-les-bars.css"></noscript>
@@ -123,7 +132,7 @@
 <meta property="og:locale:alternate" content="fr_FR">
 <meta property="og:site_name" content="Baromatch">
 <meta property="og:title" content="Match nights, your bar on Baromatch — For bars">
-<meta property="og:description" content="Baromatch shows your bar to fans looking for where to watch the match, and holds their places. Free while we launch. Request to join.">
+<meta property="og:description" content="Baromatch shows your bar to fans looking for where to watch the match, and holds their spots. Free while we launch. Request to join.">
 <meta property="og:url" content="https://baromatch.fr/en/for-bars/">
 <meta property="og:image" content="https://baromatch.fr/img/og-for-bars-2026-12.jpg">
 <meta property="og:image:width" content="1200">
@@ -172,7 +181,7 @@
 "name": "What if a fan doesn’t turn up?",
 "acceptedAnswer": {
 "@type": "Answer",
-"text": "You decide how long a place is held: until kick-off, or 15 or 30 minutes after. At that time, a place whose arrival has not been checked is released, and the History counts the no-show."
+"text": "You decide how long a spot is held: until kick-off, or 15 or 30 minutes after. At that time, a spot whose arrival has not been checked is released, and the History counts the no-show."
 }
 },
 {
@@ -188,7 +197,7 @@
 "name": "Do my customers have to download an app?",
 "acceptedAnswer": {
 "@type": "Answer",
-"text": "To hold a place, yes: the free Baromatch app, on iPhone and Android, coming soon to the App Store and Google Play. To walk in, no: people without the app, or without a booking, walk in as usual, and your team counts them with one tap, with no account and no name. You choose how many places you open on Baromatch: the rest of the room stays for your regulars and walk-ins."
+"text": "To hold a spot, yes: the free Baromatch app, on iPhone and Android, coming soon to the App Store and Google Play. To walk in, no: people without the app, or without a booking, walk in as usual, and your team counts them with one tap, with no account and no name. You choose how many spots you open up on Baromatch: the rest of the room stays for your regulars and walk-ins."
 }
 },
 {
@@ -232,7 +241,7 @@
 </nav>
 </header>
 <!-- entete:fin -->
-<svg class="visuellement-cache" aria-hidden="true" focusable="false"><defs><linearGradient id="pb-verre" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.96"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0.52"/></linearGradient><linearGradient id="pb-ambre" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD58A"/><stop offset="0.38" stop-color="#FFB13D"/><stop offset="1" stop-color="#D97A0C"/></linearGradient><clipPath id="pb-bol"><circle cx="100" cy="100" r="67"/></clipPath><path id="pb-vague" d="M-200 108 q35 -6 70 0 t70 0 t70 0 t70 0 t70 0 t70 0 t70 0 t70 0 V260 H-200 Z" fill="url(#pb-ambre)"/><path id="pb-contour" d="M68.3 28.7 A78 78 0 1 0 131.7 28.7" fill="none" stroke="url(#pb-verre)" stroke-width="24" stroke-linecap="round"/></defs></svg>
+<svg class="visuellement-cache" aria-hidden="true" focusable="false"><defs><linearGradient id="pb-verre" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.96"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0.52"/></linearGradient><linearGradient id="pb-ambre" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD58A"/><stop offset="0.38" stop-color="#FFB13D"/><stop offset="1" stop-color="#D97A0C"/></linearGradient><clipPath id="pb-bol"><circle cx="100" cy="100" r="67"/></clipPath><path id="pb-vague" d="M-200 108 q35 -6 70 0 t70 0 t70 0 t70 0 t70 0 t70 0 t70 0 t70 0 V260 H-200 Z" fill="url(#pb-ambre)"/><path id="pb-contour" d="M68.3 28.7 A78 78 0 1 0 131.7 28.7" fill="none" stroke="url(#pb-verre)" stroke-width="24" stroke-linecap="round"/><g id="pb-lettre" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></g></defs></svg>
 
 <aside class="bandeau" aria-label="Request to join" data-bandeau inert>
 <div class="bandeau__barre">
@@ -245,11 +254,11 @@
 <section class="ouverture-bars scene" aria-labelledby="titre">
 <div class="scene__fixe"><div class="ouverture-bars__grille page">
 <div class="titre"><h1 class="ouverture-bars__titre titre__h" id="titre"><span>Know who’s coming</span> <span>before kick-off.</span></h1></div>
-<div class="devanture"><picture><source type="image/avif" srcset="/img/carton/devanture.avif"><img src="/img/carton/devanture.webp" width="1200" height="1020" fetchpriority="high" alt="The front of a bar cut in cardboard, at night: the room is lit, the match is on the screen, the door is opening, and the sign says “Your bar”."></picture><svg viewBox="0 0 1200 1020" preserveAspectRatio="xMinYMid slice" aria-hidden="true" focusable="false"><text dy=".32em" font-size="112" transform="matrix(1 -.0081 0 1 587.2 169.5)">Your bar</text></svg></div>
+<div class="devanture"><picture><source type="image/avif" srcset="/img/carton/devanture-800.avif 800w, /img/carton/devanture.avif 1200w" sizes="(min-width: 60em) 1000px, (max-height: 43em) 62vw, 92vw"><img src="/img/carton/devanture.webp" width="1200" height="1020" fetchpriority="high" alt="The front of a bar cut in cardboard, at night: the room is lit, the match is on the screen, the door is opening, and the sign says “Your bar”."></picture><svg viewBox="0 0 1200 1020" preserveAspectRatio="xMinYMid slice" aria-hidden="true" focusable="false"><text id="facade" dy=".32em" font-size="112" transform="matrix(1 -.0081 0 1 587.2 169.5)">Your bar</text></svg></div>
 <div class="ouverture-bars__promesse">
-<p class="ouverture-bars__valeur">Match nights, your bar on Baromatch.</p>
-<p class="ouverture-bars__texte">Fans will find your bar on the Baromatch app and hold a place. You choose how many places you open: the rest of your bar stays as it is.</p>
-<div class="actions" data-action><a class="capsule" href="#proposer">Request to join</a></div>
+<p class="ouverture-bars__valeur">The app where football fans will find your bar.</p>
+<p class="ouverture-bars__texte">Fans will hold a spot in the app. You choose how many spots you open up: the rest of your bar stays as it is.</p>
+<div class="actions" data-action><label class="nom-du-bar"><input id="nom-du-bar" type="text" maxlength="80" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder=" "><span>The name of your bar</span></label><a class="capsule" href="#proposer">Request to join</a></div>
 <a class="ouverture-bars__affiche" href="/matchs/affiche/" hreflang="fr"><picture><source type="image/avif" srcset="/img/carton/affiche-mini.avif"><img src="/img/carton/affiche-mini.webp" width="90" height="122" alt=""></picture><span>Free poster for your counter, no account <span class="insecable">(in French)</span></span></a>
 <ul class="ouverture-bars__confiance">
 <li><div><span class="ouverture-bars__prix">Free while we launch, no commitment.</span> <small>If it becomes paid, we offer you a price: <span>you accept, or you stop.</span></small></div></li>
@@ -271,10 +280,10 @@
 </div>
 <div class="veillee__chiffre">
 <p class="compte" aria-hidden="true"><span class="compte__volets"><b>4</b><b>1</b></span></p>
-<p class="veillee__dit"><strong>41 in the bar</strong> at 21:00, of 80 places. 23 with Baromatch, 18 walk-ins, 7 still expected.</p>
+<p class="veillee__dit"><strong>41 in the bar</strong> at 9 pm, out of 80. 23 with Baromatch, 18 walk-ins, 7 still expected.</p>
 </div>
 <div class="veillee__salle">
-<div class="salle" role="img" aria-label="Example: the room of a bar seen from above, without its roof. It shows the 80 places of the room: those arrived with Baromatch, those still expected, those without a booking, those still open on Baromatch, and the rest of the room."><picture><source type="image/avif" srcset="/img/carton/salle.avif"><img src="/img/carton/salle.webp" width="1200" height="1000" loading="lazy" decoding="async" alt=""></picture><div class="salle__tables"><b><i data-e=s></i><i data-e=s></i><i data-e=l></i><i data-e=l></i></b><b><i data-e=g></i><i data-e=g></i><i data-e=g></i><i data-e=g></i></b><b><i data-e=a></i><i data-e=a></i><i data-e=l></i><i data-e=l></i></b><b><i data-e=g></i><i data-e=g></i><i data-e=l></i><i data-e=g></i></b><b><i data-e=l></i><i data-e=l></i><i data-e=l></i><i data-e=l></i></b><b><i data-e=e></i><i data-e=e></i><i data-e=l></i><i data-e=l></i></b><b><i data-e=a></i><i data-e=a></i><i data-e=l></i><i data-e=l></i></b><b><i data-e=a></i><i data-e=a></i><i data-e=a></i><i data-e=a></i></b><b><i data-e=a></i><i data-e=a></i><i data-e=a></i><i data-e=a></i></b><b><i data-e=s></i><i data-e=s></i><i data-e=s></i><i data-e=s></i></b><b><i data-e=s></i><i data-e=s></i><i data-e=s></i><i data-e=s></i></b><b><i data-e=a></i><i data-e=a></i><i data-e=a></i><i data-e=a></i></b><b><i data-e=a></i><i data-e=a></i><i data-e=l></i><i data-e=a></i></b><b><i data-e=a></i><i data-e=a></i><i data-e=a></i><i data-e=a></i></b><b><i data-e=s></i><i data-e=s></i><i data-e=l></i><i data-e=s></i></b><b><i data-e=l></i><i data-e=l></i><i data-e=l></i><i data-e=l></i></b><b><i data-e=s></i><i data-e=s></i><i data-e=l></i><i data-e=s></i></b><b><i data-e=e></i><i data-e=e></i><i data-e=l></i><i data-e=e></i></b><b><i data-e=s></i><i data-e=s></i><i data-e=l></i><i data-e=l></i></b><b><i data-e=l></i><i data-e=l></i><i data-e=l></i><i data-e=l></i></b></div></div>
+<div class="salle" role="img" aria-label="Example: the room of a bar seen from above, without its roof. It shows the 80 spots of the room: those arrived with Baromatch, those still expected, those without a booking, those still open on Baromatch, and the rest of the room."><picture><source type="image/avif" srcset="/img/carton/salle.avif"><img src="/img/carton/salle.webp" width="1200" height="1000" loading="lazy" decoding="async" alt=""></picture><div class="salle__tables"><b><i data-e=s></i><i data-e=s></i><i data-e=l></i><i data-e=l></i></b><b><i data-e=g></i><i data-e=g></i><i data-e=g></i><i data-e=g></i></b><b><i data-e=a></i><i data-e=a></i><i data-e=l></i><i data-e=l></i></b><b><i data-e=g></i><i data-e=g></i><i data-e=l></i><i data-e=g></i></b><b><i data-e=l></i><i data-e=l></i><i data-e=l></i><i data-e=l></i></b><b><i data-e=e></i><i data-e=e></i><i data-e=l></i><i data-e=l></i></b><b><i data-e=a></i><i data-e=a></i><i data-e=l></i><i data-e=l></i></b><b><i data-e=a></i><i data-e=a></i><i data-e=a></i><i data-e=a></i></b><b><i data-e=a></i><i data-e=a></i><i data-e=a></i><i data-e=a></i></b><b><i data-e=s></i><i data-e=s></i><i data-e=s></i><i data-e=s></i></b><b><i data-e=s></i><i data-e=s></i><i data-e=s></i><i data-e=s></i></b><b><i data-e=a></i><i data-e=a></i><i data-e=a></i><i data-e=a></i></b><b><i data-e=a></i><i data-e=a></i><i data-e=l></i><i data-e=a></i></b><b><i data-e=a></i><i data-e=a></i><i data-e=a></i><i data-e=a></i></b><b><i data-e=s></i><i data-e=s></i><i data-e=l></i><i data-e=s></i></b><b><i data-e=l></i><i data-e=l></i><i data-e=l></i><i data-e=l></i></b><b><i data-e=s></i><i data-e=s></i><i data-e=l></i><i data-e=s></i></b><b><i data-e=e></i><i data-e=e></i><i data-e=l></i><i data-e=e></i></b><b><i data-e=s></i><i data-e=s></i><i data-e=l></i><i data-e=l></i></b><b><i data-e=l></i><i data-e=l></i><i data-e=l></i><i data-e=l></i></b></div></div>
 <ul class="salle-soir__legende">
 <li><i data-e=e></i>open on Baromatch</li>
 <li><i data-e=g></i>held</li>
@@ -284,9 +293,9 @@
 </ul>
 </div>
 <ol class="heures">
-<li class="heure"><b>17:00</b> <p>You open 35 places on Baromatch. The other 45 stay yours.</p></li>
-<li class="heure"><b>19:00</b> <p>The door checks arrivals with a scan. People who walk in without the app are counted with one tap.</p></li>
-<li class="heure"><b>21:00</b> <p>Kick-off. You know who’s there, and who’s still expected.</p></li>
+<li class="heure"><b>5 pm</b> <p>You open up 35 spots on Baromatch. The other 45 stay yours.</p></li>
+<li class="heure"><b>7 pm</b> <p>The door checks arrivals with a scan. People who walk in without the app are counted with one tap.</p></li>
+<li class="heure"><b>9 pm</b> <p>Kick-off. You know who’s there, and who’s still expected.</p></li>
 </ol>
 </div>
 </section>
@@ -297,20 +306,20 @@
 <div class="outils__grille">
 <div class="outil outil--porte">
 <input class="outil__case" type="checkbox" id="scan">
-<figure class="outil__cadre outil__cadre--porte"><span class="outil__demo">Demo screen, in French</span><span class="outil__ecran"><noscript data-ecrans><img src="/img/bars/porte-scanner-300.webp" srcset="/img/bars/porte-scanner-300.webp 300w, /img/bars/porte-scanner-600.webp 600w" sizes="(min-width: 60em) 264px, 170px" width="300" height="649" loading="lazy" decoding="sync" alt="The door, on a phone: a frame to aim at the customer’s pass, and the counters of the evening: 23 arrived, 7 still expected, 32 places free."><img class="outil__apres" src="/img/bars/porte-c-est-bon-300.webp" srcset="/img/bars/porte-c-est-bon-300.webp 300w, /img/bars/porte-c-est-bon-600.webp 600w" sizes="(min-width: 60em) 264px, 170px" width="300" height="649" loading="lazy" decoding="sync" alt="After the scan: the pass is good, 3 people, an invented nickname, then 23 arrived tonight, 7 still expected."></noscript></span></figure>
+<figure class="outil__cadre outil__cadre--porte"><span class="outil__demo">Demo screen, in French</span><span class="outil__ecran"><noscript data-ecrans><img src="/img/bars/porte-scanner-300.webp" srcset="/img/bars/porte-scanner-300.webp 300w, /img/bars/porte-scanner-600.webp 600w" sizes="(min-width: 60em) 264px, (min-width: 37.5em) 256px, 284px" width="300" height="649" loading="lazy" decoding="sync" alt="The door, on a phone: a frame to aim at the customer’s pass, and the counters of the evening: 23 arrived, 7 still expected, 32 spots free."><img class="outil__apres" src="/img/bars/porte-c-est-bon-300.webp" srcset="/img/bars/porte-c-est-bon-300.webp 300w, /img/bars/porte-c-est-bon-600.webp 600w" sizes="(min-width: 60em) 264px, (min-width: 37.5em) 256px, 284px" width="300" height="649" loading="lazy" decoding="sync" alt="After the scan: the pass is good, 3 people, an invented nickname, then 23 arrived tonight, 7 still expected."></noscript></span></figure>
 <div class="outil__mots">
 <h3 class="outil__titre">The door</h3>
-<p>The fan shows a pass, you aim at it, it’s checked. You see a nickname and a number of people, never an e-mail address.</p>
-<p>No hand free? The fan can also scan your bar’s QR code.</p>
+<p>Two ways to check a fan in: the fan scans your bar’s QR code, or you aim at the fan’s pass. Without the app, people walk in as usual.</p>
+<p>You see a nickname and a number of people, never an e-mail address.</p>
 <label class="outil__bouton" for="scan"><span class="outil__avant">Scan a pass</span><span class="outil__retour">Scan another</span></label>
 </div>
 </div>
 <div class="outil outil--console">
 <input class="outil__case" type="checkbox" id="apres">
-<figure class="outil__cadre outil__cadre--console"><span class="outil__demo">Demo screen, in French</span><span class="outil__ecran outil__ecran--large"><noscript data-ecrans><picture><source media="(max-width: 39.99em)" srcset="/img/bars/console-ce-soir-telephone-760.webp" width="760" height="1158"><img src="/img/bars/console-ce-soir-640.webp" srcset="/img/bars/console-ce-soir-640.webp 640w, /img/bars/console-ce-soir-1280.webp 1280w" sizes="(min-width: 60em) 780px, calc(100vw - 78px)" width="640" height="326" loading="lazy" decoding="sync" alt="The Console, tonight in an invented bar, at 8:55 pm: 41 people in the bar out of 80, 23 arrived with Baromatch, 7 still expected, 18 without a booking."></picture><picture><source media="(max-width: 39.99em)" srcset="/img/bars/console-historique-telephone-760.webp" width="760" height="1158"><img class="outil__apres" src="/img/bars/console-historique-640.webp" srcset="/img/bars/console-historique-640.webp 640w, /img/bars/console-historique-1280.webp 1280w" sizes="(min-width: 60em) 780px, calc(100vw - 78px)" width="640" height="346" loading="lazy" decoding="sync" alt="The History of the same bar, the next day: how many people came with Baromatch, the places held, the people without a booking, and the arrival times."></picture></noscript></span></figure>
+<figure class="outil__cadre outil__cadre--console"><span class="outil__demo">Demo screen, in French</span><span class="outil__ecran outil__ecran--large"><noscript data-ecrans><picture><source media="(max-width: 39.99em)" srcset="/img/bars/console-ce-soir-telephone-760.webp" width="760" height="1158"><img src="/img/bars/console-ce-soir-640.webp" srcset="/img/bars/console-ce-soir-640.webp 640w, /img/bars/console-ce-soir-1280.webp 1280w" sizes="(min-width: 60em) 780px, calc(100vw - 78px)" width="640" height="326" loading="lazy" decoding="sync" alt="The Console, tonight in an invented bar, at 8:55 pm: 41 people in the bar out of 80, 23 arrived with Baromatch, 7 still expected, 18 without a booking."></picture><picture><source media="(max-width: 39.99em)" srcset="/img/bars/console-historique-telephone-760.webp" width="760" height="1158"><img class="outil__apres" src="/img/bars/console-historique-640.webp" srcset="/img/bars/console-historique-640.webp 640w, /img/bars/console-historique-1280.webp 1280w" sizes="(min-width: 60em) 780px, calc(100vw - 78px)" width="640" height="346" loading="lazy" decoding="sync" alt="The History of the same bar, the next day: how many people came with Baromatch, the spots held, the people without a booking, and the arrival times."></picture></noscript></span></figure>
 <div class="outil__mots">
 <h3 class="outil__titre">The Console</h3>
-<p>Your places online, your matches, and tonight at a glance: who’s there, who’s still expected. On your computer or your phone.</p>
+<p>Your spots online, your matches, and tonight at a glance: who’s there, who’s still expected. On your computer or your phone.</p>
 <label class="outil__bouton" for="apres"><span class="outil__avant">See after the match</span><span class="outil__retour">Back to tonight</span></label>
 </div>
 </div>
@@ -320,7 +329,7 @@
 
 <section class="absent feuille" id="absent" aria-labelledby="titre-absent">
 <div class="absent__question"><h2 class="manchette" id="titre-absent">What if a fan doesn’t turn up?</h2></div>
-<p class="absent__reponse">You decide how long a place is held: until kick-off, or 15 or 30 minutes after. At that time, a place whose arrival has not been checked is released, and the History counts the no-show.</p>
+<p class="absent__reponse">You decide how long a spot is held: until kick-off, or 15 or 30 minutes after. At that time, a spot whose arrival has not been checked is released, and the History counts the no-show.</p>
 </section>
 
 <section class="kit nappe" id="kit" aria-labelledby="titre-kit">
@@ -347,7 +356,7 @@
 <ul class="conditions__liste">
 <li><h3>Free while we launch.</h3> <p>If it becomes paid, we offer you a price: you accept, or you stop.</p></li>
 <li><h3>No commitment.</h3> <p>You stop whenever you want.</p></li>
-<li><h3>You choose your matches and how many places you open.</h3> <p>The rest of your bar stays as it is.</p></li>
+<li><h3>You choose your matches and how many spots you open up.</h3> <p>The rest of your bar stays as it is.</p></li>
 <li><h3>Nothing without your say-so.</h3> <p>On this site, your bar appears only with your written consent.</p></li>
 <li><h3>No bar pays to be ahead of another.</h3> <p>On this site, bars are listed by city, then by arrondissement, then by name. <a href="/comment-on-choisit-les-bars.html" hreflang="fr" lang="fr">Comment on choisit les bars</a> (in French)</p></li>
 <li><h3>An offer for the evening, if you want.</h3> <p>A title and a price, and you serve it. Where French law requires a health notice, the app adds it by itself.</p></li>
@@ -377,7 +386,7 @@
 </details>
 <details class="question">
 <summary>Do my customers have to download an app?</summary>
-<p>To hold a place, yes: the free Baromatch app, on iPhone and Android, coming soon to the App Store and Google Play. To walk in, no: people without the app, or without a booking, walk in as usual, and your team counts them with one tap, with no account and no name. You choose how many places you open on Baromatch: the rest of the room stays for your regulars and walk-ins.</p>
+<p>To hold a spot, yes: the free Baromatch app, on iPhone and Android, coming soon to the App Store and Google Play. To walk in, no: people without the app, or without a booking, walk in as usual, and your team counts them with one tap, with no account and no name. You choose how many spots you open up on Baromatch: the rest of the room stays for your regulars and walk-ins.</p>
 </details>
 <details class="question">
 <summary>What do I need?</summary>
@@ -393,10 +402,11 @@
 <section class="chap" id="privacy" aria-labelledby="titre-privacy">
 <h2 id="titre-privacy">Privacy: what we do with your details</h2>
 <p class="chapo">A summary, in English, of the two parts of our privacy page that concern bars. The full page is in French, and it is the reference: <a href="/confidentialite.html" hreflang="fr" lang="fr">Confidentialité</a>, sections <span lang="fr">«&nbsp;Les demandes des bars&nbsp;»</span> and <span lang="fr">«&nbsp;Les bars que nous contactons&nbsp;»</span>.</p>
-
-<h3 class="privacy__titre" id="privacy-requests">Bar requests</h3>
-<p class="privacy__intro">This concerns the people who propose their bar to Baromatch with the form on this page (in French: <a href="/confidentialite.html#bars" hreflang="fr" lang="fr">Les demandes des bars</a>).</p>
-<ul class="privacy__liste">
+<div class="privacy__plis">
+<details class="question">
+<summary><h3 id="privacy-requests">Bar requests</h3></summary>
+<p>This concerns the people who propose their bar to Baromatch with the form on this page (in French: <a href="/confidentialite.html#bars" hreflang="fr" lang="fr">Les demandes des bars</a>).</p>
+<ul>
 <li><strong>What we collect:</strong> the name of the bar, its city, your name, your e-mail address (kept in lower case), and your phone number and your message if you give them. We also keep the time you ticked the box saying you have read the privacy page (the one that applies to your request), the time of your request, and the time the e-mail that alerts us was sent. Nothing else: your request is stored without your IP address, and without anything about your device or your browser.</li>
 <li><strong>Against mass sending:</strong> the form has a hidden field that must stay empty, and it measures the time spent filling it in. Our server reads these two signals to keep robots out, then discards them: they are not kept with your request. It also limits sending to 5 requests per hour from the same network. To count them, it keeps the network of the connection (an IPv4 address, or an IPv6 /64 block) for one hour in a temporary memory, with the same mechanism as the server’s other limits. It also counts, for the whole service, the e-mails of the day. No IP address is written to the database.</li>
 <li><strong>Why:</strong> to reply to you, since you asked to join Baromatch. Nothing else.</li>
@@ -408,10 +418,11 @@
 <li><strong>On your device:</strong> what you type is kept in this browser tab, and only there (session storage), so that nothing is lost if the page reloads. The tick box is not kept. This draft is sent to no one. It is erased when your request leaves from this page, or when you close the tab; if you send it from your e-mail app, it stays in the tab until you close it. When your request leaves from this page, the tab keeps only your e-mail address, the name of the bar and the sending time, to recognise a correction sent within 10 minutes and send it through your e-mail app. After those 10 minutes the page no longer uses them and erases them; at the latest, they disappear when you close the tab.</li>
 <li><strong>To see, correct or erase your request:</strong> write to <a href="mailto:contact@baromatch.fr">contact@<wbr>baromatch.fr</a>. It is handled by hand, within a month. A request is linked to no account, and the form checks no address: anyone can type someone else’s, or make a mistake in their own. So no account, whatever its role and address, shows or erases a request by itself: the export of your data says it does not contain them, and how to ask for them, and deleting an account leaves them. We check that your message comes from the address of the request, then reply: we show it to you, we correct it, or we erase it along with the e-mail that alerted us. If you think your rights are not respected, you can complain to the CNIL at <a href="https://www.cnil.fr" rel="noopener">cnil.fr</a>.</li>
 </ul>
-
-<h3 class="privacy__titre" id="privacy-contacted">Bars we contact</h3>
-<p class="privacy__intro">To make Baromatch known, we contact bars that show matches ourselves. This concerns the people who run them (in French: <a href="/confidentialite.html#bars-contactes" hreflang="fr" lang="fr">Les bars que nous contactons</a>).</p>
-<ul class="privacy__liste">
+</details>
+<details class="question">
+<summary><h3 id="privacy-contacted">Bars we contact</h3></summary>
+<p>To make Baromatch known, we contact bars that show matches ourselves. This concerns the people who run them (in French: <a href="/confidentialite.html#bars-contactes" hreflang="fr" lang="fr">Les bars que nous contactons</a>).</p>
+<ul>
 <li><strong>What we keep:</strong> the name of the bar, its public professional contact details, and our notes about its match nights.</li>
 <li><strong>Where it comes from:</strong> the bar’s public pages (its website, its social networks, its listing on online maps).</li>
 <li><strong>Why:</strong> to introduce Baromatch to you. Nothing else.</li>
@@ -420,6 +431,8 @@
 <li><strong>To refuse:</strong> reply “no thanks”, or write to <a href="mailto:contact@baromatch.fr">contact@<wbr>baromatch.fr</a>. We stop writing to you. We only keep the name of the bar and your refusal, so as not to contact you again.</li>
 <li><strong>Your rights:</strong> to see, correct or erase this data, at the same address. If you think your rights are not respected, you can complain to the CNIL at <a href="https://www.cnil.fr" rel="noopener">cnil.fr</a>.</li>
 </ul>
+</details>
+</div>
 </section>
 </div>
 
@@ -429,7 +442,7 @@
 <h2 class="nappe__titre" id="titre-contact">Request to join</h2>
 <p class="chapo">No account to create: a person reads every request and replies within 48 hours.</p>
 </div>
-<div class="devanture devanture--nuit" aria-hidden="true"><picture><source type="image/avif" srcset="/img/carton/devanture-nuit.avif"><img src="/img/carton/devanture-nuit.webp" width="1200" height="1020" loading="lazy" decoding="async" alt=""></picture><picture><source type="image/avif" srcset="/img/carton/devanture.avif"><img class="devanture__allumee" src="/img/carton/devanture.webp" width="1200" height="1020" loading="lazy" decoding="async" alt=""></picture><svg viewBox="0 0 1200 1020" preserveAspectRatio="xMinYMid slice" focusable="false"><text id="enseigne" dy=".32em" font-size="112" transform="matrix(1 -.0081 0 1 587.2 169.5)">Your bar</text></svg></div>
+<div class="devanture devanture--nuit" aria-hidden="true"><picture><source type="image/avif" srcset="/img/carton/devanture-nuit.avif"><img src="/img/carton/devanture-nuit.webp" width="1200" height="1020" loading="lazy" decoding="async" alt=""></picture><picture><source type="image/avif" srcset="/img/carton/devanture-800.avif 800w, /img/carton/devanture.avif 1200w" sizes="(min-width: 60em) 1000px, (max-height: 43em) 62vw, 92vw"><img class="devanture__allumee" src="/img/carton/devanture.webp" width="1200" height="1020" loading="lazy" decoding="async" alt=""></picture><svg viewBox="0 0 1200 1020" preserveAspectRatio="xMinYMid slice" focusable="false"><text id="enseigne" dy=".32em" font-size="112" transform="matrix(1 -.0081 0 1 587.2 169.5)">Your bar</text></svg></div>
 <div class="carte-formulaire feuille">
 <form class="formulaire" id="demande" novalidate hidden>
 <div class="resume" id="demande-resume" role="group" tabindex="-1" aria-labelledby="demande-resume-titre" hidden>
@@ -466,7 +479,7 @@
 <div class="formulaire__statut" id="demande-statut" role="status"></div>
 <div class="formulaire__alerte" id="demande-alerte" role="alert"></div>
 <div class="courriel" id="demande-courriel" hidden>
-<a class="capsule" id="demande-courriel-lien" href="mailto:contact@baromatch.fr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Open my e-mail app</a>
+<a class="capsule" id="demande-courriel-lien" href="mailto:contact@baromatch.fr"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#pb-lettre"/></svg>Open my e-mail app</a>
 <label class="courriel__etiquette" for="demande-courriel-texte">Your e-mail app does not open? Copy this text and send it to contact@<wbr>baromatch.fr.</label>
 <textarea class="courriel__texte" id="demande-courriel-texte" rows="9" readonly></textarea>
 <button class="capsule capsule--verre" id="demande-courriel-copier" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span data-libelle>Copy the text</span></button>
@@ -478,13 +491,14 @@
 <svg class="merci__verre" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><g clip-path="url(#pb-bol)"><g transform="translate(0 -54.6)"><use href="#pb-vague"/></g></g><use href="#pb-contour"/></svg>
 <h3 class="merci__titre">Request sent.</h3>
 <p>A person will reply to <strong id="demande-envoyee-email"></strong> within 48 hours. No automated e-mail.</p>
+<p>Nothing by then? Write to <a href="mailto:contact@baromatch.fr">contact@<wbr>baromatch.fr</a>.</p>
 <p>A mistake in the address? <button class="lien-bouton" id="demande-nouvelle" type="button">Send a new request</button></p>
 </div>
 <div class="sans-js" id="demande-secours">
 <p class="sans-js__titre">Write to us at contact@<wbr>baromatch.fr</p>
 <p>The form did not appear. Send us an e-mail with this instead:</p>
 <ul><li>the name of your bar</li><li>your first name</li><li>your e-mail</li><li>your area</li></ul>
-<a class="capsule" href="mailto:contact@baromatch.fr?subject=Bar%20request&amp;body=Bar%3A%20%0D%0AFirst%20name%3A%20%0D%0AE-mail%3A%20%0D%0AArea%3A%20"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Write by e-mail</a>
+<a class="capsule" href="mailto:contact@baromatch.fr?subject=Bar%20request&amp;body=Bar%3A%20%0D%0AFirst%20name%3A%20%0D%0AE-mail%3A%20%0D%0AArea%3A%20"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#pb-lettre"/></svg>Write by e-mail</a>
 </div>
 <p class="formulaire__ailleurs">Prefer e-mail? <a href="mailto:contact@baromatch.fr">contact@<wbr>baromatch.fr</a>. Already sent a request? No need to send another: we’ll get back to you.</p>
 </div>
@@ -539,10 +553,10 @@
 <summary><h2>Competitions</h2></summary>
 <ul>
 <li><a href="/matchs/competition/ligue-1/" hreflang="fr">Ligue 1</a></li>
-<li><a href="/matchs/competition/ligue-des-champions/" hreflang="fr">Champions League</a></li>
+<li><a href="/en/champions-league/">Champions League</a></li>
 <li><a href="/matchs/competition/ligue-europa/" hreflang="fr">Europa League</a></li>
 <li><a href="/matchs/competition/ligue-conference/" hreflang="fr">Conference League</a></li>
-<li><a href="/matchs/competition/premier-league/" hreflang="fr">Premier League</a></li>
+<li><a href="/en/premier-league/">Premier League</a></li>
 <li><a href="/matchs/competition/liga/" hreflang="fr">LaLiga</a></li>
 <li><a href="/matchs/competition/serie-a/" hreflang="fr">Serie A</a></li>
 <li><a href="/matchs/competition/bundesliga/" hreflang="fr">Bundesliga</a></li>
@@ -551,7 +565,7 @@
 <details class="pied__pli">
 <summary><h2>Cities</h2></summary>
 <ul>
-<li><a href="/regarder-le-match/paris/" hreflang="fr">Paris</a></li>
+<li><a href="/en/">Paris</a></li>
 <li><a href="/regarder-le-match/lyon/" hreflang="fr">Lyon</a></li>
 <li><a href="/regarder-le-match/marseille/" hreflang="fr">Marseille</a></li>
 <li><a href="/regarder-le-match/lille/" hreflang="fr">Lille</a></li>

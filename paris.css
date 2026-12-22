@@ -84,6 +84,7 @@
 @keyframes paraitre-une-fois { from { opacity: 0; } }
 @container (max-width: 15rem) {
   .p-paris .rang:not(.rang--soir) { grid-template-columns: minmax(0, 1fr) auto; }
+  .p-paris .rang:not(.rang--soir) .rang__quand { grid-area: 1 / 1; }
   .p-paris .rang:not(.rang--soir) .insignes { grid-area: 1 / 2; }
   .p-paris .rang:not(.rang--soir) .rang__match { grid-area: 2 / 1 / auto / -1; }
 }

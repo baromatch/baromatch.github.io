@@ -33,9 +33,10 @@ const lire = (fichier) => readFileSync(path.join(racine, fichier), 'utf8');
 const fabriquer = async (contenu) => construireEnMemoire({ source: `scenario:${SCENARIO}`, maintenant: VENDREDI, racine, contenu });
 const pageDe = (site, chemin) => site.pages.find((p) => p.chemin === chemin);
 const MENTION = /réserv/i;
-// Le bloc du plan, sa légende comprise ; ses arrondissements allumés, tels qu’ils sont écrits dessus (« 11e »).
+// Le bloc du plan, sa légende comprise ; ses arrondissements allumés, tels qu’ils sont écrits dessus (« 11e ») : une pièce de la ville
+// d’un match (plan-de-carton.mjs, villeDuMatch).
 const LE_PLAN = /<figure class="reperage[\s\S]*?<\/figure>/;
-const allumesDe = (html) => [...html.matchAll(/<text class="nom--allume"[^>]*>([^<]+)</g)].map(([, x]) => x);
+const allumesDe = (html) => [...html.matchAll(/<g class="allume"><use[^>]*\/><g><path[^>]*\/><text[^>]*>(\d+)<tspan[^>]*>(er|e)<\/tspan>/g)].map(([, n, rang]) => n + rang);
 
 test('un seul interrupteur de la démo : « aucune » (le choix du verdict, 21 décembre 2026 : aucun arrondissement allumé sous un vrai match)', () => {
   expect(PLAN_DEMO).toBe('aucune');
@@ -80,7 +81,7 @@ test.describe('avec des bars publiés : seuls les vrais bars, leur arrondissemen
       if (!p) continue;
       const aParis = [...new Set(m.soirees.filter((x) => x.bar.ville.cle === 'paris').map((x) => x.bar.arrondissement.numero))].sort((a, b) => a - b).map((n) => (n === 1 ? '1er' : `${n}e`));
       expect(allumesDe(p.contenu).sort((a, b) => parseInt(a, 10) - parseInt(b, 10)), p.chemin).toEqual(aParis);
-      expect(p.contenu.match(/<path class="allume"/g) ?? [], p.chemin).toHaveLength(aParis.length);
+      expect(p.contenu.match(/class="allume"/g) ?? [], p.chemin).toHaveLength(aParis.length);
       if (aParis.length) allumes += 1;
       if (m.soirees.length && !aParis.length) { ailleurs += 1; expect(p.contenu, p.chemin).not.toMatch(LE_PLAN); }
       expect(texteVisible(p.contenu), `${p.chemin} : une démo`).not.toMatch(/Démo|Exemple/);

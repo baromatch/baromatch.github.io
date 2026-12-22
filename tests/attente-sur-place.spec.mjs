@@ -101,22 +101,23 @@ test('un match, « Ce soir », la semaine, un club, une compétition : un seul f
   }
 });
 
-test('sans bar publié, la liste du fan suit « Baromatch cherche ses premiers bars » ; sur la page d’un match, les lignes du patron et le guide viennent après elle', () => {
+test('sans bar publié, la liste du fan suit « Baromatch cherche ses premiers bars » ; sur la page d’un match, les lignes du patron viennent après elle, et le guide n’est qu’au premier écran', () => {
   const pages = pagesOuLeFanArrive(sites.capture.pages);
   expect(pages.filter((p) => p.type === 'match').length).toBeGreaterThan(5);
   for (const p of pages) {
     const bloc = p.contenu.match(/<section class="[^"]*\bregarder-premiers"[\s\S]*?<\/section>/)?.[0] ?? '';
     const ou = (texte) => { const i = bloc.indexOf(texte); expect(i, `${p.chemin} : ${texte}`).toBeGreaterThan(-1); return i; };
     expect(bloc, p.chemin).not.toContain('class="capsule"');
-    const [fait, liste, fin, patron, guide] = [ou('>Baromatch cherche ses premiers bars'), ou('<h3 id="titre-attente">'), ou('</form>'), ou('href="/pour-les-bars.html'), ou('href="/trouver-un-bar-qui-diffuse-le-match.html"')];
+    const [fait, liste, fin, patron] = [ou('>Baromatch cherche ses premiers bars'), ou('<h3 id="titre-attente">'), ou('</form>'), ou('href="/pour-les-bars.html')];
     expect(fait, p.chemin).toBeLessThan(liste);
-    expect(fin, p.chemin).toBeLessThan(guide);
     if (p.type === 'match') {
-      // Le guide (« En attendant »), dernière ligne du fan ; puis « Tu tiens un bar ? », le titre du patron, et sa ligne vers « Pour les bars ».
+      // « Comment en trouver un ? » (le guide) répond au premier écran, juste après « Pas encore de bar… » ; la feuille ne le répète pas.
+      expect(p.contenu.match(/href="\/trouver-un-bar-qui-diffuse-le-match\.html"[^>]*>Comment en trouver un/g), p.chemin).toHaveLength(1);
+      expect(bloc, p.chemin).not.toContain('trouver-un-bar-qui-diffuse-le-match');
+      // « Tu tiens un bar ? », le titre du patron, et sa ligne vers « Pour les bars ».
       expect(bloc, p.chemin).toContain('<h2 id="titre-premiers">Pas encore de bar pour ce match</h2>');
-      expect(bloc.match(/Proposer mon bar|Ajoute-le gratuitement/g), p.chemin).toEqual(['Ajoute-le gratuitement']);
+      expect(bloc.match(/Proposer mon bar|Ajoute-le gratuitement/g), p.chemin).toEqual(['Proposer mon bar']);
       expect(fin, p.chemin).toBeLessThan(patron);
-      expect(guide, p.chemin).toBeLessThan(ou('<h3>Tu tiens un bar ?</h3>'.replace(' ?', '\u00A0?')));
       expect(ou('<h3>Tu tiens un bar\u00A0?</h3>'), p.chemin).toBeLessThan(patron);
     } else {
       // « Ce soir » : « Tu tiens un bar ? Proposer mon bar », juste sous le fait.

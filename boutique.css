@@ -25,9 +25,11 @@
 .boutique-titre { font-size: var(--t); letter-spacing: -0.015em; }
 .boutique-titre > span { white-space: nowrap; }
 .etiquette { position: relative; z-index: 2; width: var(--l); margin: calc(var(--t) * 0.2) 0 0 calc(var(--gouttiere) + var(--g)); }
-.etiquette__carton { position: relative; z-index: 0; padding: calc(var(--t) * 0.42) 20px 16px; color: var(--encre); rotate: 4deg; transform-origin: calc(var(--x) - var(--g)) calc(var(--t) * 0.21); box-shadow: 3px 9px 7px -2px rgba(3, 3, 5, 0.75), 14px 38px 30px -10px rgba(3, 3, 5, 0.7); }
-/* La face du carton (la lampe, l’ombre du bas, les fibres), et sa tranche feuilletée, au sud : quatre traits sous le bord. */
-.etiquette__carton::before { content: ""; position: absolute; inset: 0 0 -6px; z-index: -1; background: linear-gradient(#EFDFC6 1.5px, #C5A273 1.5px 3px, #E3C9A5 3px 4.5px, #A98456 4.5px) 0 100% / 100% 6px no-repeat, radial-gradient(90% 60% at 34% 6%, rgba(255, 252, 242, 0.55), rgba(255, 252, 242, 0) 74%), linear-gradient(168deg, rgba(60, 38, 10, 0) 55%, rgba(60, 38, 10, 0.2)), url(/img/carton/fibres.webp) 0 0 / 190px, #E3D4BF; background-image: linear-gradient(#EFDFC6 1.5px, #C5A273 1.5px 3px, #E3C9A5 3px 4.5px, #A98456 4.5px), radial-gradient(90% 60% at 34% 6%, rgba(255, 252, 242, 0.55), rgba(255, 252, 242, 0) 74%), linear-gradient(168deg, rgba(60, 38, 10, 0) 55%, rgba(60, 38, 10, 0.2)), image-set(url(/img/carton/fibres.avif) type("image/avif"), url(/img/carton/fibres.webp) type("image/webp")); background-blend-mode: normal, normal, normal, soft-light; clip-path: polygon(0 calc(var(--t) * 0.31), calc(var(--t) * 0.31) 0, calc(100% - var(--t) * 0.32) 0, 100% calc(var(--t) * 0.3), 100% 100%, 0.2rem 100%); }
+.etiquette__carton { --coupe: polygon(0 calc(var(--t) * 0.31), calc(var(--t) * 0.31) 0, calc(100% - var(--t) * 0.32) 0, 100% calc(var(--t) * 0.3), 100% 100%, 0.2rem 100%); position: relative; z-index: 0; padding: calc(var(--t) * 0.42) 20px 16px; color: var(--encre); rotate: 4deg; transform-origin: calc(var(--x) - var(--g)) calc(var(--t) * 0.21); border-radius: calc(var(--t) * 0.42) calc(var(--t) * 0.42) 0 0; box-shadow: 3px 9px 7px -2px rgba(3, 3, 5, 0.75), 14px 38px 30px -10px rgba(3, 3, 5, 0.7); }
+/* La face du carton (la lampe, l’ombre du bas), et sa tranche feuilletée, au sud : quatre traits sous le bord. Ses fibres viennent du motif
+   des pièces : appelées aussi d’ici, Chrome 141 les chargerait deux fois. */
+.etiquette__carton::before { content: ""; position: absolute; inset: 0 0 -6px; z-index: -1; background: linear-gradient(#EFDFC6 1.5px, #C5A273 1.5px 3px, #E3C9A5 3px 4.5px, #A98456 4.5px) 0 100% / 100% 6px no-repeat, radial-gradient(90% 60% at 34% 6%, rgba(255, 252, 242, 0.55), rgba(255, 252, 242, 0) 74%), linear-gradient(168deg, rgba(60, 38, 10, 0) 55%, rgba(60, 38, 10, 0.2)), #E3D4BF; clip-path: var(--coupe); }
+.etiquette__fibres { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; clip-path: var(--coupe); mix-blend-mode: soft-light; }
 .etiquette__carton::after { content: ""; position: absolute; left: calc(var(--x) - var(--g)); top: calc(var(--t) * 0.21); width: calc(var(--t) * 0.17); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle at 50% 74%, #0B0805 62%, #C5A273 65%); box-shadow: 0 0 0 calc(var(--t) * 0.045) #F1E8D9, 0 0 0 calc(var(--t) * 0.052) rgba(20, 21, 31, 0.28); }
 .corde { position: absolute; z-index: 1; max-width: none; overflow: visible; fill: none; }
 .corde--tel { left: calc(var(--x) - var(--g) - var(--t) * 0.5); top: calc(var(--t) * -0.6); width: var(--t); clip-path: polygon(0 15.5%, 42% 15.5%, 42.5% 13.6%, 43.8% 11.7%, 46.7% 9.8%, 50% 7.8%, 50% 32.6%, 100% 32.6%, 100% 81%, 58.4% 81%, 55.8% 87.2%, 53% 89%, 50% 89.5%, 47% 89%, 44.2% 87.2%, 41.6% 81%, 0 81%); }
@@ -86,14 +88,23 @@
 .boutique-texte { max-width: 38rem; margin: 20px 0 30px; font-size: 1.125rem; line-height: 1.42; text-wrap: pretty; }
 
 /* Les maquettes : un <use> par pièce ; ses couleurs sont des jetons, choisis par la classe du dessin. */
-.maquette { --tissu: #161823; --dedans: #CDB895; --encre-m: #F4ECDD; --verre-m: #EFE6D5; display: block; width: 100%; height: auto; overflow: visible; }
-.maquette--creme { --tissu: #E8DCCB; --dedans: #CDB899; --encre-m: #14151F; --verre-m: #14151F; }
-.maquette--naturel { --tissu: #E2D3B6; --dedans: #C9B491; --encre-m: #14151F; }
+.maquette { --tissu: #161823; --dedans: #CDB895; --encre-m: #F4ECDD; --verre-m: #EFE6D5; --fil: #F4ECDD; --lueur: #434E78; --clair: 0.6; --sombre: 0.5; display: block; width: 100%; height: auto; overflow: visible; }
+.maquette--creme { --tissu: #E8DCCB; --dedans: #CDB899; --encre-m: #14151F; --verre-m: #14151F; --fil: #FFFDF8; --lueur: #FFFDF8; --clair: 0.5; --sombre: 0.24; }
+.maquette--naturel { --tissu: #E2D3B6; --dedans: #C9B491; --encre-m: #14151F; --fil: #FFFAEE; --lueur: #FFFAEE; --clair: 0.5; --sombre: 0.24; }
 .m-fibre { mix-blend-mode: soft-light; }
+/* La lampe, en haut à gauche : elle éclaire l’étoffe, un bord sur deux et un flanc de chaque pli ; l’autre est à l’ombre. */
+.m-lampe, .m-arete { opacity: var(--clair); }
+.m-soir, .m-creuse { opacity: var(--sombre); }
+.m-lampe { mix-blend-mode: color-dodge; }
+.m-plat { mix-blend-mode: soft-light; opacity: 0.5; }
+.m-arete { fill: var(--lueur); translate: -2px -3.5px; }
+.m-creuse { translate: 2px 3.5px; }
+.m-rive { fill: none; stroke: url(#m-rive); stroke-width: 2.4; }
 .m-titre { fill: var(--encre-m); }
 .m-pli { fill: none; stroke: #000; stroke-width: 2.4; }
 .m-pli--clair { stroke: #FFF; stroke-width: 1.8; }
-.m-couture { fill: none; stroke: var(--encre-m); stroke-opacity: 0.36; stroke-width: 2; stroke-dasharray: 7 6; }
+.m-fil { fill: none; stroke: var(--fil); stroke-opacity: 0.62; stroke-width: 2; stroke-dasharray: 6 5; stroke-linecap: round; }
+.m-fil--o { stroke: #000; stroke-opacity: var(--sombre); translate: 0.8px 2px; }
 .m-cotes { fill: none; stroke: var(--encre-m); stroke-opacity: 0.2; stroke-width: 2; }
 text.m-corde { font-size: 22px; }
 .m-corde-a { fill: none; stroke: #6E5C40; stroke-width: 12; }
@@ -253,14 +264,14 @@ html:has(body.avec-barre) { scroll-padding-bottom: calc(6rem + 24px + env(safe-a
 /* ---------- À l’ordinateur : le catalogue ouvert, une pièce par double page ---------- */
 @media (min-width: 900px) {
   /* La ficelle part du « e » de « Porte » et traverse la table jusqu’à l’étiquette, à droite du titre. */
-  .scene--boutique { --bord: max(40px, calc((100vw - 1240px) / 2)); --t: min((100vw - var(--bord) - 40px) / 4.52, 33vh); --t: min((100vw - var(--bord) - 40px) / 4.52, 33svh); --l: calc(var(--t) * 1.36); }
-  .scene--boutique .scene__fixe { justify-content: center; padding-left: var(--bord); }
+  .scene--boutique { --reste: calc(100vw - max(var(--gouttiere), (100vw - var(--page)) / 2) - 43px); --t: min(var(--reste) / 4.5, 33vh); --t: min(var(--reste) / 4.5, 33svh); --l: calc(var(--t) * 1.36); }
+  /* Le titre, la phrase et le bouton partent du « B » du logo (3 px dans son dessin). */
+  .scene--boutique .scene__fixe { justify-content: center; padding-left: calc(max(var(--gouttiere), (100% - var(--page)) / 2) + 3px); }
   .scene--boutique .scene__fixe::before { --lampe: 60%; }
   .scene--boutique :is(.titre, .scene__mots) { width: auto; max-width: none; margin: 0; padding: 0; }
-  .boutique-titre { margin: 0; }
-  .etiquette { height: 0; margin: calc(var(--t) * -1.46) 0 calc(var(--t) * 1.46) calc(var(--t) * 2.96); }
-  .etiquette__carton { padding: calc(var(--t) * 0.36) calc(var(--t) * 0.11) calc(var(--t) * 0.1); transform-origin: 50% calc(var(--t) * 0.17); rotate: -7deg; }
-  .etiquette__carton::before { clip-path: polygon(0 15%, 17% 0, 83% 0, 100% 14.4%, 100% 100%, 0.8% 99.6%); }
+  .boutique-titre { margin: 0 0 0 calc(var(--t) * -0.0205); }
+  .etiquette { height: 0; margin: calc(var(--t) * -1.46) 0 calc(var(--t) * 1.46) calc(var(--t) * 2.94); }
+  .etiquette__carton { --coupe: polygon(0 15%, 17% 0, 83% 0, 100% 14.4%, 100% 100%, 0.8% 99.6%); padding: calc(var(--t) * 0.36) calc(var(--t) * 0.11) calc(var(--t) * 0.1); transform-origin: 50% calc(var(--t) * 0.17); rotate: -7deg; }
   .etiquette__carton::after { left: 50%; top: calc(var(--t) * 0.17); width: calc(var(--t) * 0.12); }
   .corde--tel { display: none; }
   .corde--ordi { display: block; left: calc(var(--t) * -2.86); top: calc(var(--t) * -0.14); width: calc(var(--t) * 4); clip-path: polygon(36.33% 41.3%, 36.4% 38.5%, 36.53% 35.3%, 36.7% 33.1%, 36.95% 31.7%, 37.42% 30.9%, 38% 31.5%, 38.3% 28%, 42% 28%, 42% 0, 88.5% 0, 88.5% 25%, 89.47% 26.4%, 89.85% 28.5%, 90% 31%, 89.85% 33.5%, 89.47% 35.6%, 88.5% 37%, 86.6% 40%, 86.6% 100%, 36.3% 100%, 36.3% 48.8%, 42% 48.4%, 42% 41.3%); }

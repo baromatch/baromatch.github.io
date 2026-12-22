@@ -267,8 +267,8 @@ const verifierLaPage = async (onglet, chemin, cas) => {
     if (!arret || vus.has(arret.cle)) break;
     vus.add(arret.cle);
     const vu = await lireLeBandeau(onglet);
-    // La boîte de l’arrêt se lit après le bandeau, une fois la page arrêtée (22 décembre 2026) : lue avant, sur une machine lente, elle
-    // datait du milieu du défilement (bouton à 520–574 px) alors que le bandeau, lui, était déjà posé.
+    // La boîte de l’arrêt se lit après le bandeau, une fois la page arrêtée (22 décembre 2026). Lue avant, elle laissait passer ici un vrai
+    // défaut que les machines de GitHub voyaient : le bouton de la scène redescendait sous le bandeau après le défilement.
     const pose = { ...arret, ...await onglet.evaluate(() => window.boiteDuBandeau(document.activeElement)) };
     if (!auDessus(pose, vu)) caches.push(dire(pose, vu));
   }

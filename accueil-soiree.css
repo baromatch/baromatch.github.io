@@ -161,8 +161,8 @@
   .est-vivante { --d: calc(175vh - 1002px); --d: calc(175svh - 1002px); }
   .est-vivante .chapitre--envoi { z-index: auto; min-height: 175vh; min-height: 175svh; padding-bottom: calc(6px + var(--bandeau, 0px) + var(--zone-basse, 0px) + var(--fondu, 0px)); }
   .est-vivante .chapitre--envoi .recit { z-index: 2; }
-  .est-vivante .salle { position: absolute; inset: 0; z-index: 0; margin: 0; view-timeline: --salle block; transition: opacity 0.6s linear; }
-  .est-vivante .salle img { position: sticky; top: 4rem; height: calc(100vh - 4rem); height: calc(100svh - 4rem); aspect-ratio: auto; object-position: 50% 10%; border-radius: 0; transform-origin: 50% 40%; }
+  .est-vivante .salle { position: absolute; inset: 0 0 -8px; z-index: 0; margin: 0; view-timeline: --salle block; transition: opacity 0.6s linear; }
+  .est-vivante .salle img { position: sticky; top: 4rem; height: calc(100vh - 4rem); height: calc(100svh - 4rem); aspect-ratio: auto; object-position: 50% 18%; border-radius: 0; transform-origin: 50% 40%; }
   .est-vivante .eteint { opacity: 0; }
   @supports (animation-timeline: view()) {
     .est-vivante .ciel__cam { animation: approche linear both; animation-timeline: --soiree; animation-range: contain 0% contain calc(100% - var(--d)); }

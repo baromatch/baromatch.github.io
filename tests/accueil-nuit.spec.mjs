@@ -226,13 +226,16 @@ test.describe('le récit de la soirée : sa feuille et son script après le prem
 
   // 21:00, le sommet de la page : on entre dans le bar. L’image prend tout l’écran sous la bande ; elle ne se télécharge qu’à son approche,
   // et une seule des deux.
-  for (const [largeur, hauteur, fichier, sousBock] of [[390, 844, 'bar-table-tel', { droite: 1, bas: 0.58 }], [1440, 900, 'bar-table-large', { gauche: 0.58 }]]) {
+  for (const [largeur, hauteur, fichier, sousBock] of [[390, 844, 'bar-table-tel', { bas: 0.59 }], [1440, 900, 'bar-table-large', { gauche: 0.58 }]]) {
     test(`${largeur} × ${hauteur} : à 21:00 la ville laisse la place à l’intérieur du bar, sur tout l’écran ; la feuille se pose sans couvrir le sous-bock`, async ({ page }) => {
       const demandes = [];
       page.on('request', (r) => { const c = new URL(r.url()).pathname; if (c.includes('/bar-table-')) demandes.push(c); });
       await ouvrirVivant(page, largeur, hauteur);
       await page.waitForTimeout(500);
       expect(demandes, 'rien avant de défiler').toEqual([]);
+      // Dès 20:15, elle part : elle est là quand la ville s’efface.
+      await page.locator('[data-place]').evaluate((c) => c.scrollIntoView({ block: 'start', behavior: 'instant' }));
+      await expect.poll(() => demandes.length, 'dès 20:15').toBeGreaterThan(0);
       const debut = await page.locator('.chapitre--envoi').evaluate((c) => c.getBoundingClientRect().top + scrollY);
       const lire = async (part) => {
         await allerA(page, Math.round(debut + hauteur * part));
@@ -249,9 +252,9 @@ test.describe('le récit de la soirée : sa feuille et son script après le prem
       expect(pose.image).toEqual([0, 64, largeur, hauteur]);
       expect(pose.carte[3]).toBeLessThanOrEqual(hauteur);
       if (sousBock.bas) {
-        // La photo couvre l’écran (cover, 50 % 10 %) : où finit le sous-bock, et la feuille en dessous.
+        // La photo couvre l’écran (cover, 50 % 18 %) : où finit le sous-bock, et la feuille en dessous.
         const h = largeur * (pose.taille[1] / pose.taille[0]);
-        expect(pose.carte[1], 'la feuille sous le sous-bock').toBeGreaterThanOrEqual(Math.floor(64 - (h - (hauteur - 64)) * 0.1 + h * sousBock.bas));
+        expect(pose.carte[1], 'la feuille sous le sous-bock').toBeGreaterThanOrEqual(Math.floor(64 - (h - (hauteur - 64)) * 0.18 + h * sousBock.bas));
       } else expect(pose.carte[2], 'la feuille à gauche du sous-bock').toBeLessThanOrEqual(largeur * sousBock.gauche);
       expect(new Set(demandes.map((c) => c.replace(/\.\w+$/, '')))).toEqual(new Set([`/img/carton/${fichier}`]));
     });
@@ -495,6 +498,7 @@ test.describe('« Maintiens » pour garder ta place (un exemple)', () => {
   }
 
   test('la place gardée, rien ne saute : le bouton, les deux lignes dessous et le pass restent où ils étaient, à 390 px et à l’ordinateur', async ({ page }) => {
+    test.slow(); // la page entière, à trois tailles
     for (const [largeur, hauteur] of [[390, 844], [360, 740], [1440, 900]]) {
       await ouvrirVivant(page, largeur, hauteur);
       await garde(page).evaluate((b) => b.scrollIntoView({ block: 'center', behavior: 'instant' }));

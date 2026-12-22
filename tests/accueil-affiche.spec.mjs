@@ -268,6 +268,7 @@ test.describe('la lumière', () => {
   // La mesure au pixel peint, à onze tailles : chaque ligne de texte posée sur le bois, contre le pire pixel derrière elle.
   for (const [largeur, hauteur, taille] of [[390, 844, '100%'], [390, 664, '100%'], [360, 740, '200%'], [320, 568, '100%'], [430, 932, '100%'], [600, 900, '100%'], [768, 1024, '100%'], [1024, 768, '100%'], [1440, 900, '100%'], [1920, 1080, '100%'], [1440, 900, '200%']]) {
     test(`à ${largeur} × ${hauteur}, texte à ${taille} : chaque mot posé sur la table se lit`, async ({ page }) => {
+      test.slow(); // la page photographiée et relue pixel par pixel
       await ouvrir(page, TROIS, { largeur, hauteur });
       await page.evaluate((t) => { document.documentElement.style.fontSize = t; }, taille);
       // Seul le premier écran est mesuré ici : le reste de la page a ses propres vérifications.

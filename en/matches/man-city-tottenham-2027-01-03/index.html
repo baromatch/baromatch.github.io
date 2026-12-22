@@ -116,23 +116,27 @@
     <label class="attente__etiquette" for="attente-mail">Your email</label>
     <div class="attente__ligne">
       <input class="attente__champ" id="attente-mail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" aria-describedby="attente-usage" required>
-      <button class="attente__bouton" type="submit">Notify me</button>
+      <button class="attente__bouton" type="submit" aria-describedby="attente-envoi">Notify me</button>
     </div>
     <div class="attente__piege" aria-hidden="true"><label for="attente-piege">Leave this field empty</label><input id="attente-piege" type="text" name="_gotcha" tabindex="-1" autocomplete="off"></div>
     <input type="hidden" name="_subject" value="Nouvelle inscription à la liste d’attente Baromatch">
     <input type="hidden" name="ville" value="Paris">
     <p class="attente__note" id="attente-usage">We only write when Baromatch opens in Paris, and about early tests. <a href="/confidentialite.html#liste-attente" hreflang="fr">What we keep, and for how long (in French)</a>.</p>
+    <p class="attente__envoi" id="attente-envoi">Sign-ups go through Formspree, our provider in the USA, which then shows its own confirmation page.</p>
   </form>
   <p class="regarder-note">Good to know: the Baromatch app is already in testing on iPhone and Android, and arrives on the App Store and Google Play soon, starting in Paris. It works in English as well as French, and you don’t need it to use these pages.</p>
-  <ul class="attente__vie-privee">
-    <li><strong>Who:</strong> Baromatch, and only Baromatch.</li>
-    <li><strong>Why:</strong> to email you when the app opens in Paris, and about early tests.</li>
-    <li><strong>What:</strong> your email address, and Paris as your city. Nothing else.</li>
-    <li><strong>On what basis:</strong> your consent. You can withdraw it at any time.</li>
-    <li><strong>Who handles it:</strong> sign-ups go through Formspree, Inc., a provider based in the USA, which forwards them to our inbox. Your data is never sold or rented.</li>
-    <li><strong>How long:</strong> until the app launches in Paris, then 12 months at most.</li>
-    <li><strong>Your rights:</strong> to see, correct or delete your data, or to leave the list, write to <a href="mailto:contact@baromatch.fr">contact@baromatch.fr</a> from the address you signed up with. We delete it within a month. You can also complain to the CNIL, the French data protection authority.</li>
-  </ul>
+  <details class="question attente__vie-privee">
+<summary>Your data and your rights</summary>
+<ul>
+<li><strong>Who:</strong> Baromatch, and only Baromatch.</li>
+<li><strong>Why:</strong> to email you when the app opens in Paris, and about early tests.</li>
+<li><strong>What:</strong> your email address, and Paris as your city. Nothing else.</li>
+<li><strong>On what basis:</strong> your consent. You can withdraw it at any time.</li>
+<li><strong>Who handles it:</strong> sign-ups go through Formspree, Inc., a provider based in the USA, which forwards them to our inbox. Your data is never sold or rented.</li>
+<li><strong>How long:</strong> until the app launches in Paris, then 12 months at most.</li>
+<li><strong>Your rights:</strong> to see, correct or delete your data, or to leave the list, write to <a href="mailto:contact@baromatch.fr">contact@baromatch.fr</a> from the address you signed up with. We delete it within a month. You can also complain to the CNIL, the French data protection authority.</li>
+</ul>
+</details>
 </div>
 </div>
 </div>
@@ -161,7 +165,7 @@
 </div>
 <div class="feuille__large">
 <section class="chap regarder-section prochains" aria-labelledby="titre-prochains">
-<h2 id="titre-prochains">What’s next for Man City and Tottenham</h2>
+<h2 id="titre-prochains">What’s next for Man City and Tottenham</h2>
 <ul class="rangs regarder-matchs">
 <li><span class="rang regarder-matchs__match"><time class="rang__quand" datetime="2027-01-06T20:30:00+01:00"><span class="visuellement-cache">Wednesday 6 January · </span><b aria-hidden="true">6</b><span aria-hidden="true">Wednesday<br>January</span></time> <span class="rang__match"><span class="regarder-matchs__nom">Fulham v Tottenham</span><small class="regarder-matchs__infos"><span class="rang__heure">8:30 pm</span> · Premier League</small></span><svg class="insignes" width="64" height="30" viewBox="0 0 426.6666666666667 200" aria-hidden="true" focusable="false"><g><circle cx="100" cy="100" r="96" fill="#E9DFC8"/><circle cx="100" cy="100" r="92.67" fill="none" stroke="rgba(20,21,31,0.6)" stroke-width="6.67"/><circle cx="100" cy="100" r="89.67" fill="none" stroke="#D2C5A8" stroke-width="6.67"/><g><circle cx="100" cy="100" r="85.33" fill="#FFFFFF"/><circle cx="100" cy="100" r="79.71" fill="none" stroke="#111111" stroke-width="10.24"/></g><g><path d="M180.54 125a84.3 84.3 0 0 1-1.7 5h-157.7a84.3 84.3 0 0 1-1.7-5z" fill="#14151F" fill-opacity="0.28"/><path d="M180.54 75a84.3 84.3 0 0 1 0 50h-161.1a84.3 84.3 0 0 1 0-50z" fill="#111111"/></g><path d="M63.6 117v-34h8v34zM67.31 104.33v-6.2h13.9v6.2zM67.31 89.44v-6.4h15.1v6.4zM99.56 117.72q-3.2 0-5.4-.9-2.2-.9-3.5-2.3-1.3-1.5-2.1-3.2-.7-1.7-1-3.3-.3-1.7-.3-2.9v-22.1h8.1v22.2q0 2 .5 3.3 .4 1.2 1.3 1.6 .9 .5 2.2 .5 1.4 0 2.3-.5 .8-.4 1.3-1.6 .5-1.2 .5-3.3v-22.2h8v22.1q0 6.4-3.1 9.5-3.1 3.1-8.8 3.1zM118.26 117v-34h8v34zM119.81 117v-6.9h16.6v6.9z" fill="#FEFDFC"/></g><use href="#dessin-2" x="226.66666666666666" width="200" height="200"/></svg></span></li>
 <li><span class="rang regarder-matchs__match"><time class="rang__quand" datetime="2027-01-06T21:15:00+01:00"><span class="visuellement-cache">Wednesday 6 January · </span><b aria-hidden="true">6</b><span aria-hidden="true">Wednesday<br>January</span></time> <span class="rang__match"><span class="regarder-matchs__nom">Leeds United v Man City</span><small class="regarder-matchs__infos"><span class="rang__heure">9:15 pm</span> · Premier League</small></span><svg class="insignes" width="64" height="30" viewBox="0 0 426.6666666666667 200" aria-hidden="true" focusable="false"><use href="#dessin-3" width="200" height="200"/><use href="#dessin-1" x="226.66666666666666" width="200" height="200"/></svg></span></li>

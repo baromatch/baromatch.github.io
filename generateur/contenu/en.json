@@ -191,7 +191,7 @@
     "titreJour": "Your match, hour by hour",
     "chapeauJour": "With the app, a match day goes like this.",
     "avant": { "mot": "Before", "titre": "You pick your bar.", "texte": "The ones showing the match, near you. You hold the button: your seat is kept, for you or for the group." },
-    "rappel": { "mot": "One hour before", "titre": "The reminder.", "texte": "On Android, if you allow notifications, your seat shows on your lock screen." },
+    "rappel": { "mot": "One hour before", "titre": "The reminder.", "texte": "If you allow notifications: on Android, your seat shows on your lock screen; on iPhone, it arrives without a sound, among your notifications." },
     "envoi": { "mot": "Kick-off", "titre": "Kick-off. You’re there.", "texte": "One scan at the door, and the bar knows you’re there." },
     "apres": { "mot": "After", "titre": "The evening stays.", "titreJour": "The match stays.", "texte": "In your album, as a coaster, in the colours of both clubs." }
   },
@@ -214,6 +214,8 @@
     "ajouteLeGratuitement": "Add it for free",
     "tuTiensUnBar": "Run a bar in Paris?",
     "proposerMonBar": "Suggest your bar",
+    "allumeLeTien": "Run a bar? Light yours up.",
+    "arrondissement": "Paris {arr}",
     "imprimer": "Print this match’s poster",
     "prochains": "What’s next for {clubs}",
     "aucunProchain": "No other match in the calendar for now.",

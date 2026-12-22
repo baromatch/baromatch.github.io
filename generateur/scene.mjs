@@ -155,6 +155,9 @@ export const motsDeLaScene = ({ avant = '', phrase, bouton = '', cible = '%atten
 ${avant ? `${avant}\n` : ''}<p class="scene__phrase">${e(phrase)}</p>${bouton ? `
 <a class="scene__bouton" href="${cible}">${e(bouton)}</a>` : ''}${apres ? `\n${apres}` : ''}
 </div>`;
+// « Comment en trouver un ? » : juste après « Pas encore de bar… », au premier écran, le guide (il n’existe qu’en français). La seule réponse
+// utile pour ce soir ; la feuille ne le répète pas.
+export const commentEnTrouver = ({ premiersBars: t }) => (t.commentEnTrouver ? ` <a class="scene__aide" href="/trouver-un-bar-qui-diffuse-le-match.html">${e(t.commentEnTrouver)}</a>` : '');
 // classe : le nom de la scène (« match ») ; lum : lumiere() ; dedans : le titre, l’objet et les mots, dans l’ordre du téléphone.
 export const scene = ({ classe, lum = '', dedans }) => `<section class="scene scene--${classe}">
 <div class="scene__fixe">

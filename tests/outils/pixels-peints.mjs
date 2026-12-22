@@ -128,7 +128,7 @@ const lireLesLignes = (nuit) => {
         cle: `${rang}:${i}`,
         quoi: `${element.tagName.toLowerCase()}${element.className && typeof element.className === 'string' ? `.${element.className.split(' ')[0]}` : ''} « ${texte.textContent.trim().slice(0, 28)} »`,
         couleur: { r, v, b, a: a * opacite },
-        taille: parseFloat(getComputedStyle(element).fontSize), affiche: Boolean(element.closest('.belle')),
+        taille: parseFloat(getComputedStyle(element).fontSize), graisse: Number(getComputedStyle(element).fontWeight), affiche: Boolean(element.closest('.belle')),
         serre: parseFloat(getComputedStyle(element).lineHeight) < parseFloat(getComputedStyle(element).fontSize) * 1.1,
         gauche: rect.left, haut: rect.top, droite: rect.right, bas: rect.bottom,
       });
@@ -285,7 +285,7 @@ export const mesurerAuPixel = async (page, nuit, { grandTexte = 'toute sa boîte
       const pire = grand ? pireSousLesLettres(image, avecTexte, ligne) : pireDerriere(image, ligne);
       if (grand && !pire) jamaisVues.set(ligne.cle, { quoi: ligne.quoi, rapport: 1, texte: 'aucune lettre', fond: 'rien ne se voit', ou: `${Math.round(ligne.gauche)},${Math.round(ligne.haut + defilement)}`, taille: ligne.taille, affiche: ligne.affiche });
       if (!pire) continue;
-      const lue = { quoi: ligne.quoi, rapport: Math.round(pire.rapport * 100) / 100, texte: pire.texte, fond: pire.fond, ou: `${pire.x},${pire.y + defilement}`, taille: ligne.taille, affiche: ligne.affiche };
+      const lue = { quoi: ligne.quoi, rapport: Math.round(pire.rapport * 100) / 100, texte: pire.texte, fond: pire.fond, ou: `${pire.x},${pire.y + defilement}`, taille: ligne.taille, graisse: ligne.graisse, affiche: ligne.affiche };
       const vue = lignes.get(ligne.cle);
       if (!vue || vue.rapport > lue.rapport) lignes.set(ligne.cle, lue);
     }

@@ -1194,9 +1194,12 @@
   "use strict";
   var notes = document.querySelectorAll("noscript[data-ecrans]");
   if (!notes.length) return;
-  // L’image de la Console, partie vers le haut, revient avec son bouton (scroll-margin).
-  var apres = document.getElementById("apres");
-  apres.addEventListener("change", function () { apres.scrollIntoView({ block: "nearest" }); });
+  // Une image partie au-dessus de son bouton revient avec lui : la marge de la case la compte (Chrome 141 l’oublie avec « nearest »).
+  document.querySelectorAll(".outil__case").forEach(function (c) {
+    c.addEventListener("change", function () {
+      if (c.getBoundingClientRect().top < parseFloat(getComputedStyle(c).scrollMarginTop)) c.scrollIntoView();
+    });
+  });
   function poser(note) {
     if (!note.parentNode) return;
     note.insertAdjacentHTML("beforebegin", note.textContent);

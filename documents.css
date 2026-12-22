@@ -126,7 +126,7 @@
 .p-choisir .titre__h span:nth-child(2) { margin: 0.02em 0; font-size: 38.7cqi; }
 .p-choisir .titre__h span:nth-child(3) { font-size: 22.95cqi; }
 .accord { --reste: 540px; margin-top: 20px; }
-.accord img { --h: 0.777; --l: max(min(50vw, 240px), min(108cqw, 138cqh)); top: calc((100cqh - var(--l) * var(--h)) / 2); }
+.accord img { --h: 0.777; --l: max(min(50vw, 240px), min(108cqw, 140cqh)); top: calc((100cqh - var(--l) * var(--h)) / 2); }
 .scene .document__chapeau { margin: 0; font-size: 1.0625rem; font-weight: 500; line-height: 1.36; letter-spacing: 0; }
 .nappe__question { margin: 0; }
 .nappe__reponse { container-type: inline-size; margin: 16px 0 0; color: rgba(247, 247, 249, 0.92); text-wrap: pretty; }

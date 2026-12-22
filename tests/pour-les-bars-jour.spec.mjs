@@ -23,6 +23,8 @@ const NUIT = 'rgb(10, 11, 16)';
 const PAPIER = 'rgb(250, 247, 241)';
 const AMBRE = 'rgb(255, 177, 61)';
 const BLANC = 'rgb(247, 247, 249)';
+// Un grand titre sur la nuit ou sur le bois : la crème de la lampe (carton.css).
+const CREME_DE_LA_LAMPE = 'rgb(235, 225, 205)';
 
 // Ce que la mesure des textes laisse de côté : le pied, commun à tout le site (le cadre a ses tests), l’enseigne de la devanture (un dessin muet), le
 // champ piège. Les pastilles « Écran de démonstration » comptent, comme tout ce qui se lit.
@@ -188,7 +190,8 @@ test.describe('la nuit et le papier', () => {
         couleurDeLaBarre: document.querySelector('meta[name="theme-color"]').content,
         page: style('body').backgroundColor,
         nuits: deTous('.scene__fixe, .nappe, .contact, .pied', 'backgroundColor'),
-        blancs: deTous('h1, .nappe__titre, .nappe h3, .heure b', 'color'),
+        titres: deTous('h1, .nappe__titre', 'color'),
+        blancs: deTous('.nappe h3, .heure b', 'color'),
         feuilles: deTous('main .feuille', 'backgroundColor'),
         encre: deTous('.manchette, .chap h2, .conditions__liste h3, .questions summary, .panier__etiquette', 'color'),
         // Rien ne fait carte dans la feuille : ni les conditions, ni les étapes, ni les questions n’ont de fond ou d’ombre.
@@ -200,6 +203,7 @@ test.describe('la nuit et le papier', () => {
     expect(lu.page).toBe(NUIT);
     // La devanture, la soirée, les outils, le kit, le formulaire, le pied : la même nuit.
     expect(lu.nuits).toEqual(Array(6).fill(NUIT));
+    expect(new Set(lu.titres)).toEqual(new Set([CREME_DE_LA_LAMPE]));
     expect(new Set(lu.blancs)).toEqual(new Set([BLANC]));
     // La question de l’absent, le programme, le formulaire : le même papier.
     expect(lu.feuilles).toEqual(Array(3).fill(PAPIER));
@@ -274,7 +278,7 @@ test.describe('la nuit et le papier', () => {
     });
     const avant = await lire();
     expect(avant).toEqual({
-      premierEcran: { fond: NUIT, titre: BLANC, taille: avant.premierEcran.taille, bouton: AMBRE, enseigne: ['rgb(20, 21, 31)', 'multiply'] },
+      premierEcran: { fond: NUIT, titre: CREME_DE_LA_LAMPE, taille: avant.premierEcran.taille, bouton: AMBRE, enseigne: ['rgb(20, 21, 31)', 'multiply'] },
       carte: PAPIER,
       champ: { fond: 'rgb(255, 255, 255)', bord: 'rgba(10, 11, 16, 0.5)', texte: NUIT, haut: '58px' },
       envoi: { fond: NUIT, texte: BLANC },

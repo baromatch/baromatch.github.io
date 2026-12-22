@@ -73,6 +73,8 @@ const SEUIL = (ligne) => (ligne.affiche && (ligne.taille >= 24 || (ligne.taille 
 const NUIT_RGB = 'rgb(10, 11, 16)';
 const CREME = 'rgb(250, 247, 241)';
 const BLANC_NUIT = 'rgb(247, 247, 249)';
+// Un grand titre sur la nuit ou sur le bois : la crème de la lampe (carton.css, depuis le 22 décembre 2026).
+const CREME_DE_LA_LAMPE = 'rgb(235, 225, 205)';
 // Les deux noms d’un match, sur son affiche : le papier laissé par l’encre.
 const PAPIER_DE_L_AFFICHE = 'rgb(246, 238, 221)';
 const UN_MATCH = /^\/(?:matchs|en\/matches)\/[a-z0-9-]+-20\d\d-\d\d-\d\d\/$/;
@@ -166,7 +168,7 @@ test.describe('la page posée', () => {
       });
       expect(lu).toEqual(type.jour
         ? { classe: 'jour', enScene: false, barre: '#FAF7F1', fond: CREME, titre: NUIT_RGB, papier: [], pied: NUIT_RGB, schema: 'light' }
-        : { classe: 'jour', enScene: true, barre: '#0A0B10', fond: NUIT_RGB, titre: UN_MATCH.test(type.chemin) ? PAPIER_DE_L_AFFICHE : BLANC_NUIT, papier: [`${CREME}, ${NUIT_RGB}`], pied: NUIT_RGB, schema: 'light' });
+        : { classe: 'jour', enScene: true, barre: '#0A0B10', fond: NUIT_RGB, titre: UN_MATCH.test(type.chemin) ? PAPIER_DE_L_AFFICHE : CREME_DE_LA_LAMPE, papier: [`${CREME}, ${NUIT_RGB}`], pied: NUIT_RGB, schema: 'light' });
     });
   }
 });
@@ -452,7 +454,7 @@ test.describe('le premier affichage', () => {
       if (type.jour && papier) expect(papier).toBe('rgb(255, 255, 255)');
       expect(premiere).toEqual(type.jour
         ? { fond: CREME, titre: NUIT_RGB, papier }
-        : { fond: NUIT_RGB, titre: UN_MATCH.test(type.chemin) ? PAPIER_DE_L_AFFICHE : BLANC_NUIT, papier: CREME });
+        : { fond: NUIT_RGB, titre: UN_MATCH.test(type.chemin) ? PAPIER_DE_L_AFFICHE : CREME_DE_LA_LAMPE, papier: CREME });
     });
   }
 });

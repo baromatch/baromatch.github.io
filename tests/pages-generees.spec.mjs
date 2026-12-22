@@ -249,7 +249,7 @@ test('« Ton club dans ton agenda » : ses boutons et ses liens sur 44 px, chaqu
     expect(mesures.filter((h) => h < 44), selecteur).toEqual([]);
   }
   // Un agenda à la fois, celui que l’adresse de la page nomme (/agenda/#club-psg) : on le choisit dans la liste, ses gestes se touchent
-  // sur 44 px. Son adresse à copier est rangée derrière « Copier l’adresse » : le dépli fait 44 px, et le lien aussi une fois ouvert.
+  // sur 44 px. Son adresse à copier est rangée derrière « Copier le lien de l’agenda » : le dépli fait 44 px, et le lien aussi une fois ouvert.
   const choix = await onglet.locator('.ecurie a').evaluateAll((liens) => liens.map((a) => a.getAttribute('href')));
   expect(choix).toHaveLength(11);
   for (const ancre of choix) {

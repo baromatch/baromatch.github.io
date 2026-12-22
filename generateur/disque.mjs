@@ -178,25 +178,34 @@ export const cartonDeLaCompetition = (nom, options) => pileDuClub({ nom }, optio
 
 // L’objet d’une compétition, dont aucun logo ne se montre : l’affiche de son prochain match, et ses clubs tout autour. Chaque club qui
 // joue bientôt a son disque, entier, à côté de son prochain adversaire ; les deux clubs de l’affiche sont à ses côtés. Chaque disque
-// mène à la page de son club ; l’affiche est un dessin (ses mots sont dessous).
+// mène à la page de son club ; l’affiche est un dessin (ses mots sont dessous). reste : le sous-bock du temps qui reste (scene.mjs,
+// resteSurCarton), sur le coin de l’affiche. Il prend la place de deux disques, pour n’en cacher aucun : ceux des deux clubs que
+// l’affiche nomme déjà (à quatre clubs ou moins, il y a de la place pour tous).
 //
 // Les disques se rangent sur une grille (club.css, .etal) : c colonnes, l’affiche en occupe l au milieu des h derniers rangs, les
 // disques prennent les places de chaque côté, puis les rangs au-dessus ; le rang du fond, s’il n’est pas plein, est centré (depart :
 // sa première demi-colonne). Le tout tient dans la place que la scène lui laisse. Dix-huit clubs, ceux de la Ligue 1 : la couronne est
 // pleine.
-export const rangerLesClubs = (n) => {
-  const [c, l, h] = n > 24 ? [9, 3, 4] : n > 18 ? [7, 3, 4] : n > 10 ? [6, 2, 3] : n > 4 ? [4, 2, 3] : [4, 2, 2];
-  const auDessus = Math.max(0, n - (c - l) * h);
-  const fond = Math.ceil(auDessus / c);
-  const premier = auDessus - (fond - 1) * c;
-  return { c, h, rangs: fond + h, premier: fond ? premier : 0, depart: fond ? c - premier + 1 : 1 };
+//
+// Avec le temps qui reste : son sous-bock occupe k colonnes, à droite de l’affiche, à cheval sur son premier rang et celui d’au-dessus.
+export const rangerLesClubs = (n, { reste = false } = {}) => {
+  const [c, l, h] = n > 24 ? [9, 3, 4] : n > 18 ? [7, 3, 4] : n > 10 ? [6, 2, 3] : n > 4 || reste ? [4, 2, 3] : [4, 2, 2];
+  const k = !reste ? 0 : c > 7 ? 2 : 1;
+  const disques = reste && n > 4 ? n - 2 : n;
+  const auDessus = Math.max(0, disques - (c - l) * h + k);
+  // Le rang juste au-dessus de l’affiche a k places de moins ; les suivants sont entiers.
+  const plus = Math.max(0, Math.ceil((auDessus - (c - k)) / c));
+  const premier = plus ? auDessus - (c - k) - (plus - 1) * c : auDessus;
+  const centre = c - premier + 1;
+  return { c, l, h, k, disques, rangs: h + plus + (auDessus ? 1 : 0), premier, depart: !auDessus ? 1 : k && !plus ? Math.max(1, Math.min(centre, c + l + 1 - 2 * premier)) : centre };
 };
 // adresse(club) : la page du club, ou rien ; titre : le nom de la liste, pour un lecteur d’écran ; dit(club) : ce que dit son disque.
-export const etalDeLaCompetition = (matchs, prochain, { titre, adresse, dit = (club) => club.court, langue = 'fr' }) => {
+export const etalDeLaCompetition = (matchs, prochain, { titre, adresse, dit = (club) => club.court, langue = 'fr', reste = '' }) => {
   const devant = [prochain.domicile, prochain.exterieur];
   const vus = new Set(devant.map((club) => club.cle));
   const autour = matchs.flatMap((m) => [m.domicile, m.exterieur]).filter((club) => !vus.has(club.cle) && vus.add(club.cle));
-  const { c, h, rangs, premier, depart } = rangerLesClubs(devant.length + autour.length);
+  const n = devant.length + autour.length;
+  const { c, h, rangs, premier, depart } = rangerLesClubs(n, { reste: Boolean(reste) });
   const vers = (club, classe, dedans) => {
     const page = adresse(club);
     const contenu = `${dedans}<span class="visuellement-cache">${e(dit(club))}</span>`;
@@ -208,13 +217,13 @@ export const etalDeLaCompetition = (matchs, prochain, { titre, adresse, dit = (c
     return `<li${classe ? ` class="${classe}"` : ''}>${vers(club, 'jeton', dessin)}</li>`;
   };
   const jetons = [
-    ...devant.map((club, i) => jeton(club, `etal__${i ? 'b' : 'a'}`)),
+    ...(reste && n > 4 ? [] : devant.map((club, i) => jeton(club, `etal__${i ? 'b' : 'a'}`))),
     ...autour.map((club, i) => jeton(club, i === 0 && depart > 1 ? `d${depart}` : i === premier && premier > 0 ? 'd1' : '')),
   ];
-  return `<div class="objet etal etal--c${c}${c === 4 ? ` etal--h${h}` : ''} etal--r${rangs}"><div class="etal__table">
+  return `<div class="objet etal etal--c${c}${c === 4 ? ` etal--h${h}` : ''} etal--r${rangs}${reste ? ` etal--reste${rangs === h ? ' etal--ras' : ''}` : ''}"><div class="etal__table">
 <ul class="etal__clubs" aria-label="${e(titre)}">
 ${jetons.join('\n')}
 </ul>
-<div class="etal__envoi j7 se-pose" aria-hidden="true">${afficheDuMatch(prochain, { niveau: 'span', jours: null, classe: 'belle--petite', langue })}</div>
+<div class="etal__envoi j7 se-pose" aria-hidden="true">${afficheDuMatch(prochain, { niveau: 'span', jours: null, classe: 'belle--petite', langue })}</div>${reste ? `\n${reste}` : ''}
 </div></div>`;
 };

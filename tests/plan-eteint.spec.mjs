@@ -105,6 +105,32 @@ test('un arrondissement allumé se lit : 4,5 contre 1 au moins, en crème, jamai
   expect(css.match(/\.reperage[^{]*\{[^}]*\}/g).join(' ')).not.toMatch(/FFB13D|--ambre/i);
 });
 
+// Vu sur GitHub le 22 décembre 2026 : à l’ordinateur, la ville n’avait aucune taille (0 × 0) tant que son image n’était pas arrivée.
+test('la ville a sa place avant son image : rien ne bouge quand elle arrive, au téléphone comme à l’ordinateur', async ({ page, baseURL }) => {
+  const site = await fabriquer(chargerLeContenu(racine));
+  const { contenu } = site.pages.find((p) => p.type === 'match' && !p.horsPlan);
+  await page.route((adresse) => adresse.pathname === '/essai-ville/', (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: contenu }));
+  for (const [largeur, hauteur, moins] of [[390, 844, 300], [1280, 720, 440]]) {
+    const retenues = [];
+    await page.route('**/img/carton/ville.*', (route) => { retenues.push(route); });
+    await page.setViewportSize({ width: largeur, height: hauteur });
+    await page.goto(`${baseURL}/essai-ville/`, { waitUntil: 'domcontentloaded' });
+    await page.evaluate(() => document.fonts.ready.then(() => {}));
+    const lire = () => page.evaluate(() => ['.reperage__ville', '.reperage'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }));
+    await page.locator('.reperage').scrollIntoViewIfNeeded();
+    await expect.poll(() => retenues.length, 'l’image est demandée').toBeGreaterThan(0);
+    const avant = await lire();
+    expect(avant[0][0], `${largeur} px : sa largeur, avant l’image`).toBeGreaterThanOrEqual(moins);
+    expect(avant[0][1], `${largeur} px : sa hauteur, avant l’image`).toBeGreaterThanOrEqual(moins * 0.8);
+    for (const route of retenues) await route.continue();
+    await expect.poll(() => page.locator('.reperage__ville img').evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
+    // Un pixel d’arrondi au plus : les deux formats de l’image ont des proportions égales à un demi-millième près.
+    const apres = (await lire()).flat();
+    for (const [i, v] of avant.flat().entries()) expect(Math.abs(apres[i] - v), `${largeur} px : elle arrive, rien ne bouge (${avant} → ${apres})`).toBeLessThanOrEqual(1);
+    await page.unroute('**/img/carton/ville.*');
+  }
+});
+
 test('éteint, les vingt noms se lisent sur la photo : 4,5 contre 1 au moins, au téléphone et à l’ordinateur', async ({ page }) => {
   test.setTimeout(90_000);
   const dossier = mkdtempSync(path.join(tmpdir(), 'plan-eteint-'));

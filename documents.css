@@ -53,7 +53,7 @@
   .maquette__marque { display: none; }
   .maquette__ecran { container-type: normal; position: absolute; left: 21.4%; right: 20.6%; top: 16.4%; bottom: 20.2%; justify-content: space-between; align-items: stretch; margin: 0; }
   .maquette__encre { color: var(--nuit); mix-blend-mode: multiply; }
-  .maquette .titre__h { margin: 0 0 0 -0.4cqi; font-size: 23.1cqi; line-height: 0.8; }
+  .maquette .titre__h { margin: 0 0 0 -0.4cqi; color: inherit; font-size: 23.1cqi; line-height: 0.8; }
   .maquette .titre__h > span { letter-spacing: -0.028em; }
   .maquette .titre__h span:nth-child(2) { font-size: 25.1cqi; }
   .maquette .scene__phrase { margin-top: 5.4cqi; font-size: 4.6cqi; font-weight: 600; line-height: 1.24; }

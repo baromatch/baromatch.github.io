@@ -111,14 +111,21 @@ const parHeureEtLieu = (a, b) => a.match.debut - b.match.debut || a.match.slug.l
   || a.bar.ville.nom.localeCompare(b.bar.ville.nom, 'fr') || (a.bar.arrondissement?.numero ?? 0) - (b.bar.arrondissement?.numero ?? 0)
   || a.bar.nom.localeCompare(b.bar.nom, 'fr');
 
+// Ce que fait l’appli, sur chaque page : au futur tant qu’aucun bar n’est publié et que l’appli n’est pas sur les stores (« te
+// trouve un bar » à côté de « pas encore de bar » se contredit), au présent dès le premier bar, ou le jour des stores.
+export const promesseDuMoment = ({ textes, marque }, { bars }) => (bars.length || marque.appli?.ouverte
+  ? textes
+  : { ...textes, match: { ...textes.match, quoi: textes.match.quoiBientot } });
+
 // afficheDuBar : le lien de la page d’un bar vers son affiche à imprimer (affiche.mjs), quand les affiches sont écrites ;
 // afficheDeLaSemaine : de même, le lien de la semaine vers l’affiche de ses matchs ; feuilleDuPatron : l’adresse de la feuille à
 // laisser au patron d’un bar, quand elle est écrite (feuilleDuPatronEcrite) : une ville sans bar y mène.
 export const fabriquerLesPages = ({
-  donnees, contenu, cadre, avecPresse = false, anciens = { matchs: [], bars: [] }, images = false, afficheDuBar = null, afficheDeLaSemaine = null, feuilleDuPatron = null,
+  donnees, contenu: contenuEcrit, cadre, avecPresse = false, anciens = { matchs: [], bars: [] }, images = false, afficheDuBar = null, afficheDeLaSemaine = null, feuilleDuPatron = null,
   placesDe = () => null,
 }) => {
   const { maintenant } = donnees;
+  const contenu = { ...contenuEcrit, textes: promesseDuMoment(contenuEcrit, donnees) };
   const { textes, marque, villes: guides } = contenu;
   const enCoursOuAVenir = (m) => m.debut + DUREE_MATCH_MS > maintenant;
   const pages = [];

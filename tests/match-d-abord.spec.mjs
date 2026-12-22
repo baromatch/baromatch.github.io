@@ -170,7 +170,7 @@ for (const { nom, chemin, quand, verite = 'Pas encore de bar pour ce match.', st
       const ou = `${nom}, ${width} × ${height}`;
       // Les mots, une fois chacun, dans l’ordre.
       expect(vu.quand, ou).toBe(quand);
-      expect(vu.phrase, ou).toBe('À Paris, l’appli Baromatch te trouve un bar qui passe ton match et t’y garde une place.');
+      expect(vu.phrase, ou).toBe('À Paris, Baromatch te trouvera un bar qui passe ton match et t’y gardera une place.');
       expect(vu.verite, ou).toBe(verite);
       expect(vu.etat, ou).toBe('On t’écrit quand l’appli ouvre dans ta ville. Gratuite, en test sur iPhone et Android.');
       expect(vu.bouton, ou).toMatchObject({ texte: 'Me prévenir', ambres: 1 });

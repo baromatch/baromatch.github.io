@@ -43,6 +43,8 @@ body.carton { background: var(--nuit); }
 /* Un titre à la largeur (ajuster.mjs) */
 .titre { container-type: inline-size; }
 .titre__h { margin: 14px 0 0; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.8; }
+/* Un grand titre posé sur la nuit ou sur le bois est éclairé par la même lampe que les objets : la crème de « Ici. » */
+:is(.titre__h, .nappe__titre) { color: #EBE1CD; }
 .titre__h > span { display: block; }
 .aj { --v: calc(var(--u) + 1); letter-spacing: -0.015em; font-size: clamp(min(2.25rem, 8rem / var(--v)), 100cqi / (var(--u) + var(--d)), var(--haut, 100cqi)); }
 .u0{--u:0} .u1{--u:1} .u2{--u:2} .u3{--u:3} .u4{--u:4} .u5{--u:5} .u6{--u:6} .u7{--u:7} .u8{--u:8} .u9{--u:9} .u10{--u:10} .u11{--u:11} .u12{--u:12} .u13{--u:13} .u14{--u:14} .u15{--u:15} .u16{--u:16} .u17{--u:17} .u18{--u:18} .u19{--u:19}

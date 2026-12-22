@@ -144,31 +144,34 @@ for (const [nom, chemin] of [['en français', FR], ['en anglais', EN]]) {
   });
 
   test.describe(`les boutons pleins, ${nom}`, () => {
-    test('un seul bouton plein ambre sur la page, « Proposer mon bar » du premier écran ; l’envoi est de nuit sur le papier, le bandeau de papier sur la nuit, du rayon de la capsule', async ({ page }) => {
+    test('l’ambre plein n’est qu’à « Proposer mon bar », un seul à la fois dans l’écran : celui du premier écran, puis celui du bandeau ; l’envoi est de nuit sur le papier, du rayon de la capsule', async ({ page }) => {
       await ouvrir(page, chemin, 390, 844);
+      const pleins = () => page.evaluate((ambre) => {
+        const tous = [...document.querySelectorAll('a, button, input, [role=button]')].filter((e) => !e.closest('.pied, .lien-evitement') && getComputedStyle(e).backgroundColor === ambre && e.checkVisibility({ visibilityProperty: true }));
+        const nom = (e) => `${e.tagName.toLowerCase()}.${e.className}`;
+        return { page: tous.map(nom), ecran: tous.filter((e) => { const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; }).map(nom) };
+      }, AMBRE);
+      expect(await pleins()).toEqual({ page: ['a.capsule'], ecran: ['a.capsule'] });
       // Le bandeau n’est dans la page qu’une fois la salle et le bouton partis : on y descend, puis on lit tout.
       await page.evaluate(() => document.querySelector('.conditions').scrollIntoView());
       await expect(page.locator('.bandeau')).toHaveClass(/est-la/);
-      const lu = await page.evaluate((ambre) => {
-        const dedans = (e) => e.closest('.pied, .lien-evitement');
-        const pleins = [...document.querySelectorAll('a, button, input, [role=button]')].filter((e) => !dedans(e) && getComputedStyle(e).backgroundColor === ambre)
-          .map((e) => `${e.tagName.toLowerCase()}.${e.className}`);
+      expect(await pleins()).toEqual({ page: ['a.bandeau__action', 'a.capsule'], ecran: ['a.bandeau__action'] });
+      const lu = await page.evaluate(() => {
         const s = (selecteur) => { const e = document.querySelector(selecteur); const c = getComputedStyle(e); const r = e.getBoundingClientRect(); return { fond: c.backgroundColor, texte: c.color, rayon: c.borderTopLeftRadius, hauteur: Math.round(r.height) }; };
-        return { pleins, capsule: s('.ouverture-bars .actions .capsule'), envoi: s('#demande-envoyer'), bandeau: s('.bandeau__action') };
-      }, AMBRE);
-      expect(lu.pleins).toEqual(['a.capsule']);
+        return { capsule: s('.ouverture-bars .actions .capsule'), envoi: s('#demande-envoyer'), bandeau: s('.bandeau__action') };
+      });
       expect(lu.capsule.fond).toBe(AMBRE);
-      for (const [bouton, fond, texte] of [[lu.envoi, NUIT, BLANC], [lu.bandeau, PAPIER, NUIT]]) {
+      for (const [bouton, fond, texte, contraste] of [[lu.envoi, NUIT, BLANC, 15], [lu.bandeau, AMBRE, NUIT, 10]]) {
         expect(bouton.fond).toBe(fond);
         expect(bouton.texte).toBe(texte);
-        expect(rapport(lireCouleur(texte), lireCouleur(fond))).toBeGreaterThan(15);
+        expect(rapport(lireCouleur(texte), lireCouleur(fond))).toBeGreaterThan(contraste);
         expect(bouton.rayon).toBe(lu.capsule.rayon);
         expect(bouton.hauteur, 'au moins 44 px').toBeGreaterThanOrEqual(44);
       }
       expect(lu.envoi.hauteur, 'l’envoi a la hauteur de la capsule').toBe(lu.capsule.hauteur);
     });
 
-    test('survolés, l’envoi reste de nuit (#23252F, le texte blanc), le bandeau de papier (blanc, le texte de nuit), à 4,5:1 au moins ; l’ambre ne revient pas', async ({ page }) => {
+    test('survolés, l’envoi reste de nuit (#23252F, le texte blanc), le bandeau ambre (#FFC163, comme « Proposer mon bar » du premier écran, le texte de nuit), à 4,5:1 au moins', async ({ page }) => {
       await ouvrir(page, chemin, 1280, 900);
       const lire = (selecteur) => page.locator(selecteur).evaluate((e) => ({ survole: e.matches(':hover'), fond: getComputedStyle(e).backgroundColor, texte: getComputedStyle(e).color }));
       // Le bandeau (en haut à l’ordinateur) : il paraît quand la salle et le bouton de la page sont partis.
@@ -176,13 +179,13 @@ for (const [nom, chemin] of [['en français', FR], ['en anglais', EN]]) {
       await page.evaluate(() => window.scrollBy(0, 500));
       await expect(page.locator('.bandeau')).toHaveClass(/est-la/);
       await page.locator('.bandeau__action').hover();
-      await expect.poll(async () => (await lire('.bandeau__action')).fond).toBe('rgb(255, 255, 255)');
+      await expect.poll(async () => (await lire('.bandeau__action')).fond).toBe('rgb(255, 193, 99)');
       const bandeau = await lire('.bandeau__action');
       await page.locator('#demande-envoyer').scrollIntoViewIfNeeded();
       await page.locator('#demande-envoyer').hover();
       await expect.poll(async () => (await lire('#demande-envoyer')).fond).toBe('rgb(35, 37, 47)');
       const envoi = await lire('#demande-envoyer');
-      for (const [lu, fond, texte] of [[bandeau, 'rgb(255, 255, 255)', NUIT], [envoi, 'rgb(35, 37, 47)', BLANC]]) {
+      for (const [lu, fond, texte] of [[bandeau, 'rgb(255, 193, 99)', NUIT], [envoi, 'rgb(35, 37, 47)', BLANC]]) {
         expect(lu.survole).toBe(true);
         expect(lu.fond).toBe(fond);
         expect(lu.texte).toBe(texte);

@@ -222,13 +222,13 @@ test.describe('la nuit et le papier', () => {
       }
       return { fonds, textes };
     }, AMBRE);
-    // « Proposer mon bar » (en haut), seul : « Envoyer ma demande » est de nuit, le bouton du bandeau de papier.
+    // « Proposer mon bar » (en haut), seul : « Envoyer ma demande » est de nuit, et le bouton du bandeau, ambre aussi, n’est dans la
+    // page qu’une fois celui-ci parti de l’écran (tests/pour-les-bars-objet.spec.mjs).
     expect(lu.fonds).toEqual(['a.capsule']);
     expect(lu.textes).toEqual([]);
   });
 
-  // « Proposer mon bar », survolé, dans la page (ambre, #FFC163 au survol, le texte de nuit) et dans le bandeau (de papier, blanc au
-  // survol). Le texte contre le fond du bouton survolé, lu dans le style et vérifié peint : le pixel du bord intérieur du bouton
+  // « Proposer mon bar », survolé, dans la page et dans le bandeau (ambre, #FFC163 au survol, le texte de nuit). Le texte contre le fond du bouton survolé, lu dans le style et vérifié peint : le pixel du bord intérieur du bouton
   // est bien ce fond.
   test('« Proposer mon bar » survolé reste lisible : 4,5:1 au moins sur le fond du bouton survolé, dans la page et dans le bandeau', async ({ page }) => {
     await ouvrir(page, 1280);

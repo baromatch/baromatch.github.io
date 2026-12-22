@@ -8,12 +8,10 @@
    pas, ou répond ce que la page ne sait pas corriger, elle propose d’envoyer la même demande depuis la messagerie du
    visiteur, déjà écrite (lireReponse et refus, cas par cas).
 
-   Ce que la page ne fait jamais : écrire à un autre service que le serveur Baromatch ; garder quoi que ce soit
-   hors de cet onglet (le brouillon est dans sessionStorage, effacé quand la demande part d’ici ou quand l’onglet
-   se ferme ; après un envoi, l’adresse et le nom du bar de la demande partie y restent 10 minutes, rien d’autre) ;
-   réessayer d’elle-même plus d’une fois de suite (un seul nouvel essai, 2 s après l’échec de la première
-   tentative). Seule exception voulue : hors ligne, la demande repart quand le réseau revient, avec, à son tour, un
-   seul nouvel essai.
+   Ce que la page ne fait jamais : écrire à un autre service ; garder quoi que ce soit hors de cet onglet (le brouillon, dans
+   sessionStorage, est effacé quand la demande part ou que l’onglet se ferme ; l’adresse et le nom du bar de la demande partie y
+   restent 10 minutes, rien d’autre) ; réessayer d’elle-même plus d’une fois (2 s après l’échec), sauf hors ligne : la demande
+   repart quand le réseau revient, avec, à son tour, un seul nouvel essai.
 
    Pour lire ce script : le formulaire n’a qu’un état à la fois (`etat`), que seul `rendre` affiche ; le libellé d’un bouton est
    dans son élément [data-libelle] ; pour-les-bars-amorce.js garde la place du formulaire (data-attente), ce script la lui rend.
@@ -136,9 +134,8 @@
     }
   };
 
-  // La page en anglais (/en/for-bars/) a la même page, le même formulaire, le même serveur : seuls les mots changent. Elle
-  // les porte dans un bloc JSON de sa page (#textes-en), de la forme de TEXTES ; sans lui, ou illisible, les mots
-  // français restent (tests/for-bars-en.spec.mjs : même clés, mêmes limites).
+  // En anglais (/en/for-bars/), seuls les mots changent : un bloc JSON de la page (#textes-en), de la forme de TEXTES ; sans lui,
+  // ou illisible, les mots français restent (tests/for-bars-en.spec.mjs : mêmes clés, mêmes limites).
   var textesEn = document.getElementById("textes-en");
   if (textesEn) {
     try { TEXTES = JSON.parse(textesEn.textContent); } catch (e) { /* les mots français restent */ }
@@ -252,9 +249,9 @@
     return p;
   }
 
-  // Une boîte .message dans une zone annoncée qui existe vide dès le HTML. Jamais d’innerHTML : tout est texte.
-  // `message` : { zone, icone, contenu: { titre, texte }, erreur, action: { icone, texte, quand } } ; `bloque` dit que
-  // la page ne peut plus envoyer elle-même. Rend le bouton d’action, s’il y en a un.
+  // Une boîte .message dans une zone annoncée, vide dès le HTML. Jamais d’innerHTML.
+  // `message` : { zone, icone, contenu: { titre, texte }, erreur, action: { icone, texte, quand } } ; `bloque` : la page ne peut
+  // plus envoyer elle-même. Rend le bouton d’action, s’il y en a un.
   function dire(message, bloque) {
     var boite = document.createElement("div");
     boite.className = "message" + (message.erreur ? " message--erreur" : "") + (bloque ? " message--bloque" : "");
@@ -281,9 +278,8 @@
   }
 
   // ---------- L’horloge du formulaire ----------
-  // Le temps de remplissage envoyé au serveur est mesuré ici, sur l’horloge de la page (performance.now(), monotone ;
-  // à défaut Date) : l’heure du serveur n’y entre jamais. Mais cette horloge peut s’arrêter quand l’appareil dort
-  // (selon la plateforme) : pour la seule règle des 24 h, l’heure de l’appareil compte aussi, si elle a avancé.
+  // Le temps de remplissage envoyé au serveur est mesuré sur l’horloge de la page (performance.now(), monotone ; à défaut Date).
+  // Elle peut s’arrêter quand l’appareil dort : pour la règle des 24 h, l’heure de l’appareil compte aussi, si elle a avancé.
 
   var horloge = window.performance && typeof window.performance.now === "function" ? window.performance : Date;
   var affiche = 0;
@@ -339,22 +335,44 @@
     return rempli;
   }
 
-  // ---------- L’enseigne ----------
-  // Le nom du bar s’imprime sur l’enseigne à mesure qu’il est tapé (un long nom rétrécit), et la salle s’allume ; un champ vide
-  // l’éteint. Du texte seulement, rien n’est gardé ni envoyé. Après l’envoi, l’enseigne garde son nom.
+  // ---------- Les deux enseignes ----------
+  // Le nom du bar s’imprime sur l’enseigne à mesure qu’il est tapé (un long nom rétrécit) : en haut de la page, où un nom vide
+  // rend « Ton bar », et au-dessus du formulaire, où la salle s’allume. Du texte seulement. Après l’envoi, il reste.
   var enseigne = document.getElementById("enseigne");
+  var facade = document.getElementById("facade");
+  var tonBar = facade.textContent;
+  var haut = document.getElementById("nom-du-bar");
+  function ecrire(ou, nom) {
+    ou.textContent = nom;
+    ou.setAttribute("font-size", 112);
+    ou.setAttribute("font-size", Math.min(112, 112 * 920 / (ou.getComputedTextLength() || 1)));
+  }
   function imprimer() {
     var nom = pointsDe(valeurDe(premierChamp)).slice(0, 36).map(texteDe).join("");
-    enseigne.textContent = nom;
-    enseigne.setAttribute("font-size", 112);
-    enseigne.setAttribute("font-size", Math.min(112, 112 * 920 / (enseigne.getComputedTextLength() || 1)));
+    ecrire(facade, nom || tonBar);
+    ecrire(enseigne, nom);
     enseigne.closest("div").classList.toggle("est-allumee", nom !== "");
+    if (document.activeElement !== haut) haut.value = premierChamp.champ.value;
   }
+  // Le champ du haut est hors du formulaire : il remplit son premier champ, sans rien garder ni envoyer. Entrée vaut le bouton.
+  function depuisLeHaut() {
+    premierChamp.champ.value = haut.value;
+    imprimer();
+  }
+  haut.addEventListener("input", depuisLeHaut);
+  haut.addEventListener("keydown", function (event) {
+    if (event.key === "Enter") document.querySelector(".capsule").click();
+  });
+  // Le clavier du téléphone ouvert, l’enseigne reste sous les yeux.
+  haut.addEventListener("focus", function () {
+    setTimeout(function () {
+      if (facade.getBoundingClientRect().top < (window.visualViewport || {}).offsetTop) facade.closest("div").scrollIntoView();
+    }, 400);
+  });
 
   // ---------- La dernière demande partie, gardée dans l’onglet ----------
-  // Pour qu’une correction ne parte pas d’ici quand le serveur ne la garderait pas (correctionPerdue), même après un
-  // rechargement : l’adresse et le nom du bar de la dernière demande partie, en minuscules, et son heure (celle de
-  // l’appareil, la seule qui survit à un rechargement). Rien d’autre de la demande ; effacé 10 minutes après, et quand
+  // Pour qu’une correction que le serveur ne garderait pas ne parte pas d’ici (correctionPerdue), même après un rechargement :
+  // l’adresse et le nom du bar, en minuscules, et l’heure de l’appareil, rien d’autre ; effacé 10 minutes après, et quand
   // l’onglet se ferme. Sans stockage, la page s’en souvient jusqu’au rechargement.
 
   function garderPartie(partie) {
@@ -385,9 +403,8 @@
 
   // ---------- Vérifier ----------
 
-  // Les caractères de mise en forme invisibles (catégorie Unicode Cf, Unicode 16 : trait d’union conditionnel,
-  // espaces sans largeur, marques de sens d’écriture, U+FEFF, étiquettes…), que le serveur refuse : [premier,
-  // dernier]. Les scripts du site sont en ES5, sans \p{Cf} : la liste est écrite.
+  // Les caractères de mise en forme invisibles (catégorie Cf d’Unicode 16 : espaces sans largeur, marques de sens d’écriture…),
+  // que le serveur refuse : [premier, dernier]. Les scripts du site sont en ES5, sans \p{Cf} : la liste est écrite.
   var FORMAT = [[0xAD, 0xAD], [0x600, 0x605], [0x61C, 0x61C], [0x6DD, 0x6DD], [0x70F, 0x70F], [0x890, 0x891],
     [0x8E2, 0x8E2], [0x180E, 0x180E], [0x200B, 0x200F], [0x202A, 0x202E], [0x2060, 0x2064], [0x2066, 0x206F],
     [0xFEFF, 0xFEFF], [0xFFF9, 0xFFFB], [0x110BD, 0x110BD], [0x110CD, 0x110CD], [0x13430, 0x1343F],
@@ -444,9 +461,8 @@
   }
 
   // Ce que le serveur refuse et qu’on ne voit pas : un caractère de contrôle (une tabulation collée…) devient une espace, une
-  // moitié d’émoji perdue « � », un séparateur de ligne un retour à la ligne dans le message et une espace ailleurs, un
-  // caractère de mise en forme invisible disparaît. Ce qui se voit reste, même refusé : resteRefuse le trouve, et la page le
-  // dit sous le champ.
+  // moitié d’émoji « � », un séparateur de ligne un retour à la ligne dans le message et une espace ailleurs, un caractère de
+  // mise en forme invisible disparaît. Ce qui se voit reste, même refusé : resteRefuse le trouve, la page le dit sous le champ.
   function nettoyer(texte) {
     var points = pointsDe(texte);
     var propre = "";
@@ -727,9 +743,8 @@
     // « Envoi… » est aussi écrit, caché, dans la zone de statut : un lecteur d’écran entend l’attente.
     if (vue.occupe && !message) statut.appendChild(paragraphe("visuellement-cache", TEXTES.envoi));
 
-    // Un refus ou un échec (la page périmée, hors ligne, l’étape de l’e-mail, une information refusée, trop d’envois) se
-    // montre par son haut : avec le texte agrandi, le focus seul le laissait commencer au-dessus de l’écran. La zone
-    // défile d’abord, puis le focus va où il doit, sans faire défiler à son tour.
+    // Un refus ou un échec se montre par son haut : avec le texte agrandi, le focus seul le laissait commencer au-dessus de
+    // l’écran. La zone défile d’abord, puis le focus va où il doit, sans faire défiler à son tour.
     var montrer = !note && message && MONTRER_LE_MESSAGE[etat];
     if (montrer && message.zone.scrollIntoView) message.zone.scrollIntoView({ block: "start" });
     garderLeFocus(focusAvant, vue, action, montrer);
@@ -737,9 +752,9 @@
 
   var MONTRER_LE_MESSAGE = { "attente-reseau": true, courriel: true, invalide: true, limite: true, expire: true };
 
-  // Le focus ne tombe jamais sur la page : si l’élément qui l’a s’efface, il passe à ce qui le remplace (le lien qui ouvre la
-  // messagerie quand il mène, sinon l’action du message, sinon le bouton d’envoi) ; de même sans focus (un navigateur qui ne
-  // le donne pas au bouton cliqué). Un focus ailleurs (un champ, Entrée tapée dedans) reste où il est.
+  // Le focus ne tombe jamais sur la page : si l’élément qui l’a s’efface, ou sans focus (un navigateur qui ne le donne pas au
+  // bouton cliqué), il passe à ce qui le remplace : le lien de la messagerie quand il mène, sinon l’action du message, sinon le
+  // bouton d’envoi. Un focus ailleurs (un champ, Entrée tapée dedans) reste où il est.
   function garderLeFocus(avant, vue, action, montrer) {
     if (etat === "envoye") return;
     var options = montrer ? { preventScroll: true } : undefined;
@@ -773,11 +788,10 @@
     apresRemplissageMin(function () { essayer(demande, 1); });
   }
 
-  // La règle que la page annonce (TEXTES.correction) : une telle correction part par l’e-mail. La page compare
-  // l’adresse et le nom du bar en minuscules, pendant REJEU_MS. Le délai se compte depuis la réponse, venue après
-  // l’arrivée de la première au serveur, donc jamais plus court que le sien : sur l’horloge de la page dans le même
-  // chargement, sur l’heure de l’appareil après un rechargement (une heure qui recule le prolonge). La même demande,
-  // sans rien de changé, peut repartir d’ici dans le même chargement : le serveur a déjà la première.
+  // La règle que la page annonce (TEXTES.correction) : une telle correction part par l’e-mail. La page compare l’adresse et le nom
+  // du bar en minuscules, pendant REJEU_MS comptés depuis la réponse (jamais plus court que le délai du serveur) : sur l’horloge
+  // de la page, ou sur l’heure de l’appareil après un rechargement (une heure qui recule le prolonge). La même demande, sans rien
+  // de changé, peut repartir d’ici dans le même chargement : le serveur a déjà la première.
   function correctionPerdue(demande) {
     var partie = derniereReussite;
     if (!partie) return false;
@@ -875,9 +889,8 @@
   function refus(raison) {
     if (raison === "CONSENTEMENT_REQUIS") return consentementRefuse();
     if (raison === "FORMULAIRE_EXPIRE") return aller("expire");
-    // REQUETE_INVALIDE (ou une raison inconnue) : le serveur ne dit pas quel champ, et la page, qui vérifie déjà ce
-    // qu’il vérifiait quand elle a été écrite, ne peut pas le savoir ; elle ne répète rien de ce qui est tapé. Le
-    // même bouton échouerait encore : il s’efface, et la messagerie prend la main.
+    // REQUETE_INVALIDE (ou une raison inconnue) : le serveur ne dit pas quel champ, et la page ne peut pas le savoir. Le même
+    // bouton échouerait encore : il s’efface, et la messagerie prend la main.
     aller("invalide");
   }
 
@@ -936,10 +949,8 @@
   form.addEventListener("input", surSaisie);
   form.addEventListener("change", surSaisie);
 
-  // Hors ligne au moment d’envoyer : la demande part une fois, quand le réseau revient. Pendant un envoi (ou
-  // l’attente de son nouvel essai), le retour du réseau ne lance rien de plus. Si un champ a changé entre-temps et
-  // ne passe plus, la page n’ouvre pas d’elle-même le résumé et ne déplace pas le focus : elle dit seulement que la
-  // demande attend le bouton.
+  // Hors ligne au moment d’envoyer : la demande part une fois, quand le réseau revient. Pendant un envoi, ce retour ne lance rien
+  // de plus. Si un champ a changé et ne passe plus, ni résumé ni focus déplacé : la page dit que la demande attend le bouton.
   window.addEventListener("online", function () {
     if (etat !== "attente-reseau") return;
     var pret = verifies.every(function (c) { return !erreurDe(c); });
@@ -953,10 +964,9 @@
     courrielTexte.setSelectionRange(0, courrielTexte.value.length);
   }
 
-  // Après « Ouvrir ma messagerie » : une ligne calme, seule, dans la zone de statut. Là où la page ne peut plus
-  // envoyer (l’étape de l’e-mail, un REQUETE_INVALIDE), elle reste à l’étape de l’e-mail ; ailleurs (hors ligne,
-  // après un 429), le bouton d’envoi reste, en second, et la demande ne repart plus d’elle-même au retour du réseau :
-  // elle part par le mail. Le brouillon reste dans l’onglet jusqu’à ce qu’il se ferme (confidentialite.html#bars).
+  // Après « Ouvrir ma messagerie » : une ligne calme dans la zone de statut. Là où la page ne peut plus envoyer, elle reste à
+  // l’étape de l’e-mail ; ailleurs (hors ligne, après un 429), le bouton d’envoi reste, en second, et la demande ne repart plus
+  // d’elle-même au retour du réseau. Le brouillon reste dans l’onglet jusqu’à ce qu’il se ferme (confidentialite.html#bars).
   courrielLien.addEventListener("click", function () {
     if (ENVOI_PERMIS[etat]) return aller("messagerie");
     aller("courriel", { icone: "courriel", contenu: messagerieOuverte() });
@@ -998,7 +1008,12 @@
   accord.checked = false;
   piege.value = "";
   derniereReussite = lirePartie();
+  var dejaTape = haut.value;
   aller("repos", remettre(lireBrouillon()) ? { icone: "brouillon", contenu: TEXTES.brouillon } : null);
+  if (dejaTape) {
+    haut.value = dejaTape;
+    depuisLeHaut();
+  }
   // pour-les-bars-amorce.js lui a gardé sa place, invisible : il apparaît là, sans rien pousser (sauf si l’amorce avait
   // rendu la place parce que ce script tardait). Le chemin e-mail de secours s’efface.
   form.removeAttribute("data-attente");

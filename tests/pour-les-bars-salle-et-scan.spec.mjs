@@ -48,7 +48,8 @@ test.describe('« Scanner un pass » ne jette pas la page', () => {
     });
   }
 
-  // Au téléphone, l’image de la porte est à côté de ses mots : le bouton et l’écran qu’il change sont ensemble sous les yeux.
+  // Au téléphone, l’écran de la porte a presque la largeur de la page (il faisait 162 px, ses mots 5 px : 22 décembre 2026) et son
+  // bouton est juste dessous : les deux sont ensemble sous les yeux.
   for (const [largeur, hauteur] of [[390, 844], [390, 664], [360, 640]]) {
     test(`au téléphone, à ${largeur} × ${hauteur} : l’image de la porte et son bouton tiennent ensemble dans l’écran ; cliquer change l’image sans bouger la page`, async ({ page }) => {
       await ouvrir(page, chemin, largeur, hauteur);
@@ -58,7 +59,11 @@ test.describe('« Scanner un pass » ne jette pas la page', () => {
       const bouton = await page.locator('.outil__bouton').first().boundingBox();
       expect(cadre.y, 'l’image de la porte est à l’écran').toBeGreaterThanOrEqual(0);
       expect(bouton.y + bouton.height, 'le bouton est à l’écran').toBeLessThanOrEqual(hauteur);
-      expect(bouton.y, 'le bouton est à la hauteur de l’image').toBeLessThan(cadre.y + cadre.height);
+      expect(cadre.width, 'l’écran de la porte se lit').toBeGreaterThanOrEqual(284);
+      const dessous = bouton.y - (cadre.y + cadre.height);
+      expect(dessous, 'le bouton est sous l’image, sans la toucher').toBeGreaterThanOrEqual(8);
+      expect(dessous, 'le bouton est juste sous l’image').toBeLessThanOrEqual(28);
+      expect(Math.abs(bouton.x + bouton.width / 2 - cadre.x - cadre.width / 2), 'le bouton est au milieu de l’image').toBeLessThanOrEqual(1);
       const avant = await page.evaluate(() => Math.round(scrollY));
       const c = await centreDuBouton(page);
       await page.mouse.click(c.x, c.y);
@@ -67,7 +72,7 @@ test.describe('« Scanner un pass » ne jette pas la page', () => {
       const apres = await page.evaluate(() => Math.round(scrollY));
       expect(Math.abs(apres - avant), `la page a bougé de ${apres - avant} px au clic`).toBeLessThanOrEqual(2);
       const vue = await page.locator('.outil__cadre--porte .outil__apres').boundingBox();
-      expect(Math.min(vue.y + vue.height, hauteur) - Math.max(vue.y, 0), '« C’est bon » est dans l’écran, sur au moins 200 px').toBeGreaterThanOrEqual(200);
+      expect(Math.min(vue.y + vue.height, hauteur) - Math.max(vue.y, 0), '« C’est bon » est dans l’écran, sur au moins 400 px').toBeGreaterThanOrEqual(400);
     });
   }
 
@@ -82,7 +87,9 @@ test.describe('« Scanner un pass » ne jette pas la page', () => {
         const ou = `${id}, ${largeur} px : ${JSON.stringify([case_, bouton])}`;
         expect(case_.hauteur, ou).toBeGreaterThanOrEqual(44);
         expect(case_.hauteur, ou).toBeLessThanOrEqual(56);
-        expect(Math.abs(case_.gauche - bouton.gauche), ou).toBeLessThanOrEqual(1);
+        // Au téléphone, l’une et l’autre sont au milieu ; ailleurs, elles partent du même bord.
+        const milieu = (e) => e.gauche + e.largeur / 2;
+        expect(largeur < 600 ? Math.abs(milieu(case_) - milieu(bouton)) : Math.abs(case_.gauche - bouton.gauche), ou).toBeLessThanOrEqual(1);
         expect(Math.abs(case_.bas - bouton.bas), ou).toBeLessThanOrEqual(1);
         expect(Math.abs(case_.largeur - bouton.largeur), ou).toBeLessThanOrEqual(40);
         await page.evaluate((i) => {

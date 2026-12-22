@@ -575,8 +575,12 @@ test.describe('ce qu’un patron pressé lit sans chercher', () => {
       'Rien sans ton accord. Sur ce site, ton bar n’apparaît qu’avec ton accord écrit.',
       'Aucun bar ne paie pour passer devant un autre. Sur ce site, les bars sont rangés par ville, par arrondissement, puis par nom. Comment on choisit les bars',
     ]);
-    // Ce que le patron ne voit jamais : à la porte, et dans la question sur les données.
-    await expect(page.locator('#outils .outil--porte .outil__mots p').first()).toHaveText('Le fan montre son pass, tu le vises, c’est validé. Tu vois un pseudo et un nombre de personnes, jamais un e-mail.');
+    // À la porte, les deux façons d’entrer (22 décembre 2026) ; puis ce que le patron ne voit jamais, là et dans la question sur
+    // les données.
+    await expect(page.locator('#outils .outil--porte .outil__mots p')).toHaveText([
+      'Deux façons d’entrer : le fan scanne le QR de ton bar, ou tu vises son pass.',
+      'Tu vois un pseudo et un nombre de personnes, jamais un e-mail.',
+    ]);
     await expect(page.locator('.questions details', { hasText: 'Que deviennent les données' }).locator('p')).toContainText('tu ne vois jamais leur e-mail, et ton Historique ne garde que des totaux.');
     // La description ne promet pas ce que le produit ne fait pas encore : aucun bar n’apprend « qui a réservé » ; à la porte, un pseudo et un nombre.
     for (const balise of ['meta[name="description"]', 'meta[property="og:description"]']) {

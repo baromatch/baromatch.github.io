@@ -64,10 +64,11 @@ const NUIT = '.pied, .attente__piege';
 // Ce que la mesure des couleurs de fond empilées ne sait pas lire, parce que son fond est une image (le bois de la table, une photo
 // de carton, l’encre d’une affiche) : c’est la mesure au pixel qui le juge, sur ce que le navigateur peint.
 const SUR_UNE_IMAGE = '.entete, .scene, .nappe, .galet, .belle, .affiche-zone > :not(:has(.affiche), .affiche), svg';
-// Chaque ligne de texte à 4,5:1 au moins. Une exception, écrite dans la norme (WCAG 1.4.3) : un grand texte tient 3:1. Elle ne vaut
-// ici que pour les deux noms imprimés sur l’affiche d’un match, à l’encre des deux clubs (24 px au moins) ; pour tous les clubs,
-// tests/deux-encres.spec.mjs garantit ces 3:1. Partout ailleurs, un grand texte tient 4,5:1 comme les petits.
-const SEUIL = (ligne) => (ligne.affiche && ligne.taille >= 24 ? 3 : 4.5);
+// Chaque ligne de texte à 4,5:1 au moins. Une exception, écrite dans la norme (WCAG 1.4.3) : un grand texte tient 3:1. La norme appelle
+// grand un texte de 24 px, ou de 18,66 px en gras (la même règle dans tests/outils/textes-peints.mjs). Elle ne vaut ici que pour les
+// deux noms imprimés sur l’affiche d’un match, à l’encre des deux clubs (en 800 ; 23 px sur le mur d’une compétition, au téléphone) ;
+// pour tous les clubs, tests/deux-encres.spec.mjs garantit ces 3:1. Partout ailleurs, un grand texte tient 4,5:1 comme les petits.
+const SEUIL = (ligne) => (ligne.affiche && (ligne.taille >= 24 || (ligne.taille >= 18.66 && ligne.graisse >= 700)) ? 3 : 4.5);
 
 const NUIT_RGB = 'rgb(10, 11, 16)';
 const CREME = 'rgb(250, 247, 241)';

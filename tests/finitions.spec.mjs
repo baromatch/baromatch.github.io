@@ -45,11 +45,12 @@ test('« Une offre du bar dans l’appli » : un texte discret, sans fond ni cad
   }
 });
 
-// Les listes de matchs (la semaine, « Ce soir », une ville, une page de match, un club, une compétition, les pages en anglais) :
+// Les listes de matchs (la semaine, « Ce soir », une ville, une page de match, un club, les pages en anglais ; une compétition a son mur
+// d’affiches, au test d’après) :
 // un lien de 44 px au moins, le nom du match seul sur sa ligne ; dessous, l’heure, la compétition ou les bars, sans « · » en tête.
 // Une ligne commence par une capitale ou un chiffre, partout. Sur une page mise en scène, la ligne entière est le lien ; sur
 // « Ce soir », quand un bar montre le match, son nom est le titre de ses bars (.regarder-soir__match).
-const LISTES = ['/ce-soir/', '/matchs/', '/regarder-le-match/paris/', '/regarder-le-match/lyon/', MATCH, '/matchs/club/psg/', '/matchs/competition/ligue-1/', '/en/', '/en/matches/psg-barca-2026-10-24/'];
+const LISTES = ['/ce-soir/', '/matchs/', '/regarder-le-match/paris/', '/regarder-le-match/lyon/', MATCH, '/matchs/club/psg/', '/en/', '/en/matches/psg-barca-2026-10-24/'];
 
 test('les listes de matchs à 360 px : le match sur sa ligne (44 px), les détails dessous, sans « · » en tête', async ({ page: onglet }) => {
   await onglet.setViewportSize({ width: 360, height: 800 });
@@ -78,6 +79,42 @@ test('les listes de matchs à 360 px : le match sur sa ligne (44 px), les détai
       expect(l.infos, `${chemin} : ${l.texte}`).toMatch(/^[\p{Lu}\d]/u);
       expect(l.dessous, `${chemin} : ${l.texte}`).toBe(true);
     }
+  }
+});
+
+// Une compétition : ses matchs à venir sont un mur d’affiches, jour par jour (22 décembre 2026). La même promesse que dans une liste :
+// toute l’affiche est le lien (44 px au moins), le match s’y lit et l’heure se dit ; dessous, le nombre de bars qui l’annoncent, sans
+// « · » en tête, ou rien. Un match qui n’a pas encore de page a son affiche, sans lien.
+test('une compétition à 360 px : le mur d’affiches, chacune un lien de 44 px au moins, et dessous le nombre de bars ou rien', async ({ page: onglet }) => {
+  await onglet.setViewportSize({ width: 360, height: 800 });
+  await onglet.goto(`${serveur.adresse}/matchs/competition/ligue-1/`);
+  const mur = await onglet.locator('.affiches > li').evaluateAll((liste) => liste.map((ligne) => {
+    const dire = (n) => (n ? n.textContent.replace(/\s+/g, ' ').trim() : '');
+    const lien = ligne.querySelector('a');
+    const affiche = ligne.querySelector('.belle').getBoundingClientRect();
+    const dessous = ligne.querySelector('small');
+    const r = ligne.querySelector('.affiches__match').getBoundingClientRect();
+    return {
+      dit: [dire(ligne.querySelector('time')), dire(ligne.querySelector('.belle__noms')), lien?.getAttribute('href') ?? 'pas de page', dire(dessous)],
+      touche: Math.min(r.width, r.height),
+      // L’affiche est un peu penchée : ses coins dépassent de son lien de quelques pixels.
+      couvre: r.left <= affiche.left + 4 && r.right >= affiche.right - 4 && r.top <= affiche.top + 4 && r.bottom >= affiche.bottom - 4,
+      dessous: !dessous || dessous.getBoundingClientRect().top >= affiche.bottom - 1,
+    };
+  }));
+  expect(mur.map((m) => m.dit)).toEqual([
+    ['20:45', 'Brest – Nice', '/matchs/brest-nice-2026-10-23/', '1 bar'],
+    ['14:00', 'Le Havre – Auxerre', '/matchs/le-havre-auxerre-2026-10-25/', '1 bar'],
+    ['20:45', 'PSG – OL', '/matchs/psg-ol-2026-10-25/', '2 bars'],
+    ['20:00', 'Lille – Lens', '/matchs/lille-lens-2026-10-26/', ''],
+    ['20:00', 'OM – Nice', '/matchs/om-nice-2026-10-28/', ''],
+    ['19:00', 'Le Havre – PSG', '/matchs/le-havre-psg-2026-10-30/', '1 bar'],
+    ['heure à confirmer', 'OL – Angers', '/matchs/ol-angers-2026-10-31/', ''],
+    ['21:00', 'PSG – OM', 'pas de page', ''],
+  ]);
+  for (const m of mur) {
+    expect(m.touche, m.dit[1]).toBeGreaterThanOrEqual(44);
+    expect([m.couvre, m.dessous], m.dit[1]).toEqual([true, true]);
   }
 });
 

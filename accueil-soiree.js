@@ -53,39 +53,65 @@ if (place) {
   const mot = $('[data-tenir-mot]', place);
   const dit = $('[data-tenir-dit]', place);
   const suite = $('[data-suite]', place);
+  const pass = $('.appli', place);
+  // Au téléphone, ta pièce ambre monte au milieu de la plus grande place libre, au-dessus ou au-dessous du bouton, jamais sous la
+  // bande de l’étiquette : la ville descend (ou monte) d’autant.
+  const halo = $('.toi--halo', soiree);
+  const large = matchMedia('(min-width: 900px) and (min-aspect-ratio: 1/1)');
+  const bande = () => $('.soiree__exemple', soiree).getBoundingClientRect().bottom;
+  const viser = () => {
+    if (large.matches) return;
+    const b = bouton.getBoundingClientRect(), p = halo.getBoundingClientRect(), k = p.width / halo.offsetWidth;
+    const haut = bande(), bas = innerHeight - 60;
+    const milieu = b.top - haut > bas - b.bottom ? (haut + b.top) / 2 : (b.bottom + bas) / 2;
+    // En montant sous la main, elle gagne encore 3,4 em (accueil-soiree.css).
+    const monte = 3.4 * parseFloat(getComputedStyle(halo).fontSize) * k;
+    halo.closest('.cite').style.setProperty('--tenue', `${Math.round((milieu + monte - (p.top + p.bottom) / 2) / k)}px`);
+  };
   if (calme) { mot.textContent = 'Garder ma place'; dit.textContent = 'Un appui suffit.'; }
+  // La place gardée et le doigt levé, au téléphone : la pastille monte sous la bande, le pass allumé se voit presque entier dessous.
+  // Au clavier, la page ne bouge pas.
+  let doigt = false, montre = false;
+  const montrer = () => {
+    const reste = bouton.getBoundingClientRect().top - bande() - 14;
+    if (!montre && !calme && !large.matches && reste > 24) scrollBy({ top: reste, behavior: 'smooth' });
+    montre = true;
+  };
   let tenue = 0;
   const gardee = () => place.classList.contains('est-gardee');
   const garder = () => {
     if (gardee()) return;
     clearTimeout(tenue);
-    // « Place gardée » est plus court : le bouton garde sa taille, rien ne remonte sous la main.
-    bouton.style.minHeight = `${bouton.offsetHeight}px`;
-    bouton.style.minWidth = `${bouton.offsetWidth}px`;
+    const y = pass.getBoundingClientRect().top;
     bouton.classList.remove('se-remplit');
     bouton.classList.add('plein');
     bouton.setAttribute('aria-disabled', 'true');
     place.classList.add('est-gardee');
-    mot.textContent = 'Place gardée';
-    dit.textContent = 'Voici ton pass. Rien n’est réservé.';
+    mot.textContent = 'Place gardée, pour l’exemple';
+    dit.textContent = 'La vraie se garde dans l’appli.';
     suite.hidden = false;
+    // Plus court qu’avant (texte agrandi) : le pass reste où il était.
+    const reste = y - pass.getBoundingClientRect().top;
+    if (reste > 1) suite.style.marginBottom = `${reste}px`;
     if (navigator.vibrate) navigator.vibrate([14, 40, 26]);
   };
   const tenir = () => {
     if (calme || gardee()) return;
+    viser();
     bouton.classList.add('se-remplit');
     clearTimeout(tenue);
     tenue = setTimeout(garder, 1400);
   };
   const lacher = () => { clearTimeout(tenue); bouton.classList.remove('se-remplit'); };
-  bouton.addEventListener('pointerdown', (e) => { if (!(e.button > 0)) tenir(); });
+  bouton.addEventListener('pointerdown', (e) => { if (!(e.button > 0)) { doigt = true; tenir(); } });
+  ['pointerup', 'pointercancel'].forEach((n) => addEventListener(n, () => { if (doigt && gardee()) montrer(); doigt = false; }));
   // Relâché avant, ou le doigt sorti du bouton : le geste s’annule (un appui bref garde quand même la place, par le clic).
   ['pointerup', 'pointerleave', 'pointercancel', 'lostpointercapture', 'blur'].forEach((n) => bouton.addEventListener(n, lacher));
   // Au clavier, le même geste : la touche tenue remplit le bouton ; relâchée avant, elle garde aussi la place, comme un appui.
   const touche = (e) => e.key === ' ' || e.key === 'Enter';
   bouton.addEventListener('keydown', (e) => { if (!touche(e) || gardee()) return; e.preventDefault(); if (!e.repeat) { if (calme) garder(); else tenir(); } });
   bouton.addEventListener('keyup', (e) => { if (!touche(e)) return; e.preventDefault(); if (bouton.classList.contains('se-remplit')) { lacher(); garder(); } });
-  bouton.addEventListener('click', garder);
+  bouton.addEventListener('click', (e) => { garder(); if (e.detail) montrer(); });
   bouton.addEventListener('contextmenu', (e) => e.preventDefault());
 }
 

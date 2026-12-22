@@ -42,7 +42,9 @@ if (soir && prochain && Date.now() < Date.parse(prochain.dataset.fin)) {
   // Posé, il ne garde rien de sa chute : la pile suit la lampe sans retard.
   soir.addEventListener('animationend', () => soir.classList.remove('galet--pose'), { once: true });
   const poser = () => { if (!calme && !econome) soir.classList.add('galet--pose'); soir.hidden = false; };
-  if (document.readyState === 'complete') poser(); else addEventListener('load', poser, { once: true });
+  // Celui de la marque se lit d’abord : le soir arrive 0,4 s plus tard.
+  const arriver = () => { if (calme || econome) poser(); else setTimeout(poser, 400); };
+  if (document.readyState === 'complete') arriver(); else addEventListener('load', arriver, { once: true });
 }
 // La lampe suit la main : la lueur glisse sur le carton, l’ombre part de l’autre côté (accueil-nuit.css, --lx et --ly). Elle
 // rejoint la souris en douceur, puis tout s’arrête. Souris seulement, jamais en mouvement réduit.

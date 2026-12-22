@@ -243,9 +243,9 @@ const PAGES = [
   // 21 décembre 2026, la boutique et l’adresse inconnue passent sous la lampe (carton.css, la table, le sous-bock ; les six pièces en carton
   // découpé sont des dessins de la page, sans une image de plus) : elles prennent leur ligne ici, au plus juste de la mesure : la boutique
   // 163 Ko transférés, CSS 108 ; l’adresse inconnue 166, CSS 98, et JS 48 (tablee.js et demande.js, pour les liens /t/ et /d/ qu’elle sert).
-  // 22 décembre 2026, la boutique : 11 demandes. Chrome 141 (celui de GitHub) redemande les fibres du carton (2 Ko) quand un dessin et la
-  // feuille de style s’en servent tous les deux ; en ligne, la seconde vient du cache. Un Chrome plus récent n’en fait que 10.
-  { nom: 'la boutique', chemin: '/boutique.html', budget: { requetes: 11, transfere: 164, js: 29, css: 109, images: 10 } },
+  // 22 décembre 2026, la boutique : 10 demandes, les fibres du carton comptées une fois (un dessin et la feuille de style s’en servent tous
+  // les deux : voir « mesurer »).
+  { nom: 'la boutique', chemin: '/boutique.html', budget: { requetes: 10, transfere: 164, js: 29, css: 109, images: 10 } },
   { nom: 'une adresse inconnue (404.html)', chemin: '/une-adresse-qui-n-existe-pas', budget: { requetes: 12, transfere: 168, js: 48, css: 99, images: 12 } },
   { nom: 'pour les bars', chemin: '/pour-les-bars.html', budget: { requetes: 15, transfere: 227, js: 68, css: 112, images: 50 } },
   { nom: 'pour les bars, en anglais', chemin: '/en/for-bars/', budget: { requetes: 15, transfere: 227, js: 68, css: 112, images: 50 } },
@@ -364,7 +364,11 @@ const mesurer = async (browser, adresse) => {
   finDuChargement = await onglet.evaluate(() => performance.timeOrigin + performance.getEntriesByType('navigation')[0].loadEventStart);
   const scripts = await onglet.evaluate(() => [...document.querySelectorAll('script[src]')]
     .filter((s) => !s.defer && !s.async && s.type !== 'module').map((s) => s.getAttribute('src')));
-  const ressources = (await Promise.all(lectures)).map(({ depart, ...r }) => ({ ...r, apres: depart >= finDuChargement }));
+  // Une adresse demandée deux fois ne se paie qu’une : GitHub Pages la laisse dix minutes dans le cache du navigateur (max-age=600), ce
+  // serveur d’essai, jamais. Le Chrome de GitHub (141) redemande parfois la photo du sous-bock, que la scène et le pied montrent tous les
+  // deux : le poids de l’adresse inconnue passait de 9 à 14 Ko d’images, un jour sur deux.
+  const lues = (await Promise.all(lectures)).toSorted((x, y) => x.depart - y.depart);
+  const ressources = lues.filter((r, i) => lues.findIndex((x) => x.adresse === r.adresse) === i).map(({ depart, ...r }) => ({ ...r, apres: depart >= finDuChargement }));
   await contexte.close();
   return { ressources, ratees, scriptsBloquants: scripts };
 };

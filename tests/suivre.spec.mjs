@@ -286,6 +286,15 @@ test('la journée qui vient d’une compétition est un mur d’affiches, une pa
   expect(lignes.findIndex((l) => !l.affiche)).toBe(affiches.length);
   expect(chapitre(page, 'titre-jours')).toMatch(/<h2 id="titre-jours">Les jours suivants<\/h2>\n<details class="pli">/);
   expect(chapitre(page, 'titre-matchs')).not.toContain('<details');
+  // Fermé, un pli montre qui joue : les deux disques de chacun de ses matchs, muets pour un lecteur d’écran (leurs noms sont dedans).
+  const plis = chapitre(page, 'titre-jours').split('<details class="pli">').slice(1);
+  expect(plis.length).toBeGreaterThan(1);
+  for (const pli of plis) {
+    const [, resume, lignesDuPli] = pli.match(/^<summary>([\s\S]*?)<\/summary>([\s\S]*)$/);
+    const nombre = Number(lu(resume).match(/ (\d+) matchs?$/)[1]);
+    expect(resume.match(/<span class="pli__qui" aria-hidden="true">([\s\S]*)<\/span>$/)[1].match(/<svg class="insignes"/g), lu(resume)).toHaveLength(nombre);
+    expect(lignesDuPli.match(/regarder-matchs__match/g), lu(resume)).toHaveLength(nombre);
+  }
   for (const { html, nom, url } of affiches) {
     // L’heure se lit pour un lecteur d’écran, avant les deux noms, une fois ; l’affiche elle-même la dessine.
     expect(lu(html), nom).toMatch(new RegExp(`^(?:\\d\\d:\\d\\d|heure à confirmer) ${nom}(?: \\d+ bars?)?$`));

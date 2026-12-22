@@ -478,6 +478,9 @@ test('la page agenda/ : le prochain match, le choix de son club, une entrée par
   const styles = readFileSync(path.join(racine, 'agenda.css'), 'utf8');
   for (let k = 1; k <= ORDRE.length; k += 1) expect(styles).toContain(`.feuille:has(.entrees > :nth-child(${k}):target) .plateau > :nth-child(${k})`);
   expect(styles).toContain('.feuille:not(:has(.entrees > :target)) .plateau > :first-child');
+  // Un choix est un réglage : 3 px d’encre à 3 px du disque, jamais d’ambre (l’ambre marque l’action et la place du visiteur).
+  expect(styles).toContain('box-shadow: 0 0 0 calc(var(--allume) * 3px) var(--papier), 0 0 0 calc(var(--allume) * 6px) var(--nuit);');
+  expect(styles.replace(/\/\*[\s\S]*?\*\//g, '')).not.toMatch(/ambre|#FFB13D|255, 177, 61/i);
   // Pour chacun, l’abonnement (webcal), l’adresse à copier (https), rangée derrière « Copier l’adresse », et sa page.
   expect(page).toContain(insecables('<details class="regarder-agenda__adresse"><summary>Copier l’adresse<span class="visuellement-cache"> de l’agenda : PSG</span></summary><p><a href="https://baromatch.fr/agenda/psg.ics">https://baromatch.fr/agenda/psg.ics</a></p></details>'));
   const entrees = [...page.matchAll(/<li class="regarder-carte[^"]*" id="(?:club-)?([a-z0-9-]+)">([\s\S]*?)<\/ul>\n<\/li>/g)];

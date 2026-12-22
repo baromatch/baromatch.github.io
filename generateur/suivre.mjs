@@ -25,7 +25,7 @@ import { cartonDeLaCompetition, etalDeLaCompetition, lumiereDuClub, lumiereDuMat
 import { DUREE_MATCH_MS, JOUR_MS } from './donnees.mjs';
 import { LIGNE_DU_DECOMPTE, tableauPossible } from './tableau.mjs';
 import { appelSurPlace, fil, FOND_DES_PAGES, ligneDeListe, page, quand, statutDuMatch } from './gabarits.mjs';
-import { insigne, TAILLES } from './insigne.mjs';
+import { insigne, paireDInsignes, TAILLES } from './insigne.mjs';
 import { clubsDesPages, deDuNom, memoireDuClub } from './clubs.mjs';
 import { heureDeParis, jourDeParis, jourEnLettres } from './heure.mjs';
 import { adresseDe, cheminDeLaVille, cheminDuBar, cheminDuMatch, debutDe, filDAriane, listeDesBars, pageWeb } from './jsonld.mjs';
@@ -205,7 +205,8 @@ ${compte ? `${compteEnLigne ? LIGNE_DU_DECOMPTE(m) : resteSurCarton(m, { classe:
   };
   // Le programme d’une compétition, jour par jour, le chiffre du jour en très grand. La journée qui vient (jusqu’à JOURNEE_OUVERTE
   // matchs) est un mur d’affiches (deux-encres.mjs, à l’écart de sept jours : la page ne change pas chaque jour), chacune vers la page
-  // de son match ; un match reporté ou annulé n’a pas d’affiche, sa ligne le dit. Les jours d’après sont des plis, avec leurs heures.
+  // de son match ; un match reporté ou annulé n’a pas d’affiche, sa ligne le dit. Les jours d’après sont des plis : qui joue, puis, ouverts,
+  // leurs heures.
   const parJour = (matchs) => {
     const jours = [];
     for (const m of matchs) {
@@ -233,7 +234,9 @@ ${date(jour)}
 ${affiches.length ? `<ul class="affiches j7">\n${affiches.map(uneAffiche).join('\n')}\n</ul>${lignes.length ? '\n' : ''}` : ''}${lignes.length ? rangs(lignes.map(ligneDuJour)) : ''}
 </div>`;
     }).join('\n');
-    const suite = plis.map(({ jour, matchs: duJour }) => `<details class="pli"><summary>${date(jour)} <small>${e(accorder(duJour.length, 'match', 'matchs'))}</small></summary>
+    // D’un coup d’œil, qui joue ce jour-là, sans l’ouvrir : les deux disques de chaque match (leurs noms sont dans le pli).
+    const quiJoue = (duJour) => `<span class="pli__qui" aria-hidden="true">${duJour.map((m) => paireDInsignes(m.domicile, m.exterieur, { taille: TAILLES.liste, fond: FOND_DES_PAGES, maintenant })).join('')}</span>`;
+    const suite = plis.map(({ jour, matchs: duJour }) => `<details class="pli"><summary>${date(jour)} <small>${e(accorder(duJour.length, 'match', 'matchs'))}</small>${quiJoue(duJour)}</summary>
 ${rangs(duJour.map(ligneDuJour))}
 </details>`).join('\n');
     return { mur: `<div class="jours">\n${mur}\n</div>`, suite, plis: plis.length };

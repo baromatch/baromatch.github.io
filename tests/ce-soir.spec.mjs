@@ -205,7 +205,9 @@ test('un jour sans vrai bar : noindex, les matchs du jour et les suivants vers l
   const villes = sectionDe(p, 'titre-villes');
   const liens = [...villes.matchAll(/<li><a href="([^"]+)">([\s\S]*?)<\/a><\/li>/g)].map(([, adresse, dedans]) => [adresse, lu(dedans)]);
   expect(liens[0]).toEqual(['/regarder-le-match/paris/', 'Où regarder le match à Paris']);
-  expect(liens.map(([adresse]) => adresse).sort()).toEqual(['lille', 'lyon', 'marseille', 'paris'].map((v) => `/regarder-le-match/${v}/`));
+  expect(liens.map(([adresse]) => adresse).sort()).toEqual(['', 'lille/', 'lyon/', 'marseille/', 'paris/'].map((v) => `/regarder-le-match/${v}`));
+  // La liste finit par la page de toutes les villes, comme sur l’adresse inconnue.
+  expect(liens.at(-1)).toEqual(['/regarder-le-match/', 'Toutes les villes']);
   // Sans un seul bar, la section des villes ne parle pas de leurs bars.
   expect(villes).not.toMatch(/\bbars?\b|regarder-compte/);
   expect(p.contenu.match(/<form\b/g)).toHaveLength(1);
@@ -690,6 +692,41 @@ test('dans le navigateur : au coup d’envoi, la page ouverte garde ses couleurs
   const aucunBar = 'Aucun bar de Paris n’annonce encore ses matchs sur Baromatch.';
   expect(await lireA('2026-12-21T22:09:00Z')).toEqual({ colles: ['Commencé', 'Commencé'], phrase: `Les matchs de ce soir ont commencé. ${aucunBar}`, suivant: 'demain à 21:00, Inter – Lazio', lignes: ['Commencé à 21:00', 'Commencé à 21:00'] });
   expect(await lireA('2026-12-21T23:20:00Z')).toEqual({ colles: ['Joué', 'Joué'], phrase: `Les matchs de ce soir sont joués. ${aucunBar}`, suivant: 'mardi 22 à 21:00, Inter – Lazio', lignes: ['Joué à 21:00', 'Joué à 21:00'] });
+});
+
+// Trois jurés, le 22 décembre 2026 : à l’ordinateur, 250 px de papier vide sous « Marseille ». Les villes vont là où les deux pages de la
+// feuille finissent ensemble (ouVontLesVilles) ; un blanc de deux lignes au plus, quel que soit le soir.
+test('dans le navigateur : à l’ordinateur, les deux pages de la feuille finissent ensemble, un soir à un match, à deux, tout commencé, sans match', async ({ browser }) => {
+  test.setTimeout(180_000);
+  const source = `scenario:${path.join(racine, 'tests', 'donnees', 'semaine-reelle.json')}`;
+  const ORIGINE_DU_TEST = 'https://baromatch.test';
+  const TYPES = { '.css': 'text/css', '.woff2': 'font/woff2' };
+  for (const [soir, maintenant] of [['un match', '2026-12-22T18:40:00Z'], ['deux matchs', '2026-12-21T18:40:00Z'], ['tout commencé', '2026-12-21T22:08:00Z'], ['sans match', '2026-12-23T18:40:00Z']]) {
+    const p = await ceSoir({ source, avec: sansBarPublie, maintenant });
+    for (const width of [1280, 1920]) {
+      const contexte = await browser.newContext({ viewport: { width, height: 900 }, javaScriptEnabled: true });
+      const onglet = await contexte.newPage();
+      await onglet.route(`${ORIGINE_DU_TEST}/**`, (route) => {
+        const { pathname } = new URL(route.request().url());
+        if (pathname === CHEMIN) return route.fulfill({ contentType: 'text/html; charset=utf-8', body: p.contenu });
+        const type = TYPES[path.extname(pathname)];
+        return type ? route.fulfill({ contentType: type, body: readFileSync(path.join(racine, pathname)) }) : route.fulfill({ status: 404, body: '' });
+      });
+      await onglet.goto(`${ORIGINE_DU_TEST}${CHEMIN}`);
+      await onglet.evaluate(() => document.fonts.ready);
+      const ecart = await onglet.evaluate(() => {
+        const f = document.querySelector('.feuille--soir').getBoundingClientRect();
+        const bas = (l) => Math.max(...l.map((x) => x.lastElementChild.getBoundingClientRect().bottom));
+        const pages = [...document.querySelectorAll('.feuille--soir > .feuille__page')];
+        const large = pages.filter((x) => x.getBoundingClientRect().width > f.width / 2);
+        const gauche = pages.filter((x) => !large.includes(x) && x.getBoundingClientRect().left < f.left + f.width / 2);
+        const droite = pages.filter((x) => !large.includes(x) && !gauche.includes(x));
+        return Math.round(Math.abs(bas(gauche) - bas(droite)));
+      });
+      expect(ecart, `${soir}, ${width} px`).toBeLessThanOrEqual(160);
+      await contexte.close();
+    }
+  }
 });
 
 test('dans le navigateur : la phrase des places tient ses trois heures, puis laisse sa place à celle sans nombre', async ({ page: onglet }) => {

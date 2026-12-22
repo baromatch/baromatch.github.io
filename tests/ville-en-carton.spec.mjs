@@ -20,7 +20,7 @@ import { CAPTURE, MAINTENANT_DE_LA_CAPTURE, MAINTENANT_DU_SCENARIO, SCENARIO, co
 import { chargerLeContenu } from '../generateur/contenu.mjs';
 import { chargerLeQr } from '../generateur/qr.mjs';
 import { TEXTES_QUARTIERS } from '../generateur/quartiers.mjs';
-import { appuiDe, NOMBRE, voisinsDe } from '../generateur/ville-en-carton.mjs';
+import { appuiDe, NOMBRE, numerosDesVoisins, voisinsDe } from '../generateur/ville-en-carton.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
 
 const PARIS = '/regarder-le-match/paris/';
@@ -576,8 +576,9 @@ const lireLaPiece = () => {
   };
 };
 test('chacun des vingt : sa pièce tient dans la scène, son numéro est le sien ; le sous-bock s’appuie sur elle, sans cacher un numéro ni passer sur les mots', async ({ page: onglet }) => {
-  test.setTimeout(150_000);
-  for (const [largeur, hauteur] of [[390, 844], [390, 664], [1366, 768]]) {
+  test.setTimeout(240_000);
+  // Sur un téléphone court, le sous-bock garde 88 px sur une image plus petite : c’est là qu’il touchait le 14e, sur la page du 15e.
+  for (const [largeur, hauteur] of [[390, 844], [390, 664], [360, 640], [320, 568], [1366, 768]]) {
     for (const n of VINGT) {
       await ouvrir(onglet, 'sansBar', CHEMINS[n - 1], { largeur, hauteur });
       const lu = await onglet.evaluate(lireLaPiece);
@@ -595,6 +596,15 @@ test('chacun des vingt : sa pièce tient dans la scène, son numéro est le sien
       expect(lu.duNumero, `${ou} : le sous-bock laisse le numéro libre`).toBeGreaterThan(0);
       expect(lu.desVoisins, `${ou} : les numéros des voisins`).toEqual([]);
     }
+  }
+});
+
+// Le jury du 22 décembre 2026 : le sous-bock avait pris la place du 12e sur la page du 11e, qui le nomme comme voisin ; onze pages en perdaient un.
+test('le sous-bock ne prend la place d’aucun voisin : les numéros qui se lisent autour de la pièce sont les mêmes avec lui et sans lui', () => {
+  for (const n of VINGT) {
+    const [avecLui, sansLui] = numerosDesVoisins(n);
+    expect(avecLui, `le ${nomDe(n)}`).toEqual(sansLui);
+    expect(avecLui.length, `le ${nomDe(n)} : ses voisins`).toBeGreaterThanOrEqual(2);
   }
 });
 

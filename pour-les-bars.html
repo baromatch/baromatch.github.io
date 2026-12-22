@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- La politique, règle par règle : tests/pour-les-bars.spec.mjs (POLITIQUE), qui donne aussi l’empreinte du style. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-4lC3RUIqMoa0nxsFPTcY3WOo6nhR9Fk3/Pfmnb3GbcM='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-pA5lpENVHT2hJElRiJp+r1jcOC2c5V/+zL5iIjyjLY8='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>Les soirs de match, ton bar sur Baromatch — Pour les bars</title>
 <meta name="description" content="Baromatch montre ton bar aux fans qui cherchent où regarder le match et garde leurs places. Gratuit pendant le lancement. Propose ton bar.">
 <meta name="robots" content="max-image-preview:large">
@@ -51,7 +51,7 @@
 .devanture svg { mix-blend-mode: multiply; }
 .devanture text { fill: #14151F; text-anchor: middle; }
 .devanture text, .nom-du-bar input { font-weight: 800; font-stretch: 82%; font-variation-settings: "opsz" 96; letter-spacing: -0.02em; }
-.ouverture-bars__valeur { margin: 6px 0 0; font-size: calc(min(1.375rem, 5.2vw) + (1rem - 16px)); font-weight: 800; font-stretch: 88%; font-variation-settings: "opsz" 96; line-height: 1.12; letter-spacing: -0.02em; }
+.ouverture-bars__valeur { margin: 6px 0 0; font-size: calc(min(1.375rem, 5.2vw) + (1rem - 16px)); font-weight: 800; font-stretch: 88%; font-variation-settings: "opsz" 96; line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
 .ouverture-bars__texte { max-width: 34rem; margin: 8px 0 0; color: var(--texte-doux); font-size: 1rem; line-height: 1.36; }
 /* La plaque de carton : la question se lit sur la ligne, puis au-dessus du nom. */
 .actions { position: relative; display: flex; flex-wrap: wrap; gap: 10px; }
@@ -75,9 +75,9 @@
 .ouverture-bars__promesse :is(small span, p span, p a) { display: inline-block; }
 .ouverture-bars__promesse p a { padding: 12px 0; text-underline-offset: 0.2em; }
 @media (max-width: 23.3em) { .ouverture-bars__confiance { font-stretch: 83%; } }
-/* L’explication : avant la devanture sur un grand écran ; sinon après le prix, avec la seconde ligne sur les plus petits. */
+/* L’explication : avant la devanture sur un grand écran, sinon après le prix. */
 @media (max-width: 59.99em) and (min-height: 52em) { .ouverture-bars__grille { --h: min(clamp(9.5rem, (100svh - 36rem) * 1.15, 22rem), 85vw); } .ouverture-bars__promesse > .ouverture-bars__texte { order: 0; } }
-@media (max-width: 30em) and (max-height: 36em) { .ouverture-bars__promesse > .ouverture-bars__valeur { order: 2; } .ouverture-bars__grille { --h: 9.4rem; } .ouverture-bars__affiche { margin-top: 2px; } }
+@media (max-width: 30em) and (max-height: 36em) { .ouverture-bars__grille { --h: 9.4rem; } .ouverture-bars :is(h1, .ouverture-bars__valeur, .ouverture-bars__affiche) { margin-top: 3px; } }
 @media (min-width: 960px) {
   .ouverture-bars .scene__fixe { display: grid; min-height: 0; }
   .ouverture-bars__grille { isolation: isolate; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); column-gap: 24px; }
@@ -192,8 +192,8 @@
       <div class="titre"><h1 class="ouverture-bars__titre titre__h" id="titre"><span>Sache qui vient</span> <span>avant le coup d’envoi.</span></h1></div>
       <div class="devanture"><picture><source type="image/avif" srcset="/img/carton/devanture-800.avif 800w, /img/carton/devanture.avif 1200w" sizes="(min-width: 60em) 1000px, (max-height: 43em) 62vw, 92vw"><img src="/img/carton/devanture.webp" width="1200" height="1020" fetchpriority="high" alt="La devanture d’un bar en carton, la nuit&nbsp;: la salle est allumée, le match est sur l’écran, la porte s’ouvre, et l’enseigne dit «&nbsp;Ton bar&nbsp;»."></picture><svg viewBox="0 0 1200 1020" preserveAspectRatio="xMinYMid slice" aria-hidden="true" focusable="false"><text id="facade" dy=".32em" font-size="112" transform="matrix(1 -.0081 0 1 587.2 169.5)">Ton bar</text></svg></div>
       <div class="ouverture-bars__promesse">
-        <p class="ouverture-bars__valeur">Les soirs de match, ton bar sur Baromatch.</p>
-        <p class="ouverture-bars__texte">Les fans qui cherchent où voir le match trouveront ton bar dans l’appli. Toi, tu choisis combien de places tu ouvres.</p>
+        <p class="ouverture-bars__valeur">L’appli où les fans de foot trouveront ton bar.</p>
+        <p class="ouverture-bars__texte">Ceux qui cherchent où voir le match garderont leur place dans l’appli. Toi, tu choisis combien tu en ouvres.</p>
         <div class="actions" data-action><label class="nom-du-bar"><input id="nom-du-bar" type="text" maxlength="80" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder=" "><span>Le nom de ton bar</span></label><a class="capsule" href="#proposer">Proposer mon bar</a></div>
         <a class="ouverture-bars__affiche" href="/matchs/affiche/"><picture><source type="image/avif" srcset="/img/carton/affiche-mini.avif"><img src="/img/carton/affiche-mini.webp" width="90" height="122" alt=""></picture><span>Affiche gratuite pour ton comptoir, sans&nbsp;compte</span></a>
         <ul class="ouverture-bars__confiance">
@@ -256,7 +256,7 @@
           <figure class="outil__cadre outil__cadre--porte"><span class="outil__demo">Écran de démonstration</span><span class="outil__ecran"><noscript data-ecrans><img src="/img/bars/porte-scanner-300.webp" srcset="/img/bars/porte-scanner-300.webp 300w, /img/bars/porte-scanner-600.webp 600w" sizes="(min-width: 60em) 264px, (min-width: 37.5em) 256px, 284px" width="300" height="649" loading="lazy" decoding="sync" alt="Le Mode bar, à la porte&nbsp;: «&nbsp;Vise le pass du client&nbsp;», et les compteurs du soir&nbsp;: 23&nbsp;arrivés, 7&nbsp;encore attendus, 32&nbsp;places libres."><img class="outil__apres" src="/img/bars/porte-c-est-bon-300.webp" srcset="/img/bars/porte-c-est-bon-300.webp 300w, /img/bars/porte-c-est-bon-600.webp 600w" sizes="(min-width: 60em) 264px, (min-width: 37.5em) 256px, 284px" width="300" height="649" loading="lazy" decoding="sync" alt="Après le scan&nbsp;: «&nbsp;C’est bon&nbsp;», 3&nbsp;personnes, un pseudo inventé, puis 23&nbsp;arrivés ce soir, encore 7&nbsp;attendus."></noscript></span></figure>
           <div class="outil__mots">
             <h3 class="outil__titre">La porte</h3>
-            <p>Deux façons d’entrer&nbsp;: le fan scanne le QR de ton bar, ou tu vises son pass.</p>
+            <p>Deux façons de valider une place&nbsp;: le fan scanne le QR de ton bar, ou tu vises son pass. Sans l’appli, on entre comme d’habitude.</p>
             <p>Tu vois un pseudo et un nombre de personnes, jamais un e-mail.</p>
             <label class="outil__bouton" for="scan"><span class="outil__avant">Scanner un pass</span><span class="outil__retour">Scanner encore</span></label>
           </div>
@@ -282,14 +282,14 @@
   <section class="kit nappe" id="kit" aria-labelledby="titre-kit">
     <div class="kit__grille page">
       <div class="kit__tete">
-        <h2 class="nappe__titre" id="titre-kit">Ton kit du soir de match</h2>
+        <h2 class="nappe__titre" id="titre-kit">Ton kit du&nbsp;soir de&nbsp;match</h2>
         <p class="chapo">Gratuit, sans compte, même si ton bar n’est pas encore sur Baromatch&nbsp;: de quoi annoncer tes matchs dès cette semaine.</p>
       </div>
       <ul class="kit__liste">
         <li class="kit__piece kit__piece--affiche">
           <figure class="affiche-demo"><span class="affiche-demo__photo"><noscript data-ecrans><picture><source type="image/avif" srcset="/img/carton/affiche.avif"><img src="/img/carton/affiche.webp" width="729" height="1115" loading="lazy" decoding="sync" alt="L’affiche «&nbsp;Les matchs ici&nbsp;», dépliée sur une table&nbsp;: les matchs de la semaine, jour par jour, et un QR code vers baromatch.fr. Clubs et matchs inventés."></picture></noscript></span><figcaption>Exemple&nbsp;: clubs et matchs inventés.</figcaption></figure>
           <div>
-            <h3 class="kit__titre">L’affiche de la semaine</h3>
+            <h3 class="kit__titre">L’affiche de&nbsp;la&nbsp;semaine</h3>
             <p>Les matchs des sept jours, à l’heure de Paris. Tu coches ceux que tu diffuses, puis tu imprimes. En bas, un QR code mène à baromatch.fr.</p>
             <a class="kit__lien" href="/matchs/affiche/">Imprimer l’affiche</a>
           </div>
@@ -313,9 +313,9 @@
       <ul class="conditions__liste">
         <li><h3>Gratuit pendant le lancement.</h3> <p>Si ça devient payant, on te propose un tarif&nbsp;: tu acceptes, ou tu arrêtes.</p></li>
         <li><h3>Sans engagement.</h3> <p>Tu arrêtes quand tu veux.</p></li>
-        <li><h3>Tu choisis tes matchs et combien de places tu ouvres.</h3> <p>Le reste de ta salle reste à toi.</p></li>
+        <li><h3>Tu choisis tes&nbsp;matchs et&nbsp;combien de&nbsp;places tu&nbsp;ouvres.</h3> <p>Le reste de ta salle reste à toi.</p></li>
         <li><h3>Rien sans ton accord.</h3> <p>Sur ce site, ton bar n’apparaît qu’avec ton accord écrit.</p></li>
-        <li><h3>Aucun bar ne paie pour passer devant un autre.</h3> <p>Sur ce site, les bars sont rangés par ville, par arrondissement, puis par nom. <a href="/comment-on-choisit-les-bars.html">Comment on choisit les bars</a></p></li>
+        <li><h3>Aucun bar ne paie pour&nbsp;passer devant un&nbsp;autre.</h3> <p>Sur ce site, les bars sont rangés par ville, par arrondissement, puis par nom. <a href="/comment-on-choisit-les-bars.html">Comment on choisit les bars</a></p></li>
       </ul>
     </section>
 
@@ -416,6 +416,7 @@
           <svg class="merci__verre" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><g clip-path="url(#pb-bol)"><g transform="translate(0 -54.6)"><use href="#pb-vague"/></g></g><use href="#pb-contour"/></svg>
           <h3 class="merci__titre">C’est envoyé.</h3>
           <p>On te répond sous 48&nbsp;h à <strong id="demande-envoyee-email"></strong>, par une personne. Pas d’<span class="insecable">e-mail</span> automatique&nbsp;: c’est une personne qui te répond.</p>
+          <p>Rien reçu d’ici là&nbsp;? Écris à <a href="mailto:contact@baromatch.fr">contact@baromatch.fr</a>.</p>
           <p>Une erreur dans l’adresse&nbsp;? <button class="lien-bouton" id="demande-nouvelle" type="button">Envoie une nouvelle demande</button></p>
           <p>En attendant, <a href="/matchs/affiche/">imprime l’affiche gratuite des matchs de la semaine</a> pour ton comptoir. Dis aussi à tes habitués de <a href="/#attente">laisser leur <span class="insecable">e-mail</span> pour être prévenus du lancement</a>.</p>
         </div>
@@ -447,7 +448,7 @@
 <li><a href="/testeurs-android.html">Deviens testeur Android</a></li>
 </ul>
 <p><a href="/presse.html">Presse et partenariats</a> : <a href="mailto:contact@baromatch.fr">contact@<wbr>baromatch.fr</a></p>
-<p><a href="https://x.com/baromatchapp" rel="me noopener">X : @baromatchapp</a></p>
+<p><a href="https://x.com/baromatchapp" rel="me noopener">X : @baromatchapp</a> <a href="/en/" hreflang="en" lang="en">Baromatch in English</a></p>
 </div>
 </div>
 <nav class="pied__plan" aria-label="Plan du site">

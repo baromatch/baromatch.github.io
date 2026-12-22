@@ -1240,3 +1240,13 @@
   }, { rootMargin: "600px 0px" });
   [].forEach.call(notes, function (note) { observateur.observe(note.parentNode); });
 })();
+
+/* En anglais, le résumé de la confidentialité est plié : le lien qui y mène ouvre son premier pli. */
+(function () {
+  "use strict";
+  var pli = document.querySelector("#privacy details");
+  if (!pli) return;
+  document.querySelectorAll('a[href="#privacy"]').forEach(function (a) {
+    a.addEventListener("click", function () { pli.open = true; });
+  });
+})();

@@ -144,15 +144,17 @@ test('une ligne de match : sous un jour, l’heure en grand ; ailleurs, le jour 
   // Le premier du mois se dit « 1er » ; en anglais, le même ordre.
   expect(jourEnBloc(Date.parse('2027-01-01T20:00:00Z'))).toBe('<span class="jour-bloc" aria-hidden="true"><span>vendredi</span> <b>1<sup>er</sup></b> <span>janvier</span></span>');
   expect(jourEnBloc(Date.parse('2027-01-02T20:00:00Z'), 'en')).toBe('<span class="jour-bloc" aria-hidden="true"><span>Saturday</span> <b>2</b> <span>January</span></span>');
-  expect(ailleurs).toContain('<span class="rang__heure">20:45</span> · Ligue 1');
+  expect(ailleurs, 'le chiffre reste avec son nom').toContain('<span class="rang__heure">20:45</span> · Ligue\u00a01<');
+  // Sur deux lignes, le tiret reste au bout de la première.
+  expect(ailleurs).toContain('>PSG\u00a0– OL</span>');
   const sousUnJour = rangDuMatch(match, { avecPage: true, sousUnJour: true, sansCompetition: true });
   expect(sousUnJour).toContain('<b>20:45</b></time>');
   expect(sousUnJour).not.toContain('dimanche');
 });
 
 test('les renvois : un lien à écrire, ou un lien déjà écrit ; une petite ligne au-dessus quand il y en a une', () => {
-  expect(sommaire([['/ce-soir/', 'Les matchs de ce soir'], ['/pour-les-bars.html', 'Ajoute-le gratuitement', 'Ton bar diffuse ce match ?'], null, '<a href="/matchs/club/psg/">Les matchs du PSG</a>']))
-    .toBe('<ul class="sommaire">\n<li class="regarder-suite"><a href="/ce-soir/">Les matchs de ce soir</a></li>\n<li class="regarder-suite"><a href="/pour-les-bars.html"><small>Ton bar diffuse ce match ?</small> Ajoute-le gratuitement</a></li>\n<li class="regarder-suite"><a href="/matchs/club/psg/">Les matchs du PSG</a></li>\n</ul>');
+  expect(sommaire([['/ce-soir/', 'Les matchs de ce soir'], ['/pour-les-bars.html', 'Proposer mon bar', 'Tu tiens un bar ?'], null, '<a href="/matchs/club/psg/">Les matchs du PSG</a>']))
+    .toBe('<ul class="sommaire">\n<li class="regarder-suite"><a href="/ce-soir/">Les matchs de ce soir</a></li>\n<li class="regarder-suite"><a href="/pour-les-bars.html"><small>Tu tiens un bar ?</small> Proposer mon bar</a></li>\n<li class="regarder-suite"><a href="/matchs/club/psg/">Les matchs du PSG</a></li>\n</ul>');
 });
 
 test('le sous-bock : l’heure confirmée ; reporté, une bande et aucune heure ; joué, sa date et aucun score ; sans disque connu, les deux noms et l’heure', () => {

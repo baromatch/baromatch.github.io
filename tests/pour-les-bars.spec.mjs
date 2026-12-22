@@ -155,16 +155,17 @@ test.describe('ce que la page dit', () => {
     expect(autres.filter((f) => readFileSync(f, 'utf8').includes('pour-les-bars.css'))).toEqual([]);
   });
 
-  test('un seul titre h1, ce que le bar gagne ; juste après, la phrase qui parle du bar et du match', async ({ page }) => {
+  test('un seul titre h1, ce que le bar gagne ; juste après, ce que c’est : une appli, le foot, son bar', async ({ page }) => {
     await page.goto(PAGE);
     const titres = await page.locator('h1').allTextContents();
     expect(titres).toHaveLength(1);
-    // Le gain d’abord (22 décembre 2026), sur deux lignes ; puis le titre du fondateur, qui est aussi celui de l’onglet.
+    // Le gain d’abord (22 décembre 2026), sur deux lignes ; puis ce que c’est, que rien ne disait au premier écran d’un téléphone.
     expect(await page.locator('h1 > span').allTextContents()).toEqual(['Sache qui vient', 'avant le coup d’envoi.']);
     const suite = await page.evaluate(() => [...document.querySelectorAll('main :is(h1, p)')].slice(0, 2).map((e) => [e.tagName, e.textContent]));
-    expect(suite).toEqual([['H1', 'Sache qui vient avant le coup d’envoi.'], ['P', 'Les soirs de match, ton bar sur Baromatch.']]);
+    expect(suite).toEqual([['H1', 'Sache qui vient avant le coup d’envoi.'], ['P', 'L’appli où les fans de foot trouveront ton bar.']]);
     expect(suite[1][1]).toMatch(/\bbar\b/i);
-    expect(suite[1][1]).toMatch(/\bmatch\b/i);
+    expect(suite[1][1]).toMatch(/\bappli\b/i);
+    expect(suite[1][1]).toMatch(/\bfoot\b/i);
     // L’ancien titre ne se lit plus nulle part : ni l’onglet, ni la carte de partage, ni la FAQ balisée. Sa nouvelle
     // image est dans le dépôt.
     expect(await page.content()).not.toContain('Remplis ton bar');
@@ -357,10 +358,11 @@ test.describe('ce qu’un patron pressé lit sans chercher', () => {
     await page.goto(PAGE);
     await page.waitForFunction(laPoliceEstLa);
     const ouverture = page.locator('.ouverture-bars');
-    // Le gain en titre, puis le titre du fondateur, ce que le bar ouvre, et le prix.
+    // Le gain en titre, puis ce que c’est (le jury, 22 décembre 2026 : « je me demande ce que c’est, et rien ne répond » ; le titre du
+    // fondateur, « Les soirs de match, ton bar sur Baromatch », reste celui de l’onglet et de la feuille à laisser), ce que le bar ouvre, et le prix.
     await expect(ouverture.locator('h1')).toHaveText('Sache qui vient avant le coup d’envoi.');
-    await expect(ouverture.locator('.ouverture-bars__valeur')).toHaveText('Les soirs de match, ton bar sur Baromatch.');
-    await expect(ouverture.locator('.ouverture-bars__texte')).toHaveText('Les fans qui cherchent où voir le match trouveront ton bar dans l’appli. Toi, tu choisis combien de places tu ouvres.');
+    await expect(ouverture.locator('.ouverture-bars__valeur')).toHaveText('L’appli où les fans de foot trouveront ton bar.');
+    await expect(ouverture.locator('.ouverture-bars__texte')).toHaveText('Ceux qui cherchent où voir le match garderont leur place dans l’appli. Toi, tu choisis combien tu en ouvres.');
     await expect(ouverture.locator('.ouverture-bars__prix')).toHaveText(CONDITIONS_COURTES);
     // Tant que l’appli n’est pas ouverte (marque.json), la page dit que les fans ne réservent pas encore. Le jour où
     // l’appli ouvre, ce test échoue tant que la ligne n’a pas changé : la page ne dit jamais « pas encore » d’une appli ouverte.
@@ -578,7 +580,7 @@ test.describe('ce qu’un patron pressé lit sans chercher', () => {
     // À la porte, les deux façons d’entrer (22 décembre 2026) ; puis ce que le patron ne voit jamais, là et dans la question sur
     // les données.
     await expect(page.locator('#outils .outil--porte .outil__mots p')).toHaveText([
-      'Deux façons d’entrer : le fan scanne le QR de ton bar, ou tu vises son pass.',
+      'Deux façons de valider une place : le fan scanne le QR de ton bar, ou tu vises son pass. Sans l’appli, on entre comme d’habitude.',
       'Tu vois un pseudo et un nombre de personnes, jamais un e-mail.',
     ]);
     await expect(page.locator('.questions details', { hasText: 'Que deviennent les données' }).locator('p')).toContainText('tu ne vois jamais leur e-mail, et ton Historique ne garde que des totaux.');
@@ -620,11 +622,14 @@ test.describe('le délai de réponse : sous 48 h', () => {
     await expect(merci).toBeVisible();
     await expect(merci.locator('p')).toHaveText([
       `On te répond sous 48 h à ${SAISIE['#demande-email']}, par une personne. Pas d’e-mail automatique : c’est une personne qui te répond.`,
+      // Rien ne prouve à la page que l’e-mail est arrivé : elle dit quoi faire si personne ne répond (le jury, 22 décembre 2026).
+      'Rien reçu d’ici là ? Écris à contact@baromatch.fr.',
       'Une erreur dans l’adresse ? Envoie une nouvelle demande',
       'En attendant, imprime l’affiche gratuite des matchs de la semaine pour ton comptoir. Dis aussi à tes habitués de laisser leur e-mail pour être prévenus du lancement.',
     ]);
-    // Des liens seuls, vers deux pages du site qui existent : l’affiche de la semaine, la liste d’attente de l’accueil.
+    // Notre adresse, puis des liens vers deux pages du site qui existent : l’affiche de la semaine, la liste d’attente de l’accueil.
     expect(await merci.locator('a').evaluateAll((liens) => liens.map((a) => [a.getAttribute('href'), a.textContent]))).toEqual([
+      ['mailto:contact@baromatch.fr', 'contact@baromatch.fr'],
       ['/matchs/affiche/', 'imprime l’affiche gratuite des matchs de la semaine'],
       ['/#attente', 'laisser leur e-mail pour être prévenus du lancement'],
     ]);

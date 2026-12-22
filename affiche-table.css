@@ -15,13 +15,17 @@
   .p-affiche .affiche-format { margin: 0; gap: 6px 8px; --verre: transparent; --fond-releve: rgba(255, 255, 255, 0.1); --champ-bord: rgba(255, 255, 255, 0.36); }
   .p-affiche .affiche-format legend { margin-bottom: 4px; color: rgba(247, 247, 249, 0.76); font-size: 0.875rem; }
   .p-affiche .affiche-format__choix:has(:checked) { border-color: #F7F7F9; }
-  .p-affiche .affiche-format input { accent-color: #F7F7F9; }
+  /* Le papier choisi : un point plein dans son anneau ; l’autre, un anneau vide. Le bouton du système, sur le bois, disait l’inverse : un
+     disque blanc et plein pour le papier qu’on n’a pas choisi (le jury, 22 décembre 2026). */
+  .p-affiche .affiche-format input { border: 2px solid #F7F7F9; border-radius: 50%; background: none; appearance: none; cursor: pointer; }
+  .p-affiche .affiche-format input:checked { background: radial-gradient(closest-side, #F7F7F9 58%, rgba(247, 247, 249, 0) 66%); }
+  @media (forced-colors: active) { .p-affiche .affiche-format input { border: 0; appearance: auto; } }
   .p-affiche .affiche-zone > .affiche { margin: 0 auto; box-shadow: 0 1px 0 #D2C5A8, 8px 16px 30px rgba(0, 0, 0, 0.6), 2px 4px 10px rgba(0, 0, 0, 0.5); }
 
   /* La story : l’image au format du téléphone, posée sur la table, son téléchargement. */
   .p-affiche .affiche-story { padding: 8px var(--marge) 52px; background-position: 50% 100%; }
   .p-affiche .affiche-story > * { max-width: 820px; margin-inline: auto; }
-  .p-affiche .affiche-story h2 { margin-block: 0; padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, 0.16); font-size: clamp(min(2rem, 13vw), 9vw, 3.25rem); font-weight: 800; line-height: 0.98; letter-spacing: -0.03em; }
+  .p-affiche .affiche-story h2 { margin-block: 0; padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, 0.16); color: #EBE1CD; font-size: clamp(min(2rem, 13vw), 9vw, 3.25rem); font-weight: 800; line-height: 0.98; letter-spacing: -0.03em; }
   .p-affiche .affiche-story > p { margin-top: 12px; color: rgba(247, 247, 249, 0.86); }
   .p-affiche .affiche-story__corps { justify-items: start; margin-top: 24px; }
   .p-affiche .affiche-story__image { width: min(78%, 260px); border: 0; box-shadow: 0 1px 0 #2C2F3B, 10px 18px 34px rgba(0, 0, 0, 0.7); transform: rotate(-2.5deg); }

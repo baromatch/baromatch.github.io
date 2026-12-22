@@ -1,5 +1,5 @@
 // Le pied de page commun à toutes les pages, dans cet ordre : chaque lien [adresse, texte]. En haut, les deux actions
-// (les seuls liens ambre), « Presse et partenariats » (la page Presse) et son adresse, X ; puis le plan du site : les
+// (les seuls liens ambre), « Presse et partenariats » (la page Presse) et son adresse, X, les pages en anglais ; puis le plan du site : les
 // matchs, les clubs (leur insigne de l’appli devant le nom), les compétitions, les villes, Baromatch ; en bas, les
 // pages légales. Les tests le comparent mot pour mot, sur les pages fixes comme sur les pages générées.
 export const PIED = [
@@ -9,6 +9,7 @@ export const PIED = [
   ['/presse.html', 'Presse et partenariats'],
   ['mailto:contact@baromatch.fr', 'contact@baromatch.fr'],
   ['https://x.com/baromatchapp', 'X : @baromatchapp'],
+  ['/en/', 'Baromatch in English'],
   ['/ce-soir/', 'Ce soir'],
   ['/matchs/', 'La semaine'],
   ['/agenda/', 'Ton club dans ton agenda'],

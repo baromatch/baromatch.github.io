@@ -164,8 +164,8 @@ const semaine = ({ donnees, t, maintenant }) => {
 // Les affiches de la semaine (deux-encres.mjs) : de vrais matchs, chacun son affiche imprimée aux couleurs de ses deux clubs ; tout
 // entière, elle mène à la page du match. Deux étagères, chacune son titre d’une ligne (la troisième relecture du 22 décembre 2026 :
 // « 2 janvier, 3 janvier, puis 26 décembre » se lisait de travers) :
-// - les matchs de deux clubs suivis, chaque affiche au-dessus de son jour. Son titre : les deux clubs, ou « La Ligue 1 revient samedi
-//   2 janvier » pendant la trêve ;
+// - les matchs de deux clubs suivis, chaque affiche au-dessus de son jour. Son titre : les deux clubs, ou « La Ligue 1 revient les 2 et
+//   3 janvier » pendant la trêve ;
 // - les autres : ceux du jour de la ligne d’abord (un grand samedi se voit entier), puis ceux de la semaine ; le premier match de
 //   chaque coup d’envoi avant le second (quatre matchs à 16:00 ne prennent pas toute la place). Son titre : leur jour, s’ils n’en ont
 //   qu’un ; sinon « Cette semaine », et chaque affiche au-dessus du sien.
@@ -188,12 +188,22 @@ const laSuite = ({ donnees, montres, maintenant }) => {
   return { cetteSemaine, devant, clubs: devant.map((m) => LEURS_PAGES[leurs.get(m)].de), deLaSemaine: deLaSemaine.filter((m) => !leurs.has(m)) };
 };
 
-// « La Ligue 1 revient samedi 2 janvier », quand aucun club suivi ne joue de la semaine, et seulement si les données le prouvent : son
-// premier match à venir (l’heure confirmée ou non) est à plus de sept jours, et les matchs qu’elle annonce sont les siens.
+// Les jours de quelques matchs, dits une fois : « samedi 2 janvier », « les 2 et 3 janvier », « les 31 janvier et 1er février ».
+const lesJours = (matchs) => {
+  const jours = [...new Set(matchs.map((m) => jourEnLettres(m.debut)))];
+  if (jours.length === 1) return jours[0];
+  const dits = jours.map((jour) => jour.split(' ').slice(1));
+  const unMois = new Set(dits.map(([, mois]) => mois)).size === 1;
+  return `les ${dits.map(([numero, mois], i) => (unMois && i < dits.length - 1 ? numero : `${numero} ${mois}`)).join(' et ')}`;
+};
+// « La Ligue 1 revient les 2 et 3 janvier », quand aucun club suivi ne joue de la semaine : les jours de ses affiches, tous (« revient
+// samedi 2 janvier » au-dessus d’un match du dimanche 3 faisait noter le mauvais soir : le jury, 22 décembre 2026). Et seulement si les
+// données le prouvent : son premier match à venir (l’heure confirmée ou non) est à plus de sept jours, il est du jour de la première
+// affiche, et les matchs qu’elle annonce sont les siens.
 const retourDeLaLigue1 = ({ donnees, maintenant, t }, { cetteSemaine, devant }) => {
   if (cetteSemaine || !devant.length || devant.some((m) => m.competition !== 'Ligue 1')) return '';
   const premier = donnees.matchs.filter((m) => m.competition === 'Ligue 1' && !m.statut && m.debut + DUREE_MATCH_MS > maintenant).sort(dansLOrdre)[0];
-  return joursEntre(maintenant, premier.debut) > SEMAINE_EN_JOURS ? remplir(t.ligue1, { jour: jourEnLettres(premier.debut) }) : '';
+  return joursEntre(maintenant, premier.debut) > SEMAINE_EN_JOURS && jourDeParis(premier.debut) === jourDeParis(devant[0].debut) ? remplir(t.ligue1, { jour: lesJours(devant) }) : '';
 };
 
 // Une étagère : son titre, ses affiches ; « dates » : chacune au-dessus de son jour. Au téléphone, quatre affiches en tout (« plus » :
@@ -218,7 +228,7 @@ const affiches = ({ donnees, montres, maintenant, t }) => {
   // décembre ». Sans ces mots, « 2 janvier » avant « 26 décembre » se relisait (le troisième jury).
   const memeJour = new Set(autres.map((m) => jourDeParis(m.debut))).size === 1;
   const quand = autres.length && (memeJour ? jourEnLettres(autres[0].debut) : t.cetteSemaine);
-  const dIciLa = Boolean(devant.length && autres.length && autres[0].debut < devant[0].debut);
+  const dIciLa = Boolean(memeJour && devant.length && jourDeParis(autres[0].debut) < jourDeParis(devant[0].debut));
   const etageres = [
     devant.length && etagere({ nom: 'clubs', titre: retourDeLaLigue1({ donnees, maintenant, t }, suite) || remplir(clubs.length > 1 ? t.leursMatchs : t.leurMatch, { clubs: clubs.join(' et ') }), matchs: devant, dates: true, auTelephone: AFFICHES_AU_TELEPHONE }),
     autres.length && etagere({ nom: 'semaine', titre: dIciLa ? remplir(t.dIciLa, { quand: quand.charAt(0).toLowerCase() + quand.slice(1) }) : capitale(quand), matchs: autres, dates: !memeJour, auTelephone: AFFICHES_AU_TELEPHONE - devant.length }),

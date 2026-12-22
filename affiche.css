@@ -114,12 +114,16 @@
   padding: 6px 8px;
   border-radius: 6px;
 }
+/* Les noms mesurés à la taille et à la largeur du papier, le temps de choisir --nom (imprimer.js). La largeur : celle que laisse une
+   compétition longue. */
+.affiche-essai { position: absolute; visibility: hidden; width: 62mm; font-weight: 750; line-height: 1.1; }
+.affiche-essai > * { display: block; }
 label.affiche-ligne__texte { cursor: pointer; }
 .affiche-heure { grid-area: heure; white-space: nowrap; font-size: 1.5rem; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; }
 .affiche-heure--a-confirmer { align-self: center; white-space: normal; font-size: 0.8125rem; font-weight: 700; line-height: 1.15; letter-spacing: 0; }
 /* La paire à côté du nom, en haut ; l’heure et la compétition sur la ligne de base du nom. */
 .affiche-match { grid-area: match; position: relative; display: flex; align-items: flex-start; gap: 10px; min-width: 0; font-size: 1.25rem; font-weight: 750; line-height: 1.2; }
-.affiche-match__nom { align-self: baseline; min-width: 0; overflow-wrap: anywhere; }
+.affiche-match__nom { align-self: baseline; min-width: 0; overflow-wrap: anywhere; text-wrap: balance; }
 .affiche-ligne { container: ligne / inline-size; }
 .affiche-competition { grid-area: competition; color: var(--encre-douce); font-size: 0.875rem; font-weight: 600; }
 /* À l’écran, en rem (texte agrandi compris) : chaque disposition garde entier un mot de 11,55 rem (15 lettres
@@ -230,7 +234,7 @@ label.affiche-ligne__texte { cursor: pointer; }
   .affiche-heure { font-size: calc(24pt * var(--echelle)); line-height: 1.05; }
   .affiche-heure--a-confirmer { font-size: calc(10pt * var(--echelle)); }
   /* La paire à côté du nom, en haut, à l’échelle (8 mm en A4). */
-  .affiche-match { gap: calc(2.5mm * var(--echelle)); font-size: calc(20pt * var(--echelle)); line-height: 1.1; }
+  .affiche-match { gap: calc(2.5mm * var(--echelle)); font-size: calc(var(--nom, 20pt) * var(--echelle)); line-height: 1.1; }
   .affiche svg.insigne, .affiche svg.insignes { width: auto; height: calc(8mm * var(--echelle)); }
   /* Plus étroit que l’A4 (A5, une échelle de 104 % et plus) : le jour au-dessus de ses matchs, la paire au-dessus du nom. */
   @media (max-width: 180mm) {

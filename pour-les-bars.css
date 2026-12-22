@@ -130,6 +130,9 @@
 /* Au téléphone, chaque écran en grand (celui de la porte coupé entre deux blocs), son bouton juste dessous : on touche, on voit. Puis les
    mots, sur toute la largeur. */
 .outil__cadre--porte { width: min(100%, 300px); justify-self: center; }
+/* L’écran de la porte est coupé entre deux blocs, au-dessus de « Scanner le suivant » : un seul bouton plein d’ambre dans la page, le vrai
+   (le jury, 22 décembre 2026). */
+.outil__cadre--porte .outil__ecran { aspect-ratio: 300 / 523.5; }
 @media (max-width: 37.49em) {
   .outil { gap: 0; }
   .outil__mots { display: contents; }
@@ -222,13 +225,16 @@
 }
 
 /* En anglais seulement : le résumé de la page « Confidentialité », des lignes réglées. */
-.privacy__intro { max-width: 40em; margin: 0 0 18px; }
-.privacy__liste { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--filet); }
-.privacy__liste li { padding: 13px 0 15px; border-top: 1px solid var(--filet); color: var(--texte-doux); font-size: 1rem; line-height: 1.45; }
-.privacy__liste strong { display: block; margin-bottom: 2px; color: var(--nuit); font-size: 1.0625rem; font-weight: 750; }
+/* En anglais, le résumé de la confidentialité : deux plis, comme les questions (le jury, 22 décembre 2026 : cinq écrans de texte avant le
+   formulaire). « Read the privacy summary » ouvre le premier (pour-les-bars.js). */
+.question h3 { margin: 0; font: inherit; letter-spacing: inherit; }
+.privacy__plis p { max-width: 40em; margin: 0 0 18px; }
+.privacy__plis ul { margin: 0 0 18px; padding: 0; list-style: none; }
+.privacy__plis ul li { padding: 13px 0 15px; border-top: 1px solid var(--filet); color: var(--texte-doux); font-size: 1rem; line-height: 1.45; }
+.privacy__plis ul strong { display: block; margin-bottom: 2px; color: var(--nuit); font-size: 1.0625rem; font-weight: 750; }
 @media (min-width: 960px) {
-  .privacy__liste li { position: relative; padding-left: 32%; }
-  .privacy__liste strong { position: absolute; left: 0; width: 29%; }
+  .privacy__plis ul li { position: relative; padding-left: 32%; }
+  .privacy__plis ul strong { position: absolute; left: 0; width: 29%; }
 }
 
 /* ---------- Propose ton bar : l’enseigne à son nom ---------- */

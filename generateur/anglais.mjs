@@ -405,7 +405,7 @@ ${ouverte ? `<div class="regarder-appel">\n  ${magasins}\n</div>` : `<a class="s
     const numeros = chapitre({
       id: 'titre-numeros', titre: tp.titreNumeros, intro: tp.chapeauNumeros,
       corps: `<ol class="par-numero">
-${t.numeros.map((autour, i) => { const n = i + 1; return `<li${barsDu(n) ? '' : ` id="${ancre(n)}"`}><b>${n}<sup>${VOIX.en.rang(n)}</sup></b> <span>${e(autour).replace(', ', ',<br>')}${barsDu(n) ? ` <a href="#${ancre(n)}">${nBars(barsDu(n))}</a>` : ''}</span></li>`; }).join('\n')}
+${t.numeros.map((autour, i) => { const n = i + 1; return `<li${barsDu(n) ? '' : ` id="${ancre(n)}"`}><b>${n}<sup>${VOIX.en.rang(n)}</sup></b> <span>${e(autour).replace(', ', ',<br>')}${barsDu(n) ? ` <a href="#${ancre(n)}">${nBars(barsDu(n))}</a>` : ouverte ? '' : ` <a class="suite" href="#attente">${e(tp.pasEncore)}</a>`}</span></li>`; }).join('\n')}
 </ol>`,
     });
     const conseils = `<div class="chap recit"><section class="regarder-section regarder-guide" aria-labelledby="titre-conseils">
@@ -419,7 +419,7 @@ ${tp.conseils.map((conseil) => { const [, phrase, reste] = /^(.+?\.) (.+)$/.exec
     ajouterUnGuide({
       textes: tp, cle: VILLE, chemin: CHEMINS_EN.paris, jumelle: PARIS_EN_FRANCAIS, titrePage: tp.titre, matchs: listes, bars: barsDe(aVenir), montres: barsDeParis,
       indexable: barsDeParis.length >= (contenu.villes?.[VILLE] ? SEUILS.barsParVilleAvecGuide : SEUILS.barsParVilleSansGuide), piece: 'paris', feuilles: [...FEUILLES_DE_PARIS, '/paris-anglais.css'],
-      corps: `${laScene}\n${feuille({ fil: fil([accueil, paris]), pages: ouvrir(colonnes.map((p) => p.join('\n'))) })}`,
+      corps: `${laScene}\n${feuille({ fil: fil([paris]), pages: ouvrir(colonnes.map((p) => p.join('\n'))) })}`,
     });
   }
 

@@ -177,7 +177,7 @@ test.describe('les conditions : de grandes phrases réglées', () => {
     for (const largeur of [390, 1440]) {
       await ouvrir(page, largeur, 900);
       await page.locator('.conditions').scrollIntoViewIfNeeded();
-      expect(await page.locator('.conditions__liste h3').allTextContents()).toEqual([
+      expect((await page.locator('.conditions__liste h3').allTextContents()).map((h) => h.replace(/\u00a0/g, ' '))).toEqual([
         'Gratuit pendant le lancement.', 'Sans engagement.', 'Tu choisis tes matchs et combien de places tu ouvres.', 'Rien sans ton accord.', 'Aucun bar ne paie pour passer devant un autre.',
       ]);
       const lignes = await page.locator('.conditions__liste li').evaluateAll((l) => l.map((e) => { const c = getComputedStyle(e); return { fond: c.backgroundColor, ombre: c.boxShadow, rayon: c.borderTopLeftRadius, trait: parseFloat(c.borderTopWidth) >= 1, titre: parseFloat(getComputedStyle(e.querySelector('h3')).fontSize) }; }));

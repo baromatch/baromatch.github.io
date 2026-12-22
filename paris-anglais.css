@@ -1,6 +1,7 @@
 /* Paris en anglais (anglais.mjs), après paris.css : les jours d’après, en plis ; ce qu’on trouve autour de chaque numéro, où mène la pièce touchée */
 .p-paris .rang__match { text-wrap: balance; }
 .p-paris .rang .regarder-compte { margin: 0; font-size: inherit; font-weight: 700; line-height: inherit; }
+.p-paris .question summary:has(small) { flex-wrap: wrap; row-gap: 4px; }
 .p-paris .question summary:has(small)::after { margin-left: 0; }
 .p-paris .question small { margin-left: auto; color: var(--texte-doux); font-size: 0.9375rem; font-weight: 500; letter-spacing: 0; white-space: nowrap; }
 /* Le menu tient deux rangs à 320 px : la ville cède un peu, le bouton reste entier. */
@@ -15,3 +16,6 @@
 .par-numero a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; margin-block: -8px; font-weight: 750; }
 .par-numero li:target { background: var(--nuit); box-shadow: 0 0 0 7px var(--nuit); color: var(--blanc-nuit); }
 .par-numero li:target span { color: inherit; }
+/* Sans bar, la pièce touchée mène à sa ligne : elle dit où ça en est, et mène à la liste d’attente (le jury, 22 décembre 2026). */
+.par-numero li:not(:target) .suite { display: none; }
+.par-numero .suite { display: flex; margin-top: 0; font-size: 0.9375rem; line-height: 1.25; }

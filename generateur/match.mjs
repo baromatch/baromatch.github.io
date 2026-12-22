@@ -176,7 +176,7 @@ const lignesDuPatron = (textes, { ceMatch, langue }) => {
   const t = textes.match;
   return `<div class="patron">
 ${ceMatch ? `<h3>${e(t.tuTiensUnBar)}</h3>
-${sommaire([[POUR_LES_BARS[langue], t.ajouteLeGratuitement], `<button class="geste" type="button" data-imprimer>${e(t.imprimer)}</button>`])}` : sommaire([[`${POUR_LES_BARS[langue]}#proposer`, t.proposerMonBar, t.tuTiensUnBar]])}
+${sommaire([[`${POUR_LES_BARS[langue]}#proposer`, t.proposerMonBar], `<button class="geste" type="button" data-imprimer>${e(t.imprimer)}</button>`])}` : sommaire([[`${POUR_LES_BARS[langue]}#proposer`, t.proposerMonBar, t.tuTiensUnBar]])}
 </div>`;
 };
 // Paris, en carton, sur la table : la ville entière mène à la page de Paris.

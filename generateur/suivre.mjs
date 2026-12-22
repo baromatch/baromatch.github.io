@@ -27,7 +27,7 @@ import { tableauPossible } from './tableau.mjs';
 import { appelSurPlace, fil, FOND_DES_PAGES, ligneDeListe, page, quand, statutDuMatch } from './gabarits.mjs';
 import { insigne, paireDInsignes, TAILLES } from './insigne.mjs';
 import { clubsDesPages, deDuNom, memoireDuClub } from './clubs.mjs';
-import { heureDeParis, jourDeParis, jourEnLettres } from './heure.mjs';
+import { dateCourte, heureDeParis, jourDeParis, jourEnLettres } from './heure.mjs';
 import { adresseDe, cheminDeLaVille, cheminDuBar, cheminDuMatch, debutDe, filDAriane, listeDesBars, pageWeb } from './jsonld.mjs';
 import { lesMoisDuClub, ancreDuMatch } from './mois.mjs';
 import { lireLEtatDeLAppli, texteSelonLEtat, TEXTES_DE_L_APPLI } from './appli.mjs';
@@ -420,9 +420,13 @@ ${feuille({
     const dansLesMatchs = new Map(matchs.flatMap((m) => [m.domicile, m.exterieur]).map((club) => [club.cle, club]));
     const lesClubs = [...new Set(matchs.flatMap((m) => [m.domicile.cle, m.exterieur.cle]))].map((cle) => clubsAvecPage.get(cle)).filter(Boolean)
       .sort((a, b) => a.nom.localeCompare(b.nom, 'fr') || a.cle.localeCompare(b.cle));
+    // Sous chaque club, le jour de son prochain match dans cette compétition, comme sur la page en anglais. (Le nombre de ses matchs se lisait
+    // de travers : « 4 matchs » ici, « 6 matchs » sur la page du club, toutes compétitions comprises. Le jury, 22 décembre 2026.)
+    const parDate = joues.toSorted((x, y) => x.debut - y.debut);
+    const sonProchain = (c) => parDate.find((m) => m.domicile.cle === c.cle || m.exterieur.cle === c.cle);
     const sectionClubs = lesClubs.length ? chapitre({
       id: 'titre-clubs', titre: remplir(t.titreClubs, { nom: competition.nom }), corps: `<ul class="ecurie">
-${lesClubs.map((c) => `<li><a href="${cheminDuClub(c.cle)}">${insigne(dansLesMatchs.get(c.cle) ?? c, { taille: TAILLES.liste, fond: FOND_DES_PAGES })}<b>${e(c.nom)}</b></a></li>`).join('\n')}
+${lesClubs.map((c) => `<li><a href="${cheminDuClub(c.cle)}">${insigne(dansLesMatchs.get(c.cle) ?? c, { taille: TAILLES.liste, fond: FOND_DES_PAGES })}<b>${e(c.nom)}</b>${sonProchain(c) ? ` <small>${e(dateCourte(sonProchain(c).debut))}</small>` : ''}</a></li>`).join('\n')}
 </ul>`,
     }) : '';
     const programme = parJour(suivants);

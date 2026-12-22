@@ -61,7 +61,7 @@
 /* Chaque heure est une feuille du programme (le papier de toute la maison), posée sur la table : son heure imprimée en grand. */
 .recit { --papier: #FAF7F1; --texte: #0A0B10; --texte-doux-scene: rgba(10, 11, 16, 0.76); position: relative; isolation: isolate; max-width: 30rem; padding: 18px 18px 20px; color: var(--texte); }
 .recit::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 2px; background: linear-gradient(rgba(250, 247, 241, 0.945), rgba(250, 247, 241, 0.945)), url(/img/carton/grain.svg) 0 0 / 130px, var(--papier); box-shadow: 0 -1px 0 #FFFFFF, 0 1px 0 #C9BFAB, 0 3px 5px rgba(0, 0, 0, 0.45), 0 30px 50px -10px rgba(0, 0, 0, 0.7); }
-.recit__etape { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 0 0 14px; padding-bottom: 10px; border-bottom: 4px solid var(--texte); font-size: 1.0625rem; font-weight: 750; line-height: 1; }
+.recit__etape { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 0 0 14px; padding-bottom: 10px; border-bottom: 4px solid var(--texte); font-size: 1.0625rem; font-weight: 750; line-height: 1; }
 .recit__etape time { margin-left: -0.03em; font-size: clamp(4rem, 23vw, 6rem); font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; font-variant-numeric: tabular-nums; line-height: 0.72; letter-spacing: 0.014em; }
 /* L’heure est déjà imprimée en grand au-dessus : à 21:00, le titre ne la redit qu’aux lecteurs d’écran. */
 .chapitre--envoi .recit__titre .insecable:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -75,7 +75,7 @@
 .recit__suite[hidden] { display: none; }
 /* L’appli, à la largeur de la feuille : un morceau de l’écran, assez grand pour se lire ; le téléphone sort du bas du papier. */
 .recit .appli { width: auto; margin: 14px 0 -20px; container-type: normal; }
-.recit .appli > .exemple { position: static; display: block; min-height: 0; margin: 0 0 10px; padding: 0; background: none; box-shadow: none; color: var(--texte-doux-scene); font-size: 0.8125rem; font-weight: 600; letter-spacing: 0; }
+.recit .appli > .exemple { position: static; display: block; min-height: 0; white-space: normal; margin: 0 0 10px; padding: 0; background: none; box-shadow: none; color: var(--texte-doux-scene); font-size: 0.8125rem; font-weight: 600; letter-spacing: 0; }
 .recit .telephone { max-width: 25rem; margin-inline: auto; padding: 9px 9px 0; border-radius: 38px 38px 0 0; background: #14151F; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18), inset 0 2px 1px rgba(255, 255, 255, 0.3), 0 -3px 14px -5px rgba(20, 21, 31, 0.45); }
 .recit .telephone__ecran { aspect-ratio: 300 / 357; border-radius: 30px 30px 0 0; outline: 0; }
 .chapitre[data-place] .telephone__ecran { aspect-ratio: 300 / 342; }

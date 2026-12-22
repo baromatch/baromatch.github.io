@@ -40,9 +40,9 @@
     "championsLeague": "Champions League"
   },
   "appli": {
-    "fermee": "Good to know: the Baromatch app is already in testing on iPhone and Android, and arrives on the App Store and Google Play soon, starting in Paris. It works in English as well as French, and you don’t need it to use these pages.",
+    "fermee": "Good to know: the Baromatch app is already in testing on iPhone and Android, and is coming soon to the App Store and Google Play, starting in Paris. It works in English as well as French, and you don’t need it to use these pages.",
     "ouverte": "Good to know: the Baromatch app works in English as well as French, on {plateformes}.",
-    "etat": "We write when the app opens in Paris. Free, in testing on iPhone and Android.",
+    "etat": "We’ll email you when the app opens in Paris. Free, in testing on iPhone and Android.",
     "etatOuverte": "Free, on {plateformes}"
   },
   "appel": {
@@ -56,7 +56,7 @@
     "exemple": "you@example.com",
     "bouton": "Notify me",
     "lienDeTete": "Notify me when the app opens in Paris",
-    "note": "We only write when Baromatch opens in Paris, and about early tests.",
+    "note": "We’ll only email you when Baromatch opens in Paris, and about early tests.",
     "lienNote": "What we keep, and for how long (in French)",
     "envoi": "Sign-ups go through Formspree, our provider in the USA, which then shows its own confirmation page.",
     "viePriveeTitre": "Your data and your rights",
@@ -72,7 +72,7 @@
     ]
   },
   "commentCaMarche": {
-    "titre": "How Baromatch works",
+    "titre": "How it works",
     "fermee": {
       "intro": "With the app, you’ll be able to:",
       "etapes": [
@@ -139,6 +139,7 @@
     "chapeauAujourdhui": "Today first, then the Premier League, European and PSG matches in Baromatch’s calendar for the next two weeks.",
     "sansMatch": "No Premier League, European or PSG match in Baromatch’s calendar for the next two weeks.",
     "titreNumeros": "Paris, by number",
+    "pasEncore": "No bar here yet. Notify me",
     "chapeauNumeros": "Every Paris address has a number, from the 1st in the middle to the 20th in the east. Here is what is around each one.",
     "titreConseils": "Match night in a Paris bar",
     "conseils": [
@@ -214,11 +215,10 @@
     "heureDeParis": "Paris time.",
     "heureAConfirmer": "The kick-off time isn’t fixed yet and may change.",
     "ou": ": where to watch it in Paris",
-    "agenda": "Add to calendar",
+    "agenda": "Add to calendar (in French)",
     "titreBars": "Paris bars showing it",
     "ailleurs": "Bars in other French cities showing it are on the",
     "ailleursLien": "French version of this page",
-    "ajouteLeGratuitement": "Suggest your bar",
     "tuTiensUnBar": "Run a bar in Paris?",
     "proposerMonBar": "Suggest your bar",
     "allumeLeTien": "Run a bar? Light yours up.",

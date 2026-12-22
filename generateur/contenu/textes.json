@@ -106,8 +106,6 @@
     "tuTiensUnBarSuite": "Baromatch cherche ses premiers bars à Paris.",
     "proposerMonBar": "Proposer mon bar",
     "allumeLeTien": "Tu tiens un bar\u00a0? Allume le tien.",
-    "tonBarDiffuse": "Ton bar diffuse ce match ?",
-    "ajouteLeGratuitement": "Ajoute-le gratuitement",
     "imprimer": "Imprimer l’affiche de ce match",
     "prochains": "{clubs} : leurs prochains matchs",
     "aucunProchain": "Pas d’autre match annoncé pour l’instant.",
@@ -313,7 +311,7 @@
     "aConfirmer": "heure à confirmer",
     "plan": "Paris découpé dans le carton, ses vingt arrondissements",
     "pasEncore": "Baromatch commence à Paris, et n’a pas de date pour {ville}.",
-    "titrePatron": "Tu tiens un bar à {ville} ?",
+    "titrePatron": "Tu tiens un\u00a0bar à\u00a0{ville}\u00a0?",
     "desAujourdhui": "À {ville}, dès aujourd’hui",
     "gestes": {
       "prevenir": ["Le jour où l’appli y arrive", "Être prévenu en premier"],

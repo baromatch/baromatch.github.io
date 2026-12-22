@@ -123,7 +123,7 @@ text.m-corde { font-size: 22px; }
 .boutique-produit--tote { --n: 43cqi; }
 .boutique-produit--sousbocks { --n: 19.7cqi; }
 .boutique-produit--echarpe .boutique-produit__vitrine { padding: 23cqi 0 17cqi; }
-.boutique-produit--echarpe .maquette { width: 114%; max-width: none; margin-inline: -7%; rotate: -17deg; }
+.boutique-produit--echarpe .maquette { width: 107%; max-width: none; margin-inline: -3.5%; rotate: -17deg; }
 .boutique-produit__corps { display: contents; }
 .boutique-produit > *, .boutique-produit__corps > * { grid-column: 1 / -1; margin: 0; }
 .boutique-produit__type { order: -2; padding: 9px 0 6px; font-size: 0.9375rem; font-weight: 700; line-height: 1.3; }
@@ -166,6 +166,8 @@ text.m-corde { font-size: 22px; }
 
 .boutique-produit--sousbocks { z-index: 0; margin: 0 calc(-1 * var(--marge)); padding: 0 var(--marge) 56px; border: 0; background: radial-gradient(max(70vw, 520px) 78% at 50% 44%, rgba(10, 11, 16, 0.06), rgba(10, 11, 16, 0.5) 58%, var(--nuit)), var(--bois) 50% 30% / var(--planche) auto var(--nuit); color: var(--blanc-nuit); --texte-doux: rgba(247, 247, 249, 0.86); --erreur: #FF9C8A; --focus: var(--blanc-nuit); }
 .boutique-produit--sousbocks .boutique-produit__type { padding-top: 16px; }
+/* Sur la table, le nom et le prix ont la crème de la lampe, comme tous les grands titres (carton.css). */
+@media screen { .boutique-produit--sousbocks :is(.boutique-produit__nom, .boutique-produit__prix) { color: #EBE1CD; } }
 .boutique-produit--sousbocks .boutique-produit__ajouter { background: var(--papier); color: var(--nuit); }
 .boutique-produit--sousbocks .boutique-produit__ajouter:hover { background: #FFFFFF; color: var(--nuit); }
 .pile { position: relative; display: block; height: 0; padding-bottom: 96%; }

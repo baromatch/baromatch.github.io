@@ -266,9 +266,10 @@ test('le maillage : la semaine et chaque page de match y mènent, le guide aussi
   const guide = readFileSync(path.join(racine, CHEMIN_DU_GUIDE.slice(1)), 'utf8');
   for (const chemin of CHEMINS) expect(guide, chemin).toContain(`href="${chemin}"`);
   const competition = pageDe(scenario, '/matchs/competition/ligue-1/');
-  // Ses clubs, en disques, chacun vers sa page : sur la table, et rangés sur la feuille avec le nombre de leurs matchs.
+  // Ses clubs, en disques, chacun vers sa page : sur la table, et rangés sur la feuille avec le jour de leur prochain match dans la compétition.
   const clubs = chapitre(competition, 'titre-clubs');
-  expect(sansInsignes(clubs)).toContain('<li><a href="/matchs/club/psg/"><b>PSG</b> <small>3 matchs</small></a></li>');
+  expect(sansInsignes(clubs)).toContain('<li><a href="/matchs/club/psg/"><b>PSG</b> <small>25 octobre</small></a></li>');
+  expect(clubs, 'un nombre de matchs se lisait contre celui de la page du club, toutes compétitions comprises').not.toMatch(/\d+ matchs?</);
   expect(clubs).toMatch(/<a href="\/matchs\/club\/psg\/"><svg class="insigne" /);
   expect(competition.contenu.match(/<ul class="etal__clubs"[\s\S]*?<\/ul>/)[0]).toMatch(/<a class="jeton" href="\/matchs\/club\/psg\/"><svg class="insigne" /);
   // Les matchs sont groupés par jour : un titre par jour, son chiffre en grand, sans « Ligue 1 » sur chacun ; aucune phrase ne redit

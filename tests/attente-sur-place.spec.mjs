@@ -116,7 +116,7 @@ test('sans bar publié, la liste du fan suit « Baromatch cherche ses premiers b
       expect(bloc, p.chemin).not.toContain('trouver-un-bar-qui-diffuse-le-match');
       // « Tu tiens un bar ? », le titre du patron, et sa ligne vers « Pour les bars ».
       expect(bloc, p.chemin).toContain('<h2 id="titre-premiers">Pas encore de bar pour ce match</h2>');
-      expect(bloc.match(/Proposer mon bar|Ajoute-le gratuitement/g), p.chemin).toEqual(['Ajoute-le gratuitement']);
+      expect(bloc.match(/Proposer mon bar|Ajoute-le gratuitement/g), p.chemin).toEqual(['Proposer mon bar']);
       expect(fin, p.chemin).toBeLessThan(patron);
       expect(ou('<h3>Tu tiens un bar\u00A0?</h3>'), p.chemin).toBeLessThan(patron);
     } else {

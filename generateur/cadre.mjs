@@ -104,9 +104,12 @@ export const cibleDeLAction = (contenu) => (/<form\b[^>]*\bid="attente"/.test(co
 // La phrase de la marque, une phrase par ligne : « Ton match. Ton bar. Ce soir. » → trois lignes, dont aucune ne se coupe.
 const phrases = (texte) => String(texte).match(/[^.!?]+[.!?]*/g)?.map((p) => p.trim()).filter(Boolean) ?? [];
 
+// Les pages qui existent en anglais : le pied d’une page en anglais y mène, au lieu de leur jumelle en français.
+const PAGES_EN_ANGLAIS = { 'premier-league': '/en/premier-league/', 'ligue-des-champions': '/en/champions-league/', paris: '/en/' };
 // Le pied de page, de nuit. marque : marque.json (le contact, X, le slogan, l’état de l’appli). avecPresse : la page
 // Presse existe. Sur une page en anglais, le même pied, ses mots en anglais, ses pages en anglais d’abord, sous la phrase
-// qui dit que le reste du site est en français.
+// qui dit que le reste du site est en français ; sur une page en français, à côté de X, le lien vers les pages en anglais (le jury,
+// 22 décembre 2026 : un visiteur qui tape baromatch.fr n’apprenait jamais qu’elles existent).
 // Écrit serré (une balise par ligne, sans retrait, sans classe que styles.css ne lit pas) : il est sur chaque page, et
 // une page de plus de 43 800 octets compressés perd un aller-retour sur un téléphone lent (tests/pour-les-bars.spec.mjs).
 // L’adresse passe à la ligne après « @ » (<wbr>), quand le texte est agrandi. La phrase de la marque est écrite une fois,
@@ -127,6 +130,8 @@ export const pied = (cadre, { marque, chemin = '', avecPresse = true, langue = '
   const clubs = `<ul class="pied__clubs">\n${cadre.clubs.map((c) => `<li>${a(`/matchs/club/${c.cle}/`, `${insigneDuPied(c)}${e(c.nom)}`, 'pied__club')}</li>`).join('\n')}\n</ul>`;
   // Un pli : fermé au téléphone (le pied tient sur un écran), ouvert d’office sur un grand écran (styles.css).
   const pli = (titre, contenu) => `<details class="pied__pli">\n<summary><h2>${e(titre)}</h2></summary>\n${contenu}\n</details>`;
+  // Au bout de la ligne de X, où il reste de la place : le pied tient toujours sur un écran de téléphone.
+  const enAnglais = anglais ? '' : `<a href="/en/" hreflang="en" lang="en">${e(t.langue)}</a>`;
   return `<footer class="pied page">${anglais ? `
 <p class="pied__langue">${e(t.langue)}</p>` : ''}
 <div class="pied__tete">
@@ -141,15 +146,15 @@ ${sousBockDeMarque('sb-pied', { photo: true })}
 <ul>
 ${appliOuverte(marque) ? '' : `<li>${a(anglais ? '/en/#attente' : '/#attente', e(t.attente), 'pied__action')}</li>\n`}<li>${a(anglais ? '/en/for-bars/#proposer' : '/pour-les-bars.html#proposer', e(t.proposer), 'pied__action')}</li>
 ${androidOuvert(marque) ? '' : `<li>${a('/testeurs-android.html', e(t.testeur))}</li>\n`}</ul>
-<p>${avecPresse ? a('/presse.html', e(t.contact)) : e(t.contact)}${deuxPoints} <a href="mailto:${e(marque.contact)}">${e(marque.contact).replace('@', '@<wbr>')}</a></p>${x ? `
-<p><a href="${e(x)}" rel="me noopener">X${deuxPoints} @${e(x.replace(/\/+$/, '').split('/').pop())}</a></p>` : ''}
+<p>${avecPresse ? a('/presse.html', e(t.contact)) : e(t.contact)}${deuxPoints} <a href="mailto:${e(marque.contact)}">${e(marque.contact).replace('@', '@<wbr>')}</a></p>${x || enAnglais ? `
+<p>${x ? `<a href="${e(x)}" rel="me noopener">X${deuxPoints} @${e(x.replace(/\/+$/, '').split('/').pop())}</a>` : ''}${x && enAnglais ? ' ' : ''}${enAnglais}</p>` : ''}
 </div>
 </div>
 <nav class="pied__plan" aria-label="${e(t.plan)}">
 ${colonne(t.matchs, liste(anglais ? [['/en/', t.paris], ['/en/premier-league/', m.premierLeague], ['/en/champions-league/', m.championsLeague]] : [['/ce-soir/', m.ceSoir], ['/matchs/', m.semaine], ['/agenda/', t.agenda]]))}
 ${colonne(t.clubs, clubs)}
-${pli(t.competitions, liste(cadre.competitions.map((c) => [`/matchs/competition/${c.cle}/`, (anglais && cadre.enAnglais[c.nom]) || c.nom])))}
-${pli(t.villes, liste([...cadre.villes.map((v) => [`/regarder-le-match/${v.cle}/`, v.nom]), ['/regarder-le-match/', t.toutesLesVilles]]))}
+${pli(t.competitions, liste(cadre.competitions.map((c) => [(anglais && PAGES_EN_ANGLAIS[c.cle]) || `/matchs/competition/${c.cle}/`, (anglais && cadre.enAnglais[c.nom]) || c.nom])))}
+${pli(t.villes, liste([...cadre.villes.map((v) => [(anglais && PAGES_EN_ANGLAIS[v.cle]) || `/regarder-le-match/${v.cle}/`, v.nom]), ['/regarder-le-match/', t.toutesLesVilles]]))}
 ${pli(t.baromatch, liste([
     [anglais ? '/en/for-bars/' : '/pour-les-bars.html', m.bars],
     ['/a-propos.html', anglais ? t.aPropos : m.aPropos],

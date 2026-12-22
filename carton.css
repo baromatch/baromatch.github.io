@@ -155,7 +155,7 @@ a.rang:hover .rang__match { text-decoration: underline; text-decoration-thicknes
 .refus li { padding: 18px 0 20px; border-top: 1px solid var(--filet); }
 .refus li:first-child { border-top: 1.5px solid var(--nuit); }
 .refus h3 { font-size: 1.875rem; font-stretch: 82%; font-variation-settings: "opsz" 96; line-height: 0.98; letter-spacing: -0.015em; }
-.questions { margin-top: 18px; border-block: 1.5px solid var(--nuit); }
+.questions, .privacy__plis { margin-top: 18px; border-block: 1.5px solid var(--nuit); }
 .question + .question { border-top: 1px solid var(--filet); }
 .question summary { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 12px 0; font-size: 1.1875rem; font-weight: 750; line-height: 1.2; letter-spacing: -0.015em; list-style: none; cursor: pointer; }
 .question summary::-webkit-details-marker { display: none; }
@@ -212,5 +212,7 @@ a.rang:hover .rang__match { text-decoration: underline; text-decoration-thicknes
   .galet { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .scene, .nappe { color: var(--nuit); }
   .scene__fixe, .nappe { min-height: 0; background: none; }
+  /* « Imprimer les arrière-plans » coché : la nuit du bas de la scène ne sort pas non plus. */
+  .scene__fixe::before, .scene__fixe::after { content: none; }
   .feuille { width: 100%; box-shadow: none; }
 }

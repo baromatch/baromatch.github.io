@@ -208,8 +208,12 @@ test.describe('les affiches de la semaine', () => {
       const jours = x.affiches.map((a) => a.jour);
       expect(jours, `${x.titre} : dans l’ordre des jours`).toEqual(jours.toSorted());
       const memeJour = x.nom === 'semaine' && new Set(jours).size === 1;
-      if (memeJour) expect(x.titre).toBe(jourEntier(jours[0]));
-      else if (x.nom === 'semaine') expect(x.titre).toBe('Cette semaine');
+      if (x.nom === 'semaine') {
+        // Les affiches des clubs suivis viennent avant : si elles sont d’un jour plus tardif, le titre le dit (« D’ici là, … »).
+        const quand = memeJour ? jourEntier(jours[0]) : 'Cette semaine';
+        const plusTot = memeJour && liste[0].nom === 'clubs' && jours[0] < liste[0].affiches[0].jour;
+        expect(x.titre).toBe(plusTot ? `D’ici là, ${quand[0].toLowerCase()}${quand.slice(1)}` : quand);
+      }
       expect(x.affiches.map((a) => a.vu), x.titre).toEqual(jours.map((j) => (memeJour ? '' : jourCourt(j))));
       expect(x.auTelephone + x.plus).toBe(x.affiches.length);
     }
@@ -224,7 +228,7 @@ test.describe('les affiches de la semaine', () => {
   const SUIVIS = Object.keys(PAGES_SUIVIES).filter((c) => !c.startsWith('_'));
   const joue = (m, cle) => m.domicile.cle === cle || m.exterieur.cle === cle;
   const leurs = (matchs) => [...new Set(SUIVIS.map((cle) => matchs.find((m) => joue(m, cle))).filter(Boolean))].slice(0, 2).toSorted((x, y) => x.debut - y.debut);
-  test('aucun des huit clubs suivis ne joue de la semaine : les affiches s’ouvrent sur le prochain match du PSG et de l’OM, quelle que soit leur date, sous « La Ligue 1 revient samedi 2 janvier », puis la semaine, sous son jour', async () => {
+  test('aucun des huit clubs suivis ne joue de la semaine : les affiches s’ouvrent sur le prochain match du PSG et de l’OM, quelle que soit leur date, sous « La Ligue 1 revient les 2 et 3 janvier », puis la semaine, sous son jour', async () => {
     const reel = await construireEnMemoire({ source: `scenario:${path.join(racine, 'tests', 'donnees', 'semaine-reelle.json')}`, maintenant: Date.parse('2026-12-21T23:45:00Z'), racine });
     const leBloc = (matchs, quand_ = '2026-12-21T23:45:00Z') => blocDeLaSemaine({ donnees: { ...reel.donnees, matchs }, textes: reel.contenu.textes, maintenant: Date.parse(quand_) });
     const titres = (b) => verifierLesEtageres(b).map((x) => x.titre);
@@ -232,7 +236,13 @@ test.describe('les affiches de la semaine', () => {
     expect(lire(b).slice(0, 2).map((a) => a.lien)).toEqual(['/matchs/brest-om-2027-01-02/', '/matchs/lens-psg-2027-01-03/']);
     expect(lire(b)).toHaveLength(AFFICHES_DE_L_ACCUEIL);
     for (const a of lire(b).slice(2)) expect(a.jour <= '2026-12-28', a.lien).toBe(true);
-    expect(titres(b)).toEqual(['La Ligue 1 revient samedi 2 janvier', 'Samedi 26 décembre']);
+    expect(titres(b)).toEqual(['La Ligue 1 revient les 2 et 3 janvier', 'D’ici là, samedi 26 décembre']);
+    // Les deux matchs le même jour : ce jour, avec son nom ; à cheval sur deux mois : les deux.
+    const auJour = (debut) => titres(leBloc(reel.donnees.matchs.filter((m) => m.competition !== 'Ligue 1' || SUIVIS.some((cle) => joue(m, cle))).map((m) => (m.slug === 'lens-psg-2027-01-03' ? { ...m, slug: `lens-psg-${debut.slice(0, 10)}`, debut: Date.parse(debut) } : m))))[0];
+    expect(auJour('2027-01-02T20:05:00Z')).toBe('La Ligue 1 revient samedi 2 janvier');
+    // Un autre match de Ligue 1 la veille (vendredi) : « revient » dirait un jour qu’aucune affiche ne montre ; les deux clubs, alors.
+    const leVendredi = { ...reel.donnees.matchs.find((m) => m.slug === 'brest-om-2027-01-02'), slug: 'nantes-metz-2027-01-01', debut: Date.parse('2027-01-01T19:45:00Z'), domicile: { cle: 'nantes', nom: 'FC Nantes', court: 'Nantes' }, exterieur: { cle: 'metz', nom: 'FC Metz', court: 'Metz' } };
+    expect(titres(leBloc([...reel.donnees.matchs, leVendredi]))[0]).toBe('Les matchs de l’OM et du PSG');
     expect(etageres(b)[0].affiches.map((a) => a.vu), 'chacune garde son jour').toEqual(['Sam. 2 janv.', 'Dim. 3 janv.']);
     expect(b.match(/La Ligue 1 revient/g), 'dit une seule fois').toHaveLength(1);
     // Le titre ne s’écrit que si les données le prouvent : un match de Ligue 1 dans les sept jours, il se tait ; les affiches, elles, restent.
@@ -248,7 +258,7 @@ test.describe('les affiches de la semaine', () => {
     expect(lire(enSemaine).slice(0, 2).map((a) => a.lien)).toEqual(['/matchs/nancy-lorraine-lille-2026-12-27/', '/matchs/lens-psg-2027-01-03/']);
     expect(lire(enSemaine).slice(2).every((a) => a.jour <= '2026-12-28')).toBe(true);
     expect(enSemaine).not.toContain('revient');
-    expect(titres(enSemaine)).toEqual(['Les matchs de Lille et du PSG', 'Samedi 26 décembre']);
+    expect(titres(enSemaine)).toEqual(['Les matchs de Lille et du PSG', 'D’ici là, samedi 26 décembre']);
     // Sept jours avant la reprise, elle n’est plus à plus d’une semaine : rien.
     expect(leBloc(reel.donnees.matchs, '2026-12-26T09:00:00Z')).not.toContain('revient');
     // Deux clubs suivis, mais pas en Ligue 1 (une coupe, en janvier) : elle ne s’annonce pas sur leurs matchs.
@@ -290,7 +300,9 @@ test.describe('les affiches de la semaine', () => {
     expect(libres.length).toBeGreaterThan(reste.length);
     for (const m of reste) expect(libres).toContain(m);
     expect(new Set(reste.map((m) => m.debut)).size).toBe(Math.min(reste.length, new Set(libres.map((m) => m.debut)).size));
-    expect(autres.titre).toBe('Samedi 31 octobre');
+    // Le premier match des clubs suivis est du lendemain : leur étagère passe devant, la seconde le dit.
+    expect(siennes.affiches[0].jour).toBe('2026-11-01');
+    expect(autres.titre).toBe('D’ici là, samedi 31 octobre');
     // Un jour de deux matchs, la veille : le second, puis la semaine, à autant de coups d’envoi différents.
     const laVeille = bloc('2026-10-30T07:00:00Z');
     const veille = lire(laVeille).map((a) => site.donnees.matchs.find((m) => a.lien === `/matchs/${m.slug}/`));

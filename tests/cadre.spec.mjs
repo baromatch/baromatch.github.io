@@ -450,7 +450,7 @@ test.describe('le contact du pied de page', () => {
       await page.goto('/presse.html');
       const lu = await page.evaluate(() => [...document.querySelectorAll('.pied__contact p a, .pied a[aria-current="page"]')]
         .map((a) => ({ texte: a.textContent.replace(/\s+/g, ' '), trait: getComputedStyle(a).textDecorationLine, courant: a.getAttribute('aria-current') })));
-      expect(lu.map((l) => l.texte)).toEqual(['Presse et partenariats', 'contact@baromatch.fr', 'X : @baromatchapp', 'Presse et partenariats']);
+      expect(lu.map((l) => l.texte)).toEqual(['Presse et partenariats', 'contact@baromatch.fr', 'X : @baromatchapp', 'Baromatch in English', 'Presse et partenariats']);
       for (const l of lu) expect(l.trait, l.texte).toBe('underline');
       expect(lu.filter((l) => l.courant).map((l) => l.texte)).toEqual(['Presse et partenariats', 'Presse et partenariats']);
     });

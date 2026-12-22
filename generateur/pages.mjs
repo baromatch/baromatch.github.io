@@ -17,7 +17,7 @@ import { aSonFichier, clubsDeLigue1 } from './agenda.mjs';
 import { lignesDuBadge } from './badge.mjs';
 import { corpsDuBar, corpsDuBarParti, FEUILLE_DU_BAR } from './bar.mjs';
 import { listeDAttente } from './attente.mjs';
-import { appel, appelSurPlace, carteDuBar, commentCaMarche, corpsEnDeuxColonnes, enAttenteDesBars, fil, filDuSoir, insignesDeLEnTete, insignesDuMatch, ligneDeListe, ligneDeMatch, offre, page, quand, quoi, REPERE_DU_PARTAGE, statutDuMatch, tuTiensUnBar, atouts, SCRIPT_DES_PLACES } from './gabarits.mjs';
+import { appel, appelSurPlace, carteDuBar, commentCaMarche, corpsEnDeuxColonnes, enAttenteDesBars, fil, filDuSoir, insignesDeLEnTete, insignesDuMatch, ligneDeListe, ligneDeMatch, offre, page, quand, quoi, REPERE_DU_PARTAGE, statutDuMatch, atouts, SCRIPT_DES_PLACES } from './gabarits.mjs';
 import { afficheDeLaPage, datesEnLettres, TEXTES as TEXTES_DU_PARTAGE } from './partage.mjs';
 import { lireLEtatDeLAppli, TEXTES_DE_L_APPLI, texteSelonLEtat } from './appli.mjs';
 import { corpsDuMatch, FEUILLE_DU_MATCH } from './match.mjs';

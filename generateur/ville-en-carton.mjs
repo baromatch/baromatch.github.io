@@ -176,24 +176,26 @@ const tourner = (poly, degres, k = 1, [dx, dy] = [0, 0]) => {
 const deplacer = (poly, dy) => poly.map(([x, y]) => [x, y + dy]);
 // Une page plus large que haute (téléphone et ordinateur) : la pièce entière au milieu, de quoi voir ses voisins autour.
 const PAGE = 1.12;
-// Le sous-bock du temps qui reste s’appuie sur le coin de la pièce, en bas, à droite : sa largeur et son rayon au téléphone (100 px sur une
-// image de 232), et le sens où il s’en écarte tant qu’il toucherait le numéro. L’unité : la hauteur de l’image.
-const APPUI = { largeur: 0.51, rayon: 0.228, sens: [0.77, 0.64], air: 0.012 };
-const rectangleDuNumero = (n, { x, y, corps }) => {
-  const [l, chiffres] = [(longueur(n) + 0.03 + longueur(rangDe(n)) * EXPOSANT) * corps, longueur(n) * corps];
-  const gauche = x - l / 2;
-  return [[gauche, y - HAUTEUR_DU_CHIFFRE * corps, gauche + chiffres, y + corps * 0.075], [gauche + chiffres, y - HAUTEUR_DU_CHIFFRE * corps, gauche + l, y - corps * 0.25]];
-};
-const loinDe = ([x, y], [x0, y0, x1, y1]) => Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(y0 - y, 0, y - y1));
-const appuyer = (n, poly, ep, place, vue) => {
-  const { rayon, sens: [ux, uy], air } = APPUI;
-  const coin = [...poly, ...deplacer(poly, ep)].reduce((m, p) => (p[0] * ux + p[1] * uy > m[0] * ux + m[1] * uy ? p : m));
-  const plusBas = vue.y + vue.h * (1.02 - rayon);
-  const libre = (c) => rectangleDuNumero(n, place).every((r) => loinDe(c, r) >= (rayon + air) * vue.h);
-  let t = -0.04;
-  const centre = () => [coin[0] + ux * t * vue.h, Math.min(coin[1] + uy * t * vue.h, plusBas)];
-  while (!libre(centre()) && t < 0.4) t += 0.005;
-  return { coin, centre: centre() };
+// Le sous-bock du temps qui reste s’appuie sur la pièce, en bas à droite le plus souvent. POSE : son centre, du 1er au 20e, en parts de
+// l’image (de gauche, du haut), là où il ne cache ni son numéro ni celui d’un voisin que la page nomme (numerosDesVoisins : un contrôle
+// le prouve pour les vingt). Sa largeur et son rayon au téléphone (100 px sur une image de 232), en hauteurs d’image. Sur un téléphone
+// court, il garde 88 px sur une image de 158 : un dixième plus gros, et c’est ce que les numéros évitent (gros).
+const POSE = [
+  [0.64, 0.7], [0.9, 0.58], [0.78, 0.76], [0.8, 0.6], [0.1, 0.6], [0.9, 0.62], [0.86, 0.58], [0.2, 0.58], [0.82, 0.46], [0.82, 0.72],
+  [0.84, 0.6], [0.86, 0.64], [0.8, 0.64], [0.84, 0.76], [0.92, 0.56], [0.58, 0.74], [0.32, 0.62], [0.92, 0.48], [0.84, 0.66], [0.74, 0.72],
+];
+const APPUI = { largeur: 0.51, rayon: 0.228, gros: 1.1 };
+// Le point d’un contour le plus proche d’un point : là où le sous-bock touche la pièce.
+const plusProche = ([x, y], poly) => poly.map(([ax, ay], i) => {
+  const [bx, by] = poly[(i + 1) % poly.length];
+  const [dx, dy] = [bx - ax, by - ay];
+  const k = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+  return [ax + k * dx, ay + k * dy];
+}).reduce((m, p) => (Math.hypot(p[0] - x, p[1] - y) < Math.hypot(m[0] - x, m[1] - y) ? p : m));
+const appuyer = (n, poly, ep, vue) => {
+  const [gauche, haut] = POSE[n - 1];
+  const centre = [vue.x + gauche * vue.l, vue.y + haut * vue.h];
+  return { coin: plusProche(centre, [poly, deplacer(poly, ep)].map((p) => plusProche(centre, p))), centre };
 };
 const tenueDe = uneFois((n) => {
   const poly = tourner(face(n), TOURNE[n - 1], GROSSIE, [0, -LEVEE]);
@@ -203,20 +205,25 @@ const tenueDe = uneFois((n) => {
   const [l, h] = [b.x1 - b.x0, b.y1 - b.y0 + ep];
   const large = Math.max(l / 0.66, (h / 0.84) * PAGE);
   const vue = { x: (b.x0 + b.x1 - large) / 2, y: (b.y0 + b.y1 + ep - large / PAGE) / 2, l: large, h: large / PAGE };
-  const appui = appuyer(n, poly, ep, place, vue);
-  const rond = Array.from({ length: 24 }, (_, i) => [0, 1].map((k) => appui.centre[k] + APPUI.rayon * vue.h * (k ? Math.sin : Math.cos)((i * Math.PI) / 12)));
+  const appui = appuyer(n, poly, ep, vue);
+  const rond = Array.from({ length: 24 }, (_, i) => [0, 1].map((k) => appui.coin[k] + APPUI.gros * (appui.centre[k] - appui.coin[k] + APPUI.rayon * vue.h * (k ? Math.sin : Math.cos)((i * Math.PI) / 12))));
   // Ce que la pièce, sa tranche, son ombre et le sous-bock cachent du plateau : un voisin écrit son numéro dans ce qui reste de lui à l’image.
-  const cache = [poly, deplacer(poly, ep), deplacer(poly, ep + LEVEE * 0.8), rond];
+  const cache = [poly, deplacer(poly, ep), deplacer(poly, ep + LEVEE * 0.8)];
   const dansLaVue = { x: vue.x + 6, y: vue.y + 6, l: vue.l - 12, h: vue.h - 12 };
-  const voisins = voisinsDe(n).map((m) => ({ m, place: numeroDans(m, face(m), { marge: 5, max: large * 0.115, vue: dansLaVue, cache }) }))
+  const autour = (caches) => voisinsDe(n).map((m) => ({ m, place: numeroDans(m, face(m), { marge: 5, max: large * 0.115, vue: dansLaVue, cache: caches }) }))
     .map((v) => ({ ...v, lisible: v.place.corps >= large * 0.05 }));
-  return { poly, place, ep, boite: b, vue, voisins, appui };
+  return { poly, place, ep, boite: b, vue, voisins: autour([...cache, rond]), sansLui: () => autour(cache), appui };
 });
-// Ce que redit arrondissement.css, pièce par pièce : le coin de la pièce, à partir du milieu de l’image et en hauteurs d’image ; puis
-// l’écart entre ce coin et le centre du sous-bock, en largeurs de sous-bock (sur un grand écran, il est plus petit, et reste contre elle).
+// Les voisins dont le numéro se lit autour de la pièce : avec le sous-bock posé dessus, et sans lui.
+export const numerosDesVoisins = (n) => {
+  const { voisins, sansLui } = tenueDe(n);
+  return [voisins, sansLui()].map((liste) => liste.filter((v) => v.lisible).map((v) => v.m));
+};
+// Ce que redit arrondissement.css, pièce par pièce : où le sous-bock touche la pièce, à partir du milieu de l’image et en hauteurs
+// d’image ; puis l’écart entre ce point et le centre du sous-bock, en largeurs de sous-bock (sur un grand écran, il est plus petit, et reste contre elle).
 export const appuiDe = (n) => {
   const { appui: { coin: [x, y], centre: [cx, cy] }, vue } = tenueDe(n);
-  return [(x - vue.x - vue.l / 2) / vue.h, (y - vue.y - vue.h / 2) / vue.h, (cx - x) / vue.h / APPUI.largeur, (cy - y) / vue.h / APPUI.largeur].map((v) => Number(v.toFixed(2)));
+  return [(x - vue.x - vue.l / 2) / vue.h, (y - vue.y - vue.h / 2) / vue.h, (cx - x) / vue.h / APPUI.largeur, (cy - y) / vue.h / APPUI.largeur].map((v) => Number(v.toFixed(2)) + 0);
 };
 
 // La page d’un arrondissement : sa pièce soulevée du plateau, son numéro découpé dedans ; autour, dans l’ombre, ses voisins,

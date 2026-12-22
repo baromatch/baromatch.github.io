@@ -231,23 +231,6 @@ ${etapes.map((etape) => `    <li><strong>${e(etape.titre)}</strong> ${e(etape.te
 </section>`;
 };
 
-// « Tu tiens un bar ? » : une carte de verre, et un bouton de verre droit vers le formulaire de la page des bars
-// (l’ambre reste à l’appel des fans). Une phrase vraie avant l’ouverture : Baromatch cherche ses premiers bars.
-// ceMatch : sur la page d’un match qui se joue, la carte parle de ce match (« Ton bar diffuse ce match ? ») et mène au
-// haut de « Pour les bars », où le patron lit ce que c’est avant le formulaire (ajouteTonBar).
-export const tuTiensUnBar = (textes, { ceMatch = false } = {}) => `<div class="regarder-bars-pro">
-    <p><strong>${e(ceMatch ? textes.match.tonBarDiffuse : textes.match.tuTiensUnBar)}</strong> ${e(textes.match.tuTiensUnBarSuite)}</p>
-    <a class="regarder-bars-pro__bouton" href="${ceMatch ? AJOUTE_TON_BAR : '/pour-les-bars.html#proposer'}">${e(ceMatch ? textes.match.ajouteLeGratuitement : textes.match.proposerMonBar)}</a>
-  </div>`;
-
-// « Ton bar diffuse ce match ? Ajoute-le gratuitement », sur la page de chaque match qui se joue : la question au patron
-// qui cherche son match, vers le haut de « Pour les bars » (ce que Baromatch fait pour lui, gratuit, sans engagement,
-// puis « Proposer mon bar »). Un match reporté ou annulé, qu’aucun bar ne diffusera à cette date, garde « Tu tiens un
-// bar ? Proposer mon bar ». Dans le bloc « Pas encore de bar » (enAttenteDesBars), une ligne ; à côté des bars d’un
-// match, la carte de verre (tuTiensUnBar, ceMatch).
-export const AJOUTE_TON_BAR = '/pour-les-bars.html';
-export const ajouteTonBar = (textes) => `<strong>${e(textes.match.tonBarDiffuse)}</strong> <a href="${AJOUTE_TON_BAR}">${e(textes.match.ajouteLeGratuitement)}</a>`;
-
 // Tant qu’aucun bar n’est publié (donnees.bars vide) : en tête des pages des matchs, le fait (« Pas encore de bar sur
 // Baromatch »), ce que la page attend, l’appel des fans, puis une ligne pour les bars ; court, pour que les matchs
 // restent près du haut de l’écran. Sur la page d’un match (match), le titre et la phrase parlent de ce match ; un match
@@ -267,8 +250,7 @@ export const ajouteTonBar = (textes) => `<strong>${e(textes.match.tonBarDiffuse)
 export const enAttenteDesBars = (marque, textes, { match = null, note = Boolean(match), guide = Boolean(match) && !match.statut, bars = null, tete = false, plan = '' } = {}) => {
   const t = textes.premiersBars;
   const [titre, texte] = !match ? [t.titre, t.matchs] : match.statut ? [t.titre, t.seul] : [t.titreMatch, t.match];
-  const ligneDesBars = `  <p class="regarder-premiers__bars">${match && !match.statut ? ajouteTonBar(textes)
-    : `<strong>${e(textes.match.tuTiensUnBar)}</strong> <a href="/pour-les-bars.html#proposer">${e(textes.match.proposerMonBar)}</a>`}</p>\n`;
+  const ligneDesBars = `  <p class="regarder-premiers__bars"><strong>${e(textes.match.tuTiensUnBar)}</strong> <a href="/pour-les-bars.html#proposer">${e(textes.match.proposerMonBar)}</a></p>\n`;
   const surPlace = Boolean(bars) && !marque.appli?.ouverte;
   return `<section class="regarder-section regarder-premiers" aria-labelledby="titre-premiers">
   <h2 id="titre-premiers">${e(titre)}</h2>

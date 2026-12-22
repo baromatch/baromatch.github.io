@@ -1,7 +1,7 @@
-// « Tu tiens un bar ? Ajoute-le gratuitement » : sur la page de chaque match qui se joue, le patron a son petit titre, à part des lignes du fan,
-// et sa ligne, vers le haut de « Pour les bars » (ce que Baromatch fait pour lui, gratuit, sans engagement,
-// puis « Proposer mon bar »). Une ligne réglée du papier, une seule fois, après la liste d’attente du fan (à l’ordinateur, au pied de la
-// page de gauche, sous le match) ; dessous, « Imprimer l’affiche de ce match », pour sa porte. Un match reporté ou annulé, qu’aucun
+// « Tu tiens un bar ? Proposer mon bar » : sur la page de chaque match qui se joue, le patron a son petit titre, à part des lignes du fan,
+// et sa ligne, vers le formulaire de « Pour les bars », avec les mots de tout le site (le jury, 22 décembre 2026 : « Ajoute-le
+// gratuitement » disait un geste immédiat, et gratuit pour toujours). Une ligne réglée du papier, une seule fois, après la liste d’attente
+// du fan (à l’ordinateur, au pied de la page de gauche, sous le match) ; dessous, « Imprimer l’affiche de ce match », pour sa porte. Un match reporté ou annulé, qu’aucun
 // bar ne diffusera à cette date, garde « Tu tiens un bar ? Proposer mon bar », et rien à imprimer ; « Ce soir », la semaine, les clubs
 // et les compétitions ne parlent pas de « ce match ». Avec des bars publiés, les mêmes lignes, sous les bars.
 import { test, expect } from '@playwright/test';
@@ -14,7 +14,7 @@ import { chargerLeContenu } from '../generateur/contenu.mjs';
 import { insecables } from '../generateur/gabarits.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
 
-const LIGNE = insecables('<h3>Tu tiens un bar ?</h3>\n<ul class="sommaire">\n<li class="regarder-suite"><a href="/pour-les-bars.html">Ajoute-le gratuitement</a></li>');
+const LIGNE = insecables('<h3>Tu tiens un bar ?</h3>\n<ul class="sommaire">\n<li class="regarder-suite"><a href="/pour-les-bars.html#proposer">Proposer mon bar</a></li>');
 const ANCIENNE = insecables('<li class="regarder-suite"><a href="/pour-les-bars.html#proposer"><small>Tu tiens un bar ?</small> Proposer mon bar</a></li>');
 const IMPRIMER = insecables('<li class="regarder-suite"><button class="geste" type="button" data-imprimer>Imprimer l’affiche de ce match</button></li>');
 const principal = (p) => p.contenu.split('<main')[1].split('</main>')[0];
@@ -41,8 +41,9 @@ test('chaque match qui se joue : la ligne et « Imprimer l’affiche », une foi
     expect(corps.indexOf('Baromatch cherche ses premiers bars'), p.chemin).toBeLessThan(corps.indexOf('id="titre-attente"'));
     expect(corps.indexOf('id="titre-attente"'), p.chemin).toBeLessThan(corps.indexOf(LIGNE));
     expect(corps.indexOf(LIGNE), p.chemin).toBeLessThan(corps.indexOf(IMPRIMER));
-    // Une fois : ni un second titre, ni « Proposer mon bar » en plus. Sous Paris éteint, juste après, l’invitation ne repose pas la question.
-    expect(corps.match(/Tu tiens un bar|Proposer mon bar/g), p.chemin).toEqual(['Tu tiens un bar']);
+    // Une fois : ni un second titre, ni « Proposer mon bar » en plus. Sous Paris éteint, juste après, l’invitation le dit autrement, en une
+    // seule phrase.
+    expect(corps.match(/Tu tiens un bar|Proposer mon bar/g), p.chemin).toEqual(['Tu tiens un bar', 'Proposer mon bar', 'Tu tiens un bar']);
     expect(corps.match(/Allume le tien\./g), p.chemin).toHaveLength(1);
     expect(corps.indexOf(IMPRIMER), p.chemin).toBeLessThan(corps.indexOf('Allume le tien.'));
   }
@@ -75,7 +76,8 @@ test('un match reporté ou annulé garde « Tu tiens un bar ? Proposer mon bar �
       const page = apres.pages.find((p) => p.type === 'match' && p.partage?.match.ids.includes(id));
       expect(page.partage.match.statut).toBe(statut);
       expect(principal(page), statut).toContain(ANCIENNE);
-      expect(principal(page), statut).not.toMatch(/Ajoute-le gratuitement|data-imprimer/);
+      expect(principal(page), statut).not.toMatch(/data-imprimer/);
+      expect(principal(page), statut).not.toContain(LIGNE);
     }
     expect(avant.every((p) => principal(p).includes(LIGNE))).toBe(true);
     expect(apres.pages.filter(seJoue)).toHaveLength(avant.length - 2);
@@ -88,6 +90,8 @@ test('« Ce soir », la semaine, les clubs et les compétitions ne disent pas «
   const autres = site.pages.filter((p) => ['ce-soir', 'semaine', 'club', 'competition'].includes(p.type));
   expect(autres.map((p) => p.type)).toEqual(expect.arrayContaining(['ce-soir', 'semaine', 'club', 'competition']));
   for (const p of autres) expect(p.contenu, p.chemin).not.toMatch(/Ton bar diffuse ce match|Imprimer l’affiche de ce match/);
+  // Partout, les mêmes mots pour le même geste.
+  for (const p of site.pages) expect(p.contenu, p.chemin).not.toMatch(/Ajoute-le gratuitement/);
 });
 
 test('avec des bars publiés : la ligne et l’affiche à imprimer, une fois, après les bars', async () => {

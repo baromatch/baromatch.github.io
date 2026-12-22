@@ -15,11 +15,11 @@ test.beforeAll(async () => {
   site = await construireEnMemoire({ source: `scenario:${SCENARIO}`, maintenant: MAINTENANT_DU_SCENARIO, racine, contenu: contenuDuScenario() });
 });
 
-test('« Add to calendar » : le même fichier que la page en français, pour un match à venir', () => {
-  const bouton = '<a class="regarder-agenda__bouton" href="/matchs/psg-barca-2026-10-24/match.ics" type="text/calendar">Add to calendar</a>';
+test('« Add to calendar (in French) » : le même fichier que la page en français, et le lien le dit, pour un match à venir', () => {
+  const bouton = '<a class="regarder-agenda__bouton" href="/matchs/psg-barca-2026-10-24/match.ics" type="text/calendar">Add to calendar (in French)</a>';
   expect(pageDe('/en/matches/psg-barca-2026-10-24/').contenu).toContain(bouton);
   expect(pageDe('/matchs/psg-barca-2026-10-24/').contenu).toContain('href="/matchs/psg-barca-2026-10-24/match.ics"');
-  expect(pageDe('/en/matches/le-havre-psg-2026-10-30/').contenu).toContain('href="/matchs/le-havre-psg-2026-10-30/match.ics" type="text/calendar">Add to calendar</a>');
+  expect(pageDe('/en/matches/le-havre-psg-2026-10-30/').contenu).toContain('href="/matchs/le-havre-psg-2026-10-30/match.ics" type="text/calendar">Add to calendar (in French)</a>');
 });
 
 test('le nombre de bars à l’anglaise : « 2 bars in Paris », « 1 bar in Paris »', () => {
@@ -37,7 +37,7 @@ test('sous la liste d’attente en anglais : chez qui part l’inscription, puis
     const html = pageDe(chemin).contenu;
     // Sans rien ouvrir : quand on écrit, où lire ce qu’on garde, et Formspree, aux États-Unis, dit au lecteur d’écran sur le bouton.
     const formulaire = html.match(/<form class="attente"[\s\S]*?<\/form>/)[0];
-    expect(lire(formulaire), chemin).toContain('We only write when Baromatch opens in Paris, and about early tests.');
+    expect(lire(formulaire), chemin).toContain('We’ll only email you when Baromatch opens in Paris, and about early tests.');
     expect(formulaire, chemin).toContain('href="/confidentialite.html#liste-attente" hreflang="fr"');
     expect(formulaire, chemin).toContain('<button class="attente__bouton" type="submit" aria-describedby="attente-envoi">Notify me</button>');
     expect(formulaire, chemin).toContain('<p class="attente__envoi" id="attente-envoi">Sign-ups go through Formspree, our provider in the USA, which then shows its own confirmation page.</p>');

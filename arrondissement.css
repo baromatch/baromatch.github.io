@@ -54,26 +54,26 @@
 /* Le temps qui reste : le sous-bock appuyé au coin de la pièce (--x, --y, en hauteurs d’image), à son écart d’elle (--dx, --dy, en
    largeurs de sous-bock) : ce que calcule ville-en-carton.mjs (appuiDe). Sur un grand écran, il est plus petit, et la touche encore. */
 .tenue .reste { --u: min(100cqh, 89.3cqw); --l: clamp(88px, 51cqh, 156px); position: absolute; left: calc(50% + var(--x) * var(--u) + var(--dx) * var(--l)); top: calc(50% + var(--y) * var(--u) + var(--dy) * var(--l)); width: var(--l); translate: -50% -44%; rotate: 8deg; pointer-events: none; }
-.n1 .reste { --x: .32; --y: .21; --dx: -.06; --dy: -.05; }
-.n2 .reste { --x: .21; --y: .34; --dx: .16; --dy: -.09; }
-.n3 .reste { --x: .2; --y: .34; --dx: .11; --dy: -.09; }
-.n4 .reste { --x: .36; --y: .27; --dx: -.06; --dy: -.05; }
-.n5 .reste { --x: .36; --y: .18; --dx: -.06; --dy: -.05; }
-.n6 .reste { --x: .19; --y: .42; --dx: .23; --dy: -.25; }
-.n7 .reste { --x: .16; --y: .32; --dx: .17; --dy: -.05; }
-.n8 .reste { --x: .25; --y: .26; --dx: .23; --dy: .06; }
-.n9 .reste { --x: .32; --y: .22; --dx: -.06; --dy: -.05; }
-.n10 .reste { --x: .36; --y: .31; --dx: -.06; --dy: -.05; }
-.n11 .reste { --x: .25; --y: .27; --dx: .07; --dy: .04; }
-.n12 .reste { --x: .3; --y: .1; --dx: .17; --dy: .14; }
-.n13 .reste { --x: .37; --y: .08; --dx: -.06; --dy: -.05; }
-.n14 .reste { --x: .36; --y: .35; --dx: -.06; --dy: -.11; }
-.n15 .reste { --x: .22; --y: .35; --dx: .23; --dy: -.11; }
-.n16 .reste { --x: .3; --y: -.02; --dx: .18; --dy: .15; }
-.n17 .reste { --x: .28; --y: .16; --dx: .23; --dy: .19; }
-.n18 .reste { --x: .29; --y: .12; --dx: .14; --dy: .12; }
-.n19 .reste { --x: .29; --y: .31; --dx: -.03; --dy: -.04; }
-.n20 .reste { --x: .21; --y: .42; --dx: -.06; --dy: -.25; }
+.n1 .reste { --x: .16; --y: .19; --dx: 0; --dy: .01; }
+.n2 .reste { --x: .35; --y: .03; --dx: .19; --dy: .09; }
+.n3 .reste { --x: .23; --y: .24; --dx: .16; --dy: .05; }
+.n4 .reste { --x: .34; --y: .1; --dx: 0; --dy: 0; }
+.n5 .reste { --x: -.37; --y: .11; --dx: -.15; --dy: -.01; }
+.n6 .reste { --x: .29; --y: .08; --dx: .31; --dy: .09; }
+.n7 .reste { --x: .28; --y: .03; --dx: .24; --dy: .1; }
+.n8 .reste { --x: -.3; --y: .06; --dx: -.07; --dy: .03; }
+.n9 .reste { --x: .35; --y: -.04; --dx: .01; --dy: 0; }
+.n10 .reste { --x: .36; --y: .22; --dx: 0; --dy: -.01; }
+.n11 .reste { --x: .24; --y: .15; --dx: .28; --dy: -.09; }
+.n12 .reste { --x: .3; --y: .1; --dx: .2; --dy: .09; }
+.n13 .reste { --x: .32; --y: .09; --dx: .03; --dy: .09; }
+.n14 .reste { --x: .37; --y: .26; --dx: .02; --dy: 0; }
+.n15 .reste { --x: .35; --y: .01; --dx: .23; --dy: .09; }
+.n16 .reste { --x: .05; --y: .21; --dx: .08; --dy: .06; }
+.n17 .reste { --x: -.21; --y: .12; --dx: .01; --dy: 0; }
+.n18 .reste { --x: .34; --y: -.06; --dx: .25; --dy: .08; }
+.n19 .reste { --x: .29; --y: .2; --dx: .18; --dy: -.07; }
+.n20 .reste { --x: .22; --y: .22; --dx: .1; --dy: 0; }
 .eclipse .reste__mots { font-size: 15.5cqi; line-height: 1.05; }
 .prochain { margin: 0 0 4px; color: rgba(247, 247, 249, 0.84); font-size: 0.9375rem; line-height: 1.25; }
 .prochain a { position: relative; }

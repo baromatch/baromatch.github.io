@@ -60,20 +60,21 @@ a.plateau__suivant:hover { color: var(--blanc-nuit); text-decoration: underline;
 .patron button { width: 100%; border-width: 1.5px 0 0; border-radius: 0; background: none; color: inherit; font-family: inherit; text-align: left; cursor: pointer; }
 /* La soirée, heure par heure */
 .soir { margin: 18px 0 0; padding: 0; border-bottom: 1.5px solid var(--nuit); list-style: none; }
-.soir li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; padding: 14px 0 18px; border-top: 1px solid var(--filet); }
+/* Texte agrandi : le dessin passe sous l’heure, il ne la couvre pas. */
+.soir li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 12px; padding: 14px 0 18px; border-top: 1px solid var(--filet); }
 .soir li:first-child { border-top: 1.5px solid var(--nuit); }
 .soir__h { font-size: 3.75rem; font-weight: 800; font-stretch: 78%; font-variant-numeric: normal; font-variation-settings: "opsz" 96; line-height: 0.8; letter-spacing: 0; white-space: nowrap; }
 .soir__h--mot { font-size: 2.375rem; }
-.soir p { grid-column: 1 / -1; margin: 10px 0 0; color: var(--texte-doux); }
+.soir p { flex: 1 0 100%; margin: 10px 0 0; color: var(--texte-doux); }
 .soir strong { display: block; color: var(--nuit); font-size: 1.25rem; font-weight: 750; line-height: 1.2; letter-spacing: -0.015em; }
 .phase { width: 104px; height: auto; }
 .phase__encre { mix-blend-mode: multiply; }
 .phase__lueur { mix-blend-mode: screen; }
 .phase--nuit { overflow: visible; }
 .phase--carton { width: 92px; margin: -4px 4px -8px 0; }
-.soir .soir__envoi { margin-inline: calc(var(--marge) * -1); padding: 18px var(--marge) 22px; border: 0; background: var(--nuit); }
+.soir .soir__envoi { display: grid; grid-template-columns: minmax(0, 1fr) auto; margin-inline: calc(var(--marge) * -1); padding: 18px var(--marge) 22px; border: 0; background: var(--nuit); }
 .soir__envoi .soir__h { color: var(--blanc-nuit); font-size: min(31vw, 9rem); }
-.soir__envoi p { color: rgba(247, 247, 249, 0.84); }
+.soir__envoi p { grid-column: 1 / -1; color: rgba(247, 247, 249, 0.84); }
 .soir__envoi strong { color: var(--blanc-nuit); font-size: 1.5rem; }
 .soir .soir__envoi + li { border: 0; }
 /* Paris en carton, la nuit */
@@ -140,7 +141,7 @@ a.plateau__suivant:hover { color: var(--blanc-nuit); text-decoration: underline;
   .feuille__page > .chap:first-child :is(h2, .regarder-attente--bloc:first-child > #titre-attente) { padding-top: 0; border-top: 0; }
   .chap > .regarder-attente--bloc:first-child { margin-top: 0; }
   .soir { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 30px; }
-  .soir li, .soir .soir__envoi { grid-template: auto auto 1fr / minmax(0, 1fr); align-items: end; margin: 0; padding: 26px 24px 28px; border: 0; border-top: 1.5px solid var(--nuit); }
+  .soir li, .soir .soir__envoi { display: grid; grid-template: auto auto 1fr / minmax(0, 1fr); align-items: end; margin: 0; padding: 26px 24px 28px; border: 0; border-top: 1.5px solid var(--nuit); }
   .soir li:first-child { padding-left: 0; }
   .soir li + li:not(.soir__envoi, .soir__envoi + li) { border-left: 1px solid var(--filet); }
   .phase { grid-row: 1; width: 176px; margin: 0 0 20px -14px; }
@@ -188,7 +189,7 @@ a.plateau__suivant:hover { color: var(--blanc-nuit); text-decoration: underline;
   .imprime-l-affiche .scene .belle :is(.plaque, .croisee, .heure) { opacity: 1; animation: none; transition: none; }
   .imprime-l-affiche .scene .scene__quand { position: relative; margin: 0; padding: 7.4cqi 0 0 47cqi; color: #0A0B10; font-size: 3.6cqi; font-weight: 700; line-height: 1.2; text-wrap: wrap; }
   .imprime-l-affiche .scene__quand::before { content: "Ici."; position: absolute; left: 0; top: 0; font-size: 24cqi; font-weight: 800; line-height: 1; letter-spacing: -0.055em; }
-  .imprime-l-affiche:lang(en) .scene__quand::before { content: "Here."; }
+  .imprime-l-affiche:lang(en) .scene__quand::before { content: "Here."; font-size: 18cqi; }
   .imprime-l-affiche .scene__quand::after { content: "baromatch.fr"; display: block; margin-top: 10cqi; padding-top: 1cqi; border-top: 0.35cqi solid #0A0B10; font-size: 2.4cqi; font-weight: 600; }
 }
 /* Le fil d’un match en anglais : le nom du match entier, ou pas du tout (l’affiche le dit), jamais « Arsenal v… » */

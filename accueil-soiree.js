@@ -69,11 +69,13 @@ if (place) {
     halo.closest('.cite').style.setProperty('--tenue', `${Math.round((milieu + monte - (p.top + p.bottom) / 2) / k)}px`);
   };
   if (calme) { mot.textContent = 'Garder ma place'; dit.textContent = 'Un appui suffit.'; }
-  // La place gardée et le doigt levé, au téléphone : la pastille monte sous la bande et sous son voile (26 px), le pass allumé se voit
-  // presque entier dessous. Au clavier, la page ne bouge pas.
+  // La place gardée et le doigt levé, au téléphone : la feuille monte sous la bande, avec son heure et son titre ; dessous, la place gardée,
+  // l’action et le pass allumé. Le titre ne sort de l’écran que si l’action ne s’y voyait pas encore (petit écran, texte agrandi). Déjà en
+  // place, rien ne bouge ; au clavier non plus. (Le jury, 22 décembre 2026 : la récompense cachait son titre et montrait la table vide.)
   let doigt = false, montre = false;
   const montrer = () => {
-    const reste = bouton.getBoundingClientRect().top - bande() - 32;
+    const [feuille, action] = [$('.recit', place), suite].map((e) => e.getBoundingClientRect());
+    const reste = Math.max(feuille.top - bande() - 8, action.bottom + 12 - (innerHeight - 60));
     if (!montre && !calme && !large.matches && reste > 24) scrollBy({ top: reste, behavior: 'smooth' });
     montre = true;
   };

@@ -109,7 +109,7 @@ test.describe('où en est l’appli', () => {
     expect(textes.appel.fermee.note).toMatch(/^L’appli tourne déjà en test sur iPhone et Android, et arrive bientôt sur l’App Store et Google Play\./);
     expect(textes.ville.appliFermee).toMatch(/^L’appli, elle, tourne déjà en test sur iPhone et Android, et arrive bientôt/);
     expect(JSON.parse(lire('generateur/contenu/feuille-du-patron.json')).feuille.ouEnEst.fermee).toContain('L’appli tourne déjà en test sur iPhone et Android, bientôt sur les stores');
-    expect(JSON.parse(lire('generateur/contenu/en.json')).appli.fermee).toMatch(new RegExp(`^Good to know: the Baromatch app is already in testing on iPhone and Android, and arrives on the App Store and Google Play soon`));
+    expect(JSON.parse(lire('generateur/contenu/en.json')).appli.fermee).toMatch(new RegExp(`^Good to know: the Baromatch app is already in testing on iPhone and Android, and is coming soon to the App Store and Google Play`));
   });
 
   test('l’ancienne phrase n’est dans aucun fichier publié écrit à la main', () => {

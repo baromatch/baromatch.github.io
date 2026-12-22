@@ -141,7 +141,7 @@ export const pagesDesArrondissements = ({ donnees, contenu, ville, debut = [], a
   const duJour = (m) => m.heureConfirmee && !m.statut && jourDeParis(m.debut) === jourDeParis(maintenant);
   const ceSoir = desClubs.matchs.some(duJour) ? null : aVenir.find((m) => duJour(m) && heureDuJour(m.debut) >= 17) ?? null;
   const aSuivre = desClubs.matchs.length ? [ceSoir, ...desClubs.matchs].filter(Boolean) : aVenir.slice(0, MATCHS_MAX);
-  const titreASuivre = !desClubs.de.length ? t.titreSemaine : ceSoir ? remplir(t.titreCeSoirPuis, { clubs: desClubs.de.map(sansDe).join(' et ') })
+  const titreASuivre = !desClubs.de.length ? t.titreSemaine : ceSoir ? remplir(t.titreCeSoirPuis, { clubs: desClubs.de.map((de) => sansDe(de).replace(/ /g, '\u00A0')).join(' et ') })
     : remplir(textes.ville.titreMatchsClubs, { de: desClubs.de.join(' et ') });
   const parHeure = (a, b) => a.match.debut - b.match.debut || a.match.slug.localeCompare(b.match.slug) || a.bar.nom.localeCompare(b.bar.nom, 'fr');
 

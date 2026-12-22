@@ -213,12 +213,12 @@ body > .pied { position: relative; z-index: 2; }
 .ecran:not([src]) { visibility: hidden; }
 
 /* 3. Après 21:00, la page continue sur le papier du programme. */
-.souvenir, .patron, .portes { --papier: #FAF7F1; --texte: #0A0B10; --texte-doux: rgba(10, 11, 16, 0.72); --texte-discret: rgba(10, 11, 16, 0.66); --texte-doux-scene: rgba(10, 11, 16, 0.76); --erreur: #B42318; --focus: #0A0B10; --goutte: #0A0B10; --blanc-nuit: #FFFFFF; position: relative; z-index: 2; width: min(100% - 10px, 1240px); margin: 0 auto; padding-inline: calc(var(--marge) - 5px); background: linear-gradient(rgba(250, 247, 241, 0.945), rgba(250, 247, 241, 0.945)), url(/img/carton/grain.svg) 0 0 / 130px, var(--papier); color: var(--texte); color-scheme: light; }
+.souvenir, .patron, .portes { --papier: #FAF7F1; --texte: #0A0B10; --texte-doux: rgba(10, 11, 16, 0.72); --texte-discret: rgba(10, 11, 16, 0.66); --texte-doux-scene: rgba(10, 11, 16, 0.76); --erreur: #B42318; --focus: #0A0B10; --goutte: #0A0B10; --blanc-nuit: #FFFFFF; position: relative; z-index: 2; width: min(100% - 10px, 1240px); margin: 0 auto; padding-inline: min(calc(var(--marge) - 5px), calc((1240px - var(--page)) / 2)); background: linear-gradient(rgba(250, 247, 241, 0.945), rgba(250, 247, 241, 0.945)), url(/img/carton/grain.svg) 0 0 / 130px, var(--papier); color: var(--texte); color-scheme: light; }
 .souvenir { display: grid; gap: 30px; padding-top: 40px; padding-bottom: 44px; border-radius: 2px 2px 0 0; box-shadow: 0 -1px 0 #FFFFFF, 0 -12px 34px rgba(0, 0, 0, 0.55); }
 .souvenir__mots { min-width: 0; }
 /* Sur le papier, une étiquette et un bouton de film sont imprimés, pas posés sur une pastille de nuit. */
 .souvenir .film3d__bouton { border-color: var(--texte); background: transparent; }
-.patron .appli > .exemple { position: static; display: block; min-height: 0; margin: 0 0 10px; padding: 0; background: none; box-shadow: none; color: var(--texte-doux-scene); font-size: 0.8125rem; font-weight: 600; letter-spacing: 0; text-align: left; }
+.patron .appli > .exemple { position: static; display: block; min-height: 0; white-space: normal; margin: 0 0 10px; padding: 0; background: none; box-shadow: none; color: var(--texte-doux-scene); font-size: 0.8125rem; font-weight: 600; letter-spacing: 0; text-align: left; }
 .souvenir__texte { margin: 12px 0 0; font-size: 1.0625rem; }
 /* Le bulletin des autres pages (programme.css). */
 /* « Me prévenir », en haut de la page, mène ici : la demande a son titre, à l’écran avec elle. */

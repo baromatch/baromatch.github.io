@@ -138,7 +138,7 @@ for (const { largeur, hauteur } of ECRANS) {
         expect(a.jour.gauche, 'le jour sort à gauche de son affiche').toBeGreaterThanOrEqual(a.gauche - 0.5);
         expect(a.jour.droite, 'le jour sort à droite de son affiche').toBeLessThanOrEqual(a.droite + 0.5);
         expect(serecouvrent(a.jour, a.dessin), 'le jour passe sur l’affiche').toBe(false);
-      } else expect(a.titre.texte, 'le titre de l’étagère dit le jour').toMatch(/^(Lundi|Mardi|Mercredi|Jeudi|Vendredi|Samedi|Dimanche)\s\d{1,2}(er)?\s\S+$/);
+      } else expect(a.titre.texte, 'le titre de l’étagère dit le jour').toMatch(/^(?:D’ici là, )?(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\s\d{1,2}(?:er)?\s\S+$/i);
       expect(a.titre.gauche, 'le titre sort de l’écran').toBeGreaterThanOrEqual(0);
       expect(a.titre.droite, 'le titre sort de l’écran').toBeLessThanOrEqual(largeurEcran + 0.5);
       expect(serecouvrent(a.titre, a.dessin), 'le titre passe sur l’affiche').toBe(false);

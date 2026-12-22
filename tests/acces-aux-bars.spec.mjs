@@ -38,7 +38,8 @@ test.describe('le moment « bars » de l’accueil, au temps « La ville répond
     await expect(lien).toHaveAttribute('href', '/pour-les-bars.html#proposer');
     await expect(lien).toHaveText('Proposer mon bar');
     await expect(page.locator('#bars a', { hasText: 'Proposer mon bar' })).toHaveCount(1);
-    await expect(liens.nth(1)).toHaveAttribute('href', '/pour-les-bars.html');
+    // « Voir la porte et la Console » : à elles, pas en haut de la page, trois écrans plus haut (le jury, 22 décembre 2026).
+    await expect(liens.nth(1)).toHaveAttribute('href', '/pour-les-bars.html#outils');
     await expect(liens.nth(1)).toHaveText('Voir la porte et la Console');
   });
 

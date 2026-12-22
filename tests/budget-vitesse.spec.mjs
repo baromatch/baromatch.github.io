@@ -243,11 +243,11 @@ const PAGES = [
   // 21 décembre 2026, le temps qui reste avant le coup d’envoi (decompte.js, 0,9 Ko, une requête) : sur ces deux pages du scénario, qui
   // chargent déjà partage.js, plan.css et plan.js ou places.js, la requête de plus fait 9 (mesuré 9) ; un club et un arrondissement restent à 7.
   // Les lignes « une vraie semaine » gardent leurs seuils (mesuré : match 8 requêtes, 143 Ko ; « Ce soir » 8, 146 ; club 7, 142 ; arrondissement 7, 144).
-  // 21 décembre 2026, deuxième passage : « Ce soir » et la semaine sont mises en scène sur la table (les affiches du soir et leur
-  // sous-bock ; sept piles et la petite affiche d’un grand jour) : la photo du bois (16,6 Ko) et celle du carton (4,9 Ko), partagées
-  // avec toutes les pages mises en scène, carton.css, programme.css, piles.css et soir.css ou semaine.css. Mesuré, ce soir 146 → 171,
-  // la semaine 166 → 175 ; partage.js et decompte.js ensemble 5,5 Ko sur « Ce soir », aucun script sur la semaine.
-  { nom: '« Ce soir »', chemin: '/ce-soir/', genere: true, budget: { requetes: 15, transfere: 173, js: 6, css: 110, images: 24 } },
+  // 21 décembre 2026, deuxième passage : « Ce soir » et la semaine sont mises en scène sur la table (les affiches du soir, leurs
+  // autocollants et leur sous-bock ; sept piles et la petite affiche d’un grand jour) : la photo du bois et celle du carton, partagées avec
+  // toutes les pages mises en scène, carton.css, programme.css, piles.css et soir.css ou semaine.css. Mesuré, ce soir 146 → 160, la
+  // semaine 166 → 164 ; aucun script sur la semaine.
+  { nom: '« Ce soir »', chemin: '/ce-soir/', genere: true, budget: { requetes: 15, transfere: 162, js: 4, css: 117, images: 12 } },
   // 21 décembre 2026, la page d’un match mise en scène (« Carton, sous la lampe ») : son affiche à deux encres sur la table, le sous-bock du
   // temps qui reste, la feuille. Quatre feuilles de plus (carton.css, programme.css, deux-encres.css, match.css : 14 Ko compressés) à la place de
   // regarder.css et de plan.css, l’encre des affiches (2 Ko), le bois à la taille du téléphone (5 Ko), le sous-bock du pied (5 Ko). Un match sans
@@ -294,8 +294,8 @@ const PAGES = [
   // Premier League 143,3, la Ligue 1 140,2, un club 139,0. Le même soir (B2), le plan d’une page de match est éteint, sans le
   // script ni les styles de la démo : un match pèse 143 et « Ce soir » 146, ils reviennent au budget commun (148, contre 150
   // et 149). Restent au-dessus : la semaine et la Ligue des champions.
-  { nom: 'la semaine, une vraie semaine', chemin: '/matchs/', reelle: true, genere: true, budget: { requetes: 13, transfere: 177, js: 4, css: 110, images: 24 } },
-  { nom: '« Ce soir », une vraie semaine', chemin: '/ce-soir/', reelle: true, genere: true, budget: { requetes: 15, transfere: 173, js: 6, css: 110, images: 24 } },
+  { nom: 'la semaine, une vraie semaine', chemin: '/matchs/', reelle: true, genere: true, budget: { requetes: 13, transfere: 166, js: 4, css: 115, images: 12 } },
+  { nom: '« Ce soir », une vraie semaine', chemin: '/ce-soir/', reelle: true, genere: true, budget: { requetes: 15, transfere: 162, js: 4, css: 117, images: 12 } },
   { nom: 'page de match, une vraie semaine', chemin: '/matchs/coventry-city-brentford-2026-12-30/', reelle: true, genere: true, budget: { requetes: 14, transfere: 160, js: 6, css: 111, images: 13 } },
   { nom: 'match en anglais, une vraie semaine', chemin: '/en/matches/coventry-city-brentford-2026-12-30/', reelle: true, genere: true, budget: { requetes: 14, transfere: 160, js: 6, css: 111, images: 13 } },
   { nom: 'Ligue des champions, une vraie semaine', chemin: '/matchs/competition/ligue-des-champions/', reelle: true, genere: true, polices: ['/fonts/bricolage-grotesque.woff2', '/fonts/bricolage-grotesque-etendu.woff2'], budget: { requetes: 14, transfere: 214, js: 4, css: 121, images: 33 } },

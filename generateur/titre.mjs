@@ -43,6 +43,8 @@ export const lignesDuNom = (nom, { seule = 5.6 } = {}) => {
   return lignes.map((ligne) => [ligne, lignes.length > 1 ? 'moitie' : 'nom']);
 };
 // Le titre d’une page : ses lignes, chacune [texte, rôle]. Une espace entre deux lignes : un lecteur d’écran et un robot
-// lisent une phrase.
+// lisent une phrase. Une lettre descend dans la dernière (« du Bayern », « du Barça ») : un peu d’air sous elle, sa queue ne se
+// fond pas dans le bord du carton (club.css, titre__descend).
+const DESCEND = /[gjpqyç]/;
 export const titreJustifie = (lignes) => `<div class="titre page"><h1 class="regarder-titre titre__h">${lignes
-  .map(([texte, role]) => `<span class="${role ? `titre__${role} ` : ''}${classesALaCoupe(texte, role)}">${e(texte)}</span>`).join(' ')}</h1></div>`;
+  .map(([texte, role], i) => `<span class="${role ? `titre__${role} ` : ''}${classesALaCoupe(texte, role)}${i === lignes.length - 1 && DESCEND.test(texte) ? ' titre__descend' : ''}">${e(texte)}</span>`).join(' ')}</h1></div>`;

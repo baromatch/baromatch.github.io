@@ -9,7 +9,7 @@ import { heureDeParis, isoDeParis } from './heure.mjs';
 import { clubDuDisque, dessinDe, insigne, paireDInsignes, TAILLES } from './insigne.mjs';
 import { grandeHeure, VOIX } from './langue.mjs';
 import { couleurVive } from './tableau.mjs';
-import { capitale, echapper as e } from './texte.mjs';
+import { auBoutDeLaLigne, avecSonChiffre, capitale, echapper as e } from './texte.mjs';
 import { HEURE_MS } from './donnees.mjs';
 
 export const FEUILLE_DU_CARTON = '/carton.css';
@@ -24,12 +24,13 @@ const FOND = 'light';
 // sans couleurs connues, rien.
 const BLANC_DE_PAPIER = '#D9D4C8';
 export const lueurDe = (club) => couleurVive(club) ?? (clubDuDisque(club) ? BLANC_DE_PAPIER : null);
-// Une couleur claire (un jaune, un blanc) baisse d’elle-même : les mots de la page passent dessus, à 5 contre 1 au moins.
+// Une couleur claire (un jaune, un blanc) baisse d’elle-même : les mots de la page passent dessus, le menu blanc et le grand titre
+// crème (carton.css), à 4,5 contre 1 au moins, là où le bois est le plus clair (mesuré sur les 116 pages de clubs).
 const canaux = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 const NUIT = canaux(COULEUR_DU_CARTON);
 const luminance = (c, force) => canaux(c).map((v, i) => v * force + NUIT[i] * (1 - force)).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
   .reduce((l, v, i) => l + v * [0.2126, 0.7152, 0.0722][i], 0);
-const CLAIR_MAX = 0.115;
+const CLAIR_MAX = 0.097;
 export const forceDe = (couleur, voulue) => {
   let force = voulue;
   while (force > 0.1 && luminance(couleur, force) > CLAIR_MAX) force -= 0.02;
@@ -155,6 +156,9 @@ export const motsDeLaScene = ({ avant = '', phrase, bouton = '', cible = '%atten
 ${avant ? `${avant}\n` : ''}<p class="scene__phrase">${e(phrase)}</p>${bouton ? `
 <a class="scene__bouton" href="${cible}">${e(bouton)}</a>` : ''}${apres ? `\n${apres}` : ''}
 </div>`;
+// « Comment en trouver un ? » : juste après « Pas encore de bar… », au premier écran, le guide (il n’existe qu’en français). La seule réponse
+// utile pour ce soir ; la feuille ne le répète pas.
+export const commentEnTrouver = ({ premiersBars: t }) => (t.commentEnTrouver ? ` <a class="scene__aide" href="/trouver-un-bar-qui-diffuse-le-match.html">${e(t.commentEnTrouver)}</a>` : '');
 // classe : le nom de la scène (« match ») ; lum : lumiere() ; dedans : le titre, l’objet et les mots, dans l’ordre du téléphone.
 export const scene = ({ classe, lum = '', dedans }) => `<section class="scene scene--${classe}">
 <div class="scene__fixe">
@@ -194,6 +198,14 @@ ${dedans}
 </div>`;
 };
 
+// Beaucoup de jours à venir (la Premier League en montre seize) : à l’ordinateur, leurs plis tiennent les deux pages, en deux colonnes à
+// soi (ouvrir un jour ne déplace que les siens), au lieu d’une colonne à côté d’une page vide ; au téléphone, une seule liste (club.css).
+export const PLIS_SUR_DEUX_PAGES = 10;
+export const plisEnDeux = (plis) => {
+  const moitie = Math.ceil(plis.length / 2);
+  return `<div class="plis">\n${[plis.slice(0, moitie), plis.slice(moitie)].map((colonne) => `<div>\n${colonne.join('\n')}\n</div>`).join('\n')}\n</div>`;
+};
+
 // Les bars d’un match ou d’une ville, rangés par lieu : à gauche l’arrondissement en grand (« 11e »), à droite ses bars, chacun une
 // entrée du programme (gabarits.mjs, carteDuBar). quartiers : [{ arrondissement, elements }] (pages.mjs, grouperParLieu) ; carte :
 // l’élément (une soirée ou un bar) → son HTML ; niveau : celui du titre de l’arrondissement, un sous celui de la ville.
@@ -212,19 +224,23 @@ export const chapitre = ({ id, titre, intro = '', corps = '', classe = '', nivea
 <h${niveau} id="${id}">${e(titre)}</h${niveau}>${intro ? `\n<p class="chap__intro">${e(intro)}</p>` : ''}${corps ? `\n${corps}` : ''}
 </section>`;
 
+// Un jour, dans l’ordre où on le dit : « dimanche » au-dessus, « 3 janvier » dessous, le numéro en grand (carton.css, .jour-bloc). Le même
+// partout où un jour est écrit en grand. Il se tait : la date entière est à côté, pour un lecteur d’écran.
+export const jourEnBloc = (debut, langue = 'fr') => {
+  const [semaine, numero, mois] = VOIX[langue].jour(debut).split(' ');
+  return `<span class="jour-bloc" aria-hidden="true"><span>${e(semaine)}</span> <b>${numero.replace(/\D+$/, (rang) => `<sup>${rang}</sup>`)}</b> <span>${e(mois)}</span></span>`;
+};
+
 // Une ligne de match du programme : un grand repère à gauche (l’heure sous le titre d’un jour ; ailleurs, le jour), le match et sa
 // compétition, ses insignes. avecPage : la ligne entière mène à la page du match. suite : ses bars, ou son statut (du HTML).
 const A_CONFIRMER = { fr: 'heure à confirmer', en: 'time to be confirmed' };
 export const rangDuMatch = (match, { avecPage = false, sousUnJour = false, sansCompetition = false, suite = '', langue = 'fr' } = {}) => {
   const voix = VOIX[langue];
   const heure = match.heureConfirmee ? voix.heure(match.debut) : A_CONFIRMER[langue];
-  const jour = (options) => dater(match.debut, langue, options);
-  const [grand, petit = ''] = sousUnJour
-    ? (match.heureConfirmee ? grandeHeure(heure) : ['–', heure])
-    : [jour({ day: 'numeric' }), `${jour({ weekday: 'long' })}<br>${jour({ month: 'long' })}`];
-  const dit = sousUnJour ? '' : `<span class="visuellement-cache">${e(capitale(voix.jour(match.debut)))} · </span>`;
-  const infos = [sousUnJour ? '' : `<span class="rang__heure">${e(heure)}</span>`, sansCompetition ? '' : e(match.competition)].filter(Boolean).join(' · ');
-  const dedans = `<time class="rang__quand" datetime="${debutDe(match)}">${dit}<b${sousUnJour ? '' : ' aria-hidden="true"'}>${e(grand)}</b>${petit ? `<span${sousUnJour ? '' : ' aria-hidden="true"'}>${petit}</span>` : ''}</time> <span class="rang__match"><span class="regarder-matchs__nom">${e(match.domicile.court)}${voix.entre}${e(match.exterieur.court)}</span><small class="regarder-matchs__infos">${infos}${suite}</small></span>${paireDInsignes(match.domicile, match.exterieur, { fond: FOND })}`;
+  const [grand, petit = ''] = match.heureConfirmee ? grandeHeure(heure) : ['–', heure];
+  const repere = sousUnJour ? `<b>${e(grand)}</b>${petit ? `<span>${petit}</span>` : ''}` : `<span class="visuellement-cache">${e(capitale(voix.jour(match.debut)))} · </span>${jourEnBloc(match.debut, langue)}`;
+  const infos = [sousUnJour ? '' : `<span class="rang__heure">${e(heure)}</span>`, sansCompetition ? '' : e(avecSonChiffre(match.competition))].filter(Boolean).join(' · ');
+  const dedans = `<time class="rang__quand" datetime="${debutDe(match)}">${repere}</time> <span class="rang__match"><span class="regarder-matchs__nom">${e(match.domicile.court)}${auBoutDeLaLigne(voix.entre)}${e(match.exterieur.court)}</span><small class="regarder-matchs__infos">${infos}${suite}</small></span>${paireDInsignes(match.domicile, match.exterieur, { fond: FOND })}`;
   return `<li>${avecPage ? `<a class="rang regarder-matchs__match" href="${voix.adresse(match)}">${dedans}</a>` : `<span class="rang regarder-matchs__match">${dedans}</span>`}</li>`;
 };
 export const rangs = (lignes) => `<ul class="rangs regarder-matchs">\n${lignes.join('\n')}\n</ul>`;

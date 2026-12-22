@@ -21,13 +21,15 @@
   .p-semaine .titre:has(.aj + .aj + .aj) { max-width: calc(31svh + 2 * var(--gouttiere)); }
   .p-semaine .titre__h { margin-top: 4px; }
   .p-semaine .piles { row-gap: 4px; padding-top: 6px; }
-  .p-semaine .pile__jour { margin-top: 3px; font-size: 0.9375rem; }
+  .p-semaine .pile__jour { margin-top: 3px; font-size: min(0.9375rem, 4.55vw - 1.5px); }
   .p-semaine :is(.pile__jour small, .pile__marque) { margin-top: 1px; font-size: 0.75rem; }
   .p-semaine .scene__mots { gap: 6px 18px; padding-top: 10px; }
   .p-semaine .scene__phrase { font-size: 1rem; line-height: 1.28; }
   .p-semaine .scene__bouton { min-height: 48px; margin-top: 2px; }
   .p-semaine .scene__fixe { padding-bottom: 14px; }
 }
+/* À 320 px, le bouton d’une semaine chargée reste sur le premier écran */
+@media (max-height: 740px) and (max-width: 345px) { .p-semaine .titre { max-width: calc(33svh + 2 * var(--gouttiere)); } .p-semaine .piles { --c: 70px; } }
 @media (prefers-reduced-motion: no-preference) {
   html:has(.p-semaine) { scroll-behavior: smooth; }
   .p-semaine .pile__carton { animation: poser 0.55s var(--pose) both; }

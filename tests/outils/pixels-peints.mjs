@@ -177,6 +177,10 @@ const pireDerriere = (image, ligne) => {
 // Le fond d’un pixel est la moyenne des 7 × 7 pixels autour de lui : une encre qui n’a pas pris partout, un fil clair du bois sont des
 // points d’un pixel ou deux, que l’œil fond dans leur couleur ; une lettre de 24 px et plus a des traits plus larges qu’eux.
 const RAYON_DU_GRAIN = 3;
+// Deux photos du même bord lissé (l’anneau autour du 11e) ne sont pas les mêmes au niveau près : jusqu’à 7 par canal, soit 12 de distance,
+// relevés le 22 décembre 2026. Un pixel qui change de 16 ou moins (9 niveaux par canal : invisible) n’a pas reçu de lettre : c’est ce
+// tremblement.
+const TREMBLEMENT = 16;
 const fondAutour = (image, x, y, rayon) => {
   const somme = [0, 0, 0];
   let n = 0;
@@ -201,7 +205,7 @@ const pireSousLesLettres = (image, avecTexte, ligne) => {
       const texte = [r, v, b].map((c, i) => c * a + fond[i] * (1 - a));
       const ecart = texte.map((c, i) => c - fond[i]);
       const longueur = ecart.reduce((t, c) => t + c * c, 0);
-      if (longueur < 100) continue;
+      if (longueur < 100 || Math.hypot(...vu.map((c, i) => c - fond[i])) <= TREMBLEMENT) continue;
       if (ecart.reduce((t, c, i) => t + c * (vu[i] - fond[i]), 0) / longueur < 0.5) continue;
       pixels += 1;
       const derriere = fondAutour(image, x, y, RAYON_DU_GRAIN);

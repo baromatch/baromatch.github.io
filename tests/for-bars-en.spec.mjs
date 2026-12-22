@@ -24,7 +24,7 @@ const API = 'https://api-production-8ce4.up.railway.app';
 const ADRESSE = `${API}/api/public/bar-contact`;
 
 const TITRE = 'Match nights, your bar on Baromatch — For bars';
-const DESCRIPTION = 'Baromatch shows your bar to fans looking for where to watch the match, and holds their places. Free while we launch. Request to join.';
+const DESCRIPTION = 'Baromatch shows your bar to fans looking for where to watch the match, and holds their spots. Free while we launch. Request to join.';
 const IMAGE_OG = '/img/og-for-bars-2026-12.jpg';
 const IMAGE_OG_ALT = 'The front of a bar cut in cardboard, at night: the room is lit and the sign says “Your bar”. Beside it: “Your bar, on match night. Know who’s coming before kick-off.”';
 
@@ -125,7 +125,7 @@ test.describe('the head, and the two languages', () => {
   // les autres pages en anglais disent déjà).
   test('a fan who lands here: the hero says what Baromatch is, and sends them to the English match pages', async ({ page }) => {
     await page.goto(PAGE);
-    await expect(page.locator('.ouverture-bars__texte')).toHaveText('Fans will find your bar on the Baromatch app and hold a place. You choose how many places you open: the rest of your bar stays as it is.');
+    await expect(page.locator('.ouverture-bars__texte')).toHaveText('Fans will hold a spot in the app. You choose how many spots you open up: the rest of your bar stays as it is.');
     const versLesMatchs = page.locator('.ouverture-bars__langue a[href="/en/"]');
     await expect(versLesMatchs).toHaveText('Where to watch, in English');
     await expect(page.locator('.ouverture-bars__langue span', { has: page.locator('a[href="/en/"]') })).toHaveText('A fan looking for a match? Where to watch, in English.');
@@ -256,7 +256,7 @@ test.describe('what the page says', () => {
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.locator('h1')).toHaveText('Know who’s coming before kick-off.');
     // La phrase qui parle du bar et du match suit le titre (elle est aussi dans l’onglet et dans la carte de partage).
-    await expect(page.locator('.ouverture-bars__valeur')).toHaveText('Match nights, your bar on Baromatch.');
+    await expect(page.locator('.ouverture-bars__valeur')).toHaveText('The app where football fans will find your bar.');
     const sections = await page.$$eval('main section', (liste) => liste.map((s) => s.getAttribute('aria-labelledby')));
     expect(sections).toEqual(['titre', 'evening-titre', 'titre-outils', 'titre-absent', 'titre-kit', 'titre-conditions', 'titre-marche', 'titre-questions', 'titre-privacy', 'titre-contact']);
     expect(await page.$$eval('main h2', (h) => h.map((e) => e.textContent))).toEqual([
@@ -288,6 +288,8 @@ test.describe('what the page says', () => {
       expect(alt.length).toBeGreaterThan(20);
       expect(alt).not.toMatch(BOISSONS_EN_ANGLAIS);
     }
+    // The two ways in, said as such, then what the bar sees at the door (22 December 2026), as on the French page.
+    await expect(page.locator('.outil--porte .outil__mots p')).toHaveText(['Two ways to check a fan in: the fan scans your bar’s QR code, or you aim at the fan’s pass. Without the app, people walk in as usual.', 'You see a nickname and a number of people, never an e-mail address.']);
     await page.locator('.outil__bouton', { hasText: 'See after the match' }).click();
     await expect(page.locator('#apres')).toBeChecked();
     await expect(page.locator('.outil--console .outil__retour')).toBeVisible();
@@ -295,7 +297,7 @@ test.describe('what the page says', () => {
 
   test('“What if a fan doesn’t turn up?”: a printed question, its answer beside it, the facts of the French page, said once', async ({ page }) => {
     await page.goto(PAGE);
-    await expect(page.locator('#absent .absent__reponse')).toHaveText('You decide how long a place is held: until kick-off, or 15 or 30 minutes after. At that time, a place whose arrival has not been checked is released, and the History counts the no-show.');
+    await expect(page.locator('#absent .absent__reponse')).toHaveText('You decide how long a spot is held: until kick-off, or 15 or 30 minutes after. At that time, a spot whose arrival has not been checked is released, and the History counts the no-show.');
     await expect(page.locator('.questions')).not.toContainText('turn up');
     expect(texteDe(principal(SOURCE_FR))).toContain('le coup d’envoi, 15 ou 30 minutes après');
   });
@@ -336,7 +338,7 @@ test.describe('what the page says', () => {
     expect(lignes).toHaveLength(6);
     expect(lignes[0]).toBe('Free while we launch. If it becomes paid, we offer you a price: you accept, or you stop.');
     expect(lignes[1]).toBe('No commitment. You stop whenever you want.');
-    expect(lignes[2]).toBe('You choose your matches and how many places you open. The rest of your bar stays as it is.');
+    expect(lignes[2]).toBe('You choose your matches and how many spots you open up. The rest of your bar stays as it is.');
     expect(lignes[3]).toBe('Nothing without your say-so. On this site, your bar appears only with your written consent.');
     const toute = texteDe(MAIN_EN);
     expect(toute).toContain('For your customers, Baromatch is free: what they have at the bar, they pay at the bar.');
@@ -361,6 +363,7 @@ test.describe('what the page says', () => {
     await expect(page.locator('#titre-contact ~ .chapo')).toHaveText('No account to create: a person reads every request and replies within 48 hours.');
     await expect(page.locator('#demande-envoyee')).toContainText('A person will reply to');
     await expect(page.locator('#demande-envoyee')).toContainText('within 48 hours. No automated e-mail.');
+    await expect(page.locator('#demande-envoyee')).toContainText('Nothing by then? Write to contact@baromatch.fr.');
     const faq = await page.$$eval('.questions details p', (p) => p.map((e) => e.textContent).join(' '));
     expect(faq).not.toMatch(/\b\d+\s*(?:hours?|h)\b/i);
   });
@@ -546,16 +549,21 @@ test.describe('what a busy owner reads without looking', () => {
   test('the sentence beside the flaps names each number the room draws: 41 in the bar, 23 with Baromatch, 18 walk-ins, 7 still expected', async ({ page }) => {
     await page.goto(PAGE);
     const phrase = (await page.locator('#evening .veillee__dit').innerText()).replace(/\s+/g, ' ').trim();
-    expect(phrase).toMatch(/^41 in the bar at 21:00, of 80 places\. 23 with Baromatch, 18 walk-ins, 7 still expected\.$/);
+    expect(phrase).toMatch(/^41 in the bar at 9 pm, out of 80\. 23 with Baromatch, 18 walk-ins, 7 still expected\.$/);
+    // Les heures à l’anglaise, comme sur les autres pages en anglais ; et « spot », pas « place » (« how many places you open » se lisait
+    // « combien de bars tu ouvres » : le jury, 22 décembre 2026).
+    const page_ = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
+    expect(page_).toMatch(/5 pm You open up 35 spots.*7 pm .*9 pm Kick-off/);
+    expect(page_).not.toMatch(/\b(?:1\d|2[0-3]):\d\d\b|\bplaces?\b/);
   });
 
   // 22 December 2026: the price is read to the end of its sentence, and the free poster is one tap away; the two other facts come just below.
-  test('on a phone (390 × 844, and 390 × 664 under the browser’s bars) the front, the button, the free poster and the whole price are all in the first screen', async ({ page }) => {
+  test('on a phone (390 × 844, and 390 × 664 under the browser’s bars) the front, the plate for the name, the button, the free poster and the whole price are all in the first screen', async ({ page }) => {
     for (const hauteur of [844, 664]) {
       await page.setViewportSize({ width: 390, height: hauteur });
       await page.goto(PAGE);
       await page.evaluate(() => document.fonts.ready);
-      for (const element of ['.devanture', '.actions .capsule', '.ouverture-bars__affiche', '.ouverture-bars__prix', '.ouverture-bars__confiance small']) await expect(page.locator(`.ouverture-bars ${element}`), `${hauteur} : ${element}`).toBeInViewport({ ratio: 0.99 });
+      for (const element of ['.devanture', '.nom-du-bar', '.actions .capsule', '.ouverture-bars__affiche', '.ouverture-bars__prix', '.ouverture-bars__confiance small']) await expect(page.locator(`.ouverture-bars ${element}`), `${hauteur} : ${element}`).toBeInViewport({ ratio: 0.99 });
     }
   });
 

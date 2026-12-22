@@ -17,11 +17,15 @@
   .p-match .scene__bouton { padding-inline: 20px; }
   .scene__envoyer { font-size: 0.9375rem; }
 }
+@media (max-width: 899.98px) { .scene--match:has(.scene__aide) .plateau { --p: clamp(216px, (100svh - var(--tete) - 257px) / 1.14, 82vw); } }
+@media (max-width: 389.98px) { .scene--match:has(.scene__aide) .plateau { --p: clamp(216px, (100svh - var(--tete) - 268px) / 1.14, 82vw); } }
+@media (max-width: 359.98px) and (max-height: 700px) { .scene__aide { display: none !important; } .scene--match:has(.scene__aide) .plateau { --p: clamp(168px, (100svh - var(--tete) - 264px) / 1.14, 82vw); } }
 @media (max-width: 359.98px) { .plateau { --p: clamp(168px, (100svh - var(--tete) - 264px) / 1.14, 82vw); } }
 .plateau:has(.barre) { --p: clamp(216px, (100svh - var(--tete) - 268px) / 1.14, 82vw); }
 @media (max-width: 359.98px) { .plateau:has(.barre) { --p: clamp(168px, (100svh - var(--tete) - 300px) / 1.14, 82vw); } }
 .scene__verite { margin: 0; font-size: 1.0625rem; font-weight: 750; line-height: 1.3; }
 .scene__verite a { display: inline-flex; align-items: center; min-height: 44px; margin-block: -10px; color: inherit; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.scene__verite .scene__aide { font-size: 1rem; font-weight: 600; }
 .scene__etat { margin: 2px 0 0; color: rgba(247, 247, 249, 0.8); font-size: 0.875rem; font-stretch: 88%; line-height: 1.4; text-wrap: balance; }
 .scene__etat a { color: inherit; }
 .reste__mots--longs, .eclipse .reste__mots { font-size: 15.5cqi; line-height: 1.05; }
@@ -43,8 +47,9 @@
 a.plateau__suivant:hover { color: var(--blanc-nuit); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 /* La feuille : le jour en grand */
 .le-match { container-type: inline-size; padding-top: 18px; }
-.jour-du-match { display: flex; align-items: flex-end; gap: 0.1em; margin: 0; font-size: min(46cqi, 15rem); font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.74; letter-spacing: -0.01em; }
-.jour-du-match > span:not(.visuellement-cache, .aj) { font-size: 0.29em; line-height: 0.9; letter-spacing: -0.005em; }
+.jour-du-match { margin: 0; font-size: min(42cqi, 11.5rem); font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.74; letter-spacing: -0.01em; }
+.jour-du-match .jour-bloc { gap: 0.06em 0.1em; }
+.jour-du-match .jour-bloc > span { font-size: 0.31em; line-height: 0.9; letter-spacing: -0.005em; }
 .jour-du-match .aj { --haut: 11rem; }
 .regarder-affiche { margin: 24px 0 0; font-size: 1.375rem; font-weight: 750; line-height: 1.15; letter-spacing: -0.02em; }
 .le-match__quand { margin: 4px 0 0; color: var(--texte-doux); }
@@ -55,32 +60,41 @@ a.plateau__suivant:hover { color: var(--blanc-nuit); text-decoration: underline;
 .patron button { width: 100%; border-width: 1.5px 0 0; border-radius: 0; background: none; color: inherit; font-family: inherit; text-align: left; cursor: pointer; }
 /* La soirée, heure par heure */
 .soir { margin: 18px 0 0; padding: 0; border-bottom: 1.5px solid var(--nuit); list-style: none; }
-.soir li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; padding: 14px 0 18px; border-top: 1px solid var(--filet); }
+/* Texte agrandi : le dessin passe sous l’heure, il ne la couvre pas. */
+.soir li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 12px; padding: 14px 0 18px; border-top: 1px solid var(--filet); }
 .soir li:first-child { border-top: 1.5px solid var(--nuit); }
 .soir__h { font-size: 3.75rem; font-weight: 800; font-stretch: 78%; font-variant-numeric: normal; font-variation-settings: "opsz" 96; line-height: 0.8; letter-spacing: 0; white-space: nowrap; }
 .soir__h--mot { font-size: 2.375rem; }
-.soir p { grid-column: 1 / -1; margin: 10px 0 0; color: var(--texte-doux); }
+.soir p { flex: 1 0 100%; margin: 10px 0 0; color: var(--texte-doux); }
 .soir strong { display: block; color: var(--nuit); font-size: 1.25rem; font-weight: 750; line-height: 1.2; letter-spacing: -0.015em; }
 .phase { width: 104px; height: auto; }
 .phase__encre { mix-blend-mode: multiply; }
 .phase__lueur { mix-blend-mode: screen; }
 .phase--nuit { overflow: visible; }
 .phase--carton { width: 92px; margin: -4px 4px -8px 0; }
-.soir .soir__envoi { margin-inline: calc(var(--marge) * -1); padding: 18px var(--marge) 22px; border: 0; background: var(--nuit); }
+.soir .soir__envoi { display: grid; grid-template-columns: minmax(0, 1fr) auto; margin-inline: calc(var(--marge) * -1); padding: 18px var(--marge) 22px; border: 0; background: var(--nuit); }
 .soir__envoi .soir__h { color: var(--blanc-nuit); font-size: min(31vw, 9rem); }
-.soir__envoi p { color: rgba(247, 247, 249, 0.84); }
+.soir__envoi p { grid-column: 1 / -1; color: rgba(247, 247, 249, 0.84); }
 .soir__envoi strong { color: var(--blanc-nuit); font-size: 1.5rem; }
 .soir .soir__envoi + li { border: 0; }
 /* Paris en carton, la nuit */
-.reperage { margin: 24px calc(var(--marge) * -1) 0; padding: 26px var(--marge) 24px; background: var(--nuit); color: var(--blanc-nuit); }
-.reperage__ville { position: relative; max-width: 34rem; margin-inline: auto; }
-.reperage__ville img { width: 100%; height: auto; opacity: 0.3; }
+.reperage { position: relative; z-index: 1; margin: 44px calc(var(--marge) * -1 - 5px) 0; padding: 16px calc(var(--marge) + 5px) 26px; background: linear-gradient(rgba(10, 11, 16, 0.5), rgba(10, 11, 16, 0.62)), var(--bois) 50% 30% / var(--planche) auto var(--nuit); color: var(--blanc-nuit); box-shadow: inset 0 14px 12px -10px rgba(0, 0, 0, 0.7), inset 0 -12px 12px -10px rgba(0, 0, 0, 0.6); --focus: var(--blanc-nuit); }
+/* Sa place est prise avant son image (width : dans une grille, une marge « auto » la réduirait à rien d’ici là). */
+.reperage__ville { display: block; position: relative; width: 100%; max-width: 326px; margin: 0 auto; border-radius: 6px; -webkit-tap-highlight-color: transparent; }
+.reperage__ville img { display: block; width: 100%; height: auto; filter: brightness(0.54) saturate(0.7); }
 .reperage__ville svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.reperage__noms text { fill: #F7F7F9; font-size: 40px; font-weight: 800; font-stretch: 80%; text-anchor: middle; dominant-baseline: central; }
-.reperage .allume { fill: #FFF6E4; }
-.reperage__noms .nom--allume { fill: #0A0B10; }
-.reperage figcaption { margin-top: 14px; font-size: 1.1875rem; font-weight: 750; line-height: 1.25; letter-spacing: -0.01em; text-wrap: balance; }
-.reperage figcaption span { display: block; margin-bottom: 4px; color: rgba(247, 247, 249, 0.8); font-size: 0.9375rem; font-weight: 500; letter-spacing: 0; }
+.reperage svg > g { fill: rgba(0, 0, 0, 0); }
+.reperage text { fill: #FFFFFF; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; text-anchor: middle; pointer-events: none; }
+.reperage .allume path { fill: #FFF1D6; }
+.reperage .allume text { fill: #0A0B10; }
+/* La pièce sous le doigt ou la souris se lève ; au clavier, la ville entière a son contour */
+.reperage svg > g:is(:hover, :active) > use { fill: #15110D; }
+.reperage svg > g:is(:hover, :active) > g { transform: translateY(-20px); }
+.reperage svg > g:is(:hover, :active) path { fill: #C9BB9F; filter: drop-shadow(0 13px 0 #7D7058) drop-shadow(0 16px 10px rgba(0, 0, 0, 0.7)); }
+.reperage svg > g:is(:hover, :active) text { fill: #0A0B10; }
+.reperage figcaption { margin-top: 6px; font-size: 1.1875rem; font-weight: 750; line-height: 1.25; letter-spacing: -0.01em; text-wrap: balance; }
+.reperage figcaption a { display: flex; align-items: center; min-height: 44px; padding-top: 0.5em; color: inherit; font-size: 1rem; font-weight: 700; letter-spacing: 0; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+@media (prefers-reduced-motion: no-preference) { .reperage svg g > g { transition: transform 0.22s var(--sortie-douce); } }
 .les-bars { padding-top: 20px; }
 /* Les prochains matchs */
 .mur { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 18px; margin: 22px 0 26px; padding: 0; list-style: none; }
@@ -127,7 +141,7 @@ a.plateau__suivant:hover { color: var(--blanc-nuit); text-decoration: underline;
   .feuille__page > .chap:first-child :is(h2, .regarder-attente--bloc:first-child > #titre-attente) { padding-top: 0; border-top: 0; }
   .chap > .regarder-attente--bloc:first-child { margin-top: 0; }
   .soir { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 30px; }
-  .soir li, .soir .soir__envoi { grid-template: auto auto 1fr / minmax(0, 1fr); align-items: end; margin: 0; padding: 26px 24px 28px; border: 0; border-top: 1.5px solid var(--nuit); }
+  .soir li, .soir .soir__envoi { display: grid; grid-template: auto auto 1fr / minmax(0, 1fr); align-items: end; margin: 0; padding: 26px 24px 28px; border: 0; border-top: 1.5px solid var(--nuit); }
   .soir li:first-child { padding-left: 0; }
   .soir li + li:not(.soir__envoi, .soir__envoi + li) { border-left: 1px solid var(--filet); }
   .phase { grid-row: 1; width: 176px; margin: 0 0 20px -14px; }
@@ -135,10 +149,11 @@ a.plateau__suivant:hover { color: var(--blanc-nuit); text-decoration: underline;
   .soir__h, .soir__h--mot, .soir__envoi .soir__h { grid-row: 2; font-size: 4.5rem; }
   .soir__envoi .soir__h { font-size: 6rem; }
   .soir p { grid-row: 3; align-self: start; }
-  .feuille__large > .reperage { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; column-gap: 64px; margin-top: 56px; padding-block: 44px; }
-  .feuille__large > .reperage .reperage__ville { max-width: 40rem; }
-  .feuille__large > .reperage figcaption { margin: 0; font-size: 2.125rem; font-weight: 800; line-height: 1.06; letter-spacing: -0.03em; }
-  .feuille__large > .reperage figcaption span { margin-bottom: 14px; font-size: 1.0625rem; letter-spacing: 0; }
+  .reperage { margin-inline: 0; padding-inline: 22px; border-radius: 3px; }
+  .feuille__large > .reperage { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: center; column-gap: 56px; margin: 56px calc(50% - 50vw) 0; padding: 28px calc(50vw - 50%); border-radius: 0; background: linear-gradient(90deg, var(--nuit) calc(50vw - min(50%, 620px)), rgba(10, 11, 16, 0.5) 34%, rgba(10, 11, 16, 0.5) 66%, var(--nuit) calc(50vw + min(50%, 620px))), var(--bois) 50% 30% / var(--planche) auto var(--nuit); }
+  .reperage__ville { max-width: 465px; }
+  .feuille__large > .reperage figcaption { margin: 0; font-size: 2.125rem; font-weight: 800; line-height: 1.06; letter-spacing: -0.02em; }
+  .feuille__large > .reperage figcaption a { margin-top: 14px; font-size: 1.125rem; }
   .feuille__large > .prochains .rangs { columns: 2; column-gap: 112px; margin-top: 24px; border-top: 1.5px solid var(--nuit); }
   .prochains .rangs li { break-inside: avoid; }
   .feuille__large > .prochains .rangs .rang { border-top: 0; border-bottom: 1px solid var(--filet); }
@@ -174,6 +189,8 @@ a.plateau__suivant:hover { color: var(--blanc-nuit); text-decoration: underline;
   .imprime-l-affiche .scene .belle :is(.plaque, .croisee, .heure) { opacity: 1; animation: none; transition: none; }
   .imprime-l-affiche .scene .scene__quand { position: relative; margin: 0; padding: 7.4cqi 0 0 47cqi; color: #0A0B10; font-size: 3.6cqi; font-weight: 700; line-height: 1.2; text-wrap: wrap; }
   .imprime-l-affiche .scene__quand::before { content: "Ici."; position: absolute; left: 0; top: 0; font-size: 24cqi; font-weight: 800; line-height: 1; letter-spacing: -0.055em; }
-  .imprime-l-affiche:lang(en) .scene__quand::before { content: "Here."; }
+  .imprime-l-affiche:lang(en) .scene__quand::before { content: "Here."; font-size: 18cqi; }
   .imprime-l-affiche .scene__quand::after { content: "baromatch.fr"; display: block; margin-top: 10cqi; padding-top: 1cqi; border-top: 0.35cqi solid #0A0B10; font-size: 2.4cqi; font-weight: 600; }
 }
+/* Le fil d’un match en anglais : le nom du match entier, ou pas du tout (l’affiche le dit), jamais « Arsenal v… » */
+@container (min-width: 15.01rem) { .p-match:lang(en) .feuille__tete li:last-child { flex: none; } }

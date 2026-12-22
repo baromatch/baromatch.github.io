@@ -1,6 +1,6 @@
 // « Pour les bars », ses couleurs (« Carton, sous la lampe », 22 décembre 2026 : styles.css, carton.css, pour-les-bars.css) : la
-// nuit, le papier du programme et du formulaire, l’ambre au seul bouton « Proposer mon bar » du premier écran (et aux places de
-// la salle). Ce qu’on vérifie ici, peint tel qu’il est : le contraste de chaque petit texte sur la nuit, sur le papier et sur une
+// nuit, le papier du programme et du formulaire, l’ambre au seul « Proposer mon bar », du premier écran puis du bandeau (et aux places
+// de la salle). Ce qu’on vérifie ici, peint tel qu’il est : le contraste de chaque petit texte sur la nuit, sur le papier et sur une
 // photo (4,5:1, tests/outils/textes-peints.mjs et pixels-peints.mjs), la page au repos et chacun de ses états ; le bord des champs
 // (3:1) ; le focus, bleu nuit sur le papier, ambre ou blanc sur la nuit ; la carte du formulaire de papier dès le premier
 // affichage, avant l’arrivée de pour-les-bars.css ; et le décalage au chargement, la police arrivée après le premier affichage.
@@ -23,6 +23,8 @@ const NUIT = 'rgb(10, 11, 16)';
 const PAPIER = 'rgb(250, 247, 241)';
 const AMBRE = 'rgb(255, 177, 61)';
 const BLANC = 'rgb(247, 247, 249)';
+// Un grand titre sur la nuit ou sur le bois : la crème de la lampe (carton.css).
+const CREME_DE_LA_LAMPE = 'rgb(235, 225, 205)';
 
 // Ce que la mesure des textes laisse de côté : le pied, commun à tout le site (le cadre a ses tests), l’enseigne de la devanture (un dessin muet), le
 // champ piège. Les pastilles « Écran de démonstration » comptent, comme tout ce qui se lit.
@@ -188,7 +190,8 @@ test.describe('la nuit et le papier', () => {
         couleurDeLaBarre: document.querySelector('meta[name="theme-color"]').content,
         page: style('body').backgroundColor,
         nuits: deTous('.scene__fixe, .nappe, .contact, .pied', 'backgroundColor'),
-        blancs: deTous('h1, .nappe__titre, .nappe h3, .heure b', 'color'),
+        titres: deTous('h1, .nappe__titre', 'color'),
+        blancs: deTous('.nappe h3, .heure b', 'color'),
         feuilles: deTous('main .feuille', 'backgroundColor'),
         encre: deTous('.manchette, .chap h2, .conditions__liste h3, .questions summary, .panier__etiquette', 'color'),
         // Rien ne fait carte dans la feuille : ni les conditions, ni les étapes, ni les questions n’ont de fond ou d’ombre.
@@ -200,6 +203,7 @@ test.describe('la nuit et le papier', () => {
     expect(lu.page).toBe(NUIT);
     // La devanture, la soirée, les outils, le kit, le formulaire, le pied : la même nuit.
     expect(lu.nuits).toEqual(Array(6).fill(NUIT));
+    expect(new Set(lu.titres)).toEqual(new Set([CREME_DE_LA_LAMPE]));
     expect(new Set(lu.blancs)).toEqual(new Set([BLANC]));
     // La question de l’absent, le programme, le formulaire : le même papier.
     expect(lu.feuilles).toEqual(Array(3).fill(PAPIER));
@@ -222,14 +226,14 @@ test.describe('la nuit et le papier', () => {
       }
       return { fonds, textes };
     }, AMBRE);
-    // « Proposer mon bar » (en haut), seul : « Envoyer ma demande » est de nuit, le bouton du bandeau de papier.
+    // « Proposer mon bar » (en haut), seul : « Envoyer ma demande » est de nuit, et le bouton du bandeau, ambre aussi, n’est dans la
+    // page qu’une fois celui-ci parti de l’écran (tests/pour-les-bars-objet.spec.mjs).
     expect(lu.fonds).toEqual(['a.capsule']);
     expect(lu.textes).toEqual([]);
   });
 
-  // « Proposer mon bar », survolé, dans la page (ambre, #FFC163 au survol, le texte de nuit) et dans le bandeau (de papier, blanc au
-  // survol). Le texte contre le fond du bouton survolé, lu dans le style et vérifié peint : le pixel du bord intérieur du bouton
-  // est bien ce fond.
+  // « Proposer mon bar », survolé, dans la page et dans le bandeau (ambre, #FFC163 au survol, le texte de nuit). Le texte contre le fond
+  // du bouton survolé, lu dans le style et vérifié peint : le pixel du bord intérieur du bouton est bien ce fond.
   test('« Proposer mon bar » survolé reste lisible : 4,5:1 au moins sur le fond du bouton survolé, dans la page et dans le bandeau', async ({ page }) => {
     await ouvrir(page, 1280);
     const boutons = page.locator('main .capsule, .bandeau__action', { hasText: 'Proposer mon bar' });
@@ -274,7 +278,7 @@ test.describe('la nuit et le papier', () => {
     });
     const avant = await lire();
     expect(avant).toEqual({
-      premierEcran: { fond: NUIT, titre: BLANC, taille: avant.premierEcran.taille, bouton: AMBRE, enseigne: ['rgb(20, 21, 31)', 'multiply'] },
+      premierEcran: { fond: NUIT, titre: CREME_DE_LA_LAMPE, taille: avant.premierEcran.taille, bouton: AMBRE, enseigne: ['rgb(20, 21, 31)', 'multiply'] },
       carte: PAPIER,
       champ: { fond: 'rgb(255, 255, 255)', bord: 'rgba(10, 11, 16, 0.5)', texte: NUIT, haut: '58px' },
       envoi: { fond: NUIT, texte: BLANC },

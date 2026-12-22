@@ -12,7 +12,8 @@ import path from 'node:path';
 import { racine } from './outils/environnement.mjs';
 import { MOT_DU_FONDATEUR, motPourMot, SIGNATURE_DU_FONDATEUR } from './outils/fondateur.mjs';
 import { liensDuPied, PIED, PIED_EN } from './outils/pied.mjs';
-import { contenuDuScenario, MAINTENANT_DU_SCENARIO, SCENARIO } from './outils/site-genere.mjs';
+import { CAPTURE, contenuDuScenario, MAINTENANT_DE_LA_CAPTURE, MAINTENANT_DU_SCENARIO, SCENARIO } from './outils/site-genere.mjs';
+import { chargerLeContenu } from '../generateur/contenu.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
 
 const ORIGINE = 'https://baromatch.fr';
@@ -276,8 +277,13 @@ test('comment on choisit les bars : l’accord écrit, et la phrase d’une page
   expect(accord).toContain('Après son accord écrit, pas avant.');
   // Le texte d’un bar parti, mot pour mot comme le générateur l’écrit sur sa page.
   expect(accord).toContain(`Sa page dit alors « ${TEXTES.bar.parti} » pendant 30 jours, puis disparaît.`);
-  // La phrase d’une page de match sans bar, mot pour mot comme le générateur l’écrit : vraie avec ou sans bar publié.
-  expect(normaliser(await page.locator('#match-sans-bar').textContent())).toContain(`« ${TEXTES.match.sansBar} »`);
+  // La phrase d’une page de match sans bar, mot pour mot comme une page du site l’écrit (jusqu’au 22 décembre 2026, la page citait une
+  // phrase qu’aucune page de match ne disait) : vraie avec ou sans bar publié.
+  const phrase = `${TEXTES.premiersBars.titreMatch}.`;
+  expect(normaliser(await page.locator('#match-sans-bar').textContent())).toContain(`« ${phrase} »`);
+  const { pages } = await construireEnMemoire({ source: `capture:${CAPTURE}`, maintenant: MAINTENANT_DE_LA_CAPTURE, racine, contenu: chargerLeContenu(racine) });
+  const unMatch = pages.find((p) => p.type === 'match');
+  expect(normaliser(unMatch.contenu.match(/<p class="scene__verite">([\s\S]*?)<\/p>/)?.[1].replace(/<[^>]+>/g, '') ?? '')).toContain(phrase);
 });
 
 test('comment on choisit les bars : les matchs, les places tenues par le bar, et ce qu’on refuse', async ({ page }) => {
@@ -294,13 +300,13 @@ test('comment on choisit les bars : les matchs, les places tenues par le bar, et
   expect(normaliser(await page.locator('#refus + ul').textContent())).toContain(`« ${MENTION_SANTE} »`);
 });
 
-// La page change avec cette version (les captures de l’appli : des chiffres inventés aussi) : datée du jour de sa mise
-// en ligne, le 1er novembre 2026, la même date aux trois endroits (la page, ses données structurées, le plan du site).
-// Avant : le 20 octobre partout, alors qu’elle avait changé depuis.
-test('comment on choisit les bars : datée du 1er novembre 2026, sur la page, dans ses données structurées et dans le plan du site', async ({ page }) => {
+// La page change avec cette version (elle ne dit plus que « les bars de l’appli sont à Paris », alors qu’il n’y en a pas
+// encore) : datée du jour de sa mise en ligne, le 22 décembre 2026, la même date aux trois endroits (la page, ses données
+// structurées, le plan du site).
+test('comment on choisit les bars : datée du 22 décembre 2026, sur la page, dans ses données structurées et dans le plan du site', async ({ page }) => {
   await page.goto(CONFIANCE);
   const affichee = normaliser(await page.locator('.document__date').textContent());
-  expect(affichee).toBe('Mise à jour le 1er novembre 2026');
+  expect(affichee).toBe('Mise à jour le 22 décembre 2026');
   const fiche = (await graphe(page)).find((n) => n['@id'] === `${ORIGINE}${CONFIANCE}#page`);
   expect(fiche.dateModified).toBe(dateIso(affichee));
   expect(readFileSync(path.join(racine, 'sitemap.xml'), 'utf8')).toContain(`<url><loc>${ORIGINE}${CONFIANCE}</loc><lastmod>${dateIso(affichee)}</lastmod></url>`);

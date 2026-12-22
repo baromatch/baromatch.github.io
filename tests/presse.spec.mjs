@@ -17,6 +17,9 @@ const PAGE = '/presse.html';
 const ORIGINE = 'https://baromatch.fr';
 const MARQUE = JSON.parse(readFileSync(path.join(racine, 'marque.json'), 'utf8'));
 const PHRASE_DROITS = 'Les logos, les captures, l’affiche et le texte à copier de cette page peuvent être repris pour parler de Baromatch : les images sans les modifier, le texte sans en changer le sens.';
+// Où on en est, à copier (le jury, 22 décembre 2026 : un journaliste croyait des bars déjà là, et des places déjà gardées). Sans date : une
+// phrase datée vieillit le jour où un bar arrive (tests/verite.spec.mjs).
+const OU_EN_EST = 'L’appli est en test sur iPhone et Android : on ne réserve pas encore, et Baromatch cherche ses premiers bars à Paris.';
 const normaliser = (texte) => texte.replace(/[\s  ]+/g, ' ').trim();
 
 // Un fichier à télécharger, son poids tel que la page le dit : en Ko de 1 000 octets, ou en Mo.
@@ -370,11 +373,12 @@ test('données structurées : une page « à propos » de l’Organization de l�
     [1, 'Accueil', `${ORIGINE}/`],
     [2, 'Presse et partenariats', `${ORIGINE}${PAGE}`],
   ]);
-  // Datée comme la page, et comme le plan du site : le 21 décembre 2026, ses écrans, la date du film et le lien du kit.
+  // Datée comme la page, en tête de la fiche, et comme le plan du site.
   const affichee = normaliser(await page.locator('.document__date').textContent());
-  expect(affichee).toBe('Mise à jour le 21 décembre 2026');
-  expect(fiche.dateModified).toBe('2026-12-21');
-  expect(readFileSync(path.join(racine, 'sitemap.xml'), 'utf8')).toContain('<url><loc>https://baromatch.fr/presse.html</loc><lastmod>2026-12-21</lastmod></url>');
+  expect(affichee).toBe('Mise à jour le 22 décembre 2026');
+  expect(await page.locator('.document__date').evaluate((p) => p.previousElementSibling?.id), 'sous le titre de la fiche').toBe('fiche-titre');
+  expect(fiche.dateModified).toBe('2026-12-22');
+  expect(readFileSync(path.join(racine, 'sitemap.xml'), 'utf8')).toContain('<url><loc>https://baromatch.fr/presse.html</loc><lastmod>2026-12-22</lastmod></url>');
 });
 
 test('le film en texte, les droits des visuels, et une adresse qui passe à la ligne à 200 %', async ({ page }) => {
@@ -456,7 +460,7 @@ test('l’ouverture : le kit et ses six liens, écrire pour la presse ou pour un
   expect(await page.locator('.feuille__tete').evaluateAll((l) => l.map((t) => [t.textContent.trim(), t.querySelector('a').getAttribute('href')]))).toEqual(Array(2).fill([`Presse et partenariats ${MARQUE.contact}`, `mailto:${MARQUE.contact}`]));
   const suite = await page.locator('.presse__suite a').evaluateAll((a) => a.map((l) => [l.textContent.replace(/[\s\u00a0]+/g, ' ').trim(), l.getAttribute('href')]));
   expect(suite).toEqual([
-    ['Ce qu’il n’est pas Ni paris, ni alcool à gagner, ni écusson ni logo de compétition ; aucun bar ne paie pour passer devant.', '#n-est-pas'],
+    ['Ce qu’il n’est pas Ni paris sportifs, ni alcool à gagner, ni écusson ni logo de compétition ; aucun bar ne paie pour passer devant.', '#n-est-pas'],
     ['Tu tiens un bar ? Proposer mon bar', '/pour-les-bars.html#proposer'],
   ]);
   // Les droits, avant le premier fichier.
@@ -512,7 +516,8 @@ test('la police : les chiffres de la phrase sur la chasse fixe ont tous la même
 
 // Le texte à copier se prend d’un geste (un toucher le sélectionne en entier), y compris sur iPhone, où Safari ne lit
 // que -webkit-user-select.
-test('le texte à copier : la phrase, la ligne et le paragraphe de marque.json, chacun sélectionné d’un geste', async ({ page }) => {
+test('le texte à copier : la phrase, la ligne et le paragraphe de marque.json, puis où on en est, chacun sélectionné d’un geste', async ({ page }) => {
+  expect(MARQUE.appli.ouverte, 'l’appli est ouverte : relire « Où on en est »').toBe(false);
   await page.goto(PAGE);
   const copie = await page.$$eval('.presse__copie > div', (lignes) => lignes.map((div) => {
     const texte = document.getElementById(div.querySelector('button').dataset.copie);
@@ -523,6 +528,7 @@ test('le texte à copier : la phrase, la ligne et le paragraphe de marque.json, 
     ['La phrase', MARQUE.slogan, 'all', true, false],
     ['En une ligne', normaliser(MARQUE.uneLigne), 'all', true, false],
     ['En un paragraphe', normaliser(MARQUE.description), 'all', true, false],
+    ['Où on en est', OU_EN_EST, 'all', true, false],
   ]);
   const feuille = readFileSync(path.join(racine, 'presse.css'), 'utf8');
   for (const regle of feuille.split('}').filter((r) => /user-select: all/.test(r))) expect(regle).toContain('-webkit-user-select: all;');
@@ -536,7 +542,7 @@ test.describe('« Copier »', () => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await page.goto(PAGE);
     const dit = page.locator('[data-copie-dite]');
-    for (const [nom, attendu] of [['Copier la phrase', MARQUE.slogan], ['Copier la ligne', MARQUE.uneLigne], ['Copier le paragraphe', MARQUE.description]]) {
+    for (const [nom, attendu] of [['Copier la phrase', MARQUE.slogan], ['Copier la ligne', MARQUE.uneLigne], ['Copier le paragraphe', MARQUE.description], ['Copier où on en est', OU_EN_EST]]) {
       const bouton = page.getByRole('button', { name: nom });
       await bouton.click();
       await expect(page.getByRole('button', { name: nom.replace('Copier', 'Copié') })).toBeVisible();

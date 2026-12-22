@@ -43,6 +43,9 @@ body.carton { background: var(--nuit); }
 /* Un titre à la largeur (ajuster.mjs) */
 .titre { container-type: inline-size; }
 .titre__h { margin: 14px 0 0; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.8; }
+/* Un grand titre posé sur la nuit ou sur le bois est éclairé par la même lampe que les objets : la crème de « Ici. » (à l’écran ; sur
+   papier, il garde l’encre). */
+@media screen { :is(.titre__h, .nappe__titre) { color: #EBE1CD; } }
 .titre__h > span { display: block; }
 .aj { --v: calc(var(--u) + 1); letter-spacing: -0.015em; font-size: clamp(min(2.25rem, 8rem / var(--v)), 100cqi / (var(--u) + var(--d)), var(--haut, 100cqi)); }
 .u0{--u:0} .u1{--u:1} .u2{--u:2} .u3{--u:3} .u4{--u:4} .u5{--u:5} .u6{--u:6} .u7{--u:7} .u8{--u:8} .u9{--u:9} .u10{--u:10} .u11{--u:11} .u12{--u:12} .u13{--u:13} .u14{--u:14} .u15{--u:15} .u16{--u:16} .u17{--u:17} .u18{--u:18} .u19{--u:19}
@@ -127,9 +130,13 @@ body.carton { background: var(--nuit); }
 .rangs { container-type: inline-size; }
 @container (max-width: 14rem) { .rang { grid-template-columns: minmax(0, 1fr) auto; } .rang__quand { grid-column: 1 / -1; } }
 .rang__quand { display: flex; align-items: center; gap: 0 7px; }
-.rang__quand b { font-size: 2.375rem; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.9; letter-spacing: 0; }
+.rang__quand b { color: var(--nuit); font-size: 2.375rem; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.9; letter-spacing: 0; }
 .rang__quand span:not(.visuellement-cache) { color: var(--texte-doux); font-size: 0.8125rem; font-weight: 600; font-stretch: 88%; line-height: 1.12; }
-.rang__match { font-size: min(1.1875rem, 10.4vw); font-weight: 750; line-height: 1.12; letter-spacing: -0.015em; }
+/* Un jour se lit dans l’ordre : « dimanche », puis « 3 janvier » */
+.jour-bloc { display: grid; grid-template-columns: auto auto; align-items: baseline; justify-content: start; gap: 2px 5px; }
+.jour-bloc > :first-child { grid-column: 1 / -1; }
+.jour-bloc sup { font-size: 0.4em; line-height: 0; vertical-align: 0.8em; }
+.rang__match { font-size: min(1.1875rem, 10.4vw); font-weight: 750; line-height: 1.12; letter-spacing: -0.015em; text-wrap: balance; }
 .rang__match small { display: block; margin-top: 4px; color: var(--texte-doux); font-size: 0.875rem; font-weight: 500; letter-spacing: 0; }
 .rang .insignes { width: 56px; height: auto; }
 /* Une ligne qui s’ouvre a son chevron, collé au nom ; un match sans page n’en a pas */
@@ -148,7 +155,7 @@ a.rang:hover .rang__match { text-decoration: underline; text-decoration-thicknes
 .refus li { padding: 18px 0 20px; border-top: 1px solid var(--filet); }
 .refus li:first-child { border-top: 1.5px solid var(--nuit); }
 .refus h3 { font-size: 1.875rem; font-stretch: 82%; font-variation-settings: "opsz" 96; line-height: 0.98; letter-spacing: -0.015em; }
-.questions { margin-top: 18px; border-block: 1.5px solid var(--nuit); }
+.questions, .privacy__plis { margin-top: 18px; border-block: 1.5px solid var(--nuit); }
 .question + .question { border-top: 1px solid var(--filet); }
 .question summary { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 12px 0; font-size: 1.1875rem; font-weight: 750; line-height: 1.2; letter-spacing: -0.015em; list-style: none; cursor: pointer; }
 .question summary::-webkit-details-marker { display: none; }
@@ -157,6 +164,8 @@ a.rang:hover .rang__match { text-decoration: underline; text-decoration-thicknes
 .question p { max-width: 40rem; margin: 0 0 18px; color: var(--texte-doux); }
 /* La table, au milieu de la page */
 .nappe { position: relative; z-index: 1; margin: -4px 0 0; padding: 64px 0 60px; background: radial-gradient(max(78vw, 620px) max(56vw, 480px) at var(--lampe, 48% 44%), rgba(10, 11, 16, 0.06), rgba(10, 11, 16, 0.5) 58%, var(--nuit)), var(--bois) 50% 30% / var(--planche) auto var(--nuit); color: var(--blanc-nuit); --focus: var(--ambre); }
+/* À l’ordinateur, le bois rentre dans la nuit en haut et en bas : aucun bord net de part et d’autre d’une feuille */
+@media screen and (min-width: 900px) { .nappe::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(var(--nuit) 4px, rgba(10, 11, 16, 0.8) 44px, rgba(10, 11, 16, 0.36) 104px, rgba(10, 11, 16, 0) 176px, rgba(10, 11, 16, 0) calc(100% - 176px), rgba(10, 11, 16, 0.36) calc(100% - 104px), rgba(10, 11, 16, 0.8) calc(100% - 44px), var(--nuit) calc(100% - 4px)); pointer-events: none; } }
 .nappe a { color: inherit; }
 .nappe__titre { margin: 0; font-size: min(clamp(3.25rem, 15vw, 7rem), 22vw); font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.84; letter-spacing: -0.015em; }
 .nappe__note { margin: 30px 0 0; color: rgba(247, 247, 249, 0.82); font-size: 0.9375rem; }
@@ -203,5 +212,7 @@ a.rang:hover .rang__match { text-decoration: underline; text-decoration-thicknes
   .galet { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .scene, .nappe { color: var(--nuit); }
   .scene__fixe, .nappe { min-height: 0; background: none; }
+  /* « Imprimer les arrière-plans » coché : la nuit du bas de la scène ne sort pas non plus. */
+  .scene__fixe::before, .scene__fixe::after { content: none; }
   .feuille { width: 100%; box-shadow: none; }
 }

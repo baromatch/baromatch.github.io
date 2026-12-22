@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { racine } from './outils/environnement.mjs';
+import { leSousBockEstPose } from './outils/attente.mjs';
 import { PROFILS } from './outils/marque.mjs';
 import { fichierDe, PAGES } from './outils/pages.mjs';
 
@@ -471,7 +472,8 @@ test.describe('l’ouverture de l’accueil', () => {
     expect(tout.autres, 'rien ne bouge autour du sous-bock').toEqual([]);
     expect(tout.objet.filter((n) => !['chute', 'pile-penche', 'pile-reflet', 'lueur', 'transition transform', 'transition opacity'].includes(n))).toEqual([]);
     for (const [n, fin] of tout.seulesDansLObjet) { expect(['chute', 'transition transform', 'transition opacity']).toContain(n); expect(fin, n).toBeLessThanOrEqual(1000); }
-    // Le sous-bock se pose (une seule fois, moins d’une seconde : plus haut), et rien ne repart ensuite.
+    // Le sous-bock arrive 0,4 s après le chargement, se pose (une seule fois, moins d’une seconde : plus haut), et rien ne repart ensuite.
+    await onglet.waitForFunction(leSousBockEstPose);
     await expect.poll(async () => (await lire()).seulesDansLObjet.length, { timeout: 8000 }).toBe(0);
     await onglet.waitForTimeout(1300);
     const apres = await lire();

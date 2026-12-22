@@ -4,14 +4,15 @@
 //   commencé, fini, aucun ; la question du haut et la ligne disent le même jour ;
 // - « Ta soirée, heure par heure » : sa feuille et son script après le chargement et le premier affichage ; fixe sans
 //   script et avec « Réduire les animations » (la ville allumée, les heures l’une sous l’autre) ; vivant sinon (la ville
-//   épinglée, éteinte à 18:42, allumée à 20:37, d’une lumière crème ; puis l’intérieur du bar, à 21:00, sur tout l’écran) ; les trois
-//   écrans de l’appli à leur approche ; une seule étiquette « Exemple », seule dans sa bande de nuit de 64 px ;
+//   épinglée, éteinte à 18:42, allumée à 20:37, d’une lumière crème ; puis la nuit, puis l’intérieur du bar, à 21:00, sur tout l’écran,
+//   jamais les deux ensemble) ; les trois écrans de l’appli à leur approche ; une seule étiquette « Exemple », seule dans sa bande de
+//   nuit de 64 px ;
 // - « Maintiens » : tenu 1,4 s, ou un appui, à la souris, au doigt et au clavier ; sous la main la feuille s’efface, ton bar monte en
-//   ambre, visible où que soit le bouton ; rien ne saute ; un bouton en mouvement réduit ;
+//   ambre, visible où que soit le bouton ; gardée, le bouton ambre « Me prévenir » ; rien ne saute ; un bouton en mouvement réduit ;
 // - le film « L’album » : jamais au premier chargement, à un écran de lui, une fois, muet, sans boucle ; son bouton (44 px, sous son
 //   coin, au clavier) ; l’image fixe seule et un toucher en mouvement réduit et en économie de données ;
 // - rien d’un autre site ; le premier chargement à 180 Ko au plus, ses scripts à 16 Ko au plus, aucun décalage (CLS 0) ;
-// - une seule ambre pleine par vue, et un seul bouton ambre dans la page.
+// - une seule ambre pleine par vue, et un seul bouton ambre dans la page tant que la place n’est pas gardée.
 // (Réécrit le 21 décembre 2026 avec la direction gagnante, puis le 22 avec le comptoir, le papier et la ville en carton : chaque
 // vérification qui a encore un objet le garde, au moins aussi stricte.)
 import { test, expect } from '@playwright/test';
@@ -224,12 +225,46 @@ test.describe('le récit de la soirée : sa feuille et son script après le prem
     });
   }
 
+  // La troisième relecture (22 décembre 2026) : au téléphone, la feuille de 19:30 passait sur la ville allumée, trois cents pixels de bois nu
+  // sous elle. Elle se pose maintenant en bas de l’écran, au-dessus du menu, et y reste pendant que la ville s’allume, entière et libre.
+  for (const [largeur, hauteur] of [[390, 844], [390, 664], [360, 740], [320, 640]]) {
+    test(`${largeur} × ${hauteur}, à 19:30 : la feuille se pose au-dessus du menu et y reste ; au-dessus d’elle, la ville entière s’allume, rien ne la couvre`, async ({ page }) => {
+      await ouvrirVivant(page, largeur, hauteur);
+      const feuille = page.locator('.chapitre:nth-of-type(2) .recit');
+      const { debut, fin } = await page.locator('.chapitre:nth-of-type(2)').evaluate((c) => { const r = c.getBoundingClientRect(); return { debut: r.top + scrollY - innerHeight / 2, fin: r.bottom + scrollY - innerHeight }; });
+      const pas = [];
+      for (let y = debut; y <= fin; y += 30) {
+        await allerA(page, Math.round(y));
+        pas.push(await feuille.evaluate((f) => {
+          const [carte, ville, bande] = [f, document.querySelector('.cite'), document.querySelector('.soiree__exemple')].map((e) => e.getBoundingClientRect());
+          const menu = document.querySelector('.menu__liste');
+          const bas = getComputedStyle(menu).position === 'fixed' ? menu.getBoundingClientRect().top : innerHeight;
+          return { y: scrollY, carte: [Math.round(carte.top), Math.round(bas - carte.bottom)], ville: [ville.left, ville.top - bande.bottom, innerWidth - ville.right, carte.top - ville.bottom].map(Math.round), allumees: [...document.querySelectorAll('.ciel .rai')].filter((r) => Number(getComputedStyle(r).opacity) > 0.95).length };
+        }));
+      }
+      // Posée : d’un pas à l’autre, elle ne bouge plus.
+      const posee = pas.filter((p, i) => i && Math.abs(p.carte[0] - pas[i - 1].carte[0]) <= 1);
+      const dit = JSON.stringify(posee);
+      expect(posee.length * 30, `elle reste, le temps de voir : ${JSON.stringify(pas)}`).toBeGreaterThanOrEqual(240);
+      for (const p of posee) {
+        expect(p.carte[1], `au-dessus du menu, tout près : ${dit}`).toBeGreaterThanOrEqual(8);
+        expect(p.carte[1], dit).toBeLessThanOrEqual(24);
+        for (const marge of p.ville) expect(marge, `la ville entière, libre de tous côtés : ${dit}`).toBeGreaterThanOrEqual(0);
+      }
+      // Elle s’allume pendant ce temps : ses douze premiers arrondissements, l’un après l’autre.
+      expect(posee[0].allumees, dit).toBeLessThanOrEqual(6);
+      expect(posee.at(-1).allumees, dit).toBeGreaterThanOrEqual(12);
+      expect(posee.map((p) => p.allumees)).toEqual(posee.map((p) => p.allumees).toSorted((a, b) => a - b));
+    });
+  }
+
   // 21:00, le sommet de la page : on entre dans le bar. L’image prend tout l’écran sous la bande ; elle ne se télécharge qu’à son approche,
   // et une seule des deux.
-  for (const [largeur, hauteur, fichier, sousBock] of [[390, 844, 'bar-table-tel', { bas: 0.59 }], [1440, 900, 'bar-table-large', { gauche: 0.58 }]]) {
-    test(`${largeur} × ${hauteur} : à 21:00 la ville laisse la place à l’intérieur du bar, sur tout l’écran ; la feuille se pose sans couvrir le sous-bock`, async ({ page }) => {
+  // Ta bande (22 décembre 2026) : au téléphone, ta chaise finit à 52,5 % de l’image ; à l’ordinateur, ta bande commence à 41,5 % de sa largeur.
+  for (const [largeur, hauteur, fichier, bande] of [[390, 844, 'supporters-tel', { bas: 0.525 }], [1440, 900, 'supporters-large', { gauche: 0.415 }]]) {
+    test(`${largeur} × ${hauteur} : à 21:00 la ville laisse la place au bar et à ta bande, sur tout l’écran ; la feuille se pose sans couvrir ni ta chaise ni personne`, async ({ page }) => {
       const demandes = [];
-      page.on('request', (r) => { const c = new URL(r.url()).pathname; if (c.includes('/bar-table-')) demandes.push(c); });
+      page.on('request', (r) => { const c = new URL(r.url()).pathname; if (/\/(bar-table|supporters)-/.test(c)) demandes.push(c); });
       await ouvrirVivant(page, largeur, hauteur);
       await page.waitForTimeout(500);
       expect(demandes, 'rien avant de défiler').toEqual([]);
@@ -243,19 +278,29 @@ test.describe('le récit de la soirée : sa feuille et son script après le prem
       };
       expect((await lire(-0.1)).opacite, 'avant, la ville seule').toBe(0);
       await expect.poll(() => page.locator('.salle img').evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
-      const milieu = (await lire(0.18)).opacite;
-      expect(milieu).toBeGreaterThan(0.2); expect(milieu).toBeLessThan(0.95);
+      // Jamais les deux images ensemble (la troisième relecture du 22 décembre 2026) : la ville descend dans la nuit, la nuit tient, le bar monte.
+      const pas = [];
+      for (let part = -0.05; part < 0.44; part += 0.035) {
+        const { opacite } = await lire(part);
+        const nuit = await page.locator('.ciel__cam').evaluate((c) => ['::before', '::after'].map((q) => Number(getComputedStyle(c, q).opacity)));
+        pas.push({ part: Number(part.toFixed(3)), ville: (1 - nuit[0]) * (1 - nuit[1]), bar: opacite });
+      }
+      const dit = JSON.stringify(pas);
+      expect(pas.filter((p) => p.ville > 0 && p.bar > 0), `les deux ensemble : ${dit}`).toEqual([]);
+      expect(pas.filter((p) => p.ville === 0 && p.bar === 0).length, `un moment de nuit entre les deux : ${dit}`).toBeGreaterThan(0);
+      expect(pas.filter((p) => p.ville > 0.05 && p.ville < 0.95).length, `la ville descend peu à peu : ${dit}`).toBeGreaterThan(0);
+      expect(pas.filter((p) => p.bar > 0.05 && p.bar < 0.95).length, `le bar monte peu à peu : ${dit}`).toBeGreaterThan(0);
       const entre = await lire(0.42);
       expect(entre.opacite).toBe(1);
       expect(entre.image, 'tout l’écran, sous la bande').toEqual([0, 64, largeur, hauteur]);
       const pose = await lire(largeur < 900 ? 0.75 : 0.7);
       expect(pose.image).toEqual([0, 64, largeur, hauteur]);
       expect(pose.carte[3]).toBeLessThanOrEqual(hauteur);
-      if (sousBock.bas) {
-        // La photo couvre l’écran (cover, 50 % 18 %) : où finit le sous-bock, et la feuille en dessous.
+      if (bande.bas) {
+        // La photo couvre l’écran (cover, 50 % 18 %) : où finit ta chaise, et la feuille en dessous.
         const h = largeur * (pose.taille[1] / pose.taille[0]);
-        expect(pose.carte[1], 'la feuille sous le sous-bock').toBeGreaterThanOrEqual(Math.floor(64 - (h - (hauteur - 64)) * 0.18 + h * sousBock.bas));
-      } else expect(pose.carte[2], 'la feuille à gauche du sous-bock').toBeLessThanOrEqual(largeur * sousBock.gauche);
+        expect(pose.carte[1], 'la feuille sous ta chaise').toBeGreaterThanOrEqual(Math.floor(64 - (h - (hauteur - 64)) * 0.18 + h * bande.bas));
+      } else expect(pose.carte[2], 'la feuille à gauche de ta bande').toBeLessThanOrEqual(largeur * bande.gauche);
       expect(new Set(demandes.map((c) => c.replace(/\.\w+$/, '')))).toEqual(new Set([`/img/carton/${fichier}`]));
     });
   }
@@ -342,7 +387,7 @@ test('le plan, les mots du récit, le film et l’album : rien à boire, rien qu
   expect(mots).not.toMatch(/verre|tireuse|bouteille|pinte|bi[eè]re|chope|cocktail|\bvin\b|boire|apéro|happy hour|tournée|!/i);
   expect(recit).toContain('Alvène – Orvèle');
   // L’image de 21:00 dit ce qu’elle montre.
-  expect(recit).toMatch(/alt="L’intérieur d’un bar en carton, à 21:00&nbsp;: le terrain sur l’écran, un tabouret ambre parmi les autres, et sur la table le sous-bock Alvène – Orvèle\."/);
+  expect(recit).toMatch(/alt="Un bar en carton, à 21:00&nbsp;: ta bande, de dos, devant le match&nbsp;; les écharpes d’Alvène et d’Orvèle, deux maillots, 21 et 00, et entre eux ta chaise ambre\."/);
   expect(recit).toMatch(/Exemple · un album&nbsp;: le dernier sous-bock, Orvèle – Alvène, 8&nbsp;déc\. Matchs inventés\./);
   // « Exemple » une fois par scène inventée : la bande du récit, puis la légende du film (CORRECTIONS, point 2).
   expect(mots.match(/exemple/gi)).toHaveLength(2);
@@ -351,7 +396,8 @@ test('le plan, les mots du récit, le film et l’album : rien à boire, rien qu
 
 test.describe('« Maintiens » pour garder ta place (un exemple)', () => {
   const garde = (page) => page.locator('[data-tenir]');
-  const DIT = 'Voici ton pass. Rien n’est réservé.';
+  const GARDEE = 'Place gardée, pour l’exemple';
+  const DIT = 'La vraie se garde dans l’appli.';
   // Ta place dans la ville : la pièce de ton bar, ambre, et sa colonne de lumière.
   const taPlace = (page) => page.locator('.ciel .toi').evaluateAll((l) => l.map((e) => Number(getComputedStyle(e).opacity)));
   // Le pass de 20:15, dans la pénombre tant que la place n’est pas gardée.
@@ -370,7 +416,7 @@ test.describe('« Maintiens » pour garder ta place (un exemple)', () => {
     await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
     await page.mouse.down();
     await page.mouse.up();
-    await expect(garde(page)).toHaveText('Place gardée');
+    await expect(garde(page)).toHaveText(GARDEE);
     await expect(page.locator('[data-tenir-dit]')).toHaveText(DIT);
     await expect.poll(() => taPlace(page)).toEqual([1, 1]);
   });
@@ -389,14 +435,21 @@ test.describe('« Maintiens » pour garder ta place (un exemple)', () => {
     expect(await garde(page).evaluate((g) => g.classList.contains('se-remplit'))).toBe(true);
     await expect(garde(page)).toHaveText('Maintiens pour garder ta place');
     await page.waitForTimeout(1300);
-    await expect(garde(page)).toHaveText('Place gardée');
+    await expect(garde(page)).toHaveText(GARDEE);
     await page.mouse.up();
     await expect(garde(page)).toHaveAttribute('aria-disabled', 'true');
     await expect(page.locator('[data-tenir-dit]')).toHaveText(DIT);
-    await expect(page.locator('[data-place] [data-suite] a[href="#attente"]')).toBeVisible();
+    // La demande, au sommet : le bouton ambre, à la largeur de la feuille, sous le doigt qui vient de garder la place.
+    const demande = page.locator('[data-place] a[data-suite][href="#attente"]');
+    await expect(demande).toBeVisible();
+    await expect(demande).toHaveText('Me prévenir');
+    const forme = await demande.evaluate((a) => { const r = a.getBoundingClientRect(), t = a.closest('.recit').querySelector('.recit__texte').getBoundingClientRect(); return { fond: getComputedStyle(a).backgroundColor, haut: r.height, colonne: r.width - t.width }; });
+    expect(forme.fond).toBe(AMBRE);
+    expect(forme.haut).toBeGreaterThanOrEqual(56);
+    expect(forme.colonne).toBeGreaterThanOrEqual(-1);
     await expect.poll(() => lueur(page)).toBe(1);
     // Une seule phrase le dit : « Rien n’est réservé. » laisse la place au message ; ta place s’allume dans la ville, en
-    // ambre, et le reste jusqu’à 21:00.
+    // ambre, et le reste jusqu’à 21:00, où elle s’éteint la dernière.
     await expect(page.locator('[data-place] .recit__note')).toBeHidden();
     await expect.poll(() => taPlace(page)).toEqual([1, 1]);
     expect(await page.locator('.ciel .toi--rai').evaluate((e) => getComputedStyle(e).backgroundImage)).toMatch(/rgb\(255, 177, 61\)/);
@@ -429,7 +482,7 @@ test.describe('« Maintiens » pour garder ta place (un exemple)', () => {
   test('un appui bref suffit aussi (le verdict : « un appui, Entrée ou la barre d’espace la gardent aussi »)', async ({ page }) => {
     await ouvrirVivant(page);
     await garde(page).click();
-    await expect(garde(page)).toHaveText('Place gardée');
+    await expect(garde(page)).toHaveText(GARDEE);
     await expect(page.locator('[data-tenir-dit]')).toHaveText(DIT);
   });
 
@@ -438,7 +491,7 @@ test.describe('« Maintiens » pour garder ta place (un exemple)', () => {
       await ouvrirVivant(page);
       await garde(page).focus();
       await page.keyboard.press(touche);
-      await expect(garde(page)).toHaveText('Place gardée');
+      await expect(garde(page)).toHaveText(GARDEE);
       await expect(page.locator('[data-tenir-dit]')).toHaveText(DIT);
     });
 
@@ -454,31 +507,52 @@ test.describe('« Maintiens » pour garder ta place (un exemple)', () => {
       // Une touche tenue se répète : cela ne garde rien plus tôt, ni ne recommence le geste.
       await page.keyboard.down(touche);
       expect(await garde(page).evaluate((g) => g.classList.contains('se-remplit'))).toBe(true);
-      await expect(garde(page)).toHaveText('Place gardée');
+      await expect(garde(page)).toHaveText(GARDEE);
       await page.keyboard.up(touche);
       expect(await page.evaluate(() => scrollY)).toBe(y);
       await expect(garde(page)).toBeFocused();
     });
   }
 
-  test('au doigt : posé et tenu, la place est gardée le doigt encore posé ; la page ne défile pas', async ({ browser }) => {
-    const contexte = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-    const page = await contexte.newPage();
-    await page.goto('/');
-    await attendreLeRecit(page);
-    await garde(page).evaluate((b) => b.scrollIntoView({ block: 'center', behavior: 'instant' }));
-    await page.waitForTimeout(300);
-    const b = await garde(page).boundingBox();
-    const y = await page.evaluate(() => scrollY);
-    const doigt = await contexte.newCDPSession(page);
-    await doigt.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: b.x + b.width / 2, y: b.y + b.height / 2 }] });
-    await expect(garde(page)).toHaveClass(/se-remplit/);
-    await expect(garde(page)).toHaveText('Place gardée');
-    await doigt.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    await expect.poll(() => taPlace(page)).toEqual([1, 1]);
-    expect(await page.evaluate(() => scrollY)).toBe(y);
-    await contexte.close();
-  });
+  // Le doigt levé : la feuille monte sous la bande, son heure et son titre encore là, puis la place gardée, « Me prévenir » et le pass allumé
+  // (le jury, 22 décembre 2026 : la page défilait de 175 à 512 px, le titre sortait par le haut et la table vide se voyait dessous). Texte
+  // agrandi, tout n’y tient pas : l’action, elle, se voit toujours.
+  for (const [largeur, hauteur, texte] of [[390, 844, ''], [390, 664, ''], [360, 640, ''], [320, 568, ''], [390, 844, '200%']]) {
+    test(`au doigt, ${largeur} × ${hauteur}, texte à ${texte || '100%'} : posé et tenu, la place est gardée le doigt encore posé, la page ne défile pas ; relâché, la place gardée et l’action se voient, sous le titre`, async ({ browser }) => {
+      const contexte = await browser.newContext({ viewport: { width: largeur, height: hauteur }, hasTouch: true, isMobile: true });
+      const page = await contexte.newPage();
+      await page.goto('/');
+      await attendreLeRecit(page);
+      await page.evaluate((t) => { document.documentElement.style.fontSize = t; }, texte);
+      await garde(page).evaluate((b) => b.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await page.waitForTimeout(300);
+      const b = await garde(page).boundingBox();
+      const y = await page.evaluate(() => scrollY);
+      const doigt = await contexte.newCDPSession(page);
+      await doigt.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: b.x + b.width / 2, y: b.y + b.height / 2 }] });
+      await expect(garde(page)).toHaveClass(/se-remplit/);
+      await expect(garde(page)).toHaveText(GARDEE);
+      expect(await page.evaluate(() => scrollY), 'le doigt posé').toBe(y);
+      await doigt.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await expect.poll(() => taPlace(page)).toEqual([1, 1]);
+      const vue = () => page.evaluate(() => {
+        const [bande, feuille, titre, pastille, action, tel] = ['.soiree__exemple', '[data-place] .recit', '#t-place', '[data-tenir]', '[data-suite]', '[data-place] .telephone'].map((s) => document.querySelector(s).getBoundingClientRect());
+        const [haut, bas] = [bande.bottom, innerHeight - 53];
+        return { y: Math.round(scrollY), feuille: Math.round(feuille.top - haut), titre: titre.top >= haut && titre.bottom <= bas, pastille: Math.round(pastille.top - haut), action: action.top >= haut && action.bottom <= bas, pass: Math.round(Math.min(tel.bottom, bas) - tel.top) };
+      });
+      // Le défilement doux est fini quand deux lectures se suivent et se ressemblent.
+      let lu = await vue();
+      await expect.poll(async () => { const avant = lu.y; await page.waitForTimeout(120); lu = await vue(); return lu.y === avant; }).toBe(true);
+      expect(lu.action, JSON.stringify(lu)).toBe(true);
+      expect(lu.pastille, 'hors du voile de la bande (26 px)').toBeGreaterThanOrEqual(26);
+      if (!texte) {
+        expect(lu.titre, JSON.stringify(lu)).toBe(true);
+        expect(lu.feuille, 'le haut de la feuille, sous la bande').toBeGreaterThanOrEqual(0);
+        expect(lu.pass, 'le pass allumé, à l’écran').toBeGreaterThanOrEqual({ 844: 280, 664: 100, 640: 80, 568: 0 }[hauteur]);
+      }
+      await contexte.close();
+    });
+  }
 
   // Le geste de la page : sous la main, la feuille s’efface, et la ville, où ton bar monte, est derrière. Où que soit le bouton
   // dans l’écran, texte agrandi compris, la pièce ambre s’y voit ; seuls transform, opacity et visibility bougent.
@@ -512,16 +586,44 @@ test.describe('« Maintiens » pour garder ta place (un exemple)', () => {
     });
   }
 
-  test('la place gardée, rien ne saute : le bouton, les deux lignes dessous et le pass restent où ils étaient, à 390 px et à l’ordinateur', async ({ page }) => {
+  // Au téléphone, la ville descend sous la main : la pièce ambre se tient entière dans la place libre, au-dessus du bouton (ou dessous),
+  // jamais sous la bande de l’étiquette (la troisième relecture du 22 décembre 2026).
+  for (const [largeur, hauteur, part] of [[390, 844, 0.55], [360, 740, 0.6], [390, 844, 0.3]]) {
+    test(`${largeur} × ${hauteur}, le bouton à ${part} de l’écran : tenu, ton bar est entier, hors du bouton et de la bande`, async ({ page }) => {
+      await ouvrirVivant(page, largeur, hauteur);
+      await garde(page).evaluate((b, k) => { const r = b.getBoundingClientRect(); scrollTo({ top: r.top + scrollY - innerHeight * k, behavior: 'instant' }); }, part);
+      await page.waitForTimeout(300);
+      const b = await garde(page).boundingBox();
+      await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+      await page.mouse.down();
+      await expect(garde(page)).toHaveClass(/se-remplit/);
+      const lu = await page.evaluate(async () => {
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        for (const a of document.getAnimations().filter((x) => x.timeline === document.timeline && x.effect.target.closest('[data-soiree]'))) a.finish();
+        await new Promise((r) => requestAnimationFrame(r));
+        const [piece, bouton, bande] = ['.toi--halo', '[data-tenir]', '.soiree__exemple'].map((s) => document.querySelector(s).getBoundingClientRect());
+        return { haut: piece.top, bas: piece.bottom, gauche: piece.left, droite: piece.right, bouton: [bouton.top, bouton.bottom], bande: bande.bottom, large: innerWidth, fin: innerHeight };
+      });
+      await page.mouse.up();
+      const dit = JSON.stringify(lu);
+      expect(lu.haut, dit).toBeGreaterThanOrEqual(lu.bande);
+      expect(lu.bas, dit).toBeLessThanOrEqual(lu.fin - 53);
+      expect(lu.bas <= lu.bouton[0] + 1 || lu.haut >= lu.bouton[1] - 1, `hors du bouton : ${dit}`).toBe(true);
+      expect(lu.gauche, dit).toBeGreaterThanOrEqual(0);
+      expect(lu.droite, dit).toBeLessThanOrEqual(lu.large);
+    });
+  }
+
+  test('la place gardée, rien ne saute : la pastille prend la place du bouton, et le pass reste où il était, à 390 px et à l’ordinateur', async ({ page }) => {
     test.slow(); // la page entière, à trois tailles
     for (const [largeur, hauteur] of [[390, 844], [360, 740], [1440, 900]]) {
       await ouvrirVivant(page, largeur, hauteur);
       await garde(page).evaluate((b) => b.scrollIntoView({ block: 'center', behavior: 'instant' }));
       await page.waitForTimeout(300);
-      const places = () => page.evaluate(() => ['[data-tenir]', '[data-tenir-dit]', '[data-place] .telephone'].map((s) => Math.round(document.querySelector(s).getBoundingClientRect().top)));
+      const places = () => page.evaluate(() => ['[data-tenir]', '[data-place] .telephone'].map((s) => Math.round(document.querySelector(s).getBoundingClientRect().top + scrollY)));
       const avant = await places();
       await garde(page).click();
-      await expect(garde(page)).toHaveText('Place gardée');
+      await expect(garde(page)).toHaveText(GARDEE);
       await expect(page.locator('[data-suite]')).toBeVisible();
       for (const [i, y] of (await places()).entries()) expect(Math.abs(y - avant[i]), `${largeur} px : ${avant} → ${await places()}`).toBeLessThanOrEqual(1);
       await page.goto('about:blank');
@@ -746,7 +848,8 @@ test.describe('le poids, les hôtes, la stabilité', () => {
           return sorties;
         }, AMBRE);
         expect(Math.max(...vues), `à ${largeur} px (${reduit}), par demi-écran : ${vues.join(' ')}`).toBeLessThanOrEqual(1);
-        // Le seul bouton ambre de la page est « Me prévenir », au premier écran ; l’envoi de la liste d’attente est un pavé d’encre.
+        // Avant le geste de 20:15, le seul bouton ambre de la page est « Me prévenir », au premier écran ; l’envoi de la liste d’attente est
+        // un pavé d’encre.
         expect(await page.locator('.attente__bouton').evaluate((b) => getComputedStyle(b).backgroundColor)).toBe('rgb(10, 11, 16)');
         await contexte.close();
       }
@@ -760,7 +863,8 @@ test.describe('l’inscription, les étiquettes « Exemple », le texte agrandi,
   test('« Me prévenir » mène au formulaire de la page, qui part à l’adresse d’hier avec les mêmes champs, rien de plus', async ({ page }) => {
     await page.goto('/');
     const cibles = await page.$$eval('a', (a) => a.filter((l) => l.textContent.trim() === 'Me prévenir').map((l) => l.getAttribute('href')));
-    expect(cibles).toEqual(['#attente']);
+    expect(cibles, 'le premier écran, et la suite du geste de 20:15').toEqual(['#attente', '#attente']);
+    await expect(page.locator('a[data-suite]'), 'elle attend le geste').toBeHidden();
     const formulaire = page.locator('#attente');
     expect(await formulaire.evaluate((f) => f.tagName)).toBe('FORM');
     await expect(formulaire).toHaveAttribute('action', 'https://formspree.io/f/mqpeedoj');
@@ -776,6 +880,24 @@ test.describe('l’inscription, les étiquettes « Exemple », le texte agrandi,
     await page.getByRole('link', { name: 'Me prévenir', exact: true }).click();
     await expect(formulaire.locator('#attente-mail')).toBeInViewport();
     await expect(page.locator('.souvenir__demande')).toBeInViewport();
+  });
+
+  // Le jury, 22 décembre 2026 : la marge de la feuille suivait la fenêtre, pas la feuille. À 1920 px, le champ de l’adresse faisait 12 px et
+  // le titre tombait syllabe par syllabe ; à 2560, lettre par lettre. Aucun contrôle ne regardait la feuille aussi large.
+  test('de 1024 à 2560 px : la feuille « Garde la soirée. » s’ouvre au bord du logo, son titre et celui des bars restent entiers, et une adresse se lit dans son champ', async ({ page }) => {
+    for (const [largeur, hauteur] of [[1024, 768], [1250, 800], [1280, 800], [1440, 900], [1680, 1050], [1920, 1080], [2560, 1440]]) {
+      await page.setViewportSize({ width: largeur, height: hauteur });
+      await page.goto('/');
+      await page.evaluate(() => document.fonts.ready);
+      const lu = await page.evaluate(() => {
+        const lignes = (e) => { const g = document.createRange(); g.selectNodeContents(e); return new Set([...g.getClientRects()].map((r) => Math.round(r.bottom))).size; };
+        const [titre, bars] = ['.souvenir h2', '.patron h2'].map((s) => document.querySelector(s));
+        return { champ: Math.round(document.querySelector('.souvenir .attente__champ').getBoundingClientRect().width), titre: lignes(titre), bars: lignes(bars), bord: Math.round(titre.getBoundingClientRect().left), logo: Math.round(document.querySelector('.entete a, header a').getBoundingClientRect().left) };
+      });
+      expect(lu.champ, `${largeur} px : le champ de l’adresse`).toBeGreaterThanOrEqual(260);
+      expect([lu.titre, lu.bars], `${largeur} px : les titres`).toEqual(largeur < 1250 ? [2, 2] : [1, 1]);
+      expect(Math.abs(lu.bord - lu.logo), `${largeur} px : le bord de la feuille et le logo`).toBeLessThanOrEqual(1);
+    }
   });
 
   test('une inscription, l’envoi intercepté : il part à l’adresse d’hier, et la page dit merci', async ({ page }) => {
@@ -896,13 +1018,17 @@ test.describe('l’inscription, les étiquettes « Exemple », le texte agrandi,
       x.drawImage(bitmap, 0, 0);
       const part = (g, h, l, b, garder) => { const d = x.getImageData(g, h, l, b).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (garder(d[i], d[i + 1], d[i + 2])) n += 1; return n / (d.length / 4); };
       return {
-        // Le terrain, vert et lumineux, sur l’écran du bar ; le tabouret ambre ; rien de noir sur toute la moitié droite.
-        ecran: part(790, 110, 460, 200, (r, v, b) => v > 110 && v > r + 15), ambre: part(1080, 480, 330, 140, (r, v, b) => r > 170 && r > b + 60 && v > 90 && v < r - 20),
+        // Le terrain, vert et lumineux, sur l’écran du bar ; devant lui, les maillots 21 et 00, et ta chaise ambre entre eux ; rien de noir sur
+        // toute la moitié droite.
+        ecran: part(900, 165, 220, 100, (r, v, b) => v > 110 && v > r + 15), ambre: part(975, 430, 70, 80, (r, v, b) => r > 170 && r > b + 60 && v > 90 && v < r - 20),
+        vingtEtUn: part(850, 370, 60, 110, (r, v, b) => v > r + 20 && v > b), zeroZero: part(1085, 370, 70, 110, (r, v, b) => b > r + 20 && b > v + 10),
         noir: part(740, 100, 690, 780, (r, v, b) => r + v + b < 24),
       };
     }, [...image]);
     expect(droite.ecran, JSON.stringify(droite)).toBeGreaterThan(0.6);
-    expect(droite.ambre, JSON.stringify(droite)).toBeGreaterThan(0.1);
+    expect(droite.ambre, JSON.stringify(droite)).toBeGreaterThan(0.3);
+    expect(droite.vingtEtUn, JSON.stringify(droite)).toBeGreaterThan(0.4);
+    expect(droite.zeroZero, JSON.stringify(droite)).toBeGreaterThan(0.35);
     expect(droite.noir, JSON.stringify(droite)).toBeLessThan(0.25);
   });
 

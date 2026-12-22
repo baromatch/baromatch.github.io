@@ -15,22 +15,37 @@ import { lireLeCadre } from './cadre.mjs';
 import { controlerLaPage } from './controle.mjs';
 import { lireLaMesure } from './mesure.mjs';
 import { fabriquerLesPages } from './pages.mjs';
-import { fabriquerLesPagesSuivies } from './suivre.mjs';
+import { fabriquerLesPagesSuivies, TEXTES_SUIVRE } from './suivre.mjs';
 import { lireLaSource } from './sources.mjs';
 import { chargerLeVocabulaire, validerLaPage } from './validateur.mjs';
 
+// Ce que fait l’appli, sur chaque page du passage : au futur tant qu’aucun bar n’est publié et que l’appli n’est pas sur les stores
+// (« te trouve un bar » à côté de « pas encore de bar » se contredit), au présent dès le premier bar, ou le jour des stores. La phrase de
+// chaque page (textes.json), et celles des guides des villes, des clubs et des compétitions (au-futur.json : chacune et sa pareille).
+export const promesseDuMoment = (contenu, { bars }) => {
+  const { textes, marque, villes, suivre = TEXTES_SUIVRE, auFutur = [] } = contenu;
+  if (bars.length || marque.appli?.ouverte) return contenu;
+  const dire = (valeur) => {
+    if (typeof valeur === 'string') return auFutur.reduce((texte, [present, futur]) => texte.replaceAll(present, futur), valeur);
+    if (Array.isArray(valeur)) return valeur.map(dire);
+    return valeur && typeof valeur === 'object' ? Object.fromEntries(Object.entries(valeur).map(([cle, v]) => [cle, dire(v)])) : valeur;
+  };
+  return { ...contenu, textes: { ...textes, match: { ...textes.match, quoi: textes.match.quoiBientot } }, villes: dire(villes), suivre: dire(suivre) };
+};
+
 export const construireEnMemoire = async ({
-  source, maintenant = Date.now(), racine = RACINE, contenu = chargerLeContenu(racine), anciens, adresse, brut, images = false, qr = null,
+  source, maintenant = Date.now(), racine = RACINE, contenu: contenuEcrit = chargerLeContenu(racine), anciens, adresse, brut, images = false, qr = null,
 } = {}) => {
   // L’appli dite ouverte sans aucun lien de magasin : chaque page promettrait une place impossible à garder.
-  const { appli = {} } = contenu.marque;
+  const { appli = {} } = contenuEcrit.marque;
   if (appli.ouverte && !appli.android && !appli.iphone) {
     throw new Error('marque.json : « appli.ouverte » est vrai, mais aucun lien de magasin n’est rempli (« android » ou « iphone »). Ajoute le lien de l’appli dans le magasin, ou remets « ouverte » à false : rien n’est écrit, les pages en ligne restent comme elles sont.');
   }
   // Un code de mesure d’audience illisible arrête tout, avant de lire les données (mesure.mjs dit quoi corriger).
-  const mesure = lireLaMesure(contenu.marque);
+  const mesure = lireLaMesure(contenuEcrit.marque);
   const listes = brut ?? await lireLaSource(source, adresse ? { adresse } : {});
-  const donnees = preparer(listes, { maintenant, ...contenu, adresses: anciens?.adresses });
+  const donnees = preparer(listes, { maintenant, ...contenuEcrit, adresses: anciens?.adresses });
+  const contenu = promesseDuMoment(contenuEcrit, donnees);
   const cadre = lireLeCadre();
   const avecPresse = existsSync(path.join(racine, 'presse.html'));
   const { pages, avertissements } = fabriquerLesPages({

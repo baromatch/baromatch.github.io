@@ -1,30 +1,19 @@
 /* Baromatch — « Pour les bars » : ce qui part tout de suite, et ce qui attend le premier écran.
 
-   Le premier écran n’attend que le HTML, styles.css, carton.css et la police : ses règles sont dans le <style> de la
-   page. Le reste, pour-les-bars.css (ce qu’on ne voit qu’en descendant) et pour-les-bars.js, le script du formulaire,
-   n’est demandé qu’une fois ce premier écran affiché : sur un téléphone en 4G lente, il ne prend plus la bande passante
-   de la police et de la page. La feuille et le script partent ensemble, et le script n’attend pas la feuille : le
-   formulaire au repos a toutes ses règles dans le style de la page, il s’affiche donc tel quel.
+   Le premier écran et le formulaire au repos ont leurs règles dans le <style> de la page. Le reste, pour-les-bars.css et
+   pour-les-bars.js, n’est demandé qu’une fois ce premier écran affiché : en 4G lente, il ne prend plus la bande passante de la
+   police et de la page. Les deux partent ensemble, et le script n’attend pas la feuille.
 
-   En attendant sa feuille, la suite de la page (tout, sauf le premier écran et le formulaire) garde sa place sans se
-   montrer (data-attente aussi) : qui descend avant elle ne voit rien sauter. Elle paraît avec la feuille, ou sans elle
-   si le réseau la perd, au plus tard SANS_FEUILLE_MS après.
+   Arrivé sur une ancre (#proposer), ou dans un navigateur qui ne dit pas quand il affiche (sans PerformanceObserver « paint »),
+   tout part aussitôt ; s’il le promet sans jamais le dire, au bout de SANS_AFFICHAGE_MS.
 
-   Arrivé sur une ancre (#proposer depuis une affiche, ou un lien partagé), on n’attend pas le premier affichage : la
-   feuille et le script partent aussitôt. Un navigateur qui ne dit pas quand il affiche (sans PerformanceObserver
-   « paint », ou qui le refuse) fait pareil ; s’il le promet sans jamais le dire, la suite part au bout de
-   SANS_AFFICHAGE_MS.
+   En attendant sa feuille, la suite de la page garde sa place sans se montrer (data-attente) : qui descend avant elle ne voit
+   rien sauter. Elle paraît avec la feuille, ou sans elle, au plus tard SANS_FEUILLE_MS après, si le réseau la perd.
 
-   Le formulaire prend sa place tout de suite, invisible (l’attribut data-attente, que le style de la page rend
-   invisible ; pour-les-bars.js le retire en l’affichant), et le chemin e-mail de secours (#demande-secours, visible
-   dans le HTML) s’efface : quand le script affiche le formulaire, rien ne bouge autour. Si le formulaire n’est pas
-   là ATTENTE_MS après (le script n’arrive pas, s’arrête sur une erreur, ou n’a même pas été demandé), sa place est
-   rendue et le chemin e-mail revient en haut de la carte ; un script arrivé en retard affiche quand même le
-   formulaire, et efface le secours. Sans JavaScript, le <noscript> de la tête charge la feuille, le formulaire reste
-   caché et le secours reste là ; si ce script-ci ne se charge pas, de même.
-
-   pour-les-bars.html a ce script en defer, seul, et pour-les-bars.css dans un <noscript> de la tête, nulle part
-   ailleurs (tests/pour-les-bars.spec.mjs). */
+   Le formulaire aussi prend sa place tout de suite, invisible (data-attente ; pour-les-bars.js le retire en l’affichant), et le
+   chemin e-mail de secours (#demande-secours) s’efface : rien ne bouge autour. S’il n’est pas là ATTENTE_MS après, sa place est
+   rendue et le secours revient ; un script arrivé en retard affiche quand même le formulaire. Sans JavaScript, ou sans ce
+   script-ci, le secours reste là, et la feuille vient par le <noscript> de la tête, seul à la demander (tests/pour-les-bars.spec.mjs). */
 
 (function () {
   "use strict";

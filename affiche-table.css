@@ -1,27 +1,29 @@
-/* Les affiches à imprimer, à l’écran (generateur/affiche.mjs), après carton.css, programme.css et affiche.css : la feuille
-   blanche est posée sur la table, sous la lampe ; la story à côté d’elle ; puis le programme, sur du papier. La feuille
-   imprimée ne change pas (affiche.css). */
+/* Les affiches à imprimer, à l’écran, après affiche.css : la feuille blanche sur la table, sous la lampe, la story à côté d’elle ; puis le
+   programme, sur du papier. */
 
 @media screen {
   .p-affiche .affiche-zone,
-  .p-affiche .affiche-story { margin: 0; background: radial-gradient(max(75vw, 600px) max(58vw, 620px) at 50% 420px, rgba(10, 11, 16, 0.04), rgba(10, 11, 16, 0.5) 58%, var(--nuit)), var(--bois) 50% -110px / var(--planche) auto var(--nuit); color: #F7F7F9; --focus: var(--ambre); }
+  .p-affiche .affiche-story { margin: 0; background: radial-gradient(max(75vw, 600px) var(--portee, max(58vw, 620px)) at var(--lampe, 50% 420px), rgba(10, 11, 16, 0.04), rgba(10, 11, 16, 0.5) 58%, var(--nuit)), var(--bois) 50% -110px / var(--planche) auto var(--nuit); color: #F7F7F9; --focus: var(--ambre); }
   .p-affiche .affiche-zone { padding: calc(var(--tete) + 14px) var(--marge) 44px; }
   .p-affiche .atelier__tete { max-width: 820px; margin: 0 auto 22px; padding: 0; border: 0; }
   .p-affiche .atelier__tete .regarder-surtitre { margin: 0 0 6px; color: rgba(247, 247, 249, 0.76); font-size: 0.9375rem; font-weight: 700; }
-  .p-affiche .atelier__tete h1 { margin: 0; max-width: none; color: inherit; font-size: clamp(min(2.5rem, 17vw), 11vw, 4.5rem); overflow-wrap: break-word; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.9; letter-spacing: -0.015em; text-wrap: balance; }
+  .p-affiche .atelier__tete h1 { margin: 0; max-width: none; color: #EBE1CD; font-size: clamp(min(2.5rem, 17vw), 11vw, 4.5rem); overflow-wrap: break-word; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.9; letter-spacing: -0.015em; text-wrap: balance; }
   .atelier__mot { margin: 10px 0 0; max-width: 30em; color: rgba(247, 247, 249, 0.86); font-size: 1.0625rem; line-height: 1.4; }
   .atelier__gestes { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 24px; margin-top: 16px; }
   .p-affiche .atelier__gestes .scene__bouton { margin: 0; border: 0; font-family: inherit; cursor: pointer; }
   .p-affiche .affiche-format { margin: 0; gap: 6px 8px; --verre: transparent; --fond-releve: rgba(255, 255, 255, 0.1); --champ-bord: rgba(255, 255, 255, 0.36); }
   .p-affiche .affiche-format legend { margin-bottom: 4px; color: rgba(247, 247, 249, 0.76); font-size: 0.875rem; }
   .p-affiche .affiche-format__choix:has(:checked) { border-color: #F7F7F9; }
-  .p-affiche .affiche-format input { accent-color: #F7F7F9; }
+  /* Le papier choisi : un point dans son anneau ; l’autre, un anneau vide. Le bouton du système, sur le bois, disait l’inverse. */
+  .p-affiche .affiche-format input { border: 2px solid #F7F7F9; border-radius: 50%; background: none; appearance: none; cursor: pointer; }
+  .p-affiche .affiche-format input:checked { background: radial-gradient(closest-side, #F7F7F9 58%, rgba(247, 247, 249, 0) 66%); }
+  @media (forced-colors: active) { .p-affiche .affiche-format input { border: 0; appearance: auto; } }
   .p-affiche .affiche-zone > .affiche { margin: 0 auto; box-shadow: 0 1px 0 #D2C5A8, 8px 16px 30px rgba(0, 0, 0, 0.6), 2px 4px 10px rgba(0, 0, 0, 0.5); }
 
   /* La story : l’image au format du téléphone, posée sur la table, son téléchargement. */
   .p-affiche .affiche-story { padding: 8px var(--marge) 52px; background-position: 50% 100%; }
   .p-affiche .affiche-story > * { max-width: 820px; margin-inline: auto; }
-  .p-affiche .affiche-story h2 { margin-block: 0; padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, 0.16); font-size: clamp(min(2rem, 13vw), 9vw, 3.25rem); font-weight: 800; line-height: 0.98; letter-spacing: -0.03em; }
+  .p-affiche .affiche-story h2 { margin-block: 0; padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, 0.16); color: #EBE1CD; font-size: clamp(min(2rem, 13vw), 9vw, 3.25rem); font-weight: 800; line-height: 0.98; letter-spacing: -0.03em; }
   .p-affiche .affiche-story > p { margin-top: 12px; color: rgba(247, 247, 249, 0.86); }
   .p-affiche .affiche-story__corps { justify-items: start; margin-top: 24px; }
   .p-affiche .affiche-story__image { width: min(78%, 260px); border: 0; box-shadow: 0 1px 0 #2C2F3B, 10px 18px 34px rgba(0, 0, 0, 0.7); transform: rotate(-2.5deg); }
@@ -35,6 +37,66 @@
   .p-affiche .affiche-story > p, .p-affiche .affiche-story__texte { max-width: 820px; }
   .p-affiche .affiche-story__corps { grid-template-columns: 260px minmax(0, 1fr); gap: 20px 48px; }
   .p-affiche .affiche-story__image { width: 100%; }
+}
+
+/* ---------- La feuille à laisser au patron (.p-patron) ----------
+   La page qui sort de l’imprimante (.affiche-page) : en A4, deux feuilles et leur coupe ; en A5, une seule. --bord : la marge du papier ;
+   --coupe : de la première feuille à la coupe ; --dessous : ce qui passe sous le programme. */
+@media screen {
+  .p-patron main { --dessous: 130px; container: table / inline-size; }
+  /* La page est longue : la lampe porte jusqu’à son bas, puis le bois rentre dans la nuit, sous le programme. */
+  .p-patron .affiche-zone { --portee: 1300px; position: relative; isolation: isolate; padding-bottom: calc(52px + var(--dessous)); }
+  .p-patron .affiche-zone + .feuille { margin-top: calc(-1 * var(--dessous)); }
+  .affiche-page { --bord: clamp(20px, 5vw, 44px); --coupe: 24px; position: relative; isolation: isolate; box-sizing: border-box; margin: 0 auto; padding: var(--bord); border-radius: 1px; background: #FFFFFF; box-shadow: 0 0 1px rgba(0, 0, 0, 0.5), 1px 2px 3px rgba(0, 0, 0, 0.45), 6px 12px 22px rgba(0, 0, 0, 0.5), 14px 30px 60px rgba(0, 0, 0, 0.45); }
+  .affiche-page > .affiche { max-width: none; margin: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+  .affiche-page > .affiche--copie { position: relative; margin-top: calc(2 * var(--coupe)); }
+  .p-patron .affiche-zone::after, .affiche-page::before, .affiche-page::after, .affiche--copie::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+  .p-patron .affiche-zone::after { top: auto; z-index: -1; height: var(--dessous); background: linear-gradient(rgba(10, 11, 16, 0), var(--nuit)); }
+  /* Le grain du papier ; la lampe sur lui, blanc en haut, un peu moins en s’éloignant ; le pli, sous la coupe. */
+  .affiche-page::before { background: url(/img/carton/grain.svg) 0 0 / 260px; opacity: 0.05; }
+  .affiche-page::after { background: radial-gradient(52rem 80rem at 44% 5rem, rgba(46, 32, 8, 0) 34%, rgba(46, 32, 8, 0.045) 60%, rgba(46, 32, 8, 0.13)); }
+  .affiche--copie::before { inset: calc(-1 * var(--coupe) - 26px) calc(-1 * var(--bord)) auto; z-index: auto; height: 52px; background: linear-gradient(rgba(74, 54, 20, 0), rgba(74, 54, 20, 0.035) 30%, rgba(74, 54, 20, 0.13) 50%, rgba(255, 255, 255, 0.95) calc(50% + 1px), rgba(255, 255, 255, 0) calc(50% + 14px)); }
+  .p-patron :is(.atelier__mot, .sommaire small) { text-wrap: balance; }
+  /* Chaque papier, en petit, dans son choix : deux feuilles et leur coupe ; une seule, deux fois plus petite. */
+  .p-patron .affiche-format input { order: -1; }
+  .p-patron .affiche-format__choix::before { --l: linear-gradient(#0A0B10, #0A0B10); content: ""; flex: none; width: 17px; height: 24px; background: var(--l) 3px 3px / 11px 2px, var(--l) 3px 7px / 8px 1px, repeating-linear-gradient(90deg, #0A0B10 0 2px, #F7F7F9 2px 4px) 1px 12px / 15px 1px, var(--l) 3px 15px / 11px 2px, var(--l) 3px 19px / 8px 1px, #F7F7F9; background-repeat: no-repeat; }
+  .p-patron .affiche-format__choix:has(#patron-a5)::before { width: 12px; height: 17px; margin-inline: 2.5px; background: var(--l) 2px 3px / 8px 2px, var(--l) 2px 7px / 6px 1px, #F7F7F9; background-repeat: no-repeat; }
+}
+/* Au téléphone : la seconde feuille, la même que la première, dépasse sous la coupe et passe sous le programme. */
+@media screen and (max-width: 719.98px) {
+  .p-patron .affiche-zone { --portee: 2100px; }
+  .p-patron :is(.affiche-appel, .affiche-prepare span) { text-wrap: balance; }
+  .regarder:has(#patron-a4:checked) .affiche--copie { display: block; }
+  .affiche--copie > :not(.affiche-tete) { display: none; }
+  .regarder:has(#patron-a4:checked) .affiche-zone { padding-bottom: 0; }
+  .regarder:has(#patron-a4:checked) .affiche-page { padding-bottom: calc(28px + var(--dessous)); }
+  /* Le code sous le texte : ses premiers carrés au même bord que lui (sa marge blanche en dehors). */
+  @container table (width < 33rem) { .p-patron .affiche-qr { text-align: start; } .p-patron .affiche-qr__code { margin-inline-start: -14px; } }
+  /* Le plus petit écran, ou le texte agrandi : le choix garde la place pour ses mots, l’A5 garde sa largeur. */
+  @container table (width < 22rem) { .p-patron .affiche-format__choix::before { display: none; } }
+  @container table (width >= 22rem) { .regarder:has(#patron-a5:checked) .affiche-page { margin-inline: 6%; } }
+}
+/* Dès qu’elle y tient : la page à ses vraies dimensions, 210 × 297 mm en A4, 148 × 210 mm en A5, et 12 mm de marge (@page). */
+@media screen and (min-width: 720px) {
+  .affiche-page { --bord: calc(12 * var(--mm)); width: calc(210 * var(--mm)); max-width: 100%; min-height: calc(297 * var(--mm)); }
+  .regarder:has(#patron-a5:checked) .affiche-page { width: calc(148 * var(--mm)); min-height: calc(210 * var(--mm)); }
+  .p-patron .affiche-patron__etat { margin-bottom: calc(2 * var(--mm)); }
+  .p-patron .atelier__tete { max-width: 49.6063rem; }
+}
+/* À l’ordinateur : le titre et ses gestes à gauche, la page à droite ; ils restent à l’écran pendant qu’elle défile. */
+@container table (width >= 77.5rem) {
+  .p-patron .affiche-zone { --lampe: 64% 440px; display: grid; grid-template-columns: minmax(0, 1fr) 49.6063rem; column-gap: 3rem; align-items: start; padding-inline: calc(max(0px, (100% - 1240px) / 2) + var(--marge)) max(20px, (100% - 1240px) / 2); }
+  .p-patron .atelier__tete { display: grid; align-content: center; justify-items: start; min-height: min(100svh - var(--tete) - 62px, 46rem); max-width: none; margin: 0; }
+  @media (min-height: 600px) { .p-patron .atelier__tete { position: sticky; top: 28px; } }
+  .p-patron .atelier__tete h1 { font-size: 5.75rem; line-height: 0.86; }
+  .p-patron .atelier__mot { margin-top: 20px; }
+  .p-patron .atelier__gestes { margin-top: 20px; row-gap: 20px; }
+}
+/* En couleurs forcées, les fonds et les ombres s’en vont : le bouton garde un bord, la page son contour. */
+@media screen and (forced-colors: active) {
+  .p-affiche .atelier__gestes .scene__bouton { border: 2px solid; }
+  .affiche-page { outline: 1px solid; }
+  .p-patron :is(.affiche-format__choix, .affiche--copie)::before { display: none; }
 }
 @media (scripting: none) { [data-imprimer] { display: none; } }
 @media print { body.p-affiche { background: #FFFFFF; } .p-affiche .affiche-zone { margin: 0; padding: 0; } }

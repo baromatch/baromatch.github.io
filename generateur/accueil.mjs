@@ -32,10 +32,12 @@ export const SEMAINE_EN_JOURS = 7;
 // Les affiches de la semaine, sous la ligne : les matchs qui suivent celui du sous-bock. Six à l’ordinateur, quatre au
 // téléphone (accueil-nuit.css).
 export const AFFICHES_DE_L_ACCUEIL = 6;
+export const AFFICHES_AU_TELEPHONE = 4;
 // Les clubs les plus suivis en France, le PSG d’abord (l’ordre de contenu/suivre.json) : un fan cherche le sien avant tout. Le prochain
-// match des deux premiers qui jouent ouvre les affiches ; si aucun d’eux ne joue de la semaine, quelle que soit sa date.
+// match de deux d’entre eux ouvre les affiches : ceux qui jouent dans la semaine d’abord ; sinon, quelle que soit sa date.
 const lire = (nom) => JSON.parse(readFileSync(new URL(`./contenu/${nom}`, import.meta.url), 'utf8'));
-const SUIVIS = Object.keys(lire('suivre.json').clubs).filter((cle) => !cle.startsWith('_'));
+const LEURS_PAGES = lire('suivre.json').clubs;
+const SUIVIS = Object.keys(LEURS_PAGES).filter((cle) => !cle.startsWith('_'));
 const NOMS = lire('clubs.json');
 const joue = (m, cle) => m.domicile.cle === cle || m.exterieur.cle === cle;
 export const AFFICHES_DES_CLUBS_SUIVIS = 2;
@@ -159,43 +161,85 @@ const semaine = ({ donnees, t, maintenant }) => {
 </a>`;
 };
 
-// Les affiches de la semaine (deux-encres.mjs) : de vrais matchs, chacun son affiche imprimée aux couleurs de ses deux clubs, et
-// son jour dessous ; tout entière, elle mène à la page du match. Le match de deux clubs suivis d’abord ; puis les autres
-// matchs du jour de la ligne (un grand samedi se voit entier), puis ceux de la semaine ; le premier match de chaque coup d’envoi avant
-// le second (quatre matchs à 16:00 ne prennent pas toute la place) ; rangés dans l’ordre de la semaine. Les disques gardent la distance
-// d’une semaine (j7) : la page n’a pas à être réécrite chaque jour pour eux. Un nom dit le match ; le jour et l’heure se lisent en toutes
-// lettres à côté.
+// Les affiches de la semaine (deux-encres.mjs) : de vrais matchs, chacun son affiche imprimée aux couleurs de ses deux clubs ; tout
+// entière, elle mène à la page du match. Deux étagères, chacune son titre d’une ligne (la troisième relecture du 22 décembre 2026 :
+// « 2 janvier, 3 janvier, puis 26 décembre » se lisait de travers) :
+// - les matchs de deux clubs suivis, chaque affiche au-dessus de son jour. Son titre : les deux clubs, ou « La Ligue 1 revient les 2 et
+//   3 janvier » pendant la trêve ;
+// - les autres : ceux du jour de la ligne d’abord (un grand samedi se voit entier), puis ceux de la semaine ; le premier match de
+//   chaque coup d’envoi avant le second (quatre matchs à 16:00 ne prennent pas toute la place). Son titre : leur jour, s’ils n’en ont
+//   qu’un ; sinon « Cette semaine », et chaque affiche au-dessus du sien.
+// Chacune est rangée dans l’ordre des jours. Les disques gardent la distance d’une semaine (j7) : la page n’a pas à être réécrite chaque
+// jour pour eux. Un nom dit le match ; le jour et l’heure se lisent en toutes lettres à côté.
 const laSuite = ({ donnees, montres, maintenant }) => {
   const fin = Date.parse(`${jourDeParis(maintenant + (SEMAINE_EN_JOURS - 1) * 86_400_000)}T23:59:59Z`);
   const tous = donnees.matchs.filter((m) => m.debut > maintenant && aVenir(m, maintenant) && !montres.includes(m)).sort(dansLOrdre);
   const deLaSemaine = tous.filter((m) => m.debut <= fin);
   // Un club suivi joue-t-il d’ici là ? Le match de la ligne compte aussi, s’il est de la semaine.
   const cetteSemaine = [...montres.filter((m) => m.debut <= fin), ...deLaSemaine].some((m) => SUIVIS.some((cle) => joue(m, cle)));
-  const leurs = SUIVIS.map((cle) => (cetteSemaine ? deLaSemaine : tous).find((m) => joue(m, cle))).filter(Boolean);
-  const devant = [...new Set(leurs)].slice(0, AFFICHES_DES_CLUBS_SUIVIS).sort(dansLOrdre);
-  return { cetteSemaine, devant, deLaSemaine: deLaSemaine.filter((m) => !devant.includes(m)) };
-};
-const affiches = ({ donnees, montres, maintenant }) => {
-  const { devant, deLaSemaine } = laSuite({ donnees, montres, maintenant });
-  const plusTard = (m) => Number(jourDeParis(m.debut) !== jourDeParis(montres[0].debut));
-  const matchs = [...devant, ...deLaSemaine.map((m, i, tous) => ({ m, rang: tous.slice(0, i).filter((x) => x.debut === m.debut).length }))
-    .sort((a, b) => plusTard(a.m) - plusTard(b.m) || a.rang - b.rang).slice(0, AFFICHES_DE_L_ACCUEIL - devant.length).map(({ m }) => m).sort(dansLOrdre)];
-  if (!matchs.length) return '';
-  const court = (m) => capitale(new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'short', day: 'numeric', month: 'short' }).format(m.debut));
-  const html = matchs.map((m) => `<li><a class="affiche" href="${cheminDuMatch(m)}">${afficheDuMatch(m, { jours: null, classe: 'belle--petite' })}<span class="visuellement-cache">, ${jourEnLettres(m.debut)} à ${heureDeParis(m.debut)}</span><span class="affiche__jour" aria-hidden="true">${e(court(m))}</span></a></li>`).join('\n');
-  return `${plancheDesTrames(html)}
-<ul class="affiches j7" aria-label="Les prochains matchs">
-${html}
-</ul>
-`;
+  const leurs = new Map();
+  for (const liste of [deLaSemaine, tous]) {
+    for (const cle of SUIVIS) {
+      const m = liste.find((x) => joue(x, cle));
+      if (m && leurs.size < AFFICHES_DES_CLUBS_SUIVIS && !leurs.has(m)) leurs.set(m, cle);
+    }
+  }
+  const devant = [...leurs.keys()].sort(dansLOrdre);
+  return { cetteSemaine, devant, clubs: devant.map((m) => LEURS_PAGES[leurs.get(m)].de), deLaSemaine: deLaSemaine.filter((m) => !leurs.has(m)) };
 };
 
-// « La Ligue 1 revient samedi 2 janvier. », quand aucun club suivi ne joue de la semaine, et seulement si les données le prouvent : son
-// premier match à venir (l’heure confirmée ou non) est à plus de sept jours.
-const retourDeLaLigue1 = ({ donnees, montres, maintenant, t }) => {
-  if (laSuite({ donnees, montres, maintenant }).cetteSemaine) return '';
+// Les jours de quelques matchs, dits une fois : « samedi 2 janvier », « les 2 et 3 janvier », « les 31 janvier et 1er février ».
+const lesJours = (matchs) => {
+  const jours = [...new Set(matchs.map((m) => jourEnLettres(m.debut)))];
+  if (jours.length === 1) return jours[0];
+  const dits = jours.map((jour) => jour.split(' ').slice(1));
+  const unMois = new Set(dits.map(([, mois]) => mois)).size === 1;
+  return `les ${dits.map(([numero, mois], i) => (unMois && i < dits.length - 1 ? numero : `${numero} ${mois}`)).join(' et ')}`;
+};
+// « La Ligue 1 revient les 2 et 3 janvier », quand aucun club suivi ne joue de la semaine : les jours de ses affiches, tous (« revient
+// samedi 2 janvier » au-dessus d’un match du dimanche 3 faisait noter le mauvais soir : le jury, 22 décembre 2026). Et seulement si les
+// données le prouvent : son premier match à venir (l’heure confirmée ou non) est à plus de sept jours, il est du jour de la première
+// affiche, et les matchs qu’elle annonce sont les siens.
+const retourDeLaLigue1 = ({ donnees, maintenant, t }, { cetteSemaine, devant }) => {
+  if (cetteSemaine || !devant.length || devant.some((m) => m.competition !== 'Ligue 1')) return '';
   const premier = donnees.matchs.filter((m) => m.competition === 'Ligue 1' && !m.statut && m.debut + DUREE_MATCH_MS > maintenant).sort(dansLOrdre)[0];
-  return premier && joursEntre(maintenant, premier.debut) > SEMAINE_EN_JOURS ? `\n<p class="ligne__ligue1">${e(remplir(t.ligue1, { jour: jourEnLettres(premier.debut) }))}</p>` : '';
+  return joursEntre(maintenant, premier.debut) > SEMAINE_EN_JOURS && jourDeParis(premier.debut) === jourDeParis(devant[0].debut) ? remplir(t.ligue1, { jour: lesJours(devant) }) : '';
+};
+
+// Une étagère : son titre, ses affiches ; « dates » : chacune au-dessus de son jour. Au téléphone, quatre affiches en tout (« plus » :
+// celles que l’ordinateur ajoute).
+const etagere = ({ nom, titre, matchs, dates, auTelephone }) => {
+  const court = (m) => capitale(new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'short', day: 'numeric', month: 'short' }).format(m.debut));
+  const affiche = (m) => `<a class="affiche" href="${cheminDuMatch(m)}">${afficheDuMatch(m, { jours: null, classe: 'belle--petite' })}<span class="visuellement-cache">, ${jourEnLettres(m.debut)} à ${heureDeParis(m.debut)}</span>${dates ? `<span class="affiche__jour" aria-hidden="true">${e(court(m))}</span>` : ''}</a>`;
+  return `<div class="etagere etagere--${nom}">
+<p id="etagere-${nom}">${e(titre)}</p>
+<ul class="affiches" aria-labelledby="etagere-${nom}">
+${matchs.map((m, i) => `<li${i < auTelephone ? '' : ' class="plus"'}>${affiche(m)}</li>`).join('\n')}
+</ul>
+</div>`;
+};
+const affiches = ({ donnees, montres, maintenant, t }) => {
+  const suite = laSuite({ donnees, montres, maintenant });
+  const { devant, clubs, deLaSemaine } = suite;
+  const plusTard = (m) => Number(jourDeParis(m.debut) !== jourDeParis(montres[0].debut));
+  const autres = deLaSemaine.map((m, i, tous) => ({ m, rang: tous.slice(0, i).filter((x) => x.debut === m.debut).length }))
+    .sort((a, b) => plusTard(a.m) - plusTard(b.m) || a.rang - b.rang).slice(0, AFFICHES_DE_L_ACCUEIL - devant.length).map(({ m }) => m).sort(dansLOrdre);
+  // Le retour des clubs suivis est sur la première étagère, même plus tard que la semaine : la seconde dit alors « D’ici là, samedi 26
+  // décembre ». Sans ces mots, « 2 janvier » avant « 26 décembre » se relisait (le troisième jury).
+  const memeJour = new Set(autres.map((m) => jourDeParis(m.debut))).size === 1;
+  const quand = autres.length && (memeJour ? jourEnLettres(autres[0].debut) : t.cetteSemaine);
+  const dIciLa = Boolean(memeJour && devant.length && jourDeParis(autres[0].debut) < jourDeParis(devant[0].debut));
+  const etageres = [
+    devant.length && etagere({ nom: 'clubs', titre: retourDeLaLigue1({ donnees, maintenant, t }, suite) || remplir(clubs.length > 1 ? t.leursMatchs : t.leurMatch, { clubs: clubs.join(' et ') }), matchs: devant, dates: true, auTelephone: AFFICHES_AU_TELEPHONE }),
+    autres.length && etagere({ nom: 'semaine', titre: dIciLa ? remplir(t.dIciLa, { quand: quand.charAt(0).toLowerCase() + quand.slice(1) }) : capitale(quand), matchs: autres, dates: !memeJour, auTelephone: AFFICHES_AU_TELEPHONE - devant.length }),
+  ].filter(Boolean);
+  if (!etageres.length) return '';
+  const html = etageres.join('\n');
+  return `${plancheDesTrames(html)}
+<div class="etageres j7">
+${html}
+</div>
+`;
 };
 
 // « Ton club » : les clubs suivis en grand, chacun vers sa page ; au téléphone, la rangée défile de côté. Le dessin est celui du pied (24 px,
@@ -244,9 +288,9 @@ ${halos(premier)}
 <div class="ligne" data-ligne data-jour="${jourDeParis(maintenant)}" data-coup-d-envoi="${isoDeParis(premier.debut)}" data-fin="${isoDeParis(dernier.debut + DUREE_MATCH_MS)}"${tourDuSousBock(premier)}${disques.every(Boolean) ? ` data-disques="${e(disques.join(' '))}"` : ''}>
 <p class="visuellement-cache" data-dit>${e(dit)}</p>
 <p class="ligne__match"><a class="match" href="${cheminDuMatch(premier)}"><span class="match__nom">${nomEntier(nomDe(premier))}</span> · <span class="match__quand"><time class="match__heure" datetime="${isoDeParis(premier.debut)}">${heure}</time>, <span data-quand>${e(jourEnLettres(premier.debut))}</span></span></a></p>
-<p class="ligne__bars" data-soir-phrase>${e(bars)}</p>${suite}${retourDeLaLigue1({ donnees, montres: [premier], maintenant, t })}
+<p class="ligne__bars" data-soir-phrase>${e(bars)}</p>${suite}
 </div>
-${affiches({ donnees, montres: [premier], maintenant })}${sem}${sem ? '\n' : ''}${tonClub(t)}`);
+${affiches({ donnees, montres: [premier], maintenant, t })}${sem}${sem ? '\n' : ''}${tonClub(t)}`);
 };
 
 // Ce que le bloc ne fait jamais : un style en ligne ou un script qui s’exécute (la politique de sécurité de l’accueil les

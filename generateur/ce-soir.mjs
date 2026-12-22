@@ -59,10 +59,14 @@ const SEMAINE_MS = 7 * JOUR_MS;
 // Le plan de Paris aide à choisir quand les bars du soir sont dans plusieurs arrondissements : au moins ce nombre.
 export const ARRONDISSEMENTS_POUR_LE_PLAN = 3;
 
-// À l’ordinateur, les deux pages de la feuille se tiennent : peu de lignes à gauche, les villes viennent dessous ; autant que la liste
-// d’attente est haute (à droite), les villes passent sous les deux ; davantage, elles vont à droite.
-const LIGNES_D_UNE_PAGE = 6;
-const LIGNES_D_UNE_LONGUE_PAGE = 11;
+// À l’ordinateur, les deux pages de la feuille finissent ensemble : les villes vont sous la plus courte, ou sous les deux quand elles se
+// valent. Ce que prend chaque bloc, en pixels, mesuré à 1440 px ; une liste d’attente (au complet tant qu’aucun bar n’est publié), ou
+// les magasins, tiennent la page de droite.
+const H = { titre: 102, ligne: 76, courte: 45, jour: 58, partage: 58, match: 110, bar: 135, plan: 480, attente: [785, 492, 96], suite: 52, villes: 230, ville: 66 };
+const hauteurDe = (lignes, { jours = 0, courtes = false, suite = false } = {}) => (lignes ? H.titre + lignes * (courtes ? H.courte : H.ligne) + jours * H.jour + (suite ? H.suite : 0) : 0);
+const ouVontLesVilles = ({ gauche, droite, villes }) => [
+  ['', Math.abs(gauche + villes - droite)], [' feuille--soir-longue', Math.abs(droite + villes - gauche)], [' feuille--soir-egale', Math.abs(gauche - droite)],
+].sort((a, b) => a[1] - b[1])[0][0];
 
 // La feuille de la page, sans long commentaire : servie, chaque mot y pèse. Ce qu’elle fait :
 // - La table (.table--1 à .table--4, --prochain, --vide) tient, avec le titre, trois lignes et le bouton, dans un écran de téléphone :
@@ -144,7 +148,7 @@ const matchsDuSoir = (joues, { aujourdhui, textes }) => {
 const MAGASINS = [['iphone', 'l’App Store'], ['android', 'Google Play']];
 export const etatDeLAppli = (marque, textes) => {
   const { etat, etatOuverte } = textes.ceSoir.scene;
-  return marque.appli?.ouverte ? remplir(etatOuverte, { magasins: enumerer(MAGASINS.filter(([cle]) => marque.appli[cle]).map(([, nom]) => `sur ${nom}`)) }) : etat;
+  return marque.appli?.ouverte ? remplir(etatOuverte, { magasins: capitale(enumerer(MAGASINS.filter(([cle]) => marque.appli[cle]).map(([, nom]) => `sur ${nom}`))) }) : etat;
 };
 
 // pages : celles du passage (pour savoir quel match a sa page, et quelles villes en ont une) ; nuits : la liste brute
@@ -349,7 +353,7 @@ ${piles(semaine, { adresseDe: (jour, i) => `/matchs/#${i ? `jour-${jour}` : 'tit
     .sort((a, b) => (b.cle === 'paris') - (a.cle === 'paris') || b.bars - a.bars || a.nom.localeCompare(b.nom, 'fr'));
   const sectionVilles = villes.length ? `<section class="chap regarder-section" aria-labelledby="titre-villes">
 <h2 id="titre-villes">${e(t.villes)}</h2>
-${lesVilles(villes.map((v) => ({ ...v, note: v.bars ? accorder(v.bars, 'bar') : '' })), { avant: remplir(textes.ville.titre, { ville: '' }).trim() })}
+${lesVilles(villes.map((v) => ({ ...v, note: v.bars ? accorder(v.bars, 'bar') : '' })), { avant: remplir(textes.ville.titre, { ville: '' }).trim(), toutes: textes.semaine.toutesLesVilles })}
 </section>` : '';
 
   // ---------- La tête : le jour entier, dans le titre et la description ----------
@@ -408,16 +412,22 @@ ${lesVilles(villes.map((v) => ({ ...v, note: v.bars ? accorder(v.bars, 'bar') : 
   const fermee = !marque.appli?.ouverte;
   const appelDesFans = sansAucunBar ? enChapitre(enAttenteDesBars(marque, textes, { guide: true, bars: donnees.bars }))
     : fermee ? enChapitre(appelSurPlace(marque, textes, { bars: donnees.bars, niveau: 2 })) : appel(marque, textes, { sansBar: !avecBars.length });
-  // La feuille, dans l’ordre du téléphone : ce soir (et le partage), la liste d’attente, les villes. À l’ordinateur, deux pages qui se
-  // tiennent : les villes vont sous la plus courte (soir.css). Avec des bars, ils ont toute la page de gauche, et passent d’abord : un
+  // La feuille, dans l’ordre du téléphone : ce soir (et le partage), la liste d’attente, les villes. À l’ordinateur, deux pages qui
+  // finissent ensemble (ouVontLesVilles, soir.css). Avec des bars, ils ont toute la page de gauche, et passent d’abord : un
   // match commencé s’y regarde encore. Sans bar, une fois tout commencé, la feuille s’ouvre sur la suite.
   const deCeSoir = (avecBars.length ? [lesBars, sectionProchains] : suivant ? [sectionSoirsAuBar, sectionProchains, lesAutres] : [lesAutres, sectionSoirsAuBar, sectionProchains]).filter(Boolean).join('\n');
   const suite = avecBars.length ? [lesAutres, appelDesFans].filter(Boolean).join('\n') : appelDesFans;
-  const lignesDeGauche = avecBars.length ? Infinity : autres.length + (suivant ? etApres.length + 2 : joues.length ? 0 : prochains.length) + 2 * soirsAuBar.length;
+  const joursDe = (matchs) => new Set(matchs.map((m) => jourDeParis(m.debut))).size;
+  const laSuite = suivant ? etApres : joues.length ? [] : prochains;
+  const gauche = H.partage + hauteurDe(laSuite.length, { jours: joursDe(laSuite) }) + (avecBars.length
+    ? H.titre + avecBars.reduce((n, m) => n + H.match + H.bar * m.soirees.length, allumes.length >= ARRONDISSEMENTS_POUR_LE_PLAN ? H.plan : 0)
+    : hauteurDe(autres.length, { courtes: grandSoir, suite: laSuite.length > 0 }) + hauteurDe(soirsAuBar.length * 1.6, { jours: joursAuBar.length }));
+  const droite = H.attente[sansAucunBar ? 0 : fermee ? 1 : 2] + (avecBars.length ? hauteurDe(autres.length, { suite: true }) : 0);
+  const placeDesVilles = ouVontLesVilles({ gauche, droite, villes: H.villes + H.ville * villes.length });
   const laFeuille = feuille({
     fil: fil(etapes),
     corps: [pageDeLaFeuille(`${deCeSoir}\n${REPERE_DU_PARTAGE}`), pageDeLaFeuille(suite), sectionVilles && pageDeLaFeuille(sectionVilles)].filter(Boolean).join('\n'),
-  }).replace('feuille--double', `feuille--double feuille--soir${lignesDeGauche > LIGNES_D_UNE_LONGUE_PAGE ? ' feuille--soir-longue' : lignesDeGauche > LIGNES_D_UNE_PAGE ? ' feuille--soir-egale' : ''}`);
+  }).replace('feuille--double', `feuille--double feuille--soir${placeDesVilles}`);
   const p = {
     type: 'ce-soir', cle: 'ce-soir', date: null, chemin, indexable, titre: titrePage, description: desc, partage, barsNommes, piece: 'soir',
     scripts: `${laScene}${laFeuille}`.includes(' data-jusqua="') ? [SCRIPT_DES_PLACES] : [],

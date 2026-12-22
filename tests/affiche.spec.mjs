@@ -190,11 +190,13 @@ test('l’affiche de la semaine : indexable même sans vrai bar publié, contrô
   expect(p.contenu).toContain('<link rel="stylesheet" href="/affiche.css">');
   // Pas même le script du bloc « Partager » : seulement celui du bouton « Imprimer » (/imprimer.js), /mesure.js quand
   // marque.json active la mesure d’audience (l’affiche compte ses visites comme les autres pages ; rien de ce qu’on y coche
-  // ne part), et les données structurées. /imprimer.js ouvre la fenêtre d’impression et rien d’autre : il ne lit, n’envoie
-  // ni ne garde rien.
+  // ne part), et les données structurées. /imprimer.js ouvre la fenêtre d’impression, et donne aux noms la taille qui tient sur une feuille :
+  // il n’envoie, n’écrit ni ne garde rien. Il lit une seule chose, quelles lignes sont cochées, pour mesurer celles qui sortiront.
   const impression = readFileSync(path.join(racine, 'imprimer.js'), 'utf8').replace(/^\s*\/\/.*$/gm, '');
   expect(impression).toContain('window.print()');
-  expect(impression).not.toMatch(/fetch|XMLHttpRequest|sendBeacon|WebSocket|Storage|indexedDB|cookie|location|\.src\b|createElement|import|innerHTML|value|checked/);
+  expect(impression).not.toMatch(/fetch|XMLHttpRequest|sendBeacon|WebSocket|Storage|indexedDB|cookie|location|\.src\b|createElement|import|innerHTML|value/);
+  expect(impression.match(/checked/g), 'les cases cochées, lues une fois, pour mesurer').toHaveLength(1);
+  expect(impression).toContain("ligne.querySelector(':checked')");
   expect([...p.contenu.matchAll(/<script\b([^>]*)>/g)].map((m) => m[1])).toEqual([
     ' src="/imprimer.js" defer',
     ...(mesureDuSite().active ? [baliseDeLaMesure(mesureDuSite()).replace(/^<script|><\/script>$/g, '')] : []), ' type="application/ld+json"',
@@ -865,4 +867,79 @@ test.describe('les noms longs, dans le navigateur', () => {
       expect(ecarts).toEqual([]);
     });
   }
+});
+
+// Le jury du 22 décembre 2026 : la semaine d’avant Noël, onze matchs presque tous anglais, deux lignes par nom ; imprimée telle que la page
+// la propose, le QR code partait seul sur une seconde feuille, alors que la page promet une feuille jusqu’à 14 matchs. Les contrôles ne
+// connaissaient que des noms courts.
+const PAIRES_LONGUES = [
+  ['Brighton & Hove Albion FC', 'Nottingham Forest FC'], ['Nottingham Forest FC', 'Brighton & Hove Albion FC'], ['Crystal Palace FC', 'Brighton & Hove Albion FC'], ['Tottenham Hotspur FC', 'Nottingham Forest FC'],
+  ['Brighton & Hove Albion FC', 'Crystal Palace FC'], ['Nottingham Forest FC', 'Newcastle United FC'], ['Newcastle United FC', 'Brighton & Hove Albion FC'], ['Manchester United FC', 'Nottingham Forest FC'],
+  ['Atlético de Madrid', 'Real Sociedad'], ['Brighton & Hove Albion FC', 'Manchester City FC'], ['Nottingham Forest FC', 'Crystal Palace FC'], ['Tottenham Hotspur FC', 'Brighton & Hove Albion FC'],
+  ['Manchester City FC', 'Nottingham Forest FC'], ['Brighton & Hove Albion FC', 'Tottenham Hotspur FC'],
+];
+const PAIRES_COURTES = [
+  ['RC Lens', 'OGC Nice'], ['Paris Saint-Germain', 'RC Lens'], ['OGC Nice', 'Paris Saint-Germain'], ['Stade Brestois 29', 'RC Lens'], ['RC Lens', 'LOSC Lille'], ['LOSC Lille', 'OGC Nice'], ['OGC Nice', 'Stade Brestois 29'],
+  ['Paris Saint-Germain', 'LOSC Lille'], ['LOSC Lille', 'Stade Brestois 29'], ['Stade Brestois 29', 'Paris Saint-Germain'], ['RC Lens', 'Paris Saint-Germain'], ['OGC Nice', 'RC Lens'], ['LOSC Lille', 'Paris Saint-Germain'], ['Stade Brestois 29', 'LOSC Lille'],
+];
+test.describe('une seule feuille jusqu’à 14 matchs, quels que soient les noms', () => {
+  const sites = {};
+  const pagesDuPdf = (pdf) => (pdf.toString('latin1').match(/\/Type\s*\/Page\b/g) ?? []).length;
+  const tailleDesNoms = (onglet) => onglet.evaluate(() => Number.parseFloat(document.querySelector('.affiche').style.getPropertyValue('--nom')));
+  test.beforeAll(async () => {
+    test.setTimeout(180_000);
+    // Quatre matchs par jour sur sept jours : un court, un long, un court, un long.
+    const jours = [22, 23, 24, 25, 26, 27, 28];
+    const matches = PAIRES_LONGUES.flatMap((longue, i) => [longue, PAIRES_COURTES[i]].map(([homeTeam, awayTeam], j) => ({
+      id: `m-${i}-${j}`, startAt: `2026-12-${jours[Math.floor(i / 2)]}T${15 + (i % 2) * 3 + j}:00:00Z`, league: j ? 'Ligue 1' : 'Premier League', homeTeam, awayTeam,
+    })));
+    for (const [nom, source] of [['reelle', `scenario:${path.join(racine, 'tests', 'donnees', 'semaine-reelle.json')}`], ['noms', ecrireLeScenario({ matches, bars: [], matchNights: [] })]]) {
+      const dossier = dossierVide();
+      await construireLeSiteDExemple(dossier, { rendu: null });
+      await construire({ source, sortie: dossier, maintenant: Date.parse('2026-12-22T08:00:00Z'), racine, contenu: sansBarPublie, rendu: null, qr, accepterLesSuppressions: true });
+      sites[nom] = await demarrerServeur(await portLibre(), -1, { dossier });
+    }
+  });
+  test.afterAll(async () => { for (const s of Object.values(sites)) await s.arreter(); });
+
+  test('la vraie semaine du 22 décembre, onze matchs, rien de coché : une feuille en A4, une en A3', async ({ page: onglet }) => {
+    await onglet.goto(`${sites.reelle.adresse}${OUVERTE}`);
+    await expect.poll(() => tailleDesNoms(onglet)).toBeGreaterThan(0);
+    await expect(onglet.locator('.affiche-ligne')).toHaveCount(11);
+    expect(await tailleDesNoms(onglet), 'à peine plus petits').toBeGreaterThanOrEqual(17);
+    expect(pagesDuPdf(await onglet.pdf({ format: 'A4' })), 'A4').toBe(1);
+    await onglet.locator('#affiche-a3').check();
+    expect(pagesDuPdf(await onglet.pdf({ format: 'A3' })), 'A3').toBe(1);
+    // La mesure ne laisse rien dans la page.
+    await expect(onglet.locator('.affiche-essai')).toHaveCount(0);
+  });
+
+  test('les 14 noms les plus longs, sur sept jours : une feuille ; les 14 plus courts : une feuille, à 20 points ; trois longs : 20 points ; tout : deux feuilles, à 20 points', async ({ page: onglet }) => {
+    await onglet.goto(`${sites.noms.adresse}${OUVERTE}`);
+    const cocher = async (longs, combien = 14) => {
+      let n = 0;
+      for (const ligne of await onglet.locator('.affiche-ligne').all()) {
+        const long = (await ligne.locator('.affiche-competition').textContent()) === 'Premier League';
+        const oui = long === longs && n < combien;
+        await ligne.locator('.affiche-case').setChecked(oui);
+        if (oui) n += 1;
+      }
+      expect(n).toBe(combien);
+    };
+    await expect(onglet.locator('.affiche-ligne')).toHaveCount(28);
+    await expect.poll(() => tailleDesNoms(onglet)).toBe(20);
+    expect(pagesDuPdf(await onglet.pdf({ format: 'A4' })), 'les 28 matchs').toBeGreaterThan(1);
+    await cocher(true);
+    expect(await onglet.locator('.affiche-jour:has(:checked)').count(), 'sur sept jours').toBe(7);
+    const taille = await tailleDesNoms(onglet);
+    expect(taille, 'encore lisibles').toBeGreaterThanOrEqual(12);
+    expect(taille).toBeLessThan(20);
+    for (const format of ['A4', 'A3']) { await onglet.locator(`#affiche-${format.toLowerCase()}`).check(); expect(pagesDuPdf(await onglet.pdf({ format })), `14 longs, ${format}`).toBe(1); }
+    await onglet.locator('#affiche-a4').check();
+    await cocher(false);
+    expect(await tailleDesNoms(onglet), '14 courts').toBe(20);
+    expect(pagesDuPdf(await onglet.pdf({ format: 'A4' })), '14 courts').toBe(1);
+    await cocher(true, 3);
+    expect(await tailleDesNoms(onglet), 'trois longs').toBe(20);
+  });
 });

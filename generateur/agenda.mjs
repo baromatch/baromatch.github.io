@@ -61,10 +61,10 @@ const trierLesCompetitions = (competitions) => [...new Set(competitions)].sort((
 export const cheminDuCalendrier = (cle) => `${CHEMIN_AGENDA}${cle}.ics`;
 // Les clubs les plus suivis, dans l’ordre de leur page (suivre.json).
 const LES_PLUS_SUIVIS = Object.keys(JSON.parse(readFileSync(path.join(DOSSIER_GENERATEUR, 'contenu', 'suivre.json'), 'utf8')).clubs);
-// L’adresse d’un agenda (https), à copier dans Google Agenda ou Outlook : rangée derrière « Copier l’adresse » (un dépli,
-// sans script), plutôt qu’écrite en clair sous chaque bouton (21 décembre 2026) ; dépliée, elle se sélectionne ou se
+// L’adresse d’un agenda (https), à copier dans Google Agenda ou Outlook : rangée derrière « Le lien de l’agenda, à copier » (un dépli,
+// sans script : rien ne se copie tout seul, et la ligne ne le promet pas), plutôt qu’écrite en clair sous chaque bouton (21 décembre 2026) ; dépliée, elle se sélectionne ou se
 // copie d’un appui long, et reste un lien vers le fichier.
-export const adresseACopier = (adresse, court) => `<details class="regarder-agenda__adresse"><summary>Copier l’adresse<span class="visuellement-cache"> de l’agenda : ${e(court)}</span></summary><p><a href="${adresse}">${e(adresse)}</a></p></details>`;
+export const adresseACopier = (adresse, court) => `<details class="regarder-agenda__adresse"><summary>Le lien de l’agenda, à copier<span class="visuellement-cache"> : ${e(court)}</span></summary><p><a href="${adresse}">${e(adresse)}</a></p></details>`;
 export const cheminDuFichierDuMatch = (match) => `${cheminDuMatch(match)}match.ics`;
 export const ancreDuClub = (cle) => `club-${cle}`;
 // Toute la Ligue 1 : un agenda de plus, avec chaque match du championnat (agenda/ligue-1.ics). Sa clé, et son ancre sur la page.
@@ -132,7 +132,7 @@ export const fabriquerLaPageAgenda = ({ donnees, contenu, cadre, avecPresse = fa
   const chemin = CHEMIN_AGENDA;
   const jour = resume.horizon ? jourEnLettres(resume.horizon) : null;
   const contenuDesAgendas = jour ? remplir(t.jusqua, { competitions: ligneDesCompetitions(resume.competitions), jour }) : t.sansMatch;
-  const enCompte = (n) => (n ? remplir(n > 1 ? t.aVenirPluriel : t.aVenir, { n }) : t.aucunAVenir);
+  const enCompte = (n) => (n ? remplir(n > 1 ? t.aVenirPluriel : t.aVenir, { n, jour: jour.split(' ').slice(1).join(' ') }) : t.aucunAVenir);
   // Les clubs les plus suivis d’abord (ceux qui ont leur page de club, dans l’ordre de suivre.json : le PSG, l’OM, l’OL…),
   // puis les autres, par leur nom (21 décembre 2026 : l’ordre alphabétique mettait Angers et Auxerre en tête).
   const rang = (cle) => (LES_PLUS_SUIVIS.includes(cle) ? LES_PLUS_SUIVIS.indexOf(cle) : LES_PLUS_SUIVIS.length);

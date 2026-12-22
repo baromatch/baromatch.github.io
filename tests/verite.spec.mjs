@@ -58,7 +58,7 @@ test('le récit, les écrans de l’appli, le film et le geste de l’accueil di
   expect((await page.locator('[data-film] figcaption span').allTextContents()).map(normaliser)).toEqual([
     'Exemple · un album : le dernier sous-bock, Orvèle – Alvène, 8 déc. Matchs inventés.',
   ]);
-  // (Sans script, comme tout ce fichier : le message du geste tenu, « Voici ton pass. Rien n’est réservé. », est vérifié avec le
+  // (Sans script, comme tout ce fichier : le message du geste tenu, « La vraie se garde dans l’appli. », est vérifié avec le
   // script dans tests/accueil-nuit.spec.mjs.)
   // La page de confiance le promet pour chaque capture de l’appli.
   await page.goto(CONFIANCE);

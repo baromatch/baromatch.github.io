@@ -1,5 +1,5 @@
 // Le pied de page commun à toutes les pages, dans cet ordre : chaque lien [adresse, texte]. En haut, les deux actions
-// (les seuls liens ambre), « Presse et partenariats » (la page Presse) et son adresse, X ; puis le plan du site : les
+// (les seuls liens ambre), « Presse et partenariats » (la page Presse) et son adresse, X, les pages en anglais ; puis le plan du site : les
 // matchs, les clubs (leur insigne de l’appli devant le nom), les compétitions, les villes, Baromatch ; en bas, les
 // pages légales. Les tests le comparent mot pour mot, sur les pages fixes comme sur les pages générées.
 export const PIED = [
@@ -9,6 +9,7 @@ export const PIED = [
   ['/presse.html', 'Presse et partenariats'],
   ['mailto:contact@baromatch.fr', 'contact@baromatch.fr'],
   ['https://x.com/baromatchapp', 'X : @baromatchapp'],
+  ['/en/', 'Baromatch in English'],
   ['/ce-soir/', 'Ce soir'],
   ['/matchs/', 'La semaine'],
   ['/agenda/', 'Ton club dans ton agenda'],
@@ -45,7 +46,7 @@ export const PIED = [
   ['/supprimer-mon-compte.html', 'Supprimer mon compte'],
 ];
 
-// Le même, sur une page en anglais (/en/) : ses pages en anglais d’abord, ses mots en anglais (22 décembre 2026).
+// Le même, sur une page en anglais (/en/) : une page qui existe en anglais, partout où elle est nommée, et ses mots en anglais (22 décembre 2026).
 export const PIED_EN = [
   ['/en/#attente', 'Notify me when the app opens in Paris'],
   ['/en/for-bars/#proposer', 'Suggest your bar'],
@@ -58,14 +59,15 @@ export const PIED_EN = [
   ['/en/champions-league/', 'Champions League'],
   ...PIED.filter(([href]) => href.startsWith('/matchs/club/')),
   ['/matchs/competition/ligue-1/', 'Ligue 1'],
-  ['/matchs/competition/ligue-des-champions/', 'Champions League'],
+  ['/en/champions-league/', 'Champions League'],
   ['/matchs/competition/ligue-europa/', 'Europa League'],
   ['/matchs/competition/ligue-conference/', 'Conference League'],
-  ['/matchs/competition/premier-league/', 'Premier League'],
+  ['/en/premier-league/', 'Premier League'],
   ['/matchs/competition/liga/', 'LaLiga'],
   ['/matchs/competition/serie-a/', 'Serie A'],
   ['/matchs/competition/bundesliga/', 'Bundesliga'],
-  ...PIED.filter(([href]) => /^\/regarder-le-match\/[a-z]+\/$/.test(href)),
+  ['/en/', 'Paris'],
+  ...PIED.filter(([href]) => /^\/regarder-le-match\/(?!paris)[a-z]+\/$/.test(href)),
   ['/regarder-le-match/', 'All cities'],
   ['/en/for-bars/', 'For bars'],
   ['/a-propos.html', 'About'],

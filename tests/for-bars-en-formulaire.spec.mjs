@@ -232,6 +232,14 @@ test.describe('the contract of the page', () => {
     await ouvrir(page);
     await expect(page.locator('#demande .formulaire__confidentialite a')).toHaveAttribute('href', '#privacy');
     await expect(page.locator('#demande .formulaire__confidentialite a')).toHaveText('Read the privacy summary');
+    // Plié tant qu’on ne le demande pas (le jury, 22 décembre 2026 : cinq écrans de texte avant le formulaire) ; le lien l’ouvre, et y mène.
+    const plis = page.locator('#privacy details');
+    expect(await plis.evaluateAll((l) => l.map((d) => [d.open, d.querySelector('summary').textContent.trim()]))).toEqual([[false, 'Bar requests'], [false, 'Bars we contact']]);
+    await page.locator('#demande .formulaire__confidentialite a').click();
+    expect(await plis.evaluateAll((l) => l.map((d) => d.open))).toEqual([true, false]);
+    await expect(page.locator('#titre-privacy')).toBeInViewport();
+    await expect(page.locator('#privacy-requests')).toBeInViewport();
+    await expect(plis.first().locator('li').first()).toBeVisible();
     const liens = await page.locator('#privacy a[href^="/confidentialite.html"]').evaluateAll((a) => a.map((l) => l.getAttribute('href')));
     expect(liens).toContain('/confidentialite.html');
     expect(liens).toContain('/confidentialite.html#bars');

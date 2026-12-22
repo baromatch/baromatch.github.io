@@ -7,7 +7,10 @@
     "Ligue Conférence": "Conference League",
     "Ligue 1": "Ligue 1",
     "Coupe de France": "Coupe de France",
-    "Trophée des champions": "Trophée des Champions"
+    "Trophée des champions": "Trophée des Champions",
+    "Supercoupe d’Italie": "Italian Super Cup",
+    "Ligue des nations": "Nations League",
+    "Ligue des champions féminine": "Women’s Champions League"
   },
   "selection": {
     "Premier League": "premier-league",
@@ -37,9 +40,9 @@
     "championsLeague": "Champions League"
   },
   "appli": {
-    "fermee": "Good to know: the Baromatch app is already in testing on iPhone and Android, and arrives on the App Store and Google Play soon, starting in Paris. It works in English as well as French, and you don’t need it to use these pages.",
+    "fermee": "Good to know: the Baromatch app is already in testing on iPhone and Android, and is coming soon to the App Store and Google Play, starting in Paris. It works in English as well as French, and you don’t need it to use these pages.",
     "ouverte": "Good to know: the Baromatch app works in English as well as French, on {plateformes}.",
-    "etat": "We write when the app opens in Paris. Free, in testing on iPhone and Android.",
+    "etat": "We’ll email you when the app opens in Paris. Free, in testing on iPhone and Android.",
     "etatOuverte": "Free, on {plateformes}"
   },
   "appel": {
@@ -53,7 +56,7 @@
     "exemple": "you@example.com",
     "bouton": "Notify me",
     "lienDeTete": "Notify me when the app opens in Paris",
-    "note": "We only write when Baromatch opens in Paris, and about early tests.",
+    "note": "We’ll only email you when Baromatch opens in Paris, and about early tests.",
     "lienNote": "What we keep, and for how long (in French)",
     "envoi": "Sign-ups go through Formspree, our provider in the USA, which then shows its own confirmation page.",
     "viePriveeTitre": "Your data and your rights",
@@ -69,7 +72,7 @@
     ]
   },
   "commentCaMarche": {
-    "titre": "How Baromatch works",
+    "titre": "How it works",
     "fermee": {
       "intro": "With the app, you’ll be able to:",
       "etapes": [
@@ -130,9 +133,13 @@
     "titreBars": "Paris bars on Baromatch",
     "sansBar": "We only list a bar once it has said yes, so for now this list is empty rather than guessed.",
     "titreMatchs": "Coming up, in Paris time",
-    "chapeau": "The Premier League, European and PSG matches in Baromatch’s calendar for the next two weeks.",
+    "chapeau": "Nothing on tonight in Baromatch’s calendar. Here are its Premier League, European and PSG matches for the next two weeks.",
+    "chapeauFini": "Tonight’s matches are over. Here are the Premier League, European and PSG matches in Baromatch’s calendar for the next two weeks.",
+    "chapeauCeSoir": "Tonight first, then the Premier League, European and PSG matches in Baromatch’s calendar for the next two weeks.",
+    "chapeauAujourdhui": "Today first, then the Premier League, European and PSG matches in Baromatch’s calendar for the next two weeks.",
     "sansMatch": "No Premier League, European or PSG match in Baromatch’s calendar for the next two weeks.",
     "titreNumeros": "Paris, by number",
+    "pasEncore": "No bar here yet. Notify me",
     "chapeauNumeros": "Every Paris address has a number, from the 1st in the middle to the 20th in the east. Here is what is around each one.",
     "titreConseils": "Match night in a Paris bar",
     "conseils": [
@@ -191,12 +198,13 @@
     "titreJour": "Your match, hour by hour",
     "chapeauJour": "With the app, a match day goes like this.",
     "avant": { "mot": "Before", "titre": "You pick your bar.", "texte": "The ones showing the match, near you. You hold the button: your seat is kept, for you or for the group." },
-    "rappel": { "mot": "One hour before", "titre": "The reminder.", "texte": "On Android, if you allow notifications, your seat shows on your lock screen." },
+    "rappel": { "mot": "One hour before", "titre": "The reminder.", "texte": "If you allow notifications: on Android, your seat shows on your lock screen; on iPhone, it arrives silently, among your notifications." },
     "envoi": { "mot": "Kick-off", "titre": "Kick-off. You’re there.", "texte": "One scan at the door, and the bar knows you’re there." },
     "apres": { "mot": "After", "titre": "The evening stays.", "titreJour": "The match stays.", "texte": "In your album, as a coaster, in the colours of both clubs." }
   },
   "match": {
     "quoi": "The Baromatch app finds you a bar in Paris showing your match, and holds your seat.",
+    "quoiBientot": "Baromatch will find you a bar in Paris showing your match, and hold your seat.",
     "prevenir": "Notify me",
     "telecharger": "Get the app",
     "coupDEnvoi": "Kick-off",
@@ -207,13 +215,13 @@
     "heureDeParis": "Paris time.",
     "heureAConfirmer": "The kick-off time isn’t fixed yet and may change.",
     "ou": ": where to watch it in Paris",
-    "agenda": "Add to calendar",
+    "agenda": "Add to calendar (in French)",
     "titreBars": "Paris bars showing it",
     "ailleurs": "Bars in other French cities showing it are on the",
     "ailleursLien": "French version of this page",
-    "ajouteLeGratuitement": "Add it for free",
     "tuTiensUnBar": "Run a bar in Paris?",
     "proposerMonBar": "Suggest your bar",
+    "allumeLeTien": "Run a bar? Light yours up.",
     "imprimer": "Print this match’s poster",
     "prochains": "What’s next for {clubs}",
     "aucunProchain": "No other match in the calendar for now.",
@@ -246,12 +254,14 @@
     "titreSansMatch": "No Paris bar for this match",
     "match": "Baromatch is looking for its first bars in Paris.",
     "ailleurs": "Other Paris bars are already on Baromatch. As soon as one of them lists this match, it shows up here.",
-    "plan": "Map of Paris, by arrondissement. It lights up when a bar lists this match.",
+    "plan": "Map of Paris, by arrondissement. Paris lights up when a bar lists this match.",
     "planAllume": "Map of Paris, by arrondissement. Lit: the ones where a bar has listed this match."
   },
   "guide": {
     "leProchain": "Next up:",
     "ceSoir": "Tonight,",
+    "titreJours": "The days after",
+    "pageEnFrancais": "page in French",
     "aujourdhui": "Today,",
     "sonProchain": "{club}: next match",
     "matchs": "{n} match",

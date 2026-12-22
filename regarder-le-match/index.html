@@ -3,8 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Page écrite par le générateur des pages des matchs (dossier generateur du dépôt), à chaque passage : une retouche
-     à la main serait effacée au suivant. Aucun script écrit dans la page : seulement les fichiers du site. -->
+<!-- Page écrite par generateur/ : une retouche à la main serait effacée au passage suivant. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action https://formspree.io">
 <title>Les villes où regarder le match — Baromatch</title>
 <meta name="description" content="Paris, Lyon, Marseille et Lille : les bars qui diffusent le match sur Baromatch, ville par ville, et le guide des soirs de match.">
@@ -109,7 +108,7 @@
 </li>
 </ul>
 <ul class="sommaire">
-<li class="regarder-suite"><a href="/ce-soir/">Les matchs de ce soir</a></li>
+<li class="regarder-suite"><a href="/ce-soir/">Le match de ce soir</a></li>
 <li class="regarder-suite"><a href="/matchs/">Tous les matchs de la semaine</a></li>
 </ul>
 </section>
@@ -134,7 +133,7 @@
     <p class="attente__date" data-ville="Autre">Pas de date pour les autres villes. On t’écrit seulement si Baromatch ouvre dans une nouvelle ville.</p>
     <label class="attente__etiquette" for="attente-mail">Ton adresse mail</label>
     <div class="attente__ligne">
-      <input class="attente__champ" id="attente-mail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="ton@adresse.fr" required>
+      <input class="attente__champ" id="attente-mail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="ton@adresse.fr" pattern="[^@\s]+@[^@\s]+\.[^@\s]+" title="Une adresse entière, comme ton@adresse.fr" required>
       <button class="attente__bouton" type="submit" aria-describedby="attente-envoi">Me prévenir</button>
     </div>
     <p class="attente__note" id="attente-usage">On t’écrit seulement quand Baromatch ouvre dans ta ville, et pour les premiers tests. <a href="/confidentialite.html#liste-attente">Ce qu’on garde, et combien de temps</a>.</p>
@@ -173,7 +172,7 @@
 <li><a href="/testeurs-android.html">Deviens testeur Android</a></li>
 </ul>
 <p><a href="/presse.html">Presse et partenariats</a> : <a href="mailto:contact@baromatch.fr">contact@<wbr>baromatch.fr</a></p>
-<p><a href="https://x.com/baromatchapp" rel="me noopener">X : @baromatchapp</a></p>
+<p><a href="https://x.com/baromatchapp" rel="me noopener">X : @baromatchapp</a> <a href="/en/" hreflang="en" lang="en">Baromatch in English</a></p>
 </div>
 </div>
 <nav class="pied__plan" aria-label="Plan du site">

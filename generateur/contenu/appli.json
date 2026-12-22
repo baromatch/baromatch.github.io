@@ -29,6 +29,22 @@
       "ouverte": "à Paris. {Magasins}."
     },
     {
+      "nom": "l’accueil : la promesse, au futur tant que l’appli n’est pas sur les stores",
+      "pages": [
+        "index.html"
+      ],
+      "fermee": "Baromatch te trouvera un bar qui passe ton match et t’y gardera une place.",
+      "ouverte": "Baromatch te trouve un bar qui passe ton match et t’y garde une place."
+    },
+    {
+      "nom": "l’accueil : ce que le bar y gagne, au futur tant que l’appli n’est pas sur les stores",
+      "pages": [
+        "index.html"
+      ],
+      "fermee": "te trouveront dans l’appli, et tu sauras qui vient avant le coup d’envoi.",
+      "ouverte": "te trouvent dans l’appli, et tu sais qui vient avant le coup d’envoi."
+    },
+    {
       "nom": "l’accueil : l’action du premier écran",
       "pages": [
         "index.html"
@@ -42,7 +58,15 @@
         "index.html"
       ],
       "fermee": "<span>On t’écrit quand l’appli ouvre dans ta ville.</span> <span>Gratuite, en test sur iPhone et Android.</span></p>",
-      "ouverte": "<span>Gratuite · d’abord à Paris</span> <span>· {magasins}</span></p>"
+      "ouverte": "<span>Gratuite, d’abord à Paris.</span> <span>{Magasins}.</span></p>"
+    },
+    {
+      "nom": "l’accueil : la suite du geste de 20:15",
+      "pages": [
+        "index.html"
+      ],
+      "fermee": "<a class=\"bouton recit__suite\" data-suite hidden href=\"#attente\">Me prévenir</a>",
+      "ouverte": "<a class=\"bouton recit__suite\" data-suite hidden href=\"#attente\">Télécharger l’appli</a>"
     },
     {
       "nom": "l’accueil : le titre de la demande",
@@ -182,6 +206,30 @@
       "ouverte": "Leurs bars, leurs clubs, leurs pseudos et leurs chiffres sont inventés. Ils datent d’avant l’ouverture de l’appli.</p>"
     },
     {
+      "nom": "Presse : où on en est, à copier",
+      "pages": [
+        "presse.html"
+      ],
+      "fermee": "L’appli est en test sur iPhone et Android&nbsp;: on ne réserve pas encore, et Baromatch cherche ses premiers bars à Paris.",
+      "ouverte": "L’appli est ouverte aux fans {magasins:texte}, d’abord à Paris."
+    },
+    {
+      "nom": "Pour les bars : ce que c’est",
+      "pages": [
+        "pour-les-bars.html"
+      ],
+      "fermee": "L’appli où les fans de foot trouveront ton bar.",
+      "ouverte": "L’appli où les fans de foot trouvent ton bar."
+    },
+    {
+      "nom": "Pour les bars : la place gardée",
+      "pages": [
+        "pour-les-bars.html"
+      ],
+      "fermee": "Ceux qui cherchent où voir le match garderont leur place dans l’appli.",
+      "ouverte": "Ceux qui cherchent où voir le match gardent leur place dans l’appli."
+    },
+    {
       "nom": "Pour les bars : où on en est",
       "pages": [
         "pour-les-bars.html"
@@ -212,6 +260,22 @@
       ],
       "fermee": "Dis aussi à tes habitués de <a href=\"/#attente\">laisser leur <span class=\"insecable\">e-mail</span> pour être prévenus du lancement</a>.",
       "ouverte": "Dis aussi à tes habitués de télécharger l’appli, {magasins:ou}."
+    },
+    {
+      "nom": "For bars : what it is",
+      "pages": [
+        "en/for-bars/index.html"
+      ],
+      "fermee": "The app where football fans will find your bar.",
+      "ouverte": "The app where football fans find your bar."
+    },
+    {
+      "nom": "For bars : the spot held",
+      "pages": [
+        "en/for-bars/index.html"
+      ],
+      "fermee": "Fans will hold a spot in the app.",
+      "ouverte": "Fans hold a spot in the app."
     },
     {
       "nom": "For bars : where things stand",
@@ -382,7 +446,7 @@
         "<li><strong>Tu as un téléphone Android.</strong> Ce test-là se passe sur Google Play.</li>",
         "<li><strong>Tu as un compte Google,</strong> celui avec lequel tu utilises Google Play sur ce téléphone.</li>",
         "</ul>",
-        "<p>Pas besoin d’habiter Paris pour t’inscrire. Mais les bars de l’appli sont à Paris, pour commencer&nbsp;: ailleurs, tu n’en trouveras pas près de chez toi.</p>",
+        "<p>Pas besoin d’habiter Paris pour t’inscrire. Mais Baromatch commence par Paris, où il cherche ses premiers bars&nbsp;: ailleurs, tu n’en trouveras pas près de chez toi.</p>",
         "</section>",
         "<section class=\"chap\" aria-labelledby=\"comment\">",
         "<h2 id=\"comment\">Comment se passe le test</h2>",

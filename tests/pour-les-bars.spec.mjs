@@ -155,16 +155,17 @@ test.describe('ce que la page dit', () => {
     expect(autres.filter((f) => readFileSync(f, 'utf8').includes('pour-les-bars.css'))).toEqual([]);
   });
 
-  test('un seul titre h1, ce que le bar gagne ; juste après, la phrase qui parle du bar et du match', async ({ page }) => {
+  test('un seul titre h1, ce que le bar gagne ; juste après, ce que c’est : une appli, le foot, son bar', async ({ page }) => {
     await page.goto(PAGE);
     const titres = await page.locator('h1').allTextContents();
     expect(titres).toHaveLength(1);
-    // Le gain d’abord (22 décembre 2026), sur deux lignes ; puis le titre du fondateur, qui est aussi celui de l’onglet.
+    // Le gain d’abord (22 décembre 2026), sur deux lignes ; puis ce que c’est, que rien ne disait au premier écran d’un téléphone.
     expect(await page.locator('h1 > span').allTextContents()).toEqual(['Sache qui vient', 'avant le coup d’envoi.']);
     const suite = await page.evaluate(() => [...document.querySelectorAll('main :is(h1, p)')].slice(0, 2).map((e) => [e.tagName, e.textContent]));
-    expect(suite).toEqual([['H1', 'Sache qui vient avant le coup d’envoi.'], ['P', 'Les soirs de match, ton bar sur Baromatch.']]);
+    expect(suite).toEqual([['H1', 'Sache qui vient avant le coup d’envoi.'], ['P', 'L’appli où les fans de foot trouveront ton bar.']]);
     expect(suite[1][1]).toMatch(/\bbar\b/i);
-    expect(suite[1][1]).toMatch(/\bmatch\b/i);
+    expect(suite[1][1]).toMatch(/\bappli\b/i);
+    expect(suite[1][1]).toMatch(/\bfoot\b/i);
     // L’ancien titre ne se lit plus nulle part : ni l’onglet, ni la carte de partage, ni la FAQ balisée. Sa nouvelle
     // image est dans le dépôt.
     expect(await page.content()).not.toContain('Remplis ton bar');
@@ -357,10 +358,11 @@ test.describe('ce qu’un patron pressé lit sans chercher', () => {
     await page.goto(PAGE);
     await page.waitForFunction(laPoliceEstLa);
     const ouverture = page.locator('.ouverture-bars');
-    // Le gain en titre, puis le titre du fondateur, ce que le bar ouvre, et le prix.
+    // Le gain en titre, puis ce que c’est (le jury, 22 décembre 2026 : « je me demande ce que c’est, et rien ne répond » ; le titre du
+    // fondateur, « Les soirs de match, ton bar sur Baromatch », reste celui de l’onglet et de la feuille à laisser), ce que le bar ouvre, et le prix.
     await expect(ouverture.locator('h1')).toHaveText('Sache qui vient avant le coup d’envoi.');
-    await expect(ouverture.locator('.ouverture-bars__valeur')).toHaveText('Les soirs de match, ton bar sur Baromatch.');
-    await expect(ouverture.locator('.ouverture-bars__texte')).toHaveText('Les fans qui cherchent où voir le match trouveront ton bar dans l’appli. Toi, tu choisis combien de places tu ouvres.');
+    await expect(ouverture.locator('.ouverture-bars__valeur')).toHaveText('L’appli où les fans de foot trouveront ton bar.');
+    await expect(ouverture.locator('.ouverture-bars__texte')).toHaveText('Ceux qui cherchent où voir le match garderont leur place dans l’appli. Toi, tu choisis combien tu en ouvres.');
     await expect(ouverture.locator('.ouverture-bars__prix')).toHaveText(CONDITIONS_COURTES);
     // Tant que l’appli n’est pas ouverte (marque.json), la page dit que les fans ne réservent pas encore. Le jour où
     // l’appli ouvre, ce test échoue tant que la ligne n’a pas changé : la page ne dit jamais « pas encore » d’une appli ouverte.
@@ -552,7 +554,7 @@ test.describe('ce qu’un patron pressé lit sans chercher', () => {
   });
 
   // Un seul formulaire, et un seul « Proposer mon bar » dans la page : le bouton ambre du premier écran ; dès qu’il est parti, le
-  // bandeau le reprend (son bouton est de papier, jamais ambre). Dans la salle, ni le « + » ni « Rejouer » ne sont ambre.
+  // bandeau le reprend, ambre à son tour. Dans la salle, ni le « + » ni « Rejouer » ne sont ambre.
   test('« Proposer mon bar » : un seul bouton, ambre plein, en haut ; rien d’autre n’est ambre plein dans la page, hors les places de la salle', async ({ page }) => {
     await page.goto(PAGE);
     await pret(page);
@@ -575,8 +577,12 @@ test.describe('ce qu’un patron pressé lit sans chercher', () => {
       'Rien sans ton accord. Sur ce site, ton bar n’apparaît qu’avec ton accord écrit.',
       'Aucun bar ne paie pour passer devant un autre. Sur ce site, les bars sont rangés par ville, par arrondissement, puis par nom. Comment on choisit les bars',
     ]);
-    // Ce que le patron ne voit jamais : à la porte, et dans la question sur les données.
-    await expect(page.locator('#outils .outil--porte .outil__mots p').first()).toHaveText('Le fan montre son pass, tu le vises, c’est validé. Tu vois un pseudo et un nombre de personnes, jamais un e-mail.');
+    // À la porte, les deux façons d’entrer (22 décembre 2026) ; puis ce que le patron ne voit jamais, là et dans la question sur
+    // les données.
+    await expect(page.locator('#outils .outil--porte .outil__mots p')).toHaveText([
+      'Deux façons de valider une place : le fan scanne le QR de ton bar, ou tu vises son pass. Sans l’appli, on entre comme d’habitude.',
+      'Tu vois un pseudo et un nombre de personnes, jamais un e-mail.',
+    ]);
     await expect(page.locator('.questions details', { hasText: 'Que deviennent les données' }).locator('p')).toContainText('tu ne vois jamais leur e-mail, et ton Historique ne garde que des totaux.');
     // La description ne promet pas ce que le produit ne fait pas encore : aucun bar n’apprend « qui a réservé » ; à la porte, un pseudo et un nombre.
     for (const balise of ['meta[name="description"]', 'meta[property="og:description"]']) {
@@ -616,11 +622,14 @@ test.describe('le délai de réponse : sous 48 h', () => {
     await expect(merci).toBeVisible();
     await expect(merci.locator('p')).toHaveText([
       `On te répond sous 48 h à ${SAISIE['#demande-email']}, par une personne. Pas d’e-mail automatique : c’est une personne qui te répond.`,
+      // Rien ne prouve à la page que l’e-mail est arrivé : elle dit quoi faire si personne ne répond (le jury, 22 décembre 2026).
+      'Rien reçu d’ici là ? Écris à contact@baromatch.fr.',
       'Une erreur dans l’adresse ? Envoie une nouvelle demande',
       'En attendant, imprime l’affiche gratuite des matchs de la semaine pour ton comptoir. Dis aussi à tes habitués de laisser leur e-mail pour être prévenus du lancement.',
     ]);
-    // Des liens seuls, vers deux pages du site qui existent : l’affiche de la semaine, la liste d’attente de l’accueil.
+    // Notre adresse, puis des liens vers deux pages du site qui existent : l’affiche de la semaine, la liste d’attente de l’accueil.
     expect(await merci.locator('a').evaluateAll((liens) => liens.map((a) => [a.getAttribute('href'), a.textContent]))).toEqual([
+      ['mailto:contact@baromatch.fr', 'contact@baromatch.fr'],
       ['/matchs/affiche/', 'imprime l’affiche gratuite des matchs de la semaine'],
       ['/#attente', 'laisser leur e-mail pour être prévenus du lancement'],
     ]);
@@ -1377,8 +1386,8 @@ test.describe('le mouvement', () => {
 
   // Tant que le script de la page n’est pas là (il met du temps, ou n’arrive pas), la salle a déjà son état de 21:00 :
   // un siège pris, gardé, en ligne ou sans réservation porte le même aspect que la pastille de la légende de son état,
-  // et ne change pas tout seul quand le script arrive. (« l » est laissé de côté : sa pastille a un anneau plus
-  // marqué, exprès.)
+  // et ne change pas tout seul quand le script arrive. (« l », le reste de la salle, est le tabouret de la photo, sans rien
+  // dessus : sa pastille est comparée à ce qui est peint, dans pour-les-bars-objet.spec.mjs.)
   test('avec le script de la page retenu, les sièges de la salle ont déjà l’aspect de leur état de 21:00, comme la légende', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     // Retient le script sans jamais lui répondre, ni en erreur : l’amorce ne le sait pas arrivé ni perdu.
@@ -1638,15 +1647,18 @@ test.describe('le mouvement', () => {
 });
 
 // « L’enseigne à ton nom » (22 décembre 2026) : au-dessus du formulaire, la devanture est éteinte et son enseigne vide ; le nom
-// tapé dans « Nom du bar » s’y imprime, et la salle s’allume. Aucun champ de plus, rien d’envoyé ni de gardé en plus.
+// tapé dans « Nom du bar » s’y imprime, et la salle s’allume. Rien d’envoyé ni de gardé en plus. La plaque du premier écran, qui le
+// remplit d’avance, a ses essais (pour-les-bars-nom.spec.mjs).
 test.describe('l’enseigne à son nom, au-dessus du formulaire', () => {
   const enseigne = (page) => page.evaluate(() => {
     const texte = document.getElementById('enseigne');
     const boite = texte.getBoundingClientRect();
     const devanture = texte.closest('.devanture').getBoundingClientRect();
     return {
-      texte: texte.textContent,
-      enfants: texte.children.length,
+      // Un très long nom est sur deux lignes (deux <tspan>), coupé entre deux mots.
+      texte: (texte.children.length ? [...texte.children] : [texte]).map((l) => l.textContent).join(' '),
+      lignes: Math.max(1, texte.children.length),
+      enfants: texte.querySelectorAll(':not(tspan)').length,
       allumee: Number(getComputedStyle(document.querySelector('.devanture__allumee')).opacity),
       encre: Number(getComputedStyle(texte).opacity),
       taille: parseFloat(texte.getAttribute('font-size')),
@@ -1680,7 +1692,7 @@ test.describe('l’enseigne à son nom, au-dessus du formulaire', () => {
     expect((await enseigne(page)).encre).toBe(0);
   });
 
-  test('un long nom rétrécit pour tenir sur l’enseigne, puis s’arrête ; jamais plus grand qu’un nom court ; du texte, jamais du HTML', async ({ page }) => {
+  test('un long nom rétrécit pour tenir sur l’enseigne, un très long s’y pose sur deux lignes, toujours en entier ; jamais plus grand qu’un nom court ; du texte, jamais du HTML', async ({ page }) => {
     for (const largeur of [390, 1280]) {
       await page.setViewportSize({ width: largeur, height: 844 });
       await page.goto(`${PAGE}#proposer`);
@@ -1693,11 +1705,12 @@ test.describe('l’enseigne à son nom, au-dessus du formulaire', () => {
         tailles[nom] = lue.taille;
         expect(lue.deborde, `${largeur} px, « ${nom.slice(0, 20)}… » dépasse la devanture`).toBe(false);
         expect(lue.part, `${largeur} px, « ${nom.slice(0, 20)}… » tient sur l’enseigne`).toBeLessThanOrEqual(0.86);
-        expect(lue.texte, 'le nom, ou son début').toBe(nom.slice(0, lue.texte.length));
-        expect(lue.texte.length).toBe(Math.min(nom.length, 36));
+        expect(lue.texte, 'le nom entier').toBe(nom);
+        expect(lue.lignes, nom).toBe(nom.length > 46 && nom.includes(' ') ? 2 : 1);
       }
       expect(tailles['Le Zinc des Amis']).toBe(tailles.Ici);
       expect(tailles['Le Grand Café des Sports du Faubourg']).toBeLessThan(tailles.Ici);
+      expect(tailles['Le Grand Café des Sports du Faubourg et de la Porte Saint-Denis'], 'sur deux lignes, il se lit encore').toBeGreaterThanOrEqual(56);
       await page.fill('#demande-bar', '<img src=x onerror=alert(1)><b>Bar</b>');
       const lue = await enseigne(page);
       expect(lue.enfants, 'aucun élément créé').toBe(0);
@@ -1741,6 +1754,31 @@ test.describe('l’enseigne à son nom, au-dessus du formulaire', () => {
     await expect(page.locator('.merci__titre')).toBeInViewport({ ratio: 1 });
     await expect(page.locator('#enseigne')).toBeInViewport({ ratio: 0.9 });
   });
+
+  // Sur un iPhone, sous les barres de Safari (390 × 664), la feuille du formulaire couvrait toute la devanture : l’enseigne n’y était
+  // jamais lue. Elle dépasse maintenant de la feuille à toutes les hauteurs, et le premier champ est dans l’écran avec elle.
+  for (const chemin of [PAGE, '/en/for-bars/']) {
+    for (const [largeur, hauteur] of [[320, 640], [360, 640], [375, 667], [390, 664], [390, 844], [768, 1024]]) {
+      test(`${chemin}, arrivé par #proposer à ${largeur} × ${hauteur} : l’enseigne se lit en entier au-dessus de la feuille, le premier champ avec elle`, async ({ page }) => {
+        await page.setViewportSize({ width: largeur, height: hauteur });
+        await page.goto(`${chemin}#proposer`);
+        await pret(page);
+        await page.waitForFunction(laPoliceEstLa);
+        await page.fill('#demande-bar', 'Le Zinc des Amis');
+        await page.evaluate(() => document.querySelector('#proposer').scrollIntoView());
+        const lu = await page.evaluate(() => {
+          const r = (s) => { const b = document.querySelector(s).getBoundingClientRect(); return { haut: Math.round(b.top), bas: Math.round(b.bottom), hauteur: b.height }; };
+          return { enseigne: r('#enseigne'), devanture: r('.devanture--nuit'), feuille: r('.carte-formulaire'), champ: r('#demande-bar') };
+        });
+        const ou = JSON.stringify(lu);
+        expect(lu.enseigne.haut, ou).toBeGreaterThanOrEqual(0);
+        // Sous l’enseigne, un bout de la salle allumée : la maquette est vue sur 40 % de sa hauteur au moins.
+        expect(lu.feuille.haut - lu.devanture.haut, ou).toBeGreaterThanOrEqual(0.4 * lu.devanture.hauteur);
+        expect(lu.feuille.haut, ou).toBeGreaterThanOrEqual(lu.enseigne.bas + 20);
+        expect(lu.champ.bas, ou).toBeLessThanOrEqual(hauteur);
+      });
+    }
+  }
 
   test('au téléphone, l’enseigne reste au-dessus du champ : le champ amené à l’écran, son nom s’y lit en le tapant', async ({ page }) => {
     // La hauteur qui reste sur un iPhone quand le clavier est sorti : environ 400 px.

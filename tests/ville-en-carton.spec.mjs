@@ -172,6 +172,11 @@ test('pendant un match : la première ligne est toujours celui que la scène com
       expect(paris.at(-1).commence, 'Paris : la dernière a commencé').toBe(true);
     }
   }
+  // Deux heures vingt après le coup d’envoi d’un match de Ligue 1 : il est joué (etatDuMatch, scene.mjs), il quitte ces listes.
+  const league1 = lignes(pageDe('avecBars', PARIS)).find((l) => l.match === 'PSG – OL');
+  const joue = await construireEnMemoire({ ...reglages.avecBars, racine, maintenant: league1.debut + 140 * 60_000 });
+  expect(lignes(pageA(joue, PARIS)).map((l) => l.match)).toEqual(['Le Havre – PSG']);
+  expect(texteDe(pageA(joue, CHEMINS[10]).split('id="titre-semaine"')[1].split('</section>')[0])).not.toContain('PSG – OL');
 });
 
 // Paris tel qu’il est : deux arrondissements qui partagent une rue ou la Seine ; et ceux qui ne se touchent qu’à un carrefour

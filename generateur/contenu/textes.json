@@ -368,6 +368,7 @@
     "ligue1": "La Ligue 1 revient {jour}.",
     "tous": "Tous les matchs de ce soir",
     "tousSemaine": "Tous les matchs de la semaine",
+    "tonClub": "Ton club",
     "semaineTitre": "La semaine : {matchs}",
     "semaineLien": "Tous les matchs, clubs et villes"
   }

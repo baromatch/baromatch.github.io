@@ -27,6 +27,7 @@
 .sommaire small, .regarder-jour { text-wrap: balance; }
 .feuille__page { container-type: inline-size; }
 .feuille .chap h2 { font-size: min(clamp(2rem, 9vw, 3.25rem), 15cqi); }
+.feuille .chap #arrondissements { font-size: min(clamp(2rem, 9vw, 3.25rem), 11.4cqi); }
 /* Les vingt numéros */
 .numeros { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 18px 0 0; padding: 0; border-top: 1.5px solid var(--nuit); list-style: none; }
 .numeros li { border-bottom: 1px solid var(--filet); border-left: 1px solid var(--filet); }

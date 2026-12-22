@@ -37,6 +37,18 @@
 .salle i:nth-child(2) { left: 70.95%; }
 .salle i:nth-child(3) { top: 16.5%; }
 .salle i:nth-child(4) { top: 83.5%; }
+/* Une salle de 40 places, ou de 120 : la même photo, posée deux fois (le haut de la salle ; le bas, fondu dans le haut), avec deux rangs
+   de tables en moins ou en plus. Les mêmes tabourets, donc les mêmes places ; le cadre ne change pas de taille. */
+.salle picture + picture { visibility: hidden; }
+.salle:is([data-places="40"], [data-places="120"]) picture { visibility: visible; }
+.salle:is([data-places="40"], [data-places="120"]) img { object-fit: cover; object-position: 0 0; }
+.salle:is([data-places="40"], [data-places="120"]) picture + picture img { object-position: 0 100%; mask-image: linear-gradient(transparent, #000 var(--fondu)); }
+.salle[data-places="40"] img { --fondu: 10.5%; inset: 15.28% 0 auto; height: 41.91%; }
+.salle[data-places="40"] picture + picture img { inset: auto 0 15.28%; height: 30.74%; }
+.salle[data-places="40"] .salle__tables { top: 40.26%; height: 30.57%; grid-template-rows: repeat(2, 1fr); }
+.salle[data-places="120"] img { --fondu: 5.2%; inset: 0 auto auto 11.7%; width: 76.59%; height: 55.51%; }
+.salle[data-places="120"] picture + picture img { inset: auto auto 0 11.7%; height: 46.96%; }
+.salle[data-places="120"] .salle__tables { left: 20.25%; top: 19.13%; width: 51.21%; height: 70.23%; grid-template-rows: repeat(6, 1fr); }
 .salle i[data-e=e], .salle-soir__legende i[data-e=e] { box-shadow: inset 0 0 0 2px var(--ambre); }
 .salle i[data-e=g], .salle-soir__legende i[data-e=g] { background: linear-gradient(0deg, var(--ambre) 52%, rgba(255, 177, 61, 0.16) 52%); box-shadow: inset 0 0 0 2px var(--ambre); }
 .salle i[data-e=a], .salle-soir__legende i[data-e=a] { background: var(--ambre); box-shadow: inset 0 0 0 1px rgba(255, 243, 218, 0.7), 0 0 0 2px #7EE2B0, 1px 3px 5px rgba(0, 0, 0, 0.6); }
@@ -49,10 +61,14 @@
 .salle-soir__legende { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 0; padding: 0; list-style: none; color: var(--texte-doux); font-size: 0.875rem; line-height: 1.3; }
 .salle-soir__legende li { display: inline-flex; align-items: center; gap: 8px; }
 .salle-soir__legende i { width: 14px; height: 14px; border-radius: 50%; }
-.salle-soir__essai { margin: 0 0 12px; font-size: 1rem; font-weight: 700; font-stretch: 94%; line-height: 1.3; }
+.salle-soir__essai { margin: 0 0 12px; text-wrap: balance; font-size: 1rem; font-weight: 700; font-stretch: 94%; line-height: 1.3; }
 .salle-soir__commandes { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px 16px; }
+/* La taille de la salle : trois boutons, celui qu’on a choisi en papier. */
+.tailles { display: flex; flex-wrap: wrap; gap: 8px; max-width: 26rem; margin: 0 0 16px; }
+.tailles button { flex: 1 1 auto; min-height: 46px; padding: 6px 10px; border: 0; border-radius: 23px; background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.56); color: var(--texte); font: inherit; font-weight: 750; line-height: 1.2; cursor: pointer; }
+.tailles button[aria-pressed="true"] { background: #F3EBD9; box-shadow: none; color: var(--nuit); }
 /* Sans script, rien ne se règle ni ne se rejoue : ni l’invitation, ni les boutons. */
-@media (scripting: none) { .salle-soir__essai, .salle-soir__commandes { display: none; } }
+@media (scripting: none) { .salle-soir__reglages { display: none; } }
 /* Le compteur, son nom dessous ; à côté, la lecture. */
 .pas { display: grid; grid-template-columns: auto auto auto; align-items: center; column-gap: 6px; }
 .pas__bouton { display: grid; place-items: center; width: 50px; height: 50px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.56); color: var(--texte); font: inherit; font-size: 1.5rem; font-weight: 800; line-height: 1; cursor: pointer; }
@@ -61,8 +77,8 @@
 .lecture__bouton { display: inline-flex; align-items: center; gap: 8px; min-height: 50px; max-width: 100%; padding: 6px 16px 6px 12px; border: 0; border-radius: 25px; background: #F3EBD9; color: var(--nuit); font: inherit; font-size: 1rem; font-weight: 750; line-height: 1.2; text-align: start; cursor: pointer; }
 .lecture__bouton svg { flex: none; width: 20px; height: 20px; }
 .lecture__bouton span { min-width: min(8em, 100% - 28px); }
-:is(.pas__bouton, .lecture__bouton):disabled { opacity: 0.5; cursor: default; }
-@media (hover: hover) { .pas__bouton:enabled:hover { background: rgba(255, 255, 255, 0.2); } .lecture__bouton:enabled:hover { background: #FFFFFF; } }
+:is(.pas__bouton, .lecture__bouton, .tailles button):disabled { opacity: 0.5; cursor: default; }
+@media (hover: hover) { :is(.pas__bouton, .tailles button:not([aria-pressed="true"])):enabled:hover { background: rgba(255, 255, 255, 0.2); } .lecture__bouton:enabled:hover { background: #FFFFFF; } }
 .heures { margin: 6px 0 0; border-bottom: 1.5px solid rgba(255, 255, 255, 0.4); }
 .heure { display: grid; grid-template-columns: 5.4rem minmax(0, 1fr); align-items: center; gap: 12px; padding: 12px 0; border-top: 1.5px solid rgba(255, 255, 255, 0.4); }
 .heure b { font-size: 2.125rem; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; font-variant-numeric: tabular-nums; line-height: 0.9; letter-spacing: -0.03em; }
@@ -145,6 +161,8 @@
 }
 
 /* ---------- Le kit : l’affiche dépliée sur la table ---------- */
+/* La feuille et son ombre sont détourées : posées sur la vraie table (carton.css), elles n’ont pas de bord de photo. */
+.pour-bars .kit { background-image: radial-gradient(max(86vw, 620px) max(60vw, 520px) at 32% 44%, rgba(10, 11, 16, 0.1), rgba(10, 11, 16, 0.52) 60%, var(--nuit)), var(--bois); }
 .kit__liste { container-type: inline-size; margin: 24px 0 0; padding: 0; list-style: none; border-bottom: 1.5px solid rgba(255, 255, 255, 0.4); }
 .kit__piece { padding: 16px 0 18px; border-top: 1.5px solid rgba(255, 255, 255, 0.4); }
 .kit__piece--affiche { display: grid; gap: 16px; align-items: center; padding-top: 0; border-top: 0; }
@@ -154,14 +172,14 @@
 .kit__titre { margin: 0 0 6px; font-size: 1.375rem; font-weight: 800; line-height: 1.08; letter-spacing: -0.025em; }
 .kit__piece p { margin: 0; color: var(--texte-doux); line-height: 1.42; }
 .kit__lien { display: inline-flex; align-items: center; min-height: 48px; margin-top: 2px; font-weight: 750; text-decoration-thickness: 2px; text-underline-offset: 5px; }
-@container (min-width: 19.9rem) { .kit__piece--affiche { grid-template-columns: minmax(0, 53fr) minmax(0, 47fr); } .affiche-demo { margin-left: calc(-0.7 * var(--gouttiere)); } .affiche-demo figcaption { margin-left: calc(0.7 * var(--gouttiere)); } }
+@container (min-width: 19.9rem) { .kit__piece--affiche { grid-template-columns: minmax(0, 53fr) minmax(0, 47fr); } .affiche-demo { margin-left: -6px; } .affiche-demo figcaption { margin-left: 6px; } }
 @media (min-width: 960px) {
   .kit__grille { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); column-gap: 56px; }
   .kit__tete, .kit__piece { grid-column: 2; }
   .kit__liste { display: contents; }
   .kit__piece--affiche { display: contents; }
-  .affiche-demo { grid-area: 1 / 1 / span 5; align-self: center; margin: 0 0 0 -4vw; }
-  .affiche-demo figcaption { margin: 0 0 0 4vw; }
+  .affiche-demo { grid-area: 1 / 1 / span 5; align-self: center; margin: 0; }
+  .affiche-demo figcaption { margin: 0; }
   .kit__piece--affiche > div { grid-column: 2; margin-top: 30px; padding: 16px 0 18px; border-top: 1.5px solid rgba(255, 255, 255, 0.4); }
 }
 
@@ -297,5 +315,5 @@ html.avec-bandeau { scroll-padding-top: max(76px, 5rem); }
     html.avec-bandeau { scroll-padding-top: auto; scroll-padding-bottom: calc(var(--zone-basse) + max(78px, 5rem)); }
   }
 }
-@media (forced-colors: active) { .bandeau__action, .pas, .pas__bouton, .lecture__bouton, .outil__bouton { border: 1px solid ButtonText; } .salle i, .salle-soir__legende i { forced-color-adjust: none; } }
+@media (forced-colors: active) { .bandeau__action, .pas, .pas__bouton, .lecture__bouton, .tailles button, .outil__bouton { border: 1px solid ButtonText; } .tailles button[aria-pressed="true"] { border-width: 3px; } .salle i, .salle-soir__legende i { forced-color-adjust: none; } }
 @media print { .bandeau { display: none; } .pour-bars :is(.scene, .nappe, .contact) { --texte: var(--nuit); --texte-doux: #3D404D; } .devanture, .outil__case { display: none; } }

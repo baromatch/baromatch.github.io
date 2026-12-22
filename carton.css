@@ -84,6 +84,7 @@ body.carton { background: var(--nuit); }
 .compte:not(.compte--reste) em, .compte :is(b, i):empty { display: none; }
 /* La feuille */
 .feuille { position: relative; z-index: 2; width: min(100% - 10px, 1240px); margin: 0 auto 40px; padding: 0 var(--marge) 48px; border-radius: 2px; background: var(--papier); color: var(--nuit); box-shadow: 0 -1px 0 #FFFFFF, 0 0 14px rgba(0, 0, 0, 0.5), 10px 18px 34px rgba(0, 0, 0, 0.6); font-variant-numeric: tabular-nums; }
+.carton main > .regarder-note--insignes { width: min(100% - 10px, 1240px); margin: -16px auto 32px; padding: 0 var(--marge); color: rgba(247, 247, 249, 0.84); font-size: 0.875rem; line-height: 1.4; }
 .feuille::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url(/img/carton/grain.svg) 0 0 / 260px; opacity: 0.045; pointer-events: none; }
 .feuille__tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; min-height: 46px; margin: 0; border-bottom: 4px solid var(--nuit); font-size: 0.9375rem; font-weight: 750; container-type: inline-size; }
 .feuille__tete p { flex: none; margin: 0; }

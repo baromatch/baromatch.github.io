@@ -33,7 +33,7 @@
       "pages": [
         "index.html"
       ],
-      "fermee": "Baromatch te trouvera un bar qui passe ton match et t’y gardera une place.",
+      "fermee": "Baromatch t’aidera à trouver un bar qui passe ton match, et à y garder ta place.",
       "ouverte": "Baromatch te trouve un bar qui passe ton match et t’y garde une place."
     },
     {
@@ -490,7 +490,7 @@
         "<div class=\"attente__piege\" aria-hidden=\"true\"><label for=\"testeur-piege\">Laisse ce champ vide</label><input id=\"testeur-piege\" type=\"text\" name=\"_gotcha\" tabindex=\"-1\" autocomplete=\"off\"></div>",
         "<input type=\"hidden\" name=\"_subject\" value=\"Nouvelle inscription au test Android de Baromatch\">",
         "<input type=\"hidden\" name=\"type\" value=\"testeur-android\">",
-        "<p class=\"inscription__note\" id=\"testeur-usage\">En t’inscrivant, tu acceptes que Baromatch garde ton prénom ou ton pseudo, ton adresse Gmail et ta ville pour le test, et donne ton adresse Gmail à Google pour t’ajouter aux testeurs sur Google Play. <a href=\"/confidentialite.html#testeurs-android\">Ce qu’on garde, et combien de temps</a>.</p>",
+        "<p class=\"inscription__note\" id=\"testeur-usage\">En t’inscrivant, tu acceptes que Baromatch garde ton prénom ou ton pseudo, ton adresse Gmail, ta ville et ta case «&nbsp;18&nbsp;ans ou plus&nbsp;» pour le test, et donne ton adresse Gmail à Google pour t’ajouter aux testeurs sur Google Play. <a href=\"/confidentialite.html#testeurs-android\">Ce qu’on garde, et combien de temps</a>.</p>",
         "<button class=\"inscription__bouton\" type=\"submit\" aria-describedby=\"testeur-usage\">M’inscrire au test</button>",
         "<p class=\"inscription__note\">Après l’envoi, Formspree, le service qui reçoit les inscriptions, affiche sa propre page de confirmation.</p>",
         "</form>",

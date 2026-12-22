@@ -293,7 +293,7 @@ test.describe('le scénario : de vrais bars à Paris et à Lyon', () => {
   test('ce que fait l’appli se dit au futur tant qu’aucun bar de Paris n’est publié, au présent dès le premier bar ou l’appli ouverte', async () => {
     const promesses = (lieu) => new Set(anglaises(lieu).filter((p) => /class="scene__phrase"/.test(p.contenu)).map((p) => p.contenu.match(/<p class="scene__phrase">([^<]+)<\/p>/)[1]));
     const PRESENT = 'The Baromatch app finds you a bar in Paris showing your match, and holds your seat.';
-    const FUTUR = 'Baromatch will find you a bar in Paris showing your match, and hold your seat.';
+    const FUTUR = 'Baromatch will help you find a bar in Paris showing your match, and help you keep your seat there.';
     const sansBar = (options = {}) => construireEnMemoire({ source: `capture:${CAPTURE}`, maintenant: ENREGISTREMENT, racine, contenu: chargerLeContenu(racine), ...options });
     expect([...promesses(site)]).toEqual([PRESENT]);
     expect([...promesses(await sansBar())]).toEqual([FUTUR]);

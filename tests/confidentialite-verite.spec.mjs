@@ -29,19 +29,23 @@ test('la page Confidentialité : contact@ partout, aucune case à remplir', asyn
   expect(texte).not.toMatch(/\[|\]|à compléter|à préciser|TODO|⚠/i);
 });
 
-test('la page Confidentialité ne décrit comme destinataire ni Mapbox, ni Firebase, ni Anthropic', async ({ page }) => {
+test('la page Confidentialité ne décrit comme destinataire ni Mapbox, ni Anthropic ; Google, pour les testeurs et le jeton d’Android, et rien d’autre', async ({ page }) => {
   const texte = await texteDe(page, '/confidentialite.html');
   // Le pseudo est vérifié par le serveur seul, avec une liste de mots ; les photos, seules envoyées à Anthropic, sont
   // fermées : la page ne le nomme pas tant qu’elle ne les décrit pas.
-  expect(texte).not.toMatch(/Mapbox|Firebase|Anthropic/);
-  // Google ne reçoit qu’une chose : l’adresse Gmail des testeurs Android (sa section, et sa ligne dans les prestataires).
+  expect(texte).not.toMatch(/Mapbox|Anthropic/);
+  // Google reçoit l’adresse Gmail des testeurs Android et, depuis la 0.2.0 de l’appli, la demande de jeton d’un téléphone
+  // Android connecté qui autorise les notifications (Firebase) : dans « Les notifications » et sa ligne des prestataires.
   const horsDuTest = await page.locator('main').evaluate((main) => {
     const copie = main.cloneNode(true);
     copie.querySelector('#testeurs-android + ul').remove();
     for (const li of copie.querySelectorAll('#prestataires + ul > li')) if (li.textContent.startsWith('Google ')) li.remove();
+    for (const li of copie.querySelectorAll('#notifications + ul > li')) if (li.textContent.trim().startsWith('Le jeton de notifications')) li.remove();
     return copie.textContent;
   });
   expect(horsDuTest).not.toMatch(/Google/);
+  await expect(page.locator('#notifications + ul > li', { hasText: /^Le jeton de notifications/ })).toContainText('Sur Android, il vient de Google : ton téléphone le demande à Firebase, un service de Google, qui reçoit alors ton adresse IP et un identifiant d’installation propre à Firebase.');
+  await expect(page.locator('#prestataires + ul > li', { hasText: /^Google/ })).toContainText('Sur Android, c’est aussi Google qui donne à ton téléphone son jeton de notifications, quand tu es connecté et que tu autorises les notifications');
   // Les rapports d’erreurs : Sentry, une fois allumé, en Europe, 30 jours, sans rien qui désigne quelqu’un.
   const plantages = normaliser(await page.locator('#plantages ~ ul').first().innerText());
   await expect(page.locator('#plantages + p')).toContainText('Tant qu’on ne l’a pas allumé, aucun rapport ne part chez lui.');
@@ -99,7 +103,7 @@ test('la page Confidentialité : tout texte de la recherche part vers l’IGN, e
   const texte = await texteDe(page, '/confidentialite.html');
   expect(texte).not.toContain('recherche d’adresse');
   const messages = normaliser(await page.locator('#messages-match').innerText());
-  expect(messages).toContain('sur iPhone, et sur Android quand les notifications de notre serveur y arriveront, Baromatch peut t’envoyer de temps en temps un message sur un match : un match qui approche, ou la mi-temps.');
+  expect(messages).toContain('sur iPhone, et sur Android quand les notifications de notre serveur y arriveront, Baromatch peut t’envoyer de temps en temps un message sur un match qui approche.');
   expect(messages).toContain('Seulement si tu as allumé « Messages de Baromatch » dans Réglages (il est coupé au départ) : c’est ton accord, et notre serveur garde la date où tu l’as donné.');
   expect(messages).toContain('Et seulement si une de tes arrivées a été validée dans un bar ces 7 derniers jours');
   expect(messages).toContain('Par match, au plus une de ces notifications : ton club qui joue, une soirée qui ouvre, ou ce message. Aucune pour un match où tu as déjà ta place.');
@@ -113,9 +117,9 @@ test('la page Confidentialité : tout texte de la recherche part vers l’IGN, e
   const base = page.locator('#pourquoi + p + ul > li', { hasText: 'T’envoyer de temps en temps un message sur un match' });
   await expect(base).toHaveCount(1);
   // Un accord, coupé au départ, plus notre intérêt légitime.
-  await expect(base).toContainText('ton accord, donné en allumant « Messages de Baromatch » dans Réglages (il est coupé au départ), sur iPhone, et sur Android quand les notifications de notre serveur y arriveront');
+  await expect(base).toContainText('ton accord, donné en allumant « Messages de Baromatch » dans Réglages (il est coupé au départ). Tu le retires à tout moment en coupant ce choix. Ces messages arrivent sur iPhone, et sur Android quand les notifications de notre serveur y arriveront');
   await expect(base).not.toContainText('intérêt légitime');
-  await expect(base).toContainText('ou qu’il arrive à la mi-temps');
+  await expect(base).toContainText('T’envoyer de temps en temps un message sur un match, pour te dire qu’il approche (« Messages de Baromatch »)');
   await expect(page.locator('#pourquoi ~ p', { hasText: 'Nos intérêts légitimes, en clair' })).not.toContainText('mi-temps');
   expect(await texteDe(page, '/confidentialite.html')).toContain('« Messages de Baromatch », coupé tant que tu ne l’allumes pas ;');
   expect(await texteDe(page, '/confidentialite.html')).not.toContain('Offres des bars');
@@ -129,7 +133,7 @@ test('la page Confidentialité : sur iPhone, les notifications de notre serveur 
   await page.goto('/confidentialite.html');
   const serveur = normaliser(await page.locator('#notifications + ul > li').nth(1).innerText());
   expect(serveur).toContain('Les notifications de notre serveur : sur iPhone, elles sont allumées depuis le 1er novembre 2026. Elles passent par le service de notifications d’Apple (voir ci-dessous).');
-  expect(serveur).toContain('Sur Android, pas encore : notre serveur n’en envoie aucune sur ton téléphone, et seules tes soirées sonnent, depuis ton téléphone. Avant qu’elles arrivent sur Android, cette page le dira.');
+  expect(serveur).toContain('Sur Android, pas encore : notre serveur n’en envoie aucune sur ton téléphone, et seuls les rappels de tes soirées, programmés par ton téléphone, s’affichent, sans son. Avant qu’elles arrivent sur Android, cette page le dira.');
   // Plus aucune phrase ne dit qu’elles attendent d’être allumées partout : sur iPhone, elles le sont.
   const toute = await texteDe(page, '/confidentialite.html');
   expect(toute).not.toMatch(/tant qu’on ne les a pas allumées|tant qu’on n’a pas allumé celles de notre serveur|une fois qu’on les a allumées|quand les notifications de notre serveur arriveront sur ton téléphone/);
@@ -149,11 +153,12 @@ test('la page Confidentialité : sur iPhone, les notifications de notre serveur 
   const choix = normaliser(await page.locator('#notifications + ul > li', { hasText: 'Tes choix, dans Réglages' }).innerText());
   expect(choix).toContain('Sur Android, ces cinq-là n’arrivent pas encore : les notifications de notre serveur n’y sont pas encore allumées.');
   expect(choix).not.toContain('pour l’instant');
-  // Apple n’est nommé que là : la ligne des notifications du serveur, ce qu’Apple reçoit, ses prestataires, sa durée.
+  // Apple n’est nommé que là : la ligne des notifications du serveur, ce qu’Apple reçoit, le jeton, ses prestataires, sa durée.
   const ailleurs = await page.locator('main').evaluate((main) => {
     const copie = main.cloneNode(true);
     copie.querySelector('#apple').remove();
     copie.querySelector('#notifications + ul > li:nth-child(2)').remove();
+    for (const li of copie.querySelectorAll('#notifications + ul > li')) if (li.textContent.trim().startsWith('Le jeton de notifications')) li.remove();
     for (const li of copie.querySelectorAll('#prestataires + ul > li, #combien-de-temps ~ ul > li')) if (li.textContent.includes('Apple')) li.remove();
     return copie.textContent;
   });
@@ -188,7 +193,8 @@ test('la page Confidentialité : les sauvegardes chiffrées, 65 jours au plus, e
     'Les sauvegardes chiffrées de notre base : effacées une fois leurs 28 jours passés, à la sauvegarde suivante (65 jours au plus, corbeille du stockage en ligne comprise).',
     'Les rapports d’erreurs chez Sentry, une fois allumé : 30 jours avec son offre gratuite, 90 avec une offre payante.',
     'Nos mails d’alerte, sans donnée personnelle : dans notre boîte mail tant qu’on les garde, et chez Resend selon ses conditions.',
-    'Les compteurs du service (des nombres par tranche de 5 minutes, sans personne) : 2 heures.',
+    'Les compteurs contre les abus (les demandes faites depuis une adresse IP, avec un compte ou pour une adresse mail) : un jour au plus après la dernière demande.',
+    'Les compteurs qui surveillent notre serveur (des nombres par tranche de 5 minutes, sans lien avec une personne) : 2 heures.',
     'La demande d’un bar envoyée par le formulaire du site : 12 mois, puis elle est effacée (voir « Les demandes des bars »).',
   ]) expect(durees).toContain(ligne);
 });
@@ -206,8 +212,8 @@ test('la page Confidentialité : le retard annoncé, les places en direct, tout 
   expect(retard).toContain('La trace de sécurité (que tu as prévenu, et de combien de minutes) suit la durée des traces de sécurité');
   await expect(page.locator('#qui-voit-quoi + ul')).toContainText('se mettent à jour en direct sur les téléphones : ce sont des chiffres seulement, jamais qui a pris ou rendu une place');
   const notifications = normaliser(await page.locator('#notifications + ul').innerText());
-  expect(notifications).toContain('« Je veux le voir », dit sans choisir de quartier, compte pour tout Paris : il entre dans les chiffres des bars de Paris, des nombres sans ton pseudo');
-  expect(notifications).toContain('quand un bar ouvre une soirée pour ce match en réponse à ces envies');
+  expect(notifications).toContain('« Je veux le voir », dit sans choisir de quartier, compte pour tout Paris : il entre dans les chiffres des bars de Paris et, à partir de 5 fans, dans le nombre que l’appli montre à tous. Ce sont des totaux, sans ton pseudo.');
+  expect(notifications).toContain('Si un bar ouvre une soirée pour ce match, tu es prévenu de la même façon.');
   expect(notifications).toContain('ils quittent l’écran verrouillé dès que tu te déconnectes, que tu supprimes ton compte ou que tu coupes « Mes soirées »');
   await expect(page.locator('#collecte + ul')).toContainText('elle est effacée du téléphone quand tu te déconnectes : la personne qui se connecte ensuite sur ce téléphone confirme pour elle-même');
   await expect(page.locator('#collecte + ul')).toContainText('notre serveur le vérifie seul, avec cette liste, sans l’envoyer à aucun autre service');
@@ -216,8 +222,8 @@ test('la page Confidentialité : le retard annoncé, les places en direct, tout 
   expect(deconnexion).toContain('les rappels de tes places sur l’écran verrouillé');
   expect(deconnexion).toContain('le fichier de tes données et les images de story ou de badge');
   await expect(page.locator('#deconnexion + p')).toContainText('Avec la mise à jour d’octobre 2026 de l’appli');
-  // Le jeton n’est retiré que par « Me déconnecter » : pas quand le serveur ferme la session.
-  await expect(page.locator('#deconnexion + p + ul + p')).toContainText('Si c’est notre serveur qui a fermé la session, le jeton reste enregistré avec ton compte.');
+  // Le jeton n’est coupé que par « Me déconnecter », avec du réseau : pas quand le serveur ferme la session.
+  await expect(page.locator('#deconnexion + p + ul + p')).toContainText('Si le réseau manque ou est trop lent à ce moment-là, ou si c’est notre serveur qui a fermé la session, le jeton peut encore servir');
   const suppression = normaliser(await page.locator('#suppression + p + ul').innerText());
   expect(suppression).toContain('elle retire aussi de l’écran verrouillé les rappels de tes places, et efface le fichier de tes données et les images de story ou de badge');
   expect(suppression).toContain('l’heure à laquelle tu avais dit arriver avec « Je suis en retard »');
@@ -252,7 +258,7 @@ test('la page Confidentialité : ce que voit le bar, l’indice anti-triche et l
   expect(bar).toContain('voit dans ses listes, le soir du match (de 3 heures avant le coup d’envoi à 3 heures après), ton pseudo');
   expect(bar).toContain('Pour ses autres soirées, avant comme après, il ne voit que des chiffres. Il ne reçoit pas l’identifiant de ton compte.');
   expect(bar).toContain('cet indice ne tient compte que des arrivées dans ce bar, jamais de tes arrivées dans d’autres bars');
-  expect(bar).toContain('combien de fans sont revenus chez lui (au moins deux arrivées sur la période qu’il choisit)');
+  expect(bar).toContain('combien de fans sont revenus chez lui (venus pendant la période qu’il choisit, et déjà venus chez lui un soir d’avant)');
   await expect(page.locator('#qui-voit-quoi + ul > li', { hasText: /^Notre journal de sécurité/ })).toContainText('tient compte aussi de ta dernière arrivée dans un autre bar. Il sert à repérer la triche, et aucun bar ne le reçoit.');
   await expect(page.locator('#pass + ul')).toContainText('il ne retrouve que les fans que ce bar connaît ce jour-là');
   const texte = await texteDe(page, '/confidentialite.html');
@@ -270,7 +276,7 @@ test('la page Confidentialité : les pseudos signalés, ce que voit la plateform
   expect(signalements).toContain('un signalement n’agit jamais tout seul');
   expect(signalements).toContain('qui reçoit alors un pseudo tiré au hasard');
   expect(signalements).toContain('L’ancien pseudo n’est pas gardé.');
-  expect(signalements).toContain('n’est pas enregistré avant 30 jours après le sien');
+  expect(signalements).toContain('Si le pseudo est gardé et que la même personne signale de nouveau ce compte moins de 30 jours après, ce nouveau signalement n’est pas enregistré, sauf si le compte a changé de pseudo depuis.');
   await expect(page.locator('#pourquoi + p + ul')).toContainText('Refuser un pseudo insultant, traiter les signalements et bannir un compte qui triche');
 });
 
@@ -284,7 +290,7 @@ test('la page « Supprimer ton compte » : contact@, ce qui part tout de suite, 
   expect(texte).toContain('Ces données sont pseudonymisées');
   expect(texte).not.toMatch(/Personne ne peut plus les relier à toi|au bout de 6 mois|sans ton historique/);
   expect(texte).toContain('sans adresse IP ni appareil, avec une empreinte de ton adresse mail');
-  await expect(page.locator('.document__date')).toHaveText('Mise à jour le 2 novembre 2026');
+  await expect(page.locator('.document__date')).toHaveText('Mise à jour le 23 décembre 2026');
 });
 
 // « Bloquer » est dans l’appli depuis le 1er novembre 2026 : la page Confidentialité dit ce qu’on garde d’un blocage,
@@ -296,7 +302,8 @@ test('la page Confidentialité : les personnes que tu bloques, et l’invitation
   expect(blocages).toContain('son pseudo au moment où tu l’as bloqué (effacé si l’équipe l’a remplacé), et la date');
   expect(blocages).toContain('toi seulement, dans Réglages, « Personnes bloquées ». La personne n’est pas prévenue, et aucun bar ne le voit.');
   expect(blocages).toContain('Tu ne peux pas rejoindre cette table.');
-  expect(blocages).toContain('connectée, elle ne voit pas qui y est. Si elle y est déjà, elle garde sa place et voit la tablée comme avant.');
+  expect(blocages).toContain('Si elle est connectée, l’appli lui dit « Tu ne peux pas rejoindre cette table. », sans dire pourquoi, et ne lui montre rien de la tablée.');
+  expect(blocages).toContain('Si elle est déjà dans la tablée, elle garde sa place et la voit comme avant.');
   expect(blocages).toContain('le bar, le match, l’heure, les places et l’ambiance de la salle, sans aucun pseudo');
   expect(blocages).toContain('les dates de tes blocages, sans le pseudo de la personne. Qui t’a bloqué n’y est pas.');
   await expect(page.locator('#collecte + ul > li', { hasText: 'Les personnes que tu bloques' })).toHaveCount(1);
@@ -304,12 +311,12 @@ test('la page Confidentialité : les personnes que tu bloques, et l’invitation
   const durees = (await page.locator('#combien-de-temps ~ ul').first().locator('> li').allInnerTexts()).map(normaliser);
   expect(durees).toContain('Les personnes que tu bloques : jusqu’à ce que tu les débloques, ou que l’un des deux comptes soit supprimé.');
   const tablee = normaliser(await page.locator('#tablee ~ ul').first().innerText());
-  expect(tablee).toContain('les places, et l’ambiance de la salle (en parts, à partir de 5 réponses), sans aucun pseudo. Une fois connectée dans l’appli, elle peut voir aussi le pseudo de l’hôte et les pseudos de la tablée.');
+  expect(tablee).toContain('les places, et l’ambiance de la salle (en parts, à partir de 5 réponses), sans aucun pseudo ni camp, même connectée dans l’appli : parmi les fans, seules les personnes qui ont une place à ta tablée voient les pseudos et les camps (le bar voit les pseudos, le soir du match).');
   expect(tablee).toContain('dont l’arrivée a été validée, sauf ceux que tu as bloqués.');
   expect(normaliser(await page.locator('#suppression ~ ul').first().innerText())).toContain('Les blocages que tu as faits, et ceux qui visaient ton compte, sont supprimés.');
-  expect(normaliser(await page.locator('main').innerText())).toContain('Dans l’appli, la même invitation montre aussi les pseudos, seulement à une personne connectée');
-  expect(tablee).toContain('Une personne bloquée par quelqu’un de la tablée ne peut pas la rejoindre, et, connectée, ne voit pas qui y est');
-  await expect(page.locator('.document__date')).toHaveText('Mise à jour le 15 décembre 2026');
+  expect(normaliser(await page.locator('main').innerText())).toContain('Dans l’appli, parmi les fans, les pseudos ne se montrent qu’aux personnes qui ont une place à la tablée');
+  expect(tablee).toContain('Une personne bloquée par quelqu’un de la tablée ne peut pas la rejoindre et, une fois connectée, n’en voit rien');
+  await expect(page.locator('.document__date')).toHaveText('Mise à jour le 23 décembre 2026');
 });
 
 test('la page « Supprimer ton compte » : les blocages partent tout de suite, dans les deux sens', async ({ page }) => {
@@ -321,8 +328,8 @@ test('la page « Supprimer ton compte » : les blocages partent tout de suite, d
 test('les conditions d’utilisation : le lien d’une tablée sans pseudo hors connexion, et la bande sans ceux que tu as bloqués', async ({ page }) => {
   await page.goto('/cgu.html');
   const tablee = normaliser(await page.locator('#tablee ~ ul').first().innerText());
-  expect(tablee).toContain('voit le bar, le match, l’heure et les places, sans aucun pseudo. Une fois connectée dans l’appli, elle peut voir aussi le pseudo de l’hôte et les pseudos de la tablée, jamais leur camp.');
-  expect(tablee).toContain('Une personne bloquée par quelqu’un de la tablée ne peut pas la rejoindre, et, connectée, ne voit pas qui y est.');
+  expect(tablee).toContain('voit le bar, le match, l’heure du coup d’envoi, l’heure d’arrivée de l’hôte s’il l’a donnée, les places et l’ambiance de la salle, sans aucun pseudo, même connectée dans l’appli. Parmi les fans, seules les personnes qui ont une place à la tablée voient les pseudos et les camps. Le bar, lui, voit les pseudos, le soir du match.');
+  expect(tablee).toContain('Une personne bloquée par quelqu’un de la tablée ne peut pas la rejoindre et, une fois connectée, n’en voit rien.');
   expect(normaliser(await page.locator('#sous-bock + p').innerText())).toContain('les pseudos de ceux dont l’arrivée a été validée, sauf ceux que tu as bloqués.');
 });
 
@@ -349,7 +356,7 @@ test('la page Confidentialité : les décisions de modération, leurs durées, e
   expect(suppression).toContain('Les décisions de modération qui te concernent restent 12 mois après la décision');
   expect(suppression).toContain('Sauf si l’équipe a fermé ton compte : pas avant 12 mois après la fermeture.');
   expect(normaliser(await page.locator('main').innerText())).toContain('Si ton compte est fermé (banni), tu ne peux plus te connecter, mais tu gardes tous tes droits. Écris-nous depuis l’adresse de ton compte, et on fait l’export ou la suppression pour toi. Un compte fermé est effacé au bout de 37 jours');
-  await expect(page.locator('.document__date')).toHaveText('Mise à jour le 15 décembre 2026');
+  await expect(page.locator('.document__date')).toHaveText('Mise à jour le 23 décembre 2026');
 });
 
 // « Tolérance zéro » : les mails de décision de modération y renvoient (cgu.html#respect), avec le blocage.
@@ -365,7 +372,7 @@ test('les conditions d’utilisation : « Tolérance zéro », à l’ancre que 
   expect(respect).toContain('Tu la débloques quand tu veux, dans Réglages, « Personnes bloquées ».');
   await expect(page.locator('#respect + ul a[href="/confidentialite.html#moderation"]')).toHaveCount(1);
   await expect(page.locator('#essentiel + ul > li', { hasText: /^Tolérance zéro/ })).toHaveCount(1);
-  await expect(page.locator('.document__date')).toHaveText('Mise à jour le 2 novembre 2026');
+  await expect(page.locator('.document__date')).toHaveText('Mise à jour le 23 décembre 2026');
   // La section suit « Au bar ».
   expect(await page.locator('#au-bar ~ h2').first().getAttribute('id')).toBe('respect');
 });
@@ -405,7 +412,7 @@ test('la page Confidentialité : « Ta semaine » (ce qu’on garde, pourquoi, q
   expect(notifs).not.toContain('allumé « Ta semaine » dans Réglages');
   expect(normaliser(await page.locator('#apple').innerText())).toContain('(le bar, le match ou la semaine concernés)');
   expect(normaliser(await page.locator('#droits ~ ul').first().innerText())).toContain('(le match de ton club, ta semaine, les messages de Baromatch,');
-  expect(notifs).toContain('La notification nomme toujours ton club et ses jours de match ; pour un seul match, elle peut aussi donner le match, l’heure et la chaîne, quand on les connaît. Quand des bars ont publié, elle dit combien les montrent à Paris.');
+  expect(notifs).toContain('La notification nomme toujours ton club et ses jours de match ; pour un seul match, elle peut aussi donner le match, l’heure et la chaîne, quand on les connaît. Quand des bars ont publié, elle dit combien montrent au moins un de ces matchs à Paris.');
   expect(normaliser(await page.locator('#apple').innerText())).toContain('celles des matchs de ton club et de « Ta semaine » nomment ton club');
   expect(normaliser(await page.locator('#suppression ~ ul').first().innerText())).toContain('« Ta semaine » : la semaine où le programme de ton club t’a été envoyé, et le nombre de matchs annoncés, sont effacés tout de suite.');
 });

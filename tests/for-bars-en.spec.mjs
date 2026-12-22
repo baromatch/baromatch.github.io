@@ -108,7 +108,8 @@ test.describe('the head, and the two languages', () => {
 
   test('the visible links between the two pages: in a sentence of the hero, with their language; the French address does not move', async ({ page }) => {
     await page.goto(PAGE);
-    const versFrancais = page.locator('.ouverture-bars a[hreflang="fr"]');
+    // The poster under the button is a French page too, and says so: the link to this page’s twin is the one in the language sentence.
+    const versFrancais = page.locator('.ouverture-bars__langue a[hreflang="fr"]');
     await expect(versFrancais).toHaveAttribute('href', FRANCAIS);
     await expect(versFrancais).toHaveAttribute('lang', 'fr');
     await expect(versFrancais).toHaveText('en français');

@@ -132,7 +132,7 @@ const lireLaScene = (onglet) => onglet.evaluate(() => {
     sousBock: rond && { dit: [...rond.querySelectorAll('b, i')].map((x) => x.textContent).filter(Boolean).join(' '), ...boite(rond) },
     quand: scene.querySelector('.scene__quand').textContent.trim(),
     phrase: scene.querySelector('.scene__phrase').textContent,
-    verite: scene.querySelector('.scene__verite')?.textContent ?? null,
+    verite: scene.querySelector('.scene__verite')?.textContent.replace(/\u00A0/g, ' ') ?? null,
     etat: scene.querySelector('.scene__etat').textContent.trim(),
     mots: [...scene.querySelectorAll('.scene__mots > *')].map((el) => ({ classe: el.className, dessus: dessus(el), ...boite(el) })),
     bouton: { texte: scene.querySelector('.scene__bouton').textContent.trim(), ambres: scene.querySelectorAll('.scene__bouton').length, ...boite(scene.querySelector('.scene__bouton')) },
@@ -158,7 +158,7 @@ const couvre = (rond, mot) => {
 };
 const ACCUEIL = readFileSync(path.join(racine, 'index.html'), 'utf8');
 
-for (const { nom, chemin, quand, verite = 'Pas encore de bar pour ce match.', statut } of ETATS) {
+for (const { nom, chemin, quand, verite = 'Pas encore de bar pour ce match. Comment en trouver un ?', statut } of ETATS) {
   test(`${nom} : au premier écran, les noms, l’heure, le jour, la vérité et le bouton entier ; le sous-bock ne couvre ni un nom ni l’heure`, async ({ browser }) => {
     for (const [width, height] of [[390, 664], [375, 667], [1366, 768]]) {
       const contexte = await browser.newContext({ viewport: { width, height }, isMobile: width < 700, hasTouch: width < 700, timezoneId: 'Europe/Paris', reducedMotion: 'reduce' });
@@ -430,14 +430,18 @@ const lireLaPhraseDuGuide = (onglet) => onglet.evaluate((guide) => {
   };
 }, GUIDE);
 
-test('la page d’un match sans bar : « En attendant, comment trouver un bar qui diffuse le match », une ligne après la liste d’attente, avant celles du patron', async ({ page: onglet }) => {
+test('la page d’un match sans bar : « Comment en trouver un ? » mène au guide, au premier écran, une cible de 44 px ; la feuille ne le répète pas ; sur le plus petit écran, il laisse sa place au bouton', async ({ page: onglet }) => {
   for (const { chemin } of [MATCHS[0], MATCHS[2]]) {
+    await onglet.setViewportSize({ width: 390, height: 664 });
     await onglet.goto(`${site.serveur.adresse}${chemin}`);
-    const lien = onglet.locator(`.regarder-premiers a[href="${GUIDE}"]`);
-    await expect(lien).toHaveCount(1);
-    expect((await lien.textContent()).trim()).toBe('En attendant Comment trouver un bar qui diffuse le match');
+    await expect(onglet.locator(`main a[href="${GUIDE}"]`)).toHaveCount(1);
+    const lien = onglet.locator(`.scene__verite a[href="${GUIDE}"]`);
+    await expect(lien).toHaveText(/^Comment en trouver un\s\?$/);
+    await expect(lien).toBeInViewport({ ratio: 1 });
     expect((await lien.boundingBox()).height).toBeGreaterThanOrEqual(44);
-    expect(await onglet.evaluate((g) => { const [f, p, l] = ['#attente', '.patron a[href="/pour-les-bars.html"]', `.regarder-premiers a[href="${g}"]`].map((s) => document.querySelector(s)); const suit = (x, y) => Boolean(x.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_FOLLOWING); return suit(f, l) && suit(l, p); }, GUIDE)).toBe(true);
+    await onglet.setViewportSize({ width: 320, height: 640 });
+    await expect(lien).toBeHidden();
+    await expect(onglet.locator('.scene__bouton')).toBeInViewport({ ratio: 1 });
   }
 });
 

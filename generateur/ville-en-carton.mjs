@@ -150,6 +150,9 @@ ${NUMEROS.some((n) => bars(n)) ? `<g class="lueurs" aria-hidden="true">${NUMEROS
 </div>`;
 };
 
+// Le numéro d’une pièce, écrit à sa place sur le plan (plan-de-carton.mjs : la ville d’une page de match).
+export const numeroSurLePlan = (n, langue = 'fr') => numero(n, PLACES_SUR_LE_PLAN[langue](n), '', langue);
+
 // ---------- Une pièce dans la main ----------
 
 // Le plateau de tout près, la lampe basse, ses pièces nettes (1360 px, 8 Ko) : une seule image pour les vingt pages, posée à sa

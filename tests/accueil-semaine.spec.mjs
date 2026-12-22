@@ -14,6 +14,7 @@ import path from 'node:path';
 import { AFFICHES_DE_L_ACCUEIL, blocDeLaSemaine, controlerLaSemaine, jourDit, matchsDeLAccueil, MATCHS_DE_L_ACCUEIL } from '../generateur/accueil.mjs';
 import { texteVisible } from '../generateur/controle.mjs';
 import { DUREE_MATCH_MS } from '../generateur/donnees.mjs';
+import { heureDeParis } from '../generateur/heure.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
 import { racine } from './outils/environnement.mjs';
 import { lireLesDebordements } from './outils/debordements.mjs';
@@ -161,7 +162,11 @@ test.describe('la ligne du jour', () => {
     expect(lignes).toEqual([`/matchs/${jour[0].slug}/`]);
     expect(sansBalises(b.match(/<p class="ligne__match">([\s\S]*?)<\/p>/)[1])).toMatch(/^\S.* – \S.* · \d\d:\d\d, samedi 31 octobre$/);
     for (const id of b.match(/data-disques="([^"]+)"/)[1].split(' ')) expect(b).toContain(`<symbol id="${id}"`);
-    expect(b).toContain('<p class="soir__suite"><a class="lien-trait" href="/ce-soir/">Tous les matchs de ce soir</a></p>');
+    // Ce samedi-là, le premier match est l’après-midi : « du jour », comme le titre de « Ce soir » ; le soir, « de ce soir ».
+    expect(heureDeParis(jour[0].debut) < '17:00').toBe(true);
+    expect(b).toContain('<p class="soir__suite"><a class="lien-trait" href="/ce-soir/">Tous les matchs du jour</a></p>');
+    // Dans la ligne du jour, sous ce qu’il en est des bars : au premier écran, avant les affiches.
+    expect(b.indexOf('class="soir__suite"')).toBeLessThan(b.indexOf('<ul class="affiches'));
     // Le soir d’avant, le même lien mène à la semaine : « ce soir » n’est pas ce jour-là.
     expect(bloc('2026-10-30T20:30:00Z')).toContain('<p class="soir__suite"><a class="lien-trait" href="/matchs/">Tous les matchs de la semaine</a></p>');
     // Un jour de deux matchs : pas de lien, le second a son affiche.

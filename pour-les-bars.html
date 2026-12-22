@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- La politique, règle par règle : tests/pour-les-bars.spec.mjs (POLITIQUE), qui donne aussi l’empreinte du style. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-RBOv64jhyi/VuMOsjbVRmf9ivV7vYobzOinXvVVqN4w='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-VTTycItTogIAUladTCA5ZMzBowp/Acvwrie+SU4au6E='; img-src 'self'; font-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>Les soirs de match, ton bar sur Baromatch — Pour les bars</title>
 <meta name="description" content="Baromatch montre ton bar aux fans qui cherchent où regarder le match et garde leurs places. Gratuit pendant le lancement. Propose ton bar.">
 <meta name="robots" content="max-image-preview:large">
@@ -35,6 +35,7 @@
 .pour-bars :is(.nappe__titre, .chap h2, .manchette) { font-size: calc(min(9vw, 4.25rem, 5vw + 1rem) + (1rem - 16px)); font-stretch: 100%; font-variation-settings: "opsz" 72; line-height: 0.98; letter-spacing: -0.035em; }
 .chapo { max-width: 34rem; margin: 14px 0 0; font-size: 1.0625rem; line-height: 1.45; }
 .pour-bars .scene__fixe { display: block; padding-bottom: 20px; background: var(--nuit); animation: none; }
+.pour-bars .scene__fixe::after { content: none; }
 .ouverture-bars__titre { margin: 8px 0 0; font-size: calc(19cqi + (1rem - 16px) * 2.7); line-height: 0.88; letter-spacing: -0.03em; }
 .ouverture-bars__titre span + span { font-size: 0.68em; letter-spacing: -0.015em; }
 :lang(en) .ouverture-bars__titre span:first-child { font-size: 0.7em; letter-spacing: -0.015em; }
@@ -64,19 +65,19 @@
 /* Sous les barres du navigateur, au téléphone : le bouton, l’affiche et le prix jusqu’au bout, tous dans l’écran ; l’explication les suit. */
 @media (max-width: 30em) and (max-height: 47em) { .ouverture-bars__promesse { display: flex; flex-direction: column; align-items: flex-start; } .ouverture-bars__promesse > p:not(.ouverture-bars__valeur) { order: 1; } .pour-bars .ouverture-bars .devanture { height: min(max(9.5rem, 100svh - 28.6rem), 85vw); } }
 @media (min-width: 960px) {
-  .ouverture-bars .scene__fixe { display: grid; }
-  .ouverture-bars__grille { position: relative; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); grid-template-rows: 1fr auto 1fr; column-gap: 24px; }
+  .ouverture-bars .scene__fixe { display: grid; min-height: 0; }
+  .ouverture-bars__grille { position: relative; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); column-gap: 24px; }
   .ouverture-bars .titre { align-self: end; }
   .ouverture-bars__promesse { grid-area: 2 / 1; padding-right: 32px; }
   /* La maquette entière : son toit finit à 93,75 % de la photo, donc à 48 px du bord droit de la fenêtre. */
-  .ouverture-bars .devanture { --l: min(50vw / 0.9375, 1000px, 118svh); z-index: -1; grid-area: 1 / 2 / span 3; place-self: start; width: var(--l); height: calc(var(--l) * 0.85); aspect-ratio: auto; margin: 16px 0 0 -60px; transform: none; }
+  .ouverture-bars .devanture { --l: min(50vw / 0.9375, 1000px, 118svh); z-index: -1; grid-area: 1 / 2 / span 2; place-self: start; width: var(--l); height: calc(var(--l) * 0.85); aspect-ratio: auto; margin: 16px 0 -20px -60px; transform: none; }
   .ouverture-bars__valeur { margin-top: 24px; font-size: 1.625rem; }
   .ouverture-bars__texte { max-width: 30rem; margin-top: 10px; font-size: 1.1875rem; line-height: 1.42; }
   .actions { margin-top: 22px; }
   .ouverture-bars__affiche { margin-top: 12px; font-size: 1.0625rem; }
   .ouverture-bars__confiance { gap: 6px; margin-top: 18px; font-size: 1.0625rem; }
   .ouverture-bars__confiance small { max-width: none; }
-  .pour-bars .veillee { padding-top: 104px; }
+  .pour-bars .veillee { padding-top: 152px; }
 }
 .contact { position: relative; scroll-margin-top: -4px; padding: 56px 0 72px; background: var(--nuit); }
 .contact .devanture { --texte: var(--nuit); }

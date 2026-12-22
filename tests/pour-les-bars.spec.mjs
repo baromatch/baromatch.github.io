@@ -707,13 +707,14 @@ test.describe('ce que la page charge', () => {
 // a ses règles dans la page ; pour-les-bars.css et le script du formulaire attendent qu’il soit affiché
 // (pour-les-bars-amorce.js). Lighthouse mobile : 93–97 quand ils partaient avec le reste, 98–99 depuis.
 test.describe('le premier écran d’abord', () => {
-  // La part de chaque boîte qui est à l’écran (un conteneur peut grandir sous l’écran sans que rien ne bouge). La salle
-  // (.salle, aria-hidden), loin sous le premier écran, compterait par sa boîte seule.
+  // La part de chaque boîte qui est à l’écran (un conteneur peut grandir sous l’écran sans que rien ne bouge). La suite de la page n’en est
+  // pas : elle attend la feuille, cachée (opacity 0, vérifié plus bas), et paraît d’un coup, à une place encore vide ; sur un très grand
+  // écran, son début est sous le premier.
   // Chaque élément garde son numéro d’un relevé à l’autre (« #12 ») : une boîte se compare à elle-même.
   const boitesALEcran = (page) => page.evaluate(() => {
     window.numeros ??= new Map();
     return [...document.querySelectorAll('body *')]
-      .filter((e) => !e.parentElement.closest('.salle'))
+      .filter((e) => !e.closest('main > :not(.scene, .contact)'))
       .map((e) => [e, e.getBoundingClientRect()])
       .filter(([, b]) => b.width > 0 && b.height > 0 && b.top < window.innerHeight && b.bottom > 0)
       .map(([e, b]) => {
@@ -1442,9 +1443,9 @@ test.describe('le mouvement', () => {
   };
   for (const [largeur, hauteur] of [[390, 844], [1440, 900]]) {
     test(`à ${largeur} px, la salle prend trois tailles, 40, 80 et 120 places : chaque place sur son tabouret, les chiffres justes, et la page ne bouge pas`, async ({ page }) => {
-      await page.setViewportSize({ width: largeur, height: hauteur });
       const photos = [];
       page.on('request', (r) => { if (/\/img\/carton\/salle\./.test(r.url())) photos.push(r.url()); });
+      await page.setViewportSize({ width: largeur, height: hauteur });
       await page.goto(PAGE);
       await pret(page);
       await page.waitForFunction(laPoliceEstLa);
@@ -1482,9 +1483,9 @@ test.describe('le mouvement', () => {
       for (const taille of [40, 120, 80]) {
         await page.locator(`[data-taille="${taille}"]`).click();
         await expect(page.locator('.salle__tables i')).toHaveCount(taille);
-        expect(await salle(page), `${taille} places`).toEqual(TAILLES[taille] ?? A_21_H);
         // Quand la salle change, les deux morceaux de la photo sont là, prêts à peindre : jamais une demi-salle.
         expect(await page.locator('.salle img').evaluateAll((l) => l.map((i) => i.complete && i.naturalWidth > 0))).toEqual([true, true]);
+        expect(await salle(page), `${taille} places`).toEqual(TAILLES[taille] ?? A_21_H);
         await expect(page.locator('#salle-quota')).toHaveText(`${{ 40: 15, 80: 35, 120: 50 }[taille]} places sur Baromatch`);
         expect(await boutons.evaluateAll((l) => l.map((b) => [b.dataset.taille, b.getAttribute('aria-pressed')]))).toEqual(['40', '80', '120'].map((t) => [t, String(t === String(taille))]));
         const lu = await relever();

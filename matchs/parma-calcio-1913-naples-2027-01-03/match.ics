@@ -4,11 +4,11 @@ PRODID:-//Baromatch//Ton club dans ton agenda//FR
 CALSCALE:GREGORIAN
 BEGIN:VEVENT
 UID:cmxeoy1sy006oqxcb5lekcwpd@baromatch.fr
-DTSTAMP:20261220T171729Z
-SEQUENCE:0
+DTSTAMP:20261222T100414Z
+SEQUENCE:1
 DTSTART:20270103T170000Z
 DTEND:20270103T190000Z
-SUMMARY:Parma Calcio 1913 – Naples
+SUMMARY:Parme – Naples
 DESCRIPTION:Serie A · Parma Calcio 1913 – SSC Napoli\nCoup d’envoi dim
  anche 3 janvier à 18:00\, heure de Paris.\nLa page du match : https://ba
  romatch.fr/matchs/parma-calcio-1913-naples-2027-01-03/

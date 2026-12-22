@@ -136,7 +136,7 @@ body.carton { background: var(--nuit); }
 .jour-bloc { display: grid; grid-template-columns: auto auto; align-items: baseline; justify-content: start; gap: 2px 5px; }
 .jour-bloc > :first-child { grid-column: 1 / -1; }
 .jour-bloc sup { font-size: 0.4em; line-height: 0; vertical-align: 0.8em; }
-.rang__match { font-size: min(1.1875rem, 10.4vw); font-weight: 750; line-height: 1.12; letter-spacing: -0.015em; }
+.rang__match { font-size: min(1.1875rem, 10.4vw); font-weight: 750; line-height: 1.12; letter-spacing: -0.015em; text-wrap: balance; }
 .rang__match small { display: block; margin-top: 4px; color: var(--texte-doux); font-size: 0.875rem; font-weight: 500; letter-spacing: 0; }
 .rang .insignes { width: 56px; height: auto; }
 /* Une ligne qui s’ouvre a son chevron, collé au nom ; un match sans page n’en a pas */

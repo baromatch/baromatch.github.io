@@ -139,6 +139,8 @@ test('sans stockage local (navigation privée) : le vote part, et le même code 
   await barre(page, 'Le Comptoir').click();
   await expect(barre(page, 'Le Comptoir')).toHaveAttribute('aria-pressed', 'true');
   await barre(page, 'Chez Lulu').click();
+  // Le second bar pris, et lui seul : « un bar pris » était déjà vrai avant ce second appui, et se lisait parfois avant qu’il parte.
+  await expect(barre(page, 'Chez Lulu')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.tablee__vote-bar[aria-pressed="true"]')).toHaveCount(1);
   expect(journal.bulletins).toHaveLength(2);
   expect(journal.bulletins[1].corps.voterToken).toBe(journal.bulletins[0].corps.voterToken);

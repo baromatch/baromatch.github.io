@@ -22,7 +22,7 @@ import { heureDeParis, jourDeParis, jourEnLettres } from './heure.mjs';
 import { clubDuDisque, dessinDe, insigne, paireDInsignes, TAILLES } from './insigne.mjs';
 import { ancreDeLaSoiree, cheminDeLaVille, cheminDuBar, cheminDuMatch, debutDe } from './jsonld.mjs';
 import { encre, etatDuMatch, feuille, galet, jourEnBloc, lieux, rangDuMatch, rangs, scene, sommaire, titreEnLignes } from './scene.mjs';
-import { accorder, capitale, echapper as e } from './texte.mjs';
+import { accorder, auBoutDeLaLigne, avecSonChiffre, capitale, echapper as e } from './texte.mjs';
 import { villeATOucher } from './ville-en-carton.mjs';
 
 // Leurs styles : la feuille commune, puis celle de l’objet de la page : le plan de Paris, la pièce d’un arrondissement, les sous-bocks des autres villes.
@@ -136,8 +136,8 @@ export const lesProchains = (matchs, maintenant) => {
 // Une soirée par match, dans l’ordre du coup d’envoi : le jour en grand, le match (vers sa page), son heure, puis les bars de la
 // ville qui le passent, chacun vers sa soirée. textes, maintenant : pour un match reporté, annulé ou commencé.
 export const rangDesSoirees = (match, soirees, { avecPage, textes, maintenant, lieu = (bar) => bar.quartier }) => {
-  const nom = `<span class="regarder-matchs__nom">${e(match.domicile.court)} – ${e(match.exterieur.court)}</span>`;
-  return `<li><div class="rang rang--soir"><time class="rang__quand" datetime="${debutDe(match)}"><span class="visuellement-cache">${e(capitale(jourEnLettres(match.debut)))} · </span>${jourEnBloc(match.debut)}</time> <div class="rang__match">${avecPage ? `<a class="regarder-matchs__match" href="${cheminDuMatch(match)}">${nom}</a>` : `<span class="regarder-matchs__match">${nom}</span>`} <small class="regarder-matchs__infos">${match.heureConfirmee ? heureDeParis(match.debut) : e(textes.ville.aConfirmer)} · ${e(match.competition)}${suiteDuMatch(match, textes, maintenant)}</small></div>${paireDInsignes(match.domicile, match.exterieur, { fond: 'light' })}
+  const nom = `<span class="regarder-matchs__nom">${e(match.domicile.court)}${auBoutDeLaLigne(' – ')}${e(match.exterieur.court)}</span>`;
+  return `<li><div class="rang rang--soir"><time class="rang__quand" datetime="${debutDe(match)}"><span class="visuellement-cache">${e(capitale(jourEnLettres(match.debut)))} · </span>${jourEnBloc(match.debut)}</time> <div class="rang__match">${avecPage ? `<a class="regarder-matchs__match" href="${cheminDuMatch(match)}">${nom}</a>` : `<span class="regarder-matchs__match">${nom}</span>`} <small class="regarder-matchs__infos">${match.heureConfirmee ? heureDeParis(match.debut) : e(textes.ville.aConfirmer)} · ${e(avecSonChiffre(match.competition))}${suiteDuMatch(match, textes, maintenant)}</small></div>${paireDInsignes(match.domicile, match.exterieur, { fond: 'light' })}
 <ul class="rang__bars">
 ${soirees.map((s) => `<li><a href="${cheminDuBar(s.bar)}#${ancreDeLaSoiree(match)}">${e(s.bar.nom)}${lieu(s.bar) ? ` <span>${e(lieu(s.bar))}</span>` : ''}</a></li>`).join('\n')}
 </ul></div></li>`;

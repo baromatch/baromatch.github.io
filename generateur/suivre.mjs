@@ -33,7 +33,7 @@ import { lesMoisDuClub, ancreDuMatch } from './mois.mjs';
 import { lireLEtatDeLAppli, texteSelonLEtat, TEXTES_DE_L_APPLI } from './appli.mjs';
 import { afficheDeLaPage, TEXTES as TEXTES_DU_PARTAGE } from './partage.mjs';
 import { chapitre, etatDuMatch, feuille, jourEnBloc, motsDeLaScene, pageDeLaFeuille, PLIS_SUR_DEUX_PAGES, plisEnDeux, rangDuMatch, rangs, resteSurCarton, scene, sommaire, surLesDeuxPages } from './scene.mjs';
-import { accorder, capitale, echapper as e, insecables } from './texte.mjs';
+import { accorder, auBoutDeLaLigne, avecSonChiffre, capitale, echapper as e, insecables } from './texte.mjs';
 import { lignesDuNom, titreJustifie } from './titre.mjs';
 
 export const TEXTES_SUIVRE = JSON.parse(readFileSync(path.join(DOSSIER_GENERATEUR, 'contenu', 'suivre.json'), 'utf8'));
@@ -199,7 +199,7 @@ ${compte ? `${compte}\n` : ''}</div>`;
     const [a, b] = [m.domicile, m.exterieur].map((club) => (club.cle === cle ? e(club.court) : `<b>${e(club.court)}</b>`));
     const adverse = m.domicile.cle === cle ? m.exterieur : m.domicile;
     const date = `<time class="rang__quand" datetime="${debutDe(m)}"><span class="visuellement-cache">${e(capitale(jourEnLettres(m.debut)))}</span>${jourEnBloc(m.debut)}</time>`;
-    const mots = `<span class="rang__match"><span class="regarder-matchs__nom">${a} – ${b}</span> <small class="regarder-matchs__infos"><span class="rang__heure">${m.statut ? statutDe(m) : e(commence(m) ? depuis(m) : heureDe(m))}</span> ${e(m.competition)}, ${e(lieu)}${barsDuMatch(m)}</small></span>`;
+    const mots = `<span class="rang__match"><span class="regarder-matchs__nom">${a}${auBoutDeLaLigne(' – ')}${b}</span> <small class="regarder-matchs__infos"><span class="rang__heure">${m.statut ? statutDe(m) : e(commence(m) ? depuis(m) : heureDe(m))}</span> ${e(avecSonChiffre(m.competition))}, ${e(lieu)}${barsDuMatch(m)}</small></span>`;
     const dedans = affiche ? `<span class="rang__affiche j7" aria-hidden="true">${petiteAffiche(m)}</span> ${date} ${mots}`
       : `${date} ${mots}${insigne(adverse, { taille: TAILLES.liste, fond: FOND_DES_PAGES })}`;
     const classe = `rang${affiche ? ' rang--affiche' : ''}${m.statut ? ' rang--hors' : ''} regarder-matchs__match`;
@@ -352,7 +352,7 @@ ${soirees.map((s) => carte(s, de)).join('\n')}
       : [[prochain ? t.affiche.prochain : t.affiche.matchs], ...duClub];
     const agenda = ligue1.has(cle) ? chapitre({
       id: 'titre-agenda', titre: remplir(t.agenda, { de: club.de }), intro: remplir(t.agendaTexte, { de: club.de }), corps: `<ul class="gestes">
-<li><a class="geste" href="${webcalDe(cle)}">${e('S’abonner')}<span class="visuellement-cache"> : ${e(court)}</span></a></li>
+<li><a class="geste" href="${webcalDe(cle)}"><span>${e(TEXTES_AGENDA.page.sAbonner)}<span class="visuellement-cache"> : ${e(court)}</span> <small>${e(TEXTES_AGENDA.page.surIPhone)}</small></span></a></li>
 <li>${adresseACopier(adresseDe(cheminDuCalendrier(cle)), court)}</li>
 <li><a class="geste" href="${CHEMIN_AGENDA}">${e(TEXTES_AGENDA.lien)}</a></li>
 </ul>`,
@@ -422,7 +422,7 @@ ${feuille({
       .sort((a, b) => a.nom.localeCompare(b.nom, 'fr') || a.cle.localeCompare(b.cle));
     const sectionClubs = lesClubs.length ? chapitre({
       id: 'titre-clubs', titre: remplir(t.titreClubs, { nom: competition.nom }), corps: `<ul class="ecurie">
-${lesClubs.map((c) => `<li><a href="${cheminDuClub(c.cle)}">${insigne(dansLesMatchs.get(c.cle) ?? c, { taille: TAILLES.liste, fond: FOND_DES_PAGES })}<b>${e(c.nom)}</b> <small>${e(accorder(joues.filter((m) => m.domicile.cle === c.cle || m.exterieur.cle === c.cle).length, 'match', 'matchs'))}</small></a></li>`).join('\n')}
+${lesClubs.map((c) => `<li><a href="${cheminDuClub(c.cle)}">${insigne(dansLesMatchs.get(c.cle) ?? c, { taille: TAILLES.liste, fond: FOND_DES_PAGES })}<b>${e(c.nom)}</b></a></li>`).join('\n')}
 </ul>`,
     }) : '';
     const programme = parJour(suivants);

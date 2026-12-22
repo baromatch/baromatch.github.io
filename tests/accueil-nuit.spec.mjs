@@ -531,9 +531,12 @@ test.describe('« Maintiens » pour garder ta place (un exemple)', () => {
     await doigt.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await expect.poll(() => taPlace(page)).toEqual([1, 1]);
     const vue = () => page.evaluate(() => { const [bande, pastille, suite, tel] = ['.soiree__exemple', '[data-tenir]', '[data-suite]', '[data-place] .telephone'].map((s) => document.querySelector(s).getBoundingClientRect()); return { pastille: Math.round(pastille.top - bande.bottom), suite: suite.bottom <= innerHeight, pass: Math.round(Math.min(tel.bottom, innerHeight - 53) - tel.top) }; });
-    await expect.poll(async () => (await vue()).pastille, { message: 'la pastille, sous la bande' }).toBeLessThanOrEqual(24);
+    await expect.poll(async () => (await vue()).pastille, { message: 'la pastille, sous la bande' }).toBeLessThanOrEqual(40);
     const lu = await vue();
-    expect(lu.pastille).toBeGreaterThanOrEqual(0);
+    // Sous la bande, et sous le voile qui la prolonge (accueil-soiree.css, .soiree__exemple::after) : jamais le haut dans l’ombre.
+    const voile = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.soiree__exemple'), '::after').height));
+    expect(voile).toBe(26);
+    expect(lu.pastille, 'hors du voile de la bande').toBeGreaterThanOrEqual(voile);
     expect(lu.suite).toBe(true);
     expect(lu.pass, 'le pass allumé, à l’écran').toBeGreaterThanOrEqual(300);
     await contexte.close();

@@ -69,11 +69,11 @@ if (place) {
     halo.closest('.cite').style.setProperty('--tenue', `${Math.round((milieu + monte - (p.top + p.bottom) / 2) / k)}px`);
   };
   if (calme) { mot.textContent = 'Garder ma place'; dit.textContent = 'Un appui suffit.'; }
-  // La place gardée et le doigt levé, au téléphone : la pastille monte sous la bande, le pass allumé se voit presque entier dessous.
-  // Au clavier, la page ne bouge pas.
+  // La place gardée et le doigt levé, au téléphone : la pastille monte sous la bande et sous son voile (26 px), le pass allumé se voit
+  // presque entier dessous. Au clavier, la page ne bouge pas.
   let doigt = false, montre = false;
   const montrer = () => {
-    const reste = bouton.getBoundingClientRect().top - bande() - 14;
+    const reste = bouton.getBoundingClientRect().top - bande() - 32;
     if (!montre && !calme && !large.matches && reste > 24) scrollBy({ top: reste, behavior: 'smooth' });
     montre = true;
   };

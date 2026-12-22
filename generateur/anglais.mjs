@@ -227,7 +227,7 @@ ${noteDeLAppli}`;
   <form class="attente" id="attente" action="${ENVOI_DE_LA_LISTE}" method="POST">
     <label class="attente__etiquette" for="attente-mail">${e(t.attente.etiquette)}</label>
     <div class="attente__ligne">
-      <input class="attente__champ" id="attente-mail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="${e(t.attente.exemple)}" aria-describedby="attente-usage" required>
+      <input class="attente__champ" id="attente-mail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="${e(t.attente.exemple)}" pattern="[^@\\s]+@[^@\\s]+\\.[^@\\s]+" title="${e(`A full address, like ${t.attente.exemple}`)}" aria-describedby="attente-usage" required>
       <button class="attente__bouton" type="submit" aria-describedby="attente-envoi">${e(t.attente.bouton)}</button>
     </div>
     <div class="attente__piege" aria-hidden="true"><label for="attente-piege">Leave this field empty</label><input id="attente-piege" type="text" name="_gotcha" tabindex="-1" autocomplete="off"></div>

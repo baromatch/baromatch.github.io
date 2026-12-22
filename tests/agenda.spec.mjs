@@ -458,7 +458,7 @@ test('la page agenda/ : le prochain match, le choix de son club, une entrée par
   const scene = page.match(/<section class="scene scene--agenda">([\s\S]*?)<\/section>/)[1];
   expect(texteDe(scene)).toContain('Prochain match de Ligue 1 : Brest – Nice, vendredi 23 octobre à 20:45.');
   expect(texteDe(scene)).toContain('Abonne-toi à l’agenda de ton club : ses matchs arrivent dans le calendrier de ton téléphone.');
-  expect(texteDe(scene)).toContain('Un horaire change, un match est reporté : ton agenda suit, sans rien refaire.');
+  expect(texteDe(scene)).toContain('Un horaire change, un match est reporté : ton agenda suit, tu n’as rien à refaire.');
   expect(page.match(/class="scene__bouton"/g)).toHaveLength(1);
   expect(scene).toContain('<a class="scene__bouton" href="#titre-clubs">Choisir mon club</a>');
   // Le calendrier de bureau porte ce même match : son jour, son mois, son heure, ses deux disques. Il se tait (aria-hidden).
@@ -481,8 +481,8 @@ test('la page agenda/ : le prochain match, le choix de son club, une entrée par
   // Un choix est un réglage : 3 px d’encre à 3 px du disque, jamais d’ambre (l’ambre marque l’action et la place du visiteur).
   expect(styles).toContain('box-shadow: 0 0 0 calc(var(--allume) * 3px) var(--papier), 0 0 0 calc(var(--allume) * 6px) var(--nuit);');
   expect(styles.replace(/\/\*[\s\S]*?\*\//g, '')).not.toMatch(/ambre|#FFB13D|255, 177, 61/i);
-  // Pour chacun, l’abonnement (webcal), l’adresse à copier (https), rangée derrière « Copier le lien de l’agenda », et sa page.
-  expect(page).toContain(insecables('<details class="regarder-agenda__adresse"><summary>Copier le lien de l’agenda<span class="visuellement-cache"> : PSG</span></summary><p><a href="https://baromatch.fr/agenda/psg.ics">https://baromatch.fr/agenda/psg.ics</a></p></details>'));
+  // Pour chacun, l’abonnement (webcal), l’adresse à copier (https), rangée derrière « Le lien de l’agenda, à copier », et sa page.
+  expect(page).toContain(insecables('<details class="regarder-agenda__adresse"><summary>Le lien de l’agenda, à copier<span class="visuellement-cache"> : PSG</span></summary><p><a href="https://baromatch.fr/agenda/psg.ics">https://baromatch.fr/agenda/psg.ics</a></p></details>'));
   const entrees = [...page.matchAll(/<li class="regarder-carte[^"]*" id="(?:club-)?([a-z0-9-]+)">([\s\S]*?)<\/ul>\n<\/li>/g)];
   expect(entrees).toHaveLength(ORDRE.length);
   for (const [, cle, entree] of entrees) {

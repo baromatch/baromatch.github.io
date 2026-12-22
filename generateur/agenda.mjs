@@ -61,10 +61,10 @@ const trierLesCompetitions = (competitions) => [...new Set(competitions)].sort((
 export const cheminDuCalendrier = (cle) => `${CHEMIN_AGENDA}${cle}.ics`;
 // Les clubs les plus suivis, dans l’ordre de leur page (suivre.json).
 const LES_PLUS_SUIVIS = Object.keys(JSON.parse(readFileSync(path.join(DOSSIER_GENERATEUR, 'contenu', 'suivre.json'), 'utf8')).clubs);
-// L’adresse d’un agenda (https), à copier dans Google Agenda ou Outlook : rangée derrière « Copier le lien de l’agenda » (un dépli,
-// sans script), plutôt qu’écrite en clair sous chaque bouton (21 décembre 2026) ; dépliée, elle se sélectionne ou se
+// L’adresse d’un agenda (https), à copier dans Google Agenda ou Outlook : rangée derrière « Le lien de l’agenda, à copier » (un dépli,
+// sans script : rien ne se copie tout seul, et la ligne ne le promet pas), plutôt qu’écrite en clair sous chaque bouton (21 décembre 2026) ; dépliée, elle se sélectionne ou se
 // copie d’un appui long, et reste un lien vers le fichier.
-export const adresseACopier = (adresse, court) => `<details class="regarder-agenda__adresse"><summary>Copier le lien de l’agenda<span class="visuellement-cache"> : ${e(court)}</span></summary><p><a href="${adresse}">${e(adresse)}</a></p></details>`;
+export const adresseACopier = (adresse, court) => `<details class="regarder-agenda__adresse"><summary>Le lien de l’agenda, à copier<span class="visuellement-cache"> : ${e(court)}</span></summary><p><a href="${adresse}">${e(adresse)}</a></p></details>`;
 export const cheminDuFichierDuMatch = (match) => `${cheminDuMatch(match)}match.ics`;
 export const ancreDuClub = (cle) => `club-${cle}`;
 // Toute la Ligue 1 : un agenda de plus, avec chaque match du championnat (agenda/ligue-1.ics). Sa clé, et son ancre sur la page.

@@ -9,7 +9,7 @@ import { heureDeParis, isoDeParis } from './heure.mjs';
 import { clubDuDisque, dessinDe, insigne, paireDInsignes, TAILLES } from './insigne.mjs';
 import { grandeHeure, VOIX } from './langue.mjs';
 import { couleurVive } from './tableau.mjs';
-import { capitale, echapper as e } from './texte.mjs';
+import { auBoutDeLaLigne, avecSonChiffre, capitale, echapper as e } from './texte.mjs';
 import { HEURE_MS } from './donnees.mjs';
 
 export const FEUILLE_DU_CARTON = '/carton.css';
@@ -239,8 +239,8 @@ export const rangDuMatch = (match, { avecPage = false, sousUnJour = false, sansC
   const heure = match.heureConfirmee ? voix.heure(match.debut) : A_CONFIRMER[langue];
   const [grand, petit = ''] = match.heureConfirmee ? grandeHeure(heure) : ['–', heure];
   const repere = sousUnJour ? `<b>${e(grand)}</b>${petit ? `<span>${petit}</span>` : ''}` : `<span class="visuellement-cache">${e(capitale(voix.jour(match.debut)))} · </span>${jourEnBloc(match.debut, langue)}`;
-  const infos = [sousUnJour ? '' : `<span class="rang__heure">${e(heure)}</span>`, sansCompetition ? '' : e(match.competition)].filter(Boolean).join(' · ');
-  const dedans = `<time class="rang__quand" datetime="${debutDe(match)}">${repere}</time> <span class="rang__match"><span class="regarder-matchs__nom">${e(match.domicile.court)}${voix.entre}${e(match.exterieur.court)}</span><small class="regarder-matchs__infos">${infos}${suite}</small></span>${paireDInsignes(match.domicile, match.exterieur, { fond: FOND })}`;
+  const infos = [sousUnJour ? '' : `<span class="rang__heure">${e(heure)}</span>`, sansCompetition ? '' : e(avecSonChiffre(match.competition))].filter(Boolean).join(' · ');
+  const dedans = `<time class="rang__quand" datetime="${debutDe(match)}">${repere}</time> <span class="rang__match"><span class="regarder-matchs__nom">${e(match.domicile.court)}${auBoutDeLaLigne(voix.entre)}${e(match.exterieur.court)}</span><small class="regarder-matchs__infos">${infos}${suite}</small></span>${paireDInsignes(match.domicile, match.exterieur, { fond: FOND })}`;
   return `<li>${avecPage ? `<a class="rang regarder-matchs__match" href="${voix.adresse(match)}">${dedans}</a>` : `<span class="rang regarder-matchs__match">${dedans}</span>`}</li>`;
 };
 export const rangs = (lignes) => `<ul class="rangs regarder-matchs">\n${lignes.join('\n')}\n</ul>`;

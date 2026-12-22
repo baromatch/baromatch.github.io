@@ -214,10 +214,14 @@ const affiches = ({ donnees, montres, maintenant, t }) => {
   const plusTard = (m) => Number(jourDeParis(m.debut) !== jourDeParis(montres[0].debut));
   const autres = deLaSemaine.map((m, i, tous) => ({ m, rang: tous.slice(0, i).filter((x) => x.debut === m.debut).length }))
     .sort((a, b) => plusTard(a.m) - plusTard(b.m) || a.rang - b.rang).slice(0, AFFICHES_DE_L_ACCUEIL - devant.length).map(({ m }) => m).sort(dansLOrdre);
+  // Le retour des clubs suivis est sur la première étagère, même plus tard que la semaine : la seconde dit alors « D’ici là, samedi 26
+  // décembre ». Sans ces mots, « 2 janvier » avant « 26 décembre » se relisait (le troisième jury).
   const memeJour = new Set(autres.map((m) => jourDeParis(m.debut))).size === 1;
+  const quand = autres.length && (memeJour ? jourEnLettres(autres[0].debut) : t.cetteSemaine);
+  const dIciLa = Boolean(devant.length && autres.length && autres[0].debut < devant[0].debut);
   const etageres = [
     devant.length && etagere({ nom: 'clubs', titre: retourDeLaLigue1({ donnees, maintenant, t }, suite) || remplir(clubs.length > 1 ? t.leursMatchs : t.leurMatch, { clubs: clubs.join(' et ') }), matchs: devant, dates: true, auTelephone: AFFICHES_AU_TELEPHONE }),
-    autres.length && etagere({ nom: 'semaine', titre: memeJour ? capitale(jourEnLettres(autres[0].debut)) : t.cetteSemaine, matchs: autres, dates: !memeJour, auTelephone: AFFICHES_AU_TELEPHONE - devant.length }),
+    autres.length && etagere({ nom: 'semaine', titre: dIciLa ? remplir(t.dIciLa, { quand: quand.charAt(0).toLowerCase() + quand.slice(1) }) : capitale(quand), matchs: autres, dates: !memeJour, auTelephone: AFFICHES_AU_TELEPHONE - devant.length }),
   ].filter(Boolean);
   if (!etageres.length) return '';
   const html = etageres.join('\n');

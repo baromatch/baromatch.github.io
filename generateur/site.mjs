@@ -15,15 +15,23 @@ import { lireLeCadre } from './cadre.mjs';
 import { controlerLaPage } from './controle.mjs';
 import { lireLaMesure } from './mesure.mjs';
 import { fabriquerLesPages } from './pages.mjs';
-import { fabriquerLesPagesSuivies } from './suivre.mjs';
+import { fabriquerLesPagesSuivies, TEXTES_SUIVRE } from './suivre.mjs';
 import { lireLaSource } from './sources.mjs';
 import { chargerLeVocabulaire, validerLaPage } from './validateur.mjs';
 
 // Ce que fait l’appli, sur chaque page du passage : au futur tant qu’aucun bar n’est publié et que l’appli n’est pas sur les stores
-// (« te trouve un bar » à côté de « pas encore de bar » se contredit), au présent dès le premier bar, ou le jour des stores.
-export const promesseDuMoment = ({ textes, marque }, { bars }) => (bars.length || marque.appli?.ouverte
-  ? textes
-  : { ...textes, match: { ...textes.match, quoi: textes.match.quoiBientot } });
+// (« te trouve un bar » à côté de « pas encore de bar » se contredit), au présent dès le premier bar, ou le jour des stores. La phrase de
+// chaque page (textes.json), et celles des guides des villes, des clubs et des compétitions (au-futur.json : chacune et sa pareille).
+export const promesseDuMoment = (contenu, { bars }) => {
+  const { textes, marque, villes, suivre = TEXTES_SUIVRE, auFutur = [] } = contenu;
+  if (bars.length || marque.appli?.ouverte) return contenu;
+  const dire = (valeur) => {
+    if (typeof valeur === 'string') return auFutur.reduce((texte, [present, futur]) => texte.replaceAll(present, futur), valeur);
+    if (Array.isArray(valeur)) return valeur.map(dire);
+    return valeur && typeof valeur === 'object' ? Object.fromEntries(Object.entries(valeur).map(([cle, v]) => [cle, dire(v)])) : valeur;
+  };
+  return { ...contenu, textes: { ...textes, match: { ...textes.match, quoi: textes.match.quoiBientot } }, villes: dire(villes), suivre: dire(suivre) };
+};
 
 export const construireEnMemoire = async ({
   source, maintenant = Date.now(), racine = RACINE, contenu: contenuEcrit = chargerLeContenu(racine), anciens, adresse, brut, images = false, qr = null,
@@ -37,7 +45,7 @@ export const construireEnMemoire = async ({
   const mesure = lireLaMesure(contenuEcrit.marque);
   const listes = brut ?? await lireLaSource(source, adresse ? { adresse } : {});
   const donnees = preparer(listes, { maintenant, ...contenuEcrit, adresses: anciens?.adresses });
-  const contenu = { ...contenuEcrit, textes: promesseDuMoment(contenuEcrit, donnees) };
+  const contenu = promesseDuMoment(contenuEcrit, donnees);
   const cadre = lireLeCadre();
   const avecPresse = existsSync(path.join(racine, 'presse.html'));
   const { pages, avertissements } = fabriquerLesPages({

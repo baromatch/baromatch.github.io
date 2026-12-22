@@ -166,6 +166,7 @@ a.jeton:is(:hover, :focus-visible, :active) { transform: translateY(-7%); }
 .mois .est-auj::after { content: ""; position: absolute; left: 50%; top: 50%; width: 32px; height: 29px; border: 2px solid currentColor; border-radius: 52% 48% 55% 45% / 48% 56% 44% 52%; transform: translate(-50%, -50%) rotate(-8deg); pointer-events: none; }
 .mois .mois__match.est-auj::after { top: 14px; width: 34px; height: 25px; }
 /* L’adresse à copier : deux feuilles, le signe de la copie ; le « + » est aux plis. */
+.geste small { display: block; color: var(--texte-doux); font-size: 0.9375rem; font-weight: 550; letter-spacing: 0; }
 .gestes .regarder-agenda__adresse { margin: 0; border-top: 1.5px solid var(--nuit); }
 .gestes .regarder-agenda__adresse summary { display: flex; justify-content: space-between; gap: 14px; min-height: 58px; color: var(--nuit); font-size: 1.125rem; font-weight: 700; list-style: none; }
 .gestes .regarder-agenda__adresse summary::-webkit-details-marker { display: none; }

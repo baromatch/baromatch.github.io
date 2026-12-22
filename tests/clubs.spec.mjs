@@ -300,7 +300,7 @@ test('un match commencé quitte « Les prochains matchs » : il a son chapitre, 
   expect(lu(listeDe(ligue1))).not.toMatch(/OL|Commencé/);
   expect(annoncesDe(ligue1)).toEqual(['Lens – OM', 'PSG – OM']);
   // Un match reporté n’a pas d’affiche : sa ligne le dit.
-  expect(listeDe(ligue1)).toMatch(/<span class="regarder-matchs__nom">Lens – OM<\/span><small class="regarder-matchs__infos"><strong>Match reporté<\/strong>/);
+  expect(listeDe(ligue1)).toMatch(/<span class="regarder-matchs__nom">Lens\u00a0– OM<\/span><small class="regarder-matchs__infos"><strong>Match reporté<\/strong>/);
   // Avant le coup d’envoi, rien n’a commencé : pas de chapitre en plus.
   const avant = await soirDeMatch(PENDANT_LE_MATCH, '2026-12-21T19:44:00Z');
   for (const chemin of ['/matchs/club/psg/', '/matchs/club/ol/', '/matchs/competition/ligue-1/']) {

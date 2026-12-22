@@ -106,7 +106,7 @@
     <p class="attente__date" data-ville="Autre">Pas de date pour les autres villes. On t’écrit seulement si Baromatch ouvre dans une nouvelle ville.</p>
     <label class="attente__etiquette" for="attente-mail">Ton adresse mail</label>
     <div class="attente__ligne">
-      <input class="attente__champ" id="attente-mail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="ton@adresse.fr" required>
+      <input class="attente__champ" id="attente-mail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="ton@adresse.fr" pattern="[^@\s]+@[^@\s]+\.[^@\s]+" title="Une adresse entière, comme ton@adresse.fr" required>
       <button class="attente__bouton" type="submit" aria-describedby="attente-envoi">Me prévenir</button>
     </div>
     <p class="attente__note" id="attente-usage">On t’écrit seulement quand Baromatch ouvre dans ta ville, et pour les premiers tests. <a href="/confidentialite.html#liste-attente">Ce qu’on garde, et combien de temps</a>.</p>
@@ -130,7 +130,7 @@
 </section>
 <section class="chap regarder-section" aria-labelledby="titre-trouver">
 <h2 id="titre-trouver">Trouver un bar qui diffuse le match</h2>
-<p class="chap__intro">Baromatch ne dit pas sur quelle chaîne passe un match : il montre les bars qui le diffusent, ceux qui l’annoncent eux-mêmes.</p>
+<p class="chap__intro">Baromatch ne dit pas sur quelle chaîne passe un match : il montrera les bars qui le diffusent, ceux qui l’annoncent eux-mêmes.</p>
 <ul class="sommaire">
 <li class="regarder-suite"><a href="/regarder-le-match/paris/"><small>Ce qu’il faut savoir pour regarder le match à Paris</small> Où regarder le match à Paris</a></li>
 <li class="regarder-suite"><a href="/trouver-un-bar-qui-diffuse-le-match.html">Comment trouver un bar qui diffuse le match</a></li>

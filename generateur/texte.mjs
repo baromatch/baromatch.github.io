@@ -43,6 +43,13 @@ export const capitale = (texte) => (texte ? texte[0].toLocaleUpperCase('fr-FR') 
 // espaces-là.
 export const insecables = (texte) => texte.replace(/ ([?!:;»])/g, '\u00A0$1').replace(/« /g, '«\u00A0');
 
+// Un nom qui finit par son chiffre (« Ligue 1 »), dans une ligne étroite : le chiffre ne part pas seul à la ligne.
+export const avecSonChiffre = (nom) => String(nom ?? '').replace(/ (?=\d+$)/, '\u00A0');
+
+// Un match écrit sur deux lignes (« Paris FC – » puis « Toulouse ») : le tiret reste au bout de la première, jamais seul en tête
+// de la seconde. signe : ce qui sépare les deux clubs (« – », ou « v » en anglais), avec ses espaces.
+export const auBoutDeLaLigne = (signe) => signe.replace(/^ /, '\u00A0');
+
 // Les caractères de contrôle et invisibles (catégories Unicode Cc et Cf) retirés d’un texte venu des données, avant
 // tout usage : un retour à la ligne ou une tabulation devient une espace, le reste disparaît. Le XML du badge ne casse
 // jamais, et aucun mot interdit ne se cache derrière un caractère invisible (« happy​hour »).

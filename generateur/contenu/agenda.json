@@ -9,7 +9,7 @@
     "prochain": "Prochain match de Ligue 1 : {match}, {quand}.",
     "choisir": "Choisir mon club",
     "chapeau": "Abonne-toi à l’agenda de ton club : ses matchs arrivent dans le calendrier de ton téléphone.",
-    "suit": "Un horaire change, un match est reporté : ton agenda suit, sans rien refaire.",
+    "suit": "Un horaire change, un match est reporté : ton agenda suit, tu n’as rien à refaire.",
     "jusqua": "{competitions}, pour l’instant jusqu’au {jour}.",
     "sansMatch": "Les prochains matchs arrivent dès qu’ils sont au programme.",
     "coupesDEurope": "Ligue 1 et coupes d’Europe",
@@ -48,7 +48,7 @@
       "amical": "Pas de match amical pour l’instant."
     },
     "efface": "Un match passé s’efface. Un match reporté ou annulé reste sept jours, marqué comme tel, puis s’efface.",
-    "heures": "Les heures sont celles de Paris. En voyage, ton téléphone les montre à l’heure d’où tu es.",
+    "heures": "Les heures sont celles de Paris. En voyage, ton téléphone les montre à l’heure du pays où tu es.",
     "retour": "Les matchs de la semaine"
   },
   "match": {

@@ -130,7 +130,7 @@
     <p class="attente__date" data-ville="Autre">Pas de date pour les autres villes. On t’écrit seulement si Baromatch ouvre dans une nouvelle ville.</p>
     <label class="attente__etiquette" for="attente-mail">Ton adresse mail</label>
     <div class="attente__ligne">
-      <input class="attente__champ" id="attente-mail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="ton@adresse.fr" required>
+      <input class="attente__champ" id="attente-mail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="ton@adresse.fr" pattern="[^@\s]+@[^@\s]+\.[^@\s]+" title="Une adresse entière, comme ton@adresse.fr" required>
       <button class="attente__bouton" type="submit" aria-describedby="attente-envoi">Me prévenir</button>
     </div>
     <p class="attente__note" id="attente-usage">On t’écrit seulement quand Baromatch ouvre dans ta ville, et pour les premiers tests. <a href="/confidentialite.html#liste-attente">Ce qu’on garde, et combien de temps</a>.</p>

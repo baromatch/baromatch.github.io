@@ -197,7 +197,7 @@
     "titreJour": "Your match, hour by hour",
     "chapeauJour": "With the app, a match day goes like this.",
     "avant": { "mot": "Before", "titre": "You pick your bar.", "texte": "The ones showing the match, near you. You hold the button: your seat is kept, for you or for the group." },
-    "rappel": { "mot": "One hour before", "titre": "The reminder.", "texte": "If you allow notifications: on Android, your seat shows on your lock screen; on iPhone, it arrives without a sound, among your notifications." },
+    "rappel": { "mot": "One hour before", "titre": "The reminder.", "texte": "If you allow notifications: on Android, your seat shows on your lock screen; on iPhone, it arrives silently, among your notifications." },
     "envoi": { "mot": "Kick-off", "titre": "Kick-off. You’re there.", "texte": "One scan at the door, and the bar knows you’re there." },
     "apres": { "mot": "After", "titre": "The evening stays.", "titreJour": "The match stays.", "texte": "In your album, as a coaster, in the colours of both clubs." }
   },
@@ -221,7 +221,7 @@
     "ajouteLeGratuitement": "Suggest your bar",
     "tuTiensUnBar": "Run a bar in Paris?",
     "proposerMonBar": "Suggest your bar",
-    "allumeLeTien": "Light yours up.",
+    "allumeLeTien": "Run a bar? Light yours up.",
     "imprimer": "Print this match’s poster",
     "prochains": "What’s next for {clubs}",
     "aucunProchain": "No other match in the calendar for now.",
@@ -254,7 +254,7 @@
     "titreSansMatch": "No Paris bar for this match",
     "match": "Baromatch is looking for its first bars in Paris.",
     "ailleurs": "Other Paris bars are already on Baromatch. As soon as one of them lists this match, it shows up here.",
-    "plan": "Map of Paris, by arrondissement. It lights up when a bar lists this match.",
+    "plan": "Map of Paris, by arrondissement. Paris lights up when a bar lists this match.",
     "planAllume": "Map of Paris, by arrondissement. Lit: the ones where a bar has listed this match."
   },
   "guide": {

@@ -150,7 +150,7 @@ test('pendant un match : la première ligne est toujours celui que la scène com
   test.setTimeout(120_000);
   const pageA = (site, chemin) => site.pages.find((p) => p.chemin === chemin).contenu;
   const lignes = (html) => html.split('<ul class="rangs')[1].split('\n</ul>\n')[0].split(/<li>(?=<(?:div|a|span) class="rang)/).slice(1).map((l) => ({
-    match: l.match(/regarder-matchs__nom">([^<]+)</)[1], debut: Date.parse(l.match(/datetime="([^"]+)"/)[1]), commence: texteDe(l).includes('Commencé'),
+    match: l.match(/regarder-matchs__nom">([^<]+)</)[1].replace(/\u00a0/g, ' '), debut: Date.parse(l.match(/datetime="([^"]+)"/)[1]), commence: texteDe(l).includes('Commencé'),
   }));
   const compteDe = (html) => sceneDe(html).match(/<p class="prochain">\s*<(?:a|strong)[^>]*>([^<]+)</)?.[1];
   // Trente minutes après le premier coup d’envoi de la liste : sans bar (la semaine enregistrée), puis avec des bars (le scénario).

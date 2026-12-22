@@ -518,7 +518,7 @@ test.describe('les pages', () => {
     const soirees = paris.split('id="titre-soirees"')[1].split('</section>')[0];
     // Un match par ligne, puis ses bars, chacun vers sa soirée.
     const lignes = soirees.split('<div class="rang rang--soir">').slice(1).flatMap((ligne) => {
-      const nom = ligne.match(/<(?:a|span) class="regarder-matchs__match"(?: href="[^"]+")?><span class="regarder-matchs__nom">([^<]+)<\/span>/)[1];
+      const nom = ligne.match(/<(?:a|span) class="regarder-matchs__match"(?: href="[^"]+")?><span class="regarder-matchs__nom">([^<]+)<\/span>/)[1].replace(/\u00a0/g, ' ');
       return [...ligne.matchAll(/<li><a href="\/bar\/[^"]+#soiree-[^"]+">([^<]+) <span>([^<]+)<\/span><\/a><\/li>/g)].map((m) => `${nom} · ${m[1]}, ${m[2]}`);
     });
     expect(lignes).toEqual([
@@ -728,14 +728,19 @@ test.describe('les pages', () => {
     const promesses = async (contenuDuPassage) => {
       const { pages } = await construireEnMemoire({ source: `scenario:${SCENARIO}`, maintenant: VENDREDI, racine, contenu: contenuDuPassage });
       const qui = (motif) => pages.filter((p) => motif.test(dit(p.contenu))).map((p) => p.chemin);
-      return { present: qui(/Baromatch te trouve un bar|Baromatch app finds you a bar/), futur: qui(/Baromatch te trouvera un bar|Baromatch will find you a bar/) };
+      const texteDe = pages.map((p) => dit(p.contenu)).join('\n');
+      return { present: qui(/Baromatch te trouve un bar|Baromatch app finds you a bar/), futur: qui(/Baromatch te trouvera un bar|Baromatch will find you a bar/), dites: aujourdhui.auFutur.map((paire) => paire.map((phrase) => texteDe.includes(phrase))) };
     };
     const sansBar = await promesses(aujourdhui);
     expect(sansBar.present, 'aucun bar : jamais au présent').toEqual([]);
+    // Les guides des villes, des clubs et des compétitions (au-futur.json) : chaque phrase y est au futur, jamais au présent.
+    expect(aujourdhui.auFutur.length).toBeGreaterThan(4);
+    expect(sansBar.dites, 'aucun bar : les guides au futur').toEqual(aujourdhui.auFutur.map(() => [false, true]));
     for (const chemin of ['/matchs/', '/matchs/psg-ol-2026-10-25/', '/matchs/club/psg/', '/matchs/competition/ligue-1/', '/regarder-le-match/paris/', '/regarder-le-match/paris/11e/', '/en/']) expect(sansBar.futur, chemin).toContain(chemin);
     for (const [quand, contenuDuPassage] of [['un premier bar', { ...aujourdhui, publies: ['b-zinc'] }], ['le jour des stores', { ...aujourdhui, marque: { ...aujourdhui.marque, appli: { ouverte: true, android: MAGASIN, iphone: '' } } }]]) {
       const lues = await promesses(contenuDuPassage);
       expect(lues.futur, `${quand} : plus rien au futur`).toEqual([]);
+      expect(lues.dites, `${quand} : les guides au présent`).toEqual(aujourdhui.auFutur.map(() => [true, false]));
       expect(sansBar.futur.filter((chemin) => !lues.present.includes(chemin)), `${quand} : chaque page la dit au présent`).toEqual([]);
     }
   });
@@ -841,8 +846,8 @@ test.describe('les pages', () => {
       // La place du patron, dans le bloc, sous la même question partout : sur un match, « Ajoute-le gratuitement » ; ailleurs, droit au
       // formulaire de sa page.
       const duPatron = liensDe(bloc).filter(([adresse]) => adresse.startsWith('/pour-les-bars.html'));
-      // Sur un match, une seconde porte, sous Paris éteint : « Il s’allume quand un bar annonce ce match. Allume le tien. »
-      if (p.type === 'match') expect(duPatron, p.chemin).toEqual([['/pour-les-bars.html', 'Ajoute-le gratuitement'], ['/pour-les-bars.html', 'Allume le tien.']]);
+      // Sur un match, une seconde porte, sous Paris éteint : « Paris s’allume quand un bar annonce ce match. Tu tiens un bar ? Allume le tien. »
+      if (p.type === 'match') expect(duPatron, p.chemin).toEqual([['/pour-les-bars.html', 'Ajoute-le gratuitement'], ['/pour-les-bars.html', 'Tu tiens un bar ? Allume le tien.']]);
       else expect(duPatron.map(([adresse]) => adresse), p.chemin).toEqual(['/pour-les-bars.html#proposer']);
       expect(dit(bloc), p.chemin).toContain(p.type === 'match' ? 'Tu tiens un bar ? Ajoute-le gratuitement' : 'Tu tiens un bar ? Proposer mon bar');
       // Le bloc est sur la feuille. « Pas encore de bar » : une fois dans la scène au plus, une fois dans le bloc, jamais sur une ligne.

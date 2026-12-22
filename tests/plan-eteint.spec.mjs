@@ -18,7 +18,7 @@ const SCENARIO = path.join(racine, 'tests', 'donnees', 'scenario.json');
 const VENDREDI = Date.parse('2026-10-23T08:00:00Z');
 const fabriquer = (contenu) => construireEnMemoire({ source: `scenario:${SCENARIO}`, maintenant: VENDREDI, racine, contenu });
 const css = readFileSync(path.join(racine, 'match.css'), 'utf8');
-const PHRASE = 'Il s’allume quand un bar annonce ce match. Allume le tien.';
+const PHRASE = 'Paris s’allume quand un bar annonce ce match. Tu tiens un bar ? Allume le tien.';
 const NOMS = ['1er', ...Array.from({ length: 19 }, (_, i) => `${i + 2}e`)];
 
 const luminance = ([r, g, b]) => { const [x, y, z] = [r, g, b].map((v) => v / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * x + 0.7152 * y + 0.0722 * z; };

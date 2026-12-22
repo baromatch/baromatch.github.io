@@ -1,7 +1,8 @@
 /* Baromatch — les affiches à imprimer (generateur/affiche.mjs, feuille-du-patron.mjs) : celle de la semaine, celle
-   de chaque bar, la feuille du patron. À l’écran, le jour et la feuille blanche ; imprimée, la feuille seule, encre
-   noire, une touche d’ambre (le verre). Seules les lignes cochées s’impriment, toutes si rien n’est coché (ou sans
-   :has()). Sans @page size (il bloquerait A4 / A3) : A3 agrandit tout (--echelle). Aucun script, aucune animation. */
+   de chaque bar, la feuille du patron. À l’écran, la feuille blanche, posée sur la table (affiche-table.css) ;
+   imprimée, la feuille seule, encre noire, une touche d’ambre (le verre). Seules les lignes cochées s’impriment,
+   toutes si rien n’est coché (ou sans :has()). Sans @page size (il bloquerait A4 / A3) : A3 agrandit tout (--echelle).
+   Aucun script, aucune animation. */
 
 /* ---------- Le choix du papier ---------- */
 
@@ -187,7 +188,7 @@ label.affiche-ligne__texte { cursor: pointer; }
   :root { color-scheme: light; }
   html, body, .jour body { background: #FFFFFF; color: #000000; }
   /* Seulement la feuille : ni l’en-tête du site, ni son pied, ni le mode d’emploi, ni les cases. */
-  body > :not(main), main > :not(.affiche-zone), .affiche-zone > :not(.affiche), .affiche-case, .affiche-stylo { display: none !important; }
+  body > :not(main), main > :not(.affiche-zone), .affiche-zone > :not(.affiche, .affiche-page), .affiche-case, .affiche-stylo { display: none !important; }
   main.page { max-width: none; margin: 0; padding: 0; }
   .affiche-zone { margin: 0; }
   /* La feuille remplit la page, en A4 comme en A3 (marges comprises) : le pied et son QR code tombent en bas. */
@@ -263,7 +264,8 @@ label.affiche-ligne__texte { cursor: pointer; }
 }
 
 /* ---------- La feuille à laisser au patron (/matchs/affiche/pour-le-patron/) ----------
-   Le même papier ; sa copie (la seconde feuille de l’A4) ne se montre jamais à l’écran. */
+   Au téléphone, une feuille qui se lit. Sa copie (la seconde feuille de l’A4) et la page qui les porte toutes les deux
+   (.affiche-page) sont posées sur la table par affiche-table.css. */
 
 .affiche--copie { display: none; }
 .affiche-patron__surtitre { margin: 0 0 10px; font-size: 0.9375rem; font-weight: 750; letter-spacing: 0.06em; text-transform: uppercase; }
@@ -278,35 +280,47 @@ label.affiche-ligne__texte { cursor: pointer; }
 .affiche-laissee { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; max-width: 22rem; margin: 0 0 16px; font-weight: 650; }
 .affiche-laissee__trait { flex: 1; min-width: 6rem; height: 1.5em; border-bottom: 1px solid var(--encre-douce); }
 .affiche--patron .affiche-qr__code { width: 144px; height: 144px; }
+/* La coupe, en pointillé, à mi-chemin des deux feuilles (--coupe : la moitié de l’écart) ; jamais seule au bas d’une page. */
+.regarder:has(#patron-a4:checked) .affiche--patron:not(.affiche--copie) { position: relative; }
+.regarder:has(#patron-a4:checked) .affiche--patron:not(.affiche--copie)::after { content: ""; position: absolute; right: 0; bottom: calc(-1 * var(--coupe)); left: 0; border-top: 0.3mm dashed var(--encre); }
 
+/* La feuille telle qu’elle sort de l’imprimante : une seule fois ses règles, pour le papier et pour la table, dès que la
+   page y tient. --mm et --pt, le millimètre et le point : ceux du papier ; à l’écran, un point fait un douzième de rem (le
+   même, au texte ordinaire), et la feuille grandit avec le texte. */
+@media print { .affiche--patron { --mm: 1mm; --pt: 1pt; } }
+@media screen { .affiche-page { --pt: calc(1rem / 12); --mm: calc(var(--pt) * 2.834646); } }
+@media print, screen and (min-width: 720px) {
+  .affiche--patron { --coupe: calc(7 * var(--mm)); flex-direction: column; min-height: calc(127 * var(--mm)); }
+  .affiche--patron:not(.affiche--copie), .regarder:has(#patron-a4:checked) .affiche--copie { display: flex; }
+  .affiche--copie { margin-top: calc(2 * var(--coupe)); }
+  .regarder:has(#patron-a5:checked) .affiche--patron { min-height: calc(184 * var(--mm)); }
+
+  .affiche--patron .affiche-tete { padding-bottom: calc(2.5 * var(--mm)); border-bottom-width: calc(0.8 * var(--mm)); }
+  .affiche-patron__surtitre { margin-bottom: calc(1.5 * var(--mm)); font-size: calc(10 * var(--pt)); }
+  .affiche--patron .affiche-titre { font-size: calc(32 * var(--pt)); }
+  .affiche-patron__lignes li { padding: calc(1.4 * var(--mm)) 0; border-bottom-width: calc(0.2 * var(--mm)); font-size: calc(12.5 * var(--pt)); line-height: 1.25; }
+  .affiche-patron__etat { margin-top: calc(2.5 * var(--mm)); font-size: calc(10 * var(--pt)); line-height: 1.35; }
+  .affiche--patron .affiche-pied { gap: calc(6 * var(--mm)); margin-top: auto; padding-top: calc(3 * var(--mm)); border-top-width: calc(0.8 * var(--mm)); }
+  /* Des largeurs du papier, pas du texte de l’écran : au texte agrandi, le code de l’A5 s’imprimait à 32 mm au lieu de 42. */
+  .affiche--patron .affiche-pied__texte { flex-basis: calc(55 * var(--mm)); }
+  .affiche--patron .affiche-appel { font-size: calc(16 * var(--pt)); }
+  .affiche--patron .affiche-appel__suite { margin: calc(0.5 * var(--mm)) 0 calc(3 * var(--mm)); font-size: calc(11 * var(--pt)); }
+  .affiche-laissee { gap: calc(2 * var(--mm)); max-width: calc(90 * var(--mm)); margin-bottom: calc(3 * var(--mm)); font-size: calc(11 * var(--pt)); }
+  .affiche-laissee__trait { min-width: calc(25 * var(--mm)); height: calc(7 * var(--mm)); border-bottom-color: var(--encre); }
+  .affiche--patron .affiche-prepare { gap: calc(2.5 * var(--mm)); font-size: calc(8.5 * var(--pt)); }
+  .affiche--patron .affiche-verre { width: calc(6.5 * var(--mm)); height: calc(6.5 * var(--mm)); }
+  /* 36 mm marge comprise : le code lui-même (33 modules sur 41) fait près de 3 cm. */
+  .affiche--patron .affiche-qr__code { width: calc(36 * var(--mm)); height: calc(36 * var(--mm)); }
+  .affiche--patron .affiche-qr__adresse { margin-top: calc(1 * var(--mm)); font-size: calc(9 * var(--pt)); }
+  /* L’A5 : plus étroite que la moitié d’une A4, plus haute ; un code plus grand. */
+  .regarder:has(#patron-a5:checked) .affiche--patron .affiche-titre { font-size: calc(36 * var(--pt)); }
+  .regarder:has(#patron-a5:checked) .affiche-patron__lignes li { padding: calc(2 * var(--mm)) 0; font-size: calc(13.5 * var(--pt)); }
+  .regarder:has(#patron-a5:checked) .affiche-patron__etat { margin-top: calc(3 * var(--mm)); font-size: calc(10.5 * var(--pt)); }
+  .regarder:has(#patron-a5:checked) .affiche--patron .affiche-qr__code { width: calc(42 * var(--mm)); height: calc(42 * var(--mm)); }
+}
 /* Imprimée en A4 : la feuille et sa copie, 127 mm chacune, 14 mm entre elles, la coupe au milieu (268 mm sur 273). Une
    page plus courte : la copie passe entière à la suivante. A5 : la feuille seule. Sans :has() : une feuille, en haut. */
 @media print {
-  .affiche--patron { min-height: 0; height: 127mm; break-inside: avoid; }
-  .regarder:has(#patron-a4:checked) .affiche--copie { display: flex; margin-top: 14mm; }
-  /* La coupe, 7 mm sous la première feuille (jamais seule au bas d’une page). */
-  .regarder:has(#patron-a4:checked) .affiche--patron:not(.affiche--copie) { position: relative; }
-  .regarder:has(#patron-a4:checked) .affiche--patron:not(.affiche--copie)::after { content: ""; position: absolute; right: 0; bottom: -7mm; left: 0; border-top: 0.3mm dashed #000000; }
-  .regarder:has(#patron-a5:checked) .affiche--patron { height: auto; min-height: 184mm; }
-
-  .affiche--patron .affiche-tete { padding-bottom: 2.5mm; border-bottom-width: 0.8mm; }
-  .affiche-patron__surtitre { margin-bottom: 1.5mm; font-size: 10pt; }
-  .affiche--patron .affiche-titre { font-size: 32pt; }
-  .affiche-patron__lignes li { padding: 1.4mm 0; border-bottom-width: 0.2mm; font-size: 12.5pt; line-height: 1.25; }
-  .affiche-patron__etat { margin-top: 2.5mm; font-size: 10pt; line-height: 1.35; }
-  .affiche--patron .affiche-pied { gap: 6mm; margin-top: auto; padding-top: 3mm; border-top-width: 0.8mm; }
-  .affiche--patron .affiche-appel { font-size: 16pt; }
-  .affiche--patron .affiche-appel__suite { margin: 0.5mm 0 3mm; font-size: 11pt; }
-  .affiche-laissee { gap: 2mm; max-width: 90mm; margin-bottom: 3mm; font-size: 11pt; }
-  .affiche-laissee__trait { height: 7mm; border-bottom-color: #000000; }
-  .affiche--patron .affiche-prepare { font-size: 8.5pt; }
-  .affiche--patron .affiche-verre { width: 6.5mm; height: 6.5mm; }
-  /* 36 mm marge comprise : le code lui-même (33 modules sur 41) fait près de 3 cm. */
-  .affiche--patron .affiche-qr__code { width: 36mm; height: 36mm; }
-  .affiche--patron .affiche-qr__adresse { margin-top: 1mm; font-size: 9pt; }
-  /* L’A5 : plus étroite que la moitié d’une A4, plus haute ; un code plus grand. */
-  .regarder:has(#patron-a5:checked) .affiche--patron .affiche-titre { font-size: 36pt; }
-  .regarder:has(#patron-a5:checked) .affiche-patron__lignes li { padding: 2mm 0; font-size: 13.5pt; }
-  .regarder:has(#patron-a5:checked) .affiche-patron__etat { margin-top: 3mm; font-size: 10.5pt; }
-  .regarder:has(#patron-a5:checked) .affiche--patron .affiche-qr__code { width: 42mm; height: 42mm; }
+  .affiche--patron { height: 127mm; min-height: 0; break-inside: avoid; }
+  .regarder:has(#patron-a5:checked) .affiche--patron { height: auto; }
 }

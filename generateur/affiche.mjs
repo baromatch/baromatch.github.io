@@ -11,7 +11,8 @@
 //   avec lui (aucune affiche n’est écrite, l’état l’efface). Aucune offre : rien sur l’alcool.
 // - La feuille à laisser au patron d’un bar (/matchs/affiche/pour-le-patron/), fabriquée par feuille-du-patron.mjs :
 //   quatre lignes de la page des bars, où on en est, et un QR code vers son formulaire ; noindex. Ici, seulement son
-//   adresse, ses textes, quand elle est écrite, et le lien de l’affiche de la semaine qui y mène.
+//   adresse, ses textes, quand elle est écrite, le lien de l’affiche de la semaine qui y mène, et les pièces que les
+//   trois pages partagent : le haut de la table, le choix du papier, le mode d’emploi, la page elle-même.
 // - La story de l’affiche de la semaine (story.mjs) : la même programmation en image verticale de 1080 × 1920, pour
 //   Instagram, faite des mêmes matchs et téléchargeable sur la page de l’affiche (#story). Elle n’est écrite, et sa section
 //   n’est sur la page, qu’avec le rendu des images (comme l’image de partage) : sans lui, rien.
@@ -44,7 +45,7 @@ export const TEXTES_DES_AFFICHES = JSON.parse(readFileSync(path.join(DOSSIER_GEN
 // L’adresse du QR code de l’affiche ouverte : l’accueil, telle quelle (aucun paramètre de suivi).
 export const ADRESSE_DU_QR = adresseDe('/');
 export const FEUILLE_DE_STYLE = '/affiche.css';
-// À l’écran, les deux affiches à imprimer sont posées sur la table, sous la lampe (la feuille du patron garde son écran).
+// À l’écran, les trois feuilles à imprimer sont posées sur la table, sous la lampe : le papier est l’objet de la page.
 export const FEUILLE_DE_LA_TABLE = '/affiche-table.css';
 // Le bouton « Imprimer » ouvre la fenêtre d’impression (imprimer.js) ; sans script, il ne paraît pas et le mode d’emploi
 // dit comment imprimer.
@@ -125,18 +126,20 @@ ${blanc ? `      <p class="affiche-stylo" aria-hidden="true">${e(blanc)}</p>
     </figure>
   </div>`;
 
-// Le choix du papier : deux boutons radio, sans formulaire. L’A3 agrandit tout (affiche.css) ; le papier lui-même se
-// choisit dans la fenêtre d’impression.
-const choixDuFormat = () => {
-  const t = TEXTES_DES_AFFICHES.format;
-  return `<fieldset class="affiche-format">
-    <legend>${e(t.legende)}</legend>
-    <label class="affiche-format__choix"><input type="radio" name="affiche-format" id="affiche-a4" value="a4" checked> ${e(t.a4)}</label>
-    <label class="affiche-format__choix"><input type="radio" name="affiche-format" id="affiche-a3" value="a3"> ${e(t.a3)}</label>
+// Le choix du papier : deux boutons radio, sans formulaire, le premier coché. nom : celui des deux boutons ; papiers :
+// { a4: 'A4', a3: 'A3, textes plus grands' }, le papier et ses mots ; prefixe : devant l’identifiant de chacun
+// (« affiche-a4 »), que lit la feuille de style. L’A3 agrandit tout (affiche.css) ; le papier lui-même se choisit dans la
+// fenêtre d’impression.
+export const choixDuPapier = ({ nom, prefixe, legende, papiers }) => `<fieldset class="affiche-format">
+    <legend>${e(legende)}</legend>
+${Object.entries(papiers).map(([papier, mots], i) => `    <label class="affiche-format__choix"><input type="radio" name="${nom}" id="${prefixe}-${papier}" value="${papier}"${i ? '' : ' checked'}> ${e(mots)}</label>`).join('\n')}
   </fieldset>`;
+const choixDuFormat = () => {
+  const { legende, a4, a3 } = TEXTES_DES_AFFICHES.format;
+  return choixDuPapier({ nom: 'affiche-format', prefixe: 'affiche', legende, papiers: { a4, a3 } });
 };
 
-const modeDEmploi = (chapeau, etapes, notes) => `<section class="chap chap--ouvre regarder-section affiche-mode" aria-labelledby="titre-mode">
+export const modeDEmploi = (chapeau, etapes, notes) => `<section class="chap chap--ouvre regarder-section affiche-mode" aria-labelledby="titre-mode">
   <h2 id="titre-mode">${e(TEXTES_DES_AFFICHES.ouverte.modeTitre)}</h2>
   <p class="chap__intro">${e(chapeau)}</p>
   <ol class="regarder-etapes">
@@ -147,18 +150,20 @@ ${notes.map((note) => `  <p class="regarder-note">${e(note)}</p>`).join('\n')}
 
 // Le haut de la table : le titre, une ligne, le seul bouton ambre (« Imprimer ») et le choix du papier. Rien de tout cela
 // ne s’imprime (affiche.css masque tout sauf la feuille).
-const hautDeLaTable = ({ surtitre = '', titre, mot }) => `<header class="regarder-tete atelier__tete">
+export const hautDeLaTable = ({ surtitre = '', titre, mot, imprimer = TEXTES_DES_AFFICHES.imprimer, papier = choixDuFormat() }) => `<header class="regarder-tete atelier__tete">
 ${surtitre ? `  <p class="regarder-surtitre">${e(surtitre)}</p>\n` : ''}  <h1 class="regarder-titre">${e(titre)}</h1>
   <p class="atelier__mot">${e(mot)}</p>
   <div class="atelier__gestes">
-  <button type="button" class="scene__bouton" data-imprimer>${e(TEXTES_DES_AFFICHES.imprimer)}</button>
-  ${choixDuFormat()}
+  <button type="button" class="scene__bouton" data-imprimer>${e(imprimer)}</button>
+  ${papier}
   </div>
 </header>`;
 
-const avecLaFeuille = (pageDeBase, { cadre, marque, avecPresse }) => ({
+// La page : la même pièce (« p-affiche »), les mêmes feuilles de style, le même script pour les trois. sorte : une classe de
+// plus, pour ce qu’une seule a à elle (« p-patron », affiche-table.css).
+export const avecLaFeuille = (pageDeBase, { cadre, marque, avecPresse, sorte = '' }) => ({
   ...pageDeBase,
-  contenu: page({ cadre, marque, avecPresse, ...pageDeBase, piece: 'affiche', feuilles: [FEUILLE_DE_STYLE, FEUILLE_DE_LA_TABLE], scripts: [SCRIPT_DE_L_IMPRESSION] }),
+  contenu: page({ cadre, marque, avecPresse, ...pageDeBase, piece: `affiche${sorte ? ` p-${sorte}` : ''}`, feuilles: [FEUILLE_DE_STYLE, FEUILLE_DE_LA_TABLE], scripts: [SCRIPT_DE_L_IMPRESSION] }),
 });
 
 // ---------- L’affiche de la semaine, pour tous les bars ----------

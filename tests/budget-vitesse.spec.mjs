@@ -292,6 +292,10 @@ const PAGES = [
   // programme.css, affiche-table.css) et portent leur bouton « Imprimer » (imprimer.js).
   { nom: 'affiche de la semaine', chemin: '/matchs/affiche/', genere: true, budget: { requetes: 12, transfere: 160, js: 4, css: 122, images: 12 } },
   { nom: 'affiche d’un bar', chemin: '/bar/le-zinc-des-amis-paris-11/affiche/', genere: true, budget: { requetes: 12, transfere: 160, js: 4, css: 122, images: 12 } },
+  // 22 décembre 2026, la feuille à laisser au patron les rejoint sur la table et prend sa ligne ici, au plus juste de la mesure :
+  // 11 requêtes, 149 Ko transférés, JS 0,4, CSS 115, images 4 (le bois et le grain du papier ; la page elle-même est du texte). Une
+  // requête de plus pour l’icône du site, que Chrome demande après « load » selon la machine.
+  { nom: 'feuille du patron', chemin: '/matchs/affiche/pour-le-patron/', genere: true, budget: { requetes: 12, transfere: 150, js: 1, css: 115, images: 5 } },
   // La vraie semaine (SEMAINE_REELLE) : la page la plus lourde de chaque sorte. 21 décembre 2026, mesuré (Ko transférés,
   // mesure d’audience arrêtée), avant → après la police rangée (R-6) et les insignes répétés dessinés une fois (R-1) :
   // la semaine 178,4 → 166,0, « Ce soir » 150,1 → 149,2, un match 150,7 → 149,7, la Ligue des champions 186,4 → 173,3,
@@ -369,6 +373,8 @@ const somme = (ressources, type) => ressources.filter((r) => !type || r.type ===
 
 const sites = [];
 test.beforeAll(async () => {
+  // Six sites à construire : plus que les 30 s d’un crochet ordinaire, sur une machine chargée (aucune mesure n’est encore prise).
+  test.setTimeout(180_000);
   for (const { marque } of MESURES) {
     const dossier = mkdtempSync(path.join(tmpdir(), 'budget-vitesse-'));
     sites.push({ dossier });

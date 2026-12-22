@@ -1,14 +1,15 @@
 {
-  "_lisezMoi": "Les textes de la feuille à laisser au patron d’un bar (/matchs/affiche/pour-le-patron/) : la page, la feuille à imprimer, et le lien de l’affiche de la semaine qui y mène. Garde les clés et les mots entre accolades ({jour}, {contact}) : le générateur y met les vraies valeurs. Tutoiement, présent, phrases courtes, aucun point d’exclamation. Rien sur l’alcool. La feuille ne dit que ce que la page des bars (pour-les-bars.html) et « Comment on choisit les bars » disent déjà : n’y ajoute aucune promesse. La ligne « Où on en est » suit l’état de l’appli (marque.json, « appli.ouverte ») : « fermee » tant qu’elle n’est pas ouverte. Le jour où elle ouvre, écris la phrase de « ouverte » : vide, la feuille n’est plus écrite (ni le lien qui y mène), et le journal le dit.",
+  "_lisezMoi": "Les textes de la feuille à laisser au patron d’un bar (/matchs/affiche/pour-le-patron/) : la page, la feuille à imprimer, et le lien de l’affiche de la semaine qui y mène. Garde les clés et les mots entre accolades ({jour}, {contact}) : le générateur y met les vraies valeurs. Tutoiement, présent, phrases courtes, aucun point d’exclamation. Rien sur l’alcool. La feuille ne dit que ce que la page des bars (pour-les-bars.html) et « Comment on choisit les bars » disent déjà : n’y ajoute aucune promesse. De même pour « avant » (ce qui aide celui qui la laisse) : la petite ligne est déjà dite par la page où mène la grande. Le titre a deux espaces insécables : « à laisser » et « au patron » ne se coupent pas. La ligne « Où on en est » suit l’état de l’appli (marque.json, « appli.ouverte ») : « fermee » tant qu’elle n’est pas ouverte. Le jour où elle ouvre, écris la phrase de « ouverte » : vide, la feuille n’est plus écrite (ni le lien qui y mène), et le journal le dit.",
   "fil": "La feuille du patron",
   "titrePage": "Feuille à laisser au patron d’un bar",
   "description": "Une feuille à imprimer pour le patron d’un bar qui te dit « plus tard » : ce que Baromatch fait pour son bar, où on en est, et un QR code.",
-  "titre": "La feuille à laisser au patron",
-  "chapeau": "Un patron te dit « plus tard » ? Laisse-lui cette feuille : ce que Baromatch fait pour son bar, où on en est, et un QR code pour proposer son bar.",
-  "modeTitre": "Comment faire",
+  "titre": "La feuille à laisser au patron",
+  "mot": "Un patron te dit « plus tard » ? Laisse-lui cette feuille.",
+  "imprimer": "Imprimer la feuille",
+  "chapeau": "La feuille dit au patron ce que Baromatch fait pour son bar, où on en est, et comment le proposer.",
   "etapes": [
     "Choisis ton papier ici, puis le même dans la fenêtre d’impression : A4, avec deux feuilles à couper au milieu, ou A5.",
-    "Imprime avec le menu de ton navigateur : Imprimer (Ctrl + P, ou Cmd + P sur Mac). Sur téléphone : Partager, puis Imprimer.",
+    "Imprime : le bouton en haut de la page, ou le menu de ton navigateur (Ctrl + P, ou Cmd + P sur Mac). Sur téléphone : Partager, puis Imprimer.",
     "Au stylo, écris ton prénom après « Laissée par », puis laisse la feuille au patron."
   ],
   "marges": "Garde les marges par défaut dans la fenêtre d’impression : les deux feuilles tiennent sur une page A4.",
@@ -18,6 +19,26 @@
     "a5": "A5, une feuille"
   },
   "titreFeuille": "La feuille",
+  "avant": {
+    "titre": "Avant de la laisser",
+    "chapeau": "Ce que tu peux dire au patron, et quoi laisser avec la feuille.",
+    "formulaire": {
+      "petit": "Une personne lui répond sous 48 h",
+      "texte": "Le formulaire où mène le code"
+    },
+    "questions": {
+      "petit": "Le prix, l’appli, ce qu’il lui faut",
+      "texte": "Les questions des bars"
+    },
+    "choisir": {
+      "petit": "Aucun bar ne paie pour passer devant un autre",
+      "texte": "Comment on choisit les bars"
+    },
+    "affiche": {
+      "petit": "À laisser avec : gratuite, sans compte",
+      "texte": "L’affiche de la semaine"
+    }
+  },
   "lien": "Un patron veut en savoir plus ? La feuille à lui laisser",
   "feuille": {
     "surtitre": "Baromatch · pour les bars",

@@ -55,7 +55,7 @@ export const controlerLaPage = (p, { motsDesBars = [], mesure = mesureDuSite() }
   const robots = tous(html, /<meta name="robots" content="([^"]*)">/g);
   exiger(robots.length === 1 && (p.indexable ? !/noindex/.test(robots[0]) : robots[0] === 'noindex'), `robots « ${robots.join()} » pour une page ${p.indexable ? 'indexable' : 'non indexable'}`);
   exiger(tous(html, /<meta http-equiv="Content-Security-Policy" content="([^"]*)">/g).join() === politiqueDesPages(mesure), 'politique de sécurité');
-  const permis = [SCRIPT_DU_PARTAGE, ['ce-soir', 'bar'].includes(p.type) && SCRIPT_DES_PLACES, ['affiche', 'affiche-bar'].includes(p.type) && SCRIPT_DE_L_IMPRESSION, html.includes(LIGNE_DU_DECOMPTE_ECRITE) && SCRIPT_DU_DECOMPTE, baliseDeLaMesure(mesure)].filter(Boolean);
+  const permis = [SCRIPT_DU_PARTAGE, ['ce-soir', 'bar'].includes(p.type) && SCRIPT_DES_PLACES, ['affiche', 'affiche-bar', 'affiche-patron'].includes(p.type) && SCRIPT_DE_L_IMPRESSION, html.includes(LIGNE_DU_DECOMPTE_ECRITE) && SCRIPT_DU_DECOMPTE, baliseDeLaMesure(mesure)].filter(Boolean);
   exiger(html.includes(LIGNE_DU_DECOMPTE_ECRITE) === html.includes(SCRIPT_DU_DECOMPTE), 'la ligne du décompte et son script vont ensemble');
   exiger([...html.matchAll(/<script\b([^>]*)>/g)].every((m) => m[1] === ' type="application/ld+json"' || permis.includes(`<script${m[1]}></script>`)), 'un script autre que les données structurées, le partage, les places, le décompte ou la mesure d’audience');
   const balises = html.split('<script src="/mesure.js"').length - 1;

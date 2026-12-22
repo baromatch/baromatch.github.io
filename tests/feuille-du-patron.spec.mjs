@@ -5,8 +5,13 @@
 // (marque.json), et un QR code vers le formulaire de la page des bars, sans paramètre de suivi (comparé à la matrice de
 // l’encodeur, puis lu par jsQR sur la matrice et sur la capture de la page). Rien sur l’alcool, aucun « ! ».
 // À l’impression : seulement la feuille, papier blanc, encre noire ; en A4, deux feuilles l’une au-dessus de l’autre
-// (une seule page) ; en A5, une seule. Le scénario inventé (tests/donnees/scenario.json), lu à l’heure du vendredi
-// 23 octobre 2026, 10 h à Paris.
+// (une seule page) ; en A5, une seule.
+// À l’écran, depuis le 22 décembre 2026 : la table sous la lampe, comme l’affiche de la semaine (les mêmes pièces) ; un
+// bouton ambre, « Imprimer la feuille » (absent sans script), et la page qui sort de l’imprimante posée sur le bois : en A4,
+// deux feuilles et leur coupe ; en A5, une seule. À l’ordinateur, à ses vraies proportions, et chaque ligne où l’imprimante
+// la met (mesuré ici, élément par élément). Puis le programme : « Comment faire », et ce qui aide celui qui la laisse, chaque
+// ligne déjà dite par la page où elle mène (vérifié ici aussi).
+// Le scénario inventé (tests/donnees/scenario.json), lu à l’heure du vendredi 23 octobre 2026, 10 h à Paris.
 import { test, expect } from '@playwright/test';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
@@ -100,7 +105,7 @@ const texteDuDepot = (fichier) => readFileSync(path.join(racine, fichier), 'utf8
 
 // ---------- Dans le générateur ----------
 
-test('la feuille : dans la liste blanche, noindex, hors du plan du site, contrôlée, sans script ni formulaire', async () => {
+test('la feuille : dans la liste blanche, noindex, hors du plan du site, contrôlée, sans formulaire, avec les pièces de l’affiche de la semaine et le seul script de son bouton', async () => {
   expect(qr, 'l’encodeur des QR codes (cd generateur/images && npm ci)').toBeTruthy();
   const site = await enMemoire({ avec: sansBarPublie });
   const p = pageDe(site, FEUILLE);
@@ -110,14 +115,32 @@ test('la feuille : dans la liste blanche, noindex, hors du plan du site, contrô
   expect(p).toMatchObject({ type: 'affiche-patron', cle: 'pour-le-patron', indexable: false, barsNommes: [] });
   expect(p.contenu).toContain('<meta name="robots" content="noindex">');
   expect(p.contenu).toContain('<title>Feuille à laisser au patron d’un bar</title>');
-  expect(p.contenu).toContain('<h1 class="regarder-titre">La feuille à laisser au patron</h1>');
-  expect(p.contenu).toContain('<link rel="stylesheet" href="/affiche.css">');
-  // Le fil : l’accueil, la semaine, l’affiche de la semaine, puis la feuille.
+  // Le titre ne se coupe ni après « à », ni après « au ».
+  expect(p.contenu.match(/<h1[\s>]/g)).toHaveLength(1);
+  expect(p.contenu).toContain('<h1 class="regarder-titre">La feuille à\u00a0laisser au\u00a0patron</h1>');
+  // La même maison que l’affiche de la semaine : la même pièce, les mêmes feuilles de style dans le même ordre, le même haut de
+  // table (le titre, une ligne, un bouton, le choix du papier) ; « p-patron » pour ce qu’elle seule a. Aucun style dans la page.
+  const feuillesDeStyle = (html) => [...html.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map((m) => m[1]);
+  const soeur = pageDe(site, OUVERTE).contenu;
+  expect(feuillesDeStyle(p.contenu)).toEqual(['/styles.css', '/carton.css', '/programme.css', '/affiche.css', '/affiche-table.css']);
+  expect(feuillesDeStyle(soeur)).toEqual(feuillesDeStyle(p.contenu));
+  expect(p.contenu).toContain('<body class="carton p-affiche p-patron">');
+  expect(soeur).toContain('<body class="carton p-affiche">');
+  expect(p.contenu).not.toMatch(/\sstyle=|<style\b/i);
+  const hautDeTable = (html) => html.match(/<header class="regarder-tete atelier__tete">[\s\S]*?<\/header>/)[0];
+  const charpente = (html) => [...hautDeTable(html).matchAll(/<(\/?[a-z0-9]+)(?: class="([^"]*)")?/g)].map((m) => `${m[1]}${m[2] ? `.${m[2]}` : ''}`);
+  expect(charpente(p.contenu)).toEqual(charpente(soeur));
+  // Un seul bouton : « Imprimer la feuille ».
+  expect(p.contenu.split('<main')[1].match(/<button\b[^>]*>[^<]*<\/button>/g)).toEqual(['<button type="button" class="scene__bouton" data-imprimer>Imprimer la feuille</button>']);
+  // Le fil, en tête du programme : l’accueil, la semaine, l’affiche de la semaine, puis la feuille.
+  expect(p.contenu).toMatch(/<div class="feuille feuille--double">\n<div class="feuille__tete">\n<nav class="regarder-fil" aria-label="Fil d’Ariane">/);
   expect(p.contenu).toContain(`<li><a href="${OUVERTE}">L’affiche de la semaine</a></li>
     <li aria-current="page">La feuille du patron</li>`);
-  // Aucun script (seulement /mesure.js quand marque.json active la mesure d’audience, et les données structurées) ;
-  // aucun formulaire ni champ de texte : seulement le choix du papier.
+  // Un seul script, celui du bouton (/imprimer.js, relu dans affiche.spec.mjs : il ouvre la fenêtre d’impression, et rien
+  // d’autre), avec /mesure.js quand marque.json active la mesure d’audience, et les données structurées ; aucun formulaire ni
+  // champ de texte : seulement le choix du papier.
   expect([...p.contenu.matchAll(/<script\b([^>]*)>/g)].map((m) => m[1])).toEqual([
+    ' src="/imprimer.js" defer',
     ...(mesureDuSite().active ? [baliseDeLaMesure(mesureDuSite()).replace(/^<script|><\/script>$/g, '')] : []), ' type="application/ld+json"',
   ]);
   expect(p.contenu).not.toMatch(/<form\b|<textarea\b|<select\b|contenteditable/i);
@@ -199,6 +222,48 @@ test('le texte de la feuille : le titre, les quatre lignes, où on en est et le 
     [OU_EN_EST, 'pour-les-bars.html', ['Baromatch cherche ses premiers bars à Paris.', 'tourne déjà en test sur iPhone et Android', 'bientôt sur les stores', 'les fans ne réservent pas encore']],
   ];
   for (const [phrase, page, dejaDit] of SOURCES) for (const morceau of dejaDit) expect(publie[page], `${phrase} ← ${page}`).toContain(morceau.toLowerCase());
+});
+
+test('« Comment faire » et « Avant de la laisser » : trois étapes et leur note ; puis chaque ligne est déjà dite par la page où elle mène', async () => {
+  const site = await enMemoire();
+  const { contenu: html } = pageDe(site, FEUILLE);
+  const propre = (texte) => texte.replace(/<[^>]+>/g, ' ').replace(/[\s\u00a0]+/g, ' ').trim();
+  const chapitre = (id) => html.match(new RegExp(`<section class="chap[^"]*" aria-labelledby="${id}">[\\s\\S]*?</section>`))[0];
+
+  // À gauche : ce que la feuille dit (chaque morceau est sur elle), les trois étapes, la note sur les marges.
+  const mode = chapitre('titre-mode');
+  expect(propre(mode.match(/<h2[^>]*>([\s\S]*?)<\/h2>/)[1])).toBe('Comment faire');
+  expect(propre(mode.match(/<p class="chap__intro">([\s\S]*?)<\/p>/)[1])).toBe('La feuille dit au patron ce que Baromatch fait pour son bar, où on en est, et comment le proposer.');
+  for (const morceau of [...LIGNES, 'Où on en est', 'Propose ton bar']) expect(propre(laFeuille(html)), morceau).toContain(propre(morceau));
+  expect([...mode.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => propre(m[1]))).toEqual([
+    'Choisis ton papier ici, puis le même dans la fenêtre d’impression : A4, avec deux feuilles à couper au milieu, ou A5.',
+    'Imprime : le bouton en haut de la page, ou le menu de ton navigateur (Ctrl + P, ou Cmd + P sur Mac). Sur téléphone : Partager, puis Imprimer.',
+    'Au stylo, écris ton prénom après « Laissée par », puis laisse la feuille au patron.',
+  ]);
+  expect(propre(mode.match(/<p class="regarder-note">([\s\S]*?)<\/p>/)[1])).toBe('Garde les marges par défaut dans la fenêtre d’impression : les deux feuilles tiennent sur une page A4.');
+
+  // À droite : ce qu’il peut dire au patron, et quoi laisser avec ; chaque petite ligne est un fait, la grande y mène.
+  const avant = chapitre('titre-avant');
+  expect(propre(avant.match(/<h2[^>]*>([\s\S]*?)<\/h2>/)[1])).toBe('Avant de la laisser');
+  expect(propre(avant.match(/<p class="chap__intro">([\s\S]*?)<\/p>/)[1])).toBe('Ce que tu peux dire au patron, et quoi laisser avec la feuille.');
+  // [l’adresse, la petite ligne, la grande, ce que la page où elle mène dit déjà]. Une de ces pages change : relire la ligne
+  // (generateur/contenu/feuille-du-patron.json, « avant »), puis ce test.
+  const LIGNES_D_AVANT = [
+    ['/pour-les-bars.html#proposer', 'Une personne lui répond sous 48 h', 'Le formulaire où mène le code', ['une personne lit chaque demande et te répond sous 48 h']],
+    ['/pour-les-bars.html#titre-questions', 'Le prix, l’appli, ce qu’il lui faut', 'Les questions des bars', ['Les questions des bars', 'Combien ça coûte ?', 'Mes clients doivent télécharger une appli ?', 'De quoi j’ai besoin ?']],
+    ['/comment-on-choisit-les-bars.html', 'Aucun bar ne paie pour passer devant un autre', 'Comment on choisit les bars', ['Comment on choisit les bars', 'Aucun bar ne paie pour passer devant un autre.']],
+    [OUVERTE, 'À laisser avec : gratuite, sans compte', 'L’affiche de la semaine', ['L’affiche des matchs de la semaine', 'Gratuite, sans compte : coche tes matchs, ou imprime-les tous.', 'Gratuite, même si ton bar n’est pas sur Baromatch.']],
+  ];
+  expect([...avant.matchAll(/<a href="([^"]+)"><small>([^<]*)<\/small> ([^<]*)<\/a>/g)].map((m) => [m[1], propre(m[2]), propre(m[3])])).toEqual(LIGNES_D_AVANT.map((l) => l.slice(0, 3)));
+  for (const [adresse, petite, , dejaDit] of LIGNES_D_AVANT) {
+    const [chemin, ancre] = adresse.split('#');
+    const source = chemin.endsWith('.html') ? readFileSync(path.join(racine, chemin.slice(1)), 'utf8') : pageDe(site, chemin).contenu;
+    const texte = propre(source.replace(/<(?:script|style)\b[\s\S]*?<\/(?:script|style)>/g, ' ').replace(/&nbsp;/g, ' ')).toLowerCase();
+    for (const morceau of dejaDit) expect(texte, `« ${petite} » ← ${chemin}`).toContain(morceau.toLowerCase());
+    if (ancre) expect(source, adresse).toContain(`id="${ancre}"`);
+  }
+  // Le premier lien est l’adresse même du QR code.
+  expect(`https://baromatch.fr${LIGNES_D_AVANT[0][0]}`).toBe(QR_ATTENDU);
 });
 
 test('les conditions des premiers bars sur la feuille ; aucune page générée ne dit plus « tarif à préciser »', async () => {
@@ -376,25 +441,340 @@ test.describe('dans le navigateur', () => {
     expect(await onglet.locator('.affiche--patron').first().evaluate((f) => getComputedStyle(f, '::after').borderTopStyle)).toBe('none');
   });
 
-  test('à l’écran : une seule feuille, sa copie cachée ; aucune violation d’axe à 360 et 1280 px, rien ne défile de côté', async ({ page: onglet }) => {
-    for (const largeur of [360, 1280]) {
-      await onglet.setViewportSize({ width: largeur, height: 800 });
-      await onglet.goto(`${serveur.adresse}${FEUILLE}`);
-      expect(await visibles(onglet, '.affiche--patron'), `${largeur} px`).toBe(1);
-      await expect(onglet.locator('.affiche--copie')).toBeHidden();
-      await expect(onglet.locator('.affiche--copie')).toHaveAttribute('aria-hidden', 'true');
-      // Ce qu’un lecteur d’écran lit de la feuille : son titre, une seule fois.
-      await expect(onglet.getByRole('heading', { name: TITRE })).toHaveCount(1);
-      expect(await violationsAxe(onglet), `${largeur} px`).toEqual([]);
-      expect(await onglet.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${largeur} px`).toBeLessThanOrEqual(0);
+  // La table et l’imprimante partagent leurs règles (affiche.css, « La feuille telle qu’elle sort de l’imprimante ») : ce que l’écran
+  // demande ne change jamais ce qui s’imprime. Les tailles du papier, en points, le QR code, en millimètres ; et le texte agrandi à
+  // l’écran, ou la fenêtre d’un téléphone, n’y déplacent rien (avant le 22 décembre 2026, au texte à 200 %, le code de l’A5
+  // s’imprimait à 32 mm au lieu de 42, et l’adresse passait sur deux lignes).
+  test('à l’impression, chaque taille du papier, au point près, en A4 et en A5 ; ni le texte agrandi ni un écran de téléphone n’y changent rien', async ({ page: onglet }) => {
+    const COMMUNES = { '.affiche-patron__surtitre': 10, '.affiche-appel': 16, '.affiche-appel__suite': 11, '.affiche-laissee': 11, '.affiche-prepare': 8.5, '.affiche-qr__adresse': 9 };
+    const PAPIERS = {
+      a4: { largeur: 186, code: 36, tailles: { ...COMMUNES, '.affiche-titre': 32, '.affiche-patron__lignes li': 12.5, '.affiche-patron__etat': 10 } },
+      a5: { largeur: 124, code: 42, tailles: { ...COMMUNES, '.affiche-titre': 36, '.affiche-patron__lignes li': 13.5, '.affiche-patron__etat': 10.5 } },
+    };
+    for (const [papier, { largeur, code, tailles }] of Object.entries(PAPIERS)) {
+      let reference = null;
+      for (const [texte, ecran] of [[100, 1440], [200, 1440], [100, 390], [200, 390]]) {
+        await onglet.emulateMedia({ media: 'screen' });
+        await onglet.setViewportSize({ width: ecran, height: 900 });
+        await onglet.goto(`${serveur.adresse}${FEUILLE}`);
+        await onglet.evaluate((p) => { document.documentElement.style.fontSize = `${p}%`; }, texte);
+        await onglet.locator(`#patron-${papier}`).check();
+        await onglet.setViewportSize({ width: Math.round(largeur * MM), height: 1000 });
+        await onglet.emulateMedia({ media: 'print' });
+        await onglet.evaluate(() => document.fonts.ready);
+        const cas = `${papier}, texte à ${texte} %, écran de ${ecran} px`;
+        const lues = await onglet.evaluate((selecteurs) => Object.fromEntries(selecteurs.map((q) => [q, Math.round(parseFloat(getComputedStyle(document.querySelector(`.affiche--patron ${q}`)).fontSize) * 0.75 * 100) / 100])), Object.keys(tailles));
+        expect(lues, cas).toEqual(tailles);
+        expect(await onglet.locator('.affiche-qr__code').first().evaluate((svg) => svg.getBoundingClientRect().width) / MM, cas).toBeCloseTo(code, 1);
+        // La page posée sur la table n’ajoute rien au papier : ni marge, ni fond, ni ombre, ni grain, ni pli.
+        expect(await onglet.evaluate(() => {
+          const [page, copie] = ['.affiche-page', '.affiche--copie'].map((q) => document.querySelector(q));
+          const st = getComputedStyle(page);
+          return [st.display, st.padding, st.margin, st.boxShadow, st.backgroundColor, ...['::before', '::after'].map((q) => getComputedStyle(page, q).content), getComputedStyle(copie, '::before').content];
+        }), cas).toEqual(['block', '0px', '0px', 'none', 'rgba(0, 0, 0, 0)', 'none', 'none', 'none']);
+        // Chaque élément et chaque ligne de texte, à la même place dans chaque cas.
+        const imprimee = await composition(onglet);
+        reference ??= imprimee;
+        expect(imprimee, cas).toEqual(reference);
+      }
     }
-    // Au téléphone, le choix du papier se touche sur 44 px.
-    const hauteurs = await onglet.locator('.affiche-format__choix').evaluateAll((el) => el.map((x) => Math.round(x.getBoundingClientRect().height)));
-    expect(hauteurs).toHaveLength(2);
-    expect(hauteurs.filter((h) => h < 44)).toEqual([]);
+    await onglet.emulateMedia({ media: 'screen' });
   });
 
-  test('aucun script hors de la mesure d’audience, aucune requête hors du site ; le lien de l’affiche de la semaine se touche sur 44 px et y mène', async ({ page: onglet }) => {
+  // ---------- Sur la table ----------
+
+  // La page qui sort de l’imprimante, posée sur le bois : sa boîte, ses feuilles visibles, leur coupe (en pointillé ; null s’il n’y en
+  // a pas), et le programme qui la suit. En pixels de la page entière.
+  const lireLaTable = (onglet) => onglet.evaluate(() => {
+    const boite = (e) => { const r = e.getBoundingClientRect(); return { gauche: r.left, droite: r.right, haut: r.top + window.scrollY, bas: r.bottom + window.scrollY, largeur: r.width, hauteur: r.height }; };
+    const feuilles = [...document.querySelectorAll('.affiche-page > .affiche--patron')].filter((f) => f.getClientRects().length);
+    const trait = getComputedStyle(feuilles[0], '::after');
+    return {
+      page: boite(document.querySelector('.affiche-page')), feuilles: feuilles.map(boite),
+      coupe: trait.content !== 'none' && trait.borderTopStyle === 'dashed' ? boite(feuilles[0]).bas - parseFloat(trait.bottom) : null,
+      programme: boite(document.querySelector('.feuille')), bois: boite(document.querySelector('.affiche-zone')),
+    };
+  });
+  const choisir = (onglet, papier) => onglet.locator(`#patron-${papier}`).check();
+  const ouvrir = async (onglet, [width, height], { papier = 'a4', texte = 100 } = {}) => {
+    await onglet.setViewportSize({ width, height });
+    await onglet.goto(`${serveur.adresse}${FEUILLE}`);
+    await onglet.evaluate((p) => { document.documentElement.style.fontSize = `${p}%`; }, texte);
+    await onglet.evaluate(() => document.fonts.ready);
+    if (papier !== 'a4') await choisir(onglet, papier);
+  };
+
+  test('le papier choisi est celui qu’on voit : en A4, deux feuilles et leur coupe ; en A5, une seule, plus petite ; aucune violation d’axe, rien ne défile de côté', async ({ page: onglet }) => {
+    test.setTimeout(90_000);
+    for (const largeur of [360, 768, 1280]) {
+      await ouvrir(onglet, [largeur, 800]);
+      await expect(onglet.locator('#patron-a4')).toBeChecked();
+      const vues = {};
+      for (const papier of ['a4', 'a5', 'a4']) {
+        await choisir(onglet, papier);
+        const cas = `${largeur} px, ${papier}`;
+        const table = await lireLaTable(onglet);
+        vues[papier] = table;
+        expect(table.feuilles.length, cas).toBe(papier === 'a4' ? 2 : 1);
+        if (papier === 'a4') {
+          // La coupe, à mi-chemin des deux feuilles, dans la page.
+          const [haut, bas] = table.feuilles;
+          expect(Math.abs(table.coupe - (haut.bas + bas.haut) / 2), cas).toBeLessThanOrEqual(1);
+          await expect(onglet.locator('.affiche--copie .affiche-titre'), cas).toBeVisible();
+        } else {
+          expect(table.coupe, cas).toBeNull();
+          await expect(onglet.locator('.affiche--copie'), cas).toBeHidden();
+        }
+        // La copie se tait : un lecteur d’écran lit la feuille une seule fois.
+        await expect(onglet.locator('.affiche--copie')).toHaveAttribute('aria-hidden', 'true');
+        await expect(onglet.getByRole('heading', { name: TITRE }), cas).toHaveCount(1);
+        expect(await violationsAxe(onglet), cas).toEqual([]);
+        expect(await onglet.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), cas).toBeLessThanOrEqual(0);
+      }
+      // L’A5 est plus étroite que l’A4 : ça se voit dès le haut de la page, sans défiler.
+      expect(vues.a5.page.largeur, `${largeur} px`).toBeLessThan(vues.a4.page.largeur * 0.9);
+      expect(vues.a5.page.haut, `${largeur} px`).toBeCloseTo(vues.a4.page.haut, 0);
+      // Le choix du papier se touche sur 44 px ; chaque papier y est dessiné en petit : l’A4, sa coupe ; l’A5, deux fois plus petite.
+      const choix = await onglet.locator('.affiche-format__choix').evaluateAll((el) => el.map((x) => { const st = getComputedStyle(x, '::before'); return { hauteur: x.getBoundingClientRect().height, dessin: [parseFloat(st.width), parseFloat(st.height)] }; }));
+      expect(choix).toHaveLength(2);
+      expect(choix.filter((c) => c.hauteur < 44)).toEqual([]);
+      const [a4, a5] = choix.map((c) => c.dessin);
+      expect(Math.abs(a4[1] / a4[0] - Math.SQRT2), `${largeur} px`).toBeLessThan(0.05);
+      expect(Math.abs(a5[1] / a5[0] - Math.SQRT2), `${largeur} px`).toBeLessThan(0.05);
+      expect(Math.abs((a4[0] * a4[1]) / (a5[0] * a5[1]) - 2), `${largeur} px`).toBeLessThan(0.05);
+    }
+  });
+
+  // Ce que chaque feuille montre, élément par élément : son nom, sa place par rapport au coin de la première feuille ; et chaque ligne
+  // de texte, telle qu’elle est coupée.
+  const composition = (onglet) => onglet.evaluate(() => {
+    const feuilles = [...document.querySelectorAll('.affiche--patron')].filter((f) => f.getClientRects().length);
+    const coin = feuilles[0].getBoundingClientRect();
+    return feuilles.flatMap((feuille, i) => [...feuille.querySelectorAll('*:not(svg *)')].map((e) => {
+      const r = e.getBoundingClientRect();
+      const lignes = [];
+      for (const n of e.childNodes) {
+        if (n.nodeType !== 3) continue;
+        let haut = null;
+        for (const mot of n.data.matchAll(/\S+/g)) {
+          const plage = document.createRange();
+          plage.setStart(n, mot.index);
+          plage.setEnd(n, mot.index + mot[0].length);
+          const y = Math.round(plage.getBoundingClientRect().top);
+          if (haut === null || Math.abs(y - haut) > 3) lignes.push(mot[0]); else lignes[lignes.length - 1] += ` ${mot[0]}`;
+          haut = y;
+        }
+      }
+      return { nom: `${i} ${e.tagName.toLowerCase()}.${String(e.className.baseVal ?? e.className).split(' ')[0]}`, place: [r.left - coin.left, r.top - coin.top, r.width, r.height], lignes };
+    }));
+  });
+
+  test('à l’ordinateur, la page sur la table est celle qui sort de l’imprimante : ses proportions, sa coupe, et chaque élément, chaque ligne de texte à la même place', async ({ page: onglet }) => {
+    for (const [papier, [l, h], imprimable] of [['a4', [210, 297], 186], ['a5', [148, 210], 124]]) {
+      await ouvrir(onglet, [1440, 900], { papier });
+      const table = await lireLaTable(onglet);
+      // 210 × 297 mm, ou 148 × 210 : la vraie forme, à la vraie échelle du papier (96 points par pouce, comme à l’impression).
+      expect(table.page.largeur / MM, papier).toBeCloseTo(l, 0);
+      expect(table.page.hauteur / MM, papier).toBeCloseTo(h, 0);
+      // Les marges de 12 mm de @page ; la coupe là où l’imprimante la dessine : 12 mm de marge, 127 de feuille, 7 jusqu’à elle.
+      expect((table.feuilles[0].gauche - table.page.gauche) / MM, papier).toBeCloseTo(12, 0);
+      expect((table.feuilles[0].haut - table.page.haut) / MM, papier).toBeCloseTo(12, 0);
+      if (papier === 'a4') expect((table.coupe - table.page.haut) / MM).toBeCloseTo(12 + 127 + 7, 0);
+      const surLaTable = await composition(onglet);
+      await onglet.setViewportSize({ width: Math.round(imprimable * MM), height: 1000 });
+      await onglet.emulateMedia({ media: 'print' });
+      const imprimee = await composition(onglet);
+      await onglet.emulateMedia({ media: 'screen' });
+      expect(surLaTable.length, papier).toBeGreaterThan(papier === 'a4' ? 40 : 20);
+      expect(surLaTable.map((e) => [e.nom, ...e.lignes]), papier).toEqual(imprimee.map((e) => [e.nom, ...e.lignes]));
+      const ecarts = surLaTable.flatMap((e, i) => (e.place.some((v, k) => Math.abs(v - imprimee[i].place[k]) > 0.75) ? [`${e.nom} : ${e.place.map((v) => v.toFixed(1))} sur la table, ${imprimee[i].place.map((v) => v.toFixed(1))} imprimé`] : []));
+      expect(ecarts, papier).toEqual([]);
+    }
+  });
+
+  // Le premier écran : le titre, le bouton entier, le choix du papier et le haut de la page, dans cet ordre, sans rien qui se
+  // recouvre ; à l’ordinateur, la première feuille entière, sa coupe et le titre de la seconde, sans défiler ; l’A5, tout entière.
+  test('au premier écran, le titre, le bouton entier et le haut de la page : 390 × 664, 375 × 667, 1280 × 720 et 1440 × 900', async ({ page: onglet }) => {
+    const lire = () => onglet.evaluate(() => {
+      const boite = (q) => { const r = document.querySelector(q).getBoundingClientRect(); return { gauche: r.left, droite: r.right, haut: r.top, bas: r.bottom }; };
+      return { h1: boite('h1'), mot: boite('.atelier__mot'), bouton: boite('.scene__bouton'), choix: boite('.affiche-format'), page: boite('.affiche-page'), titre: boite('.affiche--patron .affiche-titre'), copie: boite('.affiche--copie .affiche-titre'), entete: boite('.entete').bas, ecran: [innerWidth, innerHeight] };
+    });
+    for (const [taille, minimum] of [[[390, 664], 150], [[375, 667], 150], [[1280, 720], 500], [[1440, 900], 700]]) {
+      await ouvrir(onglet, taille);
+      const v = await lire();
+      const cas = taille.join(' × ');
+      const entier = (b) => b.haut >= 0 && b.bas <= v.ecran[1] && b.gauche >= 0 && b.droite <= v.ecran[0];
+      for (const nom of ['h1', 'mot', 'bouton', 'choix']) expect(entier(v[nom]), `${cas} : ${nom} entier`).toBe(true);
+      expect(v.h1.haut, cas).toBeGreaterThanOrEqual(v.entete);
+      expect(v.mot.haut, cas).toBeGreaterThanOrEqual(v.h1.bas);
+      expect(v.bouton.haut, cas).toBeGreaterThanOrEqual(v.mot.bas);
+      expect(v.choix.haut, cas).toBeGreaterThanOrEqual(v.bouton.bas);
+      // Le haut de la page se voit, avec le titre de la feuille entier.
+      expect(v.ecran[1] - v.page.haut, `${cas} : la page visible`).toBeGreaterThanOrEqual(minimum);
+      expect(entier(v.titre), `${cas} : le titre de la feuille`).toBe(true);
+      if (taille[0] < 720) expect(v.page.haut, cas).toBeGreaterThanOrEqual(v.choix.bas);
+      else {
+        // À l’ordinateur, côte à côte : la page à droite du titre et de ses gestes ; la coupe au premier écran.
+        for (const nom of ['h1', 'mot', 'bouton', 'choix']) expect(v[nom].droite, `${cas} : ${nom}`).toBeLessThan(v.page.gauche);
+        expect((await lireLaTable(onglet)).coupe, `${cas} : la coupe`).toBeLessThan(taille[1]);
+      }
+      if (taille[0] === 1440) {
+        expect(entier(v.copie), `${cas} : le titre de la seconde feuille`).toBe(true);
+        await choisir(onglet, 'a5');
+        expect(entier((await lire()).page), `${cas} : l’A5 entière`).toBe(true);
+      }
+    }
+  });
+
+  test('à l’ordinateur, le titre, le bouton et le choix du papier restent à l’écran pendant que la page défile', async ({ page: onglet }) => {
+    for (const taille of [[1280, 720], [1440, 900]]) {
+      await ouvrir(onglet, taille);
+      // Jusqu’à voir le bas de la page : le titre, au-dessus d’eux, est encore entier.
+      await onglet.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), (await lireLaTable(onglet)).page.bas - taille[1]);
+      for (const quoi of ['h1', '.scene__bouton', '#patron-a4', '#patron-a5']) await expect(onglet.locator(quoi), `${taille.join(' × ')} : ${quoi}`).toBeInViewport({ ratio: 1 });
+    }
+    // Et ils ne passent jamais sur le programme.
+    await onglet.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), (await lireLaTable(onglet)).programme.haut);
+    const { choix, haut } = await onglet.evaluate(() => ({ choix: document.querySelector('.affiche-format').getBoundingClientRect().bottom, haut: document.querySelector('.feuille').getBoundingClientRect().top }));
+    expect(choix).toBeLessThanOrEqual(haut);
+  });
+
+  // Au téléphone, la page ne tient pas à l’écran : la première feuille se lit en entier ; sous la coupe, le haut de la seconde, qui
+  // passe sous le programme (elle dit la même chose) ; en A5, toute la feuille, puis le bois.
+  test('au téléphone, en A4, la seconde feuille dépasse sous la coupe et passe sous le programme ; en A5, la feuille seule, posée sur le bois', async ({ page: onglet }) => {
+    for (const taille of [[320, 640], [390, 664]]) {
+      const cas = taille.join(' × ');
+      await ouvrir(onglet, taille);
+      const a4 = await lireLaTable(onglet);
+      const [haut, bas] = a4.feuilles;
+      expect(haut.bas, cas).toBeLessThan(a4.coupe);
+      // De la seconde feuille, la tête seule, tout entière au-dessus du programme ; et la page continue dessous.
+      expect(await onglet.locator('.affiche--copie > *').evaluateAll((l) => l.filter((e) => e.getClientRects().length).map((e) => e.className)), cas).toEqual(['affiche-tete']);
+      expect(bas.bas, cas).toBeLessThan(a4.programme.haut - 16);
+      expect(a4.page.bas, cas).toBeGreaterThan(a4.programme.haut + 60);
+      // Le programme est bien posé dessus.
+      await onglet.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), a4.programme.haut - 200);
+      expect(await onglet.evaluate(([x, y]) => Boolean(document.elementFromPoint(x, y).closest('.feuille')), [taille[0] / 2, 230]), cas).toBe(true);
+      expect(await onglet.evaluate(([x, y]) => Boolean(document.elementFromPoint(x, y).closest('.affiche-page')), [taille[0] / 2, 190]), cas).toBe(true);
+
+      await choisir(onglet, 'a5');
+      const a5 = await lireLaTable(onglet);
+      expect(a5.feuilles, cas).toHaveLength(1);
+      expect(a5.page.bas, cas).toBeLessThan(a5.programme.haut - 24);
+      // Toute la première feuille se lit, avec chaque papier : son pied, son QR code et l’adresse.
+      for (const quoi of ['.affiche-patron__etat', '.affiche-laissee', '.affiche-qr__code', '.affiche-qr__adresse']) await expect(onglet.locator(`.affiche--patron:not(.affiche--copie) ${quoi}`), quoi).toBeVisible();
+    }
+  });
+
+  // Chaque mot d’un seul tenant et sur son papier, à chaque largeur, texte à 100 et à 200 %, avec chaque papier ; rien ne se
+  // recouvre dans la feuille ; la page grandit avec ce qu’elle porte.
+  const ecartsDeLaPage = (onglet) => onglet.evaluate(() => {
+    const ecarts = [];
+    const ecran = document.documentElement.clientWidth;
+    if (document.documentElement.scrollWidth > ecran) ecarts.push('la page défile de côté');
+    const marcheur = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+    let mots = 0;
+    for (let n = marcheur.nextNode(); n; n = marcheur.nextNode()) {
+      const parent = n.parentElement;
+      // Le dernier pas du fil, coupé par « … » quand il n’a plus sa place (carton.css), a ses propres vérifications (programme.spec.mjs).
+      if (!n.data.trim() || parent.closest('svg, .visuellement-cache, .regarder-fil') || !parent.checkVisibility()) continue;
+      const cadre = parent.closest('.affiche-page, .feuille, .affiche-format__choix, .scene__bouton')?.getBoundingClientRect() ?? { left: 0, right: ecran };
+      for (const mot of n.data.matchAll(/[^\s\u00a0]+/g)) {
+        const plage = document.createRange();
+        plage.setStart(n, mot.index);
+        plage.setEnd(n, mot.index + mot[0].length);
+        const boites = [...plage.getClientRects()].filter((r) => r.width > 0);
+        if (!boites.length) continue;
+        mots += 1;
+        // Un mot passe à la ligne après son trait d’union ; une adresse, où elle peut.
+        if (new Set(boites.map((r) => Math.round(r.top))).size > 1 && !/[-@/]|\.fr/.test(mot[0])) ecarts.push(`« ${mot[0]} » coupé`);
+        if (Math.min(...boites.map((r) => r.left)) < Math.max(cadre.left, 0) - 0.5 || Math.max(...boites.map((r) => r.right)) > Math.min(cadre.right, ecran) + 0.5) ecarts.push(`« ${mot[0]} » sort de son papier`);
+      }
+    }
+    const page = document.querySelector('.affiche-page').getBoundingClientRect();
+    for (const feuille of [...document.querySelectorAll('.affiche--patron')].filter((f) => f.getClientRects().length)) {
+      const blocs = [...feuille.children].filter((e) => e.getClientRects().length).map((e) => ({ nom: e.className, r: e.getBoundingClientRect() }));
+      blocs.slice(1).forEach((b, i) => { if (b.r.top < blocs[i].r.bottom - 0.5) ecarts.push(`${b.nom} passe sur ${blocs[i].nom}`); });
+      for (const e of feuille.querySelectorAll('*:not(svg *)')) {
+        const r = e.getBoundingClientRect();
+        if (r.width && (r.left < page.left - 0.5 || r.right > page.right + 0.5 || r.bottom > page.bottom + 0.5)) ecarts.push(`${e.className.baseVal ?? e.className} dépasse de la page`);
+      }
+      const [texte, code] = ['.affiche-pied__texte', '.affiche-qr'].map((q) => feuille.querySelector(q)?.getBoundingClientRect());
+      if (texte?.width && code?.width && texte.left < code.right - 0.5 && code.left < texte.right - 0.5 && texte.top < code.bottom - 0.5 && code.top < texte.bottom - 0.5) ecarts.push('le pied passe sur le QR code');
+    }
+    return { mots, ecarts: [...new Set(ecarts)] };
+  });
+  test('de 320 à 1920 px, texte à 100 et 200 %, en A4 et en A5 : aucun mot coupé ni sorti de son papier, rien ne se recouvre, la page ne défile pas de côté', async ({ page: onglet }) => {
+    test.setTimeout(90_000);
+    const tout = [];
+    for (const largeur of [320, 360, 390, 430, 719, 720, 768, 1024, 1239, 1240, 1280, 1440, 1920]) {
+      await ouvrir(onglet, [largeur, 800]);
+      for (const texte of [100, 200]) {
+        await onglet.evaluate((p) => { document.documentElement.style.fontSize = `${p}%`; }, texte);
+        for (const papier of ['a5', 'a4']) {
+          await choisir(onglet, papier);
+          const { mots, ecarts } = await ecartsDeLaPage(onglet);
+          expect(mots, `${largeur} px`).toBeGreaterThan(200);
+          tout.push(...ecarts.map((e) => `${largeur} px, ${texte} %, ${papier} : ${e}`));
+        }
+      }
+    }
+    expect(tout).toEqual([]);
+  });
+
+  // Le seul bouton ambre : il ouvre la fenêtre d’impression, une fois par clic, sans rien changer à la page. Sans script, il n’est pas
+  // là (plutôt que mort), le mode d’emploi dit comment imprimer, et le papier se choisit quand même.
+  test('« Imprimer la feuille » ouvre la fenêtre d’impression ; sans script, le bouton n’est pas là et le choix du papier marche', async ({ browser }) => {
+    const avec = await browser.newContext({ viewport: { width: 390, height: 664 } });
+    await avec.addInitScript(() => { window.impressions = 0; window.print = () => { window.impressions += 1; }; });
+    const onglet = await avec.newPage();
+    await onglet.goto(`${serveur.adresse}${FEUILLE}`);
+    const bouton = onglet.getByRole('button', { name: 'Imprimer la feuille' });
+    await expect(bouton).toBeVisible();
+    expect(await bouton.evaluate((b) => [getComputedStyle(b).backgroundColor, getComputedStyle(b).color, b.getBoundingClientRect().height >= 44])).toEqual(['rgb(255, 177, 61)', 'rgb(10, 11, 16)', true]);
+    await choisir(onglet, 'a5');
+    await bouton.click();
+    expect(await onglet.evaluate(() => window.impressions)).toBe(1);
+    await bouton.press('Enter');
+    expect(await onglet.evaluate(() => window.impressions)).toBe(2);
+    await expect(onglet.locator('#patron-a5')).toBeChecked();
+    expect(onglet.url()).toBe(`${serveur.adresse}${FEUILLE}`);
+    await avec.close();
+
+    const sans = await browser.newContext({ viewport: { width: 390, height: 664 }, javaScriptEnabled: false });
+    const page = await sans.newPage();
+    await page.goto(`${serveur.adresse}${FEUILLE}`);
+    await expect(page.locator('[data-imprimer]')).toHaveCount(1);
+    await expect(page.locator('[data-imprimer]')).toBeHidden();
+    await expect(page.locator('.regarder-etapes')).toContainText('ou le menu de ton navigateur (Ctrl + P, ou Cmd + P sur Mac)');
+    expect((await lireLaTable(page)).feuilles).toHaveLength(2);
+    await choisir(page, 'a5');
+    expect((await lireLaTable(page)).feuilles).toHaveLength(1);
+    await sans.close();
+  });
+
+  // Rien ne bouge sur cette page, « réduire les animations » ou non : tout est posé dès la première image, et le papier change d’un coup.
+  for (const mouvement of ['reduce', 'no-preference']) {
+    test(`« réduire les animations » ${mouvement === 'reduce' ? 'demandé' : 'pas demandé'} : la page est complète et immobile, et le papier change d’un coup`, async ({ browser }) => {
+      const contexte = await browser.newContext({ reducedMotion: mouvement });
+      const onglet = await contexte.newPage();
+      for (const taille of [[390, 664], [1440, 900]]) {
+        await ouvrir(onglet, taille);
+        const animations = () => onglet.evaluate(() => document.getAnimations().filter((a) => a.effect?.target?.closest?.('main')).length);
+        for (const papier of ['a4', 'a5', 'a4']) {
+          await choisir(onglet, papier);
+          const aussitot = await lireLaTable(onglet);
+          expect(await animations(), `${taille[0]} px, ${papier}`).toBe(0);
+          expect(await onglet.evaluate(() => [...document.querySelectorAll('h1, .scene__bouton, .affiche-page, .affiche-page > .affiche, .feuille')].filter((e) => e.getClientRects().length).map((e) => [getComputedStyle(e).opacity, getComputedStyle(e).transform]).filter(([o, t]) => o !== '1' || t !== 'none')), papier).toEqual([]);
+          await onglet.waitForTimeout(350);
+          expect(await lireLaTable(onglet), `${taille[0]} px, ${papier}`).toEqual(aussitot);
+        }
+      }
+      await contexte.close();
+    });
+  }
+
+  test('un seul script, celui du bouton, avec la mesure d’audience ; aucune requête hors du site ; le lien de l’affiche de la semaine se touche sur 44 px et y mène', async ({ page: onglet }) => {
     const ailleurs = surveiller(onglet);
     const scripts = [];
     onglet.on('request', (r) => { if (r.resourceType() === 'script') scripts.push(r.url()); });
@@ -406,10 +786,14 @@ test.describe('dans le navigateur', () => {
     await lien.click();
     await expect(onglet).toHaveURL(`${serveur.adresse}${FEUILLE}`);
     await expect(onglet.locator('h1')).toHaveText('La feuille à laisser au patron');
-    // L’affiche de la semaine charge en plus le bouton « Imprimer » (/imprimer.js, du site) ; la feuille du patron, rien.
+    await onglet.waitForLoadState('networkidle');
+    // Les deux pages ont le même bouton « Imprimer » (/imprimer.js, du site), et rien d’autre.
     const mesure = mesureDuSite().active ? [`${serveur.adresse}/mesure.js`] : [];
-    expect(scripts).toEqual([`${serveur.adresse}/imprimer.js`, ...mesure, ...mesure]);
+    expect(scripts).toEqual([`${serveur.adresse}/imprimer.js`, ...mesure, `${serveur.adresse}/imprimer.js`, ...mesure]);
     expect(ailleurs).toEqual([]);
+    // Et le programme de la feuille ramène à l’affiche de la semaine.
+    await onglet.locator(`.sommaire a[href="${OUVERTE}"]`).click();
+    await expect(onglet).toHaveURL(`${serveur.adresse}${OUVERTE}`);
   });
 
   test('le QR code, capturé sur la page, se lit : le formulaire de la page des bars', async ({ page: onglet }) => {

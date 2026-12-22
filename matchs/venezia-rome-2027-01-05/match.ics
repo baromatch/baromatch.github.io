@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1t70072qxcb8a8nrd6t@baromatch.fr
+DTSTAMP:20261222T230027Z
+SEQUENCE:0
+DTSTART:20270105T173000Z
+DTEND:20270105T193000Z
+SUMMARY:Venise – Rome
+DESCRIPTION:Serie A · Venezia FC – AS Roma\nCoup d’envoi mardi 5 janvi
+ er à 18:30\, heure de Paris.\nLa page du match : https://baromatch.fr/ma
+ tchs/venezia-rome-2027-01-05/
+URL:https://baromatch.fr/matchs/venezia-rome-2027-01-05/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

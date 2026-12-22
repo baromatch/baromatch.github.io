@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxyukggq003x128bhbu3ep69@baromatch.fr
+DTSTAMP:20261222T230027Z
+SEQUENCE:0
+DTSTART:20270105T200000Z
+DTEND:20270105T220000Z
+SUMMARY:Rayo Majadahonda – Atlético
+DESCRIPTION:Coupe du Roi · CF Rayo Majadahonda – Atlético de Madrid\nCo
+ up d’envoi mardi 5 janvier à 21:00\, heure de Paris.\nLa page du match
+  : https://baromatch.fr/matchs/rayo-majadahonda-atletico-2027-01-05/
+URL:https://baromatch.fr/matchs/rayo-majadahonda-atletico-2027-01-05/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

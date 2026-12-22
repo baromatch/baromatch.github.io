@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1tg007eqxcbd0rxe3rt@baromatch.fr
+DTSTAMP:20261222T230027Z
+SEQUENCE:0
+DTSTART:20270105T201500Z
+DTEND:20270105T221500Z
+SUMMARY:Sunderland – Liverpool
+DESCRIPTION:Premier League · Sunderland AFC – Liverpool FC\nCoup d’env
+ oi mardi 5 janvier à 21:15\, heure de Paris.\nLa page du match : https:/
+ /baromatch.fr/matchs/sunderland-liverpool-2027-01-05/
+URL:https://baromatch.fr/matchs/sunderland-liverpool-2027-01-05/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

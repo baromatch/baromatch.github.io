@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxyukgbf002d128bc06b2g3s@baromatch.fr
+DTSTAMP:20261222T230027Z
+SEQUENCE:0
+DTSTART:20270105T201500Z
+DTEND:20270105T221500Z
+SUMMARY:Porto – Benfica
+DESCRIPTION:Coupe de la Ligue portugaise · FC Porto – SL Benfica\nCoup d
+ ’envoi mardi 5 janvier à 21:15\, heure de Paris.\nLa page du match : h
+ ttps://baromatch.fr/matchs/porto-benfica-2027-01-05/
+URL:https://baromatch.fr/matchs/porto-benfica-2027-01-05/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

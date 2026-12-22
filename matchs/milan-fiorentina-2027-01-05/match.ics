@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1tf007cqxcbiqhz0a3c@baromatch.fr
+DTSTAMP:20261222T230027Z
+SEQUENCE:0
+DTSTART:20270105T194500Z
+DTEND:20270105T214500Z
+SUMMARY:Milan – Fiorentina
+DESCRIPTION:Serie A · AC Milan – ACF Fiorentina\nCoup d’envoi mardi 5 
+ janvier à 20:45\, heure de Paris.\nLa page du match : https://baromatch.
+ fr/matchs/milan-fiorentina-2027-01-05/
+URL:https://baromatch.fr/matchs/milan-fiorentina-2027-01-05/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

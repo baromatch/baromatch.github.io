@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1tb007aqxcbla0gcw9q@baromatch.fr
+DTSTAMP:20261222T230027Z
+SEQUENCE:0
+DTSTART:20270105T193000Z
+DTEND:20270105T213000Z
+SUMMARY:Nottingham Forest – Hull City
+DESCRIPTION:Premier League · Nottingham Forest FC – Hull City AFC\nCoup 
+ d’envoi mardi 5 janvier à 20:30\, heure de Paris.\nLa page du match : 
+ https://baromatch.fr/matchs/nottingham-forest-hull-city-2027-01-05/
+URL:https://baromatch.fr/matchs/nottingham-forest-hull-city-2027-01-05/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

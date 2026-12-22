@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1ta0078qxcbqbglmf9o@baromatch.fr
+DTSTAMP:20261222T230027Z
+SEQUENCE:0
+DTSTART:20270105T193000Z
+DTEND:20270105T213000Z
+SUMMARY:Everton – Aston Villa
+DESCRIPTION:Premier League · Everton FC – Aston Villa\nCoup d’envoi ma
+ rdi 5 janvier à 20:30\, heure de Paris.\nLa page du match : https://baro
+ match.fr/matchs/everton-aston-villa-2027-01-05/
+URL:https://baromatch.fr/matchs/everton-aston-villa-2027-01-05/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

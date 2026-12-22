@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1t80074qxcbsaqknjrn@baromatch.fr
+DTSTAMP:20261222T230027Z
+SEQUENCE:0
+DTSTART:20270105T193000Z
+DTEND:20270105T213000Z
+SUMMARY:Arsenal – Brentford
+DESCRIPTION:Premier League · Arsenal FC – Brentford FC\nCoup d’envoi m
+ ardi 5 janvier à 20:30\, heure de Paris.\nLa page du match : https://bar
+ omatch.fr/matchs/arsenal-brentford-2027-01-05/
+URL:https://baromatch.fr/matchs/arsenal-brentford-2027-01-05/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

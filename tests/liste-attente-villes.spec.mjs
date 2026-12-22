@@ -191,10 +191,13 @@ test.describe('les pages de ville', () => {
     expect(villes.map((p) => p.chemin)).toEqual(['/regarder-le-match/paris/', '/regarder-le-match/lyon/', '/regarder-le-match/marseille/', '/regarder-le-match/lille/']);
     const action = ACCUEIL.match(/<form class="attente" id="attente" action="([^"]+)" method="POST"/)?.[1];
     expect(action).toBe(ENVOI_DE_LA_LISTE);
-    // Les villes et leurs phrases (avant l’adresse), puis la fin du formulaire (après le bouton), mot pour mot.
-    const blocs = (html) => [/<fieldset class="attente__villes"[\s\S]*?<label class="attente__etiquette"/, /<p class="attente__plateformes">[\s\S]*?<\/form>/]
-      .map((motif) => normaliser(html.match(motif)[0]).replace(' checked', ''));
+    // Les villes et leurs phrases (avant l’adresse), puis chaque ligne de la fin du formulaire (après le bouton), mot pour mot ; la page
+    // de ville les range autrement (chez qui l’inscription part, en dernier). Celle de Formspree : sur l’accueil, sa seconde moitié n’est là
+    // que sans script (avec, la page répond elle-même).
+    const blocs = (html) => [/<fieldset class="attente__villes"[\s\S]*?<label class="attente__etiquette"/, /<p class="attente__plateformes">[\s\S]*?<\/p>/, /<p class="attente__note" id="attente-usage">[\s\S]*?<\/p>/, /<p class="attente__envoi" id="attente-envoi">[\s\S]*?<\/p>/]
+      .map((motif) => normaliser(html.match(motif)?.[0] ?? 'absent').replace(' checked', '').replace(/<\/?noscript>/g, ''));
     const finDeLAccueil = blocs(ACCUEIL);
+    expect(finDeLAccueil).not.toContain('absent');
     for (const [i, p] of villes.entries()) {
       const html = p.contenu;
       expect(html, p.chemin).toContain(`<form class="attente" id="attente" action="${ENVOI_DE_LA_LISTE}" method="POST">`);
@@ -206,7 +209,7 @@ test.describe('les pages de ville', () => {
       // Le navigateur vérifie l’adresse : aucun script n’est là pour le faire. L’envoi part chez Formspree, qui affiche sa
       // page : la ligne sous le bouton le dit.
       expect(html).toMatch(/<input class="attente__champ" id="attente-mail" name="email" type="email"[^>]* required>/);
-      expect(html).toContain('<p class="attente__envoi">L’inscription part chez Formspree, notre prestataire aux États-Unis, qui affiche ensuite sa propre page de confirmation.</p>');
+      expect(html).toContain('<p class="attente__envoi" id="attente-envoi">L’inscription part chez Formspree, notre prestataire aux États-Unis, qui affiche ensuite sa propre page de confirmation.</p>');
       expect(html).not.toMatch(/<form[^>]*novalidate/);
       expect(html).toContain('form-action https://formspree.io');
     }

@@ -253,12 +253,13 @@ html:has(body.avec-barre) { scroll-padding-bottom: calc(6rem + 24px + env(safe-a
 /* ---------- À l’ordinateur : le catalogue ouvert, une pièce par double page ---------- */
 @media (min-width: 900px) {
   /* La ficelle part du « e » de « Porte » et traverse la table jusqu’à l’étiquette, à droite du titre. */
-  .scene--boutique { --bord: max(40px, calc((100vw - 1240px) / 2)); --t: min((100vw - var(--bord) - 40px) / 4.52, 33vh); --t: min((100vw - var(--bord) - 40px) / 4.52, 33svh); --l: calc(var(--t) * 1.36); }
-  .scene--boutique .scene__fixe { justify-content: center; padding-left: var(--bord); }
+  .scene--boutique { --reste: calc(100vw - max(var(--gouttiere), (100vw - var(--page)) / 2) - 43px); --t: min(var(--reste) / 4.5, 33vh); --t: min(var(--reste) / 4.5, 33svh); --l: calc(var(--t) * 1.36); }
+  /* Le titre, la phrase et le bouton partent du « B » du logo (3 px dans son dessin). */
+  .scene--boutique .scene__fixe { justify-content: center; padding-left: calc(max(var(--gouttiere), (100% - var(--page)) / 2) + 3px); }
   .scene--boutique .scene__fixe::before { --lampe: 60%; }
   .scene--boutique :is(.titre, .scene__mots) { width: auto; max-width: none; margin: 0; padding: 0; }
-  .boutique-titre { margin: 0; }
-  .etiquette { height: 0; margin: calc(var(--t) * -1.46) 0 calc(var(--t) * 1.46) calc(var(--t) * 2.96); }
+  .boutique-titre { margin: 0 0 0 calc(var(--t) * -0.0205); }
+  .etiquette { height: 0; margin: calc(var(--t) * -1.46) 0 calc(var(--t) * 1.46) calc(var(--t) * 2.94); }
   .etiquette__carton { padding: calc(var(--t) * 0.36) calc(var(--t) * 0.11) calc(var(--t) * 0.1); transform-origin: 50% calc(var(--t) * 0.17); rotate: -7deg; }
   .etiquette__carton::before { clip-path: polygon(0 15%, 17% 0, 83% 0, 100% 14.4%, 100% 100%, 0.8% 99.6%); }
   .etiquette__carton::after { left: 50%; top: calc(var(--t) * 0.17); width: calc(var(--t) * 0.12); }

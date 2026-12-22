@@ -121,6 +121,30 @@ for (const [largeur, hauteur] of [[390, 844], [390, 664], [360, 640], [320, 640]
 
 // En défilant, la feuille monte plus vite que la scène : le titre sort par le haut, ou la lampe est éteinte ; jamais un mot à moitié
 // couvert (le premier jury, 21 décembre 2026).
+for (const [largeur, hauteur] of [[1024, 768], [1440, 900], [1920, 1080]]) {
+  test(`à ${largeur} px, le titre, la phrase et le bouton partent du logo, et l’étiquette tient à droite`, async ({ page }) => {
+    await page.setViewportSize({ width: largeur, height: hauteur });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/boutique.html');
+    await page.evaluate(() => document.fonts.ready);
+    const bords = await page.evaluate(() => {
+      const gauche = (element) => { const r = document.createRange(); r.selectNodeContents(element); return r.getBoundingClientRect().left; };
+      const titre = document.querySelector('.boutique-titre');
+      const corps = parseFloat(getComputedStyle(titre).fontSize);
+      return {
+        logo: document.querySelector('.entete__logo').getBoundingClientRect().left,
+        // Le « P » a son approche, un cinquantième de sa taille : son trait commence après.
+        titre: gauche(titre) + corps * 0.0205,
+        phrase: gauche(document.querySelector('.scene--boutique .scene__phrase')),
+        bouton: document.querySelector('.scene--boutique .scene__bouton').getBoundingClientRect().left,
+        etiquette: document.documentElement.clientWidth - document.querySelector('.etiquette__carton').getBoundingClientRect().right,
+      };
+    });
+    for (const quoi of ['titre', 'phrase', 'bouton']) expect(Math.abs(bords[quoi] - bords.logo - 3), `${quoi} : ${bords[quoi]}, logo : ${bords.logo}`).toBeLessThan(1.5);
+    expect(bords.etiquette).toBeGreaterThan(16);
+  });
+}
+
 for (const [largeur, hauteur] of [[390, 844], [1440, 900]]) {
   test(`en défilant à ${largeur} px, la feuille ne couvre jamais le titre à moitié`, async ({ page }) => {
     await page.setViewportSize({ width: largeur, height: hauteur });

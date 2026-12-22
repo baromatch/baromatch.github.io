@@ -379,7 +379,7 @@ test.describe('l’accueil', () => {
     // carton (img/carton/ : le bar à 21:00, le sous-bock du pied) ; les disques des clubs y sont dessinés par le générateur, jamais des fichiers.
     const images = accueil.match(/<img\b[^>]*>/g);
     expect(images.length).toBeGreaterThan(5);
-    for (const img of images) expect(img).toMatch(/ (?:data-)?src="\/img\/(?:appli\/(?:ce-soir|ta-soiree|tu-y-es)-300|film-3d\/album-1x1-affiche|bars\/porte-c-est-bon-300|carton\/(?:bar-table-tel|carton))\.webp"/);
+    for (const img of images) expect(img).toMatch(/ (?:data-)?src="\/img\/(?:appli\/(?:ce-soir|ta-soiree|tu-y-es)-300|film-3d\/album-1x1-affiche|bars\/porte-c-est-bon-300|carton\/(?:supporters-tel|carton))\.webp"/);
   });
 });
 

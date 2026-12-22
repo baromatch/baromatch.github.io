@@ -62,7 +62,7 @@
 .recit { --papier: #FAF7F1; --texte: #0A0B10; --texte-doux-scene: rgba(10, 11, 16, 0.76); position: relative; isolation: isolate; max-width: 30rem; padding: 18px 18px 20px; color: var(--texte); }
 .recit::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 2px; background: linear-gradient(rgba(250, 247, 241, 0.945), rgba(250, 247, 241, 0.945)), url(/img/carton/grain.svg) 0 0 / 130px, var(--papier); box-shadow: 0 -1px 0 #FFFFFF, 0 1px 0 #C9BFAB, 0 3px 5px rgba(0, 0, 0, 0.45), 0 30px 50px -10px rgba(0, 0, 0, 0.7); }
 .recit__etape { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 0 0 14px; padding-bottom: 10px; border-bottom: 4px solid var(--texte); font-size: 1.0625rem; font-weight: 750; line-height: 1; }
-.recit__etape time { margin-left: -0.03em; font-size: clamp(4rem, 23vw, 6rem); font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; font-variant-numeric: tabular-nums; line-height: 0.72; letter-spacing: -0.015em; }
+.recit__etape time { margin-left: -0.03em; font-size: clamp(4rem, 23vw, 6rem); font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; font-variant-numeric: tabular-nums; line-height: 0.72; letter-spacing: 0.014em; }
 /* L’heure est déjà imprimée en grand au-dessus : à 21:00, le titre ne la redit qu’aux lecteurs d’écran. */
 .chapitre--envoi .recit__titre .insecable:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .recit__titre { margin: 0; font-size: clamp(1.75rem, 7.6vw, 2.5rem); font-weight: 800; line-height: 1; letter-spacing: -0.03em; text-wrap: balance; }
@@ -133,7 +133,7 @@
 .ciel::before { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--nuit), rgba(10, 11, 16, 0) 240px calc(100% - 130px), var(--nuit)); }
 .soiree > :not(.ciel) { position: relative; z-index: 1; }
 
-/* 21:00 : l’intérieur du bar. Fixe, une grande image sous les mots : l’écran, les tabourets, le sous-bock. */
+/* 21:00 : dans le bar. Fixe, une grande image sous les mots : le match, ta bande de dos, ta chaise ambre. */
 .salle { display: block; margin: 14px 0 0; }
 .salle picture { display: contents; }
 .salle img { display: block; width: 100%; height: auto; aspect-ratio: 13 / 17; object-fit: cover; object-position: 50% 0; border-radius: 2px; }
@@ -231,9 +231,10 @@
     .est-vivante .recit .appli { width: min(20rem, 24vw, 100svh * 0.44); }
     .est-vivante .recit__etape time { font-size: min(6rem, 13svh); }
     .est-vivante .chapitre--envoi .recit__titre { font-size: min(5rem, 5.4vw); }
-    /* 21:00 : la feuille à gauche, à mi-hauteur ; à droite, l’écran, ton tabouret, le sous-bock. */
+    /* 21:00 : la feuille à gauche, à mi-hauteur, assez étroite pour ne couvrir personne ; à droite, le match, ta bande, ta chaise. */
     .est-vivante { --d: calc(170vh - 780px); --d: calc(170svh - 780px); --e: 70vh; --e: 70svh; }
     .est-vivante .chapitre--envoi:last-of-type { justify-content: flex-end; min-height: 170vh; min-height: 170svh; padding: 0 0 30vh var(--marge); padding-bottom: 30svh; }
+    .est-vivante .chapitre--envoi .recit { max-width: min(27rem, 36vw); }
     .est-vivante .salle img { object-position: 71% 0; transform-origin: 71% 40%; }
     /* La table du bar finit dans la nuit, de part et d’autre de la feuille qui suit. */
     .est-vivante::after { content: ""; position: absolute; inset: auto 0 0; z-index: 0; height: 110px; pointer-events: none; background: linear-gradient(rgba(10, 11, 16, 0), var(--nuit) 96%); }
@@ -291,7 +292,7 @@
   .soiree:not(.est-vivante) { columns: 2; column-gap: 40px; padding-inline: var(--marge); }
   .soiree:not(.est-vivante) :is(.soiree__exemple, .ciel) { column-span: all; }
   .soiree:not(.est-vivante) :is(.soiree__exemple, .ciel) { margin-inline: calc(var(--marge) * -1); }
-  .soiree:not(.est-vivante) .salle img { aspect-ratio: 10 / 11; object-position: 71% 0; }
+  .soiree:not(.est-vivante) .salle img { aspect-ratio: 10 / 11; object-position: 82% 0; }
   .soiree:not(.est-vivante) .chapitre { padding-inline: 0; break-inside: avoid; }
   .soiree:not(.est-vivante) .recit { max-width: none; }
 }

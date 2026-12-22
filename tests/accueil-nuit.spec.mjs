@@ -260,10 +260,11 @@ test.describe('le récit de la soirée : sa feuille et son script après le prem
 
   // 21:00, le sommet de la page : on entre dans le bar. L’image prend tout l’écran sous la bande ; elle ne se télécharge qu’à son approche,
   // et une seule des deux.
-  for (const [largeur, hauteur, fichier, sousBock] of [[390, 844, 'bar-table-tel', { bas: 0.59 }], [1440, 900, 'bar-table-large', { gauche: 0.58 }]]) {
-    test(`${largeur} × ${hauteur} : à 21:00 la ville laisse la place à l’intérieur du bar, sur tout l’écran ; la feuille se pose sans couvrir le sous-bock`, async ({ page }) => {
+  // Ta bande (22 décembre 2026) : au téléphone, ta chaise finit à 52,5 % de l’image ; à l’ordinateur, ta bande commence à 41,5 % de sa largeur.
+  for (const [largeur, hauteur, fichier, bande] of [[390, 844, 'supporters-tel', { bas: 0.525 }], [1440, 900, 'supporters-large', { gauche: 0.415 }]]) {
+    test(`${largeur} × ${hauteur} : à 21:00 la ville laisse la place au bar et à ta bande, sur tout l’écran ; la feuille se pose sans couvrir ni ta chaise ni personne`, async ({ page }) => {
       const demandes = [];
-      page.on('request', (r) => { const c = new URL(r.url()).pathname; if (c.includes('/bar-table-')) demandes.push(c); });
+      page.on('request', (r) => { const c = new URL(r.url()).pathname; if (/\/(bar-table|supporters)-/.test(c)) demandes.push(c); });
       await ouvrirVivant(page, largeur, hauteur);
       await page.waitForTimeout(500);
       expect(demandes, 'rien avant de défiler').toEqual([]);
@@ -295,11 +296,11 @@ test.describe('le récit de la soirée : sa feuille et son script après le prem
       const pose = await lire(largeur < 900 ? 0.75 : 0.7);
       expect(pose.image).toEqual([0, 64, largeur, hauteur]);
       expect(pose.carte[3]).toBeLessThanOrEqual(hauteur);
-      if (sousBock.bas) {
-        // La photo couvre l’écran (cover, 50 % 18 %) : où finit le sous-bock, et la feuille en dessous.
+      if (bande.bas) {
+        // La photo couvre l’écran (cover, 50 % 18 %) : où finit ta chaise, et la feuille en dessous.
         const h = largeur * (pose.taille[1] / pose.taille[0]);
-        expect(pose.carte[1], 'la feuille sous le sous-bock').toBeGreaterThanOrEqual(Math.floor(64 - (h - (hauteur - 64)) * 0.18 + h * sousBock.bas));
-      } else expect(pose.carte[2], 'la feuille à gauche du sous-bock').toBeLessThanOrEqual(largeur * sousBock.gauche);
+        expect(pose.carte[1], 'la feuille sous ta chaise').toBeGreaterThanOrEqual(Math.floor(64 - (h - (hauteur - 64)) * 0.18 + h * bande.bas));
+      } else expect(pose.carte[2], 'la feuille à gauche de ta bande').toBeLessThanOrEqual(largeur * bande.gauche);
       expect(new Set(demandes.map((c) => c.replace(/\.\w+$/, '')))).toEqual(new Set([`/img/carton/${fichier}`]));
     });
   }
@@ -386,7 +387,7 @@ test('le plan, les mots du récit, le film et l’album : rien à boire, rien qu
   expect(mots).not.toMatch(/verre|tireuse|bouteille|pinte|bi[eè]re|chope|cocktail|\bvin\b|boire|apéro|happy hour|tournée|!/i);
   expect(recit).toContain('Alvène – Orvèle');
   // L’image de 21:00 dit ce qu’elle montre.
-  expect(recit).toMatch(/alt="L’intérieur d’un bar en carton, à 21:00&nbsp;: le terrain sur l’écran, un tabouret ambre parmi les autres, et sur la table le sous-bock Alvène – Orvèle\."/);
+  expect(recit).toMatch(/alt="Un bar en carton, à 21:00&nbsp;: ta bande, de dos, devant le match&nbsp;; les écharpes d’Alvène et d’Orvèle, deux maillots, 21 et 00, et entre eux ta chaise ambre\."/);
   expect(recit).toMatch(/Exemple · un album&nbsp;: le dernier sous-bock, Orvèle – Alvène, 8&nbsp;déc\. Matchs inventés\./);
   // « Exemple » une fois par scène inventée : la bande du récit, puis la légende du film (CORRECTIONS, point 2).
   expect(mots.match(/exemple/gi)).toHaveLength(2);
@@ -984,13 +985,17 @@ test.describe('l’inscription, les étiquettes « Exemple », le texte agrandi,
       x.drawImage(bitmap, 0, 0);
       const part = (g, h, l, b, garder) => { const d = x.getImageData(g, h, l, b).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (garder(d[i], d[i + 1], d[i + 2])) n += 1; return n / (d.length / 4); };
       return {
-        // Le terrain, vert et lumineux, sur l’écran du bar ; le tabouret ambre ; rien de noir sur toute la moitié droite.
-        ecran: part(790, 110, 460, 200, (r, v, b) => v > 110 && v > r + 15), ambre: part(1080, 480, 330, 140, (r, v, b) => r > 170 && r > b + 60 && v > 90 && v < r - 20),
+        // Le terrain, vert et lumineux, sur l’écran du bar ; devant lui, les maillots 21 et 00, et ta chaise ambre entre eux ; rien de noir sur
+        // toute la moitié droite.
+        ecran: part(900, 165, 220, 100, (r, v, b) => v > 110 && v > r + 15), ambre: part(975, 430, 70, 80, (r, v, b) => r > 170 && r > b + 60 && v > 90 && v < r - 20),
+        vingtEtUn: part(850, 370, 60, 110, (r, v, b) => v > r + 20 && v > b), zeroZero: part(1085, 370, 70, 110, (r, v, b) => b > r + 20 && b > v + 10),
         noir: part(740, 100, 690, 780, (r, v, b) => r + v + b < 24),
       };
     }, [...image]);
     expect(droite.ecran, JSON.stringify(droite)).toBeGreaterThan(0.6);
-    expect(droite.ambre, JSON.stringify(droite)).toBeGreaterThan(0.1);
+    expect(droite.ambre, JSON.stringify(droite)).toBeGreaterThan(0.3);
+    expect(droite.vingtEtUn, JSON.stringify(droite)).toBeGreaterThan(0.4);
+    expect(droite.zeroZero, JSON.stringify(droite)).toBeGreaterThan(0.35);
     expect(droite.noir, JSON.stringify(droite)).toBeLessThan(0.25);
   });
 

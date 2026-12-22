@@ -39,7 +39,10 @@ test.describe('C6 : les écrans de la porte et de la Console', () => {
     await page.waitForLoadState('networkidle');
     expect(demandees, 'aucun écran de la porte ni de la Console avant l’approche du bloc').toEqual([]);
     await expect(page.locator('.outil__ecran img')).toHaveCount(0);
-    const notes = await page.locator('noscript[data-ecrans]').evaluateAll((l) => l.map((n) => n.textContent));
+    // L’affiche du kit attend de la même façon (22 décembre 2026) : 35 Ko qu’un navigateur, selon sa version, demandait dès l’arrivée.
+    await expect(page.locator('.affiche-demo noscript[data-ecrans]')).toHaveCount(1);
+    await expect(page.locator('.affiche-demo img')).toHaveCount(0);
+    const notes = await page.locator('.outil__ecran noscript[data-ecrans]').evaluateAll((l) => l.map((n) => n.textContent));
     expect(notes).toHaveLength(2);
     // La porte : l’écran du scanner et « C’est bon » ; la Console : « Ce soir » et l’Historique. Chacun avec width et height (la place
     // est gardée).

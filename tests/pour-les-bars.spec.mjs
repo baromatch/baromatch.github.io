@@ -1443,11 +1443,15 @@ test.describe('le mouvement', () => {
   for (const [largeur, hauteur] of [[390, 844], [1440, 900]]) {
     test(`à ${largeur} px, la salle prend trois tailles, 40, 80 et 120 places : chaque place sur son tabouret, les chiffres justes, et la page ne bouge pas`, async ({ page }) => {
       await page.setViewportSize({ width: largeur, height: hauteur });
+      const photos = [];
+      page.on('request', (r) => { if (/\/img\/carton\/salle\./.test(r.url())) photos.push(r.url()); });
       await page.goto(PAGE);
       await pret(page);
       await page.waitForFunction(laPoliceEstLa);
       await page.locator('.salle').scrollIntoViewIfNeeded();
-      await expect.poll(() => page.locator('.salle img').evaluateAll((l) => l.length === 2 && l.every((i) => i.complete && i.naturalWidth > 0))).toBe(true);
+      await expect.poll(() => page.locator('.salle img').evaluateAll((l) => l.length === 1 && l.every((i) => i.complete && i.naturalWidth > 0))).toBe(true);
+      // La seconde pose attend qu’on touche une taille : avant, la photo n’est demandée qu’une fois (Chrome 141 la redemandait au chargement).
+      expect(photos).toHaveLength(1);
       const boutons = page.locator('[data-taille]');
       await expect(boutons).toHaveText(['40 places', '80 places', '120 places']);
       expect(await boutons.evaluateAll((l) => l.map((b) => b.getAttribute('aria-pressed')))).toEqual(['false', 'true', 'false']);
@@ -1479,6 +1483,8 @@ test.describe('le mouvement', () => {
         await page.locator(`[data-taille="${taille}"]`).click();
         await expect(page.locator('.salle__tables i')).toHaveCount(taille);
         expect(await salle(page), `${taille} places`).toEqual(TAILLES[taille] ?? A_21_H);
+        // Quand la salle change, les deux morceaux de la photo sont là, prêts à peindre : jamais une demi-salle.
+        expect(await page.locator('.salle img').evaluateAll((l) => l.map((i) => i.complete && i.naturalWidth > 0))).toEqual([true, true]);
         await expect(page.locator('#salle-quota')).toHaveText(`${{ 40: 15, 80: 35, 120: 50 }[taille]} places sur Baromatch`);
         expect(await boutons.evaluateAll((l) => l.map((b) => [b.dataset.taille, b.getAttribute('aria-pressed')]))).toEqual(['40', '80', '120'].map((t) => [t, String(t === String(taille))]));
         const lu = await relever();

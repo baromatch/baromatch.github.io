@@ -1007,11 +1007,10 @@
   afficheMur = Date.now();
 })();
 
-/* Ta salle, ce soir : 80 places (dans le HTML, à 21:00), ou 40, ou 120, qui se remplissent de 17:00 au coup d’envoi, si on le
-   demande (« Rejouer la soirée ») : 4,8 s, avec sa pause ; avec « réduire les animations », d’un moment à l’autre, d’un coup,
-   toutes les 1,6 s. Les chiffres sont ceux de la Console de démonstration (80 places, 35 sur Baromatch, 30 gardées, 23 arrivés, 7
-   attendus, 18 sans réservation), à la mesure de la salle. Trois retardataires arrivent avant 21:20 ; à 21:30, une place gardée
-   sans arrivée validée est libérée, et ne repart pas en ligne. Les mots passent au singulier à 0 et 1, comme dans la Console. */
+/* Ta salle, ce soir : 80 places (dans le HTML, à 21:00), ou 40, ou 120. « Rejouer la soirée » la remplit de 17:00 à 21:30 en
+   4,8 s, avec sa pause ; avec « réduire les animations », d’un moment à l’autre, toutes les 1,6 s. Les chiffres sont ceux de la
+   Console de démonstration, à la mesure de la salle. Trois retardataires arrivent avant 21:20 ; à 21:30, une place gardée sans
+   arrivée validée est libérée, et ne repart pas en ligne. */
 (function () {
   "use strict";
 
@@ -1022,9 +1021,9 @@
   if (tables.children.length !== 20) return;
   var calme = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
-  // L’ordre de la soirée, le même qui a écrit les places du HTML : les tables du milieu d’abord, les coins à la fin, un
-  // groupe par table ([table, combien ils sont]) ; puis les tabourets restés vides. Les tables sont comptées depuis la salle
-  // de 80 : une petite salle garde ses deux rangs du milieu, une grande a un rang de plus devant et derrière.
+  // L’ordre de la soirée, le même que dans le HTML : les tables du milieu d’abord, un groupe par table ([table, combien ils
+  // sont]) ; puis les tabourets restés vides. Une salle de 40 garde les deux rangs du milieu, une de 120 a un rang de plus de
+  // chaque côté.
   var GROUPES = [[7, 4], [12, 3], [6, 2], [8, 4], [2, 2], [11, 4], [13, 4], [1, 4], [3, 3], [17, 3],
     [5, 2], [9, 4], [16, 3], [18, 2], [10, 4], [14, 3], [0, 2], [4, 4], [15, 4], [19, 4],
     [-3, 4], [22, 3], [-4, 2], [21, 4], [-2, 4], [23, 2], [-5, 3], [24, 4], [-1, 4], [20, 3]];
@@ -1071,8 +1070,8 @@
   // Les moments de la soirée : 17:00, 18:00, 19:00, le coup d’envoi, 21:30.
   var MOMENTS = [0, 60, 120, ENVOI, FIN];
 
-  // Les volets, la phrase (ses quatre chiffres, son heure) et la première heure (les places ouvertes) suivent la salle. Un
-  // mot qui s’accorde avec son chiffre (data-mot) passe au singulier à 0 et 1, comme dans la Console.
+  // Les volets, la phrase et la première heure suivent la salle. Un mot qui s’accorde avec son chiffre (data-mot) passe au
+  // singulier à 0 et 1, comme dans la Console.
   var chiffres = figure.querySelectorAll("[data-v]");
   var mots = figure.querySelectorAll("[data-mot]");
   var volets = figure.querySelectorAll(".compte b");
@@ -1172,9 +1171,16 @@
   var tailles = figure.querySelectorAll("[data-taille]");
   tailles.forEach(function (b) {
     b.addEventListener("click", function () {
-      tailles.forEach(function (t) { t.setAttribute("aria-pressed", t === b); });
-      installer(Number(b.getAttribute("data-taille")));
-      ouvrir(Number(b.getAttribute("data-ouvre")));
+      var changer = function () {
+        tailles.forEach(function (t) { t.setAttribute("aria-pressed", t === b); });
+        installer(Number(b.getAttribute("data-taille")));
+        ouvrir(Number(b.getAttribute("data-ouvre")));
+      };
+      if (salle.children.length > 2) return changer();
+      // La même photo, posée une seconde fois (pour-les-bars.css) : demandée au premier toucher, montrée une fois prête.
+      var photo = salle.insertBefore(salle.firstElementChild.cloneNode(true), tables).lastElementChild;
+      photo.loading = "eager";
+      photo.decode().then(changer, changer);
     });
   });
   lieux.jouer.addEventListener("click", function () {
@@ -1182,14 +1188,12 @@
     else jouer();
   });
 
-  // Une salle de 40 ou de 120 : la même photo, posée deux fois, deux rangs en moins ou en plus (pour-les-bars.css).
-  salle.insertBefore(salle.firstElementChild.cloneNode(true), tables);
   dessiner();
   figure.setAttribute("data-vivant", "");
   figure.querySelectorAll(".salle-soir__reglages [disabled]").forEach(function (e) { e.disabled = false; });
 })();
 
-/* Les écrans de la porte et de la Console (<noscript data-ecrans>) : posés 600 px avant l'écran, à leur place gardée. */
+/* Les écrans de la porte et de la Console, et l'affiche (<noscript data-ecrans>) : posés 600 px avant l'écran, à leur place gardée. */
 (function () {
   "use strict";
   var notes = document.querySelectorAll("noscript[data-ecrans]");
@@ -1216,5 +1220,5 @@
       poser(e.target.querySelector("noscript[data-ecrans]"));
     });
   }, { rootMargin: "600px 0px" });
-  [].forEach.call(notes, function (note) { observateur.observe(note.closest(".outil__ecran")); });
+  [].forEach.call(notes, function (note) { observateur.observe(note.parentNode); });
 })();

@@ -16,7 +16,7 @@ import { debutDe } from './jsonld.mjs';
 import { grandeHeure, VOIX } from './langue.mjs';
 import { planDeCarton } from './plan-de-carton.mjs';
 import { lienVersLArrondissement } from './quartiers.mjs';
-import { encreDuMatch, feuille, galet, lieux, ligneAjustee, lueurDe, lumiere, pageDeLaFeuille, rangDuMatch, rangs, resteSurCarton, scene, sommaire, sousBockPhoto, surLesDeuxPages, titreDeLaVille, VOYAGE } from './scene.mjs';
+import { encreDuMatch, feuille, galet, jourEnBloc, lieux, ligneAjustee, lueurDe, lumiere, pageDeLaFeuille, rangDuMatch, rangs, resteSurCarton, scene, sommaire, sousBockPhoto, surLesDeuxPages, titreDeLaVille, VOYAGE } from './scene.mjs';
 import { couleurVive } from './tableau.mjs';
 import { accorder, capitale, echapper as e, enumerer } from './texte.mjs';
 
@@ -107,10 +107,9 @@ const nomEntier = (match, voix) => {
 // enPlus : une ligne sous l’heure (la page en anglais : l’heure du Royaume-Uni).
 const leMatch = (match, { fichier, textes, voix, enPlus = '' }) => {
   const t = textes.match;
-  const [semaine, numero, mois] = voix.jour(match.debut).split(' ');
   const titre = match.statut
     ? `<h2 class="jour-du-match" id="titre-match"><span class="visuellement-cache">${e(t.ceMatchEst)} </span>${ligneAjustee(t[`${match.statut}Court`])}</h2>`
-    : `<h2 class="jour-du-match" id="titre-match"><span class="visuellement-cache">${e(capitale(`${semaine} ${numero} ${mois}`))}</span><b aria-hidden="true">${numero.replace(/\D+$/, '')}</b><span aria-hidden="true">${e(semaine)}<br>${e(mois)}</span></h2>`;
+    : `<h2 class="jour-du-match" id="titre-match"><span class="visuellement-cache">${e(capitale(voix.jour(match.debut)))}</span>${jourEnBloc(match.debut, voix.langue)}</h2>`;
   const phrase = match.statut
     ? `${t.prevuLe} ${jourEtHeure(match, t, voix)}.${match.statut === 'reporte' ? ` ${t.nouvelleDate}` : ''}`
     : `${match.competition}, ${match.heureConfirmee ? `${voix.heure(match.debut)}, ${t.heureDeParis}` : `${t.aConfirmer}. ${t.heureAConfirmer}`}`;

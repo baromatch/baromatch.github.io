@@ -10,7 +10,7 @@ import { chargerLeContenu } from '../generateur/contenu.mjs';
 import { preparer } from '../generateur/donnees.mjs';
 import { afficheDuMatch } from '../generateur/deux-encres.mjs';
 import { carteDuBar, fil, page, REPERE_DU_PARTAGE } from '../generateur/gabarits.mjs';
-import { compte, encreDuMatch, feuille, lieux, pageDeLaFeuille, rangDuMatch, scene, sommaire, sousBockPhoto, surLesDeuxPages, titreEnLignes, VOYAGE } from '../generateur/scene.mjs';
+import { compte, encreDuMatch, feuille, jourEnBloc, lieux, pageDeLaFeuille, rangDuMatch, scene, sommaire, sousBockPhoto, surLesDeuxPages, titreEnLignes, VOYAGE } from '../generateur/scene.mjs';
 import { racine } from './outils/environnement.mjs';
 import { contenuDuScenario, MAINTENANT_DU_SCENARIO, SCENARIO } from './outils/site-genere.mjs';
 
@@ -140,7 +140,10 @@ test('les bars d’un lieu : l’arrondissement en grand, « Paris 11e » pour u
 
 test('une ligne de match : sous un jour, l’heure en grand ; ailleurs, le jour en grand, puis l’heure et la compétition ; la date entière pour un lecteur d’écran', () => {
   const ailleurs = rangDuMatch(match, { avecPage: true });
-  expect(ailleurs).toContain('<span class="visuellement-cache">Dimanche 25 octobre · </span><b aria-hidden="true">25</b><span aria-hidden="true">dimanche<br>octobre</span>');
+  expect(ailleurs).toContain('<span class="visuellement-cache">Dimanche 25 octobre · </span><span class="jour-bloc" aria-hidden="true"><span>dimanche</span> <b>25</b> <span>octobre</span></span></time>');
+  // Le premier du mois se dit « 1er » ; en anglais, le même ordre.
+  expect(jourEnBloc(Date.parse('2027-01-01T20:00:00Z'))).toBe('<span class="jour-bloc" aria-hidden="true"><span>vendredi</span> <b>1<sup>er</sup></b> <span>janvier</span></span>');
+  expect(jourEnBloc(Date.parse('2027-01-02T20:00:00Z'), 'en')).toBe('<span class="jour-bloc" aria-hidden="true"><span>Saturday</span> <b>2</b> <span>January</span></span>');
   expect(ailleurs).toContain('<span class="rang__heure">20:45</span> · Ligue 1');
   const sousUnJour = rangDuMatch(match, { avecPage: true, sousUnJour: true, sansCompetition: true });
   expect(sousUnJour).toContain('<b>20:45</b></time>');

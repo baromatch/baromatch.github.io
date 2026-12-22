@@ -167,7 +167,8 @@
 .kit__piece { padding: 16px 0 18px; border-top: 1.5px solid rgba(255, 255, 255, 0.4); }
 .kit__piece--affiche { display: grid; gap: 16px; align-items: center; padding-top: 0; border-top: 0; }
 .affiche-demo { margin: 0; }
-.affiche-demo img { width: 100%; }
+.affiche-demo__photo { display: block; aspect-ratio: 729 / 1115; }
+.affiche-demo img { display: block; width: 100%; }
 .affiche-demo figcaption { color: var(--texte-doux); font-size: 0.8125rem; line-height: 1.35; }
 .kit__titre { margin: 0 0 6px; font-size: 1.375rem; font-weight: 800; line-height: 1.08; letter-spacing: -0.025em; }
 .kit__piece p { margin: 0; color: var(--texte-doux); line-height: 1.42; }

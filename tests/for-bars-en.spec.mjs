@@ -668,8 +668,9 @@ test.describe('what a busy owner reads without looking', () => {
 // conditions (22 décembre 2026 : le premier écran n’a plus qu’un bouton). L’affiche est en français : le lien le dit.
 test.describe('the week’s poster', () => {
   test('the kit links it, beside its picture and before the conditions, says it is in French, on 44 px, and is not amber; the hero keeps one button', async ({ page }) => {
-    expect(lire(FICHIER)).toContain('<a class="kit__lien" href="/matchs/affiche/">Free poster for your counter, no account needed (in French)</a>');
-    for (const [largeur, hauteur] of [[360, 740], [1440, 900]]) {
+    expect(lire(FICHIER)).toContain('<a class="kit__lien" href="/matchs/affiche/" hreflang="fr"><span>Print the poster <span class="insecable">(in French)</span></span></a>');
+    expect(lire(FICHIER)).toContain('Free, no account needed, even if your bar is not on Baromatch yet.');
+    for (const [largeur, hauteur] of [[320, 700], [360, 740], [390, 844], [1440, 900]]) {
       await page.setViewportSize({ width: largeur, height: hauteur });
       await page.goto(PAGE);
       const affiche = page.locator('#kit .kit__lien');
@@ -678,7 +679,13 @@ test.describe('the week’s poster', () => {
       await expect(page.locator('.ouverture-bars .actions :is(a, button)')).toHaveCount(1);
       expect(await page.evaluate(() => Boolean(document.querySelector('#kit').compareDocumentPosition(document.querySelector('.conditions')) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
       await expect(affiche).toHaveAttribute('href', '/matchs/affiche/');
-      expect((await affiche.boundingBox()).height).toBeGreaterThanOrEqual(44);
+      // The kit has its rules once pour-les-bars.css is there (it comes after the first screen).
+      await expect.poll(async () => (await affiche.boundingBox()).height).toBeGreaterThanOrEqual(44);
+      // Two lines at most beside the poster, « (in French) » in one piece (22 December 2026: the old words took four underlined lines).
+      await expect(affiche).toHaveText('Print the poster (in French)');
+      await page.evaluate(() => document.fonts.ready);
+      expect(await affiche.locator('> span').evaluate((s) => Math.round(s.getBoundingClientRect().height / parseFloat(getComputedStyle(s).lineHeight))), `${largeur} px`).toBeLessThanOrEqual(2);
+      expect(await affiche.locator('.insecable').evaluate((s) => s.getClientRects().length)).toBe(1);
       expect(await affiche.evaluate((a) => getComputedStyle(a).color)).not.toBe('rgb(255, 177, 61)');
     }
     const reponse = await page.request.get('/matchs/affiche/');

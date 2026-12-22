@@ -109,8 +109,9 @@ test.describe('« Scanner un pass » ne jette pas la page', () => {
       await approcherLesOutils(page);
       const bouton = page.locator('label[for=apres]');
       const poser = (haut) => page.evaluate((y) => scrollBy(0, document.querySelector('label[for=apres]').getBoundingClientRect().top - y), haut);
-      // Au toucher, un navigateur donne le focus à la case, et la montre avec sa marge (Chrome récent) ou sans (Chrome 141) ; un iPhone ne le lui
-      // donne pas du tout. La page ne compte sur aucun des trois : le second passage touche l’étiquette sans focus, comme lui.
+      // Au toucher, un navigateur donne le focus à la case, et la montre avec sa marge (Chrome récent) ou sans (Chrome 141, celui de GitHub) ; un
+      // iPhone ne le lui donne pas du tout. La page ne compte sur aucun des trois : elle lit la marge elle-même. Le second passage touche
+      // l’étiquette sans focus, comme un iPhone.
       for (const sansFocus of [false, true]) {
         const comment = sansFocus ? 'sans focus' : 'au toucher';
         const toucher = async () => {

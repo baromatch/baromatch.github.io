@@ -72,9 +72,18 @@ test.describe('le premier écran : la devanture, la promesse, le bouton, la conf
       for (let i = 0; i < bande.pixels.length; i += 4) if (Math.max(bande.pixels[i], bande.pixels[i + 1], bande.pixels[i + 2]) > 60) clairs[(i / 4) % bande.largeur] += 1;
       expect(clairs.slice(-40).reduce((a, b) => a + b, 0), 'de la nuit à droite de la devanture').toBe(0);
       expect(clairs.slice(0, 80).reduce((a, b) => a + b, 0), 'la devanture va jusque-là, en grand').toBeGreaterThan(200);
+      // Entre les derniers mots du premier écran et le titre de la salle, un souffle de nuit, pas 300 px de noir (22 décembre 2026) ; dans
+      // les deux langues.
+      const nuit = async () => (await boite(page, '.veillee h2')).haut - (await boite(page, '.ouverture-bars__promesse')).bas;
+      expect(await nuit()).toBeGreaterThanOrEqual(120);
+      expect(await nuit()).toBeLessThanOrEqual(200);
       // Une seule soirée d’exemple : une salle, une heure de démonstration.
       await expect(page.locator('.salle')).toHaveCount(1);
       await expect(page.locator('.salle-soir__heure')).toHaveCount(1);
+      await page.goto('/en/for-bars/');
+      await page.waitForFunction(laPoliceEstLa);
+      expect(await nuit()).toBeGreaterThanOrEqual(120);
+      expect(await nuit()).toBeLessThanOrEqual(200);
     });
   }
 });

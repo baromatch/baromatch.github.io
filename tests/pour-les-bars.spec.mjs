@@ -707,27 +707,42 @@ test.describe('ce que la page charge', () => {
 // a ses règles dans la page ; pour-les-bars.css et le script du formulaire attendent qu’il soit affiché
 // (pour-les-bars-amorce.js). Lighthouse mobile : 93–97 quand ils partaient avec le reste, 98–99 depuis.
 test.describe('le premier écran d’abord', () => {
-  // La part de chaque boîte qui est à l’écran (un conteneur peut grandir sous l’écran sans que rien ne bouge). La salle
-  // (.salle, aria-hidden), loin sous le premier écran, compterait par sa boîte seule.
-  const boitesALEcran = (page) => page.evaluate(() => [...document.querySelectorAll('body *')]
-    .filter((e) => !e.parentElement.closest('.salle'))
-    .map((e) => [e, e.getBoundingClientRect()])
-    .filter(([, b]) => b.width > 0 && b.height > 0 && b.top < window.innerHeight && b.bottom > 0)
-    .map(([e, b]) => {
-      const haut = Math.max(b.top, 0);
-      const bas = Math.min(b.bottom, window.innerHeight);
-      return `${e.tagName.toLowerCase()}.${e.getAttribute('class') ?? ''} ${Math.round(b.left)},${Math.round(haut)} ${Math.round(b.width)}×${Math.round(bas - haut)}`;
-    }));
-  // Les boîtes qui ont bougé de plus de `tolerance` pixels entre deux relevés.
+  // La part de chaque boîte qui est à l’écran (un conteneur peut grandir sous l’écran sans que rien ne bouge). La suite de la page n’en est
+  // pas : elle attend la feuille, cachée (opacity 0, vérifié plus bas), et paraît d’un coup, à une place encore vide ; sur un très grand
+  // écran, son début est sous le premier.
+  // Chaque élément garde son numéro d’un relevé à l’autre (« #12 ») : une boîte se compare à elle-même.
+  const boitesALEcran = (page) => page.evaluate(() => {
+    window.numeros ??= new Map();
+    return [...document.querySelectorAll('body *')]
+      .filter((e) => !e.closest('main > :not(.scene, .contact)'))
+      .map((e) => [e, e.getBoundingClientRect()])
+      .filter(([, b]) => b.width > 0 && b.height > 0 && b.top < window.innerHeight && b.bottom > 0)
+      .map(([e, b]) => {
+        if (!window.numeros.has(e)) window.numeros.set(e, window.numeros.size);
+        const haut = Math.max(b.top, 0);
+        const bas = Math.min(b.bottom, window.innerHeight);
+        return `#${window.numeros.get(e)} ${e.tagName.toLowerCase()}.${e.getAttribute('class') ?? ''} ${Math.round(b.left)},${Math.round(haut)} ${Math.round(b.width)}×${Math.round(bas - haut)}`;
+      });
+  });
+  // Les boîtes qui ont bougé de plus de `tolerance` pixels entre deux relevés, ou qui sont entrées dans l’écran, ou sorties. Une seule
+  // exception : au bord de l’écran, une boîte qui n’y montre qu’un pixel de plus que la tolérance peut y entrer ou en sortir sans que
+  // rien ait bougé (à 412 × 823, l’étiquette de la case commence à 822,4 ou à 823,0 px selon l’arrondi du défilement).
   const bougees = (avant, apres, tolerance) => {
-    const lire = (ligne) => ligne.match(/^(.*) (-?\d+),(-?\d+) (\d+)×(\d+)$/);
-    if (avant.length !== apres.length) return [`${avant.length} boîtes, puis ${apres.length}`];
-    return avant.filter((ligne, i) => {
-      const [, nom, ...a] = lire(ligne);
-      const [, autre, ...b] = lire(apres[i]);
-      return nom !== autre || a.some((v, j) => Math.abs(Number(v) - Number(b[j])) > tolerance);
-    }).map((ligne) => `${ligne} → ${apres[avant.indexOf(ligne)]}`);
+    const lire = (ligne) => { const [, numero, nom, ...boite] = ligne.match(/^#(\d+) (.*) (-?\d+),(-?\d+) (\d+)×(\d+)$/); return [numero, { ligne, nom, boite: boite.map(Number) }]; };
+    const [a, b] = [new Map(avant.map(lire)), new Map(apres.map(lire))];
+    return [...new Set([...a.keys(), ...b.keys()])].filter((n) => {
+      const [x, y] = [a.get(n), b.get(n)];
+      if (!x || !y) return (x ?? y).boite[3] > tolerance + 1;
+      return x.nom !== y.nom || x.boite.some((v, j) => Math.abs(v - y.boite[j]) > tolerance);
+    }).map((n) => `${a.get(n)?.ligne ?? 'absente'} → ${b.get(n)?.ligne ?? 'absente'}`);
   };
+  test('témoin : une boîte qui bouge de 2 px, qui entre dans l’écran de 3 px ou qui en sort est vue ; un pixel au bord ne compte pas', () => {
+    const repos = ['#1 p.a 16,100 300×40', '#2 p.b 16,820 300×2'];
+    expect(bougees(repos, ['#1 p.a 16,101 300×40', '#2 p.b 16,820 300×2', '#3 p.c 16,822 300×1'], 1)).toEqual([]);
+    expect(bougees(repos, ['#1 p.a 16,102 300×40', '#2 p.b 16,820 300×2'], 1)).toHaveLength(1);
+    expect(bougees(repos, [...repos, '#3 p.c 16,820 300×3'], 1)).toEqual(['absente → #3 p.c 16,820 300×3']);
+    expect(bougees(repos, [repos[1]], 1)).toEqual(['#1 p.a 16,100 300×40 → absente']);
+  });
   // Retient une adresse jusqu’à ce qu’on la lâche.
   const retenir = async (page, motif) => {
     let lacher;
@@ -1428,12 +1443,16 @@ test.describe('le mouvement', () => {
   };
   for (const [largeur, hauteur] of [[390, 844], [1440, 900]]) {
     test(`à ${largeur} px, la salle prend trois tailles, 40, 80 et 120 places : chaque place sur son tabouret, les chiffres justes, et la page ne bouge pas`, async ({ page }) => {
+      const photos = [];
+      page.on('request', (r) => { if (/\/img\/carton\/salle\./.test(r.url())) photos.push(r.url()); });
       await page.setViewportSize({ width: largeur, height: hauteur });
       await page.goto(PAGE);
       await pret(page);
       await page.waitForFunction(laPoliceEstLa);
       await page.locator('.salle').scrollIntoViewIfNeeded();
-      await expect.poll(() => page.locator('.salle img').evaluateAll((l) => l.length === 2 && l.every((i) => i.complete && i.naturalWidth > 0))).toBe(true);
+      await expect.poll(() => page.locator('.salle img').evaluateAll((l) => l.length === 1 && l.every((i) => i.complete && i.naturalWidth > 0))).toBe(true);
+      // La seconde pose attend qu’on touche une taille : avant, la photo n’est demandée qu’une fois (Chrome 141 la redemandait au chargement).
+      expect(photos).toHaveLength(1);
       const boutons = page.locator('[data-taille]');
       await expect(boutons).toHaveText(['40 places', '80 places', '120 places']);
       expect(await boutons.evaluateAll((l) => l.map((b) => b.getAttribute('aria-pressed')))).toEqual(['false', 'true', 'false']);
@@ -1464,6 +1483,8 @@ test.describe('le mouvement', () => {
       for (const taille of [40, 120, 80]) {
         await page.locator(`[data-taille="${taille}"]`).click();
         await expect(page.locator('.salle__tables i')).toHaveCount(taille);
+        // Quand la salle change, les deux morceaux de la photo sont là, prêts à peindre : jamais une demi-salle.
+        expect(await page.locator('.salle img').evaluateAll((l) => l.map((i) => i.complete && i.naturalWidth > 0))).toEqual([true, true]);
         expect(await salle(page), `${taille} places`).toEqual(TAILLES[taille] ?? A_21_H);
         await expect(page.locator('#salle-quota')).toHaveText(`${{ 40: 15, 80: 35, 120: 50 }[taille]} places sur Baromatch`);
         expect(await boutons.evaluateAll((l) => l.map((b) => [b.dataset.taille, b.getAttribute('aria-pressed')]))).toEqual(['40', '80', '120'].map((t) => [t, String(t === String(taille))]));

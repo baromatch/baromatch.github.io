@@ -240,7 +240,7 @@ const prochainsMatchs = (match, { prochains, aUnePage, statutDuMatch, clubsSuivi
 ${affiches.map((m) => `<li><a href="${voix.adresse(m)}">${afficheDuMatch(m, { classe: 'belle--petite', langue })}<span class="mur__quand"><time datetime="${debutDe(m)}">${e(capitale(jourEtHeure(m, t, voix)))}</time> <span>${e(m.competition)}</span></span></a></li>`).join('\n')}
 </ul>\n` : '';
   return `<section class="chap regarder-section prochains${affiches.length && reste.length ? ' prochains--deux' : ''}" aria-labelledby="titre-prochains">
-<h2 id="titre-prochains">${e(t.prochains.replace('{clubs}', `${match.domicile.court}${voix.et}${match.exterieur.court}`))}</h2>
+<h2 id="titre-prochains">${e(t.prochains.replace('{clubs}', `${voix.soude(match.domicile.court)}${voix.et}${voix.soude(match.exterieur.court)}`))}</h2>
 ${mur}${reste.length ? `${rangs(reste.map((m) => rangDuMatch(m, { avecPage: aUnePage(m), suite: statutDuMatch(m), langue })))}\n` : ''}${montres.length ? '' : `<p class="chap__intro">${e(t.aucunProchain)}</p>\n`}${clubs ? `<p class="regarder-agenda__clubs">${clubs}</p>\n` : ''}</section>`;
 };
 

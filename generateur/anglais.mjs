@@ -34,7 +34,7 @@ import { adresseDe, cheminDuBar, cheminDuMatch, debutDe, filDAriane, IMAGE, list
 import { cheminEnAnglais, heureALAnglaise, jourALAnglaise, jourEntierALAnglaise, VOIX } from './langue.mjs';
 import { corpsDuMatch, FEUILLE_DU_MATCH } from './match.mjs';
 import { couper, grouperParLieu, SEUILS } from './pages.mjs';
-import { chapitre, feuille, lieux, motsDeLaScene, rangDuMatch, rangs, scene, sommaire, titreEnLignes } from './scene.mjs';
+import { chapitre, feuille, lieux, motsDeLaScene, pageDeLaFeuille, PLIS_SUR_DEUX_PAGES, plisEnDeux, rangDuMatch, rangs, scene, sommaire, surLesDeuxPages, titreEnLignes } from './scene.mjs';
 import { FEUILLE_DU_CLUB } from './suivre.mjs';
 import { LIGNE_DU_DECOMPTE, tableauPossible } from './tableau.mjs';
 import { echapper as e, sansAccents, slug as motsDuNom } from './texte.mjs';
@@ -325,7 +325,7 @@ ${apres}`;
   // des plis, chacun avec son nombre de matchs. grand : le chiffre du jour en très grand (club.css, .date) ; sinon, une ligne, et
   // « Tonight, Tuesday 22 December » pour le jour même.
   const duSoir = (matchs) => matchs.every((m) => heureDuJour(m.debut) >= 17);
-  const parJour = (matchs, { grand = false, sansCompetition = false } = {}) => {
+  const joursDe = (matchs, { grand = false, sansCompetition = false } = {}) => {
     // Sans sa compétition, ou quand ses bars ont leur ligne (club.css, .regarder-compte), une ligne se passe de « · ».
     const suite = (m) => (sansCompetition || (grand && !m.statut) ? etatDuMatch(m).replace(/^ · /, sansCompetition ? '' : ' ') : etatDuMatch(m));
     const ligne = (m) => (enFrancaisSeulement.has(m.slug)
@@ -345,8 +345,12 @@ ${apres}`;
       if (ouvert) ouverts.push(`${date}\n${lignes}`);
       else plis.push(`<details class="${grand ? 'pli' : 'question'}"><summary>${grand ? date : `<span>${enLettres}</span>`} <small>${e(nombre(lesSiens.length, t.guide.matchs, t.guide.matchsPluriel))}</small></summary>\n${lignes}\n</details>`);
     }
+    return { ouverts, plis };
+  };
+  const parJour = (matchs, options = {}) => {
+    const { ouverts, plis } = joursDe(matchs, options);
     const ensuite = plis.join('\n');
-    return [...ouverts, ensuite && !grand ? `<div class="questions">\n${ensuite}\n</div>` : ensuite].filter(Boolean).join('\n');
+    return [...ouverts, ensuite && !options.grand ? `<div class="questions">\n${ensuite}\n</div>` : ensuite].filter(Boolean).join('\n');
   };
   // avecBars : les vrais bars de Paris qui montrent un match du guide (sa description) ; montres : ceux que la page montre.
   const ajouterUnGuide = ({ textes: tg, titrePage: nomDeLaPage, matchs, bars, montres, nom, ...p }) => {
@@ -462,10 +466,14 @@ ${motsDeLaScene({
   })}`,
     });
     const lesClubs = [...new Map(joues.flatMap((m) => [m.domicile, m.exterieur]).map((club) => [club.cle, club])).values()].filter(leSien).sort((a, b) => a.court.localeCompare(b.court, 'en'));
+    // Beaucoup de jours à venir (scene.mjs, PLIS_SUR_DEUX_PAGES) : le premier en face de la liste d’attente, les suivants sur les deux pages.
+    const sesJours = joursDe(matchs, { grand: true, sansCompetition: true });
+    const longue = sesJours.plis.length >= PLIS_SUR_DEUX_PAGES;
     const sesMatchs = chapitre({
       id: 'titre-matchs', titre: tg.titreMatchs, classe: 'chap--ouvre', intro: matchs.length ? `${nombre(joues.length, t.guide.aVenir, t.guide.aVenirPluriel)} ${intro}` : tg.sansMatch,
-      corps: matchs.length ? parJour(matchs, { grand: true, sansCompetition: true }) : '',
+      corps: matchs.length ? (longue ? sesJours.ouverts.join('\n') : parJour(matchs, { grand: true, sansCompetition: true })) : '',
     });
+    const lesSuivants = longue ? chapitre({ id: 'titre-jours', titre: t.guide.titreJours, corps: plisEnDeux(sesJours.plis) }) : '';
     const lesAutres = autres.length ? chapitre({ id: 'titre-autres', titre: tg.titreAutres, corps: parJour(autres, { grand: true }) }) : '';
     const sesBars = chapitre(montres.length ? { id: 'titre-bars', titre: tg.titreBars, corps: `${lesBars(montres, tousLesMatchs)}\n${tuTiensUnBar}` }
       : { id: 'titre-bars', titre: barsDeParis.length ? tg.titreBars : t.premiersBars.titre, intro: tg.sansBar, corps: tuTiensUnBar });
@@ -480,7 +488,15 @@ ${lesClubs.map((club) => `<li><a href="${cheminEnAnglais(leSien(club).slug)}">${
     const colonnes = lesAutres && !sesClubs ? [[sesMatchs, sesBars], [appel(2), lesAutres, liens]] : [[sesMatchs, lesAutres], [sesBars, appel(2), sesClubs, liens]];
     ajouterUnGuide({
       textes: tg, cle, nom, chemin, titrePage: bars.length ? tg.titrePage : tg.titrePageSansBar, matchs: tousLesMatchs, bars, montres, ...indexDuGuide(cle, matchs), piece: 'competition', feuilles: [FEUILLE_DU_CLUB],
-      corps: `${laScene}\n${feuille({ fil: fil([parisCourt, { nom, chemin }]), pages: colonnes.map((p) => p.filter(Boolean).join('\n')) })}`,
+      corps: `${laScene}\n${feuille({
+        fil: fil([parisCourt, { nom, chemin }]),
+        ...(longue ? {
+          corps: [
+            pageDeLaFeuille(sesMatchs), pageDeLaFeuille([sesBars, appel(2)].filter(Boolean).join('\n')), surLesDeuxPages(lesSuivants),
+            lesAutres && surLesDeuxPages(lesAutres), sesClubs && surLesDeuxPages(sesClubs), surLesDeuxPages(liens),
+          ].filter(Boolean).join('\n'),
+        } : { pages: colonnes.map((p) => p.filter(Boolean).join('\n')) }),
+      })}`,
     });
   };
   // La Premier League : une sélection de ses matchs (jamais « tous »), une heure de plus qu’au Royaume-Uni.

@@ -278,7 +278,7 @@ test('un match commencé quitte « Les prochains matchs » : il a son chapitre, 
   expect(lu(commenceDe(psg))).toMatch(/^Déjà commencé .*PSG – OL Commencé à 20:45 Ligue 1, à domicile$/);
   expect(commenceDe(psg).match(/class="belle belle--petite belle--eclipse"/g)).toHaveLength(1);
   expect(psg.contenu.indexOf('id="titre-commence"')).toBeLessThan(psg.contenu.indexOf('id="titre-matchs"'));
-  expect(lu(listeDe(psg))).toMatch(/Paris Saint-Germain : 1 match à venir\..*PSG – OM 20:45/);
+  expect(lu(listeDe(psg))).toMatch(/Paris Saint-Germain : 1 match d’ici le 29 décembre, à l’heure de Paris\..*PSG – OM 20:45/);
   expect(lu(listeDe(psg))).not.toMatch(/OL|Commencé/);
   expect(listeDe(psg)).not.toContain('belle--eclipse');
   expect(annoncesDe(psg)).toEqual(['PSG – OM']);
@@ -296,7 +296,7 @@ test('un match commencé quitte « Les prochains matchs » : il a son chapitre, 
   expect(lu(sceneDe(ligue1))).toContain('Le prochain : PSG – OM Lundi 28 décembre à 20:45');
   expect(lu(commenceDe(ligue1))).toMatch(/^Déjà commencé Lundi 21 décembre 20:45 PSG – OL Commencé à 20:45$/);
   expect(commenceDe(ligue1).match(/class="belle belle--petite belle--eclipse"/g)).toHaveLength(1);
-  expect(lu(listeDe(ligue1))).toMatch(/1 match à venir\./);
+  expect(lu(listeDe(ligue1))).toMatch(/1 match d’ici le 29 décembre, à l’heure de Paris\./);
   expect(lu(listeDe(ligue1))).not.toMatch(/OL|Commencé/);
   expect(annoncesDe(ligue1)).toEqual(['Lens – OM', 'PSG – OM']);
   // Un match reporté n’a pas d’affiche : sa ligne le dit.
@@ -328,7 +328,7 @@ test('un match est joué 2 h 15 après son coup d’envoi, 3 h dans une coupe : 
 test('un match reporté le dit à la place de son heure, et ne compte pas', async () => {
   const site = await soirDeMatch(PENDANT_LE_MATCH);
   const om = pageDe(site, '/matchs/club/om/');
-  expect(lu(listeDe(om))).toContain('Olympique de Marseille : 1 match à venir.');
+  expect(lu(listeDe(om))).toContain('Olympique de Marseille : 1 match d’ici le 29 décembre, à l’heure de Paris.');
   const [reporte] = [...listeDe(om).matchAll(/<li id="m-2026-12-23">[\s\S]*?<\/li>/g)].map((m) => m[0]);
   expect(lu(reporte)).toMatch(/Lens – OM Match reporté Ligue 1, à l’extérieur$/);
   expect(lu(reporte)).not.toMatch(/\d\d:\d\d/);

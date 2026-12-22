@@ -175,7 +175,8 @@ test('le menu au téléphone, texte de 100 à 200 % : aucun mot coupé ni couver
 test('à l’ordinateur, deux pages côte à côte se finissent presque ensemble', async ({ browser }) => {
   test.setTimeout(120_000);
   const adresse = await vraieSemaine();
-  for (const chemin of ['/en/', '/en/premier-league/', '/en/champions-league/']) {
+  // La Premier League en français aussi : ses seize jours suivants tenaient une colonne, à côté de 1 100 px de papier vide.
+  for (const chemin of ['/en/', '/en/premier-league/', '/en/champions-league/', '/matchs/competition/premier-league/']) {
     const contexte = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const onglet = await contexte.newPage();
     await onglet.goto(`${adresse}${chemin}`);
@@ -189,6 +190,19 @@ test('à l’ordinateur, deux pages côte à côte se finissent presque ensemble
     for (let i = 0; i < pages.length; i += 2) {
       const [gauche, droite] = pages.slice(i, i + 2);
       expect(Math.min(gauche, droite) / Math.max(gauche, droite), `${chemin}, rangée ${i / 2 + 1} : ${gauche} px à gauche, ${droite} px à droite`).toBeGreaterThan(0.75);
+    }
+    // Beaucoup de jours suivants : deux colonnes fixes, côte à côte, dans l’ordre du calendrier ; en ouvrir un ne déplace pas l’autre.
+    if (chemin.includes('premier-league')) {
+      const colonnes = onglet.locator('.plis > div');
+      const hauts = () => colonnes.evaluateAll((l) => l.map((x) => [...x.querySelectorAll('.pli')].map((pli) => Math.round(pli.getBoundingClientRect().top + window.scrollY))));
+      const [gauche, droite] = await hauts();
+      expect(gauche.length + droite.length, chemin).toBeGreaterThanOrEqual(10);
+      expect(Math.abs(gauche.length - droite.length), chemin).toBeLessThanOrEqual(1);
+      expect(gauche[0], chemin).toBe(droite[0]);
+      await colonnes.first().locator('summary').first().click();
+      const [ouverte, voisine] = await hauts();
+      expect(ouverte[1], chemin).toBeGreaterThan(gauche[1]);
+      expect(voisine, chemin).toEqual(droite);
     }
     await contexte.close();
   }
@@ -222,6 +236,25 @@ test('le fil d’un match ne coupe jamais un nom, du plus petit téléphone à l
       await contexte.close();
     }
   }
+});
+
+// Le plus petit téléphone, la vraie semaine la plus chargée (jusqu’à trente-six clubs autour de l’affiche) : le bouton se touche sans défiler.
+test('à 320 × 640, le bouton de chaque page en anglais et de chaque compétition est entier au premier écran', async ({ browser }) => {
+  const adresse = await vraieSemaine();
+  const contexte = await browser.newContext({ viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+  const onglet = await contexte.newPage();
+  const competitions = ['ligue-1', 'ligue-des-champions', 'premier-league', 'serie-a'].map((cle) => `/matchs/competition/${cle}/`);
+  for (const chemin of ['/en/', '/en/premier-league/', '/en/champions-league/', ...competitions]) {
+    await onglet.goto(`${adresse}${chemin}`);
+    await onglet.evaluate(() => document.fonts.ready);
+    const { bas, recouvert } = await onglet.locator('.scene__bouton').evaluate((b) => {
+      const r = b.getBoundingClientRect();
+      return { bas: r.bottom, recouvert: !b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)) };
+    });
+    expect(bas, chemin).toBeLessThanOrEqual(640);
+    expect(recouvert, chemin).toBe(false);
+  }
+  await contexte.close();
 });
 
 test('texte à 200 % : une ligne de match commence par son heure, ses deux disques à côté, le match dessous', async ({ browser }) => {

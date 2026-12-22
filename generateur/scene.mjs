@@ -197,6 +197,14 @@ ${dedans}
 </div>`;
 };
 
+// Beaucoup de jours à venir (la Premier League en montre seize) : à l’ordinateur, leurs plis tiennent les deux pages, en deux colonnes à
+// soi (ouvrir un jour ne déplace que les siens), au lieu d’une colonne à côté d’une page vide ; au téléphone, une seule liste (club.css).
+export const PLIS_SUR_DEUX_PAGES = 10;
+export const plisEnDeux = (plis) => {
+  const moitie = Math.ceil(plis.length / 2);
+  return `<div class="plis">\n${[plis.slice(0, moitie), plis.slice(moitie)].map((colonne) => `<div>\n${colonne.join('\n')}\n</div>`).join('\n')}\n</div>`;
+};
+
 // Les bars d’un match ou d’une ville, rangés par lieu : à gauche l’arrondissement en grand (« 11e »), à droite ses bars, chacun une
 // entrée du programme (gabarits.mjs, carteDuBar). quartiers : [{ arrondissement, elements }] (pages.mjs, grouperParLieu) ; carte :
 // l’élément (une soirée ou un bar) → son HTML ; niveau : celui du titre de l’arrondissement, un sous celui de la ville.

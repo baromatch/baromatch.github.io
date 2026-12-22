@@ -14,7 +14,7 @@ import { sansInsignes } from './outils/insignes.mjs';
 import { CAPTURE, MAINTENANT_DE_LA_CAPTURE, MAINTENANT_DU_SCENARIO, SCENARIO, contenuDuScenario } from './outils/site-genere.mjs';
 import { chargerLeContenu } from '../generateur/contenu.mjs';
 import { texteVisible } from '../generateur/controle.mjs';
-import { rangerLesClubs } from '../generateur/disque.mjs';
+import { etalDeLaCompetition, rangerLesClubs } from '../generateur/disque.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
 import { CHEMIN_DU_GUIDE, TEXTES_SUIVRE, cheminDeLaCompetition, cheminDuClub, momentDesMatchs } from '../generateur/suivre.mjs';
 
@@ -238,9 +238,13 @@ test('aujourd’hui, sans aucun bar publié : les titres des clubs et des compé
   expect(pageDe(capture, '/matchs/club/arsenal/').description).not.toContain('agenda');
   // En grand sur la page, le même fait en quatre mots ; l’heure de Paris est dite au-dessus de la liste.
   expect(h1De(pageDe(capture, '/matchs/club/om/'))).toBe('Le prochain match de l’OM');
-  expect(lu(chapitre(pageDe(capture, '/matchs/club/om/'), 'titre-matchs'))).toMatch(/\d+ matchs à venir\. Toutes les heures sont celles de Paris\./);
-  // Son nom entier, une fois, au-dessus de la liste : « Olympique de Marseille : 6 matchs à venir. »
-  expect(lu(chapitre(pageDe(capture, '/matchs/club/om/'), 'titre-matchs'))).toMatch(/Olympique de Marseille : \d+ matchs à venir\. Toutes les heures sont celles de Paris\./);
+  // Son nom entier, une fois, au-dessus de la liste, son nombre de matchs, et jusqu’où vont les données : leur dernier jour, calculé.
+  const dernier = Math.max(...capture.donnees.matchs.map((m) => m.debut));
+  expect(new Date(dernier).toISOString()).toMatch(/^2026-11-08T/);
+  expect(lu(chapitre(pageDe(capture, '/matchs/club/om/'), 'titre-matchs'))).toContain('Olympique de Marseille : 6 matchs d’ici le 8 novembre, à l’heure de Paris.');
+  const deLaLigue1 = lu(chapitre(pageDe(capture, '/matchs/competition/ligue-1/'), 'titre-matchs'));
+  expect(deLaLigue1).toMatch(/^Les prochains matchs de la Ligue 1 \d+ matchs d’ici le 8 novembre, à l’heure de Paris\. Chaque club a aussi son agenda/);
+  expect(deLaLigue1).not.toContain('championnat de France');
   // Hors de la liste, un club avec un match à venir dit la même chose.
   expect(pageDe(capture, '/matchs/club/arsenal/').titre).toBe('Prochain match d’Arsenal : date, heure et calendrier');
   // Le jeudi 15 octobre au soir, la Ligue 1 joue ce week-end ; la Ligue des champions, la semaine d’après seulement.
@@ -327,27 +331,54 @@ test('au milieu d’une journée, le mur s’arrête au week-end ; ce qui se jou
   expect(corps(page)).not.toContain('Le Mans – Toulouse');
 });
 
-test('la table d’une compétition : l’affiche au milieu, chaque club une fois autour, ceux du match à ses côtés, de deux à trente-six clubs', () => {
-  for (let n = 2; n <= 40; n += 1) {
-    const { c, h, rangs, premier, depart } = rangerLesClubs(n);
-    const l = { 4: 2, 6: 2, 7: 3, 9: 3 }[c];
-    // Assez de places, et jamais un rang vide : le rang du fond a au moins un disque, au milieu de la table.
-    expect(rangs * c - l * h, `${n} clubs`).toBeGreaterThanOrEqual(n);
-    if (rangs > h) {
-      expect(premier, `${n} clubs`).toBe(n - (c - l) * h - (rangs - h - 1) * c);
-      expect(premier, `${n} clubs`).toBeGreaterThan(0);
-      expect(premier, `${n} clubs`).toBeLessThanOrEqual(c);
-      expect(2 * (depart - 1) + 2 * premier, `${n} clubs : le rang du fond est centré`).toBe(2 * c);
-    }
+// La grille de la table (club.css, .etal), remplie comme le navigateur la remplit : l’affiche, le temps qui reste, puis chaque disque. Rien
+// ne se recouvre, rien ne sort. Rend le nombre de places prises.
+const remplirLaTable = (n, reste) => {
+  const ou = `${n} clubs${reste ? ', avec le temps qui reste' : ''}`;
+  const { c, l, h, k, disques, rangs, premier, depart } = rangerLesClubs(n, { reste });
+  const prises = new Set();
+  const libre = (x, y) => !prises.has(`${x},${y}`) && !prises.has(`${x + 1},${y}`);
+  const poser = (x, y, large, quoi) => {
+    expect(x >= 1 && x + large - 1 <= 2 * c && y >= 1 && y <= rangs, `${ou} : ${quoi} hors de la table (${x}, ${y})`).toBe(true);
+    for (let i = x; i < x + large; i += 1) { expect(prises.has(`${i},${y}`), `${ou} : ${quoi} sur un autre (${i}, ${y})`).toBe(false); prises.add(`${i},${y}`); }
+  };
+  for (let y = rangs - h + 1; y <= rangs; y += 1) poser(c - l + 1, y, 2 * l, 'l’affiche');
+  if (k) for (const y of rangs > h ? [rangs - h, rangs - h + 1] : [1]) poser(c + l + 1, y, 2 * k, 'le temps qui reste');
+  const aCote = reste && n > 4 ? 0 : 2;
+  if (aCote) { poser(c - l - 1, rangs - 1, 2, 'le premier club du match'); poser(c + l + 1, rangs - 1, 2, 'le second club du match'); }
+  let [x, y] = [1, 1];
+  for (let i = 0; i < disques - aCote; i += 1) {
+    const colonne = i === 0 && depart > 1 ? depart : i === premier && premier > 0 ? 1 : null;
+    if (colonne) { if (colonne < x) y += 1; x = colonne; while (!libre(x, y)) y += 1; }
+    else while (x + 1 > 2 * c || !libre(x, y)) { x += 1; if (x + 1 > 2 * c) [x, y] = [1, y + 1]; }
+    poser(x, y, 2, `le disque ${i + 1}`);
   }
-  // Les dix-huit clubs de la Ligue 1 font une couronne pleine : quatre rangs, aucune place vide.
-  expect(rangerLesClubs(18)).toMatchObject({ c: 6, h: 3, rangs: 4, premier: 6, depart: 1 });
+  return { c, rangs, premier, pleine: prises.size === 2 * c * rangs };
+};
+test('la table d’une compétition : l’affiche au milieu, le temps qui reste sur son coin, aucun disque caché, de deux à quarante clubs', () => {
+  for (let n = 2; n <= 40; n += 1) for (const reste of [false, true]) remplirLaTable(n, reste);
+  // Les dix-huit clubs de la Ligue 1 font une couronne pleine, avec ou sans le temps qui reste : quatre rangs, aucune place vide.
+  expect(remplirLaTable(18, true)).toEqual({ c: 6, rangs: 4, premier: 5, pleine: true });
+  expect(remplirLaTable(18, false)).toEqual({ c: 6, rangs: 4, premier: 6, pleine: true });
+
   const page = pageDe(capture, '/matchs/competition/ligue-1/');
   const table = page.contenu.match(/<ul class="etal__clubs"[\s\S]*?<\/ul>/)[0];
-  const jetons = [...table.matchAll(/<li(?: class="([^"]*)")?><a class="jeton" href="\/matchs\/club\/([a-z0-9-]+)\/">([\s\S]*?)<\/a><\/li>/g)].map((m) => ({ place: m[1] ?? '', cle: m[2] }));
+  const jetons = [...table.matchAll(/<li(?: class="([^"]*)")?><a class="jeton" href="\/matchs\/club\/([a-z0-9-]+)\/">([\s\S]*?)<\/a><\/li>/g)].map((m) => m[2]);
   expect(jetons).toHaveLength(table.match(/<li\b/g).length);
-  expect(new Set(jetons.map((x) => x.cle)).size).toBe(jetons.length);
+  expect(new Set(jetons).size).toBe(jetons.length);
+  // Le prochain match est sur l’affiche, le temps qui reste sur son coin (le même sous-bock que sur la page d’un club), et plus de ligne grise.
   const [premierMatch] = lignesDe(page);
-  expect(jetons.slice(0, 2).map((x) => x.place)).toEqual(['etal__a', 'etal__b']);
   expect(nomDuMatch(page.contenu.match(/<div class="etal__envoi[\s\S]*?<\/div>/)[0])).toBe(premierMatch.nom);
+  expect(page.contenu).toMatch(/<\/ul>\n<div class="etal__envoi[\s\S]*?<\/div>\n<div class="decompte reste objet etal__reste" data-decompte="2026-10-16T20:45:00\+02:00"><span class="visuellement-cache"><\/span><span class="galet voyage" aria-hidden="true">/);
+  expect(page.contenu).not.toContain('<p class="decompte"');
+  // Chaque autre club a son disque ; les deux du match sont sur l’affiche, et avec tous les autres au bas de la page.
+  const tous = [...chapitre(page, 'titre-clubs').matchAll(/href="\/matchs\/club\/([a-z0-9-]+)\/"/g)].map((m) => m[1]);
+  expect(tous).toHaveLength(18);
+  expect([...jetons].sort()).toEqual(tous.filter((cle) => !['le-mans', 'toulouse'].includes(cle)).sort());
+  // Sans rien à compter (une heure pas encore confirmée), pas de sous-bock : les deux clubs du match sont contre l’affiche.
+  const matchs = capture.donnees.matchs.filter((m) => m.competition === 'Ligue 1' && m.debut > MAINTENANT_DE_LA_CAPTURE).sort((a, b) => a.debut - b.debut);
+  const sans = etalDeLaCompetition(matchs, matchs[0], { titre: 'Les clubs', adresse: () => null });
+  expect([...sans.matchAll(/<li(?: class="([^"]*)")?>/g)].map((m) => m[1] ?? '').slice(0, 2)).toEqual(['etal__a', 'etal__b']);
+  expect(sans.match(/<li\b/g)).toHaveLength(18);
+  expect(sans).not.toMatch(/etal--reste|data-decompte/);
 });

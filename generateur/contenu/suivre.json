@@ -38,7 +38,7 @@
     "Ligue 1": {
       "cle": "ligue-1",
       "nom": "la Ligue 1",
-      "phrase": "La Ligue 1 est le championnat de France. Chacun de ses clubs a aussi son agenda sur Baromatch, à ajouter au calendrier de ton téléphone."
+      "phrase": "Chaque club a aussi son agenda sur Baromatch, à ajouter au calendrier de ton téléphone."
     },
     "Ligue des champions": {
       "cle": "ligue-des-champions",
@@ -58,22 +58,22 @@
     "Premier League": {
       "cle": "premier-league",
       "nom": "la Premier League",
-      "phrase": "La Premier League est le championnat d’Angleterre. L’Angleterre a une heure de moins que Paris, toute l’année : les heures écrites ici sont celles de Paris."
+      "phrase": "La Premier League est le championnat d’Angleterre. L’Angleterre a une heure de moins que Paris, toute l’année."
     },
     "LaLiga": {
       "cle": "liga",
       "nom": "LaLiga",
-      "phrase": "LaLiga est le championnat d’Espagne. Les heures écrites ici sont celles de Paris."
+      "phrase": "LaLiga est le championnat d’Espagne."
     },
     "Serie A": {
       "cle": "serie-a",
       "nom": "la Serie A",
-      "phrase": "La Serie A est le championnat d’Italie. Les heures écrites ici sont celles de Paris."
+      "phrase": "La Serie A est le championnat d’Italie."
     },
     "Bundesliga": {
       "cle": "bundesliga",
       "nom": "la Bundesliga",
-      "phrase": "La Bundesliga est le championnat d’Allemagne. Les heures écrites ici sont celles de Paris."
+      "phrase": "La Bundesliga est le championnat d’Allemagne."
     }
   },
   "fil": "Par club et par compétition",
@@ -104,7 +104,7 @@
   "titreJours": "Les jours suivants",
   "dejaCommence": "Déjà commencé",
   "dejaCommences": "Déjà commencés",
-  "heures": "Toutes les heures sont celles de Paris.",
+  "dIci": "{matchs} d’ici le {jour}, à l’heure de Paris",
   "chapeauSansMatch": "Pas de match au programme de Baromatch pour l’instant. Les prochains arrivent ici dès qu’ils sont annoncés.",
   "titreMatchs": "Les prochains matchs {de}",
   "titreMatchsCompetition": "Les prochains matchs de {nom}",

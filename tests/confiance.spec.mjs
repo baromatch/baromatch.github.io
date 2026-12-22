@@ -12,7 +12,8 @@ import path from 'node:path';
 import { racine } from './outils/environnement.mjs';
 import { MOT_DU_FONDATEUR, motPourMot, SIGNATURE_DU_FONDATEUR } from './outils/fondateur.mjs';
 import { liensDuPied, PIED, PIED_EN } from './outils/pied.mjs';
-import { contenuDuScenario, MAINTENANT_DU_SCENARIO, SCENARIO } from './outils/site-genere.mjs';
+import { CAPTURE, contenuDuScenario, MAINTENANT_DE_LA_CAPTURE, MAINTENANT_DU_SCENARIO, SCENARIO } from './outils/site-genere.mjs';
+import { chargerLeContenu } from '../generateur/contenu.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
 
 const ORIGINE = 'https://baromatch.fr';
@@ -276,8 +277,13 @@ test('comment on choisit les bars : l’accord écrit, et la phrase d’une page
   expect(accord).toContain('Après son accord écrit, pas avant.');
   // Le texte d’un bar parti, mot pour mot comme le générateur l’écrit sur sa page.
   expect(accord).toContain(`Sa page dit alors « ${TEXTES.bar.parti} » pendant 30 jours, puis disparaît.`);
-  // La phrase d’une page de match sans bar, mot pour mot comme le générateur l’écrit : vraie avec ou sans bar publié.
-  expect(normaliser(await page.locator('#match-sans-bar').textContent())).toContain(`« ${TEXTES.match.sansBar} »`);
+  // La phrase d’une page de match sans bar, mot pour mot comme une page du site l’écrit (jusqu’au 22 décembre 2026, la page citait une
+  // phrase qu’aucune page de match ne disait) : vraie avec ou sans bar publié.
+  const phrase = `${TEXTES.premiersBars.titreMatch}.`;
+  expect(normaliser(await page.locator('#match-sans-bar').textContent())).toContain(`« ${phrase} »`);
+  const { pages } = await construireEnMemoire({ source: `capture:${CAPTURE}`, maintenant: MAINTENANT_DE_LA_CAPTURE, racine, contenu: chargerLeContenu(racine) });
+  const unMatch = pages.find((p) => p.type === 'match');
+  expect(normaliser(unMatch.contenu.match(/<p class="scene__verite">([\s\S]*?)<\/p>/)?.[1].replace(/<[^>]+>/g, '') ?? '')).toContain(phrase);
 });
 
 test('comment on choisit les bars : les matchs, les places tenues par le bar, et ce qu’on refuse', async ({ page }) => {

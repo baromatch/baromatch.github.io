@@ -48,7 +48,14 @@ export const FEUILLE_DE_STYLE = '/affiche.css';
 // À l’écran, les trois feuilles à imprimer sont posées sur la table, sous la lampe : le papier est l’objet de la page.
 export const FEUILLE_DE_LA_TABLE = '/affiche-table.css';
 // Le bouton « Imprimer » ouvre la fenêtre d’impression (imprimer.js) ; sans script, il ne paraît pas et le mode d’emploi
-// dit comment imprimer.
+// dit comment imprimer. Rien n’est envoyé, rien n’est gardé ; sur l’affiche de la semaine, il regarde quelles cases sont cochées, le temps
+// de mesurer : elle tient sur une feuille jusqu’à 14 matchs. Des noms longs (« Fulham – Brighton & Hove Albion ») prennent deux lignes : à
+// 20 points, onze matchs anglais envoyaient le QR code, seul, sur une seconde feuille (le jury, 22 décembre 2026). Les noms à imprimer (ceux
+// des cases cochées, sinon tous) sont donc mesurés à la largeur du papier, et prennent la plus grande taille, de 20 à 12 points, qui tient
+// (affiche.css, --nom) ; mesurés encore quand la police arrive, et juste avant l’impression. Au-delà de 14, deux feuilles, à 20 points ; sans
+// ce script, 20 points. Ses nombres, en millimètres sur l’A4 (l’A3 agrandit tout) : 94, la largeur d’un nom et de sa compétition, à côté de
+// l’heure et de la paire (2,1 par lettre de la compétition, 32 au plus) ; 184, la place des jours entre la tête et le pied ; 10,3, une ligne
+// d’une heure seule ; 2,4, ce qui entoure un nom ou un jour.
 export const SCRIPT_DE_L_IMPRESSION = '<script src="/imprimer.js" defer></script>';
 // La feuille du patron : son adresse et ses textes (feuille-du-patron.json). Sa ligne « Où on en est » suit l’état de
 // l’appli (marque.json) : sans la phrase de cet état, ni la feuille, ni le lien qui y mène ; sans l’encodeur des QR

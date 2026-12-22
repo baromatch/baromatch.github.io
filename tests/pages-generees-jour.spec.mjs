@@ -319,9 +319,13 @@ const bordsTropFaibles = (bords) => bords.map((b) => {
   return { ...b, rapport: Math.min(avec(b.dehors), avec(b.dedans)) };
 })
   .filter((b) => b.largeur === '0px' || b.rapport < 3).map((b) => `${b.quoi} : bord ${b.bord} (${b.largeur}) entre ${b.dehors} et ${b.dedans}, ${b.rapport}:1`);
-// La couleur d’une case ou d’un bouton radio coché (accent-color) sur la feuille blanche ou le fond qui l’entoure.
-const casesTropFaibles = (onglet, selecteur) => onglet.locator(selecteur).evaluateAll((cases) => cases
-  .map((c) => ({ quoi: c.id || c.className, accent: getComputedStyle(c).accentColor, fond: window.fondPeint(c, false) }))).then((cases) => cases.filter((c) => c.accent === 'auto' || contraste(c.accent, c.fond) < 3).map((c) => `${c.quoi} : ${c.accent} sur ${c.fond}`));
+// Une case ou un bouton radio, au repos et coché, sur la feuille blanche ou le fond qui l’entoure : la couleur que le système lui donne
+// (accent-color), ou, quand la page le dessine elle-même (appearance: none), son bord tel qu’il est peint, de 2 px au moins.
+const casesTropFaibles = (onglet, selecteur) => onglet.locator(selecteur).evaluateAll((cases) => cases.map((c) => {
+  const s = getComputedStyle(c);
+  const dessinee = s.appearance === 'none';
+  return { quoi: c.id || c.className, couleur: dessinee ? s.borderTopColor : s.accentColor, trait: dessinee && s.borderTopStyle !== 'solid' ? 0 : dessinee ? parseFloat(s.borderTopWidth) : 2, fond: window.fondPeint(c, false) };
+})).then((cases) => cases.filter((c) => c.couleur === 'auto' || c.trait < 2 || contraste(c.couleur, c.fond) < 3).map((c) => `${c.quoi} : ${c.couleur}, ${c.trait} px, sur ${c.fond}`));
 
 test.describe('les bords des champs et des choix', () => {
   for (const largeur of LARGEURS) {

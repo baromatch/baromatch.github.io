@@ -17,8 +17,9 @@ const PAGE = '/presse.html';
 const ORIGINE = 'https://baromatch.fr';
 const MARQUE = JSON.parse(readFileSync(path.join(racine, 'marque.json'), 'utf8'));
 const PHRASE_DROITS = 'Les logos, les captures, l’affiche et le texte à copier de cette page peuvent être repris pour parler de Baromatch : les images sans les modifier, le texte sans en changer le sens.';
-// Où on en est, à copier : un fait daté, qui reste vrai le lendemain (le jury, 22 décembre 2026 : un journaliste croyait des bars déjà là).
-const OU_EN_EST = 'Au 22 décembre 2026, aucun bar n’est encore sur Baromatch, et on ne réserve pas encore : l’appli est en test, et cherche ses premiers bars à Paris.';
+// Où on en est, à copier (le jury, 22 décembre 2026 : un journaliste croyait des bars déjà là, et des places déjà gardées). Sans date : une
+// phrase datée vieillit le jour où un bar arrive (tests/verite.spec.mjs).
+const OU_EN_EST = 'L’appli est en test sur iPhone et Android : on ne réserve pas encore, et Baromatch cherche ses premiers bars à Paris.';
 const normaliser = (texte) => texte.replace(/[\s  ]+/g, ' ').trim();
 
 // Un fichier à télécharger, son poids tel que la page le dit : en Ko de 1 000 octets, ou en Mo.
@@ -42,8 +43,7 @@ test('la fiche : le slogan, la phrase et la description de marque.json, mot pour
     ['Où', 'Paris d’abord.'],
     ['Quand', 'L’appli tourne déjà en test sur iPhone et Android. Elle arrive bientôt sur l’App Store et Google Play, d’abord à Paris.'],
     ['Combien', 'L’appli ne te coûte rien. Ce que tu prends au bar, tu le paies au bar.'],
-    // Daté : le fait reste vrai, et un journaliste sait où ça en est sans appeler (le jury, 22 décembre 2026).
-    ['Avec qui', 'Baromatch cherche ses premiers bars à Paris : au 22 décembre 2026, aucun n’y est encore. Chaque bar choisit ses matchs et combien de places il ouvre. Baromatch pour les bars'],
+    ['Avec qui', 'Baromatch cherche ses premiers bars à Paris. Chaque bar choisit ses matchs et combien de places il ouvre. Baromatch pour les bars'],
     // Qui publie : le nom, puis les mentions légales pour le reste.
     ['Qui', 'Skander Kamoun, fondateur. Détails dans les mentions légales. Le fondateur te répond.'],
   ]);
@@ -517,6 +517,7 @@ test('la police : les chiffres de la phrase sur la chasse fixe ont tous la même
 // Le texte à copier se prend d’un geste (un toucher le sélectionne en entier), y compris sur iPhone, où Safari ne lit
 // que -webkit-user-select.
 test('le texte à copier : la phrase, la ligne et le paragraphe de marque.json, puis où on en est, chacun sélectionné d’un geste', async ({ page }) => {
+  expect(MARQUE.appli.ouverte, 'l’appli est ouverte : relire « Où on en est »').toBe(false);
   await page.goto(PAGE);
   const copie = await page.$$eval('.presse__copie > div', (lignes) => lignes.map((div) => {
     const texte = document.getElementById(div.querySelector('button').dataset.copie);

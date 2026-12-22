@@ -395,11 +395,12 @@ test.describe('D4 : « Pour démarrer », une liste numérotée', () => {
 });
 
 test.describe('la soirée, anglais compris : chaque heure est écrite au repos', () => {
-  for (const [nom, chemin] of [['en français', FR], ['en anglais', EN]]) {
+  // En anglais, l’heure à l’anglaise, comme sur les autres pages en anglais (le jury, 22 décembre 2026).
+  for (const [nom, chemin, dites] of [['en français', FR, ['17:00', '19:00', '21:00']], ['en anglais', EN, ['5 pm', '7 pm', '9 pm']]]) {
     test(`${nom} : les trois heures et ce qui s’y passe sont sur la page au repos, pleines, sous le premier écran du téléphone`, async ({ page }) => {
       await ouvrir(page, chemin, 390, 844);
       const heures = await page.locator('.heure').evaluateAll((l) => l.map((li) => [li.querySelector('b').textContent, li.querySelector('p').textContent.length > 20, [li, li.querySelector('b'), li.querySelector('p')].every((e) => getComputedStyle(e).opacity === '1')]));
-      expect(heures).toEqual([['17:00', true, true], ['19:00', true, true], ['21:00', true, true]]);
+      expect(heures).toEqual(dites.map((heure) => [heure, true, true]));
     });
   }
 });

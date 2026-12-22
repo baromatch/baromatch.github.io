@@ -126,7 +126,7 @@
   "descriptionCompetition": "{n} de {nom} au programme, à l’heure de Paris, avec les clubs, le coup d’envoi et {bars} qui en {diffuse} sur Baromatch.",
   "descriptionCompetitionSansMatch": "Les matchs de {nom} à l’heure de Paris, avec les clubs et le coup d’envoi, dès qu’ils sont au programme de Baromatch.",
   "liens": {
-    "titre": "Par club et\u00a0par\u00a0compétition",
+    "titre": "Par club et par compétition",
     "clubs": "Par club",
     "competitions": "Par compétition",
     "aucun": "Pas de match au programme"

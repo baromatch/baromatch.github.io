@@ -1,8 +1,6 @@
-/* Baromatch — les affiches à imprimer (generateur/affiche.mjs, feuille-du-patron.mjs) : celle de la semaine, celle
-   de chaque bar, la feuille du patron. À l’écran, la feuille blanche, posée sur la table (affiche-table.css) ;
-   imprimée, la feuille seule, encre noire, une touche d’ambre (le verre). Seules les lignes cochées s’impriment,
-   toutes si rien n’est coché (ou sans :has()). Sans @page size (il bloquerait A4 / A3) : A3 agrandit tout (--echelle).
-   Aucun script, aucune animation. */
+/* Baromatch — les affiches à imprimer : celle de la semaine, celle de chaque bar, la feuille du patron. À l’écran, la feuille blanche,
+   posée sur la table (affiche-table.css) ; imprimée, la feuille seule, encre noire, une touche d’ambre (le verre). Seules les lignes cochées
+   s’impriment, toutes si rien n’est coché (ou sans :has()). Sans @page size (il bloquerait A4 / A3) : A3 agrandit tout (--echelle). */
 
 /* ---------- Le choix du papier ---------- */
 
@@ -114,9 +112,8 @@
   padding: 6px 8px;
   border-radius: 6px;
 }
-/* Les noms mesurés à la taille et à la largeur du papier, le temps de choisir --nom (imprimer.js). La largeur : celle que laisse une
-   compétition longue. */
-.affiche-essai { position: absolute; visibility: hidden; width: 62mm; font-weight: 750; line-height: 1.1; }
+/* Les noms, mesurés à la largeur que le papier leur laisse (imprimer.js). */
+.affiche-essai { position: absolute; visibility: hidden; font-weight: 750; line-height: 1.1; }
 .affiche-essai > * { display: block; }
 label.affiche-ligne__texte { cursor: pointer; }
 .affiche-heure { grid-area: heure; white-space: nowrap; font-size: 1.5rem; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; }
@@ -126,10 +123,9 @@ label.affiche-ligne__texte { cursor: pointer; }
 .affiche-match__nom { align-self: baseline; min-width: 0; overflow-wrap: anywhere; text-wrap: balance; }
 .affiche-ligne { container: ligne / inline-size; }
 .affiche-competition { grid-area: competition; color: var(--encre-douce); font-size: 0.875rem; font-weight: 600; }
-/* À l’écran, en rem (texte agrandi compris) : chaque disposition garde entier un mot de 11,55 rem (15 lettres
-   larges) à côté de l’heure (4,25 rem + 64 px, la case de 24 px comprise), de la paire (74 px), de la compétition (10,25 rem) ; le jour
-   (8,5 rem + 16 px) à gauche s’il reste l’heure à côté du nom. Au téléphone, texte agrandi, la feuille peut être
-   plus étroite que ce mot. */
+/* À l’écran, en rem : chaque disposition garde entier un mot de 11,55 rem (15 lettres larges) à côté de l’heure (4,25 rem + 64 px, la case
+   comprise), de la paire (74 px), de la compétition (10,25 rem) ; le jour (8,5 rem + 16 px) à gauche s’il reste l’heure à côté du nom. Au
+   téléphone, texte agrandi, la feuille peut être plus étroite que ce mot. */
 @media screen {
   @container (width >= calc(24.3rem + 80px)) { .affiche-jour { grid-template-columns: 8.5rem minmax(0, 1fr); } }
   @container ligne (width < calc(15.8rem + 64px)) { .affiche-ligne__texte { grid-template-columns: minmax(0, 1fr); grid-template-areas: "heure" "match" "competition"; } }
@@ -267,9 +263,8 @@ label.affiche-ligne__texte { cursor: pointer; }
   .affiche--bar .affiche-qr__code { width: calc(55mm * var(--echelle)); height: calc(55mm * var(--echelle)); }
 }
 
-/* ---------- La feuille à laisser au patron (/matchs/affiche/pour-le-patron/) ----------
-   Au téléphone, une feuille qui se lit. Sa copie (la seconde feuille de l’A4) et la page qui les porte toutes les deux
-   (.affiche-page) sont posées sur la table par affiche-table.css. */
+/* ---------- La feuille à laisser au patron ----------
+   Au téléphone, une feuille qui se lit. Sa copie (la seconde feuille de l’A4) et leur page (.affiche-page) sont posées par affiche-table.css. */
 
 .affiche--copie { display: none; }
 .affiche-patron__surtitre { margin: 0 0 10px; font-size: 0.9375rem; font-weight: 750; letter-spacing: 0.06em; text-transform: uppercase; }
@@ -288,9 +283,8 @@ label.affiche-ligne__texte { cursor: pointer; }
 .regarder:has(#patron-a4:checked) .affiche--patron:not(.affiche--copie) { position: relative; }
 .regarder:has(#patron-a4:checked) .affiche--patron:not(.affiche--copie)::after { content: ""; position: absolute; right: 0; bottom: calc(-1 * var(--coupe)); left: 0; border-top: 0.3mm dashed var(--encre); }
 
-/* La feuille telle qu’elle sort de l’imprimante : une seule fois ses règles, pour le papier et pour la table, dès que la
-   page y tient. --mm et --pt, le millimètre et le point : ceux du papier ; à l’écran, un point fait un douzième de rem (le
-   même, au texte ordinaire), et la feuille grandit avec le texte. */
+/* La feuille telle qu’elle sort de l’imprimante : une fois ses règles, pour le papier et pour la table, dès que la page y tient. --mm et --pt :
+   le millimètre et le point du papier ; à l’écran, un point fait un douzième de rem, et la feuille grandit avec le texte. */
 @media print { .affiche--patron { --mm: 1mm; --pt: 1pt; } }
 @media screen { .affiche-page { --pt: calc(1rem / 12); --mm: calc(var(--pt) * 2.834646); } }
 @media print, screen and (min-width: 720px) {

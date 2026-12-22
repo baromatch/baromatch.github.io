@@ -1,6 +1,5 @@
-/* Les affiches à imprimer, à l’écran (generateur/affiche.mjs, feuille-du-patron.mjs), après carton.css, programme.css et
-   affiche.css : la feuille blanche est posée sur la table, sous la lampe ; la story à côté d’elle ; puis le programme, sur du
-   papier. La feuille imprimée ne change pas (affiche.css). */
+/* Les affiches à imprimer, à l’écran, après affiche.css : la feuille blanche sur la table, sous la lampe, la story à côté d’elle ; puis le
+   programme, sur du papier. */
 
 @media screen {
   .p-affiche .affiche-zone,
@@ -15,8 +14,7 @@
   .p-affiche .affiche-format { margin: 0; gap: 6px 8px; --verre: transparent; --fond-releve: rgba(255, 255, 255, 0.1); --champ-bord: rgba(255, 255, 255, 0.36); }
   .p-affiche .affiche-format legend { margin-bottom: 4px; color: rgba(247, 247, 249, 0.76); font-size: 0.875rem; }
   .p-affiche .affiche-format__choix:has(:checked) { border-color: #F7F7F9; }
-  /* Le papier choisi : un point plein dans son anneau ; l’autre, un anneau vide. Le bouton du système, sur le bois, disait l’inverse : un
-     disque blanc et plein pour le papier qu’on n’a pas choisi (le jury, 22 décembre 2026). */
+  /* Le papier choisi : un point dans son anneau ; l’autre, un anneau vide. Le bouton du système, sur le bois, disait l’inverse. */
   .p-affiche .affiche-format input { border: 2px solid #F7F7F9; border-radius: 50%; background: none; appearance: none; cursor: pointer; }
   .p-affiche .affiche-format input:checked { background: radial-gradient(closest-side, #F7F7F9 58%, rgba(247, 247, 249, 0) 66%); }
   @media (forced-colors: active) { .p-affiche .affiche-format input { border: 0; appearance: auto; } }
@@ -42,8 +40,7 @@
 }
 
 /* ---------- La feuille à laisser au patron (.p-patron) ----------
-   L’objet de la page : la page qui sort de l’imprimante (.affiche-page). En A4, deux feuilles et leur coupe ; en A5, une
-   feuille, plus petite. Rien n’y bouge : le papier change d’un coup. --bord : la marge du papier autour des feuilles ;
+   La page qui sort de l’imprimante (.affiche-page) : en A4, deux feuilles et leur coupe ; en A5, une seule. --bord : la marge du papier ;
    --coupe : de la première feuille à la coupe ; --dessous : ce qui passe sous le programme. */
 @media screen {
   .p-patron main { --dessous: 130px; container: table / inline-size; }

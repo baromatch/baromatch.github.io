@@ -37,8 +37,7 @@ const tete = ({ titre, description, chemin, indexable, jsonld, image, partage, s
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Page écrite par le générateur des pages des matchs (dossier generateur du dépôt), à chaque passage : une retouche
-     à la main serait effacée au suivant. Aucun script écrit dans la page : seulement les fichiers du site. -->
+<!-- Page écrite par generateur/ : une retouche à la main serait effacée au passage suivant. -->
 <meta http-equiv="Content-Security-Policy" content="${politiqueDesPages(mesure)}">
 <title>${e(titre)}</title>
 <meta name="description" content="${e(description)}">

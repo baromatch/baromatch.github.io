@@ -61,7 +61,7 @@
 .salle-soir__legende { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 0; padding: 0; list-style: none; color: var(--texte-doux); font-size: 0.875rem; line-height: 1.3; }
 .salle-soir__legende li { display: inline-flex; align-items: center; gap: 8px; }
 .salle-soir__legende i { width: 14px; height: 14px; border-radius: 50%; }
-.salle-soir__essai { margin: 0 0 12px; text-wrap: balance; font-size: 1rem; font-weight: 700; font-stretch: 94%; line-height: 1.3; }
+.salle-soir__reglages .salle-soir__essai { margin: 0 0 12px; text-wrap: balance; font-size: 1rem; font-weight: 700; font-stretch: 94%; line-height: 1.3; }
 .salle-soir__commandes { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px 16px; }
 /* La taille de la salle : trois boutons, celui qu’on a choisi en papier. */
 .tailles { display: flex; flex-wrap: wrap; gap: 8px; max-width: 26rem; margin: 0 0 16px; }

@@ -87,6 +87,6 @@
 @keyframes s-eteindre { to { opacity: 0; } }
 @media print {
   :is(.p-paris, .p-arrondissement) .scene > .scene__fixe { background: none; }
-  .scene :is(.scene__etat, .prochain__match, .prochain__match *) { color: var(--nuit); }
-  .prochain .compte, .ville__pieces .dit, .tenue :is(image, a, .nuit) { display: none; }
+  .scene :is(.scene__etat, .prochain, .prochain *) { color: var(--nuit); }
+  .tenue .reste, .ville__pieces .dit, .tenue :is(image, a, .nuit) { display: none; }
 }

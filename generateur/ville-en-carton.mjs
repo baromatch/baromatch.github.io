@@ -173,6 +173,25 @@ const tourner = (poly, degres, k = 1, [dx, dy] = [0, 0]) => {
 const deplacer = (poly, dy) => poly.map(([x, y]) => [x, y + dy]);
 // Une page plus large que haute (téléphone et ordinateur) : la pièce entière au milieu, de quoi voir ses voisins autour.
 const PAGE = 1.12;
+// Le sous-bock du temps qui reste s’appuie sur le coin de la pièce, en bas, à droite : sa largeur et son rayon au téléphone (100 px sur une
+// image de 232), et le sens où il s’en écarte tant qu’il toucherait le numéro. L’unité : la hauteur de l’image.
+const APPUI = { largeur: 0.51, rayon: 0.228, sens: [0.77, 0.64], air: 0.012 };
+const rectangleDuNumero = (n, { x, y, corps }) => {
+  const [l, chiffres] = [(longueur(n) + 0.03 + longueur(rangDe(n)) * EXPOSANT) * corps, longueur(n) * corps];
+  const gauche = x - l / 2;
+  return [[gauche, y - HAUTEUR_DU_CHIFFRE * corps, gauche + chiffres, y + corps * 0.075], [gauche + chiffres, y - HAUTEUR_DU_CHIFFRE * corps, gauche + l, y - corps * 0.25]];
+};
+const loinDe = ([x, y], [x0, y0, x1, y1]) => Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(y0 - y, 0, y - y1));
+const appuyer = (n, poly, ep, place, vue) => {
+  const { rayon, sens: [ux, uy], air } = APPUI;
+  const coin = [...poly, ...deplacer(poly, ep)].reduce((m, p) => (p[0] * ux + p[1] * uy > m[0] * ux + m[1] * uy ? p : m));
+  const plusBas = vue.y + vue.h * (1.02 - rayon);
+  const libre = (c) => rectangleDuNumero(n, place).every((r) => loinDe(c, r) >= (rayon + air) * vue.h);
+  let t = -0.04;
+  const centre = () => [coin[0] + ux * t * vue.h, Math.min(coin[1] + uy * t * vue.h, plusBas)];
+  while (!libre(centre()) && t < 0.4) t += 0.005;
+  return { coin, centre: centre() };
+};
 const tenueDe = uneFois((n) => {
   const poly = tourner(face(n), TOURNE[n - 1], GROSSIE, [0, -LEVEE]);
   const place = numeroDans(n, poly, { marge: n === 1 || n === 4 ? 6 : 9, max: 190 });
@@ -181,25 +200,34 @@ const tenueDe = uneFois((n) => {
   const [l, h] = [b.x1 - b.x0, b.y1 - b.y0 + ep];
   const large = Math.max(l / 0.66, (h / 0.84) * PAGE);
   const vue = { x: (b.x0 + b.x1 - large) / 2, y: (b.y0 + b.y1 + ep - large / PAGE) / 2, l: large, h: large / PAGE };
-  // Ce que la pièce, sa tranche et son ombre cachent du plateau : un voisin écrit son numéro dans ce qui reste de lui à l’image.
-  const cache = [poly, deplacer(poly, ep), deplacer(poly, ep + LEVEE * 0.8)];
+  const appui = appuyer(n, poly, ep, place, vue);
+  const rond = Array.from({ length: 24 }, (_, i) => [0, 1].map((k) => appui.centre[k] + APPUI.rayon * vue.h * (k ? Math.sin : Math.cos)((i * Math.PI) / 12)));
+  // Ce que la pièce, sa tranche, son ombre et le sous-bock cachent du plateau : un voisin écrit son numéro dans ce qui reste de lui à l’image.
+  const cache = [poly, deplacer(poly, ep), deplacer(poly, ep + LEVEE * 0.8), rond];
   const dansLaVue = { x: vue.x + 6, y: vue.y + 6, l: vue.l - 12, h: vue.h - 12 };
   const voisins = voisinsDe(n).map((m) => ({ m, place: numeroDans(m, face(m), { marge: 5, max: large * 0.115, vue: dansLaVue, cache }) }))
     .map((v) => ({ ...v, lisible: v.place.corps >= large * 0.05 }));
-  return { poly, place, ep, boite: b, vue, voisins };
+  return { poly, place, ep, boite: b, vue, voisins, appui };
 });
+// Ce que redit arrondissement.css, pièce par pièce : le coin de la pièce, à partir du milieu de l’image et en hauteurs d’image ; puis
+// l’écart entre ce coin et le centre du sous-bock, en largeurs de sous-bock (sur un grand écran, il est plus petit, et reste contre elle).
+export const appuiDe = (n) => {
+  const { appui: { coin: [x, y], centre: [cx, cy] }, vue } = tenueDe(n);
+  return [(x - vue.x - vue.l / 2) / vue.h, (y - vue.y - vue.h / 2) / vue.h, (cx - x) / vue.h / APPUI.largeur, (cy - y) / vue.h / APPUI.largeur].map((v) => Number(v.toFixed(2)));
+};
 
 // La page d’un arrondissement : sa pièce soulevée du plateau, son numéro découpé dedans ; autour, dans l’ombre, ses voisins,
 // chacun un lien vers sa page. Le dessin est décoratif pour un lecteur d’écran : la page dit et relie la même chose en mots.
-export const pieceEnMain = (n, { adresse, bars = () => 0 }) => {
+// appuye : le sous-bock posé contre la pièce (appuiDe).
+export const pieceEnMain = (n, { adresse, bars = () => 0, appuye = '' }) => {
   const { poly, place, ep, boite, vue, voisins: autour } = tenueDe(n);
   const creux = un(place.corps * 0.075);
   // Un numéro découpé dans le carton : ses parois descendent de dy ; celles du petit « e », d’autant moins qu’il est petit, sinon elles le bouchent.
   const nombre = (classe, dy) => numero(n, { ...place, y: un(place.y + dy), enfonce: dy }, classe);
   const voisins = autour.map(({ m, place: p, lisible }) => `<a href="${adresse(m)}" tabindex="-1"${bars(m) ? ' class="est-allume"' : ''}><path id="v${m}" d="${CARTON.arrondissements[m].haut}"/>${lisible ? numero(m, p) : ''}</a>`);
   const allumes = autour.filter(({ m }) => bars(m));
-  return `<div class="tenue n${n}${bars(n) ? ' tenue--allumee' : ''}" aria-hidden="true">
-<svg viewBox="${[vue.x, vue.y, vue.l, vue.h].map(un).join(' ')}" focusable="false">
+  return `<div class="tenue n${n}${bars(n) ? ' tenue--allumee' : ''}">
+<svg viewBox="${[vue.x, vue.y, vue.l, vue.h].map(un).join(' ')}" aria-hidden="true" focusable="false">
 <defs><clipPath id="creux">${numero(n, place)}</clipPath><path id="face" d="${chemin(poly)}"/><pattern id="fibres" width="86" height="86" patternUnits="userSpaceOnUse"><image href="/img/carton/fibres.svg" width="86" height="86"/></pattern><linearGradient id="lampe" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" class="l1"/><stop offset="1" class="l2"/></linearGradient><radialGradient id="nuit" gradientUnits="userSpaceOnUse" cx="${un(vue.x + vue.l * 0.48)}" cy="${un(vue.y + vue.h * 0.46)}" r="${un(vue.l * 0.74)}"><stop offset=".34" class="s1"/><stop offset=".66" class="s2"/><stop offset="1" class="s3"/></radialGradient></defs>
 <image href="${PLATEAU.adresse}" x="${PLATEAU.x}" y="${PLATEAU.y}" width="${PLATEAU.l}" height="${PLATEAU.h}" preserveAspectRatio="none"/>${allumes.length ? `<g class="lueurs">${allumes.map(({ m }) => `<use href="#v${m}"/>`).join('')}</g>` : ''}<rect class="nuit" x="${PLATEAU.x}" y="${PLATEAU.y}" width="${PLATEAU.l}" height="${PLATEAU.h}"/>
 <g class="voisins">
@@ -213,6 +241,6 @@ ${bars(n) ? `<path class="halo" d="${CARTON.arrondissements[n].piece}"/>\n` : ''
 ${nombre('rebord', 1.3)}
 <g clip-path="url(#creux)"><rect class="paroi" x="${un(boite.x0)}" y="${un(boite.y0)}" width="${un(boite.x1 - boite.x0)}" height="${un(boite.y1 - boite.y0)}"/>${nombre('strate', creux * 0.45)}${nombre('fond', creux)}</g>
 </g>
-</svg>
+</svg>${appuye && `\n${appuye}`}
 </div>`;
 };

@@ -20,7 +20,7 @@ import { CAPTURE, MAINTENANT_DE_LA_CAPTURE, MAINTENANT_DU_SCENARIO, SCENARIO, co
 import { chargerLeContenu } from '../generateur/contenu.mjs';
 import { chargerLeQr } from '../generateur/qr.mjs';
 import { TEXTES_QUARTIERS } from '../generateur/quartiers.mjs';
-import { NOMBRE, voisinsDe } from '../generateur/ville-en-carton.mjs';
+import { appuiDe, NOMBRE, voisinsDe } from '../generateur/ville-en-carton.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
 
 const PARIS = '/regarder-le-match/paris/';
@@ -152,7 +152,7 @@ test('pendant un match : la première ligne est toujours celui que la scène com
   const lignes = (html) => html.split('<ul class="rangs')[1].split('\n</ul>\n')[0].split(/<li>(?=<(?:div|a|span) class="rang)/).slice(1).map((l) => ({
     match: l.match(/regarder-matchs__nom">([^<]+)</)[1], debut: Date.parse(l.match(/datetime="([^"]+)"/)[1]), commence: texteDe(l).includes('Commencé'),
   }));
-  const compteDe = (html) => sceneDe(html).match(/<p class="prochain__match">\s*<(?:a|strong)[^>]*>([^<]+)</)?.[1];
+  const compteDe = (html) => sceneDe(html).match(/<p class="prochain">\s*<(?:a|strong)[^>]*>([^<]+)</)?.[1];
   // Trente minutes après le premier coup d’envoi de la liste : sans bar (la semaine enregistrée), puis avec des bars (le scénario).
   const reglages = { sansBar: { source: `capture:${CAPTURE}`, contenu: chargerLeContenu(racine) }, avecBars: { source: `scenario:${SCENARIO}`, contenu: contenuDuScenario() } };
   for (const etat of ['sansBar', 'avecBars']) {
@@ -488,19 +488,20 @@ test.describe('le mouvement', () => {
     for (const m of permis.matchAll(/::view-transition-(?:old|new)\(paris\) \{ animation: \w+ ([\d.]+)s/g)) expect(Number(m[1])).toBeLessThanOrEqual(0.5);
   });
 
-  test('le temps qui reste : ses volets tournent sans rien pousser ni changer la place du bouton', async ({ page: onglet }) => {
-    // L’horloge du visiteur : celle du scénario, la veille du premier match que le bar du 11e annonce.
+  test('le temps qui reste, sur son sous-bock : juste dès la première image, sans rien pousser', async ({ page: onglet }) => {
+    // L’horloge du visiteur : celle du scénario, la veille du premier match que le bar du 11e annonce. Elle est arrêtée : ce qui est
+    // écrit l’a été tout de suite, sans attendre.
     await onglet.clock.install({ time: new Date(MAINTENANT_DU_SCENARIO - 60_000) });
     await onglet.clock.pauseAt(new Date(MAINTENANT_DU_SCENARIO));
     for (const [largeur, hauteur] of [[390, 844], [320, 640], [1366, 768]]) {
       await ouvrir(onglet, 'avecBars', CHEMINS[10], { largeur, hauteur, calme: false });
-      const boite = () => onglet.evaluate(() => ['.prochain__match', '.scene__phrase', '.scene__bouton', '.feuille'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width)]; }));
-      const avant = await boite();
-      await expect(onglet.locator('.prochain .compte')).not.toHaveClass(/compte--reste/);
-      await onglet.clock.runFor(1500);
-      await expect(onglet.locator('.prochain .compte')).toHaveClass(/compte--reste/);
-      await expect(onglet.locator('.prochain .compte .visuellement-cache')).toHaveText(/^Coup d’envoi dans 1/);
-      expect(await boite(), `${largeur} × ${hauteur}`).toEqual(avant);
+      const lu = () => onglet.evaluate(() => [document.querySelector('.reste__mots').innerText, ...['.prochain', '.scene__phrase', '.scene__bouton', '.feuille'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width)]; })]);
+      await expect(onglet.locator('.tenue .reste')).toHaveClass(/compte--reste/);
+      await expect(onglet.locator('.tenue .reste .visuellement-cache')).toHaveText(/^Coup d’envoi dans 1/);
+      const avant = await lu();
+      expect(avant[0].replace(/\s+/g, ' '), `${largeur} × ${hauteur}`).toMatch(/^dans 1 ?[jh]/);
+      await onglet.clock.runFor(4000);
+      expect(await lu(), `${largeur} × ${hauteur}`).toEqual(avant);
     }
   });
 });
@@ -544,24 +545,62 @@ test.describe('le bouton ambre', () => {
 
 // ---------- L’arrondissement dans la main, l’ordre de la page ----------
 
-test('chacun des vingt : sa pièce tient dans la scène, son numéro est le sien, et elle ne passe ni sur le titre ni sur les mots', async ({ page: onglet }) => {
+// Ce que mesure le navigateur : la pièce, le sous-bock (un disque, plus petit que son image), et le vrai contour des numéros (leurs chiffres,
+// puis leur petit « e »), en pixels.
+const lireLaPiece = () => {
+  const r = (s) => { const b = document.querySelector(s).getBoundingClientRect(); return { g: b.left, d: b.right, h: b.top, b: b.bottom }; };
+  const poser = (el, x, y) => { const p = new DOMPoint(x, y).matrixTransform(el.getScreenCTM()); return [p.x, p.y]; };
+  const numero = (t) => {
+    const [x, y, corps] = ['x', 'y', 'font-size'].map((a) => Number(t.getAttribute(a)));
+    const [tout, chiffres] = [t.getComputedTextLength(), t.getSubStringLength(0, t.firstChild.data.length)];
+    const g = x - tout / 2;
+    return [[g, y - corps * 0.66, g + chiffres, y], [g + chiffres, y - corps * 0.66, g + tout, y - corps * 0.25]].map(([x0, y0, x1, y1]) => [...poser(t, x0, y0), ...poser(t, x1, y1)]);
+  };
+  const carton = document.querySelector('.tenue .galet');
+  const l = carton.offsetWidth;
+  const boite = carton.getBoundingClientRect();
+  const a = (parseFloat(getComputedStyle(carton.parentElement).rotate) * Math.PI) / 180;
+  const rond = { x: boite.left + boite.width / 2 + Math.sin(a) * 0.049 * l, y: boite.top + boite.height / 2 - Math.cos(a) * 0.049 * l, r: 0.42 * l };
+  const loin = ([x0, y0, x1, y1]) => Math.hypot(Math.max(x0 - rond.x, 0, rond.x - x1), Math.max(y0 - rond.y, 0, rond.y - y1)) - rond.r;
+  const face = document.querySelector('#face');
+  // Son contour : celui de sa face, et le même au pied de sa tranche.
+  const bas = document.querySelector('.tranche use');
+  const bord = Array.from({ length: 200 }, (_, i) => face.getPointAtLength((face.getTotalLength() * i) / 200)).flatMap((p) => [0, Number(bas.getAttribute('y'))].map((y) => poser(bas, p.x, p.y + y)));
+  return {
+    piece: r('.en-main'), titre: r('.titre__h'), mots: r('.prochain'), ecran: innerWidth, dit: document.querySelector('.tenue clipPath text').textContent,
+    rond: { g: rond.x - rond.r, d: rond.x + rond.r, h: rond.y - rond.r, b: rond.y + rond.r }, taille: 2 * rond.r,
+    // Négatif : le sous-bock le touche, de tant de pixels.
+    duBord: Math.min(...bord.map(([x, y]) => Math.hypot(x - rond.x, y - rond.y))) - rond.r,
+    duNumero: Math.min(...numero(document.querySelector('.tenue .fond')).map(loin)),
+    desVoisins: [...document.querySelectorAll('.voisins text')].filter((t) => numero(t).some((n) => loin(n) < 1)).map((t) => t.textContent),
+  };
+};
+test('chacun des vingt : sa pièce tient dans la scène, son numéro est le sien ; le sous-bock s’appuie sur elle, sans cacher un numéro ni passer sur les mots', async ({ page: onglet }) => {
   test.setTimeout(150_000);
   for (const [largeur, hauteur] of [[390, 844], [390, 664], [1366, 768]]) {
     for (const n of VINGT) {
       await ouvrir(onglet, 'sansBar', CHEMINS[n - 1], { largeur, hauteur });
-      const lu = await onglet.evaluate(() => {
-        const r = (s) => { const b = document.querySelector(s).getBoundingClientRect(); return { g: b.left, d: b.right, h: b.top, b: b.bottom }; };
-        return { piece: r('.en-main'), titre: r('.titre__h'), mots: r('.scene__mots'), ecran: innerWidth, dit: document.querySelector('.tenue clipPath text').textContent };
-      });
+      const lu = await onglet.evaluate(lireLaPiece);
       const ou = `le ${nomDe(n)} à ${largeur} × ${hauteur}`;
-      expect(lu.piece.g, `${ou} : à gauche`).toBeGreaterThanOrEqual(0);
-      expect(lu.piece.d, `${ou} : à droite`).toBeLessThanOrEqual(lu.ecran);
-      const passeSur = (z) => lu.piece.g < z.d - 2 && lu.piece.d > z.g + 2 && lu.piece.h < z.b - 2 && lu.piece.b > z.h + 2;
-      expect(passeSur(lu.titre), `${ou} : la pièce passe sur le titre`).toBe(false);
-      expect(passeSur(lu.mots), `${ou} : la pièce passe sur les mots`).toBe(false);
       expect(lu.dit, ou).toBe(nomDe(n));
+      for (const [quoi, z] of [['la pièce', lu.piece], ['le sous-bock', lu.rond]]) {
+        expect(z.g, `${ou} : ${quoi}, à gauche`).toBeGreaterThanOrEqual(0);
+        expect(z.d, `${ou} : ${quoi}, à droite`).toBeLessThanOrEqual(lu.ecran);
+        const passeSur = (autre) => z.g < autre.d - 2 && z.d > autre.g + 2 && z.h < autre.b - 2 && z.b > autre.h + 2;
+        expect(passeSur(lu.titre), `${ou} : ${quoi} passe sur le titre`).toBe(false);
+        expect(passeSur(lu.mots), `${ou} : ${quoi} passe sur les mots`).toBe(false);
+      }
+      expect(lu.taille, `${ou} : le sous-bock`).toBeGreaterThanOrEqual(largeur < 900 ? 72 : 120);
+      expect(lu.duBord, `${ou} : le sous-bock touche la pièce`).toBeLessThan(-6);
+      expect(lu.duNumero, `${ou} : le sous-bock laisse le numéro libre`).toBeGreaterThan(0);
+      expect(lu.desVoisins, `${ou} : les numéros des voisins`).toEqual([]);
     }
   }
+});
+
+test('la place du sous-bock, pièce par pièce : la feuille de style redit ce que le plan calcule', () => {
+  const dites = [...readFileSync(path.join(racine, 'arrondissement.css'), 'utf8').matchAll(/^\.n(\d+) \.reste \{ --x: ([\d.-]+); --y: ([\d.-]+); \}$/gm)].map(([, n, x, y]) => [Number(n), Number(x), Number(y)]);
+  expect(dites).toEqual(VINGT.map((n) => [n, ...appuiDe(n)]));
 });
 
 test('les matchs passent avant le récit au téléphone ; à l’ordinateur, aucune des deux pages côte à côte n’est à moitié vide', async ({ page: onglet }) => {

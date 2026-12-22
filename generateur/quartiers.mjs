@@ -25,7 +25,7 @@ import { listeDAttente } from './attente.mjs';
 import { carteDuBar, commentCaMarche, fil, quand } from './gabarits.mjs';
 import { heureDuJour, jourDeParis } from './heure.mjs';
 import { cheminDeLaVille, cheminDuMatch, filDAriane, listeDesBars, pageWeb } from './jsonld.mjs';
-import { compte, feuille, lieux, rangDuMatch, rangs, scene, sommaire, titreEnLignes } from './scene.mjs';
+import { feuille, lieux, rangDuMatch, rangs, resteSurCarton, scene, sommaire, titreEnLignes } from './scene.mjs';
 import { tableauPossible } from './tableau.mjs';
 import { accorder, capitale, echapper as e, enumerer } from './texte.mjs';
 import { pieceEnMain, voisinsDe } from './ville-en-carton.mjs';
@@ -167,14 +167,13 @@ export const pagesDesArrondissements = ({ donnees, contenu, ville, debut = [], a
     // Avec des bars, le prochain qu’ils annoncent, et aucun autre : la page ne laisse pas croire qu’ils en passent un qu’ils n’ont pas annoncé.
     const prochains = bars.length ? lesProchains(new Set(soirees.map((s) => s.match)), maintenant)[0] : aSuivre;
     const premier = prochains.find((m) => tableauPossible(m, { maintenant })) ?? null;
-    const lignePremier = premier ? `<div class="prochain">
-${compte(premier)}
-<p class="prochain__match">${aUnePage(premier) ? `<a href="${cheminDuMatch(premier)}">${e(nomCourt(premier))}</a>` : `<strong>${e(nomCourt(premier))}</strong>`} <span>${e(capitale(quand(premier).replace(/<\/?time[^>]*>/g, '').replace(' · ', ', ')))}, ${e(premier.competition)}</span></p>
-</div>` : '';
+    // Le temps qui reste, sur le sous-bock appuyé à la pièce. j7 : pour /decompte.js, une scène de match ; il l’imprime aussitôt, et dit
+    // « Commencé » pendant le match.
+    const lignePremier = premier ? `<p class="prochain">${aUnePage(premier) ? `<a href="${cheminDuMatch(premier)}">${e(nomCourt(premier))}</a>` : `<strong>${e(nomCourt(premier))}</strong>`} <span>${e(capitale(quand(premier).replace(/<\/?time[^>]*>/g, '').replace(' · ', ', ')))}, ${e(premier.competition)}</span></p>` : '';
     const enScene = scene({
-      classe: 'arrondissement',
+      classe: `arrondissement${premier ? ' j7' : ''}`,
       dedans: `${titreEnLignes(lignesDuTitre(h1))}
-<div class="objet">${pieceEnMain(n, { adresse, bars: (m) => parNumero.get(m)?.length ?? 0 })}</div>
+<div class="objet">${pieceEnMain(n, { adresse, bars: (m) => parNumero.get(m)?.length ?? 0, appuye: premier ? resteSurCarton(premier) : '' })}</div>
 ${motsDeLaVille({ avant: lignePremier, phrase: textes.match.quoi, verite: bars.length ? remplir(plusieurs ? t.barsIciPluriel : t.barsIci, v) : remplir(t.sansBar, v), marque, textes, sansBar: !bars.length })}`,
     });
 

@@ -102,7 +102,7 @@ test('sans bar : le match de ce soir, puis les cinq prochains du PSG et du Paris
         const [, bloc] = pageDe(site, chemin).contenu.split(/id="titre-(?:semaine|soirees)">/);
         return { titre: enClair(bloc.split('</h2>')[0]), matchs: [...bloc.split('</section>')[0].matchAll(/regarder-matchs__nom">([^<]+)</g)].map(([, m]) => m) };
       },
-      compte: (chemin) => pageDe(site, chemin).contenu.match(/<p class="prochain__match"><a [^>]+>([^<]+)</)[1],
+      compte: (chemin) => pageDe(site, chemin).contenu.match(/<p class="prochain"><a [^>]+>([^<]+)</)[1],
       lien: (chemin) => pageDe(site, chemin).contenu.match(/<a href="\/ce-soir\/">([^<]*de ce soir)<\/a>/)?.[1],
     };
   };

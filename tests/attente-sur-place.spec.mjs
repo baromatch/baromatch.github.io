@@ -238,8 +238,11 @@ test.describe('dans le navigateur', () => {
       await onglet.waitForLoadState('networkidle');
       const origine = new URL(site.serveur.adresse).origin;
       expect(requetes.filter(([, adresse]) => !adresse.startsWith(origine) && !adresse.startsWith('data:'))).toEqual([]);
-      // Le partage, et le temps qui reste avant le coup d’envoi (decompte.js) sur la page qui porte sa ligne : un script du site, rien d’autre.
-      expect(requetes.filter(([type]) => type === 'script').map(([, adresse]) => new URL(adresse).pathname)).toEqual(['/partage.js', ...((await onglet.locator('.decompte').count()) ? ['/decompte.js'] : [])]);
+      // Ceux que la page écrit, et eux seuls : le partage ; ce qui cesse d’être vrai à une heure dite (« Ce soir », places.js) ; le temps qui reste
+      // avant le coup d’envoi (decompte.js). Des scripts du site, rien d’autre.
+      const ecrite = await (await contexte.request.get(`${site.serveur.adresse}${chemin}`)).text();
+      const connus = ['/partage.js', ...(/ data-jusqua="/.test(ecrite) ? ['/places.js'] : []), ...((await onglet.locator('.decompte').count()) ? ['/decompte.js'] : [])];
+      expect(requetes.filter(([type]) => type === 'script').map(([, adresse]) => new URL(adresse).pathname)).toEqual(connus);
       expect(await contexte.cookies()).toEqual([]);
       expect(await onglet.evaluate(() => document.cookie)).toBe('');
       await contexte.close();

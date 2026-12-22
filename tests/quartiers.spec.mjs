@@ -2,7 +2,8 @@
 // /regarder-le-match/paris/11e/, faite des vraies données. Sur la copie enregistrée des listes publiques (aucun bar
 // publié : la réalité d’aujourd’hui) et sur le scénario inventé (un bar publié dans le 10e, un dans le 11e) :
 // - vingt pages, aucune pour une autre ville, aucune refusée ;
-// - sans bar, la page le dit et invite (la liste d’attente, « Tu tiens un bar ? »), en noindex, sans « Bars foot » ;
+// - sans bar, la page le dit et invite (la liste d’attente, « Tu tiens un bar ? »), en noindex, sans « Bars foot » ; ses matchs : celui de
+//   ce soir, puis ceux du PSG et du Paris FC ;
 // - avec ses bars : leurs cartes, leurs soirées de la semaine, chacune vers le bar (pas la semaine entière) ;
 // - ses vrais voisins, nommés, avec une ligne vers chacun de ceux qui ont des bars ;
 // - l’index à partir de deux bars publiés dans l’arrondissement, et deux pages indexables qui ne se ressemblent pas,
@@ -87,6 +88,47 @@ test('aujourd’hui, sans aucun bar publié : chaque page le dit, invite, reste 
   const lignes = onzieme.contenu.split('id="titre-semaine"')[1].split('</section>')[0].match(/<li><(?:a|span) class="rang /g) ?? [];
   expect(lignes.length).toBeGreaterThan(0);
   expect(lignes.length).toBeLessThanOrEqual(MATCHS_MAX);
+});
+
+// La même semaine enregistrée, lue trois jours différents : un soir d’un seul match, un matin sans match, un jour où les deux clubs jouent.
+test('sans bar : le match de ce soir, puis les cinq prochains du PSG et du Paris FC, comme la page de Paris ; « Le match de ce soir » quand il n’y en a qu’un', async () => {
+  test.setTimeout(90_000);
+  const PARIS = '/regarder-le-match/paris/';
+  const auMatinDu = async (jour) => {
+    const site = await construireEnMemoire({ source: `scenario:${racine}/tests/donnees/semaine-reelle.json`, maintenant: Date.parse(`${jour}T08:00:00Z`), racine, contenu: chargerLeContenu(racine) });
+    const enClair = (html) => html.replace(/<[^>]+>/g, '').replace(/\u00a0/g, ' ').trim();
+    return {
+      liste: (chemin) => {
+        const [, bloc] = pageDe(site, chemin).contenu.split(/id="titre-(?:semaine|soirees)">/);
+        return { titre: enClair(bloc.split('</h2>')[0]), matchs: [...bloc.split('</section>')[0].matchAll(/regarder-matchs__nom">([^<]+)</g)].map(([, m]) => m) };
+      },
+      compte: (chemin) => pageDe(site, chemin).contenu.match(/<p class="prochain__match"><a [^>]+>([^<]+)</)[1],
+      lien: (chemin) => pageDe(site, chemin).contenu.match(/<a href="\/ce-soir\/">([^<]*de ce soir)<\/a>/)?.[1],
+    };
+  };
+  const aEux = (m) => /(?:^|– )(?:PSG|Paris FC)(?: –|$)/.test(m);
+
+  const unSoir = await auMatinDu('2026-12-22');
+  for (const chemin of CHEMINS) {
+    const { titre, matchs } = unSoir.liste(chemin);
+    expect(titre, chemin).toBe('Ce soir, puis le PSG et le Paris FC');
+    expect(matchs[0], chemin).toBe('Inter – Lazio');
+    expect(unSoir.compte(chemin), `${chemin} : la scène compte la première ligne`).toBe(matchs[0]);
+    expect(matchs.slice(1), chemin).toHaveLength(5);
+    expect(matchs.slice(1).filter((m) => !aEux(m)), chemin).toEqual([]);
+  }
+  expect(unSoir.liste(CHEMINS[10]).matchs.slice(1), 'le même choix que la page de Paris').toEqual(unSoir.liste(PARIS).matchs);
+  for (const chemin of [CHEMINS[10], PARIS, '/regarder-le-match/', '/matchs/', '/matchs/inter-lazio-2026-12-22/']) expect(unSoir.lien(chemin), chemin).toBe('Le match de ce soir');
+
+  const sansMatch = await auMatinDu('2026-12-24');
+  expect(sansMatch.liste(CHEMINS[10]).titre).toBe('Les prochains matchs du PSG et du Paris FC');
+  expect(sansMatch.liste(CHEMINS[10])).toEqual(sansMatch.liste(PARIS));
+  expect(sansMatch.compte(CHEMINS[10])).toBe(sansMatch.liste(CHEMINS[10]).matchs[0]);
+
+  // Les deux clubs jouent ce jour-là : ils sont déjà en tête, aucun match ne se répète.
+  const leurJour = await auMatinDu('2027-01-03');
+  expect(leurJour.liste(CHEMINS[10])).toEqual(sansMatch.liste(CHEMINS[10]));
+  expect(leurJour.lien(CHEMINS[10])).toBe('Les matchs de ce soir');
 });
 
 test('avec un bar publié : sa carte, ses soirées de la semaine en tête, vers sa page ; toujours hors de l’index avec un seul bar', () => {

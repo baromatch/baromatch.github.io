@@ -155,6 +155,9 @@ export const motsDeLaScene = ({ avant = '', phrase, bouton = '', cible = '%atten
 ${avant ? `${avant}\n` : ''}<p class="scene__phrase">${e(phrase)}</p>${bouton ? `
 <a class="scene__bouton" href="${cible}">${e(bouton)}</a>` : ''}${apres ? `\n${apres}` : ''}
 </div>`;
+// « Comment en trouver un ? » : juste après « Pas encore de bar… », au premier écran, le guide (il n’existe qu’en français). La seule réponse
+// utile pour ce soir ; la feuille ne le répète pas.
+export const commentEnTrouver = ({ premiersBars: t }) => (t.commentEnTrouver ? ` <a class="scene__aide" href="/trouver-un-bar-qui-diffuse-le-match.html">${e(t.commentEnTrouver)}</a>` : '');
 // classe : le nom de la scène (« match ») ; lum : lumiere() ; dedans : le titre, l’objet et les mots, dans l’ordre du téléphone.
 export const scene = ({ classe, lum = '', dedans }) => `<section class="scene scene--${classe}">
 <div class="scene__fixe">
@@ -212,19 +215,23 @@ export const chapitre = ({ id, titre, intro = '', corps = '', classe = '', nivea
 <h${niveau} id="${id}">${e(titre)}</h${niveau}>${intro ? `\n<p class="chap__intro">${e(intro)}</p>` : ''}${corps ? `\n${corps}` : ''}
 </section>`;
 
+// Un jour, dans l’ordre où on le dit : « dimanche » au-dessus, « 3 janvier » dessous, le numéro en grand (carton.css, .jour-bloc). Le même
+// partout où un jour est écrit en grand. Il se tait : la date entière est à côté, pour un lecteur d’écran.
+export const jourEnBloc = (debut, langue = 'fr') => {
+  const [semaine, numero, mois] = VOIX[langue].jour(debut).split(' ');
+  return `<span class="jour-bloc" aria-hidden="true"><span>${e(semaine)}</span> <b>${numero.replace(/\D+$/, (rang) => `<sup>${rang}</sup>`)}</b> <span>${e(mois)}</span></span>`;
+};
+
 // Une ligne de match du programme : un grand repère à gauche (l’heure sous le titre d’un jour ; ailleurs, le jour), le match et sa
 // compétition, ses insignes. avecPage : la ligne entière mène à la page du match. suite : ses bars, ou son statut (du HTML).
 const A_CONFIRMER = { fr: 'heure à confirmer', en: 'time to be confirmed' };
 export const rangDuMatch = (match, { avecPage = false, sousUnJour = false, sansCompetition = false, suite = '', langue = 'fr' } = {}) => {
   const voix = VOIX[langue];
   const heure = match.heureConfirmee ? voix.heure(match.debut) : A_CONFIRMER[langue];
-  const jour = (options) => dater(match.debut, langue, options);
-  const [grand, petit = ''] = sousUnJour
-    ? (match.heureConfirmee ? grandeHeure(heure) : ['–', heure])
-    : [jour({ day: 'numeric' }), `${jour({ weekday: 'long' })}<br>${jour({ month: 'long' })}`];
-  const dit = sousUnJour ? '' : `<span class="visuellement-cache">${e(capitale(voix.jour(match.debut)))} · </span>`;
+  const [grand, petit = ''] = match.heureConfirmee ? grandeHeure(heure) : ['–', heure];
+  const repere = sousUnJour ? `<b>${e(grand)}</b>${petit ? `<span>${petit}</span>` : ''}` : `<span class="visuellement-cache">${e(capitale(voix.jour(match.debut)))} · </span>${jourEnBloc(match.debut, langue)}`;
   const infos = [sousUnJour ? '' : `<span class="rang__heure">${e(heure)}</span>`, sansCompetition ? '' : e(match.competition)].filter(Boolean).join(' · ');
-  const dedans = `<time class="rang__quand" datetime="${debutDe(match)}">${dit}<b${sousUnJour ? '' : ' aria-hidden="true"'}>${e(grand)}</b>${petit ? `<span${sousUnJour ? '' : ' aria-hidden="true"'}>${petit}</span>` : ''}</time> <span class="rang__match"><span class="regarder-matchs__nom">${e(match.domicile.court)}${voix.entre}${e(match.exterieur.court)}</span><small class="regarder-matchs__infos">${infos}${suite}</small></span>${paireDInsignes(match.domicile, match.exterieur, { fond: FOND })}`;
+  const dedans = `<time class="rang__quand" datetime="${debutDe(match)}">${repere}</time> <span class="rang__match"><span class="regarder-matchs__nom">${e(match.domicile.court)}${voix.entre}${e(match.exterieur.court)}</span><small class="regarder-matchs__infos">${infos}${suite}</small></span>${paireDInsignes(match.domicile, match.exterieur, { fond: FOND })}`;
   return `<li>${avecPage ? `<a class="rang regarder-matchs__match" href="${voix.adresse(match)}">${dedans}</a>` : `<span class="rang regarder-matchs__match">${dedans}</span>`}</li>`;
 };
 export const rangs = (lignes) => `<ul class="rangs regarder-matchs">\n${lignes.join('\n')}\n</ul>`;

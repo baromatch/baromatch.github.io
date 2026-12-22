@@ -14,9 +14,9 @@ import { heureDuJour } from './heure.mjs';
 import { clubDuDisque, dessinDe, insigne, TAILLES } from './insigne.mjs';
 import { debutDe } from './jsonld.mjs';
 import { grandeHeure, VOIX } from './langue.mjs';
-import { planDeCarton } from './plan-de-carton.mjs';
-import { lienVersLArrondissement } from './quartiers.mjs';
-import { encreDuMatch, feuille, galet, lieux, ligneAjustee, lueurDe, lumiere, pageDeLaFeuille, rangDuMatch, rangs, resteSurCarton, scene, sommaire, sousBockPhoto, surLesDeuxPages, titreDeLaVille, VOYAGE } from './scene.mjs';
+import { planATOucher } from './plan-de-carton.mjs';
+import { cheminDeLArrondissement, lienVersLArrondissement } from './quartiers.mjs';
+import { commentEnTrouver, encreDuMatch, feuille, galet, jourEnBloc, lieux, ligneAjustee, lueurDe, lumiere, pageDeLaFeuille, rangDuMatch, rangs, resteSurCarton, scene, sommaire, sousBockPhoto, surLesDeuxPages, titreDeLaVille, VOYAGE } from './scene.mjs';
 import { couleurVive } from './tableau.mjs';
 import { accorder, capitale, echapper as e, enumerer } from './texte.mjs';
 
@@ -53,7 +53,7 @@ const sceneDeLAffiche = (match, contexte) => {
   const dit = joue
     ? {
       quand: date(commence ? commence.join(' ') : match.heureConfirmee ? `${t.coupDEnvoi} ${jourEtHeure(match, t, voix)}` : capitale(jourEtHeure(match, t, voix))),
-      verite: soirees.length ? `<a href="#titre-bars">${e(contexte.lesBars ?? `${accorder(soirees.length, 'bar')} ${soirees.length > 1 ? t.lAnnoncent : t.lAnnonce}, à ${enumerer(villes)}.`)}</a>` : e(`${textes.premiersBars.titreMatch}.`),
+      verite: soirees.length ? `<a href="#titre-bars">${e(contexte.lesBars ?? `${accorder(soirees.length, 'bar')} ${soirees.length > 1 ? t.lAnnoncent : t.lAnnonce}, à ${enumerer(villes)}.`)}</a>` : `${e(`${textes.premiersBars.titreMatch}.`)}${commentEnTrouver(textes)}`,
     }
     // Reporté ou annulé : ce qui lui arrive d’abord, puis le jour prévu.
     : { quand: e(t[etat]), note: `${date(`${t.prevuLe} ${jourEtHeure(match, t, voix)}.`)}${soirees.length ? ` ${e(t.statutSuite)}` : ''}` };
@@ -107,10 +107,9 @@ const nomEntier = (match, voix) => {
 // enPlus : une ligne sous l’heure (la page en anglais : l’heure du Royaume-Uni).
 const leMatch = (match, { fichier, textes, voix, enPlus = '' }) => {
   const t = textes.match;
-  const [semaine, numero, mois] = voix.jour(match.debut).split(' ');
   const titre = match.statut
     ? `<h2 class="jour-du-match" id="titre-match"><span class="visuellement-cache">${e(t.ceMatchEst)} </span>${ligneAjustee(t[`${match.statut}Court`])}</h2>`
-    : `<h2 class="jour-du-match" id="titre-match"><span class="visuellement-cache">${e(capitale(`${semaine} ${numero} ${mois}`))}</span><b aria-hidden="true">${numero.replace(/\D+$/, '')}</b><span aria-hidden="true">${e(semaine)}<br>${e(mois)}</span></h2>`;
+    : `<h2 class="jour-du-match" id="titre-match"><span class="visuellement-cache">${e(capitale(voix.jour(match.debut)))}</span>${jourEnBloc(match.debut, voix.langue)}</h2>`;
   const phrase = match.statut
     ? `${t.prevuLe} ${jourEtHeure(match, t, voix)}.${match.statut === 'reporte' ? ` ${t.nouvelleDate}` : ''}`
     : `${match.competition}, ${match.heureConfirmee ? `${voix.heure(match.debut)}, ${t.heureDeParis}` : `${t.aConfirmer}. ${t.heureAConfirmer}`}`;
@@ -171,18 +170,21 @@ ${pas(apres.mot, false, apres, dessins[3])}
 
 // ---------- Les bars, ou leur absence dite simplement ----------
 
-// La dernière ligne du fan (« En attendant », le guide), puis le patron, à part, sous son titre (« Tu tiens un bar ? ») : une ligne
-// réglée par geste. « Imprimer l’affiche de ce match » est un bouton (partage.js, match.css) : sans script, il n’est pas là.
+// Le patron, à part des lignes du fan, sous son titre (« Tu tiens un bar ? ») : une ligne réglée par geste. « Imprimer l’affiche de ce match » est un bouton (partage.js, match.css) : sans script, il n’est pas là.
 const POUR_LES_BARS = { fr: '/pour-les-bars.html', en: '/en/for-bars/' };
-const lignesDuPatron = (textes, { ceMatch, guide = ceMatch, langue }) => {
+const lignesDuPatron = (textes, { ceMatch, langue }) => {
   const t = textes.match;
-  const enAttendant = guide && textes.premiersBars.guide
-    ? `${sommaire([['/trouver-un-bar-qui-diffuse-le-match.html', capitale(textes.premiersBars.guide), textes.premiersBars.enAttendant.replace(/\s*:$/, '')]])}\n` : '';
   return `<div class="patron">
-${enAttendant}${ceMatch ? `<h3>${e(t.tuTiensUnBar)}</h3>
+${ceMatch ? `<h3>${e(t.tuTiensUnBar)}</h3>
 ${sommaire([[POUR_LES_BARS[langue], t.ajouteLeGratuitement], `<button class="geste" type="button" data-imprimer>${e(t.imprimer)}</button>`])}` : sommaire([[`${POUR_LES_BARS[langue]}#proposer`, t.proposerMonBar, t.tuTiensUnBar]])}
 </div>`;
 };
+// Paris, en carton, sur la table : chaque pièce mène à son arrondissement (en anglais, à son numéro, sur la page de Paris).
+const laVille = (textes, langue, options) => planATOucher({
+  langue, ...options,
+  adresse: langue === 'fr' ? (n) => cheminDeLArrondissement('paris', n) : (n) => `/en/#paris-${n}`,
+  nom: (n) => textes.match.arrondissement.replace('{arr}', `${n}${VOIX[langue].rang(n)}`),
+});
 // Aucun bar pour ce match : la phrase et la liste d’attente ; les lignes du patron (à l’ordinateur, au pied de la page de gauche, sous
 // le match et son affiche) ; puis Paris, éteint, sur les deux pages.
 // liste : la liste d’attente de la page (sinon, celle des pages en français) ; aucun : aucun bar publié du tout.
@@ -197,7 +199,7 @@ ${pageDeLaFeuille(`<div class="chap">
 <p class="chap__intro">${e(intro)}</p>` : ''}
 ${liste ?? appelSurPlace(marque, textes, { bars: donnees.bars, sansBar: true, id: 'appli' })}
 </div>`)}
-${lignesDuPatron(textes, { ceMatch, langue })}${ceMatch ? `\n${surLesDeuxPages(planDeCarton({ legende: p.plan, langue }))}` : ''}
+${lignesDuPatron(textes, { ceMatch, langue })}${ceMatch ? `\n${surLesDeuxPages(laVille(textes, langue, { legende: p.plan, porte: [POUR_LES_BARS[langue], textes.match.allumeLeTien] }))}` : ''}
 </section>`;
 };
 // Des bars l’annoncent : leur nombre et Paris, leurs arrondissements allumés ; puis chacun, sa rue, ce qu’il dit de lui, son offre ;
@@ -213,10 +215,10 @@ const avecLesBars = (match, { marque, textes, soirees, groupes, compteDesBars, v
   return `<section class="regarder-section sur-deux-pages" aria-labelledby="titre-bars">
 ${pageDeLaFeuille(`<div class="chap">
 <h2 id="titre-bars">${e(textes.match.titreBars)}</h2>
-<p class="regarder-compte">${compteDesBars}</p>${allumes.length ? `\n${planDeCarton({ allumes, legende: textes.premiersBars.planAllume, langue })}` : ''}
+<p class="regarder-compte">${compteDesBars}</p>${allumes.length ? `\n${laVille(textes, langue, { allumes, legende: textes.premiersBars.planAllume })}` : ''}
 </div>`)}
 ${surLesDeuxPages(`<div class="chap les-bars">\n${villes}${apresLesBars}${marque.appli?.ouverte ? `\n<p class="regarder-note">${e(textes.places)}</p>` : ''}\n</div>`)}
-${lignesDuPatron(textes, { ceMatch: !match.statut, guide: false, langue })}
+${lignesDuPatron(textes, { ceMatch: !match.statut, langue })}
 </section>`;
 };
 

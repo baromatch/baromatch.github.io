@@ -41,9 +41,10 @@ test('chaque match qui se joue : la ligne et « Imprimer l’affiche », une foi
     expect(corps.indexOf('Baromatch cherche ses premiers bars'), p.chemin).toBeLessThan(corps.indexOf('id="titre-attente"'));
     expect(corps.indexOf('id="titre-attente"'), p.chemin).toBeLessThan(corps.indexOf(LIGNE));
     expect(corps.indexOf(LIGNE), p.chemin).toBeLessThan(corps.indexOf(IMPRIMER));
-    // Une fois : ni un second titre, ni « Proposer mon bar » en plus. Le guide, dernière ligne du fan, vient avant le patron.
+    // Une fois : ni un second titre, ni « Proposer mon bar » en plus. Sous Paris éteint, juste après, l’invitation ne repose pas la question.
     expect(corps.match(/Tu tiens un bar|Proposer mon bar/g), p.chemin).toEqual(['Tu tiens un bar']);
-    expect(corps.indexOf('/trouver-un-bar-qui-diffuse-le-match.html'), p.chemin).toBeLessThan(corps.indexOf(LIGNE));
+    expect(corps.match(/Allume le tien\./g), p.chemin).toHaveLength(1);
+    expect(corps.indexOf(IMPRIMER), p.chemin).toBeLessThan(corps.indexOf('Allume le tien.'));
   }
 });
 

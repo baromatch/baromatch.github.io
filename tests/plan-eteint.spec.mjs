@@ -1,6 +1,7 @@
-// Le plan de Paris sur la page d’un match (generateur/plan-de-carton.mjs), en carton, la nuit : les vingt arrondissements, éteints tant
-// qu’aucun bar ne l’annonce, avec sa phrase, sous « Pas encore de bar pour ce match ». Il s’allume, en crème, là où un bar publié
-// annonce CE match, et pour aucune autre raison. Rien d’une démo, rien d’ambre, aucun nom de bar, aucune adresse : un dessin.
+// Paris sur la page d’un match (generateur/plan-de-carton.mjs, planATOucher), en carton, posé sur la table entre deux feuilles : les vingt
+// arrondissements, éteints tant qu’aucun bar ne l’annonce, avec sa phrase et la porte du patron. Chaque pièce mène à sa page et se lève
+// sous le doigt. Il s’allume, en crème, là où un bar publié annonce CE match, et pour aucune autre raison. Rien d’une démo, rien d’ambre,
+// aucun nom de bar, aucune adresse.
 import { test, expect } from '@playwright/test';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createServer } from 'node:net';
@@ -17,7 +18,7 @@ const SCENARIO = path.join(racine, 'tests', 'donnees', 'scenario.json');
 const VENDREDI = Date.parse('2026-10-23T08:00:00Z');
 const fabriquer = (contenu) => construireEnMemoire({ source: `scenario:${SCENARIO}`, maintenant: VENDREDI, racine, contenu });
 const css = readFileSync(path.join(racine, 'match.css'), 'utf8');
-const PHRASE = 'Plan de Paris, par arrondissement. Il s’allume quand un bar annonce ce match.';
+const PHRASE = 'Il s’allume quand un bar annonce ce match. Allume le tien.';
 const NOMS = ['1er', ...Array.from({ length: 19 }, (_, i) => `${i + 2}e`)];
 
 const luminance = ([r, g, b]) => { const [x, y, z] = [r, g, b].map((v) => v / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * x + 0.7152 * y + 0.0722 * z; };
@@ -26,7 +27,10 @@ const contraste = (a, b) => { const [x, y] = [luminance(a), luminance(b)].sort((
 const figureDe = (html) => /<figure class="reperage reperage--(\w+)">[\s\S]*?<\/figure>/.exec(html);
 // Le texte visible d’un morceau de page (controle.mjs lit une page entière, son <body>).
 const dit = (morceau) => texteVisible(`<body>${morceau}</body>`).trim();
-const nomsDe = (figure) => [...figure.matchAll(/<text(?: class="[^"]*")? x="\d+" y="\d+">([^<]+)<\/text>/g)].map((m) => m[1]);
+// Les numéros écrits, « 18 » et son petit « e » ; les liens des pièces : leur page, et ce qu’ils disent.
+const nomsDe = (figure) => [...figure.matchAll(/<text x="[\d.]+" y="[\d.]+" font-size="[\d.]+">(\d+)<tspan[^>]*>(er|e)<\/tspan><\/text>/g)].map((m) => m[1] + m[2]);
+const piecesDe = (figure) => [...figure.matchAll(/<a href="([^"]+)"(?: class="allume")? aria-label="([^"]+)">/g)].map((m) => [m[1], m[2]]);
+const PIECES = NOMS.map((n) => [`/regarder-le-match/paris/${n}/`, `Paris ${n}`]);
 
 test('sans bar publié : chaque match qui se joue porte le plan éteint, sous « Pas encore de bar pour ce match »', async () => {
   const site = await fabriquer(chargerLeContenu(racine));
@@ -43,14 +47,16 @@ test('sans bar publié : chaque match qui se joue porte le plan éteint, sous «
     expect(bloc.indexOf('Baromatch cherche ses premiers bars à Paris.'), p.chemin).toBeLessThan(bloc.indexOf(figure));
     expect(dit(/<figcaption>[\s\S]*?<\/figcaption>/.exec(figure)[0]), p.chemin).toBe(PHRASE);
     // Éteint : aucun arrondissement allumé, les vingt noms écrits, aucun style en ligne.
-    expect(figure, p.chemin).not.toMatch(/allume"|plan__demo|\sstyle=/);
+    expect(figure, p.chemin).not.toMatch(/class="allume"|plan__demo|\sstyle=/);
     expect(nomsDe(figure), p.chemin).toEqual(NOMS);
-    // Le dessin se tait pour les lecteurs d’écran : la légende dit tout. La photo n’a pas de texte, ni de saut quand elle arrive.
-    expect(figure, p.chemin).toMatch(/<svg viewBox="[^"]+" aria-hidden="true" focusable="false">/);
+    // Chaque pièce mène à la page de son arrondissement, et dit laquelle ; la porte du patron, à « Pour les bars ». La photo n’a pas de
+    // texte, ni de saut quand elle arrive.
+    expect(piecesDe(figure), p.chemin).toEqual(PIECES);
+    expect(figure, p.chemin).toMatch(/<figcaption>[^<]* <a href="\/pour-les-bars\.html">/);
     expect(figure, p.chemin).toMatch(/<img src="\/img\/carton\/ville\.webp" width="\d+" height="\d+" alt="" loading="lazy" decoding="async">/);
     // « Pas encore de bar » : au premier écran, puis en titre de ce chapitre ; nulle part ailleurs.
     expect(texteVisible(p.contenu).match(/Aucun bar ne l’annonce|Pas encore de bar/g), p.chemin).toHaveLength(2);
-    expect(p.contenu, p.chemin).toContain('<p class="scene__verite">Pas encore de bar pour ce match.</p>');
+    expect(p.contenu.replace(/\u00A0/g, ' '), p.chemin).toContain('<p class="scene__verite">Pas encore de bar pour ce match. <a class="scene__aide" href="/trouver-un-bar-qui-diffuse-le-match.html">Comment en trouver un ?</a></p>');
     expect(dit(bloc), p.chemin).not.toMatch(/Dès qu’un bar annonce ce match, il s’affiche ici/);
     // Aucun ambre dans le dessin : l’ambre est pour l’action du visiteur, et le plan n’en est pas une.
     expect(figure, p.chemin).not.toMatch(/FFB13D|amber|ambre/i);
@@ -61,7 +67,7 @@ test('un match que personne ne joue plus (reporté, annulé), la semaine, un clu
   const site = await fabriquer(chargerLeContenu(racine));
   for (const p of site.pages) {
     if (p.type === 'match' && !p.horsPlan) continue;
-    if (p.chemin.startsWith('/en/matches/')) expect(texteVisible(p.contenu), p.chemin).not.toContain('Plan de Paris');
+    if (p.chemin.startsWith('/en/matches/')) expect(texteVisible(p.contenu), p.chemin).not.toMatch(/Plan de Paris|Allume le tien/);
     else expect(p.contenu, p.chemin).not.toContain('reperage--eteint');
   }
 });
@@ -79,10 +85,10 @@ test('avec de vrais bars publiés : s’allument les arrondissements des bars qu
     allumes += 1;
     const [figure, etat] = trouve;
     expect(etat, p.chemin).toBe('allume');
-    expect(figure.match(/<path class="allume"/g), p.chemin).toHaveLength(paris.length);
-    expect([...figure.matchAll(/<text class="nom--allume"[^>]*>([^<]+)</g)].map((m) => m[1]), p.chemin).toEqual(paris.map((n) => NOMS[n - 1]));
+    expect([...figure.matchAll(/ class="allume" aria-label="Paris ([^"]+)"/g)].map((m) => m[1]), p.chemin).toEqual(paris.map((n) => NOMS[n - 1]));
     expect(nomsDe(figure), p.chemin).toEqual(NOMS);
-    expect(dit(/<figcaption>[\s\S]*?<\/figcaption>/.exec(figure)[0]), p.chemin).toBe('Plan de Paris, par arrondissement. Allumés : ceux où un bar annonce ce match.');
+    expect(piecesDe(figure), p.chemin).toEqual(PIECES);
+    expect(dit(/<figcaption>[\s\S]*?<\/figcaption>/.exec(figure)[0]), p.chemin).toBe('Allumés : ceux où un bar annonce ce match.');
     for (const { bar } of p.partage.soirees) expect(dit(figure), p.chemin).not.toContain(bar.nom);
     expect(figure, p.chemin).not.toMatch(/750\d\d|\bRue\b|FFB13D/i);
   }
@@ -90,8 +96,8 @@ test('avec de vrais bars publiés : s’allument les arrondissements des bars qu
 });
 
 test('un arrondissement allumé se lit : 4,5 contre 1 au moins, en crème, jamais en ambre', () => {
-  const crème = /\.reperage \.allume \{[^}]*fill: (#[0-9A-Fa-f]{6})/.exec(css)?.[1];
-  const nom = /\.nom--allume \{[^}]*fill: (#[0-9A-Fa-f]{6})/.exec(css)?.[1];
+  const crème = /\.reperage \.allume path \{[^}]*fill: (#[0-9A-Fa-f]{6})/.exec(css)?.[1];
+  const nom = /\.reperage \.allume text \{[^}]*fill: (#[0-9A-Fa-f]{6})/.exec(css)?.[1];
   expect(contraste(rvb(crème), rvb(nom))).toBeGreaterThanOrEqual(4.5);
   expect(css.match(/\.reperage[^{]*\{[^}]*\}/g).join(' ')).not.toMatch(/FFB13D|--ambre/i);
 });
@@ -127,6 +133,26 @@ test('éteint, les vingt noms se lisent sur la photo : 4,5 contre 1 au moins, au
         });
       }, [image, boites]);
       for (const { nom, clair } of fonds) expect(contraste(encre, clair), `${nom} à ${width} px, sur ${clair}`).toBeGreaterThanOrEqual(4.5);
+      await ville.locator('svg').evaluate((x) => { x.style.visibility = ''; });
+      // Posées sur le bois, à trois pour un au moins : une pièce contre la table, à côté de la ville.
+      const [dessus, bois] = await page.evaluate(async (png) => {
+        const bitmap = await createImageBitmap(new Blob([Uint8Array.from(atob(png), (c) => c.charCodeAt(0))], { type: 'image/png' }));
+        const toile = Object.assign(document.createElement('canvas'), { width: bitmap.width, height: bitmap.height }).getContext('2d');
+        toile.drawImage(bitmap, 0, 0);
+        const moyenne = (x, y, c) => { const { data } = toile.getImageData(Math.round(x * bitmap.width), Math.round(y * bitmap.height), c, c); return [0, 1, 2].map((k) => { let t = 0; for (let i = k; i < data.length; i += 4) t += data[i]; return t / (c * c); }); };
+        return [moyenne(0.47, 0.78, 8), moyenne(0.04, 0.12, 14)];
+      }, image);
+      expect(contraste(dessus, bois), `le 14e contre le bois, ${width} px`).toBeGreaterThanOrEqual(3);
+      // Sous le doigt, sous la souris, au clavier : la pièce se lève, éclairée ; un geste de plus, et c’est sa page.
+      const piece = ville.locator('a[aria-label="Paris 11e"]');
+      const dansLAir = () => piece.locator('g').evaluate((g) => getComputedStyle(g).transform !== 'none');
+      expect(await dansLAir()).toBe(false);
+      await piece.focus();
+      await page.keyboard.press('Shift+Tab');
+      await page.keyboard.press('Tab');
+      expect(await dansLAir(), 'au clavier').toBe(true);
+      await piece.locator('path').click({ force: true });
+      await expect(page, 'la page du 11e').toHaveURL(/\/regarder-le-match\/paris\/11e\/$/);
     }
   } finally {
     await serveur.arreter();

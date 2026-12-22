@@ -622,13 +622,17 @@ test.describe('les pages', () => {
     expect(robotsDe(p)).toBe('noindex');
     // Dès le premier écran, sous l’affiche du match ; puis en tête de la place des bars, avec ce qui est vrai (d’autres bars sont
     // publiés dans le scénario ; aucun ne l’est aujourd’hui : la page le dit autrement, deux tests plus bas).
-    expect(dit(sceneDe(p))).toContain('Pas encore de bar pour ce match.');
+    expect(dit(sceneDe(p))).toContain('Pas encore de bar pour ce match. Comment en trouver un ?');
     expect(p.contenu).toContain('<h2 id="titre-premiers">Pas encore de bar pour ce match</h2>');
     expect(p.contenu).toContain(`<p class="chap__intro">${contenu.textes.premiersBars.ailleurs}</p>`);
-    // Pour le fan, en attendant, le guide ; puis la place du patron, sous sa question : un geste gratuit, vers « Pour les bars » (où il lit
-    // ce que c’est avant le formulaire), et l’affiche du match ; jamais que des fans trouvent le bar ou qu’il s’annonce tout seul.
+    // Pour le fan, le guide, au premier écran, et nulle part ailleurs dans la page ; pour le patron, sa place, sous sa question : un geste
+    // gratuit, vers « Pour les bars » (où il lit ce que c’est avant le formulaire), et l’affiche du match ; jamais que des fans trouvent le
+    // bar ou qu’il s’annonce tout seul.
+    const main = p.contenu.split('<main')[1].split('</main>')[0];
+    expect(liensDe(main).filter(([adresse]) => adresse === '/trouver-un-bar-qui-diffuse-le-match.html')).toEqual([['/trouver-un-bar-qui-diffuse-le-match.html', 'Comment en trouver un ?']]);
+    expect(liensDe(sceneDe(p)).map(([adresse]) => adresse)).toContain('/trouver-un-bar-qui-diffuse-le-match.html');
     const patron = p.contenu.split('<div class="patron">')[1].split('</div>')[0];
-    expect(liensDe(patron)).toEqual([['/trouver-un-bar-qui-diffuse-le-match.html', 'En attendant Comment trouver un bar qui diffuse le match'], ['/pour-les-bars.html', 'Ajoute-le gratuitement']]);
+    expect(liensDe(patron)).toEqual([['/pour-les-bars.html', 'Ajoute-le gratuitement']]);
     expect(dit(patron.split('<h3>')[1])).toBe('Tu tiens un bar ? Ajoute-le gratuitement Imprimer l’affiche de ce match');
     expect(p.contenu).not.toMatch(/te trouvent|Annonce tes matchs/);
     expect(p.contenu).not.toMatch(/démo|Lucette/i);
@@ -819,7 +823,9 @@ test.describe('les pages', () => {
       // La place du patron, dans le bloc, sous la même question partout : sur un match, « Ajoute-le gratuitement » ; ailleurs, droit au
       // formulaire de sa page.
       const duPatron = liensDe(bloc).filter(([adresse]) => adresse.startsWith('/pour-les-bars.html'));
-      expect(duPatron.map(([adresse]) => adresse), p.chemin).toEqual([p.type === 'match' ? '/pour-les-bars.html' : '/pour-les-bars.html#proposer']);
+      // Sur un match, une seconde porte, sous Paris éteint : « Il s’allume quand un bar annonce ce match. Allume le tien. »
+      if (p.type === 'match') expect(duPatron, p.chemin).toEqual([['/pour-les-bars.html', 'Ajoute-le gratuitement'], ['/pour-les-bars.html', 'Allume le tien.']]);
+      else expect(duPatron.map(([adresse]) => adresse), p.chemin).toEqual(['/pour-les-bars.html#proposer']);
       expect(dit(bloc), p.chemin).toContain(p.type === 'match' ? 'Tu tiens un bar ? Ajoute-le gratuitement' : 'Tu tiens un bar ? Proposer mon bar');
       // Le bloc est sur la feuille. « Pas encore de bar » : une fois dans la scène au plus, une fois dans le bloc, jamais sur une ligne.
       expect(main.indexOf(bloc), p.chemin).toBeGreaterThan(main.indexOf('<div class="feuille'));
@@ -1443,7 +1449,7 @@ test.describe('d’un passage à l’autre', () => {
     const faux = structuredClone(contenu);
     faux.publies = PUBLIES_DU_SCENARIO.filter((id) => id !== 'b-gones' && id !== 'b-zinc');
     faux.textes.ceSoir.fil = 'Ce soir !';
-    faux.anglais = { ...structuredClone(TEXTES_EN), paris: { ...TEXTES_EN.paris, chapeau: `${TEXTES_EN.paris.chapeau} !` } };
+    faux.anglais = { ...structuredClone(TEXTES_EN), paris: { ...TEXTES_EN.paris, titreMatchs: `${TEXTES_EN.paris.titreMatchs} !` } };
     const resultat = await passer(sortie, '2026-10-23T09:00:00Z', { contenu: faux });
     for (const [chemin, bar] of [['/ce-soir/', 'b-gones'], ['/en/', 'b-zinc']]) {
       expect(resultat.avertissements, chemin).toContainEqual(expect.stringMatching(new RegExp(`^Page refusée, remplacée par une page neutre : ${chemin} .* elle nomme un bar qui n’est plus publié \\([^)]*${bar}[^)]*\\)$`)));
@@ -1523,7 +1529,7 @@ test.describe('d’un passage à l’autre', () => {
     expect(page).toContain('<h2 id="titre-passe">Ce match est passé</h2>');
     const suite = page.split('id="titre-passe"')[1].split('</section>')[0];
     expect(suite).toContain(insecables('<p class="chap__intro">Le prochain match :</p>'));
-    expect(liensDe(suite)).toEqual([['/matchs/lille-lens-2026-10-26/', 'Lundi 26 octobre · 26 lundi octobre Lille – Lens 20:00 · Ligue 1']]);
+    expect(liensDe(suite)).toEqual([['/matchs/lille-lens-2026-10-26/', 'Lundi 26 octobre · lundi 26 octobre Lille – Lens 20:00 · Ligue 1']]);
     // Sur la table : son nom, son jour, et la petite affiche du match suivant, qui y mène ; plus d’affiche à lui, aucun score.
     const table = { contenu: page };
     expect(titreDe(table)).toBe('OM – Lens');

@@ -134,7 +134,7 @@
    étroite en rem (320 px, texte agrandi) : l’un sous l’autre. */
 .outil__cadre--porte { width: min(100%, 15rem); justify-self: center; }
 @container (min-width: 19.9rem) { .outil--porte { grid-template-columns: minmax(0, 48fr) minmax(0, 52fr); gap: 16px; } .outil--porte .outil__case { grid-column: 2; scroll-margin-top: 0; } .outil--porte .outil__bouton { padding-inline: 16px; } .outil__cadre--porte { width: auto; justify-self: stretch; } }
-@media (min-width: 40em) { .outil__cadre--console { width: auto; justify-self: stretch; border-radius: 16px; } .outil__ecran--large { border-radius: 10px; aspect-ratio: 1280 / 651; } .outil__ecran--large .outil__apres { object-position: 0 50%; } }
+@media (min-width: 40em) { .outil--porte { grid-template-columns: min(17rem, 40%) minmax(0, 1fr); gap: 32px; } .outil__cadre--console { width: auto; justify-self: stretch; border-radius: 16px; } .outil__ecran--large { border-radius: 10px; aspect-ratio: 1280 / 651; } .outil__ecran--large .outil__apres { object-position: 0 50%; } }
 /* À l’ordinateur, les deux objets côte à côte sur le comptoir, et leurs mots dessous : tout tient dans un écran. */
 @media (min-width: 960px) {
   .outils { padding: 88px 0 96px; }

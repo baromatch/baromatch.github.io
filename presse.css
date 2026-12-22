@@ -5,7 +5,7 @@
 /* L’en-tête dans le flux : texte agrandi, il prend sa place et le titre descend. */
 .p-presse .entete { position: static; }
 .p-presse .scene__fixe { min-height: calc(100vh - var(--peche) - var(--tete)); min-height: calc(100svh - var(--peche) - var(--tete)); padding-top: 0; background: var(--nuit); container: scene / inline-size; }
-.presse .titre, .presse__fait, .presse .scene__mots { position: relative; z-index: 1; width: 100%; max-width: calc(1240px + 2 * var(--gouttiere)); }
+.presse .titre, .presse__fait, .presse .scene__mots { position: relative; z-index: 1; }
 /* Chaque ligne tient la largeur. Chaque mot a sa longueur (en em, mesurée dans la police) : rien ne glisse quand elle arrive. */
 .presse .titre__h { font-size: calc(100cqi / 5.13); letter-spacing: -0.02em; }
 .presse .titre__h > span { display: inline-block; white-space: nowrap; }
@@ -72,9 +72,9 @@
 .presse :is(.presse__faits, .presse__detail, .presse__police, .presse__autre-format) a { padding-block: max(0px, (1lh - 1.25em) / 2); font-weight: 650; }
 .presse :is(.presse__faits, .presse__detail, .presse__police, .presse__autre-format) a:focus-visible { padding-block: 0; }
 
-/* Le droit de reprendre, en grand : la règle du jeu avant les fichiers. */
-.droits { margin-top: 52px; padding-top: 16px; border-top: 4px solid var(--nuit); }
-.droits p { margin: 0; font-size: 1.75rem; font-weight: 800; font-stretch: 80%; font-variation-settings: "opsz" 96; line-height: 1.02; letter-spacing: -0.025em; text-wrap: pretty; }
+/* Le droit de reprendre : la règle du jeu, avant les fichiers. */
+.droits { margin-top: 52px; padding-top: 18px; border-top: 4px solid var(--nuit); }
+.droits p { max-width: 34rem; margin: 0; font-size: 1.25rem; font-weight: 650; line-height: 1.36; letter-spacing: -0.005em; text-wrap: pretty; }
 
 /* Le logo, imprimé sur une carte : une photo de carton nu, l’encre par-dessus. */
 .logos { display: grid; gap: 38px; margin: 24px 0 0; padding: 0; list-style: none; }
@@ -201,10 +201,6 @@
 .presse__secours { margin: 18px 0 0; color: var(--texte-doux); font-size: 0.9375rem; text-wrap: pretty; }
 .presse__adresse { display: inline-block; max-width: 100%; white-space: nowrap; }
 .presse .document__date { margin: 18px 0 0; }
-
-/* Le point ambre de « Me prévenir » s’efface ici : le seul ambre de la page est « Écrire pour la presse ». */
-.entete__attente::before { display: none; }
-.p-presse .entete__attente { min-width: 6.8em; }
 
 /* Un très petit écran : le bouton d’abord, puis la phrase, sous lui. */
 @media (max-width: 359.98px) { .presse__fait { order: 1; } .presse__adresse { display: inline; white-space: normal; } }

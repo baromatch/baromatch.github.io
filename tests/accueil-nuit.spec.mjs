@@ -479,7 +479,8 @@ test.describe('« Maintiens » pour garder ta place (un exemple)', () => {
         // Le geste au bout de sa course (les transitions de temps ; la caméra, elle, suit le défilement).
         const lu = await page.evaluate(async () => {
           await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-          const temps = document.getAnimations().filter((a) => a.timeline === document.timeline);
+          // Celles du récit : tout en haut, sur une machine rapide, le sous-bock tombe encore.
+          const temps = document.getAnimations().filter((a) => a.timeline === document.timeline && a.effect.target.closest('[data-soiree]'));
           const proprietes = [...new Set(temps.map((a) => a.transitionProperty ?? a.animationName))];
           for (const a of temps) a.finish();
           await new Promise((r) => requestAnimationFrame(r));
@@ -489,7 +490,7 @@ test.describe('« Maintiens » pour garder ta place (un exemple)', () => {
           return { proprietes, vue, feuille: Number(getComputedStyle(recit, '::before').opacity), reste: [...recit.children].filter((e) => !e.matches('.tenir')).map((e) => Number(getComputedStyle(e).opacity)), bouton: Number(getComputedStyle(document.querySelector('.tenir')).opacity) };
         });
         await garde(page).evaluate((b) => b.classList.remove('se-remplit'));
-        expect(lu.proprietes.filter((p) => !['transform', 'opacity', 'visibility', 'volet'].includes(p)), `bouton à ${part}`).toEqual([]);
+        expect(lu.proprietes.filter((p) => !['transform', 'opacity', 'visibility'].includes(p)), `bouton à ${part}`).toEqual([]);
         expect(Math.max(lu.feuille, ...lu.reste), `bouton à ${part} : la feuille s’efface`).toBe(0);
         expect(lu.bouton).toBe(1);
         expect(lu.vue, `bouton à ${part} : la pièce de ton bar, dans l’écran`).toBeGreaterThanOrEqual(0.5);

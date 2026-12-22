@@ -100,8 +100,8 @@
 
 /* ---------- La porte et la Console, sur la table ---------- */
 /* La case cochée fait monter l’écran d’après, sans script. Elle est là où est son bouton, transparente, de sa hauteur : le clavier s’y
-   arrête, le contour se voit autour du bouton. Au clic, le navigateur lui donne le focus et montre aussi ce qui est au-dessus
-   (scroll-margin) : l’image déjà partie vers le haut revient sous les yeux, avec le bouton. À côté de son image, il n’y a rien à ramener. */
+   arrête, le contour se voit autour du bouton. Sa marge de défilement prend l’image, au-dessus : partie vers le haut, elle revient
+   avec le bouton (pour-les-bars.js). À côté de son image, il n’y a rien à ramener. */
 /* Son comptoir : le zinc, à la place de la table de bois. */
 .pour-bars .outils { background-image: linear-gradient(var(--nuit), rgba(10, 11, 16, 0.4) 9rem), url(/img/carton/zinc.webp); background-image: linear-gradient(var(--nuit), rgba(10, 11, 16, 0.4) 9rem), image-set(url(/img/carton/zinc.avif) type("image/avif"), url(/img/carton/zinc.webp) type("image/webp")); background-position: 0 0, 50% 50%; background-size: auto, max(150vw, 1300px); background-repeat: no-repeat; }
 .outils__grille { display: grid; gap: 56px; margin-top: 34px; }
@@ -134,7 +134,7 @@
    étroite en rem (320 px, texte agrandi) : l’un sous l’autre. */
 .outil__cadre--porte { width: min(100%, 15rem); justify-self: center; }
 @container (min-width: 19.9rem) { .outil--porte { grid-template-columns: minmax(0, 48fr) minmax(0, 52fr); gap: 16px; } .outil--porte .outil__case { grid-column: 2; scroll-margin-top: 0; } .outil--porte .outil__bouton { padding-inline: 16px; } .outil__cadre--porte { width: auto; justify-self: stretch; } }
-@media (min-width: 40em) { .outil__cadre--console { width: auto; justify-self: stretch; border-radius: 16px; } .outil__ecran--large { border-radius: 10px; aspect-ratio: 1280 / 651; } .outil__ecran--large .outil__apres { object-position: 0 50%; } }
+@media (min-width: 40em) { .outil--porte { grid-template-columns: min(17rem, 40%) minmax(0, 1fr); gap: 32px; } .outil__cadre--console { width: auto; justify-self: stretch; border-radius: 16px; } .outil__ecran--large { border-radius: 10px; aspect-ratio: 1280 / 651; } .outil__ecran--large .outil__apres { object-position: 0 50%; } }
 /* À l’ordinateur, les deux objets côte à côte sur le comptoir, et leurs mots dessous : tout tient dans un écran. */
 @media (min-width: 960px) {
   .outils { padding: 88px 0 96px; }

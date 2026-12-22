@@ -968,8 +968,7 @@
 
   window.addEventListener("resize", ajusterTexte);
 
-  // Le presse-papiers refusé (une vue web d’appli, la page qui n’a pas le focus) ou absent : la page le dit, et le
-  // texte reste sélectionné, prêt à copier.
+  // Le presse-papiers refusé ou absent : la page le dit, et le texte reste sélectionné, prêt à copier.
   function copieImpossible() {
     noter({ icone: "courriel", contenu: TEXTES.copieImpossible });
     selectionner();
@@ -1190,11 +1189,14 @@
   figure.querySelectorAll(".salle-soir__reglages [disabled]").forEach(function (e) { e.disabled = false; });
 })();
 
-/* Les écrans de la porte et de la Console (dans un <noscript data-ecrans>) : posés 600 px avant l'écran, à leur place gardée. */
+/* Les écrans de la porte et de la Console (<noscript data-ecrans>) : posés 600 px avant l'écran, à leur place gardée. */
 (function () {
   "use strict";
   var notes = document.querySelectorAll("noscript[data-ecrans]");
   if (!notes.length) return;
+  // L’image de la Console, partie vers le haut, revient avec son bouton (scroll-margin).
+  var apres = document.getElementById("apres");
+  apres.addEventListener("change", function () { apres.scrollIntoView({ block: "nearest" }); });
   function poser(note) {
     if (!note.parentNode) return;
     note.insertAdjacentHTML("beforebegin", note.textContent);

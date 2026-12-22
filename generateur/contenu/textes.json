@@ -268,7 +268,7 @@
       "voirLeBar": "Voir le bar",
       "voirLesBars": "Voir les bars",
       "etat": "On t’écrit quand l’appli ouvre dans ta ville. Gratuite, en test sur iPhone et Android.",
-      "etatOuverte": "Gratuite · d’abord à Paris · {magasins}"
+      "etatOuverte": "Gratuite, d’abord à Paris. {magasins}."
     },
     "demain": "Demain",
     "semaine": { "titre": "La semaine en un coup d’œil", "aide": "Un disque par match, un jour par colonne\u00a0: touche un disque pour ouvrir la page du match." },

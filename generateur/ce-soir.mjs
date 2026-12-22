@@ -148,7 +148,7 @@ const matchsDuSoir = (joues, { aujourdhui, textes }) => {
 const MAGASINS = [['iphone', 'l’App Store'], ['android', 'Google Play']];
 export const etatDeLAppli = (marque, textes) => {
   const { etat, etatOuverte } = textes.ceSoir.scene;
-  return marque.appli?.ouverte ? remplir(etatOuverte, { magasins: enumerer(MAGASINS.filter(([cle]) => marque.appli[cle]).map(([, nom]) => `sur ${nom}`)) }) : etat;
+  return marque.appli?.ouverte ? remplir(etatOuverte, { magasins: capitale(enumerer(MAGASINS.filter(([cle]) => marque.appli[cle]).map(([, nom]) => `sur ${nom}`))) }) : etat;
 };
 
 // pages : celles du passage (pour savoir quel match a sa page, et quelles villes en ont une) ; nuits : la liste brute

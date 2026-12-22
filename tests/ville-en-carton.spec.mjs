@@ -532,7 +532,7 @@ test.describe('le bouton ambre', () => {
       await ouvrir(onglet, 'ouverte', chemin);
       const boutons = await onglet.locator('.scene .capsule').evaluateAll((liens, ambre) => liens.map((a) => [getComputedStyle(a).backgroundColor === ambre, Math.round(a.getBoundingClientRect().height) >= 44]), AMBRE);
       expect(boutons, chemin).toEqual([[true, true], [false, true]]);
-      await expect(onglet.locator('.scene__etat')).toHaveText('Gratuite · d’abord à Paris · sur l’App Store et sur Google Play');
+      await expect(onglet.locator('.scene__etat')).toHaveText('Gratuite, d’abord à Paris. Sur l’App Store et sur Google Play.');
       expect(await onglet.locator('main').evaluate((m, ambre) => [...m.querySelectorAll('*')].filter((n) => n.checkVisibility() && getComputedStyle(n).backgroundColor === ambre).length, AMBRE), chemin).toBe(1);
     }
   });

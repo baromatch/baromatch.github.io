@@ -3,7 +3,7 @@
 // rangs de deux, qui mangeaient un quart de l’écran. Une fois ce rang sorti de l’écran, le bandeau du bas garde ce rang
 // unique. À l’arrivée rien n’est fixe (tests/bandeau-du-bas.spec.mjs : la règle du propriétaire). Le réglage est un
 // font-size posé sur <html> (celui de tests/entete.spec.mjs) ; la page le lit par --gros (styles.css). La semaine de l’accueil, en
-// affiches : chacune garde son jour, entier, sous elle, et aucune n’en recouvre une autre.
+// affiches : chacune a son jour, entier, sous elle ou dans le titre de son étagère, et aucune n’en recouvre une autre.
 import { test, expect } from '@playwright/test';
 import { attendreLaPageFinie } from './outils/attente.mjs';
 import { couperLAPI } from './outils/invitation.mjs';
@@ -56,7 +56,10 @@ const lireLeCadre = (onglet) => onglet.evaluate(() => {
       return { texte: a.textContent.trim(), ...boite(a), lignes: new Set([...plage.getClientRects()].map((r) => Math.round(r.top))).size };
     }),
     motsCoupes: motsCoupes(liste),
-    affiches: [...document.querySelectorAll('a.affiche')].filter((a) => a.checkVisibility()).map((a) => ({ ...boite(a), dessin: boite(a.querySelector('.belle')), jour: boiteDuTexte(a.querySelector('.affiche__jour')), motsCoupes: motsCoupes(a.querySelector('.affiche__jour')) })),
+    affiches: [...document.querySelectorAll('a.affiche')].filter((a) => a.checkVisibility()).map((a) => ({ ...boite(a), dessin: boite(a.querySelector('.belle')), ...(() => {
+      const [jour, titre] = [a.querySelector('.affiche__jour'), a.closest('.etagere').querySelector('p')];
+      return { jour: jour && boiteDuTexte(jour), titre: { texte: titre.textContent, ...boiteDuTexte(titre) }, motsCoupes: [...motsCoupes(titre), ...(jour ? motsCoupes(jour) : [])] };
+    })() })),
   };
 });
 
@@ -114,10 +117,11 @@ for (const page of PAGES) {
   }
 }
 
-// La semaine de l’accueil (22 décembre 2026 : des affiches de match, à la place des sept jours du tableau) : chaque affiche a son jour
-// dessous, entier dans sa largeur et dans l’écran, aucun mot coupé ; aucune n’en recouvre une autre.
+// La semaine de l’accueil (22 décembre 2026 : des affiches de match, à la place des sept jours du tableau, rangées sur deux étagères) :
+// chaque affiche a son jour dessous, entier dans sa largeur et dans l’écran, ou le titre de son étagère le dit, au-dessus d’elle, entier
+// dans l’écran ; aucun mot coupé ; aucune n’en recouvre une autre.
 for (const { largeur, hauteur } of ECRANS) {
-  test(`accueil à ${largeur}×${hauteur}, texte à 200 % : chaque affiche de la semaine garde son jour entier sous elle, aucune n’en recouvre une autre`, async ({ page: onglet }) => {
+  test(`accueil à ${largeur}×${hauteur}, texte à 200 % : chaque affiche de la semaine a son jour entier, sous elle ou dans le titre de son étagère, aucune n’en recouvre une autre`, async ({ page: onglet }) => {
     await couperLAPI(onglet);
     await onglet.emulateMedia({ reducedMotion: 'reduce' });
     await onglet.setViewportSize({ width: largeur, height: hauteur });
@@ -130,10 +134,15 @@ for (const { largeur, hauteur } of ECRANS) {
     expect(pageDefile, 'la page défile de côté').toBe(false);
     for (const [i, a] of affiches.entries()) {
       for (const b of affiches.slice(i + 1)) expect(serecouvrent(a, b), 'deux affiches se recouvrent').toBe(false);
-      expect(a.jour.gauche, 'le jour sort à gauche de son affiche').toBeGreaterThanOrEqual(a.gauche - 0.5);
-      expect(a.jour.droite, 'le jour sort à droite de son affiche').toBeLessThanOrEqual(a.droite + 0.5);
+      if (a.jour) {
+        expect(a.jour.gauche, 'le jour sort à gauche de son affiche').toBeGreaterThanOrEqual(a.gauche - 0.5);
+        expect(a.jour.droite, 'le jour sort à droite de son affiche').toBeLessThanOrEqual(a.droite + 0.5);
+        expect(serecouvrent(a.jour, a.dessin), 'le jour passe sur l’affiche').toBe(false);
+      } else expect(a.titre.texte, 'le titre de l’étagère dit le jour').toMatch(/^(Lundi|Mardi|Mercredi|Jeudi|Vendredi|Samedi|Dimanche)\s\d{1,2}(er)?\s\S+$/);
+      expect(a.titre.gauche, 'le titre sort de l’écran').toBeGreaterThanOrEqual(0);
+      expect(a.titre.droite, 'le titre sort de l’écran').toBeLessThanOrEqual(largeurEcran + 0.5);
+      expect(serecouvrent(a.titre, a.dessin), 'le titre passe sur l’affiche').toBe(false);
       expect(a.droite, 'l’affiche sort de l’écran').toBeLessThanOrEqual(largeurEcran + 0.5);
-      expect(serecouvrent(a.jour, a.dessin), 'le jour passe sur l’affiche').toBe(false);
       expect(a.motsCoupes, 'mot coupé dans un jour').toEqual([]);
     }
   });

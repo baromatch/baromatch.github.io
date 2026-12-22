@@ -728,7 +728,7 @@ test.describe('les pages', () => {
     const p = autre.pages.find((x) => x.chemin === '/matchs/psg-ol-2026-10-25/');
     // Le bouton de la scène, la ligne dessous et l’appel sous les bars : tous vers la fiche de l’appli.
     expect(p.contenu).toContain(`<a class="scene__bouton" href="${MAGASIN}">Télécharger l’appli</a>`);
-    expect(dit(sceneDe(p))).toMatch(/· sur Google Play$/);
+    expect(dit(sceneDe(p))).toMatch(/ Gratuite, d’abord à Paris\. Sur Google Play ?\.$/);
     expect(p.contenu).toContain(`<a class="capsule" href="${MAGASIN}">Réserve ta place dans l’appli · Android</a>`);
     expect(p.contenu).not.toMatch(/préviens-moi|en test sur iPhone|#attente/i);
     // La phrase sur les places qui restent : seulement l’appli ouverte.

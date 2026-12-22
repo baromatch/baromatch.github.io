@@ -212,6 +212,11 @@ h2 + .pli { margin-top: 18px; border-top: 1.5px solid var(--nuit); }
     .affiches > li:is(:only-child, :nth-last-child(2):nth-child(3n + 1), :nth-last-child(4):nth-child(3n + 1)), .affiches > li:is(:nth-last-child(2), :nth-last-child(4)):nth-child(3n + 1) ~ li { grid-column: auto / span 3; }
   }
 }
+/* Au téléphone, un nom long y fait moins de 24 px : derrière lui, un voile d’ombre à la place de la lampe ; il garde 4,5:1. */
+@media (max-width: 559.98px) {
+  .affiches .belle:has(.nom--a:is(.n5, .n6, .n7, .n8, .n9, .n10))::after { background: linear-gradient(rgba(30, 18, 4, 0.34) 27%, rgba(30, 18, 4, 0) 50%), linear-gradient(152deg, rgba(30, 18, 4, 0) 46%, rgba(30, 18, 4, 0.3)); }
+  .affiches .belle__noms:has(> .nom--b:is(.n5, .n6, .n7, .n8, .n9, .n10)) { background: linear-gradient(0deg, rgba(30, 18, 4, 0.2) 24%, rgba(30, 18, 4, 0) 46%); }
+}
 @media (min-width: 560px) {
   .affiches { --n: 5; gap: 28px 24px; }
   .affiches:has(> :last-child:is(:nth-child(-n + 4), :nth-child(7), :nth-child(8))) { --n: 4; }

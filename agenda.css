@@ -30,7 +30,8 @@
 
 /* Le plateau : un disque par club, toute la Ligue 1 d’abord */
 .toute { display: grid; place-items: center; width: 64px; height: 64px; margin-bottom: 6px; border: 2px solid rgba(20, 21, 31, 0.75); border-radius: 50%; background: #E9DFC8; color: var(--nuit); font-size: 1.625rem; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; letter-spacing: -0.01em; line-height: 1; }
-/* Le club choisi est le seul allumé, les autres s’éteignent à moitié ; sans choix, toute la Ligue 1, sans éteindre personne. Le plateau
+/* Le club choisi est cerclé à l’encre (un choix est un réglage, jamais d’ambre), les autres s’éteignent à moitié ; sans choix, toute la
+   Ligue 1, sans éteindre personne. Le plateau
    et les entrées ont le même ordre (agenda.mjs) : la k-ième entrée ouverte allume le k-ième disque. */
 .plateau > li { --allume: 0; }
 .plateau :is(svg, .toute) { margin-bottom: 12px; }
@@ -59,7 +60,7 @@
 .feuille:has(.entrees > :nth-child(22):target) .plateau > :nth-child(22),
 .feuille:has(.entrees > :nth-child(23):target) .plateau > :nth-child(23),
 .feuille:has(.entrees > :nth-child(24):target) .plateau > :nth-child(24) { --allume: 1; }
-.plateau :is(svg, .toute) { border-radius: 50%; box-shadow: 0 0 0 calc(var(--allume) * 3px) var(--papier), 0 0 0 calc(var(--allume) * 7px) var(--ambre), 0 calc(var(--allume) * 5px) calc(var(--allume) * 20px) rgba(255, 177, 61, calc(var(--allume) * 0.7)); transform: scale(calc(1 + var(--allume) * 0.08)); transition: transform 0.24s var(--pose), opacity 0.24s ease-out; }
+.plateau :is(svg, .toute) { border-radius: 50%; box-shadow: 0 0 0 calc(var(--allume) * 3px) var(--papier), 0 0 0 calc(var(--allume) * 6px) var(--nuit); transition: transform 0.24s var(--pose), opacity 0.24s ease-out; }
 .feuille:has(.entrees > :target) .plateau :is(svg, .toute) { opacity: calc(0.42 + var(--allume) * 0.58); }
 .plateau b { text-decoration: underline solid rgba(10, 11, 16, var(--allume)) 2px; text-underline-offset: 3px; }
 .plateau a:hover :is(svg, .toute) { opacity: 1; transform: translateY(-4px); }

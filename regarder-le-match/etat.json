@@ -4,7 +4,7 @@
   "/agenda/": {
    "type": "agenda",
    "cle": "agenda",
-   "empreinte": "Rp54Duc4fD9xWelCtR3hmg",
+   "empreinte": "RoUpwHYXn4QO1Ze4slDRRQ",
    "change": "2026-12-22",
    "indexable": true,
    "bars": []
@@ -225,7 +225,7 @@
   "/ce-soir/": {
    "type": "ce-soir",
    "cle": "ce-soir",
-   "empreinte": "B1mxh9O-cL-OiXYAI8_fKg",
+   "empreinte": "Onn-lpbUEoXTBMrNF-V7_A",
    "change": "2026-12-22",
    "indexable": false,
    "bars": []

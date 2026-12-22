@@ -235,17 +235,18 @@ ${sem}${sem ? '\n' : ''}${tonClub(t)}`);
   const dit = `Prochain coup d’envoi : ${jourEnLettres(premier.debut)} à ${heure}, heure de Paris. ${capitale(nombre)} ce jour-là.`;
   const p = planche([premier.domicile, premier.exterieur]);
   const disques = [premier.domicile, premier.exterieur].map((club) => p.id(club));
-  // Un grand soir (plus de matchs que MATCHS_DE_L_ACCUEIL) : la ligne mène aussi à tous ceux du soir, ou de la semaine.
+  // Un grand soir (plus de matchs que MATCHS_DE_L_ACCUEIL) : la ligne mène aussi à tous ceux du soir (« du jour » quand ils commencent
+  // l’après-midi, comme le titre de « Ce soir »), ou de la semaine.
   const aujourdhui = jourDeParis(maintenant) === jourDeParis(premier.debut);
-  const suite = duJour.length > MATCHS_DE_L_ACCUEIL ? `<p class="soir__suite"><a class="lien-trait" href="${aujourdhui ? '/ce-soir/' : '/matchs/'}">${e(aujourdhui ? t.tous : t.tousSemaine)}</a></p>\n` : '';
+  const suite = duJour.length > MATCHS_DE_L_ACCUEIL ? `\n<p class="soir__suite"><a class="lien-trait" href="${aujourdhui ? '/ce-soir/' : '/matchs/'}">${e(!aujourdhui ? t.tousSemaine : Number(heure.slice(0, 2)) < 17 ? t.tousDuJour : t.tous)}</a></p>` : '';
   return insecables(`${p.html}
 ${halos(premier)}
 <div class="ligne" data-ligne data-jour="${jourDeParis(maintenant)}" data-coup-d-envoi="${isoDeParis(premier.debut)}" data-fin="${isoDeParis(dernier.debut + DUREE_MATCH_MS)}"${tourDuSousBock(premier)}${disques.every(Boolean) ? ` data-disques="${e(disques.join(' '))}"` : ''}>
 <p class="visuellement-cache" data-dit>${e(dit)}</p>
 <p class="ligne__match"><a class="match" href="${cheminDuMatch(premier)}"><span class="match__nom">${nomEntier(nomDe(premier))}</span> · <span class="match__quand"><time class="match__heure" datetime="${isoDeParis(premier.debut)}">${heure}</time>, <span data-quand>${e(jourEnLettres(premier.debut))}</span></span></a></p>
-<p class="ligne__bars" data-soir-phrase>${e(bars)}</p>${retourDeLaLigue1({ donnees, montres: [premier], maintenant, t })}
+<p class="ligne__bars" data-soir-phrase>${e(bars)}</p>${suite}${retourDeLaLigue1({ donnees, montres: [premier], maintenant, t })}
 </div>
-${affiches({ donnees, montres: [premier], maintenant })}${suite}${sem}${sem ? '\n' : ''}${tonClub(t)}`);
+${affiches({ donnees, montres: [premier], maintenant })}${sem}${sem ? '\n' : ''}${tonClub(t)}`);
 };
 
 // Ce que le bloc ne fait jamais : un style en ligne ou un script qui s’exécute (la politique de sécurité de l’accueil les

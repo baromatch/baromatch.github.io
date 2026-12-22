@@ -2,7 +2,7 @@
   "_lisezMoi": "Les textes fixes des pages « Où regarder le match ». Garde les clés et les mots entre accolades ({ville}, {heure}…) : le générateur y met les vraies données. Tutoiement, phrases courtes, aucun point d’exclamation. Tant que l’appli n’est pas ouverte, tout ce qui parle de garder sa place se dit au futur (les clés « fermee ») ; au présent quand elle l’est (les clés « ouverte »). Une espace insécable avant « ? », « : » et « ; ».",
   "appel": {
     "fermee": {
-      "texte": "L’appli arrive bientôt : préviens-moi",
+      "texte": "Préviens-moi quand Baromatch arrive",
       "adresse": "/#attente",
       "note": "L’appli tourne déjà en test sur iPhone et Android, et arrive bientôt sur l’App Store et Google Play. Laisse ton adresse sur l’accueil : on te prévient le jour où elle y est."
     },
@@ -367,6 +367,7 @@
     "rien": "Aucun match annoncé pour l’instant.",
     "ligue1": "La Ligue 1 revient {jour}.",
     "tous": "Tous les matchs de ce soir",
+    "tousDuJour": "Tous les matchs du jour",
     "tousSemaine": "Tous les matchs de la semaine",
     "tonClub": "Ton club",
     "semaineTitre": "La semaine : {matchs}",

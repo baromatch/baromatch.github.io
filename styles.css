@@ -441,7 +441,7 @@ a:hover{ color: var(--goutte); }
 .bars a:not(.bouton-nuit){ color: var(--nuit); font-weight: 600; }
 .bars a:not(.bouton-nuit):hover{ color: rgba(10, 11, 16, 0.7); }
 .bars :focus-visible{ outline-color: var(--nuit); }
-.pied{ padding-top: 48px; padding-bottom: 40px; border-top: 1px solid var(--trait); color: var(--texte-doux); font-size: 0.9375rem; }
+.pied{ padding-top: 48px; padding-bottom: 40px; background: linear-gradient(var(--trait), var(--trait)) 50% 0 / calc(100% - 2 * var(--gouttiere)) 1px no-repeat; color: var(--texte-doux); font-size: 0.9375rem; }
 .pied ul{ margin: 0; padding: 0; list-style: none; }
 .pied p{ margin: 0; }
 .pied a{ color: var(--texte-doux); text-decoration: none; overflow-wrap: anywhere; }
@@ -450,6 +450,7 @@ a:hover{ color: var(--goutte); }
 .pied .pied__action{ color: var(--texte); font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
 .pied .pied__action:hover{ color: var(--texte-doux); }
 .pied__contact a, .pied__plan a, .pied__legal a{ display: inline-flex; align-items: center; min-height: 44px; padding-block: 0.2em; line-height: 1.3; }
+.pied__plan a{ padding-block: 0.5em; }
 .pied__contact p a{ text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 .pied__plan li a{ display: flex; }
 .pied__tete{ display: grid; gap: 24px 48px; }
@@ -916,6 +917,10 @@ body{ --bandeau: max(2rem, 1.5813rem + 12px); }
 /* Le tampon garde sa casse : rien n’est mis en capitales par le style (tests/surtitres.spec.mjs, un lecteur d’écran épellerait). */
 .tampon{ display: inline-block; max-width: 100%; margin: 0; padding: 6px 10px 5px; border: 1.5px solid currentColor; border-radius: 6px; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.01em; line-height: 1.25; transform: rotate(-2deg); transform-origin: 0 50%; }
 .tampon--fort{ padding: 8px 14px 7px; border-width: 2px; font-size: 1rem; letter-spacing: 0; }
+/* Un bouton s’enfonce sous le doigt, tout de suite. */
+@media (prefers-reduced-motion: no-preference) {
+:is(.bouton, .scene__bouton, .capsule, .bouton-encre, .attente__bouton, .boutique-produit__ajouter, .panier__envoyer, .inscription__bouton):active{ scale: 0.97; }
+}
 /* Le pied : le sous-bock avec sa phrase en vrai texte, puis le plan. */
 footer.pied{ padding-top: 16px; padding-bottom: 40px; }
 .pied__tete{ gap: 8px 16px; }
@@ -934,7 +939,7 @@ footer.pied{ padding-top: 16px; padding-bottom: 40px; }
 .pied__slogan span{ display: block; white-space: nowrap; }
 .pied .pied__etat{ margin: 0; }
 .pied__contact ul{ display: flex; flex-wrap: wrap; column-gap: 22px; }
-.pied__contact li:last-child > a:not(.pied__action){ color: var(--texte); font-weight: 600; }
+.pied__contact li:last-child > a:not(.pied__action){ color: var(--texte); font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
 .pied .pied__plan{ gap: 0; margin-top: 6px; padding-top: 8px; }
 .pied__plan > *{ min-width: 0; }
 .pied__pli summary{ display: flex; align-items: center; justify-content: space-between; min-height: 44px; border-top: 1px solid var(--trait); color: var(--texte); font-weight: 700; line-height: 1.3; list-style: none; cursor: pointer; }

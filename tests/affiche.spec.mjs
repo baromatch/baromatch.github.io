@@ -415,13 +415,15 @@ test('la semaine (/matchs/) mène à l’affiche de ses matchs, par un lien seul
 });
 
 // Le 21 décembre 2026 (deuxième passage), « Pour les bars » montre l’affiche dans le kit du soir de match, avec la pièce
-// en image : un lien avant le formulaire (le raccourci du haut de page n’y est plus), et « C’est envoyé. » y renvoie.
-test('la page des bars mène à l’affiche de la semaine, dans le kit, avant le formulaire ; puis après l’envoi', () => {
+// en image, et « C’est envoyé. » y renvoie. Depuis le 22 décembre (le jury), un patron pressé la trouve aussi sous le bouton ambre.
+test('la page des bars mène à l’affiche de la semaine, sous le bouton ambre et dans le kit, avant le formulaire ; puis après l’envoi', () => {
   const html = readFileSync(path.join(racine, 'pour-les-bars.html'), 'utf8');
   const lien = '<a class="kit__lien" href="/matchs/affiche/">Imprimer l’affiche</a>';
   const avant = html.slice(0, html.indexOf('id="proposer"'));
-  expect(avant.split('href="/matchs/affiche/"')).toHaveLength(2);
+  expect(avant.split('href="/matchs/affiche/"')).toHaveLength(3);
   expect(avant).toContain(lien);
+  expect(avant.indexOf('<a class="ouverture-bars__affiche" href="/matchs/affiche/">')).toBeGreaterThan(avant.indexOf('Proposer mon bar'));
+  expect(avant.indexOf('<a class="ouverture-bars__affiche" href="/matchs/affiche/">')).toBeLessThan(avant.indexOf('id="veillee"'));
   expect(avant.indexOf('id="titre-kit"')).toBeLessThan(avant.indexOf(lien));
   expect(avant.indexOf(lien)).toBeLessThan(avant.indexOf('id="titre-marche"'));
   expect(html.slice(html.indexOf('id="proposer"'))).toContain('<a href="/matchs/affiche/">imprime l’affiche gratuite des matchs de la semaine</a>');

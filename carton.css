@@ -131,6 +131,8 @@ body.carton { background: var(--nuit); }
 .rang__match { font-size: min(1.1875rem, 10.4vw); font-weight: 750; line-height: 1.12; letter-spacing: -0.015em; }
 .rang__match small { display: block; margin-top: 4px; color: var(--texte-doux); font-size: 0.875rem; font-weight: 500; letter-spacing: 0; }
 .rang .insignes { width: 56px; height: auto; }
+/* Une ligne qui s’ouvre a son chevron, collé au nom ; un match sans page n’en a pas */
+:is(a.rang .regarder-matchs__nom, .rang a.regarder-matchs__nom)::after { content: "\00A0\00A0\00A0\00A0"; content: "\00A0\00A0\00A0\00A0" / ""; background: linear-gradient(to top right, transparent 41%, var(--texte-doux) 43% 57%, transparent 59%) 100% calc(50% - 2.5px) / 6px 6px no-repeat, linear-gradient(to bottom right, transparent 41%, var(--texte-doux) 43% 57%, transparent 59%) 100% calc(50% + 3px) / 6px 6px no-repeat; font-size: 0.875rem; }
 a.rang:hover .rang__match { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 /* Des étapes, des phrases, ce qui s’ouvre */
 :is(.etapes, .regarder-etapes) { margin: 18px 0 0; padding: 0; list-style: none; counter-reset: etape; border-bottom: 1.5px solid var(--nuit); }

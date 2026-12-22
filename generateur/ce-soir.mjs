@@ -32,7 +32,7 @@ import { description, grouperParLieu, titre } from './pages.mjs';
 import { afficheDeLaPage } from './partage.mjs';
 import { planDeCarton } from './plan-de-carton.mjs';
 import { etatDuMatch, feuille, finDuMatch, lieux, lumiere, motsDeLaScene, pageDeLaFeuille, rangDuMatch, resteSurCarton, scene, titreEnLignes } from './scene.mjs';
-import { dansLOrdre, depuisSonDebut, enChapitre, enLarge, FEUILLE_DES_PILES, lesVilles, lignesDuJour, parJour, piles, PLANCHE_DES_TOURS, versWhatsApp } from './semaine.mjs';
+import { dansLOrdre, depuisSonDebut, enChapitre, enLarge, enPli, FEUILLE_DES_PILES, lesVilles, lignesDuJour, parJour, piles, PLANCHE_DES_TOURS, versWhatsApp } from './semaine.mjs';
 import { tableauPossible } from './tableau.mjs';
 
 // La vie d’une page « Ce soir » : l’écart le plus long entre deux passages qui refont les pages (celui des 3 heures,
@@ -428,7 +428,7 @@ ${lesVilles(villes.map((v) => ({ ...v, note: v.bars ? accorder(v.bars, 'bar') : 
 ${laFeuille}
 ${nappeDeLaSemaine}
 <div class="feuille feuille--suite">
-${enLarge(commentCaMarche(textes, marque))}
+${enLarge(enPli(commentCaMarche(textes, marque)))}
 </div>`),
   };
   return { ...p, carte, ...(image ? { imageDePartage: image } : {}), contenu: page({ cadre, marque, avecPresse, ...p, image }) };

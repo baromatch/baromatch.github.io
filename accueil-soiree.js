@@ -61,6 +61,7 @@ if (place) {
     clearTimeout(tenue);
     // « Place gardée » est plus court : le bouton garde sa taille, rien ne remonte sous la main.
     bouton.style.minHeight = `${bouton.offsetHeight}px`;
+    bouton.style.minWidth = `${bouton.offsetWidth}px`;
     bouton.classList.remove('se-remplit');
     bouton.classList.add('plein');
     bouton.setAttribute('aria-disabled', 'true');

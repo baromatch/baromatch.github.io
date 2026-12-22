@@ -829,6 +829,6 @@ test('les liens vers « Ce soir » : depuis l’accueil, la semaine et chaque pa
   expect(accueil).toContain('<a class="menu__lien" href="/ce-soir/">Ce soir</a>');
   const bloc = blocDeLaSemaine({ donnees: site.donnees, textes: site.contenu.textes, maintenant: site.donnees.maintenant });
   const duJour = matchsDeLAccueil(site.donnees, site.donnees.maintenant);
-  if (duJour.length > MATCHS_DE_L_ACCUEIL) expect(bloc).toMatch(/<p class="soir__suite"><a class="lien-trait" href="\/(ce-soir|matchs)\/">Tous les matchs (de ce soir|de la semaine)<\/a><\/p>/);
+  if (duJour.length > MATCHS_DE_L_ACCUEIL) expect(bloc).toMatch(/<p class="soir__suite"><a class="lien-trait" href="\/(ce-soir|matchs)\/">Tous les matchs (de ce soir|du jour|de la semaine)<\/a><\/p>/);
   else expect(bloc).not.toContain('soir__suite');
 });

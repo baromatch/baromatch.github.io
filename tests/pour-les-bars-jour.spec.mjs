@@ -1,6 +1,6 @@
 // « Pour les bars », ses couleurs (« Carton, sous la lampe », 22 décembre 2026 : styles.css, carton.css, pour-les-bars.css) : la
-// nuit, le papier du programme et du formulaire, l’ambre au seul bouton « Proposer mon bar » du premier écran (et aux places de
-// la salle). Ce qu’on vérifie ici, peint tel qu’il est : le contraste de chaque petit texte sur la nuit, sur le papier et sur une
+// nuit, le papier du programme et du formulaire, l’ambre au seul « Proposer mon bar », du premier écran puis du bandeau (et aux places
+// de la salle). Ce qu’on vérifie ici, peint tel qu’il est : le contraste de chaque petit texte sur la nuit, sur le papier et sur une
 // photo (4,5:1, tests/outils/textes-peints.mjs et pixels-peints.mjs), la page au repos et chacun de ses états ; le bord des champs
 // (3:1) ; le focus, bleu nuit sur le papier, ambre ou blanc sur la nuit ; la carte du formulaire de papier dès le premier
 // affichage, avant l’arrivée de pour-les-bars.css ; et le décalage au chargement, la police arrivée après le premier affichage.
@@ -226,14 +226,14 @@ test.describe('la nuit et le papier', () => {
       }
       return { fonds, textes };
     }, AMBRE);
-    // « Proposer mon bar » (en haut), seul : « Envoyer ma demande » est de nuit, le bouton du bandeau de papier.
+    // « Proposer mon bar » (en haut), seul : « Envoyer ma demande » est de nuit, et le bouton du bandeau, ambre aussi, n’est dans la
+    // page qu’une fois celui-ci parti de l’écran (tests/pour-les-bars-objet.spec.mjs).
     expect(lu.fonds).toEqual(['a.capsule']);
     expect(lu.textes).toEqual([]);
   });
 
-  // « Proposer mon bar », survolé, dans la page (ambre, #FFC163 au survol, le texte de nuit) et dans le bandeau (de papier, blanc au
-  // survol). Le texte contre le fond du bouton survolé, lu dans le style et vérifié peint : le pixel du bord intérieur du bouton
-  // est bien ce fond.
+  // « Proposer mon bar », survolé, dans la page et dans le bandeau (ambre, #FFC163 au survol, le texte de nuit). Le texte contre le fond
+  // du bouton survolé, lu dans le style et vérifié peint : le pixel du bord intérieur du bouton est bien ce fond.
   test('« Proposer mon bar » survolé reste lisible : 4,5:1 au moins sur le fond du bouton survolé, dans la page et dans le bandeau', async ({ page }) => {
     await ouvrir(page, 1280);
     const boutons = page.locator('main .capsule, .bandeau__action', { hasText: 'Proposer mon bar' });

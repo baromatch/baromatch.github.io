@@ -4,14 +4,15 @@
 //       arrivent à l'approche, à leur place, à deux fois leur largeur ;
 //   C8  le titre grandit avec le texte et reste le plus grand à 200 % ; chaque heure de la soirée est écrite au repos ; les
 //       contours des champs et des commandes tiennent 3:1 ;
-//   C3  un seul bouton plein ambre (« Proposer mon bar » du premier écran) ; l'envoi est de nuit sur le papier, celui du bandeau de
-//       papier sur la nuit, du rayon de la capsule, d'au moins 44 px ;
+//   C3  un seul bouton plein ambre à la fois dans l'écran : « Proposer mon bar », celui du premier écran puis celui du bandeau ;
+//       l'envoi est de nuit sur le papier ; tous du rayon de la capsule, d'au moins 44 px ;
 //   B-9 dans la salle, l'ambre n'est qu'aux places de Baromatch ;
 //   D4  « Pour démarrer » est une liste numérotée, pas trois cartes.
 // Le serveur est simulé (page.route) : aucun essai n'écrit à l'API de production.
 import { test, expect } from '@playwright/test';
 import { laPoliceEstLa } from './outils/attente.mjs';
 import { lireCouleur, poser, rapport } from './outils/contraste.mjs';
+import { lirePng } from './outils/pixels-peints.mjs';
 
 const FR = '/pour-les-bars.html';
 const EN = '/en/for-bars/';
@@ -19,7 +20,6 @@ const API = 'https://api-production-8ce4.up.railway.app/**';
 const AMBRE = 'rgb(255, 177, 61)';
 const NUIT = 'rgb(10, 11, 16)';
 const BLANC = 'rgb(247, 247, 249)';
-const PAPIER = 'rgb(250, 247, 241)';
 
 // La page finie : la police, la feuille de la suite (pour-les-bars.css) et le formulaire affiché.
 const ouvrir = async (page, chemin, largeur = 390, hauteur = 844) => {
@@ -144,31 +144,35 @@ for (const [nom, chemin] of [['en français', FR], ['en anglais', EN]]) {
   });
 
   test.describe(`les boutons pleins, ${nom}`, () => {
-    test('un seul bouton plein ambre sur la page, « Proposer mon bar » du premier écran ; l’envoi est de nuit sur le papier, le bandeau de papier sur la nuit, du rayon de la capsule', async ({ page }) => {
+    test('l’ambre plein n’est qu’à « Proposer mon bar », un seul à la fois dans l’écran : celui du premier écran, puis celui du bandeau ; l’envoi est de nuit sur le papier, du rayon de la capsule', async ({ page }) => {
       await ouvrir(page, chemin, 390, 844);
-      // Le bandeau n’est dans la page qu’une fois la salle et le bouton partis : on y descend, puis on lit tout.
+      const pleins = () => page.evaluate((ambre) => {
+        const tous = [...document.querySelectorAll('a, button, input, [role=button]')].filter((e) => !e.closest('.pied, .lien-evitement') && getComputedStyle(e).backgroundColor === ambre && e.checkVisibility({ visibilityProperty: true }));
+        const nom = (e) => `${e.tagName.toLowerCase()}.${e.className}`;
+        return { page: tous.map(nom), ecran: tous.filter((e) => { const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; }).map(nom) };
+      }, AMBRE);
+      expect(await pleins()).toEqual({ page: ['a.capsule'], ecran: ['a.capsule'] });
+      // Le bandeau n’est dans la page qu’une fois la salle et le bouton partis : on y descend, puis on lit tout. Il monte du bas de
+      // l’écran en un quart de seconde : on lui laisse le temps d’y entrer.
       await page.evaluate(() => document.querySelector('.conditions').scrollIntoView());
       await expect(page.locator('.bandeau')).toHaveClass(/est-la/);
-      const lu = await page.evaluate((ambre) => {
-        const dedans = (e) => e.closest('.pied, .lien-evitement');
-        const pleins = [...document.querySelectorAll('a, button, input, [role=button]')].filter((e) => !dedans(e) && getComputedStyle(e).backgroundColor === ambre)
-          .map((e) => `${e.tagName.toLowerCase()}.${e.className}`);
+      await expect.poll(pleins).toEqual({ page: ['a.bandeau__action', 'a.capsule'], ecran: ['a.bandeau__action'] });
+      const lu = await page.evaluate(() => {
         const s = (selecteur) => { const e = document.querySelector(selecteur); const c = getComputedStyle(e); const r = e.getBoundingClientRect(); return { fond: c.backgroundColor, texte: c.color, rayon: c.borderTopLeftRadius, hauteur: Math.round(r.height) }; };
-        return { pleins, capsule: s('.ouverture-bars .actions .capsule'), envoi: s('#demande-envoyer'), bandeau: s('.bandeau__action') };
-      }, AMBRE);
-      expect(lu.pleins).toEqual(['a.capsule']);
+        return { capsule: s('.ouverture-bars .actions .capsule'), envoi: s('#demande-envoyer'), bandeau: s('.bandeau__action') };
+      });
       expect(lu.capsule.fond).toBe(AMBRE);
-      for (const [bouton, fond, texte] of [[lu.envoi, NUIT, BLANC], [lu.bandeau, PAPIER, NUIT]]) {
+      for (const [bouton, fond, texte, contraste] of [[lu.envoi, NUIT, BLANC, 15], [lu.bandeau, AMBRE, NUIT, 10]]) {
         expect(bouton.fond).toBe(fond);
         expect(bouton.texte).toBe(texte);
-        expect(rapport(lireCouleur(texte), lireCouleur(fond))).toBeGreaterThan(15);
+        expect(rapport(lireCouleur(texte), lireCouleur(fond))).toBeGreaterThan(contraste);
         expect(bouton.rayon).toBe(lu.capsule.rayon);
         expect(bouton.hauteur, 'au moins 44 px').toBeGreaterThanOrEqual(44);
       }
       expect(lu.envoi.hauteur, 'l’envoi a la hauteur de la capsule').toBe(lu.capsule.hauteur);
     });
 
-    test('survolés, l’envoi reste de nuit (#23252F, le texte blanc), le bandeau de papier (blanc, le texte de nuit), à 4,5:1 au moins ; l’ambre ne revient pas', async ({ page }) => {
+    test('survolés, l’envoi reste de nuit (#23252F, le texte blanc), le bandeau ambre (#FFC163, comme « Proposer mon bar » du premier écran, le texte de nuit), à 4,5:1 au moins', async ({ page }) => {
       await ouvrir(page, chemin, 1280, 900);
       const lire = (selecteur) => page.locator(selecteur).evaluate((e) => ({ survole: e.matches(':hover'), fond: getComputedStyle(e).backgroundColor, texte: getComputedStyle(e).color }));
       // Le bandeau (en haut à l’ordinateur) : il paraît quand la salle et le bouton de la page sont partis.
@@ -176,13 +180,13 @@ for (const [nom, chemin] of [['en français', FR], ['en anglais', EN]]) {
       await page.evaluate(() => window.scrollBy(0, 500));
       await expect(page.locator('.bandeau')).toHaveClass(/est-la/);
       await page.locator('.bandeau__action').hover();
-      await expect.poll(async () => (await lire('.bandeau__action')).fond).toBe('rgb(255, 255, 255)');
+      await expect.poll(async () => (await lire('.bandeau__action')).fond).toBe('rgb(255, 193, 99)');
       const bandeau = await lire('.bandeau__action');
       await page.locator('#demande-envoyer').scrollIntoViewIfNeeded();
       await page.locator('#demande-envoyer').hover();
       await expect.poll(async () => (await lire('#demande-envoyer')).fond).toBe('rgb(35, 37, 47)');
       const envoi = await lire('#demande-envoyer');
-      for (const [lu, fond, texte] of [[bandeau, 'rgb(255, 255, 255)', NUIT], [envoi, 'rgb(35, 37, 47)', BLANC]]) {
+      for (const [lu, fond, texte] of [[bandeau, 'rgb(255, 193, 99)', NUIT], [envoi, 'rgb(35, 37, 47)', BLANC]]) {
         expect(lu.survole).toBe(true);
         expect(lu.fond).toBe(fond);
         expect(lu.texte).toBe(texte);
@@ -278,6 +282,95 @@ test.describe('la salle : l’ambre n’est qu’aux places de Baromatch', () =>
       '.salle i[data-e=s]': false, '.salle i[data-e=l]': false, '.salle': false, '.salle__tables': false, '.salle__tables b': false, '.veillee': false,
     });
   });
+});
+
+// 22 décembre 2026 : la légende dessinait « reste de ta salle » en rond vide, et le plan montre un disque plein, le tabouret de carton
+// de la photo. Le même signe aux deux endroits : un disque plein, de la couleur des tabourets telle qu’elle est peinte.
+for (const [nom, chemin] of [['en français', FR], ['en anglais', EN]]) {
+  test(`« reste de ta salle », ${nom} : le même disque plein sur le plan et dans la légende`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await ouvrir(page, chemin, 1280, 1000);
+    await page.locator('.salle').scrollIntoViewIfNeeded();
+    await expect.poll(() => page.locator('.salle img').first().evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
+    const lu = await page.evaluate(() => {
+      const pastille = getComputedStyle(document.querySelector('.salle-soir__legende i[data-e=l]'));
+      return {
+        fond: pastille.backgroundColor, cerne: pastille.boxShadow, rond: pastille.borderTopLeftRadius,
+        tabourets: [...document.querySelectorAll('.salle i[data-e=l]')].map((i) => { const r = i.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, nu: getComputedStyle(i).boxShadow === 'none' }; }),
+      };
+    });
+    expect(lu.cerne, 'pas un rond vide : aucun cerne').toBe('none');
+    expect(lu.rond).toBe('50%');
+    expect(lu.tabourets).toHaveLength(27);
+    expect(lu.tabourets.every((t) => t.nu), 'rien n’est posé sur ces tabourets').toBe(true);
+    const image = lirePng(await page.screenshot());
+    const peints = lu.tabourets.map(({ x, y }) => { const o = (Math.round(y) * image.largeur + Math.round(x)) * 4; return [...image.pixels.slice(o, o + 3)]; });
+    const milieu = (liste) => [...liste].sort((a, b) => a - b)[Math.floor(liste.length / 2)];
+    const { r, v, b, a } = lireCouleur(lu.fond);
+    expect(a, 'un disque plein').toBe(1);
+    // La couleur du milieu des 27 tabourets (l’écran en teinte quelques-uns de vert, l’ombre en noircit d’autres).
+    for (const [k, canal] of [r, v, b].entries()) expect(Math.abs(canal - milieu(peints.map((p) => p[k]))), `canal ${k} : ${lu.fond}`).toBeLessThanOrEqual(12);
+  });
+}
+
+// 22 décembre 2026 : sur un ordinateur, le zinc puis le bois s’arrêtaient d’un trait, sur toute la largeur, derrière la feuille « Et si un
+// fan ne vient pas ? ». Chaque table sort de la nuit et y rentre : d’une ligne de l’écran à la suivante, la couleur ne saute pas.
+for (const [nom, chemin] of [['en français', FR], ['en anglais', EN]]) {
+  test(`le comptoir et la table du kit, ${nom} : aucun bord coupé net, ni en haut ni en bas`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await ouvrir(page, chemin, 1440, 900);
+    for (const table of ['.outils', '.kit']) {
+      for (const bord of ['top', 'bottom']) {
+        const y = await page.evaluate(([s, b]) => {
+          const ou = () => document.querySelector(s).getBoundingClientRect()[b];
+          window.scrollTo({ top: window.scrollY + ou() - window.innerHeight / 2, behavior: 'instant' });
+          return Math.round(ou());
+        }, [table, bord]);
+        const image = lirePng(await page.screenshot({ clip: { x: 20, y: y - 20, width: 4, height: 40 } }));
+        const lignes = Array.from({ length: image.hauteur }, (_, l) => [...image.pixels.slice(l * image.largeur * 4, l * image.largeur * 4 + 3)]);
+        const saut = Math.max(...lignes.slice(1).map((ligne, i) => Math.max(...ligne.map((canal, k) => Math.abs(canal - lignes[i][k])))));
+        expect(saut, `${table}, ${bord} : le plus grand saut d’une ligne à la suivante (0 à 255)`).toBeLessThanOrEqual(6);
+      }
+    }
+  });
+}
+
+// Un patron imprime la page pour son associé ; un autre lit avec les couleurs forcées de Windows. 22 décembre 2026 : avec les fonds, le
+// texte de nuit s’imprimait sur la nuit, et la feuille du formulaire couvrait son titre ; en couleurs forcées, le bouton n’avait plus de forme.
+test.describe('la page imprimée, et en couleurs forcées', () => {
+  for (const [nom, chemin] of [['en français', FR], ['en anglais', EN]]) {
+    test(`${nom}, imprimée : du texte de nuit sur du blanc, rien qui se touche, et le titre du formulaire se lit`, async ({ page }) => {
+      await ouvrir(page, chemin, 794, 1100);
+      await page.emulateMedia({ media: 'print' });
+      const lu = await page.evaluate(() => {
+        const fonds = (s) => [...document.querySelectorAll(s)].map((e) => { const c = getComputedStyle(e); return `${c.backgroundColor} ${c.backgroundImage}`; });
+        const visible = (s) => [...document.querySelectorAll(s)].filter((e) => e.checkVisibility()).length;
+        const boite = (s) => document.querySelector(s).getBoundingClientRect();
+        return {
+          page: getComputedStyle(document.body).backgroundColor,
+          fonds: [...new Set(fonds('.scene__fixe, .nappe, .contact'))],
+          textes: [...new Set([...document.querySelectorAll('main :is(h1, h2, h3)')].map((e) => getComputedStyle(e).color))],
+          restes: visible('.bandeau, .devanture, .nom-du-bar, .salle-soir__reglages, .outil__cadre, .outil__bouton'),
+          titre: boite('#titre-contact').bottom, feuille: boite('.carte-formulaire').top,
+        };
+      });
+      expect(lu.page).toBe('rgb(255, 255, 255)');
+      expect(lu.fonds).toEqual(['rgba(0, 0, 0, 0) none']);
+      expect(lu.textes).toEqual([NUIT]);
+      expect(lu.restes).toBe(0);
+      expect(lu.feuille).toBeGreaterThan(lu.titre);
+    });
+
+    test(`${nom}, en couleurs forcées : la plaque et « Proposer mon bar » gardent un contour`, async ({ page }) => {
+      await page.emulateMedia({ forcedColors: 'active' });
+      await ouvrir(page, chemin, 390, 844);
+      for (const selecteur of ['#nom-du-bar', '.ouverture-bars .actions .capsule']) {
+        const bord = await page.locator(selecteur).evaluate((e) => { const c = getComputedStyle(e); return { large: parseFloat(c.borderTopWidth), couleur: c.borderTopColor, autour: getComputedStyle(document.body).backgroundColor }; });
+        expect(bord.large, selecteur).toBeGreaterThanOrEqual(1);
+        expect(rapport(lireCouleur(bord.couleur), lireCouleur(bord.autour)), `${selecteur} : ${JSON.stringify(bord)}`).toBeGreaterThanOrEqual(3);
+      }
+    });
+  }
 });
 
 test.describe('D4 : « Pour démarrer », une liste numérotée', () => {

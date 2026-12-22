@@ -288,6 +288,8 @@ test.describe('what the page says', () => {
       expect(alt.length).toBeGreaterThan(20);
       expect(alt).not.toMatch(BOISSONS_EN_ANGLAIS);
     }
+    // The two ways in, said as such, then what the bar sees at the door (22 December 2026), as on the French page.
+    await expect(page.locator('.outil--porte .outil__mots p')).toHaveText(['Two ways in: the fan scans your bar’s QR code, or you aim at the fan’s pass.', 'You see a nickname and a number of people, never an e-mail address.']);
     await page.locator('.outil__bouton', { hasText: 'See after the match' }).click();
     await expect(page.locator('#apres')).toBeChecked();
     await expect(page.locator('.outil--console .outil__retour')).toBeVisible();
@@ -550,12 +552,12 @@ test.describe('what a busy owner reads without looking', () => {
   });
 
   // 22 December 2026: the price is read to the end of its sentence, and the free poster is one tap away; the two other facts come just below.
-  test('on a phone (390 × 844, and 390 × 664 under the browser’s bars) the front, the button, the free poster and the whole price are all in the first screen', async ({ page }) => {
+  test('on a phone (390 × 844, and 390 × 664 under the browser’s bars) the front, the plate for the name, the button, the free poster and the whole price are all in the first screen', async ({ page }) => {
     for (const hauteur of [844, 664]) {
       await page.setViewportSize({ width: 390, height: hauteur });
       await page.goto(PAGE);
       await page.evaluate(() => document.fonts.ready);
-      for (const element of ['.devanture', '.actions .capsule', '.ouverture-bars__affiche', '.ouverture-bars__prix', '.ouverture-bars__confiance small']) await expect(page.locator(`.ouverture-bars ${element}`), `${hauteur} : ${element}`).toBeInViewport({ ratio: 0.99 });
+      for (const element of ['.devanture', '.nom-du-bar', '.actions .capsule', '.ouverture-bars__affiche', '.ouverture-bars__prix', '.ouverture-bars__confiance small']) await expect(page.locator(`.ouverture-bars ${element}`), `${hauteur} : ${element}`).toBeInViewport({ ratio: 0.99 });
     }
   });
 

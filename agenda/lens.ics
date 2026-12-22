@@ -3,11 +3,11 @@ VERSION:2.0
 PRODID:-//Baromatch//Ton club dans ton agenda//FR
 CALSCALE:GREGORIAN
 X-WR-CALNAME:Lens · Baromatch
-X-WR-CALDESC:Lens : les matchs au programme de Baromatch (Ligue 1 et Ligue
-  des champions)\, à l’heure de Paris\, pour l’instant jusqu’au dima
- nche 31 janvier. Pas de match amical pour l’instant. Un match reporté o
- u annulé reste sept jours\, marqué comme tel. https://baromatch.fr/agend
- a/
+X-WR-CALDESC:Lens : les matchs au programme de Baromatch (Ligue 1\, Coupe 
+ de France et Ligue des champions)\, à l’heure de Paris\, pour l’insta
+ nt jusqu’au dimanche 31 janvier. Pas de match amical pour l’instant. U
+ n match reporté ou annulé reste sept jours\, marqué comme tel. https://
+ baromatch.fr/agenda/
 X-PUBLISHED-TTL:PT6H
 REFRESH-INTERVAL;VALUE=DURATION:PT6H
 BEGIN:VEVENT
@@ -21,6 +21,18 @@ DESCRIPTION:Ligue 1 · RC Lens – Paris Saint-Germain\nCoup d’envoi dima
  nche 3 janvier à 20:45\, heure de Paris.\nLa page du match : https://bar
  omatch.fr/matchs/lens-psg-2027-01-03/
 URL:https://baromatch.fr/matchs/lens-psg-2027-01-03/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cmxyukgbw002p128b0ea7e5yl@baromatch.fr
+DTSTAMP:20261222T164239Z
+SEQUENCE:0
+DTSTART:20270109T170000Z
+DTEND:20270109T190000Z
+SUMMARY:Lens – Auxerre
+DESCRIPTION:Coupe de France · RC Lens – AJ Auxerre\nCoup d’envoi samed
+ i 9 janvier à 18:00\, heure de Paris.
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT

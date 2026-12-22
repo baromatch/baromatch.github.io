@@ -3,10 +3,11 @@ VERSION:2.0
 PRODID:-//Baromatch//Ton club dans ton agenda//FR
 CALSCALE:GREGORIAN
 X-WR-CALNAME:OM · Baromatch
-X-WR-CALDESC:OM : les matchs au programme de Baromatch (Ligue 1 et Ligue E
- uropa)\, à l’heure de Paris\, pour l’instant jusqu’au dimanche 31 j
- anvier. Pas de match amical pour l’instant. Un match reporté ou annulé
-  reste sept jours\, marqué comme tel. https://baromatch.fr/agenda/
+X-WR-CALDESC:OM : les matchs au programme de Baromatch (Ligue 1\, Coupe de
+  France et Ligue Europa)\, à l’heure de Paris\, pour l’instant jusqu
+ ’au dimanche 31 janvier. Pas de match amical pour l’instant. Un match 
+ reporté ou annulé reste sept jours\, marqué comme tel. https://baromatc
+ h.fr/agenda/
 X-PUBLISHED-TTL:PT6H
 REFRESH-INTERVAL;VALUE=DURATION:PT6H
 BEGIN:VEVENT
@@ -20,6 +21,18 @@ DESCRIPTION:Ligue 1 · Stade Brestois 29 – Olympique de Marseille\nCoup d
  ’envoi samedi 2 janvier à 17:00\, heure de Paris.\nLa page du match : 
  https://baromatch.fr/matchs/brest-om-2027-01-02/
 URL:https://baromatch.fr/matchs/brest-om-2027-01-02/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cmxyukgih004z128b0bqrra7n@baromatch.fr
+DTSTAMP:20261222T164239Z
+SEQUENCE:0
+DTSTART:20270110T201000Z
+DTEND:20270110T221000Z
+SUMMARY:Thaon – OM
+DESCRIPTION:Coupe de France · ES Thaon – Olympique de Marseille\nCoup d
+ ’envoi dimanche 10 janvier à 21:10\, heure de Paris.
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT

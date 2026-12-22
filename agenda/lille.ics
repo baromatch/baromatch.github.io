@@ -3,11 +3,11 @@ VERSION:2.0
 PRODID:-//Baromatch//Ton club dans ton agenda//FR
 CALSCALE:GREGORIAN
 X-WR-CALNAME:Lille · Baromatch
-X-WR-CALDESC:Lille : les matchs au programme de Baromatch (Ligue 1 et Ligu
- e des champions)\, à l’heure de Paris\, pour l’instant jusqu’au dim
- anche 31 janvier. Pas de match amical pour l’instant. Un match reporté 
- ou annulé reste sept jours\, marqué comme tel. https://baromatch.fr/agen
- da/
+X-WR-CALDESC:Lille : les matchs au programme de Baromatch (Ligue 1\, Coupe
+  de France et Ligue des champions)\, à l’heure de Paris\, pour l’inst
+ ant jusqu’au dimanche 31 janvier. Pas de match amical pour l’instant. 
+ Un match reporté ou annulé reste sept jours\, marqué comme tel. https:/
+ /baromatch.fr/agenda/
 X-PUBLISHED-TTL:PT6H
 REFRESH-INTERVAL;VALUE=DURATION:PT6H
 BEGIN:VEVENT
@@ -21,6 +21,18 @@ DESCRIPTION:Ligue 1 · LOSC Lille – RC Strasbourg Alsace\nCoup d’envoi
  dimanche 3 janvier à 17:15\, heure de Paris.\nLa page du match : https:/
  /baromatch.fr/matchs/lille-strasbourg-2027-01-03/
 URL:https://baromatch.fr/matchs/lille-strasbourg-2027-01-03/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cmxyukgbt002n128bj4kurxu6@baromatch.fr
+DTSTAMP:20261222T164239Z
+SEQUENCE:0
+DTSTART:20270109T170000Z
+DTEND:20270109T190000Z
+SUMMARY:Lille – Troyes
+DESCRIPTION:Coupe de France · LOSC Lille – ESTAC Troyes\nCoup d’envoi 
+ samedi 9 janvier à 18:00\, heure de Paris.
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT

@@ -3,10 +3,11 @@ VERSION:2.0
 PRODID:-//Baromatch//Ton club dans ton agenda//FR
 CALSCALE:GREGORIAN
 X-WR-CALNAME:Lorient · Baromatch
-X-WR-CALDESC:Lorient : les matchs au programme de Baromatch (Ligue 1)\, à
-  l’heure de Paris\, pour l’instant jusqu’au dimanche 31 janvier. Pas
-  de match amical pour l’instant. Un match reporté ou annulé reste sept
-  jours\, marqué comme tel. https://baromatch.fr/agenda/
+X-WR-CALDESC:Lorient : les matchs au programme de Baromatch (Ligue 1 et Co
+ upe de France)\, à l’heure de Paris\, pour l’instant jusqu’au diman
+ che 31 janvier. Pas de match amical pour l’instant. Un match reporté ou
+  annulé reste sept jours\, marqué comme tel. https://baromatch.fr/agenda
+ /
 X-PUBLISHED-TTL:PT6H
 REFRESH-INTERVAL;VALUE=DURATION:PT6H
 BEGIN:VEVENT
@@ -20,6 +21,18 @@ DESCRIPTION:Ligue 1 · FC Lorient – AJ Auxerre\nCoup d’envoi samedi 2 j
  anvier à 21:00\, heure de Paris.\nLa page du match : https://baromatch.f
  r/matchs/lorient-auxerre-2027-01-02/
 URL:https://baromatch.fr/matchs/lorient-auxerre-2027-01-02/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cmxyukgi8004t128bvpziu7i5@baromatch.fr
+DTSTAMP:20261222T164239Z
+SEQUENCE:0
+DTSTART:20270110T140000Z
+DTEND:20270110T160000Z
+SUMMARY:Les Ulis – Lorient
+DESCRIPTION:Coupe de France · CO Les Ulis – FC Lorient\nCoup d’envoi d
+ imanche 10 janvier à 15:00\, heure de Paris.
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT

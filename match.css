@@ -99,7 +99,8 @@ a.plateau__suivant:hover { color: var(--blanc-nuit); text-decoration: underline;
   .plateau, .plateau:has(.barre) { --p: min(1400px, 100vw - 160px, (100svh - var(--tete) - 260px) / 0.48); display: grid; justify-content: center; padding-top: 16px; }
   .plateau > .belle { transform: rotate(-1.4deg); }
   .plateau__sb { --sb: clamp(120px, var(--p) * 0.17, 230px); top: auto; right: calc(50% - var(--p) / 2 - 14px); bottom: -44px; left: auto; }
-  .barre { left: 50%; top: calc(16px + var(--p) * 0.24); width: calc(var(--p) * 0.3); margin-left: 0; font-size: calc(var(--p) * 0.085); transform: translate(-50%, -50%) rotate(-6deg); }
+  .barre { left: 50%; top: calc(16px + var(--p) * 0.24); width: auto; min-width: calc(var(--p) * 0.3); margin-left: 0; padding-inline: 0.3em; font-size: calc(var(--p) * 0.08); white-space: nowrap; transform: translate(-50%, -50%) rotate(-6deg); }
+  .plateau > .belle--couchee.belle--barree { --g: 0.45; }
   .p-match .scene__mots { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 6px 28px; max-width: calc(var(--page) + 2 * var(--gouttiere)); padding-top: 34px; }
   .p-match .scene__mots > * { grid-column: 1; }
   .p-match .scene__quand { font-size: 1.75rem; line-height: 1.1; }

@@ -27,6 +27,16 @@ export const attendreLeRecit = async (onglet) => {
   if (!await onglet.evaluate(leRecitEstLa)) await onglet.waitForFunction(leRecitEstLa, null, { timeout: 15_000 });
 };
 
+// Le sous-bock du soir est posé sur l’accueil : il arrive 0,4 s après le chargement, tombe (0,8 s), puis ne garde rien de sa chute
+// (accueil-nuit.js). Avant, une mesure le prendrait en l’air, hors de l’écran. Un accueil sans match à venir, ou sans script, n’en a
+// pas : rien à attendre. À passer à waitForFunction.
+export const leSousBockEstPose = () => {
+  const soir = document.querySelector('[data-sb-soir]');
+  const prochain = document.querySelector('[data-ligne][data-coup-d-envoi]');
+  if (!soir || !prochain || document.querySelector('noscript')?.children.length || Date.now() >= Date.parse(prochain.dataset.fin)) return true;
+  return !soir.hidden && !soir.classList.contains('galet--pose');
+};
+
 // Retenir la première demande d’un fichier ; les suivantes passent (ensuite : après tant de millisecondes). Chromium 141
 // redemande une feuille de style quand son « media » change : retenir aussi cette seconde demande l’empêcherait à jamais
 // de s’appliquer.

@@ -7,6 +7,8 @@
 .titre__h > .titre__nom { --haut: 13svh; }
 .titre__h > .titre__moitie { --haut: 9.2svh; }
 .titre__h > .titre__lieu { --haut: 6.6svh; }
+/* Une queue de lettre (« du Bayern ») ne touche pas le carton d’en dessous. */
+@media (max-width: 899.98px) { .titre__descend { margin-bottom: 0.11em; } }
 .c80{font-stretch:80%}.c82{font-stretch:82%}.c84{font-stretch:84%}.c86{font-stretch:86%}.c88{font-stretch:88%}.c90{font-stretch:90%}.c92{font-stretch:92%}.c94{font-stretch:94%}.c96{font-stretch:96%}.c98{font-stretch:98%}.c100{font-stretch:100%}
 
 /* La scène en trois rangs : le titre, l’objet qui prend toute la place qui reste, les mots. */

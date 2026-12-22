@@ -24,12 +24,13 @@ const FOND = 'light';
 // sans couleurs connues, rien.
 const BLANC_DE_PAPIER = '#D9D4C8';
 export const lueurDe = (club) => couleurVive(club) ?? (clubDuDisque(club) ? BLANC_DE_PAPIER : null);
-// Une couleur claire (un jaune, un blanc) baisse d’elle-même : les mots de la page passent dessus, à 5 contre 1 au moins.
+// Une couleur claire (un jaune, un blanc) baisse d’elle-même : les mots de la page passent dessus, le menu blanc et le grand titre
+// crème (carton.css), à 4,5 contre 1 au moins, là où le bois est le plus clair (mesuré sur les 116 pages de clubs).
 const canaux = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 const NUIT = canaux(COULEUR_DU_CARTON);
 const luminance = (c, force) => canaux(c).map((v, i) => v * force + NUIT[i] * (1 - force)).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
   .reduce((l, v, i) => l + v * [0.2126, 0.7152, 0.0722][i], 0);
-const CLAIR_MAX = 0.115;
+const CLAIR_MAX = 0.097;
 export const forceDe = (couleur, voulue) => {
   let force = voulue;
   while (force > 0.1 && luminance(couleur, force) > CLAIR_MAX) force -= 0.02;

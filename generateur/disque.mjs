@@ -65,7 +65,7 @@ export const lumieresDuClub = (club) => {
   return deux;
 };
 // Les deux lumières sur la table : un SVG sous l’objet (carton.css, .scene__ecrans). Le blanc éclaire deux fois plus fort
-// qu’une couleur : sa force est moindre, et le titre blanc reste lisible dessus. Un jaune s’éteint en or : assombri tel
+// qu’une couleur : sa force est moindre, et le grand titre crème reste lisible dessus. Un jaune s’éteint en or : assombri tel
 // quel sur le bois, il virerait à l’olive. Et aucune lumière n’est plus forte que ce que supporte le menu, posé dessus
 // (scene.mjs, forceDe) : pour un club en jaune (Villarreal, Fenerbahçe), « Ce soir » descendait à 3,6 contre 1.
 const enSEteignant = (hex) => {
@@ -74,7 +74,7 @@ const enSEteignant = (hex) => {
 };
 const surLaTable = (deux) => {
   const degrade = (n, c, force) => {
-    const f = Math.min(c === BLANC_DE_LA_LAMPE ? force * 0.42 : force, forceDe(c, force));
+    const f = Math.min(c === BLANC_DE_LA_LAMPE ? force * 0.36 : force, forceDe(c, force));
     return `<radialGradient id="lum-${n}"><stop offset="0" stop-color="${c}" stop-opacity="${f.toFixed(2)}"/><stop offset="0.5" stop-color="${enSEteignant(c)}" stop-opacity="${(f * 0.42).toFixed(2)}"/><stop offset="1" stop-color="${enSEteignant(c)}" stop-opacity="0"/></radialGradient>`;
   };
   return `<svg class="scene__ecrans" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs>${degrade('a', deux[0], 0.74)}${degrade('b', deux[1], 0.7)}</defs><circle cx="-8" cy="22" r="62" fill="url(#lum-a)"/><circle cx="108" cy="64" r="62" fill="url(#lum-b)"/></svg>`;

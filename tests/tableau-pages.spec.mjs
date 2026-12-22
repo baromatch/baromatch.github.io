@@ -8,6 +8,7 @@ import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { CLUB_BADGE_SLUGS, badgeSpecFor } from '../generateur/insignes/specs.mjs';
+import { lumiereDuClub } from '../generateur/disque.mjs';
 import { forceDe, lueurDe } from '../generateur/scene.mjs';
 import { couleurVive, quandOuTableau, tableau, tableauPossible } from '../generateur/tableau.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
@@ -234,6 +235,23 @@ test.describe('lisible sur ses halos', () => {
       }
     }
     expect(essayes).toBeGreaterThan(40);
+  });
+
+  // Le grand titre est crème depuis le 22 décembre 2026 (carton.css), et la lumière du club tombe sur du bois, plus clair que la nuit : il
+  // faut de la marge. À 5,4:1 sur la nuit seule, il garde 4,5:1 au pixel le plus clair du bois (mesuré sur les 116 pages de clubs, au
+  // téléphone et à l’ordinateur ; avant, 4,14:1 pour Angers).
+  test('chaque club du registre : les deux lumières de sa page laissent au grand titre crème 5,4:1, avant le bois', () => {
+    const creme = [235, 225, 205];
+    const nuit = [10, 11, 16];
+    let essayes = 0;
+    for (const slug of CLUB_BADGE_SLUGS) {
+      const centres = [...lumiereDuClub({ slug }).matchAll(/<stop offset="0" stop-color="(#[0-9A-F]{6})" stop-opacity="([\d.]+)"\/>/g)];
+      if (!centres.length) continue;
+      essayes += 1;
+      expect(centres, slug).toHaveLength(2);
+      for (const [, couleur, force] of centres) expect(rapport(creme, sur(hex(couleur), Number(force), nuit)), `${slug} ${couleur} à ${force}`).toBeGreaterThanOrEqual(5.4);
+    }
+    expect(essayes).toBeGreaterThan(100);
   });
 });
 

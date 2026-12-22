@@ -1,6 +1,10 @@
 /* « Ce soir » : generateur/ce-soir.mjs dit comment elle se mesure. */
 /* La lampe */
 .p-soir .scene__fixe::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(130% 70% at 20% -4%, rgba(255, 214, 150, 0.4), rgba(255, 196, 122, 0.17) 44%, rgba(255, 196, 122, 0) 78%); }
+/* Sous le menu et le titre, une pénombre : la lampe et la lumière d’un club clair (Dortmund, Nantes) éclairent le bois presque autant que
+   leurs lettres. Avec elle, 4,5:1 pour chaque club, du téléphone à l’ordinateur. */
+.p-soir .titre { position: relative; }
+.p-soir .titre::before { content: ""; position: absolute; z-index: -1; inset: calc(-1 * var(--tete)) -30px -44px; background: rgba(10, 11, 16, 0.34); filter: blur(34px); pointer-events: none; }
 /* La table */
 .p-soir { --pris: calc(var(--tete) + 397px); --titre: 30svh; }
 .p-soir .scene__fixe:has(.scene__suivant) { --pris: calc(var(--tete) + 424px); }

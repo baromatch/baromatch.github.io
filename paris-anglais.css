@@ -3,6 +3,8 @@
 .p-paris .rang .regarder-compte { margin: 0; font-size: inherit; font-weight: 700; line-height: inherit; }
 .p-paris .question summary:has(small)::after { margin-left: 0; }
 .p-paris .question small { margin-left: auto; color: var(--texte-doux); font-size: 0.9375rem; font-weight: 500; letter-spacing: 0; white-space: nowrap; }
+/* Le menu tient deux rangs à 320 px : la ville cède un peu, le bouton reste entier. */
+@media (max-width: 359.98px) and (max-height: 700px) { :lang(en) > .p-paris .objet { width: 236px; } }
 @media (min-width: 900px) { :lang(en) > .p-paris .titre__h { --haut: min(12svh, 6.8vw); } }
 .p-paris .recit h2 + p { margin-top: 18px; border-top: 1.5px solid var(--nuit); }
 .par-numero { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(9.4rem, 40%)), 1fr)); gap: 0 20px; margin: 18px 0 0; padding: 0; border-block: 1.5px solid var(--nuit); list-style: none; }

@@ -7,7 +7,10 @@
     "Ligue Conférence": "Conference League",
     "Ligue 1": "Ligue 1",
     "Coupe de France": "Coupe de France",
-    "Trophée des champions": "Trophée des Champions"
+    "Trophée des champions": "Trophée des Champions",
+    "Supercoupe d’Italie": "Italian Super Cup",
+    "Ligue des nations": "Nations League",
+    "Ligue des champions féminine": "Women’s Champions League"
   },
   "selection": {
     "Premier League": "premier-league",
@@ -130,7 +133,10 @@
     "titreBars": "Paris bars on Baromatch",
     "sansBar": "We only list a bar once it has said yes, so for now this list is empty rather than guessed.",
     "titreMatchs": "Coming up, in Paris time",
-    "chapeau": "The Premier League, European and PSG matches in Baromatch’s calendar for the next two weeks.",
+    "chapeau": "Nothing on tonight in Baromatch’s calendar. Here are its Premier League, European and PSG matches for the next two weeks.",
+    "chapeauFini": "Tonight’s matches are over. Here are the Premier League, European and PSG matches in Baromatch’s calendar for the next two weeks.",
+    "chapeauCeSoir": "Tonight first, then the Premier League, European and PSG matches in Baromatch’s calendar for the next two weeks.",
+    "chapeauAujourdhui": "Today first, then the Premier League, European and PSG matches in Baromatch’s calendar for the next two weeks.",
     "sansMatch": "No Premier League, European or PSG match in Baromatch’s calendar for the next two weeks.",
     "titreNumeros": "Paris, by number",
     "chapeauNumeros": "Every Paris address has a number, from the 1st in the middle to the 20th in the east. Here is what is around each one.",
@@ -197,6 +203,7 @@
   },
   "match": {
     "quoi": "The Baromatch app finds you a bar in Paris showing your match, and holds your seat.",
+    "quoiBientot": "Baromatch will find you a bar in Paris showing your match, and hold your seat.",
     "prevenir": "Notify me",
     "telecharger": "Get the app",
     "coupDEnvoi": "Kick-off",
@@ -211,7 +218,7 @@
     "titreBars": "Paris bars showing it",
     "ailleurs": "Bars in other French cities showing it are on the",
     "ailleursLien": "French version of this page",
-    "ajouteLeGratuitement": "Add it for free",
+    "ajouteLeGratuitement": "Suggest your bar",
     "tuTiensUnBar": "Run a bar in Paris?",
     "proposerMonBar": "Suggest your bar",
     "imprimer": "Print this match’s poster",
@@ -252,6 +259,7 @@
   "guide": {
     "leProchain": "Next up:",
     "ceSoir": "Tonight,",
+    "pageEnFrancais": "page in French",
     "aujourdhui": "Today,",
     "sonProchain": "{club}: next match",
     "matchs": "{n} match",

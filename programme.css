@@ -68,8 +68,6 @@ p:is(.regarder-suite, .regarder-retour) { border-top: 1.5px solid var(--nuit); }
 .feuille .attente :is(.attente__plateformes, .attente__note, .attente__date, .attente__envoi) { margin: 14px 0 0; }
 .feuille .attente :is(.attente__note, .attente__envoi) { margin-top: 10px; color: var(--texte-doux); font-size: 0.875rem; line-height: 1.45; }
 .feuille .attente__date { border-left: 3px solid var(--nuit); padding-left: 10px; }
-/* Le fil en anglais commence par « Paris », plus court que sa cible de 44 px : la barre ne s’en éloigne pas. */
-:is(.p-match, .p-competition):lang(en) .feuille__tete li:nth-child(2)::before { margin-left: calc(7px - max(0px, 44px - 2.47em)); }
 .attente__vie-privee { margin-top: 14px; border-block: 1px solid var(--filet); }
 .question.attente__vie-privee summary { min-height: 48px; font-size: 1rem; }
 .attente__vie-privee ul { margin: 0 0 16px; padding-left: 1.2em; color: var(--texte-doux); font-size: 0.875rem; }

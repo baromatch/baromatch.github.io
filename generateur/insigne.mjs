@@ -140,10 +140,11 @@ export const insigne = (club, { taille, fond, maintenant, saison = saisonDe(main
   return `${ouvrir('insigne', taille, taille, `0 0 ${BOITE} ${BOITE}`)}${elements(dessin.fiche, { taille, fond, saison })}</svg>`;
 };
 
-// Les deux clubs inventés de la démo de l’accueil (jamais un vrai club) : leurs fiches, dessinées comme celle d’un club de
-// l’appli. Alvène, vert et corail ; Orvèle, indigo et vert tendre.
+// Les deux clubs inventés des démonstrations (jamais un vrai club) : leurs fiches, dessinées comme celle d’un club de
+// l’appli, avec le code et le maillot que l’appli leur donne. Alvène, AVN, cerceaux vert et corail ; Orvèle, ORV, rayures
+// indigo et vert tendre.
 export const CLUBS_DE_DEMO = [
-  { cle: 'alvene', fiche: { slug: 'alvene', code: 'ALV', pattern: 'stripes', colours: { primary: '#0F8B7E', secondary: '#FF7F66' } } },
+  { cle: 'alvene', fiche: { slug: 'alvene', code: 'AVN', pattern: 'hoops', colours: { primary: '#0F8B7E', secondary: '#FF7F66' } } },
   { cle: 'orvele', fiche: { slug: 'orvele', code: 'ORV', pattern: 'stripes', colours: { primary: '#3A3FA8', secondary: '#C6E45A' } } },
 ];
 

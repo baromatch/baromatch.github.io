@@ -522,7 +522,7 @@ test.describe('les pages générées : les insignes là où l’appli les montre
   const PAIRE = String.raw`(?:<svg class="insignes" width="64" height="30" viewBox="0 0 426\.6666666666667 200" aria-hidden="true" focusable="false">[\s\S]*?<\/svg>|<span class="insignes insignes--drapeau" aria-hidden="true">(?:<svg class="insigne" width="30" height="30"[\s\S]*?<\/svg>){2}<\/span>)`;
   const SEUL = String.raw`<svg class="insigne" width="30" height="30" viewBox="[^"]+" aria-hidden="true" focusable="false">[\s\S]*?<\/svg>`;
   test('chaque ligne de match, sur chaque page, porte la paire de l’appli (30 px, sur le clair), ou l’insigne de l’adversaire sur la page d’un club', () => {
-    const lignesDe = (html) => [...html.matchAll(/<a class="(?:rang[^"]* )?regarder-matchs__match" href="(\/(?:en\/)?match(?:s|es)\/[^"]+-20\d\d-\d\d-\d\d\/)">([\s\S]*?)<\/a>/g)];
+    const lignesDe = (html) => [...html.matchAll(/<a class="(?:[^"]* )?regarder-matchs__match" href="(\/(?:en\/)?match(?:s|es)\/[^"]+-20\d\d-\d\d-\d\d\/)">([\s\S]*?)<\/a>/g)];
     const pages = site.pages.filter((p) => p.chemin.endsWith('/') && lignesDe(p.contenu).length);
     const chemins = pages.map((p) => p.chemin);
     for (const attendu of ['/matchs/', '/matchs/club/psg/', '/matchs/competition/ligue-1/']) expect(chemins).toContain(attendu);

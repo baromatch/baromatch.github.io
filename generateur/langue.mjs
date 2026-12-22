@@ -27,10 +27,10 @@ const rangALAnglaise = (n) => (n % 100 >= 11 && n % 100 <= 13 ? 'th' : { 1: 'st'
 export const cheminEnAnglais = (slug) => `/en/matches/${slug}/`;
 
 // jour : « mardi 22 décembre », « Tuesday 22 December » : la semaine, le numéro, le mois, dans cet ordre dans les deux langues.
-// rang : ce qui suit un numéro d’arrondissement (« 11e », « 11th »).
+// rang : ce qui suit un numéro d’arrondissement (« 11e », « 11th »). soude : un nom court que son titre ne coupe pas (« Man City »).
 export const VOIX = {
-  fr: { langue: 'fr', locale: 'fr-FR', entre: ' – ', et: ' et ', heure: heureDeParis, jour: jourEnLettres, rang: (n) => (n === 1 ? 'er' : 'e'), adresse: cheminDuMatch },
-  en: { langue: 'en', locale: 'en-GB', entre: ' v ', et: ' and ', heure: (instant) => heureALAnglaise(instant), jour: jourEntierALAnglaise, rang: rangALAnglaise, adresse: (match) => cheminEnAnglais(match.slug) },
+  fr: { langue: 'fr', locale: 'fr-FR', entre: ' – ', et: ' et ', heure: heureDeParis, jour: jourEnLettres, rang: (n) => (n === 1 ? 'er' : 'e'), adresse: cheminDuMatch, soude: (nom) => nom },
+  en: { langue: 'en', locale: 'en-GB', entre: ' v ', et: ' and ', heure: (instant) => heureALAnglaise(instant), jour: jourEntierALAnglaise, rang: rangALAnglaise, adresse: (match) => cheminEnAnglais(match.slug), soude: (nom) => (nom.length > 12 ? nom : nom.replaceAll(' ', '\u00a0')) },
 };
 // Une grande heure : ses chiffres, et ce qui les suit en anglais (« 9:00 », « pm »), en petit.
 export const grandeHeure = (heure) => heure.split(' ');

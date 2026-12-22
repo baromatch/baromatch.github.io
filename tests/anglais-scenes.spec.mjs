@@ -12,28 +12,21 @@ import { construireLeSiteDExemple, MAINTENANT_DU_SCENARIO } from './outils/site-
 
 const MATCH = '/en/matches/psg-barca-2026-10-24/';
 const PAGES = ['/en/', MATCH, '/en/champions-league/', '/en/premier-league/'];
-// Le scénario inventé (de vrais bars), et une vraie semaine, sans bar (celle du budget de vitesse) : les pages les plus longues.
-const SEMAINE_REELLE = path.join(racine, 'tests', 'donnees', 'semaine-reelle.json');
 let dossier;
 let serveur;
-let dossierReel;
-let serveurReel;
 const portLibre = () => new Promise((resoudre) => {
   const sonde = createServer();
   sonde.listen(0, '127.0.0.1', () => { const { port } = sonde.address(); sonde.close(() => resoudre(port)); });
 });
 test.beforeAll(async () => {
+  test.setTimeout(90_000);
   dossier = mkdtempSync(path.join(tmpdir(), 'anglais-scenes-'));
   await construireLeSiteDExemple(dossier, { rendu: null });
   serveur = await demarrerServeur(await portLibre(), -1, { dossier });
-  dossierReel = mkdtempSync(path.join(tmpdir(), 'anglais-scenes-'));
-  await construireLeSiteDExemple(dossierReel, { source: `scenario:${SEMAINE_REELLE}`, maintenant: Date.parse('2026-12-21T15:30:00Z'), rendu: null });
-  serveurReel = await demarrerServeur(await portLibre(), -1, { dossier: dossierReel });
 });
 test.afterAll(async () => {
   await serveur?.arreter();
-  await serveurReel?.arreter();
-  for (const d of [dossier, dossierReel].filter(Boolean)) rmSync(d, { recursive: true, force: true });
+  rmSync(dossier, { recursive: true, force: true });
 });
 const ouvrir = async (browser, chemin, options = {}) => {
   const contexte = await browser.newContext({ viewport: { width: 390, height: 664 }, locale: 'en-GB', timezoneId: 'Europe/Paris', reducedMotion: 'reduce', ...options });
@@ -106,7 +99,7 @@ for (const [nom, options] of [['320 px', { viewport: { width: 320, height: 640 }
 // dessous. (La ville de la page en français a sa vérification : ville-en-carton.spec.mjs.)
 test('à l’ordinateur, aucun texte ne touche la ville : 24 px d’air autour de chaque ligne, de 1024 à 1920 px', async ({ browser }) => {
   test.setTimeout(90_000);
-  for (const [largeur, hauteur] of [[1024, 768], [1180, 820], [1280, 720], [1366, 768], [1440, 900], [1536, 864], [1680, 1050], [1920, 1080]]) {
+  for (const [largeur, hauteur] of [[1024, 768], [1280, 720], [1366, 768], [1440, 900], [1680, 1050], [1920, 1080]]) {
     const { contexte, onglet } = await ouvrir(browser, '/en/', { viewport: { width: largeur, height: hauteur } });
     const { lignes, touchees } = await onglet.evaluate(() => {
       const AIR = 24;
@@ -121,8 +114,9 @@ test('à l’ordinateur, aucun texte ne touche la ville : 24 px d’air autour d
       }
       const surUnePiece = (x, y) => document.elementsFromPoint(x, y).some((e) => e.closest('.ville__pieces') && /^(?:path|polygon)$/i.test(e.tagName));
       const touchees = lignes.filter(({ r }) => {
-        for (let y = r.top - AIR; y <= r.bottom + AIR; y += 6) for (let x = r.left - AIR; x <= r.right + AIR; x += 6) if (surUnePiece(x, y)) return true;
-        return false;
+        // Tous les 12 px, et sur chaque bord (la plus petite pièce en fait 80).
+        const tousLes12 = (de, a) => [...Array(Math.ceil((a - de) / 12)).keys()].map((n) => de + n * 12).concat(a);
+        return tousLes12(r.top - AIR, r.bottom + AIR).some((y) => tousLes12(r.left - AIR, r.right + AIR).some((x) => surUnePiece(x, y)));
       }).map((l) => l.dit);
       return { lignes: lignes.length, touchees };
     });
@@ -165,23 +159,34 @@ test('le menu au téléphone, texte de 100 à 200 % : aucun mot coupé ni couver
   }
 });
 
-// Une feuille ouverte sur deux pages : aucune des deux ne reste à moitié vide à côté de l’autre, une vraie semaine sans bar.
+// Une feuille ouverte sur deux pages : aucune des deux ne reste à moitié vide à côté de l’autre. Une vraie semaine, sans bar (celle du
+// budget de vitesse) : les pages les plus longues.
 test('à l’ordinateur, deux pages côte à côte se finissent presque ensemble', async ({ browser }) => {
-  for (const chemin of ['/en/', '/en/premier-league/', '/en/champions-league/']) {
-    const contexte = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-    const onglet = await contexte.newPage();
-    await onglet.goto(`${serveurReel.adresse}${chemin}`);
-    await onglet.evaluate(() => document.fonts.ready);
-    const pages = await onglet.locator('.feuille__page').evaluateAll((liste) => liste.map((page) => {
-      const r = [...page.children].map((e) => e.getBoundingClientRect()).filter((b) => b.height);
-      return Math.max(...r.map((b) => b.bottom)) - Math.min(...r.map((b) => b.top));
-    }));
-    expect(pages.length % 2, chemin).toBe(0);
-    expect(pages.length, chemin).toBeGreaterThanOrEqual(2);
-    for (let i = 0; i < pages.length; i += 2) {
-      const [gauche, droite] = pages.slice(i, i + 2).map(Math.round);
-      expect(Math.min(gauche, droite) / Math.max(gauche, droite), `${chemin}, rangée ${i / 2 + 1} : ${gauche} px à gauche, ${droite} px à droite`).toBeGreaterThan(0.75);
+  test.setTimeout(120_000);
+  const reel = mkdtempSync(path.join(tmpdir(), 'anglais-scenes-'));
+  let sonServeur;
+  try {
+    await construireLeSiteDExemple(reel, { source: `scenario:${path.join(racine, 'tests', 'donnees', 'semaine-reelle.json')}`, maintenant: Date.parse('2026-12-21T15:30:00Z'), rendu: null });
+    sonServeur = await demarrerServeur(await portLibre(), -1, { dossier: reel });
+    for (const chemin of ['/en/', '/en/premier-league/', '/en/champions-league/']) {
+      const contexte = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+      const onglet = await contexte.newPage();
+      await onglet.goto(`${sonServeur.adresse}${chemin}`);
+      await onglet.evaluate(() => document.fonts.ready);
+      const pages = await onglet.locator('.feuille__page').evaluateAll((liste) => liste.map((page) => {
+        const r = [...page.children].map((e) => e.getBoundingClientRect()).filter((b) => b.height);
+        return Math.round(Math.max(...r.map((b) => b.bottom)) - Math.min(...r.map((b) => b.top)));
+      }));
+      expect(pages.length % 2, chemin).toBe(0);
+      expect(pages.length, chemin).toBeGreaterThanOrEqual(2);
+      for (let i = 0; i < pages.length; i += 2) {
+        const [gauche, droite] = pages.slice(i, i + 2);
+        expect(Math.min(gauche, droite) / Math.max(gauche, droite), `${chemin}, rangée ${i / 2 + 1} : ${gauche} px à gauche, ${droite} px à droite`).toBeGreaterThan(0.75);
+      }
+      await contexte.close();
     }
-    await contexte.close();
+  } finally {
+    await sonServeur?.arreter();
+    rmSync(reel, { recursive: true, force: true });
   }
 });

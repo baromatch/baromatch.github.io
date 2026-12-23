@@ -570,7 +570,7 @@ test.describe('les pages', () => {
     expect(controlerLaPage(perime).join()).toContain('un guide de ville qui dépend du moment : « premiers bars »');
     expect(paris.titre).toBe('Bars foot à Paris : où regarder le match — Baromatch');
     // Une ville sans guide (Rennes) a sa page, faite de ses vraies données ; indexable à partir de 3 vrais bars.
-    expect(SEUILS).toEqual({ barsParMatch: 2, barsParVilleAvecGuide: 1, barsParVilleSansGuide: 3, joursSansSoireePourUnBar: 60, barsPourLaSemaine: 1 });
+    expect(SEUILS).toEqual({ barsParMatch: 2, barsParVilleAvecGuide: 1, barsParVilleSansGuide: 3, joursSansSoireePourUnBar: 60, barsPourLaSemaine: 1, matchsPourLaSemaine: 3 });
     const rennes = pageDe('/regarder-le-match/rennes/');
     expect(rennes.indexable).toBe(false);
     expect(rennes.contenu).toContain('1 bar de Rennes diffuse le match sur Baromatch.');
@@ -867,10 +867,10 @@ test.describe('les pages', () => {
       expect(titreDe(p).length, p.chemin).toBeGreaterThan(5);
       expect(`${p.titre} · ${titreDe(p)}`, p.chemin).not.toMatch(/(?<!\p{L})bars?(?!\p{L})|diffus|(?<!\p{L})où(?!\p{L})/iu);
     }
-    expect(de('/matchs/').titre).toBe('Les matchs de la semaine — Baromatch');
+    expect(de('/matchs/').titre).toBe(insecables('Matchs de foot ce week-end et cette semaine : les heures'));
     expect(titreDe(de('/matchs/'))).toBe(t.semaine);
     expect(de('/matchs/').contenu).toContain('<p class="semaine__compte">6 matchs en sept jours, à l’heure de Paris.</p>');
-    expect(de('/matchs/').description).toBe('6 matchs d’ici jeudi 29 octobre, à l’heure de Paris. Baromatch cherche ses premiers bars à Paris.');
+    expect(de('/matchs/').description).toBe(insecables('Qui joue ce week-end, et à quelle heure ? Les matchs de foot des sept prochains jours, à l’heure de Paris : Ligue 1, coupes d’Europe, Premier League.'));
     // Un seul match ce vendredi soir (Brest – Nice) : au singulier.
     expect(de('/matchs/').contenu).toContain(`<a href="/ce-soir/">${t.ceSoirUn}</a>`);
     expect(de('/regarder-le-match/paris/').contenu).toContain(`<a href="/ce-soir/">${t.ceSoirUn}</a>`);
@@ -943,9 +943,9 @@ test.describe('les pages', () => {
     expect(unBar.pages.find((p) => p.chemin === '/matchs/').titre).toBe(contenu.textes.semaine.titrePage);
     // Ce bar ne montre aucun match ce soir : « Ce soir » ne dit pas « où ». Avec un bar ce soir (le scénario entier), oui.
     const ceSoirSansBar = unBar.pages.find((p) => p.chemin === '/ce-soir/');
-    expect(ceSoirSansBar.titre).toBe('Matchs de foot ce soir, vendredi 23 octobre — Baromatch');
+    expect(ceSoirSansBar.titre).toBe(insecables('Quel match de foot ce soir ? Le programme et les heures'));
     expect(titreDe(ceSoirSansBar)).toBe('Le match de ce soir');
-    expect(pageDe('/ce-soir/').titre).toBe('Où regarder le match ce soir à Lyon, vendredi 23 octobre');
+    expect(pageDe('/ce-soir/').titre).toBe('Où regarder le match ce soir — Baromatch');
     expect(titreDe(pageDe('/ce-soir/'))).toBe('Où regarder le match ce soir');
     expect(unBar.pages.find((p) => p.chemin === '/ce-soir/').contenu).not.toMatch(/<\/section>\n\n<section/);
     // Un seul bar publié, à Paris : le titre dit ce que les fans tapent, « regarder PSG – OL dans un bar à Paris ».
@@ -1106,11 +1106,13 @@ test.describe('les pages', () => {
     }
   });
 
-  test('la copie enregistrée de ce soir : zéro vrai bar, donc chaque page en noindex, sauf les outils faits des vrais matchs', async () => {
+  test('la copie enregistrée de ce soir : zéro vrai bar, donc chaque page en noindex, sauf celles que les vrais matchs suffisent à remplir', async () => {
     const capture = await construireEnMemoire({ source: `capture:${CAPTURE}`, maintenant: ENREGISTREMENT, racine, contenu });
-    // Sans aucun bar, seuls restent dans l’index ce qui ne nomme aucun bar et répond avec les vrais matchs : agenda/,
-    // et les pages des clubs et des compétitions qui ont un match à venir (suivre.mjs).
-    expect(capture.pages.filter((p) => p.indexable).map((p) => p.chemin).sort()).toEqual([...PAGES_SUIVIES, '/agenda/'].sort());
+    // Sans aucun bar, seuls restent dans l’index ce qui ne nomme aucun bar et répond avec les vrais matchs : agenda/, les pages des
+    // clubs et des compétitions qui ont un match à venir (suivre.mjs), « Ce soir » et la semaine (23 décembre 2026 : leur règle, dans
+    // les deux sens, est dans tests/ce-soir.spec.mjs). Paris, ses arrondissements, les pages des matchs et celles en anglais attendent
+    // un vrai bar.
+    expect(capture.pages.filter((p) => p.indexable).map((p) => p.chemin).sort()).toEqual([...PAGES_SUIVIES, '/agenda/', '/ce-soir/', '/matchs/'].sort());
     // Aucun titre de match ni de ville ne promet de bars, en français comme en anglais, même coupé (des noms longs).
     const sansBar = capture.pages.filter((p) => ['match', 'match-en', 'ville', 'club', 'competition'].includes(p.type));
     expect(sansBar.length).toBeGreaterThan(40);
@@ -1626,7 +1628,7 @@ test.describe('d’un passage à l’autre', () => {
     expect(drapeaux()).toEqual(attendu);
     await passer(sortie, '2026-11-23T20:00:00Z', { contenu: unBar, rendu: null });
     expect(drapeaux()).toEqual({ ...attendu, '/en/champions-league/': false });
-    // Sans aucun vrai bar publié : tout en noindex.
+    // Sans aucun vrai bar publié, ni un seul match à venir (le dernier du scénario est joué) : tout en noindex.
     await passer(sortie, '2026-11-24T08:00:00Z', { contenu: { ...contenu, publies: [] }, rendu: null, accepterLesSuppressions: true });
     expect(drapeaux()).toEqual(Object.fromEntries(guides.map((chemin) => [chemin, false])));
   });
@@ -1866,10 +1868,10 @@ test.describe('d’un passage à l’autre', () => {
   test('la copie enregistrée de ce soir, écrite : tout en noindex sauf les outils faits des vrais matchs, le plan du site inchangé à part eux', async () => {
     const sortie = dossierVide();
     const resultat = await construire({ source: `capture:${CAPTURE}`, sortie, maintenant: ENREGISTREMENT, racine, contenu, rendu: await renduDesTests() });
-    // L’affiche de la semaine, agenda/ et les pages des clubs et des compétitions qui ont un match à venir sont des outils
-    // faits des vrais matchs, qui ne nomment aucun bar : indexables même sans vrai bar (tests/affiche.spec.mjs,
+    // « Ce soir », la semaine, son affiche, agenda/ et les pages des clubs et des compétitions qui ont un match à venir sont faits
+    // des vrais matchs et ne nomment aucun bar : indexables même sans vrai bar (tests/ce-soir.spec.mjs, tests/affiche.spec.mjs,
     // tests/agenda.spec.mjs, tests/suivre.spec.mjs). Rien d’autre.
-    const outils = ['/agenda/', '/matchs/affiche/', ...PAGES_SUIVIES].sort();
+    const outils = ['/agenda/', '/ce-soir/', '/matchs/', '/matchs/affiche/', ...PAGES_SUIVIES].sort();
     expect([...resultat.changees].sort()).toEqual(outils.map((c) => `https://baromatch.fr${c}`).sort());
     expect(Object.entries(etatDe(sortie).pages).filter(([, p]) => p.indexable).map(([chemin]) => chemin).sort()).toEqual(outils);
     // La mise à jour automatique écrit déjà ces pages dans le sitemap.xml enregistré : on les retire des deux côtés.

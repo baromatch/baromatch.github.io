@@ -146,11 +146,16 @@ export const compte = (match, { classe = '' } = {}) => {
 
 // ---------- La scène ----------
 
+// Ce qui n’est vrai qu’au jour du passage (« Pas de match ce soir. », « Le PSG joue ce soir ? Non. ») se dit sur la page, et jamais dans
+// l’extrait d’un moteur, qui le montrerait encore un autre soir. L’attribut que Google lit pour cela, sur un <span>, un <div> ou une
+// <section> : https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag
+export const SANS_EXTRAIT = ' data-nosnippet';
 // Un titre d’affiche, ligne par ligne (la page dit où il se coupe) : une espace entre deux lignes, pour qu’un lecteur d’écran
 // et un robot lisent une phrase. Chaque ligne tient la largeur, quel que soit le nom (ajuster.mjs) ; la feuille de la page peut
-// borner sa hauteur (--haut). cache : la suite du titre, dite et indexée, mais qui ne se dessine pas.
+// borner sa hauteur (--haut). cache : la suite du titre, dite et indexée, mais qui ne se dessine pas. duJour : un titre vrai ce jour-là
+// seulement (SANS_EXTRAIT).
 export const ligneAjustee = (texte, classe = '') => `<span class="${classe ? `${classe} ` : ''}${classesDeLaLigne(texte)}">${e(texte)}</span>`;
-export const titreEnLignes = (lignes, { classe = '', cache = '' } = {}) => `<div class="titre page"><h1 class="regarder-titre titre__h${classe ? ` ${classe}` : ''}">${lignes.map((l) => ligneAjustee(l)).join(' ')}${cache ? `<span class="visuellement-cache">${e(cache)}</span>` : ''}</h1></div>`;
+export const titreEnLignes = (lignes, { classe = '', cache = '', duJour = false } = {}) => `<div class="titre page"${duJour ? SANS_EXTRAIT : ''}><h1 class="regarder-titre titre__h${classe ? ` ${classe}` : ''}">${lignes.map((l) => ligneAjustee(l)).join(' ')}${cache ? `<span class="visuellement-cache">${e(cache)}</span>` : ''}</h1></div>`;
 // La phrase et le bouton de la page : le seul bouton ambre. ouverte : l’appli est sur les stores, la phrase seule.
 export const motsDeLaScene = ({ avant = '', phrase, bouton = '', cible = '%attente%', apres = '' }) => `<div class="scene__mots page">
 ${avant ? `${avant}\n` : ''}<p class="scene__phrase">${e(phrase)}</p>${bouton ? `

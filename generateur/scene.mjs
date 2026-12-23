@@ -146,11 +146,16 @@ export const compte = (match, { classe = '' } = {}) => {
 
 // ---------- La scène ----------
 
+// Ce qui n’est vrai qu’au jour du passage (« Rien au programme ce soir. », « Le PSG joue ce soir ? Rien au programme. ») se dit sur la page, et
+// jamais dans l’extrait d’un moteur, qui le montrerait encore un autre soir. L’attribut que Google lit pour cela, sur un <span>, un <div> ou
+// une <section> seulement (sa page sur la balise meta robots, dans les sources de l’audit SEO d’octobre).
+export const SANS_EXTRAIT = ' data-nosnippet';
 // Un titre d’affiche, ligne par ligne (la page dit où il se coupe) : une espace entre deux lignes, pour qu’un lecteur d’écran
 // et un robot lisent une phrase. Chaque ligne tient la largeur, quel que soit le nom (ajuster.mjs) ; la feuille de la page peut
-// borner sa hauteur (--haut). cache : la suite du titre, dite et indexée, mais qui ne se dessine pas.
+// borner sa hauteur (--haut). cache : la suite du titre, dite et indexée, mais qui ne se dessine pas. duJour : un titre vrai ce jour-là
+// seulement (SANS_EXTRAIT).
 export const ligneAjustee = (texte, classe = '') => `<span class="${classe ? `${classe} ` : ''}${classesDeLaLigne(texte)}">${e(texte)}</span>`;
-export const titreEnLignes = (lignes, { classe = '', cache = '' } = {}) => `<div class="titre page"><h1 class="regarder-titre titre__h${classe ? ` ${classe}` : ''}">${lignes.map((l) => ligneAjustee(l)).join(' ')}${cache ? `<span class="visuellement-cache">${e(cache)}</span>` : ''}</h1></div>`;
+export const titreEnLignes = (lignes, { classe = '', cache = '', duJour = false } = {}) => `<div class="titre page"${duJour ? SANS_EXTRAIT : ''}><h1 class="regarder-titre titre__h${classe ? ` ${classe}` : ''}">${lignes.map((l) => ligneAjustee(l)).join(' ')}${cache ? `<span class="visuellement-cache">${e(cache)}</span>` : ''}</h1></div>`;
 // La phrase et le bouton de la page : le seul bouton ambre. ouverte : l’appli est sur les stores, la phrase seule.
 export const motsDeLaScene = ({ avant = '', phrase, bouton = '', cible = '%attente%', apres = '' }) => `<div class="scene__mots page">
 ${avant ? `${avant}\n` : ''}<p class="scene__phrase">${e(phrase)}</p>${bouton ? `
@@ -171,7 +176,7 @@ ${lum ? `${lum}\n` : ''}${dedans}
 // Une seule règle pour tout le site : « Commencé » au coup d’envoi, « Joué » 2 h 15 plus tard ; 3 h pour un match qui peut aller en
 // prolongation (tout ce qui n’est pas un championnat). finDuMatch : l’instant où « Commencé » devient « Joué » ; etatDuMatch : '' (à
 // venir, à l’heure pas confirmée, reporté ou annulé), 'commence' ou 'joue'.
-const CHAMPIONNATS = new Set(['Ligue 1', 'Ligue 2', 'Premier League', 'LaLiga', 'Serie A', 'Bundesliga']);
+export const CHAMPIONNATS = new Set(['Ligue 1', 'Ligue 2', 'Premier League', 'LaLiga', 'Serie A', 'Bundesliga']);
 export const finDuMatch = (match) => match.debut + (CHAMPIONNATS.has(match.competition) ? 2.25 : 3) * HEURE_MS;
 export const etatDuMatch = (match, maintenant) => {
   if (match.statut || match.heureConfirmee === false || match.debut > maintenant) return '';

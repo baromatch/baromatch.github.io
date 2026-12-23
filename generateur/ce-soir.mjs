@@ -13,25 +13,27 @@
 // match de la veille qui se joue encore. Après
 // minuit, la page passe au nouveau jour : l’Action passe juste après minuit à Paris (0 h 05, en heure d’été comme
 // d’hiver), et qui la lit alors pense à la soirée qui vient ; un match de la veille qui se joue encore y reste
-// (« commencé hier »). Le jour est écrit en entier dans son titre et sous ses affiches. Un match fini n’est plus listé.
-// Indexable dès qu’un vrai bar publié est sur le site, même un soir où aucun ne diffuse de match : elle n’entre ni ne
-// sort de l’index d’un soir à l’autre. Un soir sans bar, elle le dit, et montre les prochains soirs qu’un vrai bar a
-// annoncés (le jour, le match, le nom du bar vers sa soirée). Sans aucun vrai bar sur le site, noindex. Elle montre
-// toujours les matchs du jour, la semaine en sept piles, les villes et la liste d’attente : jamais vide,
-// jamais un faux bar, jamais un bar qu’elle n’a pas. Ses données structurées : la page, son fil d’Ariane et la liste
-// des matchs qu’elle montre, chacun vers sa page ; les soirées (Event) restent sur les pages des matchs et des bars, où
-// elles sont décrites. Comme une page de match, elle a le bloc « Partager » et son image d’aperçu (partage.mjs) : le jour
-// écrit en entier, ses matchs, le vrai nombre de vrais bars.
+// (« commencé hier »). Le jour est écrit en entier sous ses affiches. Un match fini n’est plus listé.
+// Indexable dès qu’un vrai bar publié est sur le site, même un soir où aucun ne diffuse de match ; et, depuis le 23 décembre 2026, sans
+// aucun bar, tant qu’elle a des matchs à montrer (pages.mjs, programmeIndexable : la même règle que la semaine) : elle n’entre ni ne sort
+// de l’index d’un soir à l’autre. Un soir sans bar, elle le dit, et montre les prochains soirs qu’un vrai bar a annoncés (le jour, le
+// match, le nom du bar vers sa soirée). Elle montre toujours les matchs du jour, la semaine en sept piles, les villes et la liste
+// d’attente : jamais vide, jamais un faux bar, jamais un bar qu’elle n’a pas.
+// Son titre et sa description restent vrais des jours après que Google les a lus : ni date, ni heure, ni « rien au programme ce soir ». Le jour
+// est dans la page, et sur son image d’aperçu (partage.mjs) : un lien envoyé se lit le jour même.
+// Ses données structurées : la page, son fil d’Ariane et la liste des matchs qu’elle montre, chacun vers sa page ; les soirées (Event)
+// restent sur les pages des matchs et des bars, où elles sont décrites. Comme une page de match, elle a le bloc « Partager » et son image
+// d’aperçu : le jour écrit en entier, ses matchs, le vrai nombre de vrais bars.
 import { DUREE_MATCH_MS, HEURE_MS, JOUR_MS } from './donnees.mjs';
 import { afficheDuMatch } from './deux-encres.mjs';
 import { heureDeParis, heureDuJour, jourDeParis, jourEnLettres } from './heure.mjs';
 import { accorder, capitale, echapper as e, enumerer } from './texte.mjs';
 import { adresseDe, ancreDeLaSoiree, cheminDuBar, cheminDuMatch, debutDe, filDAriane, pageWeb } from './jsonld.mjs';
 import { appel, appelSurPlace, carteDuBar, commentCaMarche, enAttenteDesBars, fil, page, REPERE_DU_PARTAGE, SCRIPT_DES_PLACES } from './gabarits.mjs';
-import { description, grouperParLieu, titre } from './pages.mjs';
+import { grouperParLieu, programmeIndexable, titre } from './pages.mjs';
 import { afficheDeLaPage } from './partage.mjs';
 import { planDeCarton } from './plan-de-carton.mjs';
-import { etatDuMatch, feuille, finDuMatch, lieux, lumiere, motsDeLaScene, pageDeLaFeuille, rangDuMatch, resteSurCarton, scene, titreEnLignes } from './scene.mjs';
+import { etatDuMatch, feuille, finDuMatch, lieux, lumiere, motsDeLaScene, pageDeLaFeuille, rangDuMatch, resteSurCarton, SANS_EXTRAIT, scene, titreEnLignes } from './scene.mjs';
 import { dansLOrdre, depuisSonDebut, enChapitre, enLarge, enPli, FEUILLE_DES_PILES, lesVilles, lignesDuJour, parJour, piles, PLANCHE_DES_TOURS, versWhatsApp } from './semaine.mjs';
 import { tableauPossible } from './tableau.mjs';
 
@@ -40,8 +42,6 @@ import { tableauPossible } from './tableau.mjs';
 export const DUREE_DE_VIE_MS = 3 * HEURE_MS;
 
 export const CHEMIN_CE_SOIR = '/ce-soir/';
-// Au moins un vrai bar publié sur le site : la page est indexable, ce soir comme les soirs sans bar.
-export const BARS_POUR_CE_SOIR = 1;
 // Un soir sans match : les prochains, sur la feuille.
 export const PROCHAINS = 8;
 // Un soir sans bar : les prochains soirs qu’un vrai bar a annoncés, et les bars nommés pour chaque match (au-delà, leur
@@ -183,7 +183,7 @@ export const fabriquerCeSoir = ({ donnees, contenu, cadre, avecPresse = false, p
   const avecBars = joues.filter((m) => m.soirees.length > 0 && !joue(m));
   const soirees = avecBars.flatMap((m) => m.soirees);
   const nombreDeBars = new Set(soirees.map((s) => s.bar.id)).size;
-  const indexable = donnees.bars.length >= BARS_POUR_CE_SOIR;
+  const indexable = programmeIndexable(donnees);
   // Aucun bar publié sur Baromatch : la page le dit (enAttenteDesBars) juste sous les matchs de ce soir, qu’elle montre
   // d’abord, et aucune ligne ne répète « Pas encore de bar ».
   const sansAucunBar = donnees.bars.length === 0;
@@ -244,7 +244,7 @@ ${affiches.map(affiche).join('\n')}
   };
   // Où en est la soirée, quand tout a commencé, puis quand tout est joué, même sur une page qu’aucun passage n’a refaite.
   const [ditCommences, ditJoues] = joues.length > 1 ? [moment.commences, moment.joues] : [moment.commence, moment.joue];
-  const etatDuSoir = !entame ? '' : fini ? `${e(ditJoues)} ` : `<span${jusquA(Math.max(...joues.map(finDuMatch)), ditJoues)}>${e(ditCommences)}</span> `;
+  const etatDuSoir = !entame ? '' : `<span${SANS_EXTRAIT}${fini ? '' : jusquA(Math.max(...joues.map(finDuMatch)), ditJoues)}>${e(fini ? ditJoues : ditCommences)}</span> `;
   // Alors, sous le jour, la suite : le prochain coup d’envoi de la semaine, sa petite affiche et sa page. Rien s’il n’y en a pas.
   const suivant = entame ? prochains.find((m) => m.heureConfirmee && m.debut - maintenant < SEMAINE_MS) ?? null : null;
   const lienDuSuivant = suivant ? `
@@ -268,7 +268,7 @@ ${affiches.map(affiche).join('\n')}
   const laScene = scene({
     classe: ensemble ? 'soir j0' : 'soir',
     lum: affiches.length ? lumiere(affiches[0].domicile, affiches[0].exterieur) : '',
-    dedans: `${titreEnLignes(lignesDuTitre)}
+    dedans: `${titreEnLignes(lignesDuTitre, { duJour: !ceSoir.length })}
 ${laTable}
 ${motsDeLaScene({
     avant: `<p class="scene__quand">${quandDuSoir()}</p>${lienDuSuivant}`,
@@ -356,42 +356,14 @@ ${piles(semaine, { adresseDe: (jour, i) => `/matchs/#${i ? `jour-${jour}` : 'tit
 ${lesVilles(villes.map((v) => ({ ...v, note: v.bars ? accorder(v.bars, 'bar') : '' })), { avant: remplir(textes.ville.titre, { ville: '' }).trim(), toutes: textes.semaine.toutesLesVilles })}
 </section>` : '';
 
-  // ---------- La tête : le jour entier, dans le titre et la description ----------
-  const jour = jourEnLettres(maintenant);
-  const villesDesBars = [...new Set([...soirees].sort(parLieu).map((s) => s.bar.ville.nom))];
-  // Des bars dans une seule ville : le titre la nomme, comme les fans cherchent (« où regarder le match ce soir à Paris »),
-  // avec le jour quand il tient dans les 60 caractères.
-  const dansLaVille = avecBars.length && villesDesBars.length === 1 ? ` à ${villesDesBars[0]}` : '';
-  const titrePage = titre(
-    ...(dansLaVille ? [`${titreDuSoir}${dansLaVille}, ${jour} — Baromatch`, `${titreDuSoir}${dansLaVille}, ${jour}`, `${titreDuSoir}${dansLaVille} — Baromatch`] : []),
-    `${titreDuSoir}, ${jour} — Baromatch`, `${titreDuSoir}, ${jour}`,
-  );
-  // La description : le jour, puis ce que la page montre ce soir.
-  const decrire = () => {
-    const debut = `${capitale(jour)} : `;
-    if (avecBars.length) {
-      const diffusent = `${accorder(nombreDeBars, 'bar')} ${nombreDeBars > 1 ? 'diffusent' : 'diffuse'} un match ${moment.moment} sur Baromatch`;
-      return description(
-        `${debut}${diffusent}, ${enumerer(villesDesBars.map((v) => `à ${v}`))}. Les adresses et l’heure du coup d’envoi, à l’heure de Paris.`,
-        `${debut}${diffusent}. Les adresses et l’heure du coup d’envoi.`,
-      );
-    }
-    if (fini) return description(`${debut}${ditJoues.charAt(0).toLowerCase()}${ditJoues.slice(1)} Les prochains, à l’heure de Paris, et ${aVenirAvecBars.length ? 'les bars qui les diffusent' : 'les villes,'} sur Baromatch.`);
-    const matchs = `${debut}${accorder(ceSoir.length, 'match', 'matchs')} ${moment.moment}, à l’heure de Paris.`;
-    // Pas encore de bar ce soir : d’abord ce que la page donne (les matchs, puis les prochains soirs au bar s’il y en a,
-    // et les villes), ensuite le manque (21 décembre 2026 : l’aperçu d’un lien partagé commençait par lui).
-    if (ceSoir.some((m) => !m.statut)) {
-      return description(
-        `${matchs.replace(/\.$/, '')}, puis ${joursAuBar.length ? 'les prochains soirs au bar' : 'les prochains matchs'} et les villes. Pas encore de bar pour ${ceSoir.length > 1 ? 'les' : 'le'} voir sur Baromatch.`,
-        `${matchs} Pas encore de bar pour ${ceSoir.length > 1 ? 'les' : 'le'} voir sur Baromatch.`,
-      );
-    }
-    // Tous les matchs de ce soir sont reportés ou annulés : la page ne dit pas « pas encore de bar ».
-    // Les bars des prochains matchs, seulement s’il y en a.
-    if (ceSoir.length) return description(`${matchs} ${aVenirAvecBars.length ? 'Les prochains matchs et les bars qui les diffusent sur Baromatch.' : 'Les prochains matchs et les villes, sur Baromatch.'}`);
-    return description(`${debut}pas de match annoncé ce soir. ${aVenirAvecBars.length ? 'Les prochains, à l’heure de Paris, et les bars qui les diffusent sur Baromatch.' : 'Les prochains, à l’heure de Paris, et les villes, sur Baromatch.'}`);
-  };
-  const desc = decrire();
+  // ---------- La tête : ce que Google garde plusieurs jours ----------
+  // Lus un soir, montrés un autre : le titre et la description ne disent ni le jour, ni une heure, ni ce qu’il en est de ce soir. « Où
+  // regarder le match ce soir » dans le titre seulement un soir où un vrai bar en diffuse un, avec sa ville quand tous les bars publiés y
+  // sont (celle des bars de ce soir ne serait plus vraie un autre soir). Le jour, la page le dit ; l’affiche d’un lien envoyé aussi.
+  const villesDesBars = new Set(donnees.bars.map((b) => b.ville.nom));
+  const titreAuBar = `${t.titre}${villesDesBars.size === 1 ? ` à ${[...villesDesBars][0]}` : ''}`;
+  const titrePage = avecBars.length ? titre(`${titreAuBar} — Baromatch`, titreAuBar, `${t.titre} — Baromatch`) : t.titrePage;
+  const desc = avecBars.length || aVenirAvecBars.length ? t.descriptionAuBar : t.description;
   const etapes = [{ nom: textes.fil.accueil, chemin: '/' }, { nom: t.fil, chemin }];
   // La liste des matchs que la page montre d’abord : ceux de ce soir, ou, sans eux, les prochains.
   const listes = ceSoir.length && !fini

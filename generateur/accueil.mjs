@@ -256,8 +256,11 @@ ${SUIVIS.map((cle) => `<li><a class="clubs__un" href="/matchs/club/${cle}/">${di
 
 // Le bloc entier, pour l’instant « maintenant » : une ligne vraie sur le prochain coup d’envoi (il est imprimé en grand sur le
 // sous-bock, juste au-dessus : la ligne porte son lien, et ce qu’il en est des bars), les affiches des matchs
-// suivants, puis la semaine. Sans script, tout y est vrai à toute heure : le jour en toutes lettres, l’heure ; accueil.js lit
+// suivants, puis la semaine. Sans script, tout y est vrai à toute heure : le jour, l’heure ; accueil.js lit
 // data-coup-d-envoi et data-fin pour dire « Ce soir », « Demain », « Commencé à », et la question du haut suit le même jour.
+// Le jour est écrit comme accueil.js le dira : « samedi » dans les sept jours, sa date entière au-delà. Une date entière que le script
+// raccourcissait faisait remonter le premier écran d’une ligne, à 360 et 390 px, sous un match aux noms longs (« Aston Villa – Leeds
+// United », le 23 décembre 2026). Ni « ce soir » ni « demain » : ils deviendraient faux entre deux passages du robot.
 export const blocDeLaSemaine = ({ donnees, textes, maintenant }) => {
   const t = textes.accueil;
   const duJour = matchsDeLAccueil(donnees, maintenant);
@@ -272,11 +275,13 @@ ${sem}${sem ? '\n' : ''}${tonClub(t)}`);
   const dernier = duJour[duJour.length - 1];
   const avecBars = duJour.filter((m) => m.soirees.length > 0).length;
   const heure = heureDeParis(premier.debut);
+  const date = jourEnLettres(premier.debut);
+  const jour = joursEntre(maintenant, premier.debut) < 7 ? date.split(' ')[0] : date;
   // Un seul match ce jour-là : la phrase parle de lui, au singulier. Sans bar, elle répond à « Ici. » : le premier s’affiche ici.
   const unBar = duJour.length > 1 ? t.barsUn : premier.soirees.length > 1 ? t.barsSeulPlusieurs : t.barsSeul;
   const bars = avecBars ? remplir(avecBars > 1 ? t.barsPlusieurs : unBar, { n: avecBars, bars: lesBars(premier) }) : t.aucunBar;
   const nombre = accorder(duJour.length, 'match');
-  const dit = `Prochain coup d’envoi : ${jourEnLettres(premier.debut)} à ${heure}, heure de Paris. ${capitale(nombre)} ce jour-là.`;
+  const dit = `Prochain coup d’envoi : ${date} à ${heure}, heure de Paris. ${capitale(nombre)} ce jour-là.`;
   const p = planche([premier.domicile, premier.exterieur]);
   const disques = [premier.domicile, premier.exterieur].map((club) => p.id(club));
   // Un grand soir (plus de matchs que MATCHS_DE_L_ACCUEIL) : la ligne mène aussi à tous ceux du soir (« du jour » quand ils commencent
@@ -287,7 +292,7 @@ ${sem}${sem ? '\n' : ''}${tonClub(t)}`);
 ${halos(premier)}
 <div class="ligne" data-ligne data-jour="${jourDeParis(maintenant)}" data-coup-d-envoi="${isoDeParis(premier.debut)}" data-fin="${isoDeParis(dernier.debut + DUREE_MATCH_MS)}"${tourDuSousBock(premier)}${disques.every(Boolean) ? ` data-disques="${e(disques.join(' '))}"` : ''}>
 <p class="visuellement-cache" data-dit>${e(dit)}</p>
-<p class="ligne__match"><a class="match" href="${cheminDuMatch(premier)}"><span class="match__nom">${nomEntier(nomDe(premier))}</span> · <span class="match__quand"><time class="match__heure" datetime="${isoDeParis(premier.debut)}">${heure}</time>, <span data-quand>${e(jourEnLettres(premier.debut))}</span></span></a></p>
+<p class="ligne__match"><a class="match" href="${cheminDuMatch(premier)}"><span class="match__nom">${nomEntier(nomDe(premier))}</span> · <span class="match__quand"><time class="match__heure" datetime="${isoDeParis(premier.debut)}">${heure}</time>, <span data-quand>${e(jour)}</span></span></a></p>
 <p class="ligne__bars" data-soir-phrase>${e(bars)}</p>${suite}
 </div>
 ${affiches({ donnees, montres: [premier], maintenant, t })}${sem}${sem ? '\n' : ''}${tonClub(t)}`);

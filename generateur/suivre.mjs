@@ -32,7 +32,8 @@ import { adresseDe, cheminDeLaVille, cheminDuBar, cheminDuMatch, debutDe, filDAr
 import { lesMoisDuClub, ancreDuMatch } from './mois.mjs';
 import { lireLEtatDeLAppli, texteSelonLEtat, TEXTES_DE_L_APPLI } from './appli.mjs';
 import { afficheDeLaPage, TEXTES as TEXTES_DU_PARTAGE } from './partage.mjs';
-import { chapitre, etatDuMatch, feuille, jourEnBloc, motsDeLaScene, pageDeLaFeuille, PLIS_SUR_DEUX_PAGES, plisEnDeux, rangDuMatch, rangs, resteSurCarton, scene, sommaire, surLesDeuxPages } from './scene.mjs';
+import { questionDuSoir, sujetDe } from './question-du-soir.mjs';
+import { chapitre, etatDuMatch, feuille, jourEnBloc, motsDeLaScene, pageDeLaFeuille, PLIS_SUR_DEUX_PAGES, plisEnDeux, rangDuMatch, rangs, resteSurCarton, SANS_EXTRAIT, scene, sommaire, surLesDeuxPages } from './scene.mjs';
 import { accorder, auBoutDeLaLigne, avecSonChiffre, capitale, echapper as e, insecables } from './texte.mjs';
 import { lignesDuNom, titreJustifie } from './titre.mjs';
 
@@ -52,6 +53,8 @@ const ETAT_DE_L_APPLI = TEXTES_DE_L_APPLI.phrases.find((p) => p.nom === 'l’acc
 // n’a pas plus de matchs que cela n’a pas de plis.
 const JOURNEE_OUVERTE = 9;
 const JOURNEE_MS = 4 * JOUR_MS;
+// Ce qui tient sur une ligne d’un téléphone de 360 px, dans la police du site comme dans celle de secours (club.css, .prochain__question).
+const SIGNES_PAR_LIGNE = 46;
 
 // Le moment des prochains matchs d’une compétition, à Paris, pour son titre (21 décembre 2026) : « weekEnd » quand au
 // moins deux de ses matchs se jouent d’ici la fin du week-end, du vendredi au dimanche ; sinon « semaine » quand au
@@ -81,6 +84,10 @@ export const barsDe = (matchs) => {
 // Les matchs d’un club, ou d’une compétition, parmi ceux du passage (aVenir : ceux qui ne sont pas finis).
 const matchsDuClub = (cle, aVenir) => aVenir.filter((m) => m.domicile.cle === cle || m.exterieur.cle === cle);
 const matchsDeLaCompetition = (nom, aVenir) => aVenir.filter((m) => m.competition === nom);
+// Un club de la liste ou une compétition suivie joue-t-il ce jour-là (« 2026-10-26 ») ? La réponse de sa page change alors avec la soirée
+// (« Oui », « depuis 20:45 », « C’est joué ») : les passages du soir la refont, même sans bar (construire.mjs).
+export const unSuiviJoue = (matchs, jour) => matchs.some((m) => jourDeParis(m.debut) === jour
+  && (m.competition in TEXTES_SUIVRE.competitions || [m.domicile, m.exterieur].some(({ cle }) => cle in TEXTES_SUIVRE.clubs)));
 // La page d’un club, ou d’une compétition, montre-t-elle au moins un vrai bar ? Son titre et les liens vers elle ne
 // disent « où » qu’alors.
 export const clubAvecBars = (cle, aVenir) => barsDe(matchsDuClub(cle, aVenir)).length > 0;
@@ -162,12 +169,23 @@ export const fabriquerLesPagesSuivies = ({ donnees, contenu, cadre, avecPresse =
   // (scene.mjs, resteSurCarton : c’est lui qui vole jusqu’à la page du match) ; une compétition, le même, sur
   // le coin de l’affiche au milieu de sa table (disque.mjs, etalDeLaCompetition ; surLaTable).
   const leReste = (m, classe) => (tableauPossible(m, { maintenant }) ? resteSurCarton(m, { classe }) : '');
-  const leProchain = (m, ou, { surLaTable = false } = {}) => {
+  // « Le PSG joue ce soir ? Rien au programme. » (question-du-soir.mjs), en tête de ces mots : le match qui la suit finit la phrase. Sa
+  // réponse n’est vraie qu’aujourd’hui : elle reste hors de l’extrait d’un moteur. Courte (un club), elle tient sur la ligne de la question ;
+  // plus longue, elle va dessous, toujours : une coupe qui dépendrait de la largeur des lettres ferait bouger la page quand la police arrive.
+  // « Le prochain : » la suit s’il reste de la place ; sinon il se dit sans se dessiner, comme avant : le jour du match, dessous, suffit.
+  const laQuestion = ({ question, reponse, suite }) => {
+    const tient = (...mots) => mots.join(' ').length <= SIGNES_PAR_LIGNE;
+    const dessous = !tient(question, reponse);
+    const reste = [reponse && `<span class="prochain__reponse"${SANS_EXTRAIT}>${e(reponse)}</span>`,
+      suite && `<span class="${dessous && tient(reponse, suite) ? 'prochain__suite' : 'visuellement-cache'}">${e(suite)}</span>`].filter(Boolean).join(' ');
+    return `<span class="prochain__question">${e(question)}${reste && ` ${dessous ? `<span class="prochain__dessous">${reste}</span>` : reste}`}</span> `;
+  };
+  const leProchain = (m, ou, { surLaTable = false, question = null } = {}) => {
     const nom = `${e(m.domicile.court)} – ${e(m.exterieur.court)}`;
     const classe = `prochain__nom${nomCourt(m).length > 24 ? ' prochain__nom--long' : ''}`;
     const compte = surLaTable ? '' : leReste(m, 'prochain__reste');
     return `<div class="prochain">
-<p class="regarder-quand">${commence(m) ? '' : `<span class="visuellement-cache">${e(t.leProchain)} </span>`}${avecPage.has(m.slug) ? `<a class="${classe}" href="${cheminDuMatch(m)}">${nom}</a>` : `<span class="${classe}">${nom}</span>`} <time class="prochain__jour" datetime="${debutDe(m)}">${e(commence(m) ? depuis(m) : capitale(quandCourt(m)))}</time>${ou ? ` <span class="prochain__ou">${e(ou)}</span>` : ''}</p>
+<p class="regarder-quand">${question ? laQuestion(question) : commence(m) ? '' : `<span class="visuellement-cache">${e(t.leProchain)} </span>`}${avecPage.has(m.slug) ? `<a class="${classe}" href="${cheminDuMatch(m)}">${nom}</a>` : `<span class="${classe}">${nom}</span>`} <time class="prochain__jour" datetime="${debutDe(m)}">${e(commence(m) ? depuis(m) : capitale(quandCourt(m)))}</time>${ou ? ` <span class="prochain__ou">${e(ou)}</span>` : ''}</p>
 ${compte ? `${compte}\n` : ''}</div>`;
   };
   // Ce que Baromatch sait de ce match aujourd’hui, à côté du bouton : combien de bars l’annoncent, ou qu’aucun ne l’annonce.
@@ -178,10 +196,10 @@ ${compte ? `${compte}\n` : ''}</div>`;
   const etatDeLAppli = `<p class="scene__etat">${texteSelonLEtat(ETAT_DE_L_APPLI, lireLEtatDeLAppli(marque), 'page').replace(/<\/p>$/, '')}</p>`;
   // « Envoyer sur WhatsApp » : le match et la page, à un ami. Un lien, rien à charger.
   const surWhatsApp = (m, chemin) => `<a class="scene__envoyer partage__whatsapp" href="${e(`https://wa.me/?text=${encodeURIComponent(insecables(remplir(t.message, { match: nomCourt(m), quand: quandCourt(m), adresse: adresseDe(chemin) })))}`)}" rel="noopener">${e(TEXTES_DU_PARTAGE.bouton.whatsapp)}</a>`;
-  // Les mots sous l’objet, les mêmes pour un club et une compétition : le prochain match, le fait, ce qu’est l’appli, le bouton,
-  // WhatsApp, l’état de l’appli. Sans match : la page le dit.
-  const lesMots = (prochain, ou, chemin, options) => motsDeLaScene({
-    avant: prochain ? `${leProchain(prochain, ou, options)}\n${leFait(prochain)}` : `<p class="scene__fait">${e(t.chapeauSansMatch)}</p>`,
+  // Les mots sous l’objet, les mêmes pour un club et une compétition : la question du soir et le prochain match, le fait, ce qu’est l’appli,
+  // le bouton, WhatsApp, l’état de l’appli. Sans match : la page le dit.
+  const lesMots = (prochain, ou, chemin, options = {}) => motsDeLaScene({
+    avant: prochain ? `${leProchain(prochain, ou, options)}\n${leFait(prochain)}` : `<p class="scene__fait">${options.question ? laQuestion(options.question) : ''}${e(t.chapeauSansMatch)}</p>`,
     phrase: textes.match.quoi, bouton: ouverte ? '' : textes.match.prevenir, cible: '#attente',
     apres: `${prochain ? `${surWhatsApp(prochain, chemin)}\n` : ''}${etatDeLAppli}`,
   });
@@ -324,6 +342,9 @@ ${soirees.map((s) => carte(s, de)).join('\n')}
     // du PSG : quand les regarder ». Un nom très long prend la forme courte, puis le nom seul.
     const prochain = prochainDe(joues);
     const enScene = prochain ?? joues[0];
+    // Seulement un club de la liste, dont l’appli suit le championnat et toutes les coupes. Un autre joue souvent des coupes qu’elle ne suit
+    // pas (la Coupe de la Ligue anglaise) : sa page garde sa première ligne d’avant.
+    const question = club.suivi ? questionDuSoir({ matchs: matchsDuClub(cle, donnees.matchs), prochain, maintenant, sujet: { club: sujetDe(club.de) }, t }) : null;
     const titrePage = (soirees.length ? [...(aParis ? [t.titreBarParis, t.titreParis] : [t.titre]), t.titreCourt] : [...(prochain ? [t.titreProchain, t.titreProchainCourt] : [t.titreSansBar]), t.titreCourtSansBar])
       .map((modele) => titreDe(remplir(modele, { de: club.de, nom: court }))).concat(titreDe(court))
       .find((x) => x.length <= TITRE_MAX) ?? `${court.slice(0, TITRE_MAX - 1).trimEnd()}…`;
@@ -372,7 +393,7 @@ ${soirees.map((s) => carte(s, de)).join('\n')}
       corps: `${scene({
         classe: 'club', lum: lumiereDuClub(dessine), dedans: `${titreJustifie(affiche)}
 ${pileDuClub(dessine, { maintenant })}
-${lesMots(enScene, enScene && remplir(t.lieu, { lieu: capitale(lieuDe(enScene)), competition: enScene.competition }), chemin)}`,
+${lesMots(enScene, enScene && remplir(t.lieu, { lieu: capitale(lieuDe(enScene)), competition: enScene.competition }), chemin, { question })}`,
       })}
 ${feuille({
         fil: fil(etapes),
@@ -415,6 +436,7 @@ ${feuille({
         : remplir(t.descriptionCompetitionSansMatch, { nom: competition.nom });
     // Tous les matchs ont commencé : la scène montre celui qui se joue.
     const enScene = prochain ?? joues[0];
+    const question = questionDuSoir({ matchs: matchsDeLaCompetition(nom, donnees.matchs), prochain, maintenant, sujet: { competition: nom }, t });
     // Les clubs de cette compétition qui ont leur page (clubs.mjs), dans l’ordre de leur nom, chacun vers la sienne, avec
     // son disque (21 décembre 2026), celui de ses matchs (son insigne, insigne.mjs ; aucun pour un club inconnu).
     const dansLesMatchs = new Map(matchs.flatMap((m) => [m.domicile, m.exterieur]).map((club) => [club.cle, club]));
@@ -447,7 +469,7 @@ ${lesClubs.map((c) => `<li><a href="${cheminDuClub(c.cle)}">${insigne(dansLesMat
       corps: `${scene({
         classe: 'competition', lum: enScene ? lumiereDuMatch(enScene) : '', dedans: `${titreJustifie(affiche)}
 ${enScene ? etalDeLaCompetition(joues, enScene, { titre: remplir(t.titreClubs, { nom: competition.nom }), adresse: (c) => (clubsAvecPage.has(c.cle) ? cheminDuClub(c.cle) : null), reste: leReste(enScene, 'etal__reste') }) : cartonDeLaCompetition(nom, { maintenant })}
-${lesMots(enScene, '', chemin, { surLaTable: true })}`,
+${lesMots(enScene, '', chemin, { surLaTable: true, question })}`,
       })}
 ${feuille({
         fil: fil(etapes),

@@ -21,7 +21,7 @@ export const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img
 // La politique d’une page générée selon la mesure d’audience de marque.json (mesure.mjs) : CSP, et l’adresse du compte
 // GoatCounter dans connect-src quand elle est active.
 export const politiqueDesPages = (mesure) => politiqueAvecLaMesure(CSP, mesure);
-// L’image générale du site (img/og-image.jpg, dessinée dans generateur/images/affiches/accueil.html) : ce qu’elle montre.
+// L’image générale du site (img/og-image-2026-12-23.jpg, dessinée dans generateur/images/affiches/accueil.html) : ce qu’elle montre.
 export const IMAGE_ALT = 'Une table de bois sous une lampe : « Ton match passe où ce soir ? Ici. », et un grand sous-bock de carton imprimé « Ton match. Ton bar. Ce soir. »';
 
 // ---------- Tête, en-tête, pied ----------

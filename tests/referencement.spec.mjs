@@ -12,7 +12,7 @@
 //   match passé comme le robot le supprime ; robots.txt n’en ferme aucune ;
 // - les liens qui relient l’accueil, « Ce soir », les pages des matchs et « Pour les bars », avec un texte qui dit où l’on va ;
 // - ce que promettent un titre et un h1, le jour où un bar est publié mais n’annonce rien, et ce qu’un robot lit dans un h1 ;
-// - des pages de clubs et de compétitions qui ne se ressemblent pas trop, sur les vrais matchs de décembre.
+// - des pages ouvertes qui ne se ressemblent pas trop, deux à deux, sur les vrais matchs de décembre et dans une semaine creuse.
 import { test, expect } from '@playwright/test';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -420,7 +420,7 @@ test.describe('un bar publié qui n’annonce rien ne fait rien promettre', () =
       const p = site.pages.find((x) => x.chemin === chemin);
       const h1 = decoder(p.contenu.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)[1].replace(/<[^>]+>/g, '')).replace(/[\s\u00a0]+/g, ' ').trim();
       expect(h1, chemin).not.toBe('');
-      return { ...p, h1, promet: [PROMET.test(p.titre), PROMET.test(h1)] };
+      return { ...p, titre: normaliser(p.titre), h1, promet: [PROMET.test(p.titre), PROMET.test(h1)] };
     };
   };
   const OUI = [true, true];
@@ -430,13 +430,13 @@ test.describe('un bar publié qui n’annonce rien ne fait rien promettre', () =
     const tousLesBars = contenuDuScenario().publies;
     const sansBarCeSoir = (await lire('2026-10-23T08:00:00Z', ['b-zinc']))('/ce-soir/');
     expect(sansBarCeSoir.indexable).toBe(true);
-    expect([sansBarCeSoir.titre, sansBarCeSoir.h1]).toEqual(['Matchs de foot ce soir, vendredi 23 octobre — Baromatch', 'Le match de ce soir']);
+    expect([sansBarCeSoir.titre, sansBarCeSoir.h1]).toEqual(['Quel match de foot ce soir ? Le programme et les heures', 'Le match de ce soir']);
     expect(sansBarCeSoir.promet).toEqual(NON);
     const avecUnBar = (await lire('2026-10-23T08:00:00Z', tousLesBars))('/ce-soir/');
-    expect([avecUnBar.titre, avecUnBar.h1]).toEqual(['Où regarder le match ce soir à Lyon, vendredi 23 octobre', 'Où regarder le match ce soir']);
-    // Aucun match ce soir-là, des bars publiés : le titre nomme la page, le h1 dit qu’il n’y en a pas.
+    expect([avecUnBar.titre, avecUnBar.h1]).toEqual(['Où regarder le match ce soir — Baromatch', 'Où regarder le match ce soir']);
+    // Aucun match ce soir-là, des bars publiés : le titre dit ce que la page donne chaque soir, le h1 dit qu’il n’y en a pas ce soir.
     const sansMatch = (await lire('2026-11-02T18:00:00Z', tousLesBars))('/ce-soir/');
-    expect([sansMatch.titre, sansMatch.h1]).toEqual(['Matchs de foot ce soir, lundi 2 novembre — Baromatch', 'Pas de match ce soir.']);
+    expect([sansMatch.titre, sansMatch.h1]).toEqual(['Quel match de foot ce soir ? Le programme et les heures', 'Rien au programme ce soir.']);
   });
 
   test('la semaine : « et où les voir » seulement si un vrai bar diffuse un match des sept jours', async () => {
@@ -444,7 +444,7 @@ test.describe('un bar publié qui n’annonce rien ne fait rien promettre', () =
     expect([pleine.titre, pleine.h1]).toEqual(['Les matchs de foot de la semaine et où les voir — Baromatch', 'Les matchs de la semaine et où les voir']);
     const muette = (await lire('2026-11-02T08:00:00Z', ['b-zinc']))('/matchs/');
     expect(muette.indexable).toBe(true);
-    expect([muette.titre, muette.h1]).toEqual(['Les matchs de la semaine — Baromatch', 'Les matchs de la semaine']);
+    expect([muette.titre, muette.h1]).toEqual(['Matchs de foot ce week-end et cette semaine : les heures', 'Les matchs de la semaine']);
     expect(muette.promet).toEqual(NON);
     expect(muette.description).not.toMatch(/les bars qui/);
   });
@@ -465,20 +465,39 @@ test.describe('un bar publié qui n’annonce rien ne fait rien promettre', () =
 test.describe('les clubs et les compétitions, sur les vrais matchs du 21 décembre 2026', () => {
   const lire = (maintenant) => construireEnMemoire({ source: `scenario:${path.join(racine, 'tests', 'donnees', 'decembre.json')}`, maintenant: Date.parse(maintenant), racine, contenu: chargerLeContenu(racine) });
 
-  test('deux pages que Google peut ouvrir ne partagent pas plus de 60 % de leurs suites de cinq mots', async () => {
-    const site = await lire('2026-12-21T20:30:00Z');
-    const pages = site.pages.filter((p) => ['club', 'competition'].includes(p.type) && p.indexable);
-    expect(pages.map((p) => p.cle)).toEqual(expect.arrayContaining(['psg', 'om', 'ol', 'lille', 'lens', 'monaco', 'nice', 'rennes', 'ligue-1']));
+  // Toutes les pages ouvertes d’un passage, deux à deux : les clubs, les compétitions, l’agenda, et « Ce soir » et la semaine, ouvertes depuis
+  // le 23 décembre 2026, qui montrent les mêmes jours. Rend la part de ce que deux pages ont en commun, la plus grande d’abord.
+  const enCommun = (site) => {
     const suites = (p) => {
       const mots = texteVisible(`<body>${p.contenu.split('<main')[1].split('</main>')[0]}`).toLowerCase().split(/\s+/);
       return new Set(mots.slice(0, -4).map((_, i) => mots.slice(i, i + 5).join(' ')));
     };
-    const toutes = pages.map((p) => [p.cle, suites(p)]);
-    for (const [i, [a, A]] of toutes.entries()) {
-      for (const [b, B] of toutes.slice(i + 1)) {
-        const communes = [...A].filter((s) => B.has(s)).length;
-        expect(communes / (A.size + B.size - communes), `${a} et ${b}`).toBeLessThan(0.6);
-      }
+    const toutes = site.pages.filter((p) => p.indexable).map((p) => [p.chemin, suites(p)]);
+    return toutes.flatMap(([a, A], i) => toutes.slice(i + 1).map(([b, B]) => {
+      const communes = [...A].filter((s) => B.has(s)).length;
+      return { paire: `${a} et ${b}`, part: communes / (A.size + B.size - communes) };
+    })).sort((x, y) => y.part - x.part);
+  };
+
+  test('deux pages que Google peut ouvrir ne partagent pas plus de 60 % de leurs suites de cinq mots', async () => {
+    const site = await lire('2026-12-21T20:30:00Z');
+    expect(site.pages.filter((p) => p.indexable).map((p) => p.chemin)).toEqual(expect.arrayContaining([
+      '/ce-soir/', '/matchs/', '/agenda/', '/matchs/competition/ligue-1/',
+      ...['psg', 'om', 'ol', 'lille', 'lens', 'monaco', 'nice', 'rennes'].map((cle) => `/matchs/club/${cle}/`),
+    ]));
+    expect(enCommun(site).filter(({ part }) => part >= 0.6)).toEqual([]);
+  });
+
+  // « Ce soir » et la semaine n’ont jamais autant en commun que dans une semaine creuse : trois matchs, tous après la trêve.
+  test('… ni dans une semaine creuse, où « Ce soir » et « La semaine » montrent les mêmes matchs', async () => {
+    const modele = JSON.parse(readFileSync(SCENARIO, 'utf8'));
+    const debuts = ['2026-11-20T20:00:00.000Z', '2026-11-21T16:00:00.000Z', '2026-11-22T19:45:00.000Z'];
+    const brut = { ...modele, matchNights: [], matches: debuts.map((startAt, i) => ({ ...modele.matches[i], id: `m-treve-${i}`, league: 'Ligue 1', startAt })) };
+    for (const instant of ['2026-11-10T18:00:00Z', '2026-11-14T18:00:00Z', '2026-11-20T18:00:00Z']) {
+      const site = await construireEnMemoire({ brut: structuredClone(brut), maintenant: Date.parse(instant), racine, contenu: chargerLeContenu(racine) });
+      const parts = enCommun(site);
+      expect(parts.map(({ paire }) => paire), instant).toContain('/matchs/ et /ce-soir/');
+      expect(parts.filter(({ part }) => part >= 0.6), instant).toEqual([]);
     }
   });
 

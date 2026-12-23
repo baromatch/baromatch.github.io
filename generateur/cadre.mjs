@@ -2,7 +2,8 @@
 // page. Les pages du générateur le reçoivent de page() (gabarits.mjs) ; les pages écrites à la main, entre leurs repères
 // (<!-- entete:debut --> … <!-- entete:fin -->, <!-- pied:debut --> … <!-- pied:fin -->), que « npm run cadre » (ce
 // fichier, lancé seul) réécrit. tests/cadre.spec.mjs refuse une page dont l’en-tête ou le pied diffère de cette source.
-// Les mots : contenu/cadre.json ; le logo et le verre du pied : contenu/logo.svg et contenu/verre.svg ; les clubs, les
+// Les mots : contenu/cadre.json ; le logo : contenu/logo.svg (le nom, où le « m » est quelqu’un), contenu/tuile.svg (le dessin dans sa
+// tuile, qui signe un badge et une story) et contenu/tampon.svg (le même, à une encre, sur le papier) ; les clubs, les
 // compétitions et les villes du pied : les listes du générateur (suivre.json, clubs.json, villes.json), celles dont les
 // pages existent toujours, chaque club avec son insigne de l’appli (insigne.mjs) ; l’état de l’appli : marque.json.
 // L’en-tête : le logo, quatre entrées (« Ce soir » et « La semaine » en paire, « Pour les bars », « À propos »), sans
@@ -33,7 +34,7 @@ export const insigneDuPied = (club) => insigne(club, { taille: TAILLE_DES_INSIGN
   .replace(/ id="([^"]+)"/g, ' id="pied-$1"')
   .replace(/url\(#([^)]+)\)/g, 'url(#pied-$1)');
 
-// Ce que le cadre lit, une fois : ses mots, ses deux dessins, et les listes du pied. Le cadre est celui du générateur
+// Ce que le cadre lit, une fois : ses mots, les dessins du logo, et les listes du pied. Le cadre est celui du générateur
 // (ses fichiers de contenu), quel que soit le site qu’il écrit.
 export const lireLeCadre = () => {
   const suivre = lireJson('suivre.json');
@@ -41,7 +42,7 @@ export const lireLeCadre = () => {
   return {
     textes: lireJson('cadre.json'),
     logo: lire('logo.svg').trim(),
-    verre: lire('verre.svg').trim(),
+    tuile: lire('tuile.svg').trim(),
     clubs: sansNotes(suivre.clubs).map(([cle]) => ({ cle, nom: noms[cle]?.court ?? cle })),
     competitions: sansNotes(suivre.competitions).map(([nom, c]) => ({ cle: c.cle, nom })),
     villes: sansNotes(lireJson('villes.json')).map(([cle, v]) => ({ cle, nom: v.nom })),

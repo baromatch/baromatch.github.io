@@ -88,8 +88,8 @@
 .boutique-texte { max-width: 38rem; margin: 20px 0 30px; font-size: 1.125rem; line-height: 1.42; text-wrap: pretty; }
 
 /* Les maquettes : un <use> par pièce ; ses couleurs sont des jetons, choisis par la classe du dessin. */
-.maquette { --tissu: #161823; --dedans: #CDB895; --encre-m: #F4ECDD; --verre-m: #EFE6D5; --fil: #F4ECDD; --lueur: #434E78; --clair: 0.6; --sombre: 0.5; display: block; width: 100%; height: auto; overflow: visible; }
-.maquette--creme { --tissu: #E8DCCB; --dedans: #CDB899; --encre-m: #14151F; --verre-m: #14151F; --fil: #FFFDF8; --lueur: #FFFDF8; --clair: 0.5; --sombre: 0.24; }
+.maquette { --tissu: #161823; --dedans: #CDB895; --encre-m: #F4ECDD; --marque-m: #EFE6D5; --fil: #F4ECDD; --lueur: #434E78; --clair: 0.6; --sombre: 0.5; display: block; width: 100%; height: auto; overflow: visible; }
+.maquette--creme { --tissu: #E8DCCB; --dedans: #CDB899; --encre-m: #14151F; --marque-m: #14151F; --fil: #FFFDF8; --lueur: #FFFDF8; --clair: 0.5; --sombre: 0.24; }
 .maquette--naturel { --tissu: #E2D3B6; --dedans: #C9B491; --encre-m: #14151F; --fil: #FFFAEE; --lueur: #FFFAEE; --clair: 0.5; --sombre: 0.24; }
 .m-fibre { mix-blend-mode: soft-light; }
 /* La lampe, en haut à gauche : elle éclaire l’étoffe, un bord sur deux et un flanc de chaque pli ; l’autre est à l’ombre. */

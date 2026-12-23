@@ -92,7 +92,7 @@ const pageDe = (site) => {
 const dessin = async (options) => {
   const site = await enMemoire(options);
   const p = pageDe(site);
-  return { site, p, svg: p.story ? svgDeLaStory(p.story, { verre: site.cadre.verre }) : null };
+  return { site, p, svg: p.story ? svgDeLaStory(p.story, { tuile: site.cadre.tuile }) : null };
 };
 // Les textes du dessin, un par balise <text> : sa place, sa taille, sa couleur, sa police, son contenu.
 const textesDe = (svg) => [...svg.matchAll(/<text x="([\d.]+)" y="([\d.]+)"([^>]*)>([^<]*)<\/text>/g)].map((m) => ({
@@ -240,9 +240,9 @@ test('1080 × 1920 : la nuit, la police du site seule, des couleurs de la marque
   // ambré montait du bas ; une image qu’un bar publie sous son nom ne porte pas l’action d’un visiteur).
   const couleurs = new Set([...svg.matchAll(/(?:fill|stroke|stop-color)="(#[0-9A-Fa-f]{3,8})"/g)].map((m) => m[1].toUpperCase()));
   const permises = new Set(['#0A0B10', '#F7F7F9', '#FFFFFF']);
-  // (Le verre de la marque, lui, garde son ambre : c’est le logo.)
-  // Le verre de la marque (cadre.verre) garde les siennes.
-  for (const m of site.cadre.verre.matchAll(/(?:fill|stroke|stop-color)="(#[0-9A-Fa-f]{3,8})"/g)) permises.add(m[1].toUpperCase());
+  // (Le logo dans sa tuile, lui, garde son ambre.)
+  // Le logo dans sa tuile (cadre.tuile) garde les siennes.
+  for (const m of site.cadre.tuile.matchAll(/(?:fill|stroke|stop-color)="(#[0-9A-Fa-f]{3,8})"/g)) permises.add(m[1].toUpperCase());
   // Les insignes des clubs ont leurs couleurs (leur dessin) ; le reste du dessin n’a que celles de la marque.
   const horsInsignes = svg.slice(0, svg.indexOf('<g class="story-insignes"')) + svg.slice(svg.search(/<svg x="[\d.]+" y="[\d.]+" width="44"/));
   const propres = new Set([...horsInsignes.matchAll(/(?:fill|stroke|stop-color)="(#[0-9A-Fa-f]{3,8})"/g)].map((m) => m[1].toUpperCase()));

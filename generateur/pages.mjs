@@ -26,7 +26,7 @@ import { arrondissementsDe, lienVersLArrondissement, pagesDesArrondissements, pl
 import { clubsDesPages } from './clubs.mjs';
 import { quandOuTableau, sousBockDuTableau, tableauPossible } from './tableau.mjs';
 import { TEXTES_SUIVRE, cheminDeLaCompetition, clubAvecBars, competitionAvecBars, lienDeLaCompetition, lienDuClub, sectionDesPagesSuivies } from './suivre.mjs';
-import { chapitre, etatDuMatch, feuille, motsDeLaScene, rangDuMatch, scene, titreEnLignes } from './scene.mjs';
+import { chapitre, etatDuMatch, feuille, motsDeLaScene, rangDuMatch, SANS_EXTRAIT, scene, titreEnLignes } from './scene.mjs';
 import { afficheDuJour, depuisSonDebut, enChapitre, enPli, FEUILLE_DE_LA_SEMAINE, FEUILLE_DES_PILES, joursSansMatch, lignesDuJour, nappeDeLAffiche, parClubEtCompetition, parJour, piles, PLANCHE_DES_TOURS, plis, premierDuGrandJour, titreDuJour, versWhatsApp } from './semaine.mjs';
 import { corpsDeLaVille, corpsDesVilles, FEUILLES_DE_PARIS, FEUILLES_D_UNE_AUTRE_VILLE } from './villes.mjs';
 
@@ -43,10 +43,17 @@ export const SEUILS = {
   barsParVilleSansGuide: 3,
   // Une page de bar : noindex après 60 jours sans soirée annoncée.
   joursSansSoireePourUnBar: 60,
-  // La semaine (/matchs/) : indexable dès qu’il existe un vrai bar publié actif, même sans soirée cette semaine (pour
-  // ne pas entrer et sortir de l’index d’une semaine à l’autre).
+  // La semaine (/matchs/) et « Ce soir » (/ce-soir/) : indexables dès qu’il existe un vrai bar publié actif, même sans soirée cette
+  // semaine ; et, depuis le 23 décembre 2026, sans aucun bar, dès qu’elles ont 3 matchs à montrer (le seuil de l’affiche de la semaine,
+  // affiche.mjs) : elles répondent à « quel match ce soir, à quelle heure ? » avec de vrais matchs, et ne promettent aucun bar.
   barsPourLaSemaine: 1,
+  matchsPourLaSemaine: 3,
 };
+// Ces deux pages sont-elles dans l’index ? Leurs matchs sont ceux qui ont une page : en cours ou à venir dans les 14 jours, ni reportés ni
+// annulés. Quatorze jours, pas sept : elles n’entrent ni ne sortent de l’index d’un soir à l’autre. Un soir sans match, une trêve
+// internationale (douze jours d’un week-end de match à l’autre) les gardent ouvertes ; la trêve d’été les ferme.
+export const programmeIndexable = ({ bars, matchs, maintenant }) => bars.length >= SEUILS.barsPourLaSemaine
+  || matchs.filter((m) => !m.statut && m.debut + DUREE_MATCH_MS > maintenant && m.debut <= maintenant + FENETRE_MS).length >= SEUILS.matchsPourLaSemaine;
 
 const remplir = (texte, valeurs) => texte.replace(/\{(\w+)\}/g, (_, cle) => valeurs[cle] ?? '');
 
@@ -278,7 +285,7 @@ export const fabriquerLesPages = ({
     const jours = Array.from({ length: SEMAINE_JOURS }, (_, i) => new Date(midi + i * JOUR_MS).toISOString().slice(0, 10));
     const semaine = parJour(donnees.matchs.filter(enCoursOuAVenir), jours);
     const dansLaSemaine = semaine.flatMap((j) => j.matchs);
-    const indexable = donnees.bars.length >= SEUILS.barsPourLaSemaine;
+    const indexable = programmeIndexable(donnees);
     // Chaque liste est sous le titre de son jour : la ligne ne donne que l’heure. Un match reporté ou annulé dit son statut à la
     // place de ses bars ; la ligne entière mène à la page du match, qui a ses bars : ici, leur compte seulement.
     // Un match commencé le dit, comme sur « Ce soir ».
@@ -296,23 +303,15 @@ export const fabriquerLesPages = ({
     const moment = heureDuJour(maintenant) >= 17 ? 'soir' : 'jour';
     const rienDuJour = fini ? t.finiSuite : moment === 'soir' ? t.rienCeSoir : t.rienAujourdhui;
     const autres = suivants.filter((j) => j.matchs.length);
-    const dernierJour = jourEnLettres(Date.parse(`${jours.at(-1)}T12:00:00Z`));
     // Les matchs qui ont déjà leur page, après ces sept jours (la fenêtre des pages est de 14 jours) : la semaine d’après,
     // une ligne chacun, pour qu’aucune page de match ne reste sans lien depuis la semaine.
     const ensuite = parJour(donnees.matchs.filter((m) => enCoursOuAVenir(m) && aUnePage(m) && jourDeParis(m.debut) > jours.at(-1)));
     const etapes = [accueil, { nom: textes.fil.matchs, chemin }];
     // « et où les voir », dans le titre et le h1, seulement quand un vrai bar diffuse un match de ces sept jours.
     const ouLesVoir = dansLaSemaine.some((m) => !m.statut && m.soirees.length > 0);
-    const titrePage = ouLesVoir ? t.titrePage : `${textes.premiersBars.semaine} — Baromatch`;
-    const desc = sansAucunBar ? description(`${dansLaSemaine.length
-      ? `${capitale(accorder(dansLaSemaine.length, 'match', 'matchs'))} d’ici ${dernierJour}, à l’heure de Paris.`
-      : `Aucun match annoncé d’ici ${dernierJour}.`} ${textes.premiersBars.seul}`) : !ouLesVoir ? description(
-      dansLaSemaine.length ? `${capitale(accorder(dansLaSemaine.length, 'match', 'matchs'))} d’ici ${dernierJour}, à l’heure de Paris. ${t.desQuUnBar}`
-        : `Aucun match annoncé d’ici ${dernierJour}. ${t.desQuIlsArrivent}`,
-    ) : description(
-      `${dansLaSemaine.length ? accorder(dansLaSemaine.length, 'match', 'matchs') : 'Aucun match'} d’ici ${dernierJour}, à l’heure de Paris : la compétition et les bars qui diffusent chaque match sur Baromatch.`,
-      `${dansLaSemaine.length ? accorder(dansLaSemaine.length, 'match', 'matchs') : 'Aucun match'} cette semaine, à l’heure de Paris, et les bars qui les diffusent sur Baromatch.`,
-    );
+    // Le titre et la description, tels que Google les garde des jours après les avoir lus : ni date, ni heure, ni nombre de matchs (la page
+    // les dit, l’affiche d’un lien envoyé aussi).
+    const [titrePage, desc] = ouLesVoir ? [t.titrePage, t.descriptionAuBar] : [t.titreSansBar, t.description];
     const ancre = (jour) => (jour === aujourdhui ? 'titre-ce-soir' : `jour-${jour}`);
     // Un jour : son titre, l’affiche de son premier match si c’est un grand jour, puis ses lignes.
     const jourDuProgramme = ({ jour, matchs }, { classe = '', titre: sonTitre = titreDuJour(jour, { id: ancre(jour) }), suite = '' } = {}) => {
@@ -335,7 +334,7 @@ ${premier ? `${afficheDuJour(premier, { jours: jours.indexOf(jour), adresse: aUn
     const aujourdhuiSurLaFeuille = jourDuProgramme(ceSoir, {
       classe: ` regarder-ce-soir${ceSoir.matchs.length ? '' : ' date--vide'}`,
       titre: fini ? `<h2 class="date__h date__h--mots" id="titre-ce-soir">${e(t.fini)}</h2>` : titreDuJour(aujourdhui, { id: 'titre-ce-soir', avant: t.avantLeJour[moment] }),
-      suite: `${ceSoir.matchs.length ? '' : `<p>${e(rienDuJour)}</p>`}${ceSoir.matchs.length || !sansAucunBar ? `
+      suite: `${ceSoir.matchs.length ? '' : `<p><span${SANS_EXTRAIT}>${e(rienDuJour)}</span></p>`}${ceSoir.matchs.length || !sansAucunBar ? `
 <p class="regarder-suite"><a href="/ce-soir/">${e(lienCeSoir)}</a></p>` : ''}`,
     });
     const corps = `${scene({
@@ -347,7 +346,7 @@ ${motsDeLaScene({ phrase: textes.match.quoi, bouton: marque.appli?.ouverte ? '' 
     })}
 ${feuille({
       fil: fil(etapes),
-      pages: [`<p class="semaine__compte">${e(remplir(t.tete, { matchs: capitale(dansLaSemaine.length ? accorder(dansLaSemaine.length, 'match', 'matchs') : 'aucun match') }))}</p>
+      pages: [`<p class="semaine__compte">${e(remplir(t.tete, { matchs: capitale(dansLaSemaine.length ? accorder(dansLaSemaine.length, 'match', 'matchs') : 'aucun match annoncé') }))}</p>
 ${aujourdhuiSurLaFeuille}
 ${autres.length ? lesJours() : `<p class="chap__intro">${e(t.rienCetteSemaine)}</p>`}
 ${enChapitre(sansAucunBar ? enAttenteDesBars(marque, textes, { guide: true, bars: donnees.bars }) : appelSurPlace(marque, textes, { bars: donnees.bars, niveau: 2 }))}

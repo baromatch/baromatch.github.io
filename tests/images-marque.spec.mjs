@@ -1,7 +1,8 @@
 // Les images de la marque que le site publie : les logos de la page presse (SVG copiés tels quels des fichiers
 // officiels, PNG rendus par tests/outils/images-marque.mjs), les écrans de l’appli en WebP et l’image de story des
 // bars. Chaque SVG est public et téléchargé : il ne dit rien d’interne (ni commentaire, ni nom de fichier de travail,
-// ni trace d’un logiciel de dessin). L’image de story ne promet rien tant que l’appli n’est pas ouverte au public.
+// ni trace d’un logiciel de dessin). L’image de story ne promet rien tant que l’appli n’est pas ouverte au public. Puis le logo sur les pages,
+// depuis le 23 décembre 2026 : un seul dessin partout, ses couleurs de nuit et de jour, et le verre là où il mesure seulement.
 import { test, expect } from '@playwright/test';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -74,20 +75,84 @@ test.describe('les logos de la page presse', () => {
     }
   });
 
-  test('l’icône de l’appli : un carré de 1024 px, en SVG et en PNG', () => {
+  test('le logo dans sa tuile : un carré de 1024 px, en SVG et en PNG', () => {
     expect(enTetePng(duDepot('presse', 'baromatch-icone.png'))).toMatchObject({ largeur: 1024, hauteur: 1024 });
     expect(proportionsSvg(readFileSync(duDepot('presse', 'baromatch-icone.svg'), 'utf8'))).toBe(1);
   });
 
   // Le logo des données structurées (l’Organization), prêt depuis le 21 décembre 2026 (S-7) : le même dessin que
   // presse/baromatch-icone.svg, rendu par Chromium à 192 px puis en palette de 128 couleurs (Pillow), quelques
-  // kilo-octets au lieu des 579 058 octets du PNG du kit. Google demande un carré d’au moins 112 px.
+  // kilo-octets. Google demande un carré d’au moins 112 px.
   test('le petit logo de l’Organization : un PNG carré de 192 px, sous 16 Ko', () => {
     const fichier = duDepot('img', 'baromatch-icone-192.png');
     const octets = readFileSync(fichier);
     expect(octets.readUInt32BE(0)).toBe(0x89504e47);
     expect([octets.readUInt32BE(16), octets.readUInt32BE(20)]).toEqual([192, 192]);
     expect(statSync(fichier).size).toBeLessThan(16 * 1024);
+  });
+});
+
+// ---------- Le logo sur les pages, depuis le 23 décembre 2026 ----------
+
+const CREME = 'rgb(255, 246, 230)';
+const AMBRE = 'rgb(255, 177, 61)';
+const NUIT = 'rgb(10, 11, 16)';
+const lire = (...morceaux) => readFileSync(duDepot(...morceaux), 'utf8');
+const NOM = [...lire('generateur', 'contenu', 'logo.svg').matchAll(/ d="([^"]+)"/g)].map((m) => m[1]);
+const TOUTES = readdirSync(racine, { recursive: true }).map((f) => f.split(path.sep).join('/')).filter((f) => /\.(?:html|svg)$/.test(f) && !/^(?:node_modules|\.git|tests|apercu)\//.test(f) && !f.includes('/node_modules/'));
+
+test.describe('le logo, un seul dessin partout', () => {
+  test('chaque page a le même nom dans son en-tête, sans identifiant ni dégradé ; aucune n’a gardé l’ancien', () => {
+    expect(NOM).toHaveLength(2);
+    expect(lire('generateur', 'contenu', 'logo.svg')).not.toMatch(/\bid=|<linearGradient|url\(/);
+    const entetes = TOUTES.filter((f) => f.endsWith('.html')).map((f) => [f, lire(f).match(/<a class="entete__logo"[\s\S]*?<\/a>/)?.[0]]).filter(([, logo]) => logo);
+    expect(entetes.length).toBeGreaterThan(500);
+    expect(entetes.filter(([, logo]) => !NOM.every((d) => logo.includes(` d="${d}"`))).map(([f]) => f)).toEqual([]);
+    expect(TOUTES.filter((f) => lire(f).includes('viewBox="0 0 1122 220"'))).toEqual([]);
+    // Imprimé sur le téléphone en carton des testeurs, et tricoté sur l’écharpe de la boutique : le même.
+    for (const page of ['testeurs-android.html', 'boutique.html']) for (const d of NOM) expect(lire(page).split(` d="${d}"`).length - 1, page).toBe(2);
+  });
+
+  // Le verre remplit un bouton et une jauge ; il ne signe plus rien.
+  test('le verre reste où il mesure : le bouton qui envoie la demande d’un bar et « C’est envoyé », nulle part ailleurs', () => {
+    expect(TOUTES.filter((f) => /M68\.3 28\.7/.test(lire(f)) && !lire(f).includes('id="pl-verre"')).sort()).toEqual(['en/for-bars/index.html', 'pour-les-bars.html']);
+  });
+
+  test('la nuit : les lettres crème, le « m » ambre ; le jour : une seule encre ; ses lettres à la hauteur des liens', async ({ page: onglet }) => {
+    const lu = () => onglet.evaluate(() => {
+      const [lettres, moi] = [...document.querySelectorAll('.entete__logo path')];
+      const milieu = (el) => { const r = el.getBoundingClientRect(); return (r.top + r.bottom) / 2; };
+      return { couleurs: [lettres, moi].map((el) => getComputedStyle(el).fill), ecart: milieu(lettres) - milieu(document.querySelector('.entete__attente') ?? document.querySelector('.menu__lien')) };
+    });
+    for (const [largeur, hauteur] of [[390, 844], [1440, 900]]) {
+      await onglet.setViewportSize({ width: largeur, height: hauteur });
+      for (const chemin of ['/', '/a-propos.html', '/confidentialite.html', '/matchs/']) {
+        await onglet.goto(chemin);
+        const { couleurs, ecart } = await lu();
+        expect(couleurs, `${chemin} à ${largeur} px`).toEqual([CREME, AMBRE]);
+        // La tête du « m » monte au-dessus des lettres, et les lettres ne descendent pas pour autant : à la hauteur des liens, comme avant.
+        if (chemin !== '/confidentialite.html') expect(Math.abs(ecart), `${chemin} à ${largeur} px : le milieu des lettres et celui de la ligne`).toBeLessThan(5);
+      }
+    }
+    // Une page de jour, sans la table de nuit : le « m » comme les autres lettres.
+    await onglet.goto('/a-propos.html');
+    await onglet.evaluate(() => document.body.classList.remove('carton'));
+    expect((await lu()).couleurs).toEqual([NUIT, NUIT]);
+  });
+
+  // Un lien envoyé avant le 23 décembre 2026 garde l’adresse de son image : elle montre le nouveau dessin.
+  test('les anciennes adresses des images de partage servent la même image que la nouvelle', () => {
+    for (const [nouvelle, anciennes] of [['og-image-2026-12-23', ['og-image']], ['og-bars-2026-12-23', ['og-bars-2026-10', 'og-bars-2026-12']], ['og-for-bars-2026-12-23', ['og-for-bars-2026-12']]]) {
+      for (const ancienne of anciennes) expect(readFileSync(duDepot('img', `${ancienne}.jpg`)).equals(readFileSync(duDepot('img', `${nouvelle}.jpg`))), ancienne).toBe(true);
+    }
+  });
+
+  test('sur le papier, un tampon à l’encre noire, sans ambre', () => {
+    for (const page of ['matchs/affiche/index.html', 'matchs/affiche/pour-le-patron/index.html']) {
+      const tampons = lire(...page.split('/')).match(/<svg class="affiche-tampon"[\s\S]*?<\/svg>/g);
+      expect(tampons, page).toHaveLength(page.includes('patron') ? 2 : 1);
+      for (const tampon of tampons) expect([...tampon.matchAll(/fill="([^"]+)"/g)].map((m) => m[1])).toEqual(['#0A0B10']);
+    }
   });
 });
 

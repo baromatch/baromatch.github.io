@@ -6,7 +6,7 @@
 # Le générateur (generateur/construire.mjs, Node seul ; seuls le rendu des images de partage et l’encodeur des QR codes
 # s’installent, dans generateur/images) les écrit d’après les listes publiques de l’appli ; cette Action le lance
 # toutes les 3 heures, juste après minuit à Paris (pour que « Ce soir » passe au nouveau jour), chaque heure de 18 h à
-# minuit à Paris (ces passages du soir ne refont les pages qu’un jour où un bar diffuse un match : les autres soirs, ils
+# minuit à Paris (ces passages du soir ne refont les pages qu’un jour où joue un club ou une compétition suivis, ou un bar diffuse un match : les autres, ils
 # s’arrêtent sans rien écrire ni envoyer), à la main (onglet Actions, « Run workflow »), et à chaque envoi sur main qui touche au générateur (dont le cadre de toutes les pages,
 # l’en-tête et le pied de page : generateur/cadre.mjs), à marque.json ou à l’accueil (son bloc des matchs de la semaine).
 # Les pages écrites à la main ne suivent pas marque.json d’elles-mêmes : leur cadre se réécrit par generateur/cadre.mjs,
@@ -110,7 +110,7 @@ jobs:
           if [ "$PROGRAMME" = "17 16,17,19,20 * * *" ]; then option="$option --seulement-un-soir-de-match"; fi
           node generateur/construire.mjs --source=api --images=exiger --changees="$RUNNER_TEMP/changees.txt" $option
 
-      # Un passage du soir, un jour où aucun bar ne diffuse de match, n’a rien refait (« refaites=non ») : rien n’est
+      # Un passage du soir, un jour sans match suivi ni match dans un bar, n’a rien refait (« refaites=non ») : rien n’est
       # enregistré, pas même les pages que la mesure d’audience aurait réécrites (elle ne change qu’avec des pages refaites).
       - name: Enregistrer et envoyer les pages qui ont changé
         id: envoi

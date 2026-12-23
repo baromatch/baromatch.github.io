@@ -250,10 +250,10 @@ export const lignesDeLaCarte = (partage, textes = TEXTES, textesDuSite = {}) => 
   return { sorte: partage.sorte, ...Object.fromEntries(Object.entries(typographier(carte)).filter(([, v]) => v !== '' && v !== undefined)) };
 };
 
-// Le verre de la marque, ses dégradés renommés pour ce fichier, à la place et à la taille voulues (la story : story.mjs).
-export const verreDeLaCarte = (verre, x, y, cote) => verre
-  .replace(/\bpd-/g, 'pg-')
-  .replace('<svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">', `<svg x="${x}" y="${y}" width="${cote}" height="${cote}" viewBox="0 0 200 200">`);
+// Le logo dans sa tuile, ses identifiants renommés pour ce fichier, à la place et à la taille voulues (la story : story.mjs).
+export const tuileDeLaCarte = (tuile, x, y, cote) => tuile
+  .replace(/\btu-/g, 'pg-')
+  .replace('<svg viewBox="0 0 1024 1024" aria-hidden="true" focusable="false">', `<svg x="${x}" y="${y}" width="${cote}" height="${cote}" viewBox="0 0 1024 1024">`);
 
 // ---------- Ce que la page en dit ----------
 

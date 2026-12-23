@@ -11,9 +11,9 @@ ton domaine ou ta voix. Chaque étape dit combien de temps elle prend et si elle
 
 1. **Google Search Console** : relier le domaine et envoyer le plan du site (20 minutes, gratuit).
 2. **Bing Webmaster Tools** : l’importer depuis Google (5 minutes, gratuit).
-3. **Les premiers bars qui acceptent par écrit** : dès le premier bar publié, « Ce soir », la semaine et la page de sa
-   ville (Paris, Lyon, Marseille ou Lille) entrent dans Google ; une page de match y entre dès que 2 bars le
-   diffusent. C’est ce qui fera le plus pour être trouvé.
+3. **Les premiers bars qui acceptent par écrit** : dès le premier bar publié, la page de sa ville (Paris, Lyon, Marseille
+   ou Lille) entre dans Google ; une page de match y entre dès que 2 bars le diffusent. C’est ce qui fera le plus pour
+   être trouvé. (« Ce soir » et la semaine sont ouvertes à Google même sans bar : 8.4.)
 
 ---
 
@@ -167,8 +167,8 @@ C’est la partie 1 de ce document : le domaine, puis le plan du site. L’audit
 (« non mesuré ») : Search Console est le seul endroit où on les verra. Une fois le domaine validé :
 
 1. Menu « Pages » : note combien de pages sont indexées (le plan du site en annonçait 31 le 16 décembre ; ce nombre change avec les matchs).
-2. Cherche dans « Pages » si une adresse qui commence par `/.labo/` est indexée : dis-le à Claude, ce sont des pages de travail
-   qui ne doivent pas être dans Google.
+2. Une adresse qui commence par `/.labo/` dans « Pages » : rien à faire. Ces pages de travail ne sont plus sur le site depuis le
+   23 décembre 2026, Google les oublie tout seul.
 3. Menu « Signaux Web essentiels » : au début, il est normal qu’il dise « pas assez de données » (il compte de vrais visiteurs, et il
    y en a peu) ; rien à faire. En laboratoire, le site mesure 100 de vitesse sur téléphone.
 
@@ -176,11 +176,14 @@ C’est la partie 1 de ce document : le domaine, puis le plan du site. L’audit
 
 C’est ce qui change le plus : sur le moteur de recherche que j’ai essayé (pas Google, une seule fois), aucune des recherches d’un
 fan (« où voir PSG OM dans un bar à Paris », « bar pour voir le match ce soir », « bar foot Paris ») n’a montré Baromatch. Les pages
-qui répondraient le mieux (« match », « Ce soir », ville et arrondissement) n’entrent dans l’index qu’avec un bar publié. Un bar
-publié ouvre « Ce soir », la semaine et sa ville ; deux bars dans un arrondissement ouvrent la page de l’arrondissement ; deux bars qui
+qui répondraient le mieux (« match », ville et arrondissement) n’entrent dans l’index qu’avec un bar publié. Un bar
+publié ouvre sa ville ; deux bars dans un arrondissement ouvrent la page de l’arrondissement ; deux bars qui
 diffusent un match ouvrent la page du match. Chaque bar a besoin de son accord écrit.
 
-### 8.4. Une question sur laquelle je te recommande de ne rien changer
+### 8.4. « Ce soir » et la semaine, ouvertes à Google même sans bar
 
-Ouvrir « Ce soir » à Google sans bar : non. Sans bar, la page ressemble à un programme de télévision ; elle s’ouvrira toute seule
-avec le premier bar publié.
+Depuis le 23 décembre 2026, ces deux pages sont ouvertes à Google dès qu’elles ont des matchs à montrer : elles disent quel match se
+joue et à quelle heure, sans promettre de bar. Elles se ferment seules pendant la trêve d’été.
+
+À faire une fois (2 minutes, gratuit) : Google les a lues fermées jusqu’ici. Dans Search Console, « Inspection de l’URL », colle
+`https://baromatch.fr/ce-soir/`, puis « Demander l’indexation » ; pareil pour `https://baromatch.fr/matchs/`.

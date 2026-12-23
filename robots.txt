@@ -6,7 +6,6 @@ Disallow: /package-lock.json
 Disallow: /playwright.config.mjs
 Disallow: /generateur/
 Disallow: /docs/
-Disallow: /.labo/
 Disallow: /regarder-le-match/etat.json
 
 Sitemap: https://baromatch.fr/sitemap.xml

@@ -1,5 +1,5 @@
 /* Baromatch — les affiches à imprimer : celle de la semaine, celle de chaque bar, la feuille du patron. À l’écran, la feuille blanche,
-   posée sur la table (affiche-table.css) ; imprimée, la feuille seule, encre noire, une touche d’ambre (le verre). Seules les lignes cochées
+   posée sur la table (affiche-table.css) ; imprimée, la feuille seule, à l’encre noire. Seules les lignes cochées
    s’impriment, toutes si rien n’est coché (ou sans :has()). Sans @page size (il bloquerait A4 / A3) : A3 agrandit tout (--echelle). */
 
 /* ---------- Le choix du papier ---------- */
@@ -148,7 +148,7 @@ label.affiche-ligne__texte { cursor: pointer; }
 .affiche-blanc { margin: 0 0 16px; padding: 0; list-style: none; }
 .affiche-blanc li { height: 44px; border-bottom: 1px solid var(--trait-papier); }
 .affiche-prepare { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--encre-douce); font-size: 0.8125rem; line-height: 1.35; }
-.affiche-verre { flex: none; width: 30px; height: 30px; }
+.affiche-tampon { flex: none; width: 30px; height: 30px; }
 /* L’adresse passe à la ligne : la figure ne dépasse jamais la feuille, et n’est jamais plus étroite que le code. */
 .affiche-qr { flex: 0 1 auto; min-width: min-content; max-width: 100%; margin: 0; text-align: center; }
 /* Le QR code garde sa marge blanche (dans son dessin) ; sur l’écran, assez grand pour être scanné sur l’aperçu. */
@@ -243,7 +243,7 @@ label.affiche-ligne__texte { cursor: pointer; }
   .affiche-blanc { margin-bottom: calc(4mm * var(--echelle)); }
   .affiche-blanc li { height: calc(10mm * var(--echelle)); }
   .affiche-prepare { gap: calc(2.5mm * var(--echelle)); font-size: calc(9pt * var(--echelle)); }
-  .affiche-verre { width: calc(8mm * var(--echelle)); height: calc(8mm * var(--echelle)); }
+  .affiche-tampon { width: calc(8mm * var(--echelle)); height: calc(8mm * var(--echelle)); }
   /* 40 mm en A4 avec sa marge blanche de 4 modules : le code lui-même fait plus de 3 cm. */
   .affiche-qr__code { width: calc(40mm * var(--echelle)); height: calc(40mm * var(--echelle)); }
   .affiche-qr__adresse { margin-top: calc(1mm * var(--echelle)); font-size: calc(10pt * var(--echelle)); }
@@ -306,7 +306,7 @@ label.affiche-ligne__texte { cursor: pointer; }
   .affiche-laissee { gap: calc(2 * var(--mm)); max-width: calc(90 * var(--mm)); margin-bottom: calc(3 * var(--mm)); font-size: calc(11 * var(--pt)); }
   .affiche-laissee__trait { min-width: calc(25 * var(--mm)); height: calc(7 * var(--mm)); border-bottom-color: var(--encre); }
   .affiche--patron .affiche-prepare { gap: calc(2.5 * var(--mm)); font-size: calc(8.5 * var(--pt)); }
-  .affiche--patron .affiche-verre { width: calc(6.5 * var(--mm)); height: calc(6.5 * var(--mm)); }
+  .affiche--patron .affiche-tampon { width: calc(6.5 * var(--mm)); height: calc(6.5 * var(--mm)); }
   /* 36 mm marge comprise : le code lui-même (33 modules sur 41) fait près de 3 cm. */
   .affiche--patron .affiche-qr__code { width: calc(36 * var(--mm)); height: calc(36 * var(--mm)); }
   .affiche--patron .affiche-qr__adresse { margin-top: calc(1 * var(--mm)); font-size: calc(9 * var(--pt)); }

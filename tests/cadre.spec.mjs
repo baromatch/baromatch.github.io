@@ -226,7 +226,7 @@ for (const schema of ['dark', 'light']) {
           await onglet.goto(chemin);
           await onglet.evaluate(() => document.fonts.ready);
           const lu = await onglet.evaluate(() => {
-            const mot = document.querySelector('.entete__logo path[fill="#F7F7F9"]');
+            const mot = document.querySelector('.entete__logo path');
             const courant = document.querySelector('.menu__lien[aria-current="page"]');
             return { fond: getComputedStyle(document.body).backgroundColor, mot: getComputedStyle(mot).fill, trait: courant ? getComputedStyle(courant).textDecorationLine : null };
           });

@@ -47,7 +47,7 @@ const VENDREDI = Date.parse('2026-10-23T08:00:00Z');
 const ENREGISTREMENT = Date.parse('2026-10-15T19:44:29Z');
 const ORIGINE = 'https://baromatch.fr';
 const contenu = contenuDuScenario();
-const IMAGE_DU_SITE = `${ORIGINE}/img/og-image.jpg`;
+const IMAGE_DU_SITE = `${ORIGINE}/img/og-image-2026-12-23.jpg`;
 
 // « 9:00 pm » : l’espace insécable du contenu est lue comme une espace.
 const lisible = (p) => ({ ...p, contenu: p.contenu.replace(/\u00a0(?=[ap]m\b)/g, ' ') });

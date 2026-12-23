@@ -28,7 +28,7 @@ const CHOISIR = '/comment-on-choisit-les-bars.html';
 const CAPITAINES = '/capitaines.html';
 const PAGES = [
   { chemin: TESTEURS, h1: 'Deviens testeur Android', action: ['M’inscrire au test', '#inscription'], date: '2026-12-22' },
-  { chemin: GUIDE, h1: 'Comment trouver un bar qui diffuse le match', action: ['Voir les matchs de ce soir', '/ce-soir/'], date: '2026-12-21' },
+  { chemin: GUIDE, h1: 'Comment trouver un bar qui diffuse le match ce soir', action: ['Voir les matchs de ce soir', '/ce-soir/'], date: '2026-12-23' },
   { chemin: CHOISIR, h1: 'Comment on choisit les bars et les matchs', action: ['Proposer mon bar', '/pour-les-bars.html#proposer'], date: '2026-12-22' },
   { chemin: CAPITAINES, h1: 'Capitaine Baromatch : organise les soirs de match de ton club à Paris', action: ['Devenir capitaine', 'mailto:contact@baromatch.fr?subject=Capitaine%20%E2%80%93%20ton%20club'], date: '2026-12-21' },
 ];
@@ -297,6 +297,21 @@ test('testeurs : au téléphone, le titre, la phrase et le bouton sont imprimés
       expect(d.b, `${largeur} px, ${d.s} : en bas`).toBeLessThanOrEqual(lu.ecran.b + 1);
     }
   }
+});
+
+// Qui tape « bar qui diffuse le match ce soir » lit d’abord quoi faire, tout de suite, puis pourquoi. Aucun bar n’est publié : le guide ne
+// promet aucune liste, dit où en est Baromatch, et commence par ce qui marche ce soir, la carte du téléphone et un coup de fil.
+test('guide : il répond d’abord, dans les mots qu’on tape, et ne promet aucun bar', async ({ page }) => {
+  await ouvrir(page, GUIDE, 390, 844);
+  const description = await page.locator('meta[name="description"]').getAttribute('content');
+  for (const [ou, texte] of [['le titre', await page.title()], ['la description', description], ['le h1', await page.locator('h1').textContent()]]) {
+    expect(normaliser(texte), ou).toMatch(/un bar qui diffuse le match ce soir/i);
+    expect(normaliser(texte), ou).not.toMatch(/(?<!\p{L})(?:liste|carte|tous les bars|les meilleurs|nos bars|à Paris)(?!\p{L})/iu);
+  }
+  expect(normaliser(await page.locator('.scene__phrase').textContent())).toBe('Cherche « bar sportif » autour de toi, et appelle. Un écran ne suffit pas.');
+  expect(normaliser(await page.locator('.document__chapeau').textContent())).toContain('Baromatch cherche ses premiers bars à Paris. En attendant, voici comment trouver un bar qui le diffuse ce soir');
+  expect((await page.locator('section[aria-labelledby="chercher"] .lignes strong').allTextContents()).map(normaliser))
+    .toEqual(['Sur la carte de ton téléphone,', 'Sur Baromatch,', 'Auprès des bars eux-mêmes :', 'Autour de toi :']);
 });
 
 test('guide : quatre étapes numérotées, que « En bref » ouvre d’un toucher', async ({ page }) => {

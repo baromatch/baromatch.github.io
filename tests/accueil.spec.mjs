@@ -111,14 +111,14 @@ const dits = (page) => page.evaluate(() => {
   return { question: t('.ici__question'), quand: t('[data-quand]'), bord: t('[data-sb-soir] [data-reste]'), dit: t('[data-dit]') };
 });
 test.describe('le premier écran dit vrai à toute heure', () => {
-  test('sans script : le jour en toutes lettres, l’heure, le match et sa page, la phrase des bars, à 390 et 1440 px', async ({ browser }) => {
+  test('sans script : le jour, l’heure, le match et sa page, la phrase des bars, à 390 et 1440 px', async ({ browser }) => {
     for (const largeur of [390, 1440]) {
       const contexte = await browser.newContext({ javaScriptEnabled: false, viewport: { width: largeur, height: 900 } });
       await servirLExemple(contexte);
       const page = await contexte.newPage();
       await page.goto('/');
       expect(await lire(page, '.match__heure')).toBe(HEURE);
-      expect(await lire(page, '[data-quand]')).toMatch(/^(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) \d{1,2} \w+/);
+      expect(await lire(page, '[data-quand]')).toMatch(/^(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)$/);
       await expect(page.locator('a.match')).toBeVisible();
       await expect(page.locator('[data-soir-phrase]')).toBeVisible();
       expect((await dits(page)).question).toBe('Ton match passe où ce soir ?');
@@ -126,11 +126,11 @@ test.describe('le premier écran dit vrai à toute heure', () => {
     }
   });
 
-  test('accueil.js qui ne répond pas (404) : la ligne se lit quand même, son jour en toutes lettres', async ({ page }) => {
+  test('accueil.js qui ne répond pas (404) : la ligne se lit quand même, avec son jour', async ({ page }) => {
     await page.route('**/accueil.js', (r) => r.fulfill({ status: 404, body: '' }));
     await ouvrir(page, { quand: ENVOI - 138 * MINUTE });
     expect(await lire(page, '.match__heure')).toBe(HEURE);
-    expect(await lire(page, '[data-quand]')).toMatch(/^samedi 31 octobre$/);
+    expect(await lire(page, '[data-quand]')).toMatch(/^samedi$/);
     await expect(page.locator('a.match')).toBeVisible();
     await expect(page.locator('[data-soir-phrase]')).toBeVisible();
   });

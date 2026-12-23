@@ -1,6 +1,6 @@
 // Les écrans de l’appli à télécharger depuis la page Presse : chaque capture de 600 px (img/appli/<écran>-600.webp),
-// avec, sous l’écran et jamais dessus, une bande qui dit « Écran de démonstration » et que les bars, les clubs, les
-// pseudos et les chiffres sont inventés. Un fichier téléchargé quitte la page qui l’explique : c’est lui qui le dit.
+// avec, sous l’écran et jamais dessus, une bande qui dit « Écran de démonstration », ce qui est vrai (le match) et ce qui est
+// inventé. Un fichier téléchargé quitte la page qui l’explique : c’est lui qui le dit.
 // Écrit presse/ecran-<écran>-demonstration.png (PNG, le format que tout le monde ouvre), à refaire quand une capture
 // change.
 // Usage : node generateur/outils/ecrans-presse.mjs
@@ -16,7 +16,7 @@ export const LARGEUR = 600;
 export const HAUTEUR_DE_L_ECRAN = 1298;
 export const HAUTEUR_DE_LA_BANDE = 96;
 export const ETIQUETTE = 'Écran de démonstration';
-export const PRECISION = 'Les bars, les clubs, les pseudos et les chiffres sont inventés.';
+export const PRECISION = 'Vrai match, bars et chiffres inventés. Aucun lien avec les clubs.';
 export const fichierDeLaPresse = (ecran) => `presse/ecran-${ecran}-demonstration.png`;
 
 const fichier = (relatif) => pathToFileURL(path.join(racine, relatif)).href;
@@ -29,7 +29,7 @@ img { display: block; width: ${LARGEUR}px; height: ${HAUTEUR_DE_L_ECRAN}px; }
 .bande { box-sizing: border-box; height: ${HAUTEUR_DE_LA_BANDE}px; padding: 18px 28px 0; color: #FAF7F1;
   font-family: "Bricolage Grotesque", sans-serif; border-top: 2px solid #FAF7F1; }
 .bande strong { display: block; font-size: 26px; line-height: 32px; font-weight: 750; }
-.bande span { display: block; font-size: 19px; line-height: 26px; font-weight: 450; }
+.bande span { display: block; font-size: 17px; line-height: 26px; font-weight: 450; }
 </style></head><body><img src="${fichier(`img/appli/${ecran}-600.webp`)}" alt=""><div class="bande"><strong>${ETIQUETTE}</strong><span>${PRECISION}</span></div></body></html>`;
 
 export const fabriquer = async ({ lancer = (options) => chromium.launch(options) } = {}) => {

@@ -201,8 +201,8 @@ test.describe('le récit de la soirée : sa feuille et son script après le prem
     const fonds = await page.locator('.ciel .rai').evaluateAll((l) => l.map((e) => `${getComputedStyle(e, '::before').backgroundImage} ${getComputedStyle(e, '::after').backgroundImage}`));
     expect(fonds.length).toBe(15);
     for (const f of fonds) { expect(f).toMatch(/gradient/); expect(f).not.toMatch(/255, 177, 61|255, 194, 102/); }
-    await expect(page.locator('.soiree__exemple')).toHaveText('Exemple · bar et match inventés');
-    expect(INDEX.match(/bar et match inventés/g)).toHaveLength(1);
+    await expect(page.locator('.soiree__exemple')).toHaveText('Exemple · bar inventé');
+    expect(INDEX.match(/Exemple · bar inventé/g)).toHaveLength(1);
   });
 
   // Le verdict du jury (22 décembre 2026) : la pastille seule, dans une bande de nuit de 64 px où la ville n’entre jamais.
@@ -378,16 +378,17 @@ test.describe('le récit de la soirée : sa feuille et son script après le prem
 });
 
 // La loi Évin : le plan dessiné, le récit dit en mots, le film et le sous-bock de l’album ne montrent ni ne disent rien à
-// boire ; aucun écusson ni logo, seulement les deux clubs inventés.
-test('le plan, les mots du récit, le film et l’album : rien à boire, rien qui pousse à boire, les clubs inventés seulement', () => {
+// boire ; aucun écusson ni logo. Les écrans de l’appli montrent une vraie affiche ; le film et l’album, les deux clubs inventés.
+test('le plan, les mots du récit, le film et l’album : rien à boire, rien qui pousse à boire, et une vraie affiche sur les écrans', () => {
   const OBJETS = readFileSync(path.join(racine, 'generateur', 'accueil-objets.mjs'), 'utf8');
   expect(OBJETS).not.toMatch(/verre|tireuse|bouteille|pinte|bi[eè]re|chope|cocktail|\bvin\b|boire/i);
   const recit = INDEX.slice(INDEX.indexOf('<div class="soiree"'), INDEX.indexOf('<!-- Pour les bars'));
   const mots = recit.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, ' ');
   expect(mots).not.toMatch(/verre|tireuse|bouteille|pinte|bi[eè]re|chope|cocktail|\bvin\b|boire|apéro|happy hour|tournée|!/i);
-  expect(recit).toContain('Alvène – Orvèle');
+  expect(recit).toContain('PSG – Galatasaray à 21:00');
+  expect(recit).not.toContain('Alvène – Orvèle');
   // L’image de 21:00 dit ce qu’elle montre.
-  expect(recit).toMatch(/alt="Un bar en carton, à 21:00&nbsp;: ta bande, de dos, devant le match&nbsp;; les écharpes d’Alvène et d’Orvèle, deux maillots, 21 et 00, et entre eux ta chaise ambre\."/);
+  expect(recit).toMatch(/alt="Un bar en carton, à 21:00&nbsp;: ta bande, de dos, devant le match&nbsp;; les écharpes des deux camps, deux maillots, 21 et 00, et entre eux ta chaise ambre\."/);
   expect(recit).toMatch(/Exemple · un album&nbsp;: le dernier sous-bock, Orvèle – Alvène, 8&nbsp;déc\. Matchs inventés\./);
   // « Exemple » une fois par scène inventée : la bande du récit, puis la légende du film (CORRECTIONS, point 2).
   expect(mots.match(/exemple/gi)).toHaveLength(2);
@@ -1209,7 +1210,7 @@ test.describe('la liste d’attente au téléphone : son message à l’écran, 
   }
 });
 
-// « Exemple · bar et match inventés » ne cache jamais le texte des cartes d’un récit fixe. Vivant, les cartes passent sous sa bande de
+// « Exemple · bar inventé » ne cache jamais le texte des cartes d’un récit fixe. Vivant, les cartes passent sous sa bande de
 // nuit, comme sous un en-tête : au clavier, rien de ce qui se touche n’arrive dessous.
 const sousLEtiquette = () => {
   const etiquette = document.querySelector('.soiree__exemple');

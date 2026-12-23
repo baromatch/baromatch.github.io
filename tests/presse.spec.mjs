@@ -142,7 +142,7 @@ test('chaque fichier à prendre est une ligne qui dit son format et son vrai poi
   }
 });
 
-// Les écrans d’aujourd’hui, ceux de l’accueil (des clubs, des bars et des rues inventés), chacun marqué « Écran de
+// Les écrans d’aujourd’hui, ceux de l’accueil (une vraie affiche, dans des bars inventés), chacun marqué « Écran de
 // démonstration » et téléchargeable en 600 px. Les anciennes captures (un bar inventé à une vraie adresse, de vrais
 // clubs à une date passée, « 1 place par compte ») ne sont plus ni sur la page, ni dans le site.
 test('les écrans et le film : cinq écrans d’aujourd’hui chargés tard, chacun marqué et à télécharger, le film daté', async ({ page }) => {
@@ -168,7 +168,7 @@ test('les écrans et le film : cinq écrans d’aujourd’hui chargés tard, cha
     expect(ecran.telecharger[1], nom).toBe(true);
     expect(ecran.telecharger[2], nom).toMatch(/^Télécharger l’écran .+ PNG, 600 px ?\d+ Ko$/);
   }
-  expect(normaliser(await page.locator('#ecrans + p').textContent())).toContain('Sur ces écrans, les bars, les clubs, les pseudos et les chiffres sont inventés. Chaque fichier le dit, sous l’écran.');
+  expect(normaliser(await page.locator('#ecrans + p').textContent())).toContain('Sur ces écrans, le match est vrai ; les bars, les pseudos et les chiffres sont inventés. Chaque fichier le dit, sous l’écran.');
   const source = readFileSync(path.join(racine, 'presse.html'), 'utf8');
   expect(source).not.toMatch(/capture-|Oberkampf|1 place par compte/);
   expect(readdirSync(path.join(racine, 'presse')).filter((nom) => nom.startsWith('capture-'))).toEqual([]);
@@ -227,7 +227,7 @@ test.describe('les écrans à télécharger', () => {
   test('chaque fichier est l’écran du jour, avec sous lui la bande « Écran de démonstration »', async ({ page }) => {
     const { ECRANS_DE_LA_PRESSE, LARGEUR, HAUTEUR_DE_L_ECRAN, HAUTEUR_DE_LA_BANDE, ETIQUETTE, PRECISION, fichierDeLaPresse } = await import('../generateur/outils/ecrans-presse.mjs');
     expect(ECRANS_DE_LA_PRESSE).toEqual(['ce-soir', 'carte-recherche', 'bar', 'ta-soiree', 'tu-y-es']);
-    expect([ETIQUETTE, PRECISION]).toEqual(['Écran de démonstration', 'Les bars, les clubs, les pseudos et les chiffres sont inventés.']);
+    expect([ETIQUETTE, PRECISION]).toEqual(['Écran de démonstration', 'Vrai match, bars et chiffres inventés. Aucun lien avec les clubs.']);
     await page.goto(PAGE);
     for (const ecran of ECRANS_DE_LA_PRESSE) {
       // Un PNG de 600 px de large, l’écran plus la bande.
@@ -454,8 +454,8 @@ test('l’ouverture : le kit et ses six liens, écrire pour la presse ou pour un
   expect(rangs.every((x) => x >= 0)).toBe(true);
   expect(rangs).toEqual([...rangs].sort((x, y) => x - y));
   await expect(page.locator('main')).not.toContainText('Table des matières');
-  // La photo dit ce qu’on y voit, et que ses clubs et ses matchs sont inventés.
-  expect(normaliser(await page.locator('.kit__photo').getAttribute('alt'))).toMatch(/^Le kit de presse posé sur une table.*Les clubs et les matchs y sont inventés\.$/);
+  // La photo dit ce qu’on y voit, et que ses clubs et ses matchs sont inventés, sauf celui de l’écran, une vraie affiche.
+  expect(normaliser(await page.locator('.kit__photo').getAttribute('alt'))).toMatch(/^Le kit de presse posé sur une table.*Les clubs et les matchs y sont inventés, sauf PSG – Galatasaray, sur l’écran\.$/);
   // L’adresse, en toutes lettres, en tête de chaque feuille.
   expect(await page.locator('.feuille__tete').evaluateAll((l) => l.map((t) => [t.textContent.trim(), t.querySelector('a').getAttribute('href')]))).toEqual(Array(2).fill([`Presse et partenariats ${MARQUE.contact}`, `mailto:${MARQUE.contact}`]));
   const suite = await page.locator('.presse__suite a').evaluateAll((a) => a.map((l) => [l.textContent.replace(/[\s\u00a0]+/g, ' ').trim(), l.getAttribute('href')]));

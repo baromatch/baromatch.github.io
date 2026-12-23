@@ -235,7 +235,7 @@ test('à propos : trois écrans de démonstration, ce qui se passe côté bar, e
     ['/img/appli/ta-soiree-300.webp', 'Écran de démonstration', 'Côté bar : à la porte, l’équipe voit ton pseudo et le nombre de personnes.'],
     ['/img/appli/tu-y-es-300.webp', 'Écran de démonstration', 'Côté bar : après le match, l’Historique compte les réservations, les arrivées et les absents.'],
   ]);
-  expect(normaliser(await page.locator('.apropos__note').textContent())).toBe('Sur ces écrans, le match est vrai ; les bars, les pseudos et les chiffres sont inventés. Les fans ne réservent pas encore : on prépare l’ouverture avec les premiers bars.');
+  expect(normaliser(await page.locator('.apropos__note').textContent())).toBe('Sur ces écrans, le match est vrai ; bars, pseudos et chiffres sont inventés. Les fans ne réservent pas encore : on prépare l’ouverture avec les premiers bars.');
   const bars = normaliser(readFileSync(path.join(racine, 'pour-les-bars.html'), 'utf8').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' '));
   // Les mêmes promesses, dans les mots de « Pour les bars » (récrite le 21 décembre 2026).
   expect(bars).toContain('Tu vois un pseudo et un nombre de personnes, jamais un e-mail.');

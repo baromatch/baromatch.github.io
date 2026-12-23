@@ -388,7 +388,7 @@ test('le plan, les mots du récit, le film et l’album : rien à boire, rien qu
   expect(recit).toContain('PSG – Galatasaray à 21:00');
   expect(recit).not.toContain('Alvène – Orvèle');
   // L’image de 21:00 dit ce qu’elle montre.
-  expect(recit).toMatch(/alt="Un bar en carton, à 21:00&nbsp;: ta bande, de dos, devant le match&nbsp;; les écharpes des deux camps, deux maillots, 21 et 00, et entre eux ta chaise ambre\."/);
+  expect(recit).toMatch(/alt="Un bar en carton, à 21:00&nbsp;: ta bande, de dos, devant le match&nbsp;; les écharpes de deux clubs inventés, deux maillots, 21 et 00, et entre eux ta chaise ambre\."/);
   expect(recit).toMatch(/Exemple · un album&nbsp;: le dernier sous-bock, Orvèle – Alvène, 8&nbsp;déc\. Matchs inventés\./);
   // « Exemple » une fois par scène inventée : la bande du récit, puis la légende du film (CORRECTIONS, point 2).
   expect(mots.match(/exemple/gi)).toHaveLength(2);

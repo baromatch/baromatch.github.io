@@ -75,8 +75,6 @@ a.prochain__nom:hover { color: inherit; text-decoration: underline; text-decorat
   .carton .scene__bouton { min-height: 48px; margin-top: 3px; }
   /* Jusqu’à trente-six clubs autour de l’affiche : le bouton d’abord, puis la phrase, sous lui. */
   .scene--competition :is(.scene__phrase, .scene__etat), .prochain:has(.prochain__question) ~ .scene__fait { order: 1; }
-  /* « Le prochain : » : dit, sans prendre une ligne de plus. */
-  .prochain__suite { position: absolute; clip-path: inset(50%); }
 }
 
 /* Un club : la pile */

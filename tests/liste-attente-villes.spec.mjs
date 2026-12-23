@@ -358,12 +358,12 @@ test('la confidentialité dit ce qu’on garde (l’adresse et la ville), pourqu
   expect(texte).toContain('te prévenir quand Baromatch ouvre dans ta ville');
   expect(texte).toContain('Pour Lyon, Marseille, Lille ou une autre ville, qui n’ont pas de date : jusqu’à l’ouverture de Baromatch dans cette ville, et 12 mois au plus après ton inscription.');
   expect(texte).toContain('Les inscriptions (ton adresse et ta ville) passent par Formspree');
-  // Le formulaire des pages de ville, des pages en anglais, de la page d’un match et de « Ce soir » (depuis le
-  // 11 décembre 2026, tests/attente-sur-place.spec.mjs) part sans JavaScript : la page qui suit est celle de Formspree.
-  expect(texte).toContain('Depuis une page de ville, une page en anglais, la page d’un match ou la page « Ce soir », l’inscription part directement chez Formspree, qui affiche ensuite sa propre page de confirmation.');
+  // Le formulaire de toute autre page que l’accueil (villes, clubs, compétitions, matchs, « Ce soir », pages en anglais,
+  // tests/attente-sur-place.spec.mjs) part sans JavaScript : la page qui suit est celle de Formspree.
+  expect(texte).toContain('Depuis toute autre page que l’accueil, l’inscription part directement chez Formspree, qui affiche ensuite sa propre page de confirmation.');
   await expect(section.locator('a[href="mailto:contact@baromatch.fr"]')).toHaveCount(1);
   expect(texte).not.toContain('rien d’autre.');
   // La date de la page, et celle du plan du site.
-  await expect(page.locator('.document__date')).toHaveText('Mise à jour le 15 décembre 2026');
-  expect(readFileSync(path.join(racine, 'sitemap.xml'), 'utf8')).toContain('<url><loc>https://baromatch.fr/confidentialite.html</loc><lastmod>2026-12-15</lastmod></url>');
+  await expect(page.locator('.document__date')).toHaveText('Mise à jour le 23 décembre 2026');
+  expect(readFileSync(path.join(racine, 'sitemap.xml'), 'utf8')).toContain('<url><loc>https://baromatch.fr/confidentialite.html</loc><lastmod>2026-12-23</lastmod></url>');
 });

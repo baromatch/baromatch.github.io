@@ -35,7 +35,8 @@ test('la section des bars dit la durée, le brouillon de l’onglet, à qui écr
 });
 
 // La section « Les demandes des bars » de la page Confidentialité dit le texte validé par le propriétaire, qui décrit
-// ce que fait le serveur : ni plus, ni moins. Chaque point de la liste est comparé en entier à son texte attendu : une phrase en
+// ce que fait le serveur : ni plus, ni moins. Corrigé le 22 décembre 2026 : une page de la console, ouverte au seul
+// propriétaire, montre les demandes, et un oui ouvre le bar et le compte. Chaque point de la liste est comparé en entier à son texte attendu : une phrase en
 // trop (une seconde raison, par exemple) ou en moins fait échouer le test, qui montre l’écart point par point.
 // Le texte attendu est écrit avec des espaces ordinaires ; les espaces insécables ont leur propre test.
 test.describe('la page Confidentialité dit, mot pour mot, le texte attendu sur le formulaire des bars', () => {
@@ -43,22 +44,23 @@ test.describe('la page Confidentialité dit, mot pour mot, le texte attendu sur 
   const POINTS = {
     // Ce qui est gardé d’une demande, et rien d’autre.
     'Ce qu’on collecte':
-      'le nom du bar, sa ville, ton nom, ton adresse mail (gardée en minuscules), et ton téléphone et ton message si tu les donnes. '
+      'le nom du bar, son quartier ou sa ville, ton prénom et ton adresse mail (gardée en minuscules). '
+      + 'Le formulaire ne demande ni téléphone ni message ; une demande plus ancienne peut en contenir. '
       + 'On garde aussi l’heure à laquelle tu as coché la case qui dit que tu as lu cette page (c’est celle de ta demande), '
-      + 'l’heure de ta demande, et l’heure à laquelle le mail qui nous prévient est parti. '
+      + 'l’heure de ta demande, l’heure à laquelle le mail qui nous prévient est parti, puis notre réponse (oui ou non), son heure, et le bar ouvert si c’est oui. '
       + 'Rien d’autre : ta demande est enregistrée sans ton adresse IP, et sans rien sur ton appareil ou ton navigateur.',
     // Ce qui écarte les robots, et la cadence dite au visiteur.
     'Contre les envois en masse':
       'le formulaire a un champ caché, qui doit rester vide, et mesure le temps passé à le remplir. '
       + 'Notre serveur lit ces deux informations pour écarter les robots, puis il les jette : elles ne sont pas gardées avec ta demande. '
       + 'Il limite aussi les envois à 5 demandes par heure depuis un même réseau. '
-      + 'Pour les compter, il garde le réseau de la connexion (une adresse IPv4, ou un bloc IPv6 /64) pendant une heure '
-      + 'dans une mémoire temporaire, avec le même mécanisme que les autres limites du serveur. '
+      + 'Pour les compter, il garde pendant une heure, dans une mémoire temporaire, le réseau de la connexion '
+      + '(ton adresse IP, ou sa première moitié si c’est une adresse longue, dite IPv6), comme pour les autres limites du serveur. '
       + 'Il compte aussi, pour tout le service, les e-mails de la journée. '
       + 'Aucune adresse IP n’est écrite dans la base de données.',
-    // Une seule raison.
+    // Répondre et, si c’est oui, ouvrir le bar : la console du propriétaire reprend le nom et l’adresse de la demande (22 décembre 2026).
     'Pourquoi':
-      'te répondre, à toi qui as demandé à rejoindre Baromatch. Rien d’autre.',
+      'te répondre, à toi qui as demandé à rejoindre Baromatch, et, si c’est oui, ouvrir ton bar et ton compte, avec le nom et l’adresse mail de ta demande. Rien d’autre.',
     // La base légale et la case : pas le consentement.
     'Sur quelle base':
       'ce sont des démarches faites à ta demande avant de conclure un contrat, et non ton consentement : '
@@ -74,7 +76,8 @@ test.describe('la page Confidentialité dit, mot pour mot, le texte attendu sur 
       + 'pour que les codes de connexion, qui passent par le même compte Resend, ne manquent jamais. '
       + 'Si l’envoi échoue, ou si cette limite est atteinte, ta demande est gardée mais jamais envoyée par mail : '
       + 'elle n’est que sur le serveur, sans heure d’envoi. '
-      + 'Aucun écran de l’appli ni de la console des bars ne montre ta demande. '
+      + 'La personne qui gère Baromatch la lit aussi dans une page de la console que seul son compte ouvre ; chaque lecture laisse une trace. '
+      + 'Aucun bar ne la voit, et aucun écran de l’appli ne la montre. '
       + 'Rien n’est vendu ni loué. '
       + 'Resend est l’un de nos prestataires techniques, établi aux États-Unis (voir « Nos prestataires »).',
     // Les journaux ne portent pas le contenu d’une demande ; aucun rapport d’erreurs ne part chez un service extérieur.
@@ -106,8 +109,9 @@ test.describe('la page Confidentialité dit, mot pour mot, le texte attendu sur 
       'écris à contact@baromatch.fr. C’est traité à la main, sous un mois. '
       + 'Une demande n’est reliée à aucun compte, et le formulaire ne vérifie aucune adresse : '
       + 'n’importe qui peut y taper celle d’un autre, ou se tromper dans la sienne. '
-      + 'Aucun compte, quels que soient son rôle et son adresse, ne montre donc ni n’efface une demande tout seul : '
-      + 'l’export de tes données dit qu’il ne les contient pas, et comment les demander, et la suppression d’un compte les laisse. '
+      + 'Aucun compte de fan ni de bar ne montre donc une demande : '
+      + 'l’export de tes données dit qu’il ne les contient pas, et comment les demander. '
+      + 'La suppression d’un compte les laisse, sauf une : quand ton bar a été ouvert à partir de ta demande, elle part avec ton compte de patron. '
       + 'On vérifie que ton message vient de l’adresse de la demande, puis on te répond : '
       + 'on te la montre, on la corrige, ou on l’efface avec le mail qui nous a prévenus. '
       + 'Si tu estimes que tes droits ne sont pas respectés, tu peux saisir la CNIL sur cnil.fr.',
@@ -188,7 +192,7 @@ test.describe('la page Confidentialité dit, mot pour mot, le texte attendu sur 
     await expect(page.locator('h2', { hasText: 'Tes droits' }).locator('xpath=following-sibling::p[1]')).toContainText('On te répond sous un mois.');
   });
 
-  test('la page des bars annonce la même seule raison : la FAQ visible et la FAQ balisée disent « seulement à te répondre »', async ({ page }) => {
+  test('la page des bars annonce les mêmes raisons : la FAQ visible et la FAQ balisée disent « à te répondre et, si c’est oui, à ouvrir ton bar »', async ({ page }) => {
     await page.goto(PAGE);
     const { visible, balisee, phrases } = await page.evaluate(() => {
       const net = (texte) => texte.replace(/\s+/g, ' ').trim();
@@ -202,12 +206,11 @@ test.describe('la page Confidentialité dit, mot pour mot, le texte attendu sur 
         .concat(questions.map((q) => net(q.acceptedAnswer.text)));
       return { visible, balisee: question ? net(question.acceptedAnswer.text) : null, phrases };
     });
-    const attendu = 'Celles des fans : tu ne vois jamais leur e-mail, et ton Historique ne garde que des totaux. Ce que tu écris dans le formulaire sert seulement à te répondre : tout est expliqué dans la page confidentialité.';
+    const attendu = 'Celles des fans : tu ne vois jamais leur e-mail, et ton Historique ne garde que des totaux. Ce que tu écris dans le formulaire sert à te répondre et, si c’est oui, à ouvrir ton bar et ton compte : tout est expliqué dans la page confidentialité.';
     expect(visible).toBe(attendu);
     expect(balisee).toBe(attendu);
     await expect(page.locator('details:has(summary:text("Que deviennent les données")) a')).toHaveAttribute('href', '/confidentialite.html#bars');
-    // Aucune phrase de la page ne dit que ce qui est écrit dans le formulaire sert à créer le bar ou à autre chose.
-    // (Ce qui se passe ensuite entre le bar et Baromatch — « on crée ton bar » — n’est pas un usage des données.)
+    // Aucune phrase de la page ne dit que ce qui est écrit dans le formulaire sert à autre chose : ni publicité, ni démarchage.
     expect(phrases.filter((p) => /(sert|servent|serviront|utilis\w*)[^.]*(créer|crée|installer|prospect|démarch)/i.test(p))).toEqual([]);
     expect(phrases.filter((p) => /(écris|saisis|envoies|données)[^.]*à créer ton bar/i.test(p))).toEqual([]);
   });

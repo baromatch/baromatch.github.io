@@ -729,7 +729,7 @@ test.describe('les pages', () => {
       const { pages } = await construireEnMemoire({ source: `scenario:${SCENARIO}`, maintenant: VENDREDI, racine, contenu: contenuDuPassage });
       const qui = (motif) => pages.filter((p) => motif.test(dit(p.contenu))).map((p) => p.chemin);
       const texteDe = pages.map((p) => dit(p.contenu)).join('\n');
-      return { present: qui(/Baromatch te trouve un bar|Baromatch app finds you a bar/), futur: qui(/Baromatch te trouvera un bar|Baromatch will find you a bar/), dites: aujourdhui.auFutur.map((paire) => paire.map((phrase) => texteDe.includes(phrase))) };
+      return { present: qui(/Baromatch te trouve un bar|Baromatch app finds you a bar/), futur: qui(/Baromatch t’aidera à trouver un bar|Baromatch will help you find a bar/), dites: aujourdhui.auFutur.map((paire) => paire.map((phrase) => texteDe.includes(phrase))) };
     };
     const sansBar = await promesses(aujourdhui);
     expect(sansBar.present, 'aucun bar : jamais au présent').toEqual([]);

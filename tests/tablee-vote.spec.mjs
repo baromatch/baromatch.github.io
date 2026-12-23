@@ -578,6 +578,6 @@ test.describe('la page Confidentialité', () => {
     expect(vote).not.toMatch(/!/);
     // Le lien de la page de vote arrive ici, à cette ancre.
     await expect(page.locator('#on-va-ou')).toHaveCount(1);
-    await expect(page.locator('.document__date')).toHaveText('Mise à jour le 15 décembre 2026');
+    await expect(page.locator('.document__date')).toHaveText('Mise à jour le 23 décembre 2026');
   });
 });

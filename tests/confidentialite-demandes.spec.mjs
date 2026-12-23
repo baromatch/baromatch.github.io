@@ -22,8 +22,8 @@ const SECTION = [
     + 'On garde le match, combien vous êtes, et le bar tel que tu le nommes : son nom et, si tu les donnes, sa rue ou son quartier, '
     + 'tels que tu les tapes, et son arrondissement si le code postal, la rue ou le quartier que tu donnes en nomme un. '
     + 'On garde aussi où en est ta demande, le bar qui la prend, les dates et ton compte. '
-    + 'Ta demande compte en plus comme un « Je veux le voir » pour ce match, avec ta bande et l’arrondissement du bar si on l’a, '
-    + 'à la place de ceux que tu avais déjà donnés ; il reste si tu retires ta demande.',
+    + 'Ta demande compte aussi comme un « Je veux le voir » pour ce match : on y note combien vous êtes et l’arrondissement du bar, si on l’a, '
+    + 'à la place de ce que tu avais déjà donné. Si tu retires ta demande, ce « Je veux le voir » reste.',
   'Baromatch n’écrit jamais au bar : c’est toi qui lui envoies le lien de ta demande.',
   'Qui la voit : toute personne qui a son lien (ou son code) voit le match, son heure, combien vous êtes, le bar tel que tu l’as nommé '
     + '(son nom, et sa rue, son quartier ou son arrondissement si on les a) et où en est la demande '
@@ -118,12 +118,14 @@ test('« Quand tu supprimes ton compte » : les demandes aux bars partent tout d
   expect(toutDeSuite).toContain(SUPPRESSION);
 });
 
-test('le site : la page d’une demande, après le vote « On va où ? » et avant la liste d’attente', async ({ page }) => {
+test('le site : la page d’une demande, après le vote « On va où ? », puis la page d’un bar, avant la liste d’attente', async ({ page }) => {
   await page.goto(PAGE);
   await expect(page.locator('h3#page-demande')).toHaveText('La page d’une demande');
   const titres = await page.locator('#site ~ h3').evaluateAll((h) => h.map((e) => e.id || e.textContent.trim()));
   expect(titres.indexOf('page-demande')).toBe(titres.indexOf('on-va-ou') + 1);
-  expect(titres.indexOf('liste-attente')).toBe(titres.indexOf('page-demande') + 1);
+  expect(titres.indexOf('page-bar')).toBe(titres.indexOf('page-demande') + 1);
+  expect(titres.indexOf('liste-attente')).toBe(titres.indexOf('page-bar') + 1);
+  expect(normaliser(await page.locator('#page-bar + p').textContent())).toBe('Quand tu ouvres le lien d’un bar (baromatch.fr/b/…), la page lit le bar et ses prochaines soirées sur notre serveur, sans cookie, et ne garde rien sur ton appareil.');
   expect(await suite(page, 'h3#page-demande')).toEqual(['P']);
   expect(normaliser(await page.locator('#page-demande + p').textContent())).toBe(PAGE_DEMANDE);
   await expect(page.locator('#page-demande + p a')).toHaveAttribute('href', '#demandes-aux-bars');

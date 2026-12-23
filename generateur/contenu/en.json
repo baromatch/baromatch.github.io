@@ -204,7 +204,7 @@
   },
   "match": {
     "quoi": "The Baromatch app finds you a bar in Paris showing your match, and holds your seat.",
-    "quoiBientot": "Baromatch will find you a bar in Paris showing your match, and hold your seat.",
+    "quoiBientot": "Baromatch will help you find a bar in Paris showing your match, and help you keep your seat there.",
     "prevenir": "Notify me",
     "telecharger": "Get the app",
     "coupDEnvoi": "Kick-off",

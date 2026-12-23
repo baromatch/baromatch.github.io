@@ -94,7 +94,7 @@ test('la scène dit ce qui est vrai : aucun bar, ou combien ; et la même ligne 
     expect(sceneDe(pageDe('sansBar', chemin)), chemin).toMatch(/<a class="scene__bouton" href="#attente">Me prévenir<\/a>\s*<p class="scene__etat">On t’écrit quand l’appli ouvre dans ta ville\. Gratuite, en test sur iPhone et Android\.<\/p>/);
     expect(pageDe('sansBar', chemin).match(/<form class="attente" id="attente"/g), chemin).toHaveLength(1);
     // Une phrase dit ce qu’est Baromatch, ou où il commence, avant le bouton.
-    expect(texteDe(sceneDe(pageDe('sansBar', chemin))), chemin).toMatch(/Baromatch te trouvera un bar qui passe ton match|Baromatch commence à Paris/);
+    expect(texteDe(sceneDe(pageDe('sansBar', chemin))), chemin).toMatch(/Baromatch t’aidera à trouver un bar qui passe ton match|Baromatch commence à Paris/);
   }
 });
 

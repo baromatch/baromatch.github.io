@@ -96,7 +96,7 @@
   },
   "match": {
     "quoi": "À Paris, l’appli Baromatch te trouve un bar qui passe ton match et t’y garde une place.",
-    "quoiBientot": "À Paris, Baromatch te trouvera un bar qui passe ton match et t’y gardera une place.",
+    "quoiBientot": "À Paris, Baromatch t’aidera à trouver un bar qui passe ton match, et à y garder ta place.",
     "messageDuPartage": "On le regarde où\u00a0? {match}, {quand}.",
     "prevenir": "Me prévenir",
     "telecharger": "Télécharger l’appli",

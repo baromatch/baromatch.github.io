@@ -83,7 +83,7 @@ test('le formulaire : le Formspree de la liste d’attente, sans JavaScript, les
   }
   // L’accord, juste au-dessus du bouton : ce qu’on garde, à qui l’adresse est donnée, et le lien vers Confidentialité.
   const accord = page.locator('#testeur-usage');
-  expect(normaliser(await accord.innerText())).toContain('En t’inscrivant, tu acceptes que Baromatch garde ton prénom ou ton pseudo, ton adresse Gmail et ta ville pour le test, et donne ton adresse Gmail à Google pour t’ajouter aux testeurs sur Google Play.');
+  expect(normaliser(await accord.innerText())).toContain('En t’inscrivant, tu acceptes que Baromatch garde ton prénom ou ton pseudo, ton adresse Gmail, ta ville et ta case « 18 ans ou plus » pour le test, et donne ton adresse Gmail à Google pour t’ajouter aux testeurs sur Google Play.');
   await expect(accord.locator('a')).toHaveAttribute('href', '/confidentialite.html#testeurs-android');
   await expect(page.locator('button[type="submit"]')).toHaveAttribute('aria-describedby', 'testeur-usage');
 });

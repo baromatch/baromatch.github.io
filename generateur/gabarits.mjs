@@ -103,7 +103,15 @@ export const FEUILLE_DE_LA_TETE = '/regarder-tete.css';
 // (deux-encres.mjs) charge sa feuille, et reçoit la planche de ses trames, une fois, en tête de son contenu. Les tracés des
 // insignes sont allégés (traces.mjs), puis un dessin répété n’est écrit qu’une fois.
 const FEUILLE_SANS_SCENE = '/regarder.css';
-export const page = ({ cadre, marque, avecPresse, titre, description, chemin, indexable, jsonld, corps, image, partage, scripts: ceuxDeLaPage, feuilles: propres, langue = 'fr', textesDuPartage, piece = '' }) => {
+// La ligne des insignes (22 décembre 2026), en petit en bas des pages qui montrent l’insigne d’un club en grand : un club, une
+// compétition (en français et en anglais), l’affiche de la semaine. Un visiteur n’y voit pas de lien avec le club ni avec la compétition.
+const PAGE_AVEC_INSIGNES = /^(\/matchs\/(club|competition)\/[^/]+\/|\/matchs\/affiche\/|\/en\/(premier-league|champions-league)\/)$/;
+const LIGNE_DES_INSIGNES = {
+  fr: 'Les insignes des clubs sont des créations Baromatch. Baromatch n’est lié à aucun club ni à aucune compétition.',
+  en: 'Club badges are Baromatch creations. Baromatch is not affiliated with any club or competition.',
+};
+export const page = ({ cadre, marque, avecPresse, titre, description, chemin, indexable, jsonld, corps: corpsDeLaPage, image, partage, scripts: ceuxDeLaPage, feuilles: propres, langue = 'fr', textesDuPartage, piece = '' }) => {
+  const corps = PAGE_AVEC_INSIGNES.test(chemin) ? `${corpsDeLaPage}\n<p class="regarder-note regarder-note--insignes">${e(LIGNE_DES_INSIGNES[langue] ?? LIGNE_DES_INSIGNES.fr)}</p>` : corpsDeLaPage;
   const carton = piece ? `carton p-${piece}` : '';
   const scripts = [...(ceuxDeLaPage ?? []), ...(corps.includes(LIGNE_DU_DECOMPTE_ECRITE) ? [SCRIPT_DU_DECOMPTE] : [])];
   const affiches = / class="belle[" ]/.test(corps);

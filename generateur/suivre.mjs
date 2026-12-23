@@ -32,7 +32,8 @@ import { adresseDe, cheminDeLaVille, cheminDuBar, cheminDuMatch, debutDe, filDAr
 import { lesMoisDuClub, ancreDuMatch } from './mois.mjs';
 import { lireLEtatDeLAppli, texteSelonLEtat, TEXTES_DE_L_APPLI } from './appli.mjs';
 import { afficheDeLaPage, TEXTES as TEXTES_DU_PARTAGE } from './partage.mjs';
-import { chapitre, etatDuMatch, feuille, jourEnBloc, motsDeLaScene, pageDeLaFeuille, PLIS_SUR_DEUX_PAGES, plisEnDeux, rangDuMatch, rangs, resteSurCarton, scene, sommaire, surLesDeuxPages } from './scene.mjs';
+import { questionDuSoir, sujetDe } from './question-du-soir.mjs';
+import { chapitre, etatDuMatch, feuille, jourEnBloc, motsDeLaScene, pageDeLaFeuille, PLIS_SUR_DEUX_PAGES, plisEnDeux, rangDuMatch, rangs, resteSurCarton, SANS_EXTRAIT, scene, sommaire, surLesDeuxPages } from './scene.mjs';
 import { accorder, auBoutDeLaLigne, avecSonChiffre, capitale, echapper as e, insecables } from './texte.mjs';
 import { lignesDuNom, titreJustifie } from './titre.mjs';
 
@@ -162,12 +163,19 @@ export const fabriquerLesPagesSuivies = ({ donnees, contenu, cadre, avecPresse =
   // (scene.mjs, resteSurCarton : c’est lui qui vole jusqu’à la page du match) ; une compétition, le même, sur
   // le coin de l’affiche au milieu de sa table (disque.mjs, etalDeLaCompetition ; surLaTable).
   const leReste = (m, classe) => (tableauPossible(m, { maintenant }) ? resteSurCarton(m, { classe }) : '');
-  const leProchain = (m, ou, { surLaTable = false } = {}) => {
+  // « Le PSG joue ce soir ? Non. » (question-du-soir.mjs), la première ligne de ces mots : le match qui la suit finit la phrase. Sa réponse
+  // n’est vraie qu’aujourd’hui : elle reste hors de l’extrait d’un moteur. « Le prochain : » se dit sans se dessiner, comme avant elle,
+  // sauf après une réponse qui nomme déjà un match.
+  const laQuestion = ({ question, reponse, suite }) => {
+    const cache = suite === t.leProchain && !reponse.includes('– ');
+    return `<span class="prochain__question">${e(question)}${reponse ? ` <span class="prochain__reponse"${SANS_EXTRAIT}>${e(reponse)}</span>` : ''}${suite ? ` <span class="${cache ? 'visuellement-cache' : 'prochain__suite'}">${e(suite)}</span>` : ''}</span> `;
+  };
+  const leProchain = (m, ou, { surLaTable = false, question = null } = {}) => {
     const nom = `${e(m.domicile.court)} – ${e(m.exterieur.court)}`;
     const classe = `prochain__nom${nomCourt(m).length > 24 ? ' prochain__nom--long' : ''}`;
     const compte = surLaTable ? '' : leReste(m, 'prochain__reste');
     return `<div class="prochain">
-<p class="regarder-quand">${commence(m) ? '' : `<span class="visuellement-cache">${e(t.leProchain)} </span>`}${avecPage.has(m.slug) ? `<a class="${classe}" href="${cheminDuMatch(m)}">${nom}</a>` : `<span class="${classe}">${nom}</span>`} <time class="prochain__jour" datetime="${debutDe(m)}">${e(commence(m) ? depuis(m) : capitale(quandCourt(m)))}</time>${ou ? ` <span class="prochain__ou">${e(ou)}</span>` : ''}</p>
+<p class="regarder-quand">${question ? laQuestion(question) : commence(m) ? '' : `<span class="visuellement-cache">${e(t.leProchain)} </span>`}${avecPage.has(m.slug) ? `<a class="${classe}" href="${cheminDuMatch(m)}">${nom}</a>` : `<span class="${classe}">${nom}</span>`} <time class="prochain__jour" datetime="${debutDe(m)}">${e(commence(m) ? depuis(m) : capitale(quandCourt(m)))}</time>${ou ? ` <span class="prochain__ou">${e(ou)}</span>` : ''}</p>
 ${compte ? `${compte}\n` : ''}</div>`;
   };
   // Ce que Baromatch sait de ce match aujourd’hui, à côté du bouton : combien de bars l’annoncent, ou qu’aucun ne l’annonce.
@@ -178,10 +186,10 @@ ${compte ? `${compte}\n` : ''}</div>`;
   const etatDeLAppli = `<p class="scene__etat">${texteSelonLEtat(ETAT_DE_L_APPLI, lireLEtatDeLAppli(marque), 'page').replace(/<\/p>$/, '')}</p>`;
   // « Envoyer sur WhatsApp » : le match et la page, à un ami. Un lien, rien à charger.
   const surWhatsApp = (m, chemin) => `<a class="scene__envoyer partage__whatsapp" href="${e(`https://wa.me/?text=${encodeURIComponent(insecables(remplir(t.message, { match: nomCourt(m), quand: quandCourt(m), adresse: adresseDe(chemin) })))}`)}" rel="noopener">${e(TEXTES_DU_PARTAGE.bouton.whatsapp)}</a>`;
-  // Les mots sous l’objet, les mêmes pour un club et une compétition : le prochain match, le fait, ce qu’est l’appli, le bouton,
-  // WhatsApp, l’état de l’appli. Sans match : la page le dit.
-  const lesMots = (prochain, ou, chemin, options) => motsDeLaScene({
-    avant: prochain ? `${leProchain(prochain, ou, options)}\n${leFait(prochain)}` : `<p class="scene__fait">${e(t.chapeauSansMatch)}</p>`,
+  // Les mots sous l’objet, les mêmes pour un club et une compétition : la question du soir et le prochain match, le fait, ce qu’est l’appli,
+  // le bouton, WhatsApp, l’état de l’appli. Sans match : la page le dit.
+  const lesMots = (prochain, ou, chemin, options = {}) => motsDeLaScene({
+    avant: prochain ? `${leProchain(prochain, ou, options)}\n${leFait(prochain)}` : `<p class="scene__fait">${options.question ? laQuestion(options.question) : ''}${e(t.chapeauSansMatch)}</p>`,
     phrase: textes.match.quoi, bouton: ouverte ? '' : textes.match.prevenir, cible: '#attente',
     apres: `${prochain ? `${surWhatsApp(prochain, chemin)}\n` : ''}${etatDeLAppli}`,
   });
@@ -324,6 +332,9 @@ ${soirees.map((s) => carte(s, de)).join('\n')}
     // du PSG : quand les regarder ». Un nom très long prend la forme courte, puis le nom seul.
     const prochain = prochainDe(joues);
     const enScene = prochain ?? joues[0];
+    // Seulement un club de la liste : tous ses matchs sont au programme, coupes comprises. Un autre peut jouer ce soir une coupe que
+    // Baromatch ne suit pas : sa page ne répond pas « Non ».
+    const question = club.suivi ? questionDuSoir({ matchs: matchsDuClub(cle, donnees.matchs), prochain, maintenant, sujet: { club: sujetDe(club.de) }, t }) : null;
     const titrePage = (soirees.length ? [...(aParis ? [t.titreBarParis, t.titreParis] : [t.titre]), t.titreCourt] : [...(prochain ? [t.titreProchain, t.titreProchainCourt] : [t.titreSansBar]), t.titreCourtSansBar])
       .map((modele) => titreDe(remplir(modele, { de: club.de, nom: court }))).concat(titreDe(court))
       .find((x) => x.length <= TITRE_MAX) ?? `${court.slice(0, TITRE_MAX - 1).trimEnd()}…`;
@@ -372,7 +383,7 @@ ${soirees.map((s) => carte(s, de)).join('\n')}
       corps: `${scene({
         classe: 'club', lum: lumiereDuClub(dessine), dedans: `${titreJustifie(affiche)}
 ${pileDuClub(dessine, { maintenant })}
-${lesMots(enScene, enScene && remplir(t.lieu, { lieu: capitale(lieuDe(enScene)), competition: enScene.competition }), chemin)}`,
+${lesMots(enScene, enScene && remplir(t.lieu, { lieu: capitale(lieuDe(enScene)), competition: enScene.competition }), chemin, { question })}`,
       })}
 ${feuille({
         fil: fil(etapes),
@@ -415,6 +426,7 @@ ${feuille({
         : remplir(t.descriptionCompetitionSansMatch, { nom: competition.nom });
     // Tous les matchs ont commencé : la scène montre celui qui se joue.
     const enScene = prochain ?? joues[0];
+    const question = questionDuSoir({ matchs: matchsDeLaCompetition(nom, donnees.matchs), prochain, maintenant, sujet: { competition: nom }, t });
     // Les clubs de cette compétition qui ont leur page (clubs.mjs), dans l’ordre de leur nom, chacun vers la sienne, avec
     // son disque (21 décembre 2026), celui de ses matchs (son insigne, insigne.mjs ; aucun pour un club inconnu).
     const dansLesMatchs = new Map(matchs.flatMap((m) => [m.domicile, m.exterieur]).map((club) => [club.cle, club]));
@@ -447,7 +459,7 @@ ${lesClubs.map((c) => `<li><a href="${cheminDuClub(c.cle)}">${insigne(dansLesMat
       corps: `${scene({
         classe: 'competition', lum: enScene ? lumiereDuMatch(enScene) : '', dedans: `${titreJustifie(affiche)}
 ${enScene ? etalDeLaCompetition(joues, enScene, { titre: remplir(t.titreClubs, { nom: competition.nom }), adresse: (c) => (clubsAvecPage.has(c.cle) ? cheminDuClub(c.cle) : null), reste: leReste(enScene, 'etal__reste') }) : cartonDeLaCompetition(nom, { maintenant })}
-${lesMots(enScene, '', chemin, { surLaTable: true })}`,
+${lesMots(enScene, '', chemin, { surLaTable: true, question })}`,
       })}
 ${feuille({
         fil: fil(etapes),

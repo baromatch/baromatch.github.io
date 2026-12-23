@@ -176,7 +176,7 @@ ${lum ? `${lum}\n` : ''}${dedans}
 // Une seule règle pour tout le site : « Commencé » au coup d’envoi, « Joué » 2 h 15 plus tard ; 3 h pour un match qui peut aller en
 // prolongation (tout ce qui n’est pas un championnat). finDuMatch : l’instant où « Commencé » devient « Joué » ; etatDuMatch : '' (à
 // venir, à l’heure pas confirmée, reporté ou annulé), 'commence' ou 'joue'.
-const CHAMPIONNATS = new Set(['Ligue 1', 'Ligue 2', 'Premier League', 'LaLiga', 'Serie A', 'Bundesliga']);
+export const CHAMPIONNATS = new Set(['Ligue 1', 'Ligue 2', 'Premier League', 'LaLiga', 'Serie A', 'Bundesliga']);
 export const finDuMatch = (match) => match.debut + (CHAMPIONNATS.has(match.competition) ? 2.25 : 3) * HEURE_MS;
 export const etatDuMatch = (match, maintenant) => {
   if (match.statut || match.heureConfirmee === false || match.debut > maintenant) return '';

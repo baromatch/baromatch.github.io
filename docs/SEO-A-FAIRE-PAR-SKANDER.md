@@ -167,8 +167,8 @@ C’est la partie 1 de ce document : le domaine, puis le plan du site. L’audit
 (« non mesuré ») : Search Console est le seul endroit où on les verra. Une fois le domaine validé :
 
 1. Menu « Pages » : note combien de pages sont indexées (le plan du site en annonçait 31 le 16 décembre ; ce nombre change avec les matchs).
-2. Cherche dans « Pages » si une adresse qui commence par `/.labo/` est indexée : dis-le à Claude, ce sont des pages de travail
-   qui ne doivent pas être dans Google.
+2. Une adresse qui commence par `/.labo/` dans « Pages » : rien à faire. Ces pages de travail ne sont plus sur le site depuis le
+   23 décembre 2026, Google les oublie tout seul.
 3. Menu « Signaux Web essentiels » : au début, il est normal qu’il dise « pas assez de données » (il compte de vrais visiteurs, et il
    y en a peu) ; rien à faire. En laboratoire, le site mesure 100 de vitesse sur téléphone.
 

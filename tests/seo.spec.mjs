@@ -389,7 +389,7 @@ test('robots.txt : les outils de vérification hors de l’index, le site et ses
   expect(lignes).toContain('User-agent: *');
   expect(lignes).toContain('Allow: /');
   expect(lignes).toContain(`Sitemap: ${ORIGINE}/sitemap.xml`);
-  for (const chemin of ['/tests/', '/package.json', '/package-lock.json', '/playwright.config.mjs', '/generateur/', '/docs/', '/.labo/', '/regarder-le-match/etat.json']) {
+  for (const chemin of ['/tests/', '/package.json', '/package-lock.json', '/playwright.config.mjs', '/generateur/', '/docs/', '/regarder-le-match/etat.json']) {
     expect(lignes).toContain(`Disallow: ${chemin}`);
   }
 
@@ -421,18 +421,12 @@ test('robots.txt : les outils de vérification hors de l’index, le site et ses
     return statSync(duDepot(chemin)).isDirectory() ? fichiersSous(chemin) : [`/${chemin.split(path.sep).join('/')}`];
   });
 
-  // Les pistes de design du labo sont des essais : servies, mais jamais dans l’index. Chaque page du labo le dit aussi
-  // elle-même (noindex, sans hreflang : 21 décembre 2026), pour le jour où robots.txt la laisse lire (un moteur ne lit
-  // pas le noindex d’une page qu’il n’a pas le droit d’ouvrir : c’est au propriétaire de lever ce Disallow).
-  const fermes = [...fichiersSous('tests'), ...fichiersSous('.labo'), '/package.json', '/package-lock.json', '/playwright.config.mjs'];
+  const fermes = [...fichiersSous('tests'), '/package.json', '/package-lock.json', '/playwright.config.mjs'];
   expect(fermes.filter((chemin) => permis(chemin))).toEqual([]);
-  const pagesDuLabo = fichiersSous('.labo').filter((chemin) => chemin.endsWith('.html'));
-  expect(pagesDuLabo.length).toBeGreaterThan(0);
-  for (const chemin of pagesDuLabo) {
-    const html = readFileSync(duDepot(chemin.slice(1)), 'utf8');
-    expect(html.match(/<meta name="robots" content="([^"]+)">/g), chemin).toEqual(['<meta name="robots" content="noindex">']);
-    expect(html, chemin).not.toMatch(/<link rel="alternate" hreflang=/);
-  }
+  // Les neuf essais de design du labo (décembre 2026) ne sont plus servis, et robots.txt ne les ferme plus : un moteur qui en connaissait
+  // une adresse lit sa réponse, « 404 », et l’oublie.
+  expect(existsSync(duDepot('.labo')), 'le labo n’est plus sur le site').toBe(false);
+  expect(permis('/.labo/piste-a/index.html')).toBe(true);
   const ouverts = [
     ...INDEXABLES.map((p) => p.chemin), '/t/abcdefghjkmn', '/.well-known/assetlinks.json', '/styles.css', '/main.js', '/feuille.js', '/accueil.js', '/places.js',
     '/tablee.js', '/boutique.js', '/boutique.css', '/fonts/bricolage-grotesque.woff2', '/img/og-image.jpg', '/favicon.svg', '/favicon.ico',

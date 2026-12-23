@@ -1,5 +1,5 @@
-// Ce que le générateur (generateur/accueil.mjs) écrit dans l’accueil : une ligne vraie sur le prochain coup d’envoi (le jour en
-// toutes lettres, vrai à toute heure, même lu sans script ; l’heure, le match, sa page), ce qu’il en est des bars et la porte du
+// Ce que le générateur (generateur/accueil.mjs) écrit dans l’accueil : une ligne vraie sur le prochain coup d’envoi (le jour,
+// vrai à toute heure, même lu sans script : « samedi » dans les sept jours, sa date entière au-delà ; l’heure, le match, sa page), ce qu’il en est des bars et la porte du
 // bar ; les affiches des matchs suivants ; puis la semaine, qui mène à tous les matchs. Ce fichier vérifie la logique du jour, la
 // vérité sur les bars, la ligne, les affiches, la semaine, les insignes, et la tenue de la page dans une semaine chargée (25
 // matchs, tests/donnees/semaine-pleine.json).
@@ -36,18 +36,23 @@ test.beforeAll(async () => {
 const bloc = (maintenant, donnees = site.donnees) => blocDeLaSemaine({ donnees, textes: site.contenu.textes, maintenant: Date.parse(maintenant) });
 
 test.describe('le jour, dit comme on le dit', () => {
-  test('le jour s’écrit en toutes lettres (vrai à toute heure, même sans script), avec l’heure du premier match ; le nombre de matchs, pour qui écoute', () => {
+  test('le jour s’écrit comme accueil.js le dira (« samedi » dans les sept jours, sa date entière au-delà), avec l’heure du premier match ; la date et le nombre de matchs, pour qui écoute', () => {
     // Vendredi : deux matchs, à 19 h et 21 h 05 à Paris, à venir à 8 h comme à 19 h.
     const vendredi = bloc('2026-10-30T07:00:00Z');
-    expect(quand(vendredi)).toBe('19:00, vendredi 30 octobre');
-    expect(quand(bloc('2026-10-30T17:00:00Z'))).toBe('19:00, vendredi 30 octobre');
+    expect(quand(vendredi)).toBe('19:00, vendredi');
+    expect(quand(bloc('2026-10-30T17:00:00Z'))).toBe('19:00, vendredi');
     expect(vendredi).toContain('data-coup-d-envoi="2026-10-30T19:00:00+01:00"');
     expect(dit(vendredi)).toBe('Prochain coup d’envoi : vendredi 30 octobre à 19:00, heure de Paris. 2 matchs ce jour-là.');
     // Vendredi 21 h 30 : ils ont commencé, le prochain jour de matchs est le samedi (les dix du samedi).
-    expect(quand(bloc('2026-10-30T20:30:00Z'))).toMatch(/^\d\d:\d\d, samedi 31 octobre$/);
+    expect(quand(bloc('2026-10-30T20:30:00Z'))).toMatch(/^\d\d:\d\d, samedi$/);
     expect(dit(bloc('2026-10-30T20:30:00Z'))).toMatch(/10 matchs ce jour-là\.$/);
     const sansLesDeuxProchains = { ...site.donnees, matchs: site.donnees.matchs.filter((m) => !/^2026-11-0[1-4]/.test(new Date(m.debut).toISOString())) };
-    expect(quand(bloc('2026-10-31T23:00:00Z', sansLesDeuxProchains))).toMatch(/^\d\d:\d\d, jeudi 5 novembre$/);
+    // Le jeudi 5, lu le vendredi 30 (six jours avant) puis le jeudi 29 (sept) : « jeudi » serait celui d’aujourd’hui, la date entière le dit.
+    const leCinq = { ...site.donnees, matchs: site.donnees.matchs.filter((m) => new Date(m.debut).toISOString() >= '2026-11-05') };
+    expect(quand(bloc('2026-10-31T23:00:00Z', sansLesDeuxProchains))).toMatch(/^\d\d:\d\d, jeudi$/);
+    expect(quand(bloc('2026-10-30T12:00:00Z', leCinq))).toMatch(/^\d\d:\d\d, jeudi$/);
+    expect(quand(bloc('2026-10-29T12:00:00Z', leCinq))).toMatch(/^\d\d:\d\d, jeudi 5 novembre$/);
+    expect(dit(bloc('2026-10-30T12:00:00Z', leCinq))).toMatch(/^Prochain coup d’envoi : jeudi 5 novembre à /);
     // La fin du soir : trois heures après le dernier coup d’envoi (accueil.js laisse alors la place aux matchs suivants).
     expect(vendredi).toMatch(/data-fin="2026-10-31T00:05:00\+01:00"/);
   });
@@ -63,10 +68,10 @@ test.describe('le jour, dit comme on le dit', () => {
     expect(controlerLaSemaine(rien)).toEqual([]);
   });
 
-  // La ligne écrite pour un autre jour que celui de sa lecture : elle porte sa date entière, jamais « ce soir » ni « demain », qui
+  // La ligne écrite pour un autre jour que celui de sa lecture : elle porte le jour de son match, jamais « ce soir » ni « demain », qui
   // deviendraient faux entre deux passages du robot ; un soir déjà commencé comme un soir sans match. (Vu en ligne le 21 décembre
   // 2026 : « Aucun match ce soir », deux matchs commencés.)
-  test('à toute heure, la ligne porte la date de son match et ne dit rien de ce soir : un soir commencé, fini, sans match, reporté', () => {
+  test('à toute heure, la ligne porte le jour de son match, sa date pour qui écoute, et ne dit rien de ce soir : un soir commencé, fini, sans match, reporté', () => {
     const garder = (f) => ({ ...site.donnees, matchs: site.donnees.matchs.filter(f) });
     const leVendredi = (m) => new Date(m.debut).toISOString().startsWith('2026-10-30');
     const reporte = { ...site.donnees, matchs: site.donnees.matchs.map((m) => (leVendredi(m) ? { ...m, statut: 'reporte' } : m)) };
@@ -77,7 +82,8 @@ test.describe('le jour, dit comme on le dit', () => {
     ]) {
       const b = bloc(heure, donnees);
       const ligne = b.slice(b.indexOf('<div class="ligne"'), b.indexOf('</div>', b.indexOf('<div class="ligne"')));
-      expect(quand(b), heure).toMatch(new RegExp(`^\\d\\d:\\d\\d, ${jour}$`));
+      expect(quand(b), heure).toMatch(new RegExp(`^\\d\\d:\\d\\d, ${jour.split(' ')[0]}$`));
+      expect(dit(b), heure).toContain(` : ${jour} à `);
       expect(sansBalises(ligne.replace(/<p class="soir__suite">[\s\S]*?<\/p>/, '')), heure).not.toMatch(/ce soir|demain|aujourd’hui/i);
       expect(b, 'plus de première ligne en gras').not.toMatch(/data-aucun|data-soir=|tableau__reste|class="volets"/);
       expect(controlerLaSemaine(b)).toEqual([]);
@@ -161,7 +167,7 @@ test.describe('la ligne du jour', () => {
     expect(jour.length).toBeGreaterThan(MATCHS_DE_L_ACCUEIL);
     const lignes = [...b.matchAll(/<a class="match" href="([^"]+)">/g)].map((m) => m[1]);
     expect(lignes).toEqual([`/matchs/${jour[0].slug}/`]);
-    expect(sansBalises(b.match(/<p class="ligne__match">([\s\S]*?)<\/p>/)[1])).toMatch(/^\S.* – \S.* · \d\d:\d\d, samedi 31 octobre$/);
+    expect(sansBalises(b.match(/<p class="ligne__match">([\s\S]*?)<\/p>/)[1])).toMatch(/^\S.* – \S.* · \d\d:\d\d, samedi$/);
     for (const id of b.match(/data-disques="([^"]+)"/)[1].split(' ')) expect(b).toContain(`<symbol id="${id}"`);
     // Ce samedi-là, le premier match est l’après-midi : « du jour », comme le titre de « Ce soir » ; le soir, « de ce soir ».
     expect(heureDeParis(jour[0].debut) < '17:00').toBe(true);

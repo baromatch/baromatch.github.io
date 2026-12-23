@@ -1,6 +1,6 @@
 /* L’accueil, à l’heure du visiteur. Le robot a écrit le prochain coup d’envoi (generateur/accueil.mjs), et la page est vraie sans
    ce script. Il dit, à la minute et tant que l’onglet est visible : la question du haut au jour du match (« Ton match passe où
-   demain ? »), « 21:00, demain » à la place de la date entière (au bout de sa ligne : rien ne bouge derrière), et le temps qui
+   demain ? »), « 21:00, demain » à la place du jour (au bout de sa ligne : rien ne bouge derrière), et le temps qui
    reste, imprimé au bord du sous-bock. Le coup d’envoi donné, « 21:00, c’est commencé » ; le soir fini (le robot n’a pas encore écrit la suite), la ligne montre les matchs du
    dessous. */
 (function () {

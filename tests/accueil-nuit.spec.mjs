@@ -1178,6 +1178,29 @@ for (const [largeur, hauteur] of [[412, 823], [390, 844], [360, 800], [1440, 900
   });
 }
 
+// Le robot écrit le jour comme accueil.js le dira : le script qui arrive après la première image ne change pas la hauteur de la ligne,
+// même sous un match aux noms longs. (Le 23 décembre 2026, « samedi 26 décembre » y prenait deux lignes à 360 et 390 px, « samedi » une
+// seule : tout le premier écran remontait de 21 px.)
+for (const largeur of [360, 375, 390]) {
+  test(`${largeur} px : accueil.js arrive après la première image, la ligne du match garde sa hauteur`, async ({ page }) => {
+    const maintenant = Date.parse('2026-12-23T17:00:00Z');
+    const site = await construireEnMemoire({ source: `scenario:${path.join(racine, 'tests', 'donnees', 'semaine-reelle.json')}`, maintenant, racine });
+    await page.clock.setFixedTime(maintenant);
+    await page.setViewportSize({ width: largeur, height: 844 });
+    await servir(page, accueilAvecLaSemaine(INDEX, blocDeLaSemaine({ donnees: site.donnees, textes: site.contenu.textes, maintenant })));
+    const { demandee, laisser } = await retenir(page, '**/accueil.js');
+    await page.goto('/', { waitUntil: 'commit' });
+    await demandee;
+    await page.evaluate(() => document.fonts.ready);
+    const ligne = () => page.locator('.ligne__match').evaluate((el) => [el.querySelector('.match__nom').textContent, el.querySelector('[data-quand]').textContent, el.getBoundingClientRect().height]);
+    const avant = await ligne();
+    expect(avant.slice(0, 2)).toEqual(['Aston Villa – Leeds United', 'samedi']);
+    await laisser();
+    await expect(page.locator('[data-sb-soir] [data-reste]')).toHaveText('dans 3 jours');
+    expect(await ligne()).toEqual(avant);
+  });
+}
+
 test.describe('la liste d’attente au téléphone : son message à l’écran, depuis les deux entrées', () => {
   for (const [largeur, hauteur] of [[390, 844], [360, 640]]) {
     for (const texte of ['', '200%']) {

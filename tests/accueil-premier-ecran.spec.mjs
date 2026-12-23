@@ -64,7 +64,7 @@ for (const cas of CAS) {
     expect(lu.pageDefile).toBe(false);
   });
 
-  test('sans script : le match, son jour en toutes lettres et sa page, dans le même premier écran', async ({ browser }) => {
+  test('sans script : le match, son jour et sa page, dans le même premier écran', async ({ browser }) => {
     const contexte = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 }, locale: 'fr-FR', timezoneId: 'Europe/Paris' });
     await servirLAccueil(contexte, cas.page);
     const onglet = await contexte.newPage();
@@ -73,7 +73,7 @@ for (const cas of CAS) {
       const a = document.querySelector('[data-tableau] a.match');
       return { ligne: a.textContent.replace(/\s+/g, ' ').trim(), lien: a.getAttribute('href'), bas: document.querySelector('.ligne').getBoundingClientRect().bottom, bouton: document.querySelector('.ici__action .bouton').getBoundingClientRect().bottom, ecran: innerHeight };
     });
-    expect(lu.ligne).toMatch(/^\S.* – \S.* · \d\d:\d\d, (lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) \d{1,2}(er)? [a-zéû]+$/);
+    expect(lu.ligne).toMatch(/^\S.* – \S.* · \d\d:\d\d, (lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)$/);
     expect(lu.lien).toMatch(/^\/matchs\/[a-z0-9-]+-\d{4}-\d\d-\d\d\/$/);
     expect(lu.bouton, 'le bouton dans le premier écran, sans script').toBeLessThanOrEqual(lu.ecran);
     expect(lu.bas, 'la ligne aussi').toBeLessThanOrEqual(lu.ecran);

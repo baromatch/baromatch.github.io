@@ -1253,7 +1253,7 @@
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "ruhbhNbdZ_3zdg6e-fB7JA",
+   "empreinte": "hTvVQbJm_fG-DZggNbjaDQ",
    "change": "2026-12-23",
    "indexable": false,
    "bars": []
@@ -2497,7 +2497,7 @@
    "type": "match",
    "cle": "bologna-1909-juventus-2027-01-03",
    "date": "2027-01-03T19:45:00.000Z",
-   "empreinte": "pBgxSLqtLCTbxCfLtSP9HQ",
+   "empreinte": "uPGfUHgs03xWHu3cnbWWgQ",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -4184,7 +4184,7 @@
   "/matchs/club/juventus/": {
    "type": "club",
    "cle": "juventus",
-   "empreinte": "z1cDsBY4jwMD7oebIeIAMg",
+   "empreinte": "wcPvpQKBYbVUK9rC9Sta7Q",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -4968,7 +4968,7 @@
   "/matchs/club/torino/": {
    "type": "club",
    "cle": "torino",
-   "empreinte": "Ohm4Qo9AxemePjOZ350sYQ",
+   "empreinte": "M305gX8JSACQwiLnHVsxzA",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -5318,7 +5318,7 @@
   "/matchs/competition/serie-a/": {
    "type": "competition",
    "cle": "serie-a",
-   "empreinte": "_Q8BnTzUuKkZpYMBAuRBZg",
+   "empreinte": "MVepBtwJ4B67REeNhjpggw",
    "change": "2026-12-23",
    "indexable": true,
    "bars": []
@@ -7375,6 +7375,50 @@
      "slug": "ac-monza"
     }
    }
+  },
+  "/matchs/juventus-torino-2027-01-06/": {
+   "type": "match",
+   "cle": "juventus-torino-2027-01-06",
+   "date": "2027-01-06T11:30:00.000Z",
+   "empreinte": "WVMYbtWy64tiduaveL342g",
+   "change": "2026-12-23",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "juventus-torino-2027-01-06",
+    "ids": [
+     "cmxeoy1th007gqxcbchsk7uu0"
+    ],
+    "debut": "2027-01-06T11:30:00.000Z",
+    "heureConfirmee": true,
+    "competition": "Serie A",
+    "domicile": {
+     "cle": "juventus",
+     "court": "Juventus",
+     "nom": "Juventus FC",
+     "slug": "juventus-fc"
+    },
+    "exterieur": {
+     "cle": "torino",
+     "court": "Torino",
+     "nom": "Torino FC",
+     "slug": "torino-fc"
+    }
+   }
+  },
+  "/matchs/juventus-torino-2027-01-06/match.ics": {
+   "type": "evenement",
+   "cle": "juventus-torino-2027-01-06",
+   "empreinte": "EAKgbixhtk-H2qcqdzEBMA",
+   "change": "2026-12-23",
+   "indexable": false
+  },
+  "/matchs/juventus-torino-2027-01-06/partage.jpg": {
+   "type": "partage",
+   "cle": "juventus-torino-2027-01-06",
+   "empreinte": "gfawHOrMdR7ihlwwzBYxSQ",
+   "change": "2026-12-23",
+   "indexable": false
   },
   "/matchs/la-saint-pierre-de-milizac-psg-2026-12-19/": {
    "type": "match",
@@ -11615,7 +11659,7 @@
    "type": "match",
    "cle": "torino-venezia-2027-01-02",
    "date": "2027-01-02T14:00:00.000Z",
-   "empreinte": "LtgKB3iKNMOC8u2W-R3Hww",
+   "empreinte": "SACVGK_qugCt20zjd5nXeQ",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -14283,6 +14327,28 @@
    "empreinte": "Q5kR788RLWSOK-9XuNsN-A",
    "sequence": 0,
    "modifie": "2026-12-22T23:00:27Z"
+  },
+  "cmxeoy1th007gqxcbchsk7uu0@baromatch.fr": {
+   "ids": [
+    "cmxeoy1th007gqxcbchsk7uu0"
+   ],
+   "slug": "juventus-torino-2027-01-06",
+   "debut": "2027-01-06T11:30:00.000Z",
+   "heureConfirmee": true,
+   "competition": "Serie A",
+   "domicile": {
+    "cle": "juventus",
+    "court": "Juventus",
+    "nom": "Juventus FC"
+   },
+   "exterieur": {
+    "cle": "torino",
+    "court": "Torino",
+    "nom": "Torino FC"
+   },
+   "empreinte": "eAGQj8DKN8nqBx3BWR3MfA",
+   "sequence": 0,
+   "modifie": "2026-12-23T13:41:09Z"
   },
   "cmxeoy1ui009aqxcbbzvvieor@baromatch.fr": {
    "ids": [

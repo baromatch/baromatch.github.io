@@ -9,7 +9,7 @@
 // - Avec le texte à 200 %, du téléphone à l’ordinateur, et de 125 à 200 % sur grand écran : rien ne sort de l’écran,
 //   aucun mot n’est coupé (passer à la ligne après un trait d’union n’en coupe pas), aucune ponctuation n’est seule en
 //   début de ligne, et l’étiquette « Écran de démonstration » garde son texte dans sa pilule.
-// - Chaque écran de l’appli porte « Écran de démonstration », et la page dit que ses bars, clubs et pseudos sont inventés.
+// - Chaque écran de l’appli porte « Écran de démonstration », et la page dit ce qui y est vrai (le match) et ce qui y est inventé.
 // - Rien ne bouge tout seul (ni animation, ni transition), avec ou sans « réduire les animations » : la porte d’À propos suit le
 //   doigt, en transform et opacity seulement, et pas du tout quand on réduit ; rien ne saute au chargement (CLS 0, mesuré sans la
 //   police, comme l’accueil).
@@ -215,7 +215,7 @@ for (const { chemin, feuille, ambre } of PAGES) {
       });
     }
 
-    test('chaque écran de l’appli porte « Écran de démonstration », et la page dit que tout y est inventé', async ({ page }) => {
+    test('chaque écran de l’appli porte « Écran de démonstration », et la page dit ce qui y est vrai (le match) et ce qui y est inventé', async ({ page }) => {
       await ouvrir(page, chemin, 390);
       // La fiche de Presse a, elle aussi, son écran de démonstration (sa pastille dit « Écran de démonstration », tests/presse.spec.mjs).
       const ecrans = await page.$$eval('main img[src^="/img/appli/"]:not(.fiche *)', (images) => images.map((img) => {
@@ -224,7 +224,7 @@ for (const { chemin, feuille, ambre } of PAGES) {
       }));
       expect(ecrans.length).toBe(chemin === '/presse.html' ? 5 : 3);
       for (const ecran of ecrans) expect([ecran.src, ecran.etiquette, ecran.visible]).toEqual([ecran.src, 'Écran de démonstration', true]);
-      expect(normaliser(await page.locator('main').textContent())).toContain('Sur ces écrans, les bars, les clubs, les pseudos et les chiffres sont inventés.');
+      expect(normaliser(await page.locator('main').textContent())).toContain('Sur ces écrans, le match est vrai ; bars, pseudos et chiffres sont inventés.');
     });
 
     for (const mouvement of ['reduce', 'no-preference']) {

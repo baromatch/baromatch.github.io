@@ -106,7 +106,7 @@ test.describe('C6 : les écrans de la porte et de la Console', () => {
     const page = await contexte.newPage();
     await page.goto(FR);
     const images = await page.locator('.outil__ecran img').evaluateAll((l) => l.map((i) => [i.getAttribute('width'), i.getAttribute('height'), i.getAttribute('loading')]));
-    expect(images).toEqual([['300', '649', 'lazy'], ['300', '649', 'lazy'], ['640', '326', 'lazy'], ['640', '346', 'lazy']]);
+    expect(images).toEqual([['300', '649', 'lazy'], ['300', '649', 'lazy'], ['640', '326', 'lazy'], ['640', '326', 'lazy']]);
     await contexte.close();
   });
 });

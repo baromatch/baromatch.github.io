@@ -82,7 +82,7 @@ test.describe('la page', () => {
     await ouvrir(page);
     // Une étiquette par scène inventée : une pour le récit. Au premier écran, tout est vrai (le sous-bock, la ligne, les affiches), et
     // le décor n’est qu’une table et de la lumière : aucun lieu, aucun bar dessiné, rien à étiqueter.
-    expect(await page.locator('.soiree__exemple').allTextContents()).toEqual(['Exemple · bar et match inventés']);
+    expect(await page.locator('.soiree__exemple').allTextContents()).toEqual(['Exemple · bar inventé']);
     expect(await page.locator('.ici .exemple, .ici__exemple').count()).toBe(0);
     expect(await page.locator('.ici img, .ici picture').count(), 'aucune image d’un lieu au premier écran').toBe(0);
     for (const e of await page.locator('.appli > .exemple').allTextContents()) expect(normaliser(e)).toBe('Écran de démonstration');

@@ -130,9 +130,11 @@
 /* Au téléphone, chaque écran en grand (celui de la porte coupé entre deux blocs), son bouton juste dessous : on touche, on voit. Puis les
    mots, sur toute la largeur. */
 .outil__cadre--porte { width: min(100%, 300px); justify-self: center; }
-/* L’écran de la porte est coupé entre deux blocs, au-dessus de « Scanner le suivant » : un seul bouton plein d’ambre dans la page, le vrai
-   (le jury, 22 décembre 2026). */
-.outil__cadre--porte .outil__ecran { aspect-ratio: 300 / 523.5; }
+/* L’écran de la porte est coupé entre deux blocs, au-dessus de son bouton ambre : un seul bouton plein d’ambre dans la page, le vrai
+   (le jury, 22 décembre 2026). Avant le scan, de l’heure du match aux places libres, sous le haut vide de l’écran ; après, le grand 3 et à
+   qui il est. */
+.outil__cadre--porte .outil__ecran { aspect-ratio: 300 / 459; }
+.outil__cadre--porte .outil__ecran img:not(.outil__apres) { object-position: 0 18.5%; }
 @media (max-width: 37.49em) {
   .outil { gap: 0; }
   .outil__mots { display: contents; }
@@ -142,7 +144,6 @@
   .outil__bouton { justify-self: center; margin-top: 20px; }
   .outil > .outil__case { right: 0; margin-inline: auto; }
   .outil__titre + p { margin-top: 20px; }
-  .outil__cadre--porte .outil__ecran { aspect-ratio: 300 / 459; }
 }
 /* Dès 600 px, le téléphone de la porte à côté de ses mots. */
 @media (min-width: 37.5em) { @container (min-width: 19.9rem) { .outil--porte { grid-template-columns: minmax(0, 48fr) minmax(0, 52fr); gap: 16px; } .outil--porte .outil__case { grid-column: 2; scroll-margin-top: 0; } .outil--porte .outil__bouton { padding-inline: 16px; } .outil__cadre--porte { width: auto; justify-self: stretch; } } }

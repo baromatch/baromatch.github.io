@@ -39,10 +39,10 @@ test('avant l’ouverture, la page presse ne dit pas que des fans trouvent les b
   await expect(bars.locator('a')).toHaveAttribute('href', '/pour-les-bars.html');
 });
 
-test('le récit, les écrans de l’appli, le film et le geste de l’accueil disent qu’ils sont des exemples, aux clubs inventés', async ({ page }) => {
+test('le récit, les écrans de l’appli, le film et le geste de l’accueil disent qu’ils sont des exemples : une vraie affiche, un bar inventé', async ({ page }) => {
   await page.goto('/');
   // Une étiquette pour la scène inventée (le plan et ses heures), sur la page, une seule fois.
-  expect(normaliser(await page.locator('.soiree__exemple').textContent())).toBe('Exemple · bar et match inventés');
+  expect(normaliser(await page.locator('.soiree__exemple').textContent())).toBe('Exemple · bar inventé');
   expect(await page.locator('.soiree__exemple').count()).toBe(1);
   // 19:30, la ville qui s’allume est dans la même scène, sous cette étiquette ; sa phrase dit ce que l’appli fait, sans nombre.
   expect(normaliser(await page.locator('#t-ville ~ .recit__texte').textContent())).toBe('L’appli te montre les bars qui annoncent ton match, près de toi.');
@@ -62,7 +62,22 @@ test('le récit, les écrans de l’appli, le film et le geste de l’accueil di
   // script dans tests/accueil-nuit.spec.mjs.)
   // La page de confiance le promet pour chaque capture de l’appli.
   await page.goto(CONFIANCE);
-  expect(normaliser(await page.locator('#accord + ul').textContent())).toContain('utilisent des bars, des clubs, des pseudos et des chiffres inventés, et le disent');
+  expect(normaliser(await page.locator('#accord + ul').textContent())).toContain('ont de vrais matchs, avec des bars, des pseudos et des chiffres inventés, et le disent');
+});
+
+// Depuis le 23 décembre 2026, les photos de l’appli et de la Console montrent une vraie affiche, dans un bar inventé.
+test('les photos de l’appli et de la Console : une vraie affiche, jamais un club inventé', () => {
+  const pages = ['index.html', 'a-propos.html', 'presse.html', 'pour-les-bars.html', 'en/for-bars/index.html'];
+  let photos = 0;
+  for (const nom of pages) {
+    const html = readFileSync(path.join(racine, nom), 'utf8');
+    for (const [img] of html.matchAll(/<img[^>]+src="\/img\/(?:appli|bars)\/[^>]+>/g)) {
+      photos += 1;
+      expect(img, nom).toMatch(/ alt="[^"]{40,}"/);
+      expect(img, nom).not.toMatch(/Alvène|Orvèle|Coupe des Faubourgs|invented club|clubs inventés/);
+    }
+  }
+  expect(photos).toBeGreaterThanOrEqual(20);
 });
 
 test('une offre qui parle d’alcool : jamais affichée sur le site, la mention santé dans l’appli', async ({ page }) => {

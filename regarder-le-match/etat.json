@@ -225,7 +225,7 @@
   "/ce-soir/": {
    "type": "ce-soir",
    "cle": "ce-soir",
-   "empreinte": "wPWXVKdQVQosqh--HAVoQA",
+   "empreinte": "zgM91A8bpibZBOx2dfyTSQ",
    "change": "2026-12-23",
    "indexable": true,
    "bars": []
@@ -248,7 +248,7 @@
   "/en/": {
    "type": "guide-en",
    "cle": "paris",
-   "empreinte": "4p79hnz80Um8ACoyJM1TVw",
+   "empreinte": "7EucPQ-fQrPtc8y9aEezxQ",
    "change": "2026-12-23",
    "indexable": false,
    "bars": []
@@ -328,7 +328,7 @@
    "type": "match-en",
    "cle": "aston-villa-leeds-united-2026-12-26",
    "date": "2026-12-26T12:30:00.000Z",
-   "empreinte": "1PmO4eGyFVJTLkEjr_ICsA",
+   "empreinte": "rG2fcX3qC6lGRsZpyy_6JQ",
    "change": "2026-12-23",
    "indexable": false,
    "bars": []
@@ -410,15 +410,6 @@
    "cle": "brentford-crystal-palace-2027-01-02",
    "date": "2027-01-02T15:00:00.000Z",
    "empreinte": "1kADjVkb8AMf2ui2ElKKvg",
-   "change": "2026-12-23",
-   "indexable": false,
-   "bars": []
-  },
-  "/en/matches/brentford-everton-2026-11-23/": {
-   "type": "match-en",
-   "cle": "brentford-everton-2026-11-23",
-   "date": "2026-11-23T20:00:00.000Z",
-   "empreinte": "x9eeD4NBP4Y1wJYwtUxM4A",
    "change": "2026-12-23",
    "indexable": false,
    "bars": []
@@ -625,7 +616,7 @@
    "type": "match-en",
    "cle": "everton-man-city-2026-12-29",
    "date": "2026-12-29T20:15:00.000Z",
-   "empreinte": "l8tJ5ImPT8juKk3l1FN_6Q",
+   "empreinte": "PLI3MNbQleN6cfpp4Eicog",
    "change": "2026-12-23",
    "indexable": false,
    "bars": []
@@ -706,7 +697,7 @@
    "type": "match-en",
    "cle": "hull-city-leeds-united-2026-12-29",
    "date": "2026-12-29T19:30:00.000Z",
-   "empreinte": "UqwThpdR8VsGGtvkfsv4iA",
+   "empreinte": "KItRy9o9u5fNM3rUYjWVAQ",
    "change": "2026-12-23",
    "indexable": false,
    "bars": []
@@ -814,7 +805,7 @@
    "type": "match-en",
    "cle": "leeds-united-everton-2027-01-01",
    "date": "2027-01-01T20:00:00.000Z",
-   "empreinte": "x6Sc5GfoLdgT85RfpI8BOg",
+   "empreinte": "rY53vnjJjATEaLphFxwk7A",
    "change": "2026-12-23",
    "indexable": false,
    "bars": []
@@ -824,6 +815,15 @@
    "cle": "leeds-united-fulham-2026-12-19",
    "date": "2026-12-19T15:00:00.000Z",
    "empreinte": "tTvn2W476JR1dEr8o1Uh9A",
+   "change": "2026-12-23",
+   "indexable": false,
+   "bars": []
+  },
+  "/en/matches/leeds-united-man-city-2027-01-06/": {
+   "type": "match-en",
+   "cle": "leeds-united-man-city-2027-01-06",
+   "date": "2027-01-06T20:15:00.000Z",
+   "empreinte": "vwZH6iGIsuRKHm9TVAAyUA",
    "change": "2026-12-23",
    "indexable": false,
    "bars": []
@@ -931,7 +931,7 @@
    "type": "match-en",
    "cle": "man-city-tottenham-2027-01-03",
    "date": "2027-01-03T16:30:00.000Z",
-   "empreinte": "RgcFjdX7IVMwA_KxFQ886Q",
+   "empreinte": "7CZONHVgeEGx-sq6ctufBw",
    "change": "2026-12-23",
    "indexable": false,
    "bars": []
@@ -994,7 +994,7 @@
    "type": "match-en",
    "cle": "newcastle-man-city-2026-12-26",
    "date": "2026-12-26T20:00:00.000Z",
-   "empreinte": "PtSn7Tn6-zQ-T0HoIkT2pw",
+   "empreinte": "1z4Xg4qx25l1RNYyegLsVA",
    "change": "2026-12-23",
    "indexable": false,
    "bars": []
@@ -1272,7 +1272,7 @@
   "/en/premier-league/": {
    "type": "guide-en",
    "cle": "premier-league",
-   "empreinte": "mbd6UZUkfKOBVZWwCTkh6Q",
+   "empreinte": "GzNJlFNgS6PYznlDLuKN1Q",
    "change": "2026-12-23",
    "indexable": false,
    "bars": []
@@ -1280,7 +1280,7 @@
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "an1NiRpBSBf1JZLdwNMcMg",
+   "empreinte": "7rvj5Xj5fWvFn_jPAU8h4g",
    "change": "2026-12-23",
    "indexable": true,
    "bars": []
@@ -1894,7 +1894,7 @@
    "type": "match",
    "cle": "aston-villa-leeds-united-2026-12-26",
    "date": "2026-12-26T12:30:00.000Z",
-   "empreinte": "lIILyS3LBu_cQgHYTxJZyQ",
+   "empreinte": "CpqClhbY-Bu3EFQW7c9RnA",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -2867,36 +2867,6 @@
    "change": "2026-12-19",
    "indexable": false,
    "sansBar": true
-  },
-  "/matchs/brentford-everton-2026-11-23/": {
-   "type": "match",
-   "cle": "brentford-everton-2026-11-23",
-   "date": "2026-11-23T20:00:00.000Z",
-   "empreinte": "G7LNO-_DoBZzXo-EszvM_Q",
-   "change": "2026-12-23",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "brentford-everton-2026-11-23",
-    "ids": [
-     "cmwt6c6hy0006nntlnwttgrb5"
-    ],
-    "debut": "2026-11-23T20:00:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Premier League",
-    "domicile": {
-     "cle": "brentford",
-     "court": "Brentford",
-     "nom": "Brentford FC",
-     "slug": "brentford-fc"
-    },
-    "exterieur": {
-     "cle": "everton",
-     "court": "Everton",
-     "nom": "Everton FC",
-     "slug": "everton-fc"
-    }
-   }
   },
   "/matchs/brentford-newcastle-2026-12-19/": {
    "type": "match",
@@ -4301,7 +4271,7 @@
   "/matchs/club/inter/": {
    "type": "club",
    "cle": "inter",
-   "empreinte": "XR2ZSS_Yd1F3A8z0ArzAdw",
+   "empreinte": "7D9myzCAoG2vXW1HXU36IA",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -4371,7 +4341,7 @@
   "/matchs/club/lazio/": {
    "type": "club",
    "cle": "lazio",
-   "empreinte": "6BCQciJznlVyVcX6cwGeTw",
+   "empreinte": "qymf5padL8LrFWNjU8syfg",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -4427,7 +4397,7 @@
   "/matchs/club/leeds-united/": {
    "type": "club",
    "cle": "leeds-united",
-   "empreinte": "hiAQgecW_1PpcxHmIUII4g",
+   "empreinte": "gBJBg6bSQ3ivc9YKoX0jSg",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -4581,7 +4551,7 @@
   "/matchs/club/man-city/": {
    "type": "club",
    "cle": "man-city",
-   "empreinte": "axolspEo0BAqyh04Smsmgw",
+   "empreinte": "8tMLR6WsoYY71VpyW6GWDg",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -4882,7 +4852,7 @@
   "/matchs/club/real-madrid/": {
    "type": "club",
    "cle": "real-madrid",
-   "empreinte": "z3_Hpm4caFRNfSxBj1jTmQ",
+   "empreinte": "aoWufP4WVf-HxQ47rB8bGQ",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -5462,7 +5432,7 @@
   "/matchs/competition/premier-league/": {
    "type": "competition",
    "cle": "premier-league",
-   "empreinte": "sT6jZMOtXzQlQy_cW5fBMg",
+   "empreinte": "XsnW3asdmxzr78oFDbJqFg",
    "change": "2026-12-23",
    "indexable": true,
    "bars": []
@@ -5477,7 +5447,7 @@
   "/matchs/competition/serie-a/": {
    "type": "competition",
    "cle": "serie-a",
-   "empreinte": "g-GgoMGTgFUpVEVdKyBdSw",
+   "empreinte": "bTIO5To2ant5Q3hxgL2M2Q",
    "change": "2026-12-23",
    "indexable": true,
    "bars": []
@@ -6243,6 +6213,50 @@
     }
    }
   },
+  "/matchs/europa-real-madrid-2027-01-06/": {
+   "type": "match",
+   "cle": "europa-real-madrid-2027-01-06",
+   "date": "2027-01-06T20:00:00.000Z",
+   "empreinte": "erIfUyyuD0a1GxQpzQFeUg",
+   "change": "2026-12-23",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "europa-real-madrid-2027-01-06",
+    "ids": [
+     "cmxyukggy0041128byngf58xk"
+    ],
+    "debut": "2027-01-06T20:00:00.000Z",
+    "heureConfirmee": true,
+    "competition": "Coupe du Roi",
+    "domicile": {
+     "cle": "europa",
+     "court": "Europa",
+     "nom": "CE Europa",
+     "slug": "ce-europa"
+    },
+    "exterieur": {
+     "cle": "real-madrid",
+     "court": "Real Madrid",
+     "nom": "Real Madrid C.F.",
+     "slug": "real-madrid-c-f"
+    }
+   }
+  },
+  "/matchs/europa-real-madrid-2027-01-06/match.ics": {
+   "type": "evenement",
+   "cle": "europa-real-madrid-2027-01-06",
+   "empreinte": "2EmuVwYMA0NGcNEOWnEcqg",
+   "change": "2026-12-23",
+   "indexable": false
+  },
+  "/matchs/europa-real-madrid-2027-01-06/partage.jpg": {
+   "type": "partage",
+   "cle": "europa-real-madrid-2027-01-06",
+   "empreinte": "7H4Fzzuj1Tc-L7EqSlBV6A",
+   "change": "2026-12-23",
+   "indexable": false
+  },
   "/matchs/everton-aston-villa-2027-01-05/": {
    "type": "match",
    "cle": "everton-aston-villa-2027-01-05",
@@ -6321,7 +6335,7 @@
    "type": "match",
    "cle": "everton-man-city-2026-12-29",
    "date": "2026-12-29T20:15:00.000Z",
-   "empreinte": "bWxjwFpriB819dn4hn1fUw",
+   "empreinte": "yg8DPHQ1hs9EAiVyimH0CA",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -6455,7 +6469,7 @@
    "type": "match",
    "cle": "fiorentina-lazio-2027-01-02",
    "date": "2027-01-02T14:00:00.000Z",
-   "empreinte": "mdyTf2WyjNwfOpetO-lGJw",
+   "empreinte": "tFPphj27aSamAosUhnKCww",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -7163,7 +7177,7 @@
    "type": "match",
    "cle": "hull-city-leeds-united-2026-12-29",
    "date": "2026-12-29T19:30:00.000Z",
-   "empreinte": "JWvHS6Cb8I1xl-0gTXQjew",
+   "empreinte": "sVfiZroh5rj8AkwJ8nW8KQ",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -7365,7 +7379,7 @@
    "type": "match",
    "cle": "inter-sassuolo-calcio-2027-01-03",
    "date": "2027-01-03T11:30:00.000Z",
-   "empreinte": "c1bD6Tw4Zx0j3rMwZto4rQ",
+   "empreinte": "0AVkicl4cT79UKVqH5h_Jw",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -7875,6 +7889,50 @@
     }
    }
   },
+  "/matchs/lazio-inter-2027-01-06/": {
+   "type": "match",
+   "cle": "lazio-inter-2027-01-06",
+   "date": "2027-01-06T19:45:00.000Z",
+   "empreinte": "327GOMt5chuKkMdtvYpmrA",
+   "change": "2026-12-23",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "lazio-inter-2027-01-06",
+    "ids": [
+     "cmxeoy1to007sqxcbwghhn77s"
+    ],
+    "debut": "2027-01-06T19:45:00.000Z",
+    "heureConfirmee": true,
+    "competition": "Serie A",
+    "domicile": {
+     "cle": "lazio",
+     "court": "Lazio",
+     "nom": "SS Lazio",
+     "slug": "ss-lazio"
+    },
+    "exterieur": {
+     "cle": "inter",
+     "court": "Inter",
+     "nom": "FC Internazionale Milano",
+     "slug": "fc-internazionale-milano"
+    }
+   }
+  },
+  "/matchs/lazio-inter-2027-01-06/match.ics": {
+   "type": "evenement",
+   "cle": "lazio-inter-2027-01-06",
+   "empreinte": "kpz8RDuXOXD0p2R_1iwVUw",
+   "change": "2026-12-23",
+   "indexable": false
+  },
+  "/matchs/lazio-inter-2027-01-06/partage.jpg": {
+   "type": "partage",
+   "cle": "lazio-inter-2027-01-06",
+   "empreinte": "VmatGcCn2liBV_C6hlXArA",
+   "change": "2026-12-23",
+   "indexable": false
+  },
   "/matchs/lazio-rome-2026-12-13/": {
    "type": "match",
    "cle": "lazio-rome-2026-12-13",
@@ -8185,7 +8243,7 @@
    "type": "match",
    "cle": "leeds-united-everton-2027-01-01",
    "date": "2027-01-01T20:00:00.000Z",
-   "empreinte": "TWmE8-xy-W58yAqp4dniQg",
+   "empreinte": "0opyVxVLUB4Dgy-5Juveqg",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -8262,6 +8320,50 @@
      "slug": "fulham-fc"
     }
    }
+  },
+  "/matchs/leeds-united-man-city-2027-01-06/": {
+   "type": "match",
+   "cle": "leeds-united-man-city-2027-01-06",
+   "date": "2027-01-06T20:15:00.000Z",
+   "empreinte": "hw4uxtfTQ3xcsrgWnQ9c4w",
+   "change": "2026-12-23",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "leeds-united-man-city-2027-01-06",
+    "ids": [
+     "cmxeoy1tp007uqxcb5lmgwqov"
+    ],
+    "debut": "2027-01-06T20:15:00.000Z",
+    "heureConfirmee": true,
+    "competition": "Premier League",
+    "domicile": {
+     "cle": "leeds-united",
+     "court": "Leeds United",
+     "nom": "Leeds United FC",
+     "slug": "leeds-united-fc"
+    },
+    "exterieur": {
+     "cle": "man-city",
+     "court": "Man City",
+     "nom": "Manchester City",
+     "slug": "manchester-city"
+    }
+   }
+  },
+  "/matchs/leeds-united-man-city-2027-01-06/match.ics": {
+   "type": "evenement",
+   "cle": "leeds-united-man-city-2027-01-06",
+   "empreinte": "mWzDopZh9hYz2oUzL1eRZA",
+   "change": "2026-12-23",
+   "indexable": false
+  },
+  "/matchs/leeds-united-man-city-2027-01-06/partage.jpg": {
+   "type": "partage",
+   "cle": "leeds-united-man-city-2027-01-06",
+   "empreinte": "VuEgJ_6o3pCWgf1A1Iyr2Q",
+   "change": "2026-12-23",
+   "indexable": false
   },
   "/matchs/leipzig-dortmund-2026-12-19/": {
    "type": "match",
@@ -8432,36 +8534,6 @@
      "court": "Deportivo Alavés",
      "nom": "Deportivo Alavés",
      "slug": "deportivo-alaves"
-    }
-   }
-  },
-  "/matchs/levante-elche-2026-11-23/": {
-   "type": "match",
-   "cle": "levante-elche-2026-11-23",
-   "date": "2026-11-23T20:00:00.000Z",
-   "empreinte": "_XHZxHd1Q64GDwm6wZeTwg",
-   "change": "2026-12-23",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "levante-elche-2026-11-23",
-    "ids": [
-     "cmwt6c6gu0004nntllpyyi3tl"
-    ],
-    "debut": "2026-11-23T20:00:00.000Z",
-    "heureConfirmee": true,
-    "competition": "LaLiga",
-    "domicile": {
-     "cle": "levante",
-     "court": "Levante",
-     "nom": "Levante UD",
-     "slug": "levante-ud"
-    },
-    "exterieur": {
-     "cle": "elche",
-     "court": "Elche",
-     "nom": "Elche CF",
-     "slug": "elche-cf"
     }
    }
   },
@@ -9089,7 +9161,7 @@
    "type": "match",
    "cle": "man-city-tottenham-2027-01-03",
    "date": "2027-01-03T16:30:00.000Z",
-   "empreinte": "hc8wFhEgZN5RUo5KhrVAEQ",
+   "empreinte": "3dw56peoeqeBn-KPdpXyDg",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -9457,36 +9529,6 @@
    "indexable": false,
    "sansBar": true
   },
-  "/matchs/monza-fiorentina-2026-11-23/": {
-   "type": "match",
-   "cle": "monza-fiorentina-2026-11-23",
-   "date": "2026-11-23T19:45:00.000Z",
-   "empreinte": "WQi5rYb3Uj8OzFZYGDHsFQ",
-   "change": "2026-12-23",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "monza-fiorentina-2026-11-23",
-    "ids": [
-     "cmwt6c6iz0008nntlwdlk98qz"
-    ],
-    "debut": "2026-11-23T19:45:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Serie A",
-    "domicile": {
-     "cle": "monza",
-     "court": "Monza",
-     "nom": "AC Monza",
-     "slug": "ac-monza"
-    },
-    "exterieur": {
-     "cle": "fiorentina",
-     "court": "Fiorentina",
-     "nom": "ACF Fiorentina",
-     "slug": "acf-fiorentina"
-    }
-   }
-  },
   "/matchs/monza-milan-2027-01-02/": {
    "type": "match",
    "cle": "monza-milan-2027-01-02",
@@ -9603,7 +9645,7 @@
    "type": "match",
    "cle": "newcastle-man-city-2026-12-26",
    "date": "2026-12-26T20:00:00.000Z",
-   "empreinte": "WGAHE8H_wNiwC3jEBiNFJg",
+   "empreinte": "5uozUwIMod1hH9k4j8DR-w",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -10924,7 +10966,7 @@
    "type": "match",
    "cle": "real-madrid-getafe-2027-01-03",
    "date": "2027-01-03T15:15:00.000Z",
-   "empreinte": "443mWUejsHrJeHiV8nLABg",
+   "empreinte": "qVW8JVzlAQneaqZPpZM7eA",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -14839,6 +14881,50 @@
    "sequence": 0,
    "modifie": "2026-12-23T19:31:12Z"
   },
+  "cmxeoy1to007sqxcbwghhn77s@baromatch.fr": {
+   "ids": [
+    "cmxeoy1to007sqxcbwghhn77s"
+   ],
+   "slug": "lazio-inter-2027-01-06",
+   "debut": "2027-01-06T19:45:00.000Z",
+   "heureConfirmee": true,
+   "competition": "Serie A",
+   "domicile": {
+    "cle": "lazio",
+    "court": "Lazio",
+    "nom": "SS Lazio"
+   },
+   "exterieur": {
+    "cle": "inter",
+    "court": "Inter",
+    "nom": "FC Internazionale Milano"
+   },
+   "empreinte": "C830HAMMiqJsJFsv0BNqxA",
+   "sequence": 0,
+   "modifie": "2026-12-23T20:24:05Z"
+  },
+  "cmxeoy1tp007uqxcb5lmgwqov@baromatch.fr": {
+   "ids": [
+    "cmxeoy1tp007uqxcb5lmgwqov"
+   ],
+   "slug": "leeds-united-man-city-2027-01-06",
+   "debut": "2027-01-06T20:15:00.000Z",
+   "heureConfirmee": true,
+   "competition": "Premier League",
+   "domicile": {
+    "cle": "leeds-united",
+    "court": "Leeds United",
+    "nom": "Leeds United FC"
+   },
+   "exterieur": {
+    "cle": "man-city",
+    "court": "Man City",
+    "nom": "Manchester City"
+   },
+   "empreinte": "zQPrr4rz27emR1ywjMomIA",
+   "sequence": 0,
+   "modifie": "2026-12-23T20:24:05Z"
+  },
   "cmxeoy1ui009aqxcbbzvvieor@baromatch.fr": {
    "ids": [
     "cmxeoy1ui009aqxcbbzvvieor"
@@ -15938,6 +16024,28 @@
    "empreinte": "s3jmLpFetzJnKSwMkJt8Zw",
    "sequence": 0,
    "modifie": "2026-12-23T15:49:33Z"
+  },
+  "cmxyukggy0041128byngf58xk@baromatch.fr": {
+   "ids": [
+    "cmxyukggy0041128byngf58xk"
+   ],
+   "slug": "europa-real-madrid-2027-01-06",
+   "debut": "2027-01-06T20:00:00.000Z",
+   "heureConfirmee": true,
+   "competition": "Coupe du Roi",
+   "domicile": {
+    "cle": "europa",
+    "court": "Europa",
+    "nom": "CE Europa"
+   },
+   "exterieur": {
+    "cle": "real-madrid",
+    "court": "Real Madrid",
+    "nom": "Real Madrid C.F."
+   },
+   "empreinte": "wIKR4uB9U_fVoNKzpgTPOQ",
+   "sequence": 0,
+   "modifie": "2026-12-23T20:24:05Z"
   },
   "cmxyukghn004d128btoceexo2@baromatch.fr": {
    "ids": [

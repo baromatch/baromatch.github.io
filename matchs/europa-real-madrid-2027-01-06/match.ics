@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxyukggy0041128byngf58xk@baromatch.fr
+DTSTAMP:20261223T202405Z
+SEQUENCE:0
+DTSTART:20270106T200000Z
+DTEND:20270106T220000Z
+SUMMARY:Europa – Real Madrid
+DESCRIPTION:Coupe du Roi · CE Europa – Real Madrid C.F.\nCoup d’envoi 
+ mercredi 6 janvier à 21:00\, heure de Paris.\nLa page du match : https:/
+ /baromatch.fr/matchs/europa-real-madrid-2027-01-06/
+URL:https://baromatch.fr/matchs/europa-real-madrid-2027-01-06/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

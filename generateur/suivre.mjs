@@ -84,6 +84,10 @@ export const barsDe = (matchs) => {
 // Les matchs d’un club, ou d’une compétition, parmi ceux du passage (aVenir : ceux qui ne sont pas finis).
 const matchsDuClub = (cle, aVenir) => aVenir.filter((m) => m.domicile.cle === cle || m.exterieur.cle === cle);
 const matchsDeLaCompetition = (nom, aVenir) => aVenir.filter((m) => m.competition === nom);
+// Un club de la liste ou une compétition suivie joue-t-il ce jour-là (« 2026-10-26 ») ? La réponse de sa page change alors avec la soirée
+// (« Oui », « depuis 20:45 », « C’est joué ») : les passages du soir la refont, même sans bar (construire.mjs).
+export const unSuiviJoue = (matchs, jour) => matchs.some((m) => jourDeParis(m.debut) === jour
+  && (m.competition in TEXTES_SUIVRE.competitions || [m.domicile, m.exterieur].some(({ cle }) => cle in TEXTES_SUIVRE.clubs)));
 // La page d’un club, ou d’une compétition, montre-t-elle au moins un vrai bar ? Son titre et les liens vers elle ne
 // disent « où » qu’alors.
 export const clubAvecBars = (cle, aVenir) => barsDe(matchsDuClub(cle, aVenir)).length > 0;

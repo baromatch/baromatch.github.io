@@ -8,9 +8,9 @@
 // coup plus de la moitié des pages déjà publiées, puis écrit seulement ce qui a changé, dans la liste blanche
 // (etat.mjs) : matchs/, regarder-le-match/, bar/, ce-soir/, en/, agenda/ et sitemap.xml. Hors d’elle, une seule chose :
 // le bloc « Les matchs de la semaine » de l’accueil, entre ses deux repères, et rien d’autre de index.html (accueil.mjs).
-// --seulement-un-soir-de-match (les passages du soir de l’Action, chaque heure) : un jour où aucun bar ne diffuse de
-// match, rien n’est refait ni écrit, et sur GitHub, l’étape le dit à la suivante (« refaites=non ») pour que rien ne
-// soit enregistré, pas même les pages que la mesure d’audience aurait réécrites.
+// --seulement-un-soir-de-match (les passages du soir de l’Action, chaque heure) : un jour où ni un club de la liste, ni une
+// compétition suivie ne joue, et où aucun bar ne diffuse de match, rien n’est refait ni écrit, et sur GitHub, l’étape le dit à la
+// suivante (« refaites=non ») pour que rien ne soit enregistré, pas même les pages que la mesure d’audience aurait réécrites.
 // --changees écrit, une par ligne, les adresses indexables dont le contenu a changé, et celles qui ne sont plus
 // indexables (pour IndexNow).
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -26,6 +26,7 @@ import { CHEMIN_DE_L_APERCU, CHEMIN_DE_LA_STORY, LARGEUR_DE_L_APERCU, LARGEUR_ST
 import { RACINE } from './contenu.mjs';
 import { jourDeParis } from './heure.mjs';
 import { adresseDe } from './jsonld.mjs';
+import { unSuiviJoue } from './suivre.mjs';
 import {
   anciensDe, effacerUnFichier, ecrireUnFichier, empreinte, estEffacable, estPermis, FICHIER_ETAT, fichierDuChemin, lireLEtat, nouveauPlan, nouvelEtat, PLAN, texteDeLEtat,
 } from './etat.mjs';
@@ -82,9 +83,10 @@ export const construire = async ({
   if (!encodeur.qr) journal(`avertissement : affiches : ${encodeur.raison} ; les affiches à imprimer ne sont pas écrites.`);
   const site = await construireEnMemoire({ source, maintenant, racine, contenu, adresse, anciens: anciensDe(precedent), images: charge.rendu ? { signature: charge.rendu.signature } : false, qr: encodeur.qr });
 
-  // Un passage du soir, un jour où aucun bar ne diffuse de match : rien n’est refait, rien n’est écrit.
-  if (seulementUnSoirDeMatch && !site.donnees.soirees.some((s) => jourDeParis(s.match.debut) === jourDeParis(maintenant))) {
-    journal('Aucun bar ne diffuse de match aujourd’hui : rien n’est refait.');
+  // Un passage du soir, un jour sans match suivi, ni match dans un bar : rien n’est refait, rien n’est écrit. Un jour de match, tout l’est,
+  // même sans bar : « Le PSG joue ce soir ? Oui : Lens – PSG, depuis 20:45. » ne reste pas jusqu’au passage des trois heures.
+  if (seulementUnSoirDeMatch && !unSuiviJoue(site.donnees.matchs, jourDeParis(maintenant)) && !site.donnees.soirees.some((s) => jourDeParis(s.match.debut) === jourDeParis(maintenant))) {
+    journal('Aucun match suivi aujourd’hui, aucun dans un bar : rien n’est refait.');
     return {
       etat: precedent, plan: null, fichiers: [], ecrits: [], supprimees: [], changees: [], compte: {}, avertissements: [],
       donnees: site.donnees, accueil: { bloc: null, ecrit: false }, refaites: false,

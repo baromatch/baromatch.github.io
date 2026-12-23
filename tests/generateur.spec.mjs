@@ -17,6 +17,7 @@ import { arrondissementDe, clubDe, indexerLesClubs, lireLAdresse, nomInterdit, o
 import { motDAlcool } from '../generateur/alcool.mjs';
 import { heureDeParis, isoDeParis, jourDeParis, quandEnLettres } from '../generateur/heure.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
+import { unSuiviJoue } from '../generateur/suivre.mjs';
 import { fabriquerLesPages, SEUILS } from '../generateur/pages.mjs';
 import { blocsDe, chargerLeVocabulaire, validerLaPage, validerUnBloc } from '../generateur/validateur.mjs';
 import { controlerLaPage, texteVisible } from '../generateur/controle.mjs';
@@ -1724,24 +1725,40 @@ test.describe('d’un passage à l’autre', () => {
     expect(source).toContain('if (typeof options.changees === \'string\') writeFileSync(options.changees');
   });
 
-  test('un passage du soir (chaque heure, de 18 h à minuit à Paris) ne refait les pages qu’un jour où un bar diffuse un match', async () => {
-    // Le lundi 26 octobre, aucune soirée dans le scénario : rien n’est refait, rien n’est écrit, pas même l’état ou le
+  test('un passage du soir (chaque heure, de 18 h à minuit à Paris) ne refait les pages qu’un jour où joue un club ou une compétition suivis, ou un bar diffuse un match', async () => {
+    // Le mardi 27 octobre, aucun match dans le scénario : rien n’est refait, rien n’est écrit, pas même l’état ou le
     // plan du site, et le journal le dit.
     const sortie = dossierVide();
     const journal = [];
-    const rien = await passer(sortie, '2026-10-26T18:17:00Z', { seulementUnSoirDeMatch: true, journal: (ligne) => journal.push(ligne) });
+    const rien = await passer(sortie, '2026-10-27T18:17:00Z', { seulementUnSoirDeMatch: true, journal: (ligne) => journal.push(ligne) });
     expect(rien.ecrits).toEqual([]);
     expect(rien.changees).toEqual([]);
     expect(readdirSync(sortie)).toEqual([]);
-    expect(journal).toContain('Aucun bar ne diffuse de match aujourd’hui : rien n’est refait.');
+    expect(journal).toContain('Aucun match suivi aujourd’hui, aucun dans un bar : rien n’est refait.');
+    // Le lundi 26, Lille – Lens, sans aucun bar : la réponse de la page de la Ligue 1 suit la soirée. À 19 h 17 à Paris, « Oui : » ; à 21 h 17,
+    // le match commencé, « depuis 20:00 » ; à 23 h 17, « C’est joué ».
+    const sansBar = dossierVide();
+    const reponse = () => readFileSync(path.join(sansBar, 'matchs', 'competition', 'ligue-1', 'index.html'), 'utf8').match(/<span class="prochain__reponse"[^>]*>([^<]*)</)[1].replace(/\s+/g, ' ');
+    const lues = [];
+    for (const heure of ['18:17', '20:17', '22:17']) {
+      const passage = await passer(sansBar, `2026-10-26T${heure}:00Z`, { seulementUnSoirDeMatch: true, contenu: { ...contenu, publies: [] }, accepterLesSuppressions: true });
+      expect(passage.donnees.soirees).toEqual([]);
+      expect(passage.ecrits).toEqual(expect.arrayContaining(['/matchs/club/lille/', '/matchs/club/lens/', '/matchs/competition/ligue-1/']));
+      lues.push(reponse());
+    }
+    expect(lues).toEqual(['Oui :', 'Oui : Lille – Lens, depuis 20:00.', 'C’est joué : Lille – Lens.']);
     // Le vendredi 23 octobre, une soirée à 20 h 45 : le passage du soir refait tout, comme les autres.
     const soir = await passer(sortie, '2026-10-23T18:17:00Z', { seulementUnSoirDeMatch: true });
     expect(soir.ecrits.length).toBeGreaterThan(0);
     expect(existsSync(path.join(sortie, 'regarder-le-match/etat.json'))).toBe(true);
-    // Sans l’option (toutes les 3 heures, juste après minuit, à la main, après un envoi sur main), un jour sans soirée
+    // Un match que personne ne suit (ni la compétition, ni un club de la liste) ne réveille pas les passages du soir ; un club de la liste,
+    // dans une coupe sans page, oui.
+    const joue = (competition, ...cles) => unSuiviJoue([{ debut: Date.parse('2026-10-27T20:00:00Z'), competition, domicile: { cle: cles[0] }, exterieur: { cle: cles[1] } }], '2026-10-27');
+    expect([joue('Championnat de Norvège', 'brann', 'molde'), joue('Coupe de France', 'thaon', 'om'), joue('Premier League', 'fulham', 'everton')]).toEqual([false, true, true]);
+    // Sans l’option (toutes les 3 heures, juste après minuit, à la main, après un envoi sur main), un jour sans match
     // refait les pages aussi.
     const autre = dossierVide();
-    expect((await passer(autre, '2026-10-26T18:17:00Z')).ecrits.length).toBeGreaterThan(0);
+    expect((await passer(autre, '2026-10-27T18:17:00Z')).ecrits.length).toBeGreaterThan(0);
   });
 
   test('sur GitHub, un passage du soir sans match le dit à l’étape suivante (« refaites=non ») pour qu’elle n’enregistre rien', () => {
@@ -1750,10 +1767,9 @@ test.describe('d’un passage à l’autre', () => {
     const sortie = dossierVide();
     const sorties = path.join(sortie, '..', `sorties-${path.basename(sortie)}.txt`);
     const changees = path.join(sortie, '..', `changees-${path.basename(sortie)}.txt`);
-    // En ligne de commande, les bars publiés sont ceux du site, jamais les bars inventés du scénario : aucun jour n’a de
-    // soirée.
+    // Le mardi 27 octobre, aucun match dans le scénario.
     const lancer = (...options) => spawnSync(process.execPath, [path.join(racine, 'generateur', 'construire.mjs'), `--source=scenario:${SCENARIO}`,
-      `--sortie=${sortie}`, '--maintenant=2026-10-26T18:17:00Z', `--changees=${changees}`, ...options], {
+      `--sortie=${sortie}`, '--maintenant=2026-10-27T18:17:00Z', `--changees=${changees}`, ...options], {
       encoding: 'utf8', env: { ...process.env, GITHUB_OUTPUT: sorties },
     });
     writeFileSync(sorties, '');
@@ -1762,7 +1778,7 @@ test.describe('d’un passage à l’autre', () => {
     expect(readFileSync(sorties, 'utf8')).toBe('refaites=non\n');
     expect(readFileSync(changees, 'utf8')).toBe('');
     expect(readdirSync(sortie)).toEqual([]);
-    expect(rien.stdout).toContain('Aucun bar ne diffuse de match aujourd’hui : rien n’est refait.');
+    expect(rien.stdout).toContain('Aucun match suivi aujourd’hui, aucun dans un bar : rien n’est refait.');
     // Des pages refaites (ici, sans l’option), rien n’est ajouté aux sorties : l’envoi se fait comme d’habitude.
     writeFileSync(sorties, '');
     const soir = lancer();

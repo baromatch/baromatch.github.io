@@ -139,7 +139,7 @@ a:hover{ color: var(--goutte); }
 @media (min-width: 720px) {
 .entete__logo{ width: 156px; }
 }
-/* La tête du « m » monte au-dessus des lettres : le dessin remonte d’autant, et le milieu des lettres reste à celui de la ligne. */
+/* La tête du « m » dépasse : le dessin remonte d’autant. */
 .entete__logo svg{ width: 100%; height: auto; translate: 0 -22.9%; }
 .entete__logo{ display: flex; align-items: center; min-height: 70px; }
 @media (min-width: 60em) {
@@ -857,7 +857,7 @@ body{ --bandeau: max(2rem, 1.5813rem + 12px); }
 :where(.jour) :where(.nuit) a{ color: var(--ambre); }
 :where(.jour) :where(.nuit) a:hover{ color: var(--goutte); }
 :where(.jour) .nuit{ color: var(--texte); }
-/* Le jour, le nom est d’une seule encre ; la nuit, il garde les couleurs de son dessin : le « m », c’est toi, en ambre. */
+/* Le jour, le nom est d’une encre : */
 .jour .entete__logo path{ fill: var(--texte); }
 .jour .film__texte summary:hover, .jour .attente__corriger:hover{ color: var(--texte-doux); }
 .jour .ouverture{ padding-bottom: 56px; }

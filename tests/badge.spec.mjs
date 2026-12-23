@@ -24,15 +24,15 @@ const DESSIN = {
 
 // Les tracés et les couleurs du logo dans sa tuile (generateur/contenu/tuile.svg) : le badge dessine le même. (Jusqu’au 23 décembre 2026,
 // c’était un verre, celui du « o » de l’ancien logo.)
-const traces = (source) => [...source.matchAll(/<path fill="([^"]+)" d="([^"]+)"/g)].map(([, couleur, d]) => [couleur.replace(/#(?:tu|bdg)-/, '#'), d]);
+const traces = (source) => [...source.matchAll(/<path fill="([^"]+)" d="([^"]+)"/g)].map(([, couleur, d]) => [couleur, d]);
 const TUILE = traces(readFileSync(duDepot('generateur', 'contenu', 'tuile.svg'), 'utf8'));
 
 test.describe('le badge fixe', () => {
   test('360 × 72, la nuit, un bord fin blanc à 14 %, en pilule ; le logo dans sa tuile à gauche', () => {
     expect(SVG).toMatch(new RegExp(`^<svg xmlns="http://www.w3.org/2000/svg" width="${DESSIN.largeur}" height="${DESSIN.hauteur}" viewBox="0 0 ${DESSIN.largeur} ${DESSIN.hauteur}" role="img"`));
     expect(SVG).toContain(`<rect x="0.5" y="0.5" width="${DESSIN.largeur - 1}" height="${DESSIN.hauteur - 1}" rx="${(DESSIN.hauteur - 1) / 2}" fill="${DESSIN.fond}" stroke="#FFFFFF" stroke-opacity="0.14"/>`);
-    // La tuile, puis les potes, toi, le comptoir, tes mains et le ballon : six formes, les mêmes que celles du site.
-    expect(TUILE).toHaveLength(6);
+    // Les potes, toi, le comptoir, tes mains et le ballon : cinq formes, les mêmes que celles du site.
+    expect(TUILE).toHaveLength(5);
     expect(traces(SVG)).toEqual(TUILE);
     // Elle tient dans l’arrondi de la pilule, à gauche : 46 px de haut, centrée.
     expect(SVG).toContain('<svg x="16" y="13" width="46" height="46" viewBox="0 0 1024 1024">');

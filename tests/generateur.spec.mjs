@@ -1847,7 +1847,8 @@ test.describe('d’un passage à l’autre', () => {
     expect(svg).toContain('fill="#F7F7F9"');
     expect(svg).toContain('<tspan fill="#FFB13D">sur Baromatch</tspan>');
     expect(svg).toContain('font-family="\'Bricolage Grotesque\', system-ui, -apple-system, \'Segoe UI\', Roboto, Arial, sans-serif"');
-    expect(svg).toContain('stop-color="#FFB13D"');
+    // Le logo dans sa tuile, tel que le cadre du site le donne (contenu/tuile.svg).
+    for (const [, d] of readFileSync(path.join(racine, 'generateur', 'contenu', 'tuile.svg'), 'utf8').matchAll(/ d="([^"]+)"/g)) expect(svg).toContain(` d="${d}"`);
     for (const slug of ['la-cave-des-gones-lyon-2', 'le-zinc-des-amis-paris-11', 'au-bon-coin-lyon-2']) {
       expect(badge(slug)).not.toMatch(/Réserve|Pinte|offre|<script|href=|Ce soir|Aujourd/i);
     }

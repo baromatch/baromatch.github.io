@@ -205,8 +205,9 @@ test.describe('au premier écran', () => {
     const sonde = createServer();
     sonde.listen(0, '127.0.0.1', () => { const { port } = sonde.address(); sonde.close(() => resoudre(port)); });
   });
-  // La trêve (une ligne), et un soir où Monaco et Rennes jouent (deux ou trois).
+  // La trêve, et un soir où Monaco et Rennes jouent.
   const INSTANTS = ['2026-12-23T18:00', '2027-01-02T21:30'];
+  const PAGES = ['club/psg', 'club/monaco', 'club/rennes', 'competition/ligue-1', 'competition/ligue-des-champions', 'competition/liga', 'competition/serie-a'];
   test.beforeAll(async () => {
     test.setTimeout(120_000);
     dossiers = INSTANTS.map(() => mkdtempSync(path.join(tmpdir(), 'question-du-soir-')));
@@ -245,7 +246,7 @@ test.describe('au premier écran', () => {
       const onglet = await contexte.newPage();
       for (const [i, serveur] of serveurs.entries()) {
         await onglet.clock.setFixedTime(a(INSTANTS[i]));
-        for (const chemin of ['club/psg', 'club/monaco', 'club/rennes', 'competition/ligue-1', 'competition/ligue-des-champions', 'competition/liga', 'competition/serie-a']) {
+        for (const chemin of PAGES) {
           await onglet.goto(`${serveur.adresse}/matchs/${chemin}/`);
           if (texte) await onglet.evaluate((t) => { document.documentElement.style.fontSize = t; }, texte);
           await onglet.evaluate(() => document.fonts.ready);
@@ -256,11 +257,36 @@ test.describe('au premier écran', () => {
           if (m.reste) expect(m.lignes.filter((ligne) => seTouchent(ligne, m.reste)), `${ou} : pas sous le sous-bock`).toEqual([]);
           if (texte) continue;
           expect(m.bouton.bottom, `${ou} : le bouton`).toBeLessThanOrEqual(m.hauteur);
-          // Un soir sans match, un club et la Ligue 1 tiennent en une ligne sur un téléphone d’aujourd’hui, un nom plus long en deux.
-          if (i === 0 && largeur >= 375) expect(m.rangs, `${ou} : ses lignes`).toBeLessThanOrEqual(/club|ligue-1$/.test(chemin) ? 1 : 2);
+          // Un club sans match ce soir-là : une ligne. Une compétition, ou un match nommé : la réponse va dessous.
+          expect(m.rangs, `${ou} : ses lignes`).toBe(chemin.startsWith('club/') && (i === 0 || chemin === 'club/psg') ? 1 : 2);
         }
       }
       await contexte.close();
     });
   }
+
+  // Sur une connexion lente, la page s’affiche dans la police de secours, un peu plus large : une ligne de plus, puis de moins quand la
+  // police arrive, et tout le premier écran bouge (0,13 sur la page de la Ligue 1, le 23 décembre 2026 ; tests/police.spec.mjs).
+  test('la question a le même nombre de lignes avant et après l’arrivée de la police, de 320 à 430 px', async ({ browser }) => {
+    const lire = async (sansLaPolice) => {
+      const contexte = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+      const onglet = await contexte.newPage();
+      if (sansLaPolice) await onglet.route('**/fonts/*.woff2', (route) => route.abort());
+      const lues = [];
+      for (const [i, serveur] of serveurs.entries()) {
+        for (const chemin of PAGES) {
+          await onglet.goto(`${serveur.adresse}/matchs/${chemin}/`);
+          await onglet.evaluate(() => document.fonts.ready);
+          for (const largeur of [320, 344, 360, 375, 390, 393, 412, 430]) {
+            await onglet.setViewportSize({ width: largeur, height: 844 });
+            lues.push([`${chemin}, ${INSTANTS[i]}, ${largeur} px`, (await mesurer(onglet)).rangs]);
+          }
+        }
+      }
+      expect(await onglet.evaluate(() => [...document.fonts].some((f) => f.family === 'Bricolage Grotesque' && f.status === 'loaded'))).toBe(!sansLaPolice);
+      await contexte.close();
+      return lues;
+    };
+    expect(await lire(true)).toEqual(await lire(false));
+  });
 });

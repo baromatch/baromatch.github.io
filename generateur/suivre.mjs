@@ -53,6 +53,8 @@ const ETAT_DE_L_APPLI = TEXTES_DE_L_APPLI.phrases.find((p) => p.nom === 'l’acc
 // n’a pas plus de matchs que cela n’a pas de plis.
 const JOURNEE_OUVERTE = 9;
 const JOURNEE_MS = 4 * JOUR_MS;
+// Ce qui tient sur une ligne d’un téléphone de 360 px, dans la police du site comme dans celle de secours (club.css, .prochain__question).
+const SIGNES_PAR_LIGNE = 46;
 
 // Le moment des prochains matchs d’une compétition, à Paris, pour son titre (21 décembre 2026) : « weekEnd » quand au
 // moins deux de ses matchs se jouent d’ici la fin du week-end, du vendredi au dimanche ; sinon « semaine » quand au
@@ -163,10 +165,17 @@ export const fabriquerLesPagesSuivies = ({ donnees, contenu, cadre, avecPresse =
   // (scene.mjs, resteSurCarton : c’est lui qui vole jusqu’à la page du match) ; une compétition, le même, sur
   // le coin de l’affiche au milieu de sa table (disque.mjs, etalDeLaCompetition ; surLaTable).
   const leReste = (m, classe) => (tableauPossible(m, { maintenant }) ? resteSurCarton(m, { classe }) : '');
-  // « Le PSG joue ce soir ? Rien au programme. » (question-du-soir.mjs), la première ligne de ces mots : le match qui la suit finit la
-  // phrase. Sa réponse n’est vraie qu’aujourd’hui : elle reste hors de l’extrait d’un moteur. « Le prochain : » ne se dessine qu’après une
-  // réponse qui nomme déjà un match ; sinon il se dit, comme avant : le jour du match, juste dessous, suffit.
-  const laQuestion = ({ question, reponse, suite }) => `<span class="prochain__question">${e(question)}${reponse ? ` <span class="prochain__reponse"${SANS_EXTRAIT}>${e(reponse)}</span>` : ''}${suite ? ` <span class="${reponse.includes('– ') ? 'prochain__suite' : 'visuellement-cache'}">${e(suite)}</span>` : ''}</span> `;
+  // « Le PSG joue ce soir ? Rien au programme. » (question-du-soir.mjs), en tête de ces mots : le match qui la suit finit la phrase. Sa
+  // réponse n’est vraie qu’aujourd’hui : elle reste hors de l’extrait d’un moteur. Courte (un club), elle tient sur la ligne de la question ;
+  // plus longue, elle va dessous, toujours : une coupe qui dépendrait de la largeur des lettres ferait bouger la page quand la police arrive.
+  // « Le prochain : » la suit s’il reste de la place ; sinon il se dit sans se dessiner, comme avant : le jour du match, dessous, suffit.
+  const laQuestion = ({ question, reponse, suite }) => {
+    const tient = (...mots) => mots.join(' ').length <= SIGNES_PAR_LIGNE;
+    const dessous = !tient(question, reponse);
+    const reste = [reponse && `<span class="prochain__reponse"${SANS_EXTRAIT}>${e(reponse)}</span>`,
+      suite && `<span class="${dessous && tient(reponse, suite) ? 'prochain__suite' : 'visuellement-cache'}">${e(suite)}</span>`].filter(Boolean).join(' ');
+    return `<span class="prochain__question">${e(question)}${reste && ` ${dessous ? `<span class="prochain__dessous">${reste}</span>` : reste}`}</span> `;
+  };
   const leProchain = (m, ou, { surLaTable = false, question = null } = {}) => {
     const nom = `${e(m.domicile.court)} – ${e(m.exterieur.court)}`;
     const classe = `prochain__nom${nomCourt(m).length > 24 ? ' prochain__nom--long' : ''}`;

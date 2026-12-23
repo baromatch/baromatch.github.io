@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1tk007kqxcbglw0kywv@baromatch.fr
+DTSTAMP:20261223T190522Z
+SEQUENCE:0
+DTSTART:20270106T170000Z
+DTEND:20270106T190000Z
+SUMMARY:Atalanta – Côme
+DESCRIPTION:Serie A · Atalanta BC – Como 1907\nCoup d’envoi mercredi 6
+  janvier à 18:00\, heure de Paris.\nLa page du match : https://baromatch
+ .fr/matchs/atalanta-como-1907-2027-01-06/
+URL:https://baromatch.fr/matchs/atalanta-como-1907-2027-01-06/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

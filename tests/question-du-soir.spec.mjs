@@ -1,8 +1,9 @@
-// « Le PSG joue ce soir ? Non. Le prochain : » (generateur/question-du-soir.mjs) : la question que se pose un fan, et sa réponse, au premier
-// écran de la page d’un club de la liste ou d’une compétition, au-dessus du match qui finit la phrase. Heure par heure, à Paris : la veille,
-// à minuit pile, le jour du match, pendant, après ; une heure à confirmer, un match reporté, une trêve, aucun match au programme. Puis sur
-// les pages, avec les vrais matchs de décembre et de janvier : une seule phrase, rien de répété, la réponse hors de l’extrait d’un moteur ;
-// et dans un navigateur : jamais sous le sous-bock qui compte, et le bouton reste entier au premier écran d’un téléphone.
+// « Le PSG joue ce soir ? Rien au programme. Le prochain : » (generateur/question-du-soir.mjs) : la question que se pose un fan, et sa
+// réponse, au premier écran de la page d’un club de la liste ou d’une compétition, au-dessus du match qui finit la phrase. Heure par heure,
+// à Paris : la veille, à minuit pile, le jour du match, pendant, après ; une heure à confirmer, un match reporté, une trêve, aucun match au
+// programme. Jamais « Non » pour un soir vide : un amical, ou un match que la liste de l’appli n’a pas, se joue peut-être. Puis sur les
+// pages, avec les vrais matchs de décembre et de janvier : une seule phrase, rien de répété, la réponse hors de l’extrait d’un moteur ; et
+// dans un navigateur : jamais sous le sous-bock qui compte, et le bouton reste entier au premier écran d’un téléphone.
 import { test, expect } from '@playwright/test';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { createServer } from 'node:net';
@@ -45,14 +46,14 @@ test.describe('la réponse, d’après les données et l’heure de Paris', () =
   test('un club : la veille, à minuit pile, le jour, pendant, après, et le lendemain', () => {
     const matchs = [COUPE, LENS_PSG];
     verifier(PSG, [
-      ['la veille, à la dernière seconde', matchs, '2027-01-02T23:59:59', 'Le PSG joue ce soir ? Non. Le prochain :'],
+      ['la veille, à la dernière seconde', matchs, '2027-01-02T23:59:59', 'Le PSG joue ce soir ? Rien au programme. Le prochain :'],
       ['à minuit pile, le jour du match', matchs, '2027-01-03T00:00:00', 'Le PSG joue ce soir ? Oui :'],
       ['l’après-midi', matchs, '2027-01-03T14:00', 'Le PSG joue ce soir ? Oui :'],
       ['la dernière minute avant le coup d’envoi', matchs, '2027-01-03T20:44', 'Le PSG joue ce soir ? Oui :'],
       ['le coup d’envoi', matchs, '2027-01-03T20:45', 'Le PSG joue ce soir ? Oui : Lens – PSG, depuis 20:45. Le prochain :'],
       ['la dernière minute du match', matchs, '2027-01-03T22:59', 'Le PSG joue ce soir ? Oui : Lens – PSG, depuis 20:45. Le prochain :'],
       ['le match fini', matchs, '2027-01-03T23:00', 'Le PSG joue ce soir ? C’est joué : Lens – PSG. Le prochain :'],
-      ['à minuit, le lendemain', matchs, '2027-01-04T00:00:00', 'Le PSG joue ce soir ? Non. Le prochain :'],
+      ['à minuit, le lendemain', matchs, '2027-01-04T00:00:00', 'Le PSG joue ce soir ? Rien au programme. Le prochain :'],
     ]);
   });
 
@@ -63,7 +64,7 @@ test.describe('la réponse, d’après les données et l’heure de Paris', () =
       ['à 17 h', [match('2027-01-02T17:00', 'Brest', 'OL')], '2027-01-02T10:00', 'L’OL joue ce soir ? Oui :'],
       ['une minute plus tôt', [match('2027-01-02T16:59', 'Brest', 'OL')], '2027-01-02T10:00', 'L’OL joue aujourd’hui ? Oui :'],
       ['l’heure à confirmer', [match('2027-01-03T20:45', 'Lens', 'OL', { heureConfirmee: false })], '2027-01-03T10:00', 'L’OL joue aujourd’hui ? Oui :'],
-      // Son heure provisoire est passée : la page ne montre plus ce match, elle ne dit pas pour autant « Non ».
+      // Son heure provisoire est passée : la page ne montre plus ce match, elle ne dit pas pour autant « Rien au programme ».
       ['l’heure jamais confirmée', [match('2027-01-03T12:00', 'Lens', 'OL', { heureConfirmee: false }), match('2027-01-17T20:45', 'OL', 'Lorient')], '2027-01-03T18:00',
         'L’OL joue aujourd’hui ? Oui : Lens – OL, heure à confirmer. Le prochain :'],
     ]);
@@ -75,8 +76,8 @@ test.describe('la réponse, d’après les données et l’heure de Paris', () =
       verifier(PSG, [
         ['le jour prévu', matchs, '2027-01-03T18:00', `Le PSG joue ce soir ? Non : Lens – PSG est ${dit}. Le prochain :`],
         ['à l’heure prévue', matchs, '2027-01-03T21:30', `Le PSG joue ce soir ? Non : Lens – PSG est ${dit}. Le prochain :`],
-        ['la veille', matchs, '2027-01-02T18:00', 'Le PSG joue ce soir ? Non. Le prochain :'],
-        ['le lendemain', matchs, '2027-01-04T18:00', 'Le PSG joue ce soir ? Non. Le prochain :'],
+        ['la veille', matchs, '2027-01-02T18:00', 'Le PSG joue ce soir ? Rien au programme. Le prochain :'],
+        ['le lendemain', matchs, '2027-01-04T18:00', 'Le PSG joue ce soir ? Rien au programme. Le prochain :'],
       ]);
     }
   });
@@ -85,11 +86,11 @@ test.describe('la réponse, d’après les données et l’heure de Paris', () =
     const matchs = [match('2027-01-10T21:10', 'Thaon', 'OM', { competition: 'Coupe de France' }), match('2027-01-15T20:45', 'OM', 'Lille')];
     verifier({ club: 'L’OM' }, [
       ['à 0 h 05', matchs, '2027-01-11T00:05', 'L’OM joue ce soir ? Oui : Thaon – OM, depuis hier, 21:10. Le prochain :'],
-      ['à 0 h 10, trois heures après son coup d’envoi', matchs, '2027-01-11T00:10', 'L’OM joue ce soir ? Non. Le prochain :'],
+      ['à 0 h 10, trois heures après son coup d’envoi', matchs, '2027-01-11T00:10', 'L’OM joue ce soir ? Rien au programme. Le prochain :'],
     ]);
   });
 
-  test('plus aucun match au programme : ni « Non », ni « Le prochain »', () => {
+  test('plus aucun match au programme : la question, sans réponse ni « Le prochain » ; la page le dit elle-même', () => {
     verifier(PSG, [
       ['aucun match connu', [], '2027-01-05T18:00', 'Le PSG joue ce soir ?'],
       ['le dernier, passé', [LENS_PSG], '2027-01-05T18:00', 'Le PSG joue ce soir ?'],
@@ -123,18 +124,17 @@ test.describe('la réponse, d’après les données et l’heure de Paris', () =
     expect(Object.values(TEXTES_SUIVRE.ceSoir).join(' ')).not.toMatch(/\{n\}|\{matchs\}/);
   });
 
-  test('un championnat en pause : « La reprise », à plus de sept jours ; une coupe d’Europe, elle, attend son prochain tour', () => {
-    const reprise = [match('2026-12-13T20:45', 'OL', 'OM'), match('2027-01-02T17:00', 'Brest', 'OM'), LENS_PSG];
+  test('un championnat en pause, à plus de sept jours : « Pas avant la reprise : » ; une coupe d’Europe attend son prochain tour, un club son prochain match', () => {
+    const treve = [match('2026-12-13T20:45', 'OL', 'OM'), match('2027-01-02T17:00', 'Brest', 'OM'), LENS_PSG];
     verifier(LIGUE_1, [
-      ['le dernier soir avant la trêve', reprise, '2026-12-13T23:30', 'Un match de Ligue 1 ce soir ? C’est joué : OL – OM. La reprise :'],
-      ['pendant la trêve', reprise, '2026-12-23T18:00', 'Un match de Ligue 1 ce soir ? Non. La reprise :'],
-      ['huit jours avant', reprise, '2026-12-25T12:00', 'Un match de Ligue 1 ce soir ? Non. La reprise :'],
-      ['sept jours avant', reprise, '2026-12-26T12:00', 'Un match de Ligue 1 ce soir ? Non. Le prochain :'],
+      ['le dernier soir avant la trêve', treve, '2026-12-13T23:30', 'Un match de Ligue 1 ce soir ? C’est joué : OL – OM. Le prochain :'],
+      ['pendant la trêve', treve, '2026-12-23T18:00', 'Un match de Ligue 1 ce soir ? Pas avant la reprise :'],
+      ['huit jours avant', treve, '2026-12-25T12:00', 'Un match de Ligue 1 ce soir ? Pas avant la reprise :'],
+      ['sept jours avant', treve, '2026-12-26T12:00', 'Un match de Ligue 1 ce soir ? Rien au programme. Le prochain :'],
     ]);
     const europe = [match('2027-01-19T18:45', 'Bodø/Glimt', 'Atlético', { competition: 'Ligue des champions' })];
-    expect(phrase({ competition: 'Ligue des champions' }, europe, '2026-12-23T18:00')).toBe('Un match de Ligue des champions ce soir ? Non. Le prochain :');
-    // Un club n’est pas un championnat : son prochain match, même lointain, est « le prochain ».
-    expect(phrase(PSG, reprise, '2026-12-23T18:00')).toBe('Le PSG joue ce soir ? Non. Le prochain :');
+    expect(phrase({ competition: 'Ligue des champions' }, europe, '2026-12-23T18:00')).toBe('Un match de Ligue des champions ce soir ? Rien au programme. Le prochain :');
+    expect(phrase(PSG, treve, '2026-12-23T18:00')).toBe('Le PSG joue ce soir ? Rien au programme. Le prochain :');
   });
 
   test('le club, sujet de la phrase, avec son article', () => {
@@ -154,14 +154,14 @@ const phraseDe = (site, chemin) => lu(sceneDe(site, chemin).match(/<p class="reg
 test.describe('sur les pages', () => {
   test('la question, la réponse et le match font une seule phrase, dite une fois', async () => {
     const [treve, soir, pendant] = [await lire('2026-12-23T18:00'), await lire('2027-01-03T18:00'), await lire('2027-01-03T21:30')];
-    expect(phraseDe(treve, '/matchs/club/psg/')).toBe('Le PSG joue ce soir ? Non. Le prochain : Lens – PSG Dimanche 3 janvier à 20:45 À l’extérieur, en Ligue 1');
+    expect(phraseDe(treve, '/matchs/club/psg/')).toBe('Le PSG joue ce soir ? Rien au programme. Le prochain : Lens – PSG Dimanche 3 janvier à 20:45 À l’extérieur, en Ligue 1');
     expect(phraseDe(soir, '/matchs/club/psg/')).toBe('Le PSG joue ce soir ? Oui : Lens – PSG Dimanche 3 janvier à 20:45 À l’extérieur, en Ligue 1');
     expect(phraseDe(pendant, '/matchs/club/psg/')).toMatch(/^Le PSG joue ce soir \? Oui : Lens – PSG, depuis 20:45\. Le prochain : (?!Lens – PSG).+ janvier à \d\d:\d\d /);
-    expect(phraseDe(treve, '/matchs/competition/ligue-1/')).toBe('Un match de Ligue 1 ce soir ? Non. La reprise : Brest – OM Samedi 2 janvier à 17:00');
+    expect(phraseDe(treve, '/matchs/competition/ligue-1/')).toBe('Un match de Ligue 1 ce soir ? Pas avant la reprise : Brest – OM Samedi 2 janvier à 17:00');
     expect(phraseDe(pendant, '/matchs/competition/ligue-1/')).toMatch(/^Un match de Ligue 1 ce soir \? Oui : Lens – PSG, depuis 20:45\. Le prochain : /);
     for (const site of [treve, soir, pendant]) {
       for (const p of site.pages.filter((x) => ['club', 'competition'].includes(x.type))) {
-        expect(lu(sceneDe(site, p.chemin)).match(/Le prochain :|La reprise :/g)?.length ?? 0, p.chemin).toBeLessThanOrEqual(1);
+        expect(lu(sceneDe(site, p.chemin)).match(/Le prochain :|la reprise :/g)?.length ?? 0, p.chemin).toBeLessThanOrEqual(1);
       }
     }
   });
@@ -176,7 +176,7 @@ test.describe('sur les pages', () => {
     expect(phraseDe(site, '/matchs/club/arsenal/')).toMatch(/^Le prochain : /);
   });
 
-  test('sans match au programme : la question, puis ce que la page sait, jamais « Non »', async () => {
+  test('sans match au programme : la question, puis ce que la page sait', async () => {
     const site = await lire('2026-12-23T18:00');
     const fait = lu(sceneDe(site, '/matchs/competition/ligue-conference/').match(/<p class="scene__fait">[\s\S]*?<\/p>/)[0]);
     expect(fait).toBe('Un match de Ligue Conférence ce soir ? Pas de match au programme de Baromatch pour l’instant. Les prochains arrivent ici dès qu’ils sont annoncés.');
@@ -189,9 +189,9 @@ test.describe('sur les pages', () => {
       for (const chemin of ['/matchs/club/psg/', '/matchs/club/monaco/', '/matchs/competition/ligue-1/']) {
         const bloc = sceneDe(site, chemin).match(/<p class="regarder-quand">[\s\S]*?<\/p>/)[0];
         const reponse = bloc.match(/<span class="prochain__reponse" data-nosnippet>([^<]+)<\/span>/)[1].replace(/\u00A0/g, ' ');
-        expect(reponse, `${chemin} (${instant})`).toMatch(/^(?:Non|Oui|C’est joué)/);
+        expect(reponse, `${chemin} (${instant})`).toMatch(/^(?:Rien au programme|Pas avant|Oui|C’est joué)/);
         const extrait = lu(bloc.replace(/<span[^>]* data-nosnippet>[^<]*<\/span>/g, ''));
-        expect(extrait, `${chemin} (${instant})`).toMatch(/^(?:Le PSG joue|Monaco joue|Un match de Ligue 1) (?:ce soir|aujourd’hui) \? (?:Le prochain|La reprise) : .+ \d{1,2} janvier à \d\d:\d\d/);
+        expect(extrait, `${chemin} (${instant})`).toMatch(/^(?:Le PSG joue|Monaco joue|Un match de Ligue 1) (?:ce soir|aujourd’hui) \? (?:Le prochain : )?.+ \d{1,2} janvier à \d\d:\d\d/);
       }
     }
   });
@@ -239,7 +239,7 @@ test.describe('au premier écran', () => {
   });
   const seTouchent = (x, y) => x.left < y.right - 1 && y.left < x.right - 1 && x.top < y.bottom - 1 && y.top < x.bottom - 1;
 
-  for (const [largeur, hauteur, texte] of [[320, 640], [360, 640], [360, 740], [375, 667], [390, 664], [390, 844], [430, 932], [768, 1024], [1280, 720], [1440, 900], [390, 844, '200%']]) {
+  for (const [largeur, hauteur, texte] of [[320, 640], [360, 640], [360, 740], [375, 667], [390, 664], [393, 659], [390, 844], [430, 932], [768, 1024], [1280, 720], [1440, 900], [390, 844, '200%']]) {
     test(`${largeur} × ${hauteur}${texte ? `, texte à ${texte}` : ''} : la question au-dessus du match, jamais sous le sous-bock qui compte${texte ? '' : ' ; le bouton entier'}`, async ({ browser }) => {
       const contexte = await browser.newContext({ viewport: { width: largeur, height: hauteur }, isMobile: largeur < 900, hasTouch: largeur < 900, reducedMotion: 'reduce', timezoneId: 'Europe/Paris' });
       const onglet = await contexte.newPage();
@@ -256,8 +256,8 @@ test.describe('au premier écran', () => {
           if (m.reste) expect(m.lignes.filter((ligne) => seTouchent(ligne, m.reste)), `${ou} : pas sous le sous-bock`).toEqual([]);
           if (texte) continue;
           expect(m.bouton.bottom, `${ou} : le bouton`).toBeLessThanOrEqual(m.hauteur);
-          // Un soir ordinaire, elle tient en une ligne sur un téléphone d’aujourd’hui : l’objet garde sa place.
-          if (i === 0 && largeur >= 375) expect(m.rangs, `${ou} : une ligne`).toBe(1);
+          // Un soir sans match, un club et la Ligue 1 tiennent en une ligne sur un téléphone d’aujourd’hui, un nom plus long en deux.
+          if (i === 0 && largeur >= 375) expect(m.rangs, `${ou} : ses lignes`).toBeLessThanOrEqual(/club|ligue-1$/.test(chemin) ? 1 : 2);
         }
       }
       await contexte.close();

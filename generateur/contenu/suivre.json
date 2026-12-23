@@ -93,7 +93,7 @@
   },
   "leProchain": "Le prochain :",
   "ceSoir": {
-    "_lisezMoi": "La question que se pose un fan, et sa réponse, au-dessus du prochain match, sur la page d’un club de la liste et d’une compétition (generateur/question-du-soir.mjs, refaite à chaque passage). Le match écrit juste dessous finit la phrase : « Le PSG joue ce soir ? Non. Le prochain : » Lens – PSG, dimanche 3 janvier à 20:45. {match} vaut « Lens – PSG », {heure} « 20:45 » (« hier, 21:10 » après minuit). Jamais un score, ni un nombre de matchs.",
+    "_lisezMoi": "La question que se pose un fan, et sa réponse, au-dessus du prochain match, sur la page d’un club de la liste et d’une compétition (generateur/question-du-soir.mjs, refaite à chaque passage). Le match écrit juste dessous finit la phrase : « Le PSG joue ce soir ? Rien au programme. Le prochain : » Lens – PSG, dimanche 3 janvier à 20:45. {match} vaut « Lens – PSG », {heure} « 20:45 » (« hier, 21:10 » après minuit). Jamais un score, ni un nombre de matchs. « Rien au programme. », et pas « Non. » : un amical, une finale ou une journée que la liste de l’appli n’a pas encore se joue quand même.",
     "club": "{club} joue {moment} ?",
     "competition": "Un match de {competition} {moment} ?",
     "soir": "ce soir",
@@ -109,8 +109,8 @@
     "reporte": "Non : {match} est reporté.",
     "annule": "Non : {match} est annulé.",
     "horsJeu": "Non : les matchs du jour sont reportés ou annulés.",
-    "non": "Non.",
-    "reprise": "La reprise :"
+    "rien": "Rien au programme.",
+    "treve": "Pas avant la reprise :"
   },
   "lieu": "{lieu}, en {competition}",
   "annonceCeMatch": "{bars} annonce ce match",

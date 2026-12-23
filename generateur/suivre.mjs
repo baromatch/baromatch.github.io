@@ -163,13 +163,10 @@ export const fabriquerLesPagesSuivies = ({ donnees, contenu, cadre, avecPresse =
   // (scene.mjs, resteSurCarton : c’est lui qui vole jusqu’à la page du match) ; une compétition, le même, sur
   // le coin de l’affiche au milieu de sa table (disque.mjs, etalDeLaCompetition ; surLaTable).
   const leReste = (m, classe) => (tableauPossible(m, { maintenant }) ? resteSurCarton(m, { classe }) : '');
-  // « Le PSG joue ce soir ? Non. » (question-du-soir.mjs), la première ligne de ces mots : le match qui la suit finit la phrase. Sa réponse
-  // n’est vraie qu’aujourd’hui : elle reste hors de l’extrait d’un moteur. « Le prochain : » se dit sans se dessiner, comme avant elle,
-  // sauf après une réponse qui nomme déjà un match.
-  const laQuestion = ({ question, reponse, suite }) => {
-    const cache = suite === t.leProchain && !reponse.includes('– ');
-    return `<span class="prochain__question">${e(question)}${reponse ? ` <span class="prochain__reponse"${SANS_EXTRAIT}>${e(reponse)}</span>` : ''}${suite ? ` <span class="${cache ? 'visuellement-cache' : 'prochain__suite'}">${e(suite)}</span>` : ''}</span> `;
-  };
+  // « Le PSG joue ce soir ? Rien au programme. » (question-du-soir.mjs), la première ligne de ces mots : le match qui la suit finit la
+  // phrase. Sa réponse n’est vraie qu’aujourd’hui : elle reste hors de l’extrait d’un moteur. « Le prochain : » ne se dessine qu’après une
+  // réponse qui nomme déjà un match ; sinon il se dit, comme avant : le jour du match, juste dessous, suffit.
+  const laQuestion = ({ question, reponse, suite }) => `<span class="prochain__question">${e(question)}${reponse ? ` <span class="prochain__reponse"${SANS_EXTRAIT}>${e(reponse)}</span>` : ''}${suite ? ` <span class="${reponse.includes('– ') ? 'prochain__suite' : 'visuellement-cache'}">${e(suite)}</span>` : ''}</span> `;
   const leProchain = (m, ou, { surLaTable = false, question = null } = {}) => {
     const nom = `${e(m.domicile.court)} – ${e(m.exterieur.court)}`;
     const classe = `prochain__nom${nomCourt(m).length > 24 ? ' prochain__nom--long' : ''}`;
@@ -332,8 +329,8 @@ ${soirees.map((s) => carte(s, de)).join('\n')}
     // du PSG : quand les regarder ». Un nom très long prend la forme courte, puis le nom seul.
     const prochain = prochainDe(joues);
     const enScene = prochain ?? joues[0];
-    // Seulement un club de la liste : tous ses matchs sont au programme, coupes comprises. Un autre peut jouer ce soir une coupe que
-    // Baromatch ne suit pas : sa page ne répond pas « Non ».
+    // Seulement un club de la liste, dont l’appli suit le championnat et toutes les coupes. Un autre joue souvent des coupes qu’elle ne suit
+    // pas (la Coupe de la Ligue anglaise) : sa page garde sa première ligne d’avant.
     const question = club.suivi ? questionDuSoir({ matchs: matchsDuClub(cle, donnees.matchs), prochain, maintenant, sujet: { club: sujetDe(club.de) }, t }) : null;
     const titrePage = (soirees.length ? [...(aParis ? [t.titreBarParis, t.titreParis] : [t.titre]), t.titreCourt] : [...(prochain ? [t.titreProchain, t.titreProchainCourt] : [t.titreSansBar]), t.titreCourtSansBar])
       .map((modele) => titreDe(remplir(modele, { de: club.de, nom: court }))).concat(titreDe(court))

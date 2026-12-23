@@ -183,4 +183,7 @@ diffusent un match ouvrent la page du match. Chaque bar a besoin de son accord �
 ### 8.4. « Ce soir » et la semaine, ouvertes à Google même sans bar
 
 Depuis le 23 décembre 2026, ces deux pages sont ouvertes à Google dès qu’elles ont des matchs à montrer : elles disent quel match se
-joue et à quelle heure, sans promettre de bar. Elles se ferment seules pendant la trêve d’été. Rien à faire.
+joue et à quelle heure, sans promettre de bar. Elles se ferment seules pendant la trêve d’été.
+
+À faire une fois (2 minutes, gratuit) : Google les a lues fermées jusqu’ici. Dans Search Console, « Inspection de l’URL », colle
+`https://baromatch.fr/ce-soir/`, puis « Demander l’indexation » ; pareil pour `https://baromatch.fr/matchs/`.

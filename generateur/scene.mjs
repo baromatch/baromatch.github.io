@@ -146,7 +146,7 @@ export const compte = (match, { classe = '' } = {}) => {
 
 // ---------- La scène ----------
 
-// Ce qui n’est vrai qu’au jour du passage (« Pas de match ce soir. », « Le PSG joue ce soir ? Rien au programme. ») se dit sur la page, et
+// Ce qui n’est vrai qu’au jour du passage (« Rien au programme ce soir. », « Le PSG joue ce soir ? Rien au programme. ») se dit sur la page, et
 // jamais dans l’extrait d’un moteur, qui le montrerait encore un autre soir. L’attribut que Google lit pour cela, sur un <span>, un <div> ou
 // une <section> seulement (sa page sur la balise meta robots, dans les sources de l’audit SEO d’octobre).
 export const SANS_EXTRAIT = ' data-nosnippet';

@@ -787,13 +787,13 @@ test.describe('les pages', () => {
     expect(dimanche.heures).toEqual(['2026-10-25T14:00:00+01:00', '2026-10-25T20:45:00+01:00']);
     expect(jourDe(p.contenu, 'jour-2026-10-26').lignes).toEqual([['/matchs/lille-lens-2026-10-26/', '20:00 Lille – Lens Ligue 1 · Pas encore de bar']]);
     // Un jour sans match le dit, en une ligne et sur sa pile ; la pile d’un jour mène à ce jour, sur la feuille.
-    expect(p.contenu).toContain(`<p class="date__sans">Mardi 27${String.fromCharCode(160)}: pas de match.</p>`);
+    expect(p.contenu).toContain(`<p class="date__sans">Mardi 27${String.fromCharCode(160)}: rien au programme.</p>`);
     const piles = p.contenu.split('<ol class="piles')[1].split('</ol>')[0].split('\n').filter((l) => l.startsWith('<li>'));
     expect(piles).toHaveLength(7);
     expect(liensDe(piles[2])[0][0]).toBe('#jour-2026-10-25');
     expect(piles[2]).toContain('<span class="visuellement-cache">Dimanche 25 octobre, 2 matchs, le premier à 14:00, Le Havre – Auxerre</span>');
     expect(liensDe(piles[4])).toEqual([]);
-    expect(piles[4]).toContain('<span class="visuellement-cache">Mardi 27 octobre, pas de match</span>');
+    expect(piles[4]).toContain('<span class="visuellement-cache">Mardi 27 octobre, rien au programme</span>');
     // Sept jours : le jeudi 29 en est le dernier, le vendredi 30 n’y est pas.
     expect(p.contenu).not.toContain('jour-2026-10-30');
     // Le titre de la page dit ce que dit son h1 (la semaine, pas « ce soir », qui a sa page), entre 15 et 60 caractères ; « foot » en
@@ -886,7 +886,7 @@ test.describe('les pages', () => {
     // Un soir sans match : le bloc du soir de la semaine ne mène pas à « Les matchs de ce soir ».
     const jeudi = await construireEnMemoire({ source: `capture:${CAPTURE}`, maintenant: ENREGISTREMENT, racine, contenu: chargerLeContenu(racine) });
     const blocDuSoir = jourDe(jeudi.pages.find((p) => p.chemin === '/matchs/').contenu, 'titre-ce-soir');
-    expect(blocDuSoir.dit).toBe('Pas de match annoncé ce soir.');
+    expect(blocDuSoir.dit).toBe('Rien au programme ce soir.');
     expect(blocDuSoir.lignes).toEqual([]);
     // Un match passé n’a pas le bloc : sa page renvoie vers la suite. OM – Lens (jeudi 22) a sa page au passage du
     // mercredi ; le vendredi, elle est passée, et sa description ne parle pas des bars du prochain match.
@@ -952,7 +952,7 @@ test.describe('les pages', () => {
     expect(unBar.pages.find((p) => p.chemin === '/matchs/psg-ol-2026-10-25/').titre).toBe('Regarder PSG – OL dans un bar à Paris — Baromatch');
     const mardi = await construireEnMemoire({ source: `scenario:${SCENARIO}`, maintenant: Date.parse('2026-10-27T08:00:00Z'), racine, contenu: { ...chargerLeContenu(racine), publies: ['b-zinc'] } });
     const mardiSoir = jourDe(mardi.pages.find((p) => p.chemin === '/matchs/').contenu, 'titre-ce-soir');
-    expect(mardiSoir.dit).toMatch(/^Pas de match annoncé aujourd’hui\./);
+    expect(mardiSoir.dit).toMatch(/^Rien au programme aujourd’hui\./);
     expect(mardiSoir.lignes).toEqual([['/ce-soir/', 'Où regarder le match ce soir']]);
     for (const p of site.pages) expect(PREMIERS.test(p.contenu), p.chemin).toBe(false);
   });

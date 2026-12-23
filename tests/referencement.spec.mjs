@@ -436,7 +436,7 @@ test.describe('un bar publié qui n’annonce rien ne fait rien promettre', () =
     expect([avecUnBar.titre, avecUnBar.h1]).toEqual(['Où regarder le match ce soir — Baromatch', 'Où regarder le match ce soir']);
     // Aucun match ce soir-là, des bars publiés : le titre dit ce que la page donne chaque soir, le h1 dit qu’il n’y en a pas ce soir.
     const sansMatch = (await lire('2026-11-02T18:00:00Z', tousLesBars))('/ce-soir/');
-    expect([sansMatch.titre, sansMatch.h1]).toEqual(['Quel match de foot ce soir ? Le programme et les heures', 'Pas de match ce soir.']);
+    expect([sansMatch.titre, sansMatch.h1]).toEqual(['Quel match de foot ce soir ? Le programme et les heures', 'Rien au programme ce soir.']);
   });
 
   test('la semaine : « et où les voir » seulement si un vrai bar diffuse un match des sept jours', async () => {

@@ -346,7 +346,7 @@ ${motsDeLaScene({ phrase: textes.match.quoi, bouton: marque.appli?.ouverte ? '' 
     })}
 ${feuille({
       fil: fil(etapes),
-      pages: [`<p class="semaine__compte">${e(remplir(t.tete, { matchs: capitale(dansLaSemaine.length ? accorder(dansLaSemaine.length, 'match', 'matchs') : 'aucun match') }))}</p>
+      pages: [`<p class="semaine__compte">${e(remplir(t.tete, { matchs: capitale(dansLaSemaine.length ? accorder(dansLaSemaine.length, 'match', 'matchs') : 'aucun match annoncé') }))}</p>
 ${aujourdhuiSurLaFeuille}
 ${autres.length ? lesJours() : `<p class="chap__intro">${e(t.rienCetteSemaine)}</p>`}
 ${enChapitre(sansAucunBar ? enAttenteDesBars(marque, textes, { guide: true, bars: donnees.bars }) : appelSurPlace(marque, textes, { bars: donnees.bars, niveau: 2 }))}

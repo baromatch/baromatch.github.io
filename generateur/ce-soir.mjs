@@ -19,7 +19,7 @@
 // de l’index d’un soir à l’autre. Un soir sans bar, elle le dit, et montre les prochains soirs qu’un vrai bar a annoncés (le jour, le
 // match, le nom du bar vers sa soirée). Elle montre toujours les matchs du jour, la semaine en sept piles, les villes et la liste
 // d’attente : jamais vide, jamais un faux bar, jamais un bar qu’elle n’a pas.
-// Son titre et sa description restent vrais des jours après que Google les a lus : ni date, ni heure, ni « pas de match ce soir ». Le jour
+// Son titre et sa description restent vrais des jours après que Google les a lus : ni date, ni heure, ni « rien au programme ce soir ». Le jour
 // est dans la page, et sur son image d’aperçu (partage.mjs) : un lien envoyé se lit le jour même.
 // Ses données structurées : la page, son fil d’Ariane et la liste des matchs qu’elle montre, chacun vers sa page ; les soirées (Event)
 // restent sur les pages des matchs et des bars, où elles sont décrites. Comme une page de match, elle a le bloc « Partager » et son image

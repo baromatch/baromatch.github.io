@@ -145,7 +145,8 @@ export const afficheDuJour = (match, { jours, adresse = '' }) => {
   const dessin = afficheDuMatch(match, { niveau: 'span', jours, classe: 'belle--petite' });
   return adresse ? `<a class="date__affiche" href="${adresse}" tabindex="-1" aria-hidden="true">${dessin}</a>` : `<div class="date__affiche" aria-hidden="true">${dessin}</div>`;
 };
-// Les jours sans match, d’affilée, en une ligne : « Mardi 29 : pas de match. », « Du mercredi 23 au vendredi 25 : pas de match. »
+// Les jours sans match, d’affilée, en une ligne : « Mardi 29 : rien au programme. », « Du mercredi 23 au vendredi 25 : rien au programme. »
+// Jamais « pas de match » : la liste de l’appli n’a pas les amicaux, et un match officiel peut y manquer (question-du-soir.mjs).
 export const joursSansMatch = (jours, t) => {
   const noms = jours.map((jour) => `${morceau(midiDe(jour), { weekday: 'long' })} ${Number(jour.slice(8)) === 1 ? '1er' : Number(jour.slice(8))}`);
   const lesquels = noms.length > 2 ? remplir(t.duAu, { debut: noms[0], fin: noms.at(-1) }) : enumerer(noms);

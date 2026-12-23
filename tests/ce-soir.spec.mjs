@@ -103,7 +103,7 @@ const rangsDe = (html) => [...html.matchAll(/<(a|span) class="rang regarder-matc
 const pilesDe = (p) => [...sectionDe(p, 'titre-semaine').matchAll(/<li><(?:a class="pile[^"]*" href="([^"]+)"|span class="pile[^"]*")>[\s\S]*?<span class="visuellement-cache">([^<]+)<\/span>/g)].map(([, adresse, dit]) => [adresse ?? null, lu(dit)]);
 const vocabulaire = chargerLeVocabulaire();
 // Ce que Google garde plusieurs jours, et montre un autre soir : ni un jour, ni un mois, ni une heure, ni l’état de la soirée.
-const PERIME = /(?<!\p{L})(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre|demain|hier)(?!\p{L})|\d\d?\s?[:h]\s?\d\d|pas de match|aucun match|commencé|joués?(?!\p{L})/iu;
+const PERIME = /(?<!\p{L})(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre|demain|hier)(?!\p{L})|\d\d?\s?[:h]\s?\d\d|pas de match|aucun match|rien au programme|commencé|joués?(?!\p{L})/iu;
 const QUEL_MATCH = insecables('Quel match de foot ce soir ? Le programme et les heures');
 const OU_REGARDER = 'Où regarder le match ce soir';
 const sansErreur = (p) => {
@@ -148,9 +148,9 @@ test('un soir avec un vrai bar publié : indexable, le match, le bar ; le jour e
     ['/matchs/#jour-2026-10-24', 'Samedi 24 octobre, 1 match à 21:00, PSG – Barça'],
     ['/matchs/#jour-2026-10-25', 'Dimanche 25 octobre, 2 matchs, le premier à 14:00, Le Havre – Auxerre'],
     ['/matchs/#jour-2026-10-26', 'Lundi 26 octobre, 1 match à 20:00, Lille – Lens'],
-    [null, 'Mardi 27 octobre, pas de match'],
+    [null, 'Mardi 27 octobre, rien au programme'],
     ['/matchs/#jour-2026-10-28', 'Mercredi 28 octobre, 1 match à 20:00, OM – Nice'],
-    [null, 'Jeudi 29 octobre, pas de match'],
+    [null, 'Jeudi 29 octobre, rien au programme'],
   ]);
   // Chaque pile mène à un jour qui existe sur la page de la semaine.
   const laSemaine = p.site.pages.find((x) => x.chemin === '/matchs/').contenu;
@@ -625,11 +625,12 @@ test('un jour sans aucun match : une page utile (les prochains matchs, les ville
   // Le lendemain, on joue : un soir sans match ne sort pas la page de l’index, et ni son titre ni sa description ne le disent.
   expect(p.indexable).toBe(true);
   expect(titreDe(p)).toBe(QUEL_MATCH);
-  // « Pas de match ce soir. » est sur la page, jamais dans l’extrait d’un moteur : un autre soir, il serait faux.
+  // « Rien au programme ce soir. » est sur la page, jamais dans l’extrait d’un moteur : un autre soir, il serait faux.
   expect(sceneDe(p)).toContain('<div class="titre page" data-nosnippet><h1 ');
-  // « Pas de match ce soir. » est le titre ; sur la table, la marque d’un sous-bock, et l’affiche du prochain match, avec son jour, son
+  // « Rien au programme ce soir. » est le titre, jamais « Pas de match » : la liste de l’appli peut en manquer un ; sur la table, la marque d’un sous-bock, et l’affiche du prochain match, avec son jour, son
   // lien et le temps qui reste.
-  expect(titreDeLaScene(p)).toBe('Pas de match ce soir.');
+  expect(titreDeLaScene(p)).toBe('Rien au programme ce soir.');
+  expect(texteVisible(p.contenu)).not.toMatch(/pas de match/i);
   expect(rondsDe(p)).toBe(1);
   expect(affichesDe(p)).toEqual([{ adresse: '/matchs/le-mans-toulouse-2026-10-16/', dit: 'Le Mans – Toulouse, vendredi 16 octobre, 20:45, Ligue 1', colle: 'Demain', bande: null, compte: '2026-10-16T20:45:00+02:00' }]);
   expect(quandDe(p)).toBe('Jeudi 15 octobre. Prochain match : vendredi 16 à 20:45');
@@ -646,10 +647,10 @@ test('un jour sans aucun match : une page utile (les prochains matchs, les ville
   // La phrase de la scène dit le manque une fois ; celle des soirs de matchs n’y est pas.
   expect(phraseDe(p)).toBe('Aucun bar de Paris n’annonce encore ses matchs sur Baromatch.');
   expect(p.contenu).not.toContain('ont commencé');
-  // « Pas de match ce soir » d’abord, puis « Pas encore de bar sur Baromatch », et l’appel des fans.
+  // « Rien au programme ce soir » d’abord, puis « Pas encore de bar sur Baromatch », et l’appel des fans.
   expect(sectionDe(p, 'titre-premiers')).toContain('<form class="attente" id="attente"');
   const corps = p.contenu.split('<main')[1];
-  expect(corps.indexOf('Pas de match ce soir.')).toBeLessThan(corps.indexOf('id="titre-premiers"'));
+  expect(corps.indexOf('Rien au programme ce soir.')).toBeLessThan(corps.indexOf('id="titre-premiers"'));
   // Rien n’annonce ce soir : l’ItemList suit les prochains matchs, vers leurs pages.
   const [liste] = deType(p, 'ItemList');
   expect(liste.name).toBe('Les prochains matchs');

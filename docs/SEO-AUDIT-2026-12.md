@@ -247,7 +247,9 @@ compétitions, noindex sous 2 matchs à venir, aucun titre qui promet un bar san
    Search Console, qui ne demande aucune décision.* Sinon : rien à faire, tout reste éteint.
 2. **Ouvrir « Ce soir » à l’index sans bar publié** (titre « Les matchs de ce soir », « quand » et non « où »), comme les pages de club ?
    Cela lèverait la règle I3 d’octobre. *Recommandation : non. Sans bar, cette page ressemble à un programme de télévision et ne répond pas
-   à « bar pour voir le match ce soir » ; le premier bar publié l’ouvre tout seul.*
+   à « bar pour voir le match ce soir » ; le premier bar publié l’ouvre tout seul.* **Changé le 23 décembre 2026 : « Ce soir » et la semaine
+   sont ouvertes sans bar, dès que 3 matchs se jouent dans les 14 jours.** Elles disent « quel match, à quelle heure », avec de vrais matchs ;
+   le guide répond à qui cherche un bar. La règle entière : I3, dans l’audit d’octobre.
 
 ## Ce que cet audit n’a pas pu vérifier
 

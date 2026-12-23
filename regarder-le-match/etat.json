@@ -225,9 +225,9 @@
   "/ce-soir/": {
    "type": "ce-soir",
    "cle": "ce-soir",
-   "empreinte": "7C6qqTmo83MURV4GDh_hHQ",
+   "empreinte": "jjhOGA6d1u3DWYw06_aY0g",
    "change": "2026-12-23",
-   "indexable": false,
+   "indexable": true,
    "bars": []
   },
   "/ce-soir/partage.jpg": {
@@ -1253,9 +1253,9 @@
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "hTvVQbJm_fG-DZggNbjaDQ",
+   "empreinte": "pTsaOQG1KWhrs-AOukF4rA",
    "change": "2026-12-23",
-   "indexable": false,
+   "indexable": true,
    "bars": []
   },
   "/matchs/07-elversberg-hamburger-2026-12-19/": {
@@ -1572,6 +1572,50 @@
      "slug": "rc-strasbourg-alsace"
     }
    }
+  },
+  "/matchs/antequera-real-sociedad-2027-01-06/": {
+   "type": "match",
+   "cle": "antequera-real-sociedad-2027-01-06",
+   "date": "2027-01-06T15:30:00.000Z",
+   "empreinte": "0xuUSbnV0W0OaceowxBixg",
+   "change": "2026-12-23",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "antequera-real-sociedad-2027-01-06",
+    "ids": [
+     "cmxyukggv003z128bhjp2zw1x"
+    ],
+    "debut": "2027-01-06T15:30:00.000Z",
+    "heureConfirmee": true,
+    "competition": "Coupe du Roi",
+    "domicile": {
+     "cle": "antequera",
+     "court": "Antequera",
+     "nom": "Antequera CF",
+     "slug": "antequera-cf"
+    },
+    "exterieur": {
+     "cle": "real-sociedad",
+     "court": "Real Sociedad",
+     "nom": "Real Sociedad de Fútbol",
+     "slug": "real-sociedad-de-futbol"
+    }
+   }
+  },
+  "/matchs/antequera-real-sociedad-2027-01-06/match.ics": {
+   "type": "evenement",
+   "cle": "antequera-real-sociedad-2027-01-06",
+   "empreinte": "rJmUov8XMljyysWSBU7C7A",
+   "change": "2026-12-23",
+   "indexable": false
+  },
+  "/matchs/antequera-real-sociedad-2027-01-06/partage.jpg": {
+   "type": "partage",
+   "cle": "antequera-real-sociedad-2027-01-06",
+   "empreinte": "ZtnHQRYrVFQsRgKaTXD2nA",
+   "change": "2026-12-23",
+   "indexable": false
   },
   "/matchs/arsenal-bournemouth-2026-12-13/": {
    "type": "match",
@@ -2497,7 +2541,7 @@
    "type": "match",
    "cle": "bologna-1909-juventus-2027-01-03",
    "date": "2027-01-03T19:45:00.000Z",
-   "empreinte": "uPGfUHgs03xWHu3cnbWWgQ",
+   "empreinte": "aP3qJIJqhgT0BCax63sGCQ",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -3666,7 +3710,7 @@
   "/matchs/club/bologna-1909/": {
    "type": "club",
    "cle": "bologna-1909",
-   "empreinte": "T5AZG092wpA2WPay7F5gqA",
+   "empreinte": "hvOshXPeMo0JpPzdSS-cwA",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -4030,7 +4074,7 @@
   "/matchs/club/frosinone-calcio/": {
    "type": "club",
    "cle": "frosinone-calcio",
-   "empreinte": "iyH_eZm2wscjL5vFZVoKHw",
+   "empreinte": "jpYVTDRX6Wo3EVVUEqh0VA",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -4254,7 +4298,7 @@
   "/matchs/club/lecce/": {
    "type": "club",
    "cle": "lecce",
-   "empreinte": "SHnQblmgfDHhzjYZ7CkyCg",
+   "empreinte": "_3PY_fEuQSRbXn1KJLBaNA",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -4296,7 +4340,7 @@
   "/matchs/club/lens/": {
    "type": "club",
    "cle": "lens",
-   "empreinte": "QHEY6BRhpPlmpHKZt1cfMQ",
+   "empreinte": "APIabObe-buwHhn5wsa9Sw",
    "change": "2026-12-23",
    "indexable": true,
    "bars": [],
@@ -4345,7 +4389,7 @@
   "/matchs/club/lille/": {
    "type": "club",
    "cle": "lille",
-   "empreinte": "clHvMzmcusiOTM_sIi2opw",
+   "empreinte": "jRBGbI-c8vDfu5_sl_QDLQ",
    "change": "2026-12-23",
    "indexable": true,
    "bars": [],
@@ -4464,7 +4508,7 @@
   "/matchs/club/monaco/": {
    "type": "club",
    "cle": "monaco",
-   "empreinte": "YPP15AN2FGltpznFcRbqjw",
+   "empreinte": "RBy9WgFH-tmdQLMXnWAWOw",
    "change": "2026-12-23",
    "indexable": true,
    "bars": [],
@@ -4527,7 +4571,7 @@
   "/matchs/club/nice/": {
    "type": "club",
    "cle": "nice",
-   "empreinte": "iwM7SgBcvPUSMy1P8dgedQ",
+   "empreinte": "OlUNL-foyaVH-0D7v-hXLg",
    "change": "2026-12-23",
    "indexable": true,
    "bars": [],
@@ -4562,7 +4606,7 @@
   "/matchs/club/ol/": {
    "type": "club",
    "cle": "ol",
-   "empreinte": "QvGHG7JerD4t0uROsdn5aQ",
+   "empreinte": "KsTMySbjKIn6J5_33CNnzw",
    "change": "2026-12-23",
    "indexable": true,
    "bars": [],
@@ -4583,7 +4627,7 @@
   "/matchs/club/om/": {
    "type": "club",
    "cle": "om",
-   "empreinte": "3KTF6CgAi5Wa3HJLmslojA",
+   "empreinte": "EXUhk017GYG0tX4KniR1bg",
    "change": "2026-12-23",
    "indexable": true,
    "bars": [],
@@ -4660,7 +4704,7 @@
   "/matchs/club/parma-calcio-1913/": {
    "type": "club",
    "cle": "parma-calcio-1913",
-   "empreinte": "o1XbwCP4hxL-GD9RG9Krfw",
+   "empreinte": "xImbsm0YxaZIv1qxudGB9w",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -4688,7 +4732,7 @@
   "/matchs/club/psg/": {
    "type": "club",
    "cle": "psg",
-   "empreinte": "SBibJG5yST6KyeX-UhhjLw",
+   "empreinte": "aAkiDhSUUn3HtTwd_uKyHw",
    "change": "2026-12-23",
    "indexable": true,
    "bars": [],
@@ -4751,7 +4795,7 @@
   "/matchs/club/real-sociedad/": {
    "type": "club",
    "cle": "real-sociedad",
-   "empreinte": "oIjYpeV07R4tCg8j0HCoRw",
+   "empreinte": "Zpqm3kgZj1jdtNRMMpyZUA",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -4765,7 +4809,7 @@
   "/matchs/club/rennes/": {
    "type": "club",
    "cle": "rennes",
-   "empreinte": "lrbW5Y7SqkfkQKkxgpWKDg",
+   "empreinte": "P0qTWX4sNVSHdLIDVetm7Q",
    "change": "2026-12-23",
    "indexable": true,
    "bars": [],
@@ -5169,7 +5213,7 @@
    "type": "match",
    "cle": "como-1907-lecce-2027-01-03",
    "date": "2027-01-03T14:00:00.000Z",
-   "empreinte": "0KoQgBSSWM6JFJTyWmuy5w",
+   "empreinte": "TEi6xQ8o0DTTjIMFKQN69Q",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -5220,7 +5264,7 @@
   "/matchs/competition/bundesliga/": {
    "type": "competition",
    "cle": "bundesliga",
-   "empreinte": "jTeGGtZ-EmPaDLK2wLtP8g",
+   "empreinte": "MQ-Sc19iWs9kuttRb-ZtSg",
    "change": "2026-12-23",
    "indexable": true,
    "bars": []
@@ -5235,7 +5279,7 @@
   "/matchs/competition/liga/": {
    "type": "competition",
    "cle": "liga",
-   "empreinte": "dYmUSeMYpa28MVuRYfOSWA",
+   "empreinte": "pc-4gMAZyIcUZosbaCfoQg",
    "change": "2026-12-23",
    "indexable": true,
    "bars": []
@@ -5250,7 +5294,7 @@
   "/matchs/competition/ligue-1/": {
    "type": "competition",
    "cle": "ligue-1",
-   "empreinte": "a_A5TUCMiVWrXnT8FTRhsQ",
+   "empreinte": "hVte-8vE9IRpmYsnGkWIvA",
    "change": "2026-12-23",
    "indexable": true,
    "bars": []
@@ -5265,7 +5309,7 @@
   "/matchs/competition/ligue-conference/": {
    "type": "competition",
    "cle": "ligue-conference",
-   "empreinte": "Ivkcoc4z1384Kaa4yaN5wg",
+   "empreinte": "V577pQTz3SRP-5QGGQa4Sg",
    "change": "2026-12-23",
    "indexable": false,
    "bars": []
@@ -5273,7 +5317,7 @@
   "/matchs/competition/ligue-des-champions/": {
    "type": "competition",
    "cle": "ligue-des-champions",
-   "empreinte": "6wscHBuJ9hNQH9zGJ8vL0w",
+   "empreinte": "8umBNUWilXNCnWm4YGM2yg",
    "change": "2026-12-23",
    "indexable": true,
    "bars": []
@@ -5288,7 +5332,7 @@
   "/matchs/competition/ligue-europa/": {
    "type": "competition",
    "cle": "ligue-europa",
-   "empreinte": "G6NJfRwjQiKwIAZfWoeutw",
+   "empreinte": "TZgyJlHQ1QIlnJ0u09VaEA",
    "change": "2026-12-23",
    "indexable": true,
    "bars": []
@@ -5303,7 +5347,7 @@
   "/matchs/competition/premier-league/": {
    "type": "competition",
    "cle": "premier-league",
-   "empreinte": "517iXEAMiKghMelI9u46LA",
+   "empreinte": "cjbqAVKOOxSuiqCx8KgghA",
    "change": "2026-12-23",
    "indexable": true,
    "bars": []
@@ -5318,7 +5362,7 @@
   "/matchs/competition/serie-a/": {
    "type": "competition",
    "cle": "serie-a",
-   "empreinte": "MVepBtwJ4B67REeNhjpggw",
+   "empreinte": "P4DeOSOpu5cp11fBvJWLew",
    "change": "2026-12-23",
    "indexable": true,
    "bars": []
@@ -6359,6 +6403,50 @@
      "slug": "vfb-stuttgart"
     }
    }
+  },
+  "/matchs/frosinone-calcio-bologna-1909-2027-01-06/": {
+   "type": "match",
+   "cle": "frosinone-calcio-bologna-1909-2027-01-06",
+   "date": "2027-01-06T14:00:00.000Z",
+   "empreinte": "39cylIavYIl7I06NwNe5Bg",
+   "change": "2026-12-23",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "frosinone-calcio-bologna-1909-2027-01-06",
+    "ids": [
+     "cmxeoy1ti007iqxcbr65qkb3y"
+    ],
+    "debut": "2027-01-06T14:00:00.000Z",
+    "heureConfirmee": true,
+    "competition": "Serie A",
+    "domicile": {
+     "cle": "frosinone-calcio",
+     "court": "Frosinone",
+     "nom": "Frosinone Calcio",
+     "slug": "frosinone-calcio"
+    },
+    "exterieur": {
+     "cle": "bologna-1909",
+     "court": "Bologne",
+     "nom": "Bologna FC 1909",
+     "slug": "bologna-fc-1909"
+    }
+   }
+  },
+  "/matchs/frosinone-calcio-bologna-1909-2027-01-06/match.ics": {
+   "type": "evenement",
+   "cle": "frosinone-calcio-bologna-1909-2027-01-06",
+   "empreinte": "1A9JA1ytQRxN92AwgEk-4g",
+   "change": "2026-12-23",
+   "indexable": false
+  },
+  "/matchs/frosinone-calcio-bologna-1909-2027-01-06/partage.jpg": {
+   "type": "partage",
+   "cle": "frosinone-calcio-bologna-1909-2027-01-06",
+   "empreinte": "g9EEqSBsWB9t_S-ai0rpCw",
+   "change": "2026-12-23",
+   "indexable": false
   },
   "/matchs/frosinone-calcio-lazio-2026-12-18/": {
    "type": "match",
@@ -7741,6 +7829,50 @@
      "slug": "fc-internazionale-milano"
     }
    }
+  },
+  "/matchs/lecce-parma-calcio-1913-2027-01-06/": {
+   "type": "match",
+   "cle": "lecce-parma-calcio-1913-2027-01-06",
+   "date": "2027-01-06T14:00:00.000Z",
+   "empreinte": "Jv-Q1FbTslXFX3tQWXdTPA",
+   "change": "2026-12-23",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "lecce-parma-calcio-1913-2027-01-06",
+    "ids": [
+     "cmxeoy21t00fwqxcbgx2wmz81"
+    ],
+    "debut": "2027-01-06T14:00:00.000Z",
+    "heureConfirmee": true,
+    "competition": "Serie A",
+    "domicile": {
+     "cle": "lecce",
+     "court": "Lecce",
+     "nom": "US Lecce",
+     "slug": "us-lecce"
+    },
+    "exterieur": {
+     "cle": "parma-calcio-1913",
+     "court": "Parme",
+     "nom": "Parma Calcio 1913",
+     "slug": "parma-calcio-1913"
+    }
+   }
+  },
+  "/matchs/lecce-parma-calcio-1913-2027-01-06/match.ics": {
+   "type": "evenement",
+   "cle": "lecce-parma-calcio-1913-2027-01-06",
+   "empreinte": "gQJwdMnp9sHmyi6HvZxQog",
+   "change": "2026-12-23",
+   "indexable": false
+  },
+  "/matchs/lecce-parma-calcio-1913-2027-01-06/partage.jpg": {
+   "type": "partage",
+   "cle": "lecce-parma-calcio-1913-2027-01-06",
+   "empreinte": "8A8yWme6VPN0o3y269Kwlw",
+   "change": "2026-12-23",
+   "indexable": false
   },
   "/matchs/lecce-sassuolo-calcio-2026-12-12/": {
    "type": "match",
@@ -10106,7 +10238,7 @@
    "type": "match",
    "cle": "parma-calcio-1913-naples-2027-01-03",
    "date": "2027-01-03T17:00:00.000Z",
-   "empreinte": "NKGtA_rRlIILg1ksIOSOcw",
+   "empreinte": "23gUw82XRwmaJc3WIgIZpA",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -10709,7 +10841,7 @@
    "type": "match",
    "cle": "real-sociedad-osasuna-2027-01-02",
    "date": "2027-01-02T17:30:00.000Z",
-   "empreinte": "rGYJ3qCSwVqHMOoBVBzcMQ",
+   "empreinte": "4GZTShp2b-B7e5MMjycvug",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -10881,7 +11013,7 @@
    "type": "match",
    "cle": "rome-frosinone-calcio-2027-01-02",
    "date": "2027-01-02T17:00:00.000Z",
-   "empreinte": "MZ3tkvfGIQRljXSIHcJ2iA",
+   "empreinte": "Z5HhKvvPgfCL3hMa_Wtqbw",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -14350,6 +14482,28 @@
    "sequence": 0,
    "modifie": "2026-12-23T13:41:09Z"
   },
+  "cmxeoy1ti007iqxcbr65qkb3y@baromatch.fr": {
+   "ids": [
+    "cmxeoy1ti007iqxcbr65qkb3y"
+   ],
+   "slug": "frosinone-calcio-bologna-1909-2027-01-06",
+   "debut": "2027-01-06T14:00:00.000Z",
+   "heureConfirmee": true,
+   "competition": "Serie A",
+   "domicile": {
+    "cle": "frosinone-calcio",
+    "court": "Frosinone",
+    "nom": "Frosinone Calcio"
+   },
+   "exterieur": {
+    "cle": "bologna-1909",
+    "court": "Bologne",
+    "nom": "Bologna FC 1909"
+   },
+   "empreinte": "nZFMPkhC2rg4biEmNCUZnw",
+   "sequence": 0,
+   "modifie": "2026-12-23T15:49:33Z"
+  },
   "cmxeoy1ui009aqxcbbzvvieor@baromatch.fr": {
    "ids": [
     "cmxeoy1ui009aqxcbbzvvieor"
@@ -15186,6 +15340,28 @@
    "sequence": 1,
    "modifie": "2026-12-21T23:11:17Z"
   },
+  "cmxeoy21t00fwqxcbgx2wmz81@baromatch.fr": {
+   "ids": [
+    "cmxeoy21t00fwqxcbgx2wmz81"
+   ],
+   "slug": "lecce-parma-calcio-1913-2027-01-06",
+   "debut": "2027-01-06T14:00:00.000Z",
+   "heureConfirmee": true,
+   "competition": "Serie A",
+   "domicile": {
+    "cle": "lecce",
+    "court": "Lecce",
+    "nom": "US Lecce"
+   },
+   "exterieur": {
+    "cle": "parma-calcio-1913",
+    "court": "Parme",
+    "nom": "Parma Calcio 1913"
+   },
+   "empreinte": "vt18FCghHVrRBRml8jtDdQ",
+   "sequence": 0,
+   "modifie": "2026-12-23T15:49:33Z"
+  },
   "cmxeoy22000g4qxcb704unb9p@baromatch.fr": {
    "ids": [
     "cmxeoy22000g4qxcb704unb9p"
@@ -15383,6 +15559,28 @@
    "empreinte": "3EP3a6S6755d0aCG8p1dcg",
    "sequence": 0,
    "modifie": "2026-12-22T23:00:27Z"
+  },
+  "cmxyukggv003z128bhjp2zw1x@baromatch.fr": {
+   "ids": [
+    "cmxyukggv003z128bhjp2zw1x"
+   ],
+   "slug": "antequera-real-sociedad-2027-01-06",
+   "debut": "2027-01-06T15:30:00.000Z",
+   "heureConfirmee": true,
+   "competition": "Coupe du Roi",
+   "domicile": {
+    "cle": "antequera",
+    "court": "Antequera",
+    "nom": "Antequera CF"
+   },
+   "exterieur": {
+    "cle": "real-sociedad",
+    "court": "Real Sociedad",
+    "nom": "Real Sociedad de Fútbol"
+   },
+   "empreinte": "s3jmLpFetzJnKSwMkJt8Zw",
+   "sequence": 0,
+   "modifie": "2026-12-23T15:49:33Z"
   },
   "cmxyukghn004d128btoceexo2@baromatch.fr": {
    "ids": [

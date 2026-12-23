@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1tm007oqxcbqjlr8d6v@baromatch.fr
+DTSTAMP:20261223T193112Z
+SEQUENCE:0
+DTSTART:20270106T193000Z
+DTEND:20270106T213000Z
+SUMMARY:Fulham – Tottenham
+DESCRIPTION:Premier League · Fulham FC – Tottenham Hotspur\nCoup d’env
+ oi mercredi 6 janvier à 20:30\, heure de Paris.\nLa page du match : http
+ s://baromatch.fr/matchs/fulham-tottenham-2027-01-06/
+URL:https://baromatch.fr/matchs/fulham-tottenham-2027-01-06/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

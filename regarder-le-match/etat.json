@@ -248,7 +248,7 @@
   "/en/": {
    "type": "guide-en",
    "cle": "paris",
-   "empreinte": "irzVYc3EtQlSb9o3m9rr0g",
+   "empreinte": "4p79hnz80Um8ACoyJM1TVw",
    "change": "2026-12-23",
    "indexable": false,
    "bars": []
@@ -292,7 +292,7 @@
    "type": "match-en",
    "cle": "arsenal-ipswich-town-2027-01-02",
    "date": "2027-01-02T15:00:00.000Z",
-   "empreinte": "hN33y-FZcUs3ZZqgNGdI9w",
+   "empreinte": "RKdrn8FcNE9mmt9hMV8yxQ",
    "change": "2026-12-23",
    "indexable": false,
    "bars": []
@@ -409,7 +409,7 @@
    "type": "match-en",
    "cle": "brentford-crystal-palace-2027-01-02",
    "date": "2027-01-02T15:00:00.000Z",
-   "empreinte": "QspmboM9WAwDT5ecuzvLVw",
+   "empreinte": "1kADjVkb8AMf2ui2ElKKvg",
    "change": "2026-12-23",
    "indexable": false,
    "bars": []
@@ -508,7 +508,7 @@
    "type": "match-en",
    "cle": "chelsea-newcastle-2027-01-03",
    "date": "2027-01-03T14:00:00.000Z",
-   "empreinte": "GfNqGSGPVhP4rO8oxvSFRQ",
+   "empreinte": "nSQudvQRmOizsYwhebYxEg",
    "change": "2026-12-23",
    "indexable": false,
    "bars": []
@@ -526,7 +526,7 @@
    "type": "match-en",
    "cle": "coventry-city-brentford-2026-12-30",
    "date": "2026-12-30T19:30:00.000Z",
-   "empreinte": "iRTCxFvCPTN7BtNidFhXyA",
+   "empreinte": "qEXyaxDG-GG8GX_t1mMaOQ",
    "change": "2026-12-23",
    "indexable": false,
    "bars": []
@@ -535,7 +535,7 @@
    "type": "match-en",
    "cle": "coventry-city-chelsea-2026-12-27",
    "date": "2026-12-27T14:00:00.000Z",
-   "empreinte": "Ri7-XdJevmupWobBrEGsYA",
+   "empreinte": "am7qVFDFSDEwXWjJ8u6sxQ",
    "change": "2026-12-23",
    "indexable": false,
    "bars": []
@@ -544,7 +544,7 @@
    "type": "match-en",
    "cle": "crystal-palace-arsenal-2026-12-27",
    "date": "2026-12-27T19:00:00.000Z",
-   "empreinte": "Cmr8DObMW6dNnr3QmigFsg",
+   "empreinte": "VlkDyvmdBLcqlS3w3ZfEXw",
    "change": "2026-12-23",
    "indexable": false,
    "bars": []
@@ -553,7 +553,16 @@
    "type": "match-en",
    "cle": "crystal-palace-bournemouth-2026-12-30",
    "date": "2026-12-30T19:30:00.000Z",
-   "empreinte": "LaDXbHnSIvEJ6s8xzcOMZA",
+   "empreinte": "Q67sunbztk69WKjqIhmp-w",
+   "change": "2026-12-23",
+   "indexable": false,
+   "bars": []
+  },
+  "/en/matches/crystal-palace-chelsea-2027-01-06/": {
+   "type": "match-en",
+   "cle": "crystal-palace-chelsea-2027-01-06",
+   "date": "2027-01-06T19:30:00.000Z",
+   "empreinte": "sj9UuNzaWRStED3R_4HiNw",
    "change": "2026-12-23",
    "indexable": false,
    "bars": []
@@ -634,7 +643,7 @@
    "type": "match-en",
    "cle": "fulham-arsenal-2026-12-30",
    "date": "2026-12-30T19:30:00.000Z",
-   "empreinte": "04XShv3tMtUiPycmtmu8Qw",
+   "empreinte": "tPvFNa7uX7Uo55_OzR278Q",
    "change": "2026-12-23",
    "indexable": false,
    "bars": []
@@ -661,7 +670,16 @@
    "type": "match-en",
    "cle": "fulham-brighton-hove-albion-2026-12-26",
    "date": "2026-12-26T15:00:00.000Z",
-   "empreinte": "IVWnH7mjGMPJ7D_f4tu02Q",
+   "empreinte": "7DC4Js3PPtJ1cEabvN-Cig",
+   "change": "2026-12-23",
+   "indexable": false,
+   "bars": []
+  },
+  "/en/matches/fulham-tottenham-2027-01-06/": {
+   "type": "match-en",
+   "cle": "fulham-tottenham-2027-01-06",
+   "date": "2027-01-06T19:30:00.000Z",
+   "empreinte": "8cTtUqyr-7E30vLDptHMHQ",
    "change": "2026-12-23",
    "indexable": false,
    "bars": []
@@ -733,7 +751,7 @@
    "type": "match-en",
    "cle": "ipswich-town-brentford-2026-12-26",
    "date": "2026-12-26T15:00:00.000Z",
-   "empreinte": "_pyXgw2O_SsyZCziE-JSwg",
+   "empreinte": "7yoxJTnLGcyNAxOtClPDdg",
    "change": "2026-12-23",
    "indexable": false,
    "bars": []
@@ -742,7 +760,16 @@
    "type": "match-en",
    "cle": "ipswich-town-chelsea-2026-12-30",
    "date": "2026-12-30T20:15:00.000Z",
-   "empreinte": "5qSRpY8LCAPqTfxGoc_qlQ",
+   "empreinte": "NrUnaNikonZ3qN8o-ES3JQ",
+   "change": "2026-12-23",
+   "indexable": false,
+   "bars": []
+  },
+  "/en/matches/ipswich-town-coventry-city-2027-01-06/": {
+   "type": "match-en",
+   "cle": "ipswich-town-coventry-city-2027-01-06",
+   "date": "2027-01-06T19:30:00.000Z",
+   "empreinte": "FcCGB7xjMZti3-iFvy-BmA",
    "change": "2026-12-23",
    "indexable": false,
    "bars": []
@@ -841,7 +868,7 @@
    "type": "match-en",
    "cle": "liverpool-coventry-city-2027-01-02",
    "date": "2027-01-02T15:00:00.000Z",
-   "empreinte": "7azbxnDSjlSu57RRhpGYcg",
+   "empreinte": "QFa28iOTX23zP9uhYNz6Vw",
    "change": "2026-12-23",
    "indexable": false,
    "bars": []
@@ -904,7 +931,7 @@
    "type": "match-en",
    "cle": "man-city-tottenham-2027-01-03",
    "date": "2027-01-03T16:30:00.000Z",
-   "empreinte": "gqsXgrVFeaAF3SW2NfOiCA",
+   "empreinte": "RgcFjdX7IVMwA_KxFQ886Q",
    "change": "2026-12-23",
    "indexable": false,
    "bars": []
@@ -1021,7 +1048,7 @@
    "type": "match-en",
    "cle": "nottingham-forest-fulham-2027-01-02",
    "date": "2027-01-02T15:00:00.000Z",
-   "empreinte": "wD7UDsfAN1QPeC5NL-NeVQ",
+   "empreinte": "vk3peyoFV3_8x1ok3FXojg",
    "change": "2026-12-23",
    "indexable": false,
    "bars": []
@@ -1210,7 +1237,7 @@
    "type": "match-en",
    "cle": "tottenham-bournemouth-2026-12-26",
    "date": "2026-12-26T15:00:00.000Z",
-   "empreinte": "JsIrubmFayPbk1jjYJRNdg",
+   "empreinte": "9ivvl4qpGuRlTrQbmSo64g",
    "change": "2026-12-23",
    "indexable": false,
    "bars": []
@@ -1219,7 +1246,7 @@
    "type": "match-en",
    "cle": "tottenham-brighton-hove-albion-2026-12-29",
    "date": "2026-12-29T19:30:00.000Z",
-   "empreinte": "yVlpsWwDfFicoSOK2f1O8w",
+   "empreinte": "ldD5Iqr0bpEld1dcogjfcQ",
    "change": "2026-12-23",
    "indexable": false,
    "bars": []
@@ -1245,7 +1272,7 @@
   "/en/premier-league/": {
    "type": "guide-en",
    "cle": "premier-league",
-   "empreinte": "jfVxGLm8DcO-SwnzqgHsIQ",
+   "empreinte": "mbd6UZUkfKOBVZWwCTkh6Q",
    "change": "2026-12-23",
    "indexable": false,
    "bars": []
@@ -1253,7 +1280,7 @@
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "gk_VjQ5UA1oB6Ss1bZ4ZDA",
+   "empreinte": "an1NiRpBSBf1JZLdwNMcMg",
    "change": "2026-12-23",
    "indexable": true,
    "bars": []
@@ -1471,7 +1498,7 @@
   "/matchs/affiche/": {
    "type": "affiche",
    "cle": "affiche",
-   "empreinte": "MbzAYq4nMEXWO2z9SCaLng",
+   "empreinte": "5HortCYHC3d1iFPZPmkdvA",
    "change": "2026-12-23",
    "indexable": true,
    "bars": []
@@ -1494,7 +1521,7 @@
   "/matchs/affiche/pour-le-patron/": {
    "type": "affiche-patron",
    "cle": "pour-le-patron",
-   "empreinte": "2o7qkMCwFHs3x9KX1JTjwg",
+   "empreinte": "e7SRe9DtlJE7sAuK7QV8dA",
    "change": "2026-12-23",
    "indexable": false,
    "bars": []
@@ -1502,14 +1529,14 @@
   "/matchs/affiche/story-apercu.png": {
    "type": "story",
    "cle": "affiche-apercu",
-   "empreinte": "ZuNtX5mgkMs_HWGHlS5z-A",
+   "empreinte": "IfLZDxg82w_SVoKdrMOOFw",
    "change": "2026-12-23",
    "indexable": false
   },
   "/matchs/affiche/story.png": {
    "type": "story",
    "cle": "affiche",
-   "empreinte": "5Fz93gQeKiNtyBNkUqBslg",
+   "empreinte": "jQ9WqqpxwYdmIt4flSTwgw",
    "change": "2026-12-23",
    "indexable": false
   },
@@ -1725,7 +1752,7 @@
    "type": "match",
    "cle": "arsenal-ipswich-town-2027-01-02",
    "date": "2027-01-02T15:00:00.000Z",
-   "empreinte": "WTUfzFsWcSBCC1yOPD_GFw",
+   "empreinte": "opIVLakAzoeL1aqWoW6_wg",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -2793,7 +2820,7 @@
    "type": "match",
    "cle": "brentford-crystal-palace-2027-01-02",
    "date": "2027-01-02T15:00:00.000Z",
-   "empreinte": "POl_9eXg_3t8WDuPl8bxlQ",
+   "empreinte": "jNGxOqgjGkcUHhDw3kG_ng",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -3495,7 +3522,7 @@
    "type": "match",
    "cle": "chelsea-newcastle-2027-01-03",
    "date": "2027-01-03T14:00:00.000Z",
-   "empreinte": "5_ClO7zLcLQ2_8bOdakUgQ",
+   "empreinte": "3etpKpREWbfk534As5EAtA",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -3938,7 +3965,7 @@
   "/matchs/club/chelsea/": {
    "type": "club",
    "cle": "chelsea",
-   "empreinte": "TB1RPWYOmWVW1rdZyw6LuA",
+   "empreinte": "U67y-xp8VClnM0wjUvHd5w",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -3966,7 +3993,7 @@
   "/matchs/club/coventry-city/": {
    "type": "club",
    "cle": "coventry-city",
-   "empreinte": "mzZUzQKPYPYiASzMNda3Lw",
+   "empreinte": "ebeIyXOrWn01owJzyXyc4g",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -3980,7 +4007,7 @@
   "/matchs/club/crystal-palace/": {
    "type": "club",
    "cle": "crystal-palace",
-   "empreinte": "E1XYJ8cswZcZ0X8yBbsAmw",
+   "empreinte": "YOhHoBDj7hQYvHOeqlyY0A",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -4176,7 +4203,7 @@
   "/matchs/club/fulham/": {
    "type": "club",
    "cle": "fulham",
-   "empreinte": "SNWftcow_BeSF2jCNujQBw",
+   "empreinte": "tKGtje09q-UUwpG0BtRw2Q",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -4288,7 +4315,7 @@
   "/matchs/club/ipswich-town/": {
    "type": "club",
    "cle": "ipswich-town",
-   "empreinte": "3xXPG_i1he28AbQS2sXL3w",
+   "empreinte": "wKAXkr2WqJr65AcZSeoGBw",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -5114,7 +5141,7 @@
   "/matchs/club/tottenham/": {
    "type": "club",
    "cle": "tottenham",
-   "empreinte": "FBG6IUAImAUw62QM9hbRBA",
+   "empreinte": "areF_iticR5qLosw5TSNaA",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -5435,7 +5462,7 @@
   "/matchs/competition/premier-league/": {
    "type": "competition",
    "cle": "premier-league",
-   "empreinte": "BNC43cKeY53oErEQpaOr0A",
+   "empreinte": "sT6jZMOtXzQlQy_cW5fBMg",
    "change": "2026-12-23",
    "indexable": true,
    "bars": []
@@ -5526,7 +5553,7 @@
    "type": "match",
    "cle": "coventry-city-brentford-2026-12-30",
    "date": "2026-12-30T19:30:00.000Z",
-   "empreinte": "LVkSUheWv0IrUdpvzngHuQ",
+   "empreinte": "QVGExaiD_EYz0PPADae2Og",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -5578,7 +5605,7 @@
    "type": "match",
    "cle": "coventry-city-chelsea-2026-12-27",
    "date": "2026-12-27T14:00:00.000Z",
-   "empreinte": "J9hGFj9lyhEzEAr59L7wLA",
+   "empreinte": "Dlz7yxFuJ2I8S3BbEChDGw",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -5630,7 +5657,7 @@
    "type": "match",
    "cle": "crystal-palace-arsenal-2026-12-27",
    "date": "2026-12-27T19:00:00.000Z",
-   "empreinte": "UuUBLylQUBUp-PzDu9BF3g",
+   "empreinte": "dXe5bFFtkG8fclEc5Jnsyg",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -5682,7 +5709,7 @@
    "type": "match",
    "cle": "crystal-palace-bournemouth-2026-12-30",
    "date": "2026-12-30T19:30:00.000Z",
-   "empreinte": "zeM3SuFRheZJQUqsAT1BpA",
+   "empreinte": "Q6i0ivRcdPIDHYrfGoxBxw",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -5729,6 +5756,50 @@
    "change": "2026-12-17",
    "indexable": false,
    "sansBar": true
+  },
+  "/matchs/crystal-palace-chelsea-2027-01-06/": {
+   "type": "match",
+   "cle": "crystal-palace-chelsea-2027-01-06",
+   "date": "2027-01-06T19:30:00.000Z",
+   "empreinte": "11eRe2hi7T5_XJZEC0O45w",
+   "change": "2026-12-23",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "crystal-palace-chelsea-2027-01-06",
+    "ids": [
+     "cmxeoy1tl007mqxcbubb6kjtn"
+    ],
+    "debut": "2027-01-06T19:30:00.000Z",
+    "heureConfirmee": true,
+    "competition": "Premier League",
+    "domicile": {
+     "cle": "crystal-palace",
+     "court": "Crystal Palace",
+     "nom": "Crystal Palace FC",
+     "slug": "crystal-palace-fc"
+    },
+    "exterieur": {
+     "cle": "chelsea",
+     "court": "Chelsea",
+     "nom": "Chelsea FC",
+     "slug": "chelsea-fc"
+    }
+   }
+  },
+  "/matchs/crystal-palace-chelsea-2027-01-06/match.ics": {
+   "type": "evenement",
+   "cle": "crystal-palace-chelsea-2027-01-06",
+   "empreinte": "OKd3XFitJYhK4AZyvMcjyg",
+   "change": "2026-12-23",
+   "indexable": false
+  },
+  "/matchs/crystal-palace-chelsea-2027-01-06/partage.jpg": {
+   "type": "partage",
+   "cle": "crystal-palace-chelsea-2027-01-06",
+   "empreinte": "YKO6R2AicT5rmXwfJsPfuA",
+   "change": "2026-12-23",
+   "indexable": false
   },
   "/matchs/crystal-palace-hull-city-2026-11-29/": {
    "type": "match",
@@ -6600,7 +6671,7 @@
    "type": "match",
    "cle": "fulham-arsenal-2026-12-30",
    "date": "2026-12-30T19:30:00.000Z",
-   "empreinte": "Q7B1ExVw6l8byk45S4ETYg",
+   "empreinte": "TBVpz4E9VS-lyDkXCxUj4Q",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -6712,7 +6783,7 @@
    "type": "match",
    "cle": "fulham-brighton-hove-albion-2026-12-26",
    "date": "2026-12-26T15:00:00.000Z",
-   "empreinte": "tyCb3aWO4ppKMX2RJhmDgQ",
+   "empreinte": "NzGlga2pnejxplVMcqCZQQ",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -6759,6 +6830,50 @@
    "change": "2026-12-17",
    "indexable": false,
    "sansBar": true
+  },
+  "/matchs/fulham-tottenham-2027-01-06/": {
+   "type": "match",
+   "cle": "fulham-tottenham-2027-01-06",
+   "date": "2027-01-06T19:30:00.000Z",
+   "empreinte": "vFxt3M5u3vENVgK9uwmFyg",
+   "change": "2026-12-23",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "fulham-tottenham-2027-01-06",
+    "ids": [
+     "cmxeoy1tm007oqxcbqjlr8d6v"
+    ],
+    "debut": "2027-01-06T19:30:00.000Z",
+    "heureConfirmee": true,
+    "competition": "Premier League",
+    "domicile": {
+     "cle": "fulham",
+     "court": "Fulham",
+     "nom": "Fulham FC",
+     "slug": "fulham-fc"
+    },
+    "exterieur": {
+     "cle": "tottenham",
+     "court": "Tottenham",
+     "nom": "Tottenham Hotspur",
+     "slug": "tottenham-hotspur"
+    }
+   }
+  },
+  "/matchs/fulham-tottenham-2027-01-06/match.ics": {
+   "type": "evenement",
+   "cle": "fulham-tottenham-2027-01-06",
+   "empreinte": "lOaBvstPTXxJSuN7v_B8cQ",
+   "change": "2026-12-23",
+   "indexable": false
+  },
+  "/matchs/fulham-tottenham-2027-01-06/partage.jpg": {
+   "type": "partage",
+   "cle": "fulham-tottenham-2027-01-06",
+   "empreinte": "QsobuufIo8fUZUbyElXqVw",
+   "change": "2026-12-23",
+   "indexable": false
   },
   "/matchs/galatasaray-aston-villa-2026-11-24/": {
    "type": "match",
@@ -7392,7 +7507,7 @@
    "type": "match",
    "cle": "ipswich-town-brentford-2026-12-26",
    "date": "2026-12-26T15:00:00.000Z",
-   "empreinte": "OfVZHR4GtLCoL-KPF2aBDQ",
+   "empreinte": "tpY8lPss04QeXq847gfUbg",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -7444,7 +7559,7 @@
    "type": "match",
    "cle": "ipswich-town-chelsea-2026-12-30",
    "date": "2026-12-30T20:15:00.000Z",
-   "empreinte": "KUfiQy5pm8ICnrLT_VPg0A",
+   "empreinte": "KDMmmUlALT2855LvKVrbTw",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -7491,6 +7606,50 @@
    "change": "2026-12-17",
    "indexable": false,
    "sansBar": true
+  },
+  "/matchs/ipswich-town-coventry-city-2027-01-06/": {
+   "type": "match",
+   "cle": "ipswich-town-coventry-city-2027-01-06",
+   "date": "2027-01-06T19:30:00.000Z",
+   "empreinte": "LwFVli2kktI6ax1Jj9__Ng",
+   "change": "2026-12-23",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "ipswich-town-coventry-city-2027-01-06",
+    "ids": [
+     "cmxeoy1tn007qqxcb7vk5w102"
+    ],
+    "debut": "2027-01-06T19:30:00.000Z",
+    "heureConfirmee": true,
+    "competition": "Premier League",
+    "domicile": {
+     "cle": "ipswich-town",
+     "court": "Ipswich Town",
+     "nom": "Ipswich Town FC",
+     "slug": "ipswich-town-fc"
+    },
+    "exterieur": {
+     "cle": "coventry-city",
+     "court": "Coventry City",
+     "nom": "Coventry City FC",
+     "slug": "coventry-city-fc"
+    }
+   }
+  },
+  "/matchs/ipswich-town-coventry-city-2027-01-06/match.ics": {
+   "type": "evenement",
+   "cle": "ipswich-town-coventry-city-2027-01-06",
+   "empreinte": "p8LkTScoLlTa3V5o45IQdA",
+   "change": "2026-12-23",
+   "indexable": false
+  },
+  "/matchs/ipswich-town-coventry-city-2027-01-06/partage.jpg": {
+   "type": "partage",
+   "cle": "ipswich-town-coventry-city-2027-01-06",
+   "empreinte": "8bmaYmNCgubdyil_7m3cCw",
+   "change": "2026-12-23",
+   "indexable": false
   },
   "/matchs/ipswich-town-newcastle-2026-12-12/": {
    "type": "match",
@@ -8504,7 +8663,7 @@
    "type": "match",
    "cle": "liverpool-coventry-city-2027-01-02",
    "date": "2027-01-02T15:00:00.000Z",
-   "empreinte": "zzC4cwTBHllh1-Upsv6xvw",
+   "empreinte": "ejq5fWUdHgu_reO9bcTw0A",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -8930,7 +9089,7 @@
    "type": "match",
    "cle": "man-city-tottenham-2027-01-03",
    "date": "2027-01-03T16:30:00.000Z",
-   "empreinte": "1yL5sgY79ljztc3OaoNyVQ",
+   "empreinte": "hc8wFhEgZN5RUo5KhrVAEQ",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -9758,7 +9917,7 @@
    "type": "match",
    "cle": "nottingham-forest-fulham-2027-01-02",
    "date": "2027-01-02T15:00:00.000Z",
-   "empreinte": "-QyYxvwagkQ9KIbLcC3erQ",
+   "empreinte": "FECikAcSfR_zW8rPpwIPXg",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -11931,7 +12090,7 @@
    "type": "match",
    "cle": "tottenham-bournemouth-2026-12-26",
    "date": "2026-12-26T15:00:00.000Z",
-   "empreinte": "0gsti6nl6xdL6Hkkrb6S0g",
+   "empreinte": "JBeWjJA94S3vCM4CbBwA9A",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -11983,7 +12142,7 @@
    "type": "match",
    "cle": "tottenham-brighton-hove-albion-2026-12-29",
    "date": "2026-12-29T19:30:00.000Z",
-   "empreinte": "D8xcIXYwHrhrTyKSK-EFDw",
+   "empreinte": "TR-lgwaUGcar8JDtTMLsbQ",
    "change": "2026-12-23",
    "indexable": false,
    "bars": [],
@@ -14613,6 +14772,72 @@
    "empreinte": "4wlPrXwngzWKpAuyLpQP_Q",
    "sequence": 0,
    "modifie": "2026-12-23T19:05:22Z"
+  },
+  "cmxeoy1tl007mqxcbubb6kjtn@baromatch.fr": {
+   "ids": [
+    "cmxeoy1tl007mqxcbubb6kjtn"
+   ],
+   "slug": "crystal-palace-chelsea-2027-01-06",
+   "debut": "2027-01-06T19:30:00.000Z",
+   "heureConfirmee": true,
+   "competition": "Premier League",
+   "domicile": {
+    "cle": "crystal-palace",
+    "court": "Crystal Palace",
+    "nom": "Crystal Palace FC"
+   },
+   "exterieur": {
+    "cle": "chelsea",
+    "court": "Chelsea",
+    "nom": "Chelsea FC"
+   },
+   "empreinte": "Z8dQt-UgZK35pexSY8WFrA",
+   "sequence": 0,
+   "modifie": "2026-12-23T19:31:12Z"
+  },
+  "cmxeoy1tm007oqxcbqjlr8d6v@baromatch.fr": {
+   "ids": [
+    "cmxeoy1tm007oqxcbqjlr8d6v"
+   ],
+   "slug": "fulham-tottenham-2027-01-06",
+   "debut": "2027-01-06T19:30:00.000Z",
+   "heureConfirmee": true,
+   "competition": "Premier League",
+   "domicile": {
+    "cle": "fulham",
+    "court": "Fulham",
+    "nom": "Fulham FC"
+   },
+   "exterieur": {
+    "cle": "tottenham",
+    "court": "Tottenham",
+    "nom": "Tottenham Hotspur"
+   },
+   "empreinte": "-u3Kpz40CkJ73XA4IozOaQ",
+   "sequence": 0,
+   "modifie": "2026-12-23T19:31:12Z"
+  },
+  "cmxeoy1tn007qqxcb7vk5w102@baromatch.fr": {
+   "ids": [
+    "cmxeoy1tn007qqxcb7vk5w102"
+   ],
+   "slug": "ipswich-town-coventry-city-2027-01-06",
+   "debut": "2027-01-06T19:30:00.000Z",
+   "heureConfirmee": true,
+   "competition": "Premier League",
+   "domicile": {
+    "cle": "ipswich-town",
+    "court": "Ipswich Town",
+    "nom": "Ipswich Town FC"
+   },
+   "exterieur": {
+    "cle": "coventry-city",
+    "court": "Coventry City",
+    "nom": "Coventry City FC"
+   },
+   "empreinte": "bLFMiUJ5XKZTjYdnY7m10Q",
+   "sequence": 0,
+   "modifie": "2026-12-23T19:31:12Z"
   },
   "cmxeoy1ui009aqxcbbzvvieor@baromatch.fr": {
    "ids": [

@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1tl007mqxcbubb6kjtn@baromatch.fr
+DTSTAMP:20261223T193112Z
+SEQUENCE:0
+DTSTART:20270106T193000Z
+DTEND:20270106T213000Z
+SUMMARY:Crystal Palace – Chelsea
+DESCRIPTION:Premier League · Crystal Palace FC – Chelsea FC\nCoup d’en
+ voi mercredi 6 janvier à 20:30\, heure de Paris.\nLa page du match : htt
+ ps://baromatch.fr/matchs/crystal-palace-chelsea-2027-01-06/
+URL:https://baromatch.fr/matchs/crystal-palace-chelsea-2027-01-06/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

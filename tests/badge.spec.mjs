@@ -22,26 +22,20 @@ const DESSIN = {
   titre: 'On diffuse le match · sur Baromatch',
 };
 
-// Les tracés du verre de la marque : le badge dessine le même verre. Il était dans le pied de page de l’accueil
-// (.pied__marque) ; depuis le 21 décembre 2026, le pied est un sous-bock et le verre est celui du logo de l’en-tête
-// (le « o » de Baromatch, son groupe posé à l’échelle), le même dessin.
-const traces = (source) => [...source.matchAll(/<path d="([^"]+)"/g)].map(([, d]) => d);
-const VERRE = (() => {
-  const accueil = readFileSync(duDepot('index.html'), 'utf8');
-  const debut = accueil.indexOf('<a class="entete__logo"');
-  const logo = accueil.slice(debut, accueil.indexOf('</svg>', debut));
-  const groupe = logo.match(/<g transform="translate\([^)]+\) scale\([^)]+\)">([\s\S]*?<circle [^>]*\/>)<\/g>/);
-  return groupe ? traces(groupe[1]) : [];
-})();
+// Les tracés et les couleurs du logo dans sa tuile (generateur/contenu/tuile.svg) : le badge dessine le même. (Jusqu’au 23 décembre 2026,
+// c’était un verre, celui du « o » de l’ancien logo.)
+const traces = (source) => [...source.matchAll(/<path fill="([^"]+)" d="([^"]+)"/g)].map(([, couleur, d]) => [couleur.replace(/#(?:tu|bdg)-/, '#'), d]);
+const TUILE = traces(readFileSync(duDepot('generateur', 'contenu', 'tuile.svg'), 'utf8'));
 
 test.describe('le badge fixe', () => {
-  test('360 × 72, la nuit, un bord fin blanc à 14 %, en pilule ; le verre de la marque à gauche', () => {
+  test('360 × 72, la nuit, un bord fin blanc à 14 %, en pilule ; le logo dans sa tuile à gauche', () => {
     expect(SVG).toMatch(new RegExp(`^<svg xmlns="http://www.w3.org/2000/svg" width="${DESSIN.largeur}" height="${DESSIN.hauteur}" viewBox="0 0 ${DESSIN.largeur} ${DESSIN.hauteur}" role="img"`));
     expect(SVG).toContain(`<rect x="0.5" y="0.5" width="${DESSIN.largeur - 1}" height="${DESSIN.hauteur - 1}" rx="${(DESSIN.hauteur - 1) / 2}" fill="${DESSIN.fond}" stroke="#FFFFFF" stroke-opacity="0.14"/>`);
-    expect(VERRE).toHaveLength(3);
-    expect(traces(SVG)).toEqual(VERRE);
-    // Le verre tient dans la pilule, à gauche : 44 px de haut, centré.
-    expect(SVG).toContain('<g transform="translate(16 14) scale(0.22)">');
+    // La tuile, puis les potes, toi, le comptoir, tes mains et le ballon : six formes, les mêmes que celles du site.
+    expect(TUILE).toHaveLength(6);
+    expect(traces(SVG)).toEqual(TUILE);
+    // Elle tient dans l’arrondi de la pilule, à gauche : 46 px de haut, centrée.
+    expect(SVG).toContain('<svg x="16" y="13" width="46" height="46" viewBox="0 0 1024 1024">');
   });
 
   test('son texte : blanc puis « sur Baromatch » en ambre, dans la police de la marque, avec un titre pour les lecteurs d’écran', () => {

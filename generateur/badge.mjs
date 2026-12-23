@@ -3,7 +3,7 @@
 // « On diffuse le match · sur Baromatch ». Tant que l’appli n’est pas ouverte, aucun badge ne dit « Réserve ta place » ;
 // quand elle l’est, la dernière ligne devient « Réserve ta place sur Baromatch ».
 // Le dessin, le même que le badge fixe du site : 360 × 72, fond nuit #0A0B10, bord fin blanc à 14 %, coins en pilule,
-// le verre de la marque à gauche (les tracés du pied de page de l’accueil), le texte blanc #F7F7F9, « sur Baromatch »
+// le logo dans sa tuile à gauche (contenu/tuile.svg), le texte blanc #F7F7F9, « sur Baromatch »
 // en ambre #FFB13D. Une image chez un autre site ne charge pas nos polices : la police se replie sur celles du système.
 import { echapper as e } from './texte.mjs';
 import { dateDuBadge, heureDeParis } from './heure.mjs';
@@ -33,10 +33,10 @@ const ligne = (morceaux, y, taille, gras) => {
   return `<text x="${X_TEXTE}" y="${y}" font-size="${t}"${gras ? ' font-weight="700"' : ''}${serre ? ` textLength="${PLACE}" lengthAdjust="spacingAndGlyphs"` : ''}>${contenu}</text>`;
 };
 
-// Le verre de la marque, ses dégradés renommés pour ce fichier.
-const verreDuBadge = (verre) => verre
-  .replace(/\bpd-/g, 'bdg-')
-  .replace('<svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">', '<svg x="12" y="10" width="52" height="52" viewBox="0 0 200 200" aria-hidden="true">');
+// Le logo dans sa tuile, ses identifiants renommés pour ce fichier : 46 px, dans l’arrondi de la pilule.
+const tuileDuBadge = (tuile) => tuile
+  .replace(/\btu-/g, 'bdg-')
+  .replace('<svg viewBox="0 0 1024 1024" aria-hidden="true" focusable="false">', '<svg x="16" y="13" width="46" height="46" viewBox="0 0 1024 1024" aria-hidden="true">');
 
 // Les deux lignes du badge, sa phrase pour les lecteurs d’écran (titre) et ce qu’il affiche, pour l’aperçu de la page
 // du bar (apercu). Une image fixe ne sait pas quel jour on la regarde : le badge écrit toujours la date
@@ -74,7 +74,7 @@ export const badgeDuBar = (options) => {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${LARGEUR}" height="${HAUTEUR}" viewBox="0 0 ${LARGEUR} ${HAUTEUR}" role="img" aria-labelledby="titre-badge">
 <title id="titre-badge">${e(titre)}</title>
 <rect x="0.5" y="0.5" width="${LARGEUR - 1}" height="${HAUTEUR - 1}" rx="${(HAUTEUR - 1) / 2}" fill="#0A0B10" stroke="#FFFFFF" stroke-opacity="0.14"/>
-${verreDuBadge(options.verre)}
+${tuileDuBadge(options.tuile)}
 <g font-family="${POLICE}" fill="${BLANC}">
 ${ligne(haut, 32, 17, true)}
 ${ligne(bas, 54, 14.5, false)}

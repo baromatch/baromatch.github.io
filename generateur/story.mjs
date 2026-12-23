@@ -6,8 +6,8 @@
 // sans lui, ni story ni section sur la page. Deux fichiers à côté de l’affiche : story.png (l’image entière, celle qu’on
 // télécharge) et story-apercu.png (540 × 960, le même dessin, celle que la page montre : deux fois les 240 px qu’elle y
 // occupe au plus, nette sur un écran à deux points par pixel ; 270 × 480 avant le 21 décembre 2026, floue).
-// La nuit, un verre de la marque, la police du site, sans ambre : une image qu’un bar publie sous son nom ne porte pas
-// l’action d’un visiteur (21 décembre 2026 : les dates étaient ambre, un halo ambré montait du bas). Ni écusson, ni logo, ni
+// La nuit, la police du site, sans ambre hors du logo (sa tuile, au pied) : une image qu’un bar publie sous son nom ne porte pas
+// l’action d’un visiteur (21 décembre 2026 : les dates étaient ambre, un halo ambré montait du bas). Ni écusson, ni logo de club, ni
 // score : les insignes Baromatch des clubs (insigne.mjs), des mots. Rien sur l’alcool, aucun « ! », aucune promesse
 // (« sur Baromatch » ne s’y lit pas : elle va aussi dans des bars qui n’y sont pas).
 // Les 270 px du haut et les 340 px du bas restent vides : Instagram y pose le nom du compte, ses boutons et la réponse.
@@ -16,7 +16,7 @@
 // matchs », avec les dates de ce qu’elle montre ; sinon, « Les matchs de la semaine » et les dates de la semaine de
 // l’affiche. Une heure provisoire n’est pas écrite : « À confirmer ».
 import { identifiantsUniques, insigne } from './insigne.mjs';
-import { ajuster, BLANC, empreinteDuDessin, lesPolices, NUIT, raccourcir, verreDeLaCarte } from './partage.mjs';
+import { ajuster, BLANC, empreinteDuDessin, lesPolices, NUIT, raccourcir, tuileDeLaCarte } from './partage.mjs';
 import { echapper as e } from './texte.mjs';
 
 export const LARGEUR_STORY = 1080;
@@ -41,9 +41,9 @@ const HAUT_DU_PANNEAU = DATES.base + 40;
 const JOUR = { hauteur: 64, taille: 28 };
 const LIGNE = { hauteur: 86, insigne: 56, ecart: 6 };
 const RESTE = { taille: 36, ecart: 62 }; // sous le panneau : l’écart de sa ligne de base au bas du panneau
-const PIED = { taille: 30, verre: 44, base: BAS - 8 };
+const PIED = { taille: 30, tuile: 44, base: BAS - 8 };
 // Le panneau finit au plus tard ici, avec ou sans la ligne « Et N autres matchs » dessous.
-const LIMITE = { avecReste: PIED.base - PIED.verre - 44 - RESTE.ecart, sansReste: PIED.base - PIED.verre - 44 };
+const LIMITE = { avecReste: PIED.base - PIED.tuile - 44 - RESTE.ecart, sansReste: PIED.base - PIED.tuile - 44 };
 
 // La hauteur du panneau pour ces jours, chacun avec son nombre de matchs.
 const hauteurDuPanneau = (matchsParJour) => 2 * PANNEAU.marge + matchsParJour.reduce((somme, n) => somme + JOUR.hauteur + n * LIGNE.hauteur, 0);
@@ -115,7 +115,7 @@ export const donneesDeLaStory = ({ matchs, jourDe, nomDuJour, heure, datesDeLaSe
 const texte = (contenu, { x, y, police, taille, couleur, opacite = 1, espacement = 0 }) => `<text x="${x}" y="${y.toFixed(1)}" font-family="${police.famille}" font-size="${taille}" fill="${couleur}"${opacite < 1 ? ` fill-opacity="${opacite}"` : ''}${espacement ? ` letter-spacing="${(espacement * taille).toFixed(2)}"` : ''}>${e(contenu)}</text>`;
 
 // largeur : celle de l’image dessinée (1080 pour l’image entière, 270 pour l’aperçu) ; le dessin garde ses unités.
-export const svgDeLaStory = (story, { verre, largeur = LARGEUR_STORY }) => {
+export const svgDeLaStory = (story, { tuile, largeur = LARGEUR_STORY }) => {
   const { titre: policeTitre, texte: policeTexte } = lesPolices();
   const propre = (t, police) => police.couvrir(String(t ?? ''));
   const hauteur = Math.round((largeur * HAUTEUR_STORY) / LARGEUR_STORY);
@@ -160,10 +160,10 @@ export const svgDeLaStory = (story, { verre, largeur = LARGEUR_STORY }) => {
     lignes.push(texte(propre(story.resteTexte, policeTexte), { x: GAUCHE, y: basDuPanneau + RESTE.ecart, police: policeTexte, taille: RESTE.taille, couleur: BLANC, opacite: 0.8 }));
   }
 
-  // Le pied : le verre de la marque et la phrase de l’affiche, au bas de la zone libre.
+  // Le pied : le logo dans sa tuile et la phrase de l’affiche, au bas de la zone libre.
   const pied = [
-    verreDeLaCarte(verre, GAUCHE - 4, PIED.base - PIED.verre + 6, PIED.verre),
-    texte(propre(story.prepare, policeTexte), { x: GAUCHE + PIED.verre + 10, y: PIED.base - 4, police: policeTexte, taille: PIED.taille, couleur: BLANC, opacite: 0.74 }),
+    tuileDeLaCarte(tuile, GAUCHE, PIED.base - PIED.tuile + 6, PIED.tuile),
+    texte(propre(story.prepare, policeTexte), { x: GAUCHE + PIED.tuile + 14, y: PIED.base - 4, police: policeTexte, taille: PIED.taille, couleur: BLANC, opacite: 0.74 }),
   ];
 
   const corps = identifiantsUniques(insignes.join('\n'));
@@ -187,4 +187,4 @@ ${pied.join('\n')}
 
 // Son image : l’empreinte de son dessin et du rendu (partage.mjs), pour la version dans l’adresse (« ?v=… ») et pour ne
 // refaire le PNG que si le dessin change.
-export const empreinteDeLaStory = (story, { verre, signature = '', largeur = LARGEUR_STORY }) => empreinteDuDessin(svgDeLaStory(story, { verre, largeur }), signature);
+export const empreinteDeLaStory = (story, { tuile, signature = '', largeur = LARGEUR_STORY }) => empreinteDuDessin(svgDeLaStory(story, { tuile, largeur }), signature);

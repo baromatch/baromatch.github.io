@@ -40,7 +40,7 @@
 .maquette img { width: 100%; height: auto; }
 .maquette__photo { container-type: inline-size; position: relative; isolation: isolate; align-self: center; width: min(58vw, 300px); margin: 40px 0 -60px; transform: rotate(5deg); }
 .maquette__version { position: absolute; left: 22%; right: 21%; top: 12.6%; margin: 0; color: var(--nuit); font-size: 20cqi; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.82; letter-spacing: -0.04em; mix-blend-mode: multiply; }
-.maquette__marque { position: absolute; left: 22%; bottom: 21.4%; width: 38%; height: auto; fill: var(--nuit); stroke: none; mix-blend-mode: multiply; }
+.maquette__marque { position: absolute; left: 22%; bottom: 22.4%; width: 38%; height: auto; fill: var(--nuit); stroke: none; mix-blend-mode: multiply; }
 .maquette__ecran { container-type: inline-size; display: flex; flex-direction: column; order: -1; align-items: flex-start; gap: 18px; margin: 0 var(--marge); }
 .maquette__encre { width: 100%; }
 .maquette .titre__h { font-size: 28.6cqi; }

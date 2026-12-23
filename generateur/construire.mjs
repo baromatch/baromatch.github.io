@@ -109,7 +109,7 @@ export const construire = async ({
   for (const p of fichiers.filter((x) => x.type === 'bar')) {
     fichiers.push({
       chemin: `${p.chemin}badge.svg`, type: 'badge', cle: p.cle, indexable: false,
-      contenu: badgeDuBar({ bar: p.bar, soiree: p.soirees?.[0] ?? null, parti: Boolean(p.parti || p.repli), maintenant, marque: site.contenu.marque, textes: site.contenu.textes, verre: site.cadre.verre }),
+      contenu: badgeDuBar({ bar: p.bar, soiree: p.soirees?.[0] ?? null, parti: Boolean(p.parti || p.repli), maintenant, marque: site.contenu.marque, textes: site.contenu.textes, tuile: site.cadre.tuile }),
     });
   }
 
@@ -136,7 +136,7 @@ export const construire = async ({
   if (charge.rendu) {
     for (const p of site.pages.filter((x) => x.story)) {
       for (const [chemin, cle, largeur] of [[CHEMIN_DE_LA_STORY, p.cle, LARGEUR_STORY], [CHEMIN_DE_L_APERCU, `${p.cle}-apercu`, LARGEUR_DE_L_APERCU]]) {
-        const svg = svgDeLaStory(p.story, { verre: site.cadre.verre, largeur });
+        const svg = svgDeLaStory(p.story, { tuile: site.cadre.tuile, largeur });
         const marque = empreinteDuDessin(svg, charge.rendu.signature);
         const deja = precedent.pages?.[chemin]?.empreinte === marque && existsSync(path.join(sortie, fichierDuChemin(chemin)));
         fichiers.push({ chemin, type: 'story', cle, indexable: false, empreinte: marque, contenu: deja ? null : charge.rendu.rendre(svg) });

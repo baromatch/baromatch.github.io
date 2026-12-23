@@ -1,5 +1,6 @@
 // Les affiches de partage écrites à la main : chaque page de ce dossier, prise par le Chromium de la machine en JPEG
-// de 1200 × 630, à l’adresse que les pages du site annoncent déjà (og:image). Rien n’est retouché : tout se refait.
+// de 1200 × 630, à l’adresse que les pages du site annoncent (og:image). Rien n’est retouché : tout se refait. Une affiche qui change
+// change de nom (sa date) : une messagerie garde des mois l’image d’une adresse ; l’ancienne reste servie, pour les liens déjà envoyés.
 //
 // Usage : node generateur/images/affiches/prendre.mjs [nom] [port]
 //   sans nom, toutes les affiches ; port 4376 par défaut.
@@ -9,7 +10,7 @@ import path from 'node:path';
 import { CHROMIUM, racine } from '../../../tests/outils/environnement.mjs';
 import { demarrerServeur } from '../../../tests/outils/serveur.mjs';
 
-export const AFFICHES = { accueil: 'img/og-image.jpg', bars: 'img/og-bars-2026-12.jpg', 'for-bars': 'img/og-for-bars-2026-12.jpg' };
+export const AFFICHES = { accueil: 'img/og-image-2026-12-23.jpg', bars: 'img/og-bars-2026-12-23.jpg', 'for-bars': 'img/og-for-bars-2026-12-23.jpg' };
 const TAILLE = { width: 1200, height: 630 };
 const QUALITE = 88;
 

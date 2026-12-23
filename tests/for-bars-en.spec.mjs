@@ -25,7 +25,7 @@ const ADRESSE = `${API}/api/public/bar-contact`;
 
 const TITRE = 'Match nights, your bar on Baromatch — For bars';
 const DESCRIPTION = 'Baromatch shows your bar to fans looking for where to watch the match, and holds their spots. Free while we launch. Request to join.';
-const IMAGE_OG = '/img/og-for-bars-2026-12.jpg';
+const IMAGE_OG = '/img/og-for-bars-2026-12-23.jpg';
 const IMAGE_OG_ALT = 'The front of a bar cut in cardboard, at night: the room is lit and the sign says “Your bar”. Beside it: “Your bar, on match night. Know who’s coming before kick-off.”';
 
 const lire = (fichier) => readFileSync(`${racine}/${fichier}`, 'utf8');

@@ -16,7 +16,7 @@
 // - La story de l’affiche de la semaine (story.mjs) : la même programmation en image verticale de 1080 × 1920, pour
 //   Instagram, faite des mêmes matchs et téléchargeable sur la page de l’affiche (#story). Elle n’est écrite, et sa section
 //   n’est sur la page, qu’avec le rendu des images (comme l’image de partage) : sans lui, rien.
-// À l’impression : papier blanc, encre noire, une seule touche d’ambre (le verre de la marque) ; A4 ou A3 au choix (la
+// À l’impression : papier blanc, encre noire, et rien d’autre (le logo est un tampon, à la même encre) ; A4 ou A3 au choix (la
 // feuille du patron : A4 ou A5), sans fixer la taille du papier (@page size bloquerait le choix dans la fenêtre
 // d’impression).
 // Les QR codes sont dessinés au passage du générateur (qr.mjs) : sans l’encodeur, aucune affiche n’est écrite.
@@ -90,8 +90,9 @@ const lesDates = (jours) => datesEnLettres(jours[0], jours.at(-1), TEXTES_DES_AF
 
 // ---------- Le moteur : la feuille ----------
 
-// Le verre de la marque, pour le papier : le bord en noir, le liquide en ambre (la seule couleur de l’affiche).
-export const VERRE = '<svg class="affiche-verre" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><clipPath id="affiche-bol"><circle cx="100" cy="100" r="67"/></clipPath><g clip-path="url(#affiche-bol)"><path d="M-200 108 q35 -6 70 0 t70 0 t70 0 t70 0 t70 0 t70 0 t70 0 t70 0 V215 H-200 Z" fill="#FFB13D"/></g><path d="M68.3 28.7 A78 78 0 1 0 131.7 28.7" fill="none" stroke="#0A0B10" stroke-width="16" stroke-linecap="round"/></svg>';
+// Le logo sur le papier : un tampon rond, à une encre, où le dessin est la réserve : il prend la couleur du papier (contenu/tampon.svg).
+export const TAMPON = readFileSync(path.join(DOSSIER_GENERATEUR, 'contenu', 'tampon.svg'), 'utf8').trim()
+  .replace('<svg ', '<svg class="affiche-tampon" ').replace('<path ', '<path fill="#0A0B10" ');
 
 // L’heure d’une ligne : « 20:45 » ; une heure provisoire n’est pas écrite (« Heure à confirmer »).
 const heureDeLaLigne = (m) => `<time class="affiche-heure${m.heureConfirmee ? '' : ' affiche-heure--a-confirmer'}" datetime="${debutDe(m)}">${e(m.heureConfirmee ? heureDeParis(m.debut) : TEXTES_DES_AFFICHES.feuille.heureAConfirmer)}</time>`;
@@ -120,12 +121,12 @@ ${matchs.filter((m) => jourDeParis(m.debut) === jour).map((m) => ligne(m, { coch
 };
 
 // Le pied : à gauche, les deux lignes à remplir au stylo (blanc : l’indice écrit au-dessus, à l’écran seulement),
-// l’appel (l’affiche d’un bar) et la phrase de préparation avec le verre ; à droite, le QR code et l’adresse qu’il
+// l’appel (l’affiche d’un bar) et la phrase de préparation avec le tampon ; à droite, le QR code et l’adresse qu’il
 // ouvre, écrite en clair. Les lignes vides et leur indice sont un dessin : un lecteur d’écran ne les lit pas.
 const piedDeLaFeuille = ({ phrase, svg, adresse, appel = '', blanc = '' }) => `  <div class="affiche-pied">
     <div class="affiche-pied__texte">
 ${blanc ? `      <p class="affiche-stylo" aria-hidden="true">${e(blanc)}</p>
-      <ul class="affiche-blanc" aria-hidden="true"><li></li><li></li></ul>\n` : ''}${appel}      <p class="affiche-prepare">${VERRE}<span>${e(phrase)}</span></p>
+      <ul class="affiche-blanc" aria-hidden="true"><li></li><li></li></ul>\n` : ''}${appel}      <p class="affiche-prepare">${TAMPON}<span>${e(phrase)}</span></p>
     </div>
     <figure class="affiche-qr">
       ${svg}
@@ -179,9 +180,9 @@ export const avecLaFeuille = (pageDeBase, { cadre, marque, avecPresse, sorte = '
 // l’image entière. La version dans l’adresse (« ?v=… ») est le début de l’empreinte du dessin : une autre semaine, une
 // autre adresse (le navigateur et les apps de messagerie gardent les images).
 const NOM_DU_FICHIER_DE_LA_STORY = 'baromatch-affiche-de-la-semaine-story.png';
-const sectionDeLaStory = (story, { verre, signature }) => {
+const sectionDeLaStory = (story, { tuile, signature }) => {
   const t = TEXTES_DES_AFFICHES.story;
-  const version = (largeur) => empreinteDeLaStory(story, { verre, signature, largeur }).slice(0, LONGUEUR_DE_LA_VERSION);
+  const version = (largeur) => empreinteDeLaStory(story, { tuile, signature, largeur }).slice(0, LONGUEUR_DE_LA_VERSION);
   return `<section class="regarder-section affiche-story" aria-labelledby="titre-story" id="story">
   <h2 id="titre-story">${e(t.titreSection)}</h2>
   <p>${e(t.chapeau)}</p>
@@ -236,7 +237,7 @@ ${matchs.length ? lesJours(matchs, { cochable: true }) : `  <p class="affiche-vi
 ${piedDeLaFeuille({ phrase: remplir(f.prepare, { jour: jourEnLettres(maintenant) }), svg: svgDuQr(qr.matrice(ADRESSE_DU_QR), { etiquette: f.qr }), adresse: f.adresse, blanc: f.stylo })}
   </div>
 </section>
-${story ? `${sectionDeLaStory(story, { verre: cadre.verre, signature: images.signature })}\n` : ''}${feuille({ fil: fil(etapes), pages: [modeDEmploi(t.chapeau, t.etapes, [t.deuxPages]), apres] })}`;
+${story ? `${sectionDeLaStory(story, { tuile: cadre.tuile, signature: images.signature })}\n` : ''}${feuille({ fil: fil(etapes), pages: [modeDEmploi(t.chapeau, t.etapes, [t.deuxPages]), apres] })}`;
   // Celle que voit un bar à qui on envoie le lien : ce qu’elle est, ses dates et trois de ses matchs (refaite quand ils
   // changent, partage.jpg?v=…). Sans le rendu des images (images false), l’image générale du site.
   const partage = { sorte: 'affiche', dates: lesDates(joursDeLaSemaine(maintenant)), matchs, maintenant };

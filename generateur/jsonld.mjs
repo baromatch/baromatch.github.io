@@ -10,7 +10,7 @@ import { isoDeParis, jourDeParis } from './heure.mjs';
 export const ORIGINE = 'https://baromatch.fr';
 export const ORGANISATION = `${ORIGINE}/#organisation`;
 export const SITE = `${ORIGINE}/#site`;
-export const IMAGE = `${ORIGINE}/img/og-image.jpg`;
+export const IMAGE = `${ORIGINE}/img/og-image-2026-12-23.jpg`;
 
 export const adresseDe = (chemin) => `${ORIGINE}${chemin}`;
 export const cheminDuBar = (bar) => `/bar/${bar.slug}/`;

@@ -142,13 +142,11 @@ const trame = ([cx, cy], loinDuNom) => {
 // ---------- Le logo ----------
 
 const DESSIN_DU_LOGO = readFileSync(path.join(DOSSIER_GENERATEUR, 'contenu', 'logo.svg'), 'utf8').trim();
-// À une encre, sans ses dégradés ni ses reflets. Ses capitales font 132 unités, sa ligne de base est à 150, ses lettres
-// commencent à 24.
-const logo = (x, couleur, id) => {
+// À une encre, le « m » comme les autres lettres. Ses capitales font 132 unités, sa ligne de base est à 188,8, ses lettres commencent à 24.
+const logo = (x, couleur) => {
   const echelle = LOGO.capitale / 132;
-  return DESSIN_DU_LOGO.replace(/<svg viewBox="0 0 1122 220"[^>]*>/, `<svg x="${n(x - 24 * echelle)}" y="${n(LOGO.base - 150 * echelle)}" width="${n(1122 * echelle)}" height="${n(220 * echelle)}" viewBox="0 0 1122 220">`)
-    .replace(/<linearGradient[\s\S]*?<\/linearGradient>/g, '').replace(/<path d="M22\.9[\s\S]*?\/>/, '').replace(/<circle cx="77"[^>]*\/>/, '')
-    .replaceAll('url(#en-ambre)', couleur).replaceAll('url(#en-verre)', couleur).replaceAll('#F7F7F9', couleur).replaceAll('en-bol', `${id}-bol`);
+  return DESSIN_DU_LOGO.replace(/<svg viewBox="0 0 1085 203"[^>]*>/, `<svg x="${n(x - 24 * echelle)}" y="${n(LOGO.base - 188.8 * echelle)}" width="${n(1085 * echelle)}" height="${n(203 * echelle)}" viewBox="0 0 1085 203">`)
+    .replace(/fill="#[0-9A-F]{6}"/g, `fill="${couleur}"`);
 };
 
 // ---------- L’affiche ----------
@@ -226,7 +224,7 @@ ${heure}
 <rect width="${L}" height="${H}" fill="url(#${id}-ombre)"/>
 <g fill="${RESERVE}">${nomA.ecrit}${nomB.ecrit}${petites}${barsEcrits}</g>
 </g>
-${logo(bords('a', LOGO.base)[0] + RETRAIT + 3, RESERVE, id)}
+${logo(bords('a', LOGO.base)[0] + RETRAIT + 3, RESERVE)}
 </svg>
 `;
 };

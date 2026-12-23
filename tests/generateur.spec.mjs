@@ -1131,7 +1131,7 @@ test.describe('le validateur et le contrôle refusent ce qui est faux', () => {
   const vocabulaire = chargerLeVocabulaire();
   const bloc = (...graphe) => ({ '@context': 'https://schema.org', '@graph': graphe });
   const evenement = {
-    '@type': 'Event', name: 'PSG – OL au Zinc', startDate: '2026-10-25T20:45:00+01:00', image: ['https://baromatch.fr/img/og-image.jpg'],
+    '@type': 'Event', name: 'PSG – OL au Zinc', startDate: '2026-10-25T20:45:00+01:00', image: ['https://baromatch.fr/img/og-image-2026-12-23.jpg'],
     location: { '@type': 'BarOrPub', name: 'Le Zinc', address: { '@type': 'PostalAddress', streetAddress: '12 Rue Oberkampf', postalCode: '75011', addressLocality: 'Paris', addressCountry: 'FR' } },
   };
 
@@ -1153,7 +1153,7 @@ test.describe('le validateur et le contrôle refusent ce qui est faux', () => {
     const erreurs = (...graphe) => validerUnBloc(vocabulaire, bloc(...graphe)).join('\n');
     const { image: _image, ...sansImage } = evenement;
     expect(erreurs(sansImage)).toBe('');
-    expect(erreurs({ ...evenement, image: ['/img/og-image.jpg'] })).toMatch(/image qui n’est pas une adresse absolue/);
+    expect(erreurs({ ...evenement, image: ['/img/og-image-2026-12-23.jpg'] })).toMatch(/image qui n’est pas une adresse absolue/);
     expect(erreurs({ ...evenement, location: { '@type': 'BarOrPub', name: 'Le Zinc' } })).toMatch(/sans address PostalAddress/);
     expect(erreurs({ ...evenement, location: { ...evenement.location, address: { '@type': 'PostalAddress', streetAddress: '12 Rue Oberkampf' } } })).toMatch(/postalCode manque/);
     expect(erreurs({ ...evenement, startDate: undefined })).toMatch(/sans startDate/);

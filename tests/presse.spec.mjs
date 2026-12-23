@@ -114,7 +114,7 @@ test('aucun emplacement vide, ni lu, ni dans la source, et la page reste indexab
   expect(readFileSync(path.join(racine, 'sitemap.xml'), 'utf8')).toContain('<loc>https://baromatch.fr/presse.html</loc>');
 });
 
-test('les logos : fond clair, fond sombre et icône, chacun en SVG et en PNG à télécharger', async ({ page }) => {
+test('les logos : fond clair, fond sombre et dans sa tuile, chacun en SVG et en PNG à télécharger', async ({ page }) => {
   await page.goto(PAGE);
   const fichiers = await page.$$eval('.logos .prise', (liens) => liens.map((a) => [a.getAttribute('href'), a.hasAttribute('download')]));
   expect(fichiers).toEqual(['baromatch-logo-fond-clair', 'baromatch-logo-fond-sombre', 'baromatch-icone']
@@ -342,16 +342,16 @@ test('le contact presse : l’adresse de marque.json, et un autre format des éc
   await expect(autre.locator('a')).toHaveAttribute('href', `mailto:${MARQUE.contact}?subject=Presse%20%E2%80%93%20Baromatch`);
 });
 
-// Le logo et l’icône, avec les tailles des fichiers qu’on télécharge, lues dans leurs PNG.
-test('les tailles dites du logo et de l’icône sont celles de leurs fichiers', async ({ page }) => {
+// Le logo, seul et dans sa tuile, avec les tailles des fichiers qu’on télécharge, lues dans leurs PNG.
+test('les tailles dites du logo et de sa tuile sont celles de leurs fichiers', async ({ page }) => {
   const tailleDuPng = (nom) => { const o = readFileSync(path.join(racine, 'presse', nom)); return [o.readUInt32BE(16), o.readUInt32BE(20), o[25]]; };
   expect(tailleDuPng('baromatch-logo-fond-clair.png').slice(0, 1)).toEqual([2400]);
   expect(tailleDuPng('baromatch-logo-fond-sombre.png').slice(0, 1)).toEqual([2400]);
-  // Le logo a de la transparence (type 6) ; l’icône est sur la nuit, carrée, sans transparence.
+  // Le logo a de la transparence (type 6) ; sa tuile est sur la nuit, carrée, sans transparence.
   expect(tailleDuPng('baromatch-logo-fond-clair.png')[2]).toBe(6);
   expect(tailleDuPng('baromatch-icone.png')).toEqual([1024, 1024, 2]);
   await page.goto(PAGE);
-  expect(normaliser(await page.locator('#logos + p').textContent())).toBe('Le logo en SVG (net à toutes les tailles) et en PNG (2400 px de large, fond transparent). L’icône de l’appli en SVG et en PNG (1024 px, sur la nuit). Garde-les tels quels : mêmes couleurs, mêmes proportions, sans effet ajouté.');
+  expect(normaliser(await page.locator('#logos + p').textContent())).toBe('Le logo en SVG (net à toutes les tailles) et en PNG (2400 px de large, fond transparent). Le même dans sa tuile, en SVG et en PNG (1024 px, sur la nuit). Garde-les tels quels : mêmes couleurs, mêmes proportions, sans effet ajouté, jamais le « m » tout seul ni le dessin hors de sa tuile.');
 });
 
 test('données structurées : une page « à propos » de l’Organization de l’accueil, et son fil d’Ariane', async ({ page }) => {

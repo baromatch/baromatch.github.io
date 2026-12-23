@@ -24,7 +24,7 @@ const ADRESSE = `${API}/api/public/bar-contact`;
 // Le titre choisi par le fondateur (26 octobre 2026) : celui de l’onglet, de la carte de partage et de la FAQ balisée.
 const TITRE = 'Les soirs de match, ton bar sur Baromatch — Pour les bars';
 // L’image de partage : la devanture et son enseigne (22 décembre 2026) ; un nouveau nom de fichier, pour que les aperçus déjà vus se refassent.
-const IMAGE_OG = '/img/og-bars-2026-12.jpg';
+const IMAGE_OG = '/img/og-bars-2026-12-23.jpg';
 const DESCRIPTION = 'Baromatch montre ton bar aux fans qui cherchent où regarder le match et garde leurs places. Gratuit pendant le lancement. Propose ton bar.';
 const IMAGE_OG_ALT = 'La devanture d’un bar en carton, la nuit : la salle est allumée, « Ton bar » est écrit sur l’enseigne. À côté : « Ton bar, un soir de match. Sache qui vient avant le coup d’envoi. »';
 // Le style du premier écran, en ligne dans la tête : la politique ne l’autorise que par son empreinte.

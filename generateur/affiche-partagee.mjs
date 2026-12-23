@@ -8,7 +8,7 @@
 // - l’encre (carton.mjs) : multipliée, elle prend les fibres et la lumière du carton ;
 // - la lumière : deux lueurs aux couleurs des deux clubs, au bord gauche et en haut à droite, comme deux écrans dans la
 //   salle ; sur la page d’un arrondissement, la lampe sur son morceau de Paris ;
-// - les lettres, blanches (jamais ambre : l’ambre est l’action du visiteur), et le petit logo en bas à gauche.
+// - les lettres, blanches (jamais ambre : l’ambre est l’action du visiteur), et le petit logo en bas à gauche, dont le « m » seul est ambre.
 // Une lettre se mesure sur sa police avant d’être posée : la plus grande taille où chaque ligne tient entre la marge et
 // l’objet, à la hauteur où elle est (un sous-bock est rond : il laisse plus de place en haut et en bas).
 import { readFileSync } from 'node:fs';
@@ -228,10 +228,11 @@ const balise = ({ cle, texte, taille, base, x = 0 }) => {
   return `<text x="${num(GAUCHE + x - p.blanc(texte, taille))}" y="${num(base)}" font-family="${p.famille}" font-size="${num(taille)}" fill="${BLANC}"${opacite < 1 ? ` fill-opacity="${opacite}"` : ''}${espacement ? ` letter-spacing="${num(espacement * taille, 2)}"` : ''}>${e(texte)}</text>`;
 };
 
-// Le logo du site, petit, en bas à gauche : ses capitales font 132 unités, sa ligne de base est à 150 (contenu/logo.svg).
+// Le logo du site, petit, en bas à gauche, dans ses couleurs de nuit : ses capitales font 132 unités, sa ligne de base est à 188,8, ses lettres
+// commencent à 24 (contenu/logo.svg).
 const logo = () => {
   const echelle = MARQUE.capitale / 132;
-  return LOGO.replace(/<svg viewBox="0 0 1122 220"[^>]*>/, `<svg x="${num(GAUCHE - 23.8 * echelle)}" y="${num(MARQUE.base - 150 * echelle)}" width="${num(1122 * echelle)}" height="${num(220 * echelle)}" viewBox="0 0 1122 220">`);
+  return LOGO.replace(/<svg viewBox="0 0 1085 203"[^>]*>/, `<svg x="${num(GAUCHE - 24 * echelle)}" y="${num(MARQUE.base - 188.8 * echelle)}" width="${num(1085 * echelle)}" height="${num(203 * echelle)}" viewBox="0 0 1085 203">`);
 };
 
 // ---------- La lumière ----------

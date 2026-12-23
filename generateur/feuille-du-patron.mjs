@@ -10,7 +10,7 @@
 //   (pour-les-bars.html) et « Comment on choisit les bars » disent déjà (feuille-du-patron.json : aucune promesse de
 //   plus), la ligne « Où on en est » de l’état de l’appli (marque.json), puis le pied : l’appel, l’adresse de contact,
 //   « Laissée par : » et sa ligne vide à remplir au stylo (un dessin, qu’un lecteur d’écran ne lit pas : rien n’est
-//   tapé, rien n’est envoyé), la date et le verre de la marque ; à droite, un QR code vers le formulaire de la page des
+//   tapé, rien n’est envoyé), la date et le tampon du logo ; à droite, un QR code vers le formulaire de la page des
 //   bars, sans paramètre de suivi, son adresse écrite en clair dessous.
 // - Le papier, sans fixer sa taille (@page size bloquerait le choix dans la fenêtre d’impression) : A4, deux feuilles
 //   l’une au-dessus de l’autre, à couper au milieu (la seconde est une copie, qu’un lecteur d’écran ne lit pas : elle ne
@@ -21,7 +21,7 @@
 // Un seul script, celui du bouton (imprimer.js) ; aucun formulaire, aucun champ de texte, rien sur l’alcool.
 import {
   avecLaFeuille, CHEMIN_DE_L_AFFICHE, CHEMIN_DE_LA_FEUILLE_DU_PATRON, choixDuPapier, feuilleDuPatronEcrite, hautDeLaTable, modeDEmploi, ouEnEstDuPatron,
-  TEXTES_DE_LA_FEUILLE_DU_PATRON as T, TEXTES_DES_AFFICHES, VERRE,
+  TEXTES_DE_LA_FEUILLE_DU_PATRON as T, TAMPON, TEXTES_DES_AFFICHES,
 } from './affiche.mjs';
 import { fil } from './gabarits.mjs';
 import { jourEnLettres } from './heure.mjs';
@@ -35,12 +35,10 @@ export const ADRESSE_DU_QR_DU_PATRON = `${adresseDe('/pour-les-bars.html')}#prop
 
 const remplir = (texte, valeurs) => texte.replace(/\{(\w+)\}/g, (_, cle) => valeurs[cle] ?? '');
 
-// La feuille. copie : la seconde de l’A4 : cachée aux lecteurs d’écran, sans titre de section, et son verre a son propre
-// identifiant.
+// La feuille. copie : la seconde de l’A4 : cachée aux lecteurs d’écran, sans titre de section.
 const laFeuille = ({ copie, marque, maintenant, svg }) => {
   const f = T.feuille;
   const titre = copie ? `<p class="affiche-titre">${e(f.titre)}</p>` : `<h3 class="affiche-titre">${e(f.titre)}</h3>`;
-  const verre = copie ? VERRE.replaceAll('affiche-bol', 'affiche-bol-copie') : VERRE;
   return `  <div class="affiche affiche--patron${copie ? ' affiche--copie" aria-hidden="true' : ''}">
   <div class="affiche-tete">
     <p class="affiche-patron__surtitre">${e(f.surtitre)}</p>
@@ -55,7 +53,7 @@ ${f.lignes.map((ligne) => `    <li>${e(ligne)}</li>`).join('\n')}
       <p class="affiche-appel">${e(f.appel)}</p>
       <p class="affiche-appel__suite">${e(remplir(f.contact, { contact: marque.contact }))}</p>
       <p class="affiche-laissee" aria-hidden="true">${e(f.stylo)}<span class="affiche-laissee__trait"></span></p>
-      <p class="affiche-prepare">${verre}<span>${e(remplir(f.prepare, { jour: jourEnLettres(maintenant) }))}</span></p>
+      <p class="affiche-prepare">${TAMPON}<span>${e(remplir(f.prepare, { jour: jourEnLettres(maintenant) }))}</span></p>
     </div>
     <figure class="affiche-qr">
       ${svg}

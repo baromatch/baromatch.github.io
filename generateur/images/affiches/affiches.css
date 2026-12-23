@@ -8,7 +8,7 @@ body { position: relative; width: 1200px; height: 630px; overflow: hidden; backg
 .nuit { position: absolute; inset: 0; background: linear-gradient(90deg, #0A0B10 0 22%, rgba(10, 11, 16, 0.55) 40%, rgba(10, 11, 16, 0) 51%); }
 .question { position: absolute; left: 64px; top: 78px; font-size: 47px; line-height: 1.06; font-weight: 700; letter-spacing: -0.02em; font-variation-settings: "opsz" 48; }
 .reponse { position: absolute; left: 48px; top: 164px; font-size: 338px; line-height: 0.86; font-weight: 800; letter-spacing: -0.03em; font-variation-settings: "opsz" 96; }
-.marque { position: absolute; left: 64px; bottom: 54px; width: 212px; height: auto; }
+.marque { position: absolute; left: 64px; bottom: 64px; width: 212px; height: auto; }
 /* L’encre se multiplie sur la fibre du carton : la photo garde son grain et sa lumière. */
 .encre { position: absolute; mix-blend-mode: multiply; transform: rotate(-7deg); }
 .encre text { font-family: Bricolage; fill: #0A0B10; font-weight: 800; }
@@ -21,4 +21,4 @@ body { position: relative; width: 1200px; height: 630px; overflow: hidden; backg
 .bars .devanture text { font-family: Bricolage; fill: #14151F; font-weight: 800; font-stretch: 82%; font-variation-settings: "opsz" 96; letter-spacing: -0.02em; text-anchor: middle; }
 .bars .gain { position: absolute; left: 56px; top: 46px; font-size: 38px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; font-variation-settings: "opsz" 48; }
 .bars .titre { position: absolute; left: 50px; top: 156px; font-size: 136px; line-height: 0.86; font-weight: 800; font-stretch: 78%; letter-spacing: -0.03em; font-variation-settings: "opsz" 96; }
-.bars .marque { left: 56px; bottom: 44px; width: 196px; }
+.bars .marque { left: 56px; bottom: 54px; width: 196px; }

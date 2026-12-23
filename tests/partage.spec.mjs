@@ -31,7 +31,7 @@ import { CLUB_BADGE_SLUGS } from '../generateur/insignes/specs.mjs';
 import { dessinDeLaCarte, lesPolices, lignesDeLaCarte, POIDS_MAX, SCRIPT_DU_PARTAGE } from '../generateur/partage.mjs';
 
 const ORIGINE = 'https://baromatch.fr';
-const IMAGE_DU_SITE = `${ORIGINE}/img/og-image.jpg`;
+const IMAGE_DU_SITE = `${ORIGINE}/img/og-image-2026-12-23.jpg`;
 const CAPTURE = path.join(racine, 'tests', 'donnees', 'capture');
 const ENREGISTREMENT = Date.parse('2026-10-15T19:44:29Z');
 // Une vraie semaine (le 21 décembre 2026) : les longs noms, les jours pleins et les jours vides.
@@ -139,7 +139,7 @@ test.describe('les affiches', () => {
     expect([...new Set(pages.filter((p) => p.contenu.includes('class="partage"')).map((p) => p.type))].sort()).toEqual(['bar', 'ce-soir', 'match', 'ville']);
   });
 
-  // Les autres pages montrent toutes la même image, img/og-image.jpg, faite de generateur/images/affiches/accueil.html. (L’accueil
+  // Les autres pages montrent toutes la même image, img/og-image-2026-12-23.jpg, faite de generateur/images/affiches/accueil.html. (L’accueil
   // la décrit lui-même, dans index.html.)
   test('l’image générale du site : chaque page qui la montre la décrit pareil, et sa description dit les mots qui y sont vraiment', () => {
     const dessinee = readFileSync(path.join(racine, 'generateur/images/affiches/accueil.html'), 'utf8').replace(/<style[\s\S]*?<\/style>|<title>.*?<\/title>/g, '').replace(/<br>|&nbsp;/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
@@ -317,8 +317,8 @@ test.describe('les affiches', () => {
       const coins = texte === 'h' ? [[gauche - 10, base - 0.69 * taille], [gauche + 0.17 * taille, base - 0.69 * taille], [droite + 10, base - 0.42 * taille], [gauche - 10, bas], [droite + 10, bas]] : [[gauche, haut], [droite, haut], [gauche, bas], [droite, bas]];
       return { texte, taille, gauche, droite, haut, bas, zones: [...new Set(coins.map(([px, py]) => zone(px, py)))].sort() };
     });
-    const [, x, y, large, bord] = svg.match(/<svg x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)" viewBox="0 0 1122 220">/).map(Number);
-    const logo = { gauche: x + (24 / 1122) * large, droite: x + (1098 / 1122) * large, haut: y + (18 / 220) * bord, bas: y + (150 / 220) * bord };
+    const [, x, y, large, bord] = svg.match(/<svg x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)" viewBox="0 0 1085 203">/).map(Number);
+    const logo = { gauche: x + (24 / 1085) * large, droite: x + (1061 / 1085) * large, haut: y + (14 / 203) * bord, bas: y + (188.8 / 203) * bord };
     logo.zones = [...new Set([[logo.gauche, logo.haut], [logo.droite, logo.haut], [logo.gauche, logo.bas], [logo.droite, logo.bas]].map(([px, py]) => zone(px, py)))];
     const points = [...svg.matchAll(/<path d="(M[^"]+)" fill="(#[0-9A-F]{6})" clip-path="url\(#[\w-]+\)"\/>/g)].map((m) => [...m[1].matchAll(/M([\d.-]+) ([\d.-]+)a([\d.]+)/g)].map((q) => ({ x: Number(q[1]) + Number(q[3]), y: Number(q[2]), r: Number(q[3]) })));
     return { mots, logo, zone, points };
@@ -496,7 +496,7 @@ test.describe('les affiches', () => {
       expect(estPermis(ancien), ancien).toBe(false);
       expect(estEffacable(ancien), ancien).toBe(true);
     }
-    for (const refuse of ['partage.png', 'img/og-image.jpg', 'matchs/../partage.png', 'ce-soir/x/partage.png', 'matchs/x/autre.png']) expect(estEffacable(refuse), refuse).toBe(false);
+    for (const refuse of ['partage.png', 'img/og-image-2026-12-23.jpg', 'matchs/../partage.png', 'ce-soir/x/partage.png', 'matchs/x/autre.png']) expect(estEffacable(refuse), refuse).toBe(false);
   });
 
   test('« Ce soir » : le jour écrit en entier, jusqu’à trois matchs et leurs sous-bocks, le nombre des autres, le vrai nombre de vrais bars (aucun sans bar), et le bloc « Partager »', async () => {

@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1tn007qqxcb7vk5w102@baromatch.fr
+DTSTAMP:20261223T203851Z
+SEQUENCE:0
+DTSTART:20270106T193000Z
+DTEND:20270106T213000Z
+SUMMARY:Ipswich Town – Coventry City
+DESCRIPTION:Premier League · Ipswich Town FC – Coventry City FC\nCoup d
+ ’envoi mercredi 6 janvier à 20:30\, heure de Paris.\nLa page du match 
+ : https://baromatch.fr/matchs/ipswich-town-coventry-city-2027-01-06/
+URL:https://baromatch.fr/matchs/ipswich-town-coventry-city-2027-01-06/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

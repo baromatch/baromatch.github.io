@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxyukgbi002f128b1h3yb51o@baromatch.fr
+DTSTAMP:20261223T203851Z
+SEQUENCE:0
+DTSTART:20270106T174500Z
+DTEND:20270106T194500Z
+SUMMARY:Athletic Bilbao – La Corogne
+DESCRIPTION:Coupe du Roi · Athletic Club – RC Deportivo de A Coruña\nCo
+ up d’envoi mercredi 6 janvier à 18:45\, heure de Paris.\nLa page du mat
+ ch : https://baromatch.fr/matchs/athletic-club-deportivo-de-coruna-2027-0
+ 1-06/
+URL:https://baromatch.fr/matchs/athletic-club-deportivo-de-coruna-2027-01-0
+ 6/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

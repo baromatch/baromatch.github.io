@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxyukggv003z128bhjp2zw1x@baromatch.fr
+DTSTAMP:20261223T203851Z
+SEQUENCE:0
+DTSTART:20270106T153000Z
+DTEND:20270106T173000Z
+SUMMARY:Antequera – Real Sociedad
+DESCRIPTION:Coupe du Roi · Antequera CF – Real Sociedad de Fútbol\nCoup
+  d’envoi mercredi 6 janvier à 16:30\, heure de Paris.\nLa page du match
+  : https://baromatch.fr/matchs/antequera-real-sociedad-2027-01-06/
+URL:https://baromatch.fr/matchs/antequera-real-sociedad-2027-01-06/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

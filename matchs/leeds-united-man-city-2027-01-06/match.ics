@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1tp007uqxcb5lmgwqov@baromatch.fr
+DTSTAMP:20261223T203851Z
+SEQUENCE:0
+DTSTART:20270106T201500Z
+DTEND:20270106T221500Z
+SUMMARY:Leeds United – Man City
+DESCRIPTION:Premier League · Leeds United FC – Manchester City\nCoup d
+ ’envoi mercredi 6 janvier à 21:15\, heure de Paris.\nLa page du match 
+ : https://baromatch.fr/matchs/leeds-united-man-city-2027-01-06/
+URL:https://baromatch.fr/matchs/leeds-united-man-city-2027-01-06/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

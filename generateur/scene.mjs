@@ -146,9 +146,9 @@ export const compte = (match, { classe = '' } = {}) => {
 
 // ---------- La scène ----------
 
-// Ce qui n’est vrai qu’au jour du passage (« Pas de match ce soir. », « Le PSG joue ce soir ? Rien au programme. ») se dit sur la page, et jamais dans
-// l’extrait d’un moteur, qui le montrerait encore un autre soir. L’attribut que Google lit pour cela, sur un <span>, un <div> ou une
-// <section> : https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag
+// Ce qui n’est vrai qu’au jour du passage (« Pas de match ce soir. », « Le PSG joue ce soir ? Rien au programme. ») se dit sur la page, et
+// jamais dans l’extrait d’un moteur, qui le montrerait encore un autre soir. L’attribut que Google lit pour cela, sur un <span>, un <div> ou
+// une <section> seulement (sa page sur la balise meta robots, dans les sources de l’audit SEO d’octobre).
 export const SANS_EXTRAIT = ' data-nosnippet';
 // Un titre d’affiche, ligne par ligne (la page dit où il se coupe) : une espace entre deux lignes, pour qu’un lecteur d’écran
 // et un robot lisent une phrase. Chaque ligne tient la largeur, quel que soit le nom (ajuster.mjs) ; la feuille de la page peut

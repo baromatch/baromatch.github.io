@@ -372,7 +372,7 @@ test('les conditions d’utilisation : « Tolérance zéro », à l’ancre que 
   expect(respect).toContain('Tu la débloques quand tu veux, dans Réglages, « Personnes bloquées ».');
   await expect(page.locator('#respect + ul a[href="/confidentialite.html#moderation"]')).toHaveCount(1);
   await expect(page.locator('#essentiel + ul > li', { hasText: /^Tolérance zéro/ })).toHaveCount(1);
-  await expect(page.locator('.document__date')).toHaveText('Mise à jour le 23 décembre 2026');
+  await expect(page.locator('.document__date')).toHaveText('Mise à jour le 24 décembre 2026');
   // La section suit « Au bar ».
   expect(await page.locator('#au-bar ~ h2').first().getAttribute('id')).toBe('respect');
 });

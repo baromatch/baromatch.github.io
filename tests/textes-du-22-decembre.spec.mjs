@@ -31,7 +31,10 @@ test('les conditions d’utilisation : accepter à la connexion, garder une plac
   expect(texte).not.toContain('Réserver sans maintenir');
   expect(texte).toContain('L’ordre des bars. L’écran « Ce soir » te propose d’abord un bar où tu peux garder une place.');
   expect(texte).toContain('Aucun bar ne paie pour passer devant un autre.');
-  await expect(page.locator('.document__date')).toHaveText('Mise à jour le 23 décembre 2026');
+  // Les quatre heures que le bar peut choisir (24 décembre 2026) : 30 minutes avant le match, c'est la plus tôt.
+  expect(texte).toContain('Le bar choisit jusqu’à quand ta place est gardée : 30 minutes avant le coup d’envoi, au coup d’envoi, 15 ou 30 minutes après. S’il ne choisit rien, c’est 30 minutes après.');
+  expect(texte).not.toContain('sauf si le bar a choisi moins');
+  await expect(page.locator('.document__date')).toHaveText('Mise à jour le 24 décembre 2026');
 });
 
 // La relecture du 22 décembre au soir : chaque phrase comparée au code en ligne. Ce que les pages disaient de travers, et qui

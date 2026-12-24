@@ -301,9 +301,9 @@ test('comment on choisit les bars : les matchs, les places tenues par le bar, et
 });
 
 // La page change avec cette version (elle ne dit plus que « les bars de l’appli sont à Paris », alors qu’il n’y en a pas
-// encore) : datée du jour de sa mise en ligne, le 22 décembre 2026, la même date aux trois endroits (la page, ses données
+// encore) : datée du jour de son dernier changement, le 24 décembre 2026, la même date aux trois endroits (la page, ses données
 // structurées, le plan du site).
-test('comment on choisit les bars : datée du 22 décembre 2026, sur la page, dans ses données structurées et dans le plan du site', async ({ page }) => {
+test('comment on choisit les bars : datée du 24 décembre 2026, sur la page, dans ses données structurées et dans le plan du site', async ({ page }) => {
   await page.goto(CONFIANCE);
   const affichee = normaliser(await page.locator('.document__date').textContent());
   expect(affichee).toBe('Mise à jour le 24 décembre 2026');

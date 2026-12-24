@@ -1191,7 +1191,12 @@ for (const largeur of [360, 375, 390]) {
     const { demandee, laisser } = await retenir(page, '**/accueil.js');
     await page.goto('/', { waitUntil: 'commit' });
     await demandee;
-    await page.evaluate(() => document.fonts.ready);
+    // La police est là : lu après une vraie mise en page, à chaque essai. « document.fonts.ready », demandé si tôt, attend une mise en
+    // page de plus, qui ne venait pas toujours tant que le script est retenu (trente secondes pour rien sur GitHub, le 24 décembre 2026).
+    await expect.poll(() => page.evaluate(() => {
+      document.body?.getBoundingClientRect();
+      return document.fonts.status === 'loaded' && [...document.fonts].some((police) => police.status === 'loaded');
+    })).toBe(true);
     const ligne = () => page.locator('.ligne__match').evaluate((el) => [el.querySelector('.match__nom').textContent, el.querySelector('[data-quand]').textContent, el.getBoundingClientRect().height]);
     const avant = await ligne();
     expect(avant.slice(0, 2)).toEqual(['Aston Villa – Leeds United', 'samedi']);

@@ -7,7 +7,9 @@ const port = Number(process.env.PW_PORT) || 4173;
 
 export default defineConfig({
   testDir: './tests',
-  testMatch: '**/*.spec.mjs',
+  // Branche d'essai : un seul fichier, joué quarante fois. Jamais fusionnée.
+  testMatch: '**/zz-essai-police.spec.mjs',
+  repeatEach: 40,
   fullyParallel: true,
   reporter: [['list']],
   use: {

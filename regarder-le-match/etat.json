@@ -225,16 +225,16 @@
   "/ce-soir/": {
    "type": "ce-soir",
    "cle": "ce-soir",
-   "empreinte": "zgM91A8bpibZBOx2dfyTSQ",
-   "change": "2026-12-23",
+   "empreinte": "96Vt9FsIFoY_YACCl_80pA",
+   "change": "2026-12-24",
    "indexable": true,
    "bars": []
   },
   "/ce-soir/partage.jpg": {
    "type": "partage",
    "cle": "ce-soir",
-   "empreinte": "LDZ48G3pEg8WBU6K3RA0Xw",
-   "change": "2026-12-23",
+   "empreinte": "qDv-lRHLsZA-tNgDmV76_w",
+   "change": "2026-12-24",
    "indexable": false
   },
   "/ce-soir/partage.png": {
@@ -1280,8 +1280,8 @@
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "7rvj5Xj5fWvFn_jPAU8h4g",
-   "change": "2026-12-23",
+   "empreinte": "FtlXgL56ulwZdQY4NiWV1w",
+   "change": "2026-12-24",
    "indexable": true,
    "bars": []
   },
@@ -1498,16 +1498,16 @@
   "/matchs/affiche/": {
    "type": "affiche",
    "cle": "affiche",
-   "empreinte": "5HortCYHC3d1iFPZPmkdvA",
-   "change": "2026-12-23",
+   "empreinte": "p6Xz7JDwluwKoId8Hae6hA",
+   "change": "2026-12-24",
    "indexable": true,
    "bars": []
   },
   "/matchs/affiche/partage.jpg": {
    "type": "partage",
    "cle": "affiche",
-   "empreinte": "IkovpMwOKHf7HwGiOrej9A",
-   "change": "2026-12-23",
+   "empreinte": "z7tN9jCNDJHV3E_7oYaiMA",
+   "change": "2026-12-24",
    "indexable": false
   },
   "/matchs/affiche/partage.png": {
@@ -1521,23 +1521,23 @@
   "/matchs/affiche/pour-le-patron/": {
    "type": "affiche-patron",
    "cle": "pour-le-patron",
-   "empreinte": "e7SRe9DtlJE7sAuK7QV8dA",
-   "change": "2026-12-23",
+   "empreinte": "hDgLW-J9Mi43RkpKaxY1UA",
+   "change": "2026-12-24",
    "indexable": false,
    "bars": []
   },
   "/matchs/affiche/story-apercu.png": {
    "type": "story",
    "cle": "affiche-apercu",
-   "empreinte": "IfLZDxg82w_SVoKdrMOOFw",
-   "change": "2026-12-23",
+   "empreinte": "A6td4hv7EA3DdfTJEcDRRA",
+   "change": "2026-12-24",
    "indexable": false
   },
   "/matchs/affiche/story.png": {
    "type": "story",
    "cle": "affiche",
-   "empreinte": "jQ9WqqpxwYdmIt4flSTwgw",
-   "change": "2026-12-23",
+   "empreinte": "Rq0iPUXkWhNYEqUTSohJLQ",
+   "change": "2026-12-24",
    "indexable": false
   },
   "/matchs/angers-lens-2026-11-28/": {
@@ -10578,8 +10578,8 @@
   "/matchs/partage.jpg": {
    "type": "partage",
    "cle": "semaine",
-   "empreinte": "Xle6fuu4IMdDEbaDFmOhIA",
-   "change": "2026-12-23",
+   "empreinte": "DPhewA3PVpRWVF0e6bTYNQ",
+   "change": "2026-12-24",
    "indexable": false
   },
   "/matchs/pontarlier-saint-etienne-2026-12-18/": {
@@ -16159,7 +16159,7 @@
   }
  },
  "accueil": {
-  "empreinte": "mQV9kmqgnC-rixOnmWJNvw",
-  "change": "2026-12-23"
+  "empreinte": "NX61Hrn7w0D_2cpn3FFcaA",
+  "change": "2026-12-24"
  }
 }

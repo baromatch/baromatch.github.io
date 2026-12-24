@@ -21,7 +21,7 @@ import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { accueilAvecLaSemaine, blocDeLaSemaine } from '../generateur/accueil.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
-import { attendreLeRecit, retenir } from './outils/attente.mjs';
+import { attendreLeRecit, laPoliceEstLa, retenir } from './outils/attente.mjs';
 import { racine } from './outils/environnement.mjs';
 
 const KO = 1024;
@@ -1191,12 +1191,9 @@ for (const largeur of [360, 375, 390]) {
     const { demandee, laisser } = await retenir(page, '**/accueil.js');
     await page.goto('/', { waitUntil: 'commit' });
     await demandee;
-    // La police est là : lu après une vraie mise en page, à chaque essai. « document.fonts.ready », demandé si tôt, attend une mise en
-    // page de plus, qui ne venait pas toujours tant que le script est retenu (trente secondes pour rien sur GitHub, le 24 décembre 2026).
-    await expect.poll(() => page.evaluate(() => {
-      document.body?.getBoundingClientRect();
-      return document.fonts.status === 'loaded' && [...document.fonts].some((police) => police.status === 'loaded');
-    })).toBe(true);
+    // La police, lue sur ses propres fichiers. Pas « document.fonts » : tant que le script est retenu, il reste « en cours » une fois sur
+    // trois chez GitHub, la police pourtant arrivée (49 fois sur 160 essais, le 24 décembre 2026).
+    await page.waitForFunction(laPoliceEstLa, null, { polling: 100 });
     const ligne = () => page.locator('.ligne__match').evaluate((el) => [el.querySelector('.match__nom').textContent, el.querySelector('[data-quand]').textContent, el.getBoundingClientRect().height]);
     const avant = await ligne();
     expect(avant.slice(0, 2)).toEqual(['Aston Villa – Leeds United', 'samedi']);

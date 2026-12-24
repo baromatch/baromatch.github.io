@@ -479,7 +479,7 @@ test.describe('ce qu’un patron pressé lit sans chercher', () => {
     // Le fan qui ne vient pas : ce que le bar règle, ce qui arrive à la place, ce que l’Historique en fait. La page À propos dit la
     // même règle : la place est libérée à l’heure que le bar a fixée.
     await expect(page.locator('#titre-absent')).toHaveText('Et si un fan ne vient pas ?');
-    await expect(page.locator('.absent__reponse')).toHaveText('Tu fixes jusqu’à quand une place est gardée : le coup d’envoi, 15 ou 30 minutes après. À cette heure, une place dont l’arrivée n’est pas validée est libérée, et l’Historique compte l’absent.');
+    await expect(page.locator('.absent__reponse')).toHaveText('Tu fixes jusqu’à quand une place est gardée : 30 minutes avant le match, au coup d’envoi, 15 ou 30 minutes après. À cette heure, une place dont l’arrivée n’est pas validée est libérée, et l’Historique compte l’absent.');
     expect(await page.evaluate(async () => (await (await fetch('/a-propos.html')).text()).replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ')))
       .toContain('Une place gardée pour quelqu’un qui ne vient pas est libérée à l’heure que le bar a fixée.');
     // La porte : l’appli sur un téléphone, ou la page Scan de la Console, pour le seul patron ; ni lien vers un store, ni date.

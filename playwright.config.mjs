@@ -9,7 +9,7 @@ export default defineConfig({
   testDir: './tests',
   // Branche d'essai : un seul fichier, joué quarante fois. Jamais fusionnée.
   testMatch: '**/zz-essai-police.spec.mjs',
-  repeatEach: 40,
+  repeatEach: 100,
   fullyParallel: true,
   reporter: [['list']],
   use: {

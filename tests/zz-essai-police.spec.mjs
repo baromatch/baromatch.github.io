@@ -21,7 +21,7 @@ import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { accueilAvecLaSemaine, blocDeLaSemaine } from '../generateur/accueil.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
-import { attendreLeRecit, retenir } from './outils/attente.mjs';
+import { attendreLeRecit, laPoliceEstLa, retenir } from './outils/attente.mjs';
 import { racine } from './outils/environnement.mjs';
 
 const KO = 1024;
@@ -50,11 +50,8 @@ test.beforeAll(async () => {
 });
 const etatDe = (page) => page.evaluate(() => { document.body?.getBoundingClientRect(); return { lu: document.readyState, feuilles: [...document.styleSheets].length, police: document.fonts.status, faces: [...document.fonts].slice(0, 3).map((f) => f.status), fini: performance.getEntriesByType('resource').map((r) => `${r.name.split('/').pop()}@${Math.round(r.startTime)}-${Math.round(r.responseEnd)}`) }; });
 const VARIANTES = {
-  'comme le test': { horloge: true, servie: true, retenue: true },
-  'sans horloge': { horloge: false, servie: true, retenue: true },
-  'page du disque': { horloge: true, servie: false, retenue: true },
-  'rien de retenu': { horloge: true, servie: true, retenue: false },
-  'police demandée': { horloge: true, servie: true, retenue: true, demander: true },
+  'réparé': { horloge: true, servie: true, retenue: true },
+  'réparé, page du disque': { horloge: true, servie: false, retenue: true },
 };
 for (const [nom, v] of Object.entries(VARIANTES)) {
   test(`police : ${nom}`, async ({ page }) => {
@@ -71,7 +68,7 @@ for (const [nom, v] of Object.entries(VARIANTES)) {
     let etat; const debut = Date.now();
     for (;;) {
       etat = await etatDe(page);
-      if (etat.police === 'loaded' && etat.faces.includes('loaded')) break;
+      if (await page.evaluate(laPoliceEstLa)) break;
       if (Date.now() - debut > 7000) {
         console.log(`BLOQUÉ [${nom}] ${JSON.stringify(etat)} EN ROUTE ${[...enRoute].map(([q, ms]) => `${q.url().split('/').pop() || '/'}+${ms}`).join(' ')}`);
         throw new Error('bloqué');

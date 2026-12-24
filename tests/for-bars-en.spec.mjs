@@ -297,9 +297,9 @@ test.describe('what the page says', () => {
 
   test('“What if a fan doesn’t turn up?”: a printed question, its answer beside it, the facts of the French page, said once', async ({ page }) => {
     await page.goto(PAGE);
-    await expect(page.locator('#absent .absent__reponse')).toHaveText('You decide how long a spot is held: until kick-off, or 15 or 30 minutes after. At that time, a spot whose arrival has not been checked is released, and the History counts the no-show.');
+    await expect(page.locator('#absent .absent__reponse')).toHaveText('You decide how long a spot is held: until 30 minutes before the match, until kick-off, or 15 or 30 minutes after. At that time, a spot whose arrival has not been checked is released, and the History counts the no-show.');
     await expect(page.locator('.questions')).not.toContainText('turn up');
-    expect(texteDe(principal(SOURCE_FR))).toContain('le coup d’envoi, 15 ou 30 minutes après');
+    expect(texteDe(principal(SOURCE_FR))).toContain('30 minutes avant le match, au coup d’envoi, 15 ou 30 minutes après');
   });
 
   test('the structured data: the trail and the FAQ, which repeats word for word each question of the page, nothing else', async ({ page }) => {

@@ -29,7 +29,7 @@ const CAPITAINES = '/capitaines.html';
 const PAGES = [
   { chemin: TESTEURS, h1: 'Deviens testeur Android', action: ['M’inscrire au test', '#inscription'], date: '2026-12-22' },
   { chemin: GUIDE, h1: 'Comment trouver un bar qui diffuse le match ce soir', action: ['Voir les matchs de ce soir', '/ce-soir/'], date: '2026-12-23' },
-  { chemin: CHOISIR, h1: 'Comment on choisit les bars et les matchs', action: ['Proposer mon bar', '/pour-les-bars.html#proposer'], date: '2026-12-22' },
+  { chemin: CHOISIR, h1: 'Comment on choisit les bars et les matchs', action: ['Proposer mon bar', '/pour-les-bars.html#proposer'], date: '2026-12-24' },
   { chemin: CAPITAINES, h1: 'Capitaine Baromatch : organise les soirs de match de ton club à Paris', action: ['Devenir capitaine', 'mailto:contact@baromatch.fr?subject=Capitaine%20%E2%80%93%20ton%20club'], date: '2026-12-21' },
 ];
 const FEUILLE = '/documents.css';

@@ -25,7 +25,7 @@ test('les règles : « L’essentiel » dit combien de temps la place est gardé
   const essentiel = page.locator('#essentiel + ul');
   const texte = normaliser(await essentiel.innerText());
   expect(texte).toContain('Baromatch est gratuit');
-  expect(texte).toContain('Ta place est gardée jusqu’à 30 minutes après le coup d’envoi au plus, parfois moins selon le bar : l’heure exacte est écrite dans l’appli.');
+  expect(texte).toContain('Ta place est gardée jusqu’à l’heure que le bar a choisie, entre 30 minutes avant et 30 minutes après le coup d’envoi : l’appli te dit laquelle avant que tu gardes ta place.');
   expect(texte).toContain('Tu peux supprimer ton compte quand tu veux, avec ou sans l’appli.');
   await expect(essentiel.locator('a[href="/supprimer-mon-compte.html"]')).toHaveText('avec ou sans l’appli');
 });

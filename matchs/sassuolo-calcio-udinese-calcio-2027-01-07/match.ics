@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1tq007wqxcbv814byze@baromatch.fr
+DTSTAMP:20261224T184225Z
+SEQUENCE:0
+DTSTART:20270107T173000Z
+DTEND:20270107T193000Z
+SUMMARY:Sassuolo – Udinese
+DESCRIPTION:Serie A · US Sassuolo Calcio – Udinese Calcio\nCoup d’envo
+ i jeudi 7 janvier à 18:30\, heure de Paris.\nLa page du match : https://
+ baromatch.fr/matchs/sassuolo-calcio-udinese-calcio-2027-01-07/
+URL:https://baromatch.fr/matchs/sassuolo-calcio-udinese-calcio-2027-01-07/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

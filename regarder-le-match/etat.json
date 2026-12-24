@@ -225,7 +225,7 @@
   "/ce-soir/": {
    "type": "ce-soir",
    "cle": "ce-soir",
-   "empreinte": "96Vt9FsIFoY_YACCl_80pA",
+   "empreinte": "71w3XapvvWlo5WUT3CXfrA",
    "change": "2026-12-24",
    "indexable": true,
    "bars": []
@@ -671,15 +671,6 @@
    "cle": "fulham-tottenham-2027-01-06",
    "date": "2027-01-06T19:30:00.000Z",
    "empreinte": "8cTtUqyr-7E30vLDptHMHQ",
-   "change": "2026-12-23",
-   "indexable": false,
-   "bars": []
-  },
-  "/en/matches/galatasaray-aston-villa-2026-11-24/": {
-   "type": "match-en",
-   "cle": "galatasaray-aston-villa-2026-11-24",
-   "date": "2026-11-24T17:45:00.000Z",
-   "empreinte": "v9APMqO0IyKD0kczMIgDbw",
    "change": "2026-12-23",
    "indexable": false,
    "bars": []
@@ -1280,7 +1271,7 @@
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "FtlXgL56ulwZdQY4NiWV1w",
+   "empreinte": "yoGjcIDPzGZzz7-5cVpmrg",
    "change": "2026-12-24",
    "indexable": true,
    "bars": []
@@ -2544,8 +2535,8 @@
    "type": "match",
    "cle": "betis-deportivo-alaves-2027-01-04",
    "date": "2027-01-04T20:00:00.000Z",
-   "empreinte": "Z9udkYhjcSwuVCEQAjIXOw",
-   "change": "2026-12-23",
+   "empreinte": "xOOooraGG3gShOG-yNCdNQ",
+   "change": "2026-12-24",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -3368,6 +3359,50 @@
     }
    }
   },
+  "/matchs/castellon-betis-2027-01-07/": {
+   "type": "match",
+   "cle": "castellon-betis-2027-01-07",
+   "date": "2027-01-07T18:00:00.000Z",
+   "empreinte": "rT3m70tqKgBKK1OZt5O3SA",
+   "change": "2026-12-24",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "castellon-betis-2027-01-07",
+    "ids": [
+     "cmxyukgh20043128bhe4oia9g"
+    ],
+    "debut": "2027-01-07T18:00:00.000Z",
+    "heureConfirmee": true,
+    "competition": "Coupe du Roi",
+    "domicile": {
+     "cle": "castellon",
+     "court": "Castellón",
+     "nom": "CD Castellón",
+     "slug": "cd-castellon"
+    },
+    "exterieur": {
+     "cle": "betis",
+     "court": "Betis",
+     "nom": "Real Betis Balompié",
+     "slug": "real-betis-balompie"
+    }
+   }
+  },
+  "/matchs/castellon-betis-2027-01-07/match.ics": {
+   "type": "evenement",
+   "cle": "castellon-betis-2027-01-07",
+   "empreinte": "vcmhubTny08SS6ZCOFaIDg",
+   "change": "2026-12-24",
+   "indexable": false
+  },
+  "/matchs/castellon-betis-2027-01-07/partage.jpg": {
+   "type": "partage",
+   "cle": "castellon-betis-2027-01-07",
+   "empreinte": "g9ZEX0xaCtKOtUwGryNIeA",
+   "change": "2026-12-24",
+   "indexable": false
+  },
   "/matchs/celta-de-vigo-atletico-2026-12-20/": {
    "type": "match",
    "cle": "celta-de-vigo-atletico-2026-12-20",
@@ -3767,8 +3802,8 @@
   "/matchs/club/betis/": {
    "type": "club",
    "cle": "betis",
-   "empreinte": "afElgF0b191JGBY3qrDkmw",
-   "change": "2026-12-23",
+   "empreinte": "8qawqxCXg5Hhcr5kAkvV-w",
+   "change": "2026-12-24",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4943,8 +4978,8 @@
   "/matchs/club/sassuolo-calcio/": {
    "type": "club",
    "cle": "sassuolo-calcio",
-   "empreinte": "ccZ7rdpLpbEHvylLRezU4g",
-   "change": "2026-12-23",
+   "empreinte": "bQNGPJUa5ox47oTJw5emIA",
+   "change": "2026-12-24",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -5153,8 +5188,8 @@
   "/matchs/club/udinese-calcio/": {
    "type": "club",
    "cle": "udinese-calcio",
-   "empreinte": "NTp22GhqRIUIVWZNl8cqfA",
-   "change": "2026-12-23",
+   "empreinte": "rufZBHjiZ_V4r_dwoNiLUQ",
+   "change": "2026-12-24",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -5447,8 +5482,8 @@
   "/matchs/competition/serie-a/": {
    "type": "competition",
    "cle": "serie-a",
-   "empreinte": "bTIO5To2ant5Q3hxgL2M2Q",
-   "change": "2026-12-23",
+   "empreinte": "2Fc1TrdTNORDc9YZUUNdoQ",
+   "change": "2026-12-24",
    "indexable": true,
    "bars": []
   },
@@ -6889,36 +6924,6 @@
    "change": "2026-12-23",
    "indexable": false
   },
-  "/matchs/galatasaray-aston-villa-2026-11-24/": {
-   "type": "match",
-   "cle": "galatasaray-aston-villa-2026-11-24",
-   "date": "2026-11-24T17:45:00.000Z",
-   "empreinte": "sUPt4FkO5JgUgIFff3H2Hw",
-   "change": "2026-12-23",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "galatasaray-aston-villa-2026-11-24",
-    "ids": [
-     "cmvxrat4f000ag7uuv1wr0fw9"
-    ],
-    "debut": "2026-11-24T17:45:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Ligue des champions",
-    "domicile": {
-     "cle": "galatasaray",
-     "court": "Galatasaray",
-     "nom": "Galatasaray A.Ş.",
-     "slug": "galatasaray-a-s"
-    },
-    "exterieur": {
-     "cle": "aston-villa",
-     "court": "Aston Villa",
-     "nom": "Aston Villa",
-     "slug": "aston-villa"
-    }
-   }
-  },
   "/matchs/genoa-monza-2027-01-05/": {
    "type": "match",
    "cle": "genoa-monza-2027-01-05",
@@ -7379,8 +7384,8 @@
    "type": "match",
    "cle": "inter-sassuolo-calcio-2027-01-03",
    "date": "2027-01-03T11:30:00.000Z",
-   "empreinte": "0AVkicl4cT79UKVqH5h_Jw",
-   "change": "2026-12-23",
+   "empreinte": "hg95JzlEbjwcQvx1dIAbTw",
+   "change": "2026-12-24",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -11590,6 +11595,50 @@
     }
    }
   },
+  "/matchs/sassuolo-calcio-udinese-calcio-2027-01-07/": {
+   "type": "match",
+   "cle": "sassuolo-calcio-udinese-calcio-2027-01-07",
+   "date": "2027-01-07T17:30:00.000Z",
+   "empreinte": "tEAZQInLQnuQvmj_S89ZLw",
+   "change": "2026-12-24",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "sassuolo-calcio-udinese-calcio-2027-01-07",
+    "ids": [
+     "cmxeoy1tq007wqxcbv814byze"
+    ],
+    "debut": "2027-01-07T17:30:00.000Z",
+    "heureConfirmee": true,
+    "competition": "Serie A",
+    "domicile": {
+     "cle": "sassuolo-calcio",
+     "court": "Sassuolo",
+     "nom": "US Sassuolo Calcio",
+     "slug": "us-sassuolo-calcio"
+    },
+    "exterieur": {
+     "cle": "udinese-calcio",
+     "court": "Udinese",
+     "nom": "Udinese Calcio",
+     "slug": "udinese-calcio"
+    }
+   }
+  },
+  "/matchs/sassuolo-calcio-udinese-calcio-2027-01-07/match.ics": {
+   "type": "evenement",
+   "cle": "sassuolo-calcio-udinese-calcio-2027-01-07",
+   "empreinte": "7LQ9dUFMbPvZzFWibA-4nw",
+   "change": "2026-12-24",
+   "indexable": false
+  },
+  "/matchs/sassuolo-calcio-udinese-calcio-2027-01-07/partage.jpg": {
+   "type": "partage",
+   "cle": "sassuolo-calcio-udinese-calcio-2027-01-07",
+   "empreinte": "ynEYLMz0H7KahlT-mMnTqQ",
+   "change": "2026-12-24",
+   "indexable": false
+  },
   "/matchs/schalke-04-borussia-monchengladbach-2026-12-20/": {
    "type": "match",
    "cle": "schalke-04-borussia-monchengladbach-2026-12-20",
@@ -12370,8 +12419,8 @@
    "type": "match",
    "cle": "udinese-calcio-atalanta-2027-01-03",
    "date": "2027-01-03T14:00:00.000Z",
-   "empreinte": "9nCKs1UwL87WCpZrLZ8Tpw",
-   "change": "2026-12-23",
+   "empreinte": "qp0iOgLhMcfoLom-HJvqkA",
+   "change": "2026-12-24",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -14925,6 +14974,28 @@
    "sequence": 0,
    "modifie": "2026-12-23T20:24:05Z"
   },
+  "cmxeoy1tq007wqxcbv814byze@baromatch.fr": {
+   "ids": [
+    "cmxeoy1tq007wqxcbv814byze"
+   ],
+   "slug": "sassuolo-calcio-udinese-calcio-2027-01-07",
+   "debut": "2027-01-07T17:30:00.000Z",
+   "heureConfirmee": true,
+   "competition": "Serie A",
+   "domicile": {
+    "cle": "sassuolo-calcio",
+    "court": "Sassuolo",
+    "nom": "US Sassuolo Calcio"
+   },
+   "exterieur": {
+    "cle": "udinese-calcio",
+    "court": "Udinese",
+    "nom": "Udinese Calcio"
+   },
+   "empreinte": "cAWnmPylCwbVL-YXe5BnCA",
+   "sequence": 0,
+   "modifie": "2026-12-24T18:42:25Z"
+  },
   "cmxeoy1ui009aqxcbbzvvieor@baromatch.fr": {
    "ids": [
     "cmxeoy1ui009aqxcbbzvvieor"
@@ -16046,6 +16117,28 @@
    "empreinte": "wIKR4uB9U_fVoNKzpgTPOQ",
    "sequence": 0,
    "modifie": "2026-12-23T20:24:05Z"
+  },
+  "cmxyukgh20043128bhe4oia9g@baromatch.fr": {
+   "ids": [
+    "cmxyukgh20043128bhe4oia9g"
+   ],
+   "slug": "castellon-betis-2027-01-07",
+   "debut": "2027-01-07T18:00:00.000Z",
+   "heureConfirmee": true,
+   "competition": "Coupe du Roi",
+   "domicile": {
+    "cle": "castellon",
+    "court": "Castellón",
+    "nom": "CD Castellón"
+   },
+   "exterieur": {
+    "cle": "betis",
+    "court": "Betis",
+    "nom": "Real Betis Balompié"
+   },
+   "empreinte": "5QnhfKcMGpKAlxGFyKb9qA",
+   "sequence": 0,
+   "modifie": "2026-12-24T18:42:25Z"
   },
   "cmxyukghn004d128btoceexo2@baromatch.fr": {
    "ids": [

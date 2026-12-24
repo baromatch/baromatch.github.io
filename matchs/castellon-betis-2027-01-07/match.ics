@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxyukgh20043128bhe4oia9g@baromatch.fr
+DTSTAMP:20261224T184225Z
+SEQUENCE:0
+DTSTART:20270107T180000Z
+DTEND:20270107T200000Z
+SUMMARY:Castellón – Betis
+DESCRIPTION:Coupe du Roi · CD Castellón – Real Betis Balompié\nCoup d
+ ’envoi jeudi 7 janvier à 19:00\, heure de Paris.\nLa page du match : h
+ ttps://baromatch.fr/matchs/castellon-betis-2027-01-07/
+URL:https://baromatch.fr/matchs/castellon-betis-2027-01-07/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

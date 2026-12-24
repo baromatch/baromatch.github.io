@@ -292,7 +292,7 @@ test('comment on choisit les bars : les matchs, les places tenues par le bar, et
   expect(matchs).toMatch(/^Des calendriers officiels des compétitions/);
   await expect(page.locator('main')).toContainText('Un bar ne crée pas de match');
   const places = normaliser(await page.locator('#places + p + ul').textContent());
-  expect(places).toContain('le coup d’envoi, 15 ou 30 minutes après');
+  expect(places).toContain('30 minutes avant le match, au coup d’envoi, 15 ou 30 minutes après');
   const refus = (await page.locator('#refus + ul > li > strong').allTextContents()).map(normaliser);
   expect(refus).toEqual(['Les faux bars.', 'Les faux avis.', 'Les chiffres inventés.', 'Ce qui pousse à boire.', 'Les écussons et les logos.', 'Le direct du match.', 'Les paris.']);
   // Ni écusson, ni logo : l’insigne de l’appli (generateur/insigne.mjs), et le nom écrit.
@@ -306,7 +306,7 @@ test('comment on choisit les bars : les matchs, les places tenues par le bar, et
 test('comment on choisit les bars : datée du 22 décembre 2026, sur la page, dans ses données structurées et dans le plan du site', async ({ page }) => {
   await page.goto(CONFIANCE);
   const affichee = normaliser(await page.locator('.document__date').textContent());
-  expect(affichee).toBe('Mise à jour le 22 décembre 2026');
+  expect(affichee).toBe('Mise à jour le 24 décembre 2026');
   const fiche = (await graphe(page)).find((n) => n['@id'] === `${ORIGINE}${CONFIANCE}#page`);
   expect(fiche.dateModified).toBe(dateIso(affichee));
   expect(readFileSync(path.join(racine, 'sitemap.xml'), 'utf8')).toContain(`<url><loc>${ORIGINE}${CONFIANCE}</loc><lastmod>${dateIso(affichee)}</lastmod></url>`);

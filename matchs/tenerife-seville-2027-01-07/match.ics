@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxyukgh80045128bgr7p65th@baromatch.fr
+DTSTAMP:20261225T011743Z
+SEQUENCE:0
+DTSTART:20270107T190000Z
+DTEND:20270107T210000Z
+SUMMARY:Tenerife – Séville
+DESCRIPTION:Coupe du Roi · CD Tenerife – Sevilla FC\nCoup d’envoi jeud
+ i 7 janvier à 20:00\, heure de Paris.\nLa page du match : https://baroma
+ tch.fr/matchs/tenerife-seville-2027-01-07/
+URL:https://baromatch.fr/matchs/tenerife-seville-2027-01-07/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

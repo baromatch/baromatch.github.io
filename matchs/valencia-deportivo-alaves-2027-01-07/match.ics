@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxyukgbl002h128bepfu9y8d@baromatch.fr
+DTSTAMP:20261225T011743Z
+SEQUENCE:0
+DTSTART:20270107T200000Z
+DTEND:20270107T220000Z
+SUMMARY:Valencia – Deportivo Alavés
+DESCRIPTION:Coupe du Roi · Valencia CF – Deportivo Alavés\nCoup d’env
+ oi jeudi 7 janvier à 21:00\, heure de Paris.\nLa page du match : https:/
+ /baromatch.fr/matchs/valencia-deportivo-alaves-2027-01-07/
+URL:https://baromatch.fr/matchs/valencia-deportivo-alaves-2027-01-07/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

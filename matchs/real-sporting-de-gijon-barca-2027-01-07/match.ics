@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxyukghc0047128br4qqq9bm@baromatch.fr
+DTSTAMP:20261225T011743Z
+SEQUENCE:0
+DTSTART:20270107T200000Z
+DTEND:20270107T220000Z
+SUMMARY:Real Sporting de Gijón – Barça
+DESCRIPTION:Coupe du Roi · Real Sporting de Gijón – FC Barcelona\nCoup 
+ d’envoi jeudi 7 janvier à 21:00\, heure de Paris.\nLa page du match : 
+ https://baromatch.fr/matchs/real-sporting-de-gijon-barca-2027-01-07/
+URL:https://baromatch.fr/matchs/real-sporting-de-gijon-barca-2027-01-07/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

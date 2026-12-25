@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1tr007yqxcbsck27z7w@baromatch.fr
+DTSTAMP:20261225T011743Z
+SEQUENCE:0
+DTSTART:20270107T200000Z
+DTEND:20270107T220000Z
+SUMMARY:Man United – Newcastle
+DESCRIPTION:Premier League · Manchester United – Newcastle United FC\nCo
+ up d’envoi jeudi 7 janvier à 21:00\, heure de Paris.\nLa page du match
+  : https://baromatch.fr/matchs/man-united-newcastle-2027-01-07/
+URL:https://baromatch.fr/matchs/man-united-newcastle-2027-01-07/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

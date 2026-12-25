@@ -225,7 +225,7 @@
   "/ce-soir/": {
    "type": "ce-soir",
    "cle": "ce-soir",
-   "empreinte": "TtszSzBPpR2587QZYv0eFA",
+   "empreinte": "KE6ATJ-npUjPymmZkTetyg",
    "change": "2026-12-25",
    "indexable": true,
    "bars": []
@@ -1116,15 +1116,6 @@
    "indexable": false,
    "bars": []
   },
-  "/en/matches/sabah-barca-2026-11-25/": {
-   "type": "match-en",
-   "cle": "sabah-barca-2026-11-25",
-   "date": "2026-11-25T17:45:00.000Z",
-   "empreinte": "aqLTacL1T2SExU9DbHrRkQ",
-   "change": "2026-12-23",
-   "indexable": false,
-   "bars": []
-  },
   "/en/matches/sk-slovan-bratislava-shakhtar-donetsk-2026-12-09/": {
    "type": "match-en",
    "cle": "sk-slovan-bratislava-shakhtar-donetsk-2026-12-09",
@@ -1244,7 +1235,7 @@
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "haWMV2Q7uHixkQgsSOJkrA",
+   "empreinte": "9wgbqIVqvTE07ch46zVLRQ",
    "change": "2026-12-25",
    "indexable": true,
    "bars": []
@@ -11427,36 +11418,6 @@
      "court": "Sporting Clube de Portugal",
      "nom": "Sporting Clube de Portugal",
      "slug": "sporting-clube-de-portugal"
-    }
-   }
-  },
-  "/matchs/sabah-barca-2026-11-25/": {
-   "type": "match",
-   "cle": "sabah-barca-2026-11-25",
-   "date": "2026-11-25T17:45:00.000Z",
-   "empreinte": "ceV2Iz6gnb5QLp8nHC1zaQ",
-   "change": "2026-12-23",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "sabah-barca-2026-11-25",
-    "ids": [
-     "cmvxrat6q000ig7uuwishk793"
-    ],
-    "debut": "2026-11-25T17:45:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Ligue des champions",
-    "domicile": {
-     "cle": "sabah",
-     "court": "Sabah",
-     "nom": "Sabah FC",
-     "slug": "sabah-fc"
-    },
-    "exterieur": {
-     "cle": "barca",
-     "court": "Barça",
-     "nom": "FC Barcelona",
-     "slug": "fc-barcelona"
     }
    }
   },

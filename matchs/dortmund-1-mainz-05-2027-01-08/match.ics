@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1ts0080qxcb7hewxku8@baromatch.fr
+DTSTAMP:20261226T010739Z
+SEQUENCE:0
+DTSTART:20270108T193000Z
+DTEND:20270108T213000Z
+SUMMARY:Dortmund – Mayence
+DESCRIPTION:Bundesliga · Borussia Dortmund – 1. FSV Mainz 05\nCoup d’e
+ nvoi vendredi 8 janvier à 20:30\, heure de Paris.\nLa page du match : ht
+ tps://baromatch.fr/matchs/dortmund-1-mainz-05-2027-01-08/
+URL:https://baromatch.fr/matchs/dortmund-1-mainz-05-2027-01-08/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

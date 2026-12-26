@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxyukghg0049128bvqnu1b4m@baromatch.fr
+DTSTAMP:20261226T010739Z
+SEQUENCE:0
+DTSTART:20270108T193000Z
+DTEND:20270108T213000Z
+SUMMARY:Wolverhampton Wanderers – Everton
+DESCRIPTION:Coupe d’Angleterre · Wolverhampton Wanderers FC – Everton 
+ FC\nCoup d’envoi vendredi 8 janvier à 20:30\, heure de Paris.\nLa page 
+ du match : https://baromatch.fr/matchs/wolverhampton-wanderers-everton-20
+ 27-01-08/
+URL:https://baromatch.fr/matchs/wolverhampton-wanderers-everton-2027-01-08/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

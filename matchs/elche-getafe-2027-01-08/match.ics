@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxyukg5h0003128bu3yo5gki@baromatch.fr
+DTSTAMP:20261226T010739Z
+SEQUENCE:0
+DTSTART:20270108T200000Z
+DTEND:20270108T220000Z
+SUMMARY:Elche – Getafe
+DESCRIPTION:LaLiga · Elche CF – Getafe CF\nCoup d’envoi vendredi 8 jan
+ vier à 21:00\, heure de Paris.\nLa page du match : https://baromatch.fr/
+ matchs/elche-getafe-2027-01-08/
+URL:https://baromatch.fr/matchs/elche-getafe-2027-01-08/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

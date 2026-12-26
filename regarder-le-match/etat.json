@@ -248,7 +248,7 @@
   "/en/": {
    "type": "guide-en",
    "cle": "paris",
-   "empreinte": "QAneraCOZCP5CcZ9NFa6Tg",
+   "empreinte": "fQ3n2TM6nLDWfAmOi6PDcA",
    "change": "2026-12-26",
    "indexable": false,
    "bars": []
@@ -553,8 +553,8 @@
    "type": "match-en",
    "cle": "crystal-palace-hull-city-2026-11-29",
    "date": "2026-11-29T14:05:00.000Z",
-   "empreinte": "7W0hChox0m2T97qEaoldFQ",
-   "change": "2026-12-23",
+   "empreinte": "FGhslPcIioDgS-AxvCzmoQ",
+   "change": "2026-12-26",
    "indexable": false,
    "bars": []
   },
@@ -598,7 +598,7 @@
    "type": "match-en",
    "cle": "everton-liverpool-2026-11-29",
    "date": "2026-11-29T12:00:00.000Z",
-   "empreinte": "c0X56hb0nMqYx5dOaJz7RQ",
+   "empreinte": "uBjl5ItkLH6GoA2p9jgqLg",
    "change": "2026-12-26",
    "indexable": false,
    "bars": []
@@ -679,7 +679,7 @@
    "type": "match-en",
    "cle": "hull-city-liverpool-2026-12-26",
    "date": "2026-12-26T17:30:00.000Z",
-   "empreinte": "8HQEOPgQhd2xXM8P4qVOIA",
+   "empreinte": "ra_hnWBEwZ7CdEiC-MLzZg",
    "change": "2026-12-26",
    "indexable": false,
    "bars": []
@@ -688,7 +688,7 @@
    "type": "match-en",
    "cle": "hull-city-tottenham-2026-12-14",
    "date": "2026-12-14T20:00:00.000Z",
-   "empreinte": "4gndtGmFEjjlXb2LAC16dw",
+   "empreinte": "Fgt58GpdiMC4UDnZCUnRiQ",
    "change": "2026-12-26",
    "indexable": false,
    "bars": []
@@ -823,7 +823,7 @@
    "type": "match-en",
    "cle": "liverpool-leeds-united-2026-12-12",
    "date": "2026-12-12T15:00:00.000Z",
-   "empreinte": "u2hfaTN5T537Xxyyyt_ziw",
+   "empreinte": "EAJQ35lmNF1ZWubXICMTwQ",
    "change": "2026-12-26",
    "indexable": false,
    "bars": []
@@ -832,8 +832,8 @@
    "type": "match-en",
    "cle": "liverpool-porto-2026-12-09",
    "date": "2026-12-09T20:00:00.000Z",
-   "empreinte": "yT_gIu9pSdGRgp2usCEe7g",
-   "change": "2026-12-23",
+   "empreinte": "Cg05R10lOHYSOVRm4w2-4g",
+   "change": "2026-12-26",
    "indexable": false,
    "bars": []
   },
@@ -841,7 +841,7 @@
    "type": "match-en",
    "cle": "liverpool-tottenham-2026-12-19",
    "date": "2026-12-19T17:30:00.000Z",
-   "empreinte": "ruvsOYho1d2HNozV4rlFBA",
+   "empreinte": "WyllxiO0_L7nwROSBketlg",
    "change": "2026-12-26",
    "indexable": false,
    "bars": []
@@ -859,8 +859,8 @@
    "type": "match-en",
    "cle": "man-city-hull-city-2026-12-19",
    "date": "2026-12-19T15:00:00.000Z",
-   "empreinte": "PRV9WvyoEJarV5sKyZezWw",
-   "change": "2026-12-23",
+   "empreinte": "IDosh3u6_H1d7i32mp6gcQ",
+   "change": "2026-12-26",
    "indexable": false,
    "bars": []
   },
@@ -1155,7 +1155,7 @@
   "/en/premier-league/": {
    "type": "guide-en",
    "cle": "premier-league",
-   "empreinte": "gFwA5upwbsVpCAas-axG8A",
+   "empreinte": "y3u9XCKtkmF_eIsrapzsfw",
    "change": "2026-12-26",
    "indexable": false,
    "bars": []
@@ -1163,7 +1163,7 @@
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "gL3RrgjxXtX-Bo4Vp9tRrw",
+   "empreinte": "a2j4JAJ-AKljRnfENp3bEA",
    "change": "2026-12-26",
    "indexable": true,
    "bars": []
@@ -1425,7 +1425,7 @@
   "/matchs/affiche/": {
    "type": "affiche",
    "cle": "affiche",
-   "empreinte": "t6e3mU17qmvejVPoSBj2iw",
+   "empreinte": "8arVWhYcD19fB2ZoUWmMrg",
    "change": "2026-12-26",
    "indexable": true,
    "bars": []
@@ -1433,7 +1433,7 @@
   "/matchs/affiche/partage.jpg": {
    "type": "partage",
    "cle": "affiche",
-   "empreinte": "KmP091mCmoNod9xMTItykQ",
+   "empreinte": "VvAyqlW-OoGcfk-TZRVKrQ",
    "change": "2026-12-26",
    "indexable": false
   },
@@ -1456,14 +1456,14 @@
   "/matchs/affiche/story-apercu.png": {
    "type": "story",
    "cle": "affiche-apercu",
-   "empreinte": "yDo0_i8tmx-GAehkOkKpag",
+   "empreinte": "jNxuP3ig4T35hL8qrYszpQ",
    "change": "2026-12-26",
    "indexable": false
   },
   "/matchs/affiche/story.png": {
    "type": "story",
    "cle": "affiche",
-   "empreinte": "Zsw2EfC5EMGZOZw-tvpuXA",
+   "empreinte": "kE3lmKMKnvftiAHI2t11Lg",
    "change": "2026-12-26",
    "indexable": false
   },
@@ -5980,7 +5980,7 @@
    "type": "match",
    "cle": "crystal-palace-hull-city-2026-11-29",
    "date": "2026-11-29T14:05:00.000Z",
-   "empreinte": "PV5uOkkMxBTP5SfA-_c5TA",
+   "empreinte": "f9HOb_Ht0edB4EZNlmGQ7w",
    "change": "2026-12-26",
    "indexable": false,
    "bars": [],
@@ -6642,7 +6642,7 @@
    "type": "match",
    "cle": "everton-liverpool-2026-11-29",
    "date": "2026-11-29T12:00:00.000Z",
-   "empreinte": "gKDp8HQleI71pwUUq3bnIQ",
+   "empreinte": "13m_vcLK7PgbF0h1BybqzQ",
    "change": "2026-12-26",
    "indexable": false,
    "bars": [],
@@ -7654,7 +7654,7 @@
    "type": "match",
    "cle": "hull-city-liverpool-2026-12-26",
    "date": "2026-12-26T17:30:00.000Z",
-   "empreinte": "EwiDROanl4fwOU2b-kztWQ",
+   "empreinte": "oFGEpN3gkBHODltHpCtY7A",
    "change": "2026-12-26",
    "indexable": false,
    "bars": [],
@@ -7680,13 +7680,6 @@
     }
    }
   },
-  "/matchs/hull-city-liverpool-2026-12-26/partage.jpg": {
-   "type": "partage",
-   "cle": "hull-city-liverpool-2026-12-26",
-   "empreinte": "Y_ZH7wIBEqqYsZLkEiuF3w",
-   "change": "2026-12-23",
-   "indexable": false
-  },
   "/matchs/hull-city-liverpool-2026-12-26/partage.png": {
    "type": "partage",
    "cle": "hull-city-liverpool-2026-12-26",
@@ -7699,7 +7692,7 @@
    "type": "match",
    "cle": "hull-city-tottenham-2026-12-14",
    "date": "2026-12-14T20:00:00.000Z",
-   "empreinte": "7JB1zjreBBRLKvut_CdOtg",
+   "empreinte": "-JM8M4rIttqiNn3qyP62xg",
    "change": "2026-12-26",
    "indexable": false,
    "bars": [],
@@ -9277,7 +9270,7 @@
    "type": "match",
    "cle": "liverpool-leeds-united-2026-12-12",
    "date": "2026-12-12T15:00:00.000Z",
-   "empreinte": "HmxK03CaO4Z-GCYT6IRiXQ",
+   "empreinte": "QMAXLMVpy0Cnp0Mp17jVkg",
    "change": "2026-12-26",
    "indexable": false,
    "bars": [],
@@ -9307,7 +9300,7 @@
    "type": "match",
    "cle": "liverpool-porto-2026-12-09",
    "date": "2026-12-09T20:00:00.000Z",
-   "empreinte": "iziTtqngnVV8nUYZ1XZJ9A",
+   "empreinte": "LPyVyYuTJ6pvlpUCTECZ7g",
    "change": "2026-12-26",
    "indexable": false,
    "bars": [],
@@ -9337,7 +9330,7 @@
    "type": "match",
    "cle": "liverpool-tottenham-2026-12-19",
    "date": "2026-12-19T17:30:00.000Z",
-   "empreinte": "7iPjeyXODkoqwmGSPx3Klw",
+   "empreinte": "Ho467nEp_GKYUcxkXGy00w",
    "change": "2026-12-26",
    "indexable": false,
    "bars": [],
@@ -9591,7 +9584,7 @@
    "type": "match",
    "cle": "man-city-hull-city-2026-12-19",
    "date": "2026-12-19T15:00:00.000Z",
-   "empreinte": "6dwWTDm1fIw8hpGmtY2w9Q",
+   "empreinte": "7EFxmPKPDql_o2EPcnLNBQ",
    "change": "2026-12-26",
    "indexable": false,
    "bars": [],
@@ -11205,7 +11198,7 @@
   "/matchs/partage.jpg": {
    "type": "partage",
    "cle": "semaine",
-   "empreinte": "cJNzRqn7nL-WZFnQD4qnJw",
+   "empreinte": "UAvTfV5hjpXu-7ffaIGW2A",
    "change": "2026-12-26",
    "indexable": false
   },
@@ -17620,7 +17613,7 @@
   }
  },
  "accueil": {
-  "empreinte": "EwSf5tIUKeEcVCQ60rWoxw",
+  "empreinte": "t2O9TO2mpe_9AJKsQFK1yQ",
   "change": "2026-12-26"
  }
 }

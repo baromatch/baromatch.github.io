@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxyukg5x0009128b1kbs915m@baromatch.fr
+DTSTAMP:20261226T201057Z
+SEQUENCE:0
+DTSTART:20270109T200000Z
+DTEND:20270109T220000Z
+SUMMARY:Real Madrid – Levante
+DESCRIPTION:LaLiga · Real Madrid C.F. – Levante UD\nCoup d’envoi samed
+ i 9 janvier à 21:00\, heure de Paris.\nLa page du match : https://baroma
+ tch.fr/matchs/real-madrid-levante-2027-01-09/
+URL:https://baromatch.fr/matchs/real-madrid-levante-2027-01-09/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

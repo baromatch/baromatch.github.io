@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxyukgi0004n128bp8wwfis6@baromatch.fr
+DTSTAMP:20261226T201057Z
+SEQUENCE:0
+DTSTART:20270109T200000Z
+DTEND:20270109T220000Z
+SUMMARY:Exeter City – Man City
+DESCRIPTION:Coupe d’Angleterre · Exeter City FC – Manchester City\nCou
+ p d’envoi samedi 9 janvier à 21:00\, heure de Paris.\nLa page du match
+  : https://baromatch.fr/matchs/exeter-city-man-city-2027-01-09/
+URL:https://baromatch.fr/matchs/exeter-city-man-city-2027-01-09/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

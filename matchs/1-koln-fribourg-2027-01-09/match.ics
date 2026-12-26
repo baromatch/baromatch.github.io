@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1tu0084qxcbdoru938a@baromatch.fr
+DTSTAMP:20261226T173909Z
+SEQUENCE:0
+DTSTART:20270109T143000Z
+DTEND:20270109T163000Z
+SUMMARY:Cologne – Fribourg
+DESCRIPTION:Bundesliga · 1. FC Köln – SC Freiburg\nCoup d’envoi samed
+ i 9 janvier à 15:30\, heure de Paris.\nLa page du match : https://baroma
+ tch.fr/matchs/1-koln-fribourg-2027-01-09/
+URL:https://baromatch.fr/matchs/1-koln-fribourg-2027-01-09/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

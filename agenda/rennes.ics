@@ -26,13 +26,15 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:cmxyukgby002r128bslv759ad@baromatch.fr
-DTSTAMP:20261222T164239Z
-SEQUENCE:0
+DTSTAMP:20261226T173909Z
+SEQUENCE:1
 DTSTART:20270109T170000Z
 DTEND:20270109T190000Z
 SUMMARY:Brest – Rennes
 DESCRIPTION:Coupe de France · Stade Brestois 29 – Stade Rennais FC\nCoup
-  d’envoi samedi 9 janvier à 18:00\, heure de Paris.
+  d’envoi samedi 9 janvier à 18:00\, heure de Paris.\nLa page du match 
+ : https://baromatch.fr/matchs/brest-rennes-2027-01-09/
+URL:https://baromatch.fr/matchs/brest-rennes-2027-01-09/
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT

@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1ty008cqxcbgon89cyb@baromatch.fr
+DTSTAMP:20261226T173909Z
+SEQUENCE:0
+DTSTART:20270109T170000Z
+DTEND:20270109T190000Z
+SUMMARY:Rome – Milan
+DESCRIPTION:Serie A · AS Roma – AC Milan\nCoup d’envoi samedi 9 janvie
+ r à 18:00\, heure de Paris.\nLa page du match : https://baromatch.fr/mat
+ chs/rome-milan-2027-01-09/
+URL:https://baromatch.fr/matchs/rome-milan-2027-01-09/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

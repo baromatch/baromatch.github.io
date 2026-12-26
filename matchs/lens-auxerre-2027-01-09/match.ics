@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxyukgbw002p128b0ea7e5yl@baromatch.fr
+DTSTAMP:20261226T173909Z
+SEQUENCE:1
+DTSTART:20270109T170000Z
+DTEND:20270109T190000Z
+SUMMARY:Lens – Auxerre
+DESCRIPTION:Coupe de France · RC Lens – AJ Auxerre\nCoup d’envoi samed
+ i 9 janvier à 18:00\, heure de Paris.\nLa page du match : https://baroma
+ tch.fr/matchs/lens-auxerre-2027-01-09/
+URL:https://baromatch.fr/matchs/lens-auxerre-2027-01-09/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

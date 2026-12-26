@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxyukgc1002t128b8m1h6mo5@baromatch.fr
+DTSTAMP:20261226T173909Z
+SEQUENCE:0
+DTSTART:20270109T171500Z
+DTEND:20270109T191500Z
+SUMMARY:Nottingham Forest – Liverpool
+DESCRIPTION:Coupe d’Angleterre · Nottingham Forest FC – Liverpool FC\n
+ Coup d’envoi samedi 9 janvier à 18:15\, heure de Paris.\nLa page du mat
+ ch : https://baromatch.fr/matchs/nottingham-forest-liverpool-2027-01-09/
+URL:https://baromatch.fr/matchs/nottingham-forest-liverpool-2027-01-09/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

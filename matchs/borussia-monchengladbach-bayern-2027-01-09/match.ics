@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1tz008eqxcb3hhdvs1x@baromatch.fr
+DTSTAMP:20261226T173909Z
+SEQUENCE:0
+DTSTART:20270109T173000Z
+DTEND:20270109T193000Z
+SUMMARY:Borussia Mönchengladbach – Bayern
+DESCRIPTION:Bundesliga · Borussia Mönchengladbach – FC Bayern München\
+ nCoup d’envoi samedi 9 janvier à 18:30\, heure de Paris.\nLa page du ma
+ tch : https://baromatch.fr/matchs/borussia-monchengladbach-bayern-2027-01
+ -09/
+URL:https://baromatch.fr/matchs/borussia-monchengladbach-bayern-2027-01-09/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

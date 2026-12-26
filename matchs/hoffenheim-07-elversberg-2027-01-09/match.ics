@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxqw6g0900085q2t23r21si7@baromatch.fr
+DTSTAMP:20261226T173909Z
+SEQUENCE:0
+DTSTART:20270109T143000Z
+DTEND:20270109T163000Z
+SUMMARY:Hoffenheim – Elversberg
+DESCRIPTION:Bundesliga · TSG Hoffenheim – SV 07 Elversberg\nCoup d’env
+ oi samedi 9 janvier à 15:30\, heure de Paris.\nLa page du match : https:
+ //baromatch.fr/matchs/hoffenheim-07-elversberg-2027-01-09/
+URL:https://baromatch.fr/matchs/hoffenheim-07-elversberg-2027-01-09/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

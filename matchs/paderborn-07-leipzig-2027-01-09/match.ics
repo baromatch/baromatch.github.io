@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1tw0088qxcbfoa289lt@baromatch.fr
+DTSTAMP:20261226T173909Z
+SEQUENCE:0
+DTSTART:20270109T143000Z
+DTEND:20270109T163000Z
+SUMMARY:Paderborn – Leipzig
+DESCRIPTION:Bundesliga · SC Paderborn 07 – RB Leipzig\nCoup d’envoi sa
+ medi 9 janvier à 15:30\, heure de Paris.\nLa page du match : https://bar
+ omatch.fr/matchs/paderborn-07-leipzig-2027-01-09/
+URL:https://baromatch.fr/matchs/paderborn-07-leipzig-2027-01-09/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

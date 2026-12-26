@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxyukgbt002n128bj4kurxu6@baromatch.fr
+DTSTAMP:20261226T173909Z
+SEQUENCE:1
+DTSTART:20270109T170000Z
+DTEND:20270109T190000Z
+SUMMARY:Lille – Troyes
+DESCRIPTION:Coupe de France · LOSC Lille – ESTAC Troyes\nCoup d’envoi 
+ samedi 9 janvier à 18:00\, heure de Paris.\nLa page du match : https://b
+ aromatch.fr/matchs/lille-troyes-2027-01-09/
+URL:https://baromatch.fr/matchs/lille-troyes-2027-01-09/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

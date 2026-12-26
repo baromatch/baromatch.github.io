@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1tt0082qxcbdpjhllka@baromatch.fr
+DTSTAMP:20261226T173909Z
+SEQUENCE:0
+DTSTART:20270109T140000Z
+DTEND:20270109T160000Z
+SUMMARY:Monza – Frosinone
+DESCRIPTION:Serie A · AC Monza – Frosinone Calcio\nCoup d’envoi samedi
+  9 janvier à 15:00\, heure de Paris.\nLa page du match : https://baromat
+ ch.fr/matchs/monza-frosinone-calcio-2027-01-09/
+URL:https://baromatch.fr/matchs/monza-frosinone-calcio-2027-01-09/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1tx008aqxcbjh71zv48@baromatch.fr
+DTSTAMP:20261226T173909Z
+SEQUENCE:0
+DTSTART:20270109T143000Z
+DTEND:20270109T163000Z
+SUMMARY:Stuttgart – Augsburg
+DESCRIPTION:Bundesliga · VfB Stuttgart – FC Augsburg\nCoup d’envoi sam
+ edi 9 janvier à 15:30\, heure de Paris.\nLa page du match : https://baro
+ match.fr/matchs/stuttgart-augsburg-2027-01-09/
+URL:https://baromatch.fr/matchs/stuttgart-augsburg-2027-01-09/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxyukg5q0007128bytozi4e2@baromatch.fr
+DTSTAMP:20261226T173909Z
+SEQUENCE:0
+DTSTART:20270109T151500Z
+DTEND:20270109T171500Z
+SUMMARY:La Corogne – Rayo Vallecano
+DESCRIPTION:LaLiga · RC Deportivo de A Coruña – Rayo Vallecano\nCoup d
+ ’envoi samedi 9 janvier à 16:15\, heure de Paris.\nLa page du match : 
+ https://baromatch.fr/matchs/deportivo-de-coruna-rayo-vallecano-2027-01-09/
+URL:https://baromatch.fr/matchs/deportivo-de-coruna-rayo-vallecano-2027-01-
+ 09/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

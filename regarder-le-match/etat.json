@@ -1163,7 +1163,7 @@
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "r8lW9xjNSyBSKCzX7a8_pA",
+   "empreinte": "MOPMrRW30ihyk9UIz_TN5Q",
    "change": "2026-12-27",
    "indexable": true,
    "bars": []
@@ -1531,7 +1531,7 @@
    "type": "match",
    "cle": "antequera-real-sociedad-2027-01-06",
    "date": "2027-01-06T15:30:00.000Z",
-   "empreinte": "18kfk7QBndWXLDBp5FhBxA",
+   "empreinte": "NXkQQsITbulIAptrTLLolg",
    "change": "2026-12-27",
    "indexable": false,
    "bars": [],
@@ -1955,7 +1955,7 @@
    "type": "match",
    "cle": "atalanta-como-1907-2027-01-06",
    "date": "2027-01-06T17:00:00.000Z",
-   "empreinte": "q7hV3dmJxlcYAy5twnCxXA",
+   "empreinte": "TQKsuFD5t7hI6Y-4LBHNOg",
    "change": "2026-12-27",
    "indexable": false,
    "bars": [],
@@ -2515,7 +2515,7 @@
    "type": "match",
    "cle": "betis-deportivo-alaves-2027-01-04",
    "date": "2027-01-04T20:00:00.000Z",
-   "empreinte": "s3XW386fDtKdbbJ48PMHmQ",
+   "empreinte": "IGNd0VYfn14_BWBp83RixA",
    "change": "2026-12-27",
    "indexable": false,
    "bars": [],
@@ -4110,8 +4110,8 @@
   "/matchs/club/como-1907/": {
    "type": "club",
    "cle": "como-1907",
-   "empreinte": "e6ehGxQ-dJyTA8JWzpdpYQ",
-   "change": "2026-12-23",
+   "empreinte": "Jipxj66Gcu4sR26UqYAlYg",
+   "change": "2026-12-27",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4124,8 +4124,8 @@
   "/matchs/club/coventry-city/": {
    "type": "club",
    "cle": "coventry-city",
-   "empreinte": "ebeIyXOrWn01owJzyXyc4g",
-   "change": "2026-12-23",
+   "empreinte": "zZQGtx8ycRQ8Il-LLLKPMg",
+   "change": "2026-12-27",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4152,8 +4152,8 @@
   "/matchs/club/deportivo-alaves/": {
    "type": "club",
    "cle": "deportivo-alaves",
-   "empreinte": "rBzhH3ThtjBMf9rFyPL1xA",
-   "change": "2026-12-25",
+   "empreinte": "xVj83zmdDhFDpMPGtVPqBQ",
+   "change": "2026-12-27",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4502,8 +4502,8 @@
   "/matchs/club/lazio/": {
    "type": "club",
    "cle": "lazio",
-   "empreinte": "qymf5padL8LrFWNjU8syfg",
-   "change": "2026-12-23",
+   "empreinte": "kJb7ahP9yIWeKFUZzTcCRA",
+   "change": "2026-12-27",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -5041,8 +5041,8 @@
   "/matchs/club/real-sociedad/": {
    "type": "club",
    "cle": "real-sociedad",
-   "empreinte": "V6SzZmfHUKrDVkoycBdINg",
-   "change": "2026-12-23",
+   "empreinte": "eS0eYYOMDyQCNuMZeJ2dbQ",
+   "change": "2026-12-27",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -5455,11 +5455,55 @@
     }
    }
   },
+  "/matchs/como-1907-lazio-2027-01-10/": {
+   "type": "match",
+   "cle": "como-1907-lazio-2027-01-10",
+   "date": "2027-01-10T11:30:00.000Z",
+   "empreinte": "nV_-UETrA-feA0-85TamYQ",
+   "change": "2026-12-27",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "como-1907-lazio-2027-01-10",
+    "ids": [
+     "cmxeoy1u1008iqxcbjemntdmb"
+    ],
+    "debut": "2027-01-10T11:30:00.000Z",
+    "heureConfirmee": true,
+    "competition": "Serie A",
+    "domicile": {
+     "cle": "como-1907",
+     "court": "Côme",
+     "nom": "Como 1907",
+     "slug": "como-1907"
+    },
+    "exterieur": {
+     "cle": "lazio",
+     "court": "Lazio",
+     "nom": "SS Lazio",
+     "slug": "ss-lazio"
+    }
+   }
+  },
+  "/matchs/como-1907-lazio-2027-01-10/match.ics": {
+   "type": "evenement",
+   "cle": "como-1907-lazio-2027-01-10",
+   "empreinte": "U5NI26eQsQVtrn8xBZnDgA",
+   "change": "2026-12-27",
+   "indexable": false
+  },
+  "/matchs/como-1907-lazio-2027-01-10/partage.jpg": {
+   "type": "partage",
+   "cle": "como-1907-lazio-2027-01-10",
+   "empreinte": "wKO95TamrcH6YnpUzkYipg",
+   "change": "2026-12-27",
+   "indexable": false
+  },
   "/matchs/como-1907-lecce-2027-01-03/": {
    "type": "match",
    "cle": "como-1907-lecce-2027-01-03",
    "date": "2027-01-03T14:00:00.000Z",
-   "empreinte": "M0_qN_D0ilkUb-vzMXz9yw",
+   "empreinte": "JAvgSAr6calGzPUYVulM1w",
    "change": "2026-12-27",
    "indexable": false,
    "bars": [],
@@ -5525,8 +5569,8 @@
   "/matchs/competition/liga/": {
    "type": "competition",
    "cle": "liga",
-   "empreinte": "ENrts_IEIO5ock1WGKZIAQ",
-   "change": "2026-12-26",
+   "empreinte": "g6u0z-1rAURoBZ8lFFiY_g",
+   "change": "2026-12-27",
    "indexable": true,
    "bars": []
   },
@@ -5608,8 +5652,8 @@
   "/matchs/competition/serie-a/": {
    "type": "competition",
    "cle": "serie-a",
-   "empreinte": "cRIbXy2yMO4TBI6MnnDOPw",
-   "change": "2026-12-26",
+   "empreinte": "Vw1QiI6hx1VHn0MiOsUBSA",
+   "change": "2026-12-27",
    "indexable": true,
    "bars": []
   },
@@ -5724,11 +5768,55 @@
     }
    }
   },
+  "/matchs/coventry-city-barrow-2027-01-10/": {
+   "type": "match",
+   "cle": "coventry-city-barrow-2027-01-10",
+   "date": "2027-01-10T12:00:00.000Z",
+   "empreinte": "uo_Wo6bMrwUrMLKrTXmGBw",
+   "change": "2026-12-27",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "coventry-city-barrow-2027-01-10",
+    "ids": [
+     "cmxyukgi3004p128big7t7e9j"
+    ],
+    "debut": "2027-01-10T12:00:00.000Z",
+    "heureConfirmee": true,
+    "competition": "Coupe d’Angleterre",
+    "domicile": {
+     "cle": "coventry-city",
+     "court": "Coventry City",
+     "nom": "Coventry City FC",
+     "slug": "coventry-city-fc"
+    },
+    "exterieur": {
+     "cle": "barrow",
+     "court": "Barrow",
+     "nom": "Barrow AFC",
+     "slug": "barrow-afc"
+    }
+   }
+  },
+  "/matchs/coventry-city-barrow-2027-01-10/match.ics": {
+   "type": "evenement",
+   "cle": "coventry-city-barrow-2027-01-10",
+   "empreinte": "19h1qI8Q_gECezDiZjpbsQ",
+   "change": "2026-12-27",
+   "indexable": false
+  },
+  "/matchs/coventry-city-barrow-2027-01-10/partage.jpg": {
+   "type": "partage",
+   "cle": "coventry-city-barrow-2027-01-10",
+   "empreinte": "Hdtei73H2x8zrJY0ywtgBg",
+   "change": "2026-12-27",
+   "indexable": false
+  },
   "/matchs/coventry-city-brentford-2026-12-30/": {
    "type": "match",
    "cle": "coventry-city-brentford-2026-12-30",
    "date": "2026-12-30T19:30:00.000Z",
-   "empreinte": "QVGExaiD_EYz0PPADae2Og",
+   "empreinte": "H2mir3Gh1jHulpRDa822Hw",
    "change": "2026-12-27",
    "indexable": false,
    "bars": [],
@@ -6065,6 +6153,50 @@
      "slug": "elche-cf"
     }
    }
+  },
+  "/matchs/deportivo-alaves-real-sociedad-2027-01-10/": {
+   "type": "match",
+   "cle": "deportivo-alaves-real-sociedad-2027-01-10",
+   "date": "2027-01-10T13:00:00.000Z",
+   "empreinte": "P6Zbici-NKvKK6Ue2DgZGw",
+   "change": "2026-12-27",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "deportivo-alaves-real-sociedad-2027-01-10",
+    "ids": [
+     "cmxyukg60000b128bqm1x0vle"
+    ],
+    "debut": "2027-01-10T13:00:00.000Z",
+    "heureConfirmee": true,
+    "competition": "LaLiga",
+    "domicile": {
+     "cle": "deportivo-alaves",
+     "court": "Deportivo Alavés",
+     "nom": "Deportivo Alavés",
+     "slug": "deportivo-alaves"
+    },
+    "exterieur": {
+     "cle": "real-sociedad",
+     "court": "Real Sociedad",
+     "nom": "Real Sociedad de Fútbol",
+     "slug": "real-sociedad-de-futbol"
+    }
+   }
+  },
+  "/matchs/deportivo-alaves-real-sociedad-2027-01-10/match.ics": {
+   "type": "evenement",
+   "cle": "deportivo-alaves-real-sociedad-2027-01-10",
+   "empreinte": "aXw4Z3Tj1NMvZp5t_7P_0g",
+   "change": "2026-12-27",
+   "indexable": false
+  },
+  "/matchs/deportivo-alaves-real-sociedad-2027-01-10/partage.jpg": {
+   "type": "partage",
+   "cle": "deportivo-alaves-real-sociedad-2027-01-10",
+   "empreinte": "8YDsoBbLQ2D5IpY9VznodA",
+   "change": "2026-12-27",
+   "indexable": false
   },
   "/matchs/deportivo-de-coruna-athletic-club-2026-12-13/": {
    "type": "match",
@@ -6836,7 +6968,7 @@
    "type": "match",
    "cle": "fiorentina-lazio-2027-01-02",
    "date": "2027-01-02T14:00:00.000Z",
-   "empreinte": "tFPphj27aSamAosUhnKCww",
+   "empreinte": "SForuaxpELVHwUsnINZG7g",
    "change": "2026-12-27",
    "indexable": false,
    "bars": [],
@@ -8036,7 +8168,7 @@
    "type": "match",
    "cle": "ipswich-town-coventry-city-2027-01-06",
    "date": "2027-01-06T19:30:00.000Z",
-   "empreinte": "cIqkmJKxC9l3fcem8TnZfQ",
+   "empreinte": "gMCrJFQCAwYAIJV2nOITLA",
    "change": "2026-12-27",
    "indexable": false,
    "bars": [],
@@ -8304,7 +8436,7 @@
    "type": "match",
    "cle": "lazio-inter-2027-01-06",
    "date": "2027-01-06T19:45:00.000Z",
-   "empreinte": "327GOMt5chuKkMdtvYpmrA",
+   "empreinte": "EGbT9BYH3m1gloYYfPpKzg",
    "change": "2026-12-27",
    "indexable": false,
    "bars": [],
@@ -9218,7 +9350,7 @@
    "type": "match",
    "cle": "liverpool-coventry-city-2027-01-02",
    "date": "2027-01-02T15:00:00.000Z",
-   "empreinte": "RAajse4GwnNo8enIQvgvlw",
+   "empreinte": "5qya7qgEvfXYWFAK4PMvMA",
    "change": "2026-12-27",
    "indexable": false,
    "bars": [],
@@ -11771,7 +11903,7 @@
    "type": "match",
    "cle": "real-sociedad-osasuna-2027-01-02",
    "date": "2027-01-02T17:30:00.000Z",
-   "empreinte": "94bF0V9mAksoFeUPBon7CQ",
+   "empreinte": "_xbkbbw1iL967f82UaxfUw",
    "change": "2026-12-27",
    "indexable": false,
    "bars": [],
@@ -13313,7 +13445,7 @@
    "type": "match",
    "cle": "valencia-deportivo-alaves-2027-01-07",
    "date": "2027-01-07T20:00:00.000Z",
-   "empreinte": "cdzRmIMIBPzgAz_RJj0ycA",
+   "empreinte": "BPQ3IetevIFfhjrf95AEHw",
    "change": "2026-12-27",
    "indexable": false,
    "bars": [],
@@ -15932,6 +16064,28 @@
    "sequence": 0,
    "modifie": "2026-12-26T20:10:57Z"
   },
+  "cmxeoy1u1008iqxcbjemntdmb@baromatch.fr": {
+   "ids": [
+    "cmxeoy1u1008iqxcbjemntdmb"
+   ],
+   "slug": "como-1907-lazio-2027-01-10",
+   "debut": "2027-01-10T11:30:00.000Z",
+   "heureConfirmee": true,
+   "competition": "Serie A",
+   "domicile": {
+    "cle": "como-1907",
+    "court": "Côme",
+    "nom": "Como 1907"
+   },
+   "exterieur": {
+    "cle": "lazio",
+    "court": "Lazio",
+    "nom": "SS Lazio"
+   },
+   "empreinte": "bKoO5oF96DR7EMyR8URiwQ",
+   "sequence": 0,
+   "modifie": "2026-12-27T13:08:36Z"
+  },
   "cmxeoy1ui009aqxcbbzvvieor@baromatch.fr": {
    "ids": [
     "cmxeoy1ui009aqxcbbzvvieor"
@@ -16966,6 +17120,28 @@
    "sequence": 0,
    "modifie": "2026-12-26T20:10:57Z"
   },
+  "cmxyukg60000b128bqm1x0vle@baromatch.fr": {
+   "ids": [
+    "cmxyukg60000b128bqm1x0vle"
+   ],
+   "slug": "deportivo-alaves-real-sociedad-2027-01-10",
+   "debut": "2027-01-10T13:00:00.000Z",
+   "heureConfirmee": true,
+   "competition": "LaLiga",
+   "domicile": {
+    "cle": "deportivo-alaves",
+    "court": "Deportivo Alavés",
+    "nom": "Deportivo Alavés"
+   },
+   "exterieur": {
+    "cle": "real-sociedad",
+    "court": "Real Sociedad",
+    "nom": "Real Sociedad de Fútbol"
+   },
+   "empreinte": "HNDUbw75PCat0ag2449BEQ",
+   "sequence": 0,
+   "modifie": "2026-12-27T13:08:36Z"
+  },
   "cmxyukg7m0017128b4hkyhpef@baromatch.fr": {
    "ids": [
     "cmxyukg7m0017128b4hkyhpef"
@@ -17537,6 +17713,28 @@
    "empreinte": "aawbv8gMsN562wKWoFD1FA",
    "sequence": 0,
    "modifie": "2026-12-26T20:10:57Z"
+  },
+  "cmxyukgi3004p128big7t7e9j@baromatch.fr": {
+   "ids": [
+    "cmxyukgi3004p128big7t7e9j"
+   ],
+   "slug": "coventry-city-barrow-2027-01-10",
+   "debut": "2027-01-10T12:00:00.000Z",
+   "heureConfirmee": true,
+   "competition": "Coupe d’Angleterre",
+   "domicile": {
+    "cle": "coventry-city",
+    "court": "Coventry City",
+    "nom": "Coventry City FC"
+   },
+   "exterieur": {
+    "cle": "barrow",
+    "court": "Barrow",
+    "nom": "Barrow AFC"
+   },
+   "empreinte": "gz2dYV2oAm6MNZDYxhSVmg",
+   "sequence": 0,
+   "modifie": "2026-12-27T13:08:36Z"
   },
   "cmxyukgi8004t128bvpziu7i5@baromatch.fr": {
    "ids": [

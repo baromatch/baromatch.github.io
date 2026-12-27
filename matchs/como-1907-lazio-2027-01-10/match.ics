@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1u1008iqxcbjemntdmb@baromatch.fr
+DTSTAMP:20261227T130836Z
+SEQUENCE:0
+DTSTART:20270110T113000Z
+DTEND:20270110T133000Z
+SUMMARY:Côme – Lazio
+DESCRIPTION:Serie A · Como 1907 – SS Lazio\nCoup d’envoi dimanche 10 j
+ anvier à 12:30\, heure de Paris.\nLa page du match : https://baromatch.f
+ r/matchs/como-1907-lazio-2027-01-10/
+URL:https://baromatch.fr/matchs/como-1907-lazio-2027-01-10/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

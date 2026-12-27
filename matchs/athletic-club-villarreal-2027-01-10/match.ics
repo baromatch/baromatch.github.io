@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxyukg6g000h128bo94evxlm@baromatch.fr
+DTSTAMP:20261227T194209Z
+SEQUENCE:0
+DTSTART:20270110T173000Z
+DTEND:20270110T193000Z
+SUMMARY:Athletic Bilbao – Villarreal
+DESCRIPTION:LaLiga · Athletic Club – Villarreal CF\nCoup d’envoi diman
+ che 10 janvier à 18:30\, heure de Paris.\nLa page du match : https://bar
+ omatch.fr/matchs/athletic-club-villarreal-2027-01-10/
+URL:https://baromatch.fr/matchs/athletic-club-villarreal-2027-01-10/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

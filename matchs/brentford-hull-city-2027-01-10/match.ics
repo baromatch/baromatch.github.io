@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxyukgca002z128bmwt8srhr@baromatch.fr
+DTSTAMP:20261227T194209Z
+SEQUENCE:0
+DTSTART:20270110T143000Z
+DTEND:20270110T163000Z
+SUMMARY:Brentford – Hull City
+DESCRIPTION:Coupe d’Angleterre · Brentford FC – Hull City AFC\nCoup d
+ ’envoi dimanche 10 janvier à 15:30\, heure de Paris.\nLa page du match
+  : https://baromatch.fr/matchs/brentford-hull-city-2027-01-10/
+URL:https://baromatch.fr/matchs/brentford-hull-city-2027-01-10/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

@@ -25,13 +25,15 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:cmxyukgc8002x128buzn96cgz@baromatch.fr
-DTSTAMP:20261222T164239Z
-SEQUENCE:0
+DTSTAMP:20261227T194209Z
+SEQUENCE:1
 DTSTART:20270110T140000Z
 DTEND:20270110T160000Z
 SUMMARY:Aviron Bayonnais – Nice
 DESCRIPTION:Coupe de France · Aviron Bayonnais FC – OGC Nice\nCoup d’e
- nvoi dimanche 10 janvier à 15:00\, heure de Paris.
+ nvoi dimanche 10 janvier à 15:00\, heure de Paris.\nLa page du match : h
+ ttps://baromatch.fr/matchs/aviron-bayonnais-nice-2027-01-10/
+URL:https://baromatch.fr/matchs/aviron-bayonnais-nice-2027-01-10/
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT

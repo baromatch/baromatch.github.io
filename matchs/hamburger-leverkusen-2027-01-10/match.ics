@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxqw6g0d000a5q2tgajkoc8q@baromatch.fr
+DTSTAMP:20261227T194209Z
+SEQUENCE:0
+DTSTART:20270110T163000Z
+DTEND:20270110T183000Z
+SUMMARY:Hambourg – Leverkusen
+DESCRIPTION:Bundesliga · Hamburger SV – Bayer 04 Leverkusen\nCoup d’en
+ voi dimanche 10 janvier à 17:30\, heure de Paris.\nLa page du match : ht
+ tps://baromatch.fr/matchs/hamburger-leverkusen-2027-01-10/
+URL:https://baromatch.fr/matchs/hamburger-leverkusen-2027-01-10/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

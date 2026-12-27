@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1u2008kqxcbekigsfgm@baromatch.fr
+DTSTAMP:20261227T194209Z
+SEQUENCE:0
+DTSTART:20270110T140000Z
+DTEND:20270110T160000Z
+SUMMARY:Parme – Venise
+DESCRIPTION:Serie A · Parma Calcio 1913 – Venezia FC\nCoup d’envoi dim
+ anche 10 janvier à 15:00\, heure de Paris.\nLa page du match : https://b
+ aromatch.fr/matchs/parma-calcio-1913-venezia-2027-01-10/
+URL:https://baromatch.fr/matchs/parma-calcio-1913-venezia-2027-01-10/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

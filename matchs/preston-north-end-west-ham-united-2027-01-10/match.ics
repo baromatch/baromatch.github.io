@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxyukgie004x128berp1iqjf@baromatch.fr
+DTSTAMP:20261227T194209Z
+SEQUENCE:0
+DTSTART:20270110T143000Z
+DTEND:20270110T163000Z
+SUMMARY:Preston North End – West Ham United
+DESCRIPTION:Coupe d’Angleterre · Preston North End FC – West Ham Unite
+ d FC\nCoup d’envoi dimanche 10 janvier à 15:30\, heure de Paris.\nLa pa
+ ge du match : https://baromatch.fr/matchs/preston-north-end-west-ham-unit
+ ed-2027-01-10/
+URL:https://baromatch.fr/matchs/preston-north-end-west-ham-united-2027-01-1
+ 0/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

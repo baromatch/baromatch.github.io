@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1u5008oqxcby9hjcy8q@baromatch.fr
+DTSTAMP:20261227T194209Z
+SEQUENCE:0
+DTSTART:20270110T170000Z
+DTEND:20270110T190000Z
+SUMMARY:Torino – Atalanta
+DESCRIPTION:Serie A · Torino FC – Atalanta BC\nCoup d’envoi dimanche 1
+ 0 janvier à 18:00\, heure de Paris.\nLa page du match : https://baromatc
+ h.fr/matchs/torino-atalanta-2027-01-10/
+URL:https://baromatch.fr/matchs/torino-atalanta-2027-01-10/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

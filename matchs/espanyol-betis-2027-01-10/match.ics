@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxyukg68000d128bjto400g2@baromatch.fr
+DTSTAMP:20261227T194209Z
+SEQUENCE:0
+DTSTART:20270110T151500Z
+DTEND:20270110T171500Z
+SUMMARY:Espanyol – Betis
+DESCRIPTION:LaLiga · RCD Espanyol de Barcelona – Real Betis Balompié\nC
+ oup d’envoi dimanche 10 janvier à 16:15\, heure de Paris.\nLa page du m
+ atch : https://baromatch.fr/matchs/espanyol-betis-2027-01-10/
+URL:https://baromatch.fr/matchs/espanyol-betis-2027-01-10/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

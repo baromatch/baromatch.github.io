@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxyukgi8004t128bvpziu7i5@baromatch.fr
+DTSTAMP:20261227T194209Z
+SEQUENCE:1
+DTSTART:20270110T140000Z
+DTEND:20270110T160000Z
+SUMMARY:Les Ulis – Lorient
+DESCRIPTION:Coupe de France · CO Les Ulis – FC Lorient\nCoup d’envoi d
+ imanche 10 janvier à 15:00\, heure de Paris.\nLa page du match : https:/
+ /baromatch.fr/matchs/les-ulis-lorient-2027-01-10/
+URL:https://baromatch.fr/matchs/les-ulis-lorient-2027-01-10/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

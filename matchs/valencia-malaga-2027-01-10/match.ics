@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxyukg6d000f128b6uhk86y3@baromatch.fr
+DTSTAMP:20261227T194209Z
+SEQUENCE:0
+DTSTART:20270110T151500Z
+DTEND:20270110T171500Z
+SUMMARY:Valencia – Málaga
+DESCRIPTION:LaLiga · Valencia CF – Málaga CF\nCoup d’envoi dimanche 1
+ 0 janvier à 16:15\, heure de Paris.\nLa page du match : https://baromatc
+ h.fr/matchs/valencia-malaga-2027-01-10/
+URL:https://baromatch.fr/matchs/valencia-malaga-2027-01-10/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxyukgih004z128b0bqrra7n@baromatch.fr
+DTSTAMP:20261227T204346Z
+SEQUENCE:1
+DTSTART:20270110T201000Z
+DTEND:20270110T221000Z
+SUMMARY:Thaon – OM
+DESCRIPTION:Coupe de France · ES Thaon – Olympique de Marseille\nCoup d
+ ’envoi dimanche 10 janvier à 21:10\, heure de Paris.\nLa page du match
+  : https://baromatch.fr/matchs/thaon-om-2027-01-10/
+URL:https://baromatch.fr/matchs/thaon-om-2027-01-10/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

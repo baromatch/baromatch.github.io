@@ -141,8 +141,8 @@
   "/agenda/om.ics": {
    "type": "calendrier",
    "cle": "om",
-   "empreinte": "f-u-Tml35Uk10POKY_PaOQ",
-   "change": "2026-12-22",
+   "empreinte": "ifljOvq9fnmftXGqw_woEg",
+   "change": "2026-12-27",
    "indexable": false,
    "memoire": {
     "court": "OM",
@@ -954,15 +954,6 @@
    "indexable": false,
    "bars": []
   },
-  "/en/matches/nottingham-forest-chelsea-2026-11-27/": {
-   "type": "match-en",
-   "cle": "nottingham-forest-chelsea-2026-11-27",
-   "date": "2026-11-27T20:00:00.000Z",
-   "empreinte": "J46mCPb00WJ0uUV9R8NWQg",
-   "change": "2026-12-27",
-   "indexable": false,
-   "bars": []
-  },
   "/en/matches/nottingham-forest-everton-2026-12-19/": {
    "type": "match-en",
    "cle": "nottingham-forest-everton-2026-12-19",
@@ -1163,7 +1154,7 @@
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "pgMzmiCPyAfmkghQwNt0BQ",
+   "empreinte": "OBB-FM_o6n4atE-4uB5soA",
    "change": "2026-12-27",
    "indexable": true,
    "bars": []
@@ -2759,7 +2750,7 @@
    "type": "match",
    "cle": "bologna-1909-juventus-2027-01-03",
    "date": "2027-01-03T19:45:00.000Z",
-   "empreinte": "jWlnnZEoZmZ3AguVkjHO_Q",
+   "empreinte": "rERdMASHGih_1I88XT6fjg",
    "change": "2026-12-27",
    "indexable": false,
    "bars": [],
@@ -3137,7 +3128,7 @@
    "type": "match",
    "cle": "brest-om-2027-01-02",
    "date": "2027-01-02T16:00:00.000Z",
-   "empreinte": "OEAiOFiCucUD_KWkqek7wQ",
+   "empreinte": "-ScvxHJnkmOjk1hcBnbgNw",
    "change": "2026-12-27",
    "indexable": false,
    "bars": [],
@@ -3184,36 +3175,6 @@
    "change": "2026-12-19",
    "indexable": false,
    "sansBar": true
-  },
-  "/matchs/brest-paris-fc-2026-11-27/": {
-   "type": "match",
-   "cle": "brest-paris-fc-2026-11-27",
-   "date": "2026-11-27T19:45:00.000Z",
-   "empreinte": "wb8wDQStWrkXrowmVqSkrA",
-   "change": "2026-12-27",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "brest-paris-fc-2026-11-27",
-    "ids": [
-     "cmvxran8z0018z71ow6tfwegc"
-    ],
-    "debut": "2026-11-27T19:45:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Ligue 1",
-    "domicile": {
-     "cle": "brest",
-     "court": "Brest",
-     "nom": "Stade Brestois 29",
-     "slug": "stade-brestois-29"
-    },
-    "exterieur": {
-     "cle": "paris-fc",
-     "court": "Paris FC",
-     "nom": "Paris FC",
-     "slug": "paris-fc"
-    }
-   }
   },
   "/matchs/brest-rennes-2027-01-09/": {
    "type": "match",
@@ -4120,8 +4081,8 @@
   "/matchs/club/barca/": {
    "type": "club",
    "cle": "barca",
-   "empreinte": "XvtRYzYANiWBKo5QC57nSw",
-   "change": "2026-12-25",
+   "empreinte": "XW-IsAZbd_KyE3KnjfzCGg",
+   "change": "2026-12-27",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4652,8 +4613,8 @@
   "/matchs/club/inter/": {
    "type": "club",
    "cle": "inter",
-   "empreinte": "7D9myzCAoG2vXW1HXU36IA",
-   "change": "2026-12-23",
+   "empreinte": "3NyVoMpAa4eMh90IW3C8TA",
+   "change": "2026-12-27",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4694,8 +4655,8 @@
   "/matchs/club/juventus/": {
    "type": "club",
    "cle": "juventus",
-   "empreinte": "70JsuTTKkLPC4JlFJwtSjA",
-   "change": "2026-12-23",
+   "empreinte": "dvd-ya2IOAVZ54cU5Fp1UQ",
+   "change": "2026-12-27",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -5093,8 +5054,8 @@
   "/matchs/club/om/": {
    "type": "club",
    "cle": "om",
-   "empreinte": "0gHb7H5qsUTkczCKtyHXWg",
-   "change": "2026-12-23",
+   "empreinte": "tpcHWgsUPEMLDqoCkhV6_A",
+   "change": "2026-12-27",
    "indexable": true,
    "bars": [],
    "memoire": {
@@ -5128,8 +5089,8 @@
   "/matchs/club/osasuna/": {
    "type": "club",
    "cle": "osasuna",
-   "empreinte": "Ijc5Zlf4w9bdDMQVOQHCPA",
-   "change": "2026-12-23",
+   "empreinte": "WNNblZg3FbGSZdNYefa3hw",
+   "change": "2026-12-27",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -5789,7 +5750,7 @@
   "/matchs/competition/liga/": {
    "type": "competition",
    "cle": "liga",
-   "empreinte": "MRVIGSSNny5ExwQsYw3pOg",
+   "empreinte": "5ZFw7reowYM3YeT6iZi4cQ",
    "change": "2026-12-27",
    "indexable": true,
    "bars": []
@@ -5872,7 +5833,7 @@
   "/matchs/competition/serie-a/": {
    "type": "competition",
    "cle": "serie-a",
-   "empreinte": "U5N2jrvNlq8Y5fn-gMjPgw",
+   "empreinte": "rk_fLb9Ns6GtTnF6Hn4O4Q",
    "change": "2026-12-27",
    "indexable": true,
    "bars": []
@@ -6803,7 +6764,7 @@
    "type": "match",
    "cle": "espanyol-barca-2027-01-02",
    "date": "2027-01-02T20:00:00.000Z",
-   "empreinte": "1RypuywfkQt9o5LBpQx3-A",
+   "empreinte": "B5zs71xAqhC5dEHDDugPQA",
    "change": "2026-12-27",
    "indexable": false,
    "bars": [],
@@ -8211,6 +8172,50 @@
     }
    }
   },
+  "/matchs/inter-juventus-2027-01-10/": {
+   "type": "match",
+   "cle": "inter-juventus-2027-01-10",
+   "date": "2027-01-10T19:45:00.000Z",
+   "empreinte": "g__CLcB0PhC8pXEwF2GC9w",
+   "change": "2026-12-27",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "inter-juventus-2027-01-10",
+    "ids": [
+     "cmxeoy1u6008qqxcbg3oj34cp"
+    ],
+    "debut": "2027-01-10T19:45:00.000Z",
+    "heureConfirmee": true,
+    "competition": "Serie A",
+    "domicile": {
+     "cle": "inter",
+     "court": "Inter",
+     "nom": "FC Internazionale Milano",
+     "slug": "fc-internazionale-milano"
+    },
+    "exterieur": {
+     "cle": "juventus",
+     "court": "Juventus",
+     "nom": "Juventus FC",
+     "slug": "juventus-fc"
+    }
+   }
+  },
+  "/matchs/inter-juventus-2027-01-10/match.ics": {
+   "type": "evenement",
+   "cle": "inter-juventus-2027-01-10",
+   "empreinte": "xUC8vCfbeYaDFUVS0DTTiw",
+   "change": "2026-12-27",
+   "indexable": false
+  },
+  "/matchs/inter-juventus-2027-01-10/partage.jpg": {
+   "type": "partage",
+   "cle": "inter-juventus-2027-01-10",
+   "empreinte": "UZ2qMSLZ3mf0xbyZZRlHQg",
+   "change": "2026-12-27",
+   "indexable": false
+  },
   "/matchs/inter-lazio-2026-12-22/": {
    "type": "match",
    "cle": "inter-lazio-2026-12-22",
@@ -8253,7 +8258,7 @@
    "type": "match",
    "cle": "inter-sassuolo-calcio-2027-01-03",
    "date": "2027-01-03T11:30:00.000Z",
-   "empreinte": "skxoZ7FRu7OYLtTtTNu5WQ",
+   "empreinte": "OhrQ7J6VuiklGMitCkSQow",
    "change": "2026-12-27",
    "indexable": false,
    "bars": [],
@@ -8603,7 +8608,7 @@
    "type": "match",
    "cle": "juventus-torino-2027-01-06",
    "date": "2027-01-06T11:30:00.000Z",
-   "empreinte": "ck-D93nlg7M7hH2cOHnCGg",
+   "empreinte": "vcsqVMJnbANsneanFNQi-w",
    "change": "2026-12-27",
    "indexable": false,
    "bars": [],
@@ -8767,7 +8772,7 @@
    "type": "match",
    "cle": "lazio-inter-2027-01-06",
    "date": "2027-01-06T19:45:00.000Z",
-   "empreinte": "P1rCb21tDCt8eCODjrYJlw",
+   "empreinte": "VaW_C4CSn2TAyKfqWqlgbg",
    "change": "2026-12-27",
    "indexable": false,
    "bars": [],
@@ -9510,36 +9515,6 @@
      "court": "Deportivo Alavés",
      "nom": "Deportivo Alavés",
      "slug": "deportivo-alaves"
-    }
-   }
-  },
-  "/matchs/levante-real-racing-club-de-santander-2026-11-27/": {
-   "type": "match",
-   "cle": "levante-real-racing-club-de-santander-2026-11-27",
-   "date": "2026-11-27T20:00:00.000Z",
-   "empreinte": "zsS1rnLy0hcaLpf4O23QQw",
-   "change": "2026-12-27",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "levante-real-racing-club-de-santander-2026-11-27",
-    "ids": [
-     "cmwt6dov40019rcssvayjktii"
-    ],
-    "debut": "2026-11-27T20:00:00.000Z",
-    "heureConfirmee": true,
-    "competition": "LaLiga",
-    "domicile": {
-     "cle": "levante",
-     "court": "Levante",
-     "nom": "Levante UD",
-     "slug": "levante-ud"
-    },
-    "exterieur": {
-     "cle": "real-racing-club-de-santander",
-     "court": "Racing Santander",
-     "nom": "Real Racing Club de Santander",
-     "slug": "real-racing-club-de-santander"
     }
    }
   },
@@ -10987,36 +10962,6 @@
     }
    }
   },
-  "/matchs/nottingham-forest-chelsea-2026-11-27/": {
-   "type": "match",
-   "cle": "nottingham-forest-chelsea-2026-11-27",
-   "date": "2026-11-27T20:00:00.000Z",
-   "empreinte": "n9Mlt6MS84e71VSRdD4aTA",
-   "change": "2026-12-27",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "nottingham-forest-chelsea-2026-11-27",
-    "ids": [
-     "cmwt6doy1001jrcss8xb2eyac"
-    ],
-    "debut": "2026-11-27T20:00:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Premier League",
-    "domicile": {
-     "cle": "nottingham-forest",
-     "court": "Nottingham Forest",
-     "nom": "Nottingham Forest FC",
-     "slug": "nottingham-forest-fc"
-    },
-    "exterieur": {
-     "cle": "chelsea",
-     "court": "Chelsea",
-     "nom": "Chelsea FC",
-     "slug": "chelsea-fc"
-    }
-   }
-  },
   "/matchs/nottingham-forest-everton-2026-12-19/": {
    "type": "match",
    "cle": "nottingham-forest-everton-2026-12-19",
@@ -11396,6 +11341,50 @@
      "slug": "rc-celta-de-vigo"
     }
    }
+  },
+  "/matchs/osasuna-barca-2027-01-10/": {
+   "type": "match",
+   "cle": "osasuna-barca-2027-01-10",
+   "date": "2027-01-10T20:00:00.000Z",
+   "empreinte": "jG5zIqtORcEg5WbN6aguRg",
+   "change": "2026-12-27",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "osasuna-barca-2027-01-10",
+    "ids": [
+     "cmxyukg6k000j128bu675pm0h"
+    ],
+    "debut": "2027-01-10T20:00:00.000Z",
+    "heureConfirmee": true,
+    "competition": "LaLiga",
+    "domicile": {
+     "cle": "osasuna",
+     "court": "Osasuna",
+     "nom": "CA Osasuna",
+     "slug": "ca-osasuna"
+    },
+    "exterieur": {
+     "cle": "barca",
+     "court": "Barça",
+     "nom": "FC Barcelona",
+     "slug": "fc-barcelona"
+    }
+   }
+  },
+  "/matchs/osasuna-barca-2027-01-10/match.ics": {
+   "type": "evenement",
+   "cle": "osasuna-barca-2027-01-10",
+   "empreinte": "mcGGLcB5BjxuAaWkIIKkOA",
+   "change": "2026-12-27",
+   "indexable": false
+  },
+  "/matchs/osasuna-barca-2027-01-10/partage.jpg": {
+   "type": "partage",
+   "cle": "osasuna-barca-2027-01-10",
+   "empreinte": "GKfR5IcyRIQ1Uhu8XpboaQ",
+   "change": "2026-12-27",
+   "indexable": false
   },
   "/matchs/osasuna-villarreal-2026-12-19/": {
    "type": "match",
@@ -12396,7 +12385,7 @@
    "type": "match",
    "cle": "real-sociedad-osasuna-2027-01-02",
    "date": "2027-01-02T17:30:00.000Z",
-   "empreinte": "9k3MZlSVK33v-RUVxo37Zg",
+   "empreinte": "yJ8AKQGWm-2hcj19eY5Q-g",
    "change": "2026-12-27",
    "indexable": false,
    "bars": [],
@@ -12448,7 +12437,7 @@
    "type": "match",
    "cle": "real-sporting-de-gijon-barca-2027-01-07",
    "date": "2027-01-07T20:00:00.000Z",
-   "empreinte": "Nzj157ZbwCn00zvJb5at7g",
+   "empreinte": "GpYDplb7zvUOaebX4IJJHA",
    "change": "2026-12-27",
    "indexable": false,
    "bars": [],
@@ -13516,6 +13505,50 @@
    "change": "2026-12-25",
    "indexable": false
   },
+  "/matchs/thaon-om-2027-01-10/": {
+   "type": "match",
+   "cle": "thaon-om-2027-01-10",
+   "date": "2027-01-10T20:10:00.000Z",
+   "empreinte": "yElWZrV7D5ES597Uu7hXtg",
+   "change": "2026-12-27",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "thaon-om-2027-01-10",
+    "ids": [
+     "cmxyukgih004z128b0bqrra7n"
+    ],
+    "debut": "2027-01-10T20:10:00.000Z",
+    "heureConfirmee": true,
+    "competition": "Coupe de France",
+    "domicile": {
+     "cle": "thaon",
+     "court": "Thaon",
+     "nom": "ES Thaon",
+     "slug": "es-thaon"
+    },
+    "exterieur": {
+     "cle": "om",
+     "court": "OM",
+     "nom": "Olympique de Marseille",
+     "slug": "olympique-de-marseille"
+    }
+   }
+  },
+  "/matchs/thaon-om-2027-01-10/match.ics": {
+   "type": "evenement",
+   "cle": "thaon-om-2027-01-10",
+   "empreinte": "udb75ze4FCIUUrxhd1sTLQ",
+   "change": "2026-12-27",
+   "indexable": false
+  },
+  "/matchs/thaon-om-2027-01-10/partage.jpg": {
+   "type": "partage",
+   "cle": "thaon-om-2027-01-10",
+   "empreinte": "vlxJaZPo3Y2Ps70DJM-4KQ",
+   "change": "2026-12-27",
+   "indexable": false
+  },
   "/matchs/torino-atalanta-2027-01-10/": {
    "type": "match",
    "cle": "torino-atalanta-2027-01-10",
@@ -14126,36 +14159,6 @@
     }
    }
   },
-  "/matchs/venezia-bologna-1909-2026-11-27/": {
-   "type": "match",
-   "cle": "venezia-bologna-1909-2026-11-27",
-   "date": "2026-11-27T19:45:00.000Z",
-   "empreinte": "OlhllpPOoQu0YogfQoSepA",
-   "change": "2026-12-27",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "venezia-bologna-1909-2026-11-27",
-    "ids": [
-     "cmwt6dp3e001zrcssbl26jytb"
-    ],
-    "debut": "2026-11-27T19:45:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Serie A",
-    "domicile": {
-     "cle": "venezia",
-     "court": "Venise",
-     "nom": "Venezia FC",
-     "slug": "venezia-fc"
-    },
-    "exterieur": {
-     "cle": "bologna-1909",
-     "court": "Bologne",
-     "nom": "Bologna FC 1909",
-     "slug": "bologna-fc-1909"
-    }
-   }
-  },
   "/matchs/venezia-monza-2026-12-20/": {
    "type": "match",
    "cle": "venezia-monza-2026-12-20",
@@ -14613,7 +14616,7 @@
   "/regarder-le-match/marseille/": {
    "type": "ville",
    "cle": "marseille",
-   "empreinte": "gvM0w_BdP3MXlhEMVjeqdA",
+   "empreinte": "yZz5UadSJldLKwDxxiiBAg",
    "change": "2026-12-27",
    "indexable": false,
    "bars": [],
@@ -16681,6 +16684,28 @@
    "sequence": 0,
    "modifie": "2026-12-27T19:42:09Z"
   },
+  "cmxeoy1u6008qqxcbg3oj34cp@baromatch.fr": {
+   "ids": [
+    "cmxeoy1u6008qqxcbg3oj34cp"
+   ],
+   "slug": "inter-juventus-2027-01-10",
+   "debut": "2027-01-10T19:45:00.000Z",
+   "heureConfirmee": true,
+   "competition": "Serie A",
+   "domicile": {
+    "cle": "inter",
+    "court": "Inter",
+    "nom": "FC Internazionale Milano"
+   },
+   "exterieur": {
+    "cle": "juventus",
+    "court": "Juventus",
+    "nom": "Juventus FC"
+   },
+   "empreinte": "eZdtY6kcRdbkhHn0lOdaPg",
+   "sequence": 0,
+   "modifie": "2026-12-27T20:43:46Z"
+  },
   "cmxeoy1ui009aqxcbbzvvieor@baromatch.fr": {
    "ids": [
     "cmxeoy1ui009aqxcbbzvvieor"
@@ -17847,6 +17872,28 @@
    "sequence": 0,
    "modifie": "2026-12-27T19:42:09Z"
   },
+  "cmxyukg6k000j128bu675pm0h@baromatch.fr": {
+   "ids": [
+    "cmxyukg6k000j128bu675pm0h"
+   ],
+   "slug": "osasuna-barca-2027-01-10",
+   "debut": "2027-01-10T20:00:00.000Z",
+   "heureConfirmee": true,
+   "competition": "LaLiga",
+   "domicile": {
+    "cle": "osasuna",
+    "court": "Osasuna",
+    "nom": "CA Osasuna"
+   },
+   "exterieur": {
+    "cle": "barca",
+    "court": "Barça",
+    "nom": "FC Barcelona"
+   },
+   "empreinte": "2MXAKO56_3l0gFlNmO2krQ",
+   "sequence": 0,
+   "modifie": "2026-12-27T20:43:46Z"
+  },
   "cmxyukg7m0017128b4hkyhpef@baromatch.fr": {
    "ids": [
     "cmxyukg7m0017128b4hkyhpef"
@@ -18591,9 +18638,9 @@
     "court": "OM",
     "nom": "Olympique de Marseille"
    },
-   "empreinte": "NoA_cq8Wq7JEC_V1FhBStA",
-   "sequence": 0,
-   "modifie": "2026-12-22T16:42:39Z"
+   "empreinte": "2wh8wcLg7Secp2b2Q5QC0A",
+   "sequence": 1,
+   "modifie": "2026-12-27T20:43:46Z"
   }
  },
  "accueil": {

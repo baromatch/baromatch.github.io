@@ -44,6 +44,7 @@ test.describe('le lien d’un ami', () => {
     const { guests, ...dAvant } = TABLE_OUVERTE();
     expect(guests).toBe(true);
     const s = await jouerLeServeur(page, { invitation: dAvant });
+    await page.addInitScript(() => { window.veilles = 0; Object.defineProperty(navigator, 'wakeLock', { value: { request: async () => { window.veilles += 1; throw new Error('non'); } } }); });
     await aLHeure(page, aParis('17:30'));
     await page.goto(LIEN);
     await expect(page.locator('#tablee-titre')).toHaveText('Une place t’attend.');
@@ -51,8 +52,9 @@ test.describe('le lien d’un ami', () => {
     await expect(page.locator('#invite')).toHaveCount(0);
     await expect(page.locator('.entete .menu')).toBeVisible();
     await page.clock.runFor(120_000);
+    await page.locator('#tablee-titre').click();
     expect(s.faites()).toEqual(['GET /tablee/x']);
-    expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);
+    expect(await page.evaluate(() => [Object.keys(localStorage), window.veilles])).toEqual([[], 0]);
   });
 
   test('l’invitation : où, quand, chez qui, que c’est gratuit, et jusqu’à quand le bar attend, avant le geste ; une seule lecture', async ({ page }) => {
@@ -387,6 +389,23 @@ test.describe('la soirée avance', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     await page.locator('canvas.rond__qr').click();
     await expect.poll(large).toBeCloseTo(avant, 0);
+  });
+
+  test('l’écran ne s’éteint pas sur le code : seulement là, et plus après le oui du bar', async ({ page }) => {
+    await page.addInitScript(() => {
+      window.veilles = [];
+      Object.defineProperty(navigator, 'wakeLock', { value: { request: async () => { const v = new EventTarget(); v.release = async () => { window.veilles.push('rendue'); v.dispatchEvent(new Event('release')); }; window.veilles.push('prise'); return v; } } });
+    });
+    const s = await ouvrir(page, CHEZ_UN_AMI(), aParis('17:30'));
+    const veilles = () => page.evaluate(() => window.veilles);
+    await page.locator('.invite__titre').click();
+    expect(await veilles()).toEqual([]);
+    await page.locator('#invite-code').click();
+    await expect.poll(veilles).toEqual(['prise']);
+    s.page = ENTRE();
+    await page.clock.runFor(31_000);
+    await expect(titre(page)).toHaveText('Tu y es.');
+    await expect.poll(veilles).toEqual(['prise', 'rendue']);
   });
 
   test('le bar dit oui : le tampon tombe tout seul, à l’heure de l’arrivée, et la page l’annonce', async ({ page }) => {

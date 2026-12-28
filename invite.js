@@ -96,6 +96,7 @@ function demarrer() {
     vue.noeud.hidden = false;
     if (ecran.pseudo) Object.assign(etat.brouillon, { prenom: ecran.pseudo, age: true });
     vue.montrer({ ...etat, ecran, page: memoire.lire().page, maintenant: maintenant() }, options);
+    if (veille) veiller();
   }
 
   /** Un geste a fini : l’écran d’après, et le message s’il y en a un. */
@@ -302,9 +303,11 @@ function demarrer() {
   // ---------- À la porte ----------
 
   let veille = null;
-  /** L’écran ne s’éteint pas sur le code. Un téléphone ne l’accorde qu’après un appui ; un refus ne se dit pas. */
+  /** L’écran ne s’éteint pas sur le code, et seulement là. Un téléphone ne l’accorde qu’après un appui ; un refus ne se dit pas. */
   async function veiller() {
-    if (veille || document.hidden || vue?.noeud.querySelector(".languette--grande") === null) return;
+    const surLeCode = Boolean(vue?.noeud.querySelector(".languette--grande"));
+    if (!surLeCode) { veille?.release().catch(() => {}); return; }
+    if (veille || document.hidden) return;
     try {
       veille = await navigator.wakeLock?.request("screen");
       veille?.addEventListener("release", () => { veille = null; });

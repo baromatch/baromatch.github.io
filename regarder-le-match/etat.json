@@ -108,8 +108,8 @@
   "/agenda/monaco.ics": {
    "type": "calendrier",
    "cle": "monaco",
-   "empreinte": "3x0tIXAS3Quhlb383v7Wow",
-   "change": "2026-12-27",
+   "empreinte": "0nSH52PPQjjJnKt6-0CW8A",
+   "change": "2026-12-28",
    "indexable": false,
    "memoire": {
     "court": "Monaco",
@@ -119,8 +119,8 @@
   "/agenda/nice.ics": {
    "type": "calendrier",
    "cle": "nice",
-   "empreinte": "jaGFMv8y78gUNdyslisDCw",
-   "change": "2026-12-27",
+   "empreinte": "6o6_NoZhN84_L84cfjiRfA",
+   "change": "2026-12-28",
    "indexable": false,
    "memoire": {
     "court": "Nice",
@@ -130,8 +130,8 @@
   "/agenda/ol.ics": {
    "type": "calendrier",
    "cle": "ol",
-   "empreinte": "47thy_PChq0y3iz7P0l8iA",
-   "change": "2026-12-26",
+   "empreinte": "pWW3Bkykd6X6CFJk1iitCQ",
+   "change": "2026-12-28",
    "indexable": false,
    "memoire": {
     "court": "OL",
@@ -256,7 +256,7 @@
   "/en/champions-league/": {
    "type": "guide-en",
    "cle": "champions-league",
-   "empreinte": "CW3Q80wzSTsg-o861IJwPg",
+   "empreinte": "OiJpT5dONvE_gFjkooQTTQ",
    "change": "2026-12-28",
    "indexable": true,
    "bars": []
@@ -1127,7 +1127,7 @@
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "6D4pWslQ_DPNtV8RLLuEAQ",
+   "empreinte": "5IiiQK3RFSOasbg4UTxVqQ",
    "change": "2026-12-28",
    "indexable": true,
    "bars": []
@@ -2253,7 +2253,7 @@
    "type": "match",
    "cle": "aviron-bayonnais-angers-2026-12-18",
    "date": "2026-12-18T19:45:00.000Z",
-   "empreinte": "mYTfbY385-NTWyac0OH2EA",
+   "empreinte": "h5hrJohJqUpqqhY2XPKB-A",
    "change": "2026-12-28",
    "indexable": false,
    "bars": [],
@@ -2267,7 +2267,7 @@
     "competition": "Coupe de France",
     "domicile": {
      "cle": "aviron-bayonnais",
-     "court": "Aviron Bayonnais",
+     "court": "Bayonne",
      "nom": "Aviron Bayonnais FC",
      "slug": "aviron-bayonnais-fc"
     },
@@ -2283,7 +2283,7 @@
    "type": "match",
    "cle": "aviron-bayonnais-nice-2027-01-10",
    "date": "2027-01-10T14:00:00.000Z",
-   "empreinte": "EAr5mHvX_44ybsXmKPMdZw",
+   "empreinte": "kN5cGn017sBHMB7-VgRvwA",
    "change": "2026-12-28",
    "indexable": false,
    "bars": [],
@@ -2297,7 +2297,7 @@
     "competition": "Coupe de France",
     "domicile": {
      "cle": "aviron-bayonnais",
-     "court": "Aviron Bayonnais",
+     "court": "Bayonne",
      "nom": "Aviron Bayonnais FC",
      "slug": "aviron-bayonnais-fc"
     },
@@ -2312,15 +2312,15 @@
   "/matchs/aviron-bayonnais-nice-2027-01-10/match.ics": {
    "type": "evenement",
    "cle": "aviron-bayonnais-nice-2027-01-10",
-   "empreinte": "-xa-7jNGEAiDh5HVhOKTjQ",
-   "change": "2026-12-27",
+   "empreinte": "_kHsAB2AH6JeLaIXVKwVqQ",
+   "change": "2026-12-28",
    "indexable": false
   },
   "/matchs/aviron-bayonnais-nice-2027-01-10/partage.jpg": {
    "type": "partage",
    "cle": "aviron-bayonnais-nice-2027-01-10",
-   "empreinte": "SqyEwyUFKfm_ceuy3-ONuw",
-   "change": "2026-12-27",
+   "empreinte": "anUL7v78mIqIkREI7OQqtw",
+   "change": "2026-12-28",
    "indexable": false
   },
   "/matchs/barca-man-city-2026-12-08/": {
@@ -3033,7 +3033,7 @@
    "type": "match",
    "cle": "brest-rennes-2027-01-09",
    "date": "2027-01-09T17:00:00.000Z",
-   "empreinte": "iVcpapxru3a139s_rFFeLw",
+   "empreinte": "3lGYr9ce0ME2S2RvKgklNg",
    "change": "2026-12-28",
    "indexable": false,
    "bars": [],
@@ -3449,7 +3449,7 @@
    "type": "match",
    "cle": "castanet-om-2026-12-20",
    "date": "2026-12-20T13:45:00.000Z",
-   "empreinte": "BoWMBYAqBBl0OpNDKbn1Xw",
+   "empreinte": "XPqNEi5ncI0WWXEKykRXtA",
    "change": "2026-12-28",
    "indexable": false,
    "bars": [],
@@ -3605,7 +3605,7 @@
    "type": "match",
    "cle": "chambly-oise-monaco-2027-01-10",
    "date": "2027-01-10T14:00:00.000Z",
-   "empreinte": "NQ66-703LXtUD3-G0yMdDA",
+   "empreinte": "T1IYgPxhJ_JLpNBoj7FJdw",
    "change": "2026-12-28",
    "indexable": false,
    "bars": [],
@@ -3619,7 +3619,7 @@
     "competition": "Coupe de France",
     "domicile": {
      "cle": "chambly-oise",
-     "court": "Chambly Oise",
+     "court": "Chambly",
      "nom": "FC Chambly Oise",
      "slug": "fc-chambly-oise"
     },
@@ -3634,15 +3634,15 @@
   "/matchs/chambly-oise-monaco-2027-01-10/match.ics": {
    "type": "evenement",
    "cle": "chambly-oise-monaco-2027-01-10",
-   "empreinte": "T7aYEVi8t328JYdbKTq14w",
-   "change": "2026-12-27",
+   "empreinte": "TCLkdV9H99GyB2rLMN7C-A",
+   "change": "2026-12-28",
    "indexable": false
   },
   "/matchs/chambly-oise-monaco-2027-01-10/partage.jpg": {
    "type": "partage",
    "cle": "chambly-oise-monaco-2027-01-10",
-   "empreinte": "F2fAWMpqWsQX0hmMGXf01A",
-   "change": "2026-12-27",
+   "empreinte": "5IIQfMxLbP4Z984cC9_s4Q",
+   "change": "2026-12-28",
    "indexable": false
   },
   "/matchs/chelsea-aston-villa-2026-12-21/": {
@@ -3964,8 +3964,8 @@
   "/matchs/club/auxerre/": {
    "type": "club",
    "cle": "auxerre",
-   "empreinte": "Rp83fx71OCAD5VP-Et3u0g",
-   "change": "2026-12-26",
+   "empreinte": "4LZRx_ZepY3gvhT2YjbfsQ",
+   "change": "2026-12-28",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4090,8 +4090,8 @@
   "/matchs/club/brest/": {
    "type": "club",
    "cle": "brest",
-   "empreinte": "ZiF1GHCETVq-BhEXXAK48w",
-   "change": "2026-12-26",
+   "empreinte": "_YSMEBInRN0lREm5NuJ0Zg",
+   "change": "2026-12-28",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4664,8 +4664,8 @@
   "/matchs/club/lens/": {
    "type": "club",
    "cle": "lens",
-   "empreinte": "5RqQhbazGhBBVM1P9BMARw",
-   "change": "2026-12-26",
+   "empreinte": "Wsy-cSqHzERl6HqiucYAeQ",
+   "change": "2026-12-28",
    "indexable": true,
    "bars": [],
    "memoire": {
@@ -4713,8 +4713,8 @@
   "/matchs/club/lille/": {
    "type": "club",
    "cle": "lille",
-   "empreinte": "ZQ0qwJjFo2cvf_utLv8K0w",
-   "change": "2026-12-26",
+   "empreinte": "Gji1Ki7_N1kp6aAgc4-IYA",
+   "change": "2026-12-28",
    "indexable": true,
    "bars": [],
    "memoire": {
@@ -4762,8 +4762,8 @@
   "/matchs/club/lorient/": {
    "type": "club",
    "cle": "lorient",
-   "empreinte": "T2koVp5ow7734W_7FUsDgg",
-   "change": "2026-12-27",
+   "empreinte": "vY6i1peFwpSDJrKaT-xW3w",
+   "change": "2026-12-28",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -4832,8 +4832,8 @@
   "/matchs/club/monaco/": {
    "type": "club",
    "cle": "monaco",
-   "empreinte": "_op7GQdbtpdssPSN7VV42Q",
-   "change": "2026-12-27",
+   "empreinte": "vNp8iSBEFCJzTgLV2dvGgg",
+   "change": "2026-12-28",
    "indexable": true,
    "bars": [],
    "memoire": {
@@ -4895,8 +4895,8 @@
   "/matchs/club/nice/": {
    "type": "club",
    "cle": "nice",
-   "empreinte": "6v87qR3s3mm_VLuNWtQGUQ",
-   "change": "2026-12-27",
+   "empreinte": "E7Hf8PWnCVAJP8wICEOzHQ",
+   "change": "2026-12-28",
    "indexable": true,
    "bars": [],
    "memoire": {
@@ -4930,8 +4930,8 @@
   "/matchs/club/ol/": {
    "type": "club",
    "cle": "ol",
-   "empreinte": "f35t9Wj21Yw90nc0kHDEhg",
-   "change": "2026-12-26",
+   "empreinte": "bNdpB_Pnsbcor7ph-zHMMg",
+   "change": "2026-12-28",
    "indexable": true,
    "bars": [],
    "memoire": {
@@ -4951,8 +4951,8 @@
   "/matchs/club/om/": {
    "type": "club",
    "cle": "om",
-   "empreinte": "SK1NlsgGO57Jtewkja0q_w",
-   "change": "2026-12-27",
+   "empreinte": "ZdD76ustN7uIHwRhg3lL4Q",
+   "change": "2026-12-28",
    "indexable": true,
    "bars": [],
    "memoire": {
@@ -5056,8 +5056,8 @@
   "/matchs/club/psg/": {
    "type": "club",
    "cle": "psg",
-   "empreinte": "htnzcjl5d9_Np16fMJwj7g",
-   "change": "2026-12-26",
+   "empreinte": "mbS-8CcbaIDaAngPQbd5Gg",
+   "change": "2026-12-28",
    "indexable": true,
    "bars": [],
    "memoire": {
@@ -5133,8 +5133,8 @@
   "/matchs/club/rennes/": {
    "type": "club",
    "cle": "rennes",
-   "empreinte": "FFjr0WPJ5aisIBcPX_O_KA",
-   "change": "2026-12-26",
+   "empreinte": "q70zhYcyN2bggRM35DZCbQ",
+   "change": "2026-12-28",
    "indexable": true,
    "bars": [],
    "memoire": {
@@ -5378,8 +5378,8 @@
   "/matchs/club/troyes/": {
    "type": "club",
    "cle": "troyes",
-   "empreinte": "XLKJirnHxSEvtmLDdsr7jQ",
-   "change": "2026-12-26",
+   "empreinte": "_x1A_0TPocreZNgCe3VEIw",
+   "change": "2026-12-28",
    "indexable": false,
    "bars": [],
    "memoire": {
@@ -5635,7 +5635,10 @@
    "empreinte": "HvGmNTIBtOfpsgsD7MrXzQ",
    "change": "2026-12-28",
    "indexable": true,
-   "bars": []
+   "bars": [],
+   "memoire": {
+    "dernierMatch": "2027-01-31T18:30:00.000Z"
+   }
   },
   "/matchs/competition/bundesliga/partage.jpg": {
    "type": "partage",
@@ -5644,13 +5647,34 @@
    "change": "2026-12-23",
    "indexable": false
   },
+  "/matchs/competition/coupe-de-france/": {
+   "type": "competition",
+   "cle": "coupe-de-france",
+   "empreinte": "nakGPy3UEfKwEnj8TwYnXw",
+   "change": "2026-12-28",
+   "indexable": true,
+   "bars": [],
+   "memoire": {
+    "dernierMatch": "2027-01-10T20:10:00.000Z"
+   }
+  },
+  "/matchs/competition/coupe-de-france/partage.jpg": {
+   "type": "partage",
+   "cle": "coupe-de-france",
+   "empreinte": "KiIRj8z3GjtHQWOVzJ9SPw",
+   "change": "2026-12-28",
+   "indexable": false
+  },
   "/matchs/competition/liga/": {
    "type": "competition",
    "cle": "liga",
    "empreinte": "1SIhBfF7ACuxX_hi_KSI6A",
    "change": "2026-12-28",
    "indexable": true,
-   "bars": []
+   "bars": [],
+   "memoire": {
+    "dernierMatch": "2027-01-11T20:00:00.000Z"
+   }
   },
   "/matchs/competition/liga/partage.jpg": {
    "type": "partage",
@@ -5662,10 +5686,13 @@
   "/matchs/competition/ligue-1/": {
    "type": "competition",
    "cle": "ligue-1",
-   "empreinte": "FEC_gE2N3IPc1qNOC43VeA",
+   "empreinte": "lO4HuY2qz2fkHwx3H87T3A",
    "change": "2026-12-28",
    "indexable": true,
-   "bars": []
+   "bars": [],
+   "memoire": {
+    "dernierMatch": "2027-01-31T19:45:00.000Z"
+   }
   },
   "/matchs/competition/ligue-1/partage.jpg": {
    "type": "partage",
@@ -5680,15 +5707,21 @@
    "empreinte": "hTQN-DCaIA3qZGFPBChmcg",
    "change": "2026-12-28",
    "indexable": false,
-   "bars": []
+   "bars": [],
+   "memoire": {
+    "dernierMatch": "2026-12-17T20:00:00.000Z"
+   }
   },
   "/matchs/competition/ligue-des-champions/": {
    "type": "competition",
    "cle": "ligue-des-champions",
-   "empreinte": "LnqTOOO9tGOAErcGmltjHw",
+   "empreinte": "N2ocH9l7p0iEZFb0D0j1Bw",
    "change": "2026-12-28",
    "indexable": true,
-   "bars": []
+   "bars": [],
+   "memoire": {
+    "dernierMatch": "2027-01-27T20:00:00.000Z"
+   }
   },
   "/matchs/competition/ligue-des-champions/partage.jpg": {
    "type": "partage",
@@ -5703,7 +5736,10 @@
    "empreinte": "uHiAi5dmiqNWxahawC94Kw",
    "change": "2026-12-28",
    "indexable": true,
-   "bars": []
+   "bars": [],
+   "memoire": {
+    "dernierMatch": "2027-01-28T20:00:00.000Z"
+   }
   },
   "/matchs/competition/ligue-europa/partage.jpg": {
    "type": "partage",
@@ -5718,7 +5754,10 @@
    "empreinte": "iX1TG3oHeEbqP2GL2VYeHw",
    "change": "2026-12-28",
    "indexable": true,
-   "bars": []
+   "bars": [],
+   "memoire": {
+    "dernierMatch": "2027-01-31T16:30:00.000Z"
+   }
   },
   "/matchs/competition/premier-league/partage.jpg": {
    "type": "partage",
@@ -5733,7 +5772,10 @@
    "empreinte": "VMsnKuEDtUn4S4LmFjkviw",
    "change": "2026-12-28",
    "indexable": true,
-   "bars": []
+   "bars": [],
+   "memoire": {
+    "dernierMatch": "2027-01-25T19:45:00.000Z"
+   }
   },
   "/matchs/competition/serie-a/partage.jpg": {
    "type": "partage",
@@ -5746,7 +5788,7 @@
    "type": "match",
    "cle": "concarneau-psg-2027-01-09",
    "date": "2027-01-09T20:00:00.000Z",
-   "empreinte": "JHX8TlAjjD9tH3iokXvDfw",
+   "empreinte": "KZ76ImU9WivbfKTTw6y27Q",
    "change": "2026-12-28",
    "indexable": false,
    "bars": [],
@@ -5790,7 +5832,7 @@
    "type": "match",
    "cle": "cosne-auxerre-2026-12-19",
    "date": "2026-12-19T17:00:00.000Z",
-   "empreinte": "DYGp8yoBcLdtPzqVaS-IUg",
+   "empreinte": "U6WMZ_QnIgTuZmWhXA4ZCg",
    "change": "2026-12-28",
    "indexable": false,
    "bars": [],
@@ -8422,7 +8464,7 @@
    "type": "match",
    "cle": "la-saint-pierre-de-milizac-psg-2026-12-19",
    "date": "2026-12-19T20:00:00.000Z",
-   "empreinte": "gXRdiIfgSvlGeJeIX2HIYw",
+   "empreinte": "rN2Ml_KO-gSgrMhR38IXYQ",
    "change": "2026-12-28",
    "indexable": false,
    "bars": [],
@@ -8452,7 +8494,7 @@
    "type": "match",
    "cle": "lannion-le-mans-2026-12-19",
    "date": "2026-12-19T17:00:00.000Z",
-   "empreinte": "ydm29WW5A4OlHhvb5ppsBA",
+   "empreinte": "D1kwi9gfg-XTw07Xe9ctOg",
    "change": "2026-12-28",
    "indexable": false,
    "bars": [],
@@ -8706,7 +8748,7 @@
    "type": "match",
    "cle": "le-mans-ol-2027-01-03",
    "date": "2027-01-03T14:00:00.000Z",
-   "empreinte": "Jxg6Nc7w377yO1BARsycdg",
+   "empreinte": "pQByYDy_QHmYzFKB58KF6A",
    "change": "2026-12-28",
    "indexable": false,
    "bars": [],
@@ -9062,7 +9104,7 @@
    "type": "match",
    "cle": "lens-auxerre-2027-01-09",
    "date": "2027-01-09T17:00:00.000Z",
-   "empreinte": "_Gml8YmNkWUKFEDNOujoCw",
+   "empreinte": "R53PM1ZTD-cX-yAUIgPYUQ",
    "change": "2026-12-28",
    "indexable": false,
    "bars": [],
@@ -9188,7 +9230,7 @@
    "type": "match",
    "cle": "les-ulis-lorient-2027-01-10",
    "date": "2027-01-10T14:00:00.000Z",
-   "empreinte": "dT8VG2wgr-vZkdAhhopJSg",
+   "empreinte": "-aOGxHw9cy6Bf9CooRVDlA",
    "change": "2026-12-28",
    "indexable": false,
    "bars": [],
@@ -9396,7 +9438,7 @@
    "type": "match",
    "cle": "lille-troyes-2027-01-09",
    "date": "2027-01-09T17:00:00.000Z",
-   "empreinte": "9n7qNrJ7GYgtv21HtU9ZQw",
+   "empreinte": "4MePZvmj5rGukejliSHmgA",
    "change": "2026-12-28",
    "indexable": false,
    "bars": [],
@@ -10096,7 +10138,7 @@
    "type": "match",
    "cle": "marseille-endoume-ol-2027-01-08",
    "date": "2027-01-08T20:00:00.000Z",
-   "empreinte": "Dv7gf_UK-oBkD_OHethfaw",
+   "empreinte": "pJLwQ3SbW8kOvpYtfQpQRQ",
    "change": "2026-12-28",
    "indexable": false,
    "bars": [],
@@ -10110,7 +10152,7 @@
     "competition": "Coupe de France",
     "domicile": {
      "cle": "marseille-endoume",
-     "court": "Marseille Endoume",
+     "court": "Endoume",
      "nom": "US Marseille Endoume",
      "slug": "us-marseille-endoume"
     },
@@ -10125,15 +10167,15 @@
   "/matchs/marseille-endoume-ol-2027-01-08/match.ics": {
    "type": "evenement",
    "cle": "marseille-endoume-ol-2027-01-08",
-   "empreinte": "KO3xL-pHrkOKcBZ74Hh7Dg",
-   "change": "2026-12-26",
+   "empreinte": "1c2ysvmiY3t2JL_PuWCqWg",
+   "change": "2026-12-28",
    "indexable": false
   },
   "/matchs/marseille-endoume-ol-2027-01-08/partage.jpg": {
    "type": "partage",
    "cle": "marseille-endoume-ol-2027-01-08",
-   "empreinte": "lfj64-En3kTBDNn4B2KZ0g",
-   "change": "2026-12-26",
+   "empreinte": "_neiN5Tdt-SMp1ykcn846Q",
+   "change": "2026-12-28",
    "indexable": false
   },
   "/matchs/milan-como-1907-2026-12-19/": {
@@ -10244,7 +10286,7 @@
    "type": "match",
    "cle": "monaco-nice-2027-01-02",
    "date": "2027-01-02T20:00:00.000Z",
-   "empreinte": "KCX9OrHiGnTLHT2gcFtIaA",
+   "empreinte": "QJEicjKUz6cMumAW00UJkQ",
    "change": "2026-12-28",
    "indexable": false,
    "bars": [],
@@ -10616,7 +10658,7 @@
    "type": "match",
    "cle": "nice-toulouse-2026-12-18",
    "date": "2026-12-18T17:00:00.000Z",
-   "empreinte": "VBS43uT4DtTwKvJdB8kwFg",
+   "empreinte": "pfE0J5g7hLpqi2uSL6iEWQ",
    "change": "2026-12-28",
    "indexable": false,
    "bars": [],
@@ -10876,7 +10918,7 @@
    "type": "match",
    "cle": "oberlauterbach-eberbach-strasbourg-2026-12-18",
    "date": "2026-12-18T19:45:00.000Z",
-   "empreinte": "mUZV8W_054Kr7Sw2-3G3gQ",
+   "empreinte": "CKusQ40P6yYRxwgXRbxe6Q",
    "change": "2026-12-28",
    "indexable": false,
    "bars": [],
@@ -10936,7 +10978,7 @@
    "type": "match",
    "cle": "ol-nancy-lorraine-2026-12-20",
    "date": "2026-12-20T13:45:00.000Z",
-   "empreinte": "IrxKxOC5wnIHVVcw4_t-6w",
+   "empreinte": "xyHKKnciUjePyTj9sj9fhw",
    "change": "2026-12-28",
    "indexable": false,
    "bars": [],
@@ -11256,7 +11298,7 @@
    "type": "match",
    "cle": "paris-fc-sochaux-montbeliard-2026-12-20",
    "date": "2026-12-20T13:45:00.000Z",
-   "empreinte": "IymdIoEsBIP5usNxzcNQ8g",
+   "empreinte": "Zy0CqprPhEt1IXgrF7yHPw",
    "change": "2026-12-28",
    "indexable": false,
    "bars": [],
@@ -11449,7 +11491,7 @@
    "type": "match",
    "cle": "pontarlier-saint-etienne-2026-12-18",
    "date": "2026-12-18T20:00:00.000Z",
-   "empreinte": "PS0EJnHSW6-ndboaW_Gxfg",
+   "empreinte": "sRw1qt5QXLUxo6dPgoPqlw",
    "change": "2026-12-28",
    "indexable": false,
    "bars": [],
@@ -11627,7 +11669,7 @@
    "type": "match",
    "cle": "racing-besancon-saint-etienne-2027-01-09",
    "date": "2027-01-09T17:00:00.000Z",
-   "empreinte": "LUzXf9Fv3uZeb2SWjZ4-dw",
+   "empreinte": "3DLzZFA5kXq0Z3CzDTP0Dg",
    "change": "2026-12-28",
    "indexable": false,
    "bars": [],
@@ -11641,7 +11683,7 @@
     "competition": "Coupe de France",
     "domicile": {
      "cle": "racing-besancon",
-     "court": "Racing Besançon",
+     "court": "Besançon",
      "nom": "Racing Besançon",
      "slug": "racing-besancon"
     },
@@ -11656,22 +11698,22 @@
   "/matchs/racing-besancon-saint-etienne-2027-01-09/match.ics": {
    "type": "evenement",
    "cle": "racing-besancon-saint-etienne-2027-01-09",
-   "empreinte": "WUEUfXXxoZ1j-Wua0AwsUQ",
-   "change": "2026-12-26",
+   "empreinte": "TV_cjoUSPmHel-gkULfpkw",
+   "change": "2026-12-28",
    "indexable": false
   },
   "/matchs/racing-besancon-saint-etienne-2027-01-09/partage.jpg": {
    "type": "partage",
    "cle": "racing-besancon-saint-etienne-2027-01-09",
-   "empreinte": "VDAVOq8kWiBKJykNpUTkdA",
-   "change": "2026-12-26",
+   "empreinte": "lch1PZ-jHYPCwdm3SEXhmg",
+   "change": "2026-12-28",
    "indexable": false
   },
   "/matchs/racing-club-de-france-le-havre-2026-12-19/": {
    "type": "match",
    "cle": "racing-club-de-france-le-havre-2026-12-19",
    "date": "2026-12-19T17:00:00.000Z",
-   "empreinte": "iYxFcO5Pw0dNbOARSzbSsA",
+   "empreinte": "A-xPQZj8F6--bK-Kfv99dg",
    "change": "2026-12-28",
    "indexable": false,
    "bars": [],
@@ -12161,7 +12203,7 @@
    "type": "match",
    "cle": "reipertswiller-lens-2026-12-20",
    "date": "2026-12-20T20:00:00.000Z",
-   "empreinte": "96ypG4K8cgcZJgqiDKsxuQ",
+   "empreinte": "GCotVHWXcpkFT7FYB49RPw",
    "change": "2026-12-28",
    "indexable": false,
    "bars": [],
@@ -12251,7 +12293,7 @@
    "type": "match",
    "cle": "riviera-monaco-2026-12-20",
    "date": "2026-12-20T16:30:00.000Z",
-   "empreinte": "eRB_z3SWu-Z7kTWvUU_O0w",
+   "empreinte": "eISDXMCBZcojhY-2UjA-NA",
    "change": "2026-12-28",
    "indexable": false,
    "bars": [],
@@ -12467,7 +12509,7 @@
    "type": "match",
    "cle": "sable-rennes-2026-12-20",
    "date": "2026-12-20T13:45:00.000Z",
-   "empreinte": "qehfiBSQUKEE3YNi4hdzIw",
+   "empreinte": "GgkluSVDy13MGy2wX7A6RA",
    "change": "2026-12-28",
    "indexable": false,
    "bars": [],
@@ -12497,7 +12539,7 @@
    "type": "match",
    "cle": "saint-paul-en-jarez-troyes-2026-12-19",
    "date": "2026-12-19T17:00:00.000Z",
-   "empreinte": "mbsnDPt7SVjYqhtWxjqi0Q",
+   "empreinte": "WIN8RtnDN_1gJ0kKpqGiIw",
    "change": "2026-12-28",
    "indexable": false,
    "bars": [],
@@ -12751,7 +12793,7 @@
    "type": "match",
    "cle": "stade-bordelais-lorient-2026-12-18",
    "date": "2026-12-18T19:45:00.000Z",
-   "empreinte": "eVZZTWPKxz4lR8T3bA-Jrg",
+   "empreinte": "QCKdvkaZ1-b72L8IzNN2Rg",
    "change": "2026-12-28",
    "indexable": false,
    "bars": [],
@@ -13159,7 +13201,7 @@
    "type": "match",
    "cle": "thaon-om-2027-01-10",
    "date": "2027-01-10T20:10:00.000Z",
-   "empreinte": "JETYDOgclbjoY0YhvX9JRA",
+   "empreinte": "OOVYURrlOfsC4Y9uk0UxxA",
    "change": "2026-12-28",
    "indexable": false,
    "bars": [],
@@ -13783,7 +13825,7 @@
    "type": "match",
    "cle": "valenciennes-lille-2026-12-20",
    "date": "2026-12-20T13:45:00.000Z",
-   "empreinte": "DaEn7NfsRQaJ1RQmNIRQYw",
+   "empreinte": "x_TsKkPe3C_mjVY_COteVw",
    "change": "2026-12-28",
    "indexable": false,
    "bars": [],
@@ -13887,7 +13929,7 @@
    "type": "match",
    "cle": "versailles-78-nantes-2026-12-18",
    "date": "2026-12-18T19:45:00.000Z",
-   "empreinte": "2AZ3mWCZtCBtQJz59nFFGA",
+   "empreinte": "u_lLlbPXOynoFxyeCcFYBg",
    "change": "2026-12-28",
    "indexable": false,
    "bars": [],
@@ -14059,7 +14101,7 @@
    "type": "match",
    "cle": "voltigeurs-de-chateaubriant-brest-2026-12-19",
    "date": "2026-12-19T17:00:00.000Z",
-   "empreinte": "id5XOYpyCgqc223CHXMwrw",
+   "empreinte": "ayepo2_6aZRdhd786PrMpw",
    "change": "2026-12-28",
    "indexable": false,
    "bars": [],
@@ -14240,7 +14282,7 @@
   "/regarder-le-match/lyon/": {
    "type": "ville",
    "cle": "lyon",
-   "empreinte": "kNEn85zSeeqQMpx2oLR3nQ",
+   "empreinte": "XokKgnS46_dCt7BieFTA9Q",
    "change": "2026-12-28",
    "indexable": false,
    "bars": [],
@@ -17818,7 +17860,7 @@
    "competition": "Coupe de France",
    "domicile": {
     "cle": "aviron-bayonnais",
-    "court": "Aviron Bayonnais",
+    "court": "Bayonne",
     "nom": "Aviron Bayonnais FC"
    },
    "exterieur": {
@@ -17826,9 +17868,9 @@
     "court": "Nice",
     "nom": "OGC Nice"
    },
-   "empreinte": "KNayftedJ48GaA7G5TpcQA",
-   "sequence": 1,
-   "modifie": "2026-12-27T19:42:09Z"
+   "empreinte": "ytWiBpeBAWUg_QrQX8nPhQ",
+   "sequence": 2,
+   "modifie": "2026-12-28T19:04:21Z"
   },
   "cmxyukgca002z128bmwt8srhr@baromatch.fr": {
    "ids": [
@@ -18060,7 +18102,7 @@
    "competition": "Coupe de France",
    "domicile": {
     "cle": "marseille-endoume",
-    "court": "Marseille Endoume",
+    "court": "Endoume",
     "nom": "US Marseille Endoume"
    },
    "exterieur": {
@@ -18068,9 +18110,9 @@
     "court": "OL",
     "nom": "Olympique Lyonnais"
    },
-   "empreinte": "fDue2tC_aFFbYXNspKCdGg",
-   "sequence": 1,
-   "modifie": "2026-12-26T01:07:39Z"
+   "empreinte": "4Hff6cmBlABDcAa4c8j2mQ",
+   "sequence": 2,
+   "modifie": "2026-12-28T19:04:21Z"
   },
   "cmxyukghq004f128bg36phimk@baromatch.fr": {
    "ids": [
@@ -18104,7 +18146,7 @@
    "competition": "Coupe de France",
    "domicile": {
     "cle": "racing-besancon",
-    "court": "Racing Besançon",
+    "court": "Besançon",
     "nom": "Racing Besançon"
    },
    "exterieur": {
@@ -18112,9 +18154,9 @@
     "court": "Saint-Étienne",
     "nom": "AS Saint-Étienne"
    },
-   "empreinte": "9U9RCjFwx9wWi86xRBoLBQ",
-   "sequence": 0,
-   "modifie": "2026-12-26T17:39:09Z"
+   "empreinte": "t8ob5SFxfK650v9rxsnL1w",
+   "sequence": 1,
+   "modifie": "2026-12-28T19:04:21Z"
   },
   "cmxyukghu004j128btvgro1mb@baromatch.fr": {
    "ids": [
@@ -18258,7 +18300,7 @@
    "competition": "Coupe de France",
    "domicile": {
     "cle": "chambly-oise",
-    "court": "Chambly Oise",
+    "court": "Chambly",
     "nom": "FC Chambly Oise"
    },
    "exterieur": {
@@ -18266,9 +18308,9 @@
     "court": "Monaco",
     "nom": "AS Monaco"
    },
-   "empreinte": "RkuD74qQPex6uRnnz7MpcA",
-   "sequence": 1,
-   "modifie": "2026-12-27T19:42:09Z"
+   "empreinte": "PfdwQeO4FSU2EY5WWWTHOA",
+   "sequence": 2,
+   "modifie": "2026-12-28T19:04:21Z"
   },
   "cmxyukgie004x128berp1iqjf@baromatch.fr": {
    "ids": [

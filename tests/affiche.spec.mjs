@@ -667,7 +667,8 @@ test.describe('dans le navigateur', () => {
 
   // L’impression, émulée à la largeur imprimable du papier (A4 : 210 mm moins deux marges de 12 ; A3 : 297 mm moins
   // deux marges, et tout 1,414 fois plus grand) : chaque paire à côté de son nom, sur la même ligne, le nom d’un seul
-  // tenant ; la paire d’une ligne à 8 mm de haut en A4, celle du prochain match d’un bar à 15 mm, au-dessus de son nom.
+  // tenant ; la paire d’une ligne à 8 mm de haut en A4 quand les noms sont à 20 points, plus petite avec eux (29 décembre 2026), celle du
+  // prochain match d’un bar à 15 mm, au-dessus de son nom.
   // Le texte agrandi à 200 % n’y change rien : la mise en page de l’écran n’entre pas dans l’impression.
   test('à l’impression, en A4 et en A3, texte à 100 et à 200 % : chaque paire en haut, à côté de son nom, à l’échelle du papier ; l’heure et la compétition sur la ligne de base du nom', async ({ page: onglet }) => {
     const MM = 96 / 25.4;
@@ -682,10 +683,12 @@ test.describe('dans le navigateur', () => {
           await onglet.emulateMedia({ media: 'print' });
           const cas = `${chemin}, ${format}, texte à ${pourcent} %`;
           const matchs = await lireLesMatchs(onglet);
+          const points = await onglet.evaluate(() => Number.parseFloat(document.querySelector('.affiche').style.getPropertyValue('--nom')) || 20);
+          expect(points, cas).toBeGreaterThanOrEqual(12);
           expect(matchs.filter((m) => !m.prochain).length, cas).toBeGreaterThan(chemin === OUVERTE ? 10 : 0);
           const ecarts = [];
           for (const m of matchs) {
-            const attendue = (m.prochain ? 15 : 8) * MM * echelle;
+            const attendue = (m.prochain ? 15 : (8 * points) / 20) * MM * echelle;
             for (const d of m.dessins) if (Math.abs(d.hauteur - attendue) > 0.5) ecarts.push(`${m.nom} : un insigne de ${d.hauteur.toFixed(1)} px de haut au lieu de ${attendue.toFixed(1)}`);
             if (m.prochain) {
               if (m.paire.bas > m.texte.milieu) ecarts.push(`${m.nom} : la paire n’est pas au-dessus du nom`);

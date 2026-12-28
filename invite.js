@@ -1,0 +1,363 @@
+/* Baromatch — garder sa place sans compte, depuis le lien d’un ami : https://baromatch.fr/t/‹code›
+   404.html ne charge ce fichier que sur /t/. tablee.js lit l’invitation, une seule fois, et la lui passe (« baromatch:lien ») ; tant
+   que le serveur ne dit pas « guests: true », et que ce navigateur ne suit aucune place, ce fichier ne montre rien, ne demande rien et
+   ne garde rien : la page reste celle de tablee.js.
+   Sinon il tient la soirée : ce que le navigateur retient (invite-memoire.mjs), ce que le serveur répond (invite-serveur.mjs), l’écran
+   que ça fait (invite-etats.mjs) et son dessin (invite-vue.mjs). La page se relit tant qu’on la regarde, jamais cachée. Le code du
+   lien, la clé, le prénom et les six chiffres ne vont ni dans une adresse, ni dans un titre, ni dans un partage. */
+
+import { regler } from "./invite-dom.mjs";
+import { attenteAvantRelecture, ecranDe, perimee } from "./invite-etats.mjs";
+import { CLE_DU_STOCKAGE, creerLaMemoire } from "./invite-memoire.mjs";
+import { ditDuRefus, langueDe, motsEn, heureDe } from "./invite-mots.mjs";
+import { navigateurDUneAppli } from "./invite-navigateur.mjs";
+import { couleursDuMatch } from "./invite-rond.mjs";
+import { creerLeServeur } from "./invite-serveur.mjs";
+import { creerLaVue } from "./invite-vue.mjs";
+
+/** Le même hôte que tablee.js et que connect-src dans 404.html (tests/invite-page.spec.mjs les compare). */
+const API = "https://api-production-8ce4.up.railway.app/api";
+const CODE = /^[abcdefghjkmnpqrstuvwxyz2345678]{12}$/;
+/** Une place suivie s’affiche tout de suite ; sur un lien jamais ouvert ici, on attend d’abord ce qu’il dit, pas plus longtemps que ça. */
+const ATTENTE_DU_LIEN_MS = 2_500;
+/** Au texte agrandi, un doigt tenu sur un petit cercle est plus dur : le bouton d’abord (la même limite que invite.css). */
+const LARGEUR_MINI_REM = 21.4;
+
+const html = document.documentElement;
+
+function codeDuLien() {
+  const trouve = /^\/t\/([^/]*)/.exec(location.pathname);
+  try {
+    const code = decodeURIComponent(trouve?.[1] ?? "").trim().toLowerCase();
+    return CODE.test(code) ? code : null;
+  } catch { return null; }
+}
+
+function demarrer() {
+  const memoire = creerLaMemoire();
+  const serveur = creerLeServeur({ api: API, memoire });
+  const code = codeDuLien();
+  const calme = matchMedia("(prefers-reduced-motion: reduce)");
+  const enGrand = () => html.clientWidth / parseFloat(getComputedStyle(html).fontSize) < LARGEUR_MINI_REM;
+
+  let lien = null;              // { code, etat, invitation } : ce que tablee.js a lu
+  let vue = null;
+  let ecart = memoire.lire().ecart;
+  let minuteur = 0;
+  let relectures = 0;           // de suite sans réponse
+  let dernierGeste = null;      // ce que « Réessayer » refait
+  let rates = 0;                // gestes lâchés avant la fin
+  let fini = null;              // « C’est effacé. » : la page s’arrête là
+  let dernierEcran = null;
+  let autreTable = null;        // { max } : la table est complète, le bar a encore des places
+
+  const etat = {
+    langue: langueDe(navigator.languages), mode: calme.matches || enGrand() ? "bouton" : "tenir", panneau: null, message: null, occupe: false, horsLigne: false, codeVu: false, enGrand: false, toutJusteGardee: false, aRate: false, fragile: false,
+    lienAEnvoyer: null, pourLAppli: null, brouillon: { prenom: "", age: false, combien: 1, email: "" },
+    navigateur: navigateurDUneAppli({ adresse: `https://baromatch.fr${location.pathname}` }),
+  };
+  const maintenant = () => Date.now() + ecart;
+
+  // Trente jours : le serveur a tout effacé, ce navigateur aussi, dès que la page se rouvre.
+  if (perimee(memoire.lire(), maintenant())) memoire.oublier();
+
+  // ---------- Montrer ----------
+
+  function ecranDuMoment() {
+    if (fini) return fini;
+    const { page, liens, partie } = memoire.lire();
+    const ouvert = lien?.etat === "ouverte" && lien.invitation?.guests !== true ? { ...lien, etat: "sans-place" } : lien;
+    const ecran = ecranDe({ lien: ouvert, page, liens, partie, maintenant: maintenant() });
+    if (ecran.nom === "lien" && ecran.etat === "pleine" && autreTable) return { nom: "complet", invitation: lien.invitation, max: autreTable.max, pseudo: page?.user.username ?? null };
+    return ecran;
+  }
+
+  /** Le menu du site s’efface : la page garde sa place au pixel près, rien ne saute sous le doigt. */
+  function prendreLaPage(sienne) {
+    const contenu = document.getElementById("contenu");
+    const [neuve, haut] = [sienne && !html.classList.contains("est-invite"), contenu.offsetTop];
+    html.classList.toggle("est-invite", sienne);
+    html.classList.remove("est-suivi");
+    if (neuve) { regler(contenu, { "--rendu": "0px" }); regler(contenu, { "--rendu": `${haut - contenu.offsetTop}px` }); }
+  }
+
+  function montrer(options) {
+    const ecran = ecranDuMoment();
+    // Rien à montrer ici : la page de tablee.js reprend sa place, telle qu’elle est sans ce fichier.
+    const sienne = ecran.nom !== "lien";
+    // L’écran change tout seul (le bar a dit oui, l’heure est passée) : ce qui avait été répondu avant n’a plus de sens.
+    if (!options?.geste && ecran.nom !== dernierEcran) Object.assign(etat, { message: null, panneau: null });
+    dernierEcran = ecran.nom;
+    prendreLaPage(sienne);
+    html.lang = sienne ? etat.langue : "fr";
+    document.querySelector(".lien-evitement").textContent = motsEn(html.lang).contenu;
+    if (!sienne) { if (vue) vue.noeud.hidden = true; return; }
+    if (!vue) { vue = creerLaVue({ racine: document.getElementById("contenu"), faire }); regarderLesStores(); }
+    vue.noeud.hidden = false;
+    if (ecran.pseudo) Object.assign(etat.brouillon, { prenom: ecran.pseudo, age: true });
+    vue.montrer({ ...etat, ecran, page: memoire.lire().page, maintenant: maintenant() }, options);
+    if (veille) veiller();
+  }
+
+  /** Un geste a fini : l’écran d’après, et le message s’il y en a un. */
+  function conclure({ message = null, panneau = null } = {}) {
+    Object.assign(etat, { occupe: false, message, panneau });
+    montrer({ geste: true });
+    programmer();
+  }
+  const refus = (demande, reponse) => ditDuRefus(etat.langue, demande, reponse);
+
+  // ---------- Lire, et relire ----------
+
+  async function lire() {
+    const reponse = await serveur.lire();
+    if (reponse.ok) {
+      ecart = Date.parse(reponse.page.now) - Date.now();
+      memoire.noter({ page: reponse.page, lueA: Date.now(), ecart });
+      relectures = 0;
+      etat.horsLigne = false;
+    } else if (reponse.raison === "RESEAU") {
+      relectures += 1;
+      etat.horsLigne = relectures > 1 || navigator.onLine === false;
+    }
+    return reponse;
+  }
+
+  function programmer() {
+    clearTimeout(minuteur);
+    const { cle, page } = memoire.lire();
+    if (!cle || document.hidden || etat.occupe) return;
+    const attente = attenteAvantRelecture(page, maintenant());
+    if (attente !== null) minuteur = setTimeout(relire, attente);
+  }
+
+  async function relire() {
+    if (etat.occupe || !memoire.lire().cle) return;
+    await lire();
+    if (!etat.occupe) montrer();
+    programmer();
+  }
+
+  /** Un geste qui demande au serveur : un à la fois, et « Réessayer » le refait. */
+  function gesteDe(faireQuoi) {
+    return async (...avec) => {
+      if (etat.occupe) return;
+      dernierGeste = () => gesteDe(faireQuoi)(...avec);
+      clearTimeout(minuteur);
+      Object.assign(etat, { occupe: true, message: null });
+      montrer();
+      try {
+        await faireQuoi(...avec);
+      } catch (erreur) {
+        conclure({ message: refus("", { raison: "INCONNUE" }), panneau: etat.panneau });
+        throw erreur;
+      }
+    };
+  }
+
+  // ---------- Les gestes ----------
+
+  const garder = gesteDe(async ({ prenom, remplacer = false }) => {
+    const { invitation } = lien;
+    const seul = ecranDuMoment().nom === "complet";
+    const invite = await serveur.devenir({ prenom, langue: etat.langue });
+    if (!invite.ok) return conclure({ message: refus("devenir", invite) });
+    const reponse = seul
+      ? await serveur.garderSeul({ bar: invitation.bar.id, match: invitation.match.id, combien: etat.brouillon.combien })
+      : await serveur.rejoindre(code, { remplacer });
+    if (!reponse.ok) {
+      if (reponse.raison === "TABLEE_COMPLETE") {
+        await chercherUneAutrePlace();
+        // Le bar a encore des places : l’écran le dit et les tend. Sinon la page reste là, et dit à qui demander.
+        if (autreTable) lien = { ...lien, etat: "pleine" };
+        return conclure({ message: autreTable ? null : { dit: motsEn(etat.langue).complet.sansPlace, suite: "cesoir" } });
+      }
+      return conclure({ message: refus(seul ? "garderSeul" : "rejoindre", reponse) });
+    }
+    memoire.noter({ liens: { ...memoire.lire().liens, [code]: { place: reponse.place, bar: invitation.bar.id, match: invitation.match.id } } });
+    Object.assign(etat, { toutJusteGardee: true, fragile: memoire.fragile() });
+    navigator.vibrate?.(40);
+    await lireEnfin(reponse.place, invitation);
+    ouvrirSansReseau();
+    return conclure();
+  });
+
+  /**
+   * La place est gardée, c’est sûr ; reste à lire son code. Si la réponse se perd ici, la page montre la place avec ce qu’elle sait, et
+   * relit jusqu’à l’avoir : elle ne dit jamais « pas gardée » d’une place qui l’est.
+   */
+  async function lireEnfin(place, { bar, match, keptUntil }) {
+    for (let essai = 0; essai < 3; essai += 1) if ((await lire()).ok) return;
+    const { pseudo } = memoire.lire();
+    memoire.noter({ page: { user: { username: pseudo }, code: "", mats: [], accountNeeded: null, erasedAfter: null, places: [
+      { id: place, state: "HELD", partySize: 1, passNumber: "", arrivalTime: null, lateUntil: null, keptUntil: keptUntil ?? match.startAt, barMatch: { bar, match }, tablee: null },
+    ] } });
+  }
+
+  const rendre = gesteDe(async (place) => {
+    const reponse = await serveur.rendre(place);
+    if (!reponse.ok) return conclure({ message: refus("rendre", reponse), panneau: "rendre" });
+    await lire();
+    const m = motsEn(etat.langue).rendre;
+    return conclure({ message: { dit: reponse.rendue ? m.fait : m.troptard(heureDe(place.keptUntil)), suite: null } });
+  });
+
+  const retard = gesteDe(async (place, minutes) => {
+    const reponse = await serveur.retard(place, minutes);
+    if (!reponse.ok) return conclure({ message: refus("retard", reponse), panneau: "retard" });
+    await lire();
+    const m = motsEn(etat.langue).retard;
+    const sure = place.barMatch.match.kickoffStatus === "CONFIRMED";
+    return conclure({ message: { dit: sure ? m.dit(heureDe(reponse.vers), heureDe(reponse.gardee)) : m.ditSansHeure(heureDe(reponse.vers)), suite: null } });
+  });
+
+  const effacer = gesteDe(async () => {
+    const reponse = await serveur.effacer();
+    if (!reponse.ok) return conclure({ message: refus("effacer", reponse), panneau: "effacer" });
+    fini = { nom: "efface" };
+    fermerSansReseau();
+    return conclure();
+  });
+
+  const demanderLeCode = gesteDe(async (email) => {
+    etat.brouillon.email = email;
+    const reponse = await serveur.demanderLeCode(email);
+    return conclure(reponse.ok ? { panneau: "code" } : { message: refus("email", reponse), panneau: "email" });
+  });
+
+  const verifier = gesteDe(async (chiffres) => {
+    const reponse = await serveur.verifier(etat.brouillon.email, chiffres);
+    if (!reponse.ok) return conclure({ message: refus("verifier", reponse), panneau: "code" });
+    etat.brouillon.email = "";
+    return conclure();
+  });
+
+  const inviter = gesteDe(async () => {
+    const reponse = await serveur.inviter(ecranDuMoment().place);
+    if (!reponse.ok) return conclure({ message: refus("inviter", reponse) });
+    etat.lienAEnvoyer = reponse.adresse;
+    conclure();
+    // Partager ouvre la feuille du téléphone ; sans elle, l’adresse est écrite sur la page, prête à copier.
+    return navigator.share?.({ url: reponse.adresse }).catch(() => {});
+  });
+
+  const emporter = gesteDe(async () => {
+    const reponse = await serveur.emporter();
+    conclure(reponse.ok ? {} : { message: refus("emporter", reponse) });
+    if (reponse.ok) location.href = `baromatch://ta-place#p=${reponse.code}`;
+  });
+
+  const copie = gesteDe(async () => {
+    const reponse = await serveur.copie();
+    if (reponse.ok) {
+      const adresse = URL.createObjectURL(new Blob([JSON.stringify(reponse.donnees, null, 2)], { type: "application/json" }));
+      const a = Object.assign(document.createElement("a"), { href: adresse, download: "baromatch-mes-donnees.json" });
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(adresse), 60_000);
+    }
+    return conclure(reponse.ok ? {} : { message: refus("copie", reponse) });
+  });
+
+  /** La table est complète : ce bar a-t-il encore des places pour qui n’a pas de compte ? */
+  async function chercherUneAutrePlace() {
+    const invitation = lien?.invitation;
+    if (!invitation?.guests || !invitation.bar?.slug || memoire.lire().page?.accountNeeded) return;
+    const reponse = await serveur.lireLeBar(invitation.bar.slug);
+    const soiree = reponse.ok ? reponse.soirees.find((une) => une.matchId === invitation.match.id) : null;
+    const libres = soiree?.reservationsOpen ? Math.min(4, soiree.remainingGuestSeats ?? 0) : 0;
+    autreTable = libres > 0 ? { max: libres } : null;
+    if (autreTable) invitation.keptUntil = soiree.keptUntil ?? invitation.keptUntil;
+  }
+
+  const faire = {
+    couleurs: couleursDuMatch, garder, rendre, retard, effacer, demanderLeCode, verifier, inviter, emporter, copie,
+    dire(texte) { etat.message = texte ? { dit: texte, suite: null } : null; montrer(); },
+    panneau(nom) { Object.assign(etat, { panneau: nom, message: null }); montrer({ geste: true }); },
+    langue(langue) { etat.langue = langue; etat.message = null; montrer(); },
+    mode(mode) { etat.mode = mode; etat.message = null; montrer(); document.getElementById("invite-garder")?.focus(); },
+    /** Un premier appui montre le QR ; les suivants l’agrandissent, puis le remettent. */
+    voirLeCode() {
+      if (vue.noeud.querySelector(".languette--grande")) etat.enGrand = !etat.enGrand;
+      etat.codeVu = true;
+      montrer({ geste: true });
+      veiller();
+    },
+    /** Le geste n’est pas allé au bout : la page répond sur le moment ; au deuxième raté, elle tend un vrai bouton. */
+    lache(bref) {
+      const m = motsEn(etat.langue).geste;
+      rates += 1;
+      if (rates >= 2) etat.mode = "bouton";
+      Object.assign(etat, { aRate: true, message: { dit: bref ? m.touche : m.lache, suite: null } });
+      montrer();
+    },
+    suite(quoi) {
+      if (quoi === "remplacer") garder({ prenom: etat.brouillon.prenom, remplacer: true });
+      else if (quoi === "renvoyer") demanderLeCode(etat.brouillon.email);
+      else if (quoi === "adresse") faire.panneau("email");
+      else if (quoi === "voir") { lien = null; etat.message = null; montrer({ geste: true }); }
+      else if (quoi === "seul") { etat.message = null; montrer({ geste: true }); }
+      else dernierGeste?.();
+    },
+  };
+
+  // ---------- À la porte ----------
+
+  let veille = null;
+  /** L’écran ne s’éteint pas sur le code, et seulement là. Un téléphone ne l’accorde qu’après un appui ; un refus ne se dit pas. */
+  async function veiller() {
+    const surLeCode = Boolean(vue?.noeud.querySelector(".languette--grande"));
+    if (!surLeCode) { veille?.release().catch(() => {}); return; }
+    if (veille || document.hidden) return;
+    try {
+      veille = await navigator.wakeLock?.request("screen");
+      veille?.addEventListener("release", () => { veille = null; });
+    } catch { veille = null; }
+  }
+
+  /** La page s’ouvre sans réseau, une fois une place gardée : son fichier à part, qui ne voit jamais passer une donnée de la soirée. */
+  function ouvrirSansReseau() { navigator.serviceWorker?.register("/invite-hors-ligne.js", { scope: "/t/" }).catch(() => {}); }
+  function fermerSansReseau() {
+    navigator.serviceWorker?.getRegistration("/t/").then((garde) => garde?.unregister()).catch(() => {});
+    globalThis.caches?.delete("baromatch-invite").catch(() => {});
+  }
+
+  /** « L’appli, gratuite » et « Ouvrir dans l’appli » n’existent que le jour où marque.json dit que tout le monde peut l’installer. */
+  async function regarderLesStores() {
+    try {
+      const { appli } = await (await fetch("/marque.json")).json();
+      const store = /Android/i.test(navigator.userAgent) ? appli.android : /iPhone|iPad|iPod/.test(navigator.userAgent) ? appli.iphone : "";
+      if (appli.ouverte !== true || !/^https:\/\/(?:play\.google|apps\.apple)\.com\//.test(store)) return;
+      etat.pourLAppli = store;
+      montrer();
+    } catch { /* pas de réseau : l’appli se proposera une autre fois */ }
+  }
+
+  // ---------- Au départ ----------
+
+  async function entendreLeLien({ detail }) {
+    lien = detail.etat === "attente" ? null : detail;
+    if (lien?.etat === "pleine" && !memoire.lire().liens[code]) await chercherUneAutrePlace();
+    if (lien || !html.classList.contains("est-suivi")) montrer();
+  }
+  document.addEventListener("baromatch:lien", entendreLeLien);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { clearTimeout(minuteur); etat.toutJusteGardee = false; } else { montrer(); veiller(); relire(); } });
+  document.addEventListener("pointerup", veiller);
+  addEventListener("online", relire);
+  addEventListener("offline", () => { if (memoire.lire().page) { etat.horsLigne = true; montrer(); } });
+  calme.addEventListener?.("change", () => { if (calme.matches) { etat.mode = "bouton"; montrer(); } });
+  addEventListener("resize", () => { if (enGrand()) etat.mode = "bouton"; if (vue && !vue.noeud.hidden) montrer(); });
+  // La même page ouverte dans deux onglets : ce qui change dans l’un se voit dans l’autre.
+  addEventListener("storage", (e) => { if (e.key === null || e.key === CLE_DU_STOCKAGE) montrer(); });
+
+  const connu = memoire.lire();
+  const dejaLu = document.getElementById("tablee").baromatchLien;
+  if (dejaLu) entendreLeLien({ detail: dejaLu });
+  if (connu.page || connu.partie) {
+    const ici = connu.liens[code] || !code || connu.partie;
+    if (ici) montrer();
+    else setTimeout(() => { if (html.classList.contains("est-suivi")) montrer(); }, ATTENTE_DU_LIEN_MS);
+  } else html.classList.remove("est-suivi");
+  if (connu.cle) relire().then(() => { if (memoire.lire().page?.places.length) ouvrirSansReseau(); });
+}
+
+if (html.classList.contains("est-tablee") && !html.hasAttribute("data-renvoi")) demarrer();

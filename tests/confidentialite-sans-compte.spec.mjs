@@ -28,8 +28,8 @@ const POINTS = [
     + 'Puis, comme avec un compte : ta place (le bar, le match, combien vous êtes, ton numéro de pass), ton code d’arrivée, ta tablée, '
     + 'ton retard si tu préviens, ton arrivée, et des traces de sécurité avec ton adresse IP et ton navigateur.',
   'Combien de temps : 30 jours après le coup d’envoi de ton dernier match, même si tu as rendu ta place. '
-    + '24 heures si tu n’as eu ni place ni arrivée. Ensuite, ça s’efface seul, comme avec « Tout effacer ».',
-  '« Tout effacer » : le bouton est sur la page de ta place. Ton pseudo, ta case, ta langue, ton code et ta clé sont effacés '
+    + '24 heures si tu n’as eu ni place ni arrivée. Ensuite, ça s’efface seul, comme avec « Effacer mes données ».',
+  '« Effacer mes données » : le bouton est sur la page de ta place. Ton pseudo, ta case, ta langue, ton code et ta clé sont effacés '
     + 'tout de suite de notre serveur, et ta place à venir est rendue. Un seul de tes appareils suffit. '
     + 'Restent, comme pour un compte : tes places et tes arrivées, comptées pour le bar, sans ton pseudo mais pas anonymes, '
     + 'et des traces de sécurité (voir « Quand tu supprimes ton compte »). '
@@ -38,7 +38,7 @@ const POINTS = [
     + 'Ta tablée voit ton pseudo et ton arrivée (voir « Qui voit quoi »).',
   'Ce que ton navigateur garde : une clé tirée au hasard, qui ouvre la page de ta place ; les dernières informations reçues '
     + '(ton pseudo, ton code, ta place et son numéro de pass, les pseudos de ta tablée, ton sous-bock) ; et les liens que tu as suivis. '
-    + 'La page retire tout ça quand tu touches « Tout effacer », quand tu la rouvres après la date d’effacement, '
+    + 'La page retire tout ça quand tu touches « Effacer mes données », quand tu la rouvres après la date d’effacement, '
     + 'ou quand elle apprend que c’est déjà effacé. Sinon, efface les données du site dans ton navigateur ; '
     + 'Safari peut le faire de lui-même, après quelques jours sans visite. '
     + 'Ton navigateur peut aussi garder une copie de la page elle-même, pour l’ouvrir à la porte sans réseau, sans garantie.',
@@ -47,13 +47,13 @@ const POINTS = [
     + 'Si l’adresse en avait déjà un, tes soirées le rejoignent, sous son pseudo. '
     + 'Ton navigateur ne garde plus que la liste de ces soirées et les liens suivis, jusqu’à ce que tu effaces les données du site. '
     + 'Sans le bon code, on ne garde de ton adresse qu’une empreinte, dans une trace de sécurité avec ton adresse IP et ton navigateur. '
-    + 'Cette trace n’est pas reliée à ta place : « Tout effacer » ne l’enlève pas (voir « Combien de temps »).',
+    + 'Cette trace n’est pas reliée à ta place : « Effacer mes données » ne l’enlève pas (voir « Combien de temps »).',
   'Une place restée vide : si tu gardes une place toi-même, que tu ne viens pas et que tu ne la rends pas, '
     + 'on peut te demander un compte pour la suivante. On le lit dans tes places et dans les arrivées validées au bar. '
     + 'À la table d’un pote, jamais.',
 ];
 // Hors du bloc, là où la page parlait seulement d’un compte : [la liste, le début du point, la phrase entière qui s’y ajoute].
-const EN_BREF = 'Si tu gardes ta place sans compte : ton pseudo s’efface 30 jours après le match, ou tout de suite avec « Tout effacer ».';
+const EN_BREF = 'Si tu gardes ta place sans compte : ton pseudo s’efface 30 jours après le match, ou tout de suite avec « Effacer mes données ».';
 const AILLEURS = [
   ['#pourquoi + p + ul', /^Si tu gardes ta place sans compte, te la garder/,
     'Si tu gardes ta place sans compte, te la garder, prévenir le bar de ton retard, valider ton arrivée, te donner ton sous-bock, '
@@ -89,14 +89,14 @@ const SUPPRIMER_DE_QUOI = 'Cette page concerne l’application Baromatch, édit�
   + 'Tu peux supprimer ton compte et tes données à tout moment, gratuitement.';
 const SUPPRIMER_INTRO = 'Si tu as gardé ta place depuis un lien, avec un prénom ou un pseudo :';
 const SUPPRIMER_POINTS = [
-  'Tu as encore la page de ta place : ouvre-la dans le même navigateur, et touche « Tout effacer ». '
+  'Tu as encore la page de ta place : ouvre-la dans le même navigateur, et touche « Effacer mes données ». '
     + 'C’est immédiat, sur notre serveur et dans ce navigateur, et un seul de tes appareils suffit. '
     + 'Avant, tu peux y toucher « Télécharger mes données ».',
   'Tu ne l’as plus : tu n’as rien à faire. Ton pseudo est effacé 30 jours après le coup d’envoi de ton dernier match, '
     + 'ou après 24 heures si, finalement, tu n’as eu ni place ni arrivée. Par mail, on ne sait pas retrouver ta place : on n’a pas ton adresse.',
   'Tu as ouvert un compte avec « Le garder » : c’est un compte comme les autres. Supprime-le dans l’appli, ou écris-nous depuis son adresse mail.',
   'Ce qui est effacé, ce qui reste : la même chose que pour un compte (voir plus bas). '
-    + 'Un code demandé avec « Le garder » laisse en plus une trace, que « Tout effacer » n’enlève pas (voir la page Confidentialité).',
+    + 'Un code demandé avec « Le garder » laisse en plus une trace, que « Effacer mes données » n’enlève pas (voir la page Confidentialité).',
 ];
 
 // ---------- Les règles de l’appli ----------
@@ -149,13 +149,13 @@ test('« Sans compte » : un titre, une phrase et une liste, juste après le vot
   for (const renvoi of renvois) await expect(page.locator(renvoi)).toHaveCount(1);
 });
 
-test('en dix secondes : « En bref » mène au bloc, qui s’ouvre sur ce qu’on garde, combien de temps et « Tout effacer »', async ({ page }) => {
+test('en dix secondes : « En bref » mène au bloc, qui s’ouvre sur ce qu’on garde, combien de temps et « Effacer mes données »', async ({ page }) => {
   await page.goto(DONNEES);
   expect(await points(page.locator('#en-bref + ul'))).toContain(EN_BREF);
   await page.locator('#en-bref + ul a[href="#sans-compte"]').click();
   await expect(page.locator('#sans-compte')).toBeInViewport();
   const enGras = await page.locator('#sans-compte + p + ul > li > strong').evaluateAll((s) => s.map((e) => e.textContent.replace(/[\s\u00a0]+/g, ' ').replace(/ :$/, '').trim()));
-  expect(enGras.slice(0, 3)).toEqual(['Ce qu’on garde', 'Combien de temps', '« Tout effacer »']);
+  expect(enGras.slice(0, 3)).toEqual(['Ce qu’on garde', 'Combien de temps', '« Effacer mes données »']);
   const [, duree, comment] = await points(page.locator('#sans-compte + p + ul'));
   expect(duree).toContain('30 jours');
   expect(duree).toContain('24 heures');
@@ -187,7 +187,7 @@ test('le bloc dit tout ce que la page retient dans le navigateur, et nomme ses b
   expect(Object.keys(memoire.lire()).sort()).toEqual([...Object.keys(DIT_DANS_LE_BLOC), ...TECHNIQUE].sort());
   memoire.cle();
   expect([...boite.keys()], 'une seule entrée dans le stockage local').toEqual(['baromatch:invite']);
-  // « Tout effacer » et « La page retire tout ça » : la mémoire part d’un coup, les liens suivis avec.
+  // « Effacer mes données » et « La page retire tout ça » : la mémoire part d’un coup, les liens suivis avec.
   memoire.noter({ pseudo: 'nico', liens: { abc: {} } });
   memoire.oublier();
   expect([...boite.keys()]).toEqual([]);
@@ -271,7 +271,7 @@ test('les espaces insécables : avant « : », « ; » et « » », après « «
     await page.goto(chemin);
     // Les paragraphes et les points de ces pages qui parlent de qui n’a pas de compte, tels qu’ils sont écrits.
     const ecrits = await page.evaluate(() => [...document.querySelectorAll('main p, main li')].map((e) => e.textContent.replace(/[ \t\r\n]+/g, ' '))
-      .filter((t) => /sans compte|page d’un lien|page du lien|Tout effacer|Le garder|page de ta place|réservent Baromatch/i.test(t)));
+      .filter((t) => /sans compte|page d’un lien|page du lien|Effacer mes données|Le garder|page de ta place|réservent Baromatch/i.test(t)));
     expect(ecrits.length, chemin).toBeGreaterThanOrEqual(4);
     const fautes = ecrits.flatMap((t) => t.match(/.{0,20}(?:\S [:;?!»]|« \S|\d (?:ans|jours?|heures?|minutes?|mois|personnes?)\b).{0,10}/g) ?? []);
     expect(fautes, chemin).toEqual([]);

@@ -10,8 +10,8 @@ const FORME_DE_LA_CLE = /^[A-Za-z0-9_-]{22,64}$/;
 // depart : { vers, jusqua }, ce que cette page a lancé et qui peut fermer sa clé (« Le garder », « Ouvrir dans l’appli ») ;
 // partie : { vers, le, soirees }, c’est arrivé.
 const VIERGE = Object.freeze({ v: 1, cle: null, pseudo: null, page: null, lueA: null, ecart: 0, liens: {}, depart: null, partie: null });
-/** Où une soirée peut partir : un compte, l’appli, un autre navigateur. */
-const OU = ["compte", "appli", "navigateur"];
+/** Où une soirée peut partir. */
+const OU = ["compte", "appli"];
 
 const objet = (valeur) => Boolean(valeur) && typeof valeur === "object" && !Array.isArray(valeur);
 
@@ -81,9 +81,6 @@ export function creerLaMemoire(ouvrir = () => window.localStorage, generateur = 
     return neuve;
   }
 
-  /** Une clé de rechange, sans toucher à celle d’ici : la place d’un autre navigateur arrive, la sienne ne part qu’une fois l’autre venue. */
-  const autreCle = () => tirerUneCle(generateur);
-
   /** Vrai quand ce navigateur ne retient rien : la place ne se retrouvera pas ici, il faut le dire au moment où elle est gardée. */
   function fragile() {
     try {
@@ -95,5 +92,5 @@ export function creerLaMemoire(ouvrir = () => window.localStorage, generateur = 
     return fermee;
   }
 
-  return { lire, noter, oublier, partir, cle, autreCle, fragile };
+  return { lire, noter, oublier, partir, cle, fragile };
 }

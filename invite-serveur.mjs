@@ -6,7 +6,7 @@
    - la page ne lit que la raison d’un refus (« reason »), jamais un message, et ne montre jamais ni l’un ni l’autre.
    Chaque appel rend { ok: true, … } ou { ok: false, raison, corps } ; rien n’est levé. */
 
-import { commentRendre, soireesDe } from "./invite-etats.mjs";
+import { avecLeurMatch, commentRendre, soireesDe } from "./invite-etats.mjs";
 
 const DELAI_MS = 8_000;
 /** Une session se refait une minute avant sa fin. */
@@ -188,7 +188,7 @@ export function creerLeServeur({ api, memoire, chercher = (...a) => fetch(...a),
       return refusEcrit(reponse);
     }
     session = null;
-    memoire.partir({ vers: "compte", le: maintenant(), soirees: reponse.corps.evenings });
+    memoire.partir({ vers: "compte", le: maintenant(), soirees: avecLeurMatch(reponse.corps.evenings, memoire.lire().page) });
     return { ok: true };
   }
 
@@ -202,45 +202,27 @@ export function creerLeServeur({ api, memoire, chercher = (...a) => fetch(...a),
   }
 
   /**
-   * La place suit la personne, vers l’appli ou un autre navigateur : un code à usage unique, bon dix minutes, demandé au moment du geste.
-   * Il ne va que dans un lien, après un « # », qu’un serveur web ne reçoit jamais ; la clé, elle, ne voyage pas.
+   * « Ouvrir dans l’appli » : la place suit la personne, avec un code à usage unique, bon dix minutes, demandé au moment du geste. Il ne
+   * va que dans le lien, après un « # », qu’un serveur web ne reçoit jamais ; la clé, elle, ne voyage pas.
    */
-  async function emporter(vers) {
+  async function emporter() {
     const reponse = await insister(() => demander("POST", "/guests/transfer", { guestKey: memoire.lire().cle }));
     if (raisonDe(reponse) === "INVITE_INCONNU") cleFermee();
     if (!reussie(reponse)) return refus(reponse);
-    memoire.noter({ depart: { vers, jusqua: Date.parse(reponse.corps.expiresAt) } });
+    memoire.noter({ depart: { vers: "appli", jusqua: Date.parse(reponse.corps.expiresAt) } });
     return { ok: true, code: reponse.corps.code };
   }
 
-  /** À qui est la place qu’un lien apporte : on le demande toujours avant de la prendre, ce lien a pu être envoyé par quelqu’un d’autre. */
-  async function regarder(code) {
-    const reponse = await insister(() => demander("POST", "/guests/transfer/look", { code }));
-    return reussie(reponse) ? { ok: true, pseudo: reponse.corps.nickname, soirees: reponse.corps.evenings } : refus(reponse);
+  /** Les soirées d’un bar, telles que sa page publique les dit : de quoi garder une place à soi quand la table d’un ami est complète. */
+  async function lireLeBar(slug) {
+    const reponse = await insister(() => demander("GET", `/public/bars/${encodeURIComponent(slug)}`));
+    return reussie(reponse) ? { ok: true, soirees: reponse.corps?.nights ?? [] } : refus(reponse);
   }
 
-  /**
-   * « C’est ma place » : ce navigateur ouvre la même page que l’autre, avec une clé à lui, gardée avant la demande comme toujours. S’il
-   * suivait déjà quelqu’un, celui-là n’est oublié qu’une fois l’autre place arrivée : un lien mort ne fait rien perdre.
-   */
-  async function prendre(code) {
-    const occupe = memoire.lire().cle !== null;
-    let cle = occupe ? memoire.autreCle() : memoire.cle();
-    if (!cle) return { ok: false, raison: "NAVIGATEUR", corps: null };
-    const envoyer = () => insister(() => demander("POST", "/guests/transfer/take", { code, guestKey: cle }));
-    let reponse = await envoyer();
-    if (raisonDe(reponse) === "CLE_DEJA_UTILISEE") {
-      cle = memoire.autreCle();
-      reponse = await envoyer();
-    }
-    if (!reussie(reponse)) {
-      if (!occupe && reponse.statut !== 0) memoire.oublier();
-      return refusEcrit(reponse);
-    }
-    memoire.oublier();
-    memoire.noter({ cle });
-    retenir(reponse);
-    return { ok: true };
+  /** Une place à soi, dans ce bar, pour un à quatre. Renvoyée sans risque : la même soirée rend la même place. */
+  async function garderSeul({ bar, match, combien }) {
+    const reponse = await ecrire("POST", `/bars/${encodeURIComponent(bar)}/match-nights/${encodeURIComponent(match)}/reservations`, { partySize: combien });
+    return reussie(reponse) ? { ok: true, place: reponse.corps.id } : refusEcrit(reponse);
   }
 
   /** Une copie de ce que le serveur garde : le droit de le lire, sans écrire à personne. */
@@ -249,5 +231,5 @@ export function creerLeServeur({ api, memoire, chercher = (...a) => fetch(...a),
     return reussie(reponse) ? { ok: true, donnees: reponse.corps } : refus(reponse);
   }
 
-  return { devenir, rejoindre, lire, rendre, retard, inviter, demanderLeCode, verifier, effacer, emporter, regarder, prendre, copie };
+  return { devenir, rejoindre, lire, rendre, retard, inviter, demanderLeCode, verifier, effacer, emporter, lireLeBar, garderSeul, copie };
 }

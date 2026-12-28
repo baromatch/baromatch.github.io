@@ -15,8 +15,10 @@ const AVANT_L_HEURE_DITE = 15 * MINUTE;
 const RETARD_AVANT = HEURE;
 /** Une soirée est finie trois heures après le coup d’envoi : le serveur ne liste plus la place, il ne reste que le sous-bock. */
 const FIN_DE_SOIREE = 3 * HEURE;
-/** Quand la porte approche, la page relit plus souvent : le tampon tombe quelques secondes après le « oui » du bar. */
-const RELIRE_PRES = 10_000;
+const TRENTE_JOURS = 30 * 24 * HEURE;
+/** Devant la porte, la page relit plus souvent : le tampon tombe quelques secondes après le « oui » du bar. */
+const RELIRE_A_LA_PORTE = 5_000;
+const RELIRE = 30_000;
 
 const instant = (iso) => (typeof iso === "string" ? Date.parse(iso) : NaN);
 const coupDe = (place) => instant(place.barMatch.match.startAt);
@@ -63,7 +65,7 @@ function ecranDeLaPlace(place, mats, maintenant) {
  *   lien       { code, etat, invitation } : etat vaut « ouverte » quand l’invitation se lit et qu’un siège est libre
  *   page       la dernière réponse de GET /guests/me, ou null
  *   liens      { ‹code du lien› : { place, bar, match } } : les liens suivis depuis ce navigateur
- *   partie     { vers, le, soirees } : la soirée vit ailleurs (un compte, l’appli, un autre navigateur) et la clé n’ouvre plus rien ;
+ *   partie     { vers, le, soirees } : la soirée vit ailleurs (un compte, l’appli) et la clé n’ouvre plus rien ;
  *              ces soirées sont tout ce que la page peut encore montrer
  *   maintenant l’heure du serveur, en millisecondes
  */
@@ -85,17 +87,22 @@ export function ecranDe({ lien = null, page = null, liens = {}, partie = null, m
   if (partie && (partieIci || !vivant)) return { nom: "partie", ...partie };
 
   if (!vivant) return { nom: "lien", etat: lien?.etat ?? "inconnue" };
-  return { nom: "invitation", pseudo: page?.user.username ?? null, ailleurs: places.filter((p) => p.state === "HELD"), souvenirs: mats };
+  return { nom: "invitation", invitation: lien.invitation, pseudo: page?.user.username ?? null, ailleurs: places.filter((p) => p.state === "HELD") };
 }
 
 /** Les soirées d’une page, dans la forme que rend « Le garder » : ce qui reste à montrer quand la clé n’ouvre plus rien. */
 export function soireesDe(page) {
   if (!page) return [];
-  const soiree = ({ passNumber = null, partySize = null, bar, match, arrivedAt }) =>
-    ({ passNumber, partySize, bar: { id: bar.id, name: bar.name }, match: { id: match?.id, title: match?.title, startAt: match?.startAt }, arrivedAt });
+  const soiree = ({ passNumber = null, partySize = null, bar, match, arrivedAt }) => ({ passNumber, partySize, bar: { id: bar.id, name: bar.name }, match, arrivedAt });
   const places = page.places.filter((place) => place.state === "HELD" || place.state === "IN");
   const mats = page.mats.filter((mat) => !places.some((place) => place.checkInId === mat.id));
   return [...places.map((place) => soiree({ ...place, ...place.barMatch })), ...mats.map((mat) => soiree({ ...mat, arrivedAt: mat.createdAt }))];
+}
+
+/** Les soirées que « Le garder » a rendues ne disent que le titre du match : la page y remet ses équipes, qu’elle avait déjà. */
+export function avecLeurMatch(soirees, page) {
+  const connus = soireesDe(page).map((soiree) => soiree.match);
+  return soirees.map((soiree) => ({ ...soiree, match: { ...connus.find((match) => match?.id === soiree.match?.id), ...soiree.match } }));
 }
 
 /** « Je suis en retard » : d’une heure avant le match, ou avant l’heure où le bar rend la place si elle est plus tôt ; une seule fois. */
@@ -115,8 +122,14 @@ export const commentRendre = (place) => ({
 /** Dans combien de temps relire la page ; null quand plus rien ne peut changer tout seul. */
 export function attenteAvantRelecture(page, maintenant) {
   if (!page?.places.length) return null;
-  const pres = page.places.some((place) => place.state === "HELD" && maintenant >= coupDe(place) - FIN_DE_SOIREE);
-  return pres ? RELIRE_PRES : MINUTE;
+  const devant = page.places.some((place) => place.state === "HELD" && momentDe(place, maintenant) !== "avant" && maintenant < coupDe(place) + FIN_DE_SOIREE);
+  return devant ? RELIRE_A_LA_PORTE : RELIRE;
+}
+
+/** Trente jours après, le serveur a tout effacé : ce que ce navigateur retient encore n’a plus lieu d’être. */
+export function perimee({ page, partie }, maintenant) {
+  if (page) return page.erasedAfter ? maintenant > instant(page.erasedAfter) : false;
+  return partie ? maintenant > partie.le + TRENTE_JOURS : false;
 }
 
 /** Quand tout s’efface si plus rien n’arrive : la date du serveur. */

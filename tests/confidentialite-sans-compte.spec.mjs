@@ -69,6 +69,15 @@ const AILLEURS = [
   // Signaler et bloquer demandent un compte.
   ['#signalements + ul', /^Dans l’appli/, 'Dans l’appli, avec un compte, tu peux signaler un pseudo d’une tablée où tu as une place, dans la tablée ou dans son invitation'],
   ['#blocages + ul', /^Dans l’appli/, 'Dans l’appli, avec un compte, tu peux bloquer quelqu’un de ta tablée : touche son siège, puis « Bloquer ».'],
+  // Un blocage tient à un compte : qui se passe de compte entre par le même lien. La page le dit, et comment l’éviter.
+  ['#pourquoi + p + ul', /^Bloquer quelqu’un à ta demande/, 'Bloquer quelqu’un à ta demande, et l’empêcher de rejoindre, avec son compte, une tablée où tu es : le contrat pour toi'],
+  ['#tablee ~ ul', /^Toute personne qui a le lien d’invitation/,
+    'Une personne bloquée par quelqu’un de la tablée ne peut pas la rejoindre avec son compte et, une fois connectée, n’en voit rien (voir « Les personnes que tu bloques »). '
+    + 'Sans compte, elle peut encore y entrer sous un autre prénom, si elle a le lien et que sa page le propose.'],
+  ['#blocages + ul', /^Ce que ça fait/, 'Avec son compte, elle ne peut plus rejoindre une tablée où tu es. Si elle est connectée, l’appli lui dit « Tu ne peux pas rejoindre cette table. »'],
+  ['#blocages + ul', /^Ce que ça fait/,
+    'Mais si elle a le lien, et que sa page propose de garder une place sans compte, elle peut encore rejoindre la tablée sous un autre prénom, et voir les pseudos et les camps : '
+    + 'pour l’éviter, l’hôte change le lien (« Changer le lien »), et l’ancien ne mène plus à rien.'],
   // Sans compte, aucune adresse : personne ne reçoit le mail d’une décision, et la page ne le promet pas.
   ['#signalements + ul', /^Ce qui se passe ensuite/, 'Sans compte, on n’a pas d’adresse où la prévenir.'],
   ['#moderation + ul', /^Quand on remplace ton pseudo/, 'Si tu as gardé ta place sans compte, on n’a pas d’adresse où t’écrire.'],
@@ -126,9 +135,28 @@ const REGLES_DITES = [
   'Pour garder une place, il faut un compte, sauf quand la page d’un lien te propose de t’en passer.',
   'Sans compte, quand la page d’un lien te propose de garder une place toi-même, c’est pour 4 personnes au plus, et une à la fois.',
   'Pour la rejoindre, il faut avoir 18 ans ou plus. Il faut aussi un compte Baromatch, sauf quand la page du lien propose de s’en passer.',
+  // Bloquer et signaler demandent un compte, et un blocage ne tient qu’à un compte.
+  'Une personne bloquée par quelqu’un de la tablée ne peut pas la rejoindre avec son compte et, une fois connectée, n’en voit rien. '
+    + 'Sans compte, elle peut encore y entrer sous un autre prénom, si elle a le lien et que sa page le propose.',
+  'Dans l’appli, avec un compte, tu peux signaler un pseudo d’une tablée où tu as une place, dans la tablée ou dans son invitation '
+    + '(une photo aussi, quand les photos de profil seront ouvertes). Sans compte, écris à contact@baromatch.fr.',
+  'Dans l’appli, avec un compte, tu peux bloquer quelqu’un : touche son siège dans une tablée, puis « Bloquer ». '
+    + 'Tu ne vois plus son pseudo ni sa photo, et cette personne ne peut plus rejoindre, avec son compte, une tablée où tu es. '
+    + 'On ne lui dit pas pourquoi. Si elle y est déjà, elle garde sa place. '
+    + 'Si elle a le lien, et que sa page propose de se passer de compte, elle peut encore y entrer sous un autre prénom : pour l’éviter, l’hôte change le lien.',
+  // Sans compte, aucune adresse où écrire : ni pour une décision, ni pour une soirée annulée, ni pour des règles qui changent.
+  'on retire le pseudo ou la photo, on peut fermer le compte, et on te prévient par mail en te disant pourquoi, si on a ton adresse.',
+  'Pour contester, réponds à ce mail ; pour une fermeture, tu as 30 jours. '
+    + 'Si tu as gardé ta place sans compte, on n’a pas d’adresse où t’écrire : pour contester, écris à contact@baromatch.fr.',
+  'ta place est annulée : l’appli te le dit et, si tu acceptes les notifications, ton iPhone te prévient. '
+    + 'Si tu as gardé ta place sans compte, on n’a pas d’adresse où te prévenir : c’est la page de ta place qui te le dit, quand tu la rouvres. '
+    + 'Si le bar rouvre sa soirée, ta place est de nouveau gardée',
+  'Avant un changement important, on te prévient, par mail si on a ton adresse, ou dans l’appli.',
 ];
 // Ce que les règles disaient, et qui devient faux pour qui garde sa place sans compte.
-const REGLES_D_AVANT = ['Le compte sert à garder une place.', 'il faut un compte Baromatch, donc avoir 18 ans ou plus', 'Tu le confirmes en créant ton compte.'];
+const REGLES_D_AVANT = ['Le compte sert à garder une place.', 'il faut un compte Baromatch, donc avoir 18 ans ou plus', 'Tu le confirmes en créant ton compte.', 'on te prévient, par mail ou dans l’appli.'];
+// Un geste de l’appli dit sans dire qu’il demande un compte.
+const SANS_DIRE_LE_COMPTE = /(?:^|[.:] )Tu peux (?:signaler un pseudo|bloquer quelqu’un)/;
 
 // ---------- Lire les pages ----------
 
@@ -238,7 +266,7 @@ test('ailleurs dans la page Confidentialité : les bases, qui voit quoi, les dur
   expect(texte).toContain(PREVENIR);
   // Ce que la page disait avant, faux pour qui garde sa place sans compte.
   expect(texte).not.toContain('Sans elles, tu peux regarder le programme, mais pas garder une place.');
-  expect(texte).not.toMatch(/(?:^|[.:] )Tu peux (?:signaler un pseudo|bloquer quelqu’un)/);
+  expect(texte).not.toMatch(SANS_DIRE_LE_COMPTE);
 });
 
 test('« Supprimer ton compte » : le chemin de qui n’a pas de compte, avant ce qui est effacé', async ({ page }) => {
@@ -258,6 +286,19 @@ test('les règles de l’appli : garder une place, rejoindre une tablée, combie
   const texte = await texteDe(page, REGLES);
   for (const phrase of REGLES_DITES) expect(texte).toContain(phrase);
   for (const phrase of REGLES_D_AVANT) expect(texte).not.toContain(phrase);
+  expect(texte).not.toMatch(SANS_DIRE_LE_COMPTE);
+});
+
+test('un blocage n’est jamais promis sans dire « avec son compte »', async ({ page }) => {
+  // Ce qu’une personne bloquée ne peut plus faire, phrase par phrase, et celles qui oublient de le dire.
+  const interdits = (texte) => texte.match(/[^.]*(?:elle|personne|quelqu’un)[^.]*ne peut (?:plus|pas)[^.]*rejoindre[^.]*/gi) ?? [];
+  const sansLeDire = (phrases) => phrases.filter((phrase) => !/avec son compte/i.test(phrase));
+  expect(sansLeDire(interdits('Elle ne peut plus rejoindre une tablée où tu es. Avec son compte, elle ne peut pas la rejoindre.'))).toHaveLength(1);
+  for (const [chemin, combien] of [[DONNEES, 2], [REGLES, 2]]) {
+    const phrases = interdits(await texteDe(page, chemin));
+    expect(phrases, chemin).toHaveLength(combien);
+    expect(sansLeDire(phrases), chemin).toEqual([]);
+  }
 });
 
 test('écrire sans avoir de compte : les quatre choses qui retrouvent quelqu’un, jamais une de moins, et ce que ça ne fait pas', async ({ page }) => {

@@ -315,7 +315,7 @@ test('la page Confidentialité : les personnes que tu bloques, et l’invitation
   expect(tablee).toContain('dont l’arrivée a été validée, sauf ceux que tu as bloqués.');
   expect(normaliser(await page.locator('#suppression ~ ul').first().innerText())).toContain('Les blocages que tu as faits, et ceux qui visaient ton compte, sont supprimés.');
   expect(normaliser(await page.locator('main').innerText())).toContain('Dans l’appli, parmi les fans, les pseudos ne se montrent qu’aux personnes qui ont une place à la tablée');
-  expect(tablee).toContain('Une personne bloquée par quelqu’un de la tablée ne peut pas la rejoindre et, une fois connectée, n’en voit rien');
+  expect(tablee).toContain('Une personne bloquée par quelqu’un de la tablée ne peut pas la rejoindre avec son compte et, une fois connectée, n’en voit rien');
   await expect(page.locator('.document__date')).toHaveText('Mise à jour le 28 décembre 2026');
 });
 
@@ -329,7 +329,7 @@ test('les conditions d’utilisation : le lien d’une tablée sans pseudo hors 
   await page.goto('/cgu.html');
   const tablee = normaliser(await page.locator('#tablee ~ ul').first().innerText());
   expect(tablee).toContain('voit le bar, le match, l’heure du coup d’envoi, l’heure d’arrivée de l’hôte s’il l’a donnée, les places et l’ambiance de la salle, sans aucun pseudo, même connectée dans l’appli. Parmi les fans, seules les personnes qui ont une place à la tablée voient les pseudos et les camps. Le bar, lui, voit les pseudos, le soir du match.');
-  expect(tablee).toContain('Une personne bloquée par quelqu’un de la tablée ne peut pas la rejoindre et, une fois connectée, n’en voit rien.');
+  expect(tablee).toContain('Une personne bloquée par quelqu’un de la tablée ne peut pas la rejoindre avec son compte et, une fois connectée, n’en voit rien.');
   expect(normaliser(await page.locator('#sous-bock + p').innerText())).toContain('les pseudos de ceux dont l’arrivée a été validée, sauf ceux que tu as bloqués.');
 });
 
@@ -367,8 +367,9 @@ test('les conditions d’utilisation : « Tolérance zéro », à l’ancre que 
   expect(respect).toContain('Pas de pseudo ni de photo injurieux, haineux, sexuels ou violents');
   expect(respect).toContain('On regarde chaque signalement sous 24 heures.');
   expect(respect).toContain('il est effacé au bout de 37 jours');
-  expect(respect).toContain('pour une fermeture, tu as 30 jours. Une personne de l’équipe relit la décision et te répond sous 7 jours.');
-  expect(respect).toContain('Tu peux bloquer quelqu’un : touche son siège dans une tablée, puis « Bloquer ».');
+  expect(respect).toContain('pour une fermeture, tu as 30 jours.');
+  expect(respect).toContain('Une personne de l’équipe relit la décision et te répond sous 7 jours.');
+  expect(respect).toContain('tu peux bloquer quelqu’un : touche son siège dans une tablée, puis « Bloquer ».');
   expect(respect).toContain('Tu la débloques quand tu veux, dans Réglages, « Personnes bloquées ».');
   await expect(page.locator('#respect + ul a[href="/confidentialite.html#moderation"]')).toHaveCount(1);
   await expect(page.locator('#essentiel + ul > li', { hasText: /^Tolérance zéro/ })).toHaveCount(1);

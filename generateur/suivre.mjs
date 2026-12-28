@@ -418,7 +418,7 @@ ${etatDeLAppli}`;
     const paris = villes.paris?.nom ?? 'Paris';
     const ou = la.ouLesRegarder({
       sansBar: sansAucunBar,
-      liens: [[CHEMIN_DU_GUIDE, t.guide], [cheminDeLaVille({ cle: 'paris' }), ...(barsDeLaVille.has('paris') ? [remplir(textes.ville.titre, { ville: paris }), remplir(t.ville, { ville: paris })] : [t.journee.ou.parArrondissement])]],
+      liens: [[CHEMIN_DU_GUIDE, t.guide], [cheminDeLaVille({ cle: 'paris' }), remplir(textes.ville.titre, { ville: paris }), barsDeLaVille.has('paris') ? remplir(t.ville, { ville: paris }) : t.journee.ou.parArrondissement]],
     });
     const bars = sectionBars(soirees, `de ${competition.nom}`);
     const lesJoursSuivants = la.leCalendrier();

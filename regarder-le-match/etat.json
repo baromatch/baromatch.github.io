@@ -693,15 +693,6 @@
    "indexable": false,
    "bars": []
   },
-  "/en/matches/ipswich-town-aston-villa-2026-11-28/": {
-   "type": "match-en",
-   "cle": "ipswich-town-aston-villa-2026-11-28",
-   "date": "2026-11-28T17:30:00.000Z",
-   "empreinte": "ymBwK3U5hQSZWcWKWtaRRQ",
-   "change": "2026-12-28",
-   "indexable": false,
-   "bars": []
-  },
   "/en/matches/ipswich-town-brentford-2026-12-26/": {
    "type": "match-en",
    "cle": "ipswich-town-brentford-2026-12-26",
@@ -1136,7 +1127,7 @@
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "o4pkbyQQiQBa0fl5EXRMPg",
+   "empreinte": "6D4pWslQ_DPNtV8RLLuEAQ",
    "change": "2026-12-28",
    "indexable": true,
    "bars": []
@@ -3332,7 +3323,7 @@
    "type": "match",
    "cle": "cagliari-calcio-genoa-2027-01-02",
    "date": "2027-01-02T11:30:00.000Z",
-   "empreinte": "PyEI-fG29UTLIcMPnK99Rw",
+   "empreinte": "IAKlpgMVhk2sM9jAtUQ0-g",
    "change": "2026-12-28",
    "indexable": false,
    "bars": [],
@@ -3379,6 +3370,50 @@
    "change": "2026-12-19",
    "indexable": false,
    "sansBar": true
+  },
+  "/matchs/cagliari-calcio-sassuolo-calcio-2027-01-11/": {
+   "type": "match",
+   "cle": "cagliari-calcio-sassuolo-calcio-2027-01-11",
+   "date": "2027-01-11T17:30:00.000Z",
+   "empreinte": "ff9zD1m37uFpJ19Km6tSeg",
+   "change": "2026-12-28",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "cagliari-calcio-sassuolo-calcio-2027-01-11",
+    "ids": [
+     "cmxeoy21z00g2qxcbi857kil2"
+    ],
+    "debut": "2027-01-11T17:30:00.000Z",
+    "heureConfirmee": true,
+    "competition": "Serie A",
+    "domicile": {
+     "cle": "cagliari-calcio",
+     "court": "Cagliari",
+     "nom": "Cagliari Calcio",
+     "slug": "cagliari-calcio"
+    },
+    "exterieur": {
+     "cle": "sassuolo-calcio",
+     "court": "Sassuolo",
+     "nom": "US Sassuolo Calcio",
+     "slug": "us-sassuolo-calcio"
+    }
+   }
+  },
+  "/matchs/cagliari-calcio-sassuolo-calcio-2027-01-11/match.ics": {
+   "type": "evenement",
+   "cle": "cagliari-calcio-sassuolo-calcio-2027-01-11",
+   "empreinte": "FJWHxL7IGfpKhg7Gyq2eEA",
+   "change": "2026-12-28",
+   "indexable": false
+  },
+  "/matchs/cagliari-calcio-sassuolo-calcio-2027-01-11/partage.jpg": {
+   "type": "partage",
+   "cle": "cagliari-calcio-sassuolo-calcio-2027-01-11",
+   "empreinte": "faEqgX6LjFuTHym7gkXlAA",
+   "change": "2026-12-28",
+   "indexable": false
   },
   "/matchs/cagliari-calcio-venezia-2026-12-12/": {
    "type": "match",
@@ -5597,7 +5632,7 @@
   "/matchs/competition/bundesliga/": {
    "type": "competition",
    "cle": "bundesliga",
-   "empreinte": "inYPXtOE9He7YPFKEyBsVA",
+   "empreinte": "HvGmNTIBtOfpsgsD7MrXzQ",
    "change": "2026-12-28",
    "indexable": true,
    "bars": []
@@ -5612,7 +5647,7 @@
   "/matchs/competition/liga/": {
    "type": "competition",
    "cle": "liga",
-   "empreinte": "FPJQDZNBdfbnpSR1RW_Puw",
+   "empreinte": "1SIhBfF7ACuxX_hi_KSI6A",
    "change": "2026-12-28",
    "indexable": true,
    "bars": []
@@ -5627,7 +5662,7 @@
   "/matchs/competition/ligue-1/": {
    "type": "competition",
    "cle": "ligue-1",
-   "empreinte": "JiMiKsFcv_GDWDCbf83kkQ",
+   "empreinte": "FEC_gE2N3IPc1qNOC43VeA",
    "change": "2026-12-28",
    "indexable": true,
    "bars": []
@@ -5642,7 +5677,7 @@
   "/matchs/competition/ligue-conference/": {
    "type": "competition",
    "cle": "ligue-conference",
-   "empreinte": "8v9JU8rC8TwEvmzSE4bQ4g",
+   "empreinte": "hTQN-DCaIA3qZGFPBChmcg",
    "change": "2026-12-28",
    "indexable": false,
    "bars": []
@@ -5650,7 +5685,7 @@
   "/matchs/competition/ligue-des-champions/": {
    "type": "competition",
    "cle": "ligue-des-champions",
-   "empreinte": "xGV10ouySWOFuGUopYkLPA",
+   "empreinte": "LnqTOOO9tGOAErcGmltjHw",
    "change": "2026-12-28",
    "indexable": true,
    "bars": []
@@ -5665,7 +5700,7 @@
   "/matchs/competition/ligue-europa/": {
    "type": "competition",
    "cle": "ligue-europa",
-   "empreinte": "KiBvC1sMCTmXoBZafD7Gtw",
+   "empreinte": "uHiAi5dmiqNWxahawC94Kw",
    "change": "2026-12-28",
    "indexable": true,
    "bars": []
@@ -5680,7 +5715,7 @@
   "/matchs/competition/premier-league/": {
    "type": "competition",
    "cle": "premier-league",
-   "empreinte": "RwrrutUADaQ4-xWDLo3uPQ",
+   "empreinte": "iX1TG3oHeEbqP2GL2VYeHw",
    "change": "2026-12-28",
    "indexable": true,
    "bars": []
@@ -5695,7 +5730,7 @@
   "/matchs/competition/serie-a/": {
    "type": "competition",
    "cle": "serie-a",
-   "empreinte": "BKbzg1YeYHzGKjq5IIT2aA",
+   "empreinte": "VMsnKuEDtUn4S4LmFjkviw",
    "change": "2026-12-28",
    "indexable": true,
    "bars": []
@@ -6502,36 +6537,6 @@
      "court": "PSV Eindhoven",
      "nom": "PSV Eindhoven",
      "slug": "psv-eindhoven"
-    },
-    "exterieur": {
-     "cle": "atletico",
-     "court": "Atlético",
-     "nom": "Atlético de Madrid",
-     "slug": "atletico-de-madrid"
-    }
-   }
-  },
-  "/matchs/elche-atletico-2026-11-28/": {
-   "type": "match",
-   "cle": "elche-atletico-2026-11-28",
-   "date": "2026-11-28T17:30:00.000Z",
-   "empreinte": "95hrMFZiTUfdxqPLfPOPnA",
-   "change": "2026-12-28",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "elche-atletico-2026-11-28",
-    "ids": [
-     "cmwt6dovo001brcsst5nmk0rj"
-    ],
-    "debut": "2026-11-28T17:30:00.000Z",
-    "heureConfirmee": true,
-    "competition": "LaLiga",
-    "domicile": {
-     "cle": "elche",
-     "court": "Elche",
-     "nom": "Elche CF",
-     "slug": "elche-cf"
     },
     "exterieur": {
      "cle": "atletico",
@@ -8053,7 +8058,7 @@
    "type": "match",
    "cle": "inter-sassuolo-calcio-2027-01-03",
    "date": "2027-01-03T11:30:00.000Z",
-   "empreinte": "ERzZmXavarp1BsLcpI_dfQ",
+   "empreinte": "eRpUvaer4Z9mEHoKlQEXoQ",
    "change": "2026-12-28",
    "indexable": false,
    "bars": [],
@@ -8128,36 +8133,6 @@
      "court": "Torino",
      "nom": "Torino FC",
      "slug": "torino-fc"
-    }
-   }
-  },
-  "/matchs/ipswich-town-aston-villa-2026-11-28/": {
-   "type": "match",
-   "cle": "ipswich-town-aston-villa-2026-11-28",
-   "date": "2026-11-28T17:30:00.000Z",
-   "empreinte": "T3HaU4uFyaOENjp63O9jOA",
-   "change": "2026-12-28",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "ipswich-town-aston-villa-2026-11-28",
-    "ids": [
-     "cmwt6doz6001lrcssof4d5usj"
-    ],
-    "debut": "2026-11-28T17:30:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Premier League",
-    "domicile": {
-     "cle": "ipswich-town",
-     "court": "Ipswich",
-     "nom": "Ipswich Town FC",
-     "slug": "ipswich-town-fc"
-    },
-    "exterieur": {
-     "cle": "aston-villa",
-     "court": "Aston Villa",
-     "nom": "Aston Villa",
-     "slug": "aston-villa"
     }
    }
   },
@@ -10447,7 +10422,7 @@
    "type": "match",
    "cle": "naples-cagliari-calcio-2027-01-07",
    "date": "2027-01-07T19:45:00.000Z",
-   "empreinte": "vbTdsDzp9HU9JLh7jsJ2ZA",
+   "empreinte": "ZStP3lkH3FrwkDMfO-t-_Q",
    "change": "2026-12-28",
    "indexable": false,
    "bars": [],
@@ -12612,7 +12587,7 @@
    "type": "match",
    "cle": "sassuolo-calcio-udinese-calcio-2027-01-07",
    "date": "2027-01-07T17:30:00.000Z",
-   "empreinte": "87vtA2R0pZwSGibKwC_Xrg",
+   "empreinte": "CWRCu_rQQTohK8Tk3RQ3TQ",
    "change": "2026-12-28",
    "indexable": false,
    "bars": [],
@@ -12875,36 +12850,6 @@
    "empreinte": "v60vONfhICMWSLd3FOC8kw",
    "change": "2026-12-28",
    "indexable": false
-  },
-  "/matchs/stuttgart-francfort-2026-11-28/": {
-   "type": "match",
-   "cle": "stuttgart-francfort-2026-11-28",
-   "date": "2026-11-28T17:30:00.000Z",
-   "empreinte": "x3KjP5a_Yqt7Gn0LvjUe9Q",
-   "change": "2026-12-28",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "stuttgart-francfort-2026-11-28",
-    "ids": [
-     "cmvxrana5001cz71oclnp0tkt"
-    ],
-    "debut": "2026-11-28T17:30:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Bundesliga",
-    "domicile": {
-     "cle": "stuttgart",
-     "court": "Stuttgart",
-     "nom": "VfB Stuttgart",
-     "slug": "vfb-stuttgart"
-    },
-    "exterieur": {
-     "cle": "francfort",
-     "court": "Francfort",
-     "nom": "Eintracht Frankfurt",
-     "slug": "eintracht-frankfurt"
-    }
-   }
   },
   "/matchs/stuttgart-lille-2026-12-09/": {
    "type": "match",
@@ -17312,6 +17257,28 @@
    "empreinte": "2CQwn5dRRViLwmNpzYW-dQ",
    "sequence": 0,
    "modifie": "2026-12-27T19:42:09Z"
+  },
+  "cmxeoy21z00g2qxcbi857kil2@baromatch.fr": {
+   "ids": [
+    "cmxeoy21z00g2qxcbi857kil2"
+   ],
+   "slug": "cagliari-calcio-sassuolo-calcio-2027-01-11",
+   "debut": "2027-01-11T17:30:00.000Z",
+   "heureConfirmee": true,
+   "competition": "Serie A",
+   "domicile": {
+    "cle": "cagliari-calcio",
+    "court": "Cagliari",
+    "nom": "Cagliari Calcio"
+   },
+   "exterieur": {
+    "cle": "sassuolo-calcio",
+    "court": "Sassuolo",
+    "nom": "US Sassuolo Calcio"
+   },
+   "empreinte": "zenTASUP5MxJmQGKQUtyeg",
+   "sequence": 0,
+   "modifie": "2026-12-28T18:08:41Z"
   },
   "cmxeoy22000g4qxcb704unb9p@baromatch.fr": {
    "ids": [

@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy21z00g2qxcbi857kil2@baromatch.fr
+DTSTAMP:20261228T180841Z
+SEQUENCE:0
+DTSTART:20270111T173000Z
+DTEND:20270111T193000Z
+SUMMARY:Cagliari – Sassuolo
+DESCRIPTION:Serie A · Cagliari Calcio – US Sassuolo Calcio\nCoup d’env
+ oi lundi 11 janvier à 18:30\, heure de Paris.\nLa page du match : https:
+ //baromatch.fr/matchs/cagliari-calcio-sassuolo-calcio-2027-01-11/
+URL:https://baromatch.fr/matchs/cagliari-calcio-sassuolo-calcio-2027-01-11/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

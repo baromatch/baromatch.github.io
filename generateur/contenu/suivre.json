@@ -240,7 +240,7 @@
       "tard": "{match}, {jour} à {heure} : fin vers {fin}.",
       "tardSuite": "Demande jusqu’à quelle heure on y mange, et si le bar reste ouvert jusqu’au bout.",
       "chaine": "Baromatch ne donne pas la chaîne : demande au bar, il la connaît.",
-      "parArrondissement": "Paris, arrondissement par arrondissement"
+      "parArrondissement": "Arrondissement par arrondissement"
     },
     "trouverUnBar": { "plusieurs": "Comment trouver un bar pour ces matchs", "un": "Comment trouver un bar pour ce match" },
     "annonce": "{bars} annonce au moins un de ces matchs",

@@ -275,7 +275,7 @@ test('ailleurs dans la page Confidentialité : les bases, qui voit quoi, les dur
   expect(normaliser(await page.locator('main > p', { hasText: /^Si ton compte est fermé/ }).textContent())).toBe(COMPTE_FERME);
   // La page d’une tablée : le pseudo de qui invite pour qui a le lien ; les autres pour qui y a sa place.
   const tablee = normaliser(await page.locator('h3:text-is("La page d’une tablée") + p').textContent());
-  expect(tablee).toContain('les places qui restent. Si elle te propose de garder ta place, elle te dit aussi le pseudo de la personne qui t’invite, et aucun autre.');
+  expect(tablee).toContain('les places qui restent et le pseudo de la personne qui t’invite, aucun autre.');
   expect(tablee).toMatch(/Si tu y gardes ta place sans compte, la page te les montre aussi \(voir « Sans compte »\)\.$/);
   const texte = normaliser(await page.locator('main').textContent());
   expect(texte).toContain(PREVENIR);

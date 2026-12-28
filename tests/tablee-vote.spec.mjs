@@ -312,7 +312,7 @@ test('la table gardée : le même lien répond l’invitation de la tablée, que
   await expect(page.locator('.tablee__vote-bar')).toHaveCount(3);
   await page.clock.runFor(30_000);
   await expect(page.locator('#tablee-titre')).toHaveText('Une place t’attend.');
-  await expect(page.locator('#tablee-etat')).toHaveText('Il reste 3 places à la table.');
+  await expect(page.locator('#tablee-etat')).toHaveText('Il reste 3 places à la table de Nico_B.');
   await expect(page.locator('#tablee-heure')).toHaveText('Ce soir, coup d’envoi à 21 hArrivée prévue à 20 h 30');
   await expect(page.locator('#tablee-vote')).toBeHidden();
   expect(journal.invitations).toHaveLength(2);

@@ -8,7 +8,8 @@
    n’apparaît pas : qui la voit n’a, presque toujours, pas l’appli. Elle lui dit donc ce qu’est une tablée, l’invitation,
    qu’il peut venir sans l’appli, puis comment l’installer. Sur Android, « Ouvrir dans l’appli » sert à qui l’a quand
    même : un lien ouvert dans le navigateur d’une autre appli, ou une appli installée avant assetlinks.json.
-   Aucune donnée personnelle : ni le pseudo de l’hôte, ni ceux de la tablée, même si le serveur les envoie.
+   Une seule donnée personnelle : le pseudo de qui invite, quand le serveur le dit (le propriétaire, 28 décembre 2026). Jamais ceux de
+   la tablée, même si le serveur les envoie ; et jamais dans l’onglet ni dans l’adresse.
    Quand le serveur dit « guests: true », garder sa place se fait sur cette page, sans compte : ce script charge alors les fichiers
    qui le font (invite.js) et leur passe l’invitation. Tant qu’il ne le dit pas, aucun n’est demandé.
 
@@ -311,11 +312,13 @@
 
   function ditLesPlaces(invitation) {
     var libres = typeof invitation.open === "number" ? invitation.open : null;
+    var hote = texte(invitation.host && invitation.host.pseudo);
+    var table = "à la table" + (hote ? (/^[aeiouhàâäéèêëîïôöùûü]/i.test(hote) ? " d’" : " de ") + hote : "") + ".";
     if (invitation.full || libres === 0) {
-      return aller("pleine", "La table est pleine.", "Le bar a peut-être encore de la place : demande à la personne qui t’invite.");
+      return aller("pleine", "La table est pleine.", "Le bar a peut-être encore de la place : demande à " + (hote ? hote + ", qui t’invite." : "la personne qui t’invite."));
     }
     aller("ouverte", "Une place t’attend.",
-      libres === 1 ? "Il reste 1 place à la table." : libres ? "Il reste " + libres + " places à la table." : "");
+      libres === 1 ? "Il reste 1 place " + table : libres ? "Il reste " + libres + " places " + table : hote ? "À" + table.slice(1) : "");
   }
 
   function lienVersLAppli(code) {

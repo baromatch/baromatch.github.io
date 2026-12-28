@@ -32,9 +32,9 @@
 /* ---------- Ce qui se lit ---------- */
 .invite__page { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); max-width: 27.5rem; margin: 0 auto; padding: 0 20px 36px; }
 .invite__sur { margin: 0 0 3px; color: rgba(247, 247, 249, 0.88); font-size: 0.9375rem; font-weight: 650; }
-.invite h1.invite__titre { margin: 0; max-width: none; color: var(--blanc-nuit); font-size: 1.875rem; font-size: clamp(1.625rem, 8cqi, 2.25rem); font-weight: 800; font-stretch: 100%; font-variation-settings: "opsz" 30; line-height: 1.05; letter-spacing: -0.032em; text-wrap: balance; }
+.invite h1.invite__titre { overflow-wrap: anywhere; margin: 0; max-width: none; color: var(--blanc-nuit); font-size: 1.875rem; font-size: clamp(1.625rem, 8cqi, 2.25rem); font-weight: 800; font-stretch: 100%; font-variation-settings: "opsz" 30; line-height: 1.05; letter-spacing: -0.032em; text-wrap: balance; }
 .invite__titre:focus { outline: none; }
-.invite__faits { display: grid; gap: 1px; margin: 8px 0 0; padding: 0; list-style: none; font-size: 1.0625rem; font-weight: 600; line-height: 1.34; }
+.invite__faits { overflow-wrap: anywhere; display: grid; gap: 1px; margin: 8px 0 0; padding: 0; list-style: none; font-size: 1.0625rem; font-weight: 600; line-height: 1.34; }
 .invite__faits li { margin: 0; padding: 0; }
 .invite__faits .fort { font-weight: 750; }
 .invite__faits .invite__chez { margin-bottom: 7px; font-weight: 600; text-wrap: balance; }

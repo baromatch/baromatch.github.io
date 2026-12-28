@@ -851,6 +851,28 @@ for (const [nom, [sienne, quand, bouton]] of Object.entries(QUESTIONS)) {
   }
 }
 
+test('les noms les plus longs, 20 signes, à 320 px, texte à 200 % : rien ne sort de l’écran, de l’invitation à la porte', async ({ page }) => {
+  const long = 'wwwwwwwwwwwwwwwwwwww';
+  const sienne = CHEZ_UN_AMI();
+  sienne.user.username = long;
+  sienne.places[0].tablee.hostPseudo = long;
+  sienne.places[0].tablee.members[0].pseudo = long;
+  await page.setViewportSize({ width: 320, height: 640 });
+  await agrandir(page, 200);
+  const s = await jouerLeServeur(page, { invitation: { ...TABLE_OUVERTE(), host: { pseudo: long } } });
+  await aLHeure(page, aParis('20:10'));
+  await page.goto(LIEN);
+  await expect(titre(page)).toContainText(long);
+  expect(await horsDeLEcran(page)).toEqual([]);
+  s.page = sienne;
+  s.page.now = new Date(aParis('20:10')).toISOString();
+  await page.evaluate((retenu) => localStorage.setItem('baromatch:invite', JSON.stringify({ v: 1, ecart: 0, ...retenu })), suivi(sienne));
+  await page.reload();
+  await expect(titre(page)).toHaveText('Montre ce QR à la porte');
+  await expect(page.locator('#invite')).toContainText(long);
+  expect(await horsDeLEcran(page)).toEqual([]);
+});
+
 test('un navigateur d’avant 2023, sans les règles récentes de la feuille : le rond, le geste et le code tiennent quand même', async ({ page }) => {
   await page.route('**/invite.css', async (route) => {
     const reponse = await route.fetch();

@@ -350,6 +350,20 @@ test.describe('un fichier manque', () => {
     await expect(page.locator('#invite')).toHaveCount(0);
   });
 
+  test('sa feuille n’arrive jamais, à la porte : au bout de cinq secondes la page se montre, et le code se lit', async ({ page }) => {
+    await page.route('**/invite.css', () => {});
+    const s = await jouerLeServeur(page, { page: CHEZ_UN_AMI() });
+    s.page.now = new Date(aParis('20:20')).toISOString();
+    await aLHeure(page, aParis('20:20'));
+    await retenir(page, suivi(CHEZ_UN_AMI()));
+    // Le moment du premier affichage, tel que le navigateur le mesure.
+    await page.addInitScript(() => { window.peint = null; new PerformanceObserver((vus) => { window.peint ??= vus.getEntries()[0].startTime; }).observe({ type: 'paint', buffered: true }); });
+    await page.goto(LIEN, { waitUntil: 'commit' });
+    await expect.poll(() => page.evaluate(() => window.peint), { timeout: 9000 }).not.toBe(null);
+    expect(await page.evaluate(() => window.peint)).toBeLessThan(6500);
+    await expect(page.locator('.languette b')).toHaveText('495\u2009260');
+  });
+
   test('ils tardent : l’invitation attend cinq secondes, pas plus ; arrivés ensuite, ils la prennent', async ({ page }) => {
     let lacher = null;
     const attente = new Promise((suite) => { lacher = suite; });

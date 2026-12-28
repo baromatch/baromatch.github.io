@@ -12,7 +12,7 @@ import { effaceLe, HEURE, MINUTE, retardPossible } from "./invite-etats.mjs";
 import { tenir } from "./invite-geste.mjs";
 
 const CARTE = "https://www.google.com/maps/search/?api=1&query=";
-const CONTACT = "mailto:contact@baromatch.fr";
+const CONTACT = "contact@baromatch.fr";
 /** L’heure où le bar attend quelqu’un : celle que la table a dite, sinon dix minutes avant le match. */
 const AVANT_LE_MATCH = 10 * MINUTE;
 /** À partir de 17 h la lampe s’allume ; un match la garde allumée jusqu’à sa fin. */
@@ -51,7 +51,8 @@ const lienVersLaCarte = (bar) => CARTE + encodeURIComponent([bar.name, bar.addre
  * Pose la page dans `racine`. `faire` : ce que chaque geste demande à invite.js.
  * `montrer(modele)` redessine ce qui a changé, et seulement cela. Un modèle :
  *   ecran (invite-etats.mjs, plus « complet »), page, langue, maintenant, mode (« tenir » | « bouton »), panneau, message, occupe,
- *   horsLigne, codeVu, toutJusteGardee, brouillon { prenom, age, combien, email }, navigateur { nom, lien }, pourLAppli
+ *   horsLigne, codeVu, enGrand, toutJusteGardee, brouillon { prenom, age, combien, email }, navigateur { nom, lien }, fragile (ce
+ *   navigateur ne retient rien), pourLAppli (la fiche de l’appli, quand tout le monde peut l’installer)
  */
 export function creerLaVue({ racine, faire }) {
   const titre = el("h1", { class: "invite__titre", tabindex: "-1" });
@@ -97,7 +98,7 @@ export function creerLaVue({ racine, faire }) {
     const texte = m.suites[suite];
     if (suite === "carte" && bar) return lien(texte, lienVersLaCarte(bar), { class: "invite__verre", rel: "noopener" });
     if (suite === "cesoir") return lien(texte, "/ce-soir/", { class: "invite__verre" });
-    if (suite === "ecrire") return lien(texte, CONTACT, { class: "invite__verre" });
+    if (suite === "ecrire") return lien(texte, `mailto:${CONTACT}`, { class: "invite__verre" });
     if (suite === "prenom") return null;
     return verre(texte, () => faire.suite(suite));
   }
@@ -124,21 +125,23 @@ export function creerLaVue({ racine, faire }) {
   }
 
   const etat = (nom) => { rond.piece.noeud.dataset.etat = nom; };
+  // On touche sa place comme on touche une photo : la place montre son QR, le QR prend toute la largeur.
+  table.addEventListener("click", (e) => { if (["gardee", "code"].includes(e.target.closest(".rond-i:not(.rond-i--ami)")?.dataset.etat) && modele.page?.code) faire.voirLeCode(); });
 
   // ---------- Écrire son prénom dessus, et garder le doigt ----------
 
   function formulaire() {
     const { brouillon, mode } = modele;
     const prenom = el("input", {
-      id: "invite-prenom", class: "invite__prenom", type: "text", name: "prenom", value: brouillon.prenom, maxlength: 20, autocomplete: "given-name", autocapitalize: "words",
+      id: "invite-prenom", class: "invite__prenom", type: "text", name: "prenom", value: brouillon.prenom, readonly: Boolean(modele.ecran.pseudo), maxlength: 20, autocomplete: "given-name", autocapitalize: "words",
       autocorrect: "off", spellcheck: "false", enterkeyhint: "done", required: true, "aria-describedby": "invite-vu",
     });
     const age = el("input", { id: "invite-age", type: "checkbox", name: "age", checked: brouillon.age, required: true });
-    const doigt = el("button", { id: "invite-doigt", type: "button", class: "invite__doigt", "aria-label": m.geste.nom, "aria-describedby": "invite-promesse" }, el("span", { texte: m.geste.ici }));
+    const doigt = el("button", { id: "invite-doigt", type: "button", class: "invite__doigt", "aria-label": m.geste.nom, "aria-describedby": "invite-promesse" }, el("span", { texte: m.geste.bouton }));
     const form = el("form", { class: "invite__form", novalidate: true },
       el("label", { class: "invite__label", for: "invite-prenom", texte: m.formulaire.prenom }), prenom,
       el("label", { class: "invite__age", for: "invite-age" }, age, el("span", { texte: m.formulaire.age })),
-      mode === "tenir" ? doigt : null);
+      mode === "tenir" ? doigt : enLigne() ? ambre(m.geste.bouton, () => form.garderAuBouton(), { id: "invite-garder" }) : null);
 
     const relire = () => {
       Object.assign(brouillon, { prenom: prenom.value, age: age.checked });
@@ -155,6 +158,13 @@ export function creerLaVue({ racine, faire }) {
     };
     const garder = () => faire.garder({ prenom: prenom.value.trim() });
     prenom.addEventListener("input", relire);
+    // Le clavier prend la moitié de l’écran : le rond monte, et le prénom, la case et le geste restent sous les yeux.
+    let monter = 0;
+    prenom.addEventListener("focus", () => {
+      noeud.classList.add("est-ecrit");
+      monter = setTimeout(() => scrollTo({ top: scrollY + (enLigne() ? form : rond.piece.noeud).getBoundingClientRect().top - 10, behavior: "smooth" }), 280);
+    });
+    prenom.addEventListener("blur", () => { clearTimeout(monter); noeud.classList.remove("est-ecrit"); });
     age.addEventListener("change", () => { relire(); faire.dire(null); });
     prenom.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); prenom.blur(); } });
     form.addEventListener("submit", (e) => e.preventDefault());
@@ -175,6 +185,9 @@ export function creerLaVue({ racine, faire }) {
     return form;
   }
 
+  /** Texte agrandi, écran étroit : le formulaire s’écrit sous les mots, plus sur le rond (invite.css). */
+  const enLigne = () => getComputedStyle(formes()).aspectRatio === "auto";
+
   /** Lâché : la lumière rentre dans le doigt, en trois dixièmes de seconde. */
   function revenirAuNoir() {
     const piece = rond.piece.noeud;
@@ -189,32 +202,44 @@ export function creerLaVue({ racine, faire }) {
     const { bar, match } = ecran.invitation;
     const complet = ecran.nom === "complet";
     const quand = m.invitation.quand(majuscule(jourDe(modele.langue, match.startAt, modele.maintenant)), heureSure(match) ? heureDe(match.startAt) : null);
-    partie("tete", faits, [ecran.nom, ecran.invitation, modele.langue, quand, navigateur], () => [
-      ligne(complet ? m.complet.seul(auBar(modele.langue, bar.name)) : m.invitation.chez, "invite__chez"),
+    const chez = () => ligne(complet ? m.complet.seul(auBar(modele.langue, bar.name)) : m.invitation.chez, "invite__chez");
+    partie("tete", faits, [ecran.nom, ecran.invitation, modele.langue, quand, navigateur, enLigne()], () => [
+      enLigne() ? null : chez(),
       ligne(nomDuMatch(match), "fort"),
       ligne(`${quand} · ${bar.name}`),
-      carte(bar),
+      enLigne() ? null : carte(bar),
+      ligne(m.invitation.sansRien, "invite__gratuit"),
       navigateur ? el("li", { class: "invite__ailleurs" }, el("span", { texte: `${m.ailleurs.conseil(navigateur.nom)} ` }),
         navigateur.lien ? lien(m.ailleurs.ouvrir, navigateur.lien) : el("span", { texte: m.ailleurs.menu })) : null,
     ]);
     poserLeRond(bar, match, ecran.invitation.taken);
     etat(occupe ? "attente" : "nuit");
-    partie("form", formes(), [modele.langue, mode, ecran.nom], formulaire);
+    partie("form", formes(), [modele.langue, mode, ecran.nom, ecran.pseudo, enLigne()], formulaire);
     formes().toggleAttribute("inert", Boolean(occupe));
     partie("redit", redit, [], () => []);
     partie("languette", languettes(), [], () => []);
 
     const limite = ecran.invitation.keptUntil && heureSure(match) ? m.invitation.attend(heureDe(ecran.invitation.keptUntil)) : null;
-    partie("sous", sous, ["invitation", modele.langue, mode, occupe, message, complet && modele.brouillon.combien, limite], () => [
+    partie("sous", sous, ["invitation", modele.langue, mode, occupe, message, complet && modele.brouillon.combien, limite, enLigne()], () => [
       complet ? combien(ecran.max) : null,
-      mode === "bouton" && !occupe ? ambre(m.geste.bouton, () => formes().firstElementChild.garderAuBouton(), { id: "invite-garder" }) : null,
+      mode === "bouton" && !occupe && !enLigne() ? ambre(m.geste.bouton, () => formes().firstElementChild.garderAuBouton(), { id: "invite-garder" }) : null,
       occupe ? el("p", { class: "invite__geste", role: "status", texte: m.geste.attente }) : dire(bar),
-      el("p", { class: "invite__promesse", id: "invite-promesse" }, el("b", { texte: m.invitation.gratuit }), limite ? ` ${limite}` : "", el("br"), m.invitation.sansRien),
+      enLigne() ? el("ul", { class: "invite__faits invite__faits--bas", role: "list" }, chez(), carte(bar)) : null,
+      el("p", { class: "invite__promesse", id: "invite-promesse" }, el("b", { texte: m.invitation.gratuit }), limite ? ` ${limite}` : ""),
       mode === "tenir" && !occupe ? discret(m.geste.plutot, () => faire.mode("bouton"), { id: "invite-plutot" }) : null,
       el("p", { class: "invite__petit", id: "invite-vu", texte: m.formulaire.vu }),
+      ecran.ailleurs?.length ? aussi(ecran.ailleurs[0].barMatch) : null,
     ]);
     return { titre: complet ? m.complet.titre : m.invitation.titre };
   }
+
+  /** Il a une autre place à venir, gardée depuis un autre lien : elle est à un appui. */
+  const aussi = ({ bar, match }) => el("p", { class: "invite__aussi" }, el("span", { texte: m.invitation.ailleurs(jourDe(modele.langue, match.startAt, modele.maintenant), auBar(modele.langue, bar.name)) }),
+    discret(m.suites.voir, () => faire.suite("voir"), { id: "invite-voir" }));
+
+  /** Qui a gardé sa place dans un autre navigateur retrouve ici une invitation toute neuve : la réponse tient dans la page. */
+  const perdue = () => el("details", { class: "invite__perdue" }, el("summary", { texte: m.invitation.perdue }), el("p", { texte: m.invitation.retrouver }),
+    el("p", null, m.invitation.ecrire[0], lien(CONTACT, `mailto:${CONTACT}`), m.invitation.ecrire[1]));
 
   /** À combien on vient, quand on garde une place à soi : de un à quatre. */
   const combien = (max) => el("fieldset", { class: "invite__combien" }, el("legend", { texte: m.complet.combien }),
@@ -251,7 +276,7 @@ export function creerLaVue({ racine, faire }) {
   const autresDe = (tablee) => (tablee?.members ?? []).filter((membre) => !membre.you).map((membre) => membre.pseudo);
 
   function ecranGarde() {
-    const { ecran: { place, moment }, page, panneau, langue, horsLigne, maintenant } = modele;
+    const { ecran: { place, moment }, page, panneau, langue, horsLigne, maintenant, navigateur, fragile } = modele;
     const { bar, match } = place.barMatch;
     // Il vient de garder sa place : la page le lui dit d’abord, même une heure avant le match ; son QR est à un appui.
     const alaPorte = modele.codeVu || (moment !== "avant" && !modele.toutJusteGardee);
@@ -275,6 +300,7 @@ export function creerLaVue({ racine, faire }) {
     // Le code pas encore lu (la réponse s’est perdue juste après le oui) : le rond montre la place, et la page relit.
     const qr = alaPorte ? qrDuCode(page.code, m.porte.qr) : null;
     etat(qr ? "code" : "gardee");
+    piece.noeud.classList.toggle("en-grand", Boolean(qr) && modele.enGrand);
     partie("form", formes(), [], () => []);
     const milieu = JSON.stringify([place, alaPorte, page.code, langue]);
     if (dessin.milieu !== milieu) {
@@ -290,7 +316,8 @@ export function creerLaVue({ racine, faire }) {
 
     const retard = retardPossible(place, maintenant);
     const inviter = place.tablee?.role === "HOST" && place.tablee.open > 0 && maintenant < Date.parse(match.startAt);
-    partie("sous", sous, ["gardee", place, langue, panneau, modele.message, modele.occupe, alaPorte, retard, inviter, modele.pourLAppli, modele.lienAEnvoyer], () => {
+    const revenir = fragile ? m.gardee.oublie(place.passNumber) : navigateur ? m.gardee.revenirDans(navigateur.nom) : m.gardee.revenir;
+    partie("sous", sous, ["gardee", place, langue, panneau, modele.message, modele.occupe, alaPorte, retard, inviter, modele.pourLAppli, modele.lienAEnvoyer, revenir], () => {
       if (panneau) return panneaux[panneau](place);
       return [
         dire(bar),
@@ -299,7 +326,7 @@ export function creerLaVue({ racine, faire }) {
         modele.pourLAppli ? verre(m.ailleurs.appli, faire.emporter, { id: "invite-appli", "aria-disabled": modele.occupe ? "true" : null }) : null,
         el("ul", { class: "invite__conseils", role: "list" },
           el("li", { class: "fort", texte: m.gardee.capture }),
-          alaPorte ? null : el("li", { texte: m.gardee.revenir })),
+          alaPorte && !fragile ? null : el("li", { texte: revenir })),
         el("div", { class: "invite__gestes" },
           alaPorte || !page.code ? null : discret(m.gardee.voirLeCode, faire.voirLeCode, { id: "invite-code" }),
           retard ? discret(m.retard.bouton, () => faire.panneau("retard"), { id: "invite-retard" }) : null,
@@ -433,10 +460,14 @@ export function creerLaVue({ racine, faire }) {
   // ---------- Le bas : ce qu’on garde de lui, comment l’effacer, la langue ----------
 
   function dessinerLePied() {
-    const { page, langue, ecran } = modele;
+    const { page, langue, ecran, pourLAppli } = modele;
     const suivi = Boolean(page) && ecran.nom !== "partie";
+    const nouveau = !suivi && ["invitation", "complet"].includes(ecran.nom);
     const fin = suivi ? effaceLe(page) : null;
-    partie("pied", pied, [langue, suivi, fin], () => [
+    partie("pied", pied, [langue, suivi, fin, nouveau, pourLAppli], () => [
+      nouveau ? el("p", { texte: m.invitation.cest }) : null,
+      nouveau ? perdue() : null,
+      pourLAppli ? lien(m.ailleurs.gratuite, pourLAppli, { class: "invite__discret", id: "invite-store", rel: "noopener" }) : null,
       fin ? el("p", { texte: m.effacer.quand(dateDe(langue, fin, { semaine: false })) }) : null,
       el("div", { class: "invite__gestes" },
         suivi ? discret(m.effacer.bouton, () => faire.panneau("effacer"), { id: "invite-effacer" }) : null,

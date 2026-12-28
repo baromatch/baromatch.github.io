@@ -6,6 +6,7 @@
    que ça fait (invite-etats.mjs) et son dessin (invite-vue.mjs). La page se relit tant qu’on la regarde, jamais cachée. Le code du
    lien, la clé, le prénom et les six chiffres ne vont ni dans une adresse, ni dans un titre, ni dans un partage. */
 
+import { regler } from "./invite-dom.mjs";
 import { attenteAvantRelecture, ecranDe, perimee } from "./invite-etats.mjs";
 import { creerLaMemoire } from "./invite-memoire.mjs";
 import { ditDuRefus, langueDe, motsEn, heureDe } from "./invite-mots.mjs";
@@ -37,7 +38,7 @@ function demarrer() {
   const serveur = creerLeServeur({ api: API, memoire });
   const code = codeDuLien();
   const calme = matchMedia("(prefers-reduced-motion: reduce)");
-  const enGrand = () => innerWidth / parseFloat(getComputedStyle(html).fontSize) < LARGEUR_MINI_REM;
+  const enGrand = () => html.clientWidth / parseFloat(getComputedStyle(html).fontSize) < LARGEUR_MINI_REM;
 
   let lien = null;              // { code, etat, invitation } : ce que tablee.js a lu
   let vue = null;
@@ -51,8 +52,8 @@ function demarrer() {
   let autreTable = null;        // { max } : la table est complète, le bar a encore des places
 
   const etat = {
-    langue: langueDe(navigator.languages), mode: calme.matches || enGrand() ? "bouton" : "tenir", panneau: null, message: null, occupe: false, horsLigne: false, codeVu: false, toutJusteGardee: false,
-    lienAEnvoyer: null, pourLAppli: false, brouillon: { prenom: "", age: false, combien: 1, email: "" },
+    langue: langueDe(navigator.languages), mode: calme.matches || enGrand() ? "bouton" : "tenir", panneau: null, message: null, occupe: false, horsLigne: false, codeVu: false, enGrand: false, toutJusteGardee: false,
+    lienAEnvoyer: null, pourLAppli: null, brouillon: { prenom: "", age: false, combien: 1, email: "" },
     navigateur: navigateurDUneAppli({ adresse: `https://baromatch.fr${location.pathname}` }),
   };
   const maintenant = () => Date.now() + ecart;
@@ -71,6 +72,15 @@ function demarrer() {
     return ecran;
   }
 
+  /** Le menu du site s’efface : la page garde sa place au pixel près, rien ne saute sous le doigt. */
+  function prendreLaPage(sienne) {
+    const contenu = document.getElementById("contenu");
+    const [neuve, haut] = [sienne && !html.classList.contains("est-invite"), contenu.offsetTop];
+    html.classList.toggle("est-invite", sienne);
+    html.classList.remove("est-suivi");
+    if (neuve) { regler(contenu, { "--rendu": "0px" }); regler(contenu, { "--rendu": `${haut - contenu.offsetTop}px` }); }
+  }
+
   function montrer(options) {
     const ecran = ecranDuMoment();
     // Rien à montrer ici : la page de tablee.js reprend sa place, telle qu’elle est sans ce fichier.
@@ -78,14 +88,14 @@ function demarrer() {
     // L’écran change tout seul (le bar a dit oui, l’heure est passée) : ce qui avait été répondu avant n’a plus de sens.
     if (!options?.geste && ecran.nom !== dernierEcran) Object.assign(etat, { message: null, panneau: null });
     dernierEcran = ecran.nom;
-    html.classList.toggle("est-invite", sienne);
-    html.classList.remove("est-suivi");
+    prendreLaPage(sienne);
     html.lang = sienne ? etat.langue : "fr";
+    document.querySelector(".lien-evitement").textContent = motsEn(html.lang).contenu;
     if (!sienne) { if (vue) vue.noeud.hidden = true; return; }
-    vue ??= creerLaVue({ racine: document.getElementById("contenu"), faire });
+    if (!vue) { vue = creerLaVue({ racine: document.getElementById("contenu"), faire }); regarderLesStores(); }
     vue.noeud.hidden = false;
     if (ecran.pseudo) Object.assign(etat.brouillon, { prenom: ecran.pseudo, age: true });
-    vue.montrer({ ...etat, brouillon: etat.brouillon, ecran, page: memoire.lire().page, maintenant: maintenant() }, options);
+    vue.montrer({ ...etat, ecran, page: memoire.lire().page, fragile: ecran.nom === "gardee" && memoire.fragile(), maintenant: maintenant() }, options);
   }
 
   /** Un geste a fini : l’écran d’après, et le message s’il y en a un. */
@@ -163,7 +173,6 @@ function demarrer() {
     navigator.vibrate?.(40);
     await lireEnfin(reponse.place, invitation);
     ouvrirSansReseau();
-    regarderLesStores();
     return conclure();
   });
 
@@ -246,7 +255,7 @@ function demarrer() {
   /** La table est complète : ce bar a-t-il encore des places pour qui n’a pas de compte ? */
   async function chercherUneAutrePlace() {
     const invitation = lien?.invitation;
-    if (!invitation?.guests || !invitation.bar?.slug) return;
+    if (!invitation?.guests || !invitation.bar?.slug || memoire.lire().page?.accountNeeded) return;
     const reponse = await serveur.lireLeBar(invitation.bar.slug);
     const soiree = reponse.ok ? reponse.soirees.find((une) => une.matchId === invitation.match.id) : null;
     const libres = soiree?.reservationsOpen ? Math.min(4, soiree.remainingGuestSeats ?? 0) : 0;
@@ -260,7 +269,13 @@ function demarrer() {
     panneau(nom) { Object.assign(etat, { panneau: nom, message: null }); montrer({ geste: true }); },
     langue(langue) { etat.langue = langue; etat.message = null; montrer(); },
     mode(mode) { etat.mode = mode; etat.message = null; montrer(); document.getElementById("invite-garder")?.focus(); },
-    voirLeCode() { etat.codeVu = true; veiller(); montrer({ geste: true }); },
+    /** Un premier appui montre le QR ; les suivants l’agrandissent, puis le remettent. */
+    voirLeCode() {
+      if (vue.noeud.querySelector(".languette--grande")) etat.enGrand = !etat.enGrand;
+      etat.codeVu = true;
+      montrer({ geste: true });
+      veiller();
+    },
     /** Le geste n’est pas allé au bout : la page répond sur le moment ; au deuxième raté, elle tend un vrai bouton. */
     lache(bref) {
       const m = motsEn(etat.langue).geste;
@@ -293,15 +308,19 @@ function demarrer() {
 
   /** La page s’ouvre sans réseau, une fois une place gardée : son fichier à part, qui ne voit jamais passer une donnée de la soirée. */
   function ouvrirSansReseau() { navigator.serviceWorker?.register("/invite-hors-ligne.js", { scope: "/t/" }).catch(() => {}); }
-  function fermerSansReseau() { navigator.serviceWorker?.getRegistration("/t/").then((garde) => garde?.unregister()).catch(() => {}); }
+  function fermerSansReseau() {
+    navigator.serviceWorker?.getRegistration("/t/").then((garde) => garde?.unregister()).catch(() => {});
+    globalThis.caches?.delete("baromatch-invite").catch(() => {});
+  }
 
-  /** « Ouvrir dans l’appli » n’existe que le jour où marque.json dit que tout le monde peut l’installer. */
+  /** « L’appli, gratuite » et « Ouvrir dans l’appli » n’existent que le jour où marque.json dit que tout le monde peut l’installer. */
   async function regarderLesStores() {
     try {
       const { appli } = await (await fetch("/marque.json")).json();
       const store = /Android/i.test(navigator.userAgent) ? appli.android : /iPhone|iPad|iPod/.test(navigator.userAgent) ? appli.iphone : "";
-      etat.pourLAppli = appli.ouverte === true && /^https:\/\/(?:play\.google|apps\.apple)\.com\//.test(store) ? store : false;
-      if (etat.pourLAppli) montrer();
+      if (appli.ouverte !== true || !/^https:\/\/(?:play\.google|apps\.apple)\.com\//.test(store)) return;
+      etat.pourLAppli = store;
+      montrer();
     } catch { /* pas de réseau : l’appli se proposera une autre fois */ }
   }
 
@@ -318,6 +337,7 @@ function demarrer() {
   addEventListener("online", relire);
   addEventListener("offline", () => { if (memoire.lire().page) { etat.horsLigne = true; montrer(); } });
   calme.addEventListener?.("change", () => { if (calme.matches) { etat.mode = "bouton"; montrer(); } });
+  addEventListener("resize", () => { if (enGrand()) etat.mode = "bouton"; if (vue && !vue.noeud.hidden) montrer(); });
   // La même page ouverte dans deux onglets : ce qui change dans l’un se voit dans l’autre.
   addEventListener("storage", (e) => { if (e.key === null || e.key.startsWith("baromatch:invite")) montrer(); });
 
@@ -329,7 +349,7 @@ function demarrer() {
     if (ici) montrer();
     else setTimeout(() => { if (html.classList.contains("est-suivi")) montrer(); }, ATTENTE_DU_LIEN_MS);
   } else html.classList.remove("est-suivi");
-  if (connu.cle) relire().then(() => { if (memoire.lire().page?.places.length) { ouvrirSansReseau(); regarderLesStores(); } });
+  if (connu.cle) relire().then(() => { if (memoire.lire().page?.places.length) ouvrirSansReseau(); });
 }
 
 if (html.classList.contains("est-tablee") && !html.hasAttribute("data-renvoi")) demarrer();

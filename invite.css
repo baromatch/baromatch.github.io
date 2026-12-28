@@ -8,7 +8,9 @@
 .est-invite .visages > .invite { display: block; }
 .est-invite .visages::before { content: none; }
 .est-invite body { background: #121110; }
-.est-invite .visages { min-height: 0; }
+/* Le menu rend sa hauteur (--rendu, invite.js) : le bloc ne bouge pas, la page remonte dedans. */
+.est-invite .visages { min-height: 0; margin-top: var(--rendu, 0px); }
+.est-invite .visages > .invite { margin-top: calc(var(--rendu, 0px) * -1); }
 .invite { container-type: inline-size; position: relative; z-index: 0; min-height: calc(100vh - 72px); min-height: calc(100svh - 72px); color: var(--blanc-nuit); }
 .invite [hidden] { display: none; }
 .invite * { -webkit-tap-highlight-color: transparent; }
@@ -32,17 +34,18 @@
 .invite__faits li { margin: 0; padding: 0; }
 .invite__faits .fort { font-weight: 750; }
 .invite__faits .invite__chez { margin-bottom: 7px; font-weight: 600; text-wrap: balance; }
+.invite__faits .invite__gratuit { margin-top: 5px; font-weight: 750; }
 .invite__faits--bas { justify-items: center; margin-top: 14px; }
 .invite__faits .doux { color: rgba(247, 247, 249, 0.88); font-size: 0.9375rem; font-weight: 500; }
 .invite__reseau::before { content: ""; display: inline-block; width: 0.55em; height: 0.55em; margin-right: 0.5em; border-radius: 50%; background: var(--ambre); }
 .invite a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.invite__faits a { display: inline-block; padding: 11px 0; margin: -9px 0 -8px; }
+.invite__faits a { display: inline-block; padding: 12px 0; margin: -10px 0 -9px; }
 
 /* ---------- Le rond ---------- */
 .invite__table { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; margin-top: 18px; --d: min(100cqi - 44px, 352px); }
 .invite__table > * { grid-area: 1 / 1; }
 .rond-i { --part: 0; --jour: 0; --lx: 50%; --ly: 73%; position: relative; isolation: isolate; width: var(--d); aspect-ratio: 1; border-radius: 50%; box-shadow: 10px 26px 44px 2px rgba(3, 3, 5, 0.55); }
-.rond__carton, .rond__dessin, .rond__nuit { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; }
+.rond__carton, .rond__dessin, .rond__nuit { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; pointer-events: none; }
 .rond__carton::before { content: ""; position: absolute; left: -9.95%; top: -2.76%; width: 119.9%; aspect-ratio: 1; background: url(/img/carton/carton.webp) 50% / 100% 100%; background-image: image-set(url(/img/carton/carton.avif) type("image/avif"), url(/img/carton/carton.webp) type("image/webp")); }
 .rond__dessin { overflow: hidden; }
 .rond__dessin--fil { overflow: visible; }
@@ -80,6 +83,11 @@
 .rond__etiquette b { font-size: calc(var(--d) * 0.07); font-weight: 800; line-height: 1.04; letter-spacing: -0.03em; }
 .rond__etiquette span { font-size: calc(var(--d) * 0.0415); font-weight: 700; line-height: 1.15; }
 .rond__qr { width: 50%; height: auto; border-radius: calc(var(--d) * 0.02); image-rendering: pixelated; box-shadow: 0 2px 10px rgba(60, 34, 4, 0.24); transform: translateY(8.6%); }
+.rond-i:is([data-etat="gardee"], [data-etat="code"]) { cursor: pointer; }
+/* Touché, le QR prend toute la largeur : sous la pluie, à bout de bras. */
+.rond__qr { transition: transform 200ms ease-out; }
+.en-grand .rond__qr { transform: scale(2.12); }
+.invite__table:has(.en-grand) { z-index: 2; }
 .rond__tampon { position: absolute; top: 34%; left: 50%; display: grid; justify-items: center; padding: calc(var(--d) * 0.022) calc(var(--d) * 0.034) calc(var(--d) * 0.026); border: calc(var(--d) * 0.0135) solid #9c5300; border-radius: calc(var(--d) * 0.028); outline: calc(var(--d) * 0.0054) solid #9c5300; outline-offset: calc(var(--d) * -0.0275); color: #9c5300; white-space: nowrap; transform: translateX(-50%) rotate(-3deg); mix-blend-mode: multiply; }
 .rond__tampon::after { content: ""; position: absolute; inset: -4%; background: url(/img/carton/encre.webp) 0 0 / 190px; }
 .rond__tampon b { font-size: calc(var(--d) * 0.073); font-weight: 800; line-height: 1.04; letter-spacing: 0.17em; margin-right: -0.17em; }
@@ -102,30 +110,32 @@
 .invite__form { position: absolute; inset: 0; margin: 0; transition: opacity 160ms; }
 .est-tenu .invite__form > :not(.invite__doigt), .invite__formes[inert] > * { opacity: 0; }
 .invite__label { position: absolute; top: 27.4%; left: 18%; right: 18%; color: rgba(247, 247, 249, 0.92); font-size: calc(var(--d) * 0.0425); font-weight: 600; line-height: 1.2; text-align: center; }
-.invite__prenom { position: absolute; top: 32%; left: 17%; width: 66%; height: 14.5%; padding: 0; border: 0; border-bottom: 2.2px dashed rgba(255, 255, 255, 0.72); border-radius: 0; background: none; color: #fff; caret-color: var(--ambre); font: 800 calc(var(--d) * min(0.1, 0.66 / (var(--n, 7) * 0.58)))/1 "Bricolage Grotesque", "Bricolage repli", "Bricolage repli Roboto", sans-serif; letter-spacing: -0.02em; text-align: center; }
-.invite__prenom:focus { outline: none; border-bottom: 3px solid var(--ambre); }
-.invite__age { position: absolute; top: 47.6%; left: 50%; display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 8px; color: #fff; font-size: calc(var(--d) * 0.0465); font-weight: 650; white-space: nowrap; cursor: pointer; transform: translateX(-50%); }
+.invite__prenom { position: absolute; top: 31.6%; left: 17%; width: 66%; height: 14.5%; min-height: 44px; padding: 0; border: 0; border-bottom: 2.2px dashed rgba(255, 255, 255, 0.72); border-radius: 0; background: none; color: #fff; caret-color: var(--ambre); font: 800 calc(var(--d) * min(0.1, 0.66 / (var(--n, 7) * 0.58)))/1 "Bricolage Grotesque", "Bricolage repli", "Bricolage repli Roboto", sans-serif; letter-spacing: -0.02em; text-align: center; }
+.invite .invite__prenom:focus { outline: none; border-bottom: 3px solid var(--ambre); border-radius: 0; }
+.invite__age { position: absolute; top: 48%; left: 50%; display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 8px; color: #fff; font-size: calc(var(--d) * 0.0465); font-weight: 650; white-space: nowrap; cursor: pointer; transform: translateX(-50%); }
 .invite__age input { appearance: none; -webkit-appearance: none; flex: none; display: grid; place-content: center; width: 24px; height: 24px; margin: 0; border: 2.2px dashed rgba(255, 255, 255, 0.8); border-radius: 6px; background: none; cursor: pointer; }
 .invite__age input::before { content: ""; width: 7px; height: 13px; margin-top: -3px; border: solid #14151f; border-width: 0 3px 3px 0; opacity: 0; transform: rotate(43deg); }
 .invite__age input:checked { border: 0; background: #ebe1cb; }
 .invite__age input:checked::before { opacity: 1; }
 .invite__age input:focus-visible { outline: 3px solid var(--ambre); outline-offset: 3px; }
-.invite__doigt { position: absolute; top: 61.6%; left: 50%; display: grid; place-content: center; width: 27.5%; aspect-ratio: 1; min-width: 72px; padding: 0; border: 2.4px dashed rgba(255, 255, 255, 0.8); border-radius: 50%; background: rgba(12, 13, 18, 0.34); color: #fff; font: 750 max(0.8125rem, calc(var(--d) * 0.045))/1.1 "Bricolage Grotesque", "Bricolage repli", "Bricolage repli Roboto", sans-serif; letter-spacing: -0.01em; cursor: pointer; transform: translateX(-50%); touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.est-ecrit .invite__page { padding-bottom: 60vh; }
+.invite__doigt { position: absolute; top: 61.6%; left: 50%; display: grid; place-content: center; width: 29%; aspect-ratio: 1; min-width: 84px; padding: 0; border: 2.4px dashed rgba(255, 255, 255, 0.8); border-radius: 50%; background: rgba(12, 13, 18, 0.34); color: #fff; font: 750 max(0.875rem, calc(var(--d) * 0.046))/1.08 "Bricolage Grotesque", "Bricolage repli", "Bricolage repli Roboto", sans-serif; letter-spacing: -0.01em; cursor: pointer; transform: translateX(-50%); touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .est-pret .invite__doigt { border: 3.5px solid var(--ambre); background: radial-gradient(circle at 40% 30%, #f7efdf, #e6dabf); color: #14151f; box-shadow: 0 0 26px 2px rgba(255, 177, 61, 0.42); }
+.invite__doigt span { display: block; max-width: 5em; text-align: center; text-wrap: balance; }
 .invite__doigt:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
 
 /* ---------- Ce qui pend au rond : son code ---------- */
 .invite__languettes { align-self: end; z-index: -1; width: 100%; display: grid; justify-items: center; }
-.invite__table:has(.languette) { padding-bottom: calc(var(--d) * 0.205); }
-.invite__table:has(.languette) .invite__languettes { margin-bottom: calc(var(--d) * -0.205); }
-.languette { display: grid; justify-items: center; text-align: center; text-wrap: balance; width: calc(var(--d) * 0.6); margin: 0; padding: calc(var(--d) * 0.13) 10px calc(var(--d) * 0.028); border-radius: 0 0 9px 9px; background: linear-gradient(#cfc2a3, #e9dfc8 38%, #ece3cf); box-shadow: 0 2px 0 #b5a886, 4px 14px 22px rgba(3, 3, 5, 0.5); color: #14151f; rotate: -1.6deg; }
+.invite__table:has(.languette) { padding-bottom: calc(var(--d) * 0.215); }
+.invite__table:has(.languette) .invite__languettes { margin-bottom: calc(var(--d) * -0.215); }
+.languette { display: grid; justify-items: center; text-align: center; text-wrap: balance; width: calc(var(--d) * 0.6); margin: 0; padding: calc(var(--d) * 0.14) 10px calc(var(--d) * 0.028); border-radius: 0 0 9px 9px; background: linear-gradient(#cfc2a3, #e9dfc8 38%, #ece3cf); box-shadow: 0 2px 0 #b5a886, 4px 14px 22px rgba(3, 3, 5, 0.5); color: #14151f; rotate: -1.6deg; }
 .languette b { font-size: calc(var(--d) * 0.092); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.06; letter-spacing: 0.01em; white-space: nowrap; }
 .languette span { font-size: max(0.75rem, calc(var(--d) * 0.038)); font-weight: 600; line-height: 1.2; }
-.languette--grande { width: calc(var(--d) * 0.98); rotate: 0deg; padding-top: calc(var(--d) * 0.15); padding-bottom: calc(var(--d) * 0.035); }
+.languette--grande { width: calc(var(--d) * 0.98); rotate: 0deg; padding-top: calc(var(--d) * 0.168); padding-bottom: calc(var(--d) * 0.035); }
 .languette--grande b { font-size: calc(var(--d) * 0.212); font-variation-settings: "opsz" 96; line-height: 1; letter-spacing: -0.01em; }
 .languette--grande span { font-size: max(0.875rem, calc(var(--d) * 0.045)); }
-.invite__table:has(.languette--grande) { padding-bottom: calc(var(--d) * 0.35); }
-.invite__table:has(.languette--grande) .invite__languettes { margin-bottom: calc(var(--d) * -0.35); }
+.invite__table:has(.languette--grande) { margin-top: 12px; padding-bottom: calc(var(--d) * 0.368); }
+.invite__table:has(.languette--grande) .invite__languettes { margin-bottom: calc(var(--d) * -0.368); }
 .invite__table:has(.languette--grande) .rond-i--ami { display: none; }
 @media (prefers-reduced-motion: no-preference) { .languette { animation: glisser 420ms cubic-bezier(0.2, 0.8, 0.2, 1) 280ms both; } }
 @keyframes glisser { from { transform: translateY(-78%); } }
@@ -145,7 +155,7 @@
 .invite__creme { background: #ebe1cb; color: #14151f; }
 .invite__verre { background: rgba(20, 20, 26, 0.52); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.34); color: #fff; font-weight: 700; }
 .invite :is(.invite__ambre, .invite__verre, .invite__creme)[aria-disabled="true"] { opacity: 0.6; cursor: progress; }
-.invite :is(a, button, input, h2):focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 6px; }
+.invite :is(a, button, input, h2, summary):focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 6px; }
 .invite :is(.invite__ambre, .invite__verre, .invite__creme):focus-visible { border-radius: 999px; }
 .invite__message { display: grid; justify-items: center; gap: 2px; width: 100%; max-width: 24rem; padding: 10px 16px; border-radius: 14px; background: rgba(12, 12, 17, 0.78); font-size: 1rem; font-weight: 650; line-height: 1.36; text-wrap: balance; }
 .invite__conseils { display: grid; gap: 5px; max-width: 24rem; margin: 2px 0 0; padding: 0; list-style: none; font-size: 0.9375rem; line-height: 1.4; text-wrap: balance; }
@@ -172,15 +182,24 @@
 .invite__pied { margin-top: 26px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.16); text-align: center; }
 .invite__pied p { margin: 0 0 2px; color: rgba(247, 247, 249, 0.86); font-size: 0.875rem; }
 .invite__pied .invite__discret { font-size: 0.875rem; }
+.invite__aussi { display: grid; justify-items: center; font-size: 0.9375rem; font-weight: 600; }
+.invite__perdue { margin: 0 auto; max-width: 24rem; font-size: 0.875rem; line-height: 1.42; text-wrap: balance; }
+.invite__perdue summary { display: inline-flex; align-items: center; min-height: 44px; padding: 4px 10px; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; list-style: none; cursor: pointer; }
+.invite__perdue summary::-webkit-details-marker { display: none; }
+.invite__perdue p { margin: 0 0 8px; }
+.invite__perdue a { display: inline-block; padding: 12px 0; margin: -12px 0; overflow-wrap: anywhere; }
 
-/* ---------- Texte agrandi, écran très étroit : l’imprimé du rond ne grandit pas, donc tout se redit et s’écrit dessous ---------- */
+/* ---------- Texte agrandi, écran très étroit : l’imprimé du rond ne grandit pas, donc tout se redit à côté, et ce qu’il y a à faire
+   vient avant le dessin ---------- */
 @container (max-width: 18.9rem) {
-  .invite__formes { grid-area: 2 / 1; width: 100%; aspect-ratio: auto; margin-top: 14px; }
-  .invite__form { position: static; display: grid; justify-items: center; gap: 8px; }
+  .invite__formes { grid-area: 1 / 1; width: 100%; aspect-ratio: auto; margin: 4px 0 18px; }
+  .invite__table > .rond-i { grid-area: 2 / 1; }
+  .invite__form { position: static; display: grid; justify-items: start; gap: 6px; }
   .invite__form > * { position: static !important; transform: none !important; }
-  .invite__label, .invite__age { font-size: 1rem; white-space: normal; text-align: center; }
-  .invite__prenom { width: 100%; height: auto; min-height: 54px; font-size: 1.5rem; }
-  .invite__doigt { width: 7.5rem; font-size: 1rem; }
+  .invite__label { color: #fff; font-size: 1rem; text-align: left; }
+  .invite__age { padding: 0; font-size: 1rem; white-space: normal; }
+  .invite__prenom { width: 100%; height: auto; min-height: 54px; font-size: 1.5rem; text-align: left; }
+  .invite__doigt { width: 8rem; font-size: 1rem; }
   .invite__redit { position: static; width: auto; height: auto; overflow: visible; clip-path: none; margin-top: 12px; text-align: center; font-weight: 650; }
   .invite__redit p { margin: 0 0 4px; }
   .languette span, .languette--grande span { font-size: 1rem; }

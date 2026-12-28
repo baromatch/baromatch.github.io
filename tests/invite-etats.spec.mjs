@@ -90,12 +90,10 @@ test('la veille, une place jamais venue ne revient pas hanter la page : le lien 
   expect(ecranDe({ lien: morte('terminee'), page, maintenant: aParis('11:00', 14) }).nom).toBe('lien');
 });
 
-test('un nouveau lien, un autre soir : l’invitation d’abord, le sous-bock d’avant attend dessous', () => {
+test('un nouveau lien, un autre soir : l’invitation d’abord, pas le sous-bock d’avant', () => {
   const page = LENDEMAIN();
   page.mats[0].match.id = 'match_om_ol';
-  const ecran = ecranDe({ lien: ouverte(), page, maintenant: aParis('17:30', 20) });
-  expect(ecran.nom).toBe('invitation');
-  expect(ecran.souvenirs).toHaveLength(1);
+  expect(ecranDe({ lien: ouverte(), page, maintenant: aParis('17:30', 20) }).nom).toBe('invitation');
 });
 
 test('la soirée vit ailleurs (un compte, l’appli) : la page montre sa copie, même le lien encore ouvert, jusqu’à une autre invitation', () => {

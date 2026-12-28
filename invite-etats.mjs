@@ -87,7 +87,7 @@ export function ecranDe({ lien = null, page = null, liens = {}, partie = null, m
   if (partie && (partieIci || !vivant)) return { nom: "partie", ...partie };
 
   if (!vivant) return { nom: "lien", etat: lien?.etat ?? "inconnue" };
-  return { nom: "invitation", invitation: lien.invitation, pseudo: page?.user.username ?? null, ailleurs: places.filter((p) => p.state === "HELD"), souvenirs: mats };
+  return { nom: "invitation", invitation: lien.invitation, pseudo: page?.user.username ?? null, ailleurs: places.filter((p) => p.state === "HELD") };
 }
 
 /** Les soirées d’une page, dans la forme que rend « Le garder » : ce qui reste à montrer quand la clé n’ouvre plus rien. */

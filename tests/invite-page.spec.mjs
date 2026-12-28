@@ -44,15 +44,34 @@ test.describe('le lien d’un ami', () => {
     const s = await jouerLeServeur(page);
     await aLHeure(page, aParis('17:30'));
     await page.goto(LIEN);
-    await expect(titre(page)).toHaveText('On t’a gardé une place');
-    await expect(page.locator('.invite__tete .invite__faits li')).toHaveText(['à la table de la personne qui t’a envoyé ce lien.', 'Paris Saint-Germain – RC Lens', 'Ce soir à 21:00 · Le Onze', '11 rue Oberkampf, 75011 Paris', 'Gratuit, sans compte, sans appli.']);
-    await expect(page.locator('.invite__promesse')).toHaveText('Gratuit. Le bar t’attend jusqu’à 21:30.');
-    await expect(page).toHaveTitle('On t’a gardé une place — Baromatch');
+    await expect(titre(page)).toHaveText('Un ami t’a gardé une place');
+    await expect(page.locator('.invite__tete .invite__faits li')).toHaveText(['à sa table.', 'Paris Saint-Germain – RC Lens', 'Ce soir à 21:00 · Le Onze', '11 rue Oberkampf, 75011 Paris', 'Gratuit, sans compte, sans appli.']);
+    await expect(page.locator('.invite__promesse')).toHaveText('Gratuit. Tu annules quand tu veux. Même en retard, le bar t’attend jusqu’à 21:30.');
+    await expect(page).toHaveTitle('Un ami t’a gardé une place — Baromatch');
     await expect(page.locator('#tablee')).toBeHidden();
     await page.clock.runFor(120_000);
     expect(s.faites()).toEqual(['GET /tablee/x']);
     // Rien n’est gardé tant qu’il n’a rien fait.
     expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);
+  });
+
+  test('le serveur dit qui invite : son nom en grand sur la page, dans les deux langues, et nulle part ailleurs', async ({ page }) => {
+    const dites = [];
+    page.on('console', (ligne) => dites.push(ligne.text()));
+    const s = await jouerLeServeur(page, { invitation: { ...TABLE_OUVERTE(), host: { pseudo: 'camille' } } });
+    await aLHeure(page, aParis('17:30'));
+    await page.goto(LIEN);
+    await expect(titre(page)).toHaveText('camille t’a gardé une place');
+    await expect(page.locator('.invite__chez')).toHaveText('à sa table.');
+    await expect(page).toHaveTitle('Un ami t’a gardé une place — Baromatch');
+    await page.locator('#invite-langue').click();
+    await expect(titre(page)).toHaveText('camille saved you a seat');
+    await expect(page).toHaveTitle('A friend saved you a seat — Baromatch');
+    expect(JSON.stringify([dites, page.url(), await page.evaluate(() => JSON.stringify(localStorage)), s.demandes.map((d) => [d.adresse, d.corps])])).not.toContain('camille');
+    // Un nom qui n’est pas du texte reste du texte ; un nom vide n’en est pas un.
+    s.invitation = { ...TABLE_OUVERTE(), host: { pseudo: '' } };
+    await page.reload();
+    await expect(titre(page)).toHaveText('A friend saved you a seat');
   });
 
   test('un prénom écrit dessus, le doigt tenu : la place, son heure, son étiquette et son code ; le titre l’annonce', async ({ page }) => {
@@ -86,7 +105,7 @@ test.describe('le lien d’un ami', () => {
     const doigt = await tenirLeDoigt(page, 1700);
     await expect(page.locator('.invite__geste')).toHaveText('Une seconde, on s’occupe de ta place.');
     await doigt.lacher();
-    await expect(titre(page)).toHaveText('On t’a gardé une place');
+    await expect(titre(page)).toHaveText('Un ami t’a gardé une place');
     await expect(page.locator('.rond__etiquette, .languette')).toHaveCount(0);
     await expect(page.locator('.invite__sous')).not.toContainText('gardée');
     await expect(page.locator('.rond-i:not(.rond-i--ami)')).toHaveAttribute('data-etat', 'attente');
@@ -254,7 +273,7 @@ test.describe('ce que le serveur refuse', () => {
       const message = page.locator('.invite__message');
       await expect(message.locator('p')).toHaveText(phrase);
       if (suite) await expect(message.locator('a, button')).toHaveText(suite); else await expect(message.locator('button')).toHaveCount(0);
-      await expect(titre(page)).toHaveText('On t’a gardé une place');
+      await expect(titre(page)).toHaveText('Un ami t’a gardé une place');
       await expect(page.locator('#invite-prenom')).toHaveValue('Lou');
       expect(await message.innerText()).not.toMatch(/[A-Z]{3,}_|undefined|null/);
     });
@@ -327,7 +346,7 @@ test.describe('la table est complète', () => {
     expect(s.demandes.find((d) => d.quoi === HOLD).corps).toEqual({ partySize: 2 });
   });
 
-  for (const [quoi, plus, attendu] of [['le bar a encore des places : la page les tend', {}, 'La table est complète'], ['le bar n’en a plus : la page reste là, et dit à qui demander', { remainingGuestSeats: 0 }, 'On t’a gardé une place']]) {
+  for (const [quoi, plus, attendu] of [['le bar a encore des places : la page les tend', {}, 'La table est complète'], ['le bar n’en a plus : la page reste là, et dit à qui demander', { remainingGuestSeats: 0 }, 'Un ami t’a gardé une place']]) {
     test(`complète pendant qu’il écrivait son prénom, ${quoi}`, async ({ page }) => {
       const invitation = { ...TABLE_OUVERTE(), bar: { ...TABLE_OUVERTE().bar, slug: 'le-onze' } };
       await jouerLeServeur(page, { invitation, refus: { 'POST /tablee/x/join': { status: 409, body: { ok: false, statusCode: 409, reason: 'TABLEE_COMPLETE' } }, 'GET /public/bars/le-onze': soirees(plus) } });
@@ -512,7 +531,7 @@ test.describe('la soirée avance', () => {
     await page.locator('#invite-rendre').click();
     await page.locator('#invite-oui').click();
     await expect(page.locator('.invite__message')).toHaveText('Ta place est rendue.');
-    await expect(titre(page)).toHaveText('On t’a gardé une place');
+    await expect(titre(page)).toHaveText('Un ami t’a gardé une place');
   });
 
   for (const [bouton, quand] of [['#invite-rendre', '17:30'], ['#invite-rendre', '20:20'], ['#invite-retard', '20:20'], ['#invite-effacer', '17:30'], ['#invite-effacer', '20:20']]) {
@@ -543,7 +562,7 @@ test.describe('la soirée avance', () => {
     expect(s.faites()).toContain('POST /auth/account/delete');
     expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);
     await page.reload();
-    await expect(titre(page)).toHaveText('On t’a gardé une place');
+    await expect(titre(page)).toHaveText('Un ami t’a gardé une place');
   });
 
   test('la même place dans deux onglets : ce qui change dans l’un se voit dans l’autre, et aucun ne s’emballe', async ({ page, context }) => {
@@ -559,7 +578,7 @@ test.describe('la soirée avance', () => {
     for (const onglet of [page, autre]) expect(await onglet.evaluate(() => window.echos)).toBeLessThanOrEqual(2);
     await autre.locator('#invite-effacer').click();
     await autre.locator('#invite-oui').click();
-    await expect(titre(page)).toHaveText('On t’a gardé une place');
+    await expect(titre(page)).toHaveText('Un ami t’a gardé une place');
   });
 
   test('effacé sur l’autre appareil, ou au bout de trente jours : la page recommence sans un mot', async ({ page }) => {
@@ -567,7 +586,7 @@ test.describe('la soirée avance', () => {
     s.page = null;
     s.refus['GET /guests/me'] = REPONSES['401'];
     await page.clock.runFor(31_000);
-    await expect(titre(page)).toHaveText('On t’a gardé une place');
+    await expect(titre(page)).toHaveText('Un ami t’a gardé une place');
     expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);
   });
 });
@@ -628,19 +647,19 @@ test('l’anglais : toute la page, son titre d’onglet et sa langue ; on change
   await jouerLeServeur(page);
   await aLHeure(page, aParis('17:30'));
   await page.goto(LIEN);
-  await expect(titre(page)).toHaveText('Someone saved you a seat');
+  await expect(titre(page)).toHaveText('A friend saved you a seat');
   await expect(page.locator('.invite__tete .invite__faits')).toContainText('Tonight at 21:00 · Le Onze');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page).toHaveTitle('Someone saved you a seat — Baromatch');
+  await expect(page).toHaveTitle('A friend saved you a seat — Baromatch');
   await expect(page.locator('.lien-evitement')).toHaveText('Skip to content');
   expect((await page.locator('#invite').innerText()).replace('Français', '')).not.toMatch(/[éèêàùç]|\bgardée/);
   await page.locator('#invite-langue').click();
-  await expect(titre(page)).toHaveText('On t’a gardé une place');
+  await expect(titre(page)).toHaveText('Un ami t’a gardé une place');
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
   await expect(page.locator('.lien-evitement')).toHaveText('Aller au contenu');
   // Son choix tient : la page rouverte lui parle toujours français.
   await page.reload();
-  await expect(titre(page)).toHaveText('On t’a gardé une place');
+  await expect(titre(page)).toHaveText('Un ami t’a gardé une place');
   await contexte.close();
 });
 
@@ -715,7 +734,7 @@ test.describe('le revenir voir', () => {
     await aLHeure(page, aParis('17:30'));
     await retenir(page, suivi(autre, { liens: {} }));
     await page.goto(LIEN);
-    await expect(titre(page)).toHaveText('On t’a gardé une place');
+    await expect(titre(page)).toHaveText('Un ami t’a gardé une place');
     await expect(page.locator('#invite-prenom')).toHaveValue(autre.user.username);
     await expect(page.locator('#invite-prenom')).not.toBeEditable();
     await expect(page.locator('#invite-age')).toBeChecked();

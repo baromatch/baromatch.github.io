@@ -77,7 +77,7 @@ const AILLEURS = [
   ['#blocages + ul', /^Dans l’appli/, 'Dans l’appli, avec un compte, tu peux bloquer quelqu’un de ta tablée : touche son siège, puis « Bloquer ».'],
   // Un blocage tient à un compte : qui se passe de compte entre par le même lien. La page le dit, et comment l’éviter.
   ['#pourquoi + p + ul', /^Bloquer quelqu’un à ta demande/, 'Bloquer quelqu’un à ta demande, et l’empêcher de rejoindre, avec son compte, une tablée où tu es : le contrat pour toi'],
-  ['#tablee ~ ul', /^Toute personne qui a le lien d’invitation/,
+  ['#tablee ~ ul', /^Quand tu envoies le lien de ta table/,
     'Une personne bloquée par quelqu’un de la tablée ne peut pas la rejoindre avec son compte et, une fois connectée, n’en voit rien (voir « Les personnes que tu bloques »). '
     + 'Sans compte, elle peut encore y entrer sous un autre prénom, si elle a le lien et que sa page le propose.'],
   ['#blocages + ul', /^Ce que ça fait/, 'Avec son compte, elle ne peut plus rejoindre une tablée où tu es. Si elle est connectée, l’appli lui dit « Tu ne peux pas rejoindre cette table. »'],
@@ -273,9 +273,9 @@ test('ailleurs dans la page Confidentialité : les bases, qui voit quoi, les dur
   expect(normaliser(await page.locator('#droits + p + p').textContent())).toBe(DROITS);
   expect(await page.locator('#droits + p + p').evaluate((p) => p.nextElementSibling.tagName)).toBe('UL');
   expect(normaliser(await page.locator('main > p', { hasText: /^Si ton compte est fermé/ }).textContent())).toBe(COMPTE_FERME);
-  // La page d’une tablée : sans pseudo pour qui a le lien ; avec eux pour qui y a sa place.
+  // La page d’une tablée : le pseudo de qui invite pour qui a le lien ; les autres pour qui y a sa place.
   const tablee = normaliser(await page.locator('h3:text-is("La page d’une tablée") + p').textContent());
-  expect(tablee).toContain('les places qui restent, sans aucun pseudo.');
+  expect(tablee).toContain('les places qui restent. Si elle te propose de garder ta place, elle te dit aussi le pseudo de la personne qui t’invite, et aucun autre.');
   expect(tablee).toMatch(/Si tu y gardes ta place sans compte, la page te les montre aussi \(voir « Sans compte »\)\.$/);
   const texte = normaliser(await page.locator('main').textContent());
   expect(texte).toContain(PREVENIR);

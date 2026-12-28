@@ -47,7 +47,7 @@ test.describe('une réponse se perd, ou arrive trop tard', () => {
     await page.locator('#invite-rendre').click();
     s.refus['GET /guests/me'] = 'coupure';
     await page.locator('#invite-oui').click();
-    await expect(titre(page)).toHaveText('On t’a gardé une place');
+    await expect(titre(page)).toHaveText('Un ami t’a gardé une place');
     await expect(message(page)).toHaveText('Ta place est rendue.');
     Object.assign(s.refus, { 'POST /guests/session': 'coupure', 'GET /tablee/x': 'coupure' });
     await page.reload();
@@ -69,7 +69,7 @@ test.describe('une réponse se perd, ou arrive trop tard', () => {
     lacher();
     await arrivee;
     await page.waitForTimeout(200);
-    await expect(titre(page)).toHaveText('On t’a gardé une place');
+    await expect(titre(page)).toHaveText('Un ami t’a gardé une place');
     expect((await memoire(page)).page.places).toEqual([]);
   });
 
@@ -140,7 +140,7 @@ test.describe('une autre place, un autre lien', () => {
 
   test('le lien d’un autre ami, même bar, même match : l’invitation de cette table-là, et sa place à un appui', async ({ page }) => {
     await placeGardee(page, { retenu: suivi(CHEZ_UN_AMI(), { liens: AUTRE_LIEN }) });
-    await expect(titre(page)).toHaveText('On t’a gardé une place');
+    await expect(titre(page)).toHaveText('Un ami t’a gardé une place');
     await page.locator('#invite-voir').click();
     await expect(titre(page)).toHaveText('Ta place est gardée');
   });
@@ -162,7 +162,7 @@ test.describe('une autre place, un autre lien', () => {
     await expect(message(page)).toHaveText('Pas de réponse. On ne sait pas encore si c’est fait.');
     s.refus = {};
     await page.reload();
-    await expect(titre(page)).toHaveText('On t’a gardé une place');
+    await expect(titre(page)).toHaveText('Un ami t’a gardé une place');
     expect((await memoire(page)).liens).toEqual(AUTRE_LIEN);
   });
 
@@ -184,7 +184,7 @@ test.describe('une autre place, un autre lien', () => {
     await page.locator('#invite-voir').click();
     await page.locator('#invite-rendre').click();
     await page.locator('#invite-oui').click();
-    await expect(titre(page)).toHaveText('On t’a gardé une place');
+    await expect(titre(page)).toHaveText('Un ami t’a gardé une place');
     await expect(page.locator('#invite-doigt')).toBeVisible();
   });
 
@@ -337,7 +337,7 @@ test.describe('un fichier manque', () => {
     await jouerLeServeur(page, { page: VIDE() });
     await retenir(page, { cle: CLE_DES_ESSAIS, pseudo: 'lou', page: null, lueA: null });
     await page.goto(LIEN);
-    await expect(titre(page)).toHaveText('On t’a gardé une place');
+    await expect(titre(page)).toHaveText('Un ami t’a gardé une place');
     const vus = await page.evaluate(() => window.vus);
     expect(vus['celle-ci'] - vus.avant, 'la page d’avant est restée à l’écran').toBeLessThan(150);
   });
@@ -377,7 +377,7 @@ test.describe('un fichier manque', () => {
     await page.clock.runFor(5100);
     await expect(page.locator('#tablee-titre')).toHaveText('Une place t’attend.');
     lacher();
-    await expect(titre(page)).toHaveText('On t’a gardé une place');
+    await expect(titre(page)).toHaveText('Un ami t’a gardé une place');
   });
 });
 

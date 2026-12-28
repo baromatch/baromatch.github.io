@@ -22,7 +22,7 @@ test('le lien d’un ami, ouvert sur un téléphone : dans son poids, une seule 
   })()));
   await jouerLeServeur(page);
   await page.goto(LIEN);
-  await expect(page.locator('#invite .invite__titre')).toHaveText('On t’a gardé une place');
+  await expect(page.locator('#invite .invite__titre')).toHaveText('Un ami t’a gardé une place');
   await page.waitForLoadState('networkidle');
   const lues = await Promise.all(lectures);
   const poids = (type) => Math.round(lues.filter((r) => !type || r.type === type).reduce((total, r) => total + r.octets, 0) / KO);

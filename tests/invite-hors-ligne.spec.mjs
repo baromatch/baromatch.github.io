@@ -50,7 +50,7 @@ test('un lien jamais ouvert ici : tous les scripts d’une place se demandent à
   page.on('request', (requete) => { const { pathname } = new URL(requete.url()); if (/^\/(?:invite|generateur).*js$/.test(pathname)) scripts.push(pathname); });
   await jouerLeServeur(page);
   await page.goto(LIEN);
-  await expect(titre(page)).toHaveText('On t’a gardé une place');
+  await expect(titre(page)).toHaveText('Un ami t’a gardé une place');
   const davance = await page.evaluate(() => [...document.querySelectorAll('link[rel="modulepreload"]')].map((lien) => new URL(lien.href).pathname));
   expect(scripts.sort()).toEqual(davance.sort());
 });
@@ -58,7 +58,7 @@ test('un lien jamais ouvert ici : tous les scripts d’une place se demandent à
 test('sans place gardée : aucun gardien ; il vient avec la place, sous /t/ seulement', async ({ page }) => {
   await jouerLeServeur(page);
   await page.goto(LIEN);
-  await expect(titre(page)).toHaveText('On t’a gardé une place');
+  await expect(titre(page)).toHaveText('Un ami t’a gardé une place');
   expect(await gardien(page)).toEqual([]);
 });
 

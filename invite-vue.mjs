@@ -243,7 +243,8 @@ export function creerLaVue({ racine, faire }) {
       el("p", { class: "invite__petit", id: "invite-vu", texte: m.formulaire.vu }),
       ecran.ailleurs?.length ? aussi(ecran.ailleurs[0].barMatch) : null,
     ]));
-    return { titre: complet ? m.complet.titre : m.invitation.titre };
+    // Le nom de celui qui invite se lit sur la page, jamais dans l’onglet : lui, l’historique le garde et l’écran partagé le montre.
+    return complet ? { titre: m.complet.titre } : { titre: m.invitation.titre(ecran.invitation.host?.pseudo), onglet: m.invitation.titre() };
   }
 
   /** Il a une autre place à venir, gardée depuis un autre lien : elle est à un appui. */
@@ -538,7 +539,7 @@ export function creerLaVue({ racine, faire }) {
       noeud.dataset.ecran = modele.ecran.nom;
       noeud.dataset.heure = lumiereDe(modele.ecran, modele.maintenant);
       if (modele.ecran.nom !== "invitation" && modele.ecran.nom !== "complet") { regler(noeud, { "--part": 0 }); noeud.classList.remove("est-ecrit"); }
-      const { titre: texte, sur: dessus = "" } = ECRANS[modele.ecran.nom]();
+      const { titre: texte, onglet = texte, sur: dessus = "" } = ECRANS[modele.ecran.nom]();
       // Le bar a dit non : la lumière rentre dans le doigt, et le prénom se relit sur le noir.
       if (avant?.occupe && !modele.occupe && rond && ["invitation", "complet"].includes(modele.ecran.nom)) revenirAuNoir();
       // Le code pend sous le rond : la table lui fait sa place (une classe, pour que même un vieux navigateur la fasse).
@@ -550,7 +551,7 @@ export function creerLaVue({ racine, faire }) {
       if (change) titre.textContent = texte;
       if (sur.textContent !== dessus) sur.textContent = dessus;
       sur.hidden = !dessus;
-      document.title = `${texte.replace(/\.$/, "")} — Baromatch`;
+      document.title = `${onglet.replace(/\.$/, "")} — Baromatch`;
       dessinerLePied();
       // Après un geste, la page change sous le doigt : le titre prend le regard et la voix. Seule, elle le dit sans rien déplacer.
       if (modele.panneau && modele.panneau !== avant?.panneau) {

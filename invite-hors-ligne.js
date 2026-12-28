@@ -3,9 +3,18 @@
    jamais une donnée de la soirée : le code et la place sont dans le stockage de la page (invite-memoire.mjs), et une demande au
    serveur de Baromatch passe à côté de lui sans qu’il la touche.
    Le réseau d’abord, toujours : une page corrigée en ligne arrive tout de suite. Sans réponse au bout de deux secondes et demie, la
-   copie ; et, pendant une demi-minute, la copie sans attendre, pour que toute la page s’ouvre d’un coup. */
+   copie ; et, pendant une demi-minute, la copie sans attendre, pour que toute la page s’ouvre d’un coup.
+   Une copie est entière ou n’est pas : elle se refait à côté de l’ancienne, d’un seul tenant, et ne la remplace qu’une fois finie. Un
+   réseau coupé au milieu ne laisse jamais des fichiers d’hier avec ceux d’aujourd’hui. */
 
-const COPIE = "baromatch-invite";
+/** Chaque copie a son nom, qui finit par l’heure où elle a commencé. invite.js les efface toutes par ce début. */
+const COPIES = "baromatch-invite-";
+/** Écrite en dernier : la marque d’une copie finie. */
+const FINIE = "finie";
+/** Au plus une copie par heure, quand la page s’ouvre en ligne. */
+const FRAICHE_MS = 60 * 60_000;
+/** Le temps que la page finisse de se charger, avant de lui prendre du réseau. */
+const APRES_LA_PAGE_MS = 4000;
 const PATIENCE_MS = 2500;
 const SANS_ATTENDRE_MS = 30000;
 /** Toute adresse /t/… est la même page : 404.html, que GitHub Pages sert avec un statut 404. Elle se garde sous son propre nom. */
@@ -18,20 +27,10 @@ const FICHIERS = [
   "/img/carton/carton.avif", "/img/carton/carton.webp", "/img/carton/table-tel.avif", "/img/carton/table-tel.webp", "/img/carton/encre.webp", "/favicon.svg",
 ];
 
-let jusqua = 0;   // d’ici là, on ne redemande pas un réseau qui vient de se taire
+let jusqua = 0;       // d’ici là, on ne redemande pas un réseau qui vient de se taire
+let derniere = null;  // la dernière copie finie : { boite, faite }
 
-self.addEventListener("install", (e) => {
-  e.waitUntil((async () => {
-    const copie = await caches.open(COPIE);
-    await Promise.all(FICHIERS.map(async (fichier) => {
-      const reponse = await fetch(fichier, { cache: "reload" });
-      if (!reponse.ok) throw new Error(fichier);
-      await copie.put(fichier, reponse);
-    }));
-    await self.skipWaiting();
-  })());
-});
-
+self.addEventListener("install", (e) => { e.waitUntil(copier().then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(self.clients.claim()); });
 
 self.addEventListener("fetch", (e) => {
@@ -41,18 +40,54 @@ self.addEventListener("fetch", (e) => {
   if (demande.method !== "GET" || adresse.origin !== self.location.origin) return;
   const page = demande.mode === "navigate";
   const nom = page ? PAGE : adresse.pathname;
-  if (FICHIERS.includes(nom)) e.respondWith(servir(demande, nom, page));
+  if (!FICHIERS.includes(nom)) return;
+  e.respondWith(servir(demande, nom, page));
+  if (page) e.waitUntil(rafraichir());
 });
 
+/** Tous les fichiers, puis la marque, puis seulement les anciennes copies s’en vont. Un seul qui manque, et rien n’a changé. */
+async function copier() {
+  const faite = Date.now();
+  const nom = `${COPIES}${faite}`;
+  const boite = await caches.open(nom);
+  try {
+    const lus = await Promise.all(FICHIERS.map(async (fichier) => {
+      const reponse = await fetch(fichier, { cache: "no-cache" });
+      if (!reponse.ok) throw new Error(fichier);
+      return [fichier, new Response(await reponse.blob(), { headers: { "Content-Type": reponse.headers.get("Content-Type") ?? "" } })];
+    }));
+    for (const [fichier, reponse] of lus) await boite.put(fichier, reponse);
+    await boite.put(FINIE, new Response());
+  } catch (erreur) {
+    await caches.delete(nom);
+    throw erreur;
+  }
+  derniere = { boite, faite };
+  await Promise.all((await caches.keys()).filter((une) => une.startsWith(COPIES) && une !== nom).map((une) => caches.delete(une)));
+}
+
+async function lire() {
+  if (derniere) return derniere;
+  for (const nom of (await caches.keys()).filter((une) => une.startsWith(COPIES)).sort().reverse()) {
+    const boite = await caches.open(nom);
+    if (await boite.match(FINIE)) { derniere = { boite, faite: Number(nom.slice(COPIES.length)) }; break; }
+  }
+  return derniere;
+}
+
+async function rafraichir() {
+  if (Date.now() - ((await lire())?.faite ?? 0) < FRAICHE_MS) return;
+  await new Promise((suite) => { setTimeout(suite, APRES_LA_PAGE_MS); });
+  // Le réseau s’est tu entre-temps, ou un fichier manque : l’ancienne copie reste, entière.
+  await copier().catch(() => {});
+}
+
 async function servir(demande, nom, page) {
-  const copie = await caches.open(COPIE);
-  const gardee = await copie.match(nom);
-  const reseau = fetch(demande).then(async (reponse) => {
+  const gardee = await (await lire())?.boite.match(nom);
+  const reseau = fetch(demande).then((reponse) => {
     // La page répond 404 et c’est la bonne ; un fichier, lui, doit exister.
     const bonne = page ? reponse.status === 404 && /html/.test(reponse.headers.get("Content-Type") ?? "") : reponse.ok;
-    if (bonne) await copie.put(nom, new Response(await reponse.clone().blob(), { headers: { "Content-Type": reponse.headers.get("Content-Type") ?? "" } }));
-    if (!bonne && gardee) return gardee.clone();
-    return reponse;
+    return !bonne && gardee ? gardee.clone() : reponse;
   });
   if (!gardee) return reseau;
   if (Date.now() < jusqua) { reseau.catch(() => {}); return gardee; }

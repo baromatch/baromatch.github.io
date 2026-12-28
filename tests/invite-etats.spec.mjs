@@ -7,6 +7,7 @@ import { ANNULEE, aParis, CHEZ_UN_AMI, corps, COUP, ENTRE, GARDEE, LENDEMAIN, RE
 const CODE = 'tag6sunxkpmw';
 const ouverte = (plus = {}) => ({ code: CODE, etat: 'ouverte', invitation: { ...TABLE_OUVERTE(), ...plus } });
 const morte = (etat = 'terminee') => ({ code: CODE, etat });
+const SUIVI = { [CODE]: { place: 'place_1', bar: 'bar_onze', match: 'match_psg_lens' } };
 const autreSoir = (page) => { page.places.forEach((p) => { p.barMatch.match.id = 'match_om_ol'; p.barMatch.bar.id = 'bar_voisin'; }); return page; };
 
 test('personne encore, un lien vivant : l’invitation', () => {
@@ -18,12 +19,37 @@ test('un invité sans place : l’invitation encore, à son nom', () => {
   expect(ecran).toMatchObject({ nom: 'invitation', pseudo: 'sami' });
 });
 
-test('la place gardée à cette table l’emporte sur l’invitation, table encore ouverte, pleine, finie, ou lien illisible', () => {
-  for (const lien of [ouverte(), { ...ouverte(), etat: 'pleine' }, morte('terminee'), morte('inconnue'), morte('panne'), morte('attente'), undefined]) {
-    const ecran = ecranDe({ lien, page: CHEZ_UN_AMI(), maintenant: aParis('19:05') });
+test('la place gardée depuis ce lien l’emporte sur l’invitation, table encore ouverte, pleine, finie, ou lien illisible', () => {
+  for (const lien of [ouverte(), { ...ouverte(), etat: 'pleine' }, morte('fermee'), morte('panne'), morte('attente'), undefined]) {
+    const ecran = ecranDe({ lien, page: CHEZ_UN_AMI(), liens: SUIVI, maintenant: aParis('19:05') });
     expect(ecran.nom, JSON.stringify(lien?.etat)).toBe('gardee');
     expect(ecran.place.passNumber).toBe('2037');
   }
+});
+
+test('le lien d’un autre ami pour la même soirée : l’invitation de cette table-là, avec sa place à côté ; entré, il y est', () => {
+  const page = CHEZ_UN_AMI();
+  const autre = { bcdefghjkmnp: SUIVI[CODE] };
+  const ecran = ecranDe({ lien: ouverte(), page, liens: autre, maintenant: aParis('20:50') });
+  expect(ecran.nom).toBe('invitation');
+  expect(ecran.ailleurs.map((place) => place.id)).toEqual(['place_1']);
+  // Table pleine, lien mort, ou son arrivée validée : il n’y a plus rien à choisir, sa soirée prend l’écran.
+  for (const lien of [{ ...ouverte(), etat: 'pleine' }, morte('fermee'), undefined]) expect(ecranDe({ lien, page, liens: autre, maintenant: aParis('20:50') }).nom).toBe('gardee');
+  expect(ecranDe({ lien: ouverte(), page: ENTRE(), liens: autre, maintenant: aParis('20:50') }).nom).toBe('entree');
+});
+
+test('rien à montrer, mais un prénom encore retenu : la page dit la fin et laisse l’effacer ; sans lui, le lien reprend la parole', () => {
+  for (const etat of ['fermee', 'pleine']) {
+    expect(ecranDe({ lien: morte(etat), page: VIDE(), maintenant: aParis('17:30') })).toEqual({ nom: 'fin', etat });
+    expect(ecranDe({ lien: morte(etat), maintenant: aParis('17:30') })).toEqual({ nom: 'lien', etat });
+  }
+  // Une panne, ou un lien pas encore lu : rien n’est fini.
+  for (const etat of ['panne', 'attente']) expect(ecranDe({ lien: morte(etat), page: VIDE(), maintenant: aParis('17:30') }).nom).toBe('lien');
+});
+
+test('l’équipe a fermé cet accès : la page ne dit que ça, sur tous les liens', () => {
+  const partie = { vers: 'ferme', le: aParis('17:00'), soirees: [] };
+  for (const lien of [ouverte(), morte('fermee'), undefined]) expect(ecranDe({ lien, partie, maintenant: aParis('17:30') })).toMatchObject({ nom: 'partie', vers: 'ferme' });
 });
 
 test('une place un autre soir ne cache pas l’invitation de ce lien ; sans invitation à lire, c’est elle qu’on montre', () => {
@@ -43,7 +69,7 @@ test('ce lien, déjà suivi depuis ce navigateur : sa place se retrouve même qu
 
 test('la soirée avance : gardée, puis à la porte 90 minutes avant le coup d’envoi, jusqu’à l’heure où le bar rend la place', () => {
   const page = CHEZ_UN_AMI();
-  const moment = (quand) => ecranDe({ lien: ouverte(), page, maintenant: quand }).moment;
+  const moment = (quand) => ecranDe({ lien: ouverte(), page, liens: SUIVI, maintenant: quand }).moment;
   expect(moment(aParis('17:30'))).toBe('avant');
   expect(moment(COUP - 90 * MINUTE - 1)).toBe('avant');
   expect(moment(COUP - 90 * MINUTE)).toBe('porte');
@@ -75,7 +101,7 @@ test('la porte a dit oui : le sous-bock, avec l’heure d’arrivée', () => {
 
 test('l’heure est passée, ou le bar a annulé : la page le dit', () => {
   expect(ecranDe({ lien: morte(), page: RENDUE(), maintenant: aParis('21:40') }).nom).toBe('rendue');
-  expect(ecranDe({ lien: ouverte(), page: ANNULEE(), maintenant: aParis('19:05') }).nom).toBe('annulee');
+  expect(ecranDe({ lien: ouverte(), page: ANNULEE(), liens: SUIVI, maintenant: aParis('19:05') }).nom).toBe('annulee');
 });
 
 test('le lendemain : « Tu y étais », même hors réseau avec la réponse de la veille', () => {
@@ -85,9 +111,9 @@ test('le lendemain : « Tu y étais », même hors réseau avec la réponse de l
   expect(vieille.mat.bar.name).toBe('Le Onze');
 });
 
-test('la veille, une place jamais venue ne revient pas hanter la page : le lien reprend la parole', () => {
+test('le lendemain, une place jamais venue ne revient pas hanter la page : elle dit que c’est fini', () => {
   const page = { ...VIDE(), now: new Date(aParis('11:00', 14)).toISOString() };
-  expect(ecranDe({ lien: morte('terminee'), page, maintenant: aParis('11:00', 14) }).nom).toBe('lien');
+  expect(ecranDe({ lien: morte('fermee'), page, liens: SUIVI, maintenant: aParis('11:00', 14) }).nom).toBe('fin');
 });
 
 test('un nouveau lien, un autre soir : l’invitation d’abord, pas le sous-bock d’avant', () => {

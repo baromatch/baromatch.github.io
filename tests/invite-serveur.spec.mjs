@@ -107,7 +107,7 @@ test('deux demandes en même temps sans session : une seule clé présentée', a
 
 test('la réponse se perd au moment de garder la place : on renvoie ; « déjà à cette table » est un oui', async () => {
   const m = monter({ 'POST /guests/session': 'POST /guests/session', [JOIN]: ['coupure', 'join 409 DEJA_DANS_LA_TABLEE'] }, { connu: INVITE });
-  expect(await m.serveur.rejoindre('tag6sunxkpmw')).toMatchObject({ ok: true, place: corps('join 409 DEJA_DANS_LA_TABLEE').reservationId });
+  expect(await m.serveur.rejoindre('tag6sunxkpmw')).toMatchObject({ ok: true, place: { id: corps('join 409 DEJA_DANS_LA_TABLEE').reservationId, partySize: 1, passNumber: '' } });
   expect(m.chemins()).toEqual(['POST /guests/session', JOIN, JOIN]);
 });
 
@@ -251,10 +251,45 @@ test('la table est complète : les soirées du bar se lisent sans clé ni sessio
   const { soirees } = await m.serveur.lireLeBar('le-onze');
   expect(soirees[0]).toMatchObject({ matchId: 'match_psg_lens' });
   expect(m.appels[0].entetes).toEqual({ Accept: 'application/json' });
-  expect(await m.serveur.garderSeul({ bar: 'bar_onze', match: 'match_psg_lens', combien: 2 })).toEqual({ ok: true, place: corps('POST …/reservations').id });
+  expect(await m.serveur.garderSeul({ bar: 'bar_onze', match: 'match_psg_lens', combien: 2 })).toEqual({ ok: true, place: { id: corps('POST …/reservations').id, partySize: 2, passNumber: corps('POST …/reservations').passNumber } });
   expect(m.appels.filter((a) => a.chemin === HOLD).map((a) => a.corps)).toEqual([{ partySize: 2 }, { partySize: 2 }]);
   const pris = monter({ 'POST /guests/session': 'POST /guests/session', [HOLD]: 'hold 403 PLACES_SANS_COMPTE_PRISES' }, { connu: INVITE });
   expect(await pris.serveur.garderSeul({ bar: 'bar_onze', match: 'match_psg_lens', combien: 4 })).toMatchObject({ ok: false, raison: 'COMPTE_REQUIS', corps: { cause: 'PLACES_SANS_COMPTE_PRISES' } });
+  // La soirée n’existe plus chez ce bar : la même phrase que quand il l’a retirée.
+  const partie = monter({ 'POST /guests/session': 'POST /guests/session', [HOLD]: { status: 404, body: { statusCode: 404, message: 'Not Found' } } }, { connu: INVITE });
+  expect(await partie.serveur.garderSeul({ bar: 'bar_onze', match: 'match_psg_lens', combien: 1 })).toMatchObject({ ok: false, raison: 'MATCH_NIGHT_NOT_OPEN' });
+});
+
+test('le oui dit déjà la place : combien ils sont et le numéro, de quoi la montrer si la lecture qui suit se perd', async () => {
+  const m = monter({ 'POST /guests/session': 'POST /guests/session', [JOIN]: 'POST /tablee/:code/join' }, { connu: INVITE });
+  const { id, partySize, passNumber } = corps('POST /tablee/:code/join').reservation;
+  expect(await m.serveur.rejoindre('tag6sunxkpmw')).toEqual({ ok: true, place: { id, partySize, passNumber } });
+  expect(passNumber).toMatch(/^\d+$/);
+});
+
+test('l’équipe a fermé cet accès (403) : la page le retient, sans la place ni la clé, et n’en tire pas une autre', async () => {
+  const ferme = { status: 403, body: { ok: false, statusCode: 403, reason: 'COMPTE_BLOQUE' } };
+  for (const table of [{ 'POST /guests/session': ferme }, { 'POST /guests/session': 'POST /guests/session', 'GET /guests/me': ferme }]) {
+    const m = monter(table, { connu: { ...INVITE, page: CHEZ_UN_AMI() } });
+    expect(await m.serveur.lire()).toMatchObject({ ok: false, raison: 'COMPTE_BLOQUE' });
+    expect(m.memoire.lire()).toMatchObject({ cle: null, page: null, partie: { vers: 'ferme' } });
+    expect(m.chemins()).not.toContain('POST /guests');
+  }
+});
+
+test('une lecture dépassée (un geste, un autre onglet l’a précédée) se jette : rien ne bouge dans ce navigateur, même si elle dit que tout est effacé', async () => {
+  for (const reponse of ['GET /guests/me (IN)', 'POST /guests/session 404 INVITE_INCONNU']) {
+    const m = monter({ 'POST /guests/session': 'POST /guests/session', 'GET /guests/me': reponse }, { connu: { ...INVITE, page: CHEZ_UN_AMI() } });
+    expect(await m.serveur.lire({ encore: () => false })).toMatchObject({ ok: false, raison: 'DEPASSEE' });
+    expect(m.memoire.lire()).toMatchObject({ cle: INVITE.cle, page: CHEZ_UN_AMI() });
+  }
+});
+
+test('tout effacé dans un autre onglet pendant que celui-ci ouvrait sa session : le prénom ne revient pas dans le navigateur', async () => {
+  const m = monter({ 'POST /guests/session': 'POST /guests/session' }, { connu: INVITE, surAppel: () => m.boite.removeItem(CLE_DU_STOCKAGE) });
+  expect((await m.serveur.lire()).ok).toBe(false);
+  expect(m.boite.getItem(CLE_DU_STOCKAGE)).toBeNull();
+  expect(m.chemins()).toEqual(['POST /guests/session']);
 });
 
 test('« Effacer » : fait, ou déjà fait, et ce navigateur ne garde rien ; sans réseau, la page ne dit pas que c’est effacé', async () => {
@@ -276,6 +311,18 @@ test('stockage fermé (navigation privée) : la page marche le temps de la visit
   expect((await m.serveur.rejoindre('tag6sunxkpmw')).ok).toBe(true);
   expect(m.memoire.fragile()).toBe(true);
   expect(monter({}).memoire.fragile()).toBe(false);
+});
+
+test('un stockage plein : ce qui n’a pas pu s’écrire reste vrai le temps de la visite, avec la même clé', async () => {
+  const boite = stockage();
+  const m = { memoire: creerLaMemoire(() => boite) };
+  const cle = m.memoire.cle();
+  m.memoire.noter({ pseudo: 'lou' });
+  boite.setItem = () => { throw new Error('plein'); };
+  m.memoire.noter({ page: CHEZ_UN_AMI() });
+  expect(m.memoire.lire()).toMatchObject({ cle, pseudo: 'lou', page: { places: [{ id: PLACE.id }] } });
+  expect(m.memoire.cle()).toBe(cle);
+  expect(m.memoire.fragile()).toBe(true);
 });
 
 test('sans générateur sûr, pas de clé qui se devine : la page ne devient pas invitée', async () => {

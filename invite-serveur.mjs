@@ -59,9 +59,12 @@ export function creerLeServeur({ api, memoire, chercher = (...a) => fetch(...a),
   /** La session de la clé : null quand elle est là, sinon la réponse qui la refuse. */
   function ouvrirLaSession() {
     if (session && maintenant() < session.fin) return Promise.resolve(null);
-    ouverture ??= insister(() => demander("POST", "/guests/session", { guestKey: memoire.lire().cle })).then((reponse) => {
+    const { cle } = memoire.lire();
+    ouverture ??= insister(() => demander("POST", "/guests/session", { guestKey: cle })).then((reponse) => {
       ouverture = null;
       if (!reussie(reponse)) return reponse;
+      // Effacé entre-temps dans un autre onglet : rien de cette clé ne se retient plus, pas même le prénom.
+      if (memoire.lire().cle !== cle) return { statut: 0, corps: null };
       retenir(reponse);
       return null;
     });
@@ -111,18 +114,26 @@ export function creerLeServeur({ api, memoire, chercher = (...a) => fetch(...a),
     return { ...refus(reponse), ...(plusPersonne ? { raison: "PLUS_D_INVITES" } : {}) };
   }
 
+  /** Ce que la réponse dit déjà de la place : de quoi la montrer, même si la lecture qui suit se perd. */
+  const placeDe = ({ id, partySize = 1, passNumber = "" }) => ({ id, partySize, passNumber });
+
   /** S’asseoir à la table du lien. « Déjà à cette table » est un oui : la première réponse s’était perdue. */
   async function rejoindre(code, { remplacer = false } = {}) {
     const reponse = await ecrire("POST", `/tablee/${encodeURIComponent(code)}/join`, remplacer ? { replace: true } : {});
-    if (reussie(reponse)) return { ok: true, place: reponse.corps.reservation.id };
-    if (raisonDe(reponse) === "DEJA_DANS_LA_TABLEE") return { ok: true, place: reponse.corps.reservationId };
+    if (reussie(reponse)) return { ok: true, place: placeDe(reponse.corps.reservation) };
+    if (raisonDe(reponse) === "DEJA_DANS_LA_TABLEE") return { ok: true, place: placeDe({ id: reponse.corps.reservationId }) };
     return refusEcrit(reponse);
   }
 
-  /** Tout ce que la page montre, en une lecture. */
-  async function lire() {
+  /**
+   * Tout ce que la page montre, en une lecture. `encore()` : ce qu’on a lu compte-t-il toujours ? Une réponse en retard ne remet pas ce
+   * qu’un geste, ici ou dans un autre onglet, vient de changer : elle se jette, sans rien toucher.
+   */
+  async function lire({ encore = () => true } = {}) {
     const reponse = await enSession("GET", "/guests/me");
+    if (!encore()) return { ok: false, raison: "DEPASSEE", corps: null };
     if (raisonDe(reponse) === "INVITE_INCONNU") cleFermee();
+    if (raisonDe(reponse) === "COMPTE_BLOQUE") accesFerme();
     if (!reussie(reponse)) return refus(reponse);
     const { depart } = memoire.lire();
     if (depart && Date.parse(reponse.corps.now) > depart.jusqua) memoire.noter({ depart: null });
@@ -138,6 +149,12 @@ export function creerLeServeur({ api, memoire, chercher = (...a) => fetch(...a),
     const { depart, page } = memoire.lire();
     if (!depart) memoire.oublier();
     else memoire.partir({ vers: depart.vers, le: maintenant(), soirees: soireesDe(page) });
+  }
+
+  /** L’équipe a fermé cet accès : la page ne promet plus rien, ne garde rien d’autre, et ne tire pas une nouvelle clé d’elle-même. */
+  function accesFerme() {
+    session = null;
+    memoire.partir({ vers: "ferme", le: maintenant(), soirees: [] });
   }
 
   /** « Je ne viens plus ». rendue vaut faux quand l’heure était déjà passée : le bar l’avait reprise. */
@@ -222,7 +239,9 @@ export function creerLeServeur({ api, memoire, chercher = (...a) => fetch(...a),
   /** Une place à soi, dans ce bar, pour un à quatre. Renvoyée sans risque : la même soirée rend la même place. */
   async function garderSeul({ bar, match, combien }) {
     const reponse = await ecrire("POST", `/bars/${encodeURIComponent(bar)}/match-nights/${encodeURIComponent(match)}/reservations`, { partySize: combien });
-    return reussie(reponse) ? { ok: true, place: reponse.corps.id } : refusEcrit(reponse);
+    if (reussie(reponse)) return { ok: true, place: placeDe(reponse.corps) };
+    // La soirée n’existe plus : la même phrase que quand le bar l’a retirée.
+    return reponse.statut === 404 ? { ...refus(reponse), raison: "MATCH_NIGHT_NOT_OPEN", corps: null } : refusEcrit(reponse);
   }
 
   /** Une copie de ce que le serveur garde : le droit de le lire, sans écrire à personne. */

@@ -172,7 +172,7 @@ export function creerLaVue({ racine, faire }) {
     let monter = 0;
     prenom.addEventListener("focus", () => {
       noeud.classList.add("est-ecrit");
-      monter = setTimeout(() => scrollTo({ top: scrollY + (enLigne() ? form : rond.piece.noeud).getBoundingClientRect().top - 10, behavior: "smooth" }), 280);
+      monter = setTimeout(() => scrollTo({ top: scrollY + (enLigne() ? form : rond.piece.noeud).getBoundingClientRect().top - 10, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }), 280);
     });
     // La place faite sous le rond reste jusqu’à l’écran d’après : la retirer ici ferait sauter la page sous le doigt qui coche la case.
     prenom.addEventListener("blur", () => clearTimeout(monter));
@@ -292,7 +292,8 @@ export function creerLaVue({ racine, faire }) {
     const { ecran: { place, moment }, page, panneau, langue, horsLigne, maintenant, navigateur, fragile } = modele;
     const { bar, match } = place.barMatch;
     // Il vient de garder sa place : la page le lui dit d’abord, même une heure avant le match ; son QR est à un appui.
-    const alaPorte = modele.codeVu || (moment !== "avant" && !modele.toutJusteGardee);
+    // Sans code encore lu, rien à montrer à la porte : la page dit ce qui suffit au comptoir.
+    const alaPorte = Boolean(page.code) && (modele.codeVu || (moment !== "avant" && !modele.toutJusteGardee));
     const pseudo = page.user.username;
     const autres = autresDe(place.tablee);
     const hote = place.tablee?.role === "MEMBER" ? place.tablee.hostPseudo : null;
@@ -309,7 +310,7 @@ export function creerLaVue({ racine, faire }) {
     const court = alaPorte && enLigne();
     partie("tete", faits, [place, moment, alaPorte, langue, horsLigne, pseudo, court], () => [
       alaPorte ? (moment === "depassee" ? ligne(m.porte.depassee(heureDe(place.keptUntil))) : court ? null : ligne(garde)) : ou(),
-      court ? null : nom(), ligne(horsLigne ? m.porte.horsLigne : null, "invite__reseau"),
+      court ? null : nom(), ligne(horsLigne && page.code ? m.porte.horsLigne : null, "invite__reseau"),
     ]);
     const piece = poserLeRond(bar, match, autres.length);
     // Le code pas encore lu (la réponse s’est perdue juste après le oui) : le rond montre la place, et la page relit.
@@ -333,7 +334,7 @@ export function creerLaVue({ racine, faire }) {
     const retard = retardPossible(place, maintenant);
     const inviter = place.tablee?.role === "HOST" && place.tablee.open > 0 && maintenant < Date.parse(match.startAt);
     const revenir = fragile ? m.gardee.oublie(place.passNumber) : navigateur ? m.gardee.revenirDans(navigateur.nom) : m.gardee.revenir;
-    partie("sous", sous, ["gardee", place, langue, panneau, modele.message, modele.occupe, alaPorte, retard, inviter, modele.pourLAppli, modele.lienAEnvoyer, revenir, court], () => {
+    partie("sous", sous, ["gardee", place, page.code, langue, panneau, modele.message, modele.occupe, alaPorte, retard, inviter, modele.pourLAppli, modele.lienAEnvoyer, revenir, court], () => {
       if (panneau) return panneaux[panneau](place);
       return [
         dire(bar),
@@ -341,7 +342,7 @@ export function creerLaVue({ racine, faire }) {
         modele.lienAEnvoyer ? el("p", { class: "invite__adresse", texte: modele.lienAEnvoyer }) : null,
         modele.pourLAppli ? verre(m.ailleurs.appli, faire.emporter, { id: "invite-appli", "aria-disabled": modele.occupe ? "true" : null }) : null,
         el("ul", { class: "invite__conseils", role: "list" },
-          el("li", { class: "fort", texte: m.gardee.capture }),
+          el("li", { class: "fort", texte: page.code ? m.gardee.capture : m.gardee.sansCode }),
           alaPorte && !fragile ? null : el("li", { texte: revenir })),
         el("div", { class: "invite__gestes" },
           alaPorte || !page.code ? null : discret(m.gardee.voirLeCode, faire.voirLeCode, { id: "invite-code" }),
@@ -436,7 +437,20 @@ export function creerLaVue({ racine, faire }) {
     partie("form", formes(), [], () => []);
     partie("languette", languettes(), [], () => []);
     partie("redit", redit, [], () => []);
-    partie("sous", sous, [vers, langue], () => lien(m.suites.cesoir, "/ce-soir/", { class: "invite__verre" }));
+    partie("sous", sous, [vers, langue], () => (vers === "ferme" ? lien(m.suites.ecrire, `mailto:${CONTACT}`, { class: "invite__verre" }) : lien(m.suites.cesoir, "/ce-soir/", { class: "invite__verre" })));
+    return { titre: dit };
+  }
+
+  /** Le lien n’a plus rien à montrer, mais ce navigateur retient encore quelqu’un : la page finit la phrase, et laisse tout effacer. */
+  function ecranFin() {
+    const { ecran, langue, panneau } = modele;
+    const [dit, suite] = ecran.dit ? [ecran.dit, null] : m.fin[ecran.etat];
+    table.replaceChildren();
+    rond = null;
+    partie("tete", faits, ["fin", ecran, langue], () => ligne(suite));
+    partie("redit", redit, [], () => []);
+    partie("sous", sous, ["fin", langue, panneau, modele.message, modele.occupe], () => (panneau ? panneaux[panneau](null)
+      : [ecran.dit ? null : dire(null), lien(m.suites.cesoir, "/ce-soir/", { class: "invite__verre" })]));
     return { titre: dit };
   }
 
@@ -510,7 +524,7 @@ export function creerLaVue({ racine, faire }) {
     return { titre: dit };
   }
 
-  const ECRANS = { invitation: ecranInvitation, complet: ecranInvitation, gardee: ecranGarde, entree: ecranTampon, souvenir: ecranTampon, rendue: ecranFini, annulee: ecranFini, partie: ecranParti, efface: ecranEfface };
+  const ECRANS = { invitation: ecranInvitation, complet: ecranInvitation, gardee: ecranGarde, entree: ecranTampon, souvenir: ecranTampon, rendue: ecranFini, annulee: ecranFini, partie: ecranParti, fin: ecranFin, efface: ecranEfface };
 
   return {
     noeud,
@@ -523,6 +537,8 @@ export function creerLaVue({ racine, faire }) {
       noeud.dataset.heure = lumiereDe(modele.ecran, modele.maintenant);
       if (modele.ecran.nom !== "invitation" && modele.ecran.nom !== "complet") { regler(noeud, { "--part": 0 }); noeud.classList.remove("est-ecrit"); }
       const { titre: texte, sur: dessus = "" } = ECRANS[modele.ecran.nom]();
+      // Le bar a dit non : la lumière rentre dans le doigt, et le prénom se relit sur le noir.
+      if (avant?.occupe && !modele.occupe && rond && ["invitation", "complet"].includes(modele.ecran.nom)) revenirAuNoir();
       // Le code pend sous le rond : la table lui fait sa place (une classe, pour que même un vieux navigateur la fasse).
       const code = table.querySelector(".languette");
       table.classList.toggle("a-code", Boolean(code));

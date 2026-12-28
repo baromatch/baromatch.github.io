@@ -7,10 +7,10 @@ import path from 'node:path';
 import { racine } from './outils/environnement.mjs';
 import { aParis, CHEZ_UN_AMI } from './outils/reponses-invite.mjs';
 import { ouvrirUnReseau } from './outils/reseau.mjs';
+import { suivi, titre } from './outils/gestes-invite.mjs';
 import { CLE_DES_ESSAIS, jouerLeServeur, LIEN, retenir } from './outils/serveur-invite.mjs';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, serviceWorkers: 'allow' });
-const titre = (page) => page.locator('#invite .invite__titre');
 const LISTE = [...readFileSync(path.join(racine, 'invite-hors-ligne.js'), 'utf8').matchAll(/"(\/[^"]+)"/g)].map(([, fichier]) => fichier);
 const gardien = (page) => page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).map((un) => un.scope.replace(location.origin, '')));
 
@@ -22,7 +22,7 @@ async function placeGardee(page) {
   const s = await jouerLeServeur(page, { page: CHEZ_UN_AMI() });
   s.page.now = new Date(aParis('20:20')).toISOString();
   await page.clock.install({ time: new Date(aParis('20:20')) });
-  await retenir(page, { cle: CLE_DES_ESSAIS, pseudo: 'lou', page: CHEZ_UN_AMI(), lueA: 0 });
+  await retenir(page, suivi(CHEZ_UN_AMI()));
   await page.goto(reseau.adresse + LIEN);
   await expect(titre(page)).toHaveText('Montre ce QR à la porte');
   await page.evaluate(async () => { const garde = await navigator.serviceWorker.ready; if (garde.active.state !== 'activated') await new Promise((suite) => { garde.active.addEventListener('statechange', suite, { once: true }); }); });
@@ -33,7 +33,7 @@ test('chaque fichier que la page charge est dans la copie, et chaque fichier de 
   const charges = new Set();
   page.on('response', (reponse) => { const { origin, pathname } = new URL(reponse.url()); if (origin === new URL(page.url()).origin && !pathname.startsWith('/t/')) charges.add(pathname); });
   await jouerLeServeur(page, { page: CHEZ_UN_AMI() });
-  await retenir(page, { cle: CLE_DES_ESSAIS, pseudo: 'lou', page: CHEZ_UN_AMI(), lueA: 0 });
+  await retenir(page, suivi(CHEZ_UN_AMI()));
   await page.route('**/invite-hors-ligne.js', (route) => route.abort());
   await page.goto(LIEN);
   await expect(titre(page)).toBeVisible();
@@ -43,6 +43,9 @@ test('chaque fichier que la page charge est dans la copie, et chaque fichier de 
   const sansEux = ['/favicon.ico', '/apple-touch-icon.png', '/marque.json', '/invite-hors-ligne.js', '/img/carton/grain.svg', '/img/carton/fibres.avif', '/img/carton/fibres.webp'];
   expect([...charges].filter((fichier) => !LISTE.includes(fichier) && !sansEux.includes(fichier))).toEqual([]);
   for (const fichier of LISTE) expect(() => readFileSync(path.join(racine, fichier)), fichier).not.toThrow();
+  // Les scripts que tablee.js demande d’avance, pour un lien jamais ouvert ici, sont exactement ceux qu’une place charge.
+  const davance = readFileSync(path.join(racine, 'tablee.js'), 'utf8').match(/FICHIERS_DE_LA_PLACE = \[([^\]]+)\]/)[1].match(/\/[^"]+/g);
+  expect([...charges].filter((fichier) => /^\/(?:invite|generateur)/.test(fichier) && /js$/.test(fichier) && fichier !== '/invite-hors-ligne.js').sort()).toEqual(davance.sort());
 });
 
 test('sans place gardée : aucun gardien ; il vient avec la place, sous /t/ seulement', async ({ page }) => {
@@ -78,7 +81,8 @@ test('la copie ne contient que des fichiers du site : ni la clé, ni le code, ni
     return { autres, tout };
   });
   expect(copie.autres).toEqual([]);
-  expect(copie.tout.map(([adresse]) => adresse).sort()).toEqual([...LISTE].sort());
+  // Et la marque d’une copie finie, vide.
+  expect(copie.tout.map(([adresse]) => adresse).sort()).toEqual([...LISTE, '/finie'].sort());
   for (const secret of [CLE_DES_ESSAIS, '495260', 'api-production-8ce4.up.railway.app/api/guests']) expect(copie.tout.filter(([, texte]) => texte.includes(secret))).toEqual([]);
 });
 
@@ -91,18 +95,48 @@ test('« Effacer mes données » enlève aussi le gardien et sa copie', async ({
   await expect.poll(() => page.evaluate(() => caches.keys())).toEqual([]);
 });
 
+/** La copie telle qu’une version d’avant l’aurait laissée, `heures` plus tôt : un fichier d’elle dit autre chose. */
+const vieillir = (page, heures = 0) => page.evaluate(async (avant) => {
+  const [nom] = await caches.keys();
+  const [neuve, vieille] = [await caches.open(nom), await caches.open(nom.replace(/\d+$/, (quand) => quand - avant - 1))];
+  for (const demande of await neuve.keys()) {
+    const reponse = await neuve.match(demande);
+    await vieille.put(demande, demande.url.endsWith('/invite-mots.mjs') ? new Response((await reponse.text()).replace('Montre ce QR à la porte', 'La vieille copie'), { headers: { 'Content-Type': 'text/javascript' } }) : reponse);
+  }
+  await caches.delete(nom);
+}, heures * 3600e3);
+/** Le navigateur arrête un gardien qui ne sert pas : au réveil, il ne sait que ce qui est dans sa boîte. */
+const endormir = async (page) => { const cdp = await page.context().newCDPSession(page); await cdp.send('ServiceWorker.enable'); await cdp.send('ServiceWorker.stopAllWorkers'); };
+const copies = (page) => page.evaluate(async () => Promise.all((await caches.keys()).map(async (nom) => { const boite = await caches.open(nom); return { fichiers: (await boite.keys()).length, vieille: (await (await boite.match('/invite-mots.mjs'))?.text() ?? '').includes('La vieille copie') }; })));
+
 test('une page corrigée en ligne arrive tout de suite : le réseau d’abord, la vieille copie seulement quand il se tait', async ({ page }) => {
   await placeGardee(page);
-  const vieillir = () => page.evaluate(async () => {
-    const boite = await caches.open('baromatch-invite');
-    const mots = await (await boite.match('/invite-mots.mjs')).text();
-    await boite.put('/invite-mots.mjs', new Response(mots.replace('Montre ce QR à la porte', 'La vieille copie'), { headers: { 'Content-Type': 'text/javascript' } }));
-  });
-  await vieillir();
+  await vieillir(page);
+  await endormir(page);
   await page.reload();
   await expect(titre(page)).toHaveText('Montre ce QR à la porte');
-  await vieillir();
   reseau.couper();
   await page.reload();
   await expect(titre(page)).toHaveText('La vieille copie');
+});
+
+test('la copie se refait d’un seul tenant : le réseau coupé au milieu laisse l’ancienne entière ; ensuite, la neuve la remplace', async ({ page }) => {
+  await placeGardee(page);
+  const entiere = { fichiers: LISTE.length + 1, vieille: true };
+  await vieillir(page, 2);
+  await endormir(page);
+  await page.reload();
+  await expect(titre(page)).toHaveText('Montre ce QR à la porte');
+  const refuse = reseau.sans('/invite-vue.mjs');
+  await refuse;
+  await expect.poll(() => copies(page)).toEqual([entiere]);
+  reseau.couper();
+  await page.reload();
+  await expect(titre(page)).toHaveText('La vieille copie');
+  await expect(page.locator('.languette b')).toHaveText('495\u2009260');
+  reseau.rendre();
+  await endormir(page);
+  await page.reload();
+  await expect(titre(page)).toHaveText('Montre ce QR à la porte');
+  await expect.poll(() => copies(page), { timeout: 12_000 }).toEqual([{ ...entiere, vieille: false }]);
 });

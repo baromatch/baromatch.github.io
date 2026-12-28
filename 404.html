@@ -6,7 +6,7 @@
 <!-- Politique de sécurité (GitHub Pages ne permet pas d’en-tête) : seulement les fichiers du site ; l’API Baromatch,
      que tablee.js et demande.js lisent (même hôte que API dans ces deux scripts) ; l’empreinte du script de tête. Une retouche
      de ce script change son empreinte : tests/politique-de-securite.spec.mjs donne la nouvelle. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-uQmgbTgaHNcG2EbbyHsOrEv+/BDYoscUpFpIaNLXRGI='; style-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RBouNozeqLVomHEMoDtAwH2azTUmLpBz+KtPePDv0cs='; style-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>Page introuvable — Baromatch</title>
 <meta name="description" content="Le match, le bar, l’heure et la bande : ouvre le lien, même sans l’appli.">
 <meta name="theme-color" content="#0A0B10">
@@ -22,9 +22,10 @@
    ne répond qu’à l’origine exacte https://baromatch.fr : depuis www ou http, on y renvoie d’abord, même chemin (comme
    pour-les-bars-amorce.js), et ces scripts ne demandent rien (data-renvoi). Le lien d’un bar (/b/‹nom›) aussi, au jour :
    sa feuille et son script (/bar-du-lien.css, /bar-du-lien.js) ne se chargent que là, la feuille avant le premier
-   affichage ; de même la place gardée sans compte depuis le lien d’une tablée (/invite.css, /invite.js). Qui suit déjà une
-   place dans ce navigateur (« est-suivi ») la voit tout de suite, sans l’invitation dessous. Une retouche de ce script change
-   son empreinte dans script-src. */
+   affichage. Garder sa place sans compte depuis le lien d’une tablée a aussi les siens (/invite.css, /invite.js) : tablee.js
+   les demande quand le serveur le permet ; ici, seulement si ce navigateur en retient déjà quelque chose. Qui y suit une place
+   (« est-suivi ») la voit tout de suite, sans l’invitation dessous ; s’ils manquent, ou tardent plus de cinq secondes, elle revient.
+   Une retouche de ce script change son empreinte dans script-src. */
 (function () {
   var racine = document.documentElement;
   var hote = location.hostname.replace(/\.$/, "").toLowerCase();
@@ -36,24 +37,31 @@
     location.replace("https://baromatch.fr" + location.pathname + location.search + location.hash);
   } else if (/\best-(bar|tablee)\b/.test(racine.className)) {
     var bar = racine.classList.contains("est-bar");
-    var feuille = document.createElement("link");
-    feuille.rel = "stylesheet";
-    feuille.href = bar ? "/bar-du-lien.css" : "/invite.css";
-    feuille.setAttribute("blocking", "render");
-    document.head.appendChild(feuille);
-    var script = document.createElement("script");
-    if (!bar) script.type = "module";
-    script.src = bar ? "/bar-du-lien.js" : "/invite.js";
-    document.head.appendChild(script);
+    var retenu = "";
+    try { retenu = (!bar && localStorage.getItem("baromatch:invite")) || ""; } catch (e) { /* stockage fermé : rien n’est retenu ici */ }
+    if (bar || retenu) {
+      var feuille = document.createElement("link");
+      feuille.rel = "stylesheet";
+      feuille.href = bar ? "/bar-du-lien.css" : "/invite.css";
+      feuille.setAttribute("blocking", "render");
+      document.head.appendChild(feuille);
+      var script = document.createElement("script");
+      if (!bar) script.type = "module";
+      script.src = bar ? "/bar-du-lien.js" : "/invite.js";
+      if (/"(page|partie)":\{/.test(retenu)) {
+        var rendre = function () { racine.classList.remove("est-suivi"); };
+        racine.classList.add("est-suivi");
+        script.onerror = rendre;
+        setTimeout(rendre, 5000);
+      }
+      document.head.appendChild(script);
+    }
     /* Le serveur est loin d’un téléphone en 4G : la connexion se prépare pendant que la page arrive. */
     var fil = document.createElement("link");
     fil.rel = "preconnect";
     fil.href = "https://api-production-8ce4.up.railway.app";
     fil.crossOrigin = "anonymous";
     document.head.appendChild(fil);
-    try {
-      if (!bar && /"(page|partie)":\{/.test(localStorage.getItem("baromatch:invite") || "")) racine.classList.add("est-suivi");
-    } catch (e) { /* stockage fermé : rien n’est suivi ici */ }
   }
 })();
 </script>

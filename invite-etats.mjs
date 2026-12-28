@@ -73,9 +73,13 @@ export function ecranDe({ lien = null, page = null, liens = {}, partie = null, m
   const [places, mats] = [page?.places ?? [], page?.mats ?? []];
   const soiree = soireeDuLien(lien, liens);
   const vivant = lien?.etat === "ouverte";
+  if (partie?.vers === "ferme") return { nom: "partie", ...partie };
 
+  // Le lien d’un autre ami pour la même soirée : une place attend déjà ici, mais pas à cette table-là. L’invitation le dit et demande ;
+  // la place ne prend l’écran que pour un lien déjà suivi, un lien mort, ou une fois entré.
+  const connu = Boolean(lien?.code && liens[lien.code]);
   const sienne = places.find((place) => place.id === soiree.place)
-    ?? places.find((place) => memeSoiree(soiree.bar, soiree.match, place.barMatch.bar.id, place.barMatch.match.id));
+    ?? places.find((place) => (connu || !vivant || place.state === "IN") && memeSoiree(soiree.bar, soiree.match, place.barMatch.bar.id, place.barMatch.match.id));
   const place = sienne ?? (vivant ? null : quiCompte(places));
   if (place) return ecranDeLaPlace(place, mats, maintenant);
 
@@ -86,6 +90,8 @@ export function ecranDe({ lien = null, page = null, liens = {}, partie = null, m
   const partieIci = partie?.soirees.some((s) => memeSoiree(soiree.bar, soiree.match, s.bar.id, s.match.id));
   if (partie && (partieIci || !vivant)) return { nom: "partie", ...partie };
 
+  // Rien à montrer de ce lien, mais ce navigateur retient encore quelqu’un : la page dit ce qu’il en est, et comment tout effacer.
+  if (page && ["fermee", "pleine"].includes(lien?.etat)) return { nom: "fin", etat: lien.etat };
   if (!vivant) return { nom: "lien", etat: lien?.etat ?? "inconnue" };
   return { nom: "invitation", invitation: lien.invitation, pseudo: page?.user.username ?? null, ailleurs: places.filter((p) => p.state === "HELD") };
 }

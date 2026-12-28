@@ -6,29 +6,12 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { racine } from './outils/environnement.mjs';
+import { aLHeure, ecrire, memoire, suivi, tenirLeDoigt, titre } from './outils/gestes-invite.mjs';
 import { simulerLInvitation } from './outils/invitation.mjs';
 import { ANNULEE, aParis, CHEZ_UN_AMI, corps, ENTRE, GARDEE, LENDEMAIN, RENDUE, REPONSES, TABLE_OUVERTE } from './outils/reponses-invite.mjs';
 import { CLE_DES_ESSAIS, jouerLeServeur, LIEN, LIEN_DU_CONTRAT, retenir } from './outils/serveur-invite.mjs';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
-const titre = (page) => page.locator('#invite .invite__titre');
-const memoire = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('baromatch:invite')));
-const aLHeure = (page, quand) => page.clock.install({ time: new Date(quand) });
-const suivi = (page) => ({ cle: CLE_DES_ESSAIS, pseudo: page.user.username, page, lueA: 0 });
-
-/** Écrire son prénom, cocher, et garder le doigt posé `ms` millisecondes. */
-async function ecrire(page, prenom = 'Lou') {
-  await page.fill('#invite-prenom', prenom);
-  await page.locator('.invite__age').click();
-}
-async function tenirLeDoigt(page, ms) {
-  const doigt = await page.locator('#invite-doigt').boundingBox();
-  const [x, y] = [doigt.x + doigt.width / 2, doigt.y + doigt.height / 2];
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
-  for (let fait = 0; fait < ms; fait += 100) await page.clock.runFor(100);
-  return { lacher: () => cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }), bouger: (dx) => cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + dx, y }] }) };
-}
 
 /** Le même geste, sans toucher à l’horloge : un doigt posé, et le temps qui passe. */
 async function tenirLeDoigtVraiment(page) {
@@ -283,7 +266,8 @@ test.describe('ce que le serveur refuse', () => {
     await tenirLeDoigt(page, 1700);
     await expect(titre(page)).toHaveText('Ta place est gardée');
     await expect(page.locator('.languette')).toHaveCount(0);
-    await expect(page.locator('.invite__tete .invite__faits')).toContainText('Sur la liste du bar\u00a0: lou.');
+    await expect(page.locator('.invite__tete .invite__faits')).toContainText('Sur la liste du bar\u00a0: lou, n° 2037.');
+    await expect(page.locator('.invite__conseils .fort')).toHaveText('Ton code arrive dès que le réseau revient. Sans lui, ton prénom et ton numéro suffisent au comptoir.');
     delete s.refus['GET /guests/me'];
     await page.clock.runFor(31_000);
     await expect(page.locator('.languette b')).toHaveText('495\u2009260');
@@ -308,8 +292,11 @@ test.describe('ce que le serveur refuse', () => {
     await aLHeure(page, aParis('17:30'));
     await page.goto(LIEN);
     await ecrire(page);
+    // Gardée d’un autre lien, sans que ce navigateur l’ait encore lue.
+    s.page = CHEZ_UN_AMI();
     await tenirLeDoigt(page, 1700);
-    await expect(page.locator('.invite__message p')).toHaveText('Tu as déjà une place à cette heure-là, au Onze.');
+    await expect(page.locator('.invite__message p')).toHaveText('Tu as déjà une place à cette heure-là, au Onze. Si tu viens à cette table, tu la rends.');
+    await expect(page.locator('#invite-voir')).toBeVisible();
     s.refus = {};
     await page.getByRole('button', { name: 'Venir à cette table' }).click();
     await expect(titre(page)).toHaveText('Ta place est gardée');
@@ -366,8 +353,10 @@ test.describe('la table est complète', () => {
     await aLHeure(page, aParis('17:30'));
     await retenir(page, suivi(sienne));
     await page.goto(LIEN);
-    await expect(page.locator('#tablee-titre')).toHaveText('La table est pleine.');
-    await expect(page.locator('#invite')).toBeHidden();
+    await expect(titre(page)).toHaveText('La table est complète');
+    await expect(page.locator('.invite__combien, #invite-doigt, #invite-prenom')).toHaveCount(0);
+    // Ce navigateur retient encore son prénom : de quoi l’effacer reste là.
+    await expect(page.locator('#invite-effacer')).toBeVisible();
   });
 
   for (const [quoi, plus] of [['le bar demande un compte', { remainingGuestSeats: 0 }], ['personne ne garde de place seul sans compte', { remainingGuestSeats: undefined }], ['les places ne sont pas ouvertes', { reservationsOpen: false }]]) {
@@ -722,7 +711,7 @@ test.describe('le revenir voir', () => {
     autre.now = new Date(aParis('17:30')).toISOString();
     await jouerLeServeur(page, { page: autre });
     await aLHeure(page, aParis('17:30'));
-    await retenir(page, suivi(autre));
+    await retenir(page, suivi(autre, { liens: {} }));
     await page.goto(LIEN);
     await expect(titre(page)).toHaveText('On t’a gardé une place');
     await expect(page.locator('#invite-prenom')).toHaveValue(autre.user.username);

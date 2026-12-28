@@ -9,6 +9,8 @@
    qu’il peut venir sans l’appli, puis comment l’installer. Sur Android, « Ouvrir dans l’appli » sert à qui l’a quand
    même : un lien ouvert dans le navigateur d’une autre appli, ou une appli installée avant assetlinks.json.
    Aucune donnée personnelle : ni le pseudo de l’hôte, ni ceux de la tablée, même si le serveur les envoie.
+   Quand le serveur dit « guests: true », garder sa place se fait sur cette page, sans compte : ce script charge alors les fichiers
+   qui le font (invite.js) et leur passe l’invitation. Tant qu’il ne le dit pas, aucun n’est demandé.
 
    Les états : en attente, ouverte, pleine, fermée (lien inconnu ou invitation terminée) et panne (serveur injoignable,
    muet au-delà de DELAI_MS, ou réponse incomplète : « Réessayer »).
@@ -49,6 +51,14 @@
   var PAS_DU_VOTE_MS = 30000;
   var JETON_RE = /^[A-Za-z0-9_-]{22,64}$/;
   var CLE_DU_VOTE = "baromatch:vote:";
+  // Garder sa place sans compte : ses fichiers (tests/invite-hors-ligne.spec.mjs compare la liste avec ce que la page charge vraiment),
+  // et combien de temps l’invitation les attend.
+  var FICHIERS_DE_LA_PLACE = ["/invite.js", "/invite-dom.mjs", "/invite-etats.mjs", "/invite-geste.mjs", "/invite-memoire.mjs", "/invite-mots.mjs",
+    "/invite-navigateur.mjs", "/invite-qr.mjs", "/invite-rond.mjs", "/invite-serveur.mjs", "/invite-vue.mjs", "/generateur/insignes/specs.mjs",
+    "/generateur/insignes/patterns.mjs", "/generateur/insignes/svg.mjs"];
+  var ATTENTE_DE_LA_PLACE_MS = 5000;
+  // Après le coup d’envoi, le temps que dure une soirée : au-delà, un code ne sert plus à la porte.
+  var SOIREE_MS = 4 * 3600 * 1000;
 
   var titre = document.getElementById("tablee-titre");
   var etat = document.getElementById("tablee-etat");
@@ -99,14 +109,59 @@
     passerLeLien(nom);
   }
 
-  // Garder sa place sans compte (invite.js, chargé à part sur /t/) part de cette même lecture : l’invitation n’est demandée qu’une
-  // fois. Le dernier état reste sur le bloc, pour un fichier arrivé après lui.
+  // Garder sa place sans compte (invite.js) part de cette même lecture : l’invitation n’est demandée qu’une fois. Le dernier état
+  // reste sur le bloc, pour un fichier arrivé après lui.
   var invitationLue = null;
   function passerLeLien(nom) {
     var lien = { code: code, etat: nom, invitation: nom === "ouverte" || nom === "pleine" ? invitationLue : null };
     var bloc = document.getElementById("tablee");
     bloc.baromatchLien = lien;
     if (typeof CustomEvent === "function") document.dispatchEvent(new CustomEvent("baromatch:lien", { detail: lien }));
+  }
+
+  // Les fichiers d’une place gardée sans compte. Demandés tous à la fois, la feuille prête avant le script : la page ne change qu’une
+  // fois, sans rien montrer de nu. S’il en manque un, ou s’ils tardent, l’invitation s’affiche telle qu’elle est sans eux ; arrivés
+  // plus tard, ils prennent la page.
+  function chargerLaPlace(suite) {
+    var script = document.createElement("script");
+    if (document.querySelector('script[src="/invite.js"]') || !("noModule" in script)) return suite();
+    var pret = function () { clearTimeout(minuteur); if (suite) suite(); suite = null; };
+    var minuteur = setTimeout(pret, ATTENTE_DE_LA_PLACE_MS);
+    FICHIERS_DE_LA_PLACE.forEach(function (fichier) {
+      var avance = document.createElement("link");
+      avance.rel = "modulepreload";
+      avance.href = fichier;
+      document.head.appendChild(avance);
+    });
+    script.type = "module";
+    script.src = "/invite.js";
+    script.onload = script.onerror = pret;
+    var feuille = document.createElement("link");
+    feuille.rel = "stylesheet";
+    feuille.href = "/invite.css";
+    feuille.onload = function () { document.head.appendChild(script); };
+    feuille.onerror = pret;
+    document.head.appendChild(feuille);
+  }
+
+  // Qui suit une place dans ce navigateur la voit par invite.js. S’il n’est pas venu, le code se lit quand même, en toutes lettres :
+  // devant la porte, c’est ce qui compte.
+  function direLaPlace() {
+    if (document.documentElement.classList.contains("est-invite") || document.getElementById("tablee-place")) return;
+    var place, chiffres;
+    try {
+      var page = JSON.parse(localStorage.getItem("baromatch:invite")).page;
+      place = page.places.filter(function (une) { return une.state === "HELD" && Date.parse(une.barMatch.match.startAt) + SOIREE_MS > Date.now(); })[0];
+      chiffres = page.code.match(/^(\d{3})(\d{3})$/);
+    } catch (e) { /* rien de retenu, ou illisible */ }
+    if (!place || !chiffres) return;
+    var ligne = document.createElement("p");
+    ligne.id = "tablee-place";
+    ligne.className = "tablee__etat";
+    ligne.setAttribute("role", "status");
+    ligne.textContent = "Ta place est gardée. Au comptoir, dis ton code, " + chiffres[1] + "\u00a0" + chiffres[2] +
+      (place.passNumber ? ", ou ton prénom et ton numéro, " + place.passNumber : "") + ".";
+    titre.parentNode.insertBefore(ligne, titre);
   }
 
   function attendre() {
@@ -247,6 +302,13 @@
 
     invitationLue = invitation;
     remplirLaCarte(texte(invitation.bar.address), invitation.arrivalTime ? date(invitation.arrivalTime) : null, nomBar, match, coup);
+    var tour = tourCourant;
+    var montrer = function () { if (tour === tourCourant) proteger(function () { ditLesPlaces(invitation); }); };
+    if (invitation.guests === true) chargerLaPlace(montrer);
+    else montrer();
+  }
+
+  function ditLesPlaces(invitation) {
     var libres = typeof invitation.open === "number" ? invitation.open : null;
     if (invitation.full || libres === 0) {
       return aller("pleine", "La table est pleine.", "Le bar a peut-être encore de la place : demande à la personne qui t’invite.");
@@ -733,6 +795,13 @@
   ouvrirLien.href = lienVersLAppli(code);
   // Sans ce script, la page montre le titre, la définition et l’appli : elle ne dit pas qu’elle cherche l’invitation.
   attendre();
+  var fichierDeLaPlace = document.querySelector('script[src="/invite.js"]');
+  if (fichierDeLaPlace) {
+    // Déjà en échec quand ce script arrive : la page d’avant est revenue (404.html), et le code se dit tout de suite.
+    if (!document.documentElement.classList.contains("est-suivi")) direLaPlace();
+    fichierDeLaPlace.addEventListener("error", direLaPlace);
+    setTimeout(direLaPlace, ATTENTE_DE_LA_PLACE_MS);
+  }
 
   reessayer.addEventListener("click", function () {
     attendre();

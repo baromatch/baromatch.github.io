@@ -5,13 +5,15 @@
    Stockage fermé (navigation privée, données bloquées) : tout tient en mémoire le temps de la visite, et la page le dit. */
 
 export const CLE_DU_STOCKAGE = "baromatch:invite";
+/** La même que dans tablee.js. */
+const CLE_DU_VOTE = "baromatch:vote:";
 const FORME_DE_LA_CLE = /^[A-Za-z0-9_-]{22,64}$/;
 
 // depart : { vers, jusqua }, ce que cette page a lancé et qui peut fermer sa clé (« Le garder », « Ouvrir dans l’appli ») ;
 // partie : { vers, le, soirees }, c’est arrivé ; langue : celle qu’il a choisie, s’il en a changé.
 const VIERGE = Object.freeze({ v: 1, cle: null, pseudo: null, page: null, lueA: null, ecart: 0, liens: {}, depart: null, partie: null, langue: null });
-/** Où une soirée peut partir. */
-const OU = ["compte", "appli"];
+/** Où une soirée peut partir ; « ferme » : l’équipe a fermé cet accès, et rien ici n’en tire un autre. */
+const OU = ["compte", "appli", "ferme"];
 
 const objet = (valeur) => Boolean(valeur) && typeof valeur === "object" && !Array.isArray(valeur);
 
@@ -47,8 +49,11 @@ function tirerUneCle(generateur) {
 export function creerLaMemoire(ouvrir = () => window.localStorage, generateur = globalThis.crypto) {
   let vive = { ...VIERGE };
   let fermee = false;
+  let ecrite = true;          // faux dès qu’une écriture est refusée (stockage plein, ou fermé)
 
+  /** Une écriture refusée laisserait relire l’état d’avant : une place gardée disparaîtrait. La copie vivante parle alors seule. */
   function lire() {
+    if (!ecrite) return vive;
     try {
       const brut = ouvrir().getItem(CLE_DU_STOCKAGE);
       vive = (brut && relire(brut)) || { ...VIERGE };
@@ -60,14 +65,21 @@ export function creerLaMemoire(ouvrir = () => window.localStorage, generateur = 
     vive = { ...lire(), ...plus };
     try {
       ouvrir().setItem(CLE_DU_STOCKAGE, JSON.stringify(vive));
-      fermee = false;
-    } catch { fermee = true; }
+      ecrite = true;
+    } catch { ecrite = false; }
     return vive;
   }
 
+  /** Tout part, le vote fait depuis ces liens compris (tablee.js le retient sous le code du lien). */
   function oublier() {
+    const { liens } = lire();
     vive = { ...VIERGE };
-    try { ouvrir().removeItem(CLE_DU_STOCKAGE); } catch { fermee = true; }
+    try {
+      const boite = ouvrir();
+      boite.removeItem(CLE_DU_STOCKAGE);
+      for (const code of Object.keys(liens)) boite.removeItem(`${CLE_DU_VOTE}${code}`);
+      ecrite = true;
+    } catch { ecrite = false; }
   }
 
   /** La clé n’ouvre plus rien, et on sait pourquoi : la soirée vit ailleurs. Elle part d’ici avec ce qui n’est plus vrai (les six chiffres). */
@@ -90,7 +102,7 @@ export function creerLaMemoire(ouvrir = () => window.localStorage, generateur = 
       ouvrir().removeItem(essai);
       fermee = false;
     } catch { fermee = true; }
-    return fermee;
+    return fermee || !ecrite;
   }
 
   return { lire, noter, oublier, partir, cle, fragile };

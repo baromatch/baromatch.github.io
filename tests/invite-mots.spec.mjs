@@ -2,7 +2,7 @@
 // serveur a sa phrase et sa suite, et rien de faux ni de cassé ne s’affiche.
 import { test, expect } from '@playwright/test';
 import { auBar, codeEnDeux, dateDe, ditDuRefus, heureDe, jourDe, langueDe, motsEn, RAISONS } from '../invite-mots.mjs';
-import { aParis, COUP, REPONSES } from './outils/reponses-invite.mjs';
+import { aParis, corps, COUP, REPONSES } from './outils/reponses-invite.mjs';
 
 const LANGUES = ['fr', 'en'];
 // De quoi remplir chaque phrase : un argument par nom de paramètre.
@@ -97,6 +97,18 @@ test('chaque raison du contrat a sa phrase, même celles que les réponses enreg
     expect(dit).toBe(langue === 'fr' ? 'Ça n’a pas marché. Réessaie.' : 'That didn’t work. Try again.');
     expect(suite).toBe('reessayer');
   }
+});
+
+test('une autre place à la même heure : à la table d’un ami, le bouton l’échange, et la phrase le dit avant ; une place à soi, il ne peut que la revoir', () => {
+  const refus = { raison: 'DEJA_UNE_PLACE_CE_SOIR', corps: corps('hold 409 DEJA_UNE_PLACE_CE_SOIR') };
+  expect(ditDuRefus('fr', 'rejoindre', refus)).toEqual({ dit: 'Tu as déjà une place à cette heure-là, au Onze. Si tu viens à cette table, tu la rends.', suite: 'remplacer' });
+  expect(ditDuRefus('en', 'rejoindre', refus).suite).toBe('remplacer');
+  for (const demande of ['garderSeul', 'verifier']) expect(ditDuRefus('fr', demande, refus).suite, demande).not.toBe('remplacer');
+});
+
+test('trop de codes demandés : la page dit une heure, pas dix secondes', () => {
+  expect(ditDuRefus('fr', 'email', { raison: 'TROP_DE_MONDE' }).dit).toBe('Trop de codes demandés pour l’instant. Réessaie dans une heure.');
+  expect(ditDuRefus('fr', 'rejoindre', { raison: 'TROP_DE_MONDE' }).dit).toContain('dix secondes');
 });
 
 test('le bar avec sa préposition, comme on le dit', () => {

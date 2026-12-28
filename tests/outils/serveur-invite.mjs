@@ -7,6 +7,8 @@ import { CHEZ_UN_AMI, corps, REPONSES, TABLE_OUVERTE } from './reponses-invite.m
 
 export const LIEN = '/t/abcdefghjkmn';
 export const LIEN_DU_CONTRAT = 'abcdefghjkmn';
+/** Ce que ce navigateur retient du lien, une fois la place gardée depuis lui. */
+export const LIEN_SUIVI = { [LIEN_DU_CONTRAT]: { place: 'place_1', bar: 'bar_onze', match: 'match_psg_lens' } };
 
 export async function jouerLeServeur(onglet, { invitation = TABLE_OUVERTE(), page = null, refus = {}, maintenant } = {}) {
   const s = { demandes: [], page, invitation, refus, maintenant };

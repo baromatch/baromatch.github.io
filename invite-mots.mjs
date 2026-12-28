@@ -124,6 +124,7 @@ const fr = composer({
     avec: (noms, autres) => `À table avec ${liste("fr", noms, autres)}.`,
     voirLeCode: "Voir mon QR",
     capture: "C’est tout. Fais une capture d’écran : à la porte, elle suffit.",
+    sansCode: "Ton code arrive dès que le réseau revient. Sans lui, ton prénom et ton numéro suffisent au comptoir.",
     revenir: "Tu peux fermer cette page, ta place reste gardée. Pour la revoir, rouvre le même lien sur ce téléphone.",
     revenirDans: (nom) => `Tu peux fermer cette page, ta place reste gardée. Pour la revoir, rouvre le même lien dans ${nom}.`,
     oublie: (numero) => `Ta place reste gardée, mais ce navigateur oubliera cette page${numero ? ` : retiens ton prénom et ton numéro, ${numero}` : ""}.`,
@@ -168,6 +169,11 @@ const fr = composer({
   partie: {
     compte: ["C’est gardé.", "Ton sous-bock est dans ton compte, avec ton e-mail."],
     appli: ["Ta place est dans l’appli.", "Ouvre l’appli pour la retrouver."],
+    ferme: ["L’équipe a fermé cet accès.", "Une question, ou tes données ? Écris à contact@baromatch.fr."],
+  },
+  fin: {
+    fermee: ["Cette soirée est finie.", "Pour un autre match, regarde les bars de ce soir."],
+    pleine: ["La table est complète", "Demande à la personne qui t’a envoyé ce lien."],
   },
   retard: {
     bouton: "Je suis en retard",
@@ -289,6 +295,7 @@ const en = {
     avec: (noms, autres) => `At the table with ${liste("en", noms, autres)}.`,
     voirLeCode: "See my QR",
     capture: "That’s all. Take a screenshot: it is enough at the door.",
+    sansCode: "Your code comes as soon as the network is back. Without it, your first name and your number are enough at the counter.",
     revenir: "You can close this page, your place stays kept. To see it again, open the same link on this phone.",
     revenirDans: (nom) => `You can close this page, your place stays kept. To see it again, open the same link in ${nom}.`,
     oublie: (numero) => `Your place stays kept, but this browser will forget this page${numero ? `: remember your first name and your number, ${numero}` : ""}.`,
@@ -333,6 +340,11 @@ const en = {
   partie: {
     compte: ["It’s kept.", "Your coaster is in your account, under your e-mail."],
     appli: ["Your place is in the app.", "Open the app to find it."],
+    ferme: ["The team has closed this access.", "A question, or your data? Write to contact@baromatch.fr."],
+  },
+  fin: {
+    fermee: ["This night is over.", "For another match, see tonight’s bars."],
+    pleine: ["The table is full", "Ask the person who sent you this link."],
   },
   retard: {
     bouton: "I’m running late",
@@ -431,9 +443,16 @@ const REFUS = {
       "No more places to keep without an account for now. Come with the person who invited you: at the door, their place counts for you too.", "carte"),
   },
   rejoindre: {
+    // Venir à cette table rend l’autre place : le bouton le dit avant qu’on y touche.
+    DEJA_UNE_PLACE_CE_SOIR: ({ place, langueDuBar }) => deux(
+      `Tu as déjà une place à cette heure-là${place?.bar?.name ? `, ${langueDuBar("fr", place.bar.name)}` : ""}. Si tu viens à cette table, tu la rends.`,
+      `You already have a place at that hour${place?.bar?.name ? `, ${langueDuBar("en", place.bar.name)}` : ""}. If you come to this table, you give it back.`, "remplacer"),
     LIEN_EXPIRE: ({ cause }) => (cause === "KICKOFF_PASSED"
       ? deux(`Le match a commencé. ${DIRECT[0]}`, `The match has started. ${DIRECT[1]}`, "carte")
       : deux("Cette table n’existe plus. Demande un nouveau lien à la personne qui t’invite.", "This table is gone. Ask the person who invited you for a new link.", "cesoir")),
+  },
+  email: {
+    TROP_DE_MONDE: () => deux("Trop de codes demandés pour l’instant. Réessaie dans une heure.", "Too many codes asked for right now. Try again in an hour."),
   },
   verifier: {
     INCONNUE: () => deux("Ça n’a pas marché. Le même code marche encore : réessaie.", "That didn’t work. The same code still works: try again.", "reessayer"),
@@ -459,7 +478,7 @@ const COMMUNS = {
   VOTE_EN_COURS: () => deux("La table vote encore pour le bar. Recharge la page pour voter.", "The table is still voting for the bar. Reload the page to vote.", "reessayer"),
   DEJA_UNE_PLACE_CE_SOIR: ({ place, langueDuBar }) => deux(
     `Tu as déjà une place à cette heure-là${place?.bar?.name ? `, ${langueDuBar("fr", place.bar.name)}` : ""}.`,
-    `You already have a place at that hour${place?.bar?.name ? `, ${langueDuBar("en", place.bar.name)}` : ""}.`, "remplacer"),
+    `You already have a place at that hour${place?.bar?.name ? `, ${langueDuBar("en", place.bar.name)}` : ""}.`, "voir"),
   RESERVATIONS_PAS_OUVERTES: (corps) => (heure(corps, "opensAt")
     ? deux(`Les places ouvrent à ${heure(corps, "opensAt")}. Reviens sur ce lien.`, `Places open at ${heure(corps, "opensAt")}. Come back to this link.`)
     : deux("Les places ne sont pas encore ouvertes. Reviens plus tard.", "Places are not open yet. Come back later.")),

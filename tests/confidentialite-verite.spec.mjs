@@ -290,7 +290,7 @@ test('la page « Supprimer ton compte » : contact@, ce qui part tout de suite, 
   expect(texte).toContain('Ces données sont pseudonymisées');
   expect(texte).not.toMatch(/Personne ne peut plus les relier à toi|au bout de 6 mois|sans ton historique/);
   expect(texte).toContain('sans adresse IP ni appareil, avec une empreinte de ton adresse mail');
-  await expect(page.locator('.document__date')).toHaveText('Mise à jour le 23 décembre 2026');
+  await expect(page.locator('.document__date')).toHaveText('Mise à jour le 28 décembre 2026');
 });
 
 // « Bloquer » est dans l’appli depuis le 1er novembre 2026 : la page Confidentialité dit ce qu’on garde d’un blocage,
@@ -315,8 +315,8 @@ test('la page Confidentialité : les personnes que tu bloques, et l’invitation
   expect(tablee).toContain('dont l’arrivée a été validée, sauf ceux que tu as bloqués.');
   expect(normaliser(await page.locator('#suppression ~ ul').first().innerText())).toContain('Les blocages que tu as faits, et ceux qui visaient ton compte, sont supprimés.');
   expect(normaliser(await page.locator('main').innerText())).toContain('Dans l’appli, parmi les fans, les pseudos ne se montrent qu’aux personnes qui ont une place à la tablée');
-  expect(tablee).toContain('Une personne bloquée par quelqu’un de la tablée ne peut pas la rejoindre et, une fois connectée, n’en voit rien');
-  await expect(page.locator('.document__date')).toHaveText('Mise à jour le 23 décembre 2026');
+  expect(tablee).toContain('Une personne bloquée par quelqu’un de la tablée ne peut pas la rejoindre avec son compte et, une fois connectée, n’en voit rien');
+  await expect(page.locator('.document__date')).toHaveText('Mise à jour le 28 décembre 2026');
 });
 
 test('la page « Supprimer ton compte » : les blocages partent tout de suite, dans les deux sens', async ({ page }) => {
@@ -329,7 +329,7 @@ test('les conditions d’utilisation : le lien d’une tablée sans pseudo hors 
   await page.goto('/cgu.html');
   const tablee = normaliser(await page.locator('#tablee ~ ul').first().innerText());
   expect(tablee).toContain('voit le bar, le match, l’heure du coup d’envoi, l’heure d’arrivée de l’hôte s’il l’a donnée, les places et l’ambiance de la salle, sans aucun pseudo, même connectée dans l’appli. Parmi les fans, seules les personnes qui ont une place à la tablée voient les pseudos et les camps. Le bar, lui, voit les pseudos, le soir du match.');
-  expect(tablee).toContain('Une personne bloquée par quelqu’un de la tablée ne peut pas la rejoindre et, une fois connectée, n’en voit rien.');
+  expect(tablee).toContain('Une personne bloquée par quelqu’un de la tablée ne peut pas la rejoindre avec son compte et, une fois connectée, n’en voit rien.');
   expect(normaliser(await page.locator('#sous-bock + p').innerText())).toContain('les pseudos de ceux dont l’arrivée a été validée, sauf ceux que tu as bloqués.');
 });
 
@@ -356,7 +356,7 @@ test('la page Confidentialité : les décisions de modération, leurs durées, e
   expect(suppression).toContain('Les décisions de modération qui te concernent restent 12 mois après la décision');
   expect(suppression).toContain('Sauf si l’équipe a fermé ton compte : pas avant 12 mois après la fermeture.');
   expect(normaliser(await page.locator('main').innerText())).toContain('Si ton compte est fermé (banni), tu ne peux plus te connecter, mais tu gardes tous tes droits. Écris-nous depuis l’adresse de ton compte, et on fait l’export ou la suppression pour toi. Un compte fermé est effacé au bout de 37 jours');
-  await expect(page.locator('.document__date')).toHaveText('Mise à jour le 23 décembre 2026');
+  await expect(page.locator('.document__date')).toHaveText('Mise à jour le 28 décembre 2026');
 });
 
 // « Tolérance zéro » : les mails de décision de modération y renvoient (cgu.html#respect), avec le blocage.
@@ -367,12 +367,13 @@ test('les conditions d’utilisation : « Tolérance zéro », à l’ancre que 
   expect(respect).toContain('Pas de pseudo ni de photo injurieux, haineux, sexuels ou violents');
   expect(respect).toContain('On regarde chaque signalement sous 24 heures.');
   expect(respect).toContain('il est effacé au bout de 37 jours');
-  expect(respect).toContain('pour une fermeture, tu as 30 jours. Une personne de l’équipe relit la décision et te répond sous 7 jours.');
-  expect(respect).toContain('Tu peux bloquer quelqu’un : touche son siège dans une tablée, puis « Bloquer ».');
+  expect(respect).toContain('pour une fermeture, tu as 30 jours.');
+  expect(respect).toContain('Une personne de l’équipe relit la décision et te répond sous 7 jours.');
+  expect(respect).toContain('tu peux bloquer quelqu’un : touche son siège dans une tablée, puis « Bloquer ».');
   expect(respect).toContain('Tu la débloques quand tu veux, dans Réglages, « Personnes bloquées ».');
   await expect(page.locator('#respect + ul a[href="/confidentialite.html#moderation"]')).toHaveCount(1);
   await expect(page.locator('#essentiel + ul > li', { hasText: /^Tolérance zéro/ })).toHaveCount(1);
-  await expect(page.locator('.document__date')).toHaveText('Mise à jour le 24 décembre 2026');
+  await expect(page.locator('.document__date')).toHaveText('Mise à jour le 28 décembre 2026');
   // La section suit « Au bar ».
   expect(await page.locator('#au-bar ~ h2').first().getAttribute('id')).toBe('respect');
 });

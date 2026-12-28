@@ -118,11 +118,12 @@ test('« Quand tu supprimes ton compte » : les demandes aux bars partent tout d
   expect(toutDeSuite).toContain(SUPPRESSION);
 });
 
-test('le site : la page d’une demande, après le vote « On va où ? », puis la page d’un bar, avant la liste d’attente', async ({ page }) => {
+test('le site : la page d’une demande, après le vote « On va où ? » et « Sans compte », puis la page d’un bar, avant la liste d’attente', async ({ page }) => {
   await page.goto(PAGE);
   await expect(page.locator('h3#page-demande')).toHaveText('La page d’une demande');
   const titres = await page.locator('#site ~ h3').evaluateAll((h) => h.map((e) => e.id || e.textContent.trim()));
-  expect(titres.indexOf('page-demande')).toBe(titres.indexOf('on-va-ou') + 1);
+  expect(titres.indexOf('sans-compte')).toBe(titres.indexOf('on-va-ou') + 1);
+  expect(titres.indexOf('page-demande')).toBe(titres.indexOf('sans-compte') + 1);
   expect(titres.indexOf('page-bar')).toBe(titres.indexOf('page-demande') + 1);
   expect(titres.indexOf('liste-attente')).toBe(titres.indexOf('page-bar') + 1);
   expect(normaliser(await page.locator('#page-bar + p').textContent())).toBe('Quand tu ouvres le lien d’un bar (baromatch.fr/b/…), la page lit le bar et ses prochaines soirées sur notre serveur, sans cookie, et ne garde rien sur ton appareil.');

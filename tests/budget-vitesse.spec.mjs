@@ -246,7 +246,9 @@ const PAGES = [
   // 22 décembre 2026, la boutique : 10 demandes, les fibres du carton comptées une fois (un dessin et la feuille de style s’en servent tous
   // les deux : voir « mesurer »).
   { nom: 'la boutique', chemin: '/boutique.html', budget: { requetes: 10, transfere: 164, js: 29, css: 109, images: 10 } },
-  { nom: 'une adresse inconnue (404.html)', chemin: '/une-adresse-qui-n-existe-pas', budget: { requetes: 12, transfere: 168, js: 48, css: 99, images: 12 } },
+  // 28 décembre 2026, garder sa place sans compte : tablee.js sait aller chercher les fichiers d’une place quand le serveur le permet, et
+  // redire le code d’une place gardée s’ils manquent (4,3 Ko, 1,5 compressé) ; ces fichiers, eux, ne sont jamais demandés ici. JS 48 → 53.
+  { nom: 'une adresse inconnue (404.html)', chemin: '/une-adresse-qui-n-existe-pas', budget: { requetes: 12, transfere: 169, js: 53, css: 99, images: 12 } },
   { nom: 'pour les bars', chemin: '/pour-les-bars.html', budget: { requetes: 15, transfere: 227, js: 68, css: 112, images: 50 } },
   { nom: 'pour les bars, en anglais', chemin: '/en/for-bars/', budget: { requetes: 15, transfere: 227, js: 68, css: 112, images: 50 } },
   // 21 décembre 2026, le temps qui reste avant le coup d’envoi (decompte.js, 0,9 Ko, une requête) : sur ces deux pages du scénario, qui

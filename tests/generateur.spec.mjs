@@ -1807,10 +1807,10 @@ test.describe('d’un passage à l’autre', () => {
     const etatAvant = lire(sortie, 'regarder-le-match/etat.json');
     // Les pages du scénario : 21 en français (8 matchs, la semaine, 5 villes et leur index, 5 bars, « Ce soir »),
     // la page agenda/, 7 affiches à imprimer (celle de la semaine, une par vrai bar publié, la feuille du patron), 6 pages
-    // en anglais (3 guides, 3 matchs) et 8 pages de compétitions : 43, et les 60 vieux matchs, 103 (51 vieux matchs n’en
+    // en anglais (3 guides, 3 matchs) et 9 pages de compétitions : 44, et les 60 vieux matchs, 104 (51 vieux matchs n’en
     // feraient pas plus de la moitié). Les pages des clubs (13) et des arrondissements (20) ne comptent pas dans le
     // total : elles ne partent qu’après des mois, ou jamais, et feraient passer la perte des matchs sous le seuil.
-    await expect(passer(sortie, '2026-10-23T09:00:00Z')).rejects.toThrow(/supprimerait 60 des 103 pages publiées : rien n’est écrit/);
+    await expect(passer(sortie, '2026-10-23T09:00:00Z')).rejects.toThrow(/supprimerait 60 des 104 pages publiées : rien n’est écrit/);
     expect(lire(sortie, 'regarder-le-match/etat.json')).toBe(etatAvant);
     // Voulu : relancé en le disant, le passage les supprime.
     await passer(sortie, '2026-10-23T09:00:00Z', { accepterLesSuppressions: true });

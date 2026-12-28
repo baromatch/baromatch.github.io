@@ -490,7 +490,8 @@ test.describe('d’autres jours', () => {
   test('une journée numérotée se dit devant ses dates, dans les deux langues ; un match qui manque, et le championnat n’en dit plus rien', async () => {
     expect(datesDe(await pageDu(LUNDI, enFrancais('ligue-1')))).toMatch(/^15e journée, samedi 2 et dimanche 3 janvier : 9 matchs/);
     const [fr, en] = [await pageDu(LUNDI, enFrancais('ligue-des-champions')), await pageDu(LUNDI, '/en/champions-league/')];
-    expect([datesDe(fr), datesDe(en)].map((x) => x.split(':')[0].trim())).toEqual(['7e journée, mardi 19 et mercredi 20 janvier', 'Matchday 7, Tuesday 19 and Wednesday 20 January']);
+    // En anglais, la ligne en prendrait deux, et le bouton sortirait d’un petit écran : le numéro est dans la description et sur la feuille.
+    expect([datesDe(fr), datesDe(en)].map((x) => x.split(':')[0].trim())).toEqual(['7e journée, mardi 19 et mercredi 20 janvier', 'Tuesday 19 and Wednesday 20 January']);
     expect([fr.description, en.description]).toEqual([expect.stringMatching(/^7e journée, mardi 19 et mercredi 20 janvier : les 18 matchs/), expect.stringMatching(/^Matchday 7, Tuesday 19 and Wednesday 20 January: all 18/)]);
     expect([chapitres(fr)[0][1], chapitres(en)[0][1]]).toEqual(['La 7e journée de la Ligue des champions, jour par jour', 'Champions League matchday 7, day by day']);
     const sansUn = (await siteAvec(LUNDI, (matchs) => matchs.splice(matchs.findIndex((m) => m.league === 'Ligue 1' && m.startAt.startsWith('2027-01-02')), 1))).pages.find((p) => p.chemin === enFrancais('ligue-1'));

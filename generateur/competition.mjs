@@ -313,7 +313,9 @@ ${rangs(duJour.map(ligneDuJour))}
       const dates = () => {
         // « Pas de match ce week-end : c’est la trêve. Reprise : du vendredi 8 au dimanche 10 janvier » : sans ce mot, les dates se lisaient comme
         // celles de la trêve (les deux visiteurs, 28 décembre 2026).
-        const quand = [!leTourEnTitre && nomDuTour, lesDates(dites, langue)].filter(Boolean).join(', ');
+        // Un numéro de journée ne passe devant les dates que s’il tient sur leur rangée : sur un petit téléphone, une de plus pousse le bouton dehors.
+        const [avecSonTour, sansTour] = [`${nomDuTour}, ${lesDates(dites, langue)}`, lesDates(dites, langue)];
+        const quand = nomDuTour && !leTourEnTitre && (aElimination(tour) || avecSonTour.length < RANGEE) ? avecSonTour : sansTour;
         const lesSiennes = pauseDAbord ? `${e(tj.pasCeWeekEnd.retour)} ${enHaut(lesDates(dites, langue))},` : `${enHaut(capitale(quand))}${tj.deuxPoints}`;
         const compte = ilEnManqueAuTour && dites.length === annonce.journee.length ? remplir(tj.surTous, { matchs: compter(dites.length), total: tourAnnonce.matchs }) : enNombre(dites.length, { reste: entamee });
         // La réponse vient de dire « 18 matchs, tous à 21:00 » : le nombre ne se redit pas dessous.

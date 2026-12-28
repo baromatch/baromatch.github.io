@@ -105,7 +105,7 @@ const AILLEURS = [
 const DROITS = 'Si tu as gardé ta place sans compte : « Télécharger mes données » et « Effacer mes données » sont sur la page de ta place. '
   + 'Tu ne l’as plus, ou ta demande est autre ? Écris-nous avec ton prénom ou ton pseudo, ton numéro de pass, le bar et la soirée : '
   + 'il nous faut les quatre pour te retrouver. Le bar sait tout ça aussi : ça ne prouve que cette soirée, pas les autres. '
-  + 'On t’envoie donc ce qu’on garde de ta place et de ton arrivée ce soir-là. Et on efface tes données, comme avec le bouton, une fois la soirée finie, '
+  + 'On t’envoie donc ta place et ton arrivée de ce soir-là. Et on efface tes données, comme avec le bouton, une fois la soirée finie, '
   + 'si tu n’as pas gardé d’autre place sans compte. '
   + 'Dans tous les cas, ton pseudo s’efface tout seul 30 jours après ton dernier match. Ensuite, on ne peut plus te retrouver.';
 const COMPTE_FERME = 'Si ton compte est fermé (banni), tu ne peux plus te connecter, mais tu gardes tous tes droits. '

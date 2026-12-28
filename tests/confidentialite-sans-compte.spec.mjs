@@ -30,9 +30,10 @@ const POINTS = [
   'Combien de temps : 30 jours après le coup d’envoi de ton dernier match, même si tu as rendu ta place. '
     + '24 heures si tu n’as eu ni place ni arrivée. Ensuite, ça s’efface seul, comme avec « Effacer mes données ».',
   '« Effacer mes données » : le bouton est sur la page de ta place. Ton pseudo, ta case, ta langue, ton code et ta clé sont effacés '
-    + 'tout de suite de notre serveur, et ta place à venir est rendue. Un seul de tes appareils suffit. '
+    + 'tout de suite de notre serveur, et ta place à venir est rendue. '
+    + 'Si ta place est ouverte sur deux appareils, l’effacer sur l’un l’efface aussi sur l’autre, quand tu y rouvres la page. '
     + 'Restent, comme pour un compte : tes places et tes arrivées, comptées pour le bar, sans ton pseudo mais pas anonymes, '
-    + 'et des traces de sécurité (voir « Quand tu supprimes ton compte »). '
+    + 'des traces de sécurité et, pendant 65 jours au plus, nos sauvegardes faites avant, qui ont encore ton pseudo (voir « Quand tu supprimes ton compte »). '
     + 'À côté, « Télécharger mes données » te donne une copie.',
   'Qui le voit : le bar voit ton pseudo, combien vous êtes, ton retard si tu préviens, ton arrivée, et que tu es sans compte. '
     + 'Ta tablée voit ton pseudo et ton arrivée (voir « Qui voit quoi »).',
@@ -47,7 +48,8 @@ const POINTS = [
     + 'Si l’adresse en avait déjà un, tes soirées le rejoignent, sous son pseudo. '
     + 'Ton navigateur ne garde plus que la liste de ces soirées et les liens suivis, jusqu’à ce que tu effaces les données du site. '
     + 'Sans le bon code, on ne garde de ton adresse qu’une empreinte, dans une trace de sécurité avec ton adresse IP et ton navigateur. '
-    + 'Cette trace n’est pas reliée à ta place : « Effacer mes données » ne l’enlève pas (voir « Combien de temps »).',
+    + 'Cette trace n’est pas reliée à ta place : « Effacer mes données » ne l’enlève pas, '
+    + 'et le fichier de « Télécharger mes données » ne la contient pas (voir « Combien de temps »).',
   'Une place restée vide : si tu gardes une place toi-même, que tu ne viens pas et que tu ne la rends pas, '
     + 'on peut te demander un compte pour la suivante. On le lit dans tes places et dans les arrivées validées au bar. '
     + 'À la table d’un pote, jamais.',
@@ -76,11 +78,24 @@ const AILLEURS = [
     + '30 jours après le coup d’envoi de ton dernier match, ou 24 heures si, finalement, tu n’as eu ni place ni arrivée. '
     + 'Tes places et tes arrivées restent ensuite comptées, sans ton pseudo et sans durée fixée pour l’instant (voir « Sans compte »).'],
   ['#droits ~ ul', /^Accéder/, 'Si tu as gardé ta place sans compte : le même bouton, sur la page de ta place.'],
+  ['#droits ~ ul', /^Les corriger/, 'Si tu as gardé ta place sans compte, ton prénom ne se change pas : touche « Effacer mes données », puis garde ta place avec le bon, s’il en reste.'],
   ['h2:text-is("Ce qui est obligatoire, ce qui ne l’est pas") + ul', /^Pour garder ta place sans compte/,
     'Pour garder ta place sans compte, quand la page d’un lien te le propose : un prénom ou un pseudo, et la confirmation que tu as 18 ans ou plus. '
     + 'Ton adresse mail, seulement si tu touches « Le garder ».'],
 ];
-const DROITS = 'Si tu as gardé ta place sans compte, passe par la page de ta place : par mail, on ne sait pas retrouver laquelle est la tienne.';
+// Par mail, quatre choses ensemble retrouvent quelqu’un. Le bar les connaît aussi : elles n’ouvrent donc que cette soirée.
+const DROITS = 'Si tu as gardé ta place sans compte : « Télécharger mes données » et « Effacer mes données » sont sur la page de ta place. '
+  + 'Tu ne l’as plus, ou ta demande est autre ? Écris-nous avec ton prénom ou ton pseudo, ton numéro de pass, le bar et la soirée : '
+  + 'il nous faut les quatre pour te retrouver. Le bar sait tout ça aussi : ça ne prouve que cette soirée, pas les autres. '
+  + 'On t’envoie donc ce qu’on garde de ta place et de ton arrivée ce soir-là. Et on efface tes données, comme avec le bouton, une fois la soirée finie, '
+  + 'si tu n’as pas gardé d’autre place sans compte. '
+  + 'Dans tous les cas, ton pseudo s’efface tout seul 30 jours après ton dernier match. Ensuite, on ne peut plus te retrouver.';
+const COMPTE_FERME = 'Si ton compte est fermé (banni), tu ne peux plus te connecter, mais tu gardes tous tes droits. '
+  + 'Écris-nous depuis l’adresse de ton compte, et on fait l’export ou la suppression pour toi. '
+  + 'Un compte fermé est effacé au bout de 37 jours (voir « Les décisions de modération »). '
+  + 'Si tu avais gardé ta place sans compte et que l’équipe a fermé ton accès, les boutons de ta page ne marchent plus : '
+  + 'écris-nous avec ton prénom, ton numéro de pass, le bar et la soirée. '
+  + 'Ce qu’on garde de toi s’efface aussi tout seul, comme avec « Effacer mes données », 37 jours après la fermeture au plus tard.';
 const PREVENIR = 'On te prévient avant tout changement important, par mail si on a ton adresse, ou dans l’appli.';
 
 // ---------- « Supprimer ton compte » ----------
@@ -90,10 +105,14 @@ const SUPPRIMER_DE_QUOI = 'Cette page concerne l’application Baromatch, édit�
 const SUPPRIMER_INTRO = 'Si tu as gardé ta place depuis un lien, avec un prénom ou un pseudo :';
 const SUPPRIMER_POINTS = [
   'Tu as encore la page de ta place : ouvre-la dans le même navigateur, et touche « Effacer mes données ». '
-    + 'C’est immédiat, sur notre serveur et dans ce navigateur, et un seul de tes appareils suffit. '
-    + 'Avant, tu peux y toucher « Télécharger mes données ».',
-  'Tu ne l’as plus : tu n’as rien à faire. Ton pseudo est effacé 30 jours après le coup d’envoi de ton dernier match, '
-    + 'ou après 24 heures si, finalement, tu n’as eu ni place ni arrivée. Par mail, on ne sait pas retrouver ta place : on n’a pas ton adresse.',
+    + 'C’est immédiat, sur notre serveur et dans ce navigateur. Avant, tu peux y toucher « Télécharger mes données ». '
+    + 'Si ta place est ouverte sur deux appareils, l’effacer sur l’un l’efface aussi sur l’autre, quand tu y rouvres la page.',
+  'Tu ne l’as plus : ton pseudo s’efface tout seul, 30 jours après le coup d’envoi de ton dernier match, '
+    + 'ou après 24 heures si, finalement, tu n’as eu ni place ni arrivée. '
+    + 'Pour l’effacer avant, écris à contact@baromatch.fr avec ton prénom ou ton pseudo, ton numéro de pass, le bar et la soirée : '
+    + 'on n’a pas ton adresse, il nous faut les quatre pour te retrouver. Le bar sait tout ça aussi : ça ne prouve que cette soirée, pas les autres. '
+    + 'On efface donc ton pseudo une fois la soirée finie, sous un mois au plus, et seulement si tu n’as pas gardé d’autre place sans compte. '
+    + 'C’est aussi le chemin si l’équipe a fermé ton accès.',
   'Tu as ouvert un compte avec « Le garder » : c’est un compte comme les autres. Supprime-le dans l’appli, ou écris-nous depuis son adresse mail.',
   'Ce qui est effacé, ce qui reste : la même chose que pour un compte (voir plus bas). '
     + 'Un code demandé avec « Le garder » laisse en plus une trace, que « Effacer mes données » n’enlève pas (voir la page Confidentialité).',
@@ -114,7 +133,7 @@ const REGLES_D_AVANT = ['Le compte sert à garder une place.', 'il faut un compt
 // ---------- Lire les pages ----------
 
 // Les boutons de la page d’un lien, comme elle les nomme (invite-mots.mjs).
-const { effacer, garder, formulaire } = motsEn('fr');
+const { effacer, garder, formulaire, invitation } = motsEn('fr');
 const BOUTONS = [effacer.bouton, effacer.copie, garder.bouton].map((mot) => `« ${normaliser(mot)} »`);
 const points = async (liste) => (await liste.locator('> li').allTextContents()).map(normaliser);
 const texteDe = async (page, chemin) => {
@@ -206,7 +225,11 @@ test('ailleurs dans la page Confidentialité : les bases, qui voit quoi, les dur
     expect(trouves, `${liste} : ${debut}`).toHaveLength(1);
     expect(trouves[0]).toContain(phrase);
   }
-  expect(normaliser(await page.locator('#droits + p').textContent())).toContain(DROITS);
+  // Tes droits : la règle de tout le monde, puis le chemin de qui n’a pas de compte ; et, après la liste, un accès fermé.
+  expect(normaliser(await page.locator('#droits + p').textContent())).not.toContain('sans compte');
+  expect(normaliser(await page.locator('#droits + p + p').textContent())).toBe(DROITS);
+  expect(await page.locator('#droits + p + p').evaluate((p) => p.nextElementSibling.tagName)).toBe('UL');
+  expect(normaliser(await page.locator('main > p', { hasText: /^Si ton compte est fermé/ }).textContent())).toBe(COMPTE_FERME);
   // La page d’une tablée : sans pseudo pour qui a le lien ; avec eux pour qui y a sa place.
   const tablee = normaliser(await page.locator('h3:text-is("La page d’une tablée") + p').textContent());
   expect(tablee).toContain('les places qui restent, sans aucun pseudo.');
@@ -226,9 +249,8 @@ test('« Supprimer ton compte » : le chemin de qui n’a pas de compte, avant c
   expect(titres.slice(0, 4)).toEqual(['Depuis l’application (le plus rapide)', 'Sans l’application', 'Sans compte', 'Ce qui est supprimé tout de suite']);
   expect(normaliser(await page.locator('#sans-compte + p').textContent())).toBe(SUPPRIMER_INTRO);
   expect(await points(page.locator('#sans-compte + p + ul'))).toEqual(SUPPRIMER_POINTS);
-  // Un seul lien, vers le détail : aucune adresse mail pour quelqu’un qu’un mail ne permet pas de retrouver.
-  await expect(page.locator('#sans-compte + p + ul a')).toHaveCount(1);
-  await expect(page.locator('#sans-compte + p + ul a')).toHaveAttribute('href', '/confidentialite.html#sans-compte');
+  // Deux liens : l’adresse où écrire quand on n’a plus sa page, et le détail.
+  expect(await page.locator('#sans-compte + p + ul a').evaluateAll((a) => a.map((l) => l.getAttribute('href')))).toEqual(['mailto:contact@baromatch.fr', '/confidentialite.html#sans-compte']);
   for (const bouton of BOUTONS) expect(SUPPRIMER_POINTS.join(' ')).toContain(bouton);
 });
 
@@ -238,17 +260,32 @@ test('les règles de l’appli : garder une place, rejoindre une tablée, combie
   for (const phrase of REGLES_D_AVANT) expect(texte).not.toContain(phrase);
 });
 
-test('aucune promesse en trop : ni « tout est effacé », ni « anonyme », ni un retour par mail, ni « Ouvrir dans l’appli »', async ({ page }) => {
-  // Le pseudo et le numéro de pass ne retrouvent personne : aucune page ne dit de les écrire. La recherche trouve cette phrase-là.
-  const RETROUVE_PAR_MAIL = /(?<!\p{L})(?:écris|envoie)(?!\p{L})(?:[^.]|\.fr)*?\b(?:avec|donne) ton (?:pseudo|numéro)/iu;
-  expect('Écris à contact@baromatch.fr avec ton pseudo, ton numéro de pass et la soirée.').toMatch(RETROUVE_PAR_MAIL);
+test('écrire sans avoir de compte : les quatre choses qui retrouvent quelqu’un, jamais une de moins, et ce que ça ne fait pas', async ({ page }) => {
+  // Ce qu’une page dit d’écrire pour être retrouvé, et ce qui y manque. La recherche elle-même voit une demande incomplète.
+  const LES_QUATRE = ['prénom', 'numéro', 'le bar', 'la soirée'];
+  const demandes = (texte) => (texte.match(/(?<!\p{L})écris(?!\p{L})(?:[^.:?]|\.fr)*? avec (?:[^.:?]|\.fr)*/giu) ?? []).filter((d) => /prénom|pseudo|numéro/.test(d));
+  const manque = (demande) => LES_QUATRE.filter((chose) => !demande.includes(chose));
+  expect(demandes('Écris-nous depuis ton adresse. Écris à contact@baromatch.fr avec ton pseudo, ton numéro de pass et la soirée.').map(manque)).toEqual([['prénom', 'le bar']]);
+
+  const dites = { [DONNEES]: await texteDe(page, DONNEES), [SUPPRIMER]: await texteDe(page, SUPPRIMER), 'la page de sa place': normaliser(invitation.ecrire.join('contact@baromatch.fr')) };
+  for (const [ou, texte] of Object.entries(dites)) {
+    expect(demandes(texte).length, ou).toBeGreaterThanOrEqual(1);
+    expect(demandes(texte).flatMap(manque), ou).toEqual([]);
+  }
+  // Le bar connaît ces quatre choses : elles n’ouvrent que cette soirée, et n’effacent personne qui en a une autre.
+  for (const ou of [DONNEES, SUPPRIMER]) {
+    expect(dites[ou], ou).toContain('Le bar sait tout ça aussi : ça ne prouve que cette soirée, pas les autres.');
+    expect(dites[ou], ou).toMatch(/une fois la soirée finie, .{0,40}si tu n’as pas gardé d’autre place sans compte/);
+  }
+});
+
+test('aucune promesse en trop : ni « tout est effacé », ni « anonyme », ni « Ouvrir dans l’appli »', async ({ page }) => {
   for (const [chemin] of PAGES) {
     // Le geste de l’appli, dans les règles, garde sa phrase : lâché avant la fin, il ne garde aucune place.
     const texte = (await texteDe(page, chemin)).replace('Si tu lâches avant la fin, rien n’est gardé.', '');
     expect(texte, chemin).not.toMatch(/tout (?:est|sera|a été) effacé|rien n(?:’|e )(?:est|reste|sera) (?:gardé|plus)|on ne garde rien|effacée?s? (?:partout|pour toujours|définitivement)/i);
     // Une personne n’est jamais dite anonyme : « pas anonyme ». Un bar, lui, le devient (sa fiche, au bout de 12 mois).
     for (const [autour] of texte.matchAll(/.{0,14}anonym\S*/gi)) expect(autour, chemin).toMatch(/pas anonymes?\b|(?:bar|il) devient anonyme/);
-    expect(texte, chemin).not.toMatch(RETROUVE_PAR_MAIL);
     // On dit « sans compte », jamais « invité » : pour un fan, c’est l’ami assis à sa table.
     expect(texte, chemin).not.toMatch(/Ouvrir dans l’appli|(?<!\p{L})invitée?s?(?!\p{L})/iu);
   }

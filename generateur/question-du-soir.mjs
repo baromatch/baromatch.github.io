@@ -19,9 +19,10 @@ import { VOIX } from './langue.mjs';
 import { etatDuMatch } from './scene.mjs';
 import { auBoutDeLaLigne, avecSonChiffre, capitale } from './texte.mjs';
 
-// Le club, sujet de la phrase, depuis la forme qui suit « les matchs » : « du PSG » → « Le PSG », « de l’OM » → « L’OM », « de la
-// Juventus » → « La Juventus », « de Lens » → « Lens », « d’Arsenal » → « Arsenal ».
-export const sujetDe = (de) => capitale(de.replace(/^du /, 'le ').replace(/^de (?=l’|la )/, '').replace(/^(?:de |d’)/, ''));
+// Le nom d’un club avec son article, depuis la forme qui suit « les matchs » : « du PSG » → « le PSG », « de l’OM » → « l’OM », « de la Juventus » →
+// « la Juventus », « de Lens » → « Lens », « d’Arsenal » → « Arsenal » ; et le même, sujet de la phrase : « Le PSG ».
+export const nomAvecArticle = (de) => de.replace(/^du /, 'le ').replace(/^de (?=l’|la )/, '').replace(/^(?:de |d’)/, '');
+export const sujetDe = (de) => capitale(nomAvecArticle(de));
 
 const remplir = (texte, valeurs) => texte.replace(/\{(\w+)\}/g, (_, cle) => valeurs[cle] ?? '');
 

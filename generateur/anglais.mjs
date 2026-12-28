@@ -28,7 +28,7 @@ import path from 'node:path';
 import { ENVOI_DE_LA_LISTE } from './attente.mjs';
 import { DESCRIPTION_MAX, DESCRIPTION_MIN, TITRE_MAX, TITRE_MIN } from './bornes.mjs';
 import { DOSSIER_GENERATEUR } from './contenu.mjs';
-import { morceauxDUneCompetition } from './competition.mjs';
+import { morceauxDUneCompetition, nAQueLesFrancais } from './competition.mjs';
 import { cartonDeLaCompetition, etalDeLaCompetition, lumiereDuMatch } from './disque.mjs';
 import { DUREE_MATCH_MS } from './donnees.mjs';
 import { commentCaMarche, page, REPERE_DU_PARTAGE } from './gabarits.mjs';
@@ -433,7 +433,7 @@ ${tp.conseils.map((conseil) => { const [, phrase, reste] = /^(.+?\.) (.+)$/.exec
   const commence = (m) => ouEnEst(m, maintenant) === 'commence';
   const combienDeBars = (m) => barsDe([m]).length;
   const morceaux = morceauxDUneCompetition({
-    langue: 'en', t: tc, maintenant, avecPage: aUnePage, combienDeBars, suivis: tc.journee.dAbord,
+    langue: 'en', t: tc, leClub: ({ court }) => court, maintenant, avecPage: aUnePage, combienDeBars, suivis: tc.journee.dAbord,
     statutDe: (m) => statut(m).replace(/^ · /, ''),
     barsDuMatch: (m) => (!barsDeParis.length || m.statut || commence(m) ? '' : ` <span class="regarder-compte">${e(combienDeBars(m) ? compte(combienDeBars(m)) : t.bars.pasDeBar)}</span>`),
     depuis: (m) => `${t.match.commence}${jourDeParis(m.debut) === aujourdhui ? '' : ` ${VOIX.en.jour(m.debut)}`} ${t.match.a} ${VOIX.en.heure(m.debut)}`,
@@ -444,17 +444,20 @@ ${tp.conseils.map((conseil) => { const [, phrase, reste] = /^(.+?\.) (.+)$/.exec
     const [commences, suivants] = [matchs.filter(commence), matchs.filter((m) => !commence(m))];
     const joues = matchs.filter((m) => !m.statut);
     const la = morceaux.laCompetition({ nom, tous: tous.filter((m) => m.sorte === cle), toutes: tous, suivants, commences, partielle });
-    const { journee, avant, prochain, question } = la;
-    const enScene = prochain ?? joues[0];
+    const { enMots, enScene, journee, avant, question } = la;
     const indexable = joues.length >= MATCHS_POUR_L_INDEX;
     const bars = barsDe(matchs);
     const tousLesMatchs = [...matchs, ...autres].sort(parDebut);
     const montres = barsDe(tousLesMatchs);
-    const leSien = (club) => joues.find((m) => aUnePage(m) && [m.domicile.cle, m.exterieur.cle].includes(club.cle));
+    // Le match d’un club : le prochain ; plus aucun à venir, celui qui se joue. Son disque mène à celui dont la page donne la date, jamais à un autre.
+    const sien = (club, parmi) => parmi.find((m) => !m.statut && [m.domicile.cle, m.exterieur.cle].includes(club.cle));
+    const saPage = (club, m = sien(club, suivants) ?? sien(club, commences)) => (m && aUnePage(m) ? cheminEnAnglais(m.slug) : null);
     const surWhatsApp = (message) => `<a class="scene__envoyer partage__whatsapp" href="${e(`https://wa.me/?text=${encodeURIComponent(message)}`)}" rel="noopener">${e(tc.journee.envoyer)}</a>`;
-    // Sous le programme : le bouton, l’envoi à la bande, combien de bars de Paris montrent un de ces matchs, ce que fait l’appli, où elle en est.
+    // Sous le programme : le bouton, l’envoi à la bande, combien de bars de Paris montrent un de ces matchs (ceux de l’écran, et eux seuls), ce que
+    // fait l’appli, où elle en est.
+    const barsDeLEcran = barsDe(la.aLEcran);
     const sousLeProgramme = (message) => `${ouverte ? '' : `<a class="scene__bouton" href="#attente">${e(t.match.prevenir)}</a>\n`}${surWhatsApp(message(adresseDe(chemin)))}
-<p class="scene__fait">${bars.length ? `<a href="#titre-bars">${e(remplir(bars.length > 1 ? tc.journee.annoncent : tc.journee.annonce, { bars: compte(bars.length) }))}</a>` : la.versLAide}</p>
+<p class="scene__fait">${barsDeLEcran.length ? `<a href="#titre-bars">${e(remplir(barsDeLEcran.length > 1 ? tc.journee.annoncent : tc.journee.annonce, { bars: compte(barsDeLEcran.length) }))}</a>` : la.versLAide}</p>
 <p class="scene__phrase">${e(promesseDeLAppli)}</p>
 <p class="scene__etat">${etatDeLAppli}</p>`;
     // Aucun match qui vient : la question du soir et celui qui se joue, comme en français ; ou la phrase qui le dit.
@@ -465,16 +468,16 @@ ${tp.conseils.map((conseil) => { const [, phrase, reste] = /^(.+?\.) (.+)$/.exec
       phrase: promesseDeLAppli, bouton: ouverte ? '' : t.match.prevenir, cible: '#attente', apres: `<p class="scene__etat">${etatDeLAppli}</p>`,
     });
     const lObjet = enScene ? etalDeLaCompetition(joues, enScene, {
-      titre: tg.titreClubs, langue: 'en', adresse: (club) => (leSien(club) ? cheminEnAnglais(leSien(club).slug) : null), dit: (club) => (leSien(club) ? remplir(t.guide.sonProchain, { club: club.court }) : club.court),
+      titre: tg.titreClubs, langue: 'en', adresse: (club) => saPage(club), dit: (club) => (saPage(club) ? remplir(t.guide.sonProchain, { club: club.court }) : club.court),
       reste: tableauPossible(enScene, { maintenant }) ? resteSurCarton(enScene, { classe: 'etal__reste', langue: 'en' }) : '',
     }) : cartonDeLaCompetition(nom, { maintenant, langue: 'en' });
     const laScene = scene({
-      classe: `competition${journee.length ? ' scene--en-mots' : ''}`, lum: enScene ? lumiereDuMatch(enScene) : '',
-      dedans: `${titreJustifie(bars.length ? tg.affiche : journee.length ? la.lignesDuTitre : tg.afficheSansBar)}
-${journee.length ? morceaux.enSceneAvecLesMots(la.leProgramme(sousLeProgramme), lObjet) : `${lObjet}\n${sansJournee()}`}`,
+      classe: `competition${enMots ? ' scene--en-mots' : ''}`, lum: enScene ? lumiereDuMatch(enScene) : '',
+      dedans: `${titreJustifie(bars.length ? tg.affiche : enMots ? la.lignesDuTitre : tg.afficheSansBar)}
+${enMots ? morceaux.enSceneAvecLesMots(la.leProgramme(sousLeProgramme), lObjet) : `${lObjet}\n${sansJournee()}`}`,
     });
 
-    const lesCommences = commences.length ? chapitre({ id: 'titre-commence', titre: tc.dejaCommence, classe: 'chap--ouvre', corps: morceaux.enAffiches(commences) }) : '';
+    const lesCommences = commences.length ? chapitre({ id: 'titre-commence', titre: tc.dejaCommence, classe: 'chap--ouvre', intro: suivants.length ? '' : la.intro(''), corps: morceaux.enAffiches(commences) }) : '';
     const titreDesMatchs = journee.length ? la.titreDesMatchs : tg.titreMatchs;
     const laSienne = !suivants.length && commences.length ? '' : chapitre({
       id: 'titre-matchs', titre: titreDesMatchs, classe: commences.length || avant.length ? '' : 'chap--ouvre',
@@ -488,17 +491,17 @@ ${journee.length ? morceaux.enSceneAvecLesMots(la.leProgramme(sousLeProgramme), 
     // Ce qui s’envoie est au premier écran, le programme entier, comme sur sa jumelle : aucun autre bloc « Partager », ni son script. Les
     // données structurées disent les matchs que la page montre en grand (suivre.mjs).
     ajouterUnGuide({
-      textes: tg, cle, nom, chemin, jumelle, partage: false, titreDesMatchs: remplir(tc.journee.titre.prochains, { competition: nom }), matchs: la.aLister, bars, montres, indexable, piece: 'competition', feuilles: feuillesDUneCompetition(journee.length > 0),
-      titrePage: bars.length ? tg.titrePage : (indexable && la.titre) || tg.titrePageSansBar,
+      textes: tg, cle, nom, chemin, jumelle, partage: false, titreDesMatchs: remplir(tc.journee.titre.prochains, { competition: nom }), matchs: la.aLister, bars, montres, indexable, piece: 'competition', feuilles: feuillesDUneCompetition(enMots),
+      titrePage: bars.length ? tg.titrePage : la.titre || tg.titrePageSansBar,
       descriptions: bars.length ? [] : la.descriptions,
       // Dans l’ordre du téléphone, comme en français : ce qui se joue d’ici la journée, puis elle, sur les deux pages ; où les regarder, en
       // face de la liste d’attente (avec de vrais bars, eux d’abord) ; le calendrier, les autres coupes, les clubs.
       corps: `${laScene}\n${feuille({
         fil: fil([parisCourt, { nom, chemin }]),
         corps: [
-          surLesDeuxPages([lesCommences, la.dIciLaJournee(commences.length ? '' : 'chap--ouvre'), laSienne].filter(Boolean).join('\n')),
+          surLesDeuxPages([lesCommences, la.dIciLaJournee(commences.length ? '' : 'chap--ouvre'), la.laCoupeDuWeekEnd(true), laSienne, la.laCoupeDuWeekEnd(false)].filter(Boolean).join('\n')),
           ...(montres.length ? [sesBars, ou] : [ou, sesBars]).map(pageDeLaFeuille),
-          ...[la.leCalendrier(tg.ancienNom), lesAutres, la.lesClubs((club) => (leSien(club) ? cheminEnAnglais(leSien(club).slug) : null)), liens].filter(Boolean).map(surLesDeuxPages),
+          ...[la.leCalendrier(), lesAutres, la.lesClubs(saPage), liens].filter(Boolean).map(surLesDeuxPages),
         ].join('\n'),
       })}`,
     });
@@ -508,7 +511,7 @@ ${journee.length ? morceaux.enSceneAvecLesMots(la.leProgramme(sousLeProgramme), 
   // La Ligue des champions, puis la Ligue Europa et la Ligue Conférence. Quand l’appli n’a d’une coupe que les matchs des clubs français, la page le
   // dit, et ne se donne pas pour toute la soirée.
   const francais = new Set(donnees.matchs.filter((m) => m.competition === CHAMPIONNAT_FRANCAIS).flatMap((m) => [m.domicile.cle, m.exterieur.cle]));
-  const quDesFrancais = (sorte) => { const siens = tous.filter((m) => m.sorte === sorte); return siens.length > 0 && siens.every((m) => francais.has(m.domicile.cle) || francais.has(m.exterieur.cle)); };
+  const quDesFrancais = (sorte) => nAQueLesFrancais(tous.filter((m) => m.sorte === sorte), francais);
   const tl = t.championsLeague;
   const autres = deSorte('europe');
   ajouterUneCompetition('champions-league', {

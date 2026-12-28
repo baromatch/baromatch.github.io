@@ -45,6 +45,8 @@ export const lignesDuNom = (nom, { seule = 5.6 } = {}) => {
 // Le titre d’une page : ses lignes, chacune [texte, rôle]. Une espace entre deux lignes : un lecteur d’écran et un robot
 // lisent une phrase. Une lettre descend dans la dernière (« du Bayern », « du Barça ») : un peu d’air sous elle, sa queue ne se
 // fond pas dans le bord du carton (suivre.css, titre__descend).
+// Une ligne peut commencer par des mots qui ne sont vrais qu’aujourd’hui (« ce soir et » ce week-end) : [texte, rôle, ces mots]. Ils restent hors
+// de l’extrait d’un moteur.
 const DESCEND = /[gjpqyç]/;
 export const titreJustifie = (lignes) => `<div class="titre page"><h1 class="regarder-titre titre__h">${lignes
-  .map(([texte, role], i) => `<span class="${role ? `titre__${role} ` : ''}${classesALaCoupe(texte, role)}${i === lignes.length - 1 && DESCEND.test(texte) ? ' titre__descend' : ''}">${e(texte)}</span>`).join(' ')}</h1></div>`;
+  .map(([texte, role, duJour = ''], i) => `<span class="${role ? `titre__${role} ` : ''}${classesALaCoupe(texte, role)}${i === lignes.length - 1 && DESCEND.test(texte) ? ' titre__descend' : ''}">${duJour ? `<span data-nosnippet>${e(duJour)}</span>` : ''}${e(texte.slice(duJour.length))}</span>`).join(' ')}</h1></div>`;

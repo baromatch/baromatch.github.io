@@ -17,17 +17,8 @@ import { debutDe } from './jsonld.mjs';
 import { grandeHeure, VOIX } from './langue.mjs';
 import { CHAMPIONNATS, finDuMatch } from './scene.mjs';
 
-// La fin d’une journée entamée : trois matchs au plus passent devant, et l’écran montre aussi la journée d’après.
+// La fin d’une journée entamée : trois matchs au plus, à venir ou qui se jouent, passent devant, et l’écran montre aussi la journée d’après.
 const LA_FIN = 3;
-// Au premier écran d’un téléphone, une ligne par match, jusqu’à treize : une journée entière (neuf ou dix matchs), ou le premier soir d’une
-// Ligue des champions et le second en bref ; dix quand des matchs passent devant, la journée ayant alors ses dates au milieu. Au-delà, les
-// dernières heures se résument, quand plus de trois matchs s’y jouent ensemble : assez de noms pour remplir l’écran, puis « et 5 autres ». Les
-// matchs du jour même ne se résument jamais (dix-huit le dernier soir de Ligue des champions), et la feuille, dessous, les a tous.
-const LIGNES = 13;
-const LIGNES_EN_DEUX = 10;
-const ENSEMBLE = 3;
-// Ce que porte la colonne des matchs, « et 5 autres » compris, sur le plus petit téléphone (tests/programme-en-mots.spec.mjs).
-const COLONNE = { fr: 32, en: 31 };
 
 const jours = new Map();
 const jourDuMatch = ({ debut }) => jours.get(debut) ?? jours.set(debut, jourDeParis(debut)).get(debut);
@@ -66,19 +57,24 @@ const momentDe = (journee, { vendredi, dimanche }) => (journee.matchs.length < 2
 const estCeWeekEnd = ({ vendredi }) => ({ debut, matchs }) => debut === vendredi && matchs.length > 1;
 
 // Ce qui reste à jouer. matchs : ceux qui n’ont pas commencé, dans l’ordre ; un match reporté ou annulé garde son jour, mais ne compte pas.
-// tous : ceux de la compétition, commencés et joués compris, pour savoir où en est une journée.
-// { moment, journee, avant, devant, apres, entamee } : avant, ce qui se joue d’ici elle ; devant, ce que le premier écran en montre d’abord : les
-// matchs du jour même, la fin d’une journée entamée (Lens – PSG, le dimanche soir), un match seul ; apres, ce qui la suit ; entamee : des matchs
-// de son premier jour ont commencé (« samedi 2 et dimanche 3 janvier, encore 4 matchs »). Rien n’est perdu, rien n’est dit deux fois.
-export const laJournee = (matchs, maintenant, tous = matchs) => {
+// tous : ceux de la compétition, commencés et joués compris, pour savoir où en est une journée. commences : ceux qui se jouent ; ils comptent dans
+// ce qui reste d’une journée (un samedi à 17 h, cinq matchs se jouent et trois viennent : c’est encore la journée). ensemble : les quelques
+// matchs d’une coupe dont la page n’a pas tout, d’un seul tenant (« jeudi 21 et jeudi 28 janvier »).
+// { moment, journee, avant, devant, apres, suite, entamee } : avant, ce qui se joue d’ici elle ; devant, ce que le premier écran en montre d’abord :
+// les matchs du jour même, la fin d’une journée entamée (Lens – PSG, le dimanche soir), un match seul ; apres, ce qui la suit ; suite : la journée
+// d’après, à elle seule ; entamee : des matchs de son premier jour ont commencé (« samedi 2 et dimanche 3 janvier, encore 4 matchs »). Rien n’est
+// perdu, rien n’est dit deux fois.
+export const laJournee = (matchs, maintenant, tous = matchs, { commences = [], ensemble = false } = {}) => {
   const aJouer = new Set(matchs.filter((m) => !m.statut));
-  if (!aJouer.size) return { moment: 'prochains', journee: [], avant: [], devant: [], apres: matchs, entamee: false };
+  if (!aJouer.size) return { moment: 'prochains', journee: [], avant: [], devant: [], apres: matchs, suite: [], entamee: false };
   const semaine = semaineDe(maintenant);
-  const journees = lesJournees(tous.filter((m) => !m.statut)).map((j) => ({ ...j, reste: j.matchs.filter((m) => aJouer.has(m)) })).filter(({ reste }) => reste.length);
+  const vives = lesJournees(tous.filter((m) => !m.statut)).map((j) => ({ ...j, reste: j.matchs.filter((m) => aJouer.has(m)), enJeu: j.matchs.filter((m) => commences.includes(m)).length })).filter(({ reste }) => reste.length);
+  const journees = ensemble ? [{ debut: vives[0].debut, matchs: vives.flatMap((j) => j.matchs), reste: vives.flatMap((j) => j.reste), enJeu: 0 }] : vives;
   const premiere = Math.max(0, journees.findIndex(estCeWeekEnd(semaine)));
-  const { matchs: siens, reste } = journees[premiere];
-  const passeDevant = Boolean(journees[premiere + 1]) && (siens.length === 1 || (reste.length < siens.length && reste.length <= LA_FIN));
-  const la = journees[passeDevant ? premiere + 1 : premiere];
+  const { matchs: siens, reste, enJeu } = journees[premiere];
+  const passeDevant = Boolean(journees[premiere + 1]) && (siens.length === 1 || (reste.length < siens.length && reste.length + enJeu <= LA_FIN));
+  const rang = passeDevant ? premiere + 1 : premiere;
+  const la = journees[rang];
   // Du vendredi au dimanche ou au lundi, du mardi au jeudi : un match reporté ce jour-là reste avec les autres.
   const [du, au] = [[la.debut, jourDuMatch(la.matchs[0])].toSorted()[0], [plus(la.debut, 2), jourDuMatch(la.matchs.at(-1))].toSorted()[1]];
   const avant = matchs.filter((m) => jourDuMatch(m) < du);
@@ -86,29 +82,29 @@ export const laJournee = (matchs, maintenant, tous = matchs) => {
     moment: momentDe(la, semaine), avant,
     devant: avant.filter((m) => !m.statut && ((passeDevant && reste.includes(m)) || jourDuMatch(m) === semaine.aujourdhui)),
     journee: matchs.filter((m) => jourDuMatch(m) >= du && jourDuMatch(m) <= au), apres: matchs.filter((m) => jourDuMatch(m) > au),
+    suite: journees[rang + 1]?.reste ?? [],
     entamee: la.matchs.some((m) => !aJouer.has(m) && jourDuMatch(m) === jourDuMatch(la.reste[0])),
   };
 };
 
-// Ce que le titre et la description annoncent : { moment, journee, avant }, une journée entière, matchs joués compris, et ce qui se joue avant
-// elle cette semaine, tant que tout n’en est pas joué. Le même texte du lundi au dernier coup de sifflet du dimanche : jamais « 3 matchs » un
-// samedi où il s’en joue neuf. Le dimanche soir, une fois ce week-end joué, la semaine qui vient, tout de suite ; un week-end sans aucun match
-// n’est pas joué : le titre attend lundi. matchs : tous ceux de la compétition, dans l’ordre.
-export const lAnnonce = (matchs, maintenant) => {
+// Ce que le titre et la description annoncent : { moment, journee, avant, jouee }, une journée entière, matchs joués compris, et ce qui se joue
+// avant elle cette semaine, tant que tout n’en est pas joué. Le même texte du lundi au dimanche soir : jamais « 3 matchs » un samedi où il s’en joue
+// neuf. Un dimanche soir, le week-end joué reste celui qu’on annonce, jusqu’à minuit (jouee : le grand titre, lui, passe à la suite) : « ce week-end »
+// du suivant y serait faux, et la page changerait deux fois dans la nuit. matchs : tous ceux de la compétition, dans l’ordre ; ensemble : comme dans
+// laJournee.
+export const lAnnonce = (matchs, maintenant, { ensemble = false } = {}) => {
   const estJouee = (journee) => journee.matchs.every((m) => finDuMatch(m) <= maintenant);
-  const cetteSemaine = semaineDe(maintenant);
-  const journees = lesJournees(matchs.filter((m) => !m.statut));
-  const finie = cetteSemaine.aujourdhui === cetteSemaine.dimanche && journees.some((j) => j.debut === cetteSemaine.vendredi && estJouee(j));
-  const semaine = finie ? semaineDe(midi(cetteSemaine.lundi)) : cetteSemaine;
+  const semaine = semaineDe(maintenant);
   const lundi = plus(semaine.dimanche, -6);
-  const vives = journees.filter((j) => !estJouee(j));
+  const vives = lesJournees(matchs.filter((m) => !m.statut)).filter((j) => !estJouee(j) || (semaine.aujourdhui === semaine.dimanche && j.debut === semaine.vendredi));
+  if (ensemble) return { moment: 'prochains', jouee: false, journee: vives.flatMap((j) => j.matchs), avant: [] };
   const siennes = vives.filter((j) => j.debut >= lundi);
   // Le match du lundi soir, quand le week-end d’avant n’est pas fini.
   const deLaVeille = vives.filter((j) => j.debut < lundi).flatMap((j) => j.matchs).filter((m) => jourDuMatch(m) >= lundi);
-  if (!siennes.length) return { moment: 'prochains', journee: deLaVeille, avant: [] };
+  if (!siennes.length) return { moment: 'prochains', jouee: false, journee: deLaVeille, avant: [] };
   const ceWeekEnd = siennes.findIndex(estCeWeekEnd(semaine));
   const rang = ceWeekEnd >= 0 ? ceWeekEnd : siennes[0].matchs.length === 1 && siennes[1] ? 1 : 0;
-  return { moment: momentDe(siennes[rang], semaine), journee: siennes[rang].matchs, avant: [...deLaVeille, ...siennes.slice(0, rang).flatMap((j) => j.matchs)] };
+  return { moment: momentDe(siennes[rang], semaine), jouee: estJouee(siennes[rang]), journee: siennes[rang].matchs, avant: [...deLaVeille, ...siennes.slice(0, rang).flatMap((j) => j.matchs)] };
 };
 
 // Un championnat après une vraie trêve, jusqu’à son premier match : deux week-ends sans match au moins, donc plus de dix-sept jours entre son
@@ -136,7 +132,7 @@ export const weekEndSansMatch = (nom, matchs, maintenant) => {
 // Les week-ends sans match qu’une coupe explique, de celui de la semaine en cours jusqu’au dernier match connu du championnat : au moins deux
 // matchs de la même coupe, du vendredi au lundi, avec un de ses clubs (« pas de Premier League les 9 et 10 janvier : c’est la Coupe
 // d’Angleterre »). Sans coupe, la liste se tait : une journée manque peut-être aux données. matchs : tous ceux du passage.
-// [{ samedi, dimanche, coupe, retour, ceWeekEnd }] ; retour : le coup d’envoi du premier match d’après.
+// [{ samedi, dimanche, coupe, ceWeekEnd, siens }] ; siens : les matchs de cette coupe, ce week-end-là, où joue un club du championnat.
 export const weekEndsDeCoupe = (nom, matchs, maintenant) => {
   const siens = duChampionnat(nom, matchs).toSorted((a, b) => a.debut - b.debut);
   if (!siens.length) return [];
@@ -146,10 +142,10 @@ export const weekEndsDeCoupe = (nom, matchs, maintenant) => {
   for (let dimanche = cetteSemaine; dimanche < jourDuMatch(siens.at(-1)); dimanche = plus(dimanche, 7)) {
     const duWeekEnd = (m) => jourDuMatch(m) >= plus(dimanche, -2) && jourDuMatch(m) <= plus(dimanche, 1);
     if (siens.some(duWeekEnd)) continue;
-    const coupes = matchs.filter((m) => !m.statut && m.competition !== nom && duWeekEnd(m) && [m.domicile, m.exterieur].some(({ cle }) => clubs.has(cle))).map((m) => m.competition);
-    const combien = (coupe) => coupes.filter((x) => x === coupe).length;
-    const [coupe] = [...new Set(coupes)].filter((x) => combien(x) > 1).toSorted((a, b) => combien(b) - combien(a));
-    if (coupe) trouves.push({ samedi: plus(dimanche, -1), dimanche, coupe, retour: siens.find((m) => jourDuMatch(m) > plus(dimanche, 1)).debut, ceWeekEnd: dimanche === cetteSemaine });
+    const deCoupe = matchs.filter((m) => !m.statut && m.competition !== nom && duWeekEnd(m) && lesDeux(m).some((cle) => clubs.has(cle)));
+    const de = (coupe) => deCoupe.filter((m) => m.competition === coupe);
+    const [coupe] = [...new Set(deCoupe.map((m) => m.competition))].filter((x) => de(x).length > 1).toSorted((a, b) => de(b).length - de(a).length);
+    if (coupe) trouves.push({ samedi: plus(dimanche, -1), dimanche, coupe, ceWeekEnd: dimanche === cetteSemaine, siens: de(coupe) });
   }
   return trouves;
 };
@@ -197,59 +193,30 @@ export const enHaut = (jour) => e(jour).replace(/(\d)er\b/g, '$1<sup>er</sup>');
 const A_CONFIRMER = { fr: 'à confirmer', en: 'to be confirmed' };
 const HEURE_A_CONFIRMER = { fr: 'heure à confirmer :', en: 'time to be confirmed:' };
 
-// Les groupes de l’écran (ce soir, puis la journée) en jours et en lignes. groupes : [{ titre, matchs }], titre : la phrase au-dessus de ses
-// lignes (du HTML). Un match reporté ou annulé n’y est pas : la feuille le dit. aujourdhui : le jour dont aucun match ne se résume ; auPlus :
-// combien de lignes en tout ; suivi(m) : un club que l’on suit d’ici, nommé d’abord dans une heure résumée ; autres(n) : « et 5 autres ».
-// Une ligne ne porte jamais deux matchs : elle tient dans sa colonne, et ne passe pas à deux quand la police arrive.
-const enBlocs = (groupes, { langue = 'fr', suivi = () => false, autres, aujourdhui = '', auPlus }) => {
-  const heureDe = (m) => (m.heureConfirmee ? VOIX[langue].heure(m.debut) : A_CONFIRMER[langue]);
-  const parHeure = (duJour) => [...new Set(duJour.map(heureDe))].map((heure) => ({ heure, siens: duJour.filter((m) => heureDe(m) === heure) }));
-  const blocs = groupes.map(({ titre = '', matchs }) => ({
-    titre, jours: desJours(matchs.filter((m) => !m.statut)).map(({ jour, matchs: duJour }) => ({ debut: duJour[0].debut, heures: parHeure(duJour).map((h) => ({ ...h, entiere: jour === aujourdhui, dits: h.siens.length })) })),
-  })).filter((bloc) => bloc.jours.length);
-  const heures = blocs.flatMap((bloc) => bloc.jours.flatMap((jour) => jour.heures));
-  const enTrop = () => heures.reduce((n, { dits }) => n + dits, 0) - (auPlus ?? (blocs.length > 1 ? LIGNES_EN_DEUX : LIGNES));
-  // De la dernière heure à la première : deux noms au moins ; un seul, si cela ne suffit pas (un mercredi de championnat : sept matchs ce soir,
-  // dix ce week-end). « Et 1 autre » ne serait pas plus court que lui : une heure résumée en tait deux.
-  for (const auMoins of [2, 1]) {
-    for (const h of heures.toReversed().filter(({ entiere, siens }) => !entiere && siens.length > ENSEMBLE)) {
-      if (enTrop() > 0) h.dits = Math.max(auMoins, Math.min(h.dits - enTrop(), h.siens.length - 2));
-    }
-  }
-  const nom = (m) => `${m.domicile.court}${VOIX[langue].entre}${m.exterieur.court}`;
-  // « Et 5 autres » suit le dernier nom d’une heure résumée : si ce nom est trop long pour sa ligne, un plus court prend sa place.
-  const enBref = (siens, dits, suite) => {
-    const dAbord = [...siens.filter(suivi), ...siens.filter((m) => !suivi(m))];
-    const nommes = dAbord.slice(0, dits);
-    const tient = (m) => nom(m).length + suite.length <= COLONNE[langue];
-    if (tient(nommes.at(-1))) return nommes;
-    const dernier = nommes.findLast(tient) ?? dAbord.find(tient) ?? dAbord.toSorted((a, b) => nom(a).length - nom(b).length)[0];
-    return [...nommes.filter((m) => m !== dernier).slice(0, dits - 1), dernier];
-  };
-  const lignes = ({ heure, siens, dits }) => {
-    const suite = dits < siens.length ? ` ${autres(siens.length - dits)}` : '';
-    const nommes = suite ? enBref(siens, dits, suite) : siens;
-    return nommes.map((m) => ({ match: m, heure, dit: `${nom(m)}${m === nommes.at(-1) ? suite : ''}` }));
-  };
-  return blocs.map(({ titre, jours: siens }) => ({ titre, jours: siens.map(({ debut, heures: h }) => ({ debut, lignes: h.flatMap(lignes) })) }));
-};
-
-// Le programme en mots, au premier écran : un tableau, une ligne par match (le jour, l’heure de Paris, les deux clubs).
-export const horaires = (groupes, { langue = 'fr', entetes, ...options }) => {
+// Le programme en mots, au premier écran : un tableau par groupe, une ligne par match (le jour, l’heure de Paris, les deux clubs). Chaque match a
+// la sienne, et son heure : « Arsenal – Ipswich et 3 autres » cachait Nottingham Forest à qui le cherche, et une heure plus pâle, sous la même, se
+// lisait « annulé » (deux visiteurs, 28 décembre 2026). groupes : [{ titre, matchs, suite }] ; titre : la phrase au-dessus de ses lignes, suite : la
+// dernière ligne, vers les matchs que l’écran n’a pas (du HTML) ; serre : beaucoup de lignes, plus serrées sur un petit écran. Un match reporté ou
+// annulé n’y est pas : la feuille le dit.
+export const horaires = (groupes, { langue = 'fr', entetes, serre = false }) => {
+  const voix = VOIX[langue];
   const tete = `<thead class="visuellement-cache"><tr>${entetes.map((mot) => `<th scope="col">${e(mot)}</th>`).join('')}</tr></thead>`;
-  const ligne = ({ match, heure, dit }, i, siennes, debut) => {
-    const [grand, petit = ''] = match.heureConfirmee ? grandeHeure(heure) : [heure];
-    const jour = i ? '' : `<th scope="rowgroup" rowspan="${siennes.length}"><span class="visuellement-cache">${e(capitale(VOIX[langue].jour(debut)))}</span><span aria-hidden="true">${enHaut(jourDansLaMarge(debut, langue))}</span></th>`;
-    // La même heure que la ligne du dessus se redit, plus pâle : qui cherche son club lit son heure à côté de lui.
-    const redite = i && siennes[i - 1].heure === heure ? ' class="horaires__idem"' : '';
-    return `<tr>${jour}<td${redite}><time datetime="${debutDe(match)}">${e(grand)}${petit ? ` <small>${petit}</small>` : ''}</time></td><td>${e(dit)}</td></tr>`;
+  const ligne = (m, i, combien) => {
+    const [grand, petit = ''] = m.heureConfirmee ? grandeHeure(voix.heure(m.debut)) : [A_CONFIRMER[langue]];
+    const jour = i ? '' : `<th scope="rowgroup" rowspan="${combien}"><span class="visuellement-cache">${e(capitale(voix.jour(m.debut)))}</span><span aria-hidden="true">${enHaut(jourDansLaMarge(m.debut, langue))}</span></th>`;
+    return `<tr>${jour}<td><time datetime="${debutDe(m)}">${e(grand)}${petit ? ` <small>${petit}</small>` : ''}</time></td><td>${e(`${m.domicile.court}${voix.entre}${m.exterieur.court}`)}</td></tr>`;
   };
-  return enBlocs(groupes, { langue, ...options }).map(({ titre, jours: siens }) => `${titre ? `${titre}\n` : ''}<table class="horaires">
+  const unJour = ({ matchs }, suite) => {
+    const combien = matchs.length + (suite ? 1 : 0);
+    return `<tbody>\n${matchs.map((m, i) => ligne(m, i, combien)).join('\n')}${suite ? `\n<tr><td colspan="2">${suite}</td></tr>` : ''}\n</tbody>`;
+  };
+  return groupes.map(({ titre = '', suite = '', matchs }) => ({ titre, suite, jours: desJours(matchs.filter((m) => !m.statut)) })).filter(({ jours: siens }) => siens.length)
+    .map(({ titre, suite, jours: siens }) => `${titre ? `${titre}\n` : ''}<table class="horaires${serre ? ' horaires--serre' : ''}">
 ${tete}
-${siens.map(({ debut, lignes }) => `<tbody>\n${lignes.map((l, i) => ligne(l, i, lignes, debut)).join('\n')}\n</tbody>`).join('\n')}
+${siens.map((jour, i) => unJour(jour, i === siens.length - 1 ? suite : '')).join('\n')}
 </table>`).join('\n');
 };
 
 // Les mêmes lignes, en texte, pour un message à la bande : « ven. 1er, 21:00 Leeds – Everton ».
-export const horairesEnTexte = (groupes, { langue = 'fr', ...options }) => enBlocs(groupes, { langue, ...options })
-  .flatMap(({ jours: siens }) => siens.flatMap(({ debut, lignes }) => lignes.map(({ match, heure, dit }) => `${jourDansLaMarge(debut, langue)}, ${match.heureConfirmee ? heure : HEURE_A_CONFIRMER[langue]} ${dit}`))).join('\n');
+export const horairesEnTexte = (matchs, langue = 'fr') => matchs.filter((m) => !m.statut)
+  .map((m) => `${jourDansLaMarge(m.debut, langue)}, ${m.heureConfirmee ? VOIX[langue].heure(m.debut) : HEURE_A_CONFIRMER[langue]} ${m.domicile.court}${VOIX[langue].entre}${m.exterieur.court}`).join('\n');

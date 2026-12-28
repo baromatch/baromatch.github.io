@@ -44,38 +44,38 @@
     "Ligue des champions": {
       "cle": "ligue-des-champions",
       "nom": "la Ligue des champions",
-      "phrase": "La Ligue des champions (Champions League) est la première des trois coupes d’Europe des clubs."
+      "phrase": "La Champions League, à l’heure de Paris."
     },
     "Ligue Europa": {
       "cle": "ligue-europa",
       "nom": "la Ligue Europa",
-      "phrase": "La Ligue Europa est la deuxième des trois coupes d’Europe des clubs."
+      "phrase": "Toutes les heures sont celles de Paris."
     },
     "Ligue Conférence": {
       "cle": "ligue-conference",
       "nom": "la Ligue Conférence",
-      "phrase": "La Ligue Conférence est la troisième des trois coupes d’Europe des clubs."
+      "phrase": "Ses matchs, à l’heure de Paris."
     },
     "Premier League": {
       "cle": "premier-league",
       "nom": "la Premier League",
-      "phrase": "La Premier League est le championnat d’Angleterre. Les heures sont celles de Paris : une de plus qu’à Londres, toute l’année."
+      "phrase": "À l’heure de Paris : une heure de plus qu’à Londres, toute l’année."
     },
     "LaLiga": {
       "cle": "liga",
       "nom": "la Liga",
       "dit": "Liga",
-      "phrase": "La Liga (son nom officiel : LaLiga) est le championnat d’Espagne."
+      "phrase": "LaLiga, à l’heure de Paris : la même qu’à Madrid."
     },
     "Serie A": {
       "cle": "serie-a",
       "nom": "la Serie A",
-      "phrase": "La Serie A est le championnat d’Italie."
+      "phrase": "À l’heure de Paris : la même qu’à Rome."
     },
     "Bundesliga": {
       "cle": "bundesliga",
       "nom": "la Bundesliga",
-      "phrase": "La Bundesliga est le championnat d’Allemagne."
+      "phrase": "À l’heure de Paris : la même qu’à Berlin."
     }
   },
   "fil": "Par club et par compétition",
@@ -115,7 +115,7 @@
     "treve": "Pas avant la reprise :"
   },
   "journee": {
-    "_lisezMoi": "La journée qui vient d’une compétition, en mots, au premier écran de sa page (generateur/journee.mjs et competition.mjs, refaite à chaque passage) ; la page en anglais a les mêmes clés (en.json, « competition »). « moment » finit le titre quand c’est vrai : « Premier League / ce week-end » ; un lundi, ce week-end est celui qui vient, et ses dates le disent dessous. « devant » : les mots au-dessus du nom, sinon ; « reprise » : un championnat, après plus de treize jours sans match ; « partielle » : une coupe d’Europe dont l’appli n’a que les matchs des clubs français (la Ligue Europa) : la page le dit partout, et ne se donne jamais pour toute la soirée. « combien » et ses variantes : « encore 3 matchs » une fois la journée entamée ; « sansParis » : la Ligue 1, lue en France. « oui » : la réponse un jour de match ; « enCours » : ce qui se joue déjà ; « dIciLa » et « puis » : ce qui se joue avant la journée, vers sa liste. « pasCeWeekEnd » : seulement quand la page sait pourquoi (une coupe, la trêve) ; « coupes » : celles qu’elle connaît. « compte » : « tous » quand chaque club de la compétition joue cette journée. « un » et « unSeul » : quand il ne reste qu’un match. Une rangée du premier écran tient en 47 signes. Une journée de plus de treize matchs résume ses dernières heures : d’abord les clubs de la liste, puis ceux de « dAbord », les plus suivis d’ici, et « autres ».",
+    "_lisezMoi": "La journée qui vient d’une compétition, en mots, au premier écran de sa page (generateur/journee.mjs et competition.mjs, refaite à chaque passage) ; la page en anglais a les mêmes clés (en.json, « competition »). « moment » finit le titre quand c’est vrai : « Premier League / ce week-end » ; un lundi, ce week-end est celui qui vient, et ses dates le disent dessous ; une virgule en tête se colle au nom (« Ligue Europa, / les clubs français »). « devant » : les mots au-dessus du nom, sinon ; « reprise » : un championnat, après plus de dix-sept jours sans match ; « partielle » : une coupe d’Europe dont l’appli n’a que les matchs des clubs français (la Ligue Europa) : la page le dit partout, et ne se donne jamais pour toute la soirée. « heureDeParis » et « aJour » (le jour du passage) : ce qui suit le nombre de matchs, sous les dates ; la Ligue 1, lue en France, ne dit pas l’heure de Paris ; « encore » : la journée est entamée. « oui » : la réponse un jour de match, la même avant et après le coup d’envoi (une page se lit parfois une heure après son passage) ; « ensemble » : tous à la même heure. Une phrase en plusieurs morceaux (« oui », « enCours », « dejaJoue », « puisUn ») passe à la rangée suivante entre deux morceaux, jamais ailleurs : une rangée du premier écran tient en 47 signes. « dejaJoue » : les matchs du jour déjà finis, sans score. « aSuivre » : au-dessus des matchs du jour qui viennent, quand d’autres se jouent. « chaqueClub », « dIciLa » : ce qui se joue avant la journée, vers sa liste ; « demain » et « puis » : la même chose, un soir de match. « autres » : ce qu’un jour sans match l’écran n’a pas, au-delà de treize lignes, vers la feuille. « pasCeWeekEnd » : seulement quand la page sait pourquoi (une coupe, la trêve) ; « retour » : devant les dates d’après ; « coupes » : celles qu’elle connaît ; « coupe » : le chapitre de leurs matchs. « compte » : « tous » quand chaque club de la compétition joue cette journée. « un » : quand il ne reste qu’un match. « dAbord » : à la même minute, après les clubs de la liste, les plus suivis d’ici.",
     "match": "match",
     "matchs": "matchs",
     "a": " à ",
@@ -123,33 +123,50 @@
     "moment": {
       "weekEnd": "ce week-end",
       "semaine": "cette semaine",
-      "partielle": "les clubs français"
+      "partielle": ", les clubs français"
     },
     "devant": {
       "reprise": "La reprise",
       "prochains": "Les prochains matchs",
       "un": "Le prochain match"
     },
-    "combien": "{matchs}, à l’heure de Paris",
-    "sansParis": "{matchs}",
+    "deuxPoints": " :",
+    "heureDeParis": "heure de Paris",
+    "aJour": "à jour au {jour}",
     "encore": "encore {matchs}",
-    "deFrancais": "{matchs} de clubs français",
+    "deFrancais": { "un": "{matchs} de club français", "plusieurs": "{matchs} de clubs français" },
     "pasCeWeekEnd": {
       "coupe": "Pas de match ce week-end : {coupe}.",
-      "treve": "Pas de match ce week-end : c’est la trêve."
+      "treve": "Pas de match ce week-end : c’est la trêve.",
+      "retour": "Reprise :"
     },
-    "oui": { "un": "Oui, à {heure}, heure de Paris.", "plusieurs": "Oui : {combien}.", "encore": "Oui, {combien}.", "commences": "Oui :", "depuis": "depuis {heure}." },
-    "enCours": { "un": "Déjà commencé :", "plusieurs": "Déjà commencés :", "heure": "à {heure}." },
-    "dIciLa": "D’ici là : {quoi}.",
+    "coupe": {
+      "titre": "Ce week-end : la {coupe}",
+      "tous": "Ses {n} clubs y jouent. Toutes les heures sont celles de Paris.",
+      "certains": "Voici les matchs où joue un de ses clubs, ceux que Baromatch connaît."
+    },
+    "oui": {
+      "un": ["Oui :", "{match},", "à {heure}."],
+      "plusieurs": ["Oui : {matchs},", "dès {heure}."],
+      "ensemble": ["Oui : {matchs},", "tous à {heure}."]
+    },
+    "enCours": ["Déjà commencé :", "{match},", "à {heure}."],
+    "dejaJoue": { "un": ["Déjà joué :", "{match}."], "plusieurs": "Déjà joués : {matchs}." },
+    "aSuivre": "À suivre",
+    "chaqueClub": { "unJour": "Chaque club joue aussi {debut}.", "deuxJours": "Chaque club joue aussi {debut} ou {fin}.", "jours": "Chaque club joue aussi de {debut} à {fin}." },
+    "dIciLa": { "weekEnd": "Avant le week-end : {quoi}.", "autre": "Avant ces matchs : {quoi}." },
+    "demain": "Demain : {quoi}.",
+    "lendemain": "{matchs}",
     "puis": "Puis {quoi}.",
+    "puisUn": ["Puis {quand},", "{match}."],
     "aux": { "unJour": "{matchs} {debut}", "deuxJours": "{matchs} {debut} et {fin}", "jours": "{matchs} de {debut} à {fin}" },
     "ceSoir": "ce soir",
     "aujourdhui": "aujourd’hui",
-    "avant": { "weekEnd": "Avant le week-end", "fin": "La fin du week-end", "autre": "D’ici là" },
+    "avant": { "weekEnd": "Avant le week-end", "fin": "La fin du week-end", "autre": "Avant la prochaine journée" },
     "coupes": ["Coupe d’Angleterre", "Coupe de France", "Coupe d’Allemagne", "Coupe d’Italie", "Coupe du Roi"],
-    "autres": "et {n} autres",
+    "autres": "et {n} autres matchs",
     "dAbord": ["real-madrid", "barca", "atletico", "liverpool", "arsenal", "man-city", "man-united", "chelsea", "tottenham", "bayern", "dortmund", "juventus", "inter", "milan", "naples", "rome"],
-    "entetes": ["Jour", "Heure", "Match"],
+    "entetes": ["Jour", "Heure de Paris", "Match"],
     "titre": {
       "weekEnd": "Le week-end de {competition}, jour par jour",
       "semaine": "La semaine de {competition}, jour par jour",
@@ -220,15 +237,16 @@
       "ferieSuite": "Beaucoup de bars changent leurs horaires ce jour-là : appelle avant.",
       "deJour": "{match}, {jour} à {heure}.",
       "deJourSuite": "À cette heure-là, certains bars ne sont pas encore ouverts : demande.",
-      "tard": "Coup d’envoi à {heure} : le match finit vers {fin}.",
+      "tard": "{match}, {jour} à {heure} : fin vers {fin}.",
       "tardSuite": "Demande jusqu’à quelle heure on y mange, et si le bar reste ouvert jusqu’au bout.",
-      "chaine": "Baromatch ne donne pas la chaîne : demande au bar, il la connaît."
+      "chaine": "Baromatch ne donne pas la chaîne : demande au bar, il la connaît.",
+      "parArrondissement": "Paris, arrondissement par arrondissement"
     },
     "trouverUnBar": { "plusieurs": "Comment trouver un bar pour ces matchs", "un": "Comment trouver un bar pour ce match" },
-    "annonce": "{bars} annonce un de ces matchs",
-    "annoncent": "{bars} annoncent un de ces matchs",
-    "clubs": { "tous": "Les clubs de {nom} et leur prochain match", "partielle": "Les clubs de ces matchs" },
-    "nomsEntiers": { "man-united": "Manchester United", "man-city": "Manchester City" }
+    "annonce": "{bars} annonce au moins un de ces matchs",
+    "annoncent": "{bars} annoncent au moins un de ces matchs",
+    "clubs": { "tous": "Les clubs de {nom} et leur prochain match", "partielle": "Les clubs de ces matchs", "chez": "chez {club}", "recoit": "reçoit {club}" },
+    "nomsEntiers": { "man-united": "Manchester United", "man-city": "Manchester City", "barca": "Barcelone", "atletico": "Atlético de Madrid", "bayern": "Bayern Munich", "inter": "Inter Milan", "milan": "AC Milan" }
   },
   "lieu": "{lieu}, en {competition}",
   "annonceCeMatch": "{bars} annonce ce match",

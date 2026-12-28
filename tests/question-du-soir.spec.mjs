@@ -163,9 +163,9 @@ test.describe('sur les pages', () => {
     expect(phraseDe(pendant, '/matchs/club/psg/')).toMatch(/^Le PSG joue ce soir \? Oui : Lens – PSG, depuis 20:45\. Le prochain : (?!Lens – PSG).+ janvier à \d\d:\d\d /);
     // Une compétition : la journée qui vient (un championnat à l’arrêt le dit d’abord), puis la question. Un soir de match, la question passe devant, et la journée d’après la suit.
     const ligue1 = (site) => lu(programmeDe(site, '/matchs/competition/ligue-1/'));
-    expect(ligue1(treve)).toMatch(/^Pas de match ce week-end : c’est la trêve\. Samedi 2 et dimanche 3 janvier 9 matchs .*17:00 Brest – OM .*20:45 Lens – PSG Un match de Ligue 1 ce soir \? Pas avant la reprise\.$/);
-    expect(ligue1(soir)).toMatch(/^Un match de Ligue 1 ce soir \? Oui, à 20:45, heure de Paris\. .*20:45 Lens – PSG (?:(?!Lens – PSG).)*$/);
-    expect(ligue1(pendant)).toMatch(/^Un match de Ligue 1 ce soir \? Oui : Lens – PSG ?, depuis 20:45\. (?:(?!Lens – PSG).)* 9 matchs (?:(?!Lens – PSG).)*$/);
+    expect(ligue1(treve)).toMatch(/^Pas de match ce week-end : c’est la trêve\. Reprise : samedi 2 et dimanche 3 janvier, 9 matchs .*17:00 Brest – OM .*20:45 Lens – PSG Un match de Ligue 1 ce soir \? Pas avant la reprise\.$/);
+    expect(ligue1(soir)).toMatch(/^Un match de Ligue 1 ce soir \? Oui : Lens – PSG, à 20:45\. .*20:45 Lens – PSG (?:(?!Lens – PSG).)*$/);
+    expect(ligue1(pendant)).toMatch(/^Un match de Ligue 1 ce soir \? Oui : Lens – PSG ?, à 20:45\. (?:(?!Lens – PSG).)* 9 matchs (?:(?!Lens – PSG).)*$/);
     for (const site of [treve, soir, pendant]) {
       for (const p of site.pages.filter((x) => ['club', 'competition'].includes(x.type))) {
         expect(lu(sceneDe(site, p.chemin)).match(/Le prochain :|la reprise :/g)?.length ?? 0, p.chemin).toBeLessThanOrEqual(1);
@@ -204,8 +204,8 @@ test.describe('sur les pages', () => {
         const extrait = lu(bloc.replace(/<(span|div)[^>]* data-nosnippet>[\s\S]*?<\/\1>/g, ''));
         if (competition) {
           // Les dates de la journée, le compte et chaque match, à son jour et à son heure ; ni « oui », ni « rien », ni « le prochain ».
-          expect(extrait, `${chemin} (${instant})`).toMatch(/\d+(?:er)? janvier \d+ matchs? .*(?:Samedi|Dimanche) \d+ janvier .*\d\d:\d\d .+ – /);
-          expect(extrait, `${chemin} (${instant})`).not.toMatch(/ce soir|Rien|Oui|joué|commencé|depuis|Le prochain|D’ici là/);
+          expect(extrait, `${chemin} (${instant})`).toMatch(/\d+(?:er)? janvier ?[:,] \d+ matchs? .*(?:Samedi|Dimanche) \d+ janvier .*\d\d:\d\d .+ – /);
+          expect(extrait, `${chemin} (${instant})`).not.toMatch(/ce soir|Rien|Oui|joué|commencé|depuis|Le prochain|Demain|Puis|À suivre|Chaque club|à jour/);
         } else expect(extrait, `${chemin} (${instant})`).toMatch(/^(?:Le PSG joue|Monaco joue) (?:ce soir|aujourd’hui) \? (?:Le prochain : )?.+ \d{1,2} janvier à \d\d:\d\d/);
       }
     }

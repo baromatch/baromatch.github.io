@@ -260,7 +260,7 @@ test('aujourd’hui, sans aucun bar publié : les titres des clubs et des compé
   const ligue1 = pageDe(capture, '/matchs/competition/ligue-1/');
   expect(ligue1.titre).toBe('Matchs de Ligue 1 ce week-end : programme et horaires');
   expect(h1De(ligue1)).toBe('Ligue 1 ce week-end');
-  expect(ligue1.description).toBe('Du vendredi 16 au dimanche 18 octobre : les 9 matchs de Ligue 1, à l’heure de Paris. Premier coup d’envoi : Le Mans – Toulouse, vendredi à 20:45.');
+  expect(ligue1.description).toBe('Du vendredi 16 au dimanche 18 octobre : les 9 matchs de Ligue 1, jour par jour. Premier coup d’envoi : Le Mans – Toulouse, vendredi à 20:45.');
   // De la Ligue des champions, la copie n’a que les matchs des clubs français : la page le dit dès son titre.
   expect(h1De(pageDe(capture, '/matchs/competition/ligue-des-champions/'))).toBe('Ligue des champions, les clubs français');
   const match = pageDe(capture, '/matchs/psg-barca-2026-10-20/');
@@ -282,7 +282,7 @@ test('le maillage : la semaine et chaque page de match y mènent, le guide aussi
   // Ses clubs, en disques, chacun vers sa page : sur la table, et rangés sur la feuille avec le jour et l’heure de leur prochain match dans la
   // compétition.
   const clubs = chapitre(competition, 'titre-clubs');
-  expect(sansInsignes(clubs).replace(/\u00A0/g, ' ')).toContain('<li><a href="/matchs/club/psg/"><b>PSG</b> <small><time datetime="2026-10-25T20:45:00+01:00">dim. 25 oct. 20:45</time></small></a></li>');
+  expect(sansInsignes(clubs).replace(/\u00A0/g, ' ')).toContain('<li><a href="/matchs/club/psg/"><b>PSG</b> <small>reçoit l’OL</small> <small><time datetime="2026-10-25T20:45:00+01:00">dim. 25 oct. 20:45</time></small></a></li>');
   expect(clubs, 'un nombre de matchs se lisait contre celui de la page du club, toutes compétitions comprises').not.toMatch(/\d+ matchs?</);
   expect(clubs).toMatch(/<a href="\/matchs\/club\/psg\/"><svg class="insigne" /);
   expect(competition.contenu.match(/<ul class="etal__clubs"[\s\S]*?<\/ul>/)[0]).toMatch(/<a class="jeton" href="\/matchs\/club\/psg\/"><svg class="insigne" /);

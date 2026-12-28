@@ -463,10 +463,10 @@ test.describe('d’autres jours', () => {
     const affiche = guide.contenu.match(/<a class="affiches__match regarder-matchs__match" href="([^"]+)">([\s\S]*?)<\/a>/);
     expect([affiche[1], affiche[2].match(/<small>(.*)<\/small>/)[1].replace(/<[^>]+>/g, '')]).toEqual(['/en/matches/arsenal-chelsea-2026-10-24/', '1 bar in Paris']);
     expect(guide.contenu).toContain('<h3 class="regarder-jour date"><span>Saturday</span> <b>24</b> <span>October</span></h3>');
-    expect(texteVisible(`<body>${sceneDe(guide)}`)).toContain('Saturday 24 October 1 match, Paris time (UK + 1 hour) Day Time Match Saturday 24 October Sat 24 4:00 pm Arsenal v Chelsea Any Premier League matches tonight? Nothing on.');
+    expect(texteVisible(`<body>${sceneDe(guide)}`)).toContain('Saturday 24 October: 1 match, Paris time: 9 pm is 8 pm in the UK Day Paris time Match Saturday 24 October Sat 24 4:00 pm Arsenal v Chelsea Any Premier League matches tonight? Nothing on.');
     // Deux clubs connus sur vingt : la page dit que sa liste n’a peut-être pas tout.
     expect(guide.contenu).toContain('This is Baromatch’s calendar: it may not have every Premier League fixture.');
-    expect(sceneDe(guide)).toContain('<p class="scene__fait"><a href="#titre-bars">1 bar in Paris is showing one of these matches</a></p>');
+    expect(sceneDe(guide)).toContain('<p class="scene__fait"><a href="#titre-bars">1 bar in Paris is showing at least one of these matches</a></p>');
     expect([h1De(guide), guide.titre]).toEqual(['Premier League in Paris bars', 'Where to watch the Premier League in Paris — Baromatch']);
   });
 
@@ -672,12 +672,14 @@ test.describe('les textes en anglais', () => {
     expect(textes.competition.journee.incomplete).toBe('This is Baromatch’s calendar: it may not have every {competition} fixture.');
     expect(textes.competition.journee.partielle).toBe('For now, Baromatch follows the French clubs only.');
     // Les mêmes clés que sa jumelle : un texte ajouté d’un côté manque à l’autre.
-    const cles = (texte, avant = '') => Object.entries(texte).filter(([cle]) => !cle.startsWith('_')).flatMap(([cle, valeur]) => (valeur && typeof valeur === 'object' && !Array.isArray(valeur) ? cles(valeur, `${avant}${cle}.`) : [`${avant}${cle}`]));
+    // (Les noms entiers des clubs sont ceux de chaque langue : « Barcelone » ici, « Barcelona » partout là-bas.)
+    const cles = (texte, avant = '') => Object.entries(texte).filter(([cle]) => !cle.startsWith('_') && cle !== 'nomsEntiers').flatMap(([cle, valeur]) => (valeur && typeof valeur === 'object' && !Array.isArray(valeur) ? cles(valeur, `${avant}${cle}.`) : [`${avant}${cle}`]));
     const [fr, en] = [cles(TEXTES_SUIVRE.journee), cles(textes.competition.journee)];
-    // Ce que l’une dit et l’autre non : la reprise d’un championnat après sa trêve et la Ligue 1, lue en France ; la règle anglaise du samedi 15 h.
-    // Et les mots du titre, au-dessus du nom en français, dessous en anglais.
-    expect(fr.filter((cle) => !en.includes(cle))).toEqual(['devant.reprise', 'devant.prochains', 'devant.un', 'sansParis', 'titre.reprise', 'descriptions.reprise']);
-    expect(en.filter((cle) => !fr.includes(cle))).toEqual(['moment.reprise', 'moment.prochains', 'moment.un', 'ou.regle', 'ou.regleSuite']);
+    // Ce que l’une dit et l’autre non : la reprise d’un championnat après sa trêve, le jour du relevé et la page de Paris, arrondissement par
+    // arrondissement ; l’heure du Royaume-Uni un jour de match, et la règle anglaise du samedi 15 h. Et les mots du titre, au-dessus du nom en français,
+    // dessous en anglais.
+    expect(fr.filter((cle) => !en.includes(cle))).toEqual(['devant.reprise', 'devant.prochains', 'devant.un', 'aJour', 'titre.reprise', 'descriptions.reprise', 'ou.parArrondissement']);
+    expect(en.filter((cle) => !fr.includes(cle))).toEqual(['moment.reprise', 'moment.prochains', 'moment.un', 'heureDIci', 'ou.regle', 'ou.regleSuite']);
     expect(Object.keys(textes.selection).sort()).toEqual(['Ligue Conférence', 'Ligue Europa', 'Ligue des champions', 'Premier League']);
     expect(textes.clubsSuivis).toEqual(['psg']);
     // Les bars du scénario publiés : le test ne dépend pas de la liste du dépôt, vide aujourd’hui.

@@ -1748,7 +1748,7 @@ test.describe('d’un passage à l’autre', () => {
       expect(passage.ecrits).toEqual(expect.arrayContaining(['/matchs/club/lille/', '/matchs/club/lens/', '/matchs/competition/ligue-1/']));
       lues.push(reponse());
     }
-    expect(lues).toEqual(['Oui, à 20:00, heure de Paris.', 'Oui : Lille – Lens, depuis 20:00.', 'C’est joué : Lille – Lens.']);
+    expect(lues).toEqual(['Oui : Lille – Lens, à 20:00.', 'Oui : Lille – Lens, à 20:00.', 'C’est joué : Lille – Lens.']);
     // Le vendredi 23 octobre, une soirée à 20 h 45 : le passage du soir refait tout, comme les autres.
     const soir = await passer(sortie, '2026-10-23T18:17:00Z', { seulementUnSoirDeMatch: true });
     expect(soir.ecrits.length).toBeGreaterThan(0);

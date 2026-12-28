@@ -1,18 +1,20 @@
-// Garder sa place sans compte, depuis la page d’un lien : ce que la page Confidentialité et « Supprimer ton compte » en
-// disent, mot pour mot. La page d’un lien ne le propose pas toujours : chaque phrase est vraie dans les deux cas, parce
-// qu’elle dit sa condition (« Quand la page d’un lien te le propose », « Si tu gardes ta place sans compte »). Une promesse
-// en trop ou en moins fait échouer le test. Les textes attendus sont écrits avec des espaces ordinaires ; les espaces
-// insécables ont leur propre test.
+// Garder sa place sans compte, depuis la page d’un lien : ce que la page Confidentialité, « Supprimer ton compte » et les
+// règles de l’appli en disent, mot pour mot. La page d’un lien ne le propose pas toujours : chaque phrase est vraie dans les
+// deux cas, parce qu’elle dit sa condition (« Quand la page d’un lien te le propose », « Si tu gardes ta place sans
+// compte »). Une promesse en trop ou en moins fait échouer le test. Les textes attendus sont écrits avec des espaces
+// ordinaires ; les espaces insécables ont leur propre test.
 import { test, expect } from '@playwright/test';
 import { creerLaMemoire } from '../invite-memoire.mjs';
 import { motsEn } from '../invite-mots.mjs';
 
 const DONNEES = '/confidentialite.html';
 const SUPPRIMER = '/supprimer-mon-compte.html';
+const REGLES = '/cgu.html';
 // Les pages qui en parlent, et combien de leurs phrases le font, hors de la liste « Sans compte ».
 const PAGES = [
   [DONNEES, 11],
   [SUPPRIMER, 1],
+  [REGLES, 2],
 ];
 const normaliser = (texte) => texte.replace(/[\s\u00a0\u202f]+/g, ' ').trim();
 
@@ -96,6 +98,18 @@ const SUPPRIMER_POINTS = [
   'Ce qui est effacé, ce qui reste : la même chose que pour un compte (voir plus bas). '
     + 'Un code demandé avec « Le garder » laisse en plus une trace, que « Tout effacer » n’enlève pas (voir la page Confidentialité).',
 ];
+
+// ---------- Les règles de l’appli ----------
+
+const REGLES_DITES = [
+  'En te connectant, tu les acceptes. Si tu gardes ta place sans compte, tu les acceptes aussi.',
+  '18 ans et plus : les soirées se passent dans des bars. Tu le confirmes avant de garder ta place.',
+  'Pour garder une place, il faut un compte, sauf quand la page d’un lien te propose de t’en passer.',
+  'Sans compte, quand la page d’un lien te propose de garder une place toi-même, c’est pour 4 personnes au plus, et une à la fois.',
+  'Pour la rejoindre, il faut avoir 18 ans ou plus. Il faut aussi un compte Baromatch, sauf quand la page du lien propose de s’en passer.',
+];
+// Ce que les règles disaient, et qui devient faux pour qui garde sa place sans compte.
+const REGLES_D_AVANT = ['Le compte sert à garder une place.', 'il faut un compte Baromatch, donc avoir 18 ans ou plus', 'Tu le confirmes en créant ton compte.'];
 
 // ---------- Lire les pages ----------
 
@@ -218,12 +232,19 @@ test('« Supprimer ton compte » : le chemin de qui n’a pas de compte, avant c
   for (const bouton of BOUTONS) expect(SUPPRIMER_POINTS.join(' ')).toContain(bouton);
 });
 
+test('les règles de l’appli : garder une place, rejoindre une tablée, combien vous êtes, 18 ans dans tous les cas', async ({ page }) => {
+  const texte = await texteDe(page, REGLES);
+  for (const phrase of REGLES_DITES) expect(texte).toContain(phrase);
+  for (const phrase of REGLES_D_AVANT) expect(texte).not.toContain(phrase);
+});
+
 test('aucune promesse en trop : ni « tout est effacé », ni « anonyme », ni un retour par mail, ni « Ouvrir dans l’appli »', async ({ page }) => {
   // Le pseudo et le numéro de pass ne retrouvent personne : aucune page ne dit de les écrire. La recherche trouve cette phrase-là.
   const RETROUVE_PAR_MAIL = /(?<!\p{L})(?:écris|envoie)(?!\p{L})(?:[^.]|\.fr)*?\b(?:avec|donne) ton (?:pseudo|numéro)/iu;
   expect('Écris à contact@baromatch.fr avec ton pseudo, ton numéro de pass et la soirée.').toMatch(RETROUVE_PAR_MAIL);
   for (const [chemin] of PAGES) {
-    const texte = await texteDe(page, chemin);
+    // Le geste de l’appli, dans les règles, garde sa phrase : lâché avant la fin, il ne garde aucune place.
+    const texte = (await texteDe(page, chemin)).replace('Si tu lâches avant la fin, rien n’est gardé.', '');
     expect(texte, chemin).not.toMatch(/tout (?:est|sera|a été) effacé|rien n(?:’|e )(?:est|reste|sera) (?:gardé|plus)|on ne garde rien|effacée?s? (?:partout|pour toujours|définitivement)/i);
     // Une personne n’est jamais dite anonyme : « pas anonyme ». Un bar, lui, le devient (sa fiche, au bout de 12 mois).
     for (const [autour] of texte.matchAll(/.{0,14}anonym\S*/gi)) expect(autour, chemin).toMatch(/pas anonymes?\b|(?:bar|il) devient anonyme/);

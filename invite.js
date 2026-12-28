@@ -8,7 +8,7 @@
 
 import { regler } from "./invite-dom.mjs";
 import { attenteAvantRelecture, ecranDe, perimee } from "./invite-etats.mjs";
-import { creerLaMemoire } from "./invite-memoire.mjs";
+import { CLE_DU_STOCKAGE, creerLaMemoire } from "./invite-memoire.mjs";
 import { ditDuRefus, langueDe, motsEn, heureDe } from "./invite-mots.mjs";
 import { navigateurDUneAppli } from "./invite-navigateur.mjs";
 import { couleursDuMatch } from "./invite-rond.mjs";
@@ -52,7 +52,7 @@ function demarrer() {
   let autreTable = null;        // { max } : la table est complète, le bar a encore des places
 
   const etat = {
-    langue: langueDe(navigator.languages), mode: calme.matches || enGrand() ? "bouton" : "tenir", panneau: null, message: null, occupe: false, horsLigne: false, codeVu: false, enGrand: false, toutJusteGardee: false, aRate: false,
+    langue: langueDe(navigator.languages), mode: calme.matches || enGrand() ? "bouton" : "tenir", panneau: null, message: null, occupe: false, horsLigne: false, codeVu: false, enGrand: false, toutJusteGardee: false, aRate: false, fragile: false,
     lienAEnvoyer: null, pourLAppli: null, brouillon: { prenom: "", age: false, combien: 1, email: "" },
     navigateur: navigateurDUneAppli({ adresse: `https://baromatch.fr${location.pathname}` }),
   };
@@ -95,7 +95,7 @@ function demarrer() {
     if (!vue) { vue = creerLaVue({ racine: document.getElementById("contenu"), faire }); regarderLesStores(); }
     vue.noeud.hidden = false;
     if (ecran.pseudo) Object.assign(etat.brouillon, { prenom: ecran.pseudo, age: true });
-    vue.montrer({ ...etat, ecran, page: memoire.lire().page, fragile: ecran.nom === "gardee" && memoire.fragile(), maintenant: maintenant() }, options);
+    vue.montrer({ ...etat, ecran, page: memoire.lire().page, maintenant: maintenant() }, options);
   }
 
   /** Un geste a fini : l’écran d’après, et le message s’il y en a un. */
@@ -169,7 +169,7 @@ function demarrer() {
       return conclure({ message: refus(seul ? "garderSeul" : "rejoindre", reponse) });
     }
     memoire.noter({ liens: { ...memoire.lire().liens, [code]: { place: reponse.place, bar: invitation.bar.id, match: invitation.match.id } } });
-    etat.toutJusteGardee = true;
+    Object.assign(etat, { toutJusteGardee: true, fragile: memoire.fragile() });
     navigator.vibrate?.(40);
     await lireEnfin(reponse.place, invitation);
     ouvrirSansReseau();
@@ -339,7 +339,7 @@ function demarrer() {
   calme.addEventListener?.("change", () => { if (calme.matches) { etat.mode = "bouton"; montrer(); } });
   addEventListener("resize", () => { if (enGrand()) etat.mode = "bouton"; if (vue && !vue.noeud.hidden) montrer(); });
   // La même page ouverte dans deux onglets : ce qui change dans l’un se voit dans l’autre.
-  addEventListener("storage", (e) => { if (e.key === null || e.key.startsWith("baromatch:invite")) montrer(); });
+  addEventListener("storage", (e) => { if (e.key === null || e.key === CLE_DU_STOCKAGE) montrer(); });
 
   const connu = memoire.lire();
   const dejaLu = document.getElementById("tablee").baromatchLien;

@@ -442,6 +442,22 @@ test.describe('la soirée avance', () => {
     await expect(titre(page)).toHaveText('On t’a gardé une place');
   });
 
+  test('la même place dans deux onglets : ce qui change dans l’un se voit dans l’autre, et aucun ne s’emballe', async ({ page, context }) => {
+    await ouvrir(page, CHEZ_UN_AMI(), aParis('17:30'));
+    const autre = await context.newPage();
+    const s = await jouerLeServeur(autre, { page: CHEZ_UN_AMI() });
+    s.page.now = new Date(aParis('17:30')).toISOString();
+    await aLHeure(autre, aParis('17:30'));
+    await autre.goto(LIEN);
+    await expect(titre(autre)).toHaveText('Ta place est gardée');
+    for (const onglet of [page, autre]) await onglet.evaluate(() => { window.echos = 0; addEventListener('storage', () => { window.echos += 1; }); });
+    await page.waitForTimeout(800);
+    for (const onglet of [page, autre]) expect(await onglet.evaluate(() => window.echos)).toBeLessThanOrEqual(2);
+    await autre.locator('#invite-effacer').click();
+    await autre.locator('#invite-oui').click();
+    await expect(titre(page)).toHaveText('On t’a gardé une place');
+  });
+
   test('effacé sur l’autre appareil, ou au bout de trente jours : la page recommence sans un mot', async ({ page }) => {
     const s = await ouvrir(page, CHEZ_UN_AMI(), aParis('17:30'));
     s.page = null;

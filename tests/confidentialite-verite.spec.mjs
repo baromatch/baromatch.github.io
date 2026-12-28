@@ -316,7 +316,7 @@ test('la page Confidentialité : les personnes que tu bloques, et l’invitation
   expect(normaliser(await page.locator('#suppression ~ ul').first().innerText())).toContain('Les blocages que tu as faits, et ceux qui visaient ton compte, sont supprimés.');
   expect(normaliser(await page.locator('main').innerText())).toContain('Dans l’appli, parmi les fans, les pseudos ne se montrent qu’aux personnes qui ont une place à la tablée');
   expect(tablee).toContain('Une personne bloquée par quelqu’un de la tablée ne peut pas la rejoindre et, une fois connectée, n’en voit rien');
-  await expect(page.locator('.document__date')).toHaveText('Mise à jour le 23 décembre 2026');
+  await expect(page.locator('.document__date')).toHaveText('Mise à jour le 28 décembre 2026');
 });
 
 test('la page « Supprimer ton compte » : les blocages partent tout de suite, dans les deux sens', async ({ page }) => {
@@ -356,7 +356,7 @@ test('la page Confidentialité : les décisions de modération, leurs durées, e
   expect(suppression).toContain('Les décisions de modération qui te concernent restent 12 mois après la décision');
   expect(suppression).toContain('Sauf si l’équipe a fermé ton compte : pas avant 12 mois après la fermeture.');
   expect(normaliser(await page.locator('main').innerText())).toContain('Si ton compte est fermé (banni), tu ne peux plus te connecter, mais tu gardes tous tes droits. Écris-nous depuis l’adresse de ton compte, et on fait l’export ou la suppression pour toi. Un compte fermé est effacé au bout de 37 jours');
-  await expect(page.locator('.document__date')).toHaveText('Mise à jour le 23 décembre 2026');
+  await expect(page.locator('.document__date')).toHaveText('Mise à jour le 28 décembre 2026');
 });
 
 // « Tolérance zéro » : les mails de décision de modération y renvoient (cgu.html#respect), avec le blocage.

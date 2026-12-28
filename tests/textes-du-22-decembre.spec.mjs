@@ -20,7 +20,7 @@ test('la page Confidentialité : l’âge, la mi-temps partie, les places annul�
   expect(texte).toContain('tes signalements restent, avec la raison choisie, rattachés à ton compte');
   expect(texte).not.toContain('sans leur raison');
   expect(texte).toContain('sont effacés de tes traces de sécurité. Elles peuvent garder le jour où tu as dit avoir 18 ans ou plus.');
-  await expect(page.locator('.document__date')).toHaveText('Mise à jour le 23 décembre 2026');
+  await expect(page.locator('.document__date')).toHaveText('Mise à jour le 28 décembre 2026');
 });
 
 test('les conditions d’utilisation : accepter à la connexion, garder une place, l’ordre des bars', async ({ page }) => {

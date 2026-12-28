@@ -1,0 +1,225 @@
+// Garder sa place sans compte, depuis la page d’un lien : ce que la page Confidentialité en dit, mot pour mot. La page d’un
+// lien ne le propose pas toujours : chaque phrase est vraie dans les deux cas, parce qu’elle dit sa condition (« Quand la
+// page d’un lien te le propose », « Si tu gardes ta place sans compte »). Une promesse en trop ou en moins fait échouer le
+// test. Les textes attendus sont écrits avec des espaces ordinaires ; les espaces insécables ont leur propre test.
+import { test, expect } from '@playwright/test';
+import { creerLaMemoire } from '../invite-memoire.mjs';
+import { motsEn } from '../invite-mots.mjs';
+
+const DONNEES = '/confidentialite.html';
+// Les pages qui en parlent, et combien de leurs phrases le font, hors de la liste « Sans compte ».
+const PAGES = [
+  [DONNEES, 11],
+];
+const normaliser = (texte) => texte.replace(/[\s\u00a0\u202f]+/g, ' ').trim();
+
+// ---------- La page Confidentialité ----------
+
+const INTRO = 'Quand la page d’un lien te le propose, tu peux garder ta place sans l’appli et sans compte, avec un prénom ou un pseudo '
+  + 'et la case « J’ai 18 ans ou plus ». Ni adresse mail, ni téléphone.';
+// Les trois premiers points sont ceux qu’on vient chercher : ce qui est gardé, combien de temps, comment l’effacer.
+const POINTS = [
+  'Ce qu’on garde : ton prénom ou ton pseudo, ta case cochée et sa date, la langue de la page, et une empreinte de la clé gardée par ton navigateur. '
+    + 'Puis, comme avec un compte : ta place (le bar, le match, combien vous êtes, ton numéro de pass), ton code d’arrivée, ta tablée, '
+    + 'ton retard si tu préviens, ton arrivée, et des traces de sécurité avec ton adresse IP et ton navigateur.',
+  'Combien de temps : 30 jours après le coup d’envoi de ton dernier match, même si tu as rendu ta place. '
+    + '24 heures si tu n’as eu ni place ni arrivée. Ensuite, ça s’efface seul, comme avec « Tout effacer ».',
+  '« Tout effacer » : le bouton est sur la page de ta place. Ton pseudo, ta case, ta langue, ton code et ta clé sont effacés '
+    + 'tout de suite de notre serveur, et ta place à venir est rendue. Un seul de tes appareils suffit. '
+    + 'Restent, comme pour un compte : tes places et tes arrivées, comptées pour le bar, sans ton pseudo mais pas anonymes, '
+    + 'et des traces de sécurité (voir « Quand tu supprimes ton compte »). '
+    + 'À côté, « Télécharger mes données » te donne une copie.',
+  'Qui le voit : le bar voit ton pseudo, combien vous êtes, ton retard si tu préviens, ton arrivée, et que tu es sans compte. '
+    + 'Ta tablée voit ton pseudo et ton arrivée (voir « Qui voit quoi »).',
+  'Ce que ton navigateur garde : une clé tirée au hasard, qui ouvre la page de ta place ; les dernières informations reçues '
+    + '(ton pseudo, ton code, ta place et son numéro de pass, les pseudos de ta tablée, ton sous-bock) ; et les liens que tu as suivis. '
+    + 'La page retire tout ça quand tu touches « Tout effacer », quand tu la rouvres après la date d’effacement, '
+    + 'ou quand elle apprend que c’est déjà effacé. Sinon, efface les données du site dans ton navigateur ; '
+    + 'Safari peut le faire de lui-même, après quelques jours sans visite. '
+    + 'Ton navigateur peut aussi garder une copie de la page elle-même, pour l’ouvrir à la porte sans réseau, sans garantie.',
+  '« Le garder » : une fois ton arrivée validée, la page peut te proposer de garder ton sous-bock avec ton adresse mail. '
+    + 'Tu reçois un code, valable 10 minutes. Avec le bon code, tu as un compte : les 30 jours ne comptent plus, ce sont les durées d’un compte. '
+    + 'Si l’adresse en avait déjà un, tes soirées le rejoignent, sous son pseudo. '
+    + 'Ton navigateur ne garde plus que la liste de ces soirées et les liens suivis, jusqu’à ce que tu effaces les données du site. '
+    + 'Sans le bon code, on ne garde de ton adresse qu’une empreinte, dans une trace de sécurité avec ton adresse IP et ton navigateur. '
+    + 'Cette trace n’est pas reliée à ta place : « Tout effacer » ne l’enlève pas (voir « Combien de temps »).',
+  'Une place restée vide : si tu gardes une place toi-même, que tu ne viens pas et que tu ne la rends pas, '
+    + 'on peut te demander un compte pour la suivante. On le lit dans tes places et dans les arrivées validées au bar. '
+    + 'À la table d’un pote, jamais.',
+];
+// Hors du bloc, là où la page parlait seulement d’un compte : [la liste, le début du point, la phrase entière qui s’y ajoute].
+const EN_BREF = 'Si tu gardes ta place sans compte : ton pseudo s’efface 30 jours après le match, ou tout de suite avec « Tout effacer ».';
+const AILLEURS = [
+  ['#pourquoi + p + ul', /^Si tu gardes ta place sans compte, te la garder/,
+    'Si tu gardes ta place sans compte, te la garder, prévenir le bar de ton retard, valider ton arrivée, te donner ton sous-bock, '
+    + 'et t’ouvrir un compte avec « Le garder » : le contrat. C’est le service que tu demandes sur la page du lien.'],
+  // « Toi-même » : à la table d’un pote, rien de tout ça ne compte.
+  ['#pourquoi + p + ul', /^Si tu gardes toi-même une place sans compte, limiter/,
+    'Si tu gardes toi-même une place sans compte, limiter à une à la fois et à 4 personnes, et demander un compte après une place restée vide : '
+    + 'notre intérêt légitime, et celui des bars : pas de places bloquées pour rien.'],
+  ['#pourquoi + p + ul', /^Vérifier que tu as 18 ans ou plus/, 'Les règles de l’appli réservent Baromatch aux 18 ans et plus.'],
+  ['#qui-voit-quoi + ul', /^Le bar où tu réserves/, 'Si tu gardes ta place sans compte, il voit la même chose, et aussi que tu es sans compte.'],
+  // Signaler et bloquer demandent un compte.
+  ['#signalements + ul', /^Dans l’appli/, 'Dans l’appli, avec un compte, tu peux signaler un pseudo d’une tablée où tu as une place, dans la tablée ou dans son invitation'],
+  ['#blocages + ul', /^Dans l’appli/, 'Dans l’appli, avec un compte, tu peux bloquer quelqu’un de ta tablée : touche son siège, puis « Bloquer ».'],
+  // Sans compte, aucune adresse : personne ne reçoit le mail d’une décision, et la page ne le promet pas.
+  ['#signalements + ul', /^Ce qui se passe ensuite/, 'Sans compte, on n’a pas d’adresse où la prévenir.'],
+  ['#moderation + ul', /^Quand on remplace ton pseudo/, 'Si tu as gardé ta place sans compte, on n’a pas d’adresse où t’écrire.'],
+  ['#prestataires + ul', /^Resend/, 'Il envoie aussi le code de « Le garder », si tu le demandes.'],
+  ['#combien-de-temps + p + ul', /^Si tu gardes ta place sans compte/,
+    'Si tu gardes ta place sans compte (ton pseudo, ta confirmation d’âge, ta langue, ton code d’arrivée, ton sous-bock) : '
+    + '30 jours après le coup d’envoi de ton dernier match, ou 24 heures si, finalement, tu n’as eu ni place ni arrivée. '
+    + 'Tes places et tes arrivées restent ensuite comptées, sans ton pseudo et sans durée fixée pour l’instant (voir « Sans compte »).'],
+  ['#droits ~ ul', /^Accéder/, 'Si tu as gardé ta place sans compte : le même bouton, sur la page de ta place.'],
+  ['h2:text-is("Ce qui est obligatoire, ce qui ne l’est pas") + ul', /^Pour garder ta place sans compte/,
+    'Pour garder ta place sans compte, quand la page d’un lien te le propose : un prénom ou un pseudo, et la confirmation que tu as 18 ans ou plus. '
+    + 'Ton adresse mail, seulement si tu touches « Le garder ».'],
+];
+const DROITS = 'Si tu as gardé ta place sans compte, passe par la page de ta place : par mail, on ne sait pas retrouver laquelle est la tienne.';
+const PREVENIR = 'On te prévient avant tout changement important, par mail si on a ton adresse, ou dans l’appli.';
+
+// ---------- Lire les pages ----------
+
+// Les boutons de la page d’un lien, comme elle les nomme (invite-mots.mjs).
+const { effacer, garder, formulaire } = motsEn('fr');
+const BOUTONS = [effacer.bouton, effacer.copie, garder.bouton].map((mot) => `« ${normaliser(mot)} »`);
+const points = async (liste) => (await liste.locator('> li').allTextContents()).map(normaliser);
+const texteDe = async (page, chemin) => {
+  await page.goto(chemin);
+  return normaliser(await page.locator('main').textContent());
+};
+// Les phrases d’une page, paragraphe par paragraphe et point par point, sans les renvois (« (voir « Sans compte ») » nomme un
+// titre, il n’affirme rien) ni celles du bloc « Sans compte » : son premier paragraphe porte la condition de toute sa liste.
+const phrasesHorsDuBloc = (page) => page.evaluate(() => {
+  const bloc = document.querySelector('#sans-compte + p + ul');
+  return [...document.querySelectorAll('main p, main li')].filter((e) => !bloc?.contains(e)).map((e) => e.textContent.replace(/[\s\u00a0\u202f]+/g, ' ').trim())
+    .flatMap((texte) => texte.replace(/ \(voir « [^»]* »\)/g, '').split(/(?<=[.?!])\s+(?=[«A-ZÀÂÇÉÈÊÎÔÛ0-9])/));
+});
+// Une phrase qui parle d’une place gardée sans compte, et qui ne dit pas quand.
+const parleDUnePlaceSansCompte = (phrase) => /sans compte/i.test(phrase) && /\bplaces?\b|gard/i.test(phrase);
+const ditSaCondition = (phrase) => /(?:^|[\s(])(?:si|quand)\s/i.test(phrase);
+const sansCondition = (phrases) => phrases.filter((phrase) => parleDUnePlaceSansCompte(phrase) && !ditSaCondition(phrase));
+
+// ---------- Les tests ----------
+
+test('« Sans compte » : un titre, une phrase et une liste, juste après le vote « On va où ? », mot pour mot', async ({ page }) => {
+  await page.goto(DONNEES);
+  await expect(page.locator('h3#sans-compte')).toHaveText('Sans compte : ta place depuis un lien');
+  const titres = await page.locator('#site ~ h3').evaluateAll((h) => h.map((e) => e.id || e.textContent.trim()));
+  expect(titres.indexOf('sans-compte')).toBe(titres.indexOf('on-va-ou') + 1);
+  expect(normaliser(await page.locator('#sans-compte + p').textContent())).toBe(INTRO);
+  expect(await points(page.locator('#sans-compte + p + ul'))).toEqual(POINTS);
+  expect(await page.locator('#sans-compte + p + ul').evaluate((ul) => ul.nextElementSibling.tagName), 'rien d’autre avant le titre suivant').toBe('H3');
+  // Chaque renvoi mène quelque part sur la page.
+  const renvois = await page.locator('#sans-compte + p + ul a').evaluateAll((a) => a.map((l) => l.getAttribute('href')));
+  expect(renvois).toEqual(['#suppression', '#qui-voit-quoi', '#combien-de-temps']);
+  for (const renvoi of renvois) await expect(page.locator(renvoi)).toHaveCount(1);
+});
+
+test('en dix secondes : « En bref » mène au bloc, qui s’ouvre sur ce qu’on garde, combien de temps et « Tout effacer »', async ({ page }) => {
+  await page.goto(DONNEES);
+  expect(await points(page.locator('#en-bref + ul'))).toContain(EN_BREF);
+  await page.locator('#en-bref + ul a[href="#sans-compte"]').click();
+  await expect(page.locator('#sans-compte')).toBeInViewport();
+  const enGras = await page.locator('#sans-compte + p + ul > li > strong').evaluateAll((s) => s.map((e) => e.textContent.replace(/[\s\u00a0]+/g, ' ').replace(/ :$/, '').trim()));
+  expect(enGras.slice(0, 3)).toEqual(['Ce qu’on garde', 'Combien de temps', '« Tout effacer »']);
+  const [, duree, comment] = await points(page.locator('#sans-compte + p + ul'));
+  expect(duree).toContain('30 jours');
+  expect(duree).toContain('24 heures');
+  expect(comment).toContain('sur la page de ta place');
+  // Au téléphone, les trois réponses tiennent dans le premier écran, et la barre du bas ne les couvre pas.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => document.fonts.ready);
+  await page.locator('#sans-compte').evaluate((h) => h.scrollIntoView({ behavior: 'instant' }));
+  const vus = await page.locator('#sans-compte + p + ul > li > strong').evaluateAll((s) => s.slice(0, 3).map((e) => {
+    const { left, top, height } = e.getBoundingClientRect();
+    return document.elementFromPoint(left + 4, top + height / 2) === e;
+  }));
+  expect(vus).toEqual([true, true, true]);
+});
+
+test('le bloc dit tout ce que la page retient dans le navigateur, et nomme ses boutons comme elle', async ({ page }) => {
+  // La mémoire de la page (invite-memoire.mjs), champ par champ : un champ de plus, et cette liste est à relire avec le bloc.
+  const boite = new Map();
+  const memoire = creerLaMemoire(() => ({ getItem: (nom) => boite.get(nom) ?? null, setItem: (nom, v) => boite.set(nom, v), removeItem: (nom) => boite.delete(nom) }));
+  const DIT_DANS_LE_BLOC = {
+    cle: 'une clé tirée au hasard, qui ouvre la page de ta place',
+    pseudo: 'ton pseudo, ton code, ta place et son numéro de pass, les pseudos de ta tablée, ton sous-bock',
+    page: 'les dernières informations reçues',
+    liens: 'les liens que tu as suivis',
+    partie: 'la liste de ces soirées et les liens suivis',
+  };
+  // La version, l’heure de la dernière lecture, l’écart entre deux horloges, le départ en cours : rien sur la personne.
+  const TECHNIQUE = ['v', 'lueA', 'ecart', 'depart'];
+  expect(Object.keys(memoire.lire()).sort()).toEqual([...Object.keys(DIT_DANS_LE_BLOC), ...TECHNIQUE].sort());
+  memoire.cle();
+  expect([...boite.keys()], 'une seule entrée dans le stockage local').toEqual(['baromatch:invite']);
+  // « Tout effacer » et « La page retire tout ça » : la mémoire part d’un coup, les liens suivis avec.
+  memoire.noter({ pseudo: 'nico', liens: { abc: {} } });
+  memoire.oublier();
+  expect([...boite.keys()]).toEqual([]);
+
+  await page.goto(DONNEES);
+  const bloc = (await points(page.locator('#sans-compte + p + ul'))).join('\n');
+  for (const [champ, phrase] of Object.entries(DIT_DANS_LE_BLOC)) expect(bloc, champ).toContain(phrase);
+  expect(normaliser(await page.locator('#sans-compte + p').textContent())).toContain(`« ${normaliser(formulaire.age)} »`);
+  for (const bouton of BOUTONS) expect(bloc).toContain(bouton);
+});
+
+test('ailleurs dans la page Confidentialité : les bases, qui voit quoi, les durées, Resend, tes droits, ce qui est obligatoire', async ({ page }) => {
+  await page.goto(DONNEES);
+  for (const [liste, debut, phrase] of AILLEURS) {
+    const trouves = (await points(page.locator(liste).first())).filter((point) => debut.test(point));
+    expect(trouves, `${liste} : ${debut}`).toHaveLength(1);
+    expect(trouves[0]).toContain(phrase);
+  }
+  expect(normaliser(await page.locator('#droits + p').textContent())).toContain(DROITS);
+  // La page d’une tablée : sans pseudo pour qui a le lien ; avec eux pour qui y a sa place.
+  const tablee = normaliser(await page.locator('h3:text-is("La page d’une tablée") + p').textContent());
+  expect(tablee).toContain('les places qui restent, sans aucun pseudo.');
+  expect(tablee).toMatch(/Si tu y gardes ta place sans compte, la page te les montre aussi \(voir « Sans compte »\)\.$/);
+  const texte = normaliser(await page.locator('main').textContent());
+  expect(texte).toContain(PREVENIR);
+  // Ce que la page disait avant, faux pour qui garde sa place sans compte.
+  expect(texte).not.toContain('Sans elles, tu peux regarder le programme, mais pas garder une place.');
+  expect(texte).not.toMatch(/(?:^|[.:] )Tu peux (?:signaler un pseudo|bloquer quelqu’un)/);
+});
+
+test('aucune promesse en trop : ni « tout est effacé », ni « anonyme », ni un retour par mail, ni « Ouvrir dans l’appli »', async ({ page }) => {
+  // Le pseudo et le numéro de pass ne retrouvent personne : aucune page ne dit de les écrire. La recherche trouve cette phrase-là.
+  const RETROUVE_PAR_MAIL = /(?<!\p{L})(?:écris|envoie)(?!\p{L})(?:[^.]|\.fr)*?\b(?:avec|donne) ton (?:pseudo|numéro)/iu;
+  expect('Écris à contact@baromatch.fr avec ton pseudo, ton numéro de pass et la soirée.').toMatch(RETROUVE_PAR_MAIL);
+  for (const [chemin] of PAGES) {
+    const texte = await texteDe(page, chemin);
+    expect(texte, chemin).not.toMatch(/tout (?:est|sera|a été) effacé|rien n(?:’|e )(?:est|reste|sera) (?:gardé|plus)|on ne garde rien|effacée?s? (?:partout|pour toujours|définitivement)/i);
+    // Une personne n’est jamais dite anonyme : « pas anonyme ». Un bar, lui, le devient (sa fiche, au bout de 12 mois).
+    for (const [autour] of texte.matchAll(/.{0,14}anonym\S*/gi)) expect(autour, chemin).toMatch(/pas anonymes?\b|(?:bar|il) devient anonyme/);
+    expect(texte, chemin).not.toMatch(RETROUVE_PAR_MAIL);
+    // On dit « sans compte », jamais « invité » : pour un fan, c’est l’ami assis à sa table.
+    expect(texte, chemin).not.toMatch(/Ouvrir dans l’appli|(?<!\p{L})invitée?s?(?!\p{L})/iu);
+  }
+});
+
+test('chaque phrase sur une place gardée sans compte dit sa condition', async ({ page }) => {
+  // La recherche elle-même : une promesse sans condition est trouvée ; une phrase qui dit la sienne, ou qui parle d’autre chose, non.
+  expect(sansCondition(['Tu gardes ta place sans compte.', 'Une place sans compte se garde 30 jours.', 'Si tu gardes ta place sans compte, tu les acceptes.', 'Tu votes d’un appui, sans compte et sans nom.']))
+    .toEqual(['Tu gardes ta place sans compte.', 'Une place sans compte se garde 30 jours.']);
+  for (const [chemin, combien] of PAGES) {
+    await page.goto(chemin);
+    const phrases = await phrasesHorsDuBloc(page);
+    expect(sansCondition(phrases), chemin).toEqual([]);
+    expect(phrases.filter(parleDUnePlaceSansCompte).length, `${chemin} : la recherche lit bien ces phrases`).toBeGreaterThanOrEqual(combien);
+  }
+});
+
+test('les espaces insécables : avant « : », « ; » et « » », après « « », entre un nombre et ce qu’il compte', async ({ page }) => {
+  for (const [chemin] of PAGES) {
+    await page.goto(chemin);
+    // Les paragraphes et les points de ces pages qui parlent de qui n’a pas de compte, tels qu’ils sont écrits.
+    const ecrits = await page.evaluate(() => [...document.querySelectorAll('main p, main li')].map((e) => e.textContent.replace(/[ \t\r\n]+/g, ' '))
+      .filter((t) => /sans compte|page d’un lien|page du lien|Tout effacer|Le garder|page de ta place|réservent Baromatch/i.test(t)));
+    expect(ecrits.length, chemin).toBeGreaterThanOrEqual(4);
+    const fautes = ecrits.flatMap((t) => t.match(/.{0,20}(?:\S [:;?!»]|« \S|\d (?:ans|jours?|heures?|minutes?|mois|personnes?)\b).{0,10}/g) ?? []);
+    expect(fautes, chemin).toEqual([]);
+  }
+});

@@ -4,11 +4,11 @@ PRODID:-//Baromatch//Ton club dans ton agenda//FR
 CALSCALE:GREGORIAN
 BEGIN:VEVENT
 UID:cmxyukgi3004p128big7t7e9j@baromatch.fr
-DTSTAMP:20261227T130836Z
-SEQUENCE:0
+DTSTAMP:20261228T134151Z
+SEQUENCE:1
 DTSTART:20270110T120000Z
 DTEND:20270110T140000Z
-SUMMARY:Coventry City – Barrow
+SUMMARY:Coventry – Barrow
 DESCRIPTION:Coupe d’Angleterre · Coventry City FC – Barrow AFC\nCoup d
  ’envoi dimanche 10 janvier à 13:00\, heure de Paris.\nLa page du match
   : https://baromatch.fr/matchs/coventry-city-barrow-2027-01-10/

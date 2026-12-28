@@ -4,11 +4,11 @@ PRODID:-//Baromatch//Ton club dans ton agenda//FR
 CALSCALE:GREGORIAN
 BEGIN:VEVENT
 UID:cmxyukgbq002l128bgmb0vr0t@baromatch.fr
-DTSTAMP:20261226T173909Z
-SEQUENCE:0
+DTSTAMP:20261228T134151Z
+SEQUENCE:1
 DTSTART:20270109T150000Z
 DTEND:20270109T170000Z
-SUMMARY:Ipswich Town – Bournemouth
+SUMMARY:Ipswich – Bournemouth
 DESCRIPTION:Coupe d’Angleterre · Ipswich Town FC – AFC Bournemouth\nCo
  up d’envoi samedi 9 janvier à 16:00\, heure de Paris.\nLa page du match
   : https://baromatch.fr/matchs/ipswich-town-bournemouth-2027-01-09/

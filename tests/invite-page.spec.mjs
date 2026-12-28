@@ -30,6 +30,15 @@ async function tenirLeDoigt(page, ms) {
   return { lacher: () => cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }), bouger: (dx) => cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + dx, y }] }) };
 }
 
+/** Le même geste, sans toucher à l’horloge : un doigt posé, et le temps qui passe. */
+async function tenirLeDoigtVraiment(page) {
+  const { x, y, width, height } = await page.locator('#invite-doigt').boundingBox();
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x + width / 2, y: y + height / 2 }] });
+  await page.waitForTimeout(1900);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+}
+
 test.describe('le lien d’un ami', () => {
   test('sans « guests: true », la page d’avant, au mot près : une seule demande, rien dans le navigateur', async ({ page }) => {
     const { guests, ...dAvant } = TABLE_OUVERTE();
@@ -145,6 +154,28 @@ test.describe('le lien d’un ami', () => {
     await expect(page.locator('#invite-age')).toBeFocused();
     expect(s.faites()).toEqual(['GET /tablee/x']);
   });
+
+  for (const hauteur of [664, 760, 932]) {
+    test(`le prénom écrit, la case se coche au premier appui et la place se garde, la page ne bouge pas sous le doigt (écran de ${hauteur} px)`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: hauteur });
+      await jouerLeServeur(page);
+      await page.goto(LIEN);
+      const toucher = async (quoi) => { const r = await page.locator(quoi).boundingBox(); await page.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2); };
+      await toucher('#invite-prenom');
+      await page.keyboard.type('Lou');
+      // Le rond monte au-dessus du clavier, puis s’arrête.
+      const haut = () => page.locator('.rond-i:not(.rond-i--ami)').evaluate((rond) => Math.round(rond.getBoundingClientRect().top));
+      await expect.poll(haut).toBeLessThanOrEqual(12);
+      await expect.poll(async () => { const avant = await haut(); await page.waitForTimeout(120); return (await haut()) - avant; }).toBe(0);
+      const avant = await haut();
+      await toucher('.invite__age');
+      await expect(page.locator('#invite-age')).toBeChecked();
+      expect(await haut()).toBe(avant);
+      await tenirLeDoigtVraiment(page);
+      await expect(titre(page)).toHaveText('Ta place est gardée');
+      await expect(titre(page)).toBeInViewport();
+    });
+  }
 
   test('au clavier : le prénom, la case, puis Entrée garde la place, sans rien tenir', async ({ page }) => {
     await jouerLeServeur(page);

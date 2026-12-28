@@ -167,7 +167,8 @@ export function creerLaVue({ racine, faire }) {
       noeud.classList.add("est-ecrit");
       monter = setTimeout(() => scrollTo({ top: scrollY + (enLigne() ? form : rond.piece.noeud).getBoundingClientRect().top - 10, behavior: "smooth" }), 280);
     });
-    prenom.addEventListener("blur", () => { clearTimeout(monter); noeud.classList.remove("est-ecrit"); });
+    // La place faite sous le rond reste jusqu’à l’écran d’après : la retirer ici ferait sauter la page sous le doigt qui coche la case.
+    prenom.addEventListener("blur", () => clearTimeout(monter));
     age.addEventListener("change", () => { relire(); faire.dire(null); });
     prenom.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); prenom.blur(); } });
     form.addEventListener("submit", (e) => e.preventDefault());
@@ -510,7 +511,7 @@ export function creerLaVue({ racine, faire }) {
       noeud.lang = modele.langue;
       noeud.dataset.ecran = modele.ecran.nom;
       noeud.dataset.heure = lumiereDe(modele.ecran, modele.maintenant);
-      if (modele.ecran.nom !== "invitation" && modele.ecran.nom !== "complet") regler(noeud, { "--part": 0 });
+      if (modele.ecran.nom !== "invitation" && modele.ecran.nom !== "complet") { regler(noeud, { "--part": 0 }); noeud.classList.remove("est-ecrit"); }
       const { titre: texte, sur: dessus = "" } = ECRANS[modele.ecran.nom]();
       const change = titre.textContent !== texte;
       if (change) titre.textContent = texte;

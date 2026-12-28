@@ -52,10 +52,10 @@ const cuire = async () => {
   }
 };
 
-// Les fractions telles que la feuille les écrit : « calc(59vw - 0.48 * 44vw) » pour la gauche, « calc(-9% + 0.1 * 66vh) » pour le haut.
+// Les fractions telles que la feuille les écrit : « calc(100% + 3vw - 44vw - 0.48 * 44vw) » pour la gauche (le bord droit de la boîte, 3vw au-delà de la page, sans la barre de défilement), « calc(-9% + 0.1 * 66vh) » pour le haut.
 export const fractionsDeLaFeuille = (css) => {
   const regle = css.split('\n').find((l) => l.startsWith('  .ici::after { inset: auto;'));
-  const m = regle?.match(/left: calc\(59vw ([-+]) ([\d.]+) \* 44vw\); top: calc\(-9% \+ ([\d.]+) \* 66vh\); width: calc\(([\d.]+) \* 44vw\); height: calc\(([\d.]+) \* 66vh\)/);
+  const m = regle?.match(/left: calc\(100% \+ 3vw - 44vw ([-+]) ([\d.]+) \* 44vw\); top: calc\(-9% \+ ([\d.]+) \* 66vh\); width: calc\(([\d.]+) \* 44vw\); height: calc\(([\d.]+) \* 66vh\)/);
   return m ? { x0: Number(m[1] + m[2]), y0: Number(m[3]), largeur: Number(m[4]), hauteur: Number(m[5]) } : null;
 };
 
@@ -69,5 +69,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(im
   }
   writeFileSync(IMAGE, webp);
   console.log(`img/carton/lumiere-fenetre.webp : ${webp.length} octets`);
-  console.log(`gauche : calc(59vw ${fractions.x0 < 0 ? '-' : '+'} ${Math.abs(fractions.x0)} * 44vw) ; haut : calc(-9% + ${fractions.y0} * 66vh) ; largeur : calc(${fractions.largeur} * 44vw) ; hauteur : calc(${fractions.hauteur} * 66vh)`);
+  console.log(`gauche : calc(100% + 3vw - 44vw ${fractions.x0 < 0 ? '-' : '+'} ${Math.abs(fractions.x0)} * 44vw) ; haut : calc(-9% + ${fractions.y0} * 66vh) ; largeur : calc(${fractions.largeur} * 44vw) ; hauteur : calc(${fractions.hauteur} * 66vh)`);
 }

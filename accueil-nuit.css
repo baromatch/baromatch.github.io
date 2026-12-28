@@ -269,7 +269,11 @@ body > .pied { position: relative; z-index: 2; }
      la lumière d’avant (un dégradé vert, bleu, violet, le masque des vitres, un flou de 13 px, le tout couché en perspective, 38° et
      9°, penché de 22°) refaisait ses trois couches à chaque image du défilement ; la voici cuite une fois (lumiere-fenetre.webp, un
      quart de sa taille : le flou la rend douce), à la même place et à la même taille, que l’écran soit large ou court (generateur/lumiere.mjs). */
-  .ici::after { inset: auto; left: calc(59vw - 0.48068491 * 44vw); top: calc(-9% + 0.10440808 * 66vh); width: calc(1.67916743 * 44vw); height: calc(1.05552053 * 66vh); background: url(/img/carton/lumiere-fenetre.webp) 0 0 / 100% 100% no-repeat; mix-blend-mode: color-dodge; opacity: 0.42; }
+  .ici::after { inset: auto; left: calc(100% + 3vw - 44vw - 0.48068491 * 44vw); top: calc(-9% + 0.10440808 * 66vh); width: calc(1.67916743 * 44vw); height: calc(1.05552053 * 66vh); background: url(/img/carton/lumiere-fenetre.webp) 0 0 / 100% 100% no-repeat; mix-blend-mode: color-dodge; opacity: 0.42; }
+  /* Sur un portable ou un petit écran de bureau, à plat mais sur son propre calque : le navigateur la garde au lieu de redessiner la table
+     autour à chaque image du défilement (mesuré sans carte graphique, 1 280 à 1 536 px : de 47 à 53-58 images par seconde au premier écran).
+     Au-delà de 1 920 px, le calque coûte plus qu’il ne rend (2 048 px : 58 puis 53 ; 2 560 px : 60 puis 27) : pas de calque. */
+  @media (min-width: 900px) and (max-width: 1920px) { .ici::after { will-change: transform; } }
   .ici__titre { grid-area: 1 / 1 / 5; margin: 0; }
   .ici :is(.ici__phrase, .ici__action) { grid-column: 2; }
   .ici__phrase { grid-row: 2; margin: 0 0 20px; font-size: 1.3125rem; line-height: 1.32; }

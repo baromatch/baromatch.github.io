@@ -31,8 +31,16 @@ if (soiree.classList.contains('est-vivante') && !CSS.supports('animation-timelin
 // La machine ne suit pas : quand les images se font attendre plusieurs fois de suite pendant que la page défile, la caméra se pose, en
 // 0,15 s et sans à-coup, à l’endroit où elle reste dans un navigateur sans animation au défilement, et n’en bouge plus de la visite ;
 // la ville s’allume, la nuit tombe et le bar monte comme avant. Seul compte le temps des images : rien n’est deviné de la machine.
-// Jamais en mouvement réduit ni dans un navigateur sans animation au défilement : la caméra n’y bouge déjà pas.
-export const tropLent = (images) => images.slice(-8).filter((d) => d > 28).length >= 4;
+// Jamais en mouvement réduit ni dans un navigateur sans animation au défilement : la caméra n’y bouge déjà pas. Et seulement à
+// l’ordinateur (écran large, souris) : c’est lui qui peine, un téléphone garde sa caméra, même en économie d’énergie.
+// Quatre images lentes sur les huit dernières. Mais des images toutes au rythme de 30 par seconde, sans aucune plus rapide ni plus lente
+// (l’économie d’énergie d’un portable, un écran à 30 Hz), sont un plafond posé par l’appareil, pas une machine qui peine : la caméra
+// garde alors son approche.
+export const tropLent = (images) => {
+  const dernieres = images.slice(-8);
+  const plafond = dernieres.length >= 8 && dernieres.every((d) => d >= 28 && d <= 40);
+  return !plafond && dernieres.filter((d) => d > 28).length >= 4;
+};
 export const alleger = () => {
   if (soiree.classList.contains('eco')) return;
   const cam = $('.ciel__cam', soiree);
@@ -43,11 +51,11 @@ export const alleger = () => {
   getComputedStyle(cam).transform;
   cam.style.transform = '';
 };
-if (soiree.classList.contains('est-vivante') && CSS.supports('animation-timeline: view()')) {
+if (soiree.classList.contains('est-vivante') && CSS.supports('animation-timeline: view()') && matchMedia('(min-width: 900px) and (pointer: fine)').matches) {
   let images = [], avant = 0, dernier = 0, veille = false;
-  // Une image compte quand la page défile (un défilement date de moins de 120 ms), où qu’elle en soit : une machine qui ne suit pas
-  // le fait voir dès les premiers écrans, et la caméra se pose alors bien avant que le plan soit à l’écran. Chaque défilement se juge
-  // seul : un saut d’ancre ou deux accrocs d’un autre jour ne comptent pas.
+  // Une image compte quand la page défile (un défilement date de moins de 120 ms), où qu’elle en soit. Le premier écran étant fluide
+  // même sur une machine faible, la caméra se pose le plus souvent en entrant dans le récit, ou un peu après : à l’écran, elle recule
+  // alors d’un cran en 0,15 s. Chaque défilement se juge seul : un saut d’ancre ou deux accrocs d’un autre jour ne comptent pas.
   const regarder = (t) => {
     const defile = t - dernier < 120;
     if (defile && avant && t - avant < 250) images = [...images.slice(-7), t - avant];

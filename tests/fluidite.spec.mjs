@@ -46,6 +46,10 @@ test.describe('la machine qui ne suit pas (accueil-soiree.js)', () => {
         // La même page à 30 images par seconde en économie d’énergie, ou une machine qui n’y arrive pas : une image sur deux manquée, ou toutes.
         uneSurDeux: tropLent([17, 33, 17, 33, 17, 33, 17, 33]),
         toutes: tropLent(Array(8).fill(50)),
+        // Un plafond posé par l’appareil (économie d’énergie, écran à 30 Hz) : huit images à 33 ms, aucune plus rapide. Pas une machine qui peine.
+        plafond: tropLent(Array(8).fill(33)),
+        plafondLarge: tropLent([...Array(4).fill(17), ...Array(8).fill(34)]),
+        plafondEtUnAccroc: tropLent([33, 33, 33, 33, 33, 33, 33, 67]),
         debut: tropLent([50, 50, 33]),
       };
     });
@@ -55,6 +59,9 @@ test.describe('la machine qui ne suit pas (accueil-soiree.js)', () => {
     expect(verdicts.uneSurDeux, 'quatre sur huit').toBe(true);
     expect(verdicts.toutes, 'toutes lentes').toBe(true);
     expect(verdicts.debut, 'pas assez d’images pour juger').toBe(false);
+    expect(verdicts.plafond, 'huit images à 30 par seconde, aucune plus rapide : un plafond, pas une machine faible').toBe(false);
+    expect(verdicts.plafondLarge, 'même chose, après des images rapides').toBe(false);
+    expect(verdicts.plafondEtUnAccroc, 'un accroc de 67 ms dans ce rythme : la machine peine').toBe(true);
   });
 
   test('des images lentes pendant le défilement allègent la page ; sans défilement, rien ne bouge', async ({ page }) => {
@@ -85,6 +92,22 @@ test.describe('la machine qui ne suit pas (accueil-soiree.js)', () => {
       for (let i = 0; i < 6; i++) { scrollTo({ top: 400 + i * 300, behavior: 'instant' }); await lente(); await lente(); await attendre(400); }
     });
     expect(await page.locator('[data-soiree]').evaluate((s) => s.classList.contains('eco'))).toBe(false);
+  });
+
+  test('au téléphone (écran étroit, doigt), rien ne guette : même des images lentes ne posent pas la caméra', async ({ browser }) => {
+    const contexte = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+    const page = await contexte.newPage();
+    await page.goto('/');
+    await page.waitForFunction(() => document.querySelector('[data-soiree]')?.classList.contains('est-vivante'), null, { timeout: 15_000 });
+    await page.waitForTimeout(800);
+    await page.evaluate(() => new Promise((fini) => {
+      let n = 0;
+      const image = () => { const bout = performance.now() + 70; while (performance.now() < bout); scrollBy({ top: 30, behavior: 'instant' }); if (++n < 14) requestAnimationFrame(image); else fini(); };
+      requestAnimationFrame(image);
+    }));
+    await page.waitForTimeout(300);
+    expect(await page.locator('[data-soiree]').evaluate((s) => s.classList.contains('eco')), 'la caméra du téléphone reste').toBe(false);
+    await contexte.close();
   });
 
   test('jamais en mouvement réduit : la caméra n’y bouge déjà pas, le script n’y guette rien', async ({ browser }) => {
@@ -200,6 +223,39 @@ test.describe('ce que le navigateur dessine à chaque image', () => {
     expect([lumiere.melange, lumiere.opacite], 'la même lumière : mélangée à la table, à 0,42').toEqual(['color-dodge', '0.42']);
     expect(demandes, 'demandée dès la tête (préchargée), une seule fois').toEqual(['/img/carton/lumiere-fenetre.webp']);
     expect(statSync(path.join(racine, 'img', 'carton', 'lumiere-fenetre.webp')).size, 'légère').toBeLessThanOrEqual(12 * 1024);
+  });
+
+  test('la lumière a son propre calque entre 900 et 1 920 px (premier écran fluide sur un portable), pas au-delà', async ({ page }) => {
+    const calque = async (largeur, hauteur) => {
+      await page.setViewportSize({ width: largeur, height: hauteur });
+      await page.goto('/');
+      return page.evaluate(() => getComputedStyle(document.querySelector('.ici'), '::after').willChange);
+    };
+    expect(await calque(1366, 768), '1 366 px').toBe('transform');
+    expect(await calque(1920, 1080), '1 920 px').toBe('transform');
+    expect(await calque(2048, 1152), 'au-delà de 1 920 px, le calque coûte plus qu’il ne rend').toBe('auto');
+    expect(await calque(2560, 1440)).toBe('auto');
+  });
+
+  test('le préchargement de la lumière ne vaut que pour l’ordinateur (900 px et plus) : le téléphone, même couché, ne le télécharge pas à l’avance', async ({ page }) => {
+    await page.goto('/');
+    const media = await page.evaluate(() => document.querySelector('link[rel=preload][href$="lumiere-fenetre.webp"]')?.getAttribute('media'));
+    expect(media).toBe('(min-width: 900px)');
+  });
+
+  test('avec une barre de défilement visible, la lumière reste à sa place : elle suit la page, pas la fenêtre', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    // Le navigateur de test cache ses barres : la page se serre de 17 px, comme avec la barre d’un Windows (les « vw » restent ceux de la fenêtre).
+    await page.evaluate(() => { document.documentElement.style.width = 'calc(100vw - 17px)'; });
+    const m = await page.evaluate(() => {
+      const ici = document.querySelector('.ici');
+      return { page: ici.getBoundingClientRect().width, fenetre: innerWidth, gauche: parseFloat(getComputedStyle(ici, '::after').left) };
+    });
+    expect(m.fenetre - m.page, 'la barre prend de la place').toBeGreaterThan(10);
+    // Le bord droit de la boîte d’origine : 3vw au-delà de la page ; la gauche : 44vw plus loin, moins 0,48068491 fois 44vw.
+    const attendu = m.page + 0.03 * m.fenetre - 0.44 * m.fenetre * (1 + 0.48068491);
+    expect(m.gauche).toBeCloseTo(attendu, 0);
   });
 
   test('au téléphone, rien ne change : pas de lumière de fenêtre, rien de plus à télécharger', async ({ page }) => {

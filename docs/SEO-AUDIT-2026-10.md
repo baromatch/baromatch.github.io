@@ -135,8 +135,8 @@ Les pages citées :
 
 | Page | Adresse | Indexable quand |
 |---|---|---|
-| Une par club : PSG, OM, OL, Lille, Lens, Monaco, Nice, Rennes | `/matchs/club/<club>/` | Le club a au moins 2 matchs à venir, ni reportés ni annulés |
-| Une par compétition : Ligue 1, Ligue des champions, Ligue Europa, Ligue Conférence, Premier League, LaLiga, Serie A, Bundesliga | `/matchs/competition/<compétition>/` | La compétition a au moins 2 matchs à venir |
+| Une par club : PSG, OM, OL, Lille, Lens, Monaco, Nice, Rennes | `/matchs/club/<club>/` | Le club a au moins 2 matchs à venir, ni reportés ni annulés ; ouverte, un creux ne la ferme pas (28 décembre 2026, plus bas) |
+| Une par compétition : Ligue 1, Ligue des champions, Ligue Europa, Ligue Conférence, Premier League, LaLiga, Serie A, Bundesliga | `/matchs/competition/<compétition>/` | La compétition a au moins 2 matchs à venir ; ouverte, un creux ne la ferme pas (28 décembre 2026, plus bas) |
 | Le guide « Comment trouver un bar qui diffuse le match » | `/trouver-un-bar-qui-diffuse-le-match.html` | Toujours (écrit à la main, sans rien qui dépende du jour) |
 
 Les listes de clubs et de compétitions sont dans `generateur/contenu/suivre.json` : pour en ajouter un, une ligne
@@ -206,6 +206,10 @@ réponse est en mots, au premier écran d’un téléphone, avant tout défileme
 - **La date du plan du site** ne bouge que si les mots de la page changent : ni ses liens, ni son dessin (`generateur/etat.mjs`).
 - **S1, les 60 %** : pour les compétitions, le test compte aussi sur la plus courte des deux pages, sans la liste d’attente ; une page courte, toute
   dans une longue, ne passait pas pour une répétition.
-- **À faire** : une page sort de Google quand la liste n’a plus deux matchs à venir (garde-fou). Avec les listes d’aujourd’hui : la Liga le 10 janvier
-  au soir, la Serie A le 24, les coupes d’Europe après le 28. Il leur faut les journées suivantes dans la liste, ou leurs dates sûres, écrites et
-  sourcées, l’heure « à confirmer ».
+- **Une page ouverte à Google ne se ferme plus pour un creux** (`generateur/suivre.mjs`, `dansLIndex`). Le garde-fou des 2 matchs fermait la page
+  d’une compétition quelques jours, le temps que ses journées suivantes arrivent dans la liste : assez pour sortir de Google, qui met des semaines
+  à la reprendre. Une page déjà ouverte le reste avec un seul match à venir, et 45 jours après son dernier match ; elle dit alors que les prochains
+  ne sont pas encore annoncés. La règle vaut pour les compétitions, les clubs de la liste et les deux pages en anglais. Une page mince qui n’a
+  jamais été ouverte attend toujours ses 2 matchs.
+- **À faire** : avec les listes d’aujourd’hui, la Liga n’a plus de match après le 11 janvier, la Serie A après le 24, les coupes d’Europe après le
+  28. Leurs pages restent ouvertes, mais presque vides : il leur faut les journées suivantes dans la liste, l’heure « à confirmer » s’il le faut.

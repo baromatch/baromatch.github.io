@@ -105,6 +105,10 @@ export const anciensDe = (etat) => {
     bars: entrees.filter((p) => p.type === 'bar' && p.memoire).map((p) => ({ ...p.memoire, slug: p.cle })),
     // Les clubs qui ont déjà leur page (clubs.mjs) : elle reste, même quand le club n’est plus dans les données.
     clubs: entrees.filter((p) => p.type === 'club' && p.memoire).map((p) => ({ ...p.memoire, cle: p.cle })),
+    // La date du dernier match connu de chaque compétition, et les pages ouvertes à Google au passage précédent : un creux dans le programme ne
+    // les ferme pas (suivre.mjs, dansLIndex).
+    competitions: Object.fromEntries(entrees.filter((p) => p.type === 'competition' && p.memoire).map((p) => [p.cle, Date.parse(p.memoire.dernierMatch)])),
+    ouvertes: new Set(Object.entries(etat.pages ?? {}).filter(([, p]) => p.indexable).map(([chemin]) => chemin)),
     // Les adresses de page déjà données à un bar (les anciens états ne les avaient que par leurs pages).
     adresses: {
       ...Object.fromEntries(entrees.filter((p) => p.type === 'bar' && p.memoire?.id).map((p) => [p.cle, p.memoire.id])),

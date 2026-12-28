@@ -6,7 +6,7 @@
 // publiés qui en diffusent un (le nom vers sa page, sa prochaine soirée), et ce que le
 // site sait faire pour ce club (son agenda, la page de sa ville, le guide). Aucune chaîne : les données n’en donnent
 // pas, la page le dit. Aucune offre de bar, aucun score.
-// L’index : une page avec au moins 2 matchs à venir au programme (ni reportés ni annulés, MATCHS_POUR_L_INDEX) est
+// L’index : une page avec au moins 2 matchs à venir au programme (ni reportés ni annulés, dansLIndex) est
 // indexable, même sans vrai bar, pour une compétition et pour un club de la liste, comme l’affiche de la semaine : elle
 // répond à une vraie question (quand joue ce club, à quelle heure, et où le voir) avec des données vraies, et elle le
 // dit quand aucun bar ne diffuse encore ses matchs. Un autre club reste hors de l’index (clubs.mjs).
@@ -14,7 +14,8 @@
 // avec un bar de Paris, « … dans un bar » avec des bars d’ailleurs seulement) ; sans bar, « quand » (« Matchs du PSG :
 // quand les regarder »). Les liens vers elle suivent la même règle (« Les matchs du PSG et où les voir », ou « Les
 // matchs du PSG »). Rien à changer à la main : le passage qui publie un bar pour un de ses matchs lui rend son « où ».
-// En dessous de 2 matchs, la page reste à son adresse (aucun lien ne meurt), en noindex, et le dit.
+// En dessous de 2 matchs, la page reste à son adresse (aucun lien ne meurt), en noindex, et le dit. Une page déjà ouverte à Google ne se ferme pas
+// pour un creux du programme (dansLIndex).
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { DESCRIPTION_MAX, DESCRIPTION_MIN, TITRE_MAX } from './bornes.mjs';
@@ -23,7 +24,7 @@ import { DOSSIER_GENERATEUR } from './contenu.mjs';
 import { morceauxDUneCompetition, nAQueLesFrancais } from './competition.mjs';
 import { afficheDuMatch } from './deux-encres.mjs';
 import { cartonDeLaCompetition, etalDeLaCompetition, lumiereDuClub, lumiereDuMatch, pileDuClub } from './disque.mjs';
-import { DUREE_MATCH_MS } from './donnees.mjs';
+import { DUREE_MATCH_MS, JOUR_MS } from './donnees.mjs';
 import { tableauPossible } from './tableau.mjs';
 import { appelSurPlace, fil, FOND_DES_PAGES, ligneDeListe, page, quand, statutDuMatch } from './gabarits.mjs';
 import { insigne, TAILLES } from './insigne.mjs';
@@ -43,8 +44,14 @@ export const cheminDuClub = (cle) => `/matchs/club/${cle}/`;
 export const cheminDeLaCompetition = (cle) => `/matchs/competition/${cle}/`;
 // Le guide écrit à la main : comment trouver un bar qui diffuse le match.
 export const CHEMIN_DU_GUIDE = '/trouver-un-bar-qui-diffuse-le-match.html';
-// En dessous, une page mince : noindex.
-export const MATCHS_POUR_L_INDEX = 2;
+// En dessous, une page mince : noindex, tant qu’elle n’a pas été ouverte à Google.
+const MATCHS_POUR_L_INDEX = 2;
+// Ouverte, elle ne se ferme pas pour un creux (la trêve, une journée que la liste n’a pas encore) : une page fermée quelques jours sort de Google,
+// et n’y revient que des semaines après. Elle reste ouverte avec un seul match à venir, et CREUX_MS après son dernier match, et elle dit que les
+// prochains ne sont pas encore annoncés. dejaOuverte : au passage précédent (etat.mjs, anciensDe).
+const CREUX_MS = 45 * JOUR_MS;
+export const dansLIndex = ({ joues, dejaOuverte = false, dernierMatch, maintenant }) => joues.length >= MATCHS_POUR_L_INDEX
+  || (dejaOuverte && (joues.length > 0 || dernierMatch + CREUX_MS > maintenant));
 // Les feuilles de style d’un club et d’une compétition, après carton.css : ce qu’ils ont en commun, puis ce que chacun a en propre.
 const FEUILLES_D_UN_CLUB = [FEUILLE_COMMUNE, '/club.css'];
 // Sans aucun match à venir, une compétition montre celui qui se joue, ou son grand sous-bock (disque.mjs, cartonDeLaCompetition), avec les mots
@@ -289,7 +296,7 @@ ${soirees.map((s) => carte(s, de)).join('\n')}
     const joues = matchs.filter((m) => !m.statut);
     const soirees = barsDe(matchs);
     // Seul un club de la liste entre dans l’index (clubs.mjs) : avec ses matchs, même sans bar.
-    const indexable = club.suivi && joues.length >= MATCHS_POUR_L_INDEX;
+    const indexable = club.suivi && dansLIndex({ joues, dejaOuverte: anciens.ouvertes?.has(chemin), dernierMatch: club.dernierMatch, maintenant });
     // « à Paris » seulement avec un vrai bar de Paris ; des bars d’ailleurs seulement : « dans un bar ».
     const aParis = soirees.some((s) => s.bar.ville.cle === 'paris');
     // Le titre dit ce qu’on cherche et ce que la page donne : « Où regarder les matchs du PSG dans un bar à Paris » avec un vrai
@@ -381,7 +388,8 @@ ${feuille({
     const matchs = morceaux.dansLOrdre(matchsDeLaCompetition(nom, aVenir));
     const [commences, suivants] = [matchs.filter(commence), matchs.filter((m) => !commence(m))];
     const joues = matchs.filter((m) => !m.statut);
-    const indexable = joues.length >= MATCHS_POUR_L_INDEX;
+    const dernierMatch = Math.max(anciens.competitions?.[competition.cle] || 0, ...tous.filter((m) => !m.statut).map((m) => m.debut));
+    const indexable = dansLIndex({ joues, dejaOuverte: anciens.ouvertes?.has(chemin), dernierMatch, maintenant });
     const soirees = barsDe(matchs);
     const partielle = !CHAMPIONNATS.has(nom) && !competition.enFrance && nAQueLesFrancais(tous, ligue1);
     const dit = competition.dit ?? nom;
@@ -431,7 +439,7 @@ ${etatDeLAppli}`;
     ajouter({
       type: 'competition', cle: competition.cle, date: null, chemin, indexable, titre: titrePage, description: desc, barsNommes: soirees.map((s) => s.bar.id),
       apercu: { sorte: 'competition', nom, matchs: joues, maintenant },
-      piece: 'competition', feuilles: feuillesDUneCompetition(enMots),
+      memoire: dernierMatch ? { dernierMatch: new Date(dernierMatch).toISOString() } : null, piece: 'competition', feuilles: feuillesDUneCompetition(enMots),
       jsonld: [
         pageWeb({ type: 'CollectionPage', chemin, titre: titrePage, description: desc }),
         filDAriane(etapes),

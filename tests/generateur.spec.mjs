@@ -17,7 +17,7 @@ import { arrondissementDe, clubDe, indexerLesClubs, lireLAdresse, nomInterdit, o
 import { motDAlcool } from '../generateur/alcool.mjs';
 import { heureDeParis, isoDeParis, jourDeParis, quandEnLettres } from '../generateur/heure.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
-import { unSuiviJoue } from '../generateur/suivre.mjs';
+import { cheminDeLaCompetition, TEXTES_SUIVRE, unSuiviJoue } from '../generateur/suivre.mjs';
 import { fabriquerLesPages, SEUILS } from '../generateur/pages.mjs';
 import { blocsDe, chargerLeVocabulaire, validerLaPage, validerUnBloc } from '../generateur/validateur.mjs';
 import { controlerLaPage, texteVisible } from '../generateur/controle.mjs';
@@ -1893,8 +1893,10 @@ test.describe('d’un passage à l’autre', () => {
     const outils = ['/agenda/', '/ce-soir/', '/matchs/', '/matchs/affiche/', ...PAGES_SUIVIES, ...COMPETITIONS_EN_ANGLAIS].sort();
     expect([...resultat.changees].sort()).toEqual(outils.map((c) => `https://baromatch.fr${c}`).sort());
     expect(Object.entries(etatDe(sortie).pages).filter(([, p]) => p.indexable).map(([chemin]) => chemin).sort()).toEqual(outils);
-    // La mise à jour automatique écrit déjà ces pages dans le sitemap.xml enregistré : on les retire des deux côtés.
-    const sansLesOutils = (xml) => xml.replace(/\r\n/g, '\n').split('\n').filter((l) => !outils.some((c) => l.includes(`<loc>https://baromatch.fr${c}</loc>`))).join('\n');
+    // La mise à jour automatique écrit déjà ces pages dans le sitemap.xml enregistré : on les retire des deux côtés. Elle y met aussi, selon le jour,
+    // chaque compétition suivie qui a des matchs : la Coupe de France n’en a aucun dans cette copie.
+    const duJour = [...outils, ...Object.values(TEXTES_SUIVRE.competitions).map((c) => cheminDeLaCompetition(c.cle))];
+    const sansLesOutils = (xml) => xml.replace(/\r\n/g, '\n').split('\n').filter((l) => !duJour.some((c) => l.includes(`<loc>https://baromatch.fr${c}</loc>`))).join('\n');
     expect(sansLesOutils(plan(sortie))).toBe(sansLesOutils(readFileSync(path.join(racine, 'sitemap.xml'), 'utf8')));
     for (const chemin of outils) expect(plan(sortie)).toContain(`<loc>https://baromatch.fr${chemin}</loc>`);
     expect(existsSync(path.join(sortie, 'bar'))).toBe(false);

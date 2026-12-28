@@ -6,6 +6,7 @@ import { node, num, svgString } from "./svg.mjs";
 import { layoutText } from "./type.mjs";
 import { detailLine } from "./details.mjs";
 import { coordinatesLabel, sourceOf } from "./facts.mjs";
+import { hasTrim } from "./trim.mjs";
 import { FINE, fineCardboard, pixelSnap, roomLight, snappedCap, titleStars } from "./fine.mjs";
 export { BADGE_BOX, COASTER, badgeTier } from "./coaster.mjs";
 export { coordinatesLabel } from "./facts.mjs";
@@ -139,21 +140,21 @@ function lettering(ctx, palette) {
     out.push(node('path', { d: code.d, fill }));
     return out;
 }
-export function stampAngle(index) {
+export function stampAngle(index, from = STAMP_ROWS.from) {
     const perRow = STAMP_ROWS.perArc * 2;
     const row = Math.floor(index / perRow);
     const i = index % perRow;
-    const span = STAMP_ROWS.to - STAMP_ROWS.from;
+    const span = STAMP_ROWS.to - from;
     const step = span / (STAMP_ROWS.perArc - 1);
     const arc = Math.floor(i / STAMP_ROWS.perArc);
     const k = i % STAMP_ROWS.perArc;
-    const angle = arc === 0 ? STAMP_ROWS.from + k * step : 360 - STAMP_ROWS.from - k * step;
+    const angle = arc === 0 ? from + k * step : 360 - from - k * step;
     return { angle, row };
 }
 function stamps(ctx) {
     return stampNodes(ctx.spec, ctx.size, ctx.stamps);
 }
-export function stampNodes(spec, size, nights) {
+export function stampNodes(spec, size, nights, from) {
     const count = Math.min(MAX_STAMPS, Math.max(0, Math.floor(nights)));
     if (!count || badgeTier(size) !== 'large')
         return [];
@@ -161,7 +162,7 @@ export function stampNodes(spec, size, nights) {
     const ink = spec.neutral ? COASTER.paper : COASTER.ink;
     const out = [];
     for (let i = 0; i < count; i += 1) {
-        const { angle, row } = stampAngle(i);
+        const { angle, row } = stampAngle(i, from);
         const radius = row === 0 ? 92.6 : 86.4;
         const r = atLeastPx(row === 0 ? 2.5 : 2.1, size, 1.6);
         const a = (angle * Math.PI) / 180;
@@ -201,7 +202,7 @@ function face(ctx) {
         keyline: palette.keyline ? { colour: palette.keyline, width: atLeastPx(1.2, size, 1) } : undefined,
         inDisc: true,
         snap: fine && tier !== 'large' ? BADGE_BOX / size : undefined,
-        trim: !spec.noTrim,
+        trim: hasTrim(spec),
     });
     out.push(clip ? node('g', { clipPath: `url(#${fieldClip})` }, shapes) : node('g', undefined, shapes));
     if (fine && tier === 'large') {

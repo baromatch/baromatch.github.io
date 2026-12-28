@@ -757,6 +757,11 @@ const agrandir = (page, pourcent) => page.route('**/styles.css', async (route) =
   await route.fulfill({ response: reponse, body: `${await reponse.text()}\nhtml { font-size: ${pourcent}%; }` });
 });
 
+/** Ce qu’on lit ou touche et qui sort de l’écran : la page rogne ce qui dépasse, sa largeur seule ne le dirait pas. */
+const horsDeLEcran = (page) => page.evaluate(() => [...document.querySelectorAll('#invite :is(h1, h2, p, li, a, button, input, label, summary, legend, b)')]
+  .filter((n) => n.offsetParent && !n.closest('.rond-i--ami, .visuellement-cache') && n.getBoundingClientRect().width > 1)
+  .filter((n) => { const { left, right } = n.getBoundingClientRect(); return left < -1 || right > innerWidth + 1; }).map((n) => n.textContent.trim().slice(0, 40)));
+
 const ECRANS = {
   invitation: [null, aParis('17:30')], gardee: [CHEZ_UN_AMI, aParis('17:30')], porte: [CHEZ_UN_AMI, aParis('20:20')], entree: [ENTRE, aParis('20:15')], souvenir: [LENDEMAIN, aParis('11:00', 14)],
   rendue: [RENDUE, aParis('21:40')], annulee: [ANNULEE, aParis('19:05')],
@@ -773,6 +778,7 @@ for (const [nom, [sienne, quand]] of Object.entries(ECRANS)) {
       await expect(titre(page)).toBeVisible();
       await page.waitForLoadState('networkidle');
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 'la page déborde').toBeLessThanOrEqual(0);
+      expect(await horsDeLEcran(page), 'coupé au bord de l’écran').toEqual([]);
       // Le code se lit en entier, quelle que soit la taille du texte : rien ne passe devant ses chiffres.
       const chiffres = page.locator('.languette b');
       if (await chiffres.count()) {
@@ -793,6 +799,30 @@ for (const [nom, [sienne, quand]] of Object.entries(ECRANS)) {
       if (largeur < 960) for (const [i, bloc] of blocs.entries()) if (i && bloc.quoi !== '.languette') expect(bloc.haut, `${bloc.quoi} passe sous ${blocs[i - 1].quoi}`).toBeGreaterThanOrEqual(blocs[i - 1].bas - 2);
       const petites = await page.locator('#invite :is(a, button, input, label.invite__age)').evaluateAll((tous) => tous.filter((n) => n.offsetParent && !(n.matches('input[type=checkbox]')))
         .map((n) => [n.id || n.textContent, Math.round(n.getBoundingClientRect().height)]).filter(([, h]) => h < 44));
+      expect(petites).toEqual([]);
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(violations.map((v) => `${v.id} : ${v.nodes.map((n) => n.target).join(' ; ')}`)).toEqual([]);
+    });
+  }
+}
+
+const QUESTIONS = { retard: [CHEZ_UN_AMI, aParis('20:20'), '#invite-retard'], rendre: [CHEZ_UN_AMI, aParis('17:30'), '#invite-rendre'], effacer: [CHEZ_UN_AMI, aParis('17:30'), '#invite-effacer'], 'garder le sous-bock': [LENDEMAIN, aParis('11:00', 14), '#invite-garder-sous-bock'] };
+for (const [nom, [sienne, quand, bouton]] of Object.entries(QUESTIONS)) {
+  for (const { largeur, texte, langue } of [{ largeur: 320, texte: 100, langue: 'en' }, { largeur: 320, texte: 200, langue: 'fr' }]) {
+    test(`la question « ${nom} », à ${largeur} px, texte à ${texte} %, en ${langue} : entière, sans violation axe, cibles d’au moins 44 px`, async ({ page }) => {
+      await page.setViewportSize({ width: largeur, height: 640 });
+      const s = await jouerLeServeur(page, { page: sienne() });
+      s.page.now = new Date(quand).toISOString();
+      await retenir(page, suivi(sienne(), { langue }));
+      await aLHeure(page, quand);
+      if (texte !== 100) await agrandir(page, texte);
+      await page.goto(LIEN);
+      await page.locator(bouton).click();
+      await expect(page.locator('.invite__question')).toBeVisible();
+      expect(await horsDeLEcran(page), 'coupé au bord de l’écran').toEqual([]);
+      // Les trois minutes tiennent sur une ligne ; au texte agrandi, elles passent dessous plutôt que de sortir.
+      if (nom === 'retard') expect(new Set(await page.locator('.invite__minutes button').evaluateAll((tous) => tous.map((n) => Math.round(n.getBoundingClientRect().top)))).size === 1).toBe(texte === 100);
+      const petites = await page.locator('.invite__question :is(button, input)').evaluateAll((tous) => tous.map((n) => [n.textContent, Math.round(n.getBoundingClientRect().height)]).filter(([, h]) => h < 44));
       expect(petites).toEqual([]);
       const { violations } = await new AxeBuilder({ page }).analyze();
       expect(violations.map((v) => `${v.id} : ${v.nodes.map((n) => n.target).join(' ; ')}`)).toEqual([]);

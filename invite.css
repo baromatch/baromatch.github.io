@@ -182,8 +182,9 @@
 .invite__question label { font-weight: 650; }
 .invite__champ { width: 100%; max-width: 22rem; min-height: 54px; padding: 10px 16px; border: 1.5px solid rgba(255, 255, 255, 0.5); border-radius: 14px; background: rgba(255, 255, 255, 0.08); color: #fff; font: 600 1.125rem/1.3 "Bricolage Grotesque", "Bricolage repli", "Bricolage repli Roboto", sans-serif; text-align: center; }
 .invite__champ--code { font-size: 1.75rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 0.12em; }
-.invite__minutes { display: flex; gap: 10px; width: 100%; max-width: 22rem; }
-.invite__minutes > * { flex: 1; padding-inline: 8px; white-space: nowrap; }
+/* Au texte agrandi, le troisième passe à la ligne : aucun ne sort de l’écran. */
+.invite__minutes { display: flex; flex-wrap: wrap; gap: 10px; width: 100%; max-width: 22rem; }
+.invite__minutes > * { flex: 1 1 0; min-width: max-content; padding-inline: 8px; white-space: nowrap; }
 .invite__combien { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0; padding: 0; border: 0; }
 .invite__combien legend { width: 100%; padding: 0 0 6px; font-weight: 700; text-align: center; }
 .invite__combien label { position: relative; min-width: 54px; min-height: 54px; }

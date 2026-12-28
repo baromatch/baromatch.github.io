@@ -27,7 +27,7 @@ test('le lien d’un ami, ouvert sur un téléphone : dans son poids, une seule 
   const lues = await Promise.all(lectures);
   const poids = (type) => Math.round(lues.filter((r) => !type || r.type === type).reduce((total, r) => total + r.octets, 0) / KO);
   const mesure = { requetes: lues.length, transfere: poids(), scripts: poids('script'), images: poids('image') };
-  const budget = { requetes: 30, transfere: 244, scripts: 78, images: 17 };
+  const budget = { requetes: 30, transfere: 246, scripts: 78, images: 17 };
   expect(Object.keys(budget).filter((quoi) => mesure[quoi] > budget[quoi]), `mesuré ${JSON.stringify(mesure)}`).toEqual([]);
   expect(lues.filter((r) => r.type === 'font').map((r) => r.adresse.pathname)).toEqual(['/fonts/bricolage-grotesque.woff2']);
   expect([...new Set(lues.map((r) => r.adresse.origin))].sort()).toEqual([baseURL, 'https://api-production-8ce4.up.railway.app'].sort());

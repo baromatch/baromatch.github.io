@@ -20,6 +20,8 @@
 .horaires tbody + tbody > tr:first-child > * { padding-top: 5px; border-top: 1px solid rgba(255, 255, 255, 0.2); }
 .horaires tbody:has(+ tbody) > tr:last-child > td { padding-bottom: 5px; }
 .programme sup { font-size: 0.62em; line-height: 0; }
+/* L’objet vient après les mots dans la page, et reste derrière eux. */
+.scene--en-mots .scene__mots { z-index: 1; }
 @media (max-width: 899.98px) {
   .horaires__dates { font-stretch: 85%; }
   .scene--en-mots .scene__fixe { grid-template-rows: auto auto minmax(min-content, 1fr); }

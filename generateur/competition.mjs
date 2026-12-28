@@ -138,6 +138,10 @@ ${apres(message)}
 </div>`;
   };
 
+  // La réponse juste après le titre, l’objet ensuite : ce que lisent un moteur, un lecteur d’écran et la touche Tabulation suit ce que voit un
+  // téléphone (l’objet est sous les mots) ; à l’ordinateur, il reste à leur droite (competition.css, suivre.css).
+  const enSceneAvecLesMots = (mots, objet) => `${mots}\n${objet}`;
+
   // Le titre de la scène : ce qu’on a tapé, quand c’est vrai. cle : « weekEnd », « semaine », « reprise », « prochains ». « Premier League / ce
   // week-end » ; ou, sans ces mots-là dans la langue, « La reprise / de la Bundesliga ». nom : « Bundesliga » ; de : « de la Bundesliga ».
   const lignesDuTitre = (cle, { nom, de }) => (tj.moment[cle] ? [[nom, 'nom'], [tj.moment[cle], 'nom']] : [[tj.devant[cle]], ...lignesDuNom(cle === 'reprise' ? de : `de ${nom}`, { seule: 9 })]);
@@ -240,5 +244,5 @@ ${clubs.map(({ cle, nom, adresse, dessin }) => `<li><a href="${adresse}">${insig
     });
   };
 
-  return { commence, dansLOrdre, misAJour, enLignes, enAffiches, leMur, leProgramme, lignesDuTitre, estEntiere, valeursDe, titres, descriptions, enCompte, leCalendrier, ouLesRegarder, lesClubs };
+  return { commence, dansLOrdre, misAJour, enLignes, enAffiches, leMur, leProgramme, enSceneAvecLesMots, lignesDuTitre, estEntiere, valeursDe, titres, descriptions, enCompte, leCalendrier, ouLesRegarder, lesClubs };
 };

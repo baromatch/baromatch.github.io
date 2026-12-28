@@ -469,14 +469,15 @@ ${tp.conseils.map((conseil) => { const [, phrase, reste] = /^(.+?\.) (.+)$/.exec
 </div>` : `<p class="scene__fait">${e(tg.sansMatch)}</p>`,
       phrase: promesseDeLAppli, bouton: ouverte ? '' : t.match.prevenir, cible: '#attente', apres: `<p class="scene__etat">${etatDeLAppli}</p>`,
     });
+    const lObjet = enScene ? etalDeLaCompetition(joues, enScene, {
+      titre: tg.titreClubs, langue: 'en', adresse: (club) => (leSien(club) ? cheminEnAnglais(leSien(club).slug) : null), dit: (club) => (leSien(club) ? remplir(t.guide.sonProchain, { club: club.court }) : club.court),
+      reste: tableauPossible(enScene, { maintenant }) ? resteSurCarton(enScene, { classe: 'etal__reste', langue: 'en' }) : '',
+    }) : cartonDeLaCompetition(nom, { maintenant, langue: 'en' });
+    const question = questionDuSoir({ matchs: tousLesSiens, prochain, maintenant, sujet: { competition: nom }, t: tc, langue: 'en' });
     const laScene = scene({
       classe: `competition${journee.length ? ' scene--en-mots' : ''}`, lum: enScene ? lumiereDuMatch(enScene) : '',
       dedans: `${titreJustifie(bars.length ? tg.affiche : journee.length ? morceaux.lignesDuTitre(quoi, { nom }) : tg.afficheSansBar)}
-${enScene ? etalDeLaCompetition(joues, enScene, {
-    titre: tg.titreClubs, langue: 'en', adresse: (club) => (leSien(club) ? cheminEnAnglais(leSien(club).slug) : null), dit: (club) => (leSien(club) ? remplir(t.guide.sonProchain, { club: club.court }) : club.court),
-    reste: tableauPossible(enScene, { maintenant }) ? resteSurCarton(enScene, { classe: 'etal__reste', langue: 'en' }) : '',
-  }) : cartonDeLaCompetition(nom, { maintenant, langue: 'en' })}
-${journee.length ? morceaux.leProgramme({ journee, avant, devant, reprise: quoi === 'reprise', prochain, nom, tous, apres: sousLeProgramme, question: questionDuSoir({ matchs: tousLesSiens, prochain, maintenant, sujet: { competition: nom }, t: tc, langue: 'en' }) }) : sansJournee()}`,
+${journee.length ? morceaux.enSceneAvecLesMots(morceaux.leProgramme({ journee, avant, devant, reprise: quoi === 'reprise', prochain, nom, tous, apres: sousLeProgramme, question }), lObjet) : `${lObjet}\n${sansJournee()}`}`,
     });
 
     const lesCommences = commences.length ? chapitre({ id: 'titre-commence', titre: tc.dejaCommence, classe: 'chap--ouvre', corps: morceaux.enAffiches(commences) }) : '';

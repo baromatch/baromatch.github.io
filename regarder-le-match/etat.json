@@ -256,7 +256,7 @@
   "/en/champions-league/": {
    "type": "guide-en",
    "cle": "champions-league",
-   "empreinte": "QVEK_1OILNWfqxl40aLzhw",
+   "empreinte": "8J7UVSmeIV3gg-TBTgf34A",
    "change": "2026-12-28",
    "indexable": true,
    "bars": []
@@ -1146,7 +1146,7 @@
   "/en/premier-league/": {
    "type": "guide-en",
    "cle": "premier-league",
-   "empreinte": "dL44sdwUzGjm9wIs2b4tZA",
+   "empreinte": "gV9ejlUghUDuHUfIqf8_5w",
    "change": "2026-12-28",
    "indexable": true,
    "bars": []
@@ -5705,7 +5705,7 @@
   "/matchs/competition/bundesliga/": {
    "type": "competition",
    "cle": "bundesliga",
-   "empreinte": "32r4BrrAT2VJfjOi3NOxWg",
+   "empreinte": "s3vIASTmIoNcXvS0gRKWWQ",
    "change": "2026-12-28",
    "indexable": true,
    "bars": []
@@ -5720,7 +5720,7 @@
   "/matchs/competition/liga/": {
    "type": "competition",
    "cle": "liga",
-   "empreinte": "c-WhZ1mKJXyB7Pn0byBCZg",
+   "empreinte": "ljGI8I_VCHi6bnQTGoOl4Q",
    "change": "2026-12-28",
    "indexable": true,
    "bars": []
@@ -5735,7 +5735,7 @@
   "/matchs/competition/ligue-1/": {
    "type": "competition",
    "cle": "ligue-1",
-   "empreinte": "YRiffsE22iaGUybukzRSPA",
+   "empreinte": "JMnHnOTrhWeh76yxPAGA7g",
    "change": "2026-12-28",
    "indexable": true,
    "bars": []
@@ -5758,7 +5758,7 @@
   "/matchs/competition/ligue-des-champions/": {
    "type": "competition",
    "cle": "ligue-des-champions",
-   "empreinte": "pnsIZ-husEmvG6od9I9O-g",
+   "empreinte": "FEXXzlEqPQm3qyoHtWCMzw",
    "change": "2026-12-28",
    "indexable": true,
    "bars": []
@@ -5773,7 +5773,7 @@
   "/matchs/competition/ligue-europa/": {
    "type": "competition",
    "cle": "ligue-europa",
-   "empreinte": "wxgpp5cOitYVsvWKGB0kNA",
+   "empreinte": "txugSjUlf9viHSkmGmC-PA",
    "change": "2026-12-28",
    "indexable": true,
    "bars": []
@@ -5788,7 +5788,7 @@
   "/matchs/competition/premier-league/": {
    "type": "competition",
    "cle": "premier-league",
-   "empreinte": "60KNn7HHupSAmm3nF_rZlw",
+   "empreinte": "4Fi0Vs4hcwoncmzZVJ8SzQ",
    "change": "2026-12-28",
    "indexable": true,
    "bars": []
@@ -5803,7 +5803,7 @@
   "/matchs/competition/serie-a/": {
    "type": "competition",
    "cle": "serie-a",
-   "empreinte": "sv8HXTLMFODQ7UjZAn5J5w",
+   "empreinte": "kRVJRj9hbbyr4DzEFRXyiw",
    "change": "2026-12-28",
    "indexable": true,
    "bars": []

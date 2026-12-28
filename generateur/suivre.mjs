@@ -435,6 +435,7 @@ ${etatDeLAppli}`;
     const bars = sectionBars(soirees, `de ${competition.nom}`);
     const lesJoursSuivants = morceaux.leCalendrier(ensuite, { nom, tous: donnees.matchs });
     const sectionClubs = morceaux.lesClubs(lesClubs.map((c) => ({ cle: c.cle, nom: c.nom, adresse: cheminDuClub(c.cle), dessin: dansLesMatchs.get(c.cle) })), joues, { titre: remplir(t.titreClubs, { nom: competition.nom }) });
+    const lObjet = enScene ? etalDeLaCompetition(joues, enScene, { titre: remplir(t.titreClubs, { nom: competition.nom }), adresse: (c) => (clubsAvecPage.has(c.cle) ? cheminDuClub(c.cle) : null), reste: leReste(enScene, 'etal__reste') }) : cartonDeLaCompetition(nom, { maintenant });
     ajouter({
       type: 'competition', cle: competition.cle, date: null, chemin, indexable, titre: titrePage, description: desc, barsNommes: soirees.map((s) => s.bar.id),
       apercu: { sorte: 'competition', nom, matchs: joues, maintenant },
@@ -447,8 +448,7 @@ ${etatDeLAppli}`;
       ],
       corps: `${scene({
         classe: `competition${journee.length ? ' scene--en-mots' : ''}`, lum: enScene ? lumiereDuMatch(enScene) : '', dedans: `${titreJustifie(affiche)}
-${enScene ? etalDeLaCompetition(joues, enScene, { titre: remplir(t.titreClubs, { nom: competition.nom }), adresse: (c) => (clubsAvecPage.has(c.cle) ? cheminDuClub(c.cle) : null), reste: leReste(enScene, 'etal__reste') }) : cartonDeLaCompetition(nom, { maintenant })}
-${journee.length ? morceaux.leProgramme({ journee, avant, devant, reprise: cle === 'reprise', prochain, question, nom, tous: donnees.matchs, apres: sousLeProgramme }) : lesMots(enScene, '', chemin, { surLaTable: true, question })}`,
+${journee.length ? morceaux.enSceneAvecLesMots(morceaux.leProgramme({ journee, avant, devant, reprise: cle === 'reprise', prochain, question, nom, tous: donnees.matchs, apres: sousLeProgramme }), lObjet) : `${lObjet}\n${lesMots(enScene, '', chemin, { surLaTable: true, question })}`}`,
       })}
 ${feuille({
         fil: fil(etapes),

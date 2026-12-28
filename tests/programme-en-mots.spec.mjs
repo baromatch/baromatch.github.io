@@ -13,6 +13,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { chargerLeContenu } from '../generateur/contenu.mjs';
 import { texteVisible } from '../generateur/controle.mjs';
+import { empreinteDeLaPage } from '../generateur/etat.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
 import { racine } from './outils/environnement.mjs';
 import { demarrerServeur } from './outils/serveur.mjs';
@@ -41,9 +42,10 @@ const programme = (p) => p.contenu.match(/<div class="programme">[\s\S]*?<\/div>
 // Chaque ligne du programme, à l’heure de Paris : « 2027-01-01T21:00 Leeds Everton ».
 const lignes = (p) => [...programme(p).matchAll(/<time datetime="(\d{4}-\d\d-\d\dT\d\d:\d\d)[^"]*">[\s\S]*?<\/time><\/td><td>([^<]*)<\/td>/g)].map(([, quand, match]) => `${quand} ${match.replace(/ (?:–|v) /, ' ')}`);
 
+// À la même minute, les clubs les plus suivis d’abord.
 const LE_WEEK_END = [
-  '2027-01-01T21:00 Leeds Everton', '2027-01-02T13:30 Brighton Man United', '2027-01-02T16:00 Arsenal Ipswich', '2027-01-02T16:00 Brentford Crystal Palace',
-  '2027-01-02T16:00 Liverpool Coventry', '2027-01-02T16:00 Nottingham Forest Fulham', '2027-01-02T16:00 Sunderland Hull City', '2027-01-02T18:30 Bournemouth Aston Villa',
+  '2027-01-01T21:00 Leeds Everton', '2027-01-02T13:30 Brighton Man United', '2027-01-02T16:00 Liverpool Coventry', '2027-01-02T16:00 Arsenal Ipswich',
+  '2027-01-02T16:00 Brentford Crystal Palace', '2027-01-02T16:00 Nottingham Forest Fulham', '2027-01-02T16:00 Sunderland Hull City', '2027-01-02T18:30 Bournemouth Aston Villa',
   '2027-01-03T15:00 Chelsea Newcastle', '2027-01-03T17:30 Man City Tottenham',
 ];
 
@@ -53,7 +55,7 @@ test.describe('un lundi, « ce week-end »', () => {
     expect([p.titre, h1De(p), p.indexable]).toEqual(['Matchs de Premier League ce week-end : programme et horaires', 'Premier League ce week-end', true]);
     expect(p.description).toBe('Du vendredi 1er au dimanche 3 janvier : les 10 matchs de Premier League, à l’heure de Paris. Premier coup d’envoi : Leeds – Everton, vendredi à 21:00.');
     expect(lignes(p)).toEqual(LE_WEEK_END);
-    expect(lu(programme(p))).toMatch(/^Du vendredi 1 er au dimanche 3 janvier 10 matchs, à l’heure de Paris .* Un match de Premier League ce soir \? Rien au programme\. Le prochain : mardi à 20:30, Hull City – Leeds\.$/);
+    expect(lu(programme(p))).toMatch(/^Du vendredi 1 er au dimanche 3 janvier 10 matchs, à l’heure de Paris .* Un match de Premier League ce soir \? Rien au programme\. Le prochain : mardi à 20:30, Tottenham – Brighton\.$/);
     // Ce qui n’est vrai que ces jours-ci reste hors de l’extrait d’un moteur ; les dates et les heures y sont.
     const extrait = lu(programme(p).replace(/<span data-nosnippet>[\s\S]*?<\/span>|<span[^>]* data-nosnippet>[^<]*<\/span>/g, ''));
     expect(extrait).toContain('Du vendredi 1 er au dimanche 3 janvier 10 matchs');
@@ -70,7 +72,7 @@ test.describe('un lundi, « ce week-end »', () => {
     expect([en.titre, h1De(en), en.indexable]).toEqual(['Premier League matches this weekend: kick-off times in Paris', 'Premier League this weekend', true]);
     expect(en.description).toBe('From Friday 1 to Sunday 3 January: all 10 Premier League fixtures, in Paris time (UK + 1 hour). First kick-off: Leeds v Everton, Friday at 9:00 pm.');
     expect(lignes(en)).toEqual(lignes(fr));
-    expect(lu(programme(en))).toMatch(/^From Friday 1 to Sunday 3 January 10 matches, in Paris time .* Any Premier League match tonight\? Nothing on\. Next up: Tuesday at 8:30 pm, Hull City v Leeds\.$/);
+    expect(lu(programme(en))).toMatch(/^From Friday 1 to Sunday 3 January 10 matches, in Paris time .* Any Premier League match tonight\? Nothing on\. Next up: Tuesday at 8:30 pm, Tottenham v Brighton\.$/);
     // Chacune annonce l’autre aux moteurs, et mène à elle.
     for (const p of [fr, en]) {
       expect([...p.contenu.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="https:\/\/baromatch\.fr([^"]+)">/g)].map((m) => [m[1], m[2]]), p.chemin).toEqual([['fr', FR], ['en', EN], ['x-default', FR]]);
@@ -135,9 +137,31 @@ test.describe('« Où les regarder à Paris ? »', () => {
 test.describe('d’autres jours', () => {
   test('un soir de match : la réponse et les matchs du soir devant, puis le week-end', async () => {
     const mardi = await pageDu('2026-12-29 18:00', FR);
-    expect(lignes(mardi).slice(0, 4)).toEqual(['2026-12-29T20:30 Hull City Leeds', '2026-12-29T20:30 Tottenham Brighton', '2026-12-29T21:15 Everton Man City', LE_WEEK_END[0]]);
+    expect(lignes(mardi).slice(0, 4)).toEqual(['2026-12-29T20:30 Tottenham Brighton', '2026-12-29T20:30 Hull City Leeds', '2026-12-29T21:15 Everton Man City', LE_WEEK_END[0]]);
     expect(lu(programme(mardi))).toMatch(/^Un match de Premier League ce soir \? Oui, plusieurs\. /);
     expect(mardi.contenu.indexOf('id="titre-avant"')).toBeLessThan(mardi.contenu.indexOf('id="titre-matchs"'));
+  });
+
+  test('la trêve : le championnat dit quand il reprend, et qu’il ne joue pas ce week-end', async () => {
+    const p = await pageDu(LUNDI, '/matchs/competition/bundesliga/');
+    expect([p.titre, h1De(p)]).toEqual(['Reprise de la Bundesliga : dates, programme et horaires', 'La reprise de la Bundesliga']);
+    expect(lu(programme(p))).toMatch(/^Rien ce week-end : c’est la trêve\. Du vendredi 8 au dimanche 10 janvier 9 matchs, à l’heure de Paris .* Un match de Bundesliga ce soir \? Pas avant la reprise\.$/);
+  });
+
+  test('une soirée d’Europe : les clubs français d’abord, à la même minute', async () => {
+    const soir = lignes(await pageDu(LUNDI, '/matchs/competition/ligue-des-champions/')).filter((l) => l.startsWith('2027-01-19T21:00'));
+    expect(soir[0]).toBe('2027-01-19T21:00 Lille Slovan Bratislava');
+    expect(soir).toHaveLength(7);
+  });
+
+  test('le jour où la page a été refaite est dit, mais ne fait pas croire à un moteur qu’elle a changé', async () => {
+    // Deux jours de suite sans match, les mêmes matchs à venir : la même empreinte, donc la même date dans le plan du site.
+    const [lundi, mardi] = [await pageDu('2027-01-11 10:00', '/matchs/competition/ligue-des-champions/'), await pageDu('2027-01-12 10:00', '/matchs/competition/ligue-des-champions/')];
+    expect([lundi, mardi].map((p) => lu(chapitre(p, 'titre-matchs')).match(/Page mise à jour le [^.]*\./)[0])).toEqual(['Page mise à jour le lundi 11 janvier.', 'Page mise à jour le mardi 12 janvier.']);
+    expect(empreinteDeLaPage(mardi.contenu)).toBe(empreinteDeLaPage(lundi.contenu));
+    expect(mardi.contenu).not.toBe(lundi.contenu);
+    // Un match qui change d’heure, lui, la change.
+    expect(empreinteDeLaPage(lundi.contenu.replace('18:45', '19:00'))).not.toBe(empreinteDeLaPage(lundi.contenu));
   });
 
   test('le dimanche soir, le week-end joué : la suite, et jamais « rien ce week-end » ; le lundi, la semaine, et le week-end sans match', async () => {
@@ -151,7 +175,7 @@ test.describe('d’autres jours', () => {
   test('ce que la page compte s’arrête au dernier jour connu de cette compétition, jamais plus loin', async () => {
     // LaLiga n’a pas annoncé la suite : ses matchs s’arrêtent le 4 janvier dans ces données, ceux de Premier League le 31.
     const laliga = await pageDu(LUNDI, '/matchs/competition/liga/');
-    expect(lu(chapitre(laliga, 'titre-matchs'))).toMatch(/10 matchs d’ici le 4 janvier 2027, à l’heure de Paris\. Page mise à jour le lundi 28 décembre\./);
+    expect(lu(chapitre(laliga, 'titre-matchs'))).toMatch(/10 matchs d’ici le 4 janvier 2027, à l’heure de Paris\. .*Page mise à jour le lundi 28 décembre\./);
     expect(chapitre(laliga, 'titre-jours')).toBe('');
     // Un club dont un match d’Europe se joue plus loin que ce dernier jour : la page dit ce qu’elle a, pas « d’ici le ».
     expect(lu(chapitre(await pageDu(LUNDI, '/matchs/club/real-madrid/'), 'titre-matchs'))).toMatch(/\d+ matchs au programme, à l’heure de Paris\./);

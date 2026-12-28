@@ -200,6 +200,7 @@
       "combien": "{matchs}, in Paris time",
       "rienCeWeekEnd": "Nothing this weekend.",
       "rienCeWeekEndCoupe": "Nothing this weekend: {coupe}.",
+      "rienCeWeekEndTreve": "Nothing this weekend: still on a break.",
       "coupes": ["FA Cup", "Coupe de France", "DFB-Pokal", "Coppa Italia", "Copa del Rey"],
       "autres": "and {n} more",
       "dAbord": ["psg", "liverpool", "arsenal", "man-united", "man-city", "chelsea", "tottenham", "newcastle", "real-madrid", "barca", "bayern", "dortmund", "inter", "milan", "juventus", "atletico"],
@@ -229,13 +230,14 @@
           "{Dates}: {matchs}, day by day, with every kick-off in Paris time, one hour ahead of the UK."
         ]
       },
-      "enCompte": "{matchs} by {jour}, in Paris time. Page updated on {aujourdhui}.",
+      "enCompte": "{matchs} by {jour}, in Paris time.",
+      "misAJour": "Page updated on {jour}.",
       "calendrier": "The schedule to {jour}",
       "pause": "No {competition} on {jours}: it is {coupe} weekend. Back on {retour}.",
       "message": "{competition}, {dates}, Paris time:\n{horaires}\nWhich one are we watching? {adresse}",
       "ou": {
         "titre": "Where can you watch them in Paris?",
-        "intro": "Baromatch never makes up a bar. Until the first ones join, here is how to find yours.",
+        "intro": "Baromatch never makes up a bar. Until the first ones join, search “pub” or “bar sportif” on your map, then call. Here is what to ask.",
         "phrase": "Vous passez {match}, {jour} à {heure}, avec le son ?",
         "demande": "Ask for your match, not “the football”.",
         "demandeSuite": "In French: {phrase} (Are you showing it, with the sound on?) One screen may be on another match.",

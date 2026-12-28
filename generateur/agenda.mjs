@@ -31,7 +31,7 @@ import { heureDeParis, jourDeParis, jourEnLettres } from './heure.mjs';
 import { echapperTexte, ecrireLeFichier, instantUtc, jourIcal, lendemain } from './ical.mjs';
 import { adresseDe, cheminDuMatch, filDAriane, pageWeb } from './jsonld.mjs';
 import { afficheDeLaPage } from './partage.mjs';
-import { chapitre, feuille, motsDeLaScene, scene, sommaire } from './scene.mjs';
+import { chapitre, FEUILLE_COMMUNE, feuille, motsDeLaScene, scene, sommaire } from './scene.mjs';
 import { accorder, echapper as e, enumerer, nettoyer } from './texte.mjs';
 import { titreJustifie } from './titre.mjs';
 
@@ -70,7 +70,7 @@ export const ancreDuClub = (cle) => `club-${cle}`;
 // Toute la Ligue 1 : un agenda de plus, avec chaque match du championnat (agenda/ligue-1.ics). Sa clé, et son ancre sur la page.
 export const TOUTE_LA_LIGUE_1 = 'ligue-1';
 // Les feuilles de style de la page agenda/, après celles d’une page mise en scène.
-const FEUILLES_DE_L_AGENDA = ['/club.css', '/agenda.css'];
+const FEUILLES_DE_L_AGENDA = [FEUILLE_COMMUNE, '/agenda.css'];
 // « webcal://baromatch.fr/agenda/psg.ics » : le lien qui ouvre l’abonnement dans Calendrier (iPhone, Mac).
 export const webcalDe = (cle) => `${adresseDe(cheminDuCalendrier(cle)).replace(/^https:/, 'webcal:')}`;
 

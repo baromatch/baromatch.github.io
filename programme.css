@@ -1,4 +1,6 @@
 /* Le programme : ce que les pages générées posent sur la feuille. Après carton.css, à la place de regarder.css. */
+/* Le grain du papier (img/carton/grain.svg), ici même : une demande de moins sur chaque page générée, dont la politique de sécurité l’admet. */
+:root { --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='g' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.45' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .27 0 0 0 0 .19 0 0 0 0 .08 0 1.4 0 0 -.45'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23g)'/%3E%3C/svg%3E"); }
 .planche { position: absolute; width: 0; height: 0; overflow: hidden; }
 .feuille p { text-wrap: pretty; }
 .feuille a { color: inherit; }

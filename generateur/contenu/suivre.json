@@ -129,6 +129,7 @@
     "combien": "{matchs}, à l’heure de Paris",
     "rienCeWeekEnd": "Rien ce week-end.",
     "rienCeWeekEndCoupe": "Rien ce week-end : {coupe}.",
+    "rienCeWeekEndTreve": "Rien ce week-end : c’est la trêve.",
     "coupes": ["Coupe d’Angleterre", "Coupe de France", "Coupe d’Allemagne", "Coupe d’Italie", "Coupe du Roi"],
     "autres": "et {n} autres",
     "dAbord": ["real-madrid", "barca", "atletico", "liverpool", "arsenal", "man-city", "man-united", "chelsea", "tottenham", "bayern", "dortmund", "juventus", "inter", "milan", "naples", "rome"],
@@ -163,13 +164,14 @@
         "La reprise de {nom}, {dates} : les matchs de la journée, un par un, avec l’heure de chaque coup d’envoi, à Paris."
       ]
     },
-    "enCompte": "{matchs} d’ici le {jour}, à l’heure de Paris. Page mise à jour le {aujourdhui}.",
+    "enCompte": "{matchs} d’ici le {jour}, à l’heure de Paris.",
+    "misAJour": "Page mise à jour le {jour}.",
     "calendrier": "Le calendrier jusqu’au {jour}",
     "pause": "Pas de {competition} les {jours} : c’est le week-end de la {coupe}. Retour le {retour}.",
     "message": "{competition}, {dates}, heure de Paris :\n{horaires}\nOn regarde lequel ? {adresse}",
     "ou": {
       "titre": "Où les regarder à Paris ?",
-      "intro": "Baromatch n’invente aucun bar. En attendant les premiers, voici comment trouver le tien.",
+      "intro": "Baromatch n’invente aucun bar. En attendant les premiers, cherche « pub » ou « bar sportif » sur ta carte, puis appelle. Voici quoi demander.",
       "phrase": "Vous passez {match}, {jour} à {heure}, avec le son ?",
       "demande": "Demande ton match, pas « le foot ».",
       "demandeSuite": "« {phrase} » Un écran ne suffit pas : il montre peut-être un autre match.",

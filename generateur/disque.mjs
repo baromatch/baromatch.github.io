@@ -182,7 +182,7 @@ export const cartonDeLaCompetition = (nom, options) => pileDuClub({ nom }, optio
 // resteSurCarton), sur le coin de l’affiche. Il prend la place de deux disques, pour n’en cacher aucun : ceux des deux clubs que
 // l’affiche nomme déjà (à quatre clubs ou moins, il y a de la place pour tous).
 //
-// Les disques se rangent sur une grille (club.css, .etal) : c colonnes, l’affiche en occupe l au milieu des h derniers rangs, les
+// Les disques se rangent sur une grille (competition.css, .etal) : c colonnes, l’affiche en occupe l au milieu des h derniers rangs, les
 // disques prennent les places de chaque côté, puis les rangs au-dessus ; le rang du fond, s’il n’est pas plein, est centré (depart :
 // sa première demi-colonne). Le tout tient dans la place que la scène lui laisse. Dix-huit clubs, ceux de la Ligue 1 : la couronne est
 // pleine.

@@ -37,7 +37,7 @@ const nomDuMatch = (html) => {
 // Les matchs que la page montre, dans son ordre : une ligne du programme (un club, ce qu’une compétition joue d’ici sa journée, et son
 // calendrier) ou une affiche (la journée qui vient d’une compétition) ; leur nom, l’adresse de leur page, et leur HTML.
 const LISTES = ['titre-matchs', 'titre-avant', 'titre-jours'];
-const lignesDe = (p) => LISTES.toSorted((a, b) => p.contenu.indexOf(`id="${a}"`) - p.contenu.indexOf(`id="${b}"`)).flatMap((id) => [...(chapitre(p, id) ?? '').matchAll(/<li[^>]*>(<(?:a|span) class="(?:rang|affiches__match)[^"]* regarder-matchs__match"(?: href="([^"]+)")?>[\s\S]*?)<\/li>/g)])
+const lignesDe = (p, listes = LISTES) => listes.toSorted((a, b) => p.contenu.indexOf(`id="${a}"`) - p.contenu.indexOf(`id="${b}"`)).flatMap((id) => [...(chapitre(p, id) ?? '').matchAll(/<li[^>]*>(<(?:a|span) class="(?:rang|affiches__match)[^"]* regarder-matchs__match"(?: href="([^"]+)")?>[\s\S]*?)<\/li>/g)])
   .map((m) => ({ nom: nomDuMatch(m[1]), url: m[2] ?? null, html: m[0], affiche: m[1].includes('class="affiches__match') }));
 const robotsDe = (p) => p.contenu.match(/<meta name="robots" content="([^"]*)">/)[1];
 const corps = (p) => texteVisible(`<body>${p.contenu.split('<main')[1].split('</main>')[0]}`);
@@ -94,15 +94,18 @@ test('un club avec des matchs à venir et de vrais bars : indexable, ses matchs 
   expect(psg.contenu).not.toContain('"Event"');
 });
 
-// Les données structurées d’une page de club ou de compétition listent chaque match que la page montre, dans son ordre,
-// avec l’adresse de sa page quand il en a une (21 décembre 2026 : seulement ceux qui avaient leur page).
-test('les données structurées listent chaque match que la page montre, dans son ordre', () => {
+// Les données structurées listent, dans l’ordre de la page et avec l’adresse de chaque page qui existe, chaque match qu’un club montre (21
+// décembre 2026 : seulement ceux qui avaient leur page) ; d’une compétition, la journée que son titre annonce, sous le même nom que dans la
+// page (29 décembre 2026 : la page dit « les 10 matchs », et sa liste en a dix).
+test('les données structurées listent chaque match d’un club, et la journée d’une compétition, dans l’ordre de la page', () => {
   let vus = 0;
   for (const site of [scenario, capture]) {
     for (const p of site.pages.filter((q) => /^\/matchs\/(?:club|competition)\/[^/]+\/$/.test(q.chemin))) {
-      const lignes = lignesDe(p);
-      expect(lignes.length, p.chemin).toBe((LISTES.map((id) => chapitre(p, id) ?? '').join('').match(/<li\b/g) ?? []).length);
-      const listes = blocs(p).filter((n) => n['@type'] === 'ItemList' && n.name.startsWith('Les prochains matchs'));
+      const sections = p.type === 'competition' ? ['titre-matchs'] : LISTES;
+      const lignes = lignesDe(p, sections);
+      expect(lignes.length, p.chemin).toBe((sections.map((id) => chapitre(p, id) ?? '').join('').match(/<li\b/g) ?? []).length);
+      const nom = p.type === 'competition' ? texteVisible(`<body>${chapitre(p, 'titre-matchs')?.match(/<h2[^>]*>([\s\S]*?)<\/h2>/)[1]}`).trim() : 'Les prochains matchs';
+      const listes = blocs(p).filter((n) => n['@type'] === 'ItemList' && n.name !== TEXTES_SUIVRE.titreBars && n.name.startsWith(nom));
       if (!lignes.length) { expect(listes, p.chemin).toEqual([]); continue; }
       expect(listes, p.chemin).toHaveLength(1);
       const [liste] = listes;
@@ -246,7 +249,7 @@ test('aujourd’hui, sans aucun bar publié : les titres des clubs et des compé
   expect(lu(chapitre(pageDe(capture, '/matchs/club/om/'), 'titre-matchs'))).toContain('Olympique de Marseille : 6 matchs d’ici le 8 novembre, à l’heure de Paris.');
   // Une compétition nomme son chapitre comme on le cherche, dit l’année et le jour où la page a été refaite.
   const deLaLigue1 = lu(chapitre(pageDe(capture, '/matchs/competition/ligue-1/'), 'titre-matchs'));
-  expect(deLaLigue1).toMatch(/^Le week-end de Ligue 1, jour par jour \d+ matchs d’ici le 8 novembre 2026, à l’heure de Paris\. Page mise à jour le jeudi 15 octobre\. Chaque club a aussi son agenda/);
+  expect(deLaLigue1).toMatch(/^Le week-end de Ligue 1, jour par jour \d+ matchs d’ici le 8 novembre 2026, à l’heure de Paris\. Chaque club a aussi son agenda .* Page mise à jour le jeudi 15 octobre\./);
   expect(deLaLigue1).not.toContain('championnat de France');
   // Hors de la liste, un club avec un match à venir dit la même chose.
   expect(pageDe(capture, '/matchs/club/arsenal/').titre).toBe('Prochain match d’Arsenal : date, heure et calendrier');

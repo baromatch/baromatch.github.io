@@ -159,9 +159,9 @@ test.describe('sur les pages', () => {
     expect(phraseDe(treve, '/matchs/club/psg/')).toBe('Le PSG joue ce soir ? Rien au programme. Le prochain : Lens – PSG Dimanche 3 janvier à 20:45 À l’extérieur, en Ligue 1');
     expect(phraseDe(soir, '/matchs/club/psg/')).toBe('Le PSG joue ce soir ? Oui : Lens – PSG Dimanche 3 janvier à 20:45 À l’extérieur, en Ligue 1');
     expect(phraseDe(pendant, '/matchs/club/psg/')).toMatch(/^Le PSG joue ce soir \? Oui : Lens – PSG, depuis 20:45\. Le prochain : (?!Lens – PSG).+ janvier à \d\d:\d\d /);
-    // Une compétition : la journée qui vient, puis la question. Un soir de match, la question passe devant, et la journée d’après la suit.
+    // Une compétition : la journée qui vient (un championnat à l’arrêt le dit d’abord), puis la question. Un soir de match, la question passe devant, et la journée d’après la suit.
     const ligue1 = (site) => lu(programmeDe(site, '/matchs/competition/ligue-1/'));
-    expect(ligue1(treve)).toMatch(/^Samedi 2 et dimanche 3 janvier 9 matchs, à l’heure de Paris .*17:00 Brest – OM .*20:45 Lens – PSG Un match de Ligue 1 ce soir \? Pas avant la reprise\.$/);
+    expect(ligue1(treve)).toMatch(/^Rien ce week-end : c’est la trêve\. Samedi 2 et dimanche 3 janvier 9 matchs, à l’heure de Paris .*17:00 Brest – OM .*20:45 Lens – PSG Un match de Ligue 1 ce soir \? Pas avant la reprise\.$/);
     expect(ligue1(soir)).toMatch(/^Un match de Ligue 1 ce soir \? Oui\. .*20:45 Lens – PSG (?:(?!Lens – PSG).)*$/);
     expect(ligue1(pendant)).toMatch(/^Un match de Ligue 1 ce soir \? Oui : Lens – PSG, depuis 20:45\. (?:(?!Lens – PSG).)* 9 matchs, à l’heure de Paris (?:(?!Lens – PSG).)*$/);
     for (const site of [treve, soir, pendant]) {

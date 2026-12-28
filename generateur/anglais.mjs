@@ -40,7 +40,7 @@ import { corpsDuMatch, FEUILLE_DU_MATCH } from './match.mjs';
 import { couper, grouperParLieu, SEUILS } from './pages.mjs';
 import { questionDuSoir } from './question-du-soir.mjs';
 import { chapitre, etatDuMatch as ouEnEst, feuille, lieux, motsDeLaScene, pageDeLaFeuille, rangDuMatch, rangs, resteSurCarton, scene, sommaire, surLesDeuxPages, titreEnLignes } from './scene.mjs';
-import { cheminDeLaCompetition, FEUILLE_DU_CLUB, MATCHS_POUR_L_INDEX } from './suivre.mjs';
+import { cheminDeLaCompetition, feuillesDUneCompetition, MATCHS_POUR_L_INDEX } from './suivre.mjs';
 import { tableauPossible } from './tableau.mjs';
 import { capitale, echapper as e, sansAccents, slug as motsDuNom } from './texte.mjs';
 import { titreJustifie } from './titre.mjs';
@@ -324,11 +324,11 @@ ${apres}`;
 
   // ---------- Les guides : Paris, la Premier League, la Ligue des champions ----------
   // Une liste par jour : le jour, puis ses heures. Les premiers jours sont ouverts, jusqu’à JOURNEE_OUVERTE matchs ; les suivants sont
-  // des plis, chacun avec son nombre de matchs. grand : le chiffre du jour en très grand (club.css, .date) ; sinon, une ligne, et
+  // des plis, chacun avec son nombre de matchs. grand : le chiffre du jour en très grand (competition.css, .date) ; sinon, une ligne, et
   // « Tonight, Tuesday 22 December » pour le jour même.
   const duSoir = (matchs) => matchs.every((m) => heureDuJour(m.debut) >= 17);
   const joursDe = (matchs, { grand = false, sansCompetition = false } = {}) => {
-    // Sans sa compétition, ou quand ses bars ont leur ligne (club.css, .regarder-compte), une ligne se passe de « · ».
+    // Sans sa compétition, ou quand ses bars ont leur ligne (suivre.css, .regarder-compte), une ligne se passe de « · ».
     const suite = (m) => (sansCompetition || (grand && !m.statut) ? etatDuMatch(m).replace(/^ · /, sansCompetition ? '' : ' ') : etatDuMatch(m));
     const ligne = (m) => (enFrancaisSeulement.has(m.slug)
       ? rangDuMatch(m, { avecPage: true, sousUnJour: true, sansCompetition, langue: 'en', suite: `${suite(m)}, ${e(t.guide.pageEnFrancais)}` }).replace(`href="${cheminEnAnglais(m.slug)}"`, `href="${cheminDuMatch(m)}" hreflang="fr"`)
@@ -356,15 +356,15 @@ ${apres}`;
   };
   // avecBars : les vrais bars de Paris qui montrent un match du guide (sa description) ; montres : ceux que la page montre.
   // descriptions : ce que la description peut dire de la journée qui vient, de la plus riche à la plus courte.
-  const ajouterUnGuide = ({ textes: tg, titrePage: nomDeLaPage, descriptions = [], matchs, bars, montres, nom, ...p }) => {
+  const ajouterUnGuide = ({ textes: tg, titrePage: nomDeLaPage, descriptions = [], titreDesMatchs = tg.titreMatchs, matchs, bars, montres, nom, ...p }) => {
     const titrePage = titre(`${nomDeLaPage} — Baromatch`, nomDeLaPage);
     const desc = description(...descriptions, bars.length ? remplir(tg.descriptionAvecBars, { bars: compte(bars.length), verbe: bars.length > 1 ? 'are' : 'is' }) : tg.descriptionSansBar);
     ajouter({
-      type: 'guide-en', ...p, titre: titrePage, description: desc, barsNommes: montres.map((b) => b.id), partage: true,
+      type: 'guide-en', partage: true, ...p, titre: titrePage, description: desc, barsNommes: montres.map((b) => b.id),
       jsonld: [
         pageWeb({ type: 'CollectionPage', chemin: p.chemin, titre: titrePage, description: desc, inLanguage: 'en' }),
         filDAriane([accueil, paris, ...(nom ? [{ nom, chemin: p.chemin }] : [])]),
-        ...(matchs.length ? [listeDesMatchs(tg.titreMatchs, matchs)] : []),
+        ...(matchs.length ? [listeDesMatchs(titreDesMatchs, matchs)] : []),
         ...(montres.length ? [listeDesBars(tg.titreBars, montres)] : []),
       ],
     });
@@ -443,7 +443,7 @@ ${tp.conseils.map((conseil) => { const [, phrase, reste] = /^(.+?\.) (.+)$/.exec
   const ajouterUneCompetition = (cle, { autres = [], intro }) => {
     const { textes: tg, nom, chemin, jumelle } = GUIDES[cle];
     const tousLesSiens = tous.filter((m) => m.sorte === cle);
-    const matchs = deSorte(cle).filter((m) => ouEnEst(m, maintenant) !== 'joue');
+    const matchs = morceaux.dansLOrdre(deSorte(cle).filter((m) => ouEnEst(m, maintenant) !== 'joue'));
     const [commences, suivants] = [matchs.filter(commence), matchs.filter((m) => !commence(m))];
     const joues = matchs.filter((m) => !m.statut);
     const prochain = joues.find((m) => !commence(m)) ?? null;
@@ -480,9 +480,10 @@ ${journee.length ? morceaux.leProgramme({ journee, avant, devant, reprise: quoi 
     });
 
     const lesCommences = commences.length ? chapitre({ id: 'titre-commence', titre: tc.dejaCommence, classe: 'chap--ouvre', corps: morceaux.enAffiches(commences) }) : '';
+    const titreDesMatchs = journee.length ? remplir(tc.journee.titre[moment], { competition: nom }) : tg.titreMatchs;
     const laSienne = !suivants.length && commences.length ? '' : chapitre({
-      id: 'titre-matchs', titre: journee.length ? remplir(tc.journee.titre[moment], { competition: nom }) : tg.titreMatchs, classe: commences.length ? '' : 'chap--ouvre',
-      intro: joues.length ? `${morceaux.enCompte(joues)} ${intro(morceaux.estEntiere(journee, tousLesSiens))}` : tg.sansMatch, corps: suivants.length ? morceaux.leMur(journee.length ? journee : suivants) : '',
+      id: 'titre-matchs', titre: titreDesMatchs, classe: commences.length ? '' : 'chap--ouvre',
+      intro: joues.length ? `${morceaux.enCompte(joues)} ${intro(morceaux.estEntiere(journee, tousLesSiens))}` : tg.sansMatch, duJour: morceaux.misAJour, corps: suivants.length ? morceaux.leMur(journee.length ? journee : suivants) : '',
     });
     const dIciLa = avant.length ? chapitre({ id: 'titre-avant', titre: capitale(lesDates(avant, 'en')), corps: morceaux.enLignes(avant) }) : '';
     const dAbord = devant.length > 0;
@@ -493,9 +494,11 @@ ${journee.length ? morceaux.leProgramme({ journee, avant, devant, reprise: quoi 
     const lesAutres = autres.length ? chapitre({ id: 'titre-autres', titre: tg.titreAutres, corps: parJour(autres, { grand: true }) }) : '';
     const sesClubs = morceaux.lesClubs([...new Map(joues.flatMap((m) => [m.domicile, m.exterieur]).map((club) => [club.cle, club])).values()].filter(leSien)
       .sort((a, b) => a.court.localeCompare(b.court, 'en')).map((club) => ({ cle: club.cle, nom: club.court, adresse: cheminEnAnglais(leSien(club).slug), dessin: club })), joues, { titre: tg.titreClubs });
-    const liens = `${sommaire([versLeGuide(cle === 'premier-league' ? 'champions-league' : 'premier-league'), [CHEMINS_EN.paris, t.retour]])}\n${REPERE_DU_PARTAGE}`;
+    const liens = sommaire([versLeGuide(cle === 'premier-league' ? 'champions-league' : 'premier-league'), [CHEMINS_EN.paris, t.retour]]);
+    // Ce qui s’envoie est au premier écran, le programme entier, comme sur sa jumelle : aucun autre bloc « Partager », ni son script. Les
+    // données structurées disent la journée que le titre annonce, et elle seule (suivre.mjs).
     ajouterUnGuide({
-      textes: tg, cle, nom, chemin, jumelle, matchs: tousLesMatchs, bars, montres, indexable, piece: 'competition', feuilles: [FEUILLE_DU_CLUB],
+      textes: tg, cle, nom, chemin, jumelle, partage: false, titreDesMatchs, matchs: journee.length ? journee : suivants, bars, montres, indexable, piece: 'competition', feuilles: feuillesDUneCompetition(enScene),
       titrePage: bars.length ? tg.titrePage : (indexable && valeurs && morceaux.titres(quoi, valeurs)[0]) || tg.titrePageSansBar,
       descriptions: bars.length || !valeurs ? [] : morceaux.descriptions(quoi, valeurs, journee),
       // Dans l’ordre du téléphone, comme en français : la journée qui vient et ce qui se joue d’ici elle, sur les deux pages ; où les regarder, en

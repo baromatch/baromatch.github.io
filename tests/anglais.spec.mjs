@@ -316,7 +316,7 @@ test.describe('le scénario : de vrais bars à Paris et à Lyon', () => {
       ['/en/matches/psg-barca-2026-10-24/', 'PSG: next match'], ['/en/matches/psg-barca-2026-10-24/', 'Barcelona: next match'],
     ]);
     // Une partie de la journée seulement, et la page le dit ; le calendrier européen des données ne suit que des clubs français.
-    expect(ldc.contenu).toContain('1 match by 24 October 2026, in Paris time. Page updated on Friday 23 October. This is Baromatch’s calendar: it may not have every Champions League fixture. For now, it follows the French clubs in Europe.');
+    expect(ldc.contenu).toContain('1 match by 24 October 2026, in Paris time. This is Baromatch’s calendar: it may not have every Champions League fixture. For now, it follows the French clubs in Europe. <span data-nosnippet>Page updated on Friday 23 October.</span></p>');
     const pl = pageDe(site, '/en/premier-league/');
     expect(pl.indexable).toBe(false);
     expect(robotsDe(pl)).toBe('noindex');
@@ -340,10 +340,16 @@ test.describe('le scénario : de vrais bars à Paris et à Lyon', () => {
       expect(texte, p.chemin).not.toContain('!');
       expect(texte.replace(/Le Zinc des Amis|Le Comptoir du Canal/g, ''), p.chemin).not.toMatch(BOISSONS_EN_ANGLAIS);
       expect(texte, p.chemin).not.toMatch(/\bscores?\b|\bplaces\b|every match|all (?:the )?matches|réserv/i);
-      // Le bloc « Partager », en anglais.
-      expect(p.contenu, p.chemin).toContain('<div class="partage" role="group" aria-label="Share this page"');
-      expect(p.contenu, p.chemin).toContain('data-copie="Link copied."');
-      expect(p.contenu, p.chemin).toContain('>Send on WhatsApp</a>');
+      // Le bloc « Partager », en anglais. Une compétition envoie son programme entier dès le premier écran, comme sa jumelle : ni ce bloc, ni
+      // son script ; sans match, rien à envoyer.
+      if (['/en/premier-league/', '/en/champions-league/'].includes(p.chemin)) {
+        expect(p.contenu, p.chemin).not.toMatch(/class="partage"|partage\.js/);
+        expect(sceneDe(p).includes('>Send on WhatsApp</a>'), p.chemin).toBe(p.contenu.includes('<div class="programme">'));
+      } else {
+        expect(p.contenu, p.chemin).toContain('<div class="partage" role="group" aria-label="Share this page"');
+        expect(p.contenu, p.chemin).toContain('data-copie="Link copied."');
+        expect(p.contenu, p.chemin).toContain('>Send on WhatsApp</a>');
+      }
       // La liste d’attente de Paris : l’adresse et la ville, rien d’autre, vers le même envoi que l’accueil.
       expect(p.contenu, p.chemin).toContain('<input type="hidden" name="ville" value="Paris">');
       expect([...p.contenu.matchAll(/<(?:input|select|textarea)[^>]* name="([^"]+)"/g)].map((m) => m[1]).sort(), p.chemin).toEqual(['_gotcha', '_subject', 'email', 'ville']);
@@ -490,7 +496,7 @@ test.describe('d’autres jours', () => {
     }));
     const site = await construireEnMemoire({ source, maintenant: VENDREDI, racine, contenu });
     const ldc = pageDe(site, '/en/champions-league/');
-    expect(ldc.contenu).toContain('2 matches by 27 October 2026, in Paris time. Page updated on Friday 23 October. This is Baromatch’s calendar: it may not have every Champions League fixture.</p>');
+    expect(ldc.contenu).toContain('2 matches by 27 October 2026, in Paris time. This is Baromatch’s calendar: it may not have every Champions League fixture. <span data-nosnippet>Page updated on Friday 23 October.</span></p>');
     expect(ldc.contenu).not.toContain('French clubs');
     expect(site.pages.some((p) => p.chemin === '/en/matches/real-madrid-bayern-2026-10-27/')).toBe(true);
   });

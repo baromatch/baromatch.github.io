@@ -37,6 +37,11 @@ const exiger = (permis, relatif) => {
 export const fichierDuChemin = (chemin) => `${chemin.replace(/^\//, '')}${chemin.endsWith('/') ? 'index.html' : ''}`;
 
 export const empreinte = (texte) => createHash('sha256').update(texte).digest().subarray(0, 16).toString('base64url');
+// Ce qu’une page dit d’un seul jour (« Rien au programme. », « Page mise à jour le lundi 28 décembre. » : scene.mjs, SANS_EXTRAIT) change
+// sans que la page réponde autre chose. Hors de son empreinte : sa date, dans le plan du site, ne bouge que si ses matchs, ses heures ou ses
+// textes changent, et les moteurs ne sont pas prévenus pour rien. Google ne se sert de cette date que si elle est toujours juste.
+const DU_JOUR = /<span[^>]* data-nosnippet>[\s\S]*?<\/span>/g;
+export const empreinteDeLaPage = (html) => empreinte(html.replace(DU_JOUR, ''));
 
 // ---------- Lire et écrire, dans la liste blanche seulement ----------
 
@@ -121,7 +126,7 @@ export const nouvelEtat = (precedent, fichiers, aujourdhui, gardees = [], adress
     }
     // Une affiche partagée porte l’empreinte de ce qui la dessine (ses calques et le rendu) : elle n’est refaite que si
     // son dessin change.
-    const marque = f.empreinte ?? empreinte(f.contenu);
+    const marque = f.empreinte ?? (f.chemin.endsWith('/') ? empreinteDeLaPage(f.contenu) : empreinte(f.contenu));
     pages[f.chemin] = {
       type: f.type,
       cle: f.cle,

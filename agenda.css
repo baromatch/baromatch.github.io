@@ -14,7 +14,7 @@
 .bloc__dos { left: 14.5%; right: 15.5%; top: 14%; bottom: 13%; border-radius: 4px; box-shadow: 0 1px 0 #EADFC4, 0 2px 0 #C9B07F, 0 3px 0 #A78D5C, 0 4px 0 #C2A878, 0 5px 0 #92794C, 0 6px 0 #77613A, 6px 18px 22px rgba(0, 0, 0, 0.6); }
 .bloc__feuilles { left: 19.2%; width: 60.4%; top: 24%; height: 55.4%; background: #EFE8D8; box-shadow: 0 1px 0 #FFFFFF, 0 2px 0 #C9BFA9, 0 3px 0 #F7F1E4, 0 4px 0 #BFB49C, 0 5px 0 #F1EADB, 0 6px 0 #B3A78D, 0 7px 0 #E9E1D0, 0 8px 0 #A79B80, 0 9px 0 #E4DAC5, 4px 16px 10px -2px rgba(60, 40, 10, 0.55); }
 .bloc__jour { left: 19.2%; width: 60.4%; top: 27.8%; height: 51.2%; border-radius: 0 0 22% 0 / 0 0 9% 0; background: linear-gradient(172deg, #FFFDF8 20%, #F9F4EA 76%, #E9E0CC); box-shadow: 0 1px 1px rgba(60, 40, 10, 0.25), 3px 5px 6px -2px rgba(60, 40, 10, 0.4); }
-.bloc__jour::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: url(/img/carton/grain.svg) 0 0 / 130px; opacity: 0.07; }
+.bloc__jour::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--grain) 0 0 / 130px; opacity: 0.07; }
 .bloc__encre { position: absolute; left: 2.1%; top: 6%; width: 95.9%; height: auto; mix-blend-mode: multiply; }
 .bloc__encre text { fill: #14151F; font-weight: 800; }
 .bloc__mot { font-size: 26px; letter-spacing: -0.02em; }

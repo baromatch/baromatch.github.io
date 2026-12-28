@@ -31,7 +31,7 @@ const remplir = (texte, valeurs) => texte.replace(/\{(\w+)\}/g, (_, cle) => vale
 const lesDeux = (m) => [m.domicile, m.exterieur];
 
 // Des bouts de phrase ([ce qui se lit, son HTML]) sur des rangées de RANGEE signes au plus : la coupe est la même sur chaque téléphone et
-// dans chaque police, et le premier écran ne bouge pas quand celle du site arrive (club.css, .rangee).
+// dans chaque police, et le premier écran ne bouge pas quand celle du site arrive (competition.css, .rangee).
 const RANGEE = 47;
 const enRangees = (bouts) => {
   const rangees = [];
@@ -55,7 +55,11 @@ export const morceauxDUneCompetition = ({ langue = 'fr', t, maintenant, avecPage
   const quandDe = (m) => (m.heureConfirmee ? `${voix.jour(m.debut)}${tj.a}${voix.heure(m.debut)}` : `${voix.jour(m.debut)}, ${tj.aConfirmer}`);
   const semaineDe = (m) => voix.jour(m.debut).split(' ')[0];
   const compter = (n) => `${n} ${(langue === 'fr' ? n < 2 : n === 1) ? tj.match : tj.matchs}`;
-  const estSuivi = (m) => lesDeux(m).some(({ cle }) => suivis.includes(cle));
+  const rangsSuivis = (m) => lesDeux(m).map(({ cle }) => suivis.indexOf(cle)).filter((i) => i >= 0);
+  const estSuivi = (m) => rangsSuivis(m).length > 0;
+  // Dans l’ordre des coups d’envoi ; à la même minute, les clubs que l’on suit d’ici d’abord (« Lille – Slovan Bratislava » avant « AEK
+  // Athènes – Rome »).
+  const dansLOrdre = (matchs) => matchs.toSorted((a, b) => a.debut - b.debut || Math.min(...rangsSuivis(a), suivis.length) - Math.min(...rangsSuivis(b), suivis.length) || a.slug.localeCompare(b.slug));
 
   // ---------- Une ligne, une affiche, un pli ----------
   const ligneDuJour = (m) => rangDuMatch(m, { avecPage: avecPage(m), sousUnJour: true, sansCompetition: true, suite: statutDe(m) || barsDuMatch(m).trim(), langue });
@@ -103,12 +107,13 @@ ${rangs(duJour.map(ligneDuJour))}
 
   // Le programme en mots, avant l’objet : « matchs premier league ce week-end » a sa réponse là, sans défiler. La question du soir passe devant
   // un jour de match (ses matchs la suivent, d’abord), dessous les autres jours, avec le prochain match s’il se joue avant cette journée. Un
-  // championnat qui laisse le week-end à une coupe le dit : « Rien ce week-end : Coupe d’Angleterre. », vrai cette semaine seulement.
+  // championnat sans match ce week-end le dit, et pourquoi quand il le sait : « Rien ce week-end : Coupe d’Angleterre. », « … : c’est la
+  // trêve. », vrai cette semaine seulement.
   // apres : le bouton, l’envoi à la bande, le fait, ce que fait l’appli et où elle en est (chaque langue a les siens).
   const leProgramme = ({ journee, avant, devant, reprise, prochain, question, nom, tous, apres }) => {
     const dites = journee.filter((m) => !m.statut);
     const [pause] = weekEndsDeCoupe(nom, tous, maintenant).filter((x) => x.ceWeekEnd);
-    const rien = reprise || !weekEndSansMatch(nom, tous, maintenant) ? '' : laCoupe(pause) ? remplir(tj.rienCeWeekEndCoupe, { coupe: laCoupe(pause) }) : tj.rienCeWeekEnd;
+    const rien = !weekEndSansMatch(nom, tous, maintenant) ? '' : reprise ? tj.rienCeWeekEndTreve : laCoupe(pause) ? remplir(tj.rienCeWeekEndCoupe, { coupe: laCoupe(pause) }) : tj.rienCeWeekEnd;
     const dates = `<p class="horaires__dates">${rien ? `<span${SANS_EXTRAIT}>${e(rien)}</span> ` : ''}<b>${enHaut(capitale(lesDates(dites, langue)))}</b> <span>${e(remplir(tj.combien, { matchs: insecable(compter(dites.length)) }))}</span></p>`;
     const groupes = [{ matchs: devant, entier: true }, { titre: dates, matchs: dites }];
     const options = { langue, suivi: estSuivi, autres: (n) => remplir(tj.autres, { n }) };
@@ -159,14 +164,15 @@ ${apres(message)}
     .filter((modele) => desJours(journee.filter((m) => !m.statut)).length > 1 || !tj.jourParJour || !modele.includes(tj.jourParJour)).map((modele) => remplir(modele, valeurs));
 
   // ---------- La feuille ----------
-  // « 59 matchs d’ici le 31 janvier 2027, à l’heure de Paris. Page mise à jour le lundi 28 décembre. » matchs : ceux qui se jouent. Le dernier jour
-  // est celui de cette compétition : au-delà, la page ne sait pas encore.
+  // « 59 matchs d’ici le 31 janvier 2027, à l’heure de Paris. » matchs : ceux qui se jouent. Le dernier jour est celui de cette compétition :
+  // au-delà, la page ne sait pas encore. Puis, à part, le jour où la page a été refaite.
   const enCompte = (matchs) => {
     const aJouer = matchs.filter((m) => !commence(m));
     if (!aJouer.length) return '';
     const dernier = aJouer.at(-1).debut;
-    return remplir(tj.enCompte, { matchs: compter(aJouer.length), jour: `${voix.jour(dernier).split(' ').slice(1).join(' ')} ${jourDeParis(dernier).slice(0, 4)}`, aujourdhui: voix.jour(maintenant) });
+    return remplir(tj.enCompte, { matchs: compter(aJouer.length), jour: `${voix.jour(dernier).split(' ').slice(1).join(' ')} ${jourDeParis(dernier).slice(0, 4)}` });
   };
+  const misAJour = remplir(tj.misAJour, { jour: voix.jour(maintenant) });
 
   // « Le calendrier jusqu’au 31 janvier 2027 » : ce qui suit la journée, un pli par jour ; devant, les week-ends laissés à une coupe, et le retour,
   // puis ce que la langue ajoute (dit).
@@ -193,8 +199,7 @@ ${apres(message)}
     const dites = journee.filter((m) => !m.statut && m.heureConfirmee);
     const pleine = lHeurePleine(dites);
     // L’exemple : le match le plus attendu d’ici, deux clubs suivis d’abord, puis l’ordre de la liste (le PSG en tête).
-    const sesRangs = (m) => lesDeux(m).map(({ cle }) => suivis.indexOf(cle)).filter((i) => i >= 0);
-    const [exemple] = dites.toSorted((a, b) => sesRangs(b).length - sesRangs(a).length || Math.min(...sesRangs(a), 99) - Math.min(...sesRangs(b), 99) || a.debut - b.debut);
+    const [exemple] = dites.toSorted((a, b) => rangsSuivis(b).length - rangsSuivis(a).length || Math.min(...rangsSuivis(a), suivis.length) - Math.min(...rangsSuivis(b), suivis.length) || a.debut - b.debut);
     const deJour = dites.find((m) => heureDuJour(m.debut) < LE_SOIR);
     const ferie = dites.find((m) => estFerie(jourDeParis(m.debut)));
     const quandDit = (m) => ({ match: nomDuMatch(m), jour: semaineDe(m), Jour: capitale(semaineDe(m)), heure: voix.heure(m.debut) });
@@ -235,5 +240,5 @@ ${clubs.map(({ cle, nom, adresse, dessin }) => `<li><a href="${adresse}">${insig
     });
   };
 
-  return { commence, enLignes, enAffiches, leMur, leProgramme, lignesDuTitre, estEntiere, valeursDe, titres, descriptions, enCompte, leCalendrier, ouLesRegarder, lesClubs };
+  return { commence, dansLOrdre, misAJour, enLignes, enAffiches, leMur, leProgramme, lignesDuTitre, estEntiere, valeursDe, titres, descriptions, enCompte, leCalendrier, ouLesRegarder, lesClubs };
 };

@@ -1,7 +1,7 @@
 // Le titre d’un club ou d’une compétition, justifié comme au plomb : chaque ligne tient la largeur, « du PSG » comme « de
 // Brighton & Hove Albion ». Une ligne longue rapetisse (ajuster.mjs). Une ligne courte est arrêtée par sa hauteur avant la
 // marge : elle prend alors une coupe plus large de la même police (l’axe de largeur de Bricolage Grotesque, de 78 à 100 %),
-// comme un imprimeur prenait un caractère de bois plus large. La coupe est une classe de club.css (« c96 ») : aucun style
+// comme un imprimeur prenait un caractère de bois plus large. La coupe est une classe de suivre.css (« c96 ») : aucun style
 // en ligne.
 import { APPROCHE, classesDeLaLigne, couperEnDeux, largeurDAffiche } from './ajuster.mjs';
 import { echapper as e } from './texte.mjs';
@@ -18,7 +18,7 @@ export const largeurALaCoupe = (texte, coupe) => {
   return etroite + ((auPlusLarge(texte) - etroite) * (coupe - ETROITE)) / (LARGE - ETROITE);
 };
 
-// La longueur, en em, à laquelle une ligne tient la largeur quand sa hauteur l’arrête (club.css, --haut, sur un téléphone) :
+// La longueur, en em, à laquelle une ligne tient la largeur quand sa hauteur l’arrête (suivre.css, --haut, sur un téléphone) :
 // en dessous, la ligne s’élargit jusqu’à elle. 99 : les mots qui ne sont pas un nom (« Le prochain match ») gardent la largeur
 // normale de la police, comme les titres de l’accueil ; l’étroit est aux noms, aux heures et aux dates.
 const VISEE = { simple: 99, nom: 3.05, moitie: 4.35, lieu: 99 };
@@ -44,7 +44,7 @@ export const lignesDuNom = (nom, { seule = 5.6 } = {}) => {
 };
 // Le titre d’une page : ses lignes, chacune [texte, rôle]. Une espace entre deux lignes : un lecteur d’écran et un robot
 // lisent une phrase. Une lettre descend dans la dernière (« du Bayern », « du Barça ») : un peu d’air sous elle, sa queue ne se
-// fond pas dans le bord du carton (club.css, titre__descend).
+// fond pas dans le bord du carton (suivre.css, titre__descend).
 const DESCEND = /[gjpqyç]/;
 export const titreJustifie = (lignes) => `<div class="titre page"><h1 class="regarder-titre titre__h">${lignes
   .map(([texte, role], i) => `<span class="${role ? `titre__${role} ` : ''}${classesALaCoupe(texte, role)}${i === lignes.length - 1 && DESCEND.test(texte) ? ' titre__descend' : ''}">${e(texte)}</span>`).join(' ')}</h1></div>`;

@@ -447,7 +447,7 @@ test('un grand soir : les trois prochains sur la table, tous les autres en tête
   const affiches = affichesDe(p);
   expect(affiches).toHaveLength(AFFICHES_D_UN_GRAND_SOIR);
   // Le premier coup d’envoi est devant, seul à porter le temps qui reste.
-  expect(affiches[0]).toEqual({ adresse: '/matchs/aston-villa-leeds-united-2026-12-26/', dit: 'Aston Villa – Leeds United, 13:30, Premier League', colle: null, bande: null, compte: '2026-12-26T13:30:00+01:00' });
+  expect(affiches[0]).toEqual({ adresse: '/matchs/aston-villa-leeds-united-2026-12-26/', dit: 'Aston Villa – Leeds, 13:30, Premier League', colle: null, bande: null, compte: '2026-12-26T13:30:00+01:00' });
   expect(affiches.slice(1).every((x) => x.compte === null && !x.colle)).toBe(true);
   expect(p.contenu).not.toContain('/places.js');
   const liste = sectionDe(p, 'titre-matchs');

@@ -261,9 +261,9 @@ const chapitreDe = (p, id) => p.contenu.match(new RegExp(`<section class="chap[^
 const listeDe = (p) => chapitreDe(p, 'titre-matchs');
 // Ce qui se joue, en tête de la feuille.
 const commenceDe = (p) => chapitreDe(p, 'titre-commence');
-// Les matchs que les données structurées annoncent sous « Les prochains matchs … ».
+// Les matchs que les données structurées annoncent : « Les prochains matchs … » d’un club, la journée qui vient d’une compétition.
 const annoncesDe = (p) => [...p.contenu.matchAll(/<script type="application\/ld\+json">([^<]*)<\/script>/g)].flatMap((m) => JSON.parse(m[1])['@graph'])
-  .filter((n) => n['@type'] === 'ItemList' && n.name.startsWith('Les prochains matchs')).flatMap((n) => n.itemListElement.map((i) => i.name));
+  .filter((n) => n['@type'] === 'ItemList' && /^(?:Les prochains matchs|Le week-end|La semaine|La prochaine journée)/.test(n.name)).flatMap((n) => n.itemListElement.map((i) => i.name));
 
 test('un match commencé quitte « Les prochains matchs » : il a son chapitre, en tête, et dit « Commencé à 20:45 » ; le prochain est toujours à venir', async () => {
   const site = await soirDeMatch(PENDANT_LE_MATCH);
@@ -299,8 +299,8 @@ test('un match commencé quitte « Les prochains matchs » : il a son chapitre, 
   expect(commenceDe(ligue1).match(/class="belle belle--petite belle--eclipse"/g)).toHaveLength(1);
   expect(lu(listeDe(ligue1))).toMatch(/1 match d’ici le 28 décembre 2026, à l’heure de Paris\./);
   expect(lu(listeDe(ligue1))).not.toMatch(/OL|Commencé/);
-  // La journée qui vient, puis ce qui devait se jouer d’ici elle.
-  expect(annoncesDe(ligue1)).toEqual(['PSG – OM', 'Lens – OM']);
+  // La journée qui vient ; ce qui devait se jouer d’ici elle est sur la page.
+  expect(annoncesDe(ligue1)).toEqual(['PSG – OM']);
   // Un match reporté n’a pas d’affiche : sa ligne le dit, sous son jour.
   expect(chapitreDe(ligue1, 'titre-avant')).toMatch(/<span class="regarder-matchs__nom">Lens\u00a0– OM<\/span><small class="regarder-matchs__infos"><strong>Match reporté<\/strong>/);
   // Avant le coup d’envoi, rien n’a commencé : pas de chapitre en plus.

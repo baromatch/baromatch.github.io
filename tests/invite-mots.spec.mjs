@@ -14,7 +14,7 @@ function phrases(langue) {
   const parcourir = (valeur, chemin) => {
     if (typeof valeur === 'string') toutes[chemin] = valeur;
     else if (typeof valeur === 'function') {
-      for (const n of [1, 3]) toutes[`${chemin}(${n})`] = valeur(...(/\.(?:reste|minutes|dans|etiquette|etiquetteSansHeure)$/.test(chemin) ? [n] : /\.(?:avec|table)$/.test(chemin) ? [['nico'], n] : chemin.endsWith('.chiffres') ? ['482913'] : ARGUMENTS));
+      for (const n of [1, 3]) toutes[`${chemin}(${n})`] = valeur(...(/\.(?:reste|minutes|dans|etiquette|etiquetteSansHeure)$/.test(chemin) ? [n] : chemin.endsWith('.avec') ? [['nico'], n] : chemin.endsWith('.table') ? ['nico', ['lea'], n] : chemin.endsWith('.chiffres') ? ['482913'] : ARGUMENTS));
     } else for (const [cle, v] of Object.entries(valeur)) parcourir(v, chemin ? `${chemin}.${cle}` : cle);
   };
   parcourir(motsEn(langue), '');
@@ -117,6 +117,14 @@ test('le bar avec sa préposition, comme on le dit', () => {
   const dits = { 'Le Onze': 'au Onze', 'Les Trois Coins': 'aux Trois Coins', 'La Lucarne': 'à La Lucarne', 'L’Olympia': 'à l’Olympia', "L'Olympia": 'à l’Olympia', 'Chez Momo': 'chez Momo', Momo: 'chez Momo', 'Au Vieux Comptoir': 'au Vieux Comptoir', 'À la Bonne Heure': 'à la Bonne Heure' };
   expect(Object.fromEntries(Object.keys(dits).map((nom) => [nom, auBar('fr', nom)]))).toEqual(dits);
   expect(auBar('en', ' Le  Onze ')).toBe('at Le Onze');
+});
+
+test('un prénom après « de » : « de lou », « d’élise », « d’hugo »', () => {
+  const { pourLeBar, table } = motsEn('fr').gardee;
+  expect(pourLeBar('lou')).toBe('Au bar, ta place est au nom de lou.');
+  expect(pourLeBar('élise')).toBe('Au bar, ta place est au nom d’élise.');
+  expect(table('hugo', [], 0)).toBe('Tu es à la table d’hugo, qui t’invite et voit que tu viens.');
+  expect(table('nico', ['lea', 'sam'], 1)).toBe('Tu es à la table de nico, qui t’invite et voit que tu viens. Il y a aussi lea, sam et 1 autre.');
 });
 
 test('le jour et l’heure : ceux de Paris, où que soit le téléphone, et le premier du mois', () => {

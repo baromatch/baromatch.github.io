@@ -299,13 +299,14 @@ export function creerLaVue({ racine, faire }) {
     const hote = place.tablee?.role === "MEMBER" ? place.tablee.hostPseudo : null;
     const reste = Math.ceil((Date.parse(match.startAt) - maintenant) / MINUTE);
     const garde = heureSure(match) ? m.porte.gardee(heureDe(place.keptUntil)) : null;
-    const compte = !heureSure(match) ? m.invitation.sansHeure : reste > 0 && reste <= 24 * 60 ? m.porte.dans(reste) : reste > 0 ? majuscule(jourDe(langue, match.startAt, maintenant)) : m.porte.commence;
+    const compte = !heureSure(match) ? m.invitation.sansHeure : reste <= 0 ? m.porte.commence
+      : reste <= 60 ? m.porte.dans(reste) : m.porte.coup(jourDe(langue, match.startAt, maintenant), heureDe(match.startAt));
 
     // À la porte, on sait où l’on est : le code monte, l’adresse et la table passent dessous.
     const voisins = autres.filter((nom) => nom !== hote);
-    const table = hote ? m.gardee.table(voisins.slice(0, 2), voisins.length - 2) : autres.length ? m.gardee.avec(autres.slice(0, 2), autres.length - 2) : null;
+    const table = hote ? m.gardee.table(hote, voisins.slice(0, 2), voisins.length - 2) : autres.length ? m.gardee.avec(autres.slice(0, 2), autres.length - 2) : null;
     const ou = () => [barEtAdresse(bar), ligne(table, "doux")];
-    const nom = () => ligne(m.gardee.pourLeBar(pseudo, place.passNumber));
+    const nom = () => ligne(m.gardee.pourLeBar(pseudo));
     // Au texte agrandi, le QR d’abord : ce qui n’est pas lui passe dessous.
     const court = alaPorte && enLigne();
     partie("tete", faits, [place, moment, alaPorte, langue, horsLigne, pseudo, court], () => [
@@ -333,7 +334,7 @@ export function creerLaVue({ racine, faire }) {
 
     const retard = retardPossible(place, maintenant);
     const inviter = place.tablee?.role === "HOST" && place.tablee.open > 0 && maintenant < Date.parse(match.startAt);
-    const revenir = fragile ? m.gardee.oublie(place.passNumber) : navigateur ? m.gardee.revenirDans(navigateur.nom) : m.gardee.revenir;
+    const revenir = fragile ? m.gardee.oublie(place.passNumber) : m.gardee.revenir(navigateur?.nom, place.passNumber);
     partie("sous", sous, ["gardee", place, page.code, langue, panneau, modele.message, modele.occupe, alaPorte, retard, inviter, modele.pourLAppli, modele.lienAEnvoyer, revenir, court], () => {
       if (panneau) return panneaux[panneau](place);
       return [
@@ -342,13 +343,13 @@ export function creerLaVue({ racine, faire }) {
         modele.lienAEnvoyer ? el("p", { class: "invite__adresse", texte: modele.lienAEnvoyer }) : null,
         modele.pourLAppli ? verre(m.ailleurs.appli, faire.emporter, { id: "invite-appli", "aria-disabled": modele.occupe ? "true" : null }) : null,
         el("ul", { class: "invite__conseils", role: "list" },
-          el("li", { class: "fort", texte: page.code ? m.gardee.capture : m.gardee.sansCode }),
+          el("li", { class: "fort", texte: page.code ? m.gardee.capture : m.gardee.sansCode(place.passNumber) }),
           alaPorte && !fragile ? null : el("li", { texte: revenir })),
         el("div", { class: "invite__gestes" },
           alaPorte || !page.code ? null : discret(m.gardee.voirLeCode, faire.voirLeCode, { id: "invite-code" }),
           retard ? discret(m.retard.bouton, () => faire.panneau("retard"), { id: "invite-retard" }) : null,
           moment === "depassee" ? null : discret(m.rendre.bouton, () => faire.panneau("rendre"), { id: "invite-rendre" })),
-        alaPorte ? el("ul", { class: "invite__faits invite__faits--bas", role: "list" }, court ? nom() : null, ...ou()) : null,
+        alaPorte ? el("ul", { class: "invite__faits invite__faits--bas", role: "list" }, court ? nom() : null, ligne(place.passNumber && !fragile ? m.gardee.numero(place.passNumber) : null), ...ou()) : null,
       ];
     });
     return { titre: alaPorte ? m.porte.titre : m.gardee.titre, sur: compte };

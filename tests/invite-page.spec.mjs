@@ -63,13 +63,14 @@ test.describe('le lien d’un ami', () => {
     await tenirLeDoigt(page, 1700);
     await expect(titre(page)).toHaveText('Ta place est gardée');
     await expect(titre(page)).toBeFocused();
-    await expect(page.locator('.invite__tete .invite__faits')).toContainText('La personne qui t’invite te voit à sa table.');
-    await expect(page.locator('.invite__tete .invite__faits')).toContainText('Au bar, ta place est au nom de lou, n°\u00a02037.');
+    await expect(page.locator('.invite__tete .invite__faits')).toContainText('Tu es à la table de nico, qui t’invite et voit que tu viens.');
+    await expect(page.locator('.invite__tete .invite__faits')).toContainText('Au bar, ta place est au nom de lou.');
+    await expect(page.locator('.invite__sur')).toHaveText('Ce soir, coup d’envoi à 21:00');
     await expect(page.locator('.rond__heure')).toHaveText('Arrive vers20:50');
     await expect(page.locator('.rond__etiquette')).toHaveText('Ta placegardée jusqu’à 21:30');
     await expect(page.locator('.languette b')).toHaveText('495\u2009260');
     await expect(page.locator('.invite__conseils')).toContainText('C’est tout. Fais une capture d’écran\u00a0: à la porte, elle suffit.');
-    await expect(page.locator('.invite__conseils')).toContainText('Pour la revoir, rouvre le même lien sur ce téléphone.');
+    await expect(page.locator('.invite__conseils')).toContainText('Pour la revoir, rouvre le même lien sur ce téléphone. Sans elle, ton prénom et ton numéro, 2037, suffisent au comptoir.');
     expect(s.faites()).toEqual(['GET /tablee/x', 'POST /guests', 'POST /tablee/x/join', 'GET /guests/me']);
     expect(s.demandes[1].corps).toMatchObject({ nickname: 'Lou', ageConfirmed: true, language: 'fr' });
     expect(await memoire(page)).toMatchObject({ pseudo: 'lou', liens: { [LIEN_DU_CONTRAT]: { place: 'place_1' } } });
@@ -102,7 +103,7 @@ test.describe('le lien d’un ami', () => {
     await (await tenirLeDoigt(page, 100)).lacher();
     await expect(page.locator('.invite__message')).toHaveText('Garde le doigt dessus.');
     await expect(page.locator('#invite-doigt')).toBeVisible();
-    await expect(page.locator('#invite-plutot')).toHaveText('Garder d’un simple appui');
+    await expect(page.locator('#invite-plutot')).toHaveText('Ou garde-la d’un simple appui');
     await (await tenirLeDoigt(page, 900)).lacher();
     await expect(page.locator('.invite__message')).toHaveText('Lâché trop tôt\u00a0? Recommence.');
     await expect(page.locator('#invite-doigt')).toHaveCount(0);
@@ -111,7 +112,7 @@ test.describe('le lien d’un ami', () => {
     await expect(titre(page)).toHaveText('Ta place est gardée');
   });
 
-  test('« Garder d’un simple appui », après un geste raté : la place est gardée, sans rien tenir', async ({ page }) => {
+  test('« Ou garde-la d’un simple appui », après un geste raté : la place est gardée, sans rien tenir', async ({ page }) => {
     await jouerLeServeur(page);
     await aLHeure(page, aParis('17:30'));
     await page.goto(LIEN);
@@ -266,8 +267,8 @@ test.describe('ce que le serveur refuse', () => {
     await tenirLeDoigt(page, 1700);
     await expect(titre(page)).toHaveText('Ta place est gardée');
     await expect(page.locator('.languette')).toHaveCount(0);
-    await expect(page.locator('.invite__tete .invite__faits')).toContainText('Au bar, ta place est au nom de lou, n°\u00a02037.');
-    await expect(page.locator('.invite__conseils .fort')).toHaveText('Ton code arrive dès que le réseau revient. Sans lui, ton prénom et ton numéro suffisent au comptoir.');
+    await expect(page.locator('.invite__tete .invite__faits')).toContainText('Au bar, ta place est au nom de lou.');
+    await expect(page.locator('.invite__conseils .fort')).toHaveText('Ton code arrive dès que le réseau revient. Sans lui, ton prénom et ton numéro, 2037, suffisent au comptoir.');
     delete s.refus['GET /guests/me'];
     await page.clock.runFor(31_000);
     await expect(page.locator('.languette b')).toHaveText('495\u2009260');

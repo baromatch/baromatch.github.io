@@ -218,8 +218,12 @@
   .invite__table { grid-area: 1 / 2 / 5 / 2; align-self: center; margin: 0; --d: min(40cqi, 420px); }
   .invite__sous, .invite__redit, .invite__pied { grid-column: 1; }
   .invite__sous { justify-items: start; text-align: left; align-self: start; }
+  .invite__faits--bas, .invite__message, .invite__deux, .invite__question, .invite__question form { justify-items: start; }
   .invite__pied, .invite__conseils { text-align: left; }
   .invite__gestes { justify-content: flex-start; margin-left: -10px; }
+  .invite__sous > .invite__discret, .invite__question > .invite__discret, .invite__aussi .invite__discret, .invite__perdue summary { margin-left: -10px; }
+  .invite__perdue { margin-left: 0; }
+  .invite__aussi { justify-items: start; }
   .invite h1.invite__titre { font-size: 3rem; }
 }
 /* ---------- Couleurs forcées, impression ---------- */

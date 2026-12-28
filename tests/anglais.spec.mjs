@@ -315,8 +315,8 @@ test.describe('le scénario : de vrais bars à Paris et à Lyon', () => {
     expect([...sansInsignes(sceneDe(ldc)).matchAll(/<a class="jeton" href="([^"]+)">[\s\S]*?<span class="visuellement-cache">([^<]+)</g)].map((m) => [m[1], m[2]])).toEqual([
       ['/en/matches/psg-barca-2026-10-24/', 'PSG: next match'], ['/en/matches/psg-barca-2026-10-24/', 'Barcelona: next match'],
     ]);
-    // Une partie de la journée seulement, et la page le dit ; le calendrier européen des données ne suit que des clubs français.
-    expect(ldc.contenu).toContain('1 match by 24 October 2026, in Paris time. This is Baromatch’s calendar: it may not have every Champions League fixture. For now, it follows the French clubs in Europe. <span data-nosnippet>Page updated on Friday 23 October.</span></p>');
+    // Le calendrier européen des données ne suit que des clubs français : la page le dit, et ne se donne pas pour toute la soirée.
+    expect(ldc.contenu).toContain('an 8 pm kick-off in England is 9 pm here. For now, Baromatch follows the French clubs only. <span data-nosnippet>Kick-off times as of Friday 23 October 2026.</span></p>');
     const pl = pageDe(site, '/en/premier-league/');
     expect(pl.indexable).toBe(false);
     expect(robotsDe(pl)).toBe('noindex');
@@ -344,7 +344,7 @@ test.describe('le scénario : de vrais bars à Paris et à Lyon', () => {
       // son script ; sans match, rien à envoyer.
       if (['/en/premier-league/', '/en/champions-league/'].includes(p.chemin)) {
         expect(p.contenu, p.chemin).not.toMatch(/class="partage"|partage\.js/);
-        expect(sceneDe(p).includes('>Send on WhatsApp</a>'), p.chemin).toBe(p.contenu.includes('<div class="programme">'));
+        expect(sceneDe(p).includes('>Send these times on WhatsApp</a>'), p.chemin).toBe(p.contenu.includes('<div class="programme">'));
       } else {
         expect(p.contenu, p.chemin).toContain('<div class="partage" role="group" aria-label="Share this page"');
         expect(p.contenu, p.chemin).toContain('data-copie="Link copied."');
@@ -446,7 +446,7 @@ test.describe('d’autres jours', () => {
     expect(sceneDe(pageDe(site, '/en/'))).toContain('<p class="scene__verite">No Paris bar is on Baromatch yet.</p>');
     expect(pageDe(site, '/en/').contenu).toContain(TEXTES_EN.paris.sansBar);
     expect(sceneDe(pageDe(site, '/en/'))).not.toContain('est-allume');
-    expect(pageDe(site, '/en/champions-league/').contenu).toContain('For now, it follows the French clubs in Europe.');
+    expect(pageDe(site, '/en/champions-league/').contenu).toContain('For now, Baromatch follows the French clubs only.');
   });
 
   test('un vrai bar de Paris montre le seul match de Premier League : la page le dit, et dit « where to watch » ; un seul match, elle attend le second', async () => {
@@ -463,7 +463,9 @@ test.describe('d’autres jours', () => {
     const affiche = guide.contenu.match(/<a class="affiches__match regarder-matchs__match" href="([^"]+)">([\s\S]*?)<\/a>/);
     expect([affiche[1], affiche[2].match(/<small>(.*)<\/small>/)[1].replace(/<[^>]+>/g, '')]).toEqual(['/en/matches/arsenal-chelsea-2026-10-24/', '1 bar in Paris']);
     expect(guide.contenu).toContain('<h3 class="regarder-jour date"><span>Saturday</span> <b>24</b> <span>October</span></h3>');
-    expect(texteVisible(`<body>${sceneDe(guide)}`)).toContain('Saturday 24 October 1 match, in Paris time Day Time Match Saturday 24 October Sat 24 4:00 pm Arsenal v Chelsea Any Premier League match tonight? Nothing on.');
+    expect(texteVisible(`<body>${sceneDe(guide)}`)).toContain('Saturday 24 October 1 match, Paris time (UK + 1 hour) Day Time Match Saturday 24 October Sat 24 4:00 pm Arsenal v Chelsea Any Premier League matches tonight? Nothing on.');
+    // Deux clubs connus sur vingt : la page dit que sa liste n’a peut-être pas tout.
+    expect(guide.contenu).toContain('This is Baromatch’s calendar: it may not have every Premier League fixture.');
     expect(sceneDe(guide)).toContain('<p class="scene__fait"><a href="#titre-bars">1 bar in Paris is showing one of these matches</a></p>');
     expect([h1De(guide), guide.titre]).toEqual(['Premier League in Paris bars', 'Where to watch the Premier League in Paris — Baromatch']);
   });
@@ -486,7 +488,7 @@ test.describe('d’autres jours', () => {
     expect(hreflangs(pageDe(site, '/matchs/arsenal-chelsea-2026-10-24/'))).toEqual([]);
   });
 
-  test('un match européen sans club français dans les données : la page ne dit plus qu’elle suit les clubs français', async () => {
+  test('un match européen sans club français dans les données : la page ne dit plus qu’elle suit les clubs français, mais que des matchs y manquent peut-être', async () => {
     const source = scenarioModifie((brut) => ({
       ...brut,
       matches: [...brut.matches, {
@@ -496,8 +498,8 @@ test.describe('d’autres jours', () => {
     }));
     const site = await construireEnMemoire({ source, maintenant: VENDREDI, racine, contenu });
     const ldc = pageDe(site, '/en/champions-league/');
-    expect(ldc.contenu).toContain('2 matches by 27 October 2026, in Paris time. This is Baromatch’s calendar: it may not have every Champions League fixture. <span data-nosnippet>Page updated on Friday 23 October.</span></p>');
-    expect(ldc.contenu).not.toContain('French clubs');
+    expect(ldc.contenu).toContain('This is Baromatch’s calendar: it may not have every Champions League fixture. <span data-nosnippet>Kick-off times as of Friday 23 October 2026.</span></p>');
+    expect(ldc.contenu).not.toContain('follows the French clubs');
     expect(site.pages.some((p) => p.chemin === '/en/matches/real-madrid-bayern-2026-10-27/')).toBe(true);
   });
 
@@ -667,8 +669,15 @@ test.describe('les textes en anglais', () => {
     expect(tout).not.toMatch(BOISSONS_EN_ANGLAIS);
     expect(tout).not.toMatch(/\bscores?\b|\bplaces\b|every match|all (?:the )?matches/i);
     expect(tout.match(/.{20} [?:;]/g)).toBeNull();
-    expect(textes.premierLeague.selection).toBe('This is Baromatch’s calendar: it may not have every Premier League fixture.');
-    expect(textes.championsLeague.selection).toBe('This is Baromatch’s calendar: it may not have every Champions League fixture.');
+    expect(textes.competition.journee.incomplete).toBe('This is Baromatch’s calendar: it may not have every {competition} fixture.');
+    expect(textes.competition.journee.partielle).toBe('For now, Baromatch follows the French clubs only.');
+    // Les mêmes clés que sa jumelle : un texte ajouté d’un côté manque à l’autre.
+    const cles = (texte, avant = '') => Object.entries(texte).filter(([cle]) => !cle.startsWith('_')).flatMap(([cle, valeur]) => (valeur && typeof valeur === 'object' && !Array.isArray(valeur) ? cles(valeur, `${avant}${cle}.`) : [`${avant}${cle}`]));
+    const [fr, en] = [cles(TEXTES_SUIVRE.journee), cles(textes.competition.journee)];
+    // Ce que l’une dit et l’autre non : la reprise d’un championnat après sa trêve et la Ligue 1, lue en France ; la règle anglaise du samedi 15 h.
+    // Et les mots du titre, au-dessus du nom en français, dessous en anglais.
+    expect(fr.filter((cle) => !en.includes(cle))).toEqual(['devant.reprise', 'devant.prochains', 'devant.un', 'sansParis', 'titre.reprise', 'descriptions.reprise']);
+    expect(en.filter((cle) => !fr.includes(cle))).toEqual(['moment.reprise', 'moment.prochains', 'moment.un', 'ou.regle', 'ou.regleSuite']);
     expect(Object.keys(textes.selection).sort()).toEqual(['Ligue Conférence', 'Ligue Europa', 'Ligue des champions', 'Premier League']);
     expect(textes.clubsSuivis).toEqual(['psg']);
     // Les bars du scénario publiés : le test ne dépend pas de la liste du dépôt, vide aujourd’hui.

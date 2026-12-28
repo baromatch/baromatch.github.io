@@ -233,7 +233,7 @@ test('chaque page de match mène aux pages de ses deux clubs, et chaque compéti
   expect(pageDe(capture, '/matchs/arsenal-everton-2026-10-24/').contenu).toContain('<a href="/matchs/club/arsenal/">Les matchs d’Arsenal</a>');
   expect(pageDe(capture, '/matchs/arsenal-everton-2026-10-24/').contenu).toContain('<a href="/matchs/club/everton/">Les matchs d’Everton</a>');
   const premier = pageDe(capture, '/matchs/competition/premier-league/');
-  expect(premier.contenu).toContain('<h2 id="titre-clubs">Les clubs de la Premier League</h2>');
+  expect(premier.contenu).toContain('<h2 id="titre-clubs">Les clubs de la Premier League et leur prochain match</h2>');
   for (const cle of ['arsenal', 'chelsea', 'man-city']) expect(premier.contenu).toContain(`href="/matchs/club/${cle}/"`);
 });
 
@@ -294,12 +294,12 @@ test('un match commencé quitte « Les prochains matchs » : il a son chapitre, 
   expect(annoncesDe(ol)).toEqual([]);
   // La compétition : le prochain ; en tête, sous l’affiche de celui qui se joue, en éclipse, « Commencé à 20:45 ».
   const ligue1 = pageDe(site, '/matchs/competition/ligue-1/');
-  expect(lu(sceneDe(ligue1))).toMatch(/Un match de Ligue 1 ce soir \? Oui : PSG – OL, depuis 20:45\. Lundi 28 décembre 1 match, à l’heure de Paris .*20:45 PSG – OM /);
+  expect(lu(sceneDe(ligue1))).toMatch(/Un match de Ligue 1 ce soir \? Oui : PSG – OL ?, depuis 20:45\. Lundi 28 décembre 1 match .*20:45 PSG – OM /);
   expect(lu(commenceDe(ligue1))).toMatch(/^Déjà commencé Lundi 21 décembre 20:45 PSG – OL Commencé à 20:45$/);
   expect(commenceDe(ligue1).match(/class="belle belle--petite belle--eclipse"/g)).toHaveLength(1);
-  expect(lu(listeDe(ligue1))).toMatch(/1 match d’ici le 28 décembre 2026, à l’heure de Paris\./);
+  expect(lu(listeDe(ligue1))).toMatch(/^Le prochain match de Ligue 1 .*Horaires relevés le lundi 21 décembre 2026\./);
   expect(lu(listeDe(ligue1))).not.toMatch(/OL|Commencé/);
-  // La journée qui vient ; ce qui devait se jouer d’ici elle est sur la page.
+  // La journée qui vient, et ce qui se joue d’ici elle ; un match reporté est sur la page, pas dans la liste.
   expect(annoncesDe(ligue1)).toEqual(['PSG – OM']);
   // Un match reporté n’a pas d’affiche : sa ligne le dit, sous son jour.
   expect(chapitreDe(ligue1, 'titre-avant')).toMatch(/<span class="regarder-matchs__nom">Lens\u00a0– OM<\/span><small class="regarder-matchs__infos"><strong>Match reporté<\/strong>/);

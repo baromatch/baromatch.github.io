@@ -167,13 +167,13 @@
     "_lisezMoi": "The page of a competition in English, the twin of its French page: same keys as « leProchain », « ceSoir » and « journee » in suivre.json (generateur/competition.mjs writes both). « ou.phrase » is the question to ask at the counter: it stays in French, on purpose. « ou.regle »: only when a match kicks off on a Saturday at 3 pm in England.",
     "leProchain": "Next up:",
     "ceSoir": {
-      "competition": "Any {competition} match {moment}?",
+      "competition": "Any {competition} matches {moment}?",
       "soir": "tonight",
       "jour": "today",
       "oui": "Yes:",
       "plusieurs": "Yes, several.",
-      "commence": "Yes: {match}, since {heure}.",
-      "commences": "Yes, since {heure}.",
+      "commence": "Yes: {match}, kicked off at {heure}.",
+      "commences": "Yes, they kicked off at {heure}.",
       "hier": "{heure} last night",
       "joue": "Already played: {match}.",
       "joues": "Already played.",
@@ -194,13 +194,26 @@
         "weekEnd": "this weekend",
         "semaine": "this week",
         "reprise": "is back soon",
-        "prochains": "next matches"
+        "prochains": "fixtures, in Paris time",
+        "un": "next match",
+        "partielle": "the French clubs"
       },
       "devant": {},
-      "combien": "{matchs}, in Paris time",
-      "rienCeWeekEnd": "Nothing this weekend.",
-      "rienCeWeekEndCoupe": "Nothing this weekend: {coupe}.",
-      "rienCeWeekEndTreve": "Nothing this weekend: still on a break.",
+      "combien": "{matchs}, Paris time (UK + 1 hour)",
+      "encore": "{matchs} left",
+      "deFrancais": "{matchs} with a French club",
+      "pasCeWeekEnd": {
+        "coupe": "No matches this weekend: it is the {coupe}.",
+        "treve": "No matches this weekend: it is the winter break."
+      },
+      "oui": { "un": "Yes, at {heure}, Paris time.", "plusieurs": "Yes: {combien}.", "encore": "Yes: {combien}.", "commences": "Yes:", "depuis": "kicked off at {heure}." },
+      "enCours": { "un": "Under way:", "plusieurs": "Under way:", "heure": "since {heure}." },
+      "dIciLa": "Before then: {quoi}.",
+      "puis": "Then {quoi}.",
+      "aux": { "unJour": "{matchs} on {debut}", "deuxJours": "{matchs}, {debut} and {fin}", "jours": "{matchs}, {debut} to {fin}" },
+      "ceSoir": "tonight",
+      "aujourdhui": "today",
+      "avant": { "weekEnd": "Before the weekend", "fin": "The rest of the weekend", "autre": "Before then" },
       "coupes": ["FA Cup", "Coupe de France", "DFB-Pokal", "Coppa Italia", "Copa del Rey"],
       "autres": "and {n} more",
       "dAbord": ["psg", "liverpool", "arsenal", "man-united", "man-city", "chelsea", "tottenham", "newcastle", "real-madrid", "barca", "bayern", "dortmund", "inter", "milan", "juventus", "atletico"],
@@ -208,54 +221,79 @@
       "titre": {
         "weekEnd": "This weekend’s {competition}, day by day",
         "semaine": "This week’s {competition}, day by day",
-        "prochains": "The next {competition} matches"
+        "prochains": "The next {competition} matches",
+        "un": "The next {competition} match",
+        "partielle": "The French clubs in the {competition}"
       },
       "compte": {
         "tous": "all {n} {competition} fixtures",
         "certains": "{n} {competition} fixtures",
-        "un": "the {competition} match"
+        "un": "the {competition} match",
+        "partielle": "{n} {competition} fixtures with a French club",
+        "unPartielle": "a {competition} fixture with a French club"
       },
       "titres": {
         "weekEnd": ["{competition} matches this weekend: kick-off times in Paris", "{competition} matches this weekend: Paris kick-off times", "{competition} this weekend: kick-off times in Paris"],
         "semaine": ["{competition} matches this week: kick-off times in Paris", "{competition} this week: kick-off times in Paris"],
-        "reprise": ["{competition} is back: dates and kick-off times in Paris", "{competition} is back: kick-off times in Paris"],
-        "prochains": ["Next {competition} matches: kick-off times in Paris", "{competition}: next matches, in Paris time"]
+        "reprise": ["{competition} returns: dates and kick-off times in Paris", "{competition} returns: kick-off times in Paris"],
+        "prochains": ["Next {competition} matches: kick-off times in Paris", "{competition}: next matches, in Paris time"],
+        "un": ["Next {competition} match: kick-off time in Paris"],
+        "partielle": ["{competition}: French clubs’ kick-off times in Paris", "{competition}: the French clubs’ fixtures"]
       },
       "jourParJour": "day by day",
       "descriptions": {
         "journee": [
-          "{Dates}: {matchs}, in Paris time, one hour ahead of the UK. First kick-off: {match}, {jour} at {heure}.",
-          "{Dates}: {matchs}, in Paris time (UK + 1 hour). First kick-off: {match}, {jour} at {heure}.",
-          "{Dates}: {matchs}, in Paris time. First kick-off: {match}, {jour} at {heure}.",
+          "{Dates}: {matchs}, in Paris time, one hour ahead of the UK. First kick-off: {match}, {coup}.",
+          "{Dates}: {matchs}, in Paris time (UK + 1 hour). First kick-off: {match}, {coup}.",
+          "{Dates}: {matchs}, in Paris time. First kick-off: {match}, {coup}.",
           "{Dates}: {matchs}, day by day, with every kick-off in Paris time, one hour ahead of the UK."
+        ],
+        "avecAvant": [
+          "{Avant}, then {dates}: {ensemble}, day by day, in Paris time (UK + 1 hour).",
+          "{Avant}, then {dates}: {ensemble}, day by day, in Paris time.",
+          "{Avant}, then {dates}: {ensemble}, in Paris time."
+        ],
+        "un": [
+          "The next {competition} match: {match}, {quand}, Paris time (UK + 1 hour)."
+        ],
+        "sansHeure": [
+          "{Dates}: {matchs}, day by day. Each kick-off time, in Paris time, shows here as soon as it is confirmed.",
+          "{Dates}: {matchs}. Each kick-off time, in Paris time, shows here as soon as it is confirmed."
         ]
       },
-      "enCompte": "{matchs} by {jour}, in Paris time.",
-      "misAJour": "Page updated on {jour}.",
+      "releves": "Kick-off times as of {jour}.",
+      "partielle": "For now, Baromatch follows the French clubs only.",
+      "incomplete": "This is Baromatch’s calendar: it may not have every {competition} fixture.",
       "calendrier": "The schedule to {jour}",
-      "pause": "No {competition} on {jours}: it is {coupe} weekend. Back on {retour}.",
-      "message": "{competition}, {dates}, Paris time:\n{horaires}\nWhich one are we watching? {adresse}",
+      "pause": "No {competition} on {jours}: it is {coupe} weekend.",
+      "envoyer": "Send these times on WhatsApp",
+      "message": { "plusieurs": "{competition}, {dates}, Paris time:\n{horaires}\nWhich one are we watching? {adresse}", "un": "{competition}, Paris time:\n{horaires}\nWhere are we watching it? {adresse}" },
       "ou": {
         "titre": "Where can you watch them in Paris?",
-        "intro": "Baromatch never makes up a bar. Until the first ones join, search “pub” or “bar sportif” on your map, then call. Here is what to ask.",
+        "un": "Where can you watch it in Paris?",
+        "aucun": "Where can you watch football in Paris?",
+        "intro": "Until the first bars join, search for “pub” or “bar sportif” with your area (“pub Bastille”) on your phone’s map, then call.",
+        "introSuite": "In an English or Irish pub, just ask in English. Elsewhere, here is what to say.",
         "phrase": "Vous passez {match}, {jour} à {heure}, avec le son ?",
         "demande": "Ask for your match, not “the football”.",
-        "demandeSuite": "In French: {phrase} (Are you showing it, with the sound on?) One screen may be on another match.",
+        "demandeSuite": "In French: {phrase} (Are you showing {match}, {jour} at {heure}, with the sound on?)",
         "ensemble": "{Jour} at {heure}: {n} matches at once.",
         "ensembleSuite": "A screen shows only one, and the bar chooses: call before you go.",
-        "ferie": "{Jour} is a public holiday in France.",
-        "ferieSuite": "Many bars change their hours that day: ask for theirs.",
+        "ferie": "{date} is a public holiday in France.",
+        "ferieSuite": "Many bars change their hours that day: call first.",
         "deJour": "{match}, {jour} at {heure}.",
-        "deJourSuite": "In the daytime, check that the bar is open too.",
+        "deJourSuite": "Some bars are not open yet at that time: ask.",
         "tard": "Kick-off at {heure}: it ends around {fin}.",
         "tardSuite": "Ask how late they serve food, and whether the bar stays open to the end.",
+        "chaine": "Baromatch does not give the TV channel: ask the bar, it will know.",
         "regle": "Here for the 3 pm kick-offs?",
-        "regleSuite": "Saturday’s 3 pm matches are not shown live in the UK. That rule stops at the border: in Paris, they start at 4 pm."
+        "regleSuite": "The UK rule that keeps Saturday’s 3 pm matches off live TV does not apply in France: here they can be shown live, at 4 pm Paris time."
       },
-      "sansBar": "No Paris bar for these matches yet.",
+      "trouverUnBar": { "plusieurs": "How to find a bar showing them", "un": "How to find a bar showing it" },
       "annonce": "{bars} is showing one of these matches",
       "annoncent": "{bars} are showing at least one of these matches",
-      "chaine": "Baromatch does not say which TV channel a match is on."
+      "clubs": { "tous": "Find your club and its next match", "partielle": "The clubs in these matches" },
+      "nomsEntiers": { "man-united": "Manchester United", "man-city": "Manchester City" }
     }
   },
   "premierLeague": {
@@ -265,9 +303,8 @@
     "titrePageSansBar": "Premier League kick-off times in Paris",
     "affiche": [["Premier League", "nom"], ["in Paris bars", "lieu"]],
     "afficheSansBar": [["Premier League,", "nom"], ["in Paris time", "lieu"]],
-    "selection": "This is Baromatch’s calendar: it may not have every Premier League fixture.",
     "heure": "Paris is one hour ahead of the UK, all year: a 3 pm kick-off in England is 4 pm here.",
-    "ancienNom": "Looking for the Barclays Premier League? It is this one: the sponsor’s name left the title in 2016.",
+    "ancienNom": "Also known as the Barclays Premier League, its name until 2016.",
     "titreMatchs": "The matches, in Paris time",
     "sansMatch": "No Premier League match in Baromatch’s calendar for now. The next ones show up here as soon as they are in.",
     "titreClubs": "Find your club",
@@ -283,12 +320,11 @@
     "titrePageSansBar": "Champions League kick-off times in Paris",
     "affiche": [["Champions League", "nom"], ["nights in Paris", "lieu"]],
     "afficheSansBar": [["Champions League,", "nom"], ["in Paris time", "lieu"]],
-    "selection": "This is Baromatch’s calendar: it may not have every Champions League fixture.",
     "heure": "Paris is one hour ahead of the UK, all year: an 8 pm kick-off in England is 9 pm here.",
-    "clubsFrancais": "For now, it follows the French clubs in Europe.",
     "titreMatchs": "Champions League, in Paris time",
     "sansMatch": "No Champions League match in Baromatch’s calendar for now. The next ones show up here as soon as they are in.",
-    "titreAutres": "Also in Europe: Europa League and Conference League",
+    "titreAutres": "Also in Europe: {coupes}",
+    "titreAutresFrancais": "French clubs in the {coupes}",
     "titreClubs": "Find your club",
     "titreBars": "Paris bars showing them",
     "sansBar": "For now, no Paris bar on Baromatch has listed an upcoming European match.",

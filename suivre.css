@@ -40,6 +40,7 @@
 .scene__envoyer { display: inline-flex; flex: 0 1 auto; align-items: center; min-height: 44px; margin-top: 6px; color: var(--blanc-nuit); font-size: 0.9375rem; font-weight: 700; line-height: 1.2; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .scene__envoyer:hover { color: var(--blanc-nuit); text-decoration-thickness: 3px; }
 .scene__etat { margin: 3px 0 0; color: rgba(247, 247, 249, 0.82); font-size: 0.8125rem; font-stretch: 96%; line-height: 1.35; }
+.scene__etat a { color: inherit; }
 /* La question tient sa ligne sans pousser le bouton hors d’un petit écran : les autres se serrent ; le plus petit téléphone met le bouton
    d’abord, puis la phrase, sous lui. */
 @media (max-width: 899.98px) and (max-height: 720px) { .carton .scene__mots:has(.prochain__question) { row-gap: 3px; } }

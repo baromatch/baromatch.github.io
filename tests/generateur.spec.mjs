@@ -837,7 +837,9 @@ test.describe('les pages', () => {
       if (p.type === 'match') expect(premierEcran, p.chemin).toContain(`${t.titreMatch}.`);
       else if (p.type === 'ce-soir') expect(premierEcran, p.chemin).toContain(contenu.textes.ceSoir.scene.aucunBar);
       else if (p.type === 'semaine') expect(premierEcran, p.chemin).not.toMatch(/diffus|annonc|où les voir/);
-      else expect(premierEcran, p.chemin).toContain(premierEcran.includes(RIEN_AU_PROGRAMME) ? RIEN_AU_PROGRAMME : p.type === 'competition' ? 'Pas encore de bar pour ces matchs.' : `${t.titreMatch}.`);
+      // Une compétition mène à l’aide de sa page (competition.mjs, ouLesRegarder), au lieu de redire qu’il n’y a pas de bar.
+      else if (p.type === 'competition' && !premierEcran.includes(RIEN_AU_PROGRAMME)) expect(sceneDe(p), p.chemin).toMatch(/<p class="scene__fait"><a href="#titre-ou">Comment trouver un bar pour (?:ces matchs|ce match)<\/a><\/p>/);
+      else expect(premierEcran, p.chemin).toContain(premierEcran.includes(RIEN_AU_PROGRAMME) ? RIEN_AU_PROGRAMME : `${t.titreMatch}.`);
       const main = p.contenu.split('<main')[1].split('</main>')[0];
       expect([...main.matchAll(/<a class="scene__bouton" href="([^"]+)">([^<]+)<\/a>/g)].map((m) => [m[1], m[2]]), p.chemin).toEqual([['#attente', 'Me prévenir']]);
       expect(main, p.chemin).not.toMatch(/<a class="capsule"|class="regarder-quoi__bouton"|href="\/#attente"/);
@@ -1735,10 +1737,10 @@ test.describe('d’un passage à l’autre', () => {
     expect(rien.changees).toEqual([]);
     expect(readdirSync(sortie)).toEqual([]);
     expect(journal).toContain('Aucun match suivi aujourd’hui, aucun dans un bar : rien n’est refait.');
-    // Le lundi 26, Lille – Lens, sans aucun bar : la réponse de la page de la Ligue 1 suit la soirée. À 19 h 17 à Paris, « Oui. », et le match
-    // dessous ; à 21 h 17, le match commencé, « depuis 20:00 » ; à 23 h 17, « C’est joué ».
+    // Le lundi 26, Lille – Lens, sans aucun bar : la réponse de la page de la Ligue 1 suit la soirée. À 19 h 17 à Paris, « Oui, à 20:00 », et le
+    // match dessous ; à 21 h 17, le match commencé, « depuis 20:00 » ; à 23 h 17, « C’est joué ».
     const sansBar = dossierVide();
-    const reponse = () => readFileSync(path.join(sansBar, 'matchs', 'competition', 'ligue-1', 'index.html'), 'utf8').match(/<span class="prochain__reponse"[^>]*>([^<]*)</)[1].replace(/\s+/g, ' ');
+    const reponse = () => readFileSync(path.join(sansBar, 'matchs', 'competition', 'ligue-1', 'index.html'), 'utf8').match(/<span class="prochain__reponse"[^>]*>([\s\S]*?)<\/span>/)[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
     const lues = [];
     for (const heure of ['18:17', '20:17', '22:17']) {
       const passage = await passer(sansBar, `2026-10-26T${heure}:00Z`, { seulementUnSoirDeMatch: true, contenu: { ...contenu, publies: [] }, accepterLesSuppressions: true });
@@ -1746,7 +1748,7 @@ test.describe('d’un passage à l’autre', () => {
       expect(passage.ecrits).toEqual(expect.arrayContaining(['/matchs/club/lille/', '/matchs/club/lens/', '/matchs/competition/ligue-1/']));
       lues.push(reponse());
     }
-    expect(lues).toEqual(['Oui.', 'Oui : Lille – Lens, depuis 20:00.', 'C’est joué : Lille – Lens.']);
+    expect(lues).toEqual(['Oui, à 20:00, heure de Paris.', 'Oui : Lille – Lens, depuis 20:00.', 'C’est joué : Lille – Lens.']);
     // Le vendredi 23 octobre, une soirée à 20 h 45 : le passage du soir refait tout, comme les autres.
     const soir = await passer(sortie, '2026-10-23T18:17:00Z', { seulementUnSoirDeMatch: true });
     expect(soir.ecrits.length).toBeGreaterThan(0);

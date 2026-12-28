@@ -37,11 +37,15 @@ const exiger = (permis, relatif) => {
 export const fichierDuChemin = (chemin) => `${chemin.replace(/^\//, '')}${chemin.endsWith('/') ? 'index.html' : ''}`;
 
 export const empreinte = (texte) => createHash('sha256').update(texte).digest().subarray(0, 16).toString('base64url');
-// Ce qu’une page dit d’un seul jour (« Rien au programme. », « Page mise à jour le lundi 28 décembre. » : scene.mjs, SANS_EXTRAIT) change
-// sans que la page réponde autre chose. Hors de son empreinte : sa date, dans le plan du site, ne bouge que si ses matchs, ses heures ou ses
-// textes changent, et les moteurs ne sont pas prévenus pour rien. Google ne se sert de cette date que si elle est toujours juste.
-const DU_JOUR = /<span[^>]* data-nosnippet>[\s\S]*?<\/span>/g;
-export const empreinteDeLaPage = (html) => empreinte(html.replace(DU_JOUR, ''));
+// La date d’une page, dans le plan du site, ne bouge que si ce qu’elle dit change : son titre, sa description et les mots de son contenu (un
+// match, une heure, un report, un bar). Ni ses liens (un match prend sa page quinze jours avant), ni ses dessins, ni ses styles, ni ce qui ne vaut
+// qu’un jour (« Rien au programme. », « Horaires relevés le lundi 28 décembre 2026. », la question à poser au comptoir : scene.mjs, SANS_EXTRAIT ;
+// un tel bloc n’en contient jamais un autre de la même balise, tests/programme-en-mots.spec.mjs). Google ne se sert de cette date que si elle est
+// toujours juste, et les autres moteurs ne sont prévenus que d’un vrai changement.
+const DU_JOUR = /<(span|div)[^>]* data-nosnippet>[\s\S]*?<\/\1>/g;
+const ceQuElleDit = (html) => `${html.match(/<title>[^<]*/)?.[0]} ${html.match(/<meta name="description" content="[^"]*/)?.[0]} ${html.slice(html.indexOf('<main'), html.indexOf('</main>')).replace(DU_JOUR, ' ')
+  .replace(/<(script|svg)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ')}`.replace(/\s+/g, ' ');
+export const empreinteDeLaPage = (html) => empreinte(ceQuElleDit(html));
 
 // ---------- Lire et écrire, dans la liste blanche seulement ----------
 

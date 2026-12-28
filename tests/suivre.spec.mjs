@@ -16,7 +16,8 @@ import { chargerLeContenu } from '../generateur/contenu.mjs';
 import { texteVisible } from '../generateur/controle.mjs';
 import { etalDeLaCompetition, rangerLesClubs } from '../generateur/disque.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
-import { CHEMIN_DU_GUIDE, TEXTES_SUIVRE, cheminDeLaCompetition, cheminDuClub, momentDesMatchs } from '../generateur/suivre.mjs';
+import { lAnnonce } from '../generateur/journee.mjs';
+import { CHEMIN_DU_GUIDE, TEXTES_SUIVRE, cheminDeLaCompetition, cheminDuClub } from '../generateur/suivre.mjs';
 
 const CLUBS = Object.keys(TEXTES_SUIVRE.clubs);
 const COMPETITIONS = Object.values(TEXTES_SUIVRE.competitions).map((c) => c.cle);
@@ -95,17 +96,16 @@ test('un club avec des matchs à venir et de vrais bars : indexable, ses matchs 
 });
 
 // Les données structurées listent, dans l’ordre de la page et avec l’adresse de chaque page qui existe, chaque match qu’un club montre (21
-// décembre 2026 : seulement ceux qui avaient leur page) ; d’une compétition, la journée que son titre annonce, sous le même nom que dans la
-// page (29 décembre 2026 : la page dit « les 10 matchs », et sa liste en a dix).
+// décembre 2026 : seulement ceux qui avaient leur page) ; d’une compétition, ceux que la page montre en grand : la journée qui vient, et ce qui se
+// joue d’ici elle (29 décembre 2026 ; les suivants sont dans le calendrier, fermés).
 test('les données structurées listent chaque match d’un club, et la journée d’une compétition, dans l’ordre de la page', () => {
   let vus = 0;
   for (const site of [scenario, capture]) {
     for (const p of site.pages.filter((q) => /^\/matchs\/(?:club|competition)\/[^/]+\/$/.test(q.chemin))) {
-      const sections = p.type === 'competition' ? ['titre-matchs'] : LISTES;
+      const sections = p.type === 'competition' ? ['titre-avant', 'titre-matchs'] : LISTES;
       const lignes = lignesDe(p, sections);
       expect(lignes.length, p.chemin).toBe((sections.map((id) => chapitre(p, id) ?? '').join('').match(/<li\b/g) ?? []).length);
-      const nom = p.type === 'competition' ? texteVisible(`<body>${chapitre(p, 'titre-matchs')?.match(/<h2[^>]*>([\s\S]*?)<\/h2>/)[1]}`).trim() : 'Les prochains matchs';
-      const listes = blocs(p).filter((n) => n['@type'] === 'ItemList' && n.name !== TEXTES_SUIVRE.titreBars && n.name.startsWith(nom));
+      const listes = blocs(p).filter((n) => n['@type'] === 'ItemList' && n.name !== TEXTES_SUIVRE.titreBars && /^Les (?:prochains matchs|clubs français en) /.test(n.name));
       if (!lignes.length) { expect(listes, p.chemin).toEqual([]); continue; }
       expect(listes, p.chemin).toHaveLength(1);
       const [liste] = listes;
@@ -150,14 +150,15 @@ test('aujourd’hui, sans aucun bar publié : indexable avec des matchs à venir
     // la page même (22 décembre 2026 : le lien menait à l’accueil, et le fan perdait son club).
     const scene = p.contenu.match(/<section class="scene [\s\S]*?<\/section>/)[0];
     const [joue] = lignesDe(p);
-    // Un club dit son prochain match ; une compétition, toute sa journée (28 décembre 2026).
-    expect(lu(scene).includes(club ? 'Pas encore de bar pour ce match.' : 'Pas encore de bar pour ces matchs.'), chemin).toBe(Boolean(joue));
+    // Un club dit son prochain match ; une compétition, toute sa journée, et comment trouver un bar : l’aide est sur la page (29 décembre 2026 :
+    // « Pas encore de bar pour ces matchs » se lisait « aucun bar ne les passe »).
+    expect(scene.includes(club ? 'Pas encore de bar pour ce match.' : '<a href="#titre-ou">Comment trouver un bar pour ces matchs</a>'), chemin).toBe(Boolean(joue));
     expect(scene, chemin).toContain('<a class="scene__bouton" href="#attente">Me prévenir</a>');
     expect(p.contenu.match(/class="scene__bouton"/g), chemin).toHaveLength(1);
     // Puis la page le dit une fois, après ses matchs, et prend l’adresse du fan : « Pas encore de bar sur Baromatch », ce que la
     // page attend, le formulaire et une ligne pour les bars. Aucune ligne de match ne le répète, et la section des bars n’est
     // pas là.
-    expect(corps(p).match(/Pas encore de bar/g), chemin).toHaveLength(joue ? 2 : 1);
+    expect(corps(p).match(/Pas encore de bar/g), chemin).toHaveLength(club && joue ? 2 : 1);
     const premiers = chapitre(p, 'titre-premiers');
     const de = club ? TEXTES_SUIVRE.clubs[chemin.split('/')[3]].de : `de ${Object.values(TEXTES_SUIVRE.competitions).find((c) => cheminDeLaCompetition(c.cle) === chemin).nom}`;
     expect(lu(premiers), chemin).toContain(`Pas encore de bar sur Baromatch Baromatch cherche ses premiers bars à Paris. Dès qu’un bar annonce un match ${de}, il s’affiche ici.`);
@@ -182,7 +183,7 @@ test('ni chaîne, ni score, ni offre : la page dit que Baromatch ne donne pas la
     for (const chemin of CHEMINS) {
       const p = pageDe(site, chemin);
       expect(corps(p), chemin).not.toMatch(CHAINES);
-      expect(corps(p), chemin).toContain('Baromatch ne dit pas sur quelle chaîne passe un match');
+      expect(corps(p), chemin).toContain(chemin.includes('/club/') ? 'Baromatch ne dit pas sur quelle chaîne passe un match' : 'Baromatch ne donne pas la chaîne : demande au bar, il la connaît.');
       expect(corps(p), chemin).not.toMatch(/\bscores?\b|L’offre du bar/i);
     }
   }
@@ -218,22 +219,23 @@ test('des titres, des descriptions et des h1 tous différents, aux bonnes longue
 });
 
 test('le titre d’une compétition dit « ce week-end » seulement quand c’est vrai, « cette semaine » un mardi d’Europe', () => {
-  const le = (iso) => ({ debut: Date.parse(iso) });
+  // Des clubs tous différents : la règle ne lit que les jours, à Paris.
+  const moment = (jours, maintenant) => lAnnonce(jours.map((iso, i) => ({ debut: Date.parse(iso), domicile: { cle: `a${i}` }, exterieur: { cle: `b${i}` }, competition: 'Premier League' })), maintenant).moment;
   // Le lundi 21 décembre 2026, 16:30 à Paris.
   const lundi = Date.parse('2026-12-21T15:30:00Z');
   // Le samedi 26 et le dimanche 27 : ce week-end. Le vendredi soir l’ouvre.
-  expect(momentDesMatchs([le('2026-12-26T12:30:00Z'), le('2026-12-27T19:00:00Z')], lundi)).toBe('weekEnd');
-  expect(momentDesMatchs([le('2026-12-25T19:45:00Z'), le('2026-12-26T19:45:00Z')], lundi)).toBe('weekEnd');
-  // Un mardi et un mercredi, ou un mardi et un seul match le dimanche : cette semaine, pas « ce week-end ».
-  expect(momentDesMatchs([le('2026-12-22T20:00:00Z'), le('2026-12-23T20:00:00Z'), le('2027-01-02T16:00:00Z')], lundi)).toBe('semaine');
-  expect(momentDesMatchs([le('2026-12-22T20:00:00Z'), le('2026-12-27T19:00:00Z')], lundi)).toBe('semaine');
+  expect(moment(['2026-12-26T12:30:00Z', '2026-12-27T19:00:00Z'], lundi)).toBe('weekEnd');
+  expect(moment(['2026-12-25T19:45:00Z', '2026-12-26T19:45:00Z'], lundi)).toBe('weekEnd');
+  // Un mardi et un mercredi : cette semaine, pas « ce week-end ». Un mardi et un seul match le dimanche ne font pas une journée.
+  expect(moment(['2026-12-22T20:00:00Z', '2026-12-23T20:00:00Z', '2027-01-02T16:00:00Z'], lundi)).toBe('semaine');
+  expect(moment(['2026-12-22T20:00:00Z', '2026-12-27T19:00:00Z'], lundi)).toBe('prochains');
   // La trêve : le prochain week-end de match est en janvier.
-  expect(momentDesMatchs([le('2027-01-02T16:00:00Z'), le('2027-01-03T19:45:00Z')], lundi)).toBe('prochains');
-  expect(momentDesMatchs([], lundi)).toBe('prochains');
+  expect(moment(['2027-01-02T16:00:00Z', '2027-01-03T19:45:00Z'], lundi)).toBe('prochains');
+  expect(moment([], lundi)).toBe('prochains');
   // Le jour se lit à Paris : le lundi 21 à 00:30 à Paris (dimanche 23:30 en UTC), la semaine est celle du lundi.
-  expect(momentDesMatchs([le('2026-12-26T12:30:00Z'), le('2026-12-27T19:00:00Z')], Date.parse('2026-12-20T23:30:00Z'))).toBe('weekEnd');
-  // Le dimanche 27 à 23:30 à Paris : un match à 23:45, le suivant lundi ; un seul ce week-end.
-  expect(momentDesMatchs([le('2026-12-27T22:45:00Z'), le('2026-12-28T20:00:00Z')], Date.parse('2026-12-27T22:30:00Z'))).toBe('prochains');
+  expect(moment(['2026-12-26T12:30:00Z', '2026-12-27T19:00:00Z'], Date.parse('2026-12-20T23:30:00Z'))).toBe('weekEnd');
+  // Le dimanche 27 à 23:30 à Paris : le dernier match du week-end se joue encore ; le titre ne change pas pour une nuit.
+  expect(moment(['2026-12-26T12:30:00Z', '2026-12-27T21:45:00Z', '2027-01-02T16:00:00Z', '2027-01-03T16:00:00Z'], Date.parse('2026-12-27T22:30:00Z'))).toBe('weekEnd');
 });
 
 test('aujourd’hui, sans aucun bar publié : les titres des clubs et des compétitions, et les liens des pages des matchs', () => {
@@ -247,9 +249,9 @@ test('aujourd’hui, sans aucun bar publié : les titres des clubs et des compé
   const dernier = Math.max(...capture.donnees.matchs.map((m) => m.debut));
   expect(new Date(dernier).toISOString()).toMatch(/^2026-11-08T/);
   expect(lu(chapitre(pageDe(capture, '/matchs/club/om/'), 'titre-matchs'))).toContain('Olympique de Marseille : 6 matchs d’ici le 8 novembre, à l’heure de Paris.');
-  // Une compétition nomme son chapitre comme on le cherche, dit l’année et le jour où la page a été refaite.
+  // Une compétition nomme son chapitre comme on le cherche, et dit de quel jour sont ses horaires, avec l’année.
   const deLaLigue1 = lu(chapitre(pageDe(capture, '/matchs/competition/ligue-1/'), 'titre-matchs'));
-  expect(deLaLigue1).toMatch(/^Le week-end de Ligue 1, jour par jour \d+ matchs d’ici le 8 novembre 2026, à l’heure de Paris\. Chaque club a aussi son agenda .* Page mise à jour le jeudi 15 octobre\./);
+  expect(deLaLigue1).toMatch(/^Le week-end de Ligue 1, jour par jour Chaque club a aussi son agenda .* Horaires relevés le jeudi 15 octobre 2026\./);
   expect(deLaLigue1).not.toContain('championnat de France');
   // Hors de la liste, un club avec un match à venir dit la même chose.
   expect(pageDe(capture, '/matchs/club/arsenal/').titre).toBe('Prochain match d’Arsenal : date, heure et calendrier');
@@ -259,7 +261,8 @@ test('aujourd’hui, sans aucun bar publié : les titres des clubs et des compé
   expect(ligue1.titre).toBe('Matchs de Ligue 1 ce week-end : programme et horaires');
   expect(h1De(ligue1)).toBe('Ligue 1 ce week-end');
   expect(ligue1.description).toBe('Du vendredi 16 au dimanche 18 octobre : les 9 matchs de Ligue 1, à l’heure de Paris. Premier coup d’envoi : Le Mans – Toulouse, vendredi à 20:45.');
-  expect(h1De(pageDe(capture, '/matchs/competition/ligue-des-champions/'))).toBe('Les prochains matchs de Ligue des champions');
+  // De la Ligue des champions, la copie n’a que les matchs des clubs français : la page le dit dès son titre.
+  expect(h1De(pageDe(capture, '/matchs/competition/ligue-des-champions/'))).toBe('Ligue des champions, les clubs français');
   const match = pageDe(capture, '/matchs/psg-barca-2026-10-20/');
   expect(match.contenu).toContain('<a href="/matchs/club/psg/">Les matchs du PSG</a>');
   expect(match.contenu).toContain('<a href="/matchs/competition/ligue-des-champions/">Les matchs de la Ligue des champions</a>');
@@ -300,7 +303,7 @@ test('la journée qui vient d’une compétition est un mur d’affiches, une pa
   // les plis.
   expect(affiches.length).toBe(9);
   expect(lignes.findIndex((l) => !l.affiche)).toBe(affiches.length);
-  expect(chapitre(page, 'titre-jours')).toMatch(/<h2 id="titre-jours">Le calendrier jusqu’au 8 novembre 2026<\/h2>\n<div class="plis">\n<div>\n<details class="pli">/);
+  expect(chapitre(page, 'titre-jours')).toMatch(/<h2 id="titre-jours">Le calendrier jusqu’au 8 novembre 2026<\/h2>\n<p class="chap__intro">\d+\u00A0matchs\.<\/p>\n<div class="plis">\n<div>\n<details class="pli">/);
   expect(chapitre(page, 'titre-matchs')).not.toContain('<details');
   // Fermé, un pli montre qui joue : les deux disques de chacun de ses matchs, muets pour un lecteur d’écran (leurs noms sont dedans).
   const plis = chapitre(page, 'titre-jours').split('<details class="pli">').slice(1);

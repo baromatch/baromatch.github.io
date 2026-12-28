@@ -1,10 +1,14 @@
 // La journée qui vient d’une compétition, sans navigateur (generateur/journee.mjs) : ce qu’est « ce week-end » un lundi, un mercredi de
-// championnat, un dimanche soir où il ne reste qu’un match ; où s’arrête une journée ; ce que dit un championnat quand une coupe prend le
-// week-end, ou après sa trêve ; ses dates et ses horaires en mots, en français et en anglais ; les jours fériés. Des clubs d’une lettre : la
-// règle ne connaît que des jours, des heures et qui joue.
+// championnat, un dimanche soir où il ne reste qu’un match ; où s’arrête une journée, jamais au milieu d’un jour ; ce que le titre annonce toute
+// la semaine ; ce que dit un championnat quand une coupe prend le week-end, ou après sa trêve ; ses dates et ses horaires en mots, en français et
+// en anglais ; les jours fériés. Des clubs d’une lettre : la règle ne connaît que des jours, des heures et qui joue ; et, à la fin, les vrais
+// matchs du 19 décembre 2026 au 31 janvier 2027, toutes les trois heures.
 import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { estFerie } from '../generateur/heure.mjs';
-import { apresUneTreve, horaires, horairesEnTexte, laJournee, lesDates, lHeurePleine, semaineDe, weekEndsDeCoupe, weekEndSansMatch } from '../generateur/journee.mjs';
+import { apresUneTreve, desJours, horaires, horairesEnTexte, laJournee, lAnnonce, lesDates, lHeurePleine, semaineDe, weekEndsDeCoupe, weekEndSansMatch } from '../generateur/journee.mjs';
+import { racine } from './outils/environnement.mjs';
 
 const club = (nom) => ({ cle: nom.toLowerCase(), court: nom, nom });
 // « 2027-01-02 16:00 » : une heure de Paris en hiver.
@@ -43,6 +47,9 @@ test.describe('la journée', () => {
     expect(noms(samediEtLundi('E - F').journee)).toEqual(['A-B', 'C-D', 'E-F']);
     expect(noms(samediEtLundi('E - A').journee)).toEqual(['A-B', 'C-D']);
     expect(noms(samediEtLundi('E - A').apres)).toEqual(['E-A']);
+    // Un lundi qui a les deux : il en est, entier. « Du samedi 2 au lundi 4 janvier, 4 matchs » : quatre matchs se jouent entre ces deux dates.
+    const lundiMixte = [match('2027-01-02 16:00', 'A - B'), match('2027-01-03 16:00', 'C - D'), match('2027-01-04 18:30', 'A - C'), match('2027-01-04 21:00', 'E - F')];
+    expect(noms(laJournee(lundiMixte, LUNDI).journee)).toEqual(['A-B', 'C-D', 'A-C', 'E-F']);
   });
 
   test('après une trêve, la journée s’arrête au premier club qui rejoue : du vendredi 8 au dimanche 10, jamais jusqu’au mardi 12', () => {
@@ -71,11 +78,48 @@ test.describe('la journée', () => {
     expect([noms(seul.devant), noms(seul.journee)]).toEqual([[], ['Lens-PSG']]);
   });
 
+  test('la fin d’une journée entamée, trois matchs au plus : devant ; et la journée d’après, entière, même deux jours plus tard et entre d’autres clubs', () => {
+    // Le dimanche 3 janvier 2027 de Premier League : un match reste, et la journée suivante va du mardi au jeudi. Elle se collait à lui.
+    const joues = [match('2027-01-02 16:00', 'A - B'), match('2027-01-02 16:00', 'C - D'), match('2027-01-03 15:00', 'I - J')];
+    const suite = [match('2027-01-05 20:30', 'A - C'), match('2027-01-05 20:30', 'I - B'), match('2027-01-06 20:30', 'J - D'), match('2027-01-06 20:30', 'G - L'), match('2027-01-07 21:00', 'H - K')];
+    const dernier = match('2027-01-03 17:30', 'G - H');
+    const dimanche = laJournee([dernier, ...suite], paris('2027-01-03 16:17'), [...joues, dernier, ...suite]);
+    expect([dimanche.moment, noms(dimanche.devant), noms(dimanche.journee), noms(dimanche.apres)]).toEqual(['prochains', ['G-H'], noms(suite), []]);
+    // Le dimanche soir et le lundi d’une même journée : tous les deux devant, la suivante derrière.
+    const [lundi, ...dApres] = [match('2027-01-04 21:00', 'K - L'), match('2027-01-08 21:00', 'A - D'), match('2027-01-09 21:00', 'B - C')];
+    const finEnDeux = laJournee([dernier, lundi, ...dApres], paris('2027-01-03 16:17'), [...joues, dernier, lundi, ...dApres]);
+    expect([noms(finEnDeux.devant), noms(finEnDeux.journee)]).toEqual([['G-H', 'K-L'], ['A-D', 'B-C']]);
+    // Plus de trois matchs encore à jouer : c’est toujours la journée. « Encore 5 matchs » le samedi, quand d’autres ont commencé ce jour-là ;
+    // le dimanche matin, « 4 matchs » : il s’en joue quatre à cette date.
+    const reste = [match('2027-01-02 18:30', 'M - N'), ...[1, 2, 3].map((n) => match('2027-01-03 15:00', `M${n} - N${n}`)), dernier, ...suite];
+    const tous = [...joues.slice(0, 2), ...reste];
+    const [samedi, matin] = [laJournee(reste, paris('2027-01-02 17:00'), tous), laJournee(reste.slice(1), paris('2027-01-03 09:00'), tous)];
+    expect([samedi.moment, samedi.entamee, samedi.journee.length, noms(samedi.devant)]).toEqual(['weekEnd', true, 5, []]);
+    expect([matin.moment, matin.entamee, matin.journee.length]).toEqual(['weekEnd', false, 4]);
+    expect(laJournee(FIN_DECEMBRE, LUNDI).entamee, 'aucun de ses matchs n’a commencé').toBe(false);
+  });
+
+  test('ce que le titre annonce : la journée entière, du lundi à son dernier coup de sifflet, matchs joués compris', () => {
+    const semaine = [...FIN_DECEMBRE.slice(0, 7), match('2027-01-09 16:00', 'A - B'), match('2027-01-10 16:00', 'C - D')];
+    const dit = (quand, matchs = semaine) => { const { moment, avant, journee } = lAnnonce(matchs, paris(quand)); return [moment, noms(avant), noms(journee)]; };
+    const leWeekEnd = ['A-C', 'B-E', 'D-F', 'G-H'];
+    for (const quand of ['2026-12-28 09:00', '2026-12-29 21:00', '2026-12-29 23:10']) expect(dit(quand), quand).toEqual(['weekEnd', ['A-B', 'C-D', 'E-F'], leWeekEnd]);
+    // Les matchs d’avant sont joués : le week-end seul, le même jusqu’à la fin de son dernier match.
+    for (const quand of ['2026-12-30 09:00', '2027-01-01 22:00', '2027-01-02 17:00', '2027-01-03 16:17', '2027-01-03 19:30']) expect(dit(quand), quand).toEqual(['weekEnd', [], leWeekEnd]);
+    // Le dimanche soir, tout est joué : la semaine qui vient, tout de suite ; jamais « prochains matchs » pour une nuit.
+    expect(dit('2027-01-03 21:00')).toEqual(['weekEnd', [], ['A-B', 'C-D']]);
+    expect(dit('2027-01-04 09:00')).toEqual(['weekEnd', [], ['A-B', 'C-D']]);
+    // Une journée en semaine derrière : « cette semaine ». Un week-end sans aucun match n’est pas « joué » : le titre attend lundi.
+    expect(dit('2027-01-03 21:00', FIN_DECEMBRE)).toEqual(['semaine', [], ['A-D', 'B-F']]);
+    expect(dit('2027-01-10 21:00', [match('2027-01-05 20:30', 'A - B'), match('2027-01-16 16:00', 'A - C'), match('2027-01-17 16:00', 'B - D')])[0]).toBe('prochains');
+    expect(lAnnonce([], LUNDI)).toEqual({ moment: 'prochains', journee: [], avant: [] });
+  });
+
   test('un match reporté garde son jour, mais ne fait pas un week-end ; sans aucun match à jouer, pas de journée', () => {
     const reporte = match('2027-01-02 16:00', 'A - B', { statut: 'reporte' });
     const { moment, journee } = laJournee([match('2027-01-02 13:30', 'C - D'), reporte, match('2027-01-03 16:00', 'E - F')], LUNDI);
     expect([moment, noms(journee)]).toEqual(['weekEnd', ['C-D', 'A-B', 'E-F']]);
-    expect(laJournee([reporte], LUNDI)).toEqual({ moment: 'prochains', journee: [], avant: [], devant: [], apres: [reporte] });
+    expect(laJournee([reporte], LUNDI)).toEqual({ moment: 'prochains', journee: [], avant: [], devant: [], apres: [reporte], entamee: false });
     expect(laJournee([], LUNDI).journee).toEqual([]);
   });
 
@@ -127,7 +171,8 @@ test.describe('un week-end sans match', () => {
     const reprend = (matchs, quand) => apresUneTreve(matchs, matchs.find((m) => m.debut > quand), quand);
     expect(reprend(trois('Bundesliga', '2026-12-20 17:30', '2027-01-08 20:30'), LUNDI)).toBe(true);
     expect(reprend(trois('Premier League', '2027-01-07 21:00', '2027-01-16 13:30'), paris('2027-01-08 12:00')), 'un week-end de coupe').toBe(false);
-    expect(reprend(trois('Bundesliga', '2026-12-20 17:30', '2027-01-08 20:30'), paris('2027-01-05 12:00')), 'elle reprend cette semaine').toBe(false);
+    expect(reprend(trois('Bundesliga', '2026-12-20 17:30', '2027-01-08 20:30'), paris('2027-01-05 12:00')), 'la semaine où elle reprend, celle où on la cherche le plus').toBe(true);
+    expect(reprend(trois('Bundesliga', '2026-12-20 17:30', '2027-01-08 20:30', '2027-01-09 15:30'), paris('2027-01-08 21:00')), 'son premier match joué').toBe(false);
     expect(reprend(trois('Ligue des champions', '2026-12-09 21:00', '2027-01-19 21:00'), LUNDI)).toBe(false);
     expect(reprend(trois('Ligue 1', '2027-08-13 20:45'), paris('2027-07-20 12:00')), 'une saison qui commence').toBe(true);
     expect(apresUneTreve([], null, LUNDI)).toBe(false);
@@ -156,10 +201,10 @@ test.describe('les mots', () => {
     expect(lignes(html)).toEqual(['ven. 1er|21:00|A – C', 'sam. 2|13:30|B – E', '16:00|D – F', 'dim. 3|17:30|G – H']);
     expect(html).toContain('<span class="visuellement-cache">Vendredi 1er janvier</span>');
     expect(html).toContain('<time datetime="2027-01-02T16:00:00+01:00">');
-    // La même heure n’est écrite qu’une fois, et dite à chaque ligne.
+    // La même heure se redit à chaque ligne, plus pâle : qui cherche son club la lit à côté de lui.
     const ensemble = horaires([{ matchs: ['A - B', 'C - D'].map((x) => match('2027-01-02 16:00', x)) }], FR);
-    expect(lignes(ensemble)).toEqual(['sam. 2|16:00|A – B', 'C – D']);
-    expect(ensemble.match(/16:00<\/(?:span><\/)?time>/g)).toHaveLength(2);
+    expect(lignes(ensemble)).toEqual(['sam. 2|16:00|A – B', '16:00|C – D']);
+    expect(ensemble.match(/<td class="horaires__idem">/g)).toHaveLength(1);
     expect(lignes(horaires([{ matchs: FIN_DECEMBRE.slice(3, 5) }], EN))).toEqual(['Fri 1|9:00 |pm|A v C', 'Sat 2|1:30 |pm|B v E']);
     // Une heure pas encore fixée se dit ; un match reporté n’y est pas, la feuille le dit.
     expect(lignes(horaires([{ matchs: [match('2027-01-02 16:00', 'A - B', { heureConfirmee: false }), match('2027-01-02 18:00', 'C - D', { statut: 'reporte' })] }], FR))).toEqual(['sam. 2|à confirmer|A – B']);
@@ -167,22 +212,31 @@ test.describe('les mots', () => {
 
   // Dix-huit matchs de Ligue des champions en deux soirs : le premier soir en entier, le second résumé, les clubs suivis d’abord.
   const NEUF = [...'ABCDEFGHI'];
-  const soir = (jour, n, heure = '21:00') => NEUF.slice(0, n).map((x) => match(`${jour} ${heure}`, `${x}${jour.slice(-1)} - ${x}x`));
-  test('plus de treize lignes : le dernier jour se résume, deux matchs par heure, les clubs suivis d’abord, « et 7 autres »', () => {
+  const soir = (jour, n, heure = '21:00') => [...NEUF, ...NEUF.map((x) => `${x}${x}`)].slice(0, n).map((x) => match(`${jour} ${heure}`, `${x}${jour.slice(-1)} - ${x}x`));
+  test('plus de treize lignes : la dernière heure se résume, autant de noms que l’écran en porte, les clubs suivis d’abord, « et 5 autres »', () => {
     const matchs = [...soir('2027-01-19', 9), ...soir('2027-01-20', 9)];
     const html = horaires([{ matchs }], { ...FR, suivi: (m) => m.domicile.court === 'E0' });
-    expect(lignes(html)).toHaveLength(11);
+    expect(lignes(html)).toHaveLength(13);
     // Un match par ligne, toujours : une ligne qui en porterait deux passerait à la suivante selon la largeur des lettres.
-    expect(lignes(html).slice(-2)).toEqual(['mer. 20|21:00|E0 – Ex', 'A0 – Ax et 7 autres']);
-    // Trois matchs à la même heure se disent tous : « et 1 autre » ne serait pas plus court.
+    expect(lignes(html).slice(-4)).toEqual(['mer. 20|21:00|E0 – Ex', '21:00|A0 – Ax', '21:00|B0 – Bx', '21:00|C0 – Cx et 5 autres']);
+    // Le dernier soir, dix-huit matchs à la même heure : une semaine avant, douze ou treize noms, jamais « et 16 autres ».
+    const dixHuit = lignes(horaires([{ matchs: soir('2027-01-27', 18) }], FR));
+    expect([dixHuit.length, dixHuit.at(-1)]).toEqual([13, '21:00|DD7 – DDx et 5 autres']);
+    // « Et 2 autres » suit un nom assez court pour sa ligne : celui-là passe en dernier.
+    const longs = ['Lens - PSG', 'Brentford - Crystal Palace', 'Nottingham Forest - Aston Villa', 'Mönchengladbach - Union Berlin'].map((x) => match('2027-01-27 21:00', x));
+    expect(lignes(horaires([{ matchs: [...soir('2027-01-26', 11), ...longs] }], FR)).slice(-2)).toEqual(['mer. 27|21:00|Brentford – Crystal Palace', '21:00|Lens – PSG et 2 autres']);
+    // Trois matchs à la même heure se disent tous ; quatorze matchs pour treize lignes : « et 2 autres », jamais « et 1 autre ».
     const trois = horaires([{ matchs: [...soir('2027-01-19', 9), ...soir('2027-01-20', 1, '18:45'), ...soir('2027-01-20', 3)] }], FR);
-    expect(lignes(trois).slice(-3)).toEqual(['21:00|A0 – Ax', 'B0 – Bx', 'C0 – Cx']);
+    expect(lignes(trois).slice(-3)).toEqual(['21:00|A0 – Ax', '21:00|B0 – Bx', '21:00|C0 – Cx']);
+    expect(lignes(horaires([{ matchs: soir('2027-01-27', 14) }], FR)).at(-1)).toBe('21:00|CC7 – CCx et 2 autres');
   });
 
-  test('les matchs du soir même ne se résument jamais ; un mercredi très chargé, le week-end ne garde qu’un nom par heure', () => {
-    const ceSoir = { matchs: soir('2026-12-30', 7), entier: true };
+  test('les matchs du jour même ne se résument jamais ; un mercredi très chargé, le week-end ne garde qu’un nom par heure', () => {
+    // Le dernier soir de Ligue des champions, chacun cherche le sien : les dix-huit y sont.
+    expect(lignes(horaires([{ matchs: soir('2027-01-27', 18) }], { ...FR, aujourdhui: '2027-01-27' }))).toHaveLength(18);
+    const ceSoir = { matchs: soir('2026-12-30', 7) };
     const weekEnd = { titre: '<p>Du vendredi 1er au dimanche 3 janvier</p>', matchs: [match('2027-01-01 21:00', 'Leeds - Everton'), match('2027-01-02 13:30', 'Brighton - Man United'), ...['Arsenal - Ipswich', 'Liverpool - Coventry', 'Brentford - Crystal Palace', 'Sunderland - Hull City', 'Fulham - Nottingham'].map((x) => match('2027-01-02 16:00', x)), match('2027-01-02 18:30', 'Bournemouth - Aston Villa'), match('2027-01-03 15:00', 'Chelsea - Newcastle'), match('2027-01-03 17:30', 'Man City - Tottenham')] };
-    const html = horaires([ceSoir, weekEnd], FR);
+    const html = horaires([ceSoir, weekEnd], { ...FR, aujourdhui: '2026-12-30' });
     const [avant, apres] = html.split('<p>Du vendredi 1er au dimanche 3 janvier</p>');
     expect(lignes(avant)).toHaveLength(7);
     expect(lignes(apres)).toEqual(['ven. 1er|21:00|Leeds – Everton', 'sam. 2|13:30|Brighton – Man United', '16:00|Arsenal – Ipswich et 4 autres', '18:30|Bournemouth – Aston Villa', 'dim. 3|15:00|Chelsea – Newcastle', '17:30|Man City – Tottenham']);
@@ -191,6 +245,10 @@ test.describe('les mots', () => {
   test('les mêmes lignes, en texte, pour la bande', () => {
     expect(horairesEnTexte([{ matchs: FIN_DECEMBRE.slice(3, 5) }], FR)).toBe('ven. 1er, 21:00 A – C\nsam. 2, 13:30 B – E');
     expect(horairesEnTexte([{ matchs: FIN_DECEMBRE.slice(3, 4) }], EN)).toBe('Fri 1, 9:00 pm A v C');
+    // C’est l’heure qui est à confirmer, pas le match. Un message porte plus de lignes qu’un écran.
+    const sansHeure = [{ matchs: [match('2027-01-02 16:00', 'A - B', { heureConfirmee: false })] }];
+    expect([horairesEnTexte(sansHeure, FR), horairesEnTexte(sansHeure, EN)]).toEqual(['sam. 2, heure à confirmer : A – B', 'Sat 2, time to be confirmed: A v B']);
+    expect(horairesEnTexte([{ matchs: soir('2027-01-27', 18) }], { ...FR, auPlus: 20 }).split('\n')).toHaveLength(18);
   });
 });
 

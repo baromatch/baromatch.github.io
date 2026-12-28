@@ -9,7 +9,7 @@ import { HEURE_MS, JOUR_MS } from './donnees.mjs';
 import { FOND_DES_PAGES } from './gabarits.mjs';
 import { estFerie, heureDuJour, jourDeParis, joursEntre } from './heure.mjs';
 import { insigne, paireDInsignes, TAILLES } from './insigne.mjs';
-import { apresUneTreve, desJours, enHaut, horaires, horairesEnTexte, laJournee, lAnnonce, lesDates, lHeurePleine, semaineDe, weekEndsDeCoupe, weekEndSansMatch } from './journee.mjs';
+import { apresUneTreve, desJours, enHaut, horaires, horairesEnTexte, laJournee, lAnnonce, lesDates, leTour, lHeurePleine, semaineDe, weekEndsDeCoupe, weekEndSansMatch } from './journee.mjs';
 import { debutDe } from './jsonld.mjs';
 import { VOIX } from './langue.mjs';
 import { questionDuSoir } from './question-du-soir.mjs';
@@ -32,6 +32,8 @@ const BEAUCOUP = 11;
 // Les clubs d’un championnat : ceux qui y jouent, ou y ont joué, ces deux derniers mois ; après l’été, ceux de la saison qui vient, et eux seuls.
 const DEUX_MOIS_MS = 60 * JOUR_MS;
 const UN_ETE = 45;
+// Les matchs que la description d’un tour nomme, les plus attendus d’abord.
+const PHARES = 3;
 // La Ligue 1 et la Bundesliga, les plus petites des compétitions suivies.
 const CLUBS_AU_MOINS = 18;
 // Les mois, en court, sous un club.
@@ -43,6 +45,10 @@ const aJouer = (matchs) => matchs.filter((m) => !m.statut);
 // Une coupe d’Europe dont l’appli n’a que les matchs des clubs français (la Ligue Europa), ou presque : un match sans eux, ajouté un jour, ne fait pas
 // la soirée entière. La page le dit, et ne se donne pas pour toute la compétition. francais : les clés des clubs de Ligue 1.
 export const nAQueLesFrancais = (matchs, francais) => matchs.filter((m) => lesDeux(m).some(({ cle }) => francais.has(cle))).length * 4 > matchs.length * 3;
+// Un tour à élimination (« les 16es de finale ») est le nom qu’on tape : il va dans le titre. Une journée numérotée, seulement devant ses dates.
+const aElimination = (tour) => Boolean(tour) && /finale/i.test(tour.fr);
+const sansArticle = (nom) => nom.replace(/^(?:les|la|le) /, '');
+const deLArticle = (nom) => nom.replace(/^les /, 'des ').replace(/^le /, 'du ').replace(/^la /, 'de la ');
 
 // Des phrases, chacune en un ou plusieurs bouts ([ce qui se lit, son HTML]), sur des rangées de RANGEE signes au plus : la coupe est la même sur
 // chaque téléphone et dans chaque police, et le premier écran ne bouge pas quand celle du site arrive (competition.css, .rangee). Une phrase trop
@@ -66,7 +72,8 @@ const enRangees = (phrases) => {
 // t : les textes de la langue (« leProchain », « ceSoir », « journee »). avecPage(m) : ce match a sa page dans cette langue. statutDe(m) :
 // « Reporté », ou rien. combienDeBars(m) : les bars qui l’annoncent ; barsDuMatch(m) : ce nombre en mots, ou rien. depuis(m) : « Commencé à
 // 21:00 ». suivis : les clubs que l’on suit d’abord, du plus suivi au moins suivi (leurs clés). leClub(club) : son nom après « chez » (« l’Inter »).
-export const morceauxDUneCompetition = ({ langue = 'fr', t, maintenant, avecPage, statutDe, combienDeBars, barsDuMatch, depuis, suivis, leClub }) => {
+// versLaCompetition(nom) : la page d’une autre compétition dans cette langue, ou rien.
+export const morceauxDUneCompetition = ({ langue = 'fr', t, maintenant, avecPage, statutDe, combienDeBars, barsDuMatch, depuis, suivis, leClub, versLaCompetition = () => null }) => {
   const tj = t.journee;
   const voix = VOIX[langue];
   const commence = (m) => etatDuMatch(m, maintenant) === 'commence';
@@ -94,6 +101,8 @@ export const morceauxDUneCompetition = ({ langue = 'fr', t, maintenant, avecPage
   // Dans l’ordre des coups d’envoi ; à la même minute, les clubs que l’on suit d’ici d’abord (« Lille – Slovan Bratislava » avant « AEK
   // Athènes – Rome »).
   const dansLOrdre = (matchs) => matchs.toSorted((a, b) => a.debut - b.debut || Math.min(...rangsSuivis(a), suivis.length) - Math.min(...rangsSuivis(b), suivis.length) || a.slug.localeCompare(b.slug));
+  // Les plus attendus d’ici : deux clubs suivis d’abord, puis l’ordre de la liste (le PSG en tête).
+  const lesPlusSuivis = (matchs) => matchs.toSorted((a, b) => rangsSuivis(b).length - rangsSuivis(a).length || Math.min(...rangsSuivis(a), suivis.length) - Math.min(...rangsSuivis(b), suivis.length) || a.debut - b.debut);
 
   // ---------- Une ligne, une affiche, un pli ----------
   const ligneDuJour = (m) => rangDuMatch(m, { avecPage: avecPage(m), sousUnJour: true, sansCompetition: true, suite: statutDe(m) || barsDuMatch(m).trim(), langue });
@@ -147,8 +156,8 @@ ${rangs(duJour.map(ligneDuJour))}
   // nom : celui des données (« LaLiga ») ; dit : celui qu’on tape (« Liga ») ; avecArticle : « la Liga ». tous : ses matchs, joués compris ;
   // toutes : ceux de chaque compétition (une coupe explique un week-end sans match) ; suivants : ceux qui n’ont pas commencé, dans l’ordre ;
   // commences : ceux qui se jouent. enFrance : la Ligue 1, où « à l’heure de Paris » ne dit rien. partielle : l’appli n’a que les matchs des
-  // clubs français de cette coupe ; la page le dit partout.
-  const laCompetition = ({ nom, dit = nom, avecArticle = nom, tous, toutes, suivants, commences, enFrance = false, partielle = false }) => {
+  // clubs français de cette coupe ; la page le dit partout. tours : ceux de cette compétition (suivre.json ; journee.mjs, leTour).
+  const laCompetition = ({ nom, dit = nom, avecArticle = nom, tous, toutes, suivants, commences, enFrance = false, partielle = false, tours = [] }) => {
     const sesMatchs = dansLOrdre(tous);
     const ensemble = partielle && aJouer(suivants).length <= LIGNES;
     const { moment, journee, avant, devant, apres: ensuite, suite, entamee } = laJournee(suivants, maintenant, sesMatchs, { commences, ensemble });
@@ -159,11 +168,16 @@ ${rangs(duJour.map(ligneDuJour))}
     const nombre = combienEnTout === 1 ? 'un' : 'plusieurs';
     const treve = apresUneTreve(tous, prochain, maintenant);
     const question = questionDuSoir({ matchs: tous, prochain, maintenant, sujet: { competition: dit }, t, langue });
+    // Le tour que l’écran montre, et celui que le titre annonce (un dimanche soir, ils diffèrent). L’appli n’en a parfois qu’une partie : la page
+    // dit combien de matchs il compte, et ne se donne pas pour le tour entier.
+    const [tour, tourAnnonce] = partielle ? [null, null] : [leTour(tours, dites), leTour(tours, annonce.journee)];
+    const nomDuTour = tour && sansArticle(tour[langue]);
+    const ilEnManqueAuTour = Boolean(tourAnnonce) && annonce.journee.length < tourAnnonce.matchs;
 
     // « 10 matchs » ; de quelques matchs d’une coupe, « 3 matchs de clubs français » ; la journée entamée, « encore 3 matchs ».
     const enNombre = (n, { reste = false } = {}) => {
       const matchs = partielle ? remplir(tj.deFrancais[n > 1 ? 'plusieurs' : 'un'], { matchs: compter(n) }) : compter(n);
-      return reste ? remplir(tj.encore, { matchs }) : matchs;
+      return `${reste ? remplir(tj.encore, { matchs }) : matchs}${ilEnManqueAuTour ? tj.deNotreListe : ''}`;
     };
     // De la Ligue 1, personne ne dit « à l’heure de Paris ».
     const heureDeParis = enFrance ? '' : tj.heureDeParis;
@@ -183,20 +197,22 @@ ${rangs(duJour.map(ligneDuJour))}
       if (!premier) return null;
       const [n, dates] = [annonce.journee.length, lesDates(annonce.journee, langue)];
       return {
-        nom: avecArticle, competition: dit, dates, Dates: capitale(dates), Avant: annonce.avant.length ? capitale(lesDates(annonce.avant, langue)) : '',
+        nom: avecArticle, competition: dit, dates, Dates: capitale([tourAnnonce && sansArticle(tourAnnonce[langue]), dates].filter(Boolean).join(', ')), Avant: annonce.avant.length ? capitale(lesDates(annonce.avant, langue)) : '',
+        ...(tourAnnonce ? { duTour: deLArticle(tourAnnonce[langue]), phares: lesPlusSuivis(annonce.journee).slice(0, PHARES).map(nomDuMatch).join(', ') } : {}),
         matchs: compte(n, entiere), ensemble: compte(n + annonce.avant.length, false), autres: n - 1, fin: voix.jour(annonce.journee.at(-1).debut),
         // Deux jeudis dans la même phrase : celui-là a sa date.
         match: nomDuMatch(premier), quand: quandDe(premier), coup: joursEntre(premier.debut, annonce.journee.at(-1).debut) < 7 ? quandDe(premier, semaine(premier)) : quandDe(premier),
       };
     })();
-    const titre = valeurs && tj.titres[cle].map((modele) => remplir(modele, valeurs)).find((x) => x.length <= TITRE_MAX);
+    const titresPossibles = [...(aElimination(tourAnnonce) ? tj.titres.tour?.[cle] ?? [] : []), ...tj.titres[cle]];
+    const titre = valeurs && titresPossibles.map((modele) => remplir(modele, valeurs)).find((x) => x.length <= TITRE_MAX);
     // Les dates, combien de matchs, le premier coup d’envoi : rien qui ne soit faux le lendemain. Un match dont l’heure n’est pas fixée ne donne
     // pas un premier coup d’envoi ; un seul jour ne se dit pas « jour par jour ».
     const descriptions = (() => {
       if (!valeurs) return [];
       const [premier] = annonce.journee;
       const sansHeure = annonce.journee.some((m) => !m.heureConfirmee && joursEntre(premier.debut, m.debut) === 0);
-      const modeles = annonce.avant.length ? tj.descriptions.avecAvant : sansHeure ? tj.descriptions.sansHeure : cle === 'reprise' && valeurs.autres < 2 ? tj.descriptions.journee : tj.descriptions[cle] ?? tj.descriptions.journee;
+      const modeles = annonce.avant.length ? tj.descriptions.avecAvant : aElimination(tourAnnonce) && tj.descriptions.tour ? tj.descriptions.tour : sansHeure ? tj.descriptions.sansHeure : cle === 'reprise' && valeurs.autres < 2 ? tj.descriptions.journee : tj.descriptions[cle] ?? tj.descriptions.journee;
       const plusieursJours = annonce.avant.length > 0 || desJours(annonce.journee).length > 1;
       return modeles.filter((modele) => plusieursJours || !modele.includes(tj.jourParJour)).map((modele) => remplir(sansParis(modele), valeurs));
     })();
@@ -208,11 +224,13 @@ ${rangs(duJour.map(ligneDuJour))}
     const etCeSoir = cle === 'weekEnd' && ceJour && jourDeParis(maintenant) < jourDeParis(annonce.journee[0].debut) ? `${enClair(ceJour)}${voix.et}` : '';
     // Un dimanche soir, une fois le week-end joué, l’écran est à la suite : le grand titre aussi, « les prochains matchs ».
     const cleDuTitre = annonce.jouee && cle !== 'partielle' ? 'prochains' : cle;
-    const [, virgule, momentDit] = tj.moment[cleDuTitre]?.match(/^(,?) ?(.+)$/) ?? [];
+    // « Coupe de France, / les 16es de finale », tant que ce n’est pas ce week-end.
+    const leTourEnTitre = cleDuTitre === 'prochains' && aElimination(tour);
+    const [, virgule, momentDit] = (leTourEnTitre ? `, ${tour[langue]}` : tj.moment[cleDuTitre])?.match(/^(,?) ?(.+)$/) ?? [];
     const lignesDuTitre = momentDit ? [[`${dit}${virgule}`, 'nom'], [`${etCeSoir}${momentDit}`, 'nom', etCeSoir]] : [[tj.devant[cleDuTitre]], ...lignesDuNom(`de ${cleDuTitre === 'reprise' ? avecArticle : dit}`, { seule: 9 })];
     const titreDesMatchs = (() => {
-      const quoi = partielle ? 'partielle' : combienEnTout === 1 ? 'un' : treve && moment === 'weekEnd' && tj.titre.reprise ? 'reprise' : moment;
-      const dite = remplir(tj.titre[quoi], { competition: dit, nom: avecArticle });
+      const quoi = partielle ? 'partielle' : combienEnTout === 1 ? 'un' : treve && moment === 'weekEnd' && tj.titre.reprise ? 'reprise' : tour && tj.titre.tour && (aElimination(tour) || moment === 'prochains') ? 'tour' : moment;
+      const dite = remplir(tj.titre[quoi], { competition: dit, nom: avecArticle, ...(tour ? { tour: tour[langue], Tour: capitale(tour[langue]) } : {}) });
       return desJours(journee).length > 1 ? dite : dite.replace(`, ${tj.jourParJour}`, '');
     })();
 
@@ -295,8 +313,11 @@ ${rangs(duJour.map(ligneDuJour))}
       const dates = () => {
         // « Pas de match ce week-end : c’est la trêve. Reprise : du vendredi 8 au dimanche 10 janvier » : sans ce mot, les dates se lisaient comme
         // celles de la trêve (les deux visiteurs, 28 décembre 2026).
-        const lesSiennes = pauseDAbord ? `${e(tj.pasCeWeekEnd.retour)} ${enHaut(lesDates(dites, langue))},` : `${enHaut(capitale(lesDates(dites, langue)))}${tj.deuxPoints}`;
-        const compte = enNombre(dites.length, { reste: entamee });
+        // Un numéro de journée ne passe devant les dates que s’il tient sur leur rangée : sur un petit téléphone, une de plus pousse le bouton dehors.
+        const [avecSonTour, sansTour] = [`${nomDuTour}, ${lesDates(dites, langue)}`, lesDates(dites, langue)];
+        const quand = nomDuTour && !leTourEnTitre && (aElimination(tour) || avecSonTour.length < RANGEE) ? avecSonTour : sansTour;
+        const lesSiennes = pauseDAbord ? `${e(tj.pasCeWeekEnd.retour)} ${enHaut(lesDates(dites, langue))},` : `${enHaut(capitale(quand))}${tj.deuxPoints}`;
+        const compte = ilEnManqueAuTour && dites.length === annonce.journee.length ? remplir(tj.surTous, { matchs: compter(dites.length), total: tourAnnonce.matchs }) : enNombre(dites.length, { reste: entamee });
         // La réponse vient de dire « 18 matchs, tous à 21:00 » : le nombre ne se redit pas dessous.
         const dit = enCourt ? compte : [duJour.length === dites.length && dites.length > 1 ? '' : compte, heureDeParis].filter(Boolean).join(', ');
         const leReleve = !enCourt && tj.aJour ? remplir(tj.aJour, { jour: voix.jour(maintenant).split(' ').slice(1).join(' ') }) : '';
@@ -341,7 +362,12 @@ ${apres(message)}
     // que les clubs français de cette coupe, peu de clubs, ou neuf matchs d’une journée de dix (un match reporté, lui, y est).
     const enTout = annonce.journee.length + journee.filter((m) => m.statut).length;
     const ilEnManque = clubsConnus > 0 && (clubsConnus < CLUBS_AU_MOINS || (CHAMPIONNATS.has(nom) && enTout * 2 < clubsConnus && enTout * 4 >= clubsConnus));
-    const intro = (phrase) => [phrase, partielle ? tj.partielle : ilEnManque ? remplir(tj.incomplete, { competition: dit }) : ''].filter(Boolean).join(' ');
+    const ceQuiManque = () => {
+      if (partielle) return tj.partielle;
+      if (ilEnManqueAuTour) return remplir(tj.tourIncomplet, { total: tourAnnonce.matchs, n: annonce.journee.length });
+      return !tourAnnonce && ilEnManque ? remplir(tj.incomplete, { competition: dit }) : '';
+    };
+    const intro = (phrase) => [phrase, ceQuiManque()].filter(Boolean).join(' ');
 
     // « Pas de Premier League les 9 et 10 janvier : c’est le week-end de la Coupe d’Angleterre. » Des dates : vrai toujours, un moteur peut le citer.
     const court = (jour) => voix.jour(Date.parse(`${jour}T12:00:00Z`)).split(' ').slice(1);
@@ -356,7 +382,11 @@ ${apres(message)}
       if (!pasCeWeekEnd || !deLaCoupe.length || (dites.length > 0 && deLaCoupe[0].debut < dites[0].debut) !== avantElle) return '';
       const yJouent = new Set(laPause.siens.flatMap(lesDeux).map(({ cle: sien }) => sien));
       const tousYSont = clubsConnus >= CLUBS_AU_MOINS && aJouer(tous).flatMap(lesDeux).every(({ cle: sien }) => yJouent.has(sien));
-      return chapitre({ id: 'titre-coupe', titre: remplir(tj.coupe.titre, { coupe: laPause.coupe }), intro: `${sansElle(laPause)} ${remplir(tousYSont ? tj.coupe.tous : tj.coupe.certains, { competition: dit, n: clubsConnus })}`, corps: enLignes(deLaCoupe) });
+      const saPage = versLaCompetition(laPause.coupe);
+      return chapitre({
+        id: 'titre-coupe', titre: remplir(tj.coupe.titre, { coupe: laPause.coupe }), intro: `${sansElle(laPause)} ${remplir(tousYSont ? tj.coupe.tous : tj.coupe.certains, { competition: dit, n: clubsConnus })}`,
+        corps: `${enLignes(deLaCoupe)}${saPage ? `\n${sommaire([[saPage, remplir(tj.coupe.lien, { coupe: laPause.coupe })]])}` : ''}`,
+      });
     };
 
     // Ce qui se joue d’ici la journée : avant elle sur la feuille, dans l’ordre des jours (le premier écran a déjà donné la journée). Le lien
@@ -391,7 +421,7 @@ ${apres(message)}
       const cesMatchs = aJouer([...devant, ...journee]).filter((m) => m.heureConfirmee);
       const aujourdhui = cesMatchs.filter(estDuJour);
       const dAbord = aujourdhui.length ? aujourdhui : cesMatchs;
-      const [exemple] = dAbord.toSorted((a, b) => rangsSuivis(b).length - rangsSuivis(a).length || Math.min(...rangsSuivis(a), suivis.length) - Math.min(...rangsSuivis(b), suivis.length) || a.debut - b.debut);
+      const [exemple] = lesPlusSuivis(dAbord);
       const pleine = !partielle && [aujourdhui, cesMatchs].map(lHeurePleine).find((heure) => heure?.matchs.length > 2);
       const deJour = cesMatchs.find((m) => heureDuJour(m.debut) < LE_SOIR);
       const ferie = cesMatchs.find((m) => estFerie(jourDeParis(m.debut)));
@@ -438,7 +468,8 @@ ${apres(message)}
         return ` <small>${e(contre(m, sien))}</small> <small><time datetime="${debutDe(m)}">${enHaut(insecable(jour))}${m.heureConfirmee ? ` ${e(insecable(voix.heure(m.debut)))}` : ''}</time></small>`;
       };
       return chapitre({
-        id: 'titre-clubs', titre: remplir(tj.clubs[partielle ? 'partielle' : 'tous'], { nom: avecArticle }), corps: `<ul class="ecurie">
+        // Des clubs amateurs, sans page ici, n’y sont pas : le titre ne dit pas « les clubs de la Coupe de France ».
+        id: 'titre-clubs', titre: remplir(tj.clubs[partielle ? 'partielle' : siens.length < clubs.length && tj.clubs.amateurs ? 'amateurs' : 'tous'], { nom: avecArticle }), corps: `<ul class="ecurie">
 ${siens.map(({ club, m, ou, nomDit }) => `<li><${ou ? `a href="${ou}"` : 'span'}>${insigne(club, { taille: TAILLES.liste, fond: FOND_DES_PAGES })}<b>${e(nomDit)}</b>${quandJoue(club, m)}</${ou ? 'a' : 'span'}></li>`).join('\n')}
 </ul>`,
       });

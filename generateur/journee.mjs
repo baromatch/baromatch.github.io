@@ -107,6 +107,15 @@ export const lAnnonce = (matchs, maintenant, { ensemble = false } = {}) => {
   return { moment: momentDe(siennes[rang], semaine), jouee: estJouee(siennes[rang]), journee: siennes[rang].matchs, avant: [...deLaVeille, ...siennes.slice(0, rang).flatMap((j) => j.matchs)] };
 };
 
+// Le tour d’une coupe ou la journée d’un championnat (« les 16es de finale », « la 7e journée »), comme on les tape : relevés chez l’organisateur
+// (suivre.json, « tours »), car l’appli ne les donne pas. Celui dont les dates couvrent chacun de ces matchs ; aucun, la page n’en dit rien. Un
+// championnat dont le compte n’y est pas (un match en retard, joué ces jours-là) n’a pas de numéro non plus.
+export const leTour = (tours, matchs) => {
+  const siens = matchs.filter((m) => !m.statut);
+  const tour = siens.length ? tours.find(({ du, au }) => siens.every((m) => jourDuMatch(m) >= du && jourDuMatch(m) <= au)) : null;
+  return tour && (siens.length === tour.matchs || (siens.length < tour.matchs && !CHAMPIONNATS.has(siens[0].competition))) ? tour : null;
+};
+
 // Un championnat après une vraie trêve, jusqu’à son premier match : deux week-ends sans match au moins, donc plus de dix-sept jours entre son
 // dernier match et le prochain (d’un vendredi au lundi de la semaine d’après la suivante, il n’en manque qu’un). Un seul week-end laissé à une
 // coupe n’est pas une trêve : la page dit alors « Les prochains matchs ». Aucun match joué dans les données : une saison qui commence, quand le

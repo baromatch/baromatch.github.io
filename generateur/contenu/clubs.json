@@ -110,5 +110,9 @@
   "bodo-glimt": { "court": "Bodø/Glimt", "slugs": ["fk-bod-glimt"] },
   "fenerbahce": { "court": "Fenerbahçe", "slugs": ["fenerbahce-sk"] },
   "celtic": { "court": "Celtic", "de": "du Celtic", "slugs": ["celtic-fc"] },
-  "anderlecht": { "court": "Anderlecht", "slugs": ["rsc-anderlecht"] }
+  "anderlecht": { "court": "Anderlecht", "slugs": ["rsc-anderlecht"] },
+  "marseille-endoume": { "court": "Endoume", "slugs": ["us-marseille-endoume"] },
+  "aviron-bayonnais": { "court": "Bayonne", "slugs": ["aviron-bayonnais-fc"] },
+  "chambly-oise": { "court": "Chambly", "slugs": ["fc-chambly-oise"] },
+  "racing-besancon": { "court": "Besançon", "slugs": ["racing-besancon"] }
 }

@@ -610,7 +610,7 @@ test.describe('le contrôle et l’écriture', () => {
     expect(existsSync(path.join(sortie, 'en', 'premier-league', 'index.html'))).toBe(true);
   });
 
-  test('la page de la Premier League : indexable dès 2 matchs à venir, avec ou sans bar, et seulement tant qu’elle les a, comme sa jumelle', async () => {
+  test('la page de la Premier League : indexable dès 2 matchs à venir, avec ou sans bar ; ensuite un creux ne la ferme pas, ni sa jumelle, ni un club de la liste', async () => {
     const sortie = dossierVide();
     // Arsenal – Chelsea le samedi 24 à 16:00, qu’un bar de Paris montre ; Everton – Fulham le mardi 27, sans bar.
     const deux = JSON.parse(readFileSync(avecUnMatchDePremierLeague(['b-zinc']).replace('scenario:', ''), 'utf8'));
@@ -620,20 +620,39 @@ test.describe('le contrôle et l’écriture', () => {
     });
     const source = scenarioModifie(() => deux);
     const passer = (maintenant) => construire({ source, sortie, maintenant: Date.parse(maintenant), racine, contenu, rendu: null });
-    const pages = ['/en/premier-league/', '/matchs/competition/premier-league/'];
+    const pages = ['/en/premier-league/', '/matchs/competition/premier-league/', '/matchs/club/psg/'];
     const plan = () => readFileSync(path.join(sortie, 'sitemap.xml'), 'utf8');
-    const drapeaux = () => { const etat = JSON.parse(readFileSync(path.join(sortie, 'regarder-le-match', 'etat.json'), 'utf8')); return pages.map((chemin) => etat.pages[chemin].indexable); };
+    const lire = (chemin) => readFileSync(path.join(sortie, chemin, 'index.html'), 'utf8');
+    const ouvertes = (chemins = pages) => { const etat = JSON.parse(readFileSync(path.join(sortie, 'regarder-le-match', 'etat.json'), 'utf8')); return chemins.map((chemin) => etat.pages[chemin].indexable); };
     const premier = await passer('2026-10-23T08:00:00Z');
-    expect(drapeaux()).toEqual([true, true]);
+    expect(ouvertes()).toEqual([true, true, true]);
     for (const chemin of pages) { expect(plan()).toContain(`<loc>${ORIGINE}${chemin}</loc>`); expect(premier.changees).toContain(`${ORIGINE}${chemin}`); }
-    // Le lundi 26 : Arsenal – Chelsea est joué. Un seul match à venir, une page mince : les deux sortent de l’index et du plan du site, et
-    // IndexNow le sait.
-    const lundi = await passer('2026-10-26T08:00:00Z');
-    expect(drapeaux()).toEqual([false, false]);
-    for (const chemin of pages) { expect(plan()).not.toContain(`<loc>${ORIGINE}${chemin}</loc>`); expect(lundi.changees).toContain(`${ORIGINE}${chemin}`); }
-    const page = readFileSync(path.join(sortie, 'en', 'premier-league', 'index.html'), 'utf8');
-    expect(page).toContain('For now, no Paris bar on Baromatch has listed an upcoming Premier League match.');
-    expect(page).not.toContain('Le Zinc des Amis');
+    // Le lundi 26 : Arsenal – Chelsea est joué, il reste un match. Une page que Google a déjà ne se ferme pas pour si peu.
+    await passer('2026-10-26T08:00:00Z');
+    expect(ouvertes()).toEqual([true, true, true]);
+    expect(lire('en/premier-league')).toContain('For now, no Paris bar on Baromatch has listed an upcoming Premier League match.');
+    expect(lire('en/premier-league')).not.toContain('Le Zinc des Amis');
+    // Dix jours sans un match annoncé : les pages restent ouvertes, l’anglaise et la française toujours liées, et elles disent que les prochains
+    // ne sont pas encore au programme.
+    await passer('2026-11-06T08:00:00Z');
+    expect(ouvertes()).toEqual([true, true, true]);
+    for (const chemin of pages) {
+      expect(plan(), chemin).toContain(`<loc>${ORIGINE}${chemin}</loc>`);
+      expect(lire(chemin), chemin).toContain('<meta name="robots" content="max-image-preview:large">');
+    }
+    expect(lire('en/premier-league')).toContain('hreflang="x-default"');
+    expect(lire('en/premier-league')).toContain('No Premier League match in Baromatch’s calendar for now. The next ones show up here as soon as they are in.');
+    expect(lire('matchs/competition/premier-league')).toContain('Les prochains arrivent ici dès qu’ils sont annoncés.');
+    // Une page qui n’a jamais été ouverte ne profite pas de la règle : avec un seul match à venir, elle attend toujours le deuxième.
+    expect(ouvertes(['/matchs/club/lille/', '/matchs/competition/ligue-europa/'])).toEqual([false, false]);
+    // Plus de 45 jours après son dernier match (Everton – Fulham, le 27 octobre), la page sort de l’index et du plan du site, et IndexNow le sait ;
+    // celle du PSG, qui a joué le 20 novembre, reste ouverte sans un match au programme, jusqu’au 4 janvier.
+    const fermees = await passer('2026-12-12T08:00:00Z');
+    expect(ouvertes()).toEqual([false, false, true]);
+    for (const chemin of pages.slice(0, 2)) { expect(plan()).not.toContain(`<loc>${ORIGINE}${chemin}</loc>`); expect(fermees.changees).toContain(`${ORIGINE}${chemin}`); }
+    expect(lire('matchs/club/psg')).toContain('Les prochains arrivent ici dès qu’ils sont annoncés.');
+    await passer('2027-01-06T08:00:00Z');
+    expect(ouvertes()).toEqual([false, false, false]);
   });
 
   test('un match retiré du programme : « no longer in the calendar », en noindex, comme sa jumelle', async () => {
@@ -677,8 +696,11 @@ test.describe('les textes en anglais', () => {
     const [fr, en] = [cles(TEXTES_SUIVRE.journee), cles(textes.competition.journee)];
     // Ce que l’une dit et l’autre non : la reprise d’un championnat après sa trêve, le jour du relevé et la page de Paris, arrondissement par
     // arrondissement ; l’heure du Royaume-Uni un jour de match, et la règle anglaise du samedi 15 h. Et les mots du titre, au-dessus du nom en français,
-    // dessous en anglais.
-    expect(fr.filter((cle) => !en.includes(cle))).toEqual(['devant.reprise', 'devant.prochains', 'devant.un', 'aJour', 'titre.reprise', 'descriptions.reprise', 'ou.parArrondissement']);
+    // dessous en anglais. Et tout ce qui dit un tour de coupe, ou une liste à qui il manque des matchs de ce tour : la Coupe de France n’a pas de page
+    // en anglais.
+    const duneCoupe = ['coupe.lien', 'titres.tour.weekEnd', 'titres.tour.semaine', 'titres.tour.prochains', 'titres.tour.un', 'descriptions.tour', 'surTous', 'deNotreListe', 'tourIncomplet', 'clubs.amateurs'];
+    expect(fr.filter((cle) => !en.includes(cle) && !duneCoupe.includes(cle))).toEqual(['devant.reprise', 'devant.prochains', 'devant.un', 'aJour', 'titre.reprise', 'descriptions.reprise', 'ou.parArrondissement']);
+    expect(duneCoupe.filter((cle) => !fr.includes(cle) || en.includes(cle))).toEqual([]);
     expect(en.filter((cle) => !fr.includes(cle))).toEqual(['moment.reprise', 'moment.prochains', 'moment.un', 'heureDIci', 'ou.regle', 'ou.regleSuite']);
     expect(Object.keys(textes.selection).sort()).toEqual(['Ligue Conférence', 'Ligue Europa', 'Ligue des champions', 'Premier League']);
     expect(textes.clubsSuivis).toEqual(['psg']);

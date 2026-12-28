@@ -15,7 +15,7 @@
 // L’index : une page de match, avec au moins 2 vrais bars de Paris (la règle des pages de match, SEUILS.barsParMatch) ;
 // /en/, dès que Paris a un vrai bar publié (la règle de sa jumelle, la page de Paris : pages.mjs), qu’il montre un match
 // choisi ou pas ; la page d’une compétition, dès 2 matchs à venir, avec ou sans bar, comme sa jumelle française (suivre.mjs,
-// MATCHS_POUR_L_INDEX). Jusqu’au 28 décembre 2026, elle attendait un bar de Paris : elle ne disait que des heures, une partie des matchs, et
+// dansLIndex). Jusqu’au 28 décembre 2026, elle attendait un bar de Paris : elle ne disait que des heures, une partie des matchs, et
 // presque rien d’autre. Elle répond maintenant à elle seule (« premier league matches this weekend », à l’heure de Paris, toute la journée,
 // et comment trouver un bar) ; sans bar, elle le dit, et son titre ne promet rien. hreflang (fr ↔ en, x-default vers le français) seulement
 // entre deux jumelles indexables qui passent le contrôle, et le lien visible « English » / « Français » dès qu’elles le passent
@@ -38,7 +38,7 @@ import { cheminEnAnglais, heureALAnglaise, jourALAnglaise, jourEntierALAnglaise,
 import { corpsDuMatch, FEUILLE_DU_MATCH } from './match.mjs';
 import { couper, grouperParLieu, SEUILS } from './pages.mjs';
 import { chapitre, etatDuMatch as ouEnEst, feuille, lieux, motsDeLaScene, pageDeLaFeuille, rangDuMatch, rangs, resteSurCarton, SANS_EXTRAIT, scene, sommaire, surLesDeuxPages, titreEnLignes } from './scene.mjs';
-import { cheminDeLaCompetition, feuillesDUneCompetition, MATCHS_POUR_L_INDEX } from './suivre.mjs';
+import { cheminDeLaCompetition, dansLIndex, feuillesDUneCompetition, TEXTES_SUIVRE } from './suivre.mjs';
 import { tableauPossible } from './tableau.mjs';
 import { echapper as e, sansAccents, slug as motsDuNom } from './texte.mjs';
 import { titreJustifie } from './titre.mjs';
@@ -106,7 +106,7 @@ const description = (...candidats) => choisir(candidats, DESCRIPTION_MIN, DESCRI
 
 // pages : celles du passage en français (les pages de matchs, dont celles des matchs passés) ; images : le rendu des
 // images de partage est là (une page de match reprend alors l’image de sa jumelle).
-export const fabriquerLesPagesAnglaises = ({ donnees, contenu, cadre, avecPresse = false, pages = [], images = false }) => {
+export const fabriquerLesPagesAnglaises = ({ donnees, contenu, cadre, avecPresse = false, pages = [], anciens = {}, images = false }) => {
   const t = contenu.anglais ?? TEXTES_EN;
   const { marque, textes, competitions = {} } = contenu;
   const { maintenant } = donnees;
@@ -426,7 +426,7 @@ ${tp.conseils.map((conseil) => { const [, phrase, reste] = /^(.+?\.) (.+)$/.exec
 
   // La page d’une compétition : la jumelle de sa page en français (suivre.mjs), avec les mêmes morceaux dans le même ordre (competition.mjs),
   // dans les mots d’ici ; ses bars sont ceux de Paris. Elle répond à ce qu’on tape (« premier league matches this weekend », « … paris time »)
-  // avec ou sans bar : indexable comme sa jumelle, dès 2 matchs à venir. Chaque disque mène au prochain match de son club, en anglais.
+  // avec ou sans bar : indexable comme sa jumelle (suivre.mjs, dansLIndex). Chaque disque mène au prochain match de son club, en anglais.
   // autres : une seconde liste (la Ligue Europa et la Ligue Conférence) ; intro : ce que la page dit de la compétition ; partielle : l’appli n’en
   // a que les matchs des clubs français.
   const tc = t.competition;
@@ -443,9 +443,12 @@ ${tp.conseils.map((conseil) => { const [, phrase, reste] = /^(.+?\.) (.+)$/.exec
     const matchs = morceaux.dansLOrdre(deSorte(cle).filter((m) => ouEnEst(m, maintenant) !== 'joue'));
     const [commences, suivants] = [matchs.filter(commence), matchs.filter((m) => !commence(m))];
     const joues = matchs.filter((m) => !m.statut);
-    const la = morceaux.laCompetition({ nom, tous: tous.filter((m) => m.sorte === cle), toutes: tous, suivants, commences, partielle });
+    // Les tours sont ceux de sa jumelle (suivre.json), quand ils ont leur nom en anglais.
+    const tours = Object.values(TEXTES_SUIVRE.competitions).find((c) => cheminDeLaCompetition(c.cle) === jumelle)?.tours?.filter((tour) => tour.en);
+    const la = morceaux.laCompetition({ nom, tous: tous.filter((m) => m.sorte === cle), toutes: tous, suivants, commences, partielle, tours });
     const { enMots, enScene, journee, avant, question } = la;
-    const indexable = joues.length >= MATCHS_POUR_L_INDEX;
+    const { dernierMatch } = pages.find((p) => p.chemin === jumelle)?.memoire ?? {};
+    const indexable = dansLIndex({ joues, dejaOuverte: anciens.ouvertes?.has(chemin), dernierMatch: Date.parse(dernierMatch), maintenant });
     const bars = barsDe(matchs);
     const tousLesMatchs = [...matchs, ...autres].sort(parDebut);
     const montres = barsDe(tousLesMatchs);

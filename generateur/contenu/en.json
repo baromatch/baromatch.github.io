@@ -242,7 +242,8 @@
         "semaine": "This week’s {competition}, day by day",
         "prochains": "The next {competition} matches",
         "un": "The next {competition} match",
-        "partielle": "The French clubs in the {competition}"
+        "partielle": "The French clubs in the {competition}",
+        "tour": "{competition} {tour}, day by day"
       },
       "compte": {
         "tous": "all {n} {competition} fixtures",

@@ -111,6 +111,14 @@ test('jamais une sélection nationale, ni un club sans adresse', () => {
   expect(pages.get('brentford')).toMatchObject({ nom: 'Brentford FC', de: 'de Brentford FC', suivi: false, ville: 'paris', slug: 'brentford-fc' });
 });
 
+test('une coupe où jouent des clubs amateurs (« clubsSansPage ») ne leur donne pas de page ; un club d’une autre compétition garde la sienne', () => {
+  const maintenant = Date.parse('2027-01-05T12:00:00Z');
+  const un = (competition, domicile, exterieur) => ({ debut: Date.parse('2027-01-09T20:00:00Z'), slug: `${domicile}-${exterieur}`, competition, domicile: { cle: domicile, nom: domicile }, exterieur: { cle: exterieur, nom: exterieur } });
+  const suivre = { clubs: {}, competitions: { 'Ligue 1': {}, 'Coupe de France': { clubsSansPage: true } } };
+  expect([...clubsDesPages({ matchs: [un('Coupe de France', 'concarneau', 'psg')], maintenant, suivre }).keys()]).toEqual([]);
+  expect([...clubsDesPages({ matchs: [un('Coupe de France', 'concarneau', 'psg'), un('Ligue 1', 'angers', 'psg')], maintenant, suivre }).keys()]).toEqual(['angers', 'psg']);
+});
+
 test('un club que l’état garde, sans match : sa page reste 120 jours après son dernier match connu, puis disparaît', () => {
   const maintenant = Date.parse('2026-11-10T12:00:00Z');
   const suivre = { clubs: {}, competitions: { 'Ligue 1': {} } };

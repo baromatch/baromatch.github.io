@@ -70,13 +70,15 @@ test.describe('la copie du générateur de l’appli', () => {
     const copyright = licence.split('\n')[0];
     expect(copyright).toBe('Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)');
     expect(licence).toContain('SIL OPEN FONT LICENSE Version 1.1');
+    // Une partie de Bricolage Grotesque, changée de format (les lettres, et leurs accents) : elle reste sous sa licence, la SIL OFL 1.1.
+    const deLaPolice = `/* Contours des lettres de Bricolage Grotesque, ${copyright}, sous licence SIL OFL 1.1 (texte : fonts/LICENSE-OFL.txt). Copie produite par generateur/outils/insignes/exporter.mjs : ne pas modifier à la main. */\n`;
     const ENTETES = {
-      // Une partie de Bricolage Grotesque, changée de format : elle reste sous sa licence, la SIL OFL 1.1.
-      'glyphs.generated.mjs': `/* Contours des lettres de Bricolage Grotesque, ${copyright}, sous licence SIL OFL 1.1 (texte : fonts/LICENSE-OFL.txt). Copie produite par generateur/outils/insignes/exporter.mjs : ne pas modifier à la main. */\n`,
+      'glyphs.generated.mjs': deLaPolice,
+      'glyphsKnit.generated.mjs': deLaPolice,
       autres: '/* © Baromatch, tous droits réservés. Copie produite par generateur/outils/insignes/exporter.mjs (voir provenance.json) : ne pas modifier à la main. */\n',
     };
     const modules = readdirSync(COPIE).filter((f) => f.endsWith('.mjs'));
-    expect(modules).toContain('glyphs.generated.mjs');
+    expect(modules).toEqual(expect.arrayContaining(['glyphs.generated.mjs', 'glyphsKnit.generated.mjs']));
     for (const fichier of modules) {
       const texte = readFileSync(path.join(COPIE, fichier), 'utf8');
       const entete = ENTETES[fichier] ?? ENTETES.autres;
@@ -84,11 +86,11 @@ test.describe('la copie du générateur de l’appli', () => {
       // Ni « // » en début de ligne, ni « /* » après l’en-tête (le code copié n’a ni l’un ni l’autre ailleurs).
       expect(texte.slice(entete.length), fichier).not.toMatch(/^\s*\/\/|\/\*/m);
     }
-    expect(readFileSync(path.join(COPIE, 'glyphs.generated.mjs'), 'utf8')).not.toContain('©');
+    for (const fichier of ['glyphs.generated.mjs', 'glyphsKnit.generated.mjs']) expect(readFileSync(path.join(COPIE, fichier), 'utf8'), fichier).not.toContain('©');
   });
 
   test('la provenance met à part les contours des lettres, sous la licence de leur police', () => {
-    expect(PROVENANCE._lisezMoi).toMatch(/© Baromatch, tous droits réservés, sauf glyphs\.generated\.mjs : contours des lettres de Bricolage Grotesque, sous licence SIL OFL 1\.1 \(fonts\/LICENSE-OFL\.txt\)\.$/);
+    expect(PROVENANCE._lisezMoi).toMatch(/© Baromatch, tous droits réservés, sauf glyphs\.generated\.mjs et glyphsKnit\.generated\.mjs : contours des lettres de Bricolage Grotesque, sous licence SIL OFL 1\.1 \(fonts\/LICENSE-OFL\.txt\)\.$/);
   });
 
   test('le module de la table n’a que ses déclarations connues ; une chaîne de texte nouvelle arrête l’export, jusqu’à ce qu’on l’accepte', () => {

@@ -62,7 +62,8 @@ const sansPage = (club) => !club?.cle || club.sansAdresse === true || Boolean(co
 // suivre : le contenu de suivre.json (la liste des clubs suivis et des compétitions) ; clubs : clubs.json ;
 // anciens : les clubs que l’état garde (etat.mjs, anciensDe : { cle, nom, nomComplet, slug, dernierMatch }).
 export const clubsDesPages = ({ matchs, maintenant, suivre, clubs = {}, anciens = [] }) => {
-  const competitions = new Set(Object.keys(suivre.competitions).filter((nom) => !nom.startsWith('_')));
+  // Une coupe où jouent des clubs amateurs (« clubsSansPage ») ne donne pas de page à ses clubs : deux dates, et ils sont dehors.
+  const competitions = new Set(Object.entries(suivre.competitions).filter(([nom, { clubsSansPage }]) => !nom.startsWith('_') && !clubsSansPage).map(([nom]) => nom));
   const suivis = Object.entries(suivre.clubs).filter(([cle]) => !cle.startsWith('_'));
   // Le dernier match connu de chaque club (passé ou à venir), toutes compétitions confondues.
   const dernier = new Map();
@@ -90,7 +91,8 @@ export const clubsDesPages = ({ matchs, maintenant, suivre, clubs = {}, anciens 
   for (const m of matchs) for (const c of [m.domicile, m.exterieur]) if (!vus.has(c.cle)) vus.set(c.cle, c);
   for (const [cle] of suivis) {
     const vu = vus.get(cle);
-    ajouter({ cle, nom: vu?.nom, court: vu?.court ?? clubs[cle]?.court, slug: vu?.slug ?? clubs[cle]?.slugs?.[0] }, { suivi: true });
+    const dernierMatch = Date.parse(anciens.find((ancien) => ancien.cle === cle)?.dernierMatch ?? '');
+    ajouter({ cle, nom: vu?.nom, court: vu?.court ?? clubs[cle]?.court, slug: vu?.slug ?? clubs[cle]?.slugs?.[0] }, { suivi: true, dernierMatch });
   }
   // Chaque club d’un match à venir d’une compétition suivie.
   const aVenir = matchs.filter((m) => m.debut + DUREE_MATCH_MS > maintenant && competitions.has(m.competition))

@@ -141,6 +141,12 @@ test('sans match à venir : la page reste, en noindex, et le dit', () => {
 test('aujourd’hui, sans aucun bar publié : indexable avec des matchs à venir, sans rien promettre, titre compris', () => {
   for (const chemin of CHEMINS) {
     const p = pageDe(capture, chemin);
+    // La Coupe de France n’a aucun match à venir dans ces listes : sa page l’attend, le dit, et reste hors de l’index.
+    if (chemin === cheminDeLaCompetition('coupe-de-france')) {
+      expect([p.indexable, robotsDe(p), lignesDe(p).length], chemin).toEqual([false, 'noindex', 0]);
+      expect(lu(corps(p)), chemin).toContain('Pas de match au programme');
+      continue;
+    }
     expect(p.indexable, chemin).toBe(true);
     // Ni bar, ni « où » : « Prochain match du PSG : date, heure et calendrier », « Ligue 1 ce week-end : programme et
     // horaires » ; en grand sur la page, « Le prochain match du PSG », « Les matchs de la Ligue 1 ».

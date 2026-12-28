@@ -17,7 +17,7 @@ import { arrondissementDe, clubDe, indexerLesClubs, lireLAdresse, nomInterdit, o
 import { motDAlcool } from '../generateur/alcool.mjs';
 import { heureDeParis, isoDeParis, jourDeParis, quandEnLettres } from '../generateur/heure.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
-import { unSuiviJoue } from '../generateur/suivre.mjs';
+import { cheminDeLaCompetition, TEXTES_SUIVRE, unSuiviJoue } from '../generateur/suivre.mjs';
 import { fabriquerLesPages, SEUILS } from '../generateur/pages.mjs';
 import { blocsDe, chargerLeVocabulaire, validerLaPage, validerUnBloc } from '../generateur/validateur.mjs';
 import { controlerLaPage, texteVisible } from '../generateur/controle.mjs';
@@ -1807,10 +1807,10 @@ test.describe('d’un passage à l’autre', () => {
     const etatAvant = lire(sortie, 'regarder-le-match/etat.json');
     // Les pages du scénario : 21 en français (8 matchs, la semaine, 5 villes et leur index, 5 bars, « Ce soir »),
     // la page agenda/, 7 affiches à imprimer (celle de la semaine, une par vrai bar publié, la feuille du patron), 6 pages
-    // en anglais (3 guides, 3 matchs) et 8 pages de compétitions : 43, et les 60 vieux matchs, 103 (51 vieux matchs n’en
+    // en anglais (3 guides, 3 matchs) et 9 pages de compétitions : 44, et les 60 vieux matchs, 104 (51 vieux matchs n’en
     // feraient pas plus de la moitié). Les pages des clubs (13) et des arrondissements (20) ne comptent pas dans le
     // total : elles ne partent qu’après des mois, ou jamais, et feraient passer la perte des matchs sous le seuil.
-    await expect(passer(sortie, '2026-10-23T09:00:00Z')).rejects.toThrow(/supprimerait 60 des 103 pages publiées : rien n’est écrit/);
+    await expect(passer(sortie, '2026-10-23T09:00:00Z')).rejects.toThrow(/supprimerait 60 des 104 pages publiées : rien n’est écrit/);
     expect(lire(sortie, 'regarder-le-match/etat.json')).toBe(etatAvant);
     // Voulu : relancé en le disant, le passage les supprime.
     await passer(sortie, '2026-10-23T09:00:00Z', { accepterLesSuppressions: true });
@@ -1893,8 +1893,10 @@ test.describe('d’un passage à l’autre', () => {
     const outils = ['/agenda/', '/ce-soir/', '/matchs/', '/matchs/affiche/', ...PAGES_SUIVIES, ...COMPETITIONS_EN_ANGLAIS].sort();
     expect([...resultat.changees].sort()).toEqual(outils.map((c) => `https://baromatch.fr${c}`).sort());
     expect(Object.entries(etatDe(sortie).pages).filter(([, p]) => p.indexable).map(([chemin]) => chemin).sort()).toEqual(outils);
-    // La mise à jour automatique écrit déjà ces pages dans le sitemap.xml enregistré : on les retire des deux côtés.
-    const sansLesOutils = (xml) => xml.replace(/\r\n/g, '\n').split('\n').filter((l) => !outils.some((c) => l.includes(`<loc>https://baromatch.fr${c}</loc>`))).join('\n');
+    // La mise à jour automatique écrit déjà ces pages dans le sitemap.xml enregistré : on les retire des deux côtés. Elle y met aussi, selon le jour,
+    // chaque compétition suivie qui a des matchs : la Coupe de France n’en a aucun dans cette copie.
+    const duJour = [...outils, ...Object.values(TEXTES_SUIVRE.competitions).map((c) => cheminDeLaCompetition(c.cle))];
+    const sansLesOutils = (xml) => xml.replace(/\r\n/g, '\n').split('\n').filter((l) => !duJour.some((c) => l.includes(`<loc>https://baromatch.fr${c}</loc>`))).join('\n');
     expect(sansLesOutils(plan(sortie))).toBe(sansLesOutils(readFileSync(path.join(racine, 'sitemap.xml'), 'utf8')));
     for (const chemin of outils) expect(plan(sortie)).toContain(`<loc>https://baromatch.fr${chemin}</loc>`);
     expect(existsSync(path.join(sortie, 'bar'))).toBe(false);

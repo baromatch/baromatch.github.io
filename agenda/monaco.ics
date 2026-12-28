@@ -25,11 +25,11 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:cmxyukgia004v128bhasq06z2@baromatch.fr
-DTSTAMP:20261227T194209Z
-SEQUENCE:1
+DTSTAMP:20261228T190421Z
+SEQUENCE:2
 DTSTART:20270110T140000Z
 DTEND:20270110T160000Z
-SUMMARY:Chambly Oise – Monaco
+SUMMARY:Chambly – Monaco
 DESCRIPTION:Coupe de France · FC Chambly Oise – AS Monaco\nCoup d’envo
  i dimanche 10 janvier à 15:00\, heure de Paris.\nLa page du match : http
  s://baromatch.fr/matchs/chambly-oise-monaco-2027-01-10/

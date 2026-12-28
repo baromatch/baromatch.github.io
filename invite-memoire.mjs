@@ -8,8 +8,8 @@ export const CLE_DU_STOCKAGE = "baromatch:invite";
 const FORME_DE_LA_CLE = /^[A-Za-z0-9_-]{22,64}$/;
 
 // depart : { vers, jusqua }, ce que cette page a lancé et qui peut fermer sa clé (« Le garder », « Ouvrir dans l’appli ») ;
-// partie : { vers, le, soirees }, c’est arrivé.
-const VIERGE = Object.freeze({ v: 1, cle: null, pseudo: null, page: null, lueA: null, ecart: 0, liens: {}, depart: null, partie: null });
+// partie : { vers, le, soirees }, c’est arrivé ; langue : celle qu’il a choisie, s’il en a changé.
+const VIERGE = Object.freeze({ v: 1, cle: null, pseudo: null, page: null, lueA: null, ecart: 0, liens: {}, depart: null, partie: null, langue: null });
 /** Où une soirée peut partir. */
 const OU = ["compte", "appli"];
 
@@ -33,6 +33,7 @@ function relire(brut) {
     liens: objet(lu.liens) ? lu.liens : {},
     depart: cle && objet(lu.depart) && OU.includes(lu.depart.vers) && Number.isFinite(lu.depart.jusqua) ? lu.depart : null,
     partie: objet(lu.partie) && OU.includes(lu.partie.vers) && Array.isArray(lu.partie.soirees) ? lu.partie : null,
+    langue: ["fr", "en"].includes(lu.langue) ? lu.langue : null,
   };
 }
 
@@ -70,7 +71,7 @@ export function creerLaMemoire(ouvrir = () => window.localStorage, generateur = 
   }
 
   /** La clé n’ouvre plus rien, et on sait pourquoi : la soirée vit ailleurs. Elle part d’ici avec ce qui n’est plus vrai (les six chiffres). */
-  const partir = (partie) => noter({ ...VIERGE, liens: lire().liens, partie });
+  const partir = (partie) => noter({ ...VIERGE, liens: lire().liens, langue: lire().langue, partie });
 
   /** La clé, tirée et gardée AVANT la première demande : une réponse perdue sur un réseau faible ne perd rien. */
   function cle() {

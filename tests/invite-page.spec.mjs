@@ -615,6 +615,9 @@ test('l’anglais : toute la page, son titre d’onglet et sa langue ; on change
   await expect(titre(page)).toHaveText('On t’a gardé une place');
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
   await expect(page.locator('.lien-evitement')).toHaveText('Aller au contenu');
+  // Son choix tient : la page rouverte lui parle toujours français.
+  await page.reload();
+  await expect(titre(page)).toHaveText('On t’a gardé une place');
   await contexte.close();
 });
 

@@ -273,8 +273,8 @@ const PAGES = [
   // Rien n’est relevé : club.css (31,9 Ko, chargée par un club, une compétition et l’agenda, chacun n’en utilisant qu’une partie) devient
   // suivre.css (ce qu’ils ont en commun), club.css et competition.css ; styles.css perd 3,7 Ko de règles de l’ancien accueil, qu’aucune page
   // n’appelait plus ; le grain du papier est dans programme.css (une demande de moins sur chaque page générée). Mesuré, avant → après (Ko) :
-  // la Premier League 165,4 → 165,7, la Ligue des champions 166,1 → 166,0, un club 162,0 → 159,5, l’agenda 158,4 → 153,2 ; le CSS d’une
-  // compétition 116,2 → 110,0, d’un club 116,2 → 102,7, de l’agenda 119,1 → 97,8. Les seuils descendent avec eux.
+  // la Premier League 165,8 → 165,7, la Ligue des champions 166,0 → 166,3, un club 161,1 → 158,6, l’agenda 158,4 → 153,2 ; le CSS d’une
+  // compétition 116,2 → 110,0, d’un club 116,2 → 102,8, de l’agenda 119,1 → 97,8. Les seuils descendent avec eux.
   { nom: 'page d’un club', chemin: '/matchs/club/psg/', genere: true, budget: { requetes: 13, transfere: 163, js: 4, css: 104, images: 14 } },
   { nom: 'page d’une compétition', chemin: '/matchs/competition/ligue-1/', genere: true, budget: { requetes: 13, transfere: 166, js: 4, css: 111, images: 14 } },
   { nom: 'page d’un club hors de la liste', chemin: '/matchs/club/le-havre/', genere: true, budget: { requetes: 13, transfere: 163, js: 4, css: 104, images: 14 } },
@@ -292,7 +292,7 @@ const PAGES = [
   // prennent leur ligne ici (leur police : le cœur seul). Dans le scénario : Paris 160,6 ; un match avec des bars 171,6, car le plan éclairé
   // charge la photo de Paris (11,6 Ko). Ce que ces pages ont en propre : leur texte, 14 à 20 Ko.
   // 29 décembre 2026 : la Premier League et la Ligue des champions en anglais deviennent les vraies jumelles des pages en français (le programme
-  // en mots, le mur d’affiches, le calendrier en plis) : leur budget est le même, 166. Mesuré : 160,7 → 165,8 et 161,6 → 166,0 ;
+  // en mots, le mur d’affiches, le calendrier en plis) : leur budget est le même, 166. Mesuré : 160,4 → 165,8 et 161,6 → 166,1 ;
   // leur bloc « Partager » s’en va, avec son script : ce qui s’envoie est au premier écran.
   { nom: 'page en anglais (Paris)', chemin: '/en/', genere: true, budget: { requetes: 13, transfere: 163, js: 3, css: 109, images: 14 } },
   { nom: 'match en anglais', chemin: '/en/matches/psg-barca-2026-10-24/', genere: true, budget: { requetes: 15, transfere: 174, js: 5, css: 114, images: 25 } },

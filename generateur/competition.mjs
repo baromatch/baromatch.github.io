@@ -3,13 +3,15 @@
 // plis, et ses clubs, chacun avec son prochain match. Les mêmes morceaux, dans le même ordre ; chaque langue a ses mots (suivre.json, et le bloc
 // « competition » d’en.json, aux mêmes clés), ses noms de clubs et ses liens (langue.mjs, VOIX). Ce qui est « la journée » et ce qui est vrai un
 // lundi ou un soir de match se décide dans journee.mjs ; ce que la page en dit, ici, une fois pour les deux langues.
+import { conseilsAuComptoir } from './au-comptoir.mjs';
 import { TITRE_MAX } from './bornes.mjs';
 import { afficheDuMatch } from './deux-encres.mjs';
-import { HEURE_MS, JOUR_MS } from './donnees.mjs';
+import { JOUR_MS } from './donnees.mjs';
+import { ecurie } from './ecurie.mjs';
 import { FOND_DES_PAGES } from './gabarits.mjs';
-import { estFerie, heureDuJour, jourDeParis, joursEntre } from './heure.mjs';
-import { insigne, paireDInsignes, TAILLES } from './insigne.mjs';
-import { apresUneTreve, desJours, enHaut, horaires, horairesEnTexte, laJournee, lAnnonce, lesDates, leTour, lHeurePleine, semaineDe, weekEndsDeCoupe, weekEndSansMatch } from './journee.mjs';
+import { jourDeParis, joursEntre } from './heure.mjs';
+import { paireDInsignes, TAILLES } from './insigne.mjs';
+import { apresUneTreve, desJours, enHaut, horaires, horairesEnTexte, jourEnClair, laJournee, lAnnonce, lesDates, lesPlusSuivis, leTour, semaineDe, weekEndsDeCoupe, weekEndSansMatch } from './journee.mjs';
 import { debutDe } from './jsonld.mjs';
 import { VOIX } from './langue.mjs';
 import { questionDuSoir } from './question-du-soir.mjs';
@@ -19,10 +21,6 @@ import { lignesDuNom } from './titre.mjs';
 
 // Le mur d’affiches porte une journée de championnat (9 ou 10 matchs), et le premier soir d’une coupe d’Europe.
 const JOURNEE_OUVERTE = 9;
-// Avant 17 h, un bar du soir est souvent fermé ; après 20 h 30, le match finit tard (deux heures environ, mi-temps comprise).
-const LE_SOIR = 17;
-const TARD = '20:30';
-const UN_MATCH_MS = 2 * HEURE_MS;
 // Un jour sans match, le premier écran d’un téléphone porte treize lignes et le bouton : une journée de championnat entière (neuf ou dix matchs) ;
 // deux soirs de Ligue des champions, le premier et le début du second, puis « et 5 autres matchs », vers la feuille, qui les a tous. Un jour de
 // match, tous y sont, et le bouton descend s’il le faut. Une coupe dont l’appli n’a que quelques matchs tient d’un seul tenant, jusque-là.
@@ -36,8 +34,6 @@ const UN_ETE = 45;
 const PHARES = 3;
 // La Ligue 1 et la Bundesliga, les plus petites des compétitions suivies.
 const CLUBS_AU_MOINS = 18;
-// Les mois, en court, sous un club.
-const MOIS_COURTS = { janvier: 'janv.', février: 'févr.', avril: 'avr.', juillet: 'juil.', septembre: 'sept.', octobre: 'oct.', novembre: 'nov.', décembre: 'déc.' };
 const insecable = (texte) => texte.replaceAll(' ', '\u00a0');
 const remplir = (texte, valeurs) => texte.replace(/\{(\w+)\}/g, (_, cle) => valeurs[cle] ?? '');
 const lesDeux = (m) => [m.domicile, m.exterieur];
@@ -82,14 +78,7 @@ export const morceauxDUneCompetition = ({ langue = 'fr', t, maintenant, avecPage
   const heureDe = (m) => (m.heureConfirmee ? voix.heure(m.debut) : tj.aConfirmer);
   const semaine = (m) => voix.jour(m.debut).split(' ')[0];
   const quandDe = (m, jour = voix.jour(m.debut)) => `${jour}${m.heureConfirmee ? tj.a : ', '}${heureDe(m)}`;
-  // Un jour, dans une phrase : « samedi » s’il vient dans les six jours, « samedi 16 janvier » plus loin (le 8 janvier, « samedi » serait demain) ;
-  // le jour même, « ce soir » ou « aujourd’hui ». Ces mots ne valent qu’aujourd’hui : ils restent hors de l’extrait d’un moteur.
-  const enClair = (m, langueDite = langue) => {
-    const mots = langueDite === langue ? tj : { ceSoir: 'ce soir', aujourdhui: 'aujourd’hui' };
-    if (estDuJour(m)) return heureDuJour(m.debut) < LE_SOIR ? mots.aujourdhui : mots.ceSoir;
-    const jour = VOIX[langueDite].jour(m.debut);
-    return joursEntre(maintenant, m.debut) < 7 ? jour.split(' ')[0] : jour;
-  };
+  const enClair = (m) => jourEnClair(m, maintenant, { langue, mots: tj });
   const compter = (n) => insecable(`${n} ${(langue === 'fr' ? n < 2 : n === 1) ? tj.match : tj.matchs}`);
   // « 7 matchs mercredi », « 10 matchs mardi et mercredi », « 10 matchs de mardi à jeudi » : cette semaine. modeles : une autre phrase, aux mêmes jours.
   const auxJours = (matchs, modeles = tj.aux) => {
@@ -101,8 +90,9 @@ export const morceauxDUneCompetition = ({ langue = 'fr', t, maintenant, avecPage
   // Dans l’ordre des coups d’envoi ; à la même minute, les clubs que l’on suit d’ici d’abord (« Lille – Slovan Bratislava » avant « AEK
   // Athènes – Rome »).
   const dansLOrdre = (matchs) => matchs.toSorted((a, b) => a.debut - b.debut || Math.min(...rangsSuivis(a), suivis.length) - Math.min(...rangsSuivis(b), suivis.length) || a.slug.localeCompare(b.slug));
-  // Les plus attendus d’ici : deux clubs suivis d’abord, puis l’ordre de la liste (le PSG en tête).
-  const lesPlusSuivis = (matchs) => matchs.toSorted((a, b) => rangsSuivis(b).length - rangsSuivis(a).length || Math.min(...rangsSuivis(a), suivis.length) - Math.min(...rangsSuivis(b), suivis.length) || a.debut - b.debut);
+  const lesPlusAttendus = lesPlusSuivis(suivis);
+
+  const auComptoir = conseilsAuComptoir({ langue, t: tj, maintenant, lesPlusSuivis: lesPlusAttendus });
 
   // ---------- Une ligne, une affiche, un pli ----------
   const ligneDuJour = (m) => rangDuMatch(m, { avecPage: avecPage(m), sousUnJour: true, sansCompetition: true, suite: statutDe(m) || barsDuMatch(m).trim(), langue });
@@ -198,7 +188,7 @@ ${rangs(duJour.map(ligneDuJour))}
       const [n, dates] = [annonce.journee.length, lesDates(annonce.journee, langue)];
       return {
         nom: avecArticle, competition: dit, dates, Dates: capitale([tourAnnonce && sansArticle(tourAnnonce[langue]), dates].filter(Boolean).join(', ')), Avant: annonce.avant.length ? capitale(lesDates(annonce.avant, langue)) : '',
-        ...(tourAnnonce ? { duTour: deLArticle(tourAnnonce[langue]), phares: lesPlusSuivis(annonce.journee).slice(0, PHARES).map(nomDuMatch).join(', ') } : {}),
+        ...(tourAnnonce ? { duTour: deLArticle(tourAnnonce[langue]), phares: lesPlusAttendus(annonce.journee).slice(0, PHARES).map(nomDuMatch).join(', ') } : {}),
         matchs: compte(n, entiere), ensemble: compte(n + annonce.avant.length, false), autres: n - 1, fin: voix.jour(annonce.journee.at(-1).debut),
         // Deux jeudis dans la même phrase : celui-là a sa date.
         match: nomDuMatch(premier), quand: quandDe(premier), coup: joursEntre(premier.debut, annonce.journee.at(-1).debut) < 7 ? quandDe(premier, semaine(premier)) : quandDe(premier),
@@ -411,68 +401,25 @@ ${apres(message)}
       });
     };
 
-    // « Où les regarder à Paris ? » : aucun bar inventé, et une aide quand même. Ce qui décide d’un bar se lit dans les matchs qui viennent : la
-    // question à poser, avec un vrai match (de ce soir s’il y en a, sinon le plus attendu) ; puis, dans l’ordre des jours, un jour férié, un coup
-    // d’envoi en plein jour (un bar du soir est encore fermé), l’heure où plusieurs matchs se jouent ensemble (un écran n’en montre qu’un). Une
-    // soirée d’Europe n’a rien de tout cela : l’heure où elle finit. En anglais, la question à poser reste en français, avec sa traduction : c’est
-    // celle du comptoir ; et, pour qui vient d’Angleterre, la règle du samedi 15 h, qui s’arrête à la frontière.
-    // sansBar : aucun bar sur Baromatch ; par où commencer. Ces phrases disent « samedi » ou « ce soir » : hors de l’extrait d’un moteur.
-    const ouLesRegarder = ({ sansBar, liens }) => {
-      const cesMatchs = aJouer([...devant, ...journee]).filter((m) => m.heureConfirmee);
-      const aujourdhui = cesMatchs.filter(estDuJour);
-      const dAbord = aujourdhui.length ? aujourdhui : cesMatchs;
-      const [exemple] = lesPlusSuivis(dAbord);
-      const pleine = !partielle && [aujourdhui, cesMatchs].map(lHeurePleine).find((heure) => heure?.matchs.length > 2);
-      const deJour = cesMatchs.find((m) => heureDuJour(m.debut) < LE_SOIR);
-      const ferie = cesMatchs.find((m) => estFerie(jourDeParis(m.debut)));
-      const [tard] = dAbord.filter((m) => VOIX.fr.heure(m.debut) >= TARD).toSorted((a, b) => VOIX.fr.heure(b.debut).localeCompare(VOIX.fr.heure(a.debut)));
-      const samediTroisHeures = tj.ou.regle && cesMatchs.some((m) => new Date(m.debut).getUTCDay() === 6 && VOIX.fr.heure(m.debut) === '16:00');
-      const quandDit = (m) => ({ match: nomDuMatch(m), jour: enClair(m), Jour: capitale(enClair(m)), date: voix.jour(m.debut), heure: voix.heure(m.debut) });
-      const auComptoir = (m) => {
-        const phrase = remplir(tj.ou.phrase, { match: lesDeux(m).map((club) => club.court).join(VOIX.fr.entre), jour: enClair(m, 'fr'), heure: VOIX.fr.heure(m.debut) });
-        return e(tj.ou.demandeSuite).replace('{phrase}', () => (langue === 'fr' ? e(phrase) : `<q lang="fr">${e(phrase)}</q>`)).replace(/\{(\w+)\}/g, (_, valeur) => e(quandDit(m)[valeur]));
-      };
-      const parDate = [
-        ferie && [ferie, enHaut(remplir(tj.ou.ferie, quandDit(ferie))), e(tj.ou.ferieSuite)],
-        deJour && [deJour, e(remplir(tj.ou.deJour, quandDit(deJour))), e(remplir(tj.ou.deJourSuite, quandDit(deJour)))],
-        pleine && [pleine.matchs[0], e(remplir(tj.ou.ensemble, { ...quandDit(pleine.matchs[0]), n: pleine.matchs.length })), e(tj.ou.ensembleSuite)],
-      ].filter(Boolean).toSorted(([a], [b]) => a.debut - b.debut).map(([, ...phrases]) => phrases);
-      const conseils = [
-        exemple && [e(tj.ou.demande), auComptoir(exemple)],
-        samediTroisHeures && [e(tj.ou.regle), e(tj.ou.regleSuite)],
-        ...parDate,
-        parDate.length < 2 && !samediTroisHeures && tard && [e(remplir(tj.ou.tard, { ...quandDit(tard), fin: voix.heure(tard.debut + UN_MATCH_MS) })), e(tj.ou.tardSuite)],
-      ].filter(Boolean);
-      return chapitre({
-        id: 'titre-ou', titre: tj.ou[combienEnTout > 1 ? 'titre' : combienEnTout ? 'un' : 'aucun'], classe: 'ou', intro: sansBar ? `${tj.ou.intro}${conseils.length ? ` ${tj.ou.introSuite}` : ''}` : '',
-        corps: `${conseils.length ? `<div${SANS_EXTRAIT}>\n<ol class="etapes">\n${conseils.map(([fort, suite]) => `<li><strong>${fort}</strong> <span>${suite}</span></li>`).join('\n')}\n</ol>\n</div>\n` : ''}${sommaire(liens)}\n<p class="regarder-note">${e(tj.ou.chaine)}</p>`,
-      });
-    };
+    // « Où les regarder à Paris ? » (au-comptoir.mjs), avec les matchs que l’écran annonce.
+    const ouLesRegarder = ({ sansBar, liens }) => auComptoir({
+      matchs: aJouer([...devant, ...journee]), titre: tj.ou[combienEnTout > 1 ? 'titre' : combienEnTout ? 'un' : 'aucun'], sansBar, liens, ensemble: !partielle,
+    });
 
     // Les clubs de la page : tous ceux d’un championnat ; d’une coupe, ceux qui ont un match à venir (les autres sont dehors).
     const dernierJoue = sesMatchs.findLast((m) => m.debut <= maintenant);
     const enSaison = CHAMPIONNATS.has(nom) && prochain && !(dernierJoue && joursEntre(dernierJoue.debut, prochain.debut) > UN_ETE);
     const clubs = [...new Map((enSaison ? aJouer(tous).filter((m) => m.debut > maintenant - DEUX_MOIS_MS) : [...commences, ...suivants]).flatMap(lesDeux).map((club) => [club.cle, club])).values()];
-    // Chacun avec son disque et son prochain match dans cette compétition, contre qui, quand : « Arsenal, chez Fulham, mer. 30 déc., 20:30 » (sans
-    // l’adversaire, il fallait remonter cinq écrans), dans l’ordre des noms, ceux des matchs de la page (« Porto », jamais « FC Porto » sous la lettre
-    // F). adresse(club, m) : où mène son disque dans cette langue, sa page ou celle de ce match ; rien, il n’est pas un lien.
-    const contre = (m, sien) => (m.domicile.cle === sien ? remplir(tj.clubs.recoit, { club: leClub(m.exterieur) }) : remplir(tj.clubs.chez, { club: leClub(m.domicile) }));
+    // Chacun avec son disque et son prochain match dans cette compétition (ecurie.mjs), dans l’ordre des noms, ceux des matchs de la page
+    // (« Porto », jamais « FC Porto » sous la lettre F). adresse(club, m) : où mène son disque dans cette langue, sa page ou celle de ce match ;
+    // rien, il n’est pas un lien.
     const lesClubs = (adresse) => {
       const sonProchain = ({ cle: sien }) => aJouer(suivants).find((m) => lesDeux(m).some((club) => club.cle === sien));
       const siens = clubs.map((club) => ({ club, m: sonProchain(club) })).map(({ club, m }) => ({ club, m, ou: adresse(club, m), nomDit: tj.nomsEntiers[club.cle] ?? club.court })).filter(({ ou }) => ou || CHAMPIONNATS.has(nom)).toSorted((a, b) => a.nomDit.localeCompare(b.nomDit, langue));
       if (!siens.length) return '';
-      const quandJoue = ({ cle: sien }, m) => {
-        if (!m) return '';
-        const [nomDuJour, numero, mois] = voix.jour(m.debut).split(' ');
-        const jour = langue === 'fr' ? `${nomDuJour.slice(0, 3)}. ${numero} ${MOIS_COURTS[mois] ?? mois}` : `${nomDuJour.slice(0, 3)} ${numero} ${mois.slice(0, 3)}`;
-        return ` <small>${e(contre(m, sien))}</small> <small><time datetime="${debutDe(m)}">${enHaut(insecable(jour))}${m.heureConfirmee ? ` ${e(insecable(voix.heure(m.debut)))}` : ''}</time></small>`;
-      };
-      return chapitre({
-        // Des clubs amateurs, sans page ici, n’y sont pas : le titre ne dit pas « les clubs de la Coupe de France ».
-        id: 'titre-clubs', titre: remplir(tj.clubs[partielle ? 'partielle' : siens.length < clubs.length && tj.clubs.amateurs ? 'amateurs' : 'tous'], { nom: avecArticle }), corps: `<ul class="ecurie">
-${siens.map(({ club, m, ou, nomDit }) => `<li><${ou ? `a href="${ou}"` : 'span'}>${insigne(club, { taille: TAILLES.liste, fond: FOND_DES_PAGES })}<b>${e(nomDit)}</b>${quandJoue(club, m)}</${ou ? 'a' : 'span'}></li>`).join('\n')}
-</ul>`,
-      });
+      // Des clubs amateurs, sans page ici, n’y sont pas : le titre ne dit pas « les clubs de la Coupe de France ».
+      const quoi = partielle ? 'partielle' : siens.length < clubs.length && tj.clubs.amateurs ? 'amateurs' : 'tous';
+      return chapitre({ id: 'titre-clubs', titre: remplir(tj.clubs[quoi], { nom: avecArticle }), corps: ecurie(siens, { langue, t: tj.clubs, leClub }) });
     };
 
     return {

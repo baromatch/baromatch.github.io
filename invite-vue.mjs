@@ -17,6 +17,8 @@ const CONTACT = "contact@baromatch.fr";
 const AVANT_LE_MATCH = 10 * MINUTE;
 /** À partir de 17 h la lampe s’allume ; un match la garde allumée jusqu’à sa fin. */
 const LE_SOIR = 17;
+/** Une question qui vient de s’ouvrir n’écoute pas encore le doigt : le temps d’un second appui. */
+const REPIT_MS = 500;
 
 // ---------- De quoi parle la soirée ----------
 
@@ -524,7 +526,13 @@ export function creerLaVue({ racine, faire }) {
       document.title = `${texte.replace(/\.$/, "")} — Baromatch`;
       dessinerLePied();
       // Après un geste, la page change sous le doigt : le titre prend le regard et la voix. Seule, elle le dit sans rien déplacer.
-      if (modele.panneau && modele.panneau !== avant?.panneau) sous.querySelector("#invite-email, #invite-chiffres, #invite-question")?.focus();
+      if (modele.panneau && modele.panneau !== avant?.panneau) {
+        // On appuie souvent deux fois : la question arrive sous le doigt, et le second appui ne doit pas y répondre.
+        const neuve = sous.querySelector(".invite__question");
+        neuve.classList.add("est-neuve");
+        setTimeout(() => neuve.classList.remove("est-neuve"), REPIT_MS);
+        sous.querySelector("#invite-email, #invite-chiffres, #invite-question")?.focus();
+      }
       else if (geste && change) titre.focus();
       else if (change && avant) annonce.textContent = `${texte} ${faits.firstElementChild?.textContent ?? ""}`;
     },

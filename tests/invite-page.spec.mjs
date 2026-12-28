@@ -511,6 +511,25 @@ test.describe('la soirée avance', () => {
     await expect(titre(page)).toHaveText('On t’a gardé une place');
   });
 
+  for (const [bouton, quand] of [['#invite-rendre', '17:30'], ['#invite-rendre', '20:20'], ['#invite-retard', '20:20'], ['#invite-effacer', '17:30'], ['#invite-effacer', '20:20']]) {
+    test(`deux appuis coup sur coup sur ${bouton}, à ${quand} : la question s’ouvre, et rien n’est rendu, dit ni effacé`, async ({ page }) => {
+      for (const [width, height] of [[320, 568], [390, 664], [412, 915]]) {
+        await page.setViewportSize({ width, height });
+        const s = await ouvrir(page, CHEZ_UN_AMI(), aParis(quand));
+        await page.locator(bouton).scrollIntoViewIfNeeded();
+        const r = await page.locator(bouton).boundingBox();
+        const appui = () => page.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2);
+        await appui();
+        await page.waitForTimeout(140);
+        await appui();
+        await page.waitForTimeout(250);
+        await expect(page.locator('.invite__question')).toBeVisible();
+        expect(s.faites().filter((d) => /^DELETE|delete$|late$/.test(d)), `${width} × ${height}`).toEqual([]);
+        await page.unrouteAll({ behavior: 'ignoreErrors' });
+      }
+    });
+  }
+
   test('« Effacer mes données » : la question, puis plus rien dans ce navigateur, et la page le dit', async ({ page }) => {
     const s = await ouvrir(page, CHEZ_UN_AMI(), aParis('17:30'));
     await page.locator('#invite-effacer').click();

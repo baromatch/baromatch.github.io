@@ -167,6 +167,7 @@
 .invite__gestes { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 6px; }
 .invite__deux { display: grid; justify-items: center; width: 100%; }
 .invite__question { display: grid; justify-items: center; gap: 8px; width: 100%; padding: 18px 16px 12px; border-radius: 20px; background: rgba(12, 12, 17, 0.8); }
+.invite__question.est-neuve { pointer-events: none; }
 .invite h2 { margin: 0; color: #fff; font-size: 1.375rem; font-weight: 800; line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
 .invite h2:focus { outline: none; }
 .invite__question form { display: grid; justify-items: center; gap: 6px; width: 100%; margin: 4px 0 0; }

@@ -101,10 +101,10 @@ const AILLEURS = [
   ['h2:text-is("Ce qui est obligatoire, ce qui ne l’est pas") + ul', /^Facultatif/,
     'Facultatif, dans l’appli : ton pseudo (on t’en donne un), ton club, ta langue, ton heure d’arrivée, ton camp, ta position, les notifications.'],
 ];
-// Par mail, quatre choses ensemble retrouvent quelqu’un. Le bar les connaît aussi : elles n’ouvrent donc que cette soirée.
+// Par mail, quatre choses ensemble retrouvent quelqu’un. Le bar peut les connaître aussi (le numéro se montre à la porte) : elles n’ouvrent donc que cette soirée.
 const DROITS = 'Si tu as gardé ta place sans compte : « Télécharger mes données » et « Effacer mes données » sont sur la page de ta place. '
   + 'Tu ne l’as plus, ou ta demande est autre ? Écris-nous avec ton prénom ou ton pseudo, ton numéro de pass, le bar et la soirée : '
-  + 'il nous faut les quatre pour te retrouver. Le bar sait tout ça aussi : ça ne prouve que cette soirée, pas les autres. '
+  + 'il nous faut les quatre pour te retrouver. Le bar peut savoir tout ça aussi : ça ne prouve que cette soirée, pas les autres. '
   + 'On t’envoie donc ta place et ton arrivée de ce soir-là. Et on efface tes données, comme avec le bouton, une fois la soirée finie, '
   + 'si tu n’as pas gardé d’autre place sans compte. '
   + 'Dans tous les cas, ton pseudo s’efface tout seul 30 jours après ton dernier match. Ensuite, on ne peut plus te retrouver.';
@@ -128,7 +128,7 @@ const SUPPRIMER_POINTS = [
   'Tu ne l’as plus : ton pseudo s’efface tout seul, 30 jours après le coup d’envoi de ton dernier match, '
     + 'ou après 24 heures si, finalement, tu n’as eu ni place ni arrivée. '
     + 'Pour l’effacer avant, écris à contact@baromatch.fr avec ton prénom ou ton pseudo, ton numéro de pass, le bar et la soirée : '
-    + 'on n’a pas ton adresse, il nous faut les quatre pour te retrouver. Le bar sait tout ça aussi : ça ne prouve que cette soirée, pas les autres. '
+    + 'on n’a pas ton adresse, il nous faut les quatre pour te retrouver. Le bar peut savoir tout ça aussi : ça ne prouve que cette soirée, pas les autres. '
     + 'On efface donc ton pseudo une fois la soirée finie, sous un mois au plus, et seulement si tu n’as pas gardé d’autre place sans compte. '
     + 'C’est aussi le chemin si l’équipe a fermé ton accès.',
   'Tu as ouvert un compte avec « Le garder » : c’est un compte comme les autres. Supprime-le dans l’appli, ou écris-nous depuis son adresse mail.',
@@ -328,9 +328,9 @@ test('écrire sans avoir de compte : les quatre choses qui retrouvent quelqu’u
     expect(demandes(texte).length, ou).toBeGreaterThanOrEqual(1);
     expect(demandes(texte).flatMap(manque), ou).toEqual([]);
   }
-  // Le bar connaît ces quatre choses : elles n’ouvrent que cette soirée, et n’effacent personne qui en a une autre.
+  // Le bar peut connaître ces quatre choses : elles n’ouvrent que cette soirée, et n’effacent personne qui en a une autre.
   for (const ou of [DONNEES, SUPPRIMER]) {
-    expect(dites[ou], ou).toContain('Le bar sait tout ça aussi : ça ne prouve que cette soirée, pas les autres.');
+    expect(dites[ou], ou).toContain('Le bar peut savoir tout ça aussi : ça ne prouve que cette soirée, pas les autres.');
     expect(dites[ou], ou).toMatch(/une fois la soirée finie, .{0,40}si tu n’as pas gardé d’autre place sans compte/);
   }
 });

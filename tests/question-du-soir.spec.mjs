@@ -124,13 +124,15 @@ test.describe('la réponse, d’après les données et l’heure de Paris', () =
     expect(Object.values(TEXTES_SUIVRE.ceSoir).join(' ')).not.toMatch(/\{n\}|\{matchs\}/);
   });
 
-  test('un championnat en pause, à plus de sept jours : « Pas avant la reprise : » ; une coupe d’Europe attend son prochain tour, un club son prochain match', () => {
+  test('un championnat en pause, jusqu’à son premier match : « Pas avant la reprise : » ; une coupe d’Europe attend son prochain tour, un club son prochain match', () => {
     const treve = [match('2026-12-13T20:45', 'OL', 'OM'), match('2027-01-02T17:00', 'Brest', 'OM'), LENS_PSG];
     verifier(LIGUE_1, [
       ['le dernier soir avant la trêve', treve, '2026-12-13T23:30', 'Un match de Ligue 1 ce soir ? C’est joué : OL – OM. Le prochain :'],
       ['pendant la trêve', treve, '2026-12-23T18:00', 'Un match de Ligue 1 ce soir ? Pas avant la reprise :'],
-      ['huit jours avant', treve, '2026-12-25T12:00', 'Un match de Ligue 1 ce soir ? Pas avant la reprise :'],
-      ['sept jours avant', treve, '2026-12-26T12:00', 'Un match de Ligue 1 ce soir ? Rien au programme. Le prochain :'],
+      ['la semaine de la reprise, celle où on la cherche', treve, '2026-12-30T12:00', 'Un match de Ligue 1 ce soir ? Pas avant la reprise :'],
+      ['le jour de la reprise', treve, '2027-01-02T12:00', 'Un match de Ligue 1 ce soir ? Oui :'],
+      ['le lendemain matin', treve, '2027-01-03T09:00', 'Un match de Ligue 1 ce soir ? Oui :'],
+      ['un seul week-end sans match n’est pas une trêve', [match('2026-12-13T20:45', 'OL', 'OM'), match('2026-12-26T17:00', 'Brest', 'OM')], '2026-12-20T12:00', 'Un match de Ligue 1 ce soir ? Rien au programme. Le prochain :'],
     ]);
     const europe = [match('2027-01-19T18:45', 'Bodø/Glimt', 'Atlético', { competition: 'Ligue des champions' })];
     expect(phrase({ competition: 'Ligue des champions' }, europe, '2026-12-23T18:00')).toBe('Un match de Ligue des champions ce soir ? Rien au programme. Le prochain :');
@@ -150,6 +152,8 @@ const lire = (instant) => construireEnMemoire({ source: VRAIS_MATCHS, maintenant
 const lu = (html) => texteVisible(`<body>${html}`).replace(/\u00A0/g, ' ');
 const sceneDe = (site, chemin) => site.pages.find((p) => p.chemin === chemin).contenu.match(/<section class="scene [\s\S]*?<\/section>/)[0];
 const phraseDe = (site, chemin) => lu(sceneDe(site, chemin).match(/<p class="regarder-quand">[\s\S]*?<\/p>/)[0]);
+// Le programme d’une compétition, au premier écran (competition.mjs) : la question, les dates de la journée et ses matchs, un par ligne.
+const programmeDe = (site, chemin) => sceneDe(site, chemin).match(/<div class="programme">\n[\s\S]*?\n<\/div>/)[0];
 
 test.describe('sur les pages', () => {
   test('la question, la réponse et le match font une seule phrase, dite une fois', async () => {
@@ -157,8 +161,11 @@ test.describe('sur les pages', () => {
     expect(phraseDe(treve, '/matchs/club/psg/')).toBe('Le PSG joue ce soir ? Rien au programme. Le prochain : Lens – PSG Dimanche 3 janvier à 20:45 À l’extérieur, en Ligue 1');
     expect(phraseDe(soir, '/matchs/club/psg/')).toBe('Le PSG joue ce soir ? Oui : Lens – PSG Dimanche 3 janvier à 20:45 À l’extérieur, en Ligue 1');
     expect(phraseDe(pendant, '/matchs/club/psg/')).toMatch(/^Le PSG joue ce soir \? Oui : Lens – PSG, depuis 20:45\. Le prochain : (?!Lens – PSG).+ janvier à \d\d:\d\d /);
-    expect(phraseDe(treve, '/matchs/competition/ligue-1/')).toBe('Un match de Ligue 1 ce soir ? Pas avant la reprise : Brest – OM Samedi 2 janvier à 17:00');
-    expect(phraseDe(pendant, '/matchs/competition/ligue-1/')).toMatch(/^Un match de Ligue 1 ce soir \? Oui : Lens – PSG, depuis 20:45\. Le prochain : /);
+    // Une compétition : la journée qui vient (un championnat à l’arrêt le dit d’abord), puis la question. Un soir de match, la question passe devant, et la journée d’après la suit.
+    const ligue1 = (site) => lu(programmeDe(site, '/matchs/competition/ligue-1/'));
+    expect(ligue1(treve)).toMatch(/^Pas de match ce week-end : c’est la trêve\. Reprise : samedi 2 et dimanche 3 janvier, 9 matchs .*17:00 Brest – OM .*20:45 Lens – PSG Un match de Ligue 1 ce soir \? Pas avant la reprise\.$/);
+    expect(ligue1(soir)).toMatch(/^Un match de Ligue 1 ce soir \? Oui : Lens – PSG, à 20:45\. .*20:45 Lens – PSG (?:(?!Lens – PSG).)*$/);
+    expect(ligue1(pendant)).toMatch(/^Un match de Ligue 1 ce soir \? Oui : Lens – PSG ?, à 20:45\. (?:(?!Lens – PSG).)* 9 matchs (?:(?!Lens – PSG).)*$/);
     for (const site of [treve, soir, pendant]) {
       for (const p of site.pages.filter((x) => ['club', 'competition'].includes(x.type))) {
         expect(lu(sceneDe(site, p.chemin)).match(/Le prochain :|la reprise :/g)?.length ?? 0, p.chemin).toBeLessThanOrEqual(1);
@@ -171,6 +178,8 @@ test.describe('sur les pages', () => {
     const avec = site.pages.filter((p) => p.contenu.includes('class="prochain__question"')).map((p) => p.chemin);
     expect(avec.sort()).toEqual([
       ...Object.keys(TEXTES_SUIVRE.clubs).map((cle) => `/matchs/club/${cle}/`), ...Object.values(TEXTES_SUIVRE.competitions).map((c) => `/matchs/competition/${c.cle}/`),
+      // Les deux compétitions qui ont leur page en anglais posent la même question, dans leurs mots.
+      '/en/premier-league/', '/en/champions-league/',
     ].sort());
     // Les autres clubs gardent leur première ligne d’avant.
     expect(phraseDe(site, '/matchs/club/arsenal/')).toMatch(/^Le prochain : /);
@@ -182,16 +191,22 @@ test.describe('sur les pages', () => {
     expect(fait).toBe('Un match de Ligue Conférence ce soir ? Pas de match au programme de Baromatch pour l’instant. Les prochains arrivent ici dès qu’ils sont annoncés.');
   });
 
-  // Un moteur montre l’extrait d’une page des jours après l’avoir lue : il n’y trouve que ce qui sera encore vrai.
-  test('la réponse, vraie ce jour-là seulement, reste hors de l’extrait d’un moteur ; la question et le match, avec son jour, y sont', async () => {
+  // Un moteur montre l’extrait d’une page des jours après l’avoir lue : il n’y trouve que ce qui sera encore vrai. Sur la page d’une compétition,
+  // la question reste dehors avec sa réponse : seule, elle ne dit rien.
+  test('la réponse, vraie ce jour-là seulement, reste hors de l’extrait d’un moteur ; les matchs, avec leur jour, y sont', async () => {
     for (const instant of ['2026-12-23T18:00', '2027-01-02T21:30', '2027-01-03T21:30', '2027-01-03T23:30']) {
       const site = await lire(instant);
       for (const chemin of ['/matchs/club/psg/', '/matchs/club/monaco/', '/matchs/competition/ligue-1/']) {
-        const bloc = sceneDe(site, chemin).match(/<p class="regarder-quand">[\s\S]*?<\/p>/)[0];
-        const reponse = bloc.match(/<span class="prochain__reponse" data-nosnippet>([^<]+)<\/span>/)[1].replace(/\u00A0/g, ' ');
+        const competition = chemin.includes('/competition/');
+        const bloc = competition ? programmeDe(site, chemin) : sceneDe(site, chemin).match(/<p class="regarder-quand">[\s\S]*?<\/p>/)[0];
+        const reponse = lu(bloc.match(competition ? /<span class="prochain__reponse">([\s\S]+?)<\/span>/ : /<span class="prochain__reponse" data-nosnippet>([^<]+)<\/span>/)[1]);
         expect(reponse, `${chemin} (${instant})`).toMatch(/^(?:Rien au programme|Pas avant|Oui|C’est joué)/);
-        const extrait = lu(bloc.replace(/<span[^>]* data-nosnippet>[^<]*<\/span>/g, ''));
-        expect(extrait, `${chemin} (${instant})`).toMatch(/^(?:Le PSG joue|Monaco joue|Un match de Ligue 1) (?:ce soir|aujourd’hui) \? (?:Le prochain : )?.+ \d{1,2} janvier à \d\d:\d\d/);
+        const extrait = lu(bloc.replace(/<(span|div)[^>]* data-nosnippet>[\s\S]*?<\/\1>/g, ''));
+        if (competition) {
+          // Les dates de la journée, le compte et chaque match, à son jour et à son heure ; ni « oui », ni « rien », ni « le prochain ».
+          expect(extrait, `${chemin} (${instant})`).toMatch(/\d+(?:er)? janvier ?[:,] \d+ matchs? .*(?:Samedi|Dimanche) \d+ janvier .*\d\d:\d\d .+ – /);
+          expect(extrait, `${chemin} (${instant})`).not.toMatch(/ce soir|Rien|Oui|joué|commencé|depuis|Le prochain|Demain|Puis|À suivre|Chaque club|à jour/);
+        } else expect(extrait, `${chemin} (${instant})`).toMatch(/^(?:Le PSG joue|Monaco joue) (?:ce soir|aujourd’hui) \? (?:Le prochain : )?.+ \d{1,2} janvier à \d\d:\d\d/);
       }
     }
   });
@@ -223,9 +238,11 @@ test.describe('au premier écran', () => {
   });
   const mesurer = (onglet) => onglet.evaluate(() => {
     const boite = (el) => { const { left, right, top, bottom } = el.getBoundingClientRect(); return { left, right, top, bottom }; };
-    // Les lignes de la question, telles qu’elles se voient (« Le prochain : », dit sans se dessiner, n’en est pas une).
+    // Les lignes de la question, telles qu’elles se voient (« Le prochain : », dit sans se dessiner, n’en est pas une) ; d’une compétition,
+    // celles de tout son programme (la question, les dates, un match par ligne).
     const lignes = [];
-    const mots = document.createTreeWalker(document.querySelector('.prochain__question'), NodeFilter.SHOW_TEXT);
+    const programme = document.querySelector('.programme');
+    const mots = document.createTreeWalker(programme ?? document.querySelector('.prochain__question'), NodeFilter.SHOW_TEXT);
     while (mots.nextNode()) {
       if (mots.currentNode.parentElement.closest('.visuellement-cache')) continue;
       const morceau = document.createRange();
@@ -233,8 +250,12 @@ test.describe('au premier écran', () => {
       for (const { width, left, right, top, bottom } of morceau.getClientRects()) if (width > 2) lignes.push({ left, right, top, bottom });
     }
     const reste = document.querySelector('.prochain__reste .galet');
+    const nom = document.querySelector('.prochain__nom');
+    // Le nombre de lignes : pour un programme, la hauteur de chaque rangée, en lignes de texte (deux textes d’une ligne n’ont pas le même haut).
+    const rangs = programme ? [...programme.querySelectorAll('.rangee, .horaires__dates > *, tr')].reduce((n, x) => n + Math.round(x.getBoundingClientRect().height / parseFloat(getComputedStyle(x).lineHeight)), 0)
+      : new Set(lignes.map((r) => Math.round(r.top))).size;
     return {
-      lignes, rangs: new Set(lignes.map((r) => Math.round(r.top))).size, nom: boite(document.querySelector('.prochain__nom')), bouton: boite(document.querySelector('.scene__bouton')),
+      lignes, rangs, nom: nom && boite(nom), bouton: boite(document.querySelector('.scene__bouton')),
       reste: reste && boite(reste), hauteur: innerHeight, deborde: document.documentElement.scrollWidth - innerWidth,
     };
   });
@@ -253,12 +274,14 @@ test.describe('au premier écran', () => {
           const m = await mesurer(onglet);
           const ou = `${chemin}, ${INSTANTS[i]}`;
           expect(m.deborde, ou).toBeLessThanOrEqual(0);
-          expect(m.lignes.at(-1).bottom, `${ou} : au-dessus du match`).toBeLessThanOrEqual(m.nom.top + 1);
+          if (m.nom) expect(m.lignes.at(-1).bottom, `${ou} : au-dessus du match`).toBeLessThanOrEqual(m.nom.top + 1);
           if (m.reste) expect(m.lignes.filter((ligne) => seTouchent(ligne, m.reste)), `${ou} : pas sous le sous-bock`).toEqual([]);
           if (texte) continue;
           expect(m.bouton.bottom, `${ou} : le bouton`).toBeLessThanOrEqual(m.hauteur);
-          // Un club sans match ce soir-là : une ligne. Une compétition, ou un match nommé : la réponse va dessous.
-          expect(m.rangs, `${ou} : ses lignes`).toBe(chemin.startsWith('club/') && (i === 0 || chemin === 'club/psg') ? 1 : 2);
+          // Un club sans match ce soir-là : une ligne ; un match nommé : la réponse va dessous. Une compétition : tout son programme, au-dessus
+          // du bouton, sans défiler.
+          if (chemin.startsWith('club/')) expect(m.rangs, `${ou} : ses lignes`).toBe(i === 0 || chemin === 'club/psg' ? 1 : 2);
+          else expect(Math.max(...m.lignes.map((l) => l.bottom)), `${ou} : tout le programme`).toBeLessThanOrEqual(m.bouton.top + 1);
         }
       }
       await contexte.close();

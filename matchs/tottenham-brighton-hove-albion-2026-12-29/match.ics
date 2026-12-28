@@ -4,11 +4,11 @@ PRODID:-//Baromatch//Ton club dans ton agenda//FR
 CALSCALE:GREGORIAN
 BEGIN:VEVENT
 UID:cmxeoy1s60058qxcbmcdns4xh@baromatch.fr
-DTSTAMP:20261216T055446Z
-SEQUENCE:0
+DTSTAMP:20261228T172617Z
+SEQUENCE:1
 DTSTART:20261229T193000Z
 DTEND:20261229T213000Z
-SUMMARY:Tottenham – Brighton & Hove Albion
+SUMMARY:Tottenham – Brighton
 DESCRIPTION:Premier League · Tottenham Hotspur – Brighton & Hove Albion\
  nCoup d’envoi mardi 29 décembre à 20:30\, heure de Paris.\nLa page du 
  match : https://baromatch.fr/matchs/tottenham-brighton-hove-albion-2026-1

@@ -267,8 +267,8 @@ for (const largeur of [320, 390, 1280]) {
 
 test('les renvois reprennent les noms de l’affiche ; un match de l’après-midi finit par « Le match reste. », un soir par « La soirée reste. »', async ({ page: onglet }) => {
   await onglet.goto(`${cas.serveur.adresse}/matchs/leeds-united-nice-2026-12-26/`);
-  await expect(onglet.locator('h1 .nom')).toHaveText(['Leeds United', 'Nice']);
-  await expect(onglet.locator('.sommaire a[href="/matchs/club/leeds-united/"], .sommaire a[href^="/matchs/club/leeds"]')).toHaveText(/^Les matchs de Leeds United$/);
+  await expect(onglet.locator('h1 .nom')).toHaveText(['Leeds', 'Nice']);
+  await expect(onglet.locator('.sommaire a[href="/matchs/club/leeds-united/"], .sommaire a[href^="/matchs/club/leeds"]')).toHaveText(/^Les matchs de Leeds$/);
   await expect(onglet.locator('.soir li').last()).toContainText('La soirée reste.');
   await onglet.goto(`${cas.serveur.adresse}/matchs/brighton-hove-albion-nottingham-forest-2026-12-26/`);
   await expect(onglet.locator('#titre-fil')).toHaveText('Ton match, heure par heure');

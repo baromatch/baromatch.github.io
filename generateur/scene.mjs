@@ -15,6 +15,8 @@ import { HEURE_MS } from './donnees.mjs';
 export const FEUILLE_DU_CARTON = '/carton.css';
 // Ce qu’une page générée pose sur sa feuille (les bars, la liste d’attente, le partage…) : à la place de regarder.css.
 export const FEUILLES_DU_CARTON = [FEUILLE_DU_CARTON, '/programme.css'];
+// Ce qu’un club, une compétition et l’agenda ont en commun ; chacun charge en plus sa feuille, et elle seule.
+export const FEUILLE_COMMUNE = '/suivre.css';
 export const COULEUR_DU_CARTON = '#0A0B10';
 const FOND = 'light';
 
@@ -204,8 +206,7 @@ ${dedans}
 };
 
 // Beaucoup de jours à venir (la Premier League en montre seize) : à l’ordinateur, leurs plis tiennent les deux pages, en deux colonnes à
-// soi (ouvrir un jour ne déplace que les siens), au lieu d’une colonne à côté d’une page vide ; au téléphone, une seule liste (club.css).
-export const PLIS_SUR_DEUX_PAGES = 10;
+// soi (ouvrir un jour ne déplace que les siens), au lieu d’une colonne à côté d’une page vide ; au téléphone, une seule liste (competition.css).
 export const plisEnDeux = (plis) => {
   const moitie = Math.ceil(plis.length / 2);
   return `<div class="plis">\n${[plis.slice(0, moitie), plis.slice(moitie)].map((colonne) => `<div>\n${colonne.join('\n')}\n</div>`).join('\n')}\n</div>`;
@@ -225,8 +226,10 @@ ${arrondissement ? `<h${niveau} class="regarder-quartier"${ancres ? ` id="${arro
 export const titreDeLaVille = (ville, { niveau = 3 } = {}) => `<h${niveau} class="regarder-ville"><a href="${cheminDeLaVille(ville)}">${e(ville.nom)}</a></h${niveau}>`;
 
 // Un chapitre du programme. classe : les classes que la page (ou un test) connaît déjà (« regarder-premiers »).
-export const chapitre = ({ id, titre, intro = '', corps = '', classe = '', niveau = 2 }) => `<section class="chap regarder-section${classe ? ` ${classe}` : ''}" aria-labelledby="${id}">
-<h${niveau} id="${id}">${e(titre)}</h${niveau}>${intro ? `\n<p class="chap__intro">${e(intro)}</p>` : ''}${corps ? `\n${corps}` : ''}
+// duJour : la fin de l’intro, vraie ce jour-là seulement (« Page mise à jour le lundi 28 décembre. ») : hors de l’extrait d’un moteur, et de
+// l’empreinte de la page (etat.mjs).
+export const chapitre = ({ id, titre, intro = '', duJour = '', corps = '', classe = '', niveau = 2 }) => `<section class="chap regarder-section${classe ? ` ${classe}` : ''}" aria-labelledby="${id}">
+<h${niveau} id="${id}">${e(titre)}</h${niveau}>${intro || duJour ? `\n<p class="chap__intro">${e(intro)}${duJour ? `${intro ? ' ' : ''}<span${SANS_EXTRAIT}>${e(duJour)}</span>` : ''}</p>` : ''}${corps ? `\n${corps}` : ''}
 </section>`;
 
 // Un jour, dans l’ordre où on le dit : « dimanche » au-dessus, « 3 janvier » dessous, le numéro en grand (carton.css, .jour-bloc). Le même

@@ -4,11 +4,11 @@ PRODID:-//Baromatch//Ton club dans ton agenda//FR
 CALSCALE:GREGORIAN
 BEGIN:VEVENT
 UID:cmxyukgc3002v128bgemf80c3@baromatch.fr
-DTSTAMP:20261226T201057Z
-SEQUENCE:0
+DTSTAMP:20261228T172617Z
+SEQUENCE:1
 DTSTART:20270109T174500Z
 DTEND:20270109T194500Z
-SUMMARY:Leeds United – Crystal Palace
+SUMMARY:Leeds – Crystal Palace
 DESCRIPTION:Coupe d’Angleterre · Leeds United FC – Crystal Palace FC\n
  Coup d’envoi samedi 9 janvier à 18:45\, heure de Paris.\nLa page du mat
  ch : https://baromatch.fr/matchs/leeds-united-crystal-palace-2027-01-09/

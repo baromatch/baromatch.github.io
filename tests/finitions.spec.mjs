@@ -82,10 +82,11 @@ test('les listes de matchs à 360 px : le match sur sa ligne (44 px), les détai
   }
 });
 
-// Une compétition : ses matchs à venir sont un mur d’affiches, jour par jour (22 décembre 2026). La même promesse que dans une liste :
+// Une compétition : la journée qui vient est un mur d’affiches, jour par jour (22 décembre 2026). La même promesse que dans une liste :
 // toute l’affiche est le lien (44 px au moins), le match s’y lit et l’heure se dit ; dessous, le nombre de bars qui l’annoncent, sans
-// « · » en tête, ou rien. Un match qui n’a pas encore de page a son affiche, sans lien.
-test('une compétition à 360 px : le mur d’affiches, chacune un lien de 44 px au moins, et dessous le nombre de bars ou rien', async ({ page: onglet }) => {
+// « · » en tête, ou rien. La suite est dans le calendrier, une ligne par match (29 décembre 2026 : le mur répond à « ce week-end », et ne
+// mêle plus deux journées) ; un match qui n’a pas encore de page y a sa ligne, sans lien.
+test('une compétition à 360 px : le mur d’affiches, chacune un lien de 44 px au moins, et dessous le nombre de bars ou rien ; la suite au calendrier', async ({ page: onglet }) => {
   await onglet.setViewportSize({ width: 360, height: 800 });
   await onglet.goto(`${serveur.adresse}/matchs/competition/ligue-1/`);
   const mur = await onglet.locator('.affiches > li').evaluateAll((liste) => liste.map((ligne) => {
@@ -107,15 +108,22 @@ test('une compétition à 360 px : le mur d’affiches, chacune un lien de 44 px
     ['14:00', 'Le Havre – Auxerre', '/matchs/le-havre-auxerre-2026-10-25/', '1 bar'],
     ['20:45', 'PSG – OL', '/matchs/psg-ol-2026-10-25/', '2 bars'],
     ['20:00', 'Lille – Lens', '/matchs/lille-lens-2026-10-26/', ''],
-    ['20:00', 'OM – Nice', '/matchs/om-nice-2026-10-28/', ''],
-    ['19:00', 'Le Havre – PSG', '/matchs/le-havre-psg-2026-10-30/', '1 bar'],
-    ['heure à confirmer', 'OL – Angers', '/matchs/ol-angers-2026-10-31/', ''],
-    ['21:00', 'PSG – OM', 'pas de page', ''],
   ]);
   for (const m of mur) {
     expect(m.touche, m.dit[1]).toBeGreaterThanOrEqual(44);
     expect([m.couvre, m.dessous], m.dit[1]).toEqual([true, true]);
   }
+  const calendrier = onglet.locator('section[aria-labelledby="titre-jours"]');
+  await calendrier.locator('details').evaluateAll((plis) => plis.forEach((pli) => { pli.open = true; }));
+  expect(await calendrier.locator('.rang').evaluateAll((rangs) => rangs.map((rang) => {
+    const dire = (n) => (n ? n.textContent.replace(/\s+/g, ' ').trim() : '');
+    return [dire(rang.querySelector('time')), dire(rang.querySelector('.regarder-matchs__nom')), rang.getAttribute('href') ?? 'pas de page', dire(rang.querySelector('.regarder-compte')), rang.tagName !== 'A' || rang.getBoundingClientRect().height >= 44];
+  }))).toEqual([
+    ['20:00', 'OM – Nice', '/matchs/om-nice-2026-10-28/', 'Pas encore de bar', true],
+    ['19:00', 'Le Havre – PSG', '/matchs/le-havre-psg-2026-10-30/', '1 bar', true],
+    ['–heure à confirmer', 'OL – Angers', '/matchs/ol-angers-2026-10-31/', 'Pas encore de bar', true],
+    ['21:00', 'PSG – OM', 'pas de page', 'Pas encore de bar', true],
+  ]);
 });
 
 test('la date en tête de ligne prend une capitale : la tête d’un match, les soirées d’un bar, les listes', async ({ page: onglet }) => {

@@ -229,9 +229,10 @@ label.affiche-ligne__texte { cursor: pointer; }
   }
   .affiche-heure { font-size: calc(24pt * var(--echelle)); line-height: 1.05; }
   .affiche-heure--a-confirmer { font-size: calc(10pt * var(--echelle)); }
-  /* La paire à côté du nom, en haut, à l’échelle (8 mm en A4). */
+  /* La paire à côté du nom, en haut, à l’échelle : 8 mm en A4 à 20 points, plus petite avec lui (à 12 points, ses 8 mm grandissaient la ligne et
+     coupaient le nom : quatorze matchs aux longs noms, tous avec leurs disques, passaient sur deux feuilles). */
   .affiche-match { gap: calc(2.5mm * var(--echelle)); font-size: calc(var(--nom, 20pt) * var(--echelle)); line-height: 1.1; }
-  .affiche svg.insigne, .affiche svg.insignes { width: auto; height: calc(8mm * var(--echelle)); }
+  .affiche svg.insigne, .affiche svg.insignes { width: auto; height: calc(var(--nom, 20pt) * 1.134 * var(--echelle)); }
   /* Plus étroit que l’A4 (A5, une échelle de 104 % et plus) : le jour au-dessus de ses matchs, la paire au-dessus du nom. */
   @media (max-width: 180mm) {
     .affiche-jour { grid-template-columns: minmax(0, 1fr); }

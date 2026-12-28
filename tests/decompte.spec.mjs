@@ -1,5 +1,5 @@
-// Le temps qui reste avant le coup d’envoi (decompte.js) : sur un sous-bock (un match, « Ce soir », un club, une compétition), ou en une
-// ligne (un guide en anglais) : « Coup d’envoi dans 4 j 23 h ». Écrit à l’ouverture de la page, une fois par minute au plus ; sans script, avec une
+// Le temps qui reste avant le coup d’envoi (decompte.js) : sur un sous-bock (un match, « Ce soir », un club, une compétition, en français et
+// en anglais) : « Coup d’envoi dans 4 j 23 h », « Kick-off in 4 d 23 h ». Écrit à l’ouverture de la page, une fois par minute au plus ; sans script, avec une
 // horloge fausse, ou un coup d’envoi passé ou illisible : ce que la page disait déjà (un jour, une heure), jamais une ligne fausse.
 // Pendant le match, le sous-bock d’un match dit « Commencé à 20:45 ». Un seul petit fichier du site (la politique de sécurité n’admet
 // que ceux-là), aucune minuterie sans fin, rien qui bouge quand le temps s’écrit.
@@ -14,12 +14,17 @@ import { racine } from './outils/environnement.mjs';
 import { demarrerServeur } from './outils/serveur.mjs';
 import { construireLeSiteDExemple } from './outils/site-genere.mjs';
 
+const NB = '\u00a0';
 const MATCH = '/matchs/psg-ol-2026-10-25/';
-// Chaque page en français écrit le temps qui reste en chiffres (un sous-bock, des volets) et une phrase ; un guide en anglais, en une
-// ligne. Les règles de la ligne, en français, se lisent sur la page d’une compétition où elle remplace le sous-bock (enLigne).
+// Chaque page écrit le temps qui reste en chiffres (un sous-bock, des volets) et une phrase. Les règles d’une ligne seule se lisent sur la
+// page d’une compétition où elle remplace le sous-bock (enLigne).
 const COMPETITION = '/matchs/competition/ligue-1/';
-const GUIDE_EN_ANGLAIS = '/en/champions-league/';
-const PAGES = [MATCH, '/ce-soir/', '/matchs/club/psg/', '/regarder-le-match/paris/11e/', COMPETITION];
+const COMPETITION_EN_ANGLAIS = '/en/champions-league/';
+const PAGES = [MATCH, '/ce-soir/', '/matchs/club/psg/', '/regarder-le-match/paris/11e/', COMPETITION, COMPETITION_EN_ANGLAIS];
+// Ce que le sous-bock dit dans la langue de la page : son jour sans script, le mot devant lui, la phrase et les chiffres à 2 h 18.
+const MOTS = (chemin) => (chemin === COMPETITION_EN_ANGLAIS
+  ? { jour: /^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d+ [A-Z][a-z]{2}$/, dans: /^in$/, debut: 'Kick-off in', phrase: `Kick-off in 2${NB}h${NB}18${NB}min`, chiffres: '2|h|18|min' }
+  : { jour: /^(?:\d\d \d\d|(?:lun|mar|mer|jeu|ven|sam|dim)\. \d+ \p{L}+\.?)$/u, dans: /^dans$/, debut: 'Coup d’envoi dans', phrase: `Coup d’envoi dans 2${NB}h${NB}18`, chiffres: '2|h|18|' });
 const enLigne = (html) => {
   const ligne = html.replace(/<div class="decompte reste [^"]*" data-decompte="([^"]+)">[\s\S]*?<\/div>/, '<p class="decompte" data-decompte="$1"></p>');
   expect(ligne).not.toBe(html);
@@ -27,7 +32,6 @@ const enLigne = (html) => {
 };
 const SANS_LIGNE = ['/matchs/', '/regarder-le-match/paris/', '/agenda/'];
 const MINUTE = 60_000;
-const NB = '\u00a0';
 
 let dossier;
 let serveur;
@@ -78,13 +82,12 @@ test('les pages : un seul temps qui reste, sur le bon coup d’envoi, et son scr
     expect(html.match(/data-decompte="/g), chemin).toHaveLength(1);
     expect(html.match(/<script src="\/decompte\.js" defer><\/script>/g), chemin).toHaveLength(1);
     // Le temps qui reste ne se fige jamais dans le HTML : la ligne est vide, la phrase cachée aussi.
-    expect(html, chemin).not.toMatch(/Coup d’envoi dans/);
+    expect(html, chemin).not.toMatch(/Coup d’envoi dans|Kick-off in/);
     expect(html, chemin).toMatch(/class="decompte [^"]*" data-decompte="[^"]+"><span class="visuellement-cache"><\/span>/);
     // Le coup d’envoi que la page écrit aussi (un arrondissement le dit en toutes lettres, sans balise).
     if (!chemin.startsWith('/regarder-le-match/')) expect(html, chemin).toContain(`<time datetime="${envoiDe(html)}">`);
   }
   expect(envoiDe(lire(MATCH))).toBe('2026-10-25T20:45:00+01:00');
-  expect(lire(GUIDE_EN_ANGLAIS)).toMatch(/<p class="decompte" data-decompte="[^"]+"><\/p>/);
   for (const chemin of SANS_LIGNE) {
     const html = lire(chemin);
     expect(html, chemin).not.toContain('data-decompte');
@@ -130,17 +133,12 @@ test('un coup d’envoi passé ou une date illisible : aucune ligne', async ({ b
 });
 
 test('sans script : la ligne n’est pas là ; un sous-bock et des volets disent leur jour ou leur heure', async ({ browser }) => {
-  for (const chemin of [...PAGES, GUIDE_EN_ANGLAIS]) {
+  for (const chemin of PAGES) {
     const { contexte, onglet, ligne } = await ouvrir(browser, chemin, { options: { javaScriptEnabled: false } });
-    if (chemin === GUIDE_EN_ANGLAIS) {
-      // La ligne vide garde sa place (rien ne bouge quand elle se remplit), jamais plus d’une ligne.
-      await expect(ligne, chemin).toHaveText('');
-      expect((await ligne.boundingBox())?.height ?? 0, chemin).toBeLessThanOrEqual(24);
-    } else {
-      await expect(ligne, chemin).toBeVisible();
-      expect((await onglet.locator('.decompte b').allTextContents()).join(' '), chemin).toMatch(/^(?:\d\d \d\d|(?:lun|mar|mer|jeu|ven|sam|dim)\. \d+ \p{L}+\.?)$/u);
-      await expect(onglet.locator('.decompte small', { hasText: /^dans$/ }), `${chemin} : pas de « dans » sans compte`).toBeHidden();
-    }
+    const { jour, dans } = MOTS(chemin);
+    await expect(ligne, chemin).toBeVisible();
+    expect((await onglet.locator('.decompte b').allTextContents()).join(' '), chemin).toMatch(jour);
+    await expect(onglet.locator('.decompte small', { hasText: dans }), `${chemin} : pas de « dans » sans compte`).toBeHidden();
     await contexte.close();
   }
 });
@@ -149,8 +147,8 @@ test('chaque page porteuse dit un temps vrai, de la même façon', async ({ brow
   for (const chemin of PAGES) {
     const { contexte, onglet, erreurs } = await ouvrir(browser, chemin, { avant: 2 * 60 * MINUTE + 18 * MINUTE });
     await onglet.clock.runFor(1500); // les volets et les sous-bocks hors d’un match disent d’abord ce que le HTML dit
-    await expect.poll(() => phraseDe(onglet), chemin).toBe(`Coup d’envoi dans 2${NB}h${NB}18`);
-    expect((await onglet.locator('.decompte :is(b, i)').allTextContents()).join('|'), chemin).toBe('2|h|18|');
+    await expect.poll(() => phraseDe(onglet), chemin).toBe(MOTS(chemin).phrase);
+    expect((await onglet.locator('.decompte :is(b, i)').allTextContents()).join('|'), chemin).toBe(MOTS(chemin).chiffres);
     expect(erreurs, chemin).toEqual([]);
     await contexte.close();
   }
@@ -179,7 +177,7 @@ test('la politique de sécurité : le script est un fichier du site, rien d’en
   await contexte.close();
 });
 
-for (const chemin of [MATCH, COMPETITION, GUIDE_EN_ANGLAIS]) for (const largeur of [360, 412, 1280]) {
+for (const chemin of [MATCH, COMPETITION, COMPETITION_EN_ANGLAIS]) for (const largeur of [360, 412, 1280]) {
   test(`rien ne bouge quand le temps s’écrit, ${chemin} à ${largeur} px : la même hauteur avec et sans le script`, async ({ browser }) => {
     const mesures = [];
     for (const avecLeScript of [false, true]) {
@@ -188,7 +186,7 @@ for (const chemin of [MATCH, COMPETITION, GUIDE_EN_ANGLAIS]) for (const largeur 
       await onglet.clock.install({ time: Date.parse(envoiDe(lire(chemin))) - (4 * 1440 + 23 * 60) * MINUTE });
       if (!avecLeScript) await onglet.route('**/decompte.js', (route) => route.abort());
       await onglet.goto(`${serveur.adresse}${chemin}`);
-      if (avecLeScript) await expect.poll(() => phraseDe(onglet)).toContain(chemin === GUIDE_EN_ANGLAIS ? 'Kick-off in' : 'Coup d’envoi dans');
+      if (avecLeScript) await expect.poll(() => phraseDe(onglet)).toContain(MOTS(chemin).debut);
       await onglet.evaluate(() => document.fonts.ready.then(() => {}));
       mesures.push(await onglet.evaluate(() => ({ page: Number(document.body.getBoundingClientRect().height.toFixed(2)), feuille: Math.round(document.querySelector('.feuille').getBoundingClientRect().top + scrollY) })));
       await contexte.close();

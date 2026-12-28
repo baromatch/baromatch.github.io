@@ -1196,7 +1196,7 @@ for (const largeur of [360, 375, 390]) {
     await page.waitForFunction(laPoliceEstLa, null, { polling: 100 });
     const ligne = () => page.locator('.ligne__match').evaluate((el) => [el.querySelector('.match__nom').textContent, el.querySelector('[data-quand]').textContent, el.getBoundingClientRect().height]);
     const avant = await ligne();
-    expect(avant.slice(0, 2)).toEqual(['Aston Villa – Leeds United', 'samedi']);
+    expect(avant.slice(0, 2)).toEqual(['Aston Villa – Leeds', 'samedi']);
     await laisser();
     await expect(page.locator('[data-sb-soir] [data-reste]')).toHaveText('dans 3 jours');
     expect(await ligne()).toEqual(avant);

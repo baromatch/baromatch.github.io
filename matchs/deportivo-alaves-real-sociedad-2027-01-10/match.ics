@@ -4,11 +4,11 @@ PRODID:-//Baromatch//Ton club dans ton agenda//FR
 CALSCALE:GREGORIAN
 BEGIN:VEVENT
 UID:cmxyukg60000b128bqm1x0vle@baromatch.fr
-DTSTAMP:20261227T130836Z
-SEQUENCE:0
+DTSTAMP:20261228T172617Z
+SEQUENCE:1
 DTSTART:20270110T130000Z
 DTEND:20270110T150000Z
-SUMMARY:Deportivo Alavés – Real Sociedad
+SUMMARY:Alavés – Real Sociedad
 DESCRIPTION:LaLiga · Deportivo Alavés – Real Sociedad de Fútbol\nCoup 
  d’envoi dimanche 10 janvier à 14:00\, heure de Paris.\nLa page du match
   : https://baromatch.fr/matchs/deportivo-alaves-real-sociedad-2027-01-10/

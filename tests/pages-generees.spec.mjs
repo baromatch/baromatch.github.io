@@ -38,8 +38,8 @@ const PAGES = [
   { chemin: '/bar/le-zinc-des-amis-paris-11/affiche/', nom: 'affiche d’un bar' },
   { chemin: '/matchs/affiche/pour-le-patron/', nom: 'feuille du patron' },
   { chemin: '/en/', nom: 'Paris en anglais', partage: true },
-  { chemin: '/en/premier-league/', nom: 'Premier League en anglais', partage: true },
-  { chemin: '/en/champions-league/', nom: 'Ligue des champions en anglais', partage: true },
+  { chemin: '/en/premier-league/', nom: 'Premier League en anglais' },
+  { chemin: '/en/champions-league/', nom: 'Ligue des champions en anglais' },
   { chemin: '/en/matches/psg-barca-2026-10-24/', nom: 'match en anglais avec des bars', partage: true },
   { chemin: '/en/matches/le-havre-psg-2026-10-30/', nom: 'match en anglais, un bar de Paris', partage: true },
 ];

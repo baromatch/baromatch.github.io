@@ -53,7 +53,7 @@
   .p-patron .affiche-zone::after, .affiche-page::before, .affiche-page::after, .affiche--copie::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; }
   .p-patron .affiche-zone::after { top: auto; z-index: -1; height: var(--dessous); background: linear-gradient(rgba(10, 11, 16, 0), var(--nuit)); }
   /* Le grain du papier ; la lampe sur lui, blanc en haut, un peu moins en s’éloignant ; le pli, sous la coupe. */
-  .affiche-page::before { background: url(/img/carton/grain.svg) 0 0 / 260px; opacity: 0.05; }
+  .affiche-page::before { background: var(--grain) 0 0 / 260px; opacity: 0.05; }
   .affiche-page::after { background: radial-gradient(52rem 80rem at 44% 5rem, rgba(46, 32, 8, 0) 34%, rgba(46, 32, 8, 0.045) 60%, rgba(46, 32, 8, 0.13)); }
   .affiche--copie::before { inset: calc(-1 * var(--coupe) - 26px) calc(-1 * var(--bord)) auto; z-index: auto; height: 52px; background: linear-gradient(rgba(74, 54, 20, 0), rgba(74, 54, 20, 0.035) 30%, rgba(74, 54, 20, 0.13) 50%, rgba(255, 255, 255, 0.95) calc(50% + 1px), rgba(255, 255, 255, 0) calc(50% + 14px)); }
   .p-patron :is(.atelier__mot, .sommaire small) { text-wrap: balance; }

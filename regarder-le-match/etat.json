@@ -1118,7 +1118,7 @@
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "2chPKzr2FUTGhbV4uSP1zw",
+   "empreinte": "YBN7rVC6xVToYTIbfS1HDg",
    "change": "2026-12-28",
    "indexable": true,
    "bars": []
@@ -3588,7 +3588,7 @@
    "type": "match",
    "cle": "celta-de-vigo-deportivo-de-coruna-2027-01-03",
    "date": "2027-01-03T20:00:00.000Z",
-   "empreinte": "t_a-vBPAZWMp1AYFdUR34Q",
+   "empreinte": "Js75IRms2jJ2DI7XKpjZVg",
    "change": "2026-12-28",
    "indexable": false,
    "bars": [],
@@ -11750,36 +11750,6 @@
     }
    }
   },
-  "/matchs/real-madrid-deportivo-alaves-2026-11-28/": {
-   "type": "match",
-   "cle": "real-madrid-deportivo-alaves-2026-11-28",
-   "date": "2026-11-28T20:00:00.000Z",
-   "empreinte": "qqppC7X8T2LHu6vAeENgTg",
-   "change": "2026-12-28",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "real-madrid-deportivo-alaves-2026-11-28",
-    "ids": [
-     "cmwt6dowu001frcssg9kmkwlk"
-    ],
-    "debut": "2026-11-28T20:00:00.000Z",
-    "heureConfirmee": true,
-    "competition": "LaLiga",
-    "domicile": {
-     "cle": "real-madrid",
-     "court": "Real Madrid",
-     "nom": "Real Madrid C.F.",
-     "slug": "real-madrid-c-f"
-    },
-    "exterieur": {
-     "cle": "deportivo-alaves",
-     "court": "Alavés",
-     "nom": "Deportivo Alavés",
-     "slug": "deportivo-alaves"
-    }
-   }
-  },
   "/matchs/real-madrid-getafe-2027-01-03/": {
    "type": "match",
    "cle": "real-madrid-getafe-2027-01-03",
@@ -12614,6 +12584,50 @@
     }
    }
   },
+  "/matchs/seville-celta-de-vigo-2027-01-11/": {
+   "type": "match",
+   "cle": "seville-celta-de-vigo-2027-01-11",
+   "date": "2027-01-11T20:00:00.000Z",
+   "empreinte": "C0TYTa_nO7J_3nc3siiSUA",
+   "change": "2026-12-28",
+   "indexable": false,
+   "bars": [],
+   "memoire": {
+    "slug": "seville-celta-de-vigo-2027-01-11",
+    "ids": [
+     "cmxyukg6m000l128brhl5bk6k"
+    ],
+    "debut": "2027-01-11T20:00:00.000Z",
+    "heureConfirmee": true,
+    "competition": "LaLiga",
+    "domicile": {
+     "cle": "seville",
+     "court": "Séville",
+     "nom": "Sevilla FC",
+     "slug": "sevilla-fc"
+    },
+    "exterieur": {
+     "cle": "celta-de-vigo",
+     "court": "Celta Vigo",
+     "nom": "RC Celta de Vigo",
+     "slug": "rc-celta-de-vigo"
+    }
+   }
+  },
+  "/matchs/seville-celta-de-vigo-2027-01-11/match.ics": {
+   "type": "evenement",
+   "cle": "seville-celta-de-vigo-2027-01-11",
+   "empreinte": "cXkdiTeDhSfyJA2xNfF73g",
+   "change": "2026-12-28",
+   "indexable": false
+  },
+  "/matchs/seville-celta-de-vigo-2027-01-11/partage.jpg": {
+   "type": "partage",
+   "cle": "seville-celta-de-vigo-2027-01-11",
+   "empreinte": "6B7pMIbW-otWuBPNcnOJRw",
+   "change": "2026-12-28",
+   "indexable": false
+  },
   "/matchs/seville-real-racing-club-de-santander-2026-12-19/": {
    "type": "match",
    "cle": "seville-real-racing-club-de-santander-2026-12-19",
@@ -13042,7 +13056,7 @@
    "type": "match",
    "cle": "tenerife-seville-2027-01-07",
    "date": "2027-01-07T19:00:00.000Z",
-   "empreinte": "SsKZFtxA2-RFb96S0nooEg",
+   "empreinte": "UZo2MqILcw4zEs8WeCNuCg",
    "change": "2026-12-28",
    "indexable": false,
    "bars": [],
@@ -13978,7 +13992,7 @@
    "type": "match",
    "cle": "villarreal-seville-2027-01-03",
    "date": "2027-01-03T13:00:00.000Z",
-   "empreinte": "zS8lRVi_QY8yoeeLqgl-SA",
+   "empreinte": "n7SKDZ6EJWAdZKIDz5FmNQ",
    "change": "2026-12-28",
    "indexable": false,
    "bars": [],
@@ -17558,6 +17572,28 @@
    "empreinte": "2MXAKO56_3l0gFlNmO2krQ",
    "sequence": 0,
    "modifie": "2026-12-27T20:43:46Z"
+  },
+  "cmxyukg6m000l128brhl5bk6k@baromatch.fr": {
+   "ids": [
+    "cmxyukg6m000l128brhl5bk6k"
+   ],
+   "slug": "seville-celta-de-vigo-2027-01-11",
+   "debut": "2027-01-11T20:00:00.000Z",
+   "heureConfirmee": true,
+   "competition": "LaLiga",
+   "domicile": {
+    "cle": "seville",
+    "court": "Séville",
+    "nom": "Sevilla FC"
+   },
+   "exterieur": {
+    "cle": "celta-de-vigo",
+    "court": "Celta Vigo",
+    "nom": "RC Celta de Vigo"
+   },
+   "empreinte": "DubzAabBmn6caTKDwFmtVw",
+   "sequence": 0,
+   "modifie": "2026-12-28T20:34:30Z"
   },
   "cmxyukg7m0017128b4hkyhpef@baromatch.fr": {
    "ids": [

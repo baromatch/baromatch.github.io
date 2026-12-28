@@ -219,3 +219,5 @@
     .nappe--semaine .pile__carton { animation: poser linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
   }
 }
+/* « Rien ce soir en Ligue 1, … » : une rangée par bout de phrase. */
+.rien { display: block; }

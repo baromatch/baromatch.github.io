@@ -320,8 +320,9 @@ ${soirees.map((s) => carte(s, de)).join('\n')}
   };
   const saVille = (ville) => villes[ville] && [cheminDeLaVille({ cle: ville }), remplir(textes.ville.titre, { ville: villes[ville].nom }),
     barsDeLaVille.has(ville) ? remplir(t.ville, { ville: villes[ville].nom }) : ville === 'paris' ? t.journee.ou.parArrondissement : ''];
-  const ouLeRegarder = (m, { de, ville }) => conseilsAuComptoir({
-    t: { ...t.journee, ou: { ...t.journee.ou, ...t.ou, demande: remplir(t.ou.demande, { club: nomAvecArticle(de) }), phrase: t.ou.phrase.replace('{de}', de) } }, maintenant, lesPlusSuivis: lesPlusAttendus,
+  // « Demande le PSG », « Demande l’OM », « Demande Le Mans » : ce dernier a déjà le sien.
+  const ouLeRegarder = (m, { nom, de, ville }) => conseilsAuComptoir({
+    t: { ...t.journee, ou: { ...t.journee.ou, ...t.ou, demande: remplir(t.ou.demande, { club: /^L[ae]s? /.test(nom) ? nom : nomAvecArticle(de) }), phrase: t.ou.phrase.replace('{de}', de) } }, maintenant, lesPlusSuivis: lesPlusAttendus,
   })({
     matchs: m ? [m] : [], ensemble: false, enPlus: m?.heureConfirmee ? auMemeMoment(m, de) : [], titre: m ? remplir(t.ou.titreDuMatch, { de }) : t.journee.ou.aucun, sansBar: sansAucunBar,
     liens: [[CHEMIN_DU_GUIDE, t.guide], saVille(ville), ['/ce-soir/', t.ou.ceSoir]],
@@ -350,9 +351,10 @@ ${soirees.map((s) => carte(s, de)).join('\n')}
     // du PSG : quand les regarder ». Un nom très long prend la forme courte, puis le nom seul.
     const prochain = prochainDe(joues);
     const enScene = prochain ?? joues[0];
-    // Seulement un club de la liste, dont l’appli suit le championnat et toutes les coupes. Un autre joue souvent des coupes qu’elle ne suit
-    // pas (la Coupe de la Ligue anglaise) : sa page garde sa première ligne d’avant.
-    const question = club.suivi ? questionDuSoir({ matchs: matchsDuClub(cle, donnees.matchs), prochain, maintenant, sujet: { club: sujetDe(club.de) }, t }) : null;
+    // Un club de la liste, dont l’appli suit le championnat et toutes les coupes, a toujours sa réponse. Un autre joue souvent des coupes qu’elle ne
+    // suit pas (la Coupe de la Ligue anglaise) : la page ne répond que s’il joue ce jour-là, jamais « Rien au programme ».
+    const joueCeJour = donnees.matchs.some((m) => [m.domicile.cle, m.exterieur.cle].includes(cle) && !m.statut && jourDeParis(m.debut) === jourDeParis(maintenant));
+    const question = club.suivi || joueCeJour ? questionDuSoir({ matchs: matchsDuClub(cle, donnees.matchs), prochain, maintenant, sujet: { club: sujetDe(club.de) }, t }) : null;
     const titrePage = (soirees.length ? [...(aParis ? [t.titreBarParis, t.titreParis] : [t.titre]), t.titreCourt] : [...(prochain ? [t.titreProchain, t.titreProchainMoyen, t.titreProchainCourt] : [t.titreSansBar]), t.titreCourtSansBar])
       .map((modele) => titreDe(remplir(modele, { de: club.de, nom: court }))).concat(titreDe(court))
       .find((x) => x.length <= TITRE_MAX) ?? `${court.slice(0, TITRE_MAX - 1).trimEnd()}…`;
@@ -374,9 +376,11 @@ ${soirees.map((s) => carte(s, de)).join('\n')}
     const aDomicile = (m) => m.domicile.cle === cle;
     const lAutreTerrain = prochain && joues.find((m) => m.debut > prochain.debut && aDomicile(m) !== aDomicile(prochain));
     const lieuDe = (m) => (m.domicile.cle === cle ? t.domicile : t.exterieur).replace(' ', '\u00a0');
-    // Les deux ou trois d’après, au premier écran ; de son championnat, la ligne ne le dit pas.
-    const ensuite = lesSuivants.slice(0, ENSUITE);
+    // Les deux ou trois d’après, au premier écran ; de son championnat, la ligne ne le dit pas. Passé le dernier jour connu de ce championnat (LaLiga,
+    // le 11 janvier), des matchs manquent à la liste : ces lignes s’arrêtent là, elles n’en sautent pas. Un club dont Baromatch ne suit pas le
+    // championnat (le Celtic) n’en a pas.
     const championnat = matchs.find((m) => CHAMPIONNATS.has(m.competition))?.competition;
+    const ensuite = championnat ? lesSuivants.filter((m) => m.debut <= dernierJour.get(championnat)).slice(0, ENSUITE) : [];
     // L’affiche : le nom du club est toujours la plus grande ligne (deux lignes pour un nom long).
     const duClub = lignesDuNom(club.de);
     const affiche = soirees.length ? [[t.affiche.ou], ...duClub, [aParis ? t.affiche.paris : t.affiche.bar, 'lieu']]

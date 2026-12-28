@@ -32,7 +32,7 @@
 // position) passe sans relecture, le dessin restant celui du paquet compilé de l’appli (ci-dessus).
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -59,13 +59,13 @@ export const USAGE = `Usage : node generateur/outils/insignes/exporter.mjs --des
   --accepter-noms     (facultatif) accepte les noms nouveaux (variables, fonctions, clés) des modules copiés, après les avoir relus`;
 
 // L’en-tête de chaque fichier copié. Les contours des lettres sont une partie de la police Bricolage Grotesque, changée
-// de format : ce fichier reste sous sa licence (SIL OFL 1.1, dont le texte est à côté des polices du site), avec la
+// de format (les lettres, et leurs accents) : ces fichiers restent sous sa licence (SIL OFL 1.1, dont le texte est à côté des polices du site), avec la
 // ligne de copyright de fonts/LICENSE-OFL.txt, mot pour mot.
 const MENTION = '/* © Baromatch, tous droits réservés. Copie produite par generateur/outils/insignes/exporter.mjs (voir provenance.json) : ne pas modifier à la main. */';
 const LICENCE_DE_LA_POLICE = path.join(SITE, 'fonts', 'LICENSE-OFL.txt');
 const COPYRIGHT_DE_LA_POLICE = 'Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)';
 const MENTION_DE_LA_POLICE = `/* Contours des lettres de Bricolage Grotesque, ${COPYRIGHT_DE_LA_POLICE}, sous licence SIL OFL 1.1 (texte : fonts/LICENSE-OFL.txt). Copie produite par generateur/outils/insignes/exporter.mjs : ne pas modifier à la main. */`;
-const GLYPHES = 'glyphs.generated';
+const GLYPHES = new Set(['glyphs.generated', 'glyphsKnit.generated']);
 
 // Le renommage, une règle générale : un nom en capitales qui finit par « _FROM » finit par « _AT » dans la copie.
 const RENOMMAGE = 'Dans la copie, un nom écrit en capitales qui finit par « _FROM » finit par « _AT » ; rien d’autre n’est renommé.';
@@ -151,8 +151,20 @@ export const chargerTypescript = (dossier) => {
   let ou = dossier;
   if (!ou) {
     ou = path.join(tmpdir(), `baromatch-typescript-${VERSION_DE_TYPESCRIPT}`);
-    if (!existsSync(path.join(ou, 'node_modules', 'typescript', 'package.json'))) {
-      execFileSync('npm', ['install', '--no-save', '--no-package-lock', '--ignore-scripts', '--no-audit', '--no-fund', '--prefix', ou, `typescript@${VERSION_DE_TYPESCRIPT}`], { stdio: 'inherit' });
+    const estLa = () => existsSync(path.join(ou, 'node_modules', 'typescript', 'package.json'));
+    if (!estLa()) {
+      // Deux tests l’installent parfois en même temps : chacun dans son dossier, et le premier fini donne le sien d’un seul coup (un
+      // renommage). Dans le même dossier, l’un lisait les fichiers que l’autre n’avait pas fini d’écrire.
+      const leMien = mkdtempSync(`${ou}-`);
+      execFileSync('npm', ['install', '--no-save', '--no-package-lock', '--ignore-scripts', '--no-audit', '--no-fund', '--prefix', leMien, `typescript@${VERSION_DE_TYPESCRIPT}`], { stdio: 'inherit' });
+      try {
+        renameSync(leMien, ou);
+      } catch (erreur) {
+        // Un autre a été plus rapide : le sien sert. Un ancien dossier abîmé : le mien sert, cette fois.
+        if (!['ENOTEMPTY', 'EEXIST', 'EPERM'].includes(erreur.code)) throw erreur;
+        if (estLa()) rmSync(leMien, { recursive: true, force: true });
+        else ou = leMien;
+      }
     }
   }
   const ts = createRequire(path.join(ou, 'node_modules', 'noop.js'))('typescript');
@@ -569,10 +581,10 @@ export const exporter = async ({ sources, typescript, sortie = SORTIE, donnees =
       if (hors.length || importsDynamiques(ts, fichierCopie)) refuser(`${nom} : seuls les imports relatifs d’un module de la copie sont permis`);
     }
     const fichiers = {};
-    if (copies.includes(GLYPHES) && !readFileSync(LICENCE_DE_LA_POLICE, 'utf8').split('\n').includes(COPYRIGHT_DE_LA_POLICE)) {
+    if (copies.some((nom) => GLYPHES.has(nom)) && !readFileSync(LICENCE_DE_LA_POLICE, 'utf8').split('\n').includes(COPYRIGHT_DE_LA_POLICE)) {
       refuser('fonts/LICENSE-OFL.txt n’a plus la ligne de copyright citée par les contours des lettres');
     }
-    for (const nom of copies) fichiers[`${nom}.mjs`] = `${nom === GLYPHES ? MENTION_DE_LA_POLICE : MENTION}\n${transpiles.get(nom).code}`;
+    for (const nom of copies) fichiers[`${nom}.mjs`] = `${GLYPHES.has(nom) ? MENTION_DE_LA_POLICE : MENTION}\n${transpiles.get(nom).code}`;
 
     // Le module de la table : ses seules déclarations connues.
     if (!copies.includes('specs')) refuser('le module de la table (specs) n’est pas copié');
@@ -632,7 +644,7 @@ export const exporter = async ({ sources, typescript, sortie = SORTIE, donnees =
 
     // 3. La provenance, puis le contrôle des documents publics sur tout ce qui sera écrit.
     fichiers['provenance.json'] = json({
-      _lisezMoi: 'Copie du générateur d’insignes de l’appli Baromatch, écrite par generateur/outils/insignes/exporter.mjs : ne pas la modifier à la main. Elle est à jour tant que empreinteDesSources et empreinteDesDrapeaux sont celles des sources du dessin et des drapeaux de l’appli ; quand l’une ne correspond plus, on refait l’export. © Baromatch, tous droits réservés, sauf glyphs.generated.mjs : contours des lettres de Bricolage Grotesque, sous licence SIL OFL 1.1 (fonts/LICENSE-OFL.txt).',
+      _lisezMoi: 'Copie du générateur d’insignes de l’appli Baromatch, écrite par generateur/outils/insignes/exporter.mjs : ne pas la modifier à la main. Elle est à jour tant que empreinteDesSources et empreinteDesDrapeaux sont celles des sources du dessin et des drapeaux de l’appli ; quand l’une ne correspond plus, on refait l’export. © Baromatch, tous droits réservés, sauf glyphs.generated.mjs et glyphsKnit.generated.mjs : contours des lettres de Bricolage Grotesque, sous licence SIL OFL 1.1 (fonts/LICENSE-OFL.txt).',
       versionDeLAppli: lu.version,
       typescript: VERSION_DE_TYPESCRIPT,
       renommage: RENOMMAGE,

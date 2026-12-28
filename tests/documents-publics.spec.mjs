@@ -42,7 +42,9 @@ const PLAN_DU_SITE = ['d', 'ocs/NIVEAU_SUPERIEUR_SITE_2026-10.m', 'd'].join('');
 const LIENS_ANDROID = ['d', 'ocs/ANDROID-OUVRIR-L-APPLI.m', 'd'].join('');
 const PLAN_SITE_V2 = ['d', 'ocs/SITE_V2_2026-10.m', 'd'].join('');
 const AUDIT_SEO_DECEMBRE = ['d', 'ocs/SEO-AUDIT-2026-12.m', 'd'].join('');
-const DOCUMENTS_DU_SITE = [AUDIT_SEO, AUDIT_SEO_DECEMBRE, A_FAIRE_SEO, PLAN_DU_SITE, LIENS_ANDROID, PLAN_SITE_V2];
+// Les matchs que la liste n’a pas encore, avec la page de leur ligue.
+const MATCHS_A_AJOUTER = ['d', 'ocs/MATCHS-A-AJOUTER-2026-12-28.m', 'd'].join('');
+const DOCUMENTS_DU_SITE = [AUDIT_SEO, AUDIT_SEO_DECEMBRE, A_FAIRE_SEO, PLAN_DU_SITE, LIENS_ANDROID, PLAN_SITE_V2, MATCHS_A_AJOUTER];
 const permisDansDocs = (fichier) => DOCUMENTS_DU_SITE.includes(fichier);
 
 // Le texte que le visiteur lit exprès, et ses copies mot pour mot dans les tests. [fichier, motif, nombre] : le motif y
@@ -100,6 +102,8 @@ const EXCEPTIONS = [
   ['confidentialite.html', 'production', 2],
   // L’audit SEO : les adresses des pages de Google Search Central qu’il cite (developers.google.com/search/…).
   [AUDIT_SEO, 'chemin', 20],
+  // L’adresse d’un match chez la ligue italienne : une suite de chiffres et de lettres, comme un numéro de version.
+  [MATCHS_A_AJOUTER, 'commit', 1],
 ];
 
 // ---------- La recherche ----------

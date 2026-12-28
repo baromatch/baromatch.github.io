@@ -44,7 +44,8 @@ export const lireLeCadre = () => {
     logo: lire('logo.svg').trim(),
     tuile: lire('tuile.svg').trim(),
     clubs: sansNotes(suivre.clubs).map(([cle]) => ({ cle, nom: noms[cle]?.court ?? cle })),
-    competitions: sansNotes(suivre.competitions).map(([nom, c]) => ({ cle: c.cle, nom })),
+    // Une coupe qui ne joue que quelques semaines par an n’est pas au pied de chaque page (« horsDuPied ») : « La semaine » et le guide y mènent.
+    competitions: sansNotes(suivre.competitions).filter(([, c]) => !c.horsDuPied).map(([nom, c]) => ({ cle: c.cle, nom })),
     villes: sansNotes(lireJson('villes.json')).map(([cle, v]) => ({ cle, nom: v.nom })),
     enAnglais: lireJson('en.json').competitions,
   };

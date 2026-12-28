@@ -72,7 +72,7 @@ Les pages citées :
 | I4 | robots.txt n’interdit que les outils (`/tests/`, `/generateur/`, l’état) et, maintenant, les deux documents de ce dossier. Aucune page en noindex n’y est bloquée. | Conforme : Google doit pouvoir lire une page pour voir son noindex. | Rien à faire. |
 | I5 | Chaque page a son adresse canonique, absolue, vers elle-même ; la 404 n’en a pas (normal). | Conforme. | Rien à faire (déjà testé par `tests/seo.spec.mjs`). |
 | I6 | Plan du site : seulement des pages indexables, sans `priority` ni `changefreq` (Google les ignore), avec la date du dernier vrai changement. | Conforme : Google n’utilise `lastmod` que s’il est juste. | Le guide y est ajouté. Les pages des clubs et des compétitions y entrent au premier passage de l’Action, avec leur date, et IndexNow est prévenu. |
-| I7 | hreflang fr/en : seulement entre deux pages jumelles indexables, dans les deux sens, avec x-default vers le français. Aujourd’hui aucune paire n’est indexable (pas de bar à Paris), donc aucun hreflang n’est écrit. | Conforme. | Rien à faire. Les pages anglaises ne sont pas liées en hreflang aux nouvelles pages françaises : elles ne disent pas la même chose (elles parlent des bars de Paris). |
+| I7 | hreflang fr/en : seulement entre deux pages jumelles indexables, dans les deux sens, avec x-default vers le français. Aujourd’hui aucune paire n’est indexable (pas de bar à Paris), donc aucun hreflang n’est écrit. | Conforme. | Rien à faire. Les pages anglaises ne sont pas liées en hreflang aux nouvelles pages françaises : elles ne disent pas la même chose (elles parlent des bars de Paris). **Règle changée le 28 décembre 2026 : la Premier League et la Ligue des champions en anglais sont les jumelles de leurs pages en français** (`generateur/competition.mjs` écrit les deux, avec les mêmes morceaux et les mêmes matchs) : indexables à la même règle, dès 2 matchs à venir, avec ou sans bar, et liées en hreflang. Le reste des pages en anglais attend toujours un vrai bar de Paris. Test : `tests/anglais.spec.mjs`, `tests/programme-en-mots.spec.mjs`. |
 | I8 | 404 : `404.html` est servie avec le code 404 par GitHub Pages et dit noindex. Une page passée (match joué, bar parti) reste 30 jours en noindex, puis disparaît (404). | Conforme : pas de « soft 404 ». | Rien à faire. |
 | I9 | Redirections : aucune dans le dépôt ; GitHub Pages ajoute la barre finale (`/matchs/club/psg` → `/matchs/club/psg/`). « Forcer HTTPS » et `www` → `baromatch.fr` se règlent dans GitHub et chez l’hébergeur du domaine, pas dans le dépôt. | À vérifier une fois. | **À faire par Skander** (voir sa liste, « SEO : à faire par Skander », à côté de ce document). |
 | I10 | GitHub Pages sert aussi `/a-propos` sans `.html`. | Deux adresses pour une page ; l’adresse canonique règle la question. | Rien à faire. |
@@ -135,8 +135,8 @@ Les pages citées :
 
 | Page | Adresse | Indexable quand |
 |---|---|---|
-| Une par club : PSG, OM, OL, Lille, Lens, Monaco, Nice, Rennes | `/matchs/club/<club>/` | Le club a au moins 2 matchs à venir, ni reportés ni annulés |
-| Une par compétition : Ligue 1, Ligue des champions, Ligue Europa, Ligue Conférence, Premier League, LaLiga, Serie A, Bundesliga | `/matchs/competition/<compétition>/` | La compétition a au moins 2 matchs à venir |
+| Une par club : PSG, OM, OL, Lille, Lens, Monaco, Nice, Rennes | `/matchs/club/<club>/` | Le club a au moins 2 matchs à venir, ni reportés ni annulés ; ouverte, un creux ne la ferme pas (28 décembre 2026, plus bas) |
+| Une par compétition : Ligue 1, Ligue des champions, Ligue Europa, Ligue Conférence, Premier League, LaLiga, Serie A, Bundesliga | `/matchs/competition/<compétition>/` | La compétition a au moins 2 matchs à venir ; ouverte, un creux ne la ferme pas (28 décembre 2026, plus bas) |
 | Le guide « Comment trouver un bar qui diffuse le match » | `/trouver-un-bar-qui-diffuse-le-match.html` | Toujours (écrit à la main, sans rien qui dépende du jour) |
 
 Les listes de clubs et de compétitions sont dans `generateur/contenu/suivre.json` : pour en ajouter un, une ligne
@@ -173,3 +173,43 @@ Ce qui a changé depuis l’audit, et ce qui tient toujours :
 - **Le plan du site** ne reçoit que les pages indexables, comme avant : aucune nouvelle page tant qu’aucun bar n’est
   publié. La prudence du passage (« jamais plus de la moitié des pages supprimées d’un coup ») ne compte pas ces pages
   dans son total, pour garder le même seuil sur les pages des matchs.
+
+## Ajout du 29 décembre 2026 : la page d’une compétition répond à ce qu’on tape
+
+« Matchs premier league ce week-end », « match de ligue 1 ce soir », « reprise bundesliga », « premier league matches this weekend » : la
+réponse est en mots, au premier écran d’un téléphone, avant tout défilement. Les règles, pour la suite :
+
+- **Le titre dit les mots qu’on tape, quand ils sont vrais.** « Matchs de Premier League ce week-end » du lundi au dimanche soir, « cette
+  semaine » pour une journée du mardi au jeudi, « Reprise de la Bundesliga » pendant la trêve, sinon « Prochains matchs ». Un moteur garde un titre
+  plusieurs jours : il change donc au tournant de la semaine, dans la nuit, jamais selon l’heure. Un seul titre pour toute la saison serait plus
+  simple ; mais « ce week-end » est ce qu’on tape, et la page ne le dit que quand c’est vrai.
+- **Le grand titre suit le jour** : « Premier League ce soir et ce week-end » un mardi où l’on joue le soir. Ses mots du jour (« ce soir et ») sont
+  hors de l’extrait d’un moteur (`data-nosnippet`), et la page garde la même date dans le plan du site.
+- **La description annonce la journée entière**, matchs joués compris : ses dates, combien de matchs, le premier coup d’envoi. Rien qui soit faux
+  le lendemain.
+- **Chaque match a sa ligne, son heure et ses deux noms, ceux qui se jouent compris.** Deux visiteurs, le 28 décembre 2026, ont lu « et 3 autres »
+  comme un match caché, une heure plus pâle comme un match annulé, et « 5 matchs commencés » sans leurs noms comme une page à quitter. Un jour sans
+  match seulement, au-delà de treize lignes (deux soirs de Ligue des champions), un lien mène aux autres : le bouton reste au premier écran.
+- **Chaque nombre est celui des matchs entre les deux dates écrites à côté.** Une journée, ce sont des jours entiers, du vendredi au lundi ou du
+  mardi au jeudi (`generateur/journee.mjs`). `tests/programme-en-mots.spec.mjs` relit dates et nombres dans la page et les compte dans la liste.
+- **Ce qui n’est vrai qu’aujourd’hui** (« Rien au programme », « Déjà commencés », « encore 3 matchs », la question à poser au comptoir) est dans un
+  bloc `data-nosnippet` : un moteur ne le montre pas le lendemain.
+- **« Pas de match ce week-end » seulement quand la page sait pourquoi** (une coupe, la trêve), et les dates d’après s’appellent alors « Reprise ».
+  Une coupe : la page donne ses matchs où joue un club du championnat (`titre-coupe`), et dit avec des dates, pour un moteur, « Pas de Premier League
+  les 9 et 10 janvier ». Sans raison connue, elle se tait : une journée manque parfois à la liste.
+- **Une coupe d’Europe dont la liste n’a que les matchs des clubs français le dit partout**, dès son titre (la Ligue Europa) : elle ne se donne pas
+  pour toute la soirée.
+- **Les deux pages en anglais** (Premier League et Ligue des champions) entrent dans Google comme leurs jumelles, avec ou sans bar : elles répondent à
+  une vraie question, l’heure de Paris. Elles disent la même chose, avec les mêmes morceaux de code (`generateur/competition.mjs`).
+- **Aucune phrase écrite pour un moteur** : « la Premier League est le championnat d’Angleterre » ou l’ancien nom de la compétition n’apprenaient rien
+  à qui l’a tapée. Elles sont parties.
+- **La date du plan du site** ne bouge que si les mots de la page changent : ni ses liens, ni son dessin (`generateur/etat.mjs`).
+- **S1, les 60 %** : pour les compétitions, le test compte aussi sur la plus courte des deux pages, sans la liste d’attente ; une page courte, toute
+  dans une longue, ne passait pas pour une répétition.
+- **Une page ouverte à Google ne se ferme plus pour un creux** (`generateur/suivre.mjs`, `dansLIndex`). Le garde-fou des 2 matchs fermait la page
+  d’une compétition quelques jours, le temps que ses journées suivantes arrivent dans la liste : assez pour sortir de Google, qui met des semaines
+  à la reprendre. Une page déjà ouverte le reste avec un seul match à venir, et 45 jours après son dernier match ; elle dit alors que les prochains
+  ne sont pas encore annoncés. La règle vaut pour les compétitions, les clubs de la liste et les deux pages en anglais. Une page mince qui n’a
+  jamais été ouverte attend toujours ses 2 matchs.
+- **À faire** : avec les listes d’aujourd’hui, la Liga n’a plus de match après le 11 janvier, la Serie A après le 24, les coupes d’Europe après le
+  28. Leurs pages restent ouvertes, mais presque vides : il leur faut les journées suivantes dans la liste, l’heure « à confirmer » s’il le faut.

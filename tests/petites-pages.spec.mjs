@@ -343,15 +343,18 @@ test('guide : les trois questions sur une carte qui tient sur un écran de tél�
   }
 });
 
-test('guide : les huit clubs en disques (les insignes de l’appli, écrits par « npm run cadre »), les huit compétitions en lignes, comme le pied', async ({ page }) => {
+test('guide : les huit clubs en disques (les insignes de l’appli, écrits par « npm run cadre »), les compétitions en lignes, celles du pied et la Coupe de France', async ({ page }) => {
   await ouvrir(page, GUIDE, 390, 844);
   const liens = (s) => page.locator(s).evaluateAll((l) => l.map((a) => [a.getAttribute('href'), a.textContent.trim()]));
   const clubs = await liens('main a[href^="/matchs/club/"]');
   expect(clubs).toEqual(await liens('.pied a[href^="/matchs/club/"]'));
   expect(clubs).toHaveLength(8);
+  // La Coupe de France ne joue que quelques semaines par an : elle est ici et dans « La semaine », pas au pied de chaque page.
   const competitions = await liens('main a[href^="/matchs/competition/"]');
-  expect(competitions).toEqual(await liens('.pied a[href^="/matchs/competition/"]'));
-  expect(competitions).toHaveLength(8);
+  const coupe = '/matchs/competition/coupe-de-france/';
+  expect(competitions.filter(([href]) => href !== coupe)).toEqual(await liens('.pied a[href^="/matchs/competition/"]'));
+  expect(competitions.filter(([href]) => href === coupe)).toEqual([[coupe, 'Coupe de France']]);
+  expect(competitions).toHaveLength(9);
   // Chaque disque est celui du générateur : un insigne refait dans l’appli se refait ici.
   const html = lire(GUIDE.slice(1));
   for (const [href, nom] of clubs) expect(html, nom).toContain(insigne({ cle: href.split('/')[3], nom }, { taille: 48, fond: 'light' }));

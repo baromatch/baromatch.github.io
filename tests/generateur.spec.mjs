@@ -17,7 +17,7 @@ import { arrondissementDe, clubDe, indexerLesClubs, lireLAdresse, nomInterdit, o
 import { motDAlcool } from '../generateur/alcool.mjs';
 import { heureDeParis, isoDeParis, jourDeParis, quandEnLettres } from '../generateur/heure.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
-import { unSuiviJoue } from '../generateur/suivre.mjs';
+import { cheminDeLaCompetition, TEXTES_SUIVRE, unSuiviJoue } from '../generateur/suivre.mjs';
 import { fabriquerLesPages, SEUILS } from '../generateur/pages.mjs';
 import { blocsDe, chargerLeVocabulaire, validerLaPage, validerUnBloc } from '../generateur/validateur.mjs';
 import { controlerLaPage, texteVisible } from '../generateur/controle.mjs';
@@ -43,6 +43,8 @@ const PAGES_SUIVIES = [
   ...['psg', 'om', 'ol', 'lille', 'lens', 'monaco', 'nice', 'rennes'].map((cle) => `/matchs/club/${cle}/`),
   ...['ligue-1', 'ligue-des-champions', 'ligue-europa', 'ligue-conference', 'premier-league', 'liga', 'serie-a', 'bundesliga'].map((cle) => `/matchs/competition/${cle}/`),
 ];
+// Les pages de compétition en anglais (anglais.mjs) : la même règle que leurs jumelles.
+const COMPETITIONS_EN_ANGLAIS = ['/en/champions-league/', '/en/premier-league/'];
 
 // Le titre (h1) d’une page, lu en entier : une page mise en scène l’écrit ligne par ligne, chacune dans son élément.
 const titreDe = (p) => p.contenu.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1].replace(/<[^>]+>/g, '').trim();
@@ -835,6 +837,8 @@ test.describe('les pages', () => {
       if (p.type === 'match') expect(premierEcran, p.chemin).toContain(`${t.titreMatch}.`);
       else if (p.type === 'ce-soir') expect(premierEcran, p.chemin).toContain(contenu.textes.ceSoir.scene.aucunBar);
       else if (p.type === 'semaine') expect(premierEcran, p.chemin).not.toMatch(/diffus|annonc|où les voir/);
+      // Une compétition mène à l’aide de sa page (competition.mjs, ouLesRegarder), au lieu de redire qu’il n’y a pas de bar.
+      else if (p.type === 'competition' && !premierEcran.includes(RIEN_AU_PROGRAMME)) expect(sceneDe(p), p.chemin).toMatch(/<p class="scene__fait"><a href="#titre-ou">Comment trouver un bar pour (?:ces matchs|ce match)<\/a><\/p>/);
       else expect(premierEcran, p.chemin).toContain(premierEcran.includes(RIEN_AU_PROGRAMME) ? RIEN_AU_PROGRAMME : `${t.titreMatch}.`);
       const main = p.contenu.split('<main')[1].split('</main>')[0];
       expect([...main.matchAll(/<a class="scene__bouton" href="([^"]+)">([^<]+)<\/a>/g)].map((m) => [m[1], m[2]]), p.chemin).toEqual([['#attente', 'Me prévenir']]);
@@ -1111,9 +1115,10 @@ test.describe('les pages', () => {
     const capture = await construireEnMemoire({ source: `capture:${CAPTURE}`, maintenant: ENREGISTREMENT, racine, contenu });
     // Sans aucun bar, seuls restent dans l’index ce qui ne nomme aucun bar et répond avec les vrais matchs : agenda/, les pages des
     // clubs et des compétitions qui ont un match à venir (suivre.mjs), « Ce soir » et la semaine (23 décembre 2026 : leur règle, dans
-    // les deux sens, est dans tests/ce-soir.spec.mjs). Paris, ses arrondissements, les pages des matchs et celles en anglais attendent
-    // un vrai bar.
-    expect(capture.pages.filter((p) => p.indexable).map((p) => p.chemin).sort()).toEqual([...PAGES_SUIVIES, '/agenda/', '/ce-soir/', '/matchs/'].sort());
+    // les deux sens, est dans tests/ce-soir.spec.mjs), et la Premier League et la Ligue des champions en anglais (28 décembre 2026 : les
+    // jumelles de leurs pages en français, à la même règle, tests/anglais.spec.mjs). Paris, ses arrondissements, les pages des matchs et le
+    // reste des pages en anglais attendent un vrai bar.
+    expect(capture.pages.filter((p) => p.indexable).map((p) => p.chemin).sort()).toEqual([...PAGES_SUIVIES, ...COMPETITIONS_EN_ANGLAIS, '/agenda/', '/ce-soir/', '/matchs/'].sort());
     // Aucun titre de match ni de ville ne promet de bars, en français comme en anglais, même coupé (des noms longs).
     const sansBar = capture.pages.filter((p) => ['match', 'match-en', 'ville', 'club', 'competition'].includes(p.type));
     expect(sansBar.length).toBeGreaterThan(40);
@@ -1589,7 +1594,9 @@ test.describe('d’un passage à l’autre', () => {
     const sortie = dossierVide();
     const unBar = { ...contenu, publies: ['b-zinc'] };
     const guides = ['/ce-soir/', '/agenda/', '/en/', '/en/champions-league/', '/en/premier-league/'];
-    const attendu = { '/ce-soir/': true, '/agenda/': true, '/en/': true, '/en/champions-league/': true, '/en/premier-league/': false };
+    // La Ligue des champions n’a qu’un match dans ce scénario : sa page en anglais reste hors de l’index, comme sa jumelle en français, avec
+    // ou sans bar (28 décembre 2026 : dès 2 matchs à venir, tests/anglais.spec.mjs).
+    const attendu = { '/ce-soir/': true, '/agenda/': true, '/en/': true, '/en/champions-league/': false, '/en/premier-league/': false };
     const drapeaux = () => Object.fromEntries(guides.map((chemin) => [chemin, etatDe(sortie).pages[chemin].indexable]));
     const ceSoir = () => lire(sortie, 'ce-soir/index.html');
     const passages = [
@@ -1613,7 +1620,6 @@ test.describe('d’un passage à l’autre', () => {
         expect(dit(sceneDe({ contenu: ceSoir() }))).toContain('Pas encore de bar sur Baromatch pour les matchs d’aujourd’hui.');
         expect(ceSoir()).not.toMatch(/Zinc|regarder-carte__nom|id="titre-soirs"/);
         expect(lire(sortie, 'en/champions-league/index.html')).toContain('For now, no Paris bar on Baromatch has listed an upcoming European match.');
-        expect(lire(sortie, 'en/champions-league/index.html')).not.toContain('<meta name="robots" content="noindex">');
       }],
     ];
     for (const [quand, verifier] of passages) {
@@ -1622,13 +1628,9 @@ test.describe('d’un passage à l’autre', () => {
       for (const chemin of guides) expect(plan(sortie).includes(`<loc>https://baromatch.fr${chemin}</loc>`), `${chemin} ${quand}`).toBe(attendu[chemin]);
       verifier?.();
     }
-    // Le guide de la Ligue des champions garde le coup d’envoi du dernier match qu’un bar de Paris a montré : 30 jours
-    // après, il sort de l’index ; /en/, « Ce soir » et agenda/ restent (le Zinc est toujours publié).
-    expect(etatDe(sortie).pages['/en/champions-league/'].memoire).toEqual({ derniereSoiree: '2026-10-24T19:00:00.000Z' });
-    await passer(sortie, '2026-11-23T18:00:00Z', { contenu: unBar, rendu: null });
-    expect(drapeaux()).toEqual(attendu);
+    // Un mois après la dernière soirée du Zinc : /en/, « Ce soir » et agenda/ restent (il est toujours publié).
     await passer(sortie, '2026-11-23T20:00:00Z', { contenu: unBar, rendu: null });
-    expect(drapeaux()).toEqual({ ...attendu, '/en/champions-league/': false });
+    expect(drapeaux()).toEqual(attendu);
     // Sans aucun vrai bar publié, ni un seul match à venir (le dernier du scénario est joué) : tout en noindex.
     await passer(sortie, '2026-11-24T08:00:00Z', { contenu: { ...contenu, publies: [] }, rendu: null, accepterLesSuppressions: true });
     expect(drapeaux()).toEqual(Object.fromEntries(guides.map((chemin) => [chemin, false])));
@@ -1735,10 +1737,10 @@ test.describe('d’un passage à l’autre', () => {
     expect(rien.changees).toEqual([]);
     expect(readdirSync(sortie)).toEqual([]);
     expect(journal).toContain('Aucun match suivi aujourd’hui, aucun dans un bar : rien n’est refait.');
-    // Le lundi 26, Lille – Lens, sans aucun bar : la réponse de la page de la Ligue 1 suit la soirée. À 19 h 17 à Paris, « Oui : » ; à 21 h 17,
-    // le match commencé, « depuis 20:00 » ; à 23 h 17, « C’est joué ».
+    // Le lundi 26, Lille – Lens, sans aucun bar : la réponse de la page de la Ligue 1 suit la soirée. À 19 h 17 à Paris, « Oui, à 20:00 », et le
+    // match dessous ; à 21 h 17, le match commencé, « depuis 20:00 » ; à 23 h 17, « C’est joué ».
     const sansBar = dossierVide();
-    const reponse = () => readFileSync(path.join(sansBar, 'matchs', 'competition', 'ligue-1', 'index.html'), 'utf8').match(/<span class="prochain__reponse"[^>]*>([^<]*)</)[1].replace(/\s+/g, ' ');
+    const reponse = () => readFileSync(path.join(sansBar, 'matchs', 'competition', 'ligue-1', 'index.html'), 'utf8').match(/<span class="prochain__reponse"[^>]*>([\s\S]*?)<\/span>/)[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
     const lues = [];
     for (const heure of ['18:17', '20:17', '22:17']) {
       const passage = await passer(sansBar, `2026-10-26T${heure}:00Z`, { seulementUnSoirDeMatch: true, contenu: { ...contenu, publies: [] }, accepterLesSuppressions: true });
@@ -1746,7 +1748,7 @@ test.describe('d’un passage à l’autre', () => {
       expect(passage.ecrits).toEqual(expect.arrayContaining(['/matchs/club/lille/', '/matchs/club/lens/', '/matchs/competition/ligue-1/']));
       lues.push(reponse());
     }
-    expect(lues).toEqual(['Oui :', 'Oui : Lille – Lens, depuis 20:00.', 'C’est joué : Lille – Lens.']);
+    expect(lues).toEqual(['Oui : Lille – Lens, à 20:00.', 'Oui : Lille – Lens, à 20:00.', 'C’est joué : Lille – Lens.']);
     // Le vendredi 23 octobre, une soirée à 20 h 45 : le passage du soir refait tout, comme les autres.
     const soir = await passer(sortie, '2026-10-23T18:17:00Z', { seulementUnSoirDeMatch: true });
     expect(soir.ecrits.length).toBeGreaterThan(0);
@@ -1805,10 +1807,10 @@ test.describe('d’un passage à l’autre', () => {
     const etatAvant = lire(sortie, 'regarder-le-match/etat.json');
     // Les pages du scénario : 21 en français (8 matchs, la semaine, 5 villes et leur index, 5 bars, « Ce soir »),
     // la page agenda/, 7 affiches à imprimer (celle de la semaine, une par vrai bar publié, la feuille du patron), 6 pages
-    // en anglais (3 guides, 3 matchs) et 8 pages de compétitions : 43, et les 60 vieux matchs, 103 (51 vieux matchs n’en
+    // en anglais (3 guides, 3 matchs) et 9 pages de compétitions : 44, et les 60 vieux matchs, 104 (51 vieux matchs n’en
     // feraient pas plus de la moitié). Les pages des clubs (13) et des arrondissements (20) ne comptent pas dans le
     // total : elles ne partent qu’après des mois, ou jamais, et feraient passer la perte des matchs sous le seuil.
-    await expect(passer(sortie, '2026-10-23T09:00:00Z')).rejects.toThrow(/supprimerait 60 des 103 pages publiées : rien n’est écrit/);
+    await expect(passer(sortie, '2026-10-23T09:00:00Z')).rejects.toThrow(/supprimerait 60 des 104 pages publiées : rien n’est écrit/);
     expect(lire(sortie, 'regarder-le-match/etat.json')).toBe(etatAvant);
     // Voulu : relancé en le disant, le passage les supprime.
     await passer(sortie, '2026-10-23T09:00:00Z', { accepterLesSuppressions: true });
@@ -1888,11 +1890,13 @@ test.describe('d’un passage à l’autre', () => {
     // « Ce soir », la semaine, son affiche, agenda/ et les pages des clubs et des compétitions qui ont un match à venir sont faits
     // des vrais matchs et ne nomment aucun bar : indexables même sans vrai bar (tests/ce-soir.spec.mjs, tests/affiche.spec.mjs,
     // tests/agenda.spec.mjs, tests/suivre.spec.mjs). Rien d’autre.
-    const outils = ['/agenda/', '/ce-soir/', '/matchs/', '/matchs/affiche/', ...PAGES_SUIVIES].sort();
+    const outils = ['/agenda/', '/ce-soir/', '/matchs/', '/matchs/affiche/', ...PAGES_SUIVIES, ...COMPETITIONS_EN_ANGLAIS].sort();
     expect([...resultat.changees].sort()).toEqual(outils.map((c) => `https://baromatch.fr${c}`).sort());
     expect(Object.entries(etatDe(sortie).pages).filter(([, p]) => p.indexable).map(([chemin]) => chemin).sort()).toEqual(outils);
-    // La mise à jour automatique écrit déjà ces pages dans le sitemap.xml enregistré : on les retire des deux côtés.
-    const sansLesOutils = (xml) => xml.replace(/\r\n/g, '\n').split('\n').filter((l) => !outils.some((c) => l.includes(`<loc>https://baromatch.fr${c}</loc>`))).join('\n');
+    // La mise à jour automatique écrit déjà ces pages dans le sitemap.xml enregistré : on les retire des deux côtés. Elle y met aussi, selon le jour,
+    // chaque compétition suivie qui a des matchs : la Coupe de France n’en a aucun dans cette copie.
+    const duJour = [...outils, ...Object.values(TEXTES_SUIVRE.competitions).map((c) => cheminDeLaCompetition(c.cle))];
+    const sansLesOutils = (xml) => xml.replace(/\r\n/g, '\n').split('\n').filter((l) => !duJour.some((c) => l.includes(`<loc>https://baromatch.fr${c}</loc>`))).join('\n');
     expect(sansLesOutils(plan(sortie))).toBe(sansLesOutils(readFileSync(path.join(racine, 'sitemap.xml'), 'utf8')));
     for (const chemin of outils) expect(plan(sortie)).toContain(`<loc>https://baromatch.fr${chemin}</loc>`);
     expect(existsSync(path.join(sortie, 'bar'))).toBe(false);

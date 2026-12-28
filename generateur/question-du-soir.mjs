@@ -9,36 +9,37 @@
 // - il est reporté ou annulé : « Non : Lens – OM est reporté. » ;
 // - rien aujourd’hui : « Rien au programme. Le prochain : », et pas « Non. » : la liste de l’appli n’a pas les amicaux, et un match officiel
 //   peut y manquer. Le soir où il se joue, « Non » serait faux ;
-// - un championnat qui ne joue pas de la semaine : « Pas avant la reprise : » ;
+// - un championnat pendant sa trêve (journee.mjs, apresUneTreve) : « Pas avant la reprise : » ;
 // - aucun match connu : la question seule, et la page répond « Pas de match au programme de Baromatch pour l’instant. ».
 // Jamais un nombre de matchs : d’une coupe d’Europe, le programme de Baromatch ne connaît parfois que ceux des clubs français.
-import { heureDeParis, heureDuJour, jourDeParis, joursEntre } from './heure.mjs';
-import { CHAMPIONNATS, etatDuMatch } from './scene.mjs';
+// En anglais aussi, sur la page d’une compétition (en.json, « competition ») : « Is there a Premier League match tonight? Nothing on. »
+import { heureDuJour, jourDeParis } from './heure.mjs';
+import { apresUneTreve } from './journee.mjs';
+import { VOIX } from './langue.mjs';
+import { etatDuMatch } from './scene.mjs';
 import { auBoutDeLaLigne, avecSonChiffre, capitale } from './texte.mjs';
 
-// Plus de jours que cela sans match : un championnat est en pause, et son prochain match la finit (la semaine de l’accueil : accueil.mjs,
-// retourDeLaLigue1). Une coupe d’Europe joue toutes les deux ou trois semaines : elle ne « reprend » pas.
-const UNE_SEMAINE = 7;
-
-// Le club, sujet de la phrase, depuis la forme qui suit « les matchs » : « du PSG » → « Le PSG », « de l’OM » → « L’OM », « de la
-// Juventus » → « La Juventus », « de Lens » → « Lens », « d’Arsenal » → « Arsenal ».
-export const sujetDe = (de) => capitale(de.replace(/^du /, 'le ').replace(/^de (?=l’|la )/, '').replace(/^(?:de |d’)/, ''));
+// Le nom d’un club avec son article, depuis la forme qui suit « les matchs » : « du PSG » → « le PSG », « de l’OM » → « l’OM », « de la Juventus » →
+// « la Juventus », « de Lens » → « Lens », « d’Arsenal » → « Arsenal » ; et le même, sujet de la phrase : « Le PSG ».
+export const nomAvecArticle = (de) => de.replace(/^du /, 'le ').replace(/^de (?=l’|la )/, '').replace(/^(?:de |d’)/, '');
+export const sujetDe = (de) => capitale(nomAvecArticle(de));
 
 const remplir = (texte, valeurs) => texte.replace(/\{(\w+)\}/g, (_, cle) => valeurs[cle] ?? '');
 
 // matchs : tous ceux du club ou de la compétition dans les données, joués, reportés et à venir ; prochain : le premier qui n’a pas commencé,
 // celui que la page montre (null : il n’y en a plus) ; sujet : { club: « Le PSG » } ou { competition: « Ligue 1 » } ; t : les textes de
 // suivre.json. Rend la question ; la réponse, vraie aujourd’hui seulement (suivre.mjs la garde hors de l’extrait d’un moteur) ; la suite,
-// « Le prochain : », qui mène au match écrit dessous.
-export const questionDuSoir = ({ matchs, prochain, maintenant, sujet, t }) => {
+// « Le prochain : », qui mène au match écrit dessous ; aujourdhui : la réponse parle d’un match du jour (à venir, qui se joue, joué, reporté).
+export const questionDuSoir = ({ matchs, prochain, maintenant, sujet, t, langue = 'fr' }) => {
+  const voix = VOIX[langue];
   const dits = t.ceSoir;
   const aujourdhui = (m) => jourDeParis(m.debut) === jourDeParis(maintenant);
   const ceux = (voulu) => matchs.filter(voulu).sort((a, b) => a.debut - b.debut);
-  const heure = (m) => (aujourdhui(m) ? heureDeParis(m.debut) : remplir(dits.hier, { heure: heureDeParis(m.debut) }));
+  const heure = (m) => (aujourdhui(m) ? voix.heure(m.debut) : remplir(dits.hier, { heure: voix.heure(m.debut) }));
   const dire = (m, reponse, suite = prochain ? t.leProchain : '') => ({
     question: remplir(sujet.club ? dits.club : dits.competition, { club: sujet.club, competition: avecSonChiffre(sujet.competition), moment: m && (m.heureConfirmee === false || heureDuJour(m.debut) < 17) ? dits.jour : dits.soir }),
-    reponse: remplir(reponse, m ? { match: `${m.domicile.court}${auBoutDeLaLigne(' – ')}${m.exterieur.court}`, heure: heure(m) } : {}),
-    suite,
+    reponse: remplir(reponse, m ? { match: `${m.domicile.court}${auBoutDeLaLigne(voix.entre)}${m.exterieur.court}`, heure: heure(m) } : {}),
+    suite, aujourdhui: Boolean(m),
   });
 
   if (prochain && aujourdhui(prochain)) {
@@ -55,6 +56,6 @@ export const questionDuSoir = ({ matchs, prochain, maintenant, sujet, t }) => {
   if (sansHeure) return dire(sansHeure, dits.sansHeure);
   const horsJeu = ceux((m) => aujourdhui(m) && m.statut);
   if (horsJeu.length) return dire(horsJeu[0], horsJeu.length > 1 ? dits.horsJeu : dits[horsJeu[0].statut]);
-  if (prochain && CHAMPIONNATS.has(sujet.competition) && joursEntre(maintenant, prochain.debut) > UNE_SEMAINE) return dire(null, dits.treve, '');
+  if (sujet.competition && apresUneTreve(matchs, prochain, maintenant)) return dire(null, dits.treve, '');
   return dire(null, prochain ? dits.rien : '');
 };

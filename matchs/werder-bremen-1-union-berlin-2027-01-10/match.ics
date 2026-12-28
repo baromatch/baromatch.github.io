@@ -4,11 +4,11 @@ PRODID:-//Baromatch//Ton club dans ton agenda//FR
 CALSCALE:GREGORIAN
 BEGIN:VEVENT
 UID:cmxeoy1u4008mqxcb384u299t@baromatch.fr
-DTSTAMP:20261227T194209Z
-SEQUENCE:0
+DTSTAMP:20261228T172617Z
+SEQUENCE:1
 DTSTART:20270110T143000Z
 DTEND:20270110T163000Z
-SUMMARY:Werder Bremen – Union Berlin
+SUMMARY:Werder Brême – Union Berlin
 DESCRIPTION:Bundesliga · SV Werder Bremen – 1. FC Union Berlin\nCoup d
  ’envoi dimanche 10 janvier à 15:30\, heure de Paris.\nLa page du match
   : https://baromatch.fr/matchs/werder-bremen-1-union-berlin-2027-01-10/

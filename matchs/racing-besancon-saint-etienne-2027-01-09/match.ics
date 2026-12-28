@@ -4,11 +4,11 @@ PRODID:-//Baromatch//Ton club dans ton agenda//FR
 CALSCALE:GREGORIAN
 BEGIN:VEVENT
 UID:cmxyukghs004h128b625km39b@baromatch.fr
-DTSTAMP:20261226T173909Z
-SEQUENCE:0
+DTSTAMP:20261228T190421Z
+SEQUENCE:1
 DTSTART:20270109T170000Z
 DTEND:20270109T190000Z
-SUMMARY:Racing Besançon – Saint-Étienne
+SUMMARY:Besançon – Saint-Étienne
 DESCRIPTION:Coupe de France · Racing Besançon – AS Saint-Étienne\nCoup
   d’envoi samedi 9 janvier à 18:00\, heure de Paris.\nLa page du match 
  : https://baromatch.fr/matchs/racing-besancon-saint-etienne-2027-01-09/

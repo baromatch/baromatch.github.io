@@ -667,7 +667,8 @@ test.describe('dans le navigateur', () => {
 
   // L’impression, émulée à la largeur imprimable du papier (A4 : 210 mm moins deux marges de 12 ; A3 : 297 mm moins
   // deux marges, et tout 1,414 fois plus grand) : chaque paire à côté de son nom, sur la même ligne, le nom d’un seul
-  // tenant ; la paire d’une ligne à 8 mm de haut en A4, celle du prochain match d’un bar à 15 mm, au-dessus de son nom.
+  // tenant ; la paire d’une ligne à 8 mm de haut en A4 quand les noms sont à 20 points, plus petite avec eux (29 décembre 2026), celle du
+  // prochain match d’un bar à 15 mm, au-dessus de son nom.
   // Le texte agrandi à 200 % n’y change rien : la mise en page de l’écran n’entre pas dans l’impression.
   test('à l’impression, en A4 et en A3, texte à 100 et à 200 % : chaque paire en haut, à côté de son nom, à l’échelle du papier ; l’heure et la compétition sur la ligne de base du nom', async ({ page: onglet }) => {
     const MM = 96 / 25.4;
@@ -682,10 +683,12 @@ test.describe('dans le navigateur', () => {
           await onglet.emulateMedia({ media: 'print' });
           const cas = `${chemin}, ${format}, texte à ${pourcent} %`;
           const matchs = await lireLesMatchs(onglet);
+          const points = await onglet.evaluate(() => Number.parseFloat(document.querySelector('.affiche').style.getPropertyValue('--nom')) || 20);
+          expect(points, cas).toBeGreaterThanOrEqual(12);
           expect(matchs.filter((m) => !m.prochain).length, cas).toBeGreaterThan(chemin === OUVERTE ? 10 : 0);
           const ecarts = [];
           for (const m of matchs) {
-            const attendue = (m.prochain ? 15 : 8) * MM * echelle;
+            const attendue = (m.prochain ? 15 : (8 * points) / 20) * MM * echelle;
             for (const d of m.dessins) if (Math.abs(d.hauteur - attendue) > 0.5) ecarts.push(`${m.nom} : un insigne de ${d.hauteur.toFixed(1)} px de haut au lieu de ${attendue.toFixed(1)}`);
             if (m.prochain) {
               if (m.paire.bas > m.texte.milieu) ecarts.push(`${m.nom} : la paire n’est pas au-dessus du nom`);
@@ -810,18 +813,18 @@ test.describe('dans le navigateur', () => {
 // reculé de 4 px coupait de nouveau des noms, sur 4 px). Au téléphone avec le texte agrandi, la feuille est plus étroite
 // qu’un mot de 15 lettres larges, qui passe alors à la ligne (styles.css) : de 400 à 558 px, texte de 125 à 200 %, les
 // noms réels seulement (« Nordsjælland », 12 lettres, y reste entier ; sous 388 px à 200 %, il se coupe).
-// La semaine remplie, avec le nom le plus long que le générateur a publié (« Deportivo Alavés »), son mot le plus long
+// La semaine remplie, avec le nom le plus long que le générateur publie (« Nottingham Forest »), son mot le plus long
 // (« Nordsjælland »), un nom à trait d’union (« Saint-Étienne ») et un nom inventé de 15 lettres sans espace
 // (« Montwermalbourg ») face à la compétition la plus longue (« Trophée des champions ») ; sur l’affiche d’un bar, ses
 // lignes (le Zinc des Amis) et son grand prochain match (le Café des Sports).
 const NOM_INVENTE = 'Montwermalbourg';
 const NOMS_LONGS = [
-  ['m-ala-mwb', '2026-10-24T16:15:00Z', 'Trophée des Champions', 'Deportivo Alavés', NOM_INVENTE],
+  ['m-not-mwb', '2026-10-24T16:15:00Z', 'Trophée des Champions', 'Nottingham Forest FC', NOM_INVENTE],
   ['m-mwb-juv', '2026-10-26T18:00:00Z', 'UEFA Conference League', NOM_INVENTE, 'Juventus'],
   ['m-mon-nor', '2026-10-28T20:00:00Z', 'UEFA Champions League', 'AS Monaco', 'FC Nordsjælland'],
   ['m-ste-lor', '2026-10-25T12:00:00Z', 'Ligue 1', 'AS Saint-Étienne', 'FC Lorient'],
 ];
-const SOIREES_DES_NOMS_LONGS = [['b-zinc', 'm-mon-bre'], ['b-zinc', 'm-mwb-juv'], ['b-zinc', 'm-mon-nor'], ['b-zinc', 'm-rma-juv'], ['b-rennes', 'm-ala-mwb'], ['b-rennes', 'm-mwb-juv']];
+const SOIREES_DES_NOMS_LONGS = [['b-zinc', 'm-mon-bre'], ['b-zinc', 'm-mwb-juv'], ['b-zinc', 'm-mon-nor'], ['b-zinc', 'm-rma-juv'], ['b-rennes', 'm-not-mwb'], ['b-rennes', 'm-mwb-juv']];
 const AFFICHE_DE_RENNES = '/bar/le-cafe-des-sports-rennes/affiche/';
 // Les balayages : [texte en %, de, à (px), les noms réels seulement].
 const BALAYAGES = [[100, 320, 1280, false], [150, 560, 1280, false], [200, 560, 1280, false], ...[125, 150, 175, 200].map((p) => [p, 400, 558, true])];
@@ -840,9 +843,9 @@ test.describe('les noms longs, dans le navigateur', () => {
   test.afterAll(async () => { await site?.arreter(); });
 
   const AFFICHES = [
-    ['l’affiche de la semaine', OUVERTE, { lignes: ['Deportivo Alavés – Montwermalbourg', 'Montwermalbourg – Juventus', 'Monaco – Nordsjælland', 'Saint-Étienne – Lorient', 'Real Madrid – Juventus', 'Monaco – Brest'] }],
+    ['l’affiche de la semaine', OUVERTE, { lignes: ['Nottingham Forest – Montwermalbourg', 'Montwermalbourg – Juventus', 'Monaco – Nordsjælland', 'Saint-Étienne – Lorient', 'Real Madrid – Juventus', 'Monaco – Brest'] }],
     ['l’affiche d’un bar', AFFICHE_DU_ZINC, { lignes: ['Monaco – Brest', 'Montwermalbourg – Juventus', 'Monaco – Nordsjælland', 'Real Madrid – Juventus'], grand: 'PSG – Barça' }],
-    ['le grand prochain match d’un bar', AFFICHE_DE_RENNES, { lignes: ['Montwermalbourg – Juventus'], grand: 'Deportivo Alavés – Montwermalbourg' }],
+    ['le grand prochain match d’un bar', AFFICHE_DE_RENNES, { lignes: ['Montwermalbourg – Juventus'], grand: 'Nottingham Forest – Montwermalbourg' }],
   ];
   for (const [nom, chemin, attendu] of AFFICHES) {
     test(`${nom}, tous les 2 px, texte à 100 % dès 320 px, à 150 et 200 % dès 560 px, les noms réels dès 400 px de 125 à 200 % : chaque mot d’un nom de club sur une seule ligne, dans sa colonne`, async ({ page: onglet }) => {

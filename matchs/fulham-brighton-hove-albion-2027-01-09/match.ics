@@ -4,11 +4,11 @@ PRODID:-//Baromatch//Ton club dans ton agenda//FR
 CALSCALE:GREGORIAN
 BEGIN:VEVENT
 UID:cmxyukgbo002j128bc7b8mcnz@baromatch.fr
-DTSTAMP:20261226T173909Z
-SEQUENCE:0
+DTSTAMP:20261228T172617Z
+SEQUENCE:1
 DTSTART:20270109T150000Z
 DTEND:20270109T170000Z
-SUMMARY:Fulham – Brighton & Hove Albion
+SUMMARY:Fulham – Brighton
 DESCRIPTION:Coupe d’Angleterre · Fulham FC – Brighton & Hove Albion\nC
  oup d’envoi samedi 9 janvier à 16:00\, heure de Paris.\nLa page du matc
  h : https://baromatch.fr/matchs/fulham-brighton-hove-albion-2027-01-09/

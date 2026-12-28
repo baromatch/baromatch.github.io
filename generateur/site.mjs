@@ -65,7 +65,7 @@ export const construireEnMemoire = async ({
   // Les affiches à imprimer (affiche.mjs), seulement avec l’encodeur des QR codes (qr.mjs) : sinon, aucune.
   pages.push(...fabriquerLesAffiches({ donnees, contenu, cadre, avecPresse, qr, images }));
   // Les pages en anglais (/en/) : des mêmes données, et des pages de matchs ci-dessus (anglais.mjs).
-  pages.push(...fabriquerLesPagesAnglaises({ donnees, contenu, cadre, avecPresse, pages, images, anciens }));
+  pages.push(...fabriquerLesPagesAnglaises({ donnees, contenu, cadre, avecPresse, pages, anciens, images }));
   // La feuille à laisser au patron d’un bar (feuille-du-patron.mjs), avec l’encodeur des QR codes comme les affiches.
   const feuilleDuPatron = fabriquerLaFeuilleDuPatron({ donnees, contenu, cadre, avecPresse, qr });
   pages.push(...feuilleDuPatron.pages);

@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxyukg6m000l128brhl5bk6k@baromatch.fr
+DTSTAMP:20261228T203430Z
+SEQUENCE:0
+DTSTART:20270111T200000Z
+DTEND:20270111T220000Z
+SUMMARY:Séville – Celta Vigo
+DESCRIPTION:LaLiga · Sevilla FC – RC Celta de Vigo\nCoup d’envoi lundi
+  11 janvier à 21:00\, heure de Paris.\nLa page du match : https://baroma
+ tch.fr/matchs/seville-celta-de-vigo-2027-01-11/
+URL:https://baromatch.fr/matchs/seville-celta-de-vigo-2027-01-11/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

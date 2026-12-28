@@ -4,11 +4,11 @@ PRODID:-//Baromatch//Ton club dans ton agenda//FR
 CALSCALE:GREGORIAN
 BEGIN:VEVENT
 UID:cmxeoy1t4006yqxcbq3mpdydw@baromatch.fr
-DTSTAMP:20261221T223633Z
-SEQUENCE:0
+DTSTAMP:20261228T172617Z
+SEQUENCE:1
 DTSTART:20270104T200000Z
 DTEND:20270104T220000Z
-SUMMARY:Betis – Deportivo Alavés
+SUMMARY:Betis – Alavés
 DESCRIPTION:LaLiga · Real Betis Balompié – Deportivo Alavés\nCoup d’
  envoi lundi 4 janvier à 21:00\, heure de Paris.\nLa page du match : http
  s://baromatch.fr/matchs/betis-deportivo-alaves-2027-01-04/

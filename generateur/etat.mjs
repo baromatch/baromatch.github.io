@@ -37,6 +37,15 @@ const exiger = (permis, relatif) => {
 export const fichierDuChemin = (chemin) => `${chemin.replace(/^\//, '')}${chemin.endsWith('/') ? 'index.html' : ''}`;
 
 export const empreinte = (texte) => createHash('sha256').update(texte).digest().subarray(0, 16).toString('base64url');
+// La date d’une page, dans le plan du site, ne bouge que si ce qu’elle dit change : son titre, sa description et les mots de son contenu (un
+// match, une heure, un report, un bar). Ni ses liens (un match prend sa page quinze jours avant), ni ses dessins, ni ses styles, ni ce qui ne vaut
+// qu’un jour (« Rien au programme. », « Horaires relevés le lundi 28 décembre 2026. », la question à poser au comptoir : scene.mjs, SANS_EXTRAIT ;
+// un tel bloc n’en contient jamais un autre de la même balise, tests/programme-en-mots.spec.mjs). Google ne se sert de cette date que si elle est
+// toujours juste, et les autres moteurs ne sont prévenus que d’un vrai changement.
+const DU_JOUR = /<(span|div)[^>]* data-nosnippet>[\s\S]*?<\/\1>/g;
+const ceQuElleDit = (html) => `${html.match(/<title>[^<]*/)?.[0]} ${html.match(/<meta name="description" content="[^"]*/)?.[0]} ${html.slice(html.indexOf('<main'), html.indexOf('</main>')).replace(DU_JOUR, ' ')
+  .replace(/<(script|svg)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ')}`.replace(/\s+/g, ' ');
+export const empreinteDeLaPage = (html) => empreinte(ceQuElleDit(html));
 
 // ---------- Lire et écrire, dans la liste blanche seulement ----------
 
@@ -88,8 +97,7 @@ export const lireLEtat = (sortie) => {
   return etat;
 };
 
-// Ce que l’état garde des pages de matchs et de bars, pour les refaire quand ils ne sont plus dans les données, et des
-// guides en anglais.
+// Ce que l’état garde des pages de matchs et de bars, pour les refaire quand ils ne sont plus dans les données.
 export const anciensDe = (etat) => {
   const entrees = Object.values(etat.pages ?? {});
   return {
@@ -97,8 +105,10 @@ export const anciensDe = (etat) => {
     bars: entrees.filter((p) => p.type === 'bar' && p.memoire).map((p) => ({ ...p.memoire, slug: p.cle })),
     // Les clubs qui ont déjà leur page (clubs.mjs) : elle reste, même quand le club n’est plus dans les données.
     clubs: entrees.filter((p) => p.type === 'club' && p.memoire).map((p) => ({ ...p.memoire, cle: p.cle })),
-    // Ce que les guides en anglais gardent (anglais.mjs : le dernier match d’une compétition montré à Paris).
-    guides: Object.fromEntries(entrees.filter((p) => p.type === 'guide-en' && p.memoire).map((p) => [p.cle, p.memoire])),
+    // La date du dernier match connu de chaque compétition, et les pages ouvertes à Google au passage précédent : un creux dans le programme ne
+    // les ferme pas (suivre.mjs, dansLIndex).
+    competitions: Object.fromEntries(entrees.filter((p) => p.type === 'competition' && p.memoire).map((p) => [p.cle, Date.parse(p.memoire.dernierMatch)])),
+    ouvertes: new Set(Object.entries(etat.pages ?? {}).filter(([, p]) => p.indexable).map(([chemin]) => chemin)),
     // Les adresses de page déjà données à un bar (les anciens états ne les avaient que par leurs pages).
     adresses: {
       ...Object.fromEntries(entrees.filter((p) => p.type === 'bar' && p.memoire?.id).map((p) => [p.cle, p.memoire.id])),
@@ -124,7 +134,7 @@ export const nouvelEtat = (precedent, fichiers, aujourdhui, gardees = [], adress
     }
     // Une affiche partagée porte l’empreinte de ce qui la dessine (ses calques et le rendu) : elle n’est refaite que si
     // son dessin change.
-    const marque = f.empreinte ?? empreinte(f.contenu);
+    const marque = f.empreinte ?? (f.chemin.endsWith('/') ? empreinteDeLaPage(f.contenu) : empreinte(f.contenu));
     pages[f.chemin] = {
       type: f.type,
       cle: f.cle,

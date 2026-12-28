@@ -111,6 +111,14 @@ test('jamais une sélection nationale, ni un club sans adresse', () => {
   expect(pages.get('brentford')).toMatchObject({ nom: 'Brentford FC', de: 'de Brentford FC', suivi: false, ville: 'paris', slug: 'brentford-fc' });
 });
 
+test('une coupe où jouent des clubs amateurs (« clubsSansPage ») ne leur donne pas de page ; un club d’une autre compétition garde la sienne', () => {
+  const maintenant = Date.parse('2027-01-05T12:00:00Z');
+  const un = (competition, domicile, exterieur) => ({ debut: Date.parse('2027-01-09T20:00:00Z'), slug: `${domicile}-${exterieur}`, competition, domicile: { cle: domicile, nom: domicile }, exterieur: { cle: exterieur, nom: exterieur } });
+  const suivre = { clubs: {}, competitions: { 'Ligue 1': {}, 'Coupe de France': { clubsSansPage: true } } };
+  expect([...clubsDesPages({ matchs: [un('Coupe de France', 'concarneau', 'psg')], maintenant, suivre }).keys()]).toEqual([]);
+  expect([...clubsDesPages({ matchs: [un('Coupe de France', 'concarneau', 'psg'), un('Ligue 1', 'angers', 'psg')], maintenant, suivre }).keys()]).toEqual(['angers', 'psg']);
+});
+
 test('un club que l’état garde, sans match : sa page reste 120 jours après son dernier match connu, puis disparaît', () => {
   const maintenant = Date.parse('2026-11-10T12:00:00Z');
   const suivre = { clubs: {}, competitions: { 'Ligue 1': {} } };
@@ -233,7 +241,7 @@ test('chaque page de match mène aux pages de ses deux clubs, et chaque compéti
   expect(pageDe(capture, '/matchs/arsenal-everton-2026-10-24/').contenu).toContain('<a href="/matchs/club/arsenal/">Les matchs d’Arsenal</a>');
   expect(pageDe(capture, '/matchs/arsenal-everton-2026-10-24/').contenu).toContain('<a href="/matchs/club/everton/">Les matchs d’Everton</a>');
   const premier = pageDe(capture, '/matchs/competition/premier-league/');
-  expect(premier.contenu).toContain('<h2 id="titre-clubs">Les clubs de la Premier League</h2>');
+  expect(premier.contenu).toContain('<h2 id="titre-clubs">Les clubs de la Premier League et leur prochain match</h2>');
   for (const cle of ['arsenal', 'chelsea', 'man-city']) expect(premier.contenu).toContain(`href="/matchs/club/${cle}/"`);
 });
 
@@ -261,9 +269,9 @@ const chapitreDe = (p, id) => p.contenu.match(new RegExp(`<section class="chap[^
 const listeDe = (p) => chapitreDe(p, 'titre-matchs');
 // Ce qui se joue, en tête de la feuille.
 const commenceDe = (p) => chapitreDe(p, 'titre-commence');
-// Les matchs que les données structurées annoncent sous « Les prochains matchs … ».
+// Les matchs que les données structurées annoncent : « Les prochains matchs … » d’un club, la journée qui vient d’une compétition.
 const annoncesDe = (p) => [...p.contenu.matchAll(/<script type="application\/ld\+json">([^<]*)<\/script>/g)].flatMap((m) => JSON.parse(m[1])['@graph'])
-  .filter((n) => n['@type'] === 'ItemList' && n.name.startsWith('Les prochains matchs')).flatMap((n) => n.itemListElement.map((i) => i.name));
+  .filter((n) => n['@type'] === 'ItemList' && /^(?:Les prochains matchs|Le week-end|La semaine|La prochaine journée)/.test(n.name)).flatMap((n) => n.itemListElement.map((i) => i.name));
 
 test('un match commencé quitte « Les prochains matchs » : il a son chapitre, en tête, et dit « Commencé à 20:45 » ; le prochain est toujours à venir', async () => {
   const site = await soirDeMatch(PENDANT_LE_MATCH);
@@ -278,7 +286,8 @@ test('un match commencé quitte « Les prochains matchs » : il a son chapitre, 
   expect(lu(commenceDe(psg))).toMatch(/^Déjà commencé .*PSG – OL Commencé à 20:45 Ligue 1, à domicile$/);
   expect(commenceDe(psg).match(/class="belle belle--petite belle--eclipse"/g)).toHaveLength(1);
   expect(psg.contenu.indexOf('id="titre-commence"')).toBeLessThan(psg.contenu.indexOf('id="titre-matchs"'));
-  expect(lu(listeDe(psg))).toMatch(/Paris Saint-Germain : 1 match d’ici le 29 décembre, à l’heure de Paris\..*PSG – OM 20:45/);
+  // Jusqu’où vont les données : le dernier jour connu de son championnat (la Ligue Conférence, le 29, n’en dit rien).
+  expect(lu(listeDe(psg))).toMatch(/Paris Saint-Germain : 1 match d’ici le 28 décembre, à l’heure de Paris\..*PSG – OM 20:45/);
   expect(lu(listeDe(psg))).not.toMatch(/OL|Commencé/);
   expect(listeDe(psg)).not.toContain('belle--eclipse');
   expect(annoncesDe(psg)).toEqual(['PSG – OM']);
@@ -293,19 +302,23 @@ test('un match commencé quitte « Les prochains matchs » : il a son chapitre, 
   expect(annoncesDe(ol)).toEqual([]);
   // La compétition : le prochain ; en tête, sous l’affiche de celui qui se joue, en éclipse, « Commencé à 20:45 ».
   const ligue1 = pageDe(site, '/matchs/competition/ligue-1/');
-  expect(lu(sceneDe(ligue1))).toContain('Le prochain : PSG – OM Lundi 28 décembre à 20:45');
+  expect(lu(sceneDe(ligue1))).toMatch(/Un match de Ligue 1 ce soir \? Oui : PSG – OL ?, à 20:45\. Lundi 28 décembre : 1 match .*20:45 PSG – OM /);
   expect(lu(commenceDe(ligue1))).toMatch(/^Déjà commencé Lundi 21 décembre 20:45 PSG – OL Commencé à 20:45$/);
   expect(commenceDe(ligue1).match(/class="belle belle--petite belle--eclipse"/g)).toHaveLength(1);
-  expect(lu(listeDe(ligue1))).toMatch(/1 match d’ici le 29 décembre, à l’heure de Paris\./);
+  expect(lu(listeDe(ligue1))).toMatch(/^Le prochain match de Ligue 1 .*Horaires relevés le lundi 21 décembre 2026\./);
   expect(lu(listeDe(ligue1))).not.toMatch(/OL|Commencé/);
-  expect(annoncesDe(ligue1)).toEqual(['Lens – OM', 'PSG – OM']);
-  // Un match reporté n’a pas d’affiche : sa ligne le dit.
-  expect(listeDe(ligue1)).toMatch(/<span class="regarder-matchs__nom">Lens\u00a0– OM<\/span><small class="regarder-matchs__infos"><strong>Match reporté<\/strong>/);
+  // La journée qui vient, et ce qui se joue d’ici elle ; un match reporté est sur la page, pas dans la liste.
+  expect(annoncesDe(ligue1)).toEqual(['PSG – OM']);
+  // Un match reporté n’a pas d’affiche : sa ligne le dit, sous son jour.
+  expect(chapitreDe(ligue1, 'titre-avant')).toMatch(/<span class="regarder-matchs__nom">Lens\u00a0– OM<\/span><small class="regarder-matchs__infos"><strong>Match reporté<\/strong>/);
   // Avant le coup d’envoi, rien n’a commencé : pas de chapitre en plus.
   const avant = await soirDeMatch(PENDANT_LE_MATCH, '2026-12-21T19:44:00Z');
   for (const chemin of ['/matchs/club/psg/', '/matchs/club/ol/', '/matchs/competition/ligue-1/']) {
     expect(commenceDe(pageDe(avant, chemin)), chemin).toBeNull();
-    expect(lu(listeDe(pageDe(avant, chemin))), chemin).toMatch(/PSG – OL/);
+    // Le match du soir, en tête de la feuille : dans la liste d’un club ; d’une compétition, dans son chapitre, devant la journée qui vient.
+    const page = pageDe(avant, chemin);
+    const [premier] = page.contenu.match(/<section class="chap[^"]*" aria-labelledby="titre-(?:matchs|avant)">[\s\S]*?<\/section>/);
+    expect(lu(premier), chemin).toMatch(/PSG – OL/);
   }
 });
 
@@ -328,7 +341,7 @@ test('un match est joué 2 h 15 après son coup d’envoi, 3 h dans une coupe : 
 test('un match reporté le dit à la place de son heure, et ne compte pas', async () => {
   const site = await soirDeMatch(PENDANT_LE_MATCH);
   const om = pageDe(site, '/matchs/club/om/');
-  expect(lu(listeDe(om))).toContain('Olympique de Marseille : 1 match d’ici le 29 décembre, à l’heure de Paris.');
+  expect(lu(listeDe(om))).toContain('Olympique de Marseille : 1 match d’ici le 28 décembre, à l’heure de Paris.');
   const [reporte] = [...listeDe(om).matchAll(/<li id="m-2026-12-23">[\s\S]*?<\/li>/g)].map((m) => m[0]);
   expect(lu(reporte)).toMatch(/Lens – OM Match reporté Ligue 1, à l’extérieur$/);
   expect(lu(reporte)).not.toMatch(/\d\d:\d\d/);

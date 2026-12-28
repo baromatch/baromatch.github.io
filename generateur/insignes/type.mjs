@@ -1,6 +1,7 @@
 /* © Baromatch, tous droits réservés. Copie produite par generateur/outils/insignes/exporter.mjs (voir provenance.json) : ne pas modifier à la main. */
 import { DISPLAY_CUT, SMALL_CUT } from "./glyphs.generated.mjs";
-export const CUTS = { display: DISPLAY_CUT, small: SMALL_CUT };
+import { KNIT_GLYPHS } from "./glyphsKnit.generated.mjs";
+export const CUTS = { display: DISPLAY_CUT, small: SMALL_CUT, knit: { ...SMALL_CUT, glyphs: { ...SMALL_CUT.glyphs, ...KNIT_GLYPHS } } };
 function transformPath(d, fn, precision) {
     let out = '';
     const re = /([MLQCZ])([^MLQCZ]*)/g;

@@ -60,3 +60,19 @@ export const dateDuBadge = (instant) => {
   const { weekday, day, month } = morceaux(instant, { weekday: 'short', day: 'numeric', month: 'short' });
   return `${weekday[0].toLocaleUpperCase('fr-FR')}${weekday.slice(1)} ${day === '1' ? '1er' : day} ${month}`;
 };
+
+// Les jours fériés de France, onze par an : huit à date fixe, trois qui suivent Pâques (le lundi de Pâques, l’Ascension, le lundi de
+// Pentecôte). jour : « 2027-01-01 ». Un bar est souvent fermé ces jours-là (journee.mjs et suivre.mjs le disent).
+const FERIES = new Set(['01-01', '05-01', '05-08', '07-14', '08-15', '11-01', '11-11', '12-25']);
+// Le dimanche de Pâques d’une année (l’algorithme de Meeus), en jours depuis le 1er mars.
+const paques = (annee) => {
+  const [a, b, c] = [annee % 19, Math.floor(annee / 100), annee % 100];
+  const lune = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+  const semaine = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - lune - (c % 4)) % 7;
+  const mois = lune + semaine - 7 * Math.floor((a + 11 * lune + 22 * semaine) / 451) + 114;
+  return Date.UTC(annee, Math.floor(mois / 31) - 1, (mois % 31) + 1);
+};
+export const estFerie = (jour) => {
+  const apresPaques = (Date.parse(`${jour}T00:00:00Z`) - paques(Number(jour.slice(0, 4)))) / 86_400_000;
+  return FERIES.has(jour.slice(5)) || [1, 39, 50].includes(apresPaques);
+};

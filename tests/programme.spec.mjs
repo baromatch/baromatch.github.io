@@ -184,9 +184,10 @@ test('les titres du papier ont les lettres de l’accueil ; les lettres étroite
   expect(css.match(/\.chap h2 \{[^}]*\}/)[0]).not.toMatch(/font-stretch|font-variation-settings/);
 });
 
-test('les deux feuilles : la seule police du site, aucun ambre sur le papier, et rien que l’opacité et le transform qui bougent', () => {
-  for (const fichier of ['carton.css', 'programme.css']) {
-    const css = sansCommentaires(lire(fichier));
+test('les feuilles des pages mises en scène : la seule police du site, rien d’un autre site, aucun ambre sur le papier, et rien que l’opacité et le transform qui bougent', () => {
+  for (const fichier of ['carton.css', 'programme.css', 'suivre.css', 'club.css', 'competition.css']) {
+    // Un dessin écrit sur place (le grain du papier, en data:) porte le nom de son langage, pas une adresse : rien n’est demandé.
+    const css = sansCommentaires(lire(fichier)).replaceAll("xmlns='http://www.w3.org/2000/svg'", '');
     expect(css, fichier).not.toMatch(/@import|https?:|font-family|!important/);
     for (const [, images] of css.matchAll(/@keyframes [\w-]+ \{((?:[^{}]*\{[^{}]*\})*)[^{}]*\}/g)) {
       const proprietes = [...images.matchAll(/([a-z-]+)\s*:/g)].map((m) => m[1]);

@@ -452,7 +452,8 @@ test.describe('un bar publié qui n’annonce rien ne fait rien promettre', () =
   test('en anglais aussi : « where to watch » et « Paris bars » seulement avec un vrai bar de Paris (le guide de Paris garde son nom)', async () => {
     const [sans, avec] = [await lire('2026-10-23T08:00:00Z', []), await lire('2026-10-23T08:00:00Z', contenuDuScenario().publies)];
     for (const chemin of ['/en/premier-league/', '/en/champions-league/', '/en/matches/psg-barca-2026-10-24/']) expect(sans(chemin).promet, chemin).toEqual(NON);
-    expect(sans('/en/champions-league/').titre).toBe('Champions League kick-off times in Paris — Baromatch');
+    // Un seul match de cette coupe dans le scénario, celui d’un club français : le titre le dit, et ne se donne pas pour toute la soirée.
+    expect(sans('/en/champions-league/').titre).toBe('Champions League: French clubs’ kick-off times in Paris');
     expect(avec('/en/champions-league/').titre).toBe('Where to watch the Champions League in Paris — Baromatch');
     expect(avec('/en/matches/psg-barca-2026-10-24/').promet).toEqual(OUI);
     // La Premier League n’a pas de bar à Paris dans ce scénario : elle ne promet rien, même quand d’autres pages le peuvent.

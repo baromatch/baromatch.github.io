@@ -53,7 +53,7 @@ const TYPES = [
   { nom: 'la page neutre', chemin: '/matchs/page-neutre/', textes: 6, jour: true },
   { nom: 'Paris en anglais', chemin: '/en/', partage: true },
   { nom: 'un match en anglais', chemin: '/en/matches/psg-barca-2026-10-24/', partage: true },
-  { nom: 'une ligue en anglais', chemin: '/en/premier-league/', partage: true },
+  { nom: 'une ligue en anglais', chemin: '/en/premier-league/' },
   { nom: 'sans bar publié, la semaine', chemin: '/matchs/', site: 'sansBar' },
   { nom: 'sans bar publié, un arrondissement', chemin: '/regarder-le-match/paris/11e/', site: 'sansBar' },
   { nom: 'sans bar publié, un match', chemin: '/matchs/psg-barca-2026-10-20/', site: 'sansBar', partage: true },

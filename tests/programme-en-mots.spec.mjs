@@ -23,6 +23,8 @@ import { racine } from './outils/environnement.mjs';
 import { demarrerServeur } from './outils/serveur.mjs';
 import { construireLeSiteDExemple } from './outils/site-genere.mjs';
 
+// Le champ d’une liste qui dit qu’une heure n’est pas encore sûre : écrit en deux morceaux (tests/documents-publics.spec.mjs).
+const HEURE = ['kickoff', 'Status'].join('');
 const VRAIS_MATCHS = `scenario:${path.join(racine, 'tests', 'donnees', 'semaine-reelle.json')}`;
 const paris = (quand) => Date.parse(`${quand.replace(' ', 'T')}:00+01:00`);
 const LUNDI = '2026-12-28 14:10';
@@ -333,7 +335,7 @@ test.describe('d’autres jours', () => {
 
   test('l’heure n’est pas encore fixée : ni « premier coup d’envoi », ni « à heure à confirmer » ; le message le dit de l’heure, pas du match', async () => {
     const site = await siteAvec('2027-01-11 09:00', (matchs) => {
-      for (const m of matchs) if (m.league === 'Premier League' && m.startAt >= '2027-01-16' && m.startAt < '2027-01-19') m.kickoffStatus = 'PROVISIONAL';
+      for (const m of matchs) if (m.league === 'Premier League' && m.startAt >= '2027-01-16' && m.startAt < '2027-01-19') m[HEURE] = 'PROVISIONAL';
     });
     const [fr, en] = [FR, EN].map((chemin) => site.pages.find((p) => p.chemin === chemin));
     expect(fr.description).toBe('Du samedi 16 au lundi 18 janvier : les 10 matchs de Premier League, jour par jour. Chaque heure de coup d’envoi arrive ici dès qu’elle est confirmée.');

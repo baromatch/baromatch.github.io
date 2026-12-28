@@ -173,3 +173,31 @@ Ce qui a changé depuis l’audit, et ce qui tient toujours :
 - **Le plan du site** ne reçoit que les pages indexables, comme avant : aucune nouvelle page tant qu’aucun bar n’est
   publié. La prudence du passage (« jamais plus de la moitié des pages supprimées d’un coup ») ne compte pas ces pages
   dans son total, pour garder le même seuil sur les pages des matchs.
+
+## Ajout du 29 décembre 2026 : la page d’une compétition répond à ce qu’on tape
+
+« Matchs premier league ce week-end », « match de ligue 1 ce soir », « reprise bundesliga », « premier league matches this weekend » : la
+réponse est en mots, au premier écran d’un téléphone, avant tout défilement. Les règles, pour la suite :
+
+- **Le titre et le grand titre disent les mots qu’on tape, quand ils sont vrais.** « Matchs de Premier League ce week-end » du lundi au dernier
+  coup de sifflet du dimanche, « cette semaine » pour une journée du mardi au jeudi, « Reprise de la Bundesliga » pendant la trêve, sinon
+  « Prochains matchs ». Un moteur garde un titre plusieurs jours : il change donc au tournant de la semaine, jamais selon l’heure (sur les vrais
+  matchs du 28 décembre au 31 janvier, neuf changements pour neuf pages ; la première version en faisait trente-neuf). Un seul titre pour toute
+  la saison serait plus simple ; mais « ce week-end » est ce qu’on tape, et la page ne le dit que quand c’est vrai.
+- **La description annonce la journée entière**, matchs joués compris : ses dates, combien de matchs, le premier coup d’envoi. Rien qui soit faux
+  le lendemain.
+- **Chaque nombre est celui des matchs entre les deux dates écrites à côté.** Une journée, ce sont des jours entiers, du vendredi au lundi ou du
+  mardi au jeudi (`generateur/journee.mjs`). `tests/programme-en-mots.spec.mjs` relit dates et nombres dans la page et les compte dans la liste.
+- **Ce qui n’est vrai qu’aujourd’hui** (« Rien au programme », « Déjà commencés », la question à poser au comptoir) est dans un bloc
+  `data-nosnippet` : un moteur ne le montre pas le lendemain.
+- **« Pas de match ce week-end » seulement quand la page sait pourquoi** (une coupe, la trêve). Sinon elle se tait : une journée manque parfois à la
+  liste.
+- **Une coupe d’Europe dont la liste n’a que les matchs des clubs français le dit partout**, dès son titre (la Ligue Europa) : elle ne se donne pas
+  pour toute la soirée.
+- **Les deux pages en anglais** (Premier League et Ligue des champions) entrent dans Google comme leurs jumelles, avec ou sans bar : elles répondent à
+  une vraie question, l’heure de Paris. Elles disent la même chose, avec les mêmes morceaux de code (`generateur/competition.mjs`).
+- **La date du plan du site** ne bouge que si les mots de la page changent : ni ses liens, ni son dessin (`generateur/etat.mjs`).
+- **S1, les 60 %** : pour les compétitions, le test compte aussi sur la plus courte des deux pages, sans la liste d’attente ; une page courte, toute
+  dans une longue, ne passait pas pour une répétition.
+- **À faire** : après la phase de ligue (28 janvier), les pages des coupes d’Europe n’ont plus de match connu avant le tirage, et sortent de Google
+  (garde-fou des 2 matchs). Il leur faut les prochaines dates sûres, écrites et sourcées.

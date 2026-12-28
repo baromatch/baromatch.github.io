@@ -128,6 +128,23 @@ test.describe('le lien d’un ami', () => {
     await expect(titre(page)).toHaveText('Ta place est gardée');
   });
 
+  test('deux appuis coup sur coup, deux fois « Entrée » : une seule demande de chaque', async ({ page }) => {
+    const s = await jouerLeServeur(page);
+    const enAttente = [];
+    await page.route(/\/guests$/, async (route) => { if (route.request().method() === 'POST') await new Promise((suite) => { enAttente.push(suite); }); await route.fallback(); });
+    await aLHeure(page, aParis('17:30'));
+    await page.goto(LIEN);
+    await ecrire(page);
+    await page.locator('#invite-doigt').evaluate((bouton) => { bouton.click(); bouton.click(); });
+    await expect.poll(() => enAttente.length).toBe(1);
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(150);
+    expect(enAttente).toHaveLength(1);
+    enAttente[0]();
+    await expect(titre(page)).toHaveText('Ta place est gardée');
+    expect(s.faites()).toEqual(['GET /tablee/x', 'POST /guests', 'POST /tablee/x/join', 'GET /guests/me']);
+  });
+
   test('le doigt qui glisse ailleurs ne garde rien', async ({ page }) => {
     const s = await jouerLeServeur(page);
     await aLHeure(page, aParis('17:30'));
@@ -377,6 +394,29 @@ test.describe('la soirée avance', () => {
     await expect.poll(lectures).toBe(2);
   });
 
+  test('la page cachée ne demande rien ; revenue sous les yeux, elle relit tout de suite', async ({ page }) => {
+    const s = await ouvrir(page, CHEZ_UN_AMI(), aParis('20:20'));
+    const lectures = () => s.faites().filter((d) => d === 'GET /guests/me').length;
+    const cacher = (cachee) => page.evaluate((oui) => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => oui }); document.dispatchEvent(new Event('visibilitychange')); }, cachee);
+    await expect.poll(lectures).toBe(1);
+    await cacher(true);
+    await page.clock.runFor(600_000);
+    await page.waitForTimeout(100);
+    expect(lectures()).toBe(1);
+    await cacher(false);
+    await expect.poll(lectures).toBe(2);
+  });
+
+  test('un téléphone qui retarde de cinq heures : la page vit à l’heure du bar, pas à la sienne', async ({ page }) => {
+    const s = await jouerLeServeur(page, { page: CHEZ_UN_AMI(), maintenant: () => aParis('20:20') });
+    await aLHeure(page, aParis('15:20'));
+    await retenir(page, suivi(s.page));
+    await page.goto(LIEN);
+    await expect(titre(page)).toHaveText('Montre ce QR à la porte');
+    await expect(page.locator('.invite__sur')).toHaveText('Coup d’envoi dans 40\u00a0min');
+    await expect(page.locator('#invite')).toHaveAttribute('data-heure', 'lampe');
+  });
+
   test('touché, le sous-bock montre son QR ; touché encore, le QR prend la largeur, puis revient', async ({ page }) => {
     await ouvrir(page, CHEZ_UN_AMI(), aParis('17:30'));
     await expect(titre(page)).toHaveText('Ta place est gardée');
@@ -539,6 +579,7 @@ test('la clé, le code du lien, les six chiffres et le prénom ne vont ni dans u
   page.on('request', (r) => adresses.push(r.url()));
   page.on('console', (m) => dits.push(m.text()));
   const s = await jouerLeServeur(page);
+  await page.context().route('https://www.google.com/**', (route) => route.fulfill({ contentType: 'text/html', body: '<p>La carte</p>' }));
   await aLHeure(page, aParis('17:30'));
   await page.goto(LIEN);
   await ecrire(page, 'Prénomrare');
@@ -549,8 +590,13 @@ test('la clé, le code du lien, les six chiffres et le prénom ne vont ni dans u
   const partout = [...adresses, ...dits, page.url(), await page.title(), ...s.demandes.map((d) => JSON.stringify(d.entetes))].join('\n');
   for (const secret of [cle, '495260', 'Prénomrare', encodeURIComponent('Prénomrare')]) expect(partout).not.toContain(secret);
   expect(s.demandes.filter((d) => JSON.stringify(d.corps ?? '').includes(cle)).map((d) => d.quoi)).toEqual(['POST /guests']);
-  // Les liens qui sortent de la page ne disent pas d’où l’on vient : l’adresse de la page porte le code de la table.
-  expect(await page.evaluate(() => document.querySelector('meta[name=referrer]')?.content ?? 'strict-origin-when-cross-origin')).toMatch(/no-referrer|strict-origin/);
+  // Le code de la table n’est que dans l’adresse de la page et dans les demandes au serveur : ni écrit ailleurs, ni dit à qui l’on va voir ensuite.
+  expect([...dits, await page.title(), await page.locator('#invite').innerText()].join('\n')).not.toContain(LIEN_DU_CONTRAT);
+  const carte = page.context().waitForEvent('request', (r) => r.url().startsWith('https://www.google.com/maps/'));
+  await page.locator('.invite__tete a').first().click();
+  const demande = await carte;
+  expect(demande.url()).not.toContain(LIEN_DU_CONTRAT);
+  expect((await demande.allHeaders()).referer ?? '').not.toContain('/t/');
 });
 
 test('l’anglais : toute la page, son titre d’onglet et sa langue ; on change d’un appui', async ({ browser, baseURL }) => {

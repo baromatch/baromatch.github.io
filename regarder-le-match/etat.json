@@ -225,7 +225,7 @@
   "/ce-soir/": {
    "type": "ce-soir",
    "cle": "ce-soir",
-   "empreinte": "qBEs77LvmvNqbV-aBP5wNA",
+   "empreinte": "U20aA1hmTzc9sJ06OrSpVg",
    "change": "2026-12-28",
    "indexable": true,
    "bars": []
@@ -756,15 +756,6 @@
    "indexable": false,
    "bars": []
   },
-  "/en/matches/leeds-united-coventry-city-2026-11-28/": {
-   "type": "match-en",
-   "cle": "leeds-united-coventry-city-2026-11-28",
-   "date": "2026-11-28T15:00:00.000Z",
-   "empreinte": "nnHza6hysRJwUX1uLuaQxg",
-   "change": "2026-12-27",
-   "indexable": false,
-   "bars": []
-  },
   "/en/matches/leeds-united-everton-2027-01-01/": {
    "type": "match-en",
    "cle": "leeds-united-everton-2027-01-01",
@@ -870,15 +861,6 @@
    "date": "2027-01-03T16:30:00.000Z",
    "empreinte": "7CZONHVgeEGx-sq6ctufBw",
    "change": "2026-12-23",
-   "indexable": false,
-   "bars": []
-  },
-  "/en/matches/man-united-brentford-2026-11-28/": {
-   "type": "match-en",
-   "cle": "man-united-brentford-2026-11-28",
-   "date": "2026-11-28T15:00:00.000Z",
-   "empreinte": "Dhfxa-Staz_96Gxee9nd6g",
-   "change": "2026-12-27",
    "indexable": false,
    "bars": []
   },
@@ -1154,7 +1136,7 @@
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "JKNOLmTT3h7uXS8bvTb9lA",
+   "empreinte": "lh0CabZBmuBjdGr1YtKIuQ",
    "change": "2026-12-28",
    "indexable": true,
    "bars": []
@@ -1186,36 +1168,6 @@
      "court": "Hambourg",
      "nom": "Hamburger SV",
      "slug": "hamburger-sv"
-    }
-   }
-  },
-  "/matchs/1-koln-07-elversberg-2026-11-28/": {
-   "type": "match",
-   "cle": "1-koln-07-elversberg-2026-11-28",
-   "date": "2026-11-28T14:30:00.000Z",
-   "empreinte": "x1XzQMHSUJc6mBRPR7hU7g",
-   "change": "2026-12-28",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "1-koln-07-elversberg-2026-11-28",
-    "ids": [
-     "cmwt6dorn000xrcsst29lrvqr"
-    ],
-    "debut": "2026-11-28T14:30:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Bundesliga",
-    "domicile": {
-     "cle": "1-koln",
-     "court": "Cologne",
-     "nom": "1. FC Köln",
-     "slug": "1-fc-koln"
-    },
-    "exterieur": {
-     "cle": "07-elversberg",
-     "court": "Elversberg",
-     "nom": "SV 07 Elversberg",
-     "slug": "sv-07-elversberg"
     }
    }
   },
@@ -1323,36 +1275,6 @@
     }
    }
   },
-  "/matchs/1-mainz-05-1-union-berlin-2026-11-28/": {
-   "type": "match",
-   "cle": "1-mainz-05-1-union-berlin-2026-11-28",
-   "date": "2026-11-28T14:30:00.000Z",
-   "empreinte": "GR0oMY0x_KF5dvHdQazf8A",
-   "change": "2026-12-28",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "1-mainz-05-1-union-berlin-2026-11-28",
-    "ids": [
-     "cmwt6dos9000zrcssfq5hbc0b"
-    ],
-    "debut": "2026-11-28T14:30:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Bundesliga",
-    "domicile": {
-     "cle": "1-mainz-05",
-     "court": "Mayence",
-     "nom": "1. FSV Mainz 05",
-     "slug": "1-fsv-mainz-05"
-    },
-    "exterieur": {
-     "cle": "1-union-berlin",
-     "court": "Union Berlin",
-     "nom": "1. FC Union Berlin",
-     "slug": "1-fc-union-berlin"
-    }
-   }
-  },
   "/matchs/1-mainz-05-fribourg-2026-12-13/": {
    "type": "match",
    "cle": "1-mainz-05-fribourg-2026-12-13",
@@ -1457,36 +1379,6 @@
    "empreinte": "6Q9ZvYQ5A6i3qTdHYDKOvw",
    "change": "2026-12-28",
    "indexable": false
-  },
-  "/matchs/angers-lens-2026-11-28/": {
-   "type": "match",
-   "cle": "angers-lens-2026-11-28",
-   "date": "2026-11-28T16:15:00.000Z",
-   "empreinte": "DO28kn-kEalJGNZ5GB8cMQ",
-   "change": "2026-12-28",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "angers-lens-2026-11-28",
-    "ids": [
-     "cmvxran9l001az71oeozcwpmj"
-    ],
-    "debut": "2026-11-28T16:15:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Ligue 1",
-    "domicile": {
-     "cle": "angers",
-     "court": "Angers",
-     "nom": "Angers SCO",
-     "slug": "angers-sco"
-    },
-    "exterieur": {
-     "cle": "lens",
-     "court": "Lens",
-     "nom": "RC Lens",
-     "slug": "rc-lens"
-    }
-   }
   },
   "/matchs/angers-strasbourg-2026-12-12/": {
    "type": "match",
@@ -2641,36 +2533,6 @@
    "change": "2026-12-21",
    "indexable": false,
    "sansBar": true
-  },
-  "/matchs/betis-rayo-vallecano-2026-11-28/": {
-   "type": "match",
-   "cle": "betis-rayo-vallecano-2026-11-28",
-   "date": "2026-11-28T13:00:00.000Z",
-   "empreinte": "I3wnT4PHneAhwS0hHDFdBw",
-   "change": "2026-12-28",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "betis-rayo-vallecano-2026-11-28",
-    "ids": [
-     "cmwt6dow9001drcssny86gqx6"
-    ],
-    "debut": "2026-11-28T13:00:00.000Z",
-    "heureConfirmee": true,
-    "competition": "LaLiga",
-    "domicile": {
-     "cle": "betis",
-     "court": "Betis",
-     "nom": "Real Betis Balompié",
-     "slug": "real-betis-balompie"
-    },
-    "exterieur": {
-     "cle": "rayo-vallecano",
-     "court": "Rayo Vallecano",
-     "nom": "Rayo Vallecano",
-     "slug": "rayo-vallecano"
-    }
-   }
   },
   "/matchs/betis-real-racing-club-de-santander-2026-12-12/": {
    "type": "match",
@@ -7435,36 +7297,6 @@
     }
    }
   },
-  "/matchs/frosinone-calcio-parma-calcio-1913-2026-11-28/": {
-   "type": "match",
-   "cle": "frosinone-calcio-parma-calcio-1913-2026-11-28",
-   "date": "2026-11-28T14:00:00.000Z",
-   "empreinte": "xBiFjldjLceXAHnirWzQOw",
-   "change": "2026-12-28",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "frosinone-calcio-parma-calcio-1913-2026-11-28",
-    "ids": [
-     "cmwt6dp4h0023rcssxlvgmzx3"
-    ],
-    "debut": "2026-11-28T14:00:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Serie A",
-    "domicile": {
-     "cle": "frosinone-calcio",
-     "court": "Frosinone",
-     "nom": "Frosinone Calcio",
-     "slug": "frosinone-calcio"
-    },
-    "exterieur": {
-     "cle": "parma-calcio-1913",
-     "court": "Parme",
-     "nom": "Parma Calcio 1913",
-     "slug": "parma-calcio-1913"
-    }
-   }
-  },
   "/matchs/fulham-arsenal-2026-12-30/": {
    "type": "match",
    "cle": "fulham-arsenal-2026-12-30",
@@ -7804,36 +7636,6 @@
      "court": "Levante",
      "nom": "Levante UD",
      "slug": "levante-ud"
-    }
-   }
-  },
-  "/matchs/hamburger-bayern-2026-11-28/": {
-   "type": "match",
-   "cle": "hamburger-bayern-2026-11-28",
-   "date": "2026-11-28T14:30:00.000Z",
-   "empreinte": "R5iS8XbqOmhpSZA1KLPteg",
-   "change": "2026-12-28",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "hamburger-bayern-2026-11-28",
-    "ids": [
-     "cmwt6dosv0011rcsso08pz7iw"
-    ],
-    "debut": "2026-11-28T14:30:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Bundesliga",
-    "domicile": {
-     "cle": "hamburger",
-     "court": "Hambourg",
-     "nom": "Hamburger SV",
-     "slug": "hamburger-sv"
-    },
-    "exterieur": {
-     "cle": "bayern",
-     "court": "Bayern",
-     "nom": "FC Bayern München",
-     "slug": "fc-bayern-munchen"
     }
    }
   },
@@ -9081,36 +8883,6 @@
     }
    }
   },
-  "/matchs/leeds-united-coventry-city-2026-11-28/": {
-   "type": "match",
-   "cle": "leeds-united-coventry-city-2026-11-28",
-   "date": "2026-11-28T15:00:00.000Z",
-   "empreinte": "QY-hmuymFlBUqH6RI4GNjw",
-   "change": "2026-12-28",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "leeds-united-coventry-city-2026-11-28",
-    "ids": [
-     "cmwt6dozs001nrcsslj54gdb2"
-    ],
-    "debut": "2026-11-28T15:00:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Premier League",
-    "domicile": {
-     "cle": "leeds-united",
-     "court": "Leeds United",
-     "nom": "Leeds United FC",
-     "slug": "leeds-united-fc"
-    },
-    "exterieur": {
-     "cle": "coventry-city",
-     "court": "Coventry City",
-     "nom": "Coventry City FC",
-     "slug": "coventry-city-fc"
-    }
-   }
-  },
   "/matchs/leeds-united-crystal-palace-2027-01-09/": {
    "type": "match",
    "cle": "leeds-united-crystal-palace-2027-01-09",
@@ -10136,36 +9908,6 @@
    "change": "2026-12-20",
    "indexable": false,
    "sansBar": true
-  },
-  "/matchs/man-united-brentford-2026-11-28/": {
-   "type": "match",
-   "cle": "man-united-brentford-2026-11-28",
-   "date": "2026-11-28T15:00:00.000Z",
-   "empreinte": "aqzDCSoTCPZRzQCcfi7j1w",
-   "change": "2026-12-28",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "man-united-brentford-2026-11-28",
-    "ids": [
-     "cmwt6dp0e001prcssmmi1quf7"
-    ],
-    "debut": "2026-11-28T15:00:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Premier League",
-    "domicile": {
-     "cle": "man-united",
-     "court": "Man United",
-     "nom": "Manchester United",
-     "slug": "manchester-united"
-    },
-    "exterieur": {
-     "cle": "brentford",
-     "court": "Brentford",
-     "nom": "Brentford FC",
-     "slug": "brentford-fc"
-    }
-   }
   },
   "/matchs/man-united-leipzig-2026-12-08/": {
    "type": "match",
@@ -11482,36 +11224,6 @@
    "empreinte": "lxKpxqem6mQnik5epwXMGA",
    "change": "2026-12-26",
    "indexable": false
-  },
-  "/matchs/paderborn-07-schalke-04-2026-11-28/": {
-   "type": "match",
-   "cle": "paderborn-07-schalke-04-2026-11-28",
-   "date": "2026-11-28T14:30:00.000Z",
-   "empreinte": "eBdhtOtZw0gToDMb2SKNjw",
-   "change": "2026-12-28",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "paderborn-07-schalke-04-2026-11-28",
-    "ids": [
-     "cmwt6dotg0013rcssdbwnknbq"
-    ],
-    "debut": "2026-11-28T14:30:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Bundesliga",
-    "domicile": {
-     "cle": "paderborn-07",
-     "court": "Paderborn",
-     "nom": "SC Paderborn 07",
-     "slug": "sc-paderborn-07"
-    },
-    "exterieur": {
-     "cle": "schalke-04",
-     "court": "Schalke 04",
-     "nom": "FC Schalke 04",
-     "slug": "fc-schalke-04"
-    }
-   }
   },
   "/matchs/paris-fc-le-havre-2027-01-03/": {
    "type": "match",

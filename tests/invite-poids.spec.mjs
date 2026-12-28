@@ -1,7 +1,8 @@
 // Ce que pèse le lien d’un ami quand on peut y garder sa place : la première page que beaucoup voient de Baromatch, souvent dehors, en 4G.
 // Compté comme budget-vitesse.spec.mjs le compte (le texte compressé, le reste tel quel), l’API jouée. 28 décembre 2026, mesuré : 29
 // requêtes, 238 Ko transférés (la police en fait 104,5, la page d’avant et son décor 60), 77 Ko de scripts compressés. Tant que le serveur
-// ne permet pas de garder une place sans compte, la page ne demande pas un octet de plus qu’avant.
+// ne permet pas de garder une place sans compte, la page ne demande aucun de ces fichiers. Sur GitHub, le navigateur demande en plus l’icône
+// de l’onglet (une requête, 5 Ko) : elle est dans les seuils.
 import { test, expect } from '@playwright/test';
 import { gzipSync } from 'node:zlib';
 import { TABLE_OUVERTE } from './outils/reponses-invite.mjs';
@@ -26,7 +27,7 @@ test('le lien d’un ami, ouvert sur un téléphone : dans son poids, une seule 
   const lues = await Promise.all(lectures);
   const poids = (type) => Math.round(lues.filter((r) => !type || r.type === type).reduce((total, r) => total + r.octets, 0) / KO);
   const mesure = { requetes: lues.length, transfere: poids(), scripts: poids('script'), images: poids('image') };
-  const budget = { requetes: 30, transfere: 240, scripts: 78, images: 13 };
+  const budget = { requetes: 30, transfere: 244, scripts: 78, images: 17 };
   expect(Object.keys(budget).filter((quoi) => mesure[quoi] > budget[quoi]), `mesuré ${JSON.stringify(mesure)}`).toEqual([]);
   expect(lues.filter((r) => r.type === 'font').map((r) => r.adresse.pathname)).toEqual(['/fonts/bricolage-grotesque.woff2']);
   expect([...new Set(lues.map((r) => r.adresse.origin))].sort()).toEqual([baseURL, 'https://api-production-8ce4.up.railway.app'].sort());

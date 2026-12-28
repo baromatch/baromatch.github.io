@@ -51,13 +51,11 @@
   var PAS_DU_VOTE_MS = 30000;
   var JETON_RE = /^[A-Za-z0-9_-]{22,64}$/;
   var CLE_DU_VOTE = "baromatch:vote:";
-  // Garder sa place sans compte : ses fichiers (tests/invite-hors-ligne.spec.mjs compare la liste avec ce que la page charge vraiment),
-  // et combien de temps l’invitation les attend.
-  var FICHIERS_DE_LA_PLACE = ["/invite.js", "/invite-dom.mjs", "/invite-etats.mjs", "/invite-geste.mjs", "/invite-memoire.mjs", "/invite-mots.mjs",
-    "/invite-navigateur.mjs", "/invite-qr.mjs", "/invite-rond.mjs", "/invite-serveur.mjs", "/invite-vue.mjs", "/generateur/insignes/specs.mjs",
-    "/generateur/insignes/patterns.mjs", "/generateur/insignes/svg.mjs"];
+  // Garder sa place sans compte : ses modules, combien de temps l’invitation les attend, et combien dure une soirée après le coup
+  // d’envoi (ensuite, un code ne sert plus à la porte).
+  var MODULES_DE_LA_PLACE = "dom etats geste memoire mots navigateur qr rond serveur vue".split(" ").map(function (nom) { return "/invite-" + nom + ".mjs"; })
+    .concat("specs patterns svg".split(" ").map(function (nom) { return "/generateur/insignes/" + nom + ".mjs"; }), "/invite.js");
   var ATTENTE_DE_LA_PLACE_MS = 5000;
-  // Après le coup d’envoi, le temps que dure une soirée : au-delà, un code ne sert plus à la porte.
   var SOIREE_MS = 4 * 3600 * 1000;
 
   var titre = document.getElementById("tablee-titre");
@@ -119,48 +117,43 @@
     if (typeof CustomEvent === "function") document.dispatchEvent(new CustomEvent("baromatch:lien", { detail: lien }));
   }
 
-  // Les fichiers d’une place gardée sans compte. Demandés tous à la fois, la feuille prête avant le script : la page ne change qu’une
-  // fois, sans rien montrer de nu. S’il en manque un, ou s’ils tardent, l’invitation s’affiche telle qu’elle est sans eux ; arrivés
-  // plus tard, ils prennent la page.
+  // Ces fichiers se demandent tous à la fois, la feuille prête avant le script : la page ne change qu’une fois, jamais nue. S’il en
+  // manque un, ou s’ils tardent, l’invitation s’affiche telle qu’elle est sans eux ; arrivés plus tard, ils prennent la page.
   function chargerLaPlace(suite) {
     var script = document.createElement("script");
     if (document.querySelector('script[src="/invite.js"]') || !("noModule" in script)) return suite();
     var pret = function () { clearTimeout(minuteur); if (suite) suite(); suite = null; };
     var minuteur = setTimeout(pret, ATTENTE_DE_LA_PLACE_MS);
-    FICHIERS_DE_LA_PLACE.forEach(function (fichier) {
-      var avance = document.createElement("link");
-      avance.rel = "modulepreload";
-      avance.href = fichier;
-      document.head.appendChild(avance);
-    });
+    function lier(rel, adresse) {
+      var lien = document.createElement("link");
+      lien.rel = rel;
+      lien.href = adresse;
+      return document.head.appendChild(lien);
+    }
+    MODULES_DE_LA_PLACE.forEach(function (adresse) { lier("modulepreload", adresse); });
     script.type = "module";
     script.src = "/invite.js";
     script.onload = script.onerror = pret;
-    var feuille = document.createElement("link");
-    feuille.rel = "stylesheet";
-    feuille.href = "/invite.css";
+    var feuille = lier("stylesheet", "/invite.css");
     feuille.onload = function () { document.head.appendChild(script); };
     feuille.onerror = pret;
-    document.head.appendChild(feuille);
   }
 
-  // Qui suit une place dans ce navigateur la voit par invite.js. S’il n’est pas venu, le code se lit quand même, en toutes lettres :
-  // devant la porte, c’est ce qui compte.
+  // Qui suit une place dans ce navigateur la voit par invite.js. S’il n’est pas venu, le code se lit quand même, en toutes lettres.
   function direLaPlace() {
     if (document.documentElement.classList.contains("est-invite") || document.getElementById("tablee-place")) return;
-    var place, chiffres;
+    var place, code;
     try {
       var page = JSON.parse(localStorage.getItem("baromatch:invite")).page;
       place = page.places.filter(function (une) { return une.state === "HELD" && Date.parse(une.barMatch.match.startAt) + SOIREE_MS > Date.now(); })[0];
-      chiffres = page.code.match(/^(\d{3})(\d{3})$/);
+      code = page.code.replace(/^(\d{3})(\d{3})$/, "$1\u00a0$2");
     } catch (e) { /* rien de retenu, ou illisible */ }
-    if (!place || !chiffres) return;
+    if (!place || !code) return;
     var ligne = document.createElement("p");
     ligne.id = "tablee-place";
     ligne.className = "tablee__etat";
     ligne.setAttribute("role", "status");
-    ligne.textContent = "Ta place est gardée. Au comptoir, dis ton code, " + chiffres[1] + "\u00a0" + chiffres[2] +
-      (place.passNumber ? ", ou ton prénom et ton numéro, " + place.passNumber : "") + ".";
+    ligne.textContent = "Ta place est gardée. Au comptoir, dis ton code, " + code + ", ou ton prénom et ton numéro, " + place.passNumber + ".";
     titre.parentNode.insertBefore(ligne, titre);
   }
 

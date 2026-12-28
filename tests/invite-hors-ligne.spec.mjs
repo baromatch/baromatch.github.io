@@ -43,9 +43,16 @@ test('chaque fichier que la page charge est dans la copie, et chaque fichier de 
   const sansEux = ['/favicon.ico', '/apple-touch-icon.png', '/marque.json', '/invite-hors-ligne.js', '/img/carton/grain.svg', '/img/carton/fibres.avif', '/img/carton/fibres.webp'];
   expect([...charges].filter((fichier) => !LISTE.includes(fichier) && !sansEux.includes(fichier))).toEqual([]);
   for (const fichier of LISTE) expect(() => readFileSync(path.join(racine, fichier)), fichier).not.toThrow();
-  // Les scripts que tablee.js demande d’avance, pour un lien jamais ouvert ici, sont exactement ceux qu’une place charge.
-  const davance = readFileSync(path.join(racine, 'tablee.js'), 'utf8').match(/FICHIERS_DE_LA_PLACE = \[([^\]]+)\]/)[1].match(/\/[^"]+/g);
-  expect([...charges].filter((fichier) => /^\/(?:invite|generateur)/.test(fichier) && /js$/.test(fichier) && fichier !== '/invite-hors-ligne.js').sort()).toEqual(davance.sort());
+});
+
+test('un lien jamais ouvert ici : tous les scripts d’une place se demandent à la fois, pas un de trop, pas un oublié', async ({ page }) => {
+  const scripts = [];
+  page.on('request', (requete) => { const { pathname } = new URL(requete.url()); if (/^\/(?:invite|generateur).*js$/.test(pathname)) scripts.push(pathname); });
+  await jouerLeServeur(page);
+  await page.goto(LIEN);
+  await expect(titre(page)).toHaveText('On t’a gardé une place');
+  const davance = await page.evaluate(() => [...document.querySelectorAll('link[rel="modulepreload"]')].map((lien) => new URL(lien.href).pathname));
+  expect(scripts.sort()).toEqual(davance.sort());
 });
 
 test('sans place gardée : aucun gardien ; il vient avec la place, sous /t/ seulement', async ({ page }) => {

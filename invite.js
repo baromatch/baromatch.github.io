@@ -7,7 +7,7 @@
    lien, la clé, le prénom et les six chiffres ne vont ni dans une adresse, ni dans un titre, ni dans un partage. */
 
 import { regler } from "./invite-dom.mjs";
-import { attenteAvantRelecture, ecranDe, perimee } from "./invite-etats.mjs";
+import { attenteAvantRelecture, ecranDe, heureSure, perimee } from "./invite-etats.mjs";
 import { CLE_DU_STOCKAGE, creerLaMemoire } from "./invite-memoire.mjs";
 import { ditDuRefus, langueDe, motsEn, heureDe } from "./invite-mots.mjs";
 import { navigateurDUneAppli } from "./invite-navigateur.mjs";
@@ -207,7 +207,7 @@ function demarrer() {
     if (!reponse.ok) return conclure({ message: refus("retard", reponse), panneau: "retard" });
     await lire();
     const m = motsEn(etat.langue).retard;
-    const sure = place.barMatch.match.kickoffStatus === "CONFIRMED";
+    const sure = heureSure(place.barMatch.match);
     return conclure({ message: { dit: sure ? m.dit(heureDe(reponse.vers), heureDe(reponse.gardee)) : m.ditSansHeure(heureDe(reponse.vers)), suite: null } });
   });
 

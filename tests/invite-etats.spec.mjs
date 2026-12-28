@@ -2,7 +2,7 @@
 // lien ouvert, de ce que ce navigateur retient et de l’heure du serveur. Les réponses sont celles du vrai serveur.
 import { test, expect } from '@playwright/test';
 import { attenteAvantRelecture, avecLeurMatch, commentRendre, ecranDe, effaceLe, HEURE, MINUTE, perimee, retardPossible, soireesDe } from '../invite-etats.mjs';
-import { ANNULEE, aParis, CHEZ_UN_AMI, corps, COUP, ENTRE, GARDEE, LENDEMAIN, RENDUE, TABLE_OUVERTE, VIDE } from './outils/reponses-invite.mjs';
+import { ANNULEE, aParis, CHEZ_UN_AMI, corps, COUP, ENTRE, GARDEE, LENDEMAIN, RENDUE, TABLE_OUVERTE, VIDE, STATUT } from './outils/reponses-invite.mjs';
 
 const CODE = 'tag6sunxkpmw';
 const ouverte = (plus = {}) => ({ code: CODE, etat: 'ouverte', invitation: { ...TABLE_OUVERTE(), ...plus } });
@@ -62,7 +62,7 @@ test('l’ami arrive tôt : la porte s’ouvre à son heure, si elle est plus t�
 test('une heure à confirmer : jamais « dépassée », le bar ne rend pas cette place', () => {
   const page = CHEZ_UN_AMI();
   for (const heure of ['PROVISIONAL', 'TBA']) {
-    page.places[0].barMatch.match.kickoffStatus = heure;
+    page.places[0].barMatch.match[STATUT] = heure;
     expect(ecranDe({ page, maintenant: aParis('23:50') }).moment).toBe('porte');
   }
 });
@@ -131,7 +131,7 @@ test('« Je suis en retard » : d’une heure avant le match (ou avant l’heure
   expect(retardPossible({ ...place, lateUntil: place.keptUntil }, aParis('20:30'))).toBe(false);
   expect(retardPossible({ ...place, state: 'IN' }, aParis('20:30'))).toBe(false);
   const aConfirmer = structuredClone(place);
-  aConfirmer.barMatch.match.kickoffStatus = 'TBA';
+  aConfirmer.barMatch.match[STATUT] = 'TBA';
   expect(retardPossible(aConfirmer, aParis('09:00'))).toBe(true);
 });
 

@@ -8,7 +8,7 @@
 import { el, regler } from "./invite-dom.mjs";
 import { codeEnDeux, dateDe, heureDe, jourDe, auBar, majuscule, motsEn } from "./invite-mots.mjs";
 import { creerUnRond, qrDuCode, rondDUnAmi } from "./invite-rond.mjs";
-import { effaceLe, HEURE, MINUTE, retardPossible } from "./invite-etats.mjs";
+import { effaceLe, HEURE, heureSure, MINUTE, retardPossible } from "./invite-etats.mjs";
 import { tenir } from "./invite-geste.mjs";
 
 const CARTE = "https://www.google.com/maps/search/?api=1&query=";
@@ -24,13 +24,12 @@ const LE_SOIR = 17;
 const SURNOMS = { "paris-saint-germain": "PSG", "olympique-de-marseille": "OM", "olympique-lyonnais": "OL" };
 const SIGLES = /^(?:FC|AC|AS|RC|SC|OGC|LOSC|AJ|EA|Stade)\s+|\s+(?:FC|AC|SC|CF|AFC|OSC|HSC|SCO)$/g;
 const court = (club, nom) => SURNOMS[club?.slug] ?? (nom ?? "").replace(SIGLES, "");
-const heureSure = (match) => match.kickoffStatus === "CONFIRMED";
 const nomDuMatch = (match) => match.title || [match.homeTeam, match.awayTeam].filter(Boolean).join(" – ");
 
 const bordDe = (bar, match) => ({
   bar: bar.name,
   match: match.homeTeam && match.awayTeam ? `${court(match.homeClub, match.homeTeam)} – ${court(match.awayClub, match.awayTeam)}` : null,
-  heure: heureSure(match) ? heureDe(match.startAt) : null,
+  heure: match.sansHeure || !heureSure(match) ? null : heureDe(match.startAt),
   jour: Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", day: "numeric" }).format(Date.parse(match.startAt))),
 });
 
@@ -362,7 +361,7 @@ export function creerLaVue({ racine, faire }) {
       ligne(dedans ? null : majuscule(dateDe(langue, match?.startAt ?? mat.createdAt)), "doux"),
       ligne(avec.length ? m.gardee.avec(avec.slice(0, 3), avec.length - 3) : null, "doux"),
     ]);
-    const piece = poserLeRond(bar, match ?? { startAt: mat.createdAt, kickoffStatus: "TBA" }, 0);
+    const piece = poserLeRond(bar, match ?? { startAt: mat.createdAt, sansHeure: true }, 0);
     partie("form", formes(), [], () => []);
     partie("languette", languettes(), [], () => []);
     if (dessin.milieu !== JSON.stringify(["tampon", mat])) {
@@ -422,7 +421,7 @@ export function creerLaVue({ racine, faire }) {
       ...soirees.map((s) => ligne([s.bar.name, s.match?.startAt ? dateDe(langue, s.match.startAt) : null, s.passNumber ? `n°\u00a0${s.passNumber}` : null].filter(Boolean).join(" · "), "doux")),
     ]);
     if (soiree?.match?.startAt) {
-      const piece = poserLeRond(soiree.bar, { kickoffStatus: "CONFIRMED", ...soiree.match }, 0);
+      const piece = poserLeRond(soiree.bar, soiree.match, 0);
       dessin.milieu = vers;
       if (soiree.arrivedAt) { piece.tamponner(m.entree.tampon, heureDe(soiree.arrivedAt)); etat("tampon"); } else { piece.remplir(); etat("gardee"); }
     } else { table.replaceChildren(); rond = null; }

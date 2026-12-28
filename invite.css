@@ -118,9 +118,11 @@
 .est-tenu .invite__form > :not(.invite__doigt), .invite__formes[inert] > * { opacity: 0; }
 .invite__label { position: absolute; top: 27.4%; left: 18%; right: 18%; color: rgba(247, 247, 249, 0.92); font-size: calc(var(--d) * 0.0425); font-weight: 600; line-height: 1.2; text-align: center; }
 .invite__prenom { position: absolute; top: 31.6%; left: 17%; width: 66%; height: 14.5%; min-height: 44px; padding: 0; border: 0; border-bottom: 2.2px dashed rgba(255, 255, 255, 0.72); border-radius: 0; background: none; color: #fff; caret-color: var(--ambre); font: 800 calc(var(--d) * min(0.1, 0.66 / (var(--n, 7) * 0.58)))/1 "Bricolage Grotesque", "Bricolage repli", "Bricolage repli Roboto", sans-serif; letter-spacing: -0.02em; text-align: center; }
+.invite[data-prochain="prenom"] .invite__prenom { border-bottom: 3px dashed var(--ambre); }
 .invite .invite__prenom:focus { outline: none; border-bottom: 3px solid var(--ambre); border-radius: 0; }
 .invite__age { position: absolute; top: 48%; left: 50%; display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 8px; color: #fff; font-size: calc(var(--d) * 0.0465); font-weight: 650; white-space: nowrap; cursor: pointer; transform: translateX(-50%); }
 .invite__age input { appearance: none; -webkit-appearance: none; flex: none; display: grid; place-content: center; width: 24px; height: 24px; margin: 0; border: 2.2px dashed rgba(255, 255, 255, 0.8); border-radius: 6px; background: none; cursor: pointer; }
+.invite[data-prochain="age"] .invite__age input { border: 2.6px solid var(--ambre); box-shadow: 0 0 18px 1px rgba(255, 177, 61, 0.4); }
 .invite__age input::before { content: ""; width: 7px; height: 13px; margin-top: -3px; border: solid #14151f; border-width: 0 3px 3px 0; opacity: 0; transform: rotate(43deg); }
 .invite__age input:checked { border: 0; background: #ebe1cb; }
 .invite__age input:checked::before { opacity: 1; }
@@ -161,6 +163,8 @@
 .invite__ambre, a.invite__ambre { background: var(--ambre); color: #0a0b10; }
 .invite__creme { background: #ebe1cb; color: #14151f; }
 .invite__verre { background: rgba(20, 20, 26, 0.52); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.34); color: #fff; font-weight: 700; }
+/* Pas encore prêt : le bouton attend son tour, comme le rond. */
+.invite:is([data-prochain="prenom"], [data-prochain="age"]) #invite-garder { background: rgba(20, 20, 26, 0.52); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.72); color: #fff; }
 .invite :is(.invite__ambre, .invite__verre, .invite__creme)[aria-disabled="true"] { opacity: 0.6; cursor: progress; }
 .invite :is(a, button, input, h2, summary):focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 6px; }
 .invite :is(.invite__ambre, .invite__verre, .invite__creme):focus-visible { border-radius: 999px; }

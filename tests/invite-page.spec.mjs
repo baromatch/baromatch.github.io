@@ -63,7 +63,7 @@ test.describe('le lien d’un ami', () => {
     await page.goto(LIEN);
     await expect(titre(page)).toHaveText('On t’a gardé une place');
     await expect(page.locator('.invite__tete .invite__faits li')).toHaveText(['à la table de la personne qui t’a envoyé ce lien.', 'Paris Saint-Germain – RC Lens', 'Ce soir à 21:00 · Le Onze', '11 rue Oberkampf, 75011 Paris', 'Gratuit, sans compte, sans appli.']);
-    await expect(page.locator('.invite__promesse')).toHaveText('Gratuit. Le bar t’attend jusqu’à 21:30, puis ta place repart.');
+    await expect(page.locator('.invite__promesse')).toHaveText('Gratuit. Le bar t’attend jusqu’à 21:30.');
     await expect(page).toHaveTitle('On t’a gardé une place — Baromatch');
     await expect(page.locator('#tablee')).toBeHidden();
     await page.clock.runFor(120_000);

@@ -155,7 +155,10 @@ export function creerLaVue({ racine, faire }) {
       const nom = prenom.value.trim();
       regler(noeud, { "--n": Math.max(7, nom.length) });
       rond.piece.remplir(el("span", { class: "rond__nom", texte: nom }));
-      noeud.classList.toggle("est-pret", Boolean(nom) && age.checked);
+      // Une seule chose allumée à la fois, la prochaine à faire : le prénom, puis la case, puis le rond.
+      const prochain = !nom ? "prenom" : age.checked ? "garder" : "age";
+      noeud.dataset.prochain = prochain;
+      noeud.classList.toggle("est-pret", prochain === "garder");
     };
     const manque = () => (prenom.value.trim() ? (age.checked ? null : [age, m.formulaire.manqueAge]) : [prenom, m.formulaire.manquePrenom]);
     const reclamer = () => {

@@ -88,12 +88,12 @@ const fr = composer({
     rendezVous: (heure) => `Rendez-vous vers ${heure}`,
     gratuit: "Gratuit.",
     sansRien: "Gratuit, sans compte, sans appli.",
-    attend: (heure) => `Le bar t’attend jusqu’à ${heure}, puis ta place repart.`,
+    attend: (heure) => `Le bar t’attend jusqu’à ${heure}.`,
     cest: "Des places dans les bars, les soirs de match.",
     ailleurs: (quand, bar) => `Tu as aussi une place ${quand}, ${bar}.`,
     perdue: "Tu as déjà gardé ta place ?",
     retrouver: "Elle est restée là où tu l’as gardée : rouvre ce lien de la même façon. Sinon, dis ton prénom et ton numéro au comptoir, ça suffit.",
-    ecrire: ["Perdue pour de bon, ou à effacer ? Écris à ", " avec ton numéro, le bar, la soirée et ton prénom."],
+    ecrire: ["Perdue pour de bon, ou à effacer ? Écris à ", ` avec ton numéro, le bar, la soirée et ton prénom. Sans numéro, ton prénom s’efface tout seul 30${NB}jours après le match.`],
   },
   formulaire: {
     prenom: "Ton prénom",
@@ -253,12 +253,12 @@ const en = {
     rendezVous: (heure) => `Meet around ${heure}`,
     gratuit: "Free.",
     sansRien: "Free, no account, no app.",
-    attend: (heure) => `The bar expects you until ${heure}, then your place goes.`,
+    attend: (heure) => `The bar expects you until ${heure}.`,
     cest: "Places in bars, on match nights.",
     ailleurs: (quand, bar) => `You also have a place ${quand}, ${bar}.`,
     perdue: "Already kept your place?",
     retrouver: "It stayed where you kept it: open this link the same way again. Otherwise, your first name and your number are enough at the counter.",
-    ecrire: ["Lost for good, or want it erased? Write to ", " with your number, the bar, the night and your first name."],
+    ecrire: ["Lost for good, or want it erased? Write to ", " with your number, the bar, the night and your first name. Without the number, your first name is erased by itself 30 days after the match."],
   },
   formulaire: {
     prenom: "Your first name",
@@ -437,6 +437,10 @@ const REFUS = {
   },
   verifier: {
     INCONNUE: () => deux("Ça n’a pas marché. Le même code marche encore : réessaie.", "That didn’t work. The same code still works: try again.", "reessayer"),
+    // Rien n’a bougé, et le même code reste bon : c’est à lui de rendre l’une des deux.
+    DEJA_UNE_PLACE_CE_SOIR: ({ place, langueDuBar }) => deux(
+      `Avec cette adresse, tu as déjà une place à cette heure-là${place?.bar?.name ? `, ${langueDuBar("fr", place.bar.name)}` : ""}. Rends l’une des deux, puis réessaie.`,
+      `With this address, you already have a place at that hour${place?.bar?.name ? `, ${langueDuBar("en", place.bar.name)}` : ""}. Give one of the two back, then try again.`, "reessayer"),
   },
 };
 

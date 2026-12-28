@@ -399,7 +399,7 @@ test.describe('la soirée avance', () => {
     await expect(titre(page)).toHaveText('On t’a gardé une place');
   });
 
-  test('« Tout effacer » : la question, puis plus rien dans ce navigateur, et la page le dit', async ({ page }) => {
+  test('« Effacer mes données » : la question, puis plus rien dans ce navigateur, et la page le dit', async ({ page }) => {
     const s = await ouvrir(page, CHEZ_UN_AMI(), aParis('17:30'));
     await page.locator('#invite-effacer').click();
     await expect(page.locator('.invite__question')).toContainText('plus rien ne mène à toi');

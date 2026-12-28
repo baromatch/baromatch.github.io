@@ -1,5 +1,5 @@
 // Ouvrir sa place sans réseau (invite-hors-ligne.js) : devant la porte d’un bar, dans une cave, quelqu’un rouvre le lien. La page doit
-// s’ouvrir d’un coup, avec son QR. Ce gardien ne vit que sous /t/, n’arrive qu’une fois une place gardée, part avec « Tout effacer », et
+// s’ouvrir d’un coup, avec son QR. Ce gardien ne vit que sous /t/, n’arrive qu’une fois une place gardée, part avec « Effacer », et
 // ne garde jamais une donnée de la soirée : seulement des fichiers du site.
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
@@ -82,7 +82,7 @@ test('la copie ne contient que des fichiers du site : ni la clé, ni le code, ni
   for (const secret of [CLE_DES_ESSAIS, '495260', 'api-production-8ce4.up.railway.app/api/guests']) expect(copie.tout.filter(([, texte]) => texte.includes(secret))).toEqual([]);
 });
 
-test('« Tout effacer » enlève aussi le gardien et sa copie', async ({ page }) => {
+test('« Effacer mes données » enlève aussi le gardien et sa copie', async ({ page }) => {
   await placeGardee(page);
   await page.locator('#invite-effacer').click();
   await page.locator('#invite-oui').click();

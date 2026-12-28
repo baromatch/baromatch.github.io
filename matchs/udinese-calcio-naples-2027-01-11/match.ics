@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1u7008sqxcbvv65yeac@baromatch.fr
+DTSTAMP:20261228T200714Z
+SEQUENCE:0
+DTSTART:20270111T194500Z
+DTEND:20270111T214500Z
+SUMMARY:Udinese – Naples
+DESCRIPTION:Serie A · Udinese Calcio – SSC Napoli\nCoup d’envoi lundi 
+ 11 janvier à 20:45\, heure de Paris.\nLa page du match : https://baromat
+ ch.fr/matchs/udinese-calcio-naples-2027-01-11/
+URL:https://baromatch.fr/matchs/udinese-calcio-naples-2027-01-11/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

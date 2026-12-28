@@ -1,5 +1,5 @@
 {
-  "_lisezMoi": "Les noms courts des clubs, tels qu’on les dit en France. Chaque bloc : la clé sert dans l’adresse d’un match (psg-ol-2026-10-25), « court » est le nom affiché, « nom » (facultatif) remplace le nom complet donné par l’appli, « slugs » liste les noms de ce club dans l’appli (deux noms pour un même club, comme Havre AC et Le Havre AC, en font un seul). Un club absent d’ici garde son nom complet, sans FC, AC, SC… « de » (facultatif) est la forme qui suit « les matchs » quand la règle du français ne suffit pas (« du Barça », « de l’Inter ») : sans elle, la page du club écrit « de Lens », « d’Arsenal », « du Havre ».",
+  "_lisezMoi": "Les noms courts des clubs, tels qu’on les dit en France. Chaque bloc : la clé sert dans l’adresse d’un match (psg-ol-2026-10-25), « court » est le nom affiché, « nom » (facultatif) remplace le nom complet donné par l’appli, « slugs » liste les noms de ce club dans l’appli (deux noms pour un même club, comme Havre AC et Le Havre AC, en font un seul). « sansInsigne » : un club que la Coupe de France amène, et que l’appli ne dessine pas encore : il a le disque neutre. Un club absent d’ici garde son nom complet, sans FC, AC, SC… « de » (facultatif) est la forme qui suit « les matchs » quand la règle du français ne suffit pas (« du Barça », « de l’Inter ») : sans elle, la page du club écrit « de Lens », « d’Arsenal », « du Havre ».",
   "psg": { "court": "PSG", "slugs": ["paris-saint-germain"] },
   "om": { "court": "OM", "slugs": ["olympique-de-marseille"] },
   "ol": { "court": "OL", "slugs": ["olympique-lyonnais"] },
@@ -111,8 +111,8 @@
   "fenerbahce": { "court": "Fenerbahçe", "slugs": ["fenerbahce-sk"] },
   "celtic": { "court": "Celtic", "de": "du Celtic", "slugs": ["celtic-fc"] },
   "anderlecht": { "court": "Anderlecht", "slugs": ["rsc-anderlecht"] },
-  "marseille-endoume": { "court": "Endoume", "slugs": ["us-marseille-endoume"] },
+  "marseille-endoume": { "court": "Endoume", "slugs": ["us-marseille-endoume"], "sansInsigne": true },
   "aviron-bayonnais": { "court": "Bayonne", "slugs": ["aviron-bayonnais-fc"] },
-  "chambly-oise": { "court": "Chambly", "slugs": ["fc-chambly-oise"] },
-  "racing-besancon": { "court": "Besançon", "slugs": ["racing-besancon"] }
+  "chambly-oise": { "court": "Chambly", "slugs": ["fc-chambly-oise"], "sansInsigne": true },
+  "racing-besancon": { "court": "Besançon", "slugs": ["racing-besancon"], "sansInsigne": true }
 }

@@ -484,10 +484,11 @@ test.describe('les insignes, posés comme l’appli les pose', () => {
   test('chaque club que le site connaît, et chaque club des matchs enregistrés, a son insigne dans l’appli', () => {
     const contenu = chargerLeContenu(racine);
     const index = indexerLesClubs(contenu.clubs);
-    // clubs.json : le premier nom de chaque club est celui de son insigne (insigne.mjs le prend).
-    const sansFiche = Object.entries(contenu.clubs).filter(([cle]) => !cle.startsWith('_'))
-      .filter(([, club]) => !insignes.badgeSpecFor(club.slugs[0]) && !bandesDe(club.slugs[0])).map(([cle]) => cle);
-    expect(sansFiche).toEqual([]);
+    // clubs.json : le premier nom de chaque club est celui de son insigne (insigne.mjs le prend). Un club que la Coupe de France amène n’en a
+    // peut-être pas : il le dit (« sansInsigne »), et le jour où l’appli le dessine, ce test demande d’enlever le mot.
+    const clubs = Object.entries(contenu.clubs).filter(([cle]) => !cle.startsWith('_'));
+    const sansFiche = clubs.filter(([, club]) => !insignes.badgeSpecFor(club.slugs[0]) && !bandesDe(club.slugs[0])).map(([cle]) => cle);
+    expect(sansFiche).toEqual(clubs.filter(([, club]) => club.sansInsigne).map(([cle]) => cle));
     // Les matchs enregistrés (tests/donnees/capture) : aucun insigne neutre ; un club ajouté à l’appli plus tard, mais pas
     // encore à sa table, en aurait un, et ce test le dirait.
     const matchs = JSON.parse(readFileSync(path.join(racine, 'tests', 'donnees', 'capture', 'matches.json'), 'utf8'));

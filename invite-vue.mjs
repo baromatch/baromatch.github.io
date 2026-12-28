@@ -512,6 +512,11 @@ export function creerLaVue({ racine, faire }) {
       noeud.dataset.heure = lumiereDe(modele.ecran, modele.maintenant);
       if (modele.ecran.nom !== "invitation" && modele.ecran.nom !== "complet") { regler(noeud, { "--part": 0 }); noeud.classList.remove("est-ecrit"); }
       const { titre: texte, sur: dessus = "" } = ECRANS[modele.ecran.nom]();
+      // Le code pend sous le rond : la table lui fait sa place (une classe, pour que même un vieux navigateur la fasse).
+      const code = table.querySelector(".languette");
+      table.classList.toggle("a-code", Boolean(code));
+      table.classList.toggle("a-grand-code", Boolean(code?.classList.contains("languette--grande")));
+      table.classList.toggle("a-grand-qr", Boolean(table.querySelector(".en-grand")));
       const change = titre.textContent !== texte;
       if (change) titre.textContent = texte;
       if (sur.textContent !== dessus) sur.textContent = dessus;

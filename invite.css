@@ -28,7 +28,7 @@
 /* ---------- Ce qui se lit ---------- */
 .invite__page { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); max-width: 27.5rem; margin: 0 auto; padding: 0 20px 36px; }
 .invite__sur { margin: 0 0 3px; color: rgba(247, 247, 249, 0.88); font-size: 0.9375rem; font-weight: 650; }
-.invite h1.invite__titre { margin: 0; max-width: none; color: var(--blanc-nuit); font-size: clamp(1.625rem, 8cqi, 2.25rem); font-weight: 800; font-stretch: 100%; font-variation-settings: "opsz" 30; line-height: 1.05; letter-spacing: -0.032em; text-wrap: balance; }
+.invite h1.invite__titre { margin: 0; max-width: none; color: var(--blanc-nuit); font-size: 1.875rem; font-size: clamp(1.625rem, 8cqi, 2.25rem); font-weight: 800; font-stretch: 100%; font-variation-settings: "opsz" 30; line-height: 1.05; letter-spacing: -0.032em; text-wrap: balance; }
 .invite__titre:focus { outline: none; }
 .invite__faits { display: grid; gap: 1px; margin: 8px 0 0; padding: 0; list-style: none; font-size: 1.0625rem; font-weight: 600; line-height: 1.34; }
 .invite__faits li { margin: 0; padding: 0; }
@@ -43,7 +43,9 @@
 .invite__faits a { display: inline-block; padding: 12px 0; margin: -10px 0 -9px; }
 
 /* ---------- Le rond ---------- */
-.invite__table { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; margin-top: 18px; --d: min(100cqi - 44px, 352px); }
+.invite__table { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; margin-top: 18px; --d: min(100vw - 44px, 352px); }
+/* Un navigateur d’avant 2023 n’a pas cette mesure-là : il garde celle de l’écran, et la page tient quand même. */
+@supports (width: 1cqi) { .invite__table { --d: min(100cqi - 44px, 352px); } }
 .invite__table > * { grid-area: 1 / 1; }
 .rond-i { --part: 0; --jour: 0; --lx: 50%; --ly: 73%; position: relative; isolation: isolate; width: var(--d); aspect-ratio: 1; border-radius: 50%; box-shadow: 10px 26px 44px 2px rgba(3, 3, 5, 0.55); }
 .rond__carton, .rond__dessin, .rond__nuit { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; pointer-events: none; }
@@ -88,7 +90,7 @@
 /* Touché, le QR prend toute la largeur : sous la pluie, à bout de bras. */
 .rond__qr { transition: transform 200ms ease-out; }
 .en-grand .rond__qr { transform: scale(2.12); }
-.invite__table:has(.en-grand) { z-index: 2; }
+.invite__table.a-grand-qr { z-index: 2; }
 .rond__tampon { position: absolute; top: 34%; left: 50%; display: grid; justify-items: center; padding: calc(var(--d) * 0.022) calc(var(--d) * 0.034) calc(var(--d) * 0.026); border: calc(var(--d) * 0.0135) solid #9c5300; border-radius: calc(var(--d) * 0.028); outline: calc(var(--d) * 0.0054) solid #9c5300; outline-offset: calc(var(--d) * -0.0275); color: #9c5300; white-space: nowrap; transform: translateX(-50%) rotate(-3deg); mix-blend-mode: multiply; }
 .rond__tampon::after { content: ""; position: absolute; inset: -4%; background: url(/img/carton/encre.webp) 0 0 / 190px; }
 .rond__tampon b { font-size: calc(var(--d) * 0.073); font-weight: 800; line-height: 1.04; letter-spacing: 0.17em; margin-right: -0.17em; }
@@ -127,17 +129,17 @@
 
 /* ---------- Ce qui pend au rond : son code ---------- */
 .invite__languettes { align-self: end; z-index: -1; width: 100%; display: grid; justify-items: center; }
-.invite__table:has(.languette) { padding-bottom: calc(var(--d) * 0.215); }
-.invite__table:has(.languette) .invite__languettes { margin-bottom: calc(var(--d) * -0.215); }
+.invite__table.a-code { padding-bottom: calc(var(--d) * 0.215); }
+.invite__table.a-code .invite__languettes { margin-bottom: calc(var(--d) * -0.215); }
 .languette { display: grid; justify-items: center; text-align: center; text-wrap: balance; width: calc(var(--d) * 0.6); margin: 0; padding: calc(var(--d) * 0.14) 10px calc(var(--d) * 0.028); border-radius: 0 0 9px 9px; background: linear-gradient(#cfc2a3, #e9dfc8 38%, #ece3cf); box-shadow: 0 2px 0 #b5a886, 4px 14px 22px rgba(3, 3, 5, 0.5); color: #14151f; rotate: -1.6deg; }
 .languette b { font-size: calc(var(--d) * 0.092); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.06; letter-spacing: 0.01em; white-space: nowrap; }
 .languette span { font-size: max(0.75rem, calc(var(--d) * 0.038)); font-weight: 600; line-height: 1.2; }
 .languette--grande { width: calc(var(--d) * 0.98); rotate: 0deg; padding-top: calc(var(--d) * 0.168); padding-bottom: calc(var(--d) * 0.035); }
 .languette--grande b { font-size: calc(var(--d) * 0.212); font-variation-settings: "opsz" 96; line-height: 1; letter-spacing: -0.01em; }
 .languette--grande span { font-size: max(0.875rem, calc(var(--d) * 0.045)); }
-.invite__table:has(.languette--grande) { margin-top: 12px; padding-bottom: calc(var(--d) * 0.368); }
-.invite__table:has(.languette--grande) .invite__languettes { margin-bottom: calc(var(--d) * -0.368); }
-.invite__table:has(.languette--grande) .rond-i--ami { display: none; }
+.invite__table.a-grand-code { margin-top: 12px; padding-bottom: calc(var(--d) * 0.368); }
+.invite__table.a-grand-code .invite__languettes { margin-bottom: calc(var(--d) * -0.368); }
+.invite__table.a-grand-code .rond-i--ami { display: none; }
 @media (prefers-reduced-motion: no-preference) { .languette { animation: glisser 420ms cubic-bezier(0.2, 0.8, 0.2, 1) 280ms both; } }
 @keyframes glisser { from { transform: translateY(-78%); } }
 
@@ -175,10 +177,11 @@
 .invite__minutes > * { flex: 1; padding-inline: 8px; white-space: nowrap; }
 .invite__combien { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0; padding: 0; border: 0; }
 .invite__combien legend { width: 100%; padding: 0 0 6px; font-weight: 700; text-align: center; }
-.invite__combien label { position: relative; display: grid; place-items: center; width: 54px; height: 54px; border: 2.2px dashed rgba(255, 255, 255, 0.72); border-radius: 50%; font-size: 1.25rem; font-weight: 800; cursor: pointer; }
-.invite__combien input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-.invite__combien label:has(:checked) { border: 3px solid var(--ambre); background: #ebe1cb; color: #14151f; }
-.invite__combien label:has(:focus-visible) { outline: 3px solid #fff; outline-offset: 3px; }
+.invite__combien label { position: relative; min-width: 54px; min-height: 54px; }
+.invite__combien span { display: grid; place-items: center; width: 54px; height: 54px; border: 2.2px dashed rgba(255, 255, 255, 0.72); border-radius: 50%; font-size: 1.25rem; font-weight: 800; }
+.invite__combien input { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.invite__combien :checked + span { border: 3px solid var(--ambre); background: #ebe1cb; color: #14151f; }
+.invite__combien :focus-visible + span { outline: 3px solid #fff; outline-offset: 3px; }
 .invite__adresse { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: rgba(12, 12, 17, 0.7); font-weight: 650; overflow-wrap: anywhere; -webkit-user-select: all; user-select: all; }
 .invite__pied { margin-top: 26px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.16); text-align: center; }
 .invite__pied p { margin: 0 0 2px; color: rgba(247, 247, 249, 0.86); font-size: 0.875rem; }
@@ -197,8 +200,8 @@
   .invite__reponse { grid-area: 2 / 1; width: 100%; margin: -8px 0 18px; }
   .invite__table > .rond-i { grid-area: 3 / 1; }
   /* Le code ne pend plus sous le carton : il a sa place à lui, en dessous, entier. */
-  .invite__table:has(.languette) .invite__languettes { grid-area: 4 / 1; z-index: 1; margin: 14px 0 0; }
-  .invite__table:has(.languette) { padding-bottom: 0; }
+  .invite__table.a-code .invite__languettes { grid-area: 4 / 1; z-index: 1; margin: 14px 0 0; }
+  .invite__table.a-code { padding-bottom: 0; }
   .invite__form { position: static; display: grid; justify-items: start; gap: 6px; }
   .invite__form > * { position: static !important; transform: none !important; }
   .invite__label { color: #fff; font-size: 1rem; text-align: left; }
@@ -215,7 +218,7 @@
 @media (min-width: 60rem) {
   .invite__page { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 56px; max-width: 62rem; padding-top: 28px; }
   .invite__tete { align-self: end; padding-bottom: 8px; }
-  .invite__table { grid-area: 1 / 2 / 5 / 2; align-self: center; margin: 0; --d: min(40cqi, 420px); }
+  .invite__table { grid-area: 1 / 2 / 5 / 2; align-self: center; margin: 0; --d: min(40vw, 420px); }
   .invite__sous, .invite__redit, .invite__pied { grid-column: 1; }
   .invite__sous { justify-items: start; text-align: left; align-self: start; }
   .invite__faits--bas, .invite__message, .invite__deux, .invite__question, .invite__question form { justify-items: start; }

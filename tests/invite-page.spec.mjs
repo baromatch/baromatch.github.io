@@ -776,6 +776,25 @@ for (const [nom, [sienne, quand]] of Object.entries(ECRANS)) {
   }
 }
 
+test('un navigateur d’avant 2023, sans les règles récentes de la feuille : le rond, le geste et le code tiennent quand même', async ({ page }) => {
+  await page.route('**/invite.css', async (route) => {
+    const reponse = await route.fetch();
+    const feuille = (await reponse.text()).replace(/@supports \(width: 1cqi\)[^\n]*\n/, '').replace(/@container [\s\S]*?\n\}\n/, '').replace(/ font-size: clamp\([^;]*cqi[^;]*;/, '').replace('container-type: inline-size; ', '');
+    expect(feuille).not.toMatch(/cqi|:has\(|@container/);
+    await route.fulfill({ response: reponse, body: feuille });
+  });
+  await jouerLeServeur(page, { maintenant: () => aParis('20:10') });
+  await aLHeure(page, aParis('20:10'));
+  await page.goto(LIEN);
+  expect((await page.locator('.rond-i:not(.rond-i--ami)').boundingBox()).width).toBeGreaterThan(300);
+  await ecrire(page);
+  await tenirLeDoigt(page, 1700);
+  await page.locator('#invite-code').click();
+  // La languette glisse de sous le rond, puis s’arrête : ses chiffres sont alors entiers.
+  const sousLeRond = async () => { const [rond, chiffres] = await Promise.all(['.rond-i:not(.rond-i--ami)', '.languette--grande b'].map((quoi) => page.locator(quoi).boundingBox())); return Math.round(chiffres.y - rond.y - rond.height); };
+  await expect.poll(sousLeRond, { message: 'le rond couvre les six chiffres' }).toBeGreaterThanOrEqual(-2);
+});
+
 test('rien ne saute : l’invitation arrive après la page, puis la place, sans que ce qu’on voit ne bouge', async ({ page }) => {
   await page.addInitScript(() => { window.sauts = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.sauts += e.value; }).observe({ type: 'layout-shift', buffered: true }); });
   await jouerLeServeur(page);

@@ -55,6 +55,8 @@ test('aucune phrase cassée, aucun mot interdit : ni code du serveur, ni « invi
       expect(phrase, ou).not.toMatch(/undefined|null|NaN|Invalid|\[object|[A-Z]{3,}_[A-Z]|  /);
       expect(phrase, ou).not.toMatch(/!|%|…{2}|\bserveur\b|\bserver\b|\bAPI\b|invitée?s?\b|\bguests?\b|tablée|réserv|Soir de Match/i);
       expect(phrase, ou).not.toMatch(/\b(?:verre|boire|bière|pinte|tournée|happy hour|drinks?|beer|pint)\b/i);
+      // Baromatch ne garde qu’une partie des places d’un bar : quand elles sont prises, ce n’est pas le bar qui est plein.
+      expect(phrase, ou).not.toMatch(/\bbar est (?:complet|plein)|\bbar is full/i);
       // Une ponctuation double porte son espace insécable en français ; jamais l’espace fine, que la police n’a pas.
       expect(phrase, ou).not.toMatch(/\u202f/);
       if (langue === 'fr') expect(phrase, ou).not.toMatch(/[^\u00a0][?;»]| :|«[^\u00a0]/);

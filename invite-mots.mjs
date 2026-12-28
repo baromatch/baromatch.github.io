@@ -485,7 +485,9 @@ const COMMUNS = {
   MATCH_NIGHT_NOT_OPEN: (corps) => (heure(corps, "keptUntil")
     ? deux(`Depuis ${heure(corps, "keptUntil")}, le bar ne garde plus de place. ${DIRECT[0]}`, `Since ${heure(corps, "keptUntil")}, the bar keeps no more places. ${DIRECT[1]}`, "carte")
     : deux("Cette soirée n’est plus ouverte ici.", "This night is no longer open here.", "cesoir")),
-  MATCH_NIGHT_FULL: () => deux("Le bar est complet ce soir.", "The bar is full tonight.", "cesoir"),
+  // Le bar garde aussi des places hors de l’appli : ce n’est pas lui qui est plein.
+  MATCH_NIGHT_FULL: () => deux("Complet sur l’appli pour ce soir. Le bar a peut-être encore de la place : demande à la porte.",
+    "No place left on the app for tonight. The bar may still have room: ask at the door.", "cesoir"),
   PLATFORM_QUOTA_EXHAUSTED: () => deux("Il ne reste plus assez de places pour vous tous.", "Not enough places left for all of you."),
   MATCH_NIGHT_STARTED: () => deux(`Le match a commencé. ${DIRECT[0]}`, `The match has started. ${DIRECT[1]}`, "carte"),
   ANNULATION_DEJA_ARRIVE: () => deux("Tu es déjà au bar : ta place reste la tienne.", "You’re already in: your place stays yours."),

@@ -24,6 +24,7 @@ import { construire } from '../generateur/construire.mjs';
 import { estPermis } from '../generateur/etat.mjs';
 import { AFFICHES_AU_PLUS, AFFICHES_D_UN_GRAND_SOIR, ARRONDISSEMENTS_POUR_LE_PLAN, ET_APRES } from '../generateur/ce-soir.mjs';
 import { programmeIndexable } from '../generateur/pages.mjs';
+import { jourDeParis } from '../generateur/heure.mjs';
 import { finDuMatch } from '../generateur/scene.mjs';
 import { controlerLaPage, texteVisible } from '../generateur/controle.mjs';
 import { insecables } from '../generateur/gabarits.mjs';
@@ -619,6 +620,31 @@ test('un match de ce soir reporté ou annulé : listé avec son statut, sans ses
   expect(phraseDe(p)).toBe('2 bars à Paris, 1 bar à Lyon et 1 bar à Rennes annoncent déjà un prochain match.');
 });
 
+test('« Rien ce soir en … » : chaque championnat nommé joue plus tard dans la liste, aucun ce soir-là ; celui dont elle n’a plus la suite n’y est pas', async () => {
+  const source = `scenario:${path.join(racine, 'tests', 'donnees', 'semaine-reelle.json')}`;
+  const NOMS = { Liga: 'LaLiga' };
+  let sansLiga = 0;
+  // Trois soirs sans match dans les vraies listes, dont un après le dernier match de Liga qu’elles ont.
+  const { donnees: { matchs } } = await construireEnMemoire({ source, maintenant: Date.parse('2026-12-28T19:15:00Z'), racine, contenu: chargerLeContenu(racine) });
+  const jouent = new Set(matchs.map((m) => jourDeParis(m.debut)));
+  const vides = Array.from({ length: 34 }, (_, i) => new Date(Date.parse('2026-12-28T12:00:00Z') + i * 86_400_000).toISOString().slice(0, 10)).filter((jour) => !jouent.has(jour) && matchs.some((m) => jourDeParis(m.debut) > jour));
+  expect(vides.length).toBeGreaterThanOrEqual(3);
+  for (const jour of [vides[0], vides[1], vides.at(-1)]) {
+    const maintenant = Date.parse(`${jour}T19:15:00Z`);
+    const site = await construireEnMemoire({ source, maintenant, racine, contenu: chargerLeContenu(racine) });
+    const p = site.pages.find((x) => x.type === 'ce-soir');
+    const nommes = phraseDe(p).match(/^Rien ce soir en (.+)\. D’autres championnats jouent peut-être\.$/)?.[1].split(/, | et /);
+    expect(nommes?.length, jour).toBeGreaterThanOrEqual(2);
+    for (const nom of nommes) expect(site.donnees.matchs.some((m) => m.competition === (NOMS[nom] ?? nom) && m.debut > maintenant), `${nom}, ${jour}`).toBe(true);
+    const suite = site.donnees.matchs.some((m) => m.competition === 'LaLiga' && m.debut > maintenant);
+    expect(nommes.includes('Liga'), jour).toBe(suite);
+    if (!suite) sansLiga += 1;
+    // Vraie ce soir-là seulement : hors de l’extrait d’un moteur.
+    expect(p.contenu).toMatch(/<p class="scene__phrase"><span data-nosnippet>Rien ce soir en /);
+  }
+  expect(sansLiga).toBeGreaterThanOrEqual(1);
+});
+
 test('un jour sans aucun match : une page utile (les prochains matchs, les villes, la liste d’attente), qui reste dans l’index', async () => {
   const p = await ceSoir({ source: `capture:${CAPTURE}`, maintenant: ENREGISTREMENT });
   sansErreur(p);
@@ -644,8 +670,8 @@ test('un jour sans aucun match : une page utile (les prochains matchs, les ville
   expect(p.contenu.match(/<form\b/g)).toHaveLength(1);
   // Aucun vrai bar : ni la description ni la scène ne parlent des bars qui diffusent les prochains matchs.
   expect(p.description).toBe(contenu.textes.ceSoir.description);
-  // La phrase de la scène dit le manque une fois ; celle des soirs de matchs n’y est pas.
-  expect(phraseDe(p)).toBe('Aucun bar de Paris n’annonce encore ses matchs sur Baromatch.');
+  // « Rien au programme » se lisait « pas de football ce soir » : la scène nomme ce qu’elle suit et qui ne joue pas, et ne dit rien des autres.
+  expect(phraseDe(p)).toBe('Rien ce soir en Ligue 1, Premier League, Liga, Serie A, Bundesliga et Ligue des champions. D’autres championnats jouent peut-être.');
   expect(p.contenu).not.toContain('ont commencé');
   // « Rien au programme ce soir » d’abord, puis « Pas encore de bar sur Baromatch », et l’appel des fans.
   expect(sectionDe(p, 'titre-premiers')).toContain('<form class="attente" id="attente"');

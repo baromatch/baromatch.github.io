@@ -33,8 +33,9 @@ import { appel, appelSurPlace, carteDuBar, commentCaMarche, enAttenteDesBars, fi
 import { grouperParLieu, programmeIndexable, titre } from './pages.mjs';
 import { afficheDeLaPage } from './partage.mjs';
 import { planDeCarton } from './plan-de-carton.mjs';
-import { etatDuMatch, feuille, finDuMatch, lieux, lumiere, motsDeLaScene, pageDeLaFeuille, rangDuMatch, resteSurCarton, SANS_EXTRAIT, scene, titreEnLignes } from './scene.mjs';
+import { CHAMPIONNATS, etatDuMatch, feuille, finDuMatch, lieux, lumiere, motsDeLaScene, pageDeLaFeuille, rangDuMatch, resteSurCarton, SANS_EXTRAIT, scene, titreEnLignes } from './scene.mjs';
 import { dansLOrdre, depuisSonDebut, enChapitre, enLarge, enPli, FEUILLE_DES_PILES, lesVilles, lignesDuJour, parJour, piles, PLANCHE_DES_TOURS, versWhatsApp } from './semaine.mjs';
+import { TEXTES_SUIVRE } from './suivre.mjs';
 import { tableauPossible } from './tableau.mjs';
 
 // La vie d’une page « Ce soir » : l’écart le plus long entre deux passages qui refont les pages (celui des 3 heures,
@@ -245,6 +246,10 @@ ${affiches.map(affiche).join('\n')}
   // Où en est la soirée, quand tout a commencé, puis quand tout est joué, même sur une page qu’aucun passage n’a refaite.
   const [ditCommences, ditJoues] = joues.length > 1 ? [moment.commences, moment.joues] : [moment.commence, moment.joue];
   const etatDuSoir = !entame ? '' : `<span${SANS_EXTRAIT}${fini ? '' : jusquA(Math.max(...joues.map(finDuMatch)), ditJoues)}>${e(fini ? ditJoues : ditCommences)}</span> `;
+  // Un soir sans match de la liste, « rien au programme » se lisait « pas de football ce soir » : la page nomme ce qu’elle suit et qui ne joue pas
+  // (un championnat dont elle n’a plus la suite n’y est pas), et dit que d’autres jouent peut-être. Vrai ce soir seulement : hors de l’extrait.
+  const suivies = [...CHAMPIONNATS, 'Ligue des champions'].filter((nom) => nom in TEXTES_SUIVRE.competitions && donnees.matchs.some((m) => m.competition === nom && m.debut > maintenant)).map((nom) => TEXTES_SUIVRE.competitions[nom].dit ?? nom);
+  const rienEn = ceSoir.length || !sansAucunBar || suivies.length < 2 ? '' : `<span${SANS_EXTRAIT}>${e(remplir(s.rienEn, { competitions: enumerer(suivies) }))}</span> `;
   // Alors, sous le jour, la suite : le prochain coup d’envoi de la semaine, sa petite affiche et sa page. Rien s’il n’y en a pas.
   const suivant = entame ? prochains.find((m) => m.heureConfirmee && m.debut - maintenant < SEMAINE_MS) ?? null : null;
   const lienDuSuivant = suivant ? `
@@ -272,11 +277,11 @@ ${affiches.map(affiche).join('\n')}
 ${laTable}
 ${motsDeLaScene({
     avant: `<p class="scene__quand">${quandDuSoir()}</p>${lienDuSuivant}`,
-    phrase: phraseDesBars(),
+    phrase: rienEn ? s.ailleurs : phraseDesBars(),
     ...(avecBars.length ? { bouton: nombreDeBars > 1 ? s.voirLesBars : s.voirLeBar, cible: '#titre-bars' } : { bouton: marque.appli?.ouverte ? '' : textes.match.prevenir }),
     apres: `${versWhatsApp({ titre: question || titreDuSoir, chemin })}
 <p class="regarder-note">${e(etatDeLAppli(marque, textes))}</p>`,
-  }).replace('<p class="scene__phrase">', (debut) => `${debut}${etatDuSoir}`)}`,
+  }).replace('<p class="scene__phrase">', (debut) => `${debut}${etatDuSoir}${rienEn}`)}`,
   });
 
   // ---------- La feuille : les matchs de ce soir, et leurs bars ----------

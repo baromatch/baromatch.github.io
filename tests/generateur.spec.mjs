@@ -837,8 +837,8 @@ test.describe('les pages', () => {
       if (p.type === 'match') expect(premierEcran, p.chemin).toContain(`${t.titreMatch}.`);
       else if (p.type === 'ce-soir') expect(premierEcran, p.chemin).toContain(contenu.textes.ceSoir.scene.aucunBar);
       else if (p.type === 'semaine') expect(premierEcran, p.chemin).not.toMatch(/diffus|annonc|où les voir/);
-      // Une compétition mène à l’aide de sa page (competition.mjs, ouLesRegarder), au lieu de redire qu’il n’y a pas de bar.
-      else if (p.type === 'competition' && !premierEcran.includes(RIEN_AU_PROGRAMME)) expect(sceneDe(p), p.chemin).toMatch(/<p class="scene__fait"><a href="#titre-ou">Comment trouver un bar pour (?:ces matchs|ce match)<\/a><\/p>/);
+      // Un club et une compétition mènent à l’aide de leur page (au-comptoir.mjs), au lieu de redire qu’il n’y a pas de bar.
+      else if (['club', 'competition'].includes(p.type) && !premierEcran.includes(RIEN_AU_PROGRAMME)) expect(sceneDe(p), p.chemin).toMatch(/<p class="scene__fait"><a href="#titre-ou">Comment trouver un bar pour (?:ces matchs|ce match)<\/a><\/p>/);
       else expect(premierEcran, p.chemin).toContain(premierEcran.includes(RIEN_AU_PROGRAMME) ? RIEN_AU_PROGRAMME : `${t.titreMatch}.`);
       const main = p.contenu.split('<main')[1].split('</main>')[0];
       expect([...main.matchAll(/<a class="scene__bouton" href="([^"]+)">([^<]+)<\/a>/g)].map((m) => [m[1], m[2]]), p.chemin).toEqual([['#attente', 'Me prévenir']]);

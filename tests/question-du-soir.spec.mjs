@@ -158,8 +158,8 @@ const programmeDe = (site, chemin) => sceneDe(site, chemin).match(/<div class="p
 test.describe('sur les pages', () => {
   test('la question, la réponse et le match font une seule phrase, dite une fois', async () => {
     const [treve, soir, pendant] = [await lire('2026-12-23T18:00'), await lire('2027-01-03T18:00'), await lire('2027-01-03T21:30')];
-    expect(phraseDe(treve, '/matchs/club/psg/')).toBe('Le PSG joue ce soir ? Rien au programme. Le prochain : Lens – PSG Dimanche 3 janvier à 20:45 À l’extérieur, en Ligue 1');
-    expect(phraseDe(soir, '/matchs/club/psg/')).toBe('Le PSG joue ce soir ? Oui : Lens – PSG Dimanche 3 janvier à 20:45 À l’extérieur, en Ligue 1');
+    expect(phraseDe(treve, '/matchs/club/psg/')).toBe('Le PSG joue ce soir ? Rien au programme. Le prochain : Lens – PSG Dimanche 3 janvier à 20:45 Heure de Paris, à l’extérieur, en Ligue 1');
+    expect(phraseDe(soir, '/matchs/club/psg/')).toBe('Le PSG joue ce soir ? Oui : Lens – PSG Dimanche 3 janvier à 20:45 Heure de Paris, à l’extérieur, en Ligue 1');
     expect(phraseDe(pendant, '/matchs/club/psg/')).toMatch(/^Le PSG joue ce soir \? Oui : Lens – PSG, depuis 20:45\. Le prochain : (?!Lens – PSG).+ janvier à \d\d:\d\d /);
     // Une compétition : la journée qui vient (un championnat à l’arrêt le dit d’abord), puis la question. Un soir de match, la question passe devant, et la journée d’après la suit.
     const ligue1 = (site) => lu(programmeDe(site, '/matchs/competition/ligue-1/'));
@@ -241,7 +241,7 @@ test.describe('au premier écran', () => {
     // Les lignes de la question, telles qu’elles se voient (« Le prochain : », dit sans se dessiner, n’en est pas une) ; d’une compétition,
     // celles de tout son programme (la question, les dates, un match par ligne).
     const lignes = [];
-    const programme = document.querySelector('.programme');
+    const programme = document.querySelector('.scene--en-mots .programme');
     const mots = document.createTreeWalker(programme ?? document.querySelector('.prochain__question'), NodeFilter.SHOW_TEXT);
     while (mots.nextNode()) {
       if (mots.currentNode.parentElement.closest('.visuellement-cache')) continue;

@@ -12,7 +12,7 @@
 // titre et la description : un moteur les garde plusieurs jours, ils doivent rester vrais.
 import { capitale, echapper as e } from './texte.mjs';
 import { JOUR_MS } from './donnees.mjs';
-import { jourDeParis, joursEntre } from './heure.mjs';
+import { heureDuJour, jourDeParis, joursEntre } from './heure.mjs';
 import { debutDe } from './jsonld.mjs';
 import { grandeHeure, VOIX } from './langue.mjs';
 import { CHAMPIONNATS, finDuMatch } from './scene.mjs';
@@ -166,6 +166,24 @@ export const lHeurePleine = (matchs) => {
   return [...parHeure].map(([debut, siens]) => ({ debut, matchs: siens })).toSorted((a, b) => b.matchs.length - a.matchs.length || a.debut - b.debut)[0] ?? null;
 };
 
+// Avant 17 h, un match n’est pas « ce soir », et un bar du soir est souvent fermé.
+export const LE_SOIR = 17;
+// Un jour, dans une phrase : « samedi » s’il vient dans les six jours, « samedi 16 janvier » plus loin (le 8 janvier, « samedi » serait demain) ; le
+// jour même, « ce soir » ou « aujourd’hui ». Ces mots ne valent qu’aujourd’hui : ils restent hors de l’extrait d’un moteur.
+const MOTS_DU_JOUR = { ceSoir: 'ce soir', aujourdhui: 'aujourd’hui' };
+export const jourEnClair = (m, maintenant, { langue = 'fr', mots = MOTS_DU_JOUR } = {}) => {
+  const dIci = joursEntre(maintenant, m.debut);
+  if (dIci === 0) return heureDuJour(m.debut) < LE_SOIR ? mots.aujourdhui : mots.ceSoir;
+  const jour = VOIX[langue].jour(m.debut);
+  return dIci < 7 ? jour.split(' ')[0] : jour;
+};
+
+// Les plus attendus d’ici d’abord : deux clubs suivis, puis l’ordre de la liste (le PSG en tête). suivis : leurs clés, du plus suivi au moins suivi.
+export const lesPlusSuivis = (suivis) => {
+  const rangs = (m) => lesDeux(m).map((cle) => suivis.indexOf(cle)).filter((i) => i >= 0);
+  return (matchs) => matchs.toSorted((a, b) => rangs(b).length - rangs(a).length || Math.min(...rangs(a), suivis.length) - Math.min(...rangs(b), suivis.length) || a.debut - b.debut);
+};
+
 // Les jours d’une liste de matchs, dans l’ordre : [{ jour: « 2027-01-02 », matchs }].
 export const desJours = (matchs) => {
   const jours = [];
@@ -205,15 +223,16 @@ const HEURE_A_CONFIRMER = { fr: 'heure à confirmer :', en: 'time to be confirme
 // Le programme en mots, au premier écran : un tableau par groupe, une ligne par match (le jour, l’heure de Paris, les deux clubs). Chaque match a
 // la sienne, et son heure : « Arsenal – Ipswich et 3 autres » cachait Nottingham Forest à qui le cherche, et une heure plus pâle, sous la même, se
 // lisait « annulé » (deux visiteurs, 28 décembre 2026). groupes : [{ titre, matchs, suite }] ; titre : la phrase au-dessus de ses lignes, suite : la
-// dernière ligne, vers les matchs que l’écran n’a pas (du HTML) ; serre : beaucoup de lignes, plus serrées sur un petit écran. Un match reporté ou
-// annulé n’y est pas : la feuille le dit.
-export const horaires = (groupes, { langue = 'fr', entetes, serre = false }) => {
+// dernière ligne, vers les matchs que l’écran n’a pas (du HTML) ; serre : beaucoup de lignes, plus serrées sur un petit écran. precision(m) : ce qui
+// suit les deux clubs, en petit (la compétition, quand il y en a plusieurs) ; unJour : tous le même jour, déjà dit au-dessus : pas de marge. Un match
+// reporté ou annulé n’y est pas : la feuille le dit.
+export const horaires = (groupes, { langue = 'fr', entetes, serre = false, precision = () => '', unJour: leMemeJour = false }) => {
   const voix = VOIX[langue];
   const tete = `<thead class="visuellement-cache"><tr>${entetes.map((mot) => `<th scope="col">${e(mot)}</th>`).join('')}</tr></thead>`;
   const ligne = (m, i, combien) => {
     const [grand, petit = ''] = m.heureConfirmee ? grandeHeure(voix.heure(m.debut)) : [A_CONFIRMER[langue]];
-    const jour = i ? '' : `<th scope="rowgroup" rowspan="${combien}"><span class="visuellement-cache">${e(capitale(voix.jour(m.debut)))}</span><span aria-hidden="true">${enHaut(jourDansLaMarge(m.debut, langue))}</span></th>`;
-    return `<tr>${jour}<td><time datetime="${debutDe(m)}">${e(grand)}${petit ? ` <small>${petit}</small>` : ''}</time></td><td>${e(`${m.domicile.court}${voix.entre}${m.exterieur.court}`)}</td></tr>`;
+    const jour = i || leMemeJour ? '' : `<th scope="rowgroup" rowspan="${combien}"><span class="visuellement-cache">${e(capitale(voix.jour(m.debut)))}</span><span aria-hidden="true">${enHaut(jourDansLaMarge(m.debut, langue))}</span></th>`;
+    return `<tr>${jour}<td><time datetime="${debutDe(m)}">${e(grand)}${petit ? ` <small>${petit}</small>` : ''}</time></td><td>${e(`${m.domicile.court}${voix.entre}${m.exterieur.court}`)}${precision(m) ? ` <small>${e(precision(m))}</small>` : ''}</td></tr>`;
   };
   const unJour = ({ matchs }, suite) => {
     const combien = matchs.length + (suite ? 1 : 0);

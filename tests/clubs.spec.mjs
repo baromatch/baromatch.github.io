@@ -141,10 +141,10 @@ test('aujourd’hui, sans aucun bar publié : les huit clubs de la liste dans l�
     const suivi = SUIVIS.includes(p.cle);
     expect(p.indexable, p.chemin).toBe(suivi);
     expect(robotsDe(p), p.chemin).toBe(suivi ? 'max-image-preview:large' : 'noindex');
-    // Un club avec un match à venir : « Prochain match du PSG : date, heure et calendrier », ce qu’on cherche et ce que la page
+    // Un club avec un match à venir : « Prochain match du PSG : horaire, date et calendrier », ce qu’on cherche et ce que la page
     // donne ; sans match : « quand les regarder ». Jamais « où » sans un vrai bar.
     const aVenir = h1De(p).startsWith('Le prochain match ');
-    expect(p.titre, p.chemin).toMatch(aVenir ? /^Prochain match (?:du |de l’|de la |des |de |d’)\S.*(?: : date, heure et calendrier| — Baromatch)$/ : /: quand (?:les regarder|regarder ses matchs) — Baromatch$/);
+    expect(p.titre, p.chemin).toMatch(aVenir ? /^Prochain match (?:du |de l’|de la |des |de |d’)\S.*(?: : horaire, date et calendrier| : date et horaire| — Baromatch)$/ : /: quand (?:les regarder|regarder ses matchs) — Baromatch$/);
     if (suivi) expect(aVenir, p.chemin).toBe(true);
     expect(p.contenu, p.chemin).toContain('Pas encore de bar sur Baromatch');
     // « Me prévenir » et « Tu tiens un bar ? » : la liste d’attente, sur la page même (22 décembre 2026), et le formulaire des bars.
@@ -154,7 +154,7 @@ test('aujourd’hui, sans aucun bar publié : les huit clubs de la liste dans l�
     expect(p.contenu, p.chemin).toContain('href="/pour-les-bars.html#proposer"');
   }
   const arsenal = pageDe(capture, '/matchs/club/arsenal/');
-  expect(arsenal.titre).toBe('Prochain match d’Arsenal : date, heure et calendrier');
+  expect(arsenal.titre).toBe('Prochain match d’Arsenal : horaire, date et calendrier');
   // En grand sur la page, pour chaque club qui a un match à venir : « Le prochain match du … ».
   expect(h1De(arsenal)).toBe('Le prochain match d’Arsenal');
   expect(h1De(pageDe(capture, '/matchs/club/le-havre/'))).toBe('Le prochain match du Havre');
@@ -182,7 +182,7 @@ test('un club hors de la liste reste hors de l’index, même avec un vrai bar ;
   // Sans bar : hors de l’index, et « quand ».
   const angers = pageDe(scenario, '/matchs/club/angers/');
   expect(angers.indexable).toBe(false);
-  expect(angers.titre).toBe('Prochain match d’Angers : date, heure et calendrier');
+  expect(angers.titre).toBe('Prochain match d’Angers : horaire, date et calendrier');
 });
 
 test('chaque club de Ligue 1 a, sur sa page, l’abonnement à son propre agenda, et à aucun autre', () => {

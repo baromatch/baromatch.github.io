@@ -219,3 +219,7 @@
     .nappe--semaine .pile__carton { animation: poser linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
   }
 }
+/* « Rien en Ligue 1, … », puis « D’autres championnats… » sur sa rangée. */
+.rien { display: block; }
+/* Le plus petit téléphone : le bouton d’abord, entier sans défiler. */
+@media (max-width: 359.98px) { .scene__phrase:has(.rien) { order: 1; } }

@@ -837,8 +837,8 @@ test.describe('les pages', () => {
       if (p.type === 'match') expect(premierEcran, p.chemin).toContain(`${t.titreMatch}.`);
       else if (p.type === 'ce-soir') expect(premierEcran, p.chemin).toContain(contenu.textes.ceSoir.scene.aucunBar);
       else if (p.type === 'semaine') expect(premierEcran, p.chemin).not.toMatch(/diffus|annonc|où les voir/);
-      // Une compétition mène à l’aide de sa page (competition.mjs, ouLesRegarder), au lieu de redire qu’il n’y a pas de bar.
-      else if (p.type === 'competition' && !premierEcran.includes(RIEN_AU_PROGRAMME)) expect(sceneDe(p), p.chemin).toMatch(/<p class="scene__fait"><a href="#titre-ou">Comment trouver un bar pour (?:ces matchs|ce match)<\/a><\/p>/);
+      // Un club et une compétition mènent à l’aide de leur page (au-comptoir.mjs), au lieu de redire qu’il n’y a pas de bar.
+      else if (['club', 'competition'].includes(p.type) && !premierEcran.includes(RIEN_AU_PROGRAMME)) expect(sceneDe(p), p.chemin).toMatch(/<p class="scene__fait"><a href="#titre-ou">Comment trouver un bar pour (?:ces matchs|ce match)<\/a><\/p>/);
       else expect(premierEcran, p.chemin).toContain(premierEcran.includes(RIEN_AU_PROGRAMME) ? RIEN_AU_PROGRAMME : `${t.titreMatch}.`);
       const main = p.contenu.split('<main')[1].split('</main>')[0];
       expect([...main.matchAll(/<a class="scene__bouton" href="([^"]+)">([^<]+)<\/a>/g)].map((m) => [m[1], m[2]]), p.chemin).toEqual([['#attente', 'Me prévenir']]);
@@ -886,7 +886,7 @@ test.describe('les pages', () => {
     // Les pages des clubs et des compétitions, sans bar : le prochain match et son heure pour un club de la liste,
     // « quand les regarder » pour les autres ; les liens vers elles depuis les pages
     // des matchs, « Les matchs du PSG », sans « et où les voir » (et le test d’après, avec des bars).
-    expect(de('/matchs/club/psg/').titre).toBe('Prochain match du PSG : date, heure et calendrier');
+    expect(de('/matchs/club/psg/').titre).toBe('Prochain match du PSG : horaire, date et calendrier');
     expect(lilleLens.contenu).toContain('<a href="/matchs/club/lille/">Les matchs de Lille</a>');
     // Un soir sans match : le bloc du soir de la semaine ne mène pas à « Les matchs de ce soir ».
     const jeudi = await construireEnMemoire({ source: `capture:${CAPTURE}`, maintenant: ENREGISTREMENT, racine, contenu: chargerLeContenu(racine) });
@@ -974,7 +974,7 @@ test.describe('les pages', () => {
     // Sans bar : « quand » ; pour un match, le match et son jour.
     expect(pageDe('/matchs/lille-lens-2026-10-26/').titre).toBe('Lille – Lens, lundi 26 octobre — Baromatch');
     expect(h1De(pageDe('/matchs/lille-lens-2026-10-26/'))).toBe('Lille – Lens');
-    expect(pageDe('/matchs/club/lille/').titre).toBe('Prochain match de Lille : date, heure et calendrier');
+    expect(pageDe('/matchs/club/lille/').titre).toBe('Prochain match de Lille : horaire, date et calendrier');
     expect(pageDe('/matchs/competition/ligue-europa/').titre).toBe('Ligue Europa : quand regarder les matchs — Baromatch');
     // Les liens vers les pages des clubs et des compétitions suivent la même règle, page par page.
     expect(pageDe('/matchs/psg-ol-2026-10-25/').contenu).toContain('<a href="/matchs/club/psg/">Les matchs du PSG et où les voir</a>');

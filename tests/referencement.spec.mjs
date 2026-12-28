@@ -505,10 +505,10 @@ test.describe('les clubs et les compétitions, sur les vrais matchs du 21 décem
   test('la description d’un club donne son prochain match, jamais un match déjà commencé ; son nom entier est écrit dans la page', async () => {
     const description = async (maintenant) => (await lire(maintenant)).pages.find((p) => p.chemin === '/matchs/club/psg/');
     const avant = await description('2027-01-03T19:30:00Z');
-    expect(avant.description).toBe('Le prochain match du PSG : Lens – PSG, dimanche 3 janvier à 20:45. Puis ses 5 matchs suivants, à l’heure de Paris, et son agenda pour ton téléphone.');
+    expect(avant.description).toBe('Le prochain match du PSG : Lens – PSG, dimanche 3 janvier à 20:45, heure de Paris, puis Angers – PSG, samedi 16 janvier à 17:15, et 4 autres matchs.');
     // 21:30, à la mi-temps : le prochain est le suivant, et ceux qui restent sont comptés après lui.
     const pendant = await description('2027-01-03T20:30:00Z');
-    expect(pendant.description).toMatch(/^Le prochain match du PSG : (?!Lens – PSG).+, \p{L}+ \d{1,2}(?:er)? janvier à \d\d:\d\d\. Puis ses 4 matchs suivants/u);
+    expect(pendant.description).toMatch(/^Le prochain match du PSG : (?!Lens – PSG).+, \p{L}+ \d{1,2}(?:er)? janvier à \d\d:\d\d, heure de Paris, puis .+, et 3 autres matchs\.$/u);
     expect(texteVisible(`<body>${pendant.contenu.split('<main')[1].split('</main>')[0]}`)).toContain('Paris Saint-Germain');
   });
 });

@@ -620,7 +620,7 @@ test('un match de ce soir reporté ou annulé : listé avec son statut, sans ses
   expect(phraseDe(p)).toBe('2 bars à Paris, 1 bar à Lyon et 1 bar à Rennes annoncent déjà un prochain match.');
 });
 
-test('« Rien ce soir en … » : chaque championnat nommé joue plus tard dans la liste, aucun ce soir-là ; celui dont elle n’a plus la suite n’y est pas', async () => {
+test('« Rien en … » : chaque championnat nommé joue plus tard dans la liste, aucun ce soir-là ; celui dont elle n’a plus la suite n’y est pas', async () => {
   const source = `scenario:${path.join(racine, 'tests', 'donnees', 'semaine-reelle.json')}`;
   const NOMS = { Liga: 'LaLiga' };
   let sansLiga = 0;
@@ -633,14 +633,14 @@ test('« Rien ce soir en … » : chaque championnat nommé joue plus tard dans 
     const maintenant = Date.parse(`${jour}T19:15:00Z`);
     const site = await construireEnMemoire({ source, maintenant, racine, contenu: chargerLeContenu(racine) });
     const p = site.pages.find((x) => x.type === 'ce-soir');
-    const nommes = phraseDe(p).match(/^Rien ce soir en (.+)\. D’autres championnats jouent peut-être\.$/)?.[1].split(/, | et /);
+    const nommes = phraseDe(p).match(/^Rien en (.+)\. D’autres championnats jouent peut-être\.$/)?.[1].split(', ');
     expect(nommes?.length, jour).toBeGreaterThanOrEqual(2);
     for (const nom of nommes) expect(site.donnees.matchs.some((m) => m.competition === (NOMS[nom] ?? nom) && m.debut > maintenant), `${nom}, ${jour}`).toBe(true);
     const suite = site.donnees.matchs.some((m) => m.competition === 'LaLiga' && m.debut > maintenant);
     expect(nommes.includes('Liga'), jour).toBe(suite);
     if (!suite) sansLiga += 1;
     // Vraie ce soir-là seulement : hors de l’extrait d’un moteur.
-    expect(p.contenu).toMatch(/<p class="scene__phrase"><span data-nosnippet>Rien ce soir en /);
+    expect(p.contenu).toMatch(/<p class="scene__phrase"><span data-nosnippet><span class="rien">Rien en /);
   }
   expect(sansLiga).toBeGreaterThanOrEqual(1);
 });
@@ -671,7 +671,7 @@ test('un jour sans aucun match : une page utile (les prochains matchs, les ville
   // Aucun vrai bar : ni la description ni la scène ne parlent des bars qui diffusent les prochains matchs.
   expect(p.description).toBe(contenu.textes.ceSoir.description);
   // « Rien au programme » se lisait « pas de football ce soir » : la scène nomme ce qu’elle suit et qui ne joue pas, et ne dit rien des autres.
-  expect(phraseDe(p)).toBe('Rien ce soir en Ligue 1, Premier League, Liga, Serie A, Bundesliga et Ligue des champions. D’autres championnats jouent peut-être.');
+  expect(phraseDe(p)).toBe('Rien en Ligue 1, Premier League, Liga, Serie A, Bundesliga, Ligue des champions. D’autres championnats jouent peut-être.');
   expect(p.contenu).not.toContain('ont commencé');
   // « Rien au programme ce soir » d’abord, puis « Pas encore de bar sur Baromatch », et l’appel des fans.
   expect(sectionDe(p, 'titre-premiers')).toContain('<form class="attente" id="attente"');

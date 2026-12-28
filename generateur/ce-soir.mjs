@@ -249,7 +249,9 @@ ${affiches.map(affiche).join('\n')}
   // Un soir sans match de la liste, « rien au programme » se lisait « pas de football ce soir » : la page nomme ce qu’elle suit et qui ne joue pas
   // (un championnat dont elle n’a plus la suite n’y est pas), et dit que d’autres jouent peut-être. Vrai ce soir seulement : hors de l’extrait.
   const suivies = [...CHAMPIONNATS, 'Ligue des champions'].filter((nom) => nom in TEXTES_SUIVRE.competitions && donnees.matchs.some((m) => m.competition === nom && m.debut > maintenant)).map((nom) => TEXTES_SUIVRE.competitions[nom].dit ?? nom);
-  const rienEn = ceSoir.length || !sansAucunBar || suivies.length < 2 ? '' : `<span${SANS_EXTRAIT}>${e(remplir(s.rienEn, { competitions: enumerer(suivies) }))}</span> `;
+  // Coupée toujours aux mêmes mots, quarante signes au plus par rangée (soir.css) : le premier écran ne bouge pas quand la police arrive.
+  const enRangees = (phrase) => phrase.split(/(?<=,) /).reduce((l, bout) => (l.length && l.at(-1).length + 1 + bout.length <= 40 ? [...l.slice(0, -1), `${l.at(-1)} ${bout}`] : [...l, bout]), []).map((x) => `<span class="rien">${e(x)}</span>`).join(' ');
+  const rienEn = ceSoir.length || !sansAucunBar || suivies.length < 2 ? '' : `<span${SANS_EXTRAIT}>${enRangees(remplir(s.rienEn, { competitions: suivies.join(', ') }))}</span> `;
   // Alors, sous le jour, la suite : le prochain coup d’envoi de la semaine, sa petite affiche et sa page. Rien s’il n’y en a pas.
   const suivant = entame ? prochains.find((m) => m.heureConfirmee && m.debut - maintenant < SEMAINE_MS) ?? null : null;
   const lienDuSuivant = suivant ? `

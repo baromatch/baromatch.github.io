@@ -13,7 +13,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { chargerLeContenu } from '../generateur/contenu.mjs';
 import { texteVisible } from '../generateur/controle.mjs';
-import { heureDeParis } from '../generateur/heure.mjs';
+import { heureDeParis, jourDeParis } from '../generateur/heure.mjs';
 import { etatDuMatch } from '../generateur/scene.mjs';
 import { construireEnMemoire } from '../generateur/site.mjs';
 import { TEXTES_SUIVRE } from '../generateur/suivre.mjs';
@@ -42,29 +42,56 @@ const nomDe = (m) => `${m.domicile.court} – ${m.exterieur.court}`;
 // Les matchs d’un club qui n’ont pas commencé, relus dans les données : ni reportés, ni annulés.
 const aVenirDe = async (quand, cle) => (await siteDu(quand)).donnees.matchs
   .filter((m) => [m.domicile.cle, m.exterieur.cle].includes(cle) && !m.statut && m.debut > paris(quand)).sort((a, b) => a.debut - b.debut);
+// Ceux que le premier écran montre après le prochain : trois au plus, jusqu’au dernier jour connu du championnat du club. Au-delà, il en manque à la
+// liste ; un club dont elle n’a pas le championnat n’en a aucun.
+const CHAMPIONNAT = /^(?:Ligue 1|Premier League|LaLiga|Serie A|Bundesliga)$/;
+const suiteDe = async (quand, cle) => {
+  const [, ...apres] = await aVenirDe(quand, cle);
+  const { matchs } = (await siteDu(quand)).donnees;
+  const championnat = matchs.find((m) => [m.domicile.cle, m.exterieur.cle].includes(cle) && !m.statut && m.debut > paris(quand) - 2 * 3_600_000 && CHAMPIONNAT.test(m.competition))?.competition;
+  const dernier = Math.max(...matchs.filter((m) => championnat && m.competition === championnat).map((m) => m.debut));
+  return { championnat, suite: apres.filter((m) => m.debut <= dernier).slice(0, 3) };
+};
 const chapitre = (html, id) => html.match(new RegExp(`<section class="chap[^"]*" aria-labelledby="${id}">[\\s\\S]*?</section>`))?.[0];
 
 test('au premier écran, le prochain match à l’heure de Paris, puis les trois d’après, sans en sauter un ; l’envoi à la bande dit les mêmes', async () => {
   let lignes = 0;
   for (const quand of QUAND) {
     for (const p of (await siteDu(quand)).pages.filter((x) => x.type === 'club')) {
-      const [prochain, ...apres] = await aVenirDe(quand, p.cle);
+      const [prochain] = await aVenirDe(quand, p.cle);
+      const { championnat, suite } = await suiteDe(quand, p.cle);
       const scene = sceneDe(p.contenu);
       const rangs = [...scene.matchAll(/<tr><th[^>]*><span class="visuellement-cache">([^<]+)<\/span>.*?<time datetime="([^"]+)">([^<]+)<\/time><\/td><td>([^<]+?)(?: <small>([^<]+)<\/small>)?<\/td><\/tr>/g)]
         .map(([, , iso, heure, match, competition]) => [Date.parse(iso), heure, match, competition]);
-      const championnat = (await siteDu(quand)).donnees.matchs.find((m) => [m.domicile.cle, m.exterieur.cle].includes(p.cle) && /^(?:Ligue 1|Premier League|LaLiga|Serie A|Bundesliga)$/.test(m.competition))?.competition;
       const enUnMot = (nom) => (nom === championnat ? undefined : /^Coupe /.test(nom) ? 'Coupe' : /^Ligue (?:des champions|Europa|Conférence)$/.test(nom) ? 'Europe' : nom);
-      expect(rangs, `${p.cle}, ${quand}`).toEqual(apres.slice(0, 3).map((m) => [m.debut, m.heureConfirmee ? heureDeParis(m.debut) : expect.any(String), nomDe(m), enUnMot(m.competition)]));
+      expect(rangs, `${p.cle}, ${quand}`).toEqual(suite.map((m) => [m.debut, m.heureConfirmee ? heureDeParis(m.debut) : expect.any(String), nomDe(m), enUnMot(m.competition)]));
       lignes += rangs.length;
       if (!prochain) continue;
       expect(lu(scene), `${p.cle}, ${quand}`).toContain(nomDe(prochain));
       if (prochain.heureConfirmee) expect(lu(scene), `${p.cle}, ${quand}`).toMatch(new RegExp(`à ${heureDeParis(prochain.debut)} Heure de Paris, à (?:domicile|l’extérieur), en ${prochain.competition}`));
       const message = decodeURIComponent(scene.match(/href="https:\/\/wa\.me\/\?text=([^"]+)"/)[1]).replace(/\u00A0/g, ' ');
-      for (const m of [prochain, ...apres.slice(0, 3)]) expect(message, `${p.cle}, ${quand}`).toContain(nomDe(m));
-      expect(message.split('\n'), `${p.cle}, ${quand}`).toHaveLength(apres.length ? 3 + Math.min(3, apres.length) : 1);
+      for (const m of [prochain, ...suite]) expect(message, `${p.cle}, ${quand}`).toContain(nomDe(m));
+      expect(message.split('\n'), `${p.cle}, ${quand}`).toHaveLength(suite.length ? 3 + suite.length : 1);
     }
   }
   expect(lignes).toBeGreaterThan(500);
+  // LaLiga s’arrête au 11 janvier dans ces listes : Barcelone ne passe pas de là à son match d’Europe du 20. Le Celtic, dont le championnat n’y est
+  // pas, n’a que son prochain match.
+  expect((await suiteDe(QUAND[0], 'barca')).suite.every((m) => m.debut < Date.parse('2027-01-12T00:00:00Z'))).toBe(true);
+});
+
+test('un jour où il joue, chaque club le dit dès le premier écran ; un club hors de la liste ne dit jamais « Rien au programme »', async () => {
+  let hors = 0;
+  for (const quand of QUAND) {
+    const { donnees, pages } = await siteDu(quand);
+    for (const p of pages.filter((x) => x.type === 'club')) {
+      const joue = donnees.matchs.some((m) => [m.domicile.cle, m.exterieur.cle].includes(p.cle) && !m.statut && jourDeParis(m.debut) === jourDeParis(paris(quand)));
+      const question = lu(sceneDe(p.contenu)).match(/ joue (?:ce soir|aujourd’hui) \? (Oui|C’est joué|Rien au programme)/);
+      expect(question?.[1] ?? null, `${p.cle}, ${quand}`).toEqual(joue ? expect.stringMatching(/^(?:Oui|C’est joué)$/) : OUVERTS.includes(p.cle) ? 'Rien au programme' : null);
+      if (joue && !OUVERTS.includes(p.cle)) hors += 1;
+    }
+  }
+  expect(hors).toBeGreaterThan(20);
 });
 
 test('« Au même moment » : ce que la liste a d’autre quand le match commence, le bon nombre, et chaque match nommé en est', async () => {
@@ -163,8 +190,7 @@ test.describe('au premier écran d’un téléphone', () => {
           const bouton = document.querySelector('.scene__bouton').getBoundingClientRect();
           return { hauts: rangs.map((tr) => Math.round(tr.getBoundingClientRect().height / parseFloat(getComputedStyle(tr).lineHeight))), bas: Math.max(...rangs.map((tr) => tr.getBoundingClientRect().bottom)), haut: bouton.top, bouton: bouton.bottom, deborde: document.documentElement.scrollWidth - innerWidth };
         });
-        // Barcelone n’a que deux matchs après le prochain dans ces listes : la page n’en invente pas un troisième.
-        expect(vu.hauts, cle).toEqual(Array(Math.min(lignes, (await aVenirDe(QUAND[0], cle)).length - 1)).fill(1));
+        expect(vu.hauts, cle).toEqual(Array(Math.min(lignes, (await suiteDe(QUAND[0], cle)).suite.length)).fill(1));
         expect(vu.bas, cle).toBeLessThanOrEqual(vu.haut);
         expect(vu.bouton, cle).toBeLessThanOrEqual(hauteur);
         expect(vu.deborde, cle).toBeLessThanOrEqual(0);

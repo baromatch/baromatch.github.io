@@ -274,7 +274,6 @@ function demarrer() {
     dire(texte) { etat.message = texte ? { dit: texte, suite: null } : null; montrer(); },
     panneau(nom) { Object.assign(etat, { panneau: nom, message: null }); montrer({ geste: true }); },
     langue(langue) { memoire.noter({ langue }); Object.assign(etat, { langue, message: null }); montrer(); },
-    mode(mode) { etat.mode = mode; etat.message = null; montrer(); document.getElementById("invite-garder")?.focus(); },
     /** Un premier appui montre le QR ; les suivants l’agrandissent, puis le remettent. */
     voirLeCode() {
       if (vue.noeud.querySelector(".languette--grande")) etat.enGrand = !etat.enGrand;

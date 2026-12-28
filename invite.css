@@ -7,6 +7,10 @@
 .est-suivi .visages > #tablee, .est-suivi footer.pied, .est-suivi .entete .menu { visibility: hidden; }
 .est-invite .visages > .invite { display: block; }
 .est-invite .visages::before { content: none; }
+.invite__cest { display: none; }
+.est-invite .invite__cest { display: block; flex: 1; max-width: 15.5em; margin: 0; padding-left: 14px; border-left: 1px solid rgba(255, 255, 255, 0.28); color: rgba(247, 247, 249, 0.9); font-size: 0.8125rem; font-weight: 600; line-height: 1.28; text-wrap: balance; }
+.est-invite .entete { column-gap: 14px; }
+.est-invite .invite__cest:empty { display: none; }
 .est-invite body { background: #121110; }
 /* Le menu rend sa hauteur (--rendu, invite.js) : le bloc ne bouge pas, la page remonte dedans. */
 .est-invite .visages { min-height: 0; margin-top: var(--rendu, 0px); }

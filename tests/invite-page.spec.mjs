@@ -80,8 +80,8 @@ test.describe('le lien d’un ami', () => {
     await tenirLeDoigt(page, 1700);
     await expect(titre(page)).toHaveText('Ta place est gardée');
     await expect(titre(page)).toBeFocused();
-    await expect(page.locator('.invite__tete .invite__faits')).toContainText('La personne qui t’invite (nico) te voit à sa table.');
-    await expect(page.locator('.invite__tete .invite__faits')).toContainText('Pour le bar, tu es lou, n°\u00a02037.');
+    await expect(page.locator('.invite__tete .invite__faits')).toContainText('La personne qui t’invite te voit à sa table.');
+    await expect(page.locator('.invite__tete .invite__faits')).toContainText('Sur la liste du bar\u00a0: lou, n°\u00a02037.');
     await expect(page.locator('.rond__heure')).toHaveText('Arrive vers20:50');
     await expect(page.locator('.rond__etiquette')).toHaveText('Ta placegardée jusqu’à 21:30');
     await expect(page.locator('.languette b')).toHaveText('495\u2009260');
@@ -119,13 +119,26 @@ test.describe('le lien d’un ami', () => {
     await (await tenirLeDoigt(page, 100)).lacher();
     await expect(page.locator('.invite__message')).toHaveText('Garde le doigt dessus.');
     await expect(page.locator('#invite-doigt')).toBeVisible();
-    await expect(page.locator('#invite-plutot')).toHaveText('Plutôt un bouton');
+    await expect(page.locator('#invite-plutot')).toHaveText('Garder d’un simple appui');
     await (await tenirLeDoigt(page, 900)).lacher();
     await expect(page.locator('.invite__message')).toHaveText('Lâché trop tôt\u00a0? Recommence.');
     await expect(page.locator('#invite-doigt')).toHaveCount(0);
     expect(s.faites()).toEqual(['GET /tablee/x']);
     await page.locator('#invite-garder').click();
     await expect(titre(page)).toHaveText('Ta place est gardée');
+  });
+
+  test('« Garder d’un simple appui », après un geste raté : la place est gardée, sans rien tenir', async ({ page }) => {
+    await jouerLeServeur(page);
+    await aLHeure(page, aParis('17:30'));
+    await page.goto(LIEN);
+    await expect(page.locator('.invite__cest')).toHaveText('Des places dans les bars, les soirs de match.');
+    await expect(page.locator('#invite-plutot')).toHaveCount(0);
+    await ecrire(page);
+    await (await tenirLeDoigt(page, 100)).lacher();
+    await page.locator('#invite-plutot').click();
+    await expect(titre(page)).toHaveText('Ta place est gardée');
+    await expect(page.locator('.invite__cest')).toBeHidden();
   });
 
   test('deux appuis coup sur coup, deux fois « Entrée » : une seule demande de chaque', async ({ page }) => {
@@ -270,7 +283,7 @@ test.describe('ce que le serveur refuse', () => {
     await tenirLeDoigt(page, 1700);
     await expect(titre(page)).toHaveText('Ta place est gardée');
     await expect(page.locator('.languette')).toHaveCount(0);
-    await expect(page.locator('.invite__tete .invite__faits')).toContainText('Pour le bar, tu es lou.');
+    await expect(page.locator('.invite__tete .invite__faits')).toContainText('Sur la liste du bar\u00a0: lou.');
     delete s.refus['GET /guests/me'];
     await page.clock.runFor(31_000);
     await expect(page.locator('.languette b')).toHaveText('495\u2009260');
@@ -502,7 +515,7 @@ test.describe('la soirée avance', () => {
   test('« Je ne viens plus » : la question d’abord, puis le siège revient à la table et l’invitation avec lui', async ({ page }) => {
     const s = await ouvrir(page, CHEZ_UN_AMI(), aParis('17:30'));
     await page.locator('#invite-rendre').click();
-    await expect(page.locator('.invite__question')).toContainText('Elle revient à la table de nico.');
+    await expect(page.locator('.invite__question')).toContainText('Elle revient à la table de la personne qui t’invite.');
     await page.locator('#invite-non').click();
     expect(s.faites()).not.toContain('DELETE /tablee/table_1/members/me');
     await page.locator('#invite-rendre').click();

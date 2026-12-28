@@ -67,6 +67,9 @@ export function creerLaVue({ racine, faire }) {
   const noeud = el("div", { class: "invite", id: "invite" }, el("div", { class: "invite__bois", "aria-hidden": "true" }),
     el("div", { class: "invite__page" }, el("header", { class: "invite__tete" }, sur, titre, faits), table, redit, sous, annonce, pied));
   racine.append(noeud);
+  // « C’est quoi, Baromatch ? » : la réponse est à côté du nom, avant même la question.
+  const cest = el("p", { class: "invite__cest" });
+  document.querySelector(".entete").append(cest);
 
   let rond = null;            // { cle, piece, amis, noeuds }
   let couleurs = null;        // les couleurs déjà arrivées, par match
@@ -231,7 +234,7 @@ export function creerLaVue({ racine, faire }) {
       complet ? combien(ecran.max) : null,
       mode === "bouton" && !occupe && !enLigne() ? ambre(m.geste.bouton, () => formes().firstElementChild.garderAuBouton(), { id: "invite-garder" }) : null,
       occupe ? el("p", { class: "invite__geste", role: "status", texte: m.geste.attente }) : enLigne() ? null : dire(bar),
-      mode === "tenir" && modele.aRate && !occupe ? discret(m.geste.plutot, () => faire.mode("bouton"), { id: "invite-plutot" }) : null,
+      mode === "tenir" && modele.aRate && !occupe ? discret(m.geste.plutot, () => formes().firstElementChild.garderAuBouton(), { id: "invite-plutot" }) : null,
       enLigne() ? el("ul", { class: "invite__faits invite__faits--bas", role: "list" }, chez(), carte(bar)) : null,
       el("p", { class: "invite__promesse", id: "invite-promesse" }, el("b", { texte: m.invitation.gratuit }), limite ? ` ${limite}` : ""),
       el("p", { class: "invite__petit", id: "invite-vu", texte: m.formulaire.vu }),
@@ -296,7 +299,7 @@ export function creerLaVue({ racine, faire }) {
 
     // À la porte, on sait où l’on est : le code monte, l’adresse et la table passent dessous.
     const voisins = autres.filter((nom) => nom !== hote);
-    const table = hote ? m.gardee.table(hote, voisins.slice(0, 2), voisins.length - 2) : autres.length ? m.gardee.avec(autres.slice(0, 2), autres.length - 2) : null;
+    const table = hote ? m.gardee.table(voisins.slice(0, 2), voisins.length - 2) : autres.length ? m.gardee.avec(autres.slice(0, 2), autres.length - 2) : null;
     const ou = () => [barEtAdresse(bar), ligne(table, "doux")];
     const nom = () => ligne(m.gardee.pourLeBar(pseudo, place.passNumber));
     // Au texte agrandi, le QR d’abord : ce qui n’est pas lui passe dessous.
@@ -446,7 +449,7 @@ export function creerLaVue({ racine, faire }) {
     rendre: (place) => {
       const chezUnAmi = place.tablee?.role === "MEMBER";
       const suivis = place.tablee?.role === "HOST" && autresDe(place.tablee).length > 0;
-      const corps = chezUnAmi ? m.rendre.corpsTable(place.tablee.hostPseudo) : suivis ? m.rendre.corpsHote : m.rendre.corps;
+      const corps = chezUnAmi ? m.rendre.corpsTable : suivis ? m.rendre.corpsHote : m.rendre.corps;
       return question(m.rendre.titre, el("p", { texte: corps }), dire(null), deuxBoutons(m.rendre.oui, () => faire.rendre(place), m.rendre.non));
     },
     effacer: () => question(m.effacer.titre, el("p", { texte: modele.page?.places.some((p) => p.state === "HELD") ? m.effacer.corpsPlace : m.effacer.corps }), dire(null), deuxBoutons(m.effacer.oui, faire.effacer, m.effacer.non)),
@@ -474,8 +477,11 @@ export function creerLaVue({ racine, faire }) {
     const suivi = Boolean(page) && ecran.nom !== "partie";
     const nouveau = !suivi && ["invitation", "complet"].includes(ecran.nom);
     const fin = suivi ? effaceLe(page) : null;
-    partie("pied", pied, [langue, suivi, fin, nouveau, pourLAppli], () => [
-      nouveau ? el("p", { texte: m.invitation.cest }) : null,
+    // Au texte agrandi, à côté du logo, elle repousserait l’invitation : elle descend tout en bas.
+    const enBas = nouveau && enLigne();
+    cest.textContent = nouveau && !enBas ? m.invitation.cest : "";
+    partie("pied", pied, [langue, suivi, fin, nouveau, pourLAppli, enBas], () => [
+      enBas ? el("p", { texte: `Baromatch. ${m.invitation.cest}` }) : null,
       nouveau ? perdue() : null,
       pourLAppli ? lien(m.ailleurs.gratuite, pourLAppli, { class: "invite__discret", id: "invite-store", rel: "noopener" }) : null,
       fin ? el("p", { texte: m.effacer.quand(dateDe(langue, fin, { semaine: false })) }) : null,

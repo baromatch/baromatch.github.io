@@ -14,7 +14,7 @@ function phrases(langue) {
   const parcourir = (valeur, chemin) => {
     if (typeof valeur === 'string') toutes[chemin] = valeur;
     else if (typeof valeur === 'function') {
-      for (const n of [1, 3]) toutes[`${chemin}(${n})`] = valeur(...(/\.(?:reste|minutes|dans|etiquette|etiquetteSansHeure)$/.test(chemin) ? [n] : chemin.endsWith('.avec') ? [['nico'], n] : chemin.endsWith('.gardee.table') || chemin === 'gardee.table' ? ['nico', n > 1 ? ['zoe'] : [], 0] : chemin.endsWith('.chiffres') ? ['482913'] : ARGUMENTS));
+      for (const n of [1, 3]) toutes[`${chemin}(${n})`] = valeur(...(/\.(?:reste|minutes|dans|etiquette|etiquetteSansHeure)$/.test(chemin) ? [n] : /\.(?:avec|table)$/.test(chemin) ? [['nico'], n] : chemin.endsWith('.chiffres') ? ['482913'] : ARGUMENTS));
     } else for (const [cle, v] of Object.entries(valeur)) parcourir(v, chemin ? `${chemin}.${cle}` : cle);
   };
   parcourir(motsEn(langue), '');

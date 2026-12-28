@@ -64,7 +64,7 @@ test.describe('le lien d’un ami', () => {
     await expect(titre(page)).toHaveText('Ta place est gardée');
     await expect(titre(page)).toBeFocused();
     await expect(page.locator('.invite__tete .invite__faits')).toContainText('La personne qui t’invite te voit à sa table.');
-    await expect(page.locator('.invite__tete .invite__faits')).toContainText('Sur la liste du bar\u00a0: lou, n°\u00a02037.');
+    await expect(page.locator('.invite__tete .invite__faits')).toContainText('Au bar, ta place est au nom de lou, n°\u00a02037.');
     await expect(page.locator('.rond__heure')).toHaveText('Arrive vers20:50');
     await expect(page.locator('.rond__etiquette')).toHaveText('Ta placegardée jusqu’à 21:30');
     await expect(page.locator('.languette b')).toHaveText('495\u2009260');
@@ -266,7 +266,7 @@ test.describe('ce que le serveur refuse', () => {
     await tenirLeDoigt(page, 1700);
     await expect(titre(page)).toHaveText('Ta place est gardée');
     await expect(page.locator('.languette')).toHaveCount(0);
-    await expect(page.locator('.invite__tete .invite__faits')).toContainText('Sur la liste du bar\u00a0: lou, n° 2037.');
+    await expect(page.locator('.invite__tete .invite__faits')).toContainText('Au bar, ta place est au nom de lou, n°\u00a02037.');
     await expect(page.locator('.invite__conseils .fort')).toHaveText('Ton code arrive dès que le réseau revient. Sans lui, ton prénom et ton numéro suffisent au comptoir.');
     delete s.refus['GET /guests/me'];
     await page.clock.runFor(31_000);

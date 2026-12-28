@@ -5,7 +5,7 @@
 // paire de sa liste « Les matchs », l’insigne seul, le drapeau d’une sélection, l’insigne neutre d’un club inconnu) ;
 // et qu’il ne reste nulle part un ancien disque, ni un écusson.
 import { test, expect } from '@playwright/test';
-import { execFileSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createServer } from 'node:net';
 import { copyFileSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -327,6 +327,23 @@ export const CLUB_BADGE_SPECS = Object.fromEntries([${fiches}].map((entry) => [e
     refuse(NAPOLI.replace('noTrim: true', "noTrim: 'oui'"), /noTrim : true ou false est attendu/);
     refuse(PONTARLIER.replace('NEUTRAL_BADGE.colours', 'AUTRES_COULEURS.colours'), /colours : un objet écrit tel quel est attendu/);
     refuse(PONTARLIER.replace('{ neutral: true }', '{ neutral: true, secret: 1 }'), /le champ « secret » n’est pas permis/);
+  });
+
+  // Le 28 décembre 2026 : les deux tests ci-dessus, lancés ensemble, installaient TypeScript dans le même dossier ; l’un lisait des fichiers à
+  // moitié écrits par l’autre, et la suite échouait une fois sur quelques-unes.
+  test('quatre installations de TypeScript en même temps, dans un dossier vide : chacune trouve la bonne version', async () => {
+    const dossier = mkdtempSync(path.join(tmpdir(), 'insignes-typescript-'));
+    const exportateur = pathToFileURL(path.join(racine, 'generateur', 'outils', 'insignes', 'exporter.mjs')).href;
+    const installer = () => new Promise((fini) => {
+      execFile(process.execPath, ['--input-type=module', '-e', `import { chargerTypescript } from '${exportateur}'; console.log(\`version \${chargerTypescript().version}\`);`],
+        { env: { ...process.env, TMPDIR: dossier, TEMP: dossier, TMP: dossier } }, (erreur, sortie, erreurs) => fini(erreur ? `${erreur.message}\n${erreurs}` : sortie.match(/^version .*$/m)[0]));
+    });
+    try {
+      expect(await Promise.all([installer(), installer(), installer(), installer()])).toEqual(Array(4).fill(`version ${chargerTypescript().version}`));
+      expect(readdirSync(dossier).filter((nom) => nom.startsWith('baromatch-')), 'un seul dossier reste').toEqual([`baromatch-typescript-${chargerTypescript().version}`]);
+    } finally {
+      rmSync(dossier, { recursive: true, force: true });
+    }
   });
 
   // Ce que le dessin lit des sources : s’il en existe une qui donne les coordonnées du stade. L’adresse d’une page (son

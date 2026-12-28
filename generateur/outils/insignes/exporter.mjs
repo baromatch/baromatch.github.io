@@ -32,7 +32,7 @@
 // position) passe sans relecture, le dessin restant celui du paquet compilé de l’appli (ci-dessus).
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -151,8 +151,20 @@ export const chargerTypescript = (dossier) => {
   let ou = dossier;
   if (!ou) {
     ou = path.join(tmpdir(), `baromatch-typescript-${VERSION_DE_TYPESCRIPT}`);
-    if (!existsSync(path.join(ou, 'node_modules', 'typescript', 'package.json'))) {
-      execFileSync('npm', ['install', '--no-save', '--no-package-lock', '--ignore-scripts', '--no-audit', '--no-fund', '--prefix', ou, `typescript@${VERSION_DE_TYPESCRIPT}`], { stdio: 'inherit' });
+    const estLa = () => existsSync(path.join(ou, 'node_modules', 'typescript', 'package.json'));
+    if (!estLa()) {
+      // Deux tests l’installent parfois en même temps : chacun dans son dossier, et le premier fini donne le sien d’un seul coup (un
+      // renommage). Dans le même dossier, l’un lisait les fichiers que l’autre n’avait pas fini d’écrire.
+      const leMien = mkdtempSync(`${ou}-`);
+      execFileSync('npm', ['install', '--no-save', '--no-package-lock', '--ignore-scripts', '--no-audit', '--no-fund', '--prefix', leMien, `typescript@${VERSION_DE_TYPESCRIPT}`], { stdio: 'inherit' });
+      try {
+        renameSync(leMien, ou);
+      } catch (erreur) {
+        // Un autre a été plus rapide : le sien sert. Un ancien dossier abîmé : le mien sert, cette fois.
+        if (!['ENOTEMPTY', 'EEXIST', 'EPERM'].includes(erreur.code)) throw erreur;
+        if (estLa()) rmSync(leMien, { recursive: true, force: true });
+        else ou = leMien;
+      }
     }
   }
   const ts = createRequire(path.join(ou, 'node_modules', 'noop.js'))('typescript');

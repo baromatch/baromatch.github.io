@@ -7,7 +7,7 @@
    lien, la clé, le prénom et les six chiffres ne vont ni dans une adresse, ni dans un titre, ni dans un partage. */
 
 import { regler } from "./invite-dom.mjs";
-import { attenteAvantRelecture, ecranDe, perimee } from "./invite-etats.mjs";
+import { attenteAvantRelecture, ecranDe, heureSure, perimee } from "./invite-etats.mjs";
 import { CLE_DU_STOCKAGE, creerLaMemoire } from "./invite-memoire.mjs";
 import { ditDuRefus, langueDe, motsEn, heureDe } from "./invite-mots.mjs";
 import { navigateurDUneAppli } from "./invite-navigateur.mjs";
@@ -52,7 +52,7 @@ function demarrer() {
   let autreTable = null;        // { max } : la table est complète, le bar a encore des places
 
   const etat = {
-    langue: langueDe(navigator.languages), mode: calme.matches || enGrand() ? "bouton" : "tenir", panneau: null, message: null, occupe: false, horsLigne: false, codeVu: false, enGrand: false, toutJusteGardee: false, aRate: false, fragile: false,
+    langue: memoire.lire().langue ?? langueDe(navigator.languages), mode: calme.matches || enGrand() ? "bouton" : "tenir", panneau: null, message: null, occupe: false, horsLigne: false, codeVu: false, enGrand: false, toutJusteGardee: false, aRate: false, fragile: false,
     lienAEnvoyer: null, pourLAppli: null, brouillon: { prenom: "", age: false, combien: 1, email: "" },
     navigateur: navigateurDUneAppli({ adresse: `https://baromatch.fr${location.pathname}` }),
   };
@@ -207,7 +207,7 @@ function demarrer() {
     if (!reponse.ok) return conclure({ message: refus("retard", reponse), panneau: "retard" });
     await lire();
     const m = motsEn(etat.langue).retard;
-    const sure = place.barMatch.match.kickoffStatus === "CONFIRMED";
+    const sure = heureSure(place.barMatch.match);
     return conclure({ message: { dit: sure ? m.dit(heureDe(reponse.vers), heureDe(reponse.gardee)) : m.ditSansHeure(heureDe(reponse.vers)), suite: null } });
   });
 
@@ -273,7 +273,7 @@ function demarrer() {
     couleurs: couleursDuMatch, garder, rendre, retard, effacer, demanderLeCode, verifier, inviter, emporter, copie,
     dire(texte) { etat.message = texte ? { dit: texte, suite: null } : null; montrer(); },
     panneau(nom) { Object.assign(etat, { panneau: nom, message: null }); montrer({ geste: true }); },
-    langue(langue) { etat.langue = langue; etat.message = null; montrer(); },
+    langue(langue) { memoire.noter({ langue }); Object.assign(etat, { langue, message: null }); montrer(); },
     mode(mode) { etat.mode = mode; etat.message = null; montrer(); document.getElementById("invite-garder")?.focus(); },
     /** Un premier appui montre le QR ; les suivants l’agrandissent, puis le remettent. */
     voirLeCode() {

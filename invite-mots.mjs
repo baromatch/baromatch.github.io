@@ -407,7 +407,7 @@ export const motsEn = (langue) => MOTS[langue];
 function liste(langue, noms, autres = 0) {
   const [et, dAutres] = langue === "fr" ? ["et", (n) => (n < 2 ? `${n} autre` : `${n} autres`)] : ["and", (n) => (n === 1 ? "1 other" : `${n} others`)];
   const tous = autres > 0 ? [...noms, dAutres(autres)] : noms;
-  return tous.length < 2 ? (tous[0] ?? "") : `${tous.slice(0, -1).join(", ")} ${et} ${tous.at(-1)}`;
+  return tous.length < 2 ? (tous[0] ?? "") : `${tous.slice(0, -1).join(", ")} ${et} ${tous[tous.length - 1]}`;
 }
 
 // ---------- Les refus ----------

@@ -8,7 +8,7 @@
 import { el, regler } from "./invite-dom.mjs";
 import { codeEnDeux, dateDe, heureDe, jourDe, auBar, majuscule, motsEn } from "./invite-mots.mjs";
 import { creerUnRond, qrDuCode, rondDUnAmi } from "./invite-rond.mjs";
-import { effaceLe, HEURE, MINUTE, retardPossible } from "./invite-etats.mjs";
+import { effaceLe, HEURE, heureSure, MINUTE, retardPossible } from "./invite-etats.mjs";
 import { tenir } from "./invite-geste.mjs";
 
 const CARTE = "https://www.google.com/maps/search/?api=1&query=";
@@ -17,6 +17,8 @@ const CONTACT = "contact@baromatch.fr";
 const AVANT_LE_MATCH = 10 * MINUTE;
 /** À partir de 17 h la lampe s’allume ; un match la garde allumée jusqu’à sa fin. */
 const LE_SOIR = 17;
+/** Une question qui vient de s’ouvrir n’écoute pas encore le doigt : le temps d’un second appui. */
+const REPIT_MS = 500;
 
 // ---------- De quoi parle la soirée ----------
 
@@ -24,13 +26,12 @@ const LE_SOIR = 17;
 const SURNOMS = { "paris-saint-germain": "PSG", "olympique-de-marseille": "OM", "olympique-lyonnais": "OL" };
 const SIGLES = /^(?:FC|AC|AS|RC|SC|OGC|LOSC|AJ|EA|Stade)\s+|\s+(?:FC|AC|SC|CF|AFC|OSC|HSC|SCO)$/g;
 const court = (club, nom) => SURNOMS[club?.slug] ?? (nom ?? "").replace(SIGLES, "");
-const heureSure = (match) => match.kickoffStatus === "CONFIRMED";
 const nomDuMatch = (match) => match.title || [match.homeTeam, match.awayTeam].filter(Boolean).join(" – ");
 
 const bordDe = (bar, match) => ({
   bar: bar.name,
   match: match.homeTeam && match.awayTeam ? `${court(match.homeClub, match.homeTeam)} – ${court(match.awayClub, match.awayTeam)}` : null,
-  heure: heureSure(match) ? heureDe(match.startAt) : null,
+  heure: match.sansHeure || !heureSure(match) ? null : heureDe(match.startAt),
   jour: Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", day: "numeric" }).format(Date.parse(match.startAt))),
 });
 
@@ -362,7 +363,7 @@ export function creerLaVue({ racine, faire }) {
       ligne(dedans ? null : majuscule(dateDe(langue, match?.startAt ?? mat.createdAt)), "doux"),
       ligne(avec.length ? m.gardee.avec(avec.slice(0, 3), avec.length - 3) : null, "doux"),
     ]);
-    const piece = poserLeRond(bar, match ?? { startAt: mat.createdAt, kickoffStatus: "TBA" }, 0);
+    const piece = poserLeRond(bar, match ?? { startAt: mat.createdAt, sansHeure: true }, 0);
     partie("form", formes(), [], () => []);
     partie("languette", languettes(), [], () => []);
     if (dessin.milieu !== JSON.stringify(["tampon", mat])) {
@@ -422,7 +423,7 @@ export function creerLaVue({ racine, faire }) {
       ...soirees.map((s) => ligne([s.bar.name, s.match?.startAt ? dateDe(langue, s.match.startAt) : null, s.passNumber ? `n°\u00a0${s.passNumber}` : null].filter(Boolean).join(" · "), "doux")),
     ]);
     if (soiree?.match?.startAt) {
-      const piece = poserLeRond(soiree.bar, { kickoffStatus: "CONFIRMED", ...soiree.match }, 0);
+      const piece = poserLeRond(soiree.bar, soiree.match, 0);
       dessin.milieu = vers;
       if (soiree.arrivedAt) { piece.tamponner(m.entree.tampon, heureDe(soiree.arrivedAt)); etat("tampon"); } else { piece.remplir(); etat("gardee"); }
     } else { table.replaceChildren(); rond = null; }
@@ -513,6 +514,11 @@ export function creerLaVue({ racine, faire }) {
       noeud.dataset.heure = lumiereDe(modele.ecran, modele.maintenant);
       if (modele.ecran.nom !== "invitation" && modele.ecran.nom !== "complet") { regler(noeud, { "--part": 0 }); noeud.classList.remove("est-ecrit"); }
       const { titre: texte, sur: dessus = "" } = ECRANS[modele.ecran.nom]();
+      // Le code pend sous le rond : la table lui fait sa place (une classe, pour que même un vieux navigateur la fasse).
+      const code = table.querySelector(".languette");
+      table.classList.toggle("a-code", Boolean(code));
+      table.classList.toggle("a-grand-code", Boolean(code?.classList.contains("languette--grande")));
+      table.classList.toggle("a-grand-qr", Boolean(table.querySelector(".en-grand")));
       const change = titre.textContent !== texte;
       if (change) titre.textContent = texte;
       if (sur.textContent !== dessus) sur.textContent = dessus;
@@ -520,7 +526,13 @@ export function creerLaVue({ racine, faire }) {
       document.title = `${texte.replace(/\.$/, "")} — Baromatch`;
       dessinerLePied();
       // Après un geste, la page change sous le doigt : le titre prend le regard et la voix. Seule, elle le dit sans rien déplacer.
-      if (modele.panneau && modele.panneau !== avant?.panneau) sous.querySelector("#invite-email, #invite-chiffres, #invite-question")?.focus();
+      if (modele.panneau && modele.panneau !== avant?.panneau) {
+        // On appuie souvent deux fois : la question arrive sous le doigt, et le second appui ne doit pas y répondre.
+        const neuve = sous.querySelector(".invite__question");
+        neuve.classList.add("est-neuve");
+        setTimeout(() => neuve.classList.remove("est-neuve"), REPIT_MS);
+        sous.querySelector("#invite-email, #invite-chiffres, #invite-question")?.focus();
+      }
       else if (geste && change) titre.focus();
       else if (change && avant) annonce.textContent = `${texte} ${faits.firstElementChild?.textContent ?? ""}`;
     },

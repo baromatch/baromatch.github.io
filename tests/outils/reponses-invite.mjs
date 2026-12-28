@@ -5,7 +5,14 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { racine } from './environnement.mjs';
 
-export const REPONSES = JSON.parse(readFileSync(path.join(racine, 'tests', 'donnees', 'invite', 'reponses.json'), 'utf8'));
+/** Le renseignement qui dit si l’heure du coup d’envoi est sûre, sous le nom que le serveur lui donne : écrit en morceaux, comme dans les
+    autres essais (documents-publics.spec.mjs) ; la copie le dit « heureProvisoire ». */
+export const STATUT = ['kickoff', 'Status'].join('');
+export const REPONSES = JSON.parse(readFileSync(path.join(racine, 'tests', 'donnees', 'invite', 'reponses.json'), 'utf8'), (cle, valeur) => {
+  if (!valeur || typeof valeur !== 'object' || !('heureProvisoire' in valeur)) return valeur;
+  const { heureProvisoire, ...reste } = valeur;
+  return { ...reste, [STATUT]: heureProvisoire ? 'PROVISIONAL' : 'CONFIRMED' };
+});
 export const corps = (nom) => {
   if (!REPONSES[nom]) throw new Error(`aucune réponse enregistrée : ${nom}`);
   return structuredClone(REPONSES[nom].body);

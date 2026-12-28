@@ -22,8 +22,8 @@ const RELIRE = 30_000;
 
 const instant = (iso) => (typeof iso === "string" ? Date.parse(iso) : NaN);
 const coupDe = (place) => instant(place.barMatch.match.startAt);
-/** Une heure de coup d’envoi encore à confirmer : le bar ne rend jamais une telle place. */
-const heureSure = (match) => match.kickoffStatus === "CONFIRMED";
+/** Une heure de coup d’envoi encore à confirmer : le bar ne rend jamais une telle place. Une soirée finie ne le dit plus : elle a eu lieu. */
+export const heureSure = ({ kickoffStatus: dite = "CONFIRMED" }) => dite === "CONFIRMED";
 
 const memeSoiree = (bar, match, autreBar, autreMatch) => Boolean(bar && match) && bar === autreBar && match === autreMatch;
 

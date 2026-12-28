@@ -78,8 +78,8 @@ function gabarit() {
 function ecrireLeFormat(grille, masque) {
   const donnees = (0b10 << 3) | masque;
   let reste = donnees << 10;
-  for (let i = 14; i >= 10; i--) if (reste & (1 << i)) reste ^= 0b10100110111 << (i - 10);
-  const format = ((donnees << 10) | reste) ^ 0b101010000010010;
+  for (let i = 14; i >= 10; i--) if (reste & (1 << i)) reste ^= 0x537 << (i - 10);
+  const format = ((donnees << 10) | reste) ^ 0x5412;
   for (let i = 0; i < 15; i++) {
     const noir = ((format >> i) & 1) === 1;
     if (i < 6) grille[i][8] = noir;

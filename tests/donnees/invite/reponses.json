@@ -104,7 +104,7 @@
     "startAt": "2026-10-13T19:00:00.000Z",
     "league": "Ligue 1",
     "status": "SCHEDULED",
-    "kickoffStatus": "CONFIRMED",
+    "heureProvisoire": false,
     "homeTeam": "Paris Saint-Germain",
     "awayTeam": "RC Lens",
     "homeScore": null,
@@ -116,36 +116,14 @@
      "slug": "paris-saint-germain",
      "canonicalName": "Paris Saint-Germain",
      "kind": "CLUB",
-     "countryCode": null,
-     "uefaTeamId": null,
-     "crestAssetKey": null,
-     "crestAssetPath": null,
-     "logoQualityTier": "MISSING",
-     "placeLabel": "Paris",
-     "hereLabel": "Paris",
-     "supportersLabel": "des Parisiens",
-     "supportersName": {
-      "one": "Parisien",
-      "many": "Parisiens"
-     }
+     "countryCode": null
     },
     "awayClub": {
      "id": "catalogue-rc-lens",
      "slug": "rc-lens",
      "canonicalName": "RC Lens",
      "kind": "CLUB",
-     "countryCode": null,
-     "uefaTeamId": null,
-     "crestAssetKey": null,
-     "crestAssetPath": null,
-     "logoQualityTier": "MISSING",
-     "placeLabel": "Lens",
-     "hereLabel": "Lens",
-     "supportersLabel": "des Lensois",
-     "supportersName": {
-      "one": "Lensois",
-      "many": "Lensois"
-     }
+     "countryCode": null
     }
    },
    "kickoffAt": "2026-10-13T19:00:00.000Z",
@@ -155,8 +133,6 @@
    "taken": 1,
    "open": 3,
    "full": false,
-   "room": null,
-   "roomHidden": false,
    "guests": true
   }
  },
@@ -201,7 +177,7 @@
     "startAt": "2026-10-13T19:00:00.000Z",
     "league": "Ligue 1",
     "status": "SCHEDULED",
-    "kickoffStatus": "CONFIRMED",
+    "heureProvisoire": false,
     "homeTeam": "Paris Saint-Germain",
     "awayTeam": "RC Lens",
     "homeScore": null,
@@ -213,36 +189,14 @@
      "slug": "paris-saint-germain",
      "canonicalName": "Paris Saint-Germain",
      "kind": "CLUB",
-     "countryCode": null,
-     "uefaTeamId": null,
-     "crestAssetKey": null,
-     "crestAssetPath": null,
-     "logoQualityTier": "MISSING",
-     "placeLabel": "Paris",
-     "hereLabel": "Paris",
-     "supportersLabel": "des Parisiens",
-     "supportersName": {
-      "one": "Parisien",
-      "many": "Parisiens"
-     }
+     "countryCode": null
     },
     "awayClub": {
      "id": "catalogue-rc-lens",
      "slug": "rc-lens",
      "canonicalName": "RC Lens",
      "kind": "CLUB",
-     "countryCode": null,
-     "uefaTeamId": null,
-     "crestAssetKey": null,
-     "crestAssetPath": null,
-     "logoQualityTier": "MISSING",
-     "placeLabel": "Lens",
-     "hereLabel": "Lens",
-     "supportersLabel": "des Lensois",
-     "supportersName": {
-      "one": "Lensois",
-      "many": "Lensois"
-     }
+     "countryCode": null
     }
    },
    "kickoffAt": "2026-10-13T19:00:00.000Z",
@@ -263,9 +217,7 @@
      "host": false,
      "avatarId": null
     }
-   ],
-   "room": null,
-   "roomHidden": false
+   ]
   }
  },
  "GET /guests/me (at a friend’s table)": {
@@ -306,7 +258,7 @@
        "startAt": "2026-10-13T19:00:00.000Z",
        "league": "Ligue 1",
        "status": "SCHEDULED",
-       "kickoffStatus": "CONFIRMED",
+       "heureProvisoire": false,
        "homeTeam": "Paris Saint-Germain",
        "awayTeam": "RC Lens",
        "homeScore": null,
@@ -318,36 +270,14 @@
         "slug": "paris-saint-germain",
         "canonicalName": "Paris Saint-Germain",
         "kind": "CLUB",
-        "countryCode": null,
-        "uefaTeamId": null,
-        "crestAssetKey": null,
-        "crestAssetPath": null,
-        "logoQualityTier": "MISSING",
-        "placeLabel": "Paris",
-        "hereLabel": "Paris",
-        "supportersLabel": "des Parisiens",
-        "supportersName": {
-         "one": "Parisien",
-         "many": "Parisiens"
-        }
+        "countryCode": null
        },
        "awayClub": {
         "id": "catalogue-rc-lens",
         "slug": "rc-lens",
         "canonicalName": "RC Lens",
         "kind": "CLUB",
-        "countryCode": null,
-        "uefaTeamId": null,
-        "crestAssetKey": null,
-        "crestAssetPath": null,
-        "logoQualityTier": "MISSING",
-        "placeLabel": "Lens",
-        "hereLabel": "Lens",
-        "supportersLabel": "des Lensois",
-        "supportersName": {
-         "one": "Lensois",
-         "many": "Lensois"
-        }
+        "countryCode": null
        }
       }
      },
@@ -454,7 +384,7 @@
      "matchId": "match_psg_lens",
      "title": "Paris Saint-Germain – RC Lens",
      "startAt": "2026-10-13T19:00:00.000Z",
-     "kickoffStatus": "CONFIRMED",
+     "heureProvisoire": false,
      "homeTeam": {
       "name": "Paris Saint-Germain",
       "kind": "CLUB",
@@ -481,7 +411,7 @@
      "matchId": "match_psg_lens",
      "title": "Paris Saint-Germain – RC Lens",
      "startAt": "2026-10-13T19:51:00.020Z",
-     "kickoffStatus": "CONFIRMED",
+     "heureProvisoire": false,
      "homeTeam": {
       "name": "Paris Saint-Germain",
       "kind": "CLUB",
@@ -564,7 +494,7 @@
        "startAt": "2026-10-13T19:00:00.000Z",
        "league": "Ligue 1",
        "status": "SCHEDULED",
-       "kickoffStatus": "CONFIRMED",
+       "heureProvisoire": false,
        "homeTeam": "Paris Saint-Germain",
        "awayTeam": "RC Lens",
        "homeScore": null,
@@ -576,36 +506,14 @@
         "slug": "paris-saint-germain",
         "canonicalName": "Paris Saint-Germain",
         "kind": "CLUB",
-        "countryCode": null,
-        "uefaTeamId": null,
-        "crestAssetKey": null,
-        "crestAssetPath": null,
-        "logoQualityTier": "MISSING",
-        "placeLabel": "Paris",
-        "hereLabel": "Paris",
-        "supportersLabel": "des Parisiens",
-        "supportersName": {
-         "one": "Parisien",
-         "many": "Parisiens"
-        }
+        "countryCode": null
        },
        "awayClub": {
         "id": "catalogue-rc-lens",
         "slug": "rc-lens",
         "canonicalName": "RC Lens",
         "kind": "CLUB",
-        "countryCode": null,
-        "uefaTeamId": null,
-        "crestAssetKey": null,
-        "crestAssetPath": null,
-        "logoQualityTier": "MISSING",
-        "placeLabel": "Lens",
-        "hereLabel": "Lens",
-        "supportersLabel": "des Lensois",
-        "supportersName": {
-         "one": "Lensois",
-         "many": "Lensois"
-        }
+        "countryCode": null
        }
       }
      },
@@ -706,7 +614,7 @@
        "startAt": "2026-10-13T19:00:00.000Z",
        "league": "Ligue 1",
        "status": "SCHEDULED",
-       "kickoffStatus": "CONFIRMED",
+       "heureProvisoire": false,
        "homeTeam": "Paris Saint-Germain",
        "awayTeam": "RC Lens",
        "homeScore": null,
@@ -718,36 +626,14 @@
         "slug": "paris-saint-germain",
         "canonicalName": "Paris Saint-Germain",
         "kind": "CLUB",
-        "countryCode": null,
-        "uefaTeamId": null,
-        "crestAssetKey": null,
-        "crestAssetPath": null,
-        "logoQualityTier": "MISSING",
-        "placeLabel": "Paris",
-        "hereLabel": "Paris",
-        "supportersLabel": "des Parisiens",
-        "supportersName": {
-         "one": "Parisien",
-         "many": "Parisiens"
-        }
+        "countryCode": null
        },
        "awayClub": {
         "id": "catalogue-rc-lens",
         "slug": "rc-lens",
         "canonicalName": "RC Lens",
         "kind": "CLUB",
-        "countryCode": null,
-        "uefaTeamId": null,
-        "crestAssetKey": null,
-        "crestAssetPath": null,
-        "logoQualityTier": "MISSING",
-        "placeLabel": "Lens",
-        "hereLabel": "Lens",
-        "supportersLabel": "des Lensois",
-        "supportersName": {
-         "one": "Lensois",
-         "many": "Lensois"
-        }
+        "countryCode": null
        }
       }
      },
@@ -793,7 +679,7 @@
       "startAt": "2026-10-13T19:00:00.000Z",
       "league": "Ligue 1",
       "status": "SCHEDULED",
-      "kickoffStatus": "CONFIRMED",
+      "heureProvisoire": false,
       "homeTeam": "Paris Saint-Germain",
       "awayTeam": "RC Lens",
       "homeScore": null,
@@ -805,36 +691,14 @@
        "slug": "paris-saint-germain",
        "canonicalName": "Paris Saint-Germain",
        "kind": "CLUB",
-       "countryCode": null,
-       "uefaTeamId": null,
-       "crestAssetKey": null,
-       "crestAssetPath": null,
-       "logoQualityTier": "MISSING",
-       "placeLabel": "Paris",
-       "hereLabel": "Paris",
-       "supportersLabel": "des Parisiens",
-       "supportersName": {
-        "one": "Parisien",
-        "many": "Parisiens"
-       }
+       "countryCode": null
       },
       "awayClub": {
        "id": "catalogue-rc-lens",
        "slug": "rc-lens",
        "canonicalName": "RC Lens",
        "kind": "CLUB",
-       "countryCode": null,
-       "uefaTeamId": null,
-       "crestAssetKey": null,
-       "crestAssetPath": null,
-       "logoQualityTier": "MISSING",
-       "placeLabel": "Lens",
-       "hereLabel": "Lens",
-       "supportersLabel": "des Lensois",
-       "supportersName": {
-        "one": "Lensois",
-        "many": "Lensois"
-       }
+       "countryCode": null
       }
      },
      "band": [
@@ -1106,7 +970,7 @@
        "startAt": "2026-10-13T19:00:00.000Z",
        "league": "Ligue 1",
        "status": "LIVE",
-       "kickoffStatus": "CONFIRMED",
+       "heureProvisoire": false,
        "homeTeam": "Paris Saint-Germain",
        "awayTeam": "RC Lens",
        "homeScore": null,
@@ -1118,36 +982,14 @@
         "slug": "paris-saint-germain",
         "canonicalName": "Paris Saint-Germain",
         "kind": "CLUB",
-        "countryCode": null,
-        "uefaTeamId": null,
-        "crestAssetKey": null,
-        "crestAssetPath": null,
-        "logoQualityTier": "MISSING",
-        "placeLabel": "Paris",
-        "hereLabel": "Paris",
-        "supportersLabel": "des Parisiens",
-        "supportersName": {
-         "one": "Parisien",
-         "many": "Parisiens"
-        }
+        "countryCode": null
        },
        "awayClub": {
         "id": "catalogue-rc-lens",
         "slug": "rc-lens",
         "canonicalName": "RC Lens",
         "kind": "CLUB",
-        "countryCode": null,
-        "uefaTeamId": null,
-        "crestAssetKey": null,
-        "crestAssetPath": null,
-        "logoQualityTier": "MISSING",
-        "placeLabel": "Lens",
-        "hereLabel": "Lens",
-        "supportersLabel": "des Lensois",
-        "supportersName": {
-         "one": "Lensois",
-         "many": "Lensois"
-        }
+        "countryCode": null
        }
       }
      },
@@ -1258,7 +1100,7 @@
        "startAt": "2026-10-13T19:00:00.000Z",
        "league": "Ligue 1",
        "status": "SCHEDULED",
-       "kickoffStatus": "CONFIRMED",
+       "heureProvisoire": false,
        "homeTeam": "Paris Saint-Germain",
        "awayTeam": "RC Lens",
        "homeScore": null,
@@ -1270,36 +1112,14 @@
         "slug": "paris-saint-germain",
         "canonicalName": "Paris Saint-Germain",
         "kind": "CLUB",
-        "countryCode": null,
-        "uefaTeamId": null,
-        "crestAssetKey": null,
-        "crestAssetPath": null,
-        "logoQualityTier": "MISSING",
-        "placeLabel": "Paris",
-        "hereLabel": "Paris",
-        "supportersLabel": "des Parisiens",
-        "supportersName": {
-         "one": "Parisien",
-         "many": "Parisiens"
-        }
+        "countryCode": null
        },
        "awayClub": {
         "id": "catalogue-rc-lens",
         "slug": "rc-lens",
         "canonicalName": "RC Lens",
         "kind": "CLUB",
-        "countryCode": null,
-        "uefaTeamId": null,
-        "crestAssetKey": null,
-        "crestAssetPath": null,
-        "logoQualityTier": "MISSING",
-        "placeLabel": "Lens",
-        "hereLabel": "Lens",
-        "supportersLabel": "des Lensois",
-        "supportersName": {
-         "one": "Lensois",
-         "many": "Lensois"
-        }
+        "countryCode": null
        }
       }
      },

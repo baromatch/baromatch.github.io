@@ -39,7 +39,8 @@ const POINTS = [
   'Qui le voit : le bar voit ton pseudo, combien vous êtes, ton retard si tu préviens, ton arrivée, et que tu es sans compte. '
     + 'Ta tablée voit ton pseudo et ton arrivée (voir « Qui voit quoi »).',
   'Ce que ton navigateur garde : une clé tirée au hasard, qui ouvre la page de ta place ; les dernières informations reçues '
-    + '(ton pseudo, ton code, ta place et son numéro de pass, les pseudos et les camps de ta tablée, ton sous-bock) ; et les liens par lesquels tu as gardé une place. '
+    + '(ton pseudo, ton code, ta place et son numéro de pass, les pseudos et les camps de ta tablée, ton sous-bock) ; les liens par lesquels tu as gardé une place ; '
+    + 'et la langue de la page, si tu en as changé. '
     + 'La page retire tout ça quand tu touches « Effacer mes données », quand tu la rouvres après la date d’effacement, '
     + 'ou quand elle apprend que c’est déjà effacé. Sinon, efface les données du site dans ton navigateur ; '
     + 'Safari peut le faire de lui-même, après quelques jours sans visite. '
@@ -47,7 +48,7 @@ const POINTS = [
   '« Le garder » : une fois ton arrivée validée, la page peut te proposer de garder ton sous-bock avec ton adresse mail. '
     + 'Tu reçois un code, valable 10 minutes. Avec le bon code, tu as un compte : les 30 jours ne comptent plus, ce sont les durées d’un compte. '
     + 'Si l’adresse en avait déjà un, tes soirées le rejoignent, sous son pseudo. '
-    + 'Ton navigateur ne garde plus que la liste de ces soirées et les liens par lesquels tu as gardé une place : '
+    + 'Ton navigateur ne garde plus que la liste de ces soirées, les liens par lesquels tu as gardé une place et la langue de la page, si tu en as changé : '
     + 'la page les retire si tu la rouvres plus de 30 jours après. Sinon, efface les données du site. '
     + 'Sans le bon code, on ne garde de ton adresse qu’une empreinte, dans une trace de sécurité avec ton adresse IP et ton navigateur. '
     + 'Cette trace n’est pas reliée à ta place : « Effacer mes données » ne l’enlève pas, '
@@ -235,17 +236,18 @@ test('le bloc dit tout ce que la page retient dans le navigateur, et nomme ses b
     pseudo: 'ton pseudo, ton code, ta place et son numéro de pass, les pseudos et les camps de ta tablée, ton sous-bock',
     page: 'les dernières informations reçues',
     liens: 'les liens par lesquels tu as gardé une place',
-    partie: 'la liste de ces soirées et les liens par lesquels tu as gardé une place',
+    langue: 'la langue de la page, si tu en as changé',
+    partie: 'la liste de ces soirées, les liens par lesquels tu as gardé une place et la langue de la page',
   };
   // La version, l’heure de la dernière lecture, l’écart entre deux horloges, le départ en cours : rien sur la personne.
   const TECHNIQUE = ['v', 'lueA', 'ecart', 'depart'];
   expect(Object.keys(memoire.lire()).sort()).toEqual([...Object.keys(DIT_DANS_LE_BLOC), ...TECHNIQUE].sort());
   memoire.cle();
   expect([...boite.keys()], 'une seule entrée dans le stockage local').toEqual(['baromatch:invite']);
-  // « Le garder » : il ne reste que les soirées et les liens, et la page les retire à la première visite, plus de 30 jours après.
-  memoire.noter({ pseudo: 'nico', liens: { abc: {} } });
-  const { liens, partie, ...reste } = memoire.partir({ vers: 'compte', le: 0, soirees: [{}] });
-  expect([Object.keys(liens), partie.soirees]).toEqual([['abc'], [{}]]);
+  // « Le garder » : il ne reste que les soirées, les liens et la langue, et la page les retire à la première visite, plus de 30 jours après.
+  memoire.noter({ pseudo: 'nico', liens: { abc: {} }, langue: 'en' });
+  const { partie, liens, langue, ...reste } = memoire.partir({ vers: 'compte', le: 0, soirees: [{}] });
+  expect([partie.soirees, Object.keys(liens), langue]).toEqual([[{}], ['abc'], 'en']);
   expect(Object.entries(reste).filter(([, valeur]) => valeur), 'plus rien d’autre que la version').toEqual([['v', 1]]);
   expect([29, 31].map((jours) => perimee(memoire.lire(), jours * 24 * 3_600_000))).toEqual([false, true]);
   // « Effacer mes données » et « La page retire tout ça » : la mémoire part d’un coup, les liens avec.

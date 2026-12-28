@@ -128,6 +128,23 @@ test.describe('le lien d’un ami', () => {
     await expect(titre(page)).toHaveText('Ta place est gardée');
   });
 
+  test('deux appuis coup sur coup, deux fois « Entrée » : une seule demande de chaque', async ({ page }) => {
+    const s = await jouerLeServeur(page);
+    const enAttente = [];
+    await page.route(/\/guests$/, async (route) => { if (route.request().method() === 'POST') await new Promise((suite) => { enAttente.push(suite); }); await route.fallback(); });
+    await aLHeure(page, aParis('17:30'));
+    await page.goto(LIEN);
+    await ecrire(page);
+    await page.locator('#invite-doigt').evaluate((bouton) => { bouton.click(); bouton.click(); });
+    await expect.poll(() => enAttente.length).toBe(1);
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(150);
+    expect(enAttente).toHaveLength(1);
+    enAttente[0]();
+    await expect(titre(page)).toHaveText('Ta place est gardée');
+    expect(s.faites()).toEqual(['GET /tablee/x', 'POST /guests', 'POST /tablee/x/join', 'GET /guests/me']);
+  });
+
   test('le doigt qui glisse ailleurs ne garde rien', async ({ page }) => {
     const s = await jouerLeServeur(page);
     await aLHeure(page, aParis('17:30'));
@@ -377,6 +394,29 @@ test.describe('la soirée avance', () => {
     await expect.poll(lectures).toBe(2);
   });
 
+  test('la page cachée ne demande rien ; revenue sous les yeux, elle relit tout de suite', async ({ page }) => {
+    const s = await ouvrir(page, CHEZ_UN_AMI(), aParis('20:20'));
+    const lectures = () => s.faites().filter((d) => d === 'GET /guests/me').length;
+    const cacher = (cachee) => page.evaluate((oui) => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => oui }); document.dispatchEvent(new Event('visibilitychange')); }, cachee);
+    await expect.poll(lectures).toBe(1);
+    await cacher(true);
+    await page.clock.runFor(600_000);
+    await page.waitForTimeout(100);
+    expect(lectures()).toBe(1);
+    await cacher(false);
+    await expect.poll(lectures).toBe(2);
+  });
+
+  test('un téléphone qui retarde de cinq heures : la page vit à l’heure du bar, pas à la sienne', async ({ page }) => {
+    const s = await jouerLeServeur(page, { page: CHEZ_UN_AMI(), maintenant: () => aParis('20:20') });
+    await aLHeure(page, aParis('15:20'));
+    await retenir(page, suivi(s.page));
+    await page.goto(LIEN);
+    await expect(titre(page)).toHaveText('Montre ce QR à la porte');
+    await expect(page.locator('.invite__sur')).toHaveText('Coup d’envoi dans 40\u00a0min');
+    await expect(page.locator('#invite')).toHaveAttribute('data-heure', 'lampe');
+  });
+
   test('touché, le sous-bock montre son QR ; touché encore, le QR prend la largeur, puis revient', async ({ page }) => {
     await ouvrir(page, CHEZ_UN_AMI(), aParis('17:30'));
     await expect(titre(page)).toHaveText('Ta place est gardée');
@@ -471,6 +511,25 @@ test.describe('la soirée avance', () => {
     await expect(titre(page)).toHaveText('On t’a gardé une place');
   });
 
+  for (const [bouton, quand] of [['#invite-rendre', '17:30'], ['#invite-rendre', '20:20'], ['#invite-retard', '20:20'], ['#invite-effacer', '17:30'], ['#invite-effacer', '20:20']]) {
+    test(`deux appuis coup sur coup sur ${bouton}, à ${quand} : la question s’ouvre, et rien n’est rendu, dit ni effacé`, async ({ page }) => {
+      for (const [width, height] of [[320, 568], [390, 664], [412, 915]]) {
+        await page.setViewportSize({ width, height });
+        const s = await ouvrir(page, CHEZ_UN_AMI(), aParis(quand));
+        await page.locator(bouton).scrollIntoViewIfNeeded();
+        const r = await page.locator(bouton).boundingBox();
+        const appui = () => page.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2);
+        await appui();
+        await page.waitForTimeout(140);
+        await appui();
+        await page.waitForTimeout(250);
+        await expect(page.locator('.invite__question')).toBeVisible();
+        expect(s.faites().filter((d) => /^DELETE|delete$|late$/.test(d)), `${width} × ${height}`).toEqual([]);
+        await page.unrouteAll({ behavior: 'ignoreErrors' });
+      }
+    });
+  }
+
   test('« Effacer mes données » : la question, puis plus rien dans ce navigateur, et la page le dit', async ({ page }) => {
     const s = await ouvrir(page, CHEZ_UN_AMI(), aParis('17:30'));
     await page.locator('#invite-effacer').click();
@@ -539,6 +598,7 @@ test('la clé, le code du lien, les six chiffres et le prénom ne vont ni dans u
   page.on('request', (r) => adresses.push(r.url()));
   page.on('console', (m) => dits.push(m.text()));
   const s = await jouerLeServeur(page);
+  await page.context().route('https://www.google.com/**', (route) => route.fulfill({ contentType: 'text/html', body: '<p>La carte</p>' }));
   await aLHeure(page, aParis('17:30'));
   await page.goto(LIEN);
   await ecrire(page, 'Prénomrare');
@@ -549,8 +609,13 @@ test('la clé, le code du lien, les six chiffres et le prénom ne vont ni dans u
   const partout = [...adresses, ...dits, page.url(), await page.title(), ...s.demandes.map((d) => JSON.stringify(d.entetes))].join('\n');
   for (const secret of [cle, '495260', 'Prénomrare', encodeURIComponent('Prénomrare')]) expect(partout).not.toContain(secret);
   expect(s.demandes.filter((d) => JSON.stringify(d.corps ?? '').includes(cle)).map((d) => d.quoi)).toEqual(['POST /guests']);
-  // Les liens qui sortent de la page ne disent pas d’où l’on vient : l’adresse de la page porte le code de la table.
-  expect(await page.evaluate(() => document.querySelector('meta[name=referrer]')?.content ?? 'strict-origin-when-cross-origin')).toMatch(/no-referrer|strict-origin/);
+  // Le code de la table n’est que dans l’adresse de la page et dans les demandes au serveur : ni écrit ailleurs, ni dit à qui l’on va voir ensuite.
+  expect([...dits, await page.title(), await page.locator('#invite').innerText()].join('\n')).not.toContain(LIEN_DU_CONTRAT);
+  const carte = page.context().waitForEvent('request', (r) => r.url().startsWith('https://www.google.com/maps/'));
+  await page.locator('.invite__tete a').first().click();
+  const demande = await carte;
+  expect(demande.url()).not.toContain(LIEN_DU_CONTRAT);
+  expect((await demande.allHeaders()).referer ?? '').not.toContain('/t/');
 });
 
 test('l’anglais : toute la page, son titre d’onglet et sa langue ; on change d’un appui', async ({ browser, baseURL }) => {
@@ -569,6 +634,9 @@ test('l’anglais : toute la page, son titre d’onglet et sa langue ; on change
   await expect(titre(page)).toHaveText('On t’a gardé une place');
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
   await expect(page.locator('.lien-evitement')).toHaveText('Aller au contenu');
+  // Son choix tient : la page rouverte lui parle toujours français.
+  await page.reload();
+  await expect(titre(page)).toHaveText('On t’a gardé une place');
   await contexte.close();
 });
 
@@ -729,6 +797,25 @@ for (const [nom, [sienne, quand]] of Object.entries(ECRANS)) {
     });
   }
 }
+
+test('un navigateur d’avant 2023, sans les règles récentes de la feuille : le rond, le geste et le code tiennent quand même', async ({ page }) => {
+  await page.route('**/invite.css', async (route) => {
+    const reponse = await route.fetch();
+    const feuille = (await reponse.text()).replace(/@supports \(width: 1cqi\)[^\n]*\n/, '').replace(/@container [\s\S]*?\n\}\n/, '').replace(/ font-size: clamp\([^;]*cqi[^;]*;/, '').replace('container-type: inline-size; ', '');
+    expect(feuille).not.toMatch(/cqi|:has\(|@container/);
+    await route.fulfill({ response: reponse, body: feuille });
+  });
+  await jouerLeServeur(page, { maintenant: () => aParis('20:10') });
+  await aLHeure(page, aParis('20:10'));
+  await page.goto(LIEN);
+  expect((await page.locator('.rond-i:not(.rond-i--ami)').boundingBox()).width).toBeGreaterThan(300);
+  await ecrire(page);
+  await tenirLeDoigt(page, 1700);
+  await page.locator('#invite-code').click();
+  // La languette glisse de sous le rond, puis s’arrête : ses chiffres sont alors entiers.
+  const sousLeRond = async () => { const [rond, chiffres] = await Promise.all(['.rond-i:not(.rond-i--ami)', '.languette--grande b'].map((quoi) => page.locator(quoi).boundingBox())); return Math.round(chiffres.y - rond.y - rond.height); };
+  await expect.poll(sousLeRond, { message: 'le rond couvre les six chiffres' }).toBeGreaterThanOrEqual(-2);
+});
 
 test('rien ne saute : l’invitation arrive après la page, puis la place, sans que ce qu’on voit ne bouge', async ({ page }) => {
   await page.addInitScript(() => { window.sauts = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.sauts += e.value; }).observe({ type: 'layout-shift', buffered: true }); });

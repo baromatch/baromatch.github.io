@@ -77,6 +77,59 @@ a.prochain__nom:hover { color: inherit; text-decoration: underline; text-decorat
   .scene--competition :is(.scene__phrase, .scene__etat), .prochain:has(.prochain__question) ~ .scene__fait { order: 1; }
 }
 
+/* Le programme en mots, au premier écran d’une compétition (journee.mjs) : le jour dans la marge, l’heure, le match ; au téléphone, l’objet
+   passe dessous. */
+.programme { container-type: inline-size; width: 100%; }
+.horaires__dates { margin: 0; font-size: 1.0625rem; font-weight: 750; line-height: 1.25; letter-spacing: -0.01em; }
+.horaires__dates b { display: block; font-weight: inherit; }
+.horaires__dates b + span, .horaires__question { color: rgba(247, 247, 249, 0.84); font-size: 0.9375rem; font-weight: 550; letter-spacing: 0; }
+.horaires__question { margin: 0; font-weight: 600; font-stretch: 85%; line-height: 1.3; }
+.rangee { display: block; }
+.programme > .horaires__question:first-child { margin-top: 2px; }
+.horaires__question + .horaires__dates { margin-top: 5px; }
+.horaires__question :is(a, .prochain__reponse) { color: var(--blanc-nuit); font-weight: 750; }
+.horaires__question a { text-underline-offset: 3px; }
+.horaires { width: 100%; margin: 6px 0 8px; border-collapse: collapse; font-size: 1rem; font-variant-numeric: tabular-nums; line-height: 1.32; }
+.horaires :is(th, td) { padding: 0; text-align: left; vertical-align: top; }
+.horaires th { width: 4.1em; font-weight: 750; font-stretch: 88%; white-space: nowrap; }
+.horaires td { width: 3.2em; font-weight: 750; white-space: nowrap; }
+.horaires td:last-child { width: auto; font-weight: 600; font-stretch: 85%; white-space: normal; }
+.horaires tbody + tbody > tr:first-child > * { padding-top: 5px; border-top: 1px solid rgba(255, 255, 255, 0.2); }
+.horaires tbody:has(+ tbody) > tr:last-child > td { padding-bottom: 5px; }
+.programme sup { font-size: 0.62em; line-height: 0; }
+@media (max-width: 899.98px) {
+  .horaires__dates { font-stretch: 85%; }
+  .scene--en-mots .scene__fixe { grid-template-rows: auto auto minmax(min-content, 1fr); }
+  .scene--en-mots .objet { grid-area: 3 / 1; }
+}
+:lang(en) .horaires th { width: 3.7em; }
+:lang(en) .horaires td { width: 4.75em; }
+:lang(en) .horaires td:last-child { width: auto; }
+/* Un petit téléphone : chaque match garde sa ligne, et le bouton son premier écran. */
+@media (max-width: 379.98px) {
+  .horaires { margin: 4px 0; font-size: 0.9375rem; line-height: 1.27; }
+  .horaires th { width: 3.5em; font-stretch: 80%; }
+  .horaires td { width: 3em; font-stretch: 85%; }
+  .horaires td:last-child { font-stretch: 82%; }
+  .horaires__dates { font-size: 1rem; }
+  .horaires__dates b + span, .horaires__question { font-size: 0.875rem; }
+  :lang(en) .horaires th { width: 3.2em; }
+  :lang(en) .horaires td { width: 4.1em; }
+  :lang(en) .horaires td:last-child { width: auto; }
+}
+@media (max-width: 359.98px) {
+  .scene--en-mots .titre__h > span:nth-child(n) { --haut: 7svh; }
+  .horaires { font-size: 0.875rem; line-height: 1.26; }
+  .programme .horaires__question { font-size: 0.8125rem; font-stretch: 78%; }
+}
+/* Un texte très agrandi : des colonnes étroites, « pm » sous l’heure. */
+@container (max-width: 16em) {
+  .horaires tr > :is(th, td):nth-child(n) { width: 2.75em; font-stretch: 75%; }
+  .horaires tr > th:nth-child(n) { width: 3.1em; }
+  .horaires tr > td:last-child:nth-child(n) { width: auto; letter-spacing: -0.02em; }
+  .horaires small { display: block; line-height: 1; }
+}
+
 /* Un club : la pile */
 .disque { display: grid; place-items: start center; margin: 2px 0 -12px; pointer-events: none; }
 .disque::before { content: none; }
@@ -213,6 +266,8 @@ a.affiches__match:is(:hover, :focus-visible) .belle { transform: translateY(-5px
 .affiches small { display: block; margin-top: 9px; font-size: min(0.8125rem, 19cqi); font-weight: 700; line-height: 1.2; }
 .affiches .regarder-compte { margin: 0; font-size: inherit; }
 .affiches + .rangs { margin-top: 22px; }
+.par-jour { margin-top: -10px; }
+.jours + .par-jour { margin-top: 0; }
 .pli { border-top: 1px solid var(--filet); }
 h2 + .pli, .plis > :first-child > .pli:first-child { margin-top: 18px; border-top: 1.5px solid var(--nuit); }
 .pli summary { display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 0 12px; min-height: 76px; padding: 11px 0; list-style: none; cursor: pointer; }
@@ -290,6 +345,8 @@ h2 + .pli, .plis > :first-child > .pli:first-child { margin-top: 18px; border-to
   .journee:has(.affiches > :nth-child(3)) { grid-column: 1 / -1; }
   .journee:not(:has(.affiches > :nth-child(3))) .affiches:nth-child(n) { --n: 2; }
   /* Les clubs, à la fin, sur les deux pages. */
+  /* Des jours en lignes : un par page, côte à côte */
+  .par-jour { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 112px; }
   /* Beaucoup de jours : deux colonnes, une par page */
   .plis { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; column-gap: 112px; margin-top: 18px; }
   .plis > :nth-child(n) > .pli:first-child { margin-top: 0; border-top: 1.5px solid var(--nuit); }
@@ -319,6 +376,17 @@ h2 + .pli, .plis > :first-child > .pli:first-child { margin-top: 18px; border-to
   .prochain__nom--long { font-size: 1.75rem; }
   .prochain { font-size: 1.25rem; }
   .prochain__ou, .prochain__question, .prochain .decompte:not(.reste) { font-size: 1.0625rem; }
+  .scene--en-mots .titre__h > span:nth-child(n) { --haut: 13svh; }
+  .scene--en-mots .scene__mots { gap: 10px 20px; padding-top: 20px; }
+  .horaires { margin: 8px 0 10px; font-size: 1.0625rem; }
+  .horaires__dates { font-size: 1.25rem; }
+  .horaires__dates b + span, .horaires__question { font-size: 1rem; }
+  @media (max-height: 760px) {
+    .scene--en-mots .titre__h > span:nth-child(n) { --haut: 11svh; }
+    .scene--en-mots .scene__mots { padding-top: 12px; }
+    .horaires { margin: 5px 0 8px; font-size: 1rem; }
+    .horaires__dates { font-size: 1.125rem; }
+  }
   .scene__fait { font-size: 1.125rem; }
   .carton .scene__phrase { max-width: 27em; font-size: 1.125rem; line-height: 1.4; }
   .carton .scene__bouton { min-height: 60px; padding: 12px 38px; font-size: 1.25rem; }

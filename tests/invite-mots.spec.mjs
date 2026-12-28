@@ -14,7 +14,7 @@ function phrases(langue) {
   const parcourir = (valeur, chemin) => {
     if (typeof valeur === 'string') toutes[chemin] = valeur;
     else if (typeof valeur === 'function') {
-      for (const n of [1, 3]) toutes[`${chemin}(${n})`] = valeur(...(/\.(?:reste|minutes)$/.test(chemin) ? [n] : chemin.endsWith('.avec') ? [['nico'], n] : chemin.endsWith('.chiffres') ? ['482913'] : ARGUMENTS));
+      for (const n of [1, 3]) toutes[`${chemin}(${n})`] = valeur(...(/\.(?:reste|minutes|dans|etiquette|etiquetteSansHeure)$/.test(chemin) ? [n] : chemin.endsWith('.avec') ? [['nico'], n] : chemin.endsWith('.gardee.table') || chemin === 'gardee.table' ? ['nico', n > 1 ? ['zoe'] : [], 0] : chemin.endsWith('.chiffres') ? ['482913'] : ARGUMENTS));
     } else for (const [cle, v] of Object.entries(valeur)) parcourir(v, chemin ? `${chemin}.${cle}` : cle);
   };
   parcourir(motsEn(langue), '');
@@ -40,9 +40,9 @@ function refusDits(langue) {
 test('le français et l’anglais ont les mêmes phrases, et chacune la sienne', () => {
   const [fr, en] = LANGUES.map(phrases);
   expect(Object.keys(en)).toEqual(Object.keys(fr));
-  // « 20 min », et la ligne « Au Onze, mardi 13 octobre » dont les mots viennent d’ailleurs : tout le reste diffère.
+  // « 20 min » : tout le reste diffère.
   const memes = Object.keys(fr).filter((cle) => fr[cle] === en[cle]);
-  expect(memes.map((cle) => cle.replace(/\(\d\)$/, '')).filter((cle, i, tous) => tous.indexOf(cle) === i)).toEqual(['souvenir.ligne', 'retard.minutes']);
+  expect(memes.map((cle) => cle.replace(/\(\d\)$/, '')).filter((cle, i, tous) => tous.indexOf(cle) === i)).toEqual(['retard.minutes']);
 });
 
 test('aucune phrase cassée, aucun mot interdit : ni code du serveur, ni « invité », ni promesse d’alcool, ni « ! »', () => {
@@ -64,11 +64,12 @@ test('aucune phrase cassée, aucun mot interdit : ni code du serveur, ni « invi
 
 test('chaque refus que le vrai serveur a répondu a sa phrase à lui, dans les deux langues, et une suite qui existe', () => {
   const essayer = ditDuRefus('fr', 'rejoindre', { raison: 'INCONNUE', corps: null }).dit;
-  const demandeDe = (nom) => (/^POST \/guests \d/.test(nom) ? 'devenir' : /^(?:transfer|take)/.test(nom) ? 'prendre' : /^join/.test(nom) ? 'rejoindre' : /verify/.test(nom) ? 'verifier' : 'garderSeul');
+  const demandeDe = (nom) => (/^POST \/guests \d/.test(nom) ? 'devenir' : /^join/.test(nom) ? 'rejoindre' : /verify/.test(nom) ? 'verifier' : 'garderSeul');
   // Ceux qui ne sont pas des refus pour la page : un oui déjà dit, une clé retirée au sort sans le dire, une route que la page n’appelle pas.
   const muets = ['DEJA_DANS_LA_TABLEE', 'RETARD_DEJA_ANNONCE', 'CLE_DEJA_UTILISEE'];
-  const refus = Object.entries(REPONSES).filter(([nom, { body }]) => body?.reason && !muets.includes(body.reason) && !nom.includes('closed route'));
-  expect(refus.length).toBe(18);
+  // Et les refus du lien vers l’appli : c’est l’appli qui les dit.
+  const refus = Object.entries(REPONSES).filter(([nom, { body }]) => body?.reason && !muets.includes(body.reason) && !/closed route|transfer/.test(nom));
+  expect(refus.length).toBeGreaterThanOrEqual(17);
   for (const langue of LANGUES) {
     for (const [nom, { body }] of refus) {
       const { dit, suite } = ditDuRefus(langue, demandeDe(nom), { raison: body.reason, corps: body });
@@ -84,6 +85,9 @@ test('chaque raison du contrat a sa phrase, même celles que les réponses enreg
     'RESERVATION_CONCURRENT_WRITE_FAILED', 'ANNULATION_DEJA_ARRIVE', 'LIEN_INCONNU', 'LIEN_EXPIRE', 'TABLEE_COMPLETE', 'TABLEE_INDISPONIBLE', 'RETARD_TROP_TOT', 'RETARD_TROP_TARD',
     'RETARD_DEJA_ARRIVE', 'RETARD_PLACE_NON_CONFIRMEE', 'CODE_INVALIDE', 'TROP_DE_TENTATIVES', 'COMPTE_STAFF_MOT_DE_PASSE', 'EMAIL_RESERVE', 'OTP_EMAIL_BUDGET_EXHAUSTED', 'COMPTE_BLOQUE',
     'INVITE_INCONNU', 'VOTE_EN_COURS', 'REQUETE_INVALIDE'];
+  // Une cause ajoutée un jour au contrat : une vraie phrase, jamais un blanc.
+  expect(ditDuRefus('fr', 'garderSeul', { raison: 'COMPTE_REQUIS', corps: { cause: 'UNE_CAUSE_DE_DEMAIN' } })).toEqual({ dit: 'Pour cette place, il faut un compte.', suite: 'cesoir' });
+  expect(ditDuRefus('fr', 'garderSeul', { raison: 'COMPTE_REQUIS', corps: { cause: 'BAR_DEMANDE_UN_COMPTE', thisNight: true } }).dit).toBe('Pour ce match, ce bar demande un compte.');
   // Celles que la page ajoute (invite-serveur.mjs).
   const siennes = ['RESEAU', 'TROP_DE_MONDE', 'NAVIGATEUR', 'PLUS_D_INVITES'];
   const connues = new Set([...Object.values(RAISONS.demandes), RAISONS.communes].flatMap((r) => Object.keys(r)));

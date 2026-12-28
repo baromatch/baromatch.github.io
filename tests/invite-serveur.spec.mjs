@@ -227,55 +227,34 @@ test('« Ouvrir dans l’appli » : un code demandé au moment du geste, jamais 
   const T = 'POST /guests/transfer';
   const inconnu = 'POST /guests/session 404 INVITE_INCONNU';
   const m = monter({ [T]: T, 'POST /guests/session': inconnu }, { connu: { ...INVITE, page: GARDEE() } });
-  expect(await m.serveur.emporter('appli')).toEqual({ ok: true, code: corps(T).code });
+  expect(await m.serveur.emporter()).toEqual({ ok: true, code: corps(T).code });
   expect(m.appels[0].corps).toEqual({ guestKey: INVITE.cle });
   await m.serveur.lire();
   expect(m.memoire.lire()).toMatchObject({ cle: null, page: null, partie: { vers: 'appli', soirees: [{ passNumber: GARDEE().places[0].passNumber }] } });
   // Le code a fait son temps sans servir, et la clé ouvre encore : une clé fermée plus tard voudra dire « effacé », pas « dans l’appli ».
   const [avant, apres] = ['2026-10-13T18:19:00.000Z', '2026-10-13T18:21:00.000Z'].map((now) => ({ status: 200, body: { ...GARDEE(), now } }));
   const reste = monter({ [T]: T, 'POST /guests/session': 'POST /guests/session', 'GET /guests/me': [avant, apres] }, { connu: INVITE });
-  await reste.serveur.emporter('appli');
+  await reste.serveur.emporter();
   await reste.serveur.lire();
   expect(reste.memoire.lire().depart).toMatchObject({ vers: 'appli' });
   await reste.serveur.lire();
   expect(reste.memoire.lire().depart).toBeNull();
   // Sans réseau, pas de code : la page n’attend aucun départ.
   const coupe = monter({ [T]: 'coupure' }, { connu: INVITE });
-  expect(await coupe.serveur.emporter('appli')).toMatchObject({ ok: false, raison: 'RESEAU' });
+  expect(await coupe.serveur.emporter()).toMatchObject({ ok: false, raison: 'RESEAU' });
   expect(coupe.memoire.lire().depart).toBeNull();
 });
 
-test('une place qui arrive d’un autre navigateur : on regarde à qui elle est, puis on la prend avec une clé à soi, gardée avant la demande', async () => {
-  const [LOOK, TAKE] = ['POST /guests/transfer/look', 'POST /guests/transfer/take'];
-  const { code } = corps('POST /guests/transfer');
-  let gardeeAvant = null;
-  const m = monter({ [LOOK]: LOOK, [TAKE]: TAKE }, { surAppel: (a) => { if (a.chemin === TAKE) gardeeAvant = JSON.parse(m.boite.getItem(CLE_DU_STOCKAGE)).cle; } });
-  expect(await m.serveur.regarder(code)).toEqual({ ok: true, pseudo: corps(LOOK).nickname, soirees: corps(LOOK).evenings });
-  expect(m.memoire.lire().cle).toBeNull();
-  expect(await m.serveur.prendre(code)).toEqual({ ok: true });
-  expect(m.appels.at(-1).corps).toEqual({ code, guestKey: gardeeAvant });
-  expect(gardeeAvant).toMatch(CLE);
-  expect(m.memoire.lire()).toMatchObject({ cle: gardeeAvant, pseudo: corps(TAKE).user.username });
-  for (const a of m.appels) expect(`${a.url} ${JSON.stringify(a.entetes)}`).not.toMatch(new RegExp(`${code}|${gardeeAvant}`));
-});
-
-test('un lien mort, ou coupé en route : celui que ce navigateur suivait déjà n’est pas oublié ; un navigateur vide reste vide', async () => {
-  const TAKE = 'POST /guests/transfer/take';
-  const { code } = corps('POST /guests/transfer');
-  for (const [reponse, raison] of [['transfer 410 LIEN_EXPIRE', 'LIEN_EXPIRE'], ['coupure', 'RESEAU']]) {
-    const suivi = monter({ [TAKE]: reponse }, { connu: { ...INVITE, page: GARDEE() } });
-    expect(await suivi.serveur.prendre(code)).toMatchObject({ ok: false, raison });
-    expect(suivi.memoire.lire()).toMatchObject({ cle: INVITE.cle, page: { user: GARDEE().user } });
-  }
-  const vide = monter({ [TAKE]: 'transfer 410 LIEN_EXPIRE' });
-  expect((await vide.serveur.prendre(code)).ok).toBe(false);
-  expect(vide.memoire.lire().cle).toBeNull();
-  // Celui qui prend la place d’un autre dans ce navigateur : l’ancien part une fois la nouvelle place arrivée, jamais avant.
-  const remplace = monter({ [TAKE]: ['take 409 CLE_DEJA_UTILISEE', TAKE] }, { connu: { ...INVITE, page: GARDEE() } });
-  expect(await remplace.serveur.prendre(code)).toEqual({ ok: true });
-  const [un, deux] = remplace.appels.map((a) => a.corps.guestKey);
-  expect(new Set([un, deux, INVITE.cle]).size).toBe(3);
-  expect(remplace.memoire.lire()).toMatchObject({ cle: deux, page: null, pseudo: corps(TAKE).user.username });
+test('la table est complète : les soirées du bar se lisent sans clé ni session, puis une place à soi se garde, pour un à quatre', async () => {
+  const [BAR, HOLD] = ['GET /public/bars/le-onze', 'POST /bars/bar_onze/match-nights/match_psg_lens/reservations'];
+  const m = monter({ [BAR]: 'GET /public/bars/:slug', 'POST /guests/session': 'POST /guests/session', [HOLD]: ['coupure', 'POST …/reservations'] }, { connu: INVITE });
+  const { soirees } = await m.serveur.lireLeBar('le-onze');
+  expect(soirees[0]).toMatchObject({ matchId: 'match_psg_lens' });
+  expect(m.appels[0].entetes).toEqual({ Accept: 'application/json' });
+  expect(await m.serveur.garderSeul({ bar: 'bar_onze', match: 'match_psg_lens', combien: 2 })).toEqual({ ok: true, place: corps('POST …/reservations').id });
+  expect(m.appels.filter((a) => a.chemin === HOLD).map((a) => a.corps)).toEqual([{ partySize: 2 }, { partySize: 2 }]);
+  const pris = monter({ 'POST /guests/session': 'POST /guests/session', [HOLD]: 'hold 403 PLACES_SANS_COMPTE_PRISES' }, { connu: INVITE });
+  expect(await pris.serveur.garderSeul({ bar: 'bar_onze', match: 'match_psg_lens', combien: 4 })).toMatchObject({ ok: false, raison: 'COMPTE_REQUIS', corps: { cause: 'PLACES_SANS_COMPTE_PRISES' } });
 });
 
 test('« Effacer » : fait, ou déjà fait, et ce navigateur ne garde rien ; sans réseau, la page ne dit pas que c’est effacé', async () => {

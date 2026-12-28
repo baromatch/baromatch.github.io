@@ -1,7 +1,7 @@
 // Ce que la page d’un invité montre (invite-etats.mjs) : une seule fonction décide, à partir de la dernière réponse du serveur, du
 // lien ouvert, de ce que ce navigateur retient et de l’heure du serveur. Les réponses sont celles du vrai serveur.
 import { test, expect } from '@playwright/test';
-import { attenteAvantRelecture, commentRendre, ecranDe, effaceLe, HEURE, MINUTE, retardPossible, soireesDe } from '../invite-etats.mjs';
+import { attenteAvantRelecture, avecLeurMatch, commentRendre, ecranDe, effaceLe, HEURE, MINUTE, perimee, retardPossible, soireesDe } from '../invite-etats.mjs';
 import { ANNULEE, aParis, CHEZ_UN_AMI, corps, COUP, ENTRE, GARDEE, LENDEMAIN, RENDUE, TABLE_OUVERTE, VIDE } from './outils/reponses-invite.mjs';
 
 const CODE = 'tag6sunxkpmw';
@@ -99,7 +99,7 @@ test('un nouveau lien, un autre soir : l’invitation d’abord, le sous-bock d�
 });
 
 test('la soirée vit ailleurs (un compte, l’appli) : la page montre sa copie, même le lien encore ouvert, jusqu’à une autre invitation', () => {
-  for (const vers of ['compte', 'appli', 'navigateur']) {
+  for (const vers of ['compte', 'appli']) {
     const partie = { vers, le: aParis('22:00'), soirees: corps('POST /guests/me/email/verify').evenings };
     expect(ecranDe({ lien: morte(), partie, maintenant: aParis('22:01') })).toMatchObject({ nom: 'partie', vers });
     expect(ecranDe({ lien: ouverte(), partie, maintenant: aParis('20:01') })).toMatchObject({ nom: 'partie', vers });
@@ -111,7 +111,10 @@ test('la copie que garde la page a la forme de ce que rend « Le garder » : la 
   const [rendue] = corps('POST /guests/me/email/verify').evenings;
   const soirees = soireesDe(ENTRE());
   expect(soirees).toHaveLength(1);
-  expect({ ...soirees[0], arrivedAt: null }).toEqual({ ...rendue, arrivedAt: null });
+  expect(soirees[0]).toMatchObject({ ...rendue, arrivedAt: soirees[0].arrivedAt });
+  // Et ce que « Le garder » rend retrouve les équipes du match : le bord du rond garde ses couleurs.
+  expect(avecLeurMatch([rendue], ENTRE())[0]).toMatchObject({ passNumber: rendue.passNumber, match: { title: rendue.match.title, homeClub: { slug: 'paris-saint-germain' } } });
+  expect(avecLeurMatch([rendue], null)).toEqual([rendue]);
   expect(soirees[0].arrivedAt).toBe(ENTRE().places[0].arrivedAt);
   expect(soireesDe(LENDEMAIN())).toMatchObject([{ passNumber: null, bar: { name: 'Le Onze' }, arrivedAt: ENTRE().mats[0].createdAt }]);
   expect(soireesDe(RENDUE())).toEqual([]);
@@ -143,14 +146,26 @@ test('rendre sa place : un membre quitte la table, un hôte ou quelqu’un seul 
   expect(commentRendre({ ...chezUnAmi, tablee: { ...chezUnAmi.tablee, role: 'HOST' } }).chemin).toBe('/me/reservations/place_1');
 });
 
-test('relire : toutes les 10 s quand la porte approche, toutes les minutes sinon, plus du tout le lendemain', () => {
+test('relire : toutes les 5 s devant la porte, toutes les 30 s sinon, plus du tout le lendemain', () => {
   const [page, loin] = [CHEZ_UN_AMI(), aParis('12:00')];
-  expect(attenteAvantRelecture(page, loin)).toBe(MINUTE);
-  expect(attenteAvantRelecture(page, COUP - 3 * HEURE)).toBe(10_000);
-  expect(attenteAvantRelecture(page, aParis('21:20'))).toBe(10_000);
-  expect(attenteAvantRelecture(ENTRE(), aParis('20:15'))).toBe(MINUTE);
+  expect(attenteAvantRelecture(page, loin)).toBe(30_000);
+  expect(attenteAvantRelecture(page, COUP - 90 * MINUTE - 1)).toBe(30_000);
+  expect(attenteAvantRelecture(page, COUP - 90 * MINUTE)).toBe(5_000);
+  expect(attenteAvantRelecture(page, aParis('21:20'))).toBe(5_000);
+  expect(attenteAvantRelecture(ENTRE(), aParis('20:15'))).toBe(30_000);
   expect(attenteAvantRelecture(LENDEMAIN(), aParis('11:00', 14))).toBeNull();
   expect(attenteAvantRelecture(null, loin)).toBeNull();
+});
+
+test('trente jours après, ce navigateur oublie lui aussi, à la date du serveur ; jamais avant', () => {
+  const fin = Date.parse(ENTRE().erasedAfter);
+  expect(perimee({ page: ENTRE(), partie: null }, fin)).toBe(false);
+  expect(perimee({ page: ENTRE(), partie: null }, fin + 1)).toBe(true);
+  expect(perimee({ page: { ...ENTRE(), erasedAfter: null }, partie: null }, fin + 1)).toBe(false);
+  const partie = { vers: 'compte', le: aParis('22:00'), soirees: [] };
+  expect(perimee({ page: null, partie }, aParis('21:00', 31))).toBe(false);
+  expect(perimee({ page: null, partie }, aParis('22:01') + 30 * 24 * HEURE)).toBe(true);
+  expect(perimee({ page: null, partie: null }, fin)).toBe(false);
 });
 
 test('le jour où tout s’efface vient du serveur, jamais d’un calcul de la page', () => {

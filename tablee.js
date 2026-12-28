@@ -96,6 +96,17 @@
     appli.hidden = nom === "attente";
     appliDetail.hidden = !(vivante || enVote || gardee);
     ouvrir.hidden = !((vivante || enVote || gardee) && ANDROID);
+    passerLeLien(nom);
+  }
+
+  // Garder sa place sans compte (invite.js, chargé à part sur /t/) part de cette même lecture : l’invitation n’est demandée qu’une
+  // fois. Le dernier état reste sur le bloc, pour un fichier arrivé après lui.
+  var invitationLue = null;
+  function passerLeLien(nom) {
+    var lien = { code: code, etat: nom, invitation: nom === "ouverte" || nom === "pleine" ? invitationLue : null };
+    var bloc = document.getElementById("tablee");
+    bloc.baromatchLien = lien;
+    if (typeof CustomEvent === "function") document.dispatchEvent(new CustomEvent("baromatch:lien", { detail: lien }));
   }
 
   function attendre() {
@@ -234,6 +245,7 @@
     var match = champs.match;
     var coup = champs.coup;
 
+    invitationLue = invitation;
     remplirLaCarte(texte(invitation.bar.address), invitation.arrivalTime ? date(invitation.arrivalTime) : null, nomBar, match, coup);
     var libres = typeof invitation.open === "number" ? invitation.open : null;
     if (invitation.full || libres === 0) {

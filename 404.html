@@ -6,7 +6,7 @@
 <!-- Politique de sécurité (GitHub Pages ne permet pas d’en-tête) : seulement les fichiers du site ; l’API Baromatch,
      que tablee.js et demande.js lisent (même hôte que API dans ces deux scripts) ; l’empreinte du script de tête. Une retouche
      de ce script change son empreinte : tests/politique-de-securite.spec.mjs donne la nouvelle. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-V/XW/WsnU+N7TqZ4qphxLkRTM8cRmoUYcTTS3TWwRFU='; style-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+pTWhRw/vt2BYw7HWIPOxl96zY2DsvvUvyam8hymwqs='; style-src 'self'; connect-src 'self' https://api-production-8ce4.up.railway.app; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>Page introuvable — Baromatch</title>
 <meta name="description" content="Le match, le bar, l’heure et la bande : ouvre le lien, même sans l’appli.">
 <meta name="theme-color" content="#0A0B10">
@@ -22,7 +22,9 @@
    ne répond qu’à l’origine exacte https://baromatch.fr : depuis www ou http, on y renvoie d’abord, même chemin (comme
    pour-les-bars-amorce.js), et ces scripts ne demandent rien (data-renvoi). Le lien d’un bar (/b/‹nom›) aussi, au jour :
    sa feuille et son script (/bar-du-lien.css, /bar-du-lien.js) ne se chargent que là, la feuille avant le premier
-   affichage. Une retouche de ce script change son empreinte dans script-src. */
+   affichage ; de même la place gardée sans compte depuis le lien d’une tablée (/invite.css, /invite.js). Qui suit déjà une
+   place dans ce navigateur (« est-suivi ») la voit tout de suite, sans l’invitation dessous. Une retouche de ce script change
+   son empreinte dans script-src. */
 (function () {
   var racine = document.documentElement;
   var hote = location.hostname.replace(/\.$/, "").toLowerCase();
@@ -32,15 +34,20 @@
   if ((hote === "baromatch.fr" || /\.baromatch\.fr$/.test(hote)) && location.origin !== "https://baromatch.fr") {
     racine.setAttribute("data-renvoi", "");
     location.replace("https://baromatch.fr" + location.pathname + location.search + location.hash);
-  } else if (racine.classList.contains("est-bar")) {
+  } else if (/\best-(bar|tablee)\b/.test(racine.className)) {
+    var bar = racine.classList.contains("est-bar");
     var feuille = document.createElement("link");
     feuille.rel = "stylesheet";
-    feuille.href = "/bar-du-lien.css";
+    feuille.href = bar ? "/bar-du-lien.css" : "/invite.css";
     feuille.setAttribute("blocking", "render");
     document.head.appendChild(feuille);
     var script = document.createElement("script");
-    script.src = "/bar-du-lien.js";
+    if (!bar) script.type = "module";
+    script.src = bar ? "/bar-du-lien.js" : "/invite.js";
     document.head.appendChild(script);
+    try {
+      if (!bar && /"(page|partie)":\{/.test(localStorage.getItem("baromatch:invite") || "")) racine.classList.add("est-suivi");
+    } catch (e) { /* stockage fermé : rien n’est suivi ici */ }
   }
 })();
 </script>

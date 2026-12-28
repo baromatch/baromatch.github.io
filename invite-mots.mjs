@@ -1,5 +1,6 @@
 /* Baromatch — les mots de la page de qui garde sa place sans compte, en français et en anglais, à un seul endroit.
-   Une chose, un nom : la place, la table, le bar, le code, le sous-bock. On dit « sans compte », jamais « invité » : pour un fan,
+   Une chose, un nom, les mêmes que dans l’appli : ta place, ta table, tes amis, ton QR, ton code, le sous-bock ; « garder » et
+   « rendre » ; « arrive vers » est un conseil, « jusqu’à » est la limite. On dit « sans compte », jamais « invité » : pour un fan,
    l’invité, c’est l’ami à table. Chaque refus du serveur a sa phrase et ce qu’on peut faire ensuite ; un refus qu’on ne connaît pas
    aussi. Rien n’est promis qui ne soit vrai : ni prévenu quand personne ne l’est, ni gardé avant la réponse du bar.
    Les heures s’écrivent « 21:00 », à l’heure de Paris, comme dans l’appli. */
@@ -55,6 +56,9 @@ export function auBar(langue, nom) {
 export const codeEnDeux = (code) => `${code.slice(0, 3)}\u2009${code.slice(3)}`;
 export const chiffreParChiffre = (code) => [...code].join(" ");
 
+/** « 40 min », « 1 h 05 ». */
+const duree = (minutes) => (minutes < 60 ? `${minutes}${NB}min` : `${Math.floor(minutes / 60)}${NB}h${minutes % 60 ? `${NB}${String(minutes % 60).padStart(2, "0")}` : ""}`);
+
 // ---------- Les mots ----------
 
 /** L’espace insécable que le français met devant « : ; ? » et dans les guillemets : écrite ici une fois, jamais oubliée plus bas. */
@@ -73,68 +77,74 @@ const fr = composer({
   annuler: "Annuler",
   confidentialite: "Ce qu’on garde de toi",
   regles: "Les règles",
+  mentions: "Mentions légales",
+  contenu: "Aller au contenu",
 
   invitation: {
     titre: "On t’a gardé une place",
-    chez: "À la table de la personne qui t’a envoyé ce lien.",
-    reste: (n) => (n < 2 ? `Il reste ${n} place.` : `Il reste ${n} places.`),
-    coup: (heure) => `Coup d’envoi à ${heure}`,
+    chez: "à la table de la personne qui t’a envoyé ce lien.",
+    quand: (jour, heure) => (heure ? `${jour} à ${heure}` : `${jour}, horaire à confirmer`),
     sansHeure: "Horaire à confirmer",
     rendezVous: (heure) => `Rendez-vous vers ${heure}`,
-    attend: (heure) => `Le bar t’attend jusqu’à ${heure}.`,
-    gratuit: "Gratuit. Sans compte, sans appli.",
+    gratuit: "Gratuit.",
+    attend: (heure) => `Le bar t’attend jusqu’à ${heure}, puis ta place repart.`,
+    sansRien: "Sans compte, sans appli.",
     dejaIci: (pseudo) => `Tu es toujours « ${pseudo} ».`,
     ailleurs: (quand, bar) => `Tu as aussi une place ${quand}, ${bar}.`,
   },
   formulaire: {
     prenom: "Ton prénom ou un pseudo",
-    prenomAide: "Ta table et le bar le verront.",
     age: `J’ai 18${NB}ans ou plus`,
     manquePrenom: "Écris d’abord ton prénom.",
     manqueAge: `Coche d’abord la case des 18${NB}ans.`,
-    efface: `Ton prénom et ta place s’effacent 30${NB}jours après le match.`,
+    vu: `Ta table et le bar voient ton prénom. Il s’efface avec ta place, 30${NB}jours après le match.`,
   },
   geste: {
-    tenir: "Maintiens pour garder ta place",
-    aide: "Garde le doigt jusqu’au bout.",
-    lache: "Rien n’est gardé. Garde le doigt jusqu’au bout.",
+    ici: "Maintiens",
+    nom: "Maintiens pour garder ta place",
+    touche: "Garde le doigt dessus.",
+    lache: "Lâché trop tôt ? Recommence.",
     plutot: "Plutôt un bouton",
     bouton: "Garder ma place",
     attente: "Une seconde, on s’occupe de ta place.",
   },
   gardee: {
     titre: "Ta place est gardée",
-    jusqua: (heure, bar) => `Jusqu’à ${heure}, ${bar}.`,
-    sansHeure: (bar) => `${majuscule(bar)}, le soir du match.`,
-    etiquette: "Ta place",
-    etiquetteJusqua: (heure) => `gardée jusqu’à ${heure}`,
-    pass: (numero) => `pass n°${NB}${numero}`,
-    entrer: (pseudo) => `À l’entrée, montre cette page ou dis « ${pseudo} ».`,
-    table: (hote) => `${hote} te voit à sa table.`,
+    vers: "Arrive vers",
+    retard: "Tu arrives vers",
+    jourDit: "Le bar t’attend",
+    etiquette: (n) => (n < 2 ? "Ta place" : `Tes ${n} places`),
+    etiquetteJusqua: (heure, n) => `${n < 2 ? "gardée" : "gardées"} jusqu’à ${heure}`,
+    etiquetteSansHeure: (n) => (n < 2 ? "gardée" : "gardées"),
+    aTonNom: (pseudo, numero) => (numero ? `À ton nom : ${pseudo}, n°${NB}${numero}` : `À ton nom : ${pseudo}`),
+    languette: "ton code",
+    table: (hote, noms, autres) => `${hote} te voit à sa table${noms.length ? `, avec ${liste("fr", noms, autres)}` : ""}.`,
     avec: (noms, autres) => `À table avec ${liste("fr", noms, autres)}.`,
-    voirLeCode: "Voir mon code",
+    voirLeCode: "Voir mon QR",
     revenir: "Pour revenir ici, rouvre le lien de l’invitation sur ce téléphone.",
-    capture: "Fais une capture d’écran : elle suffit à l’entrée.",
-    oubliera: "Ce navigateur oubliera cette page.",
+    capture: "Fais une capture d’écran : à la porte, elle suffit.",
     inviter: "Inviter mes amis",
   },
   porte: {
-    titre: "Montre ce code à l’entrée",
+    titre: "Montre ce QR à la porte",
+    languette: "Ça ne marche pas ? Dis ce code au comptoir.",
+    dans: (minutes) => `Coup d’envoi dans ${duree(minutes)}`,
+    commence: "Le match a commencé",
+    gardee: (heure) => `Le bar t’attend jusqu’à ${heure}.`,
     qr: "Code QR de ta place",
     chiffres: (code) => `Ton code : ${chiffreParChiffre(code)}`,
-    horsLigne: "Pas de réseau : ton code marche quand même.",
-    depassee: (heure) => `Ta place était gardée jusqu’à ${heure}. Montre quand même ton code à l’entrée.`,
+    horsLigne: "Pas de réseau : ton QR et ton code marchent quand même.",
+    depassee: (heure) => `Ta place était gardée jusqu’à ${heure}. Montre quand même ton code à la porte.`,
   },
   entree: {
     titre: "Tu y es.",
     ligne: (heure, bar) => `Arrivée validée à ${heure}, ${bar}.`,
-    tampon: "Arrivée",
+    tampon: "ARRIVÉE",
     tamponDit: (heure) => `Tampon du bar : arrivée à ${heure}.`,
     aToi: "Ce sous-bock est à toi.",
   },
   souvenir: {
     titre: "Tu y étais.",
-    ligne: (bar, date) => `${majuscule(bar)}, ${date}.`,
     efface: (date) => `Sans compte, il s’efface le ${date}.`,
   },
   garder: {
@@ -154,18 +164,17 @@ const fr = composer({
   partie: {
     compte: ["C’est gardé.", "Ton sous-bock est dans ton compte, avec ton e-mail."],
     appli: ["Ta place est dans l’appli.", "Ouvre l’appli pour la retrouver."],
-    navigateur: ["Ta place est dans ton autre navigateur.", "Ouvre-la là-bas pour la retrouver."],
   },
   retard: {
     bouton: "Je suis en retard",
-    titre: `Tu arrives dans combien de temps ?`,
+    titre: "Tu arrives dans combien de temps ?",
     minutes: (n) => `${n}${NB}min`,
-    dit: (vers, gardee) => `Le bar est prévenu : tu arrives vers ${vers}. Ta place est gardée jusqu’à ${gardee}.`,
+    dit: (vers, gardee) => `Le bar est prévenu : tu arrives vers ${vers}. Il t’attend jusqu’à ${gardee}.`,
     ditSansHeure: (vers) => `Le bar est prévenu : tu arrives vers ${vers}.`,
   },
   rendre: {
     bouton: "Je ne viens plus",
-    titre: `Tu rends ta place ?`,
+    titre: "Tu rends ta place ?",
     corps: "Elle repart à quelqu’un d’autre.",
     corpsTable: (hote) => (hote ? `Elle revient à la table de ${hote}.` : "Elle revient à la table."),
     corpsHote: "Tes amis gardent leur place.",
@@ -176,36 +185,36 @@ const fr = composer({
   },
   effacer: {
     bouton: "Tout effacer",
-    titre: `Tout effacer ?`,
-    corpsPlace: "Ta place est rendue au bar. Ton prénom et tes soirées s’effacent, sur tous tes appareils.",
-    corps: "Ton prénom et tes soirées s’effacent, sur tous tes appareils.",
+    titre: "Tout effacer ?",
+    corpsPlace: "Ta place est rendue. Ton prénom et ton sous-bock s’effacent, et plus rien ne mène à toi.",
+    corps: "Ton prénom et ton sous-bock s’effacent, et plus rien ne mène à toi.",
     oui: "Tout effacer",
     non: "Ne rien effacer",
-    fait: "C’est effacé.",
+    fait: ["C’est effacé.", "Plus rien ne mène à toi."],
     copie: "Télécharger mes données",
     quand: (date) => `Tout s’efface le ${date}, sans rien faire.`,
   },
   rendue: {
     titre: "Ta place n’est plus gardée",
-    corps: (heure) => `Le bar t’attendait jusqu’à ${heure}. Viens quand même : demande à l’entrée s’il reste une place.`,
+    milieu: "Le bar t’attendait jusqu’à",
+    corps: "Viens quand même : demande à la porte s’il reste une place.",
   },
   annulee: {
     titre: (bar) => `${bar} a annulé la soirée`,
+    milieu: "Soirée annulée",
     corps: "Ta place n’existe plus. Préviens la personne qui t’invite, et regarde les autres bars.",
   },
   complet: {
     titre: "La table est complète",
-    seul: (bar) => `Il reste des places ${bar}. Garde la tienne : même bar, autre table.`,
-    combien: `Vous venez à combien ?`,
+    seul: (bar) => `Il reste des places ${bar} : même bar, autre table.`,
+    combien: "Combien, toi compris ?",
     sansPlace: "Demande à la personne qui t’a envoyé ce lien.",
   },
-  transfert: {
+  ailleurs: {
     appli: "Ouvrir dans l’appli",
-    navigateur: (nom) => `Ouvrir dans ${nom}`,
-    aQui: `C’est bien ta place ?`,
-    oui: "C’est ma place",
-    non: "Ce n’est pas moi",
-    remplace: (pseudo) => `La page de « ${pseudo} », ouverte ici, quittera ce navigateur.`,
+    conseil: (nom) => `${nom ? `Tu es dans ${nom}. ` : ""}Dans ton navigateur habituel, ta place se retrouve mieux.`,
+    ouvrir: "Ouvrir dans mon navigateur",
+    menu: "Touche le menu, puis « Ouvrir dans le navigateur ».",
   },
   suites: {
     reessayer: "Réessayer",
@@ -228,68 +237,74 @@ const en = {
   annuler: "Cancel",
   confidentialite: "What we keep about you",
   regles: "The rules",
+  mentions: "Legal notice",
+  contenu: "Skip to content",
 
   invitation: {
     titre: "Someone saved you a seat",
-    chez: "At the table of the person who sent you this link.",
-    reste: (n) => (n === 1 ? "1 seat left." : `${n} seats left.`),
-    coup: (heure) => `Kick-off at ${heure}`,
+    chez: "at the table of the person who sent you this link.",
+    quand: (jour, heure) => (heure ? `${jour} at ${heure}` : `${jour}, kick-off time to be confirmed`),
     sansHeure: "Kick-off time to be confirmed",
     rendezVous: (heure) => `Meet around ${heure}`,
-    attend: (heure) => `The bar waits for you until ${heure}.`,
-    gratuit: "Free. No account, no app.",
+    gratuit: "Free.",
+    attend: (heure) => `The bar expects you until ${heure}, then your place goes.`,
+    sansRien: "No account, no app.",
     dejaIci: (pseudo) => `You are still “${pseudo}”.`,
     ailleurs: (quand, bar) => `You also have a place ${quand}, ${bar}.`,
   },
   formulaire: {
     prenom: "Your first name or a nickname",
-    prenomAide: "Your table and the bar will see it.",
     age: "I’m 18 or over",
     manquePrenom: "Write your first name first.",
     manqueAge: "Tick the 18 or over box first.",
-    efface: "Your name and your place are erased 30 days after the match.",
+    vu: "Your table and the bar see your name. It is erased with your place, 30 days after the match.",
   },
   geste: {
-    tenir: "Hold to keep your place",
-    aide: "Keep your finger on it to the end.",
-    lache: "Nothing is kept. Hold to the end.",
+    ici: "Hold",
+    nom: "Hold to keep your place",
+    touche: "Keep your finger on it.",
+    lache: "Let go too soon? Try again.",
     plutot: "Use a button instead",
     bouton: "Keep my place",
     attente: "One second, we’re taking care of your place.",
   },
   gardee: {
     titre: "Your place is kept",
-    jusqua: (heure, bar) => `Until ${heure}, ${bar}.`,
-    sansHeure: (bar) => `${majuscule(bar)}, on match night.`,
-    etiquette: "Your place",
+    vers: "Arrive around",
+    retard: "You arrive around",
+    jourDit: "The bar expects you",
+    etiquette: (n) => (n === 1 ? "Your place" : `Your ${n} places`),
     etiquetteJusqua: (heure) => `kept until ${heure}`,
-    pass: (numero) => `pass no.${NB}${numero}`,
-    entrer: (pseudo) => `At the door, show this page or say “${pseudo}”.`,
-    table: (hote) => `${hote} sees you at the table.`,
+    etiquetteSansHeure: () => "kept",
+    aTonNom: (pseudo, numero) => (numero ? `In your name: ${pseudo}, no.${NB}${numero}` : `In your name: ${pseudo}`),
+    languette: "your code",
+    table: (hote, noms, autres) => `${hote} sees you at their table${noms.length ? `, with ${liste("en", noms, autres)}` : ""}.`,
     avec: (noms, autres) => `At the table with ${liste("en", noms, autres)}.`,
-    voirLeCode: "See my code",
+    voirLeCode: "See my QR",
     revenir: "To come back here, open the invitation link again on this phone.",
     capture: "Take a screenshot: it is enough at the door.",
-    oubliera: "This browser will forget this page.",
     inviter: "Invite my friends",
   },
   porte: {
-    titre: "Show this code at the door",
+    titre: "Show this QR at the door",
+    languette: "Not working? Say this code at the counter.",
+    dans: (minutes) => `Kick-off in ${duree(minutes)}`,
+    commence: "The match has started",
+    gardee: (heure) => `The bar expects you until ${heure}.`,
     qr: "QR code of your place",
     chiffres: (code) => `Your code: ${chiffreParChiffre(code)}`,
-    horsLigne: "No network: your code still works.",
+    horsLigne: "No network: your QR and your code still work.",
     depassee: (heure) => `Your place was kept until ${heure}. Show your code at the door all the same.`,
   },
   entree: {
     titre: "You’re here.",
     ligne: (heure, bar) => `Checked in at ${heure}, ${bar}.`,
-    tampon: "Checked in",
+    tampon: "CHECKED IN",
     tamponDit: (heure) => `The bar’s stamp: checked in at ${heure}.`,
     aToi: "This coaster is yours.",
   },
   souvenir: {
     titre: "You were there.",
-    ligne: (bar, date) => `${majuscule(bar)}, ${date}.`,
     efface: (date) => `Without an account, it is erased on ${date}.`,
   },
   garder: {
@@ -309,13 +324,12 @@ const en = {
   partie: {
     compte: ["It’s kept.", "Your coaster is in your account, under your e-mail."],
     appli: ["Your place is in the app.", "Open the app to find it."],
-    navigateur: ["Your place is in your other browser.", "Open it there to find it."],
   },
   retard: {
     bouton: "I’m running late",
     titre: "How long until you get there?",
     minutes: (n) => `${n}${NB}min`,
-    dit: (vers, gardee) => `The bar knows: you arrive around ${vers}. Your place is kept until ${gardee}.`,
+    dit: (vers, gardee) => `The bar knows: you arrive around ${vers}. It expects you until ${gardee}.`,
     ditSansHeure: (vers) => `The bar knows: you arrive around ${vers}.`,
   },
   rendre: {
@@ -332,35 +346,35 @@ const en = {
   effacer: {
     bouton: "Erase everything",
     titre: "Erase everything?",
-    corpsPlace: "Your place goes back to the bar. Your name and your evenings are erased, on all your devices.",
-    corps: "Your name and your evenings are erased, on all your devices.",
+    corpsPlace: "Your place is given back. Your name and your coaster are erased, and nothing leads to you any more.",
+    corps: "Your name and your coaster are erased, and nothing leads to you any more.",
     oui: "Erase everything",
     non: "Erase nothing",
-    fait: "It’s erased.",
+    fait: ["It’s erased.", "Nothing leads to you any more."],
     copie: "Download my data",
     quand: (date) => `Everything is erased on ${date}, with nothing to do.`,
   },
   rendue: {
     titre: "Your place is no longer kept",
-    corps: (heure) => `The bar waited for you until ${heure}. Come all the same: ask at the door if there is room.`,
+    milieu: "The bar expected you until",
+    corps: "Come all the same: ask at the door if there is room.",
   },
   annulee: {
     titre: (bar) => `${bar} cancelled the night`,
+    milieu: "Night cancelled",
     corps: "Your place no longer exists. Tell the person who invited you, and see the other bars.",
   },
   complet: {
     titre: "The table is full",
-    seul: (bar) => `There are places left ${bar}. Keep yours: same bar, another table.`,
-    combien: "How many are you?",
+    seul: (bar) => `There are places left ${bar}: same bar, another table.`,
+    combien: "How many, you included?",
     sansPlace: "Ask the person who sent you this link.",
   },
-  transfert: {
+  ailleurs: {
     appli: "Open in the app",
-    navigateur: (nom) => `Open in ${nom}`,
-    aQui: "Is this your place?",
-    oui: "It’s my place",
-    non: "It’s not me",
-    remplace: (pseudo) => `The page of “${pseudo}”, open here, will leave this browser.`,
+    conseil: (nom) => `${nom ? `You are inside ${nom}. ` : ""}In your usual browser, your place is easier to find again.`,
+    ouvrir: "Open in my browser",
+    menu: "Tap the menu, then “Open in browser”.",
   },
   suites: {
     reessayer: "Try again",
@@ -403,7 +417,7 @@ const REFUS = {
     PSEUDO_REFUSE: () => deux("Choisis un autre prénom.", "Pick another first name.", "prenom"),
     REQUETE_INVALIDE: () => deux("Choisis un autre prénom, de 20 lettres au plus.", "Pick another first name, 20 letters at most.", "prenom"),
     PLUS_D_INVITES: () => deux(
-      "Plus de place à garder sans compte pour l’instant. Viens avec la personne qui t’invite : à l’entrée, sa place compte aussi pour toi.",
+      "Plus de place à garder sans compte pour l’instant. Viens avec la personne qui t’invite : à la porte, sa place compte aussi pour toi.",
       "No more places to keep without an account for now. Come with the person who invited you: at the door, their place counts for you too.", "carte"),
   },
   rejoindre: {
@@ -414,11 +428,7 @@ const REFUS = {
   verifier: {
     INCONNUE: () => deux("Ça n’a pas marché. Le même code marche encore : réessaie.", "That didn’t work. The same code still works: try again.", "reessayer"),
   },
-  prendre: {
-    LIEN_EXPIRE: () => deux("Ce lien ne marche plus. Reviens sur ta page et touche le bouton encore une fois.", "That link no longer works. Go back to your page and tap the button again."),
-  },
 };
-REFUS.regarder = REFUS.prendre;
 
 const COMMUNS = {
   RESEAU: ({ peutEtreFait }) => (peutEtreFait
@@ -473,13 +483,17 @@ const CAUSES = {
   PLACES_SANS_COMPTE_PRISES: ({ left = 0 }) => (left > 0
     ? deux(left < 2 ? "Il reste 1 place sans compte ici." : `Il reste ${left} places sans compte ici.`, left === 1 ? "1 place left without an account here." : `${left} places left without an account here.`)
     : deux("Les places sans compte sont prises ici.", "The places without an account are taken here.", "cesoir")),
-  BAR_DEMANDE_UN_COMPTE: () => deux("Ici, il faut un compte pour garder une place.", "Here, you need an account to keep a place.", "cesoir"),
+  BAR_DEMANDE_UN_COMPTE: ({ thisNight }) => (thisNight
+    ? deux("Pour ce match, ce bar demande un compte.", "For this match, this bar asks for an account.", "cesoir")
+    : deux("Ici, il faut un compte pour garder une place.", "Here, you need an account to keep a place.", "cesoir")),
+  TROP_DEPUIS_CE_RESEAU: () => deux("Beaucoup de places ont été gardées depuis ce réseau. Réessaie sur un autre, en 4G ou en 5G.", "Many places were kept from this network. Try again on another one, on 4G or 5G.", "reessayer"),
 };
+const AUTRE_CAUSE = () => deux("Pour cette place, il faut un compte.", "For this place, you need an account.", "cesoir");
 
 /** Ce que la page dit d’un refus de `invite-serveur.mjs` : { dit, suite }. Jamais un code, jamais un blanc. */
 export function ditDuRefus(langue, demande, { raison, corps, peutEtreFait = false }) {
   const avec = { ...corps, peutEtreFait, langueDuBar: auBar };
-  const quoi = raison === "COMPTE_REQUIS" ? CAUSES[corps?.cause] : REFUS[demande]?.[raison] ?? COMMUNS[raison];
+  const quoi = raison === "COMPTE_REQUIS" ? CAUSES[corps?.cause] ?? AUTRE_CAUSE : REFUS[demande]?.[raison] ?? COMMUNS[raison];
   const { dit, suite } = (quoi ?? REFUS[demande]?.INCONNUE)?.(avec) ?? ESSAYER;
   return { dit: dit[langue], suite };
 }

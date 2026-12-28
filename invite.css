@@ -1,0 +1,207 @@
+/* Baromatch — la page de qui garde sa place sans compte (/t/‹code›), après styles.css, carton.css et perdu.css. Elle ne se charge que là,
+   et ne s’applique que sous .est-invite. Une table de bar vue d’en haut, éclairée par l’heure ; dessus, un rond de carton : la place.
+   Tout ce qui est imprimé sur le rond est mesuré en parts de son diamètre (--d) ; tout ce qui se lit à côté est en rem. */
+
+.est-invite .visages > #tablee, .est-invite footer.pied, .est-invite .entete .menu { display: none; }
+/* Une place déjà suivie dans ce navigateur : rien de l’invitation ne passe à l’écran avant elle. */
+.est-suivi .visages > #tablee, .est-suivi footer.pied, .est-suivi .entete .menu { visibility: hidden; }
+.est-invite .visages > .invite { display: block; }
+.est-invite .visages::before { content: none; }
+.est-invite body { background: #121110; }
+.est-invite .visages { min-height: 0; }
+.invite { container-type: inline-size; position: relative; z-index: 0; min-height: calc(100vh - 72px); min-height: calc(100svh - 72px); color: var(--blanc-nuit); }
+.invite [hidden] { display: none; }
+.invite * { -webkit-tap-highlight-color: transparent; }
+
+/* ---------- La table, et l’heure qu’il est ---------- */
+.invite__bois { position: absolute; inset: -9rem -50vw 0; z-index: -1; overflow: hidden; pointer-events: none; background: #2a2320; }
+.invite__bois::before { content: ""; position: absolute; inset: 0; background: var(--bois) 50% -60px / var(--planche) auto; filter: var(--teinte); transition: filter 1.2s; }
+.invite__bois::after { content: ""; position: absolute; inset: 0; background: var(--lampe-invite); }
+.invite { --teinte: saturate(0.3) brightness(0.86); --lampe-invite: linear-gradient(180deg, rgba(10, 11, 16, 0.62), rgba(10, 11, 16, 0.24) 34%, rgba(10, 11, 16, 0.16) 62%, rgba(10, 11, 16, 0.72)); }
+/* Le jour : le bois est gris, une fenêtre s’y couche. */
+.invite[data-heure="jour"] { --teinte: saturate(0.2) brightness(1.16) contrast(0.92); --lampe-invite: linear-gradient(180deg, rgba(24, 23, 24, 0.5), rgba(24, 23, 24, 0.16) 40%, rgba(24, 23, 24, 0.1) 66%, rgba(16, 15, 17, 0.66)), linear-gradient(112deg, rgba(255, 255, 255, 0) 41%, rgba(255, 250, 240, 0.13) 41.4%, rgba(255, 250, 240, 0.13) 47%, rgba(255, 255, 255, 0) 47.6%, rgba(255, 255, 255, 0) 52%, rgba(255, 250, 240, 0.1) 52.6%, rgba(255, 250, 240, 0.1) 66%, rgba(255, 255, 255, 0) 66.8%); }
+/* Le soir du match : la lampe est allumée, tout devient chaud. */
+.invite[data-heure="lampe"] { --teinte: saturate(1.06) brightness(1.12); --lampe-invite: radial-gradient(60vmax 46vmax at 50% 36%, rgba(255, 190, 110, 0.2), rgba(255, 190, 110, 0) 70%), linear-gradient(180deg, rgba(10, 9, 9, 0.44), rgba(10, 9, 9, 0.06) 36%, rgba(10, 9, 9, 0.1) 60%, rgba(8, 8, 10, 0.82)); }
+
+/* ---------- Ce qui se lit ---------- */
+.invite__page { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); max-width: 27.5rem; margin: 0 auto; padding: 0 20px 36px; }
+.invite__sur { margin: 0 0 3px; color: rgba(247, 247, 249, 0.88); font-size: 0.9375rem; font-weight: 650; }
+.invite h1.invite__titre { margin: 0; max-width: none; color: var(--blanc-nuit); font-size: clamp(1.625rem, 8cqi, 2.25rem); font-weight: 800; font-stretch: 100%; font-variation-settings: "opsz" 30; line-height: 1.05; letter-spacing: -0.032em; text-wrap: balance; }
+.invite__titre:focus { outline: none; }
+.invite__faits { display: grid; gap: 1px; margin: 8px 0 0; padding: 0; list-style: none; font-size: 1.0625rem; font-weight: 600; line-height: 1.34; }
+.invite__faits li { margin: 0; padding: 0; }
+.invite__faits .fort { font-weight: 750; }
+.invite__faits .invite__chez { margin-bottom: 7px; font-weight: 600; text-wrap: balance; }
+.invite__faits--bas { justify-items: center; margin-top: 14px; }
+.invite__faits .doux { color: rgba(247, 247, 249, 0.88); font-size: 0.9375rem; font-weight: 500; }
+.invite__reseau::before { content: ""; display: inline-block; width: 0.55em; height: 0.55em; margin-right: 0.5em; border-radius: 50%; background: var(--ambre); }
+.invite a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.invite__faits a { display: inline-block; padding: 11px 0; margin: -9px 0 -8px; }
+
+/* ---------- Le rond ---------- */
+.invite__table { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; margin-top: 18px; --d: min(100cqi - 44px, 352px); }
+.invite__table > * { grid-area: 1 / 1; }
+.rond-i { --part: 0; --jour: 0; --lx: 50%; --ly: 73%; position: relative; isolation: isolate; width: var(--d); aspect-ratio: 1; border-radius: 50%; box-shadow: 10px 26px 44px 2px rgba(3, 3, 5, 0.55); }
+.rond__carton, .rond__dessin, .rond__nuit { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; }
+.rond__carton::before { content: ""; position: absolute; left: -9.95%; top: -2.76%; width: 119.9%; aspect-ratio: 1; background: url(/img/carton/carton.webp) 50% / 100% 100%; background-image: image-set(url(/img/carton/carton.avif) type("image/avif"), url(/img/carton/carton.webp) type("image/webp")); }
+.rond__dessin { overflow: hidden; }
+.rond__dessin--fil { overflow: visible; }
+.rond__dessin text { font-family: "Bricolage Grotesque", "Bricolage repli", "Bricolage repli Roboto", sans-serif; font-variation-settings: "opsz" 24; font-variant-numeric: tabular-nums; }
+.rond-i > .rond__dessin:not(.rond__dessin--fil) { mix-blend-mode: multiply; }
+.rond__equipes { transition: opacity 300ms; }
+/* La nuit : le carton est dans le noir, sauf là où la lumière du doigt est passée. Tenu jusqu’au bout, le haut reste dans le noir :
+   il s’éclaire quand le bar a dit oui (--jour), jamais avant. */
+.rond__nuit { --r: calc((var(--part) * 0.56 + var(--jour)) * var(--d)); background: radial-gradient(closest-side, rgba(20, 22, 30, 0) 92.7%, rgba(17, 19, 27, 0.58) 93.1%), radial-gradient(closest-side, #30323a 60%, #30323a 92.7%, rgba(48, 50, 58, 0) 93.1%); -webkit-mask-image: radial-gradient(circle at var(--lx) var(--ly), transparent var(--r), #000 calc(var(--r) + min(var(--part) * 4, 1) * 30px)); mask-image: radial-gradient(circle at var(--lx) var(--ly), transparent var(--r), #000 calc(var(--r) + min(var(--part) * 4, 1) * 30px)); }
+.rond__nuit::before { content: ""; position: absolute; inset: 3.5%; border-radius: 50%; background: radial-gradient(82% 82% at 38% 20%, #4a4d57, #3b3e47 54%, #2f3139); }
+.rond-i:not([data-etat="nuit"], [data-etat="attente"]) .rond__nuit { opacity: 0; transition: opacity 200ms 160ms; }
+.rond-i:not([data-etat="nuit"], [data-etat="attente"]) { --jour: 1; transition: --jour 300ms ease-out; }
+.rond__sien { opacity: 0; transition: opacity 240ms; }
+.rond-i:is([data-etat="gardee"], [data-etat="tampon"]) .rond__sien { opacity: 1; }
+.rond__fil path { stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--part)); opacity: min(1, var(--part) * 20); }
+.rond-i:not([data-etat="nuit"], [data-etat="attente"]) .rond__fil { opacity: 0; transition: opacity 400ms; }
+.rond__milieu { position: absolute; inset: 0; display: grid; place-items: center; color: #14151F; text-align: center; }
+/* Lâché : la lumière rentre. */
+@property --part { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --jour { syntax: "<number>"; inherits: true; initial-value: 0; }
+.rond-i.revient { transition: --part 300ms ease-in; }
+/* Le bar répond : la lumière attend, elle respire. */
+.rond-i[data-etat="attente"] { --part: 1; }
+@media (prefers-reduced-motion: no-preference) { .rond-i[data-etat="attente"] { animation: respirer 1.2s ease-in-out infinite alternate; } }
+@keyframes respirer { to { --jour: 0.05; } }
+
+/* Ce qui est écrit au milieu */
+.rond-i[data-etat="eteinte"] { filter: saturate(0.3) brightness(0.74); }
+.rond__nom { position: absolute; top: 32%; left: 10%; right: 10%; height: 14.5%; display: grid; place-content: center; font-size: calc(var(--d) * min(0.1, 0.66 / (var(--n, 7) * 0.58))); font-weight: 800; line-height: 1; letter-spacing: -0.02em; white-space: pre; }
+.rond__heure { position: absolute; top: 36.4%; left: 0; right: 0; display: grid; gap: calc(var(--d) * 0.008); margin: 0; }
+.rond__heure span { font-size: calc(var(--d) * 0.044); font-weight: 650; line-height: 1.1; }
+.rond__heure b { font-size: calc(var(--d) * 0.18); font-weight: 800; font-variant-numeric: tabular-nums; font-variation-settings: "opsz" 96; line-height: 0.92; letter-spacing: -0.045em; }
+.rond__heure--jour b { max-width: 62%; margin: 0 auto; font-size: calc(var(--d) * 0.092); line-height: 1; letter-spacing: -0.03em; }
+.rond__etiquette { position: absolute; top: 64.5%; left: 50%; display: grid; margin: 0; padding: calc(var(--d) * 0.017) calc(var(--d) * 0.038) calc(var(--d) * 0.021); border-radius: calc(var(--d) * 0.015); background: linear-gradient(#ffc15f, #ffb13d 46%, #fba62f); box-shadow: 0 calc(var(--d) * 0.006) 0 #c9791a, 0 calc(var(--d) * 0.02) calc(var(--d) * 0.035) rgba(60, 34, 4, 0.34); color: #0a0b10; white-space: nowrap; transform: translateX(-50%) rotate(-3deg); }
+.rond__etiquette b { font-size: calc(var(--d) * 0.07); font-weight: 800; line-height: 1.04; letter-spacing: -0.03em; }
+.rond__etiquette span { font-size: calc(var(--d) * 0.0415); font-weight: 700; line-height: 1.15; }
+.rond__qr { width: 50%; height: auto; border-radius: calc(var(--d) * 0.02); image-rendering: pixelated; box-shadow: 0 2px 10px rgba(60, 34, 4, 0.24); transform: translateY(8.6%); }
+.rond__tampon { position: absolute; top: 34%; left: 50%; display: grid; justify-items: center; padding: calc(var(--d) * 0.022) calc(var(--d) * 0.034) calc(var(--d) * 0.026); border: calc(var(--d) * 0.0135) solid #9c5300; border-radius: calc(var(--d) * 0.028); outline: calc(var(--d) * 0.0054) solid #9c5300; outline-offset: calc(var(--d) * -0.0275); color: #9c5300; white-space: nowrap; transform: translateX(-50%) rotate(-3deg); mix-blend-mode: multiply; }
+.rond__tampon::after { content: ""; position: absolute; inset: -4%; background: url(/img/carton/encre.webp) 0 0 / 190px; }
+.rond__tampon b { font-size: calc(var(--d) * 0.073); font-weight: 800; line-height: 1.04; letter-spacing: 0.17em; margin-right: -0.17em; }
+.rond__tampon span { font-size: calc(var(--d) * 0.158); font-weight: 800; font-variant-numeric: tabular-nums; font-variation-settings: "opsz" 96; line-height: 0.96; letter-spacing: -0.01em; }
+@media (prefers-reduced-motion: no-preference) {
+  .rond__tampon.tombe { animation: tamponner 300ms cubic-bezier(0.3, 0, 0.9, 0.5) both; }
+  .rond-i[data-etat="gardee"] .rond__etiquette { animation: coller 220ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+}
+@keyframes tamponner { from { opacity: 0; transform: translateX(-50%) rotate(-9deg) scale(1.7); } 70% { opacity: 1; } }
+@keyframes coller { from { opacity: 0; transform: translateX(-50%) rotate(-3deg) scale(1.12); } }
+
+/* Le rond d’un ami, déjà sur la table : on n’en voit que le bord. */
+.rond-i--ami { position: absolute; z-index: -1; }
+.rond-i--ami1 { top: 7%; right: -74%; rotate: 24deg; }
+.rond-i--ami2 { top: 13%; left: -86%; rotate: -31deg; }
+
+/* ---------- Écrire son prénom dessus, puis poser le doigt ---------- */
+.invite__formes { position: relative; z-index: 2; width: var(--d); aspect-ratio: 1; }
+.invite__formes:empty, .invite__languettes:empty { display: none; }
+.invite__form { position: absolute; inset: 0; margin: 0; transition: opacity 160ms; }
+.est-tenu .invite__form > :not(.invite__doigt), .invite__formes[inert] > * { opacity: 0; }
+.invite__label { position: absolute; top: 27.4%; left: 18%; right: 18%; color: rgba(247, 247, 249, 0.92); font-size: calc(var(--d) * 0.0425); font-weight: 600; line-height: 1.2; text-align: center; }
+.invite__prenom { position: absolute; top: 32%; left: 17%; width: 66%; height: 14.5%; padding: 0; border: 0; border-bottom: 2.2px dashed rgba(255, 255, 255, 0.72); border-radius: 0; background: none; color: #fff; caret-color: var(--ambre); font: 800 calc(var(--d) * min(0.1, 0.66 / (var(--n, 7) * 0.58)))/1 "Bricolage Grotesque", "Bricolage repli", "Bricolage repli Roboto", sans-serif; letter-spacing: -0.02em; text-align: center; }
+.invite__prenom:focus { outline: none; border-bottom: 3px solid var(--ambre); }
+.invite__age { position: absolute; top: 47.6%; left: 50%; display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 8px; color: #fff; font-size: calc(var(--d) * 0.0465); font-weight: 650; white-space: nowrap; cursor: pointer; transform: translateX(-50%); }
+.invite__age input { appearance: none; -webkit-appearance: none; flex: none; display: grid; place-content: center; width: 24px; height: 24px; margin: 0; border: 2.2px dashed rgba(255, 255, 255, 0.8); border-radius: 6px; background: none; cursor: pointer; }
+.invite__age input::before { content: ""; width: 7px; height: 13px; margin-top: -3px; border: solid #14151f; border-width: 0 3px 3px 0; opacity: 0; transform: rotate(43deg); }
+.invite__age input:checked { border: 0; background: #ebe1cb; }
+.invite__age input:checked::before { opacity: 1; }
+.invite__age input:focus-visible { outline: 3px solid var(--ambre); outline-offset: 3px; }
+.invite__doigt { position: absolute; top: 61.6%; left: 50%; display: grid; place-content: center; width: 27.5%; aspect-ratio: 1; min-width: 72px; padding: 0; border: 2.4px dashed rgba(255, 255, 255, 0.8); border-radius: 50%; background: rgba(12, 13, 18, 0.34); color: #fff; font: 750 max(0.8125rem, calc(var(--d) * 0.045))/1.1 "Bricolage Grotesque", "Bricolage repli", "Bricolage repli Roboto", sans-serif; letter-spacing: -0.01em; cursor: pointer; transform: translateX(-50%); touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.est-pret .invite__doigt { border: 3.5px solid var(--ambre); background: radial-gradient(circle at 40% 30%, #f7efdf, #e6dabf); color: #14151f; box-shadow: 0 0 26px 2px rgba(255, 177, 61, 0.42); }
+.invite__doigt:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+
+/* ---------- Ce qui pend au rond : son code ---------- */
+.invite__languettes { align-self: end; z-index: -1; width: 100%; display: grid; justify-items: center; }
+.invite__table:has(.languette) { padding-bottom: calc(var(--d) * 0.205); }
+.invite__table:has(.languette) .invite__languettes { margin-bottom: calc(var(--d) * -0.205); }
+.languette { display: grid; justify-items: center; text-align: center; text-wrap: balance; width: calc(var(--d) * 0.6); margin: 0; padding: calc(var(--d) * 0.13) 10px calc(var(--d) * 0.028); border-radius: 0 0 9px 9px; background: linear-gradient(#cfc2a3, #e9dfc8 38%, #ece3cf); box-shadow: 0 2px 0 #b5a886, 4px 14px 22px rgba(3, 3, 5, 0.5); color: #14151f; rotate: -1.6deg; }
+.languette b { font-size: calc(var(--d) * 0.092); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.06; letter-spacing: 0.01em; white-space: nowrap; }
+.languette span { font-size: max(0.75rem, calc(var(--d) * 0.038)); font-weight: 600; line-height: 1.2; }
+.languette--grande { width: calc(var(--d) * 0.98); rotate: 0deg; padding-top: calc(var(--d) * 0.15); padding-bottom: calc(var(--d) * 0.035); }
+.languette--grande b { font-size: calc(var(--d) * 0.212); font-variation-settings: "opsz" 96; line-height: 1; letter-spacing: -0.01em; }
+.languette--grande span { font-size: max(0.875rem, calc(var(--d) * 0.045)); }
+.invite__table:has(.languette--grande) { padding-bottom: calc(var(--d) * 0.35); }
+.invite__table:has(.languette--grande) .invite__languettes { margin-bottom: calc(var(--d) * -0.35); }
+.invite__table:has(.languette--grande) .rond-i--ami { display: none; }
+@media (prefers-reduced-motion: no-preference) { .languette { animation: glisser 420ms cubic-bezier(0.2, 0.8, 0.2, 1) 280ms both; } }
+@keyframes glisser { from { transform: translateY(-78%); } }
+
+/* ---------- Sous le rond : la suite ---------- */
+.invite__redit { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.invite__sous, .invite__pied { position: relative; z-index: 1; }
+.invite__sous { display: grid; justify-items: center; gap: 4px; margin-top: 14px; text-align: center; }
+.invite__sous p { margin: 0; }
+.invite__geste { min-height: 1.4em; color: #ffd08a; font-size: 1.0625rem; font-weight: 700; line-height: 1.3; }
+.invite__promesse { max-width: 21rem; font-size: 0.9375rem; font-weight: 500; line-height: 1.42; text-wrap: balance; }
+.invite__promesse b { font-weight: 700; }
+.invite__petit { max-width: 23rem; color: rgba(247, 247, 249, 0.8); font-size: 0.8125rem; line-height: 1.42; text-wrap: balance; }
+.invite__discret { display: inline-flex; align-items: center; min-height: 44px; padding: 4px 10px; border: 0; background: none; color: rgba(247, 247, 249, 0.9); font: 600 0.9375rem/1.25 "Bricolage Grotesque", "Bricolage repli", "Bricolage repli Roboto", sans-serif; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; cursor: pointer; }
+.invite__ambre, .invite__verre, .invite__creme { display: inline-flex; align-items: center; justify-content: center; width: 100%; max-width: 22rem; min-height: 54px; margin: 6px 0; padding: 10px 24px; border: 0; border-radius: 999px; font: 800 1.0625rem/1.2 "Bricolage Grotesque", "Bricolage repli", "Bricolage repli Roboto", sans-serif; letter-spacing: -0.01em; text-align: center; text-decoration: none; cursor: pointer; }
+.invite__ambre, a.invite__ambre { background: var(--ambre); color: #0a0b10; }
+.invite__creme { background: #ebe1cb; color: #14151f; }
+.invite__verre { background: rgba(20, 20, 26, 0.52); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.34); color: #fff; font-weight: 700; }
+.invite :is(.invite__ambre, .invite__verre, .invite__creme)[aria-disabled="true"] { opacity: 0.6; cursor: progress; }
+.invite :is(a, button, input, h2):focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 6px; }
+.invite :is(.invite__ambre, .invite__verre, .invite__creme):focus-visible { border-radius: 999px; }
+.invite__message { display: grid; justify-items: center; gap: 2px; width: 100%; max-width: 24rem; padding: 10px 16px; border-radius: 14px; background: rgba(12, 12, 17, 0.78); font-size: 1rem; font-weight: 650; line-height: 1.36; text-wrap: balance; }
+.invite__conseils { display: grid; gap: 5px; max-width: 24rem; margin: 2px 0 0; padding: 0; list-style: none; font-size: 0.9375rem; line-height: 1.4; text-wrap: balance; }
+.invite__conseils li { margin: 0; padding: 0; }
+.invite__conseils .fort { font-size: 1rem; font-weight: 700; }
+.invite__gestes { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 6px; }
+.invite__deux { display: grid; justify-items: center; width: 100%; }
+.invite__question { display: grid; justify-items: center; gap: 8px; width: 100%; padding: 18px 16px 12px; border-radius: 20px; background: rgba(12, 12, 17, 0.8); }
+.invite h2 { margin: 0; color: #fff; font-size: 1.375rem; font-weight: 800; line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
+.invite h2:focus { outline: none; }
+.invite__question form { display: grid; justify-items: center; gap: 6px; width: 100%; margin: 4px 0 0; }
+.invite__question label { font-weight: 650; }
+.invite__champ { width: 100%; max-width: 22rem; min-height: 54px; padding: 10px 16px; border: 1.5px solid rgba(255, 255, 255, 0.5); border-radius: 14px; background: rgba(255, 255, 255, 0.08); color: #fff; font: 600 1.125rem/1.3 "Bricolage Grotesque", "Bricolage repli", "Bricolage repli Roboto", sans-serif; text-align: center; }
+.invite__champ--code { font-size: 1.75rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 0.12em; }
+.invite__minutes { display: flex; gap: 10px; width: 100%; max-width: 22rem; }
+.invite__minutes > * { flex: 1; padding-inline: 8px; white-space: nowrap; }
+.invite__combien { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0; padding: 0; border: 0; }
+.invite__combien legend { width: 100%; padding: 0 0 6px; font-weight: 700; text-align: center; }
+.invite__combien label { position: relative; display: grid; place-items: center; width: 54px; height: 54px; border: 2.2px dashed rgba(255, 255, 255, 0.72); border-radius: 50%; font-size: 1.25rem; font-weight: 800; cursor: pointer; }
+.invite__combien input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.invite__combien label:has(:checked) { border: 3px solid var(--ambre); background: #ebe1cb; color: #14151f; }
+.invite__combien label:has(:focus-visible) { outline: 3px solid #fff; outline-offset: 3px; }
+.invite__adresse { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: rgba(12, 12, 17, 0.7); font-weight: 650; overflow-wrap: anywhere; -webkit-user-select: all; user-select: all; }
+.invite__pied { margin-top: 26px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.16); text-align: center; }
+.invite__pied p { margin: 0 0 2px; color: rgba(247, 247, 249, 0.86); font-size: 0.875rem; }
+.invite__pied .invite__discret { font-size: 0.875rem; }
+
+/* ---------- Texte agrandi, écran très étroit : l’imprimé du rond ne grandit pas, donc tout se redit et s’écrit dessous ---------- */
+@container (max-width: 18.9rem) {
+  .invite__formes { grid-area: 2 / 1; width: 100%; aspect-ratio: auto; margin-top: 14px; }
+  .invite__form { position: static; display: grid; justify-items: center; gap: 8px; }
+  .invite__form > * { position: static !important; transform: none !important; }
+  .invite__label, .invite__age { font-size: 1rem; white-space: normal; text-align: center; }
+  .invite__prenom { width: 100%; height: auto; min-height: 54px; font-size: 1.5rem; }
+  .invite__doigt { width: 7.5rem; font-size: 1rem; }
+  .invite__redit { position: static; width: auto; height: auto; overflow: visible; clip-path: none; margin-top: 12px; text-align: center; font-weight: 650; }
+  .invite__redit p { margin: 0 0 4px; }
+  .languette span, .languette--grande span { font-size: 1rem; }
+  .languette, .languette--grande { width: 100%; }
+}
+/* ---------- Un ordinateur : les mots à gauche, la table à droite ---------- */
+@media (min-width: 60rem) {
+  .invite__page { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 56px; max-width: 62rem; padding-top: 28px; }
+  .invite__tete { align-self: end; padding-bottom: 8px; }
+  .invite__table { grid-area: 1 / 2 / 5 / 2; align-self: center; margin: 0; --d: min(40cqi, 420px); }
+  .invite__sous, .invite__redit, .invite__pied { grid-column: 1; }
+  .invite__sous { justify-items: start; text-align: left; align-self: start; }
+  .invite__pied, .invite__conseils { text-align: left; }
+  .invite__gestes { justify-content: flex-start; margin-left: -10px; }
+  .invite h1.invite__titre { font-size: 3rem; }
+}
+/* ---------- Couleurs forcées, impression ---------- */
+@media (forced-colors: active) {
+  .invite__bois, .rond__carton, .rond__nuit { display: none; }
+  .rond-i { border: 2px solid CanvasText; }
+  .rond__qr { forced-color-adjust: none; }
+  .invite__doigt, .invite__ambre, .invite__verre, .invite__age input { border: 2px solid ButtonText; }
+  .invite__age input:checked::before { border-color: ButtonText; }
+}

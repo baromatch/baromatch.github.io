@@ -184,7 +184,7 @@
   .est-vivante .salle { position: absolute; inset: 0 0 -8px; z-index: 0; margin: 0; }
   /* Jamais les deux images ensemble : la ville descend dans la nuit, ta pièce ambre la dernière ; la nuit tient un instant ; le bar monte.
      --e : ce que 21:00 dépasse de l’écran ; le passage en prend la moitié. */
-  .est-vivante .ciel__cam::before, .est-vivante .ciel__cam::after { content: ""; position: absolute; inset: -110vmax; z-index: 1; background: var(--nuit); opacity: 0; }
+  .est-vivante .ciel__cam::before, .est-vivante .ciel__cam::after { content: ""; position: absolute; left: -300px; top: -300px; width: 600px; height: 600px; transform: scale(30); z-index: 1; background: var(--nuit); opacity: 0; }
   .est-vivante .ciel__cam::after { z-index: 4; }
   .est-vivante .salle img { position: sticky; top: 4rem; height: calc(100vh - 4rem); height: calc(100svh - 4rem); aspect-ratio: auto; object-position: 50% 18%; border-radius: 0; transform-origin: 50% 40%; }
   .est-vivante .eteint { opacity: 0; }
@@ -208,6 +208,10 @@
     .est-vivante .k10 { animation-range: contain calc((100% - var(--d)) * 0.63) contain calc((100% - var(--d)) * 0.67); }
     .est-vivante .k11 { animation-range: contain calc((100% - var(--d)) * 0.85) contain calc((100% - var(--d)) * 0.89); }
   }
+  /* Allégé (accueil-soiree.js : la machine ne suit pas, les images se font attendre pendant le défilement) : la caméra se pose, en
+     douceur, à la pose fixe d’un navigateur sans animation au défilement (la ville entière), et n’en bouge plus. La ville s’allume, la
+     nuit tombe et le bar monte comme avant, aux mêmes endroits. */
+  .est-vivante.eco .ciel__cam { animation: none; transition: transform 0.15s cubic-bezier(0.25, 0, 0.2, 1); }
   /* Sans animation au défilement : la ville s’éteint d’abord, le bar vient ensuite (accueil-soiree.js pose et ôte .eteint). */
   @supports not (animation-timeline: view()) {
     .est-vivante .ciel__cam::after { transition: opacity 0.4s linear 0.3s; }

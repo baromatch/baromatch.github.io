@@ -640,7 +640,7 @@ test('« Rien en … » : chaque championnat nommé joue plus tard dans la liste
     expect(nommes.includes('Liga'), jour).toBe(suite);
     if (!suite) sansLiga += 1;
     // Vraie ce soir-là seulement : hors de l’extrait d’un moteur.
-    expect(p.contenu).toMatch(/<p class="scene__phrase"><span data-nosnippet><span class="rien">Rien en /);
+    expect(p.contenu).toMatch(/<p class="scene__phrase"><span class="rien" data-nosnippet>Rien en /);
   }
   expect(sansLiga).toBeGreaterThanOrEqual(1);
 });

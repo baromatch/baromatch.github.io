@@ -165,7 +165,12 @@ function demarrer() {
       ? await serveur.garderSeul({ bar: invitation.bar.id, match: invitation.match.id, combien: etat.brouillon.combien })
       : await serveur.rejoindre(code, { remplacer });
     if (!reponse.ok) {
-      if (reponse.raison === "TABLEE_COMPLETE") { lien = { ...lien, etat: "pleine" }; await chercherUneAutrePlace(); }
+      if (reponse.raison === "TABLEE_COMPLETE") {
+        await chercherUneAutrePlace();
+        // Le bar a encore des places : l’écran le dit et les tend. Sinon la page reste là, et dit à qui demander.
+        if (autreTable) lien = { ...lien, etat: "pleine" };
+        return conclure({ message: autreTable ? null : { dit: motsEn(etat.langue).complet.sansPlace, suite: "cesoir" } });
+      }
       return conclure({ message: refus(seul ? "garderSeul" : "rejoindre", reponse) });
     }
     memoire.noter({ liens: { ...memoire.lire().liens, [code]: { place: reponse.place, bar: invitation.bar.id, match: invitation.match.id } } });

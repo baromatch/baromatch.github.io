@@ -212,7 +212,7 @@ const fr = composer({
     titre: "La table est complète",
     seul: (bar) => `Il reste des places ${bar} : même bar, autre table.`,
     combien: "Combien, toi compris ?",
-    sansPlace: "Demande à la personne qui t’a envoyé ce lien.",
+    sansPlace: "La table vient d’être complète. Demande à la personne qui t’a envoyé ce lien.",
   },
   ailleurs: {
     gratuite: "L’appli, gratuite",
@@ -377,7 +377,7 @@ const en = {
     titre: "The table is full",
     seul: (bar) => `There are places left ${bar}: same bar, another table.`,
     combien: "How many, you included?",
-    sansPlace: "Ask the person who sent you this link.",
+    sansPlace: "The table has just filled up. Ask the person who sent you this link.",
   },
   ailleurs: {
     gratuite: "The app, free",

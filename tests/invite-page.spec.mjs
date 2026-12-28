@@ -306,6 +306,28 @@ test.describe('la table est complète', () => {
     expect(s.demandes.find((d) => d.quoi === HOLD).corps).toEqual({ partySize: 2 });
   });
 
+  for (const [quoi, plus, attendu] of [['le bar a encore des places : la page les tend', {}, 'La table est complète'], ['le bar n’en a plus : la page reste là, et dit à qui demander', { remainingGuestSeats: 0 }, 'On t’a gardé une place']]) {
+    test(`complète pendant qu’il écrivait son prénom, ${quoi}`, async ({ page }) => {
+      const invitation = { ...TABLE_OUVERTE(), bar: { ...TABLE_OUVERTE().bar, slug: 'le-onze' } };
+      await jouerLeServeur(page, { invitation, refus: { 'POST /tablee/x/join': { status: 409, body: { ok: false, statusCode: 409, reason: 'TABLEE_COMPLETE' } }, 'GET /public/bars/le-onze': soirees(plus) } });
+      await aLHeure(page, aParis('17:30'));
+      await page.goto(LIEN);
+      await ecrire(page);
+      await tenirLeDoigt(page, 1700);
+      await page.clock.runFor(1000);
+      if (attendu === 'La table est complète') {
+        await expect(titre(page)).toHaveText(attendu);
+        await expect(page.locator('.invite__combien')).toBeVisible();
+      } else {
+        await expect(page.locator('.invite__message p')).toHaveText('La table vient d’être complète. Demande à la personne qui t’a envoyé ce lien.');
+        await expect(page.locator('.invite__message a')).toHaveAttribute('href', '/ce-soir/');
+        await expect(titre(page)).toBeVisible();
+      }
+      await expect(page.locator('#invite-prenom')).toHaveValue(/^Lou$/i);
+      await expect(page.locator('#tablee')).toBeHidden();
+    });
+  }
+
   test('il lui faudrait un compte pour la prochaine : la page ne lui propose pas une place que le bar refuserait', async ({ page }) => {
     const sienne = { ...RENDUE(), places: [], accountNeeded: { cause: 'SOIREE_MANQUEE', evening: null }, now: new Date(aParis('17:30')).toISOString() };
     await jouerLeServeur(page, { invitation: PLEINE(), page: sienne, refus: { 'GET /public/bars/le-onze': soirees() } });

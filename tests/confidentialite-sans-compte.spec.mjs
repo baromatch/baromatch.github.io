@@ -1,15 +1,18 @@
-// Garder sa place sans compte, depuis la page d’un lien : ce que la page Confidentialité en dit, mot pour mot. La page d’un
-// lien ne le propose pas toujours : chaque phrase est vraie dans les deux cas, parce qu’elle dit sa condition (« Quand la
-// page d’un lien te le propose », « Si tu gardes ta place sans compte »). Une promesse en trop ou en moins fait échouer le
-// test. Les textes attendus sont écrits avec des espaces ordinaires ; les espaces insécables ont leur propre test.
+// Garder sa place sans compte, depuis la page d’un lien : ce que la page Confidentialité et « Supprimer ton compte » en
+// disent, mot pour mot. La page d’un lien ne le propose pas toujours : chaque phrase est vraie dans les deux cas, parce
+// qu’elle dit sa condition (« Quand la page d’un lien te le propose », « Si tu gardes ta place sans compte »). Une promesse
+// en trop ou en moins fait échouer le test. Les textes attendus sont écrits avec des espaces ordinaires ; les espaces
+// insécables ont leur propre test.
 import { test, expect } from '@playwright/test';
 import { creerLaMemoire } from '../invite-memoire.mjs';
 import { motsEn } from '../invite-mots.mjs';
 
 const DONNEES = '/confidentialite.html';
+const SUPPRIMER = '/supprimer-mon-compte.html';
 // Les pages qui en parlent, et combien de leurs phrases le font, hors de la liste « Sans compte ».
 const PAGES = [
   [DONNEES, 11],
+  [SUPPRIMER, 1],
 ];
 const normaliser = (texte) => texte.replace(/[\s\u00a0\u202f]+/g, ' ').trim();
 
@@ -77,6 +80,22 @@ const AILLEURS = [
 ];
 const DROITS = 'Si tu as gardé ta place sans compte, passe par la page de ta place : par mail, on ne sait pas retrouver laquelle est la tienne.';
 const PREVENIR = 'On te prévient avant tout changement important, par mail si on a ton adresse, ou dans l’appli.';
+
+// ---------- « Supprimer ton compte » ----------
+
+const SUPPRIMER_DE_QUOI = 'Cette page concerne l’application Baromatch, éditée par Skander Kamoun, et ta place, si tu l’as gardée sans compte sur baromatch.fr. '
+  + 'Tu peux supprimer ton compte et tes données à tout moment, gratuitement.';
+const SUPPRIMER_INTRO = 'Si tu as gardé ta place depuis un lien, avec un prénom ou un pseudo :';
+const SUPPRIMER_POINTS = [
+  'Tu as encore la page de ta place : ouvre-la dans le même navigateur, et touche « Tout effacer ». '
+    + 'C’est immédiat, sur notre serveur et dans ce navigateur, et un seul de tes appareils suffit. '
+    + 'Avant, tu peux y toucher « Télécharger mes données ».',
+  'Tu ne l’as plus : tu n’as rien à faire. Ton pseudo est effacé 30 jours après le coup d’envoi de ton dernier match, '
+    + 'ou après 24 heures si, finalement, tu n’as eu ni place ni arrivée. Par mail, on ne sait pas retrouver ta place : on n’a pas ton adresse.',
+  'Tu as ouvert un compte avec « Le garder » : c’est un compte comme les autres. Supprime-le dans l’appli, ou écris-nous depuis son adresse mail.',
+  'Ce qui est effacé, ce qui reste : la même chose que pour un compte (voir plus bas). '
+    + 'Un code demandé avec « Le garder » laisse en plus une trace, que « Tout effacer » n’enlève pas (voir la page Confidentialité).',
+];
 
 // ---------- Lire les pages ----------
 
@@ -183,6 +202,20 @@ test('ailleurs dans la page Confidentialité : les bases, qui voit quoi, les dur
   // Ce que la page disait avant, faux pour qui garde sa place sans compte.
   expect(texte).not.toContain('Sans elles, tu peux regarder le programme, mais pas garder une place.');
   expect(texte).not.toMatch(/(?:^|[.:] )Tu peux (?:signaler un pseudo|bloquer quelqu’un)/);
+});
+
+test('« Supprimer ton compte » : le chemin de qui n’a pas de compte, avant ce qui est effacé', async ({ page }) => {
+  await page.goto(SUPPRIMER);
+  expect(normaliser(await page.locator('.document__date + p').textContent())).toBe(SUPPRIMER_DE_QUOI);
+  await expect(page.locator('h2#sans-compte')).toHaveText('Sans compte');
+  const titres = (await page.locator('main h2').allTextContents()).map(normaliser);
+  expect(titres.slice(0, 4)).toEqual(['Depuis l’application (le plus rapide)', 'Sans l’application', 'Sans compte', 'Ce qui est supprimé tout de suite']);
+  expect(normaliser(await page.locator('#sans-compte + p').textContent())).toBe(SUPPRIMER_INTRO);
+  expect(await points(page.locator('#sans-compte + p + ul'))).toEqual(SUPPRIMER_POINTS);
+  // Un seul lien, vers le détail : aucune adresse mail pour quelqu’un qu’un mail ne permet pas de retrouver.
+  await expect(page.locator('#sans-compte + p + ul a')).toHaveCount(1);
+  await expect(page.locator('#sans-compte + p + ul a')).toHaveAttribute('href', '/confidentialite.html#sans-compte');
+  for (const bouton of BOUTONS) expect(SUPPRIMER_POINTS.join(' ')).toContain(bouton);
 });
 
 test('aucune promesse en trop : ni « tout est effacé », ni « anonyme », ni un retour par mail, ni « Ouvrir dans l’appli »', async ({ page }) => {

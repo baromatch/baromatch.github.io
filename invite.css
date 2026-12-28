@@ -36,7 +36,8 @@
 .invite__faits .invite__chez { margin-bottom: 7px; font-weight: 600; text-wrap: balance; }
 .invite__faits .invite__gratuit { margin-top: 5px; font-weight: 750; }
 .invite__faits--bas { justify-items: center; margin-top: 14px; }
-.invite__faits .doux { color: rgba(247, 247, 249, 0.88); font-size: 0.9375rem; font-weight: 500; }
+.invite__faits .doux { color: rgba(247, 247, 249, 0.88); font-size: 0.9375rem; font-weight: 500; text-wrap: pretty; }
+.invite__faits .doux b { margin-right: 0.15em; color: var(--blanc-nuit); font-size: 1.0625rem; font-weight: 750; }
 .invite__reseau::before { content: ""; display: inline-block; width: 0.55em; height: 0.55em; margin-right: 0.5em; border-radius: 50%; background: var(--ambre); }
 .invite a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .invite__faits a { display: inline-block; padding: 12px 0; margin: -10px 0 -9px; }
@@ -106,7 +107,7 @@
 
 /* ---------- Écrire son prénom dessus, puis poser le doigt ---------- */
 .invite__formes { position: relative; z-index: 2; width: var(--d); aspect-ratio: 1; }
-.invite__formes:empty, .invite__languettes:empty { display: none; }
+.invite__formes:empty, .invite__languettes:empty, .invite__reponse:empty { display: none; }
 .invite__form { position: absolute; inset: 0; margin: 0; transition: opacity 160ms; }
 .est-tenu .invite__form > :not(.invite__doigt), .invite__formes[inert] > * { opacity: 0; }
 .invite__label { position: absolute; top: 27.4%; left: 18%; right: 18%; color: rgba(247, 247, 249, 0.92); font-size: calc(var(--d) * 0.0425); font-weight: 600; line-height: 1.2; text-align: center; }
@@ -193,7 +194,11 @@
    vient avant le dessin ---------- */
 @container (max-width: 18.9rem) {
   .invite__formes { grid-area: 1 / 1; width: 100%; aspect-ratio: auto; margin: 4px 0 18px; }
-  .invite__table > .rond-i { grid-area: 2 / 1; }
+  .invite__reponse { grid-area: 2 / 1; width: 100%; margin: -8px 0 18px; }
+  .invite__table > .rond-i { grid-area: 3 / 1; }
+  /* Le code ne pend plus sous le carton : il a sa place à lui, en dessous, entier. */
+  .invite__table:has(.languette) .invite__languettes { grid-area: 4 / 1; z-index: 1; margin: 14px 0 0; }
+  .invite__table:has(.languette) { padding-bottom: 0; }
   .invite__form { position: static; display: grid; justify-items: start; gap: 6px; }
   .invite__form > * { position: static !important; transform: none !important; }
   .invite__label { color: #fff; font-size: 1rem; text-align: left; }
@@ -202,8 +207,9 @@
   .invite__doigt { width: 8rem; font-size: 1rem; }
   .invite__redit { position: static; width: auto; height: auto; overflow: visible; clip-path: none; margin-top: 12px; text-align: center; font-weight: 650; }
   .invite__redit p { margin: 0 0 4px; }
+  .languette, .languette--grande { width: 100%; padding: 10px; border-radius: 9px; rotate: 0deg; }
+  .languette b { font-size: calc(var(--d) * 0.212); }
   .languette span, .languette--grande span { font-size: 1rem; }
-  .languette, .languette--grande { width: 100%; }
 }
 /* ---------- Un ordinateur : les mots à gauche, la table à droite ---------- */
 @media (min-width: 60rem) {

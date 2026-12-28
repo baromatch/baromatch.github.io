@@ -69,8 +69,8 @@ test.describe('le lien d’un ami', () => {
     await tenirLeDoigt(page, 1700);
     await expect(titre(page)).toHaveText('Ta place est gardée');
     await expect(titre(page)).toBeFocused();
-    await expect(page.locator('.invite__tete .invite__faits')).toContainText('nico, qui t’invite, te voit à sa table.');
-    await expect(page.locator('.invite__tete .invite__faits')).toContainText('À ton nom : lou, n° 2037');
+    await expect(page.locator('.invite__tete .invite__faits')).toContainText('La personne qui t’invite (nico) te voit à sa table.');
+    await expect(page.locator('.invite__tete .invite__faits')).toContainText('Pour le bar, tu es lou, n°\u00a02037.');
     await expect(page.locator('.rond__heure')).toHaveText('Arrive vers20:50');
     await expect(page.locator('.rond__etiquette')).toHaveText('Ta placegardée jusqu’à 21:30');
     await expect(page.locator('.languette b')).toHaveText('495\u2009260');
@@ -108,6 +108,7 @@ test.describe('le lien d’un ami', () => {
     await (await tenirLeDoigt(page, 100)).lacher();
     await expect(page.locator('.invite__message')).toHaveText('Garde le doigt dessus.');
     await expect(page.locator('#invite-doigt')).toBeVisible();
+    await expect(page.locator('#invite-plutot')).toHaveText('Plutôt un bouton');
     await (await tenirLeDoigt(page, 900)).lacher();
     await expect(page.locator('.invite__message')).toHaveText('Lâché trop tôt\u00a0? Recommence.');
     await expect(page.locator('#invite-doigt')).toHaveCount(0);
@@ -219,7 +220,7 @@ test.describe('ce que le serveur refuse', () => {
     await tenirLeDoigt(page, 1700);
     await expect(titre(page)).toHaveText('Ta place est gardée');
     await expect(page.locator('.languette')).toHaveCount(0);
-    await expect(page.locator('.invite__tete .invite__faits')).toContainText('À ton nom : lou');
+    await expect(page.locator('.invite__tete .invite__faits')).toContainText('Pour le bar, tu es lou.');
     delete s.refus['GET /guests/me'];
     await page.clock.runFor(31_000);
     await expect(page.locator('.languette b')).toHaveText('495\u2009260');
@@ -592,6 +593,12 @@ test.describe('le revenir voir', () => {
 
 // ---------- Lisible par tous ----------
 
+/** Le réglage du téléphone, là dès l’ouverture : la feuille de style de tout le site le reçoit. */
+const agrandir = (page, pourcent) => page.route('**/styles.css', async (route) => {
+  const reponse = await route.fetch();
+  await route.fulfill({ response: reponse, body: `${await reponse.text()}\nhtml { font-size: ${pourcent}%; }` });
+});
+
 const ECRANS = {
   invitation: [null, aParis('17:30')], gardee: [CHEZ_UN_AMI, aParis('17:30')], porte: [CHEZ_UN_AMI, aParis('20:20')], entree: [ENTRE, aParis('20:15')], souvenir: [LENDEMAIN, aParis('11:00', 14)],
   rendue: [RENDUE, aParis('21:40')], annulee: [ANNULEE, aParis('19:05')],
@@ -603,11 +610,29 @@ for (const [nom, [sienne, quand]] of Object.entries(ECRANS)) {
       const s = await jouerLeServeur(page, { page: sienne?.() ?? null });
       if (s.page) { s.page.now = new Date(quand).toISOString(); await retenir(page, suivi(sienne())); }
       await aLHeure(page, quand);
-      if (texte !== 100) await page.addInitScript((t) => { document.documentElement.style.fontSize = `${t}%`; }, texte);
+      if (texte !== 100) await agrandir(page, texte);
       await page.goto(LIEN);
       await expect(titre(page)).toBeVisible();
       await page.waitForLoadState('networkidle');
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 'la page déborde').toBeLessThanOrEqual(0);
+      // Le code se lit en entier, quelle que soit la taille du texte : rien ne passe devant ses chiffres.
+      const chiffres = page.locator('.languette b');
+      if (await chiffres.count()) {
+        await chiffres.scrollIntoViewIfNeeded();
+        const devant = await chiffres.evaluate((b) => {
+          const { left, right, top, bottom } = b.getBoundingClientRect();
+          const points = [0.08, 0.5, 0.92].flatMap((x) => [0.2, 0.8].map((y) => document.elementFromPoint(left + (right - left) * x, top + (bottom - top) * y)));
+          return points.filter((n) => !n?.closest('.languette') && !n?.contains(b)).map((n) => n?.className ?? 'hors de l’écran');
+        });
+        expect(devant, 'quelque chose couvre les six chiffres').toEqual([]);
+      }
+      // Rien ne se pose sur la ligne d’en dessous : le carton, le code, puis les mots.
+      const blocs = await page.evaluate(() => ['.invite__tete', '.rond-i:not(.rond-i--ami)', '.languette b', '.languette', '.invite__redit', '.invite__sous', '.invite__pied'].flatMap((quoi) => {
+        const bloc = document.querySelector(`#invite ${quoi}`);
+        const r = bloc?.getBoundingClientRect();
+        return !r || r.height < 2 || getComputedStyle(bloc).position === 'absolute' ? [] : [{ quoi, haut: Math.round(r.top), bas: Math.round(r.bottom), gauche: r.left }];
+      }));
+      if (largeur < 960) for (const [i, bloc] of blocs.entries()) if (i && bloc.quoi !== '.languette') expect(bloc.haut, `${bloc.quoi} passe sous ${blocs[i - 1].quoi}`).toBeGreaterThanOrEqual(blocs[i - 1].bas - 2);
       const petites = await page.locator('#invite :is(a, button, input, label.invite__age)').evaluateAll((tous) => tous.filter((n) => n.offsetParent && !(n.matches('input[type=checkbox]')))
         .map((n) => [n.id || n.textContent, Math.round(n.getBoundingClientRect().height)]).filter(([, h]) => h < 44));
       expect(petites).toEqual([]);

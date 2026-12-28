@@ -52,7 +52,7 @@ function demarrer() {
   let autreTable = null;        // { max } : la table est complète, le bar a encore des places
 
   const etat = {
-    langue: langueDe(navigator.languages), mode: calme.matches || enGrand() ? "bouton" : "tenir", panneau: null, message: null, occupe: false, horsLigne: false, codeVu: false, enGrand: false, toutJusteGardee: false,
+    langue: langueDe(navigator.languages), mode: calme.matches || enGrand() ? "bouton" : "tenir", panneau: null, message: null, occupe: false, horsLigne: false, codeVu: false, enGrand: false, toutJusteGardee: false, aRate: false,
     lienAEnvoyer: null, pourLAppli: null, brouillon: { prenom: "", age: false, combien: 1, email: "" },
     navigateur: navigateurDUneAppli({ adresse: `https://baromatch.fr${location.pathname}` }),
   };
@@ -281,7 +281,7 @@ function demarrer() {
       const m = motsEn(etat.langue).geste;
       rates += 1;
       if (rates >= 2) etat.mode = "bouton";
-      etat.message = { dit: bref ? m.touche : m.lache, suite: null };
+      Object.assign(etat, { aRate: true, message: { dit: bref ? m.touche : m.lache, suite: null } });
       montrer();
     },
     suite(quoi) {

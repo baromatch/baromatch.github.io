@@ -4,7 +4,7 @@
 import { test, expect } from '@playwright/test';
 import { creerLaMemoire, CLE_DU_STOCKAGE } from '../invite-memoire.mjs';
 import { creerLeServeur } from '../invite-serveur.mjs';
-import { CHEZ_UN_AMI, corps, GARDEE, REPONSES } from './outils/reponses-invite.mjs';
+import { CHEZ_UN_AMI, corps, ENTRE, GARDEE, REPONSES } from './outils/reponses-invite.mjs';
 
 const API = 'https://api.exemple/api';
 const CLE = /^[A-Za-z0-9_-]{43}$/;
@@ -159,9 +159,10 @@ test('un prénom refusé : la même clé ressert pour le suivant', async () => {
   expect(m.appels[0].corps.guestKey).toBe(m.appels[1].corps.guestKey);
 });
 
-test('l’invité n’existe plus (effacé, ou devenu un compte) : la page l’apprend par sa raison', async () => {
-  const m = monter({ 'POST /guests/session': 'POST /guests/session 404 INVITE_INCONNU' }, { connu: INVITE });
+test('l’invité a été effacé (trente jours, ou l’autre appareil) : la page l’apprend par sa raison, et oublie aussi', async () => {
+  const m = monter({ 'POST /guests/session': 'POST /guests/session 404 INVITE_INCONNU' }, { connu: { ...INVITE, page: GARDEE() } });
   expect(await m.serveur.lire()).toMatchObject({ ok: false, raison: 'INVITE_INCONNU' });
+  expect(m.boite.getItem(CLE_DU_STOCKAGE)).toBeNull();
 });
 
 test('« Je ne viens plus » : devenu l’hôte entre-temps, la page rend sa place au bar ; déjà rendue, c’est un oui ; son heure passée, elle le sait', async () => {
@@ -187,24 +188,107 @@ test('« Je suis en retard », dit deux fois : la seconde réponse montre ce qui
 test('« Le garder » : le bon code rend les soirées ; un mauvais code est un refus même quand le serveur répond 200', async () => {
   const V = 'POST /guests/me/email/verify';
   const m = monter({ 'POST /guests/session': 'POST /guests/session', 'POST /guests/me/email': 'POST /guests/me/email', [V]: ['POST /guests/me/email/verify CODE_INVALIDE', 'POST /guests/me/email/verify'] }, { connu: INVITE });
-  expect((await m.serveur.demanderLeCode('ana@example.test')).ok).toBe(true);
-  expect(await m.serveur.verifier('ana@example.test', '000000')).toMatchObject({ ok: false, raison: 'CODE_INVALIDE' });
-  expect(await m.serveur.verifier('ana@example.test', '482913')).toMatchObject({ ok: true, soirees: corps(V).evenings, reunies: false });
-  // Rien d’un compte n’est demandé : le site n’en reçoit jamais la session.
-  expect(m.appels.at(-1).corps).toEqual({ email: 'ana@example.test', code: '482913' });
+  expect((await m.serveur.demanderLeCode('ana@example.com')).ok).toBe(true);
+  expect(await m.serveur.verifier('ana@example.com', '000000')).toMatchObject({ ok: false, raison: 'CODE_INVALIDE' });
+  expect(m.memoire.lire()).toMatchObject({ cle: INVITE.cle, depart: null, partie: null });
+  expect(await m.serveur.verifier('ana@example.com', '482913')).toEqual({ ok: true });
+  // Rien d’un compte n’est demandé : le site n’en reçoit jamais la session. La clé et les six chiffres partent d’ici, la soirée reste.
+  expect(m.appels.at(-1).corps).toEqual({ email: 'ana@example.com', code: '482913' });
+  expect(m.memoire.lire()).toMatchObject({ cle: null, pseudo: null, page: null, depart: null, partie: { vers: 'compte', soirees: corps(V).evenings } });
 });
 
 test('« Le garder », la réponse perdue après le bon code : l’invité n’existe plus parce qu’il est devenu un compte, la page ne dit pas le contraire', async () => {
   const V = 'POST /guests/me/email/verify';
-  const m = monter({ 'POST /guests/session': ['POST /guests/session', 'POST /guests/session 404 INVITE_INCONNU'], [V]: ['coupure', '401'] }, { connu: INVITE });
-  expect(await m.serveur.verifier('ana@example.test', '482913')).toMatchObject({ ok: true, soirees: null });
+  const inconnu = 'POST /guests/session 404 INVITE_INCONNU';
+  const attendu = { cle: null, page: null, partie: { vers: 'compte', soirees: [{ passNumber: GARDEE().places[0].passNumber }] } };
+  // Perdue, puis renvoyée dans la foulée.
+  const m = monter({ 'POST /guests/session': ['POST /guests/session', inconnu], [V]: ['coupure', '401'] }, { connu: { ...INVITE, page: ENTRE() } });
+  expect(await m.serveur.verifier('ana@example.com', '482913')).toEqual({ ok: true });
+  expect(m.memoire.lire()).toMatchObject(attendu);
+  // Perdue pour de bon, la page fermée : à la prochaine lecture, un autre jour, la clé n’ouvre plus rien.
+  const perdue = monter({ 'POST /guests/session': 'POST /guests/session', [V]: 'coupure' }, { connu: { ...INVITE, page: ENTRE() } });
+  expect(await perdue.serveur.verifier('ana@example.com', '482913')).toMatchObject({ ok: false, raison: 'RESEAU', peutEtreFait: true });
+  const revenue = monter({ 'POST /guests/session': inconnu }, { connu: perdue.memoire.lire() });
+  await revenue.serveur.lire();
+  expect(revenue.memoire.lire()).toMatchObject(attendu);
+  // La demande n’était jamais arrivée : la page se relit, il est toujours invité, et rien n’est parti.
+  const pasPartie = monter({ 'POST /guests/session': 'POST /guests/session', 'GET /guests/me': 'GET /guests/me (IN)' }, { connu: perdue.memoire.lire() });
+  await pasPartie.serveur.lire();
+  expect(pasPartie.memoire.lire()).toMatchObject({ cle: INVITE.cle, depart: null, partie: null });
 });
 
-test('« Effacer » : fait, ou déjà fait ; sans réseau, la page ne dit pas que c’est effacé', async () => {
+test('« Le garder » alors que tout a été effacé sur l’autre appareil : la page oublie, et ne dit pas que c’est gardé', async () => {
+  const m = monter({ 'POST /guests/session': 'POST /guests/session 404 INVITE_INCONNU' }, { connu: { ...INVITE, page: ENTRE() } });
+  expect(await m.serveur.verifier('ana@example.com', '482913')).toMatchObject({ ok: false, raison: 'INVITE_INCONNU' });
+  expect(m.memoire.lire()).toMatchObject({ cle: null, page: null, partie: null });
+});
+
+test('« Ouvrir dans l’appli » : un code demandé au moment du geste, jamais la clé dans le lien ; ensuite, la clé fermée veut dire « dans l’appli »', async () => {
+  const T = 'POST /guests/transfer';
+  const inconnu = 'POST /guests/session 404 INVITE_INCONNU';
+  const m = monter({ [T]: T, 'POST /guests/session': inconnu }, { connu: { ...INVITE, page: GARDEE() } });
+  expect(await m.serveur.emporter('appli')).toEqual({ ok: true, code: corps(T).code });
+  expect(m.appels[0].corps).toEqual({ guestKey: INVITE.cle });
+  await m.serveur.lire();
+  expect(m.memoire.lire()).toMatchObject({ cle: null, page: null, partie: { vers: 'appli', soirees: [{ passNumber: GARDEE().places[0].passNumber }] } });
+  // Le code a fait son temps sans servir, et la clé ouvre encore : une clé fermée plus tard voudra dire « effacé », pas « dans l’appli ».
+  const [avant, apres] = ['2026-10-13T18:19:00.000Z', '2026-10-13T18:21:00.000Z'].map((now) => ({ status: 200, body: { ...GARDEE(), now } }));
+  const reste = monter({ [T]: T, 'POST /guests/session': 'POST /guests/session', 'GET /guests/me': [avant, apres] }, { connu: INVITE });
+  await reste.serveur.emporter('appli');
+  await reste.serveur.lire();
+  expect(reste.memoire.lire().depart).toMatchObject({ vers: 'appli' });
+  await reste.serveur.lire();
+  expect(reste.memoire.lire().depart).toBeNull();
+  // Sans réseau, pas de code : la page n’attend aucun départ.
+  const coupe = monter({ [T]: 'coupure' }, { connu: INVITE });
+  expect(await coupe.serveur.emporter('appli')).toMatchObject({ ok: false, raison: 'RESEAU' });
+  expect(coupe.memoire.lire().depart).toBeNull();
+});
+
+test('une place qui arrive d’un autre navigateur : on regarde à qui elle est, puis on la prend avec une clé à soi, gardée avant la demande', async () => {
+  const [LOOK, TAKE] = ['POST /guests/transfer/look', 'POST /guests/transfer/take'];
+  const { code } = corps('POST /guests/transfer');
+  let gardeeAvant = null;
+  const m = monter({ [LOOK]: LOOK, [TAKE]: TAKE }, { surAppel: (a) => { if (a.chemin === TAKE) gardeeAvant = JSON.parse(m.boite.getItem(CLE_DU_STOCKAGE)).cle; } });
+  expect(await m.serveur.regarder(code)).toEqual({ ok: true, pseudo: corps(LOOK).nickname, soirees: corps(LOOK).evenings });
+  expect(m.memoire.lire().cle).toBeNull();
+  expect(await m.serveur.prendre(code)).toEqual({ ok: true });
+  expect(m.appels.at(-1).corps).toEqual({ code, guestKey: gardeeAvant });
+  expect(gardeeAvant).toMatch(CLE);
+  expect(m.memoire.lire()).toMatchObject({ cle: gardeeAvant, pseudo: corps(TAKE).user.username });
+  for (const a of m.appels) expect(`${a.url} ${JSON.stringify(a.entetes)}`).not.toMatch(new RegExp(`${code}|${gardeeAvant}`));
+});
+
+test('un lien mort, ou coupé en route : celui que ce navigateur suivait déjà n’est pas oublié ; un navigateur vide reste vide', async () => {
+  const TAKE = 'POST /guests/transfer/take';
+  const { code } = corps('POST /guests/transfer');
+  for (const [reponse, raison] of [['transfer 410 LIEN_EXPIRE', 'LIEN_EXPIRE'], ['coupure', 'RESEAU']]) {
+    const suivi = monter({ [TAKE]: reponse }, { connu: { ...INVITE, page: GARDEE() } });
+    expect(await suivi.serveur.prendre(code)).toMatchObject({ ok: false, raison });
+    expect(suivi.memoire.lire()).toMatchObject({ cle: INVITE.cle, page: { user: GARDEE().user } });
+  }
+  const vide = monter({ [TAKE]: 'transfer 410 LIEN_EXPIRE' });
+  expect((await vide.serveur.prendre(code)).ok).toBe(false);
+  expect(vide.memoire.lire().cle).toBeNull();
+  // Celui qui prend la place d’un autre dans ce navigateur : l’ancien part une fois la nouvelle place arrivée, jamais avant.
+  const remplace = monter({ [TAKE]: ['take 409 CLE_DEJA_UTILISEE', TAKE] }, { connu: { ...INVITE, page: GARDEE() } });
+  expect(await remplace.serveur.prendre(code)).toEqual({ ok: true });
+  const [un, deux] = remplace.appels.map((a) => a.corps.guestKey);
+  expect(new Set([un, deux, INVITE.cle]).size).toBe(3);
+  expect(remplace.memoire.lire()).toMatchObject({ cle: deux, page: null, pseudo: corps(TAKE).user.username });
+});
+
+test('« Effacer » : fait, ou déjà fait, et ce navigateur ne garde rien ; sans réseau, la page ne dit pas que c’est effacé', async () => {
   const E = 'POST /auth/account/delete';
-  expect((await monter({ 'POST /guests/session': 'POST /guests/session', [E]: E }, { connu: INVITE }).serveur.effacer()).ok).toBe(true);
-  expect((await monter({ 'POST /guests/session': 'POST /guests/session 404 INVITE_INCONNU' }, { connu: INVITE }).serveur.effacer()).ok).toBe(true);
-  expect(await monter({ 'POST /guests/session': 'coupure' }, { connu: INVITE }).serveur.effacer()).toMatchObject({ ok: false, raison: 'RESEAU' });
+  const connu = { ...INVITE, page: GARDEE(), liens: { tag6sunxkpmw: { place: 'place_4', bar: 'bar_onze', match: 'match_psg_lens' } } };
+  for (const table of [{ 'POST /guests/session': 'POST /guests/session', [E]: E }, { 'POST /guests/session': 'POST /guests/session 404 INVITE_INCONNU' }]) {
+    const m = monter(table, { connu });
+    expect(await m.serveur.effacer()).toEqual({ ok: true });
+    expect(m.boite.getItem(CLE_DU_STOCKAGE)).toBeNull();
+  }
+  const coupe = monter({ 'POST /guests/session': 'coupure' }, { connu });
+  expect(await coupe.serveur.effacer()).toMatchObject({ ok: false, raison: 'RESEAU' });
+  expect(coupe.memoire.lire()).toMatchObject({ cle: INVITE.cle, page: { user: GARDEE().user } });
 });
 
 test('stockage fermé (navigation privée) : la page marche le temps de la visite, et sait qu’elle oubliera', async () => {

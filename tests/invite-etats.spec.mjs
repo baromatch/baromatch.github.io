@@ -1,8 +1,8 @@
 // Ce que la page d’un invité montre (invite-etats.mjs) : une seule fonction décide, à partir de la dernière réponse du serveur, du
 // lien ouvert, de ce que ce navigateur retient et de l’heure du serveur. Les réponses sont celles du vrai serveur.
 import { test, expect } from '@playwright/test';
-import { attenteAvantRelecture, commentRendre, ecranDe, effaceLe, HEURE, MINUTE, retardPossible } from '../invite-etats.mjs';
-import { ANNULEE, aParis, CHEZ_UN_AMI, COUP, ENTRE, GARDEE, LENDEMAIN, RENDUE, TABLE_OUVERTE, VIDE } from './outils/reponses-invite.mjs';
+import { attenteAvantRelecture, commentRendre, ecranDe, effaceLe, HEURE, MINUTE, retardPossible, soireesDe } from '../invite-etats.mjs';
+import { ANNULEE, aParis, CHEZ_UN_AMI, corps, COUP, ENTRE, GARDEE, LENDEMAIN, RENDUE, TABLE_OUVERTE, VIDE } from './outils/reponses-invite.mjs';
 
 const CODE = 'tag6sunxkpmw';
 const ouverte = (plus = {}) => ({ code: CODE, etat: 'ouverte', invitation: { ...TABLE_OUVERTE(), ...plus } });
@@ -98,10 +98,24 @@ test('un nouveau lien, un autre soir : l’invitation d’abord, le sous-bock d�
   expect(ecran.souvenirs).toHaveLength(1);
 });
 
-test('gardé avec un e-mail : la page montre ce que le serveur a rendu, jusqu’à un nouveau lien ouvert', () => {
-  const garde = { le: aParis('22:00'), soirees: [{ passNumber: '7648', bar: { id: 'bar_onze', name: 'Le Onze' }, match: { id: 'match_psg_lens', title: 'PSG – Lens', startAt: new Date(COUP).toISOString() }, arrivedAt: new Date(aParis('20:10')).toISOString() }] };
-  expect(ecranDe({ lien: morte(), garde, maintenant: aParis('22:01') })).toMatchObject({ nom: 'garde' });
-  expect(ecranDe({ lien: ouverte({ match: { ...TABLE_OUVERTE().match, id: 'match_om_ol' } }), garde, maintenant: aParis('17:00', 20) }).nom).toBe('invitation');
+test('la soirée vit ailleurs (un compte, l’appli) : la page montre sa copie, même le lien encore ouvert, jusqu’à une autre invitation', () => {
+  for (const vers of ['compte', 'appli', 'navigateur']) {
+    const partie = { vers, le: aParis('22:00'), soirees: corps('POST /guests/me/email/verify').evenings };
+    expect(ecranDe({ lien: morte(), partie, maintenant: aParis('22:01') })).toMatchObject({ nom: 'partie', vers });
+    expect(ecranDe({ lien: ouverte(), partie, maintenant: aParis('20:01') })).toMatchObject({ nom: 'partie', vers });
+    expect(ecranDe({ lien: ouverte({ match: { ...TABLE_OUVERTE().match, id: 'match_om_ol' } }), partie, maintenant: aParis('17:00', 20) }).nom).toBe('invitation');
+  }
+});
+
+test('la copie que garde la page a la forme de ce que rend « Le garder » : la même soirée, dite une seule fois', () => {
+  const [rendue] = corps('POST /guests/me/email/verify').evenings;
+  const soirees = soireesDe(ENTRE());
+  expect(soirees).toHaveLength(1);
+  expect({ ...soirees[0], arrivedAt: null }).toEqual({ ...rendue, arrivedAt: null });
+  expect(soirees[0].arrivedAt).toBe(ENTRE().places[0].arrivedAt);
+  expect(soireesDe(LENDEMAIN())).toMatchObject([{ passNumber: null, bar: { name: 'Le Onze' }, arrivedAt: ENTRE().mats[0].createdAt }]);
+  expect(soireesDe(RENDUE())).toEqual([]);
+  expect(soireesDe(null)).toEqual([]);
 });
 
 test('« Je suis en retard » : d’une heure avant le match (ou avant l’heure du bar, si elle est plus tôt) jusqu’à son heure, une seule fois', () => {

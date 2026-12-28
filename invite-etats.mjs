@@ -63,10 +63,11 @@ function ecranDeLaPlace(place, mats, maintenant) {
  *   lien       { code, etat, invitation } : etat vaut « ouverte » quand l’invitation se lit et qu’un siège est libre
  *   page       la dernière réponse de GET /guests/me, ou null
  *   liens      { ‹code du lien› : { place, bar, match } } : les liens suivis depuis ce navigateur
- *   garde      { le, soirees } après « Le garder » : la clé n’ouvre plus rien, c’est tout ce que la page peut encore montrer
+ *   partie     { vers, le, soirees } : la soirée vit ailleurs (un compte, l’appli, un autre navigateur) et la clé n’ouvre plus rien ;
+ *              ces soirées sont tout ce que la page peut encore montrer
  *   maintenant l’heure du serveur, en millisecondes
  */
-export function ecranDe({ lien = null, page = null, liens = {}, garde = null, maintenant }) {
+export function ecranDe({ lien = null, page = null, liens = {}, partie = null, maintenant }) {
   const [places, mats] = [page?.places ?? [], page?.mats ?? []];
   const soiree = soireeDuLien(lien, liens);
   const vivant = lien?.etat === "ouverte";
@@ -80,11 +81,21 @@ export function ecranDe({ lien = null, page = null, liens = {}, garde = null, ma
   const mat = duLien ?? (vivant ? null : mats[0]);
   if (mat) return { nom: "souvenir", mat };
 
-  const gardeIci = garde?.soirees.some((s) => memeSoiree(soiree.bar, soiree.match, s.bar.id, s.match.id));
-  if (garde && (gardeIci || !vivant)) return { nom: "garde", ...garde };
+  const partieIci = partie?.soirees.some((s) => memeSoiree(soiree.bar, soiree.match, s.bar.id, s.match.id));
+  if (partie && (partieIci || !vivant)) return { nom: "partie", ...partie };
 
   if (!vivant) return { nom: "lien", etat: lien?.etat ?? "inconnue" };
   return { nom: "invitation", pseudo: page?.user.username ?? null, ailleurs: places.filter((p) => p.state === "HELD"), souvenirs: mats };
+}
+
+/** Les soirées d’une page, dans la forme que rend « Le garder » : ce qui reste à montrer quand la clé n’ouvre plus rien. */
+export function soireesDe(page) {
+  if (!page) return [];
+  const soiree = ({ passNumber = null, partySize = null, bar, match, arrivedAt }) =>
+    ({ passNumber, partySize, bar: { id: bar.id, name: bar.name }, match: { id: match?.id, title: match?.title, startAt: match?.startAt }, arrivedAt });
+  const places = page.places.filter((place) => place.state === "HELD" || place.state === "IN");
+  const mats = page.mats.filter((mat) => !places.some((place) => place.checkInId === mat.id));
+  return [...places.map((place) => soiree({ ...place, ...place.barMatch })), ...mats.map((mat) => soiree({ ...mat, arrivedAt: mat.createdAt }))];
 }
 
 /** « Je suis en retard » : d’une heure avant le match, ou avant l’heure où le bar rend la place si elle est plus tôt ; une seule fois. */

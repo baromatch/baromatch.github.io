@@ -6,7 +6,7 @@
    - la page ne lit que la raison d’un refus (« reason »), jamais un message, et ne montre jamais ni l’un ni l’autre.
    Chaque appel rend { ok: true, … } ou { ok: false, raison, corps } ; rien n’est levé. */
 
-import { commentRendre } from "./invite-etats.mjs";
+import { commentRendre, soireesDe } from "./invite-etats.mjs";
 
 const DELAI_MS = 8_000;
 /** Une session se refait une minute avant sa fin. */
@@ -122,7 +122,22 @@ export function creerLeServeur({ api, memoire, chercher = (...a) => fetch(...a),
   /** Tout ce que la page montre, en une lecture. */
   async function lire() {
     const reponse = await enSession("GET", "/guests/me");
-    return reussie(reponse) ? { ok: true, page: reponse.corps } : refus(reponse);
+    if (raisonDe(reponse) === "INVITE_INCONNU") cleFermee();
+    if (!reussie(reponse)) return refus(reponse);
+    const { depart } = memoire.lire();
+    if (depart && Date.parse(reponse.corps.now) > depart.jusqua) memoire.noter({ depart: null });
+    return { ok: true, page: reponse.corps };
+  }
+
+  /**
+   * La clé n’ouvre plus rien. Cette page avait lancé un départ, encore possible à sa dernière lecture : la soirée vit ailleurs, et la
+   * page garde sa copie. Sinon tout a été effacé, ici ou sur l’autre appareil : ce navigateur oublie aussi.
+   */
+  function cleFermee() {
+    session = null;
+    const { depart, page } = memoire.lire();
+    if (!depart) memoire.oublier();
+    else memoire.partir({ vers: depart.vers, le: maintenant(), soirees: soireesDe(page) });
   }
 
   /** « Je ne viens plus ». rendue vaut faux quand l’heure était déjà passée : le bar l’avait reprise. */
@@ -155,19 +170,77 @@ export function creerLeServeur({ api, memoire, chercher = (...a) => fetch(...a),
 
   /**
    * Le code reçu : l’invité devient un compte. La clé et la session n’ouvrent plus rien ensuite, et le site ne reçoit rien du compte :
-   * ces soirées sont tout ce que la page peut encore montrer. Réponse perdue, puis « invité inconnu » : c’était un oui.
+   * ces soirées sont tout ce que la page peut encore montrer. Le départ est noté avant la demande : la réponse perdue, même la page
+   * fermée entre-temps, « invité inconnu » voudra dire que c’était un oui.
    */
   async function verifier(email, code) {
+    const dejaDemande = memoire.lire().depart?.vers === "compte";
+    memoire.noter({ depart: { vers: "compte", jusqua: 0 } });
     const reponse = await ecrire("POST", "/guests/me/email/verify", { email, code });
-    if (reponse.renvoyee && raisonDe(reponse) === "INVITE_INCONNU") return { ok: true, soirees: null, reunies: false };
-    if (!reussie(reponse) || !reponse.corps?.ok) return refusEcrit(reponse);
-    return { ok: true, soirees: reponse.corps.evenings, reunies: reponse.corps.merged === true };
+    if (raisonDe(reponse) === "INVITE_INCONNU") {
+      const cetaitOui = dejaDemande || reponse.renvoyee === true;
+      if (!cetaitOui) memoire.noter({ depart: null });
+      cleFermee();
+      return cetaitOui ? { ok: true } : refus(reponse);
+    }
+    if (!reussie(reponse) || !reponse.corps?.ok) {
+      if (reponse.statut !== 0) memoire.noter({ depart: null });
+      return refusEcrit(reponse);
+    }
+    session = null;
+    memoire.partir({ vers: "compte", le: maintenant(), soirees: reponse.corps.evenings });
+    return { ok: true };
   }
 
-  /** « Effacer » : fait, ou déjà fait. */
+  /** « Effacer » : fait, ou déjà fait. Ce navigateur n’oublie qu’à ce moment-là : sans réponse, rien n’est dit effacé. */
   async function effacer() {
     const reponse = await ecrire("POST", "/auth/account/delete");
-    return reussie(reponse) || raisonDe(reponse) === "INVITE_INCONNU" ? { ok: true } : refusEcrit(reponse);
+    if (!reussie(reponse) && raisonDe(reponse) !== "INVITE_INCONNU") return refusEcrit(reponse);
+    session = null;
+    memoire.oublier();
+    return { ok: true };
+  }
+
+  /**
+   * La place suit la personne, vers l’appli ou un autre navigateur : un code à usage unique, bon dix minutes, demandé au moment du geste.
+   * Il ne va que dans un lien, après un « # », qu’un serveur web ne reçoit jamais ; la clé, elle, ne voyage pas.
+   */
+  async function emporter(vers) {
+    const reponse = await insister(() => demander("POST", "/guests/transfer", { guestKey: memoire.lire().cle }));
+    if (raisonDe(reponse) === "INVITE_INCONNU") cleFermee();
+    if (!reussie(reponse)) return refus(reponse);
+    memoire.noter({ depart: { vers, jusqua: Date.parse(reponse.corps.expiresAt) } });
+    return { ok: true, code: reponse.corps.code };
+  }
+
+  /** À qui est la place qu’un lien apporte : on le demande toujours avant de la prendre, ce lien a pu être envoyé par quelqu’un d’autre. */
+  async function regarder(code) {
+    const reponse = await insister(() => demander("POST", "/guests/transfer/look", { code }));
+    return reussie(reponse) ? { ok: true, pseudo: reponse.corps.nickname, soirees: reponse.corps.evenings } : refus(reponse);
+  }
+
+  /**
+   * « C’est ma place » : ce navigateur ouvre la même page que l’autre, avec une clé à lui, gardée avant la demande comme toujours. S’il
+   * suivait déjà quelqu’un, celui-là n’est oublié qu’une fois l’autre place arrivée : un lien mort ne fait rien perdre.
+   */
+  async function prendre(code) {
+    const occupe = memoire.lire().cle !== null;
+    let cle = occupe ? memoire.autreCle() : memoire.cle();
+    if (!cle) return { ok: false, raison: "NAVIGATEUR", corps: null };
+    const envoyer = () => insister(() => demander("POST", "/guests/transfer/take", { code, guestKey: cle }));
+    let reponse = await envoyer();
+    if (raisonDe(reponse) === "CLE_DEJA_UTILISEE") {
+      cle = memoire.autreCle();
+      reponse = await envoyer();
+    }
+    if (!reussie(reponse)) {
+      if (!occupe && reponse.statut !== 0) memoire.oublier();
+      return refusEcrit(reponse);
+    }
+    memoire.oublier();
+    memoire.noter({ cle });
+    retenir(reponse);
+    return { ok: true };
   }
 
   /** Une copie de ce que le serveur garde : le droit de le lire, sans écrire à personne. */
@@ -176,5 +249,5 @@ export function creerLeServeur({ api, memoire, chercher = (...a) => fetch(...a),
     return reussie(reponse) ? { ok: true, donnees: reponse.corps } : refus(reponse);
   }
 
-  return { devenir, rejoindre, lire, rendre, retard, inviter, demanderLeCode, verifier, effacer, copie };
+  return { devenir, rejoindre, lire, rendre, retard, inviter, demanderLeCode, verifier, effacer, emporter, regarder, prendre, copie };
 }

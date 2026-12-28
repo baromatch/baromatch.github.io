@@ -7,7 +7,11 @@
 export const CLE_DU_STOCKAGE = "baromatch:invite";
 const FORME_DE_LA_CLE = /^[A-Za-z0-9_-]{22,64}$/;
 
-const VIERGE = Object.freeze({ v: 1, cle: null, pseudo: null, page: null, lueA: null, ecart: 0, liens: {}, garde: null });
+// depart : { vers, jusqua }, ce que cette page a lancé et qui peut fermer sa clé (« Le garder », « Ouvrir dans l’appli ») ;
+// partie : { vers, le, soirees }, c’est arrivé.
+const VIERGE = Object.freeze({ v: 1, cle: null, pseudo: null, page: null, lueA: null, ecart: 0, liens: {}, depart: null, partie: null });
+/** Où une soirée peut partir : un compte, l’appli, un autre navigateur. */
+const OU = ["compte", "appli", "navigateur"];
 
 const objet = (valeur) => Boolean(valeur) && typeof valeur === "object" && !Array.isArray(valeur);
 
@@ -27,7 +31,8 @@ function relire(brut) {
     lueA: page && Number.isFinite(lu.lueA) ? lu.lueA : null,
     ecart: Number.isFinite(lu.ecart) ? lu.ecart : 0,
     liens: objet(lu.liens) ? lu.liens : {},
-    garde: objet(lu.garde) && Array.isArray(lu.garde.soirees) ? lu.garde : null,
+    depart: cle && objet(lu.depart) && OU.includes(lu.depart.vers) && Number.isFinite(lu.depart.jusqua) ? lu.depart : null,
+    partie: objet(lu.partie) && OU.includes(lu.partie.vers) && Array.isArray(lu.partie.soirees) ? lu.partie : null,
   };
 }
 
@@ -64,6 +69,9 @@ export function creerLaMemoire(ouvrir = () => window.localStorage, generateur = 
     try { ouvrir().removeItem(CLE_DU_STOCKAGE); } catch { fermee = true; }
   }
 
+  /** La clé n’ouvre plus rien, et on sait pourquoi : la soirée vit ailleurs. Elle part d’ici avec ce qui n’est plus vrai (les six chiffres). */
+  const partir = (partie) => noter({ ...VIERGE, liens: lire().liens, partie });
+
   /** La clé, tirée et gardée AVANT la première demande : une réponse perdue sur un réseau faible ne perd rien. */
   function cle() {
     const connue = lire().cle;
@@ -72,6 +80,9 @@ export function creerLaMemoire(ouvrir = () => window.localStorage, generateur = 
     if (neuve) noter({ cle: neuve });
     return neuve;
   }
+
+  /** Une clé de rechange, sans toucher à celle d’ici : la place d’un autre navigateur arrive, la sienne ne part qu’une fois l’autre venue. */
+  const autreCle = () => tirerUneCle(generateur);
 
   /** Vrai quand ce navigateur ne retient rien : la place ne se retrouvera pas ici, il faut le dire au moment où elle est gardée. */
   function fragile() {
@@ -84,5 +95,5 @@ export function creerLaMemoire(ouvrir = () => window.localStorage, generateur = 
     return fermee;
   }
 
-  return { lire, noter, oublier, cle, fragile };
+  return { lire, noter, oublier, partir, cle, autreCle, fragile };
 }

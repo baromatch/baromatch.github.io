@@ -43,7 +43,7 @@
   "status": 200,
   "body": {
    "ok": true,
-   "now": "2026-12-28T13:14:07.545Z",
+   "now": "2026-12-28T13:25:41.758Z",
    "user": {
     "id": "invite_1",
     "username": "sami",
@@ -53,7 +53,7 @@
    "places": [],
    "mats": [],
    "accountNeeded": null,
-   "erasedAfter": "2026-12-29T13:14:07.479Z"
+   "erasedAfter": "2026-12-29T13:25:41.707Z"
   }
  },
  "POST /guests 400 REQUETE_INVALIDE": {
@@ -94,7 +94,8 @@
    "bar": {
     "id": "bar_onze",
     "name": "Le Onze",
-    "address": "11 rue Oberkampf, 75011 Paris"
+    "address": "11 rue Oberkampf, 75011 Paris",
+    "slug": null
    },
    "match": {
     "id": "match_psg_lens",
@@ -148,6 +149,7 @@
     }
    },
    "kickoffAt": "2026-10-13T19:00:00.000Z",
+   "keptUntil": "2026-10-13T19:30:00.000Z",
    "arrivalTime": null,
    "seats": 4,
    "taken": 1,
@@ -172,11 +174,11 @@
     "side": null,
     "tableeId": "table_1",
     "tableeRole": "MEMBER",
-    "tableeJoinedAt": "2026-10-13T17:00:00.134Z",
+    "tableeJoinedAt": "2026-10-13T17:00:00.132Z",
     "lateUntil": null,
     "lateKeptUntil": null,
-    "createdAt": "2026-10-13T17:00:00.155Z",
-    "updatedAt": "2026-10-13T17:00:00.155Z"
+    "createdAt": "2026-10-13T17:00:00.157Z",
+    "updatedAt": "2026-10-13T17:00:00.157Z"
    }
   }
  },
@@ -285,8 +287,8 @@
      "arrivalTime": null,
      "passNumber": "2037",
      "side": null,
-     "createdAt": "2026-10-13T17:00:00.155Z",
-     "updatedAt": "2026-10-13T17:00:00.155Z",
+     "createdAt": "2026-10-13T17:00:00.157Z",
+     "updatedAt": "2026-10-13T17:00:00.157Z",
      "barMatch": {
       "id": "soiree_1",
       "tvChannel": null,
@@ -478,7 +480,7 @@
      "id": "place_3",
      "matchId": "match_psg_lens",
      "title": "Paris Saint-Germain – RC Lens",
-     "startAt": "2026-10-13T19:51:00.020Z",
+     "startAt": "2026-10-13T19:51:00.021Z",
      "kickoffStatus": "CONFIRMED",
      "homeTeam": {
       "name": "Paris Saint-Germain",
@@ -497,8 +499,8 @@
      "reservationsOpen": true,
      "isSoldOut": false,
      "offer": null,
-     "reservationsOpenAt": "2026-10-13T15:51:00.020Z",
-     "keptUntil": "2026-10-13T20:21:00.020Z",
+     "reservationsOpenAt": "2026-10-13T15:51:00.021Z",
+     "keptUntil": "2026-10-13T20:21:00.021Z",
      "remainingGuestSeats": 150
     }
    ]
@@ -513,15 +515,15 @@
    "status": "CONFIRMED",
    "partySize": 2,
    "arrivalTime": null,
-   "passNumber": "7648",
+   "passNumber": "0412",
    "side": null,
    "tableeId": null,
    "tableeRole": null,
    "tableeJoinedAt": null,
    "lateUntil": null,
    "lateKeptUntil": null,
-   "createdAt": "2026-10-13T19:01:00.134Z",
-   "updatedAt": "2026-10-13T19:01:00.134Z"
+   "createdAt": "2026-10-13T19:01:00.135Z",
+   "updatedAt": "2026-10-13T19:01:00.135Z"
   }
  },
  "GET /guests/me (HELD)": {
@@ -541,7 +543,7 @@
      "status": "CONFIRMED",
      "partySize": 2,
      "arrivalTime": null,
-     "passNumber": "7648",
+     "passNumber": "0412",
      "side": null,
      "createdAt": "2026-10-13T18:10:00.114Z",
      "updatedAt": "2026-10-13T18:10:00.114Z",
@@ -650,7 +652,7 @@
   "status": 201,
   "body": {
    "id": "place_4",
-   "lateUntil": "2026-10-13T18:30:00.227Z",
+   "lateUntil": "2026-10-13T18:30:00.217Z",
    "keptUntil": "2026-10-13T19:30:00.000Z",
    "extended": false
   }
@@ -662,7 +664,7 @@
    "statusCode": 409,
    "reason": "RETARD_DEJA_ANNONCE",
    "message": "RETARD_DEJA_ANNONCE",
-   "lateUntil": "2026-10-13T18:30:00.227Z",
+   "lateUntil": "2026-10-13T18:30:00.217Z",
    "keptUntil": "2026-10-13T19:30:00.000Z"
   }
  },
@@ -670,7 +672,7 @@
   "status": 200,
   "body": {
    "ok": true,
-   "now": "2026-10-13T18:10:00.340Z",
+   "now": "2026-10-13T18:10:00.328Z",
    "user": {
     "id": "invite_3",
     "username": "ana",
@@ -683,10 +685,10 @@
      "status": "CONFIRMED",
      "partySize": 2,
      "arrivalTime": null,
-     "passNumber": "7648",
+     "passNumber": "0412",
      "side": null,
      "createdAt": "2026-10-13T18:10:00.114Z",
-     "updatedAt": "2026-10-13T18:10:00.234Z",
+     "updatedAt": "2026-10-13T18:10:00.224Z",
      "barMatch": {
       "id": "soiree_2",
       "tvChannel": null,
@@ -768,17 +770,17 @@
      },
      "checkInDeadline": "2026-10-13T19:30:00.000Z",
      "keptUntil": "2026-10-13T19:30:00.000Z",
-     "lateUntil": "2026-10-13T18:30:00.227Z",
+     "lateUntil": "2026-10-13T18:30:00.217Z",
      "arrived": true,
      "checkInId": "arrivee_1",
-     "arrivedAt": "2026-10-13T18:10:00.309Z",
+     "arrivedAt": "2026-10-13T18:10:00.295Z",
      "state": "IN"
     }
    ],
    "mats": [
     {
      "id": "arrivee_1",
-     "createdAt": "2026-10-13T18:10:00.309Z",
+     "createdAt": "2026-10-13T18:10:00.295Z",
      "bar": {
       "id": "bar_onze",
       "name": "Le Onze",
@@ -875,7 +877,7 @@
    "merged": false,
    "evenings": [
     {
-     "passNumber": "7648",
+     "passNumber": "0412",
      "partySize": 2,
      "bar": {
       "id": "bar_onze",
@@ -886,7 +888,101 @@
       "title": "Paris Saint-Germain – RC Lens",
       "startAt": "2026-10-13T19:00:00.000Z"
      },
-     "arrivedAt": "2026-10-13T18:10:00.309Z"
+     "arrivedAt": "2026-10-13T18:10:00.295Z"
+    }
+   ]
+  }
+ },
+ "POST /guests/transfer": {
+  "status": 201,
+  "body": {
+   "ok": true,
+   "code": "qDzcK2EcDG0N7l5gMXHTm74GOhxZPEXG",
+   "expiresAt": "2026-10-13T18:20:00.541Z"
+  }
+ },
+ "POST /guests/transfer/look": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "nickname": "zou",
+   "evenings": [
+    {
+     "passNumber": "1086",
+     "partySize": 2,
+     "bar": {
+      "id": "bar_onze",
+      "name": "Le Onze"
+     },
+     "match": {
+      "id": "match_psg_lens",
+      "title": "Paris Saint-Germain – RC Lens",
+      "startAt": "2026-10-13T19:00:00.000Z"
+     },
+     "arrivedAt": null
+    }
+   ],
+   "expiresAt": "2026-10-13T18:20:00.065Z"
+  }
+ },
+ "POST /guests/transfer/take": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "accessToken": "jeton-de-l-invite",
+   "expiresInSeconds": 900,
+   "user": {
+    "id": "invite_4",
+    "username": "zou",
+    "email": "",
+    "role": "USER",
+    "ageConfirmed": true,
+    "guest": true
+   }
+  }
+ },
+ "transfer 410 LIEN_EXPIRE": {
+  "status": 410,
+  "body": {
+   "ok": false,
+   "statusCode": 410,
+   "reason": "LIEN_EXPIRE"
+  }
+ },
+ "take 409 CLE_DEJA_UTILISEE": {
+  "status": 409,
+  "body": {
+   "ok": false,
+   "statusCode": 409,
+   "reason": "CLE_DEJA_UTILISEE"
+  }
+ },
+ "POST /guests/transfer/keep COMPTE_STAFF_MOT_DE_PASSE": {
+  "status": 200,
+  "body": {
+   "ok": false,
+   "reason": "COMPTE_STAFF_MOT_DE_PASSE"
+  }
+ },
+ "POST /guests/transfer/keep": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "merged": true,
+   "evenings": [
+    {
+     "passNumber": "1086",
+     "partySize": 2,
+     "bar": {
+      "id": "bar_onze",
+      "name": "Le Onze"
+     },
+     "match": {
+      "id": "match_psg_lens",
+      "title": "Paris Saint-Germain – RC Lens",
+      "startAt": "2026-10-13T19:00:00.000Z"
+     },
+     "arrivedAt": null
     }
    ]
   }
@@ -928,19 +1024,19 @@
   "body": {
    "id": "place_5",
    "barMatchId": "soiree_3",
-   "userId": "invite_4",
+   "userId": "invite_5",
    "status": "CANCELLED",
    "partySize": 4,
    "arrivalTime": null,
-   "passNumber": "1086",
+   "passNumber": "7491",
    "side": null,
    "tableeId": null,
    "tableeRole": null,
    "tableeJoinedAt": null,
    "lateUntil": null,
    "lateKeptUntil": null,
-   "createdAt": "2026-10-13T18:10:00.591Z",
-   "updatedAt": "2026-10-13T18:10:00.648Z"
+   "createdAt": "2026-10-13T18:10:00.439Z",
+   "updatedAt": "2026-10-13T18:10:00.500Z"
   }
  },
  "hold 403 PLACES_SANS_COMPTE_PRISES": {
@@ -966,9 +1062,9 @@
   "status": 200,
   "body": {
    "ok": true,
-   "now": "2026-10-13T19:40:00.007Z",
+   "now": "2026-10-13T19:40:00.006Z",
    "user": {
-    "id": "invite_5",
+    "id": "invite_6",
     "username": "ben",
     "guest": true
    },
@@ -979,9 +1075,9 @@
      "status": "NO_SHOW",
      "partySize": 3,
      "arrivalTime": null,
-     "passNumber": "7491",
+     "passNumber": "3125",
      "side": null,
-     "createdAt": "2026-10-13T19:39:59.911Z",
+     "createdAt": "2026-10-13T19:39:59.906Z",
      "updatedAt": "2026-10-13T19:40:00.022Z",
      "barMatch": {
       "id": "soiree_4",
@@ -1079,18 +1175,18 @@
   "body": {
    "id": "place_6",
    "barMatchId": "soiree_4",
-   "userId": "invite_5",
+   "userId": "invite_6",
    "status": "NO_SHOW",
    "partySize": 3,
    "arrivalTime": null,
-   "passNumber": "7491",
+   "passNumber": "3125",
    "side": null,
    "tableeId": null,
    "tableeRole": null,
    "tableeJoinedAt": null,
    "lateUntil": null,
    "lateKeptUntil": null,
-   "createdAt": "2026-10-13T19:39:59.911Z",
+   "createdAt": "2026-10-13T19:39:59.906Z",
    "updatedAt": "2026-10-13T19:40:00.022Z"
   }
  },
@@ -1118,9 +1214,9 @@
   "status": 200,
   "body": {
    "ok": true,
-   "now": "2026-10-13T17:00:00.073Z",
+   "now": "2026-10-13T17:00:00.066Z",
    "user": {
-    "id": "invite_6",
+    "id": "invite_7",
     "username": "kim",
     "guest": true
    },
@@ -1131,10 +1227,10 @@
      "status": "CONFIRMED",
      "partySize": 1,
      "arrivalTime": null,
-     "passNumber": "3125",
+     "passNumber": "6154",
      "side": null,
-     "createdAt": "2026-10-13T17:00:00.060Z",
-     "updatedAt": "2026-10-13T17:00:00.060Z",
+     "createdAt": "2026-10-13T17:00:00.054Z",
+     "updatedAt": "2026-10-13T17:00:00.054Z",
      "barMatch": {
       "id": "soiree_5",
       "tvChannel": null,
@@ -1282,7 +1378,7 @@
   "status": 201,
   "body": {
    "ok": true,
-   "deletedAt": "2026-10-13T17:00:00.339Z",
+   "deletedAt": "2026-10-13T17:00:00.336Z",
    "erased": {
     "profile": [
      "email",

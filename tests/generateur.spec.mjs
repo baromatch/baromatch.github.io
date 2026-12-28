@@ -886,7 +886,7 @@ test.describe('les pages', () => {
     // Les pages des clubs et des compétitions, sans bar : le prochain match et son heure pour un club de la liste,
     // « quand les regarder » pour les autres ; les liens vers elles depuis les pages
     // des matchs, « Les matchs du PSG », sans « et où les voir » (et le test d’après, avec des bars).
-    expect(de('/matchs/club/psg/').titre).toBe('Prochain match du PSG : date, heure et calendrier');
+    expect(de('/matchs/club/psg/').titre).toBe('Prochain match du PSG : horaire, date et calendrier');
     expect(lilleLens.contenu).toContain('<a href="/matchs/club/lille/">Les matchs de Lille</a>');
     // Un soir sans match : le bloc du soir de la semaine ne mène pas à « Les matchs de ce soir ».
     const jeudi = await construireEnMemoire({ source: `capture:${CAPTURE}`, maintenant: ENREGISTREMENT, racine, contenu: chargerLeContenu(racine) });
@@ -974,7 +974,7 @@ test.describe('les pages', () => {
     // Sans bar : « quand » ; pour un match, le match et son jour.
     expect(pageDe('/matchs/lille-lens-2026-10-26/').titre).toBe('Lille – Lens, lundi 26 octobre — Baromatch');
     expect(h1De(pageDe('/matchs/lille-lens-2026-10-26/'))).toBe('Lille – Lens');
-    expect(pageDe('/matchs/club/lille/').titre).toBe('Prochain match de Lille : date, heure et calendrier');
+    expect(pageDe('/matchs/club/lille/').titre).toBe('Prochain match de Lille : horaire, date et calendrier');
     expect(pageDe('/matchs/competition/ligue-europa/').titre).toBe('Ligue Europa : quand regarder les matchs — Baromatch');
     // Les liens vers les pages des clubs et des compétitions suivent la même règle, page par page.
     expect(pageDe('/matchs/psg-ol-2026-10-25/').contenu).toContain('<a href="/matchs/club/psg/">Les matchs du PSG et où les voir</a>');

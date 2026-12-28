@@ -78,7 +78,7 @@ test('un club avec des matchs à venir et de vrais bars : indexable, ses matchs 
   expect(lignesDe(psg)).toContainEqual(expect.objectContaining({ nom: 'PSG – OL', url: '/matchs/psg-ol-2026-10-25/' }));
   // La scène dit le prochain match en trois lignes : qui, quand, où ; puis combien de bars l’annoncent, vers eux.
   const scene = lu(psg.contenu.match(/<section class="scene scene--club">[\s\S]*?<\/section>/)[0]);
-  expect(scene).toContain('Le prochain : PSG – Barça Samedi 24 octobre à 21:00 À domicile, en Ligue des champions');
+  expect(scene).toContain('Le prochain : PSG – Barça Samedi 24 octobre à 21:00 Heure de Paris, à domicile, en Ligue des champions');
   expect(psg.contenu).toMatch(/<p class="scene__fait"><a href="#titre-bars">\d+ bars? annonc(?:e|ent) ce match<\/a><\/p>/);
   expect(psg.contenu).toContain('id="titre-bars"');
   // Les vrais bars publiés seulement, et jamais leur offre (loi Evin) : leur nom, leur adresse, leur prochain match.
@@ -135,7 +135,7 @@ test('sans match à venir : la page reste, en noindex, et le dit', () => {
   const lille = pageDe(scenario, '/matchs/club/lille/');
   expect(lille.indexable).toBe(false);
   expect(robotsDe(lille)).toBe('noindex');
-  expect(lille.titre).toBe('Prochain match de Lille : date, heure et calendrier');
+  expect(lille.titre).toBe('Prochain match de Lille : horaire, date et calendrier');
 });
 
 test('aujourd’hui, sans aucun bar publié : indexable avec des matchs à venir, sans rien promettre, titre compris', () => {
@@ -148,7 +148,7 @@ test('aujourd’hui, sans aucun bar publié : indexable avec des matchs à venir
       continue;
     }
     expect(p.indexable, chemin).toBe(true);
-    // Ni bar, ni « où » : « Prochain match du PSG : date, heure et calendrier », « Ligue 1 ce week-end : programme et
+    // Ni bar, ni « où » : « Prochain match du PSG : horaire, date et calendrier », « Ligue 1 ce week-end : programme et
     // horaires » ; en grand sur la page, « Le prochain match du PSG », « Les matchs de la Ligue 1 ».
     expect(`${p.titre} · ${h1De(p)}`, chemin).not.toMatch(/(?<!\p{L})bars?(?!\p{L})|diffus|(?<!\p{L})où(?!\p{L})/iu);
     const club = chemin.startsWith('/matchs/club/');
@@ -156,15 +156,15 @@ test('aujourd’hui, sans aucun bar publié : indexable avec des matchs à venir
     // la page même (22 décembre 2026 : le lien menait à l’accueil, et le fan perdait son club).
     const scene = p.contenu.match(/<section class="scene [\s\S]*?<\/section>/)[0];
     const [joue] = lignesDe(p);
-    // Un club dit son prochain match ; une compétition, toute sa journée, et comment trouver un bar : l’aide est sur la page (29 décembre 2026 :
-    // « Pas encore de bar pour ces matchs » se lisait « aucun bar ne les passe »).
-    expect(scene.includes(club ? 'Pas encore de bar pour ce match.' : '<a href="#titre-ou">Comment trouver un bar pour ces matchs</a>'), chemin).toBe(Boolean(joue));
+    // Un club dit son prochain match ; une compétition, toute sa journée ; et comment trouver un bar : l’aide est sur la page (29 décembre 2026 :
+    // « Pas encore de bar pour ce match » se lisait « aucun bar ne le passe »).
+    expect(scene.includes(`<a href="#titre-ou">Comment trouver un bar pour ${club ? 'ce match' : 'ces matchs'}</a>`), chemin).toBe(Boolean(joue));
     expect(scene, chemin).toContain('<a class="scene__bouton" href="#attente">Me prévenir</a>');
     expect(p.contenu.match(/class="scene__bouton"/g), chemin).toHaveLength(1);
     // Puis la page le dit une fois, après ses matchs, et prend l’adresse du fan : « Pas encore de bar sur Baromatch », ce que la
     // page attend, le formulaire et une ligne pour les bars. Aucune ligne de match ne le répète, et la section des bars n’est
     // pas là.
-    expect(corps(p).match(/Pas encore de bar/g), chemin).toHaveLength(club && joue ? 2 : 1);
+    expect(corps(p).match(/Pas encore de bar/g), chemin).toHaveLength(1);
     const premiers = chapitre(p, 'titre-premiers');
     const de = club ? TEXTES_SUIVRE.clubs[chemin.split('/')[3]].de : `de ${Object.values(TEXTES_SUIVRE.competitions).find((c) => cheminDeLaCompetition(c.cle) === chemin).nom}`;
     expect(lu(premiers), chemin).toContain(`Pas encore de bar sur Baromatch Baromatch cherche ses premiers bars à Paris. Dès qu’un bar annonce un match ${de}, il s’affiche ici.`);
@@ -189,7 +189,7 @@ test('ni chaîne, ni score, ni offre : la page dit que Baromatch ne donne pas la
     for (const chemin of CHEMINS) {
       const p = pageDe(site, chemin);
       expect(corps(p), chemin).not.toMatch(CHAINES);
-      expect(corps(p), chemin).toContain(chemin.includes('/club/') ? 'Baromatch ne dit pas sur quelle chaîne passe un match' : 'Baromatch ne donne pas la chaîne : demande au bar, il la connaît.');
+      expect(corps(p), chemin).toContain('Baromatch ne donne pas la chaîne : demande au bar, il la connaît.');
       expect(corps(p), chemin).not.toMatch(/\bscores?\b|L’offre du bar/i);
     }
   }
@@ -245,9 +245,9 @@ test('le titre d’une compétition dit « ce week-end » seulement quand c’es
 });
 
 test('aujourd’hui, sans aucun bar publié : les titres des clubs et des compétitions, et les liens des pages des matchs', () => {
-  expect(pageDe(capture, '/matchs/club/psg/').titre).toBe('Prochain match du PSG : date, heure et calendrier');
+  expect(pageDe(capture, '/matchs/club/psg/').titre).toBe('Prochain match du PSG : horaire, date et calendrier');
   // La description commence par la réponse, et ne promet l’agenda qu’à un club qui a le sien (la Ligue 1).
-  expect(pageDe(capture, '/matchs/club/psg/').description).toBe('Le prochain match du PSG : Strasbourg – PSG, samedi 17 octobre à 17:15. Puis ses 5 matchs suivants, à l’heure de Paris, et son agenda pour ton téléphone.');
+  expect(pageDe(capture, '/matchs/club/psg/').description).toBe('Le prochain match du PSG : Strasbourg – PSG, samedi 17 octobre à 17:15, heure de Paris, puis PSG – Barça, mardi 20 octobre à 21:00, et 4 autres matchs.');
   expect(pageDe(capture, '/matchs/club/arsenal/').description).not.toContain('agenda');
   // En grand sur la page, le même fait en quatre mots ; l’heure de Paris est dite au-dessus de la liste.
   expect(h1De(pageDe(capture, '/matchs/club/om/'))).toBe('Le prochain match de l’OM');
@@ -260,7 +260,7 @@ test('aujourd’hui, sans aucun bar publié : les titres des clubs et des compé
   expect(deLaLigue1).toMatch(/^Le week-end de Ligue 1, jour par jour Chaque club a aussi son agenda .* Horaires relevés le jeudi 15 octobre 2026\./);
   expect(deLaLigue1).not.toContain('championnat de France');
   // Hors de la liste, un club avec un match à venir dit la même chose.
-  expect(pageDe(capture, '/matchs/club/arsenal/').titre).toBe('Prochain match d’Arsenal : date, heure et calendrier');
+  expect(pageDe(capture, '/matchs/club/arsenal/').titre).toBe('Prochain match d’Arsenal : horaire, date et calendrier');
   // Le jeudi 15 octobre au soir, la Ligue 1 joue ce week-end ; la Ligue des champions, la semaine d’après seulement. Le titre a les mots qu’on
   // tape (« matchs ligue 1 ce week-end »), le h1 les redit, et la description donne les dates, le compte et le premier coup d’envoi.
   const ligue1 = pageDe(capture, '/matchs/competition/ligue-1/');

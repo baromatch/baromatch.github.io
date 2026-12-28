@@ -147,3 +147,52 @@ test('la copie se refait d’un seul tenant : le réseau coupé au milieu laisse
   await expect(titre(page)).toHaveText('Montre ce QR à la porte');
   await expect.poll(() => copies(page), { timeout: 12_000 }).toEqual([{ ...entiere, vieille: false }]);
 });
+
+test('la page s’ouvre deux fois au même moment, copie à refaire : il en reste toujours une, entière', async ({ page, context }) => {
+  await placeGardee(page);
+  await vieillir(page, 2);
+  await endormir(page);
+  const autre = await context.newPage();
+  await Promise.all([page.reload({ waitUntil: 'commit' }), autre.goto(reseau.adresse + LIEN, { waitUntil: 'commit' })]);
+  await expect(titre(page)).toHaveText('Montre ce QR à la porte');
+  await page.waitForTimeout(6500);
+  expect(await copies(page)).toEqual([{ fichiers: LISTE.length + 1, vieille: false }]);
+  reseau.couper();
+  await page.reload();
+  await expect(page.locator('canvas.rond__qr')).toBeVisible();
+});
+
+test('la page gagne un fichier : l’ancien gardien, qui refaisait sa copie, ne défait pas celle du nouveau', async ({ page }) => {
+  await placeGardee(page);
+  await vieillir(page, 2);
+  await endormir(page);
+  await page.reload();
+  await expect(titre(page)).toHaveText('Montre ce QR à la porte');
+  // Le même gardien, avec un fichier de plus dans sa liste, et une autre adresse pour que le navigateur le prenne pour un neuf.
+  const gardienDApres = readFileSync(path.join(racine, 'invite-hors-ligne.js'), 'utf8').replace('"/favicon.svg",', '"/favicon.svg", "/img/carton/bar.webp",');
+  expect(gardienDApres).toContain('bar.webp');
+  reseau.donner('/invite-hors-ligne.js?neuf', gardienDApres);
+  await page.evaluate(async () => {
+    const garde = await navigator.serviceWorker.register('/invite-hors-ligne.js?neuf', { scope: '/t/' });
+    const neuf = garde.installing ?? garde.waiting ?? garde.active;
+    if (neuf.state !== 'activated') await new Promise((suite) => { neuf.addEventListener('statechange', () => { if (neuf.state === 'activated') suite(); }); });
+  });
+  await page.waitForTimeout(6000);
+  reseau.couper();
+  await page.reload();
+  await expect(page.locator('canvas.rond__qr')).toBeVisible();
+  expect(await copies(page)).toContainEqual({ fichiers: LISTE.length + 2, vieille: false });
+});
+
+test('« Effacer mes données » pendant que la copie se refait : rien ne revient dans ce navigateur', async ({ page }) => {
+  await placeGardee(page);
+  await vieillir(page, 2);
+  await endormir(page);
+  await page.reload();
+  await expect(titre(page)).toHaveText('Montre ce QR à la porte');
+  await page.locator('#invite-effacer').click();
+  await page.locator('#invite-oui').click();
+  await expect(titre(page)).toHaveText('C’est effacé.');
+  await page.waitForTimeout(6500);
+  expect(await page.evaluate(() => caches.keys())).toEqual([]);
+});

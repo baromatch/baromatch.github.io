@@ -7,8 +7,6 @@
    Une copie est entière ou n’est pas : elle se refait à côté de l’ancienne, d’un seul tenant, et ne la remplace qu’une fois finie. Un
    réseau coupé au milieu ne laisse jamais des fichiers d’hier avec ceux d’aujourd’hui. */
 
-/** Chaque copie a son nom, qui finit par l’heure où elle a commencé. invite.js les efface toutes par ce début. */
-const COPIES = "baromatch-invite-";
 /** Écrite en dernier : la marque d’une copie finie. */
 const FINIE = "finie";
 /** Au plus une copie par heure, quand la page s’ouvre en ligne. */
@@ -27,11 +25,27 @@ const FICHIERS = [
   "/img/carton/carton.avif", "/img/carton/carton.webp", "/img/carton/table-tel.avif", "/img/carton/table-tel.webp", "/img/carton/encre.webp", "/favicon.svg",
 ];
 
+/**
+ * Chaque copie a son nom : ce début, par lequel invite.js les efface toutes ; la liste de ses fichiers, en un nombre ; l’heure où elle a
+ * commencé. Un gardien ne lit et ne remplace que les copies de sa liste : quand la page gagne un fichier, l’ancien gardien, encore là
+ * quelques secondes, ne défait pas la copie du nouveau.
+ */
+const COPIES = `baromatch-invite-${[...FICHIERS.join()].reduce((somme, lettre) => (somme * 31 + lettre.charCodeAt(0)) % 999_983, 7)}-`;
+const heureDe = (nom) => Number(nom.slice(COPIES.length));
+const lesMiennes = async () => (await caches.keys()).filter((nom) => nom.startsWith(COPIES)).sort((a, b) => heureDe(b) - heureDe(a));
+
 let jusqua = 0;       // d’ici là, on ne redemande pas un réseau qui vient de se taire
-let derniere = null;  // la dernière copie finie : { boite, faite }
+let derniere = null;  // la dernière copie finie : { nom, boite }
+let enCours = null;   // la copie qui se refait : une seule à la fois
 
 self.addEventListener("install", (e) => { e.waitUntil(copier().then(() => self.skipWaiting())); });
-self.addEventListener("activate", (e) => { e.waitUntil(self.clients.claim()); });
+/** Le nouveau gardien prend la main, sa copie est finie : celles d’une autre liste ne servent plus à personne. */
+self.addEventListener("activate", (e) => {
+  e.waitUntil((async () => {
+    await self.clients.claim();
+    await enlever((await caches.keys()).filter((nom) => nom.startsWith("baromatch-invite") && !nom.startsWith(COPIES)));
+  })());
+});
 
 self.addEventListener("fetch", (e) => {
   const { request: demande } = e;
@@ -45,10 +59,11 @@ self.addEventListener("fetch", (e) => {
   if (page) e.waitUntil(rafraichir());
 });
 
-/** Tous les fichiers, puis la marque, puis seulement les anciennes copies s’en vont. Un seul qui manque, et rien n’a changé. */
+const enlever = (noms) => Promise.all(noms.map((nom) => caches.delete(nom)));
+
+/** Tous les fichiers, puis la marque, puis seulement les copies d’avant s’en vont. Un seul qui manque, et rien n’a changé. */
 async function copier() {
-  const faite = Date.now();
-  const nom = `${COPIES}${faite}`;
+  const nom = `${COPIES}${Date.now()}`;
   const boite = await caches.open(nom);
   try {
     const lus = await Promise.all(FICHIERS.map(async (fichier) => {
@@ -62,23 +77,29 @@ async function copier() {
     await caches.delete(nom);
     throw erreur;
   }
-  derniere = { boite, faite };
-  await Promise.all((await caches.keys()).filter((une) => une.startsWith(COPIES) && une !== nom).map((une) => caches.delete(une)));
+  derniere = { nom, boite };
+  await enlever((await lesMiennes()).filter((une) => heureDe(une) < heureDe(nom)));
 }
 
 async function lire() {
   if (derniere) return derniere;
-  for (const nom of (await caches.keys()).filter((une) => une.startsWith(COPIES)).sort().reverse()) {
+  for (const nom of await lesMiennes()) {
     const boite = await caches.open(nom);
-    if (await boite.match(FINIE)) { derniere = { boite, faite: Number(nom.slice(COPIES.length)) }; break; }
+    if (await boite.match(FINIE)) return (derniere = { nom, boite });
   }
-  return derniere;
+  return null;
 }
 
-async function rafraichir() {
-  if (Date.now() - ((await lire())?.faite ?? 0) < FRAICHE_MS) return;
+/** Une page qui s’ouvre deux fois de suite, un double appui : une seule copie se refait. */
+const rafraichir = () => (enCours ??= refaire().finally(() => { enCours = null; }));
+
+async function refaire() {
+  const avant = await lire();
+  if (avant && Date.now() - heureDe(avant.nom) < FRAICHE_MS) return;
   await new Promise((suite) => { setTimeout(suite, APRES_LA_PAGE_MS); });
-  // Le réseau s’est tu entre-temps, ou un fichier manque : l’ancienne copie reste, entière.
+  // « Effacer » est passé entre-temps : plus de copie, et rien à remettre dans ce navigateur.
+  if (avant && !(await caches.has(avant.nom))) return;
+  // Le réseau s’est tu, ou un fichier manque : l’ancienne copie reste, entière.
   await copier().catch(() => {});
 }
 

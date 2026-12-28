@@ -52,6 +52,8 @@ export function auBar(langue, nom) {
   return bar.replace(...regle).replace(/^(au|aux|à)\s/i, (debut) => debut.toLowerCase());
 }
 
+/** Un prénom déjà pris reçoit un numéro (« lou-58 ») ; un nom tiré au sort en a toujours un (« ballon-49 »). */
+const numeroDe = (nom) => /-(\d{2,3})$/.exec(nom)?.[1] ?? null;
 /** « de lou », « d’élise » : un prénom après « de ». */
 const deQui = (nom) => (/^[aeiouhàâäéèêëîïôöùûüœæ]/i.test(nom) ? `d’${nom}` : `de ${nom}`);
 
@@ -106,25 +108,25 @@ const fr = composer({
     vu: `Ta table et le bar voient ton prénom. Il s’efface 30${NB}jours après le match.`,
   },
   geste: {
-    nom: "Garder ma place, en maintenant le doigt",
-    touche: "Garde le doigt dessus.",
+    touche: "Garde le doigt dessus deux secondes.",
     lache: "Lâché trop tôt ? Recommence.",
-    plutot: "Ou garde-la d’un simple appui",
+    simple: "Pas grave : touche simplement « Garder ma place ».",
     bouton: "Garder ma place",
     attente: "Une seconde, on s’occupe de ta place.",
   },
   gardee: {
     titre: "Ta place est gardée",
     vers: "Arrive vers",
+    avant: "Arrive avant le match, vers",
     retard: "Tu arrives vers",
     jourDit: "Le bar t’attend",
     etiquette: (n) => (n < 2 ? "Ta place" : `Tes ${n} places`),
     etiquetteJusqua: (heure, n) => `${n < 2 ? "gardée" : "gardées"} jusqu’à ${heure}`,
     etiquetteSansHeure: (n) => (n < 2 ? "gardée" : "gardées"),
-    pourLeBar: (pseudo) => `Au bar, ta place est au nom ${deQui(pseudo)}.`,
+    pourLeBar: (pseudo) => `Au bar, ta place est au nom ${deQui(pseudo)}.${numeroDe(pseudo) ? ` Le ${numeroDe(pseudo)} te distingue des autres.` : ""}`,
     numero: (numero) => `Si on te demande ton numéro : ${numero}.`,
     languette: "ton code",
-    table: (hote, noms, autres) => `Tu es à la table ${deQui(hote)}, qui t’invite et voit que tu viens.${noms.length ? ` Il y a aussi ${liste("fr", noms, autres)}.` : ""}`,
+    table: (hote, noms, autres) => `Tu es à la table ${numeroDe(hote) ? "de la personne qui t’invite, et qui" : `${deQui(hote)}, qui t’invite et`} voit que tu viens.${noms.length ? ` Il y a aussi ${liste("fr", noms, autres)}.` : ""}`,
     avec: (noms, autres) => `À table avec ${liste("fr", noms, autres)}.`,
     voirLeCode: "Voir mon QR",
     capture: "C’est tout. Fais une capture d’écran : à la porte, elle suffit.",
@@ -278,25 +280,25 @@ const en = {
     vu: "Your table and the bar see your first name. It is erased 30 days after the match.",
   },
   geste: {
-    nom: "Keep my place, by holding your finger",
-    touche: "Keep your finger on it.",
+    touche: "Keep your finger on it for two seconds.",
     lache: "Let go too soon? Try again.",
-    plutot: "Or keep it with a single tap",
+    simple: "Never mind: just tap “Keep my place”.",
     bouton: "Keep my place",
     attente: "One second, we’re taking care of your place.",
   },
   gardee: {
     titre: "Your place is kept",
     vers: "Arrive around",
+    avant: "Arrive before the match, around",
     retard: "You arrive around",
     jourDit: "The bar expects you",
     etiquette: (n) => (n === 1 ? "Your place" : `Your ${n} places`),
     etiquetteJusqua: (heure) => `kept until ${heure}`,
     etiquetteSansHeure: () => "kept",
-    pourLeBar: (pseudo) => `At the bar, your place is under ${pseudo}.`,
+    pourLeBar: (pseudo) => `At the bar, your place is under ${pseudo}.${numeroDe(pseudo) ? ` The ${numeroDe(pseudo)} sets you apart from others.` : ""}`,
     numero: (numero) => `If they ask for your number: ${numero}.`,
     languette: "your code",
-    table: (hote, noms, autres) => `You’re at the table of ${hote}, who invited you and can see you’re coming.${noms.length ? ` Also there: ${liste("en", noms, autres)}.` : ""}`,
+    table: (hote, noms, autres) => `You’re at the table of ${numeroDe(hote) ? "the person who invited you, who" : `${hote}, who invited you and`} can see you’re coming.${noms.length ? ` Also there: ${liste("en", noms, autres)}.` : ""}`,
     avec: (noms, autres) => `At the table with ${liste("en", noms, autres)}.`,
     voirLeCode: "See my QR",
     capture: "That’s all. Take a screenshot: it is enough at the door.",

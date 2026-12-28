@@ -73,6 +73,8 @@ export function ecranDe({ lien = null, page = null, liens = {}, partie = null, m
   const [places, mats] = [page?.places ?? [], page?.mats ?? []];
   const soiree = soireeDuLien(lien, liens);
   const vivant = lien?.etat === "ouverte";
+  // Un vote, ou la table qu’il vient de garder : tablee.js les montre à tous, même à qui a déjà une place ailleurs.
+  if (["vote", "gardee"].includes(lien?.etat)) return { nom: "lien", etat: lien.etat };
   if (partie?.vers === "ferme") return { nom: "partie", ...partie };
 
   // Le lien d’un autre ami pour la même soirée : une place attend déjà ici, mais pas à cette table-là. L’invitation le dit et demande ;

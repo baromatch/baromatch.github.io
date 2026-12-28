@@ -120,10 +120,15 @@
   // Ces fichiers se demandent tous à la fois, la feuille prête avant le script : la page ne change qu’une fois, jamais nue. S’il en
   // manque un, ou s’ils tardent, l’invitation s’affiche telle qu’elle est sans eux ; arrivés plus tard, ils prennent la page.
   function chargerLaPlace(suite) {
-    var script = document.createElement("script");
-    if (document.querySelector('script[src="/invite.js"]') || !("noModule" in script)) return suite();
-    var pret = function () { clearTimeout(minuteur); if (suite) suite(); suite = null; };
+    var enTete = document.querySelector('script[src="/invite.js"]');
+    var script = enTete || document.createElement("script");
+    if (script.arrive || !("noModule" in script)) return suite();
+    var pret = function () { script.arrive = true; clearTimeout(minuteur); if (suite) suite(); suite = null; };
     var minuteur = setTimeout(pret, ATTENTE_DE_LA_PLACE_MS);
+    script.addEventListener("load", pret);
+    script.addEventListener("error", pret);
+    // Déjà demandé par 404.html : il n’y a qu’à l’attendre.
+    if (enTete) return;
     function lier(rel, adresse) {
       var lien = document.createElement("link");
       lien.rel = rel;
@@ -133,7 +138,6 @@
     MODULES_DE_LA_PLACE.forEach(function (adresse) { lier("modulepreload", adresse); });
     script.type = "module";
     script.src = "/invite.js";
-    script.onload = script.onerror = pret;
     var feuille = lier("stylesheet", "/invite.css");
     feuille.onload = function () { document.head.appendChild(script); };
     feuille.onerror = pret;
@@ -142,18 +146,22 @@
   // Qui suit une place dans ce navigateur la voit par invite.js. S’il n’est pas venu, le code se lit quand même, en toutes lettres.
   function direLaPlace() {
     if (document.documentElement.classList.contains("est-invite") || document.getElementById("tablee-place")) return;
-    var place, code;
+    var dit = "";
     try {
       var page = JSON.parse(localStorage.getItem("baromatch:invite")).page;
-      place = page.places.filter(function (une) { return une.state === "HELD" && Date.parse(une.barMatch.match.startAt) + SOIREE_MS > Date.now(); })[0];
-      code = page.code.replace(/^(\d{3})(\d{3})$/, "$1\u00a0$2");
+      var place = page.places.filter(function (une) { return une.state === "HELD" && Date.parse(une.barMatch.match.startAt) + SOIREE_MS > Date.now(); })[0];
+      var soiree = place.barMatch;
+      // Où, quand et jusqu’à quand : cette ligne peut se lire au-dessus de l’invitation d’un autre soir, ou après l’heure.
+      if (/^\d{6}$/.test(page.code)) dit = "Ta place : " + soiree.bar.name + ", " + quand(date(soiree.match.startAt)).toLowerCase() + ", " + nomDuMatch(soiree.match) +
+        ", gardée jusqu’à " + heures(date(place.keptUntil)) + ". Au comptoir, dis ton code, " + page.code.slice(0, 3) + "\u00a0" + page.code.slice(3) +
+        ", ou ton prénom et ton numéro, " + place.passNumber + ".";
     } catch (e) { /* rien de retenu, ou illisible */ }
-    if (!place || !code) return;
+    if (!dit) return;
     var ligne = document.createElement("p");
     ligne.id = "tablee-place";
     ligne.className = "tablee__etat";
     ligne.setAttribute("role", "status");
-    ligne.textContent = "Ta place est gardée. Au comptoir, dis ton code, " + code + ", ou ton prénom et ton numéro, " + place.passNumber + ".";
+    ligne.textContent = dit;
     titre.parentNode.insertBefore(ligne, titre);
   }
 

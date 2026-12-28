@@ -123,6 +123,9 @@ test('un prénom après « de » : « de lou », « d’élise », « d’hugo �
   const { pourLeBar, table } = motsEn('fr').gardee;
   expect(pourLeBar('lou')).toBe('Au bar, ta place est au nom de lou.');
   expect(pourLeBar('élise')).toBe('Au bar, ta place est au nom d’élise.');
+  // Déjà pris, le prénom reçoit un numéro : la phrase dit pourquoi. Le nom tiré au sort d’un ami ne dirait rien à personne.
+  expect(pourLeBar('monique-58')).toBe('Au bar, ta place est au nom de monique-58. Le 58 te distingue des autres.');
+  expect(table('ballon-49', [], 0)).toBe('Tu es à la table de la personne qui t’invite, et qui voit que tu viens.');
   expect(table('hugo', [], 0)).toBe('Tu es à la table d’hugo, qui t’invite et voit que tu viens.');
   expect(table('nico', ['lea', 'sam'], 1)).toBe('Tu es à la table de nico, qui t’invite et voit que tu viens. Il y a aussi lea, sam et 1 autre.');
 });

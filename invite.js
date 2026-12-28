@@ -54,9 +54,11 @@ function demarrer() {
   let epoque = 0;               // chaque geste en ouvre une : ce qui a été lu avant lui ne compte plus
   let lectures = 0;
   let derniereLue = 0;
+  let surSaPlace = false;       // « Voir ma place » : elle, plutôt que l’invitation de ce lien
+  let cedee = null;             // l’autre place, que « Venir à cette table » rend
 
   const etat = {
-    langue: memoire.lire().langue ?? langueDe(navigator.languages), mode: calme.matches || enGrand() ? "bouton" : "tenir", panneau: null, message: null, occupe: false, horsLigne: false, codeVu: false, enGrand: false, toutJusteGardee: false, aRate: false, fragile: false,
+    langue: memoire.lire().langue ?? langueDe(navigator.languages), mode: calme.matches || enGrand() ? "bouton" : "tenir", panneau: null, message: null, occupe: false, horsLigne: false, codeVu: false, enGrand: false, toutJusteGardee: false, fragile: false,
     lienAEnvoyer: null, pourLAppli: null, brouillon: { prenom: "", age: false, combien: 1, email: "" },
     navigateur: navigateurDUneAppli({ adresse: `https://baromatch.fr${location.pathname}` }),
   };
@@ -71,7 +73,7 @@ function demarrer() {
     if (fini) return fini;
     const { page, liens, partie } = memoire.lire();
     const ouvert = lien?.etat === "ouverte" && lien.invitation?.guests !== true ? { ...lien, etat: "sans-place" } : lien;
-    const ecran = ecranDe({ lien: ouvert, page, liens, partie, maintenant: maintenant() });
+    const ecran = ecranDe({ lien: surSaPlace ? null : ouvert, page, liens, partie, maintenant: maintenant() });
     const vide = ["lien", "fin"].includes(ecran.nom);
     if (vide && ecran.etat === "pleine" && autreTable) return { nom: "complet", invitation: lien.invitation, max: autreTable.max, pseudo: page?.user.username ?? null };
     return vide && adieu ? { nom: "fin", dit: adieu } : ecran;
@@ -83,6 +85,7 @@ function demarrer() {
     const [neuve, haut] = [sienne && !html.classList.contains("est-invite"), contenu.offsetTop];
     html.classList.toggle("est-invite", sienne);
     html.classList.remove("est-suivi");
+    if (sienne) document.getElementById("tablee-place")?.remove();
     if (neuve) { regler(contenu, { "--rendu": "0px" }); regler(contenu, { "--rendu": `${haut - contenu.offsetTop}px` }); }
   }
 
@@ -104,6 +107,12 @@ function demarrer() {
     if (veille) veiller();
   }
 
+  /** Rien de lui ne reste dans cette page : ni son prénom dans le champ, ni son code derrière. */
+  function toutOublier() {
+    Object.assign(etat, { brouillon: { prenom: "", age: false, combien: 1, email: "" }, message: null, panneau: null, codeVu: false, enGrand: false, toutJusteGardee: false, lienAEnvoyer: null });
+    adieu = null;
+  }
+
   /** Un geste a fini : l’écran d’après, et le message s’il y en a un. */
   function conclure({ message = null, panneau = null } = {}) {
     Object.assign(etat, { occupe: false, message, panneau });
@@ -114,13 +123,21 @@ function demarrer() {
 
   // ---------- Lire, et relire ----------
 
-  /** Une lecture qu’un geste, un autre onglet ou une lecture plus récente a dépassée se jette : elle remettrait ce qui n’est plus vrai. */
+  /**
+   * Une lecture qu’un geste, un autre onglet ou une lecture plus récente a dépassée se jette : elle remettrait ce qui n’est plus vrai.
+   * D’un onglet à l’autre, seule l’heure compte : ce qui est retenu l’a-t-il été après que celle-ci est partie ?
+   */
   async function lire() {
-    const [mienne, numero, { cle }] = [epoque, (lectures += 1), memoire.lire()];
-    const reponse = await serveur.lire({ encore: () => mienne === epoque && numero > derniereLue && memoire.lire().cle === cle });
+    const [partie, mienne, numero, { cle }] = [Date.now(), epoque, (lectures += 1), memoire.lire()];
+    const encore = () => {
+      const ici = memoire.lire();
+      const depuis = ici.lueA > partie && ici.lueA <= Date.now();
+      return mienne === epoque && numero > derniereLue && ici.cle === cle && !depuis;
+    };
+    const reponse = await serveur.lire({ encore });
     if (reponse.raison === "DEPASSEE") return reponse;
-    derniereLue = numero;
     if (reponse.ok) {
+      derniereLue = numero;
       ecart = Date.parse(reponse.page.now) - Date.now();
       memoire.noter({ page: reponse.page, lueA: Date.now(), ecart });
       relectures = 0;
@@ -173,15 +190,19 @@ function demarrer() {
     const seul = ecranDuMoment().nom === "complet";
     const invite = await serveur.devenir({ prenom, langue: etat.langue });
     if (!invite.ok) return conclure({ message: refus("devenir", invite) });
-    // Le lien est noté avant la demande : la réponse perdue, la page rouverte sait que cette place est la sienne.
+    const { page: connue } = memoire.lire();
+    const dejaCeSoir = connue?.places.some((une) => une.barMatch.bar.id === invitation.bar.id && une.barMatch.match.id === invitation.match.id);
+    // Le lien est noté avant la demande : la réponse perdue, la page rouverte sait que cette place est la sienne. Sauf s’il en a déjà une
+    // ce soir-là, à une autre table : tant que ce lien-ci n’a pas dit oui, elle ne vient pas de lui.
     const { [code]: dAvant, ...autres } = memoire.lire().liens;
     const suivre = (place) => memoire.noter({ liens: { ...autres, [code]: { place, bar: invitation.bar.id, match: invitation.match.id } } });
-    suivre(null);
+    if (!dejaCeSoir) suivre(null);
     const reponse = seul
       ? await serveur.garderSeul({ bar: invitation.bar.id, match: invitation.match.id, combien: etat.brouillon.combien })
       : await serveur.rejoindre(code, { remplacer });
     if (!reponse.ok) {
       if (!reponse.peutEtreFait) memoire.noter({ liens: dAvant ? { ...autres, [code]: dAvant } : autres });
+      cedee = reponse.corps?.place?.id ?? cedee;
       if (reponse.raison === "TABLEE_COMPLETE") {
         await chercherUneAutrePlace();
         // Le bar a encore des places : l’écran le dit et les tend. Sinon la page reste là, et dit à qui demander.
@@ -193,9 +214,10 @@ function demarrer() {
       return conclure({ message: refus(seul ? "garderSeul" : "rejoindre", reponse) });
     }
     suivre(reponse.place.id);
-    Object.assign(etat, { toutJusteGardee: true, fragile: memoire.fragile() });
+    etat.toutJusteGardee = true;
     navigator.vibrate?.(40);
-    await lireEnfin(reponse.place, invitation);
+    await lireEnfin(reponse.place, invitation, remplacer ? cedee : null);
+    etat.fragile = memoire.fragile();
     ouvrirSansReseau();
     return conclure();
   });
@@ -204,12 +226,13 @@ function demarrer() {
    * La place est gardée, c’est sûr ; reste à lire son code. Si la réponse se perd ici, la page montre la place avec ce que le oui en a
    * dit (combien ils sont, son numéro), et relit jusqu’à avoir le reste : elle ne dit jamais « pas gardée » d’une place qui l’est.
    */
-  async function lireEnfin(place, { bar, match, keptUntil }) {
+  async function lireEnfin(place, { bar, match, keptUntil }, rendue) {
     for (let essai = 0; essai < 3; essai += 1) if ((await lire()).ok) return;
     const { pseudo, page } = memoire.lire();
+    if (page?.places.some((une) => une.id === place.id)) return;
     const connue = page ?? { user: { username: pseudo }, code: "", places: [], mats: [], accountNeeded: null, erasedAfter: null };
     const neuve = { ...place, state: "HELD", arrivalTime: null, lateUntil: null, keptUntil: keptUntil ?? match.startAt, barMatch: { bar, match }, tablee: null };
-    memoire.noter({ page: { ...connue, places: [neuve, ...connue.places.filter((une) => une.id !== place.id)] } });
+    memoire.noter({ lueA: Date.now(), page: { ...connue, places: [neuve, ...connue.places.filter((une) => une.id !== rendue)] } });
   }
 
   const rendre = gesteDe(async (place) => {
@@ -217,7 +240,8 @@ function demarrer() {
     if (!reponse.ok) return conclure({ message: refus("rendre", reponse), panneau: "rendre" });
     // Le oui suffit : la place quitte la page tout de suite, même si la lecture qui suit se perd.
     const { page } = memoire.lire();
-    if (page) memoire.noter({ page: { ...page, places: page.places.filter((une) => une.id !== place.id) } });
+    if (page) memoire.noter({ lueA: Date.now(), page: { ...page, places: page.places.filter((une) => une.id !== place.id) } });
+    surSaPlace = false;
     await lire();
     const m = motsEn(etat.langue).rendre;
     adieu = reponse.rendue ? m.fait : m.troptard(heureDe(place.keptUntil));
@@ -237,6 +261,7 @@ function demarrer() {
     const reponse = await serveur.effacer();
     if (!reponse.ok) return conclure({ message: refus("effacer", reponse), panneau: "effacer" });
     fini = { nom: "efface" };
+    toutOublier();
     fermerSansReseau();
     return conclure();
   });
@@ -308,14 +333,14 @@ function demarrer() {
       const m = motsEn(etat.langue).geste;
       rates += 1;
       if (rates >= 2) etat.mode = "bouton";
-      Object.assign(etat, { aRate: true, message: { dit: bref ? m.touche : m.lache, suite: null } });
+      etat.message = { dit: rates >= 2 ? m.simple : bref ? m.touche : m.lache, suite: null };
       montrer();
     },
     suite(quoi) {
       if (quoi === "remplacer") garder({ prenom: etat.brouillon.prenom, remplacer: true });
       else if (quoi === "renvoyer") demanderLeCode(etat.brouillon.email);
       else if (quoi === "adresse") faire.panneau("email");
-      else if (quoi === "voir") { lien = null; etat.message = null; montrer({ geste: true }); }
+      else if (quoi === "voir") { surSaPlace = true; etat.message = null; montrer({ geste: true }); }
       else if (quoi === "seul") { etat.message = null; montrer({ geste: true }); }
       else dernierGeste?.();
     },
@@ -358,7 +383,7 @@ function demarrer() {
   async function entendreLeLien({ detail }) {
     lien = detail.etat === "attente" ? null : detail;
     adieu = null;
-    if (lien?.etat === "pleine" && !memoire.lire().liens[code]) await chercherUneAutrePlace();
+    if (lien?.etat === "pleine" && !memoire.lire().liens[code]?.place) await chercherUneAutrePlace();
     if (lien || !html.classList.contains("est-suivi")) montrer();
   }
   document.addEventListener("baromatch:lien", entendreLeLien);
@@ -368,8 +393,12 @@ function demarrer() {
   addEventListener("offline", () => { if (memoire.lire().page) { etat.horsLigne = true; montrer(); } });
   calme.addEventListener?.("change", () => { if (calme.matches) { etat.mode = "bouton"; montrer(); } });
   addEventListener("resize", () => { if (enGrand()) etat.mode = "bouton"; if (vue && !vue.noeud.hidden) montrer(); });
-  // La même page ouverte dans deux onglets : ce qui change dans l’un se voit dans l’autre.
-  addEventListener("storage", (e) => { if (e.key === null || e.key === CLE_DU_STOCKAGE) montrer(); });
+  // La même page ouverte dans deux onglets : ce qui change dans l’un se voit dans l’autre, l’effacement compris.
+  addEventListener("storage", (e) => {
+    if (e.key !== null && e.key !== CLE_DU_STOCKAGE) return;
+    if ((e.key === null || /"cle":"/.test(e.oldValue)) && !memoire.lire().cle) toutOublier();
+    montrer();
+  });
 
   const connu = memoire.lire();
   const dejaLu = document.getElementById("tablee").baromatchLien;

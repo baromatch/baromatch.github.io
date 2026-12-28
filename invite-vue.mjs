@@ -52,7 +52,7 @@ const lienVersLaCarte = (bar) => CARTE + encodeURIComponent([bar.name, bar.addre
  * Pose la page dans `racine`. `faire` : ce que chaque geste demande à invite.js.
  * `montrer(modele)` redessine ce qui a changé, et seulement cela. Un modèle :
  *   ecran (invite-etats.mjs, plus « complet »), page, langue, maintenant, mode (« tenir » | « bouton »), panneau, message, occupe,
- *   horsLigne, codeVu, enGrand, toutJusteGardee, aRate (un geste lâché avant la fin), brouillon { prenom, age, combien, email }, navigateur { nom, lien }, fragile (ce
+ *   horsLigne, codeVu, enGrand, toutJusteGardee, brouillon { prenom, age, combien, email }, navigateur { nom, lien }, fragile (ce
  *   navigateur ne retient rien), pourLAppli (la fiche de l’appli, quand tout le monde peut l’installer)
  */
 export function creerLaVue({ racine, faire }) {
@@ -144,7 +144,7 @@ export function creerLaVue({ racine, faire }) {
       autocorrect: "off", spellcheck: "false", enterkeyhint: "done", required: true, "aria-describedby": "invite-vu",
     });
     const age = el("input", { id: "invite-age", type: "checkbox", name: "age", checked: brouillon.age, required: true });
-    const doigt = el("button", { id: "invite-doigt", type: "button", class: "invite__doigt", "aria-label": m.geste.nom, "aria-describedby": "invite-promesse" }, el("span", { texte: m.geste.bouton }));
+    const doigt = el("button", { id: "invite-doigt", type: "button", class: "invite__doigt", "aria-label": m.geste.bouton, "aria-describedby": "invite-promesse" }, el("span", { texte: m.geste.bouton }));
     const form = el("form", { class: "invite__form", novalidate: true },
       el("label", { class: "invite__label", for: "invite-prenom", texte: m.formulaire.prenom }), prenom,
       el("label", { class: "invite__age", for: "invite-age" }, age, el("span", { texte: m.formulaire.age })),
@@ -209,7 +209,7 @@ export function creerLaVue({ racine, faire }) {
   }
 
   function ecranInvitation() {
-    const { ecran, mode, message, navigateur, occupe } = modele;
+    const { ecran, mode, message, navigateur, occupe, panneau } = modele;
     const { bar, match } = ecran.invitation;
     const complet = ecran.nom === "complet";
     const quand = m.invitation.quand(majuscule(jourDe(modele.langue, match.startAt, modele.maintenant)), heureSure(match) ? heureDe(match.startAt) : null);
@@ -233,16 +233,16 @@ export function creerLaVue({ racine, faire }) {
     partie("reponse", poche("invite__reponse"), [enLigne() && !occupe, message], () => (enLigne() && !occupe ? dire(bar) : null));
 
     const limite = ecran.invitation.keptUntil && heureSure(match) ? m.invitation.attend(heureDe(ecran.invitation.keptUntil)) : null;
-    partie("sous", sous, ["invitation", modele.langue, mode, occupe, message, complet && modele.brouillon.combien, limite, modele.aRate, enLigne()], () => [
+    // Il est connu ici sans avoir de place : « Effacer mes données » pose sa question sur cet écran aussi.
+    partie("sous", sous, ["invitation", modele.langue, mode, occupe, message, panneau, complet && modele.brouillon.combien, limite, enLigne()], () => (panneau ? panneaux[panneau](null) : [
       complet ? combien(ecran.max) : null,
       mode === "bouton" && !occupe && !enLigne() ? ambre(m.geste.bouton, () => formes().firstElementChild.garderAuBouton(), { id: "invite-garder" }) : null,
       occupe ? el("p", { class: "invite__geste", role: "status", texte: m.geste.attente }) : enLigne() ? null : dire(bar),
-      mode === "tenir" && modele.aRate && !occupe ? discret(m.geste.plutot, () => formes().firstElementChild.garderAuBouton(), { id: "invite-plutot" }) : null,
       enLigne() ? el("ul", { class: "invite__faits invite__faits--bas", role: "list" }, chez(), carte(bar)) : null,
       el("p", { class: "invite__promesse", id: "invite-promesse" }, el("b", { texte: m.invitation.gratuit }), limite ? ` ${limite}` : ""),
       el("p", { class: "invite__petit", id: "invite-vu", texte: m.formulaire.vu }),
       ecran.ailleurs?.length ? aussi(ecran.ailleurs[0].barMatch) : null,
-    ]);
+    ]));
     return { titre: complet ? m.complet.titre : m.invitation.titre };
   }
 
@@ -269,7 +269,8 @@ export function creerLaVue({ racine, faire }) {
     const { match } = place.barMatch;
     if (place.lateUntil) return [m.gardee.retard, heureDe(place.lateUntil)];
     if (!heureSure(match)) return [m.gardee.jourDit, majuscule(jourDe(modele.langue, match.startAt, modele.maintenant))];
-    return [m.gardee.vers, heureDe(Date.parse(place.arrivalTime ?? NaN) || Date.parse(match.startAt) - AVANT_LE_MATCH)];
+    const vers = Date.parse(place.arrivalTime ?? NaN) || Date.parse(match.startAt) - AVANT_LE_MATCH;
+    return [vers < Date.parse(match.startAt) ? m.gardee.avant : m.gardee.vers, heureDe(vers)];
   }
 
   function milieuGarde(place) {

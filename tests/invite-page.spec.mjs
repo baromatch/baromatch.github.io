@@ -66,7 +66,7 @@ test.describe('le lien d’un ami', () => {
     await expect(page.locator('.invite__tete .invite__faits')).toContainText('Tu es à la table de nico, qui t’invite et voit que tu viens.');
     await expect(page.locator('.invite__tete .invite__faits')).toContainText('Au bar, ta place est au nom de lou.');
     await expect(page.locator('.invite__sur')).toHaveText('Ce soir, coup d’envoi à 21:00');
-    await expect(page.locator('.rond__heure')).toHaveText('Arrive vers20:50');
+    await expect(page.locator('.rond__heure')).toHaveText('Arrive avant le match, vers20:50');
     await expect(page.locator('.rond__etiquette')).toHaveText('Ta placegardée jusqu’à 21:30');
     await expect(page.locator('.languette b')).toHaveText('495\u2009260');
     await expect(page.locator('.invite__conseils')).toContainText('C’est tout. Fais une capture d’écran\u00a0: à la porte, elle suffit.');
@@ -101,26 +101,27 @@ test.describe('le lien d’un ami', () => {
     await page.goto(LIEN);
     await ecrire(page);
     await (await tenirLeDoigt(page, 100)).lacher();
-    await expect(page.locator('.invite__message')).toHaveText('Garde le doigt dessus.');
+    await expect(page.locator('.invite__message')).toHaveText('Garde le doigt dessus deux secondes.');
     await expect(page.locator('#invite-doigt')).toBeVisible();
-    await expect(page.locator('#invite-plutot')).toHaveText('Ou garde-la d’un simple appui');
+    // Une consigne à la fois : pas d’autre bouton à côté.
+    await expect(page.locator('.invite__sous button')).toHaveCount(0);
     await (await tenirLeDoigt(page, 900)).lacher();
-    await expect(page.locator('.invite__message')).toHaveText('Lâché trop tôt\u00a0? Recommence.');
+    await expect(page.locator('.invite__message')).toHaveText('Pas grave\u00a0: touche simplement «\u00a0Garder ma place\u00a0».');
     await expect(page.locator('#invite-doigt')).toHaveCount(0);
     expect(s.faites()).toEqual(['GET /tablee/x']);
     await page.locator('#invite-garder').click();
     await expect(titre(page)).toHaveText('Ta place est gardée');
   });
 
-  test('« Ou garde-la d’un simple appui », après un geste raté : la place est gardée, sans rien tenir', async ({ page }) => {
+  test('lâché juste avant la fin : la page le dit, et le même geste repart', async ({ page }) => {
     await jouerLeServeur(page);
     await aLHeure(page, aParis('17:30'));
     await page.goto(LIEN);
     await expect(page.locator('.invite__cest')).toHaveText('Des places dans les bars, les soirs de match.');
-    await expect(page.locator('#invite-plutot')).toHaveCount(0);
     await ecrire(page);
-    await (await tenirLeDoigt(page, 100)).lacher();
-    await page.locator('#invite-plutot').click();
+    await (await tenirLeDoigt(page, 900)).lacher();
+    await expect(page.locator('.invite__message')).toHaveText('Lâché trop tôt\u00a0? Recommence.');
+    await tenirLeDoigt(page, 1700);
     await expect(titre(page)).toHaveText('Ta place est gardée');
     await expect(page.locator('.invite__cest')).toBeHidden();
   });

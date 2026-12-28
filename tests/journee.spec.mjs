@@ -7,7 +7,7 @@ import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { estFerie } from '../generateur/heure.mjs';
-import { apresUneTreve, desJours, horaires, horairesEnTexte, laJournee, lAnnonce, lesDates, lHeurePleine, semaineDe, weekEndsDeCoupe, weekEndSansMatch } from '../generateur/journee.mjs';
+import { apresUneTreve, desJours, horaires, horairesEnTexte, laJournee, lAnnonce, lesDates, leTour, lHeurePleine, semaineDe, weekEndsDeCoupe, weekEndSansMatch } from '../generateur/journee.mjs';
 import { racine } from './outils/environnement.mjs';
 
 const club = (nom) => ({ cle: nom.toLowerCase(), court: nom, nom });
@@ -244,6 +244,22 @@ test.describe('les mots', () => {
     const sansHeure = [match('2027-01-02 16:00', 'A - B', { heureConfirmee: false }), match('2027-01-02 18:00', 'C - D', { statut: 'reporte' })];
     expect([horairesEnTexte(sansHeure), horairesEnTexte(sansHeure, 'en')]).toEqual(['sam. 2, heure à confirmer : A – B', 'Sat 2, time to be confirmed: A v B']);
   });
+});
+
+test('le tour d’une coupe, le numéro d’une journée : celui dont les dates couvrent tous ces matchs ; une coupe à qui il en manque le garde, un championnat non', () => {
+  const tours = [{ du: '2027-01-08', au: '2027-01-10', matchs: 3, fr: 'les 16es de finale' }, { du: '2027-02-02', au: '2027-02-04', matchs: 2, fr: 'les 8es de finale' }];
+  const [un, deux, trois] = ['2027-01-08 21:00', '2027-01-09 18:00', '2027-01-10 21:10'].map((quand, i) => match(quand, `${'ABC'[i]} - ${'DEF'[i]}`, { competition: 'Coupe de France' }));
+  const suivant = match('2027-02-03 21:00', 'A - B', { competition: 'Coupe de France' });
+  expect(leTour(tours, [un, deux, trois]).fr).toBe('les 16es de finale');
+  expect(leTour(tours, [un, deux]).fr, 'il en manque un').toBe('les 16es de finale');
+  expect(leTour(tours, [suivant]).fr).toBe('les 8es de finale');
+  // À cheval sur deux tours, hors de toute date, plus de matchs que le tour n’en compte, sans match : la page n’en dit rien.
+  for (const matchs of [[trois, suivant], [match('2027-01-12 21:00', 'A - B', { competition: 'Coupe de France' })], [un, deux, trois, { ...trois, slug: 'g-h' }], []]) expect(leTour(tours, matchs)).toBeNull();
+  // Un match reporté ne compte pas. Un championnat dont le compte n’y est pas a peut-être un match en retard : pas de numéro.
+  const enLigue1 = [un, deux, trois].map((m) => ({ ...m, competition: 'Ligue 1' }));
+  expect(leTour(tours, enLigue1)?.fr).toBe('les 16es de finale');
+  expect(leTour(tours, enLigue1.slice(1))).toBeNull();
+  expect(leTour(tours, [...enLigue1.slice(1), { ...enLigue1[0], statut: 'reporte' }])).toBeNull();
 });
 
 test('les onze jours fériés de France, ceux qui suivent Pâques compris', () => {

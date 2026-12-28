@@ -373,6 +373,7 @@ ${feuille({
     t, maintenant, avecPage: (m) => avecPage.has(m.slug), statutDe, combienDeBars: (m) => m.soirees.length, barsDuMatch, depuis, suivis: [...clubsSuivis(t).map(([cle]) => cle), ...t.journee.dAbord],
     // « chez le PSG », « chez l’Inter », « chez Fulham » ; « Le Mans » a déjà le sien.
     leClub: ({ cle, court }) => (/^L[ae]s? /.test(court) ? court : nomAvecArticle(clubsAvecPage.get(cle)?.nom === court ? clubsAvecPage.get(cle).de : deDuNom(court))),
+    versLaCompetition: (nom) => (t.competitions[nom] ? cheminDeLaCompetition(t.competitions[nom].cle) : null),
   });
   for (const [nom, competition] of competitionsSuivies(t)) {
     const chemin = cheminDeLaCompetition(competition.cle);
@@ -382,11 +383,11 @@ ${feuille({
     const joues = matchs.filter((m) => !m.statut);
     const indexable = joues.length >= MATCHS_POUR_L_INDEX;
     const soirees = barsDe(matchs);
-    const partielle = !CHAMPIONNATS.has(nom) && nAQueLesFrancais(tous, ligue1);
+    const partielle = !CHAMPIONNATS.has(nom) && !competition.enFrance && nAQueLesFrancais(tous, ligue1);
     const dit = competition.dit ?? nom;
     const etapes = [accueil, semaine, { nom: dit, chemin }];
     // La journée qui vient, ce qui se joue d’ici elle et la suite (journee.mjs), et tout ce que la page en dit (competition.mjs).
-    const la = morceaux.laCompetition({ nom, dit, avecArticle: competition.nom, tous, toutes: donnees.matchs, suivants, commences, enFrance: competition.enFrance, partielle });
+    const la = morceaux.laCompetition({ nom, dit, avecArticle: competition.nom, tous, toutes: donnees.matchs, suivants, commences, enFrance: competition.enFrance, partielle, tours: competition.tours });
     const { enMots, enScene, journee, avant, question } = la;
     const aParis = soirees.some((s) => s.bar.ville.cle === 'paris');
     // Sans bar, dans l’index, le titre a les mots qu’on tape : « Matchs de Premier League ce week-end : programme et horaires » quand c’est vrai,

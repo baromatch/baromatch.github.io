@@ -39,12 +39,37 @@
       "cle": "ligue-1",
       "nom": "la Ligue 1",
       "enFrance": true,
-      "phrase": "Chaque club a aussi son agenda sur Baromatch, à ajouter au calendrier de ton téléphone."
+      "phrase": "Chaque club a aussi son agenda sur Baromatch, à ajouter au calendrier de ton téléphone.",
+      "tours": [
+        { "du": "2027-01-02", "au": "2027-01-03", "matchs": 9, "fr": "la 15e journée" },
+        { "du": "2027-01-15", "au": "2027-01-17", "matchs": 9, "fr": "la 16e journée" },
+        { "du": "2027-01-22", "au": "2027-01-24", "matchs": 9, "fr": "la 17e journée" },
+        { "du": "2027-01-29", "au": "2027-01-31", "matchs": 9, "fr": "la 18e journée" }
+      ]
+    },
+    "Coupe de France": {
+      "cle": "coupe-de-france",
+      "nom": "la Coupe de France",
+      "enFrance": true,
+      "horsDuPied": true,
+      "clubsSansPage": true,
+      "phrase": "À égalité, pas de prolongation : on passe tout de suite aux tirs au but, sauf en finale.",
+      "tours": [
+        { "du": "2027-01-08", "au": "2027-01-10", "matchs": 16, "fr": "les 16es de finale" },
+        { "du": "2027-02-02", "au": "2027-02-04", "matchs": 8, "fr": "les 8es de finale" },
+        { "du": "2027-03-02", "au": "2027-03-04", "matchs": 4, "fr": "les quarts de finale" },
+        { "du": "2027-04-20", "au": "2027-04-22", "matchs": 2, "fr": "les demi-finales" },
+        { "du": "2027-05-15", "au": "2027-05-15", "matchs": 1, "fr": "la finale" }
+      ]
     },
     "Ligue des champions": {
       "cle": "ligue-des-champions",
       "nom": "la Ligue des champions",
-      "phrase": "La Champions League, à l’heure de Paris."
+      "phrase": "La Champions League, à l’heure de Paris.",
+      "tours": [
+        { "du": "2027-01-19", "au": "2027-01-20", "matchs": 18, "fr": "la 7e journée", "en": "matchday 7" },
+        { "du": "2027-01-27", "au": "2027-01-27", "matchs": 18, "fr": "la 8e journée", "en": "matchday 8" }
+      ]
     },
     "Ligue Europa": {
       "cle": "ligue-europa",
@@ -143,7 +168,8 @@
     "coupe": {
       "titre": "Ce week-end : la {coupe}",
       "tous": "Ses {n} clubs y jouent. Toutes les heures sont celles de Paris.",
-      "certains": "Voici les matchs où joue un de ses clubs, ceux que Baromatch connaît."
+      "certains": "Voici les matchs où joue un de ses clubs, ceux que Baromatch connaît.",
+      "lien": "Toute la {coupe}"
     },
     "oui": {
       "un": ["Oui :", "{match},", "à {heure}."],
@@ -173,7 +199,8 @@
       "reprise": "La reprise de {nom}, jour par jour",
       "prochains": "La prochaine journée de {competition}",
       "un": "Le prochain match de {competition}",
-      "partielle": "Les clubs français en {competition}"
+      "partielle": "Les clubs français en {competition}",
+      "tour": "{Tour} de {nom}, jour par jour"
     },
     "compte": {
       "tous": "les {n} matchs de {competition}",
@@ -188,7 +215,13 @@
       "reprise": ["Reprise de {nom} : dates, programme et horaires", "Reprise de {nom} : programme et horaires"],
       "prochains": ["Prochains matchs de {competition} : dates et horaires", "{competition} : dates et horaires des prochains matchs", "{competition} : programme des prochains matchs"],
       "un": ["Prochain match de {competition} : date et heure", "{competition} : le prochain match"],
-      "partielle": ["{competition} : programme et horaires des clubs français", "{competition} : les matchs des clubs français"]
+      "partielle": ["{competition} : programme et horaires des clubs français", "{competition} : les matchs des clubs français"],
+      "tour": {
+        "weekEnd": ["{competition} ce week-end : programme {duTour}"],
+        "semaine": ["{competition} cette semaine : programme {duTour}"],
+        "prochains": ["{competition} : dates et horaires {duTour}"],
+        "un": ["{competition} : date et heure {duTour}"]
+      }
     },
     "jourParJour": "jour par jour",
     "descriptions": {
@@ -207,6 +240,11 @@
         "La reprise de {nom} : {match}, {quand}. Puis {autres} autres matchs, à l’heure de Paris.",
         "La reprise de {nom}, {dates} : les matchs un par un, avec l’heure de chaque coup d’envoi, à Paris."
       ],
+      "tour": [
+        "{Dates} : {phares} et les autres matchs de {competition}, jour par jour.",
+        "{Dates} : {phares} et les autres, jour par jour.",
+        "{Dates} : {matchs}, jour par jour. Premier coup d’envoi : {match}, {coup}."
+      ],
       "un": [
         "Le prochain match de {competition} : {match}, {quand}, à l’heure de Paris."
       ],
@@ -218,6 +256,9 @@
     "releves": "Horaires relevés le {jour}.",
     "partielle": "Baromatch suit ici les clubs français, pas encore les autres.",
     "incomplete": "C’est la liste de Baromatch : il y manque peut-être des matchs de {competition}.",
+    "surTous": "{matchs} sur {total}",
+    "deNotreListe": " dans notre liste",
+    "tourIncomplet": "Ce tour compte {total} matchs : Baromatch en connaît {n}.",
     "calendrier": "Le calendrier jusqu’au {jour}",
     "pause": "Pas de {competition} les {jours} : c’est le week-end de la {coupe}.",
     "envoyer": "Envoyer le programme sur WhatsApp",
@@ -245,7 +286,7 @@
     "trouverUnBar": { "plusieurs": "Comment trouver un bar pour ces matchs", "un": "Comment trouver un bar pour ce match" },
     "annonce": "{bars} annonce au moins un de ces matchs",
     "annoncent": "{bars} annoncent au moins un de ces matchs",
-    "clubs": { "tous": "Les clubs de {nom} et leur prochain match", "partielle": "Les clubs de ces matchs", "chez": "chez {club}", "recoit": "reçoit {club}" },
+    "clubs": { "tous": "Les clubs de {nom} et leur prochain match", "partielle": "Les clubs de ces matchs", "amateurs": "Retrouve ton club", "chez": "chez {club}", "recoit": "reçoit {club}" },
     "nomsEntiers": { "man-united": "Manchester United", "man-city": "Manchester City", "barca": "Barcelone", "atletico": "Atlético de Madrid", "bayern": "Bayern Munich", "inter": "Inter Milan", "milan": "AC Milan" }
   },
   "lieu": "{lieu}, en {competition}",

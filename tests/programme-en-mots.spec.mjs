@@ -51,6 +51,22 @@ const deLaCoupe = (matchs) => {
   for (let i = 0; i < 10; i += 1) matchs.push(un(clubs[2 * i], clubs[2 * i + 1], i));
   matchs.push(un(['Barrow AFC', null], ['Mansfield Town FC', null], 10));
 };
+// Les 16es de finale de la Coupe de France des 8, 9 et 10 janvier 2027, tels que l’appli les a (dix sur seize) ; plus : ceux qui lui manquent.
+const SEIZIEMES = [
+  ['08T20:00', 'US Marseille Endoume', 'Olympique Lyonnais'], ['09T17:00', 'RC Lens', 'AJ Auxerre'], ['09T17:00', 'LOSC Lille', 'ESTAC Troyes'], ['09T17:00', 'Stade Brestois 29', 'Stade Rennais FC'],
+  ['09T17:00', 'Racing Besançon', 'AS Saint-Étienne'], ['09T20:00', 'US Concarneau', 'Paris Saint-Germain'], ['10T14:00', 'Aviron Bayonnais FC', 'OGC Nice'], ['10T14:00', 'FC Chambly Oise', 'AS Monaco'],
+  ['10T14:00', 'CO Les Ulis', 'FC Lorient'], ['10T20:10', 'ES Thaon', 'Olympique de Marseille'],
+];
+const LES_SIX_AUTRES = [
+  ['08T19:45', 'Nîmes Olympique', 'Montpellier HSC'], ['09T14:00', 'RC Strasbourg Alsace', 'Le Havre AC'], ['09T14:00', 'Clermont Foot 63', 'Le Mans FC'], ['09T14:00', 'Les Genêts d’Anglet', 'FC Annecy'],
+  ['09T17:00', 'Stade de Reims', 'FC Versailles 78'], ['10T14:00', 'Saint-Pryvé Saint-Hilaire FC', 'FC Sochaux-Montbéliard'],
+];
+const COUPE = '/matchs/competition/coupe-de-france/';
+const lesSeiziemes = (plus = []) => (matchs) => {
+  const clubs = new Map(matchs.flatMap((m) => [[m.homeTeam, m.homeClub], [m.awayTeam, m.awayClub]]));
+  const modele = matchs.find((m) => m.league === 'Ligue 1');
+  for (const [i, [quand, homeTeam, awayTeam]] of [...SEIZIEMES, ...plus].entries()) matchs.push({ ...modele, id: `cdf-${i}`, externalId: `cdf-${i}`, league: 'Coupe de France', startAt: `2027-01-${quand}:00.000Z`, homeTeam, awayTeam, homeClub: clubs.get(homeTeam) ?? null, awayClub: clubs.get(awayTeam) ?? null });
+};
 const siteDu = (quand) => {
   if (!sites.has(quand)) sites.set(quand, construireEnMemoire({ source: VRAIS_MATCHS, maintenant: paris(quand), racine, contenu: chargerLeContenu(racine) }));
   return sites.get(quand);
@@ -436,6 +452,51 @@ test.describe('d’autres jours', () => {
     }
   });
 
+  test('la Coupe de France : le tour a le nom qu’on tape, ses plus grandes affiches dans la description, et « 10 matchs sur 16 » quand il en manque', async () => {
+    const lire = async (quand, plus) => (await siteAvec(quand, lesSeiziemes(plus))).pages.find((p) => p.chemin === COUPE);
+    const lundi = await lire(LUNDI);
+    expect([lundi.titre, h1De(lundi), lundi.indexable]).toEqual(['Coupe de France : dates et horaires des 16es de finale', 'Coupe de France, les 16es de finale', true]);
+    expect(lundi.description).toBe('16es de finale, du vendredi 8 au dimanche 10 janvier : Concarneau – PSG, Thaon – OM, Endoume – OL et les autres matchs de Coupe de France, jour par jour.');
+    expect(ecran(lundi).slice(0, 2)).toEqual(['Du vendredi 8 au dimanche 10 janvier : 10 matchs sur 16, à jour au 28 décembre', 'ven. 8 21:00 Endoume – OL']);
+    expect(lignes(lundi)).toHaveLength(10);
+    // Sur la feuille : ce qu’il manque, et la règle qui change une soirée. En France, personne ne dit « à l’heure de Paris ».
+    expect(chapitres(lundi).slice(0, 1)).toEqual([['titre-matchs', 'Les 16es de finale de la Coupe de France, jour par jour']]);
+    expect(lu(chapitre(lundi, 'titre-matchs'))).toContain('À égalité, pas de prolongation : on passe tout de suite aux tirs au but, sauf en finale. Ce tour compte 16 matchs : Baromatch en connaît 10.');
+    expect(`${lundi.titre} ${lundi.description} ${ecran(lundi).join(' ')} ${messageDe(lundi)}`).not.toMatch(/heure de Paris/);
+    // Les clubs amateurs n’ont pas de page : la liste ne se donne pas pour « les clubs de la Coupe de France ».
+    expect(chapitres(lundi).at(-1)).toEqual(['titre-clubs', 'Retrouve ton club']);
+    expect(chapitre(lundi, 'titre-clubs')).not.toMatch(/Concarneau<\/b>|Endoume<\/b>/);
+    // La semaine où elle se joue, « ce week-end » ; le samedi, la réponse ne se donne pas pour tous les matchs du soir.
+    const vendredi = await lire('2027-01-08 12:00');
+    expect([vendredi.titre, h1De(vendredi)]).toEqual(['Coupe de France ce week-end : programme des 16es de finale', 'Coupe de France ce week-end']);
+    expect(datesDe(vendredi)).toBe('16es de finale, du vendredi 8 au dimanche 10 janvier : 10 matchs sur 16, à jour au 8 janvier');
+    expect(phrasesDe(await lire('2027-01-09 17:00')).slice(0, 2)).toEqual(['Un match de Coupe de France ce soir ?', 'Oui : 5 matchs dans notre liste, dès 18:00.']);
+    // Les six qui manquent ajoutés à l’appli : la page se complète seule.
+    const entiere = await lire('2027-01-08 12:00', LES_SIX_AUTRES);
+    expect(datesDe(entiere)).toBe('16es de finale, du vendredi 8 au dimanche 10 janvier : 16 matchs, à jour au 8 janvier');
+    expect(entiere.contenu).not.toMatch(/Baromatch en connaît|dans notre liste|sur 16/);
+  });
+
+  test('la page de la Ligue 1, ce week-end-là, mène à celle de la Coupe ; « La semaine » aussi, et le pied de chaque page ne change pas', async () => {
+    const site = await siteAvec('2027-01-08 12:00', lesSeiziemes());
+    const lire = (chemin) => site.pages.find((p) => p.chemin === chemin);
+    expect(chapitre(lire(enFrancais('ligue-1')), 'titre-coupe')).toContain(`<a href="${COUPE}">Toute la Coupe de France</a>`);
+    expect(lire('/matchs/').contenu.split('<footer')[0]).toContain(`<a href="${COUPE}">`);
+    for (const p of site.pages) expect(p.contenu.split('<footer')[1] ?? '', p.chemin).not.toContain(COUPE);
+    // Un championnat sans page pour sa coupe n’y mène pas.
+    expect(chapitre((await siteAvec('2027-01-08 12:00', deLaCoupe)).pages.find((p) => p.chemin === FR), 'titre-coupe')).not.toContain('Toute la');
+  });
+
+  test('une journée numérotée se dit devant ses dates, dans les deux langues ; un match qui manque, et le championnat n’en dit plus rien', async () => {
+    expect(datesDe(await pageDu(LUNDI, enFrancais('ligue-1')))).toMatch(/^15e journée, samedi 2 et dimanche 3 janvier : 9 matchs/);
+    const [fr, en] = [await pageDu(LUNDI, enFrancais('ligue-des-champions')), await pageDu(LUNDI, '/en/champions-league/')];
+    expect([datesDe(fr), datesDe(en)].map((x) => x.split(':')[0].trim())).toEqual(['7e journée, mardi 19 et mercredi 20 janvier', 'Matchday 7, Tuesday 19 and Wednesday 20 January']);
+    expect([fr.description, en.description]).toEqual([expect.stringMatching(/^7e journée, mardi 19 et mercredi 20 janvier : les 18 matchs/), expect.stringMatching(/^Matchday 7, Tuesday 19 and Wednesday 20 January: all 18/)]);
+    expect([chapitres(fr)[0][1], chapitres(en)[0][1]]).toEqual(['La 7e journée de la Ligue des champions, jour par jour', 'Champions League matchday 7, day by day']);
+    const sansUn = (await siteAvec(LUNDI, (matchs) => matchs.splice(matchs.findIndex((m) => m.league === 'Ligue 1' && m.startAt.startsWith('2027-01-02')), 1))).pages.find((p) => p.chemin === enFrancais('ligue-1'));
+    expect(datesDe(sansUn)).toMatch(/^Samedi 2 et dimanche 3 janvier : 8 matchs/);
+  });
+
   test('une coupe d’Europe dont l’appli n’a que les matchs des clubs français : la page le dit partout, ne se donne pas pour la soirée, et montre ses deux dates', async () => {
     const p = await pageDu(LUNDI, enFrancais('ligue-europa'));
     expect([p.titre, h1De(p)]).toEqual(['Ligue Europa : programme et horaires des clubs français', 'Ligue Europa, les clubs français']);
@@ -533,7 +594,7 @@ test.describe('d’autres jours', () => {
   test('la Ligue 1 : personne n’y dit « heure de Paris »', async () => {
     const p = await pageDu(LUNDI, enFrancais('ligue-1'));
     expect(`${p.titre} ${p.description} ${ecran(p).join(' ')} ${messageDe(p)}`).not.toMatch(/heure de Paris/);
-    expect(datesDe(p)).toBe('Samedi 2 et dimanche 3 janvier : 9 matchs, à jour au 28 décembre');
+    expect(datesDe(p)).toBe('15e journée, samedi 2 et dimanche 3 janvier : 9 matchs, à jour au 28 décembre');
   });
 
   test('l’heure n’est pas encore fixée : ni « premier coup d’envoi », ni « à heure à confirmer » ; le message le dit de l’heure, pas du match', async () => {

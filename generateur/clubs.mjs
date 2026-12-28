@@ -62,7 +62,8 @@ const sansPage = (club) => !club?.cle || club.sansAdresse === true || Boolean(co
 // suivre : le contenu de suivre.json (la liste des clubs suivis et des compétitions) ; clubs : clubs.json ;
 // anciens : les clubs que l’état garde (etat.mjs, anciensDe : { cle, nom, nomComplet, slug, dernierMatch }).
 export const clubsDesPages = ({ matchs, maintenant, suivre, clubs = {}, anciens = [] }) => {
-  const competitions = new Set(Object.keys(suivre.competitions).filter((nom) => !nom.startsWith('_')));
+  // Une coupe où jouent des clubs amateurs (« clubsSansPage ») ne donne pas de page à ses clubs : deux dates, et ils sont dehors.
+  const competitions = new Set(Object.entries(suivre.competitions).filter(([nom, { clubsSansPage }]) => !nom.startsWith('_') && !clubsSansPage).map(([nom]) => nom));
   const suivis = Object.entries(suivre.clubs).filter(([cle]) => !cle.startsWith('_'));
   // Le dernier match connu de chaque club (passé ou à venir), toutes compétitions confondues.
   const dernier = new Map();

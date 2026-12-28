@@ -38,7 +38,7 @@ import { cheminEnAnglais, heureALAnglaise, jourALAnglaise, jourEntierALAnglaise,
 import { corpsDuMatch, FEUILLE_DU_MATCH } from './match.mjs';
 import { couper, grouperParLieu, SEUILS } from './pages.mjs';
 import { chapitre, etatDuMatch as ouEnEst, feuille, lieux, motsDeLaScene, pageDeLaFeuille, rangDuMatch, rangs, resteSurCarton, SANS_EXTRAIT, scene, sommaire, surLesDeuxPages, titreEnLignes } from './scene.mjs';
-import { cheminDeLaCompetition, feuillesDUneCompetition, MATCHS_POUR_L_INDEX } from './suivre.mjs';
+import { cheminDeLaCompetition, feuillesDUneCompetition, MATCHS_POUR_L_INDEX, TEXTES_SUIVRE } from './suivre.mjs';
 import { tableauPossible } from './tableau.mjs';
 import { echapper as e, sansAccents, slug as motsDuNom } from './texte.mjs';
 import { titreJustifie } from './titre.mjs';
@@ -443,7 +443,9 @@ ${tp.conseils.map((conseil) => { const [, phrase, reste] = /^(.+?\.) (.+)$/.exec
     const matchs = morceaux.dansLOrdre(deSorte(cle).filter((m) => ouEnEst(m, maintenant) !== 'joue'));
     const [commences, suivants] = [matchs.filter(commence), matchs.filter((m) => !commence(m))];
     const joues = matchs.filter((m) => !m.statut);
-    const la = morceaux.laCompetition({ nom, tous: tous.filter((m) => m.sorte === cle), toutes: tous, suivants, commences, partielle });
+    // Les tours sont ceux de sa jumelle (suivre.json), quand ils ont leur nom en anglais.
+    const tours = Object.values(TEXTES_SUIVRE.competitions).find((c) => cheminDeLaCompetition(c.cle) === jumelle)?.tours?.filter((tour) => tour.en);
+    const la = morceaux.laCompetition({ nom, tous: tous.filter((m) => m.sorte === cle), toutes: tous, suivants, commences, partielle, tours });
     const { enMots, enScene, journee, avant, question } = la;
     const indexable = joues.length >= MATCHS_POUR_L_INDEX;
     const bars = barsDe(matchs);

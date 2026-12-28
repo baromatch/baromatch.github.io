@@ -55,6 +55,7 @@ test('confidentialité : « En bref » en tête, avec la durée de conservation,
     ['#liste-attente', 'ton adresse de la liste d’attente'],
     ['#testeurs-android', 'ton inscription au test Android'],
     ['/supprimer-mon-compte.html', 'Supprimer ton compte'],
+    ['#sans-compte', 'Si tu gardes ta place sans compte'],
     ['mailto:contact@baromatch.fr', 'contact@baromatch.fr'],
   ]);
   await expect(page.locator('#combien-de-temps')).toHaveText('Combien de temps');

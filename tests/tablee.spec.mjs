@@ -65,7 +65,7 @@ test('invitation ouverte : la carte, puis « tu peux venir sans l’appli », pu
   await ouvrir(page, { statut: 200, corps: invitation() });
   await expect(page.locator('#tablee-titre')).toHaveText('Une place t’attend.');
   await expect(page).toHaveTitle('Une place t’attend — Baromatch');
-  await expect(page.locator('#tablee-etat')).toHaveText('Il reste 3 places à la table.');
+  await expect(page.locator('#tablee-etat')).toHaveText('Il reste 3 places à la table de Nico_B.');
   await expect(page.locator('#tablee-definition')).toHaveText(DEFINITION);
   await expect(page.locator('#tablee-carte')).toBeVisible();
   await expect(page.locator('#tablee-match')).toHaveText('Paris – Marseille');
@@ -93,31 +93,32 @@ test('invitation ouverte : la carte, puis « tu peux venir sans l’appli », pu
   expect((await visibles(page)).join(' ')).not.toMatch(/Ouvre ce lien|avec Baromatch\./);
 });
 
-// Aucune donnée personnelle : le serveur envoie le pseudo de l’hôte et ceux de la tablée, la page n’en montre aucun,
-// ni dans la page, ni dans l’onglet.
+// Le serveur envoie le pseudo de l’hôte et ceux de la tablée : la page dit qui invite (le propriétaire, 28 décembre 2026), et aucun
+// autre ; dans l’onglet, personne.
 for (const cas of [
-  { nom: 'une place', corps: invitation({ open: 1, members: [{ pseudo: 'Nico_B', host: true }, { pseudo: 'Lea_93', host: false }] }), titre: 'Une place t’attend.', etat: 'Il reste 1 place à la table.' },
-  { nom: 'la table pleine', corps: invitation({ open: 0, full: true, members: [{ pseudo: 'Nico_B', host: true }, { pseudo: 'Lea_93', host: false }] }), titre: 'La table est pleine.', etat: 'Le bar a peut-être encore de la place : demande à la personne qui t’invite.' },
+  { nom: 'une place', corps: invitation({ open: 1, members: [{ pseudo: 'Nico_B', host: true }, { pseudo: 'Lea_93', host: false }] }), titre: 'Une place t’attend.', etat: 'Il reste 1 place à la table de Nico_B.' },
+  { nom: 'la table pleine', corps: invitation({ open: 0, full: true, members: [{ pseudo: 'Nico_B', host: true }, { pseudo: 'Lea_93', host: false }] }), titre: 'La table est pleine.', etat: 'Le bar a peut-être encore de la place : demande à Nico_B, qui t’invite.' },
 ]) {
-  test(`${cas.nom} : aucun pseudo, ni de l’hôte ni de la tablée`, async ({ page }) => {
+  test(`${cas.nom} : le pseudo de qui invite, et aucun autre`, async ({ page }) => {
     await ouvrir(page, { statut: 200, corps: cas.corps });
     await expect(page.locator('#tablee-titre')).toHaveText(cas.titre);
     await expect(page.locator('#tablee-etat')).toHaveText(cas.etat);
-    expect(await page.locator('body').innerText()).not.toMatch(/Nico_B|Lea_93/);
+    expect(await page.locator('body').innerText()).not.toMatch(/Lea_93/);
     expect(await page.title()).not.toMatch(/Nico_B|Lea_93/);
   });
 }
 
-test('sans pseudo d’hôte dans la réponse : la même invitation', async ({ page }) => {
-  await ouvrir(page, { statut: 200, corps: invitation({ host: null }) });
+for (const host of [null, { pseudo: '' }]) test(`sans pseudo d’hôte dans la réponse (${JSON.stringify(host)}) : la page d’avant, au mot près`, async ({ page }) => {
+  await ouvrir(page, { statut: 200, corps: invitation({ host }) });
   await expect(page.locator('#tablee-titre')).toHaveText('Une place t’attend.');
+  await expect(page.locator('#tablee-etat')).toHaveText('Il reste 3 places à la table.');
   await expect(page.locator('#tablee-venir p')).toHaveText(VENIR);
 });
 
 test('table pleine : demander à la personne qui t’invite, sans la note sur son pass ni « regarde dans l’appli »', async ({ page }) => {
   await ouvrir(page, { statut: 200, corps: invitation({ open: 0, full: true }) });
   await expect(page.locator('#tablee-titre')).toHaveText('La table est pleine.');
-  await expect(page.locator('#tablee-etat')).toHaveText('Le bar a peut-être encore de la place : demande à la personne qui t’invite.');
+  await expect(page.locator('#tablee-etat')).toHaveText('Le bar a peut-être encore de la place : demande à Nico_B, qui t’invite.');
   await expect(page.locator('#tablee-carte')).toBeVisible();
   await expect(page.locator('#tablee-venir')).toBeHidden();
   expect((await visibles(page)).join(' ')).not.toMatch(/pass compte|regarde dans l’appli/);
@@ -345,7 +346,7 @@ for (const ecran of [{ largeur: 360, hauteur: 740 }, { largeur: 1280, hauteur: 8
 // Sans nombre de places dans la réponse, la phrase d’état reste vide : elle ne laisse pas de ligne blanche sous le titre
 // (sa ligne n’est gardée que tant que tablee.js n’a pas tourné).
 test('une invitation ouverte sans nombre de places : pas de ligne vide sous le titre', async ({ page }) => {
-  await ouvrir(page, { statut: 200, corps: invitation({ open: null }) });
+  await ouvrir(page, { statut: 200, corps: invitation({ open: null, host: null }) });
   await expect(page.locator('#tablee-titre')).toHaveText('Une place t’attend.');
   await expect(page.locator('#tablee-carte')).toBeVisible();
   await expect(page.locator('#tablee-etat')).toBeHidden();

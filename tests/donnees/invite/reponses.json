@@ -1,0 +1,1255 @@
+{
+ "401": {
+  "status": 401,
+  "body": {
+   "message": "Missing bearer token",
+   "error": "Unauthorized",
+   "statusCode": 401
+  }
+ },
+ "POST /guests": {
+  "status": 201,
+  "body": {
+   "ok": true,
+   "accessToken": "jeton-de-l-invite",
+   "expiresInSeconds": 900,
+   "user": {
+    "id": "invite_1",
+    "username": "sami",
+    "email": "",
+    "role": "USER",
+    "ageConfirmed": true,
+    "guest": true
+   }
+  }
+ },
+ "POST /guests/session": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "accessToken": "jeton-de-l-invite",
+   "expiresInSeconds": 900,
+   "user": {
+    "id": "invite_1",
+    "username": "sami",
+    "email": "",
+    "role": "USER",
+    "ageConfirmed": true,
+    "guest": true
+   }
+  }
+ },
+ "GET /guests/me (empty)": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "now": "2026-12-28T13:53:03.547Z",
+   "user": {
+    "id": "invite_1",
+    "username": "sami",
+    "guest": true
+   },
+   "code": "674926",
+   "places": [],
+   "mats": [],
+   "accountNeeded": null,
+   "erasedAfter": "2026-12-29T13:53:03.487Z"
+  }
+ },
+ "POST /guests 400 REQUETE_INVALIDE": {
+  "status": 400,
+  "body": {
+   "ok": false,
+   "statusCode": 400,
+   "reason": "REQUETE_INVALIDE"
+  }
+ },
+ "POST /guests 400 PSEUDO_REFUSE": {
+  "status": 400,
+  "body": {
+   "ok": false,
+   "statusCode": 400,
+   "reason": "PSEUDO_REFUSE"
+  }
+ },
+ "POST /guests/session 404 INVITE_INCONNU": {
+  "status": 404,
+  "body": {
+   "ok": false,
+   "statusCode": 404,
+   "reason": "INVITE_INCONNU"
+  }
+ },
+ "403 COMPTE_REQUIS (closed route)": {
+  "status": 403,
+  "body": {
+   "ok": false,
+   "statusCode": 403,
+   "reason": "COMPTE_REQUIS"
+  }
+ },
+ "GET /tablee/:code (web, no session)": {
+  "status": 200,
+  "body": {
+   "bar": {
+    "id": "bar_onze",
+    "name": "Le Onze",
+    "address": "11 rue Oberkampf, 75011 Paris",
+    "slug": null
+   },
+   "match": {
+    "id": "match_psg_lens",
+    "externalId": null,
+    "title": "Paris Saint-Germain – RC Lens",
+    "startAt": "2026-10-13T19:00:00.000Z",
+    "league": "Ligue 1",
+    "status": "SCHEDULED",
+    "heureProvisoire": false,
+    "homeTeam": "Paris Saint-Germain",
+    "awayTeam": "RC Lens",
+    "homeScore": null,
+    "awayScore": null,
+    "endedAt": null,
+    "tvChannel": null,
+    "homeClub": {
+     "id": "catalogue-paris-saint-germain",
+     "slug": "paris-saint-germain",
+     "canonicalName": "Paris Saint-Germain",
+     "kind": "CLUB",
+     "countryCode": null
+    },
+    "awayClub": {
+     "id": "catalogue-rc-lens",
+     "slug": "rc-lens",
+     "canonicalName": "RC Lens",
+     "kind": "CLUB",
+     "countryCode": null
+    }
+   },
+   "kickoffAt": "2026-10-13T19:00:00.000Z",
+   "keptUntil": "2026-10-13T19:30:00.000Z",
+   "arrivalTime": null,
+   "seats": 4,
+   "taken": 1,
+   "open": 3,
+   "full": false,
+   "guests": true
+  }
+ },
+ "POST /tablee/:code/join": {
+  "status": 201,
+  "body": {
+   "reservation": {
+    "id": "place_1",
+    "barMatchId": "soiree_1",
+    "userId": "invite_2",
+    "status": "CONFIRMED",
+    "partySize": 1,
+    "arrivalTime": null,
+    "passNumber": "2037",
+    "side": null,
+    "tableeId": "table_1",
+    "tableeRole": "MEMBER",
+    "tableeJoinedAt": "2026-10-13T17:00:00.126Z",
+    "lateUntil": null,
+    "lateKeptUntil": null,
+    "createdAt": "2026-10-13T17:00:00.146Z",
+    "updatedAt": "2026-10-13T17:00:00.146Z"
+   }
+  }
+ },
+ "GET /tablee/:code (guest at the table)": {
+  "status": 200,
+  "body": {
+   "host": {
+    "pseudo": "nico",
+    "avatarId": null
+   },
+   "bar": {
+    "id": "bar_onze",
+    "name": "Le Onze",
+    "address": "11 rue Oberkampf, 75011 Paris"
+   },
+   "match": {
+    "id": "match_psg_lens",
+    "externalId": null,
+    "title": "Paris Saint-Germain – RC Lens",
+    "startAt": "2026-10-13T19:00:00.000Z",
+    "league": "Ligue 1",
+    "status": "SCHEDULED",
+    "heureProvisoire": false,
+    "homeTeam": "Paris Saint-Germain",
+    "awayTeam": "RC Lens",
+    "homeScore": null,
+    "awayScore": null,
+    "endedAt": null,
+    "tvChannel": null,
+    "homeClub": {
+     "id": "catalogue-paris-saint-germain",
+     "slug": "paris-saint-germain",
+     "canonicalName": "Paris Saint-Germain",
+     "kind": "CLUB",
+     "countryCode": null
+    },
+    "awayClub": {
+     "id": "catalogue-rc-lens",
+     "slug": "rc-lens",
+     "canonicalName": "RC Lens",
+     "kind": "CLUB",
+     "countryCode": null
+    }
+   },
+   "kickoffAt": "2026-10-13T19:00:00.000Z",
+   "keptUntil": "2026-10-13T19:30:00.000Z",
+   "arrivalTime": null,
+   "seats": 4,
+   "taken": 2,
+   "open": 2,
+   "full": false,
+   "members": [
+    {
+     "pseudo": "nico",
+     "host": true,
+     "avatarId": null
+    },
+    {
+     "pseudo": "lou",
+     "host": false,
+     "avatarId": null
+    }
+   ]
+  }
+ },
+ "GET /guests/me (at a friend’s table)": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "now": "2026-10-13T17:00:00.180Z",
+   "user": {
+    "id": "invite_2",
+    "username": "lou",
+    "guest": true
+   },
+   "code": "495260",
+   "places": [
+    {
+     "id": "place_1",
+     "status": "CONFIRMED",
+     "partySize": 1,
+     "arrivalTime": null,
+     "passNumber": "2037",
+     "side": null,
+     "createdAt": "2026-10-13T17:00:00.146Z",
+     "updatedAt": "2026-10-13T17:00:00.146Z",
+     "barMatch": {
+      "id": "soiree_1",
+      "tvChannel": null,
+      "bar": {
+       "id": "bar_onze",
+       "name": "Le Onze",
+       "address": "11 rue Oberkampf, 75011 Paris",
+       "lat": 48.86,
+       "lng": 2.37
+      },
+      "match": {
+       "id": "match_psg_lens",
+       "externalId": null,
+       "title": "Paris Saint-Germain – RC Lens",
+       "startAt": "2026-10-13T19:00:00.000Z",
+       "league": "Ligue 1",
+       "status": "SCHEDULED",
+       "heureProvisoire": false,
+       "homeTeam": "Paris Saint-Germain",
+       "awayTeam": "RC Lens",
+       "homeScore": null,
+       "awayScore": null,
+       "endedAt": null,
+       "tvChannel": null,
+       "homeClub": {
+        "id": "catalogue-paris-saint-germain",
+        "slug": "paris-saint-germain",
+        "canonicalName": "Paris Saint-Germain",
+        "kind": "CLUB",
+        "countryCode": null
+       },
+       "awayClub": {
+        "id": "catalogue-rc-lens",
+        "slug": "rc-lens",
+        "canonicalName": "RC Lens",
+        "kind": "CLUB",
+        "countryCode": null
+       }
+      }
+     },
+     "tablee": {
+      "id": "table_1",
+      "role": "MEMBER",
+      "seats": 4,
+      "hostPseudo": "nico",
+      "open": 2,
+      "members": [
+       {
+        "pseudo": "nico",
+        "side": null,
+        "role": "HOST",
+        "you": false,
+        "avatarId": null
+       },
+       {
+        "pseudo": "lou",
+        "side": null,
+        "role": "MEMBER",
+        "you": true,
+        "avatarId": null
+       }
+      ],
+      "pseudosForTableOnly": true
+     },
+     "checkInDeadline": "2026-10-13T19:30:00.000Z",
+     "keptUntil": "2026-10-13T19:30:00.000Z",
+     "lateUntil": null,
+     "arrived": false,
+     "checkInId": null,
+     "arrivedAt": null,
+     "state": "HELD"
+    }
+   ],
+   "mats": [],
+   "accountNeeded": null,
+   "erasedAfter": "2026-11-12T19:00:00.000Z"
+  }
+ },
+ "join 409 DEJA_DANS_LA_TABLEE": {
+  "status": 409,
+  "body": {
+   "ok": false,
+   "statusCode": 409,
+   "reason": "DEJA_DANS_LA_TABLEE",
+   "message": "DEJA_DANS_LA_TABLEE",
+   "reservationId": "place_1"
+  }
+ },
+ "join 404 LIEN_INCONNU": {
+  "status": 404,
+  "body": {
+   "ok": false,
+   "statusCode": 404,
+   "reason": "LIEN_INCONNU",
+   "message": "LIEN_INCONNU"
+  }
+ },
+ "join 409 TABLEE_COMPLETE": {
+  "status": 409,
+  "body": {
+   "ok": false,
+   "statusCode": 409,
+   "reason": "TABLEE_COMPLETE",
+   "message": "TABLEE_COMPLETE",
+   "barId": "bar_onze",
+   "matchId": "match_psg_lens"
+  }
+ },
+ "DELETE /tablee/:tableeId/members/me": {
+  "status": 200,
+  "body": {
+   "ok": true
+  }
+ },
+ "join 410 LIEN_EXPIRE": {
+  "status": 410,
+  "body": {
+   "ok": false,
+   "statusCode": 410,
+   "reason": "LIEN_EXPIRE",
+   "message": "LIEN_EXPIRE",
+   "cause": "KICKOFF_PASSED",
+   "match": {
+    "id": "match_psg_lens",
+    "title": "Paris Saint-Germain – RC Lens"
+   }
+  }
+ },
+ "GET /public/bars/:slug": {
+  "status": 200,
+  "body": {
+   "bar": {
+    "id": "bar_onze",
+    "slug": "le-onze",
+    "name": "Le Onze",
+    "address": "11 rue Oberkampf, 75011 Paris"
+   },
+   "nights": [
+    {
+     "id": "place_2",
+     "matchId": "match_psg_lens",
+     "title": "Paris Saint-Germain – RC Lens",
+     "startAt": "2026-10-13T19:00:00.000Z",
+     "heureProvisoire": false,
+     "homeTeam": {
+      "name": "Paris Saint-Germain",
+      "kind": "CLUB",
+      "slug": "paris-saint-germain",
+      "countryCode": null
+     },
+     "awayTeam": {
+      "name": "RC Lens",
+      "kind": "CLUB",
+      "slug": "rc-lens",
+      "countryCode": null
+     },
+     "placesState": "AVAILABLE",
+     "remainingPlatformSeats": 146,
+     "reservationsOpen": false,
+     "isSoldOut": false,
+     "offer": null,
+     "reservationsOpenAt": "2026-10-13T15:00:00.000Z",
+     "keptUntil": "2026-10-13T19:30:00.000Z",
+     "remainingGuestSeats": 146
+    },
+    {
+     "id": "place_3",
+     "matchId": "match_psg_lens",
+     "title": "Paris Saint-Germain – RC Lens",
+     "startAt": "2026-10-13T19:51:00.020Z",
+     "heureProvisoire": false,
+     "homeTeam": {
+      "name": "Paris Saint-Germain",
+      "kind": "CLUB",
+      "slug": "paris-saint-germain",
+      "countryCode": null
+     },
+     "awayTeam": {
+      "name": "RC Lens",
+      "kind": "CLUB",
+      "slug": "rc-lens",
+      "countryCode": null
+     },
+     "placesState": "AVAILABLE",
+     "remainingPlatformSeats": 150,
+     "reservationsOpen": true,
+     "isSoldOut": false,
+     "offer": null,
+     "reservationsOpenAt": "2026-10-13T15:51:00.020Z",
+     "keptUntil": "2026-10-13T20:21:00.020Z",
+     "remainingGuestSeats": 150
+    }
+   ]
+  }
+ },
+ "POST …/reservations": {
+  "status": 201,
+  "body": {
+   "id": "place_4",
+   "barMatchId": "soiree_2",
+   "userId": "invite_3",
+   "status": "CONFIRMED",
+   "partySize": 2,
+   "arrivalTime": null,
+   "passNumber": "0412",
+   "side": null,
+   "tableeId": null,
+   "tableeRole": null,
+   "tableeJoinedAt": null,
+   "lateUntil": null,
+   "lateKeptUntil": null,
+   "createdAt": "2026-10-13T19:01:00.141Z",
+   "updatedAt": "2026-10-13T19:01:00.141Z"
+  }
+ },
+ "GET /guests/me (HELD)": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "now": "2026-10-13T18:10:00.151Z",
+   "user": {
+    "id": "invite_3",
+    "username": "ana",
+    "guest": true
+   },
+   "code": "369079",
+   "places": [
+    {
+     "id": "place_4",
+     "status": "CONFIRMED",
+     "partySize": 2,
+     "arrivalTime": null,
+     "passNumber": "0412",
+     "side": null,
+     "createdAt": "2026-10-13T18:10:00.121Z",
+     "updatedAt": "2026-10-13T18:10:00.121Z",
+     "barMatch": {
+      "id": "soiree_2",
+      "tvChannel": null,
+      "bar": {
+       "id": "bar_onze",
+       "name": "Le Onze",
+       "address": "11 rue Oberkampf, 75011 Paris",
+       "lat": 48.86,
+       "lng": 2.37
+      },
+      "match": {
+       "id": "match_psg_lens",
+       "externalId": null,
+       "title": "Paris Saint-Germain – RC Lens",
+       "startAt": "2026-10-13T19:00:00.000Z",
+       "league": "Ligue 1",
+       "status": "SCHEDULED",
+       "heureProvisoire": false,
+       "homeTeam": "Paris Saint-Germain",
+       "awayTeam": "RC Lens",
+       "homeScore": null,
+       "awayScore": null,
+       "endedAt": null,
+       "tvChannel": null,
+       "homeClub": {
+        "id": "catalogue-paris-saint-germain",
+        "slug": "paris-saint-germain",
+        "canonicalName": "Paris Saint-Germain",
+        "kind": "CLUB",
+        "countryCode": null
+       },
+       "awayClub": {
+        "id": "catalogue-rc-lens",
+        "slug": "rc-lens",
+        "canonicalName": "RC Lens",
+        "kind": "CLUB",
+        "countryCode": null
+       }
+      }
+     },
+     "tablee": {
+      "id": null,
+      "role": "HOST",
+      "seats": 2,
+      "hostPseudo": "ana",
+      "open": 1,
+      "members": [
+       {
+        "pseudo": "ana",
+        "side": null,
+        "role": "HOST",
+        "you": true,
+        "avatarId": null
+       }
+      ],
+      "pseudosForTableOnly": true
+     },
+     "checkInDeadline": "2026-10-13T19:30:00.000Z",
+     "keptUntil": "2026-10-13T19:30:00.000Z",
+     "lateUntil": null,
+     "arrived": false,
+     "checkInId": null,
+     "arrivedAt": null,
+     "state": "HELD"
+    }
+   ],
+   "mats": [],
+   "accountNeeded": null,
+   "erasedAfter": "2026-11-12T19:00:00.000Z"
+  }
+ },
+ "POST /reservations/:id/tablee/invite": {
+  "status": 201,
+  "body": {
+   "url": "https://baromatch.fr/t/fe3bmhshg7pt",
+   "code": "fe3bmhshg7pt",
+   "expiresAt": "2026-10-13T19:00:00.000Z"
+  }
+ },
+ "POST /reservations/:id/late": {
+  "status": 201,
+  "body": {
+   "id": "place_4",
+   "lateUntil": "2026-10-13T18:30:00.234Z",
+   "keptUntil": "2026-10-13T19:30:00.000Z",
+   "extended": false
+  }
+ },
+ "late 409 RETARD_DEJA_ANNONCE": {
+  "status": 409,
+  "body": {
+   "ok": false,
+   "statusCode": 409,
+   "reason": "RETARD_DEJA_ANNONCE",
+   "message": "RETARD_DEJA_ANNONCE",
+   "lateUntil": "2026-10-13T18:30:00.234Z",
+   "keptUntil": "2026-10-13T19:30:00.000Z"
+  }
+ },
+ "GET /guests/me (IN)": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "now": "2026-10-13T18:10:00.346Z",
+   "user": {
+    "id": "invite_3",
+    "username": "ana",
+    "guest": true
+   },
+   "code": "369079",
+   "places": [
+    {
+     "id": "place_4",
+     "status": "CONFIRMED",
+     "partySize": 2,
+     "arrivalTime": null,
+     "passNumber": "0412",
+     "side": null,
+     "createdAt": "2026-10-13T18:10:00.121Z",
+     "updatedAt": "2026-10-13T18:10:00.241Z",
+     "barMatch": {
+      "id": "soiree_2",
+      "tvChannel": null,
+      "bar": {
+       "id": "bar_onze",
+       "name": "Le Onze",
+       "address": "11 rue Oberkampf, 75011 Paris",
+       "lat": 48.86,
+       "lng": 2.37
+      },
+      "match": {
+       "id": "match_psg_lens",
+       "externalId": null,
+       "title": "Paris Saint-Germain – RC Lens",
+       "startAt": "2026-10-13T19:00:00.000Z",
+       "league": "Ligue 1",
+       "status": "SCHEDULED",
+       "heureProvisoire": false,
+       "homeTeam": "Paris Saint-Germain",
+       "awayTeam": "RC Lens",
+       "homeScore": null,
+       "awayScore": null,
+       "endedAt": null,
+       "tvChannel": null,
+       "homeClub": {
+        "id": "catalogue-paris-saint-germain",
+        "slug": "paris-saint-germain",
+        "canonicalName": "Paris Saint-Germain",
+        "kind": "CLUB",
+        "countryCode": null
+       },
+       "awayClub": {
+        "id": "catalogue-rc-lens",
+        "slug": "rc-lens",
+        "canonicalName": "RC Lens",
+        "kind": "CLUB",
+        "countryCode": null
+       }
+      }
+     },
+     "tablee": {
+      "id": "table_2",
+      "role": "HOST",
+      "seats": 2,
+      "hostPseudo": "ana",
+      "open": 1,
+      "members": [
+       {
+        "pseudo": "ana",
+        "side": null,
+        "role": "HOST",
+        "you": true,
+        "avatarId": null
+       }
+      ],
+      "pseudosForTableOnly": true
+     },
+     "checkInDeadline": "2026-10-13T19:30:00.000Z",
+     "keptUntil": "2026-10-13T19:30:00.000Z",
+     "lateUntil": "2026-10-13T18:30:00.234Z",
+     "arrived": true,
+     "checkInId": "arrivee_1",
+     "arrivedAt": "2026-10-13T18:10:00.315Z",
+     "state": "IN"
+    }
+   ],
+   "mats": [
+    {
+     "id": "arrivee_1",
+     "createdAt": "2026-10-13T18:10:00.315Z",
+     "bar": {
+      "id": "bar_onze",
+      "name": "Le Onze",
+      "address": "11 rue Oberkampf, 75011 Paris"
+     },
+     "match": {
+      "id": "match_psg_lens",
+      "externalId": null,
+      "title": "Paris Saint-Germain – RC Lens",
+      "startAt": "2026-10-13T19:00:00.000Z",
+      "league": "Ligue 1",
+      "status": "SCHEDULED",
+      "heureProvisoire": false,
+      "homeTeam": "Paris Saint-Germain",
+      "awayTeam": "RC Lens",
+      "homeScore": null,
+      "awayScore": null,
+      "endedAt": null,
+      "tvChannel": null,
+      "homeClub": {
+       "id": "catalogue-paris-saint-germain",
+       "slug": "paris-saint-germain",
+       "canonicalName": "Paris Saint-Germain",
+       "kind": "CLUB",
+       "countryCode": null
+      },
+      "awayClub": {
+       "id": "catalogue-rc-lens",
+       "slug": "rc-lens",
+       "canonicalName": "RC Lens",
+       "kind": "CLUB",
+       "countryCode": null
+      }
+     },
+     "band": [
+      "ana"
+     ]
+    }
+   ],
+   "accountNeeded": null,
+   "erasedAfter": "2026-11-12T19:00:00.000Z"
+  }
+ },
+ "DELETE /me/reservations/:id 409 ANNULATION_DEJA_ARRIVE": {
+  "status": 409,
+  "body": {
+   "ok": false,
+   "statusCode": 409,
+   "reason": "ANNULATION_DEJA_ARRIVE",
+   "message": "ANNULATION_DEJA_ARRIVE"
+  }
+ },
+ "POST /guests/me/email": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "delivery": "development",
+   "devCode": "482913"
+  }
+ },
+ "POST /guests/me/email/verify CODE_INVALIDE": {
+  "status": 200,
+  "body": {
+   "ok": false,
+   "reason": "CODE_INVALIDE"
+  }
+ },
+ "POST /guests/me/email/verify": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "merged": false,
+   "evenings": [
+    {
+     "passNumber": "0412",
+     "partySize": 2,
+     "bar": {
+      "id": "bar_onze",
+      "name": "Le Onze"
+     },
+     "match": {
+      "id": "match_psg_lens",
+      "title": "Paris Saint-Germain – RC Lens",
+      "startAt": "2026-10-13T19:00:00.000Z"
+     },
+     "arrivedAt": "2026-10-13T18:10:00.315Z"
+    }
+   ]
+  }
+ },
+ "POST /guests/transfer": {
+  "status": 201,
+  "body": {
+   "ok": true,
+   "code": "qDzcK2EcDG0N7l5gMXHTm74GOhxZPEXG",
+   "expiresAt": "2026-10-13T18:20:00.563Z"
+  }
+ },
+ "POST /guests/transfer/look": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "nickname": "zou",
+   "evenings": [
+    {
+     "passNumber": "1086",
+     "partySize": 2,
+     "bar": {
+      "id": "bar_onze",
+      "name": "Le Onze"
+     },
+     "match": {
+      "id": "match_psg_lens",
+      "title": "Paris Saint-Germain – RC Lens",
+      "startAt": "2026-10-13T19:00:00.000Z"
+     },
+     "arrivedAt": null
+    }
+   ],
+   "expiresAt": "2026-10-13T18:20:00.065Z"
+  }
+ },
+ "POST /guests/transfer/take": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "accessToken": "jeton-de-l-invite",
+   "expiresInSeconds": 900,
+   "user": {
+    "id": "invite_4",
+    "username": "zou",
+    "email": "",
+    "role": "USER",
+    "ageConfirmed": true,
+    "guest": true
+   }
+  }
+ },
+ "transfer 410 LIEN_EXPIRE": {
+  "status": 410,
+  "body": {
+   "ok": false,
+   "statusCode": 410,
+   "reason": "LIEN_EXPIRE"
+  }
+ },
+ "take 409 CLE_DEJA_UTILISEE": {
+  "status": 409,
+  "body": {
+   "ok": false,
+   "statusCode": 409,
+   "reason": "CLE_DEJA_UTILISEE"
+  }
+ },
+ "POST /guests/transfer/keep COMPTE_STAFF_MOT_DE_PASSE": {
+  "status": 200,
+  "body": {
+   "ok": false,
+   "reason": "COMPTE_STAFF_MOT_DE_PASSE"
+  }
+ },
+ "POST /guests/transfer/keep": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "merged": true,
+   "evenings": [
+    {
+     "passNumber": "1086",
+     "partySize": 2,
+     "bar": {
+      "id": "bar_onze",
+      "name": "Le Onze"
+     },
+     "match": {
+      "id": "match_psg_lens",
+      "title": "Paris Saint-Germain – RC Lens",
+      "startAt": "2026-10-13T19:00:00.000Z"
+     },
+     "arrivedAt": null
+    }
+   ]
+  }
+ },
+ "hold 403 QUATRE_AU_PLUS": {
+  "status": 403,
+  "body": {
+   "ok": false,
+   "statusCode": 403,
+   "reason": "COMPTE_REQUIS",
+   "cause": "QUATRE_AU_PLUS",
+   "max": 4
+  }
+ },
+ "hold 403 UNE_PLACE_A_LA_FOIS": {
+  "status": 403,
+  "body": {
+   "ok": false,
+   "statusCode": 403,
+   "reason": "COMPTE_REQUIS",
+   "cause": "UNE_PLACE_A_LA_FOIS",
+   "place": {
+    "id": "place_5",
+    "partySize": 4,
+    "bar": {
+     "id": "bar_onze",
+     "name": "Le Onze"
+    },
+    "match": {
+     "id": "match_psg_lens",
+     "title": "Paris Saint-Germain – RC Lens",
+     "startAt": "2026-10-13T19:00:00.000Z"
+    }
+   }
+  }
+ },
+ "DELETE /me/reservations/:id": {
+  "status": 200,
+  "body": {
+   "id": "place_5",
+   "barMatchId": "soiree_3",
+   "userId": "invite_5",
+   "status": "CANCELLED",
+   "partySize": 4,
+   "arrivalTime": null,
+   "passNumber": "7491",
+   "side": null,
+   "tableeId": null,
+   "tableeRole": null,
+   "tableeJoinedAt": null,
+   "lateUntil": null,
+   "lateKeptUntil": null,
+   "createdAt": "2026-10-13T18:10:00.454Z",
+   "updatedAt": "2026-10-13T18:10:00.516Z"
+  }
+ },
+ "hold 403 PLACES_SANS_COMPTE_PRISES": {
+  "status": 403,
+  "body": {
+   "ok": false,
+   "statusCode": 403,
+   "reason": "COMPTE_REQUIS",
+   "cause": "PLACES_SANS_COMPTE_PRISES",
+   "left": 1
+  }
+ },
+ "hold 403 BAR_DEMANDE_UN_COMPTE": {
+  "status": 403,
+  "body": {
+   "ok": false,
+   "statusCode": 403,
+   "reason": "COMPTE_REQUIS",
+   "cause": "BAR_DEMANDE_UN_COMPTE"
+  }
+ },
+ "hold 403 BAR_DEMANDE_UN_COMPTE (thisNight)": {
+  "status": 403,
+  "body": {
+   "ok": false,
+   "statusCode": 403,
+   "reason": "COMPTE_REQUIS",
+   "cause": "BAR_DEMANDE_UN_COMPTE",
+   "thisNight": true
+  }
+ },
+ "GET /guests/me (RELEASED)": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "now": "2026-10-13T19:40:00.006Z",
+   "user": {
+    "id": "invite_6",
+    "username": "ben",
+    "guest": true
+   },
+   "code": "429371",
+   "places": [
+    {
+     "id": "place_6",
+     "status": "NO_SHOW",
+     "partySize": 3,
+     "arrivalTime": null,
+     "passNumber": "3125",
+     "side": null,
+     "createdAt": "2026-10-13T19:39:59.907Z",
+     "updatedAt": "2026-10-13T19:40:00.022Z",
+     "barMatch": {
+      "id": "soiree_4",
+      "tvChannel": null,
+      "bar": {
+       "id": "bar_onze",
+       "name": "Le Onze",
+       "address": "11 rue Oberkampf, 75011 Paris",
+       "lat": 48.86,
+       "lng": 2.37
+      },
+      "match": {
+       "id": "match_psg_lens",
+       "externalId": null,
+       "title": "Paris Saint-Germain – RC Lens",
+       "startAt": "2026-10-13T19:00:00.000Z",
+       "league": "Ligue 1",
+       "status": "LIVE",
+       "heureProvisoire": false,
+       "homeTeam": "Paris Saint-Germain",
+       "awayTeam": "RC Lens",
+       "homeScore": null,
+       "awayScore": null,
+       "endedAt": null,
+       "tvChannel": null,
+       "homeClub": {
+        "id": "catalogue-paris-saint-germain",
+        "slug": "paris-saint-germain",
+        "canonicalName": "Paris Saint-Germain",
+        "kind": "CLUB",
+        "countryCode": null
+       },
+       "awayClub": {
+        "id": "catalogue-rc-lens",
+        "slug": "rc-lens",
+        "canonicalName": "RC Lens",
+        "kind": "CLUB",
+        "countryCode": null
+       }
+      }
+     },
+     "tablee": null,
+     "checkInDeadline": "2026-10-13T19:30:00.000Z",
+     "keptUntil": "2026-10-13T19:30:00.000Z",
+     "lateUntil": null,
+     "arrived": false,
+     "checkInId": null,
+     "arrivedAt": null,
+     "releasedAt": "2026-10-13T19:30:00.000Z",
+     "state": "RELEASED"
+    }
+   ],
+   "mats": [],
+   "accountNeeded": {
+    "cause": "SOIREE_MANQUEE",
+    "evening": {
+     "bar": {
+      "id": "bar_onze",
+      "name": "Le Onze"
+     },
+     "match": {
+      "id": "match_psg_lens",
+      "title": "Paris Saint-Germain – RC Lens",
+      "startAt": "2026-10-13T19:00:00.000Z"
+     }
+    }
+   },
+   "erasedAfter": "2026-11-12T19:00:00.000Z"
+  }
+ },
+ "DELETE /me/reservations/:id (its hour has passed)": {
+  "status": 200,
+  "body": {
+   "id": "place_6",
+   "barMatchId": "soiree_4",
+   "userId": "invite_6",
+   "status": "NO_SHOW",
+   "partySize": 3,
+   "arrivalTime": null,
+   "passNumber": "3125",
+   "side": null,
+   "tableeId": null,
+   "tableeRole": null,
+   "tableeJoinedAt": null,
+   "lateUntil": null,
+   "lateKeptUntil": null,
+   "createdAt": "2026-10-13T19:39:59.907Z",
+   "updatedAt": "2026-10-13T19:40:00.022Z"
+  }
+ },
+ "hold 403 SOIREE_MANQUEE": {
+  "status": 403,
+  "body": {
+   "ok": false,
+   "statusCode": 403,
+   "reason": "COMPTE_REQUIS",
+   "cause": "SOIREE_MANQUEE",
+   "evening": {
+    "bar": {
+     "id": "bar_onze",
+     "name": "Le Onze"
+    },
+    "match": {
+     "id": "match_psg_lens",
+     "title": "Paris Saint-Germain – RC Lens",
+     "startAt": "2026-10-13T19:00:00.000Z"
+    }
+   }
+  }
+ },
+ "GET /guests/me (NIGHT_CANCELLED)": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "now": "2026-10-13T17:00:00.071Z",
+   "user": {
+    "id": "invite_7",
+    "username": "kim",
+    "guest": true
+   },
+   "code": "942756",
+   "places": [
+    {
+     "id": "place_7",
+     "status": "CONFIRMED",
+     "partySize": 1,
+     "arrivalTime": null,
+     "passNumber": "6154",
+     "side": null,
+     "createdAt": "2026-10-13T17:00:00.060Z",
+     "updatedAt": "2026-10-13T17:00:00.060Z",
+     "barMatch": {
+      "id": "soiree_5",
+      "tvChannel": null,
+      "bar": {
+       "id": "bar_onze",
+       "name": "Le Onze",
+       "address": "11 rue Oberkampf, 75011 Paris",
+       "lat": 48.86,
+       "lng": 2.37
+      },
+      "match": {
+       "id": "match_psg_lens",
+       "externalId": null,
+       "title": "Paris Saint-Germain – RC Lens",
+       "startAt": "2026-10-13T19:00:00.000Z",
+       "league": "Ligue 1",
+       "status": "SCHEDULED",
+       "heureProvisoire": false,
+       "homeTeam": "Paris Saint-Germain",
+       "awayTeam": "RC Lens",
+       "homeScore": null,
+       "awayScore": null,
+       "endedAt": null,
+       "tvChannel": null,
+       "homeClub": {
+        "id": "catalogue-paris-saint-germain",
+        "slug": "paris-saint-germain",
+        "canonicalName": "Paris Saint-Germain",
+        "kind": "CLUB",
+        "countryCode": null
+       },
+       "awayClub": {
+        "id": "catalogue-rc-lens",
+        "slug": "rc-lens",
+        "canonicalName": "RC Lens",
+        "kind": "CLUB",
+        "countryCode": null
+       }
+      }
+     },
+     "tablee": null,
+     "checkInDeadline": "2026-10-13T19:30:00.000Z",
+     "keptUntil": "2026-10-13T19:30:00.000Z",
+     "lateUntil": null,
+     "arrived": false,
+     "checkInId": null,
+     "arrivedAt": null,
+     "state": "NIGHT_CANCELLED"
+    }
+   ],
+   "mats": [],
+   "accountNeeded": null,
+   "erasedAfter": "2026-11-12T19:00:00.000Z"
+  }
+ },
+ "hold 409 MATCH_NIGHT_STARTED": {
+  "status": 409,
+  "body": {
+   "message": "MATCH_NIGHT_STARTED",
+   "error": "Conflict",
+   "statusCode": 409
+  }
+ },
+ "hold 409 MATCH_NIGHT_FULL": {
+  "status": 409,
+  "body": {
+   "message": "MATCH_NIGHT_FULL",
+   "error": "Conflict",
+   "statusCode": 409
+  }
+ },
+ "hold 409 PLATFORM_QUOTA_EXHAUSTED": {
+  "status": 409,
+  "body": {
+   "message": "PLATFORM_QUOTA_EXHAUSTED",
+   "error": "Conflict",
+   "statusCode": 409
+  }
+ },
+ "hold 409 RESERVATIONS_PAS_OUVERTES": {
+  "status": 409,
+  "body": {
+   "ok": false,
+   "statusCode": 409,
+   "reason": "RESERVATIONS_PAS_OUVERTES",
+   "message": "RESERVATIONS_PAS_OUVERTES",
+   "opensAt": "2026-10-13T15:00:00.000Z"
+  }
+ },
+ "hold 409 MATCH_NIGHT_NOT_OPEN (keptUntil)": {
+  "status": 409,
+  "body": {
+   "ok": false,
+   "statusCode": 409,
+   "reason": "MATCH_NIGHT_NOT_OPEN",
+   "message": "MATCH_NIGHT_NOT_OPEN",
+   "keptUntil": "2026-10-13T18:30:00.000Z"
+  }
+ },
+ "hold 409 DEJA_UNE_PLACE_CE_SOIR": {
+  "status": 409,
+  "body": {
+   "ok": false,
+   "statusCode": 409,
+   "reason": "DEJA_UNE_PLACE_CE_SOIR",
+   "message": "DEJA_UNE_PLACE_CE_SOIR",
+   "place": {
+    "id": "place_8",
+    "partySize": 1,
+    "bar": {
+     "id": "bar_onze",
+     "name": "Le Onze"
+    },
+    "match": {
+     "id": "match_psg_lens",
+     "title": "Paris Saint-Germain – RC Lens",
+     "startAt": "2026-10-13T19:00:00.000Z"
+    }
+   }
+  }
+ },
+ "POST /auth/account/delete": {
+  "status": 201,
+  "body": {
+   "ok": true,
+   "deletedAt": "2026-10-13T17:00:00.341Z",
+   "erased": {
+    "profile": [
+     "email",
+     "username",
+     "ageConfirmation",
+     "notificationPreferences",
+     "checkInCode"
+    ],
+    "sessions": 1,
+    "pushTokens": 0,
+    "demandIntents": 0,
+    "demandNotifications": 0,
+    "clubMatchNotifications": 0,
+    "waitlistEntries": 0,
+    "chatMessages": 0,
+    "media": 0,
+    "teamMemberships": 0,
+    "profilePhotos": 0,
+    "profilePhotoUploads": 0,
+    "gamification": 0,
+    "nightReviews": 0,
+    "userBlocks": 0,
+    "barSuggestionsDetached": 0,
+    "barFollows": 0,
+    "barFollowDigests": 0,
+    "weeklyProgrammePushes": 0,
+    "tableeVoteBallots": 0,
+    "tableeVotes": 0,
+    "walletPasses": 0,
+    "barRequests": 0
+   },
+   "anonymized": {
+    "reservations": 1,
+    "checkIns": 0,
+    "auditEntries": 2,
+    "reports": 0,
+    "teams": 0
+   },
+   "cancelled": {
+    "upcomingReservations": 1
+   }
+  }
+ }
+}

@@ -4,6 +4,7 @@
 // compte »). Une promesse en trop ou en moins fait échouer le test. Les textes attendus sont écrits avec des espaces
 // ordinaires ; les espaces insécables ont leur propre test.
 import { test, expect } from '@playwright/test';
+import { perimee } from '../invite-etats.mjs';
 import { creerLaMemoire } from '../invite-memoire.mjs';
 import { motsEn } from '../invite-mots.mjs';
 
@@ -12,9 +13,9 @@ const SUPPRIMER = '/supprimer-mon-compte.html';
 const REGLES = '/cgu.html';
 // Les pages qui en parlent, et combien de leurs phrases le font, hors de la liste « Sans compte ».
 const PAGES = [
-  [DONNEES, 11],
+  [DONNEES, 16],
   [SUPPRIMER, 1],
-  [REGLES, 2],
+  [REGLES, 4],
 ];
 const normaliser = (texte) => texte.replace(/[\s\u00a0\u202f]+/g, ' ').trim();
 
@@ -38,7 +39,7 @@ const POINTS = [
   'Qui le voit : le bar voit ton pseudo, combien vous êtes, ton retard si tu préviens, ton arrivée, et que tu es sans compte. '
     + 'Ta tablée voit ton pseudo et ton arrivée (voir « Qui voit quoi »).',
   'Ce que ton navigateur garde : une clé tirée au hasard, qui ouvre la page de ta place ; les dernières informations reçues '
-    + '(ton pseudo, ton code, ta place et son numéro de pass, les pseudos de ta tablée, ton sous-bock) ; et les liens que tu as suivis. '
+    + '(ton pseudo, ton code, ta place et son numéro de pass, les pseudos et les camps de ta tablée, ton sous-bock) ; et les liens par lesquels tu as gardé une place. '
     + 'La page retire tout ça quand tu touches « Effacer mes données », quand tu la rouvres après la date d’effacement, '
     + 'ou quand elle apprend que c’est déjà effacé. Sinon, efface les données du site dans ton navigateur ; '
     + 'Safari peut le faire de lui-même, après quelques jours sans visite. '
@@ -46,7 +47,8 @@ const POINTS = [
   '« Le garder » : une fois ton arrivée validée, la page peut te proposer de garder ton sous-bock avec ton adresse mail. '
     + 'Tu reçois un code, valable 10 minutes. Avec le bon code, tu as un compte : les 30 jours ne comptent plus, ce sont les durées d’un compte. '
     + 'Si l’adresse en avait déjà un, tes soirées le rejoignent, sous son pseudo. '
-    + 'Ton navigateur ne garde plus que la liste de ces soirées et les liens suivis, jusqu’à ce que tu effaces les données du site. '
+    + 'Ton navigateur ne garde plus que la liste de ces soirées et les liens par lesquels tu as gardé une place : '
+    + 'la page les retire si tu la rouvres plus de 30 jours après. Sinon, efface les données du site. '
     + 'Sans le bon code, on ne garde de ton adresse qu’une empreinte, dans une trace de sécurité avec ton adresse IP et ton navigateur. '
     + 'Cette trace n’est pas reliée à ta place : « Effacer mes données » ne l’enlève pas, '
     + 'et le fichier de « Télécharger mes données » ne la contient pas (voir « Combien de temps »).',
@@ -55,15 +57,18 @@ const POINTS = [
     + 'À la table d’un pote, jamais.',
 ];
 // Hors du bloc, là où la page parlait seulement d’un compte : [la liste, le début du point, la phrase entière qui s’y ajoute].
-const EN_BREF = 'Si tu gardes ta place sans compte : ton pseudo s’efface 30 jours après le match, ou tout de suite avec « Effacer mes données ».';
+const EN_BREF = 'Si tu gardes ta place sans compte : ton pseudo s’efface 30 jours après ton dernier match, ou tout de suite avec « Effacer mes données ».';
 const AILLEURS = [
   ['#pourquoi + p + ul', /^Si tu gardes ta place sans compte, te la garder/,
     'Si tu gardes ta place sans compte, te la garder, prévenir le bar de ton retard, valider ton arrivée, te donner ton sous-bock, '
     + 'et t’ouvrir un compte avec « Le garder » : le contrat. C’est le service que tu demandes sur la page du lien.'],
   // « Toi-même » : à la table d’un pote, rien de tout ça ne compte.
   ['#pourquoi + p + ul', /^Si tu gardes toi-même une place sans compte, limiter/,
-    'Si tu gardes toi-même une place sans compte, limiter à une à la fois et à 4 personnes, et demander un compte après une place restée vide : '
-    + 'notre intérêt légitime, et celui des bars : pas de places bloquées pour rien.'],
+    'Si tu gardes toi-même une place sans compte, limiter à une à la fois et à 4 personnes, demander un compte après une place restée vide, '
+    + 'et limiter, pour une même soirée, les places gardées depuis un même réseau : '
+    + 'pour ça, on compare les adresses IP de ceux qui gardent ces places, et celles de l’équipe du bar, pour reconnaître son Wi-Fi. '
+    + 'Notre intérêt légitime, et celui des bars : pas de places bloquées pour rien.'],
+  ['#equipe-des-bars + p + ul', /^Pourquoi/, 'et reconnaître le Wi-Fi du bar, à l’adresse IP de tes connexions, quand des places s’y gardent sans compte.'],
   ['#pourquoi + p + ul', /^Vérifier que tu as 18 ans ou plus/, 'Les règles de l’appli réservent Baromatch aux 18 ans et plus.'],
   ['#qui-voit-quoi + ul', /^Le bar où tu réserves/, 'Si tu gardes ta place sans compte, il voit la même chose, et aussi que tu es sans compte.'],
   // Signaler et bloquer demandent un compte.
@@ -91,6 +96,9 @@ const AILLEURS = [
   ['h2:text-is("Ce qui est obligatoire, ce qui ne l’est pas") + ul', /^Pour garder ta place sans compte/,
     'Pour garder ta place sans compte, quand la page d’un lien te le propose : un prénom ou un pseudo, et la confirmation que tu as 18 ans ou plus. '
     + 'Ton adresse mail, seulement si tu touches « Le garder ».'],
+  // Un pseudo n’est facultatif que dans l’appli : sans compte, c’est la seule chose qu’on demande.
+  ['h2:text-is("Ce qui est obligatoire, ce qui ne l’est pas") + ul', /^Facultatif/,
+    'Facultatif, dans l’appli : ton pseudo (on t’en donne un), ton club, ta langue, ton heure d’arrivée, ton camp, ta position, les notifications.'],
 ];
 // Par mail, quatre choses ensemble retrouvent quelqu’un. Le bar les connaît aussi : elles n’ouvrent donc que cette soirée.
 const DROITS = 'Si tu as gardé ta place sans compte : « Télécharger mes données » et « Effacer mes données » sont sur la page de ta place. '
@@ -224,18 +232,23 @@ test('le bloc dit tout ce que la page retient dans le navigateur, et nomme ses b
   const memoire = creerLaMemoire(() => ({ getItem: (nom) => boite.get(nom) ?? null, setItem: (nom, v) => boite.set(nom, v), removeItem: (nom) => boite.delete(nom) }));
   const DIT_DANS_LE_BLOC = {
     cle: 'une clé tirée au hasard, qui ouvre la page de ta place',
-    pseudo: 'ton pseudo, ton code, ta place et son numéro de pass, les pseudos de ta tablée, ton sous-bock',
+    pseudo: 'ton pseudo, ton code, ta place et son numéro de pass, les pseudos et les camps de ta tablée, ton sous-bock',
     page: 'les dernières informations reçues',
-    liens: 'les liens que tu as suivis',
-    partie: 'la liste de ces soirées et les liens suivis',
+    liens: 'les liens par lesquels tu as gardé une place',
+    partie: 'la liste de ces soirées et les liens par lesquels tu as gardé une place',
   };
   // La version, l’heure de la dernière lecture, l’écart entre deux horloges, le départ en cours : rien sur la personne.
   const TECHNIQUE = ['v', 'lueA', 'ecart', 'depart'];
   expect(Object.keys(memoire.lire()).sort()).toEqual([...Object.keys(DIT_DANS_LE_BLOC), ...TECHNIQUE].sort());
   memoire.cle();
   expect([...boite.keys()], 'une seule entrée dans le stockage local').toEqual(['baromatch:invite']);
-  // « Effacer mes données » et « La page retire tout ça » : la mémoire part d’un coup, les liens suivis avec.
+  // « Le garder » : il ne reste que les soirées et les liens, et la page les retire à la première visite, plus de 30 jours après.
   memoire.noter({ pseudo: 'nico', liens: { abc: {} } });
+  const { liens, partie, ...reste } = memoire.partir({ vers: 'compte', le: 0, soirees: [{}] });
+  expect([Object.keys(liens), partie.soirees]).toEqual([['abc'], [{}]]);
+  expect(Object.entries(reste).filter(([, valeur]) => valeur), 'plus rien d’autre que la version').toEqual([['v', 1]]);
+  expect([29, 31].map((jours) => perimee(memoire.lire(), jours * 24 * 3_600_000))).toEqual([false, true]);
+  // « Effacer mes données » et « La page retire tout ça » : la mémoire part d’un coup, les liens avec.
   memoire.oublier();
   expect([...boite.keys()]).toEqual([]);
 

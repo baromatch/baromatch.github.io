@@ -1912,9 +1912,12 @@ test.describe('l’Action « Pages des matchs » et IndexNow', () => {
     // Toutes les 3 heures, et juste après minuit à Paris, en heure d’été comme d’hiver : « Ce soir » passe au nouveau
     // jour quelques minutes après minuit, pas vers 1 h ou 2 h.
     const planifies = [...action.matchAll(/^ {4}- cron: '([^']+)'$/gm)].map((m) => m[1]);
-    expect(planifies).toEqual(['17 */3 * * *', '17 16,17,19,20 * * *', '5 22 * * *', '5 23 * * *']);
+    const premiers = ['17 */3 * * *', '17 16,17,19,20 * * *', '5 22 * * *', '5 23 * * *'];
+    // Chaque passage a sa seconde chance, une demi-heure plus tard, aux mêmes heures : GitHub en saute quand il a trop à faire.
+    const secondes = premiers.map((c) => c.replace(/^\d+/, (minute) => String(Number(minute) + 30)));
+    expect(planifies).toEqual([...premiers, ...secondes]);
     expect(action.split('\n  workflow_dispatch:')[0].split('\n  schedule:\n')[1].split('\n').filter((l) => !l.trim().startsWith('#'))).toEqual([
-      "    - cron: '17 */3 * * *'", "    - cron: '17 16,17,19,20 * * *'", "    - cron: '5 22 * * *'", "    - cron: '5 23 * * *'",
+      ...[...premiers, ...secondes].map((c) => `    - cron: '${c}'`),
     ]);
     // Les soirs de match, chaque heure de 18 h à minuit à Paris, en heure d’été comme d’hiver (les heures de cron sont
     // celles de UTC) : de 16 h à 21 h, un seul passage à 17 dans l’heure, ceux des 3 heures compris ; à 22 h, rien à 17,
@@ -1926,7 +1929,7 @@ test.describe('l’Action « Pages des matchs » et IndexNow', () => {
     for (let heure = 0; heure < 24; heure += 1) {
       expect(heuresUtc.filter((h) => h === heure), `${heure} h UTC`).toHaveLength(heure >= 16 && heure <= 21 ? 1 : (heure % 3 === 0 ? 1 : 0));
     }
-    const quotidiens = planifies.filter((c) => /^\d+ \d+ \* \* \*$/.test(c)).map((c) => c.split(' ').map(Number));
+    const quotidiens = premiers.filter((c) => /^\d+ \d+ \* \* \*$/.test(c)).map((c) => c.split(' ').map(Number));
     // Chaque heure de la soirée à Paris, de 18 h à 23 h, a son passage : à 17, ou celui de 5 qui refait tout, en été,
     // en hiver et les deux jours de changement d’heure (25 octobre 2026, 28 mars 2027).
     for (const jour of ['2026-07-01', '2026-10-24', '2026-10-25', '2026-10-26', '2027-01-15', '2027-03-28']) {

@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxyukgil0053128bomsk7cmr@baromatch.fr
+DTSTAMP:20261229T202854Z
+SEQUENCE:0
+DTSTART:20270112T200000Z
+DTEND:20270112T220000Z
+SUMMARY:Rome – Hellas Verona
+DESCRIPTION:Coupe d’Italie · AS Roma – Hellas Verona FC\nCoup d’envo
+ i mardi 12 janvier à 21:00\, heure de Paris.\nLa page du match : https:/
+ /baromatch.fr/matchs/rome-hellas-verona-2027-01-12/
+URL:https://baromatch.fr/matchs/rome-hellas-verona-2027-01-12/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

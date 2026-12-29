@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1uc0090qxcb5pbfhibx@baromatch.fr
+DTSTAMP:20261229T202854Z
+SEQUENCE:0
+DTSTART:20270112T193000Z
+DTEND:20270112T213000Z
+SUMMARY:Augsbourg – Mönchengladbach
+DESCRIPTION:Bundesliga · FC Augsburg – Borussia Mönchengladbach\nCoup d
+ ’envoi mardi 12 janvier à 20:30\, heure de Paris.\nLa page du match : 
+ https://baromatch.fr/matchs/augsburg-borussia-monchengladbach-2027-01-12/
+URL:https://baromatch.fr/matchs/augsburg-borussia-monchengladbach-2027-01-1
+ 2/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

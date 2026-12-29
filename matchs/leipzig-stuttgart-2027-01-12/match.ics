@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Baromatch//Ton club dans ton agenda//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:cmxeoy1u8008uqxcbzdj5q5pk@baromatch.fr
+DTSTAMP:20261229T202854Z
+SEQUENCE:0
+DTSTART:20270112T173000Z
+DTEND:20270112T193000Z
+SUMMARY:Leipzig – Stuttgart
+DESCRIPTION:Bundesliga · RB Leipzig – VfB Stuttgart\nCoup d’envoi mard
+ i 12 janvier à 18:30\, heure de Paris.\nLa page du match : https://barom
+ atch.fr/matchs/leipzig-stuttgart-2027-01-12/
+URL:https://baromatch.fr/matchs/leipzig-stuttgart-2027-01-12/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

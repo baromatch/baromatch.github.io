@@ -44,8 +44,8 @@ on:
     # passage de l’autre heure tombe à 23 h 05 ou 1 h 05 à Paris, sans rien changer d’autre.
     - cron: '5 22 * * *'
     - cron: '5 23 * * *'
-    # Une seconde chance, une demi-heure après chacun : quand il a trop à faire, GitHub saute des passages prévus (du 15 au 28
-    # décembre 2026, il en a lancé 4 à 9 par jour sur 14). Un passage de trop n’écrit rien : les pages n’ont pas changé.
+    # Une seconde chance, une demi-heure après chacun : quand il a trop à faire, GitHub saute des passages prévus, ou les lance en
+    # retard. Un passage de trop n’écrit rien : les pages n’ont pas changé.
     - cron: '47 */3 * * *'
     - cron: '47 16,17,19,20 * * *'
     - cron: '35 22 * * *'
@@ -113,7 +113,8 @@ jobs:
           node generateur/mesure.mjs --ecrites="$RUNNER_TEMP/mesure.txt"
           option=""
           if [ "$ACCEPTER" = "true" ]; then option="--accepter-les-suppressions"; fi
-          if [ "$PROGRAMME" = "17 16,17,19,20 * * *" ] || [ "$PROGRAMME" = "47 16,17,19,20 * * *" ]; then option="$option --seulement-un-soir-de-match"; fi
+          if [ "$PROGRAMME" = "17 16,17,19,20 * * *" ]; then option="$option --seulement-un-soir-de-match"; fi
+          if [ "$PROGRAMME" = "47 16,17,19,20 * * *" ]; then option="$option --seulement-un-soir-de-match"; fi
           node generateur/construire.mjs --source=api --images=exiger --changees="$RUNNER_TEMP/changees.txt" $option
 
       # Un passage du soir, un jour sans match suivi ni match dans un bar, n’a rien refait (« refaites=non ») : rien n’est

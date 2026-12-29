@@ -114,7 +114,14 @@ const vieillir = (page, heures = 0) => page.evaluate(async (avant) => {
 }, heures * 3600e3);
 /** Le navigateur arrête un gardien qui ne sert pas : au réveil, il ne sait que ce qui est dans sa boîte. */
 const endormir = async (page) => { const cdp = await page.context().newCDPSession(page); await cdp.send('ServiceWorker.enable'); await cdp.send('ServiceWorker.stopAllWorkers'); };
-const copies = (page) => page.evaluate(async () => Promise.all((await caches.keys()).map(async (nom) => { const boite = await caches.open(nom); return { fichiers: (await boite.keys()).length, vieille: (await (await boite.match('/invite-mots.mjs'))?.text() ?? '').includes('La vieille copie') }; })));
+/**
+ * Ce que contient chaque copie, sans jamais l’ouvrir par son nom : `caches.open` referait, vide et pour toujours, celle que le gardien vient d’enlever
+ * entre la liste et la lecture. `/img/carton/bar.webp` est le fichier que la page gagne, dans un essai plus bas.
+ */
+const copies = (page) => page.evaluate(async (fichiers) => Promise.all((await caches.keys()).map(async (cacheName) => {
+  const lus = await Promise.all(fichiers.map((fichier) => caches.match(fichier, { cacheName })));
+  return { fichiers: lus.filter(Boolean).length, vieille: (await lus[fichiers.indexOf('/invite-mots.mjs')]?.text() ?? '').includes('La vieille copie') };
+})), [...LISTE, '/img/carton/bar.webp', '/finie']);
 
 test('une page corrigée en ligne arrive tout de suite : le réseau d’abord, la vieille copie seulement quand il se tait', async ({ page }) => {
   await placeGardee(page);
@@ -175,7 +182,9 @@ test('la page gagne un fichier : l’ancien gardien, qui refaisait sa copie, ne 
   await page.evaluate(async () => {
     const garde = await navigator.serviceWorker.register('/invite-hors-ligne.js?neuf', { scope: '/t/' });
     const neuf = garde.installing ?? garde.waiting ?? garde.active;
-    if (neuf.state !== 'activated') await new Promise((suite) => { neuf.addEventListener('statechange', () => { if (neuf.state === 'activated') suite(); }); });
+    // Sa copie est finie dès qu’il est installé. Prendre la main, c’est le navigateur qui décide quand : pas tant que l’ancien travaille encore.
+    const installe = () => ['installed', 'activating', 'activated'].includes(neuf.state);
+    if (!installe()) await new Promise((suite, refus) => { neuf.addEventListener('statechange', () => { if (installe()) suite(); else refus(new Error(`le nouveau gardien ne s’installe pas : ${neuf.state}`)); }); });
   });
   await page.waitForTimeout(6000);
   reseau.couper();

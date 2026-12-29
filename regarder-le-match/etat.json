@@ -225,7 +225,7 @@
   "/ce-soir/": {
    "type": "ce-soir",
    "cle": "ce-soir",
-   "empreinte": "ca1pPVIBX7BtJR9smnRAwQ",
+   "empreinte": "SUfkB1obleTDl4WRJ5NAYg",
    "change": "2026-12-29",
    "indexable": true,
    "bars": []
@@ -284,15 +284,6 @@
    "cle": "arsenal-ipswich-town-2027-01-02",
    "date": "2027-01-02T15:00:00.000Z",
    "empreinte": "AxUI8boaUou4k4Pi9kLtCg",
-   "change": "2026-12-28",
-   "indexable": false,
-   "bars": []
-  },
-  "/en/matches/arsenal-man-city-2026-11-29/": {
-   "type": "match-en",
-   "cle": "arsenal-man-city-2026-11-29",
-   "date": "2026-11-29T16:30:00.000Z",
-   "empreinte": "rJpc-GNEFYoOp44eENRIFA",
    "change": "2026-12-28",
    "indexable": false,
    "bars": []
@@ -459,15 +450,6 @@
    "indexable": false,
    "bars": []
   },
-  "/en/matches/brighton-hove-albion-newcastle-2026-11-29/": {
-   "type": "match-en",
-   "cle": "brighton-hove-albion-newcastle-2026-11-29",
-   "date": "2026-11-29T14:05:00.000Z",
-   "empreinte": "0_DmtLpfw8WhHe2cfBAiWw",
-   "change": "2026-12-28",
-   "indexable": false,
-   "bars": []
-  },
   "/en/matches/chelsea-aston-villa-2026-12-21/": {
    "type": "match-en",
    "cle": "chelsea-aston-villa-2026-12-21",
@@ -549,15 +531,6 @@
    "indexable": false,
    "bars": []
   },
-  "/en/matches/crystal-palace-hull-city-2026-11-29/": {
-   "type": "match-en",
-   "cle": "crystal-palace-hull-city-2026-11-29",
-   "date": "2026-11-29T14:05:00.000Z",
-   "empreinte": "n4Xddcd1-9ctzltWq-shxA",
-   "change": "2026-12-28",
-   "indexable": false,
-   "bars": []
-  },
   "/en/matches/crystal-palace-man-united-2026-12-13/": {
    "type": "match-en",
    "cle": "crystal-palace-man-united-2026-12-13",
@@ -594,15 +567,6 @@
    "indexable": false,
    "bars": []
   },
-  "/en/matches/everton-liverpool-2026-11-29/": {
-   "type": "match-en",
-   "cle": "everton-liverpool-2026-11-29",
-   "date": "2026-11-29T12:00:00.000Z",
-   "empreinte": "k9CE37cJ1F3zslxVNdSKJA",
-   "change": "2026-12-26",
-   "indexable": false,
-   "bars": []
-  },
   "/en/matches/everton-man-city-2026-12-29/": {
    "type": "match-en",
    "cle": "everton-man-city-2026-12-29",
@@ -627,15 +591,6 @@
    "date": "2026-12-30T19:30:00.000Z",
    "empreinte": "ViKgXIyLFo5GAtTYg5E5-w",
    "change": "2026-12-28",
-   "indexable": false,
-   "bars": []
-  },
-  "/en/matches/fulham-bournemouth-2026-11-29/": {
-   "type": "match-en",
-   "cle": "fulham-bournemouth-2026-11-29",
-   "date": "2026-11-29T14:05:00.000Z",
-   "empreinte": "j7HHPOacz2mQsszRAHk8fQ",
-   "change": "2026-12-26",
    "indexable": false,
    "bars": []
   },
@@ -1062,15 +1017,6 @@
    "indexable": false,
    "bars": []
   },
-  "/en/matches/sunderland-tottenham-2026-11-29/": {
-   "type": "match-en",
-   "cle": "sunderland-tottenham-2026-11-29",
-   "date": "2026-11-29T14:05:00.000Z",
-   "empreinte": "5TRpVzE56hgWMnDZwoFxjw",
-   "change": "2026-12-28",
-   "indexable": false,
-   "bars": []
-  },
   "/en/matches/tottenham-bournemouth-2026-12-26/": {
    "type": "match-en",
    "cle": "tottenham-bournemouth-2026-12-26",
@@ -1118,7 +1064,7 @@
   "/matchs/": {
    "type": "semaine",
    "cle": "semaine",
-   "empreinte": "02gPOMZ5DiX2rvuGwaz45Q",
+   "empreinte": "-9Is7BXwbHVcl3mwydk5aQ",
    "change": "2026-12-29",
    "indexable": true,
    "bars": []
@@ -1561,36 +1507,6 @@
    "change": "2026-12-19",
    "indexable": false,
    "sansBar": true
-  },
-  "/matchs/arsenal-man-city-2026-11-29/": {
-   "type": "match",
-   "cle": "arsenal-man-city-2026-11-29",
-   "date": "2026-11-29T16:30:00.000Z",
-   "empreinte": "N2-C8jMOXMfavU9NsbLMyQ",
-   "change": "2026-12-28",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "arsenal-man-city-2026-11-29",
-    "ids": [
-     "cmvxranem001sz71olmcr2l32"
-    ],
-    "debut": "2026-11-29T16:30:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Premier League",
-    "domicile": {
-     "cle": "arsenal",
-     "court": "Arsenal",
-     "nom": "Arsenal FC",
-     "slug": "arsenal-fc"
-    },
-    "exterieur": {
-     "cle": "man-city",
-     "court": "Man City",
-     "nom": "Manchester City",
-     "slug": "manchester-city"
-    }
-   }
   },
   "/matchs/arsenal-man-united-2026-12-20/": {
    "type": "match",
@@ -2177,36 +2093,6 @@
      "court": "Paderborn",
      "nom": "SC Paderborn 07",
      "slug": "sc-paderborn-07"
-    }
-   }
-  },
-  "/matchs/auxerre-om-2026-11-29/": {
-   "type": "match",
-   "cle": "auxerre-om-2026-11-29",
-   "date": "2026-11-29T14:00:00.000Z",
-   "empreinte": "CO7KmqOuXmk8jpiLGkh7ZQ",
-   "change": "2026-12-28",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "auxerre-om-2026-11-29",
-    "ids": [
-     "cmvxrandh001oz71ooiow4744"
-    ],
-    "debut": "2026-11-29T14:00:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Ligue 1",
-    "domicile": {
-     "cle": "auxerre",
-     "court": "Auxerre",
-     "nom": "AJ Auxerre",
-     "slug": "aj-auxerre"
-    },
-    "exterieur": {
-     "cle": "om",
-     "court": "OM",
-     "nom": "Olympique de Marseille",
-     "slug": "olympique-de-marseille"
     }
    }
   },
@@ -3321,36 +3207,6 @@
      "court": "Monaco",
      "nom": "AS Monaco",
      "slug": "as-monaco"
-    }
-   }
-  },
-  "/matchs/brighton-hove-albion-newcastle-2026-11-29/": {
-   "type": "match",
-   "cle": "brighton-hove-albion-newcastle-2026-11-29",
-   "date": "2026-11-29T14:05:00.000Z",
-   "empreinte": "7BjODAjdyaQx-hnz8aDZUg",
-   "change": "2026-12-28",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "brighton-hove-albion-newcastle-2026-11-29",
-    "ids": [
-     "cmwt6dp11001rrcssxzvfkz7t"
-    ],
-    "debut": "2026-11-29T14:05:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Premier League",
-    "domicile": {
-     "cle": "brighton-hove-albion",
-     "court": "Brighton",
-     "nom": "Brighton & Hove Albion",
-     "slug": "brighton-hove-albion"
-    },
-    "exterieur": {
-     "cle": "newcastle",
-     "court": "Newcastle",
-     "nom": "Newcastle United FC",
-     "slug": "newcastle-united-fc"
     }
    }
   },
@@ -6191,36 +6047,6 @@
    "change": "2026-12-28",
    "indexable": false
   },
-  "/matchs/crystal-palace-hull-city-2026-11-29/": {
-   "type": "match",
-   "cle": "crystal-palace-hull-city-2026-11-29",
-   "date": "2026-11-29T14:05:00.000Z",
-   "empreinte": "Zl8MsFvZIIbSgS_T-YQBXQ",
-   "change": "2026-12-28",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "crystal-palace-hull-city-2026-11-29",
-    "ids": [
-     "cmwt6dp1n001trcss7jy3rrw2"
-    ],
-    "debut": "2026-11-29T14:05:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Premier League",
-    "domicile": {
-     "cle": "crystal-palace",
-     "court": "Crystal Palace",
-     "nom": "Crystal Palace FC",
-     "slug": "crystal-palace-fc"
-    },
-    "exterieur": {
-     "cle": "hull-city",
-     "court": "Hull City",
-     "nom": "Hull City AFC",
-     "slug": "hull-city-afc"
-    }
-   }
-  },
   "/matchs/crystal-palace-man-united-2026-12-13/": {
    "type": "match",
    "cle": "crystal-palace-man-united-2026-12-13",
@@ -6352,36 +6178,6 @@
      "court": "Athletic Bilbao",
      "nom": "Athletic Club",
      "slug": "athletic-club"
-    }
-   }
-  },
-  "/matchs/deportivo-de-coruna-barca-2026-11-29/": {
-   "type": "match",
-   "cle": "deportivo-de-coruna-barca-2026-11-29",
-   "date": "2026-11-29T15:15:00.000Z",
-   "empreinte": "hCmDsb8wKdMoJkCPCGStfA",
-   "change": "2026-12-28",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "deportivo-de-coruna-barca-2026-11-29",
-    "ids": [
-     "cmwt6doxf001hrcss7ta8552c"
-    ],
-    "debut": "2026-11-29T15:15:00.000Z",
-    "heureConfirmee": true,
-    "competition": "LaLiga",
-    "domicile": {
-     "cle": "deportivo-de-coruna",
-     "court": "La Corogne",
-     "nom": "RC Deportivo de A Coruña",
-     "slug": "rc-deportivo-de-a-coruna"
-    },
-    "exterieur": {
-     "cle": "barca",
-     "court": "Barça",
-     "nom": "FC Barcelona",
-     "slug": "fc-barcelona"
     }
    }
   },
@@ -6911,36 +6707,6 @@
    "change": "2026-12-23",
    "indexable": false
   },
-  "/matchs/everton-liverpool-2026-11-29/": {
-   "type": "match",
-   "cle": "everton-liverpool-2026-11-29",
-   "date": "2026-11-29T12:00:00.000Z",
-   "empreinte": "RRZwHxpHj842kNAd9qq5lg",
-   "change": "2026-12-28",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "everton-liverpool-2026-11-29",
-    "ids": [
-     "cmvxrancy001mz71os20gjtp5"
-    ],
-    "debut": "2026-11-29T12:00:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Premier League",
-    "domicile": {
-     "cle": "everton",
-     "court": "Everton",
-     "nom": "Everton FC",
-     "slug": "everton-fc"
-    },
-    "exterieur": {
-     "cle": "liverpool",
-     "court": "Liverpool",
-     "nom": "Liverpool FC",
-     "slug": "liverpool-fc"
-    }
-   }
-  },
   "/matchs/everton-man-city-2026-12-29/": {
    "type": "match",
    "cle": "everton-man-city-2026-12-29",
@@ -7245,36 +7011,6 @@
    "change": "2026-12-26",
    "indexable": false
   },
-  "/matchs/fribourg-leipzig-2026-11-29/": {
-   "type": "match",
-   "cle": "fribourg-leipzig-2026-11-29",
-   "date": "2026-11-29T14:30:00.000Z",
-   "empreinte": "pnqpIy4YLnyZ4KyTKUcGvw",
-   "change": "2026-12-28",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "fribourg-leipzig-2026-11-29",
-    "ids": [
-     "cmwt6dou00015rcssq2kjzlr6"
-    ],
-    "debut": "2026-11-29T14:30:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Bundesliga",
-    "domicile": {
-     "cle": "fribourg",
-     "court": "Fribourg",
-     "nom": "SC Freiburg",
-     "slug": "sc-freiburg"
-    },
-    "exterieur": {
-     "cle": "leipzig",
-     "court": "Leipzig",
-     "nom": "RB Leipzig",
-     "slug": "rb-leipzig"
-    }
-   }
-  },
   "/matchs/fribourg-stuttgart-2026-12-20/": {
    "type": "match",
    "cle": "fribourg-stuttgart-2026-12-20",
@@ -7430,36 +7166,6 @@
    "change": "2026-12-17",
    "indexable": false,
    "sansBar": true
-  },
-  "/matchs/fulham-bournemouth-2026-11-29/": {
-   "type": "match",
-   "cle": "fulham-bournemouth-2026-11-29",
-   "date": "2026-11-29T14:05:00.000Z",
-   "empreinte": "DiIcl7_sq3rA6w5ekYJAQg",
-   "change": "2026-12-28",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "fulham-bournemouth-2026-11-29",
-    "ids": [
-     "cmwt6dp28001vrcsse46m1hu1"
-    ],
-    "debut": "2026-11-29T14:05:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Premier League",
-    "domicile": {
-     "cle": "fulham",
-     "court": "Fulham",
-     "nom": "Fulham FC",
-     "slug": "fulham-fc"
-    },
-    "exterieur": {
-     "cle": "bournemouth",
-     "court": "Bournemouth",
-     "nom": "AFC Bournemouth",
-     "slug": "afc-bournemouth"
-    }
-   }
   },
   "/matchs/fulham-brentford-2026-12-12/": {
    "type": "match",
@@ -7838,36 +7544,6 @@
    "empreinte": "ZBLjqqw8DzO5H9jgvBq1IA",
    "change": "2026-12-26",
    "indexable": false
-  },
-  "/matchs/hoffenheim-augsburg-2026-11-29/": {
-   "type": "match",
-   "cle": "hoffenheim-augsburg-2026-11-29",
-   "date": "2026-11-29T16:30:00.000Z",
-   "empreinte": "sdK6jvLdwlwI_OLIw8jd2g",
-   "change": "2026-12-28",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "hoffenheim-augsburg-2026-11-29",
-    "ids": [
-     "cmwt6doul0017rcssxnfm9y1t"
-    ],
-    "debut": "2026-11-29T16:30:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Bundesliga",
-    "domicile": {
-     "cle": "hoffenheim",
-     "court": "Hoffenheim",
-     "nom": "TSG Hoffenheim",
-     "slug": "tsg-hoffenheim"
-    },
-    "exterieur": {
-     "cle": "augsburg",
-     "court": "Augsbourg",
-     "nom": "FC Augsburg",
-     "slug": "fc-augsburg"
-    }
-   }
   },
   "/matchs/hoffenheim-bayern-2026-12-13/": {
    "type": "match",
@@ -12300,36 +11976,6 @@
    "change": "2026-12-26",
    "indexable": false
   },
-  "/matchs/rome-monza-2026-11-29/": {
-   "type": "match",
-   "cle": "rome-monza-2026-11-29",
-   "date": "2026-11-29T17:00:00.000Z",
-   "empreinte": "AW-JfOnLW3n1-lBppIQZbQ",
-   "change": "2026-12-28",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "rome-monza-2026-11-29",
-    "ids": [
-     "cmwt6dp520025rcsskq6qmjtu"
-    ],
-    "debut": "2026-11-29T17:00:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Serie A",
-    "domicile": {
-     "cle": "rome",
-     "court": "Rome",
-     "nom": "AS Roma",
-     "slug": "as-roma"
-    },
-    "exterieur": {
-     "cle": "monza",
-     "court": "Monza",
-     "nom": "AC Monza",
-     "slug": "ac-monza"
-    }
-   }
-  },
   "/matchs/rome-sporting-clube-de-portugal-2026-12-08/": {
    "type": "match",
    "cle": "rome-sporting-clube-de-portugal-2026-12-08",
@@ -12417,36 +12063,6 @@
      "court": "Troyes",
      "nom": "ESTAC Troyes",
      "slug": "estac-troyes"
-    }
-   }
-  },
-  "/matchs/sassuolo-calcio-naples-2026-11-29/": {
-   "type": "match",
-   "cle": "sassuolo-calcio-naples-2026-11-29",
-   "date": "2026-11-29T14:00:00.000Z",
-   "empreinte": "ag8Po2iH_5pAC1mSVQdddA",
-   "change": "2026-12-28",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "sassuolo-calcio-naples-2026-11-29",
-    "ids": [
-     "cmwt6dp6u002brcsshaoqo78j"
-    ],
-    "debut": "2026-11-29T14:00:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Serie A",
-    "domicile": {
-     "cle": "sassuolo-calcio",
-     "court": "Sassuolo",
-     "nom": "US Sassuolo Calcio",
-     "slug": "us-sassuolo-calcio"
-    },
-    "exterieur": {
-     "cle": "naples",
-     "court": "Naples",
-     "nom": "SSC Napoli",
-     "slug": "ssc-napoli"
     }
    }
   },
@@ -13022,36 +12638,6 @@
     }
    }
   },
-  "/matchs/sunderland-tottenham-2026-11-29/": {
-   "type": "match",
-   "cle": "sunderland-tottenham-2026-11-29",
-   "date": "2026-11-29T14:05:00.000Z",
-   "empreinte": "9ELVsGcvufeyt1NN-fqC5A",
-   "change": "2026-12-28",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "sunderland-tottenham-2026-11-29",
-    "ids": [
-     "cmwt6dp2t001xrcsscsxeztap"
-    ],
-    "debut": "2026-11-29T14:05:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Premier League",
-    "domicile": {
-     "cle": "sunderland",
-     "court": "Sunderland",
-     "nom": "Sunderland AFC",
-     "slug": "sunderland-afc"
-    },
-    "exterieur": {
-     "cle": "tottenham",
-     "court": "Tottenham",
-     "nom": "Tottenham Hotspur",
-     "slug": "tottenham-hotspur"
-    }
-   }
-  },
   "/matchs/tenerife-seville-2027-01-07/": {
    "type": "match",
    "cle": "tenerife-seville-2027-01-07",
@@ -13408,36 +12994,6 @@
    "indexable": false,
    "sansBar": true
   },
-  "/matchs/toulouse-rennes-2026-11-29/": {
-   "type": "match",
-   "cle": "toulouse-rennes-2026-11-29",
-   "date": "2026-11-29T16:15:00.000Z",
-   "empreinte": "PyDo6s3Z_LQ_2j7TNp6cug",
-   "change": "2026-12-28",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "toulouse-rennes-2026-11-29",
-    "ids": [
-     "cmvxrane2001qz71oiv2obms6"
-    ],
-    "debut": "2026-11-29T16:15:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Ligue 1",
-    "domicile": {
-     "cle": "toulouse",
-     "court": "Toulouse",
-     "nom": "Toulouse FC",
-     "slug": "toulouse-fc"
-    },
-    "exterieur": {
-     "cle": "rennes",
-     "court": "Rennes",
-     "nom": "Stade Rennais FC",
-     "slug": "stade-rennais-fc"
-    }
-   }
-  },
   "/matchs/troyes-rennes-2027-01-02/": {
    "type": "match",
    "cle": "troyes-rennes-2027-01-02",
@@ -13541,36 +13097,6 @@
    "change": "2026-12-20",
    "indexable": false,
    "sansBar": true
-  },
-  "/matchs/udinese-calcio-fiorentina-2026-11-29/": {
-   "type": "match",
-   "cle": "udinese-calcio-fiorentina-2026-11-29",
-   "date": "2026-11-29T11:30:00.000Z",
-   "empreinte": "7c06YwmG7MdVRlFRp-grQA",
-   "change": "2026-12-28",
-   "indexable": false,
-   "bars": [],
-   "memoire": {
-    "slug": "udinese-calcio-fiorentina-2026-11-29",
-    "ids": [
-     "cmwt6dp690029rcss7fs6wz0s"
-    ],
-    "debut": "2026-11-29T11:30:00.000Z",
-    "heureConfirmee": true,
-    "competition": "Serie A",
-    "domicile": {
-     "cle": "udinese-calcio",
-     "court": "Udinese",
-     "nom": "Udinese Calcio",
-     "slug": "udinese-calcio"
-    },
-    "exterieur": {
-     "cle": "fiorentina",
-     "court": "Fiorentina",
-     "nom": "ACF Fiorentina",
-     "slug": "acf-fiorentina"
-    }
-   }
   },
   "/matchs/udinese-calcio-frosinone-calcio-2026-12-11/": {
    "type": "match",

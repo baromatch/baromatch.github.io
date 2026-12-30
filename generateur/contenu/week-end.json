@@ -18,14 +18,14 @@
     "titreTexte": "Le texte à copier",
     "sansMatch": "Aucun match annoncé ce week-end. Le texte revient dès qu’il y en a.",
     "titreAvant": "Comment faire",
-    "choix": "{montres} matchs sur les {total} du week-end : ceux des clubs les plus suivis.",
+    "choix": "On en a choisi {montres} sur les {total} du week-end : le PSG, l’OM, l’OL et les grands clubs d’Europe d’abord.",
     "etapes": [
       "Colle le texte dans ta page, relis-le, enlève ou ajoute des matchs.",
       "Chez toi, il ne bouge plus : si un horaire change, c’est à toi de le corriger.",
       "La fois d’après, reviens : le week-end suivant est ici dès que celui-ci est fini."
     ],
     "titreLien": "Ou juste un lien",
-    "lienIntro": "Vers tous les matchs de la semaine, à l’heure de Paris. La page est refaite plusieurs fois par jour. Écris autour les mots que tu veux.",
+    "lienIntro": "Rien à surveiller : tous les matchs de la semaine, à l’heure de Paris, sur une page refaite plusieurs fois par jour. Écris autour les mots que tu veux.",
     "copierLAdresse": "Copier l’adresse",
     "titreQui": "Qui prépare ça",
     "qui": "Baromatch, une appli gratuite faite à Paris pour trouver un bar qui passe le match. {etat} On fait déjà ce programme pour notre site : te le donner ne nous coûte rien. Cite-nous si tu veux, rien ne t’y oblige.",

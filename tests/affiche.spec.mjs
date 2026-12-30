@@ -172,7 +172,7 @@ test('le QR code de l’accueil : la matrice de référence, sa marge blanche de
 
 // ---------- L’affiche de la semaine, dans le générateur ----------
 
-test('l’affiche de la semaine : indexable même sans vrai bar publié, contrôlée, sans script hors de la mesure d’audience, et dans le plan du site', async () => {
+test('l’affiche de la semaine : indexable même sans vrai bar publié, contrôlée, sans autre script que ses gestes et la mesure d’audience, et dans le plan du site', async () => {
   const site = await enMemoire({ avec: sansBarPublie });
   const p = pageDe(site, OUVERTE);
   expect(site.refusees.map((r) => r.chemin)).not.toContain(OUVERTE);
@@ -188,7 +188,8 @@ test('l’affiche de la semaine : indexable même sans vrai bar publié, contrô
   expect(p.contenu.match(/<h1[\s>]/g)).toHaveLength(1);
   expect(p.contenu).toContain('<h1 class="regarder-titre">L’affiche des matchs de la semaine</h1>');
   expect(p.contenu).toContain('<link rel="stylesheet" href="/affiche.css">');
-  // Pas même le script du bloc « Partager » : seulement celui du bouton « Imprimer » (/imprimer.js), /mesure.js quand
+  // Celui du bloc « Partager » (/partage.js, 30 décembre 2026 : l’affiche s’envoie d’un toucher ; il ne lit aucune case et n’envoie que
+  // l’adresse, au geste), celui du bouton « Imprimer » (/imprimer.js), /mesure.js quand
   // marque.json active la mesure d’audience (l’affiche compte ses visites comme les autres pages ; rien de ce qu’on y coche
   // ne part), et les données structurées. /imprimer.js ouvre la fenêtre d’impression, et donne aux noms la taille qui tient sur une feuille :
   // il n’envoie, n’écrit ni ne garde rien. Il lit une seule chose, quelles lignes sont cochées, pour mesurer celles qui sortiront.
@@ -197,8 +198,10 @@ test('l’affiche de la semaine : indexable même sans vrai bar publié, contrô
   expect(impression).not.toMatch(/fetch|XMLHttpRequest|sendBeacon|WebSocket|Storage|indexedDB|cookie|location|\.src\b|createElement|import|innerHTML|value/);
   expect(impression.match(/checked/g), 'les cases cochées, lues une fois, pour mesurer').toHaveLength(1);
   expect(impression).toContain("ligne.querySelector(':checked')");
+  const partage = readFileSync(path.join(racine, 'partage.js'), 'utf8');
+  expect(partage).not.toMatch(/checked|affiche-(?:case|ligne)|fetch|XMLHttpRequest|sendBeacon|WebSocket|Storage|indexedDB|cookie/);
   expect([...p.contenu.matchAll(/<script\b([^>]*)>/g)].map((m) => m[1])).toEqual([
-    ' src="/imprimer.js" defer',
+    ' src="/partage.js" defer', ' src="/imprimer.js" defer',
     ...(mesureDuSite().active ? [baliseDeLaMesure(mesureDuSite()).replace(/^<script|><\/script>$/g, '')] : []), ' type="application/ld+json"',
   ]);
 
@@ -269,7 +272,11 @@ test('les lignes sont les matchs des sept jours de /matchs/, dans l’ordre, san
   expect(affiche).toContain('Programme préparé sur baromatch.fr, à l’heure de Paris, le vendredi 23 octobre.');
   const svg = affiche.match(/<svg class="affiche-qr__code"[\s\S]*?<\/svg>/)[0];
   expect(sansMarge(matriceDuSvg(svg))).toEqual(REFERENCE_ACCUEIL);
-  expect(affiche).not.toMatch(/depuis=|utm_|\?[a-z]+=/);
+  // Le seul paramètre de la page : le message de WhatsApp, qui finit par l’adresse de l’affiche, telle quelle.
+  const envois = affiche.match(/https:\/\/wa\.me\/\?text=[^"]+/g);
+  expect(envois).toHaveLength(1);
+  expect(decodeURIComponent(envois[0])).toMatch(/ https:\/\/baromatch\.fr\/matchs\/affiche\/$/);
+  expect(affiche.replace(envois[0], '')).not.toMatch(/depuis=|utm_|\?[a-z]+=/);
 });
 
 test('aucun formulaire, aucun champ de texte : seulement les cases des matchs et le choix du papier', async () => {
@@ -758,16 +765,16 @@ test.describe('dans le navigateur', () => {
     expect(ailleurs).toEqual([]);
   });
 
-  test('aucun script hors de la mesure d’audience, aucune requête hors du site ; les cases, le papier et les liens se touchent sur 44 px', async ({ page: onglet }) => {
+  test('aucun autre script que ses gestes et la mesure d’audience, aucune requête hors du site ; les cases, le papier et les liens se touchent sur 44 px', async ({ page: onglet }) => {
     for (const chemin of [OUVERTE, AFFICHE_DU_ZINC]) {
       const ailleurs = surveiller(onglet);
       const scripts = [];
       onglet.on('request', (r) => { if (r.resourceType() === 'script') scripts.push(r.url()); });
       await onglet.setViewportSize({ width: 360, height: 800 });
       await onglet.goto(`${serveur.adresse}${chemin}`);
-      // Seulement /imprimer.js (le bouton « Imprimer »), et /mesure.js si marque.json active la mesure d’audience (hors de
+      // Seulement /imprimer.js (le bouton « Imprimer »), /partage.js sur l’affiche de la semaine, et /mesure.js si marque.json active la mesure d’audience (hors de
       // baromatch.fr, elle ne compte rien).
-      expect(scripts, chemin).toEqual([`${serveur.adresse}/imprimer.js`, ...(mesureDuSite().active ? [`${serveur.adresse}/mesure.js`] : [])]);
+      expect(scripts, chemin).toEqual([...(chemin === OUVERTE ? [`${serveur.adresse}/partage.js`] : []), `${serveur.adresse}/imprimer.js`, ...(mesureDuSite().active ? [`${serveur.adresse}/mesure.js`] : [])]);
       expect(ailleurs, chemin).toEqual([]);
       const hauteurs = await onglet.locator('label.affiche-ligne__texte, .affiche-format__choix, main .regarder-suite a').evaluateAll((el) => el.map((x) => Math.round(x.getBoundingClientRect().height)));
       expect(hauteurs.length, chemin).toBeGreaterThanOrEqual(chemin === OUVERTE ? 18 : 2);

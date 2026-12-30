@@ -2,7 +2,7 @@
   "_lisezMoi": "« Les matchs du week-end », à coller sur le site d’un autre (week-end.mjs). suivis : les clubs dont on montre les matchs d’abord, du plus suivi en France au moins suivi ; les clés de clubs.json. Une affiche entre deux clubs de la liste passe devant. page : la page qui le donne (/matchs/pour-ton-site/, pour-ton-site.mjs) ; texte : ce que le bouton copie, du texte seul, sans lien tout fait (Google tient pour artificiels les liens qu’on fait poser par les autres). Garde les mots entre accolades. Tutoiement, présent, aucun point d’exclamation ; rien sur l’alcool, rien qui n’existe pas encore.",
   "suivis": ["psg", "om", "ol", "real-madrid", "barca", "arsenal", "liverpool", "man-city", "lens", "lille", "monaco", "bayern", "man-united", "chelsea", "juventus", "inter", "milan", "rennes", "nice", "strasbourg", "paris-fc", "atletico", "dortmund", "naples"],
   "texte": {
-    "titre": "Les matchs du week-end, à l’heure de Paris",
+    "titre": "Les matchs du week-end, à l’heure de Paris",
     "match": "{heure} · {match} ({competition})",
     "aConfirmer": "Heure à confirmer",
     "prepare": "Programme préparé par Baromatch le {jour}. Tous les matchs de la semaine : baromatch.fr/matchs"
@@ -13,7 +13,7 @@
     "titrePage": "Les matchs de foot du week-end, à copier sur ton site",
     "description": "Le programme du week-end à l’heure de Paris, en texte prêt à coller sur le site de ton club, de ton école ou de ton asso. Gratuit, sans compte.",
     "titre": "Les matchs du week-end, sur ton site",
-    "mot": "Copie, colle, change ce que tu veux : ce texte est à toi. Gratuit, sans compte.",
+    "mot": "Le texte est à toi : une fois collé, il ne bouge plus. Le lien, lui, reste à jour. Gratuit, sans compte.",
     "copierLeTexte": "Copier le texte",
     "titreTexte": "Le texte à copier",
     "sansMatch": "Aucun match annoncé ce week-end. Le texte revient dès qu’il y en a.",
@@ -26,7 +26,7 @@
     ],
     "titreLien": "Ou juste un lien",
     "lienIntro": "Rien à surveiller : tous les matchs de la semaine, à l’heure de Paris, sur une page refaite plusieurs fois par jour. Écris autour les mots que tu veux.",
-    "copierLAdresse": "Copier l’adresse",
+    "copierLeLien": "Copier le lien",
     "titreQui": "Qui prépare ça",
     "qui": "Baromatch, une appli gratuite faite à Paris pour trouver un bar qui passe le match. {etat} On fait déjà ce programme pour notre site : te le donner ne nous coûte rien. Cite-nous si tu veux, rien ne t’y oblige.",
     "fermee": "Elle est en test, pas encore ouverte.",

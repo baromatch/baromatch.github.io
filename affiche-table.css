@@ -102,6 +102,9 @@
 .a-copier--adresse { margin-bottom: 14px; font-weight: 750; }
 /* Un bouton que le navigateur ne sait pas servir ne se montre pas. */
 [data-copie][hidden] { display: none; }
+/* Les deux gestes sur une ligne, à la même hauteur ; la phrase ne laisse pas un mot seul. */
+.p-pour-ton-site .atelier__gestes { align-items: center; }
+.p-pour-ton-site .atelier__mot { text-wrap: pretty; }
 .p-pour-ton-site .bouton-encre { border: 0; font-family: inherit; cursor: pointer; }
 /* En couleurs forcées, les fonds et les ombres s’en vont : le bouton garde un bord, la page son contour. */
 @media screen and (forced-colors: active) {

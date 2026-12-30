@@ -1,5 +1,6 @@
 // « Les matchs du week-end, sur ton site » (/matchs/pour-ton-site/) : ce que quelqu’un qui tient un site prend chez nous, d’un toucher.
-// Une façon par ligne, dans l’ordre où on les choisit (30 décembre 2026) :
+// Les deux gestes sont au premier écran, et la première phrase dit ce qui les sépare : le texte collé ne bouge plus, le lien reste à jour (le lien
+// attendait un écran et demi plus bas : aucune des vingt-quatre personnes interrogées ne le voyait, 30 décembre 2026). Une façon par ligne :
 //   1. le texte, à copier : sur la table, sous la lampe, comme l’affiche de la semaine (affiche-table.css). Du texte seul : une fois collé, il est
 //      à lui, rien ne se charge depuis chez nous et rien ne bouge. Notre adresse y est en lettres, jamais en lien tout fait : Google tient pour
 //      artificiels les liens qu’on fait poser par les autres ;
@@ -12,7 +13,7 @@ import { fil, page } from './gabarits.mjs';
 import { heureDeParis, jourEnLettres } from './heure.mjs';
 import { adresseDe, filDAriane, pageWeb } from './jsonld.mjs';
 import { chapitre, feuille, sommaire } from './scene.mjs';
-import { capitale, echapper as e } from './texte.mjs';
+import { auBoutDeLaLigne, capitale, echapper as e } from './texte.mjs';
 import { CHEMIN_POUR_TON_SITE, leWeekEnd, TEXTES_DU_WEEK_END } from './week-end.mjs';
 
 export const SCRIPT_DE_LA_COPIE = '<script src="/presse.js" defer></script>';
@@ -24,7 +25,7 @@ const copier = (id, mot, classe) => `<button type="button" class="${classe}" dat
 
 // Le texte, ligne à ligne, dans un seul élément : ce qui se lit est ce qui se copie. Le gras du titre et des jours ne se copie pas.
 export const texteACopier = (weekEnd, maintenant) => {
-  const ligne = (m) => e(remplir(M.match, { heure: m.heureConfirmee ? heureDeParis(m.debut) : M.aConfirmer, match: `${m.domicile.court} – ${m.exterieur.court}`, competition: m.competition }));
+  const ligne = (m) => e(remplir(M.match, { heure: m.heureConfirmee ? heureDeParis(m.debut) : M.aConfirmer, match: `${m.domicile.court}${auBoutDeLaLigne(' – ')}${m.exterieur.court}`, competition: m.competition.replaceAll(' ', '\u00A0') }));
   return [
     `<b>${e(M.titre)}</b>`,
     ...weekEnd.jours.map(({ matchs }) => [`<b>${e(capitale(jourEnLettres(matchs[0].debut)))}</b>`, ...matchs.map(ligne)].join('\n')),
@@ -42,7 +43,8 @@ export const fabriquerLaPagePourTonSite = ({ donnees, contenu, cadre, avecPresse
 <header class="regarder-tete atelier__tete">
   <h1 class="regarder-titre">${e(T.titre).replace('week-end', '<span class="insecable">week-end</span>')}</h1>
   <p class="atelier__mot">${e(T.mot)}</p>
-${weekEnd ? `  <div class="atelier__gestes">${copier('a-copier', T.copierLeTexte, 'scene__bouton')}</div>\n` : ''}</header>
+  <div class="atelier__gestes">${weekEnd ? copier('a-copier', T.copierLeTexte, 'scene__bouton') : ''}${copier('adresse', T.copierLeLien, 'partage__bouton')}</div>
+</header>
   <h2 id="titre-texte" class="visuellement-cache">${e(T.titreTexte)}</h2>
   <div class="affiche">
 ${weekEnd ? `<p class="a-copier" id="a-copier">${texteACopier(weekEnd, donnees.maintenant)}</p>` : `  <p class="affiche-vide">${e(T.sansMatch)}</p>`}
@@ -58,7 +60,7 @@ ${feuille({
       }),
       [chapitre({
         id: 'titre-lien', titre: T.titreLien, intro: T.lienIntro,
-        corps: `<p class="a-copier a-copier--adresse" id="adresse">${adresseDe('/matchs/')}</p>\n${copier('adresse', T.copierLAdresse, 'bouton-encre')}`,
+        corps: `<p class="a-copier a-copier--adresse" id="adresse">${adresseDe('/matchs/')}</p>\n${copier('adresse', T.copierLeLien, 'bouton-encre')}`,
       }),
       // 3. Le cadre viendra ici.
       chapitre({

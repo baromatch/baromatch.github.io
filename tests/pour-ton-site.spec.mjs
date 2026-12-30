@@ -3,6 +3,9 @@
 // - Le texte est à lui : du texte seul, sans balise ni lien tout fait (Google tient pour artificiels les liens qu’on fait poser par les autres),
 //   avec la date où il a été préparé ; notre adresse y est écrite en lettres, il la garde ou non.
 // - Rien n’y charge quoi que ce soit chez l’autre : la page ne parle d’aucun cadre tant qu’il n’existe pas.
+// - Les deux façons sont au premier écran, et la première phrase dit ce qui les sépare : le texte ne bouge plus, le lien reste à jour. Le lien
+//   attendait un écran et demi plus bas : aucune des vingt-quatre personnes interrogées ne le voyait (30 décembre 2026).
+// - Collé dans un article, le texte garde ses jours en gras et ses paragraphes, sans aucun style à nous ; ailleurs, c’est du texte seul.
 // - Sans script, ou si le navigateur refuse la copie, le texte et l’adresse se prennent à la main ; aucun bouton mort.
 import { test, expect } from '@playwright/test';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -62,6 +65,28 @@ test.describe('la page, telle que le générateur l’écrit', () => {
       '',
       'Programme préparé par Baromatch le vendredi 23 octobre. Tous les matchs de la semaine : baromatch.fr/matchs',
     ].join('\n'));
+  });
+
+  test('une ligne étroite ne coupe ni « à l’heure », ni le nom d’une compétition, et ne commence pas par un tiret', async () => {
+    const p = laPage(await batir({ source: `capture:${CAPTURE}`, maintenant: MAINTENANT_DE_LA_CAPTURE }));
+    const lignes = leTexte(p).split('\n');
+    expect(lignes[0]).toMatch(/à\u00a0l’heure de\u00a0Paris$/);
+    const matchs = lignes.filter((l) => l.includes(' · '));
+    expect(matchs.length).toBeGreaterThan(2);
+    for (const ligne of matchs) {
+      expect(ligne).toMatch(/\u00a0– \S/);
+      expect(ligne.match(/\([^()]*\)$/)[0]).not.toContain(' ');
+    }
+  });
+
+  test('la première phrase dit ce qui sépare les deux façons, et le lien reste offert quand aucun match n’est annoncé', async () => {
+    const p = laPage(await batir({ source: `capture:${CAPTURE}`, maintenant: MAINTENANT_DE_LA_CAPTURE }));
+    const mot = simple(p.contenu.match(/<p class="atelier__mot">([^<]*)<\/p>/)[1]);
+    expect(mot).toMatch(/texte .*ne bouge plus/);
+    expect(mot).toMatch(/lien.* reste à jour/);
+    const gestes = (q) => [...q.contenu.match(/<div class="atelier__gestes">([\s\S]*?)<\/div>/)[1].matchAll(/data-copie="([^"]+)"/g)].map((m) => m[1]);
+    expect(gestes(p)).toEqual(['a-copier', 'adresse']);
+    expect(gestes(laPage(await batir({ brut: listes([]) })))).toEqual(['adresse']);
   });
 
   test('le texte ne porte ni lien, ni balise, ni adresse complète : rien n’est posé à la place de celui qui colle', async () => {
@@ -133,9 +158,58 @@ test.describe('dans un navigateur', () => {
     expect(pris).toMatch(/^Les matchs du week-end, à l’heure de Paris\n\n/);
     expect(pris).toMatch(/\n\nProgramme préparé par Baromatch le vendredi 23 octobre\. Tous les matchs de la semaine : baromatch\.fr\/matchs$/);
     await expect(texte).toBeVisible();
-    await onglet.getByRole('button', { name: 'Copier l’adresse' }).click();
-    await expect.poll(() => onglet.evaluate(() => navigator.clipboard.readText())).toBe(SEMAINE);
-    await expect(onglet.getByRole('button', { name: 'Copier l’adresse' })).toBeVisible();
+    // Le même geste en haut de la page et à côté de l’adresse.
+    const liens = onglet.getByRole('button', { name: 'Copier le lien' });
+    await expect(liens).toHaveCount(2);
+    for (const i of [0, 1]) {
+      await onglet.evaluate(() => navigator.clipboard.writeText('vide'));
+      await liens.nth(i).click();
+      await expect.poll(() => onglet.evaluate(() => navigator.clipboard.readText())).toBe(SEMAINE);
+      await expect(liens).toHaveCount(2);
+    }
+    await contexte.close();
+  });
+
+  test('les deux façons sont au premier écran d’un téléphone, une seule en ambre', async ({ page: onglet }) => {
+    await onglet.setViewportSize({ width: 390, height: 664 });
+    await ouvrir(onglet);
+    for (const nom of ['Copier le texte', 'Copier le lien']) {
+      const { y, height } = await onglet.getByRole('button', { name: nom }).first().boundingBox();
+      expect(y + height).toBeLessThan(664);
+    }
+    await expect(onglet.locator('.scene__bouton')).toHaveCount(1);
+  });
+
+  // Ce que la page d’un autre reçoit : ses paragraphes, ses jours en gras, rien de notre style, aucun lien.
+  const riche = (onglet) => onglet.evaluate(async () => {
+    const [prise] = await navigator.clipboard.read();
+    return { types: [...prise.types].sort(), html: await (await prise.getType('text/html')).text() };
+  });
+  test('collé dans un article, le texte garde ses jours en gras et ses paragraphes, sans style ni lien', async ({ browser }) => {
+    const contexte = await browser.newContext({ viewport: { width: 390, height: 844 }, permissions: ['clipboard-read', 'clipboard-write'] });
+    const onglet = await contexte.newPage();
+    await ouvrir(onglet);
+    await onglet.getByRole('button', { name: 'Copier le texte' }).click();
+    await expect(onglet.getByRole('button', { name: 'Copié' })).toBeVisible();
+    const { types, html } = await riche(onglet);
+    expect(types).toEqual(['text/html', 'text/plain']);
+    expect(html).toMatch(/<p><b>Les matchs du week-end,/);
+    expect(html).toMatch(/<p><b>Samedi 24 octobre<\/b><br>\d\d:\d\d · /);
+    expect(html).not.toMatch(/<a\b|href|style=|class=|<span|<div/);
+    // Les mêmes mots des deux côtés.
+    const mots = (texte) => simple(texte).replace(/&nbsp;/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    expect(mots(html)).toBe(mots(await onglet.evaluate(() => navigator.clipboard.readText())));
+    await contexte.close();
+  });
+
+  test('un navigateur qui ne sait prendre que du texte prend le texte', async ({ browser }) => {
+    const contexte = await browser.newContext({ viewport: { width: 390, height: 844 }, permissions: ['clipboard-read', 'clipboard-write'] });
+    const onglet = await contexte.newPage();
+    await onglet.addInitScript(() => { delete window.ClipboardItem; });
+    await ouvrir(onglet);
+    await onglet.getByRole('button', { name: 'Copier le texte' }).click();
+    await expect(onglet.getByRole('button', { name: 'Copié' })).toBeVisible();
+    expect(simple(await onglet.evaluate(() => navigator.clipboard.readText()))).toMatch(/^Les matchs du week-end, à l’heure de Paris\n\n[A-Z][a-z]+ \d+ octobre\n\d\d:\d\d · /);
     await contexte.close();
   });
 

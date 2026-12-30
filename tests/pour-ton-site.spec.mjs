@@ -180,6 +180,28 @@ test.describe('dans un navigateur', () => {
     await expect(onglet.locator('.scene__bouton')).toHaveCount(1);
   });
 
+  test('« week-end » ne se coupe jamais à son tiret, de 320 px au grand écran', async ({ page: onglet }) => {
+    for (const largeur of [320, 360, 390, 412, 768, 1366]) {
+      await onglet.setViewportSize({ width: largeur, height: 844 });
+      await ouvrir(onglet);
+      const coupes = await onglet.evaluate(() => {
+        const vus = [];
+        const marche = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+        for (let n = marche.nextNode(); n; n = marche.nextNode()) {
+          for (const { index } of n.data.matchAll(/week-end/g)) {
+            const mot = document.createRange();
+            mot.setStart(n, index);
+            mot.setEnd(n, index + 'week-end'.length);
+            vus.push({ phrase: n.data.trim().slice(0, 60), lignes: new Set([...mot.getClientRects()].map((r) => Math.round(r.top))).size });
+          }
+        }
+        return { vus: vus.length, coupes: vus.filter((v) => v.lignes > 1).map((v) => v.phrase) };
+      });
+      expect(coupes.vus).toBeGreaterThan(2);
+      expect(coupes.coupes, `à ${largeur} px`).toEqual([]);
+    }
+  });
+
   // Ce que la page d’un autre reçoit : ses paragraphes, ses jours en gras, rien de notre style, aucun lien.
   const riche = (onglet) => onglet.evaluate(async () => {
     const [prise] = await navigator.clipboard.read();

@@ -19,15 +19,17 @@ import { CHEMIN_POUR_TON_SITE, leWeekEnd, TEXTES_DU_WEEK_END } from './week-end.
 export const SCRIPT_DE_LA_COPIE = '<script src="/presse.js" defer></script>';
 const { page: T, texte: M } = TEXTES_DU_WEEK_END;
 
+// « week-end » tient d’un bloc, sa virgule ou son point compris : au bout d’une ligne étroite, son tiret couperait le mot en deux.
+const dUnBloc = (html) => html.replace(/week-end[.,]?/g, '<span class="insecable">$&</span>');
 const remplir = (texte, valeurs) => texte.replace(/\{(\w+)\}/g, (_, cle) => valeurs[cle] ?? '');
 // Le bouton qui copie l’élément de cet identifiant (presse.js), caché tant que le navigateur n’a pas dit qu’il sait copier.
 const copier = (id, mot, classe) => `<button type="button" class="${classe}" data-copie="${id}" hidden>${e(mot)}</button>`;
 
-// Le texte, ligne à ligne, dans un seul élément : ce qui se lit est ce qui se copie. Le gras du titre et des jours ne se copie pas.
+// Le texte, ligne à ligne, dans un seul élément : ce qui se lit est ce qui se copie, gras compris (presse.js).
 export const texteACopier = (weekEnd, maintenant) => {
   const ligne = (m) => e(remplir(M.match, { heure: m.heureConfirmee ? heureDeParis(m.debut) : M.aConfirmer, match: `${m.domicile.court}${auBoutDeLaLigne(' – ')}${m.exterieur.court}`, competition: m.competition.replaceAll(' ', '\u00A0') }));
   return [
-    `<b>${e(M.titre)}</b>`,
+    `<b>${dUnBloc(e(M.titre))}</b>`,
     ...weekEnd.jours.map(({ matchs }) => [`<b>${e(capitale(jourEnLettres(matchs[0].debut)))}</b>`, ...matchs.map(ligne)].join('\n')),
     e(remplir(M.prepare, { jour: jourEnLettres(maintenant) })),
   ].join('\n\n');
@@ -41,23 +43,23 @@ export const fabriquerLaPagePourTonSite = ({ donnees, contenu, cadre, avecPresse
   const etapes = [{ nom: textes.fil.accueil, chemin: '/' }, { nom: textes.fil.semaine, chemin: '/matchs/' }, { nom: T.fil, chemin }];
   const corps = `<section class="regarder-section affiche-zone" aria-labelledby="titre-texte">
 <header class="regarder-tete atelier__tete">
-  <h1 class="regarder-titre">${e(T.titre).replace('week-end', '<span class="insecable">week-end</span>')}</h1>
+  <h1 class="regarder-titre">${dUnBloc(e(T.titre))}</h1>
   <p class="atelier__mot">${e(T.mot)}</p>
   <div class="atelier__gestes">${weekEnd ? copier('a-copier', T.copierLeTexte, 'scene__bouton') : ''}${copier('adresse', T.copierLeLien, 'partage__bouton')}</div>
 </header>
   <h2 id="titre-texte" class="visuellement-cache">${e(T.titreTexte)}</h2>
   <div class="affiche">
-${weekEnd ? `<p class="a-copier" id="a-copier">${texteACopier(weekEnd, donnees.maintenant)}</p>` : `  <p class="affiche-vide">${e(T.sansMatch)}</p>`}
+${weekEnd ? `<p class="a-copier" id="a-copier">${texteACopier(weekEnd, donnees.maintenant)}</p>` : `  <p class="affiche-vide">${dUnBloc(e(T.sansMatch))}</p>`}
   </div>
   <p class="visuellement-cache" role="status" data-copie-dite></p>
 </section>
 ${feuille({
     fil: fil(etapes),
     pages: [
-      weekEnd && chapitre({
+      weekEnd && dUnBloc(chapitre({
         id: 'titre-avant', titre: T.titreAvant, classe: 'chap--ouvre', intro: weekEnd.total > weekEnd.matchs.length ? remplir(T.choix, { montres: weekEnd.matchs.length, total: weekEnd.total }) : '',
         corps: `<ol class="regarder-etapes">\n${T.etapes.map((etape) => `<li>${e(etape)}</li>`).join('\n')}\n</ol>`,
-      }),
+      })),
       [chapitre({
         id: 'titre-lien', titre: T.titreLien, intro: T.lienIntro,
         corps: `<p class="a-copier a-copier--adresse" id="adresse">${adresseDe('/matchs/')}</p>\n${copier('adresse', T.copierLeLien, 'bouton-encre')}`,

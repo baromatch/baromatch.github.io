@@ -64,7 +64,7 @@
     "matchs": "{n} matches",
     "bar": "1 pub",
     "bars": "{n} pubs",
-    "sansBar": "No pub lists its matches here yet",
+    "sansBar": "No pub listed yet",
     "sansBarCeMatch": "No pub listed here shows it",
     "faire": ": tap the sign, then ring.",
     "unBar": "One pub is showing it",

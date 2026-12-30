@@ -56,7 +56,7 @@ const laPhrase = ({ dire, lignes, seLit, sens }, suivi, t) => {
   return `<div class="coin__bulle">
 <p class="coin__puis">${e(t.puis)}</p>
 <p class="coin__dire" lang="fr">${lignes.map((ligne) => aLaLargeur(enCouleur(ligne), ligne)).join(' ')}</p>${seLit ? `
-<p class="coin__lu"><button class="coin__ecouter" type="button" data-dire="${e(dire)}" hidden>${e(t.ecouter)}</button> <span>${e(seLit)}</span></p>
+<p class="coin__lu"><button class="coin__ecouter" type="button" data-dire="${e(dire)}" hidden>${e(t.ecouter)}</button> <span>${e(seLit).replace(/[^…]+$/, (jour) => ` <span>${jour.trim()}</span>`)}</span></p>
 <p class="coin__sens">${e(sens)}</p>` : ''}
 </div>`;
 };

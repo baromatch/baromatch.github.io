@@ -103,7 +103,7 @@ test.describe('ce que la page dit du match', () => {
 
   test('zéro, un, plusieurs bars : la vérité d’abord ; « avec le son » seulement si chacun le dit', () => {
     const avec = (...bars) => coin(APRES_MIDI, { matchs: SEMAINE().map((m) => (m.slug === 'fulham-arsenal' ? { ...m, soirees: bars } : m)), auMoinsUnBar: bars.length > 0 });
-    expect(avec().verite).toBe('No pub lists its matches here yet: tap the sign, then ring.');
+    expect(avec().verite).toBe('No pub listed yet: tap the sign, then ring.');
     expect(avec(bar('x')).verite).toBe('One pub is showing it, with the sound on.');
     expect(avec(bar('x', false)).verite).toBe('One pub is showing it.');
     expect(avec(bar('x'), bar('y')).verite).toBe('2 pubs are showing it, with the sound on.');
@@ -159,7 +159,7 @@ test.describe('la phrase à dire', () => {
     const matchs = [match('2027-01-16 16:00', 'Arsenal - Chelsea')];
     expect(coin('2027-01-10 10:00', { matchs }).phrase.dire).toContain('samedi');
     expect(coin('2027-01-09 10:00', { matchs }).phrase).toBeNull();
-    expect(coin('2027-01-09 10:00', { matchs }).verite, 'ni « touche la plaque, puis appelle »').toBe('No pub lists its matches here yet.');
+    expect(coin('2027-01-09 10:00', { matchs }).verite, 'ni « touche la plaque, puis appelle »').toBe('No pub listed yet.');
   });
 });
 

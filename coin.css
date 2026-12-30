@@ -19,10 +19,12 @@
 .coin__jours sup { font-size: 0.62em; line-height: 0; }
 .coin__fait { margin: 9px 0 0; font-size: 1rem; font-weight: 500; line-height: 1.32; text-wrap: pretty; }
 .coin__fait b { font-weight: 800; }
+/* En anglais, l’heure en dit deux : elle a sa ligne, là où cela n’en coûte pas une. */
+@media (min-width: 360px) { .coin__fait:lang(en) b { display: block; } }
 
 /* La rue : la photo (colonne.webp) a ses feuilles blanches, la vraie affiche du match est dessous. Tout y est à la mesure de la photo. */
 .coin__rue { position: relative; z-index: 1; margin: -30px 0 -42px; overflow: hidden; }
-.coin__colonne { --fondu: linear-gradient(transparent, #000 11%, #000 80%, transparent 98%); position: relative; isolation: isolate; container-type: inline-size; width: max(100%, 486px); aspect-ratio: 640 / 400; background: #FFFFFF; -webkit-mask-image: var(--fondu); mask-image: var(--fondu); }
+.coin__colonne { --fondu: linear-gradient(transparent, #000 11%, #000 80%, transparent 98%); position: relative; isolation: isolate; container-type: inline-size; width: max(100%, clamp(400px, 120vw, 432px)); aspect-ratio: 640 / 400; background: #FFFFFF; -webkit-mask-image: var(--fondu); mask-image: var(--fondu); }
 .coin__colonne::after { content: ""; position: absolute; inset: 0; background: url(/img/carton/colonne.webp) 0 0 / 100% 100%; background-image: image-set(url(/img/carton/colonne.avif) type("image/avif"), url(/img/carton/colonne.webp) type("image/webp")); mix-blend-mode: multiply; }
 /* Aucun match annoncé, l’été : la colonne attend ses affiches, et prend la place des mots qui manquent. */
 .coin__vue:not([id]) .coin__colonne { width: max(170%, 660px); }
@@ -52,6 +54,7 @@
 .coin__rouge { color: #C4122F; }
 .coin__bleu { color: #1D4E9E; }
 .coin__lu { display: flex; align-items: center; gap: 9px; margin: 6px 0 0; color: #6A5524; font-size: 0.875rem; font-style: italic; font-weight: 650; line-height: 1.2; }
+.coin__lu span span { white-space: nowrap; }
 .coin__ecouter { position: relative; flex: none; display: inline-flex; align-items: center; gap: 7px; margin: 0; padding: 7px 14px 7px 12px; border: 0; border-radius: 99px; background: var(--nuit); color: var(--papier); font: inherit; font-size: 0.875rem; font-style: normal; font-weight: 700; line-height: 1.5; cursor: pointer; }
 .coin__ecouter[hidden] { display: none; }
 .coin__ecouter::before { content: ""; border: solid transparent; border-width: 6px 0 6px 10px; border-left-color: currentColor; }

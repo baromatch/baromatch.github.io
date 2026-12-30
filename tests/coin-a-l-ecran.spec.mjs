@@ -80,6 +80,16 @@ const ouvrir = async (browser, baseURL, adresse, { quoi = 'sans bar', viewport =
 };
 const basDe = async (lieu) => { const { y, height } = await lieu.boundingBox(); return y + height; };
 
+test('« Hear it » montré, le jour ne se coupe pas : « suh swahr » passe entier à la ligne', async ({ browser, baseURL }) => {
+  for (const [ancre, jour] of [['', 'suh swahr'], [UN_AUTRE, 'sam-dee']]) {
+    const { contexte, onglet, vue } = await ouvrir(browser, baseURL, `${EN}${ancre}`);
+    await onglet.evaluate(() => document.querySelectorAll('.coin__ecouter').forEach((bouton) => { bouton.hidden = false; }));
+    const sonJour = vue.locator('.coin__lu').getByText(jour, { exact: true });
+    expect((await sonJour.boundingBox()).height, jour).toBeLessThan(24);
+    await contexte.close();
+  }
+});
+
 for (const [langue, chemin] of LANGUES) {
   test(`${langue} : un vrai téléphone (390 × 664) montre le match, la plaque, le bouton, et la phrase entière ou le premier bar et son métro`, async ({ browser, baseURL }) => {
     for (const quoi of Object.keys(SITES)) {
@@ -91,11 +101,13 @@ for (const [langue, chemin] of LANGUES) {
     }
   });
 
-  test(`${langue} : un petit téléphone garde la plaque et le bouton entiers au premier écran`, async ({ browser, baseURL }) => {
+  test(`${langue} : un petit téléphone garde la plaque, le bouton et la phrase à dire entiers au premier écran, ce soir comme samedi`, async ({ browser, baseURL }) => {
     for (const viewport of [{ width: 360, height: 640 }, { width: 320, height: 640 }]) {
-      const { contexte, vue } = await ouvrir(browser, baseURL, chemin, { viewport });
-      for (const quel of ['.coin__plaque', '.scene__bouton']) expect(await basDe(vue.locator(quel)), `${viewport.width} px : ${quel}`).toBeLessThanOrEqual(viewport.height);
-      await contexte.close();
+      for (const ancre of ['', UN_AUTRE]) {
+        const { contexte, vue } = await ouvrir(browser, baseURL, `${chemin}${ancre}`, { viewport });
+        for (const quel of ['.coin__plaque', '.scene__bouton', '.coin__dire']) expect(await basDe(vue.locator(quel)), `${viewport.width} px ${ancre} : ${quel}`).toBeLessThanOrEqual(viewport.height);
+        await contexte.close();
+      }
     }
   });
 

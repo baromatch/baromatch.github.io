@@ -29,6 +29,7 @@ import { TEXTES_SUIVRE, cheminDeLaCompetition, clubAvecBars, competitionAvecBars
 import { chapitre, etatDuMatch, feuille, motsDeLaScene, rangDuMatch, SANS_EXTRAIT, scene, titreEnLignes } from './scene.mjs';
 import { afficheDuJour, depuisSonDebut, enChapitre, enPli, FEUILLE_DE_LA_SEMAINE, FEUILLE_DES_PILES, joursSansMatch, lignesDuJour, nappeDeLAffiche, parClubEtCompetition, parJour, piles, PLANCHE_DES_TOURS, plis, premierDuGrandJour, titreDuJour, versWhatsApp } from './semaine.mjs';
 import { corpsDeLaVille, corpsDesVilles, FEUILLES_DE_PARIS, FEUILLES_D_UNE_AUTRE_VILLE } from './villes.mjs';
+import { CHEMIN_POUR_TON_SITE, TEXTES_DU_WEEK_END } from './week-end.mjs';
 
 export const FENETRE_MS = 14 * JOUR_MS;
 export const SEMAINE_JOURS = 7;
@@ -364,6 +365,7 @@ ${autres.length ? lesJours() : `<p class="chap__intro">${e(t.rienCetteSemaine)}<
 ${enChapitre(sansAucunBar ? enAttenteDesBars(marque, textes, { guide: true, bars: donnees.bars }) : appelSurPlace(marque, textes, { bars: donnees.bars, niveau: 2 }))}
 ${ensuite.length ? `${chapitre({ id: 'titre-ensuite', titre: t.ensuite, corps: `<div class="chap__corps">\n${plis(ensuite, ligne)}\n</div>`, classe: 'chap--large' })}\n` : ''}${parClubEtCompetition({ clubs: contenu.clubs, aVenir: donnees.matchs.filter(enCoursOuAVenir) })}
 ${enPli(commentCaMarche(textes, marque))}
+<p class="regarder-suite"><a href="${CHEMIN_POUR_TON_SITE}">${e(TEXTES_DU_WEEK_END.page.lien)}</a></p>
 <p class="regarder-retour"><a href="/regarder-le-match/">${e(t.toutesLesVilles)}</a></p>`],
     })}${afficheDeLaSemaine ? `\n${nappeDeLAffiche({ donnees, textes: t.affiche })}` : ''}`;
     ajouter({

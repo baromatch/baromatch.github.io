@@ -34,7 +34,7 @@ const PAGES = [
   { chemin: '/matchs/page-neutre/', nom: 'page neutre' },
   { chemin: '/ce-soir/', nom: 'ce soir', partage: true },
   { chemin: '/agenda/', nom: 'agenda' },
-  { chemin: '/matchs/affiche/', nom: 'affiche de la semaine' },
+  { chemin: '/matchs/affiche/', nom: 'affiche de la semaine', partage: true, imprimer: true },
   { chemin: '/bar/le-zinc-des-amis-paris-11/affiche/', nom: 'affiche d’un bar' },
   { chemin: '/matchs/affiche/pour-le-patron/', nom: 'feuille du patron' },
   { chemin: '/en/', nom: 'Paris en anglais', partage: true },
@@ -148,8 +148,8 @@ for (const page of PAGES) {
         const titre = await onglet.locator('h1').innerText();
         // La ligne du temps qui reste (decompte.js) : vide ici, sans l’horloge d’un visiteur ; sa présence dit si le script est attendu.
         const decompte = await onglet.locator('.decompte').count();
-        // Et celui du bouton « Imprimer » d’une affiche (imprimer.js) ; la page d’un match imprime avec partage.js.
-        const impression = avecScript && !page.partage && imprimables > 0;
+        // Et celui du bouton « Imprimer » d’une affiche (imprimer.js) ; la page d’un match imprime avec partage.js, l’affiche de la semaine a les deux.
+        const impression = avecScript && (!page.partage || page.imprimer === true) && imprimables > 0;
         await contexte.close();
         return { lu: { texte, titre, decompte }, impression };
       };

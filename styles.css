@@ -806,7 +806,6 @@ body{ --bandeau: max(2rem, 1.5813rem + 12px); }
 .sb__dessin{ display: block; width: 100%; height: 100%; }
 .sb__dessin text{ fill: #14151F; font-family: "Bricolage Grotesque", "Bricolage repli", system-ui, sans-serif; }
 .sb__bord{ font-size: 9px; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase; }
-.sb__mot{ font-size: 21px; font-weight: 800; letter-spacing: -0.5px; }
 .sb__nom{ font-size: 13.5px; font-weight: 800; }
 .sb__heure{ font-size: 27px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.5px; }
 /* Le tampon garde sa casse : rien n’est mis en capitales par le style (tests/surtitres.spec.mjs, un lecteur d’écran épellerait). */
@@ -822,16 +821,18 @@ footer.pied{ padding-top: 16px; padding-bottom: 40px; }
 .pied__signe{ display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
 .pied__sb{ --sb: 7.5rem; display: grid; place-items: center; flex: none; margin-left: max(0px, calc(var(--sb) * 0.1 - var(--gouttiere))); transform: rotate(-6deg); }
 .pied__sb > *{ grid-area: 1 / 1; }
-/* Le sous-bock du pied est la photo du carton (img/carton, comme sur les scènes) ; le dessin n’y imprime que ses mots et son
-   liseré. La face de la photo a 83,4 % de sa largeur, son centre à 50 % et 43,8 % ; la photo reste droite sous le texte penché :
-   sa lumière vient d’en haut. Sans la photo, le carton dessiné (son papier) est toujours dessous. */
+/* La photo du carton (img/carton), où le dessin n’imprime que ses mots et son liseré. Sa face : 83,4 % de large, centrée à 50 % et
+   43,8 % ; elle reste droite sous le texte penché (la lumière vient d’en haut). Sans elle, le carton dessiné est dessous. */
 .pied__sb .sb__carton{ overflow: visible; box-shadow: none; }
 .pied__sb .sb__carton::after{ content: none; }
 .sb__photo{ position: absolute; left: 50%; top: 50%; width: 119.9%; height: auto; max-width: none; transform: translate(-50%, -43.8%) rotate(6deg); transform-origin: 50% 43.8%; }
 .pied__sb .sb__dessin{ position: relative; mix-blend-mode: multiply; }
 .pied__sb .sb__dessin > :is(path, circle:first-of-type){ opacity: 0; }
-.pied .pied__slogan{ position: relative; z-index: 1; margin: 0; color: #14151F; font-size: calc(var(--sb) * 0.125); font-weight: 800; line-height: 1.12; letter-spacing: -0.02em; text-align: center; }
+/* La phrase, aux mesures du carton (sous-bock.mjs, IMPRESSION). Sans svg : une page que le robot n’a pas encore refaite. */
+.pied .pied__slogan{ position: relative; z-index: 1; margin: 0; color: #14151F; font-size: calc(var(--sb) * 0.125); font-weight: 800; line-height: 1.12; letter-spacing: -0.022em; text-align: center; }
+.pied .pied__slogan:has(svg){ width: var(--sb); height: var(--sb); padding-top: calc(var(--sb) * 0.199); font-size: calc(var(--sb) * 0.1925); font-stretch: 88%; font-variation-settings: "opsz" 96; line-height: 0.9091; }
 .pied__slogan span{ display: block; white-space: nowrap; }
+.pied__slogan svg{ position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: currentColor; font-size: 23.5px; letter-spacing: 0.01em; }
 .pied .pied__etat{ margin: 0; }
 .pied__contact :is(ul, p:last-child){ display: flex; flex-wrap: wrap; column-gap: 22px; }
 .pied__contact li:last-child > a:not(.pied__action){ color: var(--texte); font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.25em; }

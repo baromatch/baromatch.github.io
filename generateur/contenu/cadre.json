@@ -41,7 +41,8 @@
   },
   "en": {
     "accueil": "Baromatch, home",
-    "slogan": "Your match. Your bar. Tonight.",
+    "slogan": "Football at the pub tonight. Your place saved.",
+    "sousBock": ["Football", "at the pub", "tonight.", "Your place saved."],
     "menu": {
       "nom": "Main navigation",
       "matchs": "Matches",

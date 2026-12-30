@@ -39,13 +39,15 @@ const unSiteDans = (dossier) => async (maintenant, publies, brut = scenario()) =
   writeFileSync(fichier, JSON.stringify(brut));
   await construire({ source: `scenario:${fichier}`, sortie: dossier, maintenant: Date.parse(maintenant), racine, contenu: contenu(publies), rendu: null });
   const plan = readFileSync(path.join(dossier, 'sitemap.xml'), 'utf8');
-  return (chemin) => {
-    const robots = readFileSync(path.join(dossier, chemin, 'index.html'), 'utf8').match(/<meta name="robots" content="([^"]*)">/)[1];
+  const lire = (chemin) => readFileSync(path.join(dossier, chemin, 'index.html'), 'utf8');
+  const estOuverte = (chemin) => {
+    const robots = lire(chemin).match(/<meta name="robots" content="([^"]*)">/)[1];
     const [dansLePlan, ouverte] = [plan.includes(`<loc>https://baromatch.fr${chemin}</loc>`), !robots.includes('noindex')];
     // Le plan du site et la page disent toujours la même chose.
     expect(dansLePlan, `${chemin} : ${robots}`).toBe(ouverte);
     return ouverte;
   };
+  return Object.assign(estOuverte, { lire });
 };
 
 test.describe('un seul bar, passage après passage', () => {
@@ -82,6 +84,27 @@ test.describe('un seul bar, passage après passage', () => {
     // Il le remet, sans dire qui il reçoit : la page du match se rouvre, pas celle du club.
     const remis = await passer('2026-10-23T16:00:00Z', [COMPTOIR], scenario({ coin: null }));
     expect(toutes(remis, [barca, havre, SON_CLUB])).toEqual({ [barca]: true, [havre]: true, [SON_CLUB]: false });
+  });
+
+  // La liste de l’appli ne garde que les soirées à venir : quand le seul bar retire la seule qu’il a, elle revient vide.
+  const seulement = (soirees) => { const brut = scenario(); return { ...brut, matchNights: brut.matchNights.filter((n) => soirees.includes(n.id)) }; };
+
+  test('il retire sa seule soirée : la liste des soirées revient vide, le passage se fait, ses pages se referment et ne le nomment plus', async () => {
+    const passer = unSite();
+    const [, havre] = SES_MATCHS;
+    const avec = await passer('2026-10-23T08:00:00Z', [COMPTOIR], seulement(['n-comptoir-havre']));
+    expect(toutes(avec, [havre, SON_CLUB])).toEqual(a(true, [havre, SON_CLUB]));
+    for (const chemin of [havre, SON_CLUB]) expect(avec.lire(chemin), chemin).toContain('Le Comptoir du Canal');
+    const sans = await passer('2026-10-23T12:00:00Z', [COMPTOIR], seulement([]));
+    expect(toutes(sans, [havre, SON_CLUB])).toEqual(a(false, [havre, SON_CLUB]));
+    for (const chemin of [havre, SON_CLUB]) expect(sans.lire(chemin), chemin).not.toContain('Comptoir du Canal');
+  });
+
+  test('deux bars annoncent le même match, et la liste des soirées revient vide : c’est une panne, rien n’est écrit', async () => {
+    const passer = unSite();
+    const deux = [COMPTOIR, 'b-zinc'];
+    await passer('2026-10-23T08:00:00Z', deux, seulement(['n-comptoir-barca', 'n-zinc-barca']));
+    await expect(passer('2026-10-23T12:00:00Z', deux, seulement([]))).rejects.toThrow(/la liste des soirées est vide.*rien n’est écrit|rien n’est écrit.*la liste des soirées est vide/s);
   });
 });
 

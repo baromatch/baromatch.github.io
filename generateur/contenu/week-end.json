@@ -15,6 +15,7 @@
     "description": "Le programme du week-end à l’heure de Paris, en texte prêt à coller sur le site de ton club ou de ton asso, ou sur ton blog. Gratuit, sans compte.",
     "titre": "Les matchs du week-end, sur ton site",
     "mot": "Le texte est à toi : une fois collé, il ne bouge plus. Le lien, lui, reste à jour. Gratuit, sans compte.",
+    "motSansTexte": "Un lien vers les matchs de la semaine, toujours à jour. Gratuit, sans compte.",
     "copierLeTexte": "Copier le texte",
     "titreTexte": "Le texte à copier",
     "sansMatch": "Pas assez de matchs annoncés ce week-end pour en faire un texte. Prends le lien : il reste à jour.",
@@ -26,6 +27,7 @@
       "La fois d’après, reviens : dès le lundi, le week-end suivant est ici."
     ],
     "titreLien": "Ou juste un lien",
+    "titreLienSeul": "Un lien vers la semaine",
     "lienIntro": "Rien à surveiller : tous les matchs de la semaine, à l’heure de Paris, sur une page refaite plusieurs fois par jour. Écris autour les mots que tu veux.",
     "copierLeLien": "Copier le lien",
     "titreQui": "Qui prépare ça",

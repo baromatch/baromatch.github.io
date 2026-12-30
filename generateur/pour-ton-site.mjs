@@ -43,7 +43,7 @@ export const fabriquerLaPagePourTonSite = ({ donnees, contenu, cadre, avecPresse
   const corps = `<section class="regarder-section affiche-zone" aria-labelledby="titre-texte">
 <header class="regarder-tete atelier__tete">
   <h1 class="regarder-titre">${dUnBloc(e(T.titre))}</h1>
-  <p class="atelier__mot">${e(T.mot)}</p>
+  <p class="atelier__mot">${e(weekEnd ? T.mot : T.motSansTexte)}</p>
   <div class="atelier__gestes">${weekEnd ? copier('a-copier', T.copierLeTexte, 'scene__bouton') : ''}${copier('adresse', T.copierLeLien, weekEnd ? 'partage__bouton' : 'scene__bouton')}</div>
 </header>
   <h2 id="titre-texte" class="visuellement-cache">${e(T.titreTexte)}</h2>
@@ -60,7 +60,7 @@ ${feuille({
         corps: `<ol class="regarder-etapes">\n${T.etapes.map((etape) => `<li><span>${e(etape)}</span></li>`).join('\n')}\n</ol>`,
       })),
       [chapitre({
-        id: 'titre-lien', titre: T.titreLien, intro: T.lienIntro,
+        id: 'titre-lien', ...(weekEnd ? { titre: T.titreLien } : { titre: T.titreLienSeul, classe: 'chap--ouvre' }), intro: T.lienIntro,
         corps: `<p class="a-copier a-copier--adresse" id="adresse">${adresseDe('/matchs/')}</p>\n${copier('adresse', T.copierLeLien, 'bouton-encre')}`,
       }),
       chapitre({

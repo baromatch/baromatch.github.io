@@ -141,7 +141,11 @@ test.describe('la page, telle que le générateur l’écrit', () => {
       expect(p.contenu).not.toContain('id="a-copier"');
       expect(p.contenu).not.toContain('data-copie="a-copier"');
       expect(simple(texteVisible(p.contenu))).toContain('Pas assez de matchs annoncés ce week-end pour en faire un texte. Prends le lien : il reste à jour.');
-      expect(simple(texteVisible(p.contenu))).not.toMatch(/Comment faire|On en a choisi/);
+      // Le reste de la page ne parle pas d’un texte qui n’y est pas, et le lien est la première chose à prendre, pas un « ou ».
+      const visible = simple(texteVisible(p.contenu.replace(/<h2 [^>]*visuellement-cache[\s\S]*?<\/h2>/, '')));
+      expect(visible).toContain('Pas assez de matchs');
+      expect(visible).not.toMatch(/Comment faire|On en a choisi|Le texte|Ou juste/);
+      expect(p.contenu.match(/<section class="([^"]*)" aria-labelledby="titre-lien"/)[1]).toContain('chap--ouvre');
       expect(p.contenu).toContain('class="scene__bouton" data-copie="adresse"');
       expect(controlerLaPage(p)).toEqual([]);
     }

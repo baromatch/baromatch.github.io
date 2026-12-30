@@ -256,8 +256,8 @@
   "/en/champions-league/": {
    "type": "guide-en",
    "cle": "champions-league",
-   "empreinte": "OiJpT5dONvE_gFjkooQTTQ",
-   "change": "2026-12-28",
+   "empreinte": "mvB_85QFWQLvlKRbEwYk9w",
+   "change": "2026-12-30",
    "indexable": true,
    "bars": []
   },
@@ -1056,7 +1056,7 @@
   "/en/premier-league/": {
    "type": "guide-en",
    "cle": "premier-league",
-   "empreinte": "y-5D5chtEQ0k7rDr2GQduA",
+   "empreinte": "wqN64PJASwCzOkB_hbuS8Q",
    "change": "2026-12-30",
    "indexable": true,
    "bars": []

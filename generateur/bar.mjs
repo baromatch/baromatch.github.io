@@ -6,7 +6,7 @@
 // dit. Un bar parti : une devanture éteinte, sans son nom. Ce fichier écrit le corps ; pages.mjs dit quand et avec quelles données.
 import { classesDeLaLigne, couperEnDeux, largeurDAffiche } from './ajuster.mjs';
 import { APPLI_FERMEE, MAGASINS, texteSelonLEtat, TEXTES_DE_L_APPLI } from './appli.mjs';
-import { appel, atouts, laMarche, lesLignes, leursSupporters, offre, REPERE_DU_PARTAGE, taPlace } from './gabarits.mjs';
+import { appel, atouts, lesLignes, leursSupporters, offre, REPERE_DU_PARTAGE, taPlace } from './gabarits.mjs';
 import { heureDeParis, jourEnLettres } from './heure.mjs';
 import { paireDInsignes } from './insigne.mjs';
 import { ancreDeLaSoiree, cheminDeLaVille, cheminDuMatch, debutDe } from './jsonld.mjs';
@@ -23,14 +23,15 @@ const remplir = (texte, valeurs) => texte.replace(/\{(\w+)\}/g, (_, cle) => vale
 // Le nom en titre d’affiche : une ligne, ou deux quand le nom est long. Sa plus grande taille est dans bar.css.
 const titre = (nom) => titreEnLignes(largeurDAffiche(nom) > 6.4 ? couperEnDeux(nom) : [nom], { classe: 'bar__nom' });
 
-// Sous le bouton : comment se garde une place (taPlace), tant que l’appli est fermée ; ouverte, la ligne de l’accueil (appli.json), selon marque.json.
+// Sous le bouton : comment se garde une place (taPlace), tant que l’appli est fermée ; ouverte, ou hors de Paris, la ligne de l’accueil (appli.json), selon marque.json.
 const ETAT_DE_L_APPLI = TEXTES_DE_L_APPLI.phrases.find((p) => p.nom === 'l’accueil : l’état, sous l’action');
 // Les liens des magasins tels que la page les emploie (appel, gabarits.mjs) : sans les revérifier, pour qu’une adresse
 // inattendue n’arrête pas la fabrication des pages (la commande du cadre, elle, la refuse).
 const magasinsDe = (marque) => MAGASINS.filter((m) => marque.appli?.[m.cle]);
-const etatDeLAppli = (marque, textes) => {
-  if (!marque.appli?.ouverte) return taPlace(textes);
-  const ouverts = magasinsDe(marque);
+const etatDeLAppli = (bar, marque, textes) => {
+  const place = !marque.appli?.ouverte && taPlace(textes, [bar]);
+  if (place) return place;
+  const ouverts = marque.appli?.ouverte ? magasinsDe(marque) : [];
   const etat = ouverts.length
     ? { ouverte: true, cas: ouverts.length === 2 ? 'les deux' : ouverts[0].cle, liens: Object.fromEntries(ouverts.map((m) => [m.cle, marque.appli[m.cle]])) }
     : APPLI_FERMEE;
@@ -65,7 +66,7 @@ const leChemin = (bar, textes) => {
   const { metro } = bar;
   const t = textes.bar;
   const station = metro && `<b class="bar__ou"><span class="visuellement-cache">${e(t.metro)} </span>${enGrand(metro.station)}</b>
-${lesLignes(metro, t)}<span>${e(laMarche(metro, t))}</span>`;
+${lesLignes(metro, t)}<span>${e(t.duMetro.replace('{minutes}', metro.minutes))}</span>`;
   const dessin = pierre(bar);
   return `<div class="bar__chemin page${dessin ? '' : ' bar__chemin--nu'}">
 ${dessin}<div class="bar__mots">${station || `<b class="bar__ou">${enGrand(bar.quartier)}</b>`}
@@ -89,13 +90,14 @@ const laScene = (bar, soirees, { textes, marque, aUnePage, enBas }) => {
   const recus = new Set(enTete.map((s) => s.supporters?.court));
   const toujours = recus.size === 1 && enTete[0].supporters ? `<span>${e(leursSupporters(enTete[0].supporters, textes))}.</span>` : '';
   const prevues = enTete.filter((s) => !s.match.statut).length;
-  const confirme = prevues === enTete.length ? e(prevues > 1 ? textes.bar.confirmes : textes.bar.confirme) : '';
+  // « diffuse », jamais « a confirmé » : un bar peut suivre un club, et ses soirées se publient alors toutes seules.
+  const diffuse = prevues === enTete.length ? e(prevues > 1 ? textes.bar.diffusent : textes.bar.diffuse) : '';
   const suite = soirees.length > EN_TETE ? `<a href="#titre-soirees">${e(textes.bar.laSuite)}</a>` : '';
   const programme = enTete.length
     ? `<div class="prog">
 <ul>
 ${enTete.map((s) => laLigne(s, { textes, aUnePage, ancre: !enBas, avecQui: !toujours })).join('\n')}
-</ul>${toujours || confirme || suite ? `\n<p class="prog__dit">${[toujours, confirme, suite].filter(Boolean).join(' ')}</p>` : ''}
+</ul>${toujours || diffuse || suite ? `\n<p class="prog__dit">${[toujours, diffuse, suite].filter(Boolean).join(' ')}</p>` : ''}
 </div>`
     : `<p class="scene__quand">${e(textes.bar.sansSoiree)}</p>`;
   return scene({
@@ -107,7 +109,7 @@ ${leChemin(bar, textes)}
 <div class="scene__mots page">
 ${programme}
 ${bouton(marque, textes, { avecSoiree: Boolean(soirees.some((s) => !s.match.statut)) })}
-<p class="scene__etat">${etatDeLAppli(marque, textes)}</p>
+<p class="scene__etat">${etatDeLAppli(bar, marque, textes)}</p>
 </div>`,
   });
 };
@@ -115,7 +117,7 @@ ${bouton(marque, textes, { avecSoiree: Boolean(soirees.some((s) => !s.match.stat
 // ---------- La feuille ----------
 
 // Une soirée : le jour, puis l’heure en grand, le match, sa compétition, ses places (l’appli ouverte), son offre.
-const laSoiree = (s, { textes, aUnePage, placesDe }) => {
+const laSoiree = (s, { textes, aUnePage, placesDe, avecQui }) => {
   const { match } = s;
   const heure = match.heureConfirmee ? heureDeParis(match.debut) : textes.match.aConfirmer;
   const places = placesDe(s);
@@ -125,6 +127,7 @@ const laSoiree = (s, { textes, aUnePage, placesDe }) => {
     `<p class="soiree__quand"><time datetime="${debutDe(match)}"><span class="soiree__jour">${e(capitale(jourEnLettres(match.debut)))}</span> <span class="soiree__heure${match.heureConfirmee ? '' : ' soiree__heure--mots'}">${e(heure)}</span></time></p>`,
     `<h3 class="regarder-carte__nom">${paireDInsignes(match.domicile, match.exterieur, { fond: 'light' })}${lien(match, aUnePage, nomDuMatch(match))}</h3>`,
     `<p class="regarder-carte__lieu">${e(match.competition)}${statut}</p>`,
+    avecQui && s.supporters && `<p class="regarder-carte__qui">${e(leursSupporters(s.supporters, textes))}</p>`,
     places && `<p class="regarder-carte__places"${places.jusqua ? ` data-jusqua="${e(places.jusqua)}" data-sinon="${e(places.sinon)}"` : ''}>${e(places.phrase)}</p>`,
     offre(s.offre, textes),
     '</li>',
@@ -151,7 +154,7 @@ export const corpsDuBar = (bar, {
   const enBas = soirees.some((s) => s.offre || placesDe(s));
   const aDire = enBas ? soirees : soirees.slice(EN_TETE);
   const lesSoirees = aDire.length
-    ? `<ul class="regarder-cartes soirees">\n${aDire.map((s) => laSoiree(s, { textes, aUnePage, placesDe })).join('\n')}\n</ul>${ouverte ? `\n<p class="regarder-note">${e(textes.places)}</p>` : ''}`
+    ? `<ul class="regarder-cartes soirees">\n${aDire.map((s) => laSoiree(s, { textes, aUnePage, placesDe, avecQui: soirees.indexOf(s) >= EN_TETE })).join('\n')}\n</ul>${ouverte ? `\n<p class="regarder-note">${e(textes.places)}</p>` : ''}`
     : '';
   // L’appli ouverte : les deux magasins, là où le bouton du haut mène.
   const garder = ouverte ? `\n<div id="garder">\n${appel(marque, textes, { sansBar: !soirees.length })}\n</div>` : '';

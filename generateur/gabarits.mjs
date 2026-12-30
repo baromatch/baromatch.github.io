@@ -101,6 +101,8 @@ const avecLePartage = (page, { partage, titre, chemin, textesDuPartage }) => {
 export const FEUILLE_DE_LA_TETE = '/regarder-tete.css';
 // La pièce d’un arrondissement (ville-en-carton.mjs), quand la page d’un bar la montre.
 const FEUILLE_DE_LA_PIERRE = '/arrondissement.css';
+// Le métro d’un bar (leMetro, plus bas), sur les pages qui en montrent un.
+const FEUILLE_DU_METRO = '/metro.css';
 // piece : le nom de la page mise en scène (« match », « club »… : <body class="carton p-match">) ; elle charge carton.css et
 // programme.css (les mêmes éléments, sur le papier) à la place de regarder.css : aucune règle n’est écrite deux fois. Son
 // contenu tient toute la largeur (la scène et la feuille portent leurs marges). Une page qui porte une affiche de match
@@ -120,7 +122,7 @@ export const page = ({ cadre, marque, avecPresse, titre, description, chemin, in
   const carton = piece ? `carton p-${piece}` : '';
   const scripts = [...(ceuxDeLaPage ?? []), ...(corps.includes(LIGNE_DU_DECOMPTE_ECRITE) ? [SCRIPT_DU_DECOMPTE] : [])];
   const affiches = / class="belle[" ]/.test(corps);
-  const feuilles = [...(carton ? FEUILLES_DU_CARTON : [FEUILLE_SANS_SCENE]), ...(affiches ? [FEUILLE_DES_ENCRES] : []), ...(/ class="regarder-quoi[" ]/.test(corps) ? [FEUILLE_DE_LA_TETE] : []), ...(piece === 'bar' && corps.includes('class="tenue ') ? [FEUILLE_DE_LA_PIERRE] : []), ...(propres ?? [])];
+  const feuilles = [...(carton ? FEUILLES_DU_CARTON : [FEUILLE_SANS_SCENE]), ...(affiches ? [FEUILLE_DES_ENCRES] : []), ...(/ class="regarder-quoi[" ]/.test(corps) ? [FEUILLE_DE_LA_TETE] : []), ...(/ class="(?:metros|au-metro)"/.test(corps) ? [FEUILLE_DU_METRO] : []), ...(piece === 'bar' && corps.includes('class="tenue ') ? [FEUILLE_DE_LA_PIERRE] : []), ...(propres ?? [])];
   const avecSonPartage = allegerLesTraces(avecLePartage(`${affiches ? `${plancheDesTrames(corps)}\n` : ''}${corps}`, { partage, titre, chemin, textesDuPartage }));
   const contenu = feuilles.includes('/affiche.css') ? avecSonPartage : partagerLesDessins(avecSonPartage);
   const action = pageDuGenerateurAvecLAction(chemin, marque);
@@ -278,15 +280,16 @@ export const SCRIPT_DES_PLACES = '<script src="/places.js" defer></script>';
 export const SCRIPT_DU_DECOMPTE = '<script src="/decompte.js" defer></script>';
 export const LIGNE_DU_DECOMPTE_ECRITE = 'data-decompte="';
 
-// Où est un bar, la même main sur chaque page (programme.css) : la station de métro qu’il a confirmée, ses lignes dans leur couleur, la
+// Où est un bar, la même main sur chaque page (metro.css) : la station de métro qu’il a confirmée, ses lignes dans leur couleur, la
 // marche. Rien sans station. La licence de ces données demande leur source : data-source la porte jusqu’à la page, qui l’écrit une fois
 // (page, plus bas ; la page du bar l’écrit elle-même). Une ligne que le site ne sait pas colorer s’écrit sans couleur.
 const LIGNES = new Set(['1', '2', '3', '3bis', '4', '5', '6', '7', '7bis', '8', '9', '10', '11', '12', '13', '14']);
 const ligneDeMetro = (l) => `<li${LIGNES.has(l) ? ` class="metro metro--${l}"` : ' class="metro"'}>${/^\d+bis$/.test(l) ? `${l.slice(0, -3)}<small>bis</small>` : e(l)}</li>`;
 export const lesLignes = ({ lignes }, t) => (lignes.length ? `<ul class="metros" aria-label="${e(lignes.length > 1 ? t.lignes : t.ligne)}">${lignes.map(ligneDeMetro).join('')}</ul>` : '');
-// Là où un bar est nommé, l’appli encore fermée : où se gardera la place, et ce que fait le bouton. Rien de plus n’est promis.
-export const taPlace = ({ bar: t }) => `<span>${e(t.taPlace)}</span> <span>${e(t.onTEcrit)}</span>`;
-export const laMarche = ({ minutes }, t) => t.marche.replace('{minutes}', minutes);
+// Là où des bars sont nommés, l’appli encore fermée : où se gardera la place, et ce que fait le bouton. Rien de plus n’est promis, et rien
+// hors de Paris : l’appli y commence, aucune autre ville n’a de date.
+export const taPlace = ({ bar: t }, bars) => bars.every((b) => b.ville.cle === 'paris') && `<span>${e(t.taPlace)}</span> <span>${e(t.onTEcrit)}</span>`;
+const laMarche = ({ minutes }, t) => t.marche.replace('{minutes}', minutes);
 export const leMetro = ({ metro }, { bar: t }) => (metro ? `<div class="au-metro" data-source="${e(metro.source)}"><span class="visuellement-cache">${e(t.metro)} </span>${lesLignes(metro, t)}<span>${e(`${metro.station}, ${laMarche(metro, t)}`)}</span></div>` : '');
 const SOURCE_DU_METRO = / data-source="([^"]*)"/g;
 const sourceDuMetro = (corps) => [...new Set([...corps.matchAll(SOURCE_DU_METRO)].map(([, source]) => source).filter(Boolean))].map((source) => `\n<p class="regarder-note regarder-note--insignes">${source}</p>`).join('');

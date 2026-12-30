@@ -338,8 +338,8 @@
   "bar": {
     "titreSoirees": "Ses prochaines soirées",
     "titreSuite": "Et ensuite",
-    "confirme": "Le bar a confirmé ce match.",
-    "confirmes": "Le bar a confirmé ces matchs.",
+    "diffuse": "Le bar diffuse ce match.",
+    "diffusent": "Le bar diffuse ces matchs.",
     "laSuite": "La suite",
     "avecSupporters": "Avec les supporters {de}",
     "tous": "Les {bars} qui l’annoncent",
@@ -350,6 +350,7 @@
     "ligne": "Ligne de métro",
     "lignes": "Lignes de métro",
     "marche": "{minutes}\u00a0min à\u00a0pied",
+    "duMetro": "{minutes}\u00a0min du\u00a0métro",
     "yAller": "Métro {station}, {minutes}\u00a0min à\u00a0pied.",
     "yAllerLigne": "Métro {station} (ligne {lignes}), {minutes}\u00a0min à\u00a0pied.",
     "yAllerLignes": "Métro {station} (lignes {lignes}), {minutes}\u00a0min à\u00a0pied.",

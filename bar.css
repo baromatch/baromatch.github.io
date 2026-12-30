@@ -26,6 +26,7 @@
 /* Le programme : un papier posé sur la table */
 .p-bar .scene__mots { gap: 10px; padding-top: 0; }
 .prog { container-type: inline-size; box-sizing: border-box; width: 100%; padding: 2px 14px 0; background: var(--papier); color: var(--nuit); }
+.scene .prog :focus-visible { outline-color: var(--nuit); }
 .prog ul { margin: 0; padding: 0; list-style: none; }
 .prog li { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1px 10px; padding: 7px 0; border-bottom: 1.5px solid var(--nuit); }
 .prog li:last-child:nth-last-child(1) { border-bottom: 0; }

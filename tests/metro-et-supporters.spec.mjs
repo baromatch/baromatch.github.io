@@ -32,6 +32,20 @@ test('des lignes absentes n’effacent pas la station', async () => {
   expect((await lire({ transit: { ...BASTILLE, lines: undefined } })).bar.metro).toMatchObject({ station: 'Bastille', lignes: [], minutes: 4 });
 });
 
+test('un match reçu deux fois, les deux clubs dans l’autre sens : le coin reste celui du match que le bar a choisi', async () => {
+  const brut = structuredClone(await lireLaSource(`scenario:${SCENARIO}`));
+  const nuit = brut.matchNights.find((n) => n.id === 'n-zinc-barca');
+  const vrai = brut.matches.find((m) => m.id === nuit.match.id);
+  // L’identifiant du double vient après : c’est le vrai qui garde sa place, et ses clubs dans son sens.
+  brut.matches.push({ ...vrai, id: `${vrai.id}-z`, homeTeam: vrai.awayTeam, awayTeam: vrai.homeTeam, homeClub: vrai.awayClub, awayClub: vrai.homeClub });
+  Object.assign(nuit, { match: { id: `${vrai.id}-z` }, supportersCorner: 'HOME' });
+  const { soirees } = preparer(brut, { maintenant: MAINTENANT_DU_SCENARIO, ...contenuDuScenario() });
+  const soiree = soirees.find((s) => s.id === 'n-zinc-barca');
+  expect(soiree.match.ids).toContain(`${vrai.id}-z`);
+  expect(soiree.match.domicile.nom).toBe('Paris Saint-Germain');
+  expect(soiree.supporters).toBe(soiree.match.exterieur);
+});
+
 test('le coin des supporters est le club du camp que le bar a choisi, et rien sinon', async () => {
   const domicile = await lire({ coin: 'HOME' });
   expect(domicile.supporters).toBe(domicile.match.domicile);

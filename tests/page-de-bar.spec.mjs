@@ -65,7 +65,7 @@ test('le premier écran : son nom, sa pièce de carton, sa rue, ses prochains ma
   const scene = sceneDe(p.contenu);
   const dit = lire(scene);
   // Le chemin avant le programme ; sans station confirmée, le quartier et la rue, et pas un mot du métro.
-  expect(dit).toMatch(/^Le Zinc des Amis Paris 11e 12 Rue Oberkampf Samedi 24 octobre Ligue des champions 21:00 PSG – Barça Dimanche 25 octobre Ligue 1 20:45 PSG – OL Le bar a confirmé ces matchs\. Me prévenir /);
+  expect(dit).toMatch(/^Le Zinc des Amis Paris 11e 12 Rue Oberkampf Samedi 24 octobre Ligue des champions 21:00 PSG – Barça Dimanche 25 octobre Ligue 1 20:45 PSG – OL Le bar diffuse ces matchs\. Me prévenir /);
   expect(dit).not.toMatch(/métro|supporters|à pied/i);
   for (const nom of ['PSG – Barça', 'PSG – OL']) expect(fois(dit, nom), nom).toBe(1);
   expect(scene).toContain('<time datetime="2026-10-24T21:00:00+02:00">');
@@ -83,7 +83,7 @@ test('le premier écran : son nom, sa pièce de carton, sa rue, ses prochains ma
 test('le métro : la station que le bar a confirmée, ses lignes, la marche ; et, sur la feuille, la source que la licence demande', async () => {
   const p = pageDe(await construit({ brut: avecLeMetro() }), ZINC);
   const scene = sceneDe(p.contenu);
-  expect(lire(scene)).toContain('Le Zinc des Amis Métro Bastille 1 5 8 4 min à pied 12 Rue Oberkampf Samedi');
+  expect(lire(scene)).toContain('Le Zinc des Amis Métro Bastille 1 5 8 4 min du métro 12 Rue Oberkampf Samedi');
   expect(scene).toContain('<ul class="metros" aria-label="Lignes de métro"><li class="metro metro--1">1</li><li class="metro metro--5">5</li><li class="metro metro--8">8</li></ul>');
   const feuille = lire(p.contenu.split('id="titre-adresse"')[1]);
   expect(feuille).toContain('Métro Bastille (lignes 1, 5 et 8), 4 min à pied. Stations de métro : Île-de-France Mobilités, Licence Ouverte v2.0.');
@@ -101,7 +101,7 @@ test('le métro : la station que le bar a confirmée, ses lignes, la marche ; et
 });
 
 test('chaque ligne de métro a sa couleur, et son numéro s’y lit', () => {
-  const css = readFileSync(path.join(racine, 'programme.css'), 'utf8');
+  const css = readFileSync(path.join(racine, 'metro.css'), 'utf8');
   const lum = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
   const blanches = css.match(/:is\(([^)]+)\) \{ color: #FFFFFF; \}/)[1];
   for (const l of ['1', '2', '3', '3bis', '4', '5', '6', '7', '7bis', '8', '9', '10', '11', '12', '13', '14']) {
@@ -127,6 +127,8 @@ test('les vingt arrondissements ont leur pièce ; ailleurs qu’à Paris, son no
   expect(sceneDe(lyon.contenu)).toContain('<div class="bar__chemin page bar__chemin--nu">\n<div class="bar__mots">');
   expect(lyon.contenu).not.toMatch(/arrondissement\.css|class="tenue/);
   expect(lire(sceneDe(lyon.contenu))).toMatch(/^Au Bon Coin Lyon 2e 40 Rue de la Charité Pas de soirée annoncée pour l’instant\. Me prévenir /);
+  // L’appli commence à Paris : ailleurs, « bientôt » serait faux.
+  expect(lire(sceneDe(lyon.contenu))).toMatch(/Me prévenir On t’écrit quand l’appli ouvre dans ta ville\. Gratuite, en test sur iPhone et Android\.$/);
 });
 
 test('trois matchs au premier écran, les suivants sur la feuille ; chaque soirée a son ancre, une seule fois', async () => {
@@ -149,20 +151,28 @@ test('trois matchs au premier écran, les suivants sur la feuille ; chaque soir�
   expect(offre).not.toMatch(/regarder-carte__places|places\.js/);
 });
 
-test('un match reporté ou annulé le dit à la place de l’heure ; le bar n’a confirmé que des matchs qui se jouent', async () => {
+test('la quatrième soirée dit ses supporters sur la feuille ; les trois premières les ont déjà dits en haut', async () => {
+  const brut = avecDesSoirees(4);
+  for (const n of brut.matchNights) if (n.bar.id === 'b-zinc') n.supportersCorner = 'HOME';
+  const { contenu: html } = pageDe(await construit({ brut }), ZINC);
+  expect(fois(html, 'class="regarder-carte__qui">')).toBe(1);
+  expect(html.split('id="titre-soirees"')[1]).toMatch(/<p class="regarder-carte__qui">Avec les supporters [^<]+<\/p>/);
+});
+
+test('un match reporté ou annulé le dit à la place de l’heure ; « Le bar diffuse ces matchs » seulement s’ils se jouent tous', async () => {
   const brut = lireLeScenario();
   for (const m of brut.matches.filter((x) => x.id.startsWith('m-psg-barca'))) m.status = 'POSTPONED';
   const dit = lire(sceneDe(pageDe(await construit({ brut }), ZINC).contenu));
   expect(dit).toContain('Samedi 24 octobre Ligue des champions Reporté PSG – Barça Dimanche 25 octobre Ligue 1 20:45 PSG – OL');
-  expect(dit).not.toMatch(/21:00|confirmé/);
-  expect(lire(sceneDe(pageDe(await construit({ brut: avecDesSoirees(1) }), ZINC).contenu))).toContain('Le bar a confirmé ce match.');
+  expect(dit).not.toMatch(/21:00|diffuse ce/);
+  expect(lire(sceneDe(pageDe(await construit({ brut: avecDesSoirees(1) }), ZINC).contenu))).toContain('Le bar diffuse ce match.');
 });
 
 test('les supporters qu’il reçoit, seulement s’il l’a dit : une fois si ce sont toujours les mêmes, sinon sous leur match', async () => {
   const brut = lireLeScenario();
   for (const n of brut.matchNights) if (n.bar.id === 'b-zinc') n.supportersCorner = 'HOME';
   const memes = lire(sceneDe(pageDe(await construit({ brut }), ZINC).contenu));
-  expect(memes).toContain('PSG – OL Avec les supporters du PSG. Le bar a confirmé ces matchs.');
+  expect(memes).toContain('PSG – OL Avec les supporters du PSG. Le bar diffuse ces matchs.');
   expect(fois(memes, 'supporters')).toBe(1);
   brut.matchNights.find((n) => n.id === 'n-zinc-barca').supportersCorner = 'AWAY';
   const autres = lire(sceneDe(pageDe(await construit({ brut }), ZINC).contenu));

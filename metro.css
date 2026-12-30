@@ -1,0 +1,12 @@
+/* Le métro d’un bar (gabarits.mjs, leMetro) : les lignes, puis la station et la marche. Seulement sur les pages qui en montrent un. */
+.au-metro { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0 0 4px; font-size: 1rem; font-weight: 700; line-height: 1.3; }
+.au-metro .metro { min-width: 1.5rem; height: 1.5rem; font-size: 0.875rem; }
+.metros { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.metro { display: flex; align-items: center; justify-content: center; min-width: 1.75rem; height: 1.75rem; border-radius: 1rem; background: var(--blanc-nuit); color: var(--nuit); font-size: 1rem; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
+.metro small { font-size: 0.625rem; }
+/* Les couleurs des lignes : celles d’Île-de-France Mobilités (référentiel des lignes, lu le 30 décembre 2026). */
+.metro--1 { background: #FFBE00; } .metro--2 { background: #0055C8; } .metro--3 { background: #6E6E00; } .metro--3bis, .metro--13 { background: #82C8E6; }
+.metro--4 { background: #A0006E; } .metro--5 { background: #FF5A00; } .metro--6, .metro--7bis { background: #82DC73; } .metro--7 { background: #FF82B4; }
+.metro--8 { background: #D282BE; } .metro--9 { background: #D2D200; } .metro--10 { background: #DC9600; } .metro--11 { background: #6E491E; }
+.metro--12 { background: #00643C; } .metro--14 { background: #640082; } :is(.metro--2, .metro--3, .metro--4, .metro--11, .metro--12, .metro--14) { color: #FFFFFF; }
+@media (forced-colors: active) { .metro { border: 1.5px solid; } }

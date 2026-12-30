@@ -41,7 +41,9 @@ test('la page d’un match : au premier écran, les bars qui l’annoncent, par 
   const dit = lire(sceneDe(p.contenu));
   expect(dit).toContain('Coup d’envoi dimanche 25 octobre à 20:45 Où le regarder La Cave des Gones Lyon 2e, ');
   expect(dit).toContain('Le Zinc des Amis Métro 1 5 8 Bastille, 4 min à pied Avec les supporters du PSG Me prévenir');
-  expect(dit).toMatch(/Bientôt, tu garderas ta place dans l’appli\. On t’écrit quand elle ouvre\. C’est gratuit\.$/);
+  // Un bar de Lyon parmi eux : l’appli n’y a pas de date. À Paris seulement : où se gardera la place.
+  expect(dit).toMatch(/On t’écrit quand l’appli ouvre dans ta ville\. Gratuite, en test sur iPhone et Android\.$/);
+  expect(lire(sceneDe(pageDe(await construit(scenario()), '/matchs/psg-barca-2026-10-24/').contenu))).toMatch(/Bientôt, tu garderas ta place dans l’appli\. On t’écrit quand elle ouvre\. C’est gratuit\.$/);
   expect(sceneDe(p.contenu)).toContain('<a href="/bar/le-zinc-des-amis-paris-11/">Le Zinc des Amis</a>');
   expect(dit).not.toMatch(/te trouve un bar|l’annoncent, à/);
   expect(p.contenu.match(/<a class="scene__bouton"/g)).toHaveLength(1);
@@ -73,6 +75,7 @@ test('l’entrée d’un bar, sur les pages du match, de la ville et de l’arro
     expect(carte.includes('Avec les supporters de l’OL'), chemin).toBe(chemin === MATCH);
     expect(lire(html).split(SOURCE).length - 1, chemin).toBe(1);
     expect(html, chemin).not.toContain('data-source');
+    expect(html, chemin).toContain('<link rel="stylesheet" href="/metro.css">');
   }
   // La page du bar garde la sienne, sous son adresse.
   expect(lire(pageDe(site, '/bar/le-zinc-des-amis-paris-11/').contenu).split(SOURCE)).toHaveLength(2);
@@ -82,16 +85,26 @@ test('sans station confirmée, sans supporters : rien n’en est dit, nulle part
   const site = await construit(scenario({ transit: null }));
   for (const chemin of [MATCH, '/regarder-le-match/paris/', '/regarder-le-match/paris/11e/']) {
     expect(lire(pageDe(site, chemin).contenu.replace(/<head>[\s\S]*?<\/head>/, '')), chemin).not.toMatch(/à pied|Île-de-France Mobilités|avec les supporters/i);
+    expect(pageDe(site, chemin).contenu, chemin).not.toContain('metro.css');
   }
   expect(lire(sceneDe(pageDe(site, MATCH).contenu))).toContain('Le Zinc des Amis Paris 11e, 12 Rue Oberkampf Me prévenir');
 });
 
 test.describe('au navigateur', () => {
   let dossier; let serveur;
+  // Le pire des cas : sur PSG – Barça, deux bars qui reçoivent des supporters, l’un à une station longue ; sur PSG – OL, quatre bars.
+  const LONGUE = { ...METRO, station: 'Barbès - Rochechouart', lines: ['2', '4'], walkMinutes: 12 };
+  const lePire = () => {
+    const brut = scenario({ coin: 'HOME', enPlus: AUTRES });
+    const barca = brut.matchNights.find((n) => n.id === 'n-zinc-barca');
+    brut.matchNights.push({ ...barca, id: 'n-pire', bar: { ...barca.bar, id: 'b-v1', name: AUTRES[0][1], address: AUTRES[0][2], transit: LONGUE }, offer: null, supportersCorner: 'AWAY' });
+    for (const n of brut.matchNights) if (n.bar.id === 'b-v1') n.bar.transit = LONGUE;
+    return brut;
+  };
   test.beforeAll(async () => {
     dossier = mkdtempSync(path.join(tmpdir(), 'voisines-'));
     const fichier = path.join(dossier, 'scenario.json');
-    writeFileSync(fichier, JSON.stringify(scenario({ coin: 'HOME', enPlus: AUTRES })));
+    writeFileSync(fichier, JSON.stringify(lePire()));
     await construireLeSiteDExemple(path.join(dossier, 'site'), { source: `scenario:${fichier}`, contenu: avecEux, rendu: null });
     const port = await new Promise((oui) => { const s = createServer(); s.listen(0, '127.0.0.1', () => { const { port: p } = s.address(); s.close(() => oui(p)); }); });
     serveur = await demarrerServeur(port, -1, { dossier: path.join(dossier, 'site') });
@@ -99,12 +112,12 @@ test.describe('au navigateur', () => {
   test.afterAll(async () => { await serveur?.arreter?.(); rmSync(dossier, { recursive: true, force: true }); });
 
   test('le bouton entier dans l’écran, les barres du navigateur ouvertes ; rien ne dépasse, le texte à 200 % non plus', async ({ page }) => {
-    for (const [width, height, texte = 100] of [[390, 844], [390, 664], [360, 640], [430, 740], [1366, 768], [320, 640], [320, 640, 200], [390, 844, 200]]) {
+    for (const chemin of [MATCH, '/matchs/psg-barca-2026-10-24/']) for (const [width, height, texte = 100] of [[390, 844], [390, 664], [360, 640], [430, 740], [1366, 768], [320, 640], [320, 640, 200], [390, 844, 200]]) {
       await page.setViewportSize({ width, height });
-      await page.goto(`${serveur.adresse}${MATCH}`);
+      await page.goto(`${serveur.adresse}${chemin}`);
       if (texte !== 100) await page.evaluate((t) => { document.documentElement.style.fontSize = `${t}%`; }, texte);
       const vu = await page.evaluate(() => ({ bas: document.querySelector('.scene__bouton').getBoundingClientRect().bottom, large: document.documentElement.scrollWidth, liens: [...document.querySelectorAll('.chez li a')].map((a) => a.closest('li').getBoundingClientRect().height) }));
-      if (texte === 100 && width > 320) expect(vu.bas, `${width} × ${height}`).toBeLessThanOrEqual(height);
+      if (texte === 100 && width > 320) expect(vu.bas, `${chemin}, ${width} × ${height}`).toBeLessThanOrEqual(height);
       expect(vu.large, `${width} × ${height}, ${texte} %`).toBeLessThanOrEqual(width);
       for (const h of vu.liens) expect(h).toBeGreaterThanOrEqual(44);
     }

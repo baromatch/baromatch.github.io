@@ -37,21 +37,22 @@ const actionDuJour = ({ appli }) => {
 // Sous l’affiche : le jour et l’heure, une fois ; ce qu’est Baromatch ; la vérité sur les bars de ce match ; puis le bouton, et où en
 // est l’appli. etat : « avenir », « commence », « reporte », « annule », « passe » ou « disparu ». envoi : la page part au groupe d’ici.
 // lesBars : les bars qui l’annoncent (chezEux), à la place de la phrase.
-const mots = ({ quand, note = '', lesBars = '', verite = '', envoi = false }, { t, action, etatDeLAppli, textes }) => `<div class="scene__mots page">
+const mots = ({ quand, note = '', lesBars = '', verite = '', envoi = false }, { t, action, etatDeLAppli, textes, soirees }) => `<div class="scene__mots page">
 <p class="scene__quand">${quand}</p>${note ? `\n<p class="regarder-note">${note}</p>` : ''}
 ${lesBars || `<p class="scene__phrase">${e(t.quoi)}</p>`}${verite ? `\n<p class="scene__verite">${verite}</p>` : ''}
 <a class="scene__bouton" href="${e(action)}">${e(action === '%attente%' ? t.prevenir : t.telecharger)}</a>${envoi ? `\n${REPERE_DE_L_ENVOI}` : ''}
-<p class="scene__etat">${lesBars && action === '%attente%' ? taPlace(textes) : etatDeLAppli}</p>
+<p class="scene__etat">${(lesBars && action === '%attente%' && taPlace(textes, soirees.map((s) => s.bar))) || etatDeLAppli}</p>
 </div>`;
 
-// Les bars qui l’annoncent, sur un papier : leur nom, vers leur page, où ils sont, qui ils reçoivent. Deux au plus ; au-delà, un lien vers tous.
+// Les bars qui l’annoncent, sur un papier : leur nom, vers leur page, où ils sont, qui ils reçoivent. Deux au plus ; au-delà, un lien vers tous (et
+// les supporters restent plus bas, avec tous les bars : le bouton doit tenir dans l’écran).
 const AU_PREMIER_ECRAN = 2;
 const chezEux = (soirees, textes) => {
   const suite = soirees.length > AU_PREMIER_ECRAN ? `\n<p class="chez__tous"><a href="#titre-bars">${e(textes.bar.tous.replace('{bars}', accorder(soirees.length, 'bar')))}</a></p>` : '';
   return `<div class="chez">
 <p class="chez__titre">${e(textes.match.titreBars)}</p>
 <ul>
-${soirees.slice(0, AU_PREMIER_ECRAN).map(({ bar, supporters }) => `<li class="chez__bar"><b class="chez__nom"><a href="${cheminDuBar(bar)}">${e(bar.nom)}</a></b>${leMetro(bar, textes) || `<span class="chez__rue">${e(`${bar.quartier}, ${bar.rue}`)}</span>`}${supporters ? `<span class="chez__qui">${e(leursSupporters(supporters, textes))}</span>` : ''}</li>`).join('\n')}
+${soirees.slice(0, AU_PREMIER_ECRAN).map(({ bar, supporters }) => `<li class="chez__bar"><b class="chez__nom"><a href="${cheminDuBar(bar)}">${e(bar.nom)}</a></b>${leMetro(bar, textes) || `<span class="chez__rue">${e(`${bar.quartier}, ${bar.rue}`)}</span>`}${supporters && !suite ? `<span class="chez__qui">${e(leursSupporters(supporters, textes))}</span>` : ''}</li>`).join('\n')}
 </ul>${suite}
 </div>`;
 };

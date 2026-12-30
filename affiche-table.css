@@ -18,6 +18,9 @@
   .p-affiche .affiche-format input { border: 2px solid #F7F7F9; border-radius: 50%; background: none; appearance: none; cursor: pointer; }
   .p-affiche .affiche-format input:checked { background: radial-gradient(closest-side, #F7F7F9 58%, rgba(247, 247, 249, 0) 66%); }
   @media (forced-colors: active) { .p-affiche .affiche-format input { border: 0; appearance: auto; } }
+  /* « Partager », sur le bois : les encres du papier, en clair. */
+  .p-affiche .partage { margin-top: 6px; border-top: 0; }
+  .p-affiche :is(.partage__lien, .partage__statut) { color: rgba(247, 247, 249, 0.86); }
   .p-affiche .affiche-zone > .affiche { margin: 0 auto; box-shadow: 0 1px 0 #D2C5A8, 8px 16px 30px rgba(0, 0, 0, 0.6), 2px 4px 10px rgba(0, 0, 0, 0.5); }
 
   /* La story : l’image au format du téléphone, posée sur la table, son téléchargement. */
@@ -92,6 +95,14 @@
   .p-patron .atelier__mot { margin-top: 20px; }
   .p-patron .atelier__gestes { margin-top: 20px; row-gap: 20px; }
 }
+/* « Pour ton site » (.p-pour-ton-site) : la feuille porte le texte à copier, tel qu’il se copie ; un toucher le prend en entier. */
+.a-copier { margin: 0; font-size: 1.125rem; font-weight: 560; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; -webkit-user-select: all; user-select: all; }
+.a-copier b { font-weight: 800; }
+.a-copier > b:first-child { font-size: 1.375rem; line-height: 1.2; }
+.a-copier--adresse { margin-bottom: 14px; font-weight: 750; }
+/* Un bouton que le navigateur ne sait pas servir ne se montre pas. */
+[data-copie][hidden] { display: none; }
+.p-pour-ton-site .bouton-encre { border: 0; font-family: inherit; cursor: pointer; }
 /* En couleurs forcées, les fonds et les ombres s’en vont : le bouton garde un bord, la page son contour. */
 @media screen and (forced-colors: active) {
   .p-affiche .atelier__gestes .scene__bouton { border: 2px solid; }

@@ -8,6 +8,7 @@
   if (navigator.clipboard?.writeText) {
     for (const bouton of document.querySelectorAll('[data-copie]')) {
       const mot = bouton.firstChild;
+      const sonMot = mot.data;
       let retour;
       bouton.hidden = false;
       bouton.addEventListener('click', async () => {
@@ -19,7 +20,7 @@
         mot.data = pris ? 'Copié' : 'Copie refusée';
         dit.textContent = pris ? 'C’est copié.' : 'Ton navigateur refuse la copie : prends le texte à la main.';
         bouton.classList.toggle('est-pris', pris);
-        retour = setTimeout(() => { mot.data = 'Copier'; dit.textContent = ''; bouton.classList.remove('est-pris'); }, 2400);
+        retour = setTimeout(() => { mot.data = sonMot; dit.textContent = ''; bouton.classList.remove('est-pris'); }, 2400);
       });
     }
   }

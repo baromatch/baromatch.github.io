@@ -12,6 +12,8 @@ import { desJours, lesPlusSuivis, semaineDe } from './journee.mjs';
 import { finDuMatch } from './scene.mjs';
 
 export const HUIT = 8;
+// La page qui le donne à copier (pour-ton-site.mjs).
+export const CHEMIN_POUR_TON_SITE = '/matchs/pour-ton-site/';
 export const TEXTES_DU_WEEK_END = JSON.parse(readFileSync(path.join(DOSSIER_GENERATEUR, 'contenu', 'week-end.json'), 'utf8'));
 
 // { jours: [{ jour, matchs }], matchs, total }, ou null quand aucun week-end connu n’a de match.

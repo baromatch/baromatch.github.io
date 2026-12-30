@@ -404,22 +404,23 @@ test('le film en texte, les droits des visuels, et une adresse qui passe à la l
   for (const html of adresses) expect(html).toBe('contact@<wbr>baromatch.fr');
 });
 
-test('les droits du kit presse : la phrase du propriétaire, texte à copier compris, citée mot pour mot dans les mentions légales, et plus de « libres d’utilisation »', async ({ page }) => {
+test('les droits du kit presse : la phrase du propriétaire, texte à copier compris, citée mot pour mot dans les mentions légales, avec le texte de « Pour ton site », et plus de « libres d’utilisation »', async ({ page }) => {
   const lire = (fichier) => readFileSync(path.join(racine, fichier), 'utf8');
   const texteDe = (html) => normaliser(html.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' '));
   const phrase = texteDe(lire('presse.html').match(/<p>(Les logos, les captures[^<]*)<\/p>/)[1]);
   expect(phrase).toBe(normaliser(PHRASE_DROITS));
   const mentions = texteDe(lire('mentions-legales.html').match(/<h2>Propriété intellectuelle<\/h2>\s*<p>([\s\S]*?)<\/p>/)[1]);
-  expect(mentions).toContain(`Seule exception, celle de la page Presse : « ${phrase} »`);
+  // « Pour ton site » dit « Le texte est à toi » (generateur/contenu/week-end.json) : les mentions disent la même chose, et ne connaissent que ces deux cas.
+  expect(mentions).toContain(`Toute reproduction sans autorisation écrite est interdite, sauf dans deux cas. La page Presse : « ${phrase} » Le texte des matchs, sur la page « Pour ton site », peut être copié sans nous demander.`);
   // Rendu : la page Presse et les mentions disent la même phrase, et la citation mène à la page Presse.
   await page.goto(PAGE);
   expect(normaliser(await page.locator('main').textContent())).toContain(phrase);
   await page.goto('/mentions-legales.html');
   expect(normaliser(await page.locator('main').textContent())).toContain(`« ${phrase} »`);
   await expect(page.locator('main a[href="/presse.html"]')).toHaveText('page Presse');
-  // Les mentions sont datées de leur dernier changement (les textes du 22 décembre), sur la page et dans le plan du site.
-  await expect(page.locator('.document__date')).toHaveText('Mises à jour le 23 décembre 2026');
-  expect(lire('sitemap.xml')).toContain('<url><loc>https://baromatch.fr/mentions-legales.html</loc><lastmod>2026-12-23</lastmod></url>');
+  // Les mentions sont datées de leur dernier changement, sur la page et dans le plan du site.
+  await expect(page.locator('.document__date')).toHaveText('Mises à jour le 30 décembre 2026');
+  expect(lire('sitemap.xml')).toContain('<url><loc>https://baromatch.fr/mentions-legales.html</loc><lastmod>2026-12-30</lastmod></url>');
   // Le film reste à regarder : aucun lien de téléchargement vers le MP4.
   expect(await page.locator('a[download][href$=".mp4"]').count()).toBe(0);
   // L’ancienne formule n’est plus nulle part dans les fichiers publiés.

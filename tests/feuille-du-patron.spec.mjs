@@ -129,7 +129,11 @@ test('la feuille : dans la liste blanche, noindex, hors du plan du site, contrô
   expect(p.contenu).not.toMatch(/\sstyle=|<style\b/i);
   const hautDeTable = (html) => html.match(/<header class="regarder-tete atelier__tete">[\s\S]*?<\/header>/)[0];
   const charpente = (html) => [...hautDeTable(html).matchAll(/<(\/?[a-z0-9]+)(?: class="([^"]*)")?/g)].map((m) => `${m[1]}${m[2] ? `.${m[2]}` : ''}`);
-  expect(charpente(p.contenu)).toEqual(charpente(soeur));
+  // L’affiche de la semaine a en plus son bloc « Partager » (30 décembre 2026) : elle seule circule, la feuille se laisse en main propre.
+  const blocPartager = /<div class="partage"[\s\S]*?<\/div>/;
+  expect(soeur).toMatch(blocPartager);
+  expect(p.contenu).not.toMatch(blocPartager);
+  expect(charpente(p.contenu)).toEqual(charpente(soeur.replace(blocPartager, '')));
   // Un seul bouton : « Imprimer la feuille ».
   expect(p.contenu.split('<main')[1].match(/<button\b[^>]*>[^<]*<\/button>/g)).toEqual(['<button type="button" class="scene__bouton" data-imprimer>Imprimer la feuille</button>']);
   // Le fil, en tête du programme : l’accueil, la semaine, l’affiche de la semaine, puis la feuille.
@@ -788,9 +792,9 @@ test.describe('dans le navigateur', () => {
     await expect(onglet).toHaveURL(`${serveur.adresse}${FEUILLE}`);
     await expect(onglet.locator('h1')).toHaveText('La feuille à laisser au patron');
     await onglet.waitForLoadState('networkidle');
-    // Les deux pages ont le même bouton « Imprimer » (/imprimer.js, du site), et rien d’autre.
+    // Les deux pages ont le même bouton « Imprimer » (/imprimer.js, du site) ; l’affiche, d’abord, a aussi son bloc « Partager ».
     const mesure = mesureDuSite().active ? [`${serveur.adresse}/mesure.js`] : [];
-    expect(scripts).toEqual([`${serveur.adresse}/imprimer.js`, ...mesure, `${serveur.adresse}/imprimer.js`, ...mesure]);
+    expect(scripts).toEqual([`${serveur.adresse}/partage.js`, `${serveur.adresse}/imprimer.js`, ...mesure, `${serveur.adresse}/imprimer.js`, ...mesure]);
     expect(ailleurs).toEqual([]);
     // Et le programme de la feuille ramène à l’affiche de la semaine.
     await onglet.locator(`.sommaire a[href="${OUVERTE}"]`).click();

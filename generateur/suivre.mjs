@@ -221,7 +221,7 @@ ${compte ? `${compte}\n` : ''}</div>`;
   // bouton. Sans match : la page le dit.
   const lesMots = (prochain, chemin, { ensuite = [], championnat = null, ...options } = {}) => `<div class="scene__mots page">
 ${[
-    prochain ? leProchain(prochain, options) : `<p class="scene__fait">${options.question ? laQuestion(options.question) : ''}${e(t.chapeauSansMatch)}</p>`,
+    prochain ? leProchain(prochain, options) : `<p class="scene__fait">${options.question ? laQuestion(options.question) : ''}${e(options.enAttente?.phrase ?? t.chapeauSansMatch)}</p>`,
     ensuite.length && ceuxDApres(ensuite, championnat),
     sousLaReponse(prochain ? { envoi: surWhatsApp(prochain, ensuite, chemin), fait: leFait(prochain) } : {}),
   ].filter(Boolean).join('\n')}
@@ -249,8 +249,8 @@ ${[
   // Ce qui se joue, en tête de la feuille ; rien quand rien n’a commencé.
   const dejaCommence = (matchs, corps, intro = '') => (matchs.length ? chapitre({ id: 'titre-commence', titre: matchs.length > 1 ? t.dejaCommences : t.dejaCommence, classe: 'chap--ouvre', intro, corps }) : '');
   // « Les prochains matchs » : ce qui n’a pas commencé. Rien d’autre au programme : la page le dit, sauf sous un match qui se joue.
-  const lesProchains = ({ commences, suivants, titre, intro, duJour = '', corps, ouvre = !commences.length }) => (!suivants.length && commences.length ? '' : chapitre({
-    id: 'titre-matchs', titre, classe: ouvre ? 'chap--ouvre' : '', intro, duJour, corps: suivants.length ? corps() : `<p class="chap__intro">${e(t.sansMatch)}</p>`,
+  const lesProchains = ({ commences, suivants, titre, intro, duJour = '', corps, sansMatch = [t.sansMatch], ouvre = !commences.length }) => (!suivants.length && commences.length ? '' : chapitre({
+    id: 'titre-matchs', titre, classe: ouvre ? 'chap--ouvre' : '', intro, duJour, corps: suivants.length ? corps() : sansMatch.map((phrase) => `<p class="chap__intro">${e(phrase)}</p>`).join('\n'),
   }));
   // de : « du PSG », « de la Ligue 1 ».
   const carte = (s, de) => `<li class="regarder-carte">
@@ -453,11 +453,11 @@ ${feuille({
     // « cette semaine » pour une coupe d’Europe un mardi, « Reprise de la Bundesliga » pendant la trêve, sinon ses prochains matchs ; jamais
     // « où » sans un vrai bar.
     const titrePage = titreDe(soirees.length ? remplir(aParis ? t.titreCompetitionParis : t.titreCompetition, { nom: competition.nom })
-      : la.titre || remplir(t.titreCompetitionSansBar, { competition: dit }));
+      : la.titre || la.enAttente?.titre || remplir(t.titreCompetitionSansBar, { competition: dit }));
     const avecSesBars = soirees.length > 0 && joues.length > 0 && !partielle;
     const desc = avecSesBars
       ? remplir(t.descriptionCompetition, { n: capitale(accorder(joues.length, 'match', 'matchs')), nom: competition.nom, bars: nBars(soirees), diffuse: soirees.length > 1 ? 'diffusent' : 'diffuse' })
-      : description(...la.descriptions, remplir(t.descriptionCompetitionSansMatch, { nom: competition.nom }));
+      : description(...la.descriptions, ...(la.enAttente ? [la.enAttente.description] : []), remplir(t.descriptionCompetitionSansMatch, { nom: competition.nom }));
     // Sous le programme, combien de bars annoncent un de ces matchs : ceux de l’écran, et eux seuls.
     const sousLeProgramme = (message) => {
       const bars = barsDe(la.aLEcran).length;
@@ -472,7 +472,7 @@ ${feuille({
     const lesSiens = remplir(t.titreMatchsCompetition, { nom: competition.nom });
     const laSienne = lesProchains({
       commences, suivants, titre: journee.length ? la.titreDesMatchs : lesSiens, ouvre: !commences.length && !avant.length,
-      intro: la.intro(competition.phrase), duJour: morceaux.releves, corps: () => morceaux.leMur(journee.length ? journee : suivants),
+      intro: la.intro(competition.phrase), sansMatch: la.enAttente?.tours, duJour: la.enAttente ? '' : morceaux.releves, corps: () => morceaux.leMur(journee.length ? journee : suivants),
     });
     const paris = villes.paris?.nom ?? 'Paris';
     const ou = la.ouLesRegarder({
@@ -498,7 +498,7 @@ ${feuille({
       ],
       corps: `${scene({
         classe: `competition${enMots ? ' scene--en-mots' : ''}`, lum: enScene ? lumiereDuMatch(enScene) : '', dedans: `${titreJustifie(affiche)}
-${enMots ? morceaux.enSceneAvecLesMots(la.leProgramme(sousLeProgramme), lObjet) : `${lObjet}\n${lesMots(enScene, chemin, { surLaTable: true, question })}`}`,
+${enMots ? morceaux.enSceneAvecLesMots(la.leProgramme(sousLeProgramme), lObjet) : `${lObjet}\n${lesMots(enScene, chemin, { surLaTable: true, question: la.enAttente?.enCours ? null : question, enAttente: la.enAttente })}`}`,
       })}
 ${feuille({
         fil: fil(etapes),

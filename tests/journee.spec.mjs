@@ -7,7 +7,7 @@ import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { estFerie } from '../generateur/heure.mjs';
-import { apresUneTreve, desJours, horaires, horairesEnTexte, laJournee, lAnnonce, lesDates, leTour, lHeurePleine, semaineDe, weekEndsDeCoupe, weekEndSansMatch } from '../generateur/journee.mjs';
+import { apresUneTreve, datesDuTour, desJours, horaires, horairesEnTexte, laJournee, lAnnonce, lesDates, lesToursAttendus, leTour, lHeurePleine, semaineDe, weekEndsDeCoupe, weekEndSansMatch } from '../generateur/journee.mjs';
 import { racine } from './outils/environnement.mjs';
 
 const club = (nom) => ({ cle: nom.toLowerCase(), court: nom, nom });
@@ -260,6 +260,33 @@ test('le tour d’une coupe, le numéro d’une journée : celui dont les dates 
   expect(leTour(tours, enLigue1)?.fr).toBe('les 16es de finale');
   expect(leTour(tours, enLigue1.slice(1))).toBeNull();
   expect(leTour(tours, [...enLigue1.slice(1), { ...enLigue1[0], statut: 'reporte' }])).toBeNull();
+});
+
+test('les tours que la liste n’a pas encore : le prochain et ceux d’après, jamais un tour joué, ni un tour dont elle a un match, ni un tour lointain', () => {
+  const tours = [
+    { du: '2027-01-08', au: '2027-01-11', matchs: 10, fr: 'la 19e journée' }, { du: '2027-01-15', au: '2027-01-18', matchs: 10, fr: 'la 20e journée' },
+    { du: '2027-01-22', au: '2027-01-25', matchs: 10, fr: 'la 21e journée', weekEnd: true }, { du: '2027-04-20', au: '2027-04-22', matchs: 2, fr: 'les demi-finales' },
+  ];
+  const noms = (matchs, quand) => lesToursAttendus(tours, matchs, paris(quand)).map(({ fr }) => fr);
+  const joue = match('2027-01-11 21:00', 'A - B');
+  // Le soir du dernier match connu, la 19e est là, jouée : la page parle de la suite.
+  expect(noms([joue], '2027-01-11 23:50')).toEqual(['la 20e journée', 'la 21e journée']);
+  // Un tour entamé sans que la liste en ait un match : il est encore à dire, jusqu’à son dernier jour.
+  expect(noms([joue], '2027-01-18 20:00')).toEqual(['la 20e journée', 'la 21e journée']);
+  expect(noms([joue], '2027-01-19 08:00')).toEqual(['la 21e journée']);
+  expect(noms([joue, match('2027-01-16 21:00', 'A - C')], '2027-01-12 08:00')).toEqual(['la 21e journée']);
+  expect(noms([], '2027-01-26 08:00'), 'à plus de deux mois, trop tôt').toEqual([]);
+});
+
+test('les dates d’un tour, en toutes lettres : ses jours quand ils sont fixés, son week-end sinon', () => {
+  const enMots = (tour, langue) => datesDuTour({ fr: 'la 20e journée', ...tour }, langue);
+  expect(enMots({ du: '2027-01-15', au: '2027-01-18' })).toBe('du vendredi 15 au lundi 18 janvier');
+  expect(enMots({ du: '2027-02-16', au: '2027-02-17' })).toBe('mardi 16 et mercredi 17 février');
+  expect(enMots({ du: '2027-02-18', au: '2027-02-18' })).toBe('jeudi 18 février');
+  // Le vendredi et le lundi y sont, pour reconnaître ses matchs quand ils arrivent : la page ne dit que le week-end.
+  expect(enMots({ du: '2027-02-05', au: '2027-02-08', weekEnd: true })).toBe('le week-end des 6 et 7 février');
+  expect(enMots({ du: '2027-01-29', au: '2027-02-01', weekEnd: true })).toBe('le week-end des 30 et 31 janvier');
+  expect(enMots({ du: '2027-02-26', au: '2027-03-01', weekEnd: true }, 'en')).toBe('the weekend of 27 and 28 February');
 });
 
 test('les onze jours fériés de France, ceux qui suivent Pâques compris', () => {

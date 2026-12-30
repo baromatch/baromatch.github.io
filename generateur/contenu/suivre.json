@@ -44,7 +44,11 @@
         { "du": "2027-01-02", "au": "2027-01-03", "matchs": 9, "fr": "la 15e journée" },
         { "du": "2027-01-15", "au": "2027-01-17", "matchs": 9, "fr": "la 16e journée" },
         { "du": "2027-01-22", "au": "2027-01-24", "matchs": 9, "fr": "la 17e journée" },
-        { "du": "2027-01-29", "au": "2027-01-31", "matchs": 9, "fr": "la 18e journée" }
+        { "du": "2027-01-29", "au": "2027-01-31", "matchs": 9, "fr": "la 18e journée" },
+        { "du": "2027-02-05", "au": "2027-02-07", "matchs": 9, "fr": "la 19e journée" },
+        { "du": "2027-02-12", "au": "2027-02-14", "matchs": 9, "fr": "la 20e journée" },
+        { "du": "2027-02-19", "au": "2027-02-21", "matchs": 9, "fr": "la 21e journée" },
+        { "du": "2027-02-26", "au": "2027-02-28", "matchs": 9, "fr": "la 22e journée" }
       ]
     },
     "Coupe de France": {
@@ -68,39 +72,76 @@
       "phrase": "La Champions League, à l’heure de Paris.",
       "tours": [
         { "du": "2027-01-19", "au": "2027-01-20", "matchs": 18, "fr": "la 7e journée", "en": "matchday 7" },
-        { "du": "2027-01-27", "au": "2027-01-27", "matchs": 18, "fr": "la 8e journée", "en": "matchday 8" }
+        { "du": "2027-01-27", "au": "2027-01-27", "matchs": 18, "fr": "la 8e journée", "en": "matchday 8" },
+        { "du": "2027-02-16", "au": "2027-02-17", "matchs": 8, "fr": "les barrages aller", "en": "the play-offs, first legs" },
+        { "du": "2027-02-23", "au": "2027-02-24", "matchs": 8, "fr": "les barrages retour", "en": "the play-offs, second legs" },
+        { "du": "2027-03-09", "au": "2027-03-10", "matchs": 8, "fr": "les 8es de finale aller", "en": "the round of 16, first legs" }
       ]
     },
     "Ligue Europa": {
       "cle": "ligue-europa",
       "nom": "la Ligue Europa",
-      "phrase": "Toutes les heures sont celles de Paris."
+      "phrase": "Toutes les heures sont celles de Paris.",
+      "tours": [
+        { "du": "2027-02-18", "au": "2027-02-18", "matchs": 8, "fr": "les barrages aller" },
+        { "du": "2027-02-25", "au": "2027-02-25", "matchs": 8, "fr": "les barrages retour" },
+        { "du": "2027-03-11", "au": "2027-03-11", "matchs": 8, "fr": "les 8es de finale aller" }
+      ]
     },
     "Ligue Conférence": {
       "cle": "ligue-conference",
       "nom": "la Ligue Conférence",
-      "phrase": "Ses matchs, à l’heure de Paris."
+      "phrase": "Ses matchs, à l’heure de Paris.",
+      "tours": [
+        { "du": "2027-02-18", "au": "2027-02-18", "matchs": 8, "fr": "les barrages aller" },
+        { "du": "2027-02-25", "au": "2027-02-25", "matchs": 8, "fr": "les barrages retour" },
+        { "du": "2027-03-11", "au": "2027-03-11", "matchs": 8, "fr": "les 8es de finale aller" }
+      ]
     },
     "Premier League": {
       "cle": "premier-league",
       "nom": "la Premier League",
-      "phrase": "À l’heure de Paris : une heure de plus qu’à Londres, toute l’année."
+      "phrase": "À l’heure de Paris : une heure de plus qu’à Londres, toute l’année.",
+      "tours": [
+        { "du": "2027-02-05", "au": "2027-02-08", "matchs": 10, "fr": "la 24e journée", "en": "matchweek 24", "weekEnd": true },
+        { "du": "2027-02-10", "au": "2027-02-10", "matchs": 10, "fr": "la 25e journée", "en": "matchweek 25" },
+        { "du": "2027-02-19", "au": "2027-02-22", "matchs": 10, "fr": "la 26e journée", "en": "matchweek 26", "weekEnd": true },
+        { "du": "2027-02-26", "au": "2027-03-01", "matchs": 10, "fr": "la 27e journée", "en": "matchweek 27", "weekEnd": true }
+      ]
     },
     "LaLiga": {
       "cle": "liga",
       "nom": "la Liga",
       "dit": "Liga",
-      "phrase": "LaLiga, à l’heure de Paris : la même qu’à Madrid."
+      "phrase": "LaLiga, à l’heure de Paris : la même qu’à Madrid.",
+      "tours": [
+        { "du": "2027-01-15", "au": "2027-01-18", "matchs": 10, "fr": "la 20e journée" },
+        { "du": "2027-01-22", "au": "2027-01-25", "matchs": 10, "fr": "la 21e journée", "weekEnd": true },
+        { "du": "2027-01-29", "au": "2027-02-01", "matchs": 10, "fr": "la 22e journée", "weekEnd": true },
+        { "du": "2027-02-05", "au": "2027-02-08", "matchs": 10, "fr": "la 23e journée", "weekEnd": true },
+        { "du": "2027-02-12", "au": "2027-02-15", "matchs": 10, "fr": "la 24e journée", "weekEnd": true },
+        { "du": "2027-02-19", "au": "2027-02-22", "matchs": 10, "fr": "la 25e journée", "weekEnd": true }
+      ]
     },
     "Serie A": {
       "cle": "serie-a",
       "nom": "la Serie A",
-      "phrase": "À l’heure de Paris : la même qu’à Rome."
+      "phrase": "À l’heure de Paris : la même qu’à Rome.",
+      "tours": [
+        { "du": "2027-01-29", "au": "2027-02-01", "matchs": 10, "fr": "la 22e journée", "weekEnd": true },
+        { "du": "2027-02-05", "au": "2027-02-08", "matchs": 10, "fr": "la 23e journée", "weekEnd": true },
+        { "du": "2027-02-12", "au": "2027-02-15", "matchs": 10, "fr": "la 24e journée", "weekEnd": true }
+      ]
     },
     "Bundesliga": {
       "cle": "bundesliga",
       "nom": "la Bundesliga",
-      "phrase": "À l’heure de Paris : la même qu’à Berlin."
+      "phrase": "À l’heure de Paris : la même qu’à Berlin.",
+      "tours": [
+        { "du": "2027-02-05", "au": "2027-02-07", "matchs": 9, "fr": "la 20e journée" },
+        { "du": "2027-02-12", "au": "2027-02-14", "matchs": 9, "fr": "la 21e journée" },
+        { "du": "2027-02-19", "au": "2027-02-21", "matchs": 9, "fr": "la 22e journée" }
+      ]
     }
   },
   "fil": "Par club et par compétition",
@@ -159,6 +200,13 @@
     "heureDeParis": "heure de Paris",
     "aJour": "à jour au {jour}",
     "encore": "encore {matchs}",
+    "attendu": {
+      "_lisezMoi": "La liste de l’appli n’a plus un match à venir de cette compétition : ses prochains tours (« tours », plus haut, relevés chez l’organisateur) et leurs jours, à la place de « Pas de match au programme ». Jamais un match ni une heure que la liste n’a pas.",
+      "phrase": "{Tour} : {dates}. Les matchs et leurs heures arrivent ici dès qu’on les a vérifiés.",
+      "tour": "{Tour} : {dates}.",
+      "titre": "{competition} : les dates {duTour}",
+      "description": "{Tour} de {nom} : {dates}. Les matchs et leurs heures, à l’heure de Paris, arrivent ici dès qu’on les a vérifiés."
+    },
     "deFrancais": { "un": "{matchs} de club français", "plusieurs": "{matchs} de clubs français" },
     "pasCeWeekEnd": {
       "coupe": "Pas de match ce week-end : {coupe}.",

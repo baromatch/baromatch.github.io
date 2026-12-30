@@ -419,8 +419,8 @@ test('les droits du kit presse : la phrase du propriétaire, texte à copier com
   expect(normaliser(await page.locator('main').textContent())).toContain(`« ${phrase} »`);
   await expect(page.locator('main a[href="/presse.html"]')).toHaveText('page Presse');
   // Les mentions sont datées de leur dernier changement, sur la page et dans le plan du site.
-  await expect(page.locator('.document__date')).toHaveText('Mises à jour le 30 décembre 2026');
-  expect(lire('sitemap.xml')).toContain('<url><loc>https://baromatch.fr/mentions-legales.html</loc><lastmod>2026-12-30</lastmod></url>');
+  await expect(page.locator('.document__date')).toHaveText('Mises à jour le 31 décembre 2026');
+  expect(lire('sitemap.xml')).toContain('<url><loc>https://baromatch.fr/mentions-legales.html</loc><lastmod>2026-12-31</lastmod></url>');
   // Le film reste à regarder : aucun lien de téléchargement vers le MP4.
   expect(await page.locator('a[download][href$=".mp4"]').count()).toBe(0);
   // L’ancienne formule n’est plus nulle part dans les fichiers publiés.

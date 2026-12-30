@@ -61,19 +61,41 @@ test('la liste s’arrête : les jours d’un tour prévu disent « matchs à co
   expect(ceSoir).not.toMatch(/Rien au programme (?:ce soir|aujourd)/);
 });
 
+// La page construite, servie au navigateur avec les vraies feuilles et les vraies polices.
+const poser = async (page, contenu) => {
+  await page.route('https://baromatch.test/**', (route) => {
+    const { pathname } = new URL(route.request().url());
+    if (pathname === '/matchs/') return route.fulfill({ contentType: 'text/html; charset=utf-8', body: contenu });
+    const type = { '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2' }[path.extname(pathname)];
+    return type ? route.fulfill({ contentType: type, body: readFileSync(path.join(racine, pathname)) }) : route.fulfill({ status: 404, body: '' });
+  });
+  await page.goto('https://baromatch.test/matchs/');
+  await page.evaluate(() => document.fonts.ready);
+};
+
+// « Lens – », puis « PSG » à la ligne : on lisait deux clubs, pas un match.
+for (const [largeur, texte] of [[390, 100], [360, 100], [412, 100], [320, 200]]) {
+  test(`à ${largeur} px, texte à ${texte} % : les deux noms d’un match restent sur la même ligne, et rien ne dépasse`, async ({ page }) => {
+    await page.setViewportSize({ width: largeur, height: 844 });
+    await poser(page, await laSemaine('2026-12-30T17:20:00Z', `scenario:${path.join(racine, 'tests', 'donnees', 'semaine-reelle.json')}`));
+    if (texte !== 100) await page.evaluate((pct) => { document.documentElement.style.fontSize = `${pct}%`; }, texte);
+    const noms = await page.locator('.semaine__reponse b').evaluateAll((tous) => tous.map((b) => {
+      const mots = document.createRange(); mots.selectNodeContents(b);
+      return { dit: b.textContent, lignes: new Set([...mots.getClientRects()].map((r) => Math.round(r.top))).size };
+    }));
+    expect(noms.length).toBe(2);
+    // Texte doublé sur le plus petit écran : deux noms trop longs pour une ligne se partagent, à la seule condition de ne rien faire dépasser.
+    if (texte === 100) expect(noms.map(({ lignes }) => lignes), JSON.stringify(noms)).toEqual([1, 1]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(largeur);
+  });
+}
+
 // Sur le plus petit téléphone (320 × 568), le bouton dépassait déjà de quelques points : la réponse et le premier rang de piles y passent d’abord.
 for (const [largeur, hauteur] of [[390, 844], [390, 664], [375, 667], [360, 640], [820, 1180], [1366, 768], [320, 568]]) {
   test(`à ${largeur} × ${hauteur}, la phrase${largeur > 320 ? ', les sept piles et le bouton tiennent' : ' tient'} au premier écran`, async ({ page }) => {
     await page.setViewportSize({ width: largeur, height: hauteur });
     const contenu = await laSemaine('2026-10-31T07:00:00Z', `scenario:${path.join(racine, 'tests', 'donnees', 'semaine-pleine.json')}`);
-    await page.route('https://baromatch.test/**', (route) => {
-      const { pathname } = new URL(route.request().url());
-      if (pathname === '/matchs/') return route.fulfill({ contentType: 'text/html; charset=utf-8', body: contenu });
-      const type = { '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2' }[path.extname(pathname)];
-      return type ? route.fulfill({ contentType: type, body: readFileSync(path.join(racine, pathname)) }) : route.fulfill({ status: 404, body: '' });
-    });
-    await page.goto('https://baromatch.test/matchs/');
-    await page.evaluate(() => document.fonts.ready);
+    await poser(page, contenu);
     const bas = await page.evaluate((l) => Object.fromEntries((l > 320 ? ['.semaine__reponse', '.piles', '.scene__bouton'] : ['.semaine__reponse', '.pile']).map((s) => [s, document.querySelector(s).getBoundingClientRect().bottom])), largeur);
     for (const [quoi, y] of Object.entries(bas)) expect(y, quoi).toBeLessThanOrEqual(hauteur);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(largeur);

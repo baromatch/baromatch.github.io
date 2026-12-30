@@ -6,6 +6,7 @@
 // - la liste des horaires reste à sa page, qui mène à celle-ci ; les deux ne se répètent pas.
 import { test, expect } from '@playwright/test';
 import { texteVisible } from '../generateur/controle.mjs';
+import { empreinteDeLaPage } from '../generateur/etat.mjs';
 import { ressemblance, RESSEMBLANCE_MAX, suitesDeCinqMots } from '../generateur/jumelles.mjs';
 import { EN, FR, LANGUES, LISTE_EN, LISTE_FR, page, paris, sansBar, siteAvec, siteDu, troisBars, unBar } from './outils/coin.mjs';
 
@@ -81,7 +82,41 @@ test.describe('où en est l’appli', () => {
   }
 });
 
+test.describe('un bar, et ce que la page en dit', () => {
+  test('pendant le match de ce bar, elle le nomme encore, et ne dit pas qu’aucun bar n’est là', async () => {
+    const site = await siteDu('pendant', [['bastille', 'Fulham', 'Arsenal']], { quand: '2026-12-30 21:40' });
+    for (const [langue, chemin] of LANGUES) {
+      const p = page(site, chemin);
+      expect(lu(p.contenu), langue).toContain('Pub Exemple Bastille');
+      expect(lu(p.contenu), langue).not.toMatch(/No pub listed yet|Aucun bar n’a encore donné/);
+      expect([p.titre, p.indexable], langue).toEqual([page(await unBar(), chemin).titre, true]);
+    }
+  });
+
+  test('un bar ne passe pas tous les matchs : rien n’en promet un derrière chaque affiche', async () => {
+    const intro = (p) => lu(p.contenu.match(/id="titre-matchs"[\s\S]*?<\/p>/)[0]);
+    // Son seul match est le dernier du calendrier, loin des jours que la page montre.
+    const loin = await siteDu('loin', [['bastille', 'Fulham', 'Arsenal']], {
+      change: (brut) => { brut.matchNights[0].match.id = brut.matches.filter((m) => m.league === 'Premier League').toSorted((a, b) => Date.parse(a.startAt) - Date.parse(b.startAt)).at(-1).id; },
+    });
+    for (const [langue, chemin] of LANGUES) {
+      expect(intro(page(await unBar(), chemin)), langue).toContain(langue === 'fr' ? 'le bar qui le diffuse, s’il y en a un.' : 'the pub showing it, if one is listed.');
+      expect(lu(page(loin, chemin).contenu), langue).toContain('Pub Exemple Bastille');
+      expect(intro(page(loin, chemin)), langue).toBe(intro(page(await sansBar(), chemin)));
+    }
+  });
+});
+
 test.describe('Google', () => {
+  test('« ce soir » ne vaut qu’un jour : une nuit sans match, un moteur ne croit pas que la page a changé ; un premier bar, si', async () => {
+    const [avant, apres] = await Promise.all(['2026-12-31 14:10', '2027-01-01 00:10'].map((quand) => siteDu(quand, [], { quand })));
+    for (const [langue, chemin] of LANGUES) {
+      expect(page(apres, chemin).contenu, langue).not.toBe(page(avant, chemin).contenu);
+      expect(empreinteDeLaPage(page(apres, chemin).contenu), langue).toBe(empreinteDeLaPage(page(avant, chemin).contenu));
+      expect(empreinteDeLaPage(page(await unBar(), chemin).contenu), langue).not.toBe(empreinteDeLaPage(page(await sansBar(), chemin).contenu));
+    }
+  });
+
   test('en anglais, ouverte sans bar ; en français, avec le premier vrai bar de Paris, et lui seul', async () => {
     const ouvertes = async (site) => LANGUES.map(([, chemin]) => page(site, chemin).indexable);
     expect(await ouvertes(await sansBar())).toEqual([false, true]);

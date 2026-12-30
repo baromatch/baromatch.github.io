@@ -663,7 +663,7 @@ test.describe('d’autres jours', () => {
     expect(new Set(lesMatins).size, 'aucun match de Premier League du 11 au 14 janvier').toBe(1);
     // Un bloc du jour n’en contient jamais un autre de la même balise : l’empreinte le retire en entier.
     const quatre = await Promise.all([LUNDI, '2027-01-02 17:00', '2027-01-03 16:17', '2027-01-08 12:00'].map(siteDu));
-    for (const p of quatre.flatMap(({ pages }) => pages)) for (const [, balise, dedans] of p.contenu.matchAll(/<(span|div)[^>]* data-nosnippet>([\s\S]*?)<\/\1>/g)) expect(dedans, p.chemin).not.toContain(`<${balise}`);
+    for (const p of quatre.flatMap(({ pages }) => pages)) for (const [, balise, dedans] of p.contenu.matchAll(/<(section|span|div)[^>]* data-nosnippet>([\s\S]*?)<\/\1>/g)) expect(dedans, p.chemin).not.toContain(`<${balise}`);
   });
 });
 

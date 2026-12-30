@@ -212,6 +212,21 @@ for (const [langue, chemin] of LANGUES) {
     }
   });
 
+  test(`${langue} : texte à 200 %, la plaque et le bouton restent entiers : dans l’écran, jamais sous le papier`, async ({ browser, baseURL }) => {
+    for (const width of [360, 390]) {
+      for (const quoi of Object.keys(SITES)) {
+        const { contexte, vue } = await ouvrir(browser, baseURL, chemin, { quoi, viewport: { width, height: 664 }, agrandi: true });
+        const papier = await vue.locator('.coin__mots > :is(.coin__bulle, .chez)').boundingBox();
+        for (const lieu of ['.coin__plaque', '.scene__bouton']) {
+          const { x, y, width: large, height } = await vue.locator(`.coin__mur ${lieu}`).boundingBox();
+          expect(x + large, `${quoi}, ${width} px, ${lieu}`).toBeLessThanOrEqual(width - 8);
+          expect(y + height, `${quoi}, ${width} px, ${lieu}`).toBeLessThanOrEqual(papier.y);
+        }
+        await contexte.close();
+      }
+    }
+  });
+
   for (const [nom, options] of [['320 px', { viewport: { width: 320, height: 640 } }], ['768 px', { viewport: { width: 768, height: 1024 } }], ['1440 px', { viewport: { width: 1440, height: 900 } }], ['390 px, texte à 200 %', { agrandi: true }]]) {
     test(`${langue} : rien ne sort de l’écran : ${nom}`, async ({ browser, baseURL }) => {
       for (const quoi of Object.keys(SITES)) {

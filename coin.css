@@ -22,8 +22,10 @@
 /* En anglais, l’heure en dit deux : elle a sa ligne, là où cela n’en coûte pas une. */
 @media (min-width: 360px) { .coin__fait:lang(en) b { display: block; } }
 
-/* La rue : la photo (colonne.webp) a ses feuilles blanches, la vraie affiche du match est dessous. Tout y est à la mesure de la photo. */
-.coin__rue { position: relative; z-index: 1; margin: -30px 0 -42px; overflow: hidden; }
+/* La rue : la photo (colonne.webp) a ses feuilles blanches, la vraie affiche du match est dessous. Tout y est à la mesure de la photo ;
+   texte agrandi, c’est ce qu’il y a au mur qui donne la hauteur : le papier ne couvre jamais le bouton. */
+.coin__rue { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; margin: -30px 0 -42px; overflow: hidden; }
+.coin__rue > * { grid-area: 1 / 1; }
 .coin__colonne { --fondu: linear-gradient(transparent, #000 11%, #000 80%, transparent 98%); position: relative; isolation: isolate; container-type: inline-size; width: max(100%, clamp(407px, 108vw, 432px)); aspect-ratio: 640 / 400; background: #FFFFFF; -webkit-mask-image: var(--fondu); mask-image: var(--fondu); }
 .coin__colonne::after { content: ""; position: absolute; inset: 0; background: url(/img/carton/colonne.webp) 0 0 / 100% 100%; background-image: image-set(url(/img/carton/colonne.avif) type("image/avif"), url(/img/carton/colonne.webp) type("image/webp")); mix-blend-mode: multiply; }
 /* Aucun match annoncé, l’été : la colonne attend ses affiches, et prend la place des mots qui manquent. */
@@ -34,7 +36,7 @@
 .coin__bandeau { position: absolute; left: 0.5%; top: 32.75%; display: grid; place-items: center; width: 30.6%; height: 6%; color: #14251E; font-size: 2.97cqi; font-weight: 800; font-stretch: 75%; font-variation-settings: "opsz" 96; line-height: 1; white-space: nowrap; }
 
 /* Au mur : la plaque, émaillée comme celles des rues, et le bouton. */
-.coin__mur { position: absolute; right: 14px; top: 42px; display: grid; gap: 12px; width: clamp(140px, 40.5vw, 236px); }
+.coin__mur { position: relative; justify-self: end; display: grid; gap: 12px; width: clamp(140px, 40.5vw, 236px); min-width: min-content; margin: 42px 14px 44px 0; }
 .coin__plaque { position: relative; container-type: inline-size; padding: 11px 34px 11px 13px; border-radius: 6px; background: radial-gradient(120% 90% at 30% 0, #4A79C9, #234C98 46%, #163673); box-shadow: inset 0 0 0 2px #1E6B4A, inset 0 0 0 4px #EDF2F5, 0 6px 0 #0B2350, 0 14px 22px rgba(0, 0, 0, 0.55); color: #FFFFFF; font-weight: 800; font-stretch: 78%; font-variation-settings: "opsz" 96; line-height: 0.9; text-align: center; text-decoration: none; text-transform: uppercase; }
 .coin__plaque::after { content: ""; position: absolute; right: 17px; top: 50%; width: 12px; height: 12px; margin-top: -8px; border: solid #F7F7F9; border-width: 4.5px 4.5px 0 0; transform: rotate(45deg); }
 .coin__plaque:hover { color: #FFFFFF; filter: brightness(1.12); }
@@ -88,7 +90,7 @@
   .coin__vue > .coin__rue + .coin__mots { grid-row: 4; }
   .coin__vue > .coin__rue { grid-area: 1 / 2 / -1; align-self: center; margin: 0; }
   .coin__vue .coin__colonne { width: 146%; -webkit-mask-image: var(--fondu), linear-gradient(90deg, transparent, #000 3.6%); mask-image: var(--fondu), linear-gradient(90deg, transparent, #000 3.6%); -webkit-mask-composite: source-in; mask-composite: intersect; }
-  .coin__mur { left: 53%; right: auto; top: 26%; width: 37%; gap: 22px; }
+  .coin__mur { position: absolute; left: 53%; top: 26%; width: 37%; margin: 0; gap: 22px; }
   .carton .coin__mur .scene__bouton { min-height: 60px; font-size: 1.25rem; }
   .coin__jours, .coin__fait { margin-top: 16px; }
   .coin__fait { font-size: 1.125rem; }

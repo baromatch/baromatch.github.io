@@ -93,7 +93,8 @@ export const laPageDuCoin = ({ langue, matchs, maintenant, suivis, textes, mots,
   const voix = VOIX[langue];
   const chemin = CHEMINS_DU_COIN[langue];
   const joues = matchs.filter((m) => !m.statut);
-  const bars = barsDe(joues.filter((m) => m.debut > maintenant));
+  // Un match commencé compte encore : son bar le passe, et la liste des horaires l’annonce tant qu’il se joue.
+  const bars = barsDe(joues);
   const coin = leCoin(matchs, { maintenant, langue, suivis, auMoinsUnBar: bars.length > 0 });
   const { jours, ecrans } = coin;
   const aVoir = jours.flatMap((jour) => jour.matchs);
@@ -116,10 +117,10 @@ export const laPageDuCoin = ({ langue, matchs, maintenant, suivis, textes, mots,
   });
   let i = 0;
   const lesAffiches = aVoir.length ? enAffiches(aVoir).replace(/ href="[^"]*\/([^/"]+)\/"/g, ' href="#$1"').replace(/<div class="journee">/g, () => `<div class="journee" id="${jours[i++].id}">`) : '';
-  const lesMatchs = aVoir.length ? surLesDeuxPages(chapitre({ id: 'titre-matchs', titre: t.titreMatchs, intro: bars.length ? t.introMatchsAvecBars : t.introMatchs, classe: bars.length ? '' : 'chap--ouvre', corps: lesAffiches })) : '';
+  const lesMatchs = aVoir.length ? surLesDeuxPages(chapitre({ id: 'titre-matchs', titre: t.titreMatchs, intro: barsDe(aVoir).length ? t.introMatchsAvecBars : t.introMatchs, classe: bars.length ? '' : 'chap--ouvre', corps: lesAffiches })) : '';
 
   // Tous les vrais bars de Paris qui en passent un : leur métro, leurs matchs.
-  const sesMatchs = (bar) => joues.filter((m) => m.debut > maintenant && m.soirees.some((s) => s.bar.id === bar.id)).slice(0, SES_MATCHS);
+  const sesMatchs = (bar) => joues.filter((m) => m.soirees.some((s) => s.bar.id === bar.id)).slice(0, SES_MATCHS);
   const saCarte = (bar, niveau) => {
     const supporters = sesMatchs(bar).flatMap((m) => m.soirees).find((s) => s.bar.id === bar.id && s.supporters)?.supporters;
     return carte(bar, niveau, [

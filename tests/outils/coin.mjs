@@ -10,6 +10,8 @@ import { racine } from './environnement.mjs';
 const VRAIS_MATCHS = `scenario:${path.join(racine, 'tests', 'donnees', 'semaine-reelle.json')}`;
 export const paris = (quand) => Date.parse(`${quand.replace(' ', 'T')}:00+01:00`);
 export const APRES_MIDI = '2026-12-30 14:10';
+// Un match commencé se joue encore : son bar le passe toujours.
+const TROIS_HEURES = 3 * 3600_000;
 export const FR = '/matchs/competition/premier-league/bars-a-paris/';
 export const EN = '/en/premier-league/pubs-in-paris/';
 export const LISTE_FR = '/matchs/competition/premier-league/';
@@ -29,7 +31,7 @@ export const siteAvec = async (soirees = [], { quand = APRES_MIDI, change = () =
   const cles = [...new Set(soirees.map(([bar]) => bar))];
   brut.bars = cles.map((cle) => { const { transit, ...bar } = BARS[cle]; return { id: `x-${cle}`, isActive: true, ...bar }; });
   brut.matchNights = soirees.map(([bar, domicile, exterieur], i) => {
-    const { id } = brut.matches.find((m) => m.league === 'Premier League' && m.homeTeam.includes(domicile) && m.awayTeam.includes(exterieur) && Date.parse(m.startAt) > paris(quand));
+    const { id } = brut.matches.find((m) => m.league === 'Premier League' && m.homeTeam.includes(domicile) && m.awayTeam.includes(exterieur) && Date.parse(m.startAt) > paris(quand) - TROIS_HEURES);
     return { id: `n-${i}`, status: 'OPEN', bar: { id: `x-${bar}`, transit: BARS[bar].transit }, match: { id }, offer: null };
   });
   change(brut);

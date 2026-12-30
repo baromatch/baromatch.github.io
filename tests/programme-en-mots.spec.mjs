@@ -32,6 +32,7 @@ const LUNDI = '2026-12-28 14:10';
 const FR = '/matchs/competition/premier-league/';
 const EN = '/en/premier-league/';
 const enFrancais = (cle) => `/matchs/competition/${cle}/`;
+const HEURE_EN_ANGLAIS = 'All times are Paris time. In the UK it’s one hour earlier.';
 // Un morceau de page, tel qu’il se lit : sans ses balises, ni l’espace qu’elles laissent devant une virgule ou un point.
 const lu = (html) => texteVisible(`<body>${html}`).replace(/\u00A0/g, ' ').replace(/ (?=[,.])/g, '').replace(/(\d) er\b/g, '$1er');
 const sites = new Map();
@@ -265,8 +266,8 @@ test.describe('ce que la page dit est ce qu’il y a', () => {
         // Le message : chaque match à venir entre ses deux dates, sur sa ligne (un seul match : sa ligne dit son jour).
         const [entete, ...envoyes] = messageDe(p).split('\n').slice(0, -1);
         expect(envoyes.length, `${chemin} : ${entete}`).toBe(joursDe(entete).length ? compter(nom, bornes(entete), aVenir) : 1);
-        // Une rangée tient sur une ligne d’un petit téléphone.
-        expect(phrases.filter((x) => x.length > 47 && !joursDe(x).length), chemin).toEqual([]);
+        // Une rangée tient sur une ligne d’un petit téléphone ; la phrase de l’heure, plus longue, se mesure sur un écran de 320 px (« au premier écran »).
+        expect(phrases.filter((x) => x.length > 47 && !joursDe(x).length && x !== HEURE_EN_ANGLAIS), chemin).toEqual([]);
       }
       expect(pages, 'presque toutes ont un programme').toBeGreaterThanOrEqual(6);
     });
@@ -345,7 +346,7 @@ test.describe('d’autres jours', () => {
     expect([mardi.titre, mardi.description]).toEqual([(await pageDu(LUNDI, FR)).titre, (await pageDu(LUNDI, FR)).description]);
     const en = await pageDu('2026-12-29 18:00', EN);
     expect([h1De(en), phrasesDe(en)]).toEqual(['Premier League tonight and this weekend', [
-      'Any Premier League matches tonight?', 'Yes: 3 matches from 8:30 pm. Tomorrow: 7 more.', 'All times are Paris time. In the UK it’s one hour earlier.', 'From Friday 1 to Sunday 3 January: 10 matches',
+      'Any Premier League matches tonight?', 'Yes: 3 matches from 8:30 pm. Tomorrow: 7 more.', HEURE_EN_ANGLAIS, 'From Friday 1 to Sunday 3 January: 10 matches',
     ]]);
   });
 
@@ -379,7 +380,7 @@ test.describe('d’autres jours', () => {
     expect(samedi.description).toBe('Du vendredi 1er au dimanche 3 janvier : les 10 matchs de Premier League, à l’heure de Paris. Premier coup d’envoi : Leeds – Everton, vendredi à 21:00.');
     expect([samedi.titre, h1De(samedi), samedi.description]).toEqual([vendredi.titre, h1De(vendredi), vendredi.description]);
     expect(phrasesDe(await pageDu('2027-01-02 17:00', EN))).toEqual([
-      'Any Premier League matches tonight?', 'Yes: Bournemouth v Aston Villa, 6:30 pm.', 'Already played: Brighton v Man United.', 'All times are Paris time. In the UK it’s one hour earlier.',
+      'Any Premier League matches tonight?', 'Yes: Bournemouth v Aston Villa, 6:30 pm.', 'Already played: Brighton v Man United.', HEURE_EN_ANGLAIS,
       'Already kicked off', 'Saturday 2 and Sunday 3 January: 3 matches left', 'Then 10 matches, Tuesday to Thursday.',
     ]);
     // En anglais, la liste a tous ses matchs : elle n’en doute jamais, un jour de match non plus.
@@ -701,6 +702,7 @@ test.describe('au premier écran', () => {
       return {
         lignes: lignes.length, cachees: lignes.filter((l) => !visible(l.lastElementChild)).map((l) => l.textContent),
         doubles: lignes.filter((l) => l.lastElementChild.getBoundingClientRect().height > tailleDuTexte(l.lastElementChild) * 1.9).map((l) => l.lastElementChild.textContent),
+        heure: [...document.querySelectorAll('.horaires__question .rangee')].filter((el) => /Paris time/.test(el.textContent)).map((el) => [el.textContent.replace(/\u00A0/g, ' '), Math.round(el.getBoundingClientRect().height / tailleDuTexte(el))]),
         petit: Math.min(...[...document.querySelectorAll('.programme :is(td, th, .rangee)')].map((el) => parseFloat(getComputedStyle(el).fontSize))),
         bouton: visible(document.querySelector('.scene__bouton')), deborde: document.documentElement.scrollWidth - innerWidth,
       };
@@ -711,7 +713,7 @@ test.describe('au premier écran', () => {
     test(`${largeur} × ${hauteur} : chaque match de la journée et le bouton se voient sans défiler, une ligne chacun`, async ({ browser }) => {
       const { contexte, onglet } = await ouvrir(browser, largeur, hauteur);
       for (const chemin of PAGES) {
-        const { lignes: nombre, petit, ...vu } = await ceQuiSeVoit(onglet, `${serveur.adresse}${chemin}`);
+        const { lignes: nombre, petit, heure, ...vu } = await ceQuiSeVoit(onglet, `${serveur.adresse}${chemin}`);
         expect(nombre, chemin).toBeGreaterThanOrEqual(8);
         expect(vu, chemin).toEqual({ cachees: [], doubles: [], bouton: true, deborde: 0 });
         expect(petit, `${chemin} : jamais plus petit que 13 px`).toBeGreaterThanOrEqual(13);
@@ -732,8 +734,9 @@ test.describe('au premier écran', () => {
         for (const [largeur, hauteur] of [[390, 664], [320, 640]]) {
           const { contexte, onglet } = await ouvrir(browser, largeur, hauteur);
           for (const chemin of [FR, EN]) {
-            const { lignes: nombre, cachees, doubles, bouton, deborde } = await ceQuiSeVoit(onglet, `${le.adresse}${chemin}`);
+            const { lignes: nombre, cachees, doubles, bouton, deborde, heure } = await ceQuiSeVoit(onglet, `${le.adresse}${chemin}`);
             expect({ nombre, doubles, deborde }, `${quand}, ${chemin}, ${largeur} px`).toEqual({ nombre: combien, doubles: [], deborde: 0 });
+            expect(heure, `${quand}, ${chemin}, ${largeur} px : la phrase de l’heure, sur une seule ligne`).toEqual(chemin === EN ? [[HEURE_EN_ANGLAIS, 1]] : []);
             if (largeur === 390) expect({ cachees, bouton }, `${quand}, ${chemin} : tout, sans défiler`).toEqual({ cachees: [], bouton: true });
           }
           await contexte.close();

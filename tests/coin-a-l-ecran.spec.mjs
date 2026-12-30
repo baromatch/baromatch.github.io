@@ -65,10 +65,21 @@ const TELEPHONE = { width: 390, height: 664 };
 const SITES = { 'sans bar': sansBar, 'trois bars': troisBars };
 const UN_AUTRE = '#arsenal-ipswich-town-2027-01-02';
 // La page telle qu’elle s’écrit, servie à son adresse ; tout le reste (styles, photo, police) vient du site.
-const ouvrir = async (browser, baseURL, adresse, { quoi = 'sans bar', viewport = TELEPHONE, agrandi = false } = {}) => {
+// voix : l’appareil a une voix française ; 'tard' : elle n’arrive qu’avec window.arrive(). sansPolice : la page reste dans sa police de repli.
+const ouvrir = async (browser, baseURL, adresse, { quoi = 'sans bar', viewport = TELEPHONE, agrandi = false, voix = false, sansPolice = false } = {}) => {
   const site = await (quoi === 'l’été' ? siteDu(quoi, [], { quand: '2027-06-20 10:00' }) : SITES[quoi]());
   const contexte = await browser.newContext({ viewport, baseURL, locale: 'en-GB', timezoneId: 'Europe/Paris', reducedMotion: 'reduce' });
   const onglet = await contexte.newPage();
+  if (voix) {
+    await onglet.addInitScript(({ la, tard }) => {
+      const synthese = new EventTarget();
+      let voixLa = tard ? [] : [la];
+      Object.assign(synthese, { getVoices: () => voixLa, cancel: () => {}, speak: () => {} });
+      window.arrive = () => { voixLa = [la]; synthese.dispatchEvent(new Event('voiceschanged')); };
+      Object.defineProperty(window, 'speechSynthesis', { value: synthese, configurable: true });
+    }, { la: VOIX.francaise, tard: voix === 'tard' });
+  }
+  if (sansPolice) await onglet.route('**/fonts/*.woff2', (route) => route.abort());
   for (const chemin of [FR, EN]) await onglet.route((url) => url.pathname === chemin, (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: pageDe(site, chemin).contenu }));
   await onglet.goto(adresse);
   if (agrandi) await onglet.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
@@ -80,12 +91,29 @@ const ouvrir = async (browser, baseURL, adresse, { quoi = 'sans bar', viewport =
 };
 const basDe = async (lieu) => { const { y, height } = await lieu.boundingBox(); return y + height; };
 
-test('« Hear it » montré, le jour ne se coupe pas : « suh swahr » passe entier à la ligne', async ({ browser, baseURL }) => {
-  for (const [ancre, jour] of [['', 'suh swahr'], [UN_AUTRE, 'sam-dee']]) {
-    const { contexte, onglet, vue } = await ouvrir(browser, baseURL, `${EN}${ancre}`);
-    await onglet.evaluate(() => document.querySelectorAll('.coin__ecouter').forEach((bouton) => { bouton.hidden = false; }));
-    const sonJour = vue.locator('.coin__lu').getByText(jour, { exact: true });
-    expect((await sonJour.boundingBox()).height, jour).toBeLessThan(24);
+// La plupart des téléphones ont une voix française : c’est ce premier écran-là que l’on voit. Sans la traduction, une phrase en français
+// qu’on ne comprend pas n’inspire pas confiance.
+test('avec « Hear it », un vrai téléphone garde tout le papier au premier écran : la phrase, son bruit sur une ligne, sa traduction', async ({ browser, baseURL }) => {
+  for (const [viewport, dernier] of [[TELEPHONE, '.coin__sens'], [{ width: 375, height: 667 }, '.coin__sens'], [{ width: 360, height: 640 }, '.coin__sens'], [{ width: 320, height: 640 }, '.coin__dire']]) {
+    for (const ancre of ['', UN_AUTRE]) {
+      const { contexte, vue } = await ouvrir(browser, baseURL, `${EN}${ancre}`, { viewport, voix: true });
+      await expect(vue.getByRole('button', { name: 'Hear it' })).toBeVisible();
+      expect(await basDe(vue.locator(dernier)), `${viewport.width} px ${ancre} : ${dernier}`).toBeLessThanOrEqual(viewport.height);
+      if (viewport.width >= 360) expect((await vue.locator('.coin__lu').boundingBox()).height, `${viewport.width} px ${ancre} : le bruit sur une ligne`).toBeLessThan(30);
+      await contexte.close();
+    }
+  }
+});
+
+test('la voix arrive après la page : « Hear it » paraît, et rien ne bouge autour', async ({ browser, baseURL }) => {
+  for (const viewport of [{ width: 320, height: 640 }, { width: 360, height: 640 }, TELEPHONE, { width: 1366, height: 768 }]) {
+    const { contexte, onglet, vue } = await ouvrir(browser, baseURL, EN, { viewport, voix: 'tard' });
+    const places = () => vue.locator('.coin__puis, .coin__dire, .coin__lu, .coin__sens, .coin__suite').evaluateAll((lignes) => lignes.map((l) => `${l.className} ${Math.round(l.getBoundingClientRect().top)} ${Math.round(l.getBoundingClientRect().height)}`));
+    const avant = await places();
+    await expect(vue.getByRole('button', { name: 'Hear it' })).toBeHidden();
+    await onglet.evaluate(() => window.arrive());
+    await expect(vue.getByRole('button', { name: 'Hear it' })).toBeVisible();
+    expect(await places(), `${viewport.width} px`).toEqual(avant);
     await contexte.close();
   }
 });
@@ -107,6 +135,20 @@ for (const [langue, chemin] of LANGUES) {
         const { contexte, vue } = await ouvrir(browser, baseURL, `${chemin}${ancre}`, { viewport });
         for (const quel of ['.coin__plaque', '.scene__bouton', '.coin__dire']) expect(await basDe(vue.locator(quel)), `${viewport.width} px ${ancre} : ${quel}`).toBeLessThanOrEqual(viewport.height);
         await contexte.close();
+      }
+    }
+  });
+
+  test(`${langue} : la police arrive après la page : la plaque, le bouton et le papier ne bougent pas`, async ({ browser, baseURL }) => {
+    for (const viewport of [{ width: 360, height: 640 }, TELEPHONE, { width: 1366, height: 768 }]) {
+      for (const quoi of Object.keys(SITES)) {
+        const places = [];
+        for (const sansPolice of [true, false]) {
+          const { contexte, vue } = await ouvrir(browser, baseURL, chemin, { quoi, viewport, sansPolice });
+          places.push(await vue.locator('.coin__plaque, .scene__bouton, .coin__bulle, .chez, .coin__suite a > span').evaluateAll((la) => la.map((l) => `${l.className || l.tagName} ${Math.round(l.getBoundingClientRect().top)}`)));
+          await contexte.close();
+        }
+        expect(places[0], `${quoi}, ${viewport.width} px`).toEqual(places[1]);
       }
     }
   });
@@ -137,7 +179,7 @@ for (const [langue, chemin] of LANGUES) {
     test.setTimeout(90_000);
     for (const quoi of Object.keys(SITES)) {
       for (const ancre of ['', UN_AUTRE]) {
-        const { contexte, onglet } = await ouvrir(browser, baseURL, `${chemin}${ancre}`, { quoi });
+        const { contexte, onglet } = await ouvrir(browser, baseURL, `${chemin}${ancre}`, { quoi, voix: true });
         expect(await violationsAxe(onglet), `${quoi} ${ancre}`).toEqual([]);
         await contexte.close();
       }
@@ -171,7 +213,7 @@ for (const [langue, chemin] of LANGUES) {
   for (const [nom, options] of [['320 px', { viewport: { width: 320, height: 640 } }], ['768 px', { viewport: { width: 768, height: 1024 } }], ['1440 px', { viewport: { width: 1440, height: 900 } }], ['390 px, texte à 200 %', { agrandi: true }]]) {
     test(`${langue} : rien ne sort de l’écran : ${nom}`, async ({ browser, baseURL }) => {
       for (const quoi of Object.keys(SITES)) {
-        const { contexte, onglet } = await ouvrir(browser, baseURL, chemin, { ...options, quoi });
+        const { contexte, onglet } = await ouvrir(browser, baseURL, chemin, { ...options, quoi, voix: true });
         // La photo de la rue, elle, dépasse exprès : son cadre la coupe.
         const dehors = await onglet.evaluate(() => {
           const largeur = document.documentElement.clientWidth;

@@ -138,7 +138,8 @@ test.describe('chaque match a son écran', () => {
       expect(lu(samedi)).toMatch(langue === 'fr' ? /La Premier League samedi à Paris/ : /Premier League Saturday in Paris/);
       expect(lu(samedi.match(/<a [^>]*aria-current="true"[^>]*>[\s\S]*?<\/a>/)[0])).toMatch(langue === 'fr' ? /^Sam\. 2 7 matchs$/ : /^Sat 2 7 matches$/);
       expect(lu(samedi)).toContain('Bonjour, vous passez Arsenal–Ipswich samedi ?');
-      expect(lu(samedi)).toContain(langue === 'fr' ? 'Samedi à 16:00.' : 'Saturday, 4:00 pm here, 3:00 pm in the UK.');
+      expect(lu(samedi)).toContain(langue === 'fr' ? 'À 16:00.' : '4:00 pm here, 3:00 pm in the UK.');
+      expect(lu(samedi), 'le jour, déjà dans le titre, n’est pas redit').not.toMatch(/Samedi à \d|Saturday,/);
       expect([...p.contenu.matchAll(/<h1/g)], 'un seul h1').toHaveLength(1);
     });
   }

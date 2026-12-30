@@ -86,19 +86,23 @@ test.describe('ce que la page dit du match', () => {
     expect(lignes('2027-01-04 10:00', { langue: 'fr', matchs: [match('2027-01-16 16:00', 'Arsenal - Chelsea')] })).toEqual(['le 16 janvier à Paris', '16 janvier à Paris']);
   });
 
-  test('l’heure de Paris et celle du Royaume-Uni sont le même instant, l’hiver comme l’été ; le jour, dès que ce n’est pas aujourd’hui', () => {
+  test('l’heure de Paris et celle du Royaume-Uni sont le même instant, l’hiver comme l’été ; le jour, seulement si le grand titre ne le dit pas déjà', () => {
     expect(coin(APRES_MIDI).heure).toBe('8:30 pm here, 7:30 pm in the UK.');
-    expect(coin('2026-12-31 10:00').heure).toBe('Friday, 9:00 pm here, 8:00 pm in the UK.');
+    expect(coin('2026-12-31 10:00').heure).toBe('9:00 pm here, 8:00 pm in the UK.');
     const ete = { ...match('2027-05-08 16:00', 'Arsenal - Chelsea'), debut: Date.parse('2027-05-08T14:00:00Z') };
     expect(leCoin([ete], { maintenant: Date.parse('2027-05-08T08:00:00Z'), langue: 'en', suivis: SUIVIS }).heure).toBe('4:00 pm here, 3:00 pm in the UK.');
     expect(coin(APRES_MIDI, { langue: 'fr' }).heure).toBe('À 20:30.');
-    expect(coin('2026-12-31 10:00', { langue: 'fr' }).heure).toBe('Vendredi à 21:00.');
+    expect(coin('2026-12-31 10:00', { langue: 'fr' }).heure).toBe('À 21:00.');
+    // Au-delà de six jours, le grand titre dit la date sans le jour de la semaine : il est ici.
+    const auLoin = [match('2027-01-16 16:00', 'Arsenal - Chelsea')];
+    expect(coin('2027-01-04 10:00', { matchs: auLoin }).heure).toBe('Saturday 16 January, 4:00 pm here, 3:00 pm in the UK.');
+    expect(coin('2027-01-04 10:00', { matchs: auLoin, langue: 'fr' }).heure).toBe('Samedi 16 janvier à 16:00.');
   });
 
   test('une heure à confirmer se dit, sans en inventer une', () => {
     const matchs = [match('2027-01-02 16:00', 'Arsenal - Ipswich', { heureConfirmee: false })];
-    expect(coin(APRES_MIDI, { matchs }).heure).toBe('Saturday, kick-off time to be confirmed.');
-    expect(coin(APRES_MIDI, { matchs, langue: 'fr' }).heure).toBe('Samedi, heure à confirmer.');
+    expect(coin(APRES_MIDI, { matchs }).heure).toBe('Kick-off time to be confirmed.');
+    expect(coin(APRES_MIDI, { matchs, langue: 'fr' }).heure).toBe('Heure à confirmer.');
   });
 
   test('zéro, un, plusieurs bars : la vérité d’abord ; « avec le son » seulement si chacun le dit', () => {

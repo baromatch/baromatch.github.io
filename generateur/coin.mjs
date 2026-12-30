@@ -78,11 +78,13 @@ export const leCoin = (matchs, { maintenant, langue = 'fr', suivis = [], auMoins
   // L’écran d’un match, le jour où il se joue.
   const lEcran = (match, sonJour) => {
     const jour = leJour(match, maintenant, langue, t);
-    const Jour = capitale(jourEnClair(match, maintenant, { langue, mots: t }));
     const memeJour = joursEntre(maintenant, match.debut) === 0;
+    // Le grand titre dit déjà le jour ; au loin, il n’en dit que la date : la ligne de l’heure ajoute le jour de la semaine.
+    const auLoin = loin(match, maintenant);
+    const Jour = capitale(jourEnClair(match, maintenant, { langue, mots: t }));
     const heure = match.heureConfirmee
-      ? remplir(memeJour ? t.heure : t.heureUnJour, { Jour, ici: VOIX[langue].heure(match.debut), labas: heureALAnglaise(match.debut, 'Europe/London') })
-      : remplir(memeJour ? t.aConfirmer : t.aConfirmerUnJour, { Jour });
+      ? remplir(auLoin ? t.heureUnJour : t.heure, { Jour, ici: VOIX[langue].heure(match.debut), labas: heureALAnglaise(match.debut, 'Europe/London') })
+      : remplir(auLoin ? t.aConfirmerUnJour : t.aConfirmer, { Jour });
     const phrase = laPhrase(match, { maintenant, langue, t });
     const bars = barsDe([match]);
     const n = bars.length;
@@ -90,14 +92,14 @@ export const leCoin = (matchs, { maintenant, langue = 'fr', suivis = [], auMoins
 
     // Les autres matchs du même jour : combien, et les clubs qu’on y cherche.
     const lesAutres = parAttente(sonJour.matchs.filter((m) => m !== match));
-    const combien = remplir(lesAutres.length > 1 ? t.autres : t.unAutre, { n: lesAutres.length, jour: memeJour ? sonJour.nom.toLowerCase() : remplir(loin(match, maintenant) ? t.uneDate : t.unJour, { jour }) });
+    const combien = remplir(lesAutres.length > 1 ? t.autres : t.unAutre, { n: lesAutres.length, jour: memeJour ? sonJour.nom.toLowerCase() : remplir(auLoin ? t.uneDate : t.unJour, { jour }) });
     const lignes = CLUBS_NOMMES.map((combienDeClubs) => `${lesAutres.slice(0, combienDeClubs).map((m) => leSuivi(m).court).join(', ')}${lesAutres.length > combienDeClubs ? '…' : ''}`);
     const autres = lesAutres.length ? { combien, clubs: lignes.find((clubs) => `${combien} ${clubs}`.length <= UNE_LIGNE) ?? lignes.at(-1), id: sonJour.id } : null;
     return {
       match, jour: sonJour.jour, heure, verite, bars, autres, phrase, suivi: leSuivi(match),
       // Sous son jour, le nombre de bars qui passent ce match, comme sur la plaque ; sans bar, ce que le jour dit partout.
       sous: n ? remplir(n > 1 ? t.bars : t.bar, { n }) : sonJour.sous,
-      titre: remplir(loin(match, maintenant) ? t.titreLoin : t.titre, { jour }),
+      titre: remplir(auLoin ? t.titreLoin : t.titre, { jour }),
       colonne: remplir(TEXTES_DU_COIN.colonne, { Jour: capitale(leJour(match, maintenant, 'fr')) }),
       plaque: n ? [remplir(n > 1 ? t.plaqueDesBars : t.plaqueUnBar, { n }), jour] : t.plaque,
     };

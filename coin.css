@@ -89,5 +89,6 @@
   .coin__jours, .coin__fait { margin-top: 16px; }
   .coin__fait { font-size: 1.125rem; }
   .coin__bulle, .coin__mots > .chez { margin-top: 24px; }
+  .coin__reponses { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 112px; }
 }
 @media (forced-colors: active) { .coin__plaque, .coin__bulle, .coin__jours a, .coin__ecouter { border: 1.5px solid; } .coin__jours a[aria-current] { border-width: 4px; } }

@@ -132,10 +132,11 @@ export const laPageDuCoin = ({ langue, matchs, maintenant, suivis, textes, mots,
     corps: `${grouperParLieu(bars, (bar) => bar).map(({ quartiers }) => lieux(quartiers, saCarte, { niveau: 3, langue })).join('\n')}\n${[sousLesBars, patron].filter(Boolean).join('\n')}`,
   })) : '';
 
-  const lesReponses = t.reponses ? chapitre({
+  // Sur les deux pages du carnet : les conseils et l’inscription, dessous, se font face et finissent ensemble.
+  const lesReponses = t.reponses ? surLesDeuxPages(chapitre({
     id: 'titre-reponses', titre: t.titreReponses, intro: t.introReponses,
     corps: `<dl class="coin__reponses">\n${[...t.reponses, t.aDemander].map(([dit, seLit, sens]) => `<div><dt lang="fr">${e(dit)}</dt>\n<dd><i>${e(seLit)}</i> ${e(sens)}</dd></div>`).join('\n')}\n</dl>`,
-  }) : '';
+  })) : '';
   // Les conseils du comptoir (au-comptoir.mjs), sans la question : elle est au premier écran.
   const conseils = conseilsAuComptoir({ langue, t: mots.journee, maintenant, lesPlusSuivis: () => [] })({ matchs: aVoir, titre: t.titreConseils, sansBar: false, liens });
 
@@ -155,7 +156,7 @@ export const laPageDuCoin = ({ langue, matchs, maintenant, suivis, textes, mots,
     ],
     corps: `${laScene}\n${feuille({
       fil: leFil,
-      corps: [lesBars, lesMatchs, pageDeLaFeuille([lesReponses, conseils].filter(Boolean).join('\n')), pageDeLaFeuille([attente, bars.length ? '' : patron, REPERE_DU_PARTAGE].filter(Boolean).join('\n'))].filter(Boolean).join('\n'),
+      corps: [lesBars, lesMatchs, lesReponses, pageDeLaFeuille(conseils), pageDeLaFeuille([attente, bars.length ? '' : patron, REPERE_DU_PARTAGE].filter(Boolean).join('\n'))].filter(Boolean).join('\n'),
     })}`,
   };
 };

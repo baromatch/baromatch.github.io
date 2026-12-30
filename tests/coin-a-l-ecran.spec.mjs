@@ -156,6 +156,18 @@ for (const [langue, chemin] of LANGUES) {
     }
   });
 
+  test(`${langue} : à l’ordinateur, aucune des deux pages du carnet ne reste à moitié vide`, async ({ browser, baseURL }) => {
+    for (const viewport of [{ width: 1024, height: 768 }, { width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
+      for (const quoi of Object.keys(SITES)) {
+        const { contexte, onglet } = await ouvrir(browser, baseURL, chemin, { quoi, viewport });
+        const hauteurs = await onglet.locator('.feuille__page').evaluateAll((pages) => pages.map((p) => Math.round(p.lastElementChild.getBoundingClientRect().bottom - p.getBoundingClientRect().top)));
+        expect(hauteurs).toHaveLength(2);
+        expect(Math.min(...hauteurs) / Math.max(...hauteurs), `${quoi}, ${viewport.width} px : ${hauteurs.join(' et ')} px`).toBeGreaterThan(2 / 3);
+        await contexte.close();
+      }
+    }
+  });
+
   for (const [nom, options] of [['320 px', { viewport: { width: 320, height: 640 } }], ['768 px', { viewport: { width: 768, height: 1024 } }], ['1440 px', { viewport: { width: 1440, height: 900 } }], ['390 px, texte à 200 %', { agrandi: true }]]) {
     test(`${langue} : rien ne sort de l’écran : ${nom}`, async ({ browser, baseURL }) => {
       for (const quoi of Object.keys(SITES)) {

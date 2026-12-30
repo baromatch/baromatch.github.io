@@ -38,6 +38,9 @@ export const CONSERVATION_MS = 30 * JOUR_MS;
 export const SEUILS = {
   // Une page de match : au moins 2 bars qui le diffusent (un seul bar, c’est une fiche, pas une page de choix).
   barsParMatch: 2,
+  // La même page en anglais (anglais.mjs) a son propre nombre : d’un match à l’autre du même bar, ses mots changent moins que ceux de sa
+  // jumelle française, et une seule règle ne vaut pas pour les deux.
+  barsParMatchEnAnglais: 2,
   // Une page de ville : avec un guide écrit (villes.json), dès son premier bar ; sans guide, à partir de 3 bars.
   barsParVilleAvecGuide: 1,
   barsParVilleSansGuide: 3,

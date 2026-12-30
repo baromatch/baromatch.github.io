@@ -573,7 +573,7 @@ test.describe('les pages', () => {
     expect(controlerLaPage(perime).join()).toContain('un guide de ville qui dépend du moment : « premiers bars »');
     expect(paris.titre).toBe('Bars foot à Paris : où regarder le match — Baromatch');
     // Une ville sans guide (Rennes) a sa page, faite de ses vraies données ; indexable à partir de 3 vrais bars.
-    expect(SEUILS).toEqual({ barsParMatch: 2, barsParVilleAvecGuide: 1, barsParVilleSansGuide: 3, joursSansSoireePourUnBar: 60, barsPourLaSemaine: 1, matchsPourLaSemaine: 3 });
+    expect(SEUILS).toEqual({ barsParMatch: 2, barsParMatchEnAnglais: 2, barsParVilleAvecGuide: 1, barsParVilleSansGuide: 3, joursSansSoireePourUnBar: 60, barsPourLaSemaine: 1, matchsPourLaSemaine: 3 });
     const rennes = pageDe('/regarder-le-match/rennes/');
     expect(rennes.indexable).toBe(false);
     expect(rennes.contenu).toContain('1 bar de Rennes diffuse le match sur Baromatch.');
